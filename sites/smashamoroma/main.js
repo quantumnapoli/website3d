@@ -547,7 +547,7 @@ function buildGL() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = canvasTex(512, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#050202'); gr.addColorStop(0.42, '#3a0a04'); gr.addColorStop(0.5, '#ff7a1a'); gr.addColorStop(0.56, '#a01004'); gr.addColorStop(1, '#0a0302');
+    gr.addColorStop(0, '#050202'); gr.addColorStop(0.42, '#2a1810'); gr.addColorStop(0.5, '#f0c8a0'); gr.addColorStop(0.56, '#4a2014'); gr.addColorStop(1, '#0a0302');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const sp = g.createRadialGradient(w * 0.3, h * 0.3, 0, w * 0.3, h * 0.3, 70); sp.addColorStop(0, 'rgba(255,220,160,1)'); sp.addColorStop(1, 'rgba(255,120,40,0)');
     g.fillStyle = sp; g.fillRect(0, 0, w, h);
@@ -558,10 +558,9 @@ function buildGL() {
   const env = pmrem.fromEquirectangular(envTex).texture;
   scene.environment = env;
 
-  scene.add(new THREE.AmbientLight(0x3a1a10, 0.7));
-  const key = new THREE.DirectionalLight(0xffb27a, 2.1); key.position.set(-4, 6, 4); scene.add(key);
-  const rim = new THREE.DirectionalLight(0xff2a10, 3.2); rim.position.set(3, 3, -6); scene.add(rim);
-  const heat = new THREE.PointLight(0xff5a1a, 1.5, 7, 2); heat.position.set(0, 0.5, 0); scene.add(heat);
+  scene.add(new THREE.HemisphereLight(0xffe6d0, 0x2a120a, 0.9));
+  const key = new THREE.DirectionalLight(0xffe0c0, 2.6); key.position.set(-4, 6, 4); scene.add(key);
+  const rim = new THREE.DirectionalLight(0xff6a3a, 1.8); rim.position.set(3, 3, -6); scene.add(rim);
   const topL = new THREE.DirectionalLight(0xfff0dc, 0); topL.position.set(0.5, 10, 1.5); scene.add(topL);
 
   const loadT = (url, srgb = true, rep = 1) => loadTexture(url, { srgb }).then((t) => {
@@ -569,7 +568,7 @@ function buildGL() {
     return t;
   });
 
-  const griddleMat = new THREE.MeshStandardMaterial({ color: 0x8a8580, roughness: 0.32, metalness: 0.8, envMapIntensity: 0.9 });
+  const griddleMat = new THREE.MeshStandardMaterial({ color: 0x8a8580, roughness: 0.5, metalness: 0.75, envMapIntensity: 0.6 });
   const griddle = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), griddleMat);
   griddle.rotation.x = -Math.PI / 2;
   world.add(griddle);
@@ -596,9 +595,9 @@ function buildGL() {
     flat[i * 3] = fx; flat[i * 3 + 1] = fy; flat[i * 3 + 2] = fz;
     // palla irregolare, appoggiata sulla piastra
     const n = 1 + 0.07 * (vnoise(x * 3 + 5, y * 3, z * 3) - 0.5) + 0.04 * (vnoise(x * 9, y * 9 + 2, z * 9) - 0.5);
-    let by = y * n * 0.95 + 0.92;
+    let by = y * n * 0.8 + 0.76;
     if (by < 0.02) by = 0.02 + (by - 0.02) * 0.1;
-    pos.setXYZ(i, x * n, by, z * n);
+    pos.setXYZ(i, x * n * 1.05, by, z * n * 1.05);
   }
   sg.computeVertexNormals();
   const fg = new THREE.BufferGeometry();
@@ -616,31 +615,38 @@ function buildGL() {
   sg.morphAttributes.position = [fg.attributes.position];
   sg.morphAttributes.normal = [fg.attributes.normal];
 
-  const MU = { uCrust: { value: 0 }, uCrustMap: { value: null }, uSear: { value: 0 }, uR: { value: R } };
-  const meatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.2, bumpScale: 3 });
+  const MU = { uCrust: { value: 0 }, uCrustMap: { value: null }, uR: { value: R } };
+  const meatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.0, envMapIntensity: 0.3 });
   meatMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, MU);
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vPl;')
-      .replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\nvPl = transformed.xz;');
+      .replace('#include <common>', '#include <common>\nvarying vec2 vPl; varying vec2 vRaw;')
+      .replace('#include <morphtarget_vertex>', '#include <morphtarget_vertex>\nvPl = transformed.xz;\nvRaw = vec2(.5 + position.x / 2.3, .04 + clamp(position.y / 1.56, 0., 1.) * .8);');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vPl; uniform float uCrust, uSear, uR; uniform sampler2D uCrustMap;\n${NOISE_GLSL}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vPl; varying vec2 vRaw; uniform float uCrust, uR; uniform sampler2D uCrustMap;\n${NOISE_GLSL}`)
       .replace('#include <map_fragment>', `
-        vec4 rawC = texture2D(map, vMapUv * vec2(3., 2.)) * vec4(.72, .5, .5, 1.);
+        vec4 rawC = texture2D(map, vRaw);
         vec4 crC = texture2D(uCrustMap, vPl * (0.4 / uR) + .5);
         float rr = clamp(length(vPl) / uR, 0., 1.);
         float nz = fbm(vPl * 2.3 + 3.);
         float brown = smoothstep(0., .22, uCrust * 1.7 - (1. - rr) * .9 - nz * .3);
-        vec3 crust = mix(vec3(.16, .07, .03), crC.rgb * .82, crC.a);
+        vec3 crust = mix(vec3(.14, .065, .03), crC.rgb, crC.a);
         diffuseColor.rgb *= mix(rawC.rgb, crust, brown);`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(1., .3, .04) * uSear * pow(rr, 9.) * (.3 + .7 * nz);`);
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .74, brown);')
+      ;
   };
   const meat = new THREE.Mesh(sg, meatMat);
   meat.morphTargetInfluences = [0];
   const pivot = new THREE.Group(); // per il flip
   pivot.position.y = 0.1; meat.position.y = -0.1;
   pivot.add(meat); world.add(pivot);
+  const shadowTex = canvasTex(128, 128, (g, w) => {
+    const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    gr.addColorStop(0, 'rgba(0,0,0,.85)'); gr.addColorStop(0.55, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, w);
+  });
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+  contact.rotation.x = -Math.PI / 2; contact.position.y = 0.006; world.add(contact);
 
   const steel = new THREE.MeshStandardMaterial({ color: 0xcfcac4, metalness: 0.92, roughness: 0.28, envMapIntensity: 1.1 });
   const press = new THREE.Group();
@@ -700,7 +706,7 @@ function buildGL() {
 
   Promise.all([loadT('media/tex/griddle.jpg', true, 6), loadT('media/tex/raw.jpg'), loadT('media/tex/patty.webp')]).then(([g, r, p]) => {
     if (g) { griddleMat.map = g; griddleMat.needsUpdate = true; }
-    if (r) { r.wrapS = r.wrapT = THREE.RepeatWrapping; r.repeat.set(3, 2); meatMat.map = r; meatMat.bumpMap = r; meatMat.needsUpdate = true; }
+    if (r) { meatMat.map = r; meatMat.needsUpdate = true; }
     if (p) MU.uCrustMap.value = p;
   });
 
@@ -756,8 +762,8 @@ function buildGL() {
     U.uTime.value = t; emberMat.uniforms.uTime.value = t; sizzleMat.uniforms.uTime.value = t;
     U.uShockT.value += dt;
     U.uOff.value.set(S.shake.x, S.shake.y);
-    screenBursts.forEach((b) => b.tick(dt)); worldBursts.forEach((b) => b.tick(dt));
     const now = performance.now(); const rdt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now;
+    screenBursts.forEach((b) => b.tick(Math.min(rdt, 0.1))); worldBursts.forEach((b) => b.tick(Math.min(rdt, 0.1)));
     const kk = 1 - Math.exp(-rdt * 9);
     ['hero', 'smash', 'fin', 'anat'].forEach((k) => { sm[k] += (S[k] - sm[k]) * kk; });
 
@@ -814,15 +820,14 @@ function buildGL() {
       const over = Math.sin(range(p, 0.305, 0.34) * Math.PI) * 0.05;
       meat.morphTargetInfluences[0] = clamp(sq + over, 0, 1.06);
       MU.uCrust.value = sstep(p, 0.4, 0.7);
-      meatMat.bumpScale = 3 * (1 - sstep(p, 0.3, 0.6));
-      MU.uSear.value = sstep(p, 0.31, 0.36) * (1 - sstep(p, 0.6, 0.8)) * 0.55;
       sizzleMat.uniforms.uOn.value = reducedMotion ? 0 : sstep(p, 0.32, 0.38) * (1 - sstep(p, 0.7, 0.74)) + sstep(p, 0.84, 0.88) * 0.6;
-      heat.intensity = 1.2 + sstep(p, 0.3, 0.34) * 3 * (1 - sstep(p, 0.6, 0.95) * 0.6);
-      topL.intensity = sstep(p, 0.4, 0.7) * 0.9 + sstep(p, 0.86, 0.95) * 0.9;
-      rim.intensity = 3.2 * (1 - sstep(p, 0.88, 0.95) * 0.7);
+      topL.intensity = sstep(p, 0.38, 0.6) * 0.8 + sstep(p, 0.86, 0.95) * 0.6;
+      rim.intensity = 1.8 * (1 - sstep(p, 0.88, 0.95) * 0.6);
       // flip
       const fl = range(p, 0.72, 0.835);
-      pivot.position.y = 0.1 + Math.sin(fl * Math.PI) * 2.4;
+      pivot.position.y = 0.1 + Math.sin(fl * Math.PI) * 1.5;
+      contact.scale.setScalar(lerp(1, 2.3, clamp(meat.morphTargetInfluences[0])) * (1 + Math.sin(fl * Math.PI) * 0.4));
+      contact.material.opacity = 1 - Math.sin(fl * Math.PI) * 0.6;
       pivot.rotation.x = easeOut(fl) * Math.PI * (fl > 0 ? 1 : 0);
       pivot.rotation.z = Math.sin(fl * Math.PI) * 0.25;
       // sfondo: dal nero al rosso fuoco
@@ -832,7 +837,7 @@ function buildGL() {
       scene.fog.color.copy(bg);
       scene.fog.near = lerp(9, 7, fire); scene.fog.far = lerp(24, 18, fire);
       // anello
-      ring.userData.t += dt;
+      ring.userData.t += Math.min(rdt, 0.1);
       const rt = ring.userData.t;
       ring.scale.setScalar(2 + rt * 14);
       ring.material.opacity = Math.max(0, 1 - rt * 1.4);
