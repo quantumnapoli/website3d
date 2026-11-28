@@ -1,0 +1,20 @@
+# Coffee Cinematic Experience Lab
+
+Esperienze dimostrative indipendenti dedicate alle torrefazioni italiane. Il codice del progetto si trova in `coffee/` nel monorepo `website3d`. Ogni esperienza ha HTML, stile e media propri. Le pagine compilate condividono localmente il runtime di video, accessibilità e catalogo basato su GSAP e ScrollTrigger.
+
+## Build e verifica
+
+```sh
+node coffee/build.mjs
+node coffee/test.mjs
+```
+
+Usare Node 22 o successivo. Il test richiede Playwright e Chromium. Se il browser di Playwright è assente, lo script prova Chromium di sistema. Usare `CHROMIUM_PATH` per un percorso diverso. I risultati e gli screenshot sono in `coffee/.test-output`. Si può passare una lista di slug a entrambi i comandi.
+
+Il test copre viewport desktop e mobile, movimento ridotto, ancore, errori JavaScript, capitoli del film, pausa e filtro catalogo. LCP e CLS sono misure locali su Chromium, senza simulazione di rete mobile. Non equivalgono a dati sul campo.
+
+## Netlify
+
+Per ogni progetto da Git configurare `coffee` come base directory, `node build.mjs <slug>` come comando e `dist/<slug>` come directory di pubblicazione. La build è statica e non richiede plugin o variabili di runtime. La directory compilata è autonoma e contiene anche la configurazione per un caricamento manuale.
+
+Le schede di ricerca documentano le fonti aziendali e distinguono i fatti dalle scene di finzione. La licenza di ogni font ridistribuito è accanto al file. Il materiale ufficiale senza condizioni d’uso verificate viene collegato alla fonte.

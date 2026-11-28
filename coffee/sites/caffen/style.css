@@ -1,0 +1,73 @@
+@font-face { font-family: Teatro; src: url('media/title.woff') format('woff'); font-display: swap; }
+.caffen {
+  --title: Teatro, Georgia, serif; --stage: #200d15; --background: #32141e; --catalog: #210f15;
+  --commerce: #441f29; --foreground: #fff1de; --muted: #edccb8; --accent: #f4cc8f; --ink: #2f1516;
+  --scrim: linear-gradient(90deg,#200d15 0%,#200d15d9 25%,#200d155a 61%,#200d1514 100%);
+  --mobile-scrim: linear-gradient(180deg,#200d15c2,#200d150d 22%,#200d15b8 58%,#200d15 92%);
+}
+.caffen .hero-visual { left: 9%; }
+.caffen .hero h1 span:nth-child(2) { font-style: italic; color: #ffddb2; }
+.caffen .hero-copy { top: 49%; }
+.caffen .story { background: radial-gradient(ellipse at 80% 50%,#4d2430,#32141e 64%); }
+.caffen .story-image { border-radius: 50% 50% 0 0 / 31% 31% 0 0; border: 1px solid #f4cc8f7a; padding: .75rem; overflow: hidden; }
+.caffen .story-image img { border-radius: inherit; }
+.caffen .products { border: 0; background: transparent; gap: 1.35rem; }
+.caffen .product { border-block: 1px solid var(--line); }
+.caffen .pack { background: #faf0e7; }
+.caffen .product-body { padding-inline: .15rem; }
+.caffen .commerce h2 { color: #f4cc8f; }
+@media(max-width:660px) {
+  .caffen .hero-copy { top: auto; }
+  .caffen .hero-visual { left: 0; }
+  .caffen .story-image { max-width: 29rem; }
+}
+
+.caffen {
+  --stage: #181514;
+  --background: #f1e6d8;
+  --catalog: #e6d8c7;
+  --commerce: #271a18;
+  --scrim: linear-gradient(90deg, #181514f2 0%, #18151485 42%, transparent 75%), linear-gradient(0deg, #181514bf, transparent 26%);
+  --mobile-scrim: linear-gradient(180deg, #181514d9, transparent 25%, #18151494 49%, #181514 94%);
+}
+.caffen .hero-visual { left: 0; }
+.caffen .hero h1 { font-size: clamp(4rem, 9.5vw, 10rem); }
+.caffen .hero h1 span:nth-child(2) { color: #ffddb2; }
+.caffen .site-header .nav-cta { border-radius: 0; }
+.caffen .story, .caffen .catalog, .caffen .material {
+  --foreground: #312119;
+  --muted: #59463c;
+  --accent: #6b4232;
+  --line: #61463547;
+  color: var(--foreground);
+}
+.caffen .story { background: var(--background); }
+.caffen .story-layout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.caffen .story-copy { grid-column: 2; grid-row: 1; }
+.caffen .story-image { grid-column: 1; grid-row: 1; border: 0; padding: 0; border-radius: 0; aspect-ratio: 5 / 6; }
+.caffen .material {
+  --foreground: #fff1de;
+  --muted: #edccb8;
+  --accent: #f4cc8f;
+  --line: #ffffff38;
+  padding: clamp(4.5rem, 9vw, 9rem) 0;
+  background: #2d221d;
+}
+.material-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem 4rem; }
+.material-layout h2 { margin-top: .75rem; }
+.material-layout ol { margin: 0; padding-left: 1.4rem; }
+.material-layout li { padding: 1.2rem .5rem 1.4rem; border-top: 1px solid var(--line); }
+.material-layout li::marker { color: var(--accent); }
+.material-layout li p { color: var(--muted); margin-top: .65rem; }
+.material-layout > a { grid-column: 2; }
+.caffen .filters button { border-radius: 0; }
+.caffen .filters button[aria-pressed="true"], .caffen .filters button:hover { color: #fff6eb; }
+.caffen-finale { position: relative; isolation: isolate; display: grid; align-items: end; min-height: 63svh; padding-block: 5rem; }
+.caffen-finale figure, .caffen-finale figure::after { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.caffen-finale figure::after { content: ''; background: linear-gradient(0deg, #181514e8 10%, #18151421 100%); z-index: 1; }
+.caffen-finale img { width: 100%; height: 110%; margin-top: -3%; object-fit: cover; }
+@media (max-width: 660px) {
+  .caffen .hero h1 { font-size: clamp(2.7rem, 11.25vw, 4.7rem); }
+  .caffen .story-layout, .material-layout, .caffen .products { grid-template-columns: 1fr; }
+  .caffen .story-copy, .caffen .story-image, .material-layout > a { grid-area: auto; }
+}
