@@ -64,7 +64,7 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
 .terra__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .terra__fallback { display: none; }
 .terra__copy { position: absolute; left: var(--pad); right: var(--pad); top: clamp(92px, 15vh, 150px); bottom: 0; }
-.kicker { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 18px; font: 700 12px/1 var(--sans); font-stretch: 115%; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+.kicker { display: flex; gap: 14px; flex-wrap: wrap; margin: 0 0 18px; font: 700 12px/1 var(--sans); font-stretch: 115%; letter-spacing: .24em; text-transform: uppercase; color: var(--cream); text-shadow: 0 2px 14px rgba(22, 6, 11, .55); }
 .kicker span + span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 14px; transform: rotate(45deg) translateY(-2px); background: currentColor; }
 .terra__title { margin: 0; font: 400 clamp(62px, 12.4vw, 230px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.035em; color: var(--cream); text-shadow: 0 6px 60px rgba(22, 6, 11, .45); }
 .terra__title .line { display: block; white-space: nowrap; }
@@ -123,16 +123,16 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
 .storia__pin { height: 100vh; height: 100svh; display: grid; grid-template-rows: auto 1fr; padding-top: clamp(84px, 12vh, 120px); }
 .storia__head { padding: 0 var(--pad); }
 .storia__head .eyebrow { color: var(--bord); }
-.storia__head h2 { margin: 0; font-size: clamp(34px, 5vw, 84px); line-height: .9; color: var(--bord); }
-.storia__track { display: flex; align-items: center; gap: clamp(40px, 6vw, 110px); padding: 0 var(--pad) 0 calc(var(--pad) + 4vw); width: max-content; }
+.storia__head h2 { margin: 0; max-width: 16ch; font-size: clamp(30px, min(4.6vw, 7.5vh), 80px); line-height: .9; color: var(--bord); }
+.storia__track { display: flex; align-items: center; padding-top: 3vh !important; gap: clamp(40px, 6vw, 110px); padding: 0 var(--pad) 0 calc(var(--pad) + 4vw); width: max-content; }
 .era { position: relative; display: flex; flex-direction: column; justify-content: center; width: clamp(300px, 32vw, 520px); }
 .era--big { width: clamp(320px, 42vw, 660px); }
-.era__year { position: relative; z-index: 2; display: block; font: 400 min(11vw, 19vh)/.78 var(--display); letter-spacing: -.05em; color: var(--bord); transform-origin: 0 100%; margin: -0.42em 0 18px; white-space: nowrap; }
+.era__year { position: relative; z-index: 2; display: block; font: 400 min(10vw, 16vh)/.78 var(--display); letter-spacing: -.05em; color: var(--bord); transform-origin: 0 100%; margin: -0.42em 0 18px; white-space: nowrap; }
 .era--big .era__year { margin-top: 0; }
-.era__fig { position: relative; align-self: flex-end; width: auto; height: 34vh; aspect-ratio: 1; margin: 0 6% 0 0; overflow: hidden; border-radius: 3px; box-shadow: 0 24px 60px rgba(17, 17, 17, .22); }
+.era__fig { position: relative; align-self: flex-end; width: auto; height: 29vh; aspect-ratio: 1; margin: 0 6% 0 0; overflow: hidden; border-radius: 3px; box-shadow: 0 24px 60px rgba(17, 17, 17, .22); }
 .era__fig img { width: 100%; height: 118%; object-fit: cover; }
 .era__fig--tall { aspect-ratio: 3 / 4; }
-.era__fig--cut { aspect-ratio: 2 / 1; height: 28vh; margin-right: -4%; overflow: visible; box-shadow: none; }
+.era__fig--cut { aspect-ratio: 2 / 1; height: 24vh; margin-right: -4%; overflow: visible; box-shadow: none; }
 .era__fig--cut img { height: auto; object-fit: contain; filter: drop-shadow(0 24px 30px rgba(17, 17, 17, .3)); }
 .era blockquote { position: relative; z-index: 2; margin: 0; max-width: 30ch; font: 600 clamp(17px, 1.5vw, 23px)/1.32 var(--sans); }
 .era__note { margin: 12px 0 0; max-width: 34ch; font: italic 400 15px/1.45 var(--sans); opacity: .75; }
@@ -223,7 +223,9 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
   .finale__fig { order: 2; width: 70%; }
 }
 @media (max-width: 760px) {
-  .terra__title { font-size: clamp(54px, 17vw, 96px); }
+  .terra__title { font-size: clamp(40px, 13vw, 96px); }
+  .storia__head h2 { font-size: 7.6vw; }
+  .pc figcaption { font-size: 26px; }
   .terra__title .line--2 { padding-left: .5em; }
   .terra__lede { bottom: 120px; right: var(--pad); }
   .hud { left: var(--pad); right: auto; bottom: 34px; }
@@ -246,7 +248,7 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
   .pc { width: 58vw; }
   .pq { font-size: 22px; }
   .fuma__title { font-size: clamp(46px, 15vw, 86px); }
-  .fuma__ing { top: auto; position: static; margin-top: 22px; flex-direction: column; gap: 12px; }
+  .fuma__ing { top: auto; position: static; margin-top: 36px; flex-direction: column; gap: 12px; }
   .finale__fig { width: 100%; }
 }
 

@@ -460,6 +460,7 @@ async function buildScene() {
 
   const clock = new THREE.Clock();
   let hidden = false;
+  let dpr = renderer.getPixelRatio(), avgFt = 16, frames = 0, skip = 0, frameEvery = 1;
   document.addEventListener('visibilitychange', () => { hidden = document.hidden; });
 
   gsap.ticker.add(() => {
@@ -518,7 +519,7 @@ async function buildScene() {
     dust.position.y = Math.sin(t * 0.3) * 0.05;
 
     // HUD quota (1 unità ≈ 19 mm)
-    if (hudAlt) hudAlt.textContent = String(Math.max(1, Math.round((camera.position.y - ground) * 19))).padStart(2, '0');
+    if (hudAlt && r < 0.02) hudAlt.textContent = String(Math.max(1, Math.round((camera.position.y - ground) * 19))).padStart(2, '0');
 
     // parole cinetiche sul paesaggio
     kws.forEach((el, i) => {
@@ -549,7 +550,18 @@ async function buildScene() {
       L.el.style.transform = `translate(${x.toFixed(1)}px, ${(y - 10).toFixed(1)}px)`;
     });
 
-    if (!hidden) renderer.render(scene, camera);
+    // qualità adattiva: se il frame è lento abbassa la risoluzione (GPU deboli / rendering software)
+    skip = (skip + 1) % frameEvery;
+    if (skip !== 0) return;
+    const t0 = performance.now();
+    renderer.render(scene, camera);
+    const ft = performance.now() - t0;
+    avgFt = avgFt * 0.85 + ft * 0.15;
+    if (++frames > 12 && avgFt > 34) {
+      frames = 0;
+      if (dpr > 0.5) { dpr = Math.max(0.5, dpr * 0.75); renderer.setPixelRatio(dpr); }
+      else if (frameEvery < 4) frameEvery++;
+    }
   });
 
   gl = { renderer, uniforms };
@@ -610,7 +622,7 @@ $$('.era').forEach((era) => {
   const fig = $('.era__fig', era);
   ScrollTrigger.create({
     trigger: era, containerAnimation: storiaTween, start: 'left 95%', end: 'left 35%',
-    onUpdate: (s) => squashTo(year, s.progress, { from: 62, to: 112, sy0: 1.7, sy1: 1 }),
+    onUpdate: (s) => squashTo(year, s.progress, { from: 62, to: 112, sy0: 1.3, sy1: 1 }),
   });
   if (fig) gsap.fromTo(fig, { yPercent: 18, rotate: 8 }, { yPercent: -8, rotate: -2, ease: 'none', scrollTrigger: { trigger: era, containerAnimation: storiaTween, start: 'left right', end: 'right left', scrub: true } });
   gsap.from($('blockquote', era), { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: era, containerAnimation: storiaTween, start: 'left 75%' } });
@@ -672,7 +684,7 @@ function layoutTunnel(p) {
   const vw = window.innerWidth;
   tunnelItems.forEach((el, i) => {
     const z = -i * SP - 400 + off;
-    const dx = parseFloat(el.dataset.x || 0) * (isMobile ? vw * 0.12 : vw * 0.2);
+    const dx = parseFloat(el.dataset.x || 0) * (isMobile ? vw * 0.07 : vw * 0.2);
     const dy = el.classList.contains('pq') ? 0 : (i % 2 ? -1 : 1) * window.innerHeight * 0.04;
     const op = smooth(-SP * 4.2, -SP * 2.6, z) * (1 - smooth(260, 640, z));
     el.style.opacity = op.toFixed(3);

@@ -33,7 +33,7 @@ const stripDist = () => {
   const last = strip.lastElementChild;
   const pr = parseFloat(getComputedStyle(strip).paddingRight) || 0;
   const w = last.offsetLeft + last.offsetWidth + pr;
-  return (window.__sd = Math.max(0, w - window.innerWidth));
+  return Math.max(0, w - window.innerWidth);
 };
 const years = ["anni '20", 'anni 2000', '→', '2021', '2023', '2024', '2026', '2026', 'oggi'];
 const yearEl = $('.js-year');
@@ -41,7 +41,12 @@ const tlState = { p: 0, idx: -1 };
 const paper = new THREE.Color('#efe4cc');
 const dusk = new THREE.Color('#15110c');
 const tmpC = new THREE.Color();
-gsap.to(strip, {
+// movimento ridotto: niente pin, la pellicola si scorre a mano in orizzontale
+if (reducedMotion) {
+  const track = $('.timeline__track');
+  track.addEventListener('scroll', () => updateTimeline(track.scrollLeft / Math.max(1, track.scrollWidth - track.clientWidth)), { passive: true });
+  requestAnimationFrame(() => updateTimeline(0));
+} else gsap.to(strip, {
   x: () => -stripDist(), ease: 'none',
   scrollTrigger: {
     trigger: '#timeline', start: 'top top', end: () => '+=' + Math.round(stripDist() * 1.15), pin: true, scrub: 0.6,
@@ -345,11 +350,12 @@ function buildGrain() {
     gl.viewport(0, 0, c.width, c.height);
   }
   size(); window.addEventListener('resize', size);
-  let lastF = -1;
+  let lastF = -1, lastA = -1;
   return (t) => {
     const f = reducedMotion ? 1 : Math.floor(t * 24);
-    if (f === lastF) return;
-    lastF = f;
+    const a = Math.round(grainState.amt * 50);
+    if (f === lastF && a === lastA) return;
+    lastF = f; lastA = a;
     gl.uniform1f(u.F, f % 997);
     gl.uniform1f(u.Amt, grainState.amt);
     gl.uniform1f(u.Scr, reducedMotion ? 0 : grainState.scratch);
@@ -826,4 +832,4 @@ if (hasGL) {
 }
 
 boot([mediaReady(heroVid), glReady], { onReady: intro });
-window.addEventListener('load', () => ScrollTrigger.refresh());
+

@@ -153,11 +153,15 @@
       "official": "https://www.smashtag.it/",
       "netlify": "smashtag-3d-concept",
       "siteId": "942043f4-2a9b-4d00-9385-8f09db25e94f",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://smashtag-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Smash burger · Roma, Napoli, Cagliari e altre sedi",
+      "concept": "Since 1920s — lo smash burger su pellicola, dal seppia al neon",
+      "colors": {
+        "bg": "#111111",
+        "fg": "#efe4cc",
+        "accent": "#fbce2a"
+      }
     },
     {
       "slug": "allanticovinaio",

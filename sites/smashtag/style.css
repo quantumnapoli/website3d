@@ -139,6 +139,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
 .timeline__bar { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 26px; height: 2px; background: rgba(107,74,43,.25); }
 .timeline__bar i { display: block; height: 100%; background: var(--sepia); transform-origin: left; transform: scaleX(0); }
 
+.reduced .timeline__track { overflow-x: auto; overscroll-behavior-x: contain; }
+.reduced .strip { padding-right: 8vw; }
+
 /* ---------- REEL 03 · smash ---------- */
 .smash { height: 340vh; position: relative; }
 .no-webgl .smash .film-video, .reduced .smash .film-video { filter: saturate(.8) contrast(1.1); }

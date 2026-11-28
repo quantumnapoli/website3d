@@ -577,6 +577,7 @@ function buildGL() {
   // polpetta → disco a pizzo (morph target)
   const R = 2.3;
   const sg = new THREE.SphereGeometry(1, isMobile ? 110 : 170, isMobile ? 70 : 110);
+  sg.rotateZ(Math.PI / 2); // poli della sfera sul bordo del disco, non al centro
   const pos = sg.attributes.position;
   const flat = new Float32Array(pos.count * 3);
   const v = new THREE.Vector3();
@@ -605,7 +606,7 @@ function buildGL() {
   fg.setIndex(sg.index);
   fg.computeVertexNormals();
   {
-    const fn = fg.attributes.normal, sp0 = new THREE.SphereGeometry(1, isMobile ? 110 : 170, isMobile ? 70 : 110).attributes.position;
+    const fn = fg.attributes.normal, sp0 = new THREE.SphereGeometry(1, isMobile ? 110 : 170, isMobile ? 70 : 110).rotateZ(Math.PI / 2).attributes.position;
     for (let i = 0; i < fn.count; i++) {
       const y = sp0.getY(i); const k = sstep(Math.abs(y), 0.25, 0.55);
       const nx = lerp(fn.getX(i), 0, k), ny = lerp(fn.getY(i), Math.sign(y), k), nz = lerp(fn.getZ(i), 0, k);
