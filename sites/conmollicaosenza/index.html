@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Con Mollica o Senza — Mollica / Senza · Concept 3D</title>
+  <meta name="description" content="Con Mollica o Senza, il panino che lascia il segno: due mondi divisi da una linea, dalla gastronomia a TikTok. Concept cinematico 3D indipendente.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1899f0">
+  <meta property="og:title" content="Con Mollica o Senza — Mollica / Senza">
+  <meta property="og:description" content="Una linea, due mondi: concept cinematico 3D guidato dallo scroll.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='32' height='64' fill='%23ff4f19'/><rect x='32' width='32' height='64' fill='%231899f0'/><rect x='30' width='4' height='64' fill='%23fccb19'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/brand/logo.webp">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#taglio">Salta al panino</a>
+
+  <!-- LOADER: la linea gialla è la barra di caricamento -->
+  <div class="loader" role="status" aria-label="Caricamento">
+    <div class="loader__con" aria-hidden="true"></div>
+    <div class="loader__senza" aria-hidden="true"></div>
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo.webp" alt="Con Mollica o Senza?" width="1600" height="489">
+      <span class="loader__q"><b>Con mollica</b> <i>o</i> <b>senza</b>?</span>
+    </div>
+    <div class="loader__bar" aria-hidden="true"><i></i></div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- NAV: logo, interruttore CON/SENZA che segue la linea, ritorno al Lab -->
+  <header class="nav">
+    <a class="nav__logo" href="#domanda" aria-label="Con Mollica o Senza, torna all'inizio"><img src="media/brand/logo.webp" alt="Con Mollica o Senza?" width="1600" height="489"></a>
+    <div class="switch" aria-hidden="true">
+      <span class="switch__l">Con</span>
+      <span class="switch__track"><i class="switch__knob"></i></span>
+      <span class="switch__r">Senza</span>
+    </div>
+    <nav class="nav__right" aria-label="Collegamenti">
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+      <a class="nav__cta" href="https://conmollicaosenzashop.it/" target="_blank" rel="noopener">Sito ufficiale <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="nav__progress" aria-hidden="true"><i></i></div>
+  </header>
+
+  <main id="top">
+    <!-- 1 · LA DOMANDA — reveal + taglio 3D -->
+    <section class="s-hero" id="domanda" data-split-default="50">
+      <div class="hero__sticky">
+        <div class="world world--con" aria-hidden="true">
+          <span class="world__word">Mollica</span>
+        </div>
+        <div class="world world--senza" aria-hidden="true">
+          <span class="world__word">Senza</span>
+        </div>
+        <img class="hero__fallback" src="media/poster.webp" alt="Il panino Donato tagliato a metà sulla linea che divide un fondo arancio da uno azzurro" width="1120" height="1400">
+      </div>
+      <div class="hero__fg">
+        <div class="knife" aria-hidden="true"><i class="knife__glow"></i><span class="knife__grip">↔</span></div>
+        <div class="hero__copy">
+          <p class="kicker hero__kicker">Il panino che lascia il segno</p>
+          <h1 class="hero__logo"><img src="media/brand/logo.webp" alt="Con Mollica o Senza?" width="1600" height="489"></h1>
+          <p class="hero__sub">Dove la semplicità incontra il sorriso</p>
+        </div>
+
+        <div class="hero__labels" aria-hidden="true">
+          <p class="hl hl--con"><b>Con mollica</b><span>morbida, piena, abbondante</span></p>
+          <p class="hl hl--senza"><b>Senza</b><span>solo crosta e ripieno</span></p>
+        </div>
+        <p class="hero__line hero__line--1">Una linea. Due mondi.</p>
+        <p class="hero__line hero__line--2">“Con Mollica o Senza offre un’ampia scelta di panini unici che combinano semplicità e gusto.”</p>
+        <p class="hero__line hero__line--3">Da che parte stai?</p>
+        <div class="scrollcue" aria-hidden="true"><span>Scorri e taglia</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- 2 · IL TAGLIO — Donato, strato per strato -->
+    <section class="s-taglio" id="taglio">
+      <div class="taglio__sticky">
+        <video class="bg-video taglio__video" src="media/taglio.mp4" poster="media/taglio-poster.jpg" muted playsinline preload="auto" aria-label="Il panino Donato si scompone in strati sospesi su fondo azzurro: pane, prosciutto crudo, burrata, crema di pistacchio"></video>
+        <div class="taglio__copy">
+          <p class="kicker"><span class="tag">Dal menù</span> Panini</p>
+          <h2 class="taglio__title" aria-label="Donato"><span class="tt">Donato</span></h2>
+        </div>
+        <div class="taglio__meta">
+          <p class="taglio__ing">Crudo, burrata e crema di pistacchio</p>
+          <p class="taglio__all">Allergeni 1-7-8</p>
+        </div>
+        <ul class="callouts" aria-label="Gli strati del Donato">
+          <li style="--x:15%;--y:31%"><b>01</b>Crudo</li>
+          <li style="--x:19%;--y:45%"><b>02</b>Burrata</li>
+          <li style="--x:14%;--y:59%"><b>03</b>Crema di pistacchio</li>
+        </ul>
+        <div class="taglio__wipe" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 3 · IL MENÙ — il banco a due colori (pin GSAP) -->
+    <section class="s-menu" id="menu">
+      <div class="menu__bg" aria-hidden="true"><i class="menu__con"></i><i class="menu__senza"></i><i class="menu__line"></i></div>
+      <div class="menu__head">
+        <p class="kicker">Scopri il nostro menù</p>
+        <p class="menu__count"><b class="menu__idx">01</b> / <span class="menu__tot">14</span></p>
+      </div>
+      <p class="menu__ghost" aria-hidden="true">Donato</p>
+      <div class="menu__track">
+        <figure class="dish" data-name="Donato" data-ing="Crudo, burrata e crema di pistacchio" data-all="Allergeni 1-7-8"><img src="media/official/p-donato.webp" alt="Panino Donato: crudo, burrata e crema di pistacchio" width="1062" height="379" loading="lazy"></figure>
+        <figure class="dish" data-name="Steven" data-ing="Mortadella, stracciatella e crema di basilico" data-all="Allergeni 1-3-7-8"><img src="media/official/p-steven.webp" alt="Panino Steven: mortadella, stracciatella e crema di basilico" width="1078" height="417" loading="lazy"></figure>
+        <figure class="dish" data-name="Mamma" data-ing="Mortadella gran riserva favola in cotenna con pistacchio siciliano, stracciata e olive con le mandorle" data-all="Allergeni 1-7-8"><img src="media/official/p-mamma.webp" alt="Panino Mamma: mortadella, stracciata e olive con le mandorle" width="1089" height="410" loading="lazy"></figure>
+        <figure class="dish" data-name="Maradona" data-ing="Porchetta, burrata e crema tricolore" data-all="Allergeni 1-3-7-8"><img src="media/official/p-maradona.webp" alt="Panino Maradona: porchetta, burrata e crema tricolore" width="1028" height="407" loading="lazy"></figure>
+        <figure class="dish" data-name="Pino Daniele" data-ing="Crudo al vino, stracciata e tarallo sbriciolato" data-all="Allergeni 1-7-8-12"><img src="media/official/p-pinodaniele.webp" alt="Panino Pino Daniele: crudo al vino, stracciata e tarallo sbriciolato" width="1029" height="415" loading="lazy"></figure>
+        <figure class="dish" data-name="Puork" data-ing="Porchetta, provola affumicata di Vico e crema di patate" data-all="Allergeni 1-7-8"><img src="media/official/p-puork.webp" alt="Panino Puork: porchetta, provola affumicata e crema di patate" width="1057" height="454" loading="lazy"></figure>
+        <figure class="dish" data-name="Barese" data-ing="Crema di cime di rape, Burrata impanata al tarallo, Pancettone Donato" data-all="Allergeni 1-7-8"><img src="media/official/p-barese.webp" alt="Panino Barese: crema di cime di rape, burrata impanata al tarallo, pancettone" width="1089" height="373" loading="lazy"></figure>
+        <figure class="dish" data-name="Napoli" data-ing="Salame tipo Napoli, provola di Vico e crema tricolore" data-all="Allergeni 1-3-7-8"><img src="media/official/p-napoli.webp" alt="Panino Napoli: salame tipo Napoli, provola e crema tricolore" width="1026" height="399" loading="lazy"></figure>
+        <figure class="dish" data-name="Capri" data-ing="Carpaccio, stracciatella, rucola e pomodori secchi" data-all="Allergeni 1-7-8"><img src="media/official/p-capri.webp" alt="Panino Capri: carpaccio, stracciatella, rucola e pomodori secchi" width="1047" height="399" loading="lazy"></figure>
+        <figure class="dish" data-name="Rossella" data-ing="Crudo al tartufo, caciocavallo e melanzane in olio" data-all="Allergeni 1-7-8"><img src="media/official/p-rossella.webp" alt="Panino Rossella: crudo al tartufo, caciocavallo e melanzane" width="1100" height="452" loading="lazy"></figure>
+        <figure class="dish" data-name="Nicolas" data-ing="Prosciutto cotto, mozzarella di bufala e pomodori secchi" data-all="Allergeni 1-7-8"><img src="media/official/p-nicolas.webp" alt="Panino Nicolas: prosciutto cotto, mozzarella di bufala e pomodori secchi" width="994" height="437" loading="lazy"></figure>
+        <figure class="dish" data-name="Padovano" data-ing="Salame padovano, morlacco cremoso, tarallo sbriciolato" data-all="Allergeni 1-7-8"><img src="media/official/p-padovano.webp" alt="Panino Padovano: salame padovano, morlacco cremoso, tarallo sbriciolato" width="1051" height="421" loading="lazy"></figure>
+        <figure class="dish" data-name="Vegetariano" data-ing="Pomodori secchi, melanzane in olio, olive con mandorle e crema di carciofi" data-all="Allergeni 1-8"><img src="media/official/p-vegetariano.webp" alt="Panino Vegetariano: pomodori secchi, melanzane, olive e crema di carciofi" width="1018" height="418" loading="lazy"></figure>
+        <figure class="dish dish--free" data-name="Crea il tuo panino" data-ing="Massimo 3 ingredienti" data-all=""><span class="dish__free" aria-hidden="true">+ + +</span><figcaption class="sr-only">Crea il tuo panino: massimo 3 ingredienti</figcaption></figure>
+      </div>
+      <div class="menu__info" aria-live="polite">
+        <h2 class="menu__name">Donato</h2>
+        <p class="menu__ing">Crudo, burrata e crema di pistacchio</p>
+        <p class="menu__all">Allergeni 1-7-8</p>
+      </div>
+    </section>
+
+    <!-- 4 · CULETTO — mondo arancio pieno -->
+    <section class="s-culetto" id="culetto">
+      <div class="culetto__sticky">
+        <video class="bg-video culetto__video" src="media/culetto.mp4" poster="media/culetto-poster.jpg" muted playsinline preload="metadata" aria-label="Un culetto di pane farcito con friarielli, salsiccia e provola filante, con il vapore che sale, su fondo arancio"></video>
+        <div class="marquee" aria-hidden="true"><div class="marquee__row"><span>Culetto</span><i>●</i><span>Culetto</span><i>●</i><span>Culetto</span><i>●</i><span>Culetto</span><i>●</i></div></div>
+        <div class="culetto__copy">
+          <p class="kicker">Novità dal menù</p>
+          <h2 class="culetto__title" data-split>Culetto e ammor</h2>
+          <p class="culetto__ing">Friarielli, provola, salsicce</p>
+          <ul class="culetti">
+            <li><b>Culetto della felicità</b> Polpette al ragù, peperoni in padella con olive nere e capperi, provola</li>
+            <li><b>Culetto della tradizione</b> Friarielli, salsicce, provola, tarallo sbriciolato</li>
+            <li><b>Culetto che gode</b> Parmigiana di Melanzane con provola, polpette al ragù</li>
+          </ul>
+        </div>
+        <div class="culetto__iris" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 5 · LA STORIA — dalla gastronomia… -->
+    <section class="s-gastro" id="gastronomia">
+      <div class="gastro__sticky">
+        <div class="gastro__frame">
+          <video class="bg-video gastro__video" src="media/gastronomia.mp4" poster="media/gastronomia-poster.jpg" muted playsinline preload="metadata" aria-label="Carrellata lenta dentro una gastronomia napoletana: banco di salumi e latticini, prosciutti e provoloni appesi"></video>
+          <div class="gastro__shade"></div>
+        </div>
+        <div class="gastro__copy">
+          <p class="kicker">La Mia Storia: Da una Gastronomia a un Sogno</p>
+          <h2 class="gastro__title">L'Inizio di Tutto</h2>
+          <p class="gq gq--1" data-words>Mi chiamo Donato, e questa è la mia storia.</p>
+          <p class="gq gq--2" data-words>Tutto è iniziato in una piccola gastronomia locale, dove preparavo panini ogni giorno con passione.</p>
+          <p class="gq gq--3" data-words>Durante le pause, ho iniziato a registrare video su TikTok, condividendo momenti divertenti e autentici.</p>
+          <p class="gq gq--4" data-words>Quel piccolo gesto, nato per gioco, si è presto trasformato in qualcosa di molto più grande.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · IL FEED — …a TikTok (scena Three.js) -->
+    <section class="s-feed" id="feed">
+      <div class="feed__sticky">
+        <div class="feed__fallback">
+          <img src="media/official/story-panino.jpg" alt="Donato con un panino gigante su un tagliere" width="362" height="480" loading="lazy">
+          <img src="media/feed-1.webp" alt="Mani in guanti neri adagiano il crudo sul pane" width="622" height="1100" loading="lazy">
+          <img src="media/official/story-duo.jpg" alt="Donato e Steven davanti al banco della gastronomia" width="480" height="270" loading="lazy">
+          <img src="media/official/s-napoli.jpg" alt="La fila davanti alla sede di Napoli" width="1360" height="767" loading="lazy">
+        </div>
+      </div>
+      <div class="feed__fg">
+        <div class="feed__chapters">
+          <article class="fc fc--1"><span>01</span><h2>Il Boom di TikTok</h2><p>“I miei video hanno iniziato a circolare velocemente, guadagnando attenzione e facendo crescere una community di follower affezionati.”</p></article>
+          <article class="fc fc--2"><span>02</span><h2>Una nuova avventura</h2><p>“L’incontro con Steven è stato fondamentale: insieme abbiamo deciso di trasformare la mia passione in un progetto concreto, aprendo una gastronomia a Napoli.”</p></article>
+          <article class="fc fc--3"><span>03</span><h2>Espansione e Gratitudine</h2><p>“Questo viaggio, da dipendente a imprenditore, è stato possibile solo grazie al sostegno dei miei follower.”</p></article>
+          <article class="fc fc--4 fc--count"><p class="fc__pre">Con oltre</p><p class="fc__num"><b class="count">4.000.000</b></p><p class="fc__post">di persone che ci seguono</p></article>
+        </div>
+        <p class="feed__tag" aria-hidden="true">Dalla gastronomia a TikTok</p>
+        <div class="feed__hearts" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 7 · DOVE CI TROVIAMO? — tabellone binario (pin GSAP) -->
+    <section class="s-sedi" id="sedi">
+      <div class="sedi__con" aria-hidden="true"></div>
+      <div class="sedi__senza" aria-hidden="true"></div>
+      <h2 class="sedi__title">Dove ci troviamo?</h2>
+      <div class="sedi__year" aria-hidden="true"><span class="yr">2023</span></div>
+      <div class="sedi__photos">
+        <img src="media/official/s-napoli.jpg" alt="Sede di Napoli, Via Pignasecca: la fila davanti alla vetrina" width="1360" height="767" loading="lazy">
+        <img src="media/official/s-milano.jpg" alt="Sede di Milano, Piazza Armando Diaz" width="1360" height="767" loading="lazy">
+        <img src="media/official/s-roma.jpg" alt="Roma, Piazza di Pietra con il Tempio di Adriano" width="1400" height="1050" loading="lazy">
+        <img src="media/official/s-milano-ta.jpg" alt="Insegna Take Away della sede di Viale Brianza a Milano" width="1290" height="766" loading="lazy">
+        <img src="media/official/s-torino.jpg" alt="Inaugurazione della sede di Torino" width="1290" height="766" loading="lazy">
+        <img src="media/official/s-bari.jpg" alt="Insegna della sede di Bari" width="1290" height="766" loading="lazy">
+        <img src="media/official/s-padova.jpg" alt="Folla davanti alla sede di Padova" width="1290" height="766" loading="lazy">
+        <img src="media/official/s-palermo.jpg" alt="Logo Con Mollica o Senza per la sede di Palermo" width="1290" height="766" loading="lazy">
+      </div>
+      <ol class="sedi__list">
+        <li data-y="2023"><h3>Napoli</h3><p>Via Pignasecca 29</p><small>a 200 m da Via Toledo</small></li>
+        <li data-y="2023"><h3>Milano</h3><p>Piazza Armando Diaz 1</p><small>a 150 m dal Duomo di Milano</small></li>
+        <li data-y="2024"><h3>Roma</h3><p>Piazza Di Pietra 62</p><small>A 200 m dal Pantheon</small></li>
+        <li data-y="2024"><h3>Milano take away</h3><p>Viale Brianza 15</p><small>A 600 m da Corso Buenos Aires</small></li>
+        <li data-y="2025"><h3>Torino</h3><p>Via Urbano Rattazzi 1l</p><small>400 m da Corso Vittorio Emanuele II</small></li>
+        <li data-y="2025"><h3>Bari</h3><p>Corso Vittorio Emanuele II n.90</p><small>a 300 m dalla Basilica di San Nicola</small></li>
+        <li data-y="2025"><h3>Padova</h3><p>Via del santo 64</p><small>a 150 m dalla Basilica di Sant'Antonio di Padova</small></li>
+        <li data-y="2026"><h3>Palermo</h3><p>Via Isidoro La Lumia, 11a</p><small>a 200 m dal Teatro Politeama Garibaldi</small></li>
+      </ol>
+      <div class="sedi__bar" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- 8 · FINALE — scegli tu -->
+    <section class="s-finale" id="finale">
+      <div class="finale__sticky">
+        <video class="bg-video finale__video" src="media/finale.mp4" poster="media/finale-poster.jpg" muted playsinline preload="metadata" aria-label="Il panino Donato su fondo azzurro con briciole sospese nell'aria, la camera gli gira intorno"></video>
+        <div class="finale__copy">
+          <img class="finale__logo" src="media/brand/logo.webp" alt="Con Mollica o Senza?" width="1600" height="489" loading="lazy">
+          <p class="finale__claim" data-split="words">Il panino che lascia il segno.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-choice" id="scegli">
+      <a class="choice choice--con" href="https://conmollicaosenzashop.it/menu/_tipologia-panini/" target="_blank" rel="noopener"><span class="choice__k">Scegli tu</span><b>Con mollica</b><span class="choice__go">Scopri il nostro menù ↗</span></a>
+      <a class="choice choice--senza" href="https://conmollicaosenzashop.it/menu/_tipologia-panini/" target="_blank" rel="noopener"><span class="choice__k">Scegli tu</span><b>Senza</b><span class="choice__go">Scopri il nostro menù ↗</span></a>
+      <i class="choice__line" aria-hidden="true"></i>
+      <div class="choice__end">
+        <img class="choice__mascot" src="media/brand/mascotte.webp" alt="La mascotte ufficiale di Con Mollica o Senza: i due fondatori disegnati in giacca da cuoco" width="900" height="900" loading="lazy">
+        <p class="choice__q">“Da una semplice gastronomia al successo su TikTok, ho trasformato una passione in un sogno.”</p>
+        <a class="btn" href="https://conmollicaosenzashop.it/" target="_blank" rel="noopener">conmollicaosenzashop.it <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Con Mollica o Senza. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://conmollicaosenzashop.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Food Experience Lab</a>
+  </footer>
+</body>
+</html>

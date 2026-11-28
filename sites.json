@@ -65,11 +65,15 @@
       "official": "https://porcobrado.com/",
       "netlify": "porcobrado-3d-concept",
       "siteId": "06d4d2af-a6e6-4127-909a-08f6e03fce8a",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://porcobrado-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Street food · Cortona, Toscana",
+      "concept": "FUMO — tre atti dentro il fumo, dalla nebbia di Cortona alla brace",
+      "colors": {
+        "bg": "#0f0f0f",
+        "fg": "#f4f0e6",
+        "accent": "#d6001c"
+      }
     },
     {
       "slug": "tortorachiaia",

@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Porcobrado — FUMO · Concept 3D</title>
+  <meta name="description" content="Porcobrado, il panino premiato migliore d'Europa: dalla nebbia di Cortona alla brace, tre atti dentro il fumo. Concept cinematico indipendente.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f0f0f">
+  <meta property="og:title" content="Porcobrado — FUMO">
+  <meta property="og:description" content="Affumicatura, marinatura, brace: concept cinematico 3D guidato dallo scroll.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f0f0f'/><circle cx='32' cy='36' r='16' fill='%23d6001c'/><path d='M20 18q6-8 12 0t12 0' stroke='%23f4f0e6' stroke-width='4' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@300;400;900&family=Roboto+Condensed:ital,wght@0,300;0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/brand/logo-white.webp">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#panino">Salta al panino</a>
+
+  <!-- filtro SVG: bordo "di fumo" per i wipe -->
+  <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="smokeEdge" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.02" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="140" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <!-- LOADER: si accende la brace -->
+  <div class="loader" role="status" aria-label="Caricamento">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888">
+      <span class="loader__txt">Si accende la brace</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <header class="nav">
+    <a class="nav__logo" href="#nebbia" aria-label="Porcobrado, torna all'inizio"><img src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888"></a>
+    <div class="hud" aria-hidden="true">
+      <div class="hud__acts"><i data-a="0">I</i><i data-a="1">II</i><i data-a="2">III</i></div>
+      <div class="hud__clock"><b class="hud__h">000</b><span>ore</span></div>
+      <div class="hud__name">Cortona</div>
+    </div>
+    <nav class="nav__right" aria-label="Collegamenti">
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+      <a class="nav__cta" href="https://porcobrado.com/" target="_blank" rel="noopener">porcobrado.com <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 01 · NEBBIA -->
+    <section class="s-nebbia" id="nebbia" data-name="Cortona">
+      <div class="sticky">
+        <div class="nebbia__media">
+          <video class="bg-video nebbia__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-label="Alba sulle colline di Cortona: la nebbia si dirada sui maiali al pascolo"></video>
+          <img class="still" src="media/hero-end.jpg" alt="Maiali al pascolo tra la nebbia sulle colline toscane" loading="lazy">
+          <div class="nebbia__shade"></div>
+        </div>
+        <div class="nebbia__brand">
+          <p class="kicker nebbia__kicker">Cortona · Toscana</p>
+          <h1 class="nebbia__logo"><img src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888"></h1>
+          <p class="nebbia__claim">Il panino premiato migliore d'Europa</p>
+        </div>
+        <div class="liberi" aria-label="Alleviamo i nostri maiali all'aperto, liberi di respirare aria pura, liberi di dormire sotto le stelle, liberi di correre, liberi di rotolarsi nel fango e grufolare tutto il giorno.">
+          <p class="liberi__intro" aria-hidden="true">Suini allevati allo stato brado, a Cortona</p>
+          <p class="lib" aria-hidden="true"><em>liberi di</em> respirare aria pura</p>
+          <p class="lib" aria-hidden="true"><em>liberi di</em> dormire sotto le stelle</p>
+          <p class="lib" aria-hidden="true"><em>liberi di</em> correre</p>
+          <p class="lib" aria-hidden="true"><em>liberi di</em> rotolarsi nel fango</p>
+        </div>
+        <p class="nebbia__tag" aria-hidden="true"><span>Cinta Senese</span> allevata a km 0</p>
+        <div class="scrollcue" aria-hidden="true"><span>Scorri nel fumo</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- 02 · IDEA -->
+    <section class="s-idea" id="idea" data-name="L'idea">
+      <div class="sticky idea__sticky">
+        <p class="kicker idea__kicker">Chi siamo</p>
+        <h2 class="idea__q">Quindi che cos'è il&nbsp;Porcobrado?</h2>
+        <div class="arch" aria-hidden="true">
+          <img src="media/official/allevamento.webp" alt="" loading="lazy" data-i="0">
+          <img src="media/official/colline.webp" alt="" loading="lazy" data-i="1">
+          <img src="media/official/maiali.webp" alt="" loading="lazy" data-i="2">
+          <img src="media/official/cortona.webp" alt="" loading="lazy" data-i="3">
+        </div>
+        <div class="slot" aria-label="È un'idea. È libertà. È spensieratezza. Il Porcobrado è un viaggio in motocicletta. È un bagno a mezzanotte. È una camminata su un prato a piedi nudi. È il vento. È il sole. È la pioggia.">
+          <div class="slot__reel" aria-hidden="true">
+            <span>È un'idea.</span>
+            <span>È libertà.</span>
+            <span>È spensieratezza.</span>
+            <span>È un viaggio in motocicletta.</span>
+            <span>È un bagno a mezzanotte.</span>
+            <span>È una camminata su un prato a piedi nudi.</span>
+            <span>È il vento. È il sole. È la pioggia.</span>
+          </div>
+        </div>
+        <p class="idea__end">Il Porcobrado è il sapore della Toscana racchiuso in un panino.</p>
+        <p class="idea__src" aria-hidden="true">— porcobrado.com, chi siamo</p>
+      </div>
+    </section>
+
+    <!-- 03 · CENTO ORE -->
+    <section class="s-ore" id="ore" data-name="100 ore">
+      <div class="ore__wipe" aria-hidden="true"></div>
+      <div class="ore__inner">
+        <p class="kicker">Tre atti dentro il fumo</p>
+        <h2 class="ore__title" data-split="words">Tante ore di lavoro per raggiungere la perfezione</h2>
+        <p class="ore__text" data-reveal>Il procedimento che porta al prodotto finito dura <strong>più di 100 ore</strong>.</p>
+        <ol class="ore__acts" data-reveal>
+          <li><b>I</b> Affumicatura</li><li><b>II</b> Marinatura</li><li><b>III</b> Cottura BBQ</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 04 · ATTO I — AFFUMICATURA -->
+    <section class="s-act s-affu" id="affumicatura" data-name="Affumicatura" data-act="0">
+      <div class="sticky">
+        <video class="bg-video act__video" src="media/fumo.mp4" poster="media/fumo-poster.jpg" muted playsinline preload="metadata" aria-label="Pezzi di carne sulle griglie dell'affumicatore avvolti dal fumo"></video>
+        <div class="act__shade"></div>
+        <div class="act__num" aria-hidden="true">I</div>
+        <div class="act__copy">
+          <p class="kicker"><span class="tag">Atto I</span> Affumicatura</p>
+          <h2 class="act__title">Melo<br>e ciliegio</h2>
+          <blockquote class="act__quote">“…partendo da una leggera e profumata affumicatura con legno di melo e ciliegio”</blockquote>
+        </div>
+        <ul class="woods" aria-hidden="true"><li>legno di melo</li><li>legno di ciliegio</li></ul>
+        <figure class="act__photo"><img src="media/official/affumicatore.webp" alt="Foto ufficiale: carne sulle griglie dell'affumicatore Porcobrado" loading="lazy"><figcaption>Dall'affumicatore Porcobrado</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 05 · ATTO II — MARINATURA -->
+    <section class="s-act s-mari" id="marinatura" data-name="Marinatura" data-act="1">
+      <div class="sticky">
+        <video class="bg-video act__video" src="media/marinatura.mp4" poster="media/marinatura-poster.jpg" muted playsinline preload="metadata" aria-label="La carne affumicata riposa nella marinatura di spezie"></video>
+        <div class="act__shade"></div>
+        <div class="act__num" aria-hidden="true">II</div>
+        <div class="act__copy">
+          <p class="kicker"><span class="tag">Atto II</span> Marinatura</p>
+          <h2 class="act__title">Alcuni giorni<br>di riposo</h2>
+          <blockquote class="act__quote">“…per poi riposare alcuni giorni nella marinatura con la nostra ricetta di spezie.”</blockquote>
+        </div>
+        <div class="ring" aria-label="Carne cotta BBQ: carne di maiale, sale, paprika dolce, aglio, senape, origano, pepe, semi di finocchio">
+          <div class="ring__rot" aria-hidden="true">
+            <span>sale</span><span>paprika dolce</span><span>aglio</span><span>senape</span><span>origano</span><span>pepe</span><span>semi di finocchio</span><span>carne di maiale</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · ATTO III — BRACE -->
+    <section class="s-act s-brace" id="brace" data-name="Brace" data-act="2">
+      <div class="sticky">
+        <div class="brace__flood" aria-hidden="true"></div>
+        <div class="brace__media">
+          <video class="bg-video act__video" src="media/brace.mp4" poster="media/brace-poster.jpg" muted playsinline preload="metadata" aria-label="Brace di quercia sotto la griglia, il grasso della carne gocciola sul fuoco"></video>
+          <div class="act__shade"></div>
+        </div>
+        <div class="act__num" aria-hidden="true">III</div>
+        <div class="act__copy">
+          <p class="kicker"><span class="tag">Atto III</span> Cottura BBQ</p>
+          <h2 class="act__title brace__big"><span>18</span> ore al barbecue</h2>
+          <p class="burn" aria-label="La cottura finale avviene esclusivamente con legna di quercia di Cortona nello speciale Barbecue da noi appositamente realizzato, che permette di cuocere la carne a bassa temperatura bagnandola con il proprio grasso fondente.">La cottura finale avviene esclusivamente con legna di quercia di Cortona nello speciale Barbecue da noi appositamente realizzato, che permette di cuocere la carne a bassa temperatura bagnandola con il proprio grasso fondente.</p>
+          <p class="brace__nat">Senza conservanti o additivi: <strong>100% naturale e genuina.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · FUORI DAL FUMO -->
+    <section class="s-uscita" id="uscita" data-name="Il panino">
+      <div class="sticky">
+        <div class="uscita__iris">
+          <video class="bg-video uscita__video" src="media/uscita.mp4" poster="media/uscita-poster.jpg" muted playsinline preload="metadata" aria-label="La camera attraversa il fumo e scopre il panino Porcobrado sul tagliere"></video>
+          <img class="still" src="media/uscita-end.jpg" alt="Il panino Porcobrado sul tagliere tra gli ultimi fili di fumo" loading="lazy">
+        </div>
+        <div class="uscita__copy">
+          <p class="kicker uscita__k">Dopo più di 100 ore</p>
+          <h2 class="uscita__title"><span class="ut ut--a">Non è un panino,</span> <span class="ut ut--b">è il Porcobrado.</span></h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · IL PANINO (Three.js) -->
+    <section class="s-panino" id="panino" data-name="Strati">
+      <div class="sticky">
+        <img class="fallback-img" src="media/esploso.webp" alt="Il panino Porcobrado scomposto: pane di grano antico, carne di maiale affumicata e cotta al barbecue, pane" loading="lazy" width="896" height="1200">
+        <div class="panino__head">
+          <p class="kicker">Pane, salse… e adesso il panino!</p>
+          <h2 class="panino__title">Strato per strato</h2>
+        </div>
+        <ol class="callouts">
+          <li class="co co--top">
+            <b>01 · Il pane</b>
+            <span>Farina di grano Verna, antico grano tenero aretino macinato rigorosamente a pietra, e una miscela di farine 100% toscane, impastate con lievito madre.</span>
+          </li>
+          <li class="co co--meat">
+            <b>02 · La carne</b>
+            <span>Fettine, pezzetti e sfilaccetti di carne di maiale pregiata allevato all'aperto: affumicata, marinata e cotta 18 ore al barbecue.</span>
+          </li>
+          <li class="co co--sauce">
+            <b>03 · Le salse</b>
+            <span>“È l'irriverenza delle salse: una piccante e una alla cipolla rossa.” Prodotte nel nostro laboratorio, senza conservanti.</span>
+          </li>
+          <li class="co co--bot">
+            <b>04 · Il fondo</b>
+            <span>Il pane di Grano Verna che custodisce saggiamente tutti i succhi rilasciati dalla carne.</span>
+          </li>
+        </ol>
+        <p class="panino__end">Il sapore della Toscana<br>racchiuso in un panino.</p>
+        <div class="panino__meter" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 09 · PREMI -->
+    <section class="s-premi" id="premi" data-name="Premi">
+      <div class="premi__head">
+        <p class="kicker">European Street Food Awards</p>
+        <h2 class="premi__title" data-split="words">Il miglior panino in Europa</h2>
+        <p class="premi__text" data-reveal>“Nel 2017 e nel 2022, il panino Porcobrado è stato dichiarato il miglior panino in Europa agli European Street Food Award.”</p>
+      </div>
+      <div class="stamps">
+        <figure class="stamp" style="--r:-8deg"><img src="media/official/premio-europeo-2017.webp" alt="The European Street Food Awards 2017 — Winner Best Sandwich" loading="lazy" width="900" height="647"></figure>
+        <figure class="stamp" style="--r:6deg"><img src="media/official/premio-italia-2021.webp" alt="European Street Food Awards 2021 Italy" loading="lazy" width="900" height="647"></figure>
+        <figure class="stamp" style="--r:-4deg"><img src="media/official/premio-europeo-2022.webp" alt="The European Street Food Awards 2022 — Winner Best Sandwich" loading="lazy" width="900" height="648"></figure>
+        <figure class="stamp" style="--r:9deg"><img src="media/official/premio-italia-2022.webp" alt="European Street Food Awards 2022 Italy" loading="lazy" width="900" height="647"></figure>
+      </div>
+      <div class="premi__row">
+        <figure class="premi__photo" data-reveal><div class="frame"><img src="media/official/pronto.webp" alt="Foto ufficiale: il panino Porcobrado su fondo scuro" loading="lazy" data-parallax="8"></div></figure>
+        <div class="premi__side">
+          <p class="big-num" data-reveal><span class="count" data-to="3000">3000</span><sup>+</sup></p>
+          <p class="premi__lbl" data-reveal>Più di 3000 recensioni</p>
+          <blockquote class="press" data-reveal>“Il panino di Porcobrado in neanche cinque anni ha conquistato Milano e poi tutta l'Europa.”<cite>LaCucinaItaliana.it · da “Dicono di noi”</cite></blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · ON THE ROAD -->
+    <section class="s-strada" id="strada" data-name="On the road">
+      <div class="strada__pin">
+        <div class="strada__rail">
+          <div class="strada__intro">
+            <p class="kicker">Il truck</p>
+            <h2 class="strada__title">Il meglio deve ancora venire</h2>
+            <p>“Siamo partiti 6 anni fa con un furgoncino sgangherato. Quel furgoncino è diventato un foodtruck, un punto di riferimento e una tappa obbligatoria in tutti gli Street Food Festival.”</p>
+          </div>
+          <figure class="card"><img src="media/official/truck-festival.webp" alt="Foto ufficiale: il foodtruck Porcobrado a un festival, folla davanti al bancone" loading="lazy"><figcaption>Una tappa obbligatoria</figcaption></figure>
+          <figure class="card card--tall"><img src="media/official/insegna.webp" alt="Foto ufficiale: lavagna Porcobrado, il panino unico al mondo con carne di Cinta Senese" loading="lazy"><figcaption>Carne di Cinta Senese</figcaption></figure>
+          <figure class="card"><img src="media/official/truck-notte.webp" alt="Foto ufficiale: il truck Porcobrado illuminato di notte" loading="lazy"><figcaption>Ha girato mezza Europa</figcaption></figure>
+          <figure class="card"><img src="media/official/truck.webp" alt="Foto ufficiale: il foodtruck Porcobrado, From my farm to your sandwich" loading="lazy"><figcaption>From my farm to your sandwich</figcaption></figure>
+          <figure class="card card--tall"><img src="media/official/cortona.webp" alt="Foto ufficiale: il panino Porcobrado nelle mani, davanti a un palazzo storico" loading="lazy"><figcaption>Da Cortona a casa tua!</figcaption></figure>
+          <div class="store">
+            <p class="kicker">Il nostro store fisico</p>
+            <h3>Porcobrado<br>Store Milano</h3>
+            <p>Via Jacopo dal Verme, 17<br>20159 Milano MI</p>
+          </div>
+        </div>
+        <div class="strada__bar" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 11 · A CASA TUA -->
+    <section class="s-casa" id="casa" data-name="A casa tua">
+      <div class="sticky casa__sticky">
+        <img class="casa__bg" src="media/thumb.jpg" alt="" loading="lazy" aria-hidden="true">
+        <div class="casa__copy">
+          <img class="casa__logo" src="media/brand/logo-white.webp" alt="Porcobrado" width="1435" height="888" loading="lazy">
+          <h2 class="casa__title"><span>Il panino premiato</span> <span>migliore d'Europa</span> <span class="red">arriva a casa tua</span></h2>
+          <a class="cta" href="https://porcobrado.com/" target="_blank" rel="noopener"><span>Vai a porcobrado.com</span> <i aria-hidden="true">↗</i></a>
+          <ul class="social" aria-label="Social ufficiali">
+            <li><a href="https://www.instagram.com/porcobrado_official/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.facebook.com/porcobradofoodtruck" target="_blank" rel="noopener">Facebook</a></li>
+            <li><a href="https://www.tiktok.com/@porcobrado_official" target="_blank" rel="noopener">TikTok</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Porcobrado. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://porcobrado.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Website3D — Food Experience Lab</a>
+  </footer>
+</body>
+</html>
