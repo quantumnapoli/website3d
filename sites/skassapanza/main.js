@@ -51,13 +51,22 @@ const prog = {};
 /* =========================================================================
    VIDEO SCRUB (keyframe ogni 12 frame → seek fluido)
    ========================================================================= */
+// fluidità: un solo video decodificato alla volta. Il seek parte solo se il video è a schermo
+// (IntersectionObserver), al massimo uno per frame e mai durante un seek; i video lontani restano in
+// preload="metadata" e passano ad "auto" quando la sezione si avvicina.
+const vidVis = new IntersectionObserver((es) => es.forEach((e) => { e.target.__vis = e.isIntersecting; }));
+const vidNear = new IntersectionObserver((es) => es.forEach((e) => {
+  if (e.isIntersecting && e.target.preload !== 'auto') { e.target.preload = 'auto'; if (e.target.readyState < 2) e.target.load(); }
+}), { rootMargin: '120% 0px' });
 function scrubber(video) {
   const o = { ready: false, cur: 0, last: -1 };
   video.pause();
+  vidVis.observe(video);
+  vidNear.observe(video);
   const on = () => { o.ready = true; };
   if (video.readyState >= 1) on(); else video.addEventListener('loadedmetadata', on, { once: true });
   o.to = (f) => {
-    if (!o.ready || reducedMotion) return;
+    if (!o.ready || reducedMotion || !video.__vis) return;
     const d = video.duration || 1;
     const t = clamp(f) * (d - 0.08);
     o.cur += (t - o.cur) * 0.3;
@@ -421,7 +430,7 @@ function makeCrumbs() {
   pts.frustumCulled = false;
   const vel = new Float32Array(N * 3);
   const life = new Float32Array(N);
-  let head = 0;
+  let head = 0, dirtyCol = false;
   const c = new THREE.Color();
   return {
     pts,
@@ -435,6 +444,7 @@ function makeCrumbs() {
         col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
         life[i] = 0.8 + Math.random() * 0.7;
       }
+      dirtyCol = true;
     },
     update(dt) {
       let any = false;
@@ -447,7 +457,7 @@ function makeCrumbs() {
         if (life[i] <= 0) pos[i * 3 + 1] = -999;
       }
       if (any) g.attributes.position.needsUpdate = true;
-      g.attributes.color.needsUpdate = true;
+      if (dirtyCol) { g.attributes.color.needsUpdate = true; dirtyCol = false; }
     },
   };
 }
@@ -693,7 +703,25 @@ async function initGL() {
   stage.onFrame(frame);
 }
 
-function rectOf(el) { return el.getBoundingClientRect(); }
+// fluidità: le posizioni delle tre scene si ricavano da offset misurati al refresh di ScrollTrigger
+// (niente getBoundingClientRect a ogni frame, che forzava style/layout dopo le scritture del ticker DOM)
+const geo = new Map();
+function measureGeo() {
+  [heroStage, buildStage, finaleSec].forEach((el) => {
+    const sec = el === finaleSec ? el : el.parentElement;
+    const r = sec.getBoundingClientRect();
+    geo.set(el, { top: r.top + scrollY, h: r.height, sh: el.offsetHeight, sticky: el !== finaleSec });
+  });
+}
+ScrollTrigger.addEventListener('refresh', measureGeo);
+addEventListener('load', measureGeo);
+function rectOf(el) {
+  if (!geo.size) measureGeo();
+  const g = geo.get(el);
+  let top = g.top - scrollY;
+  if (g.sticky && top < 0) top = Math.min(0, top + g.h - g.sh);
+  return { top, bottom: top + g.sh };
+}
 
 function frame(t, dt, ptr) {
   const cam = stage.camera;
@@ -704,7 +732,12 @@ function frame(t, dt, ptr) {
   const buildVis = br.bottom > 0 && br.top < innerHeight;
   const finVis = fr.bottom > 0 && fr.top < innerHeight;
   const next = heroVis ? 'reels' : buildVis ? 'build' : finVis ? 'finale' : 'none';
-  if (next !== mode) enterMode(next);
+  if (next !== mode) {
+    enterMode(next);
+    // fluidità: nessuna scena 3D a schermo → canvas nascosto, render spento
+    const on = next !== 'none';
+    stage.setActive(on); stage.renderer.domElement.style.visibility = on ? '' : 'hidden';
+  }
   reels.G.visible = mode === 'reels';
   stack.G.visible = mode === 'build' || mode === 'finale';
   crumbs.update(dt);
@@ -864,6 +897,21 @@ $$('.pick').forEach((btn) => {
 const stripeBars = $$('.stripes i');
 let lastT = performance.now();
 let marqueeX = 0;
+// fluidità: ogni proprietà viene scritta solo quando cambia (niente invalidazioni di stile a vuoto)
+const _w = new Map();
+function put(el, prop, v) {
+  const k = _w.get(el) || {};
+  if (k[prop] === v) return;
+  k[prop] = v; _w.set(el, k);
+  el.style[prop] = v;
+}
+const dropIris = $('.drop__iris');
+const muroDim = $('.muro__dim');
+const secCesca = $('#cesca'), secStore = $('#store');
+let lastDrip = -1, lastClock = '';
+const onScreen = (el) => el.__on !== false;
+const vis = new IntersectionObserver((es) => es.forEach((e) => { e.target.__on = e.isIntersecting; }));
+[secCesca, secStore].forEach((el) => vis.observe(el));
 gsap.ticker.add(() => {
   const now = performance.now();
   const dt = Math.min(0.05, (now - lastT) / 1000);
@@ -879,12 +927,12 @@ gsap.ticker.add(() => {
     const inn = eio(range(prog.hero, 0.66 + i * 0.035, 0.84 + i * 0.03));
     const out = eio(range(outS, i * 0.06, 0.6 + i * 0.07));
     const x = out > 0 ? -dir * out * 130 : dir * (1 - inn) * 130;
-    b.style.transform = `translateX(${x}%)`;
+    put(b, 'transform', `translateX(${x.toFixed(2)}%)`);
   });
 
   // 02 video + iris blu
   vDrop.to(range(prog.drop, 0.04, 0.8));
-  $('.drop__iris').style.transform = `scale(${eio(range(prog.drop, 0.86, 1)).toFixed(4)})`;
+  put(dropIris, 'transform', `scale(${eio(range(prog.drop, 0.86, 1)).toFixed(4)})`);
 
   // 03 build: passo corrente, slot, combinazioni
   if (prog.build > 0 && prog.build < 1) {
@@ -903,32 +951,39 @@ gsap.ticker.add(() => {
 
   // 03 → 04 colata di cheddar
   const L = eio(range(prog.build, 0.93, 1));
-  setDrip(L);
-  dripSvg.style.transform = `translateY(${(eio(range(prog.base, 0, 0.12)) * 112).toFixed(2)}%)`;
+  if (L !== lastDrip) { lastDrip = L; setDrip(L); }
+  put(dripSvg, 'transform', `translateY(${(eio(range(prog.base, 0, 0.12)) * 112).toFixed(2)}%)`);
   vCheddar.to(range(prog.base, 0.05, 0.95));
   const fl = eio(range(prog.base, 0.86, 1));
-  baseFlood.style.clipPath = `polygon(0 ${100 - fl * 100 + 0}%, 100% ${Math.max(0, 100 - fl * 100 - 18 * (1 - fl))}%, 100% 100%, 0 100%)`;
-  if (prog.base > 0 && prog.base < 1) trio.forEach((o) => { o.el.style.translate = `${(pointer.sx * 26 * o.d).toFixed(1)}px ${(-pointer.sy * 18 * o.d).toFixed(1)}px`; });
+  // colata scura: transform invece di clip-path animato (la sagoma inclinata è statica nel CSS)
+  put(baseFlood, 'transform', `translateY(${((1 - fl) * 100).toFixed(2)}%)`);
+  if (prog.base > 0 && prog.base < 1) trio.forEach((o) => { put(o.el, 'translate', `${(pointer.sx * 26 * o.d).toFixed(1)}px ${(-pointer.sy * 18 * o.d).toFixed(1)}px`); });
 
   // 05 cesca
-  marqueeX = (marqueeX + dt * 4 + Math.abs(scrollVel) * 0.002) % 50;
-  cescaTrack.style.transform = `translateX(${-(marqueeX + prog.cesca * 30) % 50}%)`;
-  cescaBlack.style.opacity = range(prog.cesca, 0.95, 1).toFixed(3);
+  if (onScreen(secCesca)) {
+    marqueeX = (marqueeX + dt * 4 + Math.abs(scrollVel) * 0.002) % 50;
+    put(cescaTrack, 'transform', `translateX(${(-(marqueeX + prog.cesca * 30) % 50).toFixed(3)}%)`);
+  }
+  put(cescaBlack, 'opacity', range(prog.cesca, 0.95, 1).toFixed(3));
 
   // 06 muro: crane + cronometro
   vTower.to(range(prog.muro, 0.02, 0.9));
-  muroVideo.style.filter = `brightness(${(0.15 + 0.85 * eout(range(prog.muro, 0, 0.1))).toFixed(3)})`;
+  // velo nero in opacity al posto di filter: brightness() sul video a tutto schermo
+  put(muroDim, 'opacity', (0.85 * (1 - eout(range(prog.muro, 0, 0.1)))).toFixed(3));
   const secs = Math.round(20 * 60 * (1 - range(prog.muro, 0.1, 0.88)));
-  clockT.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
-  muroWipe.style.transform = `translateX(${(101 - eio(range(prog.muro, 0.9, 1)) * 101).toFixed(2)}%)`;
+  const clk = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  if (clk !== lastClock) { lastClock = clk; clockT.textContent = clk; }
+  put(muroWipe, 'transform', `translateX(${(101 - eio(range(prog.muro, 0.9, 1)) * 101).toFixed(2)}%)`);
 
   // 07 store marquee
-  storeX = (storeX + dt * 60 + Math.abs(scrollVel) * 0.6) % (storeHalf || 1);
-  storeTrack.style.transform = `translateX(${-storeX}px)`;
+  if (onScreen(secStore)) {
+    storeX = (storeX + dt * 60 + Math.abs(scrollVel) * 0.6) % (storeHalf || 1);
+    put(storeTrack, 'transform', `translateX(${(-storeX).toFixed(1)}px)`);
+  }
 
   // 08 outro: iride + mani
   const ir = eio(range(prog.outro, 0, 0.22));
-  outroStage.style.clipPath = `circle(${(ir * 75).toFixed(2)}% at 50% 55%)`;
+  put(outroStage, 'clipPath', `circle(${(ir * 75).toFixed(2)}% at 50% 55%)`);
   vHands.to(range(prog.outro, 0.1, 1));
 });
 

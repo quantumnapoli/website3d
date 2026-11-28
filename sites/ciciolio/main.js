@@ -51,6 +51,23 @@ IDS.forEach((id) => ScrollTrigger.create({
   onRefresh: (s) => { P[id] = s.progress; },
 }));
 const stageOf = (id) => $('#' + id + ' .stage');
+// fluidità: posizioni delle sezioni misurate solo al refresh di ScrollTrigger (pin-spacer compresi),
+// poi ricavate da scrollY: niente getBoundingClientRect a ogni frame dopo le scritture di stile.
+const GEO = {};
+function measureGeo() {
+  const y = window.scrollY;
+  $$('main > section, main > .pin-spacer > section').forEach((sec) => {
+    const box = sec.parentElement.classList.contains('pin-spacer') ? sec.parentElement : sec;
+    const r = box.getBoundingClientRect();
+    GEO[sec.id] = { top: r.top + y, h: r.height };
+  });
+  GEO.max = document.documentElement.scrollHeight - innerHeight;
+}
+const secRect = (id) => { const g = GEO[id]; const top = g.top - window.scrollY; return { top, bottom: top + g.h, h: g.h }; };
+// top dello stage sticky (100vh) dentro la sua sezione
+const stickyTop = (id) => { const r = secRect(id); return r.top > 0 ? r.top : Math.min(0, r.top + r.h - innerHeight); };
+measureGeo();
+ScrollTrigger.addEventListener('refresh', measureGeo);
 
 /* fase corrente nella nav + fondo chiaro/scuro */
 const navNum = $('.nav__num');
@@ -75,20 +92,26 @@ $$('main section[data-phase]').forEach((sec) => ScrollTrigger.create({
 const thermoFill = $('.thermo__fill');
 const thermo = $('.thermo');
 const lightSecs = ['#menu', '#chiosco'];
+let lastHeat = '', lastFill = '';
 function updateChrome() {
-  const max = document.documentElement.scrollHeight - innerHeight;
+  if (!GEO.forno) measureGeo();
+  const max = GEO.max;
   const y = window.scrollY;
-  const fornoEl = $('#forno');
-  const fornoEnd = fornoEl.offsetTop + fornoEl.offsetHeight - innerHeight;
+  const fornoEnd = GEO.forno.top + GEO.forno.h - innerHeight;
   const heat = clamp(y / Math.max(1, fornoEnd));
-  thermoFill.style.transform = `scaleY(${clamp(y / Math.max(1, max))})`;
-  thermo.style.setProperty('--heat', heat.toFixed(3));
-  const c1 = [211, 188, 141], c2 = [232, 130, 46];
-  thermo.style.setProperty('--th', `rgb(${c1.map((v, i) => Math.round(lerp(v, c2[i], heat))).join(',')})`);
+  const fill = `scaleY(${clamp(y / Math.max(1, max)).toFixed(4)})`;
+  if (fill !== lastFill) { lastFill = fill; thermoFill.style.transform = fill; }
+  const hs = heat.toFixed(3);
+  if (hs !== lastHeat) {
+    lastHeat = hs;
+    thermo.style.setProperty('--heat', hs);
+    const c1 = [211, 188, 141], c2 = [232, 130, 46];
+    thermo.style.setProperty('--th', `rgb(${c1.map((v, i) => Math.round(lerp(v, c2[i], heat))).join(',')})`);
+  }
   document.body.classList.toggle('is-scrolled', y > innerHeight * 0.6);
   const mid = innerHeight * 0.5;
-  let light = lightSecs.some((s) => { const r = $(s).getBoundingClientRect(); return r.top < 60 && r.bottom > 60; });
-  const fr = $('#finale').getBoundingClientRect();
+  let light = lightSecs.some((s) => { const r = secRect(s.slice(1)); return r.top < 60 && r.bottom > 60; });
+  const fr = secRect('finale');
   const pf = -fr.top / Math.max(1, fr.height - innerHeight);
   if (fr.top < 60 && fr.bottom > mid && pf < 0.16) light = true;
   document.body.classList.toggle('on-light', light);
@@ -109,7 +132,7 @@ function scrubber(video) {
     set(p) { st.active = true; if (!st.ready) return; st.target = clamp(p) * Math.max(0, (video.duration || 1) - 0.06); },
     tick() {
       if (!st.ready || reducedMotion || !st.active) return;
-      if (!video.seeking && Math.abs(video.currentTime - st.target) > 0.015) video.currentTime = st.target;
+      if (!video.seeking && video.readyState >= 1 && Math.abs(video.currentTime - st.target) > 1 / 30) video.currentTime = st.target;
     },
   };
 }
@@ -142,7 +165,7 @@ const farinaMedia = $('.farina__video');
 const farTL = scrubTL('farina');
 farTL
   .to('.farina__hint', { opacity: 0, duration: 0.05 }, 0)
-  .to('.farina__logo', { yPercent: -40, scale: 0.82, opacity: 0, filter: 'blur(10px)', duration: 0.26 }, 0.04)
+  .to('.farina__logo', { yPercent: -40, scale: 0.82, opacity: 0, duration: 0.26 }, 0.04)
   .to('.farina__title', { y: -60, opacity: 0, duration: 0.22 }, 0.06)
   .to('.farina__eyebrow', { opacity: 0, duration: 0.1 }, 0.04)
   .fromTo('.kw--1', { opacity: 0, x: -80 }, { opacity: 0.95, x: 0, duration: 0.12 }, 0.26)
@@ -151,8 +174,9 @@ farTL
   .to('.kw--2', { opacity: 0, x: -60, duration: 0.1 }, 0.62)
   .fromTo('.kw--3', { opacity: 0, y: 60 }, { opacity: 0.95, y: 0, duration: 0.12 }, 0.62)
   .to('.kw--3', { opacity: 0, y: -40, duration: 0.1 }, 0.8)
-  .fromTo(farinaMedia, { '--bri': 0.55, '--zs': 1.08 }, { '--bri': 0.95, '--zs': 1, duration: 0.5 }, 0)
-  .to(farinaMedia, { '--bri': 0.12, duration: 0.2 }, 0.78);
+  .fromTo(farinaMedia, { '--zs': 1.08 }, { '--zs': 1, duration: 0.5 }, 0)
+  .fromTo('.dim--hero', { opacity: 0.45 }, { opacity: 0.05, duration: 0.5 }, 0)
+  .to('.dim--hero', { opacity: 0.88, duration: 0.2 }, 0.78);
 ScrollTrigger.create({ trigger: '#farina', start: 'top top', end: 'bottom bottom', onUpdate: (s) => vHero.set(range(s.progress, 0, 0.92)) });
 
 // 02 IMPASTO
@@ -181,7 +205,8 @@ ScrollTrigger.create({
     bw.forEach((w, i) => { w.style.opacity = (0.14 + 0.86 * clamp(k * bw.length - i)).toFixed(3); });
     const r = range(p, 0.46, 0.96);
     ringFg.style.strokeDashoffset = (326.7 * (1 - r)).toFixed(1);
-    ringP.textContent = Math.round(r * 100) + '%';
+    const pct = Math.round(r * 100) + '%';
+    if (ringP.textContent !== pct) ringP.textContent = pct;
   },
 });
 
@@ -198,7 +223,8 @@ fornoTL
   .fromTo('.forno__copy cite', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.22)
   .to('.forno__copy', { opacity: 0, y: -30, duration: 0.06 }, 0.86)
   .fromTo(fornoVideo, { '--fs': 1.15 }, { '--fs': 1, duration: 0.8 }, 0.1)
-  .to(fornoVideo, { '--fs': 1.5, filter: 'brightness(.35) blur(6px)', duration: 0.08 }, 0.92);
+  .to(fornoVideo, { '--fs': 1.5, duration: 0.08 }, 0.92)
+  .fromTo('.dim--oven', { opacity: 0 }, { opacity: 0.65, duration: 0.08 }, 0.92);
 // la bocca del forno è già accesa all'ingresso (arco aperto ~40%), poi si spalanca sul video
 const FORNO0 = { top: 38, side: isMobile ? 9 : 29 };
 function fornoClip(p) {
@@ -237,7 +263,7 @@ function setBread(i) {
   breadItems.forEach((li, k) => li.classList.toggle('is-on', k === i));
   const name = $('.bread-name', breadItems[i]).textContent;
   bigName.textContent = name;
-  gsap.fromTo(bigName, { opacity: 0, y: 24, filter: 'blur(6px)' }, { opacity: 0.92, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', overwrite: true });
+  gsap.fromTo(bigName, { opacity: 0, y: 24, scale: 0.98 }, { opacity: 0.92, y: 0, scale: 1, duration: 0.55, ease: 'power3.out', overwrite: true });
 }
 setBread(0);
 const paniTL = scrubTL('pani');
@@ -267,11 +293,15 @@ autoReveal($('#chiosco'));
 const mTrack = $('.marquee__track');
 let mX = 0, mBoost = 0;
 ScrollTrigger.create({ trigger: '#chiosco', start: 'top bottom', end: 'bottom top', onUpdate: (s) => { mBoost = clamp(Math.abs(s.getVelocity()) / 1200, 0, 6); } });
+let mW = 0, mOn = false;
+addEventListener('resize', () => { mW = 0; });
+new IntersectionObserver((es) => { mOn = es[0].isIntersecting; }).observe(mTrack);
 gsap.ticker.add((t, dt) => {
-  if (reducedMotion) return;
+  if (reducedMotion || !mOn) return;
   mX -= (0.04 + mBoost * 0.12) * (dt || 16);
   mBoost *= 0.94;
-  const w = mTrack.scrollWidth / 2;
+  if (!mW) mW = mTrack.scrollWidth / 2;
+  const w = mW;
   if (w > 0 && -mX > w) mX += w;
   mTrack.style.transform = `translate3d(${mX.toFixed(1)}px,0,0)`;
 });
@@ -285,7 +315,10 @@ finTL
   .fromTo('.finale__h', { opacity: 0, y: 40, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.08 }, 0.42)
   .fromTo('.finale__p, .finale__p2', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.06, stagger: 0.03 }, 0.5)
   .fromTo('.finale__addr', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.58)
-  .fromTo('.finale__ctas', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.06 }, 0.62);
+  .fromTo('.finale__ctas', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.06 }, 0.6)
+  .fromTo('.finale__social', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.64)
+  // la timeline arriva fino in fondo alla sezione: le CTA restano a schermo nell'ultimo terzo dello scroll
+  .to({}, { duration: 0.01 }, 0.99);
 ScrollTrigger.create({
   trigger: '#finale', start: 'top top', end: 'bottom bottom',
   onUpdate: (s) => {
@@ -432,10 +465,14 @@ void main(){
   vec3 N = normalize(vN);
   vec3 V = normalize(cameraPosition - vW);
   vec3 dough = tri(tDough, vP, N, 0.55) * vec3(1.02, 0.99, 0.94);
-  vec3 crust = mix(tri(tCrust, vP + 3.7, N, 0.62), tri(tCrust, vP.zyx * 1.3 + 9.1, N, 1.05), 0.5);
-  crust = mix(crust, vec3(dot(crust, vec3(0.299, 0.587, 0.114))), 0.22) * vec3(1.0, 0.92, 0.84);
+  // fluidità: a impasto crudo (uBake 0) la crosta non serve: 6 letture di texture in meno per pixel
+  vec3 crust = dough;
+  if (uBake > 0.001) {
+    crust = mix(tri(tCrust, vP + 3.7, N, 0.62), tri(tCrust, vP.zyx * 1.3 + 9.1, N, 1.05), 0.5);
+    crust = mix(crust, vec3(dot(crust, vec3(0.299, 0.587, 0.114))), 0.22) * vec3(1.0, 0.92, 0.84);
+  }
   // la crosta si colora prima in alto, i fianchi restano più chiari (come i panini veri)
-  float nz = snoise(vP * 3.0) * 0.12;
+  float nz = uBake > 0.001 ? snoise(vP * 3.0) * 0.12 : 0.0;
   float band = 1.0 - smoothstep(0.02, 0.32, abs(vS.y + 0.02));
   float b = clamp(uBake * (0.72 + 0.4 * max(vS.y, -0.2)) + nz, 0.0, 1.0);
   b = clamp(b - 0.5 * band * (1.0 - uFlat) * uBake, 0.0, 1.0);
@@ -447,7 +484,7 @@ void main(){
   col = mix(col, mix(dough, crust, 0.28) * 1.08, st * 0.85);
   N = normalize(N + vec3(dFdx(st), 0.0, dFdy(st)) * 2.5);
   // focaccia: più chiara, spolverata di farina
-  float fl = smoothstep(0.55, 0.85, snoise(vP * 9.0) * 0.5 + 0.5) * smoothstep(0.3, 0.8, vS.y);
+  float fl = uFlat > 0.001 ? smoothstep(0.55, 0.85, snoise(vP * 9.0) * 0.5 + 0.5) * smoothstep(0.3, 0.8, vS.y) : 0.0;
   vec3 golden = vec3(dot(crust, vec3(0.299, 0.587, 0.114))) * vec3(1.32, 1.04, 0.6) + vec3(0.04, 0.03, 0.0);
   col = mix(col, golden, 0.55 * uFlat);
   col *= 1.0 - vDim * 0.32;
@@ -658,7 +695,7 @@ async function buildScene() {
   scene.add(bread);
 
   /* --- farina --- */
-  const NF = isMobile ? 3000 : 7000;
+  const NF = isMobile ? 2300 : 7000; // mobile: un terzo
   const fg = new THREE.BufferGeometry();
   const aCloud = new Float32Array(NF * 3), aTarget = new Float32Array(NF * 3), fRnd = new Float32Array(NF * 4);
   const W0 = Math.max(visW(), 4) * 0.62;
@@ -722,8 +759,19 @@ async function buildScene() {
   /* --- stato per fotogramma --- */
   const intro = { burst: 0 };
   const canvas = renderer.domElement;
-  const stageTopW = (id) => { const r = stageOf(id).getBoundingClientRect(); return (-r.top / window.innerHeight) * visH(); };
-  const visibleSec = (id) => { const r = $('#' + id).getBoundingClientRect(); return r.bottom > 0 && r.top < window.innerHeight; };
+  const stageTopW = (id) => (-stickyTop(id) / window.innerHeight) * visH();
+  const visibleSec = (id) => { const r = secRect(id); return r.bottom > 0 && r.top < window.innerHeight; };
+  // risoluzione ridotta quando l'impasto riempie lo schermo (zoom di passaggio verso il video)
+  const PR = renderer.getPixelRatio();
+  let prLow = false, glOn = true;
+  const setLow = (low) => {
+    if (low === prLow) return;
+    prLow = low;
+    renderer.setPixelRatio(low ? Math.max(0.6, PR * 0.55) : PR);
+    renderer.setSize(innerWidth, innerHeight, false);
+    const px = pix(); FU.uPix.value = px; steam.material.uniforms.uPix.value = px; embers.material.uniforms.uPix.value = px;
+  };
+  const setOn = (on) => { if (on === glOn) return; glOn = on; stage.setActive(on); canvas.style.visibility = on ? 'visible' : 'hidden'; };
 
   let lastNow = 0;
   stage.onFrame((t, dt, ptr) => {
@@ -736,9 +784,7 @@ async function buildScene() {
 
     const vF = visibleSec('farina'), vI = visibleSec('impasto'), vFo = visibleSec('forno'), vPa = visibleSec('pani'), vFi = visibleSec('finale'), vPn = visibleSec('panino');
     const anything = vF || vI || vFo || vPa || vFi || vPn;
-    canvas.style.visibility = anything ? 'visible' : 'hidden';
-    if (!anything) { scene.visible = false; return; }
-    scene.visible = true;
+    if (!anything) { setOn(false); return; }
 
     const mob = window.innerWidth < 760;
     /* farina → condensazione */
@@ -763,11 +809,12 @@ async function buildScene() {
     flour.visible = flourOp > 0.003;
 
     /* pane: impasto (sezione 02) oppure cinque pani (sezione 04) */
-    let alpha = 0;
+    let alpha = 0, lowRes = false;
     bread.visible = false;
     if (vI && pI < 0.5) {
       bread.visible = true;
       const zoom = easeIO(range(pI, 0.3, 0.45));
+      lowRes = zoom > 0.12;
       alpha = range(pI, 0.08, 0.16) * (1 - range(pI, 0.4, 0.47));
       U.uRise.value = lerp(0, 0.55, easeOut(range(pI, 0.14, 0.32)));
       U.uFlat.value = 0; U.uDimple.value = 0; U.uBake.value = 0; U.uChar.value = 0; U.uStamp.value = 0; U.uSeeds.value = 0; U.uCut.value = 0;
@@ -814,6 +861,9 @@ async function buildScene() {
     embers.material.uniforms.uAmt.value = em * (mob ? 0.8 : 1);
     embers.visible = em > 0.01;
     embers.position.x = ptr.sx * 0.3;
+    // fluidità: niente render di una scena vuota (es. sezione panino, inizio forno)
+    setOn(flour.visible || (bread.visible && alpha > 0.003) || embers.visible || steam.visible);
+    setLow(lowRes);
   });
 
   gl = { stage, U, FU, intro, bread };
@@ -829,11 +879,11 @@ const scenePromise = hasGL ? buildScene().catch((e) => { console.warn('webgl', e
 function introAnim() {
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
   if (gl) tl.to(gl.intro, { burst: 1, duration: reducedMotion ? 0.01 : 2.4, ease: 'power3.out' }, 0);
-  tl.fromTo('.farina__logo', { opacity: 0, scale: 1.08, filter: 'blur(18px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.6 }, 0.15)
+  tl.fromTo('.farina__logo', { opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1, duration: 1.6 }, 0.15)
     .fromTo('.farina__eyebrow', { opacity: 0, letterSpacing: '0.6em' }, { opacity: 1, letterSpacing: '0.32em', duration: 1.4 }, 0.35)
     .to(heroTitleChars, { yPercent: 0, opacity: 1, duration: 1.1, stagger: 0.025 }, 0.6)
     .fromTo('.farina__hint', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 1 }, 1.3)
-    .fromTo(farinaMedia, { '--bri': 0.2 }, { '--bri': 0.55, duration: 2 }, 0);
+    .fromTo('.dim--hero', { opacity: 0.8 }, { opacity: 0.45, duration: 2 }, 0);
 }
 
 boot([mediaReady(heroVideo), scenePromise], {
