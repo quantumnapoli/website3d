@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rock Burger — Live on Stage · Concept 3D</title>
+  <meta name="description" content="Rock Burger, l'unica hamburgeria dall'animo Rock: un concerto in sei tracce attorno all'AC/DC, Miglior Burger d'Italia. Concept cinematico indipendente.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Rock Burger — Live on Stage">
+  <meta property="og:description" content="Il burger è la rockstar: concept cinematico 3D guidato dallo scroll.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23000'/><path d='M14 38a18 14 0 0 1 36 0z' fill='%23e10916'/><rect x='12' y='41' width='40' height='6' rx='3' fill='%23ffdb01'/><rect x='14' y='49' width='36' height='6' rx='3' fill='%23e10916'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,500;0,700;0,800;1,500&family=Oswald:wght@400;500;600&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="video" href="media/hero.mp4" type="video/mp4">
+  <link rel="preload" as="image" href="media/brand/logo.webp">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#headliner">Salta all'AC/DC</a>
+
+  <!-- LOADER: soundcheck -->
+  <div class="loader" role="status" aria-label="Caricamento">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo.webp" alt="Rock Burger" width="560" height="476">
+      <span class="loader__check">Soundcheck <b>1</b> · <b>2</b> · <b>1</b> · <b>2</b></span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="flash" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- NAV: logo, traccia corrente della setlist, ritorno al Lab -->
+  <header class="nav">
+    <a class="nav__logo" href="#intro" aria-label="Rock Burger, torna all'inizio"><img src="media/brand/logo.webp" alt="Rock Burger" width="560" height="476"></a>
+    <div class="nav__track" aria-hidden="true">
+      <span class="nav__rec"></span>
+      <span class="nav__num">01</span>
+      <span class="nav__name">Lights down</span>
+    </div>
+    <nav class="nav__right" aria-label="Collegamenti">
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+      <a class="nav__cta" href="https://www.rockburger.it/" target="_blank" rel="noopener">rockburger.it <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="nav__setlist" aria-hidden="true">
+      <i data-t="0"></i><i data-t="1"></i><i data-t="2"></i><i data-t="3"></i><i data-t="4"></i><i data-t="5"></i>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 01 · LIGHTS DOWN — reveal -->
+    <section class="s-intro" id="intro" data-track="0" data-name="Lights down">
+      <div class="intro__sticky">
+        <div class="intro__stage">
+          <video class="bg-video intro__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-label="Il burger AC/DC su un palco da concerto, la camera avanza tra i fasci di luce rossi"></video>
+          <div class="intro__shade"></div>
+        </div>
+        <div class="intro__live" aria-hidden="true">
+          <span class="live live--l">Live</span>
+          <span class="live live--r">On stage</span>
+        </div>
+        <div class="intro__copy">
+          <p class="kicker intro__kicker">A Torino, Milano e Biella</p>
+          <h1 class="intro__logo"><img src="media/brand/logo.webp" alt="Rock Burger" width="560" height="476"></h1>
+          <p class="intro__tag">L'unica hamburgeria dall'animo Rock!</p>
+        </div>
+        <p class="intro__line" aria-hidden="true">Tu sali con noi.</p>
+        <div class="scrollcue" aria-hidden="true"><span>Scorri · si accendono le luci</span><i></i></div>
+        <div class="curtain curtain--t" aria-hidden="true"></div>
+        <div class="curtain curtain--b" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 02 · THE HEADLINER — prodotto -->
+    <section class="s-head" id="headliner" data-track="1" data-name="The headliner">
+      <div class="head__sticky">
+        <div class="head__vid">
+          <video class="head__video" src="media/explode.mp4" poster="media/explode-poster.jpg" muted playsinline preload="auto" aria-label="Il burger AC/DC si scompone nei suoi strati sospesi nel buio"></video>
+          <ul class="callouts" aria-label="Gli strati dell'AC/DC">
+            <li style="--x:26%;--y:15%"><b>01</b>Pane nero artigianale</li>
+            <li style="--x:26%;--y:25%"><b>02</b>Crema di formaggio Raschera DOP</li>
+            <li style="--x:19%;--y:39%"><b>03</b>Bacon croccante</li>
+            <li style="--x:26%;--y:52%"><b>04</b>Burger da 200gr di vitella piemontese</li>
+            <li style="--x:22%;--y:71%"><b>05</b>Insalata belga caramellata e sfumata al vino Nebbiolo Langhe</li>
+            <li style="--x:21%;--y:59%"><b>06</b>Granella di nocciole Piemonte</li>
+          </ul>
+        </div>
+        <div class="head__copy">
+          <p class="kicker"><span class="tag">Hall of Fame</span> Signature</p>
+          <h2 class="head__title" aria-label="AC/DC"><span class="ht">AC/DC</span></h2>
+          <p class="head__award">Miglior Burger d'Italia</p>
+          <blockquote class="head__quote q1">
+            “Benvenuto nella Hall of Fame di Rock Burger: il punto del menù in cui ogni burger sale sul palco con il nome di una leggenda.”
+          </blockquote>
+          <blockquote class="head__quote q2">
+            “Vincitore Miglior Burger d’Italia! Pane nero artigianale, burger da 200gr di vitella piemontese, crema di formaggio Raschera DOP, insalata belga caramellata e sfumata al vino Nebbiolo Langhe, granella di nocciole Piemonte e bacon croccante.”
+            <cite>— dal menu Hall of Fame</cite>
+          </blockquote>
+        </div>
+        <div class="head__ticker" aria-hidden="true"><div class="ticker__row">
+          <span>Miglior Burger d'Italia e d'Europa 2026</span><i>★</i><span>Miglior Burger d'Italia 2025, 2024, 2023 e 2019</span><i>★</i><span>2° Miglior Burger d'Europa 2024</span><i>★</i>
+          <span>Miglior Burger d'Italia e d'Europa 2026</span><i>★</i><span>Miglior Burger d'Italia 2025, 2024, 2023 e 2019</span><i>★</i><span>2° Miglior Burger d'Europa 2024</span><i>★</i>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- 03 · SETLIST — ingredienti (scena Three.js) -->
+    <section class="s-setlist" id="setlist" data-track="2" data-name="Setlist">
+      <div class="setlist__sticky">
+        <div class="tear" aria-hidden="true"><span>Track 03 — Setlist</span></div>
+        <img class="fallback-img" src="media/exploded.webp" alt="L'AC/DC scomposto in strati: pane nero, crema di Raschera con nocciole, bacon, burger di vitella piemontese, insalata belga caramellata" loading="lazy" width="1600" height="905">
+        <div class="setlist__ghost" aria-hidden="true"><span class="ghost__n">01</span></div>
+        <div class="setlist__paper">
+          <p class="paper__head">Setlist <small>AC/DC · Hall of Fame</small></p>
+          <ol class="paper__list">
+            <li data-i="0"><span>Pane nero artigianale</span></li>
+            <li data-i="1"><span>Crema di formaggio Raschera DOP</span></li>
+            <li data-i="2"><span>Granella di nocciole Piemonte</span></li>
+            <li data-i="3"><span>Bacon croccante</span></li>
+            <li data-i="4"><span>Burger da 200gr di vitella piemontese</span></li>
+            <li data-i="5"><span>Insalata belga caramellata, sfumata al Nebbiolo Langhe</span></li>
+          </ol>
+          <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <blockquote class="setlist__quote">
+          <p>“Ogni Burger è studiato perché gli ingredienti siano equamente distribuiti e non ci sia un morso più speciale di un altro, proprio come per i cultori di una band con le tracce di un album.”</p>
+          <cite>— Rock Burger, Chi siamo</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 04 · BACKSTAGE — cottura e filiera -->
+    <section class="s-back" id="backstage" data-track="3" data-name="Backstage">
+      <div class="back__sticky">
+        <div class="iris iris--fire">
+          <video class="bg-video back__video" src="media/fire.mp4" poster="media/fire-poster.jpg" muted playsinline preload="metadata" aria-label="Il burger di vitella piemontese sulla griglia tra le fiamme"></video>
+          <div class="back__shade"></div>
+        </div>
+        <div class="back__copy">
+          <p class="kicker">Backstage · la cottura</p>
+          <h2 class="back__title" data-words>Cuocere alla perfezione un hamburger è una vera e propria arte.</h2>
+          <p class="back__text">“Da Rock Burger® utilizziamo le migliori tecniche di cottura e una cura maniacale per rendere ogni <strong>hamburger indimenticabile</strong>, proprio come un riff della nostra band preferita!”</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-filiera" id="filiera" data-track="3" data-name="Backstage">
+      <header class="filiera__head">
+        <p class="kicker">Il road crew</p>
+        <h2 data-split="words">Materie prime di eccellenza</h2>
+        <p class="filiera__lead">“Tutte le nostre materie prime di eccellenza arrivano dal territorio cuneese, dalle <strong>Langhe</strong> e dalla <strong>Provincia Granda</strong>.”</p>
+      </header>
+      <div class="filiera__grid">
+        <article class="crew crew--meat" data-reveal>
+          <span class="crew__role">Batteria</span>
+          <h3>Vitella di pura razza piemontese</h3>
+          <p>Per la carne Rock Burger ha scelto <strong>Besimauda</strong>, azienda agricola del Cuneese nata a Peveragno nel 2000: filiera corta, dal produttore al consumatore.</p>
+        </article>
+        <figure class="crew__img crew__img--a" data-reveal>
+          <div class="frame"><img src="media/cream.webp" alt="Crema bianca di formaggio con granella di nocciole tostate che cola dal pane nero" loading="lazy" width="1400" height="792" data-parallax="7"></div>
+          <figcaption>Crema di formaggio Raschera DOP e granella di nocciole Piemonte</figcaption>
+        </figure>
+        <article class="crew crew--bread" data-reveal>
+          <span class="crew__role">Basso</span>
+          <h3>Pane artigianale</h3>
+          <p>“Il PANE ARTIGIANALE è realizzato con farina Viva, macinata a pietra lavica.”</p>
+        </article>
+        <article class="crew crew--cheese" data-reveal>
+          <span class="crew__role">Chitarra</span>
+          <h3>Formaggi DOP</h3>
+          <p>“I formaggi DOP e i latticini sono prodotti in caseifici e alpeggi locali.”</p>
+        </article>
+        <figure class="crew__img crew__img--b" data-reveal>
+          <div class="frame"><img src="media/endive.webp" alt="Insalata belga che caramella in padella, glassata con una riduzione di vino rosso" loading="lazy" width="1400" height="792" data-parallax="7"></div>
+          <figcaption>Insalata belga caramellata e sfumata al vino Nebbiolo Langhe</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 05 · THE BAND — brand -->
+    <section class="s-band" id="band" data-track="4" data-name="The band">
+      <div class="band__flood" aria-hidden="true"></div>
+      <div class="band__inner">
+        <p class="kicker kicker--dark">Dal 2014 · Torino</p>
+        <h2 class="band__title"><span class="bt">Storia di una</span> <span class="bt bt--big">Rock B(r)and</span></h2>
+        <div class="band__grid">
+          <figure class="band__ronnie" data-reveal>
+            <img src="media/official/scelta-di-ronnie.webp" alt="Ronnie, uno dei fondatori di Rock Burger, a braccia conserte con giubbotto di pelle" loading="lazy" width="961" height="1000">
+            <figcaption><span class="marker">La Scelta di Ronnie</span></figcaption>
+          </figure>
+          <div class="band__text">
+            <p class="band__lead" data-reveal>“Per noi il rock non è un tema d’arredo. È come facciamo le cose.”</p>
+            <p data-reveal>Rock Burger nasce nel 2014 dalla passione di <strong>Ronnie, Marlen e Melany</strong>: un piccolo locale di Torino trasformato in un tempio del rock. Qui ogni serata racconta la stessa storia delle band che amiamo.</p>
+            <p class="band__punch" data-reveal>Noi non serviamo hamburger!<br>Noi cuciniamo vera musica per il palato!</p>
+          </div>
+        </div>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>Rock Burger</span><em>L'unica hamburgeria dall'animo Rock!</em><img src="media/official/rock-gesture.webp" alt="" width="300" height="300" loading="lazy">
+          <span>Rock Burger</span><em>L'unica hamburgeria dall'animo Rock!</em><img src="media/official/rock-gesture.webp" alt="" width="300" height="300" loading="lazy">
+          <span>Rock Burger</span><em>L'unica hamburgeria dall'animo Rock!</em><img src="media/official/rock-gesture.webp" alt="" width="300" height="300" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section class="s-fame" id="fame" data-track="4" data-name="Hall of Fame">
+      <div class="fame__pin">
+        <div class="fame__rail">
+          <header class="fame__head">
+            <p class="kicker">Hall of Fame</p>
+            <h2>I nostri burger</h2>
+          </header>
+          <article class="pass pass--red">
+            <div class="pass__img"><img src="media/official/acdc.webp" alt="Burger AC/DC: pane nero, crema di Raschera con nocciole, bacon, burger di vitella, insalata belga caramellata" loading="lazy" width="1080" height="1080"></div>
+            <div class="pass__meta"><span class="pass__no">Headliner</span><h3>AC/DC</h3><p>“Vincitore Miglior Burger d’Italia!”</p></div>
+          </article>
+          <article class="pass pass--yellow">
+            <div class="pass__img"><img src="media/official/velvet-underground.webp" alt="Burger Velvet Underground con pastrami, cetrioli e salsa bianca nel pane nero" loading="lazy" width="1080" height="1080"></div>
+            <div class="pass__meta"><span class="pass__no">Special guest</span><h3>Velvet Underground</h3><p>“MIGLIOR PANINO D'ITALIA 2026! Pastrami di Punta di Petto di Black Angus, pane nero artigianale, cetrioli Bread &amp; Butter, salsa Alabama White BBQ.”</p></div>
+          </article>
+          <article class="pass pass--black">
+            <div class="pass__img"><img src="media/official/hall-of-fame.webp" alt="Tre burger della Hall of Fame Rock Burger tra le fiamme" loading="lazy" width="1100" height="1100"></div>
+            <div class="pass__meta"><span class="pass__no">All access</span><h3>La Hall of Fame</h3><p>“Burger iconici preparati con vitella piemontese, ingredienti selezionati e quell’anima rock che rende ogni morso un piccolo concerto.”</p></div>
+          </article>
+          <article class="pass pass--red">
+            <div class="pass__img"><img src="media/official/groopies.webp" alt="Patatine Groopies a rondelle servite in un teschio" loading="lazy" width="874" height="1000"></div>
+            <div class="pass__meta"><span class="pass__no">Opening act</span><h3>Groopies</h3><p>“Croccanti, tagliate a rondelle, cotte con la buccia e condite con sale aromatizzato, servite nell’immancabile teschio…”</p></div>
+          </article>
+          <article class="pass pass--award">
+            <div class="pass__img pass__img--wide"><img src="media/official/miglior-burger-2026.webp" alt="Il burger premiato con i riconoscimenti European Street Food Awards" loading="lazy" width="1400" height="911"></div>
+            <div class="pass__meta"><span class="pass__no">Premi &amp; riconoscimenti</span><h3>Miglior Burger d'Italia e d'Europa 2026</h3><p>Miglior Burger d'Italia 2025, 2024, 2023 e 2019 — 2° Miglior Burger d'Europa 2024.</p></div>
+          </article>
+        </div>
+        <div class="fame__progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <section class="s-tour" id="tour" data-track="4" data-name="World tour">
+      <div class="tour__poster">
+        <p class="kicker">Dove trovarci</p>
+        <h2 class="tour__title" data-split="words">Rock Burger Tour</h2>
+        <ul class="tour__dates">
+          <li data-reveal><span class="city">Torino Centro</span><span class="venue">Via Roero di Cortanze 2C</span></li>
+          <li data-reveal><span class="city">Torino San Salvario</span><span class="venue">Via Claudio Luigi Berthollet 25f</span></li>
+          <li data-reveal><span class="city">Biella</span><span class="venue">Sede Rock Burger</span></li>
+          <li data-reveal><span class="city">Milano</span><span class="venue">Via Privata Giuseppe Ugolini 3 · solo asporto e delivery</span></li>
+          <li data-reveal><span class="city">Food Truck</span><span class="venue">On the road</span></li>
+        </ul>
+      </div>
+      <figure class="tour__venue" data-reveal>
+        <img src="media/official/san-salvario.webp" alt="Interno del locale Rock Burger di Torino San Salvario con bancone e luci rosse" loading="lazy" width="857" height="1080">
+        <figcaption>Torino San Salvario</figcaption>
+      </figure>
+      <blockquote class="tour__review" data-reveal>
+        <img src="media/official/stars.webp" alt="Cinque stelle" width="800" height="168" loading="lazy">
+        <p>“Miglior posto dove mangiare hamburger a Torino. […] Ingredienti e materia prima di altissima qualità, non il solito hamburger.”</p>
+        <cite>— Federico, dalle recensioni sul sito ufficiale</cite>
+      </blockquote>
+    </section>
+
+    <!-- 06 · ENCORE — finale -->
+    <section class="s-encore" id="encore" data-track="5" data-name="Encore">
+      <div class="encore__sticky">
+        <div class="encore__words" aria-hidden="true">
+          <span class="ew ew--1">We</span><span class="ew ew--2">will</span><span class="ew ew--3">rock</span><span class="ew ew--4">you</span>
+        </div>
+        <div class="iris iris--encore">
+          <video class="bg-video encore__video" src="media/encore.mp4" poster="media/encore-poster.jpg" muted playsinline preload="metadata" aria-label="Gran finale: il burger AC/DC sul palco tra fontane di scintille e coriandoli"></video>
+          <div class="encore__shade"></div>
+        </div>
+        <div class="encore__end">
+          <img class="encore__logo" src="media/brand/logo.webp" alt="Rock Burger" width="560" height="476" loading="lazy">
+          <h2 class="encore__title">Hai già gustato il miglior Burger d'Italia?</h2>
+          <a class="cta" href="https://www.rockburger.it/" target="_blank" rel="noopener"><span>Sali sul palco</span><b>rockburger.it ↗</b></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Rock Burger. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://www.rockburger.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Website3D — Food Experience Lab</a>
+  </footer>
+</body>
+</html>
