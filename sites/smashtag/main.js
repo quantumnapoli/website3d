@@ -1,7 +1,9 @@
 // Smash Tag — SINCE 1920s
 // Regia: lo scroll è il proiettore. Un unico shader "pellicola" (seppia → two-strip → colore, gate 4:3,
-// bruciatura, iride) filtra i video Higgsfield e la scena Three.js del diner al neon. Sopra il DOM, un
-// secondo canvas aggiunge grana, polvere, graffi e flicker con intensità legata all'epoca.
+// bruciatura, iride, grana/graffi/polvere/flicker) filtra i video Higgsfield e la scena Three.js del diner
+// al neon. Sulle sezioni DOM la grana è una tessera di rumore statica spostata a scatti (solo transform).
+// Fluidità: shader a risoluzione ridotta, texture video aggiornate solo quando il fotogramma cambia,
+// nessuna lettura del layout a ogni frame (geometria delle sezioni in cache al refresh di ScrollTrigger).
 import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot, mediaReady, loadTexture,
   webglAvailable, noWebGLFallback, customCursor, reducedMotion, isMobile, dotTexture,
@@ -25,6 +27,20 @@ if (hasGL) root.classList.add('has-gl'); else noWebGLFallback();
    ========================================================================= */
 const lenis = smoothScroll();
 
+// geometria delle sezioni (o del loro pin-spacer) misurata solo al refresh: a ogni frame basta scrollY
+const GEO = new Map();
+function measureGeo() {
+  const sy = window.scrollY;
+  $$('main > section, main > .pin-spacer > section').forEach((s) => {
+    const el = s.closest('.pin-spacer') || s;
+    const r = el.getBoundingClientRect();
+    GEO.set(s, { top: r.top + sy, h: r.height });
+  });
+}
+const secTop = (s) => { const g = GEO.get(s); return g ? g.top - window.scrollY : 0; };
+// .sticky (top:0, 100vh) dentro la sua sezione
+const stickyTop = (s) => { const g = GEO.get(s); if (!g) return 0; const T = g.top - window.scrollY; return Math.min(Math.max(T, 0), T + g.h - window.innerHeight); };
+
 // Reel 02: pellicola orizzontale pinnata (creata per prima: cambia l'altezza della pagina)
 const strip = $('.strip');
 const frames = $$('.frame');
@@ -36,6 +52,15 @@ const stripDist = () => {
   return Math.max(0, w - window.innerWidth);
 };
 const years = ["anni '20", 'anni 2000', '→', '2021', '2023', '2024', '2026', '2026', 'oggi'];
+let frameC = [], stripLeft = 0, stripD = 0;
+const tlEl = $('#timeline'), tlKick = $('.timeline .kicker'), tlKickS = $('.timeline .kicker span'), tlYear = $('.timeline__year'), tlBar = $('.timeline__bar'), tlBarI = $('.timeline__bar i');
+let tlDark = null, tlBg = '';
+function measureStrip() {
+  const x0 = gsap.getProperty(strip, 'x') || 0;
+  stripLeft = strip.getBoundingClientRect().left - x0;
+  frameC = frames.map((f) => f.offsetLeft + f.offsetWidth / 2);
+  stripD = stripDist();
+}
 const yearEl = $('.js-year');
 const tlState = { p: 0, idx: -1 };
 const paper = new THREE.Color('#efe4cc');
@@ -52,31 +77,42 @@ if (reducedMotion) {
     trigger: '#timeline', start: 'top top', end: () => '+=' + Math.round(stripDist() * 1.15), pin: true, scrub: 0.6,
     invalidateOnRefresh: true, refreshPriority: 1,
     onUpdate: (st) => updateTimeline(st.progress),
-    onRefresh: (st) => updateTimeline(st.progress),
+    onRefresh: (st) => { measureStrip(); updateTimeline(st.progress); },
   },
 });
+ScrollTrigger.addEventListener('refresh', () => { measureGeo(); measureStrip(); });
+measureGeo();
 function updateTimeline(p) {
   tlState.p = p;
-  const tl = $('#timeline');
   const dark = smooth(range(p, 0.28, 0.8));
   tmpC.copy(paper).lerp(dusk, dark);
-  tl.style.background = '#' + tmpC.getHexString();
-  tl.style.color = dark > 0.5 ? '#efe4cc' : '#111111';
-  const ink = dark > 0.5 ? '#efe4cc' : '#6b4a2b';
-  $('.timeline .kicker').style.color = ink;
-  $('.timeline .kicker span').style.color = dark > 0.5 ? '#fbce2a' : ink;
-  $('.timeline__year').style.webkitTextStroke = `1.5px ${dark > 0.5 ? '#fbce2a' : '#6b4a2b'}`;
-  $('.timeline__bar i').style.transform = `scaleX(${p})`;
-  $('.timeline__bar').style.background = dark > 0.5 ? 'rgba(239,228,204,.18)' : 'rgba(107,74,43,.25)';
-  $('.timeline__bar i').style.background = dark > 0.5 ? '#fbce2a' : '#6b4a2b';
-  // fotogramma più vicino al centro
+  const bg = '#' + tmpC.getHexString();
+  if (bg !== tlBg) { tlBg = bg; tlEl.style.background = bg; }
+  const dk = dark > 0.5;
+  if (dk !== tlDark) {
+    tlDark = dk;
+    tlEl.style.color = dk ? '#efe4cc' : '#111111';
+    const ink = dk ? '#efe4cc' : '#6b4a2b';
+    tlKick.style.color = ink;
+    tlKickS.style.color = dk ? '#fbce2a' : ink;
+    tlYear.style.webkitTextStroke = `1.5px ${dk ? '#fbce2a' : '#6b4a2b'}`;
+    tlBar.style.background = dk ? 'rgba(239,228,204,.18)' : 'rgba(107,74,43,.25)';
+    tlBarI.style.background = dk ? '#fbce2a' : '#6b4a2b';
+  }
+  tlBarI.style.transform = `scaleX(${p})`;
+  // fotogramma più vicino al centro (dalle posizioni in cache, senza leggere il layout)
   const cx = window.innerWidth * 0.38;
   let best = 0, bd = 1e9;
-  frames.forEach((f, i) => {
-    const r = f.getBoundingClientRect();
-    const d = Math.abs(r.left + r.width / 2 - cx);
-    if (d < bd) { bd = d; best = i; }
-  });
+  if (reducedMotion || !frameC.length) {
+    frames.forEach((f, i) => {
+      const r = f.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - cx);
+      if (d < bd) { bd = d; best = i; }
+    });
+  } else {
+    const x = stripLeft - p * stripD;
+    frameC.forEach((fc, i) => { const d = Math.abs(x + fc - cx); if (d < bd) { bd = d; best = i; } });
+  }
   if (best !== tlState.idx) {
     tlState.idx = best;
     yearEl.textContent = years[best];
@@ -110,20 +146,19 @@ const prog = { reel1: 0, smash: 0, diner: 0, finale: 0, better: 0, stores: 0 };
 const reelSecs = $$('main section[data-reel]');
 const navNum = $('.nav__num'), navName = $('.nav__name'), navFt = $('.nav__ft b');
 let curReel = '';
+let lastFt = '';
 function updateNav() {
   const mid = window.innerHeight * 0.5;
   let cur = reelSecs[0];
-  reelSecs.forEach((s) => {
-    const el = s.closest('.pin-spacer') || s;
-    if (el.getBoundingClientRect().top <= mid) cur = s;
-  });
+  reelSecs.forEach((s) => { if (secTop(s) <= mid) cur = s; });
   if (cur.dataset.reel !== curReel) {
     curReel = cur.dataset.reel;
     navNum.textContent = curReel;
     navName.textContent = cur.dataset.name;
     if (!reducedMotion) gsap.fromTo([navNum, navName], { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'steps(3)' });
   }
-  navFt.textContent = String(Math.floor(window.scrollY / 9)).padStart(4, '0');
+  const ft = String(Math.floor(window.scrollY / 9)).padStart(4, '0');
+  if (ft !== lastFt) { lastFt = ft; navFt.textContent = ft; }
 }
 
 /* =========================================================================
@@ -161,11 +196,21 @@ let interOn = false, endOn = false;
 const bunOn = [false, false, false];
 const finOn = [false, false, false];
 
+const LP = { p1: -1, p3: -1, pd: -1, pf: -1 };
 function updateDOM() {
-  // Reel 01
+  // Reel 01 (solo opacity/transform: niente filter blur scrubbato)
   const p1 = prog.reel1;
+  if (p1 !== LP.p1) { LP.p1 = p1; updReel1(p1); }
+  const p3 = prog.smash;
+  if (p3 !== LP.p3) { LP.p3 = p3; updSmash(p3); }
+  const pd = prog.diner;
+  if (pd !== LP.pd) { LP.pd = pd; updDiner(pd); }
+  const pf = prog.finale;
+  if (pf !== LP.pf) { LP.pf = pf; updFinale(pf); }
+}
+function updReel1(p1) {
   const tOut = range(p1, 0.08, 0.24);
-  gsap.set('.reel1__title', { opacity: 1 - tOut, y: -tOut * 120, filter: `blur(${tOut * 6}px)` });
+  gsap.set('.reel1__title', { opacity: 1 - tOut, y: -tOut * 120, scale: 1 - tOut * 0.04 });
   gsap.set('.scroll-hint', { opacity: 0.85 * (1 - range(p1, 0.0, 0.05)) });
   const want = p1 > 0.4 && p1 < 0.74;
   if (want !== interOn) {
@@ -174,9 +219,8 @@ function updateDOM() {
     flash(0.55, 0.35);
   }
   if (interOn) gsap.set('.intertitle__card', { scale: 1 + range(p1, 0.4, 0.74) * 0.04 });
-
-  // Reel 03
-  const p3 = prog.smash;
+}
+function updSmash(p3) {
   gsap.set('.smash__copy', { opacity: range(p3, 0.03, 0.12) * (1 - range(p3, 0.88, 0.97)), y: (1 - range(p3, 0.03, 0.14)) * 40 });
   [0.5, 0.6, 0.7].forEach((th, i) => {
     const on = p3 > th && p3 < 0.95;
@@ -187,16 +231,16 @@ function updateDOM() {
     }
   });
 
-  // Reel 05 (diner)
+}
+function updDiner(pd) {
   if (hasGL) {
-    const pd = prog.diner;
     gsap.set(dinerIntro, { opacity: range(pd, 0.0, 0.03) * (1 - range(pd, 0.1, 0.14)), x: -range(pd, 0.1, 0.14) * 60 });
     const hudA = range(pd, 0.13, 0.17) * (1 - range(pd, 0.94, 0.98));
     gsap.set([dinerHud, dinerDots], { opacity: hudA });
   }
 
-  // Finale
-  const pf = prog.finale;
+}
+function updFinale(pf) {
   [0.06, 0.2, 0.34].forEach((th, i) => {
     const on = pf > th && pf < 0.6;
     if (on !== finOn[i]) {
@@ -296,81 +340,36 @@ function videoTimes() {
 /* =========================================================================
    GRANA: canvas WebGL sopra il DOM (overlay)
    ========================================================================= */
-const grainState = { amt: 0.9, scratch: 1, dust: 1, flick: 1 };
-function buildGrain() {
-  const c = $('#grain');
-  const gl = c.getContext('webgl', { premultipliedAlpha: false, antialias: false });
-  if (!gl) { c.remove(); return null; }
-  const vs = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv=p*.5+.5; gl_Position=vec4(p,0.,1.); }';
-  const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
-    precision highp float;
-    #else
-    precision mediump float;
-    #endif
-    varying vec2 vUv; uniform float uF, uAmt, uScr, uDust, uFlick; uniform vec2 uRes;
-    float h(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
-    void main(){
-      vec2 px=floor(vUv*uRes);
-      float g=h(px+vec2(mod(uF*17.,251.),mod(uF*31.,241.)))-.5;
-      float v=.5+g*.42*uAmt;
-      // graffi verticali
-      for(int i=0;i<3;i++){
-        float fi=float(i); float life=floor(uF/ (6.+fi*5.));
-        float x=h(vec2(life,fi*7.1)); float on=step(.45,h(vec2(life,fi+3.)));
-        float w=(.0006+.0012*h(vec2(fi,life)))*1.;
-        float d=abs(vUv.x-x-sin(vUv.y*9.+life)*.004);
-        v+= (1.-smoothstep(0.,w,d))*on*.32*uScr*(h(vec2(uF,fi))>.2?1.:.3);
-      }
-      // polvere e capelli
-      vec2 cell=floor(vUv*vec2(uRes.x/uRes.y,1.)*38.);
-      float dn=h(cell+uF*3.1);
-      if(dn>.9965){ vec2 f=fract(vUv*vec2(uRes.x/uRes.y,1.)*38.)-.5; float r=length(f); v-= (1.-smoothstep(.08,.22,r))*.5*uDust; }
-      // vignetta e flicker
-      vec2 d=vUv-.5; d.x*=uRes.x/uRes.y;
-      v-=smoothstep(.45,1.15,length(d))*.22*uAmt;
-      v+=(h(vec2(uF,9.1))-.5)*.08*uFlick;
-      gl_FragColor=vec4(vec3(clamp(v,0.,1.)),1.);
-    }`;
-  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
-  const pr = gl.createProgram();
-  gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(pr);
-  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { c.remove(); return null; }
-  gl.useProgram(pr);
-  const b = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, b);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const loc = gl.getAttribLocation(pr, 'p');
-  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  const U = (n) => gl.getUniformLocation(pr, n);
-  const u = { F: U('uF'), Amt: U('uAmt'), Scr: U('uScr'), Dust: U('uDust'), Flick: U('uFlick'), Res: U('uRes') };
-  const div = isMobile ? 2.5 : 2;
-  function size() {
-    c.width = Math.ceil(window.innerWidth / div); c.height = Math.ceil(window.innerHeight / div);
-    gl.viewport(0, 0, c.width, c.height);
+const grainState = { amt: 0.9, scratch: 1, dust: 1, flick: 1, cover: 0 };
+// grana DOM: tessera di rumore generata una volta, spostata a scatti via CSS (niente canvas a tutto schermo
+// aggiornato a ogni frame, niente mix-blend-mode). Sulle scene WebGL la grana è dentro lo shader pellicola.
+const grainEl = $('.grain');
+const vigEl = document.createElement('div'); vigEl.className = 'vig'; vigEl.setAttribute('aria-hidden', 'true');
+grainEl.after(vigEl);
+{
+  const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d'), img = g.createImageData(s, s), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = Math.random(), w = r > 0.5;
+    d[i] = d[i + 1] = d[i + 2] = w ? 255 : 0;
+    d[i + 3] = Math.round(Math.abs(r - 0.5) * 2 * 120);
   }
-  size(); window.addEventListener('resize', size);
-  let lastF = -1, lastA = -1;
-  return (t) => {
-    const f = reducedMotion ? 1 : Math.floor(t * 24);
-    const a = Math.round(grainState.amt * 50);
-    if (f === lastF && a === lastA) return;
-    lastF = f; lastA = a;
-    gl.uniform1f(u.F, f % 997);
-    gl.uniform1f(u.Amt, grainState.amt);
-    gl.uniform1f(u.Scr, reducedMotion ? 0 : grainState.scratch);
-    gl.uniform1f(u.Dust, reducedMotion ? 0 : grainState.dust);
-    gl.uniform1f(u.Flick, reducedMotion ? 0 : grainState.flick);
-    gl.uniform2f(u.Res, c.width, c.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
+  g.putImageData(img, 0, 0);
+  grainEl.style.backgroundImage = `url(${cv.toDataURL('image/png')})`;
 }
-const drawGrain = buildGrain();
+let lastGrain = '', lastVig = '';
+function drawDomGrain() {
+  const a = grainState.amt * (1 - grainState.cover);
+  const go = reducedMotion ? 0 : (a * 0.55).toFixed(2), vo = (a * 0.9).toFixed(2);
+  if (go !== lastGrain) { lastGrain = go; grainEl.style.opacity = go; grainEl.classList.toggle('is-off', +go < 0.02); }
+  if (vo !== lastVig) { lastVig = vo; vigEl.style.opacity = vo; }
+}
 
 // intensità della pellicola per epoca (massima nel 1920, quasi nulla nel presente)
+const grainSecs = { '#timeline': $('#timeline'), '#smash': $('#smash'), '#craft': $('#craft'), '#finale': $('#finale') };
 function updateGrain() {
   const vh = window.innerHeight;
-  const top = (id) => { const el = $(id); return (el.closest('.pin-spacer') || el).getBoundingClientRect().top; };
+  const top = (id) => secTop(grainSecs[id]);
   let amt;
   if (top('#timeline') > vh * 0.5) amt = 1;
   else if (top('#smash') > vh * 0.5) amt = lerp(1, 0.55, tlState.p);
@@ -398,7 +397,33 @@ precision highp float;
 uniform sampler2D tPlate; uniform sampler2D tScene;
 uniform vec2 uRes;
 uniform float uGA, uTime, uPA, uMix, uColor, uTwo, uGate, uBurn, uIris, uFade, uWeave, uVig, uFlick, uZoom, uOff, uShow, uStill;
+uniform float uGF, uGAmt, uGScr, uGDust, uGFl;
 varying vec2 vUv;
+// grana/graffi/polvere/flicker (ex canvas in overlay): stesso calcolo, a mezza risoluzione CSS come prima
+float gh(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+float grainV(vec2 uv){
+  vec2 gr=uRes*.5;
+  vec2 px=floor(uv*gr);
+  float v=.5+(gh(px+vec2(mod(uGF*17.,251.),mod(uGF*31.,241.)))-.5)*.42*uGAmt;
+  if(uGScr>.001){
+    for(int i=0;i<3;i++){
+      float fi=float(i); float life=floor(uGF/(6.+fi*5.));
+      float x=gh(vec2(life,fi*7.1)); float on=step(.45,gh(vec2(life,fi+3.)));
+      float w=.0006+.0012*gh(vec2(fi,life));
+      float d=abs(uv.x-x-sin(uv.y*9.+life)*.004);
+      v+=(1.-smoothstep(0.,w,d))*on*.32*uGScr*(gh(vec2(uGF,fi))>.2?1.:.3);
+    }
+  }
+  if(uGDust>.001){
+    vec2 cell=floor(uv*vec2(gr.x/gr.y,1.)*38.);
+    if(gh(cell+uGF*3.1)>.9965){ vec2 f=fract(uv*vec2(gr.x/gr.y,1.)*38.)-.5; v-=(1.-smoothstep(.08,.22,length(f)))*.5*uGDust; }
+  }
+  vec2 d=uv-.5; d.x*=gr.x/gr.y;
+  v-=smoothstep(.45,1.15,length(d))*.22*uGAmt;
+  v+=(gh(vec2(uGF,9.1))-.5)*.08*uGFl;
+  return clamp(v,0.,1.);
+}
+vec3 overlayG(vec3 b, float s){ b=clamp(b,0.,1.); return mix(2.*b*s, 1.-2.*(1.-b)*(1.-s), step(.5,b)); }
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y); }
@@ -425,8 +450,9 @@ void main(){
   vec3 two=vec3(rr*1.04, gb*.94, gb*.8+rr*.06);
   vec3 full=mix(col, two, uTwo);
   // il colore "cola" nella pellicola con una soglia di rumore
-  float n=fbm(uv*vec2(sa,1.)*2.3+vec2(0.,uTime*.02));
-  float m=smoothstep(n-.12, n+.12, uColor*1.26-.13);
+  // il fbm serve solo durante il passaggio seppia → colore
+  float m=step(.999,uColor);
+  if(uColor>.001 && uColor<.999){ float n=fbm(uv*vec2(sa,1.)*2.3+vec2(0.,uTime*.02)); m=smoothstep(n-.12, n+.12, uColor*1.26-.13); }
   vec3 o=mix(sep, full, m);
   o*=1.+(hash(vec2(ft,3.7))-.5)*.16*uFlick;
   vec2 d=(uv-.5)*vec2(sa,1.);
@@ -440,22 +466,25 @@ void main(){
   float gate=1.-smoothstep(-1.5, 1.5, dist);
   o*=mix(1., .78+.22*smoothstep(0., -90., dist), uGate);
   // bruciatura della pellicola
-  vec2 bc=(uv-vec2(.58,.46))*vec2(sa,1.);
-  float bn=fbm(uv*vec2(sa,1.)*3.2)*.55+length(bc)*.85;
-  float th=uBurn*1.75;
-  float hole=1.-smoothstep(th-.015, th, bn);
-  float edge=smoothstep(th-.1, th, bn)*(1.-smoothstep(th, th+.05, bn));
-  float hot=smoothstep(th-.035, th, bn)*(1.-smoothstep(th, th+.012, bn));
-  o=mix(o, o*vec3(1.15,.8,.5), smoothstep(th+.18, th, bn)*step(.001,uBurn));
-  o=mix(o, vec3(0.), hole);
-  o+=vec3(1.,.42,.06)*edge*1.8*step(.001,uBurn);
-  o+=vec3(1.,.93,.75)*hot*1.6*step(.001,uBurn);
+  if(uBurn>.001){
+    vec2 bc=(uv-vec2(.58,.46))*vec2(sa,1.);
+    float bn=fbm(uv*vec2(sa,1.)*3.2)*.55+length(bc)*.85;
+    float th=uBurn*1.75;
+    float hole=1.-smoothstep(th-.015, th, bn);
+    float edge=smoothstep(th-.1, th, bn)*(1.-smoothstep(th, th+.05, bn));
+    float hot=smoothstep(th-.035, th, bn)*(1.-smoothstep(th, th+.012, bn));
+    o=mix(o, o*vec3(1.15,.8,.5), smoothstep(th+.18, th, bn));
+    o=mix(o, vec3(0.), hole);
+    o+=vec3(1.,.42,.06)*edge*1.8;
+    o+=vec3(1.,.93,.75)*hot*1.6;
+  }
   // iride
   float ir=length(d);
   float R=uIris*length(vec2(sa,1.))*.52;
   o*=1.-smoothstep(R-.012, R+.004, ir);
   o*=1.-uFade;
   o*=gate;
+  if(uGAmt>.001) o=overlayG(o, grainV(vUv));
   gl_FragColor=vec4(o, 1.);
 }`;
 
@@ -463,17 +492,43 @@ function videoTexture(v) {
   const tex = new THREE.VideoTexture(v);
   tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   tex.colorSpace = THREE.NoColorSpace;
+  // three r170 aggiorna già la texture con requestVideoFrameCallback; in più dopo ogni seek completato
   const mark = () => { if (v.readyState >= 2) tex.needsUpdate = true; };
-  ['loadeddata', 'seeked', 'canplay'].forEach((e) => v.addEventListener(e, mark));
+  ['loadeddata', 'seeked'].forEach((e) => v.addEventListener(e, mark));
   return { tex, v, mark };
 }
 
+/* Risoluzione adattiva: se il canvas renderizzato non regge (~40 fps medi su 1 s), scende la densità di pixel
+   a gradini fino a `min`× quella di partenza; se torna largo, risale. Su hardware buono non cambia nulla. */
+function adaptiveResolution(stage, { min = 0.6, isOn = () => true, onChange = null } = {}) {
+  const r = stage.renderer, base = r.getPixelRatio();
+  let k = 1, acc = 0, n = 0, last = performance.now(), cool = 0;
+  stage.onFrame(() => {
+    const now = performance.now(), d = now - last; last = now;
+    if (!isOn() || d > 5000) { acc = 0; n = 0; return; }
+    acc += d; n++;
+    if (acc < 1000) return;
+    const avg = acc / n; acc = 0; n = 0;
+    if (cool > 0) { cool--; return; }
+    let nk = k;
+    if (avg > 25) nk = Math.max(min, k - (avg > 50 ? 0.2 : 0.1));
+    else if (avg < 15 && k < 1) nk = Math.min(1, k + 0.1);
+    if (Math.abs(nk - k) < 0.01) return;
+    k = nk; r.setPixelRatio(base * k); stage.resize(); if (onChange) onChange(k); cool = 2;
+  });
+}
+
 function buildGL() {
-  stage = createStage({ fov: 50, cameraPosition: [0, 0, 1], clearAlpha: 0, dprMax: 1.75 });
+  stage = createStage({ fov: 50, cameraPosition: [0, 0, 1], clearAlpha: 0 });
   const { renderer, scene } = stage;
+  // shader pellicola a tutto schermo: risoluzione interna ridotta (~0.6× del buffer, min 0.75 px/CSS px),
+  // il browser lo scala con filtro bilineare (morbido come una proiezione). Il diner usa lo stesso buffer.
+  const basePR = renderer.getPixelRatio();
+  renderer.setPixelRatio(Math.min(basePR, Math.max(0.75, basePR * 0.6)));
+  stage.resize();
   const size = new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: isMobile ? 0 : 4 });
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: isMobile ? 0 : 2 });
 
   const hero = videoTexture(heroVid), smash = videoTexture(smashVid), fin = videoTexture(finaleVid);
   plates.push(hero, smash, fin);
@@ -483,6 +538,7 @@ function buildGL() {
     uGA: { value: 1.375 }, uTime: { value: 0 }, uPA: { value: 16 / 9 }, uMix: { value: 0 }, uColor: { value: 0 }, uTwo: { value: 0 }, uGate: { value: 1 },
     uBurn: { value: 0 }, uIris: { value: 1 }, uFade: { value: 0 }, uWeave: { value: 1 }, uVig: { value: 0.9 }, uFlick: { value: 1 },
     uZoom: { value: 1 }, uOff: { value: 0 }, uShow: { value: 0 }, uStill: { value: reducedMotion ? 1 : 0 },
+    uGF: { value: 0 }, uGAmt: { value: 0 }, uGScr: { value: 0 }, uGDust: { value: 0 }, uGFl: { value: 0 },
   };
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: uni, vertexShader: FILM_VS, fragmentShader: FILM_FS, depthTest: false, depthWrite: false,
@@ -491,6 +547,8 @@ function buildGL() {
   scene.add(quad);
 
   const diner = buildDiner();
+  // shader del diner (luci, nebbia, materiali) compilati subito, non al primo ingresso nella scena
+  try { renderer.compile(diner.scene, diner.camera); renderer.compile(scene, stage.camera); } catch (e) { /* noop */ }
   stage.onResize((w, h) => {
     renderer.getDrawingBufferSize(size);
     rt.setSize(size.x, size.y);
@@ -498,17 +556,29 @@ function buildGL() {
     diner.resize(w, h);
   });
 
-  const secs = { reel1: $('#reel1 .sticky'), smash: $('#smash .sticky'), diner: $('#diner .sticky'), finale: $('#finale .sticky') };
+  const secs = { reel1: $('#reel1'), smash: $('#smash'), diner: $('#diner'), finale: $('#finale') };
+  const canvas = renderer.domElement;
+  let canvasVis = '', glOn = false;
+  adaptiveResolution(stage, { min: 0.75, isOn: () => glOn });
   stage.onFrame((t, dt, ptr) => {
-    // sezione WebGL attiva = quella che occupa più schermo
+    // sezione WebGL attiva = quella che occupa più schermo (dalla geometria in cache)
     const vh = window.innerHeight;
     let act = null, best = 0, actTop = 0;
     for (const k in secs) {
-      const r = secs[k].getBoundingClientRect();
-      const vis = Math.min(vh, r.bottom) - Math.max(0, r.top);
-      if (vis > best) { best = vis; act = k; actTop = r.top; }
+      const top = stickyTop(secs[k]);
+      const vis = Math.min(vh, top + vh) - Math.max(0, top);
+      if (vis > best) { best = vis; act = k; actTop = top; }
     }
     if (best < 2) act = null;
+    // nessuna scena WebGL a schermo: il canvas non si renderizza
+    stage.setActive(!!act);
+    const cv = act ? 'visible' : 'hidden';
+    if (cv !== canvasVis) { canvasVis = cv; canvas.style.visibility = cv; }
+    grainState.cover = act ? best / vh : 0;
+    glOn = !!act;
+    uni.uGF.value = reducedMotion ? 1 : Math.floor(t * 24) % 997;
+    uni.uGAmt.value = grainState.amt; uni.uGScr.value = reducedMotion ? 0 : grainState.scratch;
+    uni.uGDust.value = reducedMotion ? 0 : grainState.dust; uni.uGFl.value = reducedMotion ? 0 : grainState.flick;
     const times = videoTimes();
     computeFilm(act);
     uni.uShow.value = act ? 1 : 0;
@@ -524,7 +594,6 @@ function buildGL() {
       uni.tPlate.value = plate.tex;
       if (plate.v.videoWidth) uni.uPA.value = plate.v.videoWidth / plate.v.videoHeight;
       seekTo(plate.v, times[act === 'reel1' ? 'hero' : act]);
-      if (!plate.v.seeking) plate.mark();
     }
     if (act === 'diner') {
       diner.update(t, dt, ptr, prog.diner);
@@ -535,7 +604,6 @@ function buildGL() {
       renderer.setRenderTarget(null);
       renderer.setClearColor(0x000000, 0);
     }
-    if (drawGrain) drawGrain(t);
   });
 }
 
@@ -809,19 +877,23 @@ gsap.ticker.add((time) => {
   updateDOM();
   updateGrain();
   const times = videoTimes();
-  if (!hasGL) {
-    seekTo(heroVid, times.hero); seekTo(smashVid, times.smash); seekTo(finaleVid, times.finale);
-    if (drawGrain) drawGrain(time);
-  }
-  seekTo(dinerVid, times.diner);
-  // mascotte che attraversa la scena gialla
+  if (!hasGL) { seekTo(heroVid, times.hero); seekTo(smashVid, times.smash); seekTo(finaleVid, times.finale); }
+  drawDomGrain();
+  if (prog.stores > 0 && prog.stores < 1) seekTo(dinerVid, times.diner);
+  // mascotte che attraversa la scena gialla (solo quando la sezione è a schermo)
   const pb = prog.better;
-  if (mascot) {
+  if (mascot && pb > 0 && pb < 1) {
     const x = lerp(-0.3, 1.05, range(pb, 0.25, 0.95)) * window.innerWidth;
     const bob = reducedMotion ? 0 : Math.abs(Math.sin(time * 7)) * -10;
     mascot.style.transform = `translateX(${x}px) translateY(${bob}px) rotate(${reducedMotion ? 0 : Math.sin(time * 7) * 3}deg)`;
   }
 });
+
+// video lontani: preload=metadata finché la sezione non si avvicina
+function warm(v) { if (v && v.preload !== 'auto') { v.preload = 'auto'; v.load(); } }
+ScrollTrigger.create({ trigger: '#timeline', start: 'top bottom', once: true, onEnter: () => warm(smashVid) });
+ScrollTrigger.create({ trigger: '#better', start: 'top bottom', once: true, onEnter: () => warm(dinerVid) });
+ScrollTrigger.create({ trigger: '#stores', start: 'top bottom', once: true, onEnter: () => warm(finaleVid) });
 
 let glReady = Promise.resolve();
 if (hasGL) {

@@ -61,11 +61,12 @@ const navNum = $('.nav__num');
 const navLabel = $('.nav__label');
 let lastSec = null;
 function updateNav() {
-  const mid = innerHeight * 0.5;
+  // posizioni misurate al refresh: niente layout forzato nel loop
+  const mid = scrollY + innerHeight * 0.5;
   let cur = sections[0];
   for (const s of sections) {
-    const r = triggerOf(s).getBoundingClientRect();
-    if (r.top <= mid && r.bottom > mid) { cur = s; break; }
+    const g = geo[s.id];
+    if (g.top <= mid && g.top + g.h > mid) { cur = s; break; }
   }
   if (cur === lastSec) return;
   lastSec = cur;
@@ -79,30 +80,41 @@ function updateNav() {
 /* =========================================================================
    BACKDROP: la carta sale seguendo il bordo superiore della sezione, con un bordo "a morso"
    ========================================================================= */
+// Fluidità: il bordo "a morso" è un clip-path statico (calcolato una volta) e la carta sale con un transform
+// composito. Prima un poligono di 43 punti a tutto schermo veniva ricalcolato e ridisegnato a ogni frame.
 const paper = $('.backdrop__paper');
+const navEl = $('.nav');
 const EDGE = Array.from({ length: 41 }, (_, i) => {
   const x = i / 40;
   return { x: x * 100, o: Math.sin(x * 37.1) * 0.55 + Math.sin(x * 91.7 + 1.3) * 0.3 + (Math.sin(i * 12.9898) * 43758.5453 % 1) * 0.5 };
 });
+{
+  // la carta è alta 120vh: il bordo sta a 4vh dal suo lato superiore (ampiezza in vh, come prima)
+  const amp = isMobile ? 1.6 : 2.4;
+  const pts = EDGE.slice().reverse().map((p) => `${p.x}% ${((4 + p.o * amp) / 1.2).toFixed(2)}%`).join(',');
+  paper.style.clipPath = `polygon(0 100%, 100% 100%, ${pts})`;
+}
 const zones = [
-  { el: () => triggerOf($('#rivoluzione')), hide: () => T('ciccia', 0.24) },
-  { el: () => $('#ingredienti'), hide: () => T('chips', 0.2) },
-  { el: () => $('#firenze'), hide: () => Infinity },
+  { id: 'rivoluzione', hide: () => T('ciccia', 0.24) },
+  { id: 'ingredienti', hide: () => T('chips', 0.2) },
+  { id: 'firenze', hide: () => Infinity },
 ];
-let lastEdge = -1;
+let lastEdge = -1, onPaper = null;
 function updatePaper() {
   let e = 1.08;
   for (const z of zones) {
     if (scrollY >= z.hide()) continue;
-    const top = z.el().getBoundingClientRect().top / innerHeight;
+    const top = (geo[z.id].top - scrollY) / innerHeight;
     if (top < 1.05) { e = Math.max(-0.06, top); break; }
   }
+  // testi della nav scuri quando passano sulla carta (prima: mix-blend-mode difference sul layer fisso)
+  const op = e * innerHeight < 52;
+  if (op !== onPaper) { onPaper = op; navEl.classList.toggle('on-paper', op); }
   if (Math.abs(e - lastEdge) < 0.0004) return;
   lastEdge = e;
-  if (e >= 1.06) { paper.style.clipPath = 'polygon(0 100%, 100% 100%, 100% 100%, 0 100%)'; return; }
-  const amp = isMobile ? 1.6 : 2.4;
-  const pts = EDGE.slice().reverse().map((p) => `${p.x}% ${(e * 100 + p.o * amp).toFixed(2)}%`).join(',');
-  paper.style.clipPath = `polygon(0 110%, 100% 110%, ${pts})`;
+  if (e >= 1.06) { paper.style.visibility = 'hidden'; return; }
+  paper.style.visibility = 'visible';
+  paper.style.transform = `translate3d(0,${((e - 0.04) * innerHeight).toFixed(1)}px,0)`;
 }
 
 /* =========================================================================
@@ -115,13 +127,15 @@ function scrubber(video) {
   if (video.readyState >= 1) on(); else video.addEventListener('loadedmetadata', on, { once: true });
   o.set = (f) => { o.target = clamp(f); };
   o.tick = () => {
-    if (!o.ready || reducedMotion) return;
-    const r = video.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (!o.ready || reducedMotion) return false;
     const d = video.duration || 1;
     const t = o.target * (d - 0.08);
-    o.cur += (t - o.cur) * 0.28;
-    if (Math.abs(video.currentTime - o.cur) > 0.025 && !video.seeking) video.currentTime = o.cur;
+    o.cur += (t - o.cur) * 0.3;
+    if (Math.abs(t - o.cur) < 0.005) o.cur = t;
+    const fr = Math.round(o.cur * 24) / 24;
+    if (video.seeking || Math.abs(video.currentTime - fr) < 0.02) return false;
+    video.currentTime = fr;
+    return true;
   };
   if (!reducedMotion) {
     // una volta visibile, carica tutto: lo scrub ha bisogno dell'intero file
@@ -148,7 +162,7 @@ gsap.timeline({ scrollTrigger: st('briciole') })
   .to('.scrollcue', { autoAlpha: 0, duration: 0.05 }, 0)
   .to('.hero__kicker', { autoAlpha: 0, y: -40, duration: 0.15 }, 0.12)
   .to('.hero__tag', { autoAlpha: 0, y: 30, duration: 0.15 }, 0.12)
-  .fromTo(trailWords, { autoAlpha: 0, y: 60, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', stagger: 0.08, duration: 0.14, ease: 'power3.out' }, 0.55)
+  .fromTo(trailWords, { autoAlpha: 0, y: 60, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, stagger: 0.08, duration: 0.14, ease: 'power3.out' }, 0.55)
   .to(trailWords, { y: -80, autoAlpha: 0, stagger: 0.03, duration: 0.1, ease: 'power2.in' }, 0.9);
 
 // 03 · ciccia
@@ -181,7 +195,7 @@ gsap.timeline({ scrollTrigger: st('burger') })
 
 // 05 · ingredienti: finestra che si allarga
 gsap.timeline({ scrollTrigger: { trigger: '.ingr__window', start: 'top 95%', end: 'bottom 35%', scrub: 0.8 } })
-  .fromTo('.ingr__window', { width: isMobile ? '70%' : '46%', borderRadius: '999px' }, { width: '100%', borderRadius: '6px', ease: 'power2.inOut' }, 0)
+  .fromTo('.ingr__window', { clipPath: isMobile ? 'inset(15% 15% round 999px)' : 'inset(27% 27% round 999px)' }, { clipPath: 'inset(0% 0% round 6px)', ease: 'power2.inOut' }, 0)
   .fromTo('.ingr__window img', { scale: 1.3 }, { scale: 1, ease: 'none' }, 0);
 $$('.ingr__badge').forEach((b, i) => gsap.fromTo(b, { rotate: i ? 30 : -40 }, { rotate: i ? -200 : 220, ease: 'none', scrollTrigger: { trigger: '.ingr', start: 'top bottom', end: 'bottom top', scrub: true } }));
 
@@ -204,15 +218,26 @@ if (matchMedia('(pointer: fine)').matches && !isMobile) {
   });
 }
 
+// 06b · CTA del menu
+gsap.from('.menu__cta > *', { y: 40, autoAlpha: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.menu__cta', start: 'top 88%' } });
+
 // 07 · chips: crepa, parola che si sbriciola in sincrono con il video
 const chipLetters = $$('.chips__word span');
 const crack = $('.chips__crack');
 const CRACK = Array.from({ length: 13 }, (_, i) => ({ y: (i / 12) * 100, j: (Math.sin(i * 7.3) * 0.5 + Math.sin(i * 2.1) * 0.5) }));
-function setCrack(o) { // o: 0 chiuso → 1 aperto
-  const w = o * 62;
-  const L = CRACK.map((p) => `${(50 - w + p.j * 6 * (1 - o * 0.6)).toFixed(2)}% ${p.y}%`);
-  const R = CRACK.slice().reverse().map((p) => `${(50 + w + p.j * 6 * (1 - o * 0.6)).toFixed(2)}% ${p.y}%`);
-  crack.style.clipPath = `polygon(${L.join(',')},${R.join(',')})`;
+// due lembi color inchiostro con il bordo frastagliato (clip-path statico) che si aprono con un transform
+const halves = ['l', 'r'].map((k) => { const el = document.createElement('i'); el.className = `chips__half chips__half--${k}`; crack.appendChild(el); return el; });
+{
+  // pannelli larghi 130% dello schermo: il sinistro parte da -70%, il destro da 40%
+  const L = CRACK.map((p) => `${((120 + p.j * 6) / 1.3).toFixed(2)}% ${p.y}%`);
+  const R = CRACK.slice().reverse().map((p) => `${((10 + p.j * 6) / 1.3).toFixed(2)}% ${p.y}%`);
+  halves[0].style.clipPath = `polygon(0 0, ${L.join(',')}, 0 100%)`;
+  halves[1].style.clipPath = `polygon(${R.slice().reverse().join(',')}, 100% 100%, 100% 0)`;
+}
+function setCrack(o) { // o: 0 chiuso → 1 aperto (spostamento in % della larghezza del lembo)
+  const d = (o * 62 / 1.3).toFixed(2);
+  halves[0].style.transform = `translate3d(-${d}%,0,0)`;
+  halves[1].style.transform = `translate3d(${d}%,0,0)`;
 }
 setCrack(0);
 const chipsTL = gsap.timeline({ scrollTrigger: st('chips') });
@@ -223,7 +248,7 @@ chipsTL
   .to(chipLetters, {
     x: () => gsap.utils.random(-0.45, 0.45) * innerWidth, y: () => gsap.utils.random(-0.5, 0.5) * innerHeight,
     rotate: () => gsap.utils.random(-160, 160), scale: () => gsap.utils.random(0.2, 0.7), autoAlpha: 0,
-    filter: 'blur(6px)', stagger: { each: 0.006, from: 'center' }, duration: 0.16, ease: 'power2.in',
+    stagger: { each: 0.006, from: 'center' }, duration: 0.16, ease: 'power2.in',
   }, 0.44)
   .to('.chips__kicker', { autoAlpha: 0, duration: 0.05 }, 0.46)
   .fromTo('.chips__copy', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.62)
@@ -231,23 +256,33 @@ chipsTL
   .to(['.chips__copy', '.chips__card'], { autoAlpha: 0, duration: 0.05 }, 0.95);
 
 // 08 · counter: il rosso cola dall'alto
-const dripPath = $('.counter__drip path');
+// Stessa colata di prima (coordinate 0..1000 sullo schermo), ma fatta di pezzi DOM spostati con transform:
+// prima un path SVG a tutto schermo veniva ritracciato e ridipinto a ogni frame.
+const dripBox = $('.counter__drip');
 const NDRIP = isMobile ? 9 : 16;
 const DRIPS = Array.from({ length: NDRIP }, (_, i) => {
   const x = ((i + 0.5) / NDRIP) * 1000 + Math.sin(i * 5.7) * 22;
   return { x, w: 16 + Math.abs(Math.sin(i * 3.1)) * 26, l: 80 + Math.abs(Math.sin(i * 1.7 + 0.4)) * 260 };
 }).sort((a, b) => b.x - a.x);
+const FING = 0.6; // altezza di una goccia in frazione dello schermo
+const dripBody = document.createElement('i'); dripBody.className = 'drip__body'; dripBox.appendChild(dripBody);
+DRIPS.forEach((k) => {
+  const el = document.createElement('i'); el.className = 'drip__f';
+  el.style.left = ((k.x - k.w / 2) / 10) + '%'; el.style.width = (k.w / 10) + '%';
+  dripBox.appendChild(el); k.el = el;
+});
+function sizeDrips() { const ry = (innerHeight / 1000); DRIPS.forEach((k) => { k.el.style.borderRadius = `0 0 50% 50% / 0 0 ${(k.w / 2 * ry).toFixed(1)}px ${(k.w / 2 * ry).toFixed(1)}px`; }); }
+sizeDrips(); addEventListener('resize', sizeDrips);
+let lastDrip = -1;
 function setDrip(p) {
+  if (p === lastDrip) return;
+  lastDrip = p;
   const H = lerp(-40, 1060, ease(clamp(p * 1.05)));
-  let d = `M0,0 L1000,0 L1000,${H.toFixed(1)}`;
+  dripBody.style.transform = `translate3d(0,${(H / 10 - 100).toFixed(2)}%,0)`;
   DRIPS.forEach((k) => {
     const L = k.l * Math.sin(clamp(p * 1.3) * Math.PI * 0.9) + k.w * 0.6;
-    const r = k.w / 2;
-    d += ` L${(k.x + r).toFixed(1)},${H.toFixed(1)} L${(k.x + r).toFixed(1)},${(H + L - r).toFixed(1)}`;
-    d += ` A${r.toFixed(1)},${r.toFixed(1)} 0 0 1 ${(k.x - r).toFixed(1)},${(H + L - r).toFixed(1)} L${(k.x - r).toFixed(1)},${H.toFixed(1)}`;
+    k.el.style.transform = `translate3d(0,${(((H + L) / 1000 - FING) / FING * 100).toFixed(2)}%,0)`;
   });
-  d += ` L0,${H.toFixed(1)} Z`;
-  dripPath.setAttribute('d', d);
 }
 setDrip(0);
 const quoteChars = splitText($('.counter__text'), 'chars');
@@ -270,15 +305,15 @@ $$('.firenze__ph').forEach((ph, i) => {
 firTL.to({}, { duration: 0.01 }, 0.99);
 
 // 10 · finale
-gsap.set(['.finale__kicker', '.finale__title', '.finale__cta', '.finale__links li', '.finale__social li'], { autoAlpha: 0, y: 40 });
+gsap.set(['.finale__kicker', '.finale__title', '.finale__cta', '.finale__links li', '.finale__addr', '.finale__social li'], { autoAlpha: 0, y: 40 });
 gsap.timeline({ scrollTrigger: st('finale') })
   .to('.finale__logo', { opacity: 1, duration: 0.2, ease: 'power1.inOut' }, hasGL ? 0.5 : 0)
   .to(['.finale__kicker', '.finale__title', '.finale__cta'], { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.12, ease: 'power3.out' }, 0.28)
-  .to(['.finale__links li', '.finale__social li'], { autoAlpha: 1, y: 0, stagger: 0.015, duration: 0.08 }, 0.45)
+  .to(['.finale__links li', '.finale__addr', '.finale__social li'], { autoAlpha: 1, y: 0, stagger: 0.015, duration: 0.08 }, 0.45)
   .to({}, { duration: 0.01 }, 0.99);
 
 // pulsanti magnetici
-$$('.finale__cta, .nav__cta').forEach((b) => {
+$$('.finale__cta, .nav__cta, .cb-btn').forEach((b) => {
   if (!matchMedia('(pointer: fine)').matches) return;
   b.addEventListener('pointermove', (e) => {
     const r = b.getBoundingClientRect();
@@ -290,7 +325,9 @@ $$('.finale__cta, .nav__cta').forEach((b) => {
 /* =========================================================================
    BRICIOLE (WebGL)
    ========================================================================= */
-const N = isMobile ? 20000 : 56000;
+// Fluidità: 44k briciole su desktop (erano 56k, taglia +12% per la stessa copertura), un terzo su mobile.
+const N = isMobile ? 15000 : 44000;
+const SIZE_K = isMobile ? 1.18 : 1.12;
 const TW = 256, TH = Math.ceil(N / TW);
 const S = { RAIN: 0, NAME: 1, TRAIL: 2, BURGER: 3, ESPL: 4, BURST: 5, Y2015: 6, LOGO: 7 };
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -408,7 +445,8 @@ function photoShape(P, { size = 0.026, shade = 0.35, depth = 0.9 } = {}) {
 }
 
 async function buildBriciole() {
-  const stage = createStage({ fov: 35, cameraPosition: [0, 0, 10], toneMapping: THREE.NoToneMapping, dprMax: 1.75 });
+  const stage = createStage({ fov: 35, cameraPosition: [0, 0, 10], toneMapping: THREE.NoToneMapping, dprMax: 1.5 });
+  const canvas = stage.renderer.domElement;
   const { scene, camera, renderer } = stage;
   const fovK = 2 * Math.tan(THREE.MathUtils.degToRad(35) / 2);
   let Hv = 10 * fovK, Wv = Hv * innerWidth / innerHeight;
@@ -474,7 +512,7 @@ async function buildBriciole() {
     tCA: { value: shapes[S.RAIN].tc }, tCB: { value: shapes[S.NAME].tc },
     uXA: { value: new THREE.Vector4(0, 0, 1, 1) }, uXB: { value: new THREE.Vector4(0, 0, 1, 1) },
     uMix: { value: 0 }, uStag: { value: 0.6 }, uTurb: { value: 0.6 }, uTime: { value: 0 },
-    uSizeMul: { value: isMobile ? 1.1 : 1 }, uPx: { value: 500 }, uAlpha: { value: 1 },
+    uSizeMul: { value: (isMobile ? 1.1 : 1) * SIZE_K }, uPx: { value: 500 }, uAlpha: { value: 1 },
     uPtr: { value: new THREE.Vector3(99, 99, 0) }, uPush: { value: 0 }, uW: { value: TW },
   };
   const mat = new THREE.ShaderMaterial({
@@ -486,7 +524,7 @@ async function buildBriciole() {
       uniform float uMix, uStag, uTurb, uTime, uSizeMul, uPx, uAlpha, uPush;
       uniform vec3 uPtr;
       uniform int uW;
-      varying vec3 vCol; varying float vShade; varying float vRot; varying float vSeed; varying float vAlpha;
+      varying vec3 vCol; varying float vShade; varying vec2 vRot; varying vec4 vPh; varying float vAlpha;
       void main() {
         int id = gl_VertexID;
         ivec2 uv = ivec2(id % uW, id / uW);
@@ -513,19 +551,26 @@ async function buildBriciole() {
         gl_PointSize = clamp(sz * uPx / max(0.5, -mv.z), 0.0, 96.0);
         vCol = mix(ca.rgb, cb.rgb, t);
         vShade = mix(ca.a, cb.a, t);
-        vRot = sd.y * 6.2831 + uTime * (sd.z - 0.5) * 3.0 * arc;
-        vSeed = sd.z;
+        // trigonometria per briciola calcolata qui una volta, non per ogni pixel del punto
+        float rot = sd.y * 6.2831 + uTime * (sd.z - 0.5) * 3.0 * arc;
+        vRot = vec2(cos(rot), sin(rot));
+        vPh = vec4(cos(sd.z * 20.0), sin(sd.z * 20.0), cos(sd.z * 53.0), sin(sd.z * 53.0));
         vAlpha = uAlpha;
       }`,
     fragmentShader: /* glsl */`
-      varying vec3 vCol; varying float vShade; varying float vRot; varying float vSeed; varying float vAlpha;
+      varying vec3 vCol; varying float vShade; varying vec2 vRot; varying vec4 vPh; varying float vAlpha;
+      vec2 cmul(vec2 a, vec2 b) { return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x); }
       void main() {
         vec2 c = gl_PointCoord * 2.0 - 1.0; c.y = -c.y;
-        float s = sin(vRot), co = cos(vRot);
-        c = mat2(co, -s, s, co) * c;
-        float ang = atan(c.y, c.x);
         float r = length(c);
-        float edge = 0.8 + 0.11 * sin(ang * 3.0 + vSeed * 20.0) + 0.06 * sin(ang * 7.0 + vSeed * 53.0);
+        if (r > 1.0) discard;
+        c = mat2(vRot.x, -vRot.y, vRot.y, vRot.x) * c;
+        // sin(3θ+φ) e sin(7θ+φ) con potenze complesse di e^{iθ}: stesso bordo di prima senza atan/sin per pixel
+        vec2 u = c / max(r, 1e-4);
+        vec2 u2 = cmul(u, u), u3 = cmul(u2, u), u7 = cmul(cmul(u3, u3), u);
+        float s3 = u3.y * vPh.x + u3.x * vPh.y;
+        float s7 = u7.y * vPh.z + u7.x * vPh.w;
+        float edge = 0.8 + 0.11 * s3 + 0.06 * s7;
         edge = mix(1.0, edge, vShade);
         if (r > edge) discard;
         vec3 n = normalize(vec3(c / edge * 0.95, 0.55));
@@ -606,7 +651,7 @@ async function buildBriciole() {
   const intro = { t: reducedMotion ? 1 : 0 };
   stage.intro = () => { if (!reducedMotion) gsap.to(intro, { t: 1, duration: 2.6, ease: 'power2.inOut' }); };
 
-  let rot = 0;
+  let rot = 0, canvasOn = true;
   let hasPtr = false;
   addEventListener('pointermove', () => { hasPtr = true; }, { once: true, passive: true });
   stage.onFrame((time, dt, ptr) => {
@@ -631,6 +676,8 @@ async function buildBriciole() {
     uniforms.uTurb.value = reducedMotion ? 0 : (morph ? (sA === S.BURGER && sB === S.ESPL ? 0.18 : 0.75) : 0);
     uniforms.uAlpha.value = alpha;
     points.visible = alpha > 0.01;
+    // 3D spento fuori scena: con le briciole invisibili il canvas sparisce e il render si salta
+    if (points.visible !== canvasOn) { canvasOn = points.visible; canvas.style.visibility = canvasOn ? '' : 'hidden'; }
     const targetRot = lerp(A.r, B.r, ease(f));
     rot += (targetRot - rot) * 0.12;
     points.rotation.y = rot + (sB === S.BURGER || sB === S.ESPL ? ptr.sx * 0.18 : 0);
@@ -676,6 +723,7 @@ async function buildBriciole() {
 /* =========================================================================
    LOOP PRINCIPALE (DOM) + BOOT
    ========================================================================= */
+const VID_SEC = [['ciccia', 'ciccia'], ['torre', 'burger'], ['chips', 'chips'], ['ketchup', 'counter']];
 function tick() {
   if (!geo.briciole) return;
   updatePaper();
@@ -684,7 +732,11 @@ function tick() {
   vids.torre.set(range(prog('burger'), 0.64, 0.97));
   vids.chips.set(range(prog('chips'), 0.08, 0.9));
   vids.ketchup.set(range(prog('counter'), 0.24, 1));
-  Object.values(vids).forEach((v) => v.tick());
+  // un solo seek per frame, solo per i video la cui sezione è a schermo
+  for (const [k, id] of VID_SEC) {
+    const g = geo[id];
+    if (g.top - scrollY < innerHeight && g.top + g.h - scrollY > 0 && vids[k].tick()) break;
+  }
 }
 gsap.ticker.add(tick);
 ScrollTrigger.addEventListener('refresh', measure);

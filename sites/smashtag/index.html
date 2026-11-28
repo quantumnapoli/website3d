@@ -39,7 +39,7 @@
   </div>
 
   <canvas id="gl" aria-hidden="true"></canvas>
-  <canvas id="grain" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
   <div class="flash" aria-hidden="true"></div>
 
   <header class="nav">
@@ -55,7 +55,7 @@
     </div>
     <div class="nav__right">
       <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
-      <a class="nav__cta" href="https://www.smashtag.it/" target="_blank" rel="noopener">smashtag.it ↗</a>
+      <a class="nav__cta" href="https://www.smashtag.it/delivery/" target="_blank" rel="noopener" aria-label="Ordina ora su Deliveroo (pagina delivery ufficiale)"><span>Ordina ora</span> <i aria-hidden="true">↗</i></a>
     </div>
   </header>
 
@@ -199,6 +199,20 @@
       </div>
     </section>
 
+    <!-- INTERVALLO: CTA dopo il menu -->
+    <section class="intermission" id="intervallo" aria-label="Intervallo: menu e ordini">
+      <div class="intermission__card">
+        <span class="intertitle__orn" aria-hidden="true"></span>
+        <p class="intermission__k">— Intervallo —</p>
+        <h2 class="intermission__h">Sounds fancy, right?<br><em>Tocca a te.</em></h2>
+        <div class="cta-row">
+          <a class="btn" href="https://www.smashtag.it/menu/" target="_blank" rel="noopener">Scopri il menu completo <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost" href="https://www.smashtag.it/delivery/" target="_blank" rel="noopener">Ordina su Deliveroo <span aria-hidden="true">↗</span></a>
+        </div>
+        <span class="intertitle__orn intertitle__orn--b" aria-hidden="true"></span>
+      </div>
+    </section>
+
     <!-- 06 · WE MAKE IT BETTER ================================================== -->
     <section class="better" id="better" data-reel="R06" data-name="Better" aria-label="We make it better">
       <div class="better__flood" aria-hidden="true"></div>
@@ -224,16 +238,16 @@
         <p class="marquee-sign__bot">Let's burger · tutti i giorni</p>
       </div>
       <ul class="stores__list">
-        <li data-reveal><span class="st__tag">Lo store originale · dal 2021</span><h3>Piazza Bologna</h3><p>Via Michele di Lando 22-24, Roma</p></li>
-        <li data-reveal><span class="st__tag">Il flagship · due piani + dehors</span><h3>Prati</h3><p>Via Vittoria Colonna 19, Roma</p></li>
-        <li data-reveal><span class="st__tag">Roma Nord</span><h3>Ponte Milvio</h3><p>Via Flaminia 485, Roma</p></li>
-        <li data-reveal><span class="st__tag">Giugno 2026</span><h3>Ostiense</h3><p>Via del Gazometro 4, Roma</p></li>
-        <li data-reveal><span class="st__tag">Giugno 2026</span><h3>San Giovanni</h3><p>Via Gallia 15d, Roma</p></li>
-        <li data-reveal><span class="st__tag">Primo store fuori Roma</span><h3>Latina</h3><p>Via Armando Diaz 11, Latina</p></li>
-        <li data-reveal><span class="st__tag">Il primo store del Sud</span><h3>Napoli</h3><p>Piazza San Pasquale 13, Chiaia</p></li>
-        <li data-reveal><span class="st__tag">Ottobre 2026</span><h3>Cagliari</h3><p>Via Santa Margherita 12, Stampace</p></li>
-        <li data-reveal><span class="st__tag">Il primo in Ciociaria</span><h3>Frosinone</h3><p>Via Aldo Moro 131</p></li>
-        <li data-reveal><span class="st__tag">Temporary store estivo</span><h3>Porto Cervo</h3><p>Complesso Sopravento, Costa Smeralda</p></li>
+        <li data-reveal><span class="st__tag">Lo store originale · dal 2021</span><h3>Piazza Bologna</h3><p>Via Michele di Lando 22-24, Roma</p><p class="st__links"><a href="https://www.smashtag.it/store-roma-piazza-bologna/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Piazza Bologna">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/roma-nomentano/smash-tag-piazza-bologna" target="_blank" rel="noopener" aria-label="Ordina da Piazza Bologna su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Il flagship · due piani + dehors</span><h3>Prati</h3><p>Via Vittoria Colonna 19, Roma</p><p class="st__links"><a href="https://www.smashtag.it/store-roma-prati/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Prati">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/roma-prati/smash-tag-prati" target="_blank" rel="noopener" aria-label="Ordina da Prati su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Roma Nord</span><h3>Ponte Milvio</h3><p>Via Flaminia 485, Roma</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-ponte-milvio-smash-burger-a-roma-nord/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Ponte Milvio">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/roma-tor-di-quinto/smash-tag-ponte-milvio" target="_blank" rel="noopener" aria-label="Ordina da Ponte Milvio su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Giugno 2026</span><h3>Ostiense</h3><p>Via del Gazometro 4, Roma</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-gazometro-smash-burger-a-ostiense-roma/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Ostiense">Sede ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Giugno 2026</span><h3>San Giovanni</h3><p>Via Gallia 15d, Roma</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-gallia-smash-burger-a-san-giovanni-roma/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede San Giovanni">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/monti/smash-tag-gallia-roma" target="_blank" rel="noopener" aria-label="Ordina da San Giovanni su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Primo store fuori Roma</span><h3>Latina</h3><p>Via Armando Diaz 11, Latina</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-latina-smash-burger-in-centro-via-diaz-11/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Latina">Sede ↗</a><a href="https://deliveroo.it/it/menu/latina/latina/smash-tag" target="_blank" rel="noopener" aria-label="Ordina da Latina su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Il primo store del Sud</span><h3>Napoli</h3><p>Piazza San Pasquale 13, Chiaia</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-napoli-smash-burger-a-chiaia-p-zza-san-pasquale/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Napoli">Sede ↗</a><a href="https://deliveroo.it/it/menu/napoli/centro-storico/smash-tag-napoli" target="_blank" rel="noopener" aria-label="Ordina da Napoli su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Ottobre 2026</span><h3>Cagliari</h3><p>Via Santa Margherita 12, Stampace</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-cagliari-smash-burger-a-stampace/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Cagliari">Sede ↗</a><a href="https://deliveroo.it/it/menu/Cagliari/centro-storico/smash-tag-cagliari" target="_blank" rel="noopener" aria-label="Ordina da Cagliari su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Il primo in Ciociaria</span><h3>Frosinone</h3><p>Via Aldo Moro 131</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-frosinone-smash-burger-in-via-aldo-moro/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Frosinone">Sede ↗</a><a href="https://deliveroo.it/it/menu/Frosinone/frosinone/smash-tag-frosinone" target="_blank" rel="noopener" aria-label="Ordina da Frosinone su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Temporary store estivo</span><h3>Porto Cervo</h3><p>Complesso Sopravento, Costa Smeralda</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-porto-cervo-smash-burger-in-costa-smeralda/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Porto Cervo">Sede ↗</a></p></li>
       </ul>
       <p class="stores__deliv" data-reveal>Delivery: <b>exclusive partner with Deliveroo</b>. «Our fries are slow-courier proof, and can maintain their crunchiness for over 2 hours!»</p>
     </section>
@@ -250,7 +264,13 @@
           <p class="theend__h">The End</p>
           <img class="theend__badge" src="media/brand/logo-badge.webp" alt="Smash Tag — Let's Burger" width="512" height="512" loading="lazy">
           <p class="theend__q">…o forse è solo l'inizio del prossimo smash.</p>
-          <a class="btn" href="https://www.smashtag.it/" target="_blank" rel="noopener">Vai su smashtag.it <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--big" href="https://www.smashtag.it/delivery/" target="_blank" rel="noopener">Ordina su Deliveroo <span aria-hidden="true">↗</span></a>
+          <div class="cta-row cta-row--sm">
+            <a class="btn btn--ghost" href="#stores">Trova la tua sede</a>
+            <a class="btn btn--ghost" href="https://www.smashtag.it/menu/" target="_blank" rel="noopener">Menu completo ↗</a>
+            <a class="btn btn--ghost" href="https://www.instagram.com/smashtag_official" target="_blank" rel="noopener">Instagram ↗</a>
+          </div>
+          <p class="theend__site"><a href="https://www.smashtag.it/" target="_blank" rel="noopener">smashtag.it ↗</a></p>
           <span class="intertitle__orn intertitle__orn--b" aria-hidden="true"></span>
         </div>
       </div>

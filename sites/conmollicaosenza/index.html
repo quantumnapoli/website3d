@@ -50,7 +50,7 @@
     </div>
     <nav class="nav__right" aria-label="Collegamenti">
       <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
-      <a class="nav__cta" href="https://conmollicaosenzashop.it/" target="_blank" rel="noopener">Sito ufficiale <span aria-hidden="true">↗</span></a>
+      <a class="nav__cta" href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><span class="nav__cta-l">Trova la sede</span><span class="nav__cta-s">Sedi</span> <span aria-hidden="true">↗</span></a>
     </nav>
     <div class="nav__progress" aria-hidden="true"><i></i></div>
   </header>
@@ -59,13 +59,15 @@
     <!-- 1 · LA DOMANDA — reveal + taglio 3D -->
     <section class="s-hero" id="domanda" data-split-default="50">
       <div class="hero__sticky">
-        <div class="world world--con" aria-hidden="true">
+        <div class="world world--con" aria-hidden="true"><div class="world__in">
           <span class="world__word">Mollica</span>
-        </div>
-        <div class="world world--senza" aria-hidden="true">
+        </div></div>
+        <div class="world world--senza" aria-hidden="true"><div class="world__in">
           <span class="world__word">Senza</span>
-        </div>
+        </div></div>
         <img class="hero__fallback" src="media/poster.webp" alt="Il panino Donato tagliato a metà sulla linea che divide un fondo arancio da uno azzurro" width="1120" height="1400">
+        <!-- render Cycles (Blender) del Donato: sequenza di fotogrammi disegnata su canvas 2D in base allo scroll -->
+        <canvas class="hero__seq" role="img" aria-label="Il panino Donato, modellato e renderizzato in 3D: ruota, la linea gialla lo taglia e le due metà si aprono mostrando la sezione con mollica e quella senza"></canvas>
       </div>
       <div class="hero__fg">
         <div class="knife" aria-hidden="true"><i class="knife__glow"></i><span class="knife__grip">↔</span></div>
@@ -138,6 +140,18 @@
       </div>
     </section>
 
+    <!-- CTA a metà pagina: dopo il banco, il menù vero -->
+    <section class="s-cta" id="ordina" aria-labelledby="cta-h">
+      <i class="cta__line" aria-hidden="true"></i>
+      <p class="kicker">Ora tocca a te</p>
+      <h2 class="cta__h" id="cta-h"><span>Con mollica</span> <em>o</em> <span>senza?</span></h2>
+      <p class="cta__p">Con Mollica o Senza offre un’ampia scelta di panini unici che combinano semplicità e gusto.</p>
+      <div class="cta-row">
+        <a class="btn btn--xl btn--ink" href="https://conmollicaosenzashop.it/menu/_tipologia-panini/" target="_blank" rel="noopener"><span>Scopri il nostro menù</span> <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--ghost btn--dark" href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><span>Trova la sede più vicina</span> <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
     <!-- 4 · CULETTO — mondo arancio pieno -->
     <section class="s-culetto" id="culetto">
       <div class="culetto__sticky">
@@ -182,7 +196,7 @@
           <img src="media/official/story-panino.jpg" alt="Donato con un panino gigante su un tagliere" width="362" height="480" loading="lazy">
           <img src="media/feed-1.webp" alt="Mani in guanti neri adagiano il crudo sul pane" width="622" height="1100" loading="lazy">
           <img src="media/official/story-duo.jpg" alt="Donato e Steven davanti al banco della gastronomia" width="480" height="270" loading="lazy">
-          <img src="media/official/s-napoli.jpg" alt="La fila davanti alla sede di Napoli" width="1360" height="767" loading="lazy">
+          <img src="media/official/s-napoli.jpg" alt="La fila davanti alla sede di Napoli" width="1360" height="767" loading="lazy" decoding="async">
         </div>
       </div>
       <div class="feed__fg">
@@ -204,14 +218,14 @@
       <h2 class="sedi__title">Dove ci troviamo?</h2>
       <div class="sedi__year" aria-hidden="true"><span class="yr">2023</span></div>
       <div class="sedi__photos">
-        <img src="media/official/s-napoli.jpg" alt="Sede di Napoli, Via Pignasecca: la fila davanti alla vetrina" width="1360" height="767" loading="lazy">
-        <img src="media/official/s-milano.jpg" alt="Sede di Milano, Piazza Armando Diaz" width="1360" height="767" loading="lazy">
-        <img src="media/official/s-roma.jpg" alt="Roma, Piazza di Pietra con il Tempio di Adriano" width="1400" height="1050" loading="lazy">
-        <img src="media/official/s-milano-ta.jpg" alt="Insegna Take Away della sede di Viale Brianza a Milano" width="1290" height="766" loading="lazy">
-        <img src="media/official/s-torino.jpg" alt="Inaugurazione della sede di Torino" width="1290" height="766" loading="lazy">
-        <img src="media/official/s-bari.jpg" alt="Insegna della sede di Bari" width="1290" height="766" loading="lazy">
-        <img src="media/official/s-padova.jpg" alt="Folla davanti alla sede di Padova" width="1290" height="766" loading="lazy">
-        <img src="media/official/s-palermo.jpg" alt="Logo Con Mollica o Senza per la sede di Palermo" width="1290" height="766" loading="lazy">
+        <img src="media/official/s-napoli.jpg" alt="Sede di Napoli, Via Pignasecca: la fila davanti alla vetrina" width="1360" height="767" loading="lazy" decoding="async">
+        <img src="media/official/s-milano.jpg" alt="Sede di Milano, Piazza Armando Diaz" width="1360" height="767" loading="lazy" decoding="async">
+        <img src="media/official/s-roma.jpg" alt="Roma, Piazza di Pietra con il Tempio di Adriano" width="1400" height="1050" loading="lazy" decoding="async">
+        <img src="media/official/s-milano-ta.jpg" alt="Insegna Take Away della sede di Viale Brianza a Milano" width="1290" height="766" loading="lazy" decoding="async">
+        <img src="media/official/s-torino.jpg" alt="Inaugurazione della sede di Torino" width="1290" height="766" loading="lazy" decoding="async">
+        <img src="media/official/s-bari.jpg" alt="Insegna della sede di Bari" width="1290" height="766" loading="lazy" decoding="async">
+        <img src="media/official/s-padova.jpg" alt="Folla davanti alla sede di Padova" width="1290" height="766" loading="lazy" decoding="async">
+        <img src="media/official/s-palermo.jpg" alt="Logo Con Mollica o Senza per la sede di Palermo" width="1290" height="766" loading="lazy" decoding="async">
       </div>
       <ol class="sedi__list">
         <li data-y="2023"><h3>Napoli</h3><p>Via Pignasecca 29</p><small>a 200 m da Via Toledo</small></li>
@@ -244,9 +258,27 @@
       <i class="choice__line" aria-hidden="true"></i>
       </div>
       <div class="choice__end">
-        <img class="choice__mascot" src="media/brand/mascotte.webp" alt="La mascotte ufficiale di Con Mollica o Senza: i due fondatori disegnati in giacca da cuoco" width="900" height="900" loading="lazy">
-        <p class="choice__q">“Da una semplice gastronomia al successo su TikTok, ho trasformato una passione in un sogno.”</p>
-        <a class="btn" href="https://conmollicaosenzashop.it/" target="_blank" rel="noopener">conmollicaosenzashop.it <span aria-hidden="true">↗</span></a>
+        <img class="choice__mascot" src="media/brand/mascotte.webp" alt="La mascotte ufficiale di Con Mollica o Senza: i due fondatori disegnati in giacca da cuoco" width="900" height="900" loading="lazy" decoding="async">
+        <div class="choice__cta">
+          <p class="kicker">Dove ci troviamo?</p>
+          <h2 class="choice__h">Il Donato ti aspetta in 8 sedi.</h2>
+          <div class="cta-row">
+            <a class="btn btn--xl" href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><span>Trova la sede più vicina</span> <span aria-hidden="true">↗</span></a>
+            <a class="btn btn--ghost" href="https://conmollicaosenzashop.it/menu/_tipologia-panini/" target="_blank" rel="noopener"><span>Scopri il nostro menù</span> <span aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="sedi-mini">
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Napoli</b> Via Pignasecca 29</a></li>
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Milano</b> Piazza Armando Diaz 1</a></li>
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Roma</b> Piazza Di Pietra 62</a></li>
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Milano take away</b> Viale Brianza 15</a></li>
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Torino</b> Via Urbano Rattazzi 1l</a></li>
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Bari</b> Corso Vittorio Emanuele II n.90</a></li>
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Padova</b> Via del santo 64</a></li>
+            <li><a href="https://conmollicaosenzashop.it/location/" target="_blank" rel="noopener"><b>Palermo</b> Via Isidoro La Lumia, 11a</a></li>
+          </ul>
+          <p class="social">Segui la storia: <a href="https://www.instagram.com/conmollicaosenzanapoli/" target="_blank" rel="noopener">Instagram ↗</a> · <a href="https://www.tiktok.com/@donatodecaprio3" target="_blank" rel="noopener">TikTok di Donato ↗</a> · <a href="https://conmollicaosenzashop.it/" target="_blank" rel="noopener">Sito ufficiale ↗</a></p>
+          <p class="choice__q">“Da una semplice gastronomia al successo su TikTok, ho trasformato una passione in un sogno.”</p>
+        </div>
       </div>
     </section>
   </main>

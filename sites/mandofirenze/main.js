@@ -34,14 +34,19 @@ if (!hasGL) noWebGLFallback();
    SEZIONI: progresso delle scene sticky
    ========================================================================= */
 const secs = Object.fromEntries($$('main section[id]').map((s) => [s.id, s]));
+// posizioni assolute dai trigger di ScrollTrigger (ricalcolati da GSAP a ogni refresh, pin-spacer inclusi):
+// a ogni frame si usa solo scrollY, nessun getBoundingClientRect
+const secST = {};
+for (const id in secs) secST[id] = ScrollTrigger.create({ trigger: secs[id], start: 'top top', end: 'bottom bottom', refreshPriority: -1 });
+const geo = new Proxy({}, { get: (o, id) => { const st = secST[id]; return { top: st.start, h: Math.max(innerHeight, st.end - st.start + innerHeight) }; } });
 function prog(id) {
-  const r = secs[id].getBoundingClientRect();
-  const h = r.height - innerHeight;
-  return h > 0 ? clamp(-r.top / h) : clamp(-r.top / Math.max(1, r.height));
+  const g = geo[id]; const top = g.top - window.scrollY;
+  const h = g.h - innerHeight;
+  return h > 0 ? clamp(-top / h) : clamp(-top / Math.max(1, g.h));
 }
 function visible(id) {
-  const r = secs[id].getBoundingClientRect();
-  return r.bottom > 0 && r.top < innerHeight;
+  const g = geo[id]; const top = g.top - window.scrollY;
+  return top + g.h > 0 && top < innerHeight;
 }
 
 /* =========================================================================
@@ -88,6 +93,7 @@ function makeWipe(el, colors) {
       }
     }
     last = -1;
+    el.style.display = '';
   }
   build();
   addEventListener('resize', () => { build(); });
@@ -96,6 +102,9 @@ function makeWipe(el, colors) {
       v = Math.round(v * 400) / 400;
       if (v === last) return;
       last = v;
+      const idle = fill ? v <= 0 : v >= 1;
+      el.style.display = idle ? 'none' : '';
+      if (idle) return;
       for (const c of cells) {
         const l = clamp((v * 1.6 - c.d * 0.6));
         const s = fill ? ease.out(l) : 1 - ease.in(l);
@@ -120,8 +129,8 @@ function scrubber(video) {
   const on = () => { o.ready = true; };
   if (video.readyState >= 1) on(); else video.addEventListener('loadedmetadata', on, { once: true });
   o.to = (f) => { o.target = clamp(f); };
-  o.tick = () => {
-    if (!o.ready || reducedMotion) return;
+  o.tick = (on = true) => {
+    if (!o.ready || reducedMotion || !on) return;
     o.cur += (o.target - o.cur) * 0.22;
     const d = video.duration || 1;
     const t = o.cur * (d - 0.06);
@@ -198,6 +207,26 @@ Object.values(secs).forEach((sec) => {
 let three = null;
 if (hasGL) three = build3D();
 
+/* Risoluzione adattiva: se il canvas renderizzato non regge (~40 fps medi su 1 s), scende la densità di pixel
+   a gradini fino a `min`× quella di partenza; se torna largo, risale. Su hardware buono non cambia nulla. */
+function adaptiveResolution(stage, { min = 0.6, isOn = () => true, onChange = null } = {}) {
+  const r = stage.renderer, base = r.getPixelRatio();
+  let k = 1, acc = 0, n = 0, last = performance.now(), cool = 0;
+  stage.onFrame(() => {
+    const now = performance.now(), d = now - last; last = now;
+    if (!isOn() || d > 5000) { acc = 0; n = 0; return; }
+    acc += d; n++;
+    if (acc < 1000) return;
+    const avg = acc / n; acc = 0; n = 0;
+    if (cool > 0) { cool--; return; }
+    let nk = k;
+    if (avg > 25) nk = Math.max(min, k - (avg > 50 ? 0.2 : 0.1));
+    else if (avg < 15 && k < 1) nk = Math.min(1, k + 0.1);
+    if (Math.abs(nk - k) < 0.01) return;
+    k = nk; r.setPixelRatio(base * k); stage.resize(); if (onChange) onChange(k); cool = 2;
+  });
+}
+
 function build3D() {
   const stage = createStage({ fov: 32, cameraPosition: [0, 1.25, 7.6], toneMapping: THREE.NoToneMapping, exposure: 1 });
   const { scene, camera } = stage;
@@ -214,62 +243,55 @@ function build3D() {
   const set = new THREE.Group();
   scene.add(set);
 
-  // carta: piano suddiviso, deformato sulla CPU (piatta → incarto con pieghe e risvolti)
+  // carta: piano suddiviso, deformato nel vertex shader (piatta → incarto con pieghe e risvolti).
+  // Stessa funzione di prima, ma sulla GPU: nessun ricalcolo di posizioni/normali sulla CPU durante lo scroll.
   const L = 4.4, SEG = isMobile ? 56 : 84;
   const pGeo = new THREE.PlaneGeometry(L, L, SEG, SEG);
   pGeo.rotateX(-Math.PI / 2);
-  const pos = pGeo.attributes.position;
-  const base = Float32Array.from(pos.array);
   const pMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82, metalness: 0, side: THREE.DoubleSide });
+  const PU = { uWrap: { value: 0 } };
+  pMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uWrap = PU.uWrap;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+uniform float uWrap;
+vec3 deformP(vec2 q){
+  const float R0 = 1.02, BR = .22, DMAX = 1.22;
+  float w = uWrap;
+  float phiMax = w * (1.5707963 + .2);
+  float fdx = mix(1., .55, w), fdy = mix(0., -.8, w);
+  float r = max(length(q), 1e-5);
+  vec2 dir = q / r;
+  float d = r - R0;
+  float rr = r, y = 0.;
+  if (d > 0.) {
+    float extra = max(0., d - DMAX);
+    d = min(d, DMAX);
+    float phi = d / BR;
+    if (phi <= phiMax) { rr = R0 + BR * sin(phi); y = BR * (1. - cos(phi)); }
+    else { float rest = d - phiMax * BR; rr = R0 + BR * sin(phiMax) + rest * cos(phiMax); y = BR * (1. - cos(phiMax)) + rest * sin(phiMax); }
+    rr += extra * fdx; y += extra * fdy;
+    float n = sin(q.x * 3.1 + 1.7) * sin(q.y * 2.7 + .3) * .5 + sin(q.x * 7.3 - q.y * 5.1) * .22 + sin(atan(q.y, q.x) * 9.) * .28;
+    float k = w * min(1., d / .5);
+    rr += n * .07 * k; y += n * .05 * k;
+  } else { y = sin(q.x * 4.1) * sin(q.y * 3.3) * .006; }
+  return vec3(dir.x * rr, max(y, .002), dir.y * rr);
+}`)
+      .replace('#include <beginnormal_vertex>', `vec3 dP0 = deformP(position.xz);
+vec3 dPx = deformP(position.xz + vec2(.02, 0.));
+vec3 dPz = deformP(position.xz + vec2(0., .02));
+vec3 objectNormal = normalize(cross(dPz - dP0, dPx - dP0));
+#ifdef USE_TANGENT
+vec3 objectTangent = vec3(tangent.xyz);
+#endif`)
+      .replace('#include <begin_vertex>', 'vec3 transformed = dP0;');
+  };
   const paper = new THREE.Mesh(pGeo, pMat);
+  paper.frustumCulled = false;
   const paperGroup = new THREE.Group();
   paperGroup.add(paper);
   set.add(paperGroup);
-
-  const R0 = 1.02, BR = 0.22, DMAX = 1.22;
-  let lastWrap = -1;
-  function deformPaper(w) {
-    if (Math.abs(w - lastWrap) < 0.0015) return;
-    lastWrap = w;
-    const phiMax = w * (Math.PI / 2 + 0.2);
-    const a = pos.array;
-    const fdx = lerp(1, 0.55, w), fdy = lerp(0, -0.8, w);
-    for (let i = 0; i < a.length; i += 3) {
-      const x = base[i], z = base[i + 2];
-      const r = Math.hypot(x, z) || 1e-5;
-      const dx = x / r, dz = z / r;
-      let d = r - R0;
-      let rr = r, y = 0;
-      if (d > 0) {
-        const extra = Math.max(0, d - DMAX);
-        d = Math.min(d, DMAX);
-        const phi = d / BR;
-        if (phi <= phiMax) {
-          rr = R0 + BR * Math.sin(phi);
-          y = BR * (1 - Math.cos(phi));
-        } else {
-          const rest = d - phiMax * BR;
-          rr = R0 + BR * Math.sin(phiMax) + rest * Math.cos(phiMax);
-          y = BR * (1 - Math.cos(phiMax)) + rest * Math.sin(phiMax);
-        }
-        rr += extra * fdx;
-        y += extra * fdy;
-        // stropicciature: crescono con l'incarto
-        const n = Math.sin(x * 3.1 + 1.7) * Math.sin(z * 2.7 + 0.3) * 0.5 + Math.sin(x * 7.3 - z * 5.1) * 0.22 + Math.sin(Math.atan2(z, x) * 9) * 0.28;
-        const k = w * Math.min(1, d / 0.5);
-        rr += n * 0.07 * k;
-        y += n * 0.05 * k;
-      } else {
-        y = Math.sin(x * 4.1) * Math.sin(z * 3.3) * 0.006;
-      }
-      a[i] = dx * rr;
-      a[i + 1] = Math.max(y, 0.002);
-      a[i + 2] = dz * rr;
-    }
-    pos.needsUpdate = true;
-    pGeo.computeVertexNormals();
-  }
-  deformPaper(0);
+  function deformPaper(w) { PU.uWrap.value = w; }
 
   // ombra morbida sotto il panino
   const sh = document.createElement('canvas'); sh.width = sh.height = 128;
@@ -332,7 +354,14 @@ function build3D() {
     if (tp) { pMat.map = tp; pMat.needsUpdate = true; }
     if (tb) { bMat.map = tb; bMat.needsUpdate = true; }
     if (tf) { fMat.map = tf; fMat.needsUpdate = true; }
+    // shader e texture pronti subito (i cartocci non compilano al primo ingresso nella scena fries)
+    [tp, tb, tf, cartonTex].forEach((t) => { if (t) stage.renderer.initTexture(t); });
+    const cv = cartons.visible; cartons.visible = true;
+    try { stage.renderer.compile(scene, camera); } catch (e) { /* noop */ }
+    cartons.visible = cv;
   });
+  let rendering = true;
+  adaptiveResolution(stage, { min: 0.65, isOn: () => rendering });
 
   const intro = { paper: 1, drop: 1, sq: 0, ready: false };
   const ray = new THREE.Raycaster();
@@ -379,6 +408,11 @@ function build3D() {
     const hv = visible('hero'), fv = visible('finale'), frv = visible('fries');
     set.visible = hv || fv;
     cartons.visible = frv && prog('fries') > 0.22;
+    // fuori dalle scene 3D il canvas non viene renderizzato
+    rendering = set.visible || cartons.visible;
+    // (visibility hidden: createStage salta il render e il canvas non resta con l'ultimo fotogramma)
+    const cvis = rendering ? 'visible' : 'hidden';
+    if (stage.renderer.domElement.style.visibility !== cvis) stage.renderer.domElement.style.visibility = cvis;
 
     if (set.visible) {
       const mode = hv ? 'hero' : 'finale';
@@ -594,12 +628,16 @@ let lineVel = 0;
     .to(proxy, { w: 1, duration: 0.42, onUpdate: () => wipeLineOut.set(proxy.w) }, 2.08);
 }
 let nameStretch = 1;
+let lastSk = '', lastSx = '';
 function tickNames() {
   const target = 1 + clamp(Math.abs(lineVel) / 9000, 0, 0.14);
   nameStretch += (target - nameStretch) * 0.12;
   lineVel *= 0.9;
   const sk = clamp(lineVel / 220, -10, 10);
-  names.forEach((n) => { const h = n.parentElement; h.style.setProperty('--sk', `${(-sk).toFixed(2)}deg`); h.style.setProperty('--sx', nameStretch.toFixed(3)); });
+  const a = `${(-sk).toFixed(2)}deg`, b = nameStretch.toFixed(3);
+  if (a === lastSk && b === lastSx) return;
+  lastSk = a; lastSx = b;
+  names.forEach((n) => { const h = n.parentElement; h.style.setProperty('--sk', a); h.style.setProperty('--sx', b); });
 }
 
 /* =========================================================================
@@ -640,6 +678,11 @@ gsap.from('.card', { autoAlpha: 0, '--in': '140px', stagger: 0.08, duration: 0.9
 /* =========================================================================
    TICKER: wipe, contatori, video
    ========================================================================= */
+const irisEl = $('.iris');
+let lastIris = '', lastBar = '', docMax = 1;
+const measureMax = () => { docMax = document.documentElement.scrollHeight - innerHeight; };
+measureMax();
+ScrollTrigger.addEventListener('refresh', measureMax);
 gsap.ticker.add(() => {
   const ph = prog('hero');
   wipeHeroOut.set(range(ph, 0.86, 1));
@@ -650,16 +693,18 @@ gsap.ticker.add(() => {
   const ns = String(n).padStart(2, '0');
   if (stampNum.textContent !== ns) stampNum.textContent = ns;
   const iris = range(ps, 0.86, 1);
-  $('.iris').style.transform = `scale(${(ease.in(iris) * Math.hypot(innerWidth, innerHeight) / 4.6).toFixed(2)})`;
+  const irisT = `scale(${(ease.in(iris) * Math.hypot(innerWidth, innerHeight) / 4.6).toFixed(2)})`;
+  if (irisT !== lastIris) { irisEl.style.transform = irisT; lastIris = irisT; }
   const pl = prog('leonardo');
   vLeo.to(range(pl, 0.1, 0.72));
   const pf = prog('fries');
   wipeFriesIn.set(range(pf, 0, 0.12));
   vFries.to(range(pf, 0.0, 0.8));
-  vStamp.tick(); vLeo.tick(); vFries.tick();
+  vStamp.tick(visible('stamp')); vLeo.tick(visible('leonardo')); vFries.tick(visible('fries'));
   tickNames();
-  const max = document.documentElement.scrollHeight - innerHeight;
-  navBar.style.transform = `scaleX(${clamp(scrollY / Math.max(1, max)).toFixed(3)})`;
+  const max = docMax || 1;
+  const barT = `scaleX(${clamp(scrollY / Math.max(1, max)).toFixed(3)})`;
+  if (barT !== lastBar) { navBar.style.transform = barT; lastBar = barT; }
 });
 
 /* =========================================================================

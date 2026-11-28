@@ -46,18 +46,50 @@ const fumaTitle = $('[data-chars-fuma]');
 fumaTitle.setAttribute('aria-label', fumaTitle.textContent);
 const fumaChars = splitChars(fumaTitle);
 
-/** "schiaccia" un elemento tipografico: scaleY e larghezza (asse wdth di Archivo) legati a t (0 alto/stretto, 1 schiacciato/largo) */
+/**
+ * "schiaccia" un elemento tipografico: scaleY e larghezza legati a t (0 alto/stretto, 1 schiacciato/largo).
+ * Prima animava l'asse wdth di Archivo (font-stretch), che ricalcola layout e shaping a ogni frame su testi enormi:
+ * ora il font resta fisso alla larghezza finale (`to`) e la "strettezza" iniziale è un scaleX equivalente,
+ * misurato una volta sola sul font vero (solo transform, nessun layout durante lo scroll).
+ */
+const wdthRatio = (() => {
+  const cache = new Map();
+  let probe = null;
+  return (from, to) => {
+    const key = `${from}|${to}`;
+    if (cache.has(key)) return cache.get(key);
+    if (!probe) {
+      probe = document.createElement('span');
+      probe.textContent = 'SCHIACCIATA OLIO SALE 1989';
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:nowrap;font:900 100px/1 Archivo,system-ui,sans-serif;';
+      document.body.appendChild(probe);
+    }
+    probe.style.fontStretch = `${from}%`; const a = probe.getBoundingClientRect().width;
+    probe.style.fontStretch = `${to}%`; const b = probe.getBoundingClientRect().width;
+    const r = a > 0 && b > 0 ? clamp(a / b, 0.3, 1) : from / to;
+    if (document.fonts && document.fonts.status === 'loaded') cache.set(key, r);
+    return r;
+  };
+})();
 function squashTo(el, t, { from = 62, to = 125, sy0 = 1.55, sy1 = 1 } = {}) {
-  el.style.fontStretch = `${lerp(from, to, t).toFixed(1)}%`;
-  el.style.transform = `scaleY(${lerp(sy0, sy1, t).toFixed(3)})`;
+  if (el.__sqTo !== to) { el.__sqTo = to; el.style.fontStretch = `${to}%`; }
+  const sx = lerp(wdthRatio(from, to), 1, t).toFixed(3);
+  const sy = lerp(sy0, sy1, t).toFixed(3);
+  const tr = `scale(${sx}, ${sy})`;
+  if (el.__sq !== tr) { el.__sq = tr; el.style.transform = tr; }
 }
+/** opacity scritta solo quando cambia (evita invalidazioni di stile inutili a ogni frame) */
+function setOp(el, v) {
+  const s = v.toFixed(3);
+  if (el.__op !== s) { el.__op = s; el.style.opacity = s; }
+}
+function setTr(el, tr) { if (el.__tr !== tr) { el.__tr = tr; el.style.transform = tr; } }
 
 /* ------------------------------------------------------------------ loader */
 const loaderWord = $('.loader__word span');
-gsap.fromTo(loaderWord, { scaleY: 1.5 }, {
-  scaleY: 0.62, duration: 2.2, ease: 'power2.inOut',
-  onUpdate() { loaderWord.style.fontStretch = `${lerp(62, 125, this.progress()).toFixed(1)}%`; },
-});
+loaderWord.style.fontStretch = '125%';
+gsap.fromTo(loaderWord, { scaleY: 1.5, scaleX: 0.55 }, { scaleY: 0.62, scaleX: 1, duration: 2.2, ease: 'power2.inOut' });
 
 /* ------------------------------------------------------------------ nav & progresso */
 gsap.to('.progress i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: true } });
@@ -76,7 +108,7 @@ const S = { terra: 0, taglio: 0 };
 let gl = null;
 
 const GLSL_COMMON = /* glsl */`
-  uniform sampler2D uHeight;
+  uniform sampler2D uNrm; // RG = normale (x,z) del rilievo della texture, B = altezza: un solo fetch per frammento
   uniform float uTime, uMood, uShift, uCutZ, uSeam, uFog;
   uniform vec3 uSunDir;
   const float W = ${W.toFixed(1)}, D = ${D.toFixed(1)}, T = ${T.toFixed(2)}, RX = ${RX.toFixed(1)}, RZ = ${RZ.toFixed(1)};
@@ -89,7 +121,7 @@ const GLSL_COMMON = /* glsl */`
     float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - CORNER;
     return clamp(-sd / 1.1, 0.0, 1.0);
   }
-  float topH(vec2 p) { return texture2D(uHeight, hUV(p)).r * AMP + bigH(p) * BIG; }
+  float topH(vec2 p) { return texture2D(uNrm, hUV(p)).b * AMP + bigH(p) * BIG; }
   float H(vec2 p) {
     float e = edgeK(p);
     float prof = 1.0 - (1.0 - e) * (1.0 - e);
@@ -130,19 +162,38 @@ const TERRAIN_FRAG = /* glsl */`
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   void main() {
     vec2 p = vP;
-    float e = 0.025;
-    float h0 = H(p);
-    vec3 n = normalize(vec3(h0 - H(p + vec2(e, 0.0)), e, h0 - H(p + vec2(0.0, e))));
+    vec2 uv = hUV(p);
+    vec4 nh = texture2D(uNrm, uv);
+    float ht = nh.b;
+    // normal map precalcolata (MirroredRepeat: nelle piastrelle specchiate il gradiente cambia segno)
+    vec2 sg = 1.0 - 2.0 * mod(floor(uv), 2.0);
+    vec2 nxz = (nh.rg * 2.0 - 1.0) * sg;
+    vec2 gTex = -nxz / sqrt(max(1.0 - dot(nxz, nxz), 0.02));
+    // gradiente analitico del rilievo largo e del bordo arrotondato
+    float a1 = p.x * 0.42 + 0.6, b1 = p.y * 0.31 - 0.4, c1 = p.x * 0.17 - p.y * 0.23 + 1.3;
+    float cc = cos(c1);
+    vec2 gBig = vec2(0.252 * cos(a1) * cos(b1) + 0.068 * cc, -0.186 * sin(a1) * sin(b1) - 0.092 * cc);
+    float top = ht * AMP + (sin(a1) * cos(b1) * 0.6 + sin(c1) * 0.4) * BIG;
+    float e = edgeK(p);
+    vec2 gE = vec2(0.0);
+    if (e > 0.0 && e < 1.0) {
+      vec2 q = abs(p) - vec2(W, D) * 0.5 + CORNER;
+      vec2 m = max(q, 0.0);
+      float lm = length(m);
+      vec2 gs = lm > 0.0 ? m / lm : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
+      gE = -gs * sign(p) / 1.1;
+    }
+    float om = 1.0 - e;
+    vec2 gH = (1.0 - om * om) * (gTex + gBig * BIG) + (top + T) * 2.0 * om * gE;
+    vec3 n = normalize(vec3(-gH.x, 1.0, -gH.y));
     vec3 V = normalize(cameraPosition - vW);
-    float ht = texture2D(uHeight, hUV(p)).r;
-    vec3 alb = texture2D(uColor, hUV(p)).rgb;
+    vec3 alb = texture2D(uColor, uv).rgb;
     // dettaglio ravvicinato: stessa crosta a frequenza più alta (micro-struttura e bolle)
-    vec3 det = texture2D(uColor, hUV(p) * 5.3 + 0.37).rgb;
+    vec3 det = texture2D(uColor, uv * 5.3 + 0.37).rgb;
     float dl = dot(det, vec3(0.3, 0.59, 0.11));
     float near = 1.0 - smoothstep(1.5, 7.0, length(vW - cameraPosition));
     alb *= mix(1.0, clamp(dl / 0.62, 0.55, 1.35), 0.55 * near + 0.15);
-    float edge = edgeK(p);
-    alb = mix(alb * vec3(0.78, 0.55, 0.36), alb, smoothstep(0.0, 0.5, edge));
+    alb = mix(alb * vec3(0.78, 0.55, 0.36), alb, smoothstep(0.0, 0.5, e));
     vec3 L = normalize(uSunDir);
     vec3 sunC = mix(vec3(1.0, 0.74, 0.46) * 2.1, vec3(1.0, 0.86, 0.66) * 2.0, uMood);
     vec3 amb = mix(vec3(0.42, 0.2, 0.2), vec3(0.32, 0.17, 0.15), uMood);
@@ -275,14 +326,56 @@ function makeHeightSampler(img) {
   };
 }
 
+/**
+ * Normal map del rilievo (una volta sola, all'avvio): RG = normale x/z della superficie AMP·altezza in unità mondo,
+ * B = altezza originale. Sostituisce le tre valutazioni di H() per frammento (3 fetch + bordo + seni) con un fetch.
+ * Differenza centrale su ±2 texel ≈ la differenza finita da 0.025 unità che usava lo shader.
+ */
+function makeNormalMap(img) {
+  const N = Math.min(1024, img.naturalWidth || img.width);
+  const c = document.createElement('canvas');
+  c.width = c.height = N;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, N, N);
+  const src = ctx.getImageData(0, 0, N, N).data;
+  const h = new Float32Array(N * N);
+  for (let i = 0; i < N * N; i++) h[i] = src[i * 4] / 255;
+  const out = new Uint8Array(N * N * 4);
+  const kx = AMP * (RX / W) * N / 4, kz = AMP * (RZ / D) * N / 4;
+  for (let r = 0; r < N; r++) {
+    const r0 = Math.max(0, r - 2) * N, r1 = Math.min(N - 1, r + 2) * N, row = r * N;
+    const o = (N - 1 - r) * N; // flipY: la riga v=0 è il fondo dell'immagine
+    for (let i = 0; i < N; i++) {
+      const gx = (h[row + Math.min(N - 1, i + 2)] - h[row + Math.max(0, i - 2)]) * kx;
+      const gz = (h[r0 + i] - h[r1 + i]) * kz;
+      const il = 1 / Math.sqrt(gx * gx + 1 + gz * gz);
+      const k = (o + i) * 4;
+      out[k] = Math.round((-gx * il * 0.5 + 0.5) * 255);
+      out[k + 1] = Math.round((-gz * il * 0.5 + 0.5) * 255);
+      out[k + 2] = src[(row + i) * 4];
+      out[k + 3] = 255;
+    }
+  }
+  const t = new THREE.DataTexture(out, N, N, THREE.RGBAFormat, THREE.UnsignedByteType);
+  t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+  t.magFilter = THREE.LinearFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.needsUpdate = true;
+  return t;
+}
+
 function loadImage(src) {
   return new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
 }
 
 async function buildScene() {
   const canvas = $('#gl');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.75));
+  // densità di pixel max 1.5× (1.25× mobile); MSAA solo dove serve davvero (schermi a 1×, non mobile)
+  const DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile && DPR < 1.25, alpha: false, powerPreference: 'high-performance', stencil: false });
+  renderer.setPixelRatio(DPR);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -303,29 +396,39 @@ async function buildScene() {
     t.needsUpdate = true;
     return t;
   };
-  const heightTex = mkTex(heightImg, false);
+  const nrmTex = makeNormalMap(heightImg);
   const colorTex = mkTex(colorImg, true);
   const strataTex = mkTex(strataImg, true);
   const Hcpu = makeHeightSampler(heightImg);
 
   const uniforms = {
-    uHeight: { value: heightTex }, uColor: { value: colorTex }, uStrata: { value: strataTex },
+    uNrm: { value: nrmTex }, uColor: { value: colorTex }, uStrata: { value: strataTex },
     uTime: { value: 0 }, uMood: { value: 0 }, uShift: { value: 0 }, uCutZ: { value: 99 }, uSeam: { value: 0 },
     uFog: { value: 0.11 }, uSunDir: { value: new THREE.Vector3(0.15, 0.32, -1) },
   };
 
   // terreno: due metà (sinistra/destra) che il taglio separa
-  const segX = isMobile ? 70 : 150, segZ = isMobile ? 210 : 450;
+  // Displacement nel vertex shader (geometria statica, mai ricalcolata) e luce per pixel dalla normal map:
+  // la griglia è più fitta lungo la rotta di volo (x vicino a 0) e più rada verso il bordo, visto solo da lontano.
+  const segX = isMobile ? 60 : 112, segZ = isMobile ? 190 : 380;
   const halfGeo = new THREE.PlaneGeometry(W / 2, D, segX, segZ);
   halfGeo.rotateX(-Math.PI / 2);
-  halfGeo.translate(W / 4, 0, 0);
-  const cutGeo = new THREE.PlaneGeometry(D, 1, isMobile ? 160 : 360, 1);
+  {
+    const pa = halfGeo.attributes.position;
+    for (let i = 0; i < pa.count; i++) {
+      const u = (pa.getX(i) + W / 4) / (W / 2); // 0 = asse del taglio, 1 = bordo esterno
+      pa.setX(i, Math.pow(u, 1.35) * (W / 2));
+    }
+    pa.needsUpdate = true;
+  }
+  const cutGeo = new THREE.PlaneGeometry(D, 1, isMobile ? 140 : 300, 1);
   const halves = [];
   [-1, 1].forEach((side) => {
     const u = { ...uniforms, uSide: { value: side } };
     const top = new THREE.Mesh(halfGeo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG, side: THREE.DoubleSide }));
     const cut = new THREE.Mesh(cutGeo, new THREE.ShaderMaterial({ uniforms: u, vertexShader: CUT_VERT, fragmentShader: CUT_FRAG, side: THREE.DoubleSide }));
     top.frustumCulled = false; cut.frustumCulled = false;
+    top.renderOrder = 0; cut.renderOrder = 0;
     scene.add(top, cut);
     halves.push({ side, top, cut });
   });
@@ -334,11 +437,12 @@ async function buildScene() {
   const board = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), new THREE.ShaderMaterial({ uniforms, vertexShader: BOARD_VERT, fragmentShader: BOARD_FRAG }));
   board.rotation.x = -Math.PI / 2;
   board.position.y = -T - 0.01;
+  board.renderOrder = 1; // dopo il terreno: l'early-z scarta i pixel coperti
   scene.add(board);
 
   // cielo
   const sky = new THREE.Mesh(new THREE.SphereGeometry(80, 32, 16), new THREE.ShaderMaterial({ uniforms, vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false }));
-  sky.renderOrder = -1;
+  sky.renderOrder = 2; // per ultimo, sul piano lontano (xyww): ombreggia solo i pixel di cielo davvero visibili
   scene.add(sky);
 
   // cristalli di sale grosso
@@ -349,7 +453,7 @@ async function buildScene() {
   const salt = [];
   const crystalGeo = new THREE.OctahedronGeometry(1, 0);
   const crystalMat = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: 0.12, metalness: 0.05, emissive: 0x6a5a48, transparent: true, opacity: 0.85, flatShading: true });
-  const COUNT = isMobile ? 260 : 700;
+  const COUNT = isMobile ? 230 : 700;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   [-1, 1].forEach((side) => {
     const inst = new THREE.InstancedMesh(crystalGeo, crystalMat, COUNT);
@@ -387,7 +491,7 @@ async function buildScene() {
   scene.add(blade);
 
   // pulviscolo di farina nell'aria
-  const dustN = isMobile ? 260 : 700;
+  const dustN = isMobile ? 230 : 700;
   const dg = new THREE.BufferGeometry();
   const dp = new Float32Array(dustN * 3);
   for (let i = 0; i < dustN; i++) { dp[i * 3] = (Math.random() - 0.5) * 18; dp[i * 3 + 1] = Math.random() * 3.5 - 0.2; dp[i * 3 + 2] = (Math.random() - 0.5) * 26; }
@@ -447,8 +551,23 @@ async function buildScene() {
   const kws = $$('.kw');
   const stepA = $('.step--a'), stepB = $('.step--b'), card = $('.card-paradiso');
   const proj = new THREE.Vector3();
-  const fornoEl = $('#forno');
   let active = true;
+
+  /* Qualità adattiva sul tempo di frame REALE (delta fra due rAF, non il tempo CPU di render(), che con la GPU
+     asincrona non misura nulla): se la media supera ~22 ms la risoluzione interna del canvas scende a gradini
+     (pixel ratio × scala), se resta sotto ~15 ms a lungo risale di un gradino. Isteresi per non oscillare. */
+  const SCALES = [1, 0.85, 0.72, 0.6, 0.5, 0.42];
+  let qLevel = 0, ftAvg = 16.7, slowN = 0, fastN = 0, warm = 0, lastNow = 0, ups = 0;
+  function applyScale() { renderer.setPixelRatio(DPR * SCALES[qLevel]); renderer.setSize(window.innerWidth, window.innerHeight, false); }
+  function adapt(now) {
+    const d = lastNow ? now - lastNow : 16.7;
+    lastNow = now;
+    if (warm > 0) { warm--; return; } // primi frame dopo una ripresa/cambio risoluzione: non significativi
+    ftAvg = ftAvg * 0.9 + Math.min(d, 120) * 0.1;
+    if (ftAvg > 22) { fastN = 0; if (++slowN > 20 && qLevel < SCALES.length - 1) { qLevel++; slowN = 0; warm = 12; applyScale(); } }
+    else if (ftAvg < 15) { slowN = 0; if (++fastN > 240 && qLevel > 0 && ups < 3) { qLevel--; ups++; fastN = 0; warm = 12; applyScale(); } }
+    else { slowN = Math.max(0, slowN - 1); fastN = 0; }
+  }
 
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -460,16 +579,22 @@ async function buildScene() {
 
   const clock = new THREE.Clock();
   let hidden = false;
-  let dpr = renderer.getPixelRatio(), avgFt = 16, frames = 0, skip = 0, frameEvery = 1;
-  document.addEventListener('visibilitychange', () => { hidden = document.hidden; });
+  document.addEventListener('visibilitychange', () => { hidden = document.hidden; if (!hidden) { lastNow = 0; warm = 6; } });
+
+  /* Il 3D serve solo in terra + taglio e finché l'iride d'olio del forno non copre lo schermo (P.forno ≈ 0.3):
+     dopo (forno, storia, menu, mondo, fuma, finale: tutte sezioni opache) renderer fermo e canvas nascosto. */
+  const setActive = (on) => {
+    if (on === active) return;
+    active = on;
+    canvas.style.visibility = on ? 'visible' : 'hidden';
+    if (on) { lastNow = 0; warm = 6; clock.getDelta(); }
+  };
 
   gsap.ticker.add(() => {
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
-    const limit = fornoEl.offsetTop + window.innerHeight * 0.6;
-    const nowActive = window.scrollY < limit;
-    if (nowActive !== active) { active = nowActive; canvas.style.visibility = active ? 'visible' : 'hidden'; }
+    setActive(P.forno < 0.32);
     if (!active || hidden) return;
+    clock.getDelta();
+    const t = clock.elapsedTime;
 
     S.terra = lerp(S.terra, P.terra, 0.14);
     S.taglio = lerp(S.taglio, P.taglio, 0.14);
@@ -519,49 +644,42 @@ async function buildScene() {
     dust.position.y = Math.sin(t * 0.3) * 0.05;
 
     // HUD quota (1 unità ≈ 19 mm)
-    if (hudAlt && r < 0.02) hudAlt.textContent = String(Math.max(1, Math.round((camera.position.y - ground) * 19))).padStart(2, '0');
+    if (hudAlt && r < 0.02) {
+      const hv = String(Math.max(1, Math.round((camera.position.y - ground) * 19))).padStart(2, '0');
+      if (hudAlt.textContent !== hv) hudAlt.textContent = hv;
+    }
 
     // parole cinetiche sul paesaggio
     kws.forEach((el, i) => {
       const a = 0.1 + i * 0.17;
       const k = smooth(a, a + 0.08, pT) * (1 - smooth(a + 0.16, a + 0.24, pT));
-      el.style.opacity = k.toFixed(3);
-      squashTo(el, smooth(a, a + 0.2, pT), { from: 62, to: 125, sy0: 1.5, sy1: 0.92 });
+      setOp(el, k);
+      if (k > 0.001) squashTo(el, smooth(a, a + 0.2, pT), { from: 62, to: 125, sy0: 1.5, sy1: 0.92 });
     });
 
     // testi del taglio
-    stepA.style.opacity = (smooth(0.18, 0.23, pC) * (1 - smooth(0.34, 0.39, pC))).toFixed(3);
-    stepA.style.transform = `translateY(${(-smooth(0.18, 0.39, pC) * 80).toFixed(1)}px)`;
-    stepB.style.opacity = (smooth(0.44, 0.48, pC) * (1 - smooth(0.56, 0.6, pC))).toFixed(3);
-    stepB.style.transform = `translateY(${(-smooth(0.44, 0.6, pC) * 60).toFixed(1)}px)`;
-    card.style.opacity = smooth(0.89, 0.95, pC).toFixed(3);
-    card.style.transform = `translateY(${((1 - smooth(0.89, 0.97, pC)) * 40).toFixed(1)}px)`;
+    setOp(stepA, smooth(0.18, 0.23, pC) * (1 - smooth(0.34, 0.39, pC)));
+    setTr(stepA, `translateY(${(-smooth(0.18, 0.39, pC) * 80).toFixed(1)}px)`);
+    setOp(stepB, smooth(0.44, 0.48, pC) * (1 - smooth(0.56, 0.6, pC)));
+    setTr(stepB, `translateY(${(-smooth(0.44, 0.6, pC) * 60).toFixed(1)}px)`);
+    setOp(card, smooth(0.89, 0.95, pC));
+    setTr(card, `translateY(${((1 - smooth(0.89, 0.97, pC)) * 40).toFixed(1)}px)`);
     // etichette agganciate agli strati della parete destra
     camera.updateMatrixWorld();
     const zL = camera.position.z - (isMobile ? 1.6 : 2.4);
     const hTop = Hcpu(0, zL);
     labels.forEach((L, i) => {
       const on = smooth(0.63 + i * 0.04, 0.66 + i * 0.04, pC) * (1 - smooth(0.85, 0.89, pC));
-      if (on <= 0.001) { L.el.style.opacity = 0; return; }
+      if (on <= 0.001) { setOp(L.el, 0); return; }
       proj.set(shift + 0.01, -T + L.v * (hTop + T), zL).project(camera);
       const x = (proj.x * 0.5 + 0.5) * window.innerWidth;
       const y = (-proj.y * 0.5 + 0.5) * window.innerHeight;
-      L.el.style.opacity = on.toFixed(3);
-      L.el.style.transform = `translate(${x.toFixed(1)}px, ${(y - 10).toFixed(1)}px)`;
+      setOp(L.el, on);
+      setTr(L.el, `translate(${x.toFixed(1)}px, ${(y - 10).toFixed(1)}px)`);
     });
 
-    // qualità adattiva: se il frame è lento abbassa la risoluzione (GPU deboli / rendering software)
-    skip = (skip + 1) % frameEvery;
-    if (skip !== 0) return;
-    const t0 = performance.now();
     renderer.render(scene, camera);
-    const ft = performance.now() - t0;
-    avgFt = avgFt * 0.85 + ft * 0.15;
-    if (++frames > 12 && avgFt > 34) {
-      frames = 0;
-      if (dpr > 0.5) { dpr = Math.max(0.5, dpr * 0.75); renderer.setPixelRatio(dpr); }
-      else if (frameEvery < 4) frameEvery++;
-    }
+    adapt(performance.now());
   });
 
   gl = { renderer, uniforms };
@@ -583,11 +701,21 @@ const fornoMask = $('.forno__mask');
 const fornoWords = $$('.fw');
 const fornoCap = $('.forno__caption');
 const fornoSticky = $('.forno__sticky');
+/* Scrub video: lo scroll imposta solo il bersaglio; il seek parte al massimo una volta per frame, mai mentre
+   il video sta già cercando, e solo per il video della sezione attiva (un solo decoder al lavoro). */
+const scrubs = new Map();
 function scrubTo(video, p) {
-  if (reducedMotion || !video.duration) return;
-  const tt = clamp(p) * (video.duration - 0.08);
-  if (Math.abs(video.currentTime - tt) > 0.02) video.currentTime = tt;
+  if (reducedMotion) return;
+  scrubs.set(video, clamp(p));
 }
+gsap.ticker.add(() => {
+  scrubs.forEach((p, video) => {
+    if (!video.duration || video.seeking || video.readyState < 1) return;
+    const tt = p * (video.duration - 0.08);
+    if (Math.abs(video.currentTime - tt) > 1 / 48) video.currentTime = tt;
+    else scrubs.delete(video);
+  });
+});
 ScrollTrigger.create({
   trigger: '#forno', start: 'top bottom', end: 'bottom bottom',
   onUpdate: (s) => {
@@ -597,17 +725,19 @@ ScrollTrigger.create({
     fornoMask.style.setProperty('--iris', `${(iris * 120).toFixed(2)}%`);
     // uscita: il video viene pressato fino a una linea d'oro e la storia entra subito dopo
     const press = Math.pow(smooth(0.955, 1.0, p), 1.4);
-    fornoMask.style.transform = `scaleY(${Math.max(0.004, 1 - press).toFixed(4)})`;
-    fornoMask.style.boxShadow = press > 0.9 ? '0 0 0 1px #cc9955' : 'none';
-    fornoSticky.style.background = press > 0 ? 'rgb(254,248,238)' : 'transparent';
+    setTr(fornoMask, `scaleY(${Math.max(0.004, 1 - press).toFixed(4)})`);
+    const line = press > 0.9;
+    if (fornoMask.__line !== line) { fornoMask.__line = line; fornoMask.style.boxShadow = line ? '0 0 0 1px #cc9955' : 'none'; }
+    const bg = press > 0;
+    if (fornoSticky.__bg !== bg) { fornoSticky.__bg = bg; fornoSticky.style.background = bg ? 'rgb(254,248,238)' : 'transparent'; }
     scrubTo(fornoVideo, smooth(0.2, 0.95, p));
     fornoWords.forEach((el, i) => {
       const a = 0.3 + i * 0.2;
       const k = smooth(a, a + 0.04, p) * (1 - smooth(a + 0.13, a + 0.16, p));
-      el.style.opacity = k.toFixed(3);
-      squashTo(el, smooth(a, a + 0.16, p), { from: 62, to: 125, sy0: 1.6, sy1: 0.78 });
+      setOp(el, k);
+      if (k > 0.001) squashTo(el, smooth(a, a + 0.16, p), { from: 62, to: 125, sy0: 1.6, sy1: 0.78 });
     });
-    fornoCap.style.opacity = (smooth(0.26, 0.32, p) * (1 - smooth(0.9, 0.95, p))).toFixed(3);
+    setOp(fornoCap, smooth(0.26, 0.32, p) * (1 - smooth(0.9, 0.95, p)));
   },
 });
 ScrollTrigger.create({ trigger: '#taglio', start: 'top bottom', once: true, onEnter: () => { fornoVideo.preload = 'auto'; fornoVideo.load(); } });
@@ -624,7 +754,8 @@ $$('.era').forEach((era) => {
   const fig = $('.era__fig', era);
   ScrollTrigger.create({
     trigger: era, containerAnimation: storiaTween, start: 'left 95%', end: 'left 35%',
-    onUpdate: (s) => squashTo(year, s.progress, { from: 62, to: 112, sy0: 1.3, sy1: 1 }),
+    // Archivo Black non ha l'asse wdth: resta solo lo schiacciamento verticale (prima: font-stretch inutile e costoso)
+    onUpdate: (s) => squashTo(year, s.progress, { from: 100, to: 100, sy0: 1.3, sy1: 1 }),
   });
   if (fig) gsap.fromTo(fig, { yPercent: 18, rotate: 8 }, { yPercent: -8, rotate: -2, ease: 'none', scrollTrigger: { trigger: era, containerAnimation: storiaTween, start: 'left right', end: 'right left', scrub: true } });
   gsap.from($('blockquote', era), { y: 40, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: era, containerAnimation: storiaTween, start: 'left 75%' } });
@@ -640,14 +771,18 @@ ScrollTrigger.create({
 ScrollTrigger.create({ trigger: '.storia', start: 'top 40px', end: 'bottom 40px', toggleClass: { targets: '.nav', className: 'is-light' } });
 
 /* titoli che si schiacciano entrando */
-$$('.squash-in').forEach((el) => {
-  ScrollTrigger.create({
+const SQ_IN = { from: 62, to: 100, sy0: 1.8, sy1: 1 };
+const squashIns = $$('.squash-in').map((el) => {
+  const st = ScrollTrigger.create({
     trigger: el, start: 'top 95%', end: 'top 45%', scrub: true,
-    onUpdate: (s) => squashTo(el, s.progress, { from: 62, to: 100, sy0: 1.8, sy1: 1 }),
+    onUpdate: (s) => squashTo(el, s.progress, SQ_IN),
   });
-  squashTo(el, 0, { from: 62, to: 100, sy0: 1.8, sy1: 1 });
+  squashTo(el, 0, SQ_IN);
   el.style.transformOrigin = '0 100%';
+  return { el, st };
 });
+// il rapporto di larghezza si misura sul font vero: riapplica lo stato quando Archivo è caricato
+if (document.fonts) document.fonts.ready.then(() => squashIns.forEach(({ el, st }) => { el.__sq = null; squashTo(el, st.progress, SQ_IN); }));
 
 /* =================================================================== 05 menu */
 gsap.fromTo('.menu__edge', { scaleY: 1 }, { scaleY: 0, ease: 'none', scrollTrigger: { trigger: '.menu', start: 'top bottom', end: 'top 30%', scrub: true } });
@@ -689,12 +824,14 @@ function layoutTunnel(p) {
     const dx = parseFloat(el.dataset.x || 0) * (isMobile ? vw * 0.07 : vw * 0.2);
     const dy = el.classList.contains('pq') ? 0 : (i % 2 ? -1 : 1) * window.innerHeight * 0.04;
     const op = smooth(-SP * 4.2, -SP * 2.6, z) * (1 - smooth(260, 640, z));
-    el.style.opacity = op.toFixed(3);
-    el.style.visibility = op < 0.002 ? 'hidden' : 'visible';
+    setOp(el, op);
+    const vis = op < 0.002 ? 'hidden' : 'visible';
+    if (el.__vis !== vis) { el.__vis = vis; el.style.visibility = vis; }
+    if (vis === 'hidden') return;
     el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${(-parseFloat(el.dataset.x || 0) * 8).toFixed(1)}deg)`;
   });
-  mq.style.transform = `translateX(${(-p * 50).toFixed(2)}%)`;
-  mondoHead.style.opacity = (1 - smooth(0.04, 0.12, p)).toFixed(3);
+  setTr(mq, `translate3d(${(-p * 50).toFixed(2)}%, 0, 0)`);
+  setOp(mondoHead, 1 - smooth(0.04, 0.12, p));
 }
 ScrollTrigger.create({ trigger: '#mondo', start: 'top top', end: 'bottom bottom', onUpdate: (s) => layoutTunnel(s.progress), onRefresh: (s) => layoutTunnel(s.progress) });
 layoutTunnel(0);
@@ -711,13 +848,13 @@ ScrollTrigger.create({
     fumaChars.forEach((c, i) => {
       const a = 0.04 + i * 0.012;
       const k = smooth(a, a + 0.08, p);
-      c.style.opacity = k.toFixed(3);
-      c.style.transform = `translateY(${((1 - k) * 40).toFixed(1)}%) scaleY(${lerp(0.1, 1, k).toFixed(3)})`;
+      setOp(c, k);
+      setTr(c, `translateY(${((1 - k) * 40).toFixed(1)}%) scaleY(${lerp(0.1, 1, k).toFixed(3)})`);
     });
     fumaIng.forEach((li, i) => {
       const k = smooth(0.4 + i * 0.05, 0.47 + i * 0.05, p);
-      li.style.opacity = k.toFixed(3);
-      li.style.transform = `translateX(${((1 - k) * -20).toFixed(1)}px)`;
+      setOp(li, k);
+      setTr(li, `translateX(${((1 - k) * -20).toFixed(1)}px)`);
     });
   },
 });
@@ -740,6 +877,22 @@ ScrollTrigger.create({
 });
 gsap.from('.finale__copy > *', { y: 40, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.finale', start: 'top 85%' } });
 gsap.fromTo('.finale__fig img', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.finale', start: 'top 85%' } });
+
+/* =================================================================== CTA: hover magnetico (solo transform) */
+if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
+  $$('[data-magnetic]').forEach((btn) => {
+    const xTo = gsap.quickTo(btn, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(btn, 'y', { duration: 0.5, ease: 'power3' });
+    let r = null;
+    btn.addEventListener('pointerenter', () => { r = btn.getBoundingClientRect(); });
+    btn.addEventListener('pointermove', (e) => {
+      if (!r) r = btn.getBoundingClientRect();
+      xTo((e.clientX - (r.left + r.width / 2)) * 0.22);
+      yTo((e.clientY - (r.top + r.height / 2)) * 0.32);
+    });
+    btn.addEventListener('pointerleave', () => { r = null; xTo(0); yTo(0); });
+  });
+}
 
 /* =================================================================== boot */
 const ready = [];

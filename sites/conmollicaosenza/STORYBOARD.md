@@ -2,8 +2,7 @@
 
 Concept (docs/CONCEPTS.md, riga 04): tutto il sito è una **scelta binaria**. Due versioni dello stesso mondo —
 **CON** (arancio `#ff4f19`) e **SENZA** (azzurro `#1899f0`) — divise da una linea gialla (`#fccb19`) che lo scroll
-sposta. La linea è anche il coltello: nella hero è un piano di taglio (clipping plane Three.js) che attraversa il
-panino e lo apre in due metà, una "con mollica" e una "senza". La storia "dalla gastronomia a TikTok" diventa un
+sposta. La linea è anche il coltello: nella hero taglia il panino (render Cycles da Blender, sequenza scrubbata) e lo apre in due metà, una "con mollica" e una "senza". La storia "dalla gastronomia a TikTok" diventa un
 feed verticale di frame 9:16 che scorrono nello spazio 3D.
 
 Prodotto simbolo: **Donato** — "Crudo, burrata e crema di pistacchio" (Allergeni 1-7-8), dal menù della home.
@@ -16,7 +15,7 @@ non ridisegnato). Mascotte ufficiale `Con-Mollica-o-Senza.webp` (`media/brand/ma
 | # | Scena (id) | Scroll | Cosa succede | Asset |
 |---|---|---|---|---|
 | 0 | Loader | — | Schermo diviso arancio/azzurro, logo ufficiale, la linea gialla cresce dall'alto come barra di caricamento. | logo |
-| 1 | **La domanda** `#domanda` | 380vh sticky | Wow < 2 s: i due mondi entrano da lati opposti, la linea cade dall'alto e "taglia": flash, briciole 3D, il panino 3D (mesh dal profilo reale del keyframe, texture laterale + dall'alto) si divide con due clipping plane. Scroll: le metà si aprono "a libro" verso la camera mostrando le due sezioni — CON (mollica, `section.webp`) e SENZA (svuotato, `hollow.webp`). Parola gigante MOLLICA/SENZA che cambia attraversando la linea (stessa composizione nei due mondi, clip-path). Pointer: parallax camera + la linea segue un poco il mouse. Uscita: le metà si richiudono in vista laterale e la linea spazza tutto a sinistra → il mondo SENZA (azzurro) riempie lo schermo (cambio colore pieno). | keyframe k4 `tex/side`, k5 `tex/top`, k2 `tex/section`, k3 `tex/hollow` |
+| 1 | **La domanda** `#domanda` | 380vh sticky | Wow < 2 s: i due mondi entrano da lati opposti, la linea cade dall'alto e "taglia": flash, briciole (canvas 2D). Il Donato è un **render Cycles da Blender** (modello procedurale in `raw/conmollicaosenza/blender/donato.py`: pane superellissoide con rumore, crosta/mollica/crudo/burrata/crema di pistacchio con texture PBR generate su Higgsfield dalla foto ufficiale): 72 fotogrammi WebP con alpha disegnati su un canvas 2D in base allo scroll (1-20 ruota intero, 20-26 il taglio, 26-54 le metà si aprono a libro: sezione CON mollica a sinistra, SENZA svuotata a destra, 54-72 la camera si avvicina). Parola gigante MOLLICA/SENZA che cambia attraversando la linea (maschera via transform). Pointer: parallax + la linea segue un poco il mouse e si trascina. Uscita: le metà si richiudono e la linea spazza tutto a sinistra → il mondo SENZA (azzurro) riempie lo schermo. | `media/seq/d` (desktop), `media/seq/m` (mobile) |
 | 2 | **Il taglio** `#taglio` | 300vh sticky | Match-cut sullo stesso azzurro: video MAGI-2 scrubbato, il Donato si scompone in strati sospesi. Titolo DONATO char-split, ingredienti dal menù, callout con linea che disegna verso crudo / burrata / crema di pistacchio. Uscita: tendina diagonale arancio. | `taglio.mp4` (k0 → k1) |
 | 3 | **Il menù** `#menu` | GSAP pin +420% | Banco a due colori: sfondo diviso arancio/azzurro con la linea al centro, la fila di panini (foto ufficiali scontornate dal fondo azzurro) scorre orizzontalmente; quello che attraversa la linea si ingrandisce, nome gigante + ingredienti + allergeni come sul sito. Tilt 3D al puntatore. Ultima card "Crea il tuo panino — Massimo 3 ingredienti". | 14 foto ufficiali `media/official/p-*`, `c-*` |
 | 4 | **Culetto** `#culetto` | 260vh sticky | La linea scappa a destra: mondo arancio pieno. Video scrubbato del culetto (push-in, vapore), marquee "CULETTO" che accelera con la velocità di scroll, i quattro culetti del menù. Uscita: iride verso il nero. | `culetto.mp4` (k7) |
@@ -58,3 +57,14 @@ arancio · k8 Donato con briciole sospese · k9 poster 4:5 diviso (thumb) · k10
 
 Video `magi_2` (1080p, audio off): taglio 6 s (k0→k1) · gastronomia 6 s (k6) · culetto 5 s (k7) · finale 6 s (k8).
 Upscale logo: `bytedance_image_upscale` 2k.
+
+## Fase 2 (28/11/2026): realismo, fluidità, CTA
+
+- Hero: il panino Three.js (silhouette + texture + clipping plane) è sostituito da un render Cycles (Blender 5.3 come
+  modulo Python `bpy`), sequenza di 72 fotogrammi; Three.js resta solo per il feed. Render riproducibile con
+  `python raw/conmollicaosenza/blender/donato.py --out <dir>` e `encode_seq.py <dir> sites/conmollicaosenza/media/seq`.
+- Fluidità: maschere dei due mondi e linea via transform (niente clip-path/left per frame), niente backdrop-filter,
+  niente mix-blend sul flash a tutto schermo, grana statica, stage WebGL acceso solo nel feed, video lontani a
+  preload metadata fino all'avvicinamento.
+- CTA: "Trova la sede" sempre in nav (→ /location/), banda gialla dopo il menù ("Scopri il nostro menù" + sedi),
+  finale con CTA grande, 8 indirizzi, Instagram e TikTok indicati dal sito ufficiale.

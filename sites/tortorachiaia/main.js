@@ -35,13 +35,33 @@ else {
 }
 
 // progresso 0..1 di una sezione "sticky" (dal suo top in cima al suo bottom in fondo)
+// Fluidità: le posizioni delle sezioni si misurano solo al refresh (resize, font, immagini); nel loop si
+// ricavano da scrollY. Prima ogni frame leggeva decine di getBoundingClientRect tra una scrittura di stile e
+// l'altra (layout forzato a ripetizione).
 const secs = Object.fromEntries($$('main section[id]').map((s) => [s.id, s]));
+const geo = {};
+let docMax = 1;
+const measureFns = [];
+function measure() {
+  const y = scrollY;
+  Object.values(secs).forEach((s) => { const r = s.getBoundingClientRect(); geo[s.id] = { top: r.top + y, h: r.height }; });
+  docMax = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  measureFns.forEach((fn) => fn());
+}
+ScrollTrigger.addEventListener('refresh', measure);
+if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
+function rectOf(id) {
+  const g = geo[id];
+  if (!g) return secs[id].getBoundingClientRect();
+  const top = g.top - scrollY;
+  return { top, bottom: top + g.h, height: g.h };
+}
 function prog(id) {
-  const r = secs[id].getBoundingClientRect();
+  const r = rectOf(id);
   const h = r.height - innerHeight;
   return h > 0 ? clamp(-r.top / h) : clamp(1 - r.bottom / (innerHeight + r.height));
 }
-function rectOf(id) { return secs[id].getBoundingClientRect(); }
+const inView = (id) => { const r = rectOf(id); return r.top < innerHeight && r.bottom > 0; };
 
 /* =========================================================================
    NAV: piastra a cassette (lato, contatore, traccia)
@@ -75,8 +95,7 @@ Object.values(secs).forEach((sec) => {
   });
 });
 function updateCounter() {
-  const max = document.documentElement.scrollHeight - innerHeight;
-  const n = Math.floor(clamp(scrollY / Math.max(1, max)) * 450);
+  const n = Math.floor(clamp(scrollY / docMax) * 450);
   const str = String(n).padStart(3, '0');
   navDigits.forEach((d, i) => { if (d.textContent !== str[i]) d.textContent = str[i]; });
 }
@@ -110,14 +129,19 @@ let curRot = 0;
 /* =========================================================================
    MARQUEE: scorrono sempre, accelerano con lo scroll, invertono con lo scratch
    ========================================================================= */
+// solo i nastri a schermo si muovono; la larghezza si misura al refresh, non a ogni frame
+const io = 'IntersectionObserver' in window ? (fn) => new IntersectionObserver((es) => es.forEach(fn), { rootMargin: '10% 0px' }) : null;
 const rows = $$('.marquee__row').map((row) => {
   const span = row.querySelector('span');
   for (let i = 0; i < 2; i++) { const c = span.cloneNode(true); c.setAttribute('aria-hidden', 'true'); row.appendChild(c); }
-  return { row, span, x: 0, speed: parseFloat(row.dataset.speed) || 1 };
+  return { row, span, x: 0, w: 1, vis: !io, speed: parseFloat(row.dataset.speed) || 1 };
 });
+measureFns.push(() => rows.forEach((m) => { m.w = m.span.offsetWidth || 1; }));
+if (io) { const ob = io((e) => { const m = rows.find((r) => r.row === e.target); if (m) m.vis = e.isIntersecting; }); rows.forEach((m) => ob.observe(m.row)); }
 function tickMarquees(dt) {
   rows.forEach((m) => {
-    const w = m.span.offsetWidth || 1;
+    if (!m.vis) return;
+    const w = m.w;
     const boost = 1 + Math.min(14, Math.abs(vs) * 0.16);
     const dir = vs < -1.5 ? -1 : 1; // scroll all'indietro: il nastro torna indietro
     m.x -= m.speed * dir * boost * 60 * dt;
@@ -129,6 +153,8 @@ function tickMarquees(dt) {
 /* =========================================================================
    VIDEO: scrub del currentTime con smorzamento (keyframe ogni 12 frame)
    ========================================================================= */
+// al massimo un seek per frame su tutta la pagina, mai mentre il video cerca, agganciato ai fotogrammi (24 fps)
+let seekBudget = 1;
 function scrubber(video) {
   const o = { video, ready: false, cur: 0 };
   video.pause();
@@ -138,8 +164,12 @@ function scrubber(video) {
     if (!o.ready || reducedMotion) return;
     const d = video.duration || 1;
     const target = clamp(f) * (d - 0.08);
-    o.cur += (target - o.cur) * 0.3;
-    if (Math.abs(video.currentTime - o.cur) > 0.03 && !video.seeking) video.currentTime = o.cur;
+    o.cur += (target - o.cur) * 0.35;
+    if (Math.abs(target - o.cur) < 0.005) o.cur = target;
+    const fr = Math.round(o.cur * 24) / 24;
+    if (seekBudget < 1 || video.seeking || Math.abs(video.currentTime - fr) < 0.02) return;
+    seekBudget = 0;
+    video.currentTime = fr;
   };
   return o;
 }
@@ -221,8 +251,15 @@ smashTL
   .to(['.smash__word', '.smash__line'], { autoAlpha: 0, duration: 0.06 }, 0.93)
   .to({}, { duration: 0.01 }, 0.99);
 const smashMedia = $('.smash__media');
+const cassette = $('.cassette');
 const cassWin = $('.cassette__window');
+const smashPinEl = $('.smash__pin');
 const reels = $$('.cassette__reel');
+// geometria della finestra in coordinate della cassetta (senza transform): misurata al refresh
+const cg = { W: 1, H: 1, l: 0, t: 0, w: 0, h: 0, pinH: 1 };
+measureFns.push(() => Object.assign(cg, { W: cassette.offsetWidth, H: cassette.offsetHeight, l: cassWin.offsetLeft, t: cassWin.offsetTop, w: cassWin.offsetWidth, h: cassWin.offsetHeight, pinH: smashPinEl.offsetHeight }));
+const smashVars = {};
+function setVar(el, cache, k, v) { if (cache[k] !== v) { cache[k] = v; el.style.setProperty(k, v); } }
 
 /* =========================================================================
    05 · BUILD — il mixer
@@ -281,26 +318,51 @@ outroTL
   .fromTo('.outro__end', { autoAlpha: 0 }, { autoAlpha: 0.8, duration: 0.1 }, 0.75)
   .to({}, { duration: 0.02 }, 0.98);
 
+/* ---------- CTA: pulsanti magnetici (solo puntatore fine) ---------- */
+if (!isMobile && matchMedia('(pointer: fine)').matches) {
+  $$('.btn, .nav__order').forEach((b) => {
+    const k = b.classList.contains('nav__order') ? 0.18 : 0.28;
+    const bx = gsap.quickTo(b, 'x', { duration: 0.4, ease: 'power3' });
+    const by = gsap.quickTo(b, 'y', { duration: 0.4, ease: 'power3' });
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); bx((e.clientX - r.left - r.width / 2) * k); by((e.clientY - r.top - r.height / 2) * k * 1.4); });
+    b.addEventListener('pointerleave', () => { bx(0); by(0); });
+  });
+}
+gsap.from('.order__inner > *', { y: 50, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.order', start: 'top 80%' } });
+
 /* =========================================================================
    LOOP DOM (sempre attivo, anche senza WebGL)
    ========================================================================= */
 const grain = $('.grain');
+// RGB-split dello scratch: prima --rgb stava su :root e ogni frame invalidava lo stile dell'intero documento.
+// Ora va solo sui titoli [data-scratch] a schermo, e solo quando cambia (passi di 0.5 px).
+const scratchEls = $$('[data-scratch]').map((el) => ({ el, vis: !io, v: null }));
+if (io) { const ob = io((e) => { const m = scratchEls.find((x) => x.el === e.target); if (m) m.vis = e.isIntersecting; }); scratchEls.forEach((m) => ob.observe(m.el)); }
+let grainOp = '';
+const spinMedia = $('.spin__media');
+let lastA = -1;
 function domFrame(dt) {
+  seekBudget = 1;
   vs += (vel - vs) * 0.18;
   vel *= 0.9;
-  const rgb = reducedMotion ? 0 : clamp(vs * 0.35, -10, 10);
-  root.style.setProperty('--rgb', rgb.toFixed(2) + 'px');
+  const rgb = reducedMotion ? 0 : Math.round(clamp(vs * 0.35, -10, 10) * 2) / 2;
+  const rgbS = rgb + 'px';
+  scratchEls.forEach((m) => { if (m.vis && m.v !== rgbS) { m.v = rgbS; m.el.style.setProperty('--rgb', rgbS); } });
   tickMarquees(dt);
   updateCounter();
   if (cursor) { curRot += (RPM33 * 0.3 + vs * 0.06) * dt * 57.3; cursor.style.rotate = (curRot % 360).toFixed(1) + 'deg'; }
 
   // 02 spin
-  const pS = prog('spin');
-  const rSp = rectOf('spin');
-  if (rSp.top < innerHeight && rSp.bottom > 0) {
-    const a = reducedMotion ? 360 : ease.io(range(pS, 0, 0.16)) * 360;
-    spinPin.style.setProperty('--a', a.toFixed(1) + 'deg');
-    spinArm.style.opacity = a > 0.5 && a < 359.5 ? 1 : 0;
+  if (inView('spin')) {
+    const pS = prog('spin');
+    const a = reducedMotion ? 360 : Math.round(ease.io(range(pS, 0, 0.16)) * 3600) / 10;
+    if (a !== lastA) {
+      lastA = a;
+      spinPin.style.setProperty('--a', a + 'deg');
+      spinArm.style.opacity = a > 0.5 && a < 359.5 ? 1 : 0;
+      // a giro completo la maschera conica si toglie: il video non va più ricomposto con la maschera
+      spinMedia.classList.toggle('is-full', a >= 359.9);
+    }
     vSpin.to(range(pS, 0.04, 0.96));
   }
   // 04 smash: finestra della cassetta → schermo intero
@@ -308,39 +370,43 @@ function domFrame(dt) {
   if (rSm.top < innerHeight && rSm.bottom > 0) {
     const p = prog('smash');
     const o = ease.io(range(p, 0.03, 0.24));
-    const w = cassWin.getBoundingClientRect();
     const vw = innerWidth, vh = innerHeight;
-    // la finestra segue la cassetta (anche mentre questa scala), poi si apre a tutto schermo
-    smashMedia.style.setProperty('--t', lerp(w.top, 0, o).toFixed(1) + 'px');
-    smashMedia.style.setProperty('--b', lerp(vh - w.bottom, 0, o).toFixed(1) + 'px');
-    smashMedia.style.setProperty('--l', lerp(w.left, 0, o).toFixed(1) + 'px');
-    smashMedia.style.setProperty('--r', lerp(vw - w.right, 0, o).toFixed(1) + 'px');
-    smashMedia.style.setProperty('--rad', lerp(14, 0, o).toFixed(1) + 'px');
-    reels.forEach((r, i) => { r.style.rotate = ((scrollY * 0.6 + i * 40) % 360).toFixed(1) + 'deg'; });
+    // la finestra segue la cassetta (anche mentre questa scala), poi si apre a tutto schermo.
+    // Rettangolo calcolato dalla scala GSAP e dalla geometria misurata al refresh (niente layout nel loop).
+    const sc = gsap.getProperty(cassette, 'scale') || 1;
+    const pinTop = Math.min(Math.max(rSm.top, 0), rSm.bottom - cg.pinH);
+    const cx = vw / 2, cy = pinTop + cg.pinH / 2;
+    const wl = cx + (cg.l - cg.W / 2) * sc, wt = cy + (cg.t - cg.H / 2) * sc;
+    const wr = wl + cg.w * sc, wb = wt + cg.h * sc;
+    setVar(smashMedia, smashVars, '--t', lerp(wt - pinTop, 0, o).toFixed(1) + 'px');
+    setVar(smashMedia, smashVars, '--b', lerp(pinTop + cg.pinH - wb, 0, o).toFixed(1) + 'px');
+    setVar(smashMedia, smashVars, '--l', lerp(wl, 0, o).toFixed(1) + 'px');
+    setVar(smashMedia, smashVars, '--r', lerp(vw - wr, 0, o).toFixed(1) + 'px');
+    setVar(smashMedia, smashVars, '--rad', lerp(14, 0, o).toFixed(1) + 'px');
+    if (o < 1) reels.forEach((r, i) => { r.style.rotate = ((scrollY * 0.6 + i * 40) % 360).toFixed(1) + 'deg'; });
     vSmash.to(range(p, 0.08, 0.92));
   }
   // 05 build: strappo diagonale + mixer
-  const rB = rectOf('build');
-  if (rB.top < innerHeight && rB.bottom > 0) {
+  if (inView('build')) {
     const p = prog('build');
     const tear = reducedMotion ? -10 : lerp(108, -10, ease.out(range(p, 0, 0.14)));
-    buildMedia.style.setProperty('--tear', tear.toFixed(1) + '%');
+    setVar(buildMedia, smashVars, '--tear', tear.toFixed(1) + '%');
     vBuild.to(range(p, 0.1, 0.86));
     channels.forEach((c, i) => {
       const f = range(p, 0.16 + i * 0.17, 0.16 + (i + 1) * 0.17);
-      c.el.style.setProperty('--f', f.toFixed(3));
-      c.el.classList.toggle('is-live', f > 0 && f < 1);
+      const fs = f.toFixed(3);
+      if (c.f !== fs) { c.f = fs; c.el.style.setProperty('--f', fs); c.el.classList.toggle('is-live', f > 0 && f < 1); }
       const idx = Math.min(c.items.length - 1, Math.floor(f * c.items.length));
       if (idx !== c.idx) { c.idx = idx; c.lcd.textContent = c.items[idx]; }
     });
   }
   // 07 timez
-  const rT = rectOf('timez');
-  if (rT.top < innerHeight && rT.bottom > 0) vNight.to(prog('timez'));
+  if (inView('timez')) vNight.to(prog('timez'));
 
   // grana carta: piena sui colori pieni, leggera sopra i video
   const onVideo = ['spin', 'smash', 'build', 'timez'].some((id) => { const r = rectOf(id); return r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5; });
-  grain.style.opacity = onVideo ? 0.16 : 0.55;
+  const go = onVideo ? '0.16' : '0.55';
+  if (go !== grainOp) { grainOp = go; grain.style.opacity = go; }
 }
 
 /* =========================================================================
@@ -594,6 +660,7 @@ function buildScene() {
   let started = false;
   let glOpacity = 0;
   const canvas = renderer.domElement;
+  let lastOp = '', lastVis = '';
 
   stage.onFrame((t, dt, ptr) => {
     const aspect = innerWidth / innerHeight;
@@ -610,8 +677,11 @@ function buildScene() {
     else if (rTimez.top < H * 0.1 && rTimez.bottom > H * 0.5) { sceneId = 'timez'; op = clamp((H * 0.1 - rTimez.top) / (H * 0.4)) * clamp((rTimez.bottom - H * 0.5) / (H * 0.4)); }
     else if (rOutro.top < H * 0.7) { sceneId = 'outro'; op = clamp((H * 0.7 - rOutro.top) / (H * 0.5)); }
     glOpacity += (op - glOpacity) * 0.25;
-    canvas.style.opacity = glOpacity.toFixed(3);
-    canvas.style.visibility = glOpacity < 0.01 ? 'hidden' : 'visible';
+    if (Math.abs(glOpacity - op) < 0.002) glOpacity = op;
+    // 3D spento fuori scena: canvas nascosto (render saltato) quando nessuna scena è in campo
+    const os = glOpacity.toFixed(3), vis = glOpacity < 0.01 ? 'hidden' : 'visible';
+    if (os !== lastOp) { lastOp = os; canvas.style.opacity = os; }
+    if (vis !== lastVis) { lastVis = vis; canvas.style.visibility = vis; }
     deck.visible = sceneId === 'drop' || sceneId === 'outro';
     crate.visible = sceneId === 'crate';
     big.g.visible = sceneId === 'timez';
@@ -730,6 +800,7 @@ function buildScene() {
 /* =========================================================================
    AVVIO
    ========================================================================= */
+measure();
 const gl = webglAvailable();
 if (gl) buildScene(); else noWebGLFallback();
 gsap.ticker.add((time, deltaMs) => domFrame(Math.min(0.05, (deltaMs || 16) / 1000)));

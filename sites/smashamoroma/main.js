@@ -86,7 +86,7 @@ function shake(power = 1) {
 }
 function flash(power = 0.7) {
   if (reducedMotion) return;
-  gsap.fromTo('.fx-flash', { opacity: power }, { opacity: 0, duration: 0.55, ease: 'power2.out', overwrite: true });
+  gsap.fromTo('.fx-flash', { autoAlpha: power * 0.85 }, { autoAlpha: 0, duration: 0.55, ease: 'power2.out', overwrite: true });
 }
 
 /* =========================================================================
@@ -159,7 +159,7 @@ smashTL.fromTo(boomL, { opacity: 0, scale: 0.2, yPercent: 30, rotate: (i) => (i 
   .set({}, {}, 1);
 let impactArmed = true;
 ScrollTrigger.create({
-  trigger: '#smash', start: 'top top', end: '+=300%', pin: true, scrub: 0.4, animation: smashTL,
+  id: 'smash', trigger: '#smash', start: 'top top', end: '+=300%', pin: true, scrub: 0.4, animation: smashTL,
   onUpdate: (st) => {
     S.smash = st.progress;
     if (impactArmed && st.progress >= IMPACT && st.direction > 0) {
@@ -189,7 +189,7 @@ anatTL.fromTo('.anat__head', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 },
   .set({}, {}, 1);
 let anatImpact = true, anatLand = true;
 ScrollTrigger.create({
-  trigger: '#anatomia', start: 'top top', end: '+=520%', pin: true, scrub: 0.5, animation: anatTL,
+  id: 'anat', trigger: '#anatomia', start: 'top top', end: '+=520%', pin: true, scrub: 0.5, animation: anatTL,
   onUpdate: (st) => {
     S.anat = st.progress;
     if (GL) GL.anatEvents(st);
@@ -199,29 +199,32 @@ ScrollTrigger.create({
 // FUSIONE (video HTML con maschera + crepa)
 const fusA = splitText($('.fus__line--a'), 'words');
 const fusB = splitText($('.fus__line--b'), 'words');
+// alone dei fulmini: tratti larghi semitrasparenti invece di drop-shadow (filtro ridisegnato a ogni frame)
+const boltSvg = $('.fus__bolts');
+const boltCore = $$('path', boltSvg);
+['glow', 'glow2'].forEach((cls) => {
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  boltCore.forEach((p) => { const q = p.cloneNode(); q.setAttribute('class', cls); g.appendChild(q); });
+  boltSvg.insertBefore(g, boltSvg.firstChild);
+});
 const bolts = $$('.fus__bolts path');
 bolts.forEach((p) => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
-const crackTop = [[0, 52], [11, 48], [16, 56], [26, 46], [33, 52], [44, 42], [49, 51], [60, 44], [66, 53], [76, 46], [83, 52], [92, 47], [100, 50]];
-const crackState = { k: 0 };
-function crackPoly(k) {
-  const top = crackTop.map(([x, y]) => `${x}% ${lerp(y, -8, k)}%`);
-  const bot = crackTop.slice().reverse().map(([x, y]) => `${x}% ${lerp(y, 108, k)}%`);
-  return `polygon(${top.concat(bot).join(',')})`;
-}
+const boltGroups = boltCore.map((p, i) => bolts.filter((q, k) => k % boltCore.length === i));
 const fusTL = gsap.timeline({ defaults: { ease: 'none' } });
 fusTL.fromTo('.fus__mask', { clipPath: 'circle(0% at 50% 55%)' }, { clipPath: 'circle(80% at 50% 55%)', duration: 0.3, ease: 'power2.in' }, 0)
   .fromTo('.fus__video', { scale: 1.35 }, { scale: 1.02, duration: 0.7 }, 0)
   .fromTo(fusA, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.08, stagger: 0.02, ease: 'power3.out' }, 0.16)
   .fromTo(fusB, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.08, stagger: 0.02, ease: 'power3.out' }, 0.3)
   .to('.fus__note', { opacity: 1, duration: 0.06 }, 0.44)
-  .to(bolts, { strokeDashoffset: 0, duration: 0.09, stagger: 0.015, ease: 'power2.in' }, 0.66)
+  .to(boltGroups, { strokeDashoffset: 0, duration: 0.09, stagger: 0.015, ease: 'power2.in' }, 0.66)
   .to([fusA, fusB, '.fus__note'].flat(), { opacity: 0, duration: 0.05 }, 0.8)
-  .to(crackState, { k: 1, duration: 0.16, ease: 'power2.inOut', onUpdate: () => { $('.fus__red').style.clipPath = crackPoly(crackState.k); } }, 0.82)
+  // la crepa si apre: due lastre con bordo frastagliato statico, animate solo in scaleY (niente clip-path animato)
+  .fromTo('.fus__red', { scaleY: 0, autoAlpha: 1 }, { scaleY: 1, autoAlpha: 1, duration: 0.16, ease: 'power2.inOut', immediateRender: false }, 0.82)
   .to('.fus__bolts', { opacity: 0, duration: 0.05 }, 0.9)
   .set({}, {}, 1);
 let fusBolt = true;
 ScrollTrigger.create({
-  trigger: '#fusione', start: 'top top', end: '+=240%', pin: true, scrub: 0.5, animation: fusTL,
+  id: 'fus', trigger: '#fusione', start: 'top top', end: '+=240%', pin: true, scrub: 0.5, animation: fusTL,
   onUpdate: (st) => {
     S.fus = st.progress;
     if (fusBolt && st.progress > 0.74 && st.direction > 0) { fusBolt = false; flash(0.6); }
@@ -238,6 +241,11 @@ gsap.to(rail, {
 });
 const cards = $$('.card');
 const cardBase = cards.map((c, i) => (i % 2 ? 1.6 : -2));
+let cardX = [], cardW = [], menuOn = false;
+const measureCards = () => { cardX = cards.map((c) => c.offsetLeft); cardW = cards.map((c) => c.offsetWidth); };
+measureCards();
+ScrollTrigger.addEventListener('refresh', measureCards);
+ScrollTrigger.create({ trigger: '#menu', start: 'top bottom', end: 'bottom top', onToggle: (st) => { menuOn = st.isActive; } });
 
 // GIRO: mazzo di poster che si schiantano
 const posters = $$('.poster');
@@ -250,7 +258,7 @@ const giroTL = gsap.timeline({ defaults: { ease: 'none' } });
 posters.slice(1).forEach((p, j) => {
   const at = (j + 1) / STEPS - 0.06;
   giroTL.to(p, { yPercent: 0, scale: 1, opacity: 1, duration: 0.05, ease: 'power4.in' }, at)
-    .to(posters[j], { filter: 'brightness(.45)', duration: 0.04 }, at + 0.02);
+    .to(posters[j].querySelector('.poster__shade'), { opacity: 0.55, duration: 0.04 }, at + 0.02);
 });
 giroTL.set({}, {}, 1);
 let giroStep = 0;
@@ -283,7 +291,7 @@ finTL.fromTo(finA, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, dur
   .set({}, {}, 1);
 let finBolts = [0.22, 0.5].map((p) => ({ p, armed: true }));
 ScrollTrigger.create({
-  trigger: '#finale', start: 'top top', end: '+=220%', pin: true, scrub: 0.5, animation: finTL,
+  id: 'fin', trigger: '#finale', start: 'top top', end: '+=220%', pin: true, scrub: 0.5, animation: finTL,
   onUpdate: (st) => {
     S.fin = st.progress;
     finBolts.forEach((b) => {
@@ -302,13 +310,21 @@ ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (st) => { hudBar.style.tr
 
 autoReveal($('#locale'));
 
+// video lontani: preload=metadata finché la sezione non si avvicina
+function warm(v) { if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } }
+ScrollTrigger.create({ trigger: '#anatomia', start: 'top bottom', once: true, onEnter: () => warm(vCheese.video) });
+ScrollTrigger.create({ trigger: '#giro', start: 'top bottom', once: true, onEnter: () => warm(vFinale.video) });
+
 /* =========================================================================
    MARQUEE reattivi alla velocità + carte del menu + tilt
    ========================================================================= */
 const marqs = $$('.marq__track').map((t, i) => {
   t.innerHTML += t.innerHTML;
-  return { t, x: 0, dir: i === 1 ? 1 : -1, base: i === 2 ? 60 : 45, half: 0 };
+  return { t, x: 0, dir: i === 1 ? 1 : -1, base: i === 2 ? 60 : 45, half: 0, on: false };
 });
+// i marquee si muovono solo quando sono a schermo
+const marqIO = new IntersectionObserver((es) => es.forEach((e) => { const m = marqs.find((q) => q.t.parentElement === e.target); if (m) m.on = e.isIntersecting; }));
+marqs.forEach((m) => marqIO.observe(m.t.parentElement));
 const measureMarq = () => marqs.forEach((m) => { m.half = m.t.scrollWidth / 2; });
 window.addEventListener('resize', measureMarq);
 document.fonts && document.fonts.ready.then(measureMarq);
@@ -322,17 +338,21 @@ gsap.ticker.add((time, dtMs) => {
   if (!lenis) { vel = (scrollY - lastY) / Math.max(dt, 0.001) / 60; lastY = scrollY; }
   if (!reducedMotion) {
     marqs.forEach((m) => {
+      if (!m.on) return;
       const half = m.half || 1;
       m.x += m.dir * (m.base + Math.abs(vel) * 28) * dt;
       if (m.x < -half) m.x += half; if (m.x > 0) m.x -= half;
       m.t.style.transform = `translate3d(${m.x.toFixed(1)}px,0,0) skewX(${clamp(-vel * 0.6, -12, 12).toFixed(2)}deg)`;
     });
   }
-  // carte: atterrano entrando nel binario
+  // carte: atterrano entrando nel binario (posizioni dal binario, senza leggere il layout a ogni frame)
+  if (!menuOn) return;
   const W = innerWidth;
+  const rx = gsap.getProperty(rail, 'x');
   cards.forEach((c, i) => {
-    const r = c.getBoundingClientRect();
-    if (r.right < -50 || r.left > W + 200) return;
+    const left = cardX[i] + rx, right = left + cardW[i];
+    if (right < -50 || left > W + 200) return;
+    const r = { left };
     const f = reducedMotion ? 1 : easeOut(clamp((W - r.left) / (W * 0.38)));
     c.style.transform = `translateY(${((1 - f) * -90 + (i % 2 ? 16 : 0)).toFixed(1)}px) rotate(${(cardBase[i] + (1 - f) * (i % 2 ? 14 : -14)).toFixed(2)}deg) scale(${(1 + (1 - f) * 0.12).toFixed(3)}, ${(1 - (1 - f) * 0.12).toFixed(3)})`;
   });
@@ -375,7 +395,28 @@ const NOISE_GLSL = /* glsl */`
   float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3. - 2. * f);
     return mix(mix(hash(i), hash(i + vec2(1., 0.)), u.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), u.x), u.y); }
   float fbm(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 5; i++){ v += a * noise(p); p *= 2.03; a *= .5; } return v; }
+  float fbm3(vec2 p){ float v = 0., a = .5; for (int i = 0; i < 3; i++){ v += a * noise(p); p *= 2.03; a *= .5; } return v + .047; }
 `;
+
+/* Risoluzione adattiva: se il canvas renderizzato non regge (~40 fps medi su 1 s), scende la densità di pixel
+   a gradini fino a `min`× quella di partenza; se torna largo, risale. Su hardware buono non cambia nulla. */
+function adaptiveResolution(stage, { min = 0.6, isOn = () => true, onChange = null } = {}) {
+  const r = stage.renderer, base = r.getPixelRatio();
+  let k = 1, acc = 0, n = 0, last = performance.now(), cool = 0;
+  stage.onFrame(() => {
+    const now = performance.now(), d = now - last; last = now;
+    if (!isOn() || d > 5000) { acc = 0; n = 0; return; }
+    acc += d; n++;
+    if (acc < 1000) return;
+    const avg = acc / n; acc = 0; n = 0;
+    if (cool > 0) { cool--; return; }
+    let nk = k;
+    if (avg > 25) nk = Math.max(min, k - (avg > 50 ? 0.2 : 0.1));
+    else if (avg < 15 && k < 1) nk = Math.min(1, k + 0.1);
+    if (Math.abs(nk - k) < 0.01) return;
+    k = nk; r.setPixelRatio(base * k); stage.resize(); if (onChange) onChange(k); cool = 2;
+  });
+}
 
 function buildGL() {
   const stage = createStage({ fov: 35, cameraPosition: [0, 2.6, 7.5], clearColor: 0x0b0706, clearAlpha: 1, exposure: 1.05 });
@@ -414,9 +455,11 @@ function buildGL() {
     uBurn: { value: 0 }, uFlash: { value: 0 }, uRGB: { value: 0.0015 }, uHeat: { value: 1 }, uZoom: { value: 1 },
     uDark: { value: 0 }, uOff: { value: new THREE.Vector2() }, uOpacity: { value: 1 }, uBolt: { value: 0 },
   };
+  // Lo shader del video (onda d'urto, haze, burn) gira in un render target a risoluzione ridotta
+  // (0.6× desktop, 0.75× mobile) e viene poi steso sullo schermo con un solo campionamento.
   const screenMat = new THREE.ShaderMaterial({
-    uniforms: U, transparent: true, depthTest: false, depthWrite: false,
-    vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    uniforms: U, blending: THREE.NoBlending, depthTest: false, depthWrite: false,
+    vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy * 2., 0., 1.); }`,
     fragmentShader: /* glsl */`
       uniform sampler2D uTex; uniform vec2 uRes, uShockC, uOff; uniform float uVidAspect, uTime, uShockT, uShockAmp, uBurn, uFlash, uRGB, uHeat, uZoom, uDark, uOpacity, uBolt;
       varying vec2 vUv;
@@ -433,7 +476,7 @@ function buildGL() {
         vec2 dir = dist > 1e-4 ? d / dist : vec2(0.);
         dir.x /= sa;
         p -= dir * ring * .055;
-        float hz = (fbm(vec2(uv.x * 5., uv.y * 3. - uTime * 1.2)) - .5) * uHeat * .01 * smoothstep(.9, .2, uv.y);
+        float hz = (fbm3(vec2(uv.x * 5., uv.y * 3. - uTime * 1.2)) - .5) * uHeat * .01 * smoothstep(.9, .2, uv.y);
         p += vec2(hz, hz * .5);
         p = clamp(p, .001, .999);
         float ca = uRGB + ring * .02;
@@ -442,19 +485,31 @@ function buildGL() {
         col.g = texture2D(uTex, p).g;
         col.b = texture2D(uTex, p - dir * ca).b;
         col += vec3(1., .55, .12) * ring * .45;
-        col += vec3(1., .78, .2) * uBolt * (.35 + .65 * smoothstep(.2, .9, fbm(uv * 3. + uTime)));
+        if (uBolt > .001) col += vec3(1., .78, .2) * uBolt * (.35 + .65 * smoothstep(.2, .9, fbm3(uv * 3. + uTime)));
         col = mix(col, vec3(1., .86, .55), uFlash * .45);
         float vig = smoothstep(1.3, .3, length((uv - .5) * vec2(sa, 1.) * .9));
         col *= mix(1., vig, .5 + uDark * .4) * (1. - uDark * .5);
-        float n = fbm(uv * vec2(sa, 1.) * 3.2 + 7.);
-        float th = uBurn * 1.3 - .12;
-        float a = smoothstep(th - .015, th + .015, n);
-        float edge = (1. - smoothstep(0., .05, abs(n - th))) * step(.001, uBurn) * (1. - step(.999, uBurn));
-        col = mix(col, vec3(1., .55, .1) * 1.6, edge);
+        float a = 1., edge = 0.;
+        if (uBurn > .001) {
+          float n = fbm(uv * vec2(sa, 1.) * 3.2 + 7.);
+          float th = uBurn * 1.3 - .12;
+          a = smoothstep(th - .015, th + .015, n);
+          edge = (1. - smoothstep(0., .05, abs(n - th))) * (1. - step(.999, uBurn));
+          col = mix(col, vec3(1., .55, .1) * 1.6, edge);
+        }
         gl_FragColor = vec4(col, max(a, edge) * uOpacity);
       }`,
   });
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), screenMat);
+  const RT_SCALE = isMobile ? 0.75 : 0.6;
+  const rt = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+  const rtScene = new THREE.Scene(), rtCam = new THREE.Camera();
+  const rtQuad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), screenMat); rtQuad.frustumCulled = false; rtScene.add(rtQuad);
+  const compMat = new THREE.ShaderMaterial({
+    uniforms: { tRT: { value: rt.texture } }, transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
+    fragmentShader: /* glsl */`uniform sampler2D tRT; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tRT, vUv); }`,
+  });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), compMat);
   screen.position.z = -SZ; screen.renderOrder = 10; screen.frustumCulled = false;
   camera.add(screen);
   function fitScreen() {
@@ -463,6 +518,8 @@ function buildGL() {
     const hb = 2 * 90 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     bgQuad.scale.set(hb * camera.aspect * 1.1, hb * 1.1, 1);
     U.uRes.value.set(innerWidth, innerHeight);
+    const pr = renderer.getPixelRatio();
+    rt.setSize(Math.max(2, Math.round(innerWidth * pr * RT_SCALE)), Math.max(2, Math.round(innerHeight * pr * RT_SCALE)));
   }
   fitScreen(); stage.onResize(fitScreen);
 
@@ -708,7 +765,17 @@ function buildGL() {
     if (g) { griddleMat.map = g; griddleMat.needsUpdate = true; }
     if (r) { meatMat.map = r; meatMat.needsUpdate = true; }
     if (p) MU.uCrustMap.value = p;
+    // shader e texture del mondo 3D preparati subito (non al primo ingresso nell'anatomia: niente scatto)
+    [g, r, p].forEach((t) => { if (t) renderer.initTexture(t); });
+    const wv = world.visible; world.visible = true;
+    try { renderer.compile(scene, camera); renderer.compile(rtScene, rtCam); } catch (e) { /* noop */ }
+    world.visible = wv;
   });
+  // densità di pixel adattiva (solo mentre il canvas renderizza davvero)
+  adaptiveResolution(stage, { min: 0.6, isOn: () => canvas.style.visibility !== 'hidden', onChange: () => {
+    const pr = renderer.getPixelRatio();
+    scene.traverse((o) => { const u = o.material && o.material.uniforms; if (u && u.uPR) u.uPR.value = pr; });
+  } });
 
   /* ---------- eventi ---------- */
   const tmp = new THREE.Vector3();
@@ -758,6 +825,7 @@ function buildGL() {
   const bg = new THREE.Color();
   let worldOnly = false;
   const camT = new THREE.Vector3(), lookT = new THREE.Vector3(), look = new THREE.Vector3(0, 0.6, 0);
+  const ST = { smash: ScrollTrigger.getById('smash'), anat: ScrollTrigger.getById('anat'), fus: ScrollTrigger.getById('fus'), fin: ScrollTrigger.getById('fin') };
   stage.onFrame((t, dt, ptr) => {
     U.uTime.value = t; emberMat.uniforms.uTime.value = t; sizzleMat.uniforms.uTime.value = t;
     U.uShockT.value += dt;
@@ -767,23 +835,24 @@ function buildGL() {
     const kk = 1 - Math.exp(-rdt * 9);
     ['hero', 'smash', 'fin', 'anat'].forEach((k) => { sm[k] += (S[k] - sm[k]) * kk; });
 
-    // visibilità globale del canvas
-    const finOn = $('#finale').getBoundingClientRect().top < innerHeight;
+    // visibilità globale del canvas (posizioni dai trigger: nessuna lettura del layout a ogni frame)
+    const sy = window.scrollY, vh = innerHeight;
+    const finOn = sy > ST.fin.start - vh;
     const glOn = finOn || S.fus < 0.36;
-    canvas.style.visibility = glOn ? 'visible' : 'hidden';
+    const vis = glOn ? 'visible' : 'hidden';
+    if (canvas.style.visibility !== vis) canvas.style.visibility = vis;
     embers.visible = glOn;
 
     // quale video
-    const smashTop = $('#smash').getBoundingClientRect().top;
     const inFinale = finOn;
-    const inSmash = !inFinale && (smashTop <= 1 || S.smash > 0);
+    const inSmash = !inFinale && (sy >= ST.smash.start - 1 || S.smash > 0);
     U.uTex.value = inFinale ? tex.finale : inSmash ? tex.smash : tex.hero;
 
-    // scrub video
-    vHero.setP(sm.hero); vHero.tick(kk * 2.5);
-    vSmash.set(smashTime(clamp(S.smash))); vSmash.tick(Math.min(1, kk * 3));
-    vFinale.setP(S.fin * 0.95 + 0.02); vFinale.tick(Math.min(1, kk * 2.5));
-    vCheese.setP(S.fus); vCheese.tick(Math.min(1, kk * 2.5));
+    // scrub: solo il video della scena attiva riceve seek
+    if (glOn && !inFinale && !inSmash) { vHero.setP(sm.hero); vHero.tick(kk * 2.5); }
+    if (glOn && inSmash) { vSmash.set(smashTime(clamp(S.smash))); vSmash.tick(Math.min(1, kk * 3)); }
+    if (inFinale) { vFinale.setP(S.fin * 0.95 + 0.02); vFinale.tick(Math.min(1, kk * 2.5)); }
+    if (sy > ST.fus.start - vh && sy < ST.fus.end + vh) { vCheese.setP(S.fus); vCheese.tick(Math.min(1, kk * 2.5)); }
 
     // look del video
     if (!inFinale) {
@@ -805,7 +874,7 @@ function buildGL() {
     emberMat.uniforms.uA.value = inFinale ? 0.9 : worldOnly ? 0.45 * (1 - sm.anat) : 0.8;
 
     // ----- mondo 3D -----
-    const anatActive = !inFinale && (S.anat > 0 || $('#anatomia').getBoundingClientRect().top < innerHeight);
+    const anatActive = !inFinale && (S.anat > 0 || sy > ST.anat.start - vh);
     world.visible = anatActive && glOn;
     if (anatActive) {
       const p = sm.anat;
@@ -870,6 +939,8 @@ function buildGL() {
     } else {
       camera.position.set(0, 2.6, 7.5); camera.lookAt(0, 0.6, 0);
     }
+    // passata del video nel render target ridotto (solo se lo schermo si vede)
+    if (screen.visible) { renderer.setRenderTarget(rt); renderer.render(rtScene, rtCam); renderer.setRenderTarget(null); }
   });
 
   return { shock, screenBurst, anatEvents, bolt };

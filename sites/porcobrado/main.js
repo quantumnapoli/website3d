@@ -43,24 +43,24 @@ autoReveal();
 const sections = $$('main > section[id]');
 const prog = Object.fromEntries(sections.map((s) => [s.id, 0]));
 const triggerOf = (sec) => sec.closest('.pin-spacer') || sec;
+// Fluidità: niente getBoundingClientRect nel loop (forzava un layout a ogni frame).
+// "corrente" = la sezione al centro dello schermo; "near" = la sezione è (anche in parte) a schermo.
+let current = sections[0];
+const near = Object.fromEntries(sections.map((s) => [s.id, false]));
 sections.forEach((sec) => {
+  const trigger = triggerOf(sec);
   ScrollTrigger.create({
-    trigger: triggerOf(sec), start: 'top top', end: 'bottom bottom',
+    trigger, start: 'top top', end: 'bottom bottom',
     onUpdate: (st) => { prog[sec.id] = st.progress; },
     onRefresh: (st) => { prog[sec.id] = st.progress; },
   });
+  ScrollTrigger.create({ trigger, start: 'top center', end: 'bottom center', onToggle: (st) => { if (st.isActive) current = sec; } });
+  ScrollTrigger.create({ trigger, start: 'top bottom', end: 'bottom top', onToggle: (st) => { near[sec.id] = st.isActive; } });
+  // i video si scaricano per intero solo quando la sezione si avvicina
+  const v = sec.querySelector('video');
+  if (v) ScrollTrigger.create({ trigger, start: 'top 300%', end: 'bottom -100%', onEnter: () => { v.preload = 'auto'; }, onEnterBack: () => { v.preload = 'auto'; } });
 });
-
-// sezione "corrente" = quella che occupa il centro dello schermo
-let current = sections[0];
-function findCurrent() {
-  const mid = innerHeight * 0.5;
-  for (const s of sections) {
-    const r = triggerOf(s).getBoundingClientRect();
-    if (r.top <= mid && r.bottom > mid) return s;
-  }
-  return current;
-}
+const findCurrent = () => current;
 
 /* ---------- HUD: atti, ore, nome scena ---------- */
 const nav = $('.nav');
@@ -94,6 +94,8 @@ function updateHud() {
 /* =========================================================================
    VIDEO: scrub del currentTime con smorzamento (keyframe ogni 12 frame)
    ========================================================================= */
+// Un solo seek per frame su tutta la pagina, mai mentre il video sta già cercando, agganciato ai
+// fotogrammi reali (24 fps, all-intra): niente seek "a vuoto" tra due fotogrammi uguali.
 function scrubber(video) {
   const o = { video, ready: false, cur: 0, target: 0 };
   video.pause();
@@ -101,13 +103,15 @@ function scrubber(video) {
   if (video.readyState >= 1) on(); else video.addEventListener('loadedmetadata', on, { once: true });
   o.set = (f) => { o.target = clamp(f); };
   o.tick = () => {
-    if (!o.ready || reducedMotion) return;
-    const r = video.getBoundingClientRect();
-    if (r.bottom < 0 || r.top > innerHeight) return;
+    if (!o.ready || reducedMotion) return false;
     const d = video.duration || 1;
     const t = o.target * (d - 0.08);
-    o.cur += (t - o.cur) * 0.3;
-    if (Math.abs(video.currentTime - o.cur) > 0.03 && !video.seeking) video.currentTime = o.cur;
+    o.cur += (t - o.cur) * 0.35;
+    if (Math.abs(t - o.cur) < 0.005) o.cur = t;
+    const f = Math.round(o.cur * 24) / 24;
+    if (video.seeking || Math.abs(video.currentTime - f) < 0.02) return false;
+    video.currentTime = f;
+    return true;
   };
   return o;
 }
@@ -131,10 +135,10 @@ nebTL
   .fromTo('.nebbia__video', { scale: 1.12 }, { scale: 1, ease: 'none', duration: 0.95 }, 0)
   .to('.liberi__intro', { autoAlpha: 1, duration: 0.05 }, 0.2);
 libs.forEach((l, i) => {
-  nebTL.fromTo(l, { autoAlpha: 0, x: (i % 2 ? -1 : 1) * 120, filter: 'blur(14px)' }, { autoAlpha: 1, x: 0, filter: 'blur(0px)', duration: 0.07, ease: 'power3.out' }, 0.26 + i * 0.09);
+  nebTL.fromTo(l, { autoAlpha: 0, x: (i % 2 ? -1 : 1) * 160, skewX: (i % 2 ? 8 : -8) }, { autoAlpha: 1, x: 0, skewX: 0, duration: 0.07, ease: 'power3.out' }, 0.26 + i * 0.09);
 });
 nebTL
-  .to(['.liberi__intro', ...libs], { autoAlpha: 0, y: -60, filter: 'blur(10px)', stagger: 0.01, duration: 0.06, ease: 'power2.in' }, 0.72)
+  .to(['.liberi__intro', ...libs], { autoAlpha: 0, y: -60, stagger: 0.01, duration: 0.06, ease: 'power2.in' }, 0.72)
   .fromTo('.nebbia__tag', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.8)
   .to('.nebbia__tag', { autoAlpha: 0, duration: 0.03 }, 0.94)
   .to({}, { duration: 0.01 }, 0.99);
@@ -162,12 +166,17 @@ gsap.timeline({ scrollTrigger: { trigger: '#idea', start: 'top top', end: 'botto
   .to('.slot', { autoAlpha: 0, y: -40, duration: 0.04 }, 0.86)
   .fromTo('.idea__end', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: 'power3.out' }, 0.89)
   .to({}, { duration: 0.01 }, 0.99);
+let reelH = 0;
+ScrollTrigger.addEventListener('refresh', () => { reelH = reelItems[0].offsetHeight; });
+let lastIdx = -1;
 function updateSlot(p) {
   const n = reelItems.length - 1;
   const f = range(p, 0.1, 0.84) * n;
   const k = Math.floor(f), fr = f - k;
   const idx = Math.min(n, k + smooth(fr, 0.55, 1));
-  const h = reelItems[0].offsetHeight;
+  if (idx === lastIdx) return;
+  lastIdx = idx;
+  const h = reelH || (reelH = reelItems[0].offsetHeight);
   reel.style.transform = `translate3d(0,${(-idx * h).toFixed(1)}px,0)`;
   showArch(ARCH_FOR[Math.min(n, Math.round(idx))]);
 }
@@ -255,8 +264,8 @@ panTL.fromTo('.panino__end', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, dura
    09 · PREMI — timbri
    ========================================================================= */
 $$('.stamp').forEach((s, i) => {
-  gsap.fromTo(s, { scale: 1.7, autoAlpha: 0, rotate: () => parseFloat(getComputedStyle(s).getPropertyValue('--r')) + (i % 2 ? 24 : -24), filter: 'drop-shadow(0 60px 40px rgba(29,29,27,0))' }, {
-    scale: 1, autoAlpha: 1, rotate: () => parseFloat(getComputedStyle(s).getPropertyValue('--r')), filter: 'drop-shadow(0 18px 24px rgba(29,29,27,.28))',
+  gsap.fromTo(s, { scale: 1.7, autoAlpha: 0, rotate: () => parseFloat(getComputedStyle(s).getPropertyValue('--r')) + (i % 2 ? 24 : -24) }, {
+    scale: 1, autoAlpha: 1, rotate: () => parseFloat(getComputedStyle(s).getPropertyValue('--r')),
     ease: 'power4.in',
     scrollTrigger: { trigger: '.stamps', start: `top ${96 - i * 6}%`, end: `top ${70 - i * 6}%`, scrub: 0.5 },
   });
@@ -272,9 +281,9 @@ ScrollTrigger.create({
    ========================================================================= */
 gsap.timeline({ scrollTrigger: { trigger: '#casa', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
   .fromTo('.casa__bg', { scale: 1.25 }, { scale: 1.05, duration: 1, ease: 'none' }, 0)
-  .from('.casa__logo', { autoAlpha: 0, y: 30, filter: 'blur(12px)', duration: 0.14 }, 0.04)
+  .from('.casa__logo', { autoAlpha: 0, y: 30, scale: 0.9, duration: 0.14 }, 0.04)
   .from('.casa__title span', { autoAlpha: 0, yPercent: 60, stagger: 0.06, duration: 0.14, ease: 'power3.out' }, 0.12)
-  .from('.cta, .social', { autoAlpha: 0, y: 30, stagger: 0.05, duration: 0.12 }, 0.36)
+  .from('.casa__ctas, .casa__store, .social', { autoAlpha: 0, y: 30, stagger: 0.05, duration: 0.12 }, 0.36)
   .to({}, { duration: 0.01 }, 0.99);
 
 /* ---------- microinterazioni: tilt card, CTA magnetica ---------- */
@@ -289,12 +298,21 @@ if (!isMobile && matchMedia('(pointer: fine)').matches) {
     });
     card.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
-  const cta = $('.cta');
-  const cx = gsap.quickTo(cta, 'x', { duration: 0.4, ease: 'power3' });
-  const cy = gsap.quickTo(cta, 'y', { duration: 0.4, ease: 'power3' });
-  cta.addEventListener('pointermove', (e) => { const b = cta.getBoundingClientRect(); cx((e.clientX - b.left - b.width / 2) * 0.3); cy((e.clientY - b.top - b.height / 2) * 0.4); });
-  cta.addEventListener('pointerleave', () => { cx(0); cy(0); });
+  // CTA magnetiche (pulsanti e card dello shop)
+  $$('.cta, .nav__cta, .box').forEach((cta) => {
+    const k = cta.classList.contains('box') ? 0.06 : 0.3;
+    const cx = gsap.quickTo(cta, 'x', { duration: 0.4, ease: 'power3' });
+    const cy = gsap.quickTo(cta, 'y', { duration: 0.4, ease: 'power3' });
+    cta.addEventListener('pointermove', (e) => { const b = cta.getBoundingClientRect(); cx((e.clientX - b.left - b.width / 2) * k); cy((e.clientY - b.top - b.height / 2) * k * 1.3); });
+    cta.addEventListener('pointerleave', () => { cx(0); cy(0); });
+  });
 }
+
+/* ---------- SHOP: le box entrano dal fumo ---------- */
+gsap.from('.box', {
+  autoAlpha: 0, y: 80, rotate: (i) => (i - 1) * 4, stagger: 0.12, duration: 1, ease: 'power3.out',
+  scrollTrigger: { trigger: '.shop__grid', start: 'top 85%' },
+});
 
 /* =========================================================================
    SCENA WEBGL
@@ -304,17 +322,22 @@ float h2(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); retur
 float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
   return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
 float fbm(vec2 p){ float a=.5, s=0.; mat2 m = mat2(1.6,1.2,-1.2,1.6);
-  for(int i=0;i<OCT;i++){ s+=a*n2(p); p=m*p; a*=.5; } return s; }`;
+  for(int i=0;i<OCT;i++){ s+=a*n2(p); p=m*p; a*=.5; } return s; }
+// campo di distorsione: bassa frequenza, bastano meno ottave (stessa forma, ~30% di calcolo in meno)
+float fbmW(vec2 p){ float a=.5, s=0.; mat2 m = mat2(1.6,1.2,-1.2,1.6);
+  for(int i=0;i<WOCT;i++){ s+=a*n2(p); p=m*p; a*=.5; } return s + a*.5; }`;
 
 let api = null;
 function buildStage() {
-  const stage = createStage({ fov: 34, cameraPosition: [0, 0, 9], exposure: 1, dprMax: 1.75 });
+  const stage = createStage({ fov: 34, cameraPosition: [0, 0, 9], exposure: 1, dprMax: 1.5 });
   const { scene, camera, renderer } = stage;
+  const canvas = renderer.domElement;
   const LOW = isMobile;
   const OCT = LOW ? 4 : 5;
+  const WOCT = LOW ? 2 : 3;
 
-  /* ---------- fumo: render target a bassa risoluzione ---------- */
-  const SCALE = LOW ? 0.3 : 0.42;
+  /* ---------- fumo: render target a bassa risoluzione (il filtro lineare lo ammorbidisce) ---------- */
+  const SCALE = LOW ? 0.28 : 0.36;
   const rt = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, stencilBuffer: false });
   const smokeU = {
     uTime: { value: 0 }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight) },
@@ -326,6 +349,7 @@ function buildStage() {
     uniforms: smokeU, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `#define OCT ${OCT}
+      #define WOCT ${WOCT}
       precision highp float;
       varying vec2 vUv;
       uniform float uTime, uDensity, uWhite, uWarm, uRise, uBottom, uHole, uShift;
@@ -336,9 +360,9 @@ function buildStage() {
         vec2 p = (vUv - .5) * vec2(asp, 1.) * 2.2;
         p.y -= uShift;
         float t = uTime;
-        vec2 q = vec2(fbm(p + vec2(0., t*.10)), fbm(p + vec2(5.2, 1.3) - vec2(t*.06, 0.)));
-        vec2 r = vec2(fbm(p + 3.2*q + vec2(1.7, 9.2) - vec2(0., t*(.18 + uRise*.5))),
-                      fbm(p + 3.2*q + vec2(8.3, 2.8) + vec2(t*.05, 0.)));
+        vec2 q = vec2(fbmW(p + vec2(0., t*.10)), fbmW(p + vec2(5.2, 1.3) - vec2(t*.06, 0.)));
+        vec2 r = vec2(fbmW(p + 3.2*q + vec2(1.7, 9.2) - vec2(0., t*(.18 + uRise*.5))),
+                      fbmW(p + 3.2*q + vec2(8.3, 2.8) + vec2(t*.05, 0.)));
         float f = fbm(p + 2.6*r - vec2(0., t*uRise*.6));
         float f2 = fbm(p*.55 + 1.6*r + vec2(3., -t*(.08 + uRise*.4)));
         float s = smoothstep(.28, .95, f) * .85 + smoothstep(.35, .9, f2) * .55;
@@ -357,11 +381,13 @@ function buildStage() {
   const smokeQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), smokeMat);
   smokeQuad.frustumCulled = false;
   smokeScene.add(smokeQuad);
-  // composito nella scena principale (dietro a tutto)
+  // composito nella scena principale (dietro a tutto). Niente più mix-blend-mode:screen sul canvas a tutto
+  // schermo: il colore esce premoltiplicato con alpha = canale massimo, che sopra la pagina equivale allo "screen"
+  // per il fumo grigio (c + b·(1−c)) ma si compone come un normale layer trasparente.
   const comp = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
     uniforms: { tMap: { value: rt.texture } }, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.999, 1.); }',
-    fragmentShader: 'varying vec2 vUv; uniform sampler2D tMap; void main(){ gl_FragColor = vec4(texture2D(tMap, vUv).rgb, 1.); }',
+    fragmentShader: 'varying vec2 vUv; uniform sampler2D tMap; void main(){ vec3 c = texture2D(tMap, vUv).rgb; gl_FragColor = vec4(c, max(c.r, max(c.g, c.b))); }',
   }));
   comp.frustumCulled = false; comp.renderOrder = -10;
   scene.add(comp);
@@ -379,7 +405,7 @@ function buildStage() {
   eg.setAttribute('seed', new THREE.BufferAttribute(es, 1));
   const emberU = { uTime: { value: 0 }, uAmt: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uLift: { value: 0 } };
   const embers = new THREE.Points(eg, new THREE.ShaderMaterial({
-    uniforms: emberU, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+    uniforms: emberU, transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     vertexShader: `uniform float uTime, uPR, uAmt, uLift; attribute float seed; varying float vA; varying float vS;
       void main(){
         vec3 p = position;
@@ -399,7 +425,7 @@ function buildStage() {
       void main(){ vec2 c = gl_PointCoord - .5; float d = length(c); if (d > .5) discard;
         float g = smoothstep(.5, 0., d);
         vec3 col = mix(vec3(1., .32, .06), vec3(1., .78, .4), g * (.5 + vS * .5));
-        gl_FragColor = vec4(col * g * vA, 1.); }`,
+        vec3 o = col * g * vA; gl_FragColor = vec4(o, max(o.r, max(o.g, o.b))); }`,
   }));
   embers.frustumCulled = false;
   embers.renderOrder = 5;
@@ -442,23 +468,36 @@ function buildStage() {
     g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false, opacity: 0 }));
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, premultipliedAlpha: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false, opacity: 0 }));
   glow.position.z = -1.5; glow.renderOrder = 8;
   root.add(glow);
-  // fili di fumo in primo piano
+  // fili di fumo in primo piano: il piano copre tutto lo schermo, quindi si disegna in un render target a metà
+  // risoluzione (scena a parte, stessa camera) e si compone sopra al panino in additivo.
   const wispU = { uTime: { value: 0 }, uAmt: { value: 0 } };
   const wisp = new THREE.Mesh(new THREE.PlaneGeometry(10, 7), new THREE.ShaderMaterial({
-    uniforms: wispU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: wispU, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `#define OCT 4
+    fragmentShader: `#define OCT ${LOW ? 3 : 4}
+      #define WOCT ${LOW ? 2 : 3}
       varying vec2 vUv; uniform float uTime, uAmt; ${NOISE}
       void main(){ vec2 p = vUv * vec2(3., 2.2);
-        float w = fbm(p + vec2(fbm(p + vec2(0., -uTime*.2)), fbm(p*1.3 + 4. - vec2(0., uTime*.25))) * 1.8 - vec2(0., uTime*.12));
+        float w = fbm(p + vec2(fbmW(p + vec2(0., -uTime*.2)), fbmW(p*1.3 + 4. - vec2(0., uTime*.25))) * 1.8 - vec2(0., uTime*.12));
         float a = smoothstep(.45, .9, w) * smoothstep(0., .25, vUv.x) * smoothstep(1., .75, vUv.x) * smoothstep(0., .3, vUv.y) * smoothstep(1., .6, vUv.y);
         gl_FragColor = vec4(vec3(.85, .78, .7) * a * uAmt, 1.); }`,
   }));
-  wisp.position.z = 1.6; wisp.renderOrder = 20;
-  root.add(wisp);
+  wisp.position.z = 1.6;
+  const wroot = new THREE.Group(); wroot.add(wisp);
+  const wispScene = new THREE.Scene(); wispScene.add(wroot);
+  const rtW = new THREE.WebGLRenderTarget(16, 16, { depthBuffer: false, stencilBuffer: false });
+  const sizeW = (w, h) => rtW.setSize(Math.max(64, Math.round(w * 0.5)), Math.max(64, Math.round(h * 0.5)));
+  sizeW(innerWidth, innerHeight); stage.onResize(sizeW);
+  const wispComp = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { tMap: { value: rtW.texture } }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: 'varying vec2 vUv; uniform sampler2D tMap; void main(){ vec3 c = texture2D(tMap, vUv).rgb; gl_FragColor = vec4(c, max(c.r, max(c.g, c.b))); }',
+  }));
+  wispComp.frustumCulled = false; wispComp.renderOrder = 20;
+  scene.add(wispComp);
 
   /* ---------- stato guidato dallo scroll ---------- */
   const st = { density: 1, white: 0, warm: 0.3, rise: 0.3, bottom: 0, hole: 0, ember: 0, shift: 0 };
@@ -517,7 +556,7 @@ function buildStage() {
   // panino: stato per progresso
   function paninoPose(p, t, ptr) {
     const vis = current.id === 'panino' || (current.id === 'uscita' && prog.uscita > 0.97);
-    pan.visible = glow.visible = wisp.visible = vis && prog.panino < 0.999;
+    pan.visible = glow.visible = wispComp.visible = vis && prog.panino < 0.999;
     if (!pan.visible) return;
     const ex = smooth(p, 0.08, 0.24) * (1 - smooth(p, 0.82, 0.92));
     const appear = smooth(p, 0.0, 0.08);
@@ -548,13 +587,15 @@ function buildStage() {
     root.scale.setScalar(sc);
     root.position.y = LOW ? 0.95 : -0.22;
     glow.material.opacity = appear * (0.55 + 0.15 * Math.sin(t * 1.7)) * (0.8 + ex * 0.4);
-    glow.lookAt(camera.position); wisp.lookAt(camera.position);
+    glow.lookAt(camera.position);
+    wroot.position.copy(root.position); wroot.scale.copy(root.scale);
+    wisp.lookAt(camera.position);
     wispU.uAmt.value = appear * 0.55;
     gsap.set('.panino__meter i', { scaleX: p });
   }
 
+  let canvasOn = true;
   stage.onFrame((t, dt, ptr) => {
-    current = findCurrent();
     targets();
     const k = Math.min(1, dt * 7);
     for (const key in tgt) st[key] += (tgt[key] - st[key]) * k;
@@ -578,6 +619,10 @@ function buildStage() {
     // camera di default (fuori dal panino): leggera parallasse col puntatore
     if (current.id !== 'panino') { camera.position.set(ptr.sx * 0.4, ptr.sy * 0.25, 9); camera.lookAt(0, 0, 0); }
     paninoPose(prog.panino, t, ptr);
+    if (wispComp.visible) { camera.updateMatrixWorld(); renderer.setRenderTarget(rtW); renderer.render(wispScene, camera); renderer.setRenderTarget(null); }
+    // 3D spento fuori scena: se non c'è niente da disegnare il canvas sparisce e il render viene saltato
+    const on = smokeOn || embers.visible || pan.visible;
+    if (on !== canvasOn) { canvasOn = on; canvas.style.visibility = on ? '' : 'hidden'; }
     tickPage();
   });
 
@@ -589,23 +634,28 @@ function buildStage() {
 /* =========================================================================
    LOOP PAGINA (anche senza WebGL)
    ========================================================================= */
+const vidOrder = Object.keys(vids);
+let lastRing = -1;
 function tickPage() {
   vids.nebbia.set(range(prog.nebbia, 0, 0.86));
   vids.affumicatura.set(prog.affumicatura);
   vids.marinatura.set(prog.marinatura);
   vids.brace.set(range(prog.brace, 0.15, 1));
   vids.uscita.set(range(prog.uscita, 0.03, 0.78));
-  Object.values(vids).forEach((v) => v.tick());
-  if (current.id === 'idea' || Math.abs(prog.idea - 0.5) < 0.5) updateSlot(prog.idea);
+  // un solo video per frame: prima quello della sezione corrente, poi gli altri a schermo
+  if (!(vids[current.id] && vids[current.id].tick())) {
+    for (const id of vidOrder) if (id !== current.id && near[id] && vids[id].tick()) break;
+  }
+  if (near.idea) updateSlot(prog.idea);
   const mp = prog.marinatura;
-  ring.style.transform = `rotateX(-14deg) rotateY(${(-mp * 430).toFixed(2)}deg)`;
+  if (near.marinatura && mp !== lastRing) { lastRing = mp; ring.style.transform = `rotateX(-14deg) rotateY(${(-mp * 430).toFixed(2)}deg)`; }
   updateHud();
 }
 
 if (webglAvailable()) {
   try { api = buildStage(); } catch (e) { api = null; noWebGLFallback(); }
 } else noWebGLFallback();
-if (!api) gsap.ticker.add(() => { current = findCurrent(); tickPage(); });
+if (!api) gsap.ticker.add(tickPage);
 
 /* =========================================================================
    BOOT: il logo emerge dal fumo

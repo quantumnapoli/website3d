@@ -45,7 +45,10 @@
     <nav class="nav__links" aria-label="Scene">
       <a href="#smash">Smash</a><a href="#anatomia">Crosta</a><a href="#menu">Menu</a><a href="#giro">Giro d'Italia</a><a href="#finale">Vieni</a>
     </nav>
-    <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+    <div class="nav__right">
+      <a class="nav__cta" href="https://deliveroo.it/it/menu/roma/roma-monte-sacro/smashamo" target="_blank" rel="noopener" aria-label="Ordina ora su Deliveroo"><span>Ordina ora</span><i aria-hidden="true">↗</i></a>
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+    </div>
   </header>
 
   <div class="hud" aria-hidden="true"><span class="hud__n">01</span><i class="hud__bar"><b></b></i><span class="hud__t">Impact</span></div>
@@ -99,7 +102,7 @@
           <path d="M1220 410 L1260 320 L1340 280"/>
           <path d="M180 430 L150 560 L230 640"/>
         </svg>
-        <div class="fus__red" aria-hidden="true"></div>
+        <div class="fus__red fus__red--up" aria-hidden="true"></div><div class="fus__red fus__red--dn" aria-hidden="true"></div>
       </div>
     </section>
 
@@ -126,7 +129,18 @@
           <figure class="card card--fry"><img src="media/official/burger-06.webp" alt="Stick di pollo fritti nel secchiello a quadri" loading="lazy" width="900" height="674"><figcaption>Fritti</figcaption></figure>
           <figure class="card card--fry"><img src="media/official/burger-07.webp" alt="Polpette fritte nel secchiello a quadri" loading="lazy" width="900" height="674"><figcaption>Stick di pollo · Pulled Pork Meatballs · Polpette di melanzane</figcaption></figure>
           <figure class="card card--fry"><img src="media/official/burger-08.webp" alt="Patate a spicchi nel cartoccio" loading="lazy" width="900" height="674"></figure>
-          <div class="menu__end"><p>Da smashamo,<br>ogni morso è<br>un'esplosione<br>di gusto!</p></div>
+          <div class="menu__end">
+            <p>Da smashamo,<br>ogni morso è<br>un'esplosione<br>di gusto!</p>
+            <div class="menu__cta">
+              <a class="cta cta--big" href="https://smashamoroma.it/menu" target="_blank" rel="noopener"><span>Scopri il menu completo</span><i aria-hidden="true">↗</i></a>
+              <p class="menu__order">Ordina a casa su</p>
+              <div class="chips">
+                <a class="chip" href="https://deliveroo.it/it/menu/roma/roma-monte-sacro/smashamo" target="_blank" rel="noopener">Deliveroo</a>
+                <a class="chip" href="https://glovo.go.link/open?link_type=store&amp;store_id=568970&amp;adjust_t=s321jkn" target="_blank" rel="noopener">Glovo</a>
+                <a class="chip" href="https://www.justeat.it/restaurants-smashamo-roma/menu" target="_blank" rel="noopener">Just Eat</a>
+              </div>
+            </div>
+          </div>
         </div>
         <div class="marq marq--b" aria-hidden="true"><div class="marq__track">Smash it real ✦ Daje de gusto ✦ Smash it real ✦ Daje de gusto ✦&nbsp;</div></div>
       </div>
@@ -150,13 +164,13 @@
           </div>
         </div>
         <div class="giro__deck">
-          <img class="poster" src="media/official/giro-sicilia.webp" alt="Poster ufficiale Giro d'Italia: Sicilia, Il Siculo" width="720" height="900" loading="lazy">
-          <img class="poster" src="media/official/giro-calabria.webp" alt="Poster ufficiale Giro d'Italia: Calabria, Calabresella mia" width="720" height="900" loading="lazy">
-          <img class="poster" src="media/official/giro-abruzzo.webp" alt="Poster ufficiale Giro d'Italia: Abruzzo, L'arrosticino" width="720" height="900" loading="lazy">
-          <img class="poster" src="media/official/giro-puglia.webp" alt="Poster ufficiale Giro d'Italia: Puglia, Il Pugliese" width="720" height="900" loading="lazy">
-          <img class="poster" src="media/official/giro-toscana.webp" alt="Poster ufficiale Giro d'Italia: Toscana, Il Toscano" width="720" height="900" loading="lazy">
-          <img class="poster" src="media/official/giro-campania.webp" alt="Poster ufficiale Giro d'Italia: Campania, Il Campano" width="720" height="900" loading="lazy">
-          <img class="poster" src="media/official/k-smash.webp" alt="Poster ufficiale del menù K-Smash" width="720" height="900" loading="lazy">
+          <div class="poster"><img src="media/official/giro-sicilia.webp" alt="Poster ufficiale Giro d'Italia: Sicilia, Il Siculo" width="720" height="900" loading="lazy"><i class="poster__shade"></i></div>
+          <div class="poster"><img src="media/official/giro-calabria.webp" alt="Poster ufficiale Giro d'Italia: Calabria, Calabresella mia" width="720" height="900" loading="lazy"><i class="poster__shade"></i></div>
+          <div class="poster"><img src="media/official/giro-abruzzo.webp" alt="Poster ufficiale Giro d'Italia: Abruzzo, L'arrosticino" width="720" height="900" loading="lazy"><i class="poster__shade"></i></div>
+          <div class="poster"><img src="media/official/giro-puglia.webp" alt="Poster ufficiale Giro d'Italia: Puglia, Il Pugliese" width="720" height="900" loading="lazy"><i class="poster__shade"></i></div>
+          <div class="poster"><img src="media/official/giro-toscana.webp" alt="Poster ufficiale Giro d'Italia: Toscana, Il Toscano" width="720" height="900" loading="lazy"><i class="poster__shade"></i></div>
+          <div class="poster"><img src="media/official/giro-campania.webp" alt="Poster ufficiale Giro d'Italia: Campania, Il Campano" width="720" height="900" loading="lazy"><i class="poster__shade"></i></div>
+          <div class="poster"><img src="media/official/k-smash.webp" alt="Poster ufficiale del menù K-Smash" width="720" height="900" loading="lazy"><i class="poster__shade"></i></div>
         </div>
         <ol class="giro__dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
       </div>
@@ -195,13 +209,17 @@
         <p class="fin__ask">Sei pronto a innamorarti?</p>
         <p class="fin__txt">Il nostro smash burger è pronto a infiammare il quartiere con sapori esplosivi e un'atmosfera da urlo.</p>
         <dl class="fin__info">
-          <div><dt>Dove</dt><dd>Via Seggiano 37, Roma 00139</dd></div>
+          <div><dt>Dove</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Smashamo%2C+Via+Seggiano+37%2C+00139+Roma" target="_blank" rel="noopener">Via Seggiano 37, Roma 00139 ↗</a></dd></div>
           <div><dt>Lun – Ven</dt><dd>12:30–15 · 19–22:30</dd></div>
           <div><dt>Sabato</dt><dd>19–23</dd></div>
           <div><dt>Domenica</dt><dd>Chiuso</dd></div>
         </dl>
-        <a class="cta" href="https://smashamoroma.it/" target="_blank" rel="noopener"><span>Vai su smashamoroma.it</span><i>↗</i></a>
-        <p class="fin__soc"><a href="https://www.instagram.com/smashamoroma" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@smashamo.roma" target="_blank" rel="noopener">TikTok</a></p>
+        <a class="cta cta--big" href="https://deliveroo.it/it/menu/roma/roma-monte-sacro/smashamo" target="_blank" rel="noopener"><span>Ordina ora</span><i aria-hidden="true">↗</i></a>
+        <div class="fin__alt">
+          <a class="btn2" href="https://smashamoroma.it/menu" target="_blank" rel="noopener"><span>Menu completo</span></a>
+          <a class="btn2" href="tel:3334625072"><span>Chiama ora</span></a>
+        </div>
+        <p class="fin__soc"><a href="https://glovo.go.link/open?link_type=store&amp;store_id=568970&amp;adjust_t=s321jkn" target="_blank" rel="noopener">Glovo</a><a href="https://www.justeat.it/restaurants-smashamo-roma/menu" target="_blank" rel="noopener">Just Eat</a><a href="https://www.instagram.com/smashamoroma" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@smashamo.roma" target="_blank" rel="noopener">TikTok</a><a href="https://smashamoroma.it/" target="_blank" rel="noopener">smashamoroma.it</a></p>
       </div>
     </section>
   </main>
