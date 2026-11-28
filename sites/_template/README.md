@@ -24,6 +24,14 @@
 - **Particelle**:
 - **Morphing / trasformazione**:
 - **Palette e font**:
+- **Call to action**: sì / no. Se sì: testo, posizione, destinazione. Se no: il finale chiude senza pulsante.
+
+## Video
+
+- **Generatore**: Higgsfield, modello **MAGI-2** (`magi_2`) salvo diversa indicazione:
+- **Scene video previste** (una riga per ciascuna):
+- **Nessun testo nei frame**: il testo sta in HTML sopra il video.
+- **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
 ## Storyboard
 
@@ -33,7 +41,7 @@
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven
+- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, nessun testo nei frame)
 - [ ] Scena Three.js narrativa con camera movement
 - [ ] Parallax multilivello (≥ 3 piani)
 - [ ] Morphing
@@ -43,7 +51,7 @@
 - [ ] Illuminazione dinamica e profondità
 - [ ] Effetti particellari
 - [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] 60 FPS desktop, fallback mobile e senza WebGL
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
 - [ ] Caricamento ottimizzato e pesi entro i limiti
 - [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
 - [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)

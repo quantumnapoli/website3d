@@ -82,6 +82,7 @@ Modelli verificati il 28/11/2026 (via `models_explore`):
 - **Video**: `magi_2` (MAGI-2). 1080p fisso, 4-30 s, ruoli `start_image` / `end_image` oppure
   `image_references` (non combinabili con start_image). Costo 2,5 crediti/secondo.
   Usare `generate_audio: false` (i video sono muti e scrubbati). Render lenti: lanciarli presto.
+  **Modello di default per i video: MAGI-2** (`magi_2`), salvo diversa indicazione nel README del progetto.
 - Alternativa video se MAGI-2 fallisce o non rende: `seedance_2_5` (`mode: "omni_reference"` per i frame).
 
 Flusso consigliato:
@@ -93,6 +94,9 @@ Flusso consigliato:
    (scarica in `raw/<slug>/`, scrive in `sites/<slug>/media/`).
 5. Obbligatori per il portfolio: `media/thumb.jpg` (4:5, ~900×1125) e `media/preview.mp4` (clip
    breve, il nome `preview` la riduce a 720px).
+
+Nei prompt video: **nessun testo, scritta, claim, numero o logo nei frame** (il testo sta in HTML, sopra il video).
+Scarta i render che contengono scritte anche piccole.
 
 Prompt: fotografia macro/product del settore (food, caffè, tessuti, materiali…), luce professionale (key + rim), profondità di campo ridotta,
 movimenti di camera lenti e motivati (dolly-in, orbit, crane), nessun testo nell'immagine, nessun logo,
@@ -108,6 +112,9 @@ NODE_PATH=$(npm root -g) node scripts/test-sites.mjs --only=<slug> --remote    #
 ```
 Il test verifica: HTTP 200, WebGL, GSAP, ScrollTrigger con trigger attivi, nessun errore JS, nessuna
 risorsa 404, immagini non rotte, e salva screenshot desktop/mobile in `.test-output/<slug>/`.
+**Verifica desktop e mobile separatamente**: stesso scroll, stesse scene. Su mobile controlla la fluidità dello
+scrub video e dei movimenti 3D durante lo scroll (niente scatti o salti di fotogramma); se ci sono differenze
+rispetto al desktop, correggile o dichiaralo nel report.
 **Guarda gli screenshot** (Read sui PNG) e correggi ciò che non è all'altezza: canvas vuoto, testo
 sovrapposto, sezioni nere, layout mobile rotto. Per il test remoto passa `--url=https://<netlify>.netlify.app` (non modificare `sites.json`).
 

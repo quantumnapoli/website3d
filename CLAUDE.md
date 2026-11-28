@@ -33,6 +33,9 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 
 ## Regole fisse
 
+- Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.
+- Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).
+- La call to action non è obbligatoria: la decide il concept nel README del progetto.
 - Nessun dato del brand inventato (prodotti, prezzi, premi, indirizzi, slogan): solo informazioni verificabili o fornite.
 - HTML/CSS/JS statici, nessun build step: ogni `sites/<slug>/` è pubblicabile da sola su Netlify.
 - Non modificare cartelle di altri siti né `_shared/` a mano.

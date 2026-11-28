@@ -49,6 +49,19 @@ Esempi di direzione (solo per capire il metodo, il concept vero sta nel README d
 - **Torrefazione**: il chicco verde attraversa la tostatura cambiando colore con lo scroll; fumo e aroma come particelle; la camera entra nella tazzina.
 - **Materassi**: la camera scende nei materiali strato per strato (tessuto, memory, molle); il materasso respira e si deforma sotto un peso invisibile; luce che passa dal giorno alla notte.
 
+## Regole sui video (valgono per ogni sito)
+
+- **Generatore**: Higgsfield. **Modello di default: MAGI-2** (`magi_2`). Altri modelli solo se il progetto lo chiede
+  o se MAGI-2 non rende (vedi `docs/BRIEF.md` §5).
+- **Nessun testo nel video**: niente scritte, claim, numeri, loghi o watermark generati nei frame. Il testo
+  del brand va sempre in HTML sopra il video, mai nel video. Se un frame generato contiene scritte, si scarta.
+- **Desktop e mobile vanno verificati entrambi**, non solo il desktop. Su mobile si controlla in particolare
+  che lo scrub del video e i movimenti della scena siano fluidi durante lo scroll (niente scatti, salti di
+  fotogramma o ritardi rispetto al dito). Se mobile scatta, si riduce il video (risoluzione o frame) o si
+  usa un poster con animazione leggera, senza tagliare l'esperienza.
+- **Call to action**: non è obbligatoria. Si decide per ogni concept nel README del progetto (sì/no, testo,
+  posizione, numero di CTA). Il finale può anche non avere un pulsante.
+
 ## Ordine di precedenza
 
 1. `sites/<slug>/README.md`: prompt e dati del progetto (cosa raccontare e per chi).

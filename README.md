@@ -18,6 +18,7 @@ La prima collezione contiene 11 concept per brand di burger e panini, più una h
 - **GSAP 3 + ScrollTrigger**: timeline sincronizzate allo scroll.
 - **Lenis**: smooth scroll agganciato al ticker GSAP.
 - **Higgsfield**: immagini e video generati con AI, ottimizzati in `sites/<slug>/media/`.
+- **Higgsfield**, modello video di default **MAGI-2** (`magi_2`); nessun testo nei video generati.
 - HTML/CSS/JS statici, senza build: Netlify pubblica la cartella così com'è.
 
 ## Struttura
