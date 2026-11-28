@@ -109,7 +109,7 @@
 
     document.querySelectorAll('.story, .catalog, .commerce').forEach(section => {
       gsap.from(section.querySelectorAll('[data-reveal]'), {
-        y: 12, opacity: .72, duration: .42, clearProps: 'opacity,transform',
+        y: 12, duration: .42, clearProps: 'transform',
         stagger: .06, scrollTrigger: { trigger: section, start: 'top 90%', once: true }
       });
     });

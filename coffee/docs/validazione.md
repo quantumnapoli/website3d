@@ -21,6 +21,8 @@ Chromium 156 con Playwright. I controlli coprono rendering, assenza di errori Ja
 
 Il profilo rallentato usa 150 ms di latenza, circa 1,6 Mbps in download e CPU 4× più lenta. Le misure sono su build di produzione servita localmente. La colonna interazioni usa Event Timing con soglia di 16 ms sui comandi testati. Per l’INP sul campo servono sessioni reali. Nessuna valutazione esterna Awwwards è stata effettuata.
 
+L’audit automatico con axe-core 4.14.1 sui tag WCAG 2.0, 2.1 e 2.2 A/AA ha rilevato zero violazioni nei 33 profili dopo le correzioni ai nomi dei link e alla comparsa del testo. Il contrasto sul video è soggetto a revisione manuale. Il risultato automatico non costituisce certificazione di conformità WCAG.
+
 ## Pubblicazione
 
 La build crea una configurazione Netlify per ciascun sito e per il portfolio. I pacchetti statici sono pronti per l’upload. Al momento della verifica locale, il workspace era in attesa dell’accesso API Netlify e di una credenziale del team `thebestitaly` associata all’ambiente.

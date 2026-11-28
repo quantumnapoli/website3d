@@ -13,6 +13,8 @@ Usare Node 22 o successivo. Il test richiede Playwright e Chromium. Se il browse
 
 Il test copre viewport desktop e mobile, movimento ridotto, ancore, errori JavaScript, capitoli del film, pausa, filtro catalogo e i dieci collegamenti del portfolio. LCP e CLS sono misure locali su Chromium. Per ricodificare un film con FFmpeg, usare `bash coffee/encode-film.sh <slug> <film-originale.mp4>`.
 
+Per il profilo mobile rallentato, eseguire `COFFEE_MOBILE_THROTTLE=1 node coffee/test.mjs`. Per l’audit automatico di accessibilità, impostare `COFFEE_AXE_PATH` al percorso di `axe.min.js`. Il [report di validazione](docs/validazione.md) riporta le condizioni e i risultati.
+
 ## Netlify
 
 Per ogni progetto da Git configurare `coffee` come base directory, `node build.mjs <slug>` come comando e `dist/<slug>` come directory di pubblicazione. La build è statica e non richiede plugin o variabili di runtime. La directory compilata è autonoma e contiene anche la configurazione per un caricamento manuale.

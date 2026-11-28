@@ -27,7 +27,7 @@
   --background: #f1e6d8;
   --catalog: #e6d8c7;
   --commerce: #271a18;
-  --scrim: linear-gradient(90deg, #181514f2 0%, #18151485 42%, transparent 75%), linear-gradient(0deg, #181514bf, transparent 26%);
+  --scrim: linear-gradient(180deg, #181514dc, transparent 23%), linear-gradient(90deg, #181514f2 0%, #18151485 42%, transparent 75%), linear-gradient(0deg, #181514bf, transparent 26%);
   --mobile-scrim: linear-gradient(180deg, #181514d9, transparent 25%, #18151494 49%, #181514 94%);
 }
 .caffen .hero-visual { left: 0; }

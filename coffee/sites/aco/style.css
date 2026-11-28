@@ -7,7 +7,7 @@
 .aco h1, .aco h2 { font-weight: 700; }
 .harbor-hero { color: #fff6e9; }
 .harbor-hero .hero-visual { background: linear-gradient(157deg, #183444 42%, #7e6f62 78%, #283b44); }
-.harbor-nav { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 5.7rem; gap: 1rem; padding-inline: var(--gutter); border-bottom: 1px solid #f8eadb44; }
+.harbor-nav { position: relative; display: flex; justify-content: space-between; align-items: center; min-height: 5.7rem; gap: 1rem; padding-inline: var(--gutter); border-bottom: 1px solid #f8eadb44; background: #142a38bd; }
 .harbor-nav nav { display: flex; flex-wrap: wrap; justify-content: end; gap: .4rem 1.4rem; }
 .harbor-nav a { text-decoration: none; }
 .harbor-nav .wordmark { font-size: 1.55rem; font-weight: 750; white-space: nowrap; }
