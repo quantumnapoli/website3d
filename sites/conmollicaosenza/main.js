@@ -51,9 +51,9 @@ function scrub(video, trigger, opts) {
 // sfondo trasparente. 1-20 il panino intero ruota, 20-26 la lama lo taglia, 26-54 le metà si aprono a libro,
 // 54-72 la camera si avvicina alle due sezioni. Desktop e mobile hanno set separati (ritagliati sull'area utile).
 const SEQ = {
-  n: 72, cut: 20, open: 26, wide: 54,
+  n: 72, cut: 20, open: 26, wide: 54, step: 4,
   d: { W: 1600, H: 900, x: 0, y: 176, w: 1600, h: 701 },
-  m: { W: 720, H: 648, x: 8, y: 230, w: 710, h: 380 },
+  m: { W: 720, H: 648, x: 0, y: 157, w: 720, h: 476 },
 };
 const heroCanvas = $('.hero__seq');
 const hctx = heroCanvas.getContext('2d', { alpha: true });
@@ -84,7 +84,7 @@ function seqDecode(i) {
 // carico progressivo: un fotogramma ogni 4, poi gli altri (6 richieste in parallelo)
 function seqLoadAll() {
   const first = [], rest = [];
-  for (let i = 1; i <= SEQ.n; i++) ((i - 1) % 4 === 0 ? first : rest).push(i);
+  for (let i = 1; i <= SEQ.n; i++) { if ((i - 1) % (SEQ.step || 1)) continue; ((i - 1) % 4 === 0 ? first : rest).push(i); }
   const queue = [...first, ...rest];
   const intro = first.filter((i) => i <= SEQ.open + 1);
   let introDone;
@@ -256,7 +256,7 @@ gsap.ticker.add(() => {
 function frame(t, dt, ptr) {
   F.sp += (F.p - F.sp) * Math.min(1, dt * 6);
   const showFeed = !!((F.active || (F.pre && !F.done)) && feedFrames.length && feedNear && feedNear.isActive);
-  if (showFeed !== feedShown) { feedShown = showFeed; feedStage.style.visibility = showFeed ? 'visible' : 'hidden'; }
+  if (showFeed !== feedShown) { feedShown = showFeed; feedStage.style.display = showFeed ? 'block' : 'none'; }
   if (!showFeed) return;
   const f = F.active ? F.sp : 0;
   const last = feedFrames[feedFrames.length - 1].z;

@@ -422,7 +422,17 @@ function loadImg(src) {
 function buildScene() {
   const stage = createStage({ fov: 30, cameraPosition: [0, 6, 8], exposure: 1.05 });
   const { scene, camera, renderer } = stage;
-  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  // filtro anisotropo 4× (prima il massimo, 16×): a schermo identico, molto meno costoso sulle GPU deboli
+  const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  // risoluzione adattiva: se i frame restano lenti a lungo, la densità di pixel scende a gradini (mai sotto 1×)
+  {
+    let slow = 0, dpr = renderer.getPixelRatio();
+    stage.onFrame((t, dt) => {
+      if (renderer.domElement.style.visibility === 'hidden') return;
+      slow = dt > 0.024 ? slow + 1 : Math.max(0, slow - 2);
+      if (slow > 60 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); slow = 0; }
+    });
+  }
 
   /* --- ambiente riflesso procedurale (softbox rosso / menta / bianco) --- */
   {

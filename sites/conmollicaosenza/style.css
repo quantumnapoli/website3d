@@ -32,7 +32,7 @@ main { z-index: auto; }
 /* ---------- canvas + grana ---------- */
 /* #gl resta solo per compatibilità con i test condivisi: il sito non usa più WebGL (hero = render Cycles, feed = CSS 3D) */
 #gl { display: none; }
-.feed__stage { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; visibility: hidden; }
+.feed__stage { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; display: none; }
 .feed__card { position: absolute; left: 50%; top: 50%; width: 540px; height: 960px; margin: -480px 0 0 -270px; will-change: transform, opacity; backface-visibility: hidden; transform-origin: 50% 50%; }
 .grain { position: fixed; inset: 0; z-index: 70; pointer-events: none; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @keyframes grain { 0%{transform:translate(0,0)} 20%{transform:translate(-3%,2%)} 40%{transform:translate(2%,-3%)} 60%{transform:translate(-2%,-1%)} 80%{transform:translate(3%,3%)} 100%{transform:translate(0,0)} }

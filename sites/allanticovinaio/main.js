@@ -372,9 +372,10 @@ function loadImage(src) {
 
 async function buildScene() {
   const canvas = $('#gl');
-  // densità di pixel max 1.5× (1.25× mobile); MSAA solo dove serve davvero (schermi a 1×, non mobile)
+  // densità di pixel max 1.5× (1.25× mobile); niente MSAA: costava quanto tutto lo shader (misurato), la
+  // qualità adattiva gestisce la risoluzione e i bordi del rilievo sono già morbidi per la nebbia
   const DPR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile && DPR < 1.25, alpha: false, powerPreference: 'high-performance', stencil: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
   renderer.setPixelRatio(DPR);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -557,16 +558,25 @@ async function buildScene() {
      asincrona non misura nulla): se la media supera ~22 ms la risoluzione interna del canvas scende a gradini
      (pixel ratio × scala), se resta sotto ~15 ms a lungo risale di un gradino. Isteresi per non oscillare. */
   const SCALES = [1, 0.85, 0.72, 0.6, 0.5, 0.42];
-  let qLevel = 0, ftAvg = 16.7, slowN = 0, fastN = 0, warm = 0, lastNow = 0, ups = 0;
-  function applyScale() { renderer.setPixelRatio(DPR * SCALES[qLevel]); renderer.setSize(window.innerWidth, window.innerHeight, false); }
+  // Contatori a TEMPO (non a frame): su una GPU lenta 20 frame possono durare 10 s, troppo per reagire.
+  let qLevel = 0, ftAvg = 16.7, slowT = 0, fastT = 0, warm = 0, lastNow = 0, ups = 0;
+  function applyScale(step) {
+    qLevel = clamp(qLevel + step, 0, SCALES.length - 1);
+    renderer.setPixelRatio(DPR * SCALES[qLevel]);
+    slowT = fastT = 0; warm = 3;
+  }
   function adapt(now) {
     const d = lastNow ? now - lastNow : 16.7;
     lastNow = now;
     if (warm > 0) { warm--; return; } // primi frame dopo una ripresa/cambio risoluzione: non significativi
-    ftAvg = ftAvg * 0.9 + Math.min(d, 120) * 0.1;
-    if (ftAvg > 22) { fastN = 0; if (++slowN > 20 && qLevel < SCALES.length - 1) { qLevel++; slowN = 0; warm = 12; applyScale(); } }
-    else if (ftAvg < 15) { slowN = 0; if (++fastN > 240 && qLevel > 0 && ups < 3) { qLevel--; ups++; fastN = 0; warm = 12; applyScale(); } }
-    else { slowN = Math.max(0, slowN - 1); fastN = 0; }
+    ftAvg = ftAvg * 0.8 + Math.min(d, 150) * 0.2;
+    if (ftAvg > 22) {
+      fastT = 0; slowT += d;
+      if (slowT > 350 && qLevel < SCALES.length - 1) applyScale(ftAvg > 50 ? 2 : 1);
+    } else if (ftAvg < 15) {
+      slowT = 0; fastT += d;
+      if (fastT > 4000 && qLevel > 0 && ups < 3) { ups++; applyScale(-1); }
+    } else { slowT = Math.max(0, slowT - d); fastT = 0; }
   }
 
   function resize() {
