@@ -173,11 +173,15 @@
       "official": "https://www.allanticovinaio.com/",
       "netlify": "allanticovinaio-3d-concept",
       "siteId": "408b557c-3e42-488a-a102-19d1076f9cbb",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://allanticovinaio-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Schiacciateria · Firenze",
+      "concept": "La Schiacciata — volo radente sulla crosta, poi il taglio rivela gli strati",
+      "colors": {
+        "bg": "#16060b",
+        "fg": "#fef8ee",
+        "accent": "#cc9955"
+      }
     }
   ]
 }
