@@ -131,11 +131,8 @@ const TERRAIN_FRAG = /* glsl */`
   void main() {
     vec2 p = vP;
     float e = 0.025;
-    vec3 n = normalize(vec3(H(p - vec2(e, 0.0)) - H(p + vec2(e, 0.0)), 2.0 * e, H(p - vec2(0.0, e)) - H(p + vec2(0.0, e))));
-    vec2 uvd = hUV(p) * 5.3 + 0.37; float ed = 0.0025;
-    float dx = texture2D(uHeight, uvd + vec2(ed, 0.0)).r - texture2D(uHeight, uvd - vec2(ed, 0.0)).r;
-    float dz = texture2D(uHeight, uvd + vec2(0.0, ed)).r - texture2D(uHeight, uvd - vec2(0.0, ed)).r;
-    n = normalize(n + vec3(-dx, 0.0, dz) * 0.9 * smoothstep(0.2, 0.6, edgeK(p)));
+    float h0 = H(p);
+    vec3 n = normalize(vec3(h0 - H(p + vec2(e, 0.0)), e, h0 - H(p + vec2(0.0, e))));
     vec3 V = normalize(cameraPosition - vW);
     float ht = texture2D(uHeight, hUV(p)).r;
     vec3 alb = texture2D(uColor, hUV(p)).rgb;
