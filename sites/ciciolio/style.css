@@ -269,7 +269,7 @@ section { position: relative; }
   .thermo__label { font-size: 8px; }
   .farina { height: 260vh; }
   .farina__logo { width: 86vw; }
-  .farina__title { font-size: 30px; }
+  .farina__title { font-size: 30px; margin-top: 18px; }
   .kw { font-size: 22vw; }
   .kw--1 { left: 5vw; top: 16vh; } .kw--2 { right: 5vw; top: 44vh; } .kw--3 { left: 10vw; bottom: 14vh; }
   .impasto { height: 380vh; }
@@ -282,7 +282,7 @@ section { position: relative; }
   }
   .impasto .stage { background: linear-gradient(#0c1511, #00241f 50%, #0c1511); }
   .impasto__video { top: 48%; }
-  .panino__video { top: 50%; width: 210vw; }
+  .panino__video { top: 55%; width: 232vw; }
   .finale__video { top: 33%; width: 220vw; }
   .forno__video { width: 240vw; }
   .impasto__intro { top: 12vh; }

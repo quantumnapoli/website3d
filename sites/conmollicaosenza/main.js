@@ -19,6 +19,7 @@ const win = (p, a, b, c, d) => seg(p, a, b) * (1 - seg(p, c, d));
 ScrollTrigger.config({ ignoreMobileResize: true });
 const lenis = smoothScroll();
 customCursor();
+addEventListener('pointermove', () => document.documentElement.classList.add('has-pointer'), { once: true });
 const hasGL = webglAvailable();
 if (!hasGL) noWebGLFallback();
 
@@ -232,6 +233,7 @@ function burstCrumbs() {
 
 /* camera fit */
 const fit = { S: 3.3, z: 7, feedZ0: 4.25, vh: 1 };
+const FH = isMobile ? 0.6 : 0.78; // altezza del frame-telefono rispetto al viewport
 function layout() {
   if (!stage) return;
   const { camera } = stage;
@@ -241,7 +243,7 @@ function layout() {
   fit.S = 3.3;
   fit.z = Math.max(fit.S / (frac * 2 * tan * aspect), 5.2);
   fit.vh = 2 * fit.z * tan;
-  fit.feedZ0 = (1.7778 / 0.78) / 2 / tan;
+  fit.feedZ0 = (1.7778 / FH) / 2 / tan;
   if (panino) panino.scale.setScalar(fit.S);
 }
 addEventListener('resize', layout);
@@ -274,13 +276,13 @@ function frame(t, dt, ptr) {
     });
     const mob = innerWidth / innerHeight < 0.8;
     const drop = H.drop;
-    panino.position.set(mix(0, mob ? 0.15 : 0.9, closeT), -fit.vh * (mob ? 0.04 : 0.09) + (1 - drop) * 3, 0);
+    panino.position.set(mix(0, mob ? 0 : 0.9, closeT), -fit.vh * (mob ? 0.04 : 0.09) + (1 - drop) * 3, 0);
     panino.rotation.set(
       mix(0.34, 0.16, openT) * (1 - closeT) + 0.04 + ptr.sy * -0.06,
       Math.sin(t * 0.45) * 0.07 * (1 - openT * 0.6) + ptr.sx * 0.22 * (1 - closeT) + (1 - drop) * -0.6,
       (1 - drop) * 0.25,
     );
-    panino.scale.setScalar(fit.S * mix(1, 1.18, closeT));
+    panino.scale.setScalar(fit.S * (mob ? mix(1, 0.78, openT) * (1 - closeT) + closeT * 0.95 : mix(1, 1.18, closeT)));
     camera.position.set(ptr.sx * 0.25, ptr.sy * 0.15 + 0.1, fit.z * (1 - 0.16 * openT * (1 - closeT)));
     camera.lookAt(0, -fit.vh * 0.04, 0);
     // piani di taglio allineati a ciascuna metà
@@ -308,8 +310,9 @@ function frame(t, dt, ptr) {
     const last = feedFrames[feedFrames.length - 1].mesh.position.z;
     const camZ = mix(fit.feedZ0, last + 1.6, eio(f) * 0.15 + f * 0.85);
     const sway = Math.sin(f * Math.PI * 4) * 0.18;
-    camera.position.set(sway + ptr.sx * 0.12, ptr.sy * 0.1, camZ);
-    camera.lookAt(sway * 0.4, 0, camZ - 5);
+    const off = isMobile ? 0 : -0.55 * seg(f, 0, 0.1);
+    camera.position.set(sway + off + ptr.sx * 0.12, ptr.sy * 0.1, camZ);
+    camera.lookAt(sway * 0.4 + off, 0, camZ - 5);
     feedFrames.forEach((fr, i) => {
       const dz = camZ - fr.mesh.position.z;
       fr.mesh.material.opacity = i === 0 && f < 0.02 ? 1 : clamp((dz - 0.35) / 0.9) * clamp((14 - dz) / 4);
@@ -526,7 +529,7 @@ function gastroRender(p) {
   });
   gCopy.style.opacity = 1 - seg(p, 0.8, 0.85);
   const m = eio(seg(p, 0.82, 0.97));
-  const hv = 11 * m, sv = `calc(${50 * m}vw - ${39 * 9 / 16 * m}vh)`;
+  const hv = ((1 - FH) / 2) * 100 * m, sv = `calc(${50 * m}vw - ${(FH * 50 * 9) / 16 * m}vh)`;
   gFrame.style.clipPath = `inset(${hv}vh ${sv} ${hv}vh ${sv} round ${28 * m}px)`;
   gFrame.style.opacity = p > 0.985 && hasGL && feedFrames.length ? '0' : '1';
   F.pre = p > 0.975;
@@ -667,7 +670,7 @@ async function buildFeed() {
     tex.anisotropy = 4;
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
     const sgn = i % 2 ? 1 : -1;
-    const x = i === 0 ? 0 : sgn * (isMobile ? 0.36 : 0.95);
+    const x = i === 0 ? 0 : isMobile ? sgn * 0.34 : -1.15 + sgn * 0.8;
     const y = i === 0 ? 0 : (((i * 37) % 5) - 2) * 0.07;
     const ry = i === 0 ? 0 : -sgn * 0.3;
     m.position.set(x, y, -i * 2.3);
