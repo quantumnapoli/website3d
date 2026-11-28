@@ -61,11 +61,15 @@
       "official": "https://conmollicaosenzashop.it/",
       "netlify": "conmollicaosenza-3d-concept",
       "siteId": "5f21735e-718b-4fef-817b-ec85192663d9",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://conmollicaosenza-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Panini · Napoli, Milano, Roma e altre città",
+      "concept": "Mollica / Senza — una linea taglia il panino e il mondo in due",
+      "colors": {
+        "bg": "#1899f0",
+        "fg": "#ffffff",
+        "accent": "#ff4f19"
+      }
     },
     {
       "slug": "porcobrado",

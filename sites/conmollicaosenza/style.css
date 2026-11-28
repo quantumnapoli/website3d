@@ -84,7 +84,7 @@ main { z-index: auto; }
 
 .knife { position: absolute; top: 0; bottom: 0; left: calc(var(--split) * 1%); width: 4px; margin-left: -2px; background: var(--line); transform-origin: 50% 0; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
 .knife__glow { position: absolute; inset: 0 -14px; background: radial-gradient(closest-side, rgba(252,203,25,.7), rgba(252,203,25,0)); opacity: 0; }
-.knife__grip { position: absolute; left: 50%; bottom: 13vh; width: 54px; height: 54px; margin-left: -27px; display: grid; place-items: center; border-radius: 50%; background: var(--line); color: #000; font: 700 22px/1 var(--text); box-shadow: 0 0 0 3px #000, 6px 6px 0 #000; pointer-events: auto; cursor: ew-resize; touch-action: none; transition: scale .25s; }
+.knife__grip { position: absolute; left: 50%; bottom: 23vh; width: 54px; height: 54px; margin-left: -27px; display: grid; place-items: center; border-radius: 50%; background: var(--line); color: #000; font: 700 22px/1 var(--text); box-shadow: 0 0 0 3px #000, 6px 6px 0 #000; pointer-events: auto; cursor: ew-resize; touch-action: none; transition: scale .25s; }
 .knife__grip:hover { scale: 1.12; }
 
 .hero__copy { position: absolute; left: 0; right: 0; top: calc(var(--navh) + 2vh); display: grid; justify-items: center; text-align: center; padding: 0 var(--gutter); }
