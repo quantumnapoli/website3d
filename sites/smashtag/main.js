@@ -292,11 +292,16 @@ function buildGrain() {
   const gl = c.getContext('webgl', { premultipliedAlpha: false, antialias: false });
   if (!gl) { c.remove(); return null; }
   const vs = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv=p*.5+.5; gl_Position=vec4(p,0.,1.); }';
-  const fs = `precision mediump float; varying vec2 vUv; uniform float uF, uAmt, uScr, uDust, uFlick; uniform vec2 uRes;
-    float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+  const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    varying vec2 vUv; uniform float uF, uAmt, uScr, uDust, uFlick; uniform vec2 uRes;
+    float h(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
     void main(){
       vec2 px=floor(vUv*uRes);
-      float g=h(px+uF*vec2(17.13,31.7))-.5;
+      float g=h(px+vec2(mod(uF*17.,251.),mod(uF*31.,241.)))-.5;
       float v=.5+g*.42*uAmt;
       // graffi verticali
       for(int i=0;i<3;i++){
@@ -441,7 +446,7 @@ void main(){
 }`;
 
 function videoTexture(v) {
-  const tex = new THREE.Texture(v);
+  const tex = new THREE.VideoTexture(v);
   tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   tex.colorSpace = THREE.NoColorSpace;
   const mark = () => { if (v.readyState >= 2) tex.needsUpdate = true; };

@@ -559,7 +559,7 @@ function buildGL() {
   scene.environment = env;
 
   scene.add(new THREE.AmbientLight(0x3a1a10, 0.7));
-  const key = new THREE.DirectionalLight(0xffb27a, 2.6); key.position.set(-4, 6, 4); scene.add(key);
+  const key = new THREE.DirectionalLight(0xffb27a, 2.1); key.position.set(-4, 6, 4); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff2a10, 3.2); rim.position.set(3, 3, -6); scene.add(rim);
   const heat = new THREE.PointLight(0xff5a1a, 1.5, 7, 2); heat.position.set(0, 0.5, 0); scene.add(heat);
   const topL = new THREE.DirectionalLight(0xfff0dc, 0); topL.position.set(0.5, 10, 1.5); scene.add(topL);
@@ -629,13 +629,13 @@ function buildGL() {
         vec4 crC = texture2D(uCrustMap, vPl * (0.4 / uR) + .5);
         float rr = clamp(length(vPl) / uR, 0., 1.);
         float nz = fbm(vPl * 2.3 + 3.);
-        float brown = smoothstep(0., .18, uCrust * 1.55 - (1. - rr) - nz * .35);
-        vec3 crust = mix(vec3(.24, .11, .05), crC.rgb * 1.12, crC.a);
+        float brown = smoothstep(0., .22, uCrust * 1.7 - (1. - rr) * .9 - nz * .3);
+        vec3 crust = mix(vec3(.16, .07, .03), crC.rgb * .82, crC.a);
         diffuseColor.rgb *= mix(rawC.rgb, crust, brown);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += vec3(1., .3, .04) * uSear * pow(rr, 9.) * (.3 + .7 * nz);`);
   };
-  const meat = new THREE.Mesh(sg, meatMat);
+  const meat = new THREE.Mesh(sg, meatMat); window.__dbg = { renderer, meatMat, MU };
   meat.morphTargetInfluences = [0];
   const pivot = new THREE.Group(); // per il flip
   pivot.position.y = 0.1; meat.position.y = -0.1;
@@ -747,6 +747,7 @@ function buildGL() {
 
   /* ---------- per frame ---------- */
   const sm = { anat: 0, hero: 0, smash: 0, fin: 0 };
+  let lastNow = performance.now();
   const bg = new THREE.Color();
   let worldOnly = false;
   const camT = new THREE.Vector3(), lookT = new THREE.Vector3(), look = new THREE.Vector3(0, 0.6, 0);
@@ -755,7 +756,9 @@ function buildGL() {
     U.uShockT.value += dt;
     U.uOff.value.set(S.shake.x, S.shake.y);
     screenBursts.forEach((b) => b.tick(dt)); worldBursts.forEach((b) => b.tick(dt));
-    ['hero', 'smash', 'fin', 'anat'].forEach((k) => { sm[k] += (S[k] - sm[k]) * 0.14; });
+    const now = performance.now(); const rdt = Math.min(0.5, (now - lastNow) / 1000); lastNow = now;
+    const kk = 1 - Math.exp(-rdt * 9);
+    ['hero', 'smash', 'fin', 'anat'].forEach((k) => { sm[k] += (S[k] - sm[k]) * kk; });
 
     // visibilità globale del canvas
     const finOn = $('#finale').getBoundingClientRect().top < innerHeight;
@@ -770,10 +773,10 @@ function buildGL() {
     U.uTex.value = inFinale ? tex.finale : inSmash ? tex.smash : tex.hero;
 
     // scrub video
-    vHero.setP(sm.hero); vHero.tick();
-    vSmash.set(smashTime(clamp(S.smash))); vSmash.tick(0.35);
-    vFinale.setP(S.fin * 0.95 + 0.02); vFinale.tick();
-    vCheese.setP(S.fus); vCheese.tick();
+    vHero.setP(sm.hero); vHero.tick(kk * 2.5);
+    vSmash.set(smashTime(clamp(S.smash))); vSmash.tick(Math.min(1, kk * 3));
+    vFinale.setP(S.fin * 0.95 + 0.02); vFinale.tick(Math.min(1, kk * 2.5));
+    vCheese.setP(S.fus); vCheese.tick(Math.min(1, kk * 2.5));
 
     // look del video
     if (!inFinale) {
@@ -810,10 +813,10 @@ function buildGL() {
       const over = Math.sin(range(p, 0.305, 0.34) * Math.PI) * 0.05;
       meat.morphTargetInfluences[0] = clamp(sq + over, 0, 1.06);
       MU.uCrust.value = sstep(p, 0.4, 0.7);
-      MU.uSear.value = sstep(p, 0.31, 0.36) * (1 - sstep(p, 0.7, 0.85)) * 0.9;
+      MU.uSear.value = sstep(p, 0.31, 0.36) * (1 - sstep(p, 0.6, 0.8)) * 0.55;
       sizzleMat.uniforms.uOn.value = reducedMotion ? 0 : sstep(p, 0.32, 0.38) * (1 - sstep(p, 0.7, 0.74)) + sstep(p, 0.84, 0.88) * 0.6;
       heat.intensity = 1.2 + sstep(p, 0.3, 0.34) * 3 * (1 - sstep(p, 0.6, 0.95) * 0.6);
-      topL.intensity = sstep(p, 0.4, 0.7) * 1.6 + sstep(p, 0.86, 0.95) * 1.6;
+      topL.intensity = sstep(p, 0.4, 0.7) * 0.9 + sstep(p, 0.86, 0.95) * 0.9;
       rim.intensity = 3.2 * (1 - sstep(p, 0.88, 0.95) * 0.7);
       // flip
       const fl = range(p, 0.72, 0.835);
@@ -855,7 +858,7 @@ function buildGL() {
       camT.x += ptr.sx * 0.35 * (1 - top); camT.y += ptr.sy * 0.2 * (1 - top);
       camT.x += S.shake.x * 18; camT.y += S.shake.y * 18;
       camera.position.copy(camT);
-      look.lerp(lookT, 0.2);
+      look.lerp(lookT, Math.min(1, kk * 1.6));
       camera.lookAt(look);
     } else {
       camera.position.set(0, 2.6, 7.5); camera.lookAt(0, 0.6, 0);

@@ -55,5 +55,5 @@ Video `magi_2` (1080p, audio off): stamp 6 s (k01→k02) · leonardo 6 s (k03→
 ## Fallback
 
 - `prefers-reduced-motion`: niente smooth scroll, video fermi sul poster, intro e "slam" ridotti a dissolvenze brevi.
-- Senza WebGL (`.no-webgl`): canvas nascosto, foto incartata in hero e finale, cartocci sostituiti dal video.
-- Mobile: camera arretrata in base all'aspect, video Leonardo in `contain`, line-up a pannelli verticali impilati, meno cartocci.
+- Senza WebGL (`.no-webgl`): canvas nascosto, foto incartata in hero e burger morsicato nel finale; la scena patatine resta col solo video.
+- Mobile: camera arretrata in base all'aspect, video Leonardo ritagliato al centro senza etichette (ingredienti nella didascalia), nomi della line-up ridotti, meno cartocci.

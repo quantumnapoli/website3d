@@ -482,7 +482,7 @@ function heroIntro() {
 }
 {
   const tl = sectionTimeline('hero', 0.5);
-  tl.to('.hero__giant', { scale: 1.16, yPercent: -4, duration: 0.5, ease: 'power1.inOut' }, 0.08)
+  tl.to('.hero__giant', { scale: 1.07, yPercent: -6, duration: 0.5, ease: 'power1.inOut' }, 0.08)
     .to('.hero__keep', { yPercent: -40, duration: 0.5 }, 0.08)
     .to('.hero__my', { yPercent: 40, duration: 0.5 }, 0.08)
     .to('.hero__hint', { autoAlpha: 0, duration: 0.06 }, 0.03)

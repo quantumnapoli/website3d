@@ -132,9 +132,18 @@ const TERRAIN_FRAG = /* glsl */`
     vec2 p = vP;
     float e = 0.025;
     vec3 n = normalize(vec3(H(p - vec2(e, 0.0)) - H(p + vec2(e, 0.0)), 2.0 * e, H(p - vec2(0.0, e)) - H(p + vec2(0.0, e))));
+    vec2 uvd = hUV(p) * 5.3 + 0.37; float ed = 0.0025;
+    float dx = texture2D(uHeight, uvd + vec2(ed, 0.0)).r - texture2D(uHeight, uvd - vec2(ed, 0.0)).r;
+    float dz = texture2D(uHeight, uvd + vec2(0.0, ed)).r - texture2D(uHeight, uvd - vec2(0.0, ed)).r;
+    n = normalize(n + vec3(-dx, 0.0, dz) * 0.9 * smoothstep(0.2, 0.6, edgeK(p)));
     vec3 V = normalize(cameraPosition - vW);
     float ht = texture2D(uHeight, hUV(p)).r;
     vec3 alb = texture2D(uColor, hUV(p)).rgb;
+    // dettaglio ravvicinato: stessa crosta a frequenza più alta (micro-struttura e bolle)
+    vec3 det = texture2D(uColor, hUV(p) * 5.3 + 0.37).rgb;
+    float dl = dot(det, vec3(0.3, 0.59, 0.11));
+    float near = 1.0 - smoothstep(1.5, 7.0, length(vW - cameraPosition));
+    alb *= mix(1.0, clamp(dl / 0.62, 0.55, 1.35), 0.55 * near + 0.15);
     float edge = edgeK(p);
     alb = mix(alb * vec3(0.78, 0.55, 0.36), alb, smoothstep(0.0, 0.5, edge));
     vec3 L = normalize(uSunDir);
@@ -342,7 +351,7 @@ async function buildScene() {
   scene.add(sun);
   const salt = [];
   const crystalGeo = new THREE.OctahedronGeometry(1, 0);
-  const crystalMat = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: 0.12, metalness: 0.05, emissive: 0x3a2a20, transparent: true, opacity: 0.9, flatShading: true });
+  const crystalMat = new THREE.MeshStandardMaterial({ color: 0xfffaf2, roughness: 0.12, metalness: 0.05, emissive: 0x6a5a48, transparent: true, opacity: 0.85, flatShading: true });
   const COUNT = isMobile ? 260 : 700;
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e3 = new THREE.Euler(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
   [-1, 1].forEach((side) => {
@@ -350,7 +359,7 @@ async function buildScene() {
     for (let i = 0; i < COUNT; i++) {
       const x = side * (0.12 + Math.random() * (W / 2 - 1.6));
       const z = (Math.random() - 0.5) * (D - 3);
-      const s = 0.012 + Math.pow(Math.random(), 3) * 0.05;
+      const s = 0.005 + Math.pow(Math.random(), 4) * 0.024;
       v3.set(x, Hcpu(x, z) + s * 0.4, z);
       e3.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
       q.setFromEuler(e3);
@@ -423,7 +432,7 @@ async function buildScene() {
     for (let k = 0; k <= 4; k++) gmax = Math.max(gmax, Hcpu(x, z - k * 0.25));
     ground = lerp(ground, gmax, 0.12);
     const intro = easeIO(P.intro);
-    alt = 0.2 + 0.08 * Math.sin(f * 7 + t * 0.6) + (1 - intro) * 1.6;
+    alt = 0.27 + 0.08 * Math.sin(f * 7 + t * 0.6) + (1 - intro) * 1.6;
     outP.set(x, ground + alt, z);
     const zt = z - 4;
     const xt = Math.sin((f + 0.07) * 3.1 + 0.4) * 1.7 + pointer.x * 0.9;
@@ -477,7 +486,7 @@ async function buildScene() {
     pos.lerpVectors(A, reveal.pos, easeIO(r));
     tgt.lerpVectors(B, reveal.tgt, easeIO(r));
     let mood = r * 0.55;
-    let fog = lerp(0.13, 0.012, r);
+    let fog = lerp(0.085, 0.012, r);
     // ---- 02 taglio
     if (pC > 0.0005) {
       keyAt(pC, C, Dv);
@@ -582,10 +591,10 @@ ScrollTrigger.create({
     fornoSticky.style.background = press > 0 ? `rgba(254,248,238,${smooth(0.88, 0.9, p).toFixed(3)})` : 'transparent';
     scrubTo(fornoVideo, smooth(0.2, 0.88, p));
     fornoWords.forEach((el, i) => {
-      const a = 0.32 + i * 0.15;
-      const k = smooth(a, a + 0.08, p) * (1 - smooth(a + 0.2, a + 0.27, p));
+      const a = 0.3 + i * 0.17;
+      const k = smooth(a, a + 0.05, p) * (1 - smooth(a + 0.12, a + 0.16, p));
       el.style.opacity = k.toFixed(3);
-      squashTo(el, smooth(a, a + 0.22, p), { from: 62, to: 125, sy0: 1.6, sy1: 0.78 });
+      squashTo(el, smooth(a, a + 0.16, p), { from: 62, to: 125, sy0: 1.6, sy1: 0.78 });
     });
     fornoCap.style.opacity = (smooth(0.26, 0.32, p) * (1 - smooth(0.82, 0.88, p))).toFixed(3);
   },

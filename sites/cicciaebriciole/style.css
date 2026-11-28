@@ -255,7 +255,7 @@ figcaption { margin-top: 12px; font: 400 12px/1 var(--label); letter-spacing: .2
   .riv__line--b { padding-left: 0; }
   .riv__title { max-width: none; }
   .riv__stamp { margin: 3vh 0 0; }
-  .riv__quote { margin-top: 6vh; }
+  .riv__quote { margin: 5vh 0 0; padding-right: 16vw; }
   .ciccia { height: 260vh; }
   .ciccia__word { font-size: 52vw; }
   .ciccia__count { bottom: auto; top: 13vh; }
