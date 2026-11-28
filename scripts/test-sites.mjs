@@ -48,6 +48,7 @@ if (!args.remote) {
 
 const known = [{ slug: 'portfolio', url: registry.portfolio?.url, name: 'Portfolio' }, ...registry.sites];
 if (args.only && !known.some((s) => s.slug === args.only)) known.push({ slug: args.only });
+if (args.only && args.url) known.forEach((s) => { if (s.slug === args.only) s.url = args.url; });
 const entries = known
   .filter((s) => !args.only || s.slug === args.only)
   .filter((s) => args.remote ? !!s.url : existsSync(join(root, 'sites', s.slug, 'index.html')));

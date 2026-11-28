@@ -107,7 +107,7 @@ NODE_PATH=$(npm root -g) node scripts/test-sites.mjs --only=<slug> --remote    #
 Il test verifica: HTTP 200, WebGL, GSAP, ScrollTrigger con trigger attivi, nessun errore JS, nessuna
 risorsa 404, immagini non rotte, e salva screenshot desktop/mobile in `.test-output/<slug>/`.
 **Guarda gli screenshot** (Read sui PNG) e correggi ciò che non è all'altezza: canvas vuoto, testo
-sovrapposto, sezioni nere, layout mobile rotto. Il test remoto richiede che `url` sia in `sites.json`.
+sovrapposto, sezioni nere, layout mobile rotto. Per il test remoto passa `--url=https://<netlify>.netlify.app` (non modificare `sites.json`).
 
 ## 7. Deploy Netlify
 
