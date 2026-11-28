@@ -80,7 +80,7 @@ section { position: relative; }
 /* ---------- 2 · SMASH ---------- */
 .smash { height: 100vh; height: 100svh; overflow: hidden; }
 .smash__count { position: absolute; inset: 0; display: grid; place-items: center; z-index: 2; pointer-events: none; }
-.smash__count b { grid-area: 1 / 1; font: 700 clamp(160px, 34vw, 480px)/1 var(--display); color: transparent; -webkit-text-stroke: 2px var(--cream); opacity: 0; transform: scale(1.6); }
+.smash__count b { grid-area: 1 / 1; font: 700 clamp(160px, 34vw, 480px)/1 var(--display); color: rgba(240,217,163,.16); -webkit-text-stroke: 3px var(--cream); text-shadow: 0 0 60px rgba(255,120,30,.45); opacity: 0; transform: scale(1.6); }
 .smash__boom { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 3; text-align: center; font-size: clamp(110px, 25vw, 400px); letter-spacing: -.02em; color: var(--bolt); pointer-events: none; }
 .smash__boom span { display: inline-block; opacity: 0; text-shadow: .035em .035em 0 var(--fire), .07em .07em 0 var(--ink); }
 .smash__quote { position: absolute; left: var(--pad); bottom: 12vh; z-index: 3; max-width: 15ch; font: 700 clamp(30px, 4.4vw, 68px)/.98 var(--display); text-transform: uppercase; color: var(--white); text-shadow: 0 4px 30px rgba(0,0,0,.6); }
@@ -96,11 +96,10 @@ section { position: relative; }
 .anat__ch span { display: block; font: 700 clamp(70px, 9vw, 140px)/.8 var(--display); color: transparent; -webkit-text-stroke: 1.5px var(--bolt); margin-bottom: 10px; }
 .anat__ch h2 { font-size: clamp(44px, 5.4vw, 84px); color: var(--white); margin-bottom: 18px; text-shadow: 0 4px 24px rgba(0,0,0,.5); }
 .anat__ch p { font-size: clamp(15px, 1.15vw, 18px); line-height: 1.55; color: var(--cream); max-width: 34ch; text-shadow: 0 2px 16px rgba(0,0,0,.6); }
-.anat__ring { position: absolute; left: 50%; top: 56%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 3px solid var(--bolt); opacity: 0; z-index: 1; pointer-events: none; }
 
 /* ---------- 4 · FUSIONE ---------- */
 .fus { height: 100vh; height: 100svh; }
-.fus__stage { position: absolute; inset: 0; overflow: hidden; background: var(--ink); }
+.fus__stage { position: absolute; inset: 0; overflow: hidden; background: transparent; }
 .fus__mask { position: absolute; inset: 0; clip-path: circle(0% at 50% 55%); }
 .fus__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); }
 .fus__line { position: absolute; left: 0; right: 0; z-index: 2; text-align: center; font: 700 clamp(40px, 7.4vw, 124px)/.92 var(--display); text-transform: uppercase; color: var(--white); text-shadow: 0 6px 40px rgba(0,0,0,.55); pointer-events: none; padding: 0 var(--pad); }
@@ -118,7 +117,7 @@ section { position: relative; }
 .marq { overflow: hidden; white-space: nowrap; flex: none; }
 .marq__track { display: inline-block; font: 700 clamp(44px, 6.6vw, 104px)/1 var(--display); text-transform: uppercase; will-change: transform; }
 .marq--a .marq__track { color: var(--cream); }
-.marq--b .marq__track { color: transparent; -webkit-text-stroke: 1.5px var(--bolt); font-size: clamp(34px, 4.6vw, 72px); }
+.marq--b .marq__track { color: var(--ink); font-size: clamp(34px, 4.6vw, 72px); }
 .menu__rail { display: flex; align-items: center; gap: clamp(16px, 2.2vw, 34px); padding: 0 var(--pad); will-change: transform; flex: none; }
 .menu__intro { flex: none; width: min(460px, 84vw); }
 .menu__title { font-size: clamp(76px, 9vw, 150px); color: var(--white); text-shadow: .05em .05em 0 var(--ember); margin-bottom: 16px; }
@@ -183,7 +182,7 @@ section { position: relative; }
 /* ---------- 8 · FINALE ---------- */
 .fin { height: 100vh; height: 100svh; overflow: hidden; margin-top: -70px; }
 .fin__claim { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 2; text-align: center; font-size: clamp(50px, 9vw, 150px); color: var(--white); text-shadow: 0 6px 40px rgba(0,0,0,.5); padding: 0 var(--pad); pointer-events: none; }
-.fin__claim span { display: block; }
+.fin__claim > span { display: block; }
 .fin__l2 { color: var(--bolt); }
 .fin__claim .w { padding-bottom: .1em; }
 .fin__card { position: absolute; right: var(--pad); top: 50%; z-index: 3; width: min(440px, calc(100vw - 2 * var(--pad))); transform: translateY(-50%); background: rgba(11,7,6,.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(253,184,27,.35); border-radius: 26px; padding: 30px 30px 26px; opacity: 0; visibility: hidden; }

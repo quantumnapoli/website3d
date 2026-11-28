@@ -19,7 +19,7 @@
   --cursor: var(--red);
 }
 html { background: var(--ink); }
-body { background: var(--ink); color: var(--paper); font-family: var(--text); font-size: 17px; line-height: 1.5; }
+body { background: transparent; color: var(--paper); font-family: var(--text); font-size: 17px; line-height: 1.5; }
 ::selection { background: var(--red); color: #fff; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 2px; }
 .skip { position: fixed; left: 12px; top: -60px; z-index: 200; padding: 10px 14px; background: var(--red); color: #fff; font: 600 14px var(--text); text-decoration: none; }
@@ -111,23 +111,27 @@ main { z-index: 1; }
 /* ---------- 04 burger ---------- */
 .burger { position: relative; height: 460vh; }
 .burger__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
-.burger__kicker { position: absolute; left: var(--gutter); top: 14vh; margin: 0; font: 400 clamp(28px, 3.4vw, 56px)/1 var(--ital); font-style: italic; color: var(--paper); }
+.burger__kicker { position: absolute; right: var(--gutter); top: 30vh; text-align: right; margin: 0; font: 400 clamp(28px, 3.4vw, 56px)/1 var(--ital); font-style: italic; color: var(--paper); }
 .burger__kicker span { display: block; font: 400 clamp(46px, 7vw, 128px)/.9 var(--display); font-style: normal; text-transform: uppercase; color: var(--gold); letter-spacing: -.01em; }
 .burger__fallback { display: none; }
 .burger__labels { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; pointer-events: none; }
 .burger__labels li { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 12px; white-space: nowrap; font: 400 clamp(13px, 1.1vw, 17px)/1 var(--label); letter-spacing: .2em; text-transform: uppercase; color: var(--paper); opacity: 0; will-change: transform, opacity; }
 .burger__labels li::before { content: ''; width: var(--len, 90px); height: 1px; background: linear-gradient(90deg, var(--red), rgba(241,240,239,.7)); transform-origin: left; transform: scaleX(var(--draw, 1)); }
 .burger__labels li::after { content: ''; position: absolute; left: -4px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--red); }
-.burger__video { position: absolute; inset: 0; clip-path: circle(0% at 40% 50%); will-change: clip-path; }
+.burger__video { position: absolute; inset: 0; clip-path: circle(0% at 40% 50%); will-change: clip-path; background: #000; }
+.burger__video video { left: -16vw; width: 116vw; }
+.burger__video::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 75%); }
 .burger__head { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); width: min(34vw, 520px); }
 .burger__order { margin: 0 0 18px; font: 400 13px/1.3 var(--label); letter-spacing: .3em; text-transform: uppercase; color: var(--red); }
 .burger__title { margin: 0; font: 400 clamp(70px, 9.5vw, 172px)/.82 var(--display); letter-spacing: -.02em; }
+.burger__title > span { display: block; }
 .burger__title .c, .burger__title .w { will-change: transform; }
 .burger__quote { margin: 26px 0 0; font: 500 clamp(17px, 1.3vw, 21px)/1.5 var(--text); color: rgba(241,240,239,.88); }
 
 /* ---------- 05 ingredienti ---------- */
 .ingr { position: relative; padding: 22vh var(--gutter) 14vh; color: var(--ink); }
-.ingr__top { display: grid; grid-template-columns: 1.4fr 1fr; gap: 4vw; align-items: end; }
+.ingr__top { display: grid; grid-template-columns: 1fr; gap: 3vh; }
+.ingr__text { justify-self: end; max-width: 30ch; }
 .ingr__title { margin: 0; line-height: .82; }
 .ingr__big { display: block; font: 400 clamp(64px, 11vw, 200px)/.82 var(--display); letter-spacing: -.025em; }
 .ingr__fresh { display: inline-block; margin-top: 10px; padding: .08em .3em .12em; font: 400 clamp(30px, 4.2vw, 76px)/1 var(--label); text-transform: uppercase; color: #fff; background: var(--red); transform: rotate(-3deg); }
@@ -166,7 +170,8 @@ figcaption { margin-top: 12px; font: 400 12px/1 var(--label); letter-spacing: .2
 .chips { position: relative; height: 320vh; }
 .chips__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .chips__crack { position: absolute; inset: 0; background: var(--ink); clip-path: polygon(50% 0, 50% 0, 50% 100%, 50% 100%); will-change: clip-path; }
-.chips__crack::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, rgba(21,20,20,0) 35%, rgba(21,20,20,.7) 100%); }
+.chips__crack::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(21,20,20,0) 35%, rgba(21,20,20,.6) 100%), linear-gradient(180deg, rgba(21,20,20,0) 55%, rgba(21,20,20,.85) 100%); }
+.chips__card img { height: auto; }
 .chips__kicker { position: absolute; left: 0; right: 0; top: 22vh; margin: 0; text-align: center; font: 400 clamp(14px, 1.3vw, 20px)/1 var(--label); letter-spacing: .6em; text-transform: uppercase; color: var(--gold); opacity: 0; }
 .chips__word { position: absolute; left: 0; right: 0; top: 50%; margin: 0; display: flex; justify-content: center; transform: translateY(-50%); font: 400 clamp(72px, 16.5vw, 300px)/1 var(--display); letter-spacing: -.02em; color: var(--paper); pointer-events: none; }
 .chips__word span { display: inline-block; will-change: transform, opacity; text-shadow: 0 10px 40px rgba(0,0,0,.45); }
@@ -194,7 +199,7 @@ figcaption { margin-top: 12px; font: 400 12px/1 var(--label); letter-spacing: .2
 .firenze__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .firenze__year { display: none; position: absolute; inset: 0; margin: 0; place-items: center; font: 400 32vw/1 var(--display); color: rgba(21,20,20,.08); }
 .no-webgl .firenze__year { display: grid; }
-.firenze__title { position: absolute; left: var(--gutter); top: 15vh; margin: 0; display: flex; flex-direction: column; font: 400 clamp(64px, 11vw, 200px)/.8 var(--display); letter-spacing: -.025em; }
+.firenze__title { position: absolute; z-index: 2; left: var(--gutter); top: 15vh; margin: 0; display: flex; flex-direction: column; font: 400 clamp(64px, 11vw, 200px)/.8 var(--display); letter-spacing: -.025em; }
 .firenze__since { font: 400 clamp(22px, 3vw, 52px)/1.2 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--red); padding-left: .2em; }
 .firenze__ph { position: absolute; margin: 0; overflow: hidden; border-radius: 4px; box-shadow: 0 30px 60px rgba(21,20,20,.25); background: var(--paper-2); will-change: transform; }
 .firenze__ph img { width: 100%; height: 100%; object-fit: cover; }
@@ -228,7 +233,7 @@ figcaption { margin-top: 12px; font: 400 12px/1 var(--label); letter-spacing: .2
 .concept-note { background: var(--ink); color: var(--paper); }
 
 /* ---------- no WebGL / reduced ---------- */
-.no-webgl .burger__fallback { display: block; position: absolute; left: 4vw; top: 50%; width: 52vw; transform: translateY(-50%); border-radius: 6px; }
+.no-webgl .burger__fallback { display: block; position: absolute; left: 4vw; top: 50%; width: 52vw; height: auto; transform: translateY(-50%); border-radius: 6px; }
 .no-webgl .burger__labels { display: none; }
 
 /* ---------- mobile ---------- */
@@ -253,10 +258,12 @@ figcaption { margin-top: 12px; font: 400 12px/1 var(--label); letter-spacing: .2
   .ciccia__count { bottom: auto; top: 13vh; }
   .ciccia__copy { left: 16px; right: 16px; width: auto; bottom: 6vh; }
   .burger { height: 420vh; }
-  .burger__kicker { top: 11vh; left: 16px; }
+  .burger__kicker { top: 11vh; left: 16px; right: auto; text-align: left; }
   .burger__head { left: 16px; right: 16px; top: auto; bottom: 5vh; width: auto; transform: none; }
   .burger__title { font-size: 64px; }
-  .burger__title br { display: none; }
+  .burger__video video { left: 0; width: 100%; }
+  .burger__video::after { background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.75) 80%); }
+  .burger__title > span { display: inline; }
   .burger__quote { font-size: 15px; margin-top: 12px; }
   .burger__labels li { font-size: 10px; letter-spacing: .12em; gap: 6px; }
   .ingr { padding-top: 16vh; }

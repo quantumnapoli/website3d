@@ -167,7 +167,7 @@ gsap.timeline({ scrollTrigger: st('ciccia') })
   .to(['.ciccia__count', cP2, '.ciccia__word'], { autoAlpha: 0, duration: 0.06 }, 0.93);
 
 // 04 · burger: testi (le particelle sono nel render loop)
-const bTitle = splitText($('.burger__title'), 'chars');
+const bTitle = $$('.burger__title > span').flatMap((s) => splitText(s, 'chars'));
 gsap.set(['.burger__head'], { autoAlpha: 0 });
 gsap.timeline({ scrollTrigger: st('burger') })
   .fromTo('.burger__kicker', { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.06 }, 0.08)
@@ -349,7 +349,8 @@ async function textPixels(lines, { size = 260, lh = 0.92 } = {}) {
   }
   const H = maxY - minY, cy = (minY + maxY) / 2, cx = c.width / 2;
   const amp = (lines[1] && lines[1].startsWith('&')) ? (cx - widths[1] / 2 + ctx.measureText('& ').width) : -1;
-  return { px, H, cx, cy, W: c.width, amp, lineSplit: size * 0.86 + size * lh * 0.35, aspect: (c.width - size * 0.2) / H };
+  const lineOf = (y) => Math.min(lines.length - 1, Math.max(0, Math.floor((y - size * 0.86 - size * 0.1) / (size * lh)) + 1));
+  return { px, H, cx, cy, W: c.width, amp, lineOf, aspect: (c.width - size * 0.2) / H };
 }
 
 // immagine con alpha → pixel pieni + silhouette per riga (profondità da solido di rotazione)
@@ -413,8 +414,9 @@ async function buildBriciole() {
   let Hv = 10 * fovK, Wv = Hv * innerWidth / innerHeight;
 
   // ---- forme ----
+  const nameLines = isMobile ? ['Ciccia', '&', 'Briciole'] : ['Ciccia', '& Briciole'];
   const [name, y2015, burgerP, esplP, logoP] = await Promise.all([
-    textPixels(['Ciccia', '& Briciole'], { size: 260, lh: 0.9 }),
+    textPixels(nameLines, { size: 260, lh: isMobile ? 0.84 : 0.9 }),
     textPixels(['2015'], { size: 300 }),
     imagePixels('media/img/p-burger.webp'),
     imagePixels('media/img/p-esploso.webp'),
@@ -430,10 +432,10 @@ async function buildBriciole() {
     const j = ((Math.random() * npx) | 0) * 2;
     const x = name.px[j] + Math.random(), y = name.px[j + 1] + Math.random();
     o.x = (x - name.cx) / name.H; o.y = (name.cy - y) / name.H; o.z = rnd(-0.03, 0.03);
-    o.s = rnd(0.02, 0.058);
-    const line2 = y > name.lineSplit;
-    if (!line2) setCol(o, Math.random() < 0.9 ? pick(PAL.meat) : pick(PAL.gold));
-    else if (x < name.amp) setCol(o, pick([hex('#df3131'), hex('#ef4135'), hex('#e55c5e')]));
+    o.s = rnd(0.02, 0.058) * (isMobile ? 0.62 : 1);
+    const ln = nameLines[name.lineOf(y)];
+    if (ln === 'Ciccia') setCol(o, Math.random() < 0.9 ? pick(PAL.meat) : pick(PAL.gold));
+    else if (ln === '&' || x < name.amp) setCol(o, pick([hex('#df3131'), hex('#ef4135'), hex('#e55c5e')]));
     else setCol(o, Math.random() < 0.94 ? pick(PAL.gold) : pick(PAL.meat));
     o.sh = 1; o.k = o.x + gauss() * 0.05;
   });
@@ -555,7 +557,7 @@ async function buildBriciole() {
     X.burst = [0, 0, 1, 1];
     X.rain = [0, 0, 1, 1];
     const yS = Math.min(0.42 * Hv, 0.9 * Wv / y2015.aspect);
-    X.y2015 = [isMobile ? 0 : 0.08 * Wv, isMobile ? 0.02 * Hv : -0.02 * Hv, yS, yS];
+    X.y2015 = [isMobile ? 0 : 0.1 * Wv, isMobile ? 0.02 * Hv : -0.1 * Hv, yS, yS];
     // il logo di briciole coincide con il logo vero (misurato rispetto alla scena fissa del finale)
     const lg = $('.finale__logo').getBoundingClientRect();
     const stg = $('.finale__stage').getBoundingClientRect();
@@ -603,6 +605,8 @@ async function buildBriciole() {
   stage.intro = () => { if (!reducedMotion) gsap.to(intro, { t: 1, duration: 2.6, ease: 'power2.inOut' }); };
 
   let rot = 0;
+  let hasPtr = false;
+  addEventListener('pointermove', () => { hasPtr = true; }, { once: true, passive: true });
   stage.onFrame((time, dt, ptr) => {
     uniforms.uTime.value = time;
     const y = scrollY;
@@ -630,9 +634,9 @@ async function buildBriciole() {
     points.rotation.y = rot + (sB === S.BURGER || sB === S.ESPL ? ptr.sx * 0.18 : 0);
     points.rotation.x = (sB === S.BURGER || sB === S.ESPL) ? -ptr.sy * 0.08 : 0;
     // puntatore → spinge le briciole
-    uniforms.uPtr.value.set(ptr.x * Wv / 2, ptr.y * Hv / 2, 0);
+    if (hasPtr) uniforms.uPtr.value.set(ptr.x * Wv / 2, ptr.y * Hv / 2, 0);
     const pushT = (sA === S.NAME || sB === S.NAME || sB === S.TRAIL || sB === S.Y2015) ? 0.32 : (sB === S.BURGER ? 0.22 : 0.12);
-    uniforms.uPush.value += ((matchMedia('(pointer: fine)').matches ? pushT : 0) - uniforms.uPush.value) * 0.08;
+    uniforms.uPush.value += ((hasPtr ? pushT : 0) - uniforms.uPush.value) * 0.08;
     camera.position.x = ptr.sx * 0.18; camera.position.y = ptr.sy * 0.12; camera.lookAt(0, 0, 0);
 
     // didascalie (solo nel tratto del burger esploso)
