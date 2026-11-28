@@ -1,0 +1,143 @@
+import {
+  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
+  loadTexture, webglAvailable, noWebGLFallback, customCursor, particles, isMobile,
+} from './_shared/engine/core.js';
+
+const registry = await fetch('sites.json').then((r) => r.json()).catch(() => ({ sites: [] }));
+const sites = registry.sites || [];
+document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = sites.length || 11; });
+
+/* ---------- griglia progetti ---------- */
+const grid = document.getElementById('grid');
+sites.forEach((s, i) => {
+  const li = document.createElement('li');
+  li.className = 'card';
+  li.setAttribute('data-reveal', '');
+  const href = s.url || `../${s.slug}/`;
+  const c = s.colors || {};
+  li.innerHTML = `
+    <a href="${href}" target="_blank" rel="noopener">
+      <div class="card__media" style="background:${c.bg || '#1b1814'}">
+        ${s.thumb ? `<img src="thumbs/${s.thumb}" alt="${s.name}: anteprima del concept" loading="lazy">` : `<div class="card__swatch" style="color:${c.accent || '#fff'}">${s.name}</div>`}
+        ${s.preview ? `<video src="thumbs/${s.preview}" muted loop playsinline preload="none"></video>` : ''}
+      </div>
+      <div class="card__meta">
+        <div>
+          <h3>${s.name}</h3>
+          <p>${s.concept || s.category || ''}</p>
+          <span class="card__go">Apri il sito ↗</span>
+        </div>
+        <span class="card__num">${String(i + 1).padStart(2, '0')}</span>
+      </div>
+    </a>`;
+  const v = li.querySelector('video');
+  if (v) {
+    li.addEventListener('mouseenter', () => { v.preload = 'auto'; v.play().catch(() => {}); });
+    li.addEventListener('mouseleave', () => v.pause());
+  }
+  grid.appendChild(li);
+});
+
+smoothScroll();
+customCursor();
+autoReveal();
+
+/* ---------- tunnel 3D ---------- */
+const pending = [];
+if (!webglAvailable()) {
+  noWebGLFallback();
+} else {
+  const stage = createStage({ fov: 40, cameraPosition: [0, 0, 6], exposure: 1.05 });
+  const { scene, camera } = stage;
+  scene.fog = new THREE.Fog(0x0d0b09, 6, 30);
+
+  const list = sites.length ? sites : Array.from({ length: 11 }, (_, i) => ({ name: `Concept ${i + 1}`, colors: {} }));
+  const pts = [];
+  const N = list.length;
+  for (let i = 0; i <= N + 1; i++) {
+    const a = i * 1.15;
+    pts.push(new THREE.Vector3(Math.sin(a) * 2.2, Math.cos(a * 0.7) * 1.1, -i * 7));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+
+  const cards = [];
+  const geo = new THREE.PlaneGeometry(3.2, 4, 1, 1);
+  list.forEach((s, i) => {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color((s.colors && s.colors.bg) || '#2a241d'), transparent: true, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(geo, mat);
+    const t = (i + 1) / (N + 1);
+    const p = curve.getPointAt(t);
+    const off = (i % 2 ? 1 : -1) * (isMobile ? 0.6 : 1.8);
+    m.position.set(p.x + off, p.y, p.z);
+    m.rotation.y = -off * 0.18;
+    m.userData = { site: s, t };
+    scene.add(m);
+    cards.push(m);
+    if (s.thumb) pending.push(loadTexture(`thumbs/${s.thumb}`).then((tex) => { if (tex) { mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; } }));
+    else {
+      // card tipografica col nome del brand
+      const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = (s.colors && s.colors.bg) || '#2a241d'; ctx.fillRect(0, 0, 512, 640);
+      ctx.fillStyle = (s.colors && s.colors.accent) || '#f4efe6';
+      ctx.font = '400 72px "Instrument Serif", serif'; ctx.textAlign = 'center';
+      ctx.fillText(s.name, 256, 330);
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      mat.map = tex; mat.color.set(0xffffff);
+    }
+  });
+
+  const dust = particles({ count: isMobile ? 500 : 1200, spread: [16, 10, N * 8], size: 0.04, color: 0xf4efe6, opacity: 0.5 });
+  dust.position.z = -N * 3.5;
+  scene.add(dust);
+
+  const hudIdx = document.querySelector('.tunnel__idx');
+  const hudName = document.querySelector('.tunnel__name');
+  const hudCat = document.querySelector('.tunnel__cat');
+  const state = { p: 0 };
+  gsap.to(state, { p: 1, ease: 'none', scrollTrigger: { trigger: '#tunnel', start: 'top bottom', end: 'bottom top', scrub: 1.4 } });
+
+  let current = -1;
+  const look = new THREE.Vector3();
+  stage.onFrame((time, dt, ptr) => {
+    const t = THREE.MathUtils.clamp(state.p, 0, 0.999);
+    const pos = curve.getPointAt(t);
+    curve.getPointAt(Math.min(t + 0.02, 1), look);
+    camera.position.set(pos.x + ptr.sx * 0.4, pos.y + ptr.sy * 0.3, pos.z + 5);
+    camera.lookAt(look.x, look.y, look.z);
+    // card più vicina = progetto attivo
+    let best = 0, bd = Infinity;
+    cards.forEach((c, i) => {
+      const d = Math.abs(c.userData.t - t);
+      if (d < bd) { bd = d; best = i; }
+      c.position.y += Math.sin(time * 0.8 + i) * 0.0015;
+      const near = THREE.MathUtils.clamp(1 - Math.abs(c.position.z - camera.position.z + 5) / 12, 0, 1);
+      c.material.opacity = 0.25 + near * 0.75;
+    });
+    if (best !== current) {
+      current = best;
+      const s = cards[best].userData.site;
+      hudIdx.textContent = String(best + 1).padStart(2, '0');
+      hudName.textContent = s.name;
+      hudCat.textContent = s.category || '';
+      gsap.fromTo([hudName, hudCat], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.05 });
+    }
+    dust.rotation.z = time * 0.01;
+  });
+
+  // click sulle card 3D
+  const ray = new THREE.Raycaster();
+  window.addEventListener('click', (e) => {
+    const r = document.getElementById('tunnel').getBoundingClientRect();
+    if (r.top > 0 || r.bottom < innerHeight) return;
+    ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
+    const hit = ray.intersectObjects(cards)[0];
+    if (hit && hit.object.userData.site.url) window.open(hit.object.userData.site.url, '_blank', 'noopener');
+  });
+
+  // il canvas sfuma quando si arriva alla griglia
+  gsap.to('#gl', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#works', start: 'top bottom', end: 'top 40%', scrub: true } });
+  gsap.from('#gl', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#tunnel', start: 'top bottom', end: 'top 50%', scrub: true } });
+}
+
+boot(pending);

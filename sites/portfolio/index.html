@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Website3D — Cinematic Food Concepts</title>
+  <meta name="description" content="Undici concept di siti cinematici 3D per brand food: Three.js, GSAP ScrollTrigger e media generati con AI.">
+  <meta property="og:title" content="Website3D — Cinematic Food Concepts">
+  <meta property="og:description" content="Undici siti dimostrativi 3D per brand food, sincronizzati allo scroll.">
+  <meta property="og:image" content="og.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='26' fill='%23f4efe6'/><circle cx='32' cy='32' r='10' fill='%23ff5a1f'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-portfolio="true">
+  <div class="loader"><div class="loader__inner"><span>Website3D</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="top__logo" href="#intro">Website<b>3D</b></a>
+    <nav class="top__nav"><a href="#works">Progetti</a><a href="#method">Metodo</a></nav>
+  </header>
+
+  <main>
+    <section class="intro" id="intro">
+      <p class="eyebrow" data-reveal>Portfolio · <span data-count>11</span> concept food</p>
+      <h1 class="intro__title"><span data-split>Brand che</span> <em data-split>si mangiano</em> <span data-split>con gli occhi.</span></h1>
+      <p class="intro__lead" data-reveal>Siti cinematici 3D costruiti con Three.js, GSAP e ScrollTrigger. Ogni pagina ha una regia sua, sincronizzata allo scroll, con immagini e video generati con AI.</p>
+      <div class="intro__scroll" data-reveal><span></span>Scorri</div>
+    </section>
+
+    <!-- tunnel 3D: le card viaggiano verso la camera mentre si scorre -->
+    <section class="tunnel webgl-only" id="tunnel" aria-hidden="true">
+      <div class="tunnel__hud">
+        <span class="tunnel__idx">01</span>
+        <span class="tunnel__name">—</span>
+        <span class="tunnel__cat">—</span>
+      </div>
+    </section>
+
+    <section class="works" id="works">
+      <div class="works__head">
+        <h2 data-split="words">Tutti i progetti</h2>
+        <p data-reveal>Apri un concept: ogni sito è pubblicato su un URL Netlify indipendente.</p>
+      </div>
+      <ol class="grid" id="grid"></ol>
+    </section>
+
+    <section class="method" id="method">
+      <h2 data-split="words">Il metodo</h2>
+      <div class="method__cols">
+        <div data-reveal><span>01</span><h3>Identità</h3><p>Palette, tipografia e tono di voce partono dal brand reale, reinterpretati in chiave cinematica.</p></div>
+        <div data-reveal><span>02</span><h3>Regia</h3><p>Ogni sito ha un concept e una scena Three.js propria: la camera segue lo scroll come un piano sequenza.</p></div>
+        <div data-reveal><span>03</span><h3>Media AI</h3><p>Immagini e clip generati con Higgsfield, ottimizzati per il web e sincronizzati con le animazioni GSAP.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Website3D · concept dimostrativi a scopo di portfolio. I marchi citati appartengono ai rispettivi titolari; i progetti non sono affiliati né approvati dai brand.</p>
+  </footer>
+</body>
+</html>
