@@ -1,0 +1,55 @@
+# {{BRAND}} — {{CONCEPT_TITLE}}
+
+> Copia questo file in `sites/<slug>/README.md` e compilalo. È la base di tutto il lavoro sul sito.
+> Valgono sempre anche `docs/PROMPT-BASE.md` (livello di qualità) e `docs/BRIEF.md` (regole operative).
+
+## Prompt del progetto
+
+<!-- Incolla qui, testuale, il prompt del committente. Non riassumerlo e non modificarlo. -->
+
+## Dati del progetto
+
+- **Brand**:
+- **Settore** (`sector` in `sites.json`):
+- **Sito ufficiale**:
+- **Pubblico / obiettivo**:
+- **Materiali forniti** (logo, foto, testi, font, palette): percorso in `raw/<slug>/` o `sites/<slug>/media/`
+- **Informazioni verificate** (solo ciò che risulta da fonti ufficiali o dal committente):
+
+## Concept
+
+- **Idea portante**:
+- **Prodotto eroe** (protagonista 3D / video):
+- **Processo raccontato dallo scroll**:
+- **Particelle**:
+- **Morphing / trasformazione**:
+- **Palette e font**:
+
+## Storyboard
+
+| # | Scena | Scroll | 3D / video | Tipografia | Transizione |
+|---|---|---|---|---|---|
+| 1 | Hero | | | | |
+
+## Checklist (da `docs/PROMPT-BASE.md`)
+
+- [ ] Video di background fotorealistico, scroll-driven
+- [ ] Scena Three.js narrativa con camera movement
+- [ ] Parallax multilivello (≥ 3 piani)
+- [ ] Morphing
+- [ ] Transizioni non banali tra le scene
+- [ ] Reveal tipografici
+- [ ] Almeno una sezione pinned
+- [ ] Illuminazione dinamica e profondità
+- [ ] Effetti particellari
+- [ ] Microinterazioni (cursore, hover, puntatore)
+- [ ] 60 FPS desktop, fallback mobile e senza WebGL
+- [ ] Caricamento ottimizzato e pesi entro i limiti
+- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+
+## Stato e note
+
+- Stato:
+- URL:
+- Autovalutazione:

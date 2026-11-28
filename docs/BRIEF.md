@@ -1,11 +1,13 @@
-# Brief di produzione — Cinematic Food Experience Lab
+# Brief di produzione — Website3D
 
-Documento operativo per chi realizza un sito della collezione (persona o agente).
-Leggerlo tutto prima di iniziare. Il concept del singolo brand è in `docs/CONCEPTS.md`.
+Documento operativo per chi realizza un sito (persona o agente), di qualunque settore.
+Leggerlo tutto prima di iniziare, dopo `docs/PROMPT-BASE.md` (livello di qualità richiesto).
+Il prompt e il concept del singolo progetto sono in `sites/<slug>/README.md`
+(per la prima collezione burger/panini anche in `docs/CONCEPTS.md`).
 
 ## 1. Obiettivo
 
-Ogni sito è un'**esperienza cinematica 3D guidata dallo scroll** che reinterpreta il sito di un brand food reale.
+Ogni sito è un'**esperienza cinematica 3D guidata dallo scroll** che reinterpreta il sito di un brand reale (di qualsiasi settore).
 Livello atteso: progetto da Awwwards Site of the Day, non una landing con qualche animazione.
 Lo scroll è la macchina da presa: il visitatore attraversa una sequenza, non legge una pagina.
 
@@ -60,7 +62,7 @@ Obbligatori in ogni sito:
 6. Microinterazioni (hover, cursore, parallax col puntatore).
 7. Transizioni tra scene (non semplici fade: wipe, maschere, morph, cambi di colore pieno, zoom-through).
 8. Finale con CTA verso il sito ufficiale + `concept-note`.
-9. Struttura narrativa indicativa: Reveal → Product → Ingredients → Brand → Experience → Finale.
+9. Struttura narrativa indicativa: Reveal → Prodotto → Materia/Processo → Brand → Esperienza → Finale.
    Il concept può cambiarla.
 
 Qualità tecnica:
@@ -92,9 +94,9 @@ Flusso consigliato:
 5. Obbligatori per il portfolio: `media/thumb.jpg` (4:5, ~900×1125) e `media/preview.mp4` (clip
    breve, il nome `preview` la riduce a 720px).
 
-Prompt: macro food photography, luce professionale (key + rim), profondità di campo ridotta,
+Prompt: fotografia macro/product del settore (food, caffè, tessuti, materiali…), luce professionale (key + rim), profondità di campo ridotta,
 movimenti di camera lenti e motivati (dolly-in, orbit, crane), nessun testo nell'immagine, nessun logo,
-nessuna persona riconoscibile. Il prodotto deve somigliare a quello reale (pane, salse, ingredienti).
+nessuna persona riconoscibile. Il prodotto deve somigliare a quello reale (forme, materiali, colori, dettagli).
 Budget indicativo per sito: 8-14 immagini + 3-4 video, massimo ~150 crediti.
 
 ## 6. Test

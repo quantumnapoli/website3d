@@ -1,7 +1,16 @@
 # website3d
 
-Monorepo con 11 siti dimostrativi cinematici 3D per brand food, più una homepage portfolio.
+Monorepo per generare **siti cinematici 3D** (scroll storytelling, video scroll-driven, Three.js, GSAP)
+per brand di qualsiasi settore: paninoteche, torrefazioni, produttori di materassi, hotel, studi professionali…
 Ogni sito è una cartella autonoma in `sites/<slug>/`, pubblicata su un progetto Netlify separato.
+La prima collezione contiene 11 concept per brand di burger e panini, più una homepage portfolio.
+
+## Da dove partire
+
+- **[`docs/PROMPT-BASE.md`](docs/PROMPT-BASE.md)**: il prompt master che vale per tutti i siti, tradotto in requisiti.
+- **`sites/<slug>/README.md`**: il prompt del singolo progetto (modello in [`sites/_template/README.md`](sites/_template/README.md)).
+- **[`docs/BRIEF.md`](docs/BRIEF.md)**: regole operative, asset, test, deploy.
+- **[`CLAUDE.md`](CLAUDE.md)**: istruzioni per l'agente che lavora nella repo.
 
 ## Stack
 
@@ -18,16 +27,19 @@ shared/                 motore condiviso (fonte unica)
   engine/core.js        stage Three.js, smooth scroll, reveal, scrub video, loader
   engine/base.css       reset, loader, split text, cursore, nota concept
   vendor/               three, gsap, ScrollTrigger, lenis
+  gsap/                 libreria di effetti GSAP pronti (in arrivo)
 sites/
   portfolio/            homepage che raccoglie tutti i siti (legge sites.json)
+  _template/            punto di partenza per un nuovo sito (README.md con il modello del prompt di progetto)
   <slug>/               un sito per brand
+    README.md           prompt e dati del progetto: la base del sito
     index.html  style.css  main.js  netlify.toml
     media/              immagini/video Higgsfield (thumb.jpg + preview.mp4 per il portfolio)
     _shared/            copia generata di shared/ (non modificare a mano)
 scripts/
   sync-shared.mjs       copia shared/ in ogni sito e aggiorna il portfolio
   test-sites.mjs        test Playwright: WebGL, GSAP, ScrollTrigger, errori JS, media, screenshot
-sites.json              registro dei siti (nome, concept, colori, URL Netlify)
+sites.json              registro dei siti (nome, settore, concept, colori, URL Netlify)
 ```
 
 ## Comandi

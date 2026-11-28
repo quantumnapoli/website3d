@@ -1,0 +1,39 @@
+# website3d — fabbrica di siti cinematici 3D
+
+Questa repo serve a **generare siti web cinematici 3D** (scroll storytelling, video scroll-driven, Three.js, GSAP)
+per brand di **qualsiasi settore**: paninoteche, torrefazioni, produttori di materassi, hotel, studi professionali, …
+Il settore e il brand non sono noti finché il committente non passa il progetto: non dare per scontato il food.
+
+## Leggere prima di tutto
+
+1. `docs/PROMPT-BASE.md`: il prompt master che vale per **ogni** sito e la sua traduzione in requisiti verificabili.
+2. `sites/<slug>/README.md`: il prompt e i dati del singolo progetto (è la base di tutto per quel sito).
+3. `docs/BRIEF.md`: regole operative (brand, stack, asset Higgsfield, test, deploy, autovalutazione).
+
+Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
+
+## Come nasce un nuovo sito
+
+1. Il committente passa un prompt di progetto (brand, settore, contenuti, eventuali materiali).
+2. Si crea `sites/<slug>/` copiando `sites/_template/` (slug minuscolo, senza spazi).
+3. Si scrive `sites/<slug>/README.md` partendo da `sites/_template/README.md`: il prompt del committente va
+   riportato **testuale**, poi si compilano brand, settore, concept e checklist.
+4. Si aggiunge il sito a `sites.json` con il campo `sector` (es. `"food"`, `"coffee"`, `"home"`, …).
+5. `node scripts/sync-shared.mjs <slug>` copia il motore condiviso in `sites/<slug>/_shared/`.
+6. Si sviluppa, si testa (`scripts/test-sites.mjs`, `scripts/shots.mjs`), si guarda ogni screenshot, si autovaluta.
+
+## Struttura
+
+- `shared/engine/`: motore condiviso (stage Three.js, smooth scroll Lenis, reveal, scrub video, loader). Fonte unica.
+- `shared/vendor/`: Three.js, GSAP, ScrollTrigger, Lenis.
+- `shared/gsap/`: libreria di effetti GSAP pronti, fornita dal committente (in arrivo).
+- `sites/<slug>/_shared/`: copia generata di `shared/`, non modificarla a mano.
+- `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
+- `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
+
+## Regole fisse
+
+- Nessun dato del brand inventato (prodotti, prezzi, premi, indirizzi, slogan): solo informazioni verificabili o fornite.
+- HTML/CSS/JS statici, nessun build step: ogni `sites/<slug>/` è pubblicabile da sola su Netlify.
+- Non modificare cartelle di altri siti né `_shared/` a mano.
+- Testi e commenti in italiano.
