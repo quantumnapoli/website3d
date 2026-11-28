@@ -117,6 +117,26 @@ if (!webglAvailable()) {
   dust.position.z = -N * 3.5;
   scene.add(dust);
 
+  /* hero: anello 3D delle 11 esperienze, agganciato alla camera */
+  scene.add(camera);
+  const ring = new THREE.Group();
+  const ringR = isMobile ? 2.3 : 3.1;
+  const ringGeo = new THREE.PlaneGeometry(1.5, 1.875);
+  list.forEach((s, i) => {
+    const a = (i / list.length) * Math.PI * 2;
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color((s.colors && s.colors.bg) || '#2a241d'), transparent: true, side: THREE.DoubleSide, depthWrite: false });
+    const m = new THREE.Mesh(ringGeo, mat);
+    m.position.set(Math.sin(a) * ringR, 0, Math.cos(a) * ringR);
+    m.rotation.y = a;
+    ring.add(m);
+    if (s.thumb) pending.push(loadTexture(`thumbs/${s.thumb}`).then((tex) => { if (tex) { mat.map = tex; mat.color.set(0xffffff); mat.needsUpdate = true; } }));
+  });
+  ring.position.set(isMobile ? 0 : 4.1, isMobile ? -3.5 : -0.4, -11.5);
+  ring.rotation.x = 0.12;
+  camera.add(ring);
+  const heroState = { o: 1 };
+  gsap.to(heroState, { o: 0, ease: 'none', scrollTrigger: { trigger: '#intro', start: 'top top', end: 'bottom 20%', scrub: true } });
+
   const hudIdx = document.querySelector('.tunnel__idx');
   const hudName = document.querySelector('.tunnel__name');
   const hudCat = document.querySelector('.tunnel__cat');
@@ -131,6 +151,11 @@ if (!webglAvailable()) {
     curve.getPointAt(Math.min(t + 0.02, 1), look);
     camera.position.set(pos.x + ptr.sx * 0.4, pos.y + ptr.sy * 0.3, pos.z + 5);
     camera.lookAt(look.x, look.y, look.z);
+    // anello della hero
+    ring.visible = heroState.o > 0.01;
+    ring.rotation.y = time * 0.18 + ptr.sx * 0.6;
+    ring.rotation.x = 0.12 - ptr.sy * 0.15;
+    ring.children.forEach((m) => { m.material.opacity = heroState.o; });
     // card più vicina = progetto attivo
     let best = 0, bd = Infinity;
     cards.forEach((c, i) => {
@@ -138,7 +163,7 @@ if (!webglAvailable()) {
       if (d < bd) { bd = d; best = i; }
       c.position.y += Math.sin(time * 0.8 + i) * 0.0015;
       const near = THREE.MathUtils.clamp(1 - Math.abs(c.position.z - camera.position.z + 5) / 12, 0, 1);
-      c.material.opacity = 0.25 + near * 0.75;
+      c.material.opacity = (0.25 + near * 0.75) * (1 - heroState.o * 0.9);
     });
     if (best !== current) {
       current = best;
@@ -165,7 +190,7 @@ if (!webglAvailable()) {
   // il canvas sfuma quando si arriva alla griglia
   gsap.to('#gl', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#works', start: 'top bottom', end: 'top 40%', scrub: true } });
   // nella hero il tunnel è già visibile in profondità e "respira" col puntatore
-  gsap.fromTo('#gl', { opacity: 0.55 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: '#tunnel', start: 'top bottom', end: 'top 40%', scrub: true } });
+  gsap.fromTo('#gl', { opacity: 1 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: '#tunnel', start: 'top bottom', end: 'top 40%', scrub: true } });
 }
 
 boot(pending);

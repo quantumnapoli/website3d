@@ -595,17 +595,19 @@ ScrollTrigger.create({
     P.forno = p;
     const iris = easeIO(smooth(0.03, 0.3, p));
     fornoMask.style.setProperty('--iris', `${(iris * 120).toFixed(2)}%`);
-    const press = smooth(0.88, 1.0, p);
-    fornoMask.style.transform = `scaleY(${(1 - press * 0.999).toFixed(3)})`;
-    fornoSticky.style.background = press > 0 ? `rgba(254,248,238,${smooth(0.88, 0.9, p).toFixed(3)})` : 'transparent';
-    scrubTo(fornoVideo, smooth(0.2, 0.88, p));
+    // uscita: il video viene pressato fino a una linea d'oro e la storia entra subito dopo
+    const press = Math.pow(smooth(0.955, 1.0, p), 1.4);
+    fornoMask.style.transform = `scaleY(${Math.max(0.004, 1 - press).toFixed(4)})`;
+    fornoMask.style.boxShadow = press > 0.9 ? '0 0 0 1px #cc9955' : 'none';
+    fornoSticky.style.background = press > 0 ? 'rgb(254,248,238)' : 'transparent';
+    scrubTo(fornoVideo, smooth(0.2, 0.95, p));
     fornoWords.forEach((el, i) => {
-      const a = 0.3 + i * 0.17;
-      const k = smooth(a, a + 0.05, p) * (1 - smooth(a + 0.12, a + 0.16, p));
+      const a = 0.3 + i * 0.2;
+      const k = smooth(a, a + 0.04, p) * (1 - smooth(a + 0.13, a + 0.16, p));
       el.style.opacity = k.toFixed(3);
       squashTo(el, smooth(a, a + 0.16, p), { from: 62, to: 125, sy0: 1.6, sy1: 0.78 });
     });
-    fornoCap.style.opacity = (smooth(0.26, 0.32, p) * (1 - smooth(0.82, 0.88, p))).toFixed(3);
+    fornoCap.style.opacity = (smooth(0.26, 0.32, p) * (1 - smooth(0.9, 0.95, p))).toFixed(3);
   },
 });
 ScrollTrigger.create({ trigger: '#taglio', start: 'top bottom', once: true, onEnter: () => { fornoVideo.preload = 'auto'; fornoVideo.load(); } });
@@ -720,14 +722,24 @@ ScrollTrigger.create({
   },
 });
 fumaChars.forEach((c) => { c.style.opacity = 0; });
+// "SCHIACCIATA" a tutta larghezza: la dimensione si adatta esattamente al contenitore, lo scroll la schiaccia
+const megaP = $('.finale__mega');
 const mega = $('.finale__mega span');
+function fitMega() {
+  mega.style.transform = 'none';
+  megaP.style.fontSize = '100px';
+  const w = mega.getBoundingClientRect().width;
+  megaP.style.fontSize = `${((megaP.clientWidth * 0.985) / w * 100).toFixed(2)}px`;
+}
+fitMega();
+document.fonts && document.fonts.ready.then(fitMega);
+window.addEventListener('resize', fitMega);
 ScrollTrigger.create({
-  trigger: '.finale__mega', start: 'top bottom', end: 'bottom 70%', scrub: true,
-  onUpdate: (s) => squashTo(mega, s.progress, { from: 62, to: 125, sy0: 2.4, sy1: 0.9 }),
+  trigger: '.finale__mega', start: 'top bottom', end: 'bottom 85%', scrub: true,
+  onUpdate: (s) => { mega.style.transform = `scaleY(${lerp(2.2, 1, s.progress).toFixed(3)})`; },
 });
-squashTo(mega, 0, { from: 62, to: 125, sy0: 2.4, sy1: 0.9 });
-gsap.from('.finale__copy > *', { y: 40, autoAlpha: 0, duration: 1, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.finale', start: 'top 70%' } });
-gsap.fromTo('.finale__fig img', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.finale', start: 'top 70%' } });
+gsap.from('.finale__copy > *', { y: 40, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.finale', start: 'top 85%' } });
+gsap.fromTo('.finale__fig img', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.out', scrollTrigger: { trigger: '.finale', start: 'top 85%' } });
 
 /* =================================================================== boot */
 const ready = [];

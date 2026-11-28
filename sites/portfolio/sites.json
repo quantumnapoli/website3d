@@ -31,11 +31,17 @@
       "official": "https://skassapanza.it/",
       "netlify": "skassapanza-3d-concept",
       "siteId": "e86771d1-a0fa-47eb-a350-27cb67213a44",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://skassapanza-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Burger · Torino",
+      "concept": "The Infinite Builder — lo scroll compone il tuo burger",
+      "colors": {
+        "bg": "#003388",
+        "fg": "#ffffff",
+        "accent": "#fcbf00"
+      },
+      "thumb": "skassapanza.jpg",
+      "preview": "skassapanza.mp4"
     },
     {
       "slug": "ciciolio",
@@ -43,11 +49,17 @@
       "official": "https://www.ciciolio.it/",
       "netlify": "ciciolio-3d-concept",
       "siteId": "a700c6a0-3c67-4492-bfe1-42316769cef6",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://ciciolio-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Chiosco · Bologna",
+      "concept": "Caldo di forno — il pane home made lievita, cuoce e avvolge il panino",
+      "colors": {
+        "bg": "#0c1511",
+        "fg": "#ecddc2",
+        "accent": "#d3bc8d"
+      },
+      "thumb": "ciciolio.jpg",
+      "preview": "ciciolio.mp4"
     },
     {
       "slug": "conmollicaosenza",
@@ -55,11 +67,17 @@
       "official": "https://conmollicaosenzashop.it/",
       "netlify": "conmollicaosenza-3d-concept",
       "siteId": "5f21735e-718b-4fef-817b-ec85192663d9",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://conmollicaosenza-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Panini · Napoli, Milano, Roma e altre città",
+      "concept": "Mollica / Senza — una linea taglia il panino e il mondo in due",
+      "colors": {
+        "bg": "#1899f0",
+        "fg": "#ffffff",
+        "accent": "#ff4f19"
+      },
+      "thumb": "conmollicaosenza.jpg",
+      "preview": "conmollicaosenza.mp4"
     },
     {
       "slug": "porcobrado",
@@ -67,11 +85,17 @@
       "official": "https://porcobrado.com/",
       "netlify": "porcobrado-3d-concept",
       "siteId": "06d4d2af-a6e6-4127-909a-08f6e03fce8a",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://porcobrado-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Street food · Cortona, Toscana",
+      "concept": "FUMO — tre atti dentro il fumo, dalla nebbia di Cortona alla brace",
+      "colors": {
+        "bg": "#0f0f0f",
+        "fg": "#f4f0e6",
+        "accent": "#d6001c"
+      },
+      "thumb": "porcobrado.jpg",
+      "preview": "porcobrado.mp4"
     },
     {
       "slug": "tortorachiaia",
@@ -79,11 +103,17 @@
       "official": "https://www.tortorachiaia.com/",
       "netlify": "tortorachiaia-3d-concept",
       "siteId": "5dba25f4-eecc-45fa-a7cd-f0f3fbc23870",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://tortorachiaia-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Burger & Co. · Napoli, Chiaia / Nazionale",
+      "concept": "Burgy Timez — un mixtape: lato A Chiaia, lato B Nazionale",
+      "colors": {
+        "bg": "#BF2D3E",
+        "fg": "#ffffff",
+        "accent": "#62BDAA"
+      },
+      "thumb": "tortorachiaia.jpg",
+      "preview": "tortorachiaia.mp4"
     },
     {
       "slug": "cicciaebriciole",
@@ -91,11 +121,17 @@
       "official": "https://www.cicciaebriciole.com/",
       "netlify": "cicciaebriciole-3d-concept",
       "siteId": "4eb0b5f8-3923-4fb2-b381-7ebba7048940",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://cicciaebriciole-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Burger · Firenze",
+      "concept": "Briciole — una scia di briciole che si ricompone nel burger",
+      "colors": {
+        "bg": "#151414",
+        "fg": "#f1f0ef",
+        "accent": "#df3131"
+      },
+      "thumb": "cicciaebriciole.jpg",
+      "preview": "cicciaebriciole.mp4"
     },
     {
       "slug": "smashamoroma",
@@ -107,7 +143,9 @@
       "status": "in-progress",
       "category": "",
       "concept": "",
-      "colors": {}
+      "colors": {},
+      "thumb": "smashamoroma.jpg",
+      "preview": "smashamoroma.mp4"
     },
     {
       "slug": "mandofirenze",
@@ -115,11 +153,17 @@
       "official": "https://www.mandofirenze.com/",
       "netlify": "mandofirenze-3d-concept",
       "siteId": "8238c7d5-811e-4ab8-807a-6e7440ad124d",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://mandofirenze-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Smash burger · Firenze",
+      "concept": "Hands Off — un burger geloso che si difende a colpi di claim",
+      "colors": {
+        "bg": "#f2611d",
+        "fg": "#f6eee0",
+        "accent": "#f7b8cf"
+      },
+      "thumb": "mandofirenze.jpg",
+      "preview": "mandofirenze.mp4"
     },
     {
       "slug": "smashtag",
@@ -127,11 +171,17 @@
       "official": "https://www.smashtag.it/",
       "netlify": "smashtag-3d-concept",
       "siteId": "942043f4-2a9b-4d00-9385-8f09db25e94f",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://smashtag-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Smash burger · Roma, Napoli, Cagliari e altre sedi",
+      "concept": "Since 1920s — lo smash burger su pellicola, dal seppia al neon",
+      "colors": {
+        "bg": "#111111",
+        "fg": "#efe4cc",
+        "accent": "#fbce2a"
+      },
+      "thumb": "smashtag.jpg",
+      "preview": "smashtag.mp4"
     },
     {
       "slug": "allanticovinaio",
@@ -143,7 +193,9 @@
       "status": "in-progress",
       "category": "",
       "concept": "",
-      "colors": {}
+      "colors": {},
+      "thumb": "allanticovinaio.jpg",
+      "preview": "allanticovinaio.mp4"
     }
   ]
 }
