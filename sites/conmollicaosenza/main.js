@@ -50,10 +50,10 @@ function scrub(video, trigger, opts) {
 // Il Donato è modellato e renderizzato in Blender (raw/conmollicaosenza/blender/donato.py): 72 fotogrammi con
 // sfondo trasparente. 1-20 il panino intero ruota, 20-26 la lama lo taglia, 26-54 le metà si aprono a libro,
 // 54-72 la camera si avvicina alle due sezioni. Desktop e mobile hanno set separati (ritagliati sull'area utile).
-const SEQ = window.__SEQ__ || {
+const SEQ = {
   n: 72, cut: 20, open: 26, wide: 54,
-  d: { W: 1600, H: 900, x: 0, y: 0, w: 1600, h: 900 },
-  m: { W: 720, H: 648, x: 0, y: 0, w: 720, h: 648 },
+  d: { W: 1600, H: 900, x: 0, y: 176, w: 1600, h: 701 },
+  m: { W: 720, H: 648, x: 8, y: 230, w: 710, h: 380 },
 };
 const heroCanvas = $('.hero__seq');
 const hctx = heroCanvas.getContext('2d', { alpha: true });
@@ -219,6 +219,7 @@ function heroRender() {
 const H = { p: 0, sp: 0, f: 1, glow: 0, active: true, introDone: false };
 const F = { p: 0, sp: 0, active: false, pre: false, done: false };
 const feedFrames = [];
+let feedNear = null; // il feed (o il suo ingresso) è nel viewport
 
 /* ------------------------------------------------------------------ 6 · FEED: corridoio 3D in CSS
    I 12-13 frame verticali sono canvas 2D posizionati in uno spazio prospettico CSS (perspective +
@@ -254,7 +255,7 @@ gsap.ticker.add(() => {
 
 function frame(t, dt, ptr) {
   F.sp += (F.p - F.sp) * Math.min(1, dt * 6);
-  const showFeed = !!((F.active || (F.pre && !F.done)) && feedFrames.length);
+  const showFeed = !!((F.active || (F.pre && !F.done)) && feedFrames.length && feedNear && feedNear.isActive);
   if (showFeed !== feedShown) { feedShown = showFeed; feedStage.style.visibility = showFeed ? 'visible' : 'hidden'; }
   if (!showFeed) return;
   const f = F.active ? F.sp : 0;
@@ -510,6 +511,7 @@ const feed = $('#feed');
 const fcs = $$('.fc');
 const countEl = $('.count');
 const fmt = new Intl.NumberFormat('it-IT');
+feedNear = ScrollTrigger.create({ trigger: feed, start: 'top bottom+=25%', end: 'bottom top' });
 ScrollTrigger.create({
   trigger: feed, start: 'top top', end: 'bottom bottom',
   onUpdate: (s) => { F.p = s.progress; },

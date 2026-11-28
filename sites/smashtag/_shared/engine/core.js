@@ -23,7 +23,8 @@ export function webglAvailable() {
 /** Smooth scroll Lenis sincronizzato con ScrollTrigger e con il ticker GSAP. */
 export function smoothScroll() {
   if (reducedMotion || !window.Lenis) return null;
-  const lenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
+  // lerp 0.1: inerzia corta e reattiva (duration produceva uno scroll "molle" che amplifica gli scatti)
+  const lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
