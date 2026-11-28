@@ -99,7 +99,7 @@ section { position: relative; }
 .farina__copy { inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--gut); }
 .farina__eyebrow { color: var(--cream); opacity: 0; }
 .farina__logo { width: min(64vw, 760px); height: auto; filter: drop-shadow(0 12px 50px rgba(0,0,0,.55)); opacity: 0; }
-.farina__title { margin: 6px 0 0; font: 700 clamp(30px, 4.4vw, 66px)/1.05 var(--display); color: var(--cream); text-shadow: 0 4px 40px rgba(0,0,0,.6); }
+.farina__title { margin: 18px 0 0; font: 700 clamp(30px, 4.4vw, 66px)/1.05 var(--display); color: var(--cream); text-shadow: 0 4px 40px rgba(0,0,0,.6); }
 .farina__title .c { will-change: transform, opacity; }
 .farina__hint { position: absolute; bottom: 7vh; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; margin: 0; font: 600 11px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--beige); white-space: nowrap; opacity: 0; }
 .farina__hint i { width: 1px; height: 46px; background: linear-gradient(var(--beige), transparent); animation: drip 1.8s ease-in-out infinite; transform-origin: top; }

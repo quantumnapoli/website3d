@@ -67,7 +67,7 @@ function setPhase(sec) {
   });
 }
 $$('main section[data-phase]').forEach((sec) => ScrollTrigger.create({
-  trigger: sec.closest('.pin-spacer') ? sec : sec, start: 'top 55%', end: 'bottom 55%',
+  trigger: sec.parentElement.classList.contains('pin-spacer') ? sec.parentElement : sec, start: 'top 55%', end: 'bottom 55%',
   onToggle: (s) => { if (s.isActive) setPhase(sec); },
 }));
 
@@ -89,7 +89,8 @@ function updateChrome() {
   const mid = innerHeight * 0.5;
   let light = lightSecs.some((s) => { const r = $(s).getBoundingClientRect(); return r.top < 60 && r.bottom > 60; });
   const fr = $('#finale').getBoundingClientRect();
-  if (fr.top < 60 && fr.bottom > mid && P.finale < 0.16) light = true;
+  const pf = -fr.top / Math.max(1, fr.height - innerHeight);
+  if (fr.top < 60 && fr.bottom > mid && pf < 0.16) light = true;
   document.body.classList.toggle('on-light', light);
 }
 ScrollTrigger.create({ start: 0, end: 'max', onUpdate: updateChrome, onRefresh: updateChrome });

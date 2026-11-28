@@ -232,23 +232,25 @@ function burstCrumbs() {
 }
 
 /* camera fit */
-const fit = { S: 3.3, z: 7, feedZ0: 4.25, vh: 1 };
+const fit = { S: 3.3, z: 7, feedZ0: 4.25, vh: 1, feedFov: 30 };
 const FH = isMobile ? 0.6 : 0.78; // altezza del frame-telefono rispetto al viewport
 function layout() {
   if (!stage) return;
   const { camera } = stage;
   const aspect = innerWidth / innerHeight;
-  const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const tan = Math.tan(THREE.MathUtils.degToRad(15));
   const frac = aspect < 0.8 ? 0.9 : 0.6;
   fit.S = 3.3;
   fit.z = Math.max(fit.S / (frac * 2 * tan * aspect), 5.2);
   fit.vh = 2 * fit.z * tan;
-  fit.feedZ0 = (1.7778 / FH) / 2 / tan;
+  fit.feedFov = aspect < 0.8 ? 52 : 30;
+  fit.feedZ0 = (1.7778 / FH) / 2 / Math.tan(THREE.MathUtils.degToRad(fit.feedFov / 2));
   if (panino) panino.scale.setScalar(fit.S);
 }
 addEventListener('resize', layout);
 
 /* ------------------------------------------------------------------ RENDER LOOP */
+function setFov(v) { const c = stage.camera; if (c.fov !== v) { c.fov = v; c.updateProjectionMatrix(); } }
 const v3a = new THREE.Vector3(), v3b = new THREE.Vector3();
 function frame(t, dt, ptr) {
   const { camera } = stage;
@@ -276,13 +278,14 @@ function frame(t, dt, ptr) {
     });
     const mob = innerWidth / innerHeight < 0.8;
     const drop = H.drop;
-    panino.position.set(mix(0, mob ? 0 : 0.9, closeT), -fit.vh * (mob ? 0.04 : 0.09) + (1 - drop) * 3, 0);
+    panino.position.set(mix(0, mob ? 0 : 0.55, closeT), -fit.vh * (mob ? 0.04 : 0.09) + (1 - drop) * 3, 0);
     panino.rotation.set(
       mix(0.34, 0.16, openT) * (1 - closeT) + 0.04 + ptr.sy * -0.06,
       Math.sin(t * 0.45) * 0.07 * (1 - openT * 0.6) + ptr.sx * 0.22 * (1 - closeT) + (1 - drop) * -0.6,
       (1 - drop) * 0.25,
     );
-    panino.scale.setScalar(fit.S * (mob ? mix(1, 0.78, openT) * (1 - closeT) + closeT * 0.95 : mix(1, 1.18, closeT)));
+    panino.scale.setScalar(fit.S * (mob ? mix(1, 0.78, openT) * (1 - closeT) + closeT * 0.8 : mix(1, 1.18, closeT)));
+    setFov(30);
     camera.position.set(ptr.sx * 0.25, ptr.sy * 0.15 + 0.1, fit.z * (1 - 0.16 * openT * (1 - closeT)));
     camera.lookAt(0, -fit.vh * 0.04, 0);
     // piani di taglio allineati a ciascuna metà
@@ -306,6 +309,7 @@ function frame(t, dt, ptr) {
       crumbs.material.opacity = Math.max(0, crumbs.material.opacity - dt * 0.45);
     }
   } else if (showFeed) {
+    setFov(fit.feedFov);
     const f = F.active ? F.sp : 0;
     const last = feedFrames[feedFrames.length - 1].mesh.position.z;
     const camZ = mix(fit.feedZ0, last + 1.6, eio(f) * 0.15 + f * 0.85);
@@ -315,7 +319,8 @@ function frame(t, dt, ptr) {
     camera.lookAt(sway * 0.4 + off, 0, camZ - 5);
     feedFrames.forEach((fr, i) => {
       const dz = camZ - fr.mesh.position.z;
-      fr.mesh.material.opacity = i === 0 && f < 0.02 ? 1 : clamp((dz - 0.35) / 0.9) * clamp((14 - dz) / 4);
+      const near = isMobile ? 1.7 : 0.35, span = isMobile ? 1.0 : 0.9;
+      fr.mesh.material.opacity = i === 0 && f < 0.02 ? 1 : clamp((dz - near) / span) * clamp((14 - dz) / 4);
       fr.mesh.rotation.y = fr.ry + Math.sin(t * 0.6 + i) * 0.03 + clamp(1.6 - dz) * fr.ry * 0.8;
       fr.mesh.position.y = fr.y + Math.sin(t * 0.8 + i * 1.7) * 0.03;
     });
@@ -401,7 +406,7 @@ function intro() {
       gsap.fromTo(H, { glow: 1 }, { glow: 0, duration: 0.9, ease: 'power2.out' });
     }, 0.97)
     .to(H, { cut: 1, duration: 1.1, ease: 'elastic.out(1, 0.55)' }, 0.97)
-    .from('.knife__grip', { scale: 0, duration: 0.6, ease: 'back.out(3)' }, 1.1)
+    .fromTo('.knife__grip', { scale: 0 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' }, 1.1)
     .from('.scrollcue', { opacity: 0, y: 10, duration: 0.6 }, 1.3);
 }
 
@@ -725,11 +730,11 @@ gsap.timeline({ scrollTrigger: { trigger: fin, start: 'top 60%', end: 'top top',
   .from('.finale__logo', { scale: 0.6, rotate: -8, opacity: 0, ease: 'back.out(2)' });
 const choice = $('#scegli');
 const setChoice = (l, r, cx, nv) => { choice.style.setProperty('--cl', l); choice.style.setProperty('--cr', r); choice.style.setProperty('--cx', cx); navSplit(nv); };
-$('.choice--con').addEventListener('mouseenter', () => setChoice('1.5fr', '.5fr', '75%', 75));
-$('.choice--senza').addEventListener('mouseenter', () => setChoice('.5fr', '1.5fr', '25%', 25));
+$('.choice--con').addEventListener('mouseenter', () => setChoice('1.3fr', '.7fr', '65%', 65));
+$('.choice--senza').addEventListener('mouseenter', () => setChoice('.7fr', '1.3fr', '35%', 35));
 choice.addEventListener('mouseleave', () => setChoice('1fr', '1fr', '50%', 50));
 ScrollTrigger.create({ trigger: choice, start: 'top 60%', end: 'bottom top', onEnter: () => navSplit(50), onEnterBack: () => navSplit(50) });
-gsap.from('.choice b', { yPercent: 60, opacity: 0, duration: 1, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: choice, start: 'top 75%' } });
+gsap.fromTo('.choice__row', { clipPath: 'inset(0% 50% 0% 50%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: choice, start: 'top 95%', end: 'top 35%', scrub: 0.6 } });
 gsap.from(['.choice__mascot', '.choice__q', '.choice__end .btn'], { y: 50, opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.choice__end', start: 'top 85%' } });
 
 autoReveal();

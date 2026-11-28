@@ -85,11 +85,15 @@
       "official": "https://www.tortorachiaia.com/",
       "netlify": "tortorachiaia-3d-concept",
       "siteId": "5dba25f4-eecc-45fa-a7cd-f0f3fbc23870",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://tortorachiaia-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Burger & Co. · Napoli, Chiaia / Nazionale",
+      "concept": "Burgy Timez — un mixtape: lato A Chiaia, lato B Nazionale",
+      "colors": {
+        "bg": "#BF2D3E",
+        "fg": "#ffffff",
+        "accent": "#62BDAA"
+      }
     },
     {
       "slug": "cicciaebriciole",
