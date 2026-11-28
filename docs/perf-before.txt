@@ -1,0 +1,11 @@
+rockburger         fps   4.3  p95  516.6ms  >33ms  74.1%  >50ms  59.9%  longTask 391 (142153ms)  seek 148x 45.2ms
+skassapanza        fps  20.7  p95   83.4ms  >33ms  39.3%  >50ms  16.4%  longTask  39 (2401ms)  seek 102x 58.8ms
+ciciolio           fps   9.1  p95  433.3ms  >33ms    67%  >50ms  43.7%  longTask 242 (57326ms)  seek 149x 44.4ms
+conmollicaosenza   fps    14  p95  566.6ms  >33ms  23.2%  >50ms  15.6%  longTask 150 (50283ms)  seek 9x 59.1ms
+porcobrado         fps  10.2  p95  216.7ms  >33ms  81.3%  >50ms  68.6%  longTask 450 (47493ms)  seek 143x 90.8ms
+tortorachiaia      fps  13.1  p95  199.9ms  >33ms  70.2%  >50ms  46.5%  longTask 304 (37644ms)  seek 151x 50.5ms
+cicciaebriciole    fps  22.6  p95  133.4ms  >33ms  31.6%  >50ms  27.3%  longTask 251 (27418ms)  seek 95x 59.9ms
+smashamoroma       fps   4.6  p95  949.9ms  >33ms  60.4%  >50ms  53.1%  longTask 303 (139133ms)  seek 359x 423.9ms
+mandofirenze       fps  24.1  p95    150ms  >33ms  21.7%  >50ms  20.6%  longTask 205 (27216ms)  seek 78x 112.2ms
+smashtag           fps   4.6  p95    500ms  >33ms   100%  >50ms   100%  longTask 600 (127293ms)  seek 92x 211.2ms
+allanticovinaio    fps   2.5  p95 1716.6ms  >33ms  47.4%  >50ms  28.1%  longTask 211 (303413ms)  seek 10x 552.1ms

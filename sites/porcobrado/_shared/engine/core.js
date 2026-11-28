@@ -50,10 +50,11 @@ export function createStage({
   clearAlpha = 0,
   toneMapping = THREE.ACESFilmicToneMapping,
   exposure = 1,
-  dprMax = 2,
+  dprMax = 1.5,
 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : dprMax));
+  // Fluidità: canvas a tutto schermo → la densità di pixel è il costo principale. Massimo 1.5× (1.25× su mobile).
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : Math.min(dprMax, 1.5)));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.setClearColor(clearColor, clearAlpha);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -86,6 +87,17 @@ export function createStage({
   let running = true;
   document.addEventListener('visibilitychange', () => { running = !document.hidden; });
 
+  // Il render si salta quando il canvas non è visibile (opacity 0, visibility hidden, display none)
+  // o quando il sito lo disattiva con stage.setActive(false). Le callback girano comunque, perché
+  // spesso sono proprio loro a riaccendere il canvas.
+  let active = true;
+  const canvasVisible = () => {
+    const st = canvas.style;
+    if (st.display === 'none' || st.visibility === 'hidden') return false;
+    if (st.opacity !== '' && parseFloat(st.opacity) < 0.01) return false;
+    return !document.documentElement.classList.contains('no-webgl');
+  };
+
   gsap.ticker.add(() => {
     if (!running) return;
     const dt = Math.min(clock.getDelta(), 0.05);
@@ -93,11 +105,12 @@ export function createStage({
     pointer.sx += (pointer.x - pointer.sx) * 0.06;
     pointer.sy += (pointer.y - pointer.sy) * 0.06;
     frameCbs.forEach((fn) => fn(t, dt, pointer));
-    renderer.render(scene, camera);
+    if (active && canvasVisible()) renderer.render(scene, camera);
   });
 
   return {
     THREE, renderer, scene, camera, pointer,
+    setActive: (v) => { active = !!v; },
     onFrame: (fn) => frameCbs.push(fn),
     onResize: (fn) => resizeCbs.push(fn),
     resize,
@@ -176,10 +189,14 @@ export function scrubVideo(video, trigger, { start = 'top top', end = 'bottom bo
   const go = () => {
     const d = video.duration || 5;
     const st = { t: 0 };
+    // un solo seek alla volta, al massimo uno per frame: niente code di seek che bloccano il decoder
     gsap.to(st, {
       t: d - 0.05, ease: 'none',
       scrollTrigger: { trigger, start, end, scrub: 0.5 },
-      onUpdate: () => { if (Math.abs(video.currentTime - st.t) > 0.01) video.currentTime = st.t; },
+    });
+    gsap.ticker.add(() => {
+      if (video.seeking || video.readyState < 2) return;
+      if (Math.abs(video.currentTime - st.t) > 1 / 30) video.currentTime = st.t;
     });
   };
   video.pause();
