@@ -469,9 +469,10 @@ function build3D() {
    ========================================================================= */
 const heroSlams = $$('#hero [data-slam]');
 gsap.set(heroSlams, { autoAlpha: 0 });
+gsap.set('.hero__my', { scale: 0, rotate: -3 });
 function heroIntro() {
   const order = [...$$('.hero__giant [data-slam]'), ...$$('.hero__keep [data-slam]'), ...$$('.hero__my [data-slam]')];
-  if (reducedMotion) { gsap.to(order, { autoAlpha: 1, duration: 0.4 }); return; }
+  if (reducedMotion) { gsap.set('.hero__my', { scale: 1 }); gsap.to(order, { autoAlpha: 1, duration: 0.4 }); return; }
   const tl = gsap.timeline({ delay: three ? 0.82 : 0.2 });
   order.forEach((el, i) => {
     const at = i < 2 ? i * 0.14 : 0.36 + (i - 2) * 0.09;
@@ -479,12 +480,12 @@ function heroIntro() {
       .to(el, { scaleY: 0.6, scaleX: 1.3, duration: 0.07, ease: 'power1.out' }, at + 0.22)
       .to(el, { scaleY: 1, scaleX: 1, duration: 0.8, ease: 'elastic.out(1, .32)' }, at + 0.29);
   });
+  tl.fromTo('.hero__my', { scale: 0, rotate: -24 }, { scale: 1, rotate: -3, duration: 0.5, ease: 'back.out(2.2)' }, 0.5);
 }
 {
   const tl = sectionTimeline('hero', 0.5);
   tl.to('.hero__giant', { scale: 1.07, yPercent: -6, duration: 0.5, ease: 'power1.inOut' }, 0.08)
     .to('.hero__keep', { yPercent: -40, duration: 0.5 }, 0.08)
-    .to('.hero__my', { yPercent: 40, duration: 0.5 }, 0.08)
     .to('.hero__hint', { autoAlpha: 0, duration: 0.06 }, 0.03)
     .fromTo('.hero__seriously', { autoAlpha: 0, scale: 2.6, rotate: -24 }, { autoAlpha: 1, scale: 1, rotate: -8, duration: 0.07, ease: 'power3.in' }, 0.42)
     .to('.hero__seriously', { scale: 1.12, duration: 0.03, yoyo: true, repeat: 1 }, 0.49)
@@ -578,7 +579,7 @@ let lineVel = 0;
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: '#lineup', start: 'top top', end: () => '+=' + Math.round(innerWidth * 2.4 + innerHeight * 0.8), pin: true, scrub: 0.7,
+      trigger: '#lineup', start: 'top top', end: () => '+=' + Math.round(innerWidth * 2.4 + innerHeight * 0.8), pin: true, scrub: 0.4,
       refreshPriority: 1, invalidateOnRefresh: true,
       onUpdate: (st) => { lineVel = st.getVelocity(); },
     },
@@ -587,18 +588,18 @@ let lineVel = 0;
     .fromTo(figs[0], { xPercent: 0 }, { xPercent: -22, duration: 1 }, 0)
     .fromTo(figs[1], { xPercent: 22 }, { xPercent: -22, duration: 2 }, 0)
     .fromTo(figs[2], { xPercent: 22 }, { xPercent: 0, duration: 1 }, 1)
-    .fromTo(names[0], { xPercent: 0 }, { xPercent: 9, duration: 1 }, 0)
-    .fromTo(names[1], { xPercent: -9 }, { xPercent: 9, duration: 2 }, 0)
-    .fromTo(names[2], { xPercent: -9 }, { xPercent: 0, duration: 1 }, 1)
+    .fromTo(names[0], { xPercent: 0 }, { xPercent: 4, duration: 1 }, 0)
+    .fromTo(names[1], { xPercent: -4 }, { xPercent: 4, duration: 2 }, 0)
+    .fromTo(names[2], { xPercent: -4 }, { xPercent: 0, duration: 1 }, 1)
     .to(proxy, { w: 1, duration: 0.42, onUpdate: () => wipeLineOut.set(proxy.w) }, 2.08);
 }
-let nameStretch = 75;
+let nameStretch = 1;
 function tickNames() {
-  const target = 75 + clamp(Math.abs(lineVel) / 60, 0, 22);
+  const target = 1 + clamp(Math.abs(lineVel) / 9000, 0, 0.14);
   nameStretch += (target - nameStretch) * 0.12;
   lineVel *= 0.9;
   const sk = clamp(lineVel / 220, -10, 10);
-  names.forEach((n) => { n.style.fontStretch = nameStretch.toFixed(1) + '%'; n.parentElement.style.setProperty('--sk', `${(-sk).toFixed(2)}deg`); });
+  names.forEach((n) => { const h = n.parentElement; h.style.setProperty('--sk', `${(-sk).toFixed(2)}deg`); h.style.setProperty('--sx', nameStretch.toFixed(3)); });
 }
 
 /* =========================================================================

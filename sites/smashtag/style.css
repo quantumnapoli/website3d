@@ -188,7 +188,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
 .no-webgl .diner__hud, .no-webgl .diner__dots { display: none; }
 .no-webgl .diner__fallback { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; list-style: none; padding: 0; margin: 0; }
 .diner__fallback li { display: grid; gap: 10px; font: 900 16px/1 var(--display); font-stretch: 112%; text-transform: uppercase; }
-.diner__fallback img { border-radius: 10px; }
+.diner__fallback img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; }
 
 /* ---------- 06 · better ---------- */
 .better { position: relative; min-height: 150vh; color: var(--ink); overflow: hidden; padding: clamp(120px, 18vh, 200px) var(--gutter) clamp(140px, 22vh, 260px); }
@@ -258,7 +258,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
   .nav__reel { padding: 8px 10px; }
   .nav__cta { display: none; }
   .lab-back { padding: 10px 12px; font-size: 11px; }
-  .reel1__h { font-size: clamp(52px, 19vw, 96px); flex-direction: column; align-items: center; }
+  .reel1__h { font-size: clamp(48px, 17vw, 90px); flex-direction: column; align-items: center; }
   .reel1__sub { font-size: 16px; }
   .intertitle__card { padding: 40px 20px; }
   .timeline__head { top: 70px; }
@@ -280,6 +280,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
   .diner__dots { right: 10px; }
   .better { min-height: 0; }
   .better__no { font-size: 21px; }
+  .better__l--big { font-size: 1.62em; }
   .better__mascot { width: 150px; bottom: 10px; }
   .finale__words { top: 12vh; font-size: 40px; }
 }

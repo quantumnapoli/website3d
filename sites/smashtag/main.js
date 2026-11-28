@@ -29,7 +29,12 @@ const lenis = smoothScroll();
 const strip = $('.strip');
 const frames = $$('.frame');
 frames.forEach((f) => f.style.setProperty('--tone', f.dataset.tone));
-const stripDist = () => Math.max(0, strip.scrollWidth - window.innerWidth);
+const stripDist = () => {
+  const last = strip.lastElementChild;
+  const pr = parseFloat(getComputedStyle(strip).paddingRight) || 0;
+  const w = last.offsetLeft + last.offsetWidth + pr;
+  return (window.__sd = Math.max(0, w - window.innerWidth));
+};
 const years = ["anni '20", 'anni 2000', '→', '2021', '2023', '2024', '2026', '2026', 'oggi'];
 const yearEl = $('.js-year');
 const tlState = { p: 0, idx: -1 };
@@ -40,7 +45,7 @@ gsap.to(strip, {
   x: () => -stripDist(), ease: 'none',
   scrollTrigger: {
     trigger: '#timeline', start: 'top top', end: () => '+=' + Math.round(stripDist() * 1.15), pin: true, scrub: 0.6,
-    invalidateOnRefresh: true, refreshPriority: 1, anticipatePin: 1,
+    invalidateOnRefresh: true, refreshPriority: 1,
     onUpdate: (st) => updateTimeline(st.progress),
     onRefresh: (st) => updateTimeline(st.progress),
   },
@@ -83,13 +88,13 @@ autoReveal();
 const prog = { reel1: 0, smash: 0, diner: 0, finale: 0, better: 0, stores: 0 };
 ['reel1', 'smash', 'diner', 'finale'].forEach((id) => {
   ScrollTrigger.create({
-    trigger: '#' + id, start: 'top top', end: 'bottom bottom',
+    trigger: '#' + id, start: 'top top', end: 'bottom bottom', refreshPriority: -1,
     onUpdate: (st) => { prog[id] = st.progress; }, onRefresh: (st) => { prog[id] = st.progress; },
   });
 });
 ['better', 'stores'].forEach((id) => {
   ScrollTrigger.create({
-    trigger: '#' + id, start: 'top bottom', end: 'bottom top',
+    trigger: '#' + id, start: 'top bottom', end: 'bottom top', refreshPriority: -1,
     onUpdate: (st) => { prog[id] = st.progress; }, onRefresh: (st) => { prog[id] = st.progress; },
   });
 });
@@ -386,7 +391,7 @@ const FILM_FS = `
 precision highp float;
 uniform sampler2D tPlate; uniform sampler2D tScene;
 uniform vec2 uRes;
-uniform float uTime, uPA, uMix, uColor, uTwo, uGate, uBurn, uIris, uFade, uWeave, uVig, uFlick, uZoom, uOff, uShow, uStill;
+uniform float uGA, uTime, uPA, uMix, uColor, uTwo, uGate, uBurn, uIris, uFade, uWeave, uVig, uFlick, uZoom, uOff, uShow, uStill;
 varying vec2 vUv;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -421,9 +426,9 @@ void main(){
   vec2 d=(uv-.5)*vec2(sa,1.);
   o*=1.-uVig*smoothstep(.42,1.2,length(d));
   // finestrella del proiettore (1.375:1, angoli arrotondati)
-  float ga=mix(sa, 1.375, uGate);
+  float ga=mix(sa, uGA, uGate);
   vec2 hs= ga<sa ? vec2(ga/sa,1.)*.5 : vec2(1., sa/ga)*.5;
-  hs*=mix(1., .9, uGate);
+  hs*=mix(1., sa<1. ? .9 : .9, uGate);
   vec2 px=(uv-.5)*uRes; vec2 hp=hs*uRes; float rad=34.*uGate;
   float dist=length(max(abs(px)-hp+rad, 0.))-rad;
   float gate=1.-smoothstep(-1.5, 1.5, dist);
@@ -469,7 +474,7 @@ function buildGL() {
 
   const uni = {
     tPlate: { value: hero.tex }, tScene: { value: rt.texture }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight) },
-    uTime: { value: 0 }, uPA: { value: 16 / 9 }, uMix: { value: 0 }, uColor: { value: 0 }, uTwo: { value: 0 }, uGate: { value: 1 },
+    uGA: { value: 1.375 }, uTime: { value: 0 }, uPA: { value: 16 / 9 }, uMix: { value: 0 }, uColor: { value: 0 }, uTwo: { value: 0 }, uGate: { value: 1 },
     uBurn: { value: 0 }, uIris: { value: 1 }, uFade: { value: 0 }, uWeave: { value: 1 }, uVig: { value: 0.9 }, uFlick: { value: 1 },
     uZoom: { value: 1 }, uOff: { value: 0 }, uShow: { value: 0 }, uStill: { value: reducedMotion ? 1 : 0 },
   };
@@ -503,6 +508,7 @@ function buildGL() {
     uni.uShow.value = act ? 1 : 0;
     uni.uOff.value = act ? actTop / vh : 0;
     uni.uTime.value = t;
+    uni.uGA.value = innerWidth / innerHeight < 1 ? 0.6 : 1.375;
     uni.uMix.value = film.mix; uni.uColor.value = film.color; uni.uTwo.value = film.two; uni.uGate.value = film.gate;
     uni.uBurn.value = film.burn; uni.uIris.value = film.iris; uni.uFade.value = film.fade; uni.uWeave.value = reducedMotion ? 0 : film.weave;
     uni.uVig.value = film.vig; uni.uFlick.value = reducedMotion ? 0 : film.flick; uni.uZoom.value = film.zoom;
@@ -532,7 +538,7 @@ function computeFilm(act) {
   f.mix = 0; f.two = 0; f.burn = 0; f.iris = 1; f.fade = 0; f.zoom = 1;
   if (act === 'reel1') {
     const p = prog.reel1;
-    f.color = 0; f.gate = isMobile ? 0.55 : 1; f.weave = 1; f.flick = 1; f.vig = 0.95;
+    f.color = 0; f.gate = 1; f.weave = 1; f.flick = 1; f.vig = 0.95;
     f.zoom = 1 + p * 0.06;
     f.fade = p > 0.4 && p < 0.74 ? 0.88 : 0;
     f.burn = range(p, 0.86, 1.05);
@@ -540,7 +546,7 @@ function computeFilm(act) {
     const p = prog.smash;
     f.color = range(p, 0.04, 0.5);
     f.two = 1 - smooth(range(p, 0.3, 0.78));
-    f.gate = (isMobile ? 0.4 : 0.7) * (1 - smooth(range(p, 0.05, 0.45)));
+    f.gate = 0.8 * (1 - smooth(range(p, 0.05, 0.45)));
     f.weave = lerp(0.8, 0.2, range(p, 0, 0.8)); f.flick = lerp(0.7, 0.1, range(p, 0, 0.8)); f.vig = lerp(0.8, 0.45, p);
     f.zoom = 1.02 + p * 0.05;
   } else if (act === 'diner') {

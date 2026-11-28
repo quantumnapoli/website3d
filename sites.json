@@ -137,11 +137,15 @@
       "official": "https://www.mandofirenze.com/",
       "netlify": "mandofirenze-3d-concept",
       "siteId": "8238c7d5-811e-4ab8-807a-6e7440ad124d",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://mandofirenze-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Smash burger · Firenze",
+      "concept": "Hands Off — un burger geloso che si difende a colpi di claim",
+      "colors": {
+        "bg": "#f2611d",
+        "fg": "#f6eee0",
+        "accent": "#f7b8cf"
+      }
     },
     {
       "slug": "smashtag",

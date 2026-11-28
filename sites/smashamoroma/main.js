@@ -813,6 +813,7 @@ function buildGL() {
       const over = Math.sin(range(p, 0.305, 0.34) * Math.PI) * 0.05;
       meat.morphTargetInfluences[0] = clamp(sq + over, 0, 1.06);
       MU.uCrust.value = sstep(p, 0.4, 0.7);
+      meatMat.bumpScale = 3 * (1 - sstep(p, 0.3, 0.6));
       MU.uSear.value = sstep(p, 0.31, 0.36) * (1 - sstep(p, 0.6, 0.8)) * 0.55;
       sizzleMat.uniforms.uOn.value = reducedMotion ? 0 : sstep(p, 0.32, 0.38) * (1 - sstep(p, 0.7, 0.74)) + sstep(p, 0.84, 0.88) * 0.6;
       heat.intensity = 1.2 + sstep(p, 0.3, 0.34) * 3 * (1 - sstep(p, 0.6, 0.95) * 0.6);
