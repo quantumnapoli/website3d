@@ -20,6 +20,7 @@ if ! awk -v duration="$duration" 'BEGIN { exit !(duration >= 10 && duration <= 1
   exit 1
 fi
 last="$(awk -v duration="$duration" 'BEGIN { printf "%.3f", duration - .25 }')"
+start="$(awk -v duration="$duration" 'BEGIN { print (duration >= 10.2) ? "0.125" : "0" }')"
 
 stage="$(mktemp -d)"
 trap 'rm -rf -- "$stage"' EXIT
@@ -33,10 +34,10 @@ for device in desktop mobile; do
     suffix='-mobile'
     crop="$mobile"
   fi
-  ffmpeg -hide_banner -v error -i "$input" -map 0:v:0 -an -vf "$crop,fps=24" \
+  ffmpeg -hide_banner -v error -ss "$start" -i "$input" -map 0:v:0 -an -vf "$crop,fps=24" \
     -c:v libx264 -preset medium -crf 25 -pix_fmt yuv420p -g 4 -bf 0 -threads 3 \
     -movflags +faststart "$stage/film$suffix.mp4"
-  ffmpeg -hide_banner -v error -ss 0.125 -i "$input" -frames:v 1 -vf "$crop" -c:v libwebp -quality 82 "$stage/inizio$suffix.webp"
+  ffmpeg -hide_banner -v error -ss "$start" -i "$input" -frames:v 1 -vf "$crop" -c:v libwebp -quality 82 "$stage/inizio$suffix.webp"
   ffmpeg -hide_banner -v error -ss "$last" -i "$input" -frames:v 1 -vf "$crop" -c:v libwebp -quality 82 "$stage/fine$suffix.webp"
 done
 

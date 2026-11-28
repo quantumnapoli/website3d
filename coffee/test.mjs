@@ -7,6 +7,13 @@ import { chromium } from 'playwright';
 const directory = join(import.meta.dirname, 'dist');
 const reports = join(import.meta.dirname, '.test-output');
 const slugs = process.argv.slice(2);
+const mobileProfile = process.env.COFFEE_MOBILE_THROTTLE === '1';
+const axePath = process.env.COFFEE_AXE_PATH;
+const views = [
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'mobile', width: 390, height: 844, mobile: true },
+  { name: 'reduced', width: 390, height: 844, mobile: true, reduced: true }
+].filter(view => !mobileProfile || view.name === 'mobile');
 if (!slugs.length) slugs.push(...await readdir(directory));
 await mkdir(reports, { recursive: true });
 
@@ -38,7 +45,10 @@ const server = createServer(async (request, response) => {
     response.writeHead(404).end();
   }
 });
-await new Promise(done => server.listen(0, '127.0.0.1', done));
+await new Promise((done, reject) => {
+  server.once('error', reject);
+  server.listen(0, '127.0.0.1', done);
+});
 const origin = 'http://127.0.0.1:' + server.address().port;
 
 let browser;
@@ -47,17 +57,21 @@ try {
   const executablePath = process.env.CHROMIUM_PATH ?? (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined);
   browser = await chromium.launch({ executablePath });
   for (const slug of slugs) {
-    for (const view of [
-      { name: 'desktop', width: 1440, height: 900 },
-      { name: 'mobile', width: 390, height: 844, mobile: true },
-      { name: 'reduced', width: 390, height: 844, mobile: true, reduced: true }
-    ]) {
+    for (const view of views) {
       const context = await browser.newContext({
         viewport: { width: view.width, height: view.height },
         isMobile: Boolean(view.mobile), hasTouch: Boolean(view.mobile),
         reducedMotion: view.reduced ? 'reduce' : 'no-preference'
       });
       const page = await context.newPage();
+      if (mobileProfile) {
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.emulateNetworkConditions', {
+          offline: false, latency: 150, downloadThroughput: 200 * 1024, uploadThroughput: 95 * 1024
+        });
+        await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      }
       const issues = [];
       page.on('pageerror', error => issues.push(error.message));
       page.on('response', response => {
@@ -66,7 +80,8 @@ try {
         }
       });
       await page.addInitScript(() => {
-        window.measurements = { lcp: 0, cls: 0 };
+        window.measurements = { lcp: 0, cls: 0, maxInteraction: 0, observedInteractions: 0 };
+        const durations = new Map();
         new PerformanceObserver(list => {
           window.measurements.lcp = list.getEntries().at(-1)?.startTime ?? 0;
         }).observe({ type: 'largest-contentful-paint', buffered: true });
@@ -75,6 +90,14 @@ try {
             if (!entry.hadRecentInput) window.measurements.cls += entry.value;
           }
         }).observe({ type: 'layout-shift', buffered: true });
+        new PerformanceObserver(list => {
+          for (const entry of list.getEntries()) {
+            if (!entry.interactionId) continue;
+            durations.set(entry.interactionId, Math.max(durations.get(entry.interactionId) ?? 0, entry.duration));
+          }
+          window.measurements.observedInteractions = durations.size;
+          window.measurements.maxInteraction = durations.size ? Math.max(...durations.values()) : 0;
+        }).observe({ type: 'event', durationThreshold: 16, buffered: true });
       });
 
       try {
@@ -95,7 +118,45 @@ try {
         if (!metrics.title) issues.push('Titolo assente');
         if (metrics.overflow > 1) issues.push('Overflow orizzontale: ' + metrics.overflow);
         if (metrics.localAnchors.length) issues.push('Ancore mancanti: ' + metrics.localAnchors.join(', '));
+        if (await page.locator('img:not([alt])').count()) issues.push('Immagine senza attributo alt');
+        if (axePath) {
+          await page.addScriptTag({ path: axePath });
+          const audit = await page.evaluate(async () => {
+            const report = await window.axe.run({
+              runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+            });
+            return {
+              violations: report.violations.map(item => ({ rule: item.id, nodes: item.nodes.flatMap(node => node.target) })),
+              manual: report.incomplete.map(item => item.id)
+            };
+          });
+          metrics.accessibility = audit;
+          if (audit.violations.length) issues.push('Violazioni axe: ' + audit.violations.map(item => item.rule).join(', '));
+        }
+        if (slug !== 'portfolio' && (metrics.sections < 6 || !fullFilm)) {
+          issues.push('L’esperienza richiede almeno sei sezioni e un film integrato');
+        }
+        const imageName = slug + '-' + view.name + (mobileProfile ? '-throttled' : '') + '.png';
+        await page.screenshot({ path: join(reports, imageName) });
 
+        if (slug === 'portfolio') {
+          const cards = page.locator('.card');
+          const urls = await cards.locator('.card-meta a').evaluateAll(links => links.map(link => link.href));
+          if (urls.length !== 10 || new Set(urls).size !== 10) issues.push('La galleria deve collegare dieci siti distinti');
+          const statuses = await Promise.all(urls.map(url => page.request.get(url).then(result => result.status())));
+          if (statuses.some(status => status !== 200)) issues.push('Uno o più siti della galleria non sono raggiungibili');
+          const previews = page.locator('[data-preview]');
+          metrics.previews = await previews.count();
+          if (metrics.previews !== 10) issues.push('La galleria deve offrire dieci anteprime video');
+          if (metrics.previews > 0) {
+            const play = previews.first();
+            await play.click();
+            await page.waitForFunction(() => [...document.querySelectorAll('video')].some(video => !video.paused));
+            await play.click();
+            await page.waitForFunction(() => [...document.querySelectorAll('video')].every(video => video.paused));
+          }
+        }
+        metrics.filmIntegrated = Boolean(fullFilm);
         if (fullFilm && view.reduced && await film.getAttribute('src')) issues.push('Video caricato con movimento ridotto');
         if (fullFilm && !view.reduced) {
           await page.waitForFunction(() => document.querySelector('.hero-video').readyState >= 2);
@@ -107,9 +168,7 @@ try {
           await page.waitForFunction(() => document.querySelector('.hero-video').currentTime > 1);
           await page.locator('.motion').click();
           if (await page.locator('.motion').getAttribute('aria-pressed') !== 'true') issues.push('Pausa non attivata');
-          await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         }
-        await page.screenshot({ path: join(reports, slug + '-' + view.name + '.png') });
         if (await filters.count() && await catalog.count()) {
           const before = await catalog.count();
           const category = filters.locator('[data-filter]').nth(1);
@@ -134,5 +193,6 @@ try {
   await browser?.close();
   server.close();
 }
-await writeFile(join(reports, 'report.json'), JSON.stringify(results, null, 2));
+const reportName = mobileProfile ? 'report-mobile-throttled.json' : axePath ? 'report-accessibility.json' : 'report.json';
+await writeFile(join(reports, reportName), JSON.stringify(results, null, 2));
 if (results.some(result => result.issues.length)) process.exitCode = 1;

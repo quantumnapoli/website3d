@@ -20,4 +20,4 @@ I due piloti condividono il codice di riproduzione controllata dallo scroll e di
 - **Frame finale.** Una tazza nera senza marchi su basalto e un riflesso caldo sulla crema.
 - **Uso dei materiali.** La silhouette del Vesuvio è una scelta di regia. Le confezioni effettive sono consultabili nelle schede prodotto dello shop. Le condizioni per riutilizzarne le fotografie non sono verificate.
 
-Entrambe le sequenze MAGI-2 sono richieste a 12 secondi, 1080p, senza audio. Il ritaglio mobile è progettato sul centro dell’inquadratura. La build pilota impiega temporaneamente le sequenze illustrative recuperate dai due concept originali e le sostituirà dopo verifica dei nuovi file.
+Entrambe le sequenze MAGI-2 sono richieste a 12 secondi, 1080p, senza audio. Il ritaglio mobile è progettato sul centro dell’inquadratura. I nuovi film sono stati generati, controllati e integrati con formati desktop e mobile.

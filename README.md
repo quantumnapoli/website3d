@@ -3,6 +3,8 @@
 Monorepo con 11 siti dimostrativi cinematici 3D per brand food, più una homepage portfolio.
 Ogni sito è una cartella autonoma in `sites/<slug>/`, pubblicata su un progetto Netlify separato.
 
+Il [Coffee Cinematic Experience Lab](coffee/README.md) è la raccolta dedicata a dieci torrefazioni italiane, con build statiche e portfolio propri.
+
 ## Siti pubblicati
 
 | Brand | URL |
