@@ -126,3 +126,9 @@ consegnare. Non dichiarare test non eseguiti.
 - Non fare commit/push (li fa il coordinatore).
 - Non usare gradienti o forme astratte al posto dei video richiesti.
 - Non aggirare protezioni anti-bot o login dei siti ufficiali.
+
+## 10. Ritorno al portfolio
+
+Ogni sito ha un link fisso e discreto per tornare alla homepage del Lab, integrato nella nav del sito:
+`<a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>`
+(stile a piacere, coerente col brand; visibile anche su mobile).

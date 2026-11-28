@@ -6,18 +6,22 @@ import {
 const registry = await fetch('sites.json').then((r) => r.json()).catch(() => ({ sites: [] }));
 const sites = registry.sites || [];
 document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = sites.length || 11; });
+const isLive = (s) => s.status === 'live' && !!s.url;
+document.querySelectorAll('[data-live]').forEach((el) => { el.textContent = sites.filter(isLive).length; });
 
 /* ---------- griglia progetti ---------- */
 const grid = document.getElementById('grid');
 sites.forEach((s, i) => {
   const li = document.createElement('li');
-  li.className = 'card';
+  const live = isLive(s);
+  li.className = 'card' + (live ? '' : ' is-wip');
   li.setAttribute('data-reveal', '');
-  const href = s.url || `../${s.slug}/`;
+  const href = live ? s.url : '#works';
   const c = s.colors || {};
   li.innerHTML = `
-    <a href="${href}" target="_blank" rel="noopener">
+    <a href="${href}" ${live ? '' : 'aria-disabled="true"'} data-accent="${c.accent || '#ff5a1f'}" data-name="${s.name}">
       <div class="card__media" style="background:${c.bg || '#1b1814'}">
+        <span class="card__status ${live ? 'is-live' : ''}"><i></i>${live ? 'Online' : 'In produzione'}</span>
         ${s.thumb ? `<img src="thumbs/${s.thumb}" alt="${s.name}: anteprima del concept" loading="lazy">` : `<div class="card__swatch" style="color:${c.accent || '#fff'}">${s.name}</div>`}
         ${s.preview ? `<video src="thumbs/${s.preview}" muted loop playsinline preload="none"></video>` : ''}
       </div>
@@ -25,7 +29,7 @@ sites.forEach((s, i) => {
         <div>
           <h3>${s.name}</h3>
           <p>${s.concept || s.category || ''}</p>
-          <span class="card__go">Apri il sito ↗</span>
+          <span class="card__go">${live ? "Entra nell'esperienza →" : 'In arrivo'}</span>
         </div>
         <span class="card__num">${String(i + 1).padStart(2, '0')}</span>
       </div>
@@ -37,6 +41,28 @@ sites.forEach((s, i) => {
   }
   grid.appendChild(li);
 });
+
+/* ---------- apertura progetto con transizione ---------- */
+function openProject(url, name, accent) {
+  const wipe = document.querySelector('.wipe');
+  const label = wipe.querySelector('.wipe__label');
+  label.textContent = name;
+  wipe.style.background = accent;
+  gsap.timeline({ onComplete: () => { window.location.href = url; } })
+    .set(wipe, { transformOrigin: 'bottom' })
+    .to(wipe, { scaleY: 1, duration: 0.7, ease: 'expo.inOut' })
+    .to(label, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2');
+}
+grid.addEventListener('click', (e) => {
+  const a = e.target.closest('a');
+  if (!a) return;
+  e.preventDefault();
+  if (a.getAttribute('aria-disabled')) return;
+  if (e.metaKey || e.ctrlKey) { window.open(a.href, '_blank', 'noopener'); return; }
+  openProject(a.href, a.dataset.name, a.dataset.accent);
+});
+// ritorno dalla cache del browser (tasto indietro): resetta la tendina
+window.addEventListener('pageshow', () => { gsap.set('.wipe', { scaleY: 0 }); gsap.set('.wipe__label', { opacity: 0 }); });
 
 smoothScroll();
 customCursor();
@@ -129,15 +155,17 @@ if (!webglAvailable()) {
   const ray = new THREE.Raycaster();
   window.addEventListener('click', (e) => {
     const r = document.getElementById('tunnel').getBoundingClientRect();
-    if (r.top > 0 || r.bottom < innerHeight) return;
+    if (r.top > innerHeight * 0.5 || r.bottom < innerHeight) return;
     ray.setFromCamera({ x: (e.clientX / innerWidth) * 2 - 1, y: -(e.clientY / innerHeight) * 2 + 1 }, camera);
     const hit = ray.intersectObjects(cards)[0];
-    if (hit && hit.object.userData.site.url) window.open(hit.object.userData.site.url, '_blank', 'noopener');
+    const st = hit && hit.object.userData.site;
+    if (st && isLive(st)) openProject(st.url, st.name, (st.colors && st.colors.accent) || '#ff5a1f');
   });
 
   // il canvas sfuma quando si arriva alla griglia
   gsap.to('#gl', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#works', start: 'top bottom', end: 'top 40%', scrub: true } });
-  gsap.from('#gl', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#tunnel', start: 'top bottom', end: 'top 50%', scrub: true } });
+  // nella hero il tunnel è già visibile in profondità e "respira" col puntatore
+  gsap.fromTo('#gl', { opacity: 0.55 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: '#tunnel', start: 'top bottom', end: 'top 40%', scrub: true } });
 }
 
 boot(pending);

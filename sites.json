@@ -33,7 +33,7 @@
     },
     {
       "slug": "ciciolio",
-      "name": "Cicciolio",
+      "name": "Ciciolio",
       "official": "https://www.ciciolio.it/",
       "netlify": "ciciolio-3d-concept",
       "siteId": "a700c6a0-3c67-4492-bfe1-42316769cef6",
@@ -57,7 +57,7 @@
     },
     {
       "slug": "porcobrado",
-      "name": "Porco Brado",
+      "name": "Porcobrado",
       "official": "https://porcobrado.com/",
       "netlify": "porcobrado-3d-concept",
       "siteId": "06d4d2af-a6e6-4127-909a-08f6e03fce8a",
@@ -93,7 +93,7 @@
     },
     {
       "slug": "smashamoroma",
-      "name": "Smash Amo Roma",
+      "name": "Smashamo",
       "official": "https://smashamoroma.it/",
       "netlify": "smashamoroma-3d-concept",
       "siteId": "a2c4d6a8-9673-4785-88a5-64991f4d14da",
@@ -105,7 +105,7 @@
     },
     {
       "slug": "mandofirenze",
-      "name": "Mando Firenze",
+      "name": "Mando Burger",
       "official": "https://www.mandofirenze.com/",
       "netlify": "mandofirenze-3d-concept",
       "siteId": "8238c7d5-811e-4ab8-807a-6e7440ad124d",
@@ -117,7 +117,7 @@
     },
     {
       "slug": "smashtag",
-      "name": "Smashtag",
+      "name": "Smash Tag",
       "official": "https://www.smashtag.it/",
       "netlify": "smashtag-3d-concept",
       "siteId": "942043f4-2a9b-4d00-9385-8f09db25e94f",

@@ -68,3 +68,13 @@ body { background: var(--bg); color: var(--fg); font-family: var(--sans); }
   .tunnel__idx { font-size: 40px; }
 }
 .no-webgl .tunnel { display: none; }
+
+.card__status { position: absolute; top: 12px; left: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: rgba(13,11,9,.72); backdrop-filter: blur(6px); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.card__status i { width: 7px; height: 7px; border-radius: 50%; background: #e7b416; }
+.card__status.is-live i { background: #3ccf6e; box-shadow: 0 0 10px #3ccf6e; }
+.card.is-wip a { cursor: default; }
+.card.is-wip .card__go { opacity: .4; }
+.wipe { position: fixed; inset: 0; z-index: 200; pointer-events: none; transform: scaleY(0); transform-origin: bottom; display: grid; place-items: center; background: var(--accent); }
+.wipe__label { font-family: var(--serif); font-size: clamp(40px, 8vw, 120px); color: var(--fg); opacity: 0; }
+.intro { position: relative; }
+.intro::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 30% 50%, rgba(13,11,9,.85), rgba(13,11,9,.2) 70%); pointer-events: none; z-index: -1; }
