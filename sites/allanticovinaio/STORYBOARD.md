@@ -66,3 +66,13 @@ k6/k7 apertura/farcitura (non usate, in raw) · k8 Bada come la fuma fumante · 
 paesaggio al tramonto.
 
 Video `magi_2` (1080p, audio off): forno 6s (k4→k5) · fuma 6s (k8) · hero 8s (k10, volo radente: fallback no-WebGL e preview).
+
+## Fase 2 — fluidità e CTA (28/11/2026)
+- 3D: normal map precalcolata (RG normale, B altezza) al posto di 3 valutazioni di H() per pixel; gradiente analitico
+  di rilievo largo e bordo; griglia remappata (fitta sulla rotta di volo, rada ai bordi); niente MSAA; DPR max 1.5/1.25;
+  ordine di disegno terreno → tagliere → cielo (early-z); qualità adattiva sul delta rAF reale (scala risoluzione a gradini).
+- Renderer fermo e canvas nascosto appena l'iride del forno copre lo schermo (forno, storia, menu, mondo, fuma, finale).
+- Tipografia: asse wdth sostituito da scaleX (rapporto misurato sul font), scritture di stile solo quando cambiano.
+- Scrub video: un seek per frame al massimo, mai durante `seeking`. Grana senza mix-blend-mode.
+- CTA: "Ordina online" (AV Express, /order-online/) fissa nella nav; blocco dopo il menu; finale con primaria grande,
+  "Dove trovarci", "Via dei Neri, Firenze", sito ufficiale e indirizzo dei civici di via dei Neri.

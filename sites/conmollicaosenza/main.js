@@ -51,9 +51,9 @@ function scrub(video, trigger, opts) {
 // sfondo trasparente. 1-20 il panino intero ruota, 20-26 la lama lo taglia, 26-54 le metà si aprono a libro,
 // 54-72 la camera si avvicina alle due sezioni. Desktop e mobile hanno set separati (ritagliati sull'area utile).
 const SEQ = {
-  n: 72, cut: 20, open: 26, wide: 54, step: 4,
+  n: 72, cut: 20, open: 26, wide: 54, step: 1,
   d: { W: 1600, H: 900, x: 0, y: 176, w: 1600, h: 701 },
-  m: { W: 720, H: 648, x: 0, y: 157, w: 720, h: 476 },
+  m: { W: 720, H: 648, x: 0, y: 146, w: 720, h: 487 },
 };
 const heroCanvas = $('.hero__seq');
 const hctx = heroCanvas.getContext('2d', { alpha: true });

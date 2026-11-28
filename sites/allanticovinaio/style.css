@@ -244,14 +244,18 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
 @media (max-width: 900px) {
   .nav__links { display: none; }
   .nav { justify-content: space-between; padding: 14px var(--pad); }
-  .nav__logo img { height: 15px; }
-  .nav { gap: 10px; }
-  .nav__cta { margin-left: auto; padding: 10px 14px; }
+  .nav__logo img { height: 13px; }
+  .nav { gap: 8px; }
+  .nav__logo { flex: 0 1 auto; min-width: 0; }
+  .nav__logo img { max-width: 100%; }
+  .nav__cta { margin-left: auto; flex: none; padding: 10px 12px; gap: 8px; letter-spacing: .08em; }
+  .lab-back { flex: none; }
   .nav__cta-long { display: none; }
   .nav__cta-short { display: inline; }
-  .lab-back { padding: 9px 11px; }
-  .menu__cta { grid-template-columns: 1fr; }
+  .lab-back { padding: 9px 10px; letter-spacing: .04em; }
+  .menu__cta { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; }
   .menu__cta-btns { justify-content: flex-start; }
+  .menu__cta-btns .btn { flex: 1 1 100%; white-space: normal; text-align: center; padding: 16px 18px; font-size: 14px; letter-spacing: .03em; }
   .hud { gap: 16px; }
   .hud b { font-size: 26px; }
   .dish { grid-template-columns: 34px 1fr; row-gap: 8px; padding: 20px 0; }
@@ -268,6 +272,7 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
 @media (max-width: 760px) {
   .terra__title { font-size: clamp(40px, 13vw, 96px); }
   .storia__head h2 { font-size: 7.6vw; }
+  .menu__head h2 { font-size: 12.5vw; }
   .pc figcaption { font-size: 26px; }
   .terra__title .line--2 { padding-left: .5em; }
   .terra__lede { bottom: 120px; right: var(--pad); }

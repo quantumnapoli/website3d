@@ -781,7 +781,8 @@ ScrollTrigger.create({
 ScrollTrigger.create({ trigger: '.storia', start: 'top 40px', end: 'bottom 40px', toggleClass: { targets: '.nav', className: 'is-light' } });
 
 /* titoli che si schiacciano entrando */
-const SQ_IN = { from: 62, to: 100, sy0: 1.8, sy1: 1 };
+// su mobile la larghezza finale è 75%: a 100% "Le schiacciate" usciva dallo schermo (e allargava il viewport)
+const SQ_IN = { from: 62, to: isMobile ? 75 : 100, sy0: 1.8, sy1: 1 };
 const squashIns = $$('.squash-in').map((el) => {
   const st = ScrollTrigger.create({
     trigger: el, start: 'top 95%', end: 'top 45%', scrub: true,

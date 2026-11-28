@@ -16,3 +16,10 @@
   for = "/media/seq/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# sorgenti Blender (modello + script di encoding): nel repo per riproducibilità, non pubblicati
+[[redirects]]
+  from = "/blender/*"
+  to = "/index.html"
+  status = 404
+  force = true
