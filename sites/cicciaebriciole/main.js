@@ -183,7 +183,7 @@ gsap.timeline({ scrollTrigger: st('burger') })
 gsap.timeline({ scrollTrigger: { trigger: '.ingr__window', start: 'top 95%', end: 'bottom 35%', scrub: 0.8 } })
   .fromTo('.ingr__window', { width: isMobile ? '70%' : '46%', borderRadius: '999px' }, { width: '100%', borderRadius: '6px', ease: 'power2.inOut' }, 0)
   .fromTo('.ingr__window img', { scale: 1.3 }, { scale: 1, ease: 'none' }, 0);
-$$('.ingr__badge').forEach((b, i) => gsap.fromTo(b, { rotate: i ? 30 : -40 }, { rotate: i ? -200 : 220, ease: 'none', scrollTrigger: { trigger: '.ingr__grid', start: 'top bottom', end: 'bottom top', scrub: true } }));
+$$('.ingr__badge').forEach((b, i) => gsap.fromTo(b, { rotate: i ? 30 : -40 }, { rotate: i ? -200 : 220, ease: 'none', scrollTrigger: { trigger: '.ingr', start: 'top bottom', end: 'bottom top', scrub: true } }));
 
 // 06 · menu: righe che entrano + foto che segue il cursore
 $$('.dish').forEach((d) => gsap.from(d, { y: 50, autoAlpha: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: d, start: 'top 92%' } }));
@@ -253,21 +253,21 @@ setDrip(0);
 const quoteChars = splitText($('.counter__text'), 'chars');
 gsap.timeline({ scrollTrigger: st('counter') })
   .to({ p: 0 }, { p: 1, duration: 0.3, ease: 'none', onUpdate() { setDrip(this.targets()[0].p); } }, 0)
-  .to('.counter__media', { clipPath: 'inset(0% 0 0 0)', duration: 0.14, ease: 'power3.out' }, 0.26)
-  .to(quoteChars, { opacity: 1, stagger: 0.0045, duration: 0.02, ease: 'none' }, 0.32)
-  .to('.counter__quote footer', { autoAlpha: 1, duration: 0.05 }, 0.82)
+  .to('.counter__media', { clipPath: 'inset(0% 0 0 0)', duration: 0.12, ease: 'power3.out' }, 0.2)
+  .to(quoteChars, { opacity: 1, stagger: 0.24 / quoteChars.length, duration: 0.02, ease: 'none' }, 0.22)
+  .to('.counter__quote footer', { autoAlpha: 1, duration: 0.05 }, 0.48)
   .to({}, { duration: 0.01 }, 0.99);
 
 // 09 · firenze: foto ufficiali in parallasse dentro la scena fissa
 const fTitle = splitText($('.firenze__title span'), 'chars');
 gsap.from(fTitle, { yPercent: 110, stagger: 0.03, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '#firenze', start: 'top 60%' } });
 gsap.from(['.firenze__since', '.firenze__info'], { autoAlpha: 0, y: 30, stagger: 0.15, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#firenze', start: 'top 45%' } });
+// le foto partono solo dopo che il "2015" di briciole si è formato (≈25% della scena)
+const firTL = gsap.timeline({ scrollTrigger: { trigger: '#firenze', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
 $$('.firenze__ph').forEach((ph, i) => {
-  gsap.to(ph, {
-    y: () => -(ph.offsetTop + ph.offsetHeight + innerHeight * 0.1), rotate: [-3, 2, -2][i], ease: 'none',
-    scrollTrigger: { trigger: '#firenze', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
-  });
+  firTL.fromTo(ph, { y: 0, rotate: 0 }, { y: () => -(ph.offsetTop + ph.offsetHeight + innerHeight * 0.1), rotate: [-3, 2, -2][i], ease: 'none', duration: 0.7 }, 0.3);
 });
+firTL.to({}, { duration: 0.01 }, 0.99);
 
 // 10 · finale
 gsap.set(['.finale__kicker', '.finale__title', '.finale__cta', '.finale__links li', '.finale__social li'], { autoAlpha: 0, y: 40 });
@@ -550,14 +550,16 @@ async function buildBriciole() {
     const nameS = Math.min(0.5 * Hv, (isMobile ? 0.92 : 0.84) * Wv / name.aspect);
     X.name = [0, isMobile ? 0.01 * Hv : 0, nameS, nameS];
     X.trail = (oy) => [0, oy, Wv * (isMobile ? 1.25 : 1), Hv * 3];
+    // nel manifesto la scia scorre lungo il margine destro, fuori dall'area del titolo
+    X.trailR = (oy) => (isMobile ? [0.4 * Wv, oy, 0.32 * Wv, Hv * 3] : [0.37 * Wv, oy, 0.28 * Wv, Hv * 3]);
     const bS = isMobile ? Math.min(0.36 * Hv, 0.84 * Wv / burgerP.aspect) : 0.6 * Hv;
     X.burger = [isMobile ? 0 : -0.15 * Wv, isMobile ? 0.04 * Hv : -0.02 * Hv, bS, bS];
     const eS = isMobile ? Math.min(0.46 * Hv, 0.62 * Wv / esplP.aspect) : 0.78 * Hv;
     X.espl = [isMobile ? -0.08 * Wv : -0.15 * Wv, isMobile ? 0.04 * Hv : -0.01 * Hv, eS, eS];
     X.burst = [0, 0, 1, 1];
     X.rain = [0, 0, 1, 1];
-    const yS = Math.min(0.42 * Hv, 0.9 * Wv / y2015.aspect);
-    X.y2015 = [isMobile ? 0 : 0.1 * Wv, isMobile ? 0.02 * Hv : -0.1 * Hv, yS, yS];
+    const yS = isMobile ? Math.min(0.42 * Hv, 0.9 * Wv / y2015.aspect) : Math.min(0.36 * Hv, 0.6 * Wv / y2015.aspect);
+    X.y2015 = [isMobile ? 0 : 0.17 * Wv, isMobile ? 0.03 * Hv : -0.06 * Hv, yS, yS];
     // il logo di briciole coincide con il logo vero (misurato rispetto alla scena fissa del finale)
     const lg = $('.finale__logo').getBoundingClientRect();
     const stg = $('.finale__stage').getBoundingClientRect();
@@ -576,9 +578,9 @@ async function buildBriciole() {
       { y: T('briciole', 0.2), s: S.NAME, x: X.name },
       { y: T('briciole', 0.74), s: S.TRAIL, x: tr(-Hv) },
       { y: T('briciole', 1), s: S.TRAIL, x: tr(-0.72 * Hv) },
-      { y: T('rivoluzione', 0), s: S.TRAIL, x: tr(0.28 * Hv) },
-      { y: T('rivoluzione', 1), s: S.TRAIL, x: tr(0.95 * Hv) },
-      { y: T('ciccia', 0), s: S.TRAIL, x: tr(1.95 * Hv), a: 0.9 },
+      { y: T('rivoluzione', 0), s: S.TRAIL, x: X.trailR(0.28 * Hv) },
+      { y: T('rivoluzione', 1), s: S.TRAIL, x: X.trailR(0.95 * Hv) },
+      { y: T('ciccia', 0), s: S.TRAIL, x: X.trailR(1.95 * Hv), a: 0.9 },
       { y: T('ciccia', 0.22), s: S.BURST, x: X.burst, a: 0 },
       { y: T('burger', 0), s: S.BURST, x: X.burst, a: 0 },
       { y: T('burger', 0.15), s: S.BURGER, x: X.burger, r: -0.75 },
