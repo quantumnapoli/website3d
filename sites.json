@@ -6,5 +6,138 @@
     "url": "https://website3d-food-concepts.netlify.app",
     "siteId": "17c28510-28b9-4254-927c-5219832d23ea"
   },
-  "sites": []
+  "sites": [
+    {
+      "slug": "rockburger",
+      "name": "Rock Burger",
+      "official": "https://www.rockburger.it/",
+      "netlify": "rockburger-3d-concept",
+      "siteId": "54958bd9-8d06-424c-9226-b2cba64eeb0f",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "skassapanza",
+      "name": "Skassapanza",
+      "official": "https://skassapanza.it/",
+      "netlify": "skassapanza-3d-concept",
+      "siteId": "e86771d1-a0fa-47eb-a350-27cb67213a44",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "ciciolio",
+      "name": "Cicciolio",
+      "official": "https://www.ciciolio.it/",
+      "netlify": "ciciolio-3d-concept",
+      "siteId": "a700c6a0-3c67-4492-bfe1-42316769cef6",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "conmollicaosenza",
+      "name": "Con Mollica o Senza",
+      "official": "https://conmollicaosenzashop.it/",
+      "netlify": "conmollicaosenza-3d-concept",
+      "siteId": "5f21735e-718b-4fef-817b-ec85192663d9",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "porcobrado",
+      "name": "Porco Brado",
+      "official": "https://porcobrado.com/",
+      "netlify": "porcobrado-3d-concept",
+      "siteId": "06d4d2af-a6e6-4127-909a-08f6e03fce8a",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "tortorachiaia",
+      "name": "Tortora Chiaia",
+      "official": "https://www.tortorachiaia.com/",
+      "netlify": "tortorachiaia-3d-concept",
+      "siteId": "5dba25f4-eecc-45fa-a7cd-f0f3fbc23870",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "cicciaebriciole",
+      "name": "Ciccia e Briciole",
+      "official": "https://www.cicciaebriciole.com/",
+      "netlify": "cicciaebriciole-3d-concept",
+      "siteId": "4eb0b5f8-3923-4fb2-b381-7ebba7048940",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "smashamoroma",
+      "name": "Smash Amo Roma",
+      "official": "https://smashamoroma.it/",
+      "netlify": "smashamoroma-3d-concept",
+      "siteId": "a2c4d6a8-9673-4785-88a5-64991f4d14da",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "mandofirenze",
+      "name": "Mando Firenze",
+      "official": "https://www.mandofirenze.com/",
+      "netlify": "mandofirenze-3d-concept",
+      "siteId": "8238c7d5-811e-4ab8-807a-6e7440ad124d",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "smashtag",
+      "name": "Smashtag",
+      "official": "https://www.smashtag.it/",
+      "netlify": "smashtag-3d-concept",
+      "siteId": "942043f4-2a9b-4d00-9385-8f09db25e94f",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    },
+    {
+      "slug": "allanticovinaio",
+      "name": "All'Antico Vinaio",
+      "official": "https://www.allanticovinaio.com/",
+      "netlify": "allanticovinaio-3d-concept",
+      "siteId": "408b557c-3e42-488a-a102-19d1076f9cbb",
+      "url": "",
+      "status": "in-progress",
+      "category": "",
+      "concept": "",
+      "colors": {}
+    }
+  ]
 }

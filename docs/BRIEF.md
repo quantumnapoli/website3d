@@ -1,0 +1,128 @@
+# Brief di produzione — Cinematic Food Experience Lab
+
+Documento operativo per chi realizza un sito della collezione (persona o agente).
+Leggerlo tutto prima di iniziare. Il concept del singolo brand è in `docs/CONCEPTS.md`.
+
+## 1. Obiettivo
+
+Ogni sito è un'**esperienza cinematica 3D guidata dallo scroll** che reinterpreta il sito di un brand food reale.
+Livello atteso: progetto da Awwwards Site of the Day, non una landing con qualche animazione.
+Lo scroll è la macchina da presa: il visitatore attraversa una sequenza, non legge una pagina.
+
+## 2. Regole sul brand (non negoziabili)
+
+- Si usano **solo informazioni verificabili** dal sito ufficiale (audit in `raw/<slug>/audit.md` e `audit.json`)
+  e dai canali social ufficiali. Niente prodotti, prezzi, date, premi, indirizzi o slogan inventati.
+  Se un dato non è verificabile, non va scritto: si usa un testo evocativo che non afferma fatti.
+- I testi citati dal brand vanno riportati fedelmente (si possono accorciare, non alterare).
+- **Logo**: i file ufficiali non vanno pubblicati (non abbiamo licenza d'uso). Il nome del brand si compone
+  come wordmark tipografico con il font del brand o l'equivalente più vicino, senza ricalcare il logo.
+  Nel report si segnala "logo ufficiale non incluso: wordmark tipografico".
+- **Foto ufficiali**: non si pubblicano. Si usano solo come riferimento (anche come `image_references`
+  su Higgsfield) per generare immagini nuove che rispettino l'aspetto reale dei prodotti.
+- **Font**: se il font del brand è su Google Fonts lo si usa; se è commerciale (es. Gotham, Brice,
+  BolonatHand) si usa il Google Font più vicino e lo si dichiara nel report.
+- **Palette**: dai colori dell'audit (ignorare i colori di sistema di WordPress/Elementor/Wix come
+  `#69727d`, `#3f444b`, `#0693e3`, `#cf2e2e`, `#fcb900`, `#116dff`).
+- Ogni pagina ha in fondo `<footer class="concept-note">` con: "Concept dimostrativo indipendente,
+  non affiliato né approvato da <Brand>. Marchi e nomi appartengono ai rispettivi titolari." e il link
+  al sito ufficiale e al portfolio `https://website3d-food-concepts.netlify.app`.
+- `<meta name="robots" content="noindex">` in ogni sito (è un concept, non deve competere col sito vero).
+- La CTA finale porta al **sito ufficiale** del brand. Nessun form, nessun pagamento, nessuna raccolta dati.
+
+## 3. Stack
+
+- HTML/CSS/JS statici, nessun build step. Ogni cartella `sites/<slug>/` è pubblicabile da sola.
+- `sites/<slug>/_shared/` è una **copia** di `shared/` (creata da `node scripts/sync-shared.mjs <slug>`).
+  Non modificare `shared/` o `_shared/`: se serve una funzione, mettila nel `main.js` del sito.
+- Motore: `shared/engine/core.js` — `createStage` (Three.js su ticker GSAP), `smoothScroll` (Lenis),
+  `scrollProgress`, `autoReveal` (`data-split`, `data-reveal`, `data-parallax`), `scrubVideo`,
+  `boot` (loader), `loadTexture`, `particles`, `textTexture`, `customCursor`, `webglAvailable`.
+- Librerie: Three.js r170 (import map `three`), GSAP 3.12 + ScrollTrigger (globali), Lenis.
+  Si possono scrivere shader custom (`ShaderMaterial`) e geometrie procedurali. Niente CDN esterne
+  oltre a Google Fonts.
+- Punto di partenza: `sites/_template/` (copialo, poi riscrivilo: **non** deve restare riconoscibile).
+
+## 4. Requisiti dell'esperienza
+
+Obbligatori in ogni sito:
+1. Hero cinematografica fullscreen con il wordmark del brand e un primo effetto "wow" entro 2 secondi.
+2. Almeno una **sequenza video Higgsfield sincronizzata allo scroll** (scrub di `currentTime` con
+   `scrubVideo`, oppure sequenza di frame estratti con ffmpeg su `<canvas>`). Encode con keyframe
+   ravvicinati (`scripts/process-media.sh` usa `-g 12`) perché lo scrub sia fluido.
+3. Una **scena Three.js** che è parte della narrazione (non uno sfondo decorativo): il prodotto o un
+   suo elemento esplode/ruota/si ricompone, la camera viaggia, la luce cambia con lo scroll.
+4. Almeno una sezione **pinned** con timeline GSAP scrub.
+5. Tipografia animata (split text, marquee, kinetic type) coerente col tono del brand.
+6. Microinterazioni (hover, cursore, parallax col puntatore).
+7. Transizioni tra scene (non semplici fade: wipe, maschere, morph, cambi di colore pieno, zoom-through).
+8. Finale con CTA verso il sito ufficiale + `concept-note`.
+9. Struttura narrativa indicativa: Reveal → Product → Ingredients → Brand → Experience → Finale.
+   Il concept può cambiarla.
+
+Qualità tecnica:
+- 60 fps su desktop recente; su mobile ridurre particelle, DPR (già gestito), ombre e post-processing.
+- `prefers-reduced-motion`: niente smooth scroll (già gestito), animazioni ridotte, video in pausa sul poster.
+- Fallback senza WebGL: la pagina resta leggibile con immagini statiche (`.no-webgl`).
+- Lazy loading delle immagini sotto la piega; `preload="auto"` solo per il video hero.
+- Peso totale della pagina sotto ~25 MB, video hero ≤ 6 MB, altri video ≤ 4 MB, immagini ≤ 400 KB.
+- Testi alternativi su tutte le immagini, contrasto leggibile, focus visibile, `lang="it"`.
+- Nessun errore in console.
+
+## 5. Asset con Higgsfield
+
+Modelli verificati il 28/11/2026 (via `models_explore`):
+- **Immagini**: `gpt_image_2_6_flare` (richiesto dal cliente). `quality: "high"`, `resolution: "2k"`.
+  Costo ~2,25 crediti/immagine. Accetta `image_references` (fino a 16).
+- **Video**: `magi_2` (MAGI-2). 1080p fisso, 4-30 s, ruoli `start_image` / `end_image` oppure
+  `image_references` (non combinabili con start_image). Costo 2,5 crediti/secondo.
+  Usare `generate_audio: false` (i video sono muti e scrubbati). Render lenti: lanciarli presto.
+- Alternativa video se MAGI-2 fallisce o non rende: `seedance_2_5` (`mode: "omni_reference"` per i frame).
+
+Flusso consigliato:
+1. Carica 1-3 foto ufficiali del prodotto simbolo da `raw/<slug>/ref/` con `media_upload`
+   (oppure `media_import_url` con l'URL pubblico) e usale come `image_references`.
+2. Genera i keyframe con `gpt_image_2_6_flare` (stesso set, stessa luce: mantieni la continuità).
+3. Genera i video con `magi_2` usando i keyframe come `start_image` (+ `end_image` per le transizioni).
+4. Scarica i risultati e ottimizzali: `scripts/process-media.sh <slug> <url> <nome> [larghezza]`
+   (scarica in `raw/<slug>/`, scrive in `sites/<slug>/media/`).
+5. Obbligatori per il portfolio: `media/thumb.jpg` (4:5, ~900×1125) e `media/preview.mp4` (clip
+   breve, il nome `preview` la riduce a 720px).
+
+Prompt: macro food photography, luce professionale (key + rim), profondità di campo ridotta,
+movimenti di camera lenti e motivati (dolly-in, orbit, crane), nessun testo nell'immagine, nessun logo,
+nessuna persona riconoscibile. Il prodotto deve somigliare a quello reale (pane, salse, ingredienti).
+Budget indicativo per sito: 8-14 immagini + 3-4 video, massimo ~150 crediti.
+
+## 6. Test
+
+```bash
+node scripts/sync-shared.mjs <slug>
+NODE_PATH=$(npm root -g) node scripts/test-sites.mjs --only=<slug>             # locale
+NODE_PATH=$(npm root -g) node scripts/test-sites.mjs --only=<slug> --remote    # dopo il deploy
+```
+Il test verifica: HTTP 200, WebGL, GSAP, ScrollTrigger con trigger attivi, nessun errore JS, nessuna
+risorsa 404, immagini non rotte, e salva screenshot desktop/mobile in `.test-output/<slug>/`.
+**Guarda gli screenshot** (Read sui PNG) e correggi ciò che non è all'altezza: canvas vuoto, testo
+sovrapposto, sezioni nere, layout mobile rotto. Il test remoto richiede che `url` sia in `sites.json`.
+
+## 7. Deploy Netlify
+
+I progetti esistono già (ID in `sites.json`, campo `siteId`). Per pubblicare:
+1. Chiama il tool MCP `netlify-deploy-services-updater` con `operation: "deploy-site"` e `siteId`.
+2. Esegui il comando `npx -y @netlify/mcp@latest --site-id ... --proxy-path ...` che restituisce,
+   **dalla cartella `sites/<slug>/`** (contiene `netlify.toml` con `publish = "."`).
+3. Verifica l'URL `https://<netlify>.netlify.app` col test `--remote`.
+
+## 8. Autovalutazione (obbligatoria)
+
+Voto 1-10 su: impatto visivo, originalità, fedeltà al brand, animazioni, qualità media, fluidità scroll,
+mobile, prestazioni, storytelling, qualità complessiva. Sotto 9 in un criterio creativo: rivedi prima di
+consegnare. Non dichiarare test non eseguiti.
+
+## 9. Cosa NON fare
+
+- Non toccare cartelle di altri siti, `shared/`, `sites/portfolio/`, `sites.json` (lo aggiorna il coordinatore).
+- Non fare commit/push (li fa il coordinatore).
+- Non usare gradienti o forme astratte al posto dei video richiesti.
+- Non aggirare protezioni anti-bot o login dei siti ufficiali.

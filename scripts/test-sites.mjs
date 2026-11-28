@@ -18,7 +18,7 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = await im
 const root = resolve(import.meta.dirname, '..');
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v] = a.replace(/^--/, '').split('='); return [k, v ?? true]; }));
 const registry = JSON.parse(readFileSync(join(root, 'sites.json'), 'utf8'));
-const outDir = args.out || join(root, '.test-output');
+const outDir = args.out || join(root, '.test-output', args.only || 'all');
 mkdirSync(outDir, { recursive: true });
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
@@ -42,11 +42,13 @@ if (!args.remote) {
     res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Accept-Ranges': 'bytes' });
     res.end(data);
   });
-  await new Promise((r) => server.listen(4173, '127.0.0.1', r));
-  base = 'http://127.0.0.1:4173';
+  await new Promise((r) => server.listen(Number(args.port) || 0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${server.address().port}`;
 }
 
-const entries = [{ slug: 'portfolio', url: registry.portfolio?.url, name: 'Portfolio' }, ...registry.sites]
+const known = [{ slug: 'portfolio', url: registry.portfolio?.url, name: 'Portfolio' }, ...registry.sites];
+if (args.only && !known.some((s) => s.slug === args.only)) known.push({ slug: args.only });
+const entries = known
   .filter((s) => !args.only || s.slug === args.only)
   .filter((s) => args.remote ? !!s.url : existsSync(join(root, 'sites', s.slug, 'index.html')));
 

@@ -1,0 +1,25 @@
+# Direzione creativa — 11 concept
+
+Ogni concept parte da un tratto **verificato** dell'identità del brand (audit in `raw/<slug>/audit.md`).
+Le idee sotto sono la direzione: il realizzatore può raffinarle, ma deve mantenerne l'idea portante
+e restare diverso dagli altri 10 siti (colonna "Firma 3D").
+
+| # | Brand | Tratto verificato | Concept | Firma 3D / scroll |
+|---|---|---|---|---|
+| 01 | Rock Burger (Torino, Milano, Biella) | "anima rock", "miglior burger d'Italia" (dal title del sito); Bebas Neue, Gotham, Gorock Brush; rosso #e10916, giallo #ffdb01, nero | **LIVE ON STAGE** — il burger è la rockstar di un concerto: luci da palco, setlist come indice delle scene | Burger esploso negli ingredienti a strati che "suonano" (scale/rotazioni a tempo), fasci di luce volumetrici, coriandoli/scintille, ricomposizione sul ritornello finale |
+| 02 | Skassapanza | "Componi il tuo Hamburger! Be your chef!", "numero impronunciabile di combinazioni"; Montserrat, Brink, Quicksand; giallo #fcbf00, blu #003388, ciano | **THE INFINITE BUILDER** — lo scroll costruisce il burger strato per strato e il contatore di combinazioni gira come una slot machine | Ingredienti che cadono dall'alto e atterrano con rimbalzo fisico simulato, stack che cresce, finale con mini builder interattivo (click per cambiare strato) |
+| 03 | Ciciolio (Bologna) | "carne magra e ben cotta, pane home made e ben caldo"; Dosis + Tasty; | **CALDO DI FORNO** — racconto del pane: farina → impasto → lievitazione → forno → panino | Particelle di farina che si condensano in un panino che lievita (vertex displacement), bagliore del forno (luce arancio che cresce con lo scroll), vapore |
+| 04 | Con Mollica o Senza | "Il panino che lascia il segno", "dalla gastronomia a TikTok"; Bebas Neue, Montserrat; arancio #ff4f19, azzurro #1899f0, giallo #fccb19 | **MOLLICA / SENZA** — tutto il sito è una scelta binaria: due versioni dello stesso mondo divise da una linea che lo scroll sposta | Split-screen 3D con piano di taglio (clipping plane) che attraversa il panino, frame verticali in stile feed che scorrono nello spazio |
+| 05 | Porco Brado | Cinta Senese a km 0, "Marinatura, Affumicatura e Cottura BBQ", "il migliore panino d'Europa arriva a casa tua"; BolonatHand, Roboto Condensed; rosso #d6001c | **FUMO** — tre atti (marinatura, affumicatura, BBQ) attraversati dentro una nuvola di fumo, dalla campagna toscana alla brace | Shader di fumo volumetrico (noise fbm) che si dirada a ogni atto, braci/particelle incandescenti, la camera esce dal fumo sul panino |
+| 06 | Tortora Chiaia (Napoli) | "Burgy Timez CHIAIA / NAZIONALE", marquee con citazioni hip-hop anni '90, Burger & Co., Barlow, Broadway, Playball | **BURGY TIMEZ** — il sito è un mixtape: lato A Chiaia, lato B Nazionale | Vinile/giradischi 3D: lo scroll fa girare e "scratchare" il disco, il burger è l'etichetta del vinile; marquee cinetici tra le scene |
+| 07 | Ciccia e Briciole (Firenze) | "offrire qualcosa di alternativo: un hamburger"; Bodoni Poster, Jockey One, DIN; rosso #df3131 | **BRICIOLE** — editoriale: una scia di briciole guida il visitatore e si ricompone nel burger | Sistema di particelle (migliaia di briciole) che fa morphing tra forme (scia → nome → burger), tipografia Bodoni enorme a contrasto |
+| 08 | Smashamo (Roma) | "il nuovo locale rosso fuoco", "burger succosi e divertenti", "atmosfera giovane"; Oswald; rosso fuoco | **IMPACT** — il momento dello smash come esplosione: la pressa schiaccia la polpetta sulla piastra | Onda d'urto (shader di distorsione) all'impatto, scintille e grasso che sfrigola (particelle), sfondo che passa dal nero al rosso fuoco |
+| 09 | Mando Firenze | Sito protetto da anti-bot: identità da ricostruire solo da fonti pubbliche verificabili; colori rilevati #467c45, #267a48 (verde) | Da definire sui dati verificati. Se mancano dati, concept sul verde rilevato e su Firenze, senza affermare prodotti non verificati | Diverso da tutti gli altri: es. camera che attraversa uno spazio architettonico/vegetale |
+| 10 | Smashtag | "What is a Smash Burger", radici nel 1920s, "goes beyond the fast food giants"; Brice (→ equivalente), Inter Tight | **SINCE 1920s** — viaggio nel tempo: dalla pellicola seppia degli anni '20 al burger di oggi | Shader pellicola (grana, flicker, vignetta, seppia) che si "colora" con lo scroll, timeline orizzontale pinnata, diner al neon |
+| 11 | All'Antico Vinaio (Firenze) | "Bada come la fuma" (claim nel title); Archivo Black; bordeaux #9c233c | **LA SCHIACCIATA** — la schiacciata come paesaggio: la camera ci vola sopra e poi dentro gli strati | Terreno 3D generato con displacement della crosta, volo radente della camera, taglio che rivela gli strati del ripieno |
+
+## Coerenza della collezione
+
+- Palette, tipografia e voce cambiano per ogni brand: niente stile "di casa" riconoscibile.
+- Il motore condiviso è invisibile: loader, cursore e transizioni vanno personalizzati.
+- Due brand smash (08 Smashamo, 10 Smashtag): 08 è energia/impatto/fuoco, 10 è storia/pellicola/tempo.
