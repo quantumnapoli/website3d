@@ -25,6 +25,14 @@ if [[ "$mime" == video/* ]]; then
   [[ "$name" == "preview" ]] && width=720
   ffmpeg -loglevel error -y -i "$file" -an -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p \
     -vf "scale='min($width,iw)':-2" -movflags +faststart -g 12 "$out/$name.mp4"
+  # limite di peso: hero 6 MB, preview 1.5 MB, altri 4 MB (ricodifica a crf più alto / larghezza minore)
+  limit=4194304; [[ "$name" == hero* ]] && limit=6291456; [[ "$name" == "preview" ]] && limit=1572864
+  crf=26; w=$width
+  while [[ $(stat -c%s "$out/$name.mp4") -gt $limit && $crf -lt 34 ]]; do
+    crf=$((crf+2)); [[ $crf -ge 30 && $w -gt 1280 ]] && w=1600
+    ffmpeg -loglevel error -y -i "$file" -an -c:v libx264 -preset slow -crf $crf -pix_fmt yuv420p \
+      -vf "scale='min($w,iw)':-2" -movflags +faststart -g 12 "$out/$name.mp4"
+  done
   ffmpeg -loglevel error -y -i "$out/$name.mp4" -frames:v 1 -q:v 3 "$out/$name-poster.jpg"
   echo "video  $out/$name.mp4  ($(du -h "$out/$name.mp4" | cut -f1))"
 else

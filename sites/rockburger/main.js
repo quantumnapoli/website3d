@@ -37,11 +37,13 @@ gsap.to(rail, {
 customCursor();
 autoReveal();
 
-const sections = $$('main > section');
+const sections = $$('main section[data-track]');
 const prog = Object.fromEntries(sections.map((s) => [s.id, 0]));
+// una sezione pinnata da ScrollTrigger vive dentro il suo .pin-spacer: è lui a dare la durata reale
+const triggerOf = (sec) => sec.closest('.pin-spacer') || sec;
 sections.forEach((sec) => {
   ScrollTrigger.create({
-    trigger: sec, start: 'top top', end: 'bottom bottom',
+    trigger: triggerOf(sec), start: 'top top', end: 'bottom bottom',
     onUpdate: (st) => { prog[sec.id] = st.progress; },
     onRefresh: (st) => { prog[sec.id] = st.progress; },
   });
@@ -68,7 +70,7 @@ function setCurrent(sec) {
   ticks.forEach((t, i) => t.classList.toggle('is-on', i === track));
 }
 sections.forEach((sec) => ScrollTrigger.create({
-  trigger: sec, start: 'top 55%', end: 'bottom 55%',
+  trigger: triggerOf(sec), start: 'top 55%', end: 'bottom 55%',
   onToggle: (st) => { if (st.isActive) setCurrent(sec); },
 }));
 function updateTicks() {
@@ -104,6 +106,8 @@ function scrubber(video) {
 const heroVideo = $('.intro__video');
 const vHero = scrubber(heroVideo);
 const vExplode = scrubber($('.head__video'));
+// movimento ridotto: niente scrub, il video resta fermo sul fotogramma "esploso" (allineato ai callout)
+if (reducedMotion) $('.head__video').setAttribute('poster', 'media/explode-end.jpg');
 const vFire = scrubber($('.back__video'));
 const vEncore = scrubber($('.encore__video'));
 
@@ -315,7 +319,7 @@ float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
 float fbm(vec3 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*n3(p); p*=2.03; a*=.5; } return s; }`;
 
 function buildStage() {
-  const stage = createStage({ fov: 32, cameraPosition: [0, 0, 10], exposure: 1.15, dprMax: 1.75 });
+  const stage = createStage({ fov: 32, cameraPosition: [0, 0, 10], exposure: 1.0, dprMax: 1.75 });
   const { scene, camera, renderer } = stage;
   scene.add(camera);
   const PR = renderer.getPixelRatio();
@@ -335,7 +339,7 @@ function buildStage() {
   bunMap.repeat.set(3, 2); bunBump.repeat.set(3, 2);
 
   const pattyMap = canvasTex(512, 256, (g, w, h) => {
-    g.fillStyle = '#3a2116'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#2a170d'; g.fillRect(0, 0, w, h);
     speckle(g, w, h, 9000, ['#24120a', '#4e2b1a', '#5f3522', '#170a05', '#6e4229'], 0.5, 1.8);
     speckle(g, w, h, 220, ['rgba(14,6,3,.75)'], 1.5, 4);
   });
@@ -375,7 +379,7 @@ function buildStage() {
     g.fillStyle = e; g.fillRect(0, 0, w, h);
   });
   const leafMat = new THREE.MeshPhysicalMaterial({ map: leafMap, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15, side: THREE.DoubleSide, emissive: 0x3a1800, emissiveIntensity: 0.5 });
-  const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xf2ebdd, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.25, sheen: 0.4, sheenColor: new THREE.Color(0xfff4e0) });
+  const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xd9ccb2, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.25, sheen: 0.4, sheenColor: new THREE.Color(0xfff4e0) });
   const nutMat = new THREE.MeshStandardMaterial({ color: 0xc58542, roughness: 0.55, emissive: 0x2a1200, emissiveIntensity: 0.4 });
 
   /* ---------- geometrie ---------- */
@@ -416,18 +420,18 @@ function buildStage() {
     return g;
   }
   function pattyGeo() {
-    const g = new THREE.CylinderGeometry(1.56, 1.52, 0.42, 120, 8, false);
-    g.translate(0, 0.21, 0);
+    const g = new THREE.CylinderGeometry(1.56, 1.52, 0.46, 120, 8, false);
+    g.translate(0, 0.23, 0);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
       const rr = Math.hypot(x, z), a = Math.atan2(z, x);
       if (rr > 1.4) {
         const k = 1 + (vnoise(Math.cos(a) * 3, Math.sin(a) * 3, y * 6) - 0.5) * 0.08;
-        const round = 1 - Math.pow(Math.abs(y - 0.21) / 0.21, 4) * 0.05;
+        const round = 1 - Math.pow(Math.abs(y - 0.23) / 0.23, 4) * 0.05;
         x *= k * round; z *= k * round;
       }
-      if (y > 0.41 || y < 0.01) y += (vnoise(x * 2.5, z * 2.5, y * 9) - 0.5) * 0.06;
+      if (y > 0.45 || y < 0.01) y += (vnoise(x * 2.5, z * 2.5, y * 9) - 0.5) * 0.06;
       p.setXYZ(i, x, y, z);
     }
     g.computeVertexNormals();
@@ -464,40 +468,90 @@ function buildStage() {
   /* ---------- il burger: 6 strati ---------- */
   const burger = new THREE.Group();
   scene.add(burger);
-  // yA = base nello stack composto, yE = base nello stack esploso
+  // texture fotografiche ritagliate dal keyframe Higgsfield "esploso" (media/tex): ogni strato ha
+  // il lato fotografico avvolto (specchiato) sulla geometria procedurale, così resta fedele al prodotto.
+  const texLoader = new THREE.TextureLoader();
+  const photoMats = [];
+  function photoMat(file, { alpha = false, rx = 2, ry = 1, oy = 0, rough = 0.55, glow = 0.62 } = {}) {
+    // la luce è già "cotta" nella foto: materiale unlit, fuori dal tone mapping, intensità = visibilità
+    const m = new THREE.MeshBasicMaterial({ color: 0x000000, side: alpha ? THREE.DoubleSide : THREE.FrontSide, alphaTest: alpha ? 0.42 : 0, toneMapped: false });
+    m.userData.glow = glow + rough * 0;
+    texLoader.load(`media/tex/${file}.webp`, (t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = THREE.MirroredRepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
+      t.repeat.set(rx, ry); t.offset.set(rx === 2 ? 0.5 : 0, oy);
+      if (rx === 4) t.wrapT = THREE.MirroredRepeatWrapping;
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      m.map = t; m.needsUpdate = true;
+    });
+    photoMats.push(m);
+    return m;
+  }
+  function band(mat, r, h, y0) {
+    const g = new THREE.CylinderGeometry(r, r * 0.985, h, 128, 1, true);
+    g.translate(0, y0 + h / 2, 0);
+    return new THREE.Mesh(g, mat);
+  }
+  // crema: lathe ad anelli (niente ventagli sul tappo)
+  function creamDisk(r, y = 0.1) {
+    const pts = [[0, 0], [r * 0.5, 0], [r * 0.85, 0.005], [r * 0.98, 0.03], [r, 0.06], [r * 0.96, y * 0.9], [r * 0.7, y], [0, y + 0.02]];
+    return lathe(pts, 128);
+  }
   const L = {};
   function layer(key, yA, yE, track, build) {
     const g = new THREE.Group();
     build(g);
     burger.add(g);
-    L[key] = { g, yA, yE, track, e: 1, prevE: 1, rot: rnd() * Math.PI * 2, spin: (rnd() - 0.5) * 0.3, bounce: 0 };
+    L[key] = { g, yA, yE, track, e: 1, prevE: 1, rot: (rnd() - 0.5) * 0.5, spin: (rnd() - 0.5) * 0.25, bounce: 0 };
     return L[key];
   }
-  layer('bunB', 0, -3.4, 0, (g) => g.add(new THREE.Mesh(bunBottomGeo(), bunMat)));
-  layer('endive', 0.5, -2.15, 5, (g) => {
-    g.add(new THREE.Mesh(creamGeo(1.5, 0.32, 5), creamMat));
-    const n = LOW ? 8 : 11;
-    for (let i = 0; i < n; i++) {
-      const m = new THREE.Mesh(leafGeo(i), leafMat);
-      const a = (i / n) * Math.PI * 2 + rnd() * 0.3;
-      m.rotation.y = -a;
-      m.position.set(Math.cos(a) * (0.12 + rnd() * 0.18), 0.07 + rnd() * 0.08, Math.sin(a) * (0.12 + rnd() * 0.18));
-      m.rotation.z = (rnd() - 0.4) * 0.25;
-      m.scale.setScalar(0.95 + rnd() * 0.3);
-      g.add(m);
-    }
+  const bunTopPhoto = photoMat('buntop', { rx: 4, ry: 1, rough: 0.7, glow: 1.12 });
+  const bunBotPhoto = photoMat('bunbot', { ry: 1.4, oy: -0.2, rough: 0.7, glow: 1.08 });
+  const pattyPhoto = photoMat('patty', { rough: 0.5, glow: 1 });
+  const baconPhoto = photoMat('bacon', { alpha: true, rx: 1, rough: 0.4, glow: 1 });
+  const endivePhoto = photoMat('endive', { alpha: true, rough: 0.35, glow: 1 });
+  const creamPhoto = photoMat('creamdrip', { alpha: true, rough: 0.3, glow: 1 });
+
+  // tappi piatti con UV planari (niente ventagli radiali): crosta, crumb, insalata caramellata
+  function capMat(file, glow) {
+    const m = new THREE.MeshBasicMaterial({ color: 0x000000, toneMapped: false });
+    m.userData.glow = glow;
+    if (file instanceof THREE.Texture) m.map = file;
+    else texLoader.load(`media/tex/${file}.webp`, (t) => { t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.needsUpdate = true; });
+    photoMats.push(m);
+    return m;
+  }
+  const cap = (r, mat, y, down = false) => { const d = new THREE.Mesh(new THREE.CircleGeometry(r, 96).rotateX(down ? Math.PI / 2 : -Math.PI / 2), mat); d.position.y = y; return d; };
+  const crumbMat = capMat(bunMap, 1.15);
+  const crustMat = capMat(pattyMap, 0.9);
+  layer('bunB', 0, -3.65, 0, (g) => {
+    g.add(new THREE.Mesh(bunBottomGeo(), bunBotPhoto));
+    g.add(cap(1.45, crumbMat, 0.515));
   });
-  layer('patty', 0.7, -1.0, 4, (g) => g.add(new THREE.Mesh(pattyGeo(), pattyMat)));
-  layer('bacon', 1.1, 0.35, 3, (g) => {
+  layer('endive', 0.47, -2.35, 5, (g) => {
+    g.add(band(endivePhoto, 1.64, 0.62, 0));
+    g.add(cap(1.56, capMat('endivetop', 0.95), 0.5));
+  });
+  layer('patty', 1.02, -1.1, 4, (g) => {
+    g.add(new THREE.Mesh(pattyGeo(), [pattyPhoto, crustMat, crustMat]));
+    g.add(cap(1.5, capMat('pattytop', 0.9), 0.49));
+  });
+  layer('bacon', 1.5, 0.22, 3, (g) => {
     for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(baconGeo(i * 2.1), baconMat);
-      m.rotation.y = i * 1.05 + 0.3;
-      m.position.y = 0.04 + i * 0.035;
+      const m = new THREE.Mesh(baconGeo(i * 2.1), baconPhoto);
+      m.rotation.y = i * 1.05 + 0.15;
+      m.position.y = 0.02 + i * 0.05;
       g.add(m);
     }
   });
-  const cream = layer('cream', 1.2, 1.35, 1, (g) => g.add(new THREE.Mesh(creamGeo(1.6, 0.55, 1), creamMat)));
-  layer('bunT', 1.26, 2.35, 0, (g) => g.add(new THREE.Mesh(bunTopGeo(), bunMat)));
+  const cream = layer('cream', 1.66, 1.3, 1, (g) => {
+    g.add(new THREE.Mesh(creamDisk(1.58, 0.1), creamMat));
+    g.add(band(creamPhoto, 1.645, 0.36, -0.22));
+  });
+  layer('bunT', 1.76, 2.3, 0, (g) => {
+    g.add(new THREE.Mesh(bunTopGeo(), bunTopPhoto));
+    g.add(cap(1.55, crumbMat, -0.012, true));
+  });
   const ORDER = ['bunB', 'endive', 'patty', 'bacon', 'cream', 'bunT'];
 
   // granella di nocciole (instanced) sulla crema: traccia 02
@@ -540,7 +594,7 @@ function buildStage() {
   const follow = new THREE.SpotLight(0xffe7a0, 0, 22, Math.PI / 11, 0.6, 1.2);
   follow.position.set(-2, 7, 6); follow.target = followTarget;
   scene.add(amb, hemi, key, rimL, rimR, fill, follow);
-  const LIGHT_BASE = [[amb, 0.7], [hemi, 0.55], [key, 170], [rimL, 150], [rimR, 150], [fill, 26]];
+  const LIGHT_BASE = [[amb, 0.3], [hemi, 0.3], [key, 55], [rimL, 110], [rimR, 110], [fill, 14]];
 
   /* ---------- fasci volumetrici (figli della camera) ---------- */
   const rig = new THREE.Group();
@@ -565,7 +619,7 @@ function buildStage() {
         void main(){
           float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
           float haze = .45 + .75*fbm(vW*.35 + vec3(0., -uT*.25, uT*.12));
-          float a = pow(vH, 1.7) * edge * haze * uI * .55;
+          float a = pow(vH, 1.9) * edge * haze * uI * .3;
           gl_FragColor = vec4(uColor, a);
         }`,
     });
@@ -577,7 +631,7 @@ function buildStage() {
     beams.push(m);
     // sorgente luminosa
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: mat.uniforms.uColor.value, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-    s.scale.setScalar(1.3); m.add(s); m.userData.sprite = s;
+    s.scale.setScalar(LOW ? 0.45 : 0.8); m.add(s); m.userData.sprite = s;
   }
   // foschia di fondo
   const haze = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), new THREE.ShaderMaterial({
@@ -696,7 +750,7 @@ function buildStage() {
   const S = { boot: 0, beams: 0, embers: 0, haze: 0, burger: 0, confetti: 0, focus: 0, camZ: 10, camY: 0, gx: 0, warm: 0, nutSpread: 0, light: 1 };
   const T = { ...S };
   let shake = 0;
-  const focusY = [2.8, 1.45, 1.45, 0.42, -0.78, -2.05];
+  const focusY = [2.8, 1.4, 1.4, 0.3, -0.85, -2.05];
 
   const camTarget = new THREE.Vector3();
   const wp = new THREE.Vector3();
@@ -719,16 +773,16 @@ function buildStage() {
       case 'setlist': {
         const ps = p.setlist;
         const on = range(ps, 0.04, 0.08) * (1 - range(ps, 0.97, 1));
-        T.burger = on; T.beams = 0.85 * on; T.haze = 0.5 * on; T.embers = 0.35 * on;
+        T.burger = on; T.beams = 0.5 * on; T.haze = 0.35 * on; T.embers = 0.35 * on;
         const tr = trackFromProgress(ps);
         T.focus = Math.max(0, tr);
         const pull = range(ps, 0.86, 0.95);
-        const close = narrow ? 12.5 : 7.6;
+        const close = narrow ? 13.5 : 7.6;
         T.camZ = lerp(close, narrow ? 21 : 14.5, pull);
         T.camY = lerp(focusY[T.focus], 0.1, pull);
         T.nutSpread = tr === 2 ? 1 : 0;
         T.warm = tr === 5 || tr === 4 ? 1 : 0;
-        if (narrow) T.camY -= lerp(1.6, 3.4, pull);
+        if (narrow) T.camY -= lerp(2.4, 3.0, pull);
         break;
       }
       case 'backstage':
@@ -741,8 +795,8 @@ function buildStage() {
         const pe = p.encore;
         const on = range(pe, 0.02, 0.08) * (1 - range(pe, 0.5, 0.6));
         T.burger = on; T.gx = 0;
-        T.beams = 0.95 * range(pe, 0.02, 0.1); T.haze = 0.6; T.embers = 0.6;
-        T.confetti = range(pe, 0.44, 0.52);
+        T.beams = 0.95 * range(pe, 0.02, 0.1) * (1 - 0.55 * range(pe, 0.6, 0.72)); T.haze = 0.6; T.embers = 0.6;
+        T.confetti = range(pe, 0.44, 0.52) * (1 - 0.5 * range(pe, 0.66, 0.8));
         T.camZ = lerp(narrow ? 20 : 15, narrow ? 12.5 : 9.6, ease.io(range(pe, 0.06, 0.46)));
         T.camY = narrow ? -0.2 : 0.05;
         break;
@@ -767,8 +821,9 @@ function buildStage() {
     targets();
     const k = 1 - Math.exp(-dt * 5);
     for (const key2 in T) {
-      if (key2 === 'focus') continue;
-      S[key2] += (T[key2] - S[key2]) * (key2 === 'camZ' || key2 === 'camY' ? 1 - Math.exp(-dt * 3) : k);
+      if (key2 === 'focus' || key2 === 'boot') continue;
+      const kk = key2 === 'camZ' || key2 === 'camY' ? 1 - Math.exp(-dt * 3) : (T[key2] < S[key2] && key2 !== 'beams' ? 1 - Math.exp(-dt * 11) : k);
+      S[key2] += (T[key2] - S[key2]) * kk;
     }
     S.focus += (T.focus - S.focus) * (1 - Math.exp(-dt * 4));
 
@@ -796,7 +851,7 @@ function buildStage() {
       });
       const eAvg = eSum / ORDER.length;
       burger.position.x = S.gx;
-      burger.position.y = lerp(-1.2, 0, Math.min(1, eAvg * 1.4));
+      burger.position.y = lerp(-1.35, 0, Math.min(1, eAvg * 1.4));
       ORDER.forEach((name, idx) => {
         const l = L[name];
         const w = current === 'setlist' ? Math.max(0, 1 - Math.abs(S.focus - l.track)) * (name === 'bunB' ? 0.6 : 1) : 0;
@@ -813,13 +868,14 @@ function buildStage() {
       const fl = L[{ 0: 'bunT', 1: 'cream', 2: 'cream', 3: 'bacon', 4: 'patty', 5: 'endive' }[Math.round(S.focus)]];
       fl.g.getWorldPosition(followTarget.position);
       follow.position.set(followTarget.position.x - 2.5, followTarget.position.y + 6, 5);
-      follow.intensity = (current === 'setlist' ? 260 : 0) * S.burger * (0.75 + 0.25 * pulse);
+      follow.intensity = (current === 'setlist' ? 80 : 0) * S.burger * (0.75 + 0.25 * pulse);
     } else follow.intensity = 0;
     const lb = S.burger;
     LIGHT_BASE.forEach(([lgt, base]) => { lgt.intensity = base * lb; });
-    rimL.intensity = 150 * lb * (0.8 + 0.4 * pulse);
+    rimL.intensity = 110 * lb * (0.8 + 0.4 * pulse);
     rimL.color.setRGB(1, 0.08 + S.warm * 0.3, 0.14 - S.warm * 0.1);
-    leafMat.emissiveIntensity = 0.5 * lb; baconMat.emissiveIntensity = 0.2 * lb; nutMat.emissiveIntensity = 0.4 * lb;
+    leafMat.emissiveIntensity = 0.5 * lb;
+    photoMats.forEach((m) => { m.color.setScalar(m.userData.glow * lb); }); baconMat.emissiveIntensity = 0.2 * lb; nutMat.emissiveIntensity = 0.4 * lb;
     fill.position.x = Math.sin(t * 0.6) * 5; fill.position.y = Math.cos(t * 0.45) * 2;
 
     /* fasci */
@@ -832,7 +888,7 @@ function buildStage() {
       b.rotation.z = (b.userData.base * 6 * bootFan) + sweep * bootFan;
       b.rotation.x = 0.18 + Math.cos(t * 0.4 + i) * 0.06;
       b.visible = S.beams > 0.003;
-      b.userData.sprite.material.opacity = Math.min(1, S.beams * 1.2);
+      b.userData.sprite.material.opacity = Math.min(0.7, S.beams * 0.8);
     });
     haze.material.uniforms.uT.value = t;
     haze.material.uniforms.uI.value = S.haze;

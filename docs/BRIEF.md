@@ -135,3 +135,43 @@ consegnare. Non dichiarare test non eseguiti.
 Ogni sito ha un link fisso e discreto per tornare alla homepage del Lab, integrato nella nav del sito:
 `<a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>`
 (stile a piacere, coerente col brand; visibile anche su mobile).
+
+## 11. Lezioni dal prototipo Rock Burger (riferimento qualitativo: https://rockburger-3d-concept.netlify.app)
+
+Il prototipo è il **livello minimo** atteso. Studia `sites/rockburger/` (index.html, main.js, STORYBOARD.md) per
+le tecniche, ma NON copiarne struttura, transizioni o stile: ogni sito deve avere una regia propria.
+
+Higgsfield:
+- Upload di una foto ufficiale: `media_upload` → PUT sull'URL firmato **con l'header `If-None-Match: *`**
+  (senza, la firma non torna) → `media_confirm`. In alternativa `media_import_url` con l'URL pubblico.
+- Prompt immagini che hanno funzionato al primo colpo: "the exact <prodotto> from the reference photo" +
+  elenco ingredienti verificati + luce (key + rim nei colori del brand, haze) + inquadratura. Fedeli al prodotto.
+- Usa `generate_image_batch` / `generate_video_batch` + `jobs_wait`: ~1 min per 9 immagini, 3-4 min per 4 video MAGI-2.
+- Coppie start/end per MAGI-2: stessa inquadratura e luce (es. composto → esploso su fondo nero).
+  MAGI-2 aggiunge una leggera spinta in avanti: elementi sovrapposti al video vanno allineati sull'ULTIMO
+  fotogramma reale del video, non sull'end frame.
+- Il saldo crediti è condiviso tra agenti paralleli: resta nel budget (~150 crediti a sito).
+
+3D credibile (il burger procedurale puro sembra un giocattolo):
+- Ritaglia le fasce laterali dei singoli strati da un keyframe "esploso" generato e avvolgile su
+  `LatheGeometry`/`CylinderGeometry` con `MeshBasicMaterial` (`toneMapped: false`).
+- Ingredienti irregolari (bacon, insalata): alpha ricavata dalla luminanza.
+- Tappi superiore/inferiore con `CircleGeometry` a UV planari per evitare il ventaglio radiale.
+- Luci di palco/effetti sopra i video: canvas in `mix-blend-mode: screen`; mostra l'oggetto 3D su fondi scuri.
+- `Math.pow` di valori leggermente negativi → NaN nelle geometrie: fai il clamp.
+
+ScrollTrigger:
+- `pin: true` avvolge la sezione in un `.pin-spacer`: crea le sezioni pinnate per prime (o `refreshPriority: 1`)
+  e aggancia i trigger successivi tenendo conto dello spacer.
+
+Strumenti di verifica (oltre a test-sites):
+- `node scripts/shots.mjs <url> <cartella> [desktop,mobile]` (con `NODE_PATH` impostato a `npm root -g`) →
+  uno screenshot a 10/50/90% di ogni `<section id>` (gestisce i pin-spacer). Per un URL locale avvia prima un
+  server statico (es. `python3 -m http.server <porta> -d sites/<slug>` in background).
+- `python3 scripts/contact_sheet.py <cartella> <out.jpg> 5 400 [desktop|mobile]` → un'unica immagine da guardare
+  con Read. Controlla ogni inquadratura: testo tagliato, sezioni vuote, sovrapposizioni, mobile.
+- `scripts/process-media.sh` ora ricodifica da solo i video oltre il limite di peso.
+- `scripts/sync-shared.mjs <slug>` non tocca più il portfolio.
+- Nelle schermate remote il badge "Powered by Netlify" in basso a destra lo aggiunge Netlify: ignoralo.
+- Il controllo di sicurezza blocca i comandi bash che contengono dollaro-dollaro-parentesi dentro un heredoc:
+  per scrivere codice JS con quel pattern usa Write/Edit.

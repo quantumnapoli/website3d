@@ -21,7 +21,7 @@ for (const s of sites) {
 // Il portfolio legge sites.json
 const reg = join(root, 'sites.json');
 const pf = join(sitesDir, 'portfolio');
-if (existsSync(reg) && existsSync(pf)) {
+if ((!only || only === 'portfolio') && existsSync(reg) && existsSync(pf)) {
   const data = JSON.parse(readFileSync(reg, 'utf8'));
   mkdirSync(join(pf, 'thumbs'), { recursive: true });
   for (const s of data.sites) {

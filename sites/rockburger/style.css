@@ -259,7 +259,8 @@ main { z-index: auto; }
 .ew--4 { right: 7vw; bottom: 9vh; }
 .encore__shade { position: absolute; inset: 0; background: radial-gradient(70% 60% at 50% 50%, rgba(0,0,0,.25), rgba(0,0,0,.82)); }
 .encore__end { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 var(--gutter); gap: 26px; }
-.encore__end > * { opacity: 0; }
+.encore__end > * { opacity: 0; position: relative; }
+.encore__end::before { content: ''; position: absolute; left: 50%; top: 50%; width: min(1100px, 130vw); height: min(760px, 90vh); transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(0,0,0,.78), rgba(0,0,0,.45) 60%, rgba(0,0,0,0)); pointer-events: none; }
 .encore__logo { width: clamp(170px, 17vw, 270px); height: auto; filter: drop-shadow(0 0 30px rgba(0,0,0,.8)); }
 .encore__title { margin: 0; max-width: 14ch; font: 400 clamp(48px, 6.4vw, 112px)/.9 var(--display); text-transform: uppercase; text-shadow: 0 6px 40px rgba(0,0,0,.8); }
 .cta { position: relative; display: inline-flex; align-items: center; gap: 18px; padding: 20px 30px 18px; border-radius: 999px; background: var(--red); color: #fff; text-decoration: none; box-shadow: 0 0 0 0 rgba(225,9,22,.6), 0 20px 50px rgba(225,9,22,.35); transition: background .3s, color .3s; animation: pulse 1.07s ease-out infinite; }
@@ -311,7 +312,7 @@ main { z-index: auto; }
   .eq { height: 18px; margin-top: 8px; }
   .setlist__ghost { right: 12px; top: 9vh; bottom: auto; }
   .ghost__n { font-size: 34vw; }
-  .setlist__quote { width: auto; right: 16px; left: 16px; bottom: auto; top: 12vh; }
+  .setlist__quote { width: auto; right: 16px; left: 16px; bottom: 7vh; top: auto; padding: 18px; background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
   .setlist__quote p { font-size: 26px; }
   .no-webgl .fallback-img { width: 100vw; top: 30%; }
 
@@ -349,5 +350,5 @@ main { z-index: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   .grain, .ticker__row, .nav__rec, .cta { animation: none !important; }
-  .intro__video { filter: none; }
+  .intro__video { filter: brightness(.42); }
 }
