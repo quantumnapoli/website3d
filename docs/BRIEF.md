@@ -15,11 +15,14 @@ Lo scroll è la macchina da presa: il visitatore attraversa una sequenza, non le
   e dai canali social ufficiali. Niente prodotti, prezzi, date, premi, indirizzi o slogan inventati.
   Se un dato non è verificabile, non va scritto: si usa un testo evocativo che non afferma fatti.
 - I testi citati dal brand vanno riportati fedelmente (si possono accorciare, non alterare).
-- **Logo**: i file ufficiali non vanno pubblicati (non abbiamo licenza d'uso). Il nome del brand si compone
-  come wordmark tipografico con il font del brand o l'equivalente più vicino, senza ricalcare il logo.
-  Nel report si segnala "logo ufficiale non incluso: wordmark tipografico".
-- **Foto ufficiali**: non si pubblicano. Si usano solo come riferimento (anche come `image_references`
-  su Higgsfield) per generare immagini nuove che rispettino l'aspetto reale dei prodotti.
+- **Logo ufficiale: SÌ, va usato** (decisione del committente, 28/11/2026: sono concept pubblici dichiarati).
+  Prendi il file migliore da `raw/<slug>/ref/` (preferisci SVG, poi PNG trasparente ad alta risoluzione; se
+  serve cerca varianti a risoluzione maggiore sul sito ufficiale, es. togliendo il suffisso `-WxH` di WordPress).
+  Copialo in `sites/<slug>/media/brand/`. Se esiste solo su fondo pieno, scontornalo (PIL) o usalo su un
+  fondo dello stesso colore. Non ridisegnarlo e non deformarlo.
+- **Foto ufficiali: SÌ, vanno usate** insieme ai media generati. Scarica le versioni a risoluzione più alta
+  disponibili sul sito ufficiale, ottimizzale con `scripts/process-media.sh` e mettile in `sites/<slug>/media/official/`.
+  Usale anche come `image_references` su Higgsfield, così le immagini e i video generati restano fedeli ai prodotti veri.
 - **Font**: se il font del brand è su Google Fonts lo si usa; se è commerciale (es. Gotham, Brice,
   BolonatHand) si usa il Google Font più vicino e lo si dichiara nel report.
 - **Palette**: dai colori dell'audit (ignorare i colori di sistema di WordPress/Elementor/Wix come
