@@ -29,11 +29,15 @@
       "official": "https://skassapanza.it/",
       "netlify": "skassapanza-3d-concept",
       "siteId": "e86771d1-a0fa-47eb-a350-27cb67213a44",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://skassapanza-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Burger · Torino",
+      "concept": "The Infinite Builder — lo scroll compone il tuo burger",
+      "colors": {
+        "bg": "#003388",
+        "fg": "#ffffff",
+        "accent": "#fcbf00"
+      }
     },
     {
       "slug": "ciciolio",

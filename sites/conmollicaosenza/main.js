@@ -310,7 +310,7 @@ function frame(t, dt, ptr) {
     const last = feedFrames[feedFrames.length - 1].mesh.position.z;
     const camZ = mix(fit.feedZ0, last + 1.6, eio(f) * 0.15 + f * 0.85);
     const sway = Math.sin(f * Math.PI * 4) * 0.18;
-    const off = isMobile ? 0 : -0.55 * seg(f, 0, 0.1);
+    const off = isMobile ? 0 : 0.25 * seg(f, 0.02, 0.12);
     camera.position.set(sway + off + ptr.sx * 0.12, ptr.sy * 0.1, camZ);
     camera.lookAt(sway * 0.4 + off, 0, camZ - 5);
     feedFrames.forEach((fr, i) => {
@@ -670,7 +670,7 @@ async function buildFeed() {
     tex.anisotropy = 4;
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }));
     const sgn = i % 2 ? 1 : -1;
-    const x = i === 0 ? 0 : isMobile ? sgn * 0.34 : -1.15 + sgn * 0.8;
+    const x = i === 0 ? 0 : isMobile ? sgn * 0.34 : 0.85 + sgn * 0.62;
     const y = i === 0 ? 0 : (((i * 37) % 5) - 2) * 0.07;
     const ry = i === 0 ? 0 : -sgn * 0.3;
     m.position.set(x, y, -i * 2.3);

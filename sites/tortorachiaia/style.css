@@ -203,7 +203,10 @@ main { z-index: auto; }
 
 /* ---------- 07 TIMEZ ---------- */
 .timez { position: relative; height: 440vh; background: var(--ink); }
-.timez__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.timez__bg { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.timez__pin { position: sticky; z-index: 3; top: 0; height: 100svh; margin-top: -100svh; overflow: hidden; }
+/* i pin sticky creano un contesto di impilamento: quelli con testo sopra il 3D stanno a z 3 (il canvas è a z 2) */
+.drop__pin, .crate__pin, .outro__pin { z-index: 3; }
 .timez__media { position: absolute; inset: 0; }
 .timez__media::after { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 50%, rgba(15,12,13,.2), rgba(15,12,13,.75)); }
 .timez__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.1) brightness(.8); }

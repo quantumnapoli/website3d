@@ -223,10 +223,8 @@ function setBread(i) {
   breadIdx = i;
   breadItems.forEach((li, k) => li.classList.toggle('is-on', k === i));
   const name = $('.bread-name', breadItems[i]).textContent;
-  gsap.to(bigName, {
-    opacity: 0, y: -20, filter: 'blur(6px)', duration: 0.22, ease: 'power2.in', overwrite: true,
-    onComplete: () => { bigName.textContent = name; gsap.fromTo(bigName, { opacity: 0, y: 24, filter: 'blur(6px)' }, { opacity: 0.92, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'power3.out' }); },
-  });
+  bigName.textContent = name;
+  gsap.fromTo(bigName, { opacity: 0, y: 24, filter: 'blur(6px)' }, { opacity: 0.92, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', overwrite: true });
 }
 setBread(0);
 const paniTL = scrubTL('pani');
