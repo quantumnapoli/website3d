@@ -740,7 +740,7 @@ gsap.from(['.choice__mascot', '.choice__q', '.choice__end .btn'], { y: 50, opaci
 autoReveal();
 
 /* ------------------------------------------------------------------ BOOT */
-boot([...texPromises, mediaReady(taglioVideo)], {
+boot([...texPromises], {
   onReady: () => {
     intro();
     buildFeed().then(() => ScrollTrigger.refresh());

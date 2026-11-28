@@ -192,24 +192,27 @@ const fornoMedia = $('.forno__media');
 const fornoVideo = $('.forno__video');
 const fornoTL = scrubTL('forno');
 fornoTL
-  .fromTo(archPath, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.12 }, 0)
-  .to('.arch-line', { opacity: 0, duration: 0.08 }, 0.22)
-  .fromTo('.forno__copy .eyebrow', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.24)
-  .fromTo('.forno__h .script', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.14 }, 0.28)
-  .fromTo('.forno__line:not(.forno__line--2)', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.06 }, 0.42)
-  .fromTo('.forno__line--2', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.06 }, 0.5)
-  .fromTo('.forno__copy cite', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.56)
+  .fromTo('.arch-line', { opacity: 1 }, { opacity: 0, duration: 0.1 }, 0.12)
+  .fromTo('.forno__line:not(.forno__line--2)', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.06 }, 0.08)
+  .fromTo('.forno__line--2', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.06 }, 0.16)
+  .fromTo('.forno__copy cite', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.22)
   .to('.forno__copy', { opacity: 0, y: -30, duration: 0.06 }, 0.86)
   .fromTo(fornoVideo, { '--fs': 1.15 }, { '--fs': 1, duration: 0.8 }, 0.1)
   .to(fornoVideo, { '--fs': 1.5, filter: 'brightness(.35) blur(6px)', duration: 0.08 }, 0.92);
+// la bocca del forno è già accesa all'ingresso (arco aperto ~40%), poi si spalanca sul video
+const FORNO0 = { top: 38, side: isMobile ? 9 : 29 };
+function fornoClip(p) {
+  const e = easeIO(range(p, 0.0, 0.26));
+  const top = lerp(FORNO0.top, 0, e), side = lerp(FORNO0.side, 0, e), rad = lerp(50, 0, range(p, 0.14, 0.28));
+  fornoMedia.style.clipPath = `inset(${top.toFixed(2)}% ${side.toFixed(2)}% 0% ${side.toFixed(2)}% round ${rad.toFixed(2)}vw ${rad.toFixed(2)}vw 0 0)`;
+}
+fornoClip(0);
 ScrollTrigger.create({
   trigger: '#forno', start: 'top top', end: 'bottom bottom',
   onUpdate: (s) => {
     const p = s.progress;
-    const e = easeIO(range(p, 0.06, 0.3));
-    const top = lerp(100, 0, e), side = lerp(isMobile ? 30 : 42, 0, e), rad = lerp(50, 0, range(p, 0.2, 0.32));
-    fornoMedia.style.clipPath = `inset(${top.toFixed(2)}% ${side.toFixed(2)}% 0% ${side.toFixed(2)}% round ${rad.toFixed(2)}vw ${rad.toFixed(2)}vw 0 0)`;
-    vBake.set(range(p, 0.18, 0.9));
+    fornoClip(p);
+    vBake.set(range(p, 0.1, 0.9));
   },
 });
 
@@ -496,7 +499,7 @@ void main(){
 
 const FLOUR_VERT = /* glsl */`
 uniform float uTime, uBurst, uCondense, uPix, uSize, uOpacity, uAspect, uMotion;
-uniform vec2 uPointer; uniform vec3 uTargetOff; uniform float uTargetScale;
+uniform vec2 uPointer; uniform vec3 uTargetOff; uniform float uTargetScale; uniform vec4 uClear; uniform float uClearAmt;
 attribute vec3 aCloud; attribute vec3 aTarget; attribute vec4 aRnd;
 varying float vA; varying float vWarm;
 void main(){
@@ -528,6 +531,10 @@ void main(){
   float shaft = 1.0 - smoothstep(0.0, 1.1, abs((c.x + 0.62 * c.y) - (-1.4 * uAspect * 0.5 + 0.4)) );
   vWarm = shaft;
   vA = uOpacity * (0.25 + aRnd.y * 0.75) * (0.55 + 0.45 * shaft + 0.4 * k);
+  // il logo ufficiale resta sempre leggibile: la farina si dirada nella sua area
+  vec2 ndc = gl_Position.xy / gl_Position.w;
+  float ld = length((ndc - uClear.xy) / uClear.zw);
+  vA *= mix(1.0, smoothstep(0.75, 1.25, ld), uClearAmt);
 }`;
 const FLOUR_FRAG = /* glsl */`
 precision highp float;
@@ -671,6 +678,7 @@ async function buildScene() {
     uTime: { value: 0 }, uBurst: { value: 0 }, uCondense: { value: 0 }, uPix: { value: pix() }, uSize: { value: isMobile ? 0.034 : 0.036 },
     uOpacity: { value: 0 }, uAspect: { value: camera.aspect }, uPointer: { value: new THREE.Vector2(9, 9) },
     uTargetOff: { value: new THREE.Vector3() }, uTargetScale: { value: 1 }, uMotion: { value: reducedMotion ? 0.15 : 1 }, tDot: { value: tDot },
+    uClear: { value: new THREE.Vector4(0, 0.02, 0.5, 0.42) }, uClearAmt: { value: 1 },
   };
   const flour = new THREE.Points(fg, new THREE.ShaderMaterial({ uniforms: FU, vertexShader: FLOUR_VERT, fragmentShader: FLOUR_FRAG, transparent: true, depthWrite: false }));
   flour.frustumCulled = false;
@@ -734,6 +742,8 @@ async function buildScene() {
     }
     if (mob) flourOp *= 0.45;
     FU.uBurst.value = intro.burst;
+    FU.uClearAmt.value = 1 - range(pF, 0.12, 0.3);
+    if (mob) FU.uClear.value.set(0, 0.04, 1.0, 0.3); else FU.uClear.value.set(0, 0.02, 0.5, 0.42);
     FU.uCondense.value = condense;
     FU.uOpacity.value = flourOp;
     // la palla segue lo stage dell'impasto quando entra dal basso

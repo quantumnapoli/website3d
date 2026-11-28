@@ -132,15 +132,16 @@ section { position: relative; }
 .forno { height: 380vh; }
 .forno .stage { background: radial-gradient(ellipse 60% 50% at 50% 100%, #2a170c 0%, var(--ink) 70%); }
 .arch-line { left: 50%; bottom: 0; width: min(88vw, 1100px); height: 84vh; transform: translateX(-50%); overflow: visible; }
-.arch-line path { fill: none; stroke: var(--ember); stroke-width: .35; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 6px rgba(232,130,46,.9)); }
+.arch-line path { fill: none; stroke: var(--ember); stroke-width: .35; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(232,130,46,.9)); }
 .arch-line path { stroke-width: 2px; }
-.forno__media { inset: 0; clip-path: inset(100% 44% 0 44% round 50vw 50vw 0 0); }
+.forno__media { inset: 0; clip-path: inset(38% 29% 0 29% round 50vw 50vw 0 0); }
+.forno__glow { inset: 0; pointer-events: none; background: radial-gradient(ellipse 34% 52% at 50% 92%, rgba(232,130,46,.55), rgba(232,130,46,.12) 55%, rgba(232,130,46,0) 75%); }
 .forno__video { transform: scale(var(--fs, 1.15)); }
 .shade--oven { background: radial-gradient(ellipse 80% 70% at 50% 60%, rgba(12,21,17,0) 40%, rgba(12,21,17,.75) 100%), linear-gradient(to bottom, rgba(12,21,17,.55), rgba(12,21,17,0) 35%); }
 .forno__copy { left: 0; right: 0; top: 9vh; text-align: center; padding: 0 var(--gut); }
-.forno__copy .eyebrow, .forno__copy cite { opacity: 0; }
+.forno__copy cite { opacity: 0; }
 .forno__h { margin: 0; display: grid; justify-items: center; gap: .1em; font-weight: 400; }
-.forno__h .script { font-size: clamp(40px, 6vw, 104px); line-height: 1; color: var(--ember-hi); text-shadow: 0 0 40px rgba(232,130,46,.55); clip-path: inset(0 100% 0 0); }
+.forno__h .script { font-size: clamp(40px, 6vw, 104px); line-height: 1; color: var(--ember-hi); text-shadow: 0 0 40px rgba(232,130,46,.55); }
 .forno__line { font: 700 clamp(18px, 2vw, 30px)/1.2 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--cream); opacity: 0; transform: translateY(20px); }
 
 /* ---------- 04 pani ---------- */
@@ -202,11 +203,11 @@ section { position: relative; }
 .menu__progress i { display: block; height: 100%; background: var(--brown); transform-origin: left; transform: scaleX(0); }
 
 /* ---------- 07 chiosco ---------- */
-.chiosco { background: var(--cream); color: var(--char); padding: 40px 0 18vh; overflow: hidden; }
-.marquee { overflow: hidden; border-block: 1px solid rgba(26,25,25,.15); padding: 10px 0; }
+.chiosco { background: var(--cream); color: var(--char); padding: 26vh 0 8vh; overflow: hidden; }
+.marquee { overflow: hidden; border-block: 1px solid rgba(26,25,25,.15); padding: 10px 0; margin-top: 22vh; }
 .marquee__track { display: flex; gap: .5em; width: max-content; font: 700 clamp(48px, 8vw, 140px)/1.05 var(--display); color: var(--brown); will-change: transform; }
 .marquee__track span:nth-child(4n+3) { color: var(--char); }
-.chiosco__grid { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 28px; padding: 12vh var(--gut) 0 calc(var(--gut) + 30px); }
+.chiosco__grid { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); gap: 28px; padding: 0 var(--gut) 0 calc(var(--gut) + 30px); }
 .chiosco__lead { grid-column: 1 / 7; align-self: center; }
 .chiosco__lead .eyebrow { color: var(--brown); }
 .chiosco__h { margin: 0; font: 800 clamp(36px, 4.2vw, 72px)/1.02 var(--sans); letter-spacing: -.02em; text-transform: uppercase; color: var(--char); }
@@ -320,7 +321,10 @@ section { position: relative; }
   .card { width: 72vw; }
   .card:nth-child(even) { transform: none; }
   .card p { font-size: 13px; }
-  .chiosco__grid { grid-template-columns: 1fr; gap: 34px; padding: 8vh 16px 0 26px; }
+  .chiosco { padding-top: 22vh; }
+  .chiosco__grid { grid-template-columns: 1fr; gap: 34px; padding: 0 16px 0 26px; }
+  .marquee { margin-top: 14vh; }
+  .forno__media { clip-path: inset(38% 9% 0 9% round 50vw 50vw 0 0); }
   .chiosco__grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
   .ph--chiosco .ph__frame { border-radius: 22px 22px 22px 120px; }
   .chiosco__mascot { position: relative; right: auto; bottom: auto; justify-self: end; }
