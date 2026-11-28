@@ -616,7 +616,7 @@ function buildGL() {
   sg.morphAttributes.normal = [fg.attributes.normal];
 
   const MU = { uCrust: { value: 0 }, uCrustMap: { value: null }, uSear: { value: 0 }, uR: { value: R } };
-  const meatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.58, metalness: 0.0, envMapIntensity: 0.25, bumpScale: 3 });
+  const meatMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.0, envMapIntensity: 0.2, bumpScale: 3 });
   meatMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, MU);
     sh.vertexShader = sh.vertexShader
@@ -635,13 +635,13 @@ function buildGL() {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += vec3(1., .3, .04) * uSear * pow(rr, 9.) * (.3 + .7 * nz);`);
   };
-  const meat = new THREE.Mesh(sg, meatMat); window.__dbg = { renderer, meatMat, MU };
+  const meat = new THREE.Mesh(sg, meatMat);
   meat.morphTargetInfluences = [0];
   const pivot = new THREE.Group(); // per il flip
   pivot.position.y = 0.1; meat.position.y = -0.1;
   pivot.add(meat); world.add(pivot);
 
-  const steel = new THREE.MeshStandardMaterial({ color: 0xe8e2dc, metalness: 1, roughness: 0.2, envMapIntensity: 1.5 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xcfcac4, metalness: 0.92, roughness: 0.28, envMapIntensity: 1.1 });
   const press = new THREE.Group();
   const plate = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 0.4, 96), steel);
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.75, 0.3, 48), steel); collar.position.y = 0.35;
@@ -840,7 +840,7 @@ function buildGL() {
         const ph = (t * 0.12 + s.userData.seed) % 1;
         s.position.set(Math.cos(s.userData.a + t * 0.05) * s.userData.r, 0.4 + ph * 3.2, Math.sin(s.userData.a + t * 0.05) * s.userData.r);
         s.scale.setScalar(1.2 + ph * 2.8);
-        s.material.opacity = smokeOn * Math.sin(ph * Math.PI) * 0.55;
+        s.material.opacity = smokeOn * Math.sin(ph * Math.PI) * 0.3;
       });
       // camera
       const ang = lerp(-0.55, 0.25, sstep(p, 0, 0.22)) + lerp(0, 0.5, sstep(p, 0.38, 0.7)) + lerp(0, -0.4, sstep(p, 0.7, 0.86));
@@ -852,9 +852,9 @@ function buildGL() {
       lookT.set(0, lerp(0.6, 0.2, sstep(p, 0.3, 0.4)) + Math.sin(fl * Math.PI) * 1.2, 0);
       // finale: dall'alto e dentro la crosta
       const top = sstep(p, 0.88, 0.95), dive = sstep(p, 0.94, 1);
-      camT.lerp(tmp.set(0, lerp(8, 1.05, dive), 0.02), top);
+      camT.lerp(tmp.set(0, lerp(9, isMobile ? 9.5 : 6.4, dive), 0.02), top);
       lookT.lerp(tmp.set(0, 0, 0), top);
-      if (isMobile) { camT.multiplyScalar(lerp(1.3, 1, top)); }
+      if (isMobile) { camT.multiplyScalar(lerp(1.75, 1, top)); }
       camT.x += ptr.sx * 0.35 * (1 - top); camT.y += ptr.sy * 0.2 * (1 - top);
       camT.x += S.shake.x * 18; camT.y += S.shake.y * 18;
       camera.position.copy(camT);

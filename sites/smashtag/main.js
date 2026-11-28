@@ -60,7 +60,7 @@ function updateTimeline(p) {
   $('.timeline__bar').style.background = dark > 0.5 ? 'rgba(239,228,204,.18)' : 'rgba(107,74,43,.25)';
   $('.timeline__bar i').style.background = dark > 0.5 ? '#fbce2a' : '#6b4a2b';
   // fotogramma più vicino al centro
-  const cx = window.innerWidth * 0.5;
+  const cx = window.innerWidth * 0.38;
   let best = 0, bd = 1e9;
   frames.forEach((f, i) => {
     const r = f.getBoundingClientRect();
@@ -434,8 +434,11 @@ void main(){
   float th=uBurn*1.75;
   float hole=1.-smoothstep(th-.015, th, bn);
   float edge=smoothstep(th-.1, th, bn)*(1.-smoothstep(th, th+.05, bn));
-  o=mix(o, vec3(1.,.95,.84)*clamp(1.-uBurn*1.15,0.,1.), hole);
-  o+=vec3(1.,.42,.06)*edge*2.2*step(.001,uBurn);
+  float hot=smoothstep(th-.035, th, bn)*(1.-smoothstep(th, th+.012, bn));
+  o=mix(o, o*vec3(1.15,.8,.5), smoothstep(th+.18, th, bn)*step(.001,uBurn));
+  o=mix(o, vec3(0.), hole);
+  o+=vec3(1.,.42,.06)*edge*1.8*step(.001,uBurn);
+  o+=vec3(1.,.93,.75)*hot*1.6*step(.001,uBurn);
   // iride
   float ir=length(d);
   float R=uIris*length(vec2(sa,1.))*.52;
@@ -508,7 +511,7 @@ function buildGL() {
     if (plate) {
       uni.tPlate.value = plate.tex;
       if (plate.v.videoWidth) uni.uPA.value = plate.v.videoWidth / plate.v.videoHeight;
-      seekTo(plate.v, times[act]);
+      seekTo(plate.v, times[act === 'reel1' ? 'hero' : act]);
       if (!plate.v.seeking) plate.mark();
     }
     if (act === 'diner') {
@@ -532,7 +535,7 @@ function computeFilm(act) {
     f.color = 0; f.gate = isMobile ? 0.55 : 1; f.weave = 1; f.flick = 1; f.vig = 0.95;
     f.zoom = 1 + p * 0.06;
     f.fade = p > 0.4 && p < 0.74 ? 0.88 : 0;
-    f.burn = range(p, 0.88, 0.995);
+    f.burn = range(p, 0.86, 1.05);
   } else if (act === 'smash') {
     const p = prog.smash;
     f.color = range(p, 0.04, 0.5);
