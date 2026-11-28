@@ -125,11 +125,15 @@
       "official": "https://smashamoroma.it/",
       "netlify": "smashamoroma-3d-concept",
       "siteId": "a2c4d6a8-9673-4785-88a5-64991f4d14da",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://smashamoroma-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Smash burger · Roma",
+      "concept": "Impact — la pressa colpisce, la piastra si infiamma, il nero diventa rosso fuoco",
+      "colors": {
+        "bg": "#0b0706",
+        "fg": "#f0d9a3",
+        "accent": "#de0012"
+      }
     },
     {
       "slug": "mandofirenze",
