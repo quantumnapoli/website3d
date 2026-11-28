@@ -28,7 +28,8 @@
     if (!context.conditions.standard || navigator.connection?.saveData) return;
 
     const track = document.querySelector('.film-track');
-    const video = document.querySelector('.hero-video');
+    const video = document.querySelector('.hero-video[data-film]');
+    if (!video) return;
     const controls = document.querySelector('.film-controls');
     const motion = controls.querySelector('.motion');
     const chapters = [...controls.querySelectorAll('[data-chapter]')];

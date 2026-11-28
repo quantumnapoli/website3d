@@ -1,0 +1,41 @@
+@font-face { font-family: Legna; src: url('media/title.woff') format('woff'); font-display: swap; }
+.italmoka {
+  --title: Legna, Georgia, serif; --stage: #16100b; --background: #221308; --catalog: #2c1b11; --commerce: #341c13;
+  --foreground: #fff0db; --muted: #e9cbb3; --accent: #ffc297; --ink: #351a10;
+  --scrim: linear-gradient(90deg,#1a0d03b0,#1a0d032b 63%,#1a0d032b),linear-gradient(0deg,#16100bf0,transparent 42%);
+  --mobile-scrim: linear-gradient(180deg,#1e120dbd,#1e120d16 21%,#1e120d95 53%,#1e120df0 90%);
+}
+.italmoka .hero-copy { left: 50%; text-align: center; width: min(90%,54rem); transform: translate(-50%,-38%); }
+.italmoka .hero h1 { font-size: clamp(5rem,13vw,14rem); }
+.italmoka .hero h1 span { display: inline; }
+.italmoka .hero-lead { margin-inline: auto; max-width: 45ch; }
+.italmoka .hero-visual { --hero-focus: 54%; }
+.italmoka .story-layout { grid-template-columns: 1fr 1.15fr; }
+.italmoka .story-image { order: -1; aspect-ratio: 1; clip-path: polygon(0 0,100% 0,100% 92%,92% 100%,0 100%); }
+.italmoka .catalog .section-heading { display: grid; justify-items: center; text-align: center; }
+.italmoka .catalog h2 { max-width: 14ch; }
+.italmoka .filters { justify-content: center; }
+.italmoka .products { grid-template-columns: repeat(3,minmax(0,1fr)); border-inline: 0; }
+.italmoka .product h3 { font-style: italic; }
+.italmoka .commerce { background: radial-gradient(ellipse at 80% 0%,#682d1b,#341c13 71%); }
+@media(max-width:660px) {
+  .italmoka .hero-copy { transform: translateX(-50%); }
+  .italmoka .hero h1 { font-size: clamp(4.4rem,16vw,8rem); }
+  .italmoka .story-layout,.italmoka .products { grid-template-columns: 1fr; }
+  .italmoka .story-image { order: 0; }
+}
+
+.hearth { position: relative; isolation: isolate; min-height: 72svh; display: grid; align-items: end; padding-block: 5rem; }
+.hearth figure { position: absolute; inset: 0; overflow: hidden; z-index: -1; }
+.hearth figure::after { position: absolute; inset: 0; content: ''; background: linear-gradient(0deg, #160d08, #160d0854 78%); }
+.hearth img { width: 100%; height: 113%; margin-top: -4%; object-fit: cover; }
+.hearth-copy { display: grid; gap: 1rem; }
+.hearth-copy p { max-width: 43ch; }
+.italmoka .closing { display: flex; min-height: 65svh; border-top: 1px solid var(--line); flex-direction: row-reverse; align-items: center; gap: var(--gutter); }
+.italmoka .closing figure { width: 60%; margin: 0; flex: 0 1 60%; height: 56svh; overflow: hidden; }
+.italmoka .closing img { width: 100%; height: 110%; margin-top: -4%; object-fit: cover; }
+.italmoka .closing .wrap { flex: 1; margin: 0; padding: 3rem 0 3rem var(--gutter); }
+@media (max-width: 660px) {
+  .italmoka .closing { display: block; }
+  .italmoka .closing figure { width: 100%; height: 15rem; }
+}

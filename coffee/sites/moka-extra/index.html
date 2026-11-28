@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moka Extra · The Velvet Experience</title>
+  <meta name="description" content="Una lettura sensoriale di Moka Extra, torrefazione di famiglia ad Arezzo dal 1983.">
+  <meta name="theme-color" content="#321827">
+  <link rel="stylesheet" href="_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/cinema.js" defer></script>
+</head>
+<body class="moka-extra">
+  <a class="skip" href="#contenuto">Salta al contenuto</a>
+  <main id="contenuto">
+    <section id="inizio" class="film-track" aria-labelledby="hero-title">
+      <div class="hero velvet-hero">
+        <div class="hero-visual" aria-hidden="true"><!-- FILM --></div>
+        <header class="velvet-nav wrap">
+          <nav aria-label="Principale"><a href="#mano">La storia</a><a class="wordmark" href="#inizio">Moka Extra</a><a href="#miscele">Le miscele</a></nav>
+        </header>
+        <div class="velvet-title">
+          <p class="label">Arezzo · Dal 1983</p>
+          <h1 id="hero-title">La trama<br>del caffè.</h1>
+          <a class="button" href="#miscele">Scopri Velvet</a>
+        </div>
+      <div class="film-controls" hidden>
+        <div class="chapters" role="group" aria-label="Capitoli del film">
+          <button type="button" data-chapter>La trama</button><button type="button" data-chapter>La piega</button><button type="button" data-chapter>La tazza</button>
+        </div>
+        <div class="film-meter" aria-hidden="true"><span></span></div>
+        <button class="motion" type="button" aria-pressed="false">Ferma il film</button>
+      </div>
+      </div>
+    </section>
+
+    <section id="mano" class="velvet-history wrap" aria-labelledby="velvet-history-title">
+      <h2 id="velvet-history-title">Un gesto di famiglia.</h2>
+      <div><p>Angiolo Camaiani fonda Moka Extra ad Arezzo nel 1983. Il racconto aziendale riconduce la prima scelta produttiva alla varietà Arabica e alla ricerca di una tostatura riconoscibile.</p>
+      <a class="text-link" href="https://www.mokaextra.com/chi-siamo">La storia Moka Extra</a></div>
+    </section>
+
+    <section class="velvet-detail" aria-labelledby="velvet-detail-title">
+      <figure data-scene-still aria-hidden="true"></figure>
+      <div class="wrap"><h2 id="velvet-detail-title">La piega. Il riflesso.</h2><p>Il film interpreta la morbidezza con il movimento del velluto. Il nome Velvet viene dalla miscela venduta dalla torrefazione.</p></div>
+    </section>
+
+    <section id="miscele" class="velvet-catalog wrap" aria-labelledby="velvet-menu-title">
+      <header><h2 id="velvet-menu-title">Scegli la tua trama.</h2><a class="text-link" href="https://www.mokaextra.it/shop">Shop Moka Extra</a></header>
+      <article class="velvet-feature"><div><p class="label">Velvet</p><h3>Morbida e vellutata.</h3></div><p>La miscela Velvet compare in confezione da 250 g e in cialde da 15 pezzi.</p></article>
+      <ul>
+        <li><h3>Bio</h3><p>Il gusto dolce e bilanciato descritto da Moka Extra, in formato da 250 g.</p></li>
+        <li><h3>Extra Bland</h3><p>Una miscela dal profilo intenso, proposta in confezione da 250 g.</p></li>
+        <li><h3>Super Bar</h3><p>La linea disponibile da 250 g, 500 g e 1 kg.</p></li>
+      </ul>
+    </section>
+
+    <section id="contatti" class="velvet-contact wrap" aria-labelledby="velvet-contact-title">
+      <h2 id="velvet-contact-title">Da Arezzo, a casa o al banco.</h2>
+      <div><p>Ordina dal catalogo ufficiale o contatta la torrefazione di via delle Conserve per informazioni commerciali.</p><a class="text-link" href="mailto:contact@mokaextra.it">Contatta Moka Extra</a></div>
+    </section>
+
+    <section class="velvet-end" aria-labelledby="moka-end">
+      <div class="wrap"><h2 id="moka-end">Il finale è morbido.</h2><a class="button" href="https://www.mokaextra.it/shop">Trova Velvet nello shop</a></div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-layout">
+      <p>Moka Extra · Concept indipendente e non ufficiale.</p>
+      <nav aria-label="Collegamenti finali"><a href="https://www.mokaextra.it/">Sito ufficiale</a><a href="#inizio">Torna all’inizio</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

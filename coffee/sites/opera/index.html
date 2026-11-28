@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caffè Opera · The Art of Coffee</title>
+  <meta name="description" content="Quattro miscele di Caffè Opera, raccontate attraverso un percorso da galleria.">
+  <meta name="theme-color" content="#ede9e2">
+  <link rel="stylesheet" href="_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/cinema.js" defer></script>
+</head>
+<body class="opera">
+  <a class="skip" href="#contenuto">Salta al contenuto</a>
+  <main id="contenuto">
+    <section id="inizio" class="film-track" aria-labelledby="hero-title">
+      <div class="hero gallery-hero">
+        <header class="gallery-nav">
+          <a class="wordmark" href="#inizio">Caffè Opera</a>
+          <nav aria-label="Principale"><a href="#sale">Le sale</a><a href="#studio">Lo studio</a><a href="#rivenditori">Rivenditori</a></nav>
+        </header>
+        <div class="gallery-intro"><h1 id="hero-title">La forma<br>del caffè.</h1><a class="text-link" href="#sale">Visita le sale</a></div>
+        <div class="hero-visual" aria-hidden="true"><!-- FILM --></div>
+      <div class="film-controls" hidden>
+        <div class="chapters" role="group" aria-label="Capitoli del film">
+          <button type="button" data-chapter>La goccia</button><button type="button" data-chapter>La scultura</button><button type="button" data-chapter>La tazza</button>
+        </div>
+        <div class="film-meter" aria-hidden="true"><span></span></div>
+        <button class="motion" type="button" aria-pressed="false">Ferma il film</button>
+      </div>
+      </div>
+    </section>
+
+    <section id="studio" class="gallery-studio wrap" aria-labelledby="studio-title">
+      <h2 id="studio-title">Una torrefazione, quattro caratteri.</h2><p class="intro">Caffè Opera presenta una collezione di miscele in cialde, capsule e grani. L’esperienza affida al liquido il ruolo di scultura e alle singole miscele quello di opere in mostra.</p>
+      <a class="text-link" href="https://www.caffeopera.com/le-nostre-miscele">Le miscele secondo Caffè Opera</a>
+    </section>
+
+    <section id="sale" class="gallery-rooms" aria-labelledby="rooms-title">
+      <header class="wrap"><h2 id="rooms-title">La collezione.</h2></header>
+      <dl class="wrap artwork-list">
+        <div><dt>Leonardo</dt><dd><span>Qualità oro</span><p>Prima miscela di Caffè Opera, con 90% Robusta e 10% Arabica.</p></dd></div>
+        <div><dt>Raffaello</dt><dd><span>Classica</span><p>70% Robusta e 30% Arabica. Il marchio descrive un finale con richiami alla nocciola.</p></dd></div>
+        <div><dt>Michelangelo</dt><dd><span>Arabica</span><p>La miscela della collezione con il 70% di Arabica e il 30% di Robusta.</p></dd></div>
+        <div><dt>Donatello</dt><dd><span>Decaffeinato</span><p>La proposta decaffeinata, disponibile anche in cialde ESE da 44 mm.</p></dd></div>
+      </dl>
+      <div class="wrap"><a class="text-link" href="https://www.caffeopera.com/cialde-in-carta-ese-44-mm">Formati e confezioni ufficiali</a></div>
+    </section>
+
+    <section class="gallery-matter" aria-labelledby="matter-title">
+      <figure aria-hidden="true" data-scene-still></figure>
+      <div class="wrap"><h2 id="matter-title">La materia in tazza.</h2><p>Rapporti diversi tra Arabica e Robusta distinguono le miscele Leonardo, Raffaello e Michelangelo. Donatello offre un percorso decaffeinato.</p></div>
+    </section>
+
+    <section id="rivenditori" class="gallery-clients wrap" aria-labelledby="clients-title">
+      <h2 id="clients-title">In collezione.</h2>
+      <article><h3>Per casa</h3><p>Lo shop raccoglie cialde, capsule compatibili, grani e macinato.</p><a class="text-link" href="https://www.caffeopera.com/shop">Visita lo shop</a></article>
+      <article><h3>Per rivenditori</h3><p>La torrefazione invita i nuovi rivenditori a contattarla attraverso il sito ufficiale.</p><a class="text-link" href="mailto:info@grancaffeopera.it">Contatta Caffè Opera</a></article>
+    </section>
+
+    <section class="gallery-end" aria-labelledby="opera-end">
+      <h2 id="opera-end">Assaggia la collezione.</h2><a class="button" href="https://www.caffeopera.com/shop">Scegli la tua miscela</a>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-layout">
+      <p>Caffè Opera · Concept indipendente e non ufficiale.</p>
+      <nav aria-label="Collegamenti finali"><a href="https://www.caffeopera.com/">Sito ufficiale</a><a href="#inizio">Torna all’inizio</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

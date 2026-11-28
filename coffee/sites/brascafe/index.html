@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrasCafè · Rotte del caffè</title>
+<meta name="description" content="BrasCafè, torrefazione napoletana. Scopri le miscele e le soluzioni per casa, Ho.Re.Ca., ufficio e private label.">
+<meta name="theme-color" content="#0e2821">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="BrasCafè · Rotte del caffè">
+<meta property="og:description" content="BrasCafè, torrefazione napoletana. Scopri le miscele e le soluzioni per casa, Ho.Re.Ca., ufficio e private label.">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="_shared/base.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="_shared/vendor/gsap.min.js"></script>
+<script defer src="_shared/vendor/ScrollTrigger.min.js"></script>
+<script defer src="_shared/cinema.js"></script>
+</head>
+<body class="brascafe" style="--hero-focus:64%">
+<a class="skip" href="#contenuto">Salta al contenuto</a>
+<main id="contenuto">
+  <section class="film-track" id="inizio" aria-labelledby="hero-title">
+    <div class="hero">
+      <header class="site-header">
+        <a class="mark" href="#inizio" aria-label="BrasCafè, inizio"><span class="mark-text"><strong>BrasCafè</strong><span>NAPOLI</span></span></a>
+        <nav aria-label="Principale"><a href="#filiera">Filiera</a><a href="#catalogo">Catalogo</a><a class="nav-cta" href="#contatti">Casa e attività</a></nav>
+      </header>
+      <div class="hero-visual" aria-hidden="true">
+        <picture class="hero-poster">
+  <source srcset="media/inizio-mobile.webp" media="(max-width: 660px)">
+  <img src="media/inizio.webp" width="1120" height="840" alt="" fetchpriority="high">
+</picture>
+        <video class="hero-video" muted playsinline preload="none" tabindex="-1" data-film="media/film.mp4" data-mobile="media/film-mobile.mp4"></video>
+      </div>
+      <div class="hero-copy">
+        <p class="label hero-place">Napoli · Dal 1936</p>
+        <h1 id="hero-title"><span>Rotte</span> <span>del caffè.</span></h1>
+        <p class="hero-lead">Dal caffè verde alla torrefazione, a Napoli.</p>
+        <a class="button" href="#catalogo">Esplora il catalogo</a>
+      </div>
+      <div class="film-controls" hidden>
+        <div class="chapters" role="group" aria-label="Capitoli del film"><button type="button" data-chapter>Il verde</button><button type="button" data-chapter>L’arrivo</button><button type="button" data-chapter>La miscela</button></div>
+        <div class="film-meter" aria-hidden="true"><span></span></div>
+        <button class="motion" type="button" aria-pressed="false">Ferma il film</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="story" id="storia" aria-labelledby="story-title">
+    <div class="story-layout wrap">
+      <div class="story-copy" data-reveal>
+        <p class="label">La torrefazione</p>
+        <h2 id="story-title">Prima della tazza.</h2>
+        <p class="intro">La famiglia Resi lega la sua storia al commercio del caffè verde dal 1936. BrasCafè lo seleziona e lo lavora a Napoli.</p>
+        <dl><div><dt>All’origine</dt><dd>L’importazione del caffè verde è parte della storia di BrasCafè.</dd></div><div><dt>A Napoli</dt><dd>La torrefazione lavora miscele destinate a diversi formati e contesti di consumo.</dd></div></dl>
+        <a class="text-link" href="https://brascafe.it/chi-siamo/">La storia di BrasCafè</a>
+      </div>
+      <figure class="story-image" data-mask><picture class="story-still">
+  <source srcset="media/fine-mobile.webp" media="(max-width: 660px)">
+  <img src="media/fine.webp" width="1120" height="840" alt="" loading="lazy" decoding="async">
+</picture></figure>
+    </div>
+  </section>
+
+  <section class="origin" id="filiera" aria-labelledby="origin-title">
+    <div class="wrap">
+      <header class="origin-heading"><p class="label">Il percorso del chicco</p><h2 id="origin-title">Prima di arrivare qui.</h2>
+      <p>Le tappe descrivono la filiera del caffè. Il paesaggio del film è un’interpretazione visiva delle origini.</p></header>
+      <ol class="origin-stations">
+        <li><h3>Pianta.</h3><p>Il seme cresce all’interno della ciliegia, il frutto della pianta di caffè.</p></li>
+        <li><h3>Chicco verde.</h3><p>Dopo la raccolta il frutto viene lavorato, il seme essiccato e selezionato.</p></li>
+        <li><h3>Tostatura.</h3><p>Il calore cambia il seme. Lo sviluppo degli aromi prepara il caffè alla macinatura e all’estrazione.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="catalog" id="catalogo" aria-labelledby="catalog-title">
+    <div class="wrap">
+      <div class="section-heading" data-reveal>
+        <h2 id="catalog-title">Le miscele, per formato.</h2>
+        <p class="intro">Grani, cialde e capsule dalla selezione BrasCafè. I prezzi e la disponibilità sono indicati nello shop.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtra il catalogo" hidden><button data-filter="" type="button" aria-pressed="true">Tutti</button><button data-filter="Grani" type="button" aria-pressed="false">Grani</button><button data-filter="Cialde" type="button" aria-pressed="false">Cialde</button><button data-filter="Capsule" type="button" aria-pressed="false">Capsule</button></div>
+      <p class="sr-only" role="status" id="catalog-status"></p>
+      <ul class="products" id="prodotti"><li class="product" data-category="Grani">
+      <article aria-labelledby="prodotto-1">
+
+        <div class="product-body">
+          <span class="label">Grani <span aria-hidden="true">/</span> 1 kg</span>
+          <h3 id="prodotto-1">Classico</h3>
+          <p>Arabica e Robusta. Profilo speziato e corposo.</p>
+          <a class="text-link" href="https://brascafe.it/prodotto/caffe-in-grani-classico/">Vedi la scheda ufficiale</a>
+        </div>
+      </article>
+    </li><li class="product" data-category="Grani">
+      <article aria-labelledby="prodotto-2">
+
+        <div class="product-body">
+          <span class="label">Grani <span aria-hidden="true">/</span> 1 kg</span>
+          <h3 id="prodotto-2">Espresso Bar</h3>
+          <p>Miscela da espresso con note di vaniglia.</p>
+          <a class="text-link" href="https://brascafe.it/prodotto/caffe-in-grani-per-espresso/">Vedi la scheda ufficiale</a>
+        </div>
+      </article>
+    </li><li class="product" data-category="Grani">
+      <article aria-labelledby="prodotto-3">
+
+        <div class="product-body">
+          <span class="label">Grani <span aria-hidden="true">/</span> 1 kg</span>
+          <h3 id="prodotto-3">Full Arabica Bar</h3>
+          <p>100% Arabica, dal profilo burroso e fresco.</p>
+          <a class="text-link" href="https://brascafe.it/catalogo/">Vedi la scheda ufficiale</a>
+        </div>
+      </article>
+    </li><li class="product" data-category="Cialde">
+      <article aria-labelledby="prodotto-4">
+
+        <div class="product-body">
+          <span class="label">Cialde <span aria-hidden="true">/</span> ESE 44 mm · 150 cialde</span>
+          <h3 id="prodotto-4">Fantasia</h3>
+          <p>Arabica e Robusta, con note fruttate.</p>
+          <a class="text-link" href="https://brascafe.it/prodotto/cialde-ese-fruttato-150-pezzi/">Vedi la scheda ufficiale</a>
+        </div>
+      </article>
+    </li><li class="product" data-category="Cialde">
+      <article aria-labelledby="prodotto-5">
+
+        <div class="product-body">
+          <span class="label">Cialde <span aria-hidden="true">/</span> ESE 44 mm · 50 o 150 cialde</span>
+          <h3 id="prodotto-5">Talento</h3>
+          <p>100% Robusta, corposa e speziata.</p>
+          <a class="text-link" href="https://brascafe.it/catalogo/">Vedi la scheda ufficiale</a>
+        </div>
+      </article>
+    </li><li class="product" data-category="Capsule">
+      <article aria-labelledby="prodotto-6">
+
+        <div class="product-body">
+          <span class="label">Capsule <span aria-hidden="true">/</span> Compatibili Nespresso® · 50 capsule</span>
+          <h3 id="prodotto-6">Equilibrio</h3>
+          <p>Miscela di Arabica e Robusta, morbida e speziata.</p>
+          <a class="text-link" href="https://brascafe.it/prodotto/capsule-compatibili-nespresso/">Vedi la scheda ufficiale</a>
+        </div>
+      </article>
+    </li></ul>
+      <a class="text-link catalog-link" href="https://brascafe.it/catalogo/">Catalogo BrasCafè</a>
+    </div>
+  </section>
+
+  <section class="commerce" id="contatti" aria-labelledby="commerce-title">
+    <div class="wrap">
+      <h2 id="commerce-title" data-reveal>Casa e attività.</h2>
+      <div class="routes"><article class="route" data-reveal>
+    <h3>Per casa</h3><p>Sfoglia il catalogo e acquista sul sito BrasCafè.</p><a class="text-link" href="https://brascafe.it/catalogo/">Vai allo shop</a>
+  </article><article class="route" data-reveal>
+    <h3>Bar, hotel e ristoranti</h3><p>Scopri le forniture per il tuo locale e richiedi una campionatura.</p><a class="text-link" href="https://brascafe.it/fornitore-caffe-per-bar/">Scopri l’offerta Ho.Re.Ca.</a>
+  </article><article class="route" data-reveal>
+    <h3>Ufficio</h3><p>Scopri i formati e le soluzioni proposte per la tua attività.</p><a class="text-link" href="https://brascafe.it/caffe-per-ufficio/">Caffè per ufficio</a>
+  </article><article class="route" data-reveal>
+    <h3>Private label</h3><p>Progetta formati, miscela e confezione con la torrefazione.</p><a class="text-link" href="https://brascafe.it/caffe-private-label/">Scopri il private label</a>
+  </article></div>
+    </div>
+  </section>
+  <section class="closing" aria-labelledby="closing-title">
+    <figure aria-hidden="true" data-drift><img src="media/fine.webp" alt="" width="1120" height="840" loading="lazy"></figure>
+    <div class="wrap"><h2 id="closing-title">L’ultima tappa è in tazza.</h2><a class="button" href="https://brascafe.it/catalogo/">Scopri il catalogo BrasCafè</a></div>
+  </section>
+</main>
+<footer class="footer">
+  <div class="wrap footer-layout"><strong>BrasCafè</strong><p>Concept indipendente e non ufficiale. I film sono interpretazioni visive.</p>
+  <nav aria-label="Collegamenti ufficiali"><a class="" href="https://brascafe.it/">Sito ufficiale</a><a class="" href="https://brascafe.it/contatti/">Contatti</a><a href="#inizio">Torna all’inizio</a></nav></div>
+</footer>
+</body>
+</html>

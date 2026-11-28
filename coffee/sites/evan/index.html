@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evan Caffè · The Coffee Machine</title>
+  <meta name="description" content="Torrefazione artigianale a Ravenna, cialde, capsule e lavorazioni per professionisti.">
+  <meta name="theme-color" content="#101b24">
+  <link rel="stylesheet" href="_shared/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/cinema.js" defer></script>
+</head>
+<body class="evan">
+  <a class="skip" href="#contenuto">Salta al contenuto</a>
+  <main id="contenuto">
+    <section id="inizio" class="film-track" aria-labelledby="hero-title">
+      <div class="hero machine-hero">
+        <header class="machine-nav">
+          <a class="wordmark" href="#inizio">EVAN <span>CAFFÈ</span></a>
+          <nav aria-label="Principale"><a href="#officina">Officina</a><a href="#formati">Formati</a><a href="#contatti">Contatti</a></nav>
+        </header>
+        <div class="hero-visual" aria-hidden="true"><!-- FILM --></div>
+        <div class="wrap machine-title">
+          <p class="label">Ravenna · Torrefazione artigianale</p>
+          <h1 id="hero-title">La macchina <span>del caffè.</span></h1>
+          <a class="button" href="#officina">Entra in torrefazione</a>
+        </div>
+      <div class="film-controls" hidden>
+        <div class="chapters" role="group" aria-label="Capitoli del film">
+          <button type="button" data-chapter>I componenti</button><button type="button" data-chapter>Il movimento</button><button type="button" data-chapter>I chicchi</button>
+        </div>
+        <div class="film-meter" aria-hidden="true"><span></span></div>
+        <button class="motion" type="button" aria-pressed="false">Ferma il film</button>
+      </div>
+      </div>
+    </section>
+
+    <section id="officina" class="machine-section wrap" aria-labelledby="machine-title">
+      <h2 id="machine-title">Una piccola officina romagnola.</h2>
+      <div class="machine-body"><p class="intro">Evan nasce a Ravenna nel 1995. Alla tostatura affianca il confezionamento di cialde in carta filtro e la vendita di capsule, con un punto vendita nella torrefazione.</p>
+      <p>La macchina del film interpreta il lavoro della tostatura attraverso i suoi movimenti. È una visualizzazione di studio.</p>
+      <a class="text-link" href="https://www.evancaffe.it/chisiamo.asp">Conosci l’azienda</a></div>
+    </section>
+
+    <section class="machine-process" aria-labelledby="process-title">
+      <div class="wrap">
+        <h2 id="process-title">Dal lotto al formato.</h2>
+        <ol>
+          <li><h3>Tostatura.</h3><p>La torrefazione descrive una lavorazione in piccole quantità.</p></li>
+          <li><h3>Macinatura.</h3><p>Nel punto vendita si possono acquistare miscele in grani o farle macinare al momento.</p></li>
+          <li><h3>Confezionamento.</h3><p>Le cialde in carta filtro sono disponibili anche in formato ESE e diametro 38.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="machine-detail" aria-labelledby="tempo-title">
+      <figure aria-hidden="true" data-scene-still></figure>
+      <div class="wrap"><h2 id="tempo-title">Il tempo di un lotto.</h2>
+        <p>Evan descrive un lavoro in piccole quantità, dalla materia prima alla macinatura e al confezionamento.</p>
+      </div>
+    </section>
+
+    <section id="formati" class="machine-range wrap" aria-labelledby="formats-title">
+      <h2 id="formats-title">Scegli il formato.</h2>
+      <details open><summary>Espresso Italiano</summary><p>Cialde di caffè in carta filtro. Lo shop presenta il cartone da 150 cialde.</p></details>
+      <details><summary>Campionatura cialde</summary><p>Una selezione mista per provare i caffè del catalogo Evan.</p></details>
+      <details><summary>Cicoria e orzo</summary><p>La torrefazione confeziona anche queste due alternative. Verifica formati e disponibilità presso Evan.</p></details>
+      <details><summary>Grani e macinato</summary><p>Il punto vendita propone miscele in grani o macinate per moka e macchine da caffè.</p></details>
+      <a class="text-link" href="https://www.evancaffe.it/shop.asp">Schede e disponibilità nello shop Evan</a>
+    </section>
+
+    <section id="contatti" class="machine-contact" aria-labelledby="evan-contact">
+      <div class="wrap"><h2 id="evan-contact">In torrefazione.</h2>
+        <div>
+          <article><h3>Per casa</h3><p>Il punto vendita si trova in via Dismano 114/i a Ravenna.</p><a class="text-link" href="https://www.evancaffe.it/chisiamo.asp">Come trovare Evan</a></article>
+          <article><h3>Per rivenditori</h3><p>Evan indica il confezionamento conto terzi e la tostatura in grani tra i suoi servizi.</p><a class="text-link" href="mailto:info@evancaffe.it">Contatta la torrefazione</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="machine-end wrap" aria-labelledby="evan-end">
+      <h2 id="evan-end">Un formato per il tuo espresso.</h2><a class="button" href="https://www.evancaffe.it/shop.asp">Visita lo shop Evan</a>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="wrap footer-layout">
+      <p>Evan Caffè · Concept indipendente e non ufficiale.</p>
+      <nav aria-label="Collegamenti finali"><a href="https://www.evancaffe.it/">Sito ufficiale</a><a href="#inizio">Torna all’inizio</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

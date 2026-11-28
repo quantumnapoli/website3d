@@ -1,0 +1,49 @@
+.evan {
+  --title: Arial, sans-serif; --stage: #101b24; --background: #101b24; --foreground: #edf6f7;
+  --ink: #102028; --accent: #b9e4e8; --muted: #b8c8cc; --line: #b9e4e83d;
+  --scrim: linear-gradient(90deg, #0b151feb 1%, #0b151fa0 39%, transparent 79%);
+  --mobile-scrim: linear-gradient(0deg, #0b151ff5 8%, #0b151f80 50%, #0b151f72);
+}
+.evan h1, .evan h2, .evan h3 { font-weight: 700; }
+.evan .button { border-radius: 2px; }
+.machine-hero .hero-visual { inset: 0 0 0 22%; background: radial-gradient(ellipse at 64% 42%, #314f5a, #0b151f 70%); }
+.machine-nav, .machine-title { position: relative; }
+.machine-nav { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 5rem; padding-inline: var(--gutter); border-bottom: 1px solid var(--line); }
+.machine-nav a { text-decoration: none; }
+.machine-nav nav { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; }
+.machine-nav nav a { padding-block: .35rem; }
+.machine-nav .wordmark { font: bold clamp(1.1rem, 2vw, 1.9rem)/1 var(--label); letter-spacing: -.03em; }
+.machine-nav .wordmark span { color: var(--accent); }
+.machine-title { margin-top: clamp(3rem, 16svh, 12rem); }
+.machine-title h1 { margin-block: .8rem; font-size: clamp(4rem, 11vw, 10rem); letter-spacing: -.09em; line-height: .83; }
+.machine-title h1 span { display: block; color: var(--accent); }
+.machine-section, .machine-range, .machine-end { padding-block: clamp(3.5rem, 8vw, 8rem); }
+.machine-section { display: grid; grid-template-columns: 1fr .8fr; gap: 2rem 4rem; border-bottom: 1px solid var(--line); }
+.machine-body { display: grid; gap: 1rem; }
+.machine-process { padding-block: clamp(3.5rem, 7vw, 7rem); color: #172930; background: #cce2e3; }
+.machine-process ol { padding: 0; margin: 2.5rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); list-style-position: inside; gap: 1.6rem; }
+.machine-process li { border-top: 1px solid #23454c80; padding-top: .85rem; }
+.machine-process h3 { margin: .9rem 0 .65rem; }
+.machine-detail { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; background: #213641; }
+.machine-detail figure { overflow: hidden; }
+.machine-detail figure:has(img) { min-height: 25rem; height: 100%; }
+.machine-detail img { width: 100%; height: 100%; object-fit: cover; }
+.machine-detail .wrap { padding-block: 3rem; }
+.machine-detail p { margin-top: 1rem; max-width: 37ch; }
+.machine-range details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
+.machine-range h2 { margin-bottom: 2rem; }
+.machine-range summary { cursor: pointer; color: var(--accent); font-size: 1.25rem; font-weight: 700; }
+.machine-range details p { padding: .6rem 0 .1rem 1.3rem; color: var(--muted); }
+.machine-range > a { margin-top: 1.6rem; }
+.machine-contact { background: #182b35; padding-block: 4rem; }
+.machine-contact .wrap > div { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-top: 1.5rem; }
+.machine-contact article { border: 1px solid var(--line); padding: 1.6rem; }
+.machine-contact article p { margin: .65rem 0; }
+@media(max-width: 660px) {
+  .machine-hero .hero-visual { inset: 0; }
+  .machine-nav nav { justify-content: flex-end; font-size: .88rem; gap: .2rem .75rem; }
+  .machine-title { margin-top: clamp(5rem, 23svh, 15rem); }
+  .machine-title h1 { font-size: clamp(3.15rem, 13vw, 5rem); }
+  .machine-section, .machine-process ol, .machine-contact .wrap > div, .machine-detail { grid-template-columns: 1fr; }
+  .machine-detail figure:has(img) { min-height: 0; height: 16rem; }
+}

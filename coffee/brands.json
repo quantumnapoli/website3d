@@ -1,0 +1,12 @@
+[
+  { "slug": "caffen", "name": "Caffen", "concept": "The Architecture of Aroma", "color": "#5d2923" },
+  { "slug": "caffe-moreno", "name": "Caffè Moreno", "concept": "Napoli Energy", "color": "#69401f" },
+  { "slug": "kenon", "name": "Kenon", "concept": "The Time Machine", "color": "#601f35" },
+  { "slug": "brascafe", "name": "BrasCafè", "concept": "From Nature to Espresso", "color": "#234b38" },
+  { "slug": "italmoka", "name": "Italmoka", "concept": "Born from Fire", "color": "#62361e" },
+  { "slug": "evan", "name": "Evan Caffè", "concept": "The Coffee Machine", "color": "#274651" },
+  { "slug": "pericaff", "name": "Pericaff", "concept": "Coffee & Cinema", "color": "#30302e" },
+  { "slug": "opera", "name": "Caffè Opera", "concept": "The Art of Coffee", "color": "#564237" },
+  { "slug": "moka-extra", "name": "Moka Extra", "concept": "The Velvet Experience", "color": "#63304a" },
+  { "slug": "aco", "name": "Caffè ACO", "concept": "The Coffee Voyage", "color": "#284656" }
+]
