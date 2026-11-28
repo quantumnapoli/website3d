@@ -31,7 +31,7 @@ Ogni sito ha `STORYBOARD.md` nella propria cartella (scene, scroll range, asset,
     status 200, nessun errore JS, nessuna risorsa 4xx, WebGL attivo sul canvas, GSAP + ScrollTrigger caricati
     con trigger attivi, immagini non rotte, concept-note presente; scroll completo fino in fondo.
 - **Revisione visiva** di ogni sito sul suo URL pubblico con `scripts/shots.mjs` (screenshot a 10/50/90% di ogni
-  sezione) + `scripts/contact_sheet.py`. Quattro siti hanno avuto un giro di rifinitura dopo la revisione
+  sezione) + `scripts/contact_sheet.py`. Cinque siti hanno avuto un giro di rifinitura dopo la revisione
   (Ciciolio, Ciccia e Briciole, Mando Burger, Smashamo, All'Antico Vinaio) e sono stati riverificati.
 - Gli agenti hanno inoltre verificato, sito per sito, il fallback senza WebGL e la modalità `prefers-reduced-motion`.
 
