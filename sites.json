@@ -45,11 +45,15 @@
       "official": "https://www.ciciolio.it/",
       "netlify": "ciciolio-3d-concept",
       "siteId": "a700c6a0-3c67-4492-bfe1-42316769cef6",
-      "url": "",
-      "status": "in-progress",
-      "category": "",
-      "concept": "",
-      "colors": {}
+      "url": "https://ciciolio-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Chiosco · Bologna",
+      "concept": "Caldo di forno — il pane home made lievita, cuoce e avvolge il panino",
+      "colors": {
+        "bg": "#0c1511",
+        "fg": "#ecddc2",
+        "accent": "#d3bc8d"
+      }
     },
     {
       "slug": "conmollicaosenza",

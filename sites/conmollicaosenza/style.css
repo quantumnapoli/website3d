@@ -79,7 +79,7 @@ main { z-index: auto; }
 .world__tag { position: absolute; bottom: 30px; font: 400 26px/1 var(--display); letter-spacing: .14em; }
 .world--con .world__tag { left: var(--gutter); }
 .world--senza .world__tag { right: var(--gutter); }
-.hero__fallback { display: none; position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); height: 52vh; width: auto; border: 4px solid #000; box-shadow: 10px 10px 0 #000; }
+.hero__fallback { display: none; position: absolute; left: 50%; top: 60%; transform: translate(-50%, -50%); height: 44vh; width: auto; border: 4px solid #000; box-shadow: 10px 10px 0 #000; }
 .no-webgl .hero__fallback { display: block; }
 
 .knife { position: absolute; top: 0; bottom: 0; left: calc(var(--split) * 1%); width: 4px; margin-left: -2px; background: var(--line); transform-origin: 50% 0; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
@@ -154,7 +154,8 @@ main { z-index: auto; }
 .culetto__title { margin: 0; font: 400 clamp(64px, 7.2vw, 124px)/.86 var(--display); text-transform: uppercase; text-shadow: 4px 4px 0 rgba(0,0,0,.85); }
 .culetto__ing { margin: 10px 0 22px; font: 700 clamp(17px, 1.5vw, 22px)/1.3 var(--text); }
 .culetti { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.culetti li { padding: 12px 14px; background: rgba(0,0,0,.78); border-left: 4px solid var(--line); font: 500 13px/1.4 var(--text); }
+.culetti li { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 8px; background: rgba(0,0,0,.78); border-left: 4px solid var(--line); font: 500 13px/1.4 var(--text); }
+.culetti img { flex: 0 0 auto; width: 64px; height: 58px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
 .culetti b { display: block; font: 400 22px/1 var(--display); letter-spacing: .05em; color: var(--line); margin-bottom: 3px; }
 .culetto__iris { position: absolute; inset: 0; z-index: 8; background: var(--ink); clip-path: circle(0% at 50% 50%); }
 
@@ -287,7 +288,8 @@ main { z-index: auto; }
   .culetto__video { object-position: 36% 50%; }
   .culetto__copy { width: auto; right: var(--gutter); bottom: 4vh; }
   .culetto__title { font-size: 15vw; }
-  .culetti li { padding: 8px 10px; font-size: 12px; }
+  .culetti li { padding: 6px 10px 6px 6px; font-size: 12px; gap: 8px; }
+  .culetti img { width: 44px; height: 40px; }
   .culetti b { font-size: 18px; }
   .marquee__row { font-size: 28vw; }
 

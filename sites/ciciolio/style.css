@@ -131,7 +131,7 @@ section { position: relative; }
 /* ---------- 03 forno ---------- */
 .forno { height: 380vh; }
 .forno .stage { background: radial-gradient(ellipse 60% 50% at 50% 100%, #2a170c 0%, var(--ink) 70%); }
-.arch-line { left: 50%; bottom: 0; width: min(88vw, 1100px); height: 84vh; transform: translateX(-50%); overflow: visible; }
+.arch-line { left: 29%; bottom: 0; height: 62%; width: 42%; overflow: visible; z-index: 1; pointer-events: none; }
 .arch-line path { fill: none; stroke: var(--ember); stroke-width: .35; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(232,130,46,.9)); }
 .arch-line path { stroke-width: 2px; }
 .forno__media { inset: 0; clip-path: inset(38% 29% 0 29% round 50vw 50vw 0 0); }
@@ -285,7 +285,7 @@ section { position: relative; }
   .impasto__video { top: 48%; }
   .panino__video { top: 55%; width: 232vw; }
   .finale__video { top: 33%; width: 220vw; }
-  .forno__video { width: 240vw; }
+  .forno__video { width: 240vw; top: 64%; }
   .impasto__intro { top: 12vh; }
   .impasto__quote { left: 0; right: 0; top: auto; bottom: 16vh; transform: none; width: auto; padding: 0 22px 0 26px; }
   .big-quote { font-size: 30px; }
@@ -325,6 +325,7 @@ section { position: relative; }
   .chiosco__grid { grid-template-columns: 1fr; gap: 34px; padding: 0 16px 0 26px; }
   .marquee { margin-top: 14vh; }
   .forno__media { clip-path: inset(38% 9% 0 9% round 50vw 50vw 0 0); }
+  .arch-line { left: 9%; width: 82%; }
   .chiosco__grid > * { grid-column: 1 / -1 !important; grid-row: auto !important; }
   .ph--chiosco .ph__frame { border-radius: 22px 22px 22px 120px; }
   .chiosco__mascot { position: relative; right: auto; bottom: auto; justify-self: end; }

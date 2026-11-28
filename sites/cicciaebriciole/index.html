@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ciccia e Briciole — BRICIOLE · Concept 3D</title>
+  <meta name="description" content="Ciccia e Briciole, burger corner a Firenze dal 2015: una scia di migliaia di briciole che si ricompone nel burger. Concept cinematico indipendente.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#151414">
+  <meta property="og:title" content="Ciccia e Briciole — BRICIOLE">
+  <meta property="og:description" content="Segui le briciole: dalla carne fresca alle chips, un concept cinematico 3D guidato dallo scroll.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23151414'/><path d='M18 40c-4-9 3-20 14-21 12-1 19 8 15 18-3 8-12 11-19 9-5-1-8-3-10-6z' fill='%23df3131'/><circle cx='46' cy='48' r='3' fill='%23f1f0ef'/><circle cx='52' cy='40' r='2' fill='%23f1f0ef'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500;1,6..96,700&family=Jockey+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#burger">Salta al burger</a>
+
+  <!-- LOADER: si contano le briciole -->
+  <div class="loader" role="status" aria-label="Caricamento">
+    <div class="loader__inner">
+      <span class="loader__amp" aria-hidden="true">C<i>&amp;</i>B</span>
+      <span class="loader__count"><b>00000</b> briciole</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- fondi pieni sotto le briciole: carta con bordo "a morso" -->
+  <div class="backdrop" aria-hidden="true"><div class="backdrop__paper"></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__brand" href="#briciole" aria-label="Ciccia e Briciole, torna all'inizio">
+      <span class="nav__badge"><img src="media/brand/logo.webp" alt="" width="536" height="640"></span>
+      <span class="nav__name">Ciccia <em>e</em> Briciole</span>
+    </a>
+    <div class="nav__chapter" aria-hidden="true"><b class="nav__num">01</b><span class="nav__label">Briciole</span></div>
+    <nav class="nav__right" aria-label="Collegamenti">
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+      <a class="nav__cta" href="https://www.cicciaebriciole.com/" target="_blank" rel="noopener">Sito ufficiale <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 01 · BRICIOLE — reveal: le briciole compongono il nome -->
+    <section class="hero" id="briciole" data-name="Briciole" data-num="01">
+      <div class="hero__stage">
+        <p class="hero__kicker"><span>Burger corner</span><span class="hero__slash">Firenze/since 2015</span></p>
+        <h1 class="hero__word"><span>Ciccia</span> <span><i>&amp;</i> Briciole</span></h1>
+        <p class="hero__tag">Best Burger In Town</p>
+        <div class="hero__trail" aria-hidden="true">
+          <span>Segui</span><span>le</span><span>briciole</span>
+        </div>
+        <div class="scrollcue" aria-hidden="true"><i></i><span>scroll</span></div>
+      </div>
+    </section>
+
+    <!-- 02 · RIVOLUZIONE — manifesto (pin GSAP) -->
+    <section class="riv" id="rivoluzione" data-name="Rivoluzione" data-num="02">
+      <div class="riv__inner">
+        <p class="riv__kicker">Ciccia e Briciole — manifesto</p>
+        <h2 class="riv__title">
+          <span class="riv__line riv__line--a">La nostra</span>
+          <span class="riv__line riv__line--b">rivoluzione?</span>
+          <span class="riv__stamp">Un hamburger!!</span>
+        </h2>
+        <p class="riv__quote">“L’obiettivo di Ciccia e Briciole è quello di offrire qualcosa di alternativo: <em>un hamburger.</em> Niente di nuovo? Provate allora ad ordinarlo.”</p>
+      </div>
+    </section>
+
+    <!-- 03 · CICCIA — la carne fresca sulla piastra -->
+    <section class="ciccia" id="ciccia" data-name="Ciccia" data-num="03">
+      <div class="ciccia__stage">
+        <div class="ciccia__iris">
+          <video class="bg-video" src="media/ciccia.mp4" poster="media/ciccia-poster.jpg" muted playsinline preload="metadata" aria-label="Una polpetta di carne fresca sfrigola sulla piastra"></video>
+          <div class="ciccia__shade"></div>
+        </div>
+        <div class="ciccia__word" aria-hidden="true"><span>Ciccia</span><span>Ciccia</span></div>
+        <div class="ciccia__count">
+          <b><span class="ciccia__n">0</span>%</b>
+          <span class="ciccia__label">Carne<br>fresca</span>
+        </div>
+        <div class="ciccia__copy">
+          <p class="ciccia__p ciccia__p--1">I nostri Hamburger vengono preparati giornalmente con carne fresca e di ottima qualità.</p>
+          <p class="ciccia__p ciccia__p--2"><span>I Burger vengono</span> <em>chiusi a mano</em> <span>ogni giorno.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · IL BURGER — le briciole diventano il Bacon Burger -->
+    <section class="burger" id="burger" data-name="Bacon Burger" data-num="04">
+      <div class="burger__stage">
+        <p class="burger__kicker">Handcrafted <span>burgers</span></p>
+        <img class="burger__fallback" src="media/img/esploso.webp" alt="Il Bacon Burger scomposto a strati" width="1920" height="1086" loading="lazy">
+        <ul class="burger__labels" aria-label="Ingredienti del Bacon Burger (dal menu ufficiale)">
+          <li data-y="0.40">pagnottina al sesamo</li>
+          <li data-y="0.236">anelli di cipolla fritta</li>
+          <li data-y="0.115">bacon</li>
+          <li data-y="0.044">cheddar</li>
+          <li data-y="-0.048">burger 150 gr</li>
+          <li data-y="-0.159">pomodoro</li>
+          <li data-y="-0.255">insalata</li>
+        </ul>
+        <div class="burger__video">
+          <video class="bg-video" src="media/torre.mp4" poster="media/torre-poster.jpg" muted playsinline preload="metadata" aria-label="Gli strati del Bacon Burger si ricompongono"></video>
+        </div>
+        <div class="burger__head">
+          <p class="burger__order">Ordina il nostro hamburger più richiesto</p>
+          <h2 class="burger__title">Bacon<br>Burger</h2>
+          <p class="burger__quote">La freschezza della nostra carne incontra la bontà del bacon, del cheddar e la croccantezza dei nostri anelli di cipolla!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · INGREDIENTI -->
+    <section class="ingr" id="ingredienti" data-name="Ingredienti" data-num="05">
+      <div class="ingr__top">
+        <h2 class="ingr__title"><span class="ingr__big" data-split>Ingredienti</span> <span class="ingr__fresh">freschi</span></h2>
+        <p class="ingr__text" data-reveal>La scelta degli ingredienti è frutto di un’attenta ricerca e di un faticoso studio per il loro migliore accostamento.</p>
+      </div>
+      <div class="ingr__window">
+        <img src="media/img/ingredienti.webp" alt="Pomodoro, insalata, cipolla, cheddar, bacon e pane al sesamo in volo" width="1920" height="1086" loading="lazy">
+      </div>
+      <div class="ingr__grid">
+        <figure class="ingr__fig ingr__fig--a"><div class="frame"><img src="media/official/pomodori.webp" alt="I nostri pomodori freschi (foto ufficiale)" width="1000" height="1000" loading="lazy" data-parallax="10"></div><figcaption>i nostri pomodori freschi</figcaption></figure>
+        <figure class="ingr__fig ingr__fig--b"><div class="frame"><img src="media/official/freschi.webp" alt="I nostri hamburger freschi (foto ufficiale)" width="1400" height="933" loading="lazy" data-parallax="10"></div><figcaption>i nostri hamburger freschi</figcaption></figure>
+        <img class="ingr__badge ingr__badge--a" src="media/brand/badge-handcrafted.webp" alt="Badge ufficiale Handcrafted" width="330" height="330" loading="lazy">
+        <img class="ingr__badge ingr__badge--b" src="media/brand/badge-natural.webp" alt="Badge ufficiale All natural ingredients" width="315" height="315" loading="lazy">
+      </div>
+    </section>
+
+    <!-- 06 · MENU — indice editoriale -->
+    <section class="menu" id="menu" data-name="I nostri hamburger" data-num="06">
+      <header class="menu__head">
+        <p class="menu__kicker">Dal menu</p>
+        <h2 class="menu__title" data-split="words">I Nostri Hamburger</h2>
+        <p class="menu__intro" data-reveal>“La Nostre Carne è Fresca e di Prima Qualità. I Burger vengono chiusi a mano ogni giorno”</p>
+      </header>
+      <ol class="menu__list">
+        <li class="dish" data-img="media/official/m-classico.webp"><span class="dish__n">01</span><h3 class="dish__name">Classico</h3><p class="dish__ing">Pagnottina al sesamo, insalata, pomodoro, burger 150 gr</p><img class="dish__thumb" src="media/official/m-classico.webp" alt="Classico" loading="lazy" width="900" height="686"></li>
+        <li class="dish" data-img="media/official/m-cheeseburger.webp"><span class="dish__n">02</span><h3 class="dish__name">Cheeseburger</h3><p class="dish__ing">Pagnottina al sesamo, insalata, pomodoro, burger 150 gr, cheddar</p><img class="dish__thumb" src="media/official/m-cheeseburger.webp" alt="Cheeseburger" loading="lazy" width="900" height="673"></li>
+        <li class="dish" data-img="media/official/bacon.webp"><span class="dish__n">03</span><h3 class="dish__name">Bacon Burger</h3><p class="dish__ing">pagnottina al sesamo, burger 150 gr, insalata, pomodoro, cheddar, bacon, anelli di cipolla fritta</p><img class="dish__thumb" src="media/official/bacon.webp" alt="Bacon Burger" loading="lazy" width="1024" height="576"></li>
+        <li class="dish" data-img="media/official/m-fiorentino.webp"><span class="dish__n">04</span><h3 class="dish__name">Fiorentino</h3><p class="dish__ing">pagnottina al sesamo, burger 150gr, insalata, pecorino, cipolla saltata, uovo alla piastra, gocce di tartufo</p><img class="dish__thumb" src="media/official/m-fiorentino.webp" alt="Fiorentino" loading="lazy" width="900" height="688"></li>
+        <li class="dish" data-img="media/official/m-ciacco.webp"><span class="dish__n">05</span><h3 class="dish__name">Ciacco</h3><p class="dish__ing">Pagnottina gialla alla curcuma, rucola, 150gr burger, Lardo Di Colonnata, Funghi Porcini</p><img class="dish__thumb" src="media/official/m-ciacco.webp" alt="Ciacco" loading="lazy" width="900" height="686"></li>
+        <li class="dish" data-img="media/official/m-king.webp"><span class="dish__n">06</span><h3 class="dish__name">King Burger</h3><p class="dish__ing">pagnottina al sesamo, 300 gr burger, insalata, pomodoro, pecorino, bacon e guacamole</p><img class="dish__thumb" src="media/official/m-king.webp" alt="King Burger" loading="lazy" width="900" height="690"></li>
+        <li class="dish" data-img="media/official/m-moro.webp"><span class="dish__n">07</span><h3 class="dish__name">Il Moro</h3><p class="dish__ing">pagnottina al sesamo, 300 gr Angus, insalata, pomodoro, pecorino, cipolla caramellata, Salsa BBQ</p><img class="dish__thumb" src="media/official/m-moro.webp" alt="Il Moro" loading="lazy" width="900" height="690"></li>
+        <li class="dish" data-img="media/official/m-vegetariano.webp"><span class="dish__n">08</span><h3 class="dish__name">Vegetariano</h3><p class="dish__ing">Burger di Verdure miste, ricoperto da filante cheddar, completato con peperoni e cipolle alla piastra! Una Bomba!</p><img class="dish__thumb" src="media/official/m-vegetariano.webp" alt="Vegetariano" loading="lazy" width="768" height="896"></li>
+        <li class="dish" data-img="media/official/m-special.webp"><span class="dish__n">09</span><h3 class="dish__name">Special Ciccia e Briciole</h3><p class="dish__ing">Pagnottina al sesamo, 450 gr carne, insalata, pomodoro, cheddar, bacon, peperoni, gorgonzola, rucola e cipolla fritta</p><img class="dish__thumb" src="media/official/m-special.webp" alt="Special Ciccia e Briciole" loading="lazy" width="765" height="900"></li>
+      </ol>
+      <div class="menu__float" aria-hidden="true"><img alt="" src="media/official/m-classico.webp"></div>
+    </section>
+
+    <!-- 07 · BRICIOLE (le chips) -->
+    <section class="chips" id="chips" data-name="Menu Briciole" data-num="07">
+      <div class="chips__stage">
+        <div class="chips__crack">
+          <video class="bg-video" src="media/chips.mp4" poster="media/chips-poster.jpg" muted playsinline preload="metadata" aria-label="Le chips si spezzano in briciole"></video>
+        </div>
+        <p class="chips__kicker">Menu</p>
+        <h2 class="chips__word" aria-label="Briciole"><span>B</span><span>r</span><span>i</span><span>c</span><span>i</span><span>o</span><span>l</span><span>e</span></h2>
+        <p class="chips__copy">La nostra variante alle classiche patatine che si trovano ovunque. <strong>Le nostre patatine CHIPS sono croccantissime!</strong></p>
+        <figure class="chips__card"><img src="media/official/briciole-cestino.webp" alt="Le chips della casa nel cestino (foto ufficiale)" width="1000" height="667" loading="lazy"><figcaption>le nostre chips</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 08 · COUNTER — la citazione del sito, il ketchup cola -->
+    <section class="counter" id="counter" data-name="Ketchup" data-num="08">
+      <div class="counter__stage">
+        <svg class="counter__drip" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path d=""/></svg>
+        <div class="counter__media">
+          <video class="bg-video" src="media/ketchup.mp4" poster="media/ketchup-poster.jpg" muted playsinline preload="metadata" aria-label="Il ketchup cola dal bordo del panino"></video>
+        </div>
+        <blockquote class="counter__quote">
+          <p class="counter__text">“I still eat a burger at a counter with ketchup dripping down my face.”</p>
+          <footer><cite>Scarlett Johansson</cite> <span>— citata sul sito di Ciccia e Briciole</span></footer>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 09 · FIRENZE -->
+    <section class="firenze" id="firenze" data-name="Firenze" data-num="09">
+      <div class="firenze__stage">
+        <p class="firenze__year" aria-hidden="true">2015</p>
+        <h2 class="firenze__title"><span>Firenze</span><span class="firenze__since">/since 2015</span></h2>
+        <figure class="firenze__ph firenze__ph--a"><img src="media/official/tavolo.webp" alt="Un tavolo del locale con burger, chips e tovaglietta Ciccia e Briciole (foto ufficiale)" width="1600" height="900" loading="lazy"></figure>
+        <figure class="firenze__ph firenze__ph--b"><img src="media/official/sala.webp" alt="La sala con la parete di libri e un burger (immagine ufficiale)" width="851" height="315" loading="lazy"></figure>
+        <figure class="firenze__ph firenze__ph--c"><img src="media/official/bacon-locale.webp" alt="Il Bacon Burger servito al locale (foto ufficiale)" width="640" height="569" loading="lazy"></figure>
+        <address class="firenze__info">
+          <span class="firenze__k">Location &amp; contact</span>
+          <span class="firenze__addr">Via Pistoiese 152,<br>Firenze 50145</span>
+          <span class="firenze__hours">Orari: martedì – domenica<br>19.00 – 23.30</span>
+          <span class="firenze__tel">Tel: 055-318958 · info@cicciaebriciole.com</span>
+        </address>
+      </div>
+    </section>
+
+    <!-- 10 · FINALE -->
+    <section class="finale" id="finale" data-name="Ordina" data-num="10">
+      <div class="finale__stage">
+        <div class="finale__logo"><img src="media/brand/logo.webp" alt="Logo ufficiale Ciccia e Briciole Street Food" width="536" height="640"></div>
+        <div class="finale__copy">
+          <p class="finale__kicker">La nostra rivoluzione? Un hamburger!!</p>
+          <h2 class="finale__title">Niente di nuovo?<br><em>Provate allora ad ordinarlo.</em></h2>
+          <a class="finale__cta" href="https://www.cicciaebriciole.com/online-ordering" target="_blank" rel="noopener"><span>Ordina online</span> <span aria-hidden="true">↗</span></a>
+          <ul class="finale__links">
+            <li><a href="https://www.cicciaebriciole.com/menu" target="_blank" rel="noopener">Menu</a></li>
+            <li><a href="https://www.cicciaebriciole.com/all-you-can-eat" target="_blank" rel="noopener">All you can eat</a></li>
+            <li><a href="https://www.cicciaebriciole.com/reservations" target="_blank" rel="noopener">Prenota il tuo tavolo</a></li>
+            <li><a href="https://www.cicciaebriciole.com/" target="_blank" rel="noopener">cicciaebriciole.com</a></li>
+          </ul>
+          <ul class="finale__social" aria-label="Social ufficiali">
+            <li><a href="https://www.instagram.com/cicciaebriciole/" target="_blank" rel="noopener">Instagram</a></li>
+            <li><a href="https://www.facebook.com/cicciaebriciole/" target="_blank" rel="noopener">Facebook</a></li>
+            <li><a href="https://www.tiktok.com/@cicciaebriciole" target="_blank" rel="noopener">TikTok</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Ciccia e Briciole. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://www.cicciaebriciole.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Website3D — Food Experience Lab</a>
+  </footer>
+</body>
+</html>

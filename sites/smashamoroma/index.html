@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smashamo — Impact · Concept 3D</title>
+  <meta name="description" content="Concept cinematico indipendente per Smashamo, smash burger a Roma: il momento dello smash come un'esplosione, dalla piastra al locale rosso fuoco.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0706">
+  <meta property="og:title" content="Smashamo — Impact · Concept 3D">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="media/brand/logo.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Playfair+Display:ital,wght@1,700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="media/hero.mp4" as="video" type="video/mp4">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo.webp" alt="" width="160" height="152">
+      <div class="loader__bar"><i></i></div>
+      <span class="loader__txt">Scaldiamo la piastra</span>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <!-- sorgenti video per le texture WebGL (scrubbate dallo scroll) -->
+  <div class="vsrc" aria-hidden="true">
+    <video id="v-hero" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto"></video>
+    <video id="v-smash" src="media/smash.mp4" poster="media/smash-poster.jpg" muted playsinline preload="auto"></video>
+    <video id="v-finale" src="media/finale.mp4" poster="media/finale-poster.jpg" muted playsinline preload="metadata"></video>
+  </div>
+  <div class="fx-flash" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#hero" aria-label="Smashamo, inizio"><img src="media/brand/logo.webp" alt="Logo Smashamo" width="64" height="61"></a>
+    <nav class="nav__links" aria-label="Scene">
+      <a href="#smash">Smash</a><a href="#anatomia">Crosta</a><a href="#menu">Menu</a><a href="#giro">Giro d'Italia</a><a href="#finale">Vieni</a>
+    </nav>
+    <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+  </header>
+
+  <div class="hud" aria-hidden="true"><span class="hud__n">01</span><i class="hud__bar"><b></b></i><span class="hud__t">Impact</span></div>
+
+  <main>
+    <!-- 1 · HERO -->
+    <section class="hero" id="hero" data-label="Impact">
+      <img class="fallback" src="media/hero-poster.jpg" alt="Polpetta di carne sulla piastra rovente sotto la pressa d'acciaio">
+      <div class="hero__inner">
+        <p class="hero__kicker"><span>Roma</span><span>Via Seggiano 37</span></p>
+        <h1 class="hero__title" aria-label="Smashamo"><span class="hero__word">SMASHAMO</span></h1>
+        <p class="hero__daje">Daje de gusto</p>
+        <p class="hero__sub">Lo Smash Burger che parla italiano.</p>
+      </div>
+      <div class="hero__cue"><span>Scorri per schiacciare</span><i></i></div>
+      <p class="hero__hint">clicca per smashare</p>
+    </section>
+
+    <!-- 2 · SMASH: video chiave -->
+    <section class="smash" id="smash" data-label="Lo smash">
+      <img class="fallback" src="media/smash-poster.jpg" alt="La polpetta schiacciata sulla piastra, il grasso sfrigola e i bordi diventano croccanti">
+      <div class="smash__count" aria-hidden="true"><b>3</b><b>2</b><b>1</b></div>
+      <h2 class="smash__boom" aria-label="Smash!"><span>S</span><span>M</span><span>A</span><span>S</span><span>H</span><span>!</span></h2>
+      <p class="smash__quote">Da smashamo, ogni morso è un'esplosione di gusto!</p>
+      <div class="smash__gauge" aria-hidden="true"><span>Pressione</span><i><b></b></i></div>
+    </section>
+
+    <!-- 3 · ANATOMIA (Three.js) -->
+    <section class="anat" id="anatomia" data-label="Anatomia">
+      <img class="fallback" src="media/tex/patty.webp" alt="La crosta dello smash burger vista dall'alto">
+      <div class="anat__head"><p>Anatomia di uno smash</p></div>
+      <article class="anat__ch"><span>01</span><h2>La polpetta</h2><p>Ogni morso è una scoperta, ogni ingrediente è una scelta.</p></article>
+      <article class="anat__ch"><span>02</span><h2>Lo smash</h2><p>Dimentica le solite regole del fast food.</p></article>
+      <article class="anat__ch"><span>03</span><h2>La crosticina</h2><p>Dalla crosticina perfetta dei nostri Smash Burger alle selezioni gourmet più audaci, qui la sostanza incontra la qualità assoluta.</p></article>
+      <article class="anat__ch"><span>04</span><h2>Il flip</h2><p>Non ci accontentiamo del solito panino: usiamo solo materie prime d'eccellenza per garantirti un'esplosione di sapore in ogni morso.</p></article>
+      <div class="anat__ring" aria-hidden="true"></div>
+    </section>
+
+    <!-- 4 · FUSIONE: cheddar -->
+    <section class="fus" id="fusione" data-label="Fusione">
+      <div class="fus__stage">
+        <div class="fus__mask">
+          <video class="fus__video" src="media/cheese.mp4" poster="media/cheese-poster.jpg" muted playsinline preload="metadata" aria-label="Il cheddar cade sulla carne e fonde sui bordi croccanti"></video>
+        </div>
+        <p class="fus__line fus__line--a" aria-label="L'attitudine è americana,">L'attitudine è americana,</p>
+        <p class="fus__line fus__line--b" aria-label="il cuore è tutto italiano.">il cuore è tutto italiano.</p>
+        <p class="fus__note">Abbiamo preso il meglio della tradizione USA e lo abbiamo condito con la qualità artigianale di casa nostra.</p>
+        <svg class="fus__bolts" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-20 470 L180 430 L260 500 L420 410 L520 470 L700 380 L790 455 L960 400 L1060 480 L1220 410 L1330 470 L1480 420 L1640 450"/>
+          <path d="M420 410 L470 300 L440 230 L520 120"/>
+          <path d="M960 400 L1010 520 L980 610 L1060 760"/>
+          <path d="M1220 410 L1260 320 L1340 280"/>
+          <path d="M180 430 L150 560 L230 640"/>
+        </svg>
+        <div class="fus__red" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 5 · SMASH MENU -->
+    <section class="menu" id="menu" data-label="Smash menu">
+      <div class="menu__pin">
+        <div class="marq marq--a" aria-hidden="true"><div class="marq__track">Cheese Burger ✦ Bacon Burger ✦ Double Cheese B.B. ✦ Pork Burgers ✦ Pollo Burger ✦ Fish Burger ✦ Vegetariano ✦ Casa Mia ✦ Smash Kids ✦ Nutella Bun ✦&nbsp;</div></div>
+        <div class="menu__rail">
+          <div class="menu__intro">
+            <p class="eyebrow">Smash burgers</p>
+            <h2 class="menu__title">Smash<br>Menu</h2>
+            <p>Ingredienti freschi e combinazioni pazze per un sapore che spacca.</p>
+            <ul class="menu__list" aria-label="Il menu ufficiale">
+              <li>Cheese Burger</li><li>Bacon Burger</li><li>Double Cheese B.B.</li><li>Pork Burgers</li><li>Pollo Burger</li><li>Fish Burger</li><li>Vegetariano</li><li>Casa Mia</li><li>Smash Kids</li><li>Nutella Bun</li>
+            </ul>
+            <p class="menu__gf">*Tutti i menù possono essere Gluten Free</p>
+          </div>
+          <figure class="card"><img src="media/official/burger-01.webp" alt="Smash burger con cheddar fuso, salsa, bacon glassato, pomodoro e cetrioli" loading="lazy" width="900" height="674"></figure>
+          <figure class="card"><img src="media/official/burger-02.webp" alt="Burger con carne sfilacciata e cheddar fuso nel pane brioche" loading="lazy" width="900" height="674"></figure>
+          <figure class="card"><img src="media/official/burger-05.webp" alt="Burger con guacamole, pomodoro, formaggio e carne" loading="lazy" width="900" height="674"></figure>
+          <figure class="card"><img src="media/official/burger-03.webp" alt="Burger con insalata riccia, salsa bianca e formaggio fuso" loading="lazy" width="900" height="674"></figure>
+          <figure class="card"><img src="media/official/burger-09.webp" alt="Burger con cime di rapa e formaggio filante" loading="lazy" width="900" height="675"></figure>
+          <figure class="card"><img src="media/official/burger-04.webp" alt="Burger con cotoletta croccante, insalata e salsa" loading="lazy" width="900" height="674"></figure>
+          <figure class="card card--fry"><img src="media/official/burger-06.webp" alt="Stick di pollo fritti nel secchiello a quadri" loading="lazy" width="900" height="674"><figcaption>Fritti</figcaption></figure>
+          <figure class="card card--fry"><img src="media/official/burger-07.webp" alt="Polpette fritte nel secchiello a quadri" loading="lazy" width="900" height="674"><figcaption>Stick di pollo · Pulled Pork Meatballs · Polpette di melanzane</figcaption></figure>
+          <figure class="card card--fry"><img src="media/official/burger-08.webp" alt="Patate a spicchi nel cartoccio" loading="lazy" width="900" height="674"></figure>
+          <div class="menu__end"><p>Da smashamo,<br>ogni morso è<br>un'esplosione<br>di gusto!</p></div>
+        </div>
+        <div class="marq marq--b" aria-hidden="true"><div class="marq__track">Smash it real ✦ Daje de gusto ✦ Smash it real ✦ Daje de gusto ✦&nbsp;</div></div>
+      </div>
+    </section>
+
+    <!-- 6 · GIRO D'ITALIA -->
+    <section class="giro" id="giro" data-label="Giro d'Italia">
+      <div class="giro__pin">
+        <div class="giro__copy">
+          <p class="eyebrow">I nostri progetti</p>
+          <h2 class="giro__title">Il Giro<br>d'Italia</h2>
+          <p class="giro__intro">Per chi ama l'avventura, ogni mese partiamo per il "Giro d'Italia": un burger speciale dedicato a una regione diversa, con ingredienti tipici e accostamenti inaspettati che raccontano il nostro territorio.</p>
+          <div class="giro__info" aria-live="polite">
+            <div class="gi is-on"><span class="gi__reg">Sicilia</span><h3>Il Siculo</h3><ul><li>Caponata calabrese</li><li>Maionese al basilico fresco</li><li>Foglia di basilico fritta per il crunch</li><li>Ricotta salata grattugiata</li><li>Pomodori secchi</li></ul></div>
+            <div class="gi"><span class="gi__reg">Calabria</span><h3>Calabresella mia</h3><ul><li>Salsiccia calabra smazzata</li><li>Provola silvana affumicata</li><li>Patate e peperoni</li><li>Cime di rapa</li><li>Salsa smashamo</li></ul></div>
+            <div class="gi"><span class="gi__reg">Abruzzo</span><h3>L'arrosticino</h3><ul><li>Carne di arrosticini smashata</li><li>Pecorino di Farindola</li><li>Crema di cime di rapa</li><li>Pomodorini confit</li><li>Salsa Smashamo</li></ul></div>
+            <div class="gi"><span class="gi__reg">Puglia</span><h3>Il Pugliese</h3><ul><li>Smash burger</li><li>Stracciata di bufala</li><li>Pomodoro confit</li><li>Mayo al basilico</li><li>Crema di cime di rapa</li></ul></div>
+            <div class="gi"><span class="gi__reg">Toscana</span><h3>Il Toscano</h3><ul><li>Smash Burger di Spigola di Orbetello profumato al timo</li><li>Guazzetto ricco di pomodorini, olive, patate e capperi</li><li>Mayo al lime e menta</li></ul></div>
+            <div class="gi"><span class="gi__reg">Campania</span><h3>Il Campano</h3><ul><li>Potato Bun</li><li>Salsiccia Campana Smash</li><li>Friarielli</li><li>Stracciata di Bufala</li><li>Pomodorino del Piennolo</li><li>Mayo al Basilico</li></ul></div>
+            <div class="gi"><span class="gi__reg">Menù K Smash</span><h3>L'Arte del Kimchi incontra lo Smash Burger</h3><p>Un Kimchi home-made, preparato con cura e fermentato per 48 ore seguendo la ricetta tradizionale: cavolo nero, cipollotto, ravanello daikon e l'immancabile peperoncino coreano, il tutto bilanciato dalla dolcezza della nostra salsa BBQ asiatica.</p></div>
+          </div>
+        </div>
+        <div class="giro__deck">
+          <img class="poster" src="media/official/giro-sicilia.webp" alt="Poster ufficiale Giro d'Italia: Sicilia, Il Siculo" width="720" height="900" loading="lazy">
+          <img class="poster" src="media/official/giro-calabria.webp" alt="Poster ufficiale Giro d'Italia: Calabria, Calabresella mia" width="720" height="900" loading="lazy">
+          <img class="poster" src="media/official/giro-abruzzo.webp" alt="Poster ufficiale Giro d'Italia: Abruzzo, L'arrosticino" width="720" height="900" loading="lazy">
+          <img class="poster" src="media/official/giro-puglia.webp" alt="Poster ufficiale Giro d'Italia: Puglia, Il Pugliese" width="720" height="900" loading="lazy">
+          <img class="poster" src="media/official/giro-toscana.webp" alt="Poster ufficiale Giro d'Italia: Toscana, Il Toscano" width="720" height="900" loading="lazy">
+          <img class="poster" src="media/official/giro-campania.webp" alt="Poster ufficiale Giro d'Italia: Campania, Il Campano" width="720" height="900" loading="lazy">
+          <img class="poster" src="media/official/k-smash.webp" alt="Poster ufficiale del menù K-Smash" width="720" height="900" loading="lazy">
+        </div>
+        <ol class="giro__dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+      </div>
+    </section>
+
+    <!-- 7 · IL LOCALE -->
+    <section class="loc" id="locale" data-label="Il locale">
+      <div class="marq marq--c" aria-hidden="true"><div class="marq__track">Daje de gusto ✦ Stay hungry ✦ Stay smashed ✦ Daje de gusto ✦ Stay hungry ✦ Stay smashed ✦&nbsp;</div></div>
+      <div class="loc__grid">
+        <div class="loc__copy">
+          <p class="eyebrow">Street vibes</p>
+          <h2 class="loc__title" data-split="words">Il nuovo locale rosso fuoco</h2>
+          <p class="loc__lead" data-reveal>Identità forte, carattere street e anima pop.</p>
+          <p data-reveal><strong>Smashamo</strong> è il laboratorio dove l'energia della cultura urbana si fonde con l'eccellenza della cucina italiana.</p>
+          <p data-reveal>Burger succosi e divertenti, perfetti per chi ama sapori intensi e un'atmosfera giovane.</p>
+        </div>
+        <figure class="loc__photo" data-tilt>
+          <img src="media/official/locale.webp" alt="L'interno del locale Smashamo con il murale Stay hungry stay smashed" width="720" height="900" loading="lazy">
+          <figcaption>Stay hungry, stay smashed.</figcaption>
+        </figure>
+      </div>
+      <div class="loc__revs">
+        <p class="eyebrow">Cosa dicono di smashamo</p>
+        <blockquote class="rev" data-tilt><p>«Gli hamburger erano spettacolari: carne di qualità, cottura perfetta e ingredienti freschissimi. Si sente proprio la cura nei dettagli.»</p><cite>Leonardo</cite></blockquote>
+        <blockquote class="rev" data-tilt><p>«Anche l'opzione vegetariana decisamente molto superiore rispetto a tanti altri hamburger vegetariani che si mangiano in giro. Salse top.»</p><cite>Francesco</cite></blockquote>
+        <blockquote class="rev" data-tilt><p>«cibo buonissimo!! opzioni senza glutine per ogni panino. servizio veloce e super simpatici, la playlist spacca!!»</p><cite>Martina</cite></blockquote>
+      </div>
+    </section>
+
+    <!-- 8 · FINALE -->
+    <section class="fin" id="finale" data-label="Colpo di fulmine">
+      <img class="fallback" src="media/finale-poster.jpg" alt="Smash burger con cheddar fuso su sfondo rosso fuoco attraversato da fulmini gialli">
+      <h2 class="fin__claim"><span class="fin__l1">Più che un burger,</span><span class="fin__l2">un colpo di fulmine.</span></h2>
+      <div class="fin__card">
+        <img class="fin__logo" src="media/brand/logo.webp" alt="Logo Smashamo" width="687" height="653" loading="lazy">
+        <p class="fin__ask">Sei pronto a innamorarti?</p>
+        <p class="fin__txt">Il nostro smash burger è pronto a infiammare il quartiere con sapori esplosivi e un'atmosfera da urlo.</p>
+        <dl class="fin__info">
+          <div><dt>Dove</dt><dd>Via Seggiano 37, Roma 00139</dd></div>
+          <div><dt>Lun – Ven</dt><dd>12:30–15 · 19–22:30</dd></div>
+          <div><dt>Sabato</dt><dd>19–23</dd></div>
+          <div><dt>Domenica</dt><dd>Chiuso</dd></div>
+        </dl>
+        <a class="cta" href="https://smashamoroma.it/" target="_blank" rel="noopener"><span>Vai su smashamoroma.it</span><i>↗</i></a>
+        <p class="fin__soc"><a href="https://www.instagram.com/smashamoroma" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@smashamo.roma" target="_blank" rel="noopener">TikTok</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Smashamo. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://smashamoroma.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Food Experience Lab</a>
+  </footer>
+</body>
+</html>

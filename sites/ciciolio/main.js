@@ -207,6 +207,15 @@ function fornoClip(p) {
   fornoMedia.style.clipPath = `inset(${top.toFixed(2)}% ${side.toFixed(2)}% 0% ${side.toFixed(2)}% round ${rad.toFixed(2)}vw ${rad.toFixed(2)}vw 0 0)`;
 }
 fornoClip(0);
+function fitArchLine() {
+  const svg = $('.arch-line');
+  const r = svg.getBoundingClientRect();
+  if (!r.width) return;
+  const ry = Math.min(100, (r.width / 2) / r.height * 100);
+  archPath.setAttribute('d', `M0 100 V${ry.toFixed(2)} A50 ${ry.toFixed(2)} 0 0 1 100 ${ry.toFixed(2)} V100`);
+}
+fitArchLine();
+window.addEventListener('resize', fitArchLine);
 ScrollTrigger.create({
   trigger: '#forno', start: 'top top', end: 'bottom bottom',
   onUpdate: (s) => {
