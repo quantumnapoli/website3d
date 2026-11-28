@@ -81,3 +81,80 @@ software (SwiftShader) in Chromium headless; la fluidità a 60 fps va confermata
 2. Concept in `docs/CONCEPTS.md`, poi seguire `docs/BRIEF.md` (template in `sites/_template/`).
 3. Progetto Netlify dedicato, voce in `sites.json`, `node scripts/sync-shared.mjs <slug>` e `portfolio`.
 4. Test: `node scripts/test-sites.mjs --only=<slug> [--remote --url=...]`, `scripts/shots.mjs`.
+
+---
+
+## 7. Fase 2 — fluidità e call to action (28/11/2026)
+
+Feedback del committente su hardware reale: siti di alto livello ma **a scatti** e **senza vere CTA**; il 3D di
+Con Mollica o Senza da rendere realistico (Blender).
+
+### Cause principali degli scatti
+1. **Video di scrub con un keyframe ogni 12 frame a 1080p**: ogni seek ridecodificava fino a 11 frame.
+2. Scene WebGL renderizzate sempre, anche nascoste, a densità di pixel piena sugli schermi retina.
+3. Effetti costosi di composizione: shader pieni a schermo su texture video, canvas in `mix-blend-mode` sopra i
+   video, `backdrop-filter` su elementi fissi, `filter`/`clip-path`/`font-variation` animati, letture di layout a
+   ogni frame, terreno 3D di All'Antico Vinaio troppo denso.
+
+### Correzioni
+- Globali: 44 video ricodificati **all-intra** (`scripts/encode-scrub.sh`, 1280 px, 24 fps, peso invariato);
+  motore condiviso con DPR max 1.5 (1.25 mobile), render saltato quando il canvas non è visibile,
+  `stage.setActive()`, scrub con un solo seek per frame, Lenis `lerp 0.1`.
+- Sito per sito: vedi §12 di `docs/BRIEF.md` (3D spento fuori scena, un video alla volta, niente backdrop-filter
+  e blend su layer grandi, solo transform/opacity, shader su render target ridotti, compilazione anticipata,
+  risoluzione adattiva).
+- **Con Mollica o Senza**: panino Donato **modellato in Blender** (`bpy` 5.3, script in
+  `sites/conmollicaosenza/blender/donato.py`), render Cycles di 72 frame (rotazione → taglio → apertura a libro →
+  macro sulle sezioni) integrato come sequenza su canvas 2D; Three.js rimosso dal sito.
+
+### Misura prima / dopo (`scripts/perf.mjs`, desktop 1440×900, scroll con rotella 10 s, Chromium headless con GPU
+software — valori assoluti pessimistici; file `docs/perf-before.txt` e `docs/perf-after.txt`, macchina scarica in
+entrambe le misure)
+
+| Sito | fps prima → dopo | frame > 50 ms | tempo in long task | seek video medio |
+|---|---|---|---|---|
+| Rock Burger | 4.3 → 7.2 | 59.9% → 48.4% | 142 s → 97 s | 45 → 49 ms |
+| Skassapanza | 20.7 → 28.3 | 16.4% → 7.3% | 2.4 s → 1.5 s | 59 → 13.5 ms |
+| Ciciolio | 9.1 → 11.8 | 43.7% → 29.9% | 57 s → 53 s | 44 → 7 ms |
+| Con Mollica o Senza | 14 → **51.8** | 15.6% → **0.7%** | 50 s → **0.07 s** | 59 → 14 ms |
+| Porcobrado | 10.2 → 15.2 | 68.6% → 55% | 47 s → 28 s | 91 → 15 ms |
+| Tortora Chiaia | 13.1 → 19.9 | 46.5% → 29.5% | 38 s → 32 s | 50 → 10.5 ms |
+| Ciccia e Briciole | 22.6 → 27 | 27.3% → 24.4% | 27 s → 22 s | 60 → 16 ms |
+| Smashamo | 4.6 → 12.4 | 53.1% → 22.5% | 139 s → 49 s | **424 → 58 ms** |
+| Mando Burger | 24.1 → 36.2 | 20.6% → 16% | 27 s → 13 s | 112 → 21 ms |
+| Smash Tag | 4.6 → 15.1 | **100% → 35.4%** | 127 s → 35 s | 211 → 40 ms |
+| All'Antico Vinaio | 2.5 → **17** | 28.1% → 23% | **303 s → 34 s** | 552 → 15 ms |
+
+Su GPU reale i numeri sono molto più alti (il rendering software è il collo di bottiglia del test); il confronto
+relativo mostra che il tempo bloccato è sceso in tutti i siti, fino a 9× (Vinaio) e 700× (Con Mollica o Senza).
+
+### Call to action (link reali presi dai siti ufficiali)
+Ogni sito ha: **CTA primaria sempre visibile in nav** (desktop e mobile), **CTA a metà pagina** dopo prodotto/menu,
+**finale con CTA forte** + secondarie + indirizzi.
+
+| Sito | CTA primaria |
+|---|---|
+| Rock Burger | Ordina (rockburger.order.xmenu.it) · Prenota per sede (cooperto) · Menu |
+| Skassapanza | Prenota (plateform.app) · Menù · Indicazioni |
+| Ciciolio | Vieni al chiosco (Maps) · WhatsApp · schede panino (il sito non ha ordini online) |
+| Con Mollica o Senza | Trova la sede · Menù (il sito non ha ordini online) |
+| Porcobrado | Ordina a casa → shop Shopify + sezione con 3 box reali |
+| Tortora Chiaia | Go on Glovo (delivery esclusivo) · Menu Chiaia / Nazionale |
+| Ciccia e Briciole | Ordina online · Prenota il tavolo · Menu |
+| Smashamo | Ordina ora (Deliveroo) · Glovo · Just Eat · Chiama |
+| Mando Burger | Visit Mando · Instagram · Maps (sito ufficiale dietro anti-bot) |
+| Smash Tag | Ordina ora (Deliveroo) · link per sede · Menu |
+| All'Antico Vinaio | Ordina online (AV Express) · Dove trovarci · Via dei Neri |
+
+Alcuni host di delivery/prenotazione (xmenu, cooperto, Deliveroo, Glovo, Just Eat, restopulse) sono bloccati dal
+proxy di questo ambiente: i link sono presi dall'HTML ufficiale ma non aperti direttamente.
+
+### Verifica finale fase 2
+Tutti gli 11 siti ripubblicati con il motore aggiornato (verificato `lerp: 0.1` nel `core.js` online);
+`test-sites --remote` **12/12 PASS** (desktop + mobile, nessun errore JS, nessuna risorsa 4xx).
+
+### Residui fase 2
+- Rock Burger, Ciciolio, Porcobrado restano i più pesanti in rendering software (luci volumetriche, pane
+  procedurale, fumo): da provare su hardware reale.
+- Con Mollica o Senza: il render Blender è credibile ma non ancora fotografico (crudo "a petali", crema a grumi).
+- Smash Tag Ostiense rimanda al Deliveroo di Piazza Bologna sul sito ufficiale; Porto Cervo non ha link delivery.
