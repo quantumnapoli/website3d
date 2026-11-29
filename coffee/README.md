@@ -22,3 +22,5 @@ Per ogni progetto da Git configurare `coffee` come base directory, `node build.m
 La build `portfolio` include le dieci esperienze in `esperienze/` e può essere caricata da sola. Ognuna ha anche una build autonoma.
 
 Le [schede di ricerca e regia](docs/ricerca-e-storyboard.md) documentano le fonti aziendali e distinguono i fatti dalle scene di finzione. La licenza di ogni font ridistribuito è accanto al file. Il materiale ufficiale senza condizioni d’uso verificate viene collegato alla fonte.
+
+Le [dieci tavole di regia in PDF](docs/moodboard.pdf) raccolgono trenta fotogrammi delle sequenze pubblicate, le palette delle interfacce e venti prompt per le immagini di apertura e chiusura.

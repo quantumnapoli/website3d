@@ -40,3 +40,15 @@ Netlify conferma che i dieci siti e il portfolio sono attivi in produzione nel t
 | Caffè Opera | [Apri](https://caffe-opera-studio-espresso.netlify.app) | 12 |
 | Moka Extra | [Apri](https://moka-extra-studio-espresso.netlify.app) | 12 |
 | Caffè ACO | [Apri](https://caffe-aco-studio-espresso.netlify.app) | 12 |
+
+## Riscontro con il brief creativo
+
+Le [tavole di regia](moodboard.pdf) accostano l’apertura, il sesto secondo e il finale di ciascun film. Le palette provengono dai fogli di stile pubblicati. I due prompt per tavola descrivono come ricreare le immagini iniziale e finale.
+
+| Requisito del brief | Risultato e limite |
+| --- | --- |
+| Fedeltà a confezioni, loghi e fotografie | I cataloghi collegano le fonti ufficiali. Per inserire questi materiali nelle demo serve verificare il diritto di riuso per ciascun asset. Le tavole riportano le palette creative delle demo. |
+| Sequenza storica Kenon | Il film pubblicato usa carte, ombre e porcellana. La pagina documenta le date aziendali. Orologio e attraversamento delle epoche restano nello storyboard. |
+| Sequenza botanica BrasCafè | Il film pubblicato mostra semi verdi e riflessi. L’alba in piantagione, la ciliegia e la trasformazione in tazzina restano nello storyboard. |
+| Verifica degli indirizzi pubblici | L’API Netlify ha restituito il deploy di produzione e i digest di ciascun progetto. Le regole di rete del workspace hanno impedito il controllo HTTP diretto sui domini pubblici. |
+| Prestazioni e accessibilità | I test di laboratorio e l’audit automatico sono riportati sopra. Restano aperti la misurazione INP con traffico reale e il controllo manuale completo WCAG 2.2 AA. |
