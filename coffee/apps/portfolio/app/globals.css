@@ -145,9 +145,13 @@ em { font-style: italic; }
 
 /* ---------- mobile ---------- */
 @media (max-width: 899px) {
-  .top { background: linear-gradient(rgba(15, 13, 11, 0.97) 0%, rgba(15, 13, 11, 0.94) 72%, rgba(15, 13, 11, 0)); padding-bottom: 22px; }
+  .top { background: rgba(15, 13, 11, 0.96); border-bottom: 1px solid rgba(241, 230, 214, 0.08); }
   .top { padding: 10px 16px; }
-  .top nav, .top-tag { display: none; }
+  .top-tag { display: none; }
+  /* navigazione sempre disponibile anche su mobile: seconda riga sotto il marchio */
+  .top { flex-wrap: wrap; row-gap: 0; }
+  .top nav { order: 3; flex-basis: 100%; gap: 20px; font-size: 12.5px; }
+  .top nav a { padding: 8px 0; }
   .intro { height: 125svh; }
   /* 5 colonne di tessere piccole: il titolo resta l'elemento più grande (LCP testuale, senza attesa di immagini) */
   .wall { grid-template-columns: repeat(5, 1fr); inset: -4% -10%; gap: 8px; }

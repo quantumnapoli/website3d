@@ -46,6 +46,32 @@ for (const s of list) {
         v.nodes.forEach((n) => { r.violations[key].targets.add(n.target); r.violations[key].sample ||= n.summary; });
       }
     }
+    // Struttura letta dai lettori di schermo (albero di accessibilità): landmark, gerarchia dei titoli,
+    // nome accessibile di canvas e video (o esclusione esplicita con aria-hidden), testo alternativo delle immagini.
+    const sr = await page.evaluate(() => {
+      const issues = [];
+      const vis = (el) => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && !el.closest('[aria-hidden="true"]'); };
+      const count = (sel) => [...document.querySelectorAll(sel)].filter(vis).length;
+      if (count('main, [role="main"]') !== 1) issues.push(`main: ${count('main, [role="main"]')} (atteso 1)`);
+      if (!count('header, [role="banner"]')) issues.push('manca banner/header');
+      if (!count('footer, [role="contentinfo"]')) issues.push('manca contentinfo/footer');
+      // navigation visibile, oppure in un menu a scomparsa aperto da un pulsante con aria-expanded (schema standard su mobile)
+      const navInDom = document.querySelector('nav, [role="navigation"]');
+      const toggle = [...document.querySelectorAll('button[aria-expanded]')].some(vis);
+      if (!count('nav, [role="navigation"]') && !(navInDom && toggle)) issues.push('manca navigation');
+      let prev = 0;
+      for (const h of [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(vis)) {
+        const l = Number(h.tagName[1]);
+        if (prev && l > prev + 1) issues.push(`salto di titolo h${prev}→h${l} «${h.textContent.trim().slice(0, 30)}»`);
+        prev = l;
+      }
+      const named = (el) => el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.getAttribute('title');
+      for (const c of document.querySelectorAll('canvas')) if (!c.closest('[aria-hidden="true"]') && c.getAttribute('aria-hidden') !== 'true' && !(c.getAttribute('role') === 'img' && named(c)) && !c.textContent.trim()) issues.push(`canvas senza nome né aria-hidden (${c.className || c.id || 'canvas'})`);
+      for (const v of document.querySelectorAll('video')) if (!v.closest('[aria-hidden="true"]') && v.getAttribute('aria-hidden') !== 'true' && !named(v)) issues.push(`video senza nome né aria-hidden (${(v.getAttribute('src') || '').split('/').pop()})`);
+      for (const i of document.querySelectorAll('img')) if (!i.hasAttribute('alt') && !i.closest('[aria-hidden="true"]')) issues.push(`img senza alt (${(i.getAttribute('src') || '').split('/').pop()})`);
+      return [...new Set(issues)].slice(0, 8);
+    });
+    if (sr.length) r.violations[`${vp.name}:struttura-lettore-schermo`] = { impact: 'moderate', help: sr.join(' · '), targets: new Set(sr), sample: '' };
     if (vp.name === 'desktop') {
       await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(600);
       await page.evaluate(() => document.activeElement?.blur());

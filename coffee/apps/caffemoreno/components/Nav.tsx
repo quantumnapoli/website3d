@@ -108,6 +108,8 @@ export default function Nav() {
   return (
     <>
       <a className="skip" href="#napoli">Salta al contenuto</a>
+      {/* header = landmark «banner» per i lettori di schermo; la pillola è fixed, il layout non cambia */}
+      <header>
       <nav className="pill" aria-label="Navigazione principale">
         <a className="pill__logo" href="#top" onClick={(e) => go(e, '#top')} aria-label="Caffè Moreno — torna all’inizio">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -127,6 +129,7 @@ export default function Nav() {
         <a className="pill__shop" href={SHOP} target="_blank" rel="noopener">Shop <span aria-hidden="true">↗</span></a>
         <span className="pill__progress" aria-hidden="true"><i ref={bar} /></span>
       </nav>
+      </header>
 
       <div id="menu" className="menu" ref={menu} role="dialog" aria-modal="true" aria-label="Menu" data-open="false">
         <div className="menu__top">

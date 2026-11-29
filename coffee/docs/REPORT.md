@@ -111,9 +111,12 @@ Desktop (siti pubblicati): prestazioni 100, LCP 0,26–0,77 s e TBT 0–72 ms su
     - BrasCafè: scala delle miscele scorrevole ma non raggiungibile da tastiera (2.1.1);
     - Pericaff: nota di regia che restava a metà opacità perché la dissolvenza era legata allo scroll;
     - OPERA: indicatore di focus sulle sale della pianta troppo sottile.
-  - Tutti sono corretti e ripubblicati. **Risultato finale: 11/11 PASS** (0 violazioni, focus visibile ovunque, nessuna trappola).
+  - Tutti sono corretti e ripubblicati.
+  - **Struttura per i lettori di schermo**, letta dall'albero di accessibilità: un solo `main`, `header`/banner, `footer`/contentinfo, `navigation` visibile o raggiungibile da un menu con `aria-expanded`, nessun salto nella gerarchia dei titoli, canvas e video con nome accessibile o esclusi con `aria-hidden`, immagini con `alt`.
+    - Ha trovato altri 2 problemi, corretti: Moreno era senza landmark banner (ora la pillola è dentro un `<header>`); il portfolio su mobile nascondeva la navigazione senza alternativa (ora è una seconda riga dell'intestazione).
+  - **Risultato finale: 11/11 PASS** (0 violazioni axe, struttura completa, focus visibile ovunque, nessuna trappola).
   - Lighthouse/axe dà inoltre 100 su tutti gli 11 siti. Ci sono skip link e focus visibile; la navigazione da tastiera è verificata a campione dagli agenti; `prefers-reduced-motion` disattiva pin e scrub e ferma la sequenza su un fotogramma (verificato via test dagli agenti).
-  - **Non** è stata fatta una verifica manuale WCAG 2.2 AA completa con lettori di schermo reali: il valore 100 copre solo i controlli automatici.
+  - **Non** è stato fatto un test con lettori di schermo reali (NVDA, VoiceOver, TalkBack): non sono disponibili in questo ambiente. La struttura che leggono è verificata automaticamente come descritto sopra; una prova manuale resta consigliata prima della diffusione.
 - **Mobile**: ogni sito ha una sequenza 9:16 generata apposta, non ritagliata, una navigazione dedicata e il test a 390×844 con touch.
   - Il badge «Powered by Netlify» (201×64 px in basso a destra, iniettato dalla piattaforma) copriva le CTA fisse di Italmoka: tutti i siti ora lasciano libera quella zona e il test lo controlla automaticamente.
 - **Difetti trovati e corretti nella revisione del coordinamento**:
