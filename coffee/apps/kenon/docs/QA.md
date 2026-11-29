@@ -13,7 +13,13 @@ PASS  kenon  http://127.0.0.1:38599/
 (Ultimo giro dopo le correzioni della zona badge Netlify, controllo "overlap badge Netlify" incluso nel test.)
 
 ## 2. Test remoto (`--remote`, https://kenon-coffee-concept.netlify.app)
-REMOTE_RESULT
+Deploy `6b0c1558dd1d4854ff0602ed` (stato "ready").
+```
+PASS  kenon  https://kenon-coffee-concept.netlify.app
+   desktop: sezioni 9 · trigger 11 · seq [{"state":"complete","frame":0,"variant":"desktop"}] · stati frame 3 · link 29
+   mobile: sezioni 9 · trigger 11 · seq [{"state":"complete","frame":0,"variant":"mobile"}] · stati frame 4 · link 29
+1/1 PASS
+```
 
 ## 3. Lighthouse (build di produzione, server locale senza gzip — valori prudenti)
 | Run | Form | Perf | A11y | BP | SEO* | LCP | CLS | TBT | Byte iniziali |
@@ -23,7 +29,8 @@ REMOTE_RESULT
 | finale #1 | desktop | 100 | 100 | 100 | 63 | 0,37 s | 0 | 3 ms | 10 946 KB |
 | finale #2 | desktop | 100 | 100 | 100 | 63 | 0,36 s | 0 | 17 ms | 10 946 KB |
 | precedenti (stessa architettura, 5 run) | mobile | 91–95 | 100 | 100 | 63 | 1,65 s | 0 | 145 / 210 / 218 / 224 / 297 ms | 8 394 KB |
-REMOTE_LH
+| **remoto Netlify** | mobile | 93 | 100 | 100 | 63 | 0,96 s | 0,003 | 304 ms | 7 830 KB |
+| **remoto Netlify** | desktop | 100 | 100 | 100 | 63 | 0,42 s | 0,001 | 9 ms | 10 401 KB |
 
 \* SEO basso per scelta (`noindex`).
 
@@ -70,7 +77,7 @@ testo). Nessuna informazione trasmessa solo dal movimento (testi e date restano 
 ## 6. Non verificato
 - fps reali su dispositivi fisici (iPhone/Android di fascia bassa) e Safari/Firefox: test solo su Chromium headless.
 - INP reale (usato TBT di laboratorio come proxy).
-- Prestazioni con la compressione/CDN di Netlify (Lighthouse remoto: vedi §3 se presente).
+- Il badge «Powered by Netlify» (iniettato dalla piattaforma) non è stato toccato: la zona 210×72 in basso a destra è lasciata libera.
 
 ## 7. Autovalutazione (1–10, criteri del committente)
 | Criterio | Voto | Nota |
@@ -83,5 +90,5 @@ testo). Nessuna informazione trasmessa solo dal movimento (testi e date restano 
 | Qualità animazioni | 9 | scrub misurati, transform/opacity/clip-path, viraggi con layer pre-renderizzati |
 | Design | 9 | sistema editoriale coerente, colonna del tempo, catalogo a quadranti |
 | Esperienza mobile | 9 | sequenza 9:16 dedicata, barra temporale, testata opaca, pin accorciati |
-| Prestazioni | 7 | LCP/CLS/a11y ottimi; TBT mobile 145–339 ms (mediana ~218) sopra l'obiettivo in 5 run su 7 |
+| Prestazioni | 7 | LCP/CLS/a11y ottimi; TBT mobile 145–339 ms in locale (mediana ~218), 304 ms sul remoto: sopra l'obiettivo nella maggior parte delle run |
 | Completezza commerciale | 8 | B2B reale (form ufficiale, email, telefono, fiere, formazione); il brand non ha shop né rivenditori pubblicati |

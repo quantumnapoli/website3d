@@ -39,7 +39,8 @@
       "netlify": "kenon-coffee-concept",
       "url": "https://kenon-coffee-concept.netlify.app",
       "siteId": "7e19e439-e715-4cd4-95ab-8a6d3bc1b913",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c1558dd1d4854ff0602ed)"
     },
     {
       "n": "04",

@@ -20,13 +20,13 @@
     ]
   },
   "kenon": {
-    "place": "Napoli",
-    "idea": "Lo scroll diventa una macchina del tempo tra epoche della torrefazione.",
-    "direction": "Heritage editoriale · seppia → colore",
+    "place": "Napoli · Arzano, dal 1892",
+    "idea": "Un quadrante scandisce cinque generazioni: le date verificate passano dalla seppia al colore fino ai prodotti di oggi.",
+    "direction": "Heritage · quadrante del tempo · carta, seppia, ottone",
     "tone": [
-      "#efe6d2",
-      "#7a5a2f",
-      "#1c1712"
+      "#eee6d3",
+      "#b48a47",
+      "#1a140e"
     ]
   },
   "brascafe": {
