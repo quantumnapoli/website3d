@@ -29,11 +29,12 @@
 
 </head>
 <body class="page-pro" data-no-webgl>
+
 <a class="skip" href="#main">Vai al contenuto</a>
 <div class="curtain" aria-hidden="true"><img src="../media/brand/artigian-mark-256.png" alt="" width="72" height="72"></div>
 <header class="nav" data-nav>
   <a class="nav__brand" href="../" aria-label="Artigian, torna alla home"><img src="../media/brand/artigian-mark-256.png" width="46" height="46" alt="Artigian"></a>
-  <nav class="nav__links" aria-label="Principale"><a href="../catalogo/">Catalogo</a><a href="../azienda/">Azienda</a><a href="../professionisti/" aria-current="page">Professionisti</a><a href="../contatti/">Contatti</a></nav>
+  <nav class="nav__links" aria-label="Principale"><a href="../catalogo/" data-roll>Catalogo</a><a href="../azienda/" data-roll>Azienda</a><a href="../professionisti/" data-roll aria-current="page">Professionisti</a><a href="../contatti/" data-roll>Contatti</a></nav>
   <button class="nav__quote" type="button" data-quote-open aria-haspopup="dialog" aria-controls="drawer"><span>Richiesta</span><b data-quote-count>0</b></button>
   <button class="nav__burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
 </header>
@@ -45,7 +46,7 @@
 
 <section class="page-hero page-hero--image">
   <img class="page-hero__bg" src="../media/scene/pro-vetrina.webp" srcset="../media/scene/pro-vetrina-m.webp 960w, ../media/scene/pro-vetrina.webp 1920w" sizes="100vw" width="1920" height="1086" alt="" fetchpriority="high" decoding="async" aria-hidden="true">
-  <div class="page-hero__copy"><p class="eyebrow"><a href="../">Home</a> / Professionisti</p><h1 class="display-1">Made for professionals</h1><p class="lead">Un percorso in quattro passi per scegliere i prodotti giusti per il tuo locale e chiedere informazioni ad Artigian.</p></div>
+  <div class="page-hero__copy"><nav class="crumbs-nav" aria-label="Percorso"><a href="../">Home</a><span>/</span><span aria-current="page">Professionisti</span></nav><h1 class="display-1">Made for professionals</h1><p class="lead">Un percorso in quattro passi per scegliere i prodotti giusti per il tuo locale e chiedere informazioni ad Artigian.</p></div>
 </section>
 <ol class="steps-path">
   <li><span>01</span><h2>L’offerta</h2><p>57 specialità in cinque linee, da preparare in forno o in friggitrice in 2–26 minuti.</p></li>
@@ -251,7 +252,7 @@
   </ul>
 </section>
 <section class="request-band">
-  <div><p class="eyebrow">Per i professionisti</p><h2 class="display-3">Hai trovato quello che cerchi?</h2>
+  <div><h2 class="display-3">Hai trovato quello che cerchi?</h2>
   <p>Aggiungi i prodotti alla richiesta e inviala ad Artigian: riceverai informazioni direttamente dall’azienda.</p></div>
   <div class="request-band__cta"><button class="btn btn--red" type="button" data-quote-open>Vedi la tua richiesta <b data-quote-count>0</b></button><a class="btn btn--ghost" href="tel:+390818142870">Chiama 081 8142870</a></div>
 </section>
@@ -259,8 +260,8 @@
 <footer class="foot">
   <div class="foot__top">
     <div class="foot__brand"><img src="../media/brand/artigian-wordmark.png" width="250" height="59" alt="Artigian — Gastronomia Artigianale" loading="lazy"><p>Gastronomia artigianale surgelata dal 1997.</p></div>
-    <nav class="foot__col" aria-label="Linee di prodotto"><h3>Catalogo</h3><a href="../catalogo/?cat=rosticceria">Rosticceria</a><a href="../catalogo/?cat=rusticheria">Rusticheria</a><a href="../catalogo/?cat=frittelleria">Frittelleria</a><a href="../catalogo/?cat=porzionati">Porzionati</a><a href="../catalogo/?cat=finger-food">Finger food</a></nav>
-    <nav class="foot__col" aria-label="Azienda"><h3>Artigian</h3><a href="../azienda/">Azienda</a><a href="../professionisti/">Professionisti</a><a href="../contatti/">Contatti</a><a href="https://www.facebook.com/artigian.festa" target="_blank" rel="noopener">Facebook ↗</a></nav>
+    <nav class="foot__col" aria-label="Linee di prodotto"><h3>Catalogo</h3><a href="../catalogo/?cat=rosticceria" data-roll>Rosticceria</a><a href="../catalogo/?cat=rusticheria" data-roll>Rusticheria</a><a href="../catalogo/?cat=frittelleria" data-roll>Frittelleria</a><a href="../catalogo/?cat=porzionati" data-roll>Porzionati</a><a href="../catalogo/?cat=finger-food" data-roll>Finger food</a></nav>
+    <nav class="foot__col" aria-label="Azienda"><h3>Artigian</h3><a href="../azienda/" data-roll>Azienda</a><a href="../professionisti/" data-roll>Professionisti</a><a href="../contatti/" data-roll>Contatti</a><a href="https://www.facebook.com/artigian.festa" target="_blank" rel="noopener">Facebook ↗</a></nav>
     <address class="foot__col"><h3>Contatti</h3>
       <span><b>Ufficio e produzione</b><br>Via Larga – Area P.I.P.<br>81038 Trentola Ducenta (CE)</span>
       <span><b>Sede legale</b><br>Via Eduardo De Filippo, 2<br>80014 Giugliano in Campania (NA)</span>

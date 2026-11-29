@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "sites/artigian/**"
+        ],
+        "createdAt": "2026-11-29T19:51:33.883Z",
+        "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      }
+    ]
+  }
+}

@@ -6,7 +6,8 @@ node_modules/
 deploy-*.zip
 
 # lavoro locale delle skill di design
-.impeccable/
+.impeccable/*
+!.impeccable/config.json
 .taste-skill/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/

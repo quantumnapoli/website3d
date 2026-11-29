@@ -1,0 +1,105 @@
+// Artigian — loader della homepage.
+// Progresso reale (font, immagine della hero, primi fotogrammi della sequenza), titolo che si costruisce
+// lettera per lettera in ordine casuale (effetto 046 della libreria docs/gsap), contatore monumentale,
+// uscita a "iride": il disco rosso del marchio riempie lo schermo e si apre sulla hero.
+import { gsap, reduced, lenis } from './common.js';
+
+const el = document.querySelector('[data-loader]');
+const KEY = 'artigian-visto';
+
+export function createLoader() {
+  let resolveDone;
+  const done = new Promise((r) => { resolveDone = r; });
+  const noop = { track: (p) => p, done: Promise.resolve(), start() {} };
+  if (!el) return noop;
+  if (reduced) { el.remove(); document.documentElement.classList.remove('is-loading'); return noop; }
+
+  let seen = false;
+  try { seen = sessionStorage.getItem(KEY) === '1'; sessionStorage.setItem(KEY, '1'); } catch { /* storage non disponibile */ }
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+  lenis?.stop();
+
+  const num = el.querySelector('[data-loader-num]');
+  const ring = el.querySelector('[data-loader-ring]');
+  const bar = el.querySelector('[data-loader-bar]');
+  const words = [...el.querySelectorAll('[data-loader-word]')];
+  const mark = el.querySelector('.loader__mark');
+  const title = el.querySelector('[data-loader-title]');
+
+  // titolo: lettere in maschera, salgono in ordine casuale col progresso
+  const text = title.textContent.trim();
+  title.setAttribute('aria-hidden', 'true');
+  title.innerHTML = text.split(' ').map((w) => `<span class="lw">${[...w].map((c) => `<span class="ll"><span>${c}</span></span>`).join('')}</span>`).join(' ');
+  const letters = [...title.querySelectorAll('.ll > span')];
+  gsap.set(letters, { yPercent: 110 });
+  title.classList.add('is-split');
+  for (let i = letters.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [letters[i], letters[j]] = [letters[j], letters[i]]; }
+  letters.forEach((l, i) => { l.dataset.at = String((i + 1) / (letters.length + 1)); });
+
+  // progresso: media dei compiti registrati + tempo minimo (così l'animazione respira)
+  const tasks = [];
+  let loaded = 0;
+  const track = (p) => { tasks.push(p); Promise.resolve(p).finally(() => { loaded++; }); return p; };
+  track(document.fonts ? document.fonts.ready : Promise.resolve());
+  const minTime = seen ? 0.9 : 2.4;
+  const t0 = performance.now();
+  const state = { shown: 0 };
+
+  // ingresso del marchio e delle parole
+  gsap.fromTo(mark, { scale: 0.4, rotate: -30, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: 1.1, ease: 'expo.out' });
+  let w = 0;
+  const cycle = setInterval(() => {
+    words.forEach((x, i) => x.classList.toggle('on', i === w % words.length));
+    w++;
+  }, seen ? 180 : 320);
+
+  const tick = () => {
+    const time = Math.min(1, (performance.now() - t0) / 1000 / minTime);
+    const real = tasks.length ? loaded / tasks.length : 1;
+    const target = Math.min(time, real);
+    state.shown += (target - state.shown) * 0.12;
+    if (target >= 1 && state.shown > 0.995) state.shown = 1;
+    const p = state.shown;
+    num.textContent = String(Math.round(p * 100)).padStart(3, '0');
+    ring.style.strokeDashoffset = String(100 - p * 100);
+    bar.style.transform = `scaleX(${p})`;
+    letters.forEach((l) => { if (!l.classList.contains('up') && p >= Number(l.dataset.at)) { l.classList.add('up'); gsap.to(l, { yPercent: 0, duration: 0.8, ease: 'power4.inOut' }); } });
+    if (p >= 1) { gsap.ticker.remove(tick); finish(); }
+  };
+
+  // rete di sicurezza: dopo 7 s si entra comunque
+  const safety = setTimeout(() => { loaded = tasks.length; }, 7000);
+
+  function finish() {
+    clearTimeout(safety);
+    clearInterval(cycle);
+    const r = mark.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const cover = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 2.2 / r.width;
+    const tl = gsap.timeline({
+      onComplete: () => {
+        el.remove();
+        document.documentElement.classList.remove('is-loading');
+        lenis?.start();
+        resolveDone();
+      },
+    });
+    tl.to([el.querySelector('.loader__count'), el.querySelector('.loader__meta'), el.querySelector('.loader__words'), bar.parentElement], { yPercent: 40, opacity: 0, duration: 0.5, ease: 'power3.in', stagger: 0.04 }, 0.15)
+      .to(letters, { yPercent: -110, duration: 0.55, ease: 'power4.in', stagger: { each: 0.012, from: 'random' } }, 0.1)
+      .to(el.querySelector('.loader__ring'), { opacity: 0, duration: 0.3 }, 0.2)
+      .to(mark.querySelector('img'), { opacity: 0, duration: 0.25 }, 0.45)
+      .to(mark, { scale: cover, duration: 0.75, ease: 'power4.in' }, 0.35)
+      .set(el.querySelector('.loader__iris'), { visibility: 'visible' })
+      .set(el, { backgroundColor: 'transparent' })
+      .set(mark, { opacity: 0 })
+      .fromTo(el.querySelector('.loader__iris'), { clipPath: `circle(150% at ${cx}px ${cy}px)` }, { clipPath: `circle(0% at ${cx}px ${cy}px)`, duration: 0.95, ease: 'expo.inOut' })
+      .add(() => resolveDone(), '-=0.7');
+  }
+
+  return {
+    track,
+    done,
+    start() { gsap.ticker.add(tick); },
+  };
+}

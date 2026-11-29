@@ -31,7 +31,8 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- transizione tra pagine (tendina rossa) ---------- */
-if (!reduced) { doc.classList.add('is-entering'); requestAnimationFrame(() => requestAnimationFrame(() => { doc.classList.remove('is-entering'); doc.classList.add('is-ready'); })); }
+// sulla homepage l'ingresso lo fa il loader: niente tendina
+if (!reduced && !document.querySelector('[data-loader]')) { doc.classList.add('is-entering'); requestAnimationFrame(() => requestAnimationFrame(() => { doc.classList.remove('is-entering'); doc.classList.add('is-ready'); })); }
 window.addEventListener('pageshow', (e) => { if (e.persisted) { doc.classList.remove('is-leaving'); doc.classList.add('is-ready'); } });
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href]');
@@ -211,6 +212,23 @@ function initMicro() {
       yTo((e.clientY - r.top - r.height / 2) * 0.4);
     });
     el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+  // link a lettere che ruotano a cascata dalla lettera sotto il mouse (effetto 041 della libreria docs/gsap)
+  document.querySelectorAll('[data-roll]').forEach((el) => {
+    const text = el.textContent.trim();
+    const row = (cls) => `<span class="roll__${cls}" aria-hidden="true">${[...text].map((c) => `<span class="rl">${c === ' ' ? '&nbsp;' : c}</span>`).join('')}</span>`;
+    el.innerHTML = `<span class="sr-only">${text}</span><span class="roll">${row('a')}${row('b')}</span>`;
+    const a = [...el.querySelectorAll('.roll__a .rl')], b = [...el.querySelectorAll('.roll__b .rl')];
+    let busy = false;
+    el.addEventListener('mouseover', (e) => {
+      const l = e.target.closest('.rl');
+      if (!l || busy) return;
+      busy = true;
+      const from = Math.max(0, (l.parentElement === a[0].parentElement ? a : b).indexOf(l));
+      const opts = { yPercent: -100, ease: 'back.out(2)', duration: 0.6, stagger: { each: 0.023, from } };
+      gsap.to(a, opts);
+      gsap.to(b, { ...opts, onComplete: () => { gsap.set([...a, ...b], { clearProps: 'all' }); busy = false; } });
+    });
   });
   document.querySelectorAll('[data-tilt], [data-tilt-soft]').forEach((el) => {
     const k = el.hasAttribute('data-tilt-soft') ? 4 : 7;

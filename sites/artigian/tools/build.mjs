@@ -125,11 +125,27 @@ const card = (R, p, { lazy = true } = {}) => `
 </li>`;
 
 /* ------------------------------------------------------------------ layout */
-function layout({ R, file, title, description, main, bodyClass = '', theme = 'dark', scripts = [], jsonld = [], ogImage = 'media/scene/collection.webp', preload = '' }) {
+const LOADER = `<div class="loader" data-loader>
+  <p class="sr-only" role="status">Caricamento in corso</p>
+  <div class="loader__iris" aria-hidden="true"></div>
+  <div class="loader__center" aria-hidden="true">
+    <div class="loader__mark">
+      <svg class="loader__ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" pathLength="100" data-loader-ring/></svg>
+      <img src="media/brand/artigian-mark-256.png" width="120" height="120" alt="">
+    </div>
+    <p class="loader__title" data-loader-title>The Art of Taste</p>
+    <p class="loader__words">${CATS.map((c) => `<span data-loader-word>${c.label}</span>`).join('')}</p>
+  </div>
+  <div class="loader__count" aria-hidden="true"><b data-loader-num>000</b><span>%</span></div>
+  <div class="loader__meta" aria-hidden="true">Artigian · Gastronomia artigianale<br>dal 1997 · Trentola Ducenta</div>
+  <div class="loader__bar" aria-hidden="true"><i data-loader-bar></i></div>
+</div>`;
+
+function layout({ R, file, title, description, main, bodyClass = '', theme = 'dark', scripts = [], jsonld = [], ogImage = 'media/scene/collection.webp', preload = '', pre = '' }) {
   const canonical = SITE_URL + '/' + file.replace(/index\.html$/, '');
   const nav = [['catalogo/', 'Catalogo'], ['azienda/', 'Azienda'], ['professionisti/', 'Professionisti'], ['contatti/', 'Contatti']];
   return `<!doctype html>
-<html lang="it" data-root="${R}" data-theme="${theme}">
+<html lang="it" data-root="${R}" data-theme="${theme}"${pre ? ' class="is-loading"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -159,11 +175,12 @@ ${scripts.map((s) => `<script type="module" src="${R}assets/js/${s}"></script>`)
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head>
 <body class="${bodyClass}" data-no-webgl>
+${pre}
 <a class="skip" href="#main">Vai al contenuto</a>
 <div class="curtain" aria-hidden="true"><img src="${R}media/brand/artigian-mark-256.png" alt="" width="72" height="72"></div>
 <header class="nav" data-nav>
   <a class="nav__brand" href="${R}" aria-label="Artigian, torna alla home"><img src="${R}media/brand/artigian-mark-256.png" width="46" height="46" alt="Artigian"></a>
-  <nav class="nav__links" aria-label="Principale">${nav.map(([h, l]) => `<a href="${R}${h}"${file.startsWith(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+  <nav class="nav__links" aria-label="Principale">${nav.map(([h, l]) => `<a href="${R}${h}" data-roll${file.startsWith(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
   <button class="nav__quote" type="button" data-quote-open aria-haspopup="dialog" aria-controls="drawer"><span>Richiesta</span><b data-quote-count>0</b></button>
   <button class="nav__burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
 </header>
@@ -195,8 +212,8 @@ function footer(R) {
   return `<footer class="foot">
   <div class="foot__top">
     <div class="foot__brand"><img src="${R}media/brand/artigian-wordmark.png" width="250" height="59" alt="Artigian — Gastronomia Artigianale" loading="lazy"><p>Gastronomia artigianale surgelata dal 1997.</p></div>
-    <nav class="foot__col" aria-label="Linee di prodotto"><h3>Catalogo</h3>${CATS.map((c) => `<a href="${R}catalogo/?cat=${c.key}">${c.label}</a>`).join('')}</nav>
-    <nav class="foot__col" aria-label="Azienda"><h3>Artigian</h3><a href="${R}azienda/">Azienda</a><a href="${R}professionisti/">Professionisti</a><a href="${R}contatti/">Contatti</a><a href="${CONTACT.facebook}" target="_blank" rel="noopener">Facebook ↗</a></nav>
+    <nav class="foot__col" aria-label="Linee di prodotto"><h3>Catalogo</h3>${CATS.map((c) => `<a href="${R}catalogo/?cat=${c.key}" data-roll>${c.label}</a>`).join('')}</nav>
+    <nav class="foot__col" aria-label="Azienda"><h3>Artigian</h3><a href="${R}azienda/" data-roll>Azienda</a><a href="${R}professionisti/" data-roll>Professionisti</a><a href="${R}contatti/" data-roll>Contatti</a><a href="${CONTACT.facebook}" target="_blank" rel="noopener">Facebook ↗</a></nav>
     <address class="foot__col"><h3>Contatti</h3>
       <span><b>Ufficio e produzione</b><br>${CONTACT.plant.join('<br>')}</span>
       <span><b>Sede legale</b><br>${CONTACT.legal.join('<br>')}</span>
@@ -234,10 +251,10 @@ function home() {
     <canvas class="crumbs" data-crumbs aria-hidden="true"></canvas>
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__copy" data-hero-copy>
-      <p class="eyebrow" data-hero-eyebrow>Artigian · Gastronomia artigianale surgelata</p>
       <h1 class="hero__title" aria-label="The Art of Taste"><span class="hero__line" aria-hidden="true"><span>The</span><span>Art</span></span><span class="hero__line" aria-hidden="true"><span>of</span><span>Taste</span></span></h1>
       <p class="hero__sub" data-hero-sub>Il gusto della tradizione, protagonista di ogni esperienza.</p>
       <div class="hero__cta" data-hero-cta><a class="btn btn--red" href="catalogo/" data-magnetic>Esplora il catalogo ${ICON.arrow}</a><a class="btn btn--ghost" href="professionisti/">Per i professionisti</a></div>
+      <p class="hero__brand" data-hero-eyebrow>Artigian, gastronomia artigianale surgelata dal 1997</p>
     </div>
     <div class="hero__note" data-hero-note aria-hidden="true">
       <span class="hero__note-k">Frame 03 · The break</span>
@@ -261,7 +278,6 @@ function home() {
     <figure class="chip chip--b" data-depth="0.8">${scene(R, 'cat-rosticceria', 'Rosticceria Artigian appena cotta', { sizes: '24vw' })}</figure>
     <figure class="chip chip--c" data-depth="2">${scene(R, 'crunch-row', 'Fila di prodotti croccanti', { sizes: '22vw' })}</figure>
     <div class="crunch__copy">
-      <p class="eyebrow">02 · The crunch</p>
       <h2 class="crunch__title" id="crunch-title" data-crack aria-label="The Crunch"><span aria-hidden="true">The</span><span aria-hidden="true">Crunch</span></h2>
       <blockquote class="crunch__quote" data-crunch-quote><p>“Una fragranza invitante accompagnata da un sapore delizioso.”</p><cite>dal sito Artigian</cite></blockquote>
     </div>
@@ -270,7 +286,6 @@ function home() {
 
 <section class="world" id="mondo" data-world aria-labelledby="world-title">
   <div class="world__head">
-    <p class="eyebrow">03 · Our world</p>
     <h2 class="display-2" id="world-title" data-lines>Dalla passione partenopea per la rosticceria.</h2>
   </div>
   <div class="world__grid">
@@ -296,11 +311,16 @@ function home() {
   <div class="world__more"><a class="link-arrow" href="azienda/">La storia completa ${ICON.arrow}</a></div>
 </section>
 
+<section class="marquee" id="specialita" data-marquee aria-label="Le specialità Artigian">
+  ${[products.filter((p) => ['rosticceria', 'rusticheria'].includes(p.cat)), products.filter((p) => !['rosticceria', 'rusticheria'].includes(p.cat))].map((row, r) => `
+  <div class="marquee__row marquee__row--${r ? 'b' : 'a'}" data-marquee-row="${r ? -1 : 1}" aria-hidden="true"><div class="marquee__track">${[0, 1].map(() => `<span class="marquee__set">${row.map((p, i) => `<span class="${i % 2 ? 'o' : ''}">${esc(p.menuName)}</span><i></i>`).join('')}</span>`).join('')}</div></div>`).join('')}
+  <p class="sr-only">${products.map((p) => esc(p.menuName)).join(', ')}</p>
+</section>
+
 <section class="collection" id="collezione" data-collection aria-labelledby="collection-title">
   <div class="collection__pin">
     <div class="collection__track" data-collection-track>
       <div class="panel panel--intro">
-        <p class="eyebrow">04 · The collection</p>
         <h2 class="display-2" id="collection-title">Cinque linee,<br>${STATS.total} specialità.</h2>
         <p class="lead">Tutti i prodotti del catalogo Artigian, organizzati come sul sito ufficiale.</p>
         <span class="panel__hint" aria-hidden="true">${ICON.arrow}</span>
@@ -325,7 +345,7 @@ function home() {
 
 <section class="signature" id="signature" data-signature aria-labelledby="sig-title">
   <div class="signature__pin">
-    <header class="signature__head"><p class="eyebrow">05 · Signature products</p><h2 class="display-2" id="sig-title">I prodotti firma</h2></header>
+    <header class="signature__head"><h2 class="display-2" id="sig-title">I prodotti firma</h2></header>
     <div class="signature__stage">
       <div class="signature__media">
         ${sig.map((p, i) => `<figure class="sig-img${i === 0 ? ' is-active' : ''}" data-sig-img="${i}">${packshot(R, p, { sizes: '(max-width: 760px) 90vw, 46vw' })}</figure>`).join('')}
@@ -357,7 +377,6 @@ function home() {
       ${vid('kitchen') ? `<video class="kitchen__video" data-scrub muted playsinline preload="none" data-src="media/kitchen.mp4" data-src-mobile="media/kitchen${vid('kitchen-mobile') ? '-mobile' : ''}.mp4" aria-hidden="true"></video>` : ''}
     </div>
     <div class="kitchen__copy">
-      <p class="eyebrow">06 · From kitchen to table</p>
       <h2 class="display-3" id="kitchen-title">Dal freezer<br>alla tavola.</h2>
       <p class="kitchen__lead">Si preparano velocemente e comodamente in forno o in friggitrice. Scegli un prodotto: tempi e temperature sono quelli indicati nelle schede Artigian.</p>
       <label class="kitchen__pick"><span>Prodotto</span>
@@ -378,7 +397,6 @@ function home() {
 
 <section class="pro" id="professionisti" aria-labelledby="pro-title">
   <div class="pro__head">
-    <p class="eyebrow">07 · Made for professionals</p>
     <h2 class="display-2" id="pro-title" data-lines>Pensati per chi serve ogni giorno.</h2>
     <p class="lead">Nelle schede ufficiali ogni prodotto è indicato come “preferito da Pub, Bar, Gastronomia e Self Service”, con un indice di preferenza per canale. Qui puoi partire dal tuo.</p>
   </div>
@@ -419,7 +437,6 @@ function home() {
     ${scene(R, 'finale', 'Composizione monumentale di prodotti Artigian', { cls: 'finale__poster' })}
     ${vid('finale') ? `<video class="finale__video" data-scrub muted playsinline preload="none" data-src="media/finale.mp4" data-src-mobile="media/finale${vid('finale-mobile') ? '-mobile' : ''}.mp4" aria-hidden="true"></video>` : ''}
     <div class="finale__copy">
-      <p class="eyebrow">08 · The art of taste</p>
       <h2 class="finale__title" id="finale-title" data-lines>From frozen<br>to extraordinary.</h2>
       <div class="finale__cta"><a class="btn btn--red" href="catalogo/" data-magnetic>Esplora il catalogo ${ICON.arrow}</a><a class="btn btn--ghost" href="contatti/#richiesta">Richiedi informazioni</a></div>
       <address class="finale__contacts">
@@ -433,7 +450,7 @@ function home() {
     R, file: 'index.html', theme: 'dark', bodyClass: 'page-home',
     title: 'Artigian — The Art of Taste · Gastronomia artigianale surgelata',
     description: `Rosticceria, rusticheria, frittelleria e gastronomia artigianale surgelata dal 1997: ${STATS.total} specialità per bar, pub, gastronomie e self-service.`,
-    main, scripts: ['home.js'], jsonld: [ORG],
+    main, scripts: ['home.js'], jsonld: [ORG], pre: LOADER,
     preload: `<link rel="preload" as="image" href="media/scene/hero-start.webp" imagesrcset="media/scene/hero-start-m.webp 960w, media/scene/hero-start.webp 1920w" imagesizes="100vw" fetchpriority="high">`,
   });
 }
@@ -443,7 +460,7 @@ function catalog() {
   const R = '../';
   const main = `
 <section class="cat-hero">
-  <p class="eyebrow"><a href="${R}">Home</a> / Catalogo</p>
+  <nav class="crumbs-nav" aria-label="Percorso"><a href="${R}">Home</a><span>/</span><span aria-current="page">Catalogo</span></nav>
   <h1 class="display-1">Catalogo</h1>
   <p class="lead">${STATS.total} specialità Artigian in cinque linee. Dati tecnici dalle schede ufficiali: tempi, temperature, formati e confezioni.</p>
 </section>
@@ -501,7 +518,7 @@ ${requestBand(R)}`;
 }
 
 const requestBand = (R) => `<section class="request-band">
-  <div><p class="eyebrow">Per i professionisti</p><h2 class="display-3">Hai trovato quello che cerchi?</h2>
+  <div><h2 class="display-3">Hai trovato quello che cerchi?</h2>
   <p>Aggiungi i prodotti alla richiesta e inviala ad Artigian: riceverai informazioni direttamente dall’azienda.</p></div>
   <div class="request-band__cta"><button class="btn btn--red" type="button" data-quote-open>Vedi la tua richiesta <b data-quote-count>0</b></button><a class="btn btn--ghost" href="${tel(CONTACT.phones[0])}">Chiama ${CONTACT.phones[0]}</a></div>
 </section>`;
@@ -532,7 +549,6 @@ function productPage(p, idx) {
       <figcaption>Foto ufficiale Artigian</figcaption>
     </figure>
     <div class="product__info">
-      <p class="eyebrow">${c.parent ? c.parent + ' · ' : ''}${c.label}</p>
       <h1 class="product__name">${esc(p.displayName)}</h1>
       ${p.desc.length ? (p.desc.length > 1 ? `<ul class="product__desc">${p.desc.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : `<p class="product__desc">${esc(p.desc[0])}</p>`) : ''}
       ${p.formats.length ? `<div class="product__block"><h2>Formati</h2><ul class="chips">${p.formats.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
@@ -578,7 +594,7 @@ function company() {
   const main = `
 <section class="page-hero page-hero--image">
   ${scene(R, 'world-dough', '', { cls: 'page-hero__bg', eager: true, attrs: 'aria-hidden="true"' })}
-  <div class="page-hero__copy"><p class="eyebrow"><a href="${R}">Home</a> / Azienda</p><h1 class="display-1">Tradizione e lavorazione artigianale</h1></div>
+  <div class="page-hero__copy"><nav class="crumbs-nav" aria-label="Percorso"><a href="${R}">Home</a><span>/</span><span aria-current="page">Azienda</span></nav><h1 class="display-1">Tradizione e lavorazione artigianale</h1></div>
 </section>
 <section class="story">
   <div class="story__col">
@@ -643,7 +659,7 @@ function pro() {
   const main = `
 <section class="page-hero page-hero--image">
   ${scene(R, 'pro-vetrina', '', { cls: 'page-hero__bg', eager: true, attrs: 'aria-hidden="true"' })}
-  <div class="page-hero__copy"><p class="eyebrow"><a href="${R}">Home</a> / Professionisti</p><h1 class="display-1">Made for professionals</h1><p class="lead">Un percorso in quattro passi per scegliere i prodotti giusti per il tuo locale e chiedere informazioni ad Artigian.</p></div>
+  <div class="page-hero__copy"><nav class="crumbs-nav" aria-label="Percorso"><a href="${R}">Home</a><span>/</span><span aria-current="page">Professionisti</span></nav><h1 class="display-1">Made for professionals</h1><p class="lead">Un percorso in quattro passi per scegliere i prodotti giusti per il tuo locale e chiedere informazioni ad Artigian.</p></div>
 </section>
 <ol class="steps-path">
   <li><span>01</span><h2>L’offerta</h2><p>${STATS.total} specialità in cinque linee, da preparare in forno o in friggitrice in ${STATS.tMin}–${STATS.tMax} minuti.</p></li>
@@ -684,7 +700,7 @@ function contact() {
   const R = '../';
   const main = `
 <section class="cat-hero">
-  <p class="eyebrow"><a href="${R}">Home</a> / Contatti</p>
+  <nav class="crumbs-nav" aria-label="Percorso"><a href="${R}">Home</a><span>/</span><span aria-current="page">Contatti</span></nav>
   <h1 class="display-1">Parliamone.</h1>
   <p class="lead">“Parlare con noi è molto semplice! Puoi inviarci una mail o, se preferisci, chiamarci direttamente…”</p>
 </section>
@@ -722,7 +738,7 @@ function contact() {
 
 function notFound() {
   const R = '/';
-  const main = `<section class="cat-hero cat-hero--center"><p class="eyebrow">Errore 404</p><h1 class="display-1">Questo piatto non è in carta.</h1><p class="lead">La pagina che cerchi non esiste.</p><p><a class="btn btn--red" href="/catalogo/">Vai al catalogo</a></p></section>`;
+  const main = `<section class="cat-hero cat-hero--center"><h1 class="display-1">Questo piatto non è in carta.</h1><p class="lead">Errore 404: la pagina che cerchi non esiste.</p><p><a class="btn btn--red" href="/catalogo/">Vai al catalogo</a></p></section>`;
   return layout({ R, file: '404.html', theme: 'paper', title: 'Pagina non trovata · Artigian', description: 'Pagina non trovata.', main });
 }
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-root="" data-theme="dark">
+<html lang="it" data-root="" data-theme="dark" class="is-loading">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -29,11 +29,26 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Artigian — Gastronomia Artigianale","legalName":"Gelartigian S.a.s.","url":"https://artigian-art-of-taste.netlify.app","logo":"https://artigian-art-of-taste.netlify.app/media/brand/artigian-mark.png","foundingDate":"1997","founders":[{"@type":"Person","name":"Marco Caragallo"},{"@type":"Person","name":"Annamaria Curcio"}],"email":"info@gelartigian.it","telephone":"+39 081 8142870","sameAs":["https://www.facebook.com/artigian.festa","https://www.artigiansurgelati.it/"],"address":{"@type":"PostalAddress","streetAddress":"Via Larga – Area P.I.P.","postalCode":"81038","addressLocality":"Trentola Ducenta","addressRegion":"CE","addressCountry":"IT"}}</script>
 </head>
 <body class="page-home" data-no-webgl>
+<div class="loader" data-loader>
+  <p class="sr-only" role="status">Caricamento in corso</p>
+  <div class="loader__iris" aria-hidden="true"></div>
+  <div class="loader__center" aria-hidden="true">
+    <div class="loader__mark">
+      <svg class="loader__ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" pathLength="100" data-loader-ring/></svg>
+      <img src="media/brand/artigian-mark-256.png" width="120" height="120" alt="">
+    </div>
+    <p class="loader__title" data-loader-title>The Art of Taste</p>
+    <p class="loader__words"><span data-loader-word>Rosticceria</span><span data-loader-word>Rusticheria</span><span data-loader-word>Frittelleria</span><span data-loader-word>Porzionati</span><span data-loader-word>Finger food</span></p>
+  </div>
+  <div class="loader__count" aria-hidden="true"><b data-loader-num>000</b><span>%</span></div>
+  <div class="loader__meta" aria-hidden="true">Artigian · Gastronomia artigianale<br>dal 1997 · Trentola Ducenta</div>
+  <div class="loader__bar" aria-hidden="true"><i data-loader-bar></i></div>
+</div>
 <a class="skip" href="#main">Vai al contenuto</a>
 <div class="curtain" aria-hidden="true"><img src="media/brand/artigian-mark-256.png" alt="" width="72" height="72"></div>
 <header class="nav" data-nav>
   <a class="nav__brand" href="" aria-label="Artigian, torna alla home"><img src="media/brand/artigian-mark-256.png" width="46" height="46" alt="Artigian"></a>
-  <nav class="nav__links" aria-label="Principale"><a href="catalogo/">Catalogo</a><a href="azienda/">Azienda</a><a href="professionisti/">Professionisti</a><a href="contatti/">Contatti</a></nav>
+  <nav class="nav__links" aria-label="Principale"><a href="catalogo/" data-roll>Catalogo</a><a href="azienda/" data-roll>Azienda</a><a href="professionisti/" data-roll>Professionisti</a><a href="contatti/" data-roll>Contatti</a></nav>
   <button class="nav__quote" type="button" data-quote-open aria-haspopup="dialog" aria-controls="drawer"><span>Richiesta</span><b data-quote-count>0</b></button>
   <button class="nav__burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
 </header>
@@ -50,10 +65,10 @@
     <canvas class="crumbs" data-crumbs aria-hidden="true"></canvas>
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__copy" data-hero-copy>
-      <p class="eyebrow" data-hero-eyebrow>Artigian · Gastronomia artigianale surgelata</p>
       <h1 class="hero__title" aria-label="The Art of Taste"><span class="hero__line" aria-hidden="true"><span>The</span><span>Art</span></span><span class="hero__line" aria-hidden="true"><span>of</span><span>Taste</span></span></h1>
       <p class="hero__sub" data-hero-sub>Il gusto della tradizione, protagonista di ogni esperienza.</p>
       <div class="hero__cta" data-hero-cta><a class="btn btn--red" href="catalogo/" data-magnetic>Esplora il catalogo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--ghost" href="professionisti/">Per i professionisti</a></div>
+      <p class="hero__brand" data-hero-eyebrow>Artigian, gastronomia artigianale surgelata dal 1997</p>
     </div>
     <div class="hero__note" data-hero-note aria-hidden="true">
       <span class="hero__note-k">Frame 03 · The break</span>
@@ -77,7 +92,6 @@
     <figure class="chip chip--b" data-depth="0.8"><img class="" src="media/scene/cat-rosticceria.webp" srcset="media/scene/cat-rosticceria-m.webp 960w, media/scene/cat-rosticceria.webp 1920w" sizes="24vw" width="1920" height="1086" alt="Rosticceria Artigian appena cotta" loading="lazy" decoding="async" ></figure>
     <figure class="chip chip--c" data-depth="2"><img class="" src="media/scene/crunch-row.webp" srcset="media/scene/crunch-row-m.webp 960w, media/scene/crunch-row.webp 1920w" sizes="22vw" width="1920" height="1086" alt="Fila di prodotti croccanti" loading="lazy" decoding="async" ></figure>
     <div class="crunch__copy">
-      <p class="eyebrow">02 · The crunch</p>
       <h2 class="crunch__title" id="crunch-title" data-crack aria-label="The Crunch"><span aria-hidden="true">The</span><span aria-hidden="true">Crunch</span></h2>
       <blockquote class="crunch__quote" data-crunch-quote><p>“Una fragranza invitante accompagnata da un sapore delizioso.”</p><cite>dal sito Artigian</cite></blockquote>
     </div>
@@ -86,7 +100,6 @@
 
 <section class="world" id="mondo" data-world aria-labelledby="world-title">
   <div class="world__head">
-    <p class="eyebrow">03 · Our world</p>
     <h2 class="display-2" id="world-title" data-lines>Dalla passione partenopea per la rosticceria.</h2>
   </div>
   <div class="world__grid">
@@ -112,11 +125,17 @@
   <div class="world__more"><a class="link-arrow" href="azienda/">La storia completa <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
 </section>
 
+<section class="marquee" id="specialita" data-marquee aria-label="Le specialità Artigian">
+  
+  <div class="marquee__row marquee__row--a" data-marquee-row="1" aria-hidden="true"><div class="marquee__track"><span class="marquee__set"><span class="">Anelli di cipolla</span><i></i><span class="o">Arancino piccolo</span><i></i><span class="">Arancino grande</span><i></i><span class="o">Baccalà pastellato</span><i></i><span class="">Crocchè piccolo</span><i></i><span class="o">Crocchè a metro</span><i></i><span class="">Crocchè napoletano</span><i></i><span class="o">Crocchè con mozzarella</span><i></i><span class="">Fiori di zucca prosciutto e mozzarella</span><i></i><span class="o">Fiori di zucca con ricotta</span><i></i><span class="">Frittatina pastellata</span><i></i><span class="o">Frittatina pastellata semilavorata</span><i></i><span class="">Frittatina di pasta</span><i></i><span class="o">Misto Napoli</span><i></i><span class="">Mozzarella impanata</span><i></i><span class="o">Mozzarella in carrozza</span><i></i><span class="">Olive ascolane</span><i></i><span class="o">Provola e speck in carrozza</span><i></i><span class="">Supplì alla romana</span><i></i><span class="o">Tramezzino cotto e formaggio</span><i></i><span class="">Triangoli di polenta</span><i></i><span class="o">Rustici in pasta sfoglia würstel</span><i></i><span class="">Rustici in pasta sfoglia spinaci</span><i></i><span class="o">Rustici in pasta sfoglia tonno</span><i></i><span class="">Rustici in pasta sfoglia peperoni</span><i></i><span class="o">Rustici in pasta sfoglia ricotta</span><i></i><span class="">Rustici in pasta sfoglia</span><i></i><span class="o">Calzoncelli con ricotta</span><i></i><span class="">Calzoncelli ricotta e spinaci</span><i></i><span class="o">Calzoncelli alla pizzaiola</span><i></i><span class="">Pizzetta al pomodoro</span><i></i><span class="o">Pizzetta mimosa</span><i></i><span class="">Pizzetta salsiccia e friarielli</span><i></i><span class="o">Pizzetta montanara</span><i></i><span class="">Pizzette misto terra</span><i></i></span><span class="marquee__set"><span class="">Anelli di cipolla</span><i></i><span class="o">Arancino piccolo</span><i></i><span class="">Arancino grande</span><i></i><span class="o">Baccalà pastellato</span><i></i><span class="">Crocchè piccolo</span><i></i><span class="o">Crocchè a metro</span><i></i><span class="">Crocchè napoletano</span><i></i><span class="o">Crocchè con mozzarella</span><i></i><span class="">Fiori di zucca prosciutto e mozzarella</span><i></i><span class="o">Fiori di zucca con ricotta</span><i></i><span class="">Frittatina pastellata</span><i></i><span class="o">Frittatina pastellata semilavorata</span><i></i><span class="">Frittatina di pasta</span><i></i><span class="o">Misto Napoli</span><i></i><span class="">Mozzarella impanata</span><i></i><span class="o">Mozzarella in carrozza</span><i></i><span class="">Olive ascolane</span><i></i><span class="o">Provola e speck in carrozza</span><i></i><span class="">Supplì alla romana</span><i></i><span class="o">Tramezzino cotto e formaggio</span><i></i><span class="">Triangoli di polenta</span><i></i><span class="o">Rustici in pasta sfoglia würstel</span><i></i><span class="">Rustici in pasta sfoglia spinaci</span><i></i><span class="o">Rustici in pasta sfoglia tonno</span><i></i><span class="">Rustici in pasta sfoglia peperoni</span><i></i><span class="o">Rustici in pasta sfoglia ricotta</span><i></i><span class="">Rustici in pasta sfoglia</span><i></i><span class="o">Calzoncelli con ricotta</span><i></i><span class="">Calzoncelli ricotta e spinaci</span><i></i><span class="o">Calzoncelli alla pizzaiola</span><i></i><span class="">Pizzetta al pomodoro</span><i></i><span class="o">Pizzetta mimosa</span><i></i><span class="">Pizzetta salsiccia e friarielli</span><i></i><span class="o">Pizzetta montanara</span><i></i><span class="">Pizzette misto terra</span><i></i></span></div></div>
+  <div class="marquee__row marquee__row--b" data-marquee-row="-1" aria-hidden="true"><div class="marquee__track"><span class="marquee__set"><span class="">Frittelle di mare</span><i></i><span class="o">Frittelle di polpa di granchio</span><i></i><span class="">Frittelle gamberi e zucchine</span><i></i><span class="o">Frittelle alla pizzaiola</span><i></i><span class="">Frittelle patate e rosmarino</span><i></i><span class="o">Frittelle ai peperoni</span><i></i><span class="">Frittelle allo speck</span><i></i><span class="o">Frittelle misto terra</span><i></i><span class="">Frittelle misto mare</span><i></i><span class="o">Nido di pesce</span><i></i><span class="">Nido ortolano</span><i></i><span class="o">Parmigiana</span><i></i><span class="">Melanzane a funghetto</span><i></i><span class="o">Peperoni brasati</span><i></i><span class="">Friarielli brasati</span><i></i><span class="o">Gateau di patate</span><i></i><span class="">Polenta</span><i></i><span class="o">Tocchetti di parmigiana</span><i></i><span class="">Straccetti dell’orto / di mare</span><i></i><span class="o">Straccetti di pollo</span><i></i><span class="">Polpettine di melanzane</span><i></i><span class="o">Polpettine di carne</span><i></i></span><span class="marquee__set"><span class="">Frittelle di mare</span><i></i><span class="o">Frittelle di polpa di granchio</span><i></i><span class="">Frittelle gamberi e zucchine</span><i></i><span class="o">Frittelle alla pizzaiola</span><i></i><span class="">Frittelle patate e rosmarino</span><i></i><span class="o">Frittelle ai peperoni</span><i></i><span class="">Frittelle allo speck</span><i></i><span class="o">Frittelle misto terra</span><i></i><span class="">Frittelle misto mare</span><i></i><span class="o">Nido di pesce</span><i></i><span class="">Nido ortolano</span><i></i><span class="o">Parmigiana</span><i></i><span class="">Melanzane a funghetto</span><i></i><span class="o">Peperoni brasati</span><i></i><span class="">Friarielli brasati</span><i></i><span class="o">Gateau di patate</span><i></i><span class="">Polenta</span><i></i><span class="o">Tocchetti di parmigiana</span><i></i><span class="">Straccetti dell’orto / di mare</span><i></i><span class="o">Straccetti di pollo</span><i></i><span class="">Polpettine di melanzane</span><i></i><span class="o">Polpettine di carne</span><i></i></span></div></div>
+  <p class="sr-only">Frittelle di mare, Frittelle di polpa di granchio, Frittelle gamberi e zucchine, Frittelle alla pizzaiola, Frittelle patate e rosmarino, Frittelle ai peperoni, Frittelle allo speck, Frittelle misto terra, Frittelle misto mare, Nido di pesce, Nido ortolano, Anelli di cipolla, Arancino piccolo, Arancino grande, Baccalà pastellato, Crocchè piccolo, Crocchè a metro, Crocchè napoletano, Crocchè con mozzarella, Fiori di zucca prosciutto e mozzarella, Fiori di zucca con ricotta, Frittatina pastellata, Frittatina pastellata semilavorata, Frittatina di pasta, Misto Napoli, Mozzarella impanata, Mozzarella in carrozza, Olive ascolane, Provola e speck in carrozza, Supplì alla romana, Tramezzino cotto e formaggio, Triangoli di polenta, Rustici in pasta sfoglia würstel, Rustici in pasta sfoglia spinaci, Rustici in pasta sfoglia tonno, Rustici in pasta sfoglia peperoni, Rustici in pasta sfoglia ricotta, Rustici in pasta sfoglia, Calzoncelli con ricotta, Calzoncelli ricotta e spinaci, Calzoncelli alla pizzaiola, Pizzetta al pomodoro, Pizzetta mimosa, Pizzetta salsiccia e friarielli, Pizzetta montanara, Pizzette misto terra, Parmigiana, Melanzane a funghetto, Peperoni brasati, Friarielli brasati, Gateau di patate, Polenta, Tocchetti di parmigiana, Straccetti dell’orto / di mare, Straccetti di pollo, Polpettine di melanzane, Polpettine di carne</p>
+</section>
+
 <section class="collection" id="collezione" data-collection aria-labelledby="collection-title">
   <div class="collection__pin">
     <div class="collection__track" data-collection-track>
       <div class="panel panel--intro">
-        <p class="eyebrow">04 · The collection</p>
         <h2 class="display-2" id="collection-title">Cinque linee,<br>57 specialità.</h2>
         <p class="lead">Tutti i prodotti del catalogo Artigian, organizzati come sul sito ufficiale.</p>
         <span class="panel__hint" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -178,7 +197,7 @@
 
 <section class="signature" id="signature" data-signature aria-labelledby="sig-title">
   <div class="signature__pin">
-    <header class="signature__head"><p class="eyebrow">05 · Signature products</p><h2 class="display-2" id="sig-title">I prodotti firma</h2></header>
+    <header class="signature__head"><h2 class="display-2" id="sig-title">I prodotti firma</h2></header>
     <div class="signature__stage">
       <div class="signature__media">
         <figure class="sig-img is-active" data-sig-img="0"><img class="" src="media/products/crocche-napoletano.webp" srcset="media/products/crocche-napoletano.webp 640w, media/products/xl/crocche-napoletano.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Crocchè napoletano grande da forno Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="1"><img class="" src="media/products/arancino-grande.webp" srcset="media/products/arancino-grande.webp 640w, media/products/xl/arancino-grande.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Arancino grande Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="2"><img class="" src="media/products/frittatina-di-pasta.webp" srcset="media/products/frittatina-di-pasta.webp 640w, media/products/xl/frittatina-di-pasta.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Frittatina di pasta Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="3"><img class="" src="media/products/parmigiana.webp" srcset="media/products/parmigiana.webp 640w, media/products/xl/parmigiana.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Parmigiana Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="4"><img class="" src="media/products/pizzetta-salsiccia-e-friarielli.webp" srcset="media/products/pizzetta-salsiccia-e-friarielli.webp 640w, media/products/xl/pizzetta-salsiccia-e-friarielli.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Pizzetta salsiccia e friarielli Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="5"><img class="" src="media/products/frittelle-misto-terra.webp" srcset="media/products/frittelle-misto-terra.webp 640w, media/products/xl/frittelle-misto-terra.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Frittelle misto terra Artigian" loading="lazy" decoding="async"></figure>
@@ -250,7 +269,6 @@
       <video class="kitchen__video" data-scrub muted playsinline preload="none" data-src="media/kitchen.mp4" data-src-mobile="media/kitchen-mobile.mp4" aria-hidden="true"></video>
     </div>
     <div class="kitchen__copy">
-      <p class="eyebrow">06 · From kitchen to table</p>
       <h2 class="display-3" id="kitchen-title">Dal freezer<br>alla tavola.</h2>
       <p class="kitchen__lead">Si preparano velocemente e comodamente in forno o in friggitrice. Scegli un prodotto: tempi e temperature sono quelli indicati nelle schede Artigian.</p>
       <label class="kitchen__pick"><span>Prodotto</span>
@@ -271,7 +289,6 @@
 
 <section class="pro" id="professionisti" aria-labelledby="pro-title">
   <div class="pro__head">
-    <p class="eyebrow">07 · Made for professionals</p>
     <h2 class="display-2" id="pro-title" data-lines>Pensati per chi serve ogni giorno.</h2>
     <p class="lead">Nelle schede ufficiali ogni prodotto è indicato come “preferito da Pub, Bar, Gastronomia e Self Service”, con un indice di preferenza per canale. Qui puoi partire dal tuo.</p>
   </div>
@@ -322,7 +339,6 @@
     <img class="finale__poster" src="media/scene/finale.webp" srcset="media/scene/finale-m.webp 960w, media/scene/finale.webp 1920w" sizes="100vw" width="1920" height="1086" alt="Composizione monumentale di prodotti Artigian" loading="lazy" decoding="async" >
     <video class="finale__video" data-scrub muted playsinline preload="none" data-src="media/finale.mp4" data-src-mobile="media/finale-mobile.mp4" aria-hidden="true"></video>
     <div class="finale__copy">
-      <p class="eyebrow">08 · The art of taste</p>
       <h2 class="finale__title" id="finale-title" data-lines>From frozen<br>to extraordinary.</h2>
       <div class="finale__cta"><a class="btn btn--red" href="catalogo/" data-magnetic>Esplora il catalogo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--ghost" href="contatti/#richiesta">Richiedi informazioni</a></div>
       <address class="finale__contacts">
@@ -336,8 +352,8 @@
 <footer class="foot">
   <div class="foot__top">
     <div class="foot__brand"><img src="media/brand/artigian-wordmark.png" width="250" height="59" alt="Artigian — Gastronomia Artigianale" loading="lazy"><p>Gastronomia artigianale surgelata dal 1997.</p></div>
-    <nav class="foot__col" aria-label="Linee di prodotto"><h3>Catalogo</h3><a href="catalogo/?cat=rosticceria">Rosticceria</a><a href="catalogo/?cat=rusticheria">Rusticheria</a><a href="catalogo/?cat=frittelleria">Frittelleria</a><a href="catalogo/?cat=porzionati">Porzionati</a><a href="catalogo/?cat=finger-food">Finger food</a></nav>
-    <nav class="foot__col" aria-label="Azienda"><h3>Artigian</h3><a href="azienda/">Azienda</a><a href="professionisti/">Professionisti</a><a href="contatti/">Contatti</a><a href="https://www.facebook.com/artigian.festa" target="_blank" rel="noopener">Facebook ↗</a></nav>
+    <nav class="foot__col" aria-label="Linee di prodotto"><h3>Catalogo</h3><a href="catalogo/?cat=rosticceria" data-roll>Rosticceria</a><a href="catalogo/?cat=rusticheria" data-roll>Rusticheria</a><a href="catalogo/?cat=frittelleria" data-roll>Frittelleria</a><a href="catalogo/?cat=porzionati" data-roll>Porzionati</a><a href="catalogo/?cat=finger-food" data-roll>Finger food</a></nav>
+    <nav class="foot__col" aria-label="Azienda"><h3>Artigian</h3><a href="azienda/" data-roll>Azienda</a><a href="professionisti/" data-roll>Professionisti</a><a href="contatti/" data-roll>Contatti</a><a href="https://www.facebook.com/artigian.festa" target="_blank" rel="noopener">Facebook ↗</a></nav>
     <address class="foot__col"><h3>Contatti</h3>
       <span><b>Ufficio e produzione</b><br>Via Larga – Area P.I.P.<br>81038 Trentola Ducenta (CE)</span>
       <span><b>Sede legale</b><br>Via Eduardo De Filippo, 2<br>80014 Giugliano in Campania (NA)</span>

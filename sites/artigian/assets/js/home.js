@@ -1,5 +1,8 @@
 // Artigian — homepage: otto scene guidate dallo scroll.
 import { gsap, ScrollTrigger, reduced, isMobile, lowPower, root, splitLines, lenis } from './common.js';
+import { createLoader } from './loader.js';
+
+const boot = createLoader();
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -72,16 +75,20 @@ function hero() {
     const loadFrame = (i) => new Promise((res) => {
       const im = new Image(); im.decoding = 'async'; im.onload = im.onerror = () => res(); im.src = `${dir}${pad(i)}.${ext}`; frames[i] = im;
     });
-    // primo fotogramma subito, poi ogni 8°, poi il resto (lo scrub è fluido presto, preciso dopo)
-    loadFrame(0).then(() => { sec.classList.add('has-seq'); draw(0); });
-    const order = [];
-    for (let i = 8; i < count; i += 8) order.push(i);
-    for (let i = 1; i < count; i++) if (i % 8) order.push(i);
+    // primo fotogramma e uno ogni 8 durante il loader (lo scrub è fluido da subito), poi il resto
+    boot.track(loadFrame(0).then(() => { sec.classList.add('has-seq'); draw(0); }));
+    const first = [];
+    for (let i = 8; i < count; i += 8) first.push(i);
+    const rest = [];
+    for (let i = 1; i < count; i++) if (i % 8) rest.push(i);
+    first.forEach((i) => boot.track(loadFrame(i)));
     let next = 0;
-    const worker = async () => { while (next < order.length) { await loadFrame(order[next++]); if (Math.abs(order[next - 1] - want) < 10) draw(want); } };
-    const start = () => { for (let w = 0; w < (isMobile ? 4 : 6); w++) worker(); };
-    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+    const worker = async () => { while (next < rest.length) { const i = rest[next++]; await loadFrame(i); if (Math.abs(i - want) < 10) draw(want); } };
+    boot.done.then(() => { for (let w = 0; w < (isMobile ? 4 : 6); w++) worker(); });
   }
+  const posterImg = $('.hero__poster', sec);
+  if (posterImg?.decode) boot.track(posterImg.decode().catch(() => {}));
+  boot.start();
 
   const title = $$('.hero__line > span', sec);
   const note = $('[data-hero-note]', sec);
@@ -89,11 +96,24 @@ function hero() {
   const bar = $('[data-hero-progress]', sec);
   const fade = ['[data-hero-eyebrow]', '[data-hero-sub]', '[data-hero-cta]', '[data-scroll-cue]'].map((s) => $(s, sec));
 
-  // ingresso: le parole salgono dalla maschera
-  if (!reduced) gsap.from(title, { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.08, delay: 0.35 });
+  // Ingresso (dopo il loader) e uscita (con lo scroll) usano proprietà diverse, così non si sovrascrivono:
+  // ingresso = transform/opacity dei singoli elementi (GSAP); uscita = `translate` CSS delle parole e
+  // opacità del contenitore del testo.
+  const copy = $('[data-hero-copy]', sec);
+  if (!reduced) {
+    const rest = fade.slice(0, 3).filter(Boolean);
+    gsap.set(title, { yPercent: 110 });
+    gsap.set(rest, { opacity: 0, y: 24 });
+    boot.done.then(() => {
+      const scrolled = window.scrollY > window.innerHeight * 0.1;
+      gsap.to(title, { yPercent: 0, duration: scrolled ? 0 : 1.4, ease: 'expo.out', stagger: scrolled ? 0 : 0.08 });
+      gsap.to(rest, { opacity: 1, y: 0, duration: scrolled ? 0 : 1, ease: 'power3.out', stagger: 0.1, delay: scrolled ? 0 : 0.5, clearProps: 'transform' });
+    });
+  }
   if (reduced) return;
   // fallback senza frame sequence: le immagini chiave in sequenza
   const poster = $('.hero__poster', sec);
+  const cue = $('[data-scroll-cue]', sec);
 
   ScrollTrigger.create({
     trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true,
@@ -103,8 +123,10 @@ function hero() {
       if (count) { want = Math.round(timeAt(p) * (count - 1)); draw(want); }
       bar.style.transform = `scaleX(${p})`;
       const out = seg(p, 0.03, 0.16);
-      title.forEach((el, i) => { el.style.transform = `translateY(${-out * 115}%)`; });
-      fade.forEach((el) => { if (el) el.style.opacity = String(1 - seg(p, 0.02, 0.1)); });
+      title.forEach((el) => { el.style.translate = `0 ${-out * 115}%`; });
+      copy.style.opacity = String(1 - seg(p, 0.05, 0.15));
+      copy.style.visibility = p > 0.16 ? 'hidden' : 'visible';
+      if (cue) cue.style.opacity = String(1 - seg(p, 0.02, 0.1));
       const n = seg(p, 0.22, 0.28) * (1 - seg(p, 0.44, 0.49));
       note.style.opacity = n; note.style.visibility = n > 0.01 ? 'visible' : 'hidden';
       note.style.transform = isMobile ? `translateY(${(1 - n) * 20}px)` : `translateY(calc(-50% + ${(1 - n) * 20}px))`;
@@ -159,38 +181,74 @@ function crunch() {
   const video = $('video', sec);
   const st = scrubbable(video, sec);
   const title = $('[data-crack]', sec);
-  // lettere: si compongono dalle briciole e poi si "spezzano"
+  // lettere: si compongono dalle briciole mentre la sezione entra, restano ferme, si "spezzano" all'uscita
   $$('span', title).forEach((w) => { w.innerHTML = [...w.textContent].map((ch) => `<span class="ch">${ch}</span>`).join(''); });
   const chars = $$('.ch', title);
   const k0 = isMobile ? 0.45 : 1;
   const seed = chars.map(() => ({ x: (Math.random() - 0.5) * 260 * k0, y: (120 + Math.random() * 220) * k0, r: (Math.random() - 0.5) * 70 }));
   const chips = $$('.chip', sec);
   const quote = $('[data-crunch-quote]', sec);
+  const eyebrow = $('.crunch__copy .eyebrow', sec);
   const inset = isMobile ? [22, 12, 30, 12] : [18, 30, 18, 30];
+  // un solo trigger da quando la sezione entra (top bottom) alla fine: f = quota di ingresso.
+  // Così il titolo non appare, sparisce e riappare: si compone durante l'ingresso e resta.
+  const render = (P) => {
+    const f = Math.min(0.45, window.innerHeight / (sec.offsetHeight || 1));
+    const enter = seg(P, f * 0.25, f); // 0 → 1 mentre la sezione sale fino in cima
+    const p = seg(P, f, 1); // progresso a sezione bloccata
+    if (st) st.target = seg(p, 0.02, 0.96);
+    const o = 1 - seg(p, 0.02, 0.42);
+    frame.style.clipPath = `inset(${inset[0] * o}% ${inset[1] * o}% ${inset[2] * o}% ${inset[3] * o}% round ${8 * o}px)`;
+    const a = 1 - enter; // briciole → titolo
+    const b = seg(p, 0.86, 1); // rottura
+    chars.forEach((c, i) => {
+      const k = seed[i];
+      const crackY = (i % 2 ? -1 : 1) * b * 60;
+      c.style.transform = `translate(${k.x * a}px, ${k.y * a + crackY}px) rotate(${k.r * a + b * (i % 2 ? -8 : 8)}deg)`;
+      c.style.opacity = String(Math.max(0, 1 - a * 0.9 - b * 0.7));
+    });
+    if (eyebrow) eyebrow.style.opacity = String(enter * (1 - b));
+    chips.forEach((c) => {
+      const d = Number(c.dataset.depth) || 1;
+      c.style.transform = `translate3d(0, ${(1 - enter) * 120 - p * 220 * d}px, 0)`;
+      c.style.opacity = String(enter * (1 - seg(p, 0.78, 0.92)));
+    });
+    quote.style.opacity = String(seg(p, 0.32, 0.46) * (1 - seg(p, 0.86, 0.98)));
+    quote.style.transform = `translateY(${(1 - seg(p, 0.32, 0.46)) * 30}px)`;
+  };
+  const trig = ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom bottom', onUpdate: (s) => render(s.progress), onRefresh: (s) => render(s.progress) });
+  render(trig.progress);
+}
+
+/* ================================================ fascia marquee: i nomi dei 57 prodotti (effetto 024 della libreria docs/gsap)
+   due righe in direzioni opposte; la velocità e il verso seguono lo scroll, ferme fuori schermo */
+function marquee() {
+  const sec = $('[data-marquee]');
+  if (!sec) return;
+  const rows = $$('[data-marquee-row]', sec).map((row) => {
+    const track = $('.marquee__track', row);
+    const dir = Number(row.dataset.marqueeRow);
+    const tween = gsap.fromTo(track, { xPercent: dir > 0 ? 0 : -50 }, { xPercent: dir > 0 ? -50 : 0, ease: 'none', duration: isMobile ? 38 : 60, repeat: -1 });
+    return { row, tween };
+  });
+  if (reduced) { rows.forEach((r) => r.tween.pause()); return; }
+  let boost = 1;
   ScrollTrigger.create({
-    trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true,
+    trigger: sec, start: 'top bottom', end: 'bottom top',
+    onToggle: (s) => rows.forEach((r) => (s.isActive ? r.tween.resume() : r.tween.pause())),
     onUpdate: (s) => {
-      const p = s.progress;
-      if (st) st.target = seg(p, 0.05, 0.95);
-      const o = 1 - seg(p, 0.02, 0.42);
-      frame.style.clipPath = `inset(${inset[0] * o}% ${inset[1] * o}% ${inset[2] * o}% ${inset[3] * o}% round ${8 * o}px)`;
-      const a = 1 - seg(p, 0.12, 0.45); // composizione
-      const b = seg(p, 0.86, 1); // rottura
-      chars.forEach((c, i) => {
-        const k = seed[i];
-        const crackY = (i % 2 ? -1 : 1) * b * 60;
-        c.style.transform = `translate(${k.x * a}px, ${k.y * a + crackY}px) rotate(${k.r * a + b * (i % 2 ? -8 : 8)}deg)`;
-        c.style.opacity = String(1 - a * 0.9 - b * 0.6);
-      });
-      chips.forEach((c) => {
-        const d = Number(c.dataset.depth) || 1;
-        c.style.transform = `translate3d(0, ${(0.5 - p) * 260 * d}px, 0)`;
-        c.style.opacity = String(seg(p, 0.08, 0.25) * (1 - seg(p, 0.8, 0.95)));
-      });
-      quote.style.opacity = String(seg(p, 0.45, 0.58) * (1 - seg(p, 0.9, 1)));
-      quote.style.transform = `translateY(${(1 - seg(p, 0.45, 0.58)) * 30}px)`;
+      const v = s.getVelocity();
+      boost = gsap.utils.clamp(-6, 6, 1 + v / 450) || 1;
+      rows.forEach((r) => gsap.to(r.tween, { timeScale: s.direction > 0 ? Math.abs(boost) : -Math.abs(boost), duration: 0.3, overwrite: true }));
+      gsap.to($$('.marquee__row', sec), { skewX: gsap.utils.clamp(-8, 8, -v / 300), duration: 0.4, overwrite: 'auto' });
     },
   });
+  // a scroll fermo torna alla velocità base, senza inclinazione
+  gsap.ticker.add(() => {
+    rows.forEach((r) => { const ts = r.tween.timeScale(); r.tween.timeScale(ts + ((Math.sign(ts) || 1) - ts) * 0.04); });
+  });
+  ScrollTrigger.addEventListener('scrollEnd', () => gsap.to($$('.marquee__row', sec), { skewX: 0, duration: 0.6, ease: 'power3.out' }));
+  gsap.fromTo($$('.marquee__row', sec), { yPercent: 30 }, { yPercent: -30, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 0.4 } });
 }
 
 /* ================================================ 04 THE COLLECTION — orizzontale con 5 rivelazioni diverse */
@@ -311,6 +369,7 @@ function finale() {
 hero();
 crumbs();
 crunch();
+marquee();
 collection();
 signature();
 kitchen();

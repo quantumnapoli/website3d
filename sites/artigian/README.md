@@ -522,6 +522,17 @@ INP misurato con l'Event Timing API su interazioni simulate (non da utenti reali
 
 - Stato: **online** (concept, `noindex`)
 - URL: https://artigian-art-of-taste.netlify.app
+- Aggiornamento 29/11 (feedback del committente):
+  - **Loader** della homepage (`assets/js/loader.js`): progresso reale (font, immagine della hero, un fotogramma ogni 8
+    della sequenza), titolo che si costruisce lettera per lettera in ordine casuale (effetto 046 di `docs/gsap`),
+    contatore monumentale, uscita a iride dal disco rosso del marchio; più breve nelle visite ripetute, assente con
+    `prefers-reduced-motion`.
+  - **The Crunch**: il titolo si compone mentre la sezione entra e non sparisce più all'inizio del pin.
+  - **Fascia marquee** con i nomi dei 57 prodotti in due righe opposte legate alla velocità di scroll (effetto 024) e
+    **link a lettere** che ruotano dalla lettera sotto il mouse (effetto 041) in nav e footer.
+  - Revisione con il rilevatore di impeccable: tolte le etichette numerate "0X ·" sopra i titoli, breadcrumb veri,
+    `text-wrap` bilanciato, contrasto del placeholder. Il fondo carta è un'eccezione motivata in `.impeccable/config.json`.
+  - Ingresso della hero e uscita allo scroll usano proprietà diverse: il titolo non ricompare più a fine hero.
 - Rigenerare le pagine: `node sites/artigian/tools/build.mjs` (dopo ogni modifica a `data/products.json`, ai testi o al layout).
 - Attenzione: `scripts/encode-scrub.sh artigian` ricodifica anche `media/official/artigian-presentazione.mp4`: non serve (non è scrubbato), escludilo.
 - Asset: 16 immagini GPT Image 2.6 Flare, 5 clip MAGI-2 (2 rigenerate), 54 upscale dei packshot ufficiali (1 prodotto, triangoli di polenta, ingrandito in locale: il job Higgsfield è rimasto bloccato).
