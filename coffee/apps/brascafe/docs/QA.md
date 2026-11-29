@@ -16,10 +16,12 @@ interazione — vedi §4 — e a pagina percorsa i ScrollTrigger attivi sono ~60
 | Profilo | Perf | A11y | BP | SEO* | LCP | CLS | TBT | FCP |
 |---|---|---|---|---|---|---|---|---|
 | Mobile | 96 | 100 | 100 | 63 | 1,2 s | 0,001 | 151 ms | 1,2 s |
+| Mobile (build finale con isole server/client) | 93 | 100 | 100 | 63 | 1,5 s | 0,001 | 229 ms | 1,5 s |
 | Desktop | 100 | 100 | 100 | 63 | 0,28 s | 0,001 | 4 ms | 0,28 s |
+| Desktop (build finale) | 100 | 100 | 100 | 63 | 0,37 s | 0,001 | 5 ms | 0,37 s |
 
 \* SEO basso per scelta: `noindex, nofollow` richiesto dal committente.
-Obiettivi: LCP ≤ 2,5 s ✔ · CLS ≤ 0,1 ✔ · TBT ≤ 200 ms ✔ (proxy di laboratorio dell'INP) · A11y ≥ 95 ✔.
+Obiettivi in locale: LCP ≤ 2,5 s ✔ · CLS ≤ 0,1 ✔ · TBT ≤ 200 ms ✔/≈ (151–229 ms tra le run) · A11y ≥ 95 ✔. Sul sito pubblicato vedi §3.
 
 Storico delle misure (per trasparenza): prima versione mobile perf 88 / TBT 402 ms / a11y 96 (`aria-prohibited-attr`,
 `label-content-name-mismatch`); dopo il montaggio differito della sequenza mobile 82 / TBT 566 ms (variabilità della
@@ -27,8 +29,26 @@ macchina condivisa); diagnosi con un profilo CPU 4× e varianti con sezioni disa
 sola hero, ~780 ms con tutto → le coreografie sotto la piega costavano ~600 ms al `load` (refresh di ScrollTrigger).
 Correzione: costruzione alla prima interazione, una sezione per task (`lib/engage.ts`) → TBT 151–220 ms nelle ultime due misure.
 
-## 3. Test remoto e Lighthouse remoto
-Vedi §6 (aggiornato dopo il deploy).
+## 3. Test remoto e Lighthouse remoto (https://brascafe-coffee-concept.netlify.app, deploy `6b0c1ec888ee9bc65b89972e`)
+```
+PASS  brascafe  https://brascafe-coffee-concept.netlify.app
+   desktop: sezioni 8 · trigger 6 · seq [{"state":"complete","frame":0,"variant":"desktop"}] · stati frame 5 · link 45
+   mobile: sezioni 8 · trigger 6 · seq [{"state":"complete","frame":0,"variant":"mobile"}] · stati frame 4 · link 45
+1/1 PASS   (include il nuovo controllo «overlap badge Netlify»: nessuna sovrapposizione)
+```
+| Lighthouse remoto | Perf | A11y | BP | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|
+| Mobile (run 1) | 86 | 100 | 100 | 1,04 s | 0,003 | 420 ms |
+| Mobile (run 2) | 85 | 100 | 100 | 0,96 s | 0,003 | 461 ms |
+| Desktop (run 1/2) | 100 | 100 | 100 | 0,38 s | 0,002 | 5–6 ms |
+
+**TBT mobile remoto sopra l'obiettivo (≤ 200 ms).** Profilo CPU 4× del sito pubblicato (2 misure, TBT 410 / 362 ms):
+- `/.netlify/scripts/hud?variant=public` (badge «Powered by Netlify», iniettato dalla piattaforma, da non toccare): **un task lungo di 243–271 ms** (+60 ms) da solo;
+- nostro avvio (React + Next + GSAP): 212–246 ms + task < 75 ms; parsing HTML 148 ms (payload RSC 75 KB).
+In locale (stesso build, senza script Netlify) il TBT mobile è 151–229 ms. Interventi già fatti per ridurlo: coreografie sotto la piega
+costruite alla prima interazione (`lib/engage.ts`), sezioni statiche come Server Component con isole client solo per gli
+effetti (`components/Motion.tsx`, `CatalogMotion.tsx`, `FinaleSeq.tsx`), sequenza montata dopo il `load`, pin dell'hero in idle.
+Le misure sono state prese su una macchina condivisa con altri 9 build/test in parallelo: variabilità ±150 ms tra run identici.
 
 ## 4. Correzioni fatte dopo la revisione degli screenshot (desktop 1440×900 e mobile 390×844)
 1. Hero nera: il wrapper di `<ScrollSequence>` riceveva `position: relative` inline (altezza 0) → passato `style={{position:'absolute', inset:0}}`.
@@ -49,7 +69,9 @@ Vedi §6 (aggiornato dopo il deploy).
 - Peso: sequenza desktop 9,8 MB (≤ 12), mobile 6,1 MB (≤ 7), caricamento progressivo dopo il `load`; sequenza del finale 2–2,5 MB montata solo vicino al finale.
 
 ## 6. Deploy
-(compilato dopo il deploy)
+- Netlify siteId `73bc9c9f-c607-41f8-bf03-e0c3813ceeaf` → https://brascafe-coffee-concept.netlify.app (export statico, `scripts/deploy.sh`).
+- Deploy finale: `6b0c1ec888ee9bc65b89972e` — stato «ready»; test remoto PASS (§3).
+- Filtro del catalogo verificato sul build finale (Playwright): Tutti 12 → Cialde ESE 2 → Tutti 12, nessun errore console, 62 ScrollTrigger a pagina percorsa.
 
 ## 7. Autovalutazione (1–10, criteri del committente)
 | Criterio | Voto | Note |
@@ -62,5 +84,5 @@ Vedi §6 (aggiornato dopo il deploy).
 | Qualità delle animazioni | 9 | organiche (sine/power2) in natura, meccaniche (steps) solo nello stabilimento |
 | Design | 9 | sistema tipografico Fraunces/Instrument Sans con asse wdth per la voce tecnica |
 | Esperienza mobile | 9 | sequenza 9:16 dedicata, chip di tappa + menu, carosello scala, finale verticale |
-| Prestazioni | 9 | mobile 96 / desktop 100, TBT 151 ms |
+| Prestazioni | 8 | locale mobile 93–96 / desktop 100; remoto mobile 85–86 per il TBT (script badge Netlify ~250 ms + avvio React ~220 ms) |
 | Completezza commerciale | 9 | shop + 12 schede prodotto, ufficio, bar, private label, rivenditori, visite, contatti |

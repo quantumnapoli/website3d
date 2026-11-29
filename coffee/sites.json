@@ -52,7 +52,8 @@
       "netlify": "brascafe-coffee-concept",
       "url": "https://brascafe-coffee-concept.netlify.app",
       "siteId": "73bc9c9f-c607-41f8-bf03-e0c3813ceeaf",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c1ec888ee9bc65b89972e)"
     },
     {
       "n": "05",
@@ -75,7 +76,8 @@
       "netlify": "evancaffe-coffee-concept",
       "url": "https://evancaffe-coffee-concept.netlify.app",
       "siteId": "7c29f0f0-3703-4c3c-82cc-d4b5c7b8f2d1",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c2066415233c22a54498e (fix del titolo hero dal coordinamento))"
     },
     {
       "n": "07",
@@ -109,7 +111,8 @@
       "netlify": "mokaextra-coffee-concept",
       "url": "https://mokaextra-coffee-concept.netlify.app",
       "siteId": "ab78e5f6-0ed9-41d0-b9a8-17d0098cd1dc",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c1d513a4aa894fde6a210)"
     },
     {
       "n": "10",

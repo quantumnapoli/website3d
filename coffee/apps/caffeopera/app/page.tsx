@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Chrome from '@/components/Chrome';
 import Hero from '@/components/Hero';
 import Manifesto from '@/components/Manifesto';
@@ -16,13 +17,13 @@ export default function Page() {
       <Chrome />
       <main id="main">
         <Hero />
-        <Manifesto />
-        <Maestri />
-        <Materia />
-        <Collezione />
-        <Family />
-        <Visita />
-        <Uscita />
+        <Suspense fallback={null}><Manifesto /></Suspense>
+        <Suspense fallback={null}><Maestri /></Suspense>
+        <Suspense fallback={null}><Materia /></Suspense>
+        <Suspense fallback={null}><Collezione /></Suspense>
+        <Suspense fallback={null}><Family /></Suspense>
+        <Suspense fallback={null}><Visita /></Suspense>
+        <Suspense fallback={null}><Uscita /></Suspense>
       </main>
       <footer className="concept-note">
         <div className="wrap">

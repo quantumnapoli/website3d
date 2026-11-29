@@ -46,7 +46,7 @@ Controllo di fedeltà (Read): etichetta di K3 corretta («VELVET / MISCELA DI CA
 | C mobile | `1eb5027f-632e-4366-9bdb-5b8593dd4e4b` | 9:16, 5 s | ultimo fotogramma B (media `72cdbcb8-…`) → K3m | come C |
 
 Ottimizzazione: `make-seq.sh` → `public/seq/velvet/desktop` 155 fotogrammi 1280×720 @10 fps (QUALITY 68, 7,7 MB) e
-`public/seq/velvet/mobile` 155 fotogrammi 720×1280 @10 fps (QUALITY 62, 6,4 MB).
+`public/seq/velvet/mobile` 155 fotogrammi 540×960 @10 fps (QUALITY 66, 4,8 MB: il canvas del kit è limitato a DPR 1,5, quindi su 390 CSS px disegna ≈ 585 px — 540 px bastano e dimezzano decodifica e peso rispetto ai 720 px provati prima).
 
 ## 2. Asset secondari
 
@@ -85,6 +85,6 @@ schema: i totali sono calcolati dai preventivi ufficiali di `estimate_image_cost
 | III Lookbook | `#lookbook` | desktop: pin orizzontale per tutta la larghezza del binario (≈ 4,4 schermi), parallax interno con `containerAnimation`, video scrubbato sulla tavola IV; mobile: impaginato verticale |
 | IV Il nostro caffè | `#trilogia` | buste che emergono dal drappo (scrub 1.2, stagger, rotazioni minime), ombre che si allargano |
 | V Collezione | `#collezione` | ogni look: arco di velluto con parallax, packshot che sale dalla piega (yPercent 22→−6), ombra ellittica |
-| VI Rituale | `#rituale` | desktop: pin `+=200%`, gli atti II e III salgono come teli sopra il precedente; mobile: atti impilati |
+| VI Rituale | `#rituale` | desktop (componente `Rituale.tsx`): pin `+=200%`, gli atti II e III salgono come teli sopra il precedente; mobile: atti impilati |
 | VII Acquista | `#acquista` | rivelazioni testuali |
 | VIII Sipario | `#sipario` | desktop: pin `+=140%`, sequenza a ritroso 100→70%, teli di velluto che si chiudono verso il monogramma |

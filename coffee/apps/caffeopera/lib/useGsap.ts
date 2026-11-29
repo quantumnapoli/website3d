@@ -18,7 +18,7 @@ function flush() {
   flushing = true;
   const step = () => {
     const job = queue.shift();
-    if (!job) { flushing = false; ScrollTrigger.refresh(); return; }
+    if (!job) { flushing = false; document.fonts.ready.then(() => ScrollTrigger.refresh()); return; }
     if (job.alive) job.run();
     idle(step);
   };
@@ -34,6 +34,8 @@ export function useGsap(
 ) {
   useEffect(() => {
     initMotion();
+    // un solo refresh a fine allestimento: niente refresh automatico extra all'evento load
+    ScrollTrigger.config({ autoRefreshEvents: 'visibilitychange,DOMContentLoaded,resize' });
     const el = scope.current;
     if (!el) return;
     let mm: gsap.MatchMedia | null = null;

@@ -27,7 +27,7 @@ export default function Hero() {
     const evs = ['scroll', 'wheel', 'pointerdown', 'touchstart', 'keydown'];
     const off = () => { evs.forEach((e) => window.removeEventListener(e, go)); window.clearTimeout(t); };
     evs.forEach((e) => window.addEventListener(e, go, { passive: true, once: true }));
-    const onLoad = () => { t = window.setTimeout(go, 700); };
+    const onLoad = () => { t = window.setTimeout(go, 1200); };
     if (document.readyState === 'complete') onLoad(); else window.addEventListener('load', onLoad, { once: true });
     return () => { off(); window.removeEventListener('load', onLoad); };
   }, []);
@@ -102,6 +102,7 @@ export default function Hero() {
             style={{ position: 'absolute', inset: 0 }}
             base="/seq/opera"
             fit="cover"
+            concurrency={3}
             focus={[0.5, 0.55]}
             label="Sequenza CGI: una goccia di espresso sospesa in una sala di galleria si espande in una scultura liquida, la camera la attraversa e la materia si ricompone nella cialda Caffè OPERA Leonardo"
             onReady={() => { seq.current?.setProgress(lastP.current); requestAnimationFrame(() => requestAnimationFrame(() => poster.current?.setAttribute('data-hidden', 'true'))); }}

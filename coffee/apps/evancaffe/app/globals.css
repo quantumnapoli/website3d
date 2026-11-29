@@ -222,9 +222,10 @@ main > section { position: relative; }
 .hud { position: absolute; inset: var(--bar-h) 0 0 0; pointer-events: none; }
 .hud-top { position: absolute; top: 16px; left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
 .hud-fig { display: grid; gap: 6px; }
-.hud-intro { position: absolute; left: var(--gutter); bottom: 120px; max-width: min(760px, 90vw); }
+.hud-intro { position: absolute; left: var(--gutter); bottom: 120px; width: min(760px, calc(100vw - 2 * var(--gutter))); container-type: inline-size; }
 .hud-intro .kicker { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
-.hud-intro h1 { font-size: var(--t-3xl); }
+/* «TORREFAZIONE» nel carattere esteso è largo ≈ 10,8 em: la dimensione segue il contenitore, così nessuna riga viene tagliata */
+.hud-intro h1 { font-size: min(var(--t-3xl), 9.1cqi); }
 .hud-intro h1 .row { display: block; overflow: hidden; }
 .hud-intro h1 .row > span { display: block; }
 .hud-intro h1 small { display: block; font-size: 0.24em; letter-spacing: 0.22em; margin-top: 18px; color: var(--gold-hi); font-variation-settings: 'wdth' 110; }
@@ -233,7 +234,7 @@ main > section { position: relative; }
 .hud-scroll .bar::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--gold-hi); animation: drop 1.6s steps(8) infinite; }
 @keyframes drop { to { top: 100%; } }
 
-.beats { position: absolute; left: var(--gutter); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.beats { position: absolute; right: calc(var(--gutter) - 14px); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 12px 16px 12px 14px; display: grid; gap: 10px; background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.35)); border-left: 1px solid rgba(201,169,92,.5); }
 .beats li { display: flex; gap: 10px; align-items: center; font-family: var(--f-data); font-size: 10px; letter-spacing: .14em; color: var(--steel-400); text-transform: uppercase; transition: color .2s steps(2); }
 .beats li::before { content: ''; width: 14px; height: 1px; background: currentColor; transition: width .25s steps(3); }
 .beats li[data-on='true'] { color: var(--gold-hi); }
@@ -265,7 +266,8 @@ main > section { position: relative; }
 
 @media (max-width: 767px) {
   .hud-intro { bottom: calc(var(--bar-b) + 96px); right: var(--gutter); }
-  .hud-intro h1 { font-size: clamp(2.3rem, 12vw, 3.6rem); }
+  .hud-intro h1 { font-size: min(clamp(2.3rem, 12vw, 3.6rem), 9.1cqi); }
+  .hud-intro h1 small { font-size: max(0.3em, 11px); }
   .beats { display: none; }
   .caption { left: var(--gutter); right: var(--gutter); width: auto; bottom: calc(var(--bar-b) + 86px); text-align: left; }
   .caption-item p { margin: 0; }
