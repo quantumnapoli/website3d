@@ -30,6 +30,7 @@ coffee/
 │   ├── src/sequence.ts     FrameSequence: sequenza di fotogrammi WebP su <canvas> 2D, caricamento progressivo
 │   ├── src/motion.ts       initMotion (GSAP + ScrollTrigger + Lenis solo desktop), scrollToTarget, reduced-motion
 │   └── src/react.tsx       <ScrollSequence> (poster LCP + canvas) e <ScrubVideo>
+│   └── src/preloader.ts    motore del loading: progresso reale, fasi data-intro, blocco scroll, a11y (la grafica è di ogni sito)
 ├── apps/<slug>/            un'app Next.js indipendente per brand (export statico)
 │   ├── app/ components/ …  codice del sito: nessun componente visivo condiviso tra i brand
 │   ├── docs/               RESEARCH · CREATIVE (+ moodboard.jpg) · DESIGN-SYSTEM · STORYBOARD · QA
@@ -65,6 +66,8 @@ bash scripts/heavy.sh node scripts/test.mjs --remote                # tutti gli 
 bash scripts/heavy.sh node scripts/lh.mjs --only=<slug> [--remote] [--form=mobile] [--full] [--block='<pattern>']
 bash scripts/heavy.sh node scripts/a11y.mjs [--only=<slug>]        # WCAG 2.2 AA: axe in 5 posizioni di scroll + percorso con Tab
 bash scripts/heavy.sh node scripts/inp.mjs [--only=<slug>]         # INP stimato (mobile, CPU 4×) sui siti pubblicati
+bash scripts/heavy.sh node scripts/intro-shots.mjs --only=<slug> [--remote] [--mobile] [--throttle]   # foto del loading a istanti fissi + fasi
+bash scripts/heavy.sh node scripts/cls.mjs --only=<slug> [--runs=6] [--mobile] [--local]            # CLS su più giri, con gli elementi che si muovono
 node scripts/collect-portfolio.mjs                     # (lo esegue già il build del portfolio)
 bash scripts/deploy.sh <slug> "<proxy-path>"           # build + pubblicazione su Netlify (vedi sotto)
 ```
@@ -89,6 +92,9 @@ Ogni sito è un progetto Netlify separato: i `siteId` sono in `sites.json`. Il f
 3. lo script carica la cartella con `npx @netlify/mcp`.
 
 Netlify inietta da sé il badge «Powered by Netlify» (`/.netlify/scripts/hud`). I layout gli lasciano libero l'angolo, ma non va nascosto: si disattiva solo dalle impostazioni del progetto Netlify, se il piano lo consente.
+
+## Loading e ingresso
+Ogni sito ha un loading proprio e un'animazione d'ingresso nella hero (`apps/<slug>/components/Loader.tsx`). Il motore condiviso è nel kit e la specifica, con i vincoli (solo `transform`/`opacity`/`clip-path`, `<noscript>` nel `<body>`, ingresso con `onReveal`), è in [`docs/LOADER-GUIDE.md`](docs/LOADER-GUIDE.md). `test.mjs` verifica che il loading sia nell'HTML iniziale, termini e non lasci overlay o `inert`; misura anche il CLS fino a fine ingresso.
 
 ## Regole di contenuto (tutti i siti)
 - Nessuna informazione inventata. Ogni dato ha la sua fonte in `docs/RESEARCH.md`; ciò che non è verificabile non compare oppure è dichiarato.

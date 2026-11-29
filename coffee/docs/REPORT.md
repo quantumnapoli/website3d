@@ -14,7 +14,7 @@
 | CLS | 0–0,004 su 11/11 (obiettivo ≤ 0,1) ✓ |
 | INP stimato in laboratorio (mobile, CPU 4×) | 48–184 ms su 11/11 (obiettivo ≤ 200 ms) ✓. Un run isolato di Moreno ha dato 216 ms, vedi §4 |
 | Accessibilità WCAG 2.2 AA (`scripts/a11y.mjs`: axe-core 4.14 con i tag wcag2a/2aa/21a/21aa/22aa, 5 posizioni di scroll, desktop e mobile, più percorso con Tab) | **11/11 PASS**: 0 violazioni, focus visibile su ogni elemento, nessuna trappola. Lighthouse Accessibilità 100 su 11/11. Verifica automatica: niente test manuale con lettori di schermo, vedi §5 |
-| TBT mobile, Lighthouse (indicatore di laboratorio, non obiettivo del brief) | 152–502 ms: **sopra 200 ms in 9 siti su 11**, vedi §4 |
+| TBT mobile, Lighthouse (indicatore di laboratorio, non obiettivo del brief) | prima del loading 152–502 ms (sopra 200 ms in 9 siti su 11, §4); **con il loading 305–818 ms, sopra 200 ms in 11 su 11**, vedi §10.3 |
 
 Ogni brand ha ricerca, concept, moodboard, design system, storyboard, una sequenza CGI di 14,7–15,6 s guidata dallo scroll (16:9 per desktop e 9:16 nativo per mobile), da 7 a 10 sezioni, catalogo reale, percorso commerciale verso i canali ufficiali e nota «concept non ufficiale». La documentazione di ogni sito è in `apps/<slug>/docs/`.
 
@@ -179,6 +179,64 @@ Desktop (siti pubblicati): prestazioni 100, LCP 0,26–0,77 s e TBT 0–72 ms su
 | 12 | Pubblicato e deployment verificato | ✓ 11/11 PASS sui siti pubblicati dopo l'ultimo deploy |
 
 **Autovalutazioni** dichiarate dagli agenti: 8,5–9,5 su tutti i criteri creativi, 7–8,5 sulle prestazioni. Sono valutazioni interne e non misure. La revisione del coordinamento ha corretto i difetti visivi elencati al §5.
+
+## 10. Loading e animazione d'ingresso (aggiunta del 29/11/2026)
+
+Ogni sito ha un **loading proprio** che racconta il concept con il linguaggio del suo design system, seguito da un'**animazione d'ingresso nella hero**. Il motore tecnico è condiviso (`packages/kit/src/preloader.ts`) e la grafica no: nessun loading riusa quella di un altro sito. La specifica è in [`LOADER-GUIDE.md`](LOADER-GUIDE.md); idea, tempi e verifiche di ogni sito sono in `apps/<slug>/docs/CREATIVE.md` («Loading e ingresso») e `QA.md`.
+
+### 10.1 I dieci loading
+
+| Sito | Loading | Uscita | Ingresso nella hero |
+|---|---|---|---|
+| Portfolio | dieci fotogrammi che si impressionano, uno per concept | dieci pannelli colorati che si aprono verso l'alto | titolo per righe, parete di copertine a tessere sparse |
+| Caffen | tavola d'architetto che si disegna, livelli 00→100 | sei solai di cemento che scorrono alternati | titolo a corsi di muratura, indice laterale che si traccia |
+| Caffè Moreno | «NAPOLI» a lettere enormi che si riempie di rosso | lama diagonale rossa | lettere del titolo che si riassemblano, pillola con ticker che sale |
+| Kenon | quadrante con lancette all'indietro, anni 2026→1892 | iride circolare; il quadrante atterra su quello fisso | titolo composto dal centro, seppia → colore |
+| BrasCafè | germoglio che cresce, ciliegia da verde a rossa | apertura a forma di seme | titolo che cresce lettera per lettera, note botaniche |
+| Italmoka | scintilla e miccia che brucia sotto il nome | bagliore di luce che inonda lo schermo | titolo che si accende parola per parola, braci |
+| Evan Caffè | serranda chiusa con pannello, manometro, log «CHECK 01/09» | lamelle d'acciaio che si sollevano a scatti | HUD con test delle lampade, titolo a scatti |
+| Pericaff | cartello di pellicola, conto alla rovescia 8→2 | flash singolo e bande letterbox che si aprono | ciak, titoli di testa a stacco netto |
+| Caffè OPERA | pianta della galleria, sale che si accendono, goccia | portale che cresce fino a tutto schermo | opera appesa illuminata dal faretto |
+| Moka Extra | velluto chiuso, monogramma ricamato da un filo d'oro | sipario: due ante che si aprono | titolo in Bodoni che emerge lentamente |
+| Caffè ACO | carta nautica, rotta e coordinate, faro | nebbia che si alza | timbro «GENOVA · ANNI '30», titolo da freddo a caldo |
+
+### 10.2 Cosa fa il motore condiviso
+- **Progresso reale**, non finto: font, immagine di apertura, primi fotogrammi della sequenza e immagini a scelta. Il progresso mostrato non è mai più veloce di un tempo minimo (circa 1,5 s) né più lento di un massimo (7 s), con un lieve «respiro» iniziale se la rete è lenta.
+- **Fasi** su `<html data-intro="loading|reveal|done">` e variabile `--pre` (0–1) sull'overlay per la grafica pilotata da CSS.
+- **Scroll bloccato** mentre il loading è visibile e resto della pagina `inert`; verificato con swipe, rotella e tasti su desktop e mobile (la pagina resta a 0, poi lo scroll riparte).
+- **Lettori di schermo**: annuncio dell'avanzamento e del completamento. **`prefers-reduced-motion`** e deep link (`#ancora`): solo una dissolvenza breve.
+- **Rete di sicurezza**: senza JavaScript l'overlay è nascosto da un `<noscript>`; con JavaScript rotto svanisce da solo dopo 14 s; in ogni caso il kit chiude il loading.
+
+### 10.3 Misure sui siti pubblicati (stato finale)
+
+| Sito | Loading desktop / mobile | LCP mobile | CLS mobile | INP stimato | TBT mobile: prima → ora |
+|---|---|---|---|---|---|
+| Portfolio | 3,6 / 3,5 s | 0,88 s | 0,003 | 64 ms | 197 → 335 ms |
+| Caffen | 3,5 / 3,4 s | 0,97 s | 0,003 | 112 ms | 425 → 575 ms |
+| Caffè Moreno | 3,0 / 2,9 s | 1,00 s | 0,004 | 128 ms | 302 → 478 ms |
+| Kenon | 3,6 / 3,3 s | 1,19 s | 0,003 | 104 ms | 334 → 412 ms |
+| BrasCafè | 3,5 / 3,4 s | 0,96 s | 0,003 | 120 ms | 377 → 411 ms |
+| Italmoka | 3,3 / 3,3 s | 0,92 s | 0,003 | 144 ms | 217 → 564 ms |
+| Evan Caffè | 3,2 / 3,2 s | 0,95 s | 0,003 | 104 ms | 502 → 647 ms |
+| Pericaff | 3,2 / 3,2 s | 0,94 s | 0,003 | 96 ms | 166 → 305 ms |
+| Caffè OPERA | 3,5 / 3,5 s | 0,93 s | 0,004 | 96 ms | 286 → 333 ms |
+| Moka Extra | 3,4 / 3,4 s | 0,95 s | 0,003 | 104 ms | 152 → 424 ms |
+| Caffè ACO | 3,4 / 3,4 s | 0,96 s | 0,003 | 112 ms | 436 → 818 ms |
+
+- **Test sui siti pubblicati: 11/11 PASS**, compreso il controllo che il loading sia nell'HTML iniziale, che abbia il fallback `noscript`, che termini (`data-intro="done"`) e che non lasci overlay o elementi `inert`. **Audit WCAG 2.2 AA: 11/11 PASS** (0 violazioni, focus visibile, nessuna trappola). CLS misurato fino a fine loading e ingresso: massimo 0,015 su desktop e 0,003 su mobile.
+- LCP, CLS e INP restano entro gli obiettivi del brief su tutti gli 11 siti.
+- **Il TBT mobile è peggiorato di circa 50–380 ms** (mediana circa +140 ms) rispetto alla misura precedente. Le misure sono singole e oscillano di ±150 ms su questa macchina condivisa, ma il verso è costante su tutti i siti e il confronto prima/dopo di Kenon con CPU rallentata dà un costo reale di circa 250 ms di blocco. Il TBT era già sopra i 200 ms prima del loading (§4) e non è un obiettivo del brief, ma va dichiarato. Le cause sono il lavoro in più all'avvio (loading, stati iniziali dell'ingresso, timeline), non lo script di Netlify. I casi peggiori sono ACO (818 ms), Evan (647 ms) e Caffen (575 ms). Ridurlo richiede di alleggerire grafica e avvio di ogni loading.
+
+### 10.4 Problemi trovati e risolti
+- **Layout shift (CLS 0,22)**: il primo loading animava `width` e `height` dei fotogrammi e Chrome li conta anche in un overlay fisso. Regola per tutti: animare solo `transform`, `opacity` e `clip-path`. Il test ora misura il CLS fino a fine ingresso.
+- **Errore di idratazione React #418 solo su Netlify**: Netlify inietta un commento HTML nell'`<head>`; un `<head>` dichiarato nel layout con un `<noscript>` non si idrata più. Il `<noscript>` va nel `<body>`. In locale non si vedeva: lo intercetta `test.mjs --remote`.
+- **LCP fino a 8,6 s** su Pericaff, Italmoka e ACO: il testo che l'ingresso nascondeva fino a fine loading diventava il candidato LCP a fine ingresso. Corretto lasciando il testo sempre dipinto o impostando gli stati iniziali dopo il primo LCP.
+- **CLS da cambio di font**: su Moreno (Anton) e OPERA (Instrument Serif) il testo cambiava ingombro quando arrivava il font, in modo intermittente. Corretto con `display: block` e larghezze fisse, o con righe che non dipendono dal font. Trovato con il nuovo `scripts/cls.mjs`, che ripete il caricamento e stampa gli elementi che si muovono.
+- **Viewport mobile gonfiato** su Evan e OPERA (un pannello più largo dello schermo allargava il viewport a 663 e 404 px): corretto con `overflow-x: clip`; il test ora lo controlla su mobile.
+- **Rete lenta**: il JavaScript arriva tardi e il loading può durare fino a circa 8 s (7 s di massimo del kit più l'uscita). Prima dell'idratazione si vede già il markup del server con un avanzamento in solo CSS, quindi non appare fermo.
+
+### 10.5 Non verificato
+- Reduced-motion con screenshot su tutti i siti (verificato su alcuni e per lettura del codice sugli altri); dispositivi fisici; Safari e Firefox (alcuni loading usano `@property`, `offset-path` o `max()` in `calc()`, che il resto del sito non richiede); lettori di schermo reali.
 
 ## 9. Riproduzione
 
