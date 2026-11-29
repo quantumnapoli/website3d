@@ -263,26 +263,21 @@
   window.addEventListener('resize', () => { if (window.innerWidth !== fitW) { fitW = window.innerWidth; fitHero(); } });
 
   // stato iniziale, prima che il caricamento si apra: niente lampi di contenuto
-  gsap.set([wordA, wordB], { overflow: 'hidden', perspective: 900 });
-  gsap.set([lettersA, lettersB], { yPercent: 115, rotationX: -88, transformOrigin: '50% 100% -0.3em', opacity: 0 });
-  gsap.set('.hero__person', { opacity: 0, yPercent: 12, scale: 1.05, transformOrigin: '50% 100%' });
-  gsap.set(heroUi, { y: 24, opacity: 0 });
+  gsap.set([lettersA, lettersB], { opacity: 0 });
+  gsap.set('.hero__person', { opacity: 0 });
+  gsap.set(heroUi, { opacity: 0 });
   gsap.set('.hero__light', { opacity: 0 });
 
-  // Entrata della hero: le lettere salgono ruotando in 3D dal centro e si stringono come un'espirazione,
-  // poi Dario emerge dal basso davanti alla scritta
+  // Entrata della hero: solo dissolvenze. Prima le lettere di "DARIO FOSCHINI", una dopo l'altra, senza movimento;
+  // il nome resta da solo qualche istante per essere letto, poi compare la foto, infine il resto.
   const playIntro = () => {
-    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    const letters = lettersA.concat(lettersB);
+    const nameEnd = .15 + letters.length * .07 + 1.1;
+    const tl = gsap.timeline();
     tl.to('.hero__light', { opacity: 1, duration: 2.4, ease: 'power2.out' }, 0)
-      .to(lettersA, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.6, stagger: { each: .06, from: 'center' } }, .05)
-      .to(lettersB, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.6, stagger: { each: .05, from: 'center' } }, .2)
-      // spaziatura in px (GSAP leggeva "-.065em" come 0 e l'ultima lettera usciva dallo schermo)
-      .fromTo([wordA, wordB],
-        { letterSpacing: () => parseFloat(getComputedStyle(heroTitle).fontSize) * .12 + 'px' },
-        { letterSpacing: () => parseFloat(getComputedStyle(heroTitle).fontSize) * -.065 + 'px', duration: 2.4, ease: 'expo.inOut',
-          onComplete: () => gsap.set([wordA, wordB], { clearProps: 'letterSpacing' }) }, 0)
-      .to('.hero__person', { opacity: 1, yPercent: 0, scale: 1, duration: 1.8 }, .7)
-      .to(heroUi, { y: 0, opacity: 1, duration: 1.1, stagger: .07 }, 1.3);
+      .to(letters, { opacity: 1, duration: 1.1, ease: 'power1.out', stagger: .07 }, .15)
+      .to('.hero__person', { opacity: 1, duration: 1.8, ease: 'power2.inOut' }, nameEnd + .5)
+      .to(heroUi, { opacity: 1, duration: 1.2, ease: 'power2.out', stagger: .08 }, nameEnd + 1.4);
     return tl;
   };
 
@@ -302,7 +297,7 @@
   const IN = 3, OUT = 3.5, IN2 = 3, OUT2 = 2.8; // durate delle fasi, in secondi
 
   /* --- suono del respiro, sintetizzato con Web Audio --- */
-  let ac = null, bus = null, noiseBuf = null;
+  let ac = null, bus = null, loaderBus = null, noiseBuf = null;
   const audioInit = () => {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
@@ -311,6 +306,7 @@
     comp.threshold.value = -18; comp.ratio.value = 3;
     bus = ac.createGain(); bus.gain.value = .9;
     bus.connect(comp).connect(ac.destination);
+    loaderBus = ac.createGain(); loaderBus.connect(bus);
     const len = ac.sampleRate * 2;
     noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -324,7 +320,7 @@
   };
   const noise = () => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s; };
   // inspirazione dal naso: brillante, cresce e si ferma
-  const inhaleSound = (at, dur) => {
+  const inhaleSound = (at, dur, dest) => {
     const src = noise();
     const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
     const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .8;
@@ -334,11 +330,11 @@
     g.gain.linearRampToValueAtTime(.3, at + dur * .2);
     g.gain.linearRampToValueAtTime(.6, at + dur * .85);
     g.gain.linearRampToValueAtTime(0, at + dur);
-    src.connect(hp).connect(bp).connect(g).connect(bus);
+    src.connect(hp).connect(bp).connect(g).connect(dest || loaderBus);
     src.start(at); src.stop(at + dur + .1);
   };
   // espirazione dalla bocca: calda, parte piena e si spegne lentamente
-  const exhaleSound = (at, dur) => {
+  const exhaleSound = (at, dur, dest) => {
     const src = noise();
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass';
     lp.frequency.setValueAtTime(2200, at); lp.frequency.exponentialRampToValueAtTime(650, at + dur);
@@ -347,7 +343,7 @@
     g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(.85, at + .35);
     g.gain.exponentialRampToValueAtTime(.001, at + dur);
-    src.connect(lp).connect(bp).connect(g).connect(bus);
+    src.connect(lp).connect(bp).connect(g).connect(dest || loaderBus);
     src.start(at); src.stop(at + dur + .1);
   };
   // accordo basso che respira con le fasi
@@ -357,7 +353,7 @@
     g.gain.setValueAtTime(0, at);
     swells.forEach(([t, v]) => g.gain.linearRampToValueAtTime(v, at + t));
     g.gain.exponentialRampToValueAtTime(.0005, at + end);
-    lp.connect(g).connect(bus);
+    lp.connect(g).connect(loaderBus);
     [[110, 'sine', 1], [164.81, 'sine', .7], [220.5, 'triangle', .35], [329.6, 'sine', .18]].forEach(([f, type, v]) => {
       const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
       const og = ac.createGain(); og.gain.value = v;
@@ -365,7 +361,64 @@
       o.start(at); o.stop(at + end + .1);
     });
   };
-  const stopAudio = () => { if (ac) { const c = ac; ac = null; c.close().catch(() => {}); } };
+  // ferma solo i suoni del caricamento (il respiro di fondo continua)
+  const stopLoaderAudio = () => {
+    if (!ac || !loaderBus) return;
+    loaderBus.gain.cancelScheduledValues(ac.currentTime);
+    loaderBus.gain.setValueAtTime(loaderBus.gain.value, ac.currentTime);
+    loaderBus.gain.linearRampToValueAtTime(0, ac.currentTime + .4);
+  };
+
+  /* --- respiro di fondo: lento, continuo, si può togliere dal pulsante nella barra in alto --- */
+  const AMB_IN = 4, AMB_OUT = 5.2, AMB_REST = 1.4, AMB_VOL = .4;
+  const soundBtn = $('.nav__sound');
+  let amb = null, ambOn = false, ambTimer = null, nextT = 0;
+  const ambSchedule = (horizon) => {
+    if (!ac || !amb) return;
+    if (nextT < ac.currentTime + .1) nextT = ac.currentTime + .2;
+    const until = Math.max(ac.currentTime + 8, horizon || 0);
+    while (nextT < until) {
+      inhaleSound(nextT, AMB_IN, amb);
+      exhaleSound(nextT + AMB_IN + .2, AMB_OUT, amb);
+      nextT += AMB_IN + .2 + AMB_OUT + AMB_REST;
+    }
+  };
+  const setSoundUi = (on) => {
+    if (!soundBtn) return;
+    soundBtn.setAttribute('aria-pressed', String(on));
+    soundBtn.classList.toggle('is-on', on);
+    $('[data-sound-label]', soundBtn).textContent = on ? 'Respiro on' : 'Respiro off';
+  };
+  const ambientOn = (delay) => {
+    if (!ac && !audioInit()) return;
+    if (ac.state === 'suspended') ac.resume();
+    if (!amb) { amb = ac.createGain(); amb.gain.value = 0; amb.connect(bus); }
+    const now = ac.currentTime, startAt = now + (delay || 0);
+    amb.gain.cancelScheduledValues(now);
+    amb.gain.setValueAtTime(amb.gain.value, now);
+    amb.gain.setValueAtTime(amb.gain.value, startAt);
+    amb.gain.linearRampToValueAtTime(AMB_VOL, startAt + 2.5);
+    nextT = Math.max(nextT, startAt);
+    ambSchedule(startAt + 20); // i primi due cicli subito, poi si programma man mano
+    clearInterval(ambTimer); ambTimer = setInterval(() => ambSchedule(), 2000);
+    ambOn = true; setSoundUi(true);
+  };
+  const ambientOff = () => {
+    ambOn = false; setSoundUi(false);
+    clearInterval(ambTimer); ambTimer = null;
+    if (!ac || !amb) return;
+    const now = ac.currentTime;
+    amb.gain.cancelScheduledValues(now);
+    amb.gain.setValueAtTime(amb.gain.value, now);
+    amb.gain.linearRampToValueAtTime(0, now + .8);
+    setTimeout(() => { if (!ambOn && ac) ac.suspend(); }, 1000);
+  };
+  if (soundBtn) soundBtn.addEventListener('click', () => (ambOn ? ambientOff() : ambientOn(0)));
+  // scheda nascosta: pausa; di nuovo visibile: riprende
+  document.addEventListener('visibilitychange', () => {
+    if (!ac || !ambOn) return;
+    if (document.hidden) ac.suspend(); else ac.resume();
+  });
 
   /* --- regia --- */
   const finish = () => {
@@ -401,6 +454,7 @@
       inhaleSound(a + t3, IN2);
       exhaleSound(a + t4, OUT2 + 1.2);
       padSound(a, [[t1 + IN, .045], [t2 + OUT, .025], [t3 + IN2, .05], [t4 + 1, .03]], t4 + OUT2 + 2);
+      ambientOn(t4 + OUT2 + .8); // finito il respiro guidato, parte quello di fondo
     }
     main = gsap.timeline({ onComplete: finish });
     main.to('.loader__enter', { autoAlpha: 0, y: 10, duration: .4, ease: 'power2.in' }, 0)
@@ -434,7 +488,8 @@
   const skip = () => {
     if (main) main.kill();
     idle.kill();
-    stopAudio();
+    stopLoaderAudio();
+    if (ambOn) ambientOn(.6);
     gsap.timeline({ onComplete: finish })
       .to(['.loader__top', '.loader__count', '.loader__phase', '.loader__skip', '.loader__enter', '.loader__word', '.loader__ring'], { opacity: 0, duration: .3 }, 0)
       .to('.loader__fill', { scale: coverScale(), duration: .7, ease: 'expo.inOut' }, 0)
