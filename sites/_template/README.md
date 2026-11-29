@@ -30,7 +30,13 @@
 
 - **Generatore**: Higgsfield, modello **MAGI-2** (`magi_2`) salvo diversa indicazione:
 - **Scene video previste** (una riga per ciascuna):
+- **Piano sequenza**: ogni clip è un'unica ripresa continua, niente tagli né dissolvenze; le clip si concatenano.
+- **Generati da**: subagente `regista-video`; esito di `scripts/check-video.sh` per ogni clip nella tabella sotto.
 - **Nessun testo nei frame**: il testo sta in HTML sopra il video.
+
+| clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
+|---|---|---|---|---|---|---|
+
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
 ## Storyboard
@@ -41,7 +47,7 @@
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, nessun testo nei frame)
+- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
 - [ ] Scena Three.js narrativa con camera movement
 - [ ] Parallax multilivello (≥ 3 piani)
 - [ ] Morphing

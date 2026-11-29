@@ -28,12 +28,16 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `shared/vendor/`: Three.js, GSAP, ScrollTrigger, Lenis.
 - `shared/gsap/`: libreria di effetti GSAP pronti, fornita dal committente (in arrivo).
 - `sites/<slug>/_shared/`: copia generata di `shared/`, non modificarla a mano.
+- `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
+- `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 
 ## Regole fisse
 
 - Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.
+- Video sempre in **piano sequenza**: un'unica ripresa continua, niente tagli né dissolvenze tra una scena e l'altra.
+  Li genera il subagente `regista-video` (`.claude/agents/regista-video.md`); ogni clip passa `scripts/check-video.sh`.
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).
 - La call to action non è obbligatoria: la decide il concept nel README del progetto.
 - Nessun dato del brand inventato (prodotti, prezzi, premi, indirizzi, slogan): solo informazioni verificabili o fornite.

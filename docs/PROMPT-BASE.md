@@ -53,6 +53,13 @@ Esempi di direzione (solo per capire il metodo, il concept vero sta nel README d
 
 - **Generatore**: Higgsfield. **Modello di default: MAGI-2** (`magi_2`). Altri modelli solo se il progetto lo chiede
   o se MAGI-2 non rende (vedi `docs/BRIEF.md` §5).
+- **Piano sequenza**: ogni video è un'unica ripresa continua, senza tagli, dissolvenze, fade o cambi di scena.
+  Le trasformazioni avvengono fisicamente dentro la ripresa (il prodotto si scompone, cambia colore, si deforma),
+  mai sfumando un'immagine in un'altra: con lo scrub una sfumatura resta a metà come immagine fantasma.
+  Più clip dello stesso sito formano una catena continua (ognuna parte dall'ultimo fotogramma reale della precedente).
+  Le transizioni tra scene del sito si fanno in HTML/WebGL, non nel video.
+- **Agente dedicato**: i video li genera e li verifica il subagente `regista-video` (`.claude/agents/regista-video.md`),
+  con il controllo automatico `scripts/check-video.sh` più la revisione del contact sheet.
 - **Nessun testo nel video**: niente scritte, claim, numeri, loghi o watermark generati nei frame. Il testo
   del brand va sempre in HTML sopra il video, mai nel video. Se un frame generato contiene scritte, si scarta.
 - **Desktop e mobile vanno verificati entrambi**, non solo il desktop. Su mobile si controlla in particolare

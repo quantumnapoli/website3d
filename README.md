@@ -18,7 +18,8 @@ La prima collezione contiene 11 concept per brand di burger e panini, più una h
 - **GSAP 3 + ScrollTrigger**: timeline sincronizzate allo scroll.
 - **Lenis**: smooth scroll agganciato al ticker GSAP.
 - **Higgsfield**: immagini e video generati con AI, ottimizzati in `sites/<slug>/media/`.
-- **Higgsfield**, modello video di default **MAGI-2** (`magi_2`); nessun testo nei video generati.
+- **Higgsfield**, modello video di default **MAGI-2** (`magi_2`): video in **piano sequenza** (nessun taglio o dissolvenza)
+  e senza testo nei frame. Li genera il subagente `regista-video` (`.claude/agents/`).
 - HTML/CSS/JS statici, senza build: Netlify pubblica la cartella così com'è.
 
 ## Struttura
@@ -40,6 +41,7 @@ sites/
 scripts/
   sync-shared.mjs       copia shared/ in ogni sito e aggiorna il portfolio
   test-sites.mjs        test Playwright: WebGL, GSAP, ScrollTrigger, errori JS, media, screenshot
+  check-video.sh        controllo piano sequenza: tagli, dissolvenze, contact sheet, ultimo fotogramma
 sites.json              registro dei siti (nome, settore, concept, colori, URL Netlify)
 ```
 

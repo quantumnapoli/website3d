@@ -89,11 +89,17 @@ Flusso consigliato:
 1. Carica 1-3 foto ufficiali del prodotto simbolo da `raw/<slug>/ref/` con `media_upload`
    (oppure `media_import_url` con l'URL pubblico) e usale come `image_references`.
 2. Genera i keyframe con `gpt_image_2_6_flare` (stesso set, stessa luce: mantieni la continuità).
-3. Genera i video con `magi_2` usando i keyframe come `start_image` (+ `end_image` per le transizioni).
+3. Genera i video con `magi_2` usando i keyframe come `start_image` (+ `end_image` solo se è la stessa ripresa più avanti
+   nel tempo, mai un'altra scena). Verifica ogni render con `scripts/check-video.sh`.
 4. Scarica i risultati e ottimizzali: `scripts/process-media.sh <slug> <url> <nome> [larghezza]`
    (scarica in `raw/<slug>/`, scrive in `sites/<slug>/media/`).
 5. Obbligatori per il portfolio: `media/thumb.jpg` (4:5, ~900×1125) e `media/preview.mp4` (clip
    breve, il nome `preview` la riduce a 720px).
+
+**Piano sequenza obbligatorio**: ogni clip è un'unica ripresa continua (stesso set, stessa luce, camera in movimento
+continuo), senza tagli, dissolvenze, fade o cambi di scena. Le clip di un sito si concatenano: la successiva parte
+dall'ultimo fotogramma reale della precedente. I video si affidano al subagente **`regista-video`**
+(`.claude/agents/regista-video.md`) e ogni render passa `scripts/check-video.sh` + revisione del contact sheet.
 
 Nei prompt video: **nessun testo, scritta, claim, numero o logo nei frame** (il testo sta in HTML, sopra il video).
 Scarta i render che contengono scritte anche piccole.
