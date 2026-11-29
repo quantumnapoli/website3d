@@ -135,7 +135,7 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .hero__word--b { text-align: right; }
 .hero__figure {
   position: absolute; z-index: 2; margin: 0; left: 50%; bottom: 0; transform: translateX(-50%);
-  height: min(88svh, 980px); aspect-ratio: 978 / 1491;
+  height: min(88svh, 980px); aspect-ratio: 1133 / 1800;
 }
 .hero__person { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .hero::after {
@@ -372,9 +372,9 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
   .hero { min-height: 560px; }
   .hero__top { top: 74px; }
   .hero__rating { display: none; }
-  .hero__title { top: 116px; transform: none; font-size: 23.5vw; line-height: .82; }
-  .hero__figure { height: min(64svh, 620px); }
-  .hero::after { height: 40%; }
+  .hero__title { top: 138px; transform: none; font-size: 23.5vw; line-height: .82; }
+  .hero__figure { height: min(60svh, 600px); bottom: 118px; }
+  .hero::after { height: 46%; background: linear-gradient(180deg, rgba(14,15,16,0), var(--bg) 62%); }
   .hero__bottom { left: var(--gutter); right: var(--gutter); max-width: none; bottom: 22px; grid-template-columns: 1fr; gap: 16px; }
   .hero__lead { font-size: 16px; max-width: 30ch; }
   .hero__scroll { display: none; }
