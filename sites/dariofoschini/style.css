@@ -68,6 +68,24 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .btn--line i { background: var(--fg); color: var(--ink); }
 .btn--line:hover { border-color: var(--fg); }
 
+/* ---------- CARICAMENTO ---------- */
+.loader { position: fixed; inset: 0; z-index: 200; display: none; place-items: center; background: var(--bg); color: var(--fg); overflow: hidden; }
+.js .loader { display: grid; }
+.is-loading, .is-loading body { overflow: hidden; }
+.loader__top { position: absolute; top: 20px; left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; color: var(--muted); }
+.loader__top span:first-child { color: var(--fg); }
+.loader__breath { position: relative; width: min(46vw, 340px); aspect-ratio: 1; display: grid; place-items: center; }
+.loader__ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); }
+.loader__fill { position: absolute; inset: 0; border-radius: 50%; background: var(--ice); transform: scale(.18); }
+.loader__cue { position: relative; z-index: 1; height: 1.4em; width: 9em; text-align: center; color: #fff; mix-blend-mode: difference; }
+.loader__cue span { position: absolute; inset: 0; }
+.loader__out { opacity: 0; }
+.loader__count {
+  position: absolute; left: var(--gutter); bottom: 6px; margin: 0;
+  font-size: clamp(88px, 15vw, 240px); line-height: .8; letter-spacing: -.06em; font-weight: 500; font-variant-numeric: tabular-nums;
+}
+.loader__note { position: absolute; right: var(--gutter); bottom: 22px; color: var(--muted); }
+
 /* ---------- NAV ---------- */
 .nav {
   position: fixed; inset: 0 0 auto; z-index: 60; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;

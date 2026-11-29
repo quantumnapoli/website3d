@@ -104,6 +104,9 @@
 
   if (!hasGsap || reduce) {
     document.documentElement.classList.add('no-scrub');
+    document.documentElement.classList.remove('is-loading');
+    const ld = $('.loader');
+    if (ld) ld.remove();
     return;
   }
 
@@ -115,6 +118,7 @@
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
+    lenis.stop(); // fermo durante il caricamento
   }
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const id = a.getAttribute('href');
@@ -148,19 +152,33 @@
   // INTRO: le parole sparse si ricompongono in un paragrafo (docs/gsap/004)
   const introText = $('.intro__text');
   if (introText) {
-    introText.innerHTML = introText.textContent.trim().split(/\s+/).map((w) => `<span class="iw">${w}</span>`).join(' ');
+    introText.innerHTML = introText.textContent.trim().split(/\s+/).map((w) => '<span class="iw">' + w + '</span>').join(' ');
     const words = $$('.iw', introText);
-    ScrollTrigger.create({ trigger: '.intro', start: 'top top', end: () => '+=' + window.innerHeight * 1.3, pin: '.intro__pin', invalidateOnRefresh: true });
-    const lines = [];
-    let last = null;
-    words.forEach((w) => { if (w.offsetTop !== last) { lines.push([]); last = w.offsetTop; } lines[lines.length - 1].push(w); });
-    lines.forEach((line, i) => {
-      const dir = i % 2 ? 1 : -1;
-      gsap.fromTo(line, { x: () => dir * window.innerWidth * gsap.utils.random(.25, .6), opacity: .15 }, {
-        x: 0, opacity: 1, stagger: .12, ease: 'power1.inOut',
-        scrollTrigger: { trigger: '.intro', start: 'top 60%', end: () => 'top+=' + window.innerHeight * .9 + ' top', scrub: true, invalidateOnRefresh: true }
+    // il pin nasce subito (serve all'ordine delle sezioni sotto); le parole partono solo a font caricato
+    const introPin = ScrollTrigger.create({ trigger: '.intro', start: 'top top', end: () => '+=' + window.innerHeight * 1.3, pin: '.intro__pin', invalidateOnRefresh: true });
+    gsap.set(introText, { autoAlpha: 0 });
+    const spread = [.42, .3, .5, .36, .46, .28, .4]; // scostamenti fissi: niente nuovi valori casuali a ogni refresh
+    let built = null;
+    const build = () => {
+      if (built) { built.scrollTrigger.kill(); built.kill(); gsap.set(words, { clearProps: 'x,opacity' }); }
+      // righe calcolate sul font definitivo
+      const lines = [];
+      let last = null;
+      words.forEach((w) => { if (w.offsetTop !== last) { lines.push([]); last = w.offsetTop; } lines[lines.length - 1].push(w); });
+      built = gsap.timeline({
+        scrollTrigger: { trigger: '.intro', start: 'top 75%', end: () => introPin.start + window.innerHeight * .9, scrub: .6, invalidateOnRefresh: true }
       });
-    });
+      lines.forEach((line, i) => {
+        const dir = i % 2 ? 1 : -1;
+        built.fromTo(line,
+          { x: () => dir * window.innerWidth * spread[i % spread.length], opacity: .12 },
+          { x: 0, opacity: 1, stagger: .08, ease: 'power2.out', duration: 1 }, 0);
+      });
+      gsap.set(introText, { autoAlpha: 1 });
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); ScrollTrigger.refresh(); });
+    let rw = window.innerWidth;
+    window.addEventListener('resize', () => { if (window.innerWidth !== rw) { rw = window.innerWidth; build(); } });
   }
 
   // METODO: tre pannelli che si inclinano in 3D mentre il successivo sale (docs/gsap/031)
@@ -223,12 +241,68 @@
   const wordB = $('.hero__word--b');
   const lettersA = splitLetters(wordA);
   const lettersB = splitLetters(wordB);
-  gsap.set([wordA, wordB], { overflow: 'hidden' });
-  gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .from('.hero__light', { opacity: 0, duration: 2 }, 0)
-    .from([lettersA, lettersB], { yPercent: 110, duration: 1.4, stagger: .035 }, .1)
-    .from('.hero__person', { yPercent: 14, opacity: 0, duration: 1.6 }, .35)
-    .from(['.hero__top > *', '.hero__bottom > *', '.hero__scroll'], { y: 20, opacity: 0, duration: 1, stagger: .08 }, .8);
+  const heroUi = ['.hero__top > *', '.hero__bottom > *', '.hero__scroll'];
+
+  // stato iniziale, prima che il caricamento si apra: niente lampi di contenuto
+  gsap.set([wordA, wordB], { overflow: 'hidden', perspective: 900 });
+  gsap.set([lettersA, lettersB], { yPercent: 115, rotationX: -88, transformOrigin: '50% 100% -0.3em', opacity: 0 });
+  gsap.set('.hero__person', { opacity: 0, yPercent: 12, scale: 1.05, transformOrigin: '50% 100%' });
+  gsap.set(heroUi, { y: 24, opacity: 0 });
+  gsap.set('.hero__light', { opacity: 0 });
+
+  // Entrata della hero: le lettere salgono ruotando in 3D dal centro e si stringono come un'espirazione,
+  // poi Dario emerge dal basso davanti alla scritta
+  const playIntro = () => {
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.to('.hero__light', { opacity: 1, duration: 2.4, ease: 'power2.out' }, 0)
+      .to(lettersA, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.6, stagger: { each: .06, from: 'center' } }, .05)
+      .to(lettersB, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.6, stagger: { each: .05, from: 'center' } }, .2)
+      .fromTo([wordA, wordB], { letterSpacing: '.12em' }, { letterSpacing: '-.065em', duration: 2.4, ease: 'expo.inOut' }, 0)
+      .to('.hero__person', { opacity: 1, yPercent: 0, scale: 1, duration: 1.8 }, .7)
+      .to(heroUi, { y: 0, opacity: 1, duration: 1.1, stagger: .07 }, 1.3);
+    return tl;
+  };
+
+  // CARICAMENTO: un respiro mentre arrivano font e ritratto, poi il cerchio riempie lo schermo e si apre
+  const loader = $('.loader');
+  const countEl = $('[data-count]');
+  const person = $('.hero__person');
+  const waitImg = (img) => (img.complete ? Promise.resolve() : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); }));
+  const tasks = [document.fonts ? document.fonts.ready : Promise.resolve(), waitImg(person), new Promise((r) => setTimeout(r, 1800))];
+  const prog = { v: 0, target: 0 };
+  tasks.forEach((t) => Promise.resolve(t).then(() => { prog.target += 1 / tasks.length; }));
+  const breathing = gsap.timeline({ repeat: -1, yoyo: true, defaults: { duration: 1.6, ease: 'sine.inOut' } })
+    .to('.loader__fill', { scale: .62 }, 0)
+    .to('.loader__ring', { scale: .94 }, 0)
+    .to('.loader__in', { opacity: 0, duration: .4 }, 1.2)
+    .to('.loader__out', { opacity: 1, duration: .4 }, 1.2);
+  const counting = () => {
+    prog.v += (prog.target - prog.v) * .08;
+    countEl.textContent = String(Math.min(100, Math.round(prog.v * 100))).padStart(3, '0');
+  };
+  gsap.ticker.add(counting);
+  const ready = Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 6000))]);
+  ready.then(() => {
+    prog.target = 1;
+    gsap.delayedCall(.45, () => {
+      gsap.ticker.remove(counting);
+      countEl.textContent = '100';
+      breathing.pause();
+      const cover = Math.hypot(window.innerWidth, window.innerHeight) / ($('.loader__fill').offsetWidth || 1) * 1.1;
+      gsap.timeline({
+        onComplete: () => {
+          loader.remove();
+          document.documentElement.classList.remove('is-loading');
+          if (lenis) lenis.start();
+          ScrollTrigger.refresh();
+        }
+      })
+        .to(['.loader__top', '.loader__count', '.loader__note', '.loader__cue', '.loader__ring'], { opacity: 0, y: -16, duration: .5, ease: 'power2.in', stagger: .04 }, 0)
+        .to('.loader__fill', { scale: cover, duration: .9, ease: 'expo.inOut' }, .05)
+        .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: .9, ease: 'expo.inOut' }, .7)
+        .add(playIntro(), .85);
+    });
+  });
 
   const heroST = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to(wordA, { xPercent: -18, ease: 'none', scrollTrigger: heroST });
