@@ -176,8 +176,8 @@ export default function Hero() {
         <div className="intro">
           <p className="eyebrow">Sala I · Ingresso</p>
           <h1 id="h-ingresso" className="display">
-            <span className="hw"><span>L’arte</span></span>{' '}<span className="hw"><span>del</span></span>{' '}<span className="hw"><span>caffè</span></span>
-            <span className="sub">Più di un caffè, un’opera d’arte.</span>
+            <span className="ttl"><span className="hw"><span>L’arte</span></span>{' '}<span className="hw"><span>del</span></span>{' '}<span className="hw"><span>caffè</span></span></span>
+            <span className="sub"><span>Più di un caffè,</span>{' '}<span>un’opera d’arte.</span></span>
           </h1>
           <p>Caffè OPERA, torrefazione artigianale. Una galleria in otto sale: scorri per entrare nell’opera.</p>
         </div>

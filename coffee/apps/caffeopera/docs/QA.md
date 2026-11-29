@@ -79,3 +79,42 @@ sequenza ferma sulla scultura, sala III impilata con luci accese).
 | Esperienza mobile | 8,5 | sequenza 9:16, layout dedicato, pianta a tutto schermo; la barra flottante a 84 px dal fondo (vincolo badge) è un compromesso |
 | Prestazioni | 8,5 | LCP/CLS ottimi ovunque; TBT mobile remoto variabile |
 | Completezza commerciale | 9 | shop, 23 schede prodotto collegate, 11 sistemi, spedizione/promo, WhatsApp/telefono/email, invito rivenditori |
+
+
+## Loading e ingresso (30/11/2026) — esiti reali
+Deploy: `6b0c6b16a05e20f353f1d8bf` su https://caffeopera-coffee-concept.netlify.app.
+
+`test.mjs --only=caffeopera --remote`:
+```
+PASS  caffeopera  https://caffeopera-coffee-concept.netlify.app
+   desktop: sezioni 9 · trigger 15 · seq [{"state":"ready","frame":0,"variant":"desktop"}] · stati frame 4 · link 79 · loading 3.6s · CLS 0.0011
+   mobile: sezioni 9 · trigger 15 · seq [{"state":"ready","frame":0,"variant":"mobile"}] · stati frame 4 · link 79 · loading 3.5s · CLS 0.0021
+```
+Locale (build pubblicata): desktop loading 3,5 s CLS 0,0012; mobile loading 3,5 s CLS 0,0031. Reduced-motion: `done` a ~1,2 s, nessun overlay/inert, h1 visibile.
+JS disattivato: overlay nascosto dal `<noscript>` (primo figlio del body, nessun `<head>` nel layout), pagina leggibile. Deep link `#manifesto`: `done` a ~0,8 s.
+
+Lighthouse (`lh.mjs`, ripetuto; il TBT remoto varia con il carico della macchina condivisa):
+| Contesto | Perf | LCP | CLS | TBT | A11y |
+|---|---|---|---|---|---|
+| Remoto mobile (3 run) | 85 / 79 / 85 | 1,03 / 0,95 / 1,0 s | 0,004–0,005 | 453 / 710 / 512 ms | 100 |
+| Remoto desktop | 100 | 0,53 s | 0,003 | 4 ms | 100 |
+| Locale mobile | 94 | 1,2 s | 0,003 | 186 ms | 100 |
+| Locale desktop | 97 | 1,15 s | 0,002 | 2 ms | 100 |
+`a11y.mjs`: axe WCAG 2.2 AA **0 violazioni**, Tab 77 elementi. `inp.mjs`: **INP stimato 64 ms** (6 interazioni, CPU 4×).
+Il TBT locale mobile è salito da 103–124 a 186 ms (idratazione del loading); resta sotto 200 ms. Il TBT remoto era già variabile (254–834 ms) prima del loading.
+LCP mobile invariato (~1 s): il titolo della hero è nell'HTML iniziale e viene nascosto da GSAP solo dopo il primo paint.
+
+Verifica visiva con `intro-shots.mjs`: desktop, `--mobile` (390×844), `--throttle` (1,6 Mbit/s), locale e `--remote`; fogli in
+`.test-output/coffee/intro/caffeopera*/foglio.jpg`. Rete lenta: SSR mostra pianta e goccia ferme finché arriva il JS (~4,5 s), poi progresso reale e uscita; `done` a 6,8 s locale, 4,4 s remoto.
+Problemi trovati e corretti: classe `.pre` già usata da Collezione (rinominata `.opera-pre`); goccia sotto la pianta (z-order); pianta che non atterrava (il test `offsetParent` è null per gli elementi fixed);
+filo del loading visibile sulla hero (ora risale); fili dell'opera su mobile attraversavano il titolo (nascosti); **viewport di layout mobile 404 px** (già presente prima, rilevato dal nuovo controllo di
+`test.mjs`): ombra a pavimento delle colonne (`.materia`) e legenda della Family Box sporgevano dallo schermo → `overflow-x: clip` su `.materia, .family`, rapporti «62/38» ridotti su mobile.
+Non verificato: fps su dispositivi fisici; Safari/Firefox (solo Chromium).
+
+### Layout shift intermittente al primo paint (corretto, deploy `6b0c703aaf7b64b33bd28edd`)
+**Sintomo** (`scripts/cls.mjs`, sito pubblicato, desktop): 1 giro su 8 con CLS 0,079 a ~340 ms: `SPAN.hw` «caffè» passava da (56,286) a (424,167), `SPAN.sub` da 585×106 a 564×66, `P` saliva di ~170 px.
+**Causa**: il markup SSR del titolo era identico prima e dopo l'idratazione, ma il testo andava a capo in modo diverso tra il font di ripiego (se Instrument Serif non è ancora pronto al primo paint) e il font vero (swap
+`display: swap`): con il ripiego più largo «caffè» finiva sulla seconda riga e il sottotitolo (`max-width: 11.5em`) su tre righe; a font caricato tutto risaliva su una riga/due righe. Dipende dalla gara tra primo paint e font, perciò intermittente.
+**Correzione**: righe fisse, indipendenti dal font. Il titolo è in un `<span class="ttl">` con `white-space: nowrap` (una riga), il sottotitolo è composto da due `<span>` a blocco `nowrap` («Più di un caffè,» / «un'opera d'arte.») senza `max-width`.
+Il numero di righe (e quindi l'altezza) non cambia più allo swap: il solo effetto è una variazione orizzontale della larghezza del testo, che non sposta altri elementi. Markup SSR e client identici, nessun cambio di display/width al mount.
+**Prova** (`cls.mjs`): sito pubblicato desktop 16 giri → CLS massimo **0,0016**; mobile 16 giri → massimo **0,0049**; locale 12 giri desktop 0,0012, mobile 0,0049. `test.mjs --remote` PASS (desktop CLS 0,0009, mobile 0,0021).

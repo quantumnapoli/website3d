@@ -66,3 +66,16 @@ Solo frecce tipografiche (↗ esterno, → telefono/mail, ← Lab) nel serif; qu
 Sequenza verticale 9:16 dedicata (720×1280), cornice dell'opera ridisegnata (larga, sotto il titolo), sala III a pannelli verticali
 100vw, catalogo a 2 colonne con filtri a scorrimento orizzontale, target ≥ 44 px. `prefers-reduced-motion`: nessun pin, sequenza ferma
 sul fotogramma della scultura, sala III impilata con luci accese, tutto il testo visibile.
+
+## Loading e ingresso: token di movimento
+| Elemento | Valori |
+|---|---|
+| Superfici | parete `--wall`; cono di luce `rgba(255,254,250)` (opacità 0,3 → 1 con `--pre`); alone della porta `--bronze-light` a 4 bande (alfa 0,9 / 0,32 / 0,15 / 0,07) |
+| Pianta | stessa geometria di `PLAN` (`lib/data.ts`), scala `--K` 3,2 (mobile 2,25); sala accesa = `--bronze-light` 50 %, sala in accensione = `--bronze`; ritmo `--pre × 8,4` |
+| Didascalia | numero di sala Instrument Serif corsivo `--bronze-ink` 22 px; nome 28–40 px; riga «Allestimento» Barlow 11 px maiuscolo 0,2em `--muted`; scorrimento 0,5 s `--ease-gallery` |
+| Goccia | gradiente `#8a5f36 → #3b2a1c → #191512`, lunghezza ~100 px, `scale` guidata da `--pre`; caduta 0,46 s `power2.in`; schiacciamento 0,09 s; cerchio d'acqua ellittico 0,95 s `power2.out` |
+| Porta | fenditura 0,4 s `expo.out` (altezza) + battente 0,42 s `power2.inOut`; crescita 0,95 s `expo.inOut`; clip-path `polygon(evenodd)` |
+| Volo della pianta | 0,95 s `expo.inOut`, transform-origin 0 0 |
+| Ingresso hero | stage 0,86 → 1 in 0,95 s `expo.inOut`; velo faretto 1,9 s `power1.inOut`; parole titolo 1,05 s `power4.out` stagger 0,09; didascalia a parete clip-path 1 s `power2.inOut`; header 0,9 s `power3.out` |
+| Fili dell'opera | 1 px `--ink` 50 %, solo desktop; l'opera scende di 38 px in 1,3 s `power3.out` |
+Vincolo: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (fill-opacity via `--pre`); mai width/height/top/left.

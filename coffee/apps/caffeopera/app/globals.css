@@ -621,6 +621,10 @@ main section, main [data-room] { position: relative; }
    Parole del titolo in maschera, fili da cui «pende» l'opera, velo di luce del faretto. */
 .hero h1 .hw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.1em 0.04em 0.12em; margin: -0.1em -0.04em -0.12em; }
 .hero h1 .hw > span { display: inline-block; }
+/* righe fisse: il titolo e il sottotitolo non vanno a capo in modo diverso tra font di ripiego e Instrument Serif (niente reflow allo swap del font → CLS) */
+.hero h1 .ttl { display: block; white-space: nowrap; }
+.hero h1 .sub { max-width: none; }
+.hero h1 .sub > span { display: block; white-space: nowrap; }
 .hero .wire { position: absolute; z-index: 1; top: 0; width: 1px; height: 27%; background: rgba(25, 21, 18, 0.5); opacity: 0; pointer-events: none; }
 .hero .wire.w1 { left: 54%; }
 .hero .wire.w2 { left: 86%; }

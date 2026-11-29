@@ -39,3 +39,31 @@ Unico sito con navigazione a pianta, sala orizzontale buia con piedistalli, inst
 ## Regole di autenticità applicate
 Solo dati del sito ufficiale (vedi `RESEARCH.md`); ogni visual generato con IA ha la dicitura CGI; le foto di prodotto ufficiali sono
 indicate come tali; nessun form, nessun pagamento, tutti i CTA portano allo shop/contatti ufficiali; concept-note nel footer.
+
+## Loading e ingresso («Ingresso in galleria»)
+**Idea.** Prima di entrare in una galleria si attraversa l'atrio: parete bianca, luce da faretto, la pianta delle sale. Il loading è quell'atrio. Al centro la
+**pianta delle otto sale** (la stessa della navigazione, in scala 3,2×): una sala alla volta si accende in ambra con il progresso reale (`--pre`), mentre una
+**didascalia museale** scorre da «Sala I · Scultura liquida» a «Sala VIII · Uscita» («Allestimento · 3 / 8») e dal faretto, in alto, pende una **goccia di
+espresso** che si forma (si allunga e si assottiglia al collo) lungo un filo. Solo testi reali del brand: nomi delle sale come nella pianta, «Caffè OPERA · The Art of
+Coffee». Nessun anno, sede o storia.
+
+**Tempi.** `min` 1500 ms; senza ostacoli di rete `reveal` a ~2,5 s e `done` a ~3,5 s (misurato 3,5–3,6 s). Con rete lenta (1,6 Mbit/s, 150 ms) il kit aspetta il vero
+caricamento: `done` a ~6,8 s locale / 4,4 s remoto. L'uscita dura ~1,9 s.
+
+**Uscita: portale/varco (dolly-in).** A caricamento concluso la didascalia si congeda e torna a «Sala I · Ingresso» (il giro si chiude dove comincia), il filo
+risale, la **goccia si stacca, cade al centro e si schiaccia** (cerchio d'acqua piatto, come sul pavimento) e nel punto d'impatto la parete si **fende**: una
+fenditura di luce che diventa **rettangolo-porta** (cornice bronzo chiaro e alone sulla parete). Dopo un respiro la porta **cresce fino a tutto schermo** (expo.inOut,
+~1 s) mentre la hero, vista attraverso, si avvicina (scala 0,86 → 1): è il dolly-in. La parete è un solo `clip-path: polygon(evenodd)` con un «buco» che si allarga
+(niente width/height: regola CLS). In parallelo **la pianta vola** in basso a sinistra e atterra esattamente sulla vera pianta di navigazione (FLIP con transform);
+su mobile, dove la pianta non c'è, svanisce e la barra Pianta/Shop entra dal basso. È diverso dal varco in clip-path tra le sale (lì un inset sull'immagine del
+corridoio, sala buia oltre la porta): qui è l'ingresso del sito, parete su parete, con cornice e luce che «fuoriesce» dalla porta.
+
+**Ingresso nella hero** (parte da `onReveal`, 2,1 s): vista dalla porta la sala è in penombra e l'opera, appesa a **due fili**, è l'unica illuminata dal **faretto**
+(velo radiale); poi la sala si accende (velo → 0), il quadro scende lungo i fili, il titolo «L'arte del caffè» sale parola per parola in maschera, poi sottotitolo
+e testo; la **didascalia a parete** («Scultura liquida · Espresso in sospensione, 2026») si scrive da sinistra con un clip-path; l'header scende, la pianta
+compare (arrivata dal loading) e «Scorri» chiude. Stati iniziali impostati con GSAP (senza JS la pagina è leggibile), solo transform/opacity/clip-path, senza toccare
+`--it/--ir/--ib/--il` né `lens` dello scrub della hero. Nella hero non esistevano animazioni d'ingresso da spostare: l'unica cosa simile era la dissolvenza del
+poster (`data-hidden`), lasciata com'è. Reduced-motion e deep link: solo dissolvenza ≤ 0,4 s e hero subito visibile.
+
+**Perché è del brand.** È la metafora del sito (galleria d'arte) portata al primo secondo: pianta, didascalia, faretto, goccia = «scultura liquida», porta = ingresso
+nella sala I. Lento, solenne, spazio negativo, Instrument Serif su bianco muro, bronzo del logo come unico accento.

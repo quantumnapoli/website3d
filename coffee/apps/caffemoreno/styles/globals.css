@@ -460,7 +460,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   display: grid; font-family: var(--f-display); font-size: min(34vw, 58svh); line-height: 1;
   letter-spacing: -0.005em; white-space: nowrap; user-select: none;
 }
-.pre__w { grid-area: 1 / 1; display: block; }
+.pre__w { grid-area: 1 / 1; display: block; will-change: transform; } /* strato proprio: il testo resta in cache, cambia solo la maschera */
 .pre__w--line { color: transparent; -webkit-text-stroke: 2px rgba(243, 239, 232, 0.55); }
 .pre__w--crema { color: var(--crema); clip-path: polygon(0 calc(var(--y) + var(--t)), 100% calc(var(--y) - var(--t)), 100% 100%, 0 100%); }
 .pre__w--red { color: var(--red); clip-path: polygon(0 calc(var(--y) + var(--t) + 6%), 100% calc(var(--y) - var(--t) + 6%), 100% 100%, 0 100%); }
