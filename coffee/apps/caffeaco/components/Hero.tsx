@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '@lab/kit/motion';
+import { defer } from './sched';
 import { BEATS, BLENDS } from './data';
 
 const SEQ_END = 0.84; // quota del pin in cui finisce la sequenza: poi entra il compositing dei packshot ufficiali
@@ -18,9 +19,10 @@ export default function Hero() {
     if (reduced) {
       el.classList.add('is-static');
       seq.current?.setProgress(0.02);
-      return;
+      return defer(1, () => {});
     }
-    const ctx = gsap.context(() => {
+    let ctx: gsap.Context | null = null;
+    const cancel = defer(1, () => { ctx = gsap.context(() => {
       const beats = gsap.utils.toArray<HTMLElement>('.beat');
       const ticks = gsap.utils.toArray<HTMLElement>('.hero__tick');
       const tl = gsap.timeline({
@@ -62,8 +64,8 @@ export default function Hero() {
       tl.fromTo('.hero__veil', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, SEQ_END - 0.04);
       tl.fromTo('.hero__pack', { yPercent: 70, autoAlpha: 0, rotate: (i) => [-6, 0, 6][i] }, { yPercent: 0, autoAlpha: 1, rotate: (i) => [-4, 0, 4][i], stagger: 0.025, duration: 0.11 }, SEQ_END - 0.02);
       tl.fromTo('.hero__arrival', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.08 }, SEQ_END + 0.05);
-    }, el);
-    return () => ctx.revert();
+    }, el); });
+    return () => { cancel(); ctx?.revert(); };
   }, []);
 
   return (

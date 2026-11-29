@@ -1,62 +1,13 @@
-'use client';
-import { useEffect, useRef } from 'react';
-import { initMotion, gsap } from '@lab/kit/motion';
 import { NUMBERS, PHASES, CERTS, url } from '@/lib/content';
-import { whenEngaged } from '@/lib/engage';
+import { FactoryMotion } from './Motion';
 
 const fmt = (v: number, target: number) =>
   target % 1 ? v.toFixed(1).replace('.', ',') : Math.round(v).toLocaleString('it-IT');
 
 export default function Factory() {
-  const root = useRef<HTMLElement>(null);
-
-  useEffect(() => whenEngaged(() => {
-    initMotion();
-    const el = root.current!;
-    const q = gsap.utils.selector(el);
-    const mm = gsap.matchMedia();
-    mm.add({ motion: '(prefers-reduced-motion: no-preference)', small: '(max-width: 767px)' }, (ctx) => {
-      const { motion, small } = ctx.conditions as { motion: boolean; small: boolean };
-      if (!motion) return;
-      // PASSAGGIO NATURA → STABILIMENTO: la foglia si chiude in una fessura di luce, si apre l'acciaio
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: q('.shift')[0], start: 'top top', end: small ? '+=170%' : '+=230%', pin: true, scrub: 0.5 },
-      });
-      tl.to(q('.shift-nature'), { clipPath: 'inset(49.6% 0% 49.6% 0%)', duration: 0.42, ease: 'power2.inOut' }, 0.08)
-        .to(q('.shift-nature img'), { scale: 1.18, duration: 0.5 }, 0)
-        .to(q('.shift-copy-a'), { autoAlpha: 0, y: -40, duration: 0.15 }, 0.12)
-        .fromTo(q('.seam'), { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.16, ease: 'power2.out' }, 0.34)
-        .to(q('.seam'), { opacity: 0, scaleY: 0.2, duration: 0.12 }, 0.6)
-        .fromTo(q('.shift-steel'), { clipPath: 'inset(49.6% 0% 49.6% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.34, ease: 'steps(12)' }, 0.5)
-        .fromTo(q('.shift-steel img'), { scale: 1.25, filter: 'grayscale(1) contrast(1.15) brightness(0.8)' }, { scale: 1, filter: 'grayscale(0.35) contrast(1.05) brightness(0.9)', duration: 0.5 }, 0.5)
-        .fromTo(q('.shift-copy-b'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.14, ease: 'power2.out' }, 0.76)
-        .fromTo(q('.scanline'), { yPercent: -100 }, { yPercent: 900, duration: 0.3 }, 0.55)
-        .set({}, {}, 1);
-      // da qui in poi il movimento diventa meccanico: contatori lineari, wipe a scatti
-      q<HTMLElement>('.num-v').forEach((n) => {
-        const target = Number(n.dataset.v);
-        const o = { v: 0 };
-        gsap.to(o, {
-          v: target, duration: 1.4, ease: 'steps(28)',
-          scrollTrigger: { trigger: n, start: 'top 85%', once: true },
-          onUpdate: () => { n.textContent = fmt(o.v, target); },
-          onComplete: () => { n.textContent = fmt(target, target); },
-        });
-      });
-      gsap.fromTo(q('.num'), { '--rule': 0 }, { '--rule': 1, duration: 0.9, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: q('.numbers')[0], start: 'top 80%' } });
-      q<HTMLElement>('.phase').forEach((p, i) => {
-        gsap.fromTo(p.querySelector('.phase-img'), { clipPath: 'inset(0% 100% 0% 0%)' }, {
-          clipPath: 'inset(0% 0% 0% 0%)', ease: 'steps(10)', duration: 0.8, delay: small ? 0 : i * 0.08,
-          scrollTrigger: { trigger: p, start: 'top 85%' },
-        });
-      });
-    });
-    return () => mm.revert();
-  }), []);
-
   return (
-    <section id="tostatura" ref={root} className="factory" aria-labelledby="factory-title">
+    <section id="tostatura" className="factory" aria-labelledby="factory-title">
+      <FactoryMotion />
       <div className="shift">
         <div className="shift-steel">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -119,7 +119,7 @@ export default function Logbook() {
     if (prefersReducedMotion()) {
       el.classList.add('is-static');
       draw.style.strokeDashoffset = '0';
-      return;
+      return defer(2, () => {});
     }
 
     const len = () => draw.getTotalLength();

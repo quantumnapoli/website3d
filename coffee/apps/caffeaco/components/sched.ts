@@ -2,7 +2,7 @@
 // Le sezioni si idratano separatamente (Suspense) e ognuna crea i propri ScrollTrigger in un task a sé:
 // niente long task unico. L'ordine è garantito dall'alto verso il basso (i pin a monte devono esistere
 // quando nascono i trigger a valle): un task parte solo quando sono partiti tutti quelli prima di lui.
-const ORDER = [2, 3, 4, 5, 6, 9];
+const ORDER = [1, 2, 3, 4, 5, 6, 9];
 type Task = { order: number; run: () => void; cancelled: boolean };
 const tasks: Task[] = [];
 let cursor = 0;

@@ -9,7 +9,7 @@ export default function Roastery() {
 
   useEffect(() => {
     const el = root.current!;
-    if (prefersReducedMotion()) { el.classList.add('is-static'); return; }
+    if (prefersReducedMotion()) { el.classList.add('is-static'); return defer(3, () => {}); }
     let ctx: gsap.Context | null = null;
     const cancel = defer(3, () => { ctx = gsap.context(() => {
       const mm = gsap.matchMedia();

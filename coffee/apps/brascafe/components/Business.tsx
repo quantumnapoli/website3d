@@ -1,8 +1,5 @@
-'use client';
-import { useEffect, useRef } from 'react';
-import { initMotion, gsap } from '@lab/kit/motion';
 import { url } from '@/lib/content';
-import { whenEngaged } from '@/lib/engage';
+import { BizMotion } from './Motion';
 
 const OFFICE = [
   { t: 'Compatibilità totale', d: 'Nespresso®, A Modo Mio®, Espresso Point® ed ESE*: si parte dalla macchina che hai già.' },
@@ -19,27 +16,9 @@ const STEPS = [
 const BAR = ['Fornitura ricorrente e prezzo bloccato', 'Macchina professionale in comodato', 'Formazione al banco', 'Assistenza tecnica', 'Campionatura gratuita'];
 
 export default function Business() {
-  const root = useRef<HTMLElement>(null);
-  useEffect(() => whenEngaged(() => {
-    initMotion();
-    const el = root.current!;
-    const q = gsap.utils.selector(el);
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(q('.biz-photo'), { clipPath: 'inset(30% 22% 30% 22% round 50% 50% 50% 50%)' }, {
-        clipPath: 'inset(0% 0% 0% 0% round 46% 46% 24px 24px)', ease: 'sine.inOut',
-        scrollTrigger: { trigger: q('.biz-photo')[0], start: 'top 90%', end: 'top 25%', scrub: 0.8 },
-      });
-      gsap.fromTo(q('.biz-photo img'), { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: q('.biz-photo')[0], start: 'top bottom', end: 'bottom top', scrub: true } });
-      gsap.fromTo(q('.steps-stem i'), { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: q('.steps')[0], start: 'top 80%', end: 'bottom 60%', scrub: 0.6 } });
-      gsap.fromTo(q('.step'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.12, duration: 0.8, ease: 'power2.out', scrollTrigger: { trigger: q('.steps')[0], start: 'top 80%' } });
-      gsap.fromTo(q('.offer li'), { autoAlpha: 0, x: -20 }, { autoAlpha: 1, x: 0, stagger: 0.08, duration: 0.7, ease: 'power2.out', scrollTrigger: { trigger: q('.offer')[0], start: 'top 82%' } });
-    });
-    return () => mm.revert();
-  }), []);
-
   return (
-    <section id="brascafe" ref={root} className="biz" aria-labelledby="biz-title">
+    <section id="brascafe" className="biz" aria-labelledby="biz-title">
+      <BizMotion />
       <div className="biz-grid">
         <figure className="biz-photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}

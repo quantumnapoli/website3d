@@ -1,8 +1,5 @@
-'use client';
-import { useEffect, useRef } from 'react';
-import { initMotion, gsap } from '@lab/kit/motion';
 import { url } from '@/lib/content';
-import { whenEngaged } from '@/lib/engage';
+import { PlMotion } from './Motion';
 
 const FORMATS = [
   { t: 'Caffè in grani', d: 'Per il banco o per lo scaffale, in busta con valvola.', icon: 'M20 6c8 0 12 7 12 14s-4 14-12 14S8 27 8 20 12 6 20 6zM20 8c-3 6-3 18 0 24' },
@@ -13,25 +10,9 @@ const FORMATS = [
 const STEPS = ['Ci sentiamo: formati e volumi stimati', 'Consulenza: miscela, formati, packaging, minimi e tempi', 'Campionatura gratuita del prodotto a marchio tuo', 'Fornitura attiva: produzione e consegna'];
 
 export default function PrivateLabel() {
-  const root = useRef<HTMLElement>(null);
-  useEffect(() => whenEngaged(() => {
-    initMotion();
-    const el = root.current!;
-    const q = gsap.utils.selector(el);
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(q('.pl-photo'), { clipPath: 'ellipse(20% 30% at 70% 50%)' }, {
-        clipPath: 'ellipse(95% 95% at 50% 50%)', ease: 'sine.inOut',
-        scrollTrigger: { trigger: el, start: 'top 75%', end: 'top 10%', scrub: 0.8 },
-      });
-      gsap.fromTo(q('.fmt'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.8, ease: 'power2.out', scrollTrigger: { trigger: q('.formats')[0], start: 'top 85%' } });
-      gsap.fromTo(q('.fmt path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, stagger: 0.1, duration: 1.4, ease: 'sine.inOut', scrollTrigger: { trigger: q('.formats')[0], start: 'top 85%' } });
-    });
-    return () => mm.revert();
-  }), []);
-
   return (
-    <section id="private-label" ref={root} className="pl" aria-labelledby="pl-title">
+    <section id="private-label" className="pl" aria-labelledby="pl-title">
+      <PlMotion />
       <figure className="pl-photo">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/media/private-label.webp" alt="Confezionamento del caffè nello stabilimento, foto ufficiale" width={1400} height={1120} loading="lazy" decoding="async" />

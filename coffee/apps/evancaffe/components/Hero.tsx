@@ -19,6 +19,19 @@ export default function Hero() {
   const root = useRef<HTMLElement>(null);
   const seq = useRef<SequenceHandle>(null);
   const [ready, setReady] = useState(false);
+  const lastP = useRef(0);
+  // la sequenza (7–8 MB di fotogrammi) parte dopo idratazione e LCP: prima il poster, poi i fotogrammi
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    let done = false;
+    const arm = () => { if (!done) { done = true; setArmed(true); } };
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    const t = window.setTimeout(arm, 1400);
+    const id = w.requestIdleCallback ? w.requestIdleCallback(arm, { timeout: 1400 }) : 0;
+    window.addEventListener('scroll', arm, { once: true, passive: true });
+    window.addEventListener('pointerdown', arm, { once: true });
+    return () => { done = true; window.clearTimeout(t); if (id && 'cancelIdleCallback' in window) (window as Window & { cancelIdleCallback: (n: number) => void }).cancelIdleCallback(id); window.removeEventListener('scroll', arm); window.removeEventListener('pointerdown', arm); };
+  }, []);
 
   useEffect(() => {
     initMotion();
@@ -33,6 +46,7 @@ export default function Hero() {
     const frames = () => seq.current?.get()?.frameCount || 180;
 
     const paint = (p: number) => {
+      lastP.current = p;
       seq.current?.setProgress(p);
       const n = frames();
       fr.textContent = `${String(Math.round(p * (n - 1)) + 1).padStart(3, '0')}/${n}`;
@@ -100,15 +114,15 @@ export default function Hero() {
   return (
     <section id="macchina" ref={root} className="hero" data-label="La macchina" aria-labelledby="hero-title">
       <div className="hero-stage">
-        <ScrollSequence
+        {armed && <ScrollSequence
           ref={seq}
           className="seq-fill"
           base="/seq/roaster"
           fit="cover"
           focus={[0.5, 0.5]}
           label="Sequenza CGI: una torrefattrice a tamburo si assembla, entra in funzione e rivela la busta di caffè Evan. Rappresentazione cinematografica, non l’impianto dell’azienda."
-          onReady={() => setReady(true)}
-        />
+          onReady={() => { seq.current?.setProgress(lastP.current); setReady(true); }}
+        />}
         <picture className="hero-poster" data-hidden={ready ? 'true' : 'false'} aria-hidden="true">
           <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcSet="/seq/roaster/mobile/poster.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}

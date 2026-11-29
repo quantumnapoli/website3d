@@ -1,69 +1,10 @@
-'use client';
-import { useEffect, useRef } from 'react';
-import { initMotion, gsap } from '@lab/kit/motion';
 import { ORIGINS, TIMELINE, url } from '@/lib/content';
-import { whenEngaged } from '@/lib/engage';
+import { OriginsMotion } from './Motion';
 
 export default function Origins() {
-  const root = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    initMotion();
-    const ctx = gsap.context(() => {
-      gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from('.origins-intro > :not(h2)', { autoAlpha: 0, y: 40, stagger: 0.1, duration: 1.1, ease: 'power2.out', scrollTrigger: { trigger: '.origins-intro', start: 'top 85%' } });
-        gsap.from('.origins-intro h2', { yPercent: 18, duration: 1.2, ease: 'power2.out', scrollTrigger: { trigger: '.origins-intro', start: 'top 85%' } });
-      });
-    }, root);
-    return () => ctx.revert();
-  }, []);
-
-  useEffect(() => whenEngaged(() => {
-    initMotion();
-    const el = root.current!;
-    const q = gsap.utils.selector(el);
-    const mm = gsap.matchMedia();
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      // contatore "oltre 30"
-      const num = q<HTMLElement>('.count')[0];
-      const o = { v: 0 };
-      gsap.to(o, {
-        v: 30, ease: 'power2.out', duration: 1.6,
-        scrollTrigger: { trigger: num, start: 'top 80%', once: true },
-        onUpdate: () => { num.textContent = String(Math.round(o.v)); },
-      });
-      // semi delle origini: crescono lungo una curva
-      gsap.fromTo(q('.origin'), { autoAlpha: 0, y: 50, scale: 0.86, rotate: -4 }, {
-        autoAlpha: 1, y: 0, scale: 1, rotate: 0, ease: 'power2.out', stagger: 0.12, duration: 1,
-        scrollTrigger: { trigger: q('.origin-field')[0], start: 'top 75%' },
-      });
-      // la foto d'archivio respira
-      gsap.fromTo(q('.story-photo img'), { yPercent: -8, scale: 1.12 }, {
-        yPercent: 8, scale: 1.02, ease: 'none',
-        scrollTrigger: { trigger: q('.story-photo')[0], start: 'top bottom', end: 'bottom top', scrub: true },
-      });
-      gsap.fromTo(q('.story-photo'), { clipPath: 'ellipse(30% 26% at 50% 50%)' }, {
-        clipPath: 'ellipse(80% 80% at 50% 50%)', ease: 'sine.inOut',
-        scrollTrigger: { trigger: q('.story-photo')[0], start: 'top 90%', end: 'center 55%', scrub: 0.8 },
-      });
-      // lo stelo della cronologia
-      gsap.fromTo(q('.stem i'), { scaleY: 0 }, {
-        scaleY: 1, ease: 'none',
-        scrollTrigger: { trigger: q('.timeline')[0], start: 'top 70%', end: 'bottom 60%', scrub: 0.6 },
-      });
-      q<HTMLElement>('.tl-item').forEach((it) => {
-        gsap.fromTo(it, { autoAlpha: 0, x: 30 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: it, start: 'top 82%' } });
-      });
-      gsap.fromTo(q('.quote .q-line'), { autoAlpha: 0, yPercent: 60 }, {
-        autoAlpha: 1, yPercent: 0, stagger: 0.12, duration: 1.1, ease: 'power2.out',
-        scrollTrigger: { trigger: q('.quote')[0], start: 'top 80%' },
-      });
-    });
-    return () => mm.revert();
-  }), []);
-
   return (
-    <section id="chicco" ref={root} className="origins" aria-labelledby="origins-title">
+    <section id="chicco" className="origins" aria-labelledby="origins-title">
+      <OriginsMotion />
       <div className="origins-intro">
         <p className="kicker">Capitolo III · Chicco</p>
         <h2 id="origins-title">Il verde viaggia.<br /><em>Napoli lo aspetta dal 1936.</em></h2>

@@ -7,7 +7,7 @@ import { LAB, OFFICIAL, POSTS, SHOP } from './data';
 export default function Landing() {
   const root = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return defer(6, () => {});
     let ctx: gsap.Context | null = null;
     const cancel = defer(6, () => { ctx = gsap.context(() => {
       gsap.fromTo('.land__bg img', { scale: 1.25, yPercent: -6 }, { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom bottom', scrub: true } });

@@ -17,7 +17,7 @@ const KIT = [
 export default function Trade() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion()) return defer(5, () => {});
     let ctx: gsap.Context | null = null;
     const cancel = defer(5, () => { ctx = gsap.context(() => {
       const par = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.bar', start: 'top bottom', end: 'bottom top', scrub: true } });
