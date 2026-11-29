@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tortora Chiaia — Burgy Timez · concept 3D</title>
+  <meta name="description" content="Burgy Timez: Tortora Burgers &amp; Co. raccontato come un mixtape. Lato A Chiaia, lato B Nazionale. Concept dimostrativo indipendente.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#BF2D3E">
+  <meta property="og:title" content="Tortora Chiaia — Burgy Timez">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="media/brand/logo-icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,700;1,500&family=Barlow+Condensed:ital,wght@0,600;0,800;0,900;1,800&family=Limelight&family=Playball&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- loader: una cassetta che si riavvolge -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo.svg" alt="" width="220" height="141">
+      <div class="loader__tape"><i class="reel"></i><span>REWIND</span><i class="reel"></i></div>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__brand" href="#drop" aria-label="Tortora Burgers &amp; Co. — inizio">
+      <img src="media/brand/logo-icon.svg" alt="" width="36" height="36">
+      <span>Tortora</span>
+    </a>
+    <div class="nav__deck" aria-hidden="true">
+      <span class="nav__side">LATO A</span>
+      <span class="nav__counter"><b>0</b><b>0</b><b>0</b></span>
+      <span class="nav__track">Intro</span>
+    </div>
+    <nav class="nav__links" aria-label="Collegamenti">
+      <a class="nav__order" href="https://glovoapp.com/it/it/napoli/tortora-house/" target="_blank" rel="noopener"><span class="nav__order-l">Go on Glovo</span><span class="nav__order-s" aria-hidden="true">Ordina</span> <i aria-hidden="true">↗</i></a>
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 01 · DROP THE NEEDLE -->
+    <section class="drop" id="drop" data-side="A" data-track="Intro">
+      <div class="drop__pin">
+        <div class="drop__copy">
+          <p class="drop__kicker">Napoli · <span>Chiaia</span> / <span>Nazionale</span></p>
+          <h1 class="drop__logo"><img src="media/brand/logo.svg" alt="Tortora Burgers &amp; Co." width="716" height="457"></h1>
+          <p class="drop__title"><span class="drop__burgy" data-scratch>Burgy Timez</span><em>il mixtape</em></p>
+        </div>
+        <div class="drop__side drop__side--a" aria-hidden="true">LATO A<small>Chiaia</small></div>
+        <div class="drop__side drop__side--b" aria-hidden="true">LATO B<small>Nazionale</small></div>
+        <img class="drop__still nogl" src="media/thumb.jpg" alt="Un burger con doppio smash, bacon e cheddar al centro di un vinile sul piatto" width="900" height="1125">
+        <div class="drop__hint" aria-hidden="true"><i></i>scroll = scratch</div>
+        <div class="marquee marquee--hero" aria-label="Just go back and hit 'em up style">
+          <div class="marquee__row" data-speed="1"><span>• Just go back and hit 'em up style • Just go back and hit 'em up style • Just go back and hit 'em up style • Just go back and hit 'em up style&nbsp;</span></div>
+        </div>
+        <div class="flood flood--red" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 02 · PICK YOUR FRIENDS (video scrubbato sul piatto) -->
+    <section class="spin" id="spin" data-side="A" data-track="Pick your friends">
+      <div class="spin__pin">
+        <div class="spin__media sweep">
+          <video class="spin__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-label="Il burger gira sul piatto del giradischi, la camera scende fino alla puntina"></video>
+          <div class="spin__shade"></div>
+        </div>
+        <div class="spin__arm" aria-hidden="true"><i></i></div>
+        <div class="spin__copy">
+          <p class="spin__pick" data-scratch>Pick your friends, it's time to</p>
+          <p class="spin__co" aria-label="Burger &amp; Co."><span>Burger</span> <span>&amp;</span> <span>Co.</span></p>
+        </div>
+        <div class="spin__rpm" aria-hidden="true"><b>33</b><small>⅓ RPM</small></div>
+      </div>
+    </section>
+
+    <div class="cross" aria-label="Feel so high, feel so satisfied">
+      <div class="cross__band cross__band--a"><div class="marquee__row" data-speed="1.2"><span>• Feel so high, feel so satisfied • Feel so high, feel so satisfied • Feel so high, feel so satisfied • Feel so high, feel so satisfied&nbsp;</span></div></div>
+      <div class="cross__band cross__band--b" aria-hidden="true"><div class="marquee__row" data-speed="-1.2"><span>• Feel so high, feel so satisfied • Feel so high, feel so satisfied • Feel so high, feel so satisfied • Feel so high, feel so satisfied&nbsp;</span></div></div>
+    </div>
+
+    <!-- 03 · CRATE DIGGING: I Consigli di Tortora -->
+    <section class="crate" id="crate" data-side="A" data-track="I Consigli di Tortora">
+      <div class="crate__pin">
+        <header class="crate__head">
+          <p class="eyebrow">Crate digging · Lato A</p>
+          <h2 class="crate__title">I Consigli<br>di Tortora</h2>
+        </header>
+        <ol class="crate__list" aria-label="Tracklist">
+          <li class="is-on"><b>A1</b> SMaSHBACONTORTORA</li>
+          <li><b>A2</b> Il Tortora</li>
+          <li><b>A3</b> Porcosmash</li>
+          <li><b>A4</b> Apocalypse Now</li>
+          <li><b>A5</b> Americano</li>
+        </ol>
+        <div class="crate__cards">
+          <article class="track" data-color="#BF2D3E" data-ink="#fff">
+            <img class="nogl" src="media/sleeve-1.webp" alt="SMaSHBACONTORTORA: doppio smash con bacon e cheddar fuso" width="1100" height="1100" loading="lazy">
+            <p class="track__no">A1</p>
+            <h3 class="track__name track__name--long" data-scratch>SMaSHBACONTORTORA</h3>
+            <p class="track__desc">Doppio hamburger smash, bacon USA, doppio cheddar e salsa smokey bacon Heinz.</p>
+          </article>
+          <article class="track" data-color="#62BDAA" data-ink="#10201c">
+            <img class="nogl" src="media/sleeve-2.webp" alt="Il Tortora: panino con polpettine, formaggio fuso, patate e friarielli" width="1100" height="1100" loading="lazy">
+            <p class="track__no">A2</p>
+            <h3 class="track__name" data-scratch>Il Tortora</h3>
+            <p class="track__desc">Tipo pane con le famose polpettine Tortora, formaggio fuso, patate al forno e pestato di friarielli.</p>
+          </article>
+          <article class="track" data-color="#FFC144" data-ink="#2a1606">
+            <img class="nogl" src="media/sleeve-3.webp" alt="Porcosmash: smash burger con porchetta, provola e friarielli" width="1100" height="1100" loading="lazy">
+            <p class="track__no">A3</p>
+            <h3 class="track__name" data-scratch>Porcosmash</h3>
+            <p class="track__desc">Hamburger smash, porchetta artigianale D’Alterio, provola d’Agerola, pestato di friarielli e maionese Heinz.</p>
+          </article>
+          <article class="track" data-color="#141112" data-ink="#fff">
+            <img class="nogl" src="media/sleeve-4.webp" alt="Apocalypse Now: triplo hamburger con provola, insalata e pomodoro" width="1100" height="1100" loading="lazy">
+            <p class="track__no">A4</p>
+            <h3 class="track__name" data-scratch>Apocalypse Now</h3>
+            <p class="track__desc">Triplo hamburger, doppia provola d’Agerola, insalata e pomodoro.</p>
+          </article>
+          <article class="track" data-color="#F4A591" data-ink="#3a0d14">
+            <img class="nogl" src="media/sleeve-5.webp" alt="Americano: hamburger con bacon, uovo, provola e patatine" width="1100" height="1100" loading="lazy">
+            <p class="track__no">A5</p>
+            <h3 class="track__name" data-scratch>Americano</h3>
+            <p class="track__desc">Hamburger di Chianina 200 gr. bacon USA, uova, provola d’Agerola e patatine.</p>
+          </article>
+        </div>
+        <a class="crate__src" href="https://www.tortorachiaia.com/menu/" target="_blank" rel="noopener">Dal menu su tortorachiaia.com · tutta la tracklist ↗</a>
+      </div>
+    </section>
+
+    <!-- 04 · SMASH: la finestra della cassetta si apre sulla piastra -->
+    <section class="smash" id="smash" data-side="A" data-track="Smash">
+      <div class="smash__pin">
+        <div class="cassette" aria-hidden="true">
+          <div class="cassette__label">TORTORA · C-90 · <span>LATO A</span></div>
+          <div class="cassette__window"></div>
+          <i class="cassette__reel cassette__reel--l"></i><i class="cassette__reel cassette__reel--r"></i>
+        </div>
+        <div class="smash__media">
+          <video class="smash__video" src="media/smash.mp4" poster="media/smash-poster.jpg" muted playsinline preload="metadata" aria-label="La pressa d'acciaio schiaccia la carne sulla piastra rovente"></video>
+        </div>
+        <h2 class="smash__word" aria-label="Smash"><span>S</span><span>M</span><span>A</span><span>S</span><span>H</span></h2>
+        <p class="smash__line" data-scratch>Gonna let our burgy talk</p>
+      </div>
+    </section>
+
+    <!-- 05 · COMPONI IL TUO PANINO: il mixer -->
+    <section class="build" id="build" data-side="A" data-track="Componi il tuo panino">
+      <div class="build__pin">
+        <div class="build__media">
+          <video class="build__video" src="media/build.mp4" poster="media/build-poster.jpg" muted playsinline preload="metadata" aria-label="Il panino si apre nei suoi strati: pane, carne, formaggio, bacon, insalata, pomodoro, cipolla"></video>
+        </div>
+        <header class="build__head">
+          <p class="eyebrow">Il tuo remix</p>
+          <h2 class="build__title" data-scratch>Componi<br>il tuo panino</h2>
+        </header>
+        <div class="mixer" aria-label="Componi il tuo panino: scelte dal menu">
+          <div class="ch" data-items="Brioche|Tipo pane|Bun al sesamo|Senza glutine">
+            <span class="ch__name">Scegli il pane</span><span class="ch__lcd">Brioche</span><span class="ch__fader"><i></i></span>
+          </div>
+          <div class="ch" data-items="Hamburger|Doppio hamburger|Hamburger di Chianina 200 gr.|Polpettine|Porchetta D’Alterio|Pulled pork D’Alterio|Hamburger vegetariano">
+            <span class="ch__name">Carne</span><span class="ch__lcd">Hamburger</span><span class="ch__fader"><i></i></span>
+          </div>
+          <div class="ch" data-items="Cheddar|Jalapenos cheddar|Provola di Agerola|Bacon U.S.A.">
+            <span class="ch__name">Formaggio</span><span class="ch__lcd">Cheddar</span><span class="ch__fader"><i></i></span>
+          </div>
+          <div class="ch" data-items="Friarielli|Cipolla caramellata|Patata al forno|Crema di pistacchio|Insalata|Pomodoro">
+            <span class="ch__name">Contorno</span><span class="ch__lcd">Friarielli</span><span class="ch__fader"><i></i></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 · B-SIDES -->
+    <section class="bsides" id="bsides" data-side="A" data-track="B-sides">
+      <div class="bsides__head">
+        <p class="eyebrow">45 giri · B-sides</p>
+        <h2 class="bsides__title" data-split="words">Tre singoli da non saltare</h2>
+      </div>
+      <div class="bsides__grid">
+        <article class="single" data-tilt>
+          <div class="single__sleeve"><img src="media/bside-1.webp" alt="Polpettine fritte in vaschetta di carta" width="800" height="1000" loading="lazy"></div>
+          <i class="single__disc" aria-hidden="true"></i>
+          <h3>Polpettine</h3>
+          <p>fritte · alla piastra · al tabasco · al bacon · al limone</p>
+        </article>
+        <article class="single" data-tilt>
+          <div class="single__sleeve"><img src="media/bside-2.webp" alt="Patata stick sottili e croccanti in un bicchiere di carta" width="800" height="1000" loading="lazy"></div>
+          <i class="single__disc" aria-hidden="true"></i>
+          <h3>Patata Stick</h3>
+          <p>e würstel · e porchetta · e pulled pork · e bacon · patata dolce</p>
+        </article>
+        <article class="single" data-tilt>
+          <div class="single__sleeve"><img src="media/bside-3.webp" alt="Chips di patata fresca con limone e pepe nero" width="800" height="1000" loading="lazy"></div>
+          <i class="single__disc" aria-hidden="true"></i>
+          <h3>Chips Fresca Olandese</h3>
+          <p>limone e pepe nero · lime e pepe rosa · con polpettine · con pulled pork</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 06b · CTA a metà pagina: la tracklist completa -->
+    <section class="order" id="order" data-side="A" data-track="Tracklist completa">
+      <div class="order__inner">
+        <p class="eyebrow">Tracklist completa · Lato A + Lato B</p>
+        <h2 class="order__title">All i gotta do is <em>think a burger</em></h2>
+        <p class="order__text">Il menu completo di ogni sede e il delivery con il nostro partner esclusivo Glovo.</p>
+        <div class="order__btns">
+          <a class="btn btn--sun" href="https://glovoapp.com/it/it/napoli/tortora-house/" target="_blank" rel="noopener">Go on Glovo bro/sis ↗</a>
+          <a class="btn btn--line" href="https://www.tortorachiaia.com/menu/" target="_blank" rel="noopener">Menu Chiaia ↗</a>
+          <a class="btn btn--line" href="https://www.tortorachiaia.com/menu-nazionale/" target="_blank" rel="noopener">Menu Nazionale ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · BURGY TIMEZ: il disco si gira, da Chiaia a Nazionale -->
+    <section class="timez" id="timez" data-side="A" data-track="Burgy Timez">
+      <div class="timez__bg">
+        <div class="timez__media">
+          <video class="timez__video" src="media/night.mp4" poster="media/night-poster.jpg" muted playsinline preload="metadata" aria-label="Una strada di Napoli di notte, i ciottoli bagnati riflettono le luci"></video>
+        </div>
+        <div class="flood flood--mint" aria-hidden="true"></div>
+      </div>
+      <div class="timez__pin">
+        <h2 class="timez__title"><span data-scratch>Burgy Timez</span> <small>CHIAIA / NAZIONALE</small></h2>
+        <div class="timez__side timez__side--a">
+          <p class="timez__tag">Lato A</p>
+          <h3>Chiaia</h3>
+          <p class="timez__addr">Via Chiaia 183, 80132 Napoli NA</p>
+          <p class="timez__ogni">OGNI DAY A SATISFACTION:</p>
+          <dl class="timez__hours">
+            <div><dt>Lunedì – Giovedì</dt><dd>12:00 – 23:00</dd></div>
+            <div><dt>Venerdì</dt><dd>12:00 – 24:00</dd></div>
+            <div><dt>Sabato</dt><dd>12:00 – 01:00</dd></div>
+            <div><dt>Domenica</dt><dd>12:00 – 24:00</dd></div>
+          </dl>
+          <p class="timez__note">Chiusi dal 14 al 16 Agosto</p>
+          <a class="pill" href="https://www.tortorachiaia.com/menu/" target="_blank" rel="noopener">Menu Chiaia ↗</a>
+        </div>
+        <div class="timez__side timez__side--b">
+          <p class="timez__tag">Lato B</p>
+          <h3>Nazionale</h3>
+          <p class="timez__addr">Via generale Francesco Pignatelli 6, 80143 Napoli NA</p>
+          <p class="timez__ogni">OGNI DAY A SATISFACTION:</p>
+          <dl class="timez__hours">
+            <div><dt>Lunedì</dt><dd>Chiuso</dd></div>
+            <div><dt>Martedì – Giovedì</dt><dd>12:00 – 24:00</dd></div>
+            <div><dt>Venerdì</dt><dd>12:00 – 00.30</dd></div>
+            <div><dt>Sabato</dt><dd>12:00 – 01:30</dd></div>
+            <div><dt>Domenica</dt><dd>12:00 – 00:30</dd></div>
+          </dl>
+          <p class="timez__note">Chiusi dal 16 al 31 Agosto</p>
+          <a class="pill" href="https://www.tortorachiaia.com/menu-nazionale/" target="_blank" rel="noopener">Menu Nazionale ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 · TORTORA x GLOVO -->
+    <section class="glovo" id="glovo" data-side="B" data-track="Tortora x Glovo">
+      <div class="marquee marquee--glovo" aria-label="All i gotta do is think a burger">
+        <div class="marquee__row" data-speed="1.4"><span>• All i gotta do is think a burger • All i gotta do is think a burger • All i gotta do is think a burger • All i gotta do is think a burger&nbsp;</span></div>
+      </div>
+      <div class="glovo__body">
+        <h2 class="glovo__title"><span data-scratch>Tortora</span> <em>x</em> <span data-scratch>Glovo</span></h2>
+        <p class="glovo__text">Puoi ordinare il tuo Tortora’s Delivery solo con il nostro <strong>EXCLUSIVE</strong> partner <strong>GLOVO</strong></p>
+        <a class="btn btn--ink" href="https://glovoapp.com/it/it/napoli/tortora-house/" target="_blank" rel="noopener">GO ON GLOVO BRO/SIS ↗</a>
+      </div>
+      <div class="glovo__scooter" aria-hidden="true"><img src="media/official/logo-paper.webp" alt="" width="529" height="387" loading="lazy"></div>
+    </section>
+
+    <!-- 09 · OUTRO: la puntina si alza -->
+    <section class="outro" id="outro" data-side="B" data-track="Outro">
+      <div class="outro__pin">
+        <div class="outro__copy">
+          <p class="outro__pick">Pick your friends, it's time to</p>
+          <p class="outro__co">Burger &amp; Co.</p>
+          <img class="outro__logo" src="media/brand/logo.svg" alt="Tortora Burgers &amp; Co." width="716" height="457" loading="lazy">
+          <div class="outro__cta">
+            <a class="btn btn--big" href="https://glovoapp.com/it/it/napoli/tortora-house/" target="_blank" rel="noopener">Go on Glovo bro/sis ↗</a>
+            <div class="outro__sec">
+              <a class="btn btn--ghost" href="https://www.tortorachiaia.com/menu/" target="_blank" rel="noopener">Menu Chiaia ↗</a>
+              <a class="btn btn--ghost" href="https://www.tortorachiaia.com/menu-nazionale/" target="_blank" rel="noopener">Menu Nazionale ↗</a>
+              <a class="btn btn--ghost" href="https://www.instagram.com/tortorachiaia/" target="_blank" rel="noopener">Instagram ↗</a>
+            </div>
+          </div>
+          <ul class="outro__addr">
+            <li><b>Lato A · Chiaia</b> Via Chiaia 183, 80132 Napoli NA</li>
+            <li><b>Lato B · Nazionale</b> Via generale Francesco Pignatelli 6, 80143 Napoli NA</li>
+          </ul>
+        </div>
+        <p class="outro__end" aria-hidden="true">— fine del lato B —</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Tortora Chiaia. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://www.tortorachiaia.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Food Experience Lab</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@500&display=swap');
+
+/* NORMALIZE */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    appearance: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+/* NORMALIZE */
+
+body {
+    background: #121212;
+    color: #F1F1F1;
+    font: 500 normal 22px/1.3 'Inter', sans-serif;
+}
+.mwg_effect027 {
+    padding: 100vh 0;
+}
+.mwg_effect027 .scroll {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.mwg_effect027 ul {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.mwg_effect027 li {
+    font: 500 clamp(86px, 18vw, 300px) / .8 'Inter', sans-serif;
+    letter-spacing: -.06em;
+    overflow: hidden;
+    display: flex;
+}
+.mwg_effect027 .letter {
+    position: relative; /* Establishes a reference for the child with absolute positioning */
+    display: inline-block;
+}
+.mwg_effect027 .letter span:last-child {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+}

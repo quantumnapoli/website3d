@@ -49,7 +49,8 @@
     </div>
     <nav class="nav__right" aria-label="Collegamenti">
       <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
-      <a class="nav__cta" href="https://www.rockburger.it/" target="_blank" rel="noopener">rockburger.it <span aria-hidden="true">↗</span></a>
+      <a class="nav__link" href="https://www.rockburger.it/menu/" target="_blank" rel="noopener">Menu</a>
+      <a class="nav__cta" href="https://rockburger.order.xmenu.it" target="_blank" rel="noopener"><span>Ordina</span> <span aria-hidden="true">↗</span></a>
     </nav>
     <div class="nav__setlist" aria-hidden="true">
       <i data-t="0"></i><i data-t="1"></i><i data-t="2"></i><i data-t="3"></i><i data-t="4"></i><i data-t="5"></i>
@@ -62,6 +63,7 @@
       <div class="intro__sticky">
         <div class="intro__stage">
           <video class="bg-video intro__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-label="Il burger AC/DC su un palco da concerto, la camera avanza tra i fasci di luce rossi"></video>
+          <div class="intro__dim"></div>
           <div class="intro__shade"></div>
         </div>
         <div class="intro__live" aria-hidden="true">
@@ -240,6 +242,17 @@
             <div class="pass__img pass__img--wide"><img src="media/official/miglior-burger-2026.webp" alt="Il burger premiato con i riconoscimenti European Street Food Awards" loading="lazy" width="1400" height="911"></div>
             <div class="pass__meta"><span class="pass__no">Premi &amp; riconoscimenti</span><h3>Miglior Burger d'Italia e d'Europa 2026</h3><p>Miglior Burger d'Italia 2025, 2024, 2023 e 2019 — 2° Miglior Burger d'Europa 2024.</p></div>
           </article>
+          <article class="pass pass--cta">
+            <div class="pass__meta">
+              <span class="pass__no">Backstage pass</span>
+              <h3>Tutta la setlist è nel menu</h3>
+              <p>Dalla Hall of Fame agli smash burger: il menu completo, sede per sede, è sul sito ufficiale.</p>
+              <div class="pass__actions">
+                <a class="btn btn--yellow" href="https://www.rockburger.it/menu/" target="_blank" rel="noopener"><span>Scopri il menu completo</span> <i aria-hidden="true">↗</i></a>
+                <a class="btn btn--ghost" href="https://rockburger.order.xmenu.it" target="_blank" rel="noopener"><span>Ordina online</span> <i aria-hidden="true">↗</i></a>
+              </div>
+            </div>
+          </article>
         </div>
         <div class="fame__progress" aria-hidden="true"><i></i></div>
       </div>
@@ -250,11 +263,11 @@
         <p class="kicker">Dove trovarci</p>
         <h2 class="tour__title" data-split="words">Rock Burger Tour</h2>
         <ul class="tour__dates">
-          <li data-reveal><span class="city">Torino Centro</span><span class="venue">Via Roero di Cortanze 2C</span></li>
-          <li data-reveal><span class="city">Torino San Salvario</span><span class="venue">Via Claudio Luigi Berthollet 25f</span></li>
-          <li data-reveal><span class="city">Biella</span><span class="venue">Sede Rock Burger</span></li>
-          <li data-reveal><span class="city">Milano</span><span class="venue">Via Privata Giuseppe Ugolini 3 · solo asporto e delivery</span></li>
-          <li data-reveal><span class="city">Food Truck</span><span class="venue">On the road</span></li>
+          <li data-reveal><span class="city">Torino Centro</span><span class="venue">Via Roero di Cortanze 2C, Torino</span><span class="acts"><a class="chip chip--red" href="https://prenotazioni.cooperto.it/in/d14dcd2b-abb0-45" target="_blank" rel="noopener">Prenota <i aria-hidden="true">↗</i></a><a class="chip" href="https://maps.app.goo.gl/x4Wvx4VS7XGe9Mc69" target="_blank" rel="noopener">Mappa <i aria-hidden="true">↗</i></a></span></li>
+          <li data-reveal><span class="city">Torino San Salvario</span><span class="venue">Via Claudio Luigi Berthollet 25f, Torino</span><span class="acts"><a class="chip chip--red" href="https://prenotazioni.cooperto.it/in/03044b97-6e9c-4a" target="_blank" rel="noopener">Prenota <i aria-hidden="true">↗</i></a><a class="chip" href="https://maps.app.goo.gl/8QcbWCarP93LswhL7" target="_blank" rel="noopener">Mappa <i aria-hidden="true">↗</i></a></span></li>
+          <li data-reveal><span class="city">Biella</span><span class="venue">Frazione Zoccolo 3/B, Trivero (BI)</span><span class="acts"><a class="chip" href="https://maps.app.goo.gl/G2zfpmGBQqgZn9R79" target="_blank" rel="noopener">Mappa <i aria-hidden="true">↗</i></a></span></li>
+          <li data-reveal><span class="city">Milano</span><span class="venue">Via Privata Giuseppe Ugolini 3 · solo asporto e delivery</span><span class="acts"><a class="chip chip--red" href="https://rockburger.order.xmenu.it" target="_blank" rel="noopener">Ordina <i aria-hidden="true">↗</i></a><a class="chip" href="https://maps.app.goo.gl/7HWHnLo82A7VDGmg9" target="_blank" rel="noopener">Mappa <i aria-hidden="true">↗</i></a></span></li>
+          <li data-reveal><span class="city">Food Truck</span><span class="venue">On the road</span><span class="acts"><a class="chip" href="https://www.rockburger.it/il-truck/#truckcalendar" target="_blank" rel="noopener">Calendario <i aria-hidden="true">↗</i></a></span></li>
         </ul>
       </div>
       <figure class="tour__venue" data-reveal>
@@ -281,7 +294,13 @@
         <div class="encore__end">
           <img class="encore__logo" src="media/brand/logo.webp" alt="Rock Burger" width="560" height="476" loading="lazy">
           <h2 class="encore__title">Hai già gustato il miglior Burger d'Italia?</h2>
-          <a class="cta" href="https://www.rockburger.it/" target="_blank" rel="noopener"><span>Sali sul palco</span><b>rockburger.it ↗</b></a>
+          <a class="cta" href="https://rockburger.order.xmenu.it" target="_blank" rel="noopener"><span>Ordina online</span><b>Sali sul palco ↗</b></a>
+          <div class="encore__more">
+            <a class="btn btn--ghost" href="https://www.rockburger.it/#prenotazione" target="_blank" rel="noopener"><span>Prenota un tavolo</span> <i aria-hidden="true">↗</i></a>
+            <a class="btn btn--ghost" href="https://www.rockburger.it/menu/" target="_blank" rel="noopener"><span>Il menu</span> <i aria-hidden="true">↗</i></a>
+            <a class="btn btn--ghost" href="https://www.instagram.com/rockburger.official/" target="_blank" rel="noopener"><span>Instagram</span> <i aria-hidden="true">↗</i></a>
+          </div>
+          <p class="encore__addr">Torino Centro · Via Roero di Cortanze 2C <i>/</i> San Salvario · Via C. L. Berthollet 25f <i>/</i> Milano · Via Privata G. Ugolini 3 <i>/</i> Biella · Frazione Zoccolo 3/B, Trivero</p>
         </div>
       </div>
     </section>

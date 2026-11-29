@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skassapanza — The Infinite Builder</title>
+  <meta name="description" content="Componi il tuo Hamburger! Be your chef! Un concept cinematografico in cui lo scroll costruisce il burger strato per strato.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#003388">
+  <meta property="og:title" content="Skassapanza — The Infinite Builder">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" type="image/png" href="media/brand/badge.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,800;0,900;1,900&family=Nanum+Brush+Script&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo-hd.png" alt="" width="387" height="419">
+      <div class="loader__bun"><i></i><i></i><i></i><i></i><i></i></div>
+      <span>Componi il tuo hamburger</span>
+    </div>
+  </div>
+
+  <div class="backdrop" aria-hidden="true"><div class="backdrop__halo"></div><div class="backdrop__grain"></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- wipe a strisce (le fasce del bun del logo) -->
+  <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <!-- colata di cheddar -->
+  <svg class="drip" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path class="drip__path" d="M0 0H1000V0H0Z"/></svg>
+
+  <header class="nav">
+    <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+    <a class="nav__logo" href="#hero" aria-label="Skassapanza, torna all'inizio"><img src="media/brand/logo-hd.png" alt="Skassapanza" width="387" height="419"></a>
+    <div class="nav__meter" aria-hidden="true">
+      <span class="nav__label">Strato</span>
+      <span class="nav__count"><b class="nav__n">00</b>/<span class="nav__tot">08</span></span>
+      <span class="nav__bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <a class="nav__link" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener">Menù</a>
+    <a class="nav__cta" href="https://skassapanzasrl.plateform.app/reserve" target="_blank" rel="noopener"><span>Prenota</span> <i aria-hidden="true">↗</i></a>
+  </header>
+
+  <main>
+    <!-- 01 · JACKPOT -->
+    <section class="hero" id="hero" data-bg="#003388">
+      <div class="hero__stage">
+        <div class="hero__fallback" aria-hidden="true">
+          <span>40</span><span>18</span><span>50</span><span>19</span>
+        </div>
+        <div class="hero__top">
+          <p class="kicker">Torino · dal 2015</p>
+          <img class="hero__logo" src="media/brand/logo-hd.png" alt="Skassapanza — Fallo come vuoi, ma mangialo con le mani" width="387" height="419">
+        </div>
+        <div class="payline" aria-hidden="true"><i></i></div>
+        <ul class="reel-labels" aria-hidden="true">
+          <li>Tipi di carne</li><li>Tipi di pane</li><li>Ingredienti extra</li><li>Tipi di salse</li>
+        </ul>
+        <div class="hero__bottom">
+          <h1 class="hero__title"><span class="brush" data-hero-line>Componi il tuo Hamburger!</span><span class="hero__sub" data-hero-line>Be your chef!</span></h1>
+          <p class="hero__lead">Proponiamo un numero <em>impronunciabile</em> di combinazioni per comporre il tuo Hamburger.</p>
+        </div>
+        <div class="scrollcue" aria-hidden="true"><span>Scorri e componi</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- 02 · FALLO COME VUOI -->
+    <section class="drop" id="drop">
+      <div class="drop__stage">
+        <video class="drop__video" src="media/drop.mp4" poster="media/drop-poster.jpg" muted playsinline preload="auto" aria-label="Gli strati dell'hamburger cadono e si impilano sul pane"></video>
+        <div class="drop__shade"></div>
+        <div class="drop__words" aria-label="Fallo come vuoi">
+          <span class="fw fw--1" aria-hidden="true">Fallo</span>
+          <span class="fw fw--2" aria-hidden="true">come</span>
+          <span class="fw fw--3" aria-hidden="true">vuoi</span>
+        </div>
+        <p class="drop__hands brush">ma mangialo con le mani</p>
+        <div class="drop__iris" aria-hidden="true"></div>
+        <p class="drop__note">Sei tu a decidere come comporre il tuo hamburger, a farlo grande quanto vuoi.</p>
+      </div>
+    </section>
+
+    <!-- 03 · STRATO PER STRATO -->
+    <section class="build" id="build">
+      <div class="build__stage">
+        <img class="build__fallback" src="media/exploded.webp" alt="Gli strati dell'hamburger sospesi uno sopra l'altro: pane, carne, cheddar, insalata, pomodoro, bacon, jalapeño" loading="lazy">
+        <div class="step" aria-live="polite">
+          <p class="step__num"><span class="step__i">01</span> / 05</p>
+          <h2 class="step__title brush">Scegli il pane</h2>
+          <div class="slot" aria-hidden="true"><ul class="slot__list"></ul></div>
+          <p class="step__note"></p>
+        </div>
+        <div class="tally" aria-hidden="true">
+          <div class="tally__num"><span class="tally__digits">18</span></div>
+          <p class="tally__label">Tipi di pane</p>
+        </div>
+        <div class="combo">
+          <span class="combo__label">Combinazioni</span>
+          <span class="combo__reels" aria-hidden="true"></span>
+          <span class="combo__word">impronunciabile</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · TIENI TUTTO? -->
+    <section class="base" id="base">
+      <div class="base__stage">
+        <div class="base__media">
+          <video class="base__video" src="media/cheddar.mp4" poster="media/cheddar-poster.jpg" muted playsinline preload="metadata" aria-label="Il cheddar fonde sopra l'hamburger sulla piastra"></video>
+        </div>
+        <div class="base__copy">
+          <p class="kicker">Scegli la base</p>
+          <h2 class="base__title brush">Tieni tutto?</h2>
+          <p class="base__text">Tutti i nostri hamburger escono con <b>insalata</b>, <b>pomodoro</b>, <b>cheddar fuso</b>.</p>
+        </div>
+        <div class="trio" aria-hidden="true">
+          <img class="trio__i trio__i--1" src="media/official/insalata.webp" alt="" loading="lazy" data-depth="1.4">
+          <img class="trio__i trio__i--2" src="media/official/pom.webp" alt="" loading="lazy" data-depth="0.9">
+          <img class="trio__i trio__i--3" src="media/official/cheddar.webp" alt="" loading="lazy" data-depth="1.8">
+        </div>
+        <div class="fries">
+          <img src="media/official/patatine.webp" alt="Patatine fritte stick" loading="lazy">
+          <div class="fries__txt">
+            <p>Tutti i nostri hamburger hanno le patatine <b>comprese!</b></p>
+            <a class="btn btn--sm" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener"><span>Scopri il menù completo</span> <i aria-hidden="true">↗</i></a>
+          </div>
+        </div>
+        <div class="base__flood" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 05 · CESCA DELLA SKASSAPANZA -->
+    <section class="cesca" id="cesca">
+      <div class="cesca__stage">
+        <div class="cesca__marquee" aria-hidden="true"><div class="cesca__track"><span>Mangia che ti Passa ·</span><span>Mangia che ti Passa ·</span><span>Mangia che ti Passa ·</span><span>Mangia che ti Passa ·</span></div></div>
+        <figure class="cesca__frame">
+          <img src="media/official/cesca.webp" alt="Il dipinto della Contessa Cesca della Skassapanza nella sua cornice dorata" loading="lazy" width="806" height="913">
+        </figure>
+        <div class="cesca__copy">
+          <p class="kicker">Storia del nome</p>
+          <article class="tale tale--1">
+            <h2 class="brush">Cesca della Skassapanza</h2>
+            <p>Durante i lavori, tra le cianfrusaglie, Vito ed Enzo ritrovarono un dipinto. Sul retro c'era scritto il nome della donna ritratta: <em>Contessa Cesca della Skassapanza</em>.</p>
+          </article>
+          <article class="tale tale--2">
+            <p class="tale__year">1518</p>
+            <p>Il suo nome era Francesca Della Mangia, che all'età di 16 anni sposò il Duca Passa. Nacque il detto <strong>“Mangia che ti Passa”</strong>.</p>
+          </article>
+          <article class="tale tale--3">
+            <p>Organizzava spesso banchetti abbondanti e deliziosi. Tutti coloro che ne beneficiavano non si lamentavano di nulla se non di uscirne con la <strong>pancia scassata</strong>.</p>
+          </article>
+          <article class="tale tale--4">
+            <p class="tale__big">Se vieni da Skassapanza ne devi uscire con la pancia skassata.</p>
+            <p class="tale__src">L'originale del quadro si trova nel locale di Torino, in via Pasquale Paoli.</p>
+          </article>
+        </div>
+        <div class="cesca__black" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 06 · IL MURO DELLA FAME -->
+    <section class="muro" id="muro">
+      <div class="muro__stage">
+        <video class="muro__video" src="media/tower.mp4" poster="media/tower-poster.jpg" muted playsinline preload="metadata" aria-label="La camera sale lungo una torre di hamburger"></video>
+        <div class="muro__dim" aria-hidden="true"></div>
+        <div class="muro__shade"></div>
+        <div class="muro__head">
+          <p class="kicker">La sfida è aperta</p>
+          <h2 class="muro__title">Il Muro<br>della Fame</h2>
+        </div>
+        <div class="clock" aria-label="Venti minuti"><span class="clock__t">20:00</span><span class="clock__l">Venti Minuti</span></div>
+        <div class="rules">
+          <div class="rule rule--1"><h3>Requisiti</h3><p>Coraggio da vendere; Stomaco d'acciaio; Desiderio di battere il record del Muro.</p></div>
+          <div class="rule rule--2"><h3>Svolgimento</h3><p>Dovrai finire il MAXI panino entro Venti Minuti!</p></div>
+          <div class="rule rule--3"><h3>Premi</h3><p>La tua foto sul Muro: meno tempo impiegherai e più alta sarà la tua posizione sulla Stella; T-shirt esclusiva del Muro; <b>Il panino è GRATIS!</b></p></div>
+        </div>
+        <figure class="muro__card"><img src="media/official/muro.webp" alt="Il panino del Muro della Fame, alto e da 1,5 kg" loading="lazy"><figcaption>Se non riuscirai nell'impresa sarai ugualmente premiato con la nostra t-shirt ufficiale e la tua foto sul Muro.</figcaption></figure>
+        <div class="muro__wipe" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 07 · IL NOSTRO STORE -->
+    <section class="store" id="store">
+      <div class="store__rail">
+        <div class="store__intro">
+          <p class="kicker">Il nostro store</p>
+          <h2 class="store__title">Torino<span>Via Pasquale Paoli 54/A</span></h2>
+          <p>Il primo locale Skassapanza ha aperto le sue porte nel settembre 2015, conquistando fin da subito i torinesi con i suoi originali hamburger a composizione.</p>
+        </div>
+        <figure class="card card--xl" data-tilt><img src="media/official/tavolata.webp" alt="Una tavolata di amici con gli hamburger Skassapanza" loading="lazy"></figure>
+        <figure class="card" data-tilt><img src="media/official/insegna.webp" alt="L'insegna Skassapanza illuminata nella sala" loading="lazy"></figure>
+        <div class="store__fact">
+          <p class="store__big">2015</p>
+          <p>Il gruppo Skassapanza nasce a Torino nel 2015, a oggi è composto da quattro format diversi.</p>
+        </div>
+        <figure class="card card--tall" data-tilt><img src="media/official/mani.webp" alt="Un hamburger Skassapanza tenuto con le mani" loading="lazy"></figure>
+        <figure class="card" data-tilt><img src="media/official/paoli-1.webp" alt="La sala di via Pasquale Paoli" loading="lazy"></figure>
+        <div class="store__fact store__fact--list">
+          <p><b>2024</b> SkassaSmash, una versione più street e contemporanea del format originale, dedicata agli smash burger.</p>
+          <p><b>2025</b> Spillo, il format dedicato ai cocktail alla spina.</p>
+          <p><b>2026</b> Tommy's Pizza, pizza al trancio in stile americano.</p>
+        </div>
+        <figure class="card card--xl" data-tilt><img src="media/official/tavolata-2.webp" alt="Amici a tavola che si passano gli hamburger" loading="lazy"></figure>
+        <figure class="card" data-tilt><img src="media/official/paoli-6.webp" alt="Il bancone del locale Skassapanza" loading="lazy"></figure>
+        <div class="store__contact">
+          <p class="kicker">Raggiungici</p>
+          <p>Via Pasquale Paoli 54/A – 10134 Torino</p>
+          <p class="kicker">Chiamaci</p>
+          <p>011 793 14 55</p>
+          <p class="store__social"><a class="is-main" href="https://skassapanzasrl.plateform.app/reserve" target="_blank" rel="noopener">Prenota ↗</a> <a href="https://maps.app.goo.gl/BozbvNhbwqraXrea6" target="_blank" rel="noopener">Indicazioni ↗</a> <a href="https://www.instagram.com/skassapanza/" target="_blank" rel="noopener">Instagram ↗</a> <a href="https://www.facebook.com/skassapanza" target="_blank" rel="noopener">Facebook ↗</a></p>
+        </div>
+      </div>
+      <div class="store__marquee" aria-label="Torino (x2), Chivasso, Vinovo, Asti"><div class="store__track" aria-hidden="true"><span>Torino (x2)</span><span>Chivasso</span><span>Vinovo</span><span>Asti</span><span>Torino (x2)</span><span>Chivasso</span><span>Vinovo</span><span>Asti</span></div></div>
+    </section>
+
+    <!-- 08 · BE YOUR CHEF -->
+    <section class="finale" id="finale">
+      <div class="finale__copy">
+        <p class="kicker">Be your chef!</p>
+        <h2 class="finale__title brush">Componi il tuo</h2>
+        <p class="finale__lead">Gioca con gli strati: ogni click cambia un ingrediente.</p>
+        <div class="builder" role="group" aria-label="Mini builder">
+          <button class="pick" data-slot="bread" type="button"><span class="pick__k">Pane</span><span class="pick__v">Semi di sesamo</span><i aria-hidden="true">↻</i></button>
+          <button class="pick" data-slot="meat" type="button"><span class="pick__k">Carne</span><span class="pick__v">Manzo · singolo</span><i aria-hidden="true">↻</i></button>
+          <button class="pick" data-slot="extra" type="button"><span class="pick__k">Extra</span><span class="pick__v">Bacon grigliato</span><i aria-hidden="true">↻</i></button>
+          <button class="pick" data-slot="sauce" type="button"><span class="pick__k">Spicy &amp; salse</span><span class="pick__v">Jalapeño a pezzetti</span><i aria-hidden="true">↻</i></button>
+        </div>
+        <p class="finale__combo">Combinazione <b class="finale__n">#0001</b> di un numero impronunciabile</p>
+        <div class="finale__ctas">
+          <a class="btn btn--sm" href="https://skassapanzasrl.plateform.app/reserve" target="_blank" rel="noopener"><span>Prenota e componilo dal vivo</span> <i aria-hidden="true">↗</i></a>
+          <a class="btn btn--sm btn--ghost" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener"><span>Tutti gli ingredienti</span> <i aria-hidden="true">↗</i></a>
+        </div>
+      </div>
+      <img class="finale__fallback" src="media/drop-end.jpg" alt="Un hamburger composto: pane al sesamo, carne, cheddar, insalata, pomodoro, bacon e jalapeño" loading="lazy">
+    </section>
+
+    <section class="outro" id="outro">
+      <div class="outro__stage">
+        <video class="outro__video" src="media/hands.mp4" poster="media/hands-poster.jpg" muted playsinline preload="metadata" aria-label="Due mani sollevano un hamburger con il cheddar che cola"></video>
+        <div class="outro__shade"></div>
+        <div class="outro__copy">
+          <img class="outro__logo" src="media/brand/logo-hd.png" alt="Skassapanza" width="387" height="419" loading="lazy">
+          <h2 class="outro__title"><span>Fallo come vuoi</span><span class="brush">ma mangialo con le mani</span></h2>
+          <div class="outro__ctas">
+            <a class="btn btn--xl" href="https://skassapanzasrl.plateform.app/reserve" target="_blank" rel="noopener"><span>Prenota un tavolo</span> <i aria-hidden="true">↗</i></a>
+            <a class="btn btn--ghost" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener"><span>Il menù completo</span> <i aria-hidden="true">↗</i></a>
+            <a class="btn btn--ghost" href="https://skassapanza.it/torino/" target="_blank" rel="noopener"><span>Il nostro store</span> <i aria-hidden="true">↗</i></a>
+          </div>
+          <p class="outro__addr"><a href="https://maps.app.goo.gl/BozbvNhbwqraXrea6" target="_blank" rel="noopener">Via Pasquale Paoli 54/A – 10134 Torino</a> · <a href="tel:0117931455">011 793 14 55</a> · <a href="https://www.instagram.com/skassapanza/" target="_blank" rel="noopener">Instagram</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Skassapanza. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://skassapanza.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Website3D — Food Experience Lab</a>
+  </footer>
+</body>
+</html>

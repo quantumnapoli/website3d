@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mando Burger — Hands Off · Concept 3D</title>
+  <meta name="description" content="Concept cinematico 3D per Mando Burger, Firenze: un burger geloso che si difende a colpi di claim. Keep your hands off my Mando.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f2611d">
+  <meta property="og:title" content="Mando Burger — Hands Off">
+  <meta property="og:description" content="Keep your hands off my Mando. Seriously. Concept 3D non ufficiale.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" type="image/png" href="media/brand/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Kaushan+Script&family=Permanent+Marker&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo.webp" alt="" width="120" height="120">
+      <span>Hands off…</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <div class="nav__left">
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+      <a class="nav__brand" href="#hero" aria-label="Mando Burger, inizio pagina"><img src="media/brand/logo.webp" alt="Logo ufficiale Mando Burger Firenze" width="52" height="52"></a>
+    </div>
+    <div class="nav__meter" aria-hidden="true">
+      <span class="nav__label">Danger level</span>
+      <span class="nav__bar"><i></i></span>
+      <b class="nav__state">SAFE</b>
+    </div>
+    <a class="nav__cta" href="https://www.mandofirenze.com/" target="_blank" rel="noopener" aria-label="Visit Mando, sito ufficiale mandofirenze.com" data-cursor="GO GET IT →"><span>Visit Mando</span> <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <!-- 01 HERO: carta a scacchi 3D + burger che schiva il cursore -->
+    <section class="hero" id="hero" data-state="SAFE">
+      <div class="layer layer--back hero__back">
+        <h1 class="giant hero__giant" aria-label="Keep your hands off my Mando. Seriously.">
+          <span class="slam-line"><span data-slam>HANDS</span> <span data-slam>OFF</span></span>
+        </h1>
+        <img class="fallback-img" src="media/thumb.jpg" alt="Burger Mando con il bun marchiato, incartato nella carta a scacchi arancio e marrone" width="900" height="1125">
+      </div>
+      <div class="layer layer--front hero__front">
+        <p class="hero__keep" aria-hidden="true"><span data-slam>KEEP</span> <span data-slam>YOUR</span></p>
+        <p class="hero__my" aria-hidden="true"><span data-slam>MY</span> <span data-slam>MANDO.</span></p>
+        <p class="hero__seriously script" aria-hidden="true">Seriously.</p>
+        <p class="hero__hint"><span class="hint-dot"></span>Scroll — if you dare</p>
+        <p class="hero__side">Mando Burger · Via dei Tosinghi 5R · Firenze</p>
+        <div class="wipe wipe--fill" data-color="var(--choc)" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 02 STAMP: video scrubbato, macro sul marchio MANDO → panino intero -->
+    <section class="stamp" id="stamp" data-state="SUSPICIOUS">
+      <div class="layer layer--solo stamp__pin">
+        <video class="bg-video stamp__video" src="media/stamp.mp4" poster="media/stamp-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+        <div class="stamp__shade" aria-hidden="true"></div>
+        <div class="stamp__count" aria-label="99 problems">
+          <span class="stamp__num" aria-hidden="true">00</span>
+          <span class="stamp__label" aria-hidden="true">PROBLEMS</span>
+        </div>
+        <p class="stamp__solution" aria-label="1 solution"><span data-slam>1</span> <span data-slam>SOLUTION</span></p>
+        <p class="stamp__note">Il bun con il nome sopra.<br>Giusto per chiarire di chi è.</p>
+        <div class="wipe wipe--clear" data-color="var(--choc)" aria-hidden="true"></div>
+        <div class="iris" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 03 LEONARDO: il panino si scompone, etichette a pennello -->
+    <section class="leo" id="leonardo" data-state="ALERT">
+      <div class="layer layer--solo leo__pin">
+        <div class="leo__frame">
+          <video class="leo__video" src="media/leonardo.mp4" poster="media/leonardo-poster.jpg" muted playsinline preload="metadata" aria-label="Il burger Leonardo che si scompone nei suoi strati"></video>
+          <div class="leo__tag leo__tag--egg" style="--x:6%;--y:30%">
+            <span class="brush">Creamy egg</span>
+            <svg viewBox="0 0 220 90" aria-hidden="true"><path d="M8 20 C 70 10, 140 20, 205 62" /><path d="M188 48 L 207 64 L 184 70" /></svg>
+          </div>
+          <div class="leo__tag leo__tag--gua" style="--x:74%;--y:44%">
+            <svg viewBox="0 0 220 90" aria-hidden="true"><path d="M212 30 C 150 14, 70 26, 14 62" /><path d="M36 50 L 13 64 L 38 72" /></svg>
+            <span class="brush">Crispy guanciale</span>
+          </div>
+          <div class="leo__tag leo__tag--pec" style="--x:6%;--y:60%">
+            <span class="brush">Pecorino</span>
+            <svg viewBox="0 0 220 90" aria-hidden="true"><path d="M8 64 C 70 76, 150 70, 205 30" /><path d="M182 32 L 207 28 L 200 52" /></svg>
+          </div>
+        </div>
+        <h2 class="leo__title brush"><span>Leonardo</span><svg class="leo__swoosh" viewBox="0 0 600 40" aria-hidden="true"><path d="M6 30 C 160 12, 380 6, 594 10" /></svg></h2>
+        <p class="leo__src">Pecorino · creamy egg · crispy guanciale — dal poster ufficiale. Nel menu: guanciale e tuorlo morbido.</p>
+        <div class="bite" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- 04 ONE BITE -->
+    <section class="onebite" id="onebite" data-state="ONE. BITE.">
+      <div class="layer layer--solo onebite__pin">
+        <h2 class="onebite__title" aria-label="I said one bite. Not half my burger.">
+          <span class="ob-line pink" data-slam>I SAID</span>
+          <span class="ob-line brush cream" data-slam>ONE BITE.</span>
+          <span class="ob-line pink" data-slam>NOT HALF</span>
+          <span class="ob-line pink" data-slam>MY BURGER.</span>
+        </h2>
+        <figure class="onebite__fig" data-cursor="NOPE.">
+          <img src="media/onebite.webp" alt="Burger Mando con un solo morso, su fondo arancio" width="880" height="1100" loading="lazy">
+        </figure>
+        <p class="onebite__note">Un morso. Uno.</p>
+        <div class="drop" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 05 LINE-UP: pin orizzontale GSAP -->
+    <section class="lineup" id="lineup" data-state="LOOK, DON'T TOUCH">
+      <div class="lineup__pin">
+        <header class="lineup__head">
+          <p class="eyebrow">The line-up</p>
+          <p class="lineup__hint">Guardare, non toccare.</p>
+        </header>
+        <div class="lineup__track">
+          <article class="panel panel--leo">
+            <h3 class="panel__name"><span>LEONARDO</span></h3>
+            <figure class="panel__fig panel__fig--wide" data-cursor="HANDS OFF!">
+              <img src="media/official/leonardo-checkered.webp" alt="Foto ufficiale Mando: il Leonardo con uovo, guanciale e sottaceti sulla carta a scacchi" width="1600" height="936" loading="lazy">
+              <figcaption>Foto ufficiale</figcaption>
+            </figure>
+            <p class="panel__ing">Guanciale e tuorlo morbido<br><small>pecorino · creamy egg · crispy guanciale</small></p>
+          </article>
+          <article class="panel panel--inferno">
+            <h3 class="panel__name"><span>INFERNO</span></h3>
+            <figure class="panel__fig" data-cursor="TOO HOT.">
+              <img src="media/inferno.webp" alt="Burger Inferno con cheddar, cipolla caramellata, salsa piccante all'nduja e sottaceti" width="800" height="1000" loading="lazy">
+            </figure>
+            <p class="panel__ing">Cheddar · cipolla caramellata<br>salsa piccante all'nduja · sottaceti</p>
+          </article>
+          <article class="panel panel--tartufone">
+            <h3 class="panel__name"><span>TARTUFONE</span></h3>
+            <figure class="panel__fig" data-cursor="NOPE.">
+              <img src="media/tartufone.webp" alt="Burger Tartufone con scaglie di tartufo bianco" width="800" height="1000" loading="lazy">
+            </figure>
+            <p class="panel__ing">Tartufo bianco<br><small>dal menu pubblico</small></p>
+          </article>
+        </div>
+        <p class="lineup__src">Nomi e ingredienti dal menu pubblico di Mando Burger (Deliveroo).</p>
+        <div class="lineup__cta">
+          <p class="lineup__ask">Want one? Get your own.</p>
+          <a class="btn btn--main" href="https://www.mandofirenze.com/" target="_blank" rel="noopener" data-cursor="FINALLY. →">Visit Mando <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="wipe wipe--fill" data-color="var(--orange)" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 06 FRIES: video scrubbato + cartocci 3D che piovono -->
+    <section class="fries" id="fries" data-state="EYES ON YOU">
+      <div class="layer layer--back fries__back">
+        <video class="bg-video fries__video" src="media/fries.mp4" poster="media/fries-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+        <div class="wipe wipe--clear" data-color="var(--orange)" aria-hidden="true"></div>
+      </div>
+      <div class="layer layer--front fries__front">
+        <h2 class="fries__title" aria-label="All eyes on my fries">
+          <span class="fries__all brush cream" data-slam>ALL</span>
+          <span class="fries__line pink" data-slam>EYES</span>
+          <span class="fries__line pink" data-slam>ON MY</span>
+          <span class="fries__line pink" data-slam>FRIES</span>
+        </h2>
+        <p class="fries__note">Contale pure. Ma da lontano.</p>
+        <div class="sweep" aria-hidden="true"><div class="sweep__paper"></div><div class="sweep__fill"></div></div>
+      </div>
+    </section>
+
+    <!-- 07 FEED: post Instagram ufficiali -->
+    <section class="feed" id="feed" data-state="HANDS FULL">
+      <div class="feed__head">
+        <h2 class="feed__title"><span data-split="words">SORRY, MY HANDS ARE FULL</span></h2>
+        <p class="feed__sub">Dal feed ufficiale <a href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener">@mandofirenze ↗</a></p>
+      </div>
+      <div class="feed__board">
+        <a class="card card--1" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener" data-speed="-6" data-cursor="@MANDOFIRENZE ↗"><img src="media/official/post-keep-hands-off.webp" alt="Post Instagram ufficiale: Keep your hands off my Mando. Seriously." width="424" height="530" loading="lazy"></a>
+        <a class="card card--2" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener" data-speed="10" data-cursor="@MANDOFIRENZE ↗"><img src="media/official/post-one-bite.webp" alt="Post Instagram ufficiale: I said one bite. Not half my burger." width="424" height="530" loading="lazy"></a>
+        <a class="card card--3" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener" data-speed="-12" data-cursor="@MANDOFIRENZE ↗"><img src="media/official/post-leonardo-poster.webp" alt="Post Instagram ufficiale: poster del Leonardo con pecorino, creamy egg e crispy guanciale" width="424" height="530" loading="lazy"></a>
+        <a class="card card--4 card--photo" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener" data-speed="4" data-cursor="@MANDOFIRENZE ↗"><img src="media/official/leonardo-checkered.webp" alt="Foto ufficiale: il Leonardo sulla carta a scacchi arancio e marrone" width="1600" height="936" loading="lazy"></a>
+        <a class="card card--5" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener" data-speed="-8" data-cursor="@MANDOFIRENZE ↗"><img src="media/official/post-all-eyes-fries.webp" alt="Post Instagram ufficiale: All eyes on my fries" width="424" height="530" loading="lazy"></a>
+        <a class="card card--6" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener" data-speed="12" data-cursor="@MANDOFIRENZE ↗"><img src="media/official/post-99-problems.webp" alt="Post Instagram ufficiale: 99 problems, 1 solution" width="424" height="530" loading="lazy"></a>
+        <a class="card card--7" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener" data-speed="-4" data-cursor="@MANDOFIRENZE ↗"><img src="media/official/post-mando-bun.webp" alt="Post Instagram ufficiale: il bun marchiato MANDO tra una faccina triste e una felice" width="424" height="530" loading="lazy"></a>
+        <img class="feed__sticker" src="media/brand/logo.webp" alt="" width="200" height="200" loading="lazy">
+      </div>
+    </section>
+
+    <!-- 08 FINALE: la carta si apre, CTA -->
+    <section class="finale" id="finale" data-state="FINE.">
+      <div class="layer layer--back finale__back">
+        <div class="finale__edge" aria-hidden="true"></div>
+        <p class="giant finale__giant" aria-hidden="true"><span class="fg-line"><span data-slam>GET</span> <span data-slam>YOUR</span></span><span class="fg-line"><span data-slam>OWN.</span></span></p>
+        <img class="fallback-img" src="media/onebite.webp" alt="" width="880" height="1100" loading="lazy">
+      </div>
+      <div class="layer layer--front finale__front">
+        <h2 class="finale__fine"><span class="cream" data-slam>FINE.</span> <span class="brush pink" data-slam>ONE BITE.</span></h2>
+        <div class="finale__cta">
+          <img class="finale__logo" src="media/brand/logo.webp" alt="Logo ufficiale Mando Burger Firenze" width="120" height="120" loading="lazy">
+          <div class="finale__links">
+            <a class="btn btn--main" href="https://www.mandofirenze.com/" target="_blank" rel="noopener">Get your own <span aria-hidden="true">→</span> mandofirenze.com</a>
+            <div class="finale__alt">
+              <a class="btn btn--ghost" href="https://www.instagram.com/mandofirenze/" target="_blank" rel="noopener">Instagram @mandofirenze ↗</a>
+              <a class="btn btn--ghost" href="https://www.google.com/maps/search/?api=1&amp;query=Mando+Burger%2C+Via+dei+Tosinghi+5R%2C+50123+Firenze" target="_blank" rel="noopener" data-cursor="COME GET IT →">Come &amp; get it · Maps ↗</a>
+            </div>
+            <p class="finale__addr"><a href="https://www.google.com/maps/search/?api=1&amp;query=Mando+Burger%2C+Via+dei+Tosinghi+5R%2C+50123+Firenze" target="_blank" rel="noopener">Via dei Tosinghi 5R · Firenze</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Mando Burger. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://www.mandofirenze.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Website3D — Food Experience Lab</a>
+  </footer>
+</body>
+</html>

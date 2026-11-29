@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ciciolìo — Caldo di forno · Concept 3D</title>
+  <meta name="description" content="Ciciolìo, chiosco e cucina a Bologna: il racconto del pane home made, dalla farina al forno al panino ben caldo. Concept cinematico indipendente.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0c1511">
+  <meta property="og:title" content="Ciciolìo — Caldo di forno">
+  <meta property="og:description" content="Farina, impasto, forno, panino: il pane home made di Ciciolìo raccontato dallo scroll.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" type="image/png" href="media/brand/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dosis:wght@300;400;500;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/brand/logo-dark.webp">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#menu">Salta al menu</a>
+
+  <!-- LOADER: si accende il forno -->
+  <div class="loader" role="status" aria-label="Caricamento">
+    <div class="loader__inner">
+      <img class="loader__mascot" src="media/brand/mascot.webp" alt="" width="458" height="488">
+      <span class="loader__txt">Si accende il forno</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- termometro: si scalda con lo scroll -->
+  <div class="thermo" aria-hidden="true">
+    <span class="thermo__label">Caldo</span>
+    <div class="thermo__tube"><i class="thermo__fill"></i></div>
+    <span class="thermo__bulb"></span>
+  </div>
+
+  <header class="nav">
+    <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+    <a class="nav__logo" href="#farina" aria-label="Ciciolìo, torna all'inizio"><img src="media/brand/logo-dark.webp" alt="Ciciolìo — Chiosco e cucina" width="799" height="375"></a>
+    <div class="nav__phase" aria-hidden="true"><span class="nav__num">01</span><span class="nav__name">Farina</span></div>
+    <a class="nav__link" href="https://www.ciciolio.it/#panini" target="_blank" rel="noopener">I panini</a>
+    <a class="nav__cta" href="https://maps.google.com/maps?q=Ciciol%C3%ACo%20-%20Chiosco%20e%20Cucina" target="_blank" rel="noopener"><span>Vieni al chiosco</span> <i aria-hidden="true">↗</i></a>
+  </header>
+
+  <main>
+    <!-- 01 FARINA — reveal -->
+    <section class="farina" id="farina" data-phase="Farina" data-num="01">
+      <div class="stage">
+        <div class="farina__media">
+          <video class="bg-video farina__video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <div class="dim dim--hero"></div>
+          <div class="shade shade--hero"></div>
+        </div>
+        <div class="farina__copy">
+          <p class="eyebrow farina__eyebrow">Chiosco e cucina · Bologna</p>
+          <img class="farina__logo" src="media/brand/logo-dark.webp" alt="Ciciolìo — Chiosco e cucina" width="799" height="375">
+          <h1 class="farina__title">Hai già provato Ciciolìo?</h1>
+          <p class="farina__hint"><span>Scorri</span><i></i><span>si comincia dalla farina</span></p>
+        </div>
+        <div class="kinetic" aria-hidden="true">
+          <span class="kw kw--1">farina</span>
+          <span class="kw kw--2">acqua</span>
+          <span class="kw kw--3">tempo</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 IMPASTO — la farina si condensa, l'impasto lievita -->
+    <section class="impasto" id="impasto" data-phase="Impasto" data-num="02">
+      <div class="stage">
+        <div class="impasto__media">
+          <video class="bg-video impasto__video" src="media/rise.mp4" poster="media/rise-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="dim dim--rise"></div>
+          <img class="fallback-img" src="media/still/k2-risen.webp" alt="Una palla di impasto lievitata sul tagliere" loading="lazy">
+          <div class="shade shade--rise"></div>
+        </div>
+        <div class="impasto__intro">
+          <p class="eyebrow">02 — Impasto</p>
+          <h2 class="script impasto__h">Fatto da noi.</h2>
+        </div>
+        <div class="impasto__quote">
+          <p class="eyebrow">Dal menu</p>
+          <blockquote class="big-quote" data-words>I lievitati sono fatti da noi giornalmente.</blockquote>
+          <cite>ciciolio.it — I nostri panini</cite>
+        </div>
+        <svg class="proof-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" class="proof-ring__bg"/>
+          <circle cx="60" cy="60" r="52" class="proof-ring__fg"/>
+          <text x="60" y="56" text-anchor="middle" class="proof-ring__t">lievita</text>
+          <text x="60" y="76" text-anchor="middle" class="proof-ring__p">0%</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 03 FORNO — bocca di forno -->
+    <section class="forno" id="forno" data-phase="Forno" data-num="03">
+      <div class="stage">
+        <svg class="arch-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 100 V48 A42 42 0 0 1 92 48 V100" /></svg>
+        <div class="forno__glow" aria-hidden="true"></div>
+        <div class="forno__media">
+          <video class="bg-video forno__video" src="media/bake.mp4" poster="media/bake-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="dim dim--oven"></div>
+          <div class="shade shade--oven"></div>
+        </div>
+        <div class="forno__copy">
+          <p class="eyebrow">03 — Forno</p>
+          <h2 class="forno__h"><span class="script">pane home made</span><span class="forno__line">e ben caldo</span><span class="forno__line forno__line--2">quando avvolge il cibo</span></h2>
+          <cite>ciciolio.it — home</cite>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 CINQUE PANI — scena 3D -->
+    <section class="pani" id="pani" data-phase="Cinque pani" data-num="04">
+      <div class="stage">
+        <div class="pani__glow" aria-hidden="true"></div>
+        <img class="fallback-img pani__fallback" src="media/still/k4-oven-baked.webp" alt="Panino appena sfornato, crosta dorata" loading="lazy">
+        <div class="pani__head">
+          <p class="eyebrow">04 — Un impasto, cinque pani</p>
+          <h2 class="script pani__h">Ogni panino ha il suo lievitato.</h2>
+        </div>
+        <ol class="bread-list">
+          <li data-i="0"><button type="button"><b>01</b><span class="bread-name">Pane artigianale</span></button>
+            <p>Smetto Quando Voglio · Bedda Matrix · In &amp; Out · Porky’s · Veggy Days · Un americano a Roma · Galline in fuga · Apollo 13</p></li>
+          <li data-i="1"><button type="button"><b>02</b><span class="bread-name">Pane artigianale ai 5 cereali</span></button>
+            <p>El Chapo</p></li>
+          <li data-i="2"><button type="button"><b>03</b><span class="bread-name">Focaccia artigianale</span></button>
+            <p>Amarcord · Va’ mo là · Jack Frusciante · Aladdin</p></li>
+          <li data-i="3"><button type="button"><b>04</b><span class="bread-name">Focaccia artigianale ai 5 cereali</span></button>
+            <p>Altrimenti ci arrabbiamo · Little John</p></li>
+          <li data-i="4"><button type="button"><b>05</b><span class="bread-name">Focaccia al carbone vegetale ai 5 cereali</span></button>
+            <p>Hotel Transylvania</p></li>
+        </ol>
+        <div class="pani__big" aria-hidden="true"><span class="pani__bigname">Pane artigianale</span></div>
+        <p class="pani__src">Pani e panini dalle schede del menu su ciciolio.it</p>
+      </div>
+    </section>
+
+    <!-- 05 PANINO — il pane avvolge il cibo -->
+    <section class="panino" id="panino" data-phase="Panino" data-num="05">
+      <div class="stage">
+        <div class="panino__media">
+          <video class="bg-video panino__video" src="media/close.mp4" poster="media/close-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="shade shade--panino"></div>
+        </div>
+        <div class="panino__copy">
+          <p class="eyebrow">05 — Il panino</p>
+          <h2 class="script panino__h">Smetto Quando Voglio</h2>
+          <p class="panino__quote">Per i nostri burger di carne usiamo carne fresca di razza Romagnola.</p>
+        </div>
+        <ul class="callouts" aria-label="Ingredienti dello Smetto Quando Voglio">
+          <li style="--x:63%;--y:20%">Pane artigianale</li>
+          <li style="--x:81%;--y:39%">Misticanza</li>
+          <li style="--x:44%;--y:38%">Pancetta croccante</li>
+          <li style="--x:80%;--y:55%">Provola</li>
+          <li style="--x:50%;--y:63%">Hamburger di manzo razza romagnola</li>
+          <li style="--x:70%;--y:74%">Maionese</li>
+        </ul>
+        <div class="flood" aria-hidden="true">
+          <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 120 V64 C60 30 120 22 190 38 C260 54 300 18 380 22 C470 26 500 60 590 56 C680 52 700 14 800 16 C900 18 930 58 1020 54 C1110 50 1140 20 1230 24 C1320 28 1380 52 1440 46 V120 Z"/></svg>
+          <i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 MENU — galleria orizzontale pinnata, foto ufficiali -->
+    <section class="menu" id="menu" data-phase="Menu" data-num="06">
+      <div class="menu__inner">
+        <header class="menu__head">
+          <p class="eyebrow">06 — I nostri panini</p>
+          <h2 class="script menu__h">Sedici panini, un solo forno acceso.</h2>
+          <p class="menu__veg">Il burger vegetariano è fatto con ceci, feta, uovo, cumino, prezzemolo e spezie.</p>
+        </header>
+        <div class="menu__rail">
+          <article class="card" data-hover><figure><img src="media/official/smetto-quando-voglio.webp" alt="Smetto Quando Voglio, foto ufficiale Ciciolìo" loading="lazy" width="1400" height="1050"></figure><div class="card__b"><span class="card__n">01 · Pane artigianale</span><h3>Smetto Quando Voglio</h3><p>Hamburger di manzo razza romagnola, Maionese, Provola, Pancetta croccante, Misticanza</p><a class="card__link" href="https://www.ciciolio.it/panino/smetto-quando-voglio/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/bedda-matrix.webp" alt="Bedda Matrix, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="900"></figure><div class="card__b"><span class="card__n">02 · Pane artigianale</span><h3>Bedda Matrix</h3><p>Hamburger di manzo razza romagnola, Maionese, Mozzarella, Funghi, Rucola</p><a class="card__link" href="https://www.ciciolio.it/panino/bedda-matrix/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/in-out.webp" alt="In &amp; Out, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="900"></figure><div class="card__b"><span class="card__n">03 · Pane artigianale</span><h3>In &amp; Out</h3><p>Hamburger di razza romagnola ripieno di mozzarella, Maionese, Zucchine alla griglia, Mozzarella, Pomodoro, Misticanza</p><a class="card__link" href="https://www.ciciolio.it/panino/in-out/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/porkys.webp" alt="Porky’s, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="900"></figure><div class="card__b"><span class="card__n">04 · Pane artigianale</span><h3>Porky’s</h3><p>Pulled pork (maiale sfilacciato), Salsa bbq, Insalata Coleslaw (cavolo e carota)</p><a class="card__link" href="https://www.ciciolio.it/panino/porkys/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/veggy-days.webp" alt="Veggy Days, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="900"></figure><div class="card__b"><span class="card__n">05 · Pane artigianale</span><h3>Veggy Days</h3><p>Burger vegetale (ceci, feta, spezie..), Salsa Ciciolio, Funghi, Rucola</p><a class="card__link" href="https://www.ciciolio.it/panino/veggy-days/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/amarcord.webp" alt="Amarcord, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="900"></figure><div class="card__b"><span class="card__n">06 · Focaccia artigianale</span><h3>Amarcord</h3><p>Frittata al forno, Cipolla in agrodolce, Pomodoro, Misticanza</p><a class="card__link" href="https://www.ciciolio.it/panino/amarcord/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/va-mo-la.webp" alt="Va’ mo là, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="900"></figure><div class="card__b"><span class="card__n">07 · Focaccia artigianale</span><h3>Va’ mo là</h3><p>Stracchino, Mortadella, Zucchine grigliate, Riduzione di balsamico</p><a class="card__link" href="https://www.ciciolio.it/panino/va-mo-la/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/altrimenti-ci-arrabbiamo.webp" alt="Altrimenti ci arrabbiamo, foto ufficiale Ciciolìo" loading="lazy" width="1100" height="1100"></figure><div class="card__b"><span class="card__n">08 · Focaccia ai 5 cereali</span><h3>Altrimenti ci arrabbiamo</h3><p>Hamburger saporito di salsicca, Salsa di miele e senape antica, Caciotta dei Colli bolognesi, Cicoria ripassata</p><a class="card__link" href="https://www.ciciolio.it/panino/altrimenti-ci-arrabbiamo/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/little-john.webp" alt="Little John, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="800"></figure><div class="card__b"><span class="card__n">09 · Focaccia ai 5 cereali</span><h3>Little John</h3><p>Formaggio Stilton D.O.P (erborinato), Hamburger di manzo razza romagnola, Cipolla caramellata all’aceto balsamico, Radicchio di Treviso al forno</p><a class="card__link" href="https://www.ciciolio.it/panino/little-john/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/un-americano-a-roma.webp" alt="Un americano a Roma, foto ufficiale Ciciolìo" loading="lazy" width="1100" height="1100"></figure><div class="card__b"><span class="card__n">10 · Pane artigianale</span><h3>Un americano a Roma</h3><p>Doppio Hamburger impastato con Cheddar, Salsa Thousand Islands, Formaggio Cheddar, Cetriolini in agrodolce, Bacon, Pomodoro, Insalata Iceberg con sopra Crema di cipolle caramellate</p><a class="card__link" href="https://www.ciciolio.it/panino/un-americano-a-roma/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/jack-frusciante.webp" alt="Jack Frusciante, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="800"></figure><div class="card__b"><span class="card__n">11 · Focaccia artigianale</span><h3>Jack Frusciante</h3><p>Squacquerone DOP, Hamburger di salsiccia, Melanzane arrostite, Friggione</p><a class="card__link" href="https://www.ciciolio.it/panino/jack-frusciante/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/galline-in-fuga.webp" alt="Galline in fuga, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="800"></figure><div class="card__b"><span class="card__n">12 · Pane artigianale</span><h3>Galline in fuga</h3><p>Formaggio Edam o Fontina, Bacon cucinato al momento, Zucca aromatizzata alle erbe, Maionese con Lime e Zenzero, Valeriana fresca</p><a class="card__link" href="https://www.ciciolio.it/panino/galline-in-fuga/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/hotel-transylvania.webp" alt="Hotel Transylvania, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="800"></figure><div class="card__b"><span class="card__n">13 · Focaccia al carbone vegetale</span><h3>Hotel Transylvania</h3><p>Roast beef (a temperatura ambiente), Salsa fredda allo yogurt, Cetriolini olandesi al naturale, Erba cipollina</p><a class="card__link" href="https://www.ciciolio.it/panino/hotel-transylvania/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/apollo-13.webp" alt="Apollo 13, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="800"></figure><div class="card__b"><span class="card__n">14 · Pane artigianale</span><h3>Apollo 13</h3><p>Burger di macinato cosce di pollo, Salsa caesar, Caciotta mista di Monteveglio, Peperoni arrostiti, Fungo cardoncello al forno, panato e croccante</p><a class="card__link" href="https://www.ciciolio.it/panino/apollo-13/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/aladdin.webp" alt="Aladdin, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="800"></figure><div class="card__b"><span class="card__n">15 · Focaccia artigianale</span><h3>Aladdin</h3><p>Babaganoush aromatizzato alla menta, Falafel artigianale, Pomodoro cuore di bue, Cipolla in agrodolce, Salsa yogurt e limone ed erba cipollina</p><a class="card__link" href="https://www.ciciolio.it/panino/aladdin/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <article class="card" data-hover><figure><img src="media/official/el-chapo.webp" alt="El Chapo, foto ufficiale Ciciolìo" loading="lazy" width="1200" height="800"></figure><div class="card__b"><span class="card__n">16 · Pane ai 5 cereali</span><h3>El Chapo</h3><p>Hamburger di manzo di razza romagnola, Mix di verdure Tex Mex (peperoni, cipolle, zucchine), Panna acida al lime, Cheddar, Cipolle in agrodolce</p><a class="card__link" href="https://www.ciciolio.it/panino/el-chapo/" target="_blank" rel="noopener">Scheda del panino <i aria-hidden="true">↗</i></a></div></article>
+          <div class="card card--end"><p class="script">Sono tutti sul sito.</p><a class="btn btn--dark" href="https://www.ciciolio.it/#panini" target="_blank" rel="noopener"><span>Scopri il menu completo</span> <i aria-hidden="true">↗</i></a><a class="btn btn--line" href="https://maps.google.com/maps?q=Ciciol%C3%ACo%20-%20Chiosco%20e%20Cucina" target="_blank" rel="noopener"><span>Vieni al chiosco</span> <i aria-hidden="true">↗</i></a></div>
+        </div>
+        <div class="menu__progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 07 CHIOSCO — chi siamo -->
+    <section class="chiosco" id="chiosco" data-phase="Chiosco" data-num="07">
+      <div class="chiosco__grid">
+        <div class="chiosco__lead">
+          <p class="eyebrow">07 — Chi siamo</p>
+          <h2 class="chiosco__h" data-split="words">Hamburger spettacolari, cottura perfetta, consegne puntuali.</h2>
+          <p class="chiosco__p" data-reveal>Ma soprattutto ti conquisterà l’accoglienza coinvolgente ed emozionante di Marzio.</p>
+        </div>
+        <figure class="ph ph--marzio" data-reveal><div class="ph__frame"><img src="media/official/marzio.webp" alt="Marzio al bancone del chiosco Ciciolìo, foto ufficiale" loading="lazy" width="1331" height="1400" data-parallax="6"></div><figcaption>Marzio, al chiosco · foto ufficiale</figcaption></figure>
+        <blockquote class="chiosco__q chiosco__q--1" data-reveal><p>Ho cominciato questa attività da una crisi… le cose più belle accadono così.</p></blockquote>
+        <blockquote class="chiosco__q chiosco__q--2" data-reveal><p class="script">“Seguo il mio sogno”.</p></blockquote>
+        <figure class="ph ph--chiosco" data-reveal><div class="ph__frame"><img src="media/official/chiosco.webp" alt="I tavolini all'aperto del chiosco Ciciolìo a Bologna, foto ufficiale" loading="lazy" width="1400" height="1050" data-parallax="6"></div><figcaption>I tavolini del chiosco · foto ufficiale</figcaption></figure>
+        <div class="chiosco__more" data-reveal>
+          <p>I panini che piacciono tanto nascono dall’aver inseguito e realizzato un sogno migliore.</p>
+          <p>Ma è come le vendite, è un gioco di squadra. <strong>Le giuste persone intorno sono la chiave.</strong></p>
+          <cite>ciciolio.it — Chi siamo</cite>
+        </div>
+        <img class="chiosco__mascot" src="media/brand/mascot.webp" alt="La mascotte di Ciciolìo, logo ufficiale" loading="lazy" width="458" height="488" data-hover>
+      </div>
+      <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Chiosco e cucina</span><span>·</span><span>Bologna</span><span>·</span><span>Chiosco e cucina</span><span>·</span><span>Bologna</span><span>·</span><span>Chiosco e cucina</span><span>·</span><span>Bologna</span><span>·</span></div></div>
+    </section>
+
+    <!-- 08 FINALE — ti aspetto -->
+    <section class="finale" id="finale" data-phase="Ti aspetto" data-num="08">
+      <div class="stage">
+        <div class="finale__pre">
+          <p class="eyebrow">08 — Dove siamo</p>
+          <p class="script finale__where">Ci trovi in Via Giuseppe Massarenti, 13/2 a Bologna.</p>
+        </div>
+        <div class="finale__media">
+          <video class="bg-video finale__video" src="media/finale.mp4" poster="media/finale-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="shade shade--finale"></div>
+        </div>
+        <div class="finale__copy">
+          <img class="finale__logo" src="media/brand/logo-dark.webp" alt="Ciciolìo — Chiosco e cucina" width="799" height="375" loading="lazy">
+          <h2 class="script finale__h">Ti aspetto.</h2>
+          <p class="finale__p">Per panini stupefacenti e per condividere sogni.</p>
+          <p class="finale__p2">Vedrai, ti coinvolgerò coi racconti delle mie peripezie e di come creo gli hamburger.</p>
+          <address class="finale__addr">Via Giuseppe Massarenti, 13/2 · 40138 Bologna</address>
+          <div class="finale__ctas">
+            <a class="btn btn--glow btn--xl" href="https://maps.google.com/maps?q=Ciciol%C3%ACo%20-%20Chiosco%20e%20Cucina" target="_blank" rel="noopener" data-magnetic><span>Vieni a trovarmi</span> <i aria-hidden="true">↗</i></a>
+            <a class="btn btn--ghost" href="https://wa.me/393279860472" target="_blank" rel="noopener"><span>Scrivimi su WhatsApp</span> <i aria-hidden="true">↗</i></a>
+            <a class="btn btn--ghost" href="https://www.ciciolio.it/#panini" target="_blank" rel="noopener"><span>I panini</span> <i aria-hidden="true">↗</i></a>
+          </div>
+          <p class="finale__social"><a href="https://openinapp.co/ciciolio" target="_blank" rel="noopener">Facebook ↗</a> <a href="https://openinapp.co/ciciolio-1" target="_blank" rel="noopener">Instagram ↗</a> <a href="tel:+393279860472">+39 327 986 0472</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Ciciolìo. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://www.ciciolio.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Food Experience Lab</a>
+  </footer>
+</body>
+</html>

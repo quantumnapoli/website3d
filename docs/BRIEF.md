@@ -40,6 +40,8 @@ Lo scroll è la macchina da presa: il visitatore attraversa una sequenza, non le
 - HTML/CSS/JS statici, nessun build step. Ogni cartella `sites/<slug>/` è pubblicabile da sola.
 - `sites/<slug>/_shared/` è una **copia** di `shared/` (creata da `node scripts/sync-shared.mjs <slug>`).
   Non modificare `shared/` o `_shared/`: se serve una funzione, mettila nel `main.js` del sito.
+- **Effetti GSAP pronti**: 51 esempi in `docs/gsap/` (catalogo, mobile e guida al porting in `docs/gsap/README.md`).
+  Plugin extra senza CDN in `_shared/vendor/gsap-plugins/` (Observer, CustomEase, InertiaPlugin).
 - Motore: `shared/engine/core.js` — `createStage` (Three.js su ticker GSAP), `smoothScroll` (Lenis),
   `scrollProgress`, `autoReveal` (`data-split`, `data-reveal`, `data-parallax`), `scrubVideo`,
   `boot` (loader), `loadTexture`, `particles`, `textTexture`, `customCursor`, `webglAvailable`.
@@ -190,3 +192,53 @@ Strumenti di verifica (oltre a test-sites):
 - Nelle schermate remote il badge "Powered by Netlify" in basso a destra lo aggiunge Netlify: ignoralo.
 - Il controllo di sicurezza blocca i comandi bash che contengono dollaro-dollaro-parentesi dentro un heredoc:
   per scrivere codice JS con quel pattern usa Write/Edit.
+
+## 12. Fase 2 — fluidità e call to action (feedback del committente, 28/11/2026)
+
+Il committente ha visto i siti su hardware reale: livello alto, ma **molti vanno a scatti** e **quasi tutti non hanno
+una vera call to action**. Questa fase non cambia i concept: li rende fluidi e convertono.
+
+### 12.1 Fluidità (obiettivo: 60 fps percepiti su un laptop recente, nessun "salto" durante lo scroll)
+
+Già fatto a livello globale dal coordinatore (non rifarlo):
+- Video di scrub ricodificati **all-intra** (ogni frame è un keyframe, 1280 px, 24 fps) con `scripts/encode-scrub.sh`:
+  il seek ora è istantaneo. Se rigeneri o aggiungi un video di scrub, passalo da quello script.
+- `createStage`: densità di pixel max 1.5× (1.25× mobile) e **render saltato quando il canvas ha opacity 0 /
+  visibility hidden / display none**. In più `stage.setActive(false|true)` per spegnere il render a mano.
+
+Da fare sito per sito (controlla ognuno di questi punti nel tuo `main.js`/`style.css`):
+1. **Spegni il 3D fuori scena**: quando la sezione 3D non è a schermo, `stage.setActive(false)` (ScrollTrigger
+   `onToggle`) oppure porta il canvas a `visibility:hidden`. Niente scena renderizzata dietro a un video opaco.
+2. **Un solo video decodificato alla volta**: i video fuori schermo non devono ricevere seek; aggiorna
+   `currentTime` solo se il video è nella sezione attiva, al massimo una volta per frame e mai mentre `video.seeking`.
+   `preload="metadata"` per i video lontani, `auto` quando la sezione si avvicina.
+3. **Niente `backdrop-filter`** su elementi fissi o grandi durante lo scroll (nav, pill, card): sostituisci con
+   sfondo pieno/semitrasparente. È tra i costi di composizione più alti.
+4. **`mix-blend-mode` solo su elementi piccoli**: mai sul canvas a tutto schermo o su layer fissi grandi.
+5. **Anima solo `transform` e `opacity`**: niente animazioni scrubbate di `filter` (blur, brightness), `clip-path`
+   con molti punti su aree enormi, `box-shadow`, `width/height/top/left`, `font-variation-settings` su testi grandi
+   (ricalcola il layout a ogni frame: usa `scaleX`). `clip-path` circle/inset va bene.
+6. **Shader pieni a schermo** (fumo, pellicola, nebbia): risoluzione interna ridotta (render target 0.5×) e
+   meno ottave di noise su mobile.
+7. **Particelle**: su mobile al massimo un terzo; aggiorna gli attributi solo quando cambiano.
+8. **Immagini**: nessuna più larga di 2× la dimensione a cui è mostrata; `decoding="async"`, `loading="lazy"`
+   sotto la piega; webp.
+9. **Lenis**: `lerp` ~0.1, nessun `smoothTouch`; ScrollTrigger con `scrub: true` o valori ≤ 1 nelle sezioni lunghe.
+
+Misura prima e dopo con `node scripts/perf.mjs --only=<slug>` (con `NODE_PATH` = `npm root -g`): stampa fps,
+percentuale di frame > 33 ms e > 50 ms, long task e tempo medio dei seek. Gira su GPU software, quindi i valori
+assoluti sono pessimistici: conta il miglioramento relativo e l'assenza di long task.
+
+### 12.2 Call to action (con link reali verificati sul sito ufficiale)
+
+Obbligatorie per la collezione burger/panini. Per i nuovi progetti la presenza della CTA la decide il concept nel
+README del progetto (`docs/PROMPT-BASE.md`); quando c'è, valgono le regole seguenti.
+
+1. **CTA primaria sempre visibile** (nav, desktop e mobile): l'azione principale del brand verificata sul sito
+   ufficiale, es. "Ordina online" (link reale al delivery/ordini indicato dal brand), "Shop" (e-commerce),
+   "Trova il locale", "Prenota". Se il brand non ha un canale d'ordine, "Vai al sito ufficiale".
+2. **CTA a metà pagina** subito dopo la sezione prodotto/menu: es. "Scopri il menu completo" → pagina menu ufficiale.
+3. **Finale con CTA forte**: pulsante primario grande + 1-2 secondari (menu, locali, social), indirizzo/i se esistono.
+4. Pulsanti con microinterazione (hover magnetico o riempimento), focus visibile, area cliccabile ≥ 44 px,
+   `target="_blank" rel="noopener"`. Nessun form, nessun dato raccolto.
+5. Testi dei pulsanti brevi, nel tono del brand (es. Mando in inglese ironico, Tortora nel linguaggio "Burgy").

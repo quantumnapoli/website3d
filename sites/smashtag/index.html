@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Smash Tag — Since 1920s · Concept 3D</title>
+  <meta name="description" content="Smash Tag, lo smash burger raccontato su pellicola: dalle radici anni '20 in seppia al diner al neon di oggi. Concept cinematico indipendente.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111111">
+  <meta property="og:title" content="Smash Tag — Since 1920s">
+  <meta property="og:description" content="Un viaggio nel tempo dentro la pellicola: concept cinematico 3D guidato dallo scroll.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23111'/><circle cx='32' cy='32' r='20' fill='%23fbce2a'/><circle cx='32' cy='32' r='6' fill='%23111'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bodoni+Moda:ital,opsz,wght@1,6..96,400..700&family=Inter+Tight:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/brand/logo-badge.webp">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#timeline">Salta alla pellicola del tempo</a>
+
+  <!-- LOADER: coda di pellicola con countdown -->
+  <div class="loader" role="status" aria-label="Caricamento">
+    <div class="leader" aria-hidden="true">
+      <div class="leader__ring"></div>
+      <div class="leader__sweep"></div>
+      <i class="leader__h"></i><i class="leader__v"></i>
+      <span class="leader__num"><b>3</b><b>2</b><b>1</b></span>
+    </div>
+    <p class="loader__cap">Smash Tag · Reel 01 · caricamento pellicola</p>
+    <div class="loader__bar"><i></i></div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__brand" href="#reel1" aria-label="Smash Tag, inizio">
+      <img src="media/brand/logo-badge.webp" alt="Smash Tag — Let's Burger" width="40" height="40">
+      <span>Smash Tag</span>
+    </a>
+    <div class="nav__reel" aria-hidden="true">
+      <span class="nav__rec"></span>
+      <span class="nav__num">R01</span>
+      <span class="nav__name">Le radici</span>
+      <span class="nav__ft"><b>0000</b> ft</span>
+    </div>
+    <div class="nav__right">
+      <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+      <a class="nav__cta" href="https://www.smashtag.it/delivery/" target="_blank" rel="noopener" aria-label="Ordina ora su Deliveroo (pagina delivery ufficiale)"><span>Ordina ora</span> <i aria-hidden="true">↗</i></a>
+    </div>
+  </header>
+
+  <main>
+    <!-- REEL 01 · LE RADICI ======================================================= -->
+    <section class="reel1" id="reel1" data-reel="R01" data-name="Le radici" aria-label="Reel 1, le radici">
+      <div class="sticky">
+        <div class="film-src">
+          <video class="film-video js-hero" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+        </div>
+        <div class="reel1__title">
+          <img class="reel1__badge" src="media/brand/logo-badge.webp" alt="Logo Smash Tag: Let's Burger" width="512" height="512">
+          <p class="kicker"><span>Reel 01</span> Le radici · anni '20</p>
+          <h1 class="reel1__h"><span class="sr-only">Smash Tag</span><span class="reel1__word" aria-hidden="true">Smash</span><span class="reel1__word" aria-hidden="true">Tag</span></h1>
+          <p class="reel1__sub">Lo smash burger, raccontato su pellicola: dal seppia al neon.</p>
+        </div>
+        <div class="intertitle" aria-label="What is a Smash Burger">
+          <div class="intertitle__card">
+            <span class="intertitle__orn" aria-hidden="true"></span>
+            <p class="intertitle__k">about us</p>
+            <h2 class="intertitle__h">What is a<br><em>Smash Burger</em></h2>
+            <p class="intertitle__q">«Una tendenza che sta spuntando più velocemente di quanto si possa dire <i>“extra cheese”</i>. Un modo completamente nuovo di pensare agli hamburger, pur rimanendo fedeli alle loro radici <b>(stiamo parlando degli anni '20, gente!)</b>»</p>
+            <span class="intertitle__orn intertitle__orn--b" aria-hidden="true"></span>
+          </div>
+        </div>
+        <p class="scroll-hint" aria-hidden="true"><i></i> Scorri: il proiettore parte</p>
+      </div>
+    </section>
+
+    <!-- REEL 02 · LA PELLICOLA DEL TEMPO (pin orizzontale) ========================= -->
+    <section class="timeline" id="timeline" data-reel="R02" data-name="La pellicola" aria-label="La pellicola del tempo">
+      <div class="timeline__head">
+        <p class="kicker"><span>Reel 02</span> La pellicola del tempo</p>
+        <p class="timeline__year" aria-hidden="true"><span class="js-year">1920s</span></p>
+      </div>
+      <div class="timeline__track">
+        <div class="strip">
+          <article class="frame" data-tone="1">
+            <figure class="frame__img"><img src="media/still-1920.webp" alt="Un bancone da lunch counter d'epoca con la piastra in ghisa e tre polpette di carne" width="1600" height="905" loading="lazy"></figure>
+            <div class="frame__cap"><span class="frame__y">anni '20</span><h3>Le radici</h3><p>«…staying true to their roots <em>(we’re talking the 1920s, folks!)</em>»</p></div>
+          </article>
+          <article class="frame" data-tone=".86">
+            <figure class="frame__img frame__img--struck"><img src="media/still-gourmet.webp" alt="Un burger gourmet alto con lo stecco, simbolo della moda gourmet" width="1400" height="792" loading="lazy"><span class="frame__x" aria-hidden="true"></span></figure>
+            <div class="frame__cap"><span class="frame__y">anni 2000</span><h3>L'ondata gourmet</h3><p>«…and leaves behind the gourmet burger wave of the 2000s.» Lasciata alle spalle.</p></div>
+          </article>
+          <article class="frame frame--title" data-tone=".72">
+            <div class="frame__img frame__card"><p class="frame__card-k">intertitolo</p><p class="frame__card-t">«Our approach goes beyond the <span>fast food giants</span>»</p></div>
+            <div class="frame__cap"><span class="frame__y">→</span><h3>Oltre i giganti</h3><p>Niente carne industriale, niente scorciatoie: lo smash è un gesto.</p></div>
+          </article>
+          <article class="frame" data-tone=".58">
+            <figure class="frame__img frame__img--yellow"><img src="media/official/brown.webp" alt="Smash Brown, foto ufficiale Smash Tag" width="1200" height="810" loading="lazy"></figure>
+            <div class="frame__cap"><span class="frame__y">2021</span><h3>Piazza Bologna</h3><p>«Lo store originale». Via Michele di Lando 22-24, Roma.</p></div>
+          </article>
+          <article class="frame" data-tone=".42">
+            <figure class="frame__img frame__img--tall"><img src="media/official/prati.webp" alt="La fila davanti allo store Smash Tag di Prati il giorno dell'apertura, foto ufficiale" width="675" height="900" loading="lazy"></figure>
+            <div class="frame__cap"><span class="frame__y">apr 2023</span><h3>Prati</h3><p>Il flagship: settanta coperti su due piani. Il giorno dell'inaugurazione «oltre mille persone in coda».</p></div>
+          </article>
+          <article class="frame" data-tone=".28">
+            <figure class="frame__img frame__img--dark"><img src="media/official/nuggets-brown.webp" alt="Nuggets e smash burger con bacon, foto ufficiale Smash Tag" width="1400" height="613" loading="lazy"></figure>
+            <div class="frame__cap"><span class="frame__y">lug 2024</span><h3>Latina</h3><p>«Primo store del brand fuori Roma». Via Armando Diaz 11.</p></div>
+          </article>
+          <article class="frame" data-tone=".14">
+            <figure class="frame__img frame__img--dark"><img src="media/official/pink-doppio.webp" alt="Smash Pink doppio, foto ufficiale Smash Tag" width="1400" height="1163" loading="lazy"></figure>
+            <div class="frame__cap"><span class="frame__y">26 giu 2026</span><h3>Ostiense + Gallia</h3><p>Doppia apertura a Roma, con la promo «100 anni di Smashtag gratis».</p></div>
+          </article>
+          <article class="frame" data-tone="0">
+            <figure class="frame__img"><img src="media/official/cagliari.webp" alt="L'insegna luminosa gialla Smash Tag dello store di Cagliari, foto ufficiale" width="1400" height="1092" loading="lazy"></figure>
+            <div class="frame__cap"><span class="frame__y">ott 2026</span><h3>Cagliari</h3><p>Via Santa Margherita 12, nel cuore di Stampace: «lo smash burger è arrivato a Cagliari».</p></div>
+          </article>
+          <article class="frame" data-tone="0">
+            <figure class="frame__img"><img src="media/official/frosinone.webp" alt="Interno giallo dello store Smash Tag di Frosinone con tubi al neon, foto ufficiale" width="1600" height="1248" loading="lazy"></figure>
+            <div class="frame__cap"><span class="frame__y">oggi</span><h3>Dieci insegne</h3><p>Roma, Latina, Napoli, Cagliari, Frosinone e l'estate a Porto Cervo. A colori.</p></div>
+          </article>
+        </div>
+      </div>
+      <div class="timeline__bar" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- REEL 03 · TWO-STRIP: LA CARNE ============================================== -->
+    <section class="smash" id="smash" data-reel="R03" data-name="Two-strip" aria-label="La carne">
+      <div class="sticky">
+        <div class="film-src">
+          <video class="film-video js-smash" src="media/smash.mp4" poster="media/smash-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <div class="smash__copy">
+          <p class="kicker"><span>Reel 03</span> Two-strip · la carne</p>
+          <h2 class="smash__h">The meat<br><span>Juice ness</span></h2>
+          <p class="smash__q">«…a meatball ready to crush on the hot griddle at the moment of order. All the juiciness of the freshest meat enclosed in a crunchy crust that will make you shout»</p>
+        </div>
+        <p class="smash__bun" aria-label="Bunbelievable!"><span>Bun</span><span>believ</span><span>able!</span></p>
+      </div>
+    </section>
+
+    <!-- 04 · INGREDIENTI: PROVINI ================================================ -->
+    <section class="craft" id="craft" data-reel="R04" data-name="Provini" aria-label="Ingredienti">
+      <div class="craft__intro">
+        <p class="kicker"><span>Reel 04</span> Provini · ingredients</p>
+        <h2 class="craft__h" data-split="words">Here's how we make it better</h2>
+        <p class="craft__lead" data-reveal>«Quality ingredients, a killer cooking method and a team that puts their heart into it!»</p>
+      </div>
+      <div class="craft__rows">
+        <article class="take">
+          <figure class="take__img"><img src="media/still-bun.webp" alt="Potato rolls dorati, uno aperto a mostrare la mollica soffice" width="1600" height="905" loading="lazy" data-parallax="7"></figure>
+          <div class="take__txt" data-reveal><span class="take__n">Take 01</span><h3>The bread <b>Potato rolls</b></h3><p>«The potato flour, which makes the bread very soft and slightly sweet, is the ideal shell for the crunchiness and flavor of our smashed burgers. Try it and believe it!»</p></div>
+        </article>
+        <article class="take take--r">
+          <figure class="take__img"><img src="media/still-meat.webp" alt="Polpette di carne macinata fresca sulla carta da macelleria accanto alla piastra" width="1600" height="905" loading="lazy" data-parallax="7"></figure>
+          <div class="take__txt" data-reveal><span class="take__n">Take 02</span><h3>The meat <b>Juice ness</b></h3><p>«To create absolutely incredible patties we select the highest quality products, ground to obtain a meatball ready to crush on the hot griddle.»</p></div>
+        </article>
+        <article class="take">
+          <figure class="take__img"><img src="media/still-sauce.webp" alt="Bicchierino di salsa cremosa homemade con un burger sullo sfondo" width="1600" height="905" loading="lazy" data-parallax="7"></figure>
+          <div class="take__txt" data-reveal><span class="take__n">Take 03</span><h3>The sauces <b>Creamy pleasure</b></h3><p>«The real secret ingredient of each of our sandwiches. Our sauces are studied and created specifically to enhance each individual recipe.»</p></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- REEL 05 · IL DINER AL NEON (Three.js) ===================================== -->
+    <section class="diner" id="diner" data-reel="R05" data-name="Il diner" aria-label="Il menu nel diner al neon">
+      <div class="sticky">
+        <div class="diner__intro">
+          <p class="kicker"><span>Reel 05</span> Il diner al neon · top selling</p>
+          <h2 class="diner__h">Sounds fancy, right?</h2>
+          <p class="diner__sub">«But don’t worry, it’s not rocket science. It’s our superpower and we are ready to share it with you!»</p>
+        </div>
+        <div class="diner__hud" aria-live="polite">
+          <p class="diner__count"><b class="js-dn">01</b> / 08</p>
+          <h3 class="diner__name js-dname">Smash Yellow</h3>
+          <p class="diner__ing js-ding">Smash Tag sauce, lettuce, Smashburger, american cheese, white onion ring, tomato</p>
+        </div>
+        <ol class="diner__dots" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol>
+        <ul class="diner__fallback">
+          <li><img src="media/official/m-yellow.webp" alt="Smash Yellow, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash Yellow</b></li>
+          <li><img src="media/official/m-brown.webp" alt="Smash Brown, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash Brown</b></li>
+          <li><img src="media/official/m-red.webp" alt="Smash Red, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash Red</b></li>
+          <li><img src="media/official/m-pink.webp" alt="Smash Pink, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash Pink</b></li>
+          <li><img src="media/official/m-black.webp" alt="Smash Black, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash Black</b></li>
+          <li><img src="media/official/m-orange.webp" alt="Smash Orange, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash Orange</b></li>
+          <li><img src="media/official/m-green.webp" alt="Smash Green, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash Green</b></li>
+          <li><img src="media/official/m-white.webp" alt="Smash White, foto ufficiale" width="900" height="900" loading="lazy"><b>Smash White</b></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- INTERVALLO: CTA dopo il menu -->
+    <section class="intermission" id="intervallo" aria-label="Intervallo: menu e ordini">
+      <div class="intermission__card">
+        <span class="intertitle__orn" aria-hidden="true"></span>
+        <p class="intermission__k">— Intervallo —</p>
+        <h2 class="intermission__h">Sounds fancy, right?<br><em>Tocca a te.</em></h2>
+        <div class="cta-row">
+          <a class="btn" href="https://www.smashtag.it/menu/" target="_blank" rel="noopener">Scopri il menu completo <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost" href="https://www.smashtag.it/delivery/" target="_blank" rel="noopener">Ordina su Deliveroo <span aria-hidden="true">↗</span></a>
+        </div>
+        <span class="intertitle__orn intertitle__orn--b" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <!-- 06 · WE MAKE IT BETTER ================================================== -->
+    <section class="better" id="better" data-reel="R06" data-name="Better" aria-label="We make it better">
+      <div class="better__flood" aria-hidden="true"></div>
+      <div class="better__inner">
+        <p class="kicker kicker--ink"><span>Reel 06</span> Manifesto</p>
+        <h2 class="better__h"><span class="better__l">We didn’t create burger,</span><span class="better__l">we make it</span><span class="better__l better__l--big">better</span></h2>
+        <p class="better__no">If you’re looking for a regular burger, made with <s>Industrialized</s>, <s>Single-ground</s>, <s>Frozen</s>, <s>Pre-cooked</s> meat, you’re in the wrong place. <b>We make it better!</b></p>
+        <blockquote class="better__mission" data-reveal>
+          <p>«We were the pioneers of the smash burger in Italy, and we want to maintain the leadership we have achieved.»</p>
+          <cite>Our mission — smashtag.it</cite>
+        </blockquote>
+      </div>
+      <img class="better__mascot" src="media/brand/mascot.webp" alt="La mascotte Smash Tag con patatine e bibita" width="900" height="716" loading="lazy">
+    </section>
+
+    <!-- 07 · NOW SHOWING: SEDI ================================================== -->
+    <section class="stores" id="stores" data-reel="R07" data-name="Now showing" aria-label="Le sedi">
+      <div class="stores__bg"><video class="js-diner" src="media/diner.mp4" poster="media/diner-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video></div>
+      <div class="marquee-sign">
+        <div class="marquee-sign__bulbs" aria-hidden="true"></div>
+        <p class="marquee-sign__top">Now showing</p>
+        <h2 class="marquee-sign__h"><span class="js-flip">Smash Tag</span></h2>
+        <p class="marquee-sign__bot">Let's burger · tutti i giorni</p>
+      </div>
+      <ul class="stores__list">
+        <li data-reveal><span class="st__tag">Lo store originale · dal 2021</span><h3>Piazza Bologna</h3><p>Via Michele di Lando 22-24, Roma</p><p class="st__links"><a href="https://www.smashtag.it/store-roma-piazza-bologna/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Piazza Bologna">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/roma-nomentano/smash-tag-piazza-bologna" target="_blank" rel="noopener" aria-label="Ordina da Piazza Bologna su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Il flagship · due piani + dehors</span><h3>Prati</h3><p>Via Vittoria Colonna 19, Roma</p><p class="st__links"><a href="https://www.smashtag.it/store-roma-prati/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Prati">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/roma-prati/smash-tag-prati" target="_blank" rel="noopener" aria-label="Ordina da Prati su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Roma Nord</span><h3>Ponte Milvio</h3><p>Via Flaminia 485, Roma</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-ponte-milvio-smash-burger-a-roma-nord/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Ponte Milvio">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/roma-tor-di-quinto/smash-tag-ponte-milvio" target="_blank" rel="noopener" aria-label="Ordina da Ponte Milvio su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Giugno 2026</span><h3>Ostiense</h3><p>Via del Gazometro 4, Roma</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-gazometro-smash-burger-a-ostiense-roma/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Ostiense">Sede ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Giugno 2026</span><h3>San Giovanni</h3><p>Via Gallia 15d, Roma</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-gallia-smash-burger-a-san-giovanni-roma/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede San Giovanni">Sede ↗</a><a href="https://deliveroo.it/it/menu/roma/monti/smash-tag-gallia-roma" target="_blank" rel="noopener" aria-label="Ordina da San Giovanni su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Primo store fuori Roma</span><h3>Latina</h3><p>Via Armando Diaz 11, Latina</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-latina-smash-burger-in-centro-via-diaz-11/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Latina">Sede ↗</a><a href="https://deliveroo.it/it/menu/latina/latina/smash-tag" target="_blank" rel="noopener" aria-label="Ordina da Latina su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Il primo store del Sud</span><h3>Napoli</h3><p>Piazza San Pasquale 13, Chiaia</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-napoli-smash-burger-a-chiaia-p-zza-san-pasquale/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Napoli">Sede ↗</a><a href="https://deliveroo.it/it/menu/napoli/centro-storico/smash-tag-napoli" target="_blank" rel="noopener" aria-label="Ordina da Napoli su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Ottobre 2026</span><h3>Cagliari</h3><p>Via Santa Margherita 12, Stampace</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-cagliari-smash-burger-a-stampace/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Cagliari">Sede ↗</a><a href="https://deliveroo.it/it/menu/Cagliari/centro-storico/smash-tag-cagliari" target="_blank" rel="noopener" aria-label="Ordina da Cagliari su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Il primo in Ciociaria</span><h3>Frosinone</h3><p>Via Aldo Moro 131</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-frosinone-smash-burger-in-via-aldo-moro/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Frosinone">Sede ↗</a><a href="https://deliveroo.it/it/menu/Frosinone/frosinone/smash-tag-frosinone" target="_blank" rel="noopener" aria-label="Ordina da Frosinone su Deliveroo">Deliveroo ↗</a></p></li>
+        <li data-reveal><span class="st__tag">Temporary store estivo</span><h3>Porto Cervo</h3><p>Complesso Sopravento, Costa Smeralda</p><p class="st__links"><a href="https://www.smashtag.it/smash-tag-porto-cervo-smash-burger-in-costa-smeralda/" target="_blank" rel="noopener" aria-label="Pagina ufficiale della sede Porto Cervo">Sede ↗</a></p></li>
+      </ul>
+      <p class="stores__deliv" data-reveal>Delivery: <b>exclusive partner with Deliveroo</b>. «Our fries are slow-courier proof, and can maintain their crunchiness for over 2 hours!»</p>
+    </section>
+
+    <!-- 08 · THE END ============================================================ -->
+    <section class="finale" id="finale" data-reel="R08" data-name="The End" aria-label="Finale">
+      <div class="sticky">
+        <div class="film-src">
+          <video class="film-video js-finale" src="media/finale.mp4" poster="media/finale-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <p class="finale__words" aria-label="We came, we saw, we smashed"><span>We came,</span><span>we saw,</span><span>we smashed</span></p>
+        <div class="theend">
+          <span class="intertitle__orn" aria-hidden="true"></span>
+          <p class="theend__h">The End</p>
+          <img class="theend__badge" src="media/brand/logo-badge.webp" alt="Smash Tag — Let's Burger" width="512" height="512" loading="lazy">
+          <p class="theend__q">…o forse è solo l'inizio del prossimo smash.</p>
+          <a class="btn btn--big" href="https://www.smashtag.it/delivery/" target="_blank" rel="noopener">Ordina su Deliveroo <span aria-hidden="true">↗</span></a>
+          <div class="cta-row cta-row--sm">
+            <a class="btn btn--ghost" href="#stores">Trova la tua sede</a>
+            <a class="btn btn--ghost" href="https://www.smashtag.it/menu/" target="_blank" rel="noopener">Menu completo ↗</a>
+            <a class="btn btn--ghost" href="https://www.instagram.com/smashtag_official" target="_blank" rel="noopener">Instagram ↗</a>
+          </div>
+          <p class="theend__site"><a href="https://www.smashtag.it/" target="_blank" rel="noopener">smashtag.it ↗</a></p>
+          <span class="intertitle__orn intertitle__orn--b" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    <p class="concept-note__roll">Titoli di coda · Regia dello scroll: Website3D · Pellicola, neon e video: concept generati · Logo, mascotte e foto: Smash Tag</p>
+    Concept dimostrativo indipendente, non affiliato né approvato da Smash Tag. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://www.smashtag.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Website3D — Food Experience Lab</a>
+  </footer>
+</body>
+</html>

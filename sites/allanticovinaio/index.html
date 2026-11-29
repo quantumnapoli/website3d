@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All'Antico Vinaio — La Schiacciata · concept 3D</title>
+  <meta name="description" content="Concept cinematico: la schiacciata di All'Antico Vinaio come paesaggio. Volo radente sulla crosta, il taglio, gli strati, Via de' Neri e il mondo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1a070c">
+  <meta property="og:title" content="All'Antico Vinaio — La Schiacciata">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='6' y='18' width='52' height='28' rx='10' fill='%23cc9955'/><rect x='6' y='29' width='52' height='6' fill='%239c233c'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/tex/crust.jpg">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo.png" alt="" width="1600" height="136">
+      <div class="loader__word"><span>SCHIACCIATA</span></div>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#terra" aria-label="All'Antico Vinaio — inizio"><img src="media/brand/logo-cream.png" alt="All'Antico Vinaio" width="1600" height="136"></a>
+    <nav class="nav__links" aria-label="Scene">
+      <a href="#terra"><b>01</b> Crosta</a>
+      <a href="#taglio"><b>02</b> Taglio</a>
+      <a href="#forno"><b>03</b> Forno</a>
+      <a href="#storia"><b>04</b> Via de' Neri</a>
+      <a href="#menu"><b>05</b> Schiacciate</a>
+      <a href="#mondo"><b>06</b> Mondo</a>
+    </nav>
+    <a class="nav__cta btn btn--red" href="https://www.allanticovinaio.com/order-online/" target="_blank" rel="noopener" data-magnetic><span><b class="nav__cta-long">Ordina online</b><b class="nav__cta-short">Ordina</b></span><i aria-hidden="true">↗</i></a>
+    <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+  </header>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <main>
+    <!-- 01 · LA CROSTA — volo radente sul terreno 3D -->
+    <section class="terra" id="terra">
+      <div class="terra__sticky">
+        <video class="terra__fallback bg-video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
+        <div class="terra__copy">
+          <p class="kicker"><span>Firenze</span><span>Via de' Neri</span><span>dal 1989</span></p>
+          <h1 class="terra__title"><span class="sr-only">All'Antico Vinaio — </span><span class="line" data-chars>Bada come</span><span class="line line--2" data-chars>la fuma</span></h1>
+          <p class="terra__lede">Una schiacciata, vista da vicino, è un paesaggio.<br>Scorri: ci voliamo sopra.</p>
+        </div>
+        <div class="terra__words" aria-hidden="true">
+          <span class="kw kw--1">Crosta dorata</span>
+          <span class="kw kw--2">Olio</span>
+          <span class="kw kw--3">Sale grosso</span>
+        </div>
+        <div class="hud" aria-hidden="true">
+          <div><small>Quota</small><b class="hud__alt">06</b><small>mm</small></div>
+          <div><small>Rotta</small><b>Nord</b><small>sulla crosta</small></div>
+        </div>
+        <div class="scroll-cue" aria-hidden="true"><span>Scorri</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- 02 · IL TAGLIO — la camera scende fra le due metà -->
+    <section class="taglio" id="taglio">
+      <div class="taglio__sticky">
+        <img class="taglio__fallback" src="media/still-cut.jpg" alt="Una schiacciata La Paradiso tagliata a metà: mortadella, crema di pistacchio e stracciatella, granella di pistacchio" loading="lazy" width="1600" height="905">
+        <div class="step step--a"><p class="eyebrow">02 — Il taglio</p><h2 class="squash">Un taglio solo.</h2></div>
+        <div class="step step--b"><h2 class="squash">Dentro,<br>gli strati.</h2></div>
+        <div class="labels" aria-hidden="true">
+          <div class="lbl" data-v="0.9"><i></i><span>Schiacciata</span><em>crosta, olio, sale</em></div>
+          <div class="lbl" data-v="0.66"><i></i><span>Mortadella</span></div>
+          <div class="lbl" data-v="0.38"><i></i><span>Crema di pistacchio e stracciatella</span><em>con granella di pistacchio</em></div>
+          <div class="lbl" data-v="0.1"><i></i><span>Schiacciata</span><em>la base</em></div>
+        </div>
+        <article class="card-paradiso">
+          <p class="eyebrow">Dal menu · Le più richieste</p>
+          <h3>La Paradiso</h3>
+          <ul><li>Mortadella</li><li>Crema di pistacchio e stracciatella</li><li>Granella di pistacchio</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 · IL FORNO — video scrubbato dentro un'iride d'olio -->
+    <section class="forno" id="forno">
+      <div class="forno__sticky">
+        <div class="forno__mask">
+          <video class="bg-video" src="media/forno.mp4" poster="media/forno-poster.jpg" muted playsinline preload="metadata" aria-label="L'impasto con olio e sale grosso che cuoce in forno e diventa crosta dorata"></video>
+          <div class="forno__shade"></div>
+        </div>
+        <div class="forno__words" aria-hidden="true">
+          <span class="fw">Olio</span><span class="fw">Sale</span><span class="fw">Forno</span>
+        </div>
+        <p class="forno__caption">Prima del ripieno, il pane.<br>Fossette, olio, sale grosso: poi il calore fa il resto.</p>
+      </div>
+    </section>
+
+    <!-- 04 · VIA DE' NERI — timeline orizzontale -->
+    <section class="storia" id="storia">
+      <div class="storia__pin">
+        <div class="storia__head">
+          <p class="eyebrow">04 — Via de' Neri, Firenze</p>
+          <h2 class="squash-in">Una rosticceria diventata schiacciateria.</h2>
+        </div>
+        <div class="storia__track">
+          <article class="era">
+            <span class="era__year">1989</span>
+            <figure class="era__fig"><img src="media/official/storia-via.jpg" alt="Una schiacciata ripiena di salame in una via di Firenze, sullo sfondo la torre di Palazzo Vecchio" loading="lazy" width="1100" height="1097"></figure>
+            <blockquote>“Nel 1989, la famiglia Mazzanti, apre le porte dell’antico vinaio.”</blockquote>
+            <p class="era__note">La storia nasce quando la famiglia prende in gestione «una piccola rosticceria in via dei Neri».</p>
+          </article>
+          <article class="era">
+            <span class="era__year">2006</span>
+            <figure class="era__fig era__fig--tall"><img src="media/official/storia-bottega.jpg" alt="Davanti alla bottega All'Antico Vinaio, con l'insegna rossa" loading="lazy" width="576" height="768"></figure>
+            <blockquote>“Tommaso entra in azienda nel 2006. Con il suo arrivo la rosticceria si trasforma in schiacciateria.”</blockquote>
+          </article>
+          <article class="era era--big">
+            <span class="era__year">2014</span>
+            <p class="era__count"><b data-count="28378">28.378</b> recensioni</p>
+            <blockquote>“Il locale più recensito al mondo nel 2014”</blockquote>
+            <p class="era__note">«…il locale più recensito al mondo su Tripadvisor e d’Italia per anni!»</p>
+          </article>
+          <article class="era">
+            <span class="era__year">2016</span>
+            <figure class="era__fig era__fig--cut"><img src="media/official/menu-favolosa.webp" alt="La Favolosa: schiacciata con sbriciolona, creme e melanzane" loading="lazy" width="900" height="457"></figure>
+            <blockquote>“Il panino celebrato da Saveur è la Favolosa, una schiacciata ripiena di sbriciolona, crema di carciofi, crema di pecorino e melanzane piccanti alla griglia.”</blockquote>
+          </article>
+          <article class="era era--last">
+            <span class="era__year">Oggi</span>
+            <figure class="era__fig"><img src="media/official/storia-stack.jpg" alt="Una pila di schiacciate farcite tenuta davanti alla bottega" loading="lazy" width="1100" height="1090"></figure>
+            <blockquote>“Il luogo in cui vale la pena fare la coda per assaggiare una delle nostre schiacciate!”</blockquote>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 · LE SCHIACCIATE — menu tipografico -->
+    <section class="menu" id="menu">
+      <div class="menu__edge" aria-hidden="true"></div>
+      <header class="menu__head">
+        <p class="eyebrow">05 — Dal menu</p>
+        <h2 class="squash-in">Le schiacciate</h2>
+        <p class="menu__intro">Nomi e ingredienti come li scrive la bottega. Passa sopra un nome: arriva la schiacciata vera.</p>
+      </header>
+      <ol class="menu__list">
+        <li class="dish" data-img="media/official/menu-paradiso.webp"><span class="dish__n">01</span><h3>La Paradiso</h3><p>Mortadella · Crema di pistacchio e stracciatella · Granella di pistacchio</p><span class="dish__tag">Le più richieste</span><img class="dish__img" src="media/official/menu-paradiso.webp" alt="La Paradiso" loading="lazy" width="867" height="442"></li>
+        <li class="dish" data-img="media/official/menu-numero1.webp"><span class="dish__n">02</span><h3>La Numero 1</h3><p>Porchetta · Crema di cipolle leggermente piccante · Crema di patate arrosto</p><span class="dish__tag">Le più richieste</span><img class="dish__img" src="media/official/menu-numero1.webp" alt="La Numero 1" loading="lazy" width="852" height="349"></li>
+        <li class="dish" data-img="media/official/menu-favolosa.webp"><span class="dish__n">03</span><h3>La Favolosa</h3><p>Sbriciolona · Crema di pecorino · Crema di carciofi · Melanzane leggermente piccanti</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-favolosa.webp" alt="La Favolosa" loading="lazy" width="900" height="457"></li>
+        <li class="dish" data-img="media/official/menu-dante.webp"><span class="dish__n">04</span><h3>La Dante</h3><p>Capocollo · Stracchino · Crema tartufata · Rucola</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-dante.webp" alt="La Dante" loading="lazy" width="900" height="426"></li>
+        <li class="dish" data-img="media/official/menu-inferno.webp"><span class="dish__n">05</span><h3>L’Inferno</h3><p>Porchetta · Crema di N’duja · Melanzane leggermente piccanti · Rucola</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-inferno.webp" alt="L'Inferno" loading="lazy" width="900" height="485"></li>
+        <li class="dish" data-img="media/official/menu-purgatorio.webp"><span class="dish__n">06</span><h3>La Purgatorio</h3><p>Salame toscano · Stracciatella · Crema di cipolla · Zucchine</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-purgatorio.webp" alt="La Purgatorio" loading="lazy" width="900" height="450"></li>
+        <li class="dish" data-img="media/official/menu-boss.webp"><span class="dish__n">07</span><h3>La Boss</h3><p>Prosciutto crudo · Pecorino a fette · Crema tartufata · Rucola</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-boss.webp" alt="La Boss" loading="lazy" width="900" height="407"></li>
+        <li class="dish" data-img="media/official/menu-toscana.webp"><span class="dish__n">08</span><h3>La Toscana</h3><p>Salame toscano · Pecorino a fette · Pomodori secchi · Crema di cipolla</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-toscana.webp" alt="La Toscana" loading="lazy" width="900" height="416"></li>
+        <li class="dish" data-img="media/official/menu-summer.webp"><span class="dish__n">09</span><h3>La Summer</h3><p>Prosciutto crudo · Mozzarella fiordilatte · Pomodoro · Basilico</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-summer.webp" alt="La Summer" loading="lazy" width="900" height="592"></li>
+        <li class="dish" data-img="media/official/menu-firenze.webp"><span class="dish__n">10</span><h3>La Firenze</h3><p>Sbriciolona · Crema di pecorino · Pomodori secchi</p><span class="dish__tag">Le storiche</span><img class="dish__img" src="media/official/menu-firenze.webp" alt="La Firenze" loading="lazy" width="900" height="453"></li>
+      </ol>
+      <aside class="menu__cta" aria-label="Ordina">
+        <p class="menu__cta-kicker">AV Express</p>
+        <p class="menu__cta-line">Scegli la bottega,<br>ordina e passa a ritirare.</p>
+        <div class="menu__cta-btns">
+          <a class="btn btn--gold btn--lg" href="https://www.allanticovinaio.com/order-online/" target="_blank" rel="noopener" data-magnetic><span>Ordina la tua schiacciata</span><i aria-hidden="true">↗</i></a>
+          <a class="btn btn--ghost" href="https://www.allanticovinaio.com/#dove-trovarci" target="_blank" rel="noopener" data-magnetic><span>Dove trovarci</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </aside>
+      <div class="menu__float" aria-hidden="true"><img src="media/official/menu-paradiso.webp" alt=""></div>
+    </section>
+
+    <!-- 06 · NEL MONDO — tunnel di cartoline ufficiali -->
+    <section class="mondo" id="mondo">
+      <div class="mondo__sticky">
+        <div class="mondo__marquee" aria-hidden="true"><div class="mq"><span>Firenze- Milano- Roma- Torino- Bergamo- Verona- Bologna- Forte dei Marmi- Napoli- Palermo- Bari- New York- Las Vegas- Los Angeles- Dubai- Nashville- </span><span>Firenze- Milano- Roma- Torino- Bergamo- Verona- Bologna- Forte dei Marmi- Napoli- Palermo- Bari- New York- Las Vegas- Los Angeles- Dubai- Nashville- </span></div></div>
+        <header class="mondo__head">
+          <p class="eyebrow">06 — Nel mondo</p>
+          <h2 class="squash-in">Da Via de' Neri<br>al mondo.</h2>
+        </header>
+        <div class="tunnel">
+          <figure class="pc" data-x="-1"><img src="media/official/city-firenze.jpg" alt="Schiacciata davanti al Duomo di Firenze" loading="lazy" width="800" height="1000"><figcaption>Firenze</figcaption></figure>
+          <figure class="pc" data-x="1"><img src="media/official/city-sanmarco.jpg" alt="Schiacciata davanti a una chiesa in piazza San Marco a Firenze" loading="lazy" width="800" height="1000"><figcaption>San Marco</figcaption></figure>
+          <blockquote class="pq" data-x="0">“A Milano arriva la mitica schiacciata dell’Antico Vinaio: coda dalle 5:30 del mattino.”<cite>Milano Today</cite></blockquote>
+          <figure class="pc" data-x="-1"><img src="media/official/city-milano.jpg" alt="Schiacciata davanti al Duomo di Milano" loading="lazy" width="800" height="1000"><figcaption>Milano</figcaption></figure>
+          <figure class="pc" data-x="1"><img src="media/official/city-roma.jpg" alt="Schiacciata davanti al Colosseo" loading="lazy" width="800" height="1000"><figcaption>Roma</figcaption></figure>
+          <blockquote class="pq" data-x="0">“Apre a Roma All’antico Vinaio: tutti in fila per la schiacciata fiorentina”<cite>Roma Today</cite></blockquote>
+          <figure class="pc" data-x="-1"><img src="media/official/city-napoli.jpg" alt="Schiacciata sul lungomare di Napoli" loading="lazy" width="800" height="1000"><figcaption>Napoli</figcaption></figure>
+          <figure class="pc" data-x="1"><img src="media/official/city-torino.jpg" alt="Schiacciata davanti alla Mole Antonelliana di Torino" loading="lazy" width="800" height="1000"><figcaption>Torino</figcaption></figure>
+          <figure class="pc" data-x="-1"><img src="media/official/city-verona.jpg" alt="Schiacciata davanti all'Arena di Verona" loading="lazy" width="800" height="1000"><figcaption>Verona</figcaption></figure>
+          <figure class="pc" data-x="1"><img src="media/official/city-bologna.jpg" alt="Schiacciata in piazza a Bologna" loading="lazy" width="800" height="1000"><figcaption>Bologna</figcaption></figure>
+          <blockquote class="pq" data-x="0">“New Yorkers Line Up for Italy’s Most Savored Specialties”<cite>The Wall Street Journal</cite></blockquote>
+          <figure class="pc" data-x="-1"><img src="media/official/city-newyork.jpg" alt="Schiacciata a Times Square, New York" loading="lazy" width="800" height="1000"><figcaption>New York</figcaption></figure>
+          <figure class="pc" data-x="1"><img src="media/official/city-losangeles.jpg" alt="Schiacciata davanti alla scritta Hollywood, Los Angeles" loading="lazy" width="800" height="1000"><figcaption>Los Angeles</figcaption></figure>
+          <blockquote class="pq" data-x="0">“The sandwich shop is Florence’s most legendary street eat”<cite>Insider</cite></blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 · BADA COME LA FUMA — finale -->
+    <section class="fuma" id="fuma">
+      <div class="fuma__sticky">
+        <video class="bg-video" src="media/fuma.mp4" poster="media/fuma-poster.jpg" muted playsinline preload="metadata" aria-label="La schiacciata Bada come la fuma, calda, con il vapore che sale nel buio"></video>
+        <div class="fuma__shade"></div>
+        <div class="fuma__copy">
+          <p class="eyebrow">07 — Il claim. E una schiacciata del menu.</p>
+          <h2 class="fuma__title" data-chars-fuma>Bada come la fuma</h2>
+          <ul class="fuma__ing"><li>Porchetta</li><li>Provola affumicata</li><li>Crema di patate arrosto</li><li>Melanzane leggermente piccanti</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="finale" id="finale">
+      <div class="finale__grid">
+        <figure class="finale__fig"><img src="media/official/storia-insegna.jpg" alt="Una schiacciata farcita davanti all'insegna Bada come la fuma" loading="lazy" width="825" height="1100"><figcaption>Milano — Moscova</figcaption></figure>
+        <div class="finale__copy">
+          <img class="finale__logo" src="media/brand/logo.png" alt="All'Antico Vinaio" width="1600" height="136" loading="lazy">
+          <p class="finale__claim">Bada come<br>la fuma.</p>
+          <blockquote>“I nostri locali si trovano tutti in via dei Neri ai civici 65, 74, 76, 78, a due passi da piazza della Signoria.”<cite>Firenze</cite></blockquote>
+          <address class="finale__addr">Via dei Neri 65 · 74 · 76 · 78 — Firenze</address>
+          <div class="finale__ctas">
+            <a class="cta btn btn--red btn--xl" href="https://www.allanticovinaio.com/order-online/" target="_blank" rel="noopener" data-magnetic><span>Ordina online</span><i aria-hidden="true">↗</i></a>
+            <div class="finale__sec">
+              <a class="btn btn--ghost" href="https://www.allanticovinaio.com/#dove-trovarci" target="_blank" rel="noopener" data-magnetic><span>Dove trovarci</span><i aria-hidden="true">↗</i></a>
+              <a class="btn btn--ghost" href="https://www.allanticovinaio.com/firenze/" target="_blank" rel="noopener" data-magnetic><span>Via dei Neri, Firenze</span><i aria-hidden="true">↗</i></a>
+              <a class="btn btn--ghost" href="https://www.allanticovinaio.com/" target="_blank" rel="noopener" data-magnetic><span>Sito ufficiale</span><i aria-hidden="true">↗</i></a>
+            </div>
+          </div>
+          <p class="social"><a href="https://www.instagram.com/allanticovinaiofirenze/" target="_blank" rel="noopener">Instagram</a><a href="https://www.facebook.com/AllAnticoVinaio/" target="_blank" rel="noopener">Facebook</a></p>
+        </div>
+      </div>
+      <p class="finale__mega" aria-hidden="true"><span>Schiacciata</span></p>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da All'Antico Vinaio. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://www.allanticovinaio.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+    · <a href="https://website3d-food-concepts.netlify.app">Food Experience Lab</a>
+  </footer>
+</body>
+</html>

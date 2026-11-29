@@ -65,8 +65,9 @@ No text, no letters, no numbers, no captions, no logos, no watermark, no signage
    testo o logo anche piccolo, il prodotto che cambia forma in modo non fisico, flicker di luce.
 3. Clip scartata: rigenera correggendo il prompt (massimo 2 tentativi per clip), poi segnala il problema.
    Non riparare mai un difetto con una dissolvenza in post-produzione.
-4. Ottimizza con `scripts/process-media.sh <slug> <url-o-file> <nome>` e ripeti `check-video.sh` sul file finale
-   in `sites/<slug>/media/`.
+4. Ottimizza con `scripts/process-media.sh <slug> <url-o-file> <nome>`, poi, per i video scrubbati allo scroll,
+   `scripts/encode-scrub.sh <slug>` (all-intra: seek istantaneo, scrub senza scatti; vedi `docs/BRIEF.md` §12.1).
+   Ripeti `check-video.sh` sul file finale in `sites/<slug>/media/`.
 5. Mobile: se il sito prevede lo scrub anche su mobile, prepara una variante leggera
    (`scripts/process-media.sh <slug> <file> <nome>-mobile 720`) e verifica che resti un piano sequenza.
 

@@ -25,13 +25,13 @@ Ogni sito deve soddisfare tutti i punti. A fine lavoro si spunta la lista nel RE
 | Three.js / WebGL | Scena 3D che fa parte della narrazione (il prodotto o un suo elemento), non uno sfondo decorativo | `createStage`, `particles`, `textTexture` |
 | Parallax multilivello | Almeno 3 piani di profondità che si muovono a velocità diverse (scroll e puntatore) | `data-parallax`, `pointer` di `createStage` |
 | Camera movement 3D | La camera viaggia (dolly, orbit, crane) seguendo lo scroll | timeline sulla `camera` |
-| Morphing | Almeno una trasformazione di forma: geometria, particelle che cambiano figura, SVG | shader / attributi morph / libreria gsap |
+| Morphing | Almeno una trasformazione di forma: geometria, particelle che cambiano figura, SVG | shader / attributi morph / `docs/gsap` (es. 032, 046) |
 | Transizioni fluide | Passaggi tra scene con wipe, maschere, zoom-through, cambi di colore pieno (non semplici fade) | ScrollTrigger + clip-path |
 | Reveal tipografici | Split text, kinetic type, marquee coerenti col tono del brand | `data-split`, `autoReveal` |
 | Sezioni pinned | Almeno una sezione pinnata con timeline in scrub | ScrollTrigger `pin` |
 | Profondità e illuminazione dinamica | Luci che cambiano colore/intensità/posizione con lo scroll; fog, DOF, haze | luci Three.js animate |
 | Effetti particellari | Particelle legate al tema (farina, vapore, chicchi, piume, polvere, scintille…) | `particles()` |
-| Microinterazioni sofisticate | Cursore custom, hover magnetici, tilt, risposta al puntatore | `customCursor`, libreria gsap |
+| Microinterazioni sofisticate | Cursore custom, hover magnetici, tilt, risposta al puntatore | `customCursor`, `docs/gsap` (es. 000, 039, 044) |
 | 60 FPS | Nessun calo su desktop recente; geometrie e texture contenute, niente layout thrashing | DevTools Performance |
 | Caricamento ottimizzato | Loader con progress reale, lazy loading sotto la piega, pesi entro i limiti del brief | `boot`, `docs/BRIEF.md` §4 |
 | Fallback mobile | Su mobile meno particelle, DPR ridotto, video scrub o poster; senza WebGL la pagina resta leggibile | `isMobile`, `noWebGLFallback` |

@@ -82,7 +82,8 @@ function updateTicks() {
       const secs = sections.filter((s) => +s.dataset.track === i);
       p = secs.reduce((a, s) => a + prog[s.id], 0) / secs.length;
     }
-    t.style.setProperty('--p', p.toFixed(3));
+    const v = p.toFixed(3);
+    if (t.__p !== v) { t.__p = v; t.style.setProperty('--p', v); }
   });
 }
 
@@ -118,7 +119,8 @@ const introTL = gsap.timeline({ scrollTrigger: { trigger: '#intro', start: 'top 
 introTL
   .to('.scrollcue', { autoAlpha: 0, duration: 0.04 }, 0)
   .to('.intro__copy', { yPercent: -26, scale: 0.82, autoAlpha: 0, ease: 'power2.in', duration: 0.2 }, 0.03);
-if (!reducedMotion) introTL.fromTo('.intro__video', { filter: 'brightness(0.05) saturate(1.1)' }, { filter: 'brightness(1) saturate(1.1)', ease: 'power1.inOut', duration: 0.24 }, 0.04);
+// fluidità: un velo nero in opacity al posto di filter: brightness() scrubbato sul video a tutto schermo
+if (!reducedMotion) introTL.fromTo('.intro__dim', { opacity: 0.95 }, { opacity: 0, ease: 'power1.inOut', duration: 0.24 }, 0.04);
 introTL
   .fromTo('.intro__video', { scale: 1.08 }, { scale: 1, ease: 'none', duration: 0.9 }, 0)
   .fromTo('.live--l', { xPercent: -70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: 'power3.out', duration: 0.18 }, 0.26)
@@ -204,20 +206,20 @@ backTL
 /* =========================================================================
    05 · THE BAND
    ========================================================================= */
-gsap.fromTo('.band__flood',
-  { clipPath: 'polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)' },
-  { clipPath: 'polygon(0% 10%, 100% 0%, 100% 100%, 0% 100%)', ease: 'none', scrollTrigger: { trigger: '#band', start: 'top bottom', end: 'top 10%', scrub: true } });
+gsap.fromTo('.band__flood', { yPercent: 100 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '#band', start: 'top bottom', end: 'top 10%', scrub: true } });
 const bandChars = splitText($('.bt--big'), 'chars');
 gsap.from(bandChars, { yPercent: 120, rotate: 12, stagger: 0.035, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.band__title', start: 'top 78%' } });
 gsap.from('.bt:not(.bt--big)', { autoAlpha: 0, x: -40, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.band__title', start: 'top 80%' } });
 
 const mTrack = $('.marquee__track');
-let mx = 0;
+let mx = 0, mThird = 0;
+window.addEventListener('resize', () => { mThird = 0; });
 function marquee(dt) {
   if (reducedMotion) return;
   const r = mTrack.getBoundingClientRect();
   if (r.bottom < -50 || r.top > innerHeight + 50) return;
-  const third = mTrack.scrollWidth / 3;
+  if (!mThird) mThird = mTrack.scrollWidth / 3;
+  const third = mThird;
   mx -= (60 + Math.min(Math.abs(scrollVel) * 26, 900)) * dt;
   if (-mx > third) mx += third;
   mTrack.style.transform = `translate3d(${mx}px,0,0)`;
@@ -243,6 +245,13 @@ if (!isMobile && matchMedia('(pointer: fine)').matches) {
   const cy = gsap.quickTo(cta, 'y', { duration: 0.4, ease: 'power3' });
   cta.addEventListener('pointermove', (e) => { const b = cta.getBoundingClientRect(); cx((e.clientX - b.left - b.width / 2) * 0.3); cy((e.clientY - b.top - b.height / 2) * 0.4); });
   cta.addEventListener('pointerleave', () => { cx(0); cy(0); });
+  // pulsanti secondari: magnetismo leggero (solo transform)
+  $$('.btn, .nav__cta').forEach((el) => {
+    const bx = gsap.quickTo(el, 'x', { duration: 0.35, ease: 'power3' });
+    const by = gsap.quickTo(el, 'y', { duration: 0.35, ease: 'power3' });
+    el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); bx((e.clientX - r.left - r.width / 2) * 0.18); by((e.clientY - r.top - r.height / 2) * 0.25); });
+    el.addEventListener('pointerleave', () => { bx(0); by(0); });
+  });
 }
 
 /* =========================================================================
@@ -262,7 +271,7 @@ encTL
 const flashEl = $('.flash');
 function flash(power = 0.7) {
   if (reducedMotion) return;
-  gsap.fromTo(flashEl, { opacity: power }, { opacity: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
+  gsap.fromTo(flashEl, { autoAlpha: power * 0.45 }, { autoAlpha: 0, duration: 0.45, ease: 'power2.out', overwrite: true });
 }
 
 /* =========================================================================
@@ -316,7 +325,9 @@ float h3(vec3 p){ p = fract(p*0.3183099 + .1); p *= 17.0; return fract(p.x*p.y*p
 float n3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x), mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
              mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x), mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y), f.z); }
-float fbm(vec3 p){ float a=.5, s=0.; for(int i=0;i<4;i++){ s+=a*n3(p); p*=2.03; a*=.5; } return s; }`;
+float fbm(vec3 p){ float a=.5, s=0.; for(int i=0;i<OCT;i++){ s+=a*n3(p); p*=2.03; a*=.5; } return s*FBMK; }`;
+// fluidità: i fasci sono morbidi, bastano 2 ottave (3 per la foschia, 2 su mobile); FBMK compensa l'ampiezza
+const noise = (oct) => `\n#define OCT ${oct}\n#define FBMK ${(0.9375 / (1 - Math.pow(0.5, oct))).toFixed(4)}\n` + GLSL_NOISE;
 
 function buildStage() {
   const stage = createStage({ fov: 32, cameraPosition: [0, 0, 10], exposure: 1.0, dprMax: 1.75 });
@@ -615,7 +626,7 @@ function buildStage() {
       fragmentShader: /* glsl */`
         uniform vec3 uColor; uniform float uI; uniform float uT;
         varying float vH; varying vec3 vN; varying vec3 vV; varying vec3 vW;
-        ${GLSL_NOISE}
+        ${noise(2)}
         void main(){
           float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6);
           float haze = .45 + .75*fbm(vW*.35 + vec3(0., -uT*.25, uT*.12));
@@ -638,7 +649,7 @@ function buildStage() {
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uT: { value: 0 }, uI: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-    fragmentShader: `uniform float uT; uniform float uI; varying vec2 vUv; ${GLSL_NOISE}
+    fragmentShader: `uniform float uT; uniform float uI; varying vec2 vUv; ${noise(LOW ? 2 : 3)}
       void main(){ float n = fbm(vec3(vUv*vec2(3.,2.), uT*.06)); float v = smoothstep(.0,.9,vUv.y)*(1.-smoothstep(.7,1.,vUv.y));
         vec3 c = mix(vec3(.55,.02,.04), vec3(.6,.25,.02), n); gl_FragColor = vec4(c, n*n*v*uI*.35); }`,
   }));
@@ -815,6 +826,24 @@ function buildStage() {
     if (S.burger > 0.3) fireBurst(wp, 0.55);
   }
 
+  // le luci (fasci, foschia, braci) sono morbide: senza burger in scena bastano ~0.6× pixel
+  const canvas = renderer.domElement;
+  let stageOn = true, resFull = null;
+  const PR_LIGHTS = Math.max(0.75, PR * 0.6);
+  function setRes(full) {
+    if (full === resFull) return;
+    resFull = full;
+    const pr = full ? PR : PR_LIGHTS;
+    renderer.setPixelRatio(pr);
+    renderer.setSize(innerWidth, innerHeight, false);
+    embers.material.uniforms.uPR.value = pr;
+    burstMat.uniforms.uPR.value = pr;
+  }
+
+  const burgerMats = new Set();
+  burger.traverse((o) => { if (o.material) [].concat(o.material).forEach((m) => { m.transparent = true; burgerMats.add(m); }); });
+  let lastOp = -1;
+
   let lastT = 0;
   stage.onFrame((t, dt, ptr) => {
     lastT = t;
@@ -875,7 +904,10 @@ function buildStage() {
     rimL.intensity = 110 * lb * (0.8 + 0.4 * pulse);
     rimL.color.setRGB(1, 0.08 + S.warm * 0.3, 0.14 - S.warm * 0.1);
     leafMat.emissiveIntensity = 0.5 * lb;
-    photoMats.forEach((m) => { m.color.setScalar(m.userData.glow * lb); }); baconMat.emissiveIntensity = 0.2 * lb; nutMat.emissiveIntensity = 0.4 * lb;
+    photoMats.forEach((m) => { m.color.setScalar(m.userData.glow * lb); });
+    // senza blend "screen" sul canvas il burger che si spegne deve anche sparire (non diventare una sagoma nera)
+    const op = Math.min(1, lb * 1.15);
+    if (Math.abs(op - lastOp) > 0.002) { lastOp = op; burgerMats.forEach((m) => { m.opacity = op; }); } baconMat.emissiveIntensity = 0.2 * lb; nutMat.emissiveIntensity = 0.4 * lb;
     fill.position.x = Math.sin(t * 0.6) * 5; fill.position.y = Math.cos(t * 0.45) * 2;
 
     /* fasci */
@@ -905,6 +937,11 @@ function buildStage() {
     /* coriandoli */
     conf.visible = S.confetti > 0.003;
     if (conf.visible) { conf.material.opacity = S.confetti; updateConfetti(dt, t); }
+
+    /* fluidità: scena vuota → canvas nascosto e render spento; solo luci → risoluzione ridotta */
+    const anyOn = burger.visible || S.beams > 0.003 || haze.visible || embers.visible || burst.visible || conf.visible;
+    if (anyOn !== stageOn) { stageOn = anyOn; stage.setActive(anyOn); canvas.style.visibility = anyOn ? '' : 'hidden'; }
+    if (anyOn) setRes(burger.visible || conf.visible);
 
     /* camera */
     shake *= Math.exp(-dt * 7);
@@ -937,10 +974,11 @@ gsap.ticker.add((time, deltaMS) => {
   const beat = (time * BPM) / 60;
   const pulse = reducedMotion ? 0.3 : Math.exp(-(beat % 1) * 4);
 
-  vHero.to(range(prog.intro, 0.04, 0.95));
-  vExplode.to(range(prog.headliner, 0.2, 0.7));
-  vFire.to(prog.backstage);
-  vEncore.to(range(prog.encore, 0.5, 1));
+  // fluidità: seek solo sul video della sezione attiva (gli altri restano fermi e non decodificano)
+  if (current === 'intro') vHero.to(range(prog.intro, 0.04, 0.95));
+  else if (current === 'headliner') vExplode.to(range(prog.headliner, 0.2, 0.7));
+  else if (current === 'backstage') vFire.to(prog.backstage);
+  else if (current === 'encore') vEncore.to(range(prog.encore, 0.5, 1));
 
   if (current === 'setlist') {
     setTrack(trackFromProgress(prog.setlist));
@@ -968,8 +1006,9 @@ if (webglAvailable()) {
 } else noWebGLFallback();
 
 // i video sotto la piega iniziano a caricarsi dopo l'hero
-const lazyVideos = [$('.back__video'), $('.encore__video')];
-ScrollTrigger.create({ trigger: '#headliner', start: 'top bottom', once: true, onEnter: () => lazyVideos.forEach((v) => { v.preload = 'auto'; v.load(); }) });
+const warm = (v) => { v.preload = 'auto'; v.load(); };
+ScrollTrigger.create({ trigger: '#setlist', start: 'top bottom', once: true, onEnter: () => warm($('.back__video')) });
+ScrollTrigger.create({ trigger: '#tour', start: 'top bottom', once: true, onEnter: () => warm($('.encore__video')) });
 
 boot([mediaReady(heroVideo)], {
   onReady: () => {
@@ -982,9 +1021,9 @@ boot([mediaReady(heroVideo)], {
     gsap.from('.nav', { yPercent: -100, autoAlpha: 0, duration: 1, ease: 'power3.out', delay: 0.5 });
     // strobo d'apertura sul video (le luci "provano")
     gsap.timeline({ delay: 0.25 })
-      .to('.intro__video', { filter: 'brightness(0.5) saturate(1.1)', duration: 0.06 })
-      .to('.intro__video', { filter: 'brightness(0.05) saturate(1.1)', duration: 0.18 })
-      .to('.intro__video', { filter: 'brightness(0.32) saturate(1.1)', duration: 0.05 }, '+=0.1')
-      .to('.intro__video', { filter: 'brightness(0.05) saturate(1.1)', duration: 0.5 });
+      .to('.intro__dim', { opacity: 0.5, duration: 0.06 })
+      .to('.intro__dim', { opacity: 0.95, duration: 0.18 })
+      .to('.intro__dim', { opacity: 0.68, duration: 0.05 }, '+=0.1')
+      .to('.intro__dim', { opacity: 0.95, duration: 0.5 });
   },
 });

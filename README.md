@@ -12,6 +12,26 @@ La prima collezione contiene 11 concept per brand di burger e panini, più una h
 - **[`docs/BRIEF.md`](docs/BRIEF.md)**: regole operative, asset, test, deploy.
 - **[`CLAUDE.md`](CLAUDE.md)**: istruzioni per l'agente che lavora nella repo.
 
+## Siti pubblicati
+
+| Brand | URL |
+|---|---|
+| **Food Experience Lab** (portfolio) | https://website3d-food-concepts.netlify.app |
+| Rock Burger | https://rockburger-3d-concept.netlify.app |
+| Skassapanza | https://skassapanza-3d-concept.netlify.app |
+| Ciciolio | https://ciciolio-3d-concept.netlify.app |
+| Con Mollica o Senza | https://conmollicaosenza-3d-concept.netlify.app |
+| Porcobrado | https://porcobrado-3d-concept.netlify.app |
+| Tortora Chiaia | https://tortorachiaia-3d-concept.netlify.app |
+| Ciccia e Briciole | https://cicciaebriciole-3d-concept.netlify.app |
+| Smashamo | https://smashamoroma-3d-concept.netlify.app |
+| Mando Burger | https://mandofirenze-3d-concept.netlify.app |
+| Smash Tag | https://smashtag-3d-concept.netlify.app |
+| All'Antico Vinaio | https://allanticovinaio-3d-concept.netlify.app |
+
+Report finale con test e criticità: [`docs/REPORT.md`](docs/REPORT.md). Brief di produzione: [`docs/BRIEF.md`](docs/BRIEF.md).
+Concept: [`docs/CONCEPTS.md`](docs/CONCEPTS.md).
+
 ## Stack
 
 - **Three.js** (r170): scena 3D su canvas fisso a tutto schermo.
@@ -29,7 +49,9 @@ shared/                 motore condiviso (fonte unica)
   engine/core.js        stage Three.js, smooth scroll, reveal, scrub video, loader
   engine/base.css       reset, loader, split text, cursore, nota concept
   vendor/               three, gsap, ScrollTrigger, lenis
-  gsap/                 libreria di effetti GSAP pronti (in arrivo)
+  vendor/gsap-plugins/  Observer, CustomEase, InertiaPlugin (per gli effetti di docs/gsap)
+docs/
+  gsap/                 51 effetti GSAP pronti, catalogo e guida al porting in docs/gsap/README.md
 sites/
   portfolio/            homepage che raccoglie tutti i siti (legge sites.json)
   _template/            punto di partenza per un nuovo sito (README.md con il modello del prompt di progetto)
@@ -39,8 +61,12 @@ sites/
     media/              immagini/video Higgsfield (thumb.jpg + preview.mp4 per il portfolio)
     _shared/            copia generata di shared/ (non modificare a mano)
 scripts/
-  sync-shared.mjs       copia shared/ in ogni sito e aggiorna il portfolio
+  audit_brand.py        audit del sito ufficiale (font, colori, testi, logo, foto) in raw/<slug>/
+  process-media.sh      ottimizza immagini/video Higgsfield (limiti di peso automatici)
+  sync-shared.mjs       copia shared/ in ogni sito; con "portfolio" aggiorna anteprime e registry
   test-sites.mjs        test Playwright: WebGL, GSAP, ScrollTrigger, errori JS, media, screenshot
+  shots.mjs             screenshot di regia a 10/50/90% di ogni sezione
+  contact_sheet.py      unisce gli screenshot in un'unica immagine di revisione
   check-video.sh        controllo piano sequenza: tagli, dissolvenze, contact sheet, ultimo fotogramma
 sites.json              registro dei siti (nome, settore, concept, colori, URL Netlify)
 ```
