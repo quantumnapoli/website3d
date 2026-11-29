@@ -1,0 +1,70 @@
+'use client';
+// Loading del portfolio — «dieci fotogrammi»: una pellicola di dieci formati, uno per concept, che si
+// impressionano mentre i caricamenti reali avanzano (font, copertine, parete della hero). A caricamento
+// concluso i dieci fotogrammi diventano pannelli a tutto schermo e si aprono verso l'alto sulla hero.
+import { useEffect, useRef, useState } from 'react';
+import { gsap } from '@lab/kit/motion';
+import { getPreloader } from '@lab/kit/preloader';
+import type { Brand } from './Lab';
+
+export default function Loader({ brands }: { brands: Brand[] }) {
+  const root = useRef<HTMLDivElement>(null);
+  const count = useRef<HTMLSpanElement>(null);
+  const pct = useRef<HTMLSpanElement>(null);
+  const [gone, setGone] = useState(false);
+
+  useEffect(() => {
+    const el = root.current!;
+    const pre = getPreloader({ images: '.pre-frame img, .wall img', min: 1500 });
+    const off = pre.subscribe((p) => {
+      if (count.current) count.current.textContent = String(Math.min(10, Math.max(1, Math.ceil(p * 10 - 0.001)))).padStart(2, '0');
+      if (pct.current) pct.current.textContent = `${Math.round(p * 100)}%`;
+    });
+    const ctx = gsap.context(() => {
+      pre.ready.then(() => {
+        const finish = () => { pre.release(); setGone(true); };
+        if (pre.skip || pre.reduced) {
+          // deep link o reduced-motion: nessun movimento, solo una dissolvenza breve
+          pre.reveal();
+          gsap.to(el, { autoAlpha: 0, duration: pre.skip ? 0.2 : 0.4, ease: 'none', onComplete: finish });
+          return;
+        }
+        const tl = gsap.timeline({ onComplete: finish });
+        tl.to('.pre-meta', { autoAlpha: 0, y: 12, duration: 0.35, ease: 'power2.in' })
+          // i dieci fotogrammi si allargano fino a coprire lo schermo
+          .to('.pre-strip', { width: '100vw', height: '100svh', gap: 0, duration: 0.8, ease: 'expo.inOut' }, 0.1)
+          .to('.pre-frame', { borderColor: 'transparent', borderRadius: 0, duration: 0.5, ease: 'power2.inOut' }, 0.1)
+          .to('.pre-img', { opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.2)
+          .set(el, { backgroundColor: 'transparent' }, 0.9)
+          // i pannelli si aprono verso l'alto, da sinistra a destra; a metà parte l'ingresso della hero
+          .add(() => pre.reveal(), 0.95)
+          .to('.pre-frame', { yPercent: -101, duration: 0.85, ease: 'expo.inOut', stagger: 0.04 }, 0.75);
+      });
+    }, el);
+    return () => { off(); ctx.revert(); };
+  }, []);
+
+  if (gone) return null;
+  return (
+    <div ref={root} className="pre" data-preloader data-state="loading">
+      <div className="pre-strip" aria-hidden="true">
+        {brands.map((b, i) => (
+          <span className="pre-frame" key={b.slug} style={{ ['--i' as string]: i }}>
+            <span className="pre-fill" style={{ background: b.tone?.[1] ?? '#c98a4b' }}>
+              {b.thumb && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="pre-img" src={b.thumb} alt="" width={360} height={450} decoding="async" />
+              )}
+            </span>
+          </span>
+        ))}
+      </div>
+      <div className="pre-meta" aria-hidden="true">
+        <span className="pre-kicker">Coffee Cinematic <em>Experience Lab</em></span>
+        <span className="pre-num"><span ref={count}>01</span><small>/10</small></span>
+        <span className="pre-pct" ref={pct}>0%</span>
+      </div>
+      <span className="pre-sr" data-pre-status role="status" aria-live="polite">Caricamento del Coffee Cinematic Experience Lab</span>
+    </div>
+  );
+}

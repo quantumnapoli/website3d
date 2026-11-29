@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion, isTouch } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
+import Loader from './Loader';
 
 export type Brand = {
   n: string;
@@ -102,9 +104,24 @@ export default function Lab({ brands }: { brands: Brand[] }) {
     initMotion();
     const reduce = prefersReducedMotion();
     const ctx = gsap.context(() => {
-      // intro: titolo per righe
-      // il titolo entra con un'animazione CSS (vedi .intro-line): non aspetta il JavaScript, così è anche l'elemento LCP
-      gsap.from('.intro-meta > *', { opacity: 0, y: 14, duration: reduce ? 0 : 1, ease: 'power3.out', stagger: 0.06, delay: 0.5 });
+      // ingresso della hero: si prepara subito (nascosto dietro il loading) e parte quando il loading si apre
+      if (!reduce) {
+        gsap.set('.intro-line > span', { yPercent: 110 });
+        gsap.set('.kicker, .intro-meta > *', { opacity: 0, y: 16 });
+        gsap.set('.wall-tile', { opacity: 0, scale: 0.72 });
+        gsap.set('.intro-shade', { opacity: 0 });
+        gsap.set('.top', { yPercent: -100 });
+      }
+      onReveal(() => {
+        if (reduce) return;
+        const t = gsap.timeline({ defaults: { ease: 'expo.out' } });
+        t.to('.intro-shade', { opacity: 1, duration: 1.4, ease: 'power2.out' }, 0)
+          .to('.wall-tile', { opacity: 1, scale: 1, duration: 1.5, stagger: { amount: 0.9, from: 'random' }, ease: 'power3.out' }, 0)
+          .to('.kicker', { opacity: 1, y: 0, duration: 1 }, 0.3)
+          .to('.intro-line > span', { yPercent: 0, duration: 1.3, stagger: 0.1 }, 0.35)
+          .to('.intro-meta > *', { opacity: 1, y: 0, duration: 1, stagger: 0.07 }, 0.9)
+          .to('.top', { yPercent: 0, duration: 1 }, 1);
+      });
 
       const mm = gsap.matchMedia();
       mm.add({ desk: '(min-width: 900px) and (prefers-reduced-motion: no-preference)', mob: '(max-width: 899px) and (prefers-reduced-motion: no-preference)' }, (c) => {
@@ -175,6 +192,7 @@ export default function Lab({ brands }: { brands: Brand[] }) {
 
   return (
     <div ref={root} className="lab">
+      <Loader brands={brands} />
       <header className="top">
         <a className="mark" href="#intro" onClick={(e) => { e.preventDefault(); scrollToTarget('#intro'); }}>
           <span className="mark-dot" aria-hidden="true" /> Coffee Cinematic <em>Experience Lab</em>

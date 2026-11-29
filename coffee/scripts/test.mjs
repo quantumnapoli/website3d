@@ -70,9 +70,17 @@ for (const s of list) {
     page.on('console', (m) => { if (m.type() === 'error' && !/favicon/i.test(m.text())) cons.push(m.text().slice(0, 200)); });
     page.on('response', (res) => { if (res.status() >= 400 && !/favicon/.test(res.url())) failed.push(`${res.status()} ${res.url()}`); });
     let resp;
+    const navT0 = Date.now();
     try { resp = await page.goto(url, { waitUntil: 'load', timeout: 90000 }); }
     catch (e) { r.errors.push(`[${vp.name}] goto: ${e.message}`); r.ok = false; await ctx.close(); continue; }
-    await page.waitForTimeout(3000);
+    // loading: il kit imposta <html data-intro="loading|reveal|done">. Si attende la fine (max 15 s), poi 1,5 s di assestamento.
+    const introAttr = await page.evaluate(() => document.documentElement.dataset.intro ?? null);
+    let introDone = true;
+    if (introAttr !== null) {
+      try { await page.waitForFunction(() => document.documentElement.dataset.intro === 'done', null, { timeout: 15000 }); } catch { introDone = false; }
+    }
+    const loaderMs = Date.now() - navT0;
+    await page.waitForTimeout(introAttr !== null ? 1500 : 3000);
     const pre = await page.evaluate(() => {
       const seqs = [...document.querySelectorAll('canvas[data-sequence]')];
       const sections = document.querySelectorAll('main > section, main > .pin-spacer > section, [data-section]');
@@ -93,7 +101,7 @@ for (const s of list) {
         docH: document.documentElement.scrollHeight,
       };
     });
-    r.checks[vp.name] = { status: resp?.status(), ...pre, links: pre.links.length };
+    r.checks[vp.name] = { status: resp?.status(), ...pre, links: pre.links.length, loaderMs: introAttr !== null ? loaderMs : null };
     await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-0.png`) });
     // scroll progressivo: registra i fotogrammi delle sequenze
     const frames = new Set();
@@ -140,6 +148,19 @@ for (const s of list) {
     if (resp?.status() !== 200) E(`status ${resp?.status()}`);
     if (!pre.lang) E('manca <html lang>');
     if (!/noindex/.test(pre.robots)) E('manca meta robots noindex');
+    // loading: presente nell'HTML iniziale (si vede al primo paint), non vuoto, chiuso entro 15 s, senza blocchi residui
+    if (introAttr === null) E('manca il loading: <html data-intro> assente');
+    else {
+      if (!introDone) E('il loading non termina: data-intro non arriva a «done» entro 15 s');
+      if (vp.name === 'desktop') {
+        const raw = await (await ctx.request.get(url)).text();
+        if (!/data-preloader/.test(raw)) E('il loading non è nell\'HTML iniziale ([data-preloader] assente dalla risposta del server)');
+        if (!/<noscript>[^]*data-preloader/.test(raw)) E('manca il fallback <noscript> che nasconde il loading senza JavaScript');
+      }
+      const leftover = await page.evaluate(() => ({ overlay: !!document.querySelector('[data-preloader]:not([data-state="done"])') && getComputedStyle(document.querySelector('[data-preloader]')).visibility !== 'hidden', inert: document.querySelectorAll('[inert]').length, locked: getComputedStyle(document.documentElement).overflow === 'hidden' }));
+      if (introDone && (leftover.overlay || leftover.inert)) E(`dopo il loading restano overlay visibile o elementi inert (${JSON.stringify(leftover)})`);
+      if (loaderMs > 7500) r.warn.push(`[${vp.name}] loading lungo: ${(loaderMs / 1000).toFixed(1)} s fino alla fine`);
+    }
     if (!pre.description) E('manca meta description');
     if (pre.h1 !== 1) E(`h1 = ${pre.h1} (atteso 1)`);
     if (!s.portfolio) {
@@ -194,7 +215,7 @@ for (const s of list) {
   if (r.errors.length) r.ok = false;
   results.push(r);
   console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${s.slug}  ${url}`);
-  for (const vp of ['desktop', 'mobile']) { const c = r.checks[vp]; if (c) console.log(`   ${vp}: sezioni ${c.sections} · trigger ${c.triggers} · seq ${JSON.stringify(c.seq)} · stati frame ${c.frameStates} · link ${c.links}`); }
+  for (const vp of ['desktop', 'mobile']) { const c = r.checks[vp]; if (c) console.log(`   ${vp}: sezioni ${c.sections} · trigger ${c.triggers} · seq ${JSON.stringify(c.seq)} · stati frame ${c.frameStates} · link ${c.links}${c.loaderMs != null ? ` · loading ${(c.loaderMs / 1000).toFixed(1)}s` : ''}`); }
   r.errors.slice(0, 12).forEach((e) => console.log('   ✗', e));
   r.warn.forEach((e) => console.log('   !', e));
   server?.close();

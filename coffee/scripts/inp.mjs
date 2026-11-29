@@ -32,7 +32,10 @@ for (const s of list) {
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate });
   await page.goto(s.url, { waitUntil: 'load', timeout: 120000 });
-  await page.waitForTimeout(4000);
+  if (await page.evaluate(() => document.documentElement.dataset.intro !== undefined)) {
+    await page.waitForFunction(() => document.documentElement.dataset.intro === 'done', null, { timeout: 20000 }).catch(() => {});
+  }
+  await page.waitForTimeout(2000);
   const done = [];
   // 1) tocchi su fino a 4 controlli visibili che non lasciano la pagina (bottoni, link interni #)
   const targets = await page.evaluate(() => {

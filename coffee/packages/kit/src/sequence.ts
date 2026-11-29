@@ -56,6 +56,9 @@ export class FrameSequence {
   private ro?: ResizeObserver;
   private queue: number[] = [];
   private inflight = 0;
+  /** primo passaggio (fotogramma 0 + ogni 16°): quando è completo la sequenza è già scrubbabile */
+  private warm = new Set<number>();
+  private warmLoaded = 0;
 
   constructor(canvas: HTMLCanvasElement, options: SequenceOptions) {
     this.canvas = canvas;
@@ -77,6 +80,7 @@ export class FrameSequence {
     }
     if (!manifest) {
       this.canvas.dataset.sequence = 'error';
+      this.emit();
       throw new Error(`manifest mancante: ${base}`);
     }
     if (this.destroyed) return;
@@ -84,6 +88,9 @@ export class FrameSequence {
     this.manifest = manifest;
     this.canvas.dataset.variant = variant;
     this.frames = new Array(manifest.count).fill(null);
+    for (let i = 0; i < manifest.count; i += 16) this.warm.add(i);
+    this.warm.add(manifest.count - 1);
+    this.emit();
     this.resize();
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(this.canvas);
@@ -102,6 +109,14 @@ export class FrameSequence {
     }
     if (!seen.has(manifest.count - 1)) this.queue.unshift(manifest.count - 1);
     this.pump();
+  }
+
+  /** notifica il caricamento (usata dal preloader del Lab): window 'lab:seq' */
+  private emit() {
+    if (typeof window === 'undefined') return;
+    window.dispatchEvent(new CustomEvent('lab:seq', {
+      detail: { canvas: this.canvas, state: this.canvas.dataset.sequence, loaded: this.loaded, total: this.manifest?.count ?? 0, warmLoaded: this.warmLoaded, warmTotal: this.warm.size },
+    }));
   }
 
   private async fetchManifest(url: string): Promise<SequenceManifest | null> {
@@ -127,7 +142,9 @@ export class FrameSequence {
         if (this.destroyed) return resolve();
         this.frames[i] = img;
         this.loaded++;
+        if (this.warm.has(i)) this.warmLoaded++;
         this.opts.onProgressLoad?.(this.loaded, this.manifest!.count);
+        this.emit();
         if (this.loaded === this.manifest!.count) this.canvas.dataset.sequence = 'complete';
         // un fotogramma nuovo vicino al target può migliorare il disegno attuale
         if (Math.abs(i - this.target) < Math.abs(this.drawn - this.target) || i === this.target) { this.dirty = true; this.schedule(); }

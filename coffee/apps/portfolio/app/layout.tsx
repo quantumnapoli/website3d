@@ -24,7 +24,10 @@ export const viewport: Viewport = { themeColor: '#0f0d0b', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${serif.variable} ${sans.variable}`}>
+    <html lang="it" className={`${serif.variable} ${sans.variable}`} data-intro="loading" suppressHydrationWarning>
+      <head>
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+      </head>
       <body>
         <a className="skip" href="#index">Vai all&apos;indice dei progetti</a>
         {children}

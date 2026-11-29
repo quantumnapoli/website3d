@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./react": "./src/react.tsx",
     "./motion": "./src/motion.ts",
-    "./sequence": "./src/sequence.ts"
+    "./sequence": "./src/sequence.ts",
+    "./preloader": "./src/preloader.ts"
   }
 }

@@ -30,7 +30,10 @@ for (const s of list) {
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, deviceScaleFactor: 1 });
     const page = await ctx.newPage();
     await page.goto(url, { waitUntil: 'load', timeout: 120000 });
-    await page.waitForTimeout(3000);
+    if (await page.evaluate(() => document.documentElement.dataset.intro !== undefined)) {
+      await page.waitForFunction(() => document.documentElement.dataset.intro === 'done', null, { timeout: 20000 }).catch(() => {});
+    }
+    await page.waitForTimeout(1500);
     for (const f of [0, 0.25, 0.5, 0.75, 1]) {
       await page.evaluate((f) => { const y = (document.documentElement.scrollHeight - innerHeight) * f; window.__lab?.lenis ? window.__lab.lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y); }, f);
       await page.waitForTimeout(1200);
