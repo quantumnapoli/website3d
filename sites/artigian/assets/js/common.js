@@ -13,7 +13,9 @@ export const lowPower = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.
 
 /* ---------- smooth scroll ---------- */
 export let lenis = null;
-if (!reduced && window.Lenis) {
+if (window.__artigianCommon) console.warn('[artigian] common.js caricato due volte: controlla l\'import map');
+window.__artigianCommon = (window.__artigianCommon || 0) + 1;
+if (!reduced && window.Lenis && window.__artigianCommon === 1) {
   lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -182,7 +184,7 @@ export function splitLines(el) {
 }
 
 function initReveals() {
-  if (reduced) return;
+  if (reduced || window.__artigianCommon > 1) return;
   document.querySelectorAll('[data-lines]').forEach((el) => {
     const lines = splitLines(el);
     gsap.from(lines, { yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: 0.09, scrollTrigger: { trigger: el, start: 'top 85%' } });

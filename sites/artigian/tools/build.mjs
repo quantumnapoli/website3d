@@ -175,7 +175,7 @@ ${CONCEPT ? '<meta name="robots" content="noindex">' : ''}
 ${preload}
 <link rel="stylesheet" href="${R}assets/css/site.css?v=${VERSION}">
 ${pre ? '<noscript><style>.loader{display:none!important}</style></noscript>' : ''}
-<script type="importmap">${JSON.stringify({ imports: Object.fromEntries(JS_FILES.map((f) => [`${R}assets/js/${f}`, `${R}assets/js/${f}?v=${VERSION}`])) })}</script>
+<script type="importmap">${JSON.stringify({ imports: Object.fromEntries(JS_FILES.map((f) => [`${R || './'}assets/js/${f}`, `${R || './'}assets/js/${f}?v=${VERSION}`])) })}</script>
 <script src="${R}_shared/vendor/gsap.min.js" defer></script>
 <script src="${R}_shared/vendor/ScrollTrigger.min.js" defer></script>
 <script src="${R}_shared/vendor/lenis.min.js" defer></script>

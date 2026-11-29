@@ -540,6 +540,15 @@ INP misurato con l'Event Timing API su interazioni simulate (non da utenti reali
   - Protezioni del loader: se lo script non parte, dissolvenza e sblocco dello scroll solo CSS dopo 8 s (e niente
     loader senza JavaScript); lo smooth scroll resta fermo finché il loader è attivo; uscita rapida nelle visite
     successive (circa 1,7 s); con rete lenta o risparmio dati non attende i fotogrammi.
+  - **Titoli bloccati nella sezione "Our world" (segnalato dal committente)**: regressione dell'aggiornamento
+    precedente. La chiave dell'import map per la homepage (`assets/js/common.js`, senza `./`) è per il browser un nome
+    "nudo" e non un indirizzo, quindi `common.js` e `loader.js` venivano caricati due volte (versione con `?v=` e
+    versione senza): due smooth scroll, due animazioni per ogni titolo, e la seconda annullava la prima lasciando il
+    testo nascosto sotto la maschera. Corretta la chiave (`./assets/js/…`), aggiunta una guardia che segnala e
+    ignora un'eventuale seconda istanza, e `tools/check.mjs` come controllo di regressione: ogni modulo caricato una
+    sola volta, un solo ScrollTrigger per titolo e, scorrendo tutta la homepage (desktop normale, veloce, piccolo,
+    mobile), nessun titolo o blocco a rivelazione che resti nascosto. Eseguirlo dopo ogni modifica agli script:
+    `NODE_PATH=$(npm root -g) node sites/artigian/tools/check.mjs <url>`.
   - Verificato in 12 scenari sul sito pubblico (prima visita, visita ripetuta, rete lenta desktop/mobile, scroll e
     tastiera durante il caricamento, link a `#collezione`, ritorno dal catalogo, fotogrammi o script bloccati, tutto il
     JS bloccato, movimento ridotto): tutti superati.
