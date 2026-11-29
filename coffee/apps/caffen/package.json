@@ -1,0 +1,1 @@
+{ "name": "caffen", "private": true, "scripts": { "dev": "next dev", "build": "next build" }, "dependencies": { "@lab/kit": "*" } }

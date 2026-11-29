@@ -1,0 +1,66 @@
+# Caffen — design system "The Architecture of Aroma"
+
+Implementazione: `styles/globals.css` (custom properties su `:root`), componenti in `components/`.
+
+## Palette
+| Token | Valore | Uso |
+|---|---|---|
+| `--bg` | `#e6e2db` | cemento chiaro, campitura principale |
+| `--bg-2` | `#d9d4cb` | cemento medio (Pianta, Mondo) |
+| `--bg-3` | `#cbc5bb` | pietra: piedistalli, pareti scorrevoli |
+| `--ink` | `#1b1a18` | grafite: testo, linee strutturali |
+| `--ink-2` / `--ink-3` | `#4b4740` / `#5f5a52` | testo secondario (7,0:1) / didascalie (5,2:1) |
+| `--gold` | `#b08f3e` | **oro Caffen** (colore del tema ufficiale): solo linee, superfici, numerali su scuro |
+| `--gold-text` | `#66501a` | oro scurito per testo piccolo su fondo chiaro (≥ 5:1) |
+| `--dark` | `#1b1a18` | sezioni scure (Materia, Qualità, contatti) |
+| `--red` | `#d7282f` | rosso del marchio: riservato al logo/packaging |
+Rapporto: ~85% minerali, ~12% grafite, ≤ 3% oro.
+
+## Tipografia
+- **Geist** (variabile 100–900): titoli monumentali, peso 200–300 con tracking −0,045/−0,055 em; contrappunto 600.
+  Linea 1 dell'h1 in **tracciato** (text-stroke 1,5 px) come un disegno a filo, che lascia vedere il pacchetto.
+- **Cormorant** (font del sito originale) 500: testi, 1,13–1,32 rem, interlinea 1,45; corsivo per le citazioni.
+- **Geist Mono** 400, 0,72 rem maiuscolo +0,08 em: quote tecniche, codici di tavola (A.01…), didascalie.
+- Numerazione sezioni: numerale 01–09 in Geist 200, solo contorno (oro sulle sezioni scure).
+
+## Griglia e spaziature
+- 12 colonne resa visibile: 13 linee da 1 px (`<Grid>`), `--pad` = clamp(1,25 rem, 3,2 vw, 3,5 rem) ai lati; le linee
+  crescono (scaleY 0→1, stagger 0,04) quando la sezione entra.
+- Rail di navigazione 15,5 rem a sinistra (≥ 1024 px). Spaziature verticali sezioni: clamp(5 rem, 14 vh, 10 rem).
+- Componenti allineati alle colonne (titoli 1–9, testi 1–6, foto 6–12/1–8 alternate).
+
+## Componenti
+- **Rail** (indice verticale): numero mono + nome + traccia di avanzamento disegnata (scaleX = progresso sezione); CTA
+  Shop e link Lab in fondo.
+- **Indice mobile**: barra inferiore (numero/nome sezione + avanzamento oro + "Shop ↗"), apre un indice a tutto schermo
+  (clip-path dal basso); link "← Lab" fisso in alto a sinistra. Target ≥ 44–54 px.
+- **Shead**: numerale contorno + etichetta mono con filo superiore.
+- **Bottoni**: rettangolari, 1 px, pieno grafite (su scuro: oro); hover = inversione/oro. Link testuali con filo che si
+  ritira.
+- **Schede-piedistallo** (catalogo): codice di tavola, formato come quota, piedistallo in pietra, packshot ufficiale.
+- **Plate** (compositing hero): targa chiara con foto ufficiale e quota, didascalia nera "Fig. 07 · Foto ufficiale".
+- **Tavola tecnica** (premi), **tabellone** (paesi), **ingressi** (percorsi commerciali), **blocco contatti** scuro.
+
+## Stile fotografico
+- CGI: galleria di cemento grigio caldo, feritoia di luce naturale, key light da sinistra, piedistallo basso;
+  macro precise, nessuna persona.
+- Foto ufficiali: stabilimento e prodotti dal sito; l'archivio di famiglia in bianco e nero.
+- Packshot: scontornati, ombra portata morbida (drop-shadow), su piedistallo grafico.
+
+## Motion language
+- Lineare e "costruttivo": `ease: 'none'` sullo scroll, `scrub` 0,35–0,4; nessun rimbalzo, nessun elastic.
+- Primitive: linee che si tracciano (scaleX/scaleY), maschere rettangolari `clip-path: inset()`, piani che scorrono
+  come pareti (xPercent), rotazione/schiacciamento della pianta (2D: rotate + scaleY), salita verticale dei packshot.
+- Transizioni: hero → parete che si apre; materia → pareti tratteggiate; finale → pareti che si richiudono.
+- Solo `transform`, `opacity`, `clip-path`. Regie create in sequenza (`components/queue.ts`) per non bloccare il main thread.
+
+## Iconografia
+Nessuna icona illustrata: frecce tipografiche (↗ ↓ ←), crocette di quota, tratteggio a 45° (sezione muraria), nord "N ↑".
+
+## Mobile
+- Sequenza **verticale 9:16 dedicata** (720×1280, 181 fotogrammi), poster mobile via `<picture>`.
+- Titolo hero in alto, beat in basso sopra la barra-indice; lede nascosto.
+- Manifesto e storia senza pin (finestra che si apre allo scroll, prospetto verticale con pilastri che crescono).
+- Pianta: camera che scorre dalla sala A alle sale B/C con zoom (packshot più grandi).
+- Catalogo: carosello orizzontale con scroll-snap (schede 84 vw).
+- `prefers-reduced-motion`: niente pin né scrub, sequenza ferma sull'espresso finale, assonometria statica.
