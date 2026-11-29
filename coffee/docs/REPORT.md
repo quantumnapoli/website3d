@@ -152,6 +152,15 @@ Desktop (siti pubblicati): prestazioni 100, LCP 0,26–0,77 s e TBT 0–72 ms su
 6. **Font ufficiali** (per esempio Intelo per Kenon): non usati perché la licenza non è nota; ci sono equivalenti Google Fonts self-hosted.
 7. **Risoluzione degli asset ufficiali**: alcuni packshot e loghi esistono solo a 300–600 px (Pericaff, ACO, BrasCafè) e sulle superfici grandi risultano morbidi.
 
+## 7-bis. Decisioni del committente sui punti aperti (29/11/2026)
+
+| Punto | Decisione |
+|---|---|
+| TBT mobile sopra 200 ms (indicatore di laboratorio, non obiettivo del brief) | **Accettato così.** Nessuna ristrutturazione dell'idratazione; resta documentato al §4 |
+| Diritti d'uso di loghi, packshot e foto ufficiali | **Gestiti dal committente**: chiederà l'autorizzazione ai brand prima di diffondere i siti. Gli asset restano attribuiti, su pagine `noindex` con nota di non affiliazione |
+| Italmoka: sito ufficiale non raggiungibile (certificato scaduto) | **Versione attuale approvata**: nome in tipografia, nessun packaging ufficiale, come dichiarato nella concept-note |
+| Test con lettori di schermo reali | Non eseguibile in questo ambiente. La struttura letta dai lettori di schermo è verificata in automatico (§5); la prova manuale resta raccomandata prima della diffusione |
+
 ## 8. Criteri di accettazione (§11 del brief)
 
 | # | Criterio | Esito per i 10 siti |
