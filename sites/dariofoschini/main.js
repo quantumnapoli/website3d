@@ -87,7 +87,7 @@
   });
 
   // Foto: leggero parallax della polaroid
-  gsap.to('.about__polaroid', {
+  gsap.to(['.about__polaroid', '.about__photos figcaption'], {
     y: -40, rotate: 7, ease: 'none',
     scrollTrigger: { trigger: '.about', start: 'top bottom', end: 'bottom top', scrub: true }
   });
