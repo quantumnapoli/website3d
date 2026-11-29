@@ -85,7 +85,8 @@
       "netlify": "pericaff-coffee-concept",
       "url": "https://pericaff-coffee-concept.netlify.app",
       "siteId": "f0dbea2c-34d5-4b26-aa9a-a8d766493a10",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c190e8893aeaab03e0c66)"
     },
     {
       "n": "08",

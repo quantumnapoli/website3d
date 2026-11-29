@@ -54,35 +54,36 @@ export function Motion() {
     if (document.readyState === 'complete') ScrollTrigger.refresh();
 
     // a riposo, in piccoli blocchi: la regia sotto la piega (nessun pin)
+    // rivelazioni "una tantum" con IntersectionObserver: fuori dal refresh di ScrollTrigger (meno layout forzati)
+    const ios: IntersectionObserver[] = [];
+    const reveal = (els: Element[], play: (el: HTMLElement) => void, margin = '0px 0px -14% 0px') => {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); play(e.target as HTMLElement); } }), { rootMargin: margin });
+      els.forEach((el) => io.observe(el));
+      ios.push(io);
+    };
     const groups: ((ok: boolean) => void)[] = [
       () => {
-        Object.keys(CHAPTERS).forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) ScrollTrigger.create({ trigger: el, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => s.isActive && setChap(CHAPTERS[id]) });
-        });
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) setChap(CHAPTERS[e.target.id]); }), { rootMargin: '-55% 0px -44% 0px' });
+        Object.keys(CHAPTERS).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+        ios.push(io);
       },
       (ok) => {
         if (!ok) return;
-        gsap.utils.toArray<HTMLElement>('[data-rise]').forEach((el) => {
-          gsap.from(el.children.length && el.dataset.rise === 'kids' ? el.children : el, {
-            y: 46, autoAlpha: 0, duration: 1.8, ease: 'expo.out', stagger: 0.09,
-            scrollTrigger: { trigger: el, start: 'top 86%', toggleActions: 'play none none reverse' },
-          });
-        });
+        const els = gsap.utils.toArray<HTMLElement>('[data-rise]');
+        const kids = (el: HTMLElement) => (el.children.length && el.dataset.rise === 'kids' ? Array.from(el.children) : [el]);
+        els.forEach((el) => gsap.set(kids(el), { y: 46, autoAlpha: 0 }));
+        reveal(els, (el) => gsap.to(kids(el), { y: 0, autoAlpha: 1, duration: 1.8, ease: 'expo.out', stagger: 0.09 }));
       },
       (ok) => {
         if (!ok) return;
         // drappeggio a onda (elementi medi)
-        gsap.utils.toArray<HTMLElement>('[data-drape]').forEach((el, i) => {
+        const drapes = gsap.utils.toArray<HTMLElement>('[data-drape]');
+        drapes.forEach((el, i) => gsap.set(el, { clipPath: wave(0, 7, i) }));
+        reveal(drapes, (el) => {
+          const i = drapes.indexOf(el);
           const o = { p: 0 };
-          gsap.set(el, { clipPath: wave(0, 7, i) });
-          gsap.to(o, {
-            p: 1, duration: 2.4, ease: 'sine.inOut',
-            onUpdate: () => { el.style.clipPath = wave(o.p, 7, i); },
-            onComplete: () => { el.style.clipPath = 'none'; },
-            scrollTrigger: { trigger: el, start: 'top 82%', toggleActions: 'play none none none' },
-          });
-        });
+          gsap.to(o, { p: 1, duration: 2.4, ease: 'sine.inOut', onUpdate: () => { el.style.clipPath = wave(o.p, 7, i); }, onComplete: () => { el.style.clipPath = 'none'; } });
+        }, '0px 0px -18% 0px');
         // immagini che affondano nel tessuto
         gsap.utils.toArray<HTMLElement>('[data-sink]').forEach((el) => {
           gsap.fromTo(el, { scale: 1.2, yPercent: -6 }, { scale: 1, yPercent: 6, ease: 'none', scrollTrigger: { trigger: el.parentElement!, start: 'top bottom', end: 'bottom top', scrub: 1 } });
@@ -117,7 +118,7 @@ export function Motion() {
     const start = () => idle(() => run(0), 700);
     if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
     ready.current = true;
-    return () => { alive = false; mm.revert(); window.removeEventListener('load', start); };
+    return () => { alive = false; ios.forEach((io) => io.disconnect()); mm.revert(); window.removeEventListener('load', start); };
   }, []);
 
   return (

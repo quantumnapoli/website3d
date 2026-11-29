@@ -60,13 +60,13 @@
     ]
   },
   "pericaff": {
-    "place": "Roma",
-    "idea": "Un film d'autore in bianco e nero: dal sipario al bancone, fino al colore.",
-    "direction": "Cinema italiano · pellicola · accento selettivo",
+    "place": "Roma · via Tiburtina, oltre 60 anni",
+    "idea": "Il sipario si apre su una torrefazione in nove scene: dal bianco e nero di un film al colore del bancone di oggi.",
+    "direction": "Pellicola · letterbox 2.39:1 · bianco e nero, rosso sipario",
     "tone": [
-      "#0e0e0e",
-      "#d9d4c7",
-      "#b3262b"
+      "#0b0a09",
+      "#e0393e",
+      "#ece8df"
     ]
   },
   "caffeopera": {

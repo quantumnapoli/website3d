@@ -16,15 +16,24 @@ gesto dell'utente per tenere libero il main thread al caricamento; i valori pre-
 Nessun errore console/JS, nessuna risorsa ≥ 400, nessuno scroll orizzontale, nessuna sovrapposizione con il badge Netlify.
 
 ## 2. Test remoto (`--remote`) — https://pericaff-coffee-concept.netlify.app
-REMOTE_RESULT
+Deploy finale `6b0c190e8893aeaab03e0c66` (stato "ready").
+```
+PASS  pericaff  https://pericaff-coffee-concept.netlify.app
+   desktop: sezioni 9 · trigger 11 · seq [{"state":"ready","frame":0,"variant":"desktop"}] · stati frame 3 · link 53
+   mobile: sezioni 9 · trigger 11 · seq [{"state":"ready","frame":0,"variant":"mobile"}] · stati frame 3 · link 53
+1/1 PASS
+```
+Badge «Powered by Netlify» verificato negli screenshot remoti: l'angolo in basso a destra è libero (rullo desktop fino a 220 px dal bordo).
 
 ## 3. Lighthouse (`node scripts/lh.mjs --only=pericaff`)
 | Form | Perf | A11y | BP | SEO* | LCP | CLS | TBT | FCP | Byte iniziali |
 |---|---|---|---|---|---|---|---|---|---|
 | mobile (locale) | 96 | 100 | 100 | 63 | 1,5 s | 0 | 200 ms | 1,5 s | 7 313 KB |
 | desktop (locale) | 100 | 100 | 100 | 63 | 0,34 s | 0 | 1 ms | 0,34 s | 11 483 KB |
-| mobile (remoto) | REMOTE_LH |
-*SEO basso per il `noindex` voluto.
+| mobile (remoto, 2ª run) | 97 | 100 | 100 | 63 | 1,05 s | 0,003 | 190 ms | 1,05 s | 6 772 KB |
+| mobile (remoto, 1ª run) | 92 | 100 | 100 | 63 | 0,96 s | 0,003 | 336 ms | 0,96 s | 6 771 KB |
+| desktop (remoto) | 100 | 100 | 100 | 63 | 0,45 s | 0,001 | 28 ms | 0,45 s | 10 939 KB |
+*SEO basso per il `noindex` voluto. Le run remote sono sul deploy `6b0c148d…`; il deploy finale cambia solo la corsa dei titoli di coda (SC. 9).
 
 Variabilità TBT mobile osservata sulla macchina condivisa (10 siti in parallelo): prima delle ottimizzazioni 231–444 ms; dopo
 (regia armata al gesto, sezioni in `<Suspense>` per idratazione a blocchi, sequenza mobile 125 fotogrammi) 112–236 ms, ultima run

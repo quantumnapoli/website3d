@@ -3,7 +3,7 @@
 ## 1. Sequenza principale (SC. 1, hero pinnata) — 6 beat del committente
 Durata girata: **15,6 s** (3 clip MAGI-2 da 5,2 s concatenate). Desktop 16:9 → `public/seq/hero/desktop/` (187 fotogrammi
 1280×720 @12 fps, WebP q64, 9,6 MB). Mobile **9:16 generato apposta** (non crop: il crop centrale perdeva sipario e
-pack) → `public/seq/hero/mobile/` (156 fotogrammi 640×1138 @10 fps, WebP q58, 7,1 MB).
+pack) → `public/seq/hero/mobile/` (125 fotogrammi 600×1066 @8 fps, WebP q60, 5,4 MB — alleggerita da 156 fotogrammi/7,1 MB per il TBT mobile).
 
 | Beat | Contenuto | Clip / fotogrammi | Progresso sequenza | Overlay web |
 |---|---|---|---|---|
