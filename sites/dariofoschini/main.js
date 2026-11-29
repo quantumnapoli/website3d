@@ -286,97 +286,88 @@
     return tl;
   };
 
-  // CARICAMENTO: un respiro mentre arrivano font e ritratto, poi il cerchio riempie lo schermo e si apre
+  // CARICAMENTO: prima si sceglie se entrare con il suono (i browser vogliono un gesto per l'audio),
+  // poi un respiro guidato: Inspira → Espira → Inspira (il cerchio riempie lo schermo) → Espira (la pagina si apre)
   const loader = $('.loader');
   const countEl = $('[data-count]');
   const person = $('.hero__person');
+  const wordEl = $('.loader__word');
+  const phaseEl = $('[data-phase]');
   const waitImg = (img) => (img.complete ? Promise.resolve() : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); }));
-  const tasks = [document.fonts ? document.fonts.ready : Promise.resolve(), waitImg(person), new Promise((r) => setTimeout(r, 1800))];
-  const prog = { v: 0, target: 0 };
-  tasks.forEach((t) => Promise.resolve(t).then(() => { prog.target += 1 / tasks.length; }));
-  const breathing = gsap.timeline({ repeat: -1, yoyo: true, defaults: { duration: 1.6, ease: 'sine.inOut' } })
-    .to('.loader__fill', { scale: .62 }, 0)
-    .to('.loader__ring', { scale: .94 }, 0)
-    .to('.loader__in', { opacity: 0, duration: .4 }, 1.2)
-    .to('.loader__out', { opacity: 1, duration: .4 }, 1.2);
-  const counting = () => {
-    prog.v += (prog.target - prog.v) * .08;
-    countEl.textContent = String(Math.min(100, Math.round(prog.v * 100))).padStart(3, '0');
-  };
-  gsap.ticker.add(counting);
-  const ready = Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 6000))]);
-  // Audio del respiro, sintetizzato con Web Audio: forma e tempi esatti, sincronizzati col cerchio.
-  // I browser lo fanno partire solo dopo un gesto, quindi a fine caricamento si sceglie se entrare con il suono.
-  const INHALE = 2.5; // secondi di inspirazione, poi l'espirazione
-  const EXHALE = 3.6;
-  const playBreath = () => {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ac = new AC();
-    const t0 = ac.currentTime + .05;
-    const out = ac.createDynamicsCompressor();
-    out.threshold.value = -18; out.ratio.value = 3;
-    const master = ac.createGain();
-    master.gain.value = .9;
-    out.connect(master).connect(ac.destination);
+  const assets = Promise.race([
+    Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), waitImg(person)]),
+    new Promise((r) => setTimeout(r, 6000))
+  ]);
 
-    // rumore "rosa" morbido come materia prima del respiro
+  const IN = 3, OUT = 3.5, IN2 = 3, OUT2 = 2.8; // durate delle fasi, in secondi
+
+  /* --- suono del respiro, sintetizzato con Web Audio --- */
+  let ac = null, bus = null, noiseBuf = null;
+  const audioInit = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ac = new AC();
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.ratio.value = 3;
+    bus = ac.createGain(); bus.gain.value = .9;
+    bus.connect(comp).connect(ac.destination);
     const len = ac.sampleRate * 2;
-    const buf = ac.createBuffer(1, len, ac.sampleRate);
-    const d = buf.getChannelData(0);
+    noiseBuf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = noiseBuf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < len; i++) {
+    for (let i = 0; i < len; i++) { // rumore rosa
       const w = Math.random() * 2 - 1;
       b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913;
       d[i] = (b0 + b1 + b2 + w * .1848) * .2;
     }
-    const noise = () => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; return s; };
-
-    // inspirazione dal naso: più brillante, sale e si ferma
-    const inSrc = noise();
-    const inHp = ac.createBiquadFilter(); inHp.type = 'highpass'; inHp.frequency.value = 500;
-    const inBp = ac.createBiquadFilter(); inBp.type = 'bandpass'; inBp.Q.value = .8;
-    inBp.frequency.setValueAtTime(1100, t0);
-    inBp.frequency.linearRampToValueAtTime(2300, t0 + INHALE);
-    const inG = ac.createGain();
-    inG.gain.setValueAtTime(0, t0);
-    inG.gain.linearRampToValueAtTime(.35, t0 + .5);
-    inG.gain.linearRampToValueAtTime(.6, t0 + INHALE * .8);
-    inG.gain.linearRampToValueAtTime(0, t0 + INHALE);
-    inSrc.connect(inHp).connect(inBp).connect(inG).connect(out);
-    inSrc.start(t0); inSrc.stop(t0 + INHALE + .1);
-
-    // espirazione dalla bocca: più calda, parte piena e si spegne lentamente
-    const e0 = t0 + INHALE + .15;
-    const exSrc = noise();
-    const exLp = ac.createBiquadFilter(); exLp.type = 'lowpass';
-    exLp.frequency.setValueAtTime(2200, e0);
-    exLp.frequency.exponentialRampToValueAtTime(700, e0 + EXHALE);
-    const exBp = ac.createBiquadFilter(); exBp.type = 'bandpass'; exBp.Q.value = .6; exBp.frequency.value = 850;
-    const exG = ac.createGain();
-    exG.gain.setValueAtTime(0, e0);
-    exG.gain.linearRampToValueAtTime(.85, e0 + .35);
-    exG.gain.exponentialRampToValueAtTime(.001, e0 + EXHALE);
-    exSrc.connect(exLp).connect(exBp).connect(exG).connect(out);
-    exSrc.start(e0); exSrc.stop(e0 + EXHALE + .1);
-
-    // accordo basso che si gonfia con l'inspirazione e sfuma con l'espirazione
-    const padG = ac.createGain();
-    const padLp = ac.createBiquadFilter(); padLp.type = 'lowpass'; padLp.frequency.value = 900;
-    padG.gain.setValueAtTime(0, t0);
-    padG.gain.linearRampToValueAtTime(.045, t0 + INHALE);
-    padG.gain.linearRampToValueAtTime(.03, e0 + 1);
-    padG.gain.exponentialRampToValueAtTime(.0005, e0 + EXHALE + 1.5);
-    padLp.connect(padG).connect(out);
+    return true;
+  };
+  const noise = () => { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; return s; };
+  // inspirazione dal naso: brillante, cresce e si ferma
+  const inhaleSound = (at, dur) => {
+    const src = noise();
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 500;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .8;
+    bp.frequency.setValueAtTime(1000, at); bp.frequency.linearRampToValueAtTime(2300, at + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(.3, at + dur * .2);
+    g.gain.linearRampToValueAtTime(.6, at + dur * .85);
+    g.gain.linearRampToValueAtTime(0, at + dur);
+    src.connect(hp).connect(bp).connect(g).connect(bus);
+    src.start(at); src.stop(at + dur + .1);
+  };
+  // espirazione dalla bocca: calda, parte piena e si spegne lentamente
+  const exhaleSound = (at, dur) => {
+    const src = noise();
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2200, at); lp.frequency.exponentialRampToValueAtTime(650, at + dur);
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .6; bp.frequency.value = 850;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(.85, at + .35);
+    g.gain.exponentialRampToValueAtTime(.001, at + dur);
+    src.connect(lp).connect(bp).connect(g).connect(bus);
+    src.start(at); src.stop(at + dur + .1);
+  };
+  // accordo basso che respira con le fasi
+  const padSound = (at, swells, end) => {
+    const g = ac.createGain();
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0, at);
+    swells.forEach(([t, v]) => g.gain.linearRampToValueAtTime(v, at + t));
+    g.gain.exponentialRampToValueAtTime(.0005, at + end);
+    lp.connect(g).connect(bus);
     [[110, 'sine', 1], [164.81, 'sine', .7], [220.5, 'triangle', .35], [329.6, 'sine', .18]].forEach(([f, type, v]) => {
       const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
-      const g = ac.createGain(); g.gain.value = v;
-      o.connect(g).connect(padLp);
-      o.start(t0); o.stop(e0 + EXHALE + 1.6);
+      const og = ac.createGain(); og.gain.value = v;
+      o.connect(og).connect(lp);
+      o.start(at); o.stop(at + end + .1);
     });
-    setTimeout(() => ac.close().catch(() => {}), (INHALE + EXHALE + 2.5) * 1000);
   };
+  const stopAudio = () => { if (ac) { const c = ac; ac = null; c.close().catch(() => {}); } };
 
+  /* --- regia --- */
   const finish = () => {
     loader.remove();
     document.documentElement.classList.remove('is-loading');
@@ -384,51 +375,80 @@
     ScrollTrigger.refresh();
   };
   const coverScale = () => Math.hypot(window.innerWidth, window.innerHeight) / ($('.loader__fill').offsetWidth || 1) * 1.1;
-  const hideLoaderUi = (tl) => tl.to(['.loader__top', '.loader__count', '.loader__note', '.loader__enter', '.loader__ring'], { opacity: 0, y: -16, duration: .5, ease: 'power2.in', stagger: .03 }, 0);
+  let introDone = false;
+  const runIntro = () => { if (!introDone) { introDone = true; playIntro(); } };
 
-  // Entrata in silenzio: rapida
-  const enterSilent = () => {
-    breathing.pause();
-    const tl = gsap.timeline({ onComplete: finish });
-    hideLoaderUi(tl);
-    tl.to('.loader__cue', { opacity: 0, duration: .3 }, 0)
-      .to('.loader__fill', { scale: coverScale(), duration: .9, ease: 'expo.inOut' }, .05)
-      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: .9, ease: 'expo.inOut' }, .7)
-      .add(playIntro(), .85);
-  };
-  // Entrata con il suono: con l'inspirazione il cerchio riempie lo schermo, con l'espirazione la pagina si apre
-  const enterSound = () => {
-    breathing.pause();
-    try { playBreath(); } catch (e) { /* senza audio si entra comunque */ }
-    gsap.set('.loader__out', { opacity: 0 });
-    gsap.set('.loader__in', { opacity: 1 });
-    const tl = gsap.timeline({ onComplete: finish });
-    hideLoaderUi(tl);
-    tl.to('.loader__fill', { scale: coverScale(), duration: INHALE, ease: 'sine.inOut' }, 0)
-      .to('.loader__in', { opacity: 0, duration: .3 }, INHALE - .35)
-      .to('.loader__out', { opacity: 1, duration: .3 }, INHALE - .1)
-      .to('.loader__cue', { opacity: 0, duration: .4 }, INHALE + .5)
-      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.4, ease: 'power3.inOut' }, INHALE)
-      .add(playIntro(), INHALE + .1);
+  // prima della scelta: il cerchio respira piano
+  const idle = gsap.timeline({ repeat: -1, yoyo: true }).to('.loader__fill', { scale: .3, duration: 2.2, ease: 'sine.inOut' });
+  const cnt = { v: 0 };
+  const showCount = () => { countEl.textContent = String(Math.round(cnt.v)).padStart(3, '0'); };
+  // cambio parola: quella vecchia sale e sparisce, la nuova arriva dal basso
+  const word = (tl, text, phase, at) => {
+    tl.to(wordEl, { yPercent: -40, opacity: 0, duration: .3, ease: 'power2.in' }, at)
+      .call(() => { wordEl.textContent = text; if (phase) phaseEl.textContent = phase; }, null, at + .3)
+      .fromTo(wordEl, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .55, ease: 'power3.out' }, at + .31);
   };
 
-  ready.then(() => {
-    prog.target = 1;
-    gsap.delayedCall(.45, () => {
-      gsap.ticker.remove(counting);
-      countEl.textContent = '100';
-      const enter = $('.loader__enter');
-      if (!enter) { enterSilent(); return; }
-      gsap.to(enter, { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out' });
-      const go = (withSound) => {
-        $$('button', enter).forEach((b) => { b.disabled = true; });
-        (withSound ? enterSound : enterSilent)();
-      };
-      $('[data-enter="sound"]', enter).addEventListener('click', () => go(true), { once: true });
-      $('[data-enter="silent"]', enter).addEventListener('click', () => go(false), { once: true });
-      $('[data-enter="sound"]', enter).focus({ preventScroll: true });
-    });
-  });
+  let main = null;
+  const start = (withSound) => {
+    if (main) return;
+    idle.kill();
+    const t1 = .2, t2 = t1 + IN + .1, t3 = t2 + OUT + .1, t4 = t3 + IN2 + .1;
+    if (withSound && audioInit()) {
+      const a = ac.currentTime + .05;
+      inhaleSound(a + t1, IN);
+      exhaleSound(a + t2, OUT);
+      inhaleSound(a + t3, IN2);
+      exhaleSound(a + t4, OUT2 + 1.2);
+      padSound(a, [[t1 + IN, .045], [t2 + OUT, .025], [t3 + IN2, .05], [t4 + 1, .03]], t4 + OUT2 + 2);
+    }
+    main = gsap.timeline({ onComplete: finish });
+    main.to('.loader__enter', { autoAlpha: 0, y: 10, duration: .4, ease: 'power2.in' }, 0)
+      .to(['.loader__phase', '.loader__skip'], { autoAlpha: 1, duration: .5 }, .3);
+    // 1. Inspira
+    word(main, 'Inspira', '1 / 2', t1 - .3);
+    main.to('.loader__fill', { scale: .62, duration: IN, ease: 'sine.inOut' }, t1)
+      .to('.loader__ring', { scale: 1.06, duration: IN, ease: 'sine.inOut' }, t1)
+      .to(cnt, { v: 34, duration: IN, ease: 'none', onUpdate: showCount }, t1);
+    // 2. Espira
+    word(main, 'Espira', null, t2 - .3);
+    main.to('.loader__fill', { scale: .2, duration: OUT, ease: 'sine.inOut' }, t2)
+      .to('.loader__ring', { scale: .94, duration: OUT, ease: 'sine.inOut' }, t2)
+      .to(cnt, { v: 67, duration: OUT, ease: 'none', onUpdate: showCount }, t2);
+    // 3. Inspira: il cerchio riempie lo schermo (aspetta che font e ritratto siano pronti)
+    word(main, 'Inspira', '2 / 2', t3 - .3);
+    main.to('.loader__fill', { scale: () => coverScale(), duration: IN2, ease: 'power2.inOut' }, t3)
+      .to('.loader__ring', { scale: 1.3, opacity: 0, duration: IN2 * .6, ease: 'sine.in' }, t3)
+      .to(cnt, { v: 100, duration: IN2 * .8, ease: 'none', onUpdate: showCount }, t3)
+      .to(['.loader__top', '.loader__count', '.loader__phase', '.loader__skip'], { opacity: 0, y: -14, duration: .5, ease: 'power2.in', stagger: .04 }, t3 + IN2 - .7);
+    // 4. Espira: la pagina si apre e il nome si stringe con l'espirazione
+    word(main, 'Espira', null, t4 - .3);
+    main.to(wordEl, { opacity: 0, duration: .5 }, t4 + .9)
+      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.6, ease: 'power3.inOut' }, t4 + .3)
+      .call(runIntro, null, t4 + .35);
+    // se il caricamento non è finito, il respiro aspetta prima di riempire lo schermo
+    main.addPause(t3 - .35, () => { assets.then(() => main.resume()); });
+  };
+
+  // "Salta": entra subito
+  const skip = () => {
+    if (main) main.kill();
+    idle.kill();
+    stopAudio();
+    gsap.timeline({ onComplete: finish })
+      .to(['.loader__top', '.loader__count', '.loader__phase', '.loader__skip', '.loader__enter', '.loader__word', '.loader__ring'], { opacity: 0, duration: .3 }, 0)
+      .to('.loader__fill', { scale: coverScale(), duration: .7, ease: 'expo.inOut' }, 0)
+      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: .8, ease: 'expo.inOut' }, .5)
+      .call(runIntro, null, .6);
+  };
+
+  // il contatore conta il caricamento vero finché non si sceglie; poi segue il respiro
+  assets.then(() => { if (!main) { cnt.v = 0; showCount(); } });
+  $('[data-enter="sound"]').addEventListener('click', () => start(true), { once: true });
+  $('[data-enter="silent"]').addEventListener('click', () => start(false), { once: true });
+  $('.loader__skip').addEventListener('click', skip, { once: true });
+  gsap.to('.loader__enter', { autoAlpha: 1, y: 0, duration: .8, delay: .4, ease: 'expo.out' });
+  gsap.fromTo(wordEl, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .8, delay: .2, ease: 'power3.out' });
 
   const heroST = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
   gsap.to(wordA, { xPercent: -18, ease: 'none', scrollTrigger: heroST });
@@ -436,15 +456,13 @@
   gsap.to('.hero__figure', { yPercent: 8, scale: .94, ease: 'none', scrollTrigger: heroST });
   gsap.to(['.hero__top', '.hero__bottom', '.hero__scroll'], { opacity: 0, y: -30, ease: 'none', scrollTrigger: { ...heroST, end: '45% top' } });
 
-  // Desktop: clic su Dario per farlo scendere e leggere tutto il nome; un altro clic lo riporta su.
-  // Il clic conta solo sulla sagoma (pixel non trasparenti del ritratto).
+  // Desktop: Dario si prende e si trascina dove vuoi (con un po' d'inerzia); doppio clic per rimetterlo a posto.
+  // Si afferra solo sulla sagoma (pixel non trasparenti del ritratto).
   const heroFig = $('.hero__figure');
   const hint = $('.hero__hint');
   if (heroFig && hint) {
     const mmHero = gsap.matchMedia();
     mmHero.add('(min-width: 961px) and (hover: hover)', () => {
-      let down = false;
-      // mappa alfa del ritratto, per sapere se il puntatore è sulla persona
       let alpha = null, aw = 0, ah = 0;
       const buildAlpha = () => {
         try {
@@ -459,44 +477,90 @@
         const r = person.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return false;
         if (!alpha) return true;
-        const x = Math.floor((e.clientX - r.left) / r.width * aw), y = Math.floor((e.clientY - r.top) / r.height * ah);
+        const x = Math.min(aw - 1, Math.floor((e.clientX - r.left) / r.width * aw));
+        const y = Math.min(ah - 1, Math.floor((e.clientY - r.top) / r.height * ah));
         return alpha[(y * aw + x) * 4 + 3] > 40;
       };
-      const hx = gsap.quickTo(hint, 'x', { duration: .35, ease: 'power3' });
-      const hy = gsap.quickTo(hint, 'y', { duration: .35, ease: 'power3' });
-      const setHint = () => { hint.textContent = down ? 'Riportami su ↑' : 'Leggi il nome ↓'; };
-      setHint();
-      let over = false;
+
+      const hero = $('.hero');
+      const hx = gsap.quickTo(hint, 'x', { duration: .3, ease: 'power3' });
+      const hy = gsap.quickTo(hint, 'y', { duration: .3, ease: 'power3' });
+      let over = false, dragging = false, moved = false;
+      let sx = 0, sy = 0, ox = 0, oy = 0, lx = 0, ly = 0, lt = 0, vx = 0, vy = 0;
+      const label = () => { hint.textContent = dragging ? 'Lasciami dove vuoi' : (moved ? 'Doppio clic: torno a posto' : 'Trascinami ✥'); };
+      label();
+      const showHint = (on) => { if (on !== over) { over = on; gsap.to(hint, { autoAlpha: on ? 1 : 0, scale: on ? 1 : .6, duration: .3, ease: 'power3.out' }); } };
+      // limiti: Dario resta almeno in parte dentro la hero
+      const bounds = () => {
+        const h = hero.getBoundingClientRect(), f = heroFig.getBoundingClientRect();
+        return { minX: -h.width / 2, maxX: h.width / 2, minY: -f.height * .55, maxY: f.height * .7 };
+      };
+
+      const down = (e) => {
+        if (e.button !== 0 || !onPerson(e) || document.documentElement.classList.contains('is-loading')) return;
+        e.preventDefault();
+        dragging = true;
+        heroFig.setPointerCapture(e.pointerId);
+        sx = e.clientX; sy = e.clientY; lx = sx; ly = sy; lt = performance.now(); vx = vy = 0;
+        ox = gsap.getProperty(person, 'x'); oy = gsap.getProperty(person, 'y');
+        gsap.killTweensOf(person, 'x,y,rotation');
+        gsap.to(person, { scale: 1.03, duration: .3, ease: 'power3.out' });
+        heroFig.style.cursor = 'grabbing';
+        label();
+      };
       const move = (e) => {
         hx(e.clientX + 18); hy(e.clientY + 18);
-        const now = onPerson(e) && !document.documentElement.classList.contains('is-loading');
-        if (now !== over) {
-          over = now;
-          heroFig.style.cursor = now ? 'pointer' : '';
-          gsap.to(hint, { autoAlpha: now ? 1 : 0, scale: now ? 1 : .6, duration: .3, ease: 'power3.out' });
+        if (dragging) {
+          const now = performance.now(), dt = Math.max(1, now - lt);
+          vx = (e.clientX - lx) / dt * 1000; vy = (e.clientY - ly) / dt * 1000;
+          lx = e.clientX; ly = e.clientY; lt = now;
+          const b = bounds();
+          gsap.to(person, {
+            x: gsap.utils.clamp(b.minX, b.maxX, ox + e.clientX - sx),
+            y: gsap.utils.clamp(b.minY, b.maxY, oy + e.clientY - sy),
+            rotation: gsap.utils.clamp(-10, 10, vx * .006),
+            duration: .25, ease: 'power3.out', overwrite: 'auto'
+          });
+          if (Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 4) moved = true;
+          return;
         }
+        const on = onPerson(e) && !document.documentElement.classList.contains('is-loading');
+        heroFig.style.cursor = on ? 'grab' : '';
+        showHint(on);
       };
-      const toggle = (e) => {
+      const up = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { heroFig.releasePointerCapture(e.pointerId); } catch (err) { /* già rilasciato */ }
+        // inerzia: continua un po' nella direzione del lancio, poi si ferma
+        const b = bounds();
+        gsap.to(person, {
+          x: gsap.utils.clamp(b.minX, b.maxX, gsap.getProperty(person, 'x') + vx * .12),
+          y: gsap.utils.clamp(b.minY, b.maxY, gsap.getProperty(person, 'y') + vy * .12),
+          rotation: 0, scale: 1, duration: .9, ease: 'power3.out', overwrite: 'auto'
+        });
+        heroFig.style.cursor = 'grab';
+        label();
+      };
+      const reset = (e) => {
         if (!onPerson(e)) return;
-        down = !down;
-        // quanto scendere: la testa si ferma appena sotto la seconda riga del nome
-        const nameBottom = wordB.getBoundingClientRect().bottom;
-        const rest = person.getBoundingClientRect().top - (gsap.getProperty(person, 'y') || 0);
-        const target = down ? Math.max(0, nameBottom + 24 - rest) : 0;
-        gsap.to(person, { y: target, duration: down ? 1.1 : 1.3, ease: down ? 'expo.inOut' : 'elastic.out(1, .6)' });
-        gsap.fromTo(person, { rotation: 0 }, { rotation: down ? 3 : -3, duration: .25, yoyo: true, repeat: 1, ease: 'sine.inOut' });
-        setHint();
+        moved = false; label();
+        gsap.to(person, { x: 0, y: 0, rotation: 0, scale: 1, duration: 1.3, ease: 'elastic.out(1, .6)', overwrite: 'auto' });
       };
-      const leave = () => { over = false; heroFig.style.cursor = ''; gsap.to(hint, { autoAlpha: 0, duration: .2 }); };
-      const hero = $('.hero');
+      const leave = () => { if (!dragging) { showHint(false); heroFig.style.cursor = ''; } };
+
       heroFig.style.pointerEvents = 'auto';
-      hero.addEventListener('pointermove', move);
+      heroFig.style.touchAction = 'none';
+      heroFig.addEventListener('pointerdown', down);
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      heroFig.addEventListener('dblclick', reset);
       hero.addEventListener('pointerleave', leave);
-      heroFig.addEventListener('click', toggle);
       return () => {
-        hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', leave);
-        heroFig.removeEventListener('click', toggle); heroFig.style.pointerEvents = ''; heroFig.style.cursor = '';
-        gsap.set(person, { y: 0, rotation: 0 }); gsap.set(hint, { autoAlpha: 0 });
+        heroFig.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+        heroFig.removeEventListener('dblclick', reset); hero.removeEventListener('pointerleave', leave);
+        heroFig.style.pointerEvents = ''; heroFig.style.cursor = ''; heroFig.style.touchAction = '';
+        gsap.set(person, { x: 0, y: 0, rotation: 0 }); gsap.set(hint, { autoAlpha: 0 });
       };
     });
   }

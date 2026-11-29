@@ -77,14 +77,17 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .loader__breath { position: relative; width: min(46vw, 340px); aspect-ratio: 1; display: grid; place-items: center; }
 .loader__ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--line); }
 .loader__fill { position: absolute; inset: 0; border-radius: 50%; background: var(--ice); transform: scale(.18); }
-.loader__cue { position: relative; z-index: 1; height: 1.4em; width: 9em; text-align: center; color: #fff; mix-blend-mode: difference; }
-.loader__cue span { position: absolute; inset: 0; }
-.loader__out { opacity: 0; }
+.loader__word {
+  position: absolute; z-index: 1; margin: 0; white-space: nowrap; text-align: center; color: #fff; mix-blend-mode: difference;
+  font-size: clamp(44px, 6.4vw, 104px); line-height: 1; pointer-events: none;
+}
+.loader__phase { position: absolute; left: 50%; top: calc(50% + min(23vw, 170px) + 30px); transform: translateX(-50%); color: var(--muted); opacity: 0; visibility: hidden; }
 .loader__count {
   position: absolute; left: var(--gutter); bottom: 6px; margin: 0;
   font-size: clamp(88px, 15vw, 240px); line-height: .8; letter-spacing: -.06em; font-weight: 500; font-variant-numeric: tabular-nums;
 }
-.loader__note { position: absolute; right: var(--gutter); bottom: 22px; color: var(--muted); }
+.loader__skip { position: absolute; right: var(--gutter); bottom: 18px; padding: 8px 0; background: none; border: 0; color: var(--muted); cursor: pointer; opacity: 0; visibility: hidden; }
+.loader__skip:hover { color: var(--fg); }
 .loader__enter {
   position: absolute; left: 50%; top: calc(50% + min(23vw, 170px) + 34px); transform: translate(-50%, 16px);
   display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 32px);
