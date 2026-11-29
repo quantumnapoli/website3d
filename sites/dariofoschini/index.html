@@ -19,12 +19,16 @@
 </head>
 <body>
   <!-- CARICAMENTO: un respiro -->
-  <div class="loader" aria-hidden="true">
+  <div class="loader" role="dialog" aria-label="Caricamento">
     <div class="loader__top mono"><span>Dario Foschini</span><span>Respiro · Freddo · Mente</span></div>
     <div class="loader__breath">
       <span class="loader__ring"></span>
       <span class="loader__fill"></span>
       <p class="loader__cue mono"><span class="loader__in">Inspira</span><span class="loader__out">Espira</span></p>
+    </div>
+    <div class="loader__enter">
+      <button class="loader__btn" type="button" data-enter="sound"><i aria-hidden="true"></i>Entra con il suono</button>
+      <button class="loader__btn loader__btn--ghost" type="button" data-enter="silent">Entra in silenzio</button>
     </div>
     <p class="loader__count"><span data-count>000</span></p>
     <p class="loader__note mono">Napoli — Wim Hof Method</p>
@@ -78,6 +82,7 @@
         <a class="btn btn--light" href="#contatti"><span>Prenota una call</span><i aria-hidden="true">→</i></a>
       </div>
       <p class="hero__scroll mono" aria-hidden="true">Scorri <span></span></p>
+      <span class="hero__hint mono" aria-hidden="true">Leggi il nome ↓</span>
     </section>
 
     <!-- 2. INTRO: le parole si ricompongono (effetto 004) -->

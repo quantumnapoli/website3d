@@ -243,6 +243,25 @@
   const lettersB = splitLetters(wordB);
   const heroUi = ['.hero__top > *', '.hero__bottom > *', '.hero__scroll'];
 
+  // Il nome entra sempre per intero: la dimensione si calcola sulla larghezza reale di "FOSCHINI"
+  const heroTitle = $('.hero__title');
+  const fitHero = () => {
+    const probe = document.createElement('span');
+    probe.textContent = wordB.getAttribute('aria-label') || 'Foschini';
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;text-transform:uppercase;font-weight:500;letter-spacing:-.065em;font-size:100px;font-family:' + getComputedStyle(heroTitle).fontFamily;
+    document.body.appendChild(probe);
+    const w = probe.getBoundingClientRect().width;
+    probe.remove();
+    const gutter = parseFloat(getComputedStyle(wordB).paddingLeft) || 16;
+    const avail = heroTitle.clientWidth - gutter * 2 - 6; // piccolo margine per l'ultima lettera
+    const size = Math.min(360, Math.max(48, 100 * avail / w));
+    heroTitle.style.setProperty('--hero-size', size.toFixed(2) + 'px');
+  };
+  fitHero();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitHero);
+  let fitW = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth !== fitW) { fitW = window.innerWidth; fitHero(); } });
+
   // stato iniziale, prima che il caricamento si apra: niente lampi di contenuto
   gsap.set([wordA, wordB], { overflow: 'hidden', perspective: 900 });
   gsap.set([lettersA, lettersB], { yPercent: 115, rotationX: -88, transformOrigin: '50% 100% -0.3em', opacity: 0 });
@@ -257,7 +276,11 @@
     tl.to('.hero__light', { opacity: 1, duration: 2.4, ease: 'power2.out' }, 0)
       .to(lettersA, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.6, stagger: { each: .06, from: 'center' } }, .05)
       .to(lettersB, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.6, stagger: { each: .05, from: 'center' } }, .2)
-      .fromTo([wordA, wordB], { letterSpacing: '.12em' }, { letterSpacing: '-.065em', duration: 2.4, ease: 'expo.inOut' }, 0)
+      // spaziatura in px (GSAP leggeva "-.065em" come 0 e l'ultima lettera usciva dallo schermo)
+      .fromTo([wordA, wordB],
+        { letterSpacing: () => parseFloat(getComputedStyle(heroTitle).fontSize) * .12 + 'px' },
+        { letterSpacing: () => parseFloat(getComputedStyle(heroTitle).fontSize) * -.065 + 'px', duration: 2.4, ease: 'expo.inOut',
+          onComplete: () => gsap.set([wordA, wordB], { clearProps: 'letterSpacing' }) }, 0)
       .to('.hero__person', { opacity: 1, yPercent: 0, scale: 1, duration: 1.8 }, .7)
       .to(heroUi, { y: 0, opacity: 1, duration: 1.1, stagger: .07 }, 1.3);
     return tl;
@@ -282,25 +305,128 @@
   };
   gsap.ticker.add(counting);
   const ready = Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 6000))]);
+  // Audio del respiro, sintetizzato con Web Audio: forma e tempi esatti, sincronizzati col cerchio.
+  // I browser lo fanno partire solo dopo un gesto, quindi a fine caricamento si sceglie se entrare con il suono.
+  const INHALE = 2.5; // secondi di inspirazione, poi l'espirazione
+  const EXHALE = 3.6;
+  const playBreath = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const ac = new AC();
+    const t0 = ac.currentTime + .05;
+    const out = ac.createDynamicsCompressor();
+    out.threshold.value = -18; out.ratio.value = 3;
+    const master = ac.createGain();
+    master.gain.value = .9;
+    out.connect(master).connect(ac.destination);
+
+    // rumore "rosa" morbido come materia prima del respiro
+    const len = ac.sampleRate * 2;
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const d = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = .99765 * b0 + w * .099046; b1 = .963 * b1 + w * .2965164; b2 = .57 * b2 + w * 1.0526913;
+      d[i] = (b0 + b1 + b2 + w * .1848) * .2;
+    }
+    const noise = () => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; return s; };
+
+    // inspirazione dal naso: più brillante, sale e si ferma
+    const inSrc = noise();
+    const inHp = ac.createBiquadFilter(); inHp.type = 'highpass'; inHp.frequency.value = 500;
+    const inBp = ac.createBiquadFilter(); inBp.type = 'bandpass'; inBp.Q.value = .8;
+    inBp.frequency.setValueAtTime(1100, t0);
+    inBp.frequency.linearRampToValueAtTime(2300, t0 + INHALE);
+    const inG = ac.createGain();
+    inG.gain.setValueAtTime(0, t0);
+    inG.gain.linearRampToValueAtTime(.35, t0 + .5);
+    inG.gain.linearRampToValueAtTime(.6, t0 + INHALE * .8);
+    inG.gain.linearRampToValueAtTime(0, t0 + INHALE);
+    inSrc.connect(inHp).connect(inBp).connect(inG).connect(out);
+    inSrc.start(t0); inSrc.stop(t0 + INHALE + .1);
+
+    // espirazione dalla bocca: più calda, parte piena e si spegne lentamente
+    const e0 = t0 + INHALE + .15;
+    const exSrc = noise();
+    const exLp = ac.createBiquadFilter(); exLp.type = 'lowpass';
+    exLp.frequency.setValueAtTime(2200, e0);
+    exLp.frequency.exponentialRampToValueAtTime(700, e0 + EXHALE);
+    const exBp = ac.createBiquadFilter(); exBp.type = 'bandpass'; exBp.Q.value = .6; exBp.frequency.value = 850;
+    const exG = ac.createGain();
+    exG.gain.setValueAtTime(0, e0);
+    exG.gain.linearRampToValueAtTime(.85, e0 + .35);
+    exG.gain.exponentialRampToValueAtTime(.001, e0 + EXHALE);
+    exSrc.connect(exLp).connect(exBp).connect(exG).connect(out);
+    exSrc.start(e0); exSrc.stop(e0 + EXHALE + .1);
+
+    // accordo basso che si gonfia con l'inspirazione e sfuma con l'espirazione
+    const padG = ac.createGain();
+    const padLp = ac.createBiquadFilter(); padLp.type = 'lowpass'; padLp.frequency.value = 900;
+    padG.gain.setValueAtTime(0, t0);
+    padG.gain.linearRampToValueAtTime(.045, t0 + INHALE);
+    padG.gain.linearRampToValueAtTime(.03, e0 + 1);
+    padG.gain.exponentialRampToValueAtTime(.0005, e0 + EXHALE + 1.5);
+    padLp.connect(padG).connect(out);
+    [[110, 'sine', 1], [164.81, 'sine', .7], [220.5, 'triangle', .35], [329.6, 'sine', .18]].forEach(([f, type, v]) => {
+      const o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+      const g = ac.createGain(); g.gain.value = v;
+      o.connect(g).connect(padLp);
+      o.start(t0); o.stop(e0 + EXHALE + 1.6);
+    });
+    setTimeout(() => ac.close().catch(() => {}), (INHALE + EXHALE + 2.5) * 1000);
+  };
+
+  const finish = () => {
+    loader.remove();
+    document.documentElement.classList.remove('is-loading');
+    if (lenis) lenis.start();
+    ScrollTrigger.refresh();
+  };
+  const coverScale = () => Math.hypot(window.innerWidth, window.innerHeight) / ($('.loader__fill').offsetWidth || 1) * 1.1;
+  const hideLoaderUi = (tl) => tl.to(['.loader__top', '.loader__count', '.loader__note', '.loader__enter', '.loader__ring'], { opacity: 0, y: -16, duration: .5, ease: 'power2.in', stagger: .03 }, 0);
+
+  // Entrata in silenzio: rapida
+  const enterSilent = () => {
+    breathing.pause();
+    const tl = gsap.timeline({ onComplete: finish });
+    hideLoaderUi(tl);
+    tl.to('.loader__cue', { opacity: 0, duration: .3 }, 0)
+      .to('.loader__fill', { scale: coverScale(), duration: .9, ease: 'expo.inOut' }, .05)
+      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: .9, ease: 'expo.inOut' }, .7)
+      .add(playIntro(), .85);
+  };
+  // Entrata con il suono: con l'inspirazione il cerchio riempie lo schermo, con l'espirazione la pagina si apre
+  const enterSound = () => {
+    breathing.pause();
+    try { playBreath(); } catch (e) { /* senza audio si entra comunque */ }
+    gsap.set('.loader__out', { opacity: 0 });
+    gsap.set('.loader__in', { opacity: 1 });
+    const tl = gsap.timeline({ onComplete: finish });
+    hideLoaderUi(tl);
+    tl.to('.loader__fill', { scale: coverScale(), duration: INHALE, ease: 'sine.inOut' }, 0)
+      .to('.loader__in', { opacity: 0, duration: .3 }, INHALE - .35)
+      .to('.loader__out', { opacity: 1, duration: .3 }, INHALE - .1)
+      .to('.loader__cue', { opacity: 0, duration: .4 }, INHALE + .5)
+      .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.4, ease: 'power3.inOut' }, INHALE)
+      .add(playIntro(), INHALE + .1);
+  };
+
   ready.then(() => {
     prog.target = 1;
     gsap.delayedCall(.45, () => {
       gsap.ticker.remove(counting);
       countEl.textContent = '100';
-      breathing.pause();
-      const cover = Math.hypot(window.innerWidth, window.innerHeight) / ($('.loader__fill').offsetWidth || 1) * 1.1;
-      gsap.timeline({
-        onComplete: () => {
-          loader.remove();
-          document.documentElement.classList.remove('is-loading');
-          if (lenis) lenis.start();
-          ScrollTrigger.refresh();
-        }
-      })
-        .to(['.loader__top', '.loader__count', '.loader__note', '.loader__cue', '.loader__ring'], { opacity: 0, y: -16, duration: .5, ease: 'power2.in', stagger: .04 }, 0)
-        .to('.loader__fill', { scale: cover, duration: .9, ease: 'expo.inOut' }, .05)
-        .to(loader, { clipPath: 'inset(0% 0% 100% 0%)', duration: .9, ease: 'expo.inOut' }, .7)
-        .add(playIntro(), .85);
+      const enter = $('.loader__enter');
+      if (!enter) { enterSilent(); return; }
+      gsap.to(enter, { autoAlpha: 1, y: 0, duration: .8, ease: 'expo.out' });
+      const go = (withSound) => {
+        $$('button', enter).forEach((b) => { b.disabled = true; });
+        (withSound ? enterSound : enterSilent)();
+      };
+      $('[data-enter="sound"]', enter).addEventListener('click', () => go(true), { once: true });
+      $('[data-enter="silent"]', enter).addEventListener('click', () => go(false), { once: true });
+      $('[data-enter="sound"]', enter).focus({ preventScroll: true });
     });
   });
 
@@ -309,6 +435,71 @@
   gsap.to(wordB, { xPercent: 18, ease: 'none', scrollTrigger: heroST });
   gsap.to('.hero__figure', { yPercent: 8, scale: .94, ease: 'none', scrollTrigger: heroST });
   gsap.to(['.hero__top', '.hero__bottom', '.hero__scroll'], { opacity: 0, y: -30, ease: 'none', scrollTrigger: { ...heroST, end: '45% top' } });
+
+  // Desktop: clic su Dario per farlo scendere e leggere tutto il nome; un altro clic lo riporta su.
+  // Il clic conta solo sulla sagoma (pixel non trasparenti del ritratto).
+  const heroFig = $('.hero__figure');
+  const hint = $('.hero__hint');
+  if (heroFig && hint) {
+    const mmHero = gsap.matchMedia();
+    mmHero.add('(min-width: 961px) and (hover: hover)', () => {
+      let down = false;
+      // mappa alfa del ritratto, per sapere se il puntatore è sulla persona
+      let alpha = null, aw = 0, ah = 0;
+      const buildAlpha = () => {
+        try {
+          aw = 120; ah = Math.round(aw * person.naturalHeight / person.naturalWidth);
+          const c = document.createElement('canvas'); c.width = aw; c.height = ah;
+          const cx = c.getContext('2d'); cx.drawImage(person, 0, 0, aw, ah);
+          alpha = cx.getImageData(0, 0, aw, ah).data;
+        } catch (e) { alpha = null; }
+      };
+      if (person.complete) buildAlpha(); else person.addEventListener('load', buildAlpha, { once: true });
+      const onPerson = (e) => {
+        const r = person.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return false;
+        if (!alpha) return true;
+        const x = Math.floor((e.clientX - r.left) / r.width * aw), y = Math.floor((e.clientY - r.top) / r.height * ah);
+        return alpha[(y * aw + x) * 4 + 3] > 40;
+      };
+      const hx = gsap.quickTo(hint, 'x', { duration: .35, ease: 'power3' });
+      const hy = gsap.quickTo(hint, 'y', { duration: .35, ease: 'power3' });
+      const setHint = () => { hint.textContent = down ? 'Riportami su ↑' : 'Leggi il nome ↓'; };
+      setHint();
+      let over = false;
+      const move = (e) => {
+        hx(e.clientX + 18); hy(e.clientY + 18);
+        const now = onPerson(e) && !document.documentElement.classList.contains('is-loading');
+        if (now !== over) {
+          over = now;
+          heroFig.style.cursor = now ? 'pointer' : '';
+          gsap.to(hint, { autoAlpha: now ? 1 : 0, scale: now ? 1 : .6, duration: .3, ease: 'power3.out' });
+        }
+      };
+      const toggle = (e) => {
+        if (!onPerson(e)) return;
+        down = !down;
+        // quanto scendere: la testa si ferma appena sotto la seconda riga del nome
+        const nameBottom = wordB.getBoundingClientRect().bottom;
+        const rest = person.getBoundingClientRect().top - (gsap.getProperty(person, 'y') || 0);
+        const target = down ? Math.max(0, nameBottom + 24 - rest) : 0;
+        gsap.to(person, { y: target, duration: down ? 1.1 : 1.3, ease: down ? 'expo.inOut' : 'elastic.out(1, .6)' });
+        gsap.fromTo(person, { rotation: 0 }, { rotation: down ? 3 : -3, duration: .25, yoyo: true, repeat: 1, ease: 'sine.inOut' });
+        setHint();
+      };
+      const leave = () => { over = false; heroFig.style.cursor = ''; gsap.to(hint, { autoAlpha: 0, duration: .2 }); };
+      const hero = $('.hero');
+      heroFig.style.pointerEvents = 'auto';
+      hero.addEventListener('pointermove', move);
+      hero.addEventListener('pointerleave', leave);
+      heroFig.addEventListener('click', toggle);
+      return () => {
+        hero.removeEventListener('pointermove', move); hero.removeEventListener('pointerleave', leave);
+        heroFig.removeEventListener('click', toggle); heroFig.style.pointerEvents = ''; heroFig.style.cursor = '';
+        gsap.set(person, { y: 0, rotation: 0 }); gsap.set(hint, { autoAlpha: 0 });
+      };
+    });
+  }
 
   // Brina che sale come respiro nel freddo
   const cvs = $('.hero__frost');
