@@ -2,6 +2,16 @@
   publish = "."
   command = ""
 
+[functions]
+  directory = "netlify/functions"
+
+# i sorgenti delle funzioni non vanno serviti come file statici
+[[redirects]]
+  from = "/netlify/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
 [[headers]]
   for = "/vendor/*"
   [headers.values]

@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dario Foschini — Respiro, freddo, mente</title>
-  <meta name="description" content="Dario Foschini, istruttore certificato Wim Hof Method a Napoli. Formazione aziendale, coaching e percorsi individuali su respirazione, esposizione al freddo e mindset.">
+  <meta name="description" content="Dario Foschini, Advanced Instructor del Wim Hof Method a Napoli. Formazione aziendale, coaching e percorsi individuali su respirazione, esposizione al freddo e mindset.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0a1820">
   <meta property="og:title" content="Dario Foschini — Respiro, freddo, mente">
-  <meta property="og:description" content="Istruttore certificato Wim Hof Method. Formazione aziendale, coaching, percorsi individuali.">
+  <meta property="og:description" content="Advanced Instructor Wim Hof Method. Formazione aziendale, coaching, percorsi individuali.">
   <meta property="og:image" content="media/dario-ritratto.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -27,7 +27,18 @@
       <a href="#chi-sono">Chi sono</a>
       <a class="nav__cta" href="#contatti">Contatti</a>
     </nav>
+    <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Apri il menu"><span></span><span></span></button>
   </header>
+  <div class="menu" id="menu" hidden>
+    <nav class="menu__list" aria-label="Menu">
+      <a href="#metodo"><small>01</small>Il metodo</a>
+      <a href="#freddo"><small>02</small>Il freddo</a>
+      <a href="#servizi"><small>03</small>Servizi</a>
+      <a href="#chi-sono"><small>04</small>Chi sono</a>
+      <a href="#contatti"><small>05</small>Contatti</a>
+    </nav>
+    <p class="menu__foot"><a href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener">Instagram</a> · <a href="https://www.linkedin.com/in/dariofoschini/" target="_blank" rel="noopener">LinkedIn</a></p>
+  </div>
 
   <main id="top">
     <!-- HERO -->
@@ -46,12 +57,12 @@
       </div>
 
       <figure class="hero__figure">
-        <img class="hero__person" src="media/dario-hero.webp" width="978" height="1491" alt="Dario Foschini, coach, formatore e istruttore Wim Hof Method" fetchpriority="high">
+        <img class="hero__person" src="media/dario-hero.webp" width="978" height="1491" alt="Dario Foschini, coach, formatore e Advanced Instructor del Wim Hof Method" fetchpriority="high">
       </figure>
 
       <div class="hero__float hero__float--badge" aria-hidden="true">
         <span class="hero__dot"></span>
-        <span><strong>Istruttore certificato</strong><br>Wim Hof Method</span>
+        <span><strong>Advanced Instructor</strong><br>Wim Hof Method · <span class="stars">★★★★★</span> 154 recensioni</span>
       </div>
       <figure class="hero__float hero__float--polaroid">
         <img src="media/dario-wim-hof.jpg" width="360" height="203" alt="Dario Foschini con Wim Hof">
@@ -124,6 +135,22 @@
       </div>
     </section>
 
+    <!-- MANIFESTO: frasi che si alternano parola per parola -->
+    <section class="manifesto" aria-label="La mia storia">
+      <div class="manifesto__pin">
+        <p class="eyebrow manifesto__label">La mia storia</p>
+        <div class="manifesto__text">
+          <p class="manifesto__p">Da buon napoletano, <em>odiavo il freddo.</em></p>
+          <p class="manifesto__p">Nel 2018 ho incontrato il metodo Wim Hof. È diventato la pratica della mia vita.</p>
+          <p class="manifesto__p">Il respiro mi ha guidato. Il freddo mi ha dato <em>il coraggio.</em></p>
+        </div>
+        <figure class="manifesto__media">
+          <img src="media/mano-ghiaccio.webp" width="900" height="1125" alt="Una mano con un bracciale di perline entra in una vasca di acqua e ghiaccio" loading="lazy" decoding="async">
+        </figure>
+        <div class="manifesto__dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+    </section>
+
     <!-- SERVIZI -->
     <section class="services" id="servizi">
       <div class="wrap">
@@ -134,7 +161,7 @@
             <div class="card__img"><img src="media/aziende.webp" width="1400" height="930" alt="Un team in una sala riunioni luminosa fa un esercizio di respirazione guidata" loading="lazy" decoding="async"></div>
             <span class="card__tag">Per le aziende</span>
             <h3>Formazione aziendale</h3>
-            <p>Workshop e percorsi per team e manager su gestione dello stress, energia e concentrazione. In sede o online, dal singolo incontro al programma su più settimane.</p>
+            <p>Sono ingegnere e manager: guido team europei in contesti ad altissimo stress. Porto in azienda workshop e percorsi su gestione dello stress, energia e concentrazione.</p>
             <ul>
               <li>Gestione dello stress e prevenzione del burnout</li>
               <li>Focus e lucidità nelle decisioni</li>
@@ -170,12 +197,10 @@
       </div>
     </section>
 
-    <!-- QUOTE / MARQUEE -->
+    <!-- DOPPIA FASCIA: due righe che scorrono in direzioni opposte -->
     <section class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>respira</span><span>·</span><span>senti il freddo</span><span>·</span><span>allena la mente</span><span>·</span>
-        <span>respira</span><span>·</span><span>senti il freddo</span><span>·</span><span>allena la mente</span><span>·</span>
-      </div>
+      <div class="marquee__row marquee__row--a"><p><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i></p></div>
+      <div class="marquee__row marquee__row--b"><p><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i><span>respira</span><i></i><span class="it">senti il freddo</span><i></i><span>allena la mente</span><i></i></p></div>
     </section>
 
     <!-- CHI SONO -->
@@ -189,14 +214,73 @@
         <div class="about__text">
           <p class="eyebrow" data-reveal>Chi sono</p>
           <h2 class="section-title" data-reveal>Ciao, sono Dario.</h2>
-          <p data-reveal>Sono istruttore certificato del Wim Hof Method e coach di respirazione e mindfulness. Porto il metodo a Napoli e nelle aziende, adattandolo a chi ho davanti.</p>
-          <p data-reveal>Nel mio lavoro unisco il Wim Hof Method ad altre pratiche di respirazione per lo sport e alla meditazione: strumenti semplici, concreti, che chiunque può allenare.</p>
-          <p class="todo" data-reveal>[Da completare con Dario: la sua storia, il livello di certificazione, le altre qualifiche e le collaborazioni da citare.]</p>
+          <p data-reveal>Sono un ingegnere e un manager che usa il coaching e la comunicazione per guidare team europei verso obiettivi personali e aziendali, in ambienti con un livello di stress elevatissimo.</p>
+          <p data-reveal>Quando ho incontrato il metodo Wim Hof, nel 2018, ne ho percepito subito la potenza. Dopo tre anni di respirazione, docce fredde, laghi ghiacciati e trekking nella neve a −15 °C, ne sono diventato istruttore. Oggi sono <strong>Advanced Instructor</strong>.</p>
+          <p data-reveal>Il mio approccio è concreto, semplice e integrato: sono anche istruttore avanzato di Oxygen Advantage, il metodo di respirazione per la performance sportiva, e pratico meditazione Vipassana. Lavoro in workshop di gruppo e sessioni individuali, con privati e aziende.</p>
+          <p class="about__motto" data-reveal>“Ama, e fa ciò che vuoi.”</p>
           <ul class="badges" data-reveal>
-            <li>Istruttore certificato Wim Hof Method</li>
-            <li>Coach di respirazione e mindfulness</li>
-            <li>Life &amp; performance coach</li>
+            <li>Advanced Instructor Wim Hof Method</li>
+            <li>Istruttore avanzato Oxygen Advantage</li>
+            <li>Coach</li>
+            <li>Meditazione e Mindfulness</li>
+            <li>Ingegnere e manager</li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- DICONO DI ME -->
+    <section class="voices" aria-labelledby="voices-title">
+      <div class="wrap">
+        <div class="voices__head">
+          <div>
+            <p class="eyebrow" data-reveal>Dicono di me</p>
+            <h2 class="section-title" id="voices-title" data-reveal>Persone vere, respiri veri.</h2>
+          </div>
+          <a class="voices__score" href="https://activities.wimhofmethod.com/instructors/dariofoschini" target="_blank" rel="noopener" data-reveal>
+            <span class="voices__n">5,0</span>
+            <span><span class="stars">★★★★★</span><br>154 recensioni sul sito ufficiale Wim Hof Method</span>
+          </a>
+        </div>
+        <div class="voices__track">
+          <blockquote class="voice">
+            <p>“Non mi sono mai sentito così forte in vita mia!!!”</p>
+            <footer><strong>Christophe Catrin</strong><span>CEO, imprenditore ed ex pugile professionista</span></footer>
+          </blockquote>
+          <blockquote class="voice">
+            <p>“Competente, empatico, capace di trasmettere le informazioni con semplicità e precisione, e di ascoltare senza giudicare. Lo consiglio ad occhi chiusi!”</p>
+            <footer><strong>Francesca Rossi</strong><span>Parent coach</span></footer>
+          </blockquote>
+          <blockquote class="voice">
+            <p>“Mi sono sentita compresa ed accompagnata nell'attraversare i diversi stati d'animo e le emozioni che il metodo Wim Hof mi ha suscitato. Una guida eccezionale!”</p>
+            <footer><strong>Martina De Luca</strong><span>Psicologa e psicoterapeuta</span></footer>
+          </blockquote>
+          <blockquote class="voice">
+            <p>“Dario è una GUIDA nel senso più profondo della parola. Attraverso la sua paziente e precisa presenza rende le pratiche di respirazione e di esposizione al freddo un connubio unico.”</p>
+            <footer><strong>Antonio De Matteis</strong><span>Personal trainer, coach ed ex calciatore professionista</span></footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTAGRAM -->
+    <section class="insta" id="instagram" aria-labelledby="insta-title">
+      <div class="wrap">
+        <div class="insta__head">
+          <div>
+            <p class="eyebrow" data-reveal>Instagram</p>
+            <h2 class="section-title" id="insta-title" data-reveal>Respiro e freddo,<br>ogni giorno.</h2>
+          </div>
+          <a class="btn btn--ghost" href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener" data-reveal>Segui @dario.foschini</a>
+        </div>
+        <!-- Il feed si carica dalla funzione /api/instagram; senza token resta questa griglia -->
+        <div class="insta__grid" data-insta>
+          <a class="insta__item" href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener"><img src="media/gruppo-cascata.webp" alt="Bagno di gruppo nell'acqua fredda ai piedi di una cascata" loading="lazy" decoding="async"></a>
+          <a class="insta__item" href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener"><img src="media/dario-wim-hof.jpg" alt="Dario Foschini con Wim Hof" loading="lazy" decoding="async"></a>
+          <a class="insta__item" href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener"><img src="media/dario-ritratto.jpg" alt="Dario Foschini, Advanced Instructor del Wim Hof Method" loading="lazy" decoding="async"></a>
+          <a class="insta__item" href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener"><img src="media/mano-ghiaccio.webp" alt="Una mano entra nell'acqua ghiacciata" loading="lazy" decoding="async"></a>
+          <a class="insta__item" href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener"><img src="media/breath.webp" alt="Il respiro che diventa vapore nel freddo" loading="lazy" decoding="async"></a>
+          <a class="insta__item" href="https://www.instagram.com/dario.foschini/" target="_blank" rel="noopener"><img src="media/gruppo.webp" alt="Sessione di respirazione di gruppo all'alba sul mare" loading="lazy" decoding="async"></a>
         </div>
       </div>
     </section>
@@ -220,7 +304,10 @@
       <div class="contact__breath" aria-hidden="true"><span></span></div>
       <div class="wrap contact__inner">
         <p class="eyebrow" data-reveal>Contatti</p>
-        <h2 class="contact__title" data-reveal>Fai il primo respiro.</h2>
+        <div class="spot" data-reveal>
+          <h2 class="contact__title">Fai il primo respiro.</h2>
+          <p class="contact__title spot__dup" aria-hidden="true">Fai il primo respiro.</p>
+        </div>
         <p class="contact__lead" data-reveal>Scrivimi per una call conoscitiva, una proposta per la tua azienda o le date dei prossimi workshop.</p>
         <div class="contact__links" data-reveal>
           <a class="btn btn--primary" href="https://www.linkedin.com/in/dariofoschini/" target="_blank" rel="noopener">Scrivimi su LinkedIn</a>
