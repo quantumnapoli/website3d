@@ -1,7 +1,9 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
-import { initMotion, gsap, ScrollTrigger, prefersReducedMotion } from '@lab/kit/motion';
+import { initMotion, gsap, ScrollTrigger } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
+import { SplitText } from 'gsap/SplitText';
 import { BEATS } from './data';
 
 // soglie dei 6 beat sul progresso del pin (allineate ai 3 clip MAGI-2 da 5 s: A 0–.33, B .33–.66, C .66–1)
@@ -25,6 +27,12 @@ export default function Hero() {
     const stage = q('.hero__stage')[0] as HTMLElement;
     const fin = q('.hero__final')[0] as HTMLElement;
     const scrollHint = q('.hero__scroll')[0] as HTMLElement;
+    const scrollIn = q('.hero__scroll-in')[0] as HTMLElement;
+    const logo = q('.hero__logo')[0] as HTMLElement;
+    const h1 = q('h1')[0] as HTMLElement;
+    const sub = q('.hero__sub')[0] as HTMLElement;
+    const hud = q('.hero__hud')[0] as HTMLElement;
+    const cgi = q('.hero__cgi')[0] as HTMLElement;
     let current = -1;
 
     const show = (i: number) => {
@@ -55,6 +63,7 @@ export default function Hero() {
       tc.textContent = `BEAT ${String(Math.max(1, b + 1)).padStart(2, '0')}/06 · ${s.toFixed(1).padStart(4, '0')}s / ${DUR}s`;
     };
 
+    gsap.registerPlugin(SplitText);
     const mm = gsap.matchMedia();
     mm.add({ reduce: '(prefers-reduced-motion: reduce)', ok: '(prefers-reduced-motion: no-preference)' }, (c) => {
       if (c.conditions?.reduce) {
@@ -66,6 +75,40 @@ export default function Hero() {
         return;
       }
       update(0);
+
+      // ——— INGRESSO (parte da onReveal, a iride del loading aperta) ———
+      // Il linguaggio è quello del loading: il tempo che torna al presente. Il titolo si compone dal centro verso
+      // l'esterno (come l'iride si apre), il logo si «sviluppa» a tendina, il sottotitolo si apre dal centro, la
+      // scena si assesta (push-in) e passa dalla seppia al colore. Solo transform / opacity / clip-path / filter.
+      let split: SplitText | null = null;
+      let ent: gsap.core.Timeline | null = null;
+      let cancelled = false;
+      const SEPIA = '#8a6a49';
+      const prep = () => {
+        if (split || cancelled) return;
+        split = SplitText.create(h1, { type: 'chars,words', charsClass: 'ch', wordsClass: 'wd' });
+        const chars = split.chars as HTMLElement[];
+        const finals = chars.map((c) => getComputedStyle(c).color);
+        gsap.set(chars, { autoAlpha: 0, yPercent: 32, color: SEPIA });
+        gsap.set(h1, { autoAlpha: 1 });
+        gsap.set(stage, { scale: 1.1, transformOrigin: '50% 50%', filter: 'sepia(.9) brightness(.55) saturate(.8)' });
+        gsap.set(logo, { clipPath: 'inset(0 0 100% 0)', y: 12 });
+        gsap.set(sub, { clipPath: 'inset(0 50% 0 50%)', autoAlpha: 0 });
+        gsap.set(scrollIn, { autoAlpha: 0, y: 10 });
+        gsap.set([hud, cgi], { autoAlpha: 0, y: 12 });
+        ent = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+        ent.to(stage, { scale: 1, filter: 'sepia(0) brightness(1) saturate(1)', duration: 1.9, ease: 'power2.out', clearProps: 'transform,filter' }, 0)
+          .to(logo, { clipPath: 'inset(0 0 0% 0)', y: 0, duration: 0.95, ease: 'power3.inOut', clearProps: 'clipPath,transform' }, 0.05)
+          .to(chars, { autoAlpha: 1, yPercent: 0, duration: 0.9, stagger: { amount: 0.85, from: 'center' }, clearProps: 'yPercent,transform' }, 0.12)
+          .to(chars, { color: (i: number) => finals[i], duration: 1.1, ease: 'power1.inOut', stagger: { amount: 0.85, from: 'center' }, clearProps: 'color' }, 0.3)
+          .to(sub, { clipPath: 'inset(0 0% 0 0%)', autoAlpha: 1, duration: 0.9, ease: 'power3.inOut', clearProps: 'clipPath' }, 1.0)
+          .to(scrollIn, { autoAlpha: 1, y: 0, duration: 0.8, clearProps: 'transform' }, 1.35)
+          .to([hud, cgi], { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12, clearProps: 'transform' }, 1.2);
+      };
+      gsap.set(h1, { autoAlpha: 0 }); // finché i font non sono pronti il titolo non si vede (l'overlay lo copre comunque)
+      document.fonts.ready.then(prep);
+      const offReveal = onReveal(() => { prep(); ent?.play(); });
+
       // un trigger "fantasma" fa avanzare i fotogrammi anche oltre l'inizio per il test di scroll
       ScrollTrigger.create({
         trigger: el,
@@ -78,6 +121,7 @@ export default function Hero() {
         onUpdate: (self) => update(self.progress),
         onRefresh: (self) => update(self.progress),
       });
+      return () => { cancelled = true; offReveal(); ent?.kill(); split?.revert(); };
     });
     return () => mm.revert();
   }, []);
@@ -125,7 +169,7 @@ export default function Hero() {
         ))}
       </div>
 
-      <div className="hero__scroll" aria-hidden="true">Scorri nel tempo</div>
+      <div className="hero__scroll" aria-hidden="true"><span className="hero__scroll-in">Scorri nel tempo</span></div>
       <p className="hero__cgi cgi-note">CGI · rappresentazione generata con AI</p>
       <div className="hero__hud" aria-hidden="true">
         <div className="hero__track">

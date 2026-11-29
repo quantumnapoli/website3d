@@ -46,3 +46,30 @@ sue parole quando citato tra «», altrimenti parafrasi fedele. Nessun superlati
 ## 7. Riferimenti (ispirazione, non copia)
 Documentari naturalistici (macro con luce radente d'alba), erbari botanici, tavole di tostatura industriale; nel web:
 siti editoriali «scroll-film» premiati per il ritmo narrativo — nessun layout o animazione ripresi.
+
+## 8. Loading e ingresso
+**Idea.** Il sito racconta «dalla natura all'espresso»: il loading è l'inizio di quel viaggio, la pianta stessa che nasce. Sul fondo
+verde notte (`--leaf-900`) un **seme** di caffè a terra mette radici, lo **stelo** si disegna verso l'alto, le **foglie opposte** si aprono a
+coppie (come nella *Coffea*) e le **drupe** compaiono e maturano **dal verde all'ocra al rosso** mentre avanza il progresso reale
+(font + poster della hero). Una didascalia da erbario in corsivo Fraunces cambia con l'avanzamento: *il seme → il germoglio → le foglie →
+la drupa, ancora verde → la drupa matura*, con il contatore in Instrument Sans `wdth 75`. Tutta la grafica è SVG inline pilotato da `--pre` in
+CSS (nessuna immagine, nessuna richiesta di rete aggiuntiva); la luce d'alba ocra dietro la pianta cresce con `--pre`.
+
+**Uscita — famiglia «forma di seme/foglia».** La ciliegia matura cresce e si fa **seme** (profilo ellittico stretto e alto con la fessura
+centrale che si disegna); a quel punto la hero, sotto, viene tagliata da un `clip-path: ellipse()` con la stessa forma e centro, e **l'apertura si allarga**
+(prima in verticale, poi in orizzontale) fino a coprire tutto lo schermo, con un filo ocra sul bordo. È l'unica meccanica del loading che
+tocca la hero: nessun pannello, nessun sipario. Richiama la maschera ellittica «che cresce» del sito senza ripetere il seme del finale (`inset` arrotondato).
+Durata uscita ≈ 1,7 s; `pre.reveal()` a 0,66 s (l'ingresso parte mentre l'apertura sta crescendo).
+
+**Ingresso nella hero** (≈ 2,4 s, parte da `onReveal`):
+- la scena si assesta: il fotogramma arretra da scala 1,12 a 1 (camera che si ritira);
+- il titolo «Dalla natura all'espresso» **cresce lettera per lettera** dalla linea di base, come germogli (scaleY + yPercent + lieve rotazione, stagger 34 ms);
+- il kicker «BrasCafè · Napoli · dal 1936» si scrive con un'apertura a clip; le **note botaniche** («Coffea arabica», «Coffea canephora · Robusta», le stesse del sito) si annotano con una linea di richiamo che si traccia e il testo che appare;
+- **la barra a tappe si disegna**: il filo del sentiero si traccia da sinistra, le sei tappe sbocciano una dopo l'altra (su mobile: chip di tappa e azioni entrano dall'alto).
+Gli stati iniziali sono impostati con GSAP (solo senza `prefers-reduced-motion` e senza `#ancora`): senza JavaScript la hero è leggibile subito.
+
+**Tempi.** `min` 1500 ms; con rete veloce `done` a ≈ 3,6–3,9 s. Con `prefers-reduced-motion` o deep link: solo dissolvenza (0,4 / 0,2 s), nessuna trasformazione.
+
+**Perché è di BrasCafè.** Palette (verde notte, salvia, ocra, ciliegia dal logo), Fraunces SOFT + corsivo botanico, il movimento «organico, lento-medio» del design system
+(`sine.inOut`, `power2/3`), la forma-foglia e la maschera ellittica del sito; ciò che compare (pianta, drupa, Coffea) è la filiera generale dei beat, non una dichiarazione di piantagioni proprie.
+Il «dal 1936» è un dato verificato (RESEARCH.md). Vincolo di prestazioni: si animano solo `transform`, `opacity` e `clip-path` (più proprietà di sola pittura come `stroke-dashoffset` e il colore).

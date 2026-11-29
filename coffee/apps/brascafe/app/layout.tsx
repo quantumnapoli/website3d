@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Fraunces, Instrument_Sans } from 'next/font/google';
 import '../styles/globals.css';
+import Loader from '@/components/Loader';
 
 const fraunces = Fraunces({ subsets: ['latin', 'latin-ext'], axes: ['SOFT', 'WONK', 'opsz'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 const instrument = Instrument_Sans({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-sans', display: 'swap' });
@@ -27,8 +28,12 @@ export const viewport: Viewport = { themeColor: '#1d2a20', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${fraunces.variable} ${instrument.variable}`}>
-      <body>{children}</body>
+    <html lang="it" className={`${fraunces.variable} ${instrument.variable}`} data-intro="loading" suppressHydrationWarning>
+      <body>
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        <Loader />
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Barlow } from 'next/font/google';
 import './globals.css';
+import Loader from '@/components/Loader';
 
 const serif = Instrument_Serif({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], variable: '--font-serif', display: 'swap' });
 const sans = Barlow({ weight: ['400', '500'], subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -29,8 +30,12 @@ export const viewport: Viewport = { themeColor: '#f3f1ec', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${serif.variable} ${sans.variable}`}>
-      <body>{children}</body>
+    <html lang="it" className={`${serif.variable} ${sans.variable}`} data-intro="loading" suppressHydrationWarning>
+      <body>
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        <Loader />
+        {children}
+      </body>
     </html>
   );
 }

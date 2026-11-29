@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { LAB, OFFICIAL, SHOP } from '@/lib/data';
 
 const LINKS = [
@@ -22,6 +23,7 @@ export default function Nav() {
   const btn = useRef<HTMLButtonElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLElement>(null);
+  const pill = useRef<HTMLElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
 
   // ticker: scorre sempre, accelera e inverte con la velocità dello scroll
@@ -33,6 +35,25 @@ export default function Nav() {
     const ro = new ResizeObserver(() => { halfW = t.scrollWidth / 2; });
     ro.observe(t);
     let x = 0, boost = 0, dir = 1, raf = 0, visible = true;
+
+    // ingresso: dopo il loading la pillola sale da sotto e il ticker parte a razzo, poi rallenta (solo transform/opacity)
+    let offReveal = () => {};
+    const introCtx = gsap.context(() => {
+      const p = pill.current;
+      if (!p || reduce || location.hash) return;
+      const kids = [...p.children];
+      gsap.set(p, { y: 130, autoAlpha: 0 });
+      gsap.set(kids, { y: 26, autoAlpha: 0 });
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'expo.out' },
+        onComplete: () => { gsap.set([p, ...kids], { clearProps: 'all' }); },
+      });
+      tl.to(p, { y: 0, autoAlpha: 1, duration: 0.95 }, 0.45)
+        .to(kids, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 0.62)
+        .add(() => { boost = 16; }, 0.7);
+      offReveal = onReveal(() => tl.play());
+    });
     let st: ScrollTrigger | null = null;
     const timer = window.setTimeout(() => { st = ScrollTrigger.create({
       start: 0, end: 'max',
@@ -55,7 +76,7 @@ export default function Nav() {
     raf = requestAnimationFrame(loop);
     const onVis = () => { visible = !document.hidden; };
     document.addEventListener('visibilitychange', onVis);
-    return () => { clearTimeout(timer); cancelAnimationFrame(raf); ro.disconnect(); st?.kill(); document.removeEventListener('visibilitychange', onVis); };
+    return () => { clearTimeout(timer); offReveal(); introCtx.revert(); cancelAnimationFrame(raf); ro.disconnect(); st?.kill(); document.removeEventListener('visibilitychange', onVis); };
   }, []);
 
   // menu a tutto schermo: wipe diagonale a colore pieno
@@ -110,7 +131,7 @@ export default function Nav() {
       <a className="skip" href="#napoli">Salta al contenuto</a>
       {/* header = landmark «banner» per i lettori di schermo; la pillola è fixed, il layout non cambia */}
       <header>
-      <nav className="pill" aria-label="Navigazione principale">
+      <nav className="pill" ref={pill} aria-label="Navigazione principale">
         <a className="pill__logo" href="#top" onClick={(e) => go(e, '#top')} aria-label="Caffè Moreno — torna all’inizio">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-moreno.webp" width={640} height={236} alt="" />

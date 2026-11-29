@@ -1,19 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { scrollToTarget } from '@lab/kit/motion';
-import { ROOMS, SHOP, LAB } from '@/lib/data';
-
-// Pianta della galleria: rettangoli delle sale (viewBox 0 0 120 80)
-const PLAN: Record<string, [number, number, number, number]> = {
-  ingresso: [0, 42, 40, 38],
-  manifesto: [0, 0, 40, 40],
-  maestri: [42, 0, 78, 22],
-  materia: [42, 24, 36, 26],
-  collezione: [80, 24, 40, 26],
-  family: [42, 52, 36, 28],
-  visita: [80, 52, 22, 28],
-  uscita: [104, 52, 16, 28],
-};
+import { ROOMS, PLAN, SHOP, LAB } from '@/lib/data';
 
 function go(id: string) {
   const el = document.getElementById(id);

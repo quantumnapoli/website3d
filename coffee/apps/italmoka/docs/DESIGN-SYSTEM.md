@@ -64,3 +64,18 @@ Ancore ai 7 capitoli via menu, `scrollToTarget` (Lenis su desktop). Skip-link. L
 Sequenza verticale 9:16 dedicata (720×1280, 10 fps); beat più alti per non coprire il soggetto; capitolo legna non pinnato con
 torcia guidata dallo scroll; tostatura con fascia ridotta; tab delle miscele come pill scrollabili; formati in carosello
 `scroll-snap`; CTA finali a griglia 1+2; target ≥ 44–48px; reduced-motion: niente pin, sequenza ferma sull'ultimo fotogramma.
+
+## Token di movimento del loading e dell'ingresso
+| Token | Valore | Uso |
+|---|---|---|
+| Miccia | progresso reale `--pre` → `scaleX` della linea, `translate3d` della testa | loading |
+| Accensione lettera | `--lit = clamp(0, (pre − a) × 12, 1)`, `--heat = clamp(0, 1 − (pre − a) × 3,2, 1)`; dissolvenza incrociata brace (`--fiamma`) → avorio | wordmark |
+| Braci del loading | 14 (9 mobile), salita 3–4,8 s lineare, `opacity` 0→1→0 | loading |
+| Inondazione | gradiente radiale avorio→`--fiamma`→`--brace-2`→`--brace`→trasparente, 200vmax; `scale` 0,05→1,25 `power3.in` 0,9 s | uscita |
+| Dissolvenza | ritiro `scale` →0,5 `power2.out` 0,75 s + `opacity` →0 0,7 s `power1.inOut` | uscita |
+| Accensione titolo | per parola: da `#ff6a1a` + alone 90px a colore finale, 1,7 s `power2.out`, sfasamento 0,2 s da sinistra a destra; `y` 36→0 1,2 s `expo.out` | ingresso |
+| Calore | `.hero__heat` radiale, `opacity` 0→1→0 e `scale` 0,6→1,5 | ingresso |
+| Braci hero | `lab:reveal` → velocità ×(1+3,2) con decadimento 0,007/frame | ingresso |
+| Assestamento | `.hero__stage` `scale` 1,14→1, 2,2 s `power3.out` | ingresso |
+| Menu-fiamma | `back.out(1,8)`, colore `#5a4636`→`--fiamma`→`--oro`, alone `.nav__halo` | ingresso |
+Regola: solo `transform`, `opacity`, colore/text-shadow; mai layout (CLS).

@@ -108,7 +108,7 @@ em { font-style: italic; }
 .trail { flex: 1; position: relative; max-width: 760px; margin: 0 auto; }
 .trail ol { position: relative; display: flex; justify-content: space-between; }
 .trail-line { position: absolute; left: 6px; right: 6px; top: 50%; height: 1px; margin-top: -9px; background: currentColor; opacity: 1; }
-.trail-line::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0.25; }
+.trail-line::before { content: ''; position: absolute; inset: 0; background: currentColor; opacity: 0.25; transform-origin: 0 50%; transform: scaleX(var(--draw, 1)); }
 .trail-line { background: none; }
 .trail-line span { position: absolute; inset: -0.5px 0; background: var(--ochre); transform-origin: left; transform: scaleX(var(--fill, 0)); height: 2px; }
 .trail li a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; padding: 8px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -590,3 +590,59 @@ em { font-style: italic; }
   .shift-nature, .shift-copy-a, .seam { display: none; }
   .shift-copy-b { opacity: 1; visibility: visible; }
 }
+
+/* ---------- LOADING · il germoglio (vedi docs/DESIGN-SYSTEM.md «Loading e ingresso») ---------- */
+.pre { --pre: 0; position: fixed; inset: 0; z-index: 300; background: var(--leaf-900); color: var(--dawn); overflow: hidden; animation: pre-failsafe 0.4s 14s both; }
+@keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+.pre[data-state='done'] { visibility: hidden; }
+.pre-bg { position: absolute; inset: 0; background: radial-gradient(52% 46% at 50% 44%, rgba(200, 150, 74, 0.2), rgba(200, 150, 74, 0) 70%); opacity: calc(0.2 + var(--pre) * 0.8); }
+.pre-art { position: absolute; left: 50%; top: 47%; height: min(76svh, 720px); width: auto; aspect-ratio: 360 / 520; transform: translate(-50%, -50%); overflow: visible; }
+.pre-ground { stroke: var(--ochre); stroke-width: 1.2; opacity: 0.7; transform-box: fill-box; transform-origin: 50% 50%; transform: scaleX(clamp(0, calc(var(--pre) * 12), 1)); }
+.pre-roots path { fill: none; stroke: var(--sage); stroke-width: 1.2; stroke-linecap: round; opacity: 0.6; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc((var(--pre) - 0.02) * 10), 1)); }
+.pre-bean { fill: var(--earth); stroke: var(--ochre-l); stroke-width: 1.2; }
+.pre-stem { fill: none; stroke: var(--sage); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc((var(--pre) - 0.06) / 0.56), 1)); }
+.pre-leaf { --g: clamp(0, calc((var(--pre) - var(--t)) * 4.5), 1); transform: translate(180px, var(--y)) rotate(calc((var(--a) + (1 - var(--g)) * var(--k)) * 1deg)) scale(calc(var(--sx) * var(--g) * var(--s)), calc(var(--g) * var(--s))); }
+.pre-blade { fill: var(--leaf-600); stroke: var(--moss); stroke-width: 1; stroke-linejoin: round; }
+.pre-rib { fill: none; stroke: var(--sage); stroke-width: 0.9; opacity: 0.65; }
+.pre-ped { fill: none; stroke: var(--sage); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc((var(--pre) - 0.44) / 0.16), 1)); }
+.pre-cherry {
+  --ripe: clamp(0, calc((var(--pre) - var(--lag, 0)) * 1.15), 1);
+  fill: var(--moss);
+  fill: color-mix(in srgb, #c2392f calc(clamp(0, calc((var(--ripe) - 0.5) * 2), 1) * 100%), color-mix(in srgb, var(--ochre) calc(clamp(0, calc(var(--ripe) * 2), 1) * 100%), var(--moss)));
+  stroke: rgba(245, 238, 227, 0.35); stroke-width: 1;
+  transform-box: fill-box; transform-origin: 50% 0%;
+  transform: scale(clamp(0, calc((var(--pre) - 0.5) / 0.18), 1));
+}
+.pre-main { --lag: 0; }
+.pre-crease { fill: none; stroke: var(--dawn); stroke-width: 0.8; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0.85; }
+.pre-calyx { fill: var(--leaf-600); stroke: var(--moss); stroke-width: 1; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(clamp(0, calc((var(--pre) - 0.56) / 0.14), 1)); }
+.pre-grow, .pre-main-stem { will-change: transform; }
+.pre-rim { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; }
+.pre-rim-e { fill: none; stroke: var(--ochre-l); stroke-width: 1.5; }
+.pre-kicker { position: absolute; left: var(--gutter); top: 28px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ochre-l); }
+.pre-meta { position: absolute; left: var(--gutter); bottom: clamp(36px, 8svh, 72px); display: flex; align-items: baseline; gap: 18px; }
+.pre-stage { font-family: var(--serif); font-variation-settings: 'SOFT' 100, 'opsz' 48; font-size: clamp(20px, 2.1vw, 28px); color: var(--sage-100); min-width: 14ch; }
+.pre-pct { font-size: 13px; color: var(--sage); }
+.pre-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 767px) {
+  .pre-art { top: 45%; height: min(62svh, 560px); }
+  .pre-kicker { top: 22px; font-size: 11.5px; }
+  .pre-stage { min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pre-leaf { --g: 1; }
+  .pre-stem, .pre-ped, .pre-roots path { stroke-dashoffset: 0; }
+  .pre-ground { transform: none; }
+  .pre-cherry, .pre-calyx { transform: none; }
+}
+
+/* ---------- ingresso della hero ---------- */
+.hero h1 .w { display: inline-block; white-space: nowrap; }
+.hero h1 .ch { display: inline-block; will-change: transform, opacity; }
+.hero h1 .l2 { white-space: nowrap; }
+.hero-annot { position: absolute; right: 0; top: 0; display: grid; justify-items: end; gap: 6px; padding: 10px 14px; border-radius: 14px; background: rgba(10, 17, 12, 0.6); }
+.annot-row { display: inline-flex; align-items: center; gap: 12px; }
+.annot-row em { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--ochre-l); }
+.annot-row i { display: block; width: 44px; height: 1px; background: var(--ochre-l); }
+@media (max-width: 899px) { .hero-annot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-annot { display: none; } }

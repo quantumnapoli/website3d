@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { initMotion, ScrollTrigger, scrollToTarget } from '@lab/kit/motion';
+import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { STAGES, LAB, url } from '@/lib/content';
 
 /** sezioni che appartengono a ogni tappa (l'ultima tappa raccoglie il capitolo commerciale) */
@@ -45,6 +46,26 @@ export default function Nav() {
     const rebuilt = () => { measure(); update(); };
     window.addEventListener('lab:built', rebuilt);
     return () => { st.kill(); window.removeEventListener('lab:built', rebuilt); };
+  }, []);
+
+  // ingresso della barra: il sentiero Pianta → Tazzina si disegna e le tappe sbocciano una dopo l'altra
+  useEffect(() => {
+    if (prefersReducedMotion() || location.hash) return;
+    const ctx = gsap.context(() => {
+      gsap.set('.trail-line', { '--draw': 0, autoAlpha: 0 });
+      gsap.set('.trail li', { autoAlpha: 0, y: 10, scale: 0.85 });
+      gsap.set('.brand, .bar-actions > *, .stage-chip', { autoAlpha: 0, y: -8 });
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
+      tl.to('.brand', { autoAlpha: 1, y: 0, duration: 0.8, clearProps: 'transform' }, 0.5)
+        .to('.trail-line', { autoAlpha: 1, duration: 0.3 }, 0.6)
+        .to('.trail-line', { '--draw': 1, duration: 1.3, ease: 'power2.inOut' }, 0.6)
+        .to('.trail li', { autoAlpha: 1, y: 0, scale: 1, duration: 0.7, stagger: 0.2, ease: 'back.out(1.8)', clearProps: 'transform' }, 0.7)
+        .to('.stage-chip', { autoAlpha: 1, y: 0, duration: 0.8, clearProps: 'transform' }, 0.9)
+        .to('.bar-actions > *', { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.12, clearProps: 'transform' }, 1.1);
+      const off = onReveal(() => { tl.play(); });
+      return () => off();
+    }, '.topbar');
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {

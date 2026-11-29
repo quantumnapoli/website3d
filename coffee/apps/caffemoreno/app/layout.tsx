@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Anton, Archivo } from 'next/font/google';
 import '../styles/globals.css';
+import Loader from '@/components/Loader';
 
 const display = Anton({ weight: '400', subsets: ['latin'], display: 'swap', variable: '--font-display' });
 const sans = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font-sans', axes: ['wdth'] });
@@ -25,8 +26,14 @@ export const viewport: Viewport = { themeColor: '#07070c', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${display.variable} ${sans.variable}`}>
-      <body>{children}</body>
+    <html lang="it" className={`${display.variable} ${sans.variable}`} data-intro="loading" suppressHydrationWarning>
+      <body>
+        {/* senza JavaScript il loading non deve coprire la pagina (niente <head> nel layout: Netlify vi inietta commenti e romperebbe l'hydration) */}
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        {children}
+        {/* dopo i figli: il loading legge la sequenza della hero già montata (progresso reale) */}
+        <Loader />
+      </body>
     </html>
   );
 }

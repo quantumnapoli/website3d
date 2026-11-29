@@ -134,6 +134,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero__title .row { display: block; white-space: nowrap; }
 .hero__title .row--r { text-align: right; color: var(--red); }
 .hero__title .ch { display: inline-block; will-change: transform; }
+.hero__title .ch__i { display: inline-block; }
+.hero__intro-i { display: block; }
 .hero__intro { position: absolute; z-index: 4; left: var(--gutter); bottom: calc(var(--pill-space) + 48px); max-width: 30ch; font-weight: 600; font-size: clamp(1rem, .5vw + .85rem, 1.25rem); line-height: 1.35; }
 .hero__intro b { color: var(--red-hi); }
 .hero__hint { display: flex; gap: 10px; align-items: center; margin-top: 14px; color: var(--muted); }
@@ -429,4 +431,61 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .energia__words, .energia__wipe2, .energia__next { display: none; }
   .energia__copy { position: relative; padding-block: var(--s-9); }
   .beats, .ticks, .hero__hint { display: none; }
+}
+
+/* ==========================================================================
+   LOADING — «NAPOLI si riempie» (vedi docs/CREATIVE.md · Loading e ingresso)
+   Solo clip-path / transform / opacity / colore: nessuna proprietà di layout animata.
+   ========================================================================== */
+.pre { position: fixed; inset: 0; z-index: 300; color: var(--paper); overflow: hidden; animation: pre-failsafe 0.4s 14s both; }
+@keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+.pre[data-state='done'] { visibility: hidden; }
+.pre__ink { position: absolute; inset: 0; background: var(--ink); }
+.pre__slab { position: absolute; inset: 0; background: var(--night); clip-path: polygon(calc(70% - var(--pre, 0) * 22%) 0, 100% 0, 100% 100%, calc(44% - var(--pre, 0) * 22%) 100%); }
+.pre__stage { position: absolute; inset: 0; will-change: transform; }
+
+/* la parola-tazza: tre strati identici (contorno, crema, rosso); i ritagli seguono --pre e la superficie inclinata --tilt */
+.pre__word {
+  --lo: 92.5%; --hi: 6.5%;   /* dove stanno la base e la cima delle maiuscole nel riquadro */
+  --t: calc(var(--tilt, 4) * 1%);
+  --y: calc(var(--lo) + 14% - (var(--lo) - var(--hi) + 28%) * var(--pre, 0));
+  position: absolute; left: 50%; top: 47%; translate: -50% -50%;
+  display: grid; font-family: var(--f-display); font-size: min(34vw, 58svh); line-height: 1;
+  letter-spacing: -0.005em; white-space: nowrap; user-select: none;
+}
+.pre__w { grid-area: 1 / 1; display: block; }
+.pre__w--line { color: transparent; -webkit-text-stroke: 2px rgba(243, 239, 232, 0.55); }
+.pre__w--crema { color: var(--crema); clip-path: polygon(0 calc(var(--y) + var(--t)), 100% calc(var(--y) - var(--t)), 100% 100%, 0 100%); }
+.pre__w--red { color: var(--red); clip-path: polygon(0 calc(var(--y) + var(--t) + 6%), 100% calc(var(--y) - var(--t) + 6%), 100% 100%, 0 100%); }
+
+.pre__ui { position: absolute; inset: 0; }
+.pre__logo { position: absolute; left: var(--gutter); top: var(--s-5); width: clamp(130px, 13vw, 200px); height: auto; }
+.pre__tag { position: absolute; right: var(--gutter); top: calc(var(--s-5) + 10px); color: var(--red-hi); }
+.pre__count { position: absolute; left: var(--gutter); bottom: 5.5svh; display: grid; gap: 6px; }
+.pre__lab { color: var(--muted); display: grid; }
+.pre__lab span { grid-area: 1 / 1; }
+.pre__lab--b { opacity: 0; color: var(--paper); }
+.pre[data-ph='full'] .pre__lab--a { opacity: 0; }
+.pre[data-ph='full'] .pre__lab--b { opacity: 1; }
+.pre__num { font-size: clamp(5.4rem, 15vw, 14rem); line-height: 0.82; color: var(--paper); font-variant-numeric: tabular-nums; }
+.pre__num small { font-size: 0.34em; color: var(--red-hi); margin-left: 0.08em; vertical-align: top; }
+
+.pre__blade { position: absolute; inset: 0; clip-path: polygon(0 0, 0 0, 0 0); pointer-events: none; }
+.pre__blade--red { background: var(--red); }
+.pre__blade--night { background: var(--night); }
+
+/* verticale (mobile): la parola ruota e si legge dal basso; la tazza si riempie dal basso verso l'alto, la lama sale */
+@media (max-aspect-ratio: 4/5) {
+  .pre__slab { clip-path: polygon(0 calc(64% - var(--pre, 0) * 14%), 100% calc(46% - var(--pre, 0) * 14%), 100% 100%, 0 100%); }
+  .pre__word {
+    --t: calc(var(--tilt, 4) * 0.34%);
+    --x: calc(-9% + 118% * var(--pre, 0));
+    left: 71%; top: 50%; rotate: -90deg; font-size: 29svh;
+  }
+  .pre__w--line { -webkit-text-stroke-width: 1.5px; }
+  .pre__w--crema { clip-path: polygon(0 0, calc(var(--x) + var(--t)) 0, calc(var(--x) - var(--t)) 100%, 0 100%); }
+  .pre__w--red { clip-path: polygon(0 0, calc(var(--x) + var(--t) - 4%) 0, calc(var(--x) - var(--t) - 4%) 100%, 0 100%); }
+  .pre__tag { top: calc(var(--s-5) + 64px); right: auto; left: var(--gutter); }
+  .pre__count { bottom: 14svh; }
+  .pre__num { font-size: 21vw; }
 }

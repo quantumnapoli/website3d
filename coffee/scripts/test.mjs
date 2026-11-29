@@ -69,6 +69,11 @@ for (const s of list) {
     const cons = [];
     page.on('console', (m) => { if (m.type() === 'error' && !/favicon/i.test(m.text())) cons.push(m.text().slice(0, 200)); });
     page.on('response', (res) => { if (res.status() >= 400 && !/favicon/.test(res.url())) failed.push(`${res.status()} ${res.url()}`); });
+    // CLS misurato dall'inizio della navigazione fino alla fine di loading e ingresso (Layout Instability API)
+    await page.addInitScript(() => {
+      window.__cls = 0;
+      try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); } catch { /* browser senza supporto */ }
+    });
     let resp;
     const navT0 = Date.now();
     try { resp = await page.goto(url, { waitUntil: 'load', timeout: 90000 }); }
@@ -81,6 +86,7 @@ for (const s of list) {
     }
     const loaderMs = Date.now() - navT0;
     await page.waitForTimeout(introAttr !== null ? 1500 : 3000);
+    const cls = await page.evaluate(() => +(window.__cls || 0).toFixed(4));
     const pre = await page.evaluate(() => {
       const seqs = [...document.querySelectorAll('canvas[data-sequence]')];
       const sections = document.querySelectorAll('main > section, main > .pin-spacer > section, [data-section]');
@@ -101,7 +107,7 @@ for (const s of list) {
         docH: document.documentElement.scrollHeight,
       };
     });
-    r.checks[vp.name] = { status: resp?.status(), ...pre, links: pre.links.length, loaderMs: introAttr !== null ? loaderMs : null };
+    r.checks[vp.name] = { status: resp?.status(), ...pre, links: pre.links.length, loaderMs: introAttr !== null ? loaderMs : null, cls };
     await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-0.png`) });
     // scroll progressivo: registra i fotogrammi delle sequenze
     const frames = new Set();
@@ -153,12 +159,17 @@ for (const s of list) {
     else {
       if (!introDone) E('il loading non termina: data-intro non arriva a «done» entro 15 s');
       if (vp.name === 'desktop') {
-        const raw = await (await ctx.request.get(url)).text();
+        // HTML grezzo come lo serve il server (prima di qualsiasi JavaScript), letto dal browser: ctx.request non passa dal proxy di uscita
+        const raw = await page.evaluate(async () => (await fetch(location.href, { cache: 'reload' })).text());
         if (!/data-preloader/.test(raw)) E('il loading non è nell\'HTML iniziale ([data-preloader] assente dalla risposta del server)');
         if (!/<noscript>[^]*data-preloader/.test(raw)) E('manca il fallback <noscript> che nasconde il loading senza JavaScript');
       }
       const leftover = await page.evaluate(() => ({ overlay: !!document.querySelector('[data-preloader]:not([data-state="done"])') && getComputedStyle(document.querySelector('[data-preloader]')).visibility !== 'hidden', inert: document.querySelectorAll('[inert]').length, locked: getComputedStyle(document.documentElement).overflow === 'hidden' }));
       if (introDone && (leftover.overlay || leftover.inert)) E(`dopo il loading restano overlay visibile o elementi inert (${JSON.stringify(leftover)})`);
+      // CLS: il loading e l'ingresso devono usare solo transform/opacity/clip-path. Animare width/height/top/left/gap, anche
+      // dentro un overlay fisso, produce layout shift (Chrome li conta) e fa fallire il limite 0,1 del brief.
+      if (cls > 0.1) E(`CLS ${cls} durante loading e ingresso (limite 0,1): animi proprietà di layout (width/height/top/left/margin/gap/font-size)? usa transform/opacity/clip-path`);
+      else if (cls > 0.02) r.warn.push(`[${vp.name}] CLS ${cls} durante loading e ingresso (sopra 0,02)`);
       if (loaderMs > 7500) r.warn.push(`[${vp.name}] loading lungo: ${(loaderMs / 1000).toFixed(1)} s fino alla fine`);
     }
     if (!pre.description) E('manca meta description');
@@ -179,12 +190,15 @@ for (const s of list) {
     if (bhPin.length) r.warn.push(`[${vp.name}] contenuto pinnato sotto il badge Netlify durante il pin: ${bhPin.slice(0, 3).join(', ')}`);
     // 5xx: riscarica una volta. Se ora risponde 200 il guasto era di trasporto (proxy di uscita sotto carico), non del sito → avviso.
     const transient = new Set(), hard = [];
-    if (failed.some((f) => Number(f.split(' ')[0]) >= 500)) { await page.goto('about:blank').catch(() => {}); await page.waitForTimeout(2000); }
+    if (failed.some((f) => Number(f.split(' ')[0]) >= 500)) { await page.evaluate(() => window.stop()).catch(() => {}); await page.waitForTimeout(2000); }
     for (const f of failed) {
       const [code, u] = [Number(f.split(' ')[0]), f.slice(f.indexOf(' ') + 1)];
       if (code >= 500) {
         let ok = false;
-        for (let k = 0; k < 3 && !ok; k++) { try { ok = (await ctx.request.get(u, { timeout: 30000 })).status() === 200; } catch {} if (!ok) await new Promise((res) => setTimeout(res, 1500)); }
+        for (let k = 0; k < 3 && !ok; k++) {
+          try { ok = (await page.evaluate(async (x) => (await fetch(x, { cache: 'reload' })).status, u)) === 200; } catch { /* riprova */ }
+          if (!ok) await new Promise((res) => setTimeout(res, 1500));
+        }
         if (ok) { transient.add(u); continue; }
       }
       hard.push(f);
@@ -215,7 +229,7 @@ for (const s of list) {
   if (r.errors.length) r.ok = false;
   results.push(r);
   console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${s.slug}  ${url}`);
-  for (const vp of ['desktop', 'mobile']) { const c = r.checks[vp]; if (c) console.log(`   ${vp}: sezioni ${c.sections} · trigger ${c.triggers} · seq ${JSON.stringify(c.seq)} · stati frame ${c.frameStates} · link ${c.links}${c.loaderMs != null ? ` · loading ${(c.loaderMs / 1000).toFixed(1)}s` : ''}`); }
+  for (const vp of ['desktop', 'mobile']) { const c = r.checks[vp]; if (c) console.log(`   ${vp}: sezioni ${c.sections} · trigger ${c.triggers} · seq ${JSON.stringify(c.seq)} · stati frame ${c.frameStates} · link ${c.links}${c.loaderMs != null ? ` · loading ${(c.loaderMs / 1000).toFixed(1)}s · CLS ${c.cls}` : ''}`); }
   r.errors.slice(0, 12).forEach((e) => console.log('   ✗', e));
   r.warn.forEach((e) => console.log('   !', e));
   server?.close();

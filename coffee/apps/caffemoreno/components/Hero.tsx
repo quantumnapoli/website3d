@@ -2,13 +2,15 @@
 import { useEffect, useRef } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
 import { initMotion, gsap, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { BEATS, SHOP } from '@/lib/data';
 
 // inizio di ciascun beat sul progresso della sequenza (video 15 s: A 0–5, B 5–10, C 10–15)
 const BEAT_AT = [0, 0.12, 0.36, 0.53, 0.68, 0.85];
 const SEQ_END = 0.88; // parte della timeline dedicata ai fotogrammi; il resto è compositing
 
-const split = (w: string) => w.split('').map((c, i) => <span className="ch" key={i}>{c}</span>);
+// .ch è pilotato dallo scroll (esplosione); .ch__i è l'involucro interno animato dall'ingresso: nessun conflitto
+const split = (w: string) => w.split('').map((c, i) => <span className="ch" key={i}><span className="ch__i">{c}</span></span>);
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -31,6 +33,41 @@ export default function Hero() {
       setBeat(0);
       return;
     }
+
+
+    // ---------- ingresso: parte quando la lama del loading comincia a scoprire la hero ----------
+    // Stati iniziali con GSAP (senza JS la pagina resta leggibile); proprietà diverse da quelle dello scrub
+    // (.ch__i, .row, wrapper interni): lo scroll della hero resta identico. Solo transform/opacity/clip-path/colore.
+    let offReveal = () => {};
+    const introCtx = gsap.context(() => {
+      if (location.hash) return; // deep link: nessun loading lungo, nessun ingresso
+      const letters = '.hero__title .ch__i';
+      gsap.set(letters, { x: () => gsap.utils.random(-30, 30) + 'vw', y: () => gsap.utils.random(-42, 42) + 'vh', rotation: () => gsap.utils.random(-80, 80), scale: () => gsap.utils.random(0.35, 2.3), autoAlpha: 0 });
+      gsap.set('.hero__title .row:not(.row--r) .ch__i', { color: '#d51422' });
+      gsap.set('.hero__title .row', { skewX: -10 });
+      gsap.set('.hero__media', { scale: 1.2, transformOrigin: '50% 56%' });
+      gsap.set('.hero__top', { y: -46, autoAlpha: 0 });
+      gsap.set('.hero__cgi', { x: 26, autoAlpha: 0 });
+      gsap.set('.hero__intro-i', { y: 30, clipPath: 'inset(0 0 100% 0)' });
+      gsap.set('.ticks li', { x: 44, autoAlpha: 0 });
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'expo.out' },
+        onComplete: () => { gsap.set(['.hero__media', '.hero__title .row', letters, '.hero__top', '.hero__cgi', '.hero__intro-i', '.ticks li'], { clearProps: 'all' }); },
+      });
+      // la scena si assesta: il vortice arretra dal push-in
+      tl.to('.hero__media', { scale: 1, duration: 1.9 }, 0)
+        // il titolo si assembla: le lettere tornano a posto da ogni parte, NAPOLI raffredda da rosso Moreno a bianco
+        .to('.hero__title .row:not(.row--r) .ch__i', { x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 0.95, stagger: { amount: 0.38, from: 'random' } }, 0.02)
+        .to('.hero__title .row--r .ch__i', { x: 0, y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 0.95, stagger: { amount: 0.38, from: 'random' } }, 0.2)
+        .to('.hero__title .row', { skewX: 0, duration: 0.7, stagger: 0.1 }, 0.5)
+        .to('.hero__title .row:not(.row--r) .ch__i', { color: '#ffffff', duration: 0.5, ease: 'power2.out', stagger: { amount: 0.3, from: 'start' } }, 0.6)
+        .to('.hero__top', { y: 0, autoAlpha: 1, duration: 0.8 }, 0.7)
+        .to('.hero__cgi', { x: 0, autoAlpha: 1, duration: 0.8 }, 0.85)
+        .to('.hero__intro-i', { y: 0, clipPath: 'inset(0 0 -12% 0)', duration: 0.9 }, 0.95)
+        .to('.ticks li', { x: 0, autoAlpha: 1, duration: 0.7, stagger: 0.06 }, 1.0);
+      offReveal = onReveal(() => tl.play());
+    }, el);
 
     // setup in un task separato: la hydration resta breve (TBT)
     let ctx: gsap.Context | null = null;
@@ -87,7 +124,7 @@ export default function Hero() {
         tl.to({}, { duration: 0.03 }, 0.98);
       });
     }, el); }, 0);
-    return () => { clearTimeout(timer); ctx?.revert(); };
+    return () => { clearTimeout(timer); offReveal(); introCtx.revert(); ctx?.revert(); };
   }, []);
 
   return (
@@ -124,8 +161,10 @@ export default function Hero() {
       </h1>
 
       <p className="hero__intro">
-        Il movimento del caffè racconta l’energia di Napoli. <b>Da Casoria, dagli anni ’60.</b>
-        <span className="hero__hint" aria-hidden="true"><i /> scorri</span>
+        <span className="hero__intro-i">
+          Il movimento del caffè racconta l’energia di Napoli. <b>Da Casoria, dagli anni ’60.</b>
+          <span className="hero__hint" aria-hidden="true"><i /> scorri</span>
+        </span>
       </p>
 
       <div className="beats" aria-hidden="true">

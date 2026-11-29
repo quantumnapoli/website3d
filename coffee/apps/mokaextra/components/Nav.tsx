@@ -97,6 +97,9 @@ export function Nav() {
         <a className="nav-mono" href="#velluto" onClick={go('velluto')} aria-label="Moka Extra — torna all'inizio">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/media/logo.webp" alt="Moka Extra" width={480} height={436} />
+          <svg className="nav-mono-thread" viewBox="0 0 76 76" aria-hidden="true" focusable="false">
+            <path pathLength={1} d="M38 2.5 A35.5 35.5 0 1 1 38 73.5 A35.5 35.5 0 1 1 38 2.5Z" />
+          </svg>
         </a>
         <div className="nav-side nav-right">
           <nav aria-label="Altre sezioni" className="nav-links">

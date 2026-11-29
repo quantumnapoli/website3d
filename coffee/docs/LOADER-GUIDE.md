@@ -25,10 +25,12 @@ Nella hero: `onReveal(() => …)` da `@lab/kit/preloader` (parte subito se il lo
 ### 2.1 Layout (`app/layout.tsx`)
 ```tsx
 <html lang="it" … data-intro="loading" suppressHydrationWarning>
-  <head><noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript></head>
-  <body>…
+  <body>
+    <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+    …
 ```
 L'overlay è renderizzato **dal server** (si vede al primo paint, prima dell'idratazione) e senza JavaScript viene nascosto dal `<noscript>`.
+**Il `<noscript>` va nel `<body>`, NON in un `<head>` dichiarato nel layout**: Netlify inietta un commento HTML dentro l'`<head>` e, se il layout dichiara un proprio `<head>`, React non riesce a idratare (errore minificato #418). Il problema compare solo sul sito pubblicato, non in locale: controllalo con `test.mjs --remote`.
 
 ### 2.2 Il componente `components/Loader.tsx` (`'use client'`)
 - Root: `<div ref className="…" data-preloader data-state="loading">` con `position: fixed; inset: 0; z-index` sopra a tutto (anche sopra header e nav del sito).
@@ -53,7 +55,7 @@ L'overlay è renderizzato **dal server** (si vede al primo paint, prima dell'idr
 ## 3. Vincoli (tutti verificati dai test)
 
 1. **Robustezza**: il loading non deve mai intrappolare l'utente. Senza JS → nascosto (`noscript`); con JS rotto → svanisce da solo (CSS); in ogni caso `data-intro` arriva a `done`.
-2. **Prestazioni**: LCP mobile ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms invariati. Niente richieste di rete aggiuntive, niente nuove librerie. Grafica in CSS/SVG inline/GSAP; se serve un'immagine, riusa una già nella pagina (logo, poster). Anima `transform`/`opacity`/`clip-path`; evita `filter: blur` a tutto schermo su mobile e animazioni di layout su molti elementi.
+2. **Prestazioni**: LCP mobile ≤ 2,5 s, CLS ≤ 0,1, INP ≤ 200 ms invariati. **CLS: anima SOLO `transform`, `opacity`, `clip-path`** (e proprietà di sola pittura come colore o box-shadow). Animare `width`, `height`, `top`, `left`, `margin`, `gap`, `padding` o `font-size` produce layout shift anche dentro un overlay fisso: Chrome li conta (lo abbiamo misurato: CLS 0,22 con un loading che animava width/height). Per ingrandire un elemento usa `scale` (tecnica FLIP) o `clip-path`. `test.mjs` misura il CLS fino alla fine di loading e ingresso e fallisce oltre 0,1. Niente richieste di rete aggiuntive, niente nuove librerie. Grafica in CSS/SVG inline/GSAP; se serve un'immagine, riusa una già nella pagina (logo, poster). Anima `transform`/`opacity`/`clip-path`; evita `filter: blur` a tutto schermo su mobile e animazioni di layout su molti elementi.
 3. **Accessibilità (WCAG 2.2 AA)**: testo del loading con contrasto ≥ 4,5:1; nessun lampeggio > 3 volte al secondo; nessun elemento focalizzabile nell'overlay (il kit rende il resto `inert`); `prefers-reduced-motion` rispettato; la pagina è leggibile subito dopo `done`.
 4. **Mobile**: il loading è progettato anche in verticale (390×844) e non solo ridimensionato; zona in basso a destra libera (badge Netlify 205×68 px) anche qui.
 5. **Identità**: palette, tipografia (solo i font del sito), forme e linguaggio di movimento del design system del brand. Dati e frasi reali del brand (`docs/RESEARCH.md`), nessuna invenzione; se compare una cifra (anni, coordinate…) deve essere un fatto verificato o una scelta di regia dichiarata.

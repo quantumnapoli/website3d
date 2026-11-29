@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
-import { initMotion, gsap, ScrollTrigger, scrollToTarget } from '@lab/kit/motion';
+import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { BEATS, url } from '@/lib/content';
 
 const SEQ = '/seq/filiera';
@@ -81,6 +82,62 @@ export default function Hero() {
     return () => { if (w.cancelIdleCallback) w.cancelIdleCallback(id); else window.clearTimeout(id); mm.revert(); };
   }, []);
 
+  // ingresso: dopo il loading, la scena si assesta (camera che arretra) e il titolo cresce lettera per lettera
+  // come un germoglio; le note botaniche si annotano. Stati iniziali con GSAP: senza JS la hero resta leggibile.
+  useEffect(() => {
+    if (prefersReducedMotion() || location.hash) return;
+    const el = root.current!;
+    const h1 = el.querySelector<HTMLElement>('h1')!;
+    const original = h1.innerHTML;
+    h1.setAttribute('aria-label', 'Dalla natura all’espresso');
+    // ogni parola resta un blocco unico; le lettere sono nascoste ai lettori di schermo (c'è l'aria-label sul titolo)
+    const chars: HTMLElement[] = [];
+    const walk = (node: Node) => {
+      Array.from(node.childNodes).forEach((n) => {
+        if (n.nodeType === 1) { walk(n); return; }
+        const frag = document.createDocumentFragment();
+        (n.textContent ?? '').split(/(\s+)/).forEach((w) => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.append(document.createTextNode(w)); return; }
+          const word = document.createElement('span');
+          word.className = 'w';
+          word.setAttribute('aria-hidden', 'true');
+          [...w].forEach((c) => { const ch = document.createElement('span'); ch.className = 'ch'; ch.textContent = c; chars.push(ch); word.append(ch); });
+          frag.append(word);
+        });
+        n.parentNode!.replaceChild(frag, n);
+      });
+    };
+    h1.querySelectorAll('.l1, .l2').forEach(walk);
+
+    const ctx = gsap.context(() => {
+      const q = gsap.utils.selector(el);
+      gsap.set(q('.hero-frame'), { scale: 1.12, transformOrigin: '62% 68%' });
+      gsap.set(chars, { autoAlpha: 0, yPercent: 55, scaleY: 0.25, rotation: (i: number) => ((i * 7) % 5) - 2, transformOrigin: '50% 100%' });
+      gsap.set(q('.hero-intro .kicker'), { clipPath: 'inset(0 100% 0 0)', autoAlpha: 0.01 });
+      gsap.set(q('.hero-intro .lede'), { autoAlpha: 0, y: 22 });
+      gsap.set(q('.annot-row em'), { clipPath: 'inset(0 0 0 100%)' });
+      gsap.set(q('.annot-row i'), { scaleX: 0, transformOrigin: '0% 50%' });
+      gsap.set(q('.hero-annot'), { autoAlpha: 0 });
+      gsap.set(q('.cgi-tag'), { autoAlpha: 0, y: -10 });
+      gsap.set(q('.scroll-cue span'), { autoAlpha: 0 });
+
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } });
+      tl.to(q('.hero-frame'), { scale: 1, duration: 2.4, ease: 'power2.out', clearProps: 'transform,transformOrigin' }, 0)
+        .to(q('.hero-intro .kicker'), { clipPath: 'inset(0 0% 0 0)', autoAlpha: 1, duration: 0.9, ease: 'power2.inOut', clearProps: 'clipPath' }, 0.15)
+        .to(chars, { autoAlpha: 1, yPercent: 0, scaleY: 1, rotation: 0, duration: 1.05, stagger: 0.034, ease: 'power3.out', clearProps: 'transform' }, 0.3)
+        .to(q('.hero-intro .lede'), { autoAlpha: 1, y: 0, duration: 0.9 }, 1.0)
+        .set(q('.hero-annot'), { autoAlpha: 1 }, 1.0)
+        .to(q('.annot-row i'), { scaleX: 1, duration: 0.7, stagger: 0.18, ease: 'power2.inOut' }, 1.0)
+        .to(q('.annot-row em'), { clipPath: 'inset(0 0% 0 0)', duration: 0.8, stagger: 0.18, ease: 'power2.inOut', clearProps: 'clipPath' }, 1.15)
+        .to(q('.cgi-tag'), { autoAlpha: 1, y: 0, duration: 0.8 }, 0.6)
+        .to(q('.scroll-cue span'), { autoAlpha: 1, duration: 0.8 }, 1.5);
+      const off = onReveal(() => { tl.play(); });
+      return () => off();
+    }, el);
+    return () => { ctx.revert(); h1.innerHTML = original; h1.removeAttribute('aria-label'); };
+  }, []);
+
   return (
     <section id="pianta" ref={root} className="hero" aria-label="Pianta — dalla natura all’espresso">
       <div className="hero-frame">
@@ -98,7 +155,7 @@ export default function Hero() {
         <picture ref={poster} className="hero-poster">
           <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcSet={`${SEQ}/mobile/poster.webp`} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${SEQ}/desktop/poster.webp`} alt="" width={1280} height={720} fetchPriority="high" decoding="async" />
+          <img src={`${SEQ}/desktop/poster.webp`} alt="" width={1280} height={720} fetchPriority="high" decoding="async" data-sequence-poster="" />
         </picture>
         <div className="hero-grade" aria-hidden="true" />
         <div className="hero-vignette" aria-hidden="true" />
@@ -113,6 +170,10 @@ export default function Hero() {
           <span className="l2"><em>all’</em>espresso</span>
         </h1>
         <p className="lede">Il viaggio di un chicco, dalla pianta alla tazzina. E il punto preciso in cui una torrefazione familiare di Napoli lo prende in mano.</p>
+        <p className="hero-annot">
+          <span className="annot-row"><em>Coffea arabica</em><i aria-hidden="true" /></span>
+          <span className="annot-row"><em>Coffea canephora · Robusta</em><i aria-hidden="true" /></span>
+        </p>
       </div>
 
       <ol className="beats" aria-label="Le sei tappe della sequenza">

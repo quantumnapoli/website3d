@@ -192,7 +192,7 @@ em { font-style: italic; }
 @keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
 .pre[data-state='done'] { visibility: hidden; }
 .pre-strip { position: absolute; inset: 0; margin: auto; width: min(88vw, 780px); height: min(40svh, 300px); display: flex; gap: 10px; }
-.pre-frame { --f: clamp(0, calc(var(--pre, 0) * 10 - var(--i)), 1); position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border: 1px solid rgba(241, 230, 214, 0.28); border-radius: 3px; }
+.pre-frame { --f: clamp(0, calc(var(--pre, 0) * 10 - var(--i)), 1); position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border: 1px solid rgba(241, 230, 214, 0.28); border-radius: 0; }
 .pre-fill { position: absolute; inset: 0; transform: scaleY(var(--f)); transform-origin: 50% 100%; }
 .pre-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; mix-blend-mode: multiply; }
 .pre-meta { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 9vh; display: grid; grid-template-columns: 1fr auto auto; align-items: end; gap: 28px; }

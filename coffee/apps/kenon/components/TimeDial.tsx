@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { initMotion, ScrollTrigger, scrollToTarget } from '@lab/kit/motion';
+import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { CHAPTERS } from './data';
 
 /** Navigazione "macchina del tempo": quadrante fisso (desktop) + barra temporale orizzontale (mobile).
@@ -54,6 +55,46 @@ export default function TimeDial() {
     };
   }, []);
 
+  // ——— ingresso: la testata scende, il quadrante del loading atterra e «prende vita», la barra temporale si apre dal centro
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const mobile = window.matchMedia('(max-width: 860px)').matches;
+    let offReveal = () => {};
+    let offLand = () => {};
+    let call: gsap.core.Tween | null = null;
+    const ctx = gsap.context(() => {
+      const chrome = '.mast__logo, .mast__mid, .mast__right > *';
+      gsap.set(chrome, { autoAlpha: 0, y: -14 });
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+      tl.to(chrome, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.08 }, 0.1);
+      if (mobile) {
+        gsap.set('.tbar', { clipPath: 'inset(0 50% 0 50%)' });
+        gsap.set('.tbar li', { autoAlpha: 0, y: 8 });
+        tl.to('.tbar', { clipPath: 'inset(0 0% 0 0%)', duration: 0.9, ease: 'power3.inOut', clearProps: 'clipPath' }, 0.25)
+          .to('.tbar li', { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05, clearProps: 'opacity,visibility,transform' }, 0.55);
+      } else {
+        // il quadrante vero resta nascosto finché quello del loading non è atterrato nello stesso punto
+        gsap.set('.dial', { autoAlpha: 0 });
+        gsap.set('.dial__read', { autoAlpha: 0, y: 10 });
+        const live = gsap.timeline({ paused: true });
+        live.set('.dial', { autoAlpha: 1 }, 0)
+          .fromTo('.dial__hands', { rotation: -70, transformOrigin: '50% 50%' }, { rotation: 0, duration: 1.5, ease: 'elastic.out(1, .55)' }, 0)
+          .fromTo('.dial__pin', { scale: 1.9 }, { scale: 1, duration: 0.9, ease: 'power3.out' }, 0)
+          .fromTo('.dial__ring', { strokeOpacity: 1 }, { strokeOpacity: 0.5, duration: 1.1, ease: 'power2.out', clearProps: 'strokeOpacity' }, 0)
+          .to('.dial__read', { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform,opacity,visibility' }, 0.25);
+        let lived = false;
+        const go = () => { if (lived) return; lived = true; call?.kill(); live.play(); };
+        window.addEventListener('kenon:dial-land', go, { once: true });
+        offLand = () => window.removeEventListener('kenon:dial-land', go);
+        // rete di sicurezza: se il quadrante del loading non atterra (loading assente/abbreviato) parte comunque
+        offReveal = onReveal(() => { tl.play(); call = gsap.delayedCall(1.6, go); });
+        return;
+      }
+      offReveal = onReveal(() => { tl.play(); });
+    });
+    return () => { offReveal(); offLand(); call?.kill(); ctx.revert(); };
+  }, []);
+
   useEffect(() => {
     const bar = barRef.current;
     const btn = bar?.querySelectorAll('button')[active] as HTMLElement | undefined;
@@ -101,8 +142,10 @@ export default function TimeDial() {
               />
             );
           })}
-          <div ref={hourRef} className="dial__hand dial__hand--h" />
-          <div ref={minRef} className="dial__hand dial__hand--m" />
+          <div className="dial__hands">
+            <div ref={hourRef} className="dial__hand dial__hand--h" />
+            <div ref={minRef} className="dial__hand dial__hand--m" />
+          </div>
           <div className="dial__pin" />
         </div>
         <div className="dial__read" aria-live="polite">

@@ -529,3 +529,108 @@ main section, main [data-room] { position: relative; }
 /* Rivelazione da museo: una classe per sala, transizioni CSS (nessuna misura per elemento) */
 .rv { opacity: 0; transform: translateY(30px); transition: opacity 1.4s var(--ease-gallery), transform 1.4s var(--ease-gallery); transition-delay: calc(var(--d, 0) * 0.12s); }
 .rv.in { opacity: 1; transform: none; }
+
+/* ——— Loading «Ingresso in galleria» (components/Loader.tsx) ———
+   Parete bianca, faretto, pianta delle sale che si accende con --pre (0–1, scritto dal kit sull'overlay).
+   Si animano solo transform, opacity, clip-path e proprietà di sola pittura. */
+.pre {
+  --K: 3.2; /* scala della pianta (150 px × K) */
+  --tl: clamp(56px, 12vh, 130px); /* lunghezza del filo */
+  --dw: clamp(42px, 6vmin, 64px); /* larghezza della goccia */
+  position: fixed; inset: 0; z-index: 200; overflow: hidden; contain: layout paint;
+  animation: pre-failsafe 0.4s 14s both;
+}
+@keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+.pre-wall { position: absolute; inset: 0; background: var(--wall); }
+.pre-ring { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+.pre-ring.a { background: var(--bronze-light); }
+.pre-ring.b { background: rgba(210, 173, 120, 0.32); }
+.pre-ring.c { background: rgba(210, 173, 120, 0.15); }
+.pre-ring.d { background: rgba(210, 173, 120, 0.07); }
+.pre-cone {
+  position: absolute; left: 50%; top: 0; width: min(980px, 140vw); height: 100%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(50% 82% at 50% 0%, rgba(255, 254, 250, 1), rgba(255, 254, 250, 0.55) 40%, rgba(255, 254, 250, 0) 74%);
+  opacity: calc(0.3 + var(--pre, 0) * 0.7);
+}
+.pre-eyebrow {
+  position: absolute; left: var(--gutter); top: 24px; margin: 0; display: grid; gap: 3px;
+  font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted); font-weight: 500;
+}
+.pre-eyebrow span:first-child { color: var(--ink); }
+
+/* il filo, la goccia che si forma e si stacca */
+.pre-thread { position: absolute; left: 50%; top: 0; width: 1px; height: var(--tl); background: rgba(25, 21, 18, 0.42); }
+.pre-drop { position: absolute; left: 50%; top: var(--tl); width: var(--dw); margin-left: calc(var(--dw) / -2); }
+.pre-stub { position: absolute; left: 0; top: 0; width: 100%; height: auto; transform-origin: 50% 0; fill: #3b2a1c; }
+.pre-fall { position: relative; transform-origin: 50% 100%; }
+.pre-grow { transform-origin: 50% 0; transform: scale(calc(0.42 + var(--pre, 0) * 0.58), calc(0.16 + var(--pre, 0) * 0.84)); }
+.pre-grow svg { display: block; width: 100%; height: auto; transform-origin: 50% 0; animation: pre-quiver 2.6s ease-in-out infinite; }
+@keyframes pre-quiver { 50% { transform: scale(1.03, 0.975); } }
+.pre-ripple {
+  position: absolute; left: 50%; top: 50%; width: min(560px, 80vw); aspect-ratio: 1; margin: calc(min(560px, 80vw) / -2) 0 0 calc(min(560px, 80vw) / -2);
+  border: 1px solid var(--bronze-ink); border-radius: 50%; opacity: 0; pointer-events: none;
+}
+
+/* pianta: replica in scala K della pianta di navigazione (.plan), così può «atterrare» sul suo posto */
+.pre-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 15vh; }
+.pre-plan {
+  box-sizing: border-box; width: calc(150px * var(--K)); border: calc(1px * var(--K)) solid var(--line); background: rgba(243, 241, 236, 0.96);
+  padding: calc(9px * var(--K)) calc(9px * var(--K)) calc(7px * var(--K));
+}
+.pre-plan svg { display: block; width: 100%; height: auto; }
+.pre-plan .pr rect {
+  fill: var(--bronze-light); fill-opacity: calc(clamp(0, calc(var(--pre, 0) * 8.4 - var(--i)), 1) * 0.5);
+  stroke: rgba(25, 21, 18, 0.45); stroke-width: 0.6; transition: fill 0.5s var(--ease-gallery);
+}
+.pre-plan .pr text { font-family: var(--serif); font-style: italic; font-size: 7.5px; fill: var(--ink-2); transition: fill 0.5s; }
+.pre-plan .pr.cur rect { fill: var(--bronze); fill-opacity: calc(0.35 + clamp(0, calc(var(--pre, 0) * 8.4 - var(--i)), 1) * 0.65); }
+.pre-plan .pr.cur text { fill: #fff; }
+.pre-plan.landing .pr rect { fill-opacity: 0; transition: fill-opacity 0.6s, fill 0.4s; stroke: rgba(25, 21, 18, 0.45); }
+.pre-plan.landing .pr:first-child rect { fill: var(--bronze); fill-opacity: 1; stroke: var(--bronze-ink); }
+.pre-plan.landing .pr:first-child text { fill: #fff; }
+.pre-plan.landing .pr:not(:first-child) text { fill: var(--ink-2); }
+.pre-plan .now {
+  display: flex; justify-content: space-between; gap: calc(6px * var(--K)); margin-top: calc(6px * var(--K)); opacity: 0;
+  font-size: calc(10px * var(--K)); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-family: var(--sans);
+}
+.pre-plan .now strong { font-weight: 500; color: var(--ink); letter-spacing: 0.08em; }
+
+/* didascalia museale che scorre da una sala all'altra */
+.pre-label { position: relative; width: calc(150px * var(--K)); height: 96px; margin-top: 22px; }
+.pre-label .rl {
+  position: absolute; inset: 0 0 auto 0; border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 3px; justify-items: start;
+  opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease-gallery), transform 0.5s var(--ease-gallery);
+}
+.pre-label .rl[data-s='cur'] { opacity: 1; transform: none; }
+.pre-label .rl[data-s='past'] { transform: translateY(-16px); }
+.pre-label .n { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--bronze-ink); line-height: 1.1; }
+.pre-label b { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 4.6vmin, 40px); line-height: 1.05; color: var(--ink); letter-spacing: -0.01em; }
+.pre-label small { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.pre-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 860px) {
+  .pre { --K: 2.25; --tl: clamp(44px, 9vh, 80px); --dw: 40px; }
+  .pre-stage { padding-top: 14vh; }
+  .pre-label { height: 88px; margin-top: 18px; }
+  .pre-label .n { font-size: 19px; }
+}
+@media (max-height: 700px) and (min-width: 861px) { .pre { --K: 2.4; } .pre-label { height: 80px; } }
+@media (prefers-reduced-motion: reduce) { .pre-grow svg { animation: none; } .pre-label .rl { transition: none; } }
+
+/* ——— Ingresso nella hero (stati iniziali impostati da GSAP in Hero.tsx; qui solo struttura) ———
+   Parole del titolo in maschera, fili da cui «pende» l'opera, velo di luce del faretto. */
+.hero h1 .hw { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.1em 0.04em 0.12em; margin: -0.1em -0.04em -0.12em; }
+.hero h1 .hw > span { display: inline-block; }
+.hero .wire { position: absolute; z-index: 1; top: 0; width: 1px; height: 27%; background: rgba(25, 21, 18, 0.5); opacity: 0; pointer-events: none; }
+.hero .wire.w1 { left: 54%; }
+.hero .wire.w2 { left: 86%; }
+.hero .lights {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 36% 44% at 70% 57.5%, rgba(24, 21, 18, 0) 0 58%, rgba(24, 21, 18, 0.5) 100%), rgba(24, 21, 18, 0.2);
+}
+@media (max-width: 860px) {
+  .hero .wire { height: 34%; }
+  .hero .wire.w1 { left: 22%; }
+  .hero .wire.w2 { left: 78%; }
+  .hero .lights { background: radial-gradient(ellipse 60% 30% at 50% 51.5%, rgba(24, 21, 18, 0) 0 58%, rgba(24, 21, 18, 0.5) 100%), rgba(24, 21, 18, 0.2); }
+}

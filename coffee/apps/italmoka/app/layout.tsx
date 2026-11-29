@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google';
 import '../styles/globals.css';
+import '../styles/loader.css';
+import Loader from '@/components/Loader';
 
 const display = Bodoni_Moda({
   subsets: ['latin'],
@@ -31,8 +33,10 @@ export const viewport: Viewport = { themeColor: '#070504', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${display.variable} ${sans.variable}`}>
+    <html lang="it" className={`${display.variable} ${sans.variable}`} data-intro="loading" suppressHydrationWarning>
       <body>
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        <Loader />
         <a className="skip" href="#legna">
           Salta al contenuto
         </a>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
+import Loader from '@/components/Loader';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--f-sans', display: 'swap' });
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono', display: 'swap' });
@@ -27,8 +28,12 @@ export const viewport: Viewport = { themeColor: '#111316', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${archivo.variable} ${plexMono.variable}`}>
-      <body>{children}</body>
+    <html lang="it" className={`${archivo.variable} ${plexMono.variable}`} data-intro="loading" suppressHydrationWarning>
+      <body>
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        <Loader />
+        {children}
+      </body>
     </html>
   );
 }

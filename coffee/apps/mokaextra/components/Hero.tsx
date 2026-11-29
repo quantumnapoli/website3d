@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
 import { initMotion, gsap, ScrollTrigger, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { BEATS, SHOP } from '@/lib/content';
 
 // Rettangolo del sacchetto nell'ultimo fotogramma reale della sequenza (coordinate normalizzate del fotogramma),
@@ -102,6 +103,58 @@ export function Hero() {
       tl.fromTo('.hero-pack', { autoAlpha: 0, clipPath: 'inset(100% 0 0 0)' }, { autoAlpha: 1, clipPath: 'inset(0% 0 0 0)', duration: 0.12, ease: 'sine.out' }, 0.86);
       tl.fromTo('.hero-pack-tag', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, 0.92);
       tl.to({}, { duration: 0.04 }, 0.96);
+
+      // ── Ingresso (dopo il loading «Sipario»): stesso linguaggio del velluto ──
+      // La camera si assesta, un riflesso di luce scorre sul tessuto, il titolo emerge lentamente come un rilievo
+      // illuminato, il filo d'oro ricama il monogramma di navigazione. Solo transform/opacity (+ maschera/tratto: pittura).
+      // Non tocca le proprietà pilotate dallo scroll (hero-intro, beat, veil, pack, cue): anima figli e wrapper.
+      const doc = el.ownerDocument;
+      const q = (sel: string) => Array.from(doc.querySelectorAll<HTMLElement>(sel));
+      const title = gsap.utils.toArray<HTMLElement>('.hero-title-a, .hero-title-b', el);
+      const kicker = el.querySelector<HTMLElement>('.hero-intro .kicker');
+      const sub = el.querySelector<HTMLElement>('.hero-sub');
+      const cueTxt = el.querySelector<HTMLElement>('.hero-cue span');
+      const cgi = el.querySelector<HTMLElement>('.hero-cgi');
+      const intro = el.querySelector<HTMLElement>('.hero-intro');
+      const media = el.querySelector<HTMLElement>('.hero-media');
+      const band = el.querySelector<HTMLElement>('.hero-sheen i');
+      const mono = q('.nav-mono img');
+      const thread = q('.nav-mono-thread path');
+      const navBits = q('.nav-lab, .nav-links a, .nav-shop, .nav-menu');
+      intro?.classList.add('hero-emerge');
+      gsap.set(media, { scale: 1.13, transformOrigin: '50% 58%' });
+      gsap.set(title, { '--m': 0, y: 22 });
+      gsap.set([kicker, sub, cueTxt, cgi], { autoAlpha: 0 });
+      gsap.set([kicker, sub], { y: 14 });
+      gsap.set(mono, { autoAlpha: 0, scale: 0.84 });
+      gsap.set(thread, { strokeDashoffset: 1.012 });
+      gsap.set(navBits, { autoAlpha: 0, y: -8 });
+      const ent = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'expo.out' },
+        onComplete: () => {
+          intro?.classList.remove('hero-emerge');
+          gsap.set(title, { clearProps: '--m,transform' });
+          gsap.set([kicker, sub, cueTxt, cgi, ...mono, ...navBits], { clearProps: 'opacity,visibility,transform' });
+          gsap.set(media, { clearProps: 'transform' });
+        },
+      });
+      ent.to(media, { scale: 1, duration: 2.4 }, 0)
+        .fromTo(band, { x: 0, opacity: 0 }, { x: () => window.innerWidth * 1.45, opacity: 1, duration: 2.1, ease: 'sine.inOut' }, 0.05)
+        .to(band, { opacity: 0, duration: 0.7, ease: 'sine.in' }, 1.5)
+        .to(title[0], { '--m': 150, duration: 2.0, ease: 'power2.inOut' }, 0.1)
+        .to(title[0], { y: 0, duration: 2.0, ease: 'expo.out' }, 0.1)
+        .to(title[1], { '--m': 150, duration: 2.0, ease: 'power2.inOut' }, 0.45)
+        .to(title[1], { y: 0, duration: 2.0, ease: 'expo.out' }, 0.45)
+        .to(kicker, { autoAlpha: 1, y: 0, duration: 1.4 }, 0.3)
+        .to(sub, { autoAlpha: 1, y: 0, duration: 1.4 }, 1.0)
+        .to(cueTxt, { autoAlpha: 1, duration: 1 }, 1.3)
+        .to(cgi, { autoAlpha: 1, duration: 1 }, 1.3)
+        .to(thread, { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut' }, 0.35)
+        .to(mono, { autoAlpha: 1, scale: 1, duration: 1.3 }, 0.9)
+        .to(navBits, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.06 }, 0.8);
+      const offReveal = onReveal(() => ent.play());
+      return () => offReveal();
     }, el);
 
     return () => { mm.revert(); ro.disconnect(); window.clearInterval(poll); };
@@ -113,9 +166,10 @@ export function Hero() {
         <picture>
           <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcSet="/seq/velvet/mobile/poster.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="hero-poster" src="/seq/velvet/desktop/poster.webp" alt="" fetchPriority="high" decoding="async" width={1280} height={720} />
+          <img className="hero-poster" src="/seq/velvet/desktop/poster.webp" alt="" data-sequence-poster fetchPriority="high" decoding="async" width={1280} height={720} />
         </picture>
         {seqOn && <ScrollSequence ref={seq} base="/seq/velvet" fit="cover" focus={[0.5, 0.5]} initial={prog.current} onReady={() => window.dispatchEvent(new Event('velvet:seq'))} label="Sequenza CGI: il velluto si muove, una goccia di espresso lo attraversa, la trama diventa liquida e il sacchetto Velvet emerge dalle pieghe" className="hero-seq" />}
+        <div className="hero-sheen" aria-hidden="true"><i /></div>
         <div className="hero-veil" aria-hidden="true" />
         <div className="hero-shade" aria-hidden="true" />
         <div ref={pack} className="hero-pack">

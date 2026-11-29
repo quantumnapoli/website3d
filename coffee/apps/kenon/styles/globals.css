@@ -112,6 +112,7 @@ body[data-theme='paper'] .mast .btn--line:hover { color: var(--paper-3); backgro
 .dial { position: fixed; left: var(--gutter); bottom: 28px; z-index: 45; display: flex; align-items: flex-end; gap: 18px; color: var(--cream); transition: color .5s var(--ease); }
 body[data-theme='paper'] .dial { color: var(--ink); }
 .dial__face { position: relative; width: 132px; height: 132px; border-radius: 50%; }
+.dial__hands { position: absolute; inset: 0; }
 .dial__face svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .dial__ring { fill: rgba(11,10,8,.55); stroke: currentColor; stroke-opacity: .5; }
 body[data-theme='paper'] .dial__ring { fill: rgba(246,241,230,.75); }
@@ -179,8 +180,9 @@ main section[id] { position: relative; }
 .hero__pack-items .tin { width: clamp(150px, 15vw, 270px); }
 .hero__pack-items .bag { width: clamp(120px, 11.5vw, 210px); }
 .hero__pack-cap { position: absolute; right: 10vw; bottom: calc(13vh - 34px); }
-.hero__scroll { position: absolute; z-index: 4; left: 50%; bottom: 76px; transform: translateX(-50%); font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.hero__scroll::after { content: ''; width: 1px; height: 38px; background: linear-gradient(var(--gold), transparent); animation: drip 2.2s var(--ease) infinite; transform-origin: top; }
+.hero__scroll { position: absolute; z-index: 4; left: 50%; bottom: 76px; transform: translateX(-50%); font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; }
+.hero__scroll-in { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.hero__scroll-in::after { content: ''; width: 1px; height: 38px; background: linear-gradient(var(--gold), transparent); animation: drip 2.2s var(--ease) infinite; transform-origin: top; }
 @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
 /* ——— I · ORIGINI ——— */
@@ -569,4 +571,54 @@ main section[id] { position: relative; }
   .chron__head .kicker { display: none; }
   .chron__head .h3 { margin-top: 0 !important; }
   .panel__media { height: 19svh; }
+}
+
+/* ——— LOADING · «il quadrante che riavvolge» (vedi docs/CREATIVE.md «Loading e ingresso») ———
+   --pre (0→1) è scritta dal kit sull'overlay a ogni frame: lancette, sepia, orlo, barra la leggono.
+   Si animano solo transform/opacity/mask (pittura): nessuna proprietà di layout. */
+.pre { position: fixed; inset: 0; z-index: 200; overflow: hidden; color: var(--cream); --ir: 0px; --ix: 50%; --iy: 46%; animation: pre-failsafe .4s 14s both; }
+@keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+.pre__field { position: absolute; inset: 0; background: #0b0a08; }
+.pre.is-iris .pre__field { -webkit-mask-image: radial-gradient(circle at var(--ix) var(--iy), transparent calc(var(--ir) - .5px), #000 calc(var(--ir) + .5px)); mask-image: radial-gradient(circle at var(--ix) var(--iy), transparent calc(var(--ir) - .5px), #000 calc(var(--ir) + .5px)); }
+.pre__cold, .pre__warm { position: absolute; inset: 0; will-change: opacity; }
+.pre__cold { background: radial-gradient(ellipse 62% 56% at 50% 44%, #2b2e31 0%, rgba(43,46,49,0) 74%); opacity: calc(.9 - var(--pre, 0) * .9); }
+.pre__warm { background: radial-gradient(ellipse 74% 64% at 50% 44%, #6c4826 0%, #44301a 40%, #1c130b 78%, #0e0b08 100%); opacity: var(--pre, 0); }
+.pre__field::after { content: ''; position: absolute; inset: 0; background-image: url('/media/grain.png'); background-size: 160px; opacity: .08; }
+/* l'anello d'oro sul bordo del cerchio che si apre */
+.pre__ring { position: absolute; inset: 0; background: var(--gold); opacity: 0; visibility: hidden; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle at var(--ix) var(--iy), transparent calc(var(--ir) - 2.5px), #000 calc(var(--ir) - 2.5px), #000 calc(var(--ir) + .5px), transparent calc(var(--ir) + .5px));
+  mask-image: radial-gradient(circle at var(--ix) var(--iy), transparent calc(var(--ir) - 2.5px), #000 calc(var(--ir) - 2.5px), #000 calc(var(--ir) + .5px), transparent calc(var(--ir) + .5px)); }
+.pre__brand { position: absolute; left: var(--gutter); top: 4.5px; width: 118px; height: 55px; object-fit: contain; opacity: .9; }
+.pre__stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--d) * .09); --d: min(58vmin, 340px); }
+.pre__dial { position: relative; width: var(--d); height: var(--d); flex: none; color: var(--cream); will-change: transform; }
+.pre__dial svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pre__face { fill: rgba(11,10,8,.55); stroke: currentColor; stroke-opacity: .5; stroke-width: 1; }
+.pre__minor { stroke: currentColor; stroke-opacity: .35; }
+.pre__arc { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--pre, 0)); transform-origin: 66px 66px; transform: scale(-1, 1) rotate(-90deg); }
+.pre__dot { fill: var(--gold); stroke: currentColor; stroke-width: 1; fill-opacity: clamp(0, calc((var(--pre, 0) - var(--t, 0)) * 12), 1); }
+.pre__hand { position: absolute; left: 50%; top: 50%; transform-origin: 50% 100%; border-radius: 2px; will-change: transform; }
+.pre__hand--h { width: calc(var(--d) * .026); height: calc(var(--d) * .2414); margin: calc(var(--d) * -.2414) 0 0 calc(var(--d) * -.013); background: var(--gold); transform: rotate(calc((1 - var(--pre, 0)) * 360deg)); }
+.pre__hand--m { width: calc(var(--d) * .011); height: calc(var(--d) * .379); margin: calc(var(--d) * -.379) 0 0 calc(var(--d) * -.0055); background: currentColor; transform: rotate(calc((1 - var(--pre, 0)) * 3240deg)); }
+.pre__pin { position: absolute; left: 50%; top: 50%; width: calc(var(--d) * .0776); height: calc(var(--d) * .0776); margin: calc(var(--d) * -.0388); border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 calc(var(--d) * .017) var(--lacquer); }
+/* contatore a rulli (contachilometri): 2026 → 1892, solo scorrimento ritmico tra i due anni verificati */
+.pre__year { display: flex; font-family: var(--f-display); font-weight: 400; font-size: calc(var(--d) * .4); line-height: 1; letter-spacing: -.03em; font-variant-numeric: lining-nums tabular-nums; color: var(--cream); color: color-mix(in srgb, #a9a69e, var(--cream) calc(var(--pre, 0) * 100%)); }
+.pre__col { display: block; height: 1em; overflow: hidden; }
+.pre__strip { display: block; will-change: transform; }
+.pre__strip i { display: block; height: 1em; line-height: 1; font-style: normal; }
+.pre__cap { margin: 0; font-family: var(--f-mono); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--cream-2); text-align: center; }
+.pre__hud { position: absolute; left: var(--gutter); right: 230px; bottom: 26px; display: flex; align-items: center; gap: 22px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; color: var(--cream); }
+.pre__track { flex: 1; height: 1px; background: rgba(239,231,214,.3); position: relative; }
+.pre__fill { position: absolute; inset: 0; background: var(--gold); transform-origin: 0 50%; transform: scaleX(var(--pre, 0)); }
+.pre__pct { min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.pre__sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-aspect-ratio: 1/1) { .pre__stage { --d: min(66vw, 300px); } }
+@media (max-width: 860px) {
+  .pre__brand { left: 16px; top: 7.5px; width: 92px; height: 43px; }
+  .pre__hud { left: 16px; right: 16px; bottom: 84px; }
+  .pre__cap { font-size: 11px; letter-spacing: .16em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pre { animation: pre-failsafe .4s 14s both !important; }
+  .pre__hand { transform: none !important; }
+  .pre__arc { stroke-dashoffset: 0; }
 }

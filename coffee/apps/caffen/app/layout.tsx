@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Cormorant, Geist_Mono } from 'next/font/google';
 import '../styles/globals.css';
+import Loader from '@/components/Loader';
 
 const display = Geist({ subsets: ['latin'], weight: 'variable', variable: '--f-display', display: 'swap' });
 const serif = Cormorant({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--f-serif', display: 'swap' });
@@ -28,8 +29,12 @@ export const viewport: Viewport = { themeColor: '#e6e2db', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
-      <body>{children}</body>
+    <html lang="it" className={`${display.variable} ${serif.variable} ${mono.variable}`} data-intro="loading" suppressHydrationWarning>
+      <body>
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        <Loader />
+        {children}
+      </body>
     </html>
   );
 }

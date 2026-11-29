@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Courier_Prime } from 'next/font/google';
 import '../styles/globals.css';
+import Loader from '@/components/Loader';
 
 // Bricolage Grotesque (titoli e testo) + Courier Prime (carattere da macchina da scrivere del diario di bordo):
 // coppia scelta per non ripetere la tipografia degli altri nove siti del Lab.
@@ -27,8 +28,14 @@ export const viewport: Viewport = { themeColor: '#0f1a21', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${bricolage.variable} ${courier.variable}`}>
-      <body>{children}</body>
+    <html lang="it" className={`${bricolage.variable} ${courier.variable}`} data-intro="loading" suppressHydrationWarning>
+      <body>
+        {/* senza JavaScript il loading non deve coprire la pagina (niente <head> dichiarato qui: Netlify vi inietta un commento e React non idraterebbe) */}
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        {/* loading «carta nautica»: renderizzato dal server, visibile al primo paint */}
+        <Loader />
+        {children}
+      </body>
     </html>
   );
 }

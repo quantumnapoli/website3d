@@ -21,6 +21,18 @@ export const ROOMS: Room[] = [
   { id: 'uscita', n: 'VIII', name: 'Uscita', short: 'Uscita' },
 ];
 
+// Pianta della galleria: rettangoli delle sale (viewBox 0 0 120 80), usata dalla navigazione e dal loading
+export const PLAN: Record<string, [number, number, number, number]> = {
+  ingresso: [0, 42, 40, 38],
+  manifesto: [0, 0, 40, 40],
+  maestri: [42, 0, 78, 22],
+  materia: [42, 24, 36, 26],
+  collezione: [80, 24, 40, 26],
+  family: [42, 52, 36, 28],
+  visita: [80, 52, 22, 28],
+  uscita: [104, 52, 16, 28],
+};
+
 // Le cinque "opere": miscele e monorigine (pagine /le-nostre-miscele, /specialty-coffee, /box-degustazione)
 export type Blend = {
   key: string;

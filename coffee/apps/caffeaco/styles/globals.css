@@ -212,6 +212,17 @@ button { font: inherit; color: inherit; }
   .hero__packs { bottom: 14vh; }
   .hero__arrival { top: calc(var(--header-h) + 64px); }
 }
+
+/* ingresso: «camera» che si assesta, alba calda, timbro che si imprime (stati iniziali impostati da GSAP in Hero.tsx) */
+.hero__cam { position: absolute; inset: 0; }
+.hero__dawn { position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse 75% 60% at 28% 80%, rgba(227, 154, 72, 0.62), rgba(227, 154, 72, 0.2) 46%, rgba(227, 154, 72, 0) 74%); }
+.hero__stamp { position: absolute; right: 0; bottom: 0; width: clamp(96px, 9vw, 132px); height: clamp(96px, 9vw, 132px); rotate: -14deg; fill: none; stroke: #e0794d; stroke-width: 2; opacity: 0.9; pointer-events: none; overflow: visible; }
+.hero__stamp .stamp__ring, .hero__stamp .stamp__mid { fill: #e0794d; stroke: none; }
+.hero__stamp .stamp__ring { font-size: 10px; }
+.hero__stamp .stamp__mid { font-size: 12.5px; letter-spacing: 0.5px; }
+.hero__stamp .stamp__ripple { transform-box: fill-box; transform-origin: center; opacity: 0; stroke-width: 1.5; }
+@media (max-width: 767px) { .hero__stamp { right: 0; bottom: auto; top: calc(100% + 1.4rem); width: 92px; height: 92px; } }
 /* reduced motion: fotogramma fisso e tutti i contenuti leggibili */
 .hero.is-static .hero__beats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: absolute; left: var(--gutter); right: calc(var(--route-w) + var(--gutter)); width: auto; bottom: 4vh; }
 .hero.is-static .beat { position: static; padding: 0.7rem 0.9rem; }
@@ -454,6 +465,103 @@ button { font: inherit; color: inherit; }
 .concept-note__stamp { display: inline-block; border: 1px solid var(--fog); padding: 0.3em 0.7em; font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-2deg); }
 .concept-note__links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .concept-note a { color: var(--mist); min-height: 44px; display: inline-flex; align-items: center; }
+
+
+/* ==========================================================================
+   LOADING — «carta nautica» (components/Loader.tsx). Carta fredda, inchiostro marine; uscita «nebbia che si alza».
+   Si animano solo transform/opacity/stroke-dashoffset/offset-distance (nessun CLS).
+   ========================================================================== */
+:root { --chart: var(--mist); --chart-ink: var(--marine); }
+.pre { position: fixed; inset: 0; z-index: 300; overflow: hidden; color: var(--night); font-family: var(--f-code); animation: pre-failsafe 0.4s 14s both; }
+@keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+.pre[data-state='done'] { visibility: hidden; }
+.pre__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* velo: carta piena in alto, sfuma verso il basso; sale e scopre la hero */
+.pre__veil { position: absolute; left: 0; right: 0; top: 0; height: 190%; will-change: transform;
+  background: linear-gradient(to bottom, #dde3e3 0%, #dde3e3 52%, rgba(221, 227, 227, 0.9) 60%, rgba(221, 227, 227, 0.62) 71%, rgba(221, 227, 227, 0.3) 84%, rgba(221, 227, 227, 0.1) 94%, rgba(221, 227, 227, 0) 100%); }
+.pre__mist { position: absolute; left: -30%; width: 160%; height: 70%; top: 100%; pointer-events: none; will-change: transform; }
+.pre__mist--a { background: radial-gradient(ellipse 42% 38% at 30% 55%, rgba(221, 227, 227, 0.78), rgba(221, 227, 227, 0) 70%), radial-gradient(ellipse 30% 32% at 76% 48%, rgba(221, 227, 227, 0.6), rgba(221, 227, 227, 0) 72%); }
+.pre__mist--b { height: 55%; background: radial-gradient(ellipse 36% 34% at 62% 50%, rgba(169, 184, 192, 0.5), rgba(169, 184, 192, 0) 70%), radial-gradient(ellipse 26% 30% at 22% 52%, rgba(221, 227, 227, 0.55), rgba(221, 227, 227, 0) 72%); }
+
+/* carta: graticolo, cornice a tacche, vignettatura */
+.pre__chart { position: absolute; inset: 0; will-change: transform, opacity;
+  background-color: var(--chart);
+  background-image:
+    linear-gradient(rgba(29, 46, 56, 0.11) 1px, transparent 1px), linear-gradient(90deg, rgba(29, 46, 56, 0.11) 1px, transparent 1px),
+    linear-gradient(rgba(29, 46, 56, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(29, 46, 56, 0.05) 1px, transparent 1px);
+  background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px; background-position: center; }
+.pre__chart::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 85% 80% at 50% 50%, rgba(221, 227, 227, 0) 55%, rgba(61, 84, 98, 0.16) 100%); }
+.pre__tk { position: absolute; border: 0 solid var(--chart-ink); pointer-events: none; }
+.pre__tk--t, .pre__tk--b { left: 14px; right: 14px; height: 7px; border-width: 1px 1px; background: repeating-linear-gradient(90deg, rgba(29, 46, 56, 0.78) 0 14px, transparent 14px 28px); }
+.pre__tk--t { top: 14px; } .pre__tk--b { bottom: 14px; }
+.pre__tk--l, .pre__tk--r { top: 22px; bottom: 22px; width: 7px; border-width: 0 1px; background: repeating-linear-gradient(180deg, rgba(29, 46, 56, 0.78) 0 14px, transparent 14px 28px); }
+.pre__tk--l { left: 14px; } .pre__tk--r { right: 14px; }
+
+.pre__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pre__svg--tall { display: none; }
+.pre__bathy path { fill: none; stroke: rgba(61, 84, 98, 0.22); stroke-width: 1.1; }
+.pre__rose circle { fill: none; stroke: rgba(29, 46, 56, 0.55); stroke-width: 1; }
+.pre__rose .pre__dash { stroke-dasharray: 2 4; stroke: rgba(29, 46, 56, 0.45); }
+.pre__star { fill: rgba(29, 46, 56, 0.12); stroke: rgba(29, 46, 56, 0.6); stroke-width: 1; }
+.pre__t { font-family: var(--f-code); fill: var(--steel); }
+.pre__t--n { font-size: 13px; letter-spacing: 0.08em; font-weight: 700; }
+.pre__t--place { font-size: 15px; letter-spacing: 0.16em; text-transform: uppercase; fill: var(--night); }
+.pre__place { font-weight: 700; }
+.pre__c { font-size: 11.5px; letter-spacing: 0.1em; fill: var(--steel); font-weight: 400; }
+
+.pre__plan { fill: none; stroke: rgba(61, 84, 98, 0.7); stroke-width: 1.8; stroke-dasharray: 2 8; stroke-linecap: round; }
+.pre__draw { fill: none; stroke: var(--chart-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--pre, 0)); }
+.pre__wp-ring { fill: var(--chart); stroke: rgba(29, 46, 56, 0.6); stroke-width: 1.4; }
+.pre__wp-dot { fill: var(--chart-ink); opacity: clamp(0, calc((var(--pre, 0) - var(--t) + 0.01) * 120), 1); }
+.pre__wp .pre__t { opacity: calc(0.5 + 0.5 * clamp(0, calc((var(--pre, 0) - var(--t) + 0.01) * 120), 1)); }
+.pre__prow { fill: var(--night); offset-rotate: auto; offset-distance: calc(var(--pre, 0) * 100%); }
+
+.pre__tower { fill: var(--chart); stroke: var(--chart-ink); stroke-width: 1.8; }
+.pre__tower-core { fill: var(--chart-ink); }
+.pre__lamp { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.pre__beam { rotate: -24deg; animation: pre-sweep 3.4s linear infinite; }
+@keyframes pre-sweep { to { transform: rotate(360deg); } }
+.pre__beam-edge { stroke: rgba(29, 46, 56, 0.5); stroke-width: 1.2; stroke-dasharray: 4 5; }
+
+/* testi: sempre in riquadri di larghezza fissa (monospazio) per non spostare nulla mentre cambiano */
+.pre__head { position: absolute; left: 52px; top: 54px; max-width: 24rem; }
+.pre__kicker { margin: 0 0 0.5rem; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--steel); font-weight: 700; }
+.pre__note { margin: 0; font-size: 0.72rem; letter-spacing: 0.06em; line-height: 1.5; color: var(--steel); }
+.pre__cart { position: absolute; left: 52px; bottom: 54px; width: 22.5rem; padding: 14px 16px 12px; background: rgba(221, 227, 227, 0.9); border: 1px solid var(--chart-ink); box-shadow: 5px 5px 0 rgba(29, 46, 56, 0.12); }
+.pre__brand { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(29, 46, 56, 0.35); }
+.pre__brand img { width: 44px; height: 44px; flex: none; }
+.pre__brand span { display: flex; flex-direction: column; line-height: 1.2; }
+.pre__brand b { font-family: var(--f-title); font-weight: 600; font-stretch: 112%; font-size: 1.25rem; color: var(--night); }
+.pre__brand i { font-style: normal; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--steel); }
+.pre__coords { margin: 12px 0 8px; display: flex; flex-direction: column; font-weight: 700; font-size: 1.7rem; line-height: 1.18; letter-spacing: 0.01em; color: var(--night); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pre__coords span { display: block; height: 1.18em; }
+.pre__row { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--steel); border-top: 1px solid rgba(29, 46, 56, 0.35); padding-top: 8px; }
+.pre__leg { display: block; flex: 1 1 0; min-width: 0; height: 1.2em; overflow: hidden; white-space: nowrap; }
+.pre__pct { flex: none; font-weight: 700; color: var(--night); }
+
+@media (max-width: 767px), (max-aspect-ratio: 4/5) {
+  .pre__svg--wide { display: none; }
+  .pre__svg--tall { display: block; }
+  .pre__chart { background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px; }
+  .pre__tk--t, .pre__tk--b { left: 8px; right: 8px; height: 7px; background-size: auto; }
+  .pre__tk--t { top: 8px; } .pre__tk--b { bottom: 8px; }
+  .pre__tk--l, .pre__tk--r { top: 15px; bottom: 15px; width: 7px; }
+  .pre__tk--l { left: 8px; } .pre__tk--r { right: 8px; }
+  .pre__t--n { font-size: 11px; }
+  .pre__t--place { font-size: 12px; letter-spacing: 0.12em; }
+  .pre__c { font-size: 9.5px; }
+  /* in verticale la targa sta in alto, la nota in basso a sinistra (a destra resta libera la zona del badge Netlify) */
+  .pre__cart { left: 24px; right: 24px; top: 34px; bottom: auto; width: auto; padding: 10px 12px 9px; }
+  .pre__brand { padding-bottom: 9px; }
+  .pre__brand b { font-size: 1.1rem; }
+  .pre__coords { font-size: 1.35rem; margin: 9px 0 6px; flex-direction: row; justify-content: space-between; }
+  .pre__row { font-size: 0.68rem; padding-top: 7px; }
+  .pre__head { top: auto; bottom: 30px; left: 24px; max-width: 11.5rem; }
+  .pre__kicker { font-size: 0.66rem; margin-bottom: 0.3rem; }
+  .pre__note { font-size: 0.64rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pre__beam { animation: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

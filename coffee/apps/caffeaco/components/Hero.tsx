@@ -2,10 +2,29 @@
 import { useEffect, useRef } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { defer } from './sched';
 import { BEATS, BLENDS } from './data';
 
 const SEQ_END = 0.84; // quota del pin in cui finisce la sequenza: poi entra il compositing dei packshot ufficiali
+
+/** Timbro «GENOVA · ANNI ’30» (lo stesso del diario di bordo): in ingresso si imprime sul titolo. Il ricordo è biografico (Nino, anni ’30). */
+function HeroStamp() {
+  return (
+    <svg className="hero__stamp" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <path id="c-hero" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" />
+      </defs>
+      <circle className="stamp__ripple" cx="60" cy="60" r="56" />
+      <circle cx="60" cy="60" r="56" />
+      <circle cx="60" cy="60" r="36" />
+      <text className="stamp__ring">
+        <textPath href="#c-hero">GENOVA · GENOVA · GENOVA ·</textPath>
+      </text>
+      <text x="60" y="66" textAnchor="middle" className="stamp__mid">ANNI ’30</text>
+    </svg>
+  );
+}
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -22,6 +41,63 @@ export default function Hero() {
       return defer(1, () => {});
     }
     let ctx: gsap.Context | null = null;
+    let intro: gsap.Context | null = null;
+    let offReveal: (() => void) | null = null;
+
+    // INGRESSO (regia «carta nautica → alba»): stati iniziali impostati qui (solo senza reduced-motion), la timeline parte
+    // da onReveal, cioè quando il velo di nebbia del loading sta già scoprendo il porto. Solo transform, opacity, clip-path e colore.
+    // Le proprietà pilotate dallo scroll (titolo, nebbie, grading, didascalie) non vengono toccate: si anima la «camera»
+    // (wrapper di poster e sequenza), le righe del titolo, il timbro, la linea di rotta e la plancia.
+    const armIntro = () => {
+      intro = gsap.context(() => {
+        const q = <T extends HTMLElement>(sel: string) => gsap.utils.toArray<T>(sel, document);
+        const desk = window.matchMedia('(min-width: 1024px)').matches;
+        const lineAx = desk ? { scaleY: 0, transformOrigin: '50% 0%' } : { scaleX: 0, transformOrigin: '0% 50%' };
+        const lineTo = desk ? { scaleY: 1 } : { scaleX: 1 };
+        gsap.set('.hero__cam', { scale: 1.1, transformOrigin: '36% 64%' });
+        gsap.set(q('.hero__title .kicker'), { autoAlpha: 0, y: 14 });
+        gsap.set(q('.h1__a, .h1__b'), { clipPath: 'inset(0 100% 0 0)', color: '#8da6b5' });
+        gsap.set(q('.hero__lede'), { autoAlpha: 0, y: 18 });
+        gsap.set(q('.hero__stamp'), { autoAlpha: 0, scale: 1.8, rotation: -22, transformOrigin: '50% 50%' });
+        gsap.set(q('.hero__cgi, .hero__hud, .hero__hint'), { autoAlpha: 0 });
+        gsap.set(q('.bridge'), { yPercent: -100 });
+        gsap.set(q('.route'), { autoAlpha: 0 });
+        gsap.set(q('.route__line'), lineAx);
+        gsap.set(q('.route li'), desk ? { autoAlpha: 0, x: 22 } : { autoAlpha: 0, y: -8 });
+
+        const clear = () => gsap.set(q('.hero__cam, .hero__title .kicker, .h1__a, .h1__b, .hero__lede, .hero__cgi, .hero__hud, .hero__hint, .bridge, .route, .route__line, .route li'), { clearProps: 'transform,opacity,visibility,clipPath,color' });
+        const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' }, onComplete: clear });
+        // camera: push-in che si assesta mentre la nebbia sale; un colpetto all'impatto del timbro
+        tl.to('.hero__cam', { scale: 1, duration: 2.3, ease: 'power2.out' }, 0)
+          .to('.bridge', { yPercent: 0, duration: 0.9 }, 0.1)
+          // freddo → caldo: un'alba ambra che si accende all'orizzonte e si ritira
+          .to('.hero__dawn', { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0.15)
+          .to('.hero__dawn', { opacity: 0, duration: 1.3, ease: 'power1.inOut' }, 1.05)
+          .to(q('.hero__title .kicker'), { autoAlpha: 1, y: 0, duration: 0.7 }, 0.3)
+          // titolo: scritto da sinistra come la riga di un diario; il colore passa dal blu nebbia al caldo (Voyage si accende)
+          .to(q('.h1__a'), { clipPath: 'inset(0 0% 0 0)', duration: 1.05, ease: 'power3.inOut' }, 0.35)
+          .to(q('.h1__a'), { color: '#dde3e3', duration: 1.3, ease: 'power1.inOut' }, 0.35)
+          .to(q('.h1__b'), { clipPath: 'inset(0 0% 0 0)', duration: 1.05, ease: 'power3.inOut' }, 0.55)
+          .to(q('.h1__b'), { keyframes: [{ color: '#f2b266', duration: 0.6 }, { color: '#e2d3b5', duration: 0.8 }], ease: 'power1.inOut' }, 0.55)
+          .to(q('.hero__lede'), { autoAlpha: 1, y: 0, duration: 0.8 }, 0.95)
+          // timbro «GENOVA · ANNI ’30»: cala, si imprime e lascia un'onda d'inchiostro
+          .to(q('.hero__stamp'), { autoAlpha: 0.9, scale: 1, rotation: 0, duration: 0.24, ease: 'power4.in' }, 1.25)
+          .fromTo('.hero__stamp .stamp__ripple', { opacity: 0.8, scale: 1 }, { opacity: 0, scale: 1.5, duration: 0.7, ease: 'power2.out' }, 1.49)
+          .to('.hero__cam', { y: 5, duration: 0.08, ease: 'power2.out' }, 1.49)
+          .to('.hero__cam', { y: 0, duration: 0.35, ease: 'power2.out' }, 1.57)
+          // linea di rotta fissa: si traccia e accende le sette tappe
+          .to(q('.route'), { autoAlpha: 1, duration: 0.5 }, 0.7)
+          .to(q('.route__line'), { ...lineTo, duration: 1.3, ease: 'power2.inOut' }, 0.8)
+          .to(q('.route li'), desk ? { autoAlpha: 1, x: 0, duration: 0.5, stagger: 0.12 } : { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.12 }, 0.95)
+          .to(q('.hero__cgi, .hero__hud'), { autoAlpha: 1, duration: 0.8 }, 1.4)
+          .to(q('.hero__hint'), { autoAlpha: 1, duration: 0.8 }, 1.8);
+        offReveal = onReveal(() => { tl.play(); });
+        // segnala al loading che gli stati iniziali sono pronti
+        document.documentElement.dataset.heroArmed = '1';
+        window.dispatchEvent(new Event('aco:armed'));
+      });
+    };
+
     const cancel = defer(1, () => { ctx = gsap.context(() => {
       const beats = gsap.utils.toArray<HTMLElement>('.beat');
       const ticks = gsap.utils.toArray<HTMLElement>('.hero__tick');
@@ -64,13 +140,16 @@ export default function Hero() {
       tl.fromTo('.hero__veil', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, SEQ_END - 0.04);
       tl.fromTo('.hero__pack', { yPercent: 70, autoAlpha: 0, rotate: (i) => [-6, 0, 6][i] }, { yPercent: 0, autoAlpha: 1, rotate: (i) => [-4, 0, 4][i], stagger: 0.025, duration: 0.11 }, SEQ_END - 0.02);
       tl.fromTo('.hero__arrival', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.08 }, SEQ_END + 0.05);
-    }, el); });
-    return () => { cancel(); ctx?.revert(); };
+    }, el);
+      armIntro();
+    });
+    return () => { cancel(); offReveal?.(); ctx?.revert(); intro?.revert(); document.documentElement.removeAttribute('data-hero-armed'); };
   }, []);
 
   return (
     <section id="partenza" data-section className="hero" ref={root} aria-labelledby="hero-title">
       <div className="hero__stage">
+        <div className="hero__cam">
         <picture className="hero__poster">
           <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcSet="/seq/voyage/mobile/poster.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -84,10 +163,12 @@ export default function Hero() {
           focus={[0.5, 0.5]}
           label="Sequenza CGI: alba sul porto di Genova, una nave attraversa l’inquadratura, un sacco di iuta, la torrefazione, i chicchi tostati e l’espresso nella tazzina."
         />
+        </div>
         <div className="hero__grade hero__grade--cold" aria-hidden="true" />
         <div className="hero__grade hero__grade--warm" aria-hidden="true" />
         <div className="hero__fog hero__fog--a" aria-hidden="true" />
         <div className="hero__fog hero__fog--b" aria-hidden="true" />
+        <div className="hero__dawn" aria-hidden="true" />
         <div className="hero__veil" aria-hidden="true" />
 
         <p className="tag tag--cgi hero__cgi">CGI · rappresentazione cinematografica</p>
@@ -102,6 +183,7 @@ export default function Hero() {
             Dal porto di Genova che accese il sogno di un bambino, fino alla tazzina. Un viaggio in sei tappe nella storia di
             <em> “Creatori di sapori dal 1983”</em>.
           </p>
+          <HeroStamp />
         </div>
         <p className="hero__hint" aria-hidden="true"><span /> Scorri: si salpa</p>
 

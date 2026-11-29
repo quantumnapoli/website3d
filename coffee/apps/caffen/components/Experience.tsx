@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { SECTIONS, SHOP, LAB } from './data';
 import { enqueue } from './queue';
 
@@ -77,6 +78,37 @@ export default function Experience({ children }: { children: React.ReactNode }) 
       })),
     ];
     return () => { cancels.forEach((c) => c()); ctxs.forEach((c) => c.revert()); };
+  }, []);
+
+  // INGRESSO della navigazione: l'indice laterale (desktop) e la barra inferiore (mobile) si tracciano.
+  // Parte con il reveal del loading; stati iniziali con GSAP solo se il movimento è consentito.
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      const mob = gsap.utils.toArray<HTMLElement>('.mob, .lablink');
+      const rail = gsap.utils.toArray<HTMLElement>('.rail');
+      const items = gsap.utils.toArray<HTMLElement>('.rail__nav li');
+      const tracks = gsap.utils.toArray<HTMLElement>('.rail__track');
+      const foot = gsap.utils.toArray<HTMLElement>('.rail__foot');
+      gsap.set(rail, { clipPath: 'inset(0% 0% 100% 0%)' });
+      gsap.set(items, { opacity: 0, x: -14 });
+      gsap.set(tracks, { scaleX: 0, transformOrigin: '0% 50%' });
+      gsap.set(foot, { opacity: 0, y: 14 });
+      gsap.set(mob, { clipPath: 'inset(0% 100% 0% 0%)' });
+      const tl = gsap.timeline({
+        paused: true,
+        defaults: { ease: 'expo.out' },
+        onComplete: () => { gsap.set([...rail, ...mob], { clearProps: 'clipPath' }); },
+      });
+      tl.to(rail, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut' }, 0.05)
+        .to(items, { opacity: 1, x: 0, duration: 0.8, stagger: 0.045 }, 0.35)
+        .to(tracks, { scaleX: 1, duration: 0.9, stagger: 0.05 }, 0.5)
+        .to(foot, { opacity: 1, y: 0, duration: 0.8 }, 0.95)
+        .to(mob, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, stagger: 0.12, ease: 'power3.inOut' }, 0.7);
+      const stop = onReveal(() => tl.play());
+      return () => stop();
+    });
+    return () => ctx.revert();
   }, []);
 
   useEffect(() => {

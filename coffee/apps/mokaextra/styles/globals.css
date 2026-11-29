@@ -25,6 +25,8 @@
   --gutter: clamp(16px, 4vw, 64px);
   --max: 1440px;
   --nav-h: 84px;
+  /* pieghe del velluto: condivise da sipario finale (.drape) e loading (.pre-cloth) */
+  --velvet-pleats: repeating-linear-gradient(90deg, #2c0b12 0, #4a121d 3.2vw, #5c1724 4.4vw, #3a0f17 6.4vw, #22080d 8vw);
   color-scheme: dark;
 }
 
@@ -423,7 +425,7 @@ canvas[data-sequence='loading'], canvas[data-sequence='error'] { opacity: 0; }
   position: absolute; top: 0; bottom: 0; width: 50%; z-index: 2;
   background:
     linear-gradient(180deg, rgba(22, 7, 9, 0.1), rgba(22, 7, 9, 0.7)),
-    repeating-linear-gradient(90deg, #2c0b12 0, #4a121d 3.2vw, #5c1724 4.4vw, #3a0f17 6.4vw, #22080d 8vw);
+    var(--velvet-pleats);
   box-shadow: 0 0 80px rgba(8, 2, 3, 0.8);
 }
 .drape-l { left: 0; transform: translateX(-100%); }
@@ -515,3 +517,128 @@ canvas[data-sequence='loading'], canvas[data-sequence='error'] { opacity: 0; }
   .drape-l { transform: translateX(-70%); }
   .drape-r { transform: translateX(70%); }
 }
+
+/* ───────────── LOADING «SIPARIO» + INGRESSO DELLA HERO ─────────────
+   Ante di velluto che si aprono in orizzontale; il monogramma ricamato in filo d'oro sta sulla cucitura.
+   Si animano solo transform / opacity (e proprietà di pittura: tratto SVG, maschera). */
+.pre {
+  --m: clamp(200px, min(56vw, 50svh), 460px); /* diametro del disco del monogramma */
+  --cy: 45%;
+  position: fixed; inset: 0; z-index: 300; overflow: hidden; color: var(--cream);
+  animation: pre-failsafe 0.4s 14s both;
+}
+@keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+/* prima che JavaScript sia idratato (rete lenta) nessuno imposta --pre: il filo comincia comunque a cucire, piano,
+   fino a ~ un quinto; appena il kit scrive --pre (attributo style) l'animazione decade e il progresso reale subentra */
+@property --pre { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes pre-wake { to { --pre: 0.2; } }
+.pre:not([style]) { animation: pre-failsafe 0.4s 14s both, pre-wake 6s cubic-bezier(0.2, 0.6, 0.3, 1) both; }
+.pre[data-state='done'] { visibility: hidden; }
+.pre-door { position: absolute; top: 0; bottom: 0; width: 50%; will-change: transform; }
+.pre-door-l { left: 0; --seam: 100%; }
+.pre-door-r { right: 0; width: calc(50% + 0.5px); --seam: 0%; }
+.pre-cloth {
+  position: absolute; inset: 0; overflow: hidden;
+  background:
+    radial-gradient(62% 70% at var(--seam) var(--cy), rgba(196, 62, 58, 0.26), rgba(196, 62, 58, 0) 72%),
+    linear-gradient(180deg, rgba(22, 7, 9, 0) 0%, rgba(22, 7, 9, 0.28) 55%, rgba(14, 4, 6, 0.8) 100%),
+    var(--velvet-pleats);
+}
+/* pelo del velluto: trama finissima che cattura la luce */
+.pre-cloth::before {
+  content: ''; position: absolute; inset: 0; opacity: 0.5;
+  background: repeating-linear-gradient(90deg, rgba(255, 190, 160, 0.035) 0 1px, rgba(0, 0, 0, 0) 1px 4px);
+}
+/* pieghe che si fanno più profonde quando l'anta si raccoglie */
+.pre-fold {
+  position: absolute; inset: 0; opacity: 0;
+  background: repeating-linear-gradient(90deg, rgba(10, 2, 4, 0.7) 0, rgba(10, 2, 4, 0) 2.6vw, rgba(10, 2, 4, 0.55) 5.2vw);
+}
+/* bordo interno: filetto d'oro e ombra della piega */
+.pre-edge { position: absolute; top: 0; bottom: 0; width: 22px; }
+.pre-door-l .pre-edge { right: 0; background: linear-gradient(270deg, rgba(8, 2, 3, 0.55), rgba(8, 2, 3, 0)); border-right: 1px solid rgba(217, 178, 110, 0.35); }
+.pre-door-r .pre-edge { left: 0; background: linear-gradient(90deg, rgba(8, 2, 3, 0.55), rgba(8, 2, 3, 0)); border-left: 1px solid rgba(217, 178, 110, 0.35); }
+/* ombra che l'anta proietta sulla hero mentre si apre (fuori dal bordo interno) */
+.pre-cast { position: absolute; top: 0; bottom: 0; width: 18vw; pointer-events: none; }
+.pre-door-l .pre-cast { left: 100%; background: linear-gradient(90deg, rgba(8, 2, 3, 0.6), rgba(8, 2, 3, 0)); }
+.pre-door-r .pre-cast { right: 100%; background: linear-gradient(270deg, rgba(8, 2, 3, 0.6), rgba(8, 2, 3, 0)); }
+
+/* monogramma ricamato: centrato sul bordo interno di ciascuna anta (metà e metà) */
+.pre-mono { position: absolute; top: var(--cy); width: calc(var(--m) * 1.4); height: calc(var(--m) * 1.1333); overflow: visible; }
+.pre-door-l .pre-mono { right: 0; transform: translate(50%, -50%); }
+.pre-door-r .pre-mono { left: 0; transform: translate(-50%, -50%); }
+.pre-t {
+  fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+  --k: clamp(0, calc((var(--pre, 0) - var(--a, 0)) / var(--w, 1)), 1);
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc((1 - var(--k)) * 1.012);
+}
+.pre-t-main { stroke-width: 2.1; }
+.pre-sh .pre-t { stroke: rgba(8, 2, 3, 0.62); stroke-width: 3.2; }
+.pre-star { fill: var(--gold); fill-opacity: clamp(0, calc((var(--pre, 0) - var(--f, 1)) * 22), 1); stroke-width: 1.5; }
+.pre-stitch { fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 2.4 5.2; }
+.pre-sh .pre-stitch { stroke: rgba(8, 2, 3, 0.55); stroke-width: 2.6; }
+.pre-tip { opacity: 0; transition: opacity 0.35s linear; }
+
+/* luce: alone caldo che cresce col filo + riflessi che scorrono sul tessuto */
+.pre-fx { position: absolute; inset: 0; pointer-events: none; }
+.pre-glow {
+  position: absolute; left: 50%; top: var(--cy); width: calc(var(--m) * 2.1); height: calc(var(--m) * 1.5);
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(226, 150, 96, 0.3), rgba(190, 60, 58, 0.1) 55%, rgba(0, 0, 0, 0));
+  opacity: clamp(0.15, calc(0.15 + var(--pre, 0) * 0.85), 1);
+}
+.pre-sheen { position: absolute; inset: 0; overflow: hidden; }
+.pre-sheen i {
+  position: absolute; top: -20%; left: 0; width: 30vw; height: 140%;
+  background: linear-gradient(90deg, rgba(255, 205, 160, 0) 0%, rgba(255, 205, 160, 0.075) 38%, rgba(255, 228, 196, 0.15) 50%, rgba(255, 205, 160, 0.06) 64%, rgba(255, 205, 160, 0) 100%);
+  transform: translateX(28vw) skewX(-16deg);
+  will-change: transform;
+}
+.pre-sheen i:first-child { animation: pre-sheen-a 5.2s cubic-bezier(0.45, 0, 0.35, 1) infinite; }
+.pre-sheen i:last-child { width: 16vw; opacity: 0.8; animation: pre-sheen-b 7.4s cubic-bezier(0.45, 0, 0.35, 1) -2.6s infinite; }
+@keyframes pre-sheen-a { 0% { transform: translateX(-34vw) skewX(-16deg); } 100% { transform: translateX(104vw) skewX(-16deg); } }
+@keyframes pre-sheen-b { 0% { transform: translateX(110vw) skewX(-16deg); } 100% { transform: translateX(-30vw) skewX(-16deg); } }
+
+/* testi: marchio in due righe come nel disco, folio, percentuale */
+.pre-meta { position: absolute; inset: 0; pointer-events: none; }
+.pre-word {
+  position: absolute; left: 50%; top: var(--cy); transform: translate(-50%, -50%);
+  display: grid; gap: 0.06em; text-align: center; padding-left: 0.16em;
+  font-family: var(--f-display), 'Didot', serif; font-weight: 500; line-height: 1;
+  font-size: calc(var(--m) * 0.125); letter-spacing: 0.16em; color: var(--cream);
+  text-shadow: 0 2px 18px rgba(22, 7, 9, 0.8);
+  opacity: clamp(0, calc((var(--pre, 0) - 0.3) * 2.4), 1);
+}
+.pre-sub {
+  position: absolute; left: 0; right: 0; top: calc(var(--cy) + var(--m) * 0.5 + 30px);
+  display: grid; justify-items: center; gap: 10px;
+}
+.pre-folio { font-family: var(--f-display), serif; font-style: italic; font-size: 1.05rem; letter-spacing: 0.06em; color: var(--cream-2); }
+.pre-pct { font-family: var(--f-sans), sans-serif; font-weight: 400; font-size: 0.72rem; letter-spacing: 0.3em; color: var(--gold); font-variant-numeric: tabular-nums; }
+.pre-pct small { font-size: 1em; margin-left: 0.4em; }
+.pre-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 899px) {
+  .pre { --cy: 43%; }
+  .pre-edge { width: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pre { animation: pre-failsafe 0.4s 14s both !important; }
+  .pre-tip { display: none; }
+}
+
+/* ingresso nella hero: il titolo emerge come un riflesso che scorre sul rilievo (maschera, solo pittura) */
+.hero-emerge .hero-title-a, .hero-emerge .hero-title-b {
+  -webkit-mask-image: linear-gradient(100deg, #000 calc(var(--m, 0) * 1% - 45%), transparent calc(var(--m, 0) * 1%));
+  mask-image: linear-gradient(100deg, #000 calc(var(--m, 0) * 1% - 45%), transparent calc(var(--m, 0) * 1%));
+}
+.hero-sheen { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.hero-sheen i {
+  position: absolute; top: -20%; left: 0; width: 34vw; height: 140%; opacity: 0;
+  background: linear-gradient(90deg, rgba(255, 205, 160, 0) 0%, rgba(255, 205, 160, 0.09) 36%, rgba(255, 230, 200, 0.2) 50%, rgba(255, 205, 160, 0.07) 66%, rgba(255, 205, 160, 0) 100%);
+  transform: translateX(-40vw) skewX(-16deg);
+}
+/* filo d'oro attorno al monogramma di navigazione (ricamato in ingresso) */
+.nav-mono { position: relative; }
+.nav-mono-thread { position: absolute; left: 50%; top: 50%; width: calc(100% + 16px); height: calc(100% + 16px); transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
+.nav-mono-thread path { fill: none; stroke: var(--gold); stroke-width: 1; stroke-opacity: 0.7; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 0; }

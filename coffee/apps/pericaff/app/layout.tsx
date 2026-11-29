@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Abril_Fatface, Bodoni_Moda, Archivo } from 'next/font/google';
 import '../styles/globals.css';
+import Loader from '@/components/Loader';
 
 // Abril Fatface è il display in uso sul sito ufficiale Pericaff (didone da locandina).
 const display = Abril_Fatface({ weight: '400', subsets: ['latin'], variable: '--f-display', display: 'swap' });
@@ -31,8 +32,12 @@ export const viewport: Viewport = { themeColor: '#0b0a09', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${display.variable} ${serif.variable} ${sans.variable}`}>
-      <body>{children}</body>
+    <html lang="it" className={`${display.variable} ${serif.variable} ${sans.variable}`} data-intro="loading" suppressHydrationWarning>
+      <body>
+        <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
+        <Loader />
+        {children}
+      </body>
     </html>
   );
 }

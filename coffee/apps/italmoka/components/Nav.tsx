@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { gsap, initMotion, prefersReducedMotion, scrollToTarget } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { CONTACT, LAB, OFFICIAL } from '@/content/data';
 
 const CHAPTERS = [
@@ -29,6 +30,7 @@ export default function Nav() {
   const btn = useRef<HTMLButtonElement>(null);
   const [solid, setSolid] = useState(false);
   const [away, setAway] = useState(false);
+  const header = useRef<HTMLElement>(null);
 
   useEffect(() => {
     initMotion();
@@ -43,6 +45,30 @@ export default function Nav() {
     }, { rootMargin: '0px 0px -6% 0px' });
     document.querySelectorAll('#contatti .contact, .finale__cta, .concept-note, .miscele__cta').forEach((n) => io.observe(n));
     return () => { window.removeEventListener('scroll', on); io.disconnect(); };
+  }, []);
+
+
+  // INGRESSO — la nav scende dal buio e, per ultima, la fiamma del menu si accende: da brace spenta a bianco-oro,
+  // con un alone che nasce e si spegne. Solo opacity/transform/colore dell'icona.
+  useEffect(() => {
+    if (prefersReducedMotion()) return undefined;
+    const el = header.current!;
+    let off = () => {};
+    const ctx = gsap.context(() => {
+      gsap.set('.nav__mark, .nav__lab, .nav__official', { opacity: 0, y: -14 });
+      gsap.set('.nav__fire', { opacity: 0, scale: 0.5 });
+      gsap.set('.nav__halo', { opacity: 0, scale: 0.3 });
+      gsap.set('.nav__fire .flame', { color: '#5a4636' });
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+      tl.to('.nav__mark, .nav__lab, .nav__official', { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 0.5)
+        .to('.nav__fire', { opacity: 1, scale: 1, duration: 0.9, ease: 'back.out(1.8)' }, 0.95)
+        .to('.nav__fire .flame', { color: '#ffcf8f', duration: 0.5, ease: 'power2.in' }, 1.0)
+        .to('.nav__fire .flame', { color: '#f2b66b', duration: 0.9, ease: 'power2.out', clearProps: 'color' }, 1.5)
+        .to('.nav__halo', { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 1.0)
+        .to('.nav__halo', { opacity: 0, scale: 1.5, duration: 1.1, ease: 'power2.out' }, 1.5);
+      off = onReveal(() => tl.play());
+    }, el);
+    return () => { off(); ctx.revert(); };
   }, []);
 
   useEffect(() => {
@@ -82,7 +108,7 @@ export default function Nav() {
 
   return (
     <>
-      <header className={`nav ${solid ? 'is-scrolled' : ''}`}>
+      <header ref={header} className={`nav ${solid ? 'is-scrolled' : ''}`}>
         <a href="#brace" className="nav__mark" onClick={go('brace')}>
           <span className="nav__word">Italmoka</span>
           <span className="nav__sub">Napoli · tostato a legna</span>
@@ -95,6 +121,7 @@ export default function Nav() {
             italmoka.com <span aria-hidden="true">↗</span>
           </a>
           <button ref={btn} className="nav__fire" aria-expanded={open} aria-controls="menu" aria-label={open ? 'Chiudi il menu' : 'Apri il menu'} onClick={() => setOpen((o) => !o)}>
+            <span className="nav__halo" aria-hidden="true" />
             <Flame lit={open} />
           </button>
         </div>

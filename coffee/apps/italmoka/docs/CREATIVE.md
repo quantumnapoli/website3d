@@ -39,3 +39,28 @@ menu a tutto schermo che si apre come un cerchio di luce dalla fiamma.
 ## Cosa il concept NON fa
 Non mostra packaging (non verificato), non presenta la torrefattrice CGI come impianto reale, non usa prezzi, non uniforma
 la data di fondazione, non attribuisce premi o certificazioni.
+
+## Loading e ingresso
+**Idea — «la miccia».** Il sito è una stanza buia: il loading è il momento prima che qualcuno accenda la luce. Nel buio una
+scintilla si accende a sinistra e una miccia brucia da sinistra a destra **con il progresso reale** del caricamento (font, poster
+della hero; `--pre` del kit). Dove passa la scintilla le lettere di «ITALMOKA» (Bodoni, composizione tipografica del nome, non il
+logo ufficiale) passano dal buio alla brace incandescente e poi si raffreddano in avorio; dalla parte già bruciata salgono braci
+(14 elementi CSS, 9 su mobile); la stanza si scalda (alone radiale che cresce con il progresso). In basso a sinistra: percentuale in
+didone corsivo oro e «Tostato a legna · Napoli» (frase del brand, RESEARCH). Nessuna cifra inventata.
+- **Mobile (390×844)**: nome su due righe (ITAL / MOKA), le colonne si accendono insieme, miccia a tutta larghezza sotto il nome,
+  contatore in basso a sinistra (angolo destro libero per il badge Netlify).
+- **Tempi**: `min` 1500 ms; la miccia arriva in fondo a ~1,9 s; uscita 1,7 s; `done` a ~3,3–3,4 s con rete veloce (misure in QA).
+  Reduced-motion / deep link `#ancora`: dissolvenza ≤ 0,4 s, niente movimento decorativo.
+- **Uscita — famiglia «inondazione di luce».** Quando la miccia è consumata la testa avvampa e un bagliore caldo radiale
+  (gradiente sfumato avorio → fiamma → brace → trasparente, nessun bordo netto) nasce dalla testa, viaggia verso il centro mentre
+  cresce (`scale`, `power3.in`) fino a inondare lo schermo; a schermo pieno si toglie il fondo nero e parte `pre.reveal()`; poi la
+  luce si ritira verso il centro, dove si accende il titolo, e si dissolve (1,7 s totali).
+- **Ingresso nella hero** (stesso linguaggio, 2,2 s): «Nato dal fuoco» si accende parola per parola da sinistra a destra, come la
+  miccia (nasce incandescente `#ff6a1a` con alone, si raffredda fino ad avorio/oro); un alone di calore lo accompagna; le braci su
+  canvas salgono di slancio (velocità ×4 che decade in ~2 s); la fotografia si assesta con un push-out (scala 1,14 → 1); poi
+  scendono la nav e, per ultima, il menu-fiamma si accende (grigio-brace → bianco-oro → oro) con un alone che nasce e si spegne.
+  Animazioni già presenti nella hero: nessun `gsap.from/to` con delay né CSS d'ingresso (solo il loop `drip` della guida di scroll,
+  invariato); la timeline a scrub non è toccata (si animano figli e wrapper interni).
+- **Perché è di Italmoka**: la tesi del brand è «tostato a legna» e il concept è «la luce è l'unico narratore»: la miccia è la
+  stessa grammatica (brace, buio, scintilla) della miccia delle tre generazioni e del menu-fiamma, ma qui è il *tempo di attesa*.
+  Si anima solo `transform`/`opacity`/colore: nessun CLS.

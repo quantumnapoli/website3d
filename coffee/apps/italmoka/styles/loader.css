@@ -1,0 +1,129 @@
+/* ITALMOKA — loading «la miccia» (vedi docs/CREATIVE.md «Loading e ingresso»).
+   Si anima solo transform / opacity / colore: nessuna proprietà di layout. */
+/* --pre (kit, 0..1) arriva solo a idratazione avvenuta; --pre-c è un «respiro» in puro CSS che fa avanzare la miccia
+   anche prima (rete lenta: il JS può arrivare dopo secondi). --p = il maggiore dei due. */
+@property --pre-c { syntax: '<number>'; inherits: true; initial-value: 0; }
+.pre {
+  position: fixed; inset: 0; z-index: 200; background: var(--nero); overflow: hidden; --pre: 0; --p: max(var(--pre), var(--pre-c));
+  /* rete di sicurezza indipendente da JS */
+  animation: pre-creep 10s cubic-bezier(0.2, 0.6, 0.3, 1) both, pre-failsafe 0.4s 14s both;
+}
+@keyframes pre-creep { to { --pre-c: 0.16; } }
+@keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+.pre__sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.pre__scene {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
+  gap: clamp(30px, 6vh, 64px); padding-bottom: 4vh;
+}
+/* la stanza si scalda man mano che la miccia brucia */
+.pre__room {
+  position: absolute; inset: 0; pointer-events: none; will-change: opacity;
+  background: radial-gradient(62% 46% at 50% 52%, rgba(255, 106, 26, 0.24), rgba(255, 106, 26, 0.06) 55%, transparent 75%);
+  opacity: var(--p);
+}
+
+/* ---- il nome: spento nel buio, si accende al passaggio della scintilla ---- */
+.pre__word {
+  position: relative; margin: 0; font-family: var(--f-d); font-weight: 400; line-height: 0.95; text-align: center;
+  font-size: clamp(38px, 7.4vw, 150px); letter-spacing: 0.34em; padding-left: 0.34em; white-space: nowrap;
+  animation: pre-in 1.1s 0.15s ease both;
+}
+.pre__row { display: inline; }
+.pre__l {
+  position: relative; display: inline-block; color: rgba(243, 235, 224, 0.1);
+  --lit: clamp(0, calc((var(--p) - var(--a, 0.5)) * 12), 1);
+  --heat: clamp(0, calc(1 - (var(--p) - var(--a, 0.5)) * 3.2), 1);
+}
+/* ::before = lettera incandescente (brace) · ::after = lettera raffreddata (avorio): dissolvenza incrociata */
+.pre__l::before, .pre__l::after { content: attr(data-c); position: absolute; left: 0; top: 0; pointer-events: none; }
+.pre__l::before {
+  color: var(--fiamma); opacity: calc(var(--lit) * var(--heat));
+  text-shadow: 0 0 0.3em rgba(255, 106, 26, 0.95), 0 0 0.9em rgba(255, 106, 26, 0.5);
+}
+.pre__l::after { color: var(--avorio); opacity: calc(var(--lit) * (1 - var(--heat))); text-shadow: 0 0 0.5em rgba(255, 138, 61, 0.28); }
+
+/* ---- la miccia ---- */
+.pre__fuse { position: relative; width: calc(100vw - 2 * var(--gut)); height: 2px; }
+.pre__cord, .pre__burn { position: absolute; left: 0; right: 0; top: 0; height: 2px; display: block; }
+.pre__cord {
+  background: repeating-linear-gradient(90deg, rgba(179, 165, 151, 0.34) 0 7px, rgba(179, 165, 151, 0.12) 7px 10px);
+  animation: pre-in 0.9s 0.1s ease both;
+}
+.pre__burn {
+  background: linear-gradient(90deg, #7a2a08, var(--brace) 55%, var(--fiamma)); transform-origin: left center; transform: scaleX(var(--p));
+  box-shadow: 0 0 10px rgba(255, 106, 26, 0.7); will-change: transform;
+}
+.pre__head { position: absolute; left: 0; top: 1px; width: 0; height: 0; will-change: transform; transform: translate3d(calc(var(--p) * (100vw - 2 * var(--gut))), 0, 0); }
+.pre__glow, .pre__core, .pre__sp { position: absolute; display: block; border-radius: 50%; }
+.pre__glow {
+  left: -130px; top: -130px; width: 260px; height: 260px; will-change: opacity;
+  background: radial-gradient(closest-side, rgba(255, 170, 80, 0.6), rgba(255, 106, 26, 0.2) 48%, transparent);
+  animation: pre-strike 0.6s 0.45s both, pre-breathe 1.4s 1.1s ease-in-out infinite;
+}
+.pre__core {
+  left: -4px; top: -4px; width: 8px; height: 8px; background: #fff3d9; will-change: transform;
+  box-shadow: 0 0 6px 2px var(--fiamma), 0 0 18px 6px var(--brace), 0 0 44px 12px rgba(255, 106, 26, 0.5);
+  animation: pre-strike 0.5s 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* scintille che schizzano all'indietro dalla testa */
+.pre__sp {
+  left: -1px; top: -1px; width: 2px; height: 2px; background: var(--fiamma); opacity: 0;
+  box-shadow: 0 0 5px 1px var(--brace);
+  animation: pre-spit 0.9s calc(0.5s + var(--sd)) cubic-bezier(0.1, 0.7, 0.3, 1) infinite backwards;
+}
+@keyframes pre-strike { from { transform: scale(0); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes pre-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.78; } }
+@keyframes pre-spit { 0% { opacity: 1; transform: translate3d(0, 0, 0); } 100% { opacity: 0; transform: translate3d(var(--sx), var(--sy), 0); } }
+@keyframes pre-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- braci che salgono dalla parte già bruciata ---- */
+.pre__em {
+  position: absolute; left: calc(var(--f) * 100%); top: 0; width: 0; height: 0;
+  opacity: clamp(0, calc((var(--p) - var(--f)) * 24), 1);
+}
+.pre__em i {
+  position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; background: radial-gradient(circle, #fff0d0, var(--brace-2) 55%, rgba(255, 106, 26, 0));
+  box-shadow: 0 0 8px 1px rgba(255, 106, 26, 0.6); opacity: 0;
+  animation: pre-rise var(--d) var(--del) linear infinite;
+}
+@keyframes pre-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(1); }
+  14% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) scale(0.4); }
+}
+
+/* ---- contatore e didascalia (in basso a sinistra: a destra c'è il badge Netlify) ---- */
+.pre__meta {
+  position: absolute; left: var(--gut); bottom: max(24px, env(safe-area-inset-bottom)); margin: 0;
+  display: flex; flex-direction: column; gap: 6px; animation: pre-in 1s 0.4s ease both;
+}
+.pre__pct { opacity: 0; transition: opacity 0.4s; font-family: var(--f-d); font-style: italic; font-size: clamp(34px, 3.6vw, 58px); line-height: 1; color: var(--oro); font-variant-numeric: tabular-nums; }
+.pre__meta.is-live .pre__pct { opacity: 1; }
+.pre__pct b { font-weight: 400; }
+.pre__pct small { font-size: 0.5em; margin-left: 0.15em; color: var(--cenere); }
+.pre__cap { font-size: 11px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--cenere); }
+
+/* ---- uscita: inondazione di luce (radiale, sfumata: nessun bordo netto) ---- */
+.pre__flood {
+  position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax;
+  pointer-events: none; opacity: 0; will-change: transform, opacity; transform: scale(0.05);
+  background: radial-gradient(closest-side, rgba(255, 240, 212, 1) 0%, rgba(255, 207, 143, 1) 20%, rgba(255, 138, 61, 0.94) 44%,
+    rgba(255, 106, 26, 0.55) 64%, rgba(190, 62, 10, 0.16) 82%, rgba(190, 62, 10, 0) 100%);
+}
+
+/* ---- mobile (390×844): nome su due righe, colonne che si accendono insieme ---- */
+@media (max-width: 767px) {
+  .pre__word { font-size: 19.5vw; letter-spacing: 0.22em; padding-left: 0.22em; line-height: 0.98; }
+  .pre__row { display: block; }
+  .pre__em:nth-child(n + 12) { display: none; }
+  .pre__scene { gap: 34px; padding-bottom: 6vh; }
+  .pre__cap { font-size: 10.5px; letter-spacing: 0.22em; }
+}
+
+/* ---- reduced motion: nessun movimento decorativo, solo la miccia che avanza come indicatore ---- */
+@media (prefers-reduced-motion: reduce) {
+  .pre__em, .pre__sp { display: none; }
+  .pre__glow, .pre__core, .pre__word, .pre__cord, .pre__meta { animation: none; }
+}

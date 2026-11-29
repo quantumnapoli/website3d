@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
+import { onReveal } from '@lab/kit/preloader';
 import { useGsap, gsap } from '@/lib/useGsap';
 
 const BEATS = [
@@ -50,6 +51,58 @@ export default function Hero() {
       gsap.set(q('.original'), { opacity: 1, y: 0 });
       return;
     }
+    // ——— ingresso: la sala si illumina, l'opera appare appesa alla parete con la sua didascalia ———
+    // Stati iniziali con GSAP (senza JS la pagina resta leggibile); il loading li scopre attraverso la porta.
+    // Solo transform / opacity / clip-path, e mai sulle proprietà già pilotate dallo scrub (--it/--ir/--ib/--il, lens).
+    let offReveal = () => {};
+    let safety = 0;
+    const entering = document.documentElement.dataset.intro !== 'done';
+    const wires = q('.wire');
+    if (entering) {
+      const stage = q('.stage')[0];
+      const header = document.querySelector('.header');
+      const bar = document.querySelector('.plan-bar');
+      const ah = (wires[0] as HTMLElement | undefined)?.offsetHeight || 200;
+      const HANG = 38; // l'opera scende di 38 px lungo i fili
+      gsap.set(stage, { scale: 0.86, transformOrigin: '64% 58%', force3D: true });
+      gsap.set(q('.lights'), { autoAlpha: 1 });
+      gsap.set(art, { y: -HANG });
+      gsap.set(wires, { autoAlpha: 0.5, scaleY: 1 - HANG / ah, transformOrigin: '50% 0' });
+      gsap.set(q('.intro .eyebrow'), { autoAlpha: 0, y: 14 });
+      gsap.set(q('.hw > span'), { yPercent: 112 });
+      gsap.set(q('.sub, .intro > p:last-child'), { autoAlpha: 0, y: 18 });
+      gsap.set(q('.walllabel'), { clipPath: 'inset(0 100% 0 0)' });
+      gsap.set(q('.walllabel .label'), { y: 10 });
+      gsap.set(q('.hint'), { autoAlpha: 0 });
+      if (header) gsap.set(header, { yPercent: -100 });
+      if (bar) gsap.set(bar, { autoAlpha: 0, y: 28 });
+      const E = gsap.timeline({
+        paused: true,
+        onComplete: () => {
+          gsap.set([stage, art, ...wires, ...q('.intro .eyebrow, .sub, .intro > p:last-child, .walllabel, .walllabel .label, .hint'), header, bar].filter(Boolean) as Element[], { clearProps: 'transform,opacity,visibility,clipPath' });
+          gsap.set(q('.lights'), { autoAlpha: 0 });
+          gsap.set(wires, { autoAlpha: 0.5 });
+        },
+      });
+      E.to(stage, { scale: 1, duration: 0.95, ease: 'expo.inOut' }, 0)
+        .to(q('.lights'), { autoAlpha: 0, duration: 1.9, ease: 'power1.inOut' }, 0.25)
+        .to(art, { y: 0, duration: 1.3, ease: 'power3.out' }, 0.1)
+        .to(wires, { scaleY: 1, duration: 1.3, ease: 'power3.out' }, 0.1)
+        .to(header, { yPercent: 0, duration: 0.9, ease: 'power3.out' }, 0.3)
+        .to(q('.intro .eyebrow'), { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.35)
+        .to(q('.hw > span'), { yPercent: 0, duration: 1.05, ease: 'power4.out', stagger: 0.09 }, 0.45)
+        .to(q('.sub'), { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.8)
+        .to(q('.intro > p:last-child'), { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 0.95)
+        .to(q('.walllabel'), { clipPath: 'inset(0 0% 0 0)', duration: 1, ease: 'power2.inOut' }, 0.9)
+        .to(q('.walllabel .label'), { y: 0, duration: 1, ease: 'power3.out' }, 0.9)
+        .to(q('.hint'), { autoAlpha: 1, duration: 0.7 }, 1.35)
+        .to(bar, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 1.0);
+      const play = () => { E.play(); };
+      offReveal = onReveal(play);
+      // rete di sicurezza: se per qualunque motivo il loading non scatta, la hero compare comunque
+      safety = window.setTimeout(play, 12000);
+    }
+
     const proxy = { p: 0 };
     const ticks = q('.tick i');
     const tl = gsap.timeline({
@@ -68,6 +121,7 @@ export default function Hero() {
       .to(lens, { xPercent: 0, yPercent: 0, duration: 1.4, ease: 'power1.inOut' }, 0)
       .to(q('.intro'), { yPercent: -18, opacity: 0, duration: 0.9, ease: 'power1.in' }, 0)
       .to(q('.walllabel, .hint'), { opacity: 0, duration: 0.5 }, 0)
+      .fromTo(wires, { opacity: 0.5 }, { opacity: 0, duration: 0.3, immediateRender: false }, 0)
       .to(q('.scrim'), { opacity: 1, duration: 0.8 }, 0.8)
       .to(q('.tick, .cgi-tag'), { opacity: 1, duration: 0.4 }, 1.1)
       .to(proxy, {
@@ -88,6 +142,7 @@ export default function Hero() {
     });
     tl.fromTo(q('.original'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 1.0 + 0.86 * 8.4)
       .to({}, { duration: 0.6 });
+    return () => { offReveal(); window.clearTimeout(safety); };
   }, [], { defer: false });
 
   return (
@@ -110,16 +165,18 @@ export default function Hero() {
           <picture>
             <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcSet="/seq/opera/mobile/poster-lq.webp" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={poster} className="poster" src="/seq/opera/desktop/poster.webp" alt="" fetchPriority="high" decoding="async" width={1280} height={720} />
+            <img ref={poster} className="poster" data-sequence-poster="" src="/seq/opera/desktop/poster.webp" alt="" fetchPriority="high" decoding="async" width={1280} height={720} />
           </picture>
           </div>
           <div className="scrim" />
         </div>
+        <i className="wire w1" aria-hidden="true" /><i className="wire w2" aria-hidden="true" />
+        <div className="lights" aria-hidden="true" />
 
         <div className="intro">
           <p className="eyebrow">Sala I · Ingresso</p>
           <h1 id="h-ingresso" className="display">
-            L’arte del caffè
+            <span className="hw"><span>L’arte</span></span>{' '}<span className="hw"><span>del</span></span>{' '}<span className="hw"><span>caffè</span></span>
             <span className="sub">Più di un caffè, un’opera d’arte.</span>
           </h1>
           <p>Caffè OPERA, torrefazione artigianale. Una galleria in otto sale: scorri per entrare nell’opera.</p>

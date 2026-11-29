@@ -67,3 +67,15 @@ Shop e Contatti · Shop · Lab. Target ≥ 44 px, `Esc` chiude il menu, Lenis fe
 Sequenza verticale 9:16 dedicata (stessi prompt); doppio binario impilato con filetto mattone sulla traccia BrasCafè;
 scala delle miscele in carosello orizzontale con snap; catalogo a 2 colonne; finale con immagine verticale sopra e testo sotto;
 pin più corti (hero +380%, stabilimento +170%).
+
+## Loading e ingresso — token di movimento
+| Elemento | Token |
+|---|---|
+| Fondo del loading | `--leaf-900` (= `body`), alba `--ochre` a bassa opacità (radiale) |
+| Pianta | stelo/radici `--sage`, foglie `--leaf-600` con bordo `--moss`, ciliegia `--moss` → `--ochre` → `#c2392f` (rosso ciliegia di regia, più luminoso di `--cherry` per leggersi su verde notte) |
+| Testi | kicker `--ochre-l` 12,5 px +0,16em; didascalia Fraunces corsivo `--sage-100` 20–28 px; contatore `.mono` `--sage` 13 px |
+| Progresso | `--pre` (0–1) → `stroke-dashoffset` (stelo 0,06–0,62; pedicelli 0,44–0,60), `scale` delle foglie (soglie 0,14/0,26/0,38/0,50/0,60, apertura su 0,22), maturazione ciliegie (colore su `clamp(0,(pre−lag)·1,15,1)`) |
+| Uscita | ciliegia → seme: `scale` 2,5 + 1,98×2,7 (`power2.inOut`/`sine.inOut`, 0,5 s); apertura `clip-path: ellipse()` 1,05 s, `power3.inOut`, ry guida rx di 0,12; filo ocra `--ochre-l` 1,5 px |
+| Ingresso hero | camera 1,12→1 in 2,4 s `power2.out`; lettere `power3.out` 1,05 s stagger 0,034; kicker/note `power2.inOut` 0,8–0,9 s; lede `power2.out` 0,9 s |
+| Ingresso barra | filo del sentiero `--draw` 0→1 (scaleX) 1,3 s `power2.inOut`; tappe `back.out(1.8)` stagger 0,2 |
+| Reduced motion / `#ancora` | solo dissolvenza (0,4 / 0,2 s) e pianta statica |

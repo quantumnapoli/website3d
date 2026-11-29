@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
 import { enqueue } from './queue';
 import { gsap, initMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import Grid from './Grid';
 
 // Sei beat dello storyboard del committente, in frazioni della sequenza (15,1 s).
@@ -60,6 +61,42 @@ export default function Hero() {
           .fromTo('.plate .dim', { scaleX: 0 }, { scaleX: 1, duration: 0.05 }, VIDEO_END + 0.06)
           .fromTo('.hero__end', { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.06 }, VIDEO_END + 0.07)
           .to({}, { duration: 0.02 });
+
+        // ---- INGRESSO (parte a metà dell'uscita dei solai) ------------------------------------------------
+        // Solo transform / opacity / clip-path, su elementi o proprietà che lo scrub non tocca (le righe del
+        // titolo sono animate dal wrapper .ln, non dallo span interno che lo scrub muove con yPercent).
+        const q = (s: string) => gsap.utils.toArray<HTMLElement>(s, el);
+        const gridLines = q('.hero > .grid i');
+        const axes = q('.hero__frame-lines line');
+        const clips = [q('.hero__kicker'), q('.cgi'), q('.ln'), q('.hero__lede'), q('.beats'), q('.ruler')];
+        gsap.set('.hero__media', { scale: 1.09, transformOrigin: '50% 58%' }); // camera: assestamento sulla galleria
+        gsap.set(gridLines, { yPercent: -100 }); // fili a piombo calati dall'alto
+        gsap.set(axes[0], { scaleY: 0, transformOrigin: '50% 0%' });
+        gsap.set(axes.slice(1), { scaleX: 0, transformOrigin: '0% 50%' });
+        gsap.set(clips[0], { clipPath: 'inset(0% 100% 0% 0%)' });
+        gsap.set(clips[1], { clipPath: 'inset(0% 0% 0% 100%)' });
+        gsap.set(clips[2], { clipPath: 'inset(100% 0% 0% 0%)' }); // le righe del titolo si alzano dalla base
+        gsap.set(clips[3], { clipPath: 'inset(0% 100% 0% 0%)' });
+        gsap.set(clips[4], { clipPath: 'inset(100% 0% 0% 0%)' });
+        gsap.set(clips[5], { clipPath: 'inset(0% 100% 0% 0%)' });
+        const intro = gsap.timeline({
+          paused: true,
+          defaults: { ease: 'expo.out' },
+          onComplete: () => { gsap.set(clips.flat(), { clearProps: 'clipPath' }); gsap.set('.hero__media', { clearProps: 'transform' }); },
+        });
+        intro
+          .to('.hero__media', { scale: 1, duration: 2, ease: 'power3.out' }, 0)
+          .to(gridLines, { yPercent: 0, duration: 1.15, stagger: { each: 0.035, from: 'center' } }, 0)
+          .to(axes[0], { scaleY: 1, duration: 1.1 }, 0.15)
+          .to(axes.slice(1), { scaleX: 1, duration: 1.1, stagger: 0.12 }, 0.3)
+          .to(clips[0], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9 }, 0.2)
+          .to(clips[1], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9 }, 0.35)
+          .to(clips[2], { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.16 }, 0.2)
+          .to(clips[3], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9 }, 0.75)
+          .to(clips[4], { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9 }, 0.85)
+          .to(clips[5], { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power3.inOut' }, 0.85);
+        const stop = onReveal(() => intro.play());
+        return () => stop();
       });
       mm.add('(prefers-reduced-motion: reduce)', () => {
         seq.current?.setProgress(1);

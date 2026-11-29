@@ -6,7 +6,7 @@ import { deferSetup } from '@/lib/defer';
 
 type P = { x: number; y: number; vx: number; vy: number; r: number; life: number; max: number; tw: number };
 
-export default function Embers({ density = 1, className = '' }: { density?: number; className?: string }) {
+export default function Embers({ density = 1, className = '', rush = false }: { density?: number; className?: string; rush?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => deferSetup(() => {
@@ -19,6 +19,10 @@ export default function Embers({ density = 1, className = '' }: { density?: numb
     let w = 0, h = 0, raf = 0, running = false, last = 0;
     const N = Math.round((small ? 22 : 60) * density);
     const ps: P[] = [];
+    // ingresso: all'inizio della rivelazione le braci salgono di slancio, poi tornano al ritmo normale
+    let boost = 0;
+    const onRush = () => { boost = 1; };
+    if (rush && !reduced) window.addEventListener('lab:reveal', onRush);
 
     const spawn = (p?: P, anywhere = false): P => {
       const q = p ?? ({} as P);
@@ -42,13 +46,15 @@ export default function Embers({ density = 1, className = '' }: { density?: numb
     for (let i = 0; i < N; i++) ps.push(spawn(undefined, true));
 
     const draw = (dt: number) => {
+      const sp = 1 + boost * 3.2;
+      boost = Math.max(0, boost - 0.007 * dt);
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'lighter';
       for (const p of ps) {
         p.life += dt;
         p.tw += 0.05 * dt;
         p.x += (p.vx + Math.sin(p.tw) * 0.18) * dt * dpr;
-        p.y += p.vy * dt * dpr;
+        p.y += p.vy * dt * dpr * sp;
         const k = p.life / p.max;
         if (k >= 1 || p.y < -10) { spawn(p); continue; }
         const a = Math.sin(Math.PI * k) * (0.55 + 0.45 * Math.sin(p.tw * 3));
@@ -80,8 +86,8 @@ export default function Embers({ density = 1, className = '' }: { density?: numb
     io.observe(c);
     const ro = new ResizeObserver(() => { resize(); if (reduced) draw(0); });
     ro.observe(c);
-    return () => { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
-  }), [density]);
+    return () => { running = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); window.removeEventListener('lab:reveal', onRush); };
+  }), [density, rush]);
 
   return <canvas ref={ref} className={`embers ${className}`} aria-hidden="true" />;
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
 import { initMotion, gsap, ScrollTrigger} from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { defer } from '@/lib/schedule';
 
 const BEATS = [
@@ -77,9 +78,63 @@ export default function Hero() {
           ScrollTrigger.create({ trigger: el, start: 'top top', end: 'bottom top' });
           return;
         }
-        // intro: titolo a serranda
-        gsap.from(q('.hud-intro h1 .row > span'), { yPercent: 105, duration: 0.9, ease: 'steps(6)', stagger: 0.08, delay: 0.15 });
-        gsap.from(q('.hud-intro .kicker, .hud-scroll, .hud-top > *'), { autoAlpha: 0, duration: 0.6, ease: 'steps(4)', stagger: 0.06, delay: 0.5 });
+        // INGRESSO — «accensione del pannello»: la serranda del loading sale, la macchina si assesta, le spie del
+        // pannello fanno il test lampade in sequenza, il titolo si compone a scatti. Solo transform/opacity/clip-path.
+        // Stati iniziali con gsap.set (la pagina senza JS resta leggibile); con #ancora niente ingresso.
+        let offReveal = () => {};
+        if (!location.hash) {
+          const rows = q('.hud-intro h1 .row > span');
+          const stage = q('.hero-stage');
+          const panel = gsap.utils.toArray<HTMLElement>('.panel');
+          const lampGroups = [gsap.utils.toArray<HTMLElement>('.leds .lamp'), gsap.utils.toArray<HTMLElement>('.dock .lamp')];
+          const dock = gsap.utils.toArray<HTMLElement>('.dock');
+          const hudFade = q('.hud-intro .kicker, .hud-intro h1 small, .hud-scroll, .hud-top > *');
+          const segs2 = q('.ruler-track i');
+          const regs = q('.reg');
+          const lis = q('.beats li');
+          gsap.set(rows, { clipPath: 'inset(0 100% 0 0)', yPercent: 35 });
+          gsap.set(hudFade, { autoAlpha: 0 });
+          gsap.set(stage, { scale: 1.14, opacity: 0.2, transformOrigin: '50% 55%' });
+          gsap.set(panel, { yPercent: -100 });
+          gsap.set(dock, { yPercent: 170 });
+          gsap.set(segs2, { opacity: 0 });
+          gsap.set(q('.ruler-ticks'), { clipPath: 'inset(0 100% 0 0)' });
+          gsap.set(q('.ruler-meta'), { autoAlpha: 0 });
+          gsap.set(regs, { scale: 0 });
+          gsap.set(lis, { autoAlpha: 0, x: 24 });
+
+          const intro = gsap.timeline({
+            paused: true,
+            defaults: { ease: 'none' },
+            onComplete: () => {
+              gsap.set([...rows, ...panel, ...dock, ...stage, ...regs, ...lis], { clearProps: 'transform,clipPath,opacity,visibility' });
+              gsap.set(segs2, { clearProps: 'opacity' });
+              gsap.set(q('.ruler-ticks'), { clearProps: 'clipPath' });
+            },
+          });
+          // camera: assestamento (push-out) e luci che salgono a gradini
+          intro.to(stage, { scale: 1, duration: 2, ease: 'power3.out' }, 0)
+            .to(stage, { opacity: 1, duration: 0.9, ease: 'steps(6)' }, 0)
+            // pannello: scende, poi test lampade in sequenza (ogni spia si accende e torna al suo stato)
+            .to(panel, { yPercent: 0, duration: 0.45, ease: 'steps(4)' }, 0.05)
+            .to(dock, { yPercent: 0, duration: 0.45, ease: 'steps(4)' }, 0.05);
+          lampGroups.forEach((g, gi) => g.forEach((l, i) => {
+            const t = 0.3 + i * (gi ? 0.12 : 0.075);
+            intro.set(l, { backgroundColor: '#e6cb85', boxShadow: '0 0 10px 2px rgba(230,203,133,.65)' }, t)
+              .set(l, { clearProps: 'backgroundColor,boxShadow' }, t + 0.17);
+          }));
+          // titolo «Torrefazione artigianale romagnola»: ogni riga si compone a scatti da sinistra
+          intro.to(hudFade.filter((n) => n.classList.contains('kicker')), { autoAlpha: 1, duration: 0.3, ease: 'steps(3)' }, 0.3)
+            .to(rows, { clipPath: 'inset(0 0% 0 0)', yPercent: 0, duration: 0.55, ease: 'steps(9)', stagger: 0.17 }, 0.4)
+            .to(hudFade.filter((n) => !n.classList.contains('kicker')), { autoAlpha: 1, duration: 0.4, ease: 'steps(4)', stagger: 0.07 }, 0.95)
+            // righello: le sei spie di fase si accendono una dopo l'altra, poi si disegnano le tacche
+            .to(segs2, { opacity: 1, duration: 0.01, stagger: 0.09 }, 0.8)
+            .to(q('.ruler-ticks'), { clipPath: 'inset(0 0% 0 0)', duration: 0.8, ease: 'steps(30)' }, 0.8)
+            .to(q('.ruler-meta'), { autoAlpha: 1, duration: 0.3, ease: 'steps(3)' }, 1.1)
+            .to(regs, { scale: 1, duration: 0.4, ease: 'back.out(2.4)', stagger: 0.08 }, 0.7)
+            .to(lis, { autoAlpha: 1, x: 0, duration: 0.3, ease: 'steps(4)', stagger: 0.07 }, 1.0);
+          offReveal = onReveal(() => { intro.play(); });
+        }
 
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
@@ -104,6 +159,7 @@ export default function Hero() {
         // B06: la scheda della confezione reale si aggancia con overshoot
         tl.fromTo(q('.real-call'), { autoAlpha: 0, x: 60 }, { autoAlpha: 1, x: 0, duration: 0.06, ease: 'back.out(2.2)' }, 0.89);
         tl.fromTo(q('.hud-dim'), { scaleY: 0 }, { scaleY: 1, duration: 0.2, ease: 'steps(10)' }, 0.1);
+        return () => offReveal();
       },
     );
     paint(0);
@@ -126,7 +182,7 @@ export default function Hero() {
         <picture className="hero-poster" data-hidden={ready ? 'true' : 'false'} aria-hidden="true">
           <source media="(max-width: 767px), (max-aspect-ratio: 4/5)" srcSet="/seq/roaster/mobile/poster.webp" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/seq/roaster/desktop/poster.webp" alt="" fetchPriority="high" decoding="async" width={1280} height={720} />
+          <img src="/seq/roaster/desktop/poster.webp" alt="" data-sequence-poster="" fetchPriority="high" decoding="async" width={1280} height={720} />
         </picture>
       </div>
       <div className="hero-vignette" />

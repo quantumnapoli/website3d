@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollSequence, type SequenceHandle } from '@lab/kit/react';
 import { deferSetup } from '@/lib/defer';
 import { gsap, initMotion, prefersReducedMotion } from '@lab/kit/motion';
+import { onReveal } from '@lab/kit/preloader';
 import { BEATS } from '@/content/data';
 import Embers from './Embers';
 
@@ -75,12 +76,47 @@ export default function Hero() {
     return () => mm.revert();
   }), []);
 
+
+  // INGRESSO — dopo il loading: la luce dell'inondazione si ritira e il titolo si accende dalla brace, parola per
+  // parola (da sinistra a destra, come la miccia); le braci salgono, la fotografia si assesta (push-out), poi la
+  // nav e infine la fiamma del menu. Solo transform/opacity/colore: nessun layout. Gli elementi pilotati dallo
+  // scrub (.hero__intro, .hero__cue, .hero__meter i) non vengono toccati: si animano i figli o i wrapper interni.
+  useEffect(() => {
+    if (prefersReducedMotion()) return undefined;
+    const el = root.current!;
+    let off = () => {};
+    const ctx = gsap.context(() => {
+      const words = gsap.utils.toArray<HTMLElement>('.hw', el);
+      gsap.set('.hero__stage', { scale: 1.14, transformOrigin: '50% 55%' });
+      gsap.set('.hero__heat', { opacity: 0, scale: 0.6 });
+      gsap.set('.hero__embers', { opacity: 0 });
+      gsap.set(words, { opacity: 0, y: 36 });
+      gsap.set('.hero__intro .label, .hero__sub, .hero__first, .hero__cue-in', { opacity: 0, y: 14 });
+      gsap.set('.hero__meter', { opacity: 0 });
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
+      tl.to('.hero__stage', { scale: 1, duration: 2.2, ease: 'power3.out' }, 0)
+        .to('.hero__embers', { opacity: 1, duration: 1.4, ease: 'power1.out' }, 0.2)
+        .to('.hero__heat', { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, 0.2)
+        .to('.hero__heat', { opacity: 0, scale: 1.5, duration: 1.5, ease: 'power2.out' }, 0.9)
+        .to('.hero__intro .label', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 0.85)
+        // le parole si accendono dalla brace: nascono incandescenti e si raffreddano fino al colore del sito
+        .to(words, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.2 }, 0.3)
+        .from(words, { color: '#ff6a1a', textShadow: '0 0 90px rgba(255,106,26,0.95)', duration: 1.7, ease: 'power2.out', stagger: 0.2, clearProps: 'color,textShadow' }, 0.3)
+        .to('.hero__sub', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 1.0)
+        .to('.hero__first', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 1.2)
+        .to('.hero__cue-in', { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }, 1.4)
+        .to('.hero__meter', { opacity: 1, duration: 0.8, ease: 'none' }, 1.4);
+      off = onReveal(() => tl.play());
+    }, el);
+    return () => { off(); ctx.revert(); };
+  }, []);
+
   return (
     <section id="brace" ref={root} className="hero" aria-labelledby="hero-title">
       <div className="hero__stage">
         <picture className="hero__poster" aria-hidden="true">
           <source media="(max-width: 767px)" srcSet="/seq/fire/mobile/poster.webp" />
-          <img src="/seq/fire/desktop/poster.webp" alt="" width={1280} height={720} fetchPriority="high" decoding="async" />
+          <img src="/seq/fire/desktop/poster.webp" data-sequence-poster="" alt="" width={1280} height={720} fetchPriority="high" decoding="async" />
         </picture>
         {armed && (
         <ScrollSequence
@@ -96,13 +132,14 @@ export default function Hero() {
         <div className="hero__bloom" aria-hidden="true" />
         <div className="hero__vignette" aria-hidden="true" />
         <div className="hero__fade" aria-hidden="true" />
-        <Embers density={0.6} className="hero__embers" />
+        <div className="hero__heat" aria-hidden="true" />
+        <Embers density={0.6} className="hero__embers" rush />
       </div>
 
       <div className="hero__intro">
         <p className="label">Italmoka · Napoli · dagli anni Venti</p>
         <h1 id="hero-title" className="hero__title">
-          Nato <em>dal</em> fuoco
+          <span className="hw">Nato</span> <em className="hw">dal</em> <span className="hw">fuoco</span>
         </h1>
         <p className="hero__sub">Caffè napoletano tostato a legna</p>
         <p className="hero__first">
@@ -126,7 +163,10 @@ export default function Hero() {
       </div>
 
       <p className="hero__cue" aria-hidden="true">
-        <span>Scorri per accendere</span>
+        <span className="hero__cue-in">
+          <span>Scorri per accendere</span>
+          <i className="hero__cue-line" />
+        </span>
       </p>
       <div className="hero__meter" aria-hidden="true">
         <i />
