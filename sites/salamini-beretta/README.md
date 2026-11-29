@@ -44,6 +44,26 @@ Dobbiamo creare un site 3d pe ruqesto prodotto
 - **Call to action**: sì. Primaria in nav "Sito ufficiale" → pagina Salamini Beretta; secondaria a metà pagina
   dopo i gusti "Scopri la linea" → stessa pagina; finale "Scopri i Salamini Beretta" + "Fratelli Beretta" (home).
 
+## Versione 2 — il viaggio (decisioni del committente, 29/11/2026)
+
+- **Feedback**: mancava l'effetto "wow" e il 3D era scollegato dal video. Prima proposta di storyboard (bottega, borgo,
+  bambino) **respinta** perché inventata: si deve partire dalle foto originali.
+- **Foto ufficiale** fornita dal committente (`raw/salamini-beretta/ref/official/`, in sito `media/official/`):
+  vaschetta Classico, spiedini con pomodorino, mozzarella, basilico e salamino, piatto di salamini, spritz, giardino.
+- **Storyboard approvato** (v2): https://claude.ai/artifact/6CfdEeeejdrXQeNDfRQTci — fotogrammi con GPT Image 2.6 Flare a 1K medium.
+- **Scelta**: vaschetta in **3D con la foto originale** come texture (l'etichetta resta esatta: l'IA nei fotogrammi
+  scriveva "1842" al posto di "1812"), poi video.
+- **Apertura** (`#viaggio`, scroll 0–30%): l'etichetta, raddrizzata dalla foto ufficiale con una trasformazione
+  prospettica, è divisa lungo la perforazione (48%). Le due vaschette si separano ("due vaschette da 42,5 g"), la
+  pellicola si arrotola dal basso e vola via, un salamino esce e si porta nella posa esatta del primo fotogramma del
+  video (centro, 736 px su 1920, +9°), sopra lo stesso sfondo (`viaggio-plate`). Il video entra in dissolvenza HTML
+  sopra il salamino 3D (30–33%).
+- **Viaggio** (33–93%): tre clip in catena: salumeria → giardino → spiedino → la scena della foto ufficiale.
+- **Finale del viaggio** (93–100%): la foto ufficiale vera si posa sull'ultimo fotogramma (allineata a ~1,5 px), così
+  la vaschetta reale compare al suo posto.
+- **Difetto aperto**: `viaggio-3` tra 1,6 e 2,2 s mostra un rametto di basilico che sfuma (vedi tabella Video).
+  Correzione possibile con circa 17 crediti (decide il committente).
+
 ## Video
 
 - **Generatore**: Higgsfield, modello **MAGI-2** (`magi_2`), `generate_audio: false`.
@@ -83,11 +103,42 @@ Dobbiamo creare un site 3d pe ruqesto prodotto
 
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
+### Versione 2 — viaggio (storyboard approvato dal committente, 29/11/2026)
+
+Apertura in 3D (vaschetta Classico in Three.js): le vaschette si separano, la pellicola si apre, un salamino si
+alza verso la camera e il sito passa al video, che prosegue in piano sequenza fino alla tavola della foto ufficiale.
+Nessuna confezione, etichetta, scritta o cartello in nessun fotogramma video: la vaschetta esiste solo in 3D e,
+nel finale, come ritaglio HTML della foto ufficiale sovrapposto all'ultimo fotogramma.
+Riferimenti Higgsfield: foto ufficiale `753f77bf…`, spiedini `116e4495…`, piatto `fc0e0a8c…`, salamino `59256b33…`.
+I video v1 (`hero`, `taglio`, `aperitivo`) restano nella cartella.
+
+| clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
+|---|---|---|---|---|---|---|
+| keyframe | `viaggio-start` | `gpt_image_2_6_flare` high 2k 16:9, ref = salamino ritagliato + piatto: un salamino sospeso al centro, inclinato ~9°, davanti agli scaffali sfocati di una salumeria in luce calda, porta aperta sulla destra | — | 4,5 (2 varianti, scelta la A) | — | `media/viaggio-start.{jpg,webp}` 1920×1080 |
+| plate | `viaggio-plate` | editing del keyframe: "remove the salami, keep everything else identical"; poi ricomposto: i pixel generati solo nell'ellisse del salamino (sfumata), fuori è identico al keyframe | — | 2,25 | — | `media/viaggio-plate.{jpg,webp}` |
+| keyframe | `viaggio-end` | editing della foto ufficiale portata a 16:9 (bande sopra/sotto e fascia crema rifatte): vaschetta rimossa, al suo posto tavolo, basilico e verde; resto identico (errore di registrazione con la foto ≈ 1,4 px) | — | 2,25 | — | `media/viaggio-end.{jpg,webp}` |
+| keyframe | fine `viaggio-2` | primo piano dello spiedino destro della stessa tavola (ref = `viaggio-end` + spiedini), salamino infilzato, punta dello stuzzicadenti sopra, senza foglia in cima | — | 2,25 | — | `raw/…/gen/v2/viaggio-2-end-1080.jpg` |
+| 1 | `viaggio-1` | start = `viaggio-start`; la camera insegue il salamino che vola nella salumeria, esce dalla porta ed entra in un giardino con pergolato | 6,67 s, 160 fr (24 fps; tagliata la coda da 8,08 s) | 20 | OK (sheet controllato) | `media/viaggio-1.mp4`, `viaggio-1-mobile.mp4`, `viaggio-1-poster.jpg` |
+| 2 | `viaggio-2` | start = ultimo fotogramma reale di `viaggio-1`, end = primo piano dello spiedino (stessa ripresa più avanti); la camera scende e la tavola entra dal bordo inferiore, il salamino si infilza sullo stuzzicadenti e scivola sulla mozzarella | 8,08 s, 194 fr | 20 | OK (sheet controllato) | `media/viaggio-2.mp4`, `viaggio-2-mobile.mp4`, `viaggio-2-poster.jpg` |
+| 3 | `viaggio-3` | start = ultimo fotogramma reale di `viaggio-2`, end = `viaggio-end`; pull-back e leggero crane up, una foglia di basilico cade e si infilza in cima allo spiedino | 6,17 s, 148 fr | 15 | **automatico OK, difetto a vista**: tra 1,6 e 2,2 s il rametto di basilico a destra sfuma (fantasma) e una foglia compare in dissolvenza sull'angolo della piastrella | `media/viaggio-3.mp4`, `viaggio-3-mobile.mp4`, `viaggio-3-poster.jpg` |
+| scartata | `viaggio-2` tentativo 1 | come sopra, senza indicazione su come entra la tavola | 8 s | 20 | automatico OK, **scartata a vista**: tra 3,4 e 4,0 s tavola, bicchieri e spiedini compaiono in dissolvenza sul giardino | `raw/…/gen/v2/viaggio-2-v1.mp4` |
+| scartata | `viaggio-3` tentativo 1 | come sopra, 7 s | 7 s | 17,5 | automatico OK, **scartata a vista**: tra 1,6 e 2,6 s il rametto di basilico a destra sfuma (fantasma) | `raw/…/gen/v2/viaggio-3-v1.mp4` |
+
+- **Crediti v2**: 103,75 (92,5 video MAGI-2 + 11,25 immagini). Clip rigenerate: `viaggio-2` (dissolvenza della tavola),
+  `viaggio-3` (2 tentativi, entrambi con il basilico fantasma: consegnato il secondo, il difetto è più breve).
+- **Catena**: `viaggio-1` → `viaggio-2` → `viaggio-3` partono ognuna dall'ultimo fotogramma reale della precedente
+  (`viaggio-1` tagliata a 6,68 s, prima che il salamino vada fuori fuoco: la catena parte da lì).
+- **Allineamenti (su 1920×1080)**: salamino di `viaggio-start` (= primo fotogramma di `viaggio-1`): centro (961, 540),
+  lunghezza da punta a punta 736 px, spessore 250 px, inclinazione +9° (estremità destra più alta). Ultimo fotogramma
+  di `viaggio-3` rispetto alla foto ufficiale (2000×886): scala 0,9844, rotazione −0,40°, traslazione (−1,4; 35,1) px.
+- **Encoding**: all-intra 24 fps (`scripts/encode-scrub.sh`), desktop 1280×720, mobile 720×406. `preview.mp4` (da
+  `viaggio-2`) e `thumb.jpg` (900×1125, il salamino che scivola sullo spiedino) aggiornati per il portfolio.
+
 ## Storyboard
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 1 | Hero "Salamini" | 0–120 vh, pin | video `hero` in scrub; logo ovale; parallax a 3 piani | "Salamini" monumentale a lettere oro, split per lettera | iris (clip-path circle) che si chiude sul salamino |
+| 1 | Il viaggio (v2) | 1100 vh, stage fisso | vaschetta 3D con etichetta originale → aggancio → 3 clip `viaggio-*` → foto ufficiale | "Il salame, in piccolo." + didascalie verificate | dissolvenza HTML 3D → video, foto ufficiale sull'ultimo fotogramma |
 | 2 | Dal 1812 | pin 250 vh | Three.js: salamino 3D al centro, orbit della camera, luce chiave che gira; particelle di pepe | "1812" gigante che scorre; testo su Barzanò → Trezzo sull'Adda | le particelle formano "1812" e si disperdono |
 | 3 | Senza budello | pin 250 vh | il salamino si apre in fette (morph intero → ventaglio → spirale), sezione marmorizzata | "Salame senza budello. Pronto." kinetic | wipe blu reale → nero |
 | 4 | Dentro la fetta | 200 vh | video `taglio` in scrub (macro sezione) | ingredienti riga per riga, valori per 100 g come contatori | maschera ovale (forma del logo) che si apre |
@@ -127,7 +178,7 @@ Dobbiamo creare un site 3d pe ruqesto prodotto
 - [x] Illuminazione dinamica e profondità: luce chiave che orbita, tinta per gusto, fondale radiale
 - [x] Effetti particellari
 - [x] Microinterazioni: cursore, pulsanti magnetici, card con tilt, parallax e luce che seguono il puntatore
-- [ ] 60 FPS su hardware reale: **non misurabile in questo ambiente** (solo GPU software: 38,1 fps, 1,1% di frame > 50 ms, 9 long task). Layout e scene mobile verificati nelle schermate; la fluidità al tocco va provata su un telefono vero. Fallback senza WebGL presente.
+- [ ] 60 FPS su hardware reale: **non misurabile in questo ambiente**. GPU software, v2: 38,7 fps, 4,4% di frame > 50 ms, 99 long task (v1: 9), probabilmente per la decodifica delle tre clip del viaggio e la vaschetta 3D a tutto schermo. Da provare su portatile e telefono reali. Fallback senza WebGL presente.
 - [x] Caricamento ottimizzato e pesi entro i limiti (video hero 3,6 MB ≤ 6, altri ≤ 4, immagini ≤ 400 KB)
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS desktop e mobile)
 - [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs` + contact sheet)

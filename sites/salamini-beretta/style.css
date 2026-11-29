@@ -117,8 +117,9 @@ body {
 .viaggio__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .viaggio__videos { position: absolute; inset: 0; }
 .viaggio__videos video, .viaggio__foto { opacity: 0; }
-.viaggio__foto { position: absolute; inset: 0; }
-.viaggio__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 72% 50%; display: block; }
+.viaggio__foto { position: absolute; inset: 0; overflow: hidden; }
+.viaggio__fotobox { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+.viaggio__fotobox img { position: absolute; left: 0; top: 0; width: 2000px; height: 886px; max-width: none; transform-origin: 0 0; transform: translate(-1.4px, 35.1px) rotate(-0.4deg) scale(.9844); }
 .viaggio__shade {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to top, rgba(4, 16, 45, .62) 0%, rgba(4, 16, 45, 0) 38%),

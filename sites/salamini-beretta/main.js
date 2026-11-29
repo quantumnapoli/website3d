@@ -117,7 +117,8 @@ const S = { mode: 'apertura', pack: 0, storia: 0, taglio: 0, gusti: 0, finale: 0
 // dove sta il salamino nel primo fotogramma del video (su 1920×1080): il salamino 3D si aggancia qui
 // avanzamento della sezione viaggio: vaschetta 3D, ingresso del video, tre clip, foto ufficiale
 const VG = { gl: 0.30, fade: 0.33, clips: [[0.33, 0.55], [0.55, 0.77], [0.77, 0.93]], foto: 0.93 };
-const HANDOFF = { cx: 960, cy: 540, len: 900, ang: -6 };
+// misurato sul fotogramma viaggio-start: centro esatto, 736 px da punta a punta, estremità destra più alta di 9°
+const HANDOFF = { cx: 961, cy: 540, len: 736, ang: -9 };
 // canvas acceso solo se almeno una scena 3D è a schermo
 const glVisible = new Set();
 let applyGL = () => {};
@@ -298,7 +299,9 @@ function buildWorld() {
     film.attributes.position.needsUpdate = true; film.computeVertexNormals();
   };
   // il salamino che esce dalla vaschetta destra e si aggancia al primo fotogramma del video
-  const heroSal = new THREE.Mesh(fullGeo, packSalMat); heroSal.visible = false; scene.add(heroSal);
+  // materiale proprio: man mano che si avvicina all'aggancio prende la luce chiara del video
+  const heroMat = packSalMat.clone(); heroMat.color = new THREE.Color(0.95, 0.83, 0.82); heroMat.emissive = new THREE.Color(0xffe2da);
+  const heroSal = new THREE.Mesh(fullGeo, heroMat); heroSal.visible = false; scene.add(heroSal);
   const slot = trays[1].userData.sal[1];
   const plateReady = loadTexture('media/viaggio-plate.jpg').then((t) => {
     if (!t) { backMat.uniforms.uPlateMix.value = 0; return; }
@@ -396,7 +399,7 @@ function buildWorld() {
     pg.attributes.aTarget.needsUpdate = true;
     // texture fotografiche generate (se presenti): sostituiscono quelle procedurali
     return Promise.all([
-      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(1, 2); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; packSalMat.map = t; packSalMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
+      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(1, 2); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; packSalMat.map = t; packSalMat.needsUpdate = true; heroMat.map = t; heroMat.emissiveMap = t; heroMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
       loadTexture('media/tex-section.jpg').then((t) => { if (t) { secMat.map = t; secMat.needsUpdate = true; } }),
       labelReady, plateReady,
     ]);
@@ -481,6 +484,7 @@ function buildWorld() {
         tmpQ.setFromAxisAngle(look.set(1, 0, 0), Math.sin(e * Math.PI) * 1.2); qB.premultiply(tmpQ);
         heroSal.quaternion.slerpQuaternions(qA, qB, e);
         heroSal.scale.setScalar(lerp(s0, s1, e));
+        heroMat.emissiveIntensity = 0.12 + 0.62 * e;
       }
       keyAng = 2.2;
     } else if (mode === 'storia') {
@@ -598,6 +602,14 @@ function setupViaggio() {
   const foto = $('.viaggio__foto', sec);
   const caps = $$('.viaggio__cap', sec).map((el) => ({ el, r: el.dataset.r.split(',').map(Number) }));
   const intro = $('.viaggio__intro', sec);
+  // la foto ufficiale si appoggia sull'ultimo fotogramma: stesso riquadro 1920×1080 del video in "cover",
+  // poi la trasformazione misurata (errore medio ~1,5 px) che la porta sopra la scena generata
+  const fotoBox = $('.viaggio__fotobox', sec);
+  const fitFoto = () => {
+    const vw = innerWidth, vh = innerHeight, sc = Math.max(vw / 1920, vh / 1080);
+    fotoBox.style.transform = `translate(${(vw - 1920 * sc) / 2}px, ${(vh - 1080 * sc) / 2}px) scale(${sc})`;
+  };
+  fitFoto(); addEventListener('resize', fitFoto);
   const st = { p: 0, vis: true, cur: 0, target: 0, idx: 0 };
   clips.forEach((v) => { if (!reducedMotion) v.src = (isMobile && v.dataset.srcMobile) ? v.dataset.srcMobile : v.dataset.src; v.pause(); });
 
