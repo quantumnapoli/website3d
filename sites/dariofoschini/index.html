@@ -30,22 +30,44 @@
 
   <main id="top">
     <!-- HERO -->
-    <section class="hero">
-      <div class="hero__breath" aria-hidden="true">
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas class="hero__frost" aria-hidden="true"></canvas>
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="hero__word" aria-hidden="true">
+        <span class="hero__word-line hero__word-line--outline">RESPIRA</span>
+      </div>
+
+      <div class="hero__rings" aria-hidden="true">
         <span class="ring ring--3"></span>
         <span class="ring ring--2"></span>
         <span class="ring ring--1"></span>
-        <span class="hero__cue"><span class="cue-in">Inspira</span><span class="cue-out">Espira</span></span>
       </div>
+
+      <figure class="hero__figure">
+        <img class="hero__person" src="media/dario-hero.webp" width="879" height="1341" alt="Dario Foschini, coach, formatore e istruttore Wim Hof Method" fetchpriority="high">
+      </figure>
+
+      <div class="hero__float hero__float--badge" aria-hidden="true">
+        <span class="hero__dot"></span>
+        <span><strong>Istruttore certificato</strong><br>Wim Hof Method</span>
+      </div>
+      <figure class="hero__float hero__float--polaroid">
+        <img src="media/dario-wim-hof.jpg" width="360" height="203" alt="Dario Foschini con Wim Hof">
+        <figcaption>con Wim Hof</figcaption>
+      </figure>
+
       <div class="hero__text">
-        <p class="eyebrow">Istruttore certificato Wim Hof Method · Napoli</p>
-        <h1 class="hero__title"><span>Respiro.</span> <span>Freddo.</span> <span class="accent">Mente.</span></h1>
-        <p class="hero__lead">Accompagno persone, sportivi e aziende a usare il respiro e il freddo per gestire lo stress, ritrovare energia e allenare la concentrazione.</p>
+        <p class="eyebrow hero__roles"><span>Coach</span><i></i><span>Formatore</span><i></i><span>Wim Hof Method Trainer</span></p>
+        <h1 class="hero__title" id="hero-title"><span class="line"><span>Dario</span></span><span class="line"><span class="accent">Foschini</span></span></h1>
+        <p class="hero__lead">Respiro, freddo e mente: allenati a stare bene sotto pressione. Percorsi per aziende, sportivi e persone, a Napoli e online.</p>
         <div class="hero__actions">
-          <a class="btn btn--primary" href="#contatti">Parliamone</a>
-          <a class="btn btn--ghost" href="#servizi">Scopri i percorsi</a>
+          <a class="btn btn--primary" href="#contatti">Prenota una call</a>
+          <a class="btn btn--ghost" href="#servizi">Aziende · Coaching · Percorsi</a>
         </div>
       </div>
+
+      <div class="hero__cue" aria-hidden="true"><span class="cue-in">inspira</span><span class="cue-out">espira</span></div>
       <a class="hero__scroll" href="#metodo" aria-label="Scorri al metodo"><span></span></a>
     </section>
 
