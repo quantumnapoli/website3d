@@ -93,3 +93,23 @@ Le misure sono state prese su una macchina condivisa con altri 9 build/test in p
   - Correzione: la costruzione parte dopo il paint successivo (`requestAnimationFrame` → `setTimeout`) e avanza di una sezione per periodo di inattività (`requestIdleCallback`, timeout 250 ms).
   - INP stimato (`scripts/inp.mjs`, mobile, CPU 4×): da **256 ms a 128 ms**.
 - **Verifica.** Test locale e remoto PASS. Deploy `6b0c29dd96bf644587a9bf0b`.
+
+## 9. Loading e ingresso («Il germoglio») — esiti reali (29/11/2026)
+Deploy: `6b0c5c7bc140db9009cb9eb5` → https://brascafe-coffee-concept.netlify.app.
+```
+PASS  brascafe  https://brascafe-coffee-concept.netlify.app        (test.mjs --remote)
+   desktop: sezioni 8 · trigger 6 · seq [{"state":"complete","frame":0,"variant":"desktop"}] · stati frame 5 · link 45 · loading 3.5s · CLS 0.016
+   mobile: sezioni 8 · trigger 6 · seq [{"state":"complete","frame":0,"variant":"mobile"}] · stati frame 4 · link 45 · loading 3.4s · CLS 0.0006
+```
+Locale: `loading 3.2s · CLS 0.0011` (desktop) / `3.2s · 0.0007` (mobile). Fasi (intro-shots, locale): `reveal@2.18s · done@3.27s` (desktop), `reveal@2.17s · done@3.37s` (mobile).
+| Misura (sito pubblicato) | Esito |
+|---|---|
+| Lighthouse mobile | perf 79–80 · a11y 100 · BP 100 · LCP 0,96–1,01 s · CLS 0,003 · TBT 528–574 ms |
+| Lighthouse desktop | perf 96 · a11y 100 · BP 100 · LCP 0,34 s · CLS 0,002 · TBT 0 ms |
+| `a11y.mjs` | axe WCAG 2.2 AA: 0 violazioni · Tab 55 elementi |
+| `inp.mjs` | INP stimato 136 ms (2ª peggiore 96 ms), 6 interazioni, CPU 4× |
+- **Primo gesto dopo il loading** (prova Playwright, CPU 4×, build locale): durante il loading wheel/scroll vengono ignorati (scrollY 0); dopo `data-intro="done"` il primo gesto scorre normalmente (700 px) e `lib/engage.ts` costruisce le coreografie (67 trigger desktop, 61 mobile). INP locale del primo tocco su mobile: 160–168 ms (≤ 200).
+- **Mobile**: foglio `intro-shots --mobile` (390×844): pianta in verticale, didascalia in basso a sinistra, zona in basso a destra libera, chip di tappa e azioni entrano dopo l'apertura. **Rete lenta** (`--throttle`): il poster arriva tardi, il progresso resta sui primi stadi (seme/germoglio) e il kit conclude a 7 s (`reveal@9,3s · done@10,5s` con la macchina sotto carico): comportamento atteso, ma la pianta resta ferma a lungo.
+- TBT mobile remoto salito di ~100 ms rispetto a prima del loading (420–461 → 528–574 ms): costo del loading (SVG + `--pre` per frame) e della preparazione dell'ingresso; LCP e INP restano nei limiti. Il TBT era già oltre 200 ms per lo script `hud` di Netlify (vedi §3).
+- Regola CLS: si animano solo `transform`, `opacity`, `clip-path`, `stroke-dashoffset`/colore; il filo del sentiero usa `transform: scaleX(var(--draw))`.
+- `<noscript>` nel `<body>`, nessun `<head>` dichiarato nel layout: nessun errore di idratazione sul sito pubblicato (test remoto senza pageerror).

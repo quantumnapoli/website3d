@@ -113,7 +113,7 @@ export function Nav() {
         </div>
       </header>
 
-      <div id="curtain" ref={curtain} className="curtain" role="dialog" aria-modal="true" aria-label="Menu" hidden={false} inert={!open}>
+      <div id="curtain" ref={curtain} className="curtain" role="dialog" aria-modal="true" aria-label="Menu" hidden={false}>
         <div className="curtain-folds" aria-hidden="true" />
         <ol className="curtain-list">
           {ALL.map((l, i) => (

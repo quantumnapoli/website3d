@@ -28,6 +28,7 @@ export default function Loader() {
     const el = root.current!;
     const word = el.querySelector<HTMLElement>('.pre__word')!;
     const num = el.querySelector<HTMLElement>('.pre__n')!;
+    el.setAttribute('data-js', '');
     const pre = getPreloader({ min: 1500, images: '.hero__poster img' });
 
     // ---- progresso: contatore e ondeggiamento della superficie (impulso ogni 12,5 %) ----
@@ -82,12 +83,12 @@ export default function Loader() {
         tl
           // colpo: la tazza è piena, la parola «batte»
           .fromTo('.pre__stage', { scale: 1 }, { scale: 1.045, duration: 0.14, ease: 'power4.out', yoyo: true, repeat: 1 }, 0)
-          .to('.pre__ui', { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 0.22)
+          .to('.pre__ui', { autoAlpha: 0, duration: 0.2, ease: 'power2.in' }, 0.18)
           // la lama spazza lo schermo; la parte ancora da tagliare scivola via spinta dal filo
-          .to(blade, { a: to, duration: 1.05, ease: 'power3.inOut', onUpdate: () => paint(blade.a) }, 0.38)
-          .to('.pre__stage', vertical ? { y: '-5svh', duration: 0.9, ease: 'power2.in' } : { x: '6vw', duration: 0.9, ease: 'power2.in' }, 0.5)
+          .to(blade, { a: to, duration: 1.1, ease: 'power2.inOut', onUpdate: () => paint(blade.a) }, 0.3)
+          .to('.pre__stage', vertical ? { y: '-5svh', duration: 0.9, ease: 'power2.in' } : { x: '6vw', duration: 0.9, ease: 'power2.in' }, 0.4)
           // a metà corsa la hero è già sotto la lama: parte l'ingresso
-          .add(() => pre.reveal(), 0.72);
+          .add(() => pre.reveal(), 0.62);
       });
     }, el);
     return () => { off(); ctx.revert(); };
@@ -111,7 +112,7 @@ export default function Loader() {
           <span className="pre__tag kicker">Il vero espresso napoletano</span>
           <div className="pre__count">
             <span className="pre__lab kicker"><span className="pre__lab--a">Estrazione</span><span className="pre__lab--b">Servito</span></span>
-            <span className="pre__num display"><span className="pre__n">0</span><small>%</small></span>
+            <span className="pre__num display"><span className="pre__n" /><small>%</small></span>
           </div>
         </div>
       </div>

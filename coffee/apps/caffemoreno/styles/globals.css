@@ -437,18 +437,25 @@ button { font: inherit; color: inherit; cursor: pointer; }
    LOADING — «NAPOLI si riempie» (vedi docs/CREATIVE.md · Loading e ingresso)
    Solo clip-path / transform / opacity / colore: nessuna proprietà di layout animata.
    ========================================================================== */
-.pre { position: fixed; inset: 0; z-index: 300; color: var(--paper); overflow: hidden; animation: pre-failsafe 0.4s 14s both; }
+/* prima dell'hydration (JS lento) il server mostra già la tazza che si riempie piano fino al 18 %: --pc e --pn sono guidati dal CSS;
+   appena parte il kit (--pre) si segue il progresso reale (--p = il maggiore dei due, sempre monotono) */
+@property --pc { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --pn { syntax: '<integer>'; inherits: true; initial-value: 0; }
+.pre { --p: max(var(--pre, 0), var(--pc)); position: fixed; inset: 0; z-index: 300; color: var(--paper); overflow: hidden; animation: pre-failsafe 0.4s 14s both, pre-creep 7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
+@keyframes pre-creep { to { --pc: 0.18; --pn: 18; } }
+.pre__n::before { content: counter(pn); counter-reset: pn var(--pn); }
+.pre[data-js] .pre__n::before { content: none; }
 .pre[data-state='done'] { visibility: hidden; }
 .pre__ink { position: absolute; inset: 0; background: var(--ink); }
-.pre__slab { position: absolute; inset: 0; background: var(--night); clip-path: polygon(calc(70% - var(--pre, 0) * 22%) 0, 100% 0, 100% 100%, calc(44% - var(--pre, 0) * 22%) 100%); }
+.pre__slab { position: absolute; inset: 0; background: var(--night); clip-path: polygon(calc(70% - var(--p) * 22%) 0, 100% 0, 100% 100%, calc(44% - var(--p) * 22%) 100%); }
 .pre__stage { position: absolute; inset: 0; will-change: transform; }
 
 /* la parola-tazza: tre strati identici (contorno, crema, rosso); i ritagli seguono --pre e la superficie inclinata --tilt */
 .pre__word {
   --lo: 92.5%; --hi: 6.5%;   /* dove stanno la base e la cima delle maiuscole nel riquadro */
   --t: calc(var(--tilt, 4) * 1%);
-  --y: calc(var(--lo) + 14% - (var(--lo) - var(--hi) + 28%) * var(--pre, 0));
+  --y: calc(var(--lo) + 14% - (var(--lo) - var(--hi) + 28%) * var(--p));
   position: absolute; left: 50%; top: 47%; translate: -50% -50%;
   display: grid; font-family: var(--f-display); font-size: min(34vw, 58svh); line-height: 1;
   letter-spacing: -0.005em; white-space: nowrap; user-select: none;
@@ -476,10 +483,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* verticale (mobile): la parola ruota e si legge dal basso; la tazza si riempie dal basso verso l'alto, la lama sale */
 @media (max-aspect-ratio: 4/5) {
-  .pre__slab { clip-path: polygon(0 calc(64% - var(--pre, 0) * 14%), 100% calc(46% - var(--pre, 0) * 14%), 100% 100%, 0 100%); }
+  .pre__slab { clip-path: polygon(0 calc(64% - var(--p) * 14%), 100% calc(46% - var(--p) * 14%), 100% 100%, 0 100%); }
   .pre__word {
     --t: calc(var(--tilt, 4) * 0.34%);
-    --x: calc(-9% + 118% * var(--pre, 0));
+    --x: calc(-9% + 118% * var(--p));
     left: 71%; top: 50%; rotate: -90deg; font-size: 29svh;
   }
   .pre__w--line { -webkit-text-stroke-width: 1.5px; }

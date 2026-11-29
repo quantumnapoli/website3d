@@ -62,7 +62,8 @@ await page.addInitScript(() => {
   const start = () => {
     log('intro=' + read());
     new MutationObserver(() => log('intro=' + read())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-intro'] });
-    new MutationObserver(() => { if (!document.querySelector('[data-preloader]')) log('overlay rimosso'); }).observe(document.documentElement, { childList: true, subtree: true });
+    let removed = false;
+    new MutationObserver(() => { if (!removed && !document.querySelector('[data-preloader]')) { removed = true; log('overlay rimosso'); } }).observe(document.documentElement, { childList: true, subtree: true });
   };
   if (document.documentElement) start(); else document.addEventListener('readystatechange', start, { once: true });
 });

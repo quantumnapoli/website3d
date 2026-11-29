@@ -40,15 +40,28 @@ export default function Loader() {
     };
     const calm = pre.reduced || pre.skip;
     let last = -1;
+    // «mostrato»: segue il progresso del kit ma con una velocità massima (≥ 1,1 s per l'intera discesa),
+    // così con la rete lenta, quando il JS arriva tutto insieme, il rullo non scatta da 2026 a 1892 in un lampo.
+    let shown = 0;
+    let t0 = performance.now();
+    let resolveShown!: () => void;
+    const shownDone = new Promise<void>((r) => { resolveShown = r; });
     const off = pre.subscribe((p) => {
-      if (calm) { place(TO); return; }
-      place(FROM - (FROM - TO) * p);
-      const n = Math.round(p * 100);
+      if (calm) { place(TO); resolveShown(); return; }
+      const now = performance.now();
+      const dt = Math.min(0.064, (now - t0) / 1000); t0 = now;
+      shown = Math.min(p, shown + dt * 0.9);
+      el.style.setProperty('--sh', shown.toFixed(4));
+      place(FROM - (FROM - TO) * shown);
+      const n = Math.round(shown * 100);
       if (n !== last && pct.current) { last = n; pct.current.textContent = `${String(n).padStart(3, '0')}%`; }
+      if (shown >= 0.9995 && p >= 1) resolveShown();
     });
 
+    let dead = false;
     const ctx = gsap.context(() => {
-      pre.ready.then(() => {
+      Promise.all([pre.ready, shownDone]).then(() => {
+        if (dead) return;
         const finish = () => { pre.release(); setGone(true); };
         if (calm) {
           // deep link o reduced-motion: nessun movimento, solo una dissolvenza breve
@@ -93,7 +106,7 @@ export default function Loader() {
         tl.set({}, {}, 1.6);
       });
     }, el);
-    return () => { off(); ctx.revert(); };
+    return () => { dead = true; off(); ctx.revert(); };
   }, []);
 
   if (gone) return null;

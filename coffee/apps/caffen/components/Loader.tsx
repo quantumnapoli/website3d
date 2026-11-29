@@ -166,6 +166,7 @@ export default function Loader() {
   useEffect(() => {
     const el = root.current!;
     let dead = false;
+    el.classList.add('is-live');
     const pre = getPreloader({ min: 1500 });
     let last = -1;
     const off = pre.subscribe((p) => {
@@ -197,7 +198,6 @@ export default function Loader() {
             slabs.forEach((slab, i) => {
               const sheet = layer.cloneNode(true) as HTMLElement;
               sheet.className = 'pre-sheet';
-              sheet.style.setProperty('--pre', '1');
               sheet.style.width = `${vw}px`;
               sheet.style.height = `${H}px`;
               sheet.style.top = `${(-i * H) / 6}px`;

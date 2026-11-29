@@ -44,6 +44,8 @@ export default function Hero() {
     let intro: gsap.Context | null = null;
     let offReveal: (() => void) | null = null;
 
+    // NB LCP: il testo SVG del timbro conta come candidato LCP (box ≈ dimensione del timbro): parte da scala 1,3 e il timbro è piccolo,
+    // così non supera mai il paragrafo della hero (misurato: con scala 1,8 il candidato LCP slittava a ~3,9 s, a fine loading).
     // INGRESSO (regia «carta nautica → alba»): stati iniziali impostati qui (solo senza reduced-motion), la timeline parte
     // da onReveal, cioè quando il velo di nebbia del loading sta già scoprendo il porto. Solo transform, opacity, clip-path e colore.
     // Le proprietà pilotate dallo scroll (titolo, nebbie, grading, didascalie) non vengono toccate: si anima la «camera»
@@ -58,7 +60,7 @@ export default function Hero() {
         gsap.set(q('.hero__title .kicker'), { autoAlpha: 0, y: 14 });
         gsap.set(q('.h1__a, .h1__b'), { clipPath: 'inset(0 100% 0 0)', color: '#8da6b5' });
         gsap.set(q('.hero__lede'), { autoAlpha: 0, y: 18 });
-        gsap.set(q('.hero__stamp'), { autoAlpha: 0, scale: 1.8, rotation: -22, transformOrigin: '50% 50%' });
+        gsap.set(q('.hero__stamp'), { autoAlpha: 0, scale: 1.3, rotation: -18, transformOrigin: '50% 50%' });
         gsap.set(q('.hero__cgi, .hero__hud, .hero__hint'), { autoAlpha: 0 });
         gsap.set(q('.bridge'), { yPercent: -100 });
         gsap.set(q('.route'), { autoAlpha: 0 });

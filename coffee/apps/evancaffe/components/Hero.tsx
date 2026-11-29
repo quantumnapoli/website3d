@@ -96,7 +96,7 @@ export default function Hero() {
           gsap.set(hudFade, { autoAlpha: 0 });
           gsap.set(stage, { scale: 1.14, opacity: 0.2, transformOrigin: '50% 55%' });
           gsap.set(panel, { yPercent: -100 });
-          gsap.set(dock, { yPercent: 170 });
+          gsap.set(dock, { yPercent: 400 });
           gsap.set(segs2, { opacity: 0 });
           gsap.set(q('.ruler-ticks'), { clipPath: 'inset(0 100% 0 0)' });
           gsap.set(q('.ruler-meta'), { autoAlpha: 0 });

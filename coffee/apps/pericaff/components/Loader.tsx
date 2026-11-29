@@ -15,7 +15,6 @@ const STEPS = FIRST - LAST + 1; // 7 numeri
 export default function Loader() {
   const root = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLSpanElement>(null);
-  const sweep = useRef<HTMLDivElement>(null);
   const pct = useRef<HTMLSpanElement>(null);
   const [gone, setGone] = useState(false);
 
@@ -25,11 +24,10 @@ export default function Loader() {
     let shown = -1;
     let lastPct = -1;
     const off = pre.subscribe((p) => {
-      // un numero ogni 1/7 di progresso; l'ago, come nei veri cartelli di testa, gira a velocità costante (anche con la rete lenta il loading resta vivo)
+      // un numero ogni 1/7 di progresso; l'ago, come nei veri cartelli di testa, gira a velocità costante in solo CSS (vivo anche prima dell'idratazione, con la rete lenta)
       const x = Math.min(STEPS - 1e-6, p * STEPS);
       const n = FIRST - Math.floor(x);
       if (n !== shown) { shown = n; if (num.current) num.current.textContent = String(n); }
-      if (sweep.current) sweep.current.style.transform = `rotate(${(((performance.now() / 1150) % 1) * 360).toFixed(1)}deg)`;
       const q = Math.round(p * 100);
       if (q !== lastPct) { lastPct = q; if (pct.current) pct.current.textContent = String(q); }
     });
@@ -76,7 +74,7 @@ export default function Loader() {
             <span className="pre-corner pre-c1" /><span className="pre-corner pre-c2" />
             <span className="pre-corner pre-c3" /><span className="pre-corner pre-c4" />
             <div className="pre-disc">
-              <div className="pre-sweep" ref={sweep} />
+              <div className="pre-sweep" />
               <svg className="pre-rings" viewBox="0 0 400 400" focusable="false">
                 <circle cx="200" cy="200" r="196" className="pre-r1" />
                 <circle cx="200" cy="200" r="150" className="pre-r2" />

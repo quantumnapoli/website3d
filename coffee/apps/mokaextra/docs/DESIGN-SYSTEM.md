@@ -81,3 +81,16 @@ Extra Blend). Nessuna icon-font.
 - Rituale: atti impilati con orli ondulati (niente pin).
 - Finale: teli più stretti, CTA impilate.
 - `prefers-reduced-motion`: niente pin né scrub, sequenza ferma sul fotogramma finale con il packshot, testi tutti visibili.
+
+## Motion: loading «Sipario» e ingresso (token)
+
+| Token | Valore | Uso |
+|---|---|---|
+| `--velvet-pleats` | `repeating-linear-gradient(90deg, #2c0b12 … #22080d 8vw)` | pieghe condivise da `.drape` (finale) e `.pre-cloth` (loading) |
+| Filo d'oro | gradiente `#b8955a → #f3dca6 → #d9b26e → #fff2d2 → #b8955a`, tratto 1,5–2,1, ombra `rgba(8,2,3,.62)` sfalsata di (1,6; 2,4) | monogramma del loading; anello della nav (`--gold`, 1 px, 70 %) |
+| Finestre del filo | disco 0–.34 · ovale .34–.58 · punto filza .58–.78 · stelle .78–.85 / .85–.92 / .92–.99 (frazioni di `--pre`) | progresso → disegno |
+| Riflessi | 2 fasce skewX(−16°), 5,2 s e 7,4 s, `cubic-bezier(.45,0,.35,1)`, alpha ≤ .15 | loading; stessa fascia, 2,1 s, nell'ingresso |
+| Ante | 1,45 s `power2.inOut`, `xPercent ∓100`, `scaleX .7` | uscita |
+| Camera | `scale 1.13 → 1`, `expo.out` 2,4 s | ingresso hero |
+| Titolo | maschera `linear-gradient(100deg)` 0 → 150 %, `power2.inOut` 2,0 s, sfalsata 0,35 s | ingresso hero |
+| Regola | solo `transform`, `opacity`, `clip-path`, tratto SVG e maschera (pittura); mai width/height/top/left/font-size | CLS |

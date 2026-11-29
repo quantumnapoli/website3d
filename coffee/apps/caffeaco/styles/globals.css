@@ -217,12 +217,12 @@ button { font: inherit; color: inherit; }
 .hero__cam { position: absolute; inset: 0; }
 .hero__dawn { position: absolute; inset: 0; pointer-events: none; opacity: 0;
   background: radial-gradient(ellipse 75% 60% at 28% 80%, rgba(227, 154, 72, 0.62), rgba(227, 154, 72, 0.2) 46%, rgba(227, 154, 72, 0) 74%); }
-.hero__stamp { position: absolute; right: 0; bottom: 0; width: clamp(96px, 9vw, 132px); height: clamp(96px, 9vw, 132px); rotate: -14deg; fill: none; stroke: #e0794d; stroke-width: 2; opacity: 0.9; pointer-events: none; overflow: visible; }
+.hero__stamp { position: absolute; right: 0; bottom: 0; width: clamp(88px, 8vw, 118px); height: clamp(88px, 8vw, 118px); rotate: -14deg; fill: none; stroke: #e0794d; stroke-width: 2; opacity: 0.9; pointer-events: none; overflow: visible; }
 .hero__stamp .stamp__ring, .hero__stamp .stamp__mid { fill: #e0794d; stroke: none; }
 .hero__stamp .stamp__ring { font-size: 10px; }
 .hero__stamp .stamp__mid { font-size: 12.5px; letter-spacing: 0.5px; }
 .hero__stamp .stamp__ripple { transform-box: fill-box; transform-origin: center; opacity: 0; stroke-width: 1.5; }
-@media (max-width: 767px) { .hero__stamp { right: 0; bottom: auto; top: calc(100% + 1.4rem); width: 92px; height: 92px; } }
+@media (max-width: 767px) { .hero__stamp { right: 0; bottom: auto; top: calc(100% + 1.4rem); width: 84px; height: 84px; } }
 /* reduced motion: fotogramma fisso e tutti i contenuti leggibili */
 .hero.is-static .hero__beats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: absolute; left: var(--gutter); right: calc(var(--route-w) + var(--gutter)); width: auto; bottom: 4vh; }
 .hero.is-static .beat { position: static; padding: 0.7rem 0.9rem; }
@@ -472,7 +472,13 @@ button { font: inherit; color: inherit; }
    Si animano solo transform/opacity/stroke-dashoffset/offset-distance (nessun CLS).
    ========================================================================== */
 :root { --chart: var(--mist); --chart-ink: var(--marine); }
-.pre { position: fixed; inset: 0; z-index: 300; overflow: hidden; color: var(--night); font-family: var(--f-code); animation: pre-failsafe 0.4s 14s both; }
+.pre { position: fixed; inset: 0; z-index: 300; overflow: hidden; color: var(--night); font-family: var(--f-code);
+  /* --e = progresso mostrato: il maggiore tra --pre (kit, quando l'hydration è partita) e un «respiro» solo CSS che fa avanzare
+     la rotta anche prima che arrivi il JavaScript (rete lenta); la rete di sicurezza CSS chiude comunque tutto dopo 14 s */
+  --e: max(var(--pre, 0), var(--creep));
+  animation: pre-failsafe 0.4s 14s both, pre-creep 4s cubic-bezier(0.25, 0.6, 0.35, 1) both; }
+@property --creep { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes pre-creep { to { --creep: 0.22; } }
 @keyframes pre-failsafe { to { opacity: 0; visibility: hidden; } }
 .pre[data-state='done'] { visibility: hidden; }
 .pre__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -511,11 +517,11 @@ button { font: inherit; color: inherit; }
 .pre__c { font-size: 11.5px; letter-spacing: 0.1em; fill: var(--steel); font-weight: 400; }
 
 .pre__plan { fill: none; stroke: rgba(61, 84, 98, 0.7); stroke-width: 1.8; stroke-dasharray: 2 8; stroke-linecap: round; }
-.pre__draw { fill: none; stroke: var(--chart-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--pre, 0)); }
+.pre__draw { fill: none; stroke: var(--chart-ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 2; stroke-dashoffset: calc(1 - var(--e)); }
 .pre__wp-ring { fill: var(--chart); stroke: rgba(29, 46, 56, 0.6); stroke-width: 1.4; }
-.pre__wp-dot { fill: var(--chart-ink); opacity: clamp(0, calc((var(--pre, 0) - var(--t) + 0.01) * 120), 1); }
-.pre__wp .pre__t { opacity: calc(0.5 + 0.5 * clamp(0, calc((var(--pre, 0) - var(--t) + 0.01) * 120), 1)); }
-.pre__prow { fill: var(--night); offset-rotate: auto; offset-distance: calc(var(--pre, 0) * 100%); }
+.pre__wp-dot { fill: var(--chart-ink); opacity: clamp(0, calc((var(--e) - var(--t) + 0.01) * 120), 1); }
+.pre__wp .pre__t { opacity: calc(0.5 + 0.5 * clamp(0, calc((var(--e) - var(--t) + 0.01) * 120), 1)); }
+.pre__prow { fill: var(--night); offset-rotate: auto; offset-distance: calc(var(--e) * 100%); }
 
 .pre__tower { fill: var(--chart); stroke: var(--chart-ink); stroke-width: 1.8; }
 .pre__tower-core { fill: var(--chart-ink); }

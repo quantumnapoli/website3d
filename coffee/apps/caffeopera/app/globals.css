@@ -533,10 +533,10 @@ main section, main [data-room] { position: relative; }
 /* ——— Loading «Ingresso in galleria» (components/Loader.tsx) ———
    Parete bianca, faretto, pianta delle sale che si accende con --pre (0–1, scritto dal kit sull'overlay).
    Si animano solo transform, opacity, clip-path e proprietà di sola pittura. */
-.pre {
+.opera-pre {
   --K: 3.2; /* scala della pianta (150 px × K) */
   --tl: clamp(56px, 12vh, 130px); /* lunghezza del filo */
-  --dw: clamp(42px, 6vmin, 64px); /* larghezza della goccia */
+  --dw: clamp(52px, 8.4vmin, 88px); /* larghezza della goccia */
   position: fixed; inset: 0; z-index: 200; overflow: hidden; contain: layout paint;
   animation: pre-failsafe 0.4s 14s both;
 }
@@ -590,7 +590,7 @@ main section, main [data-room] { position: relative; }
 .pre-plan.landing .pr:first-child text { fill: #fff; }
 .pre-plan.landing .pr:not(:first-child) text { fill: var(--ink-2); }
 .pre-plan .now {
-  display: flex; justify-content: space-between; gap: calc(6px * var(--K)); margin-top: calc(6px * var(--K)); opacity: 0;
+  display: flex; justify-content: space-between; gap: calc(6px * var(--K)); margin-top: calc(6px * var(--K));
   font-size: calc(10px * var(--K)); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-family: var(--sans);
 }
 .pre-plan .now strong { font-weight: 500; color: var(--ink); letter-spacing: 0.08em; }
@@ -609,12 +609,12 @@ main section, main [data-room] { position: relative; }
 .pre-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 860px) {
-  .pre { --K: 2.25; --tl: clamp(44px, 9vh, 80px); --dw: 40px; }
+  .opera-pre { --K: 2.25; --tl: clamp(44px, 9vh, 80px); --dw: 54px; }
   .pre-stage { padding-top: 14vh; }
   .pre-label { height: 88px; margin-top: 18px; }
   .pre-label .n { font-size: 19px; }
 }
-@media (max-height: 700px) and (min-width: 861px) { .pre { --K: 2.4; } .pre-label { height: 80px; } }
+@media (max-height: 700px) and (min-width: 861px) { .opera-pre { --K: 2.4; } .pre-label { height: 80px; } }
 @media (prefers-reduced-motion: reduce) { .pre-grow svg { animation: none; } .pre-label .rl { transition: none; } }
 
 /* ——— Ingresso nella hero (stati iniziali impostati da GSAP in Hero.tsx; qui solo struttura) ———
@@ -626,11 +626,9 @@ main section, main [data-room] { position: relative; }
 .hero .wire.w2 { left: 86%; }
 .hero .lights {
   position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse 36% 44% at 70% 57.5%, rgba(24, 21, 18, 0) 0 58%, rgba(24, 21, 18, 0.5) 100%), rgba(24, 21, 18, 0.2);
+  background: radial-gradient(ellipse 36% 44% at 70% 57.5%, rgba(30, 22, 15, 0) 0 58%, rgba(30, 22, 15, 0.52) 100%), rgba(30, 22, 15, 0.08);
 }
 @media (max-width: 860px) {
-  .hero .wire { height: 34%; }
-  .hero .wire.w1 { left: 22%; }
-  .hero .wire.w2 { left: 78%; }
-  .hero .lights { background: radial-gradient(ellipse 60% 30% at 50% 51.5%, rgba(24, 21, 18, 0) 0 58%, rgba(24, 21, 18, 0.5) 100%), rgba(24, 21, 18, 0.2); }
+  .hero .wire { display: none; }
+  .hero .lights { background: radial-gradient(ellipse 60% 30% at 50% 51.5%, rgba(30, 22, 15, 0) 0 58%, rgba(30, 22, 15, 0.52) 100%), rgba(30, 22, 15, 0.08); }
 }

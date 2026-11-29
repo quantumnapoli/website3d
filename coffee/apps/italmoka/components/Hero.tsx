@@ -90,7 +90,9 @@ export default function Hero() {
       gsap.set('.hero__stage', { scale: 1.14, transformOrigin: '50% 55%' });
       gsap.set('.hero__heat', { opacity: 0, scale: 0.6 });
       gsap.set('.hero__embers', { opacity: 0 });
-      gsap.set(words, { opacity: 0, y: 36 });
+      // le parole del titolo restano «dipinte» (LCP precoce): partono da un colore quasi nero, mai da opacity 0
+      const finals = words.map((w) => getComputedStyle(w).color);
+      gsap.set(words, { color: '#140c07', textShadow: '0 0 0px rgba(255,106,26,0)', y: 36 });
       gsap.set('.hero__intro .label, .hero__sub, .hero__first, .hero__cue-in', { opacity: 0, y: 14 });
       gsap.set('.hero__meter', { opacity: 0 });
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
@@ -99,9 +101,10 @@ export default function Hero() {
         .to('.hero__heat', { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' }, 0.2)
         .to('.hero__heat', { opacity: 0, scale: 1.5, duration: 1.5, ease: 'power2.out' }, 0.9)
         .to('.hero__intro .label', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 0.85)
-        // le parole si accendono dalla brace: nascono incandescenti e si raffreddano fino al colore del sito
-        .to(words, { opacity: 1, y: 0, duration: 1.2, ease: 'expo.out', stagger: 0.2 }, 0.3)
-        .from(words, { color: '#ff6a1a', textShadow: '0 0 90px rgba(255,106,26,0.95)', duration: 1.7, ease: 'power2.out', stagger: 0.2, clearProps: 'color,textShadow' }, 0.3)
+        // le parole si accendono dalla brace: dal buio alla brace incandescente (con alone), poi si raffreddano
+        .to(words, { y: 0, duration: 1.3, ease: 'expo.out', stagger: 0.2 }, 0.3)
+        .to(words, { color: '#ff6a1a', textShadow: '0 0 90px rgba(255,106,26,0.95)', duration: 0.3, ease: 'power1.out', stagger: 0.2 }, 0.3)
+        .to(words, { color: (i: number) => finals[i], textShadow: '0 0 60px rgba(255,106,26,0.25)', duration: 1.4, ease: 'power2.out', stagger: 0.2, clearProps: 'color,textShadow' }, 0.6)
         .to('.hero__sub', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 1.0)
         .to('.hero__first', { opacity: 1, y: 0, duration: 1, ease: 'power2.out' }, 1.2)
         .to('.hero__cue-in', { opacity: 1, y: 0, duration: 0.9, ease: 'power2.out' }, 1.4)
