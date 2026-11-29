@@ -398,7 +398,7 @@ main section[id] { position: relative; }
   .tbar ol { list-style: none; margin: 0; padding: 0 8px; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; }
   .tbar ol::-webkit-scrollbar { display: none; }
   .tbar li { flex: 0 0 auto; scroll-snap-align: center; }
-  .tbar button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; display: flex; gap: 6px; align-items: baseline; opacity: .62; cursor: pointer; }
+  .tbar button { min-height: 44px; padding: 0 12px; border: 0; background: none; color: inherit; font-family: var(--f-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; display: flex; gap: 6px; align-items: baseline; opacity: .88; cursor: pointer; } /* .88: le voci non attive restano ≥ 4.5:1 */
   .tbar button i { font-family: var(--f-display); font-style: italic; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--gold); }
   body[data-theme='paper'] .tbar button i { color: var(--sepia); }
   .tbar button[aria-current='true'] { opacity: 1; }

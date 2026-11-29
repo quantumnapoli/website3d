@@ -162,7 +162,7 @@ button { font: inherit; color: inherit; }
 .plan .room:hover rect { fill: rgba(168, 121, 74, 0.18); }
 .plan .room.on rect { fill: var(--bronze); stroke: var(--bronze-ink); }
 .plan .room.on text { fill: #fff; }
-.plan .room:focus-visible rect { stroke: var(--ink); stroke-width: 1.4; }
+.plan .room:focus-visible rect { stroke: var(--bronze-ink); stroke-width: 3; paint-order: stroke; } /* indicatore di focus ben visibile sulla pianta (WCAG 2.4.7) */
 .plan .room:focus { outline: none; }
 .plan .now { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .plan .now strong { font-weight: 500; color: var(--ink); letter-spacing: 0.08em; }

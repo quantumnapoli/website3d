@@ -31,7 +31,7 @@
       "url": "https://caffemoreno-coffee-concept.netlify.app",
       "siteId": "64b85156-8757-4c1f-bf1f-38f276a15ece",
       "status": "live",
-      "verified": "2026-11-29 test remoto finale 11/11 PASS"
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS · deploy 6b0c2f0a277175807621dbf3 (correzioni accessibilità)"
     },
     {
       "n": "03",
@@ -43,7 +43,7 @@
       "url": "https://kenon-coffee-concept.netlify.app",
       "siteId": "7e19e439-e715-4cd4-95ab-8a6d3bc1b913",
       "status": "live",
-      "verified": "2026-11-29 test remoto finale 11/11 PASS"
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS · deploy 6b0c2f19599a7a64b386ec4a (correzioni accessibilità)"
     },
     {
       "n": "04",
@@ -55,7 +55,7 @@
       "url": "https://brascafe-coffee-concept.netlify.app",
       "siteId": "73bc9c9f-c607-41f8-bf03-e0c3813ceeaf",
       "status": "live",
-      "verified": "2026-11-29 test remoto finale 11/11 PASS · deploy 6b0c29dd96bf644587a9bf0b (correzione INP)"
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS · deploy 6b0c2f273315c804c6260119 (correzioni accessibilità)"
     },
     {
       "n": "05",
@@ -91,7 +91,7 @@
       "url": "https://pericaff-coffee-concept.netlify.app",
       "siteId": "f0dbea2c-34d5-4b26-aa9a-a8d766493a10",
       "status": "live",
-      "verified": "2026-11-29 test remoto finale 11/11 PASS · deploy 6b0c29eba1a456e9c2c0d723 (correzione INP)"
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS · deploy 6b0c2f35e8540a49f7b8c95c (correzioni accessibilità)"
     },
     {
       "n": "08",
@@ -103,7 +103,7 @@
       "url": "https://caffeopera-coffee-concept.netlify.app",
       "siteId": "4e835752-ca42-42da-b61c-d220ff2769ae",
       "status": "live",
-      "verified": "2026-11-29 test remoto finale 11/11 PASS"
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS · deploy 6b0c2f427f447321a621df5d (correzioni accessibilità)"
     },
     {
       "n": "09",

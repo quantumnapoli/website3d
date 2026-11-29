@@ -147,6 +147,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ticks { position: absolute; z-index: 4; right: var(--gutter); top: 50%; transform: translateY(-50%); list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ticks li { display: flex; align-items: center; justify-content: flex-end; gap: 10px; font-weight: 800; font-size: 0.72rem; letter-spacing: .14em; color: var(--muted); transition: color .2s; }
 .ticks li i { width: 22px; height: 2px; background: currentColor; transition: width .35s var(--ease-out), background .2s; }
+.ticks li span { background: rgba(7, 7, 12, 0.78); padding: 3px 7px; border-radius: 3px; } /* contrasto garantito anche sopra la lama rossa */
 .ticks li[data-on='true'] { color: #fff; }
 .ticks li[data-on='true'] i { width: 54px; background: var(--red); }
 .hero__pack { position: absolute; z-index: 3; left: 50%; top: 50%; width: auto; height: min(62svh, 600px); translate: -50% -50%; visibility: hidden; }

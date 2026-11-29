@@ -63,6 +63,8 @@ bash scripts/heavy.sh npm run build -w apps/<slug>     # export statico in apps/
 bash scripts/heavy.sh node scripts/test.mjs --only=<slug>           # test Playwright sul build locale
 bash scripts/heavy.sh node scripts/test.mjs --remote                # tutti gli 11 siti pubblicati
 bash scripts/heavy.sh node scripts/lh.mjs --only=<slug> [--remote] [--form=mobile] [--full] [--block='<pattern>']
+bash scripts/heavy.sh node scripts/a11y.mjs [--only=<slug>]        # WCAG 2.2 AA: axe in 5 posizioni di scroll + percorso con Tab
+bash scripts/heavy.sh node scripts/inp.mjs [--only=<slug>]         # INP stimato (mobile, CPU 4×) sui siti pubblicati
 node scripts/collect-portfolio.mjs                     # (lo esegue già il build del portfolio)
 bash scripts/deploy.sh <slug> "<proxy-path>"           # build + pubblicazione su Netlify (vedi sotto)
 ```

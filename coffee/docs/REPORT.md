@@ -13,7 +13,7 @@
 | LCP mobile, Lighthouse sul sito pubblicato | 0,84–1,26 s su 11/11 (obiettivo ≤ 2,5 s) ✓. Un run isolato di Pericaff ha dato 3,21 s, vedi §4 |
 | CLS | 0–0,004 su 11/11 (obiettivo ≤ 0,1) ✓ |
 | INP stimato in laboratorio (mobile, CPU 4×) | 48–184 ms su 11/11 (obiettivo ≤ 200 ms) ✓. Un run isolato di Moreno ha dato 216 ms, vedi §4 |
-| Accessibilità Lighthouse (axe) | 100 su 11/11. Verifica solo automatica, vedi §5 |
+| Accessibilità WCAG 2.2 AA (`scripts/a11y.mjs`: axe-core 4.14 con i tag wcag2a/2aa/21a/21aa/22aa, 5 posizioni di scroll, desktop e mobile, più percorso con Tab) | **11/11 PASS**: 0 violazioni, focus visibile su ogni elemento, nessuna trappola. Lighthouse Accessibilità 100 su 11/11. Verifica automatica: niente test manuale con lettori di schermo, vedi §5 |
 | TBT mobile, Lighthouse (indicatore di laboratorio, non obiettivo del brief) | 152–502 ms: **sopra 200 ms in 9 siti su 11**, vedi §4 |
 
 Ogni brand ha ricerca, concept, moodboard, design system, storyboard, una sequenza CGI di 14,7–15,6 s guidata dallo scroll (16:9 per desktop e 9:16 nativo per mobile), da 7 a 10 sezioni, catalogo reale, percorso commerciale verso i canali ufficiali e nota «concept non ufficiale». La documentazione di ogni sito è in `apps/<slug>/docs/`.
@@ -49,6 +49,8 @@ Ogni brand ha ricerca, concept, moodboard, design system, storyboard, una sequen
 | Moka Extra | Il lusso è direzione artistica | Il brand non si dichiara premium. Il concept poggia su un fatto reale: la miscela «Velvet · morbido e vellutato» esiste |
 | ACO | Legami con Genova | **Legame reale ma biografico**: il fondatore scoprì la torrefazione a Genova da bambino negli anni '30; ACO nasce a Ovada nel 1983. Nessuna rotta, importazione o fornitore inventati: la rotta è dichiarata decorativa |
 | OPERA | Dati aziendali | Il sito non pubblica sede, città, anno o storia, quindi nel concept **non ci sono**: nel portfolio la sede è indicata come «non pubblicata» |
+
+**Fotorealismo ed etichetta CGI.** Le sequenze sono fotorealistiche: keyframe 2k e clip a 1080p, con il packaging ricostruito sulle foto ufficiali. L'etichetta «CGI · rappresentazione» non riguarda la qualità dell'immagine: applica la regola 12 del brief, «non presentare contenuti generati come fotografie ufficiali».
 
 Regole applicate a tutti i siti:
 - Le immagini e i video generati sono etichettati «CGI · rappresentazione».
@@ -87,7 +89,9 @@ Desktop (siti pubblicati): prestazioni 100, LCP 0,26–0,77 s e TBT 0–72 ms su
   - l'idratazione di React/Next;
   - la preparazione degli ScrollTrigger, già spezzata in task brevi in tutti i siti.
 
-  Ridurlo ancora richiederebbe meno JavaScript al primo caricamento, per esempio isole client più piccole o la regia secondaria caricata con import dinamico.
+  Trace di Evan, il caso peggiore: il task più lungo (306 ms con CPU 4×) è l'idratazione di React nel chunk del framework; in totale ci sono 1,3 s di stile e layout e 2,0 s di valutazione degli script durante il caricamento.
+
+  Ridurlo ancora richiederebbe di ristrutturare l'idratazione di ogni sito: meno componenti client, regia secondaria caricata con import dinamico, idratazione progressiva. ACO ha già provato i confini Suspense senza scendere sotto i 399 ms. L'INP, cioè la reattività reale alle interazioni, è invece sotto 200 ms ovunque.
 - **Peso**: la pagina iniziale pesa 5–8 MB su mobile (Moka Extra e OPERA circa 1–5 MB), perché i fotogrammi WebP si caricano in progressione subito dopo il poster. Non pesa sull'LCP né sul primo paint, ma su reti a consumo resta un costo.
 
 **Interventi del coordinamento in questa fase:**
@@ -98,7 +102,17 @@ Desktop (siti pubblicati): prestazioni 100, LCP 0,26–0,77 s e TBT 0–72 ms su
 
 ## 5. Qualità, accessibilità, mobile
 
-- **Accessibilità**: Lighthouse/axe dà 100 su tutti gli 11 siti. Ci sono skip link e focus visibile; la navigazione da tastiera è verificata a campione dagli agenti; `prefers-reduced-motion` disattiva pin e scrub e ferma la sequenza su un fotogramma (verificato via test dagli agenti).
+- **Accessibilità WCAG 2.2 AA**: l'audit dedicato (`scripts/a11y.mjs`) scorre ogni pagina in 5 posizioni (all'inizio e a 25, 50, 75 e 100 %) su desktop e mobile.
+  - Esegue axe-core con i criteri WCAG 2.0, 2.1 e 2.2 di livello A e AA, compreso 2.5.8 Target Size.
+  - Percorre la pagina con Tab, fino a 80 fermate, controllando focus visibile e assenza di trappole.
+  - Alla prima esecuzione ha trovato **5 problemi reali**, che Lighthouse non segnalava perché guarda solo la pagina iniziale:
+    - Moreno: voci della pillola a 2,3:1 sopra la lama rossa della hero;
+    - Kenon: voci non attive della barra temporale mobile a 3,07:1;
+    - BrasCafè: scala delle miscele scorrevole ma non raggiungibile da tastiera (2.1.1);
+    - Pericaff: nota di regia che restava a metà opacità perché la dissolvenza era legata allo scroll;
+    - OPERA: indicatore di focus sulle sale della pianta troppo sottile.
+  - Tutti sono corretti e ripubblicati. **Risultato finale: 11/11 PASS** (0 violazioni, focus visibile ovunque, nessuna trappola).
+  - Lighthouse/axe dà inoltre 100 su tutti gli 11 siti. Ci sono skip link e focus visibile; la navigazione da tastiera è verificata a campione dagli agenti; `prefers-reduced-motion` disattiva pin e scrub e ferma la sequenza su un fotogramma (verificato via test dagli agenti).
   - **Non** è stata fatta una verifica manuale WCAG 2.2 AA completa con lettori di schermo reali: il valore 100 copre solo i controlli automatici.
 - **Mobile**: ogni sito ha una sequenza 9:16 generata apposta, non ritagliata, una navigazione dedicata e il test a 390×844 con touch.
   - Il badge «Powered by Netlify» (201×64 px in basso a destra, iniettato dalla piattaforma) copriva le CTA fisse di Italmoka: tutti i siti ora lasciano libera quella zona e il test lo controlla automaticamente.

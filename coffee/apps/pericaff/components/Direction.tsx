@@ -52,7 +52,8 @@ export default function Direction() {
 
         // dissolvenze incrociate
         gsap.utils.toArray<HTMLElement>('[data-dissolve]').forEach((el) => {
-          gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 55%', scrub: true } });
+          // a tempo, non legata allo scroll: il testo non resta mai fermo a metà opacità (contrasto WCAG 1.4.3)
+          gsap.fromTo(el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none none' } });
         });
 
         // iris wipe

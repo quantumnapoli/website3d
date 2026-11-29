@@ -25,7 +25,8 @@ export default function Catalog() {
       <div className="scale" role="group" aria-labelledby="scale-title">
         <h3 id="scale-title" className="scale-title">La scala delle miscele bar <span>dalla dolcezza dell’Arabica al corpo della Robusta</span></h3>
         <div className="sc-axis" aria-hidden="true"><i /><span className="a">100% Arabica</span><span className="r">100% Robusta</span></div>
-        <ul className="sc-bags">
+        {/* su mobile la scala scorre in orizzontale: focusabile e con nome, così si scorre anche da tastiera (WCAG 2.1.1) */}
+        <ul className="sc-bags" tabIndex={0} aria-label="Scala delle miscele, scorribile in orizzontale">
           {SCALE.map((s) => {
             const p = byId[s.id];
             return (
