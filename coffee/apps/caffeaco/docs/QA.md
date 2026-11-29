@@ -70,3 +70,41 @@ variabile su Windows. La "Gold Medal 2020" è riportata come indicata dal brand,
 | Mobile | 9 | sequenza verticale dedicata, rotta orizzontale touch, layout dedicati |
 | Prestazioni | 7,5 | LCP/CLS/a11y ottimi; TBT mobile sopra soglia |
 | Completezza commerciale | 9 | 21 prodotti reali con link, shop, Mondo Bar, private label, contatti, blog |
+
+
+## Loading «carta nautica» e ingresso nella hero (29/11/2026): esiti reali
+Deploy: `6b0c67828ebf33b7fc31fb23` su https://caffeaco-coffee-concept.netlify.app. Build `next build` senza errori né warning.
+
+**test.mjs** (regole del kit: `data-intro`, `[data-preloader]` nell'HTML iniziale, `<noscript>`, `done` entro 15 s, nessun overlay/inert residuo, CLS misurato fino a fine loading + ingresso):
+```
+locale   PASS caffeaco  desktop: … trigger 15 · loading 3.4s · CLS 0     mobile: … trigger 15 · loading 3.4s · CLS 0
+remoto   PASS caffeaco  https://caffeaco-coffee-concept.netlify.app
+   desktop: sezioni 7 · trigger 15 · seq [{"state":"complete","frame":0,"variant":"desktop"}] · stati frame 3 · link 37 · loading 3.4s · CLS 0.0001
+   mobile: sezioni 7 · trigger 15 · seq [{"state":"complete","frame":0,"variant":"mobile"}] · stati frame 3 · link 37 · loading 3.4s · CLS 0
+```
+**intro-shots** (`done`, dall'inizio della navigazione): desktop remoto `reveal` 2,51 s · `done` 3,38 s; mobile locale `done` 3,46 s; mobile + rete lenta remoto
+`done` 5,33 s (il kit parte quando arriva il JS, a 3,0 s); desktop + rete lenta locale `done` 8,9 s (JS a ~6,7 s: il kit entra a `max` = 7 s, poi 1,95 s di uscita).
+Con rete lenta la rotta avanza comunque, anche prima del JS, grazie al «respiro» CSS (`--creep`): verificato nei fogli `--throttle`.
+Verifica visiva: fogli di contatto desktop, `--mobile` (390×844 touch) e `--throttle` riguardati più volte; correzioni fatte: etichetta tappa troncata su
+mobile, cornice a tacche troppo pesante, rotta pianificata poco leggibile, scritta del timbro che toccava l'anello, uscita più corta (da 4,25 s a 3,4 s di `done`:
+i banchi di foschia allungavano la timeline), rotta ferma a 0 % con rete lenta prima dell'hydration.
+**Reduced motion** (Playwright `reducedMotion: reduce`, remoto): `done` in 1,9 s desktop / 1,3 s mobile, nessun overlay, nessun `inert`, nessun errore JS; il timbro in
+hero statica è stato spostato a destra del titolo perché toccava il paragrafo (trovato guardando lo screenshot).
+
+**Lighthouse remoto** (build pubblicata, ultimi run dopo il deploy finale; la macchina è condivisa con altri siti, quindi il TBT oscilla molto):
+| Form | Perf | A11y | BP | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|
+| mobile | 78–86 | 100 | 100 | 0,94–1,11 s | 0–0,003 | 359 / 647 / 690 / 716 ms |
+| desktop | 96 | 100 | 100 | 0,34–0,35 s | 0 | 6–16 ms |
+Locale mobile: LCP 1,2 s, CLS 0, TBT 265 / 320 / 328 ms (prima del loading: 263 ms).
+**a11y.mjs**: 0 violazioni WCAG 2.2 AA (Tab: 54 elementi). **inp.mjs**: INP stimato 72–96 ms (CPU 4×, 10 interazioni).
+
+**Un problema trovato e risolto sul campo (LCP).** Al primo deploy Lighthouse remoto dava LCP 7,7–8,4 s: l'elemento LCP era il testo SVG del timbro
+(`text.stamp__ring`), che compare dopo il loading e, partendo da scala 1,8, aveva un box (~29 000 px²) più grande del paragrafo della hero su mobile (~23 900 px²).
+Soluzione: scala iniziale 1,3 e timbro più piccolo (≤ 118 px, 84 px su mobile). Verifica con la traccia di Lighthouse: unico candidato LCP = `p.hero__lede` a 0,68 s.
+(In locale non si vedeva perché la traccia finiva prima del loading.)
+
+**TBT mobile.** Non peggiorato in modo misurabile in locale (265–328 vs 263 ms); in remoto 359–716 ms contro 309–565 ms della misura precedente, entro la
+variabilità della macchina condivisa ma con il tetto più alto: criticità aperta. Tutto il lavoro GSAP dell'ingresso resta nella init differita (`sched.ts`, task `defer(1)`).
+**Non verificato:** fps su dispositivi reali; Safari/Firefox (`offset-path` sull'SVG e `@property` sono supportati dai browser attuali, ma non provati); lettori di schermo reali
+(il kit annuncia «Caricamento 25 %…» / «Caricamento completato» su `[data-pre-status]`).

@@ -3,7 +3,7 @@ import { Anton, Archivo } from 'next/font/google';
 import '../styles/globals.css';
 import Loader from '@/components/Loader';
 
-const display = Anton({ weight: '400', subsets: ['latin'], display: 'swap', variable: '--font-display' });
+const display = Anton({ weight: '400', subsets: ['latin'], display: 'block', variable: '--font-display' });
 const sans = Archivo({ subsets: ['latin'], display: 'swap', variable: '--font-sans', axes: ['wdth'] });
 
 export const metadata: Metadata = {

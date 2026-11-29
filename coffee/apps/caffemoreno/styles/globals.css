@@ -134,7 +134,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hero__title .row { display: block; white-space: nowrap; }
 .hero__title .row--r { text-align: right; color: var(--red); }
 .hero__title .ch { display: inline-block; will-change: transform; }
-.hero__title .ch__i { display: inline-block; }
+.hero__title .ch__i { display: block; }
 .hero__intro-i { display: block; }
 .hero__intro { position: absolute; z-index: 4; left: var(--gutter); bottom: calc(var(--pill-space) + 48px); max-width: 30ch; font-weight: 600; font-size: clamp(1rem, .5vw + .85rem, 1.25rem); line-height: 1.35; }
 .hero__intro b { color: var(--red-hi); }

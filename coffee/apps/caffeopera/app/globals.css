@@ -632,3 +632,10 @@ main section, main [data-room] { position: relative; }
   .hero .wire { display: none; }
   .hero .lights { background: radial-gradient(ellipse 60% 30% at 50% 51.5%, rgba(30, 22, 15, 0) 0 58%, rgba(30, 22, 15, 0.52) 100%), rgba(30, 22, 15, 0.08); }
 }
+
+/* La materia, mobile: i rapporti «62/38» non devono uscire dalla colonna (gonfiavano il viewport di layout a 404 px) */
+.materia, .family { overflow-x: clip; } /* ombra a pavimento delle colonne e legenda delle miscele non devono gonfiare il viewport mobile */
+@media (max-width: 860px) {
+  .col { min-width: 0; }
+  .col .label .pct { font-size: clamp(24px, 7.6vw, 44px); }
+}

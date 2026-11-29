@@ -67,3 +67,21 @@ Nessuna icon font: segni tipografici (→ ▸ ✦ ·), perforazioni e strisce de
 Sequenza verticale 9:16 dedicata (non crop), letterbox ridotto a 9svh, cartello prodotto a tutta larghezza in basso; cartellone in
 scroll orizzontale nativo con scroll-snap (niente pin); provino a una colonna; biglietti impilati; target ≥ 44 px.
 `prefers-reduced-motion`: nessun pin, sequenza ferma sul fotogramma del prodotto, grana ferma, tutto leggibile.
+
+
+## Motion language — Loading e ingresso (token usati)
+| Token / figura | Valore | Dove |
+|---|---|---|
+| Conto alla rovescia | 8 → 2, 7 numeri, uno ogni 1/7 di `--pre`; cambio a stacco (nessuna dissolvenza) | `Loader.tsx` |
+| Ago (sweep) | rotazione lineare 1,15 s/giro, CSS puro, `--rosso` | `.pre-sweep` |
+| Perforazioni di avanzamento | `scaleX(var(--pre))` sotto maschera, `--rosso` | `.pre-perf-fill` |
+| Graffi / grana / ballo | `steps(1)` / `steps(4)` 0,5 s / traslazioni ±1 px; opacità del ballo 0,96–1 | `.pre-scr`, `.pre-grain`, `.pre-weave` |
+| Flash di fotogramma | bianco, 1 volta, ≈ 100 ms pieno + 0,3 s `power2.out` | `.pre-flash` |
+| Apertura letterbox (loading) | bande `y` ±101 %, 0,95 s `expo.inOut`, anticipazione 10 px 0,14 s | `.pre-band-*` |
+| Assestamento di camera (ingresso) | `scale 1.1→1`, 2,4 s `expo.out` | `.hero-media` |
+| Ciak che richiude il quadro | `.lb-fill scaleY 0→1`, 0,6 s `expo.inOut` (origine ai bordi) | `Hero.tsx` |
+| Stecca del ciak | `rotate -24→0`, 0,2 s `power4.in` | `.slate-arm` |
+| Titoli di testa | stacco netto (`autoAlpha` con `set`) a 1,48 / 1,62 / 1,8 / 1,95 / 2,1 s | `Hero.tsx` |
+| Rullo delle scene | accensione a stacco, passo 0,05 s | `.reel li` |
+Solo `transform`/`opacity`/`clip-path`/pittura: nessuna animazione di layout (misurato CLS 0–0,016). Bande del loading: `--pre-lb = max(var(--lb), 10svh)`
+(desktop: le stesse della hero) e 22 svh su mobile. Rete di sicurezza CSS: `pre-failsafe` a 14 s.

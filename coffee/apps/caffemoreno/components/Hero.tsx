@@ -10,7 +10,9 @@ const BEAT_AT = [0, 0.12, 0.36, 0.53, 0.68, 0.85];
 const SEQ_END = 0.88; // parte della timeline dedicata ai fotogrammi; il resto è compositing
 
 // .ch è pilotato dallo scroll (esplosione); .ch__i è l'involucro interno animato dall'ingresso: nessun conflitto
-const split = (w: string) => w.split('').map((c, i) => <span className="ch" key={i}><span className="ch__i">{c}</span></span>);
+// larghezza di ogni lettera in Anton (em, misurata): il riquadro non dipende dal font, quindi nessuno spostamento quando Anton sostituisce il fallback
+const ADV: Record<string, number> = { N: 0.4881, A: 0.4754, P: 0.4622, O: 0.4764, L: 0.3875, I: 0.2166, E: 0.4017, R: 0.4666, G: 0.4749, Y: 0.4363 };
+const split = (w: string) => w.split('').map((c, i) => <span className="ch" key={i} style={{ width: `${ADV[c.toUpperCase()] ?? 0.47}em` }}><span className="ch__i">{c}</span></span>);
 
 export default function Hero() {
   const root = useRef<HTMLElement>(null);

@@ -88,3 +88,36 @@ Variabilità TBT mobile osservata sulla macchina condivisa (10 siti in parallelo
   - Correzione: ora parte dopo il paint successivo (`requestAnimationFrame` → `setTimeout`).
   - INP stimato (`scripts/inp.mjs`, mobile, CPU 4×): da **192 ms a 88–104 ms**.
 - **Verifica.** Test locale e remoto PASS. Deploy `6b0c29eba1a456e9c2c0d723`.
+
+## 8. Loading «cartello di testa» e ingresso della hero (esiti reali, 29/11/2026)
+Deploy finale `6b0c6734a8e9539de331f99e` (ready) su https://pericaff-coffee-concept.netlify.app.
+
+**Test locale** (`heavy.sh node scripts/test.mjs --only=pericaff`):
+```
+PASS  pericaff  http://127.0.0.1:…/
+   desktop: sezioni 9 · trigger 11 · seq [{"state":"complete","frame":0,"variant":"desktop"}] · stati frame 3 · link 53 · loading 3.4s · CLS 0
+   mobile: sezioni 9 · trigger 11 · seq [{"state":"complete","frame":0,"variant":"mobile"}] · stati frame 3 · link 53 · loading 3.2s · CLS 0
+```
+**Test remoto** (`--remote`):
+```
+PASS  pericaff  https://pericaff-coffee-concept.netlify.app
+   desktop: sezioni 9 · trigger 11 · seq [{"state":"complete","frame":0,"variant":"desktop"}] · stati frame 3 · link 53 · loading 3.2s · CLS 0.0163
+   mobile: sezioni 9 · trigger 11 · seq [{"state":"complete","frame":0,"variant":"mobile"}] · stati frame 3 · link 53 · loading 3.2s · CLS 0
+```
+**Fasi** (`intro-shots.mjs`, rete veloce): remoto desktop `reveal@2,54 s · done@3,21 s`; remoto mobile `reveal@2,50 s · done@3,15 s`; locale `reveal@2,6 s · done@3,3 s`.
+**Rete lenta** (`--throttle`, 1,6 Mbit/150 ms; desktop e `--mobile`): il kit attende font e poster, `reveal@7,5–7,8 s · done@8,2–8,5 s`; fino all'idratazione il cartello
+mostra il markup del server con l'ago che gira in solo CSS (verificato sui fogli di contatto). Nessun errore console in nessuna delle esecuzioni.
+
+**Lighthouse remoto** (`lh.mjs --remote`, mobile 5 run dopo l'ultima correzione): perf 89 / 95 / 95 / 89 / 96 · LCP 1,12 / 1,22 / 1,12 / 0,96 / 1,20 s ·
+CLS 0,003 · TBT 207–370 ms · a11y 100 · BP 100. Desktop: perf 98, LCP 0,36 s, CLS 0,001, TBT 2 ms, a11y 100.
+**a11y** (`a11y.mjs`): axe WCAG 2.2 AA **0 violazioni**, Tab 58 elementi. **INP** (`inp.mjs`, mobile, CPU 4×): **96 ms** (2ª peggiore 64 ms, 6 interazioni).
+
+**Problema trovato e corretto (LCP intermittente).** Con la prima versione 2 run mobile su 6 davano LCP 4,9 e 8,6 s. Causa: l'LCP di questa pagina è il testo
+del titolo (il poster, molto compresso, è escluso da Chrome come immagine a bassa entropia); se l'idratazione nascondeva il titolo con `gsap.set` prima del suo primo
+paint, l'LCP slittava a fine ingresso. Correzione: gli stati iniziali dell'ingresso si impostano dopo il primo LCP (osservatore, con timer di riserva a 1 s).
+Dopo: 5 run su 5 con LCP 0,96–1,22 s.
+
+**Primo gesto dopo il loading** (Playwright, script locale): desktop, `wheel` durante il loading ignorata (scrollY 0); a `done` il primo `wheel` scorre normalmente
+(scrollY 700) e la regia secondaria si arma (trigger 11 → 43). Mobile: il primo tocco dopo `done` arma la regia (trigger 11 → 34), identico al sito prima del loading.
+Il flash è unico (opacità > 0,5 per ≈ 96–135 ms, una sola salita). Nessun elemento `inert` né overlay residuo dopo `done` (controllato dal test).
+**Non verificato:** fps su dispositivi fisici, Safari iOS reale, rete 3G reale oltre l'emulazione, lettore di schermo reale sull'annuncio «Caricamento…».
