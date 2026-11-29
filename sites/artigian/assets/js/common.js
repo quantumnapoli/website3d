@@ -18,6 +18,12 @@ if (!reduced && window.Lenis) {
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
+  // homepage in caricamento: lo smooth scroll resta fermo finché il loader non finisce (lo riavvia loader.js).
+  // Se lo script del loader non arriva, dopo 8 s si riparte comunque, come lo sblocco CSS.
+  if (doc.classList.contains('is-loading')) {
+    lenis.stop();
+    setTimeout(() => { if (doc.classList.contains('is-loading') && !window.__loaderRunning) { doc.classList.remove('is-loading'); lenis.start(); } }, 8000);
+  }
 }
 export function scrollToEl(el) {
   if (!el) return;

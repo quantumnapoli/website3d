@@ -6,6 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+// Versione di CSS e JS dal loro contenuto: ogni modifica cambia gli URL (?v=…), così il browser non può mai
+// combinare HTML nuovo con CSS o script vecchi presi dalla cache. Gli import interni ai moduli prendono la stessa
+// versione tramite l'import map (una sola istanza per modulo).
+const JS_FILES = fs.readdirSync(path.join(ROOT, 'assets/js')).filter((f) => f.endsWith('.js')).sort();
+const VERSION = (await import('node:crypto')).createHash('sha256')
+  .update([path.join(ROOT, 'assets/css/site.css'), ...JS_FILES.map((f) => path.join(ROOT, 'assets/js', f))].map((f) => fs.readFileSync(f)).join('\n'))
+  .digest('hex').slice(0, 10);
 const SITE_URL = 'https://artigian-art-of-taste.netlify.app';
 const OFFICIAL = 'https://www.artigiansurgelati.it/';
 const PORTFOLIO = 'https://website3d-food-concepts.netlify.app';
@@ -166,12 +173,14 @@ ${CONCEPT ? '<meta name="robots" content="noindex">' : ''}
 <link rel="preload" href="${R}assets/fonts/big-shoulders-display-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${R}assets/fonts/pt-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
 ${preload}
-<link rel="stylesheet" href="${R}assets/css/site.css">
+<link rel="stylesheet" href="${R}assets/css/site.css?v=${VERSION}">
+${pre ? '<noscript><style>.loader{display:none!important}</style></noscript>' : ''}
+<script type="importmap">${JSON.stringify({ imports: Object.fromEntries(JS_FILES.map((f) => [`${R}assets/js/${f}`, `${R}assets/js/${f}?v=${VERSION}`])) })}</script>
 <script src="${R}_shared/vendor/gsap.min.js" defer></script>
 <script src="${R}_shared/vendor/ScrollTrigger.min.js" defer></script>
 <script src="${R}_shared/vendor/lenis.min.js" defer></script>
-<script type="module" src="${R}assets/js/common.js"></script>
-${scripts.map((s) => `<script type="module" src="${R}assets/js/${s}"></script>`).join('\n')}
+<script type="module" src="${R}assets/js/common.js?v=${VERSION}"></script>
+${scripts.map((s) => `<script type="module" src="${R}assets/js/${s}?v=${VERSION}"></script>`).join('\n')}
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head>
 <body class="${bodyClass}" data-no-webgl>

@@ -6,16 +6,27 @@ import { gsap, reduced, lenis } from './common.js';
 
 const el = document.querySelector('[data-loader]');
 const KEY = 'artigian-visto';
+const conn = navigator.connection || {};
+// connessione lenta o risparmio dati: il loader non aspetta i fotogrammi della hero
+export const slowNetwork = !!conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || '');
 
 export function createLoader() {
   let resolveDone;
   const done = new Promise((r) => { resolveDone = r; });
   const noop = { track: (p) => p, done: Promise.resolve(), start() {} };
   if (!el) return noop;
-  if (reduced) { el.remove(); document.documentElement.classList.remove('is-loading'); return noop; }
+  const html = document.documentElement;
+  // movimento ridotto, oppure lo script è arrivato così tardi che la dissolvenza di sicurezza CSS
+  // (8 s, in site.css) ha già nascosto il loader: niente loader
+  if (reduced || performance.now() > 7500) { el.remove(); html.classList.remove('is-loading'); return noop; }
+  el.style.animation = 'none'; // lo script è partito: la dissolvenza di sicurezza non serve
+  window.__loaderRunning = true;
+  html.style.animation = 'none'; // e nemmeno lo sblocco CSS dello scroll
+  html.classList.add('is-loading'); // il blocco dello scroll lo mette lo script, mai l'HTML
 
   let seen = false;
   try { seen = sessionStorage.getItem(KEY) === '1'; sessionStorage.setItem(KEY, '1'); } catch { /* storage non disponibile */ }
+  if (seen) el.classList.add('is-quick');
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
   lenis?.stop();
@@ -42,7 +53,7 @@ export function createLoader() {
   let loaded = 0;
   const track = (p) => { tasks.push(p); Promise.resolve(p).finally(() => { loaded++; }); return p; };
   track(document.fonts ? document.fonts.ready : Promise.resolve());
-  const minTime = seen ? 0.9 : 2.4;
+  const minTime = seen ? 0.6 : 2.4;
   const t0 = performance.now();
   const state = { shown: 0 };
 
@@ -68,23 +79,31 @@ export function createLoader() {
     if (p >= 1) { gsap.ticker.remove(tick); finish(); }
   };
 
-  // rete di sicurezza: dopo 7 s si entra comunque
-  const safety = setTimeout(() => { loaded = tasks.length; }, 7000);
+  // rete di sicurezza: dopo 6 s si entra comunque
+  const safety = setTimeout(() => { loaded = tasks.length; }, 6000);
+
+  const close = () => {
+    el.remove();
+    html.classList.remove('is-loading');
+    lenis?.start();
+    resolveDone();
+  };
 
   function finish() {
     clearTimeout(safety);
     clearInterval(cycle);
+    if (seen) {
+      // visite successive: uscita rapida, niente iride
+      gsap.timeline({ onComplete: close })
+        .to(letters, { yPercent: -110, duration: 0.4, ease: 'power4.in', stagger: { each: 0.008, from: 'random' } }, 0)
+        .to(el, { opacity: 0, duration: 0.45, ease: 'power2.inOut' }, 0.2)
+        .add(() => resolveDone(), 0.3);
+      return;
+    }
     const r = mark.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const cover = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 2.2 / r.width;
-    const tl = gsap.timeline({
-      onComplete: () => {
-        el.remove();
-        document.documentElement.classList.remove('is-loading');
-        lenis?.start();
-        resolveDone();
-      },
-    });
+    const tl = gsap.timeline({ onComplete: close });
     tl.to([el.querySelector('.loader__count'), el.querySelector('.loader__meta'), el.querySelector('.loader__words'), bar.parentElement], { yPercent: 40, opacity: 0, duration: 0.5, ease: 'power3.in', stagger: 0.04 }, 0.15)
       .to(letters, { yPercent: -110, duration: 0.55, ease: 'power4.in', stagger: { each: 0.012, from: 'random' } }, 0.1)
       .to(el.querySelector('.loader__ring'), { opacity: 0, duration: 0.3 }, 0.2)

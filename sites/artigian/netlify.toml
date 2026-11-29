@@ -35,4 +35,5 @@
 [[headers]]
   for = "/assets/*"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    # CSS e JS sono richiesti con ?v=<hash del contenuto> (tools/build.mjs): cache lunga senza rischio di versioni miste
+    Cache-Control = "public, max-age=31536000, immutable"

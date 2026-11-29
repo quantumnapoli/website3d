@@ -662,8 +662,12 @@ a.contact-card:hover { border-color: var(--red); }
 }
 
 /* =================================================== LOADER (solo homepage) */
-html.is-loading { overflow: hidden; }
-.loader { position: fixed; inset: 0; z-index: 190; background: var(--ink); color: var(--cream); overflow: hidden; }
+/* lo scroll è bloccato dall'HTML fin dal primo istante; se lo script non parte si sblocca da solo dopo 8 s */
+html.is-loading { overflow: hidden; animation: loader-unlock 0s linear 8s forwards; }
+@keyframes loader-unlock { to { overflow: visible; } }
+.loader { position: fixed; inset: 0; z-index: 190; background: var(--ink); color: var(--cream); overflow: hidden; animation: loader-failsafe .6s ease 8s forwards; }
+/* se lo script non parte, il loader si toglie da solo dopo 8 s (lo script, se parte, annulla questa animazione) */
+@keyframes loader-failsafe { to { opacity: 0; visibility: hidden; } }
 .loader::before { content: ''; position: absolute; inset: -50%; background: radial-gradient(closest-side at 50% 50%, rgba(226, 160, 74, .16), transparent 70%); animation: loader-glow 3s ease-in-out infinite alternate; }
 @keyframes loader-glow { to { transform: scale(1.15) translate(2%, -2%); } }
 .loader__iris { position: absolute; inset: 0; background: var(--red); visibility: hidden; }

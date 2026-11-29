@@ -533,6 +533,16 @@ INP misurato con l'Event Timing API su interazioni simulate (non da utenti reali
   - Revisione con il rilevatore di impeccable: tolte le etichette numerate "0X ·" sopra i titoli, breadcrumb veri,
     `text-wrap` bilanciato, contrasto del placeholder. Il fondo carta è un'eccezione motivata in `.impeccable/config.json`.
   - Ingresso della hero e uscita allo scroll usano proprietà diverse: il titolo non ricompare più a fine hero.
+  - **Bug del loader (segnalato dal committente)**: con il CSS vecchio in cache e l'HTML nuovo, l'anello del loader
+    non aveva stili e diventava un cerchio grande come la pagina. Ora CSS e JS sono richiesti con `?v=<hash>` (calcolato
+    da `tools/build.mjs` sul contenuto) e gli import dei moduli passano dalla stessa versione tramite import map: un
+    aggiornamento non può più mescolarsi con file vecchi. `/assets/*` ha cache di un anno, immutabile.
+  - Protezioni del loader: se lo script non parte, dissolvenza e sblocco dello scroll solo CSS dopo 8 s (e niente
+    loader senza JavaScript); lo smooth scroll resta fermo finché il loader è attivo; uscita rapida nelle visite
+    successive (circa 1,7 s); con rete lenta o risparmio dati non attende i fotogrammi.
+  - Verificato in 12 scenari sul sito pubblico (prima visita, visita ripetuta, rete lenta desktop/mobile, scroll e
+    tastiera durante il caricamento, link a `#collezione`, ritorno dal catalogo, fotogrammi o script bloccati, tutto il
+    JS bloccato, movimento ridotto): tutti superati.
 - Rigenerare le pagine: `node sites/artigian/tools/build.mjs` (dopo ogni modifica a `data/products.json`, ai testi o al layout).
 - Attenzione: `scripts/encode-scrub.sh artigian` ricodifica anche `media/official/artigian-presentazione.mp4`: non serve (non è scrubbato), escludilo.
 - Asset: 16 immagini GPT Image 2.6 Flare, 5 clip MAGI-2 (2 rigenerate), 54 upscale dei packshot ufficiali (1 prodotto, triangoli di polenta, ingrandito in locale: il job Higgsfield è rimasto bloccato).

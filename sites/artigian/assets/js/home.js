@@ -1,6 +1,6 @@
 // Artigian — homepage: otto scene guidate dallo scroll.
 import { gsap, ScrollTrigger, reduced, isMobile, lowPower, root, splitLines, lenis } from './common.js';
-import { createLoader } from './loader.js';
+import { createLoader, slowNetwork } from './loader.js';
 
 const boot = createLoader();
 
@@ -81,7 +81,8 @@ function hero() {
     for (let i = 8; i < count; i += 8) first.push(i);
     const rest = [];
     for (let i = 1; i < count; i++) if (i % 8) rest.push(i);
-    first.forEach((i) => boot.track(loadFrame(i)));
+    // il loader aspetta solo un fotogramma ogni 16 (nessuno con rete lenta o risparmio dati): gli altri arrivano dopo
+    first.forEach((i) => { const pr = loadFrame(i); if (!slowNetwork && i % 16 === 0) boot.track(pr); });
     let next = 0;
     const worker = async () => { while (next < rest.length) { const i = rest[next++]; await loadFrame(i); if (Math.abs(i - want) < 10) draw(want); } };
     boot.done.then(() => { for (let w = 0; w < (isMobile ? 4 : 6); w++) worker(); });
