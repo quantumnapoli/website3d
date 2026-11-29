@@ -47,3 +47,34 @@ etichette monospace, frasi del brand riportate fedeli (“Da crudo a cotto”).
 
 Riferimenti di linguaggio (non copiati): fotografia industriale con luce a lama (strip light), tavole esplose da manuale
 d’officina, cruscotti con spie analogiche, serrande di laboratorio.
+
+## Loading e ingresso
+**Idea — «avvio macchina».** Il loading è una **serranda d’acciaio chiusa** (12 lamelle con rivetti e barra di fondo con filo d’oro) su cui è
+montata la targhetta di un pannello di controllo: logo Evan su targhetta di carta, **manometro SVG** (51 tacche, arco e lancetta oro)
+il cui valore è il progresso reale (`--pre` del kit: font + poster della hero), **barra a 24 segmenti**, **dieci righe di log in mono**
+(«PRE-HEAT · AVVIO CICLO», «CHECK 01/09 · TRAMOGGIA DI CARICO» … «CHECK 09/09 · VASCA DI RAFFREDDAMENTO», ognuna `···` → `OK`) e la fila
+delle **nove spie** 01–09 che si accendono in sequenza. Le nove verifiche sono i nove richiami della Tav. 01 (Anatomia) e le nove spie sono
+quelle del pannello di controllo del sito: il loading anticipa la struttura della pagina. Sulla targhetta resta sempre l’etichetta
+«CGI · rappresentazione — non è l’impianto di Evan Caffè»: le righe di log sono linguaggio di regia, non dati tecnici né l’impianto reale
+(l’unico fatto riportato è «Ravenna · dal 1995», verificato in `RESEARCH.md`).
+
+**Tempi.** `min` 1,5 s (dall’inizio della navigazione); con rete veloce `data-intro="done"` a ≈ 3,1 s. Uscita 1,6 s: la targhetta si spegne a
+scatti (`steps(3)`, 0,2 s), poi la **serranda si solleva in 7 strappi** (ognuno `power3.out`, 0,15 s + pausa 0,04 s): ogni lamella sale di una
+quota proporzionale al suo posto, quindi si **accatastano** verso il cassonetto in alto come in una vera saracinesca, mentre la barra
+di fondo con il filo d’oro sale per ultima, spandendo luce calda sulla hero. A ≈ 0,5 s dall’inizio della salita `pre.reveal()` fa partire
+l’ingresso. Rete lenta: il progresso resta onesto (il loading attende font e poster, con tetto a 7 s); deep link `#ancora` e
+`prefers-reduced-motion`: solo dissolvenza breve (≤ 0,4 s), nessuna serranda, nessun ingresso.
+
+**Famiglia di uscita: serranda** (lamelle d’acciaio orizzontali che si sollevano a scatti). Perché è di Evan: è il segno ricorrente del sito
+(la serranda di fine Anatomia, l’apertura dei Formati, il titolo «a serranda»); il loading è la prima volta che la si vede *chiusa*,
+e il sito comincia aprendola.
+
+**Ingresso della hero (≈ 2 s, parte da `onReveal`).** «Accensione del pannello»:
+1. la macchina si **assesta**: push-out della scena 1,14 → 1 (`power3.out`, 2 s) con luci che salgono a gradini (`steps(6)`, 0,2 → 1);
+2. la barra HUD scende a scatti (`steps(4)`) e fa il **test lampade**: le nove spie (su mobile le quattro della dock) si accendono una dopo l’altra
+   e tornano al proprio stato; i crocini di registro si agganciano con overshoot;
+3. il titolo **«Torrefazione artigianale romagnola»** si compone a scatti: ogni riga si apre da sinistra con `clip-path` a `steps(9)` e
+   salita di un terzo di riga, righe sfalsate di 0,17 s; poi sottotitolo, scroll-hint e HUD a `steps(4)`;
+4. il righello: le sei spie di fase si accendono in sequenza e le tacche si disegnano; compaiono i riferimenti dei sei beat.
+Si animano solo `transform`, `opacity`, `clip-path` (CLS 0); le proprietà dello scrub (pin, sequenza, titoli di fase) non sono toccate.
+Il titolo in `cqi` non cambia: l’ingresso agisce su clip-path/translate, mai sulla dimensione.

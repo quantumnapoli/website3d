@@ -48,6 +48,19 @@ Tutti i token sono custom properties in `app/globals.css` (`:root`).
 - Scrub ≤ 0.5 sulle sezioni pinnate (hero 360 %, anatomia 220 %, formati 230 %; su mobile 280 / 170 % e formati non pinnati).
 - Animati solo `transform`, `opacity`, `clip-path`. Lenis solo desktop (kit).
 
+## Token di movimento del loading e dell'ingresso
+| Token | Valore | Uso |
+|---|---|---|
+| minimo loading | `min: 1500 ms` | tempo di lettura della regia; con rete lenta si attende il reale (tetto 7 s) |
+| strappo serranda | `power3.out` 0,15 s + pausa 0,04 s × 7 | salita delle 12 lamelle (`yPercent` proporzionale all’indice → accatastamento) |
+| spegnimento targhetta | `steps(3)` 0,2 s | uscita dell’UI del loading |
+| lampade | accese 0,17 s, sfalsate 0,075 s (dock 0,12 s) | test lampade della barra HUD all’ingresso |
+| titolo | `clip-path inset(0 100% 0 0 → 0)` `steps(9)` 0,55 s, stagger 0,17 s | composizione a scatti delle tre righe |
+| assestamento | `scale 1,14 → 1`, `power3.out` 2 s; `opacity .2 → 1` `steps(6)` 0,9 s | camera e luci della scena |
+| HUD | `steps(4)`, 0,3–0,4 s | sottotitolo, scroll-hint, riferimenti, righello |
+Componenti del loading: `.pre-door/.pre-slat` (serranda), `.pre-plate` (targhetta con 4 viti), `.pre-gauge` (manometro SVG: `--pre` → arco,
+lancetta e tacche), `.pre-bar` (24 segmenti), `.pre-log` (stati `data-s` = wait/run/ok), `.pre-lamps` (nove spie). Regola: solo `transform`/`opacity`/`clip-path`.
+
 ## Transizioni
 - **Otturatore**: didascalie e titoli con `clip-path: inset()` a scatti.
 - **Serranda**: 10 lamelle d’acciaio `scaleY` 0→1 (chiusura, fine Anatomia) e 1→0 (apertura, inizio Formati): superficie continua tra le due sezioni.

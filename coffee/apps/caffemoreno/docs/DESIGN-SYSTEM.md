@@ -53,6 +53,22 @@ Contrasti verificati: bianco/rosso 5,3:1 · paper/ink 17:1 · red-hi/ink 6,1:1 �
 - Solo `transform`/`opacity`/`clip-path`; niente backdrop-filter/mix-blend; ticker e loop fermi fuori schermo; misure cache (ResizeObserver).
 - `prefers-reduced-motion`: nessun pin, sequenza ferma sul primo fotogramma (la goccia) sotto il titolo, contatori al valore finale, wipe statici.
 
+### Token di movimento del loading e dell'ingresso
+
+| Token | Valore | Uso |
+|---|---|---|
+| Impulso del liquido | ogni 12,5 % di `--pre`; `tilt = 4,5·(1−p) + 8·cos(15 t)·e^(−3,4 t)` | superficie inclinata della tazza che ondeggia a colpi |
+| Colpo di fine caricamento | `scale 1.045` yoyo, 0,14 s `power4.out` | la parola piena «batte» |
+| Lama | rossa 30 % · blu notte 11 % · sbalzo 26 % (mobile: 24 % · 9 % · 17 %, verticale) | uscita; 1,1 s `power2.inOut`, corsa 172 % della larghezza |
+| Spinta del filo | `x +6vw` (mobile `y −5svh`), 0,9 s `power2.in` | il loading tagliato scivola via |
+| Ingresso titolo | `expo.out` 0,95 s, stagger casuale 0,38 s; ENERGY +0,18 s; `skewX −10→0` 0,7 s | lettere che si riassemblano |
+| Raffreddamento | colore `#D51422 → #FFF` 0,5 s `power2.out` | NAPOLI dal rosso del loading al bianco |
+| Assestamento | `.hero__media` scale 1,2 → 1, 1,9 s `expo.out` | push-in inverso |
+| Pillola | `y 130 → 0`, 0,95 s `expo.out` (+0,45 s); ticker `boost = 16` | entra da sotto, ticker a razzo |
+| Vincoli | solo `transform`/`opacity`/`clip-path`/colore | niente layout animato (CLS) |
+
+Strato `.pre` (z-index 300) sopra pillola (60), menu (70) e skip link (100). Stati: `data-intro="loading|reveal|done"`, `data-ph="loading|full"`.
+
 ## Iconografia
 
 Solo frecce tipografiche (↗ uscita verso siti ufficiali, ↘ ancora interna, →) e trattini: coerente con la grafica "da insegna".

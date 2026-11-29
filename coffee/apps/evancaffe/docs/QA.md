@@ -91,3 +91,35 @@ Problemi trovati e corretti:
   - Correzione: `.hud-intro` è un container (`container-type: inline-size`) e il titolo usa `font-size: min(var(--t-3xl), 9.1cqi)`, anche su mobile.
 - **Pannello dei beat.** Su desktop si sovrapponeva al titolo; ora è spostato sul lato destro.
 - **Verifica.** Test locale e remoto PASS, screenshot controllati a vista. Deploy `6b0c2066415233c22a54498e`.
+
+## 4. Loading e ingresso (aggiunta del 29/11/2026)
+Verificati con la build finale e sul deploy pubblicato (https://evancaffe-coffee-concept.netlify.app).
+
+**`test.mjs --only=evancaffe`** (locale)
+```
+PASS  evancaffe  http://127.0.0.1:36089/
+   desktop: sezioni 9 · trigger 37 · … · link 55 · loading 3.1s · CLS 0
+   mobile: sezioni 9 · trigger 37 · … · link 55 · loading 3.2s · CLS 0
+```
+**`test.mjs --only=evancaffe --remote`**
+```
+PASS  evancaffe  https://evancaffe-coffee-concept.netlify.app
+   desktop: … · loading 3.2s · CLS 0.0007
+   mobile: … · loading 3.1s · CLS 0
+```
+**`intro-shots.mjs`** (fogli in `.test-output/coffee/intro/`): desktop `reveal@2,35 s · done@3,14 s`; mobile idem (`reveal@2,36 s · done@3,14 s`);
+`--throttle` (≈ 1,6 Mbit/s, 150 ms): il JS arriva a 4,7 s, `done@7,63 s` (tetto del kit a 7 s + uscita), nessun errore. Remoto desktop/mobile: `done@3,14 s`.
+
+**Lighthouse remoto** (`lh.mjs --remote`, 3 misure mobile): LCP 0,97 / 1,14 / 0,98 s · CLS 0,003 · TBT 657 / 459 / 529 ms · Perf 82 / 87 / 85 · A11y 100 · BP 100.
+Desktop: Perf 98 · LCP 0,44 s · CLS 0,001 · TBT 64 ms. **TBT mobile**: nel range già noto (385–569 ms, una misura isolata a 657 ms su macchina condivisa);
+il loading usa CSS + un `subscribe` che aggiorna il DOM solo a variazione di percentuale/riga, e GSAP solo all’uscita; l’ingresso è una timeline GSAP con tween su transform/opacity/clip-path.
+**`a11y.mjs`**: axe WCAG 2.2 AA, 0 violazioni, Tab su 80 elementi. **`inp.mjs`**: INP stimato 192 ms (2ª peggiore 64 ms, CPU 4×, 10 interazioni).
+
+**Revisione visiva (fogli di contatto, desktop / mobile 390×844 / rete lenta)** — problemi trovati e corretti:
+1. su mobile la targhetta si allargava oltre lo schermo: il panorama dell’Anatomia (170 vw) gonfiava il viewport di layout (663 px) e con esso barra HUD,
+   dock e overlay (lettore e «← Lab» fuori vista). Corretto con `html { overflow-x: clip }` e griglie `minmax(0,1fr)` nel loading;
+2. la dock mobile restava parzialmente visibile prima dell’ingresso (`yPercent` 170 → 400);
+3. ingresso anticipato (`reveal` a metà salita) perché la hero restasse al buio troppo a lungo.
+Rete lenta: il manometro resta a 000 finché non arriva il JS (il markup è del server; resta il lampeggio `···` e REC), poi avanza sul reale.
+Non verificato: fps su dispositivi fisici; aspetto del badge Netlify sopra il loading (zona in basso a destra libera per progetto: la targhetta termina a ≥ 100 px dal fondo su mobile).
+Rispetto di prefers-reduced-motion verificato solo a livello di codice (percorso `pre.reduced`: dissolvenza 0,4 s, nessun gsap.set in hero).

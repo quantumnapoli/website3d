@@ -45,3 +45,34 @@ come catalogo, senza inventare uno shop che non esiste (la pagina /negozio/ lega
 ## Cosa il sito NON afferma
 Nessuna piantagione, fornitore, certificazione o premio oltre a quelli pubblicati; nessun impianto CGI presentato come
 reale; nessuna data inventata; le generazioni sono "cinque" come dice oggi il sito, senza attribuirle a persone.
+
+## Loading e ingresso
+**Idea — «il quadrante che riavvolge».** Il loading è il concept del sito in miniatura: il tempo che torna indietro. Al centro un
+quadrante d'epoca con la stessa geometria di quello fisso a sinistra (orlo, 60 tacche, i nove punti-capitolo, lancetta oraria
+d'oro e dei minuti crema). Mentre il caricamento avanza davvero (font, poster, primi fotogrammi della sequenza) le lancette girano
+**all'indietro** e un contatore a rulli (contachilometri meccanico, Bodoni) scende da **2026 a 1892**. Lo sfondo passa dal grigio
+freddo al **sepia caldo** (alone di lampada), l'orlo del quadrante si colora d'oro in senso antiorario, i punti-capitolo si
+accendono dall'epilogo al prologo, in basso una barra come il timecode della hero. Frase: «Riavvolgo il tempo · Napoli, 1892».
+- **Cifre.** 1892 è verificato (sito ufficiale, pagina Azienda); 2026 è l'anno corrente e l'ultima data della cronologia pubblicata da
+  Kenon. Gli anni tra i due sono **solo scorrimento ritmico dei rulli**, non date storiche (scelta di regia dichiarata, qui e in QA).
+- **Tempi.** `min` 1700 ms dall'inizio della navigazione; il valore mostrato non scende più veloce di ~1,1 s (con rete lenta e JS
+  che arriva tutto insieme il rullo non scatta). Uscita ~1,6 s. Loading `done` a ~3,3 s con rete veloce (misurato), massimo 7 s
+  reali + uscita con rete molto lenta.
+- **Perché è di Kenon.** Quadrante, ottone, seppia→colore, 2026→1892 e cerchio che si chiude sono il racconto del sito (prologo
+  e epilogo: l'orologio che torna e si riavvolge). Nessun elemento è generico: la barra è il timecode della hero, il quadrante è
+  quello della colonna del tempo.
+
+**Uscita — iride circolare.** Quando il progresso arriva a 1 (e il rullo è a 1892): un cerchio a **bordo netto**, con un anello d'oro
+sul filo, si apre dal centro del quadrante (maschera radiale, `power3.inOut`, 1,15 s) e scopre la hero; in contemporanea il
+quadrante del loading **scivola** (solo transform) nella colonna del tempo a sinistra, dove atterra sopra quello vero (identico),
+che subentra e «prende vita» (lancette che scattano in posizione con un elastico, perno e orlo che si accendono, scheda del capitolo).
+Su mobile, dove il quadrante non c'è, il quadrante del loading si dissolve ingrandendosi mentre l'iride lo supera e la barra
+temporale si apre dal centro. `pre.reveal()` parte a 0,55 s dell'uscita (iride già aperta), `release()` a fine timeline. Echo
+dell'iris-out a fine prologo (stesso cerchio, direzione opposta).
+
+**Ingresso nella hero** (`onReveal`, 1,9–2,2 s): la scena si **assesta** (push-in 1,1 → 1) e passa dalla **seppia al colore**
+(`filter` sepia/brightness → nessuno, ripulito a fine); il titolo «Il tempo di un caffè, dal 1892.» si **compone dal centro verso
+l'esterno** (SplitText per caratteri, come l'iride si apre) con colore che va dalla seppia al crema/oro; il logo si sviluppa a
+**tendina verticale**; il sottotitolo si apre dal centro (clip-path); poi «Scorri nel tempo», HUD e nota CGI. La testata scende
+con i suoi elementi in sequenza. Reduced motion: solo dissolvenza dell'overlay (0,4 s), nessuno stato iniziale impostato.
+**Solo transform, opacity, clip-path, mask e filter** (nessuna proprietà di layout): CLS misurato ≤ 0,01.

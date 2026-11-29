@@ -100,45 +100,59 @@ export default function Hero() {
       // ---------- INGRESSO (parte a fine loading, onReveal) — linguaggio: stacco netto, ciak, timecode ----------
       // Gli stati iniziali si impostano qui (solo se non reduced-motion e non deep link): senza JS tutto resta leggibile.
       // Non si toccano le proprietà pilotate dallo scroll: [data-lb] (scaleY), [data-hud] e [data-titlecard] (autoAlpha), [data-reelbar].
+      // Gli stati iniziali si impostano DOPO il primo paint del testo dei titoli (che è l'elemento LCP): se si nascondesse
+      // prima della pittura, l'LCP slitterebbe a fine ingresso. Il loading dura ≥ 1,7 s: c'è tutto il tempo.
       let offReveal = () => {};
+      let intro: gsap.core.Timeline | null = null;
+      let cancelArm = () => {};
       if (!location.hash) {
-        const q = <T extends Element = HTMLElement>(sel: string) => gsap.utils.toArray<T>(sel, el);
-        const media = el.querySelector<HTMLElement>('.hero-media');
-        const fills = q('.lb-fill');
-        const slate = el.querySelector<HTMLElement>('.slate');
-        const arm = el.querySelector<HTMLElement>('.slate-arm');
-        const hudBits = q('.hud-ciak, .hud-tc, .hud-reel');
-        const cuts = ['.tc-pre', '.tc-word', '.tc-sub', '.tc-note', '.tc-scroll'].map((k) => el.querySelector<HTMLElement>(k)!).filter(Boolean);
-        const subs2 = q('.subs li');
-        const cgi = el.querySelector<HTMLElement>('.cgi-tag');
-        const topbar = document.querySelector<HTMLElement>('.top');
-        const reelBar = document.querySelector<HTMLElement>('.reel');
-        const reel = gsap.utils.toArray<HTMLElement>('.reel li');
-        const hidden = [slate, ...hudBits, ...cuts, ...subs2, cgi, topbar, reelBar, ...reel].filter(Boolean) as HTMLElement[];
-        gsap.set(hidden, { autoAlpha: 0 });
-        gsap.set(fills, { scaleY: 0 });
-        if (media) gsap.set(media, { scale: 1.1, transformOrigin: '50% 46%' });
+        const arm = () => {
+          const q = <T extends Element = HTMLElement>(sel: string) => gsap.utils.toArray<T>(sel, el);
+          const media = el.querySelector<HTMLElement>('.hero-media');
+          const fills = q('.lb-fill');
+          const slate = el.querySelector<HTMLElement>('.slate');
+          const arm = el.querySelector<HTMLElement>('.slate-arm');
+          const hudBits = q('.hud-ciak, .hud-tc, .hud-reel');
+          const cuts = ['.tc-pre', '.tc-word', '.tc-sub', '.tc-note', '.tc-scroll'].map((k) => el.querySelector<HTMLElement>(k)!).filter(Boolean);
+          const subs2 = q('.subs li');
+          const cgi = el.querySelector<HTMLElement>('.cgi-tag');
+          const topbar = document.querySelector<HTMLElement>('.top');
+          const reelBar = document.querySelector<HTMLElement>('.reel');
+          const reel = gsap.utils.toArray<HTMLElement>('.reel li');
+          const hidden = [slate, ...hudBits, ...cuts, ...subs2, cgi, topbar, reelBar, ...reel].filter(Boolean) as HTMLElement[];
+          gsap.set(hidden, { autoAlpha: 0 });
+          gsap.set(fills, { scaleY: 0 });
+          if (media) gsap.set(media, { scale: 1.1, transformOrigin: '50% 46%' });
 
-        const intro = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
-        // assestamento di camera: la ripresa parte più stretta e si posa
-        if (media) intro.to(media, { scale: 1, duration: 2.4, ease: 'expo.out' }, 0);
-        // a pieno formato resta un istante la sala vuota col fascio di luce; poi il ciak richiude il quadro nel 2.39:1
-        intro.to(fills, { scaleY: 1, duration: 0.6, ease: 'expo.inOut' }, 0.95);
-        if (topbar) intro.set(topbar, { autoAlpha: 1 }, 1.05);
-        if (slate) intro.set(slate, { autoAlpha: 1 }, 1.2);
-        if (arm) intro.fromTo(arm, { rotate: -24 }, { rotate: 0, duration: 0.2, ease: 'power4.in' }, 1.2);
-        // titoli di testa: tutto a stacco netto, in battuta dopo il ciak
-        intro.set(hudBits, { autoAlpha: 1 }, 1.42);
-        const at = [1.48, 1.62, 1.8, 1.95, 2.1];
-        cuts.forEach((c, i) => intro.set(c, { autoAlpha: 1 }, at[i]));
-        intro.set(subs2, { autoAlpha: 1 }, 2.1);
-        if (cgi) intro.set(cgi, { autoAlpha: 1 }, 2.1);
-        // il rullo delle scene si accende un fotogramma dopo l'altro
-        if (reelBar) intro.set(reelBar, { autoAlpha: 1 }, 1.45);
-        reel.forEach((li, i) => intro.set(li, { autoAlpha: 1 }, 1.5 + i * 0.05));
-        offReveal = onReveal(() => intro.play());
-        return () => { offReveal(); intro.kill(); };
+          const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+          intro = tl;
+          // assestamento di camera: la ripresa parte più stretta e si posa
+          if (media) tl.to(media, { scale: 1, duration: 2.4, ease: 'expo.out' }, 0);
+          // a pieno formato resta un istante la sala vuota col fascio di luce; poi il ciak richiude il quadro nel 2.39:1
+          tl.to(fills, { scaleY: 1, duration: 0.6, ease: 'expo.inOut' }, 0.95);
+          if (topbar) tl.set(topbar, { autoAlpha: 1 }, 1.05);
+          if (slate) tl.set(slate, { autoAlpha: 1 }, 1.2);
+          if (arm) tl.fromTo(arm, { rotate: -24 }, { rotate: 0, duration: 0.2, ease: 'power4.in' }, 1.2);
+          // titoli di testa: tutto a stacco netto, in battuta dopo il ciak
+          tl.set(hudBits, { autoAlpha: 1 }, 1.42);
+          const at = [1.48, 1.62, 1.8, 1.95, 2.1];
+          cuts.forEach((c, i) => tl.set(c, { autoAlpha: 1 }, at[i]));
+          tl.set(subs2, { autoAlpha: 1 }, 2.1);
+          if (cgi) tl.set(cgi, { autoAlpha: 1 }, 2.1);
+          // il rullo delle scene si accende un fotogramma dopo l'altro
+          if (reelBar) tl.set(reelBar, { autoAlpha: 1 }, 1.45);
+          reel.forEach((li, i) => tl.set(li, { autoAlpha: 1 }, 1.5 + i * 0.05));
+          offReveal = onReveal(() => tl.play());
+        };
+        let armed = false;
+        const go = () => { if (armed) return; armed = true; po?.disconnect(); window.clearTimeout(fallback); requestAnimationFrame(() => { t2 = window.setTimeout(() => c.add(arm), 0); }); };
+        let t2 = 0;
+        let po: PerformanceObserver | undefined;
+        try { po = new PerformanceObserver(() => go()); po.observe({ type: 'largest-contentful-paint', buffered: true }); } catch { /* browser senza LCP API: vale il timer */ }
+        const fallback = window.setTimeout(go, 1000);
+        cancelArm = () => { armed = true; po?.disconnect(); window.clearTimeout(fallback); window.clearTimeout(t2); };
       }
+      return () => { cancelArm(); offReveal(); intro?.kill(); };
     });
     return () => mm.revert();
   }, []);

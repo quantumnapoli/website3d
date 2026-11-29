@@ -66,3 +66,19 @@ Sequenza verticale 9:16 dedicata (600×1066, 10 fps); titolo in alto, didascalia
 con leg a 84 vw; torrefazione con fessura più larga; manifesto con righe a due livelli; oblò sostituito dalla foto ufficiale in
 ogni collo; rotta orizzontale con target 44×44 px; header compatto ("← Lab", "Shop ↗").
 `prefers-reduced-motion`: nessun pin, fotogramma fisso, tappe in griglia statica, rotta già disegnata, nessuna animazione CSS.
+
+
+## Loading e ingresso: token di movimento (29/11/2026)
+| Token | Valore | Dove |
+|---|---|---|
+| Carta del loading | `--chart` = `--mist` (#dde3e3), inchiostro `--chart-ink` = `--marine` (#1d2e38), secondari `--steel` | `.pre*` in `styles/globals.css` |
+| Caldo di uscita | `#e39a48` (ambra) → lampada del faro; `#f2b266` picco del «Voyage» | `Loader.tsx`, `Hero.tsx` |
+| Inchiostro del timbro in hero | `#e0794d` (rust schiarito per il fondo scuro) | `.hero__stamp` |
+| Tempo minimo loading | 1500 ms; uscita ~1,95 s; ingresso ~2,3 s | `getPreloader({ min: 1500 })`, timeline `Hero.tsx` |
+| Easing | uscita `power3.inOut` (velo), `power2.inOut` (foschie), `power2.in` (inchiostro); ingresso `power3.out` / `power3.inOut` (titolo), `power4.in` (timbro), `power2.out` (camera) | |
+| Rotta del loading | `--e` = max(`--pre`, `--creep`); `stroke-dashoffset: calc(1 − var(--e))`, `offset-distance: calc(var(--e) × 100%)`, `pathLength=1` | `.pre__draw`, `.pre__prow` |
+| Fascio del faro | rotazione continua 3,4 s/giro (CSS), 3 spicchi a opacità .55/.30/.14 + bordo tratteggiato | `.pre__beam` |
+| Tipografia | Courier Prime (coordinate 1,7 rem bold, etichette 0,72–0,78 rem maiuscole, tracking .1–.16 em) + Bricolage Grotesque per «Caffè ACO» nella targa | |
+| Regola CLS | solo `transform`, `opacity`, `clip-path`, colore, `stroke-dashoffset`, `offset-distance`; i testi che cambiano stanno in riquadri a larghezza fissa | |
+| Regola LCP | il testo SVG del timbro conta come candidato LCP: parte da scala 1,3 e misura ≤ 118 px, così resta più piccolo del paragrafo della hero | `Hero.tsx`, `.hero__stamp` |
+| Reduced motion | nessuna animazione: dissolvenza 0,4 s del loading, hero senza stati iniziali, timbro e rotta già visibili | |

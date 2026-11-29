@@ -222,6 +222,8 @@ button { font: inherit; color: inherit; }
 .hero__stamp .stamp__ring { font-size: 10px; }
 .hero__stamp .stamp__mid { font-size: 12.5px; letter-spacing: 0.5px; }
 .hero__stamp .stamp__ripple { transform-box: fill-box; transform-origin: center; opacity: 0; stroke-width: 1.5; }
+/* reduced motion: il titolo sta in alto e il paragrafo è più largo del titolo: il timbro va a destra del titolo, mai sul testo */
+@media (min-width: 768px) { .hero.is-static .hero__stamp { top: 0.5rem; bottom: auto; right: -9rem; } }
 @media (max-width: 767px) { .hero__stamp { right: 0; bottom: auto; top: calc(100% + 1.4rem); width: 84px; height: 84px; } }
 /* reduced motion: fotogramma fisso e tutti i contenuti leggibili */
 .hero.is-static .hero__beats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: absolute; left: var(--gutter); right: calc(var(--route-w) + var(--gutter)); width: auto; bottom: 4vh; }

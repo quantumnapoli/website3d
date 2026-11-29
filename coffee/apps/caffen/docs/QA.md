@@ -73,3 +73,32 @@ Contact sheet da `.test-output/coffee/caffen/` riviste a ogni iterazione:
 | Esperienza mobile | 9 | sequenza 9:16 nativa, indice compatto, carosello, pianta con camera dedicata |
 | Prestazioni | 8 | LCP ≤ 1,4 s, CLS ~0, TBT ok in locale; remoto penalizzato dallo script Netlify |
 | Completezza commerciale | 9 | shop + 18 link di acquisto e 15 schede prodotto ufficiali, bar/horeca, vending, private label, formazione, export, contatti |
+
+## 5. Loading «La pianta» e ingresso della hero (29/11/2026)
+Build `next build` → `apps/caffen/out`; deploy Netlify `6b0c5f7efcb7299e5e4cebdf` → https://caffen-coffee-concept.netlify.app.
+
+| Verifica | Esito reale |
+|---|---|
+| `test.mjs --only=caffen` (locale) | **PASS** · desktop loading **3,5 s**, CLS **0** · mobile loading **3,4 s**, CLS **0** |
+| `test.mjs --only=caffen --remote` | **PASS** · desktop loading **3,4 s**, CLS **0,0008** · mobile loading **3,4 s**, CLS **0** · 62/81 trigger, sequenza complete, 3 stati di fotogramma |
+| `intro-shots` desktop locale | `loading → reveal 2,69 s → done 3,45 s`, overlay rimosso a 3,47 s, 0 errori |
+| `intro-shots --mobile` locale | `reveal 2,65 s → done 3,43 s` |
+| `intro-shots --remote` | `reveal 2,72 s → done 3,46 s` |
+| `intro-shots --throttle` (≈ 1,6 Mbit/s, 150 ms) | `done` a 8,3 s: il kit parte solo a idratazione avvenuta (JS scaricato a ≈ 6,1 s); prima la tavola sale da sola fino al 30 % (CSS), poi il progresso reale la completa e parte l'uscita |
+| `lh.mjs --remote` | mobile: LCP **1,0–1,2 s**, CLS **0,003**, A11y 100, BP 100 · desktop: LCP **0,65–0,9 s**, CLS **0–0,001**, A11y 100 |
+| `a11y.mjs` (axe WCAG 2.2 AA, sito pubblicato) | **0 violazioni** · 73 elementi in Tab |
+| `inp.mjs` (sito pubblicato, CPU 4×) | INP stimato **104–120 ms** (6 interazioni) |
+| `prefers-reduced-motion`, deep link `#catalogo`, senza JS (Playwright su build locale) | reduced: `done` a 1,2 s, nessun overlay/inert, 0 errori · deep link: `done` a 0,8 s, atterra sulla sezione, 0 errori · senza JS: overlay `display: none` |
+
+**Come ho guardato** i fogli di `intro-shots` (desktop, `--mobile`, `--throttle`) a ogni iterazione. Correzioni: filo dorato dei
+solai coperto di 1 px dalla lastra sotto (alzato di 1 px); numerale con «1» a piede (cifre tabulari) → rimosse e larghezza
+fissa in `em` (nessun salto); su mobile numerale e cartiglio si toccavano (4,5 rem / 10,4 rem); con rete lenta la tavola
+restava ferma 6 s prima dell'idratazione → salita CSS `--boot` (30 % in 8 s) combinata con `max(--pre, --boot)`.
+
+**Criticità / non verificato**
+- **TBT Lighthouse mobile remoto molto variabile**: 486, 903 e 1968 ms in tre run (prima 307–440 ms; script `hud` di Netlify e
+  carico condiviso). Misurando i long task con CPU 4× in locale, il loading aggiunge circa 100–300 ms rispetto alla pagina senza overlay,
+  ma la varianza tra run è dello stesso ordine. LCP, CLS e INP sono nei limiti; la guida non fissa un limite al TBT.
+- I run `lh.mjs`/`a11y.mjs`/`inp.mjs` del primo passaggio sono stati lanciati senza `heavy.sh` per svista; sono stati ripetuti con `heavy.sh`.
+- Con rete molto lenta il loading dipende dall'idratazione React (kit avviato dal componente): non modificabile senza toccare il kit.
+- Non verificato su dispositivi fisici né su Safari/Firefox (`@property`, `max()` nei `calc`, `clip-path` animato).

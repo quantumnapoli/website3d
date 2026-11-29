@@ -29,7 +29,9 @@ export default function Loader() {
     const word = el.querySelector<HTMLElement>('.pre__word')!;
     const num = el.querySelector<HTMLElement>('.pre__n')!;
     el.setAttribute('data-js', '');
-    const pre = getPreloader({ min: 1500, images: '.hero__poster img' });
+    // progresso reale = font + poster della hero. La sequenza (8,7 MB desktop) NON si attende: con rete reale i primi fotogrammi
+    // arrivavano dopo 4–5 s e il loading superava i 5 s; i fotogrammi continuano a caricarsi dietro l'ingresso, come prima.
+    const pre = getPreloader({ min: 1500, sequence: false, images: '.hero__poster img' });
 
     // ---- progresso: contatore e ondeggiamento della superficie (impulso ogni 12,5 %) ----
     let lastN = -1;

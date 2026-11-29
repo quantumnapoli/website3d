@@ -104,6 +104,7 @@ for (const s of list) {
         concept: !!document.querySelector('.concept-note'),
         links,
         overflowX: document.documentElement.scrollWidth - innerWidth,
+        innerW: innerWidth,
         docH: document.documentElement.scrollHeight,
       };
     });
@@ -184,6 +185,8 @@ for (const s of list) {
       const official = pre.links.filter((l) => l.includes(host)).length;
       if (official < 2) E(`solo ${official} link verso ${host}`);
     } else if (pre.links.filter((l) => /coffee-concept\.netlify\.app/.test(l)).length < 10) E('il portfolio non collega 10 siti');
+    // il viewport di layout non deve gonfiarsi (un pannello più largo dello schermo lo allarga: barra e overlay escono dalla vista)
+    if (vp.isMobile && pre.innerW !== vp.width) E(`il viewport di layout su mobile è ${pre.innerW}px invece di ${vp.width}px: un elemento più largo dello schermo lo gonfia (usa overflow-x: clip)`);
     if (Math.max(pre.overflowX, post.overflowX) > 1) E(`scroll orizzontale di ${Math.max(pre.overflowX, post.overflowX)} px`);
     const bh = [...badgeHits], bhFixed = bh.filter((h) => !h.startsWith('(pin)')), bhPin = bh.filter((h) => h.startsWith('(pin)'));
     if (bhFixed.length) E(`overlap badge Netlify (zona 205×68 in basso a destra): ${bhFixed.slice(0, 4).join(', ')}`);

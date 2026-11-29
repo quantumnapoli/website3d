@@ -71,3 +71,17 @@ Sequenza verticale dedicata (9:16, 600 px, 11 fps), timeline orizzontale con pan
 quadrante del Presente 80 vw, catalogo a schede in riga, CTA sempre in testata, nessun Lenis (scroll nativo),
 pin più corti. `prefers-reduced-motion`: niente pin, sequenza ferma su un fotogramma significativo, timeline
 verticale, tutto il testo visibile.
+
+## Loading e ingresso — token di movimento
+| Token | Valore | Uso |
+|---|---|---|
+| Palette loading | `#0b0a08` → alone sepia `#6c4826`/`#44301a`/`#1c130b`; freddo `#2b2e31` che svanisce; oro `--gold`, crema `--cream`, `--cream-2` per le didascalie | sfondo che si scalda con `--pre` (due strati con `opacity`) |
+| Tipografia | Bodoni Moda (rulli degli anni, `lining-nums tabular-nums`, 0,4 × diametro del quadrante), IBM Plex Mono 11–12 px (didascalia, barra) | solo font del sito |
+| Quadrante | stessa geometria di `.dial` (viewBox 132, orlo r 64, 60 tacche, 9 punti a r 46,7; ore 0,2414 d, minuti 0,379 d) | atterra su `.dial__face` e lo sostituisce |
+| Lancette | `rotate((1 − --sh) × 360°)` ore, `× 3240°` minuti (rapporto 9 come il quadrante fisso) | all'indietro, a riposo su 12:00 |
+| Rullo | contachilometri: unità continua, le cifre alte avanzano solo al riporto; max 0,9/s di progresso | 2026 → 1892 |
+| Iride | maschera `radial-gradient` con bordo di 1 px, anello `--gold` 2,5 px; `power3.inOut`, 1,15 s, da 0,2 s | uscita |
+| Atterraggio quadrante | `power3.inOut`, 0,8 s, scale = 116/diametro | desktop |
+| Ingresso hero | push-in `power2.out` 1,9 s; titolo `power3.out` 0,9 s, stagger 0,85 s `from: center`; tendina logo `power3.inOut` 0,95 s; sottotitolo `inset(0 50% 0 50%)` → 0 | `onReveal` |
+| Elastico | `elastic.out(1, .55)` solo per le lancette del quadrante che «parte» | come nel Metodo |
+| Regola | solo `transform`, `opacity`, `clip-path`, mask, `filter` (ingresso) e colore; mai width/height/top/left/letter-spacing | CLS |

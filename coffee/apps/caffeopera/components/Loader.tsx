@@ -127,7 +127,7 @@ export default function Loader() {
             {ROOMS.map((r, i) => {
               const [x, y, w, h] = PLAN[r.id];
               return (
-                <g key={r.id} className="pr" style={{ ['--i' as string]: i }}>
+                <g key={r.id} className={i === 0 ? 'pr cur' : 'pr'} style={{ ['--i' as string]: i }}>
                   <rect x={x} y={y} width={w} height={h} />
                   <text x={x + 3} y={y + 8}>{r.n}</text>
                 </g>

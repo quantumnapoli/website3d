@@ -6,7 +6,7 @@
 // Output: .test-output/coffee/intro/<slug>[-mobile][-throttle]/shot-<secondi>.png + intro.json (fasi) e, se esiste,
 // un foglio di contatto (scripts/contact_sheet.py).
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import { join, resolve, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
@@ -41,6 +41,8 @@ if (!args.remote) {
 const times = String(args.times || '0.35,0.8,1.3,1.8,2.3,2.8,3.3,3.9,4.6,5.6').split(',').map(Number);
 const tag = `${site.slug}${args.mobile ? '-mobile' : ''}${args.throttle ? '-throttle' : ''}${args.remote ? '-remote' : ''}`;
 const out = join(root, '..', '.test-output', 'coffee', 'intro', tag); mkdirSync(out, { recursive: true });
+// via le foto dei giri precedenti: i nomi dipendono dall'istante e il foglio di contatto mischierebbe esecuzioni diverse
+for (const f of readdirSync(out)) if (/^shot-.*\.png$/.test(f)) unlinkSync(join(out, f));
 
 const browser = await chromium.launch();
 const ctx = await browser.newContext(args.mobile

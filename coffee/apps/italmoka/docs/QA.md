@@ -89,3 +89,34 @@ L'unico criterio creativo sotto 9 (fedeltà al brand) dipende dal blocco di acce
   - Il badge non è stato nascosto.
 - **Header mobile**: con lo scroll ora ha uno sfondo quasi pieno, quindi non si sovrappone più al testo dei capitoli.
 - **Verifica**: `node scripts/test.mjs --only=italmoka --remote` → PASS, compreso il nuovo controllo di sovrapposizione al badge. Deploy `6b0c13f0ef05c1991150aba1`.
+
+## Loading e ingresso (29/11/2026 — risultati reali)
+**`test.mjs --remote`** (https://italmoka-coffee-concept.netlify.app, deploy `6b0c60eeefd919b62652aeb0`):
+```
+PASS  italmoka  https://italmoka-coffee-concept.netlify.app
+   desktop: sezioni 7 · trigger 20 · seq [{"state":"complete","frame":0,"variant":"desktop"}] · stati frame 4 · link 19 · loading 3.4s · CLS 0.0003
+   mobile: sezioni 7 · trigger 20 · seq [{"state":"complete","frame":0,"variant":"mobile"}] · stati frame 3 · link 19 · loading 3.3s · CLS 0.0003
+1/1 PASS
+```
+Locale (stessa build): loading 3,4 s desktop / 3,3 s mobile, CLS 0,0001 / 0,0003.
+**intro-shots** (rete veloce): `loading → reveal@2,57 s → done@3,41 s` (overlay rimosso a 3,43 s): miccia in fondo a ~1,9 s, uscita 1,7 s,
+ingresso hero 2,2 s dopo `reveal`. Mobile locale: reveal 2,52 s, done 3,28 s. **Rete lenta** (`--throttle`, 1,6 Mbit/s + 150 ms):
+il bundle JS arriva a ~6 s, il kit parte allora (`done@8,2 s`, entra comunque dopo `max` = 7 s); prima dell'idratazione la miccia
+avanza comunque in puro CSS (`--pre-c`, fino al 16 %) e la scintilla non resta ferma.
+**Lighthouse remoto** (`lh.mjs --remote`, 2 run mobile): perf 84 / 90 · A11y 100 · **LCP 0,94 / 0,96 s** · CLS 0,003 · TBT 401 / 260 ms;
+desktop perf 94 · LCP 0,30 s · CLS 0,001 · TBT 0–15 ms. **a11y.mjs**: axe WCAG 2.2 AA, 0 violazioni (27 elementi in Tab).
+**inp.mjs**: INP stimato 160 ms (2ª peggiore 144 ms), 8 interazioni, CPU ×4 (soglia 200 ms ✔).
+TBT mobile: 260–401 ms contro 237–381 ms prima (stessa varianza di misura con altri siti in parallelo; non peggiorato in modo significativo).
+
+**Problema trovato e corretto (LCP)**: con le parole del titolo a `opacity: 0` fino al `reveal` l'LCP mobile saliva a 6,2–7 s (il testo
+del titolo tornava visibile solo a idratazione + reveal, nuovo candidato più grande). Soluzione: le parole restano sempre «dipinte»
+(partono da `#140c07` quasi nero e si accendono con colore/text-shadow, mai opacity 0) → LCP di nuovo a 0,94 s. Verificato con una
+sonda `PerformanceObserver` su CPU ×4 + rete lenta: un solo candidato LCP a ~1,4 s.
+Altre correzioni: (1) nessun `<head>` dichiarato nel layout, `<noscript>` come primo figlio del `body` (idratazione su Netlify);
+(2) la miccia del loading avanza anche prima dell'idratazione (CSS `@property --pre-c`); (3) solo transform/opacity/colore/text-shadow
+(regola CLS: misurato 0,0003).
+**Come ho verificato**: build locale + `intro-shots` desktop (1440×900), `--mobile` (390×844 touch) e `--throttle`, lettura dei fogli
+di contatto a ogni iterazione; stesso set sul deploy con `--remote`. Reduced-motion: dissolvenza ≤ 0,4 s gestita dal Loader
+(`pre.reduced`) e nessun movimento d'ingresso (hero e nav non animano): non ripetuto con Playwright `reducedMotion` in questa tornata.
+**Non verificato**: dispositivi reali; Safari/Firefox (supporto `@property` e `max()` in custom property: in assenza la miccia parte
+solo con il kit, senza il respiro CSS).

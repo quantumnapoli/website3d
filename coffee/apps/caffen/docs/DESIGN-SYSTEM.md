@@ -64,3 +64,17 @@ Nessuna icona illustrata: frecce tipografiche (↗ ↓ ←), crocette di quota, 
 - Pianta: camera che scorre dalla sala A alle sale B/C con zoom (packshot più grandi).
 - Catalogo: carosello orizzontale con scroll-snap (schede 84 vw).
 - `prefers-reduced-motion`: niente pin né scrub, sequenza ferma sull'espresso finale, assonometria statica.
+
+## Loading e ingresso: token di movimento
+| Token | Valore | Uso |
+|---|---|---|
+| Tratto che si disegna | `stroke-dasharray: 1 2` + `pathLength=1`, offset = `(1 − clamp(0,(p−a)/(b−a),1))` con `p = max(--pre, --boot)` | linee della tavola (finestre `--a`/`--b` per elemento) |
+| Livello | numerale Geist 200 a contorno (1,2 px), oro a 100 %; mono 0,72 rem per etichette `Liv. 0x` | contatore 000→100, solai |
+| Solaio | `#d9d4cb` / `#cdc7bd` alternati, giunti ogni 25 %, foro tirante Ø 6 px, filo oro 2 px | sei lastre, ognuna 1/6 dell'altezza |
+| Pre-sfalsamento | ±2,2 vw, 0,24 s, `power2.out` | le lastre si sbloccano a coppie |
+| Scorrimento solai | `xPercent` ±102, 0,95 s, `power4.inOut`, stagger 0,065 s dall'alto, direzioni alternate | uscita del loading |
+| Ingresso: corso di muratura | `clip-path: inset(100% 0 0 0) → inset(0)`, 1,1 s, `expo.out`, stagger 0,16 s | righe del titolo |
+| Ingresso: filo a piombo | `yPercent −100 → 0`, 1,15 s, `expo.out`, stagger 0,035 s dal centro | linee della griglia |
+| Ingresso: camera | `scale 1,09 → 1`, 2 s, `power3.out` | `.hero__media` |
+| Ingresso: tracciato | `clip-path` o `scaleX/Y`, 0,9–1,1 s, `expo.out` / `power3.inOut` | kicker, righello, assi, rail, barra mobile |
+Regola: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (stroke, fill, colore): nessun layout shift (CLS misurato 0–0,001).
