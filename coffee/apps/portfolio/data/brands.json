@@ -6,14 +6,18 @@
     "concept": "THE ARCHITECTURE OF AROMA",
     "url": "https://caffen-coffee-concept.netlify.app",
     "official": "https://www.caffen.it/",
-    "place": "Napoli",
-    "idea": "Il packaging si apre, libera i chicchi e la materia si ricompone in un espresso.",
-    "direction": "Architettura · studio light · geometria",
+    "place": "Napoli · Quartieri Spagnoli, dal 1955",
+    "idea": "Il pacchetto sospeso in una galleria di cemento libera la materia, che si ricompone in espresso sul piedistallo.",
+    "direction": "Architettura · indice laterale · cemento, grafite, oro",
     "tone": [
-      "#e9e4da",
+      "#e6e2db",
       "#b08f3e",
-      "#141311"
-    ]
+      "#1b1a18"
+    ],
+    "cover": "/brands/caffen/cover.webp",
+    "logo": "/brands/caffen/logo.png",
+    "poster": "/brands/caffen/preview-poster.webp",
+    "preview": "/brands/caffen/preview.mp4"
   },
   {
     "n": "02",
@@ -22,14 +26,17 @@
     "concept": "NAPOLI ENERGY",
     "url": "https://caffemoreno-coffee-concept.netlify.app",
     "official": "https://caffemoreno.it/",
-    "place": "Napoli",
-    "idea": "Un vortice di espresso si solleva nel buio e prende la forma del Vesuvio.",
-    "direction": "Energia urbana · tipografia cinetica",
+    "place": "Casoria (Napoli) · dai primi anni Sessanta",
+    "idea": "Un vortice di crema esplode in tipografia cinetica: Napoli, tostatura scura ed energia che corre fino alla latta Top Espresso.",
+    "direction": "Tipografia cinetica · ticker a pillola · rosso Moreno e blu notte",
     "tone": [
-      "#0d0d0f",
-      "#c8102e",
-      "#f4efe6"
-    ]
+      "#07070c",
+      "#d51422",
+      "#1b2263"
+    ],
+    "cover": "/brands/caffemoreno/cover.webp",
+    "logo": "/brands/caffemoreno/logo.png",
+    "preview": "/brands/caffemoreno/preview.mp4"
   },
   {
     "n": "03",
@@ -38,14 +45,17 @@
     "concept": "THE TIME MACHINE",
     "url": "https://kenon-coffee-concept.netlify.app",
     "official": "https://www.kenon.it/",
-    "place": "Napoli",
-    "idea": "Lo scroll diventa una macchina del tempo tra epoche della torrefazione.",
-    "direction": "Heritage editoriale · seppia → colore",
+    "place": "Napoli · Arzano, dal 1892",
+    "idea": "Un quadrante scandisce cinque generazioni: le date verificate passano dalla seppia al colore fino ai prodotti di oggi.",
+    "direction": "Heritage · quadrante del tempo · carta, seppia, ottone",
     "tone": [
-      "#efe6d2",
-      "#7a5a2f",
-      "#1c1712"
-    ]
+      "#eee6d3",
+      "#b48a47",
+      "#1a140e"
+    ],
+    "cover": "/brands/kenon/cover.webp",
+    "logo": "/brands/kenon/logo.png",
+    "preview": "/brands/kenon/preview.mp4"
   },
   {
     "n": "04",
@@ -54,14 +64,17 @@
     "concept": "FROM NATURE TO ESPRESSO",
     "url": "https://brascafe-coffee-concept.netlify.app",
     "official": "https://brascafe.it/",
-    "place": "Napoli",
-    "idea": "Dalla pianta alla tazzina: la filiera raccontata dalla natura allo stabilimento.",
-    "direction": "Documentario naturalistico · macro organiche",
+    "place": "Napoli · importatori dal 1936",
+    "idea": "Dalla pianta alla tazzina su due binari: la filiera generale in CGI e, accanto, solo ciò che BrasCafè documenta davvero.",
+    "direction": "Naturalistico · barra a tappe · foglia, ciliegia, carta",
     "tone": [
-      "#e7e3d4",
-      "#3f6b3a",
-      "#2a1d14"
-    ]
+      "#13231a",
+      "#a3312a",
+      "#f5eee3"
+    ],
+    "cover": "/brands/brascafe/cover.webp",
+    "logo": "/brands/brascafe/logo.png",
+    "preview": "/brands/brascafe/preview.mp4"
   },
   {
     "n": "05",
@@ -70,14 +83,17 @@
     "concept": "BORN FROM FIRE",
     "url": "https://italmoka-coffee-concept.netlify.app",
     "official": "http://www.italmoka.com/",
-    "place": "Napoli",
-    "idea": "Nel buio, una scintilla accende le braci e la tostatura prende forma.",
-    "direction": "Fuoco · nero profondo · luce calda",
+    "place": "Napoli · dagli anni Venti",
+    "idea": "Nel buio una scintilla accende la legna: la tostatura a legna, verificata, diventa il racconto.",
+    "direction": "Torcia nel buio · Bodoni · brace e avorio",
     "tone": [
-      "#070605",
-      "#e0641b",
-      "#f1e6d6"
-    ]
+      "#070504",
+      "#ff6a1a",
+      "#f3ebe0"
+    ],
+    "cover": "/brands/italmoka/cover.webp",
+    "logo": "/brands/italmoka/logo.png",
+    "preview": "/brands/italmoka/preview.mp4"
   },
   {
     "n": "06",
@@ -86,14 +102,17 @@
     "concept": "THE COFFEE MACHINE",
     "url": "https://evancaffe-coffee-concept.netlify.app",
     "official": "https://www.evancaffe.it/",
-    "place": "Ravenna",
-    "idea": "Una torrefattrice CGI si assembla pezzo per pezzo ed entra in funzione.",
-    "direction": "Industrial luxury · tavola tecnica",
+    "place": "Ravenna · dal 1995",
+    "idea": "Una macchina CGI, dichiarata come rappresentazione, si assembla pezzo per pezzo fino al pacco ufficiale; il processo reale è raccontato a parte, con le fonti.",
+    "direction": "Industriale · HUD e schede tecniche · acciaio e oro",
     "tone": [
-      "#16181a",
-      "#9aa3ab",
-      "#e8e6e1"
-    ]
+      "#0b0c0e",
+      "#c9a95c",
+      "#e6e8eb"
+    ],
+    "cover": "/brands/evancaffe/cover.webp",
+    "logo": "/brands/evancaffe/logo.png",
+    "preview": "/brands/evancaffe/preview.mp4"
   },
   {
     "n": "07",
@@ -102,14 +121,17 @@
     "concept": "COFFEE & CINEMA",
     "url": "https://pericaff-coffee-concept.netlify.app",
     "official": "https://pericaff.com/",
-    "place": "Roma",
-    "idea": "Un film d'autore in bianco e nero: dal sipario al bancone, fino al colore.",
-    "direction": "Cinema italiano · pellicola · accento selettivo",
+    "place": "Roma · via Tiburtina, oltre 60 anni",
+    "idea": "Il sipario si apre su una torrefazione in nove scene: dal bianco e nero di un film al colore del bancone di oggi.",
+    "direction": "Pellicola · letterbox 2.39:1 · bianco e nero, rosso sipario",
     "tone": [
-      "#0e0e0e",
-      "#d9d4c7",
-      "#b3262b"
-    ]
+      "#0b0a09",
+      "#e0393e",
+      "#ece8df"
+    ],
+    "cover": "/brands/pericaff/cover.webp",
+    "logo": "/brands/pericaff/logo.png",
+    "preview": "/brands/pericaff/preview.mp4"
   },
   {
     "n": "08",
@@ -118,14 +140,17 @@
     "concept": "THE ART OF COFFEE",
     "url": "https://caffeopera-coffee-concept.netlify.app",
     "official": "https://www.caffeopera.com/",
-    "place": "",
-    "idea": "Una goccia diventa scultura liquida in una galleria d'arte contemporanea.",
-    "direction": "Museo · spazio negativo · luce da galleria",
+    "place": "Italia · sede non pubblicata",
+    "idea": "Una goccia appesa alla parete diventa scultura liquida: le miscele esposte come opere, su piedistalli, in una galleria.",
+    "direction": "Museo · pianta della galleria · parete bianca, inchiostro, bronzo",
     "tone": [
       "#f3f1ec",
-      "#1a1715",
-      "#8c6b3f"
-    ]
+      "#8c6b3f",
+      "#191512"
+    ],
+    "cover": "/brands/caffeopera/cover.webp",
+    "logo": "/brands/caffeopera/logo.png",
+    "preview": "/brands/caffeopera/preview.mp4"
   },
   {
     "n": "09",
@@ -134,14 +159,18 @@
     "concept": "THE VELVET EXPERIENCE",
     "url": "https://mokaextra-coffee-concept.netlify.app",
     "official": "https://mokaextra.it/",
-    "place": "Arezzo",
-    "idea": "Il velluto si muove, una goccia lo attraversa e il packaging ne emerge.",
-    "direction": "Luxury editorial · velluto · luce teatrale",
+    "place": "Arezzo · dal 1983",
+    "idea": "Il velluto si muove come un sipario e rivela la miscela Velvet «morbido e vellutato», un nome che esiste davvero nel catalogo.",
+    "direction": "Editoriale di velluto · monogramma · bordeaux e oro",
     "tone": [
-      "#2a0f14",
-      "#c9a46a",
-      "#f2e8dc"
-    ]
+      "#1f0a0e",
+      "#d9b26e",
+      "#f3e8d6"
+    ],
+    "cover": "/brands/mokaextra/cover.webp",
+    "logo": "/brands/mokaextra/logo.webp",
+    "poster": "/brands/mokaextra/preview-poster.webp",
+    "preview": "/brands/mokaextra/preview.mp4"
   },
   {
     "n": "10",
@@ -150,13 +179,16 @@
     "concept": "THE COFFEE VOYAGE",
     "url": "https://caffeaco-coffee-concept.netlify.app",
     "official": "https://www.caffeaco.it/",
-    "place": "Ovada",
-    "idea": "Un viaggio narrativo dal porto di Genova alla tazzina.",
-    "direction": "Documentario marittimo · diario di bordo",
+    "place": "Ovada (AL) · dal 1983, con radici a Genova",
+    "idea": "Dal porto di Genova dove un bambino scoprì la torrefazione fino alla tazzina: un viaggio in sei tappe che cita il racconto ufficiale.",
+    "direction": "Diario di bordo · linea di rotta · nebbia marina che si scalda",
     "tone": [
-      "#1e2b35",
-      "#c8a876",
-      "#eef0ee"
-    ]
+      "#0f1a21",
+      "#e39a48",
+      "#ece5d6"
+    ],
+    "cover": "/brands/caffeaco/cover.webp",
+    "logo": "/brands/caffeaco/logo.png",
+    "preview": "/brands/caffeaco/preview.mp4"
   }
 ]

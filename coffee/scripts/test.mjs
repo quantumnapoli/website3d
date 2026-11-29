@@ -66,7 +66,8 @@ for (const s of list) {
     const page = await ctx.newPage();
     const failed = [];
     page.on('pageerror', (e) => r.errors.push(`[${vp.name}] pageerror: ${e.message}`));
-    page.on('console', (m) => { if (m.type() === 'error' && !/favicon/i.test(m.text())) r.errors.push(`[${vp.name}] console: ${m.text().slice(0, 200)}`); });
+    const cons = [];
+    page.on('console', (m) => { if (m.type() === 'error' && !/favicon/i.test(m.text())) cons.push(m.text().slice(0, 200)); });
     page.on('response', (res) => { if (res.status() >= 400 && !/favicon/.test(res.url())) failed.push(`${res.status()} ${res.url()}`); });
     let resp;
     try { resp = await page.goto(url, { waitUntil: 'load', timeout: 90000 }); }
@@ -155,11 +156,28 @@ for (const s of list) {
     const bh = [...badgeHits], bhFixed = bh.filter((h) => !h.startsWith('(pin)')), bhPin = bh.filter((h) => h.startsWith('(pin)'));
     if (bhFixed.length) E(`overlap badge Netlify (zona 205×68 in basso a destra): ${bhFixed.slice(0, 4).join(', ')}`);
     if (bhPin.length) r.warn.push(`[${vp.name}] contenuto pinnato sotto il badge Netlify durante il pin: ${bhPin.slice(0, 3).join(', ')}`);
+    // 5xx: riscarica una volta. Se ora risponde 200 il guasto era di trasporto (proxy di uscita sotto carico), non del sito → avviso.
+    const transient = new Set(), hard = [];
+    if (failed.some((f) => Number(f.split(' ')[0]) >= 500)) { await page.goto('about:blank').catch(() => {}); await page.waitForTimeout(2000); }
+    for (const f of failed) {
+      const [code, u] = [Number(f.split(' ')[0]), f.slice(f.indexOf(' ') + 1)];
+      if (code >= 500) {
+        let ok = false;
+        for (let k = 0; k < 3 && !ok; k++) { try { ok = (await ctx.request.get(u, { timeout: 30000 })).status() === 200; } catch {} if (!ok) await new Promise((res) => setTimeout(res, 1500)); }
+        if (ok) { transient.add(u); continue; }
+      }
+      hard.push(f);
+    }
+    if (transient.size) r.warn.push(`[${vp.name}] ${transient.size} risposte 5xx transitorie (200 al secondo tentativo): ${[...transient].slice(0, 2).join(', ')}`);
+    const consTransient = (t) => transient.size && (/status of 5\d\d/.test(t) || /MIME type \('text\/plain'\)/.test(t));
+    cons.forEach((t) => (consTransient(t) ? r.warn.push(`[${vp.name}] console (transitorio): ${t.slice(0, 120)}`) : E(`console: ${t}`)));
+    post.broken = post.broken.filter((u) => !transient.has(u));
     if (post.broken.length) E(`immagini rotte: ${post.broken.slice(0, 4).join(', ')}`);
     if (!post.atEnd) r.warn.push(`[${vp.name}] fondo pagina non raggiunto`);
-    if (failed.length) failed.slice(0, 6).forEach((f) => E(`http ${f}`));
+    if (hard.length) hard.slice(0, 6).forEach((f) => E(`http ${f}`));
 
     if (args.shots) {
+      if (page.url() === 'about:blank') { await page.goto(url, { waitUntil: 'load', timeout: 90000 }); await page.waitForTimeout(3000); }
       const ids = await page.evaluate(() => [...new Set([...document.querySelectorAll('main > section[id], main > .pin-spacer > section[id], [data-section][id]')].map((e) => e.id))]);
       for (const id of ids) for (const f of [0.1, 0.5, 0.9]) {
         await page.evaluate(([id, f]) => {

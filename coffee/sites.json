@@ -4,7 +4,9 @@
     "name": "Coffee Cinematic Experience Lab",
     "netlify": "coffee-cinematic-lab",
     "url": "https://coffee-cinematic-lab.netlify.app",
-    "siteId": "fa52d596-a800-4bb3-a77d-1e672b06546d"
+    "siteId": "fa52d596-a800-4bb3-a77d-1e672b06546d",
+    "status": "live",
+    "verified": "2026-11-29 test remoto PASS (deploy 6b0c22557529fd820721dc92)"
   },
   "sites": [
     {
@@ -100,7 +102,8 @@
       "netlify": "caffeopera-coffee-concept",
       "url": "https://caffeopera-coffee-concept.netlify.app",
       "siteId": "4e835752-ca42-42da-b61c-d220ff2769ae",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c2104bc32bccee4b04d2f)"
     },
     {
       "n": "09",
