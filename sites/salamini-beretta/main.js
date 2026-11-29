@@ -135,20 +135,29 @@ setupMicro();
 
 /* ------------------------------------------------------------------ mondo 3D */
 function buildWorld() {
-  stage = createStage({ fov: 32, cameraPosition: [0, 0.8, 9], clearColor: 0x071a44, clearAlpha: 1, exposure: 1.12 });
+  stage = createStage({ fov: 32, cameraPosition: [0, 0.8, 9], clearColor: 0x071a44, clearAlpha: 1, exposure: 1.22 });
   const { scene, camera, renderer } = stage;
+  // fallback per dispositivi deboli: con un renderer software (GPU in blocklist, macchine virtuali)
+  // il canvas rende a risoluzione ridotta; su una GPU vera non cambia nulla
+  let softGL = false;
+  try {
+    const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    softGL = /swiftshader|llvmpipe|software/i.test(name);
+  } catch (e) { /* nessuna informazione: si resta alla qualità piena */ }
+  if (softGL) { renderer.setPixelRatio(0.6); stage.resize(); }
   scene.add(camera);
   const N = isMobile ? 10 : 14;
-  const SEG = isMobile ? 36 : 56;
+  const SEG = isMobile ? 28 : 40;
   const TEX = isMobile ? 512 : 1024;
 
   // materiali (texture procedurali; se esistono le texture fotografiche generate le sostituiscono)
   const skinTex = new THREE.CanvasTexture(skinCanvas(TEX));
-  skinTex.colorSpace = THREE.SRGBColorSpace; skinTex.wrapS = THREE.RepeatWrapping; skinTex.anisotropy = 4;
+  skinTex.colorSpace = THREE.SRGBColorSpace; skinTex.wrapT = THREE.MirroredRepeatWrapping; skinTex.repeat.set(1, 2); skinTex.anisotropy = 4;
   const secTex = new THREE.CanvasTexture(sectionCanvas(TEX));
   secTex.colorSpace = THREE.SRGBColorSpace; secTex.anisotropy = 4;
-  const skinMat = new THREE.MeshStandardMaterial({ map: skinTex, bumpMap: skinTex, bumpScale: 1.2, roughness: 0.78, metalness: 0 });
-  const secMat = new THREE.MeshStandardMaterial({ map: secTex, bumpMap: secTex, bumpScale: 0.7, roughness: 0.42, metalness: 0 });
+  const skinMat = new THREE.MeshStandardMaterial({ map: skinTex, roughness: 0.78, metalness: 0 });
+  const secMat = new THREE.MeshStandardMaterial({ map: secTex, roughness: 0.42, metalness: 0 });
 
   // profilo del salamino: cilindro con estremità arrotondate e lievi irregolarità
   const L = 4.2, R = 0.6;
@@ -157,14 +166,14 @@ function buildWorld() {
     const base = R * Math.pow(Math.max(0, 1 - Math.pow(u, 5)), 0.3); // clamp: niente NaN
     return base * (1 + 0.018 * Math.sin(y * 6.3) + 0.012 * Math.sin(y * 13.1 + 1.7));
   };
-  const profile = (y0, y1, center, k = 10) => {
+  const profile = (y0, y1, center, k = 4) => { // pochi anelli: la sagoma resta liscia, il costo per vertice scende
     const pts = [];
     for (let i = 0; i <= k; i++) { const y = lerp(y0, y1, i / k); pts.push(new THREE.Vector2(Math.max(0.0001, radiusAt(y)), y - center)); }
     return pts;
   };
-  const fixUV = (geo, center) => { // v globale lungo il salamino, u attorno
+  const fixUV = (geo, center) => { // u globale lungo il salamino (lato lungo della foto), v attorno
     const p = geo.attributes.position, uv = geo.attributes.uv;
-    for (let i = 0; i < p.count; i++) uv.setY(i, (p.getY(i) + center + L / 2) / L);
+    for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getY(i) + center + L / 2) / L, uv.getX(i));
     uv.needsUpdate = true;
     // normali dal profilo globale: le fette accostate non mostrano giunture
     const n = geo.attributes.normal, h = 0.004;
@@ -193,7 +202,8 @@ function buildWorld() {
   for (let i = 0; i < N; i++) {
     const y0 = edges[i], y1 = edges[i + 1], c = (y0 + y1) / 2;
     const g = new THREE.Group();
-    const side = new THREE.LatheGeometry(profile(y0, y1, c), SEG);
+    // un filo di sovrapposizione tra fette vicine: niente microfessure quando il salamino è intero
+    const side = new THREE.LatheGeometry(profile(i ? y0 - 0.004 : y0, i < N - 1 ? y1 + 0.004 : y1, c, (i && i < N - 1) ? 4 : 12), SEG);
     fixUV(side, c);
     g.add(new THREE.Mesh(side, skinMat));
     if (i > 0) g.add(new THREE.Mesh(cap(radiusAt(y0) * 0.985, y0 - c, false), secMat));
@@ -203,7 +213,7 @@ function buildWorld() {
   }
 
   // tre salamini interi per i gusti (stessa geometria, tinta diversa)
-  const fullGeo = new THREE.LatheGeometry(profile(-L / 2, L / 2, 0, 80), SEG);
+  const fullGeo = new THREE.LatheGeometry(profile(-L / 2, L / 2, 0, 44), SEG);
   fixUV(fullGeo, 0);
   const tints = [new THREE.Color(1, 1, 1), new THREE.Color(1.12, 0.78, 0.72), new THREE.Color(0.62, 0.5, 0.42)];
   const trio = new THREE.Group(); scene.add(trio); trio.scale.setScalar(MS);
@@ -237,13 +247,13 @@ function buildWorld() {
   fitBack(); stage.onResize(fitBack);
 
   // luci: chiave calda che gira con lo scroll, controluce blu, riempimento freddo, glint oro
-  const hemi = new THREE.HemisphereLight(0x2a4fa0, 0x0a0608, 0.55); scene.add(hemi);
-  const key = new THREE.DirectionalLight(0xffb068, 3.2); key.position.set(-4, 3, 5); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x5c8fff, 2.6); rim.position.set(4, 2, -5); scene.add(rim);
-  const glint = new THREE.PointLight(0xffd79a, 6, 9, 2); glint.position.set(1.5, 1.2, 2.5); scene.add(glint);
+  const hemi = new THREE.HemisphereLight(0x3a5fb0, 0x1a0e0c, 0.8); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffb068, 3.8); key.position.set(-4, 3, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x5c8fff, 1.7); rim.position.set(4, 2, -5); scene.add(rim);
+  const glint = new THREE.DirectionalLight(0xffd79a, 0.9); glint.position.set(1.5, 1.2, 2.5); scene.add(glint);
 
   // particelle: spezie e polvere d'oro; si dispongono su "1812", diventano peperoncino o fumo
-  const P = isMobile ? 700 : 2200;
+  const P = isMobile || softGL ? 700 : 2200;
   const pg = new THREE.BufferGeometry();
   const pos = new Float32Array(P * 3), tgt = new Float32Array(P * 3), seed = new Float32Array(P);
   for (let i = 0; i < P; i++) {
@@ -299,14 +309,15 @@ function buildWorld() {
     pg.attributes.aTarget.needsUpdate = true;
     // texture fotografiche generate (se presenti): sostituiscono quelle procedurali
     return Promise.all([
-      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(2, 1); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
+      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(1, 2); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
       loadTexture('media/tex-section.jpg').then((t) => { if (t) { secMat.map = t; secMat.needsUpdate = true; } }),
     ]);
   });
 
   // ---------------------------------------------------------------- regia per frame
   const tmpQ = new THREE.Quaternion(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion();
-  const axisQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  // -90° su z: il +y locale delle fette va su +x, nello stesso verso delle loro posizioni
+  const axisQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2);
   const faceQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
   const spinQ = new THREE.Quaternion();
   const zAxis = new THREE.Vector3(0, 0, 1);
@@ -340,7 +351,7 @@ function buildWorld() {
     if (mode === 'storia') {
       const p = S.storia;
       const ang = lerp(-0.75, 0.55, p);
-      const rad = isMobile ? 10.5 : 9;
+      const rad = isMobile ? 13 : 9;
       camT = [Math.sin(ang) * rad, lerp(1.8, 0.4, p), Math.cos(ang) * rad];
       rootX = isMobile ? 0 : lerp(1.6, 1.1, p); rootY = isMobile ? 0.9 : 0.2;
       spinA = p * Math.PI * 1.4 + t * 0.08;
@@ -351,14 +362,14 @@ function buildWorld() {
     } else if (mode === 'taglio') {
       const p = S.taglio;
       explode = smooth(0.06, 0.34, p); fan = smooth(0.34, 0.8, p);
-      camT = [0, lerp(0.5, 0.1, p), lerp(isMobile ? 10 : 8.6, isMobile ? 10.5 : 9.6, p)];
+      camT = [0, lerp(0.5, 0.1, p), lerp(isMobile ? 12.5 : 8.6, isMobile ? 13.5 : 9.6, p)];
       rootY = isMobile ? -0.4 : -0.25; spinA = t * 0.1 + p * 1.2;
       keyAng = 2.2 + p * 1.4; pSize = 20;
       mixPal(pal.night, pal.deep, smooth(0.6, 1, p));
     } else if (mode === 'gusti') {
-      const p = S.gusti;
+      const p = S.gusti; // già con le soste per gusto
       const f = p * 2; // 0..2 tra i tre gusti
-      camT = [lerp(trioX[0], trioX[2], p) * MS, 0.5, isMobile ? 9.5 : 7.4]; lookT = [camT[0], 0, 0];
+      camT = [lerp(trioX[0], trioX[2], p) * MS, 0.5, isMobile ? 12 : 7.4]; lookT = [camT[0], 0, 0];
       const a = Math.min(1, f), b = Math.max(0, f - 1);
       if (f <= 1) mixPal(pal.classico, pal.piccante, smooth(0.35, 0.65, a)); else mixPal(pal.piccante, pal.affumicato, smooth(0.35, 0.65, b));
       const chili = smooth(0.35, 0.65, a) * (1 - smooth(0.35, 0.65, b)), smoke = smooth(0.35, 0.65, b);
@@ -370,8 +381,8 @@ function buildWorld() {
       keyAng = 1 + p * 2;
     } else if (mode === 'finale') {
       const p = S.finale;
-      camT = [0, 0.3, isMobile ? 10.5 : 9.4]; rootY = isMobile ? 1.75 : 1.35; tilt = 0.35; spinA = t * 0.35;
-      keyAng = 4 + t * 0.15; mixPal(pal.finale, pal.finale, 0);
+      camT = [0, 0.3, isMobile ? 13 : 9.4]; rootY = isMobile ? 2.1 : 1.35; tilt = 0.35; spinA = t * 0.35;
+      keyAng = 2.3 + Math.sin(t * 0.3) * 0.5; mixPal(pal.finale, pal.finale, 0);
       morph = 0; alpha = 0.7 * p + 0.2;
     }
     if (mode !== 'gusti') key.color.copy(keyWarm);
@@ -536,14 +547,31 @@ function setupDentro() {
 /* ------------------------------------------------------------------ 5. gusti */
 function setupGusti() {
   const sec = $('#gusti');
+  // ogni gusto si ferma centrato per un tratto di scroll, poi scorre al successivo
+  const stops = [[0, 0.12, 0], [0.36, 0.52, 0.5], [0.76, 1, 1]];
+  const railP = (p) => {
+    for (let k = 0; k < stops.length; k++) {
+      const [a, b, v] = stops[k];
+      if (p <= b) {
+        if (p >= a || k === 0) return v;
+        const [, pb, pv] = stops[k - 1];
+        const t = (p - pb) / (a - pb);
+        return pv + (v - pv) * (t * t * (3 - 2 * t));
+      }
+    }
+    return 1;
+  };
+  const rail = $('.gusti__rail', sec);
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: sec, pin: true, start: 'top top', end: '+=320%', scrub: true, onUpdate: (s) => { S.gusti = s.progress; } },
+    scrollTrigger: {
+      trigger: sec, pin: true, start: 'top top', end: '+=320%', scrub: true,
+      onUpdate: (s) => { S.gusti = railP(s.progress); gsap.set(rail, { xPercent: -66.6667 * S.gusti }); },
+    },
   });
-  tl.to('.gusti__rail', { xPercent: -66.6667, duration: 1 }, 0)
-    .to('.marquee__track', { xPercent: -50, duration: 1 }, 0)
-    .from('.gusti__cta', { opacity: 0, y: 30, duration: 0.1 }, 0.75);
-  $$('.gusto__t', sec).forEach((t, i) => tl.from(t, { yPercent: 40, opacity: 0, duration: 0.12, ease: 'power2.out' }, Math.max(0, i * 0.5 - 0.1)));
+  tl.to('.marquee__track', { xPercent: -50, duration: 1 }, 0)
+    .from('.gusti__cta', { opacity: 0, y: 30, duration: 0.1 }, 0.78);
+  $$('.gusto__t', sec).forEach((t, i) => tl.from(t, { yPercent: 40, opacity: 0, duration: 0.1, ease: 'power2.out' }, [0, 0.3, 0.7][i]));
 }
 
 /* ------------------------------------------------------------------ 6. formati */

@@ -294,6 +294,8 @@ body {
   .btn--nav i { font-size: 16px; }
   .lab-back { padding: 10px 12px; }
   .hero__hint { display: none; }
+  .kicker { font-size: 11px; letter-spacing: .2em; gap: 10px; }
+  .kicker__line { width: 24px; }
   .hero__copy { bottom: 64px; }
   .storia__tag { display: none; }
   .storia__copy { bottom: 40px; right: 16px; }
