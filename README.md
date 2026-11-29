@@ -42,6 +42,12 @@ Concept: [`docs/CONCEPTS.md`](docs/CONCEPTS.md).
   e senza testo nei frame. Li genera il subagente `regista-video` (`.claude/agents/`).
 - HTML/CSS/JS statici, senza build: Netlify pubblica la cartella così com'è.
 
+## Strumenti di design (skill per Claude Code)
+
+Installati nella repo in `.claude/` e `docs/`: **impeccable** (skill, agenti e hook di controllo design),
+**taste-skill**, **img2threejs** (foto → modello Three.js procedurale), **playwright-cli** e la raccolta
+**awesome-design-md** (`docs/design-md/`). Dettagli e precedenze in [`CLAUDE.md`](CLAUDE.md).
+
 ## Struttura
 
 ```
@@ -52,6 +58,11 @@ shared/                 motore condiviso (fonte unica)
   vendor/gsap-plugins/  Observer, CustomEase, InertiaPlugin (per gli effetti di docs/gsap)
 docs/
   gsap/                 51 effetti GSAP pronti, catalogo e guida al porting in docs/gsap/README.md
+  design-md/            84 DESIGN.md di brand noti (awesome-design-md, licenza MIT)
+.claude/
+  agents/               regista-video + 5 agenti impeccable
+  skills/               impeccable, design-taste-frontend, img2threejs, playwright-cli
+  settings.json         hook di impeccable (controllo design dopo ogni modifica)
 sites/
   portfolio/            homepage che raccoglie tutti i siti (legge sites.json)
   _template/            punto di partenza per un nuovo sito (README.md con il modello del prompt di progetto)

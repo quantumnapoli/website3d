@@ -35,6 +35,25 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 
+## Strumenti di design installati nella repo
+
+Installati a livello di progetto, quindi disponibili a ogni sessione che apre la cartella.
+
+| Strumento | Dove | Quando usarlo |
+|---|---|---|
+| **impeccable** (skill + 5 agenti + hook) | `.claude/skills/impeccable`, `.claude/agents/impeccable-*.md`, hook in `.claude/settings.json` | Direzione visiva, critica, audit e rifinitura dell'interfaccia. L'hook controlla ogni Edit/Write su file UI (contrasto, testo minuscolo, font abusati…) e fa un passaggio completo a fine turno: triage di ogni segnalazione come indica l'hook. |
+| **taste-skill** (`design-taste-frontend`) | `.claude/skills/design-taste-frontend` | Qualità di copy, tipografia, layout, sezioni e micro-interazioni; gate di finitura nel browser. |
+| **img2threejs** | `.claude/skills/img2threejs` | Ricostruire in Three.js procedurale (solo codice) il prodotto eroe partendo da una foto di riferimento. |
+| **playwright-cli** (skill) | `.claude/skills/playwright-cli` | Guidare il browser per verifiche manuali: navigazione, screenshot, snapshot, console. Si affianca a `scripts/test-sites.mjs`. |
+| **awesome-design-md** | `docs/design-md/<brand>/DESIGN.md` | 84 sistemi di design di brand noti (colori, tipografia, componenti): riferimenti di qualità e di metodo, **non** da copiare per il brand del cliente. |
+
+Precedenza: queste skill **non** prevalgono sulle regole della repo. In particolare taste-skill dice di usare scene 3D
+e shader "solo su siti tech/gaming": qui vale `docs/PROMPT-BASE.md`, quindi 3D, video scroll-driven e motion restano
+obbligatori in ogni settore. Delle skill si prende la qualità (tipografia, ritmo, contrasto, copy), non i divieti.
+
+In un container nuovo: il motore di impeccable si scarica da solo da GitHub al primo uso (`~/.impeccable/bin`);
+la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@latest` (oppure `npx playwright cli`).
+
 ## Regole fisse
 
 - Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.

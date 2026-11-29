@@ -4,3 +4,9 @@ node_modules/
 .netlify/
 /raw/
 deploy-*.zip
+
+# lavoro locale delle skill di design
+.impeccable/
+.taste-skill/
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
