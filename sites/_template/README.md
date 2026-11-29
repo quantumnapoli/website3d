@@ -62,8 +62,32 @@
 - [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
 - [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
+## Privacy e cookie (GetTerms, solo dopo l'approvazione)
+
+Procedura in `docs/BRIEF.md` §13. Si compila quando il committente approva il sito.
+
+- **Approvazione** (data, da chi, dove):
+- **Indirizzo pubblico confermato dal committente**:
+- **Titolare / ragione sociale e paese**:
+- **Contatto per le policy** (nome + email/telefono o pagina contatti):
+- **Servizi di terze parti in produzione** (analytics, pixel, mappe, video, form):
+- **Pagamento del pack** (scelta esplicita del committente):
+- **widget_id** (mai l'`api_token`):
+- **Privacy policy** (URL):
+- **Cookie policy** (URL):
+- **Regole regionali / consent mode scelte**:
+
+- [ ] Pack creato per il dominio confermato (`create-pack`)
+- [ ] Snippet nel `<head>` di ogni pagina, prima di ogni altro script
+- [ ] Link a privacy policy e cookie policy nel footer (desktop e mobile)
+- [ ] Contatto della cookie policy aggiornato con dati reali (`update-cookie-policy-contact`)
+- [ ] Testo della privacy policy completato nella dashboard GetTerms
+- [ ] Deploy + `verify-installation` riuscito sul dominio pubblico
+- [ ] Scansione cookie completata e risultati condivisi con il committente
+- [ ] Banner che non copre la CTA su mobile, scroll e scrub fluidi con il banner aperto
+
 ## Stato e note
 
-- Stato:
+- Stato: (concept / in revisione / approvato / in produzione)
 - URL:
 - Autovalutazione:

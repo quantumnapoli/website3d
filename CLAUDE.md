@@ -21,6 +21,8 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 4. Si aggiunge il sito a `sites.json` con il campo `sector` (es. `"food"`, `"coffee"`, `"home"`, …).
 5. `node scripts/sync-shared.mjs <slug>` copia il motore condiviso in `sites/<slug>/_shared/`.
 6. Si sviluppa, si testa (`scripts/test-sites.mjs`, `scripts/shots.mjs`), si guarda ogni screenshot, si autovaluta.
+7. **Dopo l'approvazione del committente**: privacy policy, cookie policy e banner cookie con l'MCP **GetTerms**
+   (procedura in `docs/BRIEF.md` §13), poi deploy e `verify-installation` sul dominio pubblico.
 
 ## Struttura
 
@@ -45,6 +47,7 @@ Installati a livello di progetto, quindi disponibili a ogni sessione che apre la
 | **taste-skill** (`design-taste-frontend`) | `.claude/skills/design-taste-frontend` | Qualità di copy, tipografia, layout, sezioni e micro-interazioni; gate di finitura nel browser. |
 | **img2threejs** | `.claude/skills/img2threejs` | Ricostruire in Three.js procedurale (solo codice) il prodotto eroe partendo da una foto di riferimento. |
 | **playwright-cli** (skill) | `.claude/skills/playwright-cli` | Guidare il browser per verifiche manuali: navigazione, screenshot, snapshot, console. Si affianca a `scripts/test-sites.mjs`. |
+| **GetTerms** (MCP, già collegato in Claude) | tool `mcp__GetTerms__*` | Solo a sito approvato: compliance pack per dominio, snippet del banner nel `<head>`, link a privacy e cookie policy nel footer, scansione cookie. Procedura in `docs/BRIEF.md` §13. |
 | **awesome-design-md** | `docs/design-md/<brand>/DESIGN.md` | 84 sistemi di design di brand noti (colori, tipografia, componenti): riferimenti di qualità e di metodo, **non** da copiare per il brand del cliente. |
 
 Precedenza: queste skill **non** prevalgono sulle regole della repo. In particolare taste-skill dice di usare scene 3D
@@ -66,4 +69,6 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 - Nessun dato del brand inventato (prodotti, prezzi, premi, indirizzi, slogan): solo informazioni verificabili o fornite.
 - HTML/CSS/JS statici, nessun build step: ogni `sites/<slug>/` è pubblicabile da sola su Netlify.
 - Non modificare cartelle di altri siti né `_shared/` a mano.
+- Privacy e cookie (GetTerms) solo dopo l'approvazione del sito, con dominio, titolare e contatti confermati dal
+  committente: mai dedotti dalla repo o da Netlify, mai inventati. L'`api_token` di GetTerms non va in nessun file.
 - Testi e commenti in italiano.

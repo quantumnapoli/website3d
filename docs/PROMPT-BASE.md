@@ -69,6 +69,11 @@ Esempi di direzione (solo per capire il metodo, il concept vero sta nel README d
 - **Call to action**: non è obbligatoria. Si decide per ogni concept nel README del progetto (sì/no, testo,
   posizione, numero di CTA). Il finale può anche non avere un pulsante.
 
+## Privacy e cookie (dopo l'approvazione)
+
+Quando il committente approva un sito, prima della produzione si aggiungono banner cookie, cookie policy e privacy
+policy con l'MCP GetTerms: procedura, dati da chiedere e deroghe in `docs/BRIEF.md` §13.
+
 ## Ordine di precedenza
 
 1. `sites/<slug>/README.md`: prompt e dati del progetto (cosa raccontare e per chi).

@@ -242,3 +242,73 @@ README del progetto (`docs/PROMPT-BASE.md`); quando c'è, valgono le regole segu
 4. Pulsanti con microinterazione (hover magnetico o riempimento), focus visibile, area cliccabile ≥ 44 px,
    `target="_blank" rel="noopener"`. Nessun form, nessun dato raccolto.
 5. Testi dei pulsanti brevi, nel tono del brand (es. Mando in inglese ironico, Tortora nel linguaggio "Burgy").
+
+## 13. Fase finale — privacy policy, cookie policy e banner (GetTerms), solo dopo l'approvazione
+
+Quando il committente approva il sito (anche "tendenzialmente", ma per iscritto: va annotato in `sites/<slug>/README.md`
+§ Stato e note), prima della messa in produzione si aggiungono **banner cookie, cookie policy e privacy policy** con
+l'MCP **GetTerms** (getterms.io), già collegato in Claude. Sui concept dimostrativi non ancora approvati non si fa.
+
+### 13.1 Account e regole dell'MCP
+
+- L'MCP è già autorizzato sull'account dell'agenzia, con piano a pagamento e crediti (`get-started` restituisce
+  `connected_account`). **Non** chiamare `create-account` né `request-access-token`: si parte da `get-setup-status`.
+- Ogni sito ha il suo **compliance pack** (un pack per dominio), creato con `create-pack`.
+- Regole imposte dal server GetTerms, da rispettare alla lettera:
+  - **mai dedurre il sito dalla repo**, da Netlify o da altre finestre aperte: l'indirizzo pubblico va confermato dal
+    committente con una frase esplicita ("Sto configurando https://… : è il sito giusto?");
+  - riportare al committente **solo** valori restituiti dai tool (URL, id, piani, prezzi, passaggi): niente valori
+    di consenso, email, impostazioni GTM o passaggi inventati;
+  - `widget_id`, token del pack e `api_token` sono valori diversi: ognuno solo dove il tool dice di usarlo.
+    L'`api_token` non si scrive in nessun file della repo;
+  - niente pagamenti dal tool: `start-upgrade` restituisce un link che apre e paga il committente, dopo aver detto il prezzo.
+
+### 13.2 Dati da chiedere al committente (mai inventarli, regola §2)
+
+1. **Indirizzo pubblico definitivo** del sito (dominio di produzione; il sottodominio `*.netlify.app` solo se è
+   davvero quello che resterà online).
+2. **Ragione sociale / nome del titolare** e **paese** (codice ISO, es. `IT`).
+3. **Contatto per le policy**: nome (persona o azienda) e un metodo (email/telefono, pagina contatti o altro).
+4. **Servizi di terze parti** che il sito userà in produzione (analytics, pixel pubblicitari, mappe, video incorporati,
+   chat, form): servono per la scansione dei cookie e per decidere consent mode e regole regionali.
+5. Come vuole pagare il pack (credito dell'agenzia/AppSumo o acquisto personale): lo propone `create-pack`.
+
+### 13.3 Procedura
+
+1. `get-setup-status`: controlla i pack già esistenti sull'account (non riusare quello di un altro dominio).
+2. `create-pack` con `website_url` confermato, `company_name`, `country`, **senza** `credit_source`: il tool elenca le
+   opzioni; si presentano al committente e si richiama con la sua scelta esplicita. Se esiste già un pack per quel
+   dominio, si chiede prima di crearne un altro (`create_new`).
+3. `get-embed-code` (o il campo `embed.html` di `get-setup-status`): lo snippet va nel `<head>` di **ogni** pagina
+   HTML del sito, **prima di qualunque altro script** (prima dell'import map, di GSAP e di `main.js`), così il blocker
+   ferma i tracker prima che partano. Lo snippet si copia così come lo restituisce il tool, senza modificarlo.
+4. **Link nel footer** con gli URL di `compliance_pack.policy_links` da `get-setup-status`:
+   - `cookies.hosted_url` → "Cookie policy" (il banner la linka già da solo, ma va raggiungibile anche dal footer);
+   - `privacy.hosted_url` → "Privacy policy" (**il banner non la linka**: `widget_renders_link: false`, va messa a mano).
+   Link con `target="_blank" rel="noopener"`, focus visibile, area cliccabile ≥ 44 px su mobile, stile coerente col sito.
+   Niente iframe: le pagine sono ospitate da GetTerms.
+5. `update-cookie-policy-contact` con il contatto reale del committente (§13.2 punto 3). Controlla che
+   `contact_detail` sia valorizzato davvero (non un segnaposto come `https://`).
+6. Il **testo della privacy policy** (finalità, basi giuridiche, dati trattati) non si modifica dall'MCP: si completa
+   nella dashboard GetTerms (`dashboard_url` di `get-setup-status`), dal committente o insieme a lui.
+7. Deploy (§7), poi `verify-installation` sull'indirizzo pubblico, `start-cookie-scan` e, a scansione finita
+   (anche 10 minuti), `get-cookie-scan-results`. Cookie `unclassified`: si segnalano al committente.
+8. Dopo una verifica riuscita **non** si chiude dicendo solo "installato": si chiede al committente quali impostazioni
+   vuole rivedere (aspetto del banner `configure-widget`, regole regionali `configure-regional-rules` — per l'UE di norma
+   `gdpr` in opt-in —, Google Consent Mode / Microsoft UET `configure-consent-mode` se usa Google Ads/GA4/UET) e si
+   chiama il tool solo dopo la sua scelta. Consent mode richiede anche passaggi sul sito: li restituisce il tool.
+
+### 13.4 Deroghe e test
+
+- **CDN esterne**: per questa fase sono ammessi `gettermscmp.com` (script del banner) e `gettermscdn.com` (pagine delle
+  policy), in deroga a §3. Se il sito ha header CSP in `netlify.toml`, vanno aggiunti questi due host.
+- Il banner non deve rompere l'esperienza: verifica che non copra la CTA primaria su mobile e che con il banner aperto
+  scroll, scrub video e 3D restino fluidi (`scripts/perf.mjs`).
+- **Container cloud**: il proxy della sessione blocca `gettermscmp.com` (403). In locale `scripts/test-sites.mjs` può
+  quindi segnalare il mancato caricamento dello snippet: è l'unico errore accettabile, va dichiarato nel report.
+  La verifica che conta è `test-sites.mjs --remote` sul sito pubblicato + `verify-installation`.
+- Negli screenshot remoti il banner è visibile al primo accesso: guardali comunque tutti (anche con banner chiuso).
+- La nota `concept-note` e il `noindex` restano finché il committente non decide il passaggio in produzione; quando
+  lo decide, si annota nel README del progetto cosa cambia.
+- Nel README del progetto si registrano: dominio, `widget_id`, URL di privacy e cookie policy, data, esito di
+  `verify-installation` e della scansione. Mai l'`api_token`.
