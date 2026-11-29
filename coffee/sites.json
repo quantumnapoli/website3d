@@ -60,7 +60,8 @@
       "netlify": "italmoka-coffee-concept",
       "url": "https://italmoka-coffee-concept.netlify.app",
       "siteId": "d1df5a6d-11f9-4bd8-ab64-438afc1dfa6c",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c13f0ef05c1991150aba1)"
     },
     {
       "n": "06",

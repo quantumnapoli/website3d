@@ -96,12 +96,36 @@ for (const s of list) {
     await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-0.png`) });
     // scroll progressivo: registra i fotogrammi delle sequenze
     const frames = new Set();
+    const badgeHits = new Set();
+    // zona del badge «Powered by Netlify» (#nl-badge-frame 201×64, right/bottom 0): nessun controllo fisso interattivo deve finirci sotto
+    const badgeProbe = () => page.evaluate(() => {
+      const hits = [];
+      for (let x = innerWidth - 205; x < innerWidth - 2; x += 20) for (let y = innerHeight - 68; y < innerHeight - 2; y += 12) {
+        for (const el of document.elementsFromPoint(x, y)) {
+          if (el.id === 'nl-badge-frame') continue;
+          const ia = el.closest('a,button,[role=button],input,select,summary');
+          if (!ia) continue;
+          let n = ia, fixed = false, pin = false;
+          while (n && n !== document.body) {
+            const cs = getComputedStyle(n), p = cs.position;
+            if (p === 'fixed') { fixed = true; pin = !!n.parentElement?.classList.contains('pin-spacer'); break; }
+            // sticky conta solo se agganciato in questo momento (altrimenti è contenuto che scorre)
+            if (p === 'sticky' && Math.abs(n.getBoundingClientRect().top - (parseFloat(cs.top) || 0)) < 1.5) { fixed = true; break; }
+            n = n.parentElement;
+          }
+          if (fixed) hits.push(`${pin ? '(pin) ' : ''}${ia.tagName.toLowerCase()}${ia.className ? '.' + String(ia.className).trim().split(/\s+/)[0] : ''} «${(ia.textContent || ia.getAttribute('aria-label') || '').trim().slice(0, 30)}»`);
+        }
+      }
+      return [...new Set(hits)];
+    });
+    (await badgeProbe()).forEach((h) => badgeHits.add(h));
     const steps = 14;
     for (let i = 1; i <= steps; i++) {
       await page.evaluate((f) => { const y = (document.documentElement.scrollHeight - innerHeight) * f; window.__lab?.lenis ? window.__lab.lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y); }, i / steps);
       await page.waitForTimeout(450);
       const fr = await page.evaluate(() => [...document.querySelectorAll('canvas[data-sequence]')].map((c) => c.dataset.frame).join(','));
       frames.add(fr);
+      (await badgeProbe()).forEach((h) => badgeHits.add(h));
       if (i % 4 === 0) await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-${i}.png`) });
     }
     const post = await page.evaluate(() => ({
@@ -128,6 +152,9 @@ for (const s of list) {
       if (official < 2) E(`solo ${official} link verso ${host}`);
     } else if (pre.links.filter((l) => /coffee-concept\.netlify\.app/.test(l)).length < 10) E('il portfolio non collega 10 siti');
     if (Math.max(pre.overflowX, post.overflowX) > 1) E(`scroll orizzontale di ${Math.max(pre.overflowX, post.overflowX)} px`);
+    const bh = [...badgeHits], bhFixed = bh.filter((h) => !h.startsWith('(pin)')), bhPin = bh.filter((h) => h.startsWith('(pin)'));
+    if (bhFixed.length) E(`overlap badge Netlify (zona 205×68 in basso a destra): ${bhFixed.slice(0, 4).join(', ')}`);
+    if (bhPin.length) r.warn.push(`[${vp.name}] contenuto pinnato sotto il badge Netlify durante il pin: ${bhPin.slice(0, 3).join(', ')}`);
     if (post.broken.length) E(`immagini rotte: ${post.broken.slice(0, 4).join(', ')}`);
     if (!post.atEnd) r.warn.push(`[${vp.name}] fondo pagina non raggiunto`);
     if (failed.length) failed.slice(0, 6).forEach((f) => E(`http ${f}`));
