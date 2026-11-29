@@ -8,7 +8,10 @@
   onScroll();
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!window.gsap || !window.ScrollTrigger || reduce) return;
+  if (!window.gsap || !window.ScrollTrigger || reduce) {
+    document.documentElement.classList.add('no-scrub');
+    return;
+  }
   gsap.registerPlugin(ScrollTrigger);
 
   // Hero: entrata
@@ -99,16 +102,69 @@
     gsap.set(pillars[0], { autoAlpha: 1, y: 0 });
 
     const tl = gsap.timeline({
-      scrollTrigger: { trigger: '.method__pin', start: 'top top', end: '+=180%', pin: true, scrub: .6 }
+      scrollTrigger: { trigger: '.method__pin', start: 'top top', end: '+=180%', pin: true, scrub: .6, refreshPriority: 1 }
     });
-    tl.to('.method__progress span', { width: '33.3%', duration: 1, ease: 'none' })
+    tl.to('.method__progress span', { scaleX: 1 / 3, duration: 1, ease: 'none' })
       .to(pillars[0], { autoAlpha: 0, y: -50, duration: .5 })
       .to(pillars[1], { autoAlpha: 1, y: 0, duration: .5 }, '<.2')
-      .to('.method__progress span', { width: '66.6%', duration: 1, ease: 'none' })
+      .to('.method__progress span', { scaleX: 2 / 3, duration: 1, ease: 'none' })
       .to(pillars[1], { autoAlpha: 0, y: -50, duration: .5 })
       .to(pillars[2], { autoAlpha: 1, y: 0, duration: .5 }, '<.2')
-      .to('.method__progress span', { width: '100%', duration: 1, ease: 'none' });
+      .to('.method__progress span', { scaleX: 1, duration: 1, ease: 'none' });
 
     return () => { method.classList.remove('js-pin'); gsap.set(pillars, { clearProps: 'all' }); };
   });
+
+  // Metodo: il video del respiro gira solo quando è a schermo
+  const breath = document.querySelector('.method__video');
+  if (breath) {
+    ScrollTrigger.create({
+      trigger: '.method', start: 'top 90%', end: 'bottom top',
+      onToggle: (self) => {
+        if (self.isActive) { breath.preload = 'auto'; breath.play().catch(() => {}); } else breath.pause();
+      }
+    });
+  }
+
+  // Il freddo: il video del bagno nel ghiaccio segue lo scroll
+  const ice = document.querySelector('.ice');
+  const video = ice && ice.querySelector('.ice__video');
+  if (ice && video) {
+    const steps = gsap.utils.toArray('.ice__step');
+    const temp = ice.querySelector('.ice__temp-n');
+    const state = { t: 0, deg: 18 };
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: ice, start: 'top top', end: 'bottom bottom', scrub: .5 }
+    });
+    // il video occupa tutta la timeline (durata 10 unità)
+    tl.to(state, { t: 1, duration: 10 }, 0)
+      .to(state, { deg: 2, duration: 8, onUpdate: () => { temp.textContent = Math.round(state.deg); } }, 1)
+      .to('.ice__bar span', { scaleX: 1, duration: 10 }, 0);
+    // didascalie: entrano e escono a turno, l'ultima resta
+    const slots = [[0, 2.2], [2.4, 4.8], [5, 7.4], [7.6, 10]];
+    steps.forEach((el, i) => {
+      const [from, to] = slots[i];
+      tl.fromTo(el, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: .6, ease: 'power2.out' }, from);
+      if (i < steps.length - 1) tl.to(el, { autoAlpha: 0, y: -40, duration: .5, ease: 'power2.in' }, to - .5);
+    });
+
+    let ready = false;
+    const markReady = () => { ready = true; ice.classList.add('is-loaded'); };
+    if (video.readyState >= 2) markReady(); else video.addEventListener('loadeddata', markReady, { once: true });
+    video.pause();
+
+    // un seek alla volta, al massimo uno per frame, solo quando la sezione è visibile
+    let visible = false;
+    ScrollTrigger.create({ trigger: ice, start: 'top bottom', end: 'bottom top', onToggle: (self) => { visible = self.isActive; } });
+    gsap.ticker.add(() => {
+      if (!visible || !ready || video.seeking || !video.duration) return;
+      const target = state.t * (video.duration - .05);
+      if (Math.abs(video.currentTime - target) > 1 / 30) video.currentTime = target;
+    });
+  }
+
+  // le posizioni dipendono da immagini e font: ricalcola quando è tutto caricato
+  window.addEventListener('load', () => ScrollTrigger.refresh());
 })();

@@ -22,6 +22,7 @@
     <a class="nav__brand" href="#top">Dario Foschini</a>
     <nav class="nav__links" aria-label="Sezioni">
       <a href="#metodo">Il metodo</a>
+      <a href="#freddo">Il freddo</a>
       <a href="#servizi">Servizi</a>
       <a href="#chi-sono">Chi sono</a>
       <a class="nav__cta" href="#contatti">Contatti</a>
@@ -71,31 +72,55 @@
       <a class="hero__scroll" href="#metodo" aria-label="Scorri al metodo"><span></span></a>
     </section>
 
-    <!-- METODO: sezione pinned -->
+    <!-- METODO: sezione pinned con il respiro in video -->
     <section class="method" id="metodo">
       <div class="method__pin">
+        <div class="method__media" aria-hidden="true">
+          <video class="method__video" src="media/breath.mp4" poster="media/breath.webp" muted loop playsinline preload="metadata"></video>
+        </div>
         <div class="method__head">
           <p class="eyebrow">Il metodo</p>
-          <h2>Tre pilastri, una pratica quotidiana.</h2>
+          <h2>Tre pilastri,<br>una pratica quotidiana.</h2>
         </div>
         <div class="method__stage">
-          <article class="pillar" data-i="0">
+          <article class="pillar">
             <span class="pillar__n">01</span>
             <h3>Respirazione</h3>
             <p>Tecniche di respirazione consapevole per influenzare energia, livello di stress e recupero. Si impara passo passo, in sicurezza.</p>
           </article>
-          <article class="pillar" data-i="1">
+          <article class="pillar">
             <span class="pillar__n">02</span>
             <h3>Esposizione al freddo</h3>
             <p>Un'esposizione graduale e guidata al freddo: dalla doccia fredda al bagno nel ghiaccio, con i tempi di ognuno.</p>
           </article>
-          <article class="pillar" data-i="2">
+          <article class="pillar">
             <span class="pillar__n">03</span>
             <h3>Mindset</h3>
             <p>Impegno, focus e costanza: il lavoro sulla mente che tiene insieme tutto e lo porta nella vita di ogni giorno.</p>
           </article>
           <div class="method__progress" aria-hidden="true"><span></span></div>
         </div>
+      </div>
+    </section>
+
+    <!-- IL FREDDO: video del bagno nel ghiaccio guidato dallo scroll -->
+    <section class="ice" id="freddo" aria-labelledby="ice-title">
+      <div class="ice__sticky">
+        <div class="ice__media">
+          <img class="ice__poster" src="media/ice-start.webp" width="1920" height="1080" alt="Un uomo entra in una vasca di acqua e ghiaccio su una terrazza affacciata sul Golfo di Napoli all'alba">
+          <video class="ice__video" src="media/ice-bath.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
+          <div class="ice__shade"></div>
+        </div>
+        <h2 class="visually-hidden" id="ice-title">Il bagno nel ghiaccio, passo dopo passo</h2>
+        <div class="ice__steps">
+          <p class="ice__step"><span class="ice__k">Prima</span>Il respiro.<br><em>Calmo, profondo, tuo.</em></p>
+          <p class="ice__step"><span class="ice__k">Poi</span>Entri.<br><em>Il corpo dice “esci”.</em></p>
+          <p class="ice__step"><span class="ice__k">Respiri</span>Lento.<br><em>Il battito rallenta con te.</em></p>
+          <p class="ice__step ice__step--final"><span class="ice__k">E alla fine</span>Il freddo<br>diventa <em class="accent">calma.</em></p>
+        </div>
+        <div class="ice__temp" aria-hidden="true"><span class="ice__temp-n">18</span><span class="ice__temp-u">°C</span></div>
+        <div class="ice__bar" aria-hidden="true"><span></span></div>
+        <p class="ice__note">Immagini e video illustrativi. Il freddo si affronta in modo graduale e, le prime volte, sempre con un istruttore.</p>
       </div>
     </section>
 
@@ -106,6 +131,7 @@
         <h2 class="section-title" data-reveal>Tre percorsi, un unico obiettivo:<br>stare meglio sotto pressione.</h2>
         <div class="cards">
           <article class="card" data-reveal>
+            <div class="card__img"><img src="media/aziende.webp" width="1400" height="930" alt="Un team in una sala riunioni luminosa fa un esercizio di respirazione guidata" loading="lazy" decoding="async"></div>
             <span class="card__tag">Per le aziende</span>
             <h3>Formazione aziendale</h3>
             <p>Workshop e percorsi per team e manager su gestione dello stress, energia e concentrazione. In sede o online, dal singolo incontro al programma su più settimane.</p>
@@ -117,6 +143,7 @@
             <a class="card__link" href="#contatti">Richiedi una proposta →</a>
           </article>
           <article class="card card--accent" data-reveal>
+            <div class="card__img"><img src="media/coaching.webp" width="1400" height="930" alt="Una sessione di coaching individuale sul lungomare di Napoli" loading="lazy" decoding="async"></div>
             <span class="card__tag">Per chi vuole performare</span>
             <h3>Coaching</h3>
             <p>Life e performance coaching che unisce il lavoro sugli obiettivi a respiro e freddo. Per professionisti e sportivi che vogliono andare oltre i propri limiti, con metodo.</p>
@@ -128,6 +155,7 @@
             <a class="card__link" href="#contatti">Prenota una call conoscitiva →</a>
           </article>
           <article class="card" data-reveal>
+            <div class="card__img"><img src="media/gruppo.webp" width="1600" height="1062" alt="Una sessione di respirazione di gruppo all'alba in un parco sul mare" loading="lazy" decoding="async"></div>
             <span class="card__tag">Per te</span>
             <h3>Percorsi individuali e di gruppo</h3>
             <p>Workshop Fundamentals del Wim Hof Method, sessioni di gruppo all'aperto a Napoli e percorsi uno a uno costruiti sui tuoi tempi.</p>
@@ -154,7 +182,7 @@
     <section class="about" id="chi-sono">
       <div class="wrap about__grid">
         <figure class="about__photos" data-reveal>
-          <img class="about__portrait" src="media/dario-ritratto.jpg" width="447" height="447" alt="Dario Foschini, istruttore certificato Wim Hof Method" loading="lazy">
+          <img class="about__portrait" src="media/mano-ghiaccio.webp" width="1000" height="1250" alt="Una mano con un bracciale di perline entra in una vasca di acqua e ghiaccio" loading="lazy" decoding="async">
           <img class="about__polaroid" src="media/dario-wim-hof.jpg" width="360" height="203" alt="Dario Foschini insieme a Wim Hof" loading="lazy">
           <figcaption>Con Wim Hof</figcaption>
         </figure>
@@ -175,6 +203,7 @@
 
     <!-- COME FUNZIONA -->
     <section class="steps">
+      <img class="steps__bg" src="media/ice-texture.webp" width="1600" height="905" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="wrap">
         <p class="eyebrow" data-reveal>Come si inizia</p>
         <h2 class="section-title" data-reveal>Semplice, fin dal primo passo.</h2>
