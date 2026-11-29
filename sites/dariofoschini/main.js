@@ -370,7 +370,7 @@
   };
 
   /* --- respiro di fondo: lento, continuo, si può togliere dal pulsante nella barra in alto --- */
-  const AMB_IN = 4, AMB_OUT = 5.2, AMB_REST = 1.4, AMB_VOL = .4;
+  const AMB_IN = 4, AMB_OUT = 5.2, AMB_REST = 1.4, AMB_VOL = .22;
   const soundBtn = $('.nav__sound');
   let amb = null, ambOn = false, ambTimer = null, nextT = 0;
   const ambSchedule = (horizon) => {
