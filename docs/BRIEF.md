@@ -304,10 +304,13 @@ l'MCP **GetTerms** (getterms.io), già collegato in Claude. Sui concept dimostra
   policy), in deroga a §3. Se il sito ha header CSP in `netlify.toml`, vanno aggiunti questi due host.
 - Il banner non deve rompere l'esperienza: verifica che non copra la CTA primaria su mobile e che con il banner aperto
   scroll, scrub video e 3D restino fluidi (`scripts/perf.mjs`).
-- **Container cloud**: il proxy della sessione blocca `gettermscmp.com` (403). In locale `scripts/test-sites.mjs` può
-  quindi segnalare il mancato caricamento dello snippet: è l'unico errore accettabile, va dichiarato nel report.
-  La verifica che conta è `test-sites.mjs --remote` sul sito pubblicato + `verify-installation`.
-- Negli screenshot remoti il banner è visibile al primo accesso: guardali comunque tutti (anche con banner chiuso).
+- **Container cloud**: il proxy della sessione blocca gli host di GetTerms (403), anche nei test `--remote`.
+  `scripts/test-sites.mjs` lo sa: i mancati caricamenti di rete dello snippet (`net::ERR_*`) finiscono in `warnings`
+  nel report e non fanno fallire il test; restano errori le risposte HTTP ≥ 400 e gli errori JS. Il test segnala
+  anche uno snippet presente ma non messo come primo script della pagina. Con gli host bloccati il banner non
+  compare negli screenshot del container: la prova che è installato la dà `verify-installation`.
+- Se i test girano da una macchina che raggiunge GetTerms, il banner compare al primo accesso e copre parte degli
+  screenshot: guardali comunque tutti e controlla che non nasconda la CTA o il contenuto chiave su mobile.
 - La nota `concept-note` e il `noindex` restano finché il committente non decide il passaggio in produzione; quando
   lo decide, si annota nel README del progetto cosa cambia.
 - Nel README del progetto si registrano: dominio, `widget_id`, URL di privacy e cookie policy, data, esito di
