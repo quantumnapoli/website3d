@@ -25,4 +25,18 @@ L’audit automatico con axe-core 4.14.1 sui tag WCAG 2.0, 2.1 e 2.2 A/AA ha ril
 
 ## Pubblicazione
 
-La build crea una configurazione Netlify per ciascun sito e per il portfolio. I pacchetti statici sono pronti per l’upload. Al momento della verifica locale, il workspace era in attesa dell’accesso API Netlify e di una credenziale del team `thebestitaly` associata all’ambiente.
+Netlify conferma che i dieci siti e il portfolio sono attivi in produzione nel team `thebestitaly`. Le build sono state generate dal commit `f755497` e pubblicate via API. I digest SHA-1 dei file in produzione corrispondono a quelli delle build locali.
+
+| Esperienza | URL di produzione | File verificati |
+| --- | --- | ---: |
+| Portfolio | [Apri](https://coffee-cinematic-experience-lab.netlify.app) | 142 |
+| Caffen | [Apri](https://caffen-studio-espresso.netlify.app) | 15 |
+| Caffè Moreno | [Apri](https://caffe-moreno-studio-espresso.netlify.app) | 15 |
+| Kenon | [Apri](https://kenon-studio-espresso.netlify.app) | 15 |
+| BrasCafè | [Apri](https://brascafe-studio-espresso.netlify.app) | 15 |
+| Italmoka | [Apri](https://italmoka-studio-espresso.netlify.app) | 15 |
+| Evan Caffè | [Apri](https://evan-studio-espresso.netlify.app) | 12 |
+| Pericaff | [Apri](https://pericaff-studio-espresso.netlify.app) | 12 |
+| Caffè Opera | [Apri](https://caffe-opera-studio-espresso.netlify.app) | 12 |
+| Moka Extra | [Apri](https://moka-extra-studio-espresso.netlify.app) | 12 |
+| Caffè ACO | [Apri](https://caffe-aco-studio-espresso.netlify.app) | 12 |

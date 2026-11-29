@@ -1,6 +1,6 @@
 # Coffee Cinematic Experience Lab
 
-Esperienze dimostrative indipendenti dedicate alle torrefazioni italiane. Il codice del progetto si trova in `coffee/` nel monorepo `website3d`. Ogni esperienza ha HTML, stile e media propri. Le pagine compilate condividono localmente il runtime di video, accessibilità e catalogo basato su GSAP e ScrollTrigger.
+Esperienze dimostrative indipendenti dedicate alle torrefazioni italiane. [Portfolio su Netlify](https://coffee-cinematic-experience-lab.netlify.app) Il codice del progetto si trova in `coffee/` nel monorepo `website3d`. Ogni esperienza ha HTML, stile e media propri. Le pagine compilate condividono localmente il runtime di video, accessibilità e catalogo basato su GSAP e ScrollTrigger.
 
 ## Build e verifica
 
