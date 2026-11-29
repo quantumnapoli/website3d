@@ -246,8 +246,8 @@
     const tl = gsap.timeline();
     tl.to('.hero__light', { opacity: 1, duration: 2.4, ease: 'power2.out' }, 0)
       .to(letters, { opacity: 1, duration: 1.1, ease: 'power1.out', stagger: .07 }, .15)
-      .to('.hero__person', { opacity: 1, duration: 1.8, ease: 'power2.inOut' }, nameEnd + .5)
-      .to(heroUi, { opacity: 1, duration: 1.2, ease: 'power2.out', stagger: .08 }, nameEnd + 1.4);
+      .to('.hero__person', { opacity: 1, duration: 1.3, ease: 'power2.out' }, .5) // la foto arriva dopo mezzo secondo
+      .to(heroUi, { opacity: 1, duration: 1.2, ease: 'power2.out', stagger: .08 }, Math.min(nameEnd, 1.6));
     return tl;
   };
 
