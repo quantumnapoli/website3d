@@ -86,3 +86,10 @@ Le misure sono state prese su una macchina condivisa con altri 9 build/test in p
 | Esperienza mobile | 9 | sequenza 9:16 dedicata, chip di tappa + menu, carosello scala, finale verticale |
 | Prestazioni | 8 | locale mobile 93–96 / desktop 100; remoto mobile 85–86 per il TBT (script badge Netlify ~250 ms + avvio React ~220 ms) |
 | Completezza commerciale | 9 | shop + 12 schede prodotto, ufficio, bar, private label, rivenditori, visite, contatti |
+
+## Revisione del coordinamento (2026-11-29)
+
+- **INP.** `lib/engage.ts` eseguiva la prima sezione dentro l'handler del primo tocco e le successive con `setTimeout(0)` prima del paint.
+  - Correzione: la costruzione parte dopo il paint successivo (`requestAnimationFrame` → `setTimeout`) e avanza di una sezione per periodo di inattività (`requestIdleCallback`, timeout 250 ms).
+  - INP stimato (`scripts/inp.mjs`, mobile, CPU 4×): da **256 ms a 128 ms**.
+- **Verifica.** Test locale e remoto PASS. Deploy `6b0c29dd96bf644587a9bf0b`.

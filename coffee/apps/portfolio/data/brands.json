@@ -17,7 +17,8 @@
     "cover": "/brands/caffen/cover.webp",
     "logo": "/brands/caffen/logo.png",
     "poster": "/brands/caffen/preview-poster.webp",
-    "preview": "/brands/caffen/preview.mp4"
+    "preview": "/brands/caffen/preview.mp4",
+    "thumb": "/brands/caffen/thumb.webp"
   },
   {
     "n": "02",
@@ -36,7 +37,8 @@
     ],
     "cover": "/brands/caffemoreno/cover.webp",
     "logo": "/brands/caffemoreno/logo.png",
-    "preview": "/brands/caffemoreno/preview.mp4"
+    "preview": "/brands/caffemoreno/preview.mp4",
+    "thumb": "/brands/caffemoreno/thumb.webp"
   },
   {
     "n": "03",
@@ -55,7 +57,8 @@
     ],
     "cover": "/brands/kenon/cover.webp",
     "logo": "/brands/kenon/logo.png",
-    "preview": "/brands/kenon/preview.mp4"
+    "preview": "/brands/kenon/preview.mp4",
+    "thumb": "/brands/kenon/thumb.webp"
   },
   {
     "n": "04",
@@ -74,7 +77,8 @@
     ],
     "cover": "/brands/brascafe/cover.webp",
     "logo": "/brands/brascafe/logo.png",
-    "preview": "/brands/brascafe/preview.mp4"
+    "preview": "/brands/brascafe/preview.mp4",
+    "thumb": "/brands/brascafe/thumb.webp"
   },
   {
     "n": "05",
@@ -93,7 +97,8 @@
     ],
     "cover": "/brands/italmoka/cover.webp",
     "logo": "/brands/italmoka/logo.png",
-    "preview": "/brands/italmoka/preview.mp4"
+    "preview": "/brands/italmoka/preview.mp4",
+    "thumb": "/brands/italmoka/thumb.webp"
   },
   {
     "n": "06",
@@ -112,7 +117,8 @@
     ],
     "cover": "/brands/evancaffe/cover.webp",
     "logo": "/brands/evancaffe/logo.png",
-    "preview": "/brands/evancaffe/preview.mp4"
+    "preview": "/brands/evancaffe/preview.mp4",
+    "thumb": "/brands/evancaffe/thumb.webp"
   },
   {
     "n": "07",
@@ -131,7 +137,8 @@
     ],
     "cover": "/brands/pericaff/cover.webp",
     "logo": "/brands/pericaff/logo.png",
-    "preview": "/brands/pericaff/preview.mp4"
+    "preview": "/brands/pericaff/preview.mp4",
+    "thumb": "/brands/pericaff/thumb.webp"
   },
   {
     "n": "08",
@@ -150,7 +157,8 @@
     ],
     "cover": "/brands/caffeopera/cover.webp",
     "logo": "/brands/caffeopera/logo.png",
-    "preview": "/brands/caffeopera/preview.mp4"
+    "preview": "/brands/caffeopera/preview.mp4",
+    "thumb": "/brands/caffeopera/thumb.webp"
   },
   {
     "n": "09",
@@ -170,7 +178,8 @@
     "cover": "/brands/mokaextra/cover.webp",
     "logo": "/brands/mokaextra/logo.webp",
     "poster": "/brands/mokaextra/preview-poster.webp",
-    "preview": "/brands/mokaextra/preview.mp4"
+    "preview": "/brands/mokaextra/preview.mp4",
+    "thumb": "/brands/mokaextra/thumb.webp"
   },
   {
     "n": "10",
@@ -189,6 +198,7 @@
     ],
     "cover": "/brands/caffeaco/cover.webp",
     "logo": "/brands/caffeaco/logo.png",
-    "preview": "/brands/caffeaco/preview.mp4"
+    "preview": "/brands/caffeaco/preview.mp4",
+    "thumb": "/brands/caffeaco/thumb.webp"
   }
 ]

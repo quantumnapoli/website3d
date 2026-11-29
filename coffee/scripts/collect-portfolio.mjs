@@ -3,6 +3,7 @@
 // e scrive apps/portfolio/data/brands.json (registro + metadati in apps/portfolio/data/meta.json + asset trovati).
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const root = resolve(import.meta.dirname, '..');
 const reg = JSON.parse(readFileSync(join(root, 'sites.json'), 'utf8'));
@@ -23,6 +24,11 @@ for (const s of reg.sites) {
       if (/^preview\.mp4$/.test(f)) found.preview = `/brands/${s.slug}/${f}`;
       if (/^logo\.(svg|png|webp)$/.test(f)) found.logo = `/brands/${s.slug}/${f}`;
       if (/^preview-poster\.(webp|jpg)$/.test(f)) found.poster = `/brands/${s.slug}/${f}`;
+    }
+    // miniatura leggera (360 px) per il muro della hero e l'indice: la copertina piena resta per le card
+    if (found.cover) {
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(dst, found.cover.split('/').pop()), '-vf', 'scale=360:-2', '-quality', '70', join(dst, 'thumb.webp')]);
+      found.thumb = `/brands/${s.slug}/thumb.webp`;
     }
   }
   out.push({ n: s.n, slug: s.slug, name: s.name, concept: s.concept, url: s.url, official: s.official, ...meta[s.slug], ...found });

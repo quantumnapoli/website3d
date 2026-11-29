@@ -21,10 +21,9 @@ Contrasti verificati con Lighthouse/axe (Accessibility 100): testo chiaro su `--
 kicker `#5f2512` su iuta > 4.5:1. L'ambra è usata solo come fondo dei bottoni (testo `--ink`, ~9:1) o per testo mono su scuro.
 
 ## Tipografia
-- **Archivo** variabile (asse `wdth` 62–125): titoli `font-stretch` 112–124 %, peso 500–700, interlinea 0.84–1.05, tracking negativo;
-  citazione finale condensata (85 %, peso 300).
-- **IBM Plex Mono** 400/500: kicker, tappe, coordinate, timecode, prezzi, formati, didascalie (`.kicker`, `.tag`, `.mono`), maiuscolo
-  con tracking 0.08–0.18 em.
+- **Bricolage Grotesque** variabile (assi `wdth` 75–100 e `opsz`): titoli peso 500–700, interlinea 0.84–1.05, tracking negativo; i valori `font-stretch` 112–124 % del primo disegno vengono limitati al 100 % dal font.
+- **Courier Prime** 400/700: carattere da macchina da scrivere per tutto ciò che è «diario di bordo» (kicker, tappe, coordinate, timecode, prezzi, formati, didascalie, timbri), maiuscolo con tracking 0.08–0.18 em.
+- *Revisione del coordinamento (29/11/2026):* il primo disegno usava Archivo + IBM Plex Mono, la stessa coppia di Evan Caffè. Ho sostituito entrambi per rendere distinta la tipografia dei dieci siti; layout e scala non sono cambiati.
 - Scala: h1 `clamp(3.2rem, 10.5vw, 10.5rem)`, h2 di sezione `clamp(2.2rem, 4.4–8.4vw, …)`, corpo `clamp(15px, .35vw + 14px, 18px)`.
 - Font self-hosted da `next/font/google` (nessuna richiesta a Google a runtime).
 

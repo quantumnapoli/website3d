@@ -16,6 +16,7 @@ export type Brand = {
   cover?: string;
   preview?: string;
   poster?: string;
+  thumb?: string;
   logo?: string;
 };
 
@@ -43,6 +44,15 @@ function Arrow() {
 /** video di anteprima che parte solo quando è visibile (e mai con reduced-motion) */
 function Preview({ b, className, eager = false }: { b: Brand; className?: string; eager?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  // il poster (copertina 900 px) si assegna solo quando la card si avvicina allo schermo: non pesa sul primo caricamento
+  const [near, setNear] = useState(eager);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || near) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); io.disconnect(); } }, { rootMargin: '0px 100% 600px 100%' });
+    io.observe(v);
+    return () => io.disconnect();
+  }, [near]);
   useEffect(() => {
     const v = ref.current;
     if (!v || !b.preview || prefersReducedMotion()) return;
@@ -55,11 +65,31 @@ function Preview({ b, className, eager = false }: { b: Brand; className?: string
   }, [b.preview]);
   if (!b.cover && !b.preview) return <div className={`${className ?? ''} media-empty`} aria-hidden="true" />;
   return b.preview ? (
-    <video ref={ref} className={className} src={b.preview} poster={b.cover} muted loop playsInline preload={eager ? 'metadata' : 'none'} aria-hidden="true" />
+    <video ref={ref} className={className} src={b.preview} poster={near ? b.cover : undefined} muted loop playsInline preload={eager ? 'metadata' : 'none'} aria-hidden="true" />
   ) : (
     // eslint-disable-next-line @next/next/no-img-element
     <img className={className} src={b.cover} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   );
+}
+
+
+// Colori delle card ricavati dalle tinte del brand, ma sempre leggibili (WCAG 2.2 AA):
+// testo ≥ 7:1 sullo sfondo, accento ≥ 3:1 (testo grande), testo dei pulsanti scelto sul colore del pulsante.
+const lum = (hex: string) => {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const best = (bg: string, list: string[], min: number) => list.find((c) => contrast(c, bg) >= min) ?? list.reduce((p, c) => (contrast(c, bg) > contrast(p, bg) ? c : p));
+function cardColors(tone?: string[]) {
+  const bg = tone?.[2] ?? '#1a1612';
+  const fg = best(bg, [tone?.[0] ?? '#efe7da', '#f5efe6', '#120f0c'], 7);
+  const ac = best(bg, [tone?.[1] ?? '#c98a4b', fg], 3);
+  const onAc = best(ac, ['#120f0c', '#ffffff'], 4.5);
+  // se nessun testo raggiunge 4.5:1 sull'accento (es. rosso medio), il pulsante usa la coppia testo/sfondo della card
+  const [btnBg, btnFg] = contrast(onAc, ac) >= 4.5 ? [ac, onAc] : [fg, bg];
+  return { ['--bg' as string]: bg, ['--fg' as string]: fg, ['--ac' as string]: ac, ['--btn-bg' as string]: btnBg, ['--btn-fg' as string]: btnFg };
 }
 
 export default function Lab({ brands }: { brands: Brand[] }) {
@@ -73,7 +103,7 @@ export default function Lab({ brands }: { brands: Brand[] }) {
     const reduce = prefersReducedMotion();
     const ctx = gsap.context(() => {
       // intro: titolo per righe
-      gsap.from('.intro-line > span', { yPercent: 110, duration: reduce ? 0 : 1.3, ease: 'expo.out', stagger: 0.08, delay: 0.1 });
+      // il titolo entra con un'animazione CSS (vedi .intro-line): non aspetta il JavaScript, così è anche l'elemento LCP
       gsap.from('.intro-meta > *', { opacity: 0, y: 14, duration: reduce ? 0 : 1, ease: 'power3.out', stagger: 0.06, delay: 0.5 });
 
       const mm = gsap.matchMedia();
@@ -162,11 +192,11 @@ export default function Lab({ brands }: { brands: Brand[] }) {
           <div className="wall" aria-hidden="true">
             {cols.map((col, ci) => (
               <div className="wall-col" key={ci}>
-                {[...col, ...col].map((b, i) => (
+                {[...col, ...col, ...col].map((b, i) => (
                   <div className="wall-tile" key={b.slug + i} style={{ background: b.tone?.[0] }}>
                     {b.cover && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={b.cover} alt="" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" width={900} height={1125} />
+                      <img src={b.thumb ?? b.cover} alt="" loading="eager" decoding="async" width={360} height={450} />
                     )}
                   </div>
                 ))}
@@ -201,7 +231,7 @@ export default function Lab({ brands }: { brands: Brand[] }) {
                   <span className="row-thumb" aria-hidden="true">
                     {b.cover && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={b.cover} alt="" loading="lazy" decoding="async" width={900} height={1125} />
+                      <img src={b.thumb ?? b.cover} alt="" loading="lazy" decoding="async" width={360} height={450} />
                     )}
                   </span>
                   <span className="row-name">{b.name}</span>
@@ -222,7 +252,7 @@ export default function Lab({ brands }: { brands: Brand[] }) {
           </div>
           <div className="reel-track">
             {brands.map((b) => (
-              <article className="card" key={b.slug} style={{ ['--bg' as string]: b.tone?.[2] ?? '#1a1612', ['--ac' as string]: b.tone?.[1] ?? '#c98a4b', ['--fg' as string]: b.tone?.[0] ?? '#efe7da' }} aria-labelledby={`c-${b.slug}`}>
+              <article className="card" key={b.slug} style={cardColors(b.tone)} aria-labelledby={`c-${b.slug}`}>
                 <div className="card-frame">
                   <Preview b={b} className="card-media" />
                   <span className="card-cgi">Anteprima del concept · CGI</span>

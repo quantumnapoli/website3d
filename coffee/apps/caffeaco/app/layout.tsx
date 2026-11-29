@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, IBM_Plex_Mono } from 'next/font/google';
+import { Bricolage_Grotesque, Courier_Prime } from 'next/font/google';
 import '../styles/globals.css';
 
-const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--f-sans', display: 'swap' });
-const plex = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono', display: 'swap' });
+// Bricolage Grotesque (titoli e testo) + Courier Prime (carattere da macchina da scrivere del diario di bordo):
+// coppia scelta per non ripetere la tipografia degli altri nove siti del Lab.
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], axes: ['wdth', 'opsz'], variable: '--f-sans', display: 'swap' });
+const courier = Courier_Prime({ subsets: ['latin'], weight: ['400', '700'], variable: '--f-mono', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://caffeaco-coffee-concept.netlify.app'),
@@ -25,7 +27,7 @@ export const viewport: Viewport = { themeColor: '#0f1a21', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" className={`${archivo.variable} ${plex.variable}`}>
+    <html lang="it" className={`${bricolage.variable} ${courier.variable}`}>
       <body>{children}</body>
     </html>
   );

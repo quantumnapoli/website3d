@@ -81,3 +81,10 @@ Variabilità TBT mobile osservata sulla macchina condivisa (10 siti in parallelo
 | Esperienza mobile | 9 | Sequenza 9:16 dedicata, cartellone touch con snap, menu Scene a tutto schermo |
 | Prestazioni | 9 | LCP 1,5 s mobile, CLS 0, TBT ≤ 200 ms nell'ultima misura (variabile su macchina condivisa) |
 | Completezza commerciale | 9 | 31 referenze reali con link alle schede, shop, contatti B2B, WhatsApp ordini, orari, indirizzo |
+
+## Revisione del coordinamento (2026-11-29)
+
+- **INP.** La regia secondaria (`components/Direction.tsx`) si costruiva dentro l'handler del primo gesto, compreso `ScrollTrigger.refresh()`.
+  - Correzione: ora parte dopo il paint successivo (`requestAnimationFrame` → `setTimeout`).
+  - INP stimato (`scripts/inp.mjs`, mobile, CPU 4×): da **192 ms a 88–104 ms**.
+- **Verifica.** Test locale e remoto PASS. Deploy `6b0c29eba1a456e9c2c0d723`.

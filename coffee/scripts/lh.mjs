@@ -43,7 +43,9 @@ for (const s of list) {
     const config = form === 'desktop'
       ? { extends: 'lighthouse:default', settings: { formFactor: 'desktop', screenEmulation: { mobile: false, width: 1350, height: 940, deviceScaleFactor: 1, disabled: false }, throttling: { rttMs: 40, throughputKbps: 10240, cpuSlowdownMultiplier: 1 } } }
       : { extends: 'lighthouse:default' };
-    const res = await lighthouse(url, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'] }, config);
+    // --block=<pattern> (separati da virgola): blocca URL durante la misura, es. --block='*/.netlify/scripts/hud*' per isolare il badge della piattaforma
+    const blockedUrlPatterns = args.block ? String(args.block).split(',') : undefined;
+    const res = await lighthouse(url, { port: chrome.port, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices', 'seo'], blockedUrlPatterns }, config);
     const lhr = res.lhr; const a = lhr.audits; const c = lhr.categories;
     const row = {
       slug: s.slug, form, url,
@@ -54,11 +56,13 @@ for (const s of list) {
       bytes: Math.round(a['total-byte-weight'].numericValue / 1024),
       a11yFails: Object.values(a).filter((x) => lhr.categories.accessibility.auditRefs.some((r) => r.id === x.id) && x.score === 0).map((x) => x.id),
     };
+    if (args.block) row.blocked = args.block;
     rows.push(row);
-    writeFileSync(join(out, `${s.slug}-${form}${args.remote ? '-remote' : ''}.json`), JSON.stringify(row, null, 2));
+    if (args.full) writeFileSync(join(out, `${s.slug}-${form}${args.remote ? '-remote' : ''}${args.block ? '-blocked' : ''}.lhr.json`), JSON.stringify(lhr));
+    writeFileSync(join(out, `${s.slug}-${form}${args.remote ? '-remote' : ''}${args.block ? '-blocked' : ''}.json`), JSON.stringify(row, null, 2));
     console.log(`${s.slug.padEnd(12)} ${form.padEnd(7)} perf ${row.perf} a11y ${row.a11y} bp ${row.bp} seo ${row.seo} | LCP ${row.lcp}s CLS ${row.cls} TBT ${row.tbt}ms FCP ${row.fcp}s | ${row.bytes} KB iniziali${row.a11yFails.length ? ' | a11y ✗ ' + row.a11yFails.join(',') : ''}`);
   }
   server?.close();
 }
 await chrome.kill();
-writeFileSync(join(out, `summary${args.only ? '-' + args.only : ''}${args.remote ? '-remote' : ''}.json`), JSON.stringify(rows, null, 2));
+writeFileSync(join(out, `summary${args.only ? '-' + args.only : ''}${args.remote ? '-remote' : ''}${args.block ? '-blocked' : ''}.json`), JSON.stringify(rows, null, 2));

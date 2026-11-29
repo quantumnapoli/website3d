@@ -120,7 +120,8 @@ export default function Direction() {
     // la regia secondaria si arma al primo gesto (scroll, tocco, tasto, clic): tutto ciò che anima è sotto la piega,
     // quindi il primo paint e il main thread del caricamento restano liberi. Senza gesto non serve.
     const events = ['scroll', 'wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
-    const onGesture = () => start();
+    // mai dentro l'handler dell'input (INP): la regia si costruisce dopo il paint successivo
+    const onGesture = () => requestAnimationFrame(() => setTimeout(start, 0));
     events.forEach((ev) => window.addEventListener(ev, onGesture, { once: true, passive: true }));
     // immagini lazy: ricalcola i trigger quando il layout si stabilizza
     const refresh = () => { if (started) { ScrollTrigger.sort(); ScrollTrigger.refresh(); } };

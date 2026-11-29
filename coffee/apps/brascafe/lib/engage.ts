@@ -17,16 +17,20 @@ function drain() {
     const job = queue.shift();
     if (!job) { draining = false; window.dispatchEvent(new Event('lab:built')); return; }
     if (!job.cancelled) job.cleanup = job.run();
-    setTimeout(step, 0);
+    next();
   };
-  step();
+  // ogni sezione nel tempo libero del main thread: il tocco o lo scroll che ha avviato la costruzione
+  // arriva al paint senza attese (INP), le sezioni seguono una per frame inattivo
+  const next = () => ('requestIdleCallback' in window ? window.requestIdleCallback(step, { timeout: 250 }) : setTimeout(step, 16));
+  next();
 }
 
 function engage() {
   if (engaged) return;
   engaged = true;
   EVENTS.forEach((e) => window.removeEventListener(e, engage));
-  drain();
+  // mai dentro l'handler dell'input: si parte dopo il paint successivo
+  requestAnimationFrame(() => setTimeout(drain, 0));
 }
 
 export function whenEngaged(run: () => (() => void) | void): () => void {
