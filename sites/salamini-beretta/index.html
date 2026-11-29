@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="preload" as="image" href="media/hero-poster.jpg">
+  <link rel="preload" as="image" href="media/brand/pack-label.jpg" crossorigin="anonymous">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -47,20 +47,31 @@
   </header>
 
   <main id="top">
-    <!-- 1. HERO — video in scrub, titolo monumentale, iris che si chiude sul salamino -->
-    <section class="hero" id="hero" aria-label="Salamini Beretta">
-      <div class="hero__stage">
-        <div class="hero__media" data-depth="0">
-          <video class="bg-video" data-scrub data-src="media/hero.mp4" data-src-mobile="media/hero-mobile.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
-          <div class="hero__shade"></div>
+    <!-- 1. IL VIAGGIO — vaschetta 3D con l'etichetta originale → si separa e si apre → il salamino esce,
+         passa al video e vola fino allo spiedino della foto ufficiale (piano sequenza in tre clip) -->
+    <section class="viaggio" id="viaggio" aria-label="Salamini Beretta: dalla vaschetta alla tavola">
+      <div class="viaggio__stage">
+        <div class="viaggio__videos" aria-hidden="true">
+          <video class="bg-video" data-clip data-src="media/viaggio-1.mp4" data-src-mobile="media/viaggio-1-mobile.mp4" poster="media/viaggio-start.jpg" muted playsinline preload="auto"></video>
+          <video class="bg-video" data-clip data-src="media/viaggio-2.mp4" data-src-mobile="media/viaggio-2-mobile.mp4" muted playsinline preload="metadata"></video>
+          <video class="bg-video" data-clip data-src="media/viaggio-3.mp4" data-src-mobile="media/viaggio-3-mobile.mp4" muted playsinline preload="metadata"></video>
+          <picture class="viaggio__foto">
+            <source media="(max-width: 600px)" srcset="media/official/salamini-ufficiale-mobile.jpg">
+            <img src="media/official/salamini-ufficiale.jpg" alt="" loading="lazy" decoding="async">
+          </picture>
         </div>
-        <div class="hero__dust" data-depth="1" aria-hidden="true"></div>
-        <div class="hero__copy" data-depth="2">
+        <div class="viaggio__shade" aria-hidden="true"></div>
+        <div class="viaggio__intro">
           <p class="kicker"><span class="kicker__line"></span>Fratelli Beretta · dal 1812</p>
-          <h1 class="hero__title" aria-label="Salamini"><span class="hero__word">Salamini</span></h1>
-          <p class="hero__sub">Il salame, in piccolo.</p>
+          <h1 class="viaggio__title">Il salame,<br>in piccolo.</h1>
+          <p class="viaggio__hint"><i aria-hidden="true"></i>Scorri per aprire la vaschetta</p>
         </div>
-        <div class="hero__hint" aria-hidden="true"><span>Scorri</span><i></i></div>
+        <p class="viaggio__cap" data-r="0.11,0.25">Due vaschette da 42,5 g<br>nella stessa confezione.</p>
+        <p class="viaggio__cap" data-r="0.27,0.36">Salame senza budello.</p>
+        <p class="viaggio__cap" data-r="0.44,0.54">Fratelli Beretta,<br>dal 1812.</p>
+        <p class="viaggio__cap" data-r="0.80,0.92">Pomodorino, mozzarella, basilico.<br>E un Salamino in cima.</p>
+        <p class="viaggio__cap viaggio__cap--end" data-r="0.95,1.01">Salamini Classico, 85 g.</p>
+        <img class="webgl-fallback" src="media/official/salamini-ufficiale.jpg" alt="La confezione Salamini Classico accanto agli spiedini con pomodorino, mozzarella, basilico e salamino" loading="lazy" decoding="async">
       </div>
     </section>
 
@@ -77,7 +88,7 @@
         <div class="storia__tag" aria-hidden="true">
           <span>Barzanò</span><b></b><span>Trezzo sull'Adda</span>
         </div>
-        <img class="webgl-fallback" src="media/hero-poster.jpg" alt="Un salamino Beretta su ardesia, in luce calda" loading="lazy" decoding="async">
+        <img class="webgl-fallback" src="media/official/salamini-ufficiale.jpg" alt="Un salamino Beretta su ardesia, in luce calda" loading="lazy" decoding="async">
       </div>
     </section>
 

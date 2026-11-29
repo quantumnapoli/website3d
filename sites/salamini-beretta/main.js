@@ -1,5 +1,6 @@
 // Salamini Beretta — Grande in piccolo
-// Regia: hero video in scrub → salamino 3D (1812) → il taglio in fette → video macro della sezione →
+// Regia: vaschetta 3D con l'etichetta originale che si apre → il salamino passa al video e vola fino allo spiedino →
+// salamino 3D (1812) → il taglio in fette → video macro della sezione →
 // tre gusti → formati sul video dell'aperitivo → fuori dal frigo → finale.
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, createStage,
@@ -111,18 +112,26 @@ const lenis = smoothScroll();
 const hasGL = webglAvailable();
 if (!hasGL) noWebGLFallback();
 
-const heroVideo = $('.hero video');
-const S = { mode: 'none', storia: 0, taglio: 0, gusti: 0, finale: 0, hero: 0 };
+const firstClip = $('#viaggio video');
+const S = { mode: 'apertura', pack: 0, storia: 0, taglio: 0, gusti: 0, finale: 0 };
+// dove sta il salamino nel primo fotogramma del video (su 1920×1080): il salamino 3D si aggancia qui
+// avanzamento della sezione viaggio: vaschetta 3D, ingresso del video, tre clip, foto ufficiale
+const VG = { gl: 0.30, fade: 0.33, clips: [[0.33, 0.55], [0.55, 0.77], [0.77, 0.93]], foto: 0.93 };
+const HANDOFF = { cx: 960, cy: 540, len: 900, ang: -6 };
+// canvas acceso solo se almeno una scena 3D è a schermo
+const glVisible = new Set();
+let applyGL = () => {};
+const setGL = (key, on) => { const had = glVisible.has(key); on ? glVisible.add(key) : glVisible.delete(key); if (had !== on) applyGL(); };
 let stage = null;
 let world = null;
-let heroChars = [];
+
 
 if (hasGL) {
   try { world = buildWorld(); } catch (e) { console.warn('WebGL non disponibile', e); noWebGLFallback(); }
 }
 
-boot([mediaReady(reducedMotion ? null : heroVideo), world ? world.ready : null], { onReady: intro });
-setupHero();
+boot([mediaReady(reducedMotion ? null : firstClip), world ? world.ready : null], { onReady: intro });
+setupViaggio();
 setupStoria();
 setupTaglio();
 setupDentro();
@@ -227,13 +236,91 @@ function buildWorld() {
   });
   trio.visible = false;
 
+  // ---------------------------------------------------------------- vaschetta 3D con l'etichetta originale
+  // La confezione vera è doppia ("due vaschette da non vendersi separatamente"): l'etichetta raddrizzata dalla foto
+  // ufficiale si divide lungo la perforazione (48% della larghezza) e ogni vaschetta riceve la sua metà.
+  const pack = new THREE.Group(); scene.add(pack); pack.visible = false;
+  const PS = isMobile ? 0.78 : 1;
+  pack.scale.setScalar(PS);
+  const PW = 3.0, PH = PW * 956 / 1024, SPLIT = 0.48, DEPTH = 0.42, FS = isMobile ? 32 : 48;
+  const cupMat = new THREE.MeshStandardMaterial({ color: 0x14204a, roughness: 0.62, metalness: 0.05, side: THREE.DoubleSide });
+  const hidden = new THREE.MeshBasicMaterial({ visible: false });
+  const filmBack = new THREE.MeshStandardMaterial({ color: 0xc9d0da, roughness: 0.35, metalness: 0.4, side: THREE.BackSide, transparent: true });
+  const packSalMat = skinMat.clone();
+  const trays = [[0, SPLIT], [SPLIT, 1]].map(([u0, u1]) => {
+    const w = PW * (u1 - u0);
+    const g = new THREE.Group();
+    g.userData.home = PW * ((u0 + u1) / 2 - 0.5);
+    g.position.x = g.userData.home; pack.add(g);
+    // la vaschetta: scatola aperta sul lato della pellicola (la faccia +z non si disegna)
+    const cupGeo = new THREE.BoxGeometry(w - 0.12, PH - 0.12, DEPTH);
+    cupGeo.translate(0, 0, -DEPTH / 2 - 0.004);
+    g.add(new THREE.Mesh(cupGeo, [cupMat, cupMat, cupMat, cupMat, hidden, cupMat]));
+    // i salamini dentro, di traverso, uno sopra l'altro
+    const sal = [];
+    for (let j = 0; j < 4; j++) {
+      const m = new THREE.Mesh(fullGeo, packSalMat);
+      m.scale.setScalar(0.27); m.rotation.z = Math.PI / 2 + (j % 2 ? 0.06 : -0.05);
+      m.position.set((j % 2 ? 0.04 : -0.04), -PH / 2 + 0.42 + j * 0.62, -DEPTH / 2 - 0.02);
+      g.add(m); sal.push(m);
+    }
+    // la pellicola con l'etichetta: piano suddiviso in altezza per potersi arrotolare
+    const film = new THREE.PlaneGeometry(w, PH, 1, FS);
+    const base = film.attributes.position.array.slice();
+    // etichetta: un filo di emissione con la sua stessa immagine, così i colori restano quelli della foto
+    const front = new THREE.MeshStandardMaterial({ roughness: 0.32, metalness: 0.04, emissive: 0xffffff, emissiveIntensity: 0.42, transparent: true });
+    const back = filmBack.clone();
+    const fg = new THREE.Group(); g.add(fg);
+    fg.add(new THREE.Mesh(film, front)); fg.add(new THREE.Mesh(film, back));
+    g.userData = { ...g.userData, film, base, front, back, fg, u0, u1, sal, peel: -1 };
+    return g;
+  });
+  const labelReady = loadTexture('media/brand/pack-label.jpg').then((tex) => {
+    if (!tex) return;
+    tex.anisotropy = 8;
+    trays.forEach((g) => {
+      const t = tex.clone(); t.repeat.set(g.userData.u1 - g.userData.u0, 1); t.offset.set(g.userData.u0, 0); t.needsUpdate = true;
+      g.userData.front.map = t; g.userData.front.emissiveMap = t; g.userData.front.needsUpdate = true;
+    });
+  });
+  // la pellicola si arrotola dall'alto: oltre la cerniera i vertici girano su un cilindro di raggio R
+  const curl = (g, prog) => {
+    if (Math.abs(g.userData.peel - prog) < 1e-4) return;
+    g.userData.peel = prog;
+    const { film, base } = g.userData, a = film.attributes.position.array, R = 0.2;
+    const yh = -PH / 2 + prog * PH * 0.92; // la cerniera sale dal bordo basso
+    for (let i = 0; i < a.length; i += 3) {
+      const y0 = base[i + 1];
+      if (y0 >= yh) { a[i + 1] = y0; a[i + 2] = 0; continue; }
+      const d = yh - y0, th = d / R;
+      if (th <= Math.PI) { a[i + 1] = yh - R * Math.sin(th); a[i + 2] = R * (1 - Math.cos(th)); } else { a[i + 1] = yh + (d - Math.PI * R); a[i + 2] = 2 * R; }
+    }
+    film.attributes.position.needsUpdate = true; film.computeVertexNormals();
+  };
+  // il salamino che esce dalla vaschetta destra e si aggancia al primo fotogramma del video
+  const heroSal = new THREE.Mesh(fullGeo, packSalMat); heroSal.visible = false; scene.add(heroSal);
+  const slot = trays[1].userData.sal[1];
+  const plateReady = loadTexture('media/viaggio-plate.jpg').then((t) => {
+    if (!t) { backMat.uniforms.uPlateMix.value = 0; return; }
+    backMat.uniforms.uPlate.value = t; backMat.uniforms.uPlateAspect.value = t.image.width / t.image.height;
+  });
+
   // fondale: gradiente radiale agganciato alla camera (profondità, colore pieno per gusto)
   const backMat = new THREE.ShaderMaterial({
-    uniforms: { uCenter: { value: new THREE.Color('#163a86') }, uEdge: { value: new THREE.Color('#040d26') }, uAspect: { value: innerWidth / innerHeight } },
+    uniforms: {
+      uCenter: { value: new THREE.Color('#163a86') }, uEdge: { value: new THREE.Color('#040d26') }, uAspect: { value: innerWidth / innerHeight },
+      uPlate: { value: null }, uPlateMix: { value: 1 }, uPlateAspect: { value: 16 / 9 },
+    },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `uniform vec3 uCenter; uniform vec3 uEdge; uniform float uAspect; varying vec2 vUv;
+    fragmentShader: `uniform vec3 uCenter; uniform vec3 uEdge; uniform float uAspect; uniform sampler2D uPlate; uniform float uPlateMix; uniform float uPlateAspect; varying vec2 vUv;
       void main(){ vec2 p = (vUv - .5) * vec2(uAspect, 1.); float d = length(p - vec2(.08,.02));
         vec3 c = mix(uCenter, uEdge, smoothstep(.05, .95, d));
+        if (uPlateMix > .001) {
+          // stesso ritaglio "cover" del video, così il fondale coincide con il primo fotogramma
+          vec2 sc = uAspect > uPlateAspect ? vec2(1., uPlateAspect / uAspect) : vec2(uAspect / uPlateAspect, 1.);
+          vec3 pl = texture2D(uPlate, (vUv - .5) * sc + .5).rgb;
+          c = mix(c, pl, uPlateMix);
+        }
         gl_FragColor = vec4(c, 1.); }`,
     depthWrite: false, toneMapped: false,
   });
@@ -309,8 +396,9 @@ function buildWorld() {
     pg.attributes.aTarget.needsUpdate = true;
     // texture fotografiche generate (se presenti): sostituiscono quelle procedurali
     return Promise.all([
-      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(1, 2); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
+      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(1, 2); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; packSalMat.map = t; packSalMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
       loadTexture('media/tex-section.jpg').then((t) => { if (t) { secMat.map = t; secMat.needsUpdate = true; } }),
+      labelReady, plateReady,
     ]);
   });
 
@@ -346,9 +434,57 @@ function buildWorld() {
     let camT = [0, 0.6, 9], lookT = [0, 0, 0];
     let morph = 0, pSize = 26, pRise = 0.05, pSoft = 0, colA = '#f0cf86', colB = '#3a1d14', alpha = 0.85;
     let keyAng = 0;
-    root.visible = mode !== 'gusti'; trio.visible = mode === 'gusti';
+    root.visible = mode !== 'gusti' && mode !== 'apertura'; trio.visible = mode === 'gusti';
+    pack.visible = mode === 'apertura'; heroSal.visible = false;
+    let plate = 0;
 
-    if (mode === 'storia') {
+    if (mode === 'apertura') {
+      // 0–0.3 la vaschetta respira · 0.12–0.32 le due vaschette si separano · 0.34–0.66 la pellicola si apre ·
+      // 0.6–1 un salamino esce e va a sovrapporsi a quello del primo fotogramma del video
+      const pp = S.pack;
+      const split = smooth(0.12, 0.32, pp), peelR = smooth(0.3, 0.5, pp), peelL = smooth(0.36, 0.56, pp);
+      const rise = smooth(0.6, 0.97, pp), away = smooth(0.66, 0.95, pp), calm = 1 - smooth(0.55, 0.9, pp);
+      plate = 1; alpha = 0.35 * calm; pSize = 18;
+      mixPal(pal.night, pal.night, 0); // fondale di riserva se il plate del video non c'è
+      const fly = smooth(0.5, 0.64, pp);
+      trays.forEach((g, i) => {
+        const f = i ? fly : smooth(0.56, 0.7, pp);
+        g.userData.fg.position.set(0, f * PH * 1.6, f * 1.2); g.userData.fg.rotation.x = -f * 0.9;
+        g.userData.front.opacity = g.userData.back.opacity = 1 - smooth(0.6, 1, f);
+      });
+      const shiftX = isMobile ? 0 : 0.95 * (1 - smooth(0.06, 0.3, pp));
+      pack.position.set(shiftX, -away * 4.6, -away * 1.2);
+      pack.rotation.set(-0.1 - 0.18 * smooth(0.3, 0.6, pp) + ptr.sy * 0.08 * calm, ptr.sx * 0.16 * calm + Math.sin(t * 0.6) * 0.04 * calm, Math.sin(t * 0.4) * 0.015 * calm);
+      trays[0].position.x = trays[0].userData.home - split * 0.42; trays[0].rotation.y = split * 0.34; trays[0].rotation.z = split * 0.03;
+      trays[1].position.x = trays[1].userData.home + split * 0.42; trays[1].rotation.y = -split * 0.34; trays[1].rotation.z = -split * 0.03;
+      curl(trays[0], peelL); curl(trays[1], peelR);
+      // camera ferma e frontale: alla fine la posa del salamino deve coincidere con il video
+      const camZ = isMobile ? 12 : 8.5;
+      camPos.set(ptr.sx * 0.35 * calm, ptr.sy * 0.22 * calm, camZ); camLook.set(0, 0, 0);
+      camera.position.copy(camPos); camera.lookAt(camLook);
+      slot.visible = rise < 0.002;
+      if (rise >= 0.002) {
+        heroSal.visible = true;
+        pack.updateMatrixWorld(true);
+        slot.getWorldPosition(vA); slot.getWorldQuaternion(qA);
+        const s0 = 0.27 * PS;
+        // posa finale: dal centro e dalla lunghezza del salamino nel fotogramma 1920×1080 con ritaglio "cover"
+        const vw = innerWidth, vh = innerHeight, sc = Math.max(vw / 1920, vh / 1080);
+        const px = vw / 2 + (HANDOFF.cx - 960) * sc, py = vh / 2 + (HANDOFF.cy - 540) * sc, lpx = HANDOFF.len * sc;
+        const tanH = Math.tan((camera.fov * Math.PI) / 360), D = 5;
+        const s1 = (lpx / vh) * 2 * D * tanH / L;
+        vB.set((px / vw * 2 - 1) * D * tanH * camera.aspect, (1 - py / vh * 2) * D * tanH, camZ - D);
+        // un arco: il salamino sale, si gira verso la camera e plana nella posa del video
+        const e = rise * rise * (3 - 2 * rise);
+        heroSal.position.lerpVectors(vA, vB, e); heroSal.position.y += Math.sin(e * Math.PI) * 0.9;
+        qB.setFromEuler(new THREE.Euler(0, 0, Math.PI / 2 - (HANDOFF.ang * Math.PI) / 180));
+        tmpQ.setFromAxisAngle(look.set(1, 0, 0), Math.sin(e * Math.PI) * 1.2); qB.premultiply(tmpQ);
+        heroSal.quaternion.slerpQuaternions(qA, qB, e);
+        heroSal.scale.setScalar(lerp(s0, s1, e));
+      }
+      keyAng = 2.2;
+    } else if (mode === 'storia') {
+
       const p = S.storia;
       const ang = lerp(-0.75, 0.55, p);
       const rad = isMobile ? 13 : 9;
@@ -387,6 +523,7 @@ function buildWorld() {
     }
     if (mode !== 'gusti') key.color.copy(keyWarm);
     backMat.uniforms.uCenter.value.lerp(colC, k); backMat.uniforms.uEdge.value.lerp(colE, k);
+    if (backMat.uniforms.uPlate.value) backMat.uniforms.uPlateMix.value = plate; // netto: niente sfumature lente sul fondale
     pMat.uniforms.uMorph.value += (morph - pMat.uniforms.uMorph.value) * k;
     pMat.uniforms.uSize.value += (pSize - pMat.uniforms.uSize.value) * k;
     pMat.uniforms.uRise.value += (pRise - pMat.uniforms.uRise.value) * k;
@@ -420,9 +557,11 @@ function buildWorld() {
     glint.position.set(1.4 + ptr.sx * 2.2, 1 + ptr.sy * 1.6, 2.6);
 
     // camera con inerzia + parallax del puntatore
-    camPos.lerp(vA.set(camT[0] + ptr.sx * 0.45, camT[1] + ptr.sy * 0.3, camT[2]), k);
-    camLook.lerp(vB.set(...lookT), k);
-    camera.position.copy(camPos); camera.lookAt(camLook);
+    if (mode !== 'apertura') {
+      camPos.lerp(vA.set(camT[0] + ptr.sx * 0.45, camT[1] + ptr.sy * 0.3, camT[2]), k);
+      camLook.lerp(vB.set(...lookT), k);
+      camera.position.copy(camPos); camera.lookAt(camLook);
+    }
   });
 
   return { ready, renderer };
@@ -432,8 +571,8 @@ function buildWorld() {
 function setupScene3DTriggers() {
   if (!stage) return;
   const canvas = $('#gl');
-  const visible = new Set();
-  const apply = () => {
+  const visible = glVisible;
+  const apply = applyGL = () => {
     const on = visible.size > 0;
     stage.setActive(on);
     canvas.style.visibility = on ? 'visible' : 'hidden';
@@ -449,35 +588,71 @@ function setupScene3DTriggers() {
   apply();
 }
 
-/* ------------------------------------------------------------------ 1. hero */
-function setupHero() {
-  const word = $('.hero__word');
-  const txt = word.textContent; word.textContent = '';
-  heroChars = [...txt].map((ch) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; s.setAttribute('aria-hidden', 'true'); word.appendChild(s); return s; });
-  gsap.set(heroChars, { yPercent: 105, opacity: 0 });
-  gsap.set(['.hero__sub', '.kicker'], { opacity: 0, y: 20 });
-  gsap.set('.kicker__line', { scaleX: 0 });
+/* ------------------------------------------------------------------ 1. il viaggio */
+// Una sola sezione lunga con uno stage fisso. Avanzamento p (0–1):
+// 0–0.30 vaschetta 3D · 0.30–0.33 il video entra sopra il salamino 3D · 0.33–0.93 tre clip in fila (piano sequenza)
+// · 0.93–1 la foto ufficiale prende il posto dell'ultimo fotogramma.
+function setupViaggio() {
+  const sec = $('#viaggio');
+  const clips = $$('.viaggio__videos video', sec);
+  const foto = $('.viaggio__foto', sec);
+  const caps = $$('.viaggio__cap', sec).map((el) => ({ el, r: el.dataset.r.split(',').map(Number) }));
+  const intro = $('.viaggio__intro', sec);
+  const st = { p: 0, vis: true, cur: 0, target: 0, idx: 0 };
+  clips.forEach((v) => { if (!reducedMotion) v.src = (isMobile && v.dataset.srcMobile) ? v.dataset.srcMobile : v.dataset.src; v.pause(); });
 
-  scrubIn(heroVideo, '.hero', { from: 0, to: 0.86 });
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: true } });
-  const mid = (heroChars.length - 1) / 2;
-  tl.to('.hero__media', { scale: 1.1, duration: 1 }, 0)
-    .to('.hero__dust', { yPercent: -18, duration: 1 }, 0)
-    .to('.hero__copy', { yPercent: -60, duration: 0.6 }, 0)
-    .to(heroChars, { x: (i) => (i - mid) * (innerWidth * 0.035), y: (i) => -Math.abs(i - mid) * 18, duration: 0.5 }, 0.05)
-    .to(['.hero__sub', '.kicker', '.hero__hint'], { autoAlpha: 0, duration: 0.15 }, 0.05)
-    .to(heroChars, { autoAlpha: 0, stagger: { each: 0.02, from: 'edges' }, duration: 0.12 }, 0.4)
-    // iris: il video si chiude in un cerchio sul salamino e lascia il blu notte
-    .fromTo('.hero__media', { clipPath: 'circle(80% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 52%)', duration: 0.2 }, 0.8);
+  const update = () => {
+    const p = st.p;
+    S.pack = clamp01(p / VG.gl);
+    const gl = st.vis && p < VG.fade + 0.004;
+    setGL('viaggio', gl);
+    if (gl) S.mode = 'apertura';
+    // quale clip è attiva e a che punto
+    let idx = 0, local = 0;
+    if (p >= VG.clips[2][0]) { idx = 2; local = (p - VG.clips[2][0]) / (VG.clips[2][1] - VG.clips[2][0]); }
+    else if (p >= VG.clips[1][0]) { idx = 1; local = (p - VG.clips[1][0]) / (VG.clips[1][1] - VG.clips[1][0]); }
+    else if (p >= VG.clips[0][0]) { idx = 0; local = (p - VG.clips[0][0]) / (VG.clips[0][1] - VG.clips[0][0]); }
+    st.idx = idx; st.target = clamp01(local);
+    // il primo video compare sopra il salamino 3D (stesso fotogramma), poi le clip si passano il testimone
+    const inV = smooth(VG.gl, VG.fade, p);
+    clips.forEach((v, i) => { v.style.opacity = i === idx ? (i === 0 ? inV : 1) : 0; });
+    foto.style.opacity = smooth(VG.foto, VG.foto + 0.04, p);
+    intro.style.opacity = 1 - smooth(0.02, 0.08, p);
+    intro.style.transform = `translateY(${-smooth(0.02, 0.08, p) * 30}px)`;
+    caps.forEach(({ el, r: [a, b] }) => {
+      const o = smooth(a, a + 0.02, p) * (1 - smooth(b - 0.02, b, p));
+      el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * 24}px)`;
+    });
+  };
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { st.p = s.progress; update(); } });
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => { st.vis = s.isActive; update(); } });
+  // le clip successive si caricano quando il viaggio è iniziato
+  ScrollTrigger.create({ trigger: sec, start: 'top -40%', once: true, onEnter: () => clips.slice(1).forEach((v) => { v.preload = 'auto'; v.load(); }) });
+  update();
+
+  if (reducedMotion) return;
+  // un solo video in seek alla volta, al massimo un seek per frame e mai mentre sta già cercando
+  gsap.ticker.add(() => {
+    if (!st.vis || st.p < VG.gl) return;
+    const v = clips[st.idx];
+    if (!v || !v.duration || v.seeking || v.readyState < 2) return;
+    st.cur += (st.target - st.cur) * 0.4;
+    if (Math.abs(st.cur - st.target) < 0.002) st.cur = st.target;
+    const t = st.cur * (v.duration - 0.06);
+    if (Math.abs(v.currentTime - t) > 1 / 40) v.currentTime = t;
+  });
+  // al cambio di clip il cursore riparte dal punto giusto, senza rincorse
+  let lastIdx = 0;
+  gsap.ticker.add(() => { if (st.idx !== lastIdx) { st.cur = st.target; lastIdx = st.idx; } });
 }
 
 function intro() {
   const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  tl.to('.kicker__line', { scaleX: 1, duration: 1.2 }, 0.1)
-    .to('.kicker', { opacity: 1, y: 0, duration: 1 }, 0.2)
-    .to(heroChars, { yPercent: 0, opacity: 1, duration: 1.4, stagger: 0.06 }, 0.25)
-    .to('.hero__sub', { opacity: 1, y: 0, duration: 1.1 }, 0.9);
-  if (heroVideo && !reducedMotion) heroVideo.currentTime = 0.001;
+  tl.from('.viaggio__intro .kicker__line', { scaleX: 0, duration: 1.2 }, 0.1)
+    .from('.viaggio__intro .kicker', { opacity: 0, y: 20, duration: 1 }, 0.2)
+    .from('.viaggio__title', { opacity: 0, yPercent: 30, duration: 1.3 }, 0.3)
+    .from('.viaggio__hint', { opacity: 0, y: 16, duration: 1 }, 0.8);
+  if (firstClip && !reducedMotion) firstClip.currentTime = 0.001;
 }
 
 /* ------------------------------------------------------------------ 2. storia */
