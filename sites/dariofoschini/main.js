@@ -432,7 +432,7 @@
   const runIntro = () => { if (!introDone) { introDone = true; playIntro(); } };
 
   // prima della scelta: il cerchio respira piano
-  const idle = gsap.timeline({ repeat: -1, yoyo: true }).to('.loader__fill', { scale: .3, duration: 2.2, ease: 'sine.inOut' });
+  const idle = gsap.timeline({ repeat: -1, yoyo: true }).to('.loader__fill', { scale: .56, duration: 2.4, ease: 'sine.inOut' });
   const cnt = { v: 0 };
   const showCount = () => { countEl.textContent = String(Math.round(cnt.v)).padStart(3, '0'); };
   // cambio parola: quella vecchia sale e sparisce, la nuova arriva dal basso
@@ -461,12 +461,12 @@
       .to(['.loader__phase', '.loader__skip'], { autoAlpha: 1, duration: .5 }, .3);
     // 1. Inspira
     word(main, 'Inspira', '1 / 2', t1 - .3);
-    main.to('.loader__fill', { scale: .62, duration: IN, ease: 'sine.inOut' }, t1)
+    main.to('.loader__fill', { scale: .94, duration: IN, ease: 'sine.inOut' }, t1)
       .to('.loader__ring', { scale: 1.06, duration: IN, ease: 'sine.inOut' }, t1)
       .to(cnt, { v: 34, duration: IN, ease: 'none', onUpdate: showCount }, t1);
     // 2. Espira
     word(main, 'Espira', null, t2 - .3);
-    main.to('.loader__fill', { scale: .2, duration: OUT, ease: 'sine.inOut' }, t2)
+    main.to('.loader__fill', { scale: .45, duration: OUT, ease: 'sine.inOut' }, t2)
       .to('.loader__ring', { scale: .94, duration: OUT, ease: 'sine.inOut' }, t2)
       .to(cnt, { v: 67, duration: OUT, ease: 'none', onUpdate: showCount }, t2);
     // 3. Inspira: il cerchio riempie lo schermo (aspetta che font e ritratto siano pronti)
