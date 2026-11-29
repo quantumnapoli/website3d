@@ -415,6 +415,7 @@ em { font-style: italic; }
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 44px 28px; margin-top: 34px !important; }
 .card { display: flex; flex-direction: column; }
+.card[hidden] { display: none; }
 .card-media { position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center; }
 .card-media .blob { position: absolute; inset: 6% 4%; border-radius: var(--r-leaf); background: var(--tone); transition: border-radius 1.2s var(--ease), transform 1.2s var(--ease); }
 .card:hover .blob { border-radius: 54% 46% 42% 58% / 46% 56% 44% 54%; transform: rotate(-3deg) scale(1.03); }

@@ -1,12 +1,10 @@
 'use client';
 import { useRef } from 'react';
-import { useAfterLoad } from '@/lib/useAfterLoad';
 import { useGsap, gsap } from '@/lib/useGsap';
 import { SHOP, WHATSAPP } from '@/lib/data';
 
 export default function Uscita() {
   const root = useRef<HTMLElement>(null);
-  const ready = useAfterLoad();
   useGsap(root, ({ reduce }, el) => {
     if (reduce) return;
     const q = gsap.utils.selector(el);
@@ -23,7 +21,7 @@ export default function Uscita() {
       <div className="inner">
         <p className="eyebrow">Sala VIII · Uscita</p>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="logo" src={ready ? '/media/logo-opera.png' : undefined} alt="Caffè OPERA" width={330} height={126} loading="lazy" decoding="async" />
+        <img className="logo" src="/media/logo-opera.png" alt="Caffè OPERA" width={330} height={126} loading="lazy" decoding="async" />
         <h2 id="h-uscita" className="display">Più di un caffè, <em>un’opera d’arte.</em></h2>
         <p>La visita finisce qui; il caffè continua a casa, in ufficio, al bar. Le opere esposte sono acquistabili sullo shop ufficiale di Caffè OPERA.</p>
         <div className="ctas">

@@ -26,6 +26,10 @@ export function Hero() {
 
   useEffect(() => {
     initMotion();
+    // i pin sono creati dall'alto in basso e tutte le immagini hanno dimensioni esplicite: il refresh automatico al
+    // "load" (che arriva tardi, dopo i fotogrammi) è superfluo e costoso; resta su resize/visibilità
+    ScrollTrigger.config({ autoRefreshEvents: 'visibilitychange,DOMContentLoaded,resize' });
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => ScrollTrigger.refresh());
     const el = root.current!;
     const reduce = prefersReducedMotion();
 

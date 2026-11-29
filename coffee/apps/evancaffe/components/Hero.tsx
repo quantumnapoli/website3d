@@ -86,7 +86,7 @@ export default function Hero() {
           scrollTrigger: {
             trigger: el,
             start: 'top top',
-            end: mobile ? '+=380%' : '+=360%',
+            end: mobile ? '+=440%' : '+=420%',
             pin: true,
             scrub: 0.35,
             anticipatePin: 1,

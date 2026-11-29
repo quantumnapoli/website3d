@@ -90,13 +90,13 @@
     ]
   },
   "caffeaco": {
-    "place": "Ovada",
-    "idea": "Un viaggio narrativo dal porto di Genova alla tazzina.",
-    "direction": "Documentario marittimo · diario di bordo",
+    "place": "Ovada (AL) · dal 1983, con radici a Genova",
+    "idea": "Dal porto di Genova dove un bambino scoprì la torrefazione fino alla tazzina: un viaggio in sei tappe che cita il racconto ufficiale.",
+    "direction": "Diario di bordo · linea di rotta · nebbia marina che si scalda",
     "tone": [
-      "#1e2b35",
-      "#c8a876",
-      "#eef0ee"
+      "#0f1a21",
+      "#e39a48",
+      "#ece5d6"
     ]
   }
 }

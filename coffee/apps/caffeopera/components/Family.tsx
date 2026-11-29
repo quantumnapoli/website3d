@@ -38,7 +38,7 @@ export default function Family() {
 
         <figure className="spots-wrap" style={{ margin: 0 }}>
           <div className="spots" role="img" aria-label="Griglia di 270 punti colorati: 80 neri Leonardo, 80 bordeaux Raffaello, 50 azzurri Michelangelo, 30 verdi Donatello, 30 magenta Monorigine India">
-            {SPOT_NODES}
+            {ready ? SPOT_NODES : null}
           </div>
           <figcaption className="label">
             <b>Opera Family Box, 270</b>
@@ -51,7 +51,7 @@ export default function Family() {
 
         <figure className="photo" style={{ margin: 0 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={ready ? '/media/familybox.webp' : undefined} alt="Scatola Caffè OPERA con le cialde delle cinque miscele allineate davanti" width={1100} height={1066} loading="lazy" decoding="async" />
+          <img src="/media/familybox.webp" alt="Scatola Caffè OPERA con le cialde delle cinque miscele allineate davanti" width={1100} height={1066} loading="lazy" decoding="async" />
           <figcaption className="label">
             <b>L’oggetto</b>
             Opera Family Box · fotografia di prodotto ufficiale

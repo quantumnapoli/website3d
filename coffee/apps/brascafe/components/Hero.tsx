@@ -30,7 +30,8 @@ export default function Hero() {
     const q = gsap.utils.selector(el);
     const mm = gsap.matchMedia();
 
-    mm.add(
+    // il pin si costruisce in un task separato dopo l'idratazione (meno blocco del main thread all'avvio)
+    const build = () => mm.add(
       { motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)', small: '(max-width: 767px)' },
       (ctx) => {
         const { reduce, small } = ctx.conditions as { reduce: boolean; small: boolean };
@@ -74,7 +75,10 @@ export default function Hero() {
         return () => st.kill();
       },
     );
-    return () => mm.revert();
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    const run = () => { build(); ScrollTrigger.refresh(); }; // i pochi trigger già creati ricalcolano la posizione col pin
+    const id = w.requestIdleCallback ? w.requestIdleCallback(run, { timeout: 300 }) : window.setTimeout(run, 30);
+    return () => { if (w.cancelIdleCallback) w.cancelIdleCallback(id); else window.clearTimeout(id); mm.revert(); };
   }, []);
 
   return (

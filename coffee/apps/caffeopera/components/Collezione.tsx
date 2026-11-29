@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useAfterLoad } from '@/lib/useAfterLoad';
 import { useGsap, gsap, ScrollTrigger, reveal } from '@/lib/useGsap';
 import { GROUPS, ITEMS, SYSTEMS, SHOP, type Item } from '@/lib/data';
 
@@ -9,7 +8,6 @@ export default function Collezione() {
   const grid = useRef<HTMLUListElement>(null);
   const [g, setG] = useState<Item['group'] | 'all'>('all');
   const first = useRef(true);
-  const ready = useAfterLoad();
   const list = g === 'all' ? ITEMS : ITEMS.filter((i) => i.group === g);
 
   useGsap(root, ({ reduce }, el) => {
@@ -67,7 +65,7 @@ export default function Collezione() {
             <li className="work-card" key={it.inv}>
               <a className="pic" href={it.href} target="_blank" rel="noopener" tabIndex={-1} aria-hidden="true">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={ready ? it.img : undefined} alt="" width={640} height={800} loading="lazy" decoding="async" />
+                <img src={it.img} alt="" width={640} height={800} loading="lazy" decoding="async" />
               </a>
               <div className="label">
                 <span className="inv">Inv. {it.inv} · {it.technique}</span>

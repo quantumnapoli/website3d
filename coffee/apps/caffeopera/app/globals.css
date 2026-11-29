@@ -440,7 +440,7 @@ main section, main [data-room] { position: relative; }
 .family .grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; row-gap: 8vh; align-items: center; }
 .family .panel { grid-column: 1 / span 5; }
 .family .spots-wrap { grid-column: 7 / span 6; grid-row: span 2; }
-.spots { display: grid; grid-template-columns: repeat(18, 1fr); gap: 5px; padding: 6%; background: #fbfaf7; box-shadow: 0 1px 0 var(--line), 0 40px 70px -50px rgba(0, 0, 0, 0.5); }
+.spots { display: grid; grid-template-columns: repeat(18, 1fr); align-content: start; aspect-ratio: 1.17; gap: 5px; padding: 6%; background: #fbfaf7; box-shadow: 0 1px 0 var(--line), 0 40px 70px -50px rgba(0, 0, 0, 0.5); }
 .spots i { aspect-ratio: 1; border-radius: 50%; background: var(--c); }
 .family .spots-wrap .label { margin-top: 16px; max-width: none; }
 .family .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; font-size: 12px; color: var(--ink-2); }

@@ -120,7 +120,8 @@
       "netlify": "caffeaco-coffee-concept",
       "url": "https://caffeaco-coffee-concept.netlify.app",
       "siteId": "e2e72901-1541-42c4-85b1-16be58f37474",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c1a2ee2d8d9ee8831fa9d)"
     }
   ]
 }

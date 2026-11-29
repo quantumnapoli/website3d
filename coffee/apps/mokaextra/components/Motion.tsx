@@ -37,23 +37,6 @@ export function Motion() {
     const idle = (fn: () => void, ms: number) => ('requestIdleCallback' in window ? window.requestIdleCallback(fn, { timeout: ms }) : setTimeout(fn, ms / 3));
     let alive = true;
 
-    // subito: il pin del rituale (i pin vanno creati dall'alto in basso, refreshPriority li ordina)
-    mm.add(Q, (c) => {
-      const { ok, desk } = c.conditions as { ok: boolean; desk: boolean };
-      const acts = gsap.utils.toArray<HTMLElement>('.act');
-      if (ok && desk && acts.length === 3) {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: '.rituale-stage', start: 'top top', end: '+=200%', pin: true, scrub: 1, anticipatePin: 1, refreshPriority: 2 } });
-        tl.fromTo(acts[1], { y: 0, yPercent: 100 }, { y: 0, yPercent: 0, ease: 'sine.inOut' }, 0)
-          .to(acts[0].querySelector('.act-inner'), { yPercent: -18, opacity: 0.25, ease: 'sine.inOut' }, 0)
-          .fromTo(acts[2], { y: 0, yPercent: 100 }, { y: 0, yPercent: 0, ease: 'sine.inOut' }, 1)
-          .to(acts[1].querySelector('.act-inner'), { yPercent: -18, opacity: 0.25, ease: 'sine.inOut' }, 1);
-      }
-    });
-    ScrollTrigger.sort();
-    // se il load è già avvenuto (cache), ricalcola una volta; altrimenti basta il refresh automatico di ScrollTrigger al load
-    if (document.readyState === 'complete') ScrollTrigger.refresh();
-
-    // a riposo, in piccoli blocchi: la regia sotto la piega (nessun pin)
     // rivelazioni "una tantum" con IntersectionObserver: fuori dal refresh di ScrollTrigger (meno layout forzati)
     const ios: IntersectionObserver[] = [];
     const reveal = (els: Element[], play: (el: HTMLElement) => void, margin = '0px 0px -14% 0px') => {
@@ -116,9 +99,9 @@ export function Motion() {
       idle(() => run(i + 1), 400);
     };
     const start = () => idle(() => run(0), 700);
-    if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+    start();
     ready.current = true;
-    return () => { alive = false; ios.forEach((io) => io.disconnect()); mm.revert(); window.removeEventListener('load', start); };
+    return () => { alive = false; ios.forEach((io) => io.disconnect()); mm.revert(); };
   }, []);
 
   return (
