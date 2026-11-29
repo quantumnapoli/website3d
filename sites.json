@@ -193,6 +193,23 @@
         "fg": "#fef8ee",
         "accent": "#cc9955"
       }
+    },
+    {
+      "slug": "artigian",
+      "name": "Artigian",
+      "sector": "food",
+      "official": "https://www.artigiansurgelati.it/",
+      "netlify": "artigian-art-of-taste",
+      "siteId": "39597a92-f93c-4735-9737-e95d5cf6f071",
+      "url": "https://artigian-art-of-taste.netlify.app",
+      "status": "live",
+      "category": "Gastronomia artigianale surgelata · Trentola Ducenta (CE)",
+      "concept": "The Art of Taste — from frozen to extraordinary",
+      "colors": {
+        "bg": "#0f0e0c",
+        "fg": "#f3ede3",
+        "accent": "#e2131b"
+      }
     }
   ]
 }

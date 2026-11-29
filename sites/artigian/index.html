@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="it" data-root="" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Artigian — The Art of Taste · Gastronomia artigianale surgelata</title>
+<meta name="description" content="Rosticceria, rusticheria, frittelleria e gastronomia artigianale surgelata dal 1997: 57 specialità per bar, pub, gastronomie e self-service.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://artigian-art-of-taste.netlify.app/">
+<meta name="theme-color" content="#0f0e0c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Artigian — Gastronomia Artigianale">
+<meta property="og:title" content="Artigian — The Art of Taste · Gastronomia artigianale surgelata">
+<meta property="og:description" content="Rosticceria, rusticheria, frittelleria e gastronomia artigianale surgelata dal 1997: 57 specialità per bar, pub, gastronomie e self-service.">
+<meta property="og:url" content="https://artigian-art-of-taste.netlify.app/">
+<meta property="og:image" content="https://artigian-art-of-taste.netlify.app/media/scene/collection.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="media/brand/favicon.png">
+<link rel="preload" href="assets/fonts/big-shoulders-display-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/pt-sans-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="media/scene/hero-start.webp" imagesrcset="media/scene/hero-start-m.webp 960w, media/scene/hero-start.webp 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="_shared/vendor/gsap.min.js" defer></script>
+<script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+<script src="_shared/vendor/lenis.min.js" defer></script>
+<script type="module" src="assets/js/common.js"></script>
+<script type="module" src="assets/js/home.js"></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Artigian — Gastronomia Artigianale","legalName":"Gelartigian S.a.s.","url":"https://artigian-art-of-taste.netlify.app","logo":"https://artigian-art-of-taste.netlify.app/media/brand/artigian-mark.png","foundingDate":"1997","founders":[{"@type":"Person","name":"Marco Caragallo"},{"@type":"Person","name":"Annamaria Curcio"}],"email":"info@gelartigian.it","telephone":"+39 081 8142870","sameAs":["https://www.facebook.com/artigian.festa","https://www.artigiansurgelati.it/"],"address":{"@type":"PostalAddress","streetAddress":"Via Larga – Area P.I.P.","postalCode":"81038","addressLocality":"Trentola Ducenta","addressRegion":"CE","addressCountry":"IT"}}</script>
+</head>
+<body class="page-home" data-no-webgl>
+<a class="skip" href="#main">Vai al contenuto</a>
+<div class="curtain" aria-hidden="true"><img src="media/brand/artigian-mark-256.png" alt="" width="72" height="72"></div>
+<header class="nav" data-nav>
+  <a class="nav__brand" href="" aria-label="Artigian, torna alla home"><img src="media/brand/artigian-mark-256.png" width="46" height="46" alt="Artigian"></a>
+  <nav class="nav__links" aria-label="Principale"><a href="catalogo/">Catalogo</a><a href="azienda/">Azienda</a><a href="professionisti/">Professionisti</a><a href="contatti/">Contatti</a></nav>
+  <button class="nav__quote" type="button" data-quote-open aria-haspopup="dialog" aria-controls="drawer"><span>Richiesta</span><b data-quote-count>0</b></button>
+  <button class="nav__burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
+</header>
+<div class="menu" id="menu" data-menu hidden>
+  <nav aria-label="Menu mobile"><a href=""><small>01</small>Home</a><a href="catalogo/"><small>02</small>Catalogo</a><a href="azienda/"><small>03</small>Azienda</a><a href="professionisti/"><small>04</small>Professionisti</a><a href="contatti/"><small>05</small>Contatti</a></nav>
+  <div class="menu__foot"><a href="tel:+390818142870">081 8142870</a><a href="mailto:info@gelartigian.it">info@gelartigian.it</a></div>
+</div>
+<main id="main">
+
+<section class="hero" id="top" data-hero data-seq-d="177" data-seq-m="118" data-seq-ext="webp">
+  <div class="hero__stage">
+    <img class="hero__poster" src="media/scene/hero-start.webp" srcset="media/scene/hero-start-m.webp 960w, media/scene/hero-start.webp 1920w" sizes="100vw" width="1920" height="1086" alt="" fetchpriority="high" decoding="async" >
+    <canvas class="hero__canvas" data-seq-canvas aria-hidden="true"></canvas>
+    <canvas class="crumbs" data-crumbs aria-hidden="true"></canvas>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="hero__copy" data-hero-copy>
+      <p class="eyebrow" data-hero-eyebrow>Artigian · Gastronomia artigianale surgelata</p>
+      <h1 class="hero__title" aria-label="The Art of Taste"><span class="hero__line" aria-hidden="true"><span>The</span><span>Art</span></span><span class="hero__line" aria-hidden="true"><span>of</span><span>Taste</span></span></h1>
+      <p class="hero__sub" data-hero-sub>Il gusto della tradizione, protagonista di ogni esperienza.</p>
+      <div class="hero__cta" data-hero-cta><a class="btn btn--red" href="catalogo/" data-magnetic>Esplora il catalogo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--ghost" href="professionisti/">Per i professionisti</a></div>
+    </div>
+    <div class="hero__note" data-hero-note aria-hidden="true">
+      <span class="hero__note-k">Frame 03 · The break</span>
+      <strong>Crocchè napoletano</strong>
+      <span>con mozzarella e salumi · formati grande, medio, mignon</span>
+      <span class="hero__note-prep"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg>170°C · <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>17-22 min</span>
+    </div>
+    <div class="hero__end" data-hero-end aria-hidden="true"><p class="eyebrow">Frame 06 · The collection</p><p class="hero__end-title">57 specialità.<br>Cinque linee.</p></div>
+    <div class="scroll-cue" data-scroll-cue><i></i>Scorri</div>
+    <div class="hero__progress" aria-hidden="true"><i data-hero-progress></i></div>
+  </div>
+</section>
+
+<section class="crunch" id="crunch" data-crunch aria-labelledby="crunch-title">
+  <div class="crunch__stage">
+    <div class="crunch__frame" data-crunch-frame>
+      <img class="crunch__poster" src="media/scene/crunch-macro.webp" srcset="media/scene/crunch-macro-m.webp 960w, media/scene/crunch-macro.webp 1920w" sizes="100vw" width="1920" height="1086" alt="Macro della panatura dorata di un arancino Artigian" loading="lazy" decoding="async" >
+      <video class="crunch__video" data-scrub muted playsinline preload="none" data-src="media/crunch.mp4" data-src-mobile="media/crunch-mobile.mp4" aria-hidden="true"></video>
+    </div>
+    <figure class="chip chip--a" data-depth="1.4"><img class="" src="media/scene/hero-break.webp" srcset="media/scene/hero-break-m.webp 960w, media/scene/hero-break.webp 1920w" sizes="30vw" width="1920" height="1086" alt="Crocchè aperto con mozzarella filante" loading="lazy" decoding="async" ></figure>
+    <figure class="chip chip--b" data-depth="0.8"><img class="" src="media/scene/cat-rosticceria.webp" srcset="media/scene/cat-rosticceria-m.webp 960w, media/scene/cat-rosticceria.webp 1920w" sizes="24vw" width="1920" height="1086" alt="Rosticceria Artigian appena cotta" loading="lazy" decoding="async" ></figure>
+    <figure class="chip chip--c" data-depth="2"><img class="" src="media/scene/crunch-row.webp" srcset="media/scene/crunch-row-m.webp 960w, media/scene/crunch-row.webp 1920w" sizes="22vw" width="1920" height="1086" alt="Fila di prodotti croccanti" loading="lazy" decoding="async" ></figure>
+    <div class="crunch__copy">
+      <p class="eyebrow">02 · The crunch</p>
+      <h2 class="crunch__title" id="crunch-title" data-crack aria-label="The Crunch"><span aria-hidden="true">The</span><span aria-hidden="true">Crunch</span></h2>
+      <blockquote class="crunch__quote" data-crunch-quote><p>“Una fragranza invitante accompagnata da un sapore delizioso.”</p><cite>dal sito Artigian</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="world" id="mondo" data-world aria-labelledby="world-title">
+  <div class="world__head">
+    <p class="eyebrow">03 · Our world</p>
+    <h2 class="display-2" id="world-title" data-lines>Dalla passione partenopea per la rosticceria.</h2>
+  </div>
+  <div class="world__grid">
+    <figure class="world__img world__img--a" data-parallax="-10"><img src="media/official/video-7-2.webp" width="1280" height="720" alt="Mani che raccolgono frittelle Artigian, dal video ufficiale" loading="lazy" decoding="async"><figcaption>Dal video ufficiale Artigian</figcaption></figure>
+    <div class="world__text">
+      <p class="lead" data-highlight>La storia di Artigian è legata alla passione partenopea per la rosticceria, da sempre prodotto d’eccellenza del territorio campano. L’azienda viene fondata da Marco Caragallo e Annamaria Curcio, che avevano gestito con successo per anni una piccola pizzeria artigianale con prodotti di rosticceria napoletana.</p>
+    </div>
+    <figure class="world__img world__img--b" data-parallax="14"><img class="" src="media/scene/world-dough.webp" srcset="media/scene/world-dough-m.webp 960w, media/scene/world-dough.webp 1920w" sizes="(max-width: 760px) 100vw, 40vw" width="1920" height="1086" alt="Impasto lavorato a mano su un banco infarinato" loading="lazy" decoding="async" ></figure>
+    <figure class="world__img world__img--c" data-parallax="-6"><img src="media/official/video-4-5.webp" width="1280" height="720" alt="Composizione geometrica di prodotti Artigian, dal video ufficiale" loading="lazy" decoding="async"></figure>
+  </div>
+  <ol class="timeline">
+    <li data-reveal><b>1997</b><span>Nasce il marchio Artigian: un laboratorio artigianale per prodotti gastronomici surgelati, dalla lavorazione completa — dall’impastatura alla cottura, fino al surgelamento.</span></li>
+    <li data-reveal><b>2008</b><span>Apre il nuovo stabilimento di produzione, tecnologicamente all’avanguardia, per mantenere standard qualitativi elevati.</span></li>
+    <li data-reveal><b>Oggi</b><span>Clienti che vanno dalle pizzerie e rosticcerie per il consumo pronto fino ai supermarket e ai rivenditori.</span></li>
+  </ol>
+  <ul class="quality">
+    <li data-reveal><b>UNI EN ISO 9001:2015</b><span>Certificazione di qualità</span></li>
+    <li data-reveal><b>H.A.C.C.P.</b><span>Controllo e sicurezza alimentare</span></li>
+    <li data-reveal><b>CE Y5G5W</b><span>Numero di riconoscimento dello stabilimento (Reg. CE 853/2004)</span></li>
+    <li data-reveal><b>Tracciabilità</b><span>Ogni lotto di prodotto fresco in ingresso è codificato con provenienza e analisi</span></li>
+    <li data-reveal><b>Fotovoltaico</b><span>Impianto di pannelli fotovoltaici nello stabilimento</span></li>
+  </ul>
+  <div class="world__more"><a class="link-arrow" href="azienda/">La storia completa <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+</section>
+
+<section class="collection" id="collezione" data-collection aria-labelledby="collection-title">
+  <div class="collection__pin">
+    <div class="collection__track" data-collection-track>
+      <div class="panel panel--intro">
+        <p class="eyebrow">04 · The collection</p>
+        <h2 class="display-2" id="collection-title">Cinque linee,<br>57 specialità.</h2>
+        <p class="lead">Tutti i prodotti del catalogo Artigian, organizzati come sul sito ufficiale.</p>
+        <span class="panel__hint" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+      <article class="panel panel--cat" data-reveal-type="circle" aria-labelledby="cat-rosticceria">
+        <div class="panel__media" data-panel-media><img class="" src="media/scene/cat-rosticceria.webp" srcset="media/scene/cat-rosticceria-m.webp 960w, media/scene/cat-rosticceria.webp 1920w" sizes="(max-width: 760px) 100vw, 70vw" width="1920" height="1086" alt="Rosticceria Artigian" loading="lazy" decoding="async" ></div>
+        <div class="panel__copy">
+          <span class="panel__num">01</span>
+          
+          <h3 id="cat-rosticceria">Rosticceria</h3>
+          <p>Il cuore napoletano: panature dorate, ripieni filanti, la croccantezza che si sente prima del primo morso.</p>
+          <ul class="panel__list"><li><a href="prodotti/anelli-di-cipolla/">Anelli di cipolla</a></li><li><a href="prodotti/arancino-piccolo/">Arancino piccolo</a></li><li><a href="prodotti/arancino-grande/">Arancino grande</a></li><li><a href="prodotti/baccala-pastellato/">Baccalà pastellato</a></li><li><a href="prodotti/crocche-piccolo/">Crocchè piccolo</a></li><li class="more">+ altri 16</li></ul>
+          <a class="btn btn--ghost btn--sm" href="catalogo/?cat=rosticceria">21 prodotti <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article><article class="panel panel--cat" data-reveal-type="blinds" aria-labelledby="cat-rusticheria">
+        <div class="panel__media" data-panel-media><img class="" src="media/scene/cat-rusticheria.webp" srcset="media/scene/cat-rusticheria-m.webp 960w, media/scene/cat-rusticheria.webp 1920w" sizes="(max-width: 760px) 100vw, 70vw" width="1920" height="1086" alt="Rusticheria Artigian" loading="lazy" decoding="async" ><div class="blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="panel__copy">
+          <span class="panel__num">02</span>
+          
+          <h3 id="cat-rusticheria">Rusticheria</h3>
+          <p>Sfoglia a strati, pizzette e calzoncelli: il forno come racconto.</p>
+          <ul class="panel__list"><li><a href="prodotti/rustici-in-pasta-sfoglia-wurstel/">Rustici in pasta sfoglia würstel</a></li><li><a href="prodotti/rustici-in-pasta-sfoglia-spinaci/">Rustici in pasta sfoglia spinaci</a></li><li><a href="prodotti/rustici-in-pasta-sfoglia-tonno/">Rustici in pasta sfoglia tonno</a></li><li><a href="prodotti/rustici-in-pasta-sfoglia-peperoni/">Rustici in pasta sfoglia peperoni</a></li><li><a href="prodotti/rustici-in-pasta-sfoglia-ricotta/">Rustici in pasta sfoglia ricotta</a></li><li class="more">+ altri 9</li></ul>
+          <a class="btn btn--ghost btn--sm" href="catalogo/?cat=rusticheria">14 prodotti <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article><article class="panel panel--cat" data-reveal-type="slit" aria-labelledby="cat-frittelleria">
+        <div class="panel__media" data-panel-media><img class="" src="media/scene/cat-frittelleria.webp" srcset="media/scene/cat-frittelleria-m.webp 960w, media/scene/cat-frittelleria.webp 1920w" sizes="(max-width: 760px) 100vw, 70vw" width="1920" height="1086" alt="Frittelleria Artigian" loading="lazy" decoding="async" ></div>
+        <div class="panel__copy">
+          <span class="panel__num">03</span>
+          
+          <h3 id="cat-frittelleria">Frittelleria</h3>
+          <p>Pastelle leggere, terra e mare: piccoli morsi irregolari, uno diverso dall’altro.</p>
+          <ul class="panel__list"><li><a href="prodotti/frittelle-di-mare/">Frittelle di mare</a></li><li><a href="prodotti/frittelle-di-polpa-di-granchio/">Frittelle di polpa di granchio</a></li><li><a href="prodotti/frittelle-gamberi-e-zucchine/">Frittelle gamberi e zucchine</a></li><li><a href="prodotti/frittelle-alla-pizzaiola/">Frittelle alla pizzaiola</a></li><li><a href="prodotti/frittelle-patate-e-rosmarino/">Frittelle patate e rosmarino</a></li><li class="more">+ altri 6</li></ul>
+          <a class="btn btn--ghost btn--sm" href="catalogo/?cat=frittelleria">11 prodotti <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article><article class="panel panel--cat" data-reveal-type="diagonal" aria-labelledby="cat-porzionati">
+        <div class="panel__media" data-panel-media><img class="" src="media/scene/cat-porzionati.webp" srcset="media/scene/cat-porzionati-m.webp 960w, media/scene/cat-porzionati.webp 1920w" sizes="(max-width: 760px) 100vw, 70vw" width="1920" height="1086" alt="Porzionati Artigian" loading="lazy" decoding="async" ></div>
+        <div class="panel__copy">
+          <span class="panel__num">04</span>
+          <span class="panel__parent">Gastronomia</span>
+          <h3 id="cat-porzionati">Porzionati</h3>
+          <p>La gastronomia di casa in porzione: dalla mezza porzione alla family.</p>
+          <ul class="panel__list"><li><a href="prodotti/parmigiana/">Parmigiana</a></li><li><a href="prodotti/melanzane-a-funghetto/">Melanzane a funghetto</a></li><li><a href="prodotti/peperoni-brasati/">Peperoni brasati</a></li><li><a href="prodotti/friarielli-brasati/">Friarielli brasati</a></li><li><a href="prodotti/gateau-di-patate/">Gateau di patate</a></li><li class="more">+ altri 1</li></ul>
+          <a class="btn btn--ghost btn--sm" href="catalogo/?cat=porzionati">6 prodotti <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article><article class="panel panel--cat" data-reveal-type="zoom" aria-labelledby="cat-finger-food">
+        <div class="panel__media" data-panel-media><img class="" src="media/scene/cat-finger-food.webp" srcset="media/scene/cat-finger-food-m.webp 960w, media/scene/cat-finger-food.webp 1920w" sizes="(max-width: 760px) 100vw, 70vw" width="1920" height="1086" alt="Finger food Artigian" loading="lazy" decoding="async" ></div>
+        <div class="panel__copy">
+          <span class="panel__num">05</span>
+          <span class="panel__parent">Gastronomia</span>
+          <h3 id="cat-finger-food">Finger food</h3>
+          <p>Bocconi da condividere, dal banco all’aperitivo.</p>
+          <ul class="panel__list"><li><a href="prodotti/tocchetti-di-parmigiana/">Tocchetti di parmigiana</a></li><li><a href="prodotti/straccetti-dellorto-mare/">Straccetti dell’orto / di mare</a></li><li><a href="prodotti/straccetti-di-pollo/">Straccetti di pollo</a></li><li><a href="prodotti/polpettine-di-melanzane/">Polpettine di melanzane</a></li><li><a href="prodotti/polpettine-di-carne/">Polpettine di carne</a></li></ul>
+          <a class="btn btn--ghost btn--sm" href="catalogo/?cat=finger-food">5 prodotti <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="signature" id="signature" data-signature aria-labelledby="sig-title">
+  <div class="signature__pin">
+    <header class="signature__head"><p class="eyebrow">05 · Signature products</p><h2 class="display-2" id="sig-title">I prodotti firma</h2></header>
+    <div class="signature__stage">
+      <div class="signature__media">
+        <figure class="sig-img is-active" data-sig-img="0"><img class="" src="media/products/crocche-napoletano.webp" srcset="media/products/crocche-napoletano.webp 640w, media/products/xl/crocche-napoletano.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Crocchè napoletano grande da forno Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="1"><img class="" src="media/products/arancino-grande.webp" srcset="media/products/arancino-grande.webp 640w, media/products/xl/arancino-grande.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Arancino grande Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="2"><img class="" src="media/products/frittatina-di-pasta.webp" srcset="media/products/frittatina-di-pasta.webp 640w, media/products/xl/frittatina-di-pasta.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Frittatina di pasta Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="3"><img class="" src="media/products/parmigiana.webp" srcset="media/products/parmigiana.webp 640w, media/products/xl/parmigiana.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Parmigiana Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="4"><img class="" src="media/products/pizzetta-salsiccia-e-friarielli.webp" srcset="media/products/pizzetta-salsiccia-e-friarielli.webp 640w, media/products/xl/pizzetta-salsiccia-e-friarielli.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Pizzetta salsiccia e friarielli Artigian" loading="lazy" decoding="async"></figure><figure class="sig-img" data-sig-img="5"><img class="" src="media/products/frittelle-misto-terra.webp" srcset="media/products/frittelle-misto-terra.webp 640w, media/products/xl/frittelle-misto-terra.webp 1400w" sizes="(max-width: 760px) 90vw, 46vw" width="640" height="569" alt="Frittelle misto terra Artigian" loading="lazy" decoding="async"></figure>
+        <div class="signature__glow" aria-hidden="true"></div>
+      </div>
+      <div class="signature__info">
+        <article class="sig-info is-active" data-sig-info="0" >
+          <span class="sig-info__cat">Rosticceria</span>
+          <h3>Crocchè napoletano grande da forno</h3>
+          <p>con mozzarella e salumi</p>
+          <p class="sig-info__formats"><b>Formati</b> grande · medio · mignon</p>
+          <div class="card__prep"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>17-22 min</span><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg>170°C</span></div>
+          <div class="sig-info__cta"><a class="btn btn--dark" href="prodotti/crocche-napoletano/">Scheda prodotto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="add " type="button" data-add="crocche-napoletano" data-name="Crocchè napoletano grande da forno" data-cat="Rosticceria" aria-pressed="false"><span class="add__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add__label">Aggiungi alla richiesta</span></button></div>
+        </article><article class="sig-info" data-sig-info="1" aria-hidden="true">
+          <span class="sig-info__cat">Rosticceria</span>
+          <h3>Arancino grande</h3>
+          <p>con mozzarella carne e piselli</p>
+          
+          <div class="card__prep"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>17-22 min</span><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg>170°C</span></div>
+          <div class="sig-info__cta"><a class="btn btn--dark" href="prodotti/arancino-grande/">Scheda prodotto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="add " type="button" data-add="arancino-grande" data-name="Arancino grande" data-cat="Rosticceria" aria-pressed="false"><span class="add__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add__label">Aggiungi alla richiesta</span></button></div>
+        </article><article class="sig-info" data-sig-info="2" aria-hidden="true">
+          <span class="sig-info__cat">Rosticceria</span>
+          <h3>Frittatina di pasta</h3>
+          <p>con mozzarella carne e piselli</p>
+          <p class="sig-info__formats"><b>Formati</b> grande · medio · mignon</p>
+          <div class="card__prep"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>17-22 min</span><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg>170°C</span></div>
+          <div class="sig-info__cta"><a class="btn btn--dark" href="prodotti/frittatina-di-pasta/">Scheda prodotto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="add " type="button" data-add="frittatina-di-pasta" data-name="Frittatina di pasta" data-cat="Rosticceria" aria-pressed="false"><span class="add__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add__label">Aggiungi alla richiesta</span></button></div>
+        </article><article class="sig-info" data-sig-info="3" aria-hidden="true">
+          <span class="sig-info__cat">Porzionati</span>
+          <h3>Parmigiana</h3>
+          
+          <p class="sig-info__formats"><b>Formati</b> Mezza porzione per contorni e antipasti · Mono porzione · Doppia porzione · Porzione family</p>
+          <div class="card__prep"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>15-20 min</span><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg>150°C</span></div>
+          <div class="sig-info__cta"><a class="btn btn--dark" href="prodotti/parmigiana/">Scheda prodotto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="add " type="button" data-add="parmigiana" data-name="Parmigiana" data-cat="Porzionati" aria-pressed="false"><span class="add__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add__label">Aggiungi alla richiesta</span></button></div>
+        </article><article class="sig-info" data-sig-info="4" aria-hidden="true">
+          <span class="sig-info__cat">Rusticheria</span>
+          <h3>Pizzetta salsiccia e friarielli</h3>
+          <p>con broccoli e salsiccia</p>
+          
+          <div class="card__prep"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5-6 min</span><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg>150°C</span></div>
+          <div class="sig-info__cta"><a class="btn btn--dark" href="prodotti/pizzetta-salsiccia-e-friarielli/">Scheda prodotto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="add " type="button" data-add="pizzetta-salsiccia-e-friarielli" data-name="Pizzetta salsiccia e friarielli" data-cat="Rusticheria" aria-pressed="false"><span class="add__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add__label">Aggiungi alla richiesta</span></button></div>
+        </article><article class="sig-info" data-sig-info="5" aria-hidden="true">
+          <span class="sig-info__cat">Frittelleria</span>
+          <h3>Frittelle misto terra</h3>
+          <p>patate e rosmarino / peperoni / pizzaiola / speck</p>
+          
+          <div class="card__prep"><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>10-12 min</span><span class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/><rect x="7" y="12" width="10" height="5" rx="1"/></svg>100°C</span></div>
+          <div class="sig-info__cta"><a class="btn btn--dark" href="prodotti/frittelle-misto-terra/">Scheda prodotto <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="add " type="button" data-add="frittelle-misto-terra" data-name="Frittelle misto terra" data-cat="Frittelleria" aria-pressed="false"><span class="add__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="add__label">Aggiungi alla richiesta</span></button></div>
+        </article>
+      </div>
+      <ol class="signature__nav" aria-label="Prodotti firma">
+        <li><button type="button" data-sig-go="0" aria-label="Crocchè napoletano grande da forno" aria-current="true"><span>01</span>Crocchè napoletano</button>
+          <a class="sig-m" href="prodotti/crocche-napoletano/"><figure><img class="" src="media/products/crocche-napoletano.webp" srcset="media/products/crocche-napoletano.webp 640w, media/products/xl/crocche-napoletano.webp 1400w" sizes="78vw" width="640" height="569" alt="Crocchè napoletano grande da forno Artigian" loading="lazy" decoding="async"></figure><h3>Crocchè napoletano</h3><p>17-22 min · 170°C</p></a></li><li><button type="button" data-sig-go="1" aria-label="Arancino grande"><span>02</span>Arancino grande</button>
+          <a class="sig-m" href="prodotti/arancino-grande/"><figure><img class="" src="media/products/arancino-grande.webp" srcset="media/products/arancino-grande.webp 640w, media/products/xl/arancino-grande.webp 1400w" sizes="78vw" width="640" height="569" alt="Arancino grande Artigian" loading="lazy" decoding="async"></figure><h3>Arancino grande</h3><p>17-22 min · 170°C</p></a></li><li><button type="button" data-sig-go="2" aria-label="Frittatina di pasta"><span>03</span>Frittatina di pasta</button>
+          <a class="sig-m" href="prodotti/frittatina-di-pasta/"><figure><img class="" src="media/products/frittatina-di-pasta.webp" srcset="media/products/frittatina-di-pasta.webp 640w, media/products/xl/frittatina-di-pasta.webp 1400w" sizes="78vw" width="640" height="569" alt="Frittatina di pasta Artigian" loading="lazy" decoding="async"></figure><h3>Frittatina di pasta</h3><p>17-22 min · 170°C</p></a></li><li><button type="button" data-sig-go="3" aria-label="Parmigiana"><span>04</span>Parmigiana</button>
+          <a class="sig-m" href="prodotti/parmigiana/"><figure><img class="" src="media/products/parmigiana.webp" srcset="media/products/parmigiana.webp 640w, media/products/xl/parmigiana.webp 1400w" sizes="78vw" width="640" height="569" alt="Parmigiana Artigian" loading="lazy" decoding="async"></figure><h3>Parmigiana</h3><p>15-20 min · 150°C</p></a></li><li><button type="button" data-sig-go="4" aria-label="Pizzetta salsiccia e friarielli"><span>05</span>Pizzetta salsiccia e friarielli</button>
+          <a class="sig-m" href="prodotti/pizzetta-salsiccia-e-friarielli/"><figure><img class="" src="media/products/pizzetta-salsiccia-e-friarielli.webp" srcset="media/products/pizzetta-salsiccia-e-friarielli.webp 640w, media/products/xl/pizzetta-salsiccia-e-friarielli.webp 1400w" sizes="78vw" width="640" height="569" alt="Pizzetta salsiccia e friarielli Artigian" loading="lazy" decoding="async"></figure><h3>Pizzetta salsiccia e friarielli</h3><p>5-6 min · 150°C</p></a></li><li><button type="button" data-sig-go="5" aria-label="Frittelle misto terra"><span>06</span>Frittelle misto terra</button>
+          <a class="sig-m" href="prodotti/frittelle-misto-terra/"><figure><img class="" src="media/products/frittelle-misto-terra.webp" srcset="media/products/frittelle-misto-terra.webp 640w, media/products/xl/frittelle-misto-terra.webp 1400w" sizes="78vw" width="640" height="569" alt="Frittelle misto terra Artigian" loading="lazy" decoding="async"></figure><h3>Frittelle misto terra</h3><p>10-12 min · 100°C</p></a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="kitchen" id="preparazione" data-kitchen aria-labelledby="kitchen-title">
+  <div class="kitchen__stage">
+    <div class="kitchen__media">
+      <img class="kitchen__poster" src="media/scene/kitchen-frozen.webp" srcset="media/scene/kitchen-frozen-m.webp 960w, media/scene/kitchen-frozen.webp 1920w" sizes="100vw" width="1920" height="1086" alt="Prodotti Artigian surgelati su una teglia in forno" loading="lazy" decoding="async" >
+      <img class="kitchen__ready" src="media/scene/kitchen-ready.webp" srcset="media/scene/kitchen-ready-m.webp 960w, media/scene/kitchen-ready.webp 1920w" sizes="100vw" width="1920" height="1086" alt="" loading="lazy" decoding="async" aria-hidden="true" data-kitchen-ready>
+      <video class="kitchen__video" data-scrub muted playsinline preload="none" data-src="media/kitchen.mp4" data-src-mobile="media/kitchen-mobile.mp4" aria-hidden="true"></video>
+    </div>
+    <div class="kitchen__copy">
+      <p class="eyebrow">06 · From kitchen to table</p>
+      <h2 class="display-3" id="kitchen-title">Dal freezer<br>alla tavola.</h2>
+      <p class="kitchen__lead">Si preparano velocemente e comodamente in forno o in friggitrice. Scegli un prodotto: tempi e temperature sono quelli indicati nelle schede Artigian.</p>
+      <label class="kitchen__pick"><span>Prodotto</span>
+        <select data-kitchen-select>
+          <optgroup label="Rosticceria"><option value="anelli-di-cipolla" data-time="10-12 min" data-oven="120" data-fryer="" data-tmax="12">Anelli di cipolla</option><option value="arancino-piccolo" data-time="17-22 min" data-oven="170" data-fryer="" data-tmax="22">Arancino piccolo</option><option value="arancino-grande" data-time="17-22 min" data-oven="170" data-fryer="" data-tmax="22">Arancino grande</option><option value="baccala-pastellato" data-time="15 min" data-oven="170" data-fryer="" data-tmax="15">Baccalà pastellato</option><option value="crocche-piccolo" data-time="17-22 min" data-oven="170" data-fryer="" data-tmax="22">Crocchè piccolo</option><option value="crocche-metro" data-time="17-22 min" data-oven="170" data-fryer="" data-tmax="22">Crocchè a metro</option><option value="crocche-napoletano" data-time="17-22 min" data-oven="170" data-fryer="" data-tmax="22" selected>Crocchè napoletano grande da forno</option><option value="crocche-con-mozzarella" data-time="17-22 min" data-oven="170" data-fryer="" data-tmax="22">Crocchè con mozzarella</option><option value="fiori-di-zucca-prosciutto-e-mozzarella" data-time="15 min" data-oven="170" data-fryer="" data-tmax="15">Fiori di zucca prosciutto e mozzarella</option><option value="fiori-di-zucca-con-ricotta" data-time="15 min" data-oven="170" data-fryer="" data-tmax="15">Fiori di zucca con ricotta</option><option value="frittatina-pastellata" data-time="26 min" data-oven="170" data-fryer="" data-tmax="26">Frittatina pastellata</option><option value="frittatina-pastellata-semilavorata" data-time="26 min" data-oven="170" data-fryer="" data-tmax="26">Frittatina pastellata semilavorata</option><option value="frittatina-di-pasta" data-time="17-22 min" data-oven="170" data-fryer="" data-tmax="22">Frittatina di pasta</option><option value="misto-napoli" data-time="10 min" data-oven="170" data-fryer="170" data-tmax="10">Misto Napoli</option><option value="mozzarella-impanata" data-time="10 min" data-oven="170" data-fryer="170" data-tmax="10">Mozzarella impanata</option><option value="mozzarella-in-carrozza" data-time="10 min" data-oven="170" data-fryer="170" data-tmax="10">Mozzarella in carrozza</option><option value="olive-ascolane" data-time="10-12 min" data-oven="120" data-fryer="" data-tmax="12">Olive ascolane</option><option value="provola-e-speck-in-carrozza" data-time="10 min" data-oven="170" data-fryer="170" data-tmax="10">Provola e speck in carrozza</option><option value="suppli-alla-romana" data-time="10-15 min" data-oven="170" data-fryer="" data-tmax="15">Supplì alla romana</option><option value="tramezzino-cotto-e-formaggio" data-time="10 min" data-oven="170" data-fryer="170" data-tmax="10">Tramezzino cotto e formaggio</option><option value="triangoli-di-polenta" data-time="17 min" data-oven="170" data-fryer="" data-tmax="17">Triangoli di polenta</option></optgroup><optgroup label="Rusticheria"><option value="rustici-in-pasta-sfoglia-wurstel" data-time="15-18 min" data-oven="180" data-fryer="" data-tmax="18">Rustici in pasta sfoglia würstel</option><option value="rustici-in-pasta-sfoglia-spinaci" data-time="15-18 min" data-oven="180" data-fryer="" data-tmax="18">Rustici in pasta sfoglia spinaci</option><option value="rustici-in-pasta-sfoglia-tonno" data-time="15-18 min" data-oven="180" data-fryer="" data-tmax="18">Rustici in pasta sfoglia tonno</option><option value="rustici-in-pasta-sfoglia-peperoni" data-time="15-18 min" data-oven="180" data-fryer="" data-tmax="18">Rustici in pasta sfoglia peperoni</option><option value="rustici-in-pasta-sfoglia-ricotta" data-time="15-18 min" data-oven="180" data-fryer="" data-tmax="18">Rustici in pasta sfoglia ricotta</option><option value="rustici-in-pasta-sfoglia" data-time="15-18 min" data-oven="180" data-fryer="" data-tmax="18">Rustici in pasta sfoglia</option><option value="calzoncelli-con-ricotta" data-time="15-20 min" data-oven="170" data-fryer="" data-tmax="20">Calzoncelli con ricotta</option><option value="calzoncelli-ricotta-e-spinaci" data-time="15-20 min" data-oven="170" data-fryer="" data-tmax="20">Calzoncelli ricotta e spinaci</option><option value="calzoncelli-alla-pizzaiola" data-time="15-20 min" data-oven="170" data-fryer="" data-tmax="20">Calzoncelli alla pizzaiola</option><option value="pizzetta-al-pomodoro" data-time="5-6 min" data-oven="150" data-fryer="" data-tmax="6">Pizzetta al pomodoro</option><option value="pizzetta-mimosa" data-time="5-6 min" data-oven="150" data-fryer="" data-tmax="6">Pizzetta mimosa</option><option value="pizzetta-salsiccia-e-friarielli" data-time="5-6 min" data-oven="150" data-fryer="" data-tmax="6">Pizzetta salsiccia e friarielli</option><option value="pizzetta-montanara" data-time="2-3 min" data-oven="150" data-fryer="" data-tmax="3">Pizzetta montanara</option><option value="pizzette-misto-terra" data-time="2-3 min" data-oven="150" data-fryer="" data-tmax="3">Pizzette misto terra</option></optgroup><optgroup label="Frittelleria"><option value="frittelle-di-mare" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle di mare</option><option value="frittelle-di-polpa-di-granchio" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle di polpa di granchio</option><option value="frittelle-gamberi-e-zucchine" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle gamberi e zucchine</option><option value="frittelle-alla-pizzaiola" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle alla pizzaiola</option><option value="frittelle-patate-e-rosmarino" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle patate e rosmarino</option><option value="frittelle-ai-peperoni" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle ai peperoni</option><option value="frittelle-allo-speck" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle allo speck</option><option value="frittelle-misto-terra" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle misto terra</option><option value="frittelle-misto-mare" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Frittelle misto mare</option><option value="nido-di-pesce" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Nido di pesce</option><option value="nido-ortolano" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Nido ortolano</option></optgroup><optgroup label="Gastronomia · Porzionati"><option value="parmigiana" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Parmigiana</option><option value="melanzane-a-funghetto" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Melanzane a funghetto</option><option value="peperoni-brasati" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Peperoni brasati</option><option value="friarielli-brasati" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Friarielli brasati</option><option value="gateau-di-patate" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Gateau di patate</option><option value="polenta" data-time="15-20 min" data-oven="170" data-fryer="" data-tmax="20">Polenta</option></optgroup><optgroup label="Gastronomia · Finger food"><option value="tocchetti-di-parmigiana" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Tocchetti di parmigiana</option><option value="straccetti-dellorto-mare" data-time="10-12 min" data-oven="100" data-fryer="" data-tmax="12">Straccetti dell’orto / di mare</option><option value="straccetti-di-pollo" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Straccetti di pollo</option><option value="polpettine-di-melanzane" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Polpettine di melanzane</option><option value="polpettine-di-carne" data-time="15-20 min" data-oven="150" data-fryer="" data-tmax="20">Polpettine di carne</option></optgroup>
+        </select>
+      </label>
+    </div>
+    <div class="kitchen__hud" aria-live="polite">
+      <div class="gauge" data-gauge="temp"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="gauge__track" cx="60" cy="60" r="52"/><circle class="gauge__bar" cx="60" cy="60" r="52" pathLength="100" data-gauge-bar/></svg><div class="gauge__val"><b data-gauge-num>0</b><span>°C forno</span></div></div>
+      <div class="gauge" data-gauge="time"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="gauge__track" cx="60" cy="60" r="52"/><circle class="gauge__bar" cx="60" cy="60" r="52" pathLength="100" data-gauge-bar/></svg><div class="gauge__val"><b data-gauge-num>0</b><span>minuti</span></div></div>
+      <p class="kitchen__fryer" data-kitchen-fryer hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M2 10h20M8 14h.01M12 14h.01M16 14h.01M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/></svg><span>Anche in friggitrice a <b></b>°C</span></p>
+      <p class="kitchen__label" data-kitchen-label>Crocchè napoletano grande da forno · 17-22 min · 170°C</p>
+      <ol class="kitchen__steps"><li data-step="0">Surgelato</li><li data-step="1">In forno</li><li data-step="2">Croccante</li><li data-step="3">In tavola</li></ol>
+    </div>
+  </div>
+</section>
+
+<section class="pro" id="professionisti" aria-labelledby="pro-title">
+  <div class="pro__head">
+    <p class="eyebrow">07 · Made for professionals</p>
+    <h2 class="display-2" id="pro-title" data-lines>Pensati per chi serve ogni giorno.</h2>
+    <p class="lead">Nelle schede ufficiali ogni prodotto è indicato come “preferito da Pub, Bar, Gastronomia e Self Service”, con un indice di preferenza per canale. Qui puoi partire dal tuo.</p>
+  </div>
+  <div class="pro__channels">
+    <a class="channel" href="catalogo/?canale=bar" data-tilt>
+      <span class="channel__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-8 8zM12 13v7M8 20h8M15 3l-2 4"/></svg></span>
+      <h3>Bar</h3>
+      <p><b>26</b> prodotti con indice <span class="dots" role="img" aria-label="3 su 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span> o superiore</p>
+      <span class="channel__go">Vedi la selezione <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a><a class="channel" href="catalogo/?canale=pub" data-tilt>
+      <span class="channel__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h9v13H6zM15 10h2a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-2M6 7c0-2 2-3 4.5-3S15 5 15 7"/></svg></span>
+      <h3>Pub</h3>
+      <p><b>27</b> prodotti con indice <span class="dots" role="img" aria-label="3 su 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span> o superiore</p>
+      <span class="channel__go">Vedi la selezione <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a><a class="channel" href="catalogo/?canale=gastronomia" data-tilt>
+      <span class="channel__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14a4 4 0 1 1 1.5-7.7A4 4 0 0 1 16 6a4 4 0 1 1 1 8v5H7z"/><path d="M7 17h10"/></svg></span>
+      <h3>Gastronomie</h3>
+      <p><b>41</b> prodotti con indice <span class="dots" role="img" aria-label="3 su 4"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span> o superiore</p>
+      <span class="channel__go">Vedi la selezione <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+    <a class="channel" href="catalogo/" data-tilt>
+      <span class="channel__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l7-4 7 4v10l-7 4-7-4z"/><path d="M5 7l7 4 7-4M12 11v10"/></svg></span>
+      <h3>Self-service</h3>
+      <p><b>57</b> prodotti indicati anche per il self service</p>
+      <span class="channel__go">Tutto il catalogo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </a>
+  </div>
+  <div class="pro__band">
+    <figure class="pro__img" data-parallax="-8"><img class="" src="media/scene/pro-pub.webp" srcset="media/scene/pro-pub-m.webp 960w, media/scene/pro-pub.webp 1920w" sizes="(max-width: 760px) 100vw, 50vw" width="1920" height="1086" alt="Tagliere di prodotti Artigian al banco di un pub" loading="lazy" decoding="async" ></figure>
+    <ul class="facts">
+      <li data-reveal><b>57</b><span>referenze in cinque linee: rosticceria, rusticheria, frittelleria, porzionati, finger food</span></li>
+      <li data-reveal><b>2–26′</b><span>tempi di preparazione indicati nelle schede, dalle pizzette ai fritti più grandi</span></li>
+      <li data-reveal><b>100–180°</b><span>temperature di forno; 5 prodotti anche in friggitrice a 170°C</span></li>
+      <li data-reveal><b>Mignon → Family</b><span>formati dal mignon al maxi, porzioni dalla mezza alla family</span></li>
+      <li data-reveal><b>Buste · Vaschette</b><span>confezioni in buste e in vaschette termoretraibili</span></li>
+    </ul>
+    <figure class="pro__img pro__img--b" data-parallax="10"><img class="" src="media/scene/pro-vetrina.webp" srcset="media/scene/pro-vetrina-m.webp 960w, media/scene/pro-vetrina.webp 1920w" sizes="(max-width: 760px) 100vw, 40vw" width="1920" height="1086" alt="Vetrina di gastronomia con prodotti Artigian" loading="lazy" decoding="async" ></figure>
+  </div>
+  <div class="pro__cta">
+    <a class="btn btn--red" href="contatti/#richiesta" data-magnetic>Richiedi informazioni <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn btn--ghost" href="professionisti/">Il percorso per professionisti</a>
+    <a class="pro__phone" href="tel:+390818142870">o chiama 081 8142870</a>
+  </div>
+</section>
+
+<section class="finale" id="finale" data-finale aria-labelledby="finale-title">
+  <div class="finale__stage">
+    <img class="finale__poster" src="media/scene/finale.webp" srcset="media/scene/finale-m.webp 960w, media/scene/finale.webp 1920w" sizes="100vw" width="1920" height="1086" alt="Composizione monumentale di prodotti Artigian" loading="lazy" decoding="async" >
+    <video class="finale__video" data-scrub muted playsinline preload="none" data-src="media/finale.mp4" data-src-mobile="media/finale-mobile.mp4" aria-hidden="true"></video>
+    <div class="finale__copy">
+      <p class="eyebrow">08 · The art of taste</p>
+      <h2 class="finale__title" id="finale-title" data-lines>From frozen<br>to extraordinary.</h2>
+      <div class="finale__cta"><a class="btn btn--red" href="catalogo/" data-magnetic>Esplora il catalogo <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn--ghost" href="contatti/#richiesta">Richiedi informazioni</a></div>
+      <address class="finale__contacts">
+        <a href="tel:+390818142870">081 8142870</a><a href="tel:+390815063988">081 5063988</a><a href="mailto:info@gelartigian.it">info@gelartigian.it</a>
+        <span>Via Larga – Area P.I.P., 81038 Trentola Ducenta (CE)</span>
+      </address>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <div class="foot__top">
+    <div class="foot__brand"><img src="media/brand/artigian-wordmark.png" width="250" height="59" alt="Artigian — Gastronomia Artigianale" loading="lazy"><p>Gastronomia artigianale surgelata dal 1997.</p></div>
+    <nav class="foot__col" aria-label="Linee di prodotto"><h3>Catalogo</h3><a href="catalogo/?cat=rosticceria">Rosticceria</a><a href="catalogo/?cat=rusticheria">Rusticheria</a><a href="catalogo/?cat=frittelleria">Frittelleria</a><a href="catalogo/?cat=porzionati">Porzionati</a><a href="catalogo/?cat=finger-food">Finger food</a></nav>
+    <nav class="foot__col" aria-label="Azienda"><h3>Artigian</h3><a href="azienda/">Azienda</a><a href="professionisti/">Professionisti</a><a href="contatti/">Contatti</a><a href="https://www.facebook.com/artigian.festa" target="_blank" rel="noopener">Facebook ↗</a></nav>
+    <address class="foot__col"><h3>Contatti</h3>
+      <span><b>Ufficio e produzione</b><br>Via Larga – Area P.I.P.<br>81038 Trentola Ducenta (CE)</span>
+      <span><b>Sede legale</b><br>Via Eduardo De Filippo, 2<br>80014 Giugliano in Campania (NA)</span>
+      <span>Tel. <a href="tel:+390818142870">081 8142870</a> · <a href="tel:+390815063988">081 5063988</a><br>Fax 081 19721052<br><a href="mailto:info@gelartigian.it">info@gelartigian.it</a></span>
+    </address>
+  </div>
+  <div class="foot__legal">
+    <span>Gelartigian S.a.s. · UNI EN ISO 9001:2015 · H.A.C.C.P. · Riconoscimento CE Y5G5W</span>
+    <a href="https://www.artigiansurgelati.it/" target="_blank" rel="noopener">artigiansurgelati.it ↗</a>
+  </div>
+  <p class="concept-note">Concept dimostrativo indipendente, non affiliato né approvato da Artigian / Gelartigian S.a.s.. Marchi e nomi appartengono ai rispettivi titolari. Dati di prodotto dal <a href="https://www.artigiansurgelati.it/" target="_blank" rel="noopener">sito ufficiale</a> · <a href="https://website3d-food-concepts.netlify.app">Website3D</a></p>
+</footer>
+<aside class="drawer" id="drawer" data-drawer role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+  <div class="drawer__scrim" data-quote-close></div>
+  <div class="drawer__panel">
+    <header class="drawer__head"><h2 id="drawer-title">La tua richiesta</h2><button type="button" class="drawer__x" data-quote-close aria-label="Chiudi">×</button></header>
+    <p class="drawer__hint">Raccogli i prodotti che ti interessano e invia ad Artigian una richiesta di informazioni. Non è un ordine e non ci sono prezzi.</p>
+    <ul class="drawer__list" data-quote-list></ul>
+    <div class="drawer__empty" data-quote-empty><p>Nessun prodotto selezionato.</p><a class="btn btn--ghost" href="catalogo/">Esplora il catalogo</a></div>
+    <footer class="drawer__foot"><a class="btn btn--red" href="contatti/#richiesta">Prepara la richiesta <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></footer>
+  </div>
+</aside>
+<div class="toast" data-toast role="status" aria-live="polite"></div>
+</body>
+</html>
