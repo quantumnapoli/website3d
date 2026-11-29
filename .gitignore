@@ -4,3 +4,7 @@ node_modules/
 .netlify/
 /raw/
 deploy-*.zip
+coffee/node_modules/
+coffee/apps/*/out/
+coffee/apps/*/.next/
+coffee/apps/*/tsconfig.tsbuildinfo

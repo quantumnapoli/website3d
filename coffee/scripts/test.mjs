@@ -1,0 +1,161 @@
+// Test automatico dei siti Coffee Lab (export statico Next.js) con Playwright.
+//
+// Uso:  node coffee/scripts/test.mjs --only=<slug>             → serve apps/<slug>/out in locale
+//       node coffee/scripts/test.mjs --only=<slug> --remote    → URL Netlify da coffee/sites.json
+//       node coffee/scripts/test.mjs --remote                  → tutti (portfolio incluso)
+//       --url=https://...  sovrascrive l'URL remoto  · --shots  screenshot di ogni <section> a 10/50/90%
+//
+// Verifica (desktop 1440×900 e mobile 390×844 touch):
+//   HTTP 200 · nessun errore JS/console · nessuna risorsa ≥ 400 · <html lang> · meta robots noindex ·
+//   meta description · un solo <h1> · ScrollTrigger attivo (window.__lab) con ≥ 3 trigger ·
+//   almeno una sequenza (canvas data-sequence ready) il cui fotogramma CAMBIA con lo scroll ·
+//   ≥ 6 sezioni (main > section o [data-section]) · footer .concept-note · CTA esterne verso il sito ufficiale ·
+//   nessuno scroll orizzontale · immagini non rotte · tutto lo scroll percorribile.
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+import { join, resolve, extname } from 'node:path';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
+
+const root = resolve(import.meta.dirname, '..');
+const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, ...v] = a.replace(/^--/, '').split('='); return [k, v.length ? v.join('=') : true]; }));
+const reg = JSON.parse(readFileSync(join(root, 'sites.json'), 'utf8'));
+const outDir = join(root, '..', '.test-output', 'coffee', String(args.only || 'all') + (args.remote ? '-remote' : ''));
+mkdirSync(outDir, { recursive: true });
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml' };
+
+function serve(dir) {
+  const s = createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let f = join(dir, p);
+    if (existsSync(f) && statSync(f).isDirectory()) f = join(f, 'index.html');
+    else if (!existsSync(f) && existsSync(f + '.html')) f += '.html';
+    if (!existsSync(f)) { res.writeHead(404); return res.end('404'); }
+    const data = readFileSync(f); const type = MIME[extname(f)] || 'application/octet-stream';
+    const range = req.headers.range;
+    if (range) {
+      const [a, b] = range.replace('bytes=', '').split('-'); const st = +a, en = b ? +b : data.length - 1;
+      res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${st}-${en}/${data.length}`, 'Accept-Ranges': 'bytes', 'Content-Length': en - st + 1 });
+      return res.end(data.subarray(st, en + 1));
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Accept-Ranges': 'bytes' }); res.end(data);
+  });
+  return new Promise((r) => s.listen(0, '127.0.0.1', () => r(s)));
+}
+
+const all = [{ ...reg.portfolio, portfolio: true }, ...reg.sites];
+let list = all.filter((s) => !args.only || s.slug === args.only);
+if (!list.length && args.only) list = [{ slug: args.only, official: args.official || 'https://example.com', url: args.url }];
+
+const browser = await chromium.launch();
+const results = [];
+for (const s of list) {
+  let server = null, url;
+  if (args.remote) url = (args.only && args.url) || s.url;
+  else {
+    const dir = join(root, 'apps', s.slug, 'out');
+    if (!existsSync(join(dir, 'index.html'))) { console.log(`SKIP  ${s.slug} (manca apps/${s.slug}/out: esegui il build)`); continue; }
+    server = await serve(dir); url = `http://127.0.0.1:${server.address().port}/`;
+  }
+  const r = { slug: s.slug, url, ok: true, errors: [], warn: [], checks: {} };
+  for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile', width: 390, height: 844, isMobile: true, hasTouch: true }]) {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    const failed = [];
+    page.on('pageerror', (e) => r.errors.push(`[${vp.name}] pageerror: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error' && !/favicon/i.test(m.text())) r.errors.push(`[${vp.name}] console: ${m.text().slice(0, 200)}`); });
+    page.on('response', (res) => { if (res.status() >= 400 && !/favicon/.test(res.url())) failed.push(`${res.status()} ${res.url()}`); });
+    let resp;
+    try { resp = await page.goto(url, { waitUntil: 'load', timeout: 90000 }); }
+    catch (e) { r.errors.push(`[${vp.name}] goto: ${e.message}`); r.ok = false; await ctx.close(); continue; }
+    await page.waitForTimeout(3000);
+    const pre = await page.evaluate(() => {
+      const seqs = [...document.querySelectorAll('canvas[data-sequence]')];
+      const sections = document.querySelectorAll('main > section, [data-section]');
+      const links = [...document.querySelectorAll('a[href^="http"]')].map((a) => a.href);
+      return {
+        lang: document.documentElement.lang,
+        title: document.title,
+        description: document.querySelector('meta[name="description"]')?.content || '',
+        robots: document.querySelector('meta[name="robots"]')?.content || '',
+        h1: document.querySelectorAll('h1').length,
+        st: !!window.__lab?.ScrollTrigger,
+        triggers: window.__lab?.ScrollTrigger?.getAll().length || 0,
+        seq: seqs.map((c) => ({ state: c.dataset.sequence, frame: +c.dataset.frame, variant: c.dataset.variant })),
+        sections: sections.length,
+        concept: !!document.querySelector('.concept-note'),
+        links,
+        overflowX: document.documentElement.scrollWidth - innerWidth,
+        docH: document.documentElement.scrollHeight,
+      };
+    });
+    r.checks[vp.name] = { status: resp?.status(), ...pre, links: pre.links.length };
+    await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-0.png`) });
+    // scroll progressivo: registra i fotogrammi delle sequenze
+    const frames = new Set();
+    const steps = 14;
+    for (let i = 1; i <= steps; i++) {
+      await page.evaluate((f) => { const y = (document.documentElement.scrollHeight - innerHeight) * f; window.__lab?.lenis ? window.__lab.lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y); }, i / steps);
+      await page.waitForTimeout(450);
+      const fr = await page.evaluate(() => [...document.querySelectorAll('canvas[data-sequence]')].map((c) => c.dataset.frame).join(','));
+      frames.add(fr);
+      if (i % 4 === 0) await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-${i}.png`) });
+    }
+    const post = await page.evaluate(() => ({
+      broken: [...document.images].filter((i) => i.complete && i.naturalWidth === 0 && i.loading !== 'lazy').map((i) => i.src),
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+      atEnd: Math.abs(scrollY + innerHeight - document.documentElement.scrollHeight) < 40,
+    }));
+    await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-end.png`) });
+    r.checks[vp.name].frameStates = frames.size;
+    const E = (m) => r.errors.push(`[${vp.name}] ${m}`);
+    if (resp?.status() !== 200) E(`status ${resp?.status()}`);
+    if (!pre.lang) E('manca <html lang>');
+    if (!/noindex/.test(pre.robots)) E('manca meta robots noindex');
+    if (!pre.description) E('manca meta description');
+    if (pre.h1 !== 1) E(`h1 = ${pre.h1} (atteso 1)`);
+    if (!s.portfolio) {
+      if (!pre.st || pre.triggers < 3) E(`ScrollTrigger: ${pre.triggers} trigger`);
+      if (!pre.seq.length || !pre.seq.some((q) => q.state === 'ready' || q.state === 'complete')) E(`sequenza non pronta: ${JSON.stringify(pre.seq)}`);
+      if (frames.size < 3) E(`i fotogrammi della sequenza non cambiano con lo scroll (${frames.size} stati)`);
+      if (pre.sections < 6) E(`solo ${pre.sections} sezioni`);
+      if (!pre.concept) E('manca footer .concept-note');
+      const host = new URL(s.official).hostname.replace(/^www\./, '');
+      const official = pre.links.filter((l) => l.includes(host)).length;
+      if (official < 2) E(`solo ${official} link verso ${host}`);
+    } else if (pre.links.filter((l) => /coffee-concept\.netlify\.app/.test(l)).length < 10) E('il portfolio non collega 10 siti');
+    if (Math.max(pre.overflowX, post.overflowX) > 1) E(`scroll orizzontale di ${Math.max(pre.overflowX, post.overflowX)} px`);
+    if (post.broken.length) E(`immagini rotte: ${post.broken.slice(0, 4).join(', ')}`);
+    if (!post.atEnd) r.warn.push(`[${vp.name}] fondo pagina non raggiunto`);
+    if (failed.length) failed.slice(0, 6).forEach((f) => E(`http ${f}`));
+
+    if (args.shots) {
+      const ids = await page.evaluate(() => [...document.querySelectorAll('main > section[id], [data-section][id]')].map((e) => e.id));
+      for (const id of ids) for (const f of [0.1, 0.5, 0.9]) {
+        await page.evaluate(([id, f]) => {
+          const el = document.getElementById(id); const sp = el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el;
+          const top = sp.getBoundingClientRect().top + scrollY; const h = Math.max(sp.offsetHeight - innerHeight, 1);
+          const y = top + h * f; window.__lab?.lenis ? window.__lab.lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y);
+        }, [id, f]);
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: join(outDir, `shot-${s.slug}-${vp.name}-${id}-${Math.round(f * 100)}.png`) });
+      }
+    }
+    await ctx.close();
+  }
+  if (r.errors.length) r.ok = false;
+  results.push(r);
+  console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${s.slug}  ${url}`);
+  for (const vp of ['desktop', 'mobile']) { const c = r.checks[vp]; if (c) console.log(`   ${vp}: sezioni ${c.sections} · trigger ${c.triggers} · seq ${JSON.stringify(c.seq)} · stati frame ${c.frameStates} · link ${c.links}`); }
+  r.errors.slice(0, 12).forEach((e) => console.log('   ✗', e));
+  r.warn.forEach((e) => console.log('   !', e));
+  server?.close();
+}
+await browser.close();
+writeFileSync(join(outDir, 'report.json'), JSON.stringify(results, null, 2));
+const fails = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - fails}/${results.length} PASS — screenshot e report in ${outDir}`);
+process.exit(fails ? 1 : 0);

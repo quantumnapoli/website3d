@@ -1,0 +1,5 @@
+{
+  "name": "static-export",
+  "private": true,
+  "description": "Export statico gia compilato: Netlify pubblica la cartella cosi com e."
+}
