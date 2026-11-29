@@ -1,12 +1,102 @@
 {
-  "caffen": { "place": "Napoli", "idea": "Il packaging si apre, libera i chicchi e la materia si ricompone in un espresso.", "direction": "Architettura · studio light · geometria", "tone": ["#e9e4da", "#b08f3e", "#141311"] },
-  "caffemoreno": { "place": "Napoli", "idea": "Un vortice di espresso si solleva nel buio e prende la forma del Vesuvio.", "direction": "Energia urbana · tipografia cinetica", "tone": ["#0d0d0f", "#c8102e", "#f4efe6"] },
-  "kenon": { "place": "Napoli", "idea": "Lo scroll diventa una macchina del tempo tra epoche della torrefazione.", "direction": "Heritage editoriale · seppia → colore", "tone": ["#efe6d2", "#7a5a2f", "#1c1712"] },
-  "brascafe": { "place": "Napoli", "idea": "Dalla pianta alla tazzina: la filiera raccontata dalla natura allo stabilimento.", "direction": "Documentario naturalistico · macro organiche", "tone": ["#e7e3d4", "#3f6b3a", "#2a1d14"] },
-  "italmoka": { "place": "Napoli", "idea": "Nel buio, una scintilla accende le braci e la tostatura prende forma.", "direction": "Fuoco · nero profondo · luce calda", "tone": ["#070605", "#e0641b", "#f1e6d6"] },
-  "evancaffe": { "place": "Ravenna", "idea": "Una torrefattrice CGI si assembla pezzo per pezzo ed entra in funzione.", "direction": "Industrial luxury · tavola tecnica", "tone": ["#16181a", "#9aa3ab", "#e8e6e1"] },
-  "pericaff": { "place": "Roma", "idea": "Un film d'autore in bianco e nero: dal sipario al bancone, fino al colore.", "direction": "Cinema italiano · pellicola · accento selettivo", "tone": ["#0e0e0e", "#d9d4c7", "#b3262b"] },
-  "caffeopera": { "place": "", "idea": "Una goccia diventa scultura liquida in una galleria d'arte contemporanea.", "direction": "Museo · spazio negativo · luce da galleria", "tone": ["#f3f1ec", "#1a1715", "#8c6b3f"] },
-  "mokaextra": { "place": "Arezzo", "idea": "Il velluto si muove, una goccia lo attraversa e il packaging ne emerge.", "direction": "Luxury editorial · velluto · luce teatrale", "tone": ["#2a0f14", "#c9a46a", "#f2e8dc"] },
-  "caffeaco": { "place": "Ovada", "idea": "Un viaggio narrativo dal porto di Genova alla tazzina.", "direction": "Documentario marittimo · diario di bordo", "tone": ["#1e2b35", "#c8a876", "#eef0ee"] }
+  "caffen": {
+    "place": "Napoli",
+    "idea": "Il packaging si apre, libera i chicchi e la materia si ricompone in un espresso.",
+    "direction": "Architettura · studio light · geometria",
+    "tone": [
+      "#e9e4da",
+      "#b08f3e",
+      "#141311"
+    ]
+  },
+  "caffemoreno": {
+    "place": "Napoli",
+    "idea": "Un vortice di espresso si solleva nel buio e prende la forma del Vesuvio.",
+    "direction": "Energia urbana · tipografia cinetica",
+    "tone": [
+      "#0d0d0f",
+      "#c8102e",
+      "#f4efe6"
+    ]
+  },
+  "kenon": {
+    "place": "Napoli",
+    "idea": "Lo scroll diventa una macchina del tempo tra epoche della torrefazione.",
+    "direction": "Heritage editoriale · seppia → colore",
+    "tone": [
+      "#efe6d2",
+      "#7a5a2f",
+      "#1c1712"
+    ]
+  },
+  "brascafe": {
+    "place": "Napoli",
+    "idea": "Dalla pianta alla tazzina: la filiera raccontata dalla natura allo stabilimento.",
+    "direction": "Documentario naturalistico · macro organiche",
+    "tone": [
+      "#e7e3d4",
+      "#3f6b3a",
+      "#2a1d14"
+    ]
+  },
+  "italmoka": {
+    "place": "Napoli · dagli anni Venti",
+    "idea": "Nel buio una scintilla accende la legna: la tostatura a legna, verificata, diventa il racconto.",
+    "direction": "Torcia nel buio · Bodoni · brace e avorio",
+    "tone": [
+      "#070504",
+      "#ff6a1a",
+      "#f3ebe0"
+    ]
+  },
+  "evancaffe": {
+    "place": "Ravenna",
+    "idea": "Una torrefattrice CGI si assembla pezzo per pezzo ed entra in funzione.",
+    "direction": "Industrial luxury · tavola tecnica",
+    "tone": [
+      "#16181a",
+      "#9aa3ab",
+      "#e8e6e1"
+    ]
+  },
+  "pericaff": {
+    "place": "Roma",
+    "idea": "Un film d'autore in bianco e nero: dal sipario al bancone, fino al colore.",
+    "direction": "Cinema italiano · pellicola · accento selettivo",
+    "tone": [
+      "#0e0e0e",
+      "#d9d4c7",
+      "#b3262b"
+    ]
+  },
+  "caffeopera": {
+    "place": "",
+    "idea": "Una goccia diventa scultura liquida in una galleria d'arte contemporanea.",
+    "direction": "Museo · spazio negativo · luce da galleria",
+    "tone": [
+      "#f3f1ec",
+      "#1a1715",
+      "#8c6b3f"
+    ]
+  },
+  "mokaextra": {
+    "place": "Arezzo",
+    "idea": "Il velluto si muove, una goccia lo attraversa e il packaging ne emerge.",
+    "direction": "Luxury editorial · velluto · luce teatrale",
+    "tone": [
+      "#2a0f14",
+      "#c9a46a",
+      "#f2e8dc"
+    ]
+  },
+  "caffeaco": {
+    "place": "Ovada",
+    "idea": "Un viaggio narrativo dal porto di Genova alla tazzina.",
+    "direction": "Documentario marittimo · diario di bordo",
+    "tone": [
+      "#1e2b35",
+      "#c8a876",
+      "#eef0ee"
+    ]
+  }
 }
