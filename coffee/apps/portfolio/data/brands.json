@@ -1,0 +1,162 @@
+[
+  {
+    "n": "01",
+    "slug": "caffen",
+    "name": "Caffen",
+    "concept": "THE ARCHITECTURE OF AROMA",
+    "url": "https://caffen-coffee-concept.netlify.app",
+    "official": "https://www.caffen.it/",
+    "place": "Napoli",
+    "idea": "Il packaging si apre, libera i chicchi e la materia si ricompone in un espresso.",
+    "direction": "Architettura · studio light · geometria",
+    "tone": [
+      "#e9e4da",
+      "#b08f3e",
+      "#141311"
+    ]
+  },
+  {
+    "n": "02",
+    "slug": "caffemoreno",
+    "name": "Caffè Moreno",
+    "concept": "NAPOLI ENERGY",
+    "url": "https://caffemoreno-coffee-concept.netlify.app",
+    "official": "https://caffemoreno.it/",
+    "place": "Napoli",
+    "idea": "Un vortice di espresso si solleva nel buio e prende la forma del Vesuvio.",
+    "direction": "Energia urbana · tipografia cinetica",
+    "tone": [
+      "#0d0d0f",
+      "#c8102e",
+      "#f4efe6"
+    ]
+  },
+  {
+    "n": "03",
+    "slug": "kenon",
+    "name": "Kenon",
+    "concept": "THE TIME MACHINE",
+    "url": "https://kenon-coffee-concept.netlify.app",
+    "official": "https://www.kenon.it/",
+    "place": "Napoli",
+    "idea": "Lo scroll diventa una macchina del tempo tra epoche della torrefazione.",
+    "direction": "Heritage editoriale · seppia → colore",
+    "tone": [
+      "#efe6d2",
+      "#7a5a2f",
+      "#1c1712"
+    ]
+  },
+  {
+    "n": "04",
+    "slug": "brascafe",
+    "name": "BrasCafè",
+    "concept": "FROM NATURE TO ESPRESSO",
+    "url": "https://brascafe-coffee-concept.netlify.app",
+    "official": "https://brascafe.it/",
+    "place": "Napoli",
+    "idea": "Dalla pianta alla tazzina: la filiera raccontata dalla natura allo stabilimento.",
+    "direction": "Documentario naturalistico · macro organiche",
+    "tone": [
+      "#e7e3d4",
+      "#3f6b3a",
+      "#2a1d14"
+    ]
+  },
+  {
+    "n": "05",
+    "slug": "italmoka",
+    "name": "Italmoka",
+    "concept": "BORN FROM FIRE",
+    "url": "https://italmoka-coffee-concept.netlify.app",
+    "official": "http://www.italmoka.com/",
+    "place": "Napoli",
+    "idea": "Nel buio, una scintilla accende le braci e la tostatura prende forma.",
+    "direction": "Fuoco · nero profondo · luce calda",
+    "tone": [
+      "#070605",
+      "#e0641b",
+      "#f1e6d6"
+    ]
+  },
+  {
+    "n": "06",
+    "slug": "evancaffe",
+    "name": "Evan Caffè",
+    "concept": "THE COFFEE MACHINE",
+    "url": "https://evancaffe-coffee-concept.netlify.app",
+    "official": "https://www.evancaffe.it/",
+    "place": "Ravenna",
+    "idea": "Una torrefattrice CGI si assembla pezzo per pezzo ed entra in funzione.",
+    "direction": "Industrial luxury · tavola tecnica",
+    "tone": [
+      "#16181a",
+      "#9aa3ab",
+      "#e8e6e1"
+    ]
+  },
+  {
+    "n": "07",
+    "slug": "pericaff",
+    "name": "Pericaff",
+    "concept": "COFFEE & CINEMA",
+    "url": "https://pericaff-coffee-concept.netlify.app",
+    "official": "https://pericaff.com/",
+    "place": "Roma",
+    "idea": "Un film d'autore in bianco e nero: dal sipario al bancone, fino al colore.",
+    "direction": "Cinema italiano · pellicola · accento selettivo",
+    "tone": [
+      "#0e0e0e",
+      "#d9d4c7",
+      "#b3262b"
+    ]
+  },
+  {
+    "n": "08",
+    "slug": "caffeopera",
+    "name": "Caffè OPERA",
+    "concept": "THE ART OF COFFEE",
+    "url": "https://caffeopera-coffee-concept.netlify.app",
+    "official": "https://www.caffeopera.com/",
+    "place": "",
+    "idea": "Una goccia diventa scultura liquida in una galleria d'arte contemporanea.",
+    "direction": "Museo · spazio negativo · luce da galleria",
+    "tone": [
+      "#f3f1ec",
+      "#1a1715",
+      "#8c6b3f"
+    ]
+  },
+  {
+    "n": "09",
+    "slug": "mokaextra",
+    "name": "Moka Extra",
+    "concept": "THE VELVET EXPERIENCE",
+    "url": "https://mokaextra-coffee-concept.netlify.app",
+    "official": "https://mokaextra.it/",
+    "place": "Arezzo",
+    "idea": "Il velluto si muove, una goccia lo attraversa e il packaging ne emerge.",
+    "direction": "Luxury editorial · velluto · luce teatrale",
+    "tone": [
+      "#2a0f14",
+      "#c9a46a",
+      "#f2e8dc"
+    ]
+  },
+  {
+    "n": "10",
+    "slug": "caffeaco",
+    "name": "Caffè ACO",
+    "concept": "THE COFFEE VOYAGE",
+    "url": "https://caffeaco-coffee-concept.netlify.app",
+    "official": "https://www.caffeaco.it/",
+    "place": "Ovada",
+    "idea": "Un viaggio narrativo dal porto di Genova alla tazzina.",
+    "direction": "Documentario marittimo · diario di bordo",
+    "tone": [
+      "#1e2b35",
+      "#c8a876",
+      "#eef0ee"
+    ]
+  }
+]

@@ -74,7 +74,7 @@ for (const s of list) {
     await page.waitForTimeout(3000);
     const pre = await page.evaluate(() => {
       const seqs = [...document.querySelectorAll('canvas[data-sequence]')];
-      const sections = document.querySelectorAll('main > section, [data-section]');
+      const sections = document.querySelectorAll('main > section, main > .pin-spacer > section, [data-section]');
       const links = [...document.querySelectorAll('a[href^="http"]')].map((a) => a.href);
       return {
         lang: document.documentElement.lang,
@@ -133,7 +133,7 @@ for (const s of list) {
     if (failed.length) failed.slice(0, 6).forEach((f) => E(`http ${f}`));
 
     if (args.shots) {
-      const ids = await page.evaluate(() => [...document.querySelectorAll('main > section[id], [data-section][id]')].map((e) => e.id));
+      const ids = await page.evaluate(() => [...new Set([...document.querySelectorAll('main > section[id], main > .pin-spacer > section[id], [data-section][id]')].map((e) => e.id))]);
       for (const id of ids) for (const f of [0.1, 0.5, 0.9]) {
         await page.evaluate(([id, f]) => {
           const el = document.getElementById(id); const sp = el.parentElement?.classList.contains('pin-spacer') ? el.parentElement : el;
