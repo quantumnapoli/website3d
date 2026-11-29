@@ -205,7 +205,7 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .intro__pin { position: relative; min-height: 100svh; display: grid; align-content: center; padding: 120px var(--gutter); }
 .intro__label { color: var(--muted); margin-bottom: 28px; }
 .intro__text { font-size: clamp(30px, 4.6vw, 80px); line-height: 1.02; letter-spacing: -.045em; font-weight: 500; max-width: 17em; }
-.intro__text .iw { display: inline-block; }
+.intro__text .iw { color: rgba(238, 237, 233, .16); }
 
 /* ---------- PILASTRI (031) ---------- */
 .pillars { position: relative; z-index: 2; }

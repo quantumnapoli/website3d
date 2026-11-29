@@ -149,36 +149,15 @@
 
   /* ========== 1. Sezioni bloccate, in ordine dall'alto (spostano tutto ciò che segue) ========== */
 
-  // INTRO: le parole sparse si ricompongono in un paragrafo (docs/gsap/004)
+  // INTRO: il testo è già al suo posto, grigio; scorrendo le parole diventano bianche una dopo l'altra
   const introText = $('.intro__text');
   if (introText) {
     introText.innerHTML = introText.textContent.trim().split(/\s+/).map((w) => '<span class="iw">' + w + '</span>').join(' ');
     const words = $$('.iw', introText);
-    // il pin nasce subito (serve all'ordine delle sezioni sotto); le parole partono solo a font caricato
     const introPin = ScrollTrigger.create({ trigger: '.intro', start: 'top top', end: () => '+=' + window.innerHeight * 1.3, pin: '.intro__pin', invalidateOnRefresh: true });
-    gsap.set(introText, { autoAlpha: 0 });
-    const spread = [.42, .3, .5, .36, .46, .28, .4]; // scostamenti fissi: niente nuovi valori casuali a ogni refresh
-    let built = null;
-    const build = () => {
-      if (built) { built.scrollTrigger.kill(); built.kill(); gsap.set(words, { clearProps: 'x,opacity' }); }
-      // righe calcolate sul font definitivo
-      const lines = [];
-      let last = null;
-      words.forEach((w) => { if (w.offsetTop !== last) { lines.push([]); last = w.offsetTop; } lines[lines.length - 1].push(w); });
-      built = gsap.timeline({
-        scrollTrigger: { trigger: '.intro', start: 'top 75%', end: () => introPin.start + window.innerHeight * .9, scrub: .6, invalidateOnRefresh: true }
-      });
-      lines.forEach((line, i) => {
-        const dir = i % 2 ? 1 : -1;
-        built.fromTo(line,
-          { x: () => dir * window.innerWidth * spread[i % spread.length], opacity: .12 },
-          { x: 0, opacity: 1, stagger: .08, ease: 'power2.out', duration: 1 }, 0);
-      });
-      gsap.set(introText, { autoAlpha: 1 });
-    };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { build(); ScrollTrigger.refresh(); });
-    let rw = window.innerWidth;
-    window.addEventListener('resize', () => { if (window.innerWidth !== rw) { rw = window.innerWidth; build(); } });
+    gsap.timeline({
+      scrollTrigger: { trigger: '.intro', start: 'top 70%', end: () => introPin.start + window.innerHeight, scrub: .4, invalidateOnRefresh: true }
+    }).to(words, { color: '#eeede9', duration: .5, stagger: .12, ease: 'none' });
   }
 
   // METODO: tre pannelli che si inclinano in 3D mentre il successivo sale (docs/gsap/031)
@@ -203,35 +182,26 @@
     });
   }
 
-  // LA MIA STORIA: frasi che salgono lettera per lettera (docs/gsap/009)
+  // LA MIA STORIA: le frasi cambiano intere (docs/gsap/009, versione a frase intera):
+  // quella attuale sale e sfuma, la successiva arriva dal basso
   const story = $('.story');
   if (story) {
     story.classList.add('js-story');
     const lines = $$('.story__line', story);
-    // lettere raggruppate per parola, così su mobile la frase va a capo tra le parole
-    const letters = lines.map((line) => {
-      const text = line.textContent.trim();
-      line.setAttribute('aria-label', text);
-      line.innerHTML = text.split(' ')
-        .map((word) => '<span class="sw" aria-hidden="true">' + word.split('').map((c) => '<span>' + c + '</span>').join('') + '</span>')
-        .join(' ');
-      return $$('.sw > span', line);
-    });
     const counter = $('[data-story-n]', story);
+    gsap.set(lines.slice(1), { yPercent: 60, opacity: 0 });
     const tl = gsap.timeline({
       scrollTrigger: {
-        trigger: story, start: 'top top', end: () => '+=' + window.innerHeight * 4, pin: '.story__pin', scrub: true,
+        trigger: story, start: 'top top', end: () => '+=' + window.innerHeight * 3.5, pin: '.story__pin', scrub: .6,
         onUpdate: (s) => { counter.textContent = String(Math.min(lines.length, Math.floor(s.progress * lines.length) + 1)).padStart(2, '0'); }
       }
     });
-    // valori fissi in vh e fromTo: con from() + invalidateOnRefresh le posizioni di partenza venivano registrate già spostate
     lines.forEach((line, i) => {
       if (!lines[i + 1]) return;
-      tl.to(line, { yPercent: -50, y: '-50vh', ease: 'power4.in' })
-        .to(letters[i], { yPercent: -50, y: '-50vh', stagger: -.02, ease: 'power2.in' }, '<')
-        .fromTo(lines[i + 1], { yPercent: 50, y: '50vh' }, { yPercent: 0, y: 0, ease: 'power4.out' }, '<')
-        .fromTo(letters[i + 1], { yPercent: 50, y: '50vh' }, { yPercent: 0, y: 0, stagger: -.02, ease: 'power2.out' }, '<');
+      tl.to(line, { yPercent: -60, opacity: 0, duration: 1, ease: 'power2.in' }, '+=.6')
+        .to(lines[i + 1], { yPercent: 0, opacity: 1, duration: 1, ease: 'power2.out' }, '-=.35');
     });
+    tl.to({}, { duration: .6 }); // l'ultima frase resta un momento prima di sbloccare
     gsap.from('.story__photo', { y: 60, rotate: 6, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: story, start: 'top 60%', once: true } });
   }
 
