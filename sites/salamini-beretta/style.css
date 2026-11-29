@@ -1,0 +1,330 @@
+/* Salamini Beretta — Grande in piccolo
+   Palette dalla vaschetta: blu notte, blu reale, oro del lettering, crema, rosso dell'ovale. */
+:root {
+  --night: #071a44;
+  --deep: #04102d;
+  --navy: #0b2560;
+  --royal: #1647a5;
+  --gold: #d4a84b;
+  --gold-hi: #f0cf86;
+  --cream: #f6efe2;
+  --cream-dim: #d9d2c4;
+  --ruby: #9e2a2b;
+  --red: #c8302c;
+  --chili: #5c0f12;
+  --smoke: #2a2119;
+  --ink: #0a0a0c;
+  --display: 'Marcellus', 'Trajan Pro', Georgia, serif;
+  --sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --pad: clamp(20px, 4.5vw, 72px);
+  --loader-bg: var(--deep);
+  --loader-fg: var(--cream);
+  --cursor: var(--gold-hi);
+  --bg: var(--night);
+}
+
+html { background: var(--deep); }
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font: 400 clamp(16px, 1.05vw, 18px)/1.6 var(--sans);
+  transition: background-color .01s;
+}
+::selection { background: var(--gold); color: var(--night); }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 4px; border-radius: 4px; }
+
+/* grana pellicola leggera, statica (nessun costo di animazione) */
+.grain {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* loader */
+.loader__logo { width: 120px; height: auto; }
+.loader__inner span { font: 400 15px/1 var(--display); letter-spacing: .5em; text-transform: uppercase; color: var(--gold-hi); padding-left: .5em; }
+
+/* ---------- NAV ---------- */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+  display: flex; align-items: center; gap: clamp(12px, 2vw, 28px);
+  padding: 14px var(--pad);
+  background: linear-gradient(to bottom, rgba(4, 16, 45, .78), rgba(4, 16, 45, 0));
+}
+.lab-back {
+  font: 500 13px/1 var(--sans); letter-spacing: .06em; text-decoration: none; color: var(--cream);
+  padding: 10px 12px; min-height: 44px; display: inline-flex; align-items: center;
+  border: 1px solid rgba(246, 239, 226, .28); border-radius: 999px; transition: border-color .3s, color .3s;
+}
+.lab-back:hover { border-color: var(--gold); color: var(--gold-hi); }
+.nav__logo { display: block; min-height: 44px; }
+.nav__logo img { width: 86px; height: auto; filter: drop-shadow(0 4px 14px rgba(0,0,0,.45)); }
+.nav__links { display: flex; gap: clamp(14px, 2vw, 30px); margin-left: auto; }
+.nav__links a {
+  position: relative; text-decoration: none; font: 500 14px/1 var(--sans); letter-spacing: .04em; color: var(--cream);
+  padding: 14px 0;
+}
+.nav__links a::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 8px; height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.2,.7,.2,1);
+}
+.nav__links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* ---------- PULSANTI ---------- */
+.btn {
+  --fill: var(--gold);
+  position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 48px;
+  padding: 0 24px; border-radius: 999px; overflow: hidden; isolation: isolate;
+  font: 600 15px/1 var(--sans); letter-spacing: .02em; text-decoration: none; white-space: nowrap;
+  transition: color .4s cubic-bezier(.2,.7,.2,1);
+}
+.btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--fill);
+  transform: translateY(101%); transition: transform .5s cubic-bezier(.2,.7,.2,1);
+}
+.btn:hover::before, .btn:focus-visible::before { transform: translateY(0); }
+.btn i { font-style: normal; transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+.btn:hover i { transform: translate(3px, -3px); }
+.btn--nav { margin-left: 8px; border: 1px solid var(--gold); color: var(--gold-hi); min-height: 44px; padding: 0 18px; font-size: 14px; }
+.btn--nav:hover { color: var(--night); }
+.btn--primary { background: var(--gold); color: var(--night); --fill: var(--cream); padding: 0 30px; min-height: 58px; font-size: 16px; }
+.btn--ghost { border: 1px solid rgba(246, 239, 226, .5); color: var(--cream); --fill: var(--cream); }
+.btn--ghost:hover { color: var(--night); }
+
+/* ---------- TIPOGRAFIA ---------- */
+.eyebrow {
+  font: 500 12px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--gold-hi); margin: 0 0 22px;
+}
+.eyebrow--dark { color: var(--night); }
+.h2 {
+  font: 400 clamp(36px, 5vw, 84px)/1.02 var(--display); letter-spacing: -.01em; margin: 0 0 24px; text-wrap: balance;
+}
+.h2--xl { font-size: clamp(46px, 8.4vw, 150px); line-height: .94; }
+.body { max-width: 34ch; color: var(--cream); margin: 0; text-wrap: pretty; }
+.kin { display: inline-block; }
+.kin--gold { color: var(--gold-hi); }
+.line { display: block; overflow: hidden; padding-bottom: .06em; }
+.line > span { display: block; will-change: transform; }
+
+/* fallback senza WebGL */
+.webgl-fallback { display: none; }
+.no-webgl .webgl-fallback {
+  display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: .55;
+}
+
+/* ---------- 1. HERO ---------- */
+.hero { height: 260vh; position: relative; }
+.hero__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--deep); }
+.hero__media { position: absolute; inset: -4%; will-change: transform; }
+.hero__shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 60%, rgba(7, 26, 68, 0) 30%, rgba(4, 16, 45, .78) 100%),
+    linear-gradient(to top, rgba(4, 16, 45, .85), rgba(4, 16, 45, 0) 45%);
+}
+.hero__dust {
+  position: absolute; inset: -10%; pointer-events: none; opacity: .7;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, var(--gold-hi), transparent 60%),
+    radial-gradient(1px 1px at 28% 68%, var(--gold), transparent 60%),
+    radial-gradient(2px 2px at 44% 14%, var(--gold-hi), transparent 60%),
+    radial-gradient(1px 1px at 63% 81%, var(--cream), transparent 60%),
+    radial-gradient(1.5px 1.5px at 77% 33%, var(--gold), transparent 60%),
+    radial-gradient(1px 1px at 88% 58%, var(--gold-hi), transparent 60%),
+    radial-gradient(2px 2px at 92% 12%, var(--gold), transparent 60%),
+    radial-gradient(1px 1px at 6% 86%, var(--gold-hi), transparent 60%);
+  background-size: 640px 640px;
+}
+.hero__copy {
+  position: absolute; left: 0; right: 0; bottom: clamp(48px, 9vh, 110px);
+  padding: 0 var(--pad); display: grid; justify-items: center; text-align: center;
+}
+.kicker {
+  display: inline-flex; align-items: center; gap: 14px; margin: 0 0 10px;
+  font: 500 13px/1 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: var(--gold-hi);
+}
+.kicker__line { width: 46px; height: 1px; background: var(--gold); transform-origin: right; }
+.hero__title {
+  margin: 0; font: 400 clamp(76px, 19vw, 330px)/.84 var(--display); letter-spacing: -.02em;
+  color: var(--cream);
+}
+.hero__word { display: inline-block; white-space: nowrap; }
+.hero__word .ch {
+  display: inline-block; will-change: transform;
+  /* come il lettering della vaschetta: lettere crema con filetto oro */
+  color: var(--cream); -webkit-text-stroke: .014em var(--gold); paint-order: stroke fill;
+  text-shadow: 0 .03em 0 rgba(120, 84, 20, .6), 0 10px 40px rgba(0, 0, 0, .55);
+}
+.hero__sub { margin: 14px 0 0; font: 400 clamp(20px, 2.2vw, 34px)/1.2 var(--display); color: var(--cream); }
+.hero__hint {
+  position: absolute; right: var(--pad); bottom: 40px; display: grid; justify-items: center; gap: 10px;
+  font: 500 11px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: var(--cream-dim);
+}
+.hero__hint i { width: 1px; height: 54px; background: linear-gradient(var(--gold), transparent); animation: hint 2.2s ease-in-out infinite; transform-origin: top; }
+@keyframes hint { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ---------- SCENE 3D (pin) ---------- */
+.scene3d { position: relative; }
+.pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* 2. STORIA */
+.year {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .02em;
+  font: 400 clamp(160px, 34vw, 600px)/1 var(--display); color: transparent;
+  -webkit-text-stroke: 1px rgba(212, 168, 75, .55); pointer-events: none; user-select: none;
+}
+.year span { display: inline-block; will-change: transform; }
+.storia__copy { position: absolute; left: var(--pad); bottom: clamp(40px, 10vh, 120px); max-width: 560px; }
+.storia__copy .h2 { font-size: clamp(34px, 4vw, 64px); }
+.storia__tag {
+  position: absolute; right: var(--pad); bottom: clamp(40px, 10vh, 120px); display: grid; gap: 14px; justify-items: end;
+  font: 500 12px/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--cream);
+}
+.storia__tag b { width: 1px; height: 120px; background: linear-gradient(var(--gold), rgba(212,168,75,.1)); transform-origin: top; }
+
+/* 3. TAGLIO */
+.taglio__copy { position: absolute; left: var(--pad); top: clamp(96px, 16vh, 180px); max-width: 980px; }
+.taglio__copy .body { margin-top: 10px; }
+.steps {
+  position: absolute; right: var(--pad); bottom: clamp(40px, 9vh, 100px); margin: 0; padding: 0; list-style: none;
+  display: grid; gap: 14px; font: 500 14px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase;
+}
+.steps li { display: flex; gap: 14px; align-items: baseline; color: var(--cream-dim); transition: color .4s; }
+.steps li b { font: 400 13px/1 var(--display); color: var(--gold); width: 28px; }
+.steps li.is-on { color: var(--cream); }
+.wipe { position: absolute; inset: 0; background: var(--deep); transform: translateY(100%); pointer-events: none; z-index: 2; }
+
+/* ---------- 4. DENTRO ---------- */
+.dentro { height: 340vh; position: relative; background: var(--deep); }
+.dentro__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.dentro__media { position: absolute; inset: 0; clip-path: ellipse(0% 0% at 50% 50%); will-change: clip-path; }
+.dentro__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 16, 45, .9) 0%, rgba(4, 16, 45, .55) 38%, rgba(4, 16, 45, 0) 70%); }
+.dentro__copy { position: absolute; left: var(--pad); top: 50%; transform: translateY(-50%); max-width: 520px; }
+.ingr { list-style: none; margin: 8px 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.ingr li {
+  padding: 10px 16px; border: 1px solid rgba(240, 207, 134, .45); border-radius: 999px;
+  font: 500 15px/1.2 var(--sans); background: rgba(4, 16, 45, .72);
+}
+.ingr li small { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-hi); }
+.fine { font-size: 14px; color: var(--cream-dim); margin: 0; }
+.nutri {
+  position: absolute; right: var(--pad); bottom: clamp(32px, 8vh, 90px); margin: 0;
+  display: grid; grid-template-columns: repeat(4, auto); gap: 10px clamp(20px, 3vw, 48px);
+  padding: 22px 26px; border-radius: 18px; background: rgba(4, 16, 45, .82); border: 1px solid rgba(240, 207, 134, .25);
+}
+.nutri dt { font: 500 11px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-hi); margin-bottom: 8px; }
+.nutri dd { margin: 0; font: 400 15px/1 var(--sans); color: var(--cream-dim); }
+.nutri dd b { font: 400 clamp(30px, 3.4vw, 52px)/1 var(--display); color: var(--cream); font-variant-numeric: tabular-nums; }
+.nutri__note { grid-column: 1 / -1; margin: 6px 0 0; font-size: 12px; color: var(--cream-dim); }
+
+/* ---------- 5. GUSTI ---------- */
+.gusti .pin { display: grid; }
+.marquee { position: absolute; left: 0; right: 0; top: clamp(150px, 22vh, 230px); overflow: hidden; pointer-events: none; opacity: .09; }
+.marquee__track { display: flex; gap: .4em; width: max-content; white-space: nowrap; font: 400 clamp(110px, 18vw, 300px)/1 var(--display); color: var(--cream); will-change: transform; }
+.marquee__track i { font-style: normal; font-size: .4em; align-self: center; color: var(--gold); }
+.gusti__rail { position: absolute; inset: 0; display: flex; width: 300%; will-change: transform; }
+.gusto { width: 33.3333%; height: 100%; position: relative; padding: 0 var(--pad); }
+.gusto__n { position: absolute; top: clamp(100px, 15vh, 150px); left: var(--pad); margin: 0; font: 400 14px/1 var(--display); letter-spacing: .2em; color: var(--gold-hi); }
+.gusto__t { position: absolute; left: var(--pad); bottom: clamp(120px, 18vh, 200px); margin: 0; font: 400 clamp(64px, 11vw, 200px)/.9 var(--display); letter-spacing: -.02em; }
+.gusto .body { position: absolute; left: var(--pad); bottom: clamp(56px, 9vh, 110px); }
+.gusti__cta { position: absolute; right: var(--pad); bottom: clamp(56px, 9vh, 110px); z-index: 2; }
+
+/* ---------- 6. FORMATI ---------- */
+.formati { height: 320vh; position: relative; background: var(--deep); }
+.formati__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.formati__media { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
+.formati__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(4, 16, 45, .94) 0%, rgba(4, 16, 45, .4) 42%, rgba(4, 16, 45, .25) 100%); }
+.formati__head { position: absolute; left: var(--pad); top: clamp(96px, 14vh, 150px); }
+.cards {
+  position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(48px, 8vh, 90px);
+  list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px;
+  perspective: 900px;
+}
+.card {
+  position: relative; padding: 20px 18px 22px; border-radius: 16px; min-height: 170px;
+  background: rgba(7, 26, 68, .88); border: 1px solid rgba(240, 207, 134, .3);
+  transform-style: preserve-3d; will-change: transform; transition: border-color .3s;
+}
+.card:hover { border-color: var(--gold); }
+.card__w { display: block; font: 400 clamp(28px, 2.6vw, 40px)/1 var(--display); color: var(--gold-hi); margin-bottom: 18px; }
+.card h3 { font: 600 16px/1.2 var(--sans); margin: 0 0 8px; }
+.card p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--cream-dim); }
+.formati__note { position: absolute; right: var(--pad); top: clamp(104px, 15vh, 160px); margin: 0; font-size: 13px; color: var(--cream-dim); max-width: 26ch; text-align: right; }
+
+/* ---------- 7. FRIGO ---------- */
+.frigo { background: var(--gold); color: var(--night); position: relative; }
+.frigo .pin { display: grid; align-content: center; }
+.frigo__temp {
+  position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%);
+  display: flex; align-items: flex-start; font: 400 clamp(120px, 26vw, 460px)/.8 var(--display); letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums; color: var(--night);
+}
+.frigo__sign { font-size: .5em; margin-top: .14em; }
+.frigo__deg { font-size: .26em; margin: .1em 0 0 .12em; letter-spacing: 0; }
+.frigo__bar { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(32px, 7vh, 70px); height: 2px; background: rgba(7, 26, 68, .25); }
+.frigo__bar i { display: block; height: 100%; background: var(--night); transform: scaleX(0); transform-origin: left; }
+.frigo__copy { position: relative; padding: 0 var(--pad); max-width: 640px; }
+.frigo__copy .body { color: var(--night); }
+
+/* ---------- 8. FINALE ---------- */
+.finale { min-height: 100vh; min-height: 100svh; display: grid; place-items: end center; text-align: center; padding: 44vh var(--pad) 72px; position: relative; }
+.finale__inner { display: grid; justify-items: center; gap: 22px; position: relative; z-index: 1; }
+.finale__logo { width: clamp(110px, 10vw, 150px); height: auto; filter: drop-shadow(0 10px 30px rgba(0,0,0,.5)); }
+.finale__title { margin: 0; font: 400 clamp(56px, 11vw, 190px)/.9 var(--display); letter-spacing: -.02em; }
+.finale__title em { font-style: italic; color: var(--gold-hi); font-size: .55em; vertical-align: .32em; }
+.finale__body { max-width: 40ch; text-align: center; }
+.finale__ctas { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 8px; }
+.finale__addr { margin: 10px 0 0; font-size: 13px; letter-spacing: .06em; color: var(--cream-dim); }
+.concept-note { background: var(--deep); color: var(--cream-dim); opacity: 1; }
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 900px) {
+  .nav__links { display: none; }
+  .btn--nav { margin-left: auto; }
+  .cards { grid-template-columns: repeat(3, 1fr); }
+  .card { min-height: 0; padding: 14px; }
+  .card p { display: none; }
+  .card__w { margin-bottom: 8px; }
+  .nutri { grid-template-columns: repeat(2, auto); }
+}
+@media (max-width: 600px) {
+  .nav { padding: 10px 16px; gap: 10px; }
+  .nav__logo img { width: 66px; }
+  .btn--nav span { display: none; }
+  .btn--nav { padding: 0 16px; }
+  .btn--nav i { font-size: 16px; }
+  .lab-back { padding: 10px 12px; }
+  .hero__hint { display: none; }
+  .hero__copy { bottom: 64px; }
+  .storia__tag { display: none; }
+  .storia__copy { bottom: 40px; right: 16px; }
+  .taglio__copy { top: 96px; right: 16px; }
+  .steps { left: 16px; right: auto; bottom: 36px; grid-auto-flow: column; gap: 16px; font-size: 12px; }
+  .steps li { flex-direction: column; gap: 6px; }
+  .dentro__shade { background: linear-gradient(to top, rgba(4, 16, 45, .95) 0%, rgba(4, 16, 45, .7) 55%, rgba(4, 16, 45, .2) 100%); }
+  .dentro__copy { top: auto; bottom: 200px; transform: none; right: 16px; }
+  .dentro__copy .h2 { font-size: 34px; }
+  .ingr { gap: 6px; margin-bottom: 12px; }
+  .ingr li { padding: 7px 11px; font-size: 13px; }
+  .nutri { left: 16px; right: 16px; bottom: 24px; grid-template-columns: repeat(4, 1fr); padding: 14px; gap: 8px 10px; }
+  .nutri dt { font-size: 11px; letter-spacing: .1em; }
+  .nutri dd { font-size: 12px; }
+  .nutri dd b { font-size: 26px; }
+  .gusto__t { bottom: 150px; }
+  .gusto .body { bottom: 96px; right: 16px; }
+  .gusti__cta { left: 16px; right: auto; bottom: 28px; }
+  .formati__head { top: 92px; }
+  .formati__note { display: none; }
+  .cards { grid-template-columns: repeat(2, 1fr); gap: 8px; bottom: 28px; left: 16px; right: 16px; }
+  .card { padding: 12px; border-radius: 12px; }
+  .card__w { font-size: 24px; }
+  .card h3 { font-size: 14px; }
+  .frigo__temp { top: 14%; transform: none; right: 16px; }
+  .frigo .pin { align-content: end; padding-bottom: 80px; }
+  .finale__ctas { flex-direction: column; align-items: stretch; width: 100%; }
+  .finale__ctas .btn { justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__hint i { animation: none; }
+  .dentro__media { clip-path: none; }
+}

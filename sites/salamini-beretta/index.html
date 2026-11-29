@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Salamini Beretta — Grande in piccolo</title>
+  <meta name="description" content="Concept 3D per i Salamini Beretta: il salame senza budello di Fratelli Beretta, dal 1812. Tre gusti, i formati, gli ingredienti.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#071a44">
+  <meta property="og:title" content="Salamini Beretta — Grande in piccolo">
+  <meta property="og:description" content="Concept dimostrativo: il salamino Fratelli Beretta raccontato in 3D, allo scroll.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'><ellipse cx='32' cy='20' rx='30' ry='18' fill='%23c8302c' stroke='%231f7a3d' stroke-width='3'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/hero-poster.jpg">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/fratelli-beretta-logo.webp" alt="" width="120" height="71">
+      <span>Salamini</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>
+    <a class="nav__logo" href="#top" aria-label="Salamini Beretta, torna all'inizio">
+      <img src="media/brand/fratelli-beretta-logo.webp" alt="Fratelli Beretta 1812" width="86" height="51">
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#storia">1812</a><a href="#taglio">Il taglio</a><a href="#gusti">Gusti</a><a href="#formati">Formati</a>
+    </nav>
+    <a class="btn btn--nav" data-magnetic href="https://www.fratelliberetta.com/brand/salamini-beretta/" target="_blank" rel="noopener"><span>Sito ufficiale</span><i aria-hidden="true">↗</i></a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO — video in scrub, titolo monumentale, iris che si chiude sul salamino -->
+    <section class="hero" id="hero" aria-label="Salamini Beretta">
+      <div class="hero__stage">
+        <div class="hero__media" data-depth="0">
+          <video class="bg-video" data-scrub data-src="media/hero.mp4" data-src-mobile="media/hero-mobile.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <div class="hero__shade"></div>
+        </div>
+        <div class="hero__dust" data-depth="1" aria-hidden="true"></div>
+        <div class="hero__copy" data-depth="2">
+          <p class="kicker"><span class="kicker__line"></span>Fratelli Beretta · dal 1812</p>
+          <h1 class="hero__title" aria-label="Salamini"><span class="hero__word">Salamini</span></h1>
+          <p class="hero__sub">Il salame, in piccolo.</p>
+        </div>
+        <div class="hero__hint" aria-hidden="true"><span>Scorri</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- 2. DAL 1812 — salamino 3D, orbit della camera, le spezie formano “1812” -->
+    <section class="storia scene3d" id="storia" aria-labelledby="storia-t">
+      <div class="pin">
+        <div class="year" aria-hidden="true"><span>1</span><span>8</span><span>1</span><span>2</span></div>
+        <div class="storia__copy">
+          <p class="eyebrow">Capitolo I — L'origine</p>
+          <h2 id="storia-t" class="h2" data-lines>Più di duecento anni di salumeria, in un morso.</h2>
+          <p class="body">Fratelli Beretta nasce il 5 maggio 1812 a Barzanò, in Brianza. Oggi la sede è a Trezzo sull'Adda.
+            I Salamini portano quella storia in un formato che sta nel palmo di una mano.</p>
+        </div>
+        <div class="storia__tag" aria-hidden="true">
+          <span>Barzanò</span><b></b><span>Trezzo sull'Adda</span>
+        </div>
+        <img class="webgl-fallback" src="media/hero-poster.jpg" alt="Un salamino Beretta su ardesia, in luce calda" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <!-- 3. SENZA BUDELLO — il salamino si apre in fette (morph) -->
+    <section class="taglio scene3d" id="taglio" aria-labelledby="taglio-t">
+      <div class="pin">
+        <div class="taglio__copy">
+          <p class="eyebrow">Capitolo II — Il taglio</p>
+          <h2 id="taglio-t" class="h2 h2--xl"><span class="kin">Salame</span> <span class="kin">senza</span> <span class="kin kin--gold">budello.</span></h2>
+          <p class="body">È la prima riga sulla vaschetta. Niente pelle da togliere: si apre e si mangia, fetta dopo fetta o in un boccone.</p>
+        </div>
+        <ol class="steps" aria-label="Le fasi del taglio">
+          <li><b>01</b>Intero</li>
+          <li><b>02</b>Al taglio</li>
+          <li><b>03</b>Fetta dopo fetta</li>
+        </ol>
+        <div class="wipe" aria-hidden="true"></div>
+        <img class="webgl-fallback" src="media/taglio-poster.jpg" alt="La sezione di un salamino: carne rosso rubino marmorizzata di grasso bianco" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <!-- 4. DENTRO LA FETTA — video macro in scrub, ingredienti e valori -->
+    <section class="dentro" id="dentro" aria-labelledby="dentro-t">
+      <div class="dentro__stage">
+        <div class="dentro__media">
+          <video class="bg-video" data-scrub data-src="media/taglio.mp4" data-src-mobile="media/taglio-mobile.mp4" poster="media/taglio-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="dentro__shade"></div>
+        </div>
+        <div class="dentro__copy">
+          <p class="eyebrow">Capitolo III — Dentro la fetta</p>
+          <h2 id="dentro-t" class="h2">Quello che c'è,<br>riga per riga.</h2>
+          <ul class="ingr" aria-label="Ingredienti">
+            <li>Carne di suino</li><li>Sale</li><li>Destrosio</li><li>Spezie</li><li>Aromi naturali</li>
+            <li><small>Antiossidante</small> ascorbato di sodio</li><li><small>Conservante</small> nitrito di sodio</li>
+          </ul>
+          <p class="fine">Carne — Origine: UE. Senza glutine e senza lattosio.</p>
+        </div>
+        <dl class="nutri" aria-label="Valori medi per 100 grammi">
+          <div><dt>Energia</dt><dd><b data-count="483">483</b> kcal</dd></div>
+          <div><dt>Proteine</dt><dd><b data-count="28">28</b> g</dd></div>
+          <div><dt>Grassi</dt><dd><b data-count="41">41</b> g</dd></div>
+          <div><dt>Sale</dt><dd><b data-count="3.5" data-dec="1">3,5</b> g</dd></div>
+          <p class="nutri__note">Valori medi per 100 g, dalla confezione Classico</p>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 5. TRE GUSTI — pin orizzontale, colore pieno e particelle per gusto -->
+    <section class="gusti scene3d" id="gusti" aria-labelledby="gusti-t">
+      <div class="pin">
+        <h2 id="gusti-t" class="sr-only">Tre gusti</h2>
+        <div class="marquee" aria-hidden="true"><div class="marquee__track">
+          <span>Classico</span><i>✦</i><span>Piccante</span><i>✦</i><span>Affumicato</span><i>✦</i>
+          <span>Classico</span><i>✦</i><span>Piccante</span><i>✦</i><span>Affumicato</span><i>✦</i>
+        </div></div>
+        <div class="gusti__rail">
+          <article class="gusto" data-flavor="0">
+            <p class="gusto__n">01 / 03</p>
+            <h3 class="gusto__t">Classico</h3>
+            <p class="body">La ricetta di sempre, quella che sulla vaschetta si chiama “Originale”.</p>
+          </article>
+          <article class="gusto" data-flavor="1">
+            <p class="gusto__n">02 / 03</p>
+            <h3 class="gusto__t">Piccante</h3>
+            <p class="body">Lo stesso salamino senza budello, insaporito al peperoncino.</p>
+          </article>
+          <article class="gusto" data-flavor="2">
+            <p class="gusto__n">03 / 03</p>
+            <h3 class="gusto__t">Affumicato</h3>
+            <p class="body">Passato al fumo e pronto da mangiare, come gli altri due.</p>
+          </article>
+        </div>
+        <div class="gusti__cta">
+          <a class="btn btn--ghost" data-magnetic href="https://www.fratelliberetta.com/brand/salamini-beretta/" target="_blank" rel="noopener"><span>Scopri la linea</span><i aria-hidden="true">↗</i></a>
+        </div>
+        <img class="webgl-fallback" src="media/aperitivo-poster.jpg" alt="Salamini interi e a fette su un tagliere" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <!-- 6. FORMATI — zoom-through nel video dell'aperitivo -->
+    <section class="formati" id="formati" aria-labelledby="formati-t">
+      <div class="formati__stage">
+        <div class="formati__media">
+          <video class="bg-video" data-scrub data-src="media/aperitivo.mp4" data-src-mobile="media/aperitivo-mobile.mp4" poster="media/aperitivo-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="formati__shade"></div>
+        </div>
+        <div class="formati__head">
+          <p class="eyebrow">Capitolo IV — Ogni pausa</p>
+          <h2 id="formati-t" class="h2">Un formato<br>per ogni pausa.</h2>
+        </div>
+        <ul class="cards">
+          <li class="card" data-tilt><span class="card__w">85 g</span><h3>Vaschetta</h3><p>Due vaschette da 42,5 g nella stessa confezione.</p></li>
+          <li class="card" data-tilt><span class="card__w">27 g</span><h3>Pocket</h3><p>La porzione da tasca, per quando si è fuori.</p></li>
+          <li class="card" data-tilt><span class="card__w">112 g</span><h3>Aperibag</h3><p>Busta con chiusura richiudibile, per l'aperitivo.</p></li>
+          <li class="card" data-tilt><span class="card__w">90 g</span><h3>Long Stick</h3><p>Il Classico lungo e sottile: 212 mm.</p></li>
+          <li class="card" data-tilt><span class="card__w">60 g</span><h3>&amp; Taralli</h3><p>Salamini con taralli croccanti, Classici o Piccanti.</p></li>
+          <li class="card" data-tilt><span class="card__w">+</span><h3>&amp; Grissini</h3><p>Il pane e salame in versione snack.</p></li>
+        </ul>
+        <p class="formati__note">Formati e disponibilità aggiornati sul sito ufficiale Fratelli Beretta.</p>
+      </div>
+    </section>
+
+    <!-- 7. FUORI DAL FRIGO — termometro tipografico -->
+    <section class="frigo" id="frigo" aria-labelledby="frigo-t">
+      <div class="pin">
+        <div class="frigo__temp" aria-hidden="true"><span class="frigo__sign">+</span><span class="frigo__num">0</span><span class="frigo__deg">°C</span></div>
+        <div class="frigo__bar" aria-hidden="true"><i></i></div>
+        <div class="frigo__copy">
+          <p class="eyebrow eyebrow--dark">Capitolo V — In borsa</p>
+          <h2 id="frigo-t" class="h2">Fuori dal frigo,<br>fino a +22 °C.</h2>
+          <p class="body">In confezione integra i Salamini si conservano senza refrigerazione fino a +22 °C.
+            Una volta aperta, la vaschetta va in frigorifero.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FINALE -->
+    <section class="finale scene3d" id="finale" aria-labelledby="finale-t">
+      <div class="finale__inner">
+        <img class="finale__logo" src="media/brand/fratelli-beretta-logo.webp" alt="Fratelli Beretta 1812" width="220" height="130" loading="lazy" decoding="async">
+        <h2 id="finale-t" class="finale__title"><span>Grande</span> <em>in</em> <span>piccolo.</span></h2>
+        <p class="body finale__body">Classico, Piccante, Affumicato. Salame senza budello di Fratelli Beretta.</p>
+        <div class="finale__ctas">
+          <a class="btn btn--primary" data-magnetic href="https://www.fratelliberetta.com/brand/salamini-beretta/" target="_blank" rel="noopener"><span>Scopri i Salamini Beretta</span><i aria-hidden="true">↗</i></a>
+          <a class="btn btn--ghost" data-magnetic href="https://www.fratelliberetta.com/" target="_blank" rel="noopener"><span>Fratelli Beretta</span><i aria-hidden="true">↗</i></a>
+        </div>
+        <p class="finale__addr">Salumificio Fratelli Beretta S.p.A. — Trezzo sull'Adda (MI)</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Fratelli Beretta. Marchi e nomi appartengono ai rispettivi titolari.
+    <a href="https://www.fratelliberetta.com/brand/salamini-beretta/" target="_blank" rel="noopener">Sito ufficiale</a> ·
+    <a href="https://website3d-food-concepts.netlify.app">Portfolio</a> ·
+    Foto di riferimento della confezione: Open Food Facts (CC-BY-SA).
+  </footer>
+</body>
+</html>

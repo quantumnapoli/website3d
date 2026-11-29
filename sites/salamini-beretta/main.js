@@ -1,0 +1,620 @@
+// Salamini Beretta — Grande in piccolo
+// Regia: hero video in scrub → salamino 3D (1812) → il taglio in fette → video macro della sezione →
+// tre gusti → formati sul video dell'aperitivo → fuori dal frigo → finale.
+import {
+  THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, createStage,
+  boot, loadTexture, mediaReady, customCursor, noWebGLFallback, splitText,
+} from './_shared/engine/core.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const lerp = (a, b, t) => a + (b - a) * t;
+const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+/* ------------------------------------------------------------------ video */
+// Un solo video decodificato alla volta: il seek avviene solo se la sezione è attiva,
+// al massimo uno per frame e mai mentre il video sta già cercando (docs/BRIEF.md §12.1).
+const videos = $$('video[data-scrub]');
+videos.forEach((v) => {
+  if (reducedMotion) { v.removeAttribute('preload'); return; } // solo poster
+  v.src = (isMobile && v.dataset.srcMobile) ? v.dataset.srcMobile : v.dataset.src;
+});
+
+function scrubIn(video, trigger, { start = 'top top', end = 'bottom bottom', from = 0, to = 1 } = {}) {
+  if (reducedMotion) return;
+  const st = { target: 0, cur: 0, active: false };
+  ScrollTrigger.create({
+    trigger, start, end,
+    onUpdate: (self) => { st.target = clamp01((self.progress - from) / (to - from)); },
+    onToggle: (self) => { st.active = self.isActive; },
+  });
+  // carica per tempo quando la sezione si avvicina
+  ScrollTrigger.create({
+    trigger, start: 'top 200%', end: 'bottom -100%',
+    onToggle: (self) => { if (self.isActive && video.preload !== 'auto') { video.preload = 'auto'; video.load(); } },
+  });
+  video.pause();
+  gsap.ticker.add(() => {
+    if (!st.active || !video.duration || video.seeking || video.readyState < 2) return;
+    st.cur += (st.target - st.cur) * 0.35;
+    const t = st.cur * (video.duration - 0.06);
+    if (Math.abs(video.currentTime - t) > 1 / 40) video.currentTime = t;
+  });
+}
+
+/* ------------------------------------------------------------- texture procedurali */
+// Il salamino senza budello: superficie opaca rosso rubino con puntini di grasso;
+// al taglio carne marmorizzata, grasso bianco-rosato e grani di pepe.
+function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function skinCanvas(w) {
+  const h = w / 2, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), r = rnd(7);
+  x.fillStyle = '#6a1b1d'; x.fillRect(0, 0, w, h);
+  const blob = (px, py, rad, col) => {
+    for (const ox of [-w, 0, w]) {
+      const g = x.createRadialGradient(px + ox, py, 0, px + ox, py, rad);
+      g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(px + ox - rad, py - rad, rad * 2, rad * 2);
+    }
+  };
+  const s = w / 1024;
+  for (let i = 0; i < 520; i++) blob(r() * w, r() * h, (14 + r() * 46) * s, r() > 0.5 ? 'rgba(140,40,40,.35)' : 'rgba(60,12,14,.35)');
+  for (let i = 0; i < 2600; i++) { // grasso
+    const px = r() * w, py = r() * h, a = (0.8 + r() * 3.6) * s, b = a * (0.6 + r() * 0.7);
+    x.fillStyle = r() > 0.35 ? `rgba(240,218,204,${0.55 + r() * 0.4})` : `rgba(226,170,158,${0.5 + r() * 0.4})`;
+    x.beginPath(); x.ellipse(px, py, a, b, r() * Math.PI, 0, Math.PI * 2); x.fill();
+  }
+  for (let i = 0; i < 260; i++) { // pepe
+    x.fillStyle = 'rgba(22,10,10,.9)'; x.beginPath(); x.arc(r() * w, r() * h, (0.8 + r() * 1.6) * s, 0, Math.PI * 2); x.fill();
+  }
+  x.globalCompositeOperation = 'multiply'; // superficie asciutta, leggermente più scura
+  x.fillStyle = 'rgba(120,70,70,.35)'; x.fillRect(0, 0, w, h);
+  return c;
+}
+
+function sectionCanvas(w) {
+  const c = document.createElement('canvas'); c.width = c.height = w;
+  const x = c.getContext('2d'), r = rnd(31), s = w / 1024, R = w / 2;
+  x.fillStyle = '#a2292c'; x.fillRect(0, 0, w, w);
+  for (let i = 0; i < 420; i++) {
+    const px = r() * w, py = r() * w, rad = (18 + r() * 60) * s;
+    const g = x.createRadialGradient(px, py, 0, px, py, rad);
+    g.addColorStop(0, r() > 0.5 ? 'rgba(190,56,58,.45)' : 'rgba(110,20,24,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(px - rad, py - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 1500; i++) { // grasso: chicchi irregolari
+    const px = r() * w, py = r() * w, rad = (2 + Math.pow(r(), 2.2) * 13) * s, n = 7;
+    x.fillStyle = r() > 0.3 ? `rgba(246,229,218,${0.82 + r() * 0.18})` : `rgba(236,196,184,.9)`;
+    x.beginPath();
+    for (let k = 0; k <= n; k++) {
+      const a = (k / n) * Math.PI * 2, rr = rad * (0.65 + r() * 0.5);
+      k ? x.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr) : x.moveTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr);
+    }
+    x.fill();
+  }
+  for (let i = 0; i < 140; i++) {
+    x.fillStyle = 'rgba(20,10,8,.95)'; x.beginPath(); x.arc(r() * w, r() * w, (1.5 + r() * 2.6) * s, 0, Math.PI * 2); x.fill();
+  }
+  // bordo esterno più scuro e asciutto (niente budello: solo la carne che asciuga)
+  const g = x.createRadialGradient(R, R, R * 0.78, R, R, R);
+  g.addColorStop(0, 'rgba(70,14,16,0)'); g.addColorStop(1, 'rgba(70,14,16,.85)');
+  x.fillStyle = g; x.fillRect(0, 0, w, w);
+  return c;
+}
+
+/* ------------------------------------------------------------------ boot */
+gsap.registerPlugin(ScrollTrigger);
+const lenis = smoothScroll();
+const hasGL = webglAvailable();
+if (!hasGL) noWebGLFallback();
+
+const heroVideo = $('.hero video');
+const S = { mode: 'none', storia: 0, taglio: 0, gusti: 0, finale: 0, hero: 0 };
+let stage = null;
+let world = null;
+let heroChars = [];
+
+if (hasGL) {
+  try { world = buildWorld(); } catch (e) { console.warn('WebGL non disponibile', e); noWebGLFallback(); }
+}
+
+boot([mediaReady(reducedMotion ? null : heroVideo), world ? world.ready : null], { onReady: intro });
+setupHero();
+setupStoria();
+setupTaglio();
+setupDentro();
+setupGusti();
+setupFormati();
+setupFrigo();
+setupFinale();
+setupScene3DTriggers();
+setupMicro();
+
+/* ------------------------------------------------------------------ mondo 3D */
+function buildWorld() {
+  stage = createStage({ fov: 32, cameraPosition: [0, 0.8, 9], clearColor: 0x071a44, clearAlpha: 1, exposure: 1.12 });
+  const { scene, camera, renderer } = stage;
+  scene.add(camera);
+  const N = isMobile ? 10 : 14;
+  const SEG = isMobile ? 36 : 56;
+  const TEX = isMobile ? 512 : 1024;
+
+  // materiali (texture procedurali; se esistono le texture fotografiche generate le sostituiscono)
+  const skinTex = new THREE.CanvasTexture(skinCanvas(TEX));
+  skinTex.colorSpace = THREE.SRGBColorSpace; skinTex.wrapS = THREE.RepeatWrapping; skinTex.anisotropy = 4;
+  const secTex = new THREE.CanvasTexture(sectionCanvas(TEX));
+  secTex.colorSpace = THREE.SRGBColorSpace; secTex.anisotropy = 4;
+  const skinMat = new THREE.MeshStandardMaterial({ map: skinTex, bumpMap: skinTex, bumpScale: 1.2, roughness: 0.78, metalness: 0 });
+  const secMat = new THREE.MeshStandardMaterial({ map: secTex, bumpMap: secTex, bumpScale: 0.7, roughness: 0.42, metalness: 0 });
+
+  // profilo del salamino: cilindro con estremità arrotondate e lievi irregolarità
+  const L = 4.2, R = 0.6;
+  const radiusAt = (y) => {
+    const u = Math.min(1, Math.abs(y) / (L / 2));
+    const base = R * Math.pow(Math.max(0, 1 - Math.pow(u, 5)), 0.3); // clamp: niente NaN
+    return base * (1 + 0.018 * Math.sin(y * 6.3) + 0.012 * Math.sin(y * 13.1 + 1.7));
+  };
+  const profile = (y0, y1, center, k = 10) => {
+    const pts = [];
+    for (let i = 0; i <= k; i++) { const y = lerp(y0, y1, i / k); pts.push(new THREE.Vector2(Math.max(0.0001, radiusAt(y)), y - center)); }
+    return pts;
+  };
+  const fixUV = (geo, center) => { // v globale lungo il salamino, u attorno
+    const p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setY(i, (p.getY(i) + center + L / 2) / L);
+    uv.needsUpdate = true;
+    // normali dal profilo globale: le fette accostate non mostrano giunture
+    const n = geo.attributes.normal, h = 0.004;
+    for (let i = 0; i < p.count; i++) {
+      const x0 = p.getX(i), z0 = p.getZ(i), y = p.getY(i) + center, len = Math.hypot(x0, z0) || 1;
+      const dr = (radiusAt(y + h) - radiusAt(y - h)) / (2 * h);
+      const nx = x0 / len, nz = z0 / len, ny = -dr, nl = Math.hypot(1, ny);
+      n.setXYZ(i, nx / nl, ny / nl, nz / nl);
+    }
+    n.needsUpdate = true;
+  };
+  const cap = (r, y, up) => {
+    const g = new THREE.CircleGeometry(r, SEG);
+    const uv = g.attributes.uv, k = (r / R) * 0.94; // la foto della fetta ha un filo di nero ai bordi
+    for (let i = 0; i < uv.count; i++) { uv.setXY(i, 0.5 + (uv.getX(i) - 0.5) * k, 0.5 + (uv.getY(i) - 0.5) * k); }
+    g.rotateX(up ? -Math.PI / 2 : Math.PI / 2); g.translate(0, y, 0);
+    return g;
+  };
+
+  // salamino a fette: ogni fetta ha il suo tratto di superficie e le due facce di taglio
+  const root = new THREE.Group(); scene.add(root);
+  const MS = isMobile ? 0.62 : 1; // su mobile (schermo verticale) il salamino si rimpicciolisce
+  root.scale.setScalar(MS);
+  const slices = [];
+  const edges = Array.from({ length: N + 1 }, (_, i) => -L / 2 + (i * L) / N);
+  for (let i = 0; i < N; i++) {
+    const y0 = edges[i], y1 = edges[i + 1], c = (y0 + y1) / 2;
+    const g = new THREE.Group();
+    const side = new THREE.LatheGeometry(profile(y0, y1, c), SEG);
+    fixUV(side, c);
+    g.add(new THREE.Mesh(side, skinMat));
+    if (i > 0) g.add(new THREE.Mesh(cap(radiusAt(y0) * 0.985, y0 - c, false), secMat));
+    if (i < N - 1) g.add(new THREE.Mesh(cap(radiusAt(y1) * 0.985, y1 - c, true), secMat));
+    g.userData = { c, i, seed: Math.random() };
+    root.add(g); slices.push(g);
+  }
+
+  // tre salamini interi per i gusti (stessa geometria, tinta diversa)
+  const fullGeo = new THREE.LatheGeometry(profile(-L / 2, L / 2, 0, 80), SEG);
+  fixUV(fullGeo, 0);
+  const tints = [new THREE.Color(1, 1, 1), new THREE.Color(1.12, 0.78, 0.72), new THREE.Color(0.62, 0.5, 0.42)];
+  const trio = new THREE.Group(); scene.add(trio); trio.scale.setScalar(MS);
+  const trioX = isMobile ? [-5.5, 0, 5.5] : [-6, 0, 6]; // coordinate locali del gruppo
+  tints.forEach((t, k) => {
+    const m = skinMat.clone(); m.color = t;
+    const mesh = new THREE.Mesh(fullGeo, m);
+    mesh.rotation.z = Math.PI / 2; mesh.position.x = trioX[k];
+    const holder = new THREE.Group(); holder.add(mesh); holder.position.x = 0; trio.add(holder);
+    holder.userData.mesh = mesh;
+  });
+  trio.visible = false;
+
+  // fondale: gradiente radiale agganciato alla camera (profondità, colore pieno per gusto)
+  const backMat = new THREE.ShaderMaterial({
+    uniforms: { uCenter: { value: new THREE.Color('#163a86') }, uEdge: { value: new THREE.Color('#040d26') }, uAspect: { value: innerWidth / innerHeight } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: `uniform vec3 uCenter; uniform vec3 uEdge; uniform float uAspect; varying vec2 vUv;
+      void main(){ vec2 p = (vUv - .5) * vec2(uAspect, 1.); float d = length(p - vec2(.08,.02));
+        vec3 c = mix(uCenter, uEdge, smoothstep(.05, .95, d));
+        gl_FragColor = vec4(c, 1.); }`,
+    depthWrite: false, toneMapped: false,
+  });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), backMat);
+  back.position.z = -40; back.renderOrder = -1;
+  camera.add(back);
+  const fitBack = () => {
+    const h = 2 * Math.tan((camera.fov * Math.PI) / 360) * 40;
+    back.scale.set(h * camera.aspect * 1.05, h * 1.05, 1); backMat.uniforms.uAspect.value = camera.aspect;
+  };
+  fitBack(); stage.onResize(fitBack);
+
+  // luci: chiave calda che gira con lo scroll, controluce blu, riempimento freddo, glint oro
+  const hemi = new THREE.HemisphereLight(0x2a4fa0, 0x0a0608, 0.55); scene.add(hemi);
+  const key = new THREE.DirectionalLight(0xffb068, 3.2); key.position.set(-4, 3, 5); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x5c8fff, 2.6); rim.position.set(4, 2, -5); scene.add(rim);
+  const glint = new THREE.PointLight(0xffd79a, 6, 9, 2); glint.position.set(1.5, 1.2, 2.5); scene.add(glint);
+
+  // particelle: spezie e polvere d'oro; si dispongono su "1812", diventano peperoncino o fumo
+  const P = isMobile ? 700 : 2200;
+  const pg = new THREE.BufferGeometry();
+  const pos = new Float32Array(P * 3), tgt = new Float32Array(P * 3), seed = new Float32Array(P);
+  for (let i = 0; i < P; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 18; pos[i * 3 + 1] = (Math.random() - 0.5) * 12; pos[i * 3 + 2] = (Math.random() - 0.5) * 10 - 1;
+    seed[i] = Math.random();
+  }
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  pg.setAttribute('aTarget', new THREE.BufferAttribute(tgt, 3));
+  pg.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const pMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 }, uMorph: { value: 0 }, uSize: { value: 26 }, uRise: { value: 0.05 }, uPix: { value: renderer.getPixelRatio() },
+      uColA: { value: new THREE.Color('#f0cf86') }, uColB: { value: new THREE.Color('#2a1712') }, uAlpha: { value: 0.9 }, uSoft: { value: 0.0 },
+    },
+    vertexShader: `attribute vec3 aTarget; attribute float aSeed;
+      uniform float uTime, uMorph, uSize, uRise, uPix; varying float vSeed;
+      void main(){
+        vec3 p = position;
+        p.y = mod(position.y + uTime * uRise * (.4 + aSeed) + 6., 12.) - 6.;
+        p.x += sin(uTime * .25 + aSeed * 40.) * .35; p.z += cos(uTime * .2 + aSeed * 23.) * .3;
+        vec3 t = aTarget + vec3(sin(uTime * 1.3 + aSeed * 50.), cos(uTime * 1.1 + aSeed * 31.), 0.) * .015;
+        float m = smoothstep(0., 1., clamp(uMorph * 1.35 - aSeed * .35, 0., 1.));
+        vec4 mv = modelViewMatrix * vec4(mix(p, t, m), 1.);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = uSize * (.35 + aSeed * .9) * uPix / -mv.z;
+        vSeed = aSeed;
+      }`,
+    fragmentShader: `uniform vec3 uColA, uColB; uniform float uAlpha, uSoft; varying float vSeed;
+      void main(){
+        float d = length(gl_PointCoord - .5);
+        float a = mix(smoothstep(.5, .32, d), smoothstep(.5, 0., d) * .55, uSoft);
+        vec3 c = vSeed > .72 ? uColB : uColA;
+        gl_FragColor = vec4(c * (.75 + vSeed * .5), a * uAlpha);
+        if (gl_FragColor.a < .01) discard;
+      }`,
+    transparent: true, depthWrite: false,
+  });
+  const points = new THREE.Points(pg, pMat); scene.add(points);
+
+  const ready = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+    // bersagli del morph: le cifre "1812" in Marcellus campionate da un canvas
+    const cw = 1024, ch = 320, c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `400 300px Marcellus, Georgia, serif`; x.fillText('1812', cw / 2, ch / 2 + 10);
+    const data = x.getImageData(0, 0, cw, ch).data, hits = [];
+    for (let yy = 0; yy < ch; yy += 2) for (let xx = 0; xx < cw; xx += 2) if (data[(yy * cw + xx) * 4 + 3] > 140) hits.push([xx, yy]);
+    const W = isMobile ? 2.7 : 9.5;
+    for (let i = 0; i < P; i++) {
+      const [hx, hy] = hits[(Math.random() * hits.length) | 0] || [cw / 2, ch / 2];
+      // "1812" sopra il salamino, non dietro al testo
+      tgt[i * 3] = (hx / cw - 0.5) * W + (isMobile ? 0 : 0.9); tgt[i * 3 + 1] = -(hy / ch - 0.5) * W * (ch / cw) + (isMobile ? 1.5 : 1.85); tgt[i * 3 + 2] = -2.2 + (Math.random() - 0.5) * 0.2;
+    }
+    pg.attributes.aTarget.needsUpdate = true;
+    // texture fotografiche generate (se presenti): sostituiscono quelle procedurali
+    return Promise.all([
+      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapS = THREE.MirroredRepeatWrapping; t.repeat.set(2, 1); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
+      loadTexture('media/tex-section.jpg').then((t) => { if (t) { secMat.map = t; secMat.needsUpdate = true; } }),
+    ]);
+  });
+
+  // ---------------------------------------------------------------- regia per frame
+  const tmpQ = new THREE.Quaternion(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion();
+  const axisQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  const faceQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  const spinQ = new THREE.Quaternion();
+  const zAxis = new THREE.Vector3(0, 0, 1);
+  const cols = {};
+  const col = (h) => cols[h] || (cols[h] = new THREE.Color(h));
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+  const camPos = new THREE.Vector3(0, 0.8, 9), camLook = new THREE.Vector3();
+  const look = new THREE.Vector3();
+  const colC = new THREE.Color(), colE = new THREE.Color();
+  const pal = {
+    night: [new THREE.Color('#163a86'), new THREE.Color('#040d26')],
+    deep: [new THREE.Color('#0f2a66'), new THREE.Color('#030a1f')],
+    classico: [new THREE.Color('#1b4596'), new THREE.Color('#05123a')],
+    piccante: [new THREE.Color('#8a1c19'), new THREE.Color('#1c0406')],
+    affumicato: [new THREE.Color('#6a4f37'), new THREE.Color('#120c08')],
+    finale: [new THREE.Color('#2a4a8e'), new THREE.Color('#040d26')],
+  };
+  const mixPal = (a, b, t) => { colC.copy(a[0]).lerp(b[0], t); colE.copy(a[1]).lerp(b[1], t); };
+  const keyWarm = new THREE.Color(0xffb068), keyChili = new THREE.Color(0xff6a3d), keySmoke = new THREE.Color(0xd89a5a);
+
+  stage.onFrame((t, dt, ptr) => {
+    pMat.uniforms.uTime.value = t;
+    const mode = S.mode;
+    const k = 1 - Math.exp(-dt * 5.5);
+    let explode = 0, fan = 0, spinA = t * 0.12, rootX = 0, rootY = 0, tilt = 0;
+    let camT = [0, 0.6, 9], lookT = [0, 0, 0];
+    let morph = 0, pSize = 26, pRise = 0.05, pSoft = 0, colA = '#f0cf86', colB = '#3a1d14', alpha = 0.85;
+    let keyAng = 0;
+    root.visible = mode !== 'gusti'; trio.visible = mode === 'gusti';
+
+    if (mode === 'storia') {
+      const p = S.storia;
+      const ang = lerp(-0.75, 0.55, p);
+      const rad = isMobile ? 10.5 : 9;
+      camT = [Math.sin(ang) * rad, lerp(1.8, 0.4, p), Math.cos(ang) * rad];
+      rootX = isMobile ? 0 : lerp(1.6, 1.1, p); rootY = isMobile ? 0.9 : 0.2;
+      spinA = p * Math.PI * 1.4 + t * 0.08;
+      morph = smooth(0.3, 0.52, p) * (1 - smooth(0.74, 0.92, p));
+      pSize = lerp(26, 40, morph); alpha = lerp(0.85, 1, morph);
+      keyAng = p * 2.2;
+      mixPal(pal.night, pal.night, 0);
+    } else if (mode === 'taglio') {
+      const p = S.taglio;
+      explode = smooth(0.06, 0.34, p); fan = smooth(0.34, 0.8, p);
+      camT = [0, lerp(0.5, 0.1, p), lerp(isMobile ? 10 : 8.6, isMobile ? 10.5 : 9.6, p)];
+      rootY = isMobile ? -0.4 : -0.25; spinA = t * 0.1 + p * 1.2;
+      keyAng = 2.2 + p * 1.4; pSize = 20;
+      mixPal(pal.night, pal.deep, smooth(0.6, 1, p));
+    } else if (mode === 'gusti') {
+      const p = S.gusti;
+      const f = p * 2; // 0..2 tra i tre gusti
+      camT = [lerp(trioX[0], trioX[2], p) * MS, 0.5, isMobile ? 9.5 : 7.4]; lookT = [camT[0], 0, 0];
+      const a = Math.min(1, f), b = Math.max(0, f - 1);
+      if (f <= 1) mixPal(pal.classico, pal.piccante, smooth(0.35, 0.65, a)); else mixPal(pal.piccante, pal.affumicato, smooth(0.35, 0.65, b));
+      const chili = smooth(0.35, 0.65, a) * (1 - smooth(0.35, 0.65, b)), smoke = smooth(0.35, 0.65, b);
+      colA = chili > 0.5 ? '#ff5a2a' : smoke > 0.5 ? '#b9ada0' : '#f0cf86';
+      colB = chili > 0.5 ? '#ffb347' : smoke > 0.5 ? '#6f655c' : '#3a1d14';
+      pSize = lerp(lerp(26, 34, chili), 150, smoke); pRise = lerp(0.05, 0.45, smoke); pSoft = smoke; alpha = lerp(0.85, 0.22, smoke);
+      key.color.copy(keyWarm).lerp(keyChili, chili).lerp(keySmoke, smoke);
+      trio.children.forEach((h, i) => { const m = h.userData.mesh; m.rotation.x = t * 0.25 + i; h.position.y = (isMobile ? 0.9 : 0.42) + Math.sin(t * 0.8 + i) * 0.06; });
+      keyAng = 1 + p * 2;
+    } else if (mode === 'finale') {
+      const p = S.finale;
+      camT = [0, 0.3, isMobile ? 10.5 : 9.4]; rootY = isMobile ? 1.75 : 1.35; tilt = 0.35; spinA = t * 0.35;
+      keyAng = 4 + t * 0.15; mixPal(pal.finale, pal.finale, 0);
+      morph = 0; alpha = 0.7 * p + 0.2;
+    }
+    if (mode !== 'gusti') key.color.copy(keyWarm);
+    backMat.uniforms.uCenter.value.lerp(colC, k); backMat.uniforms.uEdge.value.lerp(colE, k);
+    pMat.uniforms.uMorph.value += (morph - pMat.uniforms.uMorph.value) * k;
+    pMat.uniforms.uSize.value += (pSize - pMat.uniforms.uSize.value) * k;
+    pMat.uniforms.uRise.value += (pRise - pMat.uniforms.uRise.value) * k;
+    pMat.uniforms.uSoft.value += (pSoft - pMat.uniforms.uSoft.value) * k;
+    pMat.uniforms.uAlpha.value += (alpha - pMat.uniforms.uAlpha.value) * k;
+    pMat.uniforms.uColA.value.lerp(col(colA), k);
+    pMat.uniforms.uColB.value.lerp(col(colB), k);
+
+    // fette: intero → aperto lungo l'asse → spirale rivolta alla camera
+    root.position.x += (rootX - root.position.x) * k; root.position.y += (rootY - root.position.y) * k;
+    root.rotation.x = tilt * Math.sin(t * 0.4);
+    spinQ.setFromAxisAngle(vA.set(0, 1, 0), spinA);
+    slices.forEach((g) => {
+      const { c, i, seed: sd } = g.userData;
+      const fi = clamp01(fan * 1.45 - (i / N) * 0.45);
+      const e = fi * fi * (3 - 2 * fi);
+      // posizione A: lungo l'asse orizzontale, con le fette che si distanziano
+      vA.set(c * (1 + explode * 0.75), Math.sin(i * 1.7) * explode * 0.12, Math.cos(i * 2.3) * explode * 0.1);
+      qA.copy(axisQ).multiply(spinQ);
+      // posizione B: spirale di fette affacciate alla camera
+      const th = i * 0.64 + t * 0.15 + fan * 1.2, rr = (isMobile ? 0.45 : 0.6) + i * (isMobile ? 0.12 : 0.17);
+      vB.set(Math.cos(th) * rr, Math.sin(th) * rr * 0.82, -i * 0.06);
+      qB.copy(faceQ); tmpQ.setFromAxisAngle(zAxis, th * 0.3 + sd); qB.premultiply(tmpQ);
+      tmpQ.setFromAxisAngle(look.set(1, 0, 0), Math.sin(t * 0.7 + sd * 6) * 0.18 * e); qB.premultiply(tmpQ);
+      g.position.lerpVectors(vA, vB, e);
+      g.quaternion.slerpQuaternions(qA, qB, e);
+    });
+
+    // luce chiave che orbita, glint che segue il puntatore
+    key.position.set(Math.cos(keyAng) * 6, 3 + Math.sin(keyAng * 0.7), Math.sin(keyAng) * 6 + 2);
+    glint.position.set(1.4 + ptr.sx * 2.2, 1 + ptr.sy * 1.6, 2.6);
+
+    // camera con inerzia + parallax del puntatore
+    camPos.lerp(vA.set(camT[0] + ptr.sx * 0.45, camT[1] + ptr.sy * 0.3, camT[2]), k);
+    camLook.lerp(vB.set(...lookT), k);
+    camera.position.copy(camPos); camera.lookAt(camLook);
+  });
+
+  return { ready, renderer };
+}
+
+/* ------------------------------------------------------------------ attivazione canvas */
+function setupScene3DTriggers() {
+  if (!stage) return;
+  const canvas = $('#gl');
+  const visible = new Set();
+  const apply = () => {
+    const on = visible.size > 0;
+    stage.setActive(on);
+    canvas.style.visibility = on ? 'visible' : 'hidden';
+  };
+  $$('.scene3d').forEach((sec) => {
+    // le sezioni pinnate stanno dentro un .pin-spacer: è lui che occupa tutto lo scroll del pin
+    const trg = sec.parentElement.classList.contains('pin-spacer') ? sec.parentElement : sec;
+    // il canvas si renderizza solo se una scena 3D è a schermo
+    ScrollTrigger.create({ trigger: trg, start: 'top bottom', end: 'bottom top', onToggle: (s) => { s.isActive ? visible.add(sec.id) : visible.delete(sec.id); apply(); } });
+    // la scena "corrente" (al centro dello schermo) decide la regia
+    ScrollTrigger.create({ trigger: trg, start: 'top 60%', end: 'bottom 40%', onToggle: (s) => { if (s.isActive) S.mode = sec.id; } });
+  });
+  apply();
+}
+
+/* ------------------------------------------------------------------ 1. hero */
+function setupHero() {
+  const word = $('.hero__word');
+  const txt = word.textContent; word.textContent = '';
+  heroChars = [...txt].map((ch) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; s.setAttribute('aria-hidden', 'true'); word.appendChild(s); return s; });
+  gsap.set(heroChars, { yPercent: 105, opacity: 0 });
+  gsap.set(['.hero__sub', '.kicker'], { opacity: 0, y: 20 });
+  gsap.set('.kicker__line', { scaleX: 0 });
+
+  scrubIn(heroVideo, '.hero', { from: 0, to: 0.86 });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom bottom', scrub: true } });
+  const mid = (heroChars.length - 1) / 2;
+  tl.to('.hero__media', { scale: 1.1, duration: 1 }, 0)
+    .to('.hero__dust', { yPercent: -18, duration: 1 }, 0)
+    .to('.hero__copy', { yPercent: -60, duration: 0.6 }, 0)
+    .to(heroChars, { x: (i) => (i - mid) * (innerWidth * 0.035), y: (i) => -Math.abs(i - mid) * 18, duration: 0.5 }, 0.05)
+    .to(['.hero__sub', '.kicker', '.hero__hint'], { autoAlpha: 0, duration: 0.15 }, 0.05)
+    .to(heroChars, { autoAlpha: 0, stagger: { each: 0.02, from: 'edges' }, duration: 0.12 }, 0.4)
+    // iris: il video si chiude in un cerchio sul salamino e lascia il blu notte
+    .fromTo('.hero__media', { clipPath: 'circle(80% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 52%)', duration: 0.2 }, 0.8);
+}
+
+function intro() {
+  const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  tl.to('.kicker__line', { scaleX: 1, duration: 1.2 }, 0.1)
+    .to('.kicker', { opacity: 1, y: 0, duration: 1 }, 0.2)
+    .to(heroChars, { yPercent: 0, opacity: 1, duration: 1.4, stagger: 0.06 }, 0.25)
+    .to('.hero__sub', { opacity: 1, y: 0, duration: 1.1 }, 0.9);
+  if (heroVideo && !reducedMotion) heroVideo.currentTime = 0.001;
+}
+
+/* ------------------------------------------------------------------ 2. storia */
+function setupStoria() {
+  const sec = $('#storia');
+  const words = splitText($('#storia-t'), 'words');
+  const digits = $$('.year span', sec);
+  gsap.set(words, { yPercent: 110 });
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: sec, pin: true, start: 'top top', end: '+=260%', scrub: true, onUpdate: (s) => { S.storia = s.progress; } },
+  });
+  // le cifre "1812" (contorno) entrano a velocità diverse, poi si sciolgono nelle spezie che le ricompongono
+  tl.fromTo(digits, { yPercent: (i) => 60 + i * 25, opacity: 0 }, { yPercent: 0, opacity: 1, stagger: 0.03, duration: 0.25 }, 0)
+    .to(digits, { x: (i) => (i - 1.5) * innerWidth * 0.12, yPercent: (i) => (i % 2 ? -30 : 30), opacity: 0, duration: 0.18, stagger: 0.02 }, 0.3)
+    .to(words, { yPercent: 0, stagger: 0.012, duration: 0.18, ease: 'power2.out' }, 0.12)
+    .from('.storia__copy .body', { opacity: 0, y: 30, duration: 0.15 }, 0.25)
+    .from('.storia__tag span', { opacity: 0, x: 30, stagger: 0.1, duration: 0.15 }, 0.45)
+    .from('.storia__tag b', { scaleY: 0, duration: 0.2 }, 0.5)
+    .to('.storia__copy', { opacity: 0, y: -40, duration: 0.12 }, 0.88);
+}
+
+/* ------------------------------------------------------------------ 3. taglio */
+function setupTaglio() {
+  const sec = $('#taglio');
+  const steps = $$('.steps li', sec);
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: sec, pin: true, start: 'top top', end: '+=280%', scrub: true,
+      onUpdate: (s) => {
+        S.taglio = s.progress;
+        const idx = s.progress < 0.3 ? 0 : s.progress < 0.62 ? 1 : 2;
+        steps.forEach((li, i) => li.classList.toggle('is-on', i === idx));
+      },
+    },
+  });
+  tl.from('.taglio .kin', { yPercent: 70, opacity: 0, rotate: 4, stagger: 0.05, duration: 0.15, ease: 'power3.out' }, 0)
+    .from('.taglio__copy .body', { opacity: 0, y: 24, duration: 0.12 }, 0.12)
+    .from(steps, { opacity: 0, x: 30, stagger: 0.04, duration: 0.1 }, 0.1)
+    .to('.taglio__copy', { y: -30, opacity: 0.0, duration: 0.12 }, 0.72)
+    // wipe dal basso: il blu profondo chiude la scena 3D e apre la macro della fetta
+    .to('.taglio .wipe', { yPercent: -100, duration: 0.12, ease: 'power2.in' }, 0.88);
+}
+
+/* ------------------------------------------------------------------ 4. dentro la fetta */
+function setupDentro() {
+  const sec = $('#dentro');
+  scrubIn($('video', sec), sec, { from: 0.05, to: 1 });
+  const nums = $$('.nutri b', sec);
+  const vals = nums.map((n) => ({ el: n, to: parseFloat(n.dataset.count), dec: +(n.dataset.dec || 0), v: 0 }));
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true } });
+  // maschera ovale (la forma dell'ovale del logo) che si apre sulla macro
+  tl.fromTo('.dentro__media', { clipPath: 'ellipse(0% 0% at 50% 50%)' }, { clipPath: 'ellipse(72% 72% at 50% 50%)', duration: 0.16, ease: 'power2.out' }, 0)
+    .from('.dentro__copy .eyebrow, .dentro__copy .h2', { opacity: 0, y: 40, stagger: 0.03, duration: 0.08 }, 0.1)
+    .from('.ingr li', { opacity: 0, y: 26, scale: 0.92, stagger: 0.035, duration: 0.06 }, 0.2)
+    .from('.fine', { opacity: 0, duration: 0.06 }, 0.48)
+    .from('.nutri', { opacity: 0, y: 40, duration: 0.08 }, 0.5)
+    .to(vals, {
+      v: (i) => vals[i].to, duration: 0.16, ease: 'power2.out',
+      onUpdate: () => vals.forEach((o) => { o.el.textContent = o.v.toFixed(o.dec).replace('.', ','); }),
+    }, 0.52)
+    .to('.dentro__media', { clipPath: 'ellipse(0% 0% at 50% 50%)', duration: 0.12, ease: 'power2.in' }, 0.88)
+    .to('.dentro__copy, .nutri', { opacity: 0, duration: 0.06 }, 0.86);
+}
+
+/* ------------------------------------------------------------------ 5. gusti */
+function setupGusti() {
+  const sec = $('#gusti');
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: sec, pin: true, start: 'top top', end: '+=320%', scrub: true, onUpdate: (s) => { S.gusti = s.progress; } },
+  });
+  tl.to('.gusti__rail', { xPercent: -66.6667, duration: 1 }, 0)
+    .to('.marquee__track', { xPercent: -50, duration: 1 }, 0)
+    .from('.gusti__cta', { opacity: 0, y: 30, duration: 0.1 }, 0.75);
+  $$('.gusto__t', sec).forEach((t, i) => tl.from(t, { yPercent: 40, opacity: 0, duration: 0.12, ease: 'power2.out' }, Math.max(0, i * 0.5 - 0.1)));
+}
+
+/* ------------------------------------------------------------------ 6. formati */
+function setupFormati() {
+  const sec = $('#formati');
+  scrubIn($('video', sec), sec, { from: 0, to: 0.95 });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true } });
+  // zoom-through: si entra nel set dell'aperitivo da una finestra stretta
+  tl.fromTo('.formati__media', { scale: 1.45, clipPath: 'inset(28% 34% 28% 34% round 999px)' },
+    { scale: 1, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.22, ease: 'power2.inOut' }, 0)
+    .from('.formati__head > *', { opacity: 0, y: 40, stagger: 0.04, duration: 0.1 }, 0.18)
+    .from('.formati__note', { opacity: 0, duration: 0.08 }, 0.3)
+    .from('.card', { opacity: 0, y: 70, rotateX: -28, stagger: 0.035, duration: 0.12, ease: 'power3.out' }, 0.32);
+}
+
+/* ------------------------------------------------------------------ 7. frigo */
+function setupFrigo() {
+  const sec = $('#frigo');
+  const num = $('.frigo__num', sec);
+  const o = { v: 0 };
+  gsap.fromTo($('.pin', sec), { clipPath: 'inset(100% 0% 0% 0%)' }, {
+    clipPath: 'inset(0% 0% 0% 0%)', ease: 'none',
+    scrollTrigger: { trigger: sec, start: 'top bottom', end: 'top top', scrub: true },
+  });
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, pin: true, start: 'top top', end: '+=140%', scrub: true } });
+  tl.to(o, { v: 22, duration: 0.6, ease: 'power1.out', onUpdate: () => { num.textContent = Math.round(o.v); } }, 0)
+    .to('.frigo__bar i', { scaleX: 1, duration: 0.6, ease: 'power1.out' }, 0)
+    .from('.frigo__copy > *', { opacity: 0, y: 40, stagger: 0.05, duration: 0.2 }, 0.05);
+}
+
+/* ------------------------------------------------------------------ 8. finale */
+function setupFinale() {
+  const sec = $('#finale');
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom bottom', onUpdate: (s) => { S.finale = s.progress; } });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 70%' } });
+  tl.from('.finale__logo', { opacity: 0, y: 30, scale: 0.9, duration: 1, ease: 'expo.out' })
+    .from('.finale__title > *', { yPercent: 80, opacity: 0, stagger: 0.1, duration: 1.1, ease: 'expo.out' }, 0.1)
+    .from('.finale__body, .finale__ctas, .finale__addr', { opacity: 0, y: 24, stagger: 0.1, duration: 0.9, ease: 'power3.out' }, 0.4);
+}
+
+/* ------------------------------------------------------------------ microinterazioni */
+function setupMicro() {
+  customCursor();
+  if (!finePointer || reducedMotion) return;
+  // pulsanti magnetici
+  $$('[data-magnetic]').forEach((el) => {
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      xTo((e.clientX - r.left - r.width / 2) * 0.3); yTo((e.clientY - r.top - r.height / 2) * 0.4);
+    });
+    el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+  // card con tilt 3D (su touch restano statiche)
+  $$('[data-tilt]').forEach((el) => {
+    const rx = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3' });
+    const ry = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3' });
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 16); rx(-((e.clientY - r.top) / r.height - 0.5) * 16);
+    });
+    el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  });
+  // parallax del puntatore sui piani della hero (video, polvere d'oro, titolo)
+  const layers = $$('[data-depth]');
+  const tos = layers.map((el) => ({ d: +el.dataset.depth, x: gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3' }) }));
+  window.addEventListener('pointermove', (e) => {
+    const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+    tos.forEach((o) => { o.x(nx * (o.d + 0.5) * -22); o.y(ny * (o.d + 0.5) * -14); });
+  }, { passive: true });
+}
+
+if (lenis) window.__lenis = lenis;

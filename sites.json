@@ -210,6 +210,23 @@
         "fg": "#f3ede3",
         "accent": "#e2131b"
       }
+    },
+    {
+      "slug": "salamini-beretta",
+      "name": "Salamini Beretta",
+      "sector": "food",
+      "official": "https://www.fratelliberetta.com/brand/salamini-beretta/",
+      "netlify": "salamini-beretta-3d-concept",
+      "siteId": "",
+      "url": "https://salamini-beretta-3d-concept.netlify.app",
+      "status": "draft",
+      "category": "Salumi · Fratelli Beretta, dal 1812",
+      "concept": "Grande in piccolo — il salamino senza budello, dal taglio alla fetta",
+      "colors": {
+        "bg": "#071a44",
+        "fg": "#f6efe2",
+        "accent": "#d4a84b"
+      }
     }
   ]
 }
