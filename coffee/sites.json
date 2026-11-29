@@ -28,7 +28,8 @@
       "netlify": "caffemoreno-coffee-concept",
       "url": "https://caffemoreno-coffee-concept.netlify.app",
       "siteId": "64b85156-8757-4c1f-bf1f-38f276a15ece",
-      "status": "todo"
+      "status": "live",
+      "verified": "2026-11-29 test remoto PASS (deploy 6b0c190146889cff555bc018)"
     },
     {
       "n": "03",

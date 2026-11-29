@@ -28,3 +28,19 @@ export function defer(order: number, run: () => void): () => void {
   }
   return () => { job.cancelled = true; };
 }
+
+// le sezioni con content-visibility cambiano altezza quando vengono renderizzate: ricalcola i trigger (debounce)
+if (typeof window !== 'undefined' && 'ResizeObserver' in window) {
+  let h = 0;
+  let t = 0;
+  const ro = new ResizeObserver(() => {
+    const nh = document.documentElement.scrollHeight;
+    if (Math.abs(nh - h) < 2) return;
+    h = nh;
+    window.clearTimeout(t);
+    t = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+  });
+  const start = () => ro.observe(document.body);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+}

@@ -546,6 +546,11 @@ main > section { position: relative; }
 .fin-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
 .fin-meta { margin-top: var(--s7); display: flex; flex-wrap: wrap; gap: 8px 24px; }
 
+/* rendering differito delle sezioni sotto la piega (meno stile/layout al primo paint) */
+.card { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+#processo, #aziende, #negozi, .concept-note { content-visibility: auto; contain-intrinsic-size: auto 1400px; }
+@media (max-width: 767px) { .card { contain-intrinsic-size: auto 330px; } }
+
 /* FOOTER ———————————————————————————————— */
 .concept-note { background: var(--steel-950); border-top: 1px solid rgba(212,216,220,.12); padding: var(--s7) var(--gutter) calc(var(--s7) + var(--bar-b)); display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--col-gap); font-size: 13px; color: var(--steel-400); }
 .concept-note .cn-text { grid-column: 1 / span 7; }
