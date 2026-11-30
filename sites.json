@@ -233,7 +233,10 @@
       "name": "EVO Yachts",
       "sector": "yachting",
       "official": "https://www.evoyachts.com/",
-      "status": "in-produzione",
+      "netlify": "evoyachts-3d-concept",
+      "siteId": "fa23ca04-3b77-4a03-8ee2-91de576cfb3d",
+      "url": "https://evoyachts-3d-concept.netlify.app",
+      "status": "live",
       "category": "Yacht · Napoli",
       "concept": "Trenta secondi — lo scroll è il tap che apre le murate",
       "colors": {

@@ -122,8 +122,9 @@ sequenza e l'immagine non compare).
 
 ## Stato e note
 
-- **Stato**: completo in locale, non pubblicato. Per pubblicarlo serve un progetto Netlify nuovo (decisione del committente).
-- **URL**: —
+- **Stato**: pubblicato il 30/11/2026 sul progetto Netlify `evoyachts-3d-concept` (siteId `fa23ca04-3b77-4a03-8ee2-91de576cfb3d`).
+  Test remoto `scripts/test-sites.mjs --remote`: PASS desktop e mobile. Non ancora aggiunto al portfolio.
+- **URL**: https://evoyachts-3d-concept.netlify.app
 - **Font**: GT America Extended è commerciale; al suo posto Archivo a larghezza 125 (Google Fonts).
 - **Modello 3D**: costruito in codice dai render ufficiali dall'alto dell'R4 (`raw/evoyachts/tools/build_shape.py` ricava sagoma, punti del
   morphing e texture di coperta, murate e piattaforma). Scafo blu come la barca del video; niente T-top, perché i render ufficiali non lo hanno.
