@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PUOK — The Orange Happiness · Concept 3D</title>
+  <meta name="description" content="Concept 3D per PUOK, la paninoteca da asporto di Napoli: la Trilogia Cosmica, i 13 panini del menu, la storia di Egidio Cerrone e i tre store.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#ff6b00">
+  <meta property="og:title" content="PUOK — The Orange Happiness">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="media/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- INTRO: Big Bang arancione -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__flood"></div>
+    <div class="intro__core"></div>
+    <div class="intro__ring"></div>
+    <div class="intro__ring intro__ring--2"></div>
+    <div class="intro__stage">
+      <div class="intro__face" data-svg="media/brand/egidio.svg"></div>
+      <div class="intro__logo" data-svg="media/brand/puok-logo.svg"></div>
+      <p class="intro__payoff"><span>The</span> <span>Orange</span> <span>Happiness</span></p>
+    </div>
+    <button class="intro__skip" type="button">Salta intro</button>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="PUOK, torna all'inizio" data-svg="media/brand/puok-logo.svg"></a>
+    <nav class="nav__links" aria-label="Sezioni"><a href="#trilogia">Trilogia</a><a href="#menu">Menu</a><a href="#storia">Storia</a><a href="#store">Store</a></nav>
+    <a class="nav__cta" href="https://shorturl.at/glC78" target="_blank" rel="noopener">Ordina <span>su Glovo</span> ↗</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO + VIAGGIO: i panini della trilogia in orbita, poi l'iride apre il video MAGI-2 in scrub -->
+    <section class="hero" id="hero">
+      <div class="hero__sticky">
+        <div class="hero__copy">
+          <p class="kicker hero__kicker">Paninoteca da asporto · Napoli</p>
+          <h1 class="hero__title"><span class="hero__line">Special burgers,</span><span class="hero__line hero__line--soul">Neapolitan soul.</span></h1>
+          <p class="hero__sub">Spaccanapoli · Vomero · Sant'Antimo</p>
+        </div>
+        <ul class="hero__planets" aria-label="La Trilogia Cosmica">
+          <li>Genovese Astrospaziale</li><li>Braciola Supernova</li><li>Cacciatora Interstellare</li>
+        </ul>
+        <p class="hero__hint" aria-hidden="true"><span></span>Scorri: si parte</p>
+        <div class="viaggio__media"><video class="bg-video" data-src="media/hero.mp4" data-src-mobile="media/hero-mobile.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto"></video></div>
+        <div class="viaggio__vignette" aria-hidden="true"></div>
+        <p class="viaggio__cap" data-at="0.06,0.34">Da PUOK ogni panino<br><em>racconta una storia</em></p>
+        <p class="viaggio__cap" data-at="0.36,0.62">e ha una ricetta unica<br><em>e fuori dal comune.</em></p>
+        <div class="viaggio__cap viaggio__cap--name" data-at="0.66,1.01">
+          <p class="kicker">Trilogia Cosmica · capitolo I</p>
+          <h2>Genovese<br>Astrospaziale</h2>
+          <p class="viaggio__quote">«Commè questa genovese nel panino?<br>È na cosa astrospaziale!» <span>— Egidio</span></p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. MANIFESTO -->
+    <section class="manifesto" id="manifesto">
+      <div class="manifesto__float" aria-hidden="true">
+        <img class="mf mf--1" src="media/panini/django.webp" alt="" data-depth="0.9" loading="lazy">
+        <img class="mf mf--2" src="media/panini/los-pollos.webp" alt="" data-depth="0.5" loading="lazy">
+        <img class="mf mf--3" src="media/panini/demogorgon.webp" alt="" data-depth="1.3" loading="lazy">
+        <img class="mf mf--4" src="media/panini/nonna-assunta.webp" alt="" data-depth="0.7" loading="lazy">
+      </div>
+      <div class="manifesto__inner">
+        <p class="kicker">Il manifesto</p>
+        <h2 class="manifesto__claim"><span>Non è cuozzo,</span> <span>non è gourmet,</span> <span class="is-orange">è PUOK.</span></h2>
+        <p class="manifesto__text" data-highlight>Ogni panino è memorabile, iconico, speciale. La nostra ispirazione? La cultura pop, il cinema, la musica e la tradizione napoletana. Nessun menù componibile: pochi, straordinari panini pieni di spirito.</p>
+      </div>
+    </section>
+
+    <!-- 4. TRILOGIA COSMICA -->
+    <section class="trilogia" id="trilogia">
+      <div class="tri__intro">
+        <div class="tri__sticky">
+          <div class="tri__media"><video class="bg-video" data-src="media/explode.mp4" data-src-mobile="media/explode-mobile.mp4" poster="media/explode-poster.jpg" muted playsinline preload="auto"></video></div>
+          <div class="tri__shade" aria-hidden="true"></div>
+          <div class="tri__head">
+            <p class="kicker">2024 — 2026 · un anno per ogni panino</p>
+            <h2 class="tri__title"><span>Trilogia</span><span>Cosmica</span></h2>
+            <p class="tri__lead">Tre piatti iconici della cucina napoletana: prima li cuciniamo come in casa, poi li reimmaginiamo dentro un panino.</p>
+          </div>
+        </div>
+      </div>
+      <div class="tri__track-wrap">
+        <div class="tri__track">
+          <article class="cosmo" data-cosmo>
+            <div class="cosmo__visual">
+              <svg class="cosmo__orbit" viewBox="0 0 400 400" aria-hidden="true"><ellipse cx="200" cy="200" rx="190" ry="70"/><ellipse cx="200" cy="200" rx="150" ry="150"/><circle class="cosmo__moon" cx="390" cy="200" r="6"/></svg>
+              <img class="cosmo__img" src="media/panini/genovese-astrospaziale.webp" alt="Panino Genovese Astrospaziale di PUOK" loading="lazy" decoding="async" width="600" height="555">
+            </div>
+            <div class="cosmo__copy">
+              <p class="cosmo__cap"><span>Capitolo I</span><span>2024</span></p>
+              <h3 class="cosmo__name"><span>Genovese</span><span>Astrospaziale</span></h3>
+              <p class="cosmo__text">La regina della cucina napoletana, completamente reimmaginata in un panino moderno. Un Neapolitan pulled beef che non spreca niente del pentolone.</p>
+              <ul class="cosmo__ing"><li>Rosetta artigianale</li><li>Manzo sfilacciato alla genovese</li><li>Provolone dolce</li><li>Cipolle infarinate e fritte</li><li>Maionese alla genovese</li></ul>
+              <p class="cosmo__quote">«È na cosa astrospaziale!»</p>
+            </div>
+          </article>
+          <article class="cosmo" data-cosmo>
+            <div class="cosmo__visual">
+              <svg class="cosmo__orbit" viewBox="0 0 400 400" aria-hidden="true"><ellipse cx="200" cy="200" rx="190" ry="70"/><ellipse cx="200" cy="200" rx="150" ry="150"/><circle class="cosmo__moon" cx="390" cy="200" r="6"/></svg>
+              <img class="cosmo__img" src="media/panini/braciola-supernova.webp" alt="Panino Braciola Supernova di PUOK" loading="lazy" decoding="async" width="600" height="555">
+            </div>
+            <div class="cosmo__copy">
+              <p class="cosmo__cap"><span>Capitolo II</span><span>2025</span></p>
+              <h3 class="cosmo__name"><span>Braciola</span><span>Supernova</span></h3>
+              <p class="cosmo__text">La braciola, punta di diamante del ragù partenopeo. Stesso processo creativo del gemello, gusto completamente diverso.</p>
+              <ul class="cosmo__ing"><li>Rosetta artigianale</li><li>Manzo sfilacciato al ragù napoletano</li><li>Sott&#x27;olio di salame napoletano, uvetta e pinoli</li><li>Cialda di pecorino</li><li>Maionese all&#x27;aglio e prezzemolo</li></ul>
+              <p class="cosmo__quote">L&#x27;esplosione più bella dell&#x27;universo.</p>
+            </div>
+          </article>
+          <article class="cosmo" data-cosmo>
+            <div class="cosmo__visual">
+              <svg class="cosmo__orbit" viewBox="0 0 400 400" aria-hidden="true"><ellipse cx="200" cy="200" rx="190" ry="70"/><ellipse cx="200" cy="200" rx="150" ry="150"/><circle class="cosmo__moon" cx="390" cy="200" r="6"/></svg>
+              <img class="cosmo__img" src="media/panini/cacciatora-interstellare.webp" alt="Panino Cacciatora Interstellare di PUOK" loading="lazy" decoding="async" width="600" height="555">
+            </div>
+            <div class="cosmo__copy">
+              <p class="cosmo__cap"><span>Capitolo III</span><span>2026</span></p>
+              <h3 class="cosmo__name"><span>Cacciatora</span><span>Interstellare</span></h3>
+              <p class="cosmo__text">Il pollo alla cacciatora nella versione più napulegna e casalinga: pomodorini, olive nere, aromi e la puntella di peperoncino.</p>
+              <ul class="cosmo__ing"><li>Pollo sfilacciato alla cacciatora</li><li>Pelle di pollo alla cacciatora fritta e al forno</li><li>Salsa verde</li><li>Maionese alla cacciatora</li></ul>
+              <p class="cosmo__quote">Il cerchio si chiude.</p>
+            </div>
+          </article>
+        </div>
+        <div class="tri__progress" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 5. MENU -->
+    <section class="menu" id="menu">
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__row" data-dir="-1"><div class="marquee__inner"><span>Burger</span><i aria-hidden="true">✺</i><span>Nonna Assunta</span><i aria-hidden="true">✺</i><span>Django</span><i aria-hidden="true">✺</i><span>Los Pollos</span><i aria-hidden="true">✺</i><span>Smashed One</span><i aria-hidden="true">✺</i><span>Smashed One Doppio Bacon</span><i aria-hidden="true">✺</i><span>Smashed One Extr3me</span><i aria-hidden="true">✺</i><span>Burger</span><i aria-hidden="true">✺</i><span>Nonna Assunta</span><i aria-hidden="true">✺</i><span>Django</span><i aria-hidden="true">✺</i><span>Los Pollos</span><i aria-hidden="true">✺</i><span>Smashed One</span><i aria-hidden="true">✺</i><span>Smashed One Doppio Bacon</span><i aria-hidden="true">✺</i><span>Smashed One Extr3me</span><i aria-hidden="true">✺</i></div></div>
+        <div class="marquee__row" data-dir="1"><div class="marquee__inner"><span>Autumn Mania Veg</span><i aria-hidden="true">✺</i><span>Demogorgon</span><i aria-hidden="true">✺</i><span>Piggy Blinder</span><i aria-hidden="true">✺</i><span>Genovese Astrospaziale</span><i aria-hidden="true">✺</i><span>Braciola Supernova</span><i aria-hidden="true">✺</i><span>Cacciatora Interstellare</span><i aria-hidden="true">✺</i><span>Autumn Mania Veg</span><i aria-hidden="true">✺</i><span>Demogorgon</span><i aria-hidden="true">✺</i><span>Piggy Blinder</span><i aria-hidden="true">✺</i><span>Genovese Astrospaziale</span><i aria-hidden="true">✺</i><span>Braciola Supernova</span><i aria-hidden="true">✺</i><span>Cacciatora Interstellare</span><i aria-hidden="true">✺</i></div></div>
+      </div>
+      <div class="menu__head">
+        <p class="kicker">Il menu</p>
+        <h2 class="menu__title" data-split="words">Tredici panini. Zero menù componibili.</h2>
+        <p class="menu__lead">Le ricette restano uniche: si possono solo togliere ingredienti, mai aggiungerne. Tutti i panini sono disponibili in tutti gli store.</p>
+        <div class="menu__filters" role="group" aria-label="Filtra il menu">
+          <button class="chip is-on" type="button" data-filter="all">Tutti</button>
+          <button class="chip" type="button" data-filter="manzo">Manzo</button>
+          <button class="chip" type="button" data-filter="pollo">Pollo</button>
+          <button class="chip" type="button" data-filter="maiale">Maiale</button>
+          <button class="chip" type="button" data-filter="veg">Veg</button>
+          <button class="chip" type="button" data-filter="trilogia">Trilogia</button>
+        </div>
+      </div>
+      <div class="menu__grid">
+        <article class="dish" data-cat="manzo" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/burger.webp" alt="Panino Burger di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">01</p>
+            <h3 class="dish__name">Burger</h3>
+            <p class="dish__tag">Per chi vuole sentire al massimo la carne</p>
+            <ul class="dish__ing"><li>Hamburger della casa 200 g</li><li>Insalata iceberg</li><li>Pomodori</li><li>Ketchup</li><li>Maionese</li></ul><p class="dish__extra">Jalapeños, cipolla rossa o cetriolini gratis su richiesta</p>
+          </div>
+        </article>
+        <article class="dish" data-cat="manzo" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/nonna-assunta.webp" alt="Panino Nonna Assunta di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">02</p>
+            <h3 class="dish__name">Nonna Assunta</h3>
+            <p class="dish__tag">Omaggio al ruoto di patate della nonna</p>
+            <ul class="dish__ing"><li>Hamburger della casa 200 g</li><li>Patate al forno con cipolla</li><li>Provola affumicata</li><li>Maionese al pepe</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="manzo" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/django.webp" alt="Panino Django di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">03</p>
+            <h3 class="dish__name">Django</h3>
+            <p class="dish__tag">È nato prima Django e poi PUOK</p>
+            <ul class="dish__ing"><li>Hamburger della casa 200 g</li><li>Provola affumicata</li><li>Bacon croccante</li><li>Cipolla rossa in agrodolce</li><li>Anellone di cipolla</li><li>Maionese</li><li>Salsa barbecue</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="pollo" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/los-pollos.webp" alt="Panino Los Pollos di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">04</p>
+            <h3 class="dish__name">Los Pollos</h3>
+            <p class="dish__tag">Il pollo fritto, seconda generazione</p>
+            <ul class="dish__ing"><li>Pollo fritto croccante</li><li>Insalata iceberg</li><li>Salsa a scelta: segreta, maionese al lime e pepe rosa o classica</li></ul><p class="dish__extra">Cetriolini gratis su richiesta</p>
+          </div>
+        </article>
+        <article class="dish" data-cat="manzo" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/smashed-one.webp" alt="Panino Smashed One di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">05</p>
+            <h3 class="dish__name">Smashed One</h3>
+            <p class="dish__tag">Smashed, ben cotto e succoso</p>
+            <ul class="dish__ing"><li>Doppio hamburger della casa da 100 g</li><li>Formaggio gouda</li><li>Bacon croccante</li><li>Salsa segreta</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="manzo" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/smashed-one-doppio-bacon.webp" alt="Panino Smashed One Doppio Bacon di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">06</p>
+            <h3 class="dish__name">Smashed One Doppio Bacon</h3>
+            <p class="dish__tag">Il bacon, al quadrato</p>
+            <ul class="dish__ing"><li>Doppio hamburger della casa da 100 g</li><li>Formaggio gouda</li><li>Doppio bacon croccante</li><li>Salsa segretissima</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="manzo" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/smashed-one-extr3me.webp" alt="Panino Smashed One Extr3me di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">07</p>
+            <h3 class="dish__name">Smashed One Extr3me</h3>
+            <p class="dish__tag">Tre hamburger, zero compromessi</p>
+            <ul class="dish__ing"><li>Triplo hamburger della casa da 100 g</li><li>Formaggio gouda</li><li>Doppio bacon croccante</li><li>Salsa segretissima</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="veg" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/autumn-mania-veg.webp" alt="Panino Autumn Mania Veg di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">08</p>
+            <h3 class="dish__name">Autumn Mania Veg</h3>
+            <p class="dish__tag">Linea vegetariana di stagione</p>
+            <ul class="dish__ing"><li>Doppia provola impanata nei cornflakes e fritta</li><li>Crema di funghi freschi homemade</li><li>Funghi misti al forno</li><li>Maionese al pomodoro</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="maiale" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/demogorgon.webp" alt="Panino Demogorgon di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">09</p>
+            <h3 class="dish__name">Demogorgon</h3>
+            <p class="dish__tag">Salsiccia e friarielli, rifatti PUOK</p>
+            <ul class="dish__ing"><li>Hamburger di maiale</li><li>Provola affumicata</li><li>Friarielli</li><li>Patate dolci americane</li><li>Maionese all&#x27;aglio</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="maiale" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/piggy-blinder.webp" alt="Panino Piggy Blinder di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">10</p>
+            <h3 class="dish__name">Piggy Blinder</h3>
+            <p class="dish__tag">Il panino dove i funghi sono protagonisti</p>
+            <ul class="dish__ing"><li>Porchetta artigianale</li><li>Provola affumicata</li><li>Funghi freschi cotti al forno</li><li>Crema di funghi homemade</li><li>Maionese al pomodoro</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="trilogia" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/genovese-astrospaziale.webp" alt="Panino Genovese Astrospaziale di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">11</p>
+            <h3 class="dish__name">Genovese Astrospaziale</h3>
+            <p class="dish__tag">Trilogia Cosmica · capitolo I</p>
+            <ul class="dish__ing"><li>Rosetta artigianale</li><li>Manzo sfilacciato alla genovese</li><li>Provolone dolce</li><li>Cipolle infarinate e fritte</li><li>Maionese alla genovese</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="trilogia" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/braciola-supernova.webp" alt="Panino Braciola Supernova di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">12</p>
+            <h3 class="dish__name">Braciola Supernova</h3>
+            <p class="dish__tag">Trilogia Cosmica · capitolo II</p>
+            <ul class="dish__ing"><li>Rosetta artigianale</li><li>Manzo sfilacciato al ragù napoletano</li><li>Sott&#x27;olio di salame napoletano, uvetta e pinoli</li><li>Cialda di pecorino</li><li>Maionese all&#x27;aglio e prezzemolo</li></ul>
+          </div>
+        </article>
+        <article class="dish" data-cat="trilogia" data-tilt>
+          <div class="dish__media"><span class="dish__halo" aria-hidden="true"></span><img src="media/panini/cacciatora-interstellare.webp" alt="Panino Cacciatora Interstellare di PUOK" loading="lazy" decoding="async" width="600" height="555"></div>
+          <div class="dish__body">
+            <p class="dish__num">13</p>
+            <h3 class="dish__name">Cacciatora Interstellare</h3>
+            <p class="dish__tag">Trilogia Cosmica · capitolo III</p>
+            <ul class="dish__ing"><li>Pollo sfilacciato alla cacciatora</li><li>Pelle di pollo alla cacciatora fritta e al forno</li><li>Salsa verde</li><li>Maionese alla cacciatora</li></ul>
+          </div>
+        </article>
+      </div>
+      <div class="menu__side">
+        <div class="side">
+          <h3>Patatine &amp; salse</h3>
+          <p>Ketchup · Maionese · Barbecue · Ketchup piccante · Maionese all'aglio · Salsa agrodolce · Mostarda al miele · Curry mango</p>
+        </div>
+        <div class="side">
+          <h3>Baby PUOK</h3>
+          <p>Il menu per i più piccoli: hamburger o nuggets, patatine, una bibita, una dolce sorpresa e le figurine di PUOK in regalo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. STORIA -->
+    <section class="storia" id="storia">
+      <div class="storia__pin">
+        <div class="storia__head">
+          <p class="kicker">La storia di Egidio Cerrone</p>
+          <h2 class="storia__title">Il sogno<br>napoletano</h2>
+          <img class="storia__egidio" src="media/storia/egidio1.webp" alt="Egidio Cerrone, fondatore di PUOK" loading="lazy" width="526" height="760">
+        </div>
+        <div class="tl">
+          <div class="tl__track">
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/blog-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Prima di PUOK</p>
+            <h3 class="tl__title">Ho aperto il mio blog</h3>
+            <p class="tl__text">Ero un ragazzo che guardava il cibo con occhi diversi.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/laurea-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Il bivio</p>
+            <h3 class="tl__title">Mi sono laureato</h3>
+            <p class="tl__text">Biotecnologie Mediche, 110 e lode. Il giorno dopo ero già in laboratorio.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/incidente-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">La svolta</p>
+            <h3 class="tl__title">Poi ho avuto un incidente</h3>
+            <p class="tl__text">Da quel momento mi è passata ogni paura di andare incontro al mio sogno.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/pizza-a-portafoglio-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Il video</p>
+            <h3 class="tl__title">La pizza a portafoglio</h3>
+            <p class="tl__text">Sui giornali di tutto il mondo per aver sfidato una multinazionale del fast food con un video su YouTube.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/puok-vomero-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Il tempio</p>
+            <h3 class="tl__title">Il primo PUOK Burger Store</h3>
+            <p class="tl__text">Take away, solo 6 panini non modificabili, cucinati fino a esaurimento scorte.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/lab-panino-del-mese-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Il laboratorio</p>
+            <h3 class="tl__title">Il panino del mese</h3>
+            <p class="tl__text">Ogni mese un evento, come l&#x27;uscita della nuova hit della tua band preferita.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/puok-spaccanapoli-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Il centro del mondo</p>
+            <h3 class="tl__title">Spaccanapoli</h3>
+            <p class="tl__text">Il secondo store, nel centro storico: la nostra «chiesa».</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/pandemia-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">2020</p>
+            <h3 class="tl__title">La pandemia e il delivery</h3>
+            <p class="tl__text">Il delivery ci fa superare i mesi bui e diventa centrale per PUOK.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/rebrand-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">2022</p>
+            <h3 class="tl__title">Il rebrand</h3>
+            <p class="tl__text">Rivendichiamo l&#x27;arancione con un nuovo payoff: The Orange Happiness.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/truck-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">On the road</p>
+            <h3 class="tl__title">Il food truck</h3>
+            <p class="tl__text">Il primo Comicon, col truck arancione che da allora ci porta ovunque.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/astro-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">2024</p>
+            <h3 class="tl__title">L&#x27;era astrospaziale</h3>
+            <p class="tl__text">Nasce il laboratorio centralizzato e, con lui, Genovese Astrospaziale.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/braciola-supernova-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">2025</p>
+            <h3 class="tl__title">Braciola Supernova</h3>
+            <p class="tl__text">Gemello di Astrospaziale per filosofia e processo creativo.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/miglior-paninoteca-d-italia-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Gennaio 2026</p>
+            <h3 class="tl__title">Miglior Paninoteca d&#x27;Italia</h3>
+            <p class="tl__text">Bar Giornale Awards, sul palco dell&#x27;Alcatraz di Milano. In copertina: «Immagine e Sostanza».</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/oink-lab-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">2026</p>
+            <h3 class="tl__title">OINK LAB</h3>
+            <p class="tl__text">Oltre 2000 mq nell&#x27;Area Nord di Napoli per i prossimi orizzonti creativi.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/puok-3-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Febbraio 2026</p>
+            <h3 class="tl__title">PUOK 3</h3>
+            <p class="tl__text">Parcheggio, sala e panche esterne: il solito PUOK, ma molto più comodo.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/cacciatora-trilogia-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">Maggio 2026</p>
+            <h3 class="tl__title">Cacciatora Interstellare</h3>
+            <p class="tl__text">Si chiude la Trilogia Cosmica: tre anni, un panino per ogni anno.</p>
+          </article>
+          <article class="tl__card">
+            <figure class="tl__img"><img src="media/storia/10-anni-1.webp" alt="" loading="lazy" decoding="async" width="760" height="760"></figure>
+            <p class="tl__when">6 giugno 2026</p>
+            <h3 class="tl__title">I nostri primi 10 anni</h3>
+            <p class="tl__text">Con il logo dei 10 anni e il panino Casa Cerrone &#x27;98.</p>
+          </article>
+            <article class="tl__card tl__card--end">
+              <p class="tl__when">Oggi</p>
+              <h3 class="tl__title tl__title--big">Vengono da tutto il mondo.</h3>
+              <p class="tl__text">«Oggi PUOK è il sogno napoletano. E io sono felice!»</p>
+            </article>
+          </div>
+        </div>
+        <div class="storia__bar" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 7. TRUCK E NUMERI -->
+    <section class="truck" id="truck">
+      <div class="truck__media" aria-hidden="true">
+        <img class="truck__ph truck__ph--1" src="media/storia/truck-1.webp" alt="" loading="lazy" data-speed="-12">
+        <img class="truck__ph truck__ph--2" src="media/storia/truck-2.webp" alt="" loading="lazy" data-speed="10">
+        <img class="truck__ph truck__ph--3" src="media/storia/truck-3.webp" alt="" loading="lazy" data-speed="-6">
+      </div>
+      <div class="truck__copy">
+        <p class="kicker">Il truck arancione</p>
+        <h2 class="truck__title" data-split="words">PUOK on the road.</h2>
+        <dl class="stats">
+          <div><dt>panini l'ora dal truck</dt><dd data-count="200" data-suffix="+">0</dd></div>
+          <div><dt>persone al Comicon, ogni anno</dt><dd data-count="175000" data-suffix="+">0</dd></div>
+          <div><dt>mq di OINK LAB</dt><dd data-count="2000" data-suffix="+">0</dd></div>
+          <div><dt>anni di felicità arancione</dt><dd data-count="10">0</dd></div>
+        </dl>
+        <div class="award">
+          <svg class="award__ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="awardPath" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs><text><textPath href="#awardPath">MIGLIOR PANINOTECA D'ITALIA · BAR GIORNALE AWARDS 2026 · </textPath></text></svg>
+          <span class="award__core">N°1</span>
+        </div>
+      </div>
+      <div class="marquee marquee--events" aria-label="Alcuni eventi del truck PUOK">
+        <div class="marquee__row" data-dir="-1"><div class="marquee__inner"><span>Comicon</span><i aria-hidden="true">●</i><span>Red Bull 64 Bars Live</span><i aria-hidden="true">●</i><span>Festa a Vico</span><i aria-hidden="true">●</i><span>Burger Festival · Eataly Roma</span><i aria-hidden="true">●</i><span>Noisy Naples Fest</span><i aria-hidden="true">●</i><span>Napoli Food Festival</span><i aria-hidden="true">●</i><span>Albanova Games</span><i aria-hidden="true">●</i><span>Cooking Around</span><i aria-hidden="true">●</i><span>Disco Trattoria</span><i aria-hidden="true">●</i><span>DESINA</span><i aria-hidden="true">●</i><span>Carnevale di Villa Literno</span><i aria-hidden="true">●</i><span>Comicon</span><i aria-hidden="true">●</i><span>Red Bull 64 Bars Live</span><i aria-hidden="true">●</i><span>Festa a Vico</span><i aria-hidden="true">●</i><span>Burger Festival · Eataly Roma</span><i aria-hidden="true">●</i><span>Noisy Naples Fest</span><i aria-hidden="true">●</i><span>Napoli Food Festival</span><i aria-hidden="true">●</i><span>Albanova Games</span><i aria-hidden="true">●</i><span>Cooking Around</span><i aria-hidden="true">●</i><span>Disco Trattoria</span><i aria-hidden="true">●</i><span>DESINA</span><i aria-hidden="true">●</i><span>Carnevale di Villa Literno</span><i aria-hidden="true">●</i></div></div>
+      </div>
+    </section>
+
+    <!-- 8. STORE -->
+    <section class="store" id="store">
+      <div class="store__head">
+        <p class="kicker">Gli store</p>
+        <h2 class="store__title" data-split="words">Tre portali arancioni, un solo universo di gusto.</h2>
+      </div>
+      <div class="store__grid">
+        <article class="portal" data-portal>
+          <div class="portal__ring"><figure class="portal__img"><img src="media/storia/puok-spaccanapoli-1.webp" alt="Lo store PUOK di Spaccanapoli" loading="lazy" decoding="async" width="760" height="760"></figure></div>
+          <h3 class="portal__name">Spaccanapoli</h3>
+          <p class="portal__addr">Piazzetta Nilo 9, Napoli</p>
+          <ul class="portal__hours"><li><span>Lun–Mer</span><b>12–15 · 19–23</b></li><li><span>Gio–Dom</span><b>12–15 · 19–00</b></li></ul>
+          <div class="portal__cta"><a class="btn btn--ghost" href="https://maps.app.goo.gl/LqejyceL47vXMWaJ9" target="_blank" rel="noopener">Indicazioni ↗</a><a class="btn" href="https://shorturl.at/glC78" target="_blank" rel="noopener">Ordina su Glovo ↗</a></div>
+        </article>
+        <article class="portal" data-portal>
+          <div class="portal__ring"><figure class="portal__img"><img src="media/storia/puok-vomero-1.webp" alt="Lo store PUOK di Vomero" loading="lazy" decoding="async" width="760" height="760"></figure></div>
+          <h3 class="portal__name">Vomero</h3>
+          <p class="portal__addr">Via Francesco Cilea 104, Napoli</p>
+          <ul class="portal__hours"><li><span>Lun–Sab</span><b>12–15 · 19–00</b></li><li><span>Dom</span><b>19–00</b></li></ul>
+          <div class="portal__cta"><a class="btn btn--ghost" href="https://maps.app.goo.gl/W21Xj5kvH3VnXXGF8" target="_blank" rel="noopener">Indicazioni ↗</a><a class="btn" href="https://shorturl.at/glC78" target="_blank" rel="noopener">Ordina su Glovo ↗</a></div>
+        </article>
+        <article class="portal" data-portal>
+          <div class="portal__ring"><figure class="portal__img"><img src="media/storia/puok-3-1.webp" alt="Lo store PUOK di Sant&#x27;Antimo" loading="lazy" decoding="async" width="760" height="760"></figure></div>
+          <h3 class="portal__name">Sant&#x27;Antimo</h3>
+          <p class="portal__addr">Via Appia Sud, Km 17/900</p>
+          <ul class="portal__hours"><li><span>Lun–Sab</span><b>12–15 · 19–00</b></li><li><span>Dom</span><b>19–00</b></li></ul>
+          <div class="portal__cta"><a class="btn btn--ghost" href="https://maps.app.goo.gl/F4SGo4hW4jdV2iX5A" target="_blank" rel="noopener">Indicazioni ↗</a><a class="btn" href="https://shorturl.at/glC78" target="_blank" rel="noopener">Ordina su Glovo ↗</a></div>
+        </article>
+      </div>
+      <p class="store__note">Delivery solo su Glovo, entro circa 6 km da uno store. Tutti gli store sono take away.</p>
+    </section>
+
+    <!-- 9. FINALE -->
+    <section class="finale" id="finale">
+      <div class="finale__face" data-svg="media/brand/egidio.svg" aria-hidden="true"></div>
+      <h2 class="finale__title"><span>PUOK è la felicità arancione.</span><span>PUOK è il sogno napoletano.</span></h2>
+      <div class="finale__cta">
+        <a class="btn btn--blue btn--xl" href="https://shorturl.at/glC78" target="_blank" rel="noopener">Ordina su Glovo ↗</a>
+        <a class="btn btn--line btn--xl" href="#store">Trova lo store</a>
+      </div>
+      <ul class="social" aria-label="PUOK sui social">
+        <li><a href="https://instagram.com/puokburger/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.tiktok.com/@puokburger" target="_blank" rel="noopener">TikTok</a></li>
+        <li><a href="https://www.facebook.com/puokburger/" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="https://www.youtube.com/@PuokBurger" target="_blank" rel="noopener">YouTube</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da PUOK / OINK SRL. Marchi, logo, foto e nomi appartengono ai rispettivi titolari. · <a href="https://www.puokburger.com/it/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>

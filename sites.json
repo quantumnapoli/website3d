@@ -210,6 +210,23 @@
         "fg": "#f3ede3",
         "accent": "#e2131b"
       }
+    },
+    {
+      "slug": "puok",
+      "name": "PUOK",
+      "sector": "food",
+      "official": "https://www.puokburger.com/it/",
+      "netlify": "puok-landing-202606",
+      "siteId": "fee24957-aeb2-4607-90e3-62a07a985f8f",
+      "url": "https://puok-landing-202606.netlify.app",
+      "status": "live",
+      "category": "Paninoteca da asporto · Napoli",
+      "concept": "Big Bang arancione — la Trilogia Cosmica",
+      "colors": {
+        "bg": "#07081a",
+        "fg": "#fff4dc",
+        "accent": "#ff6b00"
+      }
     }
   ]
 }
