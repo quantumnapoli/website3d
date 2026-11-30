@@ -324,7 +324,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   function frame_(t, dt, pointer) {
     const W = window.innerWidth, H = window.innerHeight, aspect = W / H;
     const P = mode === 'config' ? camC : camM;
-    const mul = aspect < 0.8 ? 1.75 : aspect < 1.25 ? 1.3 : 1;
+    const mul = aspect < 0.8 ? (mode === 'config' ? 1.3 : 1.75) : aspect < 1.25 ? 1.3 : 1;
     let dx = (P.px - P.lx) * mul, dy = (P.py - P.ly) * mul, dz = (P.pz - P.lz) * mul;
     const yaw = (P.yaw || 0) + pointer.sx * 0.05;
     const cs = Math.cos(yaw), sn = Math.sin(yaw);

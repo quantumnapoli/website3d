@@ -49,7 +49,6 @@ function updateCanvas() {
   canvasEl.style.visibility = on ? 'visible' : 'hidden';
 }
 
-window.__F = { stage, S3, THREE }; // DEBUG-TEMP
 const lenis = smoothScroll();
 
 // ---------------------------------------------------------------- utilità
@@ -171,8 +170,10 @@ function updateLabels(t) {
       const [, nx, ny] = trackAt(L.d.pts, t);
       const xn = mob ? (nx * 1280 - 370) / 540 : nx;
       x = ox + xn * vw; y = oy + ny * vh;
-      if (x < 12 || x > W - 120) a = 0;
+      if (x < 12 || x > W - 12) a = 0;
     }
+    const left = x > W * 0.62;
+    if (left !== L.left) { L.left = left; L.el.classList.toggle('is-left', left); }
     const s = `${a.toFixed(2)}|${x | 0}|${y | 0}`;
     if (s !== L.last) {
       L.last = s;

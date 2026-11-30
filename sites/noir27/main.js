@@ -403,8 +403,10 @@ measureSpot();
 function tickSpot() {
   const tx = spotPos.over && spotPos.px !== null ? spotPos.px : state.spotAuto.x;
   const ty = spotPos.over && spotPos.py !== null ? spotPos.py : state.spotAuto.y;
-  spotPos.x += (tx - spotPos.x) * 0.12;
-  spotPos.y += (ty - spotPos.y) * 0.12;
+  const dx = tx - spotPos.x, dy = ty - spotPos.y;
+  if (Math.abs(dx) < 0.0008 && Math.abs(dy) < 0.0008) return; // fermo: niente repaint della maschera
+  spotPos.x += dx * 0.12;
+  spotPos.y += dy * 0.12;
   spot.style.setProperty('--x', `${(spotPos.x * 100).toFixed(2)}%`);
   spot.style.setProperty('--y', `${(spotPos.y * 100).toFixed(2)}%`);
   ring.style.transform = `translate(${spotPos.x * spotSize.w}px, ${spotPos.y * spotSize.h}px)`;

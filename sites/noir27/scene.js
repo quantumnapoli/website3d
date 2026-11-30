@@ -48,9 +48,9 @@ function makeEnvironment(renderer) {
 const CORNERS = [0.73, 0.59, 0.7, 0.57, 0.75, 0.6, 0.69, 0.56, 0.72]; // 9 lati irregolari × 3 fasce = 27 facce
 const DEPTH = 0.8;
 // rotazione a gradini per fascia, allineata alle colonne della mesh: spigoli puliti, gemma ritorta
-const SEG = isMobile ? 90 : 135;
+const SEG = isMobile ? 72 : 108;
 const COL = (Math.PI * 2) / SEG;
-const TW_B = [-(isMobile ? 4 : 6) * COL, 0, (isMobile ? 4 : 6) * COL];
+const TW_B = [-(isMobile ? 3 : 5) * COL, 0, (isMobile ? 3 : 5) * COL];
 function polyRadius(a) {
   const n = CORNERS.length, step = (Math.PI * 2) / n;
   const aa = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -93,7 +93,7 @@ function facetNormal(theta, zone, h01, out) {
 }
 function buildMorphGeometry() {
   const R = 0.72;
-  const geo = new THREE.SphereGeometry(R, SEG, isMobile ? 54 : 80).toNonIndexed();
+  const geo = new THREE.SphereGeometry(R, SEG, isMobile ? 44 : 60).toNonIndexed();
   const p = geo.attributes.position.array;
   const tgt = new Float32Array(p.length);
   const meta = new Float32Array((p.length / 3) * 3); // theta, zona, h01 per vertice
@@ -462,7 +462,8 @@ export function buildScene(stage) {
       center = [mix(0, rootPos[0], k), mix(0, rootPos[1] + 0.3 * rootScale, k), 0];
       pOpacity = mix(1, 0.55, k);
       flat = mix(0.55, 0.25, k);
-      rootVisible = k > 0.02 || s.reduced;
+      // fuori schermo il flacone (e il suo riflesso) non si disegna
+      rootVisible = (k > 0.02 || s.reduced) && s.slot.y < vh * 1.05 && s.slot.y + s.slot.h > -vh * 0.05;
       ptrPos = [rootPos[0] + s.pointer.sx * 2.6, rootPos[1] + 1.2 * rootScale + s.pointer.sy * 1.6, 2.4];
       if (s.mobile && !s.reduced) ptrPos = [rootPos[0] + Math.sin(t * 0.6) * 2.2, rootPos[1] + 1.2, Math.cos(t * 0.6) * 1.8 + 1.2];
       ptrI = 14;

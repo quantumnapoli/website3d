@@ -83,7 +83,7 @@ html:not(.is-touch) .show-touch { display: none; }
   transform: translateY(101%); transition: transform .55s var(--ease);
 }
 .btn:hover::before, .btn:focus-visible::before { transform: translateY(0); }
-.btn--nav { min-height: 44px; padding: 0 20px; font-size: 14px; }
+.btn--nav { min-height: 44px; padding: 0 20px; font-size: 14px; gap: 0; }
 .btn--big { min-height: 64px; padding: 0 36px; font-size: 17px; }
 .btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .btn--ghost::before { background: var(--ink); }
@@ -113,6 +113,8 @@ html:not(.is-touch) .show-touch { display: none; }
   background: rgba(245, 241, 234, 0.92); color: var(--ink); font: 600 12px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
 }
 .vlabel b::before { content: ''; position: absolute; left: -9px; bottom: -6px; width: 12px; height: 1px; background: var(--ink); transform: rotate(-40deg); transform-origin: right; }
+.vlabel.is-left b { left: auto; right: 14px; }
+.vlabel.is-left b::before { left: auto; right: -9px; transform: rotate(40deg); transform-origin: left; }
 
 .hero__copy { position: absolute; inset: calc(var(--nav-h) + 3vh) var(--g) auto; pointer-events: none; }
 .phase { position: absolute; left: 0; right: 0; top: 0; }
@@ -263,7 +265,7 @@ html:not(.is-touch) .show-touch { display: none; }
   display: flex; align-items: center; gap: clamp(28px, 5vw, 90px); height: 100%; width: max-content;
   padding: calc(var(--nav-h) + 40px) 10vw 0 var(--g); will-change: transform;
 }
-.coll__intro { width: min(34vw, 520px); display: grid; gap: 20px; }
+.coll__intro { width: min(34vw, 520px); flex: none; display: grid; gap: 20px; }
 .coll__intro h2 { font-size: clamp(44px, 5vw, 86px); }
 .coll__intro p:last-child { color: var(--ink-2); max-width: 32ch; }
 .ccard { position: relative; width: clamp(250px, 23vw, 380px); perspective: 900px; flex: none; }
@@ -405,8 +407,8 @@ html:not(.is-touch) .show-touch { display: none; }
 
   .campionario { padding-top: calc(var(--nav-h) + 6vh); }
   .camp__title { font-size: clamp(36px, 10vw, 48px); }
-  .fan { height: 62vh; margin-top: 4vh; }
-  .fan__card { width: 40vw; margin-left: -20vw; top: 4%; transform-origin: 50% 300%; }
+  .fan { height: 50vh; margin-top: 5vh; }
+  .fan__card { width: 33vw; margin-left: -16.5vw; top: 4%; transform-origin: 50% 330%; }
   .fan__tag { left: 8px; right: 8px; bottom: 8px; padding: 8px 10px; flex-direction: column; gap: 4px; }
   .fan__tag b { font-size: 14px; }
   .fan__tag em { font-size: 14px; }
@@ -448,10 +450,8 @@ html:not(.is-touch) .show-touch { display: none; }
 .rm .hero__still { display: block; }
 .rm .hero__plate .bg-video, .rm .hero__labels, .rm .hero__time, .rm .hero__plaque, .rm .hero__scroll, .rm .phase--2, .rm .phase--3 { display: none; }
 .rm .hero__media { clip-path: none !important; }
-.rm .phase--4 { opacity: 1; visibility: visible; top: auto; position: absolute; }
-.rm .hero__copy { bottom: 4vh; }
-.rm .phase--4 { top: 62vh; }
-.rm .hero__bottom { display: none; }
+.rm .phase--4 { display: none; }
+.rm .hero__lede { padding: 14px 18px; border-radius: 16px; background: rgba(245, 241, 234, 0.92); }
 .rm .vuoto { height: auto; }
 .rm .vuoto__pin { height: auto; min-height: 100vh; }
 .rm .materia { height: auto; min-height: 100vh; padding: calc(var(--nav-h) + 6vh) var(--g) 8vh; }

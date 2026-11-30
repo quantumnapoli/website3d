@@ -673,7 +673,8 @@ function openDialog(d) {
   if (lenis) lenis.stop();
   d.showModal();
   const first = d.querySelector('[data-close]');
-  if (first) first.focus({ preventScroll: true });
+  // il focus va al pulsante Chiudi (anche dopo il click che ha aperto il dialog)
+  if (first) { first.focus({ preventScroll: true }); requestAnimationFrame(() => { if (d.open && !d.contains(document.activeElement)) first.focus({ preventScroll: true }); }); }
   if (!RM) gsap.fromTo(d, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out' });
 }
 $$('[data-dialog]').forEach((b) => b.addEventListener('click', () => {
