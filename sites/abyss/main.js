@@ -93,7 +93,7 @@ function sectionY(id) {
 function goTo(id) {
   const y = sectionY(id);
   if (y == null) return;
-  if (lenis) lenis.scrollTo(y, { duration: 1.8 });
+  if (lenis) { lenis.start(); lenis.scrollTo(y, { duration: 1.8, force: true }); }
   else window.scrollTo({ top: y, behavior: RM ? 'auto' : 'smooth' });
 }
 // intercetto i link interni prima del motore: le sezioni pinnate vanno raggiunte tramite lo spacer
@@ -672,6 +672,8 @@ const conceptLabel = $('.concept__label');
 function openDialog(d) {
   if (lenis) lenis.stop();
   d.showModal();
+  const first = d.querySelector('[data-close]');
+  if (first) first.focus({ preventScroll: true });
   if (!RM) gsap.fromTo(d, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out' });
 }
 $$('[data-dialog]').forEach((b) => b.addEventListener('click', () => {
@@ -689,6 +691,11 @@ $('.nav__depth').addEventListener('click', () => openDialog(menu));
   });
 });
 $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+// Esc chiude sempre il dialog aperto (anche quando il browser non lo fa da solo)
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  [concept, menu].forEach((d) => { if (d.open) { e.preventDefault(); d.close(); } });
+});
 
 /* =========================================================================
    AVVIO
