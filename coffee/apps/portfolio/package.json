@@ -1,0 +1,1 @@
+{ "name": "portfolio", "private": true, "scripts": { "dev": "next dev", "build": "node ../../scripts/collect-portfolio.mjs && next build" }, "dependencies": { "@lab/kit": "*" } }

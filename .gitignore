@@ -11,3 +11,8 @@ deploy-*.zip
 .taste-skill/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+coffee/node_modules/
+coffee/apps/*/out/
+coffee/apps/*/.next/
+coffee/apps/*/tsconfig.tsbuildinfo

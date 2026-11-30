@@ -1,0 +1,133 @@
+{
+  "portfolio": {
+    "slug": "portfolio",
+    "name": "Coffee Cinematic Experience Lab",
+    "netlify": "coffee-cinematic-lab",
+    "url": "https://coffee-cinematic-lab.netlify.app",
+    "siteId": "fa52d596-a800-4bb3-a77d-1e672b06546d",
+    "status": "live",
+    "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+  },
+  "sites": [
+    {
+      "n": "01",
+      "slug": "caffen",
+      "name": "Caffen",
+      "official": "https://www.caffen.it/",
+      "concept": "THE ARCHITECTURE OF AROMA",
+      "netlify": "caffen-coffee-concept",
+      "url": "https://caffen-coffee-concept.netlify.app",
+      "siteId": "20985f40-7803-40aa-93c2-77f4b68db1d5",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "02",
+      "slug": "caffemoreno",
+      "name": "Caffè Moreno",
+      "official": "https://caffemoreno.it/",
+      "concept": "NAPOLI ENERGY",
+      "netlify": "caffemoreno-coffee-concept",
+      "url": "https://caffemoreno-coffee-concept.netlify.app",
+      "siteId": "64b85156-8757-4c1f-bf1f-38f276a15ece",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "03",
+      "slug": "kenon",
+      "name": "Kenon",
+      "official": "https://www.kenon.it/",
+      "concept": "THE TIME MACHINE",
+      "netlify": "kenon-coffee-concept",
+      "url": "https://kenon-coffee-concept.netlify.app",
+      "siteId": "7e19e439-e715-4cd4-95ab-8a6d3bc1b913",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "04",
+      "slug": "brascafe",
+      "name": "BrasCafè",
+      "official": "https://brascafe.it/",
+      "concept": "FROM NATURE TO ESPRESSO",
+      "netlify": "brascafe-coffee-concept",
+      "url": "https://brascafe-coffee-concept.netlify.app",
+      "siteId": "73bc9c9f-c607-41f8-bf03-e0c3813ceeaf",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "05",
+      "slug": "italmoka",
+      "name": "Italmoka",
+      "official": "http://www.italmoka.com/",
+      "concept": "BORN FROM FIRE",
+      "netlify": "italmoka-coffee-concept",
+      "url": "https://italmoka-coffee-concept.netlify.app",
+      "siteId": "d1df5a6d-11f9-4bd8-ab64-438afc1dfa6c",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "06",
+      "slug": "evancaffe",
+      "name": "Evan Caffè",
+      "official": "https://www.evancaffe.it/",
+      "concept": "THE COFFEE MACHINE",
+      "netlify": "evancaffe-coffee-concept",
+      "url": "https://evancaffe-coffee-concept.netlify.app",
+      "siteId": "7c29f0f0-3703-4c3c-82cc-d4b5c7b8f2d1",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "07",
+      "slug": "pericaff",
+      "name": "Pericaff",
+      "official": "https://pericaff.com/",
+      "concept": "COFFEE & CINEMA",
+      "netlify": "pericaff-coffee-concept",
+      "url": "https://pericaff-coffee-concept.netlify.app",
+      "siteId": "f0dbea2c-34d5-4b26-aa9a-a8d766493a10",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "08",
+      "slug": "caffeopera",
+      "name": "Caffè OPERA",
+      "official": "https://www.caffeopera.com/",
+      "concept": "THE ART OF COFFEE",
+      "netlify": "caffeopera-coffee-concept",
+      "url": "https://caffeopera-coffee-concept.netlify.app",
+      "siteId": "4e835752-ca42-42da-b61c-d220ff2769ae",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "09",
+      "slug": "mokaextra",
+      "name": "Moka Extra",
+      "official": "https://mokaextra.it/",
+      "concept": "THE VELVET EXPERIENCE",
+      "netlify": "mokaextra-coffee-concept",
+      "url": "https://mokaextra-coffee-concept.netlify.app",
+      "siteId": "ab78e5f6-0ed9-41d0-b9a8-17d0098cd1dc",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    },
+    {
+      "n": "10",
+      "slug": "caffeaco",
+      "name": "Caffè ACO",
+      "official": "https://www.caffeaco.it/",
+      "concept": "THE COFFEE VOYAGE",
+      "netlify": "caffeaco-coffee-concept",
+      "url": "https://caffeaco-coffee-concept.netlify.app",
+      "siteId": "e2e72901-1541-42c4-85b1-16be58f37474",
+      "status": "live",
+      "verified": "2026-11-29 test remoto e audit WCAG 2.2 AA PASS con loading e ingresso"
+    }
+  ]
+}

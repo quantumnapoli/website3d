@@ -1,0 +1,102 @@
+{
+  "caffen": {
+    "place": "Napoli · Quartieri Spagnoli, dal 1955",
+    "idea": "Il pacchetto sospeso in una galleria di cemento libera la materia, che si ricompone in espresso sul piedistallo.",
+    "direction": "Architettura · indice laterale · cemento, grafite, oro",
+    "tone": [
+      "#e6e2db",
+      "#b08f3e",
+      "#1b1a18"
+    ]
+  },
+  "caffemoreno": {
+    "place": "Casoria (Napoli) · dai primi anni Sessanta",
+    "idea": "Un vortice di crema esplode in tipografia cinetica: Napoli, tostatura scura ed energia che corre fino alla latta Top Espresso.",
+    "direction": "Tipografia cinetica · ticker a pillola · rosso Moreno e blu notte",
+    "tone": [
+      "#07070c",
+      "#d51422",
+      "#1b2263"
+    ]
+  },
+  "kenon": {
+    "place": "Napoli · Arzano, dal 1892",
+    "idea": "Un quadrante scandisce cinque generazioni: le date verificate passano dalla seppia al colore fino ai prodotti di oggi.",
+    "direction": "Heritage · quadrante del tempo · carta, seppia, ottone",
+    "tone": [
+      "#eee6d3",
+      "#b48a47",
+      "#1a140e"
+    ]
+  },
+  "brascafe": {
+    "place": "Napoli · importatori dal 1936",
+    "idea": "Dalla pianta alla tazzina su due binari: la filiera generale in CGI e, accanto, solo ciò che BrasCafè documenta davvero.",
+    "direction": "Naturalistico · barra a tappe · foglia, ciliegia, carta",
+    "tone": [
+      "#13231a",
+      "#a3312a",
+      "#f5eee3"
+    ]
+  },
+  "italmoka": {
+    "place": "Napoli · dagli anni Venti",
+    "idea": "Nel buio una scintilla accende la legna: la tostatura a legna, verificata, diventa il racconto.",
+    "direction": "Torcia nel buio · Bodoni · brace e avorio",
+    "tone": [
+      "#070504",
+      "#ff6a1a",
+      "#f3ebe0"
+    ]
+  },
+  "evancaffe": {
+    "place": "Ravenna · dal 1995",
+    "idea": "Una macchina CGI, dichiarata come rappresentazione, si assembla pezzo per pezzo fino al pacco ufficiale; il processo reale è raccontato a parte, con le fonti.",
+    "direction": "Industriale · HUD e schede tecniche · acciaio e oro",
+    "tone": [
+      "#0b0c0e",
+      "#c9a95c",
+      "#e6e8eb"
+    ]
+  },
+  "pericaff": {
+    "place": "Roma · via Tiburtina, oltre 60 anni",
+    "idea": "Il sipario si apre su una torrefazione in nove scene: dal bianco e nero di un film al colore del bancone di oggi.",
+    "direction": "Pellicola · letterbox 2.39:1 · bianco e nero, rosso sipario",
+    "tone": [
+      "#0b0a09",
+      "#e0393e",
+      "#ece8df"
+    ]
+  },
+  "caffeopera": {
+    "place": "Italia · sede non pubblicata",
+    "idea": "Una goccia appesa alla parete diventa scultura liquida: le miscele esposte come opere, su piedistalli, in una galleria.",
+    "direction": "Museo · pianta della galleria · parete bianca, inchiostro, bronzo",
+    "tone": [
+      "#f3f1ec",
+      "#8c6b3f",
+      "#191512"
+    ]
+  },
+  "mokaextra": {
+    "place": "Arezzo · dal 1983",
+    "idea": "Il velluto si muove come un sipario e rivela la miscela Velvet «morbido e vellutato», un nome che esiste davvero nel catalogo.",
+    "direction": "Editoriale di velluto · monogramma · bordeaux e oro",
+    "tone": [
+      "#1f0a0e",
+      "#d9b26e",
+      "#f3e8d6"
+    ]
+  },
+  "caffeaco": {
+    "place": "Ovada (AL) · dal 1983, con radici a Genova",
+    "idea": "Dal porto di Genova dove un bambino scoprì la torrefazione fino alla tazzina: un viaggio in sei tappe che cita il racconto ufficiale.",
+    "direction": "Diario di bordo · linea di rotta · nebbia marina che si scalda",
+    "tone": [
+      "#0f1a21",
+      "#e39a48",
+      "#ece5d6"
+    ]
+  }
+}
