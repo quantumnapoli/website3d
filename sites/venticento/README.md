@@ -61,6 +61,25 @@ Puoi rifarlo grande: qualcosa di incredibile.
 - **Call to action**: sì. Nav: "Scrivici" (mailto info@venticento.eu). Finale: "Scrivici" grande + telefono,
   "Lavora con noi" (careers), Instagram, LinkedIn, sito ufficiale. Nessun form.
 
+## Esperienze interattive (richiesta del committente, 30/11/2026)
+
+"Queste parti in 3D che girano possono essere interattive, quindi con degli effetti, magari glow, dentro; qualcosa di
+figo. Il sito che hai fatto va benissimo, lo arricchirei con delle esperienze interattive. Un qualcosa che faccia dire wow."
+
+- **Glow vero (bloom HDR)**: la scena 3D passa da un bloom scritto nel `main.js` (nessuna dipendenza): scena in HDR,
+  soglia, tre sfocature a risoluzione dimezzata (due su mobile), composizione con tone mapping. Se il dispositivo non
+  regge i render target il sito torna da solo al render diretto.
+- **Sfere del logo (hero e finale)**: avvicinando il puntatore la fessura si schiude; **tenendo premuto** la luce si
+  carica (le sfere si aprono, i tagli brillano); al rilascio parte un'onda d'urto che attraversa il pulviscolo e le
+  sfere rimbalzano elastiche. Un click o un tocco dà un impulso più piccolo.
+- **Particelle del metodo**: il puntatore è un campo di forza (le particelle si scostano, vorticano e si accendono);
+  **click/tocco** = onda d'urto sferica che attraversa la forma; **trascinando** la forma ruota con inerzia e torna in
+  asse; nella sala di "Produce" i fasci rossi seguono il puntatore. Il nucleo dell'idea pulsa come un battito.
+- **Pulviscolo**: reagisce al puntatore in tutte le scene 3D.
+- **Touch**: stessi effetti con tocco, pressione prolungata e trascinamento orizzontale (`touch-action: pan-y`, lo
+  scroll verticale resta libero). Inviti a schermo: "Tieni premuto sulla luce", "Muovi · Trascina · Clicca" /
+  "Tocca · Trascina".
+
 ## Video
 
 - **Generatore**: Higgsfield, modello **MAGI-2** (`magi_2`).

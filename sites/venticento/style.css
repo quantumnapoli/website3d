@@ -115,6 +115,22 @@ a { text-decoration: none; }
 .no-webgl .act1__fallback i { width: min(26vw, 30vh); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #3a3a3a, #050505 60%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .no-webgl .act1__fallback b { position: absolute; left: 20%; right: 20%; top: calc(50% - 9vh); height: 2px; background: #fff; box-shadow: 0 0 20px #fff; }
 
+/* ---------- inviti all'interazione con le scene 3D ---------- */
+.gl-hint { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 12px; margin: 0; padding: 10px 16px 10px 12px; border: 1px solid var(--line); border-radius: 999px; font: 600 11px/1 var(--sans); letter-spacing: .26em; text-transform: uppercase; color: rgba(244, 242, 238, .78); pointer-events: none; }
+.gl-hint i { position: relative; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 2px rgba(255, 255, 255, .7); }
+.gl-hint i::after { content: ''; position: absolute; inset: -5px; border: 1px solid rgba(255, 255, 255, .7); border-radius: 50%; animation: ping 2.2s cubic-bezier(.2, .7, .3, 1) infinite; }
+@keyframes ping { from { transform: scale(.5); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+.gl-hint--hero { right: var(--pad); top: 43%; }
+.gl-hint--metodo { right: var(--pad); bottom: clamp(80px, 14vh, 150px); }
+.no-webgl .gl-hint { display: none; }
+@media (hover: hover) { .for-touch { display: none; } }
+@media (hover: none) { .for-mouse { display: none; } }
+.metodo { touch-action: pan-y; }
+.gl-hot .metodo { cursor: grab; }
+.is-drag, .is-drag .metodo { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.gl-hot .cursor { width: 46px; height: 46px; margin: -23px 0 0 -23px; background: transparent; box-shadow: inset 0 0 0 1px #fff; }
+.gl-hot .cursor::after { left: 30%; right: 30%; background: #fff; }
+
 /* ---------- ATTO 2: METODO ---------- */
 .metodo { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
 .metodo__kicker { position: absolute; left: var(--pad); top: calc(var(--nav-h) + 24px); }
@@ -261,6 +277,9 @@ a { text-decoration: none; }
   .metodo__steps { bottom: 86px; }
   .step__t { font-size: clamp(54px, 17vw, 90px); }
   .metodo__axis { display: none; }
+  .gl-hint { font-size: 10px; letter-spacing: .2em; padding: 9px 13px 9px 10px; }
+  .gl-hint--hero { right: auto; left: var(--pad); top: 45%; }
+  .gl-hint--metodo { right: auto; left: var(--pad); bottom: auto; top: calc(var(--nav-h) + 52px); }
   .work { width: 84vw; gap: 16px; }
   .work__meta { grid-template-columns: 1fr; }
   .work__n { grid-row: auto; margin-bottom: 10px; }
@@ -283,5 +302,5 @@ a { text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee__row, .act1__hint span::after, .lavori__drag span { animation: none; }
+  .marquee__row, .act1__hint span::after, .lavori__drag span, .gl-hint i::after { animation: none; }
 }
