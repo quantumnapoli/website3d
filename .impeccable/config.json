@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-11-30T16:33:21.707Z",
         "reason": "Claude, triage hook: i due casi sono frasi in corpo display (28-88 px, peso 300), dove 1,14-1,16 è l'interlinea corretta; già allargata da 1,04-1,08. Il testo corrente del sito è a 1,55"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "sites/evoyachts/style.css"
+        ],
+        "createdAt": "2026-11-30T17:20:15.184Z",
+        "reason": "Claude, triage hook: unico bagliore del sito, la linea di scansione che passa sopra il filmato per svelare il modello 3D (.open__scan): è la luce della scansione stessa, effetto letterale e non decorazione; nessun'altra ombra colorata nel progetto"
       }
     ]
   }
