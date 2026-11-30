@@ -36,6 +36,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em;
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--crust); outline-offset: 3px; }
+/* pagina "vetrina": link senza destinazione e pulsanti disattivati restano com'erano ma non reagiscono a mouse e tocco */
+a:not([href]), button:disabled { cursor: default; pointer-events: none; -webkit-tap-highlight-color: transparent; }
 html[data-theme="paper"] :focus-visible { outline-color: var(--red-deep); }
 figure { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

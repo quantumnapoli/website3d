@@ -132,13 +132,13 @@ const card = (R, p, { lazy = true } = {}) => `
 </li>`;
 
 /* ------------------------------------------------------------------ layout */
-const LOADER = `<div class="loader" data-loader>
+const loaderHtml = (R) => `<div class="loader" data-loader>
   <p class="sr-only" role="status">Caricamento in corso</p>
   <div class="loader__iris" aria-hidden="true"></div>
   <div class="loader__center" aria-hidden="true">
     <div class="loader__mark">
       <svg class="loader__ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="57" pathLength="100" data-loader-ring/></svg>
-      <img src="media/brand/artigian-mark-256.png" width="120" height="120" alt="">
+      <img src="${R}media/brand/artigian-mark-256.png" width="120" height="120" alt="">
     </div>
     <p class="loader__title" data-loader-title>The Art of Taste</p>
     <p class="loader__words">${CATS.map((c) => `<span data-loader-word>${c.label}</span>`).join('')}</p>
@@ -148,17 +148,18 @@ const LOADER = `<div class="loader" data-loader>
   <div class="loader__bar" aria-hidden="true"><i data-loader-bar></i></div>
 </div>`;
 
-function layout({ R, file, title, description, main, bodyClass = '', theme = 'dark', scripts = [], jsonld = [], ogImage = 'media/scene/collection.webp', preload = '', pre = '' }) {
+function layout({ R, file, title, description, main, bodyClass = '', theme = 'dark', scripts = [], jsonld = [], ogImage = 'media/scene/collection.webp', preload = '', pre = '', vetrina = false }) {
   const canonical = SITE_URL + '/' + file.replace(/index\.html$/, '');
   const nav = [['catalogo/', 'Catalogo'], ['azienda/', 'Azienda'], ['professionisti/', 'Professionisti'], ['contatti/', 'Contatti']];
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="it" data-root="${R}" data-theme="${theme}"${pre ? ' class="is-loading"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${CONCEPT ? '<meta name="robots" content="noindex">' : ''}
+${CONCEPT || vetrina ? '<meta name="robots" content="noindex">' : ''}
+${vetrina ? '<meta name="format-detection" content="telephone=no, email=no, address=no">' : ''}
 <link rel="canonical" href="${canonical}">
 <meta name="theme-color" content="#0f0e0c">
 <meta property="og:type" content="website">
@@ -193,15 +194,15 @@ ${pre}
   <button class="nav__quote" type="button" data-quote-open aria-haspopup="dialog" aria-controls="drawer"><span>Richiesta</span><b data-quote-count>0</b></button>
   <button class="nav__burger" type="button" data-menu-toggle aria-expanded="false" aria-controls="menu"><span class="sr-only">Menu</span><i></i><i></i></button>
 </header>
-<div class="menu" id="menu" data-menu hidden>
+${vetrina ? '' : `<div class="menu" id="menu" data-menu hidden>
   <nav aria-label="Menu mobile">${[['', 'Home'], ...nav].map(([h, l], i) => `<a href="${R}${h}"><small>0${i + 1}</small>${l}</a>`).join('')}</nav>
   <div class="menu__foot"><a href="${tel(CONTACT.phones[0])}">${CONTACT.phones[0]}</a><a href="mailto:${CONTACT.email}">${CONTACT.email}</a></div>
-</div>
+</div>`}
 <main id="main">
 ${main}
 </main>
 ${footer(R)}
-<aside class="drawer" id="drawer" data-drawer role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+${vetrina ? '' : `<aside class="drawer" id="drawer" data-drawer role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
   <div class="drawer__scrim" data-quote-close></div>
   <div class="drawer__panel">
     <header class="drawer__head"><h2 id="drawer-title">La tua richiesta</h2><button type="button" class="drawer__x" data-quote-close aria-label="Chiudi">×</button></header>
@@ -211,11 +212,28 @@ ${footer(R)}
     <footer class="drawer__foot"><a class="btn btn--red" href="${R}contatti/#richiesta">Prepara la richiesta ${ICON.arrow}</a></footer>
   </div>
 </aside>
-<div class="toast" data-toast role="status" aria-live="polite"></div>
+<div class="toast" data-toast role="status" aria-live="polite"></div>`}
 </body>
 </html>
 `;
+  return vetrina ? inertify(html) : html;
 }
+
+/* Versione "vetrina": stessa pagina, ma nulla porta ad altre pagine e nulla è cliccabile.
+   - ogni <a> con href non interno alla pagina perde href, target e rel (resta un <a> senza destinazione: stessi stili, nessuna azione);
+   - i pulsanti della richiesta preventivo e del menu restano visibili ma disattivati (disabled): non si cliccano né si raggiungono con Tab.
+   Restano attivi solo i controlli che agiscono dentro la pagina (selettore dei prodotti firma, menu a tendina di "Dal freezer alla tavola"). */
+function inertify(html) {
+  const strip = /\s(?:href|target|rel|aria-label|data-roll|data-magnetic)(?:="[^"]*")?(?=\s|$)/g;
+  html = html.replace(/<a\b([^>]*)>/g, (m, attrs) => (/\shref="#/.test(' ' + attrs) || !/\shref="/.test(' ' + attrs)) ? m : `<a${(' ' + attrs).replace(strip, '').replace(/\s+$/, '')}>`);
+  html = html.replace(/<button\b([^>]*)>/g, (m, attrs) => {
+    if (!/data-(?:add|quote-open|menu-toggle)/.test(attrs)) return m;
+    const clean = (' ' + attrs).replace(/\s(?:data-add|data-name|data-cat|data-quote-open|data-menu-toggle|aria-pressed|aria-haspopup|aria-controls|aria-expanded|aria-label)(?:="[^"]*")?(?=\s|$)/g, '').replace(/\s+$/, '');
+    return `<button${clean} disabled>`;
+  });
+  return html.replace(/<b data-quote-count>/g, '<b>');
+}
+
 
 function footer(R) {
   return `<footer class="foot">
@@ -246,8 +264,7 @@ const ORG = {
 };
 
 /* ------------------------------------------------------------------ home */
-function home() {
-  const R = '';
+function home(R = '', vetrina = false) {
   const seqDir = path.join(ROOT, 'media/seq/hero');
   const seq = fs.existsSync(path.join(seqDir, 'manifest.json')) ? JSON.parse(fs.readFileSync(path.join(seqDir, 'manifest.json'), 'utf8')) : null;
   const vid = (name) => exists(`media/${name}.mp4`);
@@ -456,11 +473,11 @@ function home() {
   </div>
 </section>`;
   return layout({
-    R, file: 'index.html', theme: 'dark', bodyClass: 'page-home',
+    R, file: vetrina ? 'vetrina/index.html' : 'index.html', theme: 'dark', bodyClass: 'page-home',
     title: 'Artigian — The Art of Taste · Gastronomia artigianale surgelata',
     description: `Rosticceria, rusticheria, frittelleria e gastronomia artigianale surgelata dal 1997: ${STATS.total} specialità per bar, pub, gastronomie e self-service.`,
-    main, scripts: ['home.js'], jsonld: [ORG], pre: LOADER,
-    preload: `<link rel="preload" as="image" href="media/scene/hero-start.webp" imagesrcset="media/scene/hero-start-m.webp 960w, media/scene/hero-start.webp 1920w" imagesizes="100vw" fetchpriority="high">`,
+    main, scripts: ['home.js'], jsonld: [ORG], pre: loaderHtml(R), vetrina,
+    preload: `<link rel="preload" as="image" href="${R}media/scene/hero-start.webp" imagesrcset="${R}media/scene/hero-start-m.webp 960w, ${R}media/scene/hero-start.webp 1920w" imagesizes="100vw" fetchpriority="high">`,
   });
 }
 
@@ -754,6 +771,8 @@ function notFound() {
 /* ------------------------------------------------------------------ scrittura */
 const write = (rel, html) => { const f = path.join(ROOT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
 write('index.html', home());
+// vetrina: copia della home senza link alle pagine interne e senza elementi cliccabili (non in sitemap, noindex)
+write('vetrina/index.html', home('../', true));
 write('catalogo/index.html', catalog());
 fs.rmSync(path.join(ROOT, 'prodotti'), { recursive: true, force: true });
 products.forEach((p, i) => write(`prodotti/${p.slug}/index.html`, productPage(p, i)));

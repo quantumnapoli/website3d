@@ -552,6 +552,22 @@ INP misurato con l'Event Timing API su interazioni simulate (non da utenti reali
   - Verificato in 12 scenari sul sito pubblico (prima visita, visita ripetuta, rete lenta desktop/mobile, scroll e
     tastiera durante il caricamento, link a `#collezione`, ritorno dal catalogo, fotogrammi o script bloccati, tutto il
     JS bloccato, movimento ridotto): tutti superati.
+- **Vetrina** (`/vetrina/`, richiesta del committente 30/11): seconda homepage, identica all'originale (che resta
+  com'è su `/`), ma da cui non si può andare in nessuna pagina interna e in cui nulla è cliccabile.
+  Generata da `home('../', true)` in `tools/build.mjs` (una sola fonte per le due pagine) e poi passata da `inertify()`:
+  - ogni `<a>` perde `href`, `target` e `rel`: resta nella pagina con gli stessi stili ma senza destinazione, non
+    prende il focus da tastiera e non reagisce a mouse o tocco (`a:not([href])` e `button:disabled` hanno
+    `pointer-events: none`). Anche telefoni, email, sito ufficiale e Facebook sono testo semplice
+    (`format-detection` impedisce a iOS di renderli toccabili);
+  - pulsante "Richiesta" del menu, pulsante del menu mobile e "Aggiungi alla richiesta" restano visibili ma `disabled`;
+    pannello richiesta e menu mobile non sono nel markup;
+  - restano attivi solo i controlli che agiscono dentro la pagina: selettore dei prodotti firma e menu a tendina di
+    "Dal freezer alla tavola" (nessuna navigazione);
+  - `noindex` sempre, fuori da `sitemap.xml`; il link "Vai al contenuto" (`#main`) per la tastiera resta.
+  Per togliere un controllo disattivato (per esempio "Richiesta") basta rimuoverlo dal markup in `layout()`.
+  `tools/check.mjs` verifica che non resti nessun `href` verso pagine interne, fa clic reale e tocco su ogni elemento
+  (115 su desktop), preme Tab e Invio per 40 passi e controlla che l'URL non cambi, non si aprano schede e Tab non si
+  fermi su link.
 - Rigenerare le pagine: `node sites/artigian/tools/build.mjs` (dopo ogni modifica a `data/products.json`, ai testi o al layout).
 - Attenzione: `scripts/encode-scrub.sh artigian` ricodifica anche `media/official/artigian-presentazione.mp4`: non serve (non è scrubbato), escludilo.
 - Asset: 16 immagini GPT Image 2.6 Flare, 5 clip MAGI-2 (2 rigenerate), 54 upscale dei packshot ufficiali (1 prodotto, triangoli di polenta, ingrandito in locale: il job Higgsfield è rimasto bloccato).

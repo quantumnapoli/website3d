@@ -136,13 +136,14 @@ document.addEventListener('click', (e) => {
 const drawer = document.querySelector('[data-drawer]');
 let lastFocus;
 function openDrawer() {
+  if (!drawer) return;
   lastFocus = document.activeElement;
   drawer.hidden = false;
   lenis?.stop();
   drawer.querySelector('.drawer__x').focus();
 }
 function closeDrawer() {
-  if (drawer.hidden) return;
+  if (!drawer || drawer.hidden) return;
   drawer.hidden = true;
   lenis?.start();
   lastFocus?.focus?.();
@@ -152,7 +153,7 @@ document.addEventListener('keydown', (e) => {
     closeDrawer();
     if (burger?.getAttribute('aria-expanded') === 'true') burger.click();
   }
-  if (e.key === 'Tab' && !drawer.hidden) {
+  if (e.key === 'Tab' && drawer && !drawer.hidden) {
     const f = [...drawer.querySelectorAll('a, button, input, select, textarea')].filter((x) => x.offsetParent);
     if (!f.length) return;
     if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
