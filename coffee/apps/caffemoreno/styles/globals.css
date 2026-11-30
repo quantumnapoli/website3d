@@ -152,8 +152,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ticks li span { background: rgba(7, 7, 12, 0.78); padding: 3px 7px; border-radius: 3px; } /* contrasto garantito anche sopra la lama rossa */
 .ticks li[data-on='true'] { color: #fff; }
 .ticks li[data-on='true'] i { width: 54px; background: var(--red); }
-.hero__pack { position: absolute; z-index: 3; left: 56%; top: 50%; width: auto; height: min(62svh, 600px); translate: -50% -50%; visibility: hidden; }
-.hero__pack img { height: 100%; width: auto; filter: drop-shadow(0 40px 60px rgba(0,0,0,.6)); }
+/* la latta è centrata da un contenitore a tutto schermo (centro al 56 % della larghezza): niente translate CSS,
+   così l'ingresso animato da GSAP (y, scale, rotate) non può mai perdere la centratura */
+.hero__pack { position: absolute; z-index: 3; inset: 0 0 0 12%; display: flex; align-items: center; justify-content: center; visibility: hidden; pointer-events: none; }
+.hero__pack img { height: min(62svh, 600px); max-height: calc(100% - 2 * var(--pill-space)); width: auto; filter: drop-shadow(0 40px 60px rgba(0,0,0,.6)); }
 .hero__slab { position: absolute; z-index: 2; inset: 0; background: var(--red); visibility: hidden; clip-path: polygon(62% 0, 62% 0, 38% 100%, 38% 100%); }
 .hero__packinfo { position: absolute; z-index: 4; left: var(--gutter); bottom: calc(var(--pill-space) + 48px); text-align: left; visibility: hidden; max-width: min(34ch, 30vw); }
 .hero__packinfo .display { font-size: clamp(2.6rem, 5vw, 5rem); }
@@ -169,9 +171,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .ticks li[data-on='true'] i { width: 40px; }
   .hero__intro { bottom: calc(var(--pill-space) + 36px); }
   .beats { height: 10.5rem; }
-  .hero__pack { height: 36svh; top: 33%; left: 50%; }
+  /* tra gli indicatori in alto e il blocco di testo in basso: la latta si riduce sugli schermi bassi invece di coprire il testo */
+  .hero__pack { inset: 104px 0 calc(var(--pill-space) + 36px + var(--packinfo-h, 230px) + 16px) 0; }
+  .hero__pack img { height: min(36svh, 100%); max-height: none; }
   .hero__packinfo { left: var(--gutter); right: var(--gutter); max-width: none; }
   .hero__slab { clip-path: polygon(100% 18%, 100% 18%, 0 58%, 0 58%); }
+}
+
+/* telefoni molto bassi (iPhone SE): restano titolo e pulsanti, così la latta ha spazio */
+@media (max-width: 760px) and (max-height: 620px) {
+  .hero__packinfo .kicker, .hero__packinfo p:not(.display) { display: none; }
+  .hero__pack { --packinfo-h: 160px; }
 }
 
 /* ==========================================================================
