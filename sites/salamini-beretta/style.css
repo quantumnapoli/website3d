@@ -50,12 +50,6 @@ body {
   padding: 14px var(--pad);
   background: linear-gradient(to bottom, rgba(4, 16, 45, .78), rgba(4, 16, 45, 0));
 }
-.lab-back {
-  font: 500 13px/1 var(--sans); letter-spacing: .06em; text-decoration: none; color: var(--cream);
-  padding: 10px 12px; min-height: 44px; display: inline-flex; align-items: center;
-  border: 1px solid rgba(246, 239, 226, .28); border-radius: 999px; transition: border-color .3s, color .3s;
-}
-.lab-back:hover { border-color: var(--gold); color: var(--gold-hi); }
 .nav__logo { display: block; min-height: 44px; }
 .nav__logo img { width: 86px; height: auto; filter: drop-shadow(0 4px 14px rgba(0,0,0,.45)); }
 .nav__links { display: flex; gap: clamp(14px, 2vw, 30px); margin-left: auto; }
@@ -384,7 +378,6 @@ html.gl-over #gl { z-index: 6; }
   .btn--nav span { display: none; }
   .btn--nav { padding: 0 16px; }
   .btn--nav i { font-size: 16px; }
-  .lab-back { padding: 10px 12px; }
   .kicker { font-size: 11px; letter-spacing: .2em; gap: 10px; }
   .kicker__line { width: 24px; }
   .viaggio { height: 780vh; }
