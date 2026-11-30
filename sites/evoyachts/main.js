@@ -41,7 +41,7 @@ const video = $('.open video');
 const orbit = $('.bg-video--orbit');
 // dove sta la barca nell'ultimo fotogramma del giro (vista dall'alto), in frazioni del fotogramma 16:9:
 // centro, lunghezza piattaforma→prua rispetto alla larghezza, inclinazione. Serve ad allineare il modello 3D al filmato.
-const END_FRAME = { cx: 0.39, cy: 0.5, len: 0.62, ang: 0 };
+const END_FRAME = { cx: 0.395, cy: 0.5, len: 0.627, ang: 0 };
 // istanti del video (secondi) in cui cambia lo stato della barca: murate completamente aperte / piattaforma fuori
 const WINGS_END = 3.0;
 const VIDEO_FALLBACK_DUR = 8;
@@ -167,7 +167,7 @@ function setupOpening() {
 // fotogrammi chiave della regia lungo la sezione "meccanismo" (p 0→1). I valori mancanti restano quelli precedenti.
 // t: punto guardato · r: distanza · th: azimut (0 = dritta, 90 = da poppa, −90 = da prua) · ph: elevazione
 // ox/oy: spostamento del soggetto nell'inquadratura · sun: 0 mezzogiorno → 1 tramonto
-const BOAT_LEN_M = 14.9, BOAT_CX_M = -0.96;      // piattaforma estesa → prua; centro lungo x
+const BOAT_LEN_M = 15.05, BOAT_CX_M = -0.975;      // piattaforma estesa → prua; centro lungo x
 function alignShot(fovDeg) {
   const W = window.innerWidth, H = window.innerHeight;
   const vw = portrait ? 720 : 1280, vh = portrait ? 1280 : 720;
@@ -186,11 +186,12 @@ function alignShot(fovDeg) {
 function keyframes() {
   const al = alignShot(portrait ? 44 : 35);
   const k = portrait ? [
-    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: -90, ph: 89, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
+    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: -90, ph: 89.7, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
     [0.05, {}],
     [0.13, { gather: 1, th: -90, ph: 86, r: al.r * 1.04, ox: al.ox * 0.5, oy: al.oy * 0.5 }],
     [0.22, { open: 0, plat: 0, ghost: 1, ox: 0, oy: 0.03, t: [0, 0, 0], r: 41 }],
     [0.25, {}],
+    [0.30, { t: [-1.2, 0.6, 0], r: 40, th: 3, ph: 56, ox: 0, oy: 0.08 }],
     [0.36, { t: [-2.4, 0.8, 0], r: 30, th: 96, ph: 40, oy: 0.12 }],
     [0.40, {}],
     [0.52, { open: 1, th: 104, ph: 34, r: 29 }],
@@ -203,7 +204,7 @@ function keyframes() {
     [0.93, {}],
     [1.00, { th: -78, ph: 38, r: 39, oy: 0.25, sun: 1, open: 0, plat: 0, ghost: 0 }],
   ] : [
-    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: 0, ph: 89, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
+    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: 0, ph: 89.7, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
     [0.05, {}],
     [0.13, { gather: 1, th: 0, ph: 86, r: al.r * 1.04, ox: al.ox * 0.5, oy: al.oy * 0.5 }],
     [0.22, { open: 0, plat: 0, ghost: 1, ox: 0, oy: 0.02, t: [0, 0, 0], r: 26 }],
@@ -263,7 +264,7 @@ const WATER_FRAG = /* glsl */`
     V /= dist;
     vec3 a = texture2D(uNoise, p * 0.037 + vec2(t * 0.008, -t * 0.006)).rgb;
     vec3 b = texture2D(uNoise, p * 0.101 - vec2(t * 0.013, t * 0.01)).rgb;
-    vec2 g = (a.gb - 0.5) * 0.4 + (b.gb - 0.5) * 0.38;
+    vec2 g = (a.gb - 0.5) * 0.3 + (b.gb - 0.5) * 0.26;
     float h0 = a.r * 0.9 + b.r * 0.55;
     if (uDetail > 0.5) {
       vec3 c = texture2D(uNoise, p * 0.29 + vec2(-t * 0.03, t * 0.024)).rgb;
@@ -374,9 +375,6 @@ const RING_FRAG = /* glsl */`
   }
 `;
 
-const PX_PER_M = 77.231;
-const mX = (px) => (px - 700) / PX_PER_M;
-const mZ = (py) => (py - 300) / PX_PER_M;
 const DECK_Y = 1.05;
 
 function buildScene(shape, tex) {
@@ -389,16 +387,16 @@ function buildScene(shape, tex) {
   renderer.localClippingEnabled = true;
 
   /* ---- luce, cielo, acqua ---- */
-  const sunDir = new THREE.Vector3(0.3, 0.9, -0.35).normalize();
+  const sunDir = new THREE.Vector3(0.42, 0.78, 0.46).normalize();
   const U = {
     uTime: { value: 0 }, uDetail: { value: isMobile ? 0 : 1 }, uOpen: { value: 0 },
     uSun: { value: sunDir }, uSunCol: { value: new THREE.Color(1, 0.97, 0.92) },
-    uDeep: { value: new THREE.Color(0x04142b) }, uTint: { value: new THREE.Color(0x0e3f70) },
+    uDeep: { value: new THREE.Color(0x07263a) }, uTint: { value: new THREE.Color(0x0e3c55) },
     uSkyH: { value: new THREE.Color(0x9cc3e6) }, uSkyZ: { value: new THREE.Color(0x17406e) },
     uCam: { value: camera.position }, uNoise: { value: noiseTexture() },
   };
   const PAL = {
-    noon: { sun: new THREE.Color(1, 0.97, 0.92), deep: new THREE.Color(0x04142b), tint: new THREE.Color(0x0e3f70), skyH: new THREE.Color(0x9cc3e6), skyZ: new THREE.Color(0x17406e), dir: new THREE.Vector3(0.3, 0.9, -0.35).normalize() },
+    noon: { sun: new THREE.Color(1, 0.97, 0.92), deep: new THREE.Color(0x07263a), tint: new THREE.Color(0x0e3c55), skyH: new THREE.Color(0x8fb6da), skyZ: new THREE.Color(0x184660), dir: new THREE.Vector3(0.42, 0.78, 0.46).normalize() },
     gold: { sun: new THREE.Color(1, 0.66, 0.36), deep: new THREE.Color(0x050b1a), tint: new THREE.Color(0x3a2a44), skyH: new THREE.Color(0xf2a468), skyZ: new THREE.Color(0x232a52), dir: new THREE.Vector3(-0.72, 0.2, -0.62).normalize() },
   };
   const water = new THREE.Mesh(
@@ -433,41 +431,52 @@ function buildScene(shape, tex) {
     pm.dispose();
   }
 
-  /* ---- barca ---- */
+  /* ---- barca: modello ricavato dalla vista zenitale della barca del video (media/r4/model.json + top.webp) ---- */
+  // Ogni pezzo è un solido estruso: sopra la texture vista dall'alto (proiezione planare, coordinate della barca aperta),
+  // fianchi nel colore del pezzo. I pezzi mobili si costruiscono in posizione aperta e si spostano con i gruppi.
   const scanPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), -10);
   const clip = [scanPlane];
-  const NAVY = new THREE.Color(0x0b1830), RAIL = new THREE.Color(0xd9c3a5);
+  const NAVY = new THREE.Color(0x0b1830), RAIL = new THREE.Color(0xe9e6e0);
   const hullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.16, metalness: 0.25, envMapIntensity: 1.25, clippingPlanes: clip });
-  const navyMat = new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.16, metalness: 0.25, envMapIntensity: 1.25, clippingPlanes: clip });
-  const edgeMat = new THREE.MeshLambertMaterial({ color: 0xd9d4cc, clippingPlanes: clip });
-  // coperta, sedute e murate: materiale leggero (la texture ufficiale ha già la sua luce), i riflessi restano solo sullo scafo
-  const deckMat = new THREE.MeshLambertMaterial({ map: tex.deck, clippingPlanes: clip });
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x06090d, roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.8, envMapIntensity: 1.6, clippingPlanes: clip });
+  const navyMat = new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.2, metalness: 0.25, envMapIntensity: 1.1, clippingPlanes: clip });
+  const whiteMat = new THREE.MeshLambertMaterial({ color: 0xe8e6e1, clippingPlanes: clip });
+  const teakMat = new THREE.MeshLambertMaterial({ color: 0x9a6a3e, clippingPlanes: clip });
+  const topMat = new THREE.MeshLambertMaterial({ map: tex.top, alphaTest: 0.35, clippingPlanes: clip });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x06090d, roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.85, envMapIntensity: 1.6, clippingPlanes: clip });
   const carbonMat = new THREE.MeshLambertMaterial({ color: 0x17191d, clippingPlanes: clip });
-  const solid = (hex) => new THREE.MeshLambertMaterial({ color: hex, clippingPlanes: clip });
 
-  const boat = new THREE.Group();
-  scene.add(boat);
-  const [dx0, dz0, dx1, dz1] = shape.deckRect;
-  const deckUV = (geo) => {
+  const M = shape;
+  const [TX0, TY0, TX1, TY1] = M.texRect, [OX, OY] = M.origin, PXM = M.pxPerMeter;
+  const planarUV = (geo) => {
     const pos = geo.attributes.position, uv = geo.attributes.uv;
-    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - dx0) / (dx1 - dx0), 1 - (pos.getZ(i) - dz0) / (dz1 - dz0));
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) * PXM + OX - TX0) / (TX1 - TX0), 1 - (pos.getZ(i) * PXM + OY - TY0) / (TY1 - TY0));
     uv.needsUpdate = true;
     return geo;
   };
   // forma piana (x, −z) → dopo rotateX(−90°) torna (x, y, z) con la faccia verso l'alto
   const flat = (pts) => new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+  const mirrorZ = (poly) => poly.map(([x, z]) => [x, -z]).reverse();
+  // solido: faccia superiore a quota yTop, spessore h; texture sopra, fianchi e fondo nei materiali dati
+  const slab = (poly, yTop, h, sideMat, bottomMat = sideMat, dz = 0) => {
+    const g = new THREE.Group();
+    const body = new THREE.ExtrudeGeometry(flat(poly), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2);
+    body.translate(0, yTop - h, -dz);
+    g.add(new THREE.Mesh(body, [bottomMat, sideMat]));
+    const top = planarUV(new THREE.ShapeGeometry(flat(poly)).rotateX(-Math.PI / 2));
+    top.translate(0, yTop + 0.004, -dz);
+    g.add(new THREE.Mesh(top, topMat));
+    return g;
+  };
 
-  // coperta: la sagoma chiusa con la texture ufficiale dall'alto
-  const deck = new THREE.Mesh(deckUV(new THREE.ShapeGeometry(flat(shape.outline)).rotateX(-Math.PI / 2)), deckMat);
-  deck.position.y = DECK_Y;
-  boat.add(deck);
+  const boat = new THREE.Group();
+  scene.add(boat);
 
-  // fiancate: anelli della sagoma che si stringono verso la chiglia, normali morbide
+  // coperta e fiancate dello scafo: anelli della sagoma che si stringono verso la chiglia
+  boat.add(slab(M.hull, DECK_Y, 0.02, whiteMat));
   {
-    const O = shape.outline, n = O.length;
+    const O = M.hull, n = O.length;
     const BOOT = new THREE.Color(0xcfc6b8), KEEL = new THREE.Color(0x05080f);
-    const rings = [[0.07, RAIL], [0, RAIL], [0, NAVY], [-0.3, NAVY], [-0.6, NAVY], [-0.84, NAVY], [-0.84, BOOT], [-0.9, BOOT], [-0.9, KEEL], [-1.4, KEEL], [-1.9, KEEL]];
+    const rings = [[0.06, RAIL], [0, RAIL], [-0.02, NAVY], [-0.3, NAVY], [-0.6, NAVY], [-0.84, NAVY], [-0.84, BOOT], [-0.9, BOOT], [-0.9, KEEL], [-1.4, KEEL], [-1.9, KEEL]];
     const pos = [], col = [], idx = [];
     rings.forEach(([y, c]) => {
       const f = clamp(-y / 1.9);
@@ -475,7 +484,7 @@ function buildScene(shape, tex) {
       O.forEach(([x, z]) => {
         let X = x;
         if (X > 3) X -= (X - 3) * 0.28 * f;      // slancio di prua
-        if (X < -5.6) X += 0.3 * f;               // specchio di poppa inclinato
+        if (X < -4.6) X += 0.25 * f;              // specchio di poppa inclinato
         pos.push(X, DECK_Y + y, z * zs);
         col.push(c.r, c.g, c.b);
       });
@@ -494,78 +503,64 @@ function buildScene(shape, tex) {
     boat.add(new THREE.Mesh(g, hullMat));
   }
 
-  // volumi sopra la coperta: stessa texture dall'alto, estrusa (sedute, tavolo, plancia)
-  const raise = (pts, h, sideMat, y0 = 0) => {
-    const g = new THREE.ExtrudeGeometry(flat(pts.map(([px, py]) => [mX(px), mZ(py)])), { depth: h, bevelEnabled: false });
-    g.rotateX(-Math.PI / 2);
-    deckUV(g);
-    const m = new THREE.Mesh(g, [deckMat, sideMat]);
-    m.position.y = DECK_Y + y0;
-    boat.add(m);
-    return m;
-  };
-  const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-  const blue = solid(0x2b4760), white = solid(0xdfe3e6), teak = solid(0xb98f68), grey = solid(0x9a9c9d);
-  raise(rect(500, 277, 545, 360), 0.42, blue);
-  raise(rect(500, 362, 650, 410), 0.42, blue);
-  raise(rect(652, 325, 700, 402), 0.42, blue);
-  raise(rect(550, 291, 617, 355), 0.6, grey);
-  raise([[565, 196], [735, 216], [745, 258], [600, 246]], 0.4, white);
-  raise(rect(738, 328, 792, 392), 0.85, teak);
-
-  // parabrezza in cristallo e T-top
+  // volumi sopra coperta: prendisole, divani, prendisole di prua; parabrezza; plancia e T-top con le cupole radar
+  M.blocks.forEach((b) => boat.add(slab(b.poly, DECK_Y + b.h, b.h, whiteMat)));
+  boat.add(slab(M.glass, DECK_Y + 1.05, 1.05, glassMat));
+  boat.add(slab(M.ttop.map(([x, z]) => [x + 0.12, z * 0.62]), DECK_Y + 1.0, 1.0, carbonMat));
+  boat.add(slab(M.ttop, DECK_Y + 2.15, 0.08, carbonMat));
   {
-    const g = new THREE.ExtrudeGeometry(flat([[782, 206], [868, 196], [891, 300], [868, 404], [782, 394], [806, 300]].map(([a, b]) => [mX(a), mZ(b)])), { depth: 0.78, bevelEnabled: false });
-    g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.4) { p.setX(i, p.getX(i) - 0.42); p.setZ(i, p.getZ(i) * 0.86); }
-    g.computeVertexNormals();
-    const m = new THREE.Mesh(g, glassMat); m.position.y = DECK_Y; boat.add(m);
-
+    const [x0] = M.ttop[0], z0 = M.ttop[0][1], z1 = M.ttop[2][1];
+    [z0 + 0.15, z1 - 0.15].forEach((z) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.1, 0.12), carbonMat);
+      leg.position.set(x0 + 0.35, DECK_Y + 1.05, z);
+      boat.add(leg);
+    });
   }
 
-  // murate XTensions: pannelli incernierati sul bordo della coperta
-  const wings = [['wingL', -1, tex.wingL], ['wingR', 1, tex.wingR]].map(([key, side, map]) => {
-    const [x0, z0, x1, z1] = shape[key].rect;
-    const len = x1 - x0, dep = z1 - z0;
+  // murate XTensions: la murata è la fiancata di poppa; incernierata sul bordo della coperta, si ribalta in fuori
+  const hingeZ = M.wingHingeZ;
+  const wings = [[M.wingTop, -1], [mirrorZ(M.wingTop), 1]].map(([poly, side]) => {
     const pivot = new THREE.Group();
-    pivot.position.set((x0 + x1) / 2, DECK_Y + 0.005, side < 0 ? z1 : z0);
-    const top = new THREE.MeshLambertMaterial({ map, clippingPlanes: clip });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.09, dep), [edgeMat, edgeMat, top, navyMat, edgeMat, edgeMat]);
-    m.position.set(0, -0.045, side * dep / 2);
-    pivot.add(m);
-    // pistone idraulico sotto il pannello
-    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, dep * 0.9, 8), solid(0xb9bec4));
-    rod.rotation.x = Math.PI / 2;
-    rod.position.set(len * 0.28, -0.16, side * dep * 0.45);
-    const rod2 = rod.clone(); rod2.position.x = -len * 0.28;
-    pivot.add(rod, rod2);
+    pivot.position.set(0, DECK_Y, side * Math.abs(hingeZ));
+    pivot.add(slab(poly, 0, 0.16, whiteMat, navyMat, side * Math.abs(hingeZ)));
     boat.add(pivot);
     return { pivot, side };
   });
 
-  // piattaforma di poppa e scaletta: la scaletta è incernierata alla coperta, la piattaforma resta attaccata al suo piede
-  const [px0, pz0, px1, pz1] = shape.platform.rect;
-  const SPLIT = (150 - 46) / (214 - 46);                 // quota di texture occupata dalla piattaforma
-  const platLen = (px1 - px0) * SPLIT, stairLen = (px1 - px0) * (1 - SPLIT), platW = pz1 - pz0;
-  const platMat = new THREE.MeshLambertMaterial({ map: tex.platform, alphaTest: 0.5, side: THREE.DoubleSide, clippingPlanes: clip });
-  const platGeo = new THREE.BoxGeometry(platLen, 0.07, platW);
-  for (let i = 8; i < 12; i++) platGeo.attributes.uv.setX(i, platGeo.attributes.uv.getX(i) * SPLIT);
-  const platform = new THREE.Mesh(platGeo, [edgeMat, edgeMat, platMat, navyMat, edgeMat, edgeMat]);
-  const stairGeo = new THREE.PlaneGeometry(stairLen, platW).rotateX(-Math.PI / 2);
-  for (let i = 0; i < 4; i++) stairGeo.attributes.uv.setX(i, SPLIT + stairGeo.attributes.uv.getX(i) * (1 - SPLIT));
-  const stairs = new THREE.Group();
-  const stairPlane = new THREE.Mesh(stairGeo, platMat);
-  stairPlane.position.x = -stairLen / 2;
-  stairs.add(stairPlane);
-  [-1, 1].forEach((sd) => {
-    const railBar = new THREE.Mesh(new THREE.BoxGeometry(stairLen, 0.05, 0.05), solid(0x15181c));
-    railBar.position.set(-stairLen / 2, -0.03, sd * platW * 0.36);
-    stairs.add(railBar);
+  // base di poppa: due lobi che a barca chiusa stanno verso il centro e si allargano; sotto, il pozzetto della scaletta
+  const BASE_Y = DECK_Y - 0.22;
+  // bordo bianco sotto il teak, poi lo scafo blu (come nella foto della poppa aperta)
+  const body = (poly, yTop, h, mat) => new THREE.Mesh(new THREE.ExtrudeGeometry(flat(poly), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, yTop - h, 0), mat);
+  const lobes = [[M.lobeTop, -1], [mirrorZ(M.lobeTop), 1]].map(([poly, side]) => {
+    const g = slab(poly, BASE_Y, 0.12, whiteMat);
+    g.add(body(poly, BASE_Y - 0.12, 0.62, navyMat));
+    boat.add(g);
+    return { g, side };
   });
-  const HINGE_X = px1, HINGE_Y = DECK_Y - 0.14, PLAT_Z = (pz0 + pz1) / 2;
-  stairs.position.set(HINGE_X, HINGE_Y, PLAT_Z);
-  boat.add(platform, stairs);
+  boat.add(slab(M.well, DECK_Y - 0.42, 0.1, whiteMat));
+  boat.add(body(M.well, DECK_Y - 0.52, 0.4, navyMat));
+
+  // pedana: a barca chiusa sta sopra il pozzetto; esce verso poppa, poi scende verso l'acqua e scopre la scaletta
+  const pedana = slab(M.platform, 0, 0.12, whiteMat, navyMat);
+  boat.add(pedana);
+  const sx0 = M.stairs[0][0], sx1 = M.stairs[1][0];          // poppa / prua della scaletta
+  const stairLen = sx1 - sx0;
+  const stairs = new THREE.Group();
+  {
+    const geo = planarUV(new THREE.ShapeGeometry(flat(M.stairs)).rotateX(-Math.PI / 2));
+    geo.translate(-sx1, 0, 0);                                // cerniera sul bordo del pozzetto
+    stairs.add(new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex.top, alphaTest: 0.35, side: THREE.DoubleSide, clippingPlanes: clip })));
+    const zs = [M.stairs[0][1], M.stairs[2][1]];
+    zs.forEach((z) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(stairLen, 0.06, 0.06), carbonMat);
+      rail.position.set(-stairLen / 2, -0.04, z);
+      stairs.add(rail);
+    });
+  }
+  const HINGE_Y = DECK_Y - 0.41;
+  stairs.position.set(sx1, HINGE_Y, 0);
+  boat.add(stairs);
+  const PLAT_UP = DECK_Y - 0.15, PLAT_DOWN = DECK_Y - 0.8;
 
   // quota della larghezza a murate aperte
   const dimMat = new THREE.LineBasicMaterial({ color: 0xe3b592, transparent: true, opacity: 0, depthTest: false });
@@ -573,17 +568,12 @@ function buildScene(shape, tex) {
   const dim = new THREE.LineSegments(dimGeo, dimMat);
   dim.renderOrder = 5; dim.frustumCulled = false;
   scene.add(dim);
-  const DIM_X = -4.15, DIM_Y = DECK_Y + 0.5;
+  const DIM_X = -4.0, DIM_Y = DECK_Y + 0.5;
   const setDim = (b) => {
     const a = dimGeo.attributes.position.array;
     a.set([DIM_X, DIM_Y, -b, DIM_X, DIM_Y, b, DIM_X, DIM_Y - 0.4, -b, DIM_X, DIM_Y + 0.25, -b, DIM_X, DIM_Y - 0.4, b, DIM_X, DIM_Y + 0.25, b]);
     dimGeo.attributes.position.needsUpdate = true;
   };
-
-  // linea di scansione che "disegna" il modello
-  const scanLine = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 7.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe3b592, transparent: true, opacity: 0, depthTest: false, toneMapped: false }));
-  scanLine.position.y = DECK_Y + 0.2; scanLine.renderOrder = 6;
-  scene.add(scanLine);
 
   /* ---- sagoma di punti luce: dal luccichio sparso al profilo chiuso, poi a quello aperto ---- */
   const N = shape.ringClosed.length / 2;
@@ -663,23 +653,25 @@ function buildScene(shape, tex) {
     const open = Math.max(shot.open, hold.active ? smooth(span(hold.v, 0, 0.72)) : 0);
     const plat = Math.max(shot.plat, hold.active ? smooth(span(hold.v, 0.6, 1)) : 0);
 
-    // murate e piattaforma
+    // murate, poi la base che si allarga, poi la pedana che esce e scende (come nel video)
     const eo = smooth(open);
     wings.forEach((w) => { w.pivot.rotation.x = -w.side * (1 - eo) * Math.PI / 2; });
-    const slide = smooth(span(plat, 0, 0.68)), drop = smooth(span(plat, 0.55, 1));
-    const ang = Math.asin(clamp(drop * 0.56 / stairLen, 0, 0.95));
-    const back = (1 - slide) * 2.5;
-    stairs.position.x = HINGE_X + back;
-    stairs.rotation.z = ang;
-    const footX = HINGE_X + back - Math.cos(ang) * stairLen, footY = HINGE_Y - Math.sin(ang) * stairLen;
-    platform.position.set(footX - platLen / 2, footY - 0.035, PLAT_Z);
+    const base = smooth(span(plat, 0, 0.35)), slide = smooth(span(plat, 0.3, 0.75)), drop = smooth(span(plat, 0.68, 1));
+    lobes.forEach((l) => { l.g.position.z = -l.side * (1 - base) * M.lobeIn; });
+    const back = (1 - slide) * M.platIn;
+    const yP = lerp(PLAT_UP, PLAT_DOWN, drop);
+    pedana.position.set(back, yP, 0);
+    const foreX = sx0 + back, dx = sx1 - foreX, dy = HINGE_Y - yP;
+    const L = Math.hypot(Math.max(dx, 0), dy);
+    stairs.visible = slide > 0.35 && dx > 0.05;
+    stairs.scale.x = Math.max(dx, 0.001) / stairLen * (L / Math.max(dx, 0.001));
+    stairs.rotation.z = Math.atan2(dy, Math.max(dx, 0.001));
     U.uOpen.value = eo;
 
     // il modello compare sotto la linea di scansione
     const sc = shot.scan;
     boat.visible = sc > 0.001;
     scanPlane.constant = lerp(-9.6, 12, sc);
-    scanLine.material.opacity = 0;
 
     // beccheggio lieve all'ancora
     boat.position.y = Math.sin(t * 0.8) * 0.035;
@@ -688,7 +680,7 @@ function buildScene(shape, tex) {
 
     // sagoma di punti
     const ru = ring.material.uniforms;
-    ru.uGather.value = shot.gather; ru.uOpen.value = eo; ru.uPlat.value = slide;
+    ru.uGather.value = shot.gather; ru.uOpen.value = eo; ru.uPlat.value = smooth(plat);
     const ringA = 1 - smooth(span(p, 0.56, 0.63));
     ru.uOpacity.value = ringA;
     ring.visible = ringA > 0.01;
@@ -698,10 +690,10 @@ function buildScene(shape, tex) {
     // quota e etichette
     const beamA = eo * smooth(span(p, 0.44, 0.5)) * (1 - smooth(span(p, 0.57, 0.62)));
     dimMat.opacity = beamA;
-    if (beamA > 0.01) setDim(lerp(2.23, 3.06, eo));
+    if (beamA > 0.01) setDim(lerp(M.beamClosed / 2, M.beamOpen / 2, eo));
     place(tags.beam, DIM_X, DIM_Y + 0.45, 0, beamA);
-    place(tags.plus, -3.6, DECK_Y + 0.1, -3.5, portrait ? 0 : beamA);
-    place(tags.plat, px0 + 0.3, 1.0, 0, smooth(span(plat, 0.7, 1)) * smooth(span(p, 0.66, 0.72)) * (1 - smooth(span(p, 0.8, 0.86))));
+    place(tags.plus, -4.6, DECK_Y + 0.1, -3.3, portrait ? 0 : beamA);
+    place(tags.plat, M.platform[0][0] + 0.4, 0.6, 0, smooth(span(plat, 0.7, 1)) * smooth(span(p, 0.66, 0.72)) * (1 - smooth(span(p, 0.8, 0.86))));
     if (rail) rail.style.transform = `scaleY(${p.toFixed(4)})`;
 
     // luce: da mezzogiorno al tramonto
@@ -887,12 +879,11 @@ setupSections();
 const waits = [mediaReady(video)];
 if (webglAvailable()) {
   const assets = Promise.all([
-    fetch('media/r4/shape.json').then((r) => r.json()),
-    loadTexture('media/r4/deck.webp'), loadTexture('media/r4/wing-l.webp'),
-    loadTexture('media/r4/wing-r.webp'), loadTexture('media/r4/platform.webp'),
-  ]).then(([shape, deck, wingL, wingR, platform]) => {
-    [deck, wingL, wingR, platform].forEach((t) => { if (t) t.anisotropy = 8; });
-    const api = buildScene(shape, { deck, wingL, wingR, platform });
+    fetch('media/r4/model.json').then((r) => r.json()),
+    loadTexture('media/r4/top.webp'),
+  ]).then(([model, top]) => {
+    if (top) top.anisotropy = 8;
+    const api = buildScene(model, { top });
     setupHold(api.hold);
     ScrollTrigger.refresh();
   }).catch((err) => { console.warn('scena 3D non disponibile', err); noWebGLFallback(); });
