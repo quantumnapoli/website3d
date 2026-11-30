@@ -79,25 +79,72 @@ Single continuous shot, one uninterrupted 12-second take filmed by one camera th
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL — fallback verificato; fps misurati solo su GPU software (vedi note), 60 fps su hardware reale da confermare
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: **sviluppato, test locali OK** (`test-sites` PASS desktop e mobile, 0 errori console, 0 risorse 404).
 - URL: non pubblicato.
-- Autovalutazione: —
+
+### Cosa c'è (regia)
+
+| # | Sezione (`id`) | Scroll | Cosa succede |
+|---|---|---|---|
+| 1 | `#hero` | pin 520vh | `hero.mp4` (o `hero-mobile.mp4` in verticale) in scrub bidirezionale sull'86% del pin: un seek per frame, mai durante `seeking`, nessun seek fuori dall'hero. Quattro fasi di testo sincronizzate (0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1 del video). Wordmark che entra lettera per lettera e si scioglie verso l'alto come bolle; anelli sonar. Nel restante 14% **immersione in shader**: la linea d'acqua sale dal basso e copre il video (canvas WebGL trasparente sopra il layer video). |
+| 2 | `#profondita` | pin 340vh | Effetto **009 sentence_reveal** riscritto ("Torniamo giù." → "Qui nasce ogni ABYSS."). La camera 3D affonda da −30 a −3000 m: la luce si spegne, raggi divini che svaniscono, neve marina e bolle che salgono (parallax naturale), le piastre dello scafo intraviste nel buio. |
+| 3 | `#assemblaggio` | pin 430vh | **Scafo procedurale ABYSS 48** (Three.js, shader propri): ~375 piastre che arrivano dal buio ruotando e si incastrano (bordi ciano in viaggio, lampo all'aggancio), scansione sonar che corre sullo scafo, linee di luce che si accendono da poppa a prua, poi lo scafo si stacca dal fondale. Camera in orbita, key light che ruota e cambia colore, caustiche, ombra di contatto sul fondale. Contatore piastre e quattro passi di testo. |
+| 4 | `#scheda` | normale | Sonar SVG con sweep (gira solo quando la sezione è a schermo) e **4 hotspot** (hover, tap, focus da tastiera; pingano quando passa lo sweep) con pannello `aria-live`; `detail-2` con tilt; dati concept dichiarati come tali; CTA "Scheda tecnica". Tre piani di parallax (scroll + puntatore) più il fondo 3D. |
+| 5 | `#superficie` | 260vh sticky | **Attraversamento della superficie in shader**: la linea d'acqua (rifrazione, menisco) scende sull'obiettivo, cielo coperto e mare sopra, gocce sul vetro; la quota arriva a 0 m e il tema dell'interfaccia passa al chiaro. |
+| 6 | `#mare-aperto` | pin orizzontale | Effetto **011 horizontal_scroll** riscritto: "Mare / aperto" con lettere che si assestano (elastic), `detail-1` e `key-end` con parallax interno, didascalie su un terzo piano. |
+| 7 | `#finale` | 110vh | Onda SVG che cresce e cambia forma (morph dei path) sul bordo, `hero-end` con parallax, CTA "Prenota una prova in mare". |
+
+- **Navigazione**: wordmark a sinistra, CTA "Prova in mare" a destra, **profondimetro** fisso a destra: indicatore che sale con la
+  pagina (la pagina è una risalita), quota live in metri, zona oceanica (batipelagica, mesopelagica, epipelagica) e pressione
+  (1 bar ogni 10 m), tacche cliccabili per sezione (le sezioni pinnate si raggiungono tramite lo spacer). Su mobile: rail
+  sottile, quota nella barra in alto che apre l'"Indice delle quote" (`<dialog>` a tutto schermo).
+- **CTA**: tutte aprono il `<dialog>` concept (focus sul pulsante Chiudi, Esc, click fuori, focus restituito al pulsante).
+- **Microinterazioni**: cursore-reticolo sonar con ping al click (variante touch: ping al tocco sul sonar), pulsanti magnetici,
+  tilt sulla foto, parallax del puntatore su video, anelli e wordmark.
+- **Movimento ridotto**: niente pin, scrub, smooth scroll né video (`hero-end` con i testi), 3D statico (scafo assemblato,
+  render fermo dopo pochi frame), galleria in colonna. **Senza WebGL**: `noWebGLFallback()`, `key-start` come fondo di
+  abisso e cantiere, gradiente sulla superficie. Entrambi verificati con screenshot.
+- **Media**: derivati webp creati localmente (`key-end-1600`, `key-start-1600`, `detail-1-900`, `detail-2-900`, `hero-end`):
+  nessuna immagine supera 2× la dimensione mostrata, tutte < 400 KB, `loading="lazy"` sotto la piega.
+- **Fluidità**: canvas spento (`setActive(false)` + `visibility:hidden`) durante il video e dopo la superficie; fondo shader a
+  mezza risoluzione (0,45× su mobile); particelle mobile ≤ 1/3 (70 bolle, 320 punti contro 220/950); solo transform/opacity
+  animati; nessun `backdrop-filter`, nessun `mix-blend-mode`.
+- **Perf** (`scripts/perf.mjs`, SwiftShader, valori pessimistici): desktop 7,1 fps (noir27 sulla stessa macchina: 8,1),
+  mobile 25,4 fps (noir27: 19), seek video medio 190 ms desktop / 43 ms mobile. Nelle sezioni 3D il costo è dominato dalla
+  rilettura del canvas della GPU software; sezioni senza 3D a 60 fps. 60 fps su hardware reale non ancora verificati.
+- **Problemi noti**: nessun bloccante. Su desktop la metà dello schermo con l'aria (sole e cielo) è uno shader, non il video:
+  è coerente con `hero-end` ma meno ricca del fotogramma reale.
+
+### Autovalutazione (`docs/BRIEF.md` §8)
+
+| Criterio | Voto |
+|---|---|
+| Impatto visivo | 9 |
+| Originalità | 9 |
+| Fedeltà al brand | 9 |
+| Animazioni | 9 |
+| Qualità media | 9 |
+| Fluidità scroll | 8 (misurata solo su GPU software) |
+| Mobile | 9 |
+| Prestazioni | 8 |
+| Storytelling | 9 |
+| Qualità complessiva | 9 |
