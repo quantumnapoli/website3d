@@ -240,7 +240,10 @@
         "bg": "#050505",
         "fg": "#f4f2ee",
         "accent": "#ba272d"
-      }
+      },
+      "netlify": "venticento-3d-concept",
+      "siteId": "23cefdda-7e3c-4075-80ad-7d6a29b5d28f",
+      "url": "https://venticento-3d-concept.netlify.app"
     }
   ]
 }
