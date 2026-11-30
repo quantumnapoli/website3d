@@ -190,8 +190,8 @@ html:not(.is-touch) .show-touch { display: none; }
 .materia__head { position: absolute; left: var(--g); top: calc(var(--nav-h) + 6vh); max-width: 34rem; }
 .materia__title { font-size: clamp(44px, 5.4vw, 92px); margin: 16px 0 18px; }
 .materia__hint { color: var(--ink-2); max-width: 30ch; }
-.materia__chapters { list-style: none; margin: 0; padding: 0; position: absolute; left: var(--g); top: 50%; transform: translateY(-46%); width: min(30rem, 32vw); }
-.mchap { position: absolute; left: 0; top: 0; transform: translateY(-50%); opacity: 0; visibility: hidden; }
+.materia__chapters { list-style: none; margin: 0; padding: 0; position: absolute; left: var(--g); top: 30vh; width: min(30rem, 32vw); }
+.mchap { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; }
 .mchap__num { font: 600 13px/1 var(--sans); letter-spacing: 0.16em; color: var(--ink-2); }
 .mchap h3 { font-size: clamp(56px, 7vw, 120px); letter-spacing: -0.05em; margin: 12px 0 4px; }
 .mchap__it { font: 300 italic clamp(22px, 2vw, 30px)/1.1 var(--serif); color: var(--terra-d); margin-bottom: 16px; }
@@ -201,7 +201,8 @@ html:not(.is-touch) .show-touch { display: none; }
 .mchap h3 { overflow: hidden; }
 
 .materia__cards { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
-.mcard { position: absolute; inset: 0; overflow: hidden; transform: translateY(101%); background: var(--c); color: var(--warm); }
+.mcard { position: absolute; inset: 0; overflow: hidden; visibility: hidden; background: var(--c); color: var(--warm); }
+.is-ready .mcard { visibility: visible; }
 .mcard[data-mat="marmo"] { --c: var(--trav); color: var(--ink); }
 .mcard[data-mat="legno"] { --c: #9A6C40; }
 .mcard[data-mat="tessuto"] { --c: #A8683C; }
@@ -389,10 +390,10 @@ html:not(.is-touch) .show-touch { display: none; }
   .materia__head { top: calc(var(--nav-h) + 4vh); right: var(--g); }
   .materia__title { font-size: clamp(40px, 11vw, 54px); }
   .materia__chapters {
-    left: 12px; right: 12px; width: auto; top: auto; bottom: calc(4vh + 16px); transform: none; height: 0;
+    left: 12px; right: 12px; width: auto; top: auto; bottom: calc(4vh + 16px); height: 0;
   }
   .mchap {
-    top: auto; bottom: 0; transform: none; left: 0; right: 0; padding: 20px 20px 22px; border-radius: 22px;
+    top: auto; bottom: 0; left: 0; right: 0; padding: 20px 20px 22px; border-radius: 22px;
     background: rgba(245, 241, 234, 0.94); box-shadow: 0 0 0 1px var(--line);
   }
   .mchap h3 { font-size: 46px; margin: 8px 0 2px; }
@@ -455,8 +456,8 @@ html:not(.is-touch) .show-touch { display: none; }
 .rm .vuoto__pin { height: auto; min-height: 100vh; }
 .rm .materia { height: auto; min-height: 100vh; padding: calc(var(--nav-h) + 6vh) var(--g) 8vh; }
 .rm .materia__head { position: relative; left: 0; top: 0; margin-bottom: 40vh; }
-.rm .materia__chapters { position: relative; left: 0; top: 0; transform: none; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-.rm .mchap { position: relative; transform: none; opacity: 1; visibility: visible; padding: 20px; border-radius: 20px; background: rgba(245, 241, 234, 0.94); }
+.rm .materia__chapters { position: relative; left: 0; top: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.rm .mchap { position: relative; opacity: 1; visibility: visible; padding: 20px; border-radius: 20px; background: rgba(245, 241, 234, 0.94); }
 .rm .mchap h3 { font-size: 44px; }
 .rm .materia__cards, .rm .materia__ticks { display: none; }
 .rm .materia__end { display: none; }

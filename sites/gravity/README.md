@@ -79,25 +79,53 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL (fallback verificato; fps misurati solo su GPU software con macchina sovraccarica, vedi note)
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+
+## Regia realizzata
+
+| # | Sezione (`id`) | Scroll | Cosa succede |
+|---|---|---|---|
+| 1 | Volo (`volo`) | pin 450vh | `hero.mp4` / `hero-mobile.mp4` in scrub bidirezionale (un seek per frame, mai durante `seeking`, solo con la sezione attiva). Wordmark GRAVITY che si assembla da lettere sparse (intro < 2 s, con scia arancio) e si smonta insieme alla scarpa; fasi 02-04 con titoli a caratteri; registro dei 6 componenti; readout HUD con fase e T+ del video. Uscita: la scia taglia lo schermo e il video si chiude in una fessura (`clip-path: inset`), che rivela la scena 3D. |
+| 2 | Zero g (`zerog`) | 150vh | Word float up (015, rovesciato: le parole salgono e si riempiono). Three.js: pulviscolo e fibre in deriva respinti dal puntatore, i 6 componenti dell'esploso (ritagli di `detail-1` con alpha dalla luminanza) sospesi a destra con luce che li attraversa. |
+| 3 | Lattice (`lattice`) | pin 350vh | La camera si tuffa tra soletta e piastra (zoom-through) ed entra nel tunnel: `InstancedMesh` di 1.280 celle esagonali (640 su mobile) su un nido d'ape cilindrico. Shader: morph griglia → onda con torsione, accensione cella per cella in infrarosso, luce che segue la camera e vira da cobalto a infrarosso, nucleo di luce in fondo. 4 testi in sequenza e telemetria (profondità, morph, celle accese). Uscita: iride ice (`clip-path: circle`). |
+| 4 | Anatomia (`anatomia`) | normale | Fondo ice. `detail-1` con 6 hotspot (hover, tap, tastiera) + elenco sincronizzato e scheda del componente; tilt 3D col puntatore con hotspot e scheda su piani Z diversi (oscillazione lenta su touch). |
+| 5 | Drop (`drop`) | 3 slide | 031 3d_slide_scroll: slide cobalto (ingresso con taglio diagonale: cambio colore pieno), infrarosso, scheda concept con CTA. |
+| 6 | Finale (`finale`) | 210vh | `hero-end.jpg` fisso, titolo e CTA; registro di volo: 8 fotogrammi del video in orbita (048 360_media_rotation, variante con immagini e sfasamento a elica). |
+
+Navigazione: capsula flottante in basso al centro con indicatore g ad anello (0.00 → 1.00 g con lo scroll), voci con pillola che scorre,
+CTA "Pre-ordina" a destra; su mobile la capsula mostra sezione corrente e apre un menu. HUD fisso: angoli tecnici, sezione, quota,
+velocità di scroll, T+ del video, scala altimetrica. Cursore a reticolo con coordinate, pulsanti magnetici.
+CTA ("Pre-ordina", "Pre-ordina il drop") → `<dialog>` concept; "Scopri l'anatomia" porta alla sezione 4.
+
+Derivati locali creati (PIL/ffmpeg, nessuna nuova generazione): `media/part-*.webp` (6 componenti ritagliati da `detail-1`
+lungo le fessure tra gli strati, alpha dalla luminanza) e `media/log-1..8.webp` (fotogrammi 440 px del video).
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: sviluppato, test locali OK (`test-sites`: PASS, 0 errori, 0 404 su desktop e mobile).
+- Verifiche: screenshot desktop 1440×900 e mobile 390×844 di ogni sezione (10/50/90% + punti mirati: fessura dell'hero, iride,
+  slide), modalità `prefers-reduced-motion` (niente scrub/pin, `hero-end.jpg` con le fasi in griglia, 3D in posa fissa) e senza WebGL
+  (immagini statiche al posto della scena): nessun errore. Scrub verificato avanti e indietro (`currentTime` 3.85 → 7.70 → 11.58 → 5.16 s).
+- Perf (`scripts/perf.mjs`, GPU software, macchina con load average ~25 su 4 core per agenti in parallelo): desktop 5,6 fps,
+  mobile 14,9 fps, seek medi 53-85 ms. Valori non rappresentativi (altri siti nelle stesse condizioni: 1,3-6 fps); da rimisurare su hardware reale.
+- Peso della pagina: ~6,5 MB (video hero 5,1 MB, il mobile carica il 3:4 da 4,2 MB).
+- Note: il finale è 210vh invece di 100vh per dare spazio al registro di volo (048). Server locale: serve il supporto Range
+  (con `python3 -m http.server` i seek del video falliscono; Netlify e `test-sites` lo supportano).
 - URL: non pubblicato.
-- Autovalutazione: —
+- Autovalutazione (BRIEF §8): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 · qualità media 9 ·
+  fluidità scroll 8 (non misurabile qui su hardware reale) · mobile 9 · prestazioni 8 · storytelling 9 · qualità complessiva 9.

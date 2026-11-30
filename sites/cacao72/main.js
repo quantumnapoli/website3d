@@ -219,7 +219,7 @@ if (!RM) {
   ScrollTrigger.create({ trigger: '#degustazione', start: 'top top', end: 'bottom bottom', pin: '.degustazione__pin', pinSpacing: false });
   const wheelTl = gsap.timeline({ scrollTrigger: { trigger: '#degustazione', start: 'top top', end: 'bottom bottom', scrub: true } });
   // arco visibile ±25°: ogni nota resta a schermo quasi per tutta la sua corsa
-  wheelTl.fromTo('.wheel__circle', { rotation: 25 }, { rotation: -25, ease: 'none', duration: 1, stagger: isMobile ? 0.42 : 0.21 }, 0.02);
+  wheelTl.fromTo('.wheel__circle', { rotation: 25 }, { rotation: -25, ease: 'none', duration: 1, stagger: isMobile ? 0.5 : 0.21 }, 0.02);
   wheelTl.to('.deg__ring', { rotation: 300, ease: 'none', duration: wheelTl.duration() }, 0);
   gsap.from('.deg__cta', { opacity: 0, y: 30, scrollTrigger: { trigger: '#degustazione', start: 'top top', end: '+=40%', scrub: true } });
 }

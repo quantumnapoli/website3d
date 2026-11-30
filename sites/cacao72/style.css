@@ -409,7 +409,7 @@ body {
   .deg__head { top: 90px; padding: 0 16px; }
   .deg__title { font-size: 10vw; }
   .wheel__circle { width: 400%; left: -150%; top: 60%; }
-  .note { width: 62vw; }
+  .note { width: 56vw; }
   .deg__ring { display: none; }
 
   .metodo { height: auto; }

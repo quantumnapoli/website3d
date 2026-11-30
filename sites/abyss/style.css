@@ -314,7 +314,7 @@ html.is-light .nav .btn--nav:not(:hover) { background: var(--navy); color: var(-
 
 /* ---------- 7 · finale ---------- */
 .finale { position: relative; min-height: 110vh; background: var(--silver); color: var(--foam); overflow-x: clip; overflow-y: visible; }
-.finale__wave { position: absolute; z-index: 3; left: 0; top: 1px; width: 100%; height: 26vh; transform: translateY(-100%); pointer-events: none; overflow: visible; }
+.finale__wave { position: absolute; z-index: 3; left: 0; bottom: calc(100% - 2px); width: 100%; height: 26vh; transform-origin: 50% 100%; pointer-events: none; overflow: visible; }
 .wave-back { fill: rgba(154, 164, 173, .55); }
 .wave-front { fill: var(--foam); }
 .wave-crest { fill: none; stroke: var(--cyan); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -483,7 +483,7 @@ html.reduced .open__card--wide { transform: none; }
 html.reduced .open__img img { width: 100%; }
 html.reduced .open__quote { white-space: normal; }
 html.reduced .open__progress { display: none; }
-html.reduced .finale__wave { transform: translateY(-100%); }
+html.reduced .finale__wave { transform: scaleY(.6); }
 html.reduced .sonar__sweep { transform: rotate(40deg); }
 
 /* ============================================================

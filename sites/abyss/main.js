@@ -230,8 +230,8 @@ if (!RM) {
   const D2_BACK = 'M0 80 C 180 130 360 140 540 90 C 720 40 900 50 1080 110 C 1260 160 1350 120 1440 70 L1440 220 L0 220 Z';
   const D2_FRONT = 'M0 120 C 200 160 380 170 560 120 C 740 80 920 70 1100 120 C 1260 160 1360 150 1440 110 L1440 220 L0 220 Z';
   const wt = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#finale', start: 'top bottom', end: 'top top', scrub: true } });
-  // l'onda sale insieme al finale e cambia forma (morph dei path SVG)
-  wt.fromTo('.finale__wave', { yPercent: -35 }, { yPercent: -100 }, 0)
+  // l'onda cresce sul bordo del finale e cambia forma (morph dei path SVG)
+  wt.fromTo('.finale__wave', { scaleY: 0.25 }, { scaleY: 1 }, 0)
     .to('.wave-back', { attr: { d: D2_BACK } }, 0)
     .to('.wave-front', { attr: { d: D2_FRONT } }, 0)
     .to('.wave-crest', { attr: { d: D2_FRONT.replace(' L1440 220 L0 220 Z', '') } }, 0)
