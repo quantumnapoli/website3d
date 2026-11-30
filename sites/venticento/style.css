@@ -229,8 +229,8 @@ a { text-decoration: none; }
 .finale__logo { width: min(300px, 50vw); height: auto; }
 .finale__links { display: flex; gap: 28px; margin: 0; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
 .finale__links a { padding: 12px 0; }
-.concept-note { color: var(--mute); }
-.credit { display: block; margin-top: 6px; font-size: 11px; letter-spacing: .04em; opacity: .8; }
+.concept-note { color: var(--mute); opacity: 1; }
+.credit { display: block; margin-top: 6px; font-size: 12px; letter-spacing: .04em; color: rgba(244, 242, 238, .62); }
 .credit a { padding: 6px 0; }
 
 /* ---------- responsive ---------- */
