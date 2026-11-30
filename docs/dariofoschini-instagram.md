@@ -1,7 +1,7 @@
 # Dario Foschini — collegare il feed Instagram
 
-Il sito (`sites/dariofoschini/`) mostra gli ultimi 6 post di @dario.foschini nella sezione "Instagram".
-I post li legge la funzione Netlify `netlify/functions/instagram.mjs`, servita su `/api/instagram`.
+Il sito (`sites/dariofoschini/`) mostra gli ultimi 12 post di @dario.foschini nella sezione "Instagram".
+Gli ultimi 12 post li legge la funzione Netlify `netlify/functions/instagram.mjs`, servita su `/api/instagram`.
 Finché manca il token, la pagina mostra la griglia statica con le foto del sito e il link al profilo.
 
 ## Cosa serve

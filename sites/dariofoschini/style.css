@@ -373,6 +373,12 @@ h1, h2, h3 { margin: 0; font-weight: 500; }
 .gram__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 12px; font-size: 13px; line-height: 1.35; color: var(--fg); background: linear-gradient(rgba(14,15,16,0), rgba(14,15,16,.85)); opacity: 0; transition: opacity .4s; }
 .gram__item:hover .gram__cap, .gram__item:focus-visible .gram__cap { opacity: 1; }
 
+/* post reali: griglia ad altezza naturale, ogni post una volta sola */
+.gram__cols.is-real { height: auto; overflow: visible; padding-bottom: 60px; align-items: flex-start; }
+.gram__cols.is-real::before, .gram__cols.is-real::after { display: none; }
+.gram__cols.is-real .gram__item img, .gram__cols.is-real .gram__col:nth-child(even) .gram__item:nth-child(odd) img { aspect-ratio: 4 / 5; }
+.gram__cols.is-real .gram__col:nth-child(even) { margin-top: 6vw; }
+
 /* ---------- CONTATTI (044) ---------- */
 .contact { position: relative; padding: 120px 0 80px; background: var(--bg); }
 .contact__spot { position: relative; --x: 50; --y: 50; --r: 0; }

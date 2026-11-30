@@ -6,7 +6,7 @@
 // Senza token risponde 204 e la pagina tiene la griglia statica.
 
 const FIELDS = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp';
-const LIMIT = 9;
+const LIMIT = 12;
 
 export default async () => {
   const token = process.env.IG_ACCESS_TOKEN;

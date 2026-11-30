@@ -47,20 +47,34 @@
   /* ---------- Instagram: feed live se c'è il token, altrimenti immagini del sito ---------- */
   const gramCols = $$('[data-gram] .gram__col');
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fillGram = (items) => {
+  const gramItem = (m) => `<a class="gram__item" href="${esc(m.link)}" target="_blank" rel="noopener">`
+    + `<img src="${esc(m.image)}" alt="${esc(m.alt)}" loading="lazy" decoding="async">`
+    + (m.caption ? `<span class="gram__cap">${esc(m.caption)}</span>` : '') + '</a>';
+  let gramReal = null;
+  // post reali (feed o foto di Dario): ognuno una volta sola, in ordine, distribuiti sulle colonne visibili
+  const fillGramReal = (items) => {
+    const n = window.innerWidth <= 960 ? 2 : 4;
+    gramCols.forEach((col) => { col.innerHTML = ''; });
+    items.slice(0, 12).forEach((m, i) => { gramCols[i % n].insertAdjacentHTML('beforeend', gramItem(m)); });
+    $('[data-gram]').classList.add('is-real');
+  };
+  const fillGram = (items, real) => {
     if (!gramCols.length || !items.length) return;
+    if (real) { gramReal = items; fillGramReal(items); return; }
     const perCol = 5;
     gramCols.forEach((col, c) => {
       let html = '';
-      for (let k = 0; k < perCol; k++) {
-        const m = items[(c * 3 + k * 2) % items.length];
-        html += `<a class="gram__item" href="${esc(m.link)}" target="_blank" rel="noopener">`
-          + `<img src="${esc(m.image)}" alt="${esc(m.alt)}" loading="lazy" decoding="async">`
-          + (m.caption ? `<span class="gram__cap">${esc(m.caption)}</span>` : '') + '</a>';
-      }
+      for (let k = 0; k < perCol; k++) html += gramItem(items[(c * 3 + k * 2) % items.length]);
       col.innerHTML = html;
     });
   };
+  // al cambio desktop/mobile ridistribuisce i post reali sul numero giusto di colonne
+  let gramMobile = window.innerWidth <= 960;
+  window.addEventListener('resize', () => {
+    const m = window.innerWidth <= 960;
+    if (gramReal && m !== gramMobile) { fillGramReal(gramReal); if (window.ScrollTrigger) ScrollTrigger.refresh(); }
+    gramMobile = m;
+  });
   const tpl = $('#gram-fallback');
   const fallback = tpl ? $$('a', tpl.content).map((a) => ({ link: a.getAttribute('href'), image: a.dataset.src, alt: a.dataset.alt, caption: '' })) : [];
   fillGram(fallback);
@@ -72,7 +86,7 @@
         const live = data.items
           .filter((m) => /^https:\/\//.test(m.link) && /^https:\/\//.test(m.image))
           .map((m) => ({ link: m.link, image: m.image, alt: (m.caption || 'Post Instagram di Dario Foschini').slice(0, 120), caption: (m.caption || '').slice(0, 140) }));
-        if (live.length) { fillGram(live); if (window.ScrollTrigger) ScrollTrigger.refresh(); }
+        if (live.length) { fillGram(live, true); if (window.ScrollTrigger) ScrollTrigger.refresh(); }
       })
       .catch(() => {});
   }
@@ -767,11 +781,13 @@
   /* ========== 8. Instagram: colonne a velocità diverse (docs/gsap/034) ========== */
 
   if (gramCols.length) {
+    // con i post reali (griglia a altezza naturale) lo spostamento è più leggero, così non restano vuoti
+    const real = () => $('[data-gram]').classList.contains('is-real');
     const speeds = [-14, -34, -20, -42];
     gramCols.forEach((col, i) => {
-      gsap.fromTo(col, { yPercent: i % 2 ? 0 : -6 }, {
-        yPercent: speeds[i], ease: 'none',
-        scrollTrigger: { trigger: '.gram__cols', start: 'top bottom', end: 'bottom top', scrub: .6 }
+      gsap.fromTo(col, { yPercent: () => (real() ? 0 : (i % 2 ? 0 : -6)) }, {
+        yPercent: () => (real() ? [-3, -9, -5, -11][i] : speeds[i]), ease: 'none',
+        scrollTrigger: { trigger: '.gram__cols', start: 'top bottom', end: 'bottom top', scrub: .6, invalidateOnRefresh: true }
       });
     });
   }
