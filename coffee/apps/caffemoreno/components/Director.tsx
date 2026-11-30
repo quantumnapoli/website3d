@@ -102,16 +102,31 @@ export default function Director() {
       gsap.from('.pillar', { x: -80, autoAlpha: 0, stagger: 0.09, duration: 0.8, ease: 'expo.out', scrollTrigger: { trigger: '.pillars', start: 'top 80%' } });
       },
       () => {
-      // ---------- STORIA: blocchi a tutta pagina che si urtano ----------
-      gsap.utils.toArray<HTMLElement>('.band').forEach((b, i) => later(() => {
-        const side = i % 2 ? 1 : -1;
-        gsap.fromTo(b, { xPercent: 55 * side, rotate: 3 * side }, {
-          xPercent: 0, rotate: 0, ease: 'power4.out',
-          scrollTrigger: { trigger: b, start: 'top bottom', end: 'top 45%', scrub: 0.5 },
-        });
-        const y = b.querySelector('.band__year');
-        if (y) gsap.fromTo(y, { xPercent: -14 * side }, { xPercent: 10 * side, ease: 'none', scrollTrigger: { trigger: b, start: 'top bottom', end: 'bottom top', scrub: true } });
-      }));
+      // ---------- STORIA: anno fermo a sinistra che scorre con la tappa attiva ----------
+      const tlEl = document.querySelector<HTMLElement>('.tl');
+      if (tlEl) {
+        tlEl.dataset.js = '';
+        const items = gsap.utils.toArray<HTMLElement>('.tl__item');
+        const years = gsap.utils.toArray<HTMLElement>('.tl__year');
+        const count = tlEl.querySelector<HTMLElement>('.tl__count b');
+        gsap.set(years, { visibility: 'visible', yPercent: (i: number) => (i === 0 ? 0 : 140) });
+        let cur = 0;
+        const show = (n: number) => {
+          if (n === cur) return;
+          const down = n > cur;
+          gsap.to(years[cur], { yPercent: down ? -140 : 140, duration: 0.6, ease: 'expo.inOut', overwrite: true });
+          gsap.fromTo(years[n], { yPercent: down ? 140 : -140 }, { yPercent: 0, duration: 0.6, ease: 'expo.inOut', overwrite: true });
+          items.forEach((it, k) => it.setAttribute('data-on', String(k === n)));
+          if (count) count.textContent = String(n + 1).padStart(2, '0');
+          cur = n;
+        };
+        items[0]?.setAttribute('data-on', 'true');
+        items.forEach((it, i) => ScrollTrigger.create({
+          trigger: it, start: 'top 58%', end: 'bottom 58%',
+          onToggle: (st) => { if (st.isActive) show(i); },
+        }));
+        gsap.to('.tl__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.tl__list', start: 'top 58%', end: 'bottom 58%', scrub: true } });
+      }
       },
       () => {
       // ---------- ENERGIA: wipe diagonale a colore pieno + esplosione ----------

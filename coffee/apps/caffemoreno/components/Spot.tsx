@@ -7,7 +7,7 @@ const SRC_SD = '/media/spot-moreno-720.mp4';
 const POSTER = '/media/spot-moreno-poster.webp';
 
 /**
- * Lo spot ufficiale (caffemoreno.it): la cornice si apre da lama diagonale a schermo pieno con lo scroll.
+ * Lo spot ufficiale (caffemoreno.it): la cornice entra intera e cresce fino alla misura piena con lo scroll.
  * Il video si carica solo vicino alla sezione, parte muto quando è in vista e si ferma quando esce.
  * Pausa e audio sono sempre a disposizione (WCAG 2.2.2); con reduced-motion non parte da solo.
  */
@@ -54,19 +54,14 @@ export default function Spot() {
     const el = root.current!;
     let ctx: gsap.Context | null = null;
     const timer = window.setTimeout(() => { ctx = gsap.context(() => {
-      const mm = gsap.matchMedia();
-      mm.add({ desk: '(min-width: 761px)', mob: '(max-width: 760px)' }, (c) => {
-        const mob = !!c.conditions?.mob;
-        gsap.fromTo('.spot__frame', {
-          clipPath: mob ? 'polygon(0 14%, 100% 0, 100% 86%, 0 100%)' : 'polygon(30% 0, 78% 0, 70% 100%, 22% 100%)',
-        }, {
-          clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', ease: 'power2.inOut',
-          scrollTrigger: { trigger: '.spot__frame', start: 'top 92%', end: 'center 55%', scrub: 0.4 },
-        });
-        gsap.fromTo('.spot__frame video, .spot__frame .spot__poster', { scale: 1.18 }, {
-          scale: 1, ease: 'none',
-          scrollTrigger: { trigger: '.spot__frame', start: 'top bottom', end: 'center 50%', scrub: true },
-        });
+      // la cornice entra intera: cresce da più piccola fino alla misura piena, il video dentro rientra dallo zoom
+      gsap.fromTo('.spot__frame', { scale: 0.82 }, {
+        scale: 1, ease: 'power2.out',
+        scrollTrigger: { trigger: '.spot__frame', start: 'top 95%', end: 'top 35%', scrub: 0.4 },
+      });
+      gsap.fromTo('.spot__media', { scale: 1.12 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: '.spot__frame', start: 'top bottom', end: 'top 30%', scrub: true },
       });
     }, el); }, 0);
     return () => { clearTimeout(timer); ctx?.revert(); };
@@ -95,6 +90,7 @@ export default function Spot() {
       </div>
 
       <div className="spot__frame" ref={frame}>
+        <div className="spot__media">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="spot__poster" src={POSTER} width={1600} height={900} alt="" loading="lazy" decoding="async" />
         {src && (
@@ -111,6 +107,7 @@ export default function Spot() {
             onPause={() => setPlaying(false)}
           />
         )}
+        </div>
         <span className="tag-cgi spot__tag">Spot ufficiale · caffemoreno.it</span>
         <div className="spot__ctrl">
           <button type="button" className="spot__btn" onClick={toggle} disabled={!src} aria-label={playing ? 'Metti in pausa lo spot' : 'Riproduci lo spot'}>

@@ -223,21 +223,38 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .storia__head { padding: 0 var(--gutter); margin-bottom: var(--s-8); display: flex; justify-content: space-between; align-items: flex-end; gap: var(--s-6); flex-wrap: wrap; }
 .storia__head .display { font-size: clamp(3.6rem, 11vw, 12rem); }
 .storia__head p { max-width: 36ch; margin: 0; color: var(--muted); font-weight: 500; }
-.band { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; gap: var(--s-6); padding: calc(var(--cut) * 0.9) var(--gutter) calc(var(--cut) * 0.9); margin-top: calc(var(--cut) * -0.45); will-change: transform; }
-.band:nth-child(4n+1) { background: var(--red); color: #fff; clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
-.band:nth-child(4n+2) { background: var(--paper); color: var(--ink); clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 calc(100% - var(--cut))); }
-.band:nth-child(4n+3) { background: var(--night); color: var(--paper); clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
-.band:nth-child(4n+4) { background: #fff; color: var(--ink); clip-path: polygon(0 0, 100% var(--cut), 100% 100%, 0 calc(100% - var(--cut))); }
-.band:nth-child(even) .band__year { order: 2; text-align: right; }
-.band__year { font-family: var(--f-display); text-transform: uppercase; font-size: clamp(4.4rem, 15vw, 17rem); line-height: 0.82; white-space: nowrap; }
-.band__body h3 { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; font-size: clamp(1.9rem, 3vw, 3.2rem); line-height: 0.95; margin: 0 0 12px; }
-.band__body p { margin: 0; font-weight: 500; max-width: 46ch; }
-.band:nth-child(4n+2) .band__year, .band:nth-child(4n+4) .band__year { color: var(--red); }
-.band:nth-child(4n+3) .band__year { color: var(--red-hi); }
+/* timeline: l'anno resta fermo a sinistra e cambia con la tappa attiva */
+.tl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); padding: 0 var(--gutter); }
+.tl__aside { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: var(--s-6); }
+.tl__years { position: relative; height: 0.9em; font-family: var(--f-display); text-transform: uppercase; font-size: clamp(4.4rem, 10.5vw, 12rem); line-height: 0.86; overflow: hidden; }
+.tl__year { position: absolute; left: 0; top: 0; white-space: nowrap; color: var(--red); }
+.tl__year:not(:first-child) { visibility: hidden; }
+.tl__meta { display: flex; align-items: center; gap: var(--s-5); max-width: 420px; }
+.tl__count { flex: none; font-weight: 800; font-size: .78rem; letter-spacing: .16em; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl__count b { color: var(--paper); }
+.tl__bar { position: relative; flex: 1; height: 2px; background: var(--line); }
+.tl__bar i { position: absolute; inset: 0; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); }
+.tl__list { list-style: none; margin: 0; padding: 30svh 0 30svh; }
+.tl__item { padding: var(--s-7) 0; border-top: 1px solid var(--line); transition: opacity .5s var(--ease-out); }
+.tl__item:last-child { border-bottom: 1px solid var(--line); }
+.tl__item h3 { font-family: var(--f-display); font-weight: 400; text-transform: uppercase; font-size: clamp(2rem, 3.2vw, 3.4rem); line-height: 0.95; margin: 0 0 14px; }
+.tl__item p { margin: 0; max-width: 44ch; font-weight: 500; color: var(--paper); }
+.tl__y { display: none; }
+.tl[data-js] .tl__item { opacity: .28; }
+.tl[data-js] .tl__item[data-on='true'] { opacity: 1; }
 .storia__src { padding: var(--s-6) var(--gutter) 0; color: var(--muted); font-size: .85rem; }
 @media (max-width: 760px) {
-  .band { grid-template-columns: 1fr; gap: var(--s-4); }
-  .band:nth-child(even) .band__year { order: 0; text-align: left; }
+  .tl { grid-template-columns: 1fr; gap: 0; }
+  .tl__aside { display: none; }
+  .tl__list { padding: 0; }
+  .tl__y { display: block; font-family: var(--f-display); text-transform: uppercase; font-size: clamp(3.4rem, 16vw, 5rem); line-height: .9; color: var(--red); margin-bottom: 10px; }
+  .tl[data-js] .tl__item { opacity: .45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tl { grid-template-columns: 1fr; }
+  .tl__aside { display: none; }
+  .tl__list { padding: 0; }
+  .tl__y { display: block; font-family: var(--f-display); text-transform: uppercase; font-size: clamp(3.4rem, 8vw, 7rem); line-height: .9; color: var(--red); margin-bottom: 10px; }
 }
 
 /* ==========================================================================
@@ -352,7 +369,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .spot__head .display { font-size: clamp(3.4rem, 9vw, 9.6rem); }
 .spot__head .display em { font-style: normal; color: var(--red); }
 .spot__head p { margin: 0; font-weight: 500; font-size: clamp(1.05rem, .6vw + .8rem, 1.35rem); line-height: 1.4; }
-.spot__frame { position: relative; margin: var(--s-7) var(--gutter) 0; aspect-ratio: 16 / 9; max-height: 86svh; background: #000; overflow: hidden; }
+.spot__frame { position: relative; width: min(calc(100% - 2 * var(--gutter)), calc(84svh * 16 / 9)); margin: var(--s-7) auto 0; aspect-ratio: 16 / 9; background: #000; overflow: hidden; border-radius: 6px; transform-origin: 50% 0; }
+.spot__media { position: absolute; inset: 0; }
 .spot__frame video, .spot__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .spot__tag { position: absolute; left: 16px; top: 16px; z-index: 2; }
 .spot__ctrl { position: absolute; z-index: 2; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -362,10 +380,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .spot__ic { width: 10px; height: 12px; }
 .spot__ic--play { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .spot__ic--pause { border-inline: 3px solid currentColor; }
-.spot__src { padding: 12px var(--gutter) 0; margin: 0; color: var(--muted); font-size: .78rem; }
+.spot__src { width: min(calc(100% - 2 * var(--gutter)), calc(84svh * 16 / 9)); margin-inline: auto; padding: 12px 0 0; margin: 0; color: var(--muted); font-size: .78rem; }
 @media (max-width: 760px) {
   .spot__head { grid-template-columns: 1fr; }
-  .spot__frame { margin-inline: 0; }
+  .spot__frame { width: 100%; border-radius: 0; }
+  .spot__src { width: auto; padding-inline: var(--gutter); }
   .spot__btn { min-height: 40px; padding: 0 14px; font-size: .72rem; }
 }
 

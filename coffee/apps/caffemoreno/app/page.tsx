@@ -81,16 +81,25 @@ export default function Page() {
             <h2 id="storia-t" className="display" data-burst data-velo>Dal 60 kg<br />al mondo</h2>
             <p data-rise>Una piccola torrefazione nata per servire i bar di Napoli, cresciuta fino a portare il vero espresso napoletano in 60 nazioni. Le tappe, come le racconta l’azienda.</p>
           </div>
-          <div className="bands">
-            {TIMELINE.map((t) => (
-              <article className="band" key={t.year}>
-                <div className="band__year" aria-hidden="true">{t.year}</div>
-                <div className="band__body">
+          <div className="tl">
+            <div className="tl__aside" aria-hidden="true">
+              <div className="tl__years">
+                {TIMELINE.map((t, i) => <span className="tl__year" key={t.year} data-i={i}>{t.year}</span>)}
+              </div>
+              <div className="tl__meta">
+                <span className="tl__count"><b>01</b> / {String(TIMELINE.length).padStart(2, '0')}</span>
+                <span className="tl__bar"><i /></span>
+              </div>
+            </div>
+            <ol className="tl__list">
+              {TIMELINE.map((t) => (
+                <li className="tl__item" key={t.year}>
+                  <span className="tl__y" aria-hidden="true">{t.year}</span>
                   <h3><span className="sr-only">{t.year}: </span>{t.title}</h3>
                   <p>{t.text}</p>
-                </div>
-              </article>
-            ))}
+                </li>
+              ))}
+            </ol>
           </div>
           <p className="storia__src">Fonte: caffemoreno.it/storia</p>
         </section>
