@@ -49,7 +49,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--sand); outline-
 .btn--dark:hover { color: var(--ivory); border-color: var(--ink); }
 
 /* ---------- 1 · apertura ---------- */
-.open { position: relative; height: 1080vh; }
+.open { position: relative; height: 1380vh; }
 .open__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .open__media { position: absolute; inset: 0; transform-origin: 22% 50%; background: var(--sea) left center / cover no-repeat; clip-path: inset(0% 0% 0% 0%); will-change: transform, clip-path; }
 .open__media .bg-video { object-position: left center; }
@@ -239,7 +239,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--sand); outline-
   .nav__links { display: none; }
   .nav__cta { padding: 0 16px; font-size: 13px; }
   .logo { width: 72px; }
-  .open { height: 800vh; }
+  .open { height: 1020vh; }
   .open__scan { right: 0; bottom: auto; width: auto; height: 2px; }
   .open__intro, .open__words, .open__facts { bottom: 104px; }
   .open__title { font-size: clamp(38px, 12.4vw, 64px); }
