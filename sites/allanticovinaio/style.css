@@ -51,11 +51,7 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
 .nav__links a { font: 600 11px/1 var(--sans); font-stretch: 110%; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; opacity: .72; transition: opacity .3s, color .3s; }
 .nav__links a b { font-weight: 800; color: var(--gold); margin-right: 4px; }
 .nav__links a:hover, .nav__links a.is-active { opacity: 1; }
-.lab-back { display: inline-flex; align-items: center; min-height: 44px; font: 700 12px/1 var(--sans); font-stretch: 110%; letter-spacing: .1em; text-decoration: none; padding: 9px 14px; border: 1px solid rgba(254, 248, 238, .4); border-radius: 999px; transition: background .3s, color .3s, border-color .3s; }
-.lab-back:hover { background: var(--cream); color: var(--bord); border-color: var(--cream); }
 .nav.is-light { background: none; color: var(--ink); }
-.nav.is-light .lab-back { border-color: rgba(17, 17, 17, .35); }
-.nav.is-light .lab-back:hover { background: var(--ink); color: var(--cream); }
 .nav.is-light .nav__logo img { filter: brightness(0) saturate(100%) invert(18%) sepia(55%) saturate(3000%) hue-rotate(330deg) brightness(.85); }
 .progress { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 55; pointer-events: none; }
 .progress i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
@@ -249,10 +245,8 @@ body { background: var(--night); color: var(--cream); font: 400 16px/1.5 var(--s
   .nav__logo { flex: 0 1 auto; min-width: 0; }
   .nav__logo img { max-width: 100%; }
   .nav__cta { margin-left: auto; flex: none; padding: 10px 12px; gap: 8px; letter-spacing: .08em; }
-  .lab-back { flex: none; }
   .nav__cta-long { display: none; }
   .nav__cta-short { display: inline; }
-  .lab-back { padding: 9px 10px; letter-spacing: .04em; }
   .menu__cta { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; }
   .menu__cta-btns { justify-content: flex-start; }
   .menu__cta-btns .btn { flex: 1 1 100%; white-space: normal; text-align: center; padding: 16px 18px; font-size: 14px; letter-spacing: .03em; }

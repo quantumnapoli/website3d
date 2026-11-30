@@ -31,7 +31,7 @@ Lo scroll è la macchina da presa: il visitatore attraversa una sequenza, non le
   `#69727d`, `#3f444b`, `#0693e3`, `#cf2e2e`, `#fcb900`, `#116dff`).
 - Ogni pagina ha in fondo `<footer class="concept-note">` con: "Concept dimostrativo indipendente,
   non affiliato né approvato da <Brand>. Marchi e nomi appartengono ai rispettivi titolari." e il link
-  al sito ufficiale e al portfolio `https://website3d-food-concepts.netlify.app`.
+  al sito ufficiale. **Nessun link verso il portfolio** (vedi §10).
 - `<meta name="robots" content="noindex">` in ogni sito (è un concept, non deve competere col sito vero).
 - La CTA finale porta al **sito ufficiale** del brand. Nessun form, nessun pagamento, nessuna raccolta dati.
 
@@ -147,11 +147,11 @@ consegnare. Non dichiarare test non eseguiti.
 - Non usare gradienti o forme astratte al posto dei video richiesti.
 - Non aggirare protezioni anti-bot o login dei siti ufficiali.
 
-## 10. Ritorno al portfolio
+## 10. Collegamenti con il portfolio (a senso unico)
 
-Ogni sito ha un link fisso e discreto per tornare alla homepage del Lab, integrato nella nav del sito:
-`<a class="lab-back" href="https://website3d-food-concepts.netlify.app" aria-label="Torna al Food Experience Lab">← Lab</a>`
-(stile a piacere, coerente col brand; visibile anche su mobile).
+Dal portfolio (`sites/portfolio/`) si arriva ai siti; **dai siti non c'è nessun collegamento al portfolio**:
+niente pulsante "← Lab" nella nav, niente link nel piè di pagina o nella concept-note (decisione del committente,
+30/11/2026). Un sito è una pagina autonoma e non deve far capire che fa parte di una collezione.
 
 ## 11. Lezioni dal prototipo Rock Burger (riferimento qualitativo: https://rockburger-3d-concept.netlify.app)
 

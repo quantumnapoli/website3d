@@ -61,15 +61,12 @@ main { z-index: auto; }
 .switch__knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--line); box-shadow: 0 0 0 2px #000; transform: translateX(calc(var(--k, .5) * 48px)); }
 .switch__l, .switch__r { transition: opacity .3s; }
 .nav__right { justify-self: end; display: flex; gap: 10px; align-items: center; }
-.lab-back, .nav__cta { font: 700 11px/1 var(--text); letter-spacing: .18em; text-transform: uppercase; text-decoration: none; padding: 11px 15px; border-radius: 999px; transition: background .25s, color .25s, border-color .25s, transform .25s; }
-.lab-back { color: #fff; border: 2px solid #fff; background: rgba(0,0,0,.32); }
-.lab-back:hover { background: #fff; color: #000; }
+.nav__cta { font: 700 11px/1 var(--text); letter-spacing: .18em; text-transform: uppercase; text-decoration: none; padding: 11px 15px; border-radius: 999px; transition: background .25s, color .25s, border-color .25s, transform .25s; }
 .nav__cta { position: relative; overflow: hidden; isolation: isolate; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #000; background: var(--line); border: 2px solid #000; box-shadow: 3px 3px 0 #000; }
 .nav__cta::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.7,0,.2,1); }
 .nav__cta:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #000; }
 .nav__cta:hover::before, .nav__cta:focus-visible::before { transform: scaleX(1); }
 .nav__cta-s { display: none; }
-.lab-back { min-height: 44px; display: inline-flex; align-items: center; }
 .nav__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
 .nav__progress i { display: block; height: 100%; background: var(--line); transform: scaleX(0); transform-origin: left; }
 
@@ -309,7 +306,6 @@ main { z-index: auto; }
   .sedi-mini { grid-template-columns: 1fr 1fr; text-align: left; }
   .sedi-mini a { font-size: 12px; }
   .sedi-mini a b { font-size: 18px; }
-  .lab-back { padding: 9px 11px; font-size: 10px; }
 
   .s-hero { height: 360vh; }
   .world__word { font-size: 40vw; top: 52%; }

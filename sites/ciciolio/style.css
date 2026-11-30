@@ -46,8 +46,6 @@ body { background: var(--ink); color: var(--cream); font-family: var(--sans); fo
 /* ---------- nav ---------- */
 .nav { position: fixed; z-index: 30; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 18px; padding: 14px var(--gut); pointer-events: none; }
 .nav > * { pointer-events: auto; }
-.lab-back { font: 700 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; text-decoration: none; color: var(--cream); padding: 10px 14px; border: 1px solid rgba(236,221,194,.35); border-radius: 999px; background: rgba(12,21,17,.78); transition: background .3s, color .3s, border-color .3s; display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; }
-.lab-back:hover { background: var(--cream); color: var(--ink); }
 .nav__logo { display: block; width: 104px; opacity: 0; transform: translateY(-8px); transition: opacity .5s, transform .5s; }
 .nav__logo img { width: 100%; height: auto; }
 .is-scrolled .nav__logo { opacity: 1; transform: none; }
@@ -64,8 +62,6 @@ body { background: var(--ink); color: var(--cream); font-family: var(--sans); fo
 .nav__cta:hover i { transform: translate(2px, -2px); }
 body.on-light .nav__link { color: var(--char); border-color: rgba(26,25,25,.3); background: rgba(236,221,194,.7); }
 .nav a:focus-visible, .btn:focus-visible, .card__link:focus-visible, .finale__social a:focus-visible { outline: 3px solid var(--ember-hi); outline-offset: 3px; }
-body.on-light .lab-back { color: var(--char); border-color: rgba(26,25,25,.3); background: rgba(236,221,194,.6); }
-body.on-light .lab-back:hover { background: var(--char); color: var(--cream); }
 body.on-light .nav__phase { color: var(--brown); }
 body.on-light .nav__num { color: #b55a17; }
 body.on-light .nav__logo img { content: url(media/brand/logo-light.webp); }
@@ -298,7 +294,6 @@ section { position: relative; }
   .nav__name { min-width: 0; }
   .nav__link { display: none; }
   .nav__cta { padding: 0 12px; font-size: 10px; letter-spacing: .1em; }
-  .lab-back { padding: 0 11px; font-size: 11px; }
   .btn--xl { min-height: 54px; padding: 0 24px; font-size: 13px; }
   .finale__social { justify-content: center; }
   .finale__social a { font-size: 10px; }

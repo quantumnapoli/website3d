@@ -15,7 +15,6 @@ const VERSION = (await import('node:crypto')).createHash('sha256')
   .digest('hex').slice(0, 10);
 const SITE_URL = 'https://artigian-art-of-taste.netlify.app';
 const OFFICIAL = 'https://www.artigiansurgelati.it/';
-const PORTFOLIO = 'https://website3d-food-concepts.netlify.app';
 // Concept dimostrativo: noindex. Metti false quando il sito diventa ufficiale.
 const CONCEPT = true;
 
@@ -251,7 +250,7 @@ function footer(R) {
     <span>${CONTACT.company} · UNI EN ISO 9001:2015 · H.A.C.C.P. · Riconoscimento CE Y5G5W</span>
     <a href="${OFFICIAL}" target="_blank" rel="noopener">artigiansurgelati.it ↗</a>
   </div>
-  <p class="concept-note">Concept dimostrativo indipendente, non affiliato né approvato da Artigian / ${CONTACT.company}. Marchi e nomi appartengono ai rispettivi titolari. Dati di prodotto dal <a href="${OFFICIAL}" target="_blank" rel="noopener">sito ufficiale</a> · <a href="${PORTFOLIO}">Website3D</a></p>
+  <p class="concept-note">Concept dimostrativo indipendente, non affiliato né approvato da Artigian / ${CONTACT.company}. Marchi e nomi appartengono ai rispettivi titolari. Dati di prodotto dal <a href="${OFFICIAL}" target="_blank" rel="noopener">sito ufficiale</a></p>
 </footer>`;
 }
 

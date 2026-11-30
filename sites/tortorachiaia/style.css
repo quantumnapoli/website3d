@@ -63,7 +63,6 @@ main { z-index: auto; }
 .nav__track { min-width: 9ch; max-width: 22ch; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--mint); }
 .nav__links { justify-self: end; display: flex; gap: 10px; align-items: center; }
 .nav__links a { text-decoration: none; font: 800 13px/1 var(--cond); letter-spacing: .12em; text-transform: uppercase; padding: 10px 14px; border-radius: 999px; transition: background .25s, color .25s; }
-.lab-back { background: #fff; color: var(--ink); }
 .nav__links a { min-height: 44px; display: inline-flex; align-items: center; }
 .nav__links a:hover { background: var(--mint); color: var(--ink); }
 /* CTA primaria: delivery esclusivo Glovo */
