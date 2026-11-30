@@ -36,15 +36,20 @@ export default function Loader({ brands }: { brands: Brand[] }) {
         gsap.set(frames, { transformOrigin: '0 0' });
         const vw = window.innerWidth, vh = window.innerHeight, colW = vw / frames.length;
         tl.to('.pre-meta', { autoAlpha: 0, y: 12, duration: 0.35, ease: 'power2.in' });
+        const tops: number[] = [];
         frames.forEach((f, i) => {
           const r = f.getBoundingClientRect();
-          tl.to(f, { x: i * colW - r.left, y: -r.top, scaleX: (colW + 1) / r.width, scaleY: vh / r.height, borderColor: 'transparent', duration: 0.8, ease: 'expo.inOut' }, 0.1);
+          tops[i] = r.top;
+          tl.to(f, { x: i * colW - r.left, y: -r.top, scaleX: (colW + 1) / r.width, scaleY: vh / r.height, borderColor: 'transparent', duration: 0.7, ease: 'power3.inOut' }, 0.1);
         });
         tl.to('.pre-img', { opacity: 0, duration: 0.35, ease: 'power2.in' }, 0.1)
-          .set(el, { backgroundColor: 'transparent' }, 0.9)
-          // i pannelli si aprono verso l'alto, da sinistra a destra; a metà parte l'ingresso della hero
-          .add(() => pre.reveal(), 0.95)
-          .to(frames, { y: () => -(vh + 4), duration: 0.85, ease: 'expo.inOut', stagger: 0.04 }, 0.75);
+          .set(el, { backgroundColor: 'transparent' }, 0.8)
+          // i pannelli si aprono verso l'alto, da sinistra a destra, SOLO dopo l'ingrandimento (stessa proprietà `y`:
+          // due tween sovrapposti si contenderebbero il valore e darebbero uno strappo). Lo spostamento tiene conto della
+          // posizione di partenza di ogni pannello (r.top): senza, resta una fascia colorata in cima che sparisce di colpo allo smontaggio.
+          .to(frames, { y: (i) => -(tops[i] + vh + 6), duration: 0.9, ease: 'power3.inOut', stagger: 0.045 }, 0.8)
+          // l'ingresso della hero parte quando i primi pannelli stanno già scoprendo lo schermo
+          .add(() => pre.reveal(), 1.05);
       });
     }, el);
     return () => { off(); ctx.revert(); };

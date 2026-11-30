@@ -110,7 +110,7 @@ export default function Lab({ brands }: { brands: Brand[] }) {
         gsap.set('.kicker, .intro-meta > *', { opacity: 0, y: 16 });
         gsap.set('.wall-tile', { opacity: 0, scale: 0.72 });
         gsap.set('.intro-shade', { opacity: 0 });
-        gsap.set('.top', { yPercent: -100 });
+        gsap.set('.top', { yPercent: -100, opacity: 0 });
       }
       onReveal(() => {
         if (reduce) return;
@@ -120,7 +120,8 @@ export default function Lab({ brands }: { brands: Brand[] }) {
           .to('.kicker', { opacity: 1, y: 0, duration: 1 }, 0.3)
           .to('.intro-line > span', { yPercent: 0, duration: 1.3, stagger: 0.1 }, 0.35)
           .to('.intro-meta > *', { opacity: 1, y: 0, duration: 1, stagger: 0.07 }, 0.9)
-          .to('.top', { yPercent: 0, duration: 1 }, 1);
+          // l'intestazione scende con dissolvenza e arriva mentre le ultime strisce escono, senza comparire di colpo
+          .to('.top', { yPercent: 0, opacity: 1, duration: 1.3, ease: 'power3.out' }, 0.55);
       });
 
       const mm = gsap.matchMedia();
