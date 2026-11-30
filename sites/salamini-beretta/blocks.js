@@ -26,8 +26,11 @@ export function setupGamma({ gsap, ScrollTrigger, PRODUCTS, scrubIn, isMobile, f
   const cards = PRODUCTS.map((p, i) => {
     const w = document.createElement('div');
     w.className = 'rw';
-    w.innerHTML = `<article class="pcard" data-i="${i}"><div class="pcard__in">
-        <img src="${p.img}" alt="" width="720" height="900" loading="lazy" decoding="async">
+    // foto della confezione vera in primo piano; l'illustrazione sta sotto e compare al passaggio del mouse (iride dal cursore)
+    w.innerHTML = `<article class="pcard${p.orig ? ' has-alt' : ''}" data-i="${i}"><div class="pcard__in">
+        <img class="pimg pimg--base" src="${p.orig || p.img}" alt="" width="720" height="900" loading="lazy" decoding="async">
+        ${p.orig ? `<img class="pimg pimg--alt" src="${p.img}" alt="" width="720" height="900" loading="lazy" decoding="async">` : ''}
+        <span class="pcard__tag">${p.orig ? 'Confezione' : 'Illustrazione'}</span>
         <div class="pcard__top"><span class="pcard__n">${pad(i)}</span><span class="pcard__w">${p.short}</span></div>
         <div class="pcard__bot"><h3>${p.name}</h3><p>${p.format}</p></div>
       </div></article>`;
@@ -121,7 +124,27 @@ export function setupGamma({ gsap, ScrollTrigger, PRODUCTS, scrubIn, isMobile, f
   const goTo = (i, dur) => scrollToY(yOf(Math.min(n - 1, Math.max(0, i))), dur);
   $('.gamma__nav--prev', sec).addEventListener('click', () => goTo(st.near - 1));
   $('.gamma__nav--next', sec).addEventListener('click', () => goTo(st.near + 1));
-  cards.forEach((c, i) => c.el.addEventListener('click', () => { if (i !== st.near) goTo(i); }));
+  // confezione ↔ illustrazione: al passaggio del mouse (l'iride parte dal punto in cui entra il cursore); sul tocco, tocco sulla scheda attiva
+  const showAlt = (c, i, on, e) => {
+    if (!PRODUCTS[i].orig) return;
+    if (e) {
+      const r = c.inner.getBoundingClientRect();
+      c.inner.style.setProperty('--mx', Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)).toFixed(1) + '%');
+      c.inner.style.setProperty('--my', Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100)).toFixed(1) + '%');
+    }
+    c.el.classList.toggle('is-alt', on);
+    $('.pcard__tag', c.el).textContent = on ? 'Illustrazione' : 'Confezione';
+  };
+  cards.forEach((c, i) => {
+    if (finePointer) {
+      c.el.addEventListener('pointerenter', (e) => showAlt(c, i, true, e));
+      c.el.addEventListener('pointerleave', (e) => showAlt(c, i, false, e));
+    }
+    c.el.addEventListener('click', () => {
+      if (i !== st.near) { goTo(i); return; }
+      if (!finePointer) showAlt(c, i, !c.el.classList.contains('is-alt'));
+    });
+  });
 
   // quando ci si ferma, la scheda più vicina si porta al centro
   let snapT = 0;
@@ -223,6 +246,8 @@ export function setupLuoghi({ gsap, ScrollTrigger }) {
   tl.to({}, { duration: 0.1 }, 0.95); // sosta finale: tutto resta visibile
 }
 
+// DISATTIVATO: il blocco "La vaschetta" è stato tolto su richiesta del committente (30/11/2026). Per riattivarlo servono la
+// sezione #fatti in index.html (stats + .band), il suo CSS (.fatti, .stats, .band) e la chiamata in main.js.
 /* ================================================================== FATTI — numeri sulla vaschetta + banda scorrevole (010) */
 export function setupFatti({ gsap, ScrollTrigger, reducedMotion }) {
   const sec = $('#fatti');

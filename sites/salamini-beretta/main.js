@@ -7,7 +7,7 @@ import {
   boot, loadTexture, mediaReady, customCursor, noWebGLFallback, splitText,
 } from './_shared/engine/core.js';
 import { PRODUCTS } from './products.js';
-import { setupGamma, setupSpiedino, setupLuoghi, setupFatti } from './blocks.js';
+import { setupGamma, setupSpiedino, setupLuoghi } from './blocks.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -148,7 +148,6 @@ const blockCtx = { gsap, ScrollTrigger, PRODUCTS, scrubIn, isMobile, finePointer
 setupGamma(blockCtx);
 setupSpiedino(blockCtx);
 setupLuoghi(blockCtx);
-setupFatti(blockCtx);
 setupFrigo();
 setupFinale();
 setupScene3DTriggers();

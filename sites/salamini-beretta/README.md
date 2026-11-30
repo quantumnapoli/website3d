@@ -85,10 +85,22 @@ Il committente ha visto il sito online e ha chiesto: (1) un passaggio migliore t
   catalogo `docs/gsap`), con il video dell'aperitivo che scorre dietro, pannello con testo e link alla pagina ufficiale
   di ogni prodotto, frecce, clic sulla scheda e assestamento sulla scheda più vicina. Dati in `products.js`
   (una riga per prodotto), foto in `media/gamma/`.
-- **Nuovi blocchi** (da 8 a 11): *La gamma*, *Lo spiedino* (zoom guidato sulla ricetta ufficiale "Aperitivo con Salamini
+- **Nuovi blocchi** (da 8 a 10 dopo l'aggiornamento sotto; il blocco *La vaschetta* è stato poi tolto): *La gamma*, *Lo spiedino* (zoom guidato sulla ricetta ufficiale "Aperitivo con Salamini
   Beretta"), *Dove nasce* (schema Barzanò · Garbagnate Monastero · Trezzo sull'Adda, non in scala), *La vaschetta*
   (−25% plastica, 65% plastica riciclata, carne UE, banda scorrevole — effetto 010 — con "senza glutine · senza lattosio").
   Il vecchio blocco "Formati" è assorbito dalla gamma.
+
+### Aggiornamento 30/11/2026 (secondo giro di feedback)
+
+- **Gamma con le confezioni vere.** Ogni scheda mostra la foto della confezione; al passaggio del mouse l'illustrazione
+  generata compare con un'iride che parte dal punto in cui entra il cursore (sul tocco: tocco sulla scheda attiva).
+  Confezioni disponibili: **Classico** (etichetta ufficiale della foto del committente, raddrizzata), **Piccante**,
+  **Affumicato** e **Classici & Taralli** (foto di Open Food Facts, CC-BY-SA, raddrizzate/ritagliate e composte su fondo
+  notte in `media/gamma/orig/`). Le altre otto schede (Stick Piccanti, Long Stick, Pocket, tre Aperibag, Aperimix,
+  Bovino) mostrano solo l'illustrazione finché non ci sono le foto: per aggiungerle basta `orig: '…'` in `products.js`.
+  Nota: la confezione Piccante di Open Food Facts porta il bollino "NEW", cioè è un'edizione precedente.
+- **Blocco "La vaschetta" tolto** su richiesta (era troppo grande). Il codice è rimasto disattivato in `blocks.js` e
+  nel CSS (`.fatti`, `.stats`, `.band`); la numerazione dei capitoli è stata aggiornata (ora 7 capitoli + finale).
 
 ### Fonti e limiti dei prodotti
 

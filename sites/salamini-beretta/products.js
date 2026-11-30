@@ -1,26 +1,31 @@
 // La gamma Salamini Beretta — dati per il carosello (#gamma).
 // Fonte: pagine prodotto del sito ufficiale fratelliberetta.com, lette tramite i risultati della ricerca web
 // (il sito è protetto da captcha e non si scarica). Qui c'è solo ciò che le pagine dichiarano.
-// Le foto in media/gamma/ sono illustrazioni generate per questo concept: NON sono le confezioni.
+// img  = illustrazione generata per questo concept (media/gamma/), NON è la confezione.
+// orig = foto della confezione vera (media/gamma/orig/): Classico dall'etichetta ufficiale, gli altri da Open Food Facts (CC-BY-SA).
+//        La scheda mostra orig; al passaggio del mouse (o al tocco) compare l'illustrazione. Senza orig: solo illustrazione.
 // Per aggiungere un prodotto: una riga qui + una foto in media/gamma/ (4:5, ~720×900) — il carosello si adatta da solo.
 
 const SG = ['Senza glutine', 'Senza lattosio'];
 
 export const PRODUCTS = [
   {
-    id: 'classici', name: 'Salamini Classici', format: '85 g · 2 vaschette da 42,5 g', short: '85 g',
+    id: 'classici', orig: 'media/gamma/orig/classici.jpg',
+    name: 'Salamini Classici', format: '85 g · 2 vaschette da 42,5 g', short: '85 g',
     text: 'Il salame senza budello nella versione di sempre. Si conserva senza refrigerazione fino a +22 °C in confezione integra.',
     tags: SG, img: 'media/gamma/classici.jpg', alt: 'Quattro salamini classici, senza budello, su ardesia',
     url: 'https://www.fratelliberetta.com/en/prodotto/salamini-classici/',
   },
   {
-    id: 'piccanti', name: 'Salamini Piccanti', format: '85 g', short: '85 g',
+    id: 'piccanti', orig: 'media/gamma/orig/piccanti.jpg',
+    name: 'Salamini Piccanti', format: '85 g', short: '85 g',
     text: 'La versione piccante dei Salamini, in vaschetta da 85 g.',
     tags: [], img: 'media/gamma/piccanti.jpg', alt: 'Salamini piccanti con peperoncino',
     url: 'https://www.fratelliberetta.com/en/prodotto/salamini-piccanti/',
   },
   {
-    id: 'affumicati', name: 'Salamini Affumicati', format: '85 g', short: '85 g',
+    id: 'affumicati', orig: 'media/gamma/orig/affumicati.jpg',
+    name: 'Salamini Affumicati', format: '85 g', short: '85 g',
     text: 'Salame senza budello affumicato, pronto da mangiare, in due vaschette che si conservano fuori dal frigo.',
     tags: [], img: 'media/gamma/affumicati.jpg', alt: 'Salamini affumicati, più scuri, con un filo di fumo',
     url: 'https://www.fratelliberetta.com/wps/wcm/connect/www.fratelliberetta.com-26416/beretta_it/home/prodotti/snack/Salamini+Affumicati/Salamini+Affumicati',
@@ -68,7 +73,8 @@ export const PRODUCTS = [
     url: 'https://www.fratelliberetta.com/wps/wcm/connect/www.fratelliberetta.com-26416/beretta_it/home/prodotti/snack/Salamini+Classici+e+Crostini/Aperimix',
   },
   {
-    id: 'taralli', name: 'Salamini & Taralli', format: '60 g', short: '60 g',
+    id: 'taralli', orig: 'media/gamma/orig/taralli.jpg',
+    name: 'Salamini & Taralli', format: '60 g', short: '60 g',
     text: 'Salamini Classici (o Piccanti) con taralli croccanti. I taralli contengono frumento: questa confezione non è senza glutine.',
     tags: [], img: 'media/gamma/taralli.jpg', alt: 'Salamini accanto a taralli dorati',
     url: 'https://www.fratelliberetta.com/en/prodotto/salamini-classici-taralli/',
