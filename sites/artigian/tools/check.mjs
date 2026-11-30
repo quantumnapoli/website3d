@@ -1,5 +1,5 @@
 // Artigian — controlli di regressione sul sito servito (locale o pubblico).
-// Uso: NODE_PATH=$(npm root -g) node sites/artigian/tools/check.mjs <url-base>
+// Uso: NODE_PATH=$(npm root -g) node sites/artigian/tools/check.mjs <url-base> [sezioni, es. 1,3: 1 moduli, 2 scroll, 3 vetrina desktop, 4 vetrina mobile]
 //   1. ogni modulo JS viene caricato una volta sola e con ?v= (un'istanza doppia di common.js duplica le
 //      animazioni e lascia i titoli nascosti), e per ogni titolo [data-lines] c'è un solo ScrollTrigger;
 //   2. scorrendo tutta la homepage, a velocità diverse e su desktop/mobile, nessun titolo o blocco a rivelazione
@@ -8,12 +8,13 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const U = (process.argv[2] || 'http://127.0.0.1:8770').replace(/\/$/, '');
+const want = new Set((process.argv[3] || '1,2,3,4').split(','));
 const b = await chromium.launch();
 let bad = 0;
 const fail = (m) => { bad++; console.log('  KO ', m); };
 
 console.log('1. moduli e trigger');
-for (const path of ['/', '/vetrina/', '/catalogo/', '/prodotti/parmigiana/', '/azienda/', '/professionisti/', '/contatti/']) {
+if (want.has('1')) for (const path of ['/', '/vetrina/', '/catalogo/', '/prodotti/parmigiana/', '/azienda/', '/professionisti/', '/contatti/']) {
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await ctx.newPage(); const reqs = []; const warns = [];
   p.on('request', (r) => { if (r.url().includes('/assets/js/')) reqs.push(r.url().replace(U, '')); });
@@ -33,7 +34,7 @@ for (const path of ['/', '/vetrina/', '/catalogo/', '/prodotti/parmigiana/', '/a
 
 console.log('2. scroll completo della homepage');
 const modes = [['desktop normale', { w: 1440, h: 900 }, 300, 80], ['desktop veloce', { w: 1440, h: 900 }, 900, 30], ['desktop piccolo', { w: 1000, h: 577 }, 400, 70], ['mobile', { mobile: true }, 300, 80]];
-for (const [page, [name, vp, step, delay]] of ['/', '/vetrina/'].flatMap((pg) => modes.map((m) => [pg, m]))) {
+for (const [page, [name, vp, step, delay]] of (want.has('2') ? ['/', '/vetrina/'] : []).flatMap((pg) => modes.map((m) => [pg, m]))) {
   if (page === '/vetrina/' && !['desktop normale', 'mobile'].includes(name)) continue;
   const ctx = await b.newContext({ viewport: vp.mobile ? { width: 390, height: 844 } : { width: vp.w, height: vp.h }, isMobile: !!vp.mobile, hasTouch: !!vp.mobile });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -56,7 +57,7 @@ for (const [page, [name, vp, step, delay]] of ['/', '/vetrina/'].flatMap((pg) =>
   await ctx.close();
 }
 console.log('3. vetrina: nessun link e nessun elemento cliccabile');
-for (const [name, vp] of [['desktop', { width: 1440, height: 900 }], ['mobile', { width: 390, height: 844, isMobile: true, hasTouch: true }]]) {
+for (const [name, vp] of [['desktop', { width: 1440, height: 900 }, '3'], ['mobile', { width: 390, height: 844, isMobile: true, hasTouch: true }, '4']].filter((m) => want.has(m[2]))) {
   const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: !!vp.isMobile, hasTouch: !!vp.hasTouch });
   const p = await ctx.newPage(); const start = U + '/vetrina/';
   const opened = []; ctx.on('page', (np) => opened.push(np.url()));
