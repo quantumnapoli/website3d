@@ -14,8 +14,11 @@ const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 const span = (v, a, b) => clamp((v - a) / (b - a));
 const pad2 = (n) => String(n).padStart(2, '0');
 
-// schermo verticale: video ruotato di 90° (la ripresa è dall'alto) e regia 3D dedicata
+// schermo verticale (telefoni): niente <video>, i filmati sono sequenze di fotogrammi disegnate su canvas, con la prua
+// verso l'alto; la regia 3D ha inquadrature dedicate
 const portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
+const SEQ_MODE = portrait;
+ScrollTrigger.config({ ignoreMobileResize: true });
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 
 smoothScroll();
@@ -41,13 +44,12 @@ const video = $('.open video');
 const orbit = $('.bg-video--orbit');
 // dove sta la barca nell'ultimo fotogramma del video del drone (vista dall'alto), in frazioni del fotogramma 16:9
 // non ruotato: centro e lunghezza piattaforma→prua rispetto alla larghezza. Serve ad allineare il modello 3D al filmato.
-// Desktop: il drone scende dietro la poppa e risale con un arco fino a piombo (ponte + arco, 15 s).
-// Verticale: la clip che si raddrizza e sale (10 s), perché ruotata di 90° il tratto basso dell'arco mostrerebbe
-// l'orizzonte in piedi.
-const END_FRAME = portrait ? { cx: 0.3948, cy: 0.4991, len: 0.628 } : { cx: 0.3875, cy: 0.4866, len: 0.619 };
+// Lo stesso filmato serve desktop (video) e telefoni (fotogrammi): sul telefono la vista dall'alto è ruotata con la
+// prua in alto, le riprese oblique del drone stanno dritte in una fascia orizzontale.
+const END_FRAME = { cx: 0.3875, cy: 0.4866, len: 0.619 };
 // mappa scroll → tempo del video del drone: rallenta attorno all'inversione di marcia (5,04 s su 15,04) così il drone
 // sembra fermarsi dietro la poppa prima di risalire
-const ORBIT_MAP = portrait ? [[0, 0], [1, 1]] : [[0, 0], [0.27, 0.30], [0.43, 0.37], [1, 1]];
+const ORBIT_MAP = [[0, 0], [0.27, 0.30], [0.43, 0.37], [1, 1]];
 const orbitTime = (u) => {
   let i = 0;
   while (i < ORBIT_MAP.length - 2 && u > ORBIT_MAP[i + 1][0]) i++;
@@ -57,17 +59,114 @@ const orbitTime = (u) => {
 // istanti del video (secondi) in cui cambia lo stato della barca: murate completamente aperte / piattaforma fuori
 const WINGS_END = 3.0;
 const VIDEO_FALLBACK_DUR = 8;
+const APERTURA_DUR = 8.08;
 
+/* ------------------------------------------------------------------ sequenze di fotogrammi (telefoni) */
+// Caricamento progressivo: prima un fotogramma ogni 16, poi ogni 8, 4, 2, 1. Finché manca un fotogramma si
+// mostra il più vicino già pronto, quindi lo scroll risponde subito anche con la rete lenta.
+class Seq {
+  constructor(dir) { this.dir = dir; this.n = 0; this.ready = this.init(); }
+  async init() {
+    const meta = await fetch(`${this.dir}/seq.json`).then((r) => r.json());
+    Object.assign(this, { n: meta.count, w: meta.w, h: meta.h });
+    this.img = new Array(this.n); this.ok = new Uint8Array(this.n);
+    const seen = new Uint8Array(this.n); this.order = [];
+    [16, 8, 4, 2, 1].forEach((st) => { for (let i = 0; i < this.n; i += st) if (!seen[i]) { seen[i] = 1; this.order.push(i); } });
+    return this;
+  }
+  load() {
+    if (this.started) return this.first;
+    this.started = true;
+    let k = 0, active = 0, resolveFirst;
+    this.first = new Promise((r) => { resolveFirst = r; });
+    const next = () => {
+      while (active < 6 && k < this.order.length) {
+        const i = this.order[k++];
+        active++;
+        const im = new Image();
+        im.src = `${this.dir}/${String(i + 1).padStart(4, '0')}.webp`;
+        const done = () => { active--; next(); };
+        (im.decode ? im.decode() : new Promise((r, j) => { im.onload = r; im.onerror = j; }))
+          .then(() => { this.img[i] = im; this.ok[i] = 1; this.dirty = true; if (i === 0) resolveFirst(); })
+          .catch(() => {}).finally(done);
+      }
+    };
+    this.ready.then(next);
+    return this.first;
+  }
+  nearest(f) {
+    if (!this.n) return null;
+    const i = Math.round(clamp(f, 0, this.n - 1));
+    if (this.ok[i]) return this.img[i];
+    for (let d = 1; d < this.n; d++) {
+      if (i - d >= 0 && this.ok[i - d]) return this.img[i - d];
+      if (i + d < this.n && this.ok[i + d]) return this.img[i + d];
+    }
+    return null;
+  }
+}
+
+// Disegna un fotogramma: k = 0 vista dall'alto ruotata (prua in alto) a tutto schermo, k = 1 ripresa dritta in una
+// fascia orizzontale sopra lo stesso fotogramma molto sfocato.
+const BAND = 1.3, BAND_FOCUS = 0.43;   // zoom della fascia e posizione orizzontale della barca nel fotogramma
+function seqPainter(cv) {
+  const ctx = cv.getContext('2d');
+  const tiny = document.createElement('canvas'); tiny.width = 32; tiny.height = 18;
+  const tctx = tiny.getContext('2d');
+  let cw = 0, ch = 0, lastKey = '';
+  const fit = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = Math.round(cv.clientWidth * dpr); ch = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; lastKey = ''; }
+  };
+  fit();
+  window.addEventListener('resize', fit);
+  return (img, W, H, k) => {
+    if (!img || !cw) return;
+    const key = `${img.src}|${k.toFixed(3)}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#06101d';
+    ctx.fillRect(0, 0, cw, ch);
+    if (k > 0.001) {
+      tctx.drawImage(img, 0, 0, 32, 18);
+      const sb = Math.max(cw / 32, ch / 18);
+      ctx.globalAlpha = k;
+      ctx.drawImage(tiny, (cw - 32 * sb) / 2, (ch - 18 * sb) / 2, 32 * sb, 18 * sb);
+      ctx.fillStyle = 'rgba(4, 10, 20, .45)';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.globalAlpha = 1;
+    }
+    const s = lerp(Math.max(cw / H, ch / W), (cw * BAND) / W, k);
+    ctx.translate(cw / 2 + (0.5 - BAND_FOCUS) * W * s * k, ch / 2);
+    ctx.rotate(lerp(-Math.PI / 2, 0, k));
+    ctx.drawImage(img, (-W * s) / 2, (-H * s) / 2, W * s, H * s);
+  };
+}
+
+let openingReady = Promise.resolve();
 function setupOpening() {
-  const src = portrait ? video.dataset.srcMobile : video.dataset.src;
-  const poster = portrait ? video.dataset.posterMobile : video.dataset.poster;
-  $('.open__media').style.backgroundImage = `url(${poster})`;
-  video.poster = poster;
-  video.src = src;
-  video.load();
-  video.pause();
-  orbit.src = portrait ? orbit.dataset.srcMobile : orbit.dataset.src;
-  orbit.pause();
+  let seqA = null, seqO = null, paintSeq = null;
+  if (SEQ_MODE) {
+    // telefoni: i <video> non si caricano affatto
+    video.removeAttribute('src'); orbit.removeAttribute('src');
+    video.style.display = orbit.style.display = 'none';
+    $('.open__media').style.backgroundImage = 'none';
+    seqA = new Seq('media/seq/apertura');
+    seqO = new Seq('media/seq/orbita');
+    paintSeq = seqPainter($('.open__seq'));
+    openingReady = seqA.load();
+  } else {
+    $('.open__media').style.backgroundImage = `url(${video.dataset.poster})`;
+    video.poster = video.dataset.poster;
+    video.src = video.dataset.src;
+    video.load();
+    video.pause();
+    orbit.src = orbit.dataset.src;
+    orbit.pause();
+    openingReady = mediaReady(video);
+  }
   const scan = $('.open__scan');
 
   const titleChars = $$('.open__title [data-chars]').map(splitChars);
@@ -98,8 +197,8 @@ function setupOpening() {
   let lastSec = -1, lastState = -1, orbitAsked = false;
   const paint = () => {
     // il secondo video si scarica quando la barca ha cominciato ad aprirsi
-    if (!orbitAsked && vs.vp > 0.2) { orbitAsked = true; orbit.preload = 'auto'; orbit.load(); }
-    const dur = video.duration || VIDEO_FALLBACK_DUR;
+    if (!orbitAsked && vs.vp > 0.12) { orbitAsked = true; if (SEQ_MODE) seqO.load(); else { orbit.preload = 'auto'; orbit.load(); } }
+    const dur = SEQ_MODE ? APERTURA_DUR : video.duration || VIDEO_FALLBACK_DUR;
     const t = vs.vp * dur;
     const s = Math.round(vs.vp * 30);
     if (s !== lastSec) { lastSec = s; sec.textContent = pad2(s); }
@@ -108,7 +207,7 @@ function setupOpening() {
     bar.style.transform = `scaleX(${vs.vp.toFixed(4)})`;
   };
 
-  const dur = video.duration || VIDEO_FALLBACK_DUR;
+  const dur = SEQ_MODE ? APERTURA_DUR : video.duration || VIDEO_FALLBACK_DUR;
   const tWings = 10 + 60 * (WINGS_END / dur);
 
   const tl = gsap.timeline({
@@ -148,7 +247,21 @@ function setupOpening() {
   // un solo video decodificato alla volta: un seek per fotogramma, mai mentre sta già cercando, e solo se la sezione è a schermo
   let inView = true, orbitOn = false;
   ScrollTrigger.create({ trigger: '#apertura', start: 'top bottom', end: 'bottom top', onToggle: (s) => { inView = s.isActive; } });
-  if (!reducedMotion) {
+  if (SEQ_MODE) {
+    // telefoni: un disegno su canvas per fotogramma, solo se cambia qualcosa
+    gsap.ticker.add(() => {
+      if (!inView) return;
+      const useO = os.op > 0.0005 && seqO.n && seqO.nearest(0);
+      if (useO) {
+        const u = orbitTime(os.op);
+        const k = smooth(span(os.op, 0, 0.08)) * (1 - smooth(span(os.op, 0.9, 0.99)));
+        paintSeq(seqO.nearest(u * (seqO.n - 1)), seqO.w, seqO.h, k);
+      } else if (seqA.n) {
+        paintSeq(seqA.nearest(vs.vp * (seqA.n - 1)), seqA.w, seqA.h, 0);
+      }
+    });
+    if (!seqA.started) seqA.load();
+  } else if (!reducedMotion) {
     gsap.ticker.add(() => {
       if (!inView) return;
       const useOrbit = os.op > 0.0005 && orbit.readyState >= 2;
@@ -184,10 +297,10 @@ function alignShot(fovDeg) {
   const W = window.innerWidth, H = window.innerHeight;
   const vw = portrait ? 720 : 1280, vh = portrait ? 1280 : 720;
   const sc = Math.max(W / vw, H / vh);
-  const px = portrait ? 0.5 : 0, py = 0.5;                 // object-position del video
+  const px = portrait ? 0.5 : 0, py = 0.5;                 // allineamento del fotogramma (video a sinistra, canvas al centro)
   const offX = (W - vw * sc) * px, offY = (H - vh * sc) * py;
-  // posizione della barca nel fotogramma (verticale: il filmato è ruotato di 90° in senso orario)
-  const u = portrait ? 1 - END_FRAME.cy : END_FRAME.cx, v = portrait ? END_FRAME.cx : END_FRAME.cy;
+  // posizione della barca nel fotogramma (verticale: ruotato di 90° in senso antiorario, prua in alto)
+  const u = portrait ? END_FRAME.cy : END_FRAME.cx, v = portrait ? 1 - END_FRAME.cx : END_FRAME.cy;
   const lenPx = END_FRAME.len * (portrait ? vh : vw) * sc;
   const mpp = BOAT_LEN_M / lenPx;
   const r = (H * mpp) / (2 * Math.tan(THREE.MathUtils.degToRad(fovDeg / 2)));
@@ -198,12 +311,12 @@ function alignShot(fovDeg) {
 function keyframes() {
   const al = alignShot(portrait ? 44 : 35);
   const k = portrait ? [
-    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: -90, ph: 89.7, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
+    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: 90, ph: 89.7, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
     [0.05, {}],
-    [0.13, { gather: 1, th: -90, ph: 86, r: al.r * 1.04, ox: al.ox * 0.5, oy: al.oy * 0.5 }],
+    [0.13, { gather: 1, th: 90, ph: 86, r: al.r * 1.04, ox: al.ox * 0.5, oy: al.oy * 0.5 }],
     [0.22, { open: 0, plat: 0, ghost: 1, ox: 0, oy: 0.03, t: [0, 0, 0], r: 41 }],
     [0.25, {}],
-    [0.30, { t: [-1.2, 0.6, 0], r: 40, th: 3, ph: 56, ox: 0, oy: 0.08 }],
+    [0.30, { t: [-1.2, 0.6, 0], r: 54, th: 3, ph: 56, ox: 0, oy: 0.08 }],
     [0.36, { t: [-2.4, 0.8, 0], r: 30, th: 96, ph: 40, oy: 0.12 }],
     [0.40, {}],
     [0.52, { open: 1, th: 104, ph: 34, r: 29 }],
@@ -629,7 +742,7 @@ function buildScene(shape, tex) {
   stage.onResize(() => { kfs = keyframes(); });
   const shot = sampleShot(kfs, 0, {});
   const FIN = portrait
-    ? { tx: 0, ty: 0, tz: 0, r: 49, th: 0, ph: 86, ox: 0, oy: 0.29, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 }
+    ? { tx: 0, ty: 0, tz: 0, r: 60, th: 0, ph: 86, ox: 0.04, oy: 0.33, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 }
     : { tx: 0, ty: 0, tz: 0, r: 36, th: 0, ph: 86, ox: 0.2, oy: 0.26, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 };
   const mech = scrollProgress('#meccanismo', { start: 'top top', end: 'bottom bottom', scrub: 0.9 });
   const fin = scrollProgress('#finale', { start: 'top bottom', end: 'bottom bottom', scrub: 0.9 });
@@ -888,7 +1001,7 @@ autoReveal();
 setupMechCopy();
 setupSections();
 
-const waits = [mediaReady(video)];
+const waits = [openingReady];
 if (webglAvailable()) {
   const assets = Promise.all([
     fetch('media/r4/model.json').then((r) => r.json()),
