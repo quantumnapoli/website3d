@@ -115,6 +115,7 @@ Esc, frecce, focus intrappolato). CTA "Prenota in boutique" fissa in alto. Tutte
 ## Stato e note
 
 - Stato: **sviluppato, test locali OK** (`test-sites` PASS desktop e mobile, zero errori in console, zero 404).
+- URL: https://chronos-immersive-concept.netlify.app
 - Verificato con Playwright: scrub del video avanti/indietro, menu radiale (focus, Esc, link), dialog (focus su "Ho capito",
   Esc, focus restituito), `prefers-reduced-motion` (niente pin/scrub, `hero-end.jpg` con testo, 3D statico a orologio chiuso,
   complicazioni in griglia), senza WebGL (`--disable-3d-apis`: immagine `key-end` al posto della scena, nessun errore).
