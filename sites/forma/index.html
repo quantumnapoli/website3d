@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FORMA — Space Becomes Art</title>
+  <meta name="description" content="FORMA, arredamento e design: una stanza bianca e vuota che, scorrendo, diventa un interno caldo di travertino, rovere, bouclé, bronzo e vetro. Concept creativo dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F5F1EA">
+  <meta property="og:title" content="FORMA — Space Becomes Art">
+  <meta property="og:description" content="Una stanza bianca che diventa un interno: concept immersivo per un brand immaginario di arredamento.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23F5F1EA'/><path d='M18 54V30a14 14 0 0 1 28 0v24z' fill='%23C4623F'/><path d='M14 54h36' stroke='%2324201C' stroke-width='3'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <div class="loader__arch"><i></i></div>
+      <span class="loader__word">FORMA</span>
+      <span class="loader__pct"><span class="loader__num">0</span>%</span>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <a class="skip" href="#vuoto">Salta l'introduzione</a>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="FORMA, torna all'inizio">FORMA</a>
+    <nav class="nav__dots" aria-label="Sezioni del sito">
+      <a href="#hero" class="ndot is-active" data-mat="marmo" aria-current="true"><span class="ndot__sw"></span><span class="ndot__label">Spazio</span></a>
+      <a href="#materia" class="ndot" data-mat="legno"><span class="ndot__sw"></span><span class="ndot__label">Materia</span></a>
+      <a href="#collezione" class="ndot" data-mat="tessuto"><span class="ndot__sw"></span><span class="ndot__label">Collezione</span></a>
+      <a href="#configuratore" class="ndot" data-mat="metallo"><span class="ndot__sw"></span><span class="ndot__label">Configura</span></a>
+      <a href="#finale" class="ndot" data-mat="vetro"><span class="ndot__sw"></span><span class="ndot__label">Showroom</span></a>
+    </nav>
+    <button class="btn btn--nav magnetic" type="button" data-cta="Prenota una consulenza in showroom"><span class="hide-sm">Prenota una&nbsp;</span>consulenza</button>
+    <div class="nav__progress" aria-hidden="true"><i></i></div>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: video MAGI-2 in scrub dentro una maschera ad arco -->
+    <section class="hero" id="hero" aria-label="Spazio">
+      <div class="hero__stage">
+        <div class="hero__media">
+          <div class="hero__plate">
+            <video id="heroVideo" class="bg-video" muted playsinline preload="auto" aria-hidden="true"></video>
+            <img class="hero__still" src="media/hero-end.jpg" alt="Interno caldo con poltrona in bouclé caramello, tavolo basso in travertino, lampada in bronzo e nicchia in terracotta" decoding="async">
+            <div class="hero__veil"></div>
+            <div class="hero__labels" aria-hidden="true">
+              <span class="vlabel" data-k="travertino"><i></i><b>Travertino</b></span>
+              <span class="vlabel" data-k="rovere"><i></i><b>Rovere</b></span>
+              <span class="vlabel" data-k="bronzo"><i></i><b>Bronzo</b></span>
+              <span class="vlabel" data-k="boucle"><i></i><b>Bouclé</b></span>
+              <span class="vlabel" data-k="vetro"><i></i><b>Vetro fumé</b></span>
+              <span class="vlabel" data-k="terracotta"><i></i><b>Terracotta</b></span>
+            </div>
+          </div>
+        </div>
+        <script>
+          (function () {
+            var v = document.getElementById('heroVideo');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('rm'); return; }
+            var m = window.innerWidth / window.innerHeight < 1;
+            v.poster = m ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
+            v.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+            v.dataset.mobile = m ? '1' : '0';
+          })();
+        </script>
+
+        <div class="hero__copy">
+          <div class="phase phase--1">
+            <p class="kicker">Arredamento e design · concept</p>
+            <h1 class="wordmark"><span class="sr-only">FORMA — Space Becomes Art</span><span class="wordmark__txt" aria-hidden="true">FORMA</span></h1>
+            <p class="payoff" aria-hidden="true">Space Becomes Art</p>
+          </div>
+          <div class="phase phase--2">
+            <p class="eyebrow">I · Emergere</p>
+            <h2 class="phase__title">Dal pavimento<br>sale la forma.</h2>
+            <p class="phase__text">Cubo, cilindro, sfera. Poi la superficie cambia: pietra, legno, lana, bronzo, vetro.</p>
+          </div>
+          <div class="phase phase--3">
+            <p class="eyebrow">II · Modellare</p>
+            <h2 class="phase__title">La materia<br><em>si fa arredo.</em></h2>
+            <p class="phase__text">Una poltrona in bouclé, un tavolo di travertino, una luce di bronzo e vetro.</p>
+          </div>
+          <div class="phase phase--4">
+            <p class="eyebrow">III · Abitare</p>
+            <h2 class="phase__title phase__title--it"><em>Space becomes art.</em></h2>
+            <p class="phase__text">Lo spazio si compie intorno a te: caldo, misurato, silenzioso.</p>
+          </div>
+        </div>
+
+        <div class="hero__bottom">
+          <p class="hero__lede">Una stanza bianca, ancora vuota. <em>Scorri:</em> lo spazio prende forma.</p>
+          <div class="hero__scroll" aria-hidden="true"><span>Scorri</span><i></i></div>
+        </div>
+        <div class="hero__time" aria-hidden="true">
+          <span class="hero__tc">00.0</span><span class="hero__tc-tot">/ 12.2 s</span>
+          <span class="hero__bar"><i></i></span>
+        </div>
+        <p class="hero__plaque" aria-hidden="true"><b>Stanza n.1</b> <em>dodici secondi, un solo piano sequenza</em><span>FORMA · concept 2026</span></p>
+      </div>
+    </section>
+
+    <!-- 2. VUOTO: manifesto con reveal sfalsato delle parole (005) -->
+    <section class="vuoto" id="vuoto" aria-label="Il vuoto">
+      <div class="vuoto__pin">
+        <div class="vuoto__grid">
+          <p class="eyebrow vuoto__eyebrow">Il vuoto</p>
+          <p class="vuoto__text" id="vuotoText">Prima della forma c'è il <em>vuoto.</em> Una stanza bianca, la luce del pomeriggio, nient'altro. Non riempiamo gli spazi: <em>li ascoltiamo.</em> Ogni pezzo nasce da una materia e da una domanda: dove cade la luce, dove si posa il corpo.</p>
+          <figure class="vuoto__fig">
+            <div class="arch vuoto__arch"><img src="media/key-start-sm.webp" alt="Stanza bianca vuota con un arco aperto sul giardino e tre forme geometriche bianche sul pavimento" loading="lazy" decoding="async" data-depth="0.5"></div>
+            <figcaption><b>Fig. 02</b> La stanza prima della materia</figcaption>
+          </figure>
+          <span class="float-sw" data-mat="marmo" data-depth="1.6"></span>
+          <span class="float-sw float-sw--b" data-mat="tessuto" data-depth="2.4"></span>
+          <span class="float-sw float-sw--c" data-mat="metallo" data-depth="1.1"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MATERIA: stanza bianca Three.js, le primitive diventano arredi (pin 350vh) -->
+    <section class="materia" id="materia" aria-label="La materia">
+      <div class="materia__head">
+        <p class="eyebrow">La materia</p>
+        <h2 class="materia__title">Cinque materie,<br><em>un'unica stanza.</em></h2>
+        <p class="materia__hint">Le forme bianche cambiano pelle, poi cambiano funzione.</p>
+      </div>
+      <ol class="materia__chapters">
+        <li class="mchap"><span class="mchap__num">01 / 05</span><h3>Marmo</h3><p class="mchap__it">travertino a poro aperto</p><p>Il cilindro si vena di pietra e si allarga: diventa Soglia, un tavolo basso che pesa come un'architettura.</p></li>
+        <li class="mchap"><span class="mchap__num">02 / 05</span><h3>Legno</h3><p class="mchap__it">rovere massello</p><p>Il cubo si apre in fianchi e traverse. Il legno disegna la struttura, morbido ai bordi, caldo alla mano.</p></li>
+        <li class="mchap"><span class="mchap__num">03 / 05</span><h3>Tessuto</h3><p class="mchap__it">bouclé caramello</p><p>La lana si gonfia sulla struttura: seduta, schienale, braccioli. Nido è pronta ad accogliere.</p></li>
+        <li class="mchap"><span class="mchap__num">04 / 05</span><h3>Metallo</h3><p class="mchap__it">bronzo spazzolato</p><p>Un filo di metallo sale dal pavimento e si piega verso la luce: è lo stelo di Meridiana.</p></li>
+        <li class="mchap"><span class="mchap__num">05 / 05</span><h3>Vetro</h3><p class="mchap__it">vetro fumé</p><p>La sfera diventa trasparente e trattiene la luce. Il pavimento si fa rovere, la nicchia terracotta.</p></li>
+      </ol>
+      <div class="materia__cards" aria-hidden="true">
+        <div class="mcard" data-mat="marmo"><div class="mcard__in"><span class="mcard__sw"></span><span class="mcard__n">01</span><span class="mcard__name">Marmo</span></div></div>
+        <div class="mcard" data-mat="legno"><div class="mcard__in"><span class="mcard__sw"></span><span class="mcard__n">02</span><span class="mcard__name">Legno</span></div></div>
+        <div class="mcard" data-mat="tessuto"><div class="mcard__in"><span class="mcard__sw"></span><span class="mcard__n">03</span><span class="mcard__name">Tessuto</span></div></div>
+        <div class="mcard" data-mat="metallo"><div class="mcard__in"><span class="mcard__sw"></span><span class="mcard__n">04</span><span class="mcard__name">Metallo</span></div></div>
+        <div class="mcard" data-mat="vetro"><div class="mcard__in"><span class="mcard__sw"></span><span class="mcard__n">05</span><span class="mcard__name">Vetro</span></div></div>
+      </div>
+      <div class="materia__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="materia__end"><em>La stanza è compiuta.</em></p>
+      <img class="materia__fallback" src="media/key-end.webp" alt="Interno completo: poltrona in bouclé, tavolo in travertino, lampada in bronzo con globo di vetro, nicchia in terracotta" loading="lazy" decoding="async">
+    </section>
+
+    <!-- 4. CAMPIONARIO: card a ventaglio dei materiali (043) -->
+    <section class="campionario" id="campionario" aria-label="Campionario dei materiali">
+      <header class="camp__head">
+        <p class="eyebrow">Campionario</p>
+        <h2 class="camp__title">Cinque materie,<br><em>da toccare con lo sguardo.</em></h2>
+      </header>
+      <div class="fan">
+        <button class="fan__card" type="button" data-mat="marmo" data-desc="Travertino a poro aperto, levigato a mano: i pori restano visibili, la luce ci entra dentro."><span class="fan__tex"></span><span class="fan__tag"><b>Marmo</b><em>travertino</em></span></button>
+        <button class="fan__card" type="button" data-mat="legno" data-desc="Rovere massello oliato: venatura dritta, bordi arrotondati, un colore che scurisce con gli anni."><span class="fan__tex"></span><span class="fan__tag"><b>Legno</b><em>rovere</em></span></button>
+        <button class="fan__card" type="button" data-mat="tessuto" data-desc="Bouclé di lana color caramello: un tessuto ad anelli che trattiene l'ombra e invita la mano."><span class="fan__tex"></span><span class="fan__tag"><b>Tessuto</b><em>bouclé</em></span></button>
+        <button class="fan__card" type="button" data-mat="metallo" data-desc="Bronzo spazzolato a righe sottili: riflette senza abbagliare, si scalda alla luce della sera."><span class="fan__tex"></span><span class="fan__tag"><b>Metallo</b><em>bronzo</em></span></button>
+        <button class="fan__card" type="button" data-mat="vetro" data-desc="Vetro fumé soffiato: una trasparenza grigio tabacco che rende la luce più morbida."><span class="fan__tex"></span><span class="fan__tag"><b>Vetro</b><em>fumé</em></span></button>
+      </div>
+      <p class="fan__desc" aria-live="polite">Passa sopra un campione, o toccalo.</p>
+    </section>
+
+    <!-- 5. COLLEZIONE: card stack orizzontale in arco (001) -->
+    <section class="collezione" id="collezione" aria-label="Collezione">
+      <div class="coll__pin">
+        <header class="coll__head">
+          <p>Collezione <em>Prima Luce</em></p>
+          <p class="coll__mid">Quattro pezzi, una stanza</p>
+          <p class="coll__count">04 pezzi · concept</p>
+        </header>
+        <div class="coll__track">
+          <div class="coll__intro">
+            <p class="eyebrow">Collezione</p>
+            <h2>Quattro pezzi<br><em>nati dalla stanza.</em></h2>
+            <p>Ogni oggetto conserva la forma da cui è partito: il cubo, il cilindro, la sfera, la nicchia.</p>
+          </div>
+          <article class="ccard">
+            <div class="ccard__arch"><img src="media/card-nido.webp" alt="Poltrona Nido in bouclé caramello con telaio in rovere" loading="lazy" decoding="async"></div>
+            <div class="ccard__meta"><span class="ccard__n">01</span><h3>Nido</h3><p class="ccard__it">poltrona lounge</p><p>Bouclé caramello, telaio in rovere massello.</p><p class="ccard__spec">Misure di concept · 92 × 84 × 74 cm</p></div>
+          </article>
+          <article class="ccard">
+            <div class="ccard__arch"><img src="media/crop-table.webp" alt="Tavolo basso Soglia in travertino con vaso di vetro fumé e ramo d'olivo" loading="lazy" decoding="async"></div>
+            <div class="ccard__meta"><span class="ccard__n">02</span><h3>Soglia</h3><p class="ccard__it">tavolo basso monolite</p><p>Travertino a poro aperto, base arretrata.</p><p class="ccard__spec">Misure di concept · Ø 120 × 38 cm</p></div>
+          </article>
+          <article class="ccard">
+            <div class="ccard__arch"><img src="media/crop-lamp.webp" alt="Lampada da terra Meridiana in bronzo con globo di vetro accanto a una finestra ad arco" loading="lazy" decoding="async"></div>
+            <div class="ccard__meta"><span class="ccard__n">03</span><h3>Meridiana</h3><p class="ccard__it">lampada da terra</p><p>Bronzo spazzolato, globo in vetro soffiato.</p><p class="ccard__spec">Misure di concept · h 172 cm</p></div>
+          </article>
+          <article class="ccard">
+            <div class="ccard__arch"><img src="media/crop-niche.webp" alt="Vaso Anfora in terracotta dentro una nicchia ad arco color terracotta" loading="lazy" decoding="async"></div>
+            <div class="ccard__meta"><span class="ccard__n">04</span><h3>Anfora</h3><p class="ccard__it">vaso e nicchia</p><p>Terracotta grezza, intonaco a calce pigmentato.</p><p class="ccard__spec">Misure di concept · h 46 cm</p></div>
+          </article>
+          <div class="ccard ccard--cta">
+            <p class="ccard__quote"><em>Ogni pezzo nasce per una stanza precisa.</em></p>
+            <button class="btn btn--dark magnetic" type="button" data-cta="Esplora la collezione">Esplora la collezione</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CONFIGURATORE: la scena 3D cambia materiale in tempo reale -->
+    <section class="configuratore" id="configuratore" aria-label="Configuratore dei materiali">
+      <div class="cfg">
+        <div class="cfg__panel">
+          <p class="eyebrow">Configuratore</p>
+          <h2 class="cfg__title">Scegli<br><em>la materia.</em></h2>
+          <div class="cfg__tabs" role="tablist" aria-label="Pezzo da configurare">
+            <button class="cfg__tab is-on" role="tab" type="button" aria-selected="true" data-target="poltrona">Poltrona Nido</button>
+            <button class="cfg__tab" role="tab" type="button" aria-selected="false" data-target="tavolo">Tavolo Soglia</button>
+          </div>
+          <div class="cfg__sw" role="radiogroup" aria-label="Materiale">
+            <button class="sw" type="button" role="radio" aria-checked="false" data-mat="marmo"><span class="sw__c"></span><span class="sw__l">Marmo</span></button>
+            <button class="sw" type="button" role="radio" aria-checked="false" data-mat="legno"><span class="sw__c"></span><span class="sw__l">Legno</span></button>
+            <button class="sw" type="button" role="radio" aria-checked="true" data-mat="tessuto"><span class="sw__c"></span><span class="sw__l">Tessuto</span></button>
+            <button class="sw" type="button" role="radio" aria-checked="false" data-mat="metallo"><span class="sw__c"></span><span class="sw__l">Metallo</span></button>
+            <button class="sw" type="button" role="radio" aria-checked="false" data-mat="vetro"><span class="sw__c"></span><span class="sw__l">Vetro</span></button>
+          </div>
+          <p class="cfg__readout" aria-live="polite"><b>Nido</b> <em>in bouclé caramello</em></p>
+          <p class="cfg__hint"><span class="hide-touch">Trascina la stanza per girarle intorno.</span><span class="show-touch">Scorri col dito in orizzontale sulla stanza per girarle intorno.</span></p>
+        </div>
+        <div class="cfg__drag" data-cursor="Trascina" aria-hidden="true"></div>
+        <img class="cfg__fallback" src="media/card-nido.webp" alt="Poltrona Nido in bouclé caramello" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <!-- 7. FINALE: l'arco si apre sull'interno completo -->
+    <section class="finale" id="finale" aria-label="Showroom">
+      <div class="finale__arch"><img src="media/hero-end.jpg" alt="L'interno completato: poltrona, tavolo in travertino, lampada e nicchia in terracotta nella luce del pomeriggio" loading="lazy" decoding="async"></div>
+      <div class="finale__copy">
+        <p class="eyebrow">Showroom</p>
+        <h2 class="finale__title">Lo spazio è pronto.<br><em>Manca chi lo abita.</em></h2>
+        <div class="finale__ctas">
+          <button class="btn btn--big magnetic" type="button" data-cta="Prenota una consulenza in showroom">Prenota una consulenza in showroom</button>
+          <a class="btn btn--ghost" href="#top">Riguarda la stanza</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.
+  </footer>
+
+  <dialog class="modal" id="ctaDialog" aria-labelledby="modalTitle" aria-describedby="modalText">
+    <button class="modal__x" type="button" data-close aria-label="Chiudi">×</button>
+    <div class="modal__arch" aria-hidden="true"></div>
+    <p class="eyebrow">Concept</p>
+    <h2 id="modalTitle">Prenota una consulenza in showroom</h2>
+    <p id="modalText">FORMA è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+    <button class="btn btn--dark" type="button" data-close>Ho capito</button>
+  </dialog>
+</body>
+</html>

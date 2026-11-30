@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>NOIR 27 — The Birth of a Scent</title>
+  <meta name="description" content="NOIR 27, maison di profumeria immaginaria. Una goccia d'essenza sospesa nel buio diventa il flacone N°27: un concept creativo in 3D guidato dallo scroll.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050505">
+  <meta property="og:title" content="NOIR 27 — The Birth of a Scent">
+  <meta property="og:description" content="Dentro una goccia nasce il flacone N°27. Concept creativo dimostrativo.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23050505'/><path d='M32 10 C32 10 46 28 46 38 a14 14 0 0 1 -28 0 C18 28 32 10 32 10z' fill='none' stroke='%23D9B26F' stroke-width='2.4'/><line x1='32' y1='4' x2='32' y2='60' stroke='%23D9B26F' stroke-width='1'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/hero-poster.jpg">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#buio">Salta l'introduzione</a>
+
+  <!-- Loader: progresso reale (byte del video + font) -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <span class="loader__mark">N°27</span>
+      <span class="loader__axis" aria-hidden="true"><i></i></span>
+      <span class="loader__pct"><span class="loader__num">0</span>%</span>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="wash" aria-hidden="true"></div>
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <!-- Navigazione quasi invisibile -->
+  <header class="nav" id="nav">
+    <a class="nav__mark" href="#top" aria-label="NOIR 27, torna all'inizio">N<span>°</span>27</a>
+    <nav class="nav__menu" aria-label="Sezioni">
+      <a href="#flacone">Fragranza</a>
+      <span class="nav__dot" aria-hidden="true"></span>
+      <a href="#note">Note</a>
+      <span class="nav__dot" aria-hidden="true"></span>
+      <a href="#goccia">Rituale</a>
+    </nav>
+    <div class="nav__right">
+      <button class="nav__index" type="button" aria-expanded="false" aria-controls="sheet">Indice</button>
+      <button class="cta cta--ghost" type="button" data-cta data-magnetic><span>Richiedi un campione</span></button>
+    </div>
+  </header>
+
+  <div class="sheet" id="sheet" hidden>
+    <nav class="sheet__links" aria-label="Indice">
+      <a href="#flacone"><small>V</small> Fragranza</a>
+      <a href="#note"><small>IV</small> Note</a>
+      <a href="#goccia"><small>III</small> Rituale</a>
+    </nav>
+    <p class="sheet__foot">NOIR 27 · Maison immaginaria</p>
+  </div>
+
+  <main id="top">
+    <!-- 1 · HERO — video pinnato in scrub, 4 fasi -->
+    <section class="hero" id="hero" aria-label="The Birth of a Scent">
+      <div class="hero__pin pin">
+        <div class="hero__iris">
+          <div class="hero__media" data-depth="10">
+            <video class="hero__video" muted playsinline preload="auto" poster="media/hero-poster.jpg" aria-hidden="true"></video>
+            <img class="hero__still" src="media/hero-end.jpg" alt="Il flacone N°27 in vetro fumé con tappo d'ottone a pietra spaccata, emerso da uno specchio d'acqua nera" decoding="async">
+          </div>
+          <div class="hero__shade" aria-hidden="true"></div>
+          <div class="hero__specks" data-depth="26" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <span class="iris-ring" aria-hidden="true"></span>
+        <span class="axis" aria-hidden="true"></span>
+
+        <div class="hero__copy" data-depth="5">
+          <div class="phase phase--0 is-on" data-phase="0">
+            <h1 class="wordmark">
+              <span class="wordmark__a" data-letters>NOIR</span>
+              <span class="wordmark__b" data-letters>27</span>
+            </h1>
+            <p class="hero__payoff"><em>The Birth of a Scent</em></p>
+            <p class="micro hero__sub">Maison de parfum · N°27 · Concept</p>
+          </div>
+          <div class="phase phase--1" data-phase="1">
+            <p class="micro phase__num">I — Dentro la goccia</p>
+            <h2 class="phase__title" data-letters>Un universo in sospensione</h2>
+            <p class="phase__text">Petali di rosa scura, pepe rosa, fili di zafferano, schegge d'oud. Nessun rumore. Solo luce.</p>
+          </div>
+          <div class="phase phase--2" data-phase="2">
+            <p class="micro phase__num">II — La materia</p>
+            <h2 class="phase__title" data-letters>Tutto cerca una forma</h2>
+            <p class="phase__text">Gli ingredienti girano, si sciolgono, diventano una scultura liquida d'ambra e di nero.</p>
+          </div>
+          <div class="phase phase--3" data-phase="3">
+            <h2 class="phase__split"><span data-letters>Il vetro</span><span data-letters>si chiude</span></h2>
+            <p class="phase__text">Il tappo si posa. Lo specchio nero trattiene il riflesso.</p>
+          </div>
+        </div>
+
+        <div class="hero__meter" aria-hidden="true">
+          <span class="hero__phase">I / IV</span>
+          <span class="hero__track"><i></i></span>
+          <span class="hero__time">00,0 s</span>
+        </div>
+        <p class="hero__cue micro" aria-hidden="true"><span>Scorri</span><i></i></p>
+      </div>
+    </section>
+
+    <!-- 2 · NEL BUIO — particelle d'oro + paragraph highlight -->
+    <section class="buio" id="buio" aria-label="Nel buio">
+      <div class="buio__pin pin">
+        <p class="micro kicker">II — Nel buio</p>
+        <div class="buio__lines">
+          <p class="para">Ogni profumo comincia nel buio, prima ancora di avere un nome.</p>
+          <p class="para">Una goccia trattiene tutto: la rosa, il pepe, il legno, la luce.</p>
+          <p class="para">N°27 è il tempo che serve perché quella goccia diventi forma.</p>
+        </div>
+        <p class="micro buio__foot">Le particelle d'oro sono le note. Seguile.</p>
+      </div>
+    </section>
+
+    <!-- 3 · LA GOCCIA — Three.js: goccia → flacone (morph target) -->
+    <section class="goccia" id="goccia" aria-label="La goccia">
+      <div class="goccia__pin pin">
+        <p class="micro kicker">III — La goccia</p>
+        <div class="goccia__slot" data-slot="goccia" aria-hidden="true"></div>
+        <img class="fallback-img" src="media/key-end.webp" alt="Il flacone sfaccettato N°27 su una superficie nera riflettente" loading="lazy" decoding="async">
+        <div class="stages">
+          <div class="stage" data-stage="0">
+            <p class="micro stage__num">01 · Sospensione</p>
+            <h2 class="stage__name" data-letters>Sospensione</h2>
+            <p class="stage__text">Una goccia d'essenza, tenuta insieme dalla sua stessa tensione.</p>
+          </div>
+          <div class="stage" data-stage="1">
+            <p class="micro stage__num">02 · Fusione</p>
+            <h2 class="stage__name" data-letters>Fusione</h2>
+            <p class="stage__text">Rosa, pepe, zafferano e oud si sciolgono in un solo ambra.</p>
+          </div>
+          <div class="stage" data-stage="2">
+            <p class="micro stage__num">03 · Vetro</p>
+            <h2 class="stage__name" data-letters>Vetro</h2>
+            <p class="stage__text">La superficie si irrigidisce. Le facce catturano la luce, una alla volta.</p>
+          </div>
+          <div class="stage" data-stage="3">
+            <p class="micro stage__num">04 · Sigillo</p>
+            <h2 class="stage__name" data-letters>Sigillo</h2>
+            <p class="stage__text">Due frammenti d'ottone si chiudono sul collo. Il flacone è nato.</p>
+          </div>
+        </div>
+        <p class="micro goccia__hint pointer-only">Muovi il puntatore: la luce ti segue</p>
+        <div class="goccia__gauge" aria-hidden="true"><span>Goccia</span><i><b></b></i><span>Flacone</span></div>
+      </div>
+    </section>
+
+    <!-- 4 · LE NOTE — spotlight reveal su detail-1, colore per nota -->
+    <section class="note" id="note" aria-label="Le note">
+      <div class="note__pin pin">
+        <div class="note__washes" aria-hidden="true"><i class="w-testa"></i><i class="w-cuore"></i><i class="w-fondo"></i></div>
+        <p class="micro kicker">IV — Le note</p>
+        <div class="note__grid">
+          <div class="note__names" aria-live="polite">
+            <h2 class="note__name is-on" data-note="0">Testa</h2>
+            <h2 class="note__name" data-note="1">Cuore</h2>
+            <h2 class="note__name" data-note="2">Fondo</h2>
+          </div>
+          <figure class="spot" data-hover>
+            <img class="spot__base" src="media/detail-1.webp" alt="" loading="lazy" decoding="async" width="1120" height="1400">
+            <img class="spot__lit" src="media/detail-1.webp" alt="Gli ingredienti di N°27 sospesi nel buio: petali di rosa scura, pepe rosa, scorza di bergamotto, zafferano, oud e una goccia d'ambra" loading="lazy" decoding="async" width="1120" height="1400">
+            <span class="spot__ring" aria-hidden="true"></span>
+          </figure>
+          <div class="note__details">
+            <div class="note__detail is-on" data-note="0">
+              <p class="micro">Pepe rosa · Scorza di bergamotto</p>
+              <p class="note__text">Il primo respiro. Pungente, luminoso, breve.</p>
+            </div>
+            <div class="note__detail" data-note="1">
+              <p class="micro">Rosa scura · Zafferano</p>
+              <p class="note__text">Il centro caldo. Petali di velluto, un filo di spezia.</p>
+            </div>
+            <div class="note__detail" data-note="2">
+              <p class="micro">Oud · Ambra</p>
+              <p class="note__text">Ciò che resta sulla pelle, quando tutto il resto è andato.</p>
+            </div>
+          </div>
+        </div>
+        <div class="note__foot">
+          <ol class="note__steps" aria-hidden="true"><li class="is-on">Testa</li><li>Cuore</li><li>Fondo</li></ol>
+          <p class="micro note__hint"><span class="pointer-only">Muovi la luce sulle materie</span><span class="touch-only">Scorri: la luce cerca le materie</span></p>
+          <button class="cta cta--line" type="button" data-cta data-magnetic><span>Scopri le note</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · IL FLACONE — 3D ruotabile + scheda di fantasia -->
+    <section class="flacone" id="flacone" aria-label="Il flacone">
+      <header class="flacone__head">
+        <p class="micro kicker">V — Il flacone</p>
+        <h2 class="flacone__title" data-split="words">Ventisette facce di vetro fumé.</h2>
+      </header>
+      <div class="viewer">
+        <dl class="specs specs--l">
+          <div><dt class="micro">Vetro</dt><dd>Nero fumé, sfaccettato come una pietra grezza.</dd></div>
+          <div><dt class="micro">Essenza</dt><dd>Extrait de parfum. Ambra profonda, quasi bruna.</dd></div>
+        </dl>
+        <div class="viewer__stage" data-hover="drag">
+          <div class="viewer__slot" data-slot="flacone" aria-hidden="true"></div>
+          <img class="fallback-img" src="media/detail-2.webp" alt="Il flacone N°27: vetro fumé sfaccettato e tappo d'ottone spazzolato a forma di pietra spaccata" loading="lazy" decoding="async">
+          <div class="hotspots" role="group" aria-label="Dettagli del flacone">
+            <button class="hot" type="button" data-hot="0" aria-describedby="hot-cap"><span class="sr-only">Il tappo</span></button>
+            <button class="hot" type="button" data-hot="1" aria-describedby="hot-cap"><span class="sr-only">Il vetro</span></button>
+            <button class="hot" type="button" data-hot="2" aria-describedby="hot-cap"><span class="sr-only">L'essenza</span></button>
+          </div>
+          <p class="viewer__cap" id="hot-cap" aria-live="polite"><span class="micro">Tocca un punto d'oro</span></p>
+          <p class="micro viewer__hint"><span class="pointer-only">Trascina per ruotare</span><span class="touch-only">Scorri di lato sul flacone per ruotarlo</span></p>
+        </div>
+        <dl class="specs specs--r">
+          <div><dt class="micro">Tappo</dt><dd>Ottone spazzolato. Due frammenti che non combaciano mai del tutto.</dd></div>
+          <div><dt class="micro">Formato</dt><dd>50 ml. Edizione numerata 27.</dd></div>
+        </dl>
+      </div>
+      <p class="micro flacone__note">Scheda di fantasia: prodotto e dati sono parte del concept.</p>
+      <div class="mirror">
+        <figure class="mirror__fig" data-tilt>
+          <img src="media/detail-2.webp" alt="Dettaglio del tappo in ottone spazzolato a pietra spaccata sopra il collo dorato del flacone" loading="lazy" decoding="async" width="1120" height="1400">
+        </figure>
+        <div class="mirror__copy">
+          <p class="micro">Il riflesso</p>
+          <p class="mirror__text" data-reveal>Lo abbiamo immaginato pesante in mano e leggero sulla pelle. Un oggetto da posare al buio, che si accende solo quando lo guardi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · FINALE -->
+    <section class="finale" id="finale" aria-label="Finale">
+      <div class="finale__media">
+        <img src="media/hero-end.jpg" alt="Il flacone N°27 che emerge dallo specchio nero" loading="lazy" decoding="async">
+      </div>
+      <span class="finale__horizon" aria-hidden="true"></span>
+      <div class="finale__copy">
+        <p class="micro kicker">VI — N°27</p>
+        <h2 class="finale__title"><span class="fl" data-split="words">Nasce nel buio.</span><span class="fl" data-split="words">Resta sulla pelle.</span></h2>
+        <div class="finale__ctas">
+          <button class="cta cta--solid" type="button" data-cta data-magnetic><span>Scopri la fragranza</span></button>
+          <button class="cta cta--line" type="button" data-cta data-magnetic><span>Richiedi un campione</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.
+  </footer>
+
+  <dialog class="concept" id="concept" aria-labelledby="concept-title" aria-describedby="concept-text">
+    <p class="micro">N°27 · Concept</p>
+    <h2 id="concept-title">Un profumo che non esiste.</h2>
+    <p id="concept-text">NOIR 27 è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+    <button class="cta cta--solid" type="button" data-close><span>Chiudi</span></button>
+  </dialog>
+</body>
+</html>

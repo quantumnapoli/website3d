@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHRONOS — Inside Time</title>
+  <meta name="description" content="CHRONOS, manifattura orologiera immaginaria: entra nel calibro scheletrato C-01 e guardalo assemblarsi, ruota dopo ruota. Concept creativo dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="CHRONOS — Inside Time">
+  <meta property="og:description" content="Dentro il tempo: un ingranaggio, cento ingranaggi, un orologio. Concept creativo dimostrativo.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23000'/><circle cx='32' cy='32' r='24' fill='none' stroke='%23CBB28A' stroke-width='3'/><path d='M32 32V14M32 32l10 6' stroke='%23EFE9DE' stroke-width='3' stroke-linecap='round'/><circle cx='32' cy='32' r='3.5' fill='%239B111E'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600&family=Bellefair&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- Loader: 60 tacche che si accendono con il caricamento reale (font + video) -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <svg class="loader__dial" viewBox="-110 -110 220 220" aria-hidden="true"><g class="js-loader-ticks"></g></svg>
+      <p class="loader__num"><span class="js-loader-num">00</span><small>%</small></p>
+      <p class="loader__label">Carica del movimento</p>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="cursor-ring" aria-hidden="true"><svg viewBox="-20 -20 40 40"><circle r="17"/><g class="js-cursor-ticks"></g></svg><span class="cursor-ring__label"></span></div>
+
+  <header class="top">
+    <a class="brand" href="#top" aria-label="CHRONOS, torna all'inizio">CHRONOS</a>
+    <p class="top__time" aria-hidden="true"><span class="js-clock">00:00:00</span><span class="top__sep"></span>Ora locale</p>
+    <button class="btn btn--line magnetic js-cta" type="button" data-cta="boutique"><span>Prenota in boutique</span></button>
+  </header>
+
+  <!-- Navigazione a quadrante: ore = pagina, minuti = sezione, secondi = tempo reale -->
+  <nav class="dial" aria-label="Navigazione principale">
+    <div class="radial" id="radial" hidden>
+      <svg class="radial__rings" aria-hidden="true"><g class="js-radial-rings"></g><line class="radial__hand js-radial-hand" x1="0" y1="0" x2="0" y2="0"/></svg>
+      <ul class="radial__list">
+        <li><a href="#hero" data-n="I"><em>I</em><span>Ingranaggio</span></a></li>
+        <li><a href="#secondo" data-n="II"><em>II</em><span>Un secondo</span></a></li>
+        <li><a href="#movimento" data-n="III"><em>III</em><span>Il movimento</span></a></li>
+        <li><a href="#complicazioni" data-n="IV"><em>IV</em><span>Complicazioni</span></a></li>
+        <li><a href="#anatomia" data-n="V"><em>V</em><span>Anatomia</span></a></li>
+        <li><a href="#boutique" data-n="VI"><em>VI</em><span>Boutique</span></a></li>
+      </ul>
+    </div>
+    <button class="dial__btn" type="button" aria-expanded="false" aria-controls="radial" aria-label="Apri il menu a quadrante">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="dial__face" cx="50" cy="50" r="48"/>
+        <g class="js-dial-ticks"></g>
+        <text class="dial__num js-dial-num" x="50" y="72">I</text>
+        <line class="dial__h js-dial-h" x1="50" y1="50" x2="50" y2="27"/>
+        <line class="dial__m js-dial-m" x1="50" y1="50" x2="50" y2="13"/>
+        <line class="dial__s js-dial-s" x1="50" y1="60" x2="50" y2="9"/>
+        <circle class="dial__pin" cx="50" cy="50" r="3"/>
+      </svg>
+    </button>
+  </nav>
+
+  <main id="top">
+    <!-- 1. HERO: video MAGI-2 in scrub bidirezionale (pin 450vh), chiusura a iride -->
+    <section class="hero" id="hero" aria-label="Inside Time">
+      <div class="hero__stage">
+        <div class="hero__media" data-depth="-0.35">
+          <video class="hero__video" muted playsinline preload="auto" aria-hidden="true"></video>
+          <img class="hero__still" src="media/hero-end.jpg" alt="Orologio CHRONOS C-01 in oro champagne con quadrante scheletrato, sospeso nel nero" decoding="async">
+        </div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <svg class="hero__ring" viewBox="-500 -500 1000 1000" aria-hidden="true" data-depth="0.6"><g class="js-hero-ticks"></g></svg>
+
+        <div class="hero__copy" data-depth="1.1">
+          <div class="phase phase--0" data-phase="0">
+            <h1 class="wordmark js-wordmark" aria-label="CHRONOS">CHRONOS</h1>
+            <p class="hero__sub">Inside Time</p>
+            <p class="eyebrow hero__kicker">Manifattura CHRONOS · Calibro C-01</p>
+          </div>
+          <div class="phase phase--1" data-phase="1">
+            <p class="eyebrow"><span class="roman">I</span> Ingresso</p>
+            <h2 class="phase__title">Entriamo nel meccanismo.</h2>
+            <p class="phase__text">Una ruota, poi dieci, poi cento. Ogni dente aspetta il suo compagno.</p>
+          </div>
+          <div class="phase phase--2" data-phase="2">
+            <p class="eyebrow"><span class="roman">II</span> Assemblaggio</p>
+            <h2 class="phase__title">Centinaia di parti. Un solo battito.</h2>
+            <p class="phase__text">Ponti, rubini e viti trovano il loro posto. Nessuno arriva prima del suo turno.</p>
+          </div>
+          <div class="phase phase--3" data-phase="3">
+            <p class="eyebrow"><span class="roman">III</span> Rivelazione</p>
+            <h2 class="phase__title">La cassa si chiude. Il tempo resta dentro.</h2>
+            <p class="phase__text">C-01: oro champagne, quadrante scheletrato, vetro zaffiro.</p>
+          </div>
+        </div>
+
+        <div class="hud" aria-hidden="true">
+          <div class="hud__time"><span class="hud__label">Tempo interno</span><span class="hud__tc js-tc">T+ 00.00 s</span></div>
+          <div class="hud__ruler"><i class="js-ruler"></i><b></b></div>
+          <ol class="hud__phases"><li class="is-on">I</li><li>II</li><li>III</li><li>IV</li></ol>
+        </div>
+        <p class="hero__cue js-cue" aria-hidden="true">Scorri: il tempo va avanti. Torna su: si riavvolge.</p>
+      </div>
+    </section>
+
+    <!-- 2. UN SECONDO: polvere d'oro (Three.js) e testo a tacche -->
+    <section class="second" id="secondo" aria-labelledby="second-title">
+      <div class="second__sticky">
+        <p class="second__ghost" aria-hidden="true" data-depth="-0.5">1″</p>
+        <svg class="second__dial" viewBox="-220 -220 440 440" aria-hidden="true" data-depth="0.35">
+          <g class="js-second-ticks"></g>
+          <line class="second__hand js-second-hand" x1="0" y1="26" x2="0" y2="-196"/>
+          <circle class="second__pin" r="5"/>
+        </svg>
+        <div class="second__copy" data-depth="0.8">
+          <p class="eyebrow">Un secondo</p>
+          <h2 class="drop" id="second-title" data-drop>Otto battiti.</h2>
+          <p class="second__text js-ticktext">Dentro C-01 il bilanciere oscilla otto volte ogni secondo. Ogni battito libera un dente. Ogni dente sposta il tempo di un passo.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. IL MOVIMENTO: treno di ingranaggi procedurali Three.js (pin 300vh) -->
+    <section class="movement" id="movimento" aria-labelledby="movement-title">
+      <div class="movement__fallback" aria-hidden="true"><img src="media/key-end.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="movement__ui">
+        <header class="movement__head">
+          <p class="eyebrow">Il movimento · Calibro C-01</p>
+          <h2 class="movement__title" id="movement-title">Dentro il tempo</h2>
+        </header>
+        <div class="mphases">
+          <article class="mphase">
+            <p class="mphase__n">01 / 04</p>
+            <h3>Una ruota sola</h3>
+            <p>Settantadue denti nel buio. Tutto comincia da qui, e da qui riparte ogni secondo.</p>
+          </article>
+          <article class="mphase">
+            <p class="mphase__n">02 / 04</p>
+            <h3>Il treno del tempo</h3>
+            <p>Le ruote si cercano e si incastrano. Ognuna passa il movimento alla successiva, più veloce.</p>
+          </article>
+          <article class="mphase">
+            <p class="mphase__n">03 / 04</p>
+            <h3>Lo scappamento</h3>
+            <p>Il bilanciere apre e chiude il passo, un dente alla volta. Quel rumore che senti è il tic-tac.</p>
+          </article>
+          <article class="mphase">
+            <p class="mphase__n">04 / 04</p>
+            <h3>La cassa si chiude</h3>
+            <p>Oro champagne intorno, zaffiro sopra. Le lancette segnano la tua ora, adesso.</p>
+            <button class="btn btn--line magnetic js-cta" type="button" data-cta="calibro"><span>Scopri il calibro</span></button>
+          </article>
+        </div>
+        <div class="crown-ctl">
+          <button class="crown js-crown" type="button" aria-label="Carica il movimento: trascina la corona o premi Invio">
+            <svg viewBox="-40 -40 80 80" aria-hidden="true">
+              <circle class="crown__reserve-bg" r="34"/>
+              <circle class="crown__reserve js-reserve" r="34"/>
+              <g class="crown__knurl js-knurl"></g>
+            </svg>
+          </button>
+          <p class="crown-ctl__label">Trascina la corona<br><span>per caricare</span></p>
+        </div>
+        <svg class="mmeter" viewBox="-50 -50 100 100" aria-hidden="true">
+          <circle class="mmeter__bg" r="44"/>
+          <circle class="mmeter__fg js-mmeter" r="44"/>
+          <text class="mmeter__t js-mmeter-t" y="6">01</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4. COMPLICAZIONI: lenti su un cerchio che ruota con lo scroll (effetto 007) -->
+    <section class="compl" id="complicazioni" aria-labelledby="compl-title">
+      <div class="compl__inner">
+        <header class="compl__head">
+          <p class="eyebrow">Complicazioni · C-01</p>
+          <h2 class="drop" id="compl-title" data-drop-pin>Quattro meraviglie, un respiro.</h2>
+        </header>
+        <div class="compl__wheel js-wheel">
+          <svg class="compl__ticks" viewBox="0 0 1000 1000" aria-hidden="true">
+            <circle class="t-minor" cx="500" cy="500" r="496"/>
+            <circle class="t-major" cx="500" cy="500" r="494"/>
+          </svg>
+          <div class="spoke" style="--i:0"><figure class="loupe"><img src="media/cx-1.webp" alt="Bilanciere con rubino al centro, visto da vicino" loading="lazy" decoding="async" width="640" height="640"></figure></div>
+          <div class="spoke" style="--i:1"><figure class="loupe"><img src="media/cx-2.webp" alt="Spirale del bilanciere a cerchi concentrici" loading="lazy" decoding="async" width="640" height="640"></figure></div>
+          <div class="spoke" style="--i:2"><figure class="loupe"><img src="media/cx-3.webp" alt="Rubino incastonato in un ponte d'oro" loading="lazy" decoding="async" width="640" height="640"></figure></div>
+          <div class="spoke" style="--i:3"><figure class="loupe"><img src="media/cx-4.webp" alt="Mozzo delle lancette scheletrate" loading="lazy" decoding="async" width="640" height="640"></figure></div>
+        </div>
+        <ol class="compl__info" aria-live="polite">
+          <li class="is-active"><span class="roman">I</span><h3>Bilanciere volante</h3><p>Senza ponte sopra: lo vedi respirare a 4 Hz, otto alternanze al secondo.</p></li>
+          <li><span class="roman">II</span><h3>Spirale a vista</h3><p>Sottile come un capello, si arrotola e si distende. È lei a dare il passo.</p></li>
+          <li><span class="roman">III</span><h3>Trentuno rubini</h3><p>Dove due metalli si toccherebbero, c'è una pietra rossa. L'attrito resta fuori.</p></li>
+          <li><span class="roman">IV</span><h3>Lancette scheletrate</h3><p>Due fili d'oro che non coprono nulla. Leggi l'ora e il meccanismo insieme.</p></li>
+        </ol>
+        <p class="compl__count" aria-hidden="true"><span class="js-ccount">I</span> / IV</p>
+        <p class="compl__note">Specifiche di concept: il calibro C-01 non esiste.</p>
+      </div>
+    </section>
+
+    <!-- 5. ANATOMIA: spotlight reveal (effetto 044) con hotspot, variante touch -->
+    <section class="anat" id="anatomia" aria-labelledby="anat-title">
+      <div class="anat__grid">
+        <div class="anat__sheet">
+          <p class="eyebrow">Anatomia · scheda calibro</p>
+          <h2 class="drop" id="anat-title" data-drop>Guardalo da vicino.</h2>
+          <p class="anat__lead">Porta la luce sull'orologio. Tocca un punto per leggerlo.</p>
+          <dl class="spec">
+            <div><dt>Calibro</dt><dd>C-01, carica manuale</dd></div>
+            <div><dt>Frequenza</dt><dd>4 Hz · 28.800 alternanze/ora</dd></div>
+            <div><dt>Riserva di marcia</dt><dd>72 ore</dd></div>
+            <div><dt>Rubini</dt><dd>31</dd></div>
+            <div><dt>Cassa</dt><dd>Ø 41 mm, oro champagne</dd></div>
+            <div><dt>Vetro</dt><dd>Zaffiro bombato</dd></div>
+            <div><dt>Cinturino</dt><dd>Pelle nera, stampa alligatore</dd></div>
+          </dl>
+          <p class="note">Dati di concept: CHRONOS e il calibro C-01 sono di fantasia.</p>
+        </div>
+        <div class="anat__stage js-spot" data-cursor="Luce">
+          <img class="anat__base" src="media/detail-2.webp" alt="Orologio CHRONOS C-01 adagiato su una roccia scura, cassa in oro e cinturino nero" loading="lazy" decoding="async" width="1120" height="1400">
+          <img class="anat__lit" src="media/detail-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1120" height="1400">
+          <div class="anat__halo" aria-hidden="true"></div>
+          <button class="hotspot" type="button" style="--x:85.5%;--y:49%" data-title="Corona" data-text="Scanalata per la presa. Un giro completo carica circa sei ore di marcia."><span class="sr-only">Corona</span></button>
+          <button class="hotspot" type="button" style="--x:35%;--y:32%" data-title="Vetro zaffiro" data-text="Bombato, trattato antiriflesso su due lati. Il meccanismo resta in primo piano."><span class="sr-only">Vetro zaffiro</span></button>
+          <button class="hotspot" type="button" style="--x:48%;--y:48.5%" data-title="Bilanciere" data-text="Il cuore che batte. Il rubino al centro regge l'asse senza attrito."><span class="sr-only">Bilanciere</span></button>
+          <button class="hotspot" type="button" style="--x:59%;--y:66%" data-title="Cassa" data-text="Oro champagne lucidato e satinato. Anse sottili, pensate per il polso."><span class="sr-only">Cassa</span></button>
+          <button class="hotspot" type="button" style="--x:34%;--y:84%" data-title="Cinturino" data-text="Pelle nera stampa alligatore, cucitura in tinta. Fibbia ad ardiglione in oro."><span class="sr-only">Cinturino</span></button>
+          <div class="anat__card" aria-live="polite"><p class="anat__card-k">Punto <span class="js-spot-n">—</span></p><h3 class="js-spot-t">Muovi la luce</h3><p class="js-spot-d">Il riflettore segue il puntatore. Su touch, tocca l'immagine o un punto.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINALE: boutique -->
+    <section class="finale" id="boutique" aria-labelledby="finale-title">
+      <div class="finale__media js-finale-media" data-depth="-0.4"><img src="media/hero-end.jpg" alt="L'orologio CHRONOS C-01 completo, sospeso nel nero con alcune viti che fluttuano" loading="lazy" decoding="async" width="1280" height="720"></div>
+      <svg class="finale__rings" viewBox="-500 -500 1000 1000" aria-hidden="true" data-depth="0.4"><g class="js-finale-rings"></g></svg>
+      <div class="finale__copy" data-depth="0.9">
+        <p class="eyebrow">Boutique CHRONOS</p>
+        <h2 class="drop finale__title" id="finale-title" data-drop>Il tempo, su appuntamento.</h2>
+        <p class="finale__text">Un'ora con il C-01 al polso, la cassa aperta sul banco, nessuna fretta. Ti aspettiamo.</p>
+        <div class="finale__ctas">
+          <button class="btn btn--solid magnetic js-cta" type="button" data-cta="boutique"><span>Prenota un appuntamento in boutique</span></button>
+          <button class="btn btn--line magnetic js-cta" type="button" data-cta="calibro"><span>Scopri il calibro C-01</span></button>
+          <button class="btn btn--text js-rewind" type="button"><span>Riavvolgi il tempo ↺</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <dialog class="modal" id="concept-dialog" aria-labelledby="modal-title" aria-describedby="modal-desc">
+    <div class="modal__inner">
+      <svg class="modal__ring" viewBox="-100 -100 200 200" aria-hidden="true"><g class="js-modal-ticks"></g></svg>
+      <p class="eyebrow js-modal-k">Boutique CHRONOS</p>
+      <h2 class="modal__title js-modal-t" id="modal-title">Un appuntamento con il tempo</h2>
+      <p class="modal__desc" id="modal-desc">CHRONOS è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+      <button class="btn btn--solid modal__ok js-modal-close" type="button" autofocus><span>Ho capito</span></button>
+    </div>
+    <button class="modal__x js-modal-close" type="button" aria-label="Chiudi la finestra">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </dialog>
+</body>
+</html>

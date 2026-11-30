@@ -1,0 +1,685 @@
+// VOLT X — regia della pagina.
+// Hero con video in scrub (4 fasi), impulso orizzontale su onda d'oscilloscopio, campo di particelle Three.js
+// che si assembla nella moto, scheda concept con frase a lettere mescolate e contatori, modalità di guida che
+// cambiano la scena, finale a maschera circolare. La nav è una batteria che si carica con lo scroll.
+import {
+  gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, createStage, noWebGLFallback,
+} from './_shared/engine/core.js';
+import { ArcCanvas, Scope } from './arcs.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const root = document.documentElement;
+const finePointer = matchMedia('(pointer: fine)').matches;
+const portrait = innerWidth / innerHeight < 1;
+
+root.classList.toggle('is-reduced', reducedMotion);
+root.classList.toggle('is-touch', !finePointer);
+ScrollTrigger.config({ ignoreMobileResize: true });
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+const video = $('.hero__video');
+let lenis = null;
+let bike = null;
+let stage = null;
+
+/* ------------------------------------------------------------------ loader con progresso reale */
+function runLoader() {
+  const pctEl = $('.loader__pct');
+  const fill = $('.loader__fill');
+  const parts = { fonts: 0, video: reducedMotion || !video.src ? 1 : 0, scene: 1 };
+  const shown = { v: 0 };
+  const total = () => parts.fonts * 0.15 + parts.video * 0.65 + parts.scene * 0.2;
+
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { parts.fonts = 1; });
+  if (parts.video < 1) {
+    const upd = () => {
+      if (!video.duration) return;
+      let end = 0;
+      for (let i = 0; i < video.buffered.length; i++) end = Math.max(end, video.buffered.end(i));
+      // basta un quarto del video (all-intra) per partire: il resto si scarica mentre si legge l'hero
+      parts.video = Math.max(parts.video, clamp(end / video.duration / 0.25, 0, 1), video.readyState >= 3 ? 0.85 : 0);
+    };
+    ['progress', 'loadedmetadata', 'loadeddata', 'canplay'].forEach((e) => video.addEventListener(e, upd));
+    video.addEventListener('canplaythrough', () => { parts.video = 1; });
+    video.addEventListener('error', () => { parts.video = 1; });
+  }
+
+  return new Promise((resolve) => {
+    const started = performance.now();
+    const tick = (t, dt) => {
+      const elapsed = performance.now() - started;
+      const target = elapsed > 5000 ? 1 : total();
+      shown.v = Math.min(target, shown.v + Math.max((target - shown.v) * 0.2, Math.min(dt, 50) / 450));
+      fill.style.transform = `scaleX(${shown.v})`;
+      pctEl.textContent = String(Math.round(shown.v * 100)).padStart(3, '0');
+      if (shown.v >= 1) { gsap.ticker.remove(tick); resolve(); }
+    };
+    gsap.ticker.add(tick);
+  });
+}
+
+/* ------------------------------------------------------------------ testo che si "carica" (glifi casuali) */
+const GLYPHS = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789#%/<>=+';
+function scramble(el, { duration = 0.9, delay = 0 } = {}) {
+  const final = el.textContent;
+  const st = { p: 0 };
+  return gsap.to(st, {
+    p: 1, duration, delay, ease: 'power2.out',
+    onUpdate() {
+      const n = Math.floor(st.p * final.length);
+      let out = final.slice(0, n);
+      for (let i = n; i < final.length; i++) out += final[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      el.textContent = out;
+    },
+    onComplete() { el.textContent = final; },
+  });
+}
+
+/* ------------------------------------------------------------------ nav batteria */
+function setupNav() {
+  const fill = $('.battery__fill');
+  const pct = $('.battery__pct b');
+  const bat = $('.battery');
+  const menuPct = $('.menu__pct');
+  const links = $$('.nav__chapters a');
+  let last = -1;
+  ScrollTrigger.create({
+    start: 0, end: 'max',
+    onUpdate(self) {
+      const p = self.progress;
+      fill.style.transform = `scaleX(${p})`;
+      const v = Math.round(p * 100);
+      if (v !== last) {
+        last = v;
+        pct.textContent = String(v).padStart(3, '0');
+        menuPct.textContent = v;
+        bat.setAttribute('aria-valuenow', v);
+        root.classList.toggle('is-full', v >= 99);
+        links.forEach((a) => a.classList.toggle('is-passed', p * 100 >= parseFloat(a.dataset.at || 101) - 0.5));
+      }
+    },
+  });
+  // le tacche stanno dove inizia ogni capitolo; le etichette si scostano per non sovrapporsi
+  const place = () => {
+    const max = ScrollTrigger.maxScroll(window) || 1;
+    const bw = $('.nav__chapters').getBoundingClientRect().width || 600;
+    const at = links.map((a) => clamp(((($(a.getAttribute('href')).getBoundingClientRect().top + scrollY) / max) * 100), 0, 100));
+    const pos = at.slice();
+    const gap = (links.map((a) => a.offsetWidth).reduce((m, w) => Math.max(m, w), 60) + 14) / bw * 100;
+    for (let i = 1; i < pos.length; i++) pos[i] = Math.max(pos[i], pos[i - 1] + gap);
+    const lim = 100 - (links[links.length - 1].offsetWidth / 2) / bw * 100;
+    for (let i = pos.length - 1; i >= 0; i--) pos[i] = Math.min(pos[i], i === pos.length - 1 ? lim : pos[i + 1] - gap);
+    links.forEach((a, i) => {
+      a.dataset.at = at[i].toFixed(2);
+      a.style.left = `${pos[i]}%`;
+      a.style.setProperty('--tick', `${((at[i] - pos[i]) / 100) * bw}px`);
+    });
+  };
+  ScrollTrigger.addEventListener('refresh', place);
+
+  // menu mobile
+  const btn = $('.nav__menu');
+  const menu = $('#menu');
+  const close = () => { btn.setAttribute('aria-expanded', 'false'); menu.hidden = true; lenis && lenis.start(); };
+  btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    if (open) {
+      lenis && lenis.stop();
+      gsap.from($$('a', menu), { x: -30, opacity: 0, stagger: 0.05, duration: 0.5, ease: 'power3.out' });
+      $('a', menu).focus();
+    } else lenis && lenis.start();
+  });
+  $$('a', menu).forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    close();
+    goTo($(a.getAttribute('href')));
+  }));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { close(); btn.focus(); } });
+}
+
+function goTo(target) {
+  if (!target) return;
+  if (lenis) lenis.scrollTo(target, { offset: 0, duration: 1.6 });
+  else target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+}
+
+/* ------------------------------------------------------------------ 1 · hero: video in scrub + fasi */
+function setupHero() {
+  const hero = $('#hero');
+  const phases = $$('.hero__phase');
+  const steps = $$('.hud__steps li');
+  const tc = $('.hud__tc');
+  const scope = new Scope($('.scope'));
+  const arcs = new ArcCanvas($('.hero__arcs'), { scale: isMobile ? 0.5 : 0.45 });
+  const st = { target: 0, cur: 0, vp: 0, vel: 0 };
+  let active = true;
+  let lastStep = -1;
+
+  if (reducedMotion) return;
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'power2.inOut' },
+    scrollTrigger: {
+      trigger: hero, pin: '.hero__pin', start: 'top top', end: () => `+=${innerHeight * 4.5}`, scrub: true,
+      onUpdate(self) { st.target = clamp(self.progress / 0.9, 0, 1); st.vel = self.getVelocity(); },
+      onToggle(self) { active = self.isActive || self.progress < 1; },
+      onLeave() { active = false; },
+      onEnterBack() { active = true; },
+    },
+  });
+  // le fasi seguono le 4 parti del video (0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1), scalate sul 90% del pin
+  const P = (v) => v * 0.9;
+  tl.to(phases[0], { autoAlpha: 0, y: -70, duration: 0.035 }, P(0.12))
+    .fromTo(phases[1], { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 0.04 }, P(0.17))
+    .to(phases[1], { autoAlpha: 0, y: -70, duration: 0.035 }, P(0.37))
+    .fromTo(phases[2], { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 0.04 }, P(0.42))
+    .to(phases[2], { autoAlpha: 0, y: -70, duration: 0.035 }, P(0.7))
+    .fromTo(phases[3], { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 0.04 }, P(0.75))
+    .to('.hero__cue', { autoAlpha: 0, duration: 0.03 }, 0.01)
+    // scarica: il video collassa in una linea d'oscilloscopio che passa all'impulso
+    .to([phases[3], '.hud'], { autoAlpha: 0, duration: 0.03 }, 0.9)
+    .to('.hero__media', { clipPath: 'inset(49.6% 0% 49.6% 0%)', duration: 0.07, ease: 'power3.in' }, 0.9)
+    .to('.hero__line', { opacity: 1, scaleX: 1, duration: 0.05, ease: 'power2.out' }, 0.93)
+    .to({}, { duration: 0.02 });
+
+  // un solo seek per frame, mai durante un seek, solo quando l'hero è in scena
+  gsap.ticker.add((time) => {
+    if (!active) return;
+    st.cur += (st.target - st.cur) * 0.3;
+    if (Math.abs(st.target - st.cur) < 0.0005) st.cur = st.target;
+    const vp = st.cur;
+    if (video.duration && !video.seeking && video.readyState >= 1) {
+      const t = vp * (video.duration - 0.05);
+      if (Math.abs(video.currentTime - t) > 1 / 48) video.currentTime = t;
+    }
+    // HUD
+    const secs = vp * 12.24;
+    tc.textContent = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${secs.toFixed(2).padStart(5, '0')}`;
+    const step = vp < 0.17 ? 0 : vp < 0.42 ? 1 : vp < 0.75 ? 2 : 3;
+    if (step !== lastStep) { lastStep = step; steps.forEach((li, i) => li.classList.toggle('is-on', i === step)); }
+    const amp = clamp(0.15 + Math.abs(st.vel) / 4000, 0.15, 1);
+    if (!isMobile) scope.draw(time, amp, step === 0 ? 1 - vp / 0.17 : step === 3 ? 0.4 : 0.1);
+    // archi elettrici vivi sopra il fulmine del video (solo nella prima fase)
+    const ai = clamp(1 - vp / 0.16, 0, 1);
+    arcs.draw(time, ai * 0.9, { mode: 'span', cy: portrait ? 0.4 : 0.42, rate: 90 });
+  });
+
+  // parallasse col puntatore sul testo (piano anteriore) rispetto al video (piano di fondo)
+  if (finePointer) {
+    const xTo = gsap.quickTo('.hero__phase--1', 'x', { duration: 1, ease: 'power3' });
+    const hudX = gsap.quickTo('.hud', 'x', { duration: 1.2, ease: 'power3' });
+    const vX = gsap.quickTo('.hero__media', 'x', { duration: 1.4, ease: 'power3' });
+    window.addEventListener('pointermove', (e) => {
+      if (!active) return;
+      const nx = e.clientX / innerWidth - 0.5;
+      xTo(nx * -24); hudX(nx * 14); vX(nx * 10);
+    }, { passive: true });
+    gsap.set('.hero__media', { scale: 1.03 });
+  }
+}
+
+/* ------------------------------------------------------------------ ingresso (wow entro 2 s) */
+function intro() {
+  const wm = $('.wordmark');
+  const a = $('.wordmark__a'), b = $('.wordmark__b');
+  if (reducedMotion) {
+    gsap.from('.hero__phase--1', { opacity: 0, duration: 0.5 });
+    return;
+  }
+  const tl = gsap.timeline({ delay: 0.05 });
+  tl.set(wm, { opacity: 1 })
+    .fromTo('.uv-flash', { opacity: 0 }, { opacity: 0.85, duration: 0.08, ease: 'none' })
+    .to('.uv-flash', { opacity: 0, duration: 0.6, ease: 'power2.out' })
+    .from('.hero__media', { scale: 1.18, duration: 1.6, ease: 'expo.out' }, 0)
+    .add(scramble(a, { duration: 0.8 }), 0.1)
+    .add(scramble(b, { duration: 0.5 }), 0.45)
+    .from([a, b], { yPercent: 30, skewX: -12, opacity: 0, duration: 0.7, stagger: 0.12, ease: 'expo.out' }, 0.1)
+    .from('.hero__phase--1 .kicker, .payoff, .hero__lead', { y: 24, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.5)
+    .from('.hud', { opacity: 0, x: 30, duration: 0.8, ease: 'power3.out' }, 0.7)
+    .from('.nav', { yPercent: -100, duration: 0.8, ease: 'power3.out' }, 0.3)
+    .from('.hero__cue', { opacity: 0, y: 12, duration: 0.6 }, 1.1);
+}
+
+/* ------------------------------------------------------------------ 2 · impulso: testo orizzontale su onda */
+function setupImpulse() {
+  const text = $('.impulse__text');
+  if (reducedMotion) return;
+  const raw = text.textContent;
+  text.setAttribute('aria-label', raw);
+  text.innerHTML = [...raw].map((ch, i) => (ch === ' ' ? '<span class="letter" aria-hidden="true">&nbsp;</span>' : `<span class="letter${/[O]/i.test(ch) && i > 14 ? ' is-uv' : ''}" aria-hidden="true">${ch}</span>`)).join('');
+
+  const letters = $$('.letter', text);
+  const volt = $('.impulse__volt');
+  const arcs = new ArcCanvas($('.impulse__arcs'), { scale: isMobile ? 0.45 : 0.4 });
+  let offsets = [];
+  const measure = () => { offsets = letters.map((l) => l.offsetLeft + l.offsetWidth / 2); };
+  const dist = () => text.scrollWidth - innerWidth;
+  let active = false, prog = 0;
+
+  const tween = gsap.to(text, {
+    x: () => -dist(), ease: 'none',
+    scrollTrigger: {
+      trigger: '#impulso', pin: '.impulse__pin', start: 'top top', end: () => `+=${Math.max(dist(), innerHeight * 1.5)}`,
+      scrub: true, invalidateOnRefresh: true,
+      onRefresh: measure,
+      onToggle(self) { active = self.isActive; if (!active) arcs.clear(); },
+      onUpdate(self) { prog = self.progress; },
+    },
+  });
+  measure();
+  // l'ingresso: il testo arriva compresso come un segnale e si distende
+  gsap.from(text, { scaleY: 0.05, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#impulso', start: 'top 70%', end: 'top top', scrub: true } });
+
+  const W = () => innerWidth;
+  gsap.ticker.add((time) => {
+    if (!active) return;
+    const x = gsap.getProperty(text, 'x');
+    const amp = innerHeight * (isMobile ? 0.07 : 0.09);
+    for (let i = 0; i < letters.length; i++) {
+      const sx = offsets[i] + x;
+      const u = sx / W();
+      const env = Math.sin(Math.PI * clamp(u, 0, 1));
+      // onda lunga (una lettera e la vicina restano quasi allineate) + piccolo tremolio elettrico
+      const ph = sx / 560 - time * 2.2;
+      const y = Math.sin(ph) * amp * env + (Math.random() - 0.5) * 3 * env;
+      const r = Math.cos(ph) * 4 * env;
+      letters[i].style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${r.toFixed(2)}deg)`;
+    }
+    volt.textContent = String(Math.round(400 + prog * 400 + Math.random() * 6)).padStart(3, '0');
+    arcs.draw(time, 0.55 + prog * 0.45, { mode: 'span', cy: 0.5, rate: 70 });
+  });
+  return tween;
+}
+
+/* ------------------------------------------------------------------ 3 · campo energetico */
+function setupField() {
+  const steps = $$('.field__steps li');
+  const phases = $$('.field__phase');
+  const count = $('.field__count b');
+  const bar = $('.field__bar i');
+  const total = bike ? bike.count : 20000;
+  $('.field__total').textContent = String(total);
+  let lastPhase = -1;
+
+  const apply = (p) => {
+    const ph = p < 0.3 ? 0 : p < 0.55 ? 1 : p < 0.74 ? 2 : 3;
+    if (ph !== lastPhase) {
+      lastPhase = ph;
+      steps.forEach((li, i) => { li.classList.toggle('is-on', i === ph); li.classList.toggle('is-done', i < ph); });
+      phases.forEach((a, i) => a.classList.toggle('is-on', i === ph));
+    }
+    const locked = clamp((p - 0.38) / 0.3, 0, 1);
+    count.textContent = String(Math.round(locked * total)).padStart(5, '0');
+    bar.style.transform = `scaleX(${locked})`;
+  };
+
+  if (reducedMotion) { apply(0.76); return; }
+
+  ScrollTrigger.create({
+    trigger: '#campo', pin: '.field__pin', start: 'top top', end: () => `+=${innerHeight * 3.5}`, scrub: true,
+    onUpdate(self) {
+      if (bike) bike.S.fieldTarget = self.progress;
+      apply(self.progress);
+    },
+  });
+  // flash ultravioletto all'ingresso del campo (copre il passaggio dall'impulso)
+  gsap.timeline({ scrollTrigger: { trigger: '#campo', start: 'top 75%', end: 'top 5%', scrub: true } })
+    .to('.uv-flash', { opacity: 0.9, duration: 0.45, ease: 'power2.in' })
+    .to('.uv-flash', { opacity: 0, duration: 0.55, ease: 'power2.out' });
+  gsap.from('.field__copy', { y: 60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#campo', start: 'top 60%', end: 'top 10%', scrub: true } });
+}
+
+/* ------------------------------------------------------------------ 4 · scheda: 046 + contatori + 019 */
+function setupSpecs() {
+  // 046 letter shuffle reveal: le lettere salgono in ordine casuale mentre la sezione è pinnata
+  const sentence = $('.specs__sentence');
+  const raw = sentence.textContent;
+  sentence.innerHTML = raw.split(' ').map((w) => `<span class="word" aria-hidden="true">${[...w].map((c) => `<span class="letter"><span>${c}</span></span>`).join('')}</span>`).join(' ');
+  const letters = $$('.letter', sentence);
+  const order = letters.map((_, i) => i).sort(() => Math.random() - 0.5);
+  const rank = new Array(letters.length);
+  order.forEach((li, r) => { rank[li] = r; });
+
+  if (reducedMotion) {
+    letters.forEach((l) => l.classList.add('is-on'));
+  } else {
+    let lastN = -1;
+    ScrollTrigger.create({
+      trigger: '.specs__intro', pin: '.specs__intro-pin', start: 'top top', end: () => `+=${innerHeight * 1.6}`,
+      onUpdate(self) {
+        const n = Math.floor(clamp(self.progress / 0.8, 0, 1) * letters.length + 0.001);
+        if (n === lastN) return;
+        lastN = n;
+        letters.forEach((l, i) => l.classList.toggle('is-on', rank[i] < n));
+      },
+    });
+    // parallasse multilivello: immagini e testo a velocità diverse (scroll) + puntatore
+    $$('[data-depth]', $('.specs__intro')).forEach((el) => {
+      const d = parseFloat(el.dataset.depth);
+      gsap.fromTo(el, { yPercent: d }, { yPercent: -d, ease: 'none', scrollTrigger: { trigger: '.specs__intro', start: 'top bottom', end: () => `+=${innerHeight * 3.6}`, scrub: true } });
+    });
+    if (finePointer) {
+      const els = $$('.specs__img');
+      const to = els.map((el) => gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }));
+      $('.specs__intro').addEventListener('pointermove', (e) => {
+        const nx = e.clientX / innerWidth - 0.5;
+        to[0](nx * -30); to[1](nx * 44);
+      });
+    }
+  }
+
+  // contatori che si caricano
+  const fmt = (v, dec) => v.toFixed(dec).replace('.', ',');
+  $$('.cell').forEach((cell, i) => {
+    const b = $('b', cell);
+    const end = parseFloat(b.dataset.count);
+    const dec = parseInt(b.dataset.decimals || '0', 10);
+    if (reducedMotion) { b.textContent = fmt(end, dec); cell.classList.add('is-charged'); return; }
+    b.textContent = fmt(0, dec);
+    const o = { v: 0 };
+    ScrollTrigger.create({
+      trigger: cell, start: 'top 88%', once: true,
+      onEnter() {
+        cell.classList.add('is-charged');
+        gsap.to(o, {
+          v: end, duration: 1.6, delay: (i % 2) * 0.12, ease: 'expo.out',
+          onUpdate() { b.textContent = fmt(o.v, dec); },
+          onComplete() { b.textContent = fmt(end, dec); gsap.fromTo(b, { opacity: 0.3 }, { opacity: 1, duration: 0.25, ease: 'steps(3)' }); },
+        });
+      },
+    });
+  });
+  if (!reducedMotion) gsap.from('.specs__title, .specs__data > .kicker', { y: 50, opacity: 0, duration: 1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '.specs__body', start: 'top 80%' } });
+
+  // tilt e luce sulle celle (solo puntatore fine)
+  if (finePointer && !reducedMotion) {
+    $$('[data-tilt]').forEach((el) => {
+      const rx = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3' });
+      const ry = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3' });
+      gsap.set(el, { transformPerspective: 700 });
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+        rx((0.5 - ny) * 10); ry((nx - 0.5) * 12);
+        el.style.setProperty('--mx', `${nx * 100}%`);
+        el.style.setProperty('--my', `${ny * 100}%`);
+      });
+      el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+  }
+
+  // 019 elastic scroll list: colonna infinita che deriva da sola e si stira con la velocità dello scroll
+  const track = $('.parts__track');
+  const win = $('.parts__window');
+  if (reducedMotion) return;
+  const originals = $$('.part', track);
+  originals.forEach((p) => { const c = p.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $$('img', c).forEach((im) => { im.alt = ''; }); track.appendChild(c); });
+  let half = 0;
+  const measure = () => { half = (track.scrollHeight + 14) / 2; };
+  measure();
+  window.addEventListener('resize', measure);
+  $$('img', track).forEach((im) => im.addEventListener('load', measure, { once: true }));
+  const yTo = gsap.quickTo(track, 'y', { duration: 1, ease: 'power4', modifiers: { y: (y) => `${gsap.utils.wrap(-half || -1, 0, parseFloat(y))}px` } });
+  const scaleTo = gsap.quickTo(win, 'scaleY', { duration: 0.6, ease: 'power4' });
+  let incr = 0, lastScroll = scrollY, visible = false, timer;
+  ScrollTrigger.create({
+    trigger: '.specs__body', start: 'top bottom', end: 'bottom top',
+    onToggle(self) { visible = self.isActive; },
+    onUpdate(self) {
+      const s = self.scroll();
+      incr -= (s - lastScroll) * 0.9;
+      lastScroll = s;
+      scaleTo(1 - clamp(self.getVelocity() / 9000, -0.18, 0.18));
+      clearTimeout(timer);
+      timer = setTimeout(() => scaleTo(1), 80);
+    },
+  });
+  gsap.ticker.add((t, dt) => {
+    if (!visible) { lastScroll = scrollY; return; }
+    incr -= dt / 30;
+    yTo(incr);
+  });
+}
+
+/* ------------------------------------------------------------------ 5 · modalità di guida */
+const MODE_COPY = {
+  eco: { desc: 'Erogazione dolce, recupero al massimo. La città scorre in silenzio.', power: 45, regen: 80, resp: 180 },
+  sport: { desc: 'Risposta diretta, anelli bianco-viola. Curva dopo curva.', power: 80, regen: 50, resp: 90 },
+  volt: { desc: 'Tutta la carica, subito. Il campo non trattiene più niente.', power: 100, regen: 20, resp: 40 },
+};
+function setupModes() {
+  const sec = $('#modalita');
+  const btns = $$('.mode-switch button');
+  const desc = $('.modes__desc');
+  const vals = $$('.readout b');
+  const state = { power: 80, regen: 50, resp: 90 };
+  const render = () => {
+    vals.forEach((b) => {
+      const k = b.dataset.key;
+      b.textContent = Math.round(state[k]);
+      const v = k === 'resp' ? 1 - state[k] / 220 : state[k] / 100;
+      b.parentElement.querySelector('.readout__bar i').style.setProperty('--v', v.toFixed(3));
+    });
+  };
+  render();
+  const set = (name, focus = false) => {
+    sec.dataset.mode = name;
+    btns.forEach((b) => {
+      const on = b.dataset.mode === name;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
+    });
+    const c = MODE_COPY[name];
+    desc.textContent = c.desc;
+    gsap.to(state, { power: c.power, regen: c.regen, resp: c.resp, duration: reducedMotion ? 0 : 0.9, ease: 'power3.out', onUpdate: render });
+    if (!reducedMotion) gsap.fromTo(desc, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' });
+    if (bike) bike.setMode(name);
+  };
+  btns.forEach((b, i) => {
+    b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
+    b.addEventListener('click', () => set(b.dataset.mode));
+    b.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      set(btns[(i + d + btns.length) % btns.length].dataset.mode, true);
+    });
+  });
+
+  // pin breve: il pannello resta mentre si gioca con la moto
+  if (!reducedMotion) {
+    ScrollTrigger.create({ trigger: '#modalita', pin: '.modes__pin', start: 'top top', end: () => `+=${innerHeight * 0.8}` });
+    gsap.from('.modes__panel > *', { y: 40, opacity: 0, stagger: 0.07, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '#modalita', start: 'top 55%' } });
+  }
+  ScrollTrigger.create({ trigger: '#modalita', start: 'top 30%', end: 'bottom 70%', onToggle: (s) => sec.classList.toggle('is-live', s.isActive) });
+
+  // rotazione col trascinamento (mouse e touch: touch-action pan-y lascia lo scroll verticale)
+  const drag = $('.modes__drag');
+  let down = false, lx = 0;
+  drag.addEventListener('pointerdown', (e) => { down = true; lx = e.clientX; if (e.pointerType === 'mouse') drag.setPointerCapture(e.pointerId); });
+  drag.addEventListener('pointermove', (e) => {
+    if (!down || !bike) return;
+    bike.dragBy((e.clientX - lx) * 0.0016);
+    lx = e.clientX;
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => drag.addEventListener(ev, () => { down = false; }));
+
+  // hotspot proiettati dai punti 3D
+  const spots = $$('.hotspot');
+  spots.forEach((s) => s.addEventListener('click', () => {
+    const open = s.getAttribute('aria-expanded') !== 'true';
+    spots.forEach((o) => o.setAttribute('aria-expanded', 'false'));
+    s.setAttribute('aria-expanded', String(open));
+  }));
+  const pin = $('.modes__pin');
+  gsap.ticker.add(() => {
+    if (!bike || !sec.classList.contains('is-live') || bike.S.view !== 'modes') return;
+    const top = pin.getBoundingClientRect().top;
+    spots.forEach((s, i) => {
+      const p = bike.project(i);
+      s.style.transform = `translate3d(${p.x.toFixed(1)}px,${(p.y - top).toFixed(1)}px,0)`;
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ stage 3D: quando renderizzare */
+function setupStageVisibility() {
+  const canvas = $('#gl');
+  if (!stage) return;
+  let inField = false, inModes = false;
+  const sync = () => {
+    const on = inField || inModes;
+    stage.setActive(on);
+    canvas.style.visibility = on ? 'visible' : 'hidden';
+    if (bike) { bike.S.view = inModes ? 'modes' : 'field'; bike.S.live = on; }
+  };
+  ScrollTrigger.create({ trigger: '#campo', start: 'top bottom', end: 'bottom top', onToggle: (s) => { inField = s.isActive; sync(); } });
+  ScrollTrigger.create({ trigger: '#modalita', start: 'top bottom', end: 'bottom top', onToggle: (s) => { inModes = s.isActive; sync(); } });
+  sync();
+}
+
+/* ------------------------------------------------------------------ 6 · finale */
+function setupFinale() {
+  if (reducedMotion) return;
+  gsap.to('.finale__mask', {
+    clipPath: 'circle(78% at 50% 56%)', ease: 'none',
+    scrollTrigger: { trigger: '#finale', start: 'top bottom', end: 'top top', scrub: true },
+  });
+  gsap.fromTo('.finale__layer--bg', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#finale', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  gsap.fromTo('.finale__layer--streaks', { yPercent: 12 }, { yPercent: -6, ease: 'none', scrollTrigger: { trigger: '#finale', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+  gsap.fromTo('.finale__layer--copy', { yPercent: 18, opacity: 0 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '#finale', start: 'top 40%', end: 'top top', scrub: true } });
+  ScrollTrigger.create({ trigger: '#finale', start: 'top 20%', once: true, onEnter: () => scramble($('.finale__title'), { duration: 1 }) });
+  if (finePointer) {
+    const layers = $$('.finale__layer');
+    const tos = layers.map((el) => [gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }), gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3' })]);
+    $('#finale').addEventListener('pointermove', (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      layers.forEach((el, i) => {
+        const d = parseFloat(el.dataset.depth) || 1;
+        const k = d === 3 ? -10 : d === 2 ? 22 : 10;
+        tos[i][0](nx * k); tos[i][1](ny * k * 0.5);
+      });
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ microinterazioni */
+function setupCursor() {
+  if (!finePointer || isMobile) return;
+  root.classList.add('has-cursor');
+  const c = document.createElement('div');
+  c.className = 'vx-cursor';
+  c.setAttribute('aria-hidden', 'true');
+  c.innerHTML = '<div class="vx-cursor__ring"><span>Ruota</span></div><div class="vx-cursor__dot"></div>';
+  document.body.appendChild(c);
+  const ring = $('.vx-cursor__ring', c), dot = $('.vx-cursor__dot', c);
+  const rx = gsap.quickTo(ring, 'x', { duration: 0.45, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.45, ease: 'power3' });
+  const dx = gsap.quickTo(dot, 'x', { duration: 0.08 }), dy = gsap.quickTo(dot, 'y', { duration: 0.08 });
+  gsap.set(c, { autoAlpha: 0 });
+  window.addEventListener('pointermove', (e) => { gsap.set(c, { autoAlpha: 1 }); rx(e.clientX); ry(e.clientY); dx(e.clientX); dy(e.clientY); }, { passive: true });
+  document.addEventListener('pointerleave', () => gsap.set(c, { autoAlpha: 0 }));
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target;
+    c.classList.toggle('is-hover', !!t.closest('a, button'));
+    c.classList.toggle('is-drag', !!t.closest('[data-cursor="drag"]'));
+  });
+}
+
+function setupMagnetic() {
+  if (!finePointer || reducedMotion) return;
+  $$('[data-magnetic]').forEach((el) => {
+    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      xTo((e.clientX - r.left - r.width / 2) * 0.3);
+      yTo((e.clientY - r.top - r.height / 2) * 0.4);
+    });
+    el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+}
+
+/* ------------------------------------------------------------------ dialog concept */
+const DIALOG = {
+  test: { kicker: 'Test ride', title: 'Il giro di prova è un concept.' },
+  scheda: { kicker: 'Scheda tecnica', title: 'La scheda è un concept.' },
+};
+function setupDialog() {
+  const dlg = $('#concept-dialog');
+  let opener = null;
+  $$('[data-dialog]').forEach((b) => b.addEventListener('click', () => {
+    const d = DIALOG[b.dataset.dialog] || DIALOG.test;
+    $('.dialog__kicker', dlg).textContent = d.kicker;
+    $('#dialog-title').textContent = d.title;
+    opener = b;
+    dlg.showModal();
+    lenis && lenis.stop();
+    $('[data-close]', dlg).focus();
+  }));
+  $('[data-close]', dlg).addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { lenis && lenis.start(); if (opener) opener.focus(); });
+}
+
+/* ------------------------------------------------------------------ avvio */
+async function start() {
+  scrollTo(0, 0);
+  let sceneMod = null;
+  const gl = webglAvailable();
+  if (gl) {
+    try {
+      sceneMod = await import('./scene.js');
+      stage = createStage({ fov: 35, cameraPosition: [0, 0.8, 15], exposure: 1 });
+      const count = isMobile ? 6600 : 20000;
+      bike = sceneMod.createBikeScene(stage, { count, mobile: isMobile, reduced: reducedMotion });
+    } catch (err) {
+      console.warn('Scena 3D non disponibile', err);
+      noWebGLFallback();
+      stage = null; bike = null;
+    }
+  } else {
+    noWebGLFallback();
+  }
+
+  // i font servono per misurare il testo orizzontale: si attendono (con un tetto) prima di creare i trigger
+  await Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 2500))]);
+  lenis = smoothScroll();
+  if (lenis) lenis.stop();
+
+  // trigger creati nell'ordine della pagina (i pin per primi, dall'alto)
+  setupNav();
+  setupHero();
+  setupImpulse();
+  setupField();
+  setupSpecs();
+  setupModes();
+  setupFinale();
+  setupStageVisibility();
+  setupCursor();
+  setupMagnetic();
+  setupDialog();
+  $$('.nav__chapters a, .nav__logo').forEach((a) => a.addEventListener('click', (e) => {
+    if (lenis) return; // Lenis gestisce già le ancore
+    e.preventDefault();
+    goTo($(a.getAttribute('href')));
+  }));
+
+  ScrollTrigger.refresh();
+  await runLoader();
+  if (lenis) lenis.start();
+  ScrollTrigger.refresh();
+  // il loader si chiude come uno schermo che si spegne in una linea, poi parte l'ingresso
+  const loader = $('.loader');
+  gsap.timeline({ onComplete: () => loader.remove() })
+    .to('.loader__inner', { scaleY: 0.02, scaleX: 1.4, opacity: 0.8, duration: 0.28, ease: 'power3.in' })
+    .to(loader, { autoAlpha: 0, duration: 0.35, ease: 'power2.out' });
+  root.classList.add('is-ready');
+  intro();
+}
+
+start();

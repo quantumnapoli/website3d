@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VOLT X — Engineered from Energy</title>
+  <meta name="description" content="VOLT X, concept X-1: una superbike elettrica che nasce da un impulso. Archi elettrici, un campo di particelle e un tunnel di luce, guidati dallo scroll.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0C10">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VOLT X — Engineered from Energy">
+  <meta property="og:description" content="Concept X-1: la superbike elettrica che si assembla dall'energia. Brand immaginario, concept creativo.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0C10'/%3E%3Cpath d='M36 6 14 36h14l-4 22 26-32H35z' fill='%238B2CFF'/%3E%3Cpath d='M36 6 14 36h14l-4 22' fill='none' stroke='%23C9A6FF' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;600&family=Tomorrow:ital,wght@0,400;0,500;0,600;0,800;1,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- LOADER: batteria che si carica col progresso reale di font e video -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <p class="loader__brand">VOLT<span>X</span></p>
+      <div class="loader__cell" aria-hidden="true"><i class="loader__fill"></i></div>
+      <p class="loader__label"><span>Carica del sistema</span> <b class="loader__pct">000</b>%</p>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="uv-flash" aria-hidden="true"></div>
+
+  <!-- NAV: la barra è una batteria che si carica con lo scroll -->
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="VOLT X, torna all'inizio">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1 4 13.5h6.2L8.6 23 20 9.6h-6.6z"/></svg>
+      <span>VOLT<b>X</b></span>
+    </a>
+    <div class="nav__battery">
+      <div class="battery" role="progressbar" aria-label="Carica: avanzamento della pagina" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="battery__body"><i class="battery__fill"></i><i class="battery__cells"></i></div>
+        <span class="battery__nub" aria-hidden="true"></span>
+      </div>
+      <p class="battery__pct" aria-hidden="true"><b>000</b>%</p>
+      <nav class="nav__chapters" aria-label="Capitoli">
+        <a href="#impulso" data-chapter>Impulso</a>
+        <a href="#campo" data-chapter>Campo</a>
+        <a href="#specifiche" data-chapter>Scheda</a>
+        <a href="#modalita" data-chapter>Modalità</a>
+        <a href="#finale" data-chapter>Test ride</a>
+      </nav>
+    </div>
+    <div class="nav__actions">
+      <button class="btn btn--cta" type="button" data-dialog="test" data-magnetic><span class="btn__label">Prenota un test ride</span><span class="btn__short">Test ride</span></button>
+      <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Apri il menu</span><i></i><i></i></button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Capitoli (menu)">
+      <a href="#impulso"><span>02</span>Impulso</a>
+      <a href="#campo"><span>03</span>Campo energetico</a>
+      <a href="#specifiche"><span>04</span>Scheda concept</a>
+      <a href="#modalita"><span>05</span>Modalità di guida</a>
+      <a href="#finale"><span>06</span>Test ride</a>
+    </nav>
+    <p class="menu__charge">Carica attuale <b class="menu__pct">0</b>%</p>
+  </div>
+
+  <main id="top">
+    <!-- 1 · HERO: video MAGI-2 in scrub, quattro fasi di testo sincronizzate -->
+    <section class="hero" id="hero" aria-label="VOLT X, Engineered from Energy">
+      <div class="hero__pin">
+        <div class="hero__media">
+          <img class="hero__still" src="media/hero-end.jpg" alt="La superbike elettrica X-1 con le ruote senza mozzo accese di ultravioletto, in un tunnel di luce" loading="lazy" decoding="async">
+          <video class="hero__video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+          <script>
+            (function () {
+              var v = document.currentScript.previousElementSibling;
+              var m = innerWidth / innerHeight < 1;
+              v.poster = m ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
+              if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+            })();
+          </script>
+          <canvas class="arc-canvas hero__arcs" aria-hidden="true"></canvas>
+          <div class="hero__shade" aria-hidden="true"></div>
+        </div>
+        <div class="hero__line" aria-hidden="true"></div>
+
+        <div class="hero__phase hero__phase--1" data-phase="0">
+          <p class="kicker"><span class="kicker__dot"></span>Concept X-1 · mobilità elettrica</p>
+          <h1 class="wordmark jitter" data-text="VOLT X"><span class="wordmark__a">VOLT</span> <span class="wordmark__b">X</span></h1>
+          <p class="payoff" lang="en">Engineered from Energy</p>
+          <p class="hero__lead">Un impulso attraversa il tunnel. Da lì in avanti, la moto la costruisce la corrente.</p>
+        </div>
+        <div class="hero__phase hero__phase--2" data-phase="1">
+          <p class="phase__index">01 <i></i> Campo</p>
+          <h2 class="phase__title">La corrente chiama.</h2>
+          <p class="phase__text">Particelle metalliche, fibre di carbonio, celle e circuiti: il campo li attira tutti verso il centro.</p>
+        </div>
+        <div class="hero__phase hero__phase--3" data-phase="2">
+          <p class="phase__index">02 <i></i> Assemblaggio</p>
+          <h2 class="phase__title">La forma si chiude.</h2>
+          <p class="phase__text">Monoscocca, nucleo batteria, ruote senza mozzo. Ogni pezzo trova il suo aggancio, pannello dopo pannello.</p>
+        </div>
+        <div class="hero__phase hero__phase--4" data-phase="3">
+          <p class="phase__index">03 <i></i> Accensione</p>
+          <h2 class="phase__title">Luci accese. Si parte.</h2>
+          <p class="phase__text">Il faro a lama si accende, gli anelli ultravioletti girano. X-1 attraversa il tunnel.</p>
+        </div>
+
+        <aside class="hud" aria-hidden="true">
+          <ol class="hud__steps">
+            <li class="is-on"><span>00</span>Impulso</li>
+            <li><span>01</span>Campo</li>
+            <li><span>02</span>Assemblaggio</li>
+            <li><span>03</span>Accensione</li>
+          </ol>
+          <div class="hud__scope"><canvas class="scope" width="240" height="56"></canvas></div>
+          <p class="hud__time">T+ <b class="hud__tc">00:00.00</b></p>
+        </aside>
+
+        <p class="hero__cue" aria-hidden="true"><i class="hero__cue-cell"><b></b></i>Scorri per caricare</p>
+      </div>
+    </section>
+
+    <!-- 2 · IMPULSO: testo gigante orizzontale che corre su un'onda d'oscilloscopio -->
+    <section class="impulse" id="impulso" aria-labelledby="impulse-title">
+      <div class="impulse__pin">
+        <div class="impulse__grid" aria-hidden="true"></div>
+        <canvas class="arc-canvas impulse__arcs" aria-hidden="true"></canvas>
+        <div class="impulse__head">
+          <p class="kicker"><span class="kicker__dot"></span>02 — Impulso</p>
+        </div>
+        <h2 class="impulse__text" id="impulse-title">Energia che diventa forma</h2>
+        <div class="impulse__foot">
+          <p class="impulse__lead">Prima c'è la corrente. Tutto il resto, carbonio compreso, è una conseguenza.</p>
+          <p class="impulse__meter mono" aria-hidden="true">Tensione <b class="impulse__volt">000</b> V · concept</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · CAMPO ENERGETICO: particelle Three.js che si assemblano nella moto -->
+    <section class="field" id="campo" aria-labelledby="field-title">
+      <div class="field__pin">
+        <img class="fallback-img field__fallback" src="media/key-end.webp" alt="X-1 completa nel tunnel, con il faro a lama acceso" loading="lazy" decoding="async">
+        <div class="field__veil" aria-hidden="true"></div>
+        <div class="field__copy">
+          <p class="kicker"><span class="kicker__dot"></span>03 — Campo energetico</p>
+          <h2 class="sr-only" id="field-title">Campo energetico: la moto si assembla dalle particelle</h2>
+          <ol class="field__steps" aria-hidden="true">
+            <li class="is-on"><span>01</span>Attrazione</li>
+            <li><span>02</span>Orbita</li>
+            <li><span>03</span>Assemblaggio</li>
+            <li><span>04</span>Accensione</li>
+          </ol>
+          <div class="field__phases">
+            <article class="field__phase is-on">
+              <h3>Attrazione</h3>
+              <p>Ventimila frammenti sospesi nel buio. Un campo li chiama a raccolta, uno per uno.</p>
+            </article>
+            <article class="field__phase">
+              <h3>Orbita</h3>
+              <p>Il campo li mette in fila su orbite strette. La materia prende il ritmo della corrente.</p>
+            </article>
+            <article class="field__phase">
+              <h3>Assemblaggio</h3>
+              <p>Le orbite si chiudono in una sagoma: due anelli, una monoscocca, un nucleo al centro.</p>
+            </article>
+            <article class="field__phase">
+              <h3>Accensione</h3>
+              <p>Il nucleo si illumina, le ruote girano, il tunnel si accende. Adesso corre.</p>
+            </article>
+          </div>
+        </div>
+        <div class="field__readout mono" aria-hidden="true">
+          <p>Particelle agganciate</p>
+          <p class="field__count"><b>00000</b> / <span class="field__total">20000</span></p>
+          <div class="field__bar"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · SCHEDA: frase che si compone a lettere mescolate, contatori, lista elastica di componenti -->
+    <section class="specs" id="specifiche" aria-labelledby="specs-title">
+      <div class="specs__intro">
+        <div class="specs__intro-pin">
+          <figure class="specs__img specs__img--a" data-depth="-18">
+            <img src="media/detail-1.webp" alt="X-1 di tre quarti su pavimento bagnato, anelli delle ruote accesi" loading="lazy" decoding="async" width="1120" height="1400">
+          </figure>
+          <figure class="specs__img specs__img--b" data-depth="26">
+            <img src="media/detail-2.webp" alt="Dettaglio del nucleo batteria ultravioletto dentro la monoscocca in carbonio" loading="lazy" decoding="async" width="1120" height="1400">
+          </figure>
+          <p class="specs__lead" data-depth="8">X-1 nasce al contrario: prima il flusso di energia, poi la carrozzeria che lo contiene. Le cifre che seguono sono valori di progetto di un concept.</p>
+          <p class="specs__sentence" aria-label="Energia misurata. Forma conseguente.">Energia misurata. Forma conseguente.</p>
+        </div>
+      </div>
+
+      <div class="specs__body">
+        <div class="specs__data">
+          <p class="kicker"><span class="kicker__dot"></span>04 — Scheda concept</p>
+          <h2 class="specs__title" id="specs-title">Numeri di progetto, non di listino.</h2>
+          <ul class="cells">
+            <li class="cell" data-tilt>
+              <p class="cell__label">0–100 km/h</p>
+              <p class="cell__value"><b data-count="2.6" data-decimals="1">0,0</b><span>s</span></p>
+              <div class="cell__bar" aria-hidden="true"><i style="--fill:.92"></i></div>
+            </li>
+            <li class="cell" data-tilt>
+              <p class="cell__label">Potenza di picco</p>
+              <p class="cell__value"><b data-count="160">0</b><span>kW</span></p>
+              <div class="cell__bar" aria-hidden="true"><i style="--fill:.84"></i></div>
+            </li>
+            <li class="cell" data-tilt>
+              <p class="cell__label">Coppia</p>
+              <p class="cell__value"><b data-count="240">0</b><span>Nm</span></p>
+              <div class="cell__bar" aria-hidden="true"><i style="--fill:.76"></i></div>
+            </li>
+            <li class="cell" data-tilt>
+              <p class="cell__label">Autonomia, ciclo misto</p>
+              <p class="cell__value"><b data-count="320">0</b><span>km</span></p>
+              <div class="cell__bar" aria-hidden="true"><i style="--fill:.8"></i></div>
+            </li>
+            <li class="cell" data-tilt>
+              <p class="cell__label">Ricarica 10 → 80 %</p>
+              <p class="cell__value"><b data-count="18">0</b><span>min</span></p>
+              <div class="cell__bar" aria-hidden="true"><i style="--fill:.7"></i></div>
+            </li>
+            <li class="cell" data-tilt>
+              <p class="cell__label">Massa in ordine di marcia</p>
+              <p class="cell__value"><b data-count="198">0</b><span>kg</span></p>
+              <div class="cell__bar" aria-hidden="true"><i style="--fill:.6"></i></div>
+            </li>
+          </ul>
+          <div class="specs__foot">
+            <p class="specs__note">Valori di fantasia: X-1 è un concept, non un veicolo in vendita.</p>
+            <button class="btn btn--ghost" type="button" data-dialog="scheda" data-magnetic>Scheda tecnica <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+
+        <div class="parts" aria-label="Componenti di X-1">
+          <p class="parts__head mono" aria-hidden="true"><span>Componenti</span><span>06</span></p>
+          <div class="parts__window">
+            <div class="parts__track">
+              <figure class="part"><img src="media/part-ruota.webp" alt="Ruota senza mozzo con anello ultravioletto" loading="lazy" decoding="async" width="480" height="600"><figcaption><span>01</span>Ruota senza mozzo</figcaption></figure>
+              <figure class="part"><img src="media/part-batteria.webp" alt="Nucleo batteria a celle verticali" loading="lazy" decoding="async" width="480" height="600"><figcaption><span>02</span>Nucleo batteria</figcaption></figure>
+              <figure class="part"><img src="media/part-faro.webp" alt="Faro a lama LED bianco sul cupolino" loading="lazy" decoding="async" width="480" height="600"><figcaption><span>03</span>Faro a lama</figcaption></figure>
+              <figure class="part"><img src="media/part-sospensione.webp" alt="Sospensione posteriore con molla ultravioletta" loading="lazy" decoding="async" width="480" height="600"><figcaption><span>04</span>Sospensione</figcaption></figure>
+              <figure class="part"><img src="media/part-monoscocca.webp" alt="Profilo completo della monoscocca in carbonio" loading="lazy" decoding="async" width="480" height="600"><figcaption><span>05</span>Monoscocca</figcaption></figure>
+              <figure class="part"><img src="media/part-coda.webp" alt="Coda affilata e ruota posteriore" loading="lazy" decoding="async" width="480" height="600"><figcaption><span>06</span>Coda</figcaption></figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · MODALITÀ: toggle Eco / Sport / Volt che cambia la scena 3D, rotazione col trascinamento -->
+    <section class="modes" id="modalita" aria-labelledby="modes-title" data-mode="sport">
+      <div class="modes__pin">
+        <img class="fallback-img modes__fallback" src="media/detail-1.webp" alt="X-1 ferma sul pavimento bagnato, anelli accesi" loading="lazy" decoding="async">
+        <div class="modes__veil" aria-hidden="true"></div>
+        <div class="modes__drag" aria-hidden="true" data-cursor="drag"></div>
+
+        <div class="modes__hotspots">
+          <button class="hotspot" type="button" aria-expanded="false" data-spot="0"><i aria-hidden="true"></i><span class="hotspot__label"><b>Faro a lama</b>Una sola linea LED bianca, da parte a parte del cupolino.</span><span class="sr-only">Dettaglio: faro a lama</span></button>
+          <button class="hotspot" type="button" aria-expanded="false" data-spot="1"><i aria-hidden="true"></i><span class="hotspot__label"><b>Nucleo batteria</b>Il baricentro della moto coincide con la sua energia.</span><span class="sr-only">Dettaglio: nucleo batteria</span></button>
+          <button class="hotspot" type="button" aria-expanded="false" data-spot="2"><i aria-hidden="true"></i><span class="hotspot__label"><b>Ruota senza mozzo</b>Un anello ultravioletto al posto dei raggi.</span><span class="sr-only">Dettaglio: ruota senza mozzo</span></button>
+        </div>
+
+        <div class="modes__panel">
+          <p class="kicker"><span class="kicker__dot"></span>05 — Modalità di guida</p>
+          <h2 class="modes__title" id="modes-title">Tre modi di far scorrere la corrente.</h2>
+          <div class="mode-switch" role="radiogroup" aria-label="Modalità di guida">
+            <span class="mode-switch__thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="false" data-mode="eco">Eco</button>
+            <button type="button" role="radio" aria-checked="true" data-mode="sport">Sport</button>
+            <button type="button" role="radio" aria-checked="false" data-mode="volt">Volt</button>
+          </div>
+          <p class="modes__desc" aria-live="polite">Risposta diretta, anelli bianco-viola. Curva dopo curva.</p>
+          <dl class="readout">
+            <div class="readout__row"><dt>Potenza disponibile</dt><dd><b data-key="power" data-unit="%">80</b><i class="readout__bar"><i></i></i></dd></div>
+            <div class="readout__row"><dt>Recupero in frenata</dt><dd><b data-key="regen" data-unit="%">50</b><i class="readout__bar"><i></i></i></dd></div>
+            <div class="readout__row"><dt>Risposta acceleratore</dt><dd><b data-key="resp" data-unit="ms">90</b><i class="readout__bar"><i></i></i></dd></div>
+          </dl>
+          <p class="modes__hint mono"><span class="hint--fine">Trascina la moto per ruotarla</span><span class="hint--touch">Scorri di lato sulla moto per ruotarla</span> · valori concept</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · FINALE: maschera circolare come un faro, tre piani in parallasse -->
+    <section class="finale" id="finale" aria-labelledby="finale-title">
+      <div class="finale__mask">
+        <div class="finale__layer finale__layer--bg" data-depth="1">
+          <picture>
+            <source media="(max-width: 760px)" srcset="media/detail-1.webp">
+            <img src="media/hero-end.jpg" alt="X-1 accelera nel tunnel, scie di luce e scintille dietro la ruota posteriore" loading="lazy" decoding="async" width="1280" height="720">
+          </picture>
+        </div>
+        <div class="finale__layer finale__layer--streaks" aria-hidden="true" data-depth="2">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="finale__shade" aria-hidden="true"></div>
+        <div class="finale__layer finale__layer--copy" data-depth="3">
+          <p class="kicker"><span class="kicker__dot"></span>06 — Test ride</p>
+          <h2 class="finale__title jitter" id="finale-title" data-text="Carica completa.">Carica completa.</h2>
+          <p class="finale__lead">X-1 è pronta, il tunnel è libero. Manca solo chi la guida.</p>
+          <button class="btn btn--cta btn--big" type="button" data-dialog="test" data-magnetic>Prenota un test ride <span aria-hidden="true">→</span></button>
+          <p class="finale__status mono" aria-hidden="true">Batteria 100 % · Tunnel libero · X-1 concept</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <dialog class="concept-dialog" id="concept-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+    <div class="concept-dialog__inner">
+      <p class="kicker"><span class="kicker__dot"></span><span class="dialog__kicker">Test ride</span></p>
+      <h2 id="dialog-title">Il giro di prova è un concept.</h2>
+      <p id="dialog-text">VOLT X è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+      <button class="btn btn--cta" type="button" data-close>Chiudi</button>
+    </div>
+  </dialog>
+</body>
+</html>

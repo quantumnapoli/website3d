@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ABYSS — Born from the Ocean</title>
+  <meta name="description" content="ABYSS 48: uno yacht concept che nasce sul fondale a tremila metri e risale fino al mare aperto. Concept creativo di un brand immaginario.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#020B14">
+  <meta property="og:title" content="ABYSS — Born from the Ocean">
+  <meta property="og:description" content="Una risalita da −3000 m alla superficie: lo scafo si assembla sul fondale e rompe l'acqua.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23020B14'/><circle cx='32' cy='32' r='20' fill='none' stroke='%2333F0FF' stroke-width='2' opacity='.45'/><circle cx='32' cy='32' r='10' fill='none' stroke='%2333F0FF' stroke-width='2'/><path d='M32 32 L50 20' stroke='%23F2F6F8' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- LOADER: progress reale (font + buffer del video hero) -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__sonar" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="loader__brand">ABYSS</p>
+    <p class="loader__label"><span>Pressurizzazione</span> <span class="loader__pct">000</span>%</p>
+    <div class="loader__bar" aria-hidden="true"><i></i></div>
+  </div>
+
+  <!-- Video hero: layer fisso sotto al canvas, così l'immersione in shader può coprirlo -->
+  <div class="hero-media" aria-hidden="true">
+    <video class="hero-video" muted playsinline preload="auto" disablepictureinpicture></video>
+    <div class="hero-shade"></div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="ABYSS, torna all'inizio">ABYSS</a>
+    <button class="nav__depth" type="button" aria-haspopup="dialog" aria-controls="quote-menu">
+      <span class="nav__depth-num">−3000</span><span class="nav__depth-unit">m</span>
+      <span class="sr-only">Apri l'indice delle quote</span>
+    </button>
+    <button class="btn btn--nav magnetic" type="button" data-dialog="Prova in mare">Prova in mare</button>
+  </header>
+
+  <!-- Profondimetro: la pagina è una risalita, l'indicatore sale con lo scroll -->
+  <aside class="gauge" aria-label="Profondimetro">
+    <nav class="gauge__rail" aria-label="Quote della pagina">
+      <a class="tick" href="#hero" data-name="Fondale"><span>Fondale</span></a>
+      <a class="tick" href="#profondita" data-name="Abisso"><span>Abisso</span></a>
+      <a class="tick" href="#assemblaggio" data-name="Cantiere"><span>Cantiere</span></a>
+      <a class="tick" href="#scheda" data-name="Scheda"><span>Scheda</span></a>
+      <a class="tick" href="#superficie" data-name="Superficie"><span>Superficie</span></a>
+      <a class="tick" href="#mare-aperto" data-name="Mare aperto"><span>Mare aperto</span></a>
+      <a class="tick" href="#finale" data-name="Orizzonte"><span>Orizzonte</span></a>
+      <div class="gauge__pos" aria-hidden="true">
+        <div class="gauge__read">
+          <span class="gauge__num">−3000</span><span class="gauge__unit">m</span>
+          <span class="gauge__meta"><span class="gauge__zone">Batipelagica</span> · <span class="gauge__bar">301 bar</span></span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <main id="top">
+    <!-- 1 · HERO: video MAGI-2 in scrub, quattro fasi di testo, poi immersione in shader -->
+    <section class="hero" id="hero" aria-label="Born from the Ocean">
+      <img class="hero__still" src="media/hero-end.webp" alt="Lo yacht ABYSS 48 lontano sul mare aperto, con una lunga scia bianca sotto un cielo coperto." width="1280" height="720" decoding="async">
+      <div class="hero__rings" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="phase phase--1">
+        <p class="label hero__kicker">Quota −3000 m · ABYSS 48</p>
+        <h1 class="hero__word" aria-label="ABYSS"><span>A</span><span>B</span><span>Y</span><span>S</span><span>S</span></h1>
+        <p class="hero__payoff">Born from the Ocean</p>
+        <p class="hero__hint label"><i aria-hidden="true"></i>Scorri per risalire</p>
+      </div>
+      <div class="phase phase--2">
+        <p class="label">01 — Fondale</p>
+        <h2>Frammenti di titanio. Linee di luce. Il fondale si sveglia.</h2>
+      </div>
+      <div class="phase phase--3">
+        <p class="label">02 — Risalita</p>
+        <h2>Le piastre si chiudono in una lama. Lo scafo sale.</h2>
+      </div>
+      <div class="phase phase--4">
+        <p class="label">03 — Superficie</p>
+        <h2>Rompe l'acqua. Punta l'orizzonte.</h2>
+      </div>
+      <p class="phase phase--5 label" aria-hidden="true">Immersione</p>
+    </section>
+
+    <!-- 2 · PROFONDITÀ: sentence reveal (009) mentre la camera affonda tra bolle e neve marina -->
+    <section class="deep" id="profondita" aria-label="Profondità">
+      <img class="fallback" src="media/key-start-1600.webp" alt="Fondale oceanico con raggi di luce e frammenti metallici dello scafo." width="1600" height="905" loading="lazy" decoding="async">
+      <p class="deep__note">Zona batipelagica. Oltre i mille metri la luce del sole non arriva; a tremila la pressione supera i trecento bar.</p>
+      <div class="deep__center">
+        <div class="deep__stack">
+          <p class="sentence">Torniamo giù.</p>
+          <p class="sentence">Tremila metri d'acqua.</p>
+          <p class="sentence">Buio, silenzio, pressione.</p>
+          <p class="sentence">Qui nasce ogni ABYSS.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · ASSEMBLAGGIO: scafo procedurale a piastre (Three.js), sezione pinnata -->
+    <section class="build" id="assemblaggio" aria-label="Assemblaggio dello scafo">
+      <img class="fallback" src="media/key-start-1600.webp" alt="Lo scafo in titanio adagiato sul fondale tra le piastre ancora sparse." width="1600" height="905" loading="lazy" decoding="async">
+      <div class="build__hud">
+        <p class="label">Cantiere · concept</p>
+        <p class="build__count"><span class="build__num">000</span><span class="build__of"> / 000 piastre</span></p>
+        <div class="build__meter" aria-hidden="true"><i></i></div>
+      </div>
+      <ol class="build__steps">
+        <li class="step"><span class="label">01 · Chiglia</span><h2>La lama si posa sul fondale.</h2><p>Quarantotto metri di titanio, tracciati da una sola linea.</p></li>
+        <li class="step"><span class="label">02 · Murate</span><h2>Le piastre arrivano dal buio.</h2><p>Ognuna trova il suo posto e si chiude sulla vicina. Nessuna giunzione fuori posto.</p></li>
+        <li class="step"><span class="label">03 · Vetro e luce</span><h2>Fasce scure, linee ciano.</h2><p>Le luci si accendono da poppa a prua e disegnano la sagoma nel buio.</p></li>
+        <li class="step"><span class="label">04 · Risalita</span><h2>Lo scafo si stacca dal fondale.</h2><p>Da qui in poi si sale soltanto.</p></li>
+      </ol>
+    </section>
+
+    <!-- 4 · SCHEDA: sonar con hotspot, dati dichiarati come concept -->
+    <section class="spec" id="scheda" aria-labelledby="spec-title">
+      <div class="spec__head">
+        <p class="label">Scheda sonar · valori di concept</p>
+        <h2 id="spec-title" class="spec__title" data-split="chars">ABYSS 48</h2>
+        <p class="spec__lead">Un contatto per ogni scelta di progetto. Tocca o passa sopra un punto del sonar.</p>
+      </div>
+      <div class="spec__grid">
+        <div class="sonar" data-layer="1">
+          <div class="sonar__disc">
+            <svg class="sonar__svg" viewBox="0 0 600 600" aria-hidden="true">
+              <defs>
+                <radialGradient id="sonarBg" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#0d3550"/>
+                  <stop offset="1" stop-color="#04121f"/>
+                </radialGradient>
+              </defs>
+              <circle cx="300" cy="300" r="296" fill="url(#sonarBg)"/>
+              <g class="sonar__rings" fill="none" stroke="#33F0FF">
+                <circle cx="300" cy="300" r="74" opacity=".22"/>
+                <circle cx="300" cy="300" r="148" opacity=".22"/>
+                <circle cx="300" cy="300" r="222" opacity=".22"/>
+                <circle cx="300" cy="300" r="294" opacity=".45"/>
+                <path d="M300 6 V594 M6 300 H594" opacity=".14"/>
+              </g>
+              <g class="sonar__bearing" stroke="#9AA4AD" opacity=".55"></g>
+              <!-- ABYSS 48 visto dall'alto, prua verso nord -->
+              <g class="sonar__hull">
+                <path d="M300 92 C 316 170 346 246 349 318 L 347 492 L 253 492 L 251 318 C 254 246 284 170 300 92 Z" fill="rgba(154,164,173,.12)" stroke="#9AA4AD" stroke-width="1.6"/>
+                <path d="M300 232 C 318 262 326 300 326 340 L 325 440 L 275 440 L 274 340 C 274 300 282 262 300 232 Z" fill="rgba(10,37,64,.85)" stroke="#9AA4AD" stroke-width="1"/>
+                <path d="M300 112 C 314 180 340 250 343 318 L 342 470" fill="none" stroke="#33F0FF" stroke-width="1.6"/>
+                <path d="M300 112 C 286 180 260 250 257 318 L 258 470" fill="none" stroke="#33F0FF" stroke-width="1.6"/>
+                <path d="M262 492 H338" stroke="#9AA4AD" stroke-width="1"/>
+              </g>
+            </svg>
+            <div class="sonar__sweep" aria-hidden="true"></div>
+            <button class="hotspot" type="button" style="--x:50%;--y:17%" data-spot="0" aria-pressed="false"><span class="sr-only">Prua a lama</span></button>
+            <button class="hotspot" type="button" style="--x:45.5%;--y:60%" data-spot="1" aria-pressed="false"><span class="sr-only">Vetro scuro</span></button>
+            <button class="hotspot" type="button" style="--x:57.5%;--y:40%" data-spot="2" aria-pressed="false"><span class="sr-only">Linee di luce</span></button>
+            <button class="hotspot" type="button" style="--x:50%;--y:80%" data-spot="3" aria-pressed="false"><span class="sr-only">Poppa aperta</span></button>
+            <p class="sonar__n label" aria-hidden="true">Scansione <span>000</span>°</p>
+          </div>
+          <div class="sonar__panel" aria-live="polite">
+            <p class="label sonar__bearing-label">Contatto <span class="sonar__id">01</span> · rilevamento <span class="sonar__deg">000°</span></p>
+            <h3 class="sonar__title">Prua a lama</h3>
+            <p class="sonar__text">Una prua verticale, affilata come una chiglia rovesciata: taglia l'onda invece di salirci sopra.</p>
+          </div>
+        </div>
+
+        <figure class="spec__photo" data-layer="2">
+          <div class="spec__frame tilt">
+            <img src="media/detail-2-900.webp" alt="La prua in titanio di ABYSS 48 fende un'onda, con le linee di luce ciano lungo la murata." width="900" height="1125" loading="lazy" decoding="async">
+          </div>
+          <figcaption class="label">Prua e murata, linea di luce a dritta</figcaption>
+        </figure>
+
+        <div class="spec__side" data-layer="3">
+          <dl class="spec__data">
+            <div><dt>Lunghezza</dt><dd>48 m</dd></div>
+            <div><dt>Scafo</dt><dd>Piastre di titanio</dd></div>
+            <div><dt>Prua</dt><dd>A lama, verticale</dd></div>
+            <div><dt>Vetro</dt><dd>Doppia fascia fumé</dd></div>
+            <div><dt>Luci</dt><dd>Linee ciano lungo le murate</dd></div>
+          </dl>
+          <p class="spec__note">Dati di fantasia: ABYSS 48 è un progetto concept, non un'imbarcazione reale.</p>
+          <button class="btn btn--line magnetic" type="button" data-dialog="Scheda tecnica">Scheda tecnica</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · SUPERFICIE: attraversamento della linea d'acqua in shader -->
+    <section class="surface" id="superficie" aria-label="Superficie">
+      <div class="surface__sticky">
+        <p class="label surface__label">Quota</p>
+        <p class="surface__big"><span class="surface__num">0</span> m</p>
+        <p class="surface__line">Aria. Luce. Orizzonte.</p>
+      </div>
+    </section>
+
+    <!-- 6 · MARE APERTO: scroll orizzontale (011) con lettere che si assestano -->
+    <section class="open" id="mare-aperto" aria-label="Mare aperto">
+      <div class="open__head">
+        <p class="label">Mare aperto · rotta libera</p>
+        <p class="open__intro">Fuori dall'acqua lo scafo non cambia linea. Cambia soltanto la luce.</p>
+      </div>
+      <div class="open__track">
+        <h2 class="open__word" aria-label="Mare aperto"><span class="open__w">Mare</span></h2>
+        <figure class="open__card open__card--tall">
+          <div class="open__img"><img src="media/detail-1-900.webp" alt="ABYSS 48 visto dall'alto mentre accelera, con la scia bianca che si apre a ventaglio." width="900" height="1125" loading="lazy" decoding="async"></div>
+          <figcaption><span class="label">Dall'alto</span>La scia disegna la rotta.</figcaption>
+        </figure>
+        <p class="open__word open__word--2" aria-hidden="true"><span class="open__w">aperto</span></p>
+        <figure class="open__card open__card--wide">
+          <div class="open__img"><img src="media/key-end-1600.webp" alt="ABYSS 48 di tre quarti, la prua a lama solleva spruzzi sotto un cielo coperto attraversato dal sole." width="1600" height="905" loading="lazy" decoding="async"></div>
+          <figcaption><span class="label">Tre quarti di prua</span>Quarantotto metri che aprono l'onda.</figcaption>
+        </figure>
+        <p class="open__quote">Nato sotto.<br>Fatto per stare sopra.</p>
+      </div>
+      <div class="open__progress" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- 7 · FINALE: l'onda porta all'orizzonte, CTA -->
+    <section class="finale" id="finale" aria-labelledby="finale-title">
+      <svg class="finale__wave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+        <path class="wave-back" d="M0 120 C 180 60 360 60 540 110 C 720 160 900 160 1080 100 C 1260 50 1350 70 1440 90 L1440 220 L0 220 Z"/>
+        <path class="wave-front" d="M0 150 C 200 110 380 100 560 140 C 740 180 920 185 1100 140 C 1260 100 1360 110 1440 130 L1440 220 L0 220 Z"/>
+      </svg>
+      <div class="finale__media">
+        <img class="finale__img" src="media/hero-end.webp" alt="ABYSS 48 si allontana verso l'orizzonte lasciando una scia bianca, sotto un fascio di sole tra le nuvole." width="1280" height="720" loading="lazy" decoding="async">
+      </div>
+      <div class="finale__copy">
+        <p class="label">Quota 0 m · Orizzonte</p>
+        <h2 id="finale-title" class="finale__title" data-split="words">Il mare aperto comincia qui.</h2>
+        <button class="btn btn--big magnetic" type="button" data-dialog="Prova in mare">Prenota una prova in mare</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <!-- Indice delle quote (navigazione mobile) -->
+  <dialog class="menu" id="quote-menu" aria-label="Indice delle quote">
+    <div class="menu__head">
+      <p class="label">Indice delle quote</p>
+      <button class="menu__close" type="button" data-close>Chiudi</button>
+    </div>
+    <ol class="menu__list">
+      <li><a href="#hero"><span class="menu__d">−3000</span>Fondale</a></li>
+      <li><a href="#profondita"><span class="menu__d">−3000</span>Abisso</a></li>
+      <li><a href="#assemblaggio"><span class="menu__d">−1600</span>Cantiere</a></li>
+      <li><a href="#scheda"><span class="menu__d">−300</span>Scheda</a></li>
+      <li><a href="#superficie"><span class="menu__d">0</span>Superficie</a></li>
+      <li><a href="#mare-aperto"><span class="menu__d">0</span>Mare aperto</a></li>
+      <li><a href="#finale"><span class="menu__d">0</span>Orizzonte</a></li>
+    </ol>
+    <button class="btn magnetic" type="button" data-dialog="Prova in mare">Prenota una prova in mare</button>
+  </dialog>
+
+  <!-- CTA: concept, nessun ordine reale -->
+  <dialog class="concept" id="concept" aria-labelledby="concept-title" aria-describedby="concept-text">
+    <div class="concept__sonar" aria-hidden="true"><i></i><i></i></div>
+    <p class="label concept__label">Prova in mare</p>
+    <h2 id="concept-title" class="concept__title">Solo un concept.</h2>
+    <p id="concept-text" class="concept__text">ABYSS è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+    <button class="btn concept__close" type="button" data-close>Chiudi</button>
+  </dialog>
+</body>
+</html>

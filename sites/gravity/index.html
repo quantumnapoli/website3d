@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GRAVITY — Defy Physics · G-0</title>
+  <meta name="description" content="GRAVITY G-0: una sneaker sperimentale che si smonta a gravità zero, attraversa la propria suola a celle esagonali e si ricompone in un lancio. Concept creativo dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050A1F">
+  <meta property="og:title" content="GRAVITY — Defy Physics">
+  <meta property="og:description" content="Sneaker G-0 a gravità zero. Brand immaginario, concept creativo dimostrativo.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050A1F'/><path d='M32 9 52 20.5v23L32 55 12 43.5v-23Z' fill='none' stroke='%23FF4D1A' stroke-width='6'/><circle cx='32' cy='32' r='5' fill='%23EEF3FF'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@300;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // orientamento deciso all'avvio: serve a scegliere il video (16:9 o 3:4) prima che parta il download
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (window.innerWidth / window.innerHeight < 1) d.classList.add('portrait');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('rm');
+    })();
+  </script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#zerog">Salta il volo introduttivo</a>
+
+  <!-- LOADER: calibrazione della gravità (progress reale: font, video, texture) -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <svg class="loader__hex" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 88 28v44L50 94 12 72V28Z"/></svg>
+      <p class="loader__g"><span class="loader__gval">1.00</span><small>g</small></p>
+      <p class="loader__label">Calibrazione gravità <span class="loader__pct">000</span>%</p>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- HUD fisso: angoli tecnici, marchio, telemetria -->
+  <div class="hud" aria-hidden="true">
+    <span class="hud__corner hud__corner--tl"></span><span class="hud__corner hud__corner--tr"></span>
+    <span class="hud__corner hud__corner--bl"></span><span class="hud__corner hud__corner--br"></span>
+    <div class="hud__brand">
+      <svg viewBox="0 0 100 100"><path d="M50 6 88 28v44L50 94 12 72V28Z"/></svg>
+      <div><strong>GRAVITY</strong><span class="hud__section"><b>01</b> / 06 — Volo</span></div>
+    </div>
+    <dl class="hud__tele">
+      <div><dt>Quota</dt><dd class="t-alt">00 000 m</dd></div>
+      <div><dt>Vel</dt><dd class="t-vel">00.0 m/s</dd></div>
+      <div class="hud__tele-t"><dt>T+</dt><dd class="t-time">00.00 s</dd></div>
+    </dl>
+    <div class="hud__ladder"><div class="hud__ladder-track"></div></div>
+  </div>
+
+  <!-- NAVIGAZIONE: capsula flottante con indicatore g -->
+  <div class="dock">
+    <nav class="capsule" aria-label="Sezioni della pagina">
+      <div class="gauge" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><circle class="gauge__track" cx="20" cy="20" r="15"/><circle class="gauge__fill" cx="20" cy="20" r="15"/></svg>
+        <span class="gauge__val">0.00</span><span class="gauge__unit">g</span>
+      </div>
+      <span class="capsule__current" aria-hidden="true">Volo</span>
+      <button class="capsule__toggle" type="button" aria-expanded="false" aria-controls="capsule-links">
+        <span class="sr-only">Apri l'elenco delle sezioni</span><i></i><i></i>
+      </button>
+      <ul class="capsule__links" id="capsule-links">
+        <li><a href="#volo" data-nav="volo">Volo</a></li>
+        <li><a href="#zerog" data-nav="zerog">Zero g</a></li>
+        <li><a href="#lattice" data-nav="lattice">Lattice</a></li>
+        <li><a href="#anatomia" data-nav="anatomia">Anatomia</a></li>
+        <li><a href="#drop" data-nav="drop">Drop</a></li>
+      </ul>
+      <span class="capsule__pill" aria-hidden="true"></span>
+    </nav>
+    <button class="btn btn--ir dock__cta" type="button" data-dialog data-magnet>Pre-ordina</button>
+  </div>
+
+  <main>
+    <!-- 1. VOLO: video MAGI-2 in scrub bidirezionale, sezione pinnata -->
+    <section class="hero" id="volo" aria-label="Volo: la G-0 a gravità zero">
+      <div class="hero__stage">
+        <div class="hero__media" data-depth="-10">
+          <video class="hero__video" muted playsinline preload="auto" aria-hidden="true"></video>
+          <img class="hero__still" src="media/hero-end.jpg" alt="La sneaker G-0 ricomposta, con l'intersuola accesa e una scia arancio infrarosso" decoding="async">
+        </div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <div class="hero__horizon" aria-hidden="true" data-depth="6"><span></span><span></span><span></span></div>
+        <div class="hero__streak" aria-hidden="true"></div>
+
+        <header class="hero__intro" data-depth="14">
+          <p class="kicker"><span class="dot"></span>G-0 · Drop concept 001 · gravità <b>0.00 g</b></p>
+          <h1 class="wordmark" aria-label="GRAVITY — Defy Physics">
+            <span class="wordmark__row" aria-hidden="true"><span class="wm">G</span><span class="wm">R</span><span class="wm">A</span><span class="wm">V</span><span class="wm">I</span><span class="wm">T</span><span class="wm">Y</span></span>
+          </h1>
+          <p class="payoff" aria-hidden="true">Defy <em>Physics</em></p>
+          <p class="hero__lead">Una sneaker che non conosce il peso. Scorri: la gravità è spenta.</p>
+        </header>
+
+        <div class="hero__phases">
+          <article class="phase phase--2">
+            <p class="phase__idx">02 / 04 · Disassemblaggio</p>
+            <h2 class="phase__title" data-chars>Smontata in volo.</h2>
+            <p class="phase__text">Tomaia, esoscheletro, lacci, soletta, piastra. Ogni parte si stacca e resta sospesa dov'è.</p>
+          </article>
+          <article class="phase phase--3">
+            <p class="phase__idx">03 / 04 · Attraversamento</p>
+            <h2 class="phase__title" data-chars>Dentro la suola.</h2>
+            <p class="phase__text">Un tunnel di celle esagonali. Qui il passo cambia forma e diventa luce.</p>
+          </article>
+          <article class="phase phase--4">
+            <p class="phase__idx">04 / 04 · Lancio</p>
+            <h2 class="phase__title" data-chars>Ricomposta. Lanciata.</h2>
+            <p class="phase__text">Tutto torna al suo posto in un colpo solo. Poi resta la scia.</p>
+          </article>
+        </div>
+
+        <ol class="parts-log" aria-hidden="true">
+          <li><span>01</span>Tomaia<em>separata</em></li>
+          <li><span>02</span>Esoscheletro<em>separato</em></li>
+          <li><span>03</span>Lacci<em>separati</em></li>
+          <li><span>04</span>Soletta<em>separata</em></li>
+          <li><span>05</span>Piastra<em>separata</em></li>
+          <li><span>06</span>Lattice<em>esposto</em></li>
+        </ol>
+
+        <div class="readout" aria-hidden="true">
+          <p class="readout__phase">Fase <b class="r-idx">01</b> — <span class="r-name">Sospensione</span></p>
+          <div class="readout__ticks"><i></i><i></i><i></i><i></i></div>
+          <p class="readout__time">T+ <span class="r-time">00.00</span> s / 12.24 s</p>
+        </div>
+
+        <p class="hero__hint" aria-hidden="true"><i></i>Scorri per spegnere la gravità</p>
+      </div>
+    </section>
+
+    <!-- 2. ZERO G: particelle e fibre in Three.js, componenti sospesi, word float up (015) -->
+    <section class="zerog" id="zerog" aria-labelledby="zerog-title">
+      <div class="zerog__inner">
+        <p class="kicker kicker--sec"><span class="dot"></span>02 — Zero g</p>
+        <h2 class="floatwords" id="zerog-title" aria-label="Niente peso. Niente attrito. Solo spinta.">
+          <span class="fw"><span class="fw__a">Niente</span><span class="fw__b">Niente</span></span>
+          <span class="fw"><span class="fw__a">peso.</span><span class="fw__b">peso.</span></span><br>
+          <span class="fw"><span class="fw__a">Niente</span><span class="fw__b">Niente</span></span>
+          <span class="fw"><span class="fw__a">attrito.</span><span class="fw__b">attrito.</span></span><br>
+          <span class="fw"><span class="fw__a">Solo</span><span class="fw__b">Solo</span></span>
+          <span class="fw fw--ir"><span class="fw__a">spinta.</span><span class="fw__b">spinta.</span></span>
+        </h2>
+        <div class="zerog__copy">
+          <p>La G-0 è stata pensata sospesa. Ogni componente è nato da solo, a mezz'aria, prima di toccare gli altri.</p>
+          <p class="zerog__meta"><span>Fibre in deriva</span><span>Pulviscolo</span><span>Muovi il puntatore: si spostano</span></p>
+        </div>
+      </div>
+      <img class="nogl-only zerog__fallback" src="media/detail-1.webp" alt="Vista esplosa della G-0: tomaia, esoscheletro, lacci, soletta, piastra e intersuola lattice" loading="lazy" decoding="async" width="1120" height="1400">
+    </section>
+
+    <!-- 3. LATTICE: volo Three.js dentro la suola (InstancedMesh esagonale), sezione pinnata -->
+    <section class="lattice" id="lattice" aria-labelledby="lattice-title">
+      <div class="lattice__stage">
+        <img class="nogl-only lattice__fallback" src="media/detail-2.webp" alt="Intersuola lattice della G-0 accesa in arancio infrarosso" loading="lazy" decoding="async" width="1120" height="1400">
+        <div class="lattice__head">
+          <p class="kicker kicker--sec"><span class="dot"></span>03 — Lattice</p>
+          <h2 id="lattice-title" class="lattice__title">Volo dentro<br>l'intersuola</h2>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <p class="step__idx">00 · Ingresso</p>
+            <h3 class="step__title">Attraverso l'esploso.</h3>
+            <p class="step__text">Si passa tra soletta e piastra. Davanti, la bocca del lattice.</p>
+          </article>
+          <article class="step">
+            <p class="step__idx">01 · Griglia</p>
+            <h3 class="step__title">Celle identiche.</h3>
+            <p class="step__text"><span class="n-cells">1.280</span> esagoni in fila, tutti uguali. Per ora.</p>
+          </article>
+          <article class="step">
+            <p class="step__idx">02 · Onda</p>
+            <h3 class="step__title">La griglia si piega.</h3>
+            <p class="step__text">Sotto il passo l'intersuola diventa un'onda che corre in avanti.</p>
+          </article>
+          <article class="step">
+            <p class="step__idx">03 · Accensione</p>
+            <h3 class="step__title">Cella dopo cella.</h3>
+            <p class="step__text">La spinta torna indietro in arancio infrarosso.</p>
+            <a class="btn btn--ghost" href="#anatomia" data-magnet>Scopri l'anatomia</a>
+          </article>
+        </div>
+        <dl class="lattice__tele" aria-hidden="true">
+          <div><dt>Profondità</dt><dd class="l-depth">00.0 mm</dd></div>
+          <div><dt>Morph</dt><dd class="l-morph">000 %</dd></div>
+          <div><dt>Celle accese</dt><dd class="l-lit">0000</dd></div>
+        </dl>
+        <div class="lattice__iris" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 4. ANATOMIA: esploso con hotspot interattivi (hover, tap, tastiera) e tilt -->
+    <section class="anatomy" id="anatomia" aria-labelledby="anatomy-title">
+      <div class="anatomy__grid">
+        <div class="anatomy__copy">
+          <p class="kicker kicker--dark"><span class="dot"></span>04 — Anatomia</p>
+          <h2 id="anatomy-title" class="anatomy__title" data-split="words">Sei strati. Zero peso.</h2>
+          <p class="anatomy__lead">Tocca un punto sull'esploso, o scegli dall'elenco. Le specifiche sono di fantasia: G-0 è un concept.</p>
+          <ol class="parts" role="list">
+            <li><button type="button" class="part" data-part="0" aria-controls="part-info"><span>01</span>Tomaia</button></li>
+            <li><button type="button" class="part" data-part="1" aria-controls="part-info"><span>02</span>Esoscheletro</button></li>
+            <li><button type="button" class="part" data-part="2" aria-controls="part-info"><span>03</span>Lacci</button></li>
+            <li><button type="button" class="part" data-part="3" aria-controls="part-info"><span>04</span>Soletta</button></li>
+            <li><button type="button" class="part" data-part="4" aria-controls="part-info"><span>05</span>Piastra</button></li>
+            <li><button type="button" class="part" data-part="5" aria-controls="part-info"><span>06</span>Lattice</button></li>
+          </ol>
+        </div>
+        <figure class="viewer">
+          <div class="viewer__card">
+            <img class="viewer__img" src="media/detail-1.webp" alt="Vista esplosa della G-0 su fondo blu notte: dall'alto tomaia, esoscheletro cromato, lacci, soletta, piastra e intersuola lattice accesa" loading="lazy" decoding="async" width="1120" height="1400">
+            <div class="viewer__grid" aria-hidden="true"></div>
+            <div class="viewer__spots">
+              <button type="button" class="spot" data-part="0" style="--x:44%;--y:15%" aria-label="Tomaia"><i></i></button>
+              <button type="button" class="spot" data-part="1" style="--x:61%;--y:36%" aria-label="Esoscheletro"><i></i></button>
+              <button type="button" class="spot" data-part="2" style="--x:50%;--y:45.5%" aria-label="Lacci"><i></i></button>
+              <button type="button" class="spot" data-part="3" style="--x:38%;--y:52.5%" aria-label="Soletta"><i></i></button>
+              <button type="button" class="spot" data-part="4" style="--x:55%;--y:62.5%" aria-label="Piastra"><i></i></button>
+              <button type="button" class="spot" data-part="5" style="--x:36%;--y:74%" aria-label="Lattice"><i></i></button>
+            </div>
+            <div class="viewer__info" id="part-info" aria-live="polite">
+              <p class="viewer__idx">01 / 06</p>
+              <p class="viewer__name">Tomaia</p>
+              <p class="viewer__desc">Maglia ingegnerizzata ice-white: aperta dove il piede scalda, fitta dove spinge.</p>
+            </div>
+          </div>
+          <figcaption class="viewer__cap"><span>Esploso G-0</span><span>Scala 1:1 · concept</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5. DROP: slide con rotazione 3D allo scroll (031), cambio colore pieno -->
+    <section class="drop" id="drop" aria-labelledby="drop-title">
+      <h2 class="sr-only" id="drop-title">Drop 001</h2>
+      <div class="slide slide--cobalt">
+        <div class="slide__wrap">
+          <div class="slide__content">
+            <div class="slide__top"><p class="slide__big">G-0</p><p class="slide__tag">Drop 001<br>Ice / Cobalt</p></div>
+            <div class="slide__bottom">
+              <p class="slide__text">Maglia ghiaccio, gabbia cromata cobalto, intersuola a celle. Il primo modello GRAVITY nasce per un solo gesto: staccarsi da terra.</p>
+              <div class="slide__media"><span class="slide__num">(01)</span><img src="media/key-end.webp" alt="La G-0 sospesa nello spazio, di profilo, con l'orizzonte luminoso sullo sfondo" loading="lazy" decoding="async" width="1920" height="1086"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide slide--ir">
+        <div class="slide__wrap">
+          <div class="slide__content">
+            <div class="slide__top"><p class="slide__big">Infrarosso</p><p class="slide__tag">Intersuola<br>Lattice</p></div>
+            <div class="slide__bottom">
+              <p class="slide__text">Da ferma l'intersuola è cristallo. In corsa si accende, cella per cella, e restituisce la spinta.</p>
+              <div class="slide__media slide__media--tall"><span class="slide__num">(02)</span><img src="media/detail-2.webp" alt="Dettaglio della G-0: esoscheletro cobalto sopra l'intersuola accesa in arancio" loading="lazy" decoding="async" width="1120" height="1400"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide slide--void">
+        <div class="slide__wrap">
+          <div class="slide__content">
+            <div class="slide__top"><p class="slide__big">Scheda</p><p class="slide__tag">(03)<br>concept</p></div>
+            <div class="slide__bottom slide__bottom--spec">
+              <dl class="spec">
+                <div><dt>Modello</dt><dd>G-0</dd></div>
+                <div><dt>Colorway</dt><dd>Ice / Cobalt / Infrared</dd></div>
+                <div><dt>Tomaia</dt><dd>Maglia ingegnerizzata</dd></div>
+                <div><dt>Intersuola</dt><dd>Lattice esagonale</dd></div>
+                <div><dt>Peso percepito</dt><dd>0,00 g <small>(licenza poetica)</small></dd></div>
+                <div><dt>Disponibilità</dt><dd>Nessuna: è un concept</dd></div>
+              </dl>
+              <div class="spec__cta">
+                <p>Le cifre sono di fantasia. Il desiderio, quello no.</p>
+                <button class="btn btn--ir btn--lg" type="button" data-dialog data-magnet>Pre-ordina il drop</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINALE: ultimo fotogramma reale + registro di volo (048, rotazione 360 con lo scroll) -->
+    <section class="finale" id="finale" aria-labelledby="finale-title">
+      <div class="finale__sticky">
+        <img class="finale__bg" src="media/hero-end.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720" data-depth="-8">
+        <div class="finale__shade" aria-hidden="true"></div>
+        <div class="finale__copy" data-depth="10">
+          <p class="kicker"><span class="dot"></span>T+ 12.24 s · lancio completato</p>
+          <h2 id="finale-title" class="finale__title" data-split="words">Lascia la gravità a terra.</h2>
+          <button class="btn btn--ir btn--lg" type="button" data-dialog data-magnet>Pre-ordina il drop</button>
+        </div>
+      </div>
+      <div class="flightlog" aria-label="Registro di volo: otto fotogrammi della ripresa">
+        <p class="flightlog__title" aria-hidden="true">Registro di volo</p>
+        <figure class="log"><img src="media/log-1.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 00.4 s</figcaption></figure>
+        <figure class="log"><img src="media/log-2.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 02.6 s</figcaption></figure>
+        <figure class="log"><img src="media/log-3.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 03.8 s</figcaption></figure>
+        <figure class="log"><img src="media/log-4.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 05.0 s</figcaption></figure>
+        <figure class="log"><img src="media/log-5.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 06.6 s</figcaption></figure>
+        <figure class="log"><img src="media/log-6.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 08.2 s</figcaption></figure>
+        <figure class="log"><img src="media/log-7.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 10.3 s</figcaption></figure>
+        <figure class="log"><img src="media/log-8.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 12.0 s</figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <dialog class="modal" id="concept-dialog" aria-labelledby="modal-title">
+    <div class="modal__box">
+      <p class="modal__tag">Avviso · 0.00 g</p>
+      <h2 class="modal__title" id="modal-title">Nessun decollo reale.</h2>
+      <p class="modal__text">GRAVITY è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+      <button class="btn btn--ice modal__close" type="button" value="close">Ho capito</button>
+    </div>
+  </dialog>
+</body>
+</html>

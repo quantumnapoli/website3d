@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CACAO 72 — The Dark Matter</title>
+  <meta name="description" content="CACAO 72, fondente al 72 %. Una fava di cacao si apre, diventa cioccolato liquido, vortice e infine una tavoletta a esagoni avvolta nel rame. Concept creativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#120A07">
+  <meta property="og:title" content="CACAO 72 — The Dark Matter">
+  <meta property="og:description" content="Dalla fava alla tavoletta: un viaggio nella materia oscura del cioccolato fondente al 72 %.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 56 18v28L32 60 8 46V18z' fill='%23120A07' stroke='%23C07A4A' stroke-width='4'/><path d='M20 24h24v6c0 10-6 14-12 22-6-8-12-12-12-22z' fill='%23C07A4A'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- LOADER: l'esagono si riempie di cioccolato; il contatore arriva a 72 come la percentuale di cacao -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento">
+    <div class="loader__inner">
+      <svg class="loader__hex" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><clipPath id="hexclip"><path d="M50 4 90 27v46L50 96 10 73V27z"/></clipPath></defs>
+        <g clip-path="url(#hexclip)">
+          <g class="loader__liquid"><path class="loader__wave" d="M-100 0q12.5 -6 25 0t25 0q12.5 -6 25 0t25 0q12.5 -6 25 0t25 0q12.5 -6 25 0t25 0q12.5 -6 25 0t25 0q12.5 -6 25 0t25 0q12.5 -6 25 0t25 0V130H-100Z"/></g>
+        </g>
+        <path class="loader__stroke" d="M50 4 90 27v46L50 96 10 73V27z"/>
+      </svg>
+      <p class="loader__count"><span class="loader__num">00</span><small>%</small></p>
+      <p class="loader__label">Fondente in tempera</p>
+      <div class="loader__bar" aria-hidden="true"><i></i></div>
+    </div>
+    <svg class="loader__drips drips" data-drips="loader" aria-hidden="true" preserveAspectRatio="none"></svg>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav" data-theme="dark">
+    <a class="nav__logo" href="#top" aria-label="CACAO 72, torna all'inizio">CACAO <b>72</b></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#origine">Origine</a>
+      <a href="#materia">Materia</a>
+      <a href="#degustazione">Degustazione</a>
+      <a href="#tavoletta">Tavoletta</a>
+      <i class="nav__mark" aria-hidden="true"></i>
+    </nav>
+    <div class="nav__right">
+      <button class="pill pill--cream js-cta magnetic" type="button"><span>Acquista</span><svg class="pill__drips" viewBox="0 0 120 30" aria-hidden="true" preserveAspectRatio="none"><path d="M14 0h10v9a5 5 0 0 1-10 0z"/><path d="M52 0h8v16a4 4 0 0 1-8 0z"/><path d="M92 0h11v6a5.5 5.5 0 0 1-11 0z"/></svg></button>
+      <button class="nav__burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr-only">Apri il menu</span><i></i><i></i></button>
+    </div>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <svg class="menu__drips drips" data-drips="menu" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <nav class="menu__links" aria-label="Menu">
+      <a href="#origine"><small>01</small>Origine</a>
+      <a href="#materia"><small>02</small>Materia</a>
+      <a href="#degustazione"><small>03</small>Degustazione</a>
+      <a href="#metodo"><small>04</small>Metodo</a>
+      <a href="#tavoletta"><small>05</small>Tavoletta</a>
+    </nav>
+    <p class="menu__foot">Fondente 72 % · The Dark Matter</p>
+  </div>
+
+  <main id="top">
+    <!-- 1. HERO — video MAGI-2 in scrub, pinnato 500vh -->
+    <section class="hero" id="hero" aria-label="The Dark Matter">
+      <div class="hero__pin">
+        <div class="hero__media" data-depth="-0.5">
+          <video class="hero__video" muted playsinline preload="auto" poster="media/hero-poster.jpg" aria-hidden="true"></video>
+          <img class="hero__still" src="img/hero-end.webp" alt="Tavoletta fondente con rilievo esagonale avvolta in carta cacao e lamina di rame" decoding="async">
+        </div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <div class="hero__veil" aria-hidden="true"></div>
+        <div class="hero__copy" data-depth="0.5">
+          <div class="phase is-on" data-phase="0">
+            <p class="kicker">Cioccolato fondente · 72 % cacao</p>
+            <h1 class="hero__title" aria-label="The Dark Matter"><span class="hero__line">The Dark</span><span class="hero__line hero__line--b">Matter</span></h1>
+            <p class="phase__text">Una fava di cacao. Dentro, un universo.</p>
+          </div>
+          <div class="phase" data-phase="1">
+            <p class="phase__num">01 — Apertura</p>
+            <h2 class="phase__title">La fava si apre.</h2>
+            <p class="phase__text">Fave, granella e polvere scura escono piano, come stelle da una crepa.</p>
+          </div>
+          <div class="phase" data-phase="2">
+            <p class="phase__num">02 — Colata</p>
+            <h2 class="phase__title">Cascata. Vortice.</h2>
+            <p class="phase__text">La materia diventa liquida, gira su sé stessa, si addensa.</p>
+          </div>
+          <div class="phase" data-phase="3">
+            <p class="phase__num">03 — Forma</p>
+            <h2 class="phase__title">Settantadue.</h2>
+            <p class="phase__text">Si raffredda in esagoni lucidi. Il rame la avvolge.</p>
+          </div>
+        </div>
+        <div class="hero__rail" aria-hidden="true">
+          <span class="hero__time">00:00</span>
+          <div class="hero__track"><i class="hero__progress"></i><b></b><b></b><b></b></div>
+          <span>00:12</span>
+        </div>
+        <p class="hero__hint" aria-hidden="true"><span>Scorri per aprire</span><i></i></p>
+        <div class="curtain" aria-hidden="true">
+          <div class="curtain__body"></div>
+          <svg class="curtain__drips drips" data-drips="curtain" preserveAspectRatio="none"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ORIGINE — polvere 3D, staggered word reveal (005), parallax multilivello -->
+    <section class="origine" id="origine" aria-labelledby="origine-title">
+      <div class="origine__pin">
+        <svg class="hexgrid hexgrid--a layer" data-depth="0.25" aria-hidden="true"><rect width="100%" height="100%" fill="url(#hexpattern)"/></svg>
+        <p class="origine__big layer" data-depth="0.6" aria-hidden="true">72</p>
+        <div class="origine__head layer" data-depth="1">
+          <p class="eyebrow" id="origine-title">Origine</p>
+          <figure class="origine__fig">
+            <img src="img/note-5.webp" alt="Cabossa aperta con le fave chiare e una tavoletta esagonale" loading="lazy" decoding="async" width="560" height="700">
+            <figcaption>Fave fermentate · cabossa aperta a mano<br>Dati di prodotto: concept</figcaption>
+          </figure>
+        </div>
+        <div class="origine__body layer" data-depth="1.1"><p class="origine__para">Settantadue parti di cacao su cento. Il resto è zucchero di canna, burro di cacao e tempo. Nessuna fretta: la materia oscura si lascia guardare solo da vicino.</p></div>
+      </div>
+    </section>
+
+    <!-- 3. LA MATERIA — shader liquido → rilievo esagonale (Three.js) -->
+    <section class="materia" id="materia" aria-labelledby="materia-title">
+      <div class="materia__pin">
+        <img class="materia__fallback" src="img/step-hex.webp" alt="Cioccolato fuso che si solidifica in un rilievo esagonale" loading="lazy" decoding="async">
+        <div class="materia__ui">
+          <p class="eyebrow" id="materia-title">La materia</p>
+          <ol class="materia__steps" aria-label="Fasi della materia">
+            <li class="is-on">Fluido</li><li>Vortice</li><li>Tempera</li>
+            <i class="materia__bar" aria-hidden="true"></i>
+          </ol>
+        </div>
+        <div class="materia__phases">
+          <div class="mphase is-on" data-mphase="0">
+            <h2 class="mphase__word">Fluido</h2>
+            <p>Si stende lento e riflette tutto. Passa il puntatore: la superficie risponde.</p>
+          </div>
+          <div class="mphase" data-mphase="1">
+            <h2 class="mphase__word">Vortice</h2>
+            <p>Gira su sé stesso, perde aria, diventa denso come velluto.</p>
+          </div>
+          <div class="mphase" data-mphase="2">
+            <h2 class="mphase__word">Tempera</h2>
+            <p>Scende a 31 °C e trova la sua forma: esagoni lucidi, spigoli netti.</p>
+          </div>
+        </div>
+        <p class="materia__hint" aria-hidden="true"><i></i><span class="hint-fine">Muovi il puntatore sul cioccolato</span><span class="hint-touch">Tocca la superficie</span></p>
+        <div class="hexzoom" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 4. DEGUSTAZIONE — ruota rotante delle note (007) -->
+    <section class="degustazione" id="degustazione" aria-labelledby="deg-title">
+      <div class="degustazione__pin">
+        <header class="deg__head">
+          <p class="eyebrow">Degustazione</p>
+          <h2 id="deg-title" class="deg__title" data-words>Sei note, una dopo l'altra.</h2>
+        </header>
+        <div class="wheel" aria-hidden="false">
+          <div class="wheel__circle"><article class="note"><img src="img/note-1.webp" alt="Nastro di cioccolato fuso in caduta" loading="lazy" decoding="async" width="560" height="700"><div class="note__body"><span class="note__n">01</span><h3>Amarena</h3><p>Acida e scura, arriva per prima.</p><span class="note__int" data-int="4" aria-label="Intensità 4 su 6"></span></div></article></div>
+          <div class="wheel__circle"><article class="note"><img src="img/note-2.webp" alt="Fave e granella di cacao sospese" loading="lazy" decoding="async" width="560" height="700"><div class="note__body"><span class="note__n">02</span><h3>Fava tostata</h3><p>Il cuore: pane bruciato e nocciola.</p><span class="note__int" data-int="5" aria-label="Intensità 5 su 6"></span></div></article></div>
+          <div class="wheel__circle"><article class="note"><img src="img/note-3.webp" alt="Vortice di cioccolato liquido" loading="lazy" decoding="async" width="560" height="700"><div class="note__body"><span class="note__n">03</span><h3>Melassa</h3><p>Dolcezza bruna, lenta, mai invadente.</p><span class="note__int" data-int="3" aria-label="Intensità 3 su 6"></span></div></article></div>
+          <div class="wheel__circle"><article class="note"><img src="img/note-4.webp" alt="Buccia rugosa di una cabossa di cacao" loading="lazy" decoding="async" width="560" height="700"><div class="note__body"><span class="note__n">04</span><h3>Tabacco biondo</h3><p>Secco ed elegante, verso la fine.</p><span class="note__int" data-int="3" aria-label="Intensità 3 su 6"></span></div></article></div>
+          <div class="wheel__circle"><article class="note"><img src="img/note-5.webp" alt="Cabossa aperta accanto a una tavoletta" loading="lazy" decoding="async" width="560" height="700"><div class="note__body"><span class="note__n">05</span><h3>Pepe rosa</h3><p>Una scintilla a metà, poi sparisce.</p><span class="note__int" data-int="2" aria-label="Intensità 2 su 6"></span></div></article></div>
+          <div class="wheel__circle"><article class="note"><img src="img/note-6.webp" alt="Rilievo esagonale di cioccolato appena solidificato" loading="lazy" decoding="async" width="560" height="700"><div class="note__body"><span class="note__n">06</span><h3>Cedro</h3><p>Il legno del finale, lungo, che resta.</p><span class="note__int" data-int="4" aria-label="Intensità 4 su 6"></span></div></article></div>
+        </div>
+        <svg class="deg__ring" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="ringpath" d="M100 100m-80 0a80 80 0 1 1 160 0a80 80 0 1 1-160 0"/></defs>
+          <text><textPath href="#ringpath">fondente 72 % · the dark matter · lascia sciogliere · </textPath></text>
+        </svg>
+        <div class="deg__cta">
+          <button class="btn btn--line js-cta magnetic" type="button">Note di degustazione <span aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. METODO — galleria orizzontale sincronizzata (038, indicatore in scaleX) -->
+    <section class="metodo" id="metodo" aria-labelledby="metodo-title">
+      <svg class="metodo__drips drips" data-drips="metodo" aria-hidden="true" preserveAspectRatio="none"></svg>
+      <div class="metodo__pin">
+        <header class="metodo__head">
+          <p class="eyebrow">Metodo</p>
+          <h2 id="metodo-title" class="metodo__title" data-words>Dalla cabossa al rame</h2>
+          <p class="metodo__note">Processo raccontato · concept</p>
+        </header>
+        <div class="metodo__track">
+          <article class="step"><figure><img src="img/step-seam.webp" alt="Cabossa di cacao con la fessura luminosa" loading="lazy" decoding="async" width="1120" height="630"></figure><div class="step__txt"><span>01</span><h3>Raccolta</h3><p>Le cabosse si aprono a mano, una alla volta.</p></div></article>
+          <article class="step"><figure><img src="img/step-open.webp" alt="Cabossa spaccata con fave e granella che escono" loading="lazy" decoding="async" width="1120" height="630"></figure><div class="step__txt"><span>02</span><h3>Fermentazione</h3><p>Sei giorni in cassette di legno, sotto foglie di banano.</p></div></article>
+          <article class="step"><figure><img src="img/step-beans.webp" alt="Fave di cacao sospese nella polvere" loading="lazy" decoding="async" width="1120" height="630"></figure><div class="step__txt"><span>03</span><h3>Tostatura</h3><p>Bassa e lenta, per tenere vive le note di frutta.</p></div></article>
+          <article class="step"><figure><img src="img/step-vortex.webp" alt="Vortice di cioccolato fuso" loading="lazy" decoding="async" width="1120" height="630"></figure><div class="step__txt"><span>04</span><h3>Concaggio</h3><p>Settantadue ore di movimento. La pasta diventa seta.</p></div></article>
+          <article class="step"><figure><img src="img/step-wrap.webp" alt="Tavoletta esagonale avvolta in carta e lamina di rame" loading="lazy" decoding="async" width="1120" height="630"></figure><div class="step__txt"><span>05</span><h3>Tempera e incarto</h3><p>Cristalli stabili, lucido a specchio. Poi carta e rame.</p></div></article>
+        </div>
+        <div class="metodo__sync" aria-hidden="true">
+          <ol><li class="is-on">Raccolta</li><li>Fermentazione</li><li>Tostatura</li><li>Concaggio</li><li>Tempera</li></ol>
+          <div class="metodo__line"><i></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. LA TAVOLETTA — prodotto interattivo: trascina per inclinare, hotspot -->
+    <section class="tavoletta" id="tavoletta" aria-labelledby="tav-title">
+      <svg class="hexgrid hexgrid--b" aria-hidden="true"><rect width="100%" height="100%" fill="url(#hexpattern)"/></svg>
+      <div class="tav__grid">
+        <div class="tav__stage">
+          <div class="product" data-cursor="Trascina" tabindex="0" role="group" aria-label="Tavoletta CACAO 72: trascina per inclinarla, apri i punti per i dettagli">
+            <div class="product__card">
+              <img src="img/bar.webp" alt="Tavoletta fondente CACAO 72 con rilievo esagonale, carta testurizzata e lamina di rame" loading="lazy" decoding="async" width="1400" height="792">
+              <i class="product__glare" aria-hidden="true"></i>
+              <button class="hotspot" type="button" style="--x:44%;--y:40%" aria-expanded="false" data-hs="0"><span class="sr-only">Rilievo esagonale</span></button>
+              <button class="hotspot" type="button" style="--x:72%;--y:37%" aria-expanded="false" data-hs="1"><span class="sr-only">Lamina di rame</span></button>
+              <button class="hotspot" type="button" style="--x:84%;--y:74%" aria-expanded="false" data-hs="2"><span class="sr-only">Carta testurizzata</span></button>
+              <button class="hotspot" type="button" style="--x:15%;--y:30%" aria-expanded="false" data-hs="3"><span class="sr-only">Nastro di cioccolato</span></button>
+            </div>
+          </div>
+          <div class="hs-card" aria-live="polite"><p class="hs-card__k">Dettaglio</p><p class="hs-card__t">Trascina la tavoletta o apri un punto rame.</p></div>
+          <p class="tav__hint"><span class="hint-fine">Trascina per inclinare</span><span class="hint-touch">Trascina col dito per inclinare</span></p>
+        </div>
+        <div class="tav__sheet">
+          <p class="eyebrow eyebrow--dark">La tavoletta</p>
+          <h2 id="tav-title" class="tav__title" data-words>Fondente 72, spezzata in esagoni.</h2>
+          <dl class="specs">
+            <div><dt>Cacao</dt><dd>72 %</dd></div>
+            <div><dt>Peso netto</dt><dd>70 g</dd></div>
+            <div><dt>Ingredienti</dt><dd>Pasta di cacao, zucchero di canna, burro di cacao</dd></div>
+            <div><dt>Concaggio</dt><dd>72 ore</dd></div>
+            <div><dt>Incarto</dt><dd>Carta testurizzata cacao, interno in lamina di rame</dd></div>
+          </dl>
+          <p class="specs__note">Scheda di fantasia: prodotto e dati sono un concept.</p>
+          <button class="pill pill--dark js-cta magnetic" type="button"><span>Acquista la tavoletta</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. FINALE -->
+    <section class="finale" id="finale" aria-labelledby="fin-title">
+      <svg class="finale__drips drips" data-drips="finale" aria-hidden="true" preserveAspectRatio="none"></svg>
+      <div class="finale__frame">
+        <img class="finale__img" src="img/hero-end.webp" alt="La tavoletta CACAO 72 avvolta nel rame con un nastro di cioccolato" loading="lazy" decoding="async" width="1280" height="720">
+        <div class="finale__shade" aria-hidden="true"></div>
+        <div class="finale__copy">
+          <p class="eyebrow">Fine della materia</p>
+          <h2 id="fin-title" class="finale__title"><span class="fl" data-words>Spezzala piano.</span><span class="fl fl--em" data-words>Lasciala sciogliere.</span></h2>
+          <div class="finale__ctas">
+            <button class="pill pill--cream pill--xl js-cta magnetic" type="button"><span>Acquista la tavoletta</span></button>
+            <button class="btn btn--line js-cta magnetic" type="button">Note di degustazione <span aria-hidden="true">↗</span></button>
+            <a class="btn btn--ghost" href="#top">Ricomincia dalla fava ↑</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <dialog class="dialog" id="concept-dialog" aria-labelledby="dlg-title" aria-describedby="dlg-text">
+    <div class="dialog__inner">
+      <p class="eyebrow eyebrow--dark">CACAO <b>72</b></p>
+      <h2 id="dlg-title" class="dialog__title">Questa tavoletta non si spedisce.</h2>
+      <p id="dlg-text" class="dialog__text">CACAO 72 è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+      <button class="pill pill--dark dialog__close" type="button" autofocus><span>Ho capito</span></button>
+    </div>
+  </dialog>
+
+  <!-- motivo esagonale della tavoletta, riusato come griglia -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <pattern id="hexpattern" width="56" height="97" patternUnits="userSpaceOnUse">
+        <path d="M28 0 56 16.2v32.3L28 64.7 0 48.5V16.2zM28 64.7V97" fill="none" stroke="currentColor" stroke-width="1"/>
+      </pattern>
+    </defs>
+  </svg>
+</body>
+</html>

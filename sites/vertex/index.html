@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VERTEX — Building the Impossible</title>
+  <meta name="description" content="VERTEX, costruzioni verticali: dal terreno vuoto alla torre accesa, un piano alla volta. Concept creativo dimostrativo di un brand immaginario.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#121417">
+  <meta property="og:title" content="VERTEX — Building the Impossible">
+  <meta property="og:description" content="Dal terreno vuoto alla torre accesa: lo scroll è il cantiere.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23121417'/><path d='M32 8 L52 56 H42 L32 30 L22 56 H12 Z' fill='%23E9E6DF'/><rect x='12' y='58' width='40' height='3' fill='%23FF5A1F'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/hero-poster.jpg" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="media/hero-mobile-poster.jpg" media="(max-aspect-ratio: 1/1)">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- LOADER: la terra si apre -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__half loader__half--top"></div>
+    <div class="loader__half loader__half--bot"></div>
+    <div class="loader__seam"></div>
+    <div class="loader__inner">
+      <span class="loader__brand">VERTEX</span>
+      <span class="loader__q mono">Rilievo <b class="loader__pct">000</b> %</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- mirino tecnico (cursore) -->
+  <div class="xh" aria-hidden="true"><i class="xh__h"></i><i class="xh__v"></i><b class="xh__box"></b><span class="xh__read mono">x 0000 · y 0000</span></div>
+
+  <!-- HEADER -->
+  <header class="top">
+    <a class="top__logo" href="#hero" aria-label="VERTEX, torna all'inizio">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L34 36 H27 L20 19 L13 36 H6 Z" fill="currentColor"/><rect x="6" y="37" width="28" height="2" fill="#FF5A1F"/></svg>
+      <span>VERTEX</span>
+    </a>
+    <button class="btn btn--top" type="button" data-cta="Avvia un progetto" data-magnetic>
+      <span>Avvia un progetto</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 L13 3 M6 3 H13 V10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+  </header>
+
+  <!-- ALTIMETRO (desktop) -->
+  <nav class="alti" aria-label="Altimetro: sezioni del sito">
+    <div class="alti__read">
+      <span class="alti__p mono">Piano</span>
+      <b class="alti__floor mono">00</b>
+      <span class="alti__m mono">+0,0 m</span>
+    </div>
+    <div class="alti__scale">
+      <div class="alti__ticks" aria-hidden="true"></div>
+      <div class="alti__needle" aria-hidden="true"><i></i></div>
+      <ul class="alti__secs">
+        <li><a href="#hero" data-sec="hero"><i></i><span>Terreno</span></a></li>
+        <li><a href="#manifesto" data-sec="manifesto"><i></i><span>Manifesto</span></a></li>
+        <li><a href="#sistema" data-sec="sistema"><i></i><span>Il sistema</span></a></li>
+        <li><a href="#capacita" data-sec="capacita"><i></i><span>Capacità</span></a></li>
+        <li><a href="#metodo" data-sec="metodo"><i></i><span>Metodo</span></a></li>
+        <li><a href="#modello" data-sec="modello"><i></i><span>La torre</span></a></li>
+        <li><a href="#finale" data-sec="finale"><i></i><span>Coronamento</span></a></li>
+      </ul>
+    </div>
+    <span class="alti__top mono" aria-hidden="true">64</span>
+  </nav>
+
+  <!-- BARRA MOBILE -->
+  <div class="mbar">
+    <div class="mbar__prog" aria-hidden="true"><i></i></div>
+    <span class="mbar__floor mono">P <b>00</b><small>/64</small></span>
+    <span class="mbar__sec">Terreno</span>
+    <button class="mbar__btn" type="button" aria-expanded="false" aria-controls="mmenu"><span>Menu</span><i aria-hidden="true"></i></button>
+  </div>
+  <div class="mmenu" id="mmenu" hidden>
+    <ul>
+      <li><a href="#hero"><span class="mono">00</span>Terreno</a></li>
+      <li><a href="#manifesto"><span class="mono">08</span>Manifesto</a></li>
+      <li><a href="#sistema"><span class="mono">16</span>Il sistema</a></li>
+      <li><a href="#capacita"><span class="mono">32</span>Capacità</a></li>
+      <li><a href="#metodo"><span class="mono">44</span>Metodo</a></li>
+      <li><a href="#modello"><span class="mono">56</span>La torre</a></li>
+      <li><a href="#finale"><span class="mono">64</span>Coronamento</a></li>
+    </ul>
+    <button class="btn" type="button" data-cta="Avvia un progetto">Avvia un progetto</button>
+  </div>
+
+  <main>
+    <!-- 1. HERO: video scroll-driven (12 s), dal terreno vuoto alla torre accesa -->
+    <section class="hero" id="hero" aria-label="Building the Impossible">
+      <div class="hero__media" data-depth="-0.5">
+        <video class="hero__video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+        <script>(function (v) { var m = innerWidth / innerHeight < 1; v.poster = m ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg'; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4'; })(document.currentScript.previousElementSibling);</script>
+        <img class="hero__still" src="media/hero-end.jpg" alt="La torre VERTEX completata al crepuscolo, circondata dalla città illuminata" loading="lazy" decoding="async">
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+      <div class="hero__mm" data-depth="0.35" aria-hidden="true"></div>
+      <div class="hero__regs" data-depth="0.8" aria-hidden="true">
+        <span class="reg reg--tl"></span><span class="reg reg--tr"></span><span class="reg reg--bl"></span><span class="reg reg--br"></span>
+      </div>
+
+      <div class="hero__ui" data-depth="0.25">
+        <p class="hero__kicker mono">VERTEX · Costruzioni verticali</p>
+        <div class="hero__title-mask">
+          <h1 class="hero__title"><span class="ln" data-chars>Building</span> <span class="ln" data-chars>the Impossible</span></h1>
+        </div>
+        <div class="hero__ground" aria-hidden="true"><i></i><span class="mono">±0,00</span></div>
+
+        <ol class="hero__caps">
+          <li class="cap"><span class="cap__n mono">00 — Rilievo</span><h2>Un altopiano vuoto.<br>Quota zero.</h2><p>Alba fredda, nebbia bassa, picchetti di rilievo. Qui non c'è ancora niente.</p></li>
+          <li class="cap"><span class="cap__n mono">01 — Fondazioni</span><h2>La terra si apre.</h2><p>Pali in acciaio e plinti in calcestruzzo salgono dal sottosuolo. Ogni asse è già al suo posto.</p></li>
+          <li class="cap"><span class="cap__n mono">02 — Elevazione</span><h2>Un piano alla volta.<br>Poi tutti insieme.</h2><p>Il diagrid ruota mentre sale. Migliaia di lastre di vetro si agganciano alla struttura.</p></li>
+          <li class="cap"><span class="cap__n mono">03 — Accensione</span><h2>Crepuscolo.<br>La torre è finita.</h2><p>Le luci si accendono piano per piano. Intorno, una città.</p></li>
+        </ol>
+
+        <dl class="hero__hud mono" aria-hidden="true">
+          <div><dt>Lotto</dt><dd>VX-07 · concept</dd></div>
+          <div><dt>Ora</dt><dd class="hud-time">05:48</dd></div>
+          <div><dt>Quota</dt><dd class="hud-quota">+0,0 m</dd></div>
+          <div><dt>Avanz.</dt><dd class="hud-prog">000 %</dd></div>
+        </dl>
+
+        <div class="hero__phases" aria-hidden="true">
+          <div class="ph" style="--w:.17"><i></i><span class="mono">00 Rilievo</span></div>
+          <div class="ph" style="--w:.25"><i></i><span class="mono">01 Fondazioni</span></div>
+          <div class="ph" style="--w:.33"><i></i><span class="mono">02 Elevazione</span></div>
+          <div class="ph" style="--w:.25"><i></i><span class="mono">03 Accensione</span></div>
+        </div>
+        <p class="hero__hint mono" aria-hidden="true"><i></i>Scorri per costruire</p>
+      </div>
+      <div class="hero__wipe" aria-hidden="true"><span class="mono">P.08 — Manifesto</span></div>
+    </section>
+
+    <!-- 2. MANIFESTO: paragraph highlight (006) + polvere 3D -->
+    <section class="manifesto" id="manifesto" aria-label="Manifesto">
+      <div class="mm-grid" aria-hidden="true"></div>
+      <span class="reg reg--tl" aria-hidden="true"></span><span class="reg reg--tr" aria-hidden="true"></span>
+      <span class="reg reg--bl" aria-hidden="true"></span><span class="reg reg--br" aria-hidden="true"></span>
+      <p class="sec-tag mono"><span>P.08</span>Manifesto</p>
+      <div class="manifesto__paras">
+        <p class="mpara">Ogni torre comincia da un terreno vuoto e da una domanda: <em>fin dove possiamo salire?</em></p>
+        <p class="mpara">Rispondiamo con il calcolo. Ogni nodo, ogni bullone, ogni lastra ha <em>una quota esatta.</em></p>
+        <p class="mpara">Per noi l'impossibile è <em>un disegno che non è ancora stato costruito.</em></p>
+      </div>
+      <p class="manifesto__count mono" aria-hidden="true"><b>01</b> / 03</p>
+    </section>
+
+    <!-- transizione: linee di quota che si disegnano -->
+    <div class="quota" aria-hidden="true">
+      <div class="mm-grid"></div>
+      <svg class="quota__svg" viewBox="0 0 1000 600" preserveAspectRatio="none">
+        <path class="qd qd--h" d="M40 300 H960" />
+        <path class="qd qd--t" d="M40 280 V320 M960 280 V320" />
+        <path class="qd qd--v" d="M500 40 V560" />
+        <path class="qd qd--t2" d="M480 40 H520 M480 560 H520" />
+        <path class="qd qd--a" d="M40 300 L70 290 M40 300 L70 310 M960 300 L930 290 M960 300 L930 310" />
+      </svg>
+      <p class="quota__lbl quota__lbl--h mono">Δ 0,00 → +268,80 m</p>
+      <p class="quota__lbl quota__lbl--v mono">64 piani · concept</p>
+      <p class="quota__big" data-shuffle>Il sistema</p>
+    </div>
+
+    <!-- 3. IL SISTEMA: torre Three.js che si costruisce (pin 400vh) -->
+    <section class="sistema" id="sistema" aria-label="Il sistema: come nasce la torre">
+      <div class="sistema__fallback"><img src="media/key-end.webp" alt="Torre VERTEX completata con la città intorno" loading="lazy" decoding="async"></div>
+      <div class="sistema__shade" aria-hidden="true"></div>
+      <p class="sec-tag mono"><span>P.16</span>Il sistema</p>
+      <div class="sistema__phases">
+        <article class="phase">
+          <p class="phase__n mono">01 / 04</p>
+          <h2 class="phase__name">Scavo</h2>
+          <p class="phase__txt">Prima si toglie. Il terreno viene letto, misurato e aperto lungo gli assi del progetto.</p>
+          <dl class="spec mono"><div><dt>Profondità</dt><dd>24 m</dd></div><div><dt>Fronte</dt><dd>42 × 42 m</dd></div></dl>
+        </article>
+        <article class="phase">
+          <p class="phase__n mono">02 / 04</p>
+          <h2 class="phase__name">Fondazioni</h2>
+          <p class="phase__txt">Pali in acciaio e una platea in calcestruzzo. La torre comincia sotto terra.</p>
+          <dl class="spec mono"><div><dt>Pali</dt><dd>16 · Ø 1,8 m</dd></div><div><dt>Platea</dt><dd>3,2 m</dd></div></dl>
+        </article>
+        <article class="phase">
+          <p class="phase__n mono">03 / 04</p>
+          <h2 class="phase__name">Struttura</h2>
+          <p class="phase__txt">Prima il disegno, poi l'acciaio. Il diagrid porta i carichi sulle diagonali: meno colonne, più luce, più altezza.</p>
+          <dl class="spec mono"><div><dt>Moduli</dt><dd>16 × 4 piani</dd></div><div><dt>Torsione</dt><dd>180°</dd></div></dl>
+        </article>
+        <article class="phase">
+          <p class="phase__n mono">04 / 04</p>
+          <h2 class="phase__name">Involucro</h2>
+          <p class="phase__txt">Le lastre arrivano a ondate e si agganciano al telaio. Al crepuscolo la torre si accende.</p>
+          <dl class="spec mono"><div><dt>Lastre</dt><dd>1.536</dd></div><div><dt>Altezza</dt><dd>268,8 m</dd></div></dl>
+        </article>
+      </div>
+      <dl class="sistema__hud mono" aria-hidden="true">
+        <div class="hud-big"><dt>Piano</dt><dd><b class="sys-floor">00</b><small>/64</small></dd></div>
+        <div><dt>Ora</dt><dd class="sys-time">05:48</dd></div>
+        <div><dt>Azimut</dt><dd class="sys-az">000°</dd></div>
+        <div><dt>Dati</dt><dd>di concept</dd></div>
+      </dl>
+      <ul class="sistema__legend mono" aria-hidden="true">
+        <li><i class="lg lg--b"></i>Blueprint</li><li><i class="lg lg--s"></i>Acciaio</li><li><i class="lg lg--g"></i>Vetro</li>
+      </ul>
+      <div class="sistema__bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="sistema__veil" aria-hidden="true"></div>
+    </section>
+
+    <!-- 4. CAPACITÀ: scroll orizzontale (011) -->
+    <section class="capacita" id="capacita" aria-label="Capacità">
+      <div class="mm-grid" aria-hidden="true"></div>
+      <div class="cap__track">
+        <div class="cap__intro">
+          <p class="sec-tag mono"><span>P.32</span>Capacità</p>
+          <h2 class="cap__title" aria-label="Capacità">Capacità</h2>
+          <p class="cap__lead">Quattro mestieri, una sola regia: dal sottosuolo al coronamento.</p>
+        </div>
+        <article class="ccard">
+          <div class="ccard__img"><img src="media/key-start.webp" width="1920" height="1086" alt="Altopiano vuoto all'alba tra le montagne, prima dell'inizio dei lavori" loading="lazy" decoding="async"></div>
+          <div class="ccard__body">
+            <p class="ccard__n mono">C.01 — Sottosuolo</p>
+            <h3>Rilievo e scavo</h3>
+            <p>Leggiamo il terreno prima di toccarlo. Rilievi, carotaggi, modelli del sottosuolo.</p>
+            <div class="ccard__dim"><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12 H298 M2 4 V20 M298 4 V20"/></svg><span class="mono">fino a −24 m · concept</span></div>
+          </div>
+        </article>
+        <article class="ccard">
+          <div class="ccard__img ccard__img--tall"><img src="media/detail-2.webp" width="1120" height="1400" alt="Torre in costruzione: telaio in acciaio a diagrid, prime lastre di vetro e una gru" loading="lazy" decoding="async"></div>
+          <div class="ccard__body">
+            <p class="ccard__n mono">C.02 — Struttura</p>
+            <h3>Acciaio in quota</h3>
+            <p>Telai prefabbricati, montati piano per piano con tolleranze millimetriche.</p>
+            <div class="ccard__dim"><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12 H298 M2 4 V20 M298 4 V20"/></svg><span class="mono">± 3 mm sul nodo · concept</span></div>
+          </div>
+        </article>
+        <article class="ccard">
+          <div class="ccard__img ccard__img--tall"><img src="media/detail-1.webp" width="1120" height="1400" alt="Facciata a diagrid vista dal basso, vetrate illuminate al crepuscolo" loading="lazy" decoding="async"></div>
+          <div class="ccard__body">
+            <p class="ccard__n mono">C.03 — Involucro</p>
+            <h3>Facciate diagrid</h3>
+            <p>Vetro e acciaio che seguono la torsione della torre, lastra dopo lastra.</p>
+            <div class="ccard__dim"><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12 H298 M2 4 V20 M298 4 V20"/></svg><span class="mono">24 lastre per piano · concept</span></div>
+          </div>
+        </article>
+        <article class="ccard">
+          <div class="ccard__img"><img src="media/key-end.webp" width="1920" height="1086" alt="La torre completata al crepuscolo con la città illuminata intorno e le montagne sullo sfondo" loading="lazy" decoding="async"></div>
+          <div class="ccard__body">
+            <p class="ccard__n mono">C.04 — Città</p>
+            <h3>Torri che fanno città</h3>
+            <p>Una torre non sta da sola. Basamenti, piazze e accessi pensati per il quartiere intorno.</p>
+            <div class="ccard__dim"><svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path d="M2 12 H298 M2 4 V20 M298 4 V20"/></svg><span class="mono">piazza Ø 62 m · concept</span></div>
+          </div>
+        </article>
+        <div class="cap__end">
+          <p class="cap__q">Come si passa da un terreno vuoto a una torre accesa?</p>
+          <button class="btn btn--ghost" type="button" data-cta="Scopri il metodo" data-magnetic><span>Scopri il metodo</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8 H14 M9 3 L14 8 L9 13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        </div>
+      </div>
+      <div class="cap__progress" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- 5. METODO: tendina → bone, timeline in 5 passaggi -->
+    <section class="metodo" id="metodo" aria-label="Metodo">
+      <div class="metodo__blinds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="mm-grid mm-grid--ink" aria-hidden="true"></div>
+      <div class="metodo__ghost" aria-hidden="true"><span data-parallax="30">05</span><span data-parallax="-20">64</span></div>
+      <header class="metodo__head">
+        <p class="sec-tag mono"><span>P.44</span>Metodo</p>
+        <h2 class="metodo__title" data-split="words">Cinque passaggi. Nessuna improvvisazione.</h2>
+      </header>
+      <ol class="steps">
+        <li class="step"><span class="step__node" aria-hidden="true"></span><span class="step__n mono">01</span><div><h3>Rilievo</h3><p>Si misura tutto: terreno, vento, luce, vincoli. Il progetto parte dai numeri.</p></div></li>
+        <li class="step"><span class="step__node" aria-hidden="true"></span><span class="step__n mono">02</span><div><h3>Calcolo</h3><p>Un solo modello digitale per struttura, impianti e facciata. I conflitti si risolvono sul disegno, non in cantiere.</p></div></li>
+        <li class="step"><span class="step__node" aria-hidden="true"></span><span class="step__n mono">03</span><div><h3>Prefabbricazione</h3><p>Nodi, travi e lastre nascono in officina e arrivano in cantiere pronti da montare.</p></div></li>
+        <li class="step"><span class="step__node" aria-hidden="true"></span><span class="step__n mono">04</span><div><h3>Montaggio</h3><p>Un piano alla volta, con un ciclo costante. La torre sale, il cantiere resta in ordine.</p></div></li>
+        <li class="step"><span class="step__node" aria-hidden="true"></span><span class="step__n mono">05</span><div><h3>Consegna</h3><p>Collaudi, accensione, chiavi. La torre entra nella città.</p></div></li>
+      </ol>
+      <div class="steps__axis" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- 6. LA TORRE: modello interattivo (drag, vista, luce, hotspot) -->
+    <section class="modello" id="modello" aria-label="La torre: modello interattivo">
+      <div class="modello__drag" aria-hidden="true"></div>
+      <div class="modello__fallback"><img src="media/detail-1.webp" alt="Dettaglio della facciata a diagrid illuminata" loading="lazy" decoding="async"></div>
+      <div class="modello__copy">
+        <p class="sec-tag mono"><span>P.56</span>La torre</p>
+        <h2 class="modello__title">Girala. Smontala.<br>Accendila.</h2>
+        <p class="modello__lead">Il modello della torre, dal disegno all'ultima lastra. Trascina per ruotarlo, cambia vista e luce.</p>
+        <div class="cfg" role="group" aria-label="Vista del modello">
+          <span class="cfg__lbl mono">Vista</span>
+          <button type="button" class="chip" data-view="blue" aria-pressed="false">Blueprint</button>
+          <button type="button" class="chip" data-view="steel" aria-pressed="false">Struttura</button>
+          <button type="button" class="chip" data-view="full" aria-pressed="true">Completa</button>
+        </div>
+        <div class="cfg" role="group" aria-label="Luce del modello">
+          <span class="cfg__lbl mono">Luce</span>
+          <button type="button" class="chip" data-tod="0.04" aria-pressed="false">Alba</button>
+          <button type="button" class="chip" data-tod="0.36" aria-pressed="false">Giorno</button>
+          <button type="button" class="chip" data-tod="1" aria-pressed="true">Crepuscolo</button>
+        </div>
+        <div class="cfg cfg--rot" role="group" aria-label="Rotazione del modello">
+          <span class="cfg__lbl mono">Ruota</span>
+          <button type="button" class="chip chip--ico" data-rot="-1" aria-label="Ruota a sinistra"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 L5 8 L10 13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button type="button" class="chip chip--ico" data-rot="1" aria-label="Ruota a destra"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3 L11 8 L6 13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <span class="cfg__az mono">000°</span>
+        </div>
+      </div>
+      <div class="hotspots">
+        <button type="button" class="hs" data-hs="crown" aria-describedby="hs-crown"><span class="mono">1</span></button>
+        <button type="button" class="hs" data-hs="diagrid" aria-describedby="hs-diagrid"><span class="mono">2</span></button>
+        <button type="button" class="hs" data-hs="base" aria-describedby="hs-base"><span class="mono">3</span></button>
+      </div>
+      <div class="hs-info">
+        <p id="hs-crown" class="hs-card" data-hs="crown"><b>Coronamento</b>Un anello di luce arancio segnale a quota +268,8 m.</p>
+        <p id="hs-diagrid" class="hs-card" data-hs="diagrid"><b>Diagrid</b>Diagonali in acciaio che ruotano di 180° dalla base alla cima.</p>
+        <p id="hs-base" class="hs-card" data-hs="base"><b>Basamento</b>La base svasata scarica i pesi e apre una piazza al piano terra.</p>
+      </div>
+      <p class="modello__hint mono" aria-hidden="true"><i></i>Trascina per ruotare</p>
+    </section>
+
+    <!-- 7. CORONAMENTO: finale con CTA -->
+    <section class="finale" id="finale" aria-label="Coronamento">
+      <div class="finale__media"><img src="media/hero-end.jpg" width="1280" height="720" alt="La torre VERTEX accesa al crepuscolo, con la città illuminata intorno" loading="lazy" decoding="async"></div>
+      <div class="finale__shade" aria-hidden="true"></div>
+      <div class="finale__copy">
+        <p class="sec-tag mono"><span>P.64</span>Coronamento · +268,8 m</p>
+        <h2 class="finale__title"><span class="fl">Il prossimo</span> <span class="fl">impossibile</span> <span class="fl">è il tuo.</span></h2>
+        <div class="finale__ctas">
+          <button class="btn btn--xl" type="button" data-cta="Costruiamo il tuo impossibile" data-magnetic><span>Costruiamo il tuo impossibile</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 L13 3 M6 3 H13 V10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
+          <button class="btn btn--ghost" type="button" data-cta="Parla con un ingegnere" data-magnetic><span>Parla con un ingegnere</span></button>
+        </div>
+      </div>
+      <div class="finale__floor mono" aria-hidden="true"><span class="ff" data-shuffle>64</span><small>piani</small></div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <dialog class="dlg" id="dlg" aria-labelledby="dlg-title" aria-describedby="dlg-text">
+    <div class="dlg__in">
+      <p class="dlg__tag mono"><span>VX</span>Nota di progetto</p>
+      <h2 class="dlg__title" id="dlg-title">Avvia un progetto</h2>
+      <p class="dlg__text" id="dlg-text">VERTEX è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+      <button class="btn dlg__close" type="button" autofocus>Chiudi</button>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>AUREA — Beyond the Ordinary</title>
+  <meta name="description" content="AUREA, residenze d'autore nel Mediterraneo: un'isola di calcare che diventa casa, un viaggio dentro un sogno architettonico. Brand immaginario, concept creativo dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#EFE6D8">
+  <meta property="og:title" content="AUREA — Beyond the Ordinary">
+  <meta property="og:description" content="Un'isola di calcare che diventa casa. Concept creativo dimostrativo.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='32' fill='%23EFE6D8'/><circle cx='32' cy='30' r='12' fill='%23C9A24A'/><path d='M12 42h40' stroke='%230E2A47' stroke-width='3' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/hero-poster.jpg">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- Loader: il sole sorge con il caricamento reale, poi diventa la maschera organica che apre l'hero -->
+  <div class="a-loader" aria-hidden="true">
+    <div class="a-loader__sun"><i></i></div>
+    <p class="a-loader__word">AUREA</p>
+    <p class="a-loader__pct"><span>0</span>%</p>
+  </div>
+  <svg class="curtain" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+    <path class="curtain__shape" fill-rule="evenodd" d=""/>
+  </svg>
+
+  <!-- Pellicola dell'hero: fissa sotto il canvas WebGL (pulviscolo dorato) e sotto i testi -->
+  <div class="film" aria-hidden="true">
+    <div class="film__inner">
+      <video class="film__video" muted playsinline preload="auto" poster="media/hero-poster.jpg"></video>
+      <img class="film__still" src="media/hero-end.webp" alt="" decoding="async">
+    </div>
+    <div class="film__shade"></div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav" data-theme="light">
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu" data-magnetic>
+      <span class="nav__sun" aria-hidden="true"><svg viewBox="0 0 28 28"><defs><clipPath id="nav-sky"><rect x="-4" y="-8" width="36" height="27.5"/></clipPath></defs><circle class="nav__sun-disc" cx="14" cy="13" r="6" clip-path="url(#nav-sky)"/><path d="M2 19.5h24"/></svg></span>
+      <span class="nav__label">Menu</span>
+    </button>
+    <a class="nav__word" href="#hero" aria-label="AUREA, torna all'inizio">AUREA</a>
+    <button class="nav__cta" type="button" data-cta data-magnetic><span>Visita<span class="hide-m"> privata</span></span></button>
+  </header>
+
+  <!-- Menu a tutto schermo: si apre come un cerchio che nasce dal sole -->
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-lenis-prevent>
+    <div class="menu__glow" aria-hidden="true"></div>
+    <div class="menu__inner">
+      <button class="menu__close" type="button" data-magnetic><span>Chiudi</span></button>
+      <nav class="menu__list" aria-label="Capitoli">
+        <a href="#hero"><em>I</em><span>L'isola</span></a>
+        <a href="#sogno"><em>II</em><span>Il sogno</span></a>
+        <a href="#metamorfosi"><em>III</em><span>Dalla roccia alla casa</span></a>
+        <a href="#residenze"><em>IV</em><span>Residenze</span></a>
+        <a href="#interni"><em>V</em><span>Interni</span></a>
+        <a href="#orizzonte"><em>VI</em><span>L'orizzonte</span></a>
+        <a href="#visita"><em>VII</em><span>Visita privata</span></a>
+      </nav>
+      <figure class="menu__pebble" aria-hidden="true"><img src="media/terrazza-880.webp" alt="" loading="lazy" decoding="async"></figure>
+      <p class="menu__foot">Residenze d'autore nel Mediterraneo<br><span>Brand immaginario · concept</span></p>
+    </div>
+  </div>
+
+  <main>
+    <!-- 1. HERO — video in piano sequenza guidato dallo scroll -->
+    <section class="hero" id="hero" data-nav="light">
+      <div class="hero__pin">
+        <div class="hero__intro">
+          <p class="eyebrow">Residenze d'autore nel Mediterraneo</p>
+          <h1 class="hero__title"><span class="hero__line">Beyond</span> <span class="hero__line hero__line--it">the Ordinary</span></h1>
+          <p class="hero__hint"><span class="hero__hint-line" aria-hidden="true"></span>Scorri piano. Il viaggio è lento.</p>
+        </div>
+        <article class="chapter" data-ch="0">
+          <p class="chapter__num">I</p>
+          <h2 class="chapter__title">L'isola</h2>
+          <p class="chapter__text">Calcare chiaro nel blu del Mediterraneo. Nessuna strada, nessun rumore: solo la luce che scende.</p>
+        </article>
+        <article class="chapter" data-ch="1">
+          <p class="chapter__num">II</p>
+          <h2 class="chapter__title">La pietra diventa casa</h2>
+          <p class="chapter__text">La roccia si muove come acqua lenta. Si aprono terrazze, si riempiono vasche, il vetro cresce dalla pietra.</p>
+        </article>
+        <article class="chapter" data-ch="2">
+          <p class="chapter__num">III</p>
+          <h2 class="chapter__title">Attraversare la luce</h2>
+          <p class="chapter__text">Si entra dalla vetrata senza aprirla. Dentro, il travertino conserva il calore del giorno.</p>
+        </article>
+        <article class="chapter" data-ch="3">
+          <p class="chapter__num">IV</p>
+          <h2 class="chapter__title">La terrazza</h2>
+          <p class="chapter__text">Il bordo dell'acqua incontra l'orizzonte. Il sole scende piano, e resta.</p>
+        </article>
+        <div class="dial" aria-hidden="true">
+          <svg viewBox="0 0 120 64"><path class="dial__arc" d="M8 58 A52 52 0 0 1 112 58"/><path class="dial__ground" d="M0 58.5h120"/><circle class="dial__sun" cx="8" cy="58" r="4.5"/></svg>
+          <ol class="dial__steps"><li>I</li><li>II</li><li>III</li><li>IV</li></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. IL SOGNO — manifesto, parola per parola (effetto 004) -->
+    <section class="sogno" id="sogno" data-nav="dark">
+      <svg class="sogno__edge" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 160V92C180 30 340 8 520 40s300 96 480 70 300-92 440-80V160Z"/></svg>
+      <div class="sogno__pin">
+        <div class="sogno__head">
+          <p class="eyebrow eyebrow--ink"><span class="rule" aria-hidden="true"></span>II · Il sogno</p>
+          <figure class="sogno__pebble" aria-hidden="true"><img src="media/detail-1-880.webp" alt="" loading="lazy" decoding="async"></figure>
+        </div>
+        <p class="sogno__text">Non costruiamo sulla roccia. Aspettiamo che la roccia diventi casa, seguendo la luce, il vento e il ritmo lento del mare. Ogni residenza AUREA nasce da un'isola e non smette di appartenerle.</p>
+      </div>
+    </section>
+
+    <!-- 3. DALLA ROCCIA ALLA CASA — shader di trasformazione organica in WebGL -->
+    <section class="meta" id="metamorfosi" data-nav="dark">
+      <div class="meta__pin">
+        <div class="meta__head">
+          <p class="eyebrow eyebrow--ink"><span class="rule" aria-hidden="true"></span>III</p>
+          <h2 class="meta__title">Dalla roccia <em>alla casa</em></h2>
+        </div>
+        <ol class="meta__caps">
+          <li class="cap"><span class="cap__n">01</span><strong>Calcare grezzo</strong><span class="cap__t">Il vento ha già disegnato la pianta, in milioni di anni.</span></li>
+          <li class="cap"><span class="cap__n">02</span><strong>La pietra fluisce</strong><span class="cap__t">Le curve della falesia diventano terrazze, sedute, soglie.</span></li>
+          <li class="cap"><span class="cap__n">03</span><strong>Una casa, ancora isola</strong><span class="cap__t">Travertino levigato, vetro curvo, acqua a sfioro. Nessun angolo vivo.</span></li>
+        </ol>
+        <div class="meta__progress" aria-hidden="true"><i></i></div>
+        <div class="meta__fallback">
+          <figure class="pebble pebble--a"><img src="media/key-start.webp" alt="L'isola di calcare chiaro nel mare al tramonto" loading="lazy" decoding="async"></figure>
+          <figure class="pebble pebble--b"><img src="media/key-end.webp" alt="La terrazza della residenza con la piscina a sfioro sul mare" loading="lazy" decoding="async"></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. RESIDENZE — card 3D che seguono il puntatore (effetto 039) con hotspot -->
+    <section class="res" id="residenze" data-nav="dark">
+      <p class="res__ghost" aria-hidden="true" data-depth="-14">Aurea</p>
+      <header class="res__head">
+        <p class="eyebrow eyebrow--ink"><span class="rule" aria-hidden="true"></span>IV · Residenze</p>
+        <h2 class="res__title" data-split="chars">Tre case, tre ore del giorno</h2>
+        <p class="res__lead" data-reveal>Tre residenze immaginate per l'isola. Inclinale, toccale, cerca i punti dorati.</p>
+      </header>
+      <div class="res__list">
+        <article class="card" data-depth="6">
+          <div class="card__tilt" data-tilt>
+            <div class="card__mask">
+              <img class="card__media" src="media/detail-1-880.webp" alt="Grande soggiorno curvo in travertino con vetrata sul tramonto" loading="lazy" decoding="async" width="880" height="1100">
+            </div>
+            <button class="hot" type="button" style="--x:72%;--y:38%" aria-label="Vetrata curva"><i></i><span>Vetrata curva a tutta altezza</span></button>
+            <button class="hot" type="button" style="--x:30%;--y:74%" aria-label="Sedute scolpite"><i></i><span>Sedute scolpite come la roccia</span></button>
+          </div>
+          <div class="card__copy">
+            <p class="card__n">Residenza I · mattino</p>
+            <h3 class="card__title">Casa Meridiana</h3>
+            <p class="card__text">Un solo ambiente curvo che segue il sole da est a ovest.</p>
+          </div>
+        </article>
+        <article class="card card--b" data-depth="-4">
+          <div class="card__tilt" data-tilt>
+            <div class="card__mask">
+              <img class="card__media" src="media/detail-2-880.webp" alt="Due piscine a sfioro sovrapposte scavate nella falesia" loading="lazy" decoding="async" width="880" height="1100">
+            </div>
+            <button class="hot" type="button" style="--x:62%;--y:36%" aria-label="Vasca superiore"><i></i><span>Vasca superiore, sospesa sul mare</span></button>
+            <button class="hot" type="button" style="--x:40%;--y:78%" aria-label="Terrazza inferiore"><i></i><span>Terrazza inferiore tra gli ulivi</span></button>
+          </div>
+          <div class="card__copy">
+            <p class="card__n">Residenza II · pomeriggio</p>
+            <h3 class="card__title">Le Due Vasche</h3>
+            <p class="card__text">Due piscine a sfioro, una sopra l'altra, nella stessa falesia.</p>
+          </div>
+        </article>
+        <article class="card card--c" data-depth="10">
+          <div class="card__tilt" data-tilt>
+            <div class="card__mask">
+              <img class="card__media" src="media/terrazza-880.webp" alt="Terrazza in travertino con piscina a sfioro e isolotto all'orizzonte" loading="lazy" decoding="async" width="880" height="1100">
+            </div>
+            <button class="hot" type="button" style="--x:58%;--y:66%" aria-label="Sfioro sul mare"><i></i><span>Lo sfioro coincide con l'orizzonte</span></button>
+            <button class="hot" type="button" style="--x:52%;--y:32%" aria-label="Sole al tramonto"><i></i><span>Orientata sul tramonto</span></button>
+          </div>
+          <div class="card__copy">
+            <p class="card__n">Residenza III · tramonto</p>
+            <h3 class="card__title">Terrazza Ambra</h3>
+            <p class="card__text">Il bordo dell'acqua sparisce nel mare, al minuto del tramonto.</p>
+          </div>
+        </article>
+      </div>
+      <div class="res__cta">
+        <p class="res__note">Nomi e residenze sono di fantasia: è un concept.</p>
+        <button class="btn btn--ink" type="button" data-cta data-magnetic><span>Scopri le residenze</span></button>
+      </div>
+    </section>
+
+    <!-- 5. INTERNI — galleria in profondità (effetto 042) -->
+    <section class="int" id="interni" data-nav="light">
+      <div class="int__pin">
+        <div class="int__bg" aria-hidden="true"></div>
+        <div class="int__text">
+          <p class="int__l">Dentro, <em>la luce rallenta</em></p>
+          <p class="int__r">V · Interni<br><span>travertino · lino · vetro curvo</span></p>
+        </div>
+        <div class="int__stack">
+          <img class="int__media" src="media/interni-1.webp" alt="Piscina a sfioro davanti alla residenza scolpita" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-2.webp" alt="Vetrata curva vista dal bordo della piscina" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-3.webp" alt="Divani curvi dietro la vetrata del soggiorno" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-4.webp" alt="Soggiorno con il sole basso oltre la vetrata" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-5.webp" alt="Tende di lino e vetrata scorrevole sul mare" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-6.webp" alt="Terrazza con piscina a sfioro e isolotto al tramonto" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. L'ORIZZONTE — mare al tramonto in shader, sole guidato dal puntatore -->
+    <section class="ori" id="orizzonte" data-nav="light">
+      <div class="ori__pin">
+        <img class="ori__fallback" src="media/key-start.webp" alt="Il mare al tramonto con il sole sull'orizzonte" loading="lazy" decoding="async">
+        <p class="eyebrow ori__eyebrow"><span class="rule" aria-hidden="true"></span>VI · L'orizzonte</p>
+        <h2 class="ori__claim"><span class="ori__a">Il giorno si spegne.</span> <span class="ori__b">La casa resta accesa.</span></h2>
+        <div class="ori__hour" aria-hidden="true"><span class="ori__h1">Ora dorata</span><span class="ori__h2">Ora blu</span></div>
+        <p class="ori__hint"><span class="ori__hint-dot" aria-hidden="true"></span><span class="hint-fine">Muovi il puntatore: sposti il sole</span><span class="hint-touch">Trascina in orizzontale: sposti il sole</span></p>
+      </div>
+    </section>
+
+    <!-- 7. FINALE — visita privata -->
+    <section class="fin" id="visita" data-nav="light">
+      <div class="fin__media" aria-hidden="true"><div class="fin__pebble"><img src="media/hero-end.webp" alt="" loading="lazy" decoding="async"></div></div>
+      <div class="fin__copy">
+        <p class="eyebrow"><span class="rule" aria-hidden="true"></span>VII · Visita privata</p>
+        <h2 class="fin__title" data-split="words">Vieni a vedere il tramonto <em>da qui.</em></h2>
+        <div class="fin__actions">
+          <button class="btn btn--sun" type="button" data-cta data-magnetic><span>Prenota una visita privata</span></button>
+          <a class="btn btn--line" href="#hero" data-magnetic><span>Torna all'isola</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <dialog class="concept" aria-labelledby="concept-title">
+    <div class="concept__sun" aria-hidden="true"></div>
+    <p class="eyebrow eyebrow--ink">Visita privata</p>
+    <h2 id="concept-title" class="concept__title">Un sogno, <em>per ora.</em></h2>
+    <p class="concept__text">AUREA è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+    <button class="btn btn--ink concept__close" type="button" autofocus><span>Chiudi</span></button>
+  </dialog>
+</body>
+</html>

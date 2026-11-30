@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BRUTAL — Controlled Chaos</title>
+  <meta name="description" content="BRUTAL, smash burger immaginario: un burger esplode, la carne sfrigola in volo, il cheddar fa l'onda e tutto si ricompone con violenza. Concept creativo dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0A0A0A">
+  <meta property="og:title" content="BRUTAL — Controlled Chaos">
+  <meta property="og:description" content="Smash burger immaginario. Il caos, sotto controllo. Concept creativo dimostrativo.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230A0A0A'/><rect x='10' y='14' width='44' height='10' fill='%23E4FF1A'/><rect x='10' y='28' width='44' height='8' fill='%23FF2A00'/><rect x='10' y='40' width='44' height='10' fill='%23E4FF1A'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- LOADER: progresso reale (font, video hero, texture) -->
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__tape" aria-hidden="true"><span>ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶</span></div>
+    <p class="loader__label">[ SCALDO LA PIASTRA ]</p>
+    <p class="loader__num"><span class="loader__pct">000</span><small>%</small></p>
+    <div class="loader__bar"><i></i></div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+
+  <!-- NAV: barra nera, voci mono tra quadre, ORDINA ORA acid; mobile: un hamburger, ovviamente -->
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="BRUTAL, torna all'inizio"><i aria-hidden="true"></i>BRUTAL</a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#anatomia" data-shuffle>[ ANATOMIA ]</a>
+      <a href="#menu" data-shuffle>[ MENU ]</a>
+      <a href="#piastra" data-shuffle>[ PIASTRA ]</a>
+      <a href="#finale" data-shuffle>[ TRUCK ]</a>
+    </nav>
+    <button class="btn btn--acid nav__cta" type="button" data-concept>ORDINA ORA</button>
+    <button class="burger-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Apri il menu">
+      <span class="bb bb--top"></span><span class="bb bb--mid"></span><span class="bb bb--bot"></span>
+    </button>
+  </header>
+
+  <div class="mmenu" id="mobile-menu" hidden>
+    <p class="mmenu__kicker">[ DOVE VUOI ANDARE ]</p>
+    <nav aria-label="Menu mobile">
+      <a href="#anatomia"><span>01</span>ANATOMIA</a>
+      <a href="#menu"><span>02</span>IL MENU</a>
+      <a href="#piastra"><span>03</span>LA PIASTRA</a>
+      <a href="#finale"><span>04</span>IL TRUCK</a>
+    </nav>
+    <button class="btn btn--black mmenu__cta" type="button" data-concept>ORDINA ORA</button>
+  </div>
+
+  <main id="top">
+    <!-- 1. HERO: video scroll-driven pinnato, 4 fasi -->
+    <section class="hero" id="hero" aria-label="Controlled Chaos">
+      <div class="hero__stage">
+        <div class="hero__media">
+          <video class="hero__video" muted playsinline preload="auto" aria-hidden="true"></video>
+          <img class="hero__still" src="media/hero-end.jpg" alt="Smash burger doppio con cheddar che cola, cetrioli, cipolla e brioche al sesamo, sospeso nel buio con fumo" decoding="async">
+        </div>
+        <div class="hero__shade" aria-hidden="true"></div>
+
+        <div class="hero__type skew" aria-hidden="true">
+          <span class="giant giant--a" data-phase="0">CONTROLLED</span>
+          <span class="giant giant--b" data-phase="0">CHAOS</span>
+          <span class="giant giant--a" data-phase="1">TUTTO</span>
+          <span class="giant giant--b" data-phase="1">SALTA.</span>
+          <span class="giant giant--a" data-phase="2">BRUCIA</span>
+          <span class="giant giant--b" data-phase="2">E COLA.</span>
+          <span class="giant giant--c" data-phase="3">BRUTAL.</span>
+        </div>
+
+        <h1 class="sr-only">BRUTAL — Controlled Chaos. Smash burger immaginario.</h1>
+
+        <div class="phases">
+        <div class="phase phase--0" data-step="0">
+          <p class="tag">[ 01 / SOSPESO ]</p>
+          <p class="phase__txt">Smash burger. Nessuna buona maniera.<br>Scorri: lo facciamo esplodere.</p>
+        </div>
+        <div class="phase phase--1" data-step="1">
+          <p class="tag tag--red">[ 02 / ESPLOSIONE ]</p>
+          <p class="phase__txt">Pane, sesamo, cetrioli, cipolla.<br>Ogni strato prende la sua strada.</p>
+        </div>
+        <div class="phase phase--2" data-step="2">
+          <p class="tag">[ 03 / PIASTRA ]</p>
+          <p class="phase__txt">La carne sfrigola in volo e i bordi diventano pizzo. Il cheddar fa l'onda. La salsa disegna.</p>
+        </div>
+        <div class="phase phase--3" data-step="3">
+          <p class="tag tag--red">[ 04 / IMPATTO ]</p>
+          <p class="phase__txt">Doppio smash, cheddar fuso, cetrioli, cipolla, salsa arancio bruciato, brioche al sesamo. Tutto torna al suo posto. Con violenza.</p>
+          <a class="btn btn--line" href="#menu">VEDI IL MENU</a>
+        </div>
+        </div>
+
+        <div class="hero__hud" aria-hidden="true">
+          <span class="hud__time">00:00</span>
+          <span class="hud__bar"><i></i></span>
+          <span class="hud__lbl">CAOS</span>
+        </div>
+        <p class="hero__hint" aria-hidden="true">[ SCORRI ↓ ]</p>
+
+        <div class="slashes" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- 2. ANATOMIA: burger 3D esploso, sezione pinnata + prodotto interattivo -->
+    <section class="anat" id="anatomia" aria-labelledby="anat-title">
+      <div class="anat__stage">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <div class="anat__head">
+          <p class="tag">[ ANATOMIA DEL CAOS ]</p>
+          <h2 id="anat-title" class="anat__title skew"><span>SETTE STRATI.</span><span>NESSUNA PIETÀ.</span></h2>
+        </div>
+
+        <div class="anat__drag" data-cursor="TRASCINA" aria-hidden="true"></div>
+
+        <ol class="anat__labels" aria-label="Gli strati del burger">
+          <li data-layer="0"><button type="button"><b>A</b>Brioche al sesamo</button></li>
+          <li data-layer="1"><button type="button"><b>B</b>Salsa arancio bruciato, cetrioli, cipolla</button></li>
+          <li data-layer="2"><button type="button"><b>C</b>Cheddar fuso</button></li>
+          <li data-layer="3"><button type="button"><b>D</b>Smash 01, bordi a pizzo</button></li>
+          <li data-layer="4"><button type="button"><b>E</b>Cheddar fuso, ancora</button></li>
+          <li data-layer="5"><button type="button"><b>F</b>Smash 02</button></li>
+          <li data-layer="6"><button type="button"><b>G</b>Brioche, base</button></li>
+        </ol>
+
+        <div class="anat__ctrl">
+          <button class="btn btn--acid smash-btn" type="button" aria-describedby="smash-help">
+            <span class="smash-btn__fill" aria-hidden="true"></span><span class="smash-btn__txt">TIENI PREMUTO: SCHIACCIA</span>
+          </button>
+          <p class="anat__help" id="smash-help">Trascina per girarlo. Tieni premuto per lo smash, molla per l'esplosione.</p>
+        </div>
+
+        <div class="anat__meter" aria-hidden="true">
+          <span>SEPARAZIONE</span><span class="anat__meter-bar"><i></i></span><span class="anat__meter-num">000</span>
+        </div>
+
+        <img class="anat__fallback" src="media/key-end.webp" alt="Lo smash burger BRUTAL ricomposto: doppio smash, cheddar, cetrioli, cipolla, brioche al sesamo" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <!-- 3. IL MENU: marquee opposti, titolo a lettere mescolate, lista con immagine -->
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="marquees" aria-hidden="true">
+        <div class="mq mq--acid"><p><span>SMASH ✶ SEAR ✶ MELT ✶ REPEAT ✶&nbsp;</span><span>SMASH ✶ SEAR ✶ MELT ✶ REPEAT ✶&nbsp;</span><span>SMASH ✶ SEAR ✶ MELT ✶ REPEAT ✶&nbsp;</span><span>SMASH ✶ SEAR ✶ MELT ✶ REPEAT ✶&nbsp;</span></p></div>
+        <div class="mq mq--red"><p><span>NIENTE TOVAGLIOLI GRATIS ✶ CONTROLLED CHAOS ✶&nbsp;</span><span>NIENTE TOVAGLIOLI GRATIS ✶ CONTROLLED CHAOS ✶&nbsp;</span><span>NIENTE TOVAGLIOLI GRATIS ✶ CONTROLLED CHAOS ✶&nbsp;</span><span>NIENTE TOVAGLIOLI GRATIS ✶ CONTROLLED CHAOS ✶&nbsp;</span></p></div>
+      </div>
+
+      <div class="shuffle-pin">
+        <div class="shuffle">
+          <p class="tag">[ IL MENU ]</p>
+          <h2 id="menu-title" class="shuffle__title">QUATTRO BURGER. ZERO DIPLOMAZIA.</h2>
+          <p class="shuffle__sub">Pochi, rumorosi, fatti per sporcare. Nomi e ricette sono un concept.</p>
+        </div>
+      </div>
+
+      <ul class="list" data-cursor="VEDI">
+        <li class="row" data-media="0">
+          <span class="row__n">01</span>
+          <h3 class="row__name" data-scramble>BRUTAL DOUBLE</h3>
+          <p class="row__desc">Doppio smash, cheddar fuso, cetrioli, cipolla, salsa arancio bruciato, brioche al sesamo.</p>
+          <span class="row__tag">[ IL CAPOSTIPITE ]</span>
+          <img class="row__img" src="media/key-end.webp" alt="BRUTAL DOUBLE: doppio smash con cheddar che cola" loading="lazy" decoding="async" width="1920" height="1086">
+        </li>
+        <li class="row" data-media="1">
+          <span class="row__n">02</span>
+          <h3 class="row__name" data-scramble>RED ALERT</h3>
+          <p class="row__desc">Smash singolo con la crosta più scura, cheddar, peperoncino rosso fresco, salsa arancio bruciato.</p>
+          <span class="row__tag">[ PICCA ]</span>
+          <img class="row__img" src="media/detail-1.webp" alt="RED ALERT: crosta caramellata dello smash con cheddar e fumo" loading="lazy" decoding="async" width="1120" height="1400">
+        </li>
+        <li class="row" data-media="2">
+          <span class="row__n">03</span>
+          <h3 class="row__name" data-scramble>ACID DROP</h3>
+          <p class="row__desc">Doppio smash, doppio cheddar, cetrioli tritati, senape gialla. Tagliato a metà, per guardarci dentro.</p>
+          <span class="row__tag">[ ACIDO ]</span>
+          <img class="row__img" src="media/detail-2.webp" alt="ACID DROP: burger tagliato a metà con fili di cheddar" loading="lazy" decoding="async" width="1120" height="1400">
+        </li>
+        <li class="row" data-media="3">
+          <span class="row__n">04</span>
+          <h3 class="row__name" data-scramble>CHAOS STACK</h3>
+          <p class="row__desc">Triplo smash, triplo cheddar, cipolla caramellata. Arriva già esploso: il resto tocca a te.</p>
+          <span class="row__tag">[ SOLO PER ADULTI AFFAMATI ]</span>
+          <img class="row__img" src="media/menu-chaos.webp" alt="CHAOS STACK: gli strati del burger esplosi a mezz'aria" loading="lazy" decoding="async" width="720" height="900">
+        </li>
+      </ul>
+      <div class="list-media" aria-hidden="true"></div>
+    </section>
+
+    <!-- 4. LA PIASTRA: parallax a 3 piani + nastro di avvertimento -->
+    <section class="plate" id="piastra" aria-labelledby="plate-title">
+      <div class="tapes" aria-hidden="true">
+        <div class="tape tape--a"><p>ATTENZIONE: PIASTRA ROVENTE ✶ BORDI CROCCANTI ✶ ATTENZIONE: PIASTRA ROVENTE ✶ BORDI CROCCANTI ✶ ATTENZIONE: PIASTRA ROVENTE ✶ BORDI CROCCANTI ✶</p></div>
+        <div class="tape tape--b"><p>NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶</p></div>
+      </div>
+
+      <div class="plate__scene">
+        <div class="plate__layer plate__back" data-depth="0.15" aria-hidden="true">
+          <span>SMASH</span><span>SEAR</span><span>MELT</span>
+        </div>
+        <div class="plate__layer plate__mid" data-depth="0.45">
+          <figure class="plate__img plate__img--a"><img src="media/detail-1.webp" alt="La crosta dello smash sulla piastra: bordi caramellati, cheddar che cola, fumo" loading="lazy" decoding="async" width="1120" height="1400"></figure>
+          <figure class="plate__img plate__img--b"><img src="media/key-start.webp" alt="Il burger intero sospeso nel buio, prima dell'esplosione" loading="lazy" decoding="async" width="1920" height="1086"></figure>
+        </div>
+        <div class="plate__layer plate__front" data-depth="0.9" aria-hidden="true">
+          <span class="sticker sticker--acid">BORDI A PIZZO</span>
+          <span class="sticker sticker--red">CALDO.</span>
+          <span class="sticker sticker--white">NO PANIC</span>
+        </div>
+      </div>
+
+      <div class="plate__copy">
+        <p class="tag">[ LA PIASTRA ]</p>
+        <h2 id="plate-title" class="plate__title skew">TRE VERBI.<br>UNA SPATOLA.</h2>
+        <ol class="steps">
+          <li><h3>SMASH</h3><p>La palla di carne tocca la piastra rovente. Una spatola, una spinta, nessun ripensamento.</p></li>
+          <li><h3>SEAR</h3><p>Il bordo si stende sottile e diventa pizzo croccante, quasi bruciato. Sì, apposta.</p></li>
+          <li><h3>MELT</h3><p>Il cheddar va sopra subito. Si scioglie, scende sui lati, cola. Deve colare.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 5. FINALE -->
+    <section class="final" id="finale" aria-labelledby="final-title">
+      <div class="final__media"><img src="media/hero-end.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720"></div>
+      <div class="final__shade" aria-hidden="true"></div>
+      <div class="final__copy">
+        <p class="tag">[ FINE DEL CAOS. PER OGGI. ]</p>
+        <h2 id="final-title" class="final__title skew"><span>ORDINA</span><span>IL CAOS.</span></h2>
+        <p class="final__txt">Un truck nero, una piastra, un burger che esplode solo nel tuo morso.</p>
+        <div class="final__ctas">
+          <button class="btn btn--acid btn--xl magnetic" type="button" data-concept>ORDINA IL CAOS</button>
+          <button class="btn btn--line btn--xl magnetic" type="button" data-concept>TROVA IL TRUCK</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <dialog class="concept" id="concept-dialog" aria-labelledby="concept-title">
+    <p class="tag tag--black">[ STOP ]</p>
+    <h2 id="concept-title">CALMA.</h2>
+    <p>BRUTAL è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine o prenotazione reale.</p>
+    <button class="btn btn--black concept__close" type="button" autofocus>HO CAPITO [ ESC ]</button>
+  </dialog>
+</body>
+</html>
