@@ -73,29 +73,62 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 | 3 | Il sistema | 400vh pin | torre Three.js che si costruisce, orbita camera, luce alba→sera | fasi: Scavo · Fondazioni · Struttura · Involucro | zoom-through nella facciata |
 | 4 | Capacità | scroll orizzontale | immagini `detail-1/2`, key-start | card tecniche con quote | maschera a tendina |
 | 5 | Metodo | normale | — | timeline con 5 step | cambio colore pieno → bone |
-| 6 | Finale | 100vh | `hero-end.jpg` / torre accesa | CTA grande | — |
+| 6 | La torre (modello) | 100vh | torre Three.js interattiva: trascinamento, vista Blueprint/Struttura/Completa, luce Alba/Giorno/Crepuscolo, 3 hotspot | titolo + configuratore | maschera circolare dal basso sul canvas |
+| 7 | Coronamento (finale) | 100vh | `hero-end.jpg` | CTA grande + contatore 64 (046) | maschera inset che si apre |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL (fallback senza WebGL verificato; fps misurati solo su GPU software, vedi note)
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: sviluppato, test locali OK (`test-sites` PASS desktop e mobile, nessun errore, nessun 404, 64 ScrollTrigger).
 - URL: non pubblicato.
-- Autovalutazione: —
+- File: `index.html`, `style.css`, `main.js` (regia, scroll, navigazione, interazioni), `tower.js` (scena Three.js).
+- Regia realizzata:
+  - **Loader** con progresso reale (font, video, poster) che si apre come la terra: due metà che si separano lungo una linea arancio.
+  - **Hero** pinnata 500vh: scrub di `hero.mp4`/`hero-mobile.mp4` (un seek per frame, mai durante `seeking`, nessun seek fuori sezione);
+    titolo che emerge e poi riaffonda sotto la linea di suolo ±0,00; 4 didascalie sulle fasi 0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1;
+    HUD tecnico (ora alba→crepuscolo, quota, avanzamento), barra delle fasi; wipe orizzontale arancio in uscita.
+  - **Manifesto** pinnato 160vh: paragraph highlight (006) con parole che affondano e si accendono; polvere 3D e scintille sul canvas.
+  - **Quota**: linee di quota SVG che si disegnano + "Il sistema" con letter shuffle (046).
+  - **Il sistema** pinnato 400vh: torre procedurale (InstancedMesh di 588 travi diagrid, 64 solai, 1.536 lastre, interni accesi per piano)
+    che nasce come blueprint arancio (LineSegments con drawRange dal basso + anello di scansione) e si riempie d'acciaio e vetro;
+    scavo con lastre del terreno che sprofondano, pali e platea che salgono, città che cresce, scintille di saldatura sul fronte;
+    camera in orbita che sale con la torre; cielo, sole, nebbia, matcap e luci da alba a crepuscolo; zoom-through nella facciata.
+  - **Capacità**: scroll orizzontale pinnato (011) con lettere del titolo che si assestano, card con parallax interno, maschera di
+    apertura, quote SVG che si disegnano, tilt al puntatore; CTA "Scopri il metodo".
+  - **Metodo**: tendina a 6 lamelle che rivela il fondo bone, asse che si disegna, 5 passaggi, numeri fantasma in parallax.
+  - **La torre**: configuratore interattivo (drag con inerzia, frecce da tastiera, vista e luce animate, 3 hotspot), rivelato da una
+    maschera circolare sul canvas.
+  - **Coronamento**: `hero-end.jpg` con maschera inset, CTA "Costruiamo il tuo impossibile" e "Parla con un ingegnere".
+  - **Navigazione**: altimetro a sinistra (contatore piani 00→64, metri, ago, tacche cliccabili per sezione); su mobile barra in basso
+    con contatore, sezione corrente e menu a tendina. CTA "Avvia un progetto" sempre visibile. Tutte le CTA aprono il `<dialog>` concept.
+  - **Microinterazioni**: mirino a tutto schermo con coordinate, pulsanti magnetici, parallax del puntatore su 4 piani nella hero.
+- Fluidità: canvas spento fuori da manifesto/sistema/torre (`setActive(false)` + `visibility:hidden`); niente PMREM (costava 4-8 s
+  per frame su GPU software): riflessi in matcap ridisegnati per fascia oraria; finestre della città in shader; risoluzione dinamica
+  del canvas se il frame supera ~30 ms; nessun `backdrop-filter`, nessun `mix-blend-mode`; particelle ridotte a ~1/3 su mobile.
+- Misure: `perf.mjs` (GPU software SwiftShader, con altri agenti in parallelo sulla stessa macchina) 12,9 fps medi, seek medio 64 ms.
+  Valori pessimistici: la fluidità reale a 60 fps su laptop e su telefono **non è verificata** su hardware vero.
+- Reduced motion verificato: niente pin né scrub, `hero-end.jpg` al posto del video, sezioni in flusso, torre 3D statica e accesa.
+- Senza WebGL verificato: `key-end.webp` nel sistema, `detail-1.webp` nella torre, comandi 3D nascosti.
+- Nota test: `python3 -m http.server` non supporta le richieste Range, quindi il video non si sposta negli screenshot fatti con quel
+  server; per `shots.mjs` è stato usato un server statico con Range (come quelli di `test-sites.mjs` e `perf.mjs`). Netlify le supporta.
+- Peso al primo caricamento (desktop): ~5,7 MB di media + ~0,8 MB di librerie.
+- Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 · qualità media 9 · fluidità scroll 8
+  (da confermare su hardware reale) · mobile 9 · prestazioni 8 · storytelling 9 · qualità complessiva 9.

@@ -170,13 +170,13 @@ export function garden(size = 512, seed = 41) {
   const r = rng(seed);
   const [c, x] = canvas(size);
   const g = x.createLinearGradient(0, 0, 0, size);
-  g.addColorStop(0, '#EEF2F0'); g.addColorStop(0.55, '#E2E6DC'); g.addColorStop(1, '#C9CDB8');
+  g.addColorStop(0, '#F4F6F2'); g.addColorStop(0.55, '#EBEDE4'); g.addColorStop(1, '#D8DACB');
   x.fillStyle = g; x.fillRect(0, 0, size, size);
   x.filter = 'blur(7px)';
-  const greens = ['#8C9873', '#6E7B58', '#A7B18D', '#7D8866', '#B9C1A2'];
-  for (let i = 0; i < 160; i++) {
+  const greens = ['#A9B391', '#8E9A76', '#C2C9AE', '#9FA986', '#D2D7C0'];
+  for (let i = 0; i < 120; i++) {
     x.fillStyle = greens[(r() * greens.length) | 0];
-    x.globalAlpha = 0.35 + r() * 0.5;
+    x.globalAlpha = 0.3 + r() * 0.4;
     x.beginPath(); x.arc(r() * size, size * 0.15 + r() * size * 0.85, 8 + r() * 30, 0, Math.PI * 2); x.fill();
   }
   x.globalAlpha = 1; x.filter = 'none';

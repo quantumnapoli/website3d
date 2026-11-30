@@ -420,6 +420,8 @@ const lDepth = $('.l-depth'), lMorph = $('.l-morph'), lLit = $('.l-lit');
 const textCache = new Map();
 const setText = (el, v) => { if (el && textCache.get(el) !== v) { textCache.set(el, v); el.textContent = v; } };
 let velS = 0;
+let lastDash = '', lastLad = '';
+const tickK = [-1, -1, -1, -1];
 let globalST = null;
 let cellCount = 0;
 
@@ -427,7 +429,8 @@ function hudTick() {
   // indicatore g: cresce con lo scroll
   S.gShown += (S.g - S.gShown) * 0.12;
   const g = S.gShown;
-  gaugeFill.style.strokeDashoffset = (94.25 * (1 - g)).toFixed(2);
+  const dash = (94.25 * (1 - g)).toFixed(1);
+  if (dash !== lastDash) { gaugeFill.style.strokeDashoffset = dash; lastDash = dash; }
   setText(gaugeVal, g.toFixed(2));
   const alt = Math.round(g * 12000);
   setText(tAlt, `${pad(Math.floor(alt / 1000), 2)} ${pad(alt % 1000, 3)} m`);
@@ -436,7 +439,8 @@ function hudTick() {
   setText(tVel, `${pad(Math.min(99.9, velS * 0.8).toFixed(1), 4)} m/s`);
   const secs = vstate.p * 12.24;
   setText(tTime, `${pad(secs.toFixed(2), 5)} s`);
-  ladder.style.transform = `translate3d(0, ${(g * 33.333).toFixed(3)}%, 0)`;
+  const lad = (g * 33.333).toFixed(2);
+  if (lad !== lastLad) { ladder.style.transform = `translate3d(0, ${lad}%, 0)`; lastLad = lad; }
 
   // lettura della fase del video
   if (!reducedMotion) {
@@ -448,7 +452,8 @@ function hudTick() {
     const bounds = [0, 0.17, 0.42, 0.75, 1];
     ticks.forEach((t, i) => {
       const k = clamp01((p - bounds[i]) / (bounds[i + 1] - bounds[i]));
-      t.style.setProperty('--k', k.toFixed(3));
+      const kk = Math.round(k * 200) / 200;
+      if (kk !== tickK[i]) { t.style.setProperty('--k', String(kk)); tickK[i] = kk; }
     });
   }
   // telemetria del lattice

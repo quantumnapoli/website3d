@@ -311,13 +311,19 @@ export function createWorld(stage) {
       const a = (i / S) * Math.PI * 2;
       let h = amp * (0.35 + 0.55 * Math.pow(ridge(a * 4 + seed), 1.5) + 0.3 * ridge(a * 9 + seed * 2.1) + 0.14 * ridge(a * 23 + seed * 0.7) + 0.06 * ridge(a * 51));
       h *= 0.75 + 0.35 * Math.sin(a * 2 + seed);
-      [[r0, -2], [(r0 + r1) / 2, h], [r1, -2]].forEach(([rad, y]) => {
+      // 5 file di vertici: la neve sfuma solo nell'ultimo quarto della cresta (niente colonne chiare fino a valle)
+      const m = (r0 + r1) / 2;
+      [[r0, -2, 0], [m - (m - r0) * 0.22, h * 0.78, 0], [m, h, 1], [m + (r1 - m) * 0.22, h * 0.78, 0], [r1, -2, 0]].forEach(([rad, y, top]) => {
         pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad);
-        const c = y > snowAt ? snow : rock;
+        const c = top && y > snowAt ? snow : rock;
         col.push(c.r, c.g, c.b);
       });
     }
-    for (let i = 0; i < S; i++) { const a = i * 3, b = (i + 1) * 3; idx.push(a, b, a + 1, b, b + 1, a + 1, a + 1, b + 1, a + 2, b + 1, b + 2, a + 2); }
+    const R = 5;
+    for (let i = 0; i < S; i++) {
+      const a = i * R, b = (i + 1) * R;
+      for (let k = 0; k < R - 1; k++) idx.push(a + k, b + k, a + k + 1, b + k, b + k + 1, a + k + 1);
+    }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));

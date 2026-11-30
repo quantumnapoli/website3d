@@ -424,3 +424,4 @@ p { margin: 0; }
 
 /* ---------- senza WebGL ---------- */
 .no-webgl .movement__fallback { display: block; }
+.no-webgl .crown-ctl { display: none; }

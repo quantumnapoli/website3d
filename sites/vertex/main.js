@@ -465,7 +465,6 @@ function initScene() {
   watch('#modello', 'model');
   if (!reducedMotion) gsap.to(reveal, { r: 150, ease: 'none', scrollTrigger: { trigger: '#modello', start: 'top bottom', end: 'top 15%', scrub: true } });
   initModelUI();
-  window.__vx = { stage, world, dustField };
 }
 
 function initModelUI() {

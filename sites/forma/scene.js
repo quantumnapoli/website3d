@@ -296,8 +296,8 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
     metallo: { px: -1.0, py: 2.35, pz: 4.6, lx: -2.85, ly: 1.35, lz: -0.5 },
     vetro: { px: 0.7, py: 1.75, pz: 7.0, lx: -0.7, ly: 0.95, lz: -0.1 },
     final: { px: 0.35, py: 1.5, pz: 8.4, lx: -0.45, ly: 0.75, lz: 0 },
-    cfgPoltrona: { px: 0.15, py: 1.45, pz: 4.4, lx: -1.4, ly: 0.48, lz: 0.3 },
-    cfgTavolo: { px: 2.9, py: 1.85, pz: 4.3, lx: 1.1, ly: 0.32, lz: 0.3 },
+    cfgPoltrona: { px: 0.7, py: 1.75, pz: 5.4, lx: -1.25, ly: 0.5, lz: 0.2 },
+    cfgTavolo: { px: 3.3, py: 2.1, pz: 5.0, lx: 1.0, ly: 0.32, lz: 0.2 },
   };
   const camM = { ...shots.intro };
   const camC = { ...shots.cfgPoltrona, yaw: 0 };
@@ -307,11 +307,11 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   let mode = 'materia';
 
   // ---------- regia per frame ----------
-  const cW = new THREE.Color('#F1ECE4'), cWarm = new THREE.Color('#EBDCC6');
+  const cW = new THREE.Color('#F1ECE4'), cWarm = new THREE.Color('#F0E4D3');
   const cWB = new THREE.Color('#ECE6DC'), cTerra = new THREE.Color('#C4623F');
-  const cBg = new THREE.Color('#F2EDE5'), cBgW = new THREE.Color('#ECE0CF');
-  const cSun = new THREE.Color('#FFF5E6'), cSunW = new THREE.Color('#FFD7A3');
-  const cG = new THREE.Color('#D8C7AB'), cGW = new THREE.Color('#C9A47A');
+  const cBg = new THREE.Color('#F2EDE5'), cBgW = new THREE.Color('#EFE5D7');
+  const cSun = new THREE.Color('#FFF5E6'), cSunW = new THREE.Color('#FFE6C4');
+  const cG = new THREE.Color('#D8C7AB'), cGW = new THREE.Color('#D3BC9A');
   let lastRoom = '';
   let lastGrow = -1, lastRound = -1, lastCk = 0, lastRenderAt = 0, pr = renderer.getPixelRatio();
   const samples = [];
@@ -351,7 +351,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
       nicheMat.color.copy(cWB).lerp(cTerra, room.niche);
       floorMat.userData.u.uReveal.value = room.floor;
       sun.color.copy(cSun).lerp(cSunW, w);
-      sun.intensity = 2.3 + w * 0.5;
+      sun.intensity = 2.3 + w * 0.15;
       hemi.groundColor.copy(cG).lerp(cGW, w);
       scene.background.copy(cBg).lerp(cBgW, w);
       scene.fog.color.copy(scene.background);

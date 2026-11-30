@@ -799,7 +799,7 @@ function buildScene() {
       ftAcc += now - lastNow; ftN++;
       if (ftN >= 24 || ftAcc > 450) {
         const avg = ftAcc / ftN; ftAcc = 0; ftN = 0;
-        if (avg > 22 && dynPR > 0.26) setPR(Math.max(0.26, dynPR * 0.7));
+        if (avg > 22 && dynPR > 0.36) setPR(Math.max(0.36, dynPR * 0.7));
         else if (avg < 14 && dynPR < pr) setPR(Math.min(pr, dynPR * 1.12));
       }
     }

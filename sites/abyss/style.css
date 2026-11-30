@@ -313,10 +313,11 @@ html.is-light .nav .btn--nav:not(:hover) { background: var(--navy); color: var(-
 .open__progress i { display: block; height: 100%; background: var(--navy); transform: scaleX(0); transform-origin: left; }
 
 /* ---------- 7 · finale ---------- */
-.finale { position: relative; min-height: 110vh; background: var(--silver); color: var(--foam); overflow: clip; }
-.finale__wave { position: absolute; z-index: 3; left: 0; top: 0; width: 100%; height: 26vh; transform: translateY(-55%); pointer-events: none; overflow: visible; }
+.finale { position: relative; min-height: 110vh; background: var(--silver); color: var(--foam); overflow-x: clip; overflow-y: visible; }
+.finale__wave { position: absolute; z-index: 3; left: 0; top: 1px; width: 100%; height: 26vh; transform: translateY(-100%); pointer-events: none; overflow: visible; }
 .wave-back { fill: rgba(154, 164, 173, .55); }
-.wave-front { fill: var(--foam); stroke: var(--cyan); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wave-front { fill: var(--foam); }
+.wave-crest { fill: none; stroke: var(--cyan); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .finale__media { position: absolute; inset: 0; overflow: hidden; }
 .finale__media::after {
   content: ''; position: absolute; inset: 0;
@@ -482,7 +483,7 @@ html.reduced .open__card--wide { transform: none; }
 html.reduced .open__img img { width: 100%; }
 html.reduced .open__quote { white-space: normal; }
 html.reduced .open__progress { display: none; }
-html.reduced .finale__wave { transform: translateY(-50%); }
+html.reduced .finale__wave { transform: translateY(-100%); }
 html.reduced .sonar__sweep { transform: rotate(40deg); }
 
 /* ============================================================
