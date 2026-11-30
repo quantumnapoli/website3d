@@ -64,6 +64,48 @@ Dobbiamo creare un site 3d pe ruqesto prodotto
 - **Difetto aperto**: `viaggio-3` tra 1,6 e 2,2 s mostra un rametto di basilico che sfuma (vedi tabella Video).
   Correzione possibile con circa 17 crediti (decide il committente).
 
+## Versione 3 — feedback del 30/11/2026
+
+Il committente ha visto il sito online e ha chiesto: (1) un passaggio migliore tra la scena 3D e il resto della pagina,
+(2) tutti i prodotti del sito ufficiale, messi bene (con un effetto GSAP), (3) più blocchi, (4) niente schermata blu vuota
+"subito dopo il secondo blocco".
+
+- **Schermata vuota — causa e correzione.** La scansione `scripts/scan-voids.mjs` + `scripts/scan-voids.py` (scorre
+  tutta la pagina e segnala i tratti a colore piatto) ha trovato 1,2 schermate vuote a 17,4–18,3 vh, cioè proprio dove
+  c'era la schermata del committente: a fine "taglio" una tendina blu restava a coprire tutto mentre la sezione usciva,
+  poi il video "dentro" si apriva da zero. Ora le sezioni video/3D si sovrappongono (`.cover`, margine negativo): il
+  video scivola sopra la scena 3D e si apre come un'iride, poi si richiude sulla scena dei gusti che sta già sotto.
+  Dopo la correzione: **0 tratti vuoti su desktop e su mobile**.
+- **Clip in ritardo.** Le clip del viaggio sono impilate (una clip senza fotogramma lascia vedere la precedente, mai il
+  blu del fondo), hanno il poster e si scaricano in background come blob (`warmVideos`) per avere seek immediati.
+- **Passaggio viaggio → 1812.** Il salamino si stacca dal mucchio sul piatto della foto ufficiale (posizione e misura
+  rilevate sul fotogramma), diventa il salamino 3D, il fondale diventa notte con un'iride dorata che si apre attorno a lui
+  e la camera passa da frontale alla camera della scena 1812. Stessa tecnica del primo passaggio (3D → video), al contrario.
+- **Gamma.** 12 prodotti in un carosello circolare guidato dallo scroll (effetto **016 circular_carousel_scroll** del
+  catalogo `docs/gsap`), con il video dell'aperitivo che scorre dietro, pannello con testo e link alla pagina ufficiale
+  di ogni prodotto, frecce, clic sulla scheda e assestamento sulla scheda più vicina. Dati in `products.js`
+  (una riga per prodotto), foto in `media/gamma/`.
+- **Nuovi blocchi** (da 8 a 11): *La gamma*, *Lo spiedino* (zoom guidato sulla ricetta ufficiale "Aperitivo con Salamini
+  Beretta"), *Dove nasce* (schema Barzanò · Garbagnate Monastero · Trezzo sull'Adda, non in scala), *La vaschetta*
+  (−25% plastica, 65% plastica riciclata, carne UE, banda scorrevole — effetto 010 — con "senza glutine · senza lattosio").
+  Il vecchio blocco "Formati" è assorbito dalla gamma.
+
+### Fonti e limiti dei prodotti
+
+- `fratelliberetta.com` è dietro captcha (botguard): non si scarica e non si aggira. Il fetcher web non lo risolve.
+  L'elenco prodotti viene dai **risultati della ricerca web limitata al dominio ufficiale** (titoli, descrizioni e URL
+  delle pagine prodotto): Classici, Piccanti, Affumicati, Stick Piccanti, Long Stick Classici, Pocket Classici,
+  Aperibag (Classico, Piccante, gusto Pizza), Aperimix, Salamini & Taralli, Salamini Bovino. Ogni scheda linka la sua
+  pagina ufficiale. **Il catalogo ufficiale può essere più ampio**: per completarlo servono lo screenshot o l'elenco
+  della pagina Prodotti (basta aggiungere una riga a `products.js` e una foto).
+- Le foto in `media/gamma/` sono **illustrazioni generate** (GPT Image 2.6 Flare, 1K medium, riferimento: salamino della
+  foto ufficiale), senza confezioni né scritte; il sito lo dichiara. Il gusto "Pizza" è illustrato con pomodorini,
+  origano e basilico: è un'interpretazione, non una foto del prodotto.
+- Ricetta: ingredienti e ordine dalla pagina ufficiale "Aperitivo con Salamini Beretta" (mezzo pomodorino ciliegino alla
+  base, mezzo bocconcino di mozzarella, foglie di basilico, un Salamino Beretta, stuzzicadenti). Nessuna dose inventata.
+- `media/spiedino.jpg` è il primo piano generato in fondo alla seconda clip, non la foto ufficiale (la foto ufficiale
+  ha una risoluzione troppo bassa per lo zoom).
+
 ## Video
 
 - **Generatore**: Higgsfield, modello **MAGI-2** (`magi_2`), `generate_audio: false`.
@@ -138,7 +180,7 @@ I video v1 (`hero`, `taglio`, `aperitivo`) restano nella cartella.
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 1 | Il viaggio (v2) | 1100 vh, stage fisso | vaschetta 3D con etichetta originale → aggancio → 3 clip `viaggio-*` → foto ufficiale | "Il salame, in piccolo." + didascalie verificate | dissolvenza HTML 3D → video, foto ufficiale sull'ultimo fotogramma |
+| 1 | Il viaggio (v2) | 880 vh, stage fisso | vaschetta 3D con etichetta originale → aggancio → 3 clip `viaggio-*` → foto ufficiale | "Il salame, in piccolo." + didascalie verificate | dissolvenza HTML 3D → video, foto ufficiale sull'ultimo fotogramma |
 | 2 | Dal 1812 | pin 250 vh | Three.js: salamino 3D al centro, orbit della camera, luce chiave che gira; particelle di pepe | "1812" gigante che scorre; testo su Barzanò → Trezzo sull'Adda | le particelle formano "1812" e si disperdono |
 | 3 | Senza budello | pin 250 vh | il salamino si apre in fette (morph intero → ventaglio → spirale), sezione marmorizzata | "Salame senza budello. Pronto." kinetic | wipe blu reale → nero |
 | 4 | Dentro la fetta | 200 vh | video `taglio` in scrub (macro sezione) | ingredienti riga per riga, valori per 100 g come contatori | maschera ovale (forma del logo) che si apre |
@@ -178,14 +220,14 @@ I video v1 (`hero`, `taglio`, `aperitivo`) restano nella cartella.
 - [x] Illuminazione dinamica e profondità: luce chiave che orbita, tinta per gusto, fondale radiale
 - [x] Effetti particellari
 - [x] Microinterazioni: cursore, pulsanti magnetici, card con tilt, parallax e luce che seguono il puntatore
-- [ ] 60 FPS su hardware reale: **non misurabile in questo ambiente**. GPU software, v2: 38,7 fps, 4,4% di frame > 50 ms, 99 long task (v1: 9), probabilmente per la decodifica delle tre clip del viaggio e la vaschetta 3D a tutto schermo. Da provare su portatile e telefono reali. Fallback senza WebGL presente.
+- [ ] 60 FPS su hardware reale: **non misurabile in questo ambiente**. GPU software, v3: 37,5 fps, 5,9% di frame > 50 ms, 99 long task (v1: 9), probabilmente per la decodifica delle tre clip del viaggio e la vaschetta 3D a tutto schermo. Da provare su portatile e telefono reali. Fallback senza WebGL presente.
 - [x] Caricamento ottimizzato e pesi entro i limiti (video hero 3,6 MB ≤ 6, altri ≤ 4, immagini ≤ 400 KB)
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS desktop e mobile)
 - [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs` + contact sheet)
 
 ## Stato e note
 
-- Stato: pubblicato (vedi URL). Branch `ccr-73d2b0e1-abn8mm`.
+- Stato: pubblicato (v3, 30/11/2026). Branch `ccr-73d2b0e1-abn8mm`.
 - URL: https://salamini-beretta-3d-concept.netlify.app
 - Limiti dichiarati: il sito ufficiale è dietro captcha, quindi logo e foto vengono da Open Food Facts (logo ritagliato
   da una confezione Fratelli Beretta fotografata in piano, non ridisegnato); i formati sono presi dalle pagine

@@ -6,6 +6,8 @@ import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, createStage,
   boot, loadTexture, mediaReady, customCursor, noWebGLFallback, splitText,
 } from './_shared/engine/core.js';
+import { PRODUCTS } from './products.js';
+import { setupGamma, setupSpiedino, setupLuoghi, setupFatti } from './blocks.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -38,6 +40,8 @@ function scrubIn(video, trigger, { start = 'top top', end = 'bottom bottom', fro
   });
   video.pause();
   gsap.ticker.add(() => {
+    video.dataset.busy = st.active ? '1' : '0';
+    if (st.active) video.dataset.used = '1';
     if (!st.active || !video.duration || video.seeking || video.readyState < 2) return;
     st.cur += (st.target - st.cur) * 0.35;
     const t = st.cur * (video.duration - 0.06);
@@ -113,12 +117,15 @@ const hasGL = webglAvailable();
 if (!hasGL) noWebGLFallback();
 
 const firstClip = $('#viaggio video');
-const S = { mode: 'apertura', pack: 0, storia: 0, taglio: 0, gusti: 0, finale: 0 };
+const S = { mode: 'apertura', pack: 0, hand: 0, storia: 0, taglio: 0, gusti: 0, finale: 0 };
 // dove sta il salamino nel primo fotogramma del video (su 1920×1080): il salamino 3D si aggancia qui
 // avanzamento della sezione viaggio: vaschetta 3D, ingresso del video, tre clip, foto ufficiale
-const VG = { gl: 0.30, fade: 0.33, clips: [[0.33, 0.55], [0.55, 0.77], [0.77, 0.93]], foto: 0.93 };
+const VG = { gl: 0.26, fade: 0.29, clips: [[0.29, 0.47], [0.47, 0.66], [0.66, 0.82]], foto: 0.82, hand: 0.88 };
 // misurato sul fotogramma viaggio-start: centro esatto, 736 px da punta a punta, estremità destra più alta di 9°
 const HANDOFF = { cx: 961, cy: 540, len: 736, ang: -9 };
+// il salamino in cima al mucchio sul piatto della foto ufficiale (fotogramma 1920×1080 dell'ultima clip):
+// da lì si stacca per entrare nella scena 1812. ang: gradi, estremità destra più bassa
+const PLATE_SAL = { cx: 958, cy: 316, len: 271, ang: 10 };
 // canvas acceso solo se almeno una scena 3D è a schermo
 const glVisible = new Set();
 let applyGL = () => {};
@@ -131,13 +138,17 @@ if (hasGL) {
   try { world = buildWorld(); } catch (e) { console.warn('WebGL non disponibile', e); noWebGLFallback(); }
 }
 
-boot([mediaReady(reducedMotion ? null : firstClip), world ? world.ready : null], { onReady: intro });
+boot([mediaReady(reducedMotion ? null : firstClip), world ? world.ready : null], { onReady: () => { intro(); setTimeout(warmVideos, 600); } });
 setupViaggio();
 setupStoria();
 setupTaglio();
 setupDentro();
 setupGusti();
-setupFormati();
+const blockCtx = { gsap, ScrollTrigger, PRODUCTS, scrubIn, isMobile, finePointer, reducedMotion };
+setupGamma(blockCtx);
+setupSpiedino(blockCtx);
+setupLuoghi(blockCtx);
+setupFatti(blockCtx);
 setupFrigo();
 setupFinale();
 setupScene3DTriggers();
@@ -145,7 +156,7 @@ setupMicro();
 
 /* ------------------------------------------------------------------ mondo 3D */
 function buildWorld() {
-  stage = createStage({ fov: 32, cameraPosition: [0, 0.8, 9], clearColor: 0x071a44, clearAlpha: 1, exposure: 1.22 });
+  stage = createStage({ fov: 32, cameraPosition: [0, 0.8, 9], clearColor: 0x071a44, clearAlpha: 0, exposure: 1.22 });
   const { scene, camera, renderer } = stage;
   // fallback per dispositivi deboli: con un renderer software (GPU in blocklist, macchine virtuali)
   // il canvas rende a risoluzione ridotta; su una GPU vera non cambia nulla
@@ -300,6 +311,7 @@ function buildWorld() {
   };
   // il salamino che esce dalla vaschetta destra e si aggancia al primo fotogramma del video
   // materiale proprio: man mano che si avvicina all'aggancio prende la luce chiara del video
+  skinMat.emissive = new THREE.Color(0xffe2da); skinMat.emissiveIntensity = 0; // si accende solo nel passaggio dalla foto
   const heroMat = packSalMat.clone(); heroMat.color = new THREE.Color(0.95, 0.83, 0.82); heroMat.emissive = new THREE.Color(0xffe2da);
   const heroSal = new THREE.Mesh(fullGeo, heroMat); heroSal.visible = false; scene.add(heroSal);
   const slot = trays[1].userData.sal[1];
@@ -313,9 +325,10 @@ function buildWorld() {
     uniforms: {
       uCenter: { value: new THREE.Color('#163a86') }, uEdge: { value: new THREE.Color('#040d26') }, uAspect: { value: innerWidth / innerHeight },
       uPlate: { value: null }, uPlateMix: { value: 1 }, uPlateAspect: { value: 16 / 9 },
+      uIris: { value: new THREE.Vector3(0.5, 0.5, 10) }, // centro (uv) e raggio (in altezze di schermo) dell'iride notturna; 10 = tutto pieno
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: `uniform vec3 uCenter; uniform vec3 uEdge; uniform float uAspect; uniform sampler2D uPlate; uniform float uPlateMix; uniform float uPlateAspect; varying vec2 vUv;
+    fragmentShader: `uniform vec3 uCenter; uniform vec3 uEdge; uniform float uAspect; uniform sampler2D uPlate; uniform float uPlateMix; uniform float uPlateAspect; uniform vec3 uIris; varying vec2 vUv;
       void main(){ vec2 p = (vUv - .5) * vec2(uAspect, 1.); float d = length(p - vec2(.08,.02));
         vec3 c = mix(uCenter, uEdge, smoothstep(.05, .95, d));
         if (uPlateMix > .001) {
@@ -324,8 +337,15 @@ function buildWorld() {
           vec3 pl = texture2D(uPlate, (vUv - .5) * sc + .5).rgb;
           c = mix(c, pl, uPlateMix);
         }
-        gl_FragColor = vec4(c, 1.); }`,
-    depthWrite: false, toneMapped: false,
+        float a = 1.;
+        if (uIris.z < 5.) {
+          float dd = length((vUv - uIris.xy) * vec2(uAspect, 1.));
+          a = 1. - smoothstep(uIris.z - .09, uIris.z, dd);
+          float rim = smoothstep(uIris.z - .05, uIris.z - .02, dd) * (1. - smoothstep(uIris.z - .02, uIris.z, dd));
+          c = mix(c, vec3(.94, .81, .53), rim * .9);
+        }
+        gl_FragColor = vec4(c, a); }`,
+    transparent: true, depthWrite: false, toneMapped: false,
   });
   const back = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), backMat);
   back.position.z = -40; back.renderOrder = -1;
@@ -399,7 +419,7 @@ function buildWorld() {
     pg.attributes.aTarget.needsUpdate = true;
     // texture fotografiche generate (se presenti): sostituiscono quelle procedurali
     return Promise.all([
-      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(1, 2); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.needsUpdate = true; packSalMat.map = t; packSalMat.needsUpdate = true; heroMat.map = t; heroMat.emissiveMap = t; heroMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
+      loadTexture('media/tex-skin.jpg').then((t) => { if (t) { t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(1, 2); /* speculare: nessuna cucitura */ skinMat.map = t; skinMat.emissiveMap = t; skinMat.needsUpdate = true; packSalMat.map = t; packSalMat.needsUpdate = true; heroMat.map = t; heroMat.emissiveMap = t; heroMat.needsUpdate = true; trio.children.forEach((h) => { h.userData.mesh.material.map = t; h.userData.mesh.material.needsUpdate = true; }); } }),
       loadTexture('media/tex-section.jpg').then((t) => { if (t) { secMat.map = t; secMat.needsUpdate = true; } }),
       labelReady, plateReady,
     ]);
@@ -415,7 +435,7 @@ function buildWorld() {
   const cols = {};
   const col = (h) => cols[h] || (cols[h] = new THREE.Color(h));
   const vA = new THREE.Vector3(), vB = new THREE.Vector3();
-  const camPos = new THREE.Vector3(0, 0.8, 9), camLook = new THREE.Vector3();
+  const camPos = new THREE.Vector3(0, 0.8, 9), camLook = new THREE.Vector3(), vC = new THREE.Vector3();
   const look = new THREE.Vector3();
   const colC = new THREE.Color(), colE = new THREE.Color();
   const pal = {
@@ -487,8 +507,35 @@ function buildWorld() {
         heroMat.emissiveIntensity = 0.12 + 0.62 * e;
       }
       keyAng = 2.2;
+    } else if (mode === 'handoff') {
+      // dal piatto della foto ufficiale: il salamino si stacca, cresce e va nella posa della scena 1812; l'iride notturna si apre
+      // attorno a lui e la camera passa da frontale (come nell'apertura) alla camera della scena 1812
+      const hp = S.hand;
+      const move = smooth(0.12, 0.95, hp), cam = smooth(0.18, 1, hp), pop = smooth(0, 0.07, hp);
+      const camZ = isMobile ? 12 : 8.5, sRad = isMobile ? 13 : 9, sAng = -0.75;
+      // punto di partenza: il piano z=0 visto dalla camera frontale, nel pixel del piatto
+      const sc = Math.max(innerWidth / 1920, innerHeight / 1080);
+      const px = innerWidth / 2 + (PLATE_SAL.cx - 960) * sc, py = innerHeight / 2 + (PLATE_SAL.cy - 540) * sc;
+      camera.position.set(0, 0, camZ); camera.lookAt(0, 0, 0); camera.updateMatrixWorld(true);
+      vA.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, 0.5).unproject(camera);
+      vB.copy(vA).sub(camera.position).normalize();
+      vA.copy(camera.position).addScaledVector(vB, -camera.position.z / vB.z);
+      const tanH = Math.tan((camera.fov * Math.PI) / 360);
+      const s0 = ((PLATE_SAL.len * sc) / innerHeight) * 2 * camZ * tanH / L;
+      const P1x = isMobile ? 0 : 1.6, P1y = isMobile ? 0.9 : 0.2;
+      root.position.set(lerp(vA.x, P1x, move), lerp(vA.y, P1y, move) + Math.sin(move * Math.PI) * (isMobile ? 0.6 : 0.9), 0);
+      root.scale.setScalar(lerp(s0 * lerp(0.9, 1, pop), MS, move));
+      root.rotation.z = lerp(-(PLATE_SAL.ang * Math.PI) / 180, 0, move);
+      spinA = move * t * 0.08;
+      camPos.set(lerp(0, Math.sin(sAng) * sRad, cam), lerp(0, 1.8, cam), lerp(camZ, Math.cos(sAng) * sRad, cam)); camLook.set(0, 0, 0);
+      camera.position.copy(camPos); camera.lookAt(camLook); camera.updateMatrixWorld(true);
+      vC.copy(root.position).project(camera);
+      backMat.uniforms.uIris.value.set(vC.x * 0.5 + 0.5, vC.y * 0.5 + 0.5, lerp(0.0, 1.75, smooth(0.1, 0.92, hp)));
+      skinMat.emissiveIntensity = lerp(0.7, 0, smooth(0.15, 0.85, hp));
+      alpha = 0.85 * smooth(0.3, 0.9, hp);
+      keyAng = lerp(2.2, 0, move);
+      mixPal(pal.night, pal.night, 0);
     } else if (mode === 'storia') {
-
       const p = S.storia;
       const ang = lerp(-0.75, 0.55, p);
       const rad = isMobile ? 13 : 9;
@@ -501,7 +548,7 @@ function buildWorld() {
       mixPal(pal.night, pal.night, 0);
     } else if (mode === 'taglio') {
       const p = S.taglio;
-      explode = smooth(0.06, 0.34, p); fan = smooth(0.34, 0.8, p);
+      explode = smooth(0.05, 0.28, p); fan = smooth(0.28, 0.66, p);
       camT = [0, lerp(0.5, 0.1, p), lerp(isMobile ? 12.5 : 8.6, isMobile ? 13.5 : 9.6, p)];
       rootY = isMobile ? -0.4 : -0.25; spinA = t * 0.1 + p * 1.2;
       keyAng = 2.2 + p * 1.4; pSize = 20;
@@ -537,7 +584,12 @@ function buildWorld() {
     pMat.uniforms.uColB.value.lerp(col(colB), k);
 
     // fette: intero → aperto lungo l'asse → spirale rivolta alla camera
-    root.position.x += (rootX - root.position.x) * k; root.position.y += (rootY - root.position.y) * k;
+    if (mode !== 'handoff') {
+      root.position.x += (rootX - root.position.x) * k; root.position.y += (rootY - root.position.y) * k;
+      root.position.z += (0 - root.position.z) * k; root.rotation.z += (0 - root.rotation.z) * k;
+      root.scale.setScalar(MS); skinMat.emissiveIntensity = 0;
+      backMat.uniforms.uIris.value.z = 10;
+    }
     root.rotation.x = tilt * Math.sin(t * 0.4);
     spinQ.setFromAxisAngle(vA.set(0, 1, 0), spinA);
     slices.forEach((g) => {
@@ -561,7 +613,7 @@ function buildWorld() {
     glint.position.set(1.4 + ptr.sx * 2.2, 1 + ptr.sy * 1.6, 2.6);
 
     // camera con inerzia + parallax del puntatore
-    if (mode !== 'apertura') {
+    if (mode !== 'apertura' && mode !== 'handoff') {
       camPos.lerp(vA.set(camT[0] + ptr.sx * 0.45, camT[1] + ptr.sy * 0.3, camT[2]), k);
       camLook.lerp(vB.set(...lookT), k);
       camera.position.copy(camPos); camera.lookAt(camLook);
@@ -594,11 +646,13 @@ function setupScene3DTriggers() {
 
 /* ------------------------------------------------------------------ 1. il viaggio */
 // Una sola sezione lunga con uno stage fisso. Avanzamento p (0–1):
-// 0–0.30 vaschetta 3D · 0.30–0.33 il video entra sopra il salamino 3D · 0.33–0.93 tre clip in fila (piano sequenza)
-// · 0.93–1 la foto ufficiale prende il posto dell'ultimo fotogramma.
+// 0–0.26 vaschetta 3D · 0.26–0.29 il video entra sopra il salamino 3D · 0.29–0.82 tre clip in fila (piano sequenza)
+// · 0.82–0.88 la foto ufficiale prende il posto dell'ultimo fotogramma · 0.88–1 il salamino si stacca dal piatto,
+// diventa 3D e il mondo si fa notte con un'iride (passaggio verso il capitolo 1812).
 function setupViaggio() {
   const sec = $('#viaggio');
-  const clips = $$('.viaggio__videos video', sec);
+  const vids = $('.viaggio__videos', sec), shade = $('.viaggio__shade', sec);
+  const clips = $$('video', vids);
   const foto = $('.viaggio__foto', sec);
   const caps = $$('.viaggio__cap', sec).map((el) => ({ el, r: el.dataset.r.split(',').map(Number) }));
   const intro = $('.viaggio__intro', sec);
@@ -616,18 +670,23 @@ function setupViaggio() {
   const update = () => {
     const p = st.p;
     S.pack = clamp01(p / VG.gl);
-    const gl = st.vis && p < VG.fade + 0.004;
-    setGL('viaggio', gl);
-    if (gl) S.mode = 'apertura';
+    S.hand = clamp01((p - VG.hand) / (1 - VG.hand));
+    const packOn = p < VG.fade + 0.004, handOn = p >= VG.hand - 0.02;
+    setGL('viaggio', st.vis && (packOn || handOn));
+    if (st.vis) { if (packOn) S.mode = 'apertura'; else if (handOn) S.mode = 'handoff'; }
+    const done = S.hand >= 0.999;
+    // durante l'iride il canvas 3D sta sopra la foto; a iride completa i livelli del viaggio si spengono
+    document.documentElement.classList.toggle('gl-over', st.vis && handOn && S.hand > 0 && !done);
+    vids.classList.toggle('is-gone', done); shade.classList.toggle('is-gone', done);
     // quale clip è attiva e a che punto
     let idx = 0, local = 0;
-    if (p >= VG.clips[2][0]) { idx = 2; local = (p - VG.clips[2][0]) / (VG.clips[2][1] - VG.clips[2][0]); }
-    else if (p >= VG.clips[1][0]) { idx = 1; local = (p - VG.clips[1][0]) / (VG.clips[1][1] - VG.clips[1][0]); }
-    else if (p >= VG.clips[0][0]) { idx = 0; local = (p - VG.clips[0][0]) / (VG.clips[0][1] - VG.clips[0][0]); }
+    for (let i = VG.clips.length - 1; i >= 0; i--) {
+      if (p >= VG.clips[i][0]) { idx = i; local = (p - VG.clips[i][0]) / (VG.clips[i][1] - VG.clips[i][0]); break; }
+    }
     st.idx = idx; st.target = clamp01(local);
-    // il primo video compare sopra il salamino 3D (stesso fotogramma), poi le clip si passano il testimone
+    // le clip stanno impilate: una che non ha ancora un fotogramma lascia vedere la precedente, mai il blu del fondo
     const inV = smooth(VG.gl, VG.fade, p);
-    clips.forEach((v, i) => { v.style.opacity = i === idx ? (i === 0 ? inV : 1) : 0; });
+    clips.forEach((v, i) => { v.style.opacity = i === 0 ? inV : (i <= idx ? 1 : 0); });
     foto.style.opacity = smooth(VG.foto, VG.foto + 0.04, p);
     intro.style.opacity = 1 - smooth(0.02, 0.08, p);
     intro.style.transform = `translateY(${-smooth(0.02, 0.08, p) * 30}px)`;
@@ -638,13 +697,27 @@ function setupViaggio() {
   };
   ScrollTrigger.create({ trigger: sec, start: 'top top', end: 'bottom bottom', onUpdate: (s) => { st.p = s.progress; update(); } });
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onToggle: (s) => { st.vis = s.isActive; update(); } });
-  // le clip successive si caricano quando il viaggio è iniziato
-  ScrollTrigger.create({ trigger: sec, start: 'top -40%', once: true, onEnter: () => clips.slice(1).forEach((v) => { v.preload = 'auto'; v.load(); }) });
   update();
 
   if (reducedMotion) return;
   // un solo video in seek alla volta, al massimo un seek per frame e mai mentre sta già cercando
+  let lastIdx = 0;
   gsap.ticker.add(() => {
+    clips.forEach((v, i) => {
+      const on = st.vis && i === st.idx && st.p >= VG.clips[i][0] - 0.03;
+      v.dataset.busy = on ? '1' : '0';
+      if (st.vis && st.p >= VG.clips[i][0] - 0.03) v.dataset.used = '1';
+    });
+    if (st.idx !== lastIdx) {
+      // al cambio di clip la precedente resta sull'ultimo fotogramma e la successiva sul primo: la catena è continua
+      st.cur = st.target;
+      clips.forEach((v, j) => {
+        if (j === st.idx || !v.duration || v.seeking || v.readyState < 2) return;
+        const t = j < st.idx ? v.duration - 0.06 : 0;
+        if (Math.abs(v.currentTime - t) > 0.05) v.currentTime = t;
+      });
+      lastIdx = st.idx;
+    }
     if (!st.vis || st.p < VG.gl) return;
     const v = clips[st.idx];
     if (!v || !v.duration || v.seeking || v.readyState < 2) return;
@@ -653,9 +726,32 @@ function setupViaggio() {
     const t = st.cur * (v.duration - 0.06);
     if (Math.abs(v.currentTime - t) > 1 / 40) v.currentTime = t;
   });
-  // al cambio di clip il cursore riparte dal punto giusto, senza rincorse
-  let lastIdx = 0;
-  gsap.ticker.add(() => { if (st.idx !== lastIdx) { st.cur = st.target; lastIdx = st.idx; } });
+}
+
+// Scarica in background i video di scrub e li passa da memoria (blob): uno scrub da rete avrebbe seek lenti o fotogrammi
+// mancanti su una connessione normale. Si sostituisce la sorgente solo prima che il video venga usato.
+async function warmVideos() {
+  if (reducedMotion || (navigator.connection && navigator.connection.saveData)) return;
+  const list = [...$$('#viaggio video').slice(1), ...$$('video[data-scrub]')];
+  for (const v of list) {
+    try {
+      if (v.dataset.used === '1') continue;
+      const url = v.currentSrc || v.src;
+      if (!url || url.startsWith('blob:')) continue;
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      const obj = URL.createObjectURL(await r.blob());
+      await new Promise((res) => {
+        let tries = 0;
+        const swap = () => {
+          if (v.dataset.used === '1' || v.dataset.busy === '1' || v.seeking) { if (++tries < 20 && v.dataset.used !== '1') return setTimeout(swap, 400); return res(); }
+          v.addEventListener('loadeddata', () => res(), { once: true });
+          v.src = obj; v.load();
+        };
+        swap();
+      });
+    } catch (e) { /* resta lo streaming normale */ }
+  }
 }
 
 function intro() {
@@ -694,48 +790,53 @@ function setupTaglio() {
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: sec, pin: true, start: 'top top', end: '+=280%', scrub: true,
+      trigger: sec, pin: true, start: 'top top', end: '+=240%', scrub: true,
       onUpdate: (s) => {
         S.taglio = s.progress;
-        const idx = s.progress < 0.3 ? 0 : s.progress < 0.62 ? 1 : 2;
+        const idx = s.progress < 0.25 ? 0 : s.progress < 0.5 ? 1 : 2;
         steps.forEach((li, i) => li.classList.toggle('is-on', i === idx));
       },
     },
   });
+  // il video della fetta scivola sopra questa scena negli ultimi 70 vh (vedi .cover--video): qui non serve nessuna tendina
   tl.from('.taglio .kin', { yPercent: 70, opacity: 0, rotate: 4, stagger: 0.05, duration: 0.15, ease: 'power3.out' }, 0)
-    .from('.taglio__copy .body', { opacity: 0, y: 24, duration: 0.12 }, 0.12)
-    .from(steps, { opacity: 0, x: 30, stagger: 0.04, duration: 0.1 }, 0.1)
-    .to('.taglio__copy', { y: -30, opacity: 0.0, duration: 0.12 }, 0.72)
-    // wipe dal basso: il blu profondo chiude la scena 3D e apre la macro della fetta
-    .to('.taglio .wipe', { yPercent: -100, duration: 0.12, ease: 'power2.in' }, 0.88);
+    .from('.taglio__copy .body', { opacity: 0, y: 24, duration: 0.12 }, 0.08)
+    .from(steps, { opacity: 0, x: 30, stagger: 0.04, duration: 0.1 }, 0.08)
+    .to('.taglio__copy', { y: -30, opacity: 0.0, duration: 0.1 }, 0.62);
 }
 
 /* ------------------------------------------------------------------ 4. dentro la fetta */
+// Il video entra come un'iride che si apre sopra la scena 3D del taglio (mentre scivola in vista) e si richiude alla fine
+// sulla scena dei gusti, che sta già sotto (.cover--under): in nessun momento resta una schermata piatta.
 function setupDentro() {
   const sec = $('#dentro');
-  scrubIn($('video', sec), sec, { from: 0.05, to: 1 });
+  const media = $('.dentro__media', sec);
+  scrubIn($('video', sec), sec, { from: 0.0, to: 0.92 });
   const nums = $$('.nutri b', sec);
   const vals = nums.map((n) => ({ el: n, to: parseFloat(n.dataset.count), dec: +(n.dataset.dec || 0), v: 0 }));
+  gsap.fromTo(media, { clipPath: 'ellipse(0% 0% at 50% 50%)' }, {
+    clipPath: 'ellipse(75% 75% at 50% 50%)', ease: 'power2.out',
+    scrollTrigger: { trigger: sec, start: 'top 95%', end: 'top 15%', scrub: true },
+  });
+  gsap.from($$('.dentro__copy .eyebrow, .dentro__copy .h2, .ingr li, .fine', sec), {
+    opacity: 0, y: 30, stagger: 0.05, duration: 0.9, ease: 'power3.out',
+    scrollTrigger: { trigger: sec, start: 'top 60%', toggleActions: 'play none none reverse' },
+  });
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true } });
-  // maschera ovale (la forma dell'ovale del logo) che si apre sulla macro
-  tl.fromTo('.dentro__media', { clipPath: 'ellipse(0% 0% at 50% 50%)' }, { clipPath: 'ellipse(72% 72% at 50% 50%)', duration: 0.16, ease: 'power2.out' }, 0)
-    .from('.dentro__copy .eyebrow, .dentro__copy .h2', { opacity: 0, y: 40, stagger: 0.03, duration: 0.08 }, 0.1)
-    .from('.ingr li', { opacity: 0, y: 26, scale: 0.92, stagger: 0.035, duration: 0.06 }, 0.2)
-    .from('.fine', { opacity: 0, duration: 0.06 }, 0.48)
-    .from('.nutri', { opacity: 0, y: 40, duration: 0.08 }, 0.5)
+  tl.from('.nutri', { opacity: 0, y: 40, duration: 0.08 }, 0.12)
     .to(vals, {
-      v: (i) => vals[i].to, duration: 0.16, ease: 'power2.out',
+      v: (i) => vals[i].to, duration: 0.2, ease: 'power2.out',
       onUpdate: () => vals.forEach((o) => { o.el.textContent = o.v.toFixed(o.dec).replace('.', ','); }),
-    }, 0.52)
-    .to('.dentro__media', { clipPath: 'ellipse(0% 0% at 50% 50%)', duration: 0.12, ease: 'power2.in' }, 0.88)
-    .to('.dentro__copy, .nutri', { opacity: 0, duration: 0.06 }, 0.86);
+    }, 0.16)
+    .to('.dentro__copy, .nutri', { opacity: 0, duration: 0.06 }, 0.8)
+    .fromTo(media, { clipPath: 'ellipse(75% 75% at 50% 50%)' }, { clipPath: 'ellipse(0% 0% at 50% 50%)', duration: 0.16, ease: 'power2.in', immediateRender: false }, 0.84);
 }
 
 /* ------------------------------------------------------------------ 5. gusti */
 function setupGusti() {
   const sec = $('#gusti');
   // ogni gusto si ferma centrato per un tratto di scroll, poi scorre al successivo
-  const stops = [[0, 0.12, 0], [0.36, 0.52, 0.5], [0.76, 1, 1]];
+  const stops = [[0, 0.1, 0], [0.34, 0.5, 0.5], [0.72, 1, 1]];
   const railP = (p) => {
     for (let k = 0; k < stops.length; k++) {
       const [a, b, v] = stops[k];
@@ -752,29 +853,15 @@ function setupGusti() {
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: sec, pin: true, start: 'top top', end: '+=320%', scrub: true,
+      trigger: sec, pin: true, start: 'top top', end: '+=380%', scrub: true,
       onUpdate: (s) => { S.gusti = railP(s.progress); gsap.set(rail, { xPercent: -66.6667 * S.gusti }); },
     },
   });
-  tl.to('.marquee__track', { xPercent: -50, duration: 1 }, 0)
-    .from('.gusti__cta', { opacity: 0, y: 30, duration: 0.1 }, 0.78);
-  $$('.gusto__t', sec).forEach((t, i) => tl.from(t, { yPercent: 40, opacity: 0, duration: 0.1, ease: 'power2.out' }, [0, 0.3, 0.7][i]));
+  tl.to('.marquee__track', { xPercent: -50, duration: 1 }, 0);
+  $$('.gusto__t', sec).forEach((t, i) => tl.from(t, { yPercent: 40, opacity: 0, duration: 0.1, ease: 'power2.out' }, [0, 0.28, 0.66][i]));
 }
 
-/* ------------------------------------------------------------------ 6. formati */
-function setupFormati() {
-  const sec = $('#formati');
-  scrubIn($('video', sec), sec, { from: 0, to: 0.95 });
-  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true } });
-  // zoom-through: si entra nel set dell'aperitivo da una finestra stretta
-  tl.fromTo('.formati__media', { scale: 1.45, clipPath: 'inset(28% 34% 28% 34% round 999px)' },
-    { scale: 1, clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 0.22, ease: 'power2.inOut' }, 0)
-    .from('.formati__head > *', { opacity: 0, y: 40, stagger: 0.04, duration: 0.1 }, 0.18)
-    .from('.formati__note', { opacity: 0, duration: 0.08 }, 0.3)
-    .from('.card', { opacity: 0, y: 70, rotateX: -28, stagger: 0.035, duration: 0.12, ease: 'power3.out' }, 0.32);
-}
-
-/* ------------------------------------------------------------------ 7. frigo */
+/* ------------------------------------------------------------------ frigo */
 function setupFrigo() {
   const sec = $('#frigo');
   const num = $('.frigo__num', sec);
@@ -786,10 +873,12 @@ function setupFrigo() {
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: sec, pin: true, start: 'top top', end: '+=140%', scrub: true } });
   tl.to(o, { v: 22, duration: 0.6, ease: 'power1.out', onUpdate: () => { num.textContent = Math.round(o.v); } }, 0)
     .to('.frigo__bar i', { scaleX: 1, duration: 0.6, ease: 'power1.out' }, 0)
-    .from('.frigo__copy > *', { opacity: 0, y: 40, stagger: 0.05, duration: 0.2 }, 0.05);
+    ;
+  // il testo compare mentre la tendina dorata sale, non dopo: nessun tratto con il solo numero
+  gsap.from('.frigo__copy > *', { opacity: 0, y: 40, stagger: 0.08, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: sec, start: 'top 60%', toggleActions: 'play none none reverse' } });
 }
 
-/* ------------------------------------------------------------------ 8. finale */
+/* ------------------------------------------------------------------ finale */
 function setupFinale() {
   const sec = $('#finale');
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom bottom', onUpdate: (s) => { S.finale = s.progress; } });
