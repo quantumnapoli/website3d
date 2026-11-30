@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Venticento — We encode your vision</title>
+  <meta name="description" content="Venticento, agenzia creativa di Milano che idea, progetta e produce eventi per brand internazionali e istituzioni culturali. Concept 3D dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050505">
+  <meta property="og:title" content="Venticento — We encode your vision">
+  <meta property="og:description" content="Dal buio alla visione, dalla visione all'evento.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23050505'/><circle cx='32' cy='32' r='22' fill='%23fff'/><rect x='4' y='31' width='56' height='2.4' fill='%23050505'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Maitree:wght@300;400&family=Mulish:ital,wght@0,200;0,300;0,400;0,600;0,800;1,200&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="video" href="media/venue.mp4" type="video/mp4">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#lavori">Salta ai lavori</a>
+
+  <!-- LOADER: i due zeri del logo, la linea bianca cresce con il caricamento reale -->
+  <div class="loader" role="status" aria-label="Caricamento">
+    <div class="loader__inner">
+      <div class="loader__mark" aria-hidden="true">
+        <span class="loader__digit">2</span><span class="loader__digit">0</span><span class="loader__digit loader__digit--one">1</span>
+        <span class="loader__disc"></span><span class="loader__disc"></span>
+        <div class="loader__bar"><i></i></div>
+      </div>
+      <p class="loader__pct"><span>000</span></p>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#hero" aria-label="Venticento, torna all'inizio"><img class="logo-w" src="media/brand/logo-white.png" alt="20100 venticento" width="600" height="224"><img class="logo-k" src="media/brand/logo.png" alt="" width="600" height="224"></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#metodo">Metodo</a><a href="#lavori">Lavori</a><a href="#artlab">ARTlab</a><a href="#sostenibilita">Sostenibilità</a><a href="#contatti">Contatti</a>
+    </nav>
+    <a class="nav__cta btn-mag" href="mailto:info@venticento.eu"><span>Scrivici</span></a>
+  </header>
+
+  <!-- barra rossa del logo = avanzamento dello scroll -->
+  <div class="progress" aria-hidden="true"><i></i><span class="progress__label">Accensione</span></div>
+
+  <main>
+    <!-- ATTO 1: le due sfere si aprono lungo la linea; la linea diventa la sala (video in scrub) -->
+    <section class="act1" id="hero" data-label="Accensione">
+      <div class="act1__fallback" aria-hidden="true"><i></i><i></i><b></b></div>
+
+      <p class="kicker act1__kicker">Venticento <em>·</em> Eventi &amp; Comunicazione <em>·</em> Milano</p>
+      <div class="act1__copy">
+        <h1 class="act1__title" aria-label="We encode your vision">
+          <span class="line" data-encode>We encode</span>
+          <span class="line line--r" data-encode>your vision</span>
+        </h1>
+        <p class="act1__sub">Agenzia creativa che idea, progetta e produce eventi per brand internazionali e istituzioni culturali.</p>
+      </div>
+      <p class="act1__hint" aria-hidden="true"><span></span>Scorri per accendere la sala</p>
+
+      <div class="slit" aria-hidden="true"></div>
+
+      <div class="act1__media">
+        <video class="bg-video" data-src="media/venue.mp4" data-src-mobile="media/venue-mobile.mp4" poster="media/venue-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+        <div class="shade"></div>
+      </div>
+
+      <div class="act1__lines" aria-live="off">
+        <p class="kin">Ogni evento comincia al buio.</p>
+        <p class="kin">Una linea di luce. <em>Un'idea.</em></p>
+        <p class="kin">Poi la sala si accende.</p>
+      </div>
+      <p class="act1__statement" data-highlight>Venticento è un'agenzia creativa che idea, progetta e produce eventi per brand internazionali e istituzioni culturali.</p>
+    </section>
+
+    <!-- ATTO 2: METODO. Le particelle passano da idea a progetto a produzione -->
+    <section class="metodo" id="metodo" data-label="Metodo">
+      <p class="kicker metodo__kicker">Il metodo, in tre verbi</p>
+      <div class="metodo__steps">
+        <article class="step">
+          <p class="step__n">01 <span>/ 03</span></p>
+          <h2 class="step__t" data-encode>Conceive</h2>
+          <p class="step__it">Ideare</p>
+          <p class="step__p">Ogni progetto parte da una domanda. Come dimostrare che NEO è <q>Probably the best coffee in the galaxy</q>? Facendolo certificare da chi la galassia la abita: due alieni atterrati sulla Terra.</p>
+        </article>
+        <article class="step">
+          <p class="step__n">02 <span>/ 03</span></p>
+          <h2 class="step__t" data-encode>Design</h2>
+          <p class="step__it">Progettare</p>
+          <p class="step__p">Una regia tecnica che va dalla direzione artistica alla produzione logistica: scenografia, contenuti visivi in 3D, coordinamento delle performance dal vivo.</p>
+        </article>
+        <article class="step">
+          <p class="step__n">03 <span>/ 03</span></p>
+          <h2 class="step__t" data-encode>Produce</h2>
+          <p class="step__it">Produrre</p>
+          <p class="step__p">Logistica intelligente e creatività umana potenziata dalla tecnologia: mostrare che cosa significa vivere il futuro, oggi.</p>
+        </article>
+      </div>
+      <div class="metodo__axis" aria-hidden="true"><i></i><i></i><i></i></div>
+    </section>
+
+    <!-- ATTO 3: LAVORI. Galleria orizzontale pinnata con le foto ufficiali -->
+    <section class="lavori" id="lavori" data-label="Lavori">
+      <div class="lavori__track">
+        <header class="lavori__intro">
+          <p class="kicker">Work</p>
+          <h2 class="lavori__title"><span data-encode>Sei visioni,</span><br><span data-encode>codificate.</span></h2>
+          <p class="lavori__lead">Dalle piazze di Milano agli hub olimpici: una selezione dai progetti pubblicati sul sito ufficiale.</p>
+          <p class="lavori__drag" aria-hidden="true">Scorri <span>→</span></p>
+        </header>
+
+        <article class="work">
+          <a class="work__img" href="https://www.venticento.eu/project/nescafe-dolcegusto-neo/" target="_blank" rel="noopener" data-tilt><img src="media/official/p-nescafe.webp" alt="Due figure in costume da alieno accanto a un'astronave schiantata in una piazza di Milano" width="1200" height="800" loading="lazy" decoding="async"></a>
+          <div class="work__meta">
+            <p class="work__n">01</p>
+            <h3>Nescafè DolceGusto NEO</h3>
+            <p>Un'astronave iperrealistica <q>schiantata</q> in Moscova, proiezioni a 270 gradi e il reveal finale a Terrazza Duomo 21 per media e creator.</p>
+            <p class="work__tag">Brand activation omnicanale</p>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work__img" href="https://www.venticento.eu/project/emporio-armani-oltre-ogni-limite/" target="_blank" rel="noopener" data-tilt><img src="media/official/p-armani.webp" alt="Proiezioni luminose sulla facciata dell'Armani Hotel di notte" width="1600" height="1066" loading="lazy" decoding="async"></a>
+          <div class="work__meta">
+            <p class="work__n">02</p>
+            <h3>Emporio Armani <em>Oltre ogni limite</em></h3>
+            <p>Proiezioni sulle facciate dell'Armani Hotel, il teaser <q>Mystery Ice Cube</q> e <q>The Edge</q>, installazione interattiva a 360°, verso Milano Cortina 2026.</p>
+            <p class="work__tag">EA7 · Esperienza immersiva</p>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work__img" href="https://www.venticento.eu/project/on-location-olympic-hospitality-clubhouse26/" target="_blank" rel="noopener" data-tilt><img src="media/official/p-clubhouse.webp" alt="I Dazi di Piazza Sempione illuminati al tramonto, con il pubblico davanti" width="1600" height="1066" loading="lazy" decoding="async"></a>
+          <div class="work__meta">
+            <p class="work__n">03</p>
+            <h3>On Location <em>Clubhouse 26</em></h3>
+            <p>L'hub dell'Official Hospitality dei Giochi Olimpici e Paralimpici Invernali Milano Cortina 2026, ai Dazi di Piazza Sempione, sotto il Braciere Olimpico.</p>
+            <p class="work__tag">Olympic Hospitality</p>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work__img" href="https://www.venticento.eu/project/dxc/" target="_blank" rel="noopener" data-tilt><img src="media/official/p-dxc.webp" alt="Sala gremita sotto fasci di luce viola durante il DXC Sales Kick Off" width="1600" height="1066" loading="lazy" decoding="async"></a>
+          <div class="work__meta">
+            <p class="work__n">04</p>
+            <h3>DXC Sales Kick Off</h3>
+            <p>Una celebrazione globale della tecnologia, in cui ogni dettaglio è orchestrato con precisione e creatività dall'intelligenza artificiale.</p>
+            <p class="work__tag">Live experience</p>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work__img" href="https://www.venticento.eu/project/calvin-kleindo-you-have-your-calvins-on/" target="_blank" rel="noopener" data-tilt><img src="media/official/p-calvin.webp" alt="Persone in coda davanti alla cabina telefonica di The Call in Piazza Cordusio" width="1200" height="800" loading="lazy" decoding="async"></a>
+          <div class="work__meta">
+            <p class="work__n">05</p>
+            <h3>Calvin Klein <em>Do you have your calvins on?</em></h3>
+            <p><q>The Call</q>: una cabina telefonica in Piazza Cordusio, una voce dall'altra parte, trenta minuti per raggiungere lo store.</p>
+            <ul class="work__kpi">
+              <li><b data-count="61">+61%</b><span>traffico in store</span></li>
+              <li><b data-count="41">+41%</b><span>vendite denim nella settimana dell'attivazione</span></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="work">
+          <a class="work__img" href="https://www.venticento.eu/project/homo-faber-artlab/" target="_blank" rel="noopener" data-tilt><img src="media/official/p-homofaber.webp" alt="Visitatori tra le opere di alto artigianato dell'esposizione Homo Faber ARTLab" width="1200" height="800" loading="lazy" decoding="async"></a>
+          <div class="work__meta">
+            <p class="work__n">06</p>
+            <h3>Homo Faber <em>ARTLab</em></h3>
+            <p>L'alto artigianato come linguaggio contemporaneo: una piattaforma itinerante che parte da Milano, passa da Copenaghen e arriva a Venezia per Homo Faber.</p>
+            <p class="work__tag">Arte &amp; cultura</p>
+          </div>
+        </article>
+
+        <div class="lavori__end">
+          <a class="btn btn-mag" href="https://www.venticento.eu/#work" target="_blank" rel="noopener"><span>Tutti i progetti</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTO 4: SHOW. Video in scrub + muro di foto su tre piani di profondità -->
+    <section class="show" id="show" data-label="Show">
+      <div class="show__media">
+        <video class="bg-video" data-src="media/show.mp4" data-src-mobile="media/show-mobile.mp4" poster="media/show-poster.jpg" muted playsinline preload="none" aria-hidden="true"></video>
+        <div class="shade shade--soft"></div>
+      </div>
+      <div class="wall" aria-hidden="true">
+        <div class="wall__layer wall__layer--far">
+          <img src="media/official/w-gcloud.webp" alt="" loading="lazy" decoding="async" style="--x:4%;--y:18%;--w:15%">
+          <img src="media/official/w-terna.webp" alt="" loading="lazy" decoding="async" style="--x:80%;--y:8%;--w:14%">
+          <img src="media/official/w-googlegt.webp" alt="" loading="lazy" decoding="async" style="--x:70%;--y:70%;--w:16%">
+          <img src="media/official/w-pixel.webp" alt="" loading="lazy" decoding="async" style="--x:12%;--y:92%;--w:13%">
+          <img src="media/official/w-monza.webp" alt="" loading="lazy" decoding="async" style="--x:46%;--y:120%;--w:14%">
+          <img src="media/official/w-homofaber2.webp" alt="" loading="lazy" decoding="async" style="--x:84%;--y:128%;--w:12%">
+        </div>
+        <div class="wall__layer wall__layer--mid">
+          <img src="media/official/w-brandcast.webp" alt="" loading="lazy" decoding="async" style="--x:62%;--y:26%;--w:21%">
+          <img src="media/official/w-xiaomi.webp" alt="" loading="lazy" decoding="async" style="--x:2%;--y:52%;--w:20%">
+          <img src="media/official/w-runshow.webp" alt="" loading="lazy" decoding="async" style="--x:74%;--y:104%;--w:20%">
+          <img src="media/official/w-ioc.webp" alt="" loading="lazy" decoding="async" style="--x:22%;--y:136%;--w:19%">
+          <img src="media/official/w-duomo21.webp" alt="" loading="lazy" decoding="async" style="--x:40%;--y:170%;--w:18%">
+        </div>
+        <div class="wall__layer wall__layer--near">
+          <img src="media/official/w-ssiro.webp" alt="" loading="lazy" decoding="async" style="--x:-4%;--y:100%;--w:30%">
+          <img src="media/official/w-ea7.webp" alt="" loading="lazy" decoding="async" style="--x:70%;--y:150%;--w:30%">
+          <img src="media/official/w-dxc2.webp" alt="" loading="lazy" decoding="async" style="--x:6%;--y:205%;--w:28%">
+          <img src="media/official/w-stellantis.webp" alt="" loading="lazy" decoding="async" style="--x:64%;--y:240%;--w:30%">
+        </div>
+      </div>
+      <div class="show__copy">
+        <p class="kicker">Live</p>
+        <h2 class="show__title"><span data-encode>Piazze, palazzi,</span><br><span data-encode>stadi, sale.</span></h2>
+        <p class="show__sub">Ogni spazio può diventare un palco.</p>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__row">
+          <span>Brand activation</span><i></i><span>Installation</span><i></i><span>Hospitality</span><i></i><span>Immersive experience</span><i></i><span>Art &amp; culture</span><i></i><span>Brand activation</span><i></i><span>Installation</span><i></i><span>Hospitality</span><i></i><span>Immersive experience</span><i></i><span>Art &amp; culture</span><i></i>
+        </div>
+      </div>
+      <div class="iris" aria-hidden="true"></div>
+    </section>
+
+    <!-- ATTO 5: ARTLAB. Cambio di colore pieno: dal nero al bianco -->
+    <section class="artlab" id="artlab" data-label="ARTlab">
+      <div class="artlab__rows" aria-hidden="true">
+        <p class="artlab__row" data-dir="-1">Art <em>·</em> Culture <em>·</em> Luxury <em>·</em> Art <em>·</em> Culture <em>·</em> Luxury <em>·</em></p>
+        <p class="artlab__row artlab__row--serif" data-dir="1">Culture <em>·</em> Luxury <em>·</em> Art <em>·</em> Culture <em>·</em> Luxury <em>·</em> Art <em>·</em></p>
+      </div>
+      <div class="artlab__grid">
+        <div class="artlab__copy">
+          <p class="kicker kicker--dark">ARTlab · spin-off creativo</p>
+          <blockquote class="artlab__quote" lang="en">
+            <p data-highlight>Venticento Eventi presents a new creative spin-off where vision, stories and values come to life through ART, CULTURE and LUXURY.</p>
+          </blockquote>
+          <p class="artlab__it">Linguaggi emozionali, vibranti e contemporanei, per esperienze che fondono arte, cultura e lusso.</p>
+        </div>
+        <figure class="artlab__fig artlab__fig--a"><div class="frame"><img src="media/official/w-homofaber2.webp" alt="Oggetti di pelletteria e libri esposti in una sala bianca di Homo Faber ARTLab" width="960" height="640" loading="lazy" decoding="async" data-parallax="10"></div></figure>
+        <figure class="artlab__fig artlab__fig--b"><div class="frame"><img src="media/official/w-nescafe2.webp" alt="Ospiti a un evento serale su una terrazza davanti al Duomo di Milano illuminato" width="960" height="640" loading="lazy" decoding="async" data-parallax="14"></div></figure>
+      </div>
+    </section>
+
+    <!-- ATTO 6: SOSTENIBILITÀ. Wipe rosso → nero, contatore 0 → 100% -->
+    <section class="eco" id="sostenibilita" data-label="Sostenibilità">
+      <div class="eco__wipe" aria-hidden="true"><i></i><b></b></div>
+      <div class="eco__inner">
+        <p class="kicker">Sustainability</p>
+        <h2 class="eco__title"><span data-encode>Full Brand</span><br><span data-encode>Conversion</span></h2>
+        <div class="eco__big">
+          <p class="eco__num"><span class="eco__count" data-to="100">0</span><small>%</small></p>
+          <p class="eco__label">degli eventi prodotti con pratiche sostenibili: è l'obiettivo dichiarato entro il <b>2029</b>.</p>
+        </div>
+        <ul class="eco__pillars">
+          <li><span>01</span>Tutela ambientale</li>
+          <li><span>02</span>Valore sociale</li>
+          <li><span>03</span>Inclusione e diversità</li>
+          <li><span>04</span>Etica e governance</li>
+        </ul>
+        <div class="eco__certs">
+          <p class="eco__quote" lang="en"><q>This commitment is measured, not just stated.</q></p>
+          <ul>
+            <li>ISO 14001</li><li>ISO 20121</li><li>EcoVadis</li><li>CyberVadis</li>
+          </ul>
+          <p class="eco__note">Certificazioni e rating verificati ogni anno da enti terzi indipendenti.</p>
+          <a class="link" href="https://www.venticento.eu/sustainability/" target="_blank" rel="noopener">La politica di sostenibilità ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINALE: le sfere tornano e si chiudono sulla linea: il logo -->
+    <section class="finale" id="contatti" data-label="Contatti">
+      <div class="finale__stage" aria-hidden="true"></div>
+      <div class="finale__inner">
+        <p class="kicker">Contact</p>
+        <h2 class="finale__title"><span data-encode>Raccontaci</span><br><span data-encode>la tua visione.</span></h2>
+        <div class="finale__cta">
+          <a class="btn btn--big btn-mag" href="mailto:info@venticento.eu"><span>Scrivici</span><i aria-hidden="true">→</i></a>
+          <a class="btn btn--ghost btn-mag" href="tel:+393423341953"><span>+39 342 3341953</span></a>
+        </div>
+        <div class="finale__grid">
+          <div>
+            <p class="finale__h">HQ Milano</p>
+            <p>Viale Coni Zugna, 5<br>20144 Milano</p>
+          </div>
+          <div>
+            <p class="finale__h">Napoli</p>
+            <p>Via Giuseppe Verdi, 18<br>80133 Napoli</p>
+          </div>
+          <div>
+            <p class="finale__h">Scrivi</p>
+            <p><a href="mailto:info@venticento.eu">info@venticento.eu</a></p>
+          </div>
+          <div>
+            <p class="finale__h">Segui</p>
+            <p><a href="https://www.instagram.com/venticentoeventi/" target="_blank" rel="noopener">Instagram ↗</a><br><a href="https://www.linkedin.com/company/venticento-srl/" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+          </div>
+        </div>
+        <div class="finale__foot">
+          <img class="finale__logo" src="media/brand/logo-white.png" alt="20100 venticento" width="600" height="224" loading="lazy">
+          <p class="finale__links"><a href="https://www.venticento.eu/careers/" target="_blank" rel="noopener">Lavora con noi ↗</a><a href="https://www.venticento.eu/" target="_blank" rel="noopener">Sito ufficiale ↗</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Venticento. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.venticento.eu/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>

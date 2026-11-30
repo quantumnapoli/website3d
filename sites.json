@@ -227,6 +227,20 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "venticento",
+      "name": "Venticento",
+      "sector": "events",
+      "official": "https://www.venticento.eu/",
+      "status": "dev",
+      "category": "Agenzia creativa per eventi · Milano, Napoli",
+      "concept": "La linea di luce — We encode your vision",
+      "colors": {
+        "bg": "#050505",
+        "fg": "#f4f2ee",
+        "accent": "#ba272d"
+      }
     }
   ]
 }
