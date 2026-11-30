@@ -66,11 +66,11 @@ function setupOpening() {
 
   // ingresso: la pagina si apre sulla barca chiusa, il titolo sale lettera per lettera
   gsap.set(titleChars.flat(), { yPercent: 115 });
-  gsap.set(['.kicker', '.open__lead', '.hud', '.open__hint'], { autoAlpha: 0 });
+  gsap.set(['.open__lead', '.hud', '.open__hint'], { autoAlpha: 0 });
   const intro = gsap.timeline({ paused: true })
     .fromTo(media, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
     .to(titleChars.flat(), { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.022 }, 0.15)
-    .to(['.kicker', '.open__lead'], { autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.12 }, 0.7)
+    .to('.open__lead', { autoAlpha: 1, duration: 1, ease: 'power2.out' }, 0.7)
     .to(['.hud', '.open__hint'], { autoAlpha: 1, duration: 1, ease: 'power2.out' }, 1.0);
 
   // stato del video: vp 0→1 lungo la corsa di apertura
@@ -95,7 +95,7 @@ function setupOpening() {
   });
   // il titolo esce verso l'alto, entra "Largo"
   tl.to(titleChars.flat(), { yPercent: -115, duration: 6, stagger: 0.12, ease: 'power2.in' }, 4)
-    .to(['.kicker', '.open__lead', '.open__hint'], { autoAlpha: 0, duration: 4 }, 4)
+    .to(['.open__lead', '.open__hint'], { autoAlpha: 0, duration: 4 }, 4)
     .to(words[0], { yPercent: 0, duration: 4, stagger: 0.25, ease: 'power3.out' }, 11)
     // la barca si apre
     .to(vs, { vp: 1, duration: 60, onUpdate: paint }, 10)

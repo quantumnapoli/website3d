@@ -11,6 +11,33 @@
         ],
         "createdAt": "2026-11-29T19:51:33.883Z",
         "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "sites/evoyachts/index.html"
+        ],
+        "createdAt": "2026-11-30T16:33:12.715Z",
+        "reason": "Claude, triage hook: unico caso nel file, le sigle giganti decorative della gamma (.boat__ghost, aria-hidden, #efe4d6 su #f9f5f0), filigrana di sfondo volutamente tenue; nome e dati del modello sono testo scuro subito sotto"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/evoyachts/index.html"
+        ],
+        "createdAt": "2026-11-30T16:33:12.723Z",
+        "reason": "Claude, triage hook: section.range è un palco a tutto schermo bloccato; i figli sono posizionati in assoluto con il proprio margine (--gutter), nessun testo tocca il bordo"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "sites/evoyachts/index.html"
+        ],
+        "createdAt": "2026-11-30T16:33:21.707Z",
+        "reason": "Claude, triage hook: i due casi sono frasi in corpo display (28-88 px, peso 300), dove 1,14-1,16 è l'interlinea corretta; già allargata da 1,04-1,08. Il testo corrente del sito è a 1,55"
       }
     ]
   }
