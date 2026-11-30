@@ -126,6 +126,6 @@ lungo le fessure tra gli strati, alpha dalla luminanza) e `media/log-1..8.webp` 
 - Peso della pagina: ~6,5 MB (video hero 5,1 MB, il mobile carica il 3:4 da 4,2 MB).
 - Note: il finale è 210vh invece di 100vh per dare spazio al registro di volo (048). Server locale: serve il supporto Range
   (con `python3 -m http.server` i seek del video falliscono; Netlify e `test-sites` lo supportano).
-- URL: non pubblicato.
+- URL: https://gravity-immersive-concept.netlify.app
 - Autovalutazione (BRIEF §8): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 · qualità media 9 ·
   fluidità scroll 8 (non misurabile qui su hardware reale) · mobile 9 · prestazioni 8 · storytelling 9 · qualità complessiva 9.

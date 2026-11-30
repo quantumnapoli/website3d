@@ -98,7 +98,7 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 ## Stato e note
 
 - Stato: sviluppato, test locali OK (`test-sites` PASS desktop e mobile, nessun errore, nessun 404, 64 ScrollTrigger).
-- URL: non pubblicato.
+- URL: https://vertex-immersive-concept.netlify.app
 - File: `index.html`, `style.css`, `main.js` (regia, scroll, navigazione, interazioni), `tower.js` (scena Three.js).
 - Regia realizzata:
   - **Loader** con progresso reale (font, video, poster) che si apre come la terra: due metà che si separano lungo una linea arancio.

@@ -352,5 +352,5 @@ della repo: i riferimenti visivi sono stati generati con `gpt_image_2_6_flare` s
   contiene storyboard, checklist verificata e autovalutazione.
 - **Non verificato**: 60 fps e fluidità su hardware reale. In questo ambiente il 3D gira su GPU software (SwiftShader)
   con la macchina condivisa, quindi `scripts/perf.mjs` dà valori solo relativi. Da misurare su un laptop e un telefono veri.
-- **Non pubblicati**: i siti non hanno ancora un progetto Netlify (`status: "dev"` in `sites.json`) e il Food Experience Lab
+- **Pubblicati** su Netlify il 30/11/2026: `https://<slug>-immersive-concept.netlify.app` (ID in `sites.json`); il Food Experience Lab
   li esclude (`collection: "immersive-10"`).

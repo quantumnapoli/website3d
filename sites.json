@@ -234,7 +234,7 @@
       "sector": "construction",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Costruzioni · brand immaginario",
       "concept": "Building the Impossible — dal terreno vuoto alla torre accesa",
       "colors": {
@@ -252,7 +252,7 @@
       "sector": "real-estate",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Immobiliare di lusso · brand immaginario",
       "concept": "Beyond the Ordinary — la roccia diventa casa sul Mediterraneo",
       "colors": {
@@ -270,7 +270,7 @@
       "sector": "fragrance",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Profumeria · brand immaginario",
       "concept": "The Birth of a Scent — dentro una goccia nasce il flacone",
       "colors": {
@@ -288,7 +288,7 @@
       "sector": "food",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Smash burger · brand immaginario",
       "concept": "Controlled Chaos — il burger esplode e si ricompone",
       "colors": {
@@ -306,7 +306,7 @@
       "sector": "fashion",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Sneakers · brand immaginario",
       "concept": "Defy Physics — la sneaker si smonta a gravità zero",
       "colors": {
@@ -324,7 +324,7 @@
       "sector": "food",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Cioccolato · brand immaginario",
       "concept": "The Dark Matter — dalla fava alla tavoletta",
       "colors": {
@@ -342,7 +342,7 @@
       "sector": "nautical",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Nautica · brand immaginario",
       "concept": "Born from the Ocean — lo yacht nasce dal fondale",
       "colors": {
@@ -360,7 +360,7 @@
       "sector": "watches",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Orologeria · brand immaginario",
       "concept": "Inside Time — dentro il meccanismo",
       "colors": {
@@ -378,7 +378,7 @@
       "sector": "design",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Arredamento e design · brand immaginario",
       "concept": "Space Becomes Art — il vuoto diventa interno",
       "colors": {
@@ -396,7 +396,7 @@
       "sector": "mobility",
       "collection": "immersive-10",
       "fictional": true,
-      "status": "dev",
+      "status": "live",
       "category": "Mobilità elettrica · brand immaginario",
       "concept": "Engineered from Energy — la moto nasce da un impulso",
       "colors": {

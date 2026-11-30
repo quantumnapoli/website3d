@@ -103,7 +103,7 @@ Derivati locali in `img/` (webp da `detail-*`, `key-*`, `hero-end` e fotogrammi 
 ## Stato e note
 
 - Stato: **sviluppato, test locali OK** (`test-sites` PASS, 0 errori, 0 404).
-- URL: non pubblicato.
+- URL: https://cacao72-immersive-concept.netlify.app
 - Regia:
   - Loader: esagono che si riempie di cioccolato, contatore 00 → 72 (progress reale: font, primo fotogramma, poster), uscita
     verso l'alto con gocciolature; ingresso della hero entro 2 s (velo nero, zoom del video, lettere di THE DARK MATTER).

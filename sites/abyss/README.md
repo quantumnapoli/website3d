@@ -99,7 +99,7 @@ Single continuous shot, one uninterrupted 12-second take filmed by one camera th
 ## Stato e note
 
 - Stato: **sviluppato, test locali OK** (`test-sites` PASS desktop e mobile, 0 errori console, 0 risorse 404).
-- URL: non pubblicato.
+- URL: https://abyss-immersive-concept.netlify.app
 
 ### Cosa c'è (regia)
 

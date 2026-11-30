@@ -129,7 +129,7 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 ## Stato e note
 
 - Stato: **sviluppato, test locali OK** (`test-sites` PASS desktop + mobile, 0 errori, 0 404).
-- URL: non pubblicato.
+- URL: https://brutal-immersive-concept.netlify.app
 - Pesi: pagina desktop ~7,1 MB (video 5,8 MB, immagini ≤ 355 KB l'una, texture 3D ~150 KB in totale); mobile usa il video da 4,6 MB.
 - Verifiche fatte: screenshot desktop 1440×900 e mobile 390×844 di ogni sezione; scrub controllato a più punti
   (`currentTime` 0,66 → 1,98 → 3,97 → 7,28 → 10,59 s seguendo lo scroll); reduced motion, `<dialog>` (focus, Esc),

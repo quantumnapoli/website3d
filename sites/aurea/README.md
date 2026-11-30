@@ -129,7 +129,7 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
   nessun `backdrop-filter`, nessun `mix-blend-mode`, animazioni su transform/opacity (clip-path solo circle/inset).
 - Il server di test locale deve supportare le richieste Range (lo fanno Netlify e `test-sites`): con
   `python3 -m http.server` Chrome non può fare seek e il video resta sul primo fotogramma.
-- URL: non pubblicato.
+- URL: https://aurea-immersive-concept.netlify.app
 
 ## Autovalutazione (`docs/BRIEF.md` §8)
 

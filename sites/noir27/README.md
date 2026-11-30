@@ -133,7 +133,7 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 ## Stato e note
 
 - Stato: sviluppato, test locali OK (`test-sites` PASS desktop e mobile, 0 errori, 0 404).
-- URL: non pubblicato.
+- URL: https://noir27-immersive-concept.netlify.app
 - Verifiche eseguite: screenshot `shots.mjs` desktop 1440×900 e mobile 390×844 di ogni sezione; controlli mirati su
   loader, ingresso, iride, zoom nell'essenza, drag del flacone, menu che compare, dialog (focus, Esc, ritorno del focus),
   menu mobile, `prefers-reduced-motion` e senza WebGL (nessun errore in nessuna modalità).

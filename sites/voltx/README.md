@@ -99,7 +99,7 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 ## Stato e note
 
 - Stato: **sviluppato, test locali OK** (`test-sites.mjs`: PASS, 0 errori, 0 404, 29 ScrollTrigger desktop e mobile).
-- URL: non pubblicato.
+- URL: https://voltx-immersive-concept.netlify.app
 - File: `index.html`, `style.css`, `main.js` (regia), `scene.js` (Three.js), `arcs.js` (archi 2D e oscilloscopio).
   Derivati locali: `media/part-*.webp` (6 ritagli 480×600 da `key-end`, `detail-1`, `detail-2` per la lista componenti).
 

@@ -154,7 +154,7 @@ Derivati locali in `media/` creati con PIL: `card-nido.webp`, `crop-table.webp`,
 - Peso della pagina (desktop): ~5 MB (video hero 4,2 MB, immagini webp ≤ 160 KB l'una).
 - Limite del video: tra 5 e 6 s MAGI-2 rende il bouclé "peloso" mentre si forma; è parte della trasformazione e
   dura un attimo, non è stato rigenerato (budget gestito dal coordinatore).
-- URL: non pubblicato.
+- URL: https://forma-immersive-concept.netlify.app
 
 ### Autovalutazione (criteri `docs/BRIEF.md` §8)
 
