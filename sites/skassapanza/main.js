@@ -39,7 +39,18 @@ gsap.to(rail, {
   scrollTrigger: { trigger: '#store', start: 'top top', end: () => '+=' + railDist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 1 },
 });
 
-const prog = {};
+const prog = { seamA: 0, seamB: 0, seamC: 0 };
+// cucitura hero → fallo-come-vuoi: il tratto di scroll in cui lo stage dell'hero esce e quello nuovo entra.
+// Le strisce gialle viaggiano su questo tratto (e non sul progresso delle due sezioni): niente più schermo giallo vuoto.
+ScrollTrigger.create({
+  trigger: '#drop', start: 'top bottom', end: 'top top',
+  onUpdate: (st) => { prog.seamA = st.progress; }, onRefresh: (st) => { prog.seamA = st.progress; },
+});
+// seamB: costruzione → "Tieni tutto?" (colata di cheddar) · seamC: finale → outro (apertura a iride)
+[['#base', 'seamB'], ['#outro', 'seamC']].forEach(([trigger, key]) => ScrollTrigger.create({
+  trigger, start: 'top bottom', end: 'top top',
+  onUpdate: (st) => { prog[key] = st.progress; }, onRefresh: (st) => { prog[key] = st.progress; },
+}));
 ['hero', 'drop', 'build', 'base', 'cesca', 'muro', 'outro'].forEach((id) => {
   prog[id] = 0;
   ScrollTrigger.create({
@@ -92,12 +103,11 @@ gsap.set(['.hero__logo', '.hero__sub', '.hero__lead', '.hero__top .kicker'], { a
 gsap.set('.reel-labels li', { autoAlpha: 0, y: 12 });
 
 const heroTL = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+// i rulli girano con lo scroll e si fermano sulla combinazione iniziale; titolo, logo e didascalie restano a schermo
+// e lasciano la scena insieme allo stage (nessun vuoto a metà sequenza)
 heroTL
-  .to('.scrollcue', { autoAlpha: 0, duration: 0.05 }, 0)
-  .to('.hero__top', { yPercent: -60, autoAlpha: 0, ease: 'power2.in', duration: 0.3 }, 0.04)
-  .to('.hero__bottom', { y: 60, autoAlpha: 0, ease: 'power2.in', duration: 0.26 }, 0.08)
-  .to('.reel-labels', { autoAlpha: 0, duration: 0.15 }, 0.22)
-  .to('.payline', { scale: 1.5, autoAlpha: 0, ease: 'power2.in', duration: 0.3 }, 0.38)
+  .to('.scrollcue', { autoAlpha: 0, duration: 0.08 }, 0.3)
+  .to('.payline', { autoAlpha: 0, duration: 0.12 }, 0.62)
   .to({}, { duration: 0.01 }, 0.99);
 
 /* =========================================================================
@@ -115,6 +125,7 @@ dropTL
   .fromTo('.drop__hands', { autoAlpha: 0, y: 40, rotate: -4 }, { autoAlpha: 1, y: 0, rotate: -2, ease: 'back.out(2)', duration: 0.07 }, 0.72)
   .to('.drop__words', { scale: 0.92, transformOrigin: '0% 100%', duration: 0.1 }, 0.72)
   .to('.drop__video', { scale: 1.25, ease: 'power2.in', duration: 0.12 }, 0.86)
+  .fromTo('.drop__chapter > *', { autoAlpha: 0, y: 36 }, { autoAlpha: 1, y: 0, stagger: 0.015, duration: 0.07, ease: 'back.out(1.8)' }, 0.9)
   .to({}, { duration: 0.01 }, 0.99);
 gsap.set('.fw', { autoAlpha: 0 });
 
@@ -140,16 +151,25 @@ const STEPS = [
 ];
 // strati della sequenza (dal basso) con il momento in cui cadono e la voce di menu che "vincono"
 const BUILD = [
-  { key: 'bun-bottom', at: 0.07, hit: 'Semi di sesamo' },
+  { key: 'bun-bottom', at: 0, hit: 'Semi di sesamo' },
   { key: 'patty', at: 0.26, hit: 'Scottona' },
   { key: 'cheddar', at: 0.41, hit: 'Cheddar fuso' },
   { key: 'lettuce', at: 0.46, hit: 'Insalata' },
   { key: 'tomato', at: 0.51, hit: 'Pomodoro' },
   { key: 'bacon', at: 0.63, hit: 'Bacon grigliato' },
   { key: 'jalapeno', at: 0.69, hit: 'Jalapeño a pezzetti' },
-  { key: 'bun-top', at: 0.83, hit: 'BBQ' },
+  { key: 'sauce-bbq', at: 0.8, hit: 'BBQ' },
+  { key: 'bun-top', at: 0.9 },
 ];
 const DEFAULT_KEYS = BUILD.map((b) => b.key);
+
+// Ingressi: ogni scena anima il suo contenuto mentre lo stage sale dal basso (top 85% → top 15%), così arriva già piena
+// e non si vede mai lo sfondo vuoto che "si riempie" dopo.
+function entry(trigger, fill) {
+  const tl = gsap.timeline({ scrollTrigger: { trigger, start: 'top 85%', end: 'top 15%', scrub: 0.4 } });
+  fill(tl);
+  return tl;
+}
 
 const stepEl = $('.step');
 const stepI = $('.step__i');
@@ -254,10 +274,11 @@ function setBackdrop(bg, h) {
 ScrollTrigger.create({ trigger: '#build', start: 'top bottom', end: 'bottom top', onEnter: () => { curStep = -1; }, onEnterBack: () => { curStep = -1; } });
 
 const buildTL = gsap.timeline({ scrollTrigger: { trigger: '#build', start: 'top top', end: 'bottom bottom', scrub: 0.5 } });
+entry('#build', (tl) => tl
+  .from('.step', { autoAlpha: 0, x: -50, duration: 0.5 }, 0)
+  .from('.tally', { autoAlpha: 0, x: 50, duration: 0.5 }, 0.1)
+  .from('.combo', { autoAlpha: 0, y: 30, duration: 0.4 }, 0.25));
 buildTL
-  .from('.step', { autoAlpha: 0, x: -40, duration: 0.04 }, 0.01)
-  .from('.tally', { autoAlpha: 0, x: 40, duration: 0.04 }, 0.02)
-  .from('.combo', { autoAlpha: 0, y: 30, duration: 0.04 }, 0.03)
   .to('.step', { autoAlpha: 0, x: -40, duration: 0.04 }, 0.9)
   .to('.tally', { autoAlpha: 0, x: 40, duration: 0.04 }, 0.9)
   .to('.combo', { scale: 1.25, duration: 0.05, ease: 'back.out(2)' }, 0.88)
@@ -285,10 +306,12 @@ function setDrip(L) {
 }
 
 const baseTL = gsap.timeline({ scrollTrigger: { trigger: '#base', start: 'top top', end: 'bottom bottom', scrub: 0.5 } });
+const baseChars = splitText($('.base__title'), 'chars');
+entry('#base', (tl) => tl
+  .from('.base__copy .kicker', { autoAlpha: 0, y: 20, duration: 0.3 }, 0)
+  .from(baseChars, { yPercent: 120, rotate: 10, stagger: 0.02, duration: 0.5, ease: 'back.out(2)' }, 0.1)
+  .from('.base__text', { autoAlpha: 0, y: 30, duration: 0.4 }, 0.5));
 baseTL
-  .from('.base__copy .kicker', { autoAlpha: 0, y: 20, duration: 0.05 }, 0.08)
-  .from(splitText($('.base__title'), 'chars'), { yPercent: 120, rotate: 10, stagger: 0.008, duration: 0.07, ease: 'back.out(2)' }, 0.09)
-  .from('.base__text', { autoAlpha: 0, y: 30, duration: 0.06 }, 0.16)
   .from('.trio__i', { autoAlpha: 0, y: (i) => -300 - i * 120, rotate: (i) => (i - 1) * 30, stagger: 0.04, duration: 0.12, ease: 'bounce.out' }, 0.2)
   .from('.fries', { autoAlpha: 0, x: -60, duration: 0.08, ease: 'power3.out' }, 0.5)
   .to('.base__media', { scale: 1.08, duration: 0.6 }, 0.3)
@@ -300,17 +323,18 @@ const baseFlood = $('.base__flood');
    ========================================================================= */
 const tales = $$('.tale');
 const cescaTL = gsap.timeline({ scrollTrigger: { trigger: '#cesca', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
-cescaTL
-  .fromTo('.cesca__frame', { scale: 0.55, rotate: -7, autoAlpha: 0 }, { scale: 1, rotate: -2, autoAlpha: 1, ease: 'back.out(1.4)', duration: 0.12 }, 0)
-  .from('.cesca__copy .kicker', { autoAlpha: 0, y: 20, duration: 0.04 }, 0.06);
+entry('#cesca', (tl) => tl
+  .fromTo('.cesca__frame', { scale: 0.55, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ease: 'back.out(1.4)', duration: 0.7 }, 0)
+  .from('.cesca__copy .kicker', { autoAlpha: 0, y: 20, duration: 0.3 }, 0.25)
+  .fromTo(tales[0], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 0.4));
 const TALE_AT = [[0.08, 0.27], [0.3, 0.49], [0.52, 0.69], [0.72, 0.86]];
 tales.forEach((t, i) => {
   const [a, b] = TALE_AT[i];
-  cescaTL.fromTo(t, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: 'power3.out' }, a);
+  if (i > 0) cescaTL.fromTo(t, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.05, ease: 'power3.out' }, a);
   if (i < tales.length - 1) cescaTL.to(t, { autoAlpha: 0, y: -50, duration: 0.04, ease: 'power2.in' }, b);
 });
 cescaTL
-  .to('.cesca__frame', { rotate: 2, duration: 0.7, ease: 'none' }, 0.12)
+  .fromTo('.cesca__frame', { rotate: -6 }, { rotate: 2, duration: 0.82, ease: 'none' }, 0)
   .to('.cesca__copy', { autoAlpha: 0, duration: 0.04 }, 0.88)
   .to('.cesca__marquee', { autoAlpha: 0, duration: 0.04 }, 0.88)
   .to('.cesca__frame', { scale: isMobile ? 9 : 7, rotate: 0, ease: 'power3.in', duration: 0.12 }, 0.87)
@@ -322,10 +346,10 @@ const cescaTrack = $('.cesca__track');
    06 · IL MURO DELLA FAME
    ========================================================================= */
 const muroTL = gsap.timeline({ scrollTrigger: { trigger: '#muro', start: 'top top', end: 'bottom bottom', scrub: 0.5 } });
-muroTL
-  .from('.muro__head .kicker', { autoAlpha: 0, y: 20, duration: 0.04 }, 0.04)
-  .from('.muro__title', { autoAlpha: 0, x: -60, skewX: -10, duration: 0.07, ease: 'power3.out' }, 0.05)
-  .from('.clock', { autoAlpha: 0, scale: 0.6, transformOrigin: '0% 100%', duration: 0.06, ease: 'back.out(2)' }, 0.09);
+entry('#muro', (tl) => tl
+  .from('.muro__head .kicker', { autoAlpha: 0, y: 20, duration: 0.3 }, 0)
+  .from('.muro__title', { autoAlpha: 0, x: -60, skewX: -10, duration: 0.5, ease: 'power3.out' }, 0.1)
+  .from('.clock', { autoAlpha: 0, scale: 0.6, transformOrigin: '0% 100%', duration: 0.4, ease: 'back.out(2)' }, 0.35));
 const RULE_AT = [[0.14, 0.34], [0.37, 0.56], [0.59, 0.77]];
 $$('.rule').forEach((r, i) => {
   const [a, b] = RULE_AT[i];
@@ -368,11 +392,12 @@ gsap.from('.store__intro > *', { autoAlpha: 0, y: 40, stagger: 0.08, duration: 0
    ========================================================================= */
 const outroStage = $('.outro__stage');
 const outroTL = gsap.timeline({ scrollTrigger: { trigger: '#outro', start: 'top top', end: 'bottom bottom', scrub: 0.5 } });
+entry('#outro', (tl) => tl
+  .from('.outro__logo', { autoAlpha: 0, scale: 0.4, rotate: -20, duration: 0.4, ease: 'back.out(2)' }, 0.3)
+  .from('.outro__title span:first-child', { autoAlpha: 0, yPercent: 60, duration: 0.4, ease: 'power3.out' }, 0.4)
+  .from('.outro__title .brush', { autoAlpha: 0, yPercent: 60, rotate: -4, duration: 0.4, ease: 'back.out(2)' }, 0.5)
+  .from('.outro__ctas', { autoAlpha: 0, y: 30, duration: 0.4 }, 0.62));
 outroTL
-  .from('.outro__logo', { autoAlpha: 0, scale: 0.4, rotate: -20, duration: 0.08, ease: 'back.out(2)' }, 0.22)
-  .from('.outro__title span:first-child', { autoAlpha: 0, yPercent: 60, duration: 0.08, ease: 'power3.out' }, 0.27)
-  .from('.outro__title .brush', { autoAlpha: 0, yPercent: 60, rotate: -4, duration: 0.08, ease: 'back.out(2)' }, 0.33)
-  .from('.outro__ctas', { autoAlpha: 0, y: 30, duration: 0.07 }, 0.4)
   .to({}, { duration: 0.01 }, 0.99);
 
 // puntatore → parallax ingredienti
@@ -398,6 +423,11 @@ const LAYERS = {
   bacon: { wf: 0.97, st: 0.4, col: [0xa8322a, 0xe9a27a] },
   jalapeno: { wf: 0.96, st: 0.46, col: [0x3f8a1c, 0x9bd65c] },
   'bun-top': { wf: 0.987, st: 1, col: [0xf3e2b3, 0xffffff] },
+  'sauce-bbq': { wf: 0.7, st: 0.46, col: [0x5a2a12, 0xa2551f] },
+  'sauce-ketchup': { wf: 0.7, st: 0.46, col: [0xa80f16, 0xe0262e] },
+  'sauce-mayo': { wf: 0.7, st: 0.46, col: [0xe8dcb8, 0xfff7de] },
+  'sauce-mustard': { wf: 0.7, st: 0.46, col: [0xc99a00, 0xf6cc1c] },
+  'sauce-bernese': { wf: 0.7, st: 0.46, col: [0xd9b95a, 0xf3dc8a] },
   'nero-bottom': { wf: 0.97, st: 0.6, sy: 0.5, col: [0x222222, 0xf3e2b3] },
   'nero-top': { wf: 0.97, st: 1, sy: 0.55, col: [0x222222, 0xf3e2b3] },
   'brioche-bottom': { wf: 0.97, st: 0.6, sy: 0.5, col: [0xe8a040, 0xffe0a0] },
@@ -409,8 +439,69 @@ const LAYERS = {
   'pulled-pork': { wf: 0.95, st: 0.45, sy: 0.48, col: [0x7a3a1a, 0xc06a3a] },
 };
 const texCache = {};
+// salse: strato disegnato su canvas (fascia lucida con gocce che scendono sullo strato sotto)
+const SAUCES = {
+  'sauce-bbq': { c1: '#4a210e', c2: '#9a4a1a', hi: 'rgba(255,200,150,.5)' },
+  'sauce-ketchup': { c1: '#9d0c14', c2: '#e3262e', hi: 'rgba(255,190,180,.55)' },
+  'sauce-mayo': { c1: '#dccfa6', c2: '#fff8e2', hi: 'rgba(255,255,255,.85)' },
+  'sauce-mustard': { c1: '#bd8f00', c2: '#f7cf1f', hi: 'rgba(255,245,170,.7)' },
+  'sauce-bernese': { c1: '#cdac4a', c2: '#f4de8e', hi: 'rgba(255,250,215,.75)' },
+};
+function makeSauceTex(key) {
+  const d = SAUCES[key];
+  const W = 1024, H = 300;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  let sd = 0; for (const ch of key) sd = (sd * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  const ph1 = rnd() * 6, ph2 = rnd() * 6;
+  const xl = 46, xr = W - 46;
+  const u = (x) => (x - xl) / (xr - xl);
+  // fascia che "appoggia" sulla carne: bordo alto ad arco, bordo basso che si gonfia al centro
+  const topAt = (x) => 92 + 24 * (1 - Math.sin(Math.PI * u(x))) + 6 * Math.sin(x * 0.05 + ph1) + 4 * Math.sin(x * 0.13 + ph2);
+  const botAt = (x) => 190 + 20 * Math.sin(Math.PI * u(x)) + 4 * Math.sin(x * 0.04 + ph2);
+  const grad = g.createLinearGradient(0, 84, 0, 280);
+  grad.addColorStop(0, d.c2); grad.addColorStop(0.5, d.c1); grad.addColorStop(1, d.c1);
+  g.shadowColor = 'rgba(0,0,20,.5)'; g.shadowBlur = 16; g.shadowOffsetY = 8;
+  g.fillStyle = grad;
+  g.beginPath();
+  g.moveTo(xl, (topAt(xl) + botAt(xl)) / 2);
+  for (let x = xl; x <= xr; x += 8) g.lineTo(x, topAt(x));
+  g.quadraticCurveTo(xr + 26, (topAt(xr) + botAt(xr)) / 2, xr, botAt(xr));
+  for (let x = xr; x >= xl; x -= 8) g.lineTo(x, botAt(x));
+  g.quadraticCurveTo(xl - 26, (topAt(xl) + botAt(xl)) / 2, xl, (topAt(xl) + botAt(xl)) / 2);
+  g.closePath();
+  g.fill();
+  // gocce che scendono sullo strato sotto
+  const N = 8, drips = [];
+  for (let i = 0; i < N; i++) {
+    const x = xl + 70 + i * ((xr - xl - 140) / (N - 1)) + (rnd() - 0.5) * 44;
+    const r = 13 + rnd() * 8, y1 = botAt(x) + 26 + rnd() * 46;
+    drips.push({ x, r, y1 });
+    g.beginPath();
+    g.moveTo(x - r, botAt(x) - 12); g.lineTo(x - r * 0.72, y1); g.arc(x, y1, r * 0.72 + 3, Math.PI, 0, true); g.lineTo(x + r, botAt(x) - 12);
+    g.closePath(); g.fill();
+  }
+  g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+  // luci e ombre, solo sopra la salsa
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = d.hi;
+  g.beginPath(); g.ellipse(W * 0.34, topAt(W * 0.34) + 20, W * 0.24, 8, -0.02, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(W * 0.72, topAt(W * 0.72) + 28, W * 0.1, 5, 0.03, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 0.5;
+  g.beginPath(); g.ellipse(W * 0.5, topAt(W * 0.5) + 44, W * 0.34, 14, 0, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+  drips.forEach((q) => { g.beginPath(); g.ellipse(q.x - q.r * 0.36, q.y1 - 3, q.r * 0.2, q.r * 0.36, 0, 0, Math.PI * 2); g.fill(); });
+  const sh = g.createLinearGradient(0, 190, 0, 250);
+  sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.3)');
+  g.fillStyle = sh; g.fillRect(0, 190, W, 70);
+  g.globalCompositeOperation = 'source-over';
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
 function layerTex(key) {
-  if (!texCache[key]) texCache[key] = loadTexture(`media/layers/${key}.webp`);
+  if (!texCache[key]) texCache[key] = SAUCES[key] ? Promise.resolve(makeSauceTex(key)) : loadTexture(`media/layers/${key}.webp`);
   return texCache[key];
 }
 
@@ -728,7 +819,7 @@ function frame(t, dt, ptr) {
   const hr = rectOf(heroStage);
   const br = rectOf(buildStage);
   const fr = rectOf(finaleSec);
-  const heroVis = hr.bottom > 0 && hr.top < innerHeight && prog.hero < 0.999;
+  const heroVis = hr.bottom > 0 && hr.top < innerHeight;
   const buildVis = br.bottom > 0 && br.top < innerHeight;
   const finVis = fr.bottom > 0 && fr.top < innerHeight;
   const next = heroVis ? 'reels' : buildVis ? 'build' : finVis ? 'finale' : 'none';
@@ -762,12 +853,12 @@ function frame(t, dt, ptr) {
     });
     reels.G.rotation.y = damp(reels.G.rotation.y, ptr.sx * 0.16, 4, dt);
     reels.G.rotation.x = damp(reels.G.rotation.x, -ptr.sy * 0.08, 4, dt);
-    const dz = 14 - eio(range(hp, 0.2, 1)) * 7;
+    const dz = 14 - eio(range(hp, 0.3, 1)) * 1.2;
     const off = (hr.top / innerHeight) * viewH(14);
     reels.G.position.y = -off;
     reels.clipTo(-off);
-    cam.position.set(ptr.sx * 0.3, sh + (reels.G.userData.cy || 0) * range(hp, 0.2, 1), dz);
-    cam.lookAt(0, (reels.G.userData.cy || 0) * range(hp, 0.2, 1), 0);
+    cam.position.set(ptr.sx * 0.3, sh, dz);
+    cam.lookAt(0, 0, 0);
     return;
   }
   if (mode === 'build' || mode === 'finale') {
@@ -793,15 +884,22 @@ function frame(t, dt, ptr) {
     let dz, lookY;
     if (mode === 'build') {
       const p = prog.build;
-      dz = lerp(isMobile ? 12 : 9.5, isMobile ? 15 : 13.4, eout(clamp(top / 2.6))) + range(p, 0.86, 1) * 2;
-      lookY = Math.max(0.35, top * 0.5) + range(p, 0.86, 1) * 0.3;
-      if (isMobile) lookY -= viewH(dz) * 0.17;
+      if (isMobile) {
+        dz = lerp(8.6, 10.8, eout(clamp(top / 2.6))) + range(p, 0.9, 1) * 1.4;
+        lookY = Math.max(0.35, top * 0.5) + range(p, 0.86, 1) * 0.3;
+        lookY -= viewH(dz) * 0.125;
+      } else {
+        // dal pane singolo al burger completo lo stack occupa sempre ~60% dell'altezza dello schermo
+        const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+        dz = (Math.max(top, 1.9) + 0.5) / (2 * tanH * 0.6) + range(p, 0.92, 1) * 1.2;
+        lookY = Math.max(0.5, top * 0.5);
+      }
     } else {
       // inquadra tutto lo stack, qualunque combinazione: altezza ≈ 46% (desktop) / 30% (mobile) dello schermo
       S.fullS = damp(S.fullS || S.full, S.full, 3, dt);
       const fullH = S.fullS * scale + 0.4;
       const tanH = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-      dz = Math.max(isMobile ? 12 : 10.5, fullH / (isMobile ? 0.3 : 0.46) / (2 * tanH));
+      dz = Math.max(isMobile ? 12 : 8.5, fullH / (isMobile ? 0.3 : 0.58) / (2 * tanH));
       lookY = (S.fullS * scale) * 0.5;
       if (isMobile) lookY -= viewH(dz) * 0.25;
     }
@@ -809,13 +907,13 @@ function frame(t, dt, ptr) {
     const vw = vh * cam.aspect;
     const r = mode === 'build' ? br : fr;
     const off = (r.top / innerHeight) * vh;
-    const camX = mode === 'finale' && !isMobile ? -vw * 0.2 : 0;
+    const camX = isMobile ? 0 : mode === 'finale' ? -vw * 0.2 : -vw * 0.06;
     const baseY = -1.1;
     S.G.position.set(0, baseY, 0);
     camLook.set(camX, baseY + lookY + off, 0);
     cam.position.set(camX + ptr.sx * 0.5 + sh, baseY + lookY + off + 0.9 + ptr.sy * 0.25, dz);
     cam.lookAt(camLook);
-    setNav(Math.min(S.landed, S.items.length), mode === 'finale' ? S.items.length : 8);
+    setNav(Math.min(S.landed, S.items.length), mode === 'finale' ? S.items.length : BUILD.length);
   }
 }
 
@@ -854,13 +952,18 @@ const OPTIONS = {
     { v: 'Chicken burger', keys: ['chicken'] },
   ],
   extra: [
+    { v: 'Bacon e jalapeño', keys: ['bacon', 'jalapeno'] },
     { v: 'Bacon grigliato', keys: ['bacon'] },
     { v: 'Uovo al padellino', keys: ['egg'] },
     { v: 'Onion rings', keys: ['onion-rings'] },
     { v: 'Pulled pork BBQ', keys: ['pulled-pork'] },
   ],
   sauce: [
-    { v: 'Jalapeño a pezzetti', keys: ['jalapeno'] },
+    { v: 'BBQ', keys: ['sauce-bbq'] },
+    { v: 'Ketchup', keys: ['sauce-ketchup'] },
+    { v: 'Maionese', keys: ['sauce-mayo'] },
+    { v: 'Senape', keys: ['sauce-mustard'] },
+    { v: 'Bernese', keys: ['sauce-bernese'] },
     { v: 'Guacamole', keys: ['guacamole'] },
   ],
 };
@@ -920,12 +1023,12 @@ gsap.ticker.add(() => {
   pointer.sx += (pointer.x - pointer.sx) * 0.08;
   pointer.sy += (pointer.y - pointer.sy) * 0.08;
 
-  // 01 → 02 strisce del bun
-  const outS = range(prog.drop, 0, 0.12);
+  // 01 → 02 strisce del bun: entrano e escono nel tratto di scroll in cui le due sezioni si danno il cambio
+  const sa = prog.seamA;
   stripeBars.forEach((b, i) => {
     const dir = i % 2 ? 1 : -1;
-    const inn = eio(range(prog.hero, 0.66 + i * 0.035, 0.84 + i * 0.03));
-    const out = eio(range(outS, i * 0.06, 0.6 + i * 0.07));
+    const inn = eio(range(sa, i * 0.035, 0.4 + i * 0.03));
+    const out = eio(range(sa, 0.5 + i * 0.03, 0.98));
     const x = out > 0 ? -dir * out * 130 : dir * (1 - inn) * 130;
     put(b, 'transform', `translateX(${x.toFixed(2)}%)`);
   });
@@ -950,9 +1053,10 @@ gsap.ticker.add(() => {
   if (curStep < 0) setStep(0);
 
   // 03 → 04 colata di cheddar
-  const L = eio(range(prog.build, 0.93, 1));
+  // la colata scende e poi esce nel tratto di scroll in cui la sezione successiva sale (mai uno schermo giallo fermo)
+  const L = eio(range(prog.seamB, 0, 0.5));
   if (L !== lastDrip) { lastDrip = L; setDrip(L); }
-  put(dripSvg, 'transform', `translateY(${(eio(range(prog.base, 0, 0.12)) * 112).toFixed(2)}%)`);
+  put(dripSvg, 'transform', `translateY(${(eio(range(prog.seamB, 0.5, 1)) * 112).toFixed(2)}%)`);
   vCheddar.to(range(prog.base, 0.05, 0.95));
   const fl = eio(range(prog.base, 0.86, 1));
   // colata scura: transform invece di clip-path animato (la sagoma inclinata è statica nel CSS)
@@ -982,7 +1086,7 @@ gsap.ticker.add(() => {
   }
 
   // 08 outro: iride + mani
-  const ir = eio(range(prog.outro, 0, 0.22));
+  const ir = eio(range(prog.seamC, 0.05, 1));
   put(outroStage, 'clipPath', `circle(${(ir * 75).toFixed(2)}% at 50% 55%)`);
   vHands.to(range(prog.outro, 0.1, 1));
 });

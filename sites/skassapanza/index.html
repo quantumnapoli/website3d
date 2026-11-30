@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" href="media/brand/badge.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,800;0,900;1,900&family=Nanum+Brush+Script&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,800;0,900;1,900&family=Caveat+Brush&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -43,8 +43,8 @@
     <a class="nav__logo" href="#hero" aria-label="Skassapanza, torna all'inizio"><img src="media/brand/logo-hd.png" alt="Skassapanza" width="387" height="419"></a>
     <div class="nav__meter" aria-hidden="true">
       <span class="nav__label">Strato</span>
-      <span class="nav__count"><b class="nav__n">00</b>/<span class="nav__tot">08</span></span>
-      <span class="nav__bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="nav__count"><b class="nav__n">00</b>/<span class="nav__tot">09</span></span>
+      <span class="nav__bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </div>
     <a class="nav__link" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener">Menù</a>
     <a class="nav__cta" href="https://skassapanzasrl.plateform.app/reserve" target="_blank" rel="noopener"><span>Prenota</span> <i aria-hidden="true">↗</i></a>
@@ -85,6 +85,11 @@
         </div>
         <p class="drop__hands brush">ma mangialo con le mani</p>
         <div class="drop__iris" aria-hidden="true"></div>
+        <div class="drop__chapter" aria-hidden="true">
+          <p class="kicker">Ora tocca a te</p>
+          <p class="drop__chapter-t brush">strato per strato</p>
+          <p class="drop__chapter-s">5 scelte, un solo hamburger</p>
+        </div>
         <p class="drop__note">Sei tu a decidere come comporre il tuo hamburger, a farlo grande quanto vuoi.</p>
       </div>
     </section>
@@ -231,8 +236,8 @@
         <div class="builder" role="group" aria-label="Mini builder">
           <button class="pick" data-slot="bread" type="button"><span class="pick__k">Pane</span><span class="pick__v">Semi di sesamo</span><i aria-hidden="true">↻</i></button>
           <button class="pick" data-slot="meat" type="button"><span class="pick__k">Carne</span><span class="pick__v">Manzo · singolo</span><i aria-hidden="true">↻</i></button>
-          <button class="pick" data-slot="extra" type="button"><span class="pick__k">Extra</span><span class="pick__v">Bacon grigliato</span><i aria-hidden="true">↻</i></button>
-          <button class="pick" data-slot="sauce" type="button"><span class="pick__k">Spicy &amp; salse</span><span class="pick__v">Jalapeño a pezzetti</span><i aria-hidden="true">↻</i></button>
+          <button class="pick" data-slot="extra" type="button"><span class="pick__k">Extra</span><span class="pick__v">Bacon e jalapeño</span><i aria-hidden="true">↻</i></button>
+          <button class="pick" data-slot="sauce" type="button"><span class="pick__k">Salse</span><span class="pick__v">BBQ</span><i aria-hidden="true">↻</i></button>
         </div>
         <p class="finale__combo">Combinazione <b class="finale__n">#0001</b> di un numero impronunciabile</p>
         <div class="finale__ctas">
@@ -240,7 +245,7 @@
           <a class="btn btn--sm btn--ghost" href="https://skassapanza.it/menu-skassapanza-torino-new/" target="_blank" rel="noopener"><span>Tutti gli ingredienti</span> <i aria-hidden="true">↗</i></a>
         </div>
       </div>
-      <img class="finale__fallback" src="media/drop-end.jpg" alt="Un hamburger composto: pane al sesamo, carne, cheddar, insalata, pomodoro, bacon e jalapeño" loading="lazy">
+      <img class="finale__fallback" src="media/drop-end.jpg" alt="Un hamburger composto: pane al sesamo, carne, cheddar, insalata, pomodoro, bacon, jalapeño e salsa BBQ" loading="lazy">
     </section>
 
     <section class="outro" id="outro">
