@@ -46,7 +46,7 @@ export function FinaleSeq() {
       style={{ position: 'absolute', inset: 0, opacity: ready ? 1 : 0, transition: 'opacity .6s' }}
       base="/seq/espresso"
       fit="cover"
-      focus={[0.32, 0.5]}
+      focus={[0.5, 0.9]}
       initial={prefersReducedMotion() ? 1 : 0}
       onReady={() => setReady(true)}
     />

@@ -1,5 +1,26 @@
 # BrasCafè — Storyboard, prompt e produzione (Higgsfield)
 
+> ## Revisione del 30/11/2026 — due piani sequenza MiniMax H3 (sostituisce il montaggio MAGI-2)
+> Su richiesta del committente il film «filiera» (6 clip concatenate, con dissolvenze tra tostatura e tazzina) e la sequenza
+> «espresso» (tazzina «fantasma» sovrapposta) sono stati **sostituiti da due piani sequenza veri**, senza stacchi,
+> generati con **MiniMax H3** (`minimax_h3`, 8 s, 2K, muto, 24 fps, 2560×1440 e 1440×2560; ffmpeg `scene > 0,3`: 0 stacchi).
+> Ogni piano parte dal keyframe già approvato (`start_image`/riferimento) e contiene una sola traiettoria di camera.
+>
+> | Piano | Partenza | Percorso (8 s) | Beat del sito |
+> |---|---|---|---|
+> | **Hero «filiera»** | K0 alba (`k0-d.png` / `k0-m.png`, media `09a28594-…` / `90a8104d-…`) | la camera scivola sulla piantagione nella nebbia, attraversa due foglie lucide e entra nel ramo; il fuoco passa dal paesaggio alle ciliegie con la rugiada, sole in bokeh | 01 Alba sulla piantagione · 02 Dentro la pianta · 03 La ciliegia → «seme» + marchio |
+> | **Finale «espresso»** | K4 tazzina (`k4-d.png` / `k4-m.png`, media `3825d05f-…` / `c43471b6-…`) | gruppo erogatore che versa nella tazzina ufficiale, la crema sale e si assesta, le ultime gocce, vapore; push-in lento fino al marchio «Bras cafè» | sezione contatti (scroll della sezione) |
+>
+> Job id scelti (2 varianti per piano, scelta sul contact sheet): hero desktop `e09982e0-7c9b-47fd-ac3f-917c2227b08b`,
+> hero mobile `ad5e6168-d814-4867-8b46-4d6edfc7b178`, tazzina desktop `f7061773-78bb-4591-bd2f-6de5cb22d7ac`, tazzina mobile
+> `a776bc82-032e-49ee-8580-5b390dae2525` (scartate: `dc10e183…`, `63cc3562…`, `77a98b14…`, `2be2ac2f…`).
+> Costo: 8 clip × 16 crediti = **128 crediti** (stima Higgsfield). Sorgenti: `raw/coffee/brascafe/h3/`.
+> Fotogrammi: `make-seq.sh` a 15 fps (120 fotogrammi) — hero 1280×720 8,5 MB / 720×1280 7,6 MB; espresso 4,3 / 4,5 MB.
+> Cambi sul sito: 3 beat invece di 6 (testi in `lib/content.ts`), rimossa la «luce che si scalda» (il grading è già nel piano),
+> anteprima portfolio `preview.mp4` = 8 s dal nuovo hero, copertina = macro delle ciliegie dal nuovo piano + logo.
+> **Cosa non c'è più nel film**: chicco aperto, tostatura e tazzina nell'hero (restano come capitoli e still nel resto della pagina;
+> la tazzina è nel finale). Le sezioni qui sotto (§1 e seguenti) descrivono il metodo precedente, mantenute come storico.
+
 Strumenti: **GPT Image 2.6 Flare** (`gpt_image_2_6_flare`, quality high, 2k) per keyframe e still; **MAGI-2** (`magi_2`,
 1080p, 4 s, `generate_audio: false`, `start_image` + `end_image`) per le clip. Riferimento ufficiale caricato:
 `Tazzina-brascafe.jpg` (media `b7797dd7-ee18-44a5-ae83-e9b9ff80e2c4`, tazzina ufficiale BrasCafè) usato come

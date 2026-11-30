@@ -6,7 +6,7 @@ import { onReveal } from '@lab/kit/preloader';
 import { BEATS, url } from '@/lib/content';
 
 const SEQ = '/seq/filiera';
-// il fotogramma finale (espresso) viene raggiunto all'88% del pin; poi resta fermo mentre entra il marchio
+// il piano sequenza (8 s: piantagione → ramo → ciliegie) finisce all'88% del pin; poi resta fermo mentre entra il marchio
 const SEQ_END = 0.88;
 
 export default function Hero() {
@@ -56,9 +56,6 @@ export default function Hero() {
         });
         // anello del beat
         tl.fromTo(q('.beat-meter i'), { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: SEQ_END }, 0);
-        // calore: la luce passa dall'alba al fuoco della tostatura
-        tl.fromTo(q('.hero-grade'), { opacity: 0.0 }, { opacity: 1, duration: 0.2 }, 0.5 * SEQ_END);
-        tl.to(q('.hero-grade'), { opacity: 0.25, duration: 0.12 }, 0.78 * SEQ_END);
         // finale: il fotogramma si raccoglie in un seme, entra il marchio
         tl.to(q('.hero-frame'), { clipPath: small ? 'inset(11% 8% 42% 8% round 48% 48% 48% 48% / 40% 40% 40% 40%)' : 'inset(11% 50% 11% 9% round 50% 50% 50% 50% / 46% 46% 46% 46%)', duration: 0.09, ease: 'power2.inOut' }, 0.9);
         tl.fromTo(q('.hero-sign'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.93);
@@ -149,7 +146,7 @@ export default function Hero() {
           base={SEQ}
           fit="cover"
           focus={[0.5, 0.5]}
-          label="Sequenza CGI: alba su una piantagione di caffè, una pianta, la ciliegia, il chicco, la tostatura, l’espresso"
+          label="Piano sequenza CGI: alba su una piantagione di caffè, la camera entra tra le foglie di un ramo e arriva alle ciliegie mature"
           onReady={() => poster.current?.setAttribute('data-hidden', 'true')}
         />}
         <picture ref={poster} className="hero-poster">
@@ -157,7 +154,6 @@ export default function Hero() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${SEQ}/desktop/poster.webp`} alt="" width={1280} height={720} fetchPriority="high" decoding="async" data-sequence-poster="" />
         </picture>
-        <div className="hero-grade" aria-hidden="true" />
         <div className="hero-vignette" aria-hidden="true" />
       </div>
 
@@ -176,10 +172,10 @@ export default function Hero() {
         </p>
       </div>
 
-      <ol className="beats" aria-label="Le sei tappe della sequenza">
+      <ol className="beats" aria-label="Le tre tappe della sequenza">
         {BEATS.map((b) => (
           <li key={b.n} className="beat">
-            <p className="beat-n">{b.n} <span>/ 06</span></p>
+            <p className="beat-n">{b.n} <span>/ 0{BEATS.length}</span></p>
             <h2 className="beat-title">{b.title}</h2>
             <p className="beat-body">{b.body}</p>
             <p className="beat-note">{b.note}</p>

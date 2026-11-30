@@ -54,6 +54,8 @@ Ogni sito ha la propria regia: palette, tipografia (nessuna coppia di font ripet
 
 I prompt, i job id e i crediti di ogni sito sono in `apps/<slug>/docs/STORYBOARD.md`.
 
+> **BrasCafè** fa eccezione: hero e finale sono due piani sequenza da 8 s generati con MiniMax H3 (non clip concatenate), partendo dai keyframe approvati.
+
 ## Comandi
 
 Le macchine di sviluppo sono condivise: i comandi pesanti passano da `scripts/heavy.sh` (un `flock`).
