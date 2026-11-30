@@ -5,7 +5,7 @@ import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion }
 import { onReveal } from '@lab/kit/preloader';
 import { BEATS, url } from '@/lib/content';
 
-const SEQ = '/seq/filiera';
+const SEQ = '/seq/hero-h3';
 // il piano sequenza (8 s: piantagione → ramo → ciliegie) finisce all'88% del pin; poi resta fermo mentre entra il marchio
 const SEQ_END = 0.88;
 

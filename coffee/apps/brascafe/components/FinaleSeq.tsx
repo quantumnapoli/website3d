@@ -44,7 +44,7 @@ export function FinaleSeq() {
       ref={seq}
       className="fin-seq"
       style={{ position: 'absolute', inset: 0, opacity: ready ? 1 : 0, transition: 'opacity .6s' }}
-      base="/seq/espresso"
+      base="/seq/tazzina-h3"
       fit="cover"
       focus={[0.5, 0.9]}
       initial={prefersReducedMotion() ? 1 : 0}

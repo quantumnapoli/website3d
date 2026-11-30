@@ -15,6 +15,7 @@
 > hero mobile `ad5e6168-d814-4867-8b46-4d6edfc7b178`, tazzina desktop `f7061773-78bb-4591-bd2f-6de5cb22d7ac`, tazzina mobile
 > `a776bc82-032e-49ee-8580-5b390dae2525` (scartate: `dc10e183…`, `63cc3562…`, `77a98b14…`, `2be2ac2f…`).
 > Costo: 8 clip × 16 crediti = **128 crediti** (stima Higgsfield). Sorgenti: `raw/coffee/brascafe/h3/`.
+> Cartelle: `public/seq/hero-h3/` e `public/seq/tazzina-h3/` (nomi nuovi di proposito: `/seq/*` ha cache di 7 giorni e con i vecchi nomi i visitatori già passati vedevano i fotogrammi vecchi).
 > Fotogrammi: `make-seq.sh` a 15 fps (120 fotogrammi) — hero 1280×720 8,5 MB / 720×1280 7,6 MB; espresso 4,3 / 4,5 MB.
 > Cambi sul sito: 3 beat invece di 6 (testi in `lib/content.ts`), rimossa la «luce che si scalda» (il grading è già nel piano),
 > anteprima portfolio `preview.mp4` = 8 s dal nuovo hero, copertina = macro delle ciliegie dal nuovo piano + logo.
