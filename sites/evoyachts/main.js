@@ -38,6 +38,10 @@ function splitChars(el) {
 
 /* ------------------------------------------------------------------ 1 · apertura: video legato allo scroll */
 const video = $('.open video');
+const orbit = $('.bg-video--orbit');
+// dove sta la barca nell'ultimo fotogramma del giro (vista dall'alto), in frazioni del fotogramma 16:9:
+// centro, lunghezza piattaforma→prua rispetto alla larghezza, inclinazione. Serve ad allineare il modello 3D al filmato.
+const END_FRAME = { cx: 0.39, cy: 0.5, len: 0.62, ang: 0 };
 // istanti del video (secondi) in cui cambia lo stato della barca: murate completamente aperte / piattaforma fuori
 const WINGS_END = 3.0;
 const VIDEO_FALLBACK_DUR = 8;
@@ -50,6 +54,9 @@ function setupOpening() {
   video.src = src;
   video.load();
   video.pause();
+  orbit.src = portrait ? orbit.dataset.srcMobile : orbit.dataset.src;
+  orbit.pause();
+  const scan = $('.open__scan');
 
   const titleChars = $$('.open__title [data-chars]').map(splitChars);
   const words = $$('.open__words .word').map((w) => { const c = splitChars(w); gsap.set(c, { yPercent: 115 }); w.style.overflow = 'hidden'; w.style.visibility = 'visible'; return c; });
@@ -75,8 +82,11 @@ function setupOpening() {
 
   // stato del video: vp 0→1 lungo la corsa di apertura
   const vs = { vp: 0 };
-  let lastSec = -1, lastState = -1;
+  const os = { op: 0 };          // avanzamento del giro del drone
+  let lastSec = -1, lastState = -1, orbitAsked = false;
   const paint = () => {
+    // il secondo video si scarica quando la barca ha cominciato ad aprirsi
+    if (!orbitAsked && vs.vp > 0.2) { orbitAsked = true; orbit.preload = 'auto'; orbit.load(); }
     const dur = video.duration || VIDEO_FALLBACK_DUR;
     const t = vs.vp * dur;
     const s = Math.round(vs.vp * 30);
@@ -109,21 +119,32 @@ function setupOpening() {
   counters.forEach((c, i) => {
     tl.to(c.v, { n: c.to, duration: 5, ease: 'power2.out', onUpdate: () => { c.node.nodeValue = c.pre + Math.round(c.v.n); } }, 76 + i * 1.2);
   });
-  tl.to(facts, { autoAlpha: 0, y: -30, duration: 3, stagger: 0.4, ease: 'power2.in' }, 86)
-    .to('.hud', { autoAlpha: 0, duration: 3 }, 87)
-    .to('.open__shade', { autoAlpha: 0, duration: 4 }, 88)
-    // l'oblò si chiude sulla barca e lascia il mare 3D
-    .to(media, { clipPath: 'circle(0% at 50% 50%)', duration: 12, ease: 'power2.inOut' }, 88)
-    .to(media, { scale: 1.32, duration: 12, ease: 'power1.in' }, 88);
+  tl.to(facts, { autoAlpha: 0, y: -30, duration: 3, stagger: 0.4, ease: 'power2.in' }, 88)
+    .to('.hud', { autoAlpha: 0, duration: 3 }, 88)
+    // il drone gira intorno alla barca e sale a piombo: seconda clip, in catena con la prima
+    .to(os, { op: 1, duration: 66 }, 80)
+    .to(words[3], { yPercent: 0, duration: 4, stagger: 0.12, ease: 'power3.out' }, 96)
+    .to(words[3], { yPercent: -115, duration: 3, stagger: 0.08, ease: 'power2.in' }, 128)
+    .to('.open__shade', { autoAlpha: 0, duration: 5 }, 140)
+    // la linea di scansione attraversa lo schermo da poppa a prua: dietro resta il modello 3D
+    .set(scan, { opacity: 1 }, 146)
+    .fromTo(media, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: portrait ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 100%)', duration: 13, ease: 'power1.inOut', immediateRender: false }, 146)
+    .fromTo(scan, portrait ? { y: 0 } : { x: 0 }, { ...(portrait ? { y: () => window.innerHeight } : { x: () => window.innerWidth }), duration: 13, ease: 'power1.inOut', immediateRender: false }, 146)
+    .set(scan, { opacity: 0 }, 159.5)
+    .set({}, {}, 160);
 
-  // un solo seek per fotogramma, mai mentre il video sta già cercando, e solo se la sezione è a schermo
-  let inView = true;
+  // un solo video decodificato alla volta: un seek per fotogramma, mai mentre sta già cercando, e solo se la sezione è a schermo
+  let inView = true, orbitOn = false;
   ScrollTrigger.create({ trigger: '#apertura', start: 'top bottom', end: 'bottom top', onToggle: (s) => { inView = s.isActive; } });
   if (!reducedMotion) {
     gsap.ticker.add(() => {
-      if (!inView || video.seeking || video.readyState < 2) return;
-      const target = vs.vp * ((video.duration || VIDEO_FALLBACK_DUR) - 0.05);
-      if (Math.abs(video.currentTime - target) > 1 / 30) video.currentTime = target;
+      if (!inView) return;
+      const useOrbit = os.op > 0.0005 && orbit.readyState >= 2;
+      if (useOrbit !== orbitOn) { orbitOn = useOrbit; orbit.style.visibility = useOrbit ? 'visible' : 'hidden'; }
+      const v = useOrbit ? orbit : video;
+      if (v.seeking || v.readyState < 2) return;
+      const target = (useOrbit ? os.op : vs.vp) * ((v.duration || VIDEO_FALLBACK_DUR) - 0.05);
+      if (Math.abs(v.currentTime - target) > 1 / 30) v.currentTime = target;
     });
   }
 
@@ -146,14 +167,31 @@ function setupOpening() {
 // fotogrammi chiave della regia lungo la sezione "meccanismo" (p 0→1). I valori mancanti restano quelli precedenti.
 // t: punto guardato · r: distanza · th: azimut (0 = dritta, 90 = da poppa, −90 = da prua) · ph: elevazione
 // ox/oy: spostamento del soggetto nell'inquadratura · sun: 0 mezzogiorno → 1 tramonto
+const BOAT_LEN_M = 14.9, BOAT_CX_M = -0.96;      // piattaforma estesa → prua; centro lungo x
+function alignShot(fovDeg) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const vw = portrait ? 720 : 1280, vh = portrait ? 1280 : 720;
+  const sc = Math.max(W / vw, H / vh);
+  const px = portrait ? 0.5 : 0, py = 0.5;                 // object-position del video
+  const offX = (W - vw * sc) * px, offY = (H - vh * sc) * py;
+  // posizione della barca nel fotogramma (verticale: il filmato è ruotato di 90° in senso orario)
+  const u = portrait ? 1 - END_FRAME.cy : END_FRAME.cx, v = portrait ? END_FRAME.cx : END_FRAME.cy;
+  const lenPx = END_FRAME.len * (portrait ? vh : vw) * sc;
+  const mpp = BOAT_LEN_M / lenPx;
+  const r = (H * mpp) / (2 * Math.tan(THREE.MathUtils.degToRad(fovDeg / 2)));
+  const X = offX + u * vw * sc, Y = offY + v * vh * sc;
+  return { r, ox: (X - W / 2) / W, oy: -(Y - H / 2) / H };
+}
+
 function keyframes() {
+  const al = alignShot(portrait ? 44 : 35);
   const k = portrait ? [
-    [0.00, { t: [0, 0, 0], r: 41, th: -90, ph: 86, ox: 0, oy: 0.03, sun: 0, open: 0, plat: 0, gather: 0, scan: 0, ghost: 0 }],
-    [0.04, {}],
-    [0.12, { gather: 1, r: 40 }],
-    [0.20, { scan: 1, r: 39 }],
-    [0.24, {}],
-    [0.36, { t: [-2.4, 0.8, 0], r: 30, th: 96, ph: 40, oy: 0.12, ghost: 1 }],
+    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: -90, ph: 89, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
+    [0.05, {}],
+    [0.13, { gather: 1, th: -90, ph: 86, r: al.r * 1.04, ox: al.ox * 0.5, oy: al.oy * 0.5 }],
+    [0.22, { open: 0, plat: 0, ghost: 1, ox: 0, oy: 0.03, t: [0, 0, 0], r: 41 }],
+    [0.25, {}],
+    [0.36, { t: [-2.4, 0.8, 0], r: 30, th: 96, ph: 40, oy: 0.12 }],
     [0.40, {}],
     [0.52, { open: 1, th: 104, ph: 34, r: 29 }],
     [0.56, {}],
@@ -165,12 +203,12 @@ function keyframes() {
     [0.93, {}],
     [1.00, { th: -78, ph: 38, r: 39, oy: 0.25, sun: 1, open: 0, plat: 0, ghost: 0 }],
   ] : [
-    [0.00, { t: [0, 0, 0], r: 27, th: 0, ph: 86, ox: 0, oy: 0.02, sun: 0, open: 0, plat: 0, gather: 0, scan: 0, ghost: 0 }],
-    [0.04, {}],
-    [0.12, { gather: 1, r: 26 }],
-    [0.20, { scan: 1, r: 25 }],
-    [0.24, {}],
-    [0.36, { t: [-2.6, 0.8, 0], r: 16, th: 100, ph: 36, ox: -0.09, oy: 0.05, ghost: 1 }],
+    [0.00, { t: [BOAT_CX_M, 0, 0], r: al.r, th: 0, ph: 89, ox: al.ox, oy: al.oy, sun: 0, open: 1, plat: 1, gather: 0, scan: 1, ghost: 0 }],
+    [0.05, {}],
+    [0.13, { gather: 1, th: 0, ph: 86, r: al.r * 1.04, ox: al.ox * 0.5, oy: al.oy * 0.5 }],
+    [0.22, { open: 0, plat: 0, ghost: 1, ox: 0, oy: 0.02, t: [0, 0, 0], r: 26 }],
+    [0.25, {}],
+    [0.36, { t: [-2.6, 0.8, 0], r: 16, th: 100, ph: 36, ox: -0.09, oy: 0.05 }],
     [0.40, {}],
     [0.52, { open: 1, th: 112, ph: 30, r: 15 }],
     [0.56, {}],
@@ -574,7 +612,7 @@ function buildScene(shape, tex) {
   });
   const ring = new THREE.Points(ringGeo, ringMat(0xffd2a6, 0.12));
   const ghost = new THREE.Points(ringGeo, ringMat(0x8fc0ff, 0.09));
-  ghost.material.uniforms.uGather.value = 1;
+  ghost.material.uniforms.uGather.value = 1; ghost.material.uniforms.uOpen.value = 1; ghost.material.uniforms.uPlat.value = 1;
   ring.frustumCulled = ghost.frustumCulled = false;
   scene.add(ring, ghost);
   const setPx = () => {
@@ -585,7 +623,8 @@ function buildScene(shape, tex) {
   setPx(); stage.onResize(setPx);
 
   /* ---- regia ---- */
-  const kfs = keyframes();
+  let kfs = keyframes();
+  stage.onResize(() => { kfs = keyframes(); });
   const shot = sampleShot(kfs, 0, {});
   const FIN = portrait
     ? { tx: 0, ty: 0, tz: 0, r: 49, th: 0, ph: 86, ox: 0, oy: 0.29, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 }
@@ -639,9 +678,8 @@ function buildScene(shape, tex) {
     // il modello compare sotto la linea di scansione
     const sc = shot.scan;
     boat.visible = sc > 0.001;
-    scanPlane.constant = lerp(-9.6, 8.2, sc);
-    scanLine.position.x = scanPlane.constant;
-    scanLine.material.opacity = sc > 0.001 && sc < 0.999 ? 0.9 : 0;
+    scanPlane.constant = lerp(-9.6, 12, sc);
+    scanLine.material.opacity = 0;
 
     // beccheggio lieve all'ancora
     boat.position.y = Math.sin(t * 0.8) * 0.035;
@@ -655,7 +693,7 @@ function buildScene(shape, tex) {
     ru.uOpacity.value = ringA;
     ring.visible = ringA > 0.01;
     ghost.visible = shot.ghost * ringA > 0.01;
-    ghost.material.uniforms.uOpacity.value = shot.ghost * 0.75 * eo * ringA;
+    ghost.material.uniforms.uOpacity.value = shot.ghost * 0.8 * (1 - eo) * ringA;
 
     // quota e etichette
     const beamA = eo * smooth(span(p, 0.44, 0.5)) * (1 - smooth(span(p, 0.57, 0.62)));
