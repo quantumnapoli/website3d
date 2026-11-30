@@ -812,7 +812,7 @@ function setupSections() {
     const st = { trigger: b, containerAnimation: move, start: 'left right', end: 'right left', scrub: true };
     gsap.fromTo($('.boat__ghost', b), { xPercent: -28 }, { xPercent: -72, ease: 'none', scrollTrigger: st });
     gsap.fromTo($('.boat__img', b), { xPercent: -34, rotate: -3, scale: 0.9 }, { xPercent: -66, rotate: 3, scale: 1.04, ease: 'none', scrollTrigger: st });
-    gsap.fromTo($('.boat__info', b), { x: 90 }, { x: -40, ease: 'none', scrollTrigger: st });
+    if (!isMobile) gsap.fromTo($('.boat__info', b), { x: 36 }, { x: -36, ease: 'none', scrollTrigger: st });
   });
   ScrollTrigger.create({ trigger: range, start: 'top 60px', end: 'bottom 60px', toggleClass: { targets: '.nav', className: 'nav--ink' } });
 
