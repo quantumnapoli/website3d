@@ -230,6 +230,8 @@ a { text-decoration: none; }
 .finale__links { display: flex; gap: 28px; margin: 0; font: 600 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; }
 .finale__links a { padding: 12px 0; }
 .concept-note { color: var(--mute); }
+.credit { display: block; margin-top: 6px; font-size: 11px; letter-spacing: .04em; opacity: .8; }
+.credit a { padding: 6px 0; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
@@ -277,6 +279,7 @@ a { text-decoration: none; }
   .finale__grid { grid-template-columns: 1fr 1fr; gap: 28px 18px; }
   .finale__foot { flex-direction: column; align-items: flex-start; }
   .loader__mark { transform: scale(.6); }
+  .concept-note { padding-bottom: 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
