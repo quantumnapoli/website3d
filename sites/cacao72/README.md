@@ -70,12 +70,15 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 1 | Hero | 0-500vh pin | video scrub (12 s) | THE DARK MATTER, didascalie per fase | colata che copre lo schermo |
-| 2 | Origine | 150vh | polvere 3D | staggered word reveal | — |
-| 3 | La materia | 300vh pin | shader liquido → esagoni | fasi: fluido · vortice · tempera | zoom-through |
-| 4 | Degustazione | 250vh pin | ruota rotante con `detail-1/2` | 6 note di fantasia | rotazione |
-| 5 | La tavoletta | normale | key-end, interazione | scheda prodotto | — |
-| 6 | Finale | 100vh | `hero-end.jpg` | CTA | — |
+| 1 | Hero | 520vh pin | video scrub (12 s) sull'86 % del pin | THE DARK MATTER, didascalie per fase + timecode | sipario di cioccolato con gocciolature SVG che copre lo schermo |
+| 2 | Origine | 270vh pin | polvere di cacao e granella 3D (shader), camera in dolly | staggered word reveal (005) | — |
+| 3 | La materia | 430vh pin | shader liquido (ripple al puntatore) → vortice → rilievo esagonale | fasi: fluido · vortice · tempera | zoom-through: esagono brown che si espande + camera che scende sulla superficie |
+| 4 | Degustazione | 380vh pin | ruota rotante (007) con 6 card (`detail-1/2` + ritagli dal video) | 6 note di fantasia, intensità a esagoni | rotazione |
+| 4b | Metodo | 420vh pin (desktop) | galleria orizzontale sincronizzata (038, indicatore in `scaleX`) | 5 passaggi di fantasia | gocciolature brown dall'alto |
+| 5 | La tavoletta | normale | `key-end`, trascina per inclinare (molla) + 4 hotspot | scheda prodotto concept | maschera `circle()` crema |
+| 6 | Finale | 100vh | `hero-end` | CTA | maschera `inset()` che si apre + gocce crema |
+
+Derivati locali in `img/` (webp da `detail-*`, `key-*`, `hero-end` e fotogrammi del master video, nessuna nuova generazione).
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 

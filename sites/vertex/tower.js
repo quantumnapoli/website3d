@@ -43,7 +43,7 @@ const TOD = [
 ].map((k) => ({ ...k, top: new THREE.Color(k.top), hor: new THREE.Color(k.hor), sun: new THREE.Color(k.sun), ground: new THREE.Color(k.ground) }));
 
 export function createWorld(stage) {
-  const { scene, renderer } = stage;
+  const { scene } = stage;
   const root = new THREE.Group();
   scene.add(root);
   const tmpM = new THREE.Matrix4();
@@ -58,7 +58,7 @@ export function createWorld(stage) {
     uSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(1, 0.2, 0) },
   };
   const sky = new THREE.Mesh(
-    new THREE.SphereGeometry(95, 32, 16),
+    new THREE.SphereGeometry(150, 32, 16),
     new THREE.ShaderMaterial({
       uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
       vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
@@ -77,41 +77,48 @@ export function createWorld(stage) {
   sky.renderOrder = -10;
   root.add(sky);
 
-  scene.fog = new THREE.Fog(0x888888, 22, 90);
+  scene.fog = new THREE.Fog(0x888888, 30, 170);
   const hemi = new THREE.HemisphereLight(0xffffff, 0x3b342c, 0.8);
   const sun = new THREE.DirectionalLight(0xffffff, 2);
   root.add(hemi, sun, sun.target);
 
-  // ---------- ambiente riflesso (PMREM da equirettangolare piccolo: economico) ----------
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envCache = new Map();
-  const envCanvas = document.createElement('canvas');
-  envCanvas.width = 256; envCanvas.height = 128;
-  function envFor(step, k) {
-    if (envCache.has(step)) return envCache.get(step);
-    const ctx = envCanvas.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, 0, 128);
-    g.addColorStop(0, '#' + k.top.getHexString());
-    g.addColorStop(0.48, '#' + k.hor.getHexString());
-    g.addColorStop(0.52, '#' + k.ground.getHexString());
-    g.addColorStop(1, '#0c0d10');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 128);
-    const sx = 256 * (0.25 + step * 0.04), sy = 64 - k.el * 80;
-    const rg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 60);
-    rg.addColorStop(0, '#' + k.sun.getHexString()); rg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = rg; ctx.fillRect(0, 0, 256, 128);
-    ctx.globalCompositeOperation = 'source-over';
-    const tex = new THREE.CanvasTexture(envCanvas);
-    tex.mapping = THREE.EquirectangularReflectionMapping;
+  // ---------- matcap dalla palette del giorno ----------
+  // Niente mappe d'ambiente PMREM (troppo costose per frammento): riflessi di cielo e sole dipinti in un matcap
+  // che si ridisegna quando cambia l'ora. Una sola lettura di texture per pixello.
+  const mcCache = new Map();
+  const hex = (c, k = 1) => '#' + c.clone().multiplyScalar(k).getHexString();
+  function matcap(kind, k) {
+    const S = 128, c = document.createElement('canvas');
+    c.width = c.height = S;
+    const ctx = c.getContext('2d');
+    const glassy = kind === 'glass';
+    const g = ctx.createLinearGradient(0, 0, 0, S);
+    g.addColorStop(0, hex(k.top, glassy ? 1.05 : 0.5));
+    g.addColorStop(0.47, hex(k.hor, glassy ? 1 : 0.55));
+    g.addColorStop(0.53, hex(k.ground, glassy ? 0.7 : 0.35));
+    g.addColorStop(1, glassy ? '#0d0f13' : '#07080a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    const rim = ctx.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5);
+    rim.addColorStop(0, 'rgba(255,255,255,0)');
+    rim.addColorStop(1, glassy ? 'rgba(235,240,250,.38)' : 'rgba(220,225,235,.22)');
+    ctx.fillStyle = rim; ctx.fillRect(0, 0, S, S);
+    const sx = S * (0.28 + 0.44 * k.az), sy = S * (0.42 - k.el * 0.5);
+    const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, S * (glassy ? 0.22 : 0.14));
+    sg.addColorStop(0, hex(k.sun, 1)); sg.addColorStop(0.35, hex(k.sun, 0.5)); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0.15, Math.min(1, k.si / 2.4));
+    ctx.fillStyle = sg; ctx.fillRect(0, 0, S, S);
+    const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const rt = pmrem.fromEquirectangular(tex);
-    tex.dispose();
-    envCache.set(step, rt.texture);
-    return rt.texture;
+    return tex;
+  }
+  function matcapsFor(step, k) {
+    if (!mcCache.has(step)) mcCache.set(step, { glass: matcap('glass', k), steel: matcap('steel', k) });
+    return mcCache.get(step);
   }
 
   // ---------- terreno con scavo ----------
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0x5a5046, roughness: 1, metalness: 0 });
+  const groundMat = new THREE.MeshLambertMaterial({ color: 0x3a362f });
   const gShape = new THREE.Shape();
   gShape.absarc(0, 0, 80, 0, Math.PI * 2, false);
   const hole = new THREE.Path();
@@ -127,7 +134,7 @@ export function createWorld(stage) {
   grid.material.transparent = true; grid.material.opacity = 0.22; grid.material.depthWrite = false;
   root.add(grid);
 
-  const pitMat = new THREE.MeshStandardMaterial({ color: 0x2c2620, roughness: 1, side: THREE.BackSide });
+  const pitMat = new THREE.MeshLambertMaterial({ color: 0x2a2520, side: THREE.BackSide });
   const pit = new THREE.Mesh(new THREE.BoxGeometry(PIT * 2, 3, PIT * 2), pitMat);
   pit.position.y = -1.5;
   root.add(pit);
@@ -142,8 +149,8 @@ export function createWorld(stage) {
   root.add(tiles);
 
   // fondazioni: pali + platea
-  const concrete = new THREE.MeshStandardMaterial({ color: 0x9d9a92, roughness: 0.85, metalness: 0.05 });
-  const piles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 10), new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.4, metalness: 0.8 }), 16);
+  const concrete = new THREE.MeshLambertMaterial({ color: 0x9d9a92 });
+  const piles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 10), new THREE.MeshMatcapMaterial({ color: 0xffffff }), 16);
   const pileXZ = [];
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) pileXZ.push([-1.35 + i * 0.9, -1.35 + j * 0.9, (i * 4 + j) / 16]);
   root.add(piles);
@@ -153,7 +160,8 @@ export function createWorld(stage) {
   // ---------- torre ----------
   const tower = new THREE.Group();
   root.add(tower);
-  const steelMat = new THREE.MeshStandardMaterial({ color: 0x41464d, roughness: 0.32, metalness: 0.85, envMapIntensity: 1.1 });
+  const steelMat = new THREE.MeshMatcapMaterial({ color: 0xffffff });
+  piles.material = steelMat;
 
   // travi: diagonali del diagrid + anelli ai nodi
   const beams = [];
@@ -189,10 +197,7 @@ export function createWorld(stage) {
   tower.add(core);
 
   // lastre di vetro
-  const glassMat = new THREE.MeshStandardMaterial({
-    color: 0x9fb4c8, metalness: 0.95, roughness: 0.06, transparent: true, opacity: 0.58,
-    side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.6,
-  });
+  const glassMat = new THREE.MeshMatcapMaterial({ color: 0xd6e2ee, transparent: true, opacity: 0.74, side: THREE.DoubleSide, depthWrite: false });
   const panels = [];
   for (let i = 0; i < FLOORS; i++) {
     const y = (i + 0.5) * FH;
@@ -262,7 +267,7 @@ export function createWorld(stage) {
   }
   const winTex = new THREE.CanvasTexture(winC);
   winTex.colorSpace = THREE.SRGBColorSpace;
-  const cityMat = new THREE.MeshStandardMaterial({ color: 0x5b636d, roughness: 0.35, metalness: 0.6, emissive: 0xffffff, emissiveMap: winTex, emissiveIntensity: 0, envMapIntensity: 0.9 });
+  const cityMat = new THREE.MeshLambertMaterial({ color: 0x6d747d, emissive: 0xffffff, emissiveMap: winTex, emissiveIntensity: 0 });
   const cityGeo = new THREE.BoxGeometry(1, 1, 1);
   cityGeo.translate(0, 0.5, 0);
   const CITY = isMobile ? 130 : 260;
@@ -293,10 +298,10 @@ export function createWorld(stage) {
       const a = (i / S) * Math.PI * 2;
       let h = 5.5 + 3.2 * Math.sin(a * 3 + 1.3) + 2.2 * Math.sin(a * 7 + 0.4) + 1.4 * Math.sin(a * 13 + 2.1) + 0.7 * Math.sin(a * 31);
       h = Math.max(1.5, h) * (Math.abs(Math.sin(a * 0.5 + 0.9)) * 0.5 + 0.7);
-      const rs = [[48, -1], [56, h], [66, -1]];
+      const rs = [[78, -2], [90, h * 1.9], [104, -2]];
       rs.forEach(([rad, y]) => {
         pos.push(Math.cos(a) * rad, y, Math.sin(a) * rad);
-        const c = y > 6.2 ? snow : rock;
+        const c = y > 13 ? snow : rock;
         col.push(c.r, c.g, c.b);
       });
     }
@@ -309,7 +314,7 @@ export function createWorld(stage) {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     const ng = g.toNonIndexed(); ng.computeVertexNormals();
-    root.add(new THREE.Mesh(ng, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95 })));
+    root.add(new THREE.Mesh(ng, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })));
   }
 
   // ---------- particelle: polvere di cantiere + scintille di saldatura ----------
@@ -429,6 +434,7 @@ export function createWorld(stage) {
     }
     interior.instanceColor.needsUpdate = true;
     cityMat.emissiveIntensity = v * 1.6;
+    glassMat.opacity = 0.74 - v * 0.3;
   }
   function applyCity(v) {
     cityData.forEach((b, i) => {
@@ -479,8 +485,10 @@ export function createWorld(stage) {
     hemi.color.copy(kTmp.top).lerp(kTmp.hor, 0.5); hemi.groundColor.copy(kTmp.ground); hemi.intensity = kTmp.hi;
     scene.fog.color.copy(kTmp.hor).lerp(kTmp.top, 0.25);
     groundMat.color.copy(kTmp.ground).multiplyScalar(1.15);
-    const step = Math.round(v * 8);
-    scene.environment = envFor(step, paletteAt(step / 8, kEnv));
+    const step = Math.round(v * 12);
+    paletteAt(step / 12, kEnv); kEnv.az = step / 12;
+    const mc = matcapsFor(step, kEnv);
+    steelMat.matcap = mc.steel; glassMat.matcap = mc.glass;
   }
 
   function sync() {
@@ -551,7 +559,7 @@ export function createWorld(stage) {
     root, target, tick, sync, hotspots, sky,
     set(o) { Object.assign(target, o); },
     warm() { // precalcola gli ambienti riflessi durante il loader (niente scatti allo scroll)
-      for (let s = 0; s <= 8; s += 2) { target.tod = s / 8; sync(); }
+      for (let s = 0; s <= 12; s++) { target.tod = s / 12; sync(); }
       target.tod = 0; sync();
     },
   };

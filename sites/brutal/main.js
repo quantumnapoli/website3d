@@ -630,7 +630,7 @@ function buildAnatomy() {
   function setOffset() {
     W = window.innerWidth; Hh = window.innerHeight;
     // il burger sta un po' a sinistra: a destra c'è la colonna delle etichette
-    camera.setViewOffset(W, Hh, W * (LOW ? 0.14 : 0.06), -Hh * (LOW ? 0.02 : 0.07), W, Hh);
+    camera.setViewOffset(W, Hh, W * (LOW ? 0.07 : 0.06), -Hh * (LOW ? 0.03 : 0.07), W, Hh);
   }
   const labW = [];
   let headBottom = 70;
@@ -760,7 +760,7 @@ function buildAnatomy() {
 
     // camera
     const c = camAt(p);
-    const dMul = LOW ? 1.28 : 1;
+    const dMul = LOW ? 1.62 : 1;
     anat.shakeAmt *= Math.pow(0.02, dt);
     const sh = anat.shakeAmt;
     camera.position.set(

@@ -9,7 +9,7 @@ const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * 
 const mix = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 
-export const H = 1.0; // mezza altezza del corpo del flacone
+export const H = 0.84; // mezza altezza del corpo del flacone
 const FOV_HALF = (35 / 2) * Math.PI / 180;
 
 /* ---------- ambiente: softbox e strisce d'oro per riflessi e rifrazioni ---------- */
@@ -40,7 +40,9 @@ function makeEnvironment(renderer) {
 }
 
 /* ---------- geometria: sfera (goccia) + morph target (flacone sfaccettato) ---------- */
-const CORNERS = [0.66, 0.57, 0.63, 0.55, 0.65, 0.56, 0.61];
+const CORNERS = [0.7, 0.62, 0.68, 0.6, 0.71, 0.63, 0.67, 0.59, 0.69]; // 9 lati irregolari × 3 fasce = 27 facce
+const DEPTH = 0.8;
+const TWIST = 0.5;
 function polyRadius(a) {
   const n = CORNERS.length, step = (Math.PI * 2) / n;
   const aa = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -52,39 +54,66 @@ function polyRadius(a) {
   const dx = Math.cos(aa), dy = Math.sin(aa);
   return (p0x * ey - p0y * ex) / (dx * ey - dy * ex);
 }
+// v: 0 = polo alto, 1 = polo basso → [y, fattore radiale, zona]
+// zone: 0 tappo piatto, 1 spalla, 2 parete, 3 smusso basso, 4 fondo
 function profile(v) {
-  // v: 0 = polo alto, 1 = polo basso → [y, fattore radiale]
-  if (v < 0.07) return [H, 0.78 * (v / 0.07)];
-  if (v < 0.15) { const t = (v - 0.07) / 0.08; return [H - 0.16 * t, 0.78 + 0.22 * t]; }
-  if (v < 0.87) { const t = (v - 0.15) / 0.72; return [H - 0.16 - t * (2 * H - 0.26), 1]; }
-  if (v < 0.93) { const t = (v - 0.87) / 0.06; return [-H + 0.1 - 0.1 * t, 1 - 0.12 * t]; }
-  const t = (v - 0.93) / 0.07; return [-H, 0.88 * (1 - t)];
+  if (v < 0.07) return [H, 0.74 * (v / 0.07), 0];
+  if (v < 0.15) { const t = (v - 0.07) / 0.08; return [H - 0.14 * t, 0.74 + 0.26 * t, 1]; }
+  if (v < 0.87) { const t = (v - 0.15) / 0.72; return [H - 0.14 - t * (2 * H - 0.22), 1, 2]; }
+  if (v < 0.93) { const t = (v - 0.87) / 0.06; return [-H + 0.08 - 0.08 * t, 1 - 0.1 * t, 3]; }
+  const t = (v - 0.93) / 0.07; return [-H, 0.9 * (1 - t), 4];
+}
+const BAND_TILT = [-0.2, 0.02, 0.26];
+const bandOf = (h01) => (h01 < 0.36 ? 0 : h01 < 0.68 ? 1 : 2);
+const BAND_MID = [0.2, 0.52, 0.82];
+/** Normale della faccia (lato k, fascia b): spigoli netti anche dove la geometria è curva. */
+function facetNormal(theta, zone, h01, out) {
+  if (zone === 0) return out.set(0, 1, 0);
+  if (zone === 4) return out.set(0, -1, 0);
+  const b = zone === 1 ? 2 : zone === 3 ? 0 : bandOf(h01);
+  const tw = (BAND_MID[b] - 0.5) * TWIST;
+  const n = CORNERS.length, step = (Math.PI * 2) / n;
+  const a = (((theta - tw) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const k = Math.min(n - 1, Math.floor(a / step));
+  const pt = (ang, r) => [-Math.cos(ang + tw) * r, Math.sin(ang + tw) * r * DEPTH];
+  const [x0, z0] = pt(k * step, CORNERS[k]);
+  const [x1, z1] = pt((k + 1) * step, CORNERS[(k + 1) % n]);
+  let nx = z1 - z0, nz = -(x1 - x0);
+  if (nx * (x0 + x1) + nz * (z0 + z1) < 0) { nx = -nx; nz = -nz; }
+  const tilt = zone === 1 ? 1.1 : zone === 3 ? -1.1 : BAND_TILT[b];
+  const l = Math.hypot(nx, nz);
+  return out.set(nx / l, tilt, nz / l).normalize();
 }
 function buildMorphGeometry() {
   const R = 0.72;
-  const geo = new THREE.SphereGeometry(R, isMobile ? 84 : 126, isMobile ? 54 : 80).toNonIndexed();
+  const geo = new THREE.SphereGeometry(R, isMobile ? 90 : 135, isMobile ? 54 : 80).toNonIndexed();
   const p = geo.attributes.position.array;
   const tgt = new Float32Array(p.length);
-  for (let i = 0; i < p.length; i += 3) {
+  const meta = new Float32Array((p.length / 3) * 3); // theta, zona, h01 per vertice
+  for (let i = 0, j = 0; i < p.length; i += 3, j += 3) {
     const x = p[i], y = p[i + 1], z = p[i + 2];
     const v = Math.acos(clamp(y / R, -1, 1)) / Math.PI;
     const th = Math.atan2(z, -x);
-    const [ty, rf] = profile(v);
+    const [ty, rf, zone] = profile(v);
     const h01 = (ty + H) / (2 * H);
-    const twist = (h01 - 0.5) * 0.62;
-    const rad = polyRadius(th - twist) * (0.94 + 0.08 * Math.sin(h01 * Math.PI)) * rf;
+    const twist = (h01 - 0.5) * TWIST;
+    const rad = polyRadius(th - twist) * (0.93 + 0.09 * Math.sin(h01 * Math.PI)) * rf;
     tgt[i] = -Math.cos(th) * rad;
     tgt[i + 1] = ty;
-    tgt[i + 2] = Math.sin(th) * rad * 0.74;
+    tgt[i + 2] = Math.sin(th) * rad * DEPTH;
+    meta[j] = th; meta[j + 1] = zone; meta[j + 2] = h01;
   }
-  // normali per faccia: spigoli netti sul flacone
+  // normali per faccia dal baricentro del triangolo
   const tn = new Float32Array(p.length);
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const nrm = new THREE.Vector3();
   for (let i = 0; i < tgt.length; i += 9) {
-    a.fromArray(tgt, i); b.fromArray(tgt, i + 3); c.fromArray(tgt, i + 6);
-    b.sub(a); c.sub(a); b.cross(c);
-    if (b.lengthSq() < 1e-14) b.set(0, a.y >= 0 ? 1 : -1, 0); else b.normalize();
-    for (let k = 0; k < 3; k++) { tn[i + k * 3] = b.x; tn[i + k * 3 + 1] = b.y; tn[i + k * 3 + 2] = b.z; }
+    const cx = (tgt[i] + tgt[i + 3] + tgt[i + 6]) / 3;
+    const cz = (tgt[i + 2] + tgt[i + 5] + tgt[i + 8]) / 3;
+    const zone = Math.round((meta[i + 1] + meta[i + 4] + meta[i + 7]) / 3);
+    const h01 = (meta[i + 2] + meta[i + 5] + meta[i + 8]) / 3;
+    const th = Math.atan2(cz / DEPTH, -cx);
+    facetNormal(th, zone, h01, nrm);
+    for (let k = 0; k < 3; k++) { tn[i + k * 3] = nrm.x; tn[i + k * 3 + 1] = nrm.y; tn[i + k * 3 + 2] = nrm.z; }
   }
   geo.morphAttributes.position = [new THREE.BufferAttribute(tgt, 3)];
   geo.morphAttributes.normal = [new THREE.BufferAttribute(tn, 3)];
@@ -269,11 +298,11 @@ export function buildScene(stage) {
 
   const glass = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 0.6, ior: 1.45,
-    attenuationColor: new THREE.Color(0xe8a050), attenuationDistance: 1.4,
+    attenuationColor: new THREE.Color(0xf0b060), attenuationDistance: 2.4,
     clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.2, specularIntensity: 1,
   });
   addWobble(glass, WU);
-  const essence = new THREE.MeshStandardMaterial({ color: 0x7a3e10, emissive: 0xb8640f, emissiveIntensity: 0.5, roughness: 0.18, envMapIntensity: 1.2 });
+  const essence = new THREE.MeshStandardMaterial({ color: 0x6a300c, emissive: 0xb8640f, emissiveIntensity: 0.4, roughness: 0.08, metalness: 0.1, envMapIntensity: 2.2 });
   addWobble(essence, WU);
   const gold = new THREE.MeshStandardMaterial({ color: 0xcaa35c, metalness: 1, roughness: 0.28, envMapIntensity: 1.6 });
   const goldRock = new THREE.MeshStandardMaterial({ color: 0xc9a35a, metalness: 1, roughness: 0.36, flatShading: true, envMapIntensity: 1.7 });
@@ -305,7 +334,8 @@ export function buildScene(stage) {
   const key = new THREE.DirectionalLight(0xffe2b8, 2.2); key.position.set(-3, 4, 3);
   const rim = new THREE.DirectionalLight(0xd9b26f, 3.2); rim.position.set(3, 1.5, -3);
   const ptr = new THREE.PointLight(0xffc879, 16, 0, 2);
-  scene.add(hemi, key, rim, ptr);
+  const core = new THREE.PointLight(0xffa040, 0, 2.2, 2); // luce dentro la goccia: accende petali e spezie
+  scene.add(hemi, key, rim, ptr, core);
 
   const resizePix = () => {
     const hPx = renderer.domElement.height;
@@ -330,8 +360,8 @@ export function buildScene(stage) {
   function applyRig(r, st, t) {
     r.outer.morphTargetInfluences[0] = st.morph;
     r.inner.morphTargetInfluences[0] = st.morph;
-    r.inner.scale.set(mix(0.42, 0.84, st.morph), mix(0.42, 0.7, st.morph), mix(0.42, 0.84, st.morph));
-    r.inner.position.y = mix(0, -0.27, st.morph);
+    r.inner.scale.set(mix(0.26, 0.86, st.morph), mix(0.26, 0.7, st.morph), mix(0.26, 0.86, st.morph));
+    r.inner.position.y = mix(0, -0.23, st.morph);
     const c = easeOut(st.cap);
     r.cap.visible = st.cap > 0.001;
     r.capParts.forEach((p) => {
@@ -378,8 +408,8 @@ export function buildScene(stage) {
       const vw = window.innerWidth, vh = window.innerHeight;
       const cx = s.slot.x + s.slot.w / 2, cy = s.slot.y + s.slot.h / 2;
       const upp = (2 * hh) / vh;
-      rootScale = Math.min(s.slot.h * upp / 2.78, s.slot.w * upp / 1.45) * 0.88;
-      rootPos = [((cx / vw) * 2 - 1) * hw, -((cy / vh) * 2 - 1) * hh - 0.33 * rootScale, 0];
+      rootScale = Math.min(s.slot.h * upp / 2.35, s.slot.w * upp / 1.5) * 0.9;
+      rootPos = [((cx / vw) * 2 - 1) * hw, -((cy / vh) * 2 - 1) * hh - 0.3 * rootScale, 0];
       floorO = 0.9;
       // particelle: dalla configurazione "note" (camera vicina) a quella del flacone
       const k = s.k;
@@ -445,7 +475,7 @@ export function buildScene(stage) {
     const st = { morph, cap };
     applyRig(rig, st, t);
     applyRig(refl, st, t);
-    WU.uWobble.value = 0.055 * (1 - morph);
+    WU.uWobble.value = 0.032 * (1 - morph);
     floor.U.uOpacity.value = floorO;
     refl.group.visible = floorO > 0.01;
     floor.mesh.visible = floorO > 0.01;
@@ -455,9 +485,11 @@ export function buildScene(stage) {
 
     // vetro: da essenza ambra a vetro fumé
     glass.attenuationColor.copy(amberAtt).lerp(smokeAtt, attMix);
-    glass.attenuationDistance = mix(1.4, 0.9, attMix);
+    glass.attenuationDistance = mix(2.4, 0.9, attMix);
     glass.thickness = mix(0.9, 0.5, attMix);
-    essence.emissiveIntensity = mix(0.9, 0.45, attMix);
+    essence.emissiveIntensity = mix(1.4, 0.32, attMix);
+    core.intensity = 3.5 * (1 - morph) * drop;
+    core.position.copy(root.position);
 
     // --- camera
     camera.position.set(...camPos);

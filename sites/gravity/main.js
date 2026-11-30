@@ -315,8 +315,8 @@ if (!reducedMotion) {
    ========================================================= */
 if (!reducedMotion) {
   $$('.log').forEach((m, i) => {
-    gsap.fromTo(m, { rotationY: i % 2 ? -20 : 20 }, {
-      rotationY: i % 2 ? -380 : 380, ease: 'none',
+    gsap.fromTo(m, { rotationY: 0 }, {
+      rotationY: 360, ease: 'none',
       scrollTrigger: { trigger: m, start: 'top bottom', end: 'bottom top', scrub: true },
     });
   });
@@ -697,7 +697,7 @@ function buildGL(partTex) {
           vec4 c = texture2D(map, vUv);
           float band = exp(-pow((vUv.x + vUv.y * 0.35 - uSweep) * 3.2, 2.0));
           vec3 col = c.rgb * (0.8 + 0.6 * band) + uTint * band * 0.22 * c.a;
-          float nearFade = smoothstep(2.0, 8.0, vDepth);
+          float nearFade = smoothstep(3.5, 12.0, vDepth);
           float fog = exp(-pow(0.017 * vDepth, 2.0));
           gl_FragColor = vec4(col, c.a * uOpacity * nearFade * fog);
         }`,
