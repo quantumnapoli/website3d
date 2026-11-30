@@ -241,7 +241,10 @@
         "bg": "#121417",
         "fg": "#E9E6DF",
         "accent": "#FF5A1F"
-      }
+      },
+      "netlify": "vertex-immersive-concept",
+      "siteId": "d3eb7ce8-afad-441e-92e9-a57f0f51c942",
+      "url": "https://vertex-immersive-concept.netlify.app"
     },
     {
       "slug": "aurea",
@@ -256,7 +259,10 @@
         "bg": "#EFE6D8",
         "fg": "#1B1712",
         "accent": "#C9A24A"
-      }
+      },
+      "netlify": "aurea-immersive-concept",
+      "siteId": "4742be7c-866f-4c86-a70d-4494896b62c9",
+      "url": "https://aurea-immersive-concept.netlify.app"
     },
     {
       "slug": "noir27",
@@ -271,7 +277,10 @@
         "bg": "#050505",
         "fg": "#F3EDE4",
         "accent": "#D9B26F"
-      }
+      },
+      "netlify": "noir27-immersive-concept",
+      "siteId": "f0c7f654-b732-4420-b894-755476df5cf6",
+      "url": "https://noir27-immersive-concept.netlify.app"
     },
     {
       "slug": "brutal",
@@ -286,7 +295,10 @@
         "bg": "#0A0A0A",
         "fg": "#FFFFFF",
         "accent": "#E4FF1A"
-      }
+      },
+      "netlify": "brutal-immersive-concept",
+      "siteId": "67314f8b-4c0d-4006-aa61-1090394ac8f3",
+      "url": "https://brutal-immersive-concept.netlify.app"
     },
     {
       "slug": "gravity",
@@ -301,7 +313,10 @@
         "bg": "#050A1F",
         "fg": "#EEF3FF",
         "accent": "#FF4D1A"
-      }
+      },
+      "netlify": "gravity-immersive-concept",
+      "siteId": "f2ef47e5-8920-424e-b424-15ef534248b1",
+      "url": "https://gravity-immersive-concept.netlify.app"
     },
     {
       "slug": "cacao72",
@@ -316,7 +331,10 @@
         "bg": "#120A07",
         "fg": "#F2E6D6",
         "accent": "#C07A4A"
-      }
+      },
+      "netlify": "cacao72-immersive-concept",
+      "siteId": "7a1fe2d0-3ef5-4e7a-b8e0-ece5c96a9238",
+      "url": "https://cacao72-immersive-concept.netlify.app"
     },
     {
       "slug": "abyss",
@@ -331,7 +349,10 @@
         "bg": "#020B14",
         "fg": "#F2F6F8",
         "accent": "#33F0FF"
-      }
+      },
+      "netlify": "abyss-immersive-concept",
+      "siteId": "3c156740-ba03-4eb1-a0a2-a8fba1f10f98",
+      "url": "https://abyss-immersive-concept.netlify.app"
     },
     {
       "slug": "chronos",
@@ -346,7 +367,10 @@
         "bg": "#000000",
         "fg": "#EFE9DE",
         "accent": "#CBB28A"
-      }
+      },
+      "netlify": "chronos-immersive-concept",
+      "siteId": "3bdca236-00ab-40fe-b4e9-7630c5d72d60",
+      "url": "https://chronos-immersive-concept.netlify.app"
     },
     {
       "slug": "forma",
@@ -361,7 +385,10 @@
         "bg": "#F5F1EA",
         "fg": "#24201C",
         "accent": "#C4623F"
-      }
+      },
+      "netlify": "forma-immersive-concept",
+      "siteId": "8e421889-61db-4fd2-ae06-2c60181dd019",
+      "url": "https://forma-immersive-concept.netlify.app"
     },
     {
       "slug": "voltx",
@@ -376,7 +403,17 @@
         "bg": "#0B0C10",
         "fg": "#F4F4F6",
         "accent": "#8B2CFF"
-      }
+      },
+      "netlify": "voltx-immersive-concept",
+      "siteId": "831ffd61-7edc-4d8d-88bf-b45edc4124d7",
+      "url": "https://voltx-immersive-concept.netlify.app"
     }
-  ]
+  ],
+  "showcase": {
+    "slug": "immersive10",
+    "name": "Immersive 10",
+    "netlify": "immersive-10-concepts",
+    "url": "https://immersive-10-concepts.netlify.app",
+    "siteId": "6680a418-9c9f-40f5-a526-07b050626046"
+  }
 }
