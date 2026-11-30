@@ -16,17 +16,19 @@ export function revealMaterial(Type, params, minY = -0.5, maxY = 0.5) {
     uBlank: { value: new THREE.Color(BLANK) },
     uMinY: { value: minY },
     uMaxY: { value: maxY },
+    uNF: { value: 1 },
   };
   m.userData.u = u;
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = 'varying vec3 vRP;\n' + sh.vertexShader.replace(
       '#include <project_vertex>', 'vRP = transformed;\n#include <project_vertex>');
-    sh.fragmentShader = 'varying vec3 vRP;\nuniform float uReveal;\nuniform vec3 uBlank;\nuniform float uMinY;\nuniform float uMaxY;\nfloat rvF = 1.0;\n' +
+    sh.fragmentShader = 'varying vec3 vRP;\nuniform float uReveal;\nuniform vec3 uBlank;\nuniform float uMinY;\nuniform float uMaxY;\nuniform float uNF;\nfloat rvF = 1.0;\n' +
       sh.fragmentShader
         .replace('#include <map_fragment>', `#include <map_fragment>
           float rt = clamp((vRP.y - uMinY) / (uMaxY - uMinY), 0.0, 1.0);
-          float rn = sin(vRP.x * 21.0 + vRP.z * 13.0) * 0.5 + sin(vRP.x * 6.0 - vRP.z * 9.0 + vRP.y * 11.0) * 0.5;
+          vec3 nP = vRP * uNF;
+          float rn = sin(nP.x * 21.0 + nP.z * 13.0) * 0.5 + sin(nP.x * 6.0 - nP.z * 9.0 + nP.y * 11.0) * 0.5;
           rvF = smoothstep(rt - 0.05, rt + 0.05, uReveal * 1.3 - 0.15 + rn * 0.1);
           diffuseColor.rgb = mix(uBlank, diffuseColor.rgb, rvF);
           diffuseColor.a = mix(1.0, diffuseColor.a, rvF);`)
@@ -143,24 +145,26 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   gardenM.position.set(-3.9, 2.1, -6.5); scene.add(gardenM);
 
   const sideGeo = new THREE.PlaneGeometry(30, 10);
-  const wl = new THREE.Mesh(sideGeo, wallMat); wl.rotation.y = Math.PI / 2; wl.position.set(-8, 5, 0); wl.receiveShadow = true; scene.add(wl);
-  const wr = new THREE.Mesh(sideGeo, wallMat); wr.rotation.y = -Math.PI / 2; wr.position.set(8, 5, 0); wr.receiveShadow = true; scene.add(wr);
+  const sideMat = new THREE.MeshLambertMaterial({ color: '#F1ECE4', emissive: '#6E6860' });
+  const wl = new THREE.Mesh(sideGeo, sideMat); wl.rotation.y = Math.PI / 2; wl.position.set(-8, 5, 0); wl.receiveShadow = true; scene.add(wl);
+  const wr = new THREE.Mesh(sideGeo, sideMat); wr.rotation.y = -Math.PI / 2; wr.position.set(8, 5, 0); wr.receiveShadow = true; scene.add(wr);
 
   // il pavimento è uno solo: il rovere si allarga dalla parete verso la camera con lo shader di rivelazione
   const floorMat = revealMaterial(THREE.MeshStandardMaterial, { map: tex.parquet, roughness: 0.62 }, 4.5, -10);
   floorMat.userData.u.uBlank.value.set('#F0EBE3');
+  floorMat.userData.u.uNF.value = 0.12;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   // macchie di sole (pavimento e parete)
   const sunMat = new THREE.MeshBasicMaterial({ map: tex.sun, color: '#FFE6C2', transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending });
   const sunFloor = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 5.6), sunMat);
-  sunFloor.rotation.set(-Math.PI / 2, 0, 0.55); sunFloor.position.set(-1.9, 0.01, -1.0); scene.add(sunFloor);
+  sunFloor.rotation.set(-Math.PI / 2, 0, 0.55); sunFloor.position.set(-3.3, 0.01, -2.2); sunFloor.scale.setScalar(0.8); scene.add(sunFloor);
   const sunWall = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.2), sunMat);
   sunWall.position.set(0.4, 2.7, -3.97); scene.add(sunWall);
 
   // ---------- luci ----------
-  const hemi = new THREE.HemisphereLight('#FFFFFF', '#D8C7AB', 1.05);
+  const hemi = new THREE.HemisphereLight('#FFFFFF', '#D8C7AB', 1.25);
   scene.add(hemi);
   const sun = new THREE.DirectionalLight('#FFF5E6', 2.3);
   sun.position.set(-5, 7.5, 5.5);
@@ -293,15 +297,15 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
     marmo: { px: 2.7, py: 1.65, pz: 4.8, lx: 1.05, ly: 0.35, lz: 0.2 },
     legno: { px: -0.2, py: 1.55, pz: 4.5, lx: -1.45, ly: 0.45, lz: 0.2 },
     tessuto: { px: -0.75, py: 1.2, pz: 3.5, lx: -1.5, ly: 0.5, lz: 0.25 },
-    metallo: { px: -1.0, py: 2.35, pz: 4.6, lx: -2.85, ly: 1.35, lz: -0.5 },
+    metallo: { px: -1.75, py: 1.45, pz: 3.7, lx: -3.0, ly: 1.08, lz: -0.6 },
     vetro: { px: 0.7, py: 1.75, pz: 7.0, lx: -0.7, ly: 0.95, lz: -0.1 },
-    final: { px: 0.35, py: 1.5, pz: 8.4, lx: -0.45, ly: 0.75, lz: 0 },
+    final: { px: 0.2, py: 1.35, pz: 7.4, lx: -0.55, ly: 0.8, lz: 0 },
     cfgPoltrona: { px: 0.7, py: 1.75, pz: 5.4, lx: -1.25, ly: 0.5, lz: 0.2 },
     cfgTavolo: { px: 3.3, py: 2.1, pz: 5.0, lx: 1.0, ly: 0.32, lz: 0.2 },
   };
   const camM = { ...shots.intro };
   const camC = { ...shots.cfgPoltrona, yaw: 0 };
-  const room = { warm: 0, niche: 0, floor: 0, lamp: 0 };
+  const room = { warm: 0, niche: 0, floor: 0, lamp: 0, center: 0 };
   const grow = { lamp: 0, round: 0 };
   const vo = { x: 0, y: 0 };
   let mode = 'materia';
@@ -328,7 +332,8 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
     camera.position.set(P.lx + rx, P.ly + dy + pointer.sy * 0.12, P.lz + rz);
     tmp.set(P.lx, P.ly, P.lz);
     camera.lookAt(tmp);
-    const ox = -vo.x * W, oy = -vo.y * H;
+    const vk = mode === 'config' ? 1 : 1 - room.center;
+    const ox = -vo.x * vk * W, oy = -vo.y * vk * H;
     if (Math.abs(ox) + Math.abs(oy) > 0.5) camera.setViewOffset(W, H, ox, oy, W, H);
     else if (camera.view && camera.view.enabled) camera.clearViewOffset();
 
@@ -348,6 +353,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
       const w = room.warm;
       wallMat.color.copy(cW).lerp(cWarm, w);
       wallBack.color.copy(cWB).lerp(cWarm, w);
+      sideMat.color.copy(wallMat.color);
       nicheMat.color.copy(cWB).lerp(cTerra, room.niche);
       floorMat.userData.u.uReveal.value = room.floor;
       sun.color.copy(cSun).lerp(cSunW, w);
@@ -355,7 +361,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
       hemi.groundColor.copy(cG).lerp(cGW, w);
       scene.background.copy(cBg).lerp(cBgW, w);
       scene.fog.color.copy(scene.background);
-      sunMat.opacity = 0.32 + w * 0.3;
+      sunMat.opacity = 0.22 + w * 0.18;
       lampLight.intensity = room.lamp * 2.6;
       bulb.scale.setScalar(Math.max(0.001, room.lamp));
     }
@@ -397,6 +403,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
     // camera
     shotKeys.forEach((k, i) => tl.to(camM, { ...shots[k], duration: 0.075, ease: 'power1.inOut' }, S[i] - 0.015));
     tl.to(camM, { ...shots.final, duration: 0.065, ease: 'power1.inOut' }, 0.93);
+    tl.to(room, { center: 1, duration: 0.06, ease: 'power1.inOut' }, 0.93);
 
     // 1 · marmo: il cilindro si vena di travertino e diventa tavolo
     let s = S[0];

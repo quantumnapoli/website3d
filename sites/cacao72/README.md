@@ -82,25 +82,58 @@ Derivati locali in `img/` (webp da `detail-*`, `key-*`, `hero-end` e fotogrammi 
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL — fallback senza WebGL verificato;
+  60 fps non verificabile qui (solo GPU software, vedi sotto), nessuna prova su hardware reale
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: **sviluppato, test locali OK** (`test-sites` PASS, 0 errori, 0 404).
 - URL: non pubblicato.
-- Autovalutazione: —
+- Regia:
+  - Loader: esagono che si riempie di cioccolato, contatore 00 → 72 (progress reale: font, primo fotogramma, poster), uscita
+    verso l'alto con gocciolature; ingresso della hero entro 2 s (velo nero, zoom del video, lettere di THE DARK MATTER).
+  - Hero 520vh pinnata: scrub del master (un seek per frame, mai durante `seeking`, solo con la sezione in vista), 4 didascalie
+    sulle fasi 0-0,17 / 0,17-0,42 / 0,42-0,75 / 0,75-1, timecode 00:00-00:12; alla fine un sipario di cioccolato con gocce SVG copre lo schermo.
+  - Three.js: polvere di cacao (additiva) e granella (sprite irregolari) che cadono in shader; superficie di cioccolato in
+    `ShaderMaterial` (rumore periodico precalcolato con derivate esatte, riflessi da softbox crema/rame, fresnel, nebbia),
+    increspature al puntatore/tocco (raycast sul piano) e gocce automatiche, vortice, poi fronte di solidificazione nel
+    rilievo esagonale. Camera a keyframe sullo scroll (dolly nella polvere → picchiata → orbita → vista dall'alto → tuffo nella cella).
+    Luce che ruota con scroll e puntatore e cambia colore (crema → rame nel vortice → più fredda in tempera).
+  - Effetti dal catalogo riscritti: 005 (parole dell'Origine), 007 (ruota delle note, arco ±25°), 038 (metodo orizzontale con
+    indicatore in `scaleX` e parallax interno, solo ≥ 900 px; su mobile lista verticale).
+  - Transizioni: sipario a gocce, zoom-through esagonale, gocce brown sul Metodo, maschera `circle()` crema sulla Tavoletta,
+    maschera `inset()` + gocce crema sul Finale.
+  - Microinterazioni: cursore a goccia che si allunga con la velocità, pulsanti magnetici, pillola che "cola" in hover,
+    parallax col puntatore su 4 piani (griglia esagonale, "72" gigante, intestazione, testo) + camera 3D.
+  - Prodotto: tavoletta inclinabile a trascinamento (mouse e dito, `touch-action: pan-y`) con ritorno a molla, frecce da tastiera,
+    4 hotspot con scheda testuale. Scheda prodotto dichiarata di fantasia.
+  - CTA: "Acquista" (nav), "Note di degustazione" (metà), "Acquista la tavoletta" (scheda e finale) → `<dialog>` concept (Esc, focus di ritorno).
+  - Nav: wordmark con 72 in rame, voci sottili al centro con indicatore esagonale, pillola crema (scura sulla sezione crema);
+    sotto 900 px menu a schermo intero con gocce.
+- Verifiche: screenshot desktop/mobile di tutte le sezioni guardati; dialog (focus, Esc), menu mobile, reduced motion
+  (still `hero-end`, niente pin/scrub, 3D statico) e senza WebGL (immagine statica al posto della superficie) provati con Playwright.
+- Prestazioni (`scripts/perf.mjs`, GPU software, macchina condivisa con altri agenti): prima dell'ottimizzazione 3,8 fps desktop /
+  6,1 mobile; dopo (rumore in texture invece di simplex, gradienti analitici, ciclo solo sulle increspature vive, sprite limitati,
+  risoluzione dinamica 0,36-1× della superficie) **25,1 fps desktop / 36,4 mobile**, long task ancora presenti (≈30 s cumulati
+  desktop). Fuori dalla scena 3D le sezioni girano a 50-60 fps. Il collo di bottiglia è la superficie in shader su GPU software.
+- Peso: ~6,3 MB desktop (video 4,5 MB), ~3,9 MB mobile; immagini derivate webp ≤ 85 KB in `img/`.
+- Problemi noti: sotto GPU software la risoluzione dinamica abbassa la nitidezza della superficie (su GPU reale resta piena);
+  `python3 -m http.server` non gestisce le richieste Range, quindi lo scrub del video non avanza: per i test locali si è usato
+  un server con Range (come quello di `test-sites.mjs`).
+- Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 · qualità media 9 ·
+  fluidità scroll 7 (misurata solo su GPU software) · mobile 9 · prestazioni 7 · storytelling 9 · qualità complessiva 9.
