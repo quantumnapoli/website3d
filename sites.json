@@ -414,6 +414,7 @@
     "name": "Immersive 10",
     "netlify": "immersive-10-concepts",
     "url": "https://immersive-10-concepts.netlify.app",
-    "siteId": "6680a418-9c9f-40f5-a526-07b050626046"
+    "siteId": "6680a418-9c9f-40f5-a526-07b050626046",
+    "status": "live"
   }
 }

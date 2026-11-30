@@ -33,6 +33,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
+- `sites/immersive10/`: vetrina della collezione Immersive-10 (10 brand immaginari, prompt in `docs/IMMERSIVE-10.md`).
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 
 ## Strumenti di design installati nella repo

@@ -354,3 +354,5 @@ della repo: i riferimenti visivi sono stati generati con `gpt_image_2_6_flare` s
   con la macchina condivisa, quindi `scripts/perf.mjs` dà valori solo relativi. Da misurare su un laptop e un telefono veri.
 - **Pubblicati** su Netlify il 30/11/2026: `https://<slug>-immersive-concept.netlify.app` (ID in `sites.json`); il Food Experience Lab
   li esclude (`collection: "immersive-10"`).
+- **Vetrina della collezione**: `sites/immersive10/`, pubblicata su https://immersive-10-concepts.netlify.app
+  (presenta i 10 siti e porta a ciascuno; dai siti non c'è alcun link verso la vetrina, come da `docs/BRIEF.md` §10).

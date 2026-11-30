@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Immersive 10 — dieci mondi web per dieci brand immaginari</title>
+  <meta name="description" content="Immersive 10: dieci concept di siti web cinematici per dieci brand immaginari. Video generati e guidati dallo scroll, scene Three.js, regia GSAP.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0E0D0C">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Immersive 10 — dieci mondi web per dieci brand immaginari">
+  <meta property="og:description" content="Dieci settori, dieci regie scroll-driven. Concept dimostrativi: i brand sono immaginari.">
+  <meta property="og:image" content="https://immersive-10-concepts.netlify.app/media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230E0D0C'/><rect x='8' y='14' width='3.2' height='36' rx='1.6' fill='%23FF5A1F'/><rect x='13' y='14' width='3.2' height='36' rx='1.6' fill='%23C9A24A'/><rect x='18' y='14' width='3.2' height='36' rx='1.6' fill='%23D9B26F'/><rect x='23' y='14' width='3.2' height='36' rx='1.6' fill='%23E4FF1A'/><rect x='28' y='14' width='3.2' height='36' rx='1.6' fill='%23FF4D1A'/><rect x='33' y='14' width='3.2' height='36' rx='1.6' fill='%23C07A4A'/><rect x='38' y='14' width='3.2' height='36' rx='1.6' fill='%2333F0FF'/><rect x='43' y='14' width='3.2' height='36' rx='1.6' fill='%23CBB28A'/><rect x='48' y='14' width='3.2' height='36' rx='1.6' fill='%23C4623F'/><rect x='53' y='14' width='3.2' height='36' rx='1.6' fill='%238B2CFF'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Fragment+Mono:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // modalità decisa prima del primo paint: 3D completo oppure versione statica (reduced motion / niente WebGL)
+    (function () {
+      var d = document.documentElement, gl = false;
+      var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      try { var c = document.createElement('canvas'); gl = !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { gl = false; }
+      d.classList.add('js', gl && !rm ? 'is-gl' : 'is-static');
+    })();
+  </script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__bars"><i style="--c:#FF5A1F"></i><i style="--c:#C9A24A"></i><i style="--c:#D9B26F"></i><i style="--c:#E4FF1A"></i><i style="--c:#FF4D1A"></i><i style="--c:#C07A4A"></i><i style="--c:#33F0FF"></i><i style="--c:#CBB28A"></i><i style="--c:#C4623F"></i><i style="--c:#8B2CFF"></i></div>
+    <p class="loader__count"><span class="loader__num">00</span><span class="loader__tot">/10</span></p>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="shade" aria-hidden="true"><i class="shade__dim"></i></div>
+
+  <a class="skip" href="#indice">Vai all'indice dei dieci siti</a>
+
+  <header class="nav">
+    <a class="nav__logo" href="#apertura" aria-label="Immersive 10, torna all'inizio">
+      <span class="mark" aria-hidden="true"><i style="--c:#FF5A1F"></i><i style="--c:#C9A24A"></i><i style="--c:#D9B26F"></i><i style="--c:#E4FF1A"></i><i style="--c:#FF4D1A"></i><i style="--c:#C07A4A"></i><i style="--c:#33F0FF"></i><i style="--c:#CBB28A"></i><i style="--c:#C4623F"></i><i style="--c:#8B2CFF"></i></span><span class="nav__name">Immersive 10</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#mondi">Mondi</a><a href="#indice">Indice</a><a href="#metodo">Metodo</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. APERTURA: la corona dei dieci schermi vista da fuori -->
+    <section class="hero" id="apertura">
+      <div class="hero__still" aria-hidden="true"><img src="media/vertex-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/aurea-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/noir27-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/brutal-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/gravity-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/cacao72-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/abyss-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/chronos-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/forma-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"><img src="media/voltx-thumb.webp" alt="" width="720" height="900" loading="lazy" decoding="async"></div>
+      <div class="hero__ui">
+      <p class="hero__kicker mono">Collezione di concept · 10 brand immaginari</p>
+      <div class="hero__lead">
+        <p>Dieci brand inventati, dieci settori, dieci regie. Ogni sito è un piano sequenza che lo scroll porta avanti e, se torni su, indietro.</p>
+        <span class="hero__cue mono"><i aria-hidden="true"></i>Scorri per entrare</span>
+      </div>
+      </div>
+      <h1 class="hero__title">
+        <span class="hero__word">Immersive</span>
+        <span class="hero__num" aria-hidden="true"><span>1</span><span>0</span></span>
+        <span class="sr-only">10</span>
+      </h1>
+    </section>
+
+    <!-- 2. MANIFESTO: la camera scende dentro il cerchio -->
+    <section class="manifesto" id="manifesto">
+      <div class="manifesto__inner">
+        <p class="manifesto__label mono">Il principio</p>
+        <p class="manifesto__text">Costruzioni, case sul mare, profumo, smash burger, sneaker, cioccolato, yacht, orologi, design, moto elettriche. Dieci settori che non si somigliano, dieci identità inventate da zero. Un solo principio: lo scroll è la macchina da presa.</p>
+      </div>
+    </section>
+
+    <!-- 3. MONDI: la camera è al centro del cerchio, lo scroll lo fa ruotare -->
+    <section class="reel" id="mondi" aria-labelledby="mondi-title">
+      <div class="reel__pin">
+        <div class="reel__top mono">
+          <h2 id="mondi-title" class="reel__title">I dieci mondi</h2>
+          <p class="reel__count" aria-hidden="true"><span class="reel__idx">01</span> / 10</p>
+        </div>
+        <ol class="worlds">
+          <li class="world" data-slug="vertex" data-name="VERTEX" data-bg="#121417" data-fg="#E9E6DF" data-ac="#FF5A1F" style="--w-bg:#121417;--w-fg:#E9E6DF;--w-ac:#FF5A1F">
+            <figure class="world__still"><img src="media/vertex-frame.webp" alt="Torre a diagrid elicoidale in vetro e acciaio, accesa al crepuscolo sopra la città" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">01</span> Costruzioni</p>
+            <h3 class="world__name">VERTEX</h3>
+            <p class="world__concept"><em>Building the Impossible</em> dal terreno vuoto alla torre accesa</p>
+            <a class="btn btn--world world__go" href="https://vertex-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in VERTEX <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="aurea" data-name="AUREA" data-bg="#EFE6D8" data-fg="#1B1712" data-ac="#C9A24A" style="--w-bg:#EFE6D8;--w-fg:#1B1712;--w-ac:#C9A24A">
+            <figure class="world__still"><img src="media/aurea-frame.webp" alt="Terrazza in calcare chiaro con piscina a sfioro sul Mediterraneo al tramonto" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">02</span> Immobiliare di lusso</p>
+            <h3 class="world__name">AUREA</h3>
+            <p class="world__concept"><em>Beyond the Ordinary</em> la roccia diventa casa sul Mediterraneo</p>
+            <a class="btn btn--world world__go" href="https://aurea-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in AUREA <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="noir27" data-name="NOIR 27" data-bg="#050505" data-fg="#F3EDE4" data-ac="#D9B26F" style="--w-bg:#050505;--w-fg:#F3EDE4;--w-ac:#D9B26F">
+            <figure class="world__still"><img src="media/noir27-frame.webp" alt="Flacone sfaccettato in vetro fumé con tappo d'oro su una superficie nera riflettente" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">03</span> Profumeria</p>
+            <h3 class="world__name">NOIR 27</h3>
+            <p class="world__concept"><em>The Birth of a Scent</em> dentro una goccia nasce il flacone</p>
+            <a class="btn btn--world world__go" href="https://noir27-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in NOIR 27 <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="brutal" data-name="BRUTAL" data-bg="#0A0A0A" data-fg="#FFFFFF" data-ac="#E4FF1A" style="--w-bg:#0A0A0A;--w-fg:#FFFFFF;--w-ac:#E4FF1A">
+            <figure class="world__still"><img src="media/brutal-frame.webp" alt="Smash burger doppio con cheddar fuso, pickles e cipolla tra il fumo" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">04</span> Smash burger</p>
+            <h3 class="world__name">BRUTAL</h3>
+            <p class="world__concept"><em>Controlled Chaos</em> il burger esplode e si ricompone</p>
+            <a class="btn btn--world world__go" href="https://brutal-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in BRUTAL <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="gravity" data-name="GRAVITY" data-bg="#050A1F" data-fg="#EEF3FF" data-ac="#FF4D1A" style="--w-bg:#050A1F;--w-fg:#EEF3FF;--w-ac:#FF4D1A">
+            <figure class="world__still"><img src="media/gravity-frame.webp" alt="Sneaker bianca e cobalto che sfreccia lasciando una scia arancio infrarosso" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">05</span> Sneakers</p>
+            <h3 class="world__name">GRAVITY</h3>
+            <p class="world__concept"><em>Defy Physics</em> la sneaker si smonta a gravità zero</p>
+            <a class="btn btn--world world__go" href="https://gravity-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in GRAVITY <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="cacao72" data-name="CACAO 72" data-bg="#120A07" data-fg="#F2E6D6" data-ac="#C07A4A" style="--w-bg:#120A07;--w-fg:#F2E6D6;--w-ac:#C07A4A">
+            <figure class="world__still"><img src="media/cacao72-frame.webp" alt="Tavoletta fondente a rilievo esagonale avvolta in una lamina di rame" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">06</span> Cioccolato</p>
+            <h3 class="world__name">CACAO 72</h3>
+            <p class="world__concept"><em>The Dark Matter</em> dalla fava alla tavoletta</p>
+            <a class="btn btn--world world__go" href="https://cacao72-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in CACAO 72 <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="abyss" data-name="ABYSS" data-bg="#020B14" data-fg="#F2F6F8" data-ac="#33F0FF" style="--w-bg:#020B14;--w-fg:#F2F6F8;--w-ac:#33F0FF">
+            <figure class="world__still"><img src="media/abyss-frame.webp" alt="Yacht in titanio con linee di luce ciano che fende le onde in mare aperto" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">07</span> Nautica</p>
+            <h3 class="world__name">ABYSS</h3>
+            <p class="world__concept"><em>Born from the Ocean</em> lo yacht nasce dal fondale</p>
+            <a class="btn btn--world world__go" href="https://abyss-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in ABYSS <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="chronos" data-name="CHRONOS" data-bg="#000000" data-fg="#EFE9DE" data-ac="#CBB28A" style="--w-bg:#000000;--w-fg:#EFE9DE;--w-ac:#CBB28A">
+            <figure class="world__still"><img src="media/chronos-frame.webp" alt="Orologio scheletrato in oro champagne con cinturino nero, sospeso nel buio" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">08</span> Orologeria</p>
+            <h3 class="world__name">CHRONOS</h3>
+            <p class="world__concept"><em>Inside Time</em> dentro il meccanismo</p>
+            <a class="btn btn--world world__go" href="https://chronos-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in CHRONOS <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="forma" data-name="FORMA" data-bg="#F5F1EA" data-fg="#24201C" data-ac="#C4623F" style="--w-bg:#F5F1EA;--w-fg:#24201C;--w-ac:#C4623F">
+            <figure class="world__still"><img src="media/forma-frame.webp" alt="Interno caldo con poltrona in bouclé, tavolo in travertino e luce radente" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">09</span> Arredamento e design</p>
+            <h3 class="world__name">FORMA</h3>
+            <p class="world__concept"><em>Space Becomes Art</em> il vuoto diventa interno</p>
+            <a class="btn btn--world world__go" href="https://forma-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in FORMA <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="world" data-slug="voltx" data-name="VOLT X" data-bg="#0B0C10" data-fg="#F4F4F6" data-ac="#8B2CFF" style="--w-bg:#0B0C10;--w-fg:#F4F4F6;--w-ac:#8B2CFF">
+            <figure class="world__still"><img src="media/voltx-frame.webp" alt="Moto elettrica in carbonio con ruote senza mozzo illuminate di viola in un tunnel" width="1280" height="724" loading="lazy" decoding="async"></figure>
+            <p class="world__meta mono"><span class="world__n">10</span> Mobilità elettrica</p>
+            <h3 class="world__name">VOLT X</h3>
+            <p class="world__concept"><em>Engineered from Energy</em> la moto nasce da un impulso</p>
+            <a class="btn btn--world world__go" href="https://voltx-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Entra in VOLT X <span aria-hidden="true">↗</span></a>
+          </li>
+        </ol>
+        <div class="rail" role="group" aria-label="Vai a un mondo"><button class="rail__dot" type="button" data-go="0" style="--c:#FF5A1F" aria-label="Vai al mondo 01, VERTEX"><span>01</span></button><button class="rail__dot" type="button" data-go="1" style="--c:#C9A24A" aria-label="Vai al mondo 02, AUREA"><span>02</span></button><button class="rail__dot" type="button" data-go="2" style="--c:#D9B26F" aria-label="Vai al mondo 03, NOIR 27"><span>03</span></button><button class="rail__dot" type="button" data-go="3" style="--c:#E4FF1A" aria-label="Vai al mondo 04, BRUTAL"><span>04</span></button><button class="rail__dot" type="button" data-go="4" style="--c:#FF4D1A" aria-label="Vai al mondo 05, GRAVITY"><span>05</span></button><button class="rail__dot" type="button" data-go="5" style="--c:#C07A4A" aria-label="Vai al mondo 06, CACAO 72"><span>06</span></button><button class="rail__dot" type="button" data-go="6" style="--c:#33F0FF" aria-label="Vai al mondo 07, ABYSS"><span>07</span></button><button class="rail__dot" type="button" data-go="7" style="--c:#CBB28A" aria-label="Vai al mondo 08, CHRONOS"><span>08</span></button><button class="rail__dot" type="button" data-go="8" style="--c:#C4623F" aria-label="Vai al mondo 09, FORMA"><span>09</span></button><button class="rail__dot" type="button" data-go="9" style="--c:#8B2CFF" aria-label="Vai al mondo 10, VOLT X"><span>10</span></button></div>
+        <p class="reel__hint mono" aria-hidden="true">Scorri · il cerchio ruota sul mondo successivo</p>
+      </div>
+    </section>
+
+    <!-- 4. INDICE: griglia accessibile con i link diretti -->
+    <section class="index" id="indice" aria-labelledby="indice-title">
+      <header class="index__head">
+        <p class="mono index__label">Indice</p>
+        <h2 id="indice-title" class="index__title">Dieci siti, <em>dieci indirizzi.</em></h2>
+        <p class="index__intro">Ogni concept è una pagina autonoma pubblicata su Netlify e si apre in una nuova scheda. Passa sopra una copertina per vedere il master video.</p>
+      </header>
+      <ol class="cards">
+        <li class="card" style="--c:#FF5A1F">
+          <a class="card__link" href="https://vertex-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/vertex-thumb.webp" alt="Torre a diagrid elicoidale in vetro e acciaio, accesa al crepuscolo sopra la città" width="720" height="900" loading="lazy" decoding="async" data-video="media/vertex.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>01</span><span>Costruzioni</span></p>
+              <h3 class="card__name">VERTEX</h3>
+              <p class="card__concept"><em>Building the Impossible</em> — dal terreno vuoto alla torre accesa</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#C9A24A">
+          <a class="card__link" href="https://aurea-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/aurea-thumb.webp" alt="Terrazza in calcare chiaro con piscina a sfioro sul Mediterraneo al tramonto" width="720" height="900" loading="lazy" decoding="async" data-video="media/aurea.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>02</span><span>Immobiliare di lusso</span></p>
+              <h3 class="card__name">AUREA</h3>
+              <p class="card__concept"><em>Beyond the Ordinary</em> — la roccia diventa casa sul Mediterraneo</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#D9B26F">
+          <a class="card__link" href="https://noir27-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/noir27-thumb.webp" alt="Flacone sfaccettato in vetro fumé con tappo d'oro su una superficie nera riflettente" width="720" height="900" loading="lazy" decoding="async" data-video="media/noir27.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>03</span><span>Profumeria</span></p>
+              <h3 class="card__name">NOIR 27</h3>
+              <p class="card__concept"><em>The Birth of a Scent</em> — dentro una goccia nasce il flacone</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#E4FF1A">
+          <a class="card__link" href="https://brutal-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/brutal-thumb.webp" alt="Smash burger doppio con cheddar fuso, pickles e cipolla tra il fumo" width="720" height="900" loading="lazy" decoding="async" data-video="media/brutal.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>04</span><span>Smash burger</span></p>
+              <h3 class="card__name">BRUTAL</h3>
+              <p class="card__concept"><em>Controlled Chaos</em> — il burger esplode e si ricompone</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#FF4D1A">
+          <a class="card__link" href="https://gravity-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/gravity-thumb.webp" alt="Sneaker bianca e cobalto che sfreccia lasciando una scia arancio infrarosso" width="720" height="900" loading="lazy" decoding="async" data-video="media/gravity.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>05</span><span>Sneakers</span></p>
+              <h3 class="card__name">GRAVITY</h3>
+              <p class="card__concept"><em>Defy Physics</em> — la sneaker si smonta a gravità zero</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#C07A4A">
+          <a class="card__link" href="https://cacao72-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/cacao72-thumb.webp" alt="Tavoletta fondente a rilievo esagonale avvolta in una lamina di rame" width="720" height="900" loading="lazy" decoding="async" data-video="media/cacao72.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>06</span><span>Cioccolato</span></p>
+              <h3 class="card__name">CACAO 72</h3>
+              <p class="card__concept"><em>The Dark Matter</em> — dalla fava alla tavoletta</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#33F0FF">
+          <a class="card__link" href="https://abyss-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/abyss-thumb.webp" alt="Yacht in titanio con linee di luce ciano che fende le onde in mare aperto" width="720" height="900" loading="lazy" decoding="async" data-video="media/abyss.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>07</span><span>Nautica</span></p>
+              <h3 class="card__name">ABYSS</h3>
+              <p class="card__concept"><em>Born from the Ocean</em> — lo yacht nasce dal fondale</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#CBB28A">
+          <a class="card__link" href="https://chronos-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/chronos-thumb.webp" alt="Orologio scheletrato in oro champagne con cinturino nero, sospeso nel buio" width="720" height="900" loading="lazy" decoding="async" data-video="media/chronos.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>08</span><span>Orologeria</span></p>
+              <h3 class="card__name">CHRONOS</h3>
+              <p class="card__concept"><em>Inside Time</em> — dentro il meccanismo</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#C4623F">
+          <a class="card__link" href="https://forma-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/forma-thumb.webp" alt="Interno caldo con poltrona in bouclé, tavolo in travertino e luce radente" width="720" height="900" loading="lazy" decoding="async" data-video="media/forma.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>09</span><span>Arredamento e design</span></p>
+              <h3 class="card__name">FORMA</h3>
+              <p class="card__concept"><em>Space Becomes Art</em> — il vuoto diventa interno</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+        <li class="card" style="--c:#8B2CFF">
+          <a class="card__link" href="https://voltx-immersive-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Apri ↗">
+            <div class="card__media"><img src="media/voltx-thumb.webp" alt="Moto elettrica in carbonio con ruote senza mozzo illuminate di viola in un tunnel" width="720" height="900" loading="lazy" decoding="async" data-video="media/voltx.mp4"></div>
+            <div class="card__body">
+              <p class="card__meta mono"><span>10</span><span>Mobilità elettrica</span></p>
+              <h3 class="card__name">VOLT X</h3>
+              <p class="card__concept"><em>Engineered from Energy</em> — la moto nasce da un impulso</p>
+              <p class="card__url mono">Apri il sito <span aria-hidden="true">↗</span></p>
+            </div>
+          </a>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 5. METODO: lo scroll comanda un master video vero, avanti e indietro -->
+    <section class="method" id="metodo" aria-labelledby="metodo-title">
+      <div class="method__pin">
+        <figure class="monitor">
+          <div class="monitor__screen">
+            <video class="monitor__video" src="media/method-scrub.mp4" poster="media/method-scrub-poster.webp" muted playsinline preload="none" aria-label="Master video di VERTEX: dal terreno vuoto alla torre completa, 12 secondi in un'unica ripresa"></video>
+            <div class="monitor__hud mono" aria-hidden="true">
+              <span class="monitor__rec"><i></i>VERTEX<span class="monitor__sub"> · master</span></span>
+              <span class="monitor__tc">00:00.0 / 00:12.2</span>
+            </div>
+            <p class="monitor__dir mono" aria-hidden="true"><span class="monitor__arrow">▶</span> <span class="monitor__dirtxt">avanti</span></p>
+          </div>
+          <div class="monitor__bar" aria-hidden="true"><i></i></div>
+          <figcaption class="monitor__cap mono">Scorri giù: il video va avanti. Torna su: va indietro.</figcaption>
+        </figure>
+        <div class="method__copy">
+          <p class="mono method__label">Metodo</p>
+          <h2 id="metodo-title" class="method__title">Come nasce <em>un mondo.</em></h2>
+          <ol class="steps">
+            <li class="step"><span class="step__n mono">01</span><div><h3>Un brand inventato da zero</h3><p>Nome, prodotto, palette, tipografia e tono sono di fantasia. Nessun cliente reale, nessun premio, nessun dato commerciale.</p></div></li>
+            <li class="step"><span class="step__n mono">02</span><div><h3>Il primo e l'ultimo fotogramma</h3><p>Con GPT Image 2.6 Flare su Higgsfield si disegnano l'inizio e la fine della stessa ripresa, più qualche dettaglio per tenere coerenti materiali e luce.</p>
+              <div class="step__keys"><img src="media/method-key-start.webp" alt="Fotogramma iniziale di VERTEX: terreno vuoto all'alba davanti alle montagne" width="960" height="543" loading="lazy" decoding="async"><img src="media/method-key-end.webp" alt="Fotogramma finale di VERTEX: la torre completa e accesa, circondata dalla città" width="960" height="543" loading="lazy" decoding="async"></div></div></li>
+            <li class="step"><span class="step__n mono">03</span><div><h3>Un master video, una sola ripresa</h3><p>MAGI-2 genera 12 secondi tra quei due fotogrammi: un piano sequenza senza tagli né dissolvenze. Ogni render si controlla fotogramma per fotogramma; due sono stati scartati e rifatti.</p></div></li>
+            <li class="step"><span class="step__n mono">04</span><div><h3>Lo scroll comanda il video</h3><p>Il master è ricodificato con un fotogramma chiave per ogni frame: lo scroll lo porta avanti e, tornando su, indietro, senza scatti. È quello che succede nello schermo qui accanto.</p></div></li>
+            <li class="step"><span class="step__n mono">05</span><div><h3>Three.js, GSAP, Lenis</h3><p>Scene WebGL, sezioni bloccate, reveal tipografici e scroll morbido, in HTML, CSS e JavaScript statici: ogni sito è una cartella autonoma su Netlify.</p></div></li>
+            <li class="step"><span class="step__n mono">06</span><div><h3>Anche sul telefono, anche da fermi</h3><p>Video verticale dedicato, meno particelle e pixel sul telefono. Con «riduci movimento» niente scroll morbido e immagini ferme; senza WebGL la pagina resta leggibile.</p></div></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINALE -->
+    <section class="finale" id="finale" aria-labelledby="finale-title">
+      <div class="finale__spectrum" aria-hidden="true"><i style="--c:#FF5A1F"></i><i style="--c:#C9A24A"></i><i style="--c:#D9B26F"></i><i style="--c:#E4FF1A"></i><i style="--c:#FF4D1A"></i><i style="--c:#C07A4A"></i><i style="--c:#33F0FF"></i><i style="--c:#CBB28A"></i><i style="--c:#C4623F"></i><i style="--c:#8B2CFF"></i></div>
+      <p class="mono finale__label">Fine della bobina</p>
+      <h2 id="finale-title" class="finale__title">Scegli un mondo. <em>Poi scorri.</em></h2>
+      <ul class="finale__list">
+        <li><a href="https://vertex-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/vertex-thumb.webp" style="--c:#FF5A1F"><span class="mono">01</span>VERTEX</a></li>
+        <li><a href="https://aurea-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/aurea-thumb.webp" style="--c:#C9A24A"><span class="mono">02</span>AUREA</a></li>
+        <li><a href="https://noir27-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/noir27-thumb.webp" style="--c:#D9B26F"><span class="mono">03</span>NOIR 27</a></li>
+        <li><a href="https://brutal-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/brutal-thumb.webp" style="--c:#E4FF1A"><span class="mono">04</span>BRUTAL</a></li>
+        <li><a href="https://gravity-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/gravity-thumb.webp" style="--c:#FF4D1A"><span class="mono">05</span>GRAVITY</a></li>
+        <li><a href="https://cacao72-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/cacao72-thumb.webp" style="--c:#C07A4A"><span class="mono">06</span>CACAO 72</a></li>
+        <li><a href="https://abyss-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/abyss-thumb.webp" style="--c:#33F0FF"><span class="mono">07</span>ABYSS</a></li>
+        <li><a href="https://chronos-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/chronos-thumb.webp" style="--c:#CBB28A"><span class="mono">08</span>CHRONOS</a></li>
+        <li><a href="https://forma-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/forma-thumb.webp" style="--c:#C4623F"><span class="mono">09</span>FORMA</a></li>
+        <li><a href="https://voltx-immersive-concept.netlify.app" target="_blank" rel="noopener" data-thumb="media/voltx-thumb.webp" style="--c:#8B2CFF"><span class="mono">10</span>VOLT X</a></li>
+      </ul>
+      <div class="finale__ctas">
+        <a class="btn btn--solid" id="random-world" href="https://vertex-immersive-concept.netlify.app" target="_blank" rel="noopener" data-magnet data-cursor="Apri ↗">Un mondo a caso <span aria-hidden="true">↗</span></a>
+        <button class="btn btn--ghost" type="button" data-dialog-open data-magnet>Un mondo per il tuo brand?</button>
+      </div>
+      <img class="finale__float" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" aria-hidden="true" width="240" height="300">
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    <p><strong>Immersive 10</strong> · Concept dimostrativi. Tutti i brand sono immaginari: nomi, prodotti e dati sono di fantasia. Immagini generate con GPT Image 2.6 Flare e video con MAGI-2 su Higgsfield.</p>
+  </footer>
+
+  <dialog class="dlg" id="dlg" aria-labelledby="dlg-title">
+    <p class="mono dlg__label">Nota</p>
+    <h2 id="dlg-title" class="dlg__title">Un concept, non un listino.</h2>
+    <p>Immersive 10 è una collezione dimostrativa: i dieci brand sono immaginari, e così i loro nomi, prodotti e dati. Serve a far vedere cosa può fare oggi un sito: video generati e guidati dallo scroll, scene 3D, una regia su misura per ogni settore.</p>
+    <p>Per un'esperienza così con un brand vero, parlane con chi ti ha mostrato questa demo.</p>
+    <button class="btn btn--solid" type="button" data-dialog-close>Torna ai mondi</button>
+  </dialog>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+</body>
+</html>
