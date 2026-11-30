@@ -589,7 +589,7 @@ function buildScene(shape, tex) {
   const shot = sampleShot(kfs, 0, {});
   const FIN = portrait
     ? { tx: 0, ty: 0, tz: 0, r: 49, th: 0, ph: 86, ox: 0, oy: 0.29, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 }
-    : { tx: 0, ty: 0, tz: 0, r: 34, th: 0, ph: 86, ox: 0.16, oy: 0.2, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 };
+    : { tx: 0, ty: 0, tz: 0, r: 36, th: 0, ph: 86, ox: 0.2, oy: 0.26, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 };
   const mech = scrollProgress('#meccanismo', { start: 'top top', end: 'bottom bottom', scrub: 0.9 });
   const fin = scrollProgress('#finale', { start: 'top bottom', end: 'bottom bottom', scrub: 0.9 });
   const hold = { v: 0, down: false, dir: 1, active: false };
