@@ -240,8 +240,8 @@ Ogni sito ha un **loading proprio** che racconta il concept con il linguaggio de
 ### 10.5 Non verificato
 - Reduced-motion con screenshot su tutti i siti (verificato su alcuni e per lettura del codice sugli altri); dispositivi fisici; Safari e Firefox (alcuni loading usano `@property`, `offset-path` o `max()` in `calc()`, che il resto del sito non richiede); lettori di schermo reali.
 
-### 10.6 BrasCafè: hero e finale rifatti come piani sequenza (30/11/2026)
-Su richiesta del committente il film «filiera» di BrasCafè (clip MAGI-2 concatenate, con dissolvenze) e la sequenza «espresso» (tazzina sovrapposta a un'altra) sono stati sostituiti da **due piani sequenza MiniMax H3 da 8 s**, senza stacchi (ffmpeg `scene > 0,3`: 0 stacchi su tutte le 8 clip generate), desktop 16:9 e mobile 9:16 nativi. L'hero parte dall'alba sulla piantagione, entra nel ramo e arriva alle ciliegie con la rugiada; il finale versa l'espresso in una sola tazzina che non cambia mai e arriva in push-in al marchio. I beat dell'hero passano da 6 a 3. Costo 128 crediti. Dettagli e job id in `apps/brascafe/docs/STORYBOARD.md`. Il test locale passa (CLS 0,001).
+### 10.6 BrasCafè: hero e finale sostituiti (30/11/2026)
+Su richiesta del committente il film «filiera» di BrasCafè (clip MAGI-2 concatenate con dissolvenze) è stato sostituito da **un unico video MAGI-2 da 10 s** scelto dal committente (piantagione → ciliegia → chicco → tostatura → macinatura → espresso). Esiste solo in 16:9: su mobile è un ritaglio centrale 9:16. La sequenza «espresso» del finale (tazzina sovrapposta) è un piano sequenza MiniMax H3 da 8 s. Un primo hero MiniMax H3 è stato pubblicato e poi sostituito; le 8 clip generate sono costate 128 crediti, oltre il budget dato dal committente. Le cartelle dei fotogrammi hanno nomi nuovi (`hero-magi`, `tazzina-h3`) perché `/seq/*` ha cache di 7 giorni. Dettagli in `apps/brascafe/docs/STORYBOARD.md`.
 
 ## 9. Riproduzione
 

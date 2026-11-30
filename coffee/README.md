@@ -54,7 +54,7 @@ Ogni sito ha la propria regia: palette, tipografia (nessuna coppia di font ripet
 
 I prompt, i job id e i crediti di ogni sito sono in `apps/<slug>/docs/STORYBOARD.md`.
 
-> **BrasCafè** fa eccezione: hero e finale sono due piani sequenza da 8 s generati con MiniMax H3 (non clip concatenate), partendo dai keyframe approvati.
+> **BrasCafè** fa eccezione: l'hero è un unico video MAGI-2 da 10 s scelto dal committente (non clip concatenate) e il finale è un piano sequenza MiniMax H3 da 8 s.
 
 ## Comandi
 

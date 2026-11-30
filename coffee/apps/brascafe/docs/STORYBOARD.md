@@ -1,33 +1,20 @@
 # BrasCafè — Storyboard, prompt e produzione (Higgsfield)
 
-> ## Revisione del 30/11/2026 — due piani sequenza MiniMax H3 (sostituisce il montaggio MAGI-2)
-> Su richiesta del committente il film «filiera» (6 clip concatenate, con dissolvenze tra tostatura e tazzina) e la sequenza
-> «espresso» (tazzina «fantasma» sovrapposta) sono stati **sostituiti da due piani sequenza veri**, senza stacchi,
-> generati con **MiniMax H3** (`minimax_h3`, 8 s, 2K, muto, 24 fps, 2560×1440 e 1440×2560; ffmpeg `scene > 0,3`: 0 stacchi).
-> Ogni piano parte dal keyframe già approvato (`start_image`/riferimento) e contiene una sola traiettoria di camera.
+> ## Revisione del 30/11/2026 — hero: video MAGI-2 da 10 s scelto dal committente; finale: piano sequenza MiniMax H3
+> **Hero «filiera».** Il montaggio di clip concatenate è sostituito da **un unico video MAGI-2 da 10 s** (job `e6fe823f-a4f8-43b0-bac9-daa927664deb`, 1080p 16:9, muto, 25 fps)
+> prodotto dal committente su Higgsfield: piantagione → ciliegia → chicco verde → tostatura → macinatura → espresso. Sorgente: `raw/coffee/brascafe/h3/magi-user-10s.mp4`.
+> - Desktop: 150 fotogrammi WebP 1280×720 a 15 fps (4,0 MB) in `public/seq/hero-magi/desktop/`.
+> - Mobile: **ritaglio centrale 9:16** dello stesso video (720×1278, 3,2 MB), perché esiste solo la versione orizzontale.
+> - Beat tornati a 6 (testi in `lib/content.ts`), tempi riallineati ai 10 s; pin più lungo (620 % desktop, 520 % mobile); la «luce che si scalda» accompagna la tostatura.
+> - Anteprima portfolio: `preview.mp4` = 8 s dal video (×1,25); copertina = chicco verde dentro la ciliegia aperta + logo.
 >
-> | Piano | Partenza | Percorso (8 s) | Beat del sito |
-> |---|---|---|---|
-> | **Hero «filiera»** | K0 alba (`k0-d.png` / `k0-m.png`, media `09a28594-…` / `90a8104d-…`) | la camera scivola sulla piantagione nella nebbia, attraversa due foglie lucide e entra nel ramo; il fuoco passa dal paesaggio alle ciliegie con la rugiada, sole in bokeh | 01 Alba sulla piantagione · 02 Dentro la pianta · 03 La ciliegia → «seme» + marchio |
-> | **Finale «espresso»** | K4 tazzina (`k4-d.png` / `k4-m.png`, media `3825d05f-…` / `c43471b6-…`) | gruppo erogatore che versa nella tazzina ufficiale, la crema sale e si assesta, le ultime gocce, vapore; push-in lento fino al marchio «Bras cafè» | sezione contatti (scroll della sezione) |
+> **Finale «espresso».** La sequenza con tazzina sovrapposta è sostituita da un piano sequenza **MiniMax H3** da 8 s, partito dal keyframe K4 (media `3825d05f-…` / `c43471b6-…`),
+> job scelti `f7061773-78bb-4591-bd2f-6de5cb22d7ac` (16:9) e `a776bc82-032e-49ee-8580-5b390dae2525` (9:16); 120 fotogrammi a 15 fps in `public/seq/tazzina-h3/`.
 >
-> Job id scelti (2 varianti per piano, scelta sul contact sheet): hero desktop `e09982e0-7c9b-47fd-ac3f-917c2227b08b`,
-> hero mobile `ad5e6168-d814-4867-8b46-4d6edfc7b178`, tazzina desktop `f7061773-78bb-4591-bd2f-6de5cb22d7ac`, tazzina mobile
-> `a776bc82-032e-49ee-8580-5b390dae2525` (scartate: `dc10e183…`, `63cc3562…`, `77a98b14…`, `2be2ac2f…`).
-> Costo: 8 clip × 16 crediti = **128 crediti** (stima Higgsfield). Sorgenti: `raw/coffee/brascafe/h3/`.
-> Cartelle: `public/seq/hero-h3/` e `public/seq/tazzina-h3/` (nomi nuovi di proposito: `/seq/*` ha cache di 7 giorni e con i vecchi nomi i visitatori già passati vedevano i fotogrammi vecchi).
-> Fotogrammi: `make-seq.sh` a 15 fps (120 fotogrammi) — hero 1280×720 8,5 MB / 720×1280 7,6 MB; espresso 4,3 / 4,5 MB.
-> Cambi sul sito: 3 beat invece di 6 (testi in `lib/content.ts`), rimossa la «luce che si scalda» (il grading è già nel piano),
-> anteprima portfolio `preview.mp4` = 8 s dal nuovo hero, copertina = macro delle ciliegie dal nuovo piano + logo.
-> **Cosa non c'è più nel film**: chicco aperto, tostatura e tazzina nell'hero (restano come capitoli e still nel resto della pagina;
-> la tazzina è nel finale). Le sezioni qui sotto (§1 e seguenti) descrivono il metodo precedente, mantenute come storico.
-
-Strumenti: **GPT Image 2.6 Flare** (`gpt_image_2_6_flare`, quality high, 2k) per keyframe e still; **MAGI-2** (`magi_2`,
-1080p, 4 s, `generate_audio: false`, `start_image` + `end_image`) per le clip. Riferimento ufficiale caricato:
-`Tazzina-brascafe.jpg` (media `b7797dd7-ee18-44a5-ae83-e9b9ff80e2c4`, tazzina ufficiale BrasCafè) usato come
-`image_references` per il keyframe dell'espresso — logo verificato a ingrandimento (fedele: «Bras | cafè», banda tricolore).
-`new_brascafe_grani_espresso_bar.jpg` (media `223a8178-…`) caricato ma non usato (il beat finale è la tazzina, non la busta;
-i packshot ufficiali entrano in **compositing** nel catalogo).
+> **Storico di questa revisione.** Un primo hero MiniMax H3 (job `e09982e0…` desktop, `ad5e6168…` mobile; piantagione → ramo → ciliegie) è stato pubblicato e poi sostituito dal video MAGI-2 sopra.
+> In tutto sono state generate 8 clip MiniMax H3 (128 crediti, oltre il budget indicato dal committente per un solo video). Le cartelle hanno nomi nuovi di proposito:
+> `/seq/*` ha cache di 7 giorni e con i vecchi nomi i visitatori già passati vedevano i fotogrammi precedenti.
+> Le sezioni qui sotto (§1 e seguenti) descrivono il metodo originale, mantenute come storico.
 
 ## 1. Sequenza principale «filiera» — 6 beat (storyboard del committente)
 

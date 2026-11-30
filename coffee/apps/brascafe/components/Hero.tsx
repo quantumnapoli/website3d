@@ -5,8 +5,8 @@ import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion }
 import { onReveal } from '@lab/kit/preloader';
 import { BEATS, url } from '@/lib/content';
 
-const SEQ = '/seq/hero-h3';
-// il piano sequenza (8 s: piantagione → ramo → ciliegie) finisce all'88% del pin; poi resta fermo mentre entra il marchio
+const SEQ = '/seq/hero-magi';
+// il fotogramma finale (espresso) viene raggiunto all'88% del pin; poi resta fermo mentre entra il marchio
 const SEQ_END = 0.88;
 
 export default function Hero() {
@@ -46,16 +46,22 @@ export default function Hero() {
         // intro: titolo e sottotitolo si dissolvono come nebbia
         tl.to(q('.hero-intro'), { autoAlpha: 0, y: -60, filter: 'blur(6px)', duration: 0.055, ease: 'power2.in' }, 0.012);
         tl.to(q('.scroll-cue'), { autoAlpha: 0, duration: 0.03 }, 0.02);
+        // ogni beat ha bisogno di almeno 0,07 di timeline tra l'ingresso e quello successivo (dentro, tenuta, fuori)
+        const ats: number[] = [];
+        beats.forEach((_, i) => { ats[i] = Math.max(i === 0 ? 0.075 : BEATS[i].at * SEQ_END, i === 0 ? 0 : ats[i - 1] + 0.07); });
         beats.forEach((b, i) => {
-          const at = i === 0 ? 0.075 : BEATS[i].at * SEQ_END;
-          const next = (i < BEATS.length - 1 ? BEATS[i + 1].at * SEQ_END : 0.93);
-          tl.fromTo(b, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.035, ease: 'power2.out' }, at);
-          tl.fromTo(b.querySelector('.beat-note'), { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: 0.03 }, at + 0.012);
-          if (i < BEATS.length - 1) tl.to(b, { autoAlpha: 0, y: -30, duration: 0.03, ease: 'power2.in' }, next - 0.03);
+          const at = ats[i];
+          const next = i < BEATS.length - 1 ? ats[i + 1] : 0.93;
+          tl.fromTo(b, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.03, ease: 'power2.out' }, at);
+          tl.fromTo(b.querySelector('.beat-note'), { autoAlpha: 0, x: -18 }, { autoAlpha: 1, x: 0, duration: 0.025 }, at + 0.01);
+          if (i < BEATS.length - 1) tl.to(b, { autoAlpha: 0, y: -30, duration: 0.025, ease: 'power2.in' }, next - 0.03);
           else tl.to(b, { autoAlpha: 0, y: -20, duration: 0.03 }, next - 0.02);
         });
         // anello del beat
         tl.fromTo(q('.beat-meter i'), { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: SEQ_END }, 0);
+        // calore: la luce passa dall'alba al fuoco della tostatura
+        tl.fromTo(q('.hero-grade'), { opacity: 0.0 }, { opacity: 1, duration: 0.12 }, 0.34 * SEQ_END);
+        tl.to(q('.hero-grade'), { opacity: 0.0, duration: 0.12 }, 0.52 * SEQ_END);
         // finale: il fotogramma si raccoglie in un seme, entra il marchio
         tl.to(q('.hero-frame'), { clipPath: small ? 'inset(11% 8% 42% 8% round 48% 48% 48% 48% / 40% 40% 40% 40%)' : 'inset(11% 50% 11% 9% round 50% 50% 50% 50% / 46% 46% 46% 46%)', duration: 0.09, ease: 'power2.inOut' }, 0.9);
         tl.fromTo(q('.hero-sign'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.93);
@@ -64,7 +70,7 @@ export default function Hero() {
         const st = ScrollTrigger.create({
           trigger: el,
           start: 'top top',
-          end: small ? '+=380%' : '+=460%',
+          end: small ? '+=520%' : '+=620%',
           pin: true,
           scrub: 0.4,
           animation: tl,
@@ -146,7 +152,7 @@ export default function Hero() {
           base={SEQ}
           fit="cover"
           focus={[0.5, 0.5]}
-          label="Piano sequenza CGI: alba su una piantagione di caffè, la camera entra tra le foglie di un ramo e arriva alle ciliegie mature"
+          label="Sequenza CGI: alba su una piantagione di caffè, una pianta, la ciliegia, il chicco, la tostatura, l’espresso"
           onReady={() => poster.current?.setAttribute('data-hidden', 'true')}
         />}
         <picture ref={poster} className="hero-poster">
@@ -154,6 +160,7 @@ export default function Hero() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${SEQ}/desktop/poster.webp`} alt="" width={1280} height={720} fetchPriority="high" decoding="async" data-sequence-poster="" />
         </picture>
+        <div className="hero-grade" aria-hidden="true" />
         <div className="hero-vignette" aria-hidden="true" />
       </div>
 
@@ -172,10 +179,10 @@ export default function Hero() {
         </p>
       </div>
 
-      <ol className="beats" aria-label="Le tre tappe della sequenza">
+      <ol className="beats" aria-label="Le sei tappe della sequenza">
         {BEATS.map((b) => (
           <li key={b.n} className="beat">
-            <p className="beat-n">{b.n} <span>/ 0{BEATS.length}</span></p>
+            <p className="beat-n">{b.n} <span>/ 06</span></p>
             <h2 className="beat-title">{b.title}</h2>
             <p className="beat-body">{b.body}</p>
             <p className="beat-note">{b.note}</p>

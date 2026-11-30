@@ -14,8 +14,11 @@ export const STAGES = [
 /** 6 beat della sequenza CGI (storyboard del committente) — p = inizio nel progresso dello scroll */
 export const BEATS = [
   { n: '01', at: 0.0, title: 'Alba sulla piantagione', note: 'Coffea — arbusto sempreverde delle fasce tropicali', body: 'Ogni caffè comincia lontano: su colline tropicali, tra filari di arbusti dalle foglie lucide.' },
-  { n: '02', at: 0.3, title: 'Dentro la pianta', note: 'foglie opposte, coriacee · frutti in grappoli lungo i rami', body: 'La camera entra tra le foglie: sui rami maturano in grappoli le drupe, prima verdi, poi rosso ciliegia.' },
-  { n: '03', at: 0.64, title: 'La ciliegia', note: 'drupa · buccia, polpa zuccherina, mucillagine', body: 'Sotto la buccia rossa, una polpa dolce protegge due semi: ciò che diventerà caffè.' },
+  { n: '02', at: 0.11, title: 'La pianta', note: 'foglie opposte, coriacee · frutti in grappoli lungo i rami', body: 'Sui rami maturano in grappoli le drupe: prima verdi, poi rosso ciliegia.' },
+  { n: '03', at: 0.2, title: 'La ciliegia', note: 'drupa · buccia, polpa zuccherina, mucillagine', body: 'Sotto la buccia rossa, una polpa dolce protegge ciò che diventerà caffè.' },
+  { n: '04', at: 0.3, title: 'Il chicco', note: 'di norma due semi per frutto · avvolti nel pergamino', body: 'Due semi affiancati, ancora chiari e senza profumo: il chicco verde.' },
+  { n: '05', at: 0.41, title: 'La tostatura', note: 'dal verde al bruno · l’aroma nasce dal calore', body: 'Il calore trasforma il seme: perde acqua, scurisce, sviluppa gli aromi.' },
+  { n: '06', at: 0.7, title: 'La tazzina', note: '7,5 g di caffè per ogni espresso — dato BrasCafè', body: 'A Napoli, l’ultimo passo: un espresso. È qui che entra in scena BrasCafè.' },
 ] as const;
 
 /** Capitolo a doppio binario: filiera generale (sinistra) vs pratiche documentate BrasCafè (destra) */
