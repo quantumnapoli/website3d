@@ -4,7 +4,8 @@ import {
 } from './_shared/engine/core.js';
 
 const registry = await fetch('sites.json').then((r) => r.json()).catch(() => ({ sites: [] }));
-const sites = registry.sites || [];
+// Il Food Experience Lab mostra solo la collezione food: i brand immaginari di Immersive-10 hanno una collezione a parte.
+const sites = (registry.sites || []).filter((s) => s.collection !== 'immersive-10');
 document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = sites.length || 11; });
 const isLive = (s) => s.status === 'live' && !!s.url;
 document.querySelectorAll('[data-live]').forEach((el) => { el.textContent = sites.filter(isLive).length; });

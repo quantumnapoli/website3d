@@ -1,0 +1,103 @@
+# FORMA — Space Becomes Art
+
+> Valgono sempre anche `docs/PROMPT-BASE.md` (livello di qualità), `docs/BRIEF.md` (regole operative) e
+> `docs/IMMERSIVE-10.md` (prompt completo della collezione e differenze: brand immaginari, CTA a `<dialog>`).
+
+## Prompt del progetto
+
+Categoria 9 del prompt "Immersive Web Experiences — Creative Studio" (testo completo in `docs/IMMERSIVE-10.md`):
+
+> 9. FORMA — Arredamento e design
+>
+> Concept: Space Becomes Art
+>
+> Uno spazio architettonico completamente vuoto, bianco e infinito.
+>
+> Dal pavimento emergono forme geometriche che si trasformano in materiali naturali: marmo, legno, tessuti, metallo e vetro.
+>
+> Gli elementi si modellano nello spazio dando vita a poltrone, tavoli, lampade e complementi di design.
+>
+> L'ambiente si costruisce intorno alla telecamera fino a diventare un interno architettonico straordinario, caldo e sofisticato.
+
+## Dati del progetto
+
+- **Brand**: FORMA — brand immaginario di arredamento e design d'interni. **Brand immaginario**: nomi, prodotti e dati sono di fantasia.
+- **Settore** (`sector` in `sites.json`): `design`
+- **Sito ufficiale**: nessuno (brand immaginario).
+- **Pubblico / obiettivo**: Architetti, interior designer, privati: materia, calore, eleganza.
+- **Materiali**: generati con Higgsfield in `sites/forma/media/` (`key-start`, `key-end`, `detail-1`, `detail-2`, `hero.mp4`,
+  `hero-mobile.mp4`), originali in `raw/keyframes/`, `raw/details/`, `raw/videos/` (non versionati).
+- **Informazioni verificate**: non applicabile. Vietato inventare clienti reali, certificazioni, premi o risultati commerciali.
+
+## Concept
+
+- **Idea portante**: Lo spazio diventa arte: un vuoto bianco infinito si riempie di forme che diventano materia e poi arredi, fino a un interno caldo.
+- **Prodotto eroe**: Poltrona in bouclé caramello e rovere, tavolo monolite in travertino, lampada in bronzo con globo di vetro, nicchia in terracotta.
+- **Processo raccontato dallo scroll**: Spazio bianco → forme geometriche → materiali (marmo, legno, tessuto, metallo, vetro) → arredi → interno completo.
+- **Particelle**: Pulviscolo nella luce del pomeriggio (pochissimo, il sito è chiaro).
+- **Morphing / trasformazione**: Primitive bianche Three.js (cubo, cilindro, sfera) che si trasformano in silhouette di arredi e cambiano materiale (texture canvas procedurali: venature, venatura del legno, bouclé, bronzo).
+- **Palette e font**: warm white `#F5F1EA` · travertine `#D9CBB4` · oak `#A8794B` · caramel `#B97A4A` · terracotta `#C4623F` · ink `#24201C`. Font: **Familjen Grotesk** + **Newsreader** (italic). Unico sito chiaro della collezione.
+- **Linguaggio visivo**: Galleria d'arte: griglia architettonica, molto bianco, immagini in maschere ad arco, campioni di materiale circolari.
+- **Navigazione**: Barra sottile in alto con 5 pallini-materiale che indicano la sezione; CTA "Prenota una consulenza".
+- **Scena Three.js**: Stanza bianca con primitive che si trasformano; configuratore interattivo: si sceglie il materiale della poltrona e del tavolo (click/tap) e la scena cambia in tempo reale con camera in dolly.
+- **Effetti GSAP dal catalogo** (`docs/gsap/README.md`): 001 card_stack (collezione), 043 fan_card_scroll (materiali), 005 staggered_word_reveal.
+- **Call to action**: Sì: "Prenota una consulenza in showroom" (nav e finale), "Esplora la collezione" a metà. `<dialog>` concept.
+
+## Video
+
+- **Generatore**: Higgsfield, modello **MAGI-2** (`magi_2`), 12 s, 1080p, `generate_audio: false`, 30 crediti.
+- **Keyframe**: `gpt_image_2_6_flare` high 2K 16:9 (2,25 crediti l'uno). Prima il frame finale (design del prodotto),
+  poi il frame iniziale generato con il finale come `image_references`, per coerenza di prodotto, set e luce.
+- **Job Higgsfield**: start `53f8ed92` · end `631a684e` · video `3348704e`.
+- **Piano sequenza**: un'unica ripresa continua da 12 s che copre 0-2 / 2-5 / 5-9 / 9-12 s del prompt, nessun montaggio.
+- **Nessun testo nei frame**.
+
+Master video prompt (inglese, inviato a MAGI-2 con start frame + end frame):
+
+```text
+Single continuous shot, one uninterrupted 12-second take. No cuts, no transitions, no dissolves, no crossfades, no fades, no scene changes. Photorealistic architectural interior CGI, high-end editorial quality, global illumination, soft volumetric daylight. The camera performs one slow constant dolly forward with a gentle crane down, always facing the same tall arched opening. 0-2s: an infinite pure white architectural space, seamless white walls and floor, soft daylight through the arch; three white geometric primitives (cube, cylinder, sphere) rest on the floor; silence. 2-5s: more white geometric forms rise smoothly out of the white floor; their surfaces physically transform into natural materials: veins of travertine marble spread across a cylinder, oak grain grows across slabs, caramel boucle fabric swells over a block, brushed bronze and smoked glass condense on thin shapes. 5-9s: the materials sculpt themselves in space into design furniture: a sculptural lounge chair in caramel boucle with an oak frame, a low monolithic travertine table, a slim bronze floor lamp with a glass globe, a smoked glass vase; a sand-colored wool rug unrolls on an oak floor that spreads across the room; a warm terracotta niche carves itself into the wall. 9-12s: the space completes around the camera into a warm, sophisticated architectural interior with curved warm-white plaster walls, afternoon sunlight beams and an olive branch in the vase. Calm, refined pace, smooth continuous motion, realistic materials, consistent geometry, no flickering, no random objects. No text, no letters, no logos, no watermark, no people.
+```
+
+| clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
+|---|---|---|---|---|---|---|
+| hero | sequenza completa del concept | vedi sopra | 12,24 s | 30 | OK, nessun taglio né dissolvenza | `media/hero.mp4` (16:9, all-intra 1280 px, 24 fps), `media/hero-mobile.mp4` (ritaglio centrale 3:4, 720×960, all-intra) |
+
+- **Integrazione**: scrub di `currentTime` (video all-intra: ogni fotogramma è un keyframe, seek istantaneo in avanti e indietro).
+  Su mobile verticale si usa `hero-mobile.mp4`. `prefers-reduced-motion`: niente scrub, si mostra `hero-end.jpg` con il testo.
+- **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
+
+## Storyboard
+
+| # | Scena | Scroll | 3D / video | Tipografia | Transizione |
+|---|---|---|---|---|---|
+| 1 | Hero | 0-500vh pin | video scrub (12 s) | SPACE BECOMES ART, nomi dei materiali che compaiono | arco che si apre |
+| 2 | Vuoto | 150vh | — | staggered reveal | — |
+| 3 | Materia | 350vh pin | Three.js primitive → arredi | Marmo · Legno · Tessuto · Metallo · Vetro | colore pieno per materiale |
+| 4 | Collezione | card stack | `detail-1`, key-end | 4 pezzi di fantasia | — |
+| 5 | Configuratore | normale | 3D interattivo | campioni | — |
+| 6 | Finale | 100vh | `hero-end.jpg` | CTA | — |
+
+## Checklist (da `docs/PROMPT-BASE.md`)
+
+- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [ ] Scena Three.js narrativa con camera movement
+- [ ] Parallax multilivello (≥ 3 piani)
+- [ ] Morphing
+- [ ] Transizioni non banali tra le scene
+- [ ] Reveal tipografici
+- [ ] Almeno una sezione pinned
+- [ ] Illuminazione dinamica e profondità
+- [ ] Effetti particellari
+- [ ] Microinterazioni (cursore, hover, puntatore)
+- [ ] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
+- [ ] Caricamento ottimizzato e pesi entro i limiti
+- [ ] `prefers-reduced-motion`
+- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+
+## Stato e note
+
+- Stato: media pronti, sviluppo in corso.
+- URL: non pubblicato.
+- Autovalutazione: —

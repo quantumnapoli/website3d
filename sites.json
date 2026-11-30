@@ -227,6 +227,156 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "vertex",
+      "name": "VERTEX",
+      "sector": "construction",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Costruzioni · brand immaginario",
+      "concept": "Building the Impossible — dal terreno vuoto alla torre accesa",
+      "colors": {
+        "bg": "#121417",
+        "fg": "#E9E6DF",
+        "accent": "#FF5A1F"
+      }
+    },
+    {
+      "slug": "aurea",
+      "name": "AUREA",
+      "sector": "real-estate",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Immobiliare di lusso · brand immaginario",
+      "concept": "Beyond the Ordinary — la roccia diventa casa sul Mediterraneo",
+      "colors": {
+        "bg": "#EFE6D8",
+        "fg": "#1B1712",
+        "accent": "#C9A24A"
+      }
+    },
+    {
+      "slug": "noir27",
+      "name": "NOIR 27",
+      "sector": "fragrance",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Profumeria · brand immaginario",
+      "concept": "The Birth of a Scent — dentro una goccia nasce il flacone",
+      "colors": {
+        "bg": "#050505",
+        "fg": "#F3EDE4",
+        "accent": "#D9B26F"
+      }
+    },
+    {
+      "slug": "brutal",
+      "name": "BRUTAL",
+      "sector": "food",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Smash burger · brand immaginario",
+      "concept": "Controlled Chaos — il burger esplode e si ricompone",
+      "colors": {
+        "bg": "#0A0A0A",
+        "fg": "#FFFFFF",
+        "accent": "#E4FF1A"
+      }
+    },
+    {
+      "slug": "gravity",
+      "name": "GRAVITY",
+      "sector": "fashion",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Sneakers · brand immaginario",
+      "concept": "Defy Physics — la sneaker si smonta a gravità zero",
+      "colors": {
+        "bg": "#050A1F",
+        "fg": "#EEF3FF",
+        "accent": "#FF4D1A"
+      }
+    },
+    {
+      "slug": "cacao72",
+      "name": "CACAO 72",
+      "sector": "food",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Cioccolato · brand immaginario",
+      "concept": "The Dark Matter — dalla fava alla tavoletta",
+      "colors": {
+        "bg": "#120A07",
+        "fg": "#F2E6D6",
+        "accent": "#C07A4A"
+      }
+    },
+    {
+      "slug": "abyss",
+      "name": "ABYSS",
+      "sector": "nautical",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Nautica · brand immaginario",
+      "concept": "Born from the Ocean — lo yacht nasce dal fondale",
+      "colors": {
+        "bg": "#020B14",
+        "fg": "#F2F6F8",
+        "accent": "#33F0FF"
+      }
+    },
+    {
+      "slug": "chronos",
+      "name": "CHRONOS",
+      "sector": "watches",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Orologeria · brand immaginario",
+      "concept": "Inside Time — dentro il meccanismo",
+      "colors": {
+        "bg": "#000000",
+        "fg": "#EFE9DE",
+        "accent": "#CBB28A"
+      }
+    },
+    {
+      "slug": "forma",
+      "name": "FORMA",
+      "sector": "design",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Arredamento e design · brand immaginario",
+      "concept": "Space Becomes Art — il vuoto diventa interno",
+      "colors": {
+        "bg": "#F5F1EA",
+        "fg": "#24201C",
+        "accent": "#C4623F"
+      }
+    },
+    {
+      "slug": "voltx",
+      "name": "VOLT X",
+      "sector": "mobility",
+      "collection": "immersive-10",
+      "fictional": true,
+      "status": "dev",
+      "category": "Mobilità elettrica · brand immaginario",
+      "concept": "Engineered from Energy — la moto nasce da un impulso",
+      "colors": {
+        "bg": "#0B0C10",
+        "fg": "#F4F4F6",
+        "accent": "#8B2CFF"
+      }
     }
   ]
 }
