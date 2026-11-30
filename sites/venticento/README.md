@@ -77,6 +77,12 @@ Puoi rifarlo grande: qualcosa di incredibile.
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| `venue` | Accensione | keyframe `gpt_image_2_6_flare` (sala industriale buia, linea bianca orizzontale sul fondo, haze, accenno rosso al pavimento) come `start_image`; dolly-in lungo l'asse centrale, la linea si apre in un grande schermo di luce, le teste mobili si accendono una dopo l'altra, luci rosse radenti al pavimento | 10 s (240 fotogrammi, 24 fps) | 25 + 4,5 (2 keyframe) | OK: nessun taglio né salto; segnalazione "dissolvenza" a 1,4 s = falso positivo (la linea si schiarisce in modo uniforme, verificato fotogramma per fotogramma), contact sheet pulito, nessun testo | `media/venue.mp4` 1280×720 all-intra, `venue-mobile.mp4` 720×406 all-intra, `venue-poster.jpg` |
+| `show` | Produzione | `start_image` = ultimo fotogramma reale di `venue`; la camera continua il dolly e sale; lo schermo LED resta solido e mostra linee bianche e onde rosse, proiezioni su muri e pavimento, scultura a specchio (sfera cromata) che sale da una botola al centro, fasci nella haze | 10 s (240 fotogrammi, 24 fps) | 50 (2 tentativi) | OK al 2° tentativo: nessun taglio né salto; segnalazione a 0,4 s = falso positivo (variazione di luce graduale), contact sheet pulito, nessun testo. 1° tentativo scartato: lo schermo bianco diventava trasparente e spariva (dissolvenza non fisica) | `media/show.mp4` 1280×720 all-intra, `show-mobile.mp4` 720×406 all-intra, `show-poster.jpg` |
+| `preview` | portfolio | estratto 3-9 s di `show` | 6 s | 0 | OK (stessa ripresa di `show`) | `media/preview.mp4` 720×406, `media/thumb.jpg` 900×1125 (ultimo fotogramma di `show`) |
+
+Crediti spesi in totale: 79,5 (2 keyframe da 2,25 e 3 video MAGI-2 da 25). Keyframe e ultimo fotogramma di `venue` in
+`raw/venticento/gen/`, sorgenti originali e tentativo scartato in `raw/venticento/`, versioni GOP in `raw/venticento/media-gop/`.
 
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
@@ -96,23 +102,28 @@ Puoi rifarlo grande: qualcosa di incredibile.
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame): `venue` nell'atto 1, `show` nella scena Show
+- [x] Scena Three.js narrativa con camera movement: sfere del logo (dolly dentro la fessura), orbit/crane sulle particelle del metodo, finale
+- [x] Parallax multilivello (≥ 3 piani): muro di foto su tre piani + video + titolo (scroll e puntatore); immagini ARTlab
+- [x] Morphing: le sfere si aprono lungo la linea; 9.000 particelle nuvola → blueprint → sala viva; le sfere si richiudono nel finale
+- [x] Transizioni non banali: fessura di luce → video che si apre dalla linea; sala che si chiude in un cerchio da cui nasce l'idea; iride bianca verso ARTlab; wipe rosso e nero verso la sostenibilità
+- [x] Reveal tipografici: "encode" (lettere che passano per glifi di codice), frasi cinetiche, parole che si accendono, righe ART/CULTURE/LUXURY opposte, marquee
+- [x] Sezioni pinned: atto 1, metodo, lavori (orizzontale), show
+- [x] Illuminazione dinamica e profondità: luce chiave che segue il puntatore, rim rossa e luce della fessura legate allo scroll, riflessi da studio procedurale (PMREM), haze; luce rossa che spazza le particelle
+- [x] Effetti particellari: pulviscolo di scena + particelle del metodo
+- [x] Microinterazioni: cursore "zero tagliato", pulsanti magnetici, tilt sulle foto dei lavori, parallax col puntatore
+- [ ] 60 FPS desktop e fluidità su mobile verificati su hardware reale: **non verificato** (solo GPU software: 34,7 fps contro 29,1 di PUOK, stesso strumento); fallback senza WebGL presente (CSS) ma non provato in browser
+- [x] Caricamento ottimizzato: loader con progresso reale, video del secondo atto caricato solo all'arrivo dei lavori, immagini lazy webp; peso desktop ~11 MB (video 4,0 + 4,1 MB), mobile ~5 MB
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`, locale e remoto)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots-local.mjs`)
 
 ## Stato e note
 
-- Stato: in sviluppo
-- URL: —
-- Autovalutazione: —
+- Stato: online
+- URL: https://venticento-3d-concept.netlify.app (progetto Netlify `venticento-3d-concept`)
+- Font: Mulish (ex Muli) e Maitree, gli stessi Google Fonts del sito ufficiale.
+- Testi: dal sito ufficiale (in inglese) o traduzioni fedeli; i claim restano in inglese ("We encode your vision",
+  citazioni ARTlab e sostenibilità). Le frasi cinetiche della sala sono evocative e non affermano fatti.
+- Foto: ufficiali, dalle pagine dei progetti e dallo slideshow della homepage (`media/official/`).
+- Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 9, animazioni 9, qualità media 9,
+  fluidità scroll 8 (da confermare su hardware reale), mobile 8, prestazioni 8, storytelling 9, complessivo 9.
