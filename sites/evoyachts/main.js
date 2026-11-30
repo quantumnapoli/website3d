@@ -1,0 +1,865 @@
+// EVO Yachts — Trenta secondi.
+// Lo scroll è il "tap" sul touch screen: nel video dall'alto la barca si allarga, poi la scena 3D
+// spiega il meccanismo (murate XTensions incernierate, piattaforma di poppa) con la camera che scende a pelo d'acqua.
+import {
+  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot, mediaReady,
+  webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion, scrollProgress, loadTexture, dotTexture,
+} from './_shared/engine/core.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+const span = (v, a, b) => clamp((v - a) / (b - a));
+const pad2 = (n) => String(n).padStart(2, '0');
+
+// schermo verticale: video ruotato di 90° (la ripresa è dall'alto) e regia 3D dedicata
+const portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
+const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+smoothScroll();
+customCursor();
+
+/* ------------------------------------------------------------------ testo: lettere e parole */
+function splitChars(el) {
+  const text = el.textContent;
+  el.setAttribute('aria-label', text);
+  el.textContent = '';
+  return [...text].map((ch) => {
+    const s = document.createElement('span');
+    s.className = 'ch';
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = ch === ' ' ? ' ' : ch;
+    el.appendChild(s);
+    return s;
+  });
+}
+
+/* ------------------------------------------------------------------ 1 · apertura: video legato allo scroll */
+const video = $('.open video');
+// istanti del video (secondi) in cui cambia lo stato della barca: murate completamente aperte / piattaforma fuori
+const WINGS_END = 3.0;
+const VIDEO_FALLBACK_DUR = 8;
+
+function setupOpening() {
+  const src = portrait ? video.dataset.srcMobile : video.dataset.src;
+  const poster = portrait ? video.dataset.posterMobile : video.dataset.poster;
+  $('.open__media').style.backgroundImage = `url(${poster})`;
+  video.poster = poster;
+  video.src = src;
+  video.load();
+  video.pause();
+
+  const titleChars = $$('.open__title [data-chars]').map(splitChars);
+  const words = $$('.open__words .word').map((w) => { const c = splitChars(w); gsap.set(c, { yPercent: 115 }); w.style.overflow = 'hidden'; w.style.visibility = 'visible'; return c; });
+  const facts = $$('.open__facts li');
+  const counters = facts.map((li) => {
+    const node = li.querySelector('b').firstChild;
+    const m = node.nodeValue.match(/^(\D*)(\d+)/);
+    return { node, pre: m[1], to: +m[2], v: { n: 0 } };
+  });
+  const states = $$('.hud__states li');
+  const sec = $('.hud__sec');
+  const bar = $('.hud__bar i');
+  const media = $('.open__media');
+
+  // ingresso: la pagina si apre sulla barca chiusa, il titolo sale lettera per lettera
+  gsap.set(titleChars.flat(), { yPercent: 115 });
+  gsap.set(['.kicker', '.open__lead', '.hud', '.open__hint'], { autoAlpha: 0 });
+  const intro = gsap.timeline({ paused: true })
+    .fromTo(media, { scale: 1.12 }, { scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
+    .to(titleChars.flat(), { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.022 }, 0.15)
+    .to(['.kicker', '.open__lead'], { autoAlpha: 1, duration: 1, ease: 'power2.out', stagger: 0.12 }, 0.7)
+    .to(['.hud', '.open__hint'], { autoAlpha: 1, duration: 1, ease: 'power2.out' }, 1.0);
+
+  // stato del video: vp 0→1 lungo la corsa di apertura
+  const vs = { vp: 0 };
+  let lastSec = -1, lastState = -1;
+  const paint = () => {
+    const dur = video.duration || VIDEO_FALLBACK_DUR;
+    const t = vs.vp * dur;
+    const s = Math.round(vs.vp * 30);
+    if (s !== lastSec) { lastSec = s; sec.textContent = pad2(s); }
+    const st = vs.vp >= 0.9 ? 2 : t >= WINGS_END ? 1 : 0;
+    if (st !== lastState) { lastState = st; states.forEach((li, i) => li.classList.toggle('is-on', i === st)); }
+    bar.style.transform = `scaleX(${vs.vp.toFixed(4)})`;
+  };
+
+  const dur = video.duration || VIDEO_FALLBACK_DUR;
+  const tWings = 10 + 60 * (WINGS_END / dur);
+
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: '#apertura', start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+  });
+  // il titolo esce verso l'alto, entra "Largo"
+  tl.to(titleChars.flat(), { yPercent: -115, duration: 6, stagger: 0.12, ease: 'power2.in' }, 4)
+    .to(['.kicker', '.open__lead', '.open__hint'], { autoAlpha: 0, duration: 4 }, 4)
+    .to(words[0], { yPercent: 0, duration: 4, stagger: 0.25, ease: 'power3.out' }, 11)
+    // la barca si apre
+    .to(vs, { vp: 1, duration: 60, onUpdate: paint }, 10)
+    .to(words[0], { yPercent: -115, duration: 3, stagger: 0.2, ease: 'power2.in' }, tWings - 4)
+    .to(words[1], { yPercent: 0, duration: 4, stagger: 0.2, ease: 'power3.out' }, tWings - 1)
+    .to(words[1], { yPercent: -115, duration: 3, stagger: 0.15, ease: 'power2.in' }, 63)
+    .to(words[2], { yPercent: 0, duration: 4, stagger: 0.15, ease: 'power3.out' }, 66)
+    .to(words[2], { yPercent: -115, duration: 3, stagger: 0.1, ease: 'power2.in' }, 73)
+    // i tre numeri verificati
+    .fromTo(facts, { autoAlpha: 0, y: 46 }, { autoAlpha: 1, y: 0, duration: 4, stagger: 1.2, ease: 'power3.out' }, 76);
+  counters.forEach((c, i) => {
+    tl.to(c.v, { n: c.to, duration: 5, ease: 'power2.out', onUpdate: () => { c.node.nodeValue = c.pre + Math.round(c.v.n); } }, 76 + i * 1.2);
+  });
+  tl.to(facts, { autoAlpha: 0, y: -30, duration: 3, stagger: 0.4, ease: 'power2.in' }, 86)
+    .to('.hud', { autoAlpha: 0, duration: 3 }, 87)
+    .to('.open__shade', { autoAlpha: 0, duration: 4 }, 88)
+    // l'oblò si chiude sulla barca e lascia il mare 3D
+    .to(media, { clipPath: 'circle(0% at 50% 50%)', duration: 12, ease: 'power2.inOut' }, 88)
+    .to(media, { scale: 1.32, duration: 12, ease: 'power1.in' }, 88);
+
+  // un solo seek per fotogramma, mai mentre il video sta già cercando, e solo se la sezione è a schermo
+  let inView = true;
+  ScrollTrigger.create({ trigger: '#apertura', start: 'top bottom', end: 'bottom top', onToggle: (s) => { inView = s.isActive; } });
+  if (!reducedMotion) {
+    gsap.ticker.add(() => {
+      if (!inView || video.seeking || video.readyState < 2) return;
+      const target = vs.vp * ((video.duration || VIDEO_FALLBACK_DUR) - 0.05);
+      if (Math.abs(video.currentTime - target) > 1 / 30) video.currentTime = target;
+    });
+  }
+
+  // parallasse col puntatore: video, titoli e strumenti si muovono a profondità diverse
+  if (finePointer && !reducedMotion) {
+    const layers = $$('.open [data-depth]').map((el) => ({
+      d: parseFloat(el.dataset.depth),
+      x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }),
+      y: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3' }),
+    }));
+    window.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+      layers.forEach((l) => { l.x(-nx * 26 * l.d); l.y(-ny * 18 * l.d); });
+    }, { passive: true });
+  }
+  return intro;
+}
+
+/* ------------------------------------------------------------------ 2 · scena 3D */
+// fotogrammi chiave della regia lungo la sezione "meccanismo" (p 0→1). I valori mancanti restano quelli precedenti.
+// t: punto guardato · r: distanza · th: azimut (0 = dritta, 90 = da poppa, −90 = da prua) · ph: elevazione
+// ox/oy: spostamento del soggetto nell'inquadratura · sun: 0 mezzogiorno → 1 tramonto
+function keyframes() {
+  const k = portrait ? [
+    [0.00, { t: [0, 0, 0], r: 41, th: -90, ph: 86, ox: 0, oy: 0.03, sun: 0, open: 0, plat: 0, gather: 0, scan: 0, ghost: 0 }],
+    [0.04, {}],
+    [0.12, { gather: 1, r: 40 }],
+    [0.20, { scan: 1, r: 39 }],
+    [0.24, {}],
+    [0.36, { t: [-2.4, 0.8, 0], r: 30, th: 96, ph: 40, oy: 0.12, ghost: 1 }],
+    [0.40, {}],
+    [0.52, { open: 1, th: 104, ph: 34, r: 29 }],
+    [0.56, {}],
+    [0.64, { t: [-5.6, 0.5, 0], r: 24, th: 78, ph: 17, oy: 0.12, sun: 0.35 }],
+    [0.75, { plat: 1, th: 84, ph: 19, r: 23, sun: 0.5 }],
+    [0.79, {}],
+    [0.845, { t: [-1.8, 0.5, 0], r: 46, th: 6, ph: 27, oy: 0.14, sun: 0.7 }],
+    [0.90, { t: [0, 0.6, 0], r: 38, th: -74, ph: 36, oy: 0.15, sun: 0.9 }],
+    [0.93, {}],
+    [1.00, { th: -78, ph: 38, r: 39, oy: 0.25, sun: 1, open: 0, plat: 0, ghost: 0 }],
+  ] : [
+    [0.00, { t: [0, 0, 0], r: 27, th: 0, ph: 86, ox: 0, oy: 0.02, sun: 0, open: 0, plat: 0, gather: 0, scan: 0, ghost: 0 }],
+    [0.04, {}],
+    [0.12, { gather: 1, r: 26 }],
+    [0.20, { scan: 1, r: 25 }],
+    [0.24, {}],
+    [0.36, { t: [-2.6, 0.8, 0], r: 16, th: 100, ph: 36, ox: -0.09, oy: 0.05, ghost: 1 }],
+    [0.40, {}],
+    [0.52, { open: 1, th: 112, ph: 30, r: 15 }],
+    [0.56, {}],
+    [0.64, { t: [-5.6, 0.5, 0], r: 11, th: 58, ph: 13, ox: 0.12, oy: 0.04, sun: 0.35 }],
+    [0.75, { plat: 1, th: 66, ph: 15, r: 10.5, sun: 0.5 }],
+    [0.79, {}],
+    [0.90, { t: [0, 0.6, 0], r: 21, th: -38, ph: 30, ox: -0.07, oy: 0.07, sun: 0.9 }],
+    [0.93, {}],
+    [1.00, { th: -46, ph: 33, r: 22, ox: 0.13, oy: 0.02, sun: 1, open: 0, plat: 0, ghost: 0 }],
+  ];
+  let prev = {};
+  return k.map(([p, o]) => {
+    const f = { ...prev, ...o, p };
+    f.tx = f.t[0]; f.ty = f.t[1]; f.tz = f.t[2];
+    prev = f;
+    return f;
+  });
+}
+const SHOT_KEYS = ['tx', 'ty', 'tz', 'r', 'th', 'ph', 'ox', 'oy', 'sun', 'open', 'plat', 'gather', 'scan', 'ghost'];
+function sampleShot(kfs, p, out) {
+  let i = 0;
+  while (i < kfs.length - 2 && p > kfs[i + 1].p) i++;
+  const a = kfs[i], b = kfs[i + 1];
+  const u = smooth((p - a.p) / (b.p - a.p));
+  SHOT_KEYS.forEach((key) => { out[key] = lerp(a[key], b[key], u); });
+  return out;
+}
+
+const WATER_VERT = /* glsl */`
+  varying vec3 vW;
+  void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
+`;
+const WATER_FRAG = /* glsl */`
+  precision highp float;
+  uniform float uTime, uDetail, uOpen;
+  uniform vec3 uSun, uSunCol, uDeep, uTint, uSkyH, uSkyZ, uCam;
+  uniform sampler2D uNoise;   // r = altezza, gb = pendenza: un campione per ottava, niente differenze finite
+  varying vec3 vW;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float glint(vec2 g) {
+    vec2 id = floor(g), f = fract(g) - 0.5;
+    float r = hash(id);
+    vec2 o = (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.7;
+    float tw = pow(max(0.0, sin(uTime * (1.5 + r * 5.0) + r * 40.0)), 5.0);
+    return smoothstep(0.16, 0.0, length(f - o)) * tw * step(0.45, r);
+  }
+  void main() {
+    vec2 p = vW.xz;
+    float t = uTime;
+    vec3 V = uCam - vW;
+    float dist = length(V);
+    V /= dist;
+    vec3 a = texture2D(uNoise, p * 0.037 + vec2(t * 0.008, -t * 0.006)).rgb;
+    vec3 b = texture2D(uNoise, p * 0.101 - vec2(t * 0.013, t * 0.01)).rgb;
+    vec2 g = (a.gb - 0.5) * 0.4 + (b.gb - 0.5) * 0.38;
+    float h0 = a.r * 0.9 + b.r * 0.55;
+    if (uDetail > 0.5) {
+      vec3 c = texture2D(uNoise, p * 0.29 + vec2(-t * 0.03, t * 0.024)).rgb;
+      g += (c.gb - 0.5) * 0.34;
+      h0 += c.r * 0.2;
+    }
+    float w1 = dot(p, vec2(0.33, 0.11)) + t * 0.7, w2 = dot(p, vec2(-0.17, 0.41)) + t * 0.9;
+    g += vec2(0.33, 0.11) * cos(w1) * 0.1 + vec2(-0.17, 0.41) * cos(w2) * 0.08;
+    float calm = 0.2 + 0.8 * clamp(1.0 - dist / 240.0, 0.0, 1.0);
+    vec3 n = normalize(vec3(-g.x * calm, 1.0, -g.y * calm));
+    float fres = pow(1.0 - max(dot(n, V), 0.0), 5.0);
+    vec3 R = reflect(-V, n);
+    vec3 sky = mix(uSkyH, uSkyZ, pow(max(R.y, 0.0), 0.55));
+    vec3 col = mix(uDeep, uTint, smoothstep(0.6, 1.4, h0) * 0.32);
+    col = mix(col, sky, 0.06 + 0.8 * fres);
+    float rs = max(dot(R, uSun), 0.0);
+    float spec = pow(rs, 520.0) * 5.0 + pow(rs, 14.0) * 0.07;
+    if (rs > 0.86) {
+      float sf = clamp(170.0 / dist, 1.6, 14.0);
+      spec += pow(rs, 34.0) * (glint(p * sf) + glint(p * sf * 0.53 + 17.0) * 1.4) * 7.0;
+    }
+    col += uSunCol * spec;
+    // ombra morbida sotto lo scafo, più larga a murate aperte
+    vec2 q = vec2(p.x + 0.5, p.y) / vec2(7.6, 2.9 + uOpen * 1.0);
+    col *= 1.0 - 0.5 * smoothstep(1.4, 0.55, length(q));
+    col = mix(col, uSkyH, smoothstep(70.0, 520.0, dist));
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+// rumore periodico 256×256 con pendenze: una sola texture per tutte le ottave dell'acqua
+function noiseTexture() {
+  const N = 256, h = new Float32Array(N * N);
+  [[8, 1], [16, 0.5], [32, 0.25], [64, 0.12]].forEach(([G, amp]) => {
+    const lat = new Float32Array(G * G).map(() => Math.random());
+    const cell = N / G;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const fx = x / cell, fy = y / cell, x0 = Math.floor(fx), y0 = Math.floor(fy);
+        const u = smooth(fx - x0), v = smooth(fy - y0);
+        const at = (i, j) => lat[((j % G) * G) + (i % G)];
+        h[y * N + x] += amp * lerp(lerp(at(x0, y0), at(x0 + 1, y0), u), lerp(at(x0, y0 + 1), at(x0 + 1, y0 + 1), u), v);
+      }
+    }
+  });
+  let mn = Infinity, mx = -Infinity;
+  h.forEach((v) => { mn = Math.min(mn, v); mx = Math.max(mx, v); });
+  const data = new Uint8Array(N * N * 4), w = (v) => (v + N) % N;
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const k = (v) => (v - mn) / (mx - mn);
+      const gx = k(h[y * N + w(x + 1)]) - k(h[y * N + w(x - 1)]), gy = k(h[w(y + 1) * N + x]) - k(h[w(y - 1) * N + x]);
+      const o = (y * N + x) * 4;
+      data[o] = k(h[y * N + x]) * 255;
+      data[o + 1] = clamp(0.5 + gx * 7) * 255;
+      data[o + 2] = clamp(0.5 + gy * 7) * 255;
+      data[o + 3] = 255;
+    }
+  }
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true; tex.needsUpdate = true;
+  return tex;
+}
+const SKY_FRAG = /* glsl */`
+  precision highp float;
+  uniform vec3 uSun, uSunCol, uSkyH, uSkyZ;
+  varying vec3 vDir;
+  void main() {
+    vec3 d = normalize(vDir);
+    vec3 col = mix(uSkyH, uSkyZ, pow(max(d.y, 0.0), 0.55));
+    float s = max(dot(d, uSun), 0.0);
+    col += uSunCol * (pow(s, 420.0) * 3.0 + pow(s, 22.0) * 0.28 + pow(s, 5.0) * 0.1);
+    gl_FragColor = vec4(col, 1.0);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+const RING_VERT = /* glsl */`
+  attribute vec2 aClosed; attribute vec2 aEnjoy; attribute vec2 aDare; attribute float aSeed;
+  uniform float uGather, uOpen, uPlat, uTime, uSize, uPx, uY, uMax;
+  varying float vAlpha;
+  void main() {
+    vec2 ring = mix(mix(aClosed, aEnjoy, uOpen), aDare, uPlat);
+    float g = smoothstep(0.0, 1.0, clamp(uGather * 1.6 - aSeed * 0.6, 0.0, 1.0));
+    vec3 a = position + vec3(sin(uTime * 0.4 + aSeed * 40.0), 0.0, cos(uTime * 0.3 + aSeed * 31.0)) * 0.5;
+    vec3 b = vec3(ring.x, uY, ring.y);
+    vec3 p = mix(a, b, g);
+    p.y += sin(g * 3.14159) * (0.8 + aSeed * 2.6);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float tw = 0.55 + 0.45 * sin(uTime * (2.0 + aSeed * 5.0) + aSeed * 90.0);
+    vAlpha = mix(tw * (0.3 + 0.7 * aSeed), 0.95, g);
+    gl_PointSize = min(uSize * uPx * mix(0.6 + 1.7 * aSeed, 1.0, g) / -mv.z, uMax);
+  }
+`;
+const RING_FRAG = /* glsl */`
+  precision highp float;
+  uniform vec3 uColor; uniform float uOpacity;
+  varying float vAlpha;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = smoothstep(0.5, 0.0, d);
+    gl_FragColor = vec4(uColor, a * a * vAlpha * uOpacity);
+    #include <colorspace_fragment>
+  }
+`;
+
+const PX_PER_M = 77.231;
+const mX = (px) => (px - 700) / PX_PER_M;
+const mZ = (py) => (py - 300) / PX_PER_M;
+const DECK_Y = 1.05;
+
+function buildScene(shape, tex) {
+  const stage = createStage({
+    fov: portrait ? 44 : 35, near: 0.3, far: 1500, cameraPosition: [0, 27, 2],
+    clearColor: 0x06101d, clearAlpha: 1, exposure: 1.05, dprMax: 1.25,
+  });
+  const { scene, camera, renderer } = stage;
+  const canvas = renderer.domElement;
+  renderer.localClippingEnabled = true;
+
+  /* ---- luce, cielo, acqua ---- */
+  const sunDir = new THREE.Vector3(0.3, 0.9, -0.35).normalize();
+  const U = {
+    uTime: { value: 0 }, uDetail: { value: isMobile ? 0 : 1 }, uOpen: { value: 0 },
+    uSun: { value: sunDir }, uSunCol: { value: new THREE.Color(1, 0.97, 0.92) },
+    uDeep: { value: new THREE.Color(0x04142b) }, uTint: { value: new THREE.Color(0x0e3f70) },
+    uSkyH: { value: new THREE.Color(0x9cc3e6) }, uSkyZ: { value: new THREE.Color(0x17406e) },
+    uCam: { value: camera.position }, uNoise: { value: noiseTexture() },
+  };
+  const PAL = {
+    noon: { sun: new THREE.Color(1, 0.97, 0.92), deep: new THREE.Color(0x04142b), tint: new THREE.Color(0x0e3f70), skyH: new THREE.Color(0x9cc3e6), skyZ: new THREE.Color(0x17406e), dir: new THREE.Vector3(0.3, 0.9, -0.35).normalize() },
+    gold: { sun: new THREE.Color(1, 0.66, 0.36), deep: new THREE.Color(0x050b1a), tint: new THREE.Color(0x3a2a44), skyH: new THREE.Color(0xf2a468), skyZ: new THREE.Color(0x232a52), dir: new THREE.Vector3(-0.72, 0.2, -0.62).normalize() },
+  };
+  const water = new THREE.Mesh(
+    new THREE.PlaneGeometry(2400, 2400).rotateX(-Math.PI / 2),
+    new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VERT, fragmentShader: WATER_FRAG }),
+  );
+  scene.add(water);
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(900, 24, 12),
+    new THREE.ShaderMaterial({
+      uniforms: U, side: THREE.BackSide, depthWrite: false, fragmentShader: SKY_FRAG,
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = (projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.0)).xyww; }',
+    }),
+  );
+  sky.frustumCulled = false; sky.renderOrder = 100; water.renderOrder = 50;
+  scene.add(sky);
+
+  const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x10243f, 1.0);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  scene.add(hemi, sun);
+
+  // riflessi sullo scafo: ambiente ricavato dallo stesso cielo
+  {
+    const envScene = new THREE.Scene();
+    envScene.add(new THREE.Mesh(new THREE.SphereGeometry(50, 24, 12), new THREE.ShaderMaterial({
+      side: THREE.BackSide, fragmentShader: 'precision highp float; uniform vec3 uSun, uSunCol, uSkyH, uSkyZ; varying vec3 vDir; void main(){ vec3 d = normalize(vDir); vec3 col = mix(uSkyH, uSkyZ, pow(max(d.y, 0.0), 0.55)); col += uSunCol * pow(max(dot(d, uSun), 0.0), 24.0); col = mix(vec3(0.012, 0.03, 0.07), col, smoothstep(-0.06, 0.04, d.y)); gl_FragColor = vec4(col, 1.0); }',
+      uniforms: { uSun: { value: PAL.noon.dir }, uSunCol: { value: new THREE.Color(0.3, 0.29, 0.27) }, uSkyH: { value: new THREE.Color(0xbcd6ee) }, uSkyZ: { value: new THREE.Color(0x2a5a92) } },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    })));
+    const pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(envScene, 0.03).texture;
+    pm.dispose();
+  }
+
+  /* ---- barca ---- */
+  const scanPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), -10);
+  const clip = [scanPlane];
+  const NAVY = new THREE.Color(0x0b1830), RAIL = new THREE.Color(0xd9c3a5);
+  const hullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.16, metalness: 0.25, envMapIntensity: 1.25, clippingPlanes: clip });
+  const navyMat = new THREE.MeshStandardMaterial({ color: NAVY, roughness: 0.16, metalness: 0.25, envMapIntensity: 1.25, clippingPlanes: clip });
+  const edgeMat = new THREE.MeshLambertMaterial({ color: 0xd9d4cc, clippingPlanes: clip });
+  // coperta, sedute e murate: materiale leggero (la texture ufficiale ha già la sua luce), i riflessi restano solo sullo scafo
+  const deckMat = new THREE.MeshLambertMaterial({ map: tex.deck, clippingPlanes: clip });
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x06090d, roughness: 0.06, metalness: 0.5, transparent: true, opacity: 0.8, envMapIntensity: 1.6, clippingPlanes: clip });
+  const carbonMat = new THREE.MeshLambertMaterial({ color: 0x17191d, clippingPlanes: clip });
+  const solid = (hex) => new THREE.MeshLambertMaterial({ color: hex, clippingPlanes: clip });
+
+  const boat = new THREE.Group();
+  scene.add(boat);
+  const [dx0, dz0, dx1, dz1] = shape.deckRect;
+  const deckUV = (geo) => {
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - dx0) / (dx1 - dx0), 1 - (pos.getZ(i) - dz0) / (dz1 - dz0));
+    uv.needsUpdate = true;
+    return geo;
+  };
+  // forma piana (x, −z) → dopo rotateX(−90°) torna (x, y, z) con la faccia verso l'alto
+  const flat = (pts) => new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)));
+
+  // coperta: la sagoma chiusa con la texture ufficiale dall'alto
+  const deck = new THREE.Mesh(deckUV(new THREE.ShapeGeometry(flat(shape.outline)).rotateX(-Math.PI / 2)), deckMat);
+  deck.position.y = DECK_Y;
+  boat.add(deck);
+
+  // fiancate: anelli della sagoma che si stringono verso la chiglia, normali morbide
+  {
+    const O = shape.outline, n = O.length;
+    const BOOT = new THREE.Color(0xcfc6b8), KEEL = new THREE.Color(0x05080f);
+    const rings = [[0.07, RAIL], [0, RAIL], [0, NAVY], [-0.3, NAVY], [-0.6, NAVY], [-0.84, NAVY], [-0.84, BOOT], [-0.9, BOOT], [-0.9, KEEL], [-1.4, KEEL], [-1.9, KEEL]];
+    const pos = [], col = [], idx = [];
+    rings.forEach(([y, c]) => {
+      const f = clamp(-y / 1.9);
+      const zs = 1 - 0.5 * Math.pow(f, 1.5);
+      O.forEach(([x, z]) => {
+        let X = x;
+        if (X > 3) X -= (X - 3) * 0.28 * f;      // slancio di prua
+        if (X < -5.6) X += 0.3 * f;               // specchio di poppa inclinato
+        pos.push(X, DECK_Y + y, z * zs);
+        col.push(c.r, c.g, c.b);
+      });
+    });
+    for (let r = 0; r < rings.length - 1; r++) {
+      for (let j = 0; j < n; j++) {
+        const a = r * n + j, b = r * n + (j + 1) % n, c = (r + 1) * n + j, d = (r + 1) * n + (j + 1) % n;
+        idx.push(a, b, c, b, d, c);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    boat.add(new THREE.Mesh(g, hullMat));
+  }
+
+  // volumi sopra la coperta: stessa texture dall'alto, estrusa (sedute, tavolo, plancia)
+  const raise = (pts, h, sideMat, y0 = 0) => {
+    const g = new THREE.ExtrudeGeometry(flat(pts.map(([px, py]) => [mX(px), mZ(py)])), { depth: h, bevelEnabled: false });
+    g.rotateX(-Math.PI / 2);
+    deckUV(g);
+    const m = new THREE.Mesh(g, [deckMat, sideMat]);
+    m.position.y = DECK_Y + y0;
+    boat.add(m);
+    return m;
+  };
+  const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const blue = solid(0x2b4760), white = solid(0xdfe3e6), teak = solid(0xb98f68), grey = solid(0x9a9c9d);
+  raise(rect(500, 277, 545, 360), 0.42, blue);
+  raise(rect(500, 362, 650, 410), 0.42, blue);
+  raise(rect(652, 325, 700, 402), 0.42, blue);
+  raise(rect(550, 291, 617, 355), 0.6, grey);
+  raise([[565, 196], [735, 216], [745, 258], [600, 246]], 0.4, white);
+  raise(rect(738, 328, 792, 392), 0.85, teak);
+
+  // parabrezza in cristallo e T-top
+  {
+    const g = new THREE.ExtrudeGeometry(flat([[782, 206], [868, 196], [891, 300], [868, 404], [782, 394], [806, 300]].map(([a, b]) => [mX(a), mZ(b)])), { depth: 0.78, bevelEnabled: false });
+    g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.4) { p.setX(i, p.getX(i) - 0.42); p.setZ(i, p.getZ(i) * 0.86); }
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, glassMat); m.position.y = DECK_Y; boat.add(m);
+
+  }
+
+  // murate XTensions: pannelli incernierati sul bordo della coperta
+  const wings = [['wingL', -1, tex.wingL], ['wingR', 1, tex.wingR]].map(([key, side, map]) => {
+    const [x0, z0, x1, z1] = shape[key].rect;
+    const len = x1 - x0, dep = z1 - z0;
+    const pivot = new THREE.Group();
+    pivot.position.set((x0 + x1) / 2, DECK_Y + 0.005, side < 0 ? z1 : z0);
+    const top = new THREE.MeshLambertMaterial({ map, clippingPlanes: clip });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.09, dep), [edgeMat, edgeMat, top, navyMat, edgeMat, edgeMat]);
+    m.position.set(0, -0.045, side * dep / 2);
+    pivot.add(m);
+    // pistone idraulico sotto il pannello
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, dep * 0.9, 8), solid(0xb9bec4));
+    rod.rotation.x = Math.PI / 2;
+    rod.position.set(len * 0.28, -0.16, side * dep * 0.45);
+    const rod2 = rod.clone(); rod2.position.x = -len * 0.28;
+    pivot.add(rod, rod2);
+    boat.add(pivot);
+    return { pivot, side };
+  });
+
+  // piattaforma di poppa e scaletta: la scaletta è incernierata alla coperta, la piattaforma resta attaccata al suo piede
+  const [px0, pz0, px1, pz1] = shape.platform.rect;
+  const SPLIT = (150 - 46) / (214 - 46);                 // quota di texture occupata dalla piattaforma
+  const platLen = (px1 - px0) * SPLIT, stairLen = (px1 - px0) * (1 - SPLIT), platW = pz1 - pz0;
+  const platMat = new THREE.MeshLambertMaterial({ map: tex.platform, alphaTest: 0.5, side: THREE.DoubleSide, clippingPlanes: clip });
+  const platGeo = new THREE.BoxGeometry(platLen, 0.07, platW);
+  for (let i = 8; i < 12; i++) platGeo.attributes.uv.setX(i, platGeo.attributes.uv.getX(i) * SPLIT);
+  const platform = new THREE.Mesh(platGeo, [edgeMat, edgeMat, platMat, navyMat, edgeMat, edgeMat]);
+  const stairGeo = new THREE.PlaneGeometry(stairLen, platW).rotateX(-Math.PI / 2);
+  for (let i = 0; i < 4; i++) stairGeo.attributes.uv.setX(i, SPLIT + stairGeo.attributes.uv.getX(i) * (1 - SPLIT));
+  const stairs = new THREE.Group();
+  const stairPlane = new THREE.Mesh(stairGeo, platMat);
+  stairPlane.position.x = -stairLen / 2;
+  stairs.add(stairPlane);
+  [-1, 1].forEach((sd) => {
+    const railBar = new THREE.Mesh(new THREE.BoxGeometry(stairLen, 0.05, 0.05), solid(0x15181c));
+    railBar.position.set(-stairLen / 2, -0.03, sd * platW * 0.36);
+    stairs.add(railBar);
+  });
+  const HINGE_X = px1, HINGE_Y = DECK_Y - 0.14, PLAT_Z = (pz0 + pz1) / 2;
+  stairs.position.set(HINGE_X, HINGE_Y, PLAT_Z);
+  boat.add(platform, stairs);
+
+  // quota della larghezza a murate aperte
+  const dimMat = new THREE.LineBasicMaterial({ color: 0xe3b592, transparent: true, opacity: 0, depthTest: false });
+  const dimGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
+  const dim = new THREE.LineSegments(dimGeo, dimMat);
+  dim.renderOrder = 5; dim.frustumCulled = false;
+  scene.add(dim);
+  const DIM_X = -4.15, DIM_Y = DECK_Y + 0.5;
+  const setDim = (b) => {
+    const a = dimGeo.attributes.position.array;
+    a.set([DIM_X, DIM_Y, -b, DIM_X, DIM_Y, b, DIM_X, DIM_Y - 0.4, -b, DIM_X, DIM_Y + 0.25, -b, DIM_X, DIM_Y - 0.4, b, DIM_X, DIM_Y + 0.25, b]);
+    dimGeo.attributes.position.needsUpdate = true;
+  };
+
+  // linea di scansione che "disegna" il modello
+  const scanLine = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 7.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe3b592, transparent: true, opacity: 0, depthTest: false, toneMapped: false }));
+  scanLine.position.y = DECK_Y + 0.2; scanLine.renderOrder = 6;
+  scene.add(scanLine);
+
+  /* ---- sagoma di punti luce: dal luccichio sparso al profilo chiuso, poi a quello aperto ---- */
+  const N = shape.ringClosed.length / 2;
+  const step = isMobile ? 3 : 2;
+  const count = Math.floor(N / step);
+  const scatter = new Float32Array(count * 3), seed = new Float32Array(count);
+  const aC = new Float32Array(count * 2), aE = new Float32Array(count * 2), aD = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) {
+    const j = i * step;
+    const a = Math.random() * Math.PI * 2, rr = 5 + Math.pow(Math.random(), 0.7) * 34;
+    scatter.set([Math.cos(a) * rr * 1.25, 0.08, Math.sin(a) * rr], i * 3);
+    seed[i] = Math.random();
+    aC.set([shape.ringClosed[j * 2], shape.ringClosed[j * 2 + 1]], i * 2);
+    aE.set([shape.ringEnjoy[j * 2], shape.ringEnjoy[j * 2 + 1]], i * 2);
+    aD.set([shape.ringOpen[j * 2], shape.ringOpen[j * 2 + 1]], i * 2);
+  }
+  const ringGeo = new THREE.BufferGeometry();
+  ringGeo.setAttribute('position', new THREE.BufferAttribute(scatter, 3));
+  ringGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  ringGeo.setAttribute('aClosed', new THREE.BufferAttribute(aC, 2));
+  ringGeo.setAttribute('aEnjoy', new THREE.BufferAttribute(aE, 2));
+  ringGeo.setAttribute('aDare', new THREE.BufferAttribute(aD, 2));
+  const ringMat = (color, size) => new THREE.ShaderMaterial({
+    vertexShader: RING_VERT, fragmentShader: RING_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uGather: { value: 0 }, uOpen: { value: 0 }, uPlat: { value: 0 }, uTime: U.uTime, uSize: { value: size }, uPx: { value: 1 }, uY: { value: DECK_Y + 0.1 }, uMax: { value: 5.5 * renderer.getPixelRatio() }, uColor: { value: new THREE.Color(color) }, uOpacity: { value: 1 } },
+  });
+  const ring = new THREE.Points(ringGeo, ringMat(0xffd2a6, 0.12));
+  const ghost = new THREE.Points(ringGeo, ringMat(0x8fc0ff, 0.09));
+  ghost.material.uniforms.uGather.value = 1;
+  ring.frustumCulled = ghost.frustumCulled = false;
+  scene.add(ring, ghost);
+  const setPx = () => {
+    const h = renderer.domElement.height;
+    const px = h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    ring.material.uniforms.uPx.value = ghost.material.uniforms.uPx.value = px;
+  };
+  setPx(); stage.onResize(setPx);
+
+  /* ---- regia ---- */
+  const kfs = keyframes();
+  const shot = sampleShot(kfs, 0, {});
+  const FIN = portrait
+    ? { tx: 0, ty: 0, tz: 0, r: 49, th: 0, ph: 86, ox: 0, oy: 0.29, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 }
+    : { tx: 0, ty: 0, tz: 0, r: 34, th: 0, ph: 86, ox: 0.16, oy: 0.2, sun: 0.6, open: 1, plat: 1, gather: 1, scan: 1, ghost: 0 };
+  const mech = scrollProgress('#meccanismo', { start: 'top top', end: 'bottom bottom', scrub: 0.9 });
+  const fin = scrollProgress('#finale', { start: 'top bottom', end: 'bottom bottom', scrub: 0.9 });
+  const hold = { v: 0, down: false, dir: 1, active: false };
+  const tags = Object.fromEntries($$('.tag').map((el) => [el.dataset.tag, el]));
+  const rail = $('.mech__rail i');
+  const v3 = new THREE.Vector3(), target = new THREE.Vector3();
+  const tmpC = new THREE.Color();
+  const mix3 = (out, a, b, t) => out.copy(a).lerp(b, t);
+
+  const place = (el, x, y, z, alpha) => {
+    if (alpha < 0.01) { if (el.style.opacity !== '0') el.style.opacity = '0'; return; }
+    v3.set(x, y, z).project(camera);
+    el.style.opacity = alpha.toFixed(3);
+    el.style.transform = `translate3d(${((v3.x * 0.5 + 0.5) * window.innerWidth).toFixed(1)}px, ${((-v3.y * 0.5 + 0.5) * window.innerHeight).toFixed(1)}px, 0)${portrait ? ' translate(-50%, -110%)' : ''}`;
+  };
+
+  let lastOx = null, lastOy = null;
+  stage.onFrame((t, dt, ptr) => {
+    U.uTime.value = t;
+    const p = mech.p;
+    sampleShot(kfs, p, shot);
+    // nel finale la camera torna allo zenit sulla barca aperta
+    const fb = smooth(fin.p / 0.3);
+    if (fb > 0) {
+      SHOT_KEYS.forEach((k) => { shot[k] = lerp(shot[k], FIN[k], fb); });
+      shot.r -= smooth(span(fin.p, 0.4, 1)) * (portrait ? 2 : 5);
+      shot.th += Math.sin(t * 0.12) * 3 * fb;
+    }
+
+    // comando "tieni premuto": avanza finché il dito resta giù, si ferma al rilascio
+    if (hold.down) hold.v = clamp(hold.v + hold.dir * dt / 3.4);
+    const open = Math.max(shot.open, hold.active ? smooth(span(hold.v, 0, 0.72)) : 0);
+    const plat = Math.max(shot.plat, hold.active ? smooth(span(hold.v, 0.6, 1)) : 0);
+
+    // murate e piattaforma
+    const eo = smooth(open);
+    wings.forEach((w) => { w.pivot.rotation.x = -w.side * (1 - eo) * Math.PI / 2; });
+    const slide = smooth(span(plat, 0, 0.68)), drop = smooth(span(plat, 0.55, 1));
+    const ang = Math.asin(clamp(drop * 0.56 / stairLen, 0, 0.95));
+    const back = (1 - slide) * 2.5;
+    stairs.position.x = HINGE_X + back;
+    stairs.rotation.z = ang;
+    const footX = HINGE_X + back - Math.cos(ang) * stairLen, footY = HINGE_Y - Math.sin(ang) * stairLen;
+    platform.position.set(footX - platLen / 2, footY - 0.035, PLAT_Z);
+    U.uOpen.value = eo;
+
+    // il modello compare sotto la linea di scansione
+    const sc = shot.scan;
+    boat.visible = sc > 0.001;
+    scanPlane.constant = lerp(-9.6, 8.2, sc);
+    scanLine.position.x = scanPlane.constant;
+    scanLine.material.opacity = sc > 0.001 && sc < 0.999 ? 0.9 : 0;
+
+    // beccheggio lieve all'ancora
+    boat.position.y = Math.sin(t * 0.8) * 0.035;
+    boat.rotation.x = Math.sin(t * 0.6) * 0.006;
+    boat.rotation.z = Math.sin(t * 0.5 + 1) * 0.005;
+
+    // sagoma di punti
+    const ru = ring.material.uniforms;
+    ru.uGather.value = shot.gather; ru.uOpen.value = eo; ru.uPlat.value = slide;
+    const ringA = 1 - smooth(span(p, 0.56, 0.63));
+    ru.uOpacity.value = ringA;
+    ring.visible = ringA > 0.01;
+    ghost.visible = shot.ghost * ringA > 0.01;
+    ghost.material.uniforms.uOpacity.value = shot.ghost * 0.75 * eo * ringA;
+
+    // quota e etichette
+    const beamA = eo * smooth(span(p, 0.44, 0.5)) * (1 - smooth(span(p, 0.57, 0.62)));
+    dimMat.opacity = beamA;
+    if (beamA > 0.01) setDim(lerp(2.23, 3.06, eo));
+    place(tags.beam, DIM_X, DIM_Y + 0.45, 0, beamA);
+    place(tags.plus, -3.6, DECK_Y + 0.1, -3.5, portrait ? 0 : beamA);
+    place(tags.plat, px0 + 0.3, 1.0, 0, smooth(span(plat, 0.7, 1)) * smooth(span(p, 0.66, 0.72)) * (1 - smooth(span(p, 0.8, 0.86))));
+    if (rail) rail.style.transform = `scaleY(${p.toFixed(4)})`;
+
+    // luce: da mezzogiorno al tramonto
+    const s = shot.sun;
+    mix3(U.uSunCol.value, PAL.noon.sun, PAL.gold.sun, s);
+    mix3(U.uDeep.value, PAL.noon.deep, PAL.gold.deep, s);
+    mix3(U.uTint.value, PAL.noon.tint, PAL.gold.tint, s);
+    mix3(U.uSkyH.value, PAL.noon.skyH, PAL.gold.skyH, s);
+    mix3(U.uSkyZ.value, PAL.noon.skyZ, PAL.gold.skyZ, s);
+    sunDir.copy(PAL.noon.dir).lerp(PAL.gold.dir, s).normalize();
+    sun.position.copy(sunDir).multiplyScalar(40);
+    sun.color.copy(U.uSunCol.value); sun.intensity = lerp(2.2, 2.0, s);
+    hemi.color.copy(mix3(tmpC, PAL.noon.skyH, PAL.gold.skyH, s)); hemi.intensity = lerp(1.0, 0.95, s);
+
+    // camera: coordinate sferiche attorno al punto guardato, con una lieve risposta al puntatore
+    const th = THREE.MathUtils.degToRad(shot.th + ptr.sx * 2.2), ph = THREE.MathUtils.degToRad(clamp(shot.ph + ptr.sy * 1.6, 6, 88));
+    target.set(shot.tx, shot.ty, shot.tz);
+    camera.position.set(target.x - Math.sin(th) * Math.cos(ph) * shot.r, target.y + Math.sin(ph) * shot.r, target.z + Math.cos(th) * Math.cos(ph) * shot.r);
+    camera.lookAt(target);
+    const ox = Math.round(shot.ox * window.innerWidth), oy = Math.round(shot.oy * window.innerHeight);
+    if (ox !== lastOx || oy !== lastOy) {
+      lastOx = ox; lastOy = oy;
+      camera.setViewOffset(window.innerWidth, window.innerHeight, -ox, oy, window.innerWidth, window.innerHeight);
+    }
+  });
+  stage.onResize(() => { lastOx = null; });
+
+  /* ---- il canvas lavora solo quando è in scena ---- */
+  const on = { a: false, b: false };
+  const sync = () => {
+    const v = on.a || on.b;
+    stage.setActive(v);
+    canvas.style.visibility = v ? 'visible' : 'hidden';
+  };
+  ScrollTrigger.create({ trigger: '#apertura', start: 'bottom 230%', endTrigger: '.curtain', end: 'bottom top', onToggle: (s) => { on.a = s.isActive; sync(); } });
+  ScrollTrigger.create({ trigger: '#finale', start: 'top bottom', end: 'bottom top', onToggle: (s) => { on.b = s.isActive; sync(); } });
+  sync();
+
+  return { hold };
+}
+
+/* ------------------------------------------------------------------ 2b · didascalie del meccanismo */
+function setupMechCopy() {
+  const steps = $$('.step');
+  const win = [[0.1, 0.33], [0.39, 0.57], [0.63, 0.79], [0.83, 0.985]];
+  const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#meccanismo', start: 'top top', end: 'bottom bottom', scrub: 0.6 } });
+  steps.forEach((el, i) => {
+    const [a, b] = win[i];
+    tl.fromTo(el, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.035, ease: 'power2.out' }, a)
+      .to(el, { autoAlpha: 0, y: -40, duration: 0.03, ease: 'power2.in' }, b);
+  });
+  tl.set({}, {}, 1);
+}
+
+/* ------------------------------------------------------------------ 3 · tap, hold, release */
+function setupHold(hold) {
+  const btn = $('.hold__btn');
+  if (!btn || !hold) return;
+  const arc = $('.arc', btn), label = $('.hold__label'), read = $('.hold__read b'), state = $('.hold__read span');
+  const press = (v) => {
+    if (v && !hold.down) { if (hold.v >= 1) hold.dir = -1; else if (hold.v <= 0) hold.dir = 1; }
+    hold.down = v;
+    btn.classList.toggle('is-down', v);
+  };
+  btn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); press(true); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => btn.addEventListener(ev, () => press(false)));
+  btn.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(true); } });
+  btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') press(false); });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  ScrollTrigger.create({
+    trigger: '#comando', start: 'top 60%', end: 'bottom 60%',
+    onToggle: (s) => { hold.active = s.isActive; if (!s.isActive) { hold.down = false; hold.v = 0; hold.dir = 1; btn.classList.remove('is-down'); } },
+  });
+  let last = -1;
+  gsap.ticker.add(() => {
+    const k = Math.round(hold.v * 300) * 2 + (hold.down ? 1 : 0);
+    if (k === last) return;
+    last = k;
+    arc.style.strokeDashoffset = (100 - hold.v * 100).toFixed(2);
+    read.textContent = `${pad2(Math.round(hold.v * 30))}″`;
+    state.textContent = hold.v <= 0 ? 'Murate chiuse' : hold.v >= 1 ? 'Aperta: 25 m² di spiaggetta' : hold.down ? (hold.dir > 0 ? 'In apertura' : 'In chiusura') : 'Comando interrotto';
+    label.innerHTML = hold.v >= 1 ? 'Tieni<br>per chiudere' : 'Tieni<br>premuto';
+  });
+}
+
+/* ------------------------------------------------------------------ sipario, gamma, mare, finale */
+function setupSections() {
+  // sipario: prima la sabbia, poi l'avorio della gamma
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.curtain', start: 'top bottom', end: 'bottom top', scrub: true } })
+    .to('.curtain i:first-child', { scaleY: 1, duration: 0.55, ease: 'power2.inOut' }, 0.12)
+    .to('.curtain i:last-child', { scaleY: 1, duration: 0.5, ease: 'power2.inOut' }, 0.4);
+
+  // gamma: scorrimento orizzontale dentro una sezione bloccata, barche e sigle a profondità diverse
+  const range = $('.range'), track = $('.range__track'), count = $('.range__count b');
+  const boats = $$('.boat:not(.boat--cta)');
+  const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
+  const size = () => { range.style.height = `${window.innerHeight + dist()}px`; };
+  size();
+  ScrollTrigger.addEventListener('refreshInit', size);
+  const move = gsap.to(track, {
+    x: () => -dist(), ease: 'none',
+    scrollTrigger: {
+      trigger: range, start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true,
+      onUpdate: (s) => { count.textContent = pad2(Math.min(boats.length, 1 + Math.round(s.progress * (track.scrollWidth - window.innerWidth) / boats[0].offsetWidth))); },
+    },
+  });
+  boats.forEach((b) => {
+    const st = { trigger: b, containerAnimation: move, start: 'left right', end: 'right left', scrub: true };
+    gsap.fromTo($('.boat__ghost', b), { xPercent: -28 }, { xPercent: -72, ease: 'none', scrollTrigger: st });
+    gsap.fromTo($('.boat__img', b), { xPercent: -34, rotate: -3, scale: 0.9 }, { xPercent: -66, rotate: 3, scale: 1.04, ease: 'none', scrollTrigger: st });
+    gsap.fromTo($('.boat__info', b), { x: 90 }, { x: -40, ease: 'none', scrollTrigger: st });
+  });
+  ScrollTrigger.create({ trigger: range, start: 'top 60px', end: 'bottom 60px', toggleClass: { targets: '.nav', className: 'nav--ink' } });
+
+  // manifesto: le parole si accendono una dopo l'altra
+  const lit = $('[data-lit]');
+  if (lit && !reducedMotion) {
+    const text = lit.textContent.trim();
+    lit.setAttribute('aria-label', text);
+    lit.textContent = '';
+    const ws = text.split(/\s+/).map((w) => {
+      const s = document.createElement('span');
+      s.className = 'lw'; s.setAttribute('aria-hidden', 'true'); s.textContent = w;
+      lit.append(s, ' ');
+      return s;
+    });
+    gsap.to(ws, { opacity: 1, ease: 'none', stagger: 0.5, scrollTrigger: { trigger: lit, start: 'top 78%', end: 'bottom 45%', scrub: true } });
+  }
+
+  // film: la maschera si allarga fino a tutto schermo, le tre parole si separano
+  const film = $('.film'), fv = $('.film video');
+  if (!reducedMotion) {
+    const [w1, , w3] = $$('.film__title span');
+    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: film, start: 'top top', end: 'bottom bottom', scrub: 0.5 } })
+      .to('.film__mask', { clipPath: 'inset(0% 0% round 0px)', duration: 0.6, ease: 'power2.inOut' }, 0)
+      .fromTo('.film__mask video', { scale: 1.25 }, { scale: 1, duration: 0.6, ease: 'power2.inOut' }, 0)
+      .to(w1, { x: () => -window.innerWidth * 0.12, duration: 0.6, ease: 'power2.inOut' }, 0)
+      .to(w3, { x: () => window.innerWidth * 0.12, duration: 0.6, ease: 'power2.inOut' }, 0)
+      .to('.film__title', { autoAlpha: 0, yPercent: -40, duration: 0.2 }, 0.78);
+  }
+  ScrollTrigger.create({
+    trigger: film, start: 'top 90%', end: 'bottom top',
+    onToggle: (s) => { if (s.isActive && !reducedMotion) { fv.preload = 'auto'; fv.play().catch(() => {}); } else fv.pause(); },
+  });
+
+  // pilastri: le righe entrano in sequenza; col mouse un fotogramma del video segue il puntatore
+  gsap.from('.pillars__list li', { opacity: 0, y: 70, duration: 1.1, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '.pillars__list', start: 'top 82%' } });
+  const peek = $('.pillars__peek');
+  if (peek && finePointer) {
+    const img = $('img', peek);
+    const x = gsap.quickTo(peek, 'x', { duration: 0.5, ease: 'power3' }), y = gsap.quickTo(peek, 'y', { duration: 0.5, ease: 'power3' });
+    $$('.pillars__list li').forEach((li) => {
+      li.addEventListener('pointerenter', () => { img.src = li.dataset.shot; gsap.to(peek, { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' }); });
+      li.addEventListener('pointerleave', () => gsap.to(peek, { opacity: 0, scale: 0.8, duration: 0.35, ease: 'power2.in' }));
+      li.addEventListener('pointermove', (e) => { x(e.clientX); y(e.clientY); });
+    });
+  }
+
+  // finale: le due porte scorrono ai lati (come le murate) e scoprono il mare; poi entra il testo
+  const endBits = $$('.end__inner > *');
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#finale', start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+    .to('.end__doors i:first-child', { scaleX: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
+    .to('.end__doors i:last-child', { scaleX: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
+    .fromTo(endBits, { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.22, stagger: 0.05, ease: 'power3.out' }, 0.34)
+    .set({}, {}, 1);
+
+  // pulsanti magnetici
+  if (finePointer && !reducedMotion) {
+    $$('[data-magnet]').forEach((el) => {
+      const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' }), y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
+      el.addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * 0.28); y((e.clientY - r.top - r.height / 2) * 0.36); });
+      el.addEventListener('pointerleave', () => { x(0); y(0); });
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ avvio */
+const intro = setupOpening();
+autoReveal();
+setupMechCopy();
+setupSections();
+
+const waits = [mediaReady(video)];
+if (webglAvailable()) {
+  const assets = Promise.all([
+    fetch('media/r4/shape.json').then((r) => r.json()),
+    loadTexture('media/r4/deck.webp'), loadTexture('media/r4/wing-l.webp'),
+    loadTexture('media/r4/wing-r.webp'), loadTexture('media/r4/platform.webp'),
+  ]).then(([shape, deck, wingL, wingR, platform]) => {
+    [deck, wingL, wingR, platform].forEach((t) => { if (t) t.anisotropy = 8; });
+    const api = buildScene(shape, { deck, wingL, wingR, platform });
+    setupHold(api.hold);
+    ScrollTrigger.refresh();
+  }).catch((err) => { console.warn('scena 3D non disponibile', err); noWebGLFallback(); });
+  waits.push(assets);
+} else {
+  noWebGLFallback();
+}
+boot(waits, { onReady: () => intro.play() });

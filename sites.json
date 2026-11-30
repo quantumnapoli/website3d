@@ -227,6 +227,20 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "evoyachts",
+      "name": "EVO Yachts",
+      "sector": "yachting",
+      "official": "https://www.evoyachts.com/",
+      "status": "in-produzione",
+      "category": "Yacht · Napoli",
+      "concept": "Trenta secondi — lo scroll è il tap che apre le murate",
+      "colors": {
+        "bg": "#06101d",
+        "fg": "#f9f5f0",
+        "accent": "#e3b592"
+      }
     }
   ]
 }

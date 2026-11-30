@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EVO Yachts — Trenta secondi</title>
+  <meta name="description" content="Concept 3D per EVO Yachts: scorri e la barca si allarga. Le murate XTensions si aprono, la piattaforma di poppa esce, la spiaggetta diventa un'isola privata.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#06101d">
+  <meta property="og:title" content="EVO Yachts — Trenta secondi">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%231c1919'/><path d='M14 40 46 16h8L22 48z' fill='%23e3b592'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;125,300;125,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader">
+    <div class="loader__inner">
+      <svg class="logo" viewBox="0 0 143 39" role="img" aria-label="EVO"><path d="M65.75 2.68H22.76l-.9 8.57h27.51v2.69H21.59l-.61 5.79h39.46l-.3 2.69H18.01l.88-8.48H0v-2.69h19.18L20.35 0h48.37l-3.34 32.07L105.71 0H143l-.16 1.55c-.2 1.97-1.21 11.9-1.52 14.58-.46 3.94-3.14 6.29-7.19 6.29H86.95l3.42-2.69h43.76c2.67 0 4.23-1.35 4.53-3.91.27-2.39 1.11-10.56 1.38-13.14h-33.4L62.06 38.13z" fill="currentColor" fill-rule="evenodd"/></svg>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="EVO Yachts, torna all'inizio">
+      <svg class="logo" viewBox="0 0 143 39" aria-hidden="true"><path d="M65.75 2.68H22.76l-.9 8.57h27.51v2.69H21.59l-.61 5.79h39.46l-.3 2.69H18.01l.88-8.48H0v-2.69h19.18L20.35 0h48.37l-3.34 32.07L105.71 0H143l-.16 1.55c-.2 1.97-1.21 11.9-1.52 14.58-.46 3.94-3.14 6.29-7.19 6.29H86.95l3.42-2.69h43.76c2.67 0 4.23-1.35 4.53-3.91.27-2.39 1.11-10.56 1.38-13.14h-33.4L62.06 38.13z" fill="currentColor" fill-rule="evenodd"/></svg>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#meccanismo">XTensions</a>
+      <a href="#gamma">Gamma</a>
+      <a href="#mare">Cantiere</a>
+    </nav>
+    <a class="nav__cta" href="https://www.evoyachts.com/where/" target="_blank" rel="noopener" data-magnet>Trova rivenditore</a>
+  </header>
+
+  <main id="top">
+    <!-- 1 · APERTURA: il video dall'alto segue lo scroll, la barca si allarga -->
+    <section class="open" id="apertura" aria-label="La barca si apre">
+      <div class="open__stage">
+        <div class="open__media">
+          <video class="bg-video" muted playsinline preload="auto"
+                 data-src="media/apertura.mp4" data-poster="media/apertura-poster.jpg"
+                 data-src-mobile="media/apertura-mobile.mp4" data-poster-mobile="media/apertura-mobile-poster.jpg"
+                 aria-label="Ripresa aerea di EVO R4: le murate di poppa si abbassano ai lati e la piattaforma esce"></video>
+        </div>
+        <div class="open__shade" aria-hidden="true"></div>
+
+        <div class="open__intro" data-depth="0.7">
+          <p class="kicker"><span>EVO R4</span><span>Murate XTensions</span></p>
+          <h1 class="open__title"><span class="line" data-chars>Beyond the</span><span class="line" data-chars>Unexpected</span></h1>
+          <p class="open__lead">Un gesto e 30 secondi. Scorri: sei tu a tenere premuto.</p>
+        </div>
+
+        <div class="open__words" data-depth="1.1" aria-hidden="true">
+          <span class="word">Largo</span>
+          <span class="word">Più largo</span>
+          <span class="word">Larghissimo</span>
+        </div>
+
+        <div class="hud" data-depth="1.4">
+          <ol class="hud__states" aria-label="Stati della barca">
+            <li class="is-on"><i></i>Run</li>
+            <li><i></i>Enjoy</li>
+            <li><i></i>Dare</li>
+          </ol>
+          <div class="hud__timer" aria-hidden="true">
+            <span class="hud__sec">00</span><span class="hud__unit">″</span>
+            <small>di 30″</small>
+          </div>
+          <div class="hud__hold" aria-hidden="true">
+            <span>tap</span><div class="hud__bar"><i></i></div><span>release</span>
+          </div>
+        </div>
+
+        <ul class="open__facts">
+          <li><b>+40<small>%</small></b><span>superficie espandibile</span></li>
+          <li><b>25<small> m²</small></b><span>di spiaggetta a murate aperte</span></li>
+          <li><b>30<small>″</small></b><span>dal tap sul touch screen</span></li>
+        </ul>
+
+        <p class="open__hint" aria-hidden="true"><i></i>Scorri per aprire</p>
+      </div>
+    </section>
+
+    <!-- 2 · MECCANISMO: la scena 3D, camera dallo zenit a pelo d'acqua -->
+    <section class="mech" id="meccanismo" aria-label="Come si apre">
+      <div class="mech__stage">
+        <div class="mech__fallback">
+          <img src="media/official/stato-run.webp" alt="EVO R4 dall'alto, murate chiuse" loading="lazy" decoding="async" width="1264" height="602">
+          <img src="media/official/stato-enjoy.webp" alt="EVO R4 dall'alto, murate XTensions aperte" loading="lazy" decoding="async" width="1264" height="602">
+          <img src="media/official/stato-dare.webp" alt="EVO R4 dall'alto, murate aperte e piattaforma Transformer estesa" loading="lazy" decoding="async" width="1264" height="602">
+        </div>
+
+        <article class="step" data-step="0">
+          <span class="step__n">01 — Isola privata</span>
+          <h2>Il minimalismo non esiste</h2>
+          <p>Un gesto e 30 secondi per trasformare le linee filanti di R4 in un gioiello high-tech, fatto per diventare la tua isola privata.</p>
+        </article>
+        <article class="step" data-step="1">
+          <span class="step__n">02 — XTensions</span>
+          <h2>Le murate diventano terrazze</h2>
+          <p>Basta un tap sul touch screen dei comandi e in 30 secondi si aprono le murate XTensions, che trasformano la spiaggetta in un’area di 25 mq.</p>
+        </article>
+        <article class="step" data-step="2">
+          <span class="step__n">03 — Transformer</span>
+          <h2>La poppa scende in mare</h2>
+          <p>La piattaforma supplementare Transformer ruota di 270° sul proprio asse per supportare l’imbarco e lo sbarco, tuffi e giochi d’acqua, e per stare ancora più vicini al mare.</p>
+        </article>
+        <article class="step" data-step="3">
+          <span class="step__n">04 — Run · Enjoy · Dare</span>
+          <h2>Non passerai inosservato</h2>
+          <p>Un lounge, un solarium con chaise longue integrate, un open space per feste. Poi si richiude e si riparte.</p>
+        </article>
+
+        <div class="tags webgl-only" aria-hidden="true">
+          <span class="tag" data-tag="beam"><b>6,3 m</b>apertura massima</span>
+          <span class="tag" data-tag="plus"><b>+40%</b>superficie</span>
+          <span class="tag" data-tag="plat"><b>270°</b>Transformer</span>
+        </div>
+        <div class="mech__rail webgl-only" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 3 · TAP, HOLD, RELEASE: il visitatore aziona le murate -->
+    <section class="hold" id="comando" aria-label="Tap, hold, release">
+      <div class="hold__inner">
+        <span class="step__n">App EVO</span>
+        <h2 class="hold__title" data-split="words">Tap, hold, release</h2>
+        <p class="hold__text" data-reveal>L’app EVO controlla ogni sistema presente sullo yacht. Grazie al sistema di sicurezza, il comando si interrompe nel momento esatto in cui stacchi il dito dallo schermo.</p>
+        <div class="hold__ctrl webgl-only" data-reveal>
+          <button class="hold__btn" type="button" aria-label="Tieni premuto per aprire le murate">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="arc" cx="60" cy="60" r="54" pathLength="100"/></svg>
+            <span class="hold__label">Tieni<br>premuto</span>
+          </button>
+          <p class="hold__read" aria-live="polite"><b>00″</b><span>Murate chiuse</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- transizione: sipario color sabbia -->
+    <div class="curtain" aria-hidden="true"><i></i><i></i></div>
+
+    <!-- 4 · GAMMA: scorrimento orizzontale pinnato -->
+    <section class="range" id="gamma" aria-label="La gamma EVO">
+      <div class="range__pin">
+        <header class="range__head">
+          <span class="step__n">La gamma</span>
+          <h2>Siamo fatti di evoluzione</h2>
+        </header>
+        <div class="range__track">
+          <article class="boat">
+            <span class="boat__ghost" aria-hidden="true">V8</span>
+            <img class="boat__img" src="media/official/model-v8.webp" alt="EVO V8 visto dall'alto di tre quarti" loading="lazy" decoding="async" width="1000" height="738">
+            <div class="boat__info">
+              <h3>Evo V8</h3><p>La navigazione si rivoluziona</p>
+              <dl><div><dt>velocità massima</dt><dd>24 kn</dd></div><div><dt>lunghezza</dt><dd>24 m</dd></div><div><dt>ospiti a bordo</dt><dd>12</dd></div></dl>
+              <a href="https://www.evoyachts.com/v8/" target="_blank" rel="noopener">Scopri V8</a>
+            </div>
+          </article>
+          <article class="boat">
+            <span class="boat__ghost" aria-hidden="true">R6</span>
+            <img class="boat__img" src="media/official/model-r6.webp" alt="EVO R6 visto dall'alto di tre quarti" loading="lazy" decoding="async" width="1000" height="522">
+            <div class="boat__info">
+              <h3>Evo R6</h3><p>Niente è ciò che sembra</p>
+              <dl><div><dt>velocità massima</dt><dd>35 kn</dd></div><div><dt>lunghezza</dt><dd>18 m</dd></div><div><dt>ospiti a bordo</dt><dd>16</dd></div></dl>
+              <a href="https://www.evoyachts.com/r6/" target="_blank" rel="noopener">Scopri R6</a>
+            </div>
+          </article>
+          <article class="boat">
+            <span class="boat__ghost" aria-hidden="true">R4</span>
+            <img class="boat__img" src="media/official/model-r4wa.webp" alt="EVO R4 WA visto dall'alto di tre quarti" loading="lazy" decoding="async" width="932" height="715">
+            <div class="boat__info">
+              <h3>Evo R4 WA</h3><p>La forma è solo l’inizio</p>
+              <dl><div><dt>velocità massima</dt><dd>38 kn</dd></div><div><dt>lunghezza</dt><dd>13 m</dd></div><div><dt>ospiti a bordo</dt><dd>12</dd></div></dl>
+              <a href="https://www.evoyachts.com/r4-wa/" target="_blank" rel="noopener">Scopri R4 WA</a>
+            </div>
+          </article>
+          <article class="boat">
+            <span class="boat__ghost" aria-hidden="true">Icone</span>
+            <img class="boat__img" src="media/official/model-r4icone.webp" alt="EVO R4 Icone visto dall'alto di tre quarti" loading="lazy" decoding="async" width="832" height="729">
+            <div class="boat__info">
+              <h3>Evo R4 Icone</h3><p>Un’icona non resta immobile</p>
+              <dl><div><dt>velocità massima</dt><dd>35 kn</dd></div><div><dt>lunghezza fuori tutto</dt><dd>13,92 m</dd></div><div><dt>persone a bordo</dt><dd>12</dd></div></dl>
+              <a href="https://www.evoyachts.com/r4-icone/" target="_blank" rel="noopener">Scopri R4 Icone</a>
+            </div>
+          </article>
+          <article class="boat">
+            <span class="boat__ghost" aria-hidden="true">T3</span>
+            <img class="boat__img" src="media/official/model-t3.webp" alt="EVO T3 visto dall'alto di tre quarti" loading="lazy" decoding="async" width="949" height="413">
+            <div class="boat__info">
+              <h3>Evo T3</h3><p>Sportivamente elegante</p>
+              <dl><div><dt>velocità massima</dt><dd>30 kn</dd></div><div><dt>lunghezza</dt><dd>12 m</dd></div><div><dt>ospiti a bordo</dt><dd>12</dd></div></dl>
+              <a href="https://www.evoyachts.com/t3/" target="_blank" rel="noopener">Scopri T3</a>
+            </div>
+          </article>
+          <article class="boat">
+            <span class="boat__ghost" aria-hidden="true">T2</span>
+            <img class="boat__img" src="media/official/model-t2.webp" alt="EVO T2 visto dall'alto di tre quarti" loading="lazy" decoding="async" width="980" height="514">
+            <div class="boat__info">
+              <h3>Evo T2</h3><p>Essenziale, minimale, esclusivo</p>
+              <dl><div><dt>velocità massima</dt><dd>38 kn</dd></div><div><dt>lunghezza</dt><dd>8 m</dd></div><div><dt>ospiti a bordo</dt><dd>8</dd></div></dl>
+              <a href="https://www.evoyachts.com/t2/" target="_blank" rel="noopener">Scopri T2</a>
+            </div>
+          </article>
+          <article class="boat boat--cta">
+            <p>Nessuno yacht è uguale all’altro, perché è espressione unica della personalità di chi lo sceglie.</p>
+            <a class="btn btn--dark" href="https://www.evoyachts.com/r4/" target="_blank" rel="noopener" data-magnet>Scopri R4</a>
+          </article>
+        </div>
+        <div class="range__count" aria-hidden="true"><b>01</b><span>/ 06</span></div>
+      </div>
+    </section>
+
+    <!-- 5 · IN MARE: testo che si accende, video ufficiale in una maschera che si allarga, i cinque pilastri -->
+    <section class="sea" id="mare" aria-label="Never stop changing">
+      <div class="sea__manifesto">
+        <span class="step__n">Never stop changing</span>
+        <p class="sea__lit" data-lit>Dal momento in cui abbiamo presentato il nostro yacht con le murate apribili, non abbiamo mai smesso di innovare e spingerci al di là dell’immaginazione.</p>
+      </div>
+
+      <div class="film">
+        <div class="film__pin">
+          <div class="film__mask">
+            <video class="bg-video" src="media/mare.mp4" poster="media/mare-poster.jpg" muted loop playsinline preload="none"
+                   aria-label="Riprese ufficiali EVO Yachts in navigazione"></video>
+          </div>
+          <h2 class="film__title" aria-label="Never stop changing"><span>Never</span><span>stop</span><span>changing</span></h2>
+        </div>
+      </div>
+
+      <div class="pillars">
+        <header class="pillars__head">
+          <span class="step__n">Valerio Rivellini · Head of Design and Engineering</span>
+          <h2 data-split="words">I 5 pilastri del design</h2>
+        </header>
+        <ol class="pillars__list">
+          <li data-shot="media/official/shot1.webp"><b>Sogni</b><span>il luogo dove nascono le idee</span></li>
+          <li data-shot="media/official/shot3.webp"><b>Geometrie</b><span>la ricerca di forme perfette per trasformare l’immaginazione in realtà</span></li>
+          <li data-shot="media/official/shot5.webp"><b>Ingegno</b><span>per affrontare le problematiche con le soluzioni più adatte</span></li>
+          <li data-shot="media/official/shot2.webp"><b>Polvere</b><span>come quella del cantiere, dove non si smette di perfezionare il progetto</span></li>
+          <li data-shot="media/official/shot6.webp"><b>Equilibrio</b><span>tra forma, funzione e prestazioni</span></li>
+        </ol>
+        <div class="pillars__peek" aria-hidden="true"><img src="media/official/shot1.webp" alt="" loading="lazy" decoding="async" width="960" height="540"></div>
+        <p class="pillars__who" data-reveal>EVO Yachts è un’idea nata nel 2014 dall’incontro tra Blu Emme Yachts e lo yacht designer Valerio Rivellini. Il cantiere è vicino Napoli, una città dalla lunga storia cantieristica.</p>
+      </div>
+    </section>
+
+    <!-- 6 · FINALE: le porte si aprono sul mare, la barca torna dall'alto -->
+    <section class="end" id="finale" aria-label="Trova il tuo yacht EVO">
+      <div class="end__stage">
+      <div class="end__doors" aria-hidden="true"><i></i><i></i></div>
+      <div class="end__inner">
+        <span class="step__n">Beyond the Unexpected</span>
+        <h2 class="end__title">Trova il tuo yacht EVO</h2>
+        <p>Vieni a vedere cosa significa guidare EVO, contattaci oppure trova il dealer più vicino a te per provare uno dei nostri yacht.</p>
+        <div class="end__cta">
+          <a class="btn btn--fill" href="https://www.evoyachts.com/where/" target="_blank" rel="noopener" data-magnet>Trova rivenditore</a>
+          <a class="btn" href="mailto:info@evoyachts.com" data-magnet>Contattaci</a>
+          <a class="btn" href="https://www.evoyachts.com/" target="_blank" rel="noopener" data-magnet>Sito ufficiale</a>
+        </div>
+        <address class="end__addr">
+          <span><b>Cantieri</b>Consorzio Meridionale per la Nautica, Loc. S. Sossio, Via del Divino Amore, edificio 9a · 81039 Villa Literno (CE)</span>
+          <span><b>Ufficio centrale</b>Via Carceri Vecchie 11/A · 80046 San Giorgio a Cremano</span>
+        </address>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da EVO Yachts. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.evoyachts.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>
