@@ -11,6 +11,7 @@ const LINKS = [
   ['#energia', 'Tostatura'],
   ['#processo', 'Processo'],
   ['#catalogo', 'Miscele'],
+  ['#spot', 'Lo spot'],
   ['#cultura', 'Espresso'],
   ['#horeca', 'Shop & Horeca'],
 ] as const;

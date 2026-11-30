@@ -152,10 +152,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ticks li span { background: rgba(7, 7, 12, 0.78); padding: 3px 7px; border-radius: 3px; } /* contrasto garantito anche sopra la lama rossa */
 .ticks li[data-on='true'] { color: #fff; }
 .ticks li[data-on='true'] i { width: 54px; background: var(--red); }
-.hero__pack { position: absolute; z-index: 3; left: 50%; top: 50%; width: auto; height: min(62svh, 600px); translate: -50% -50%; visibility: hidden; }
+.hero__pack { position: absolute; z-index: 3; left: 56%; top: 50%; width: auto; height: min(62svh, 600px); translate: -50% -50%; visibility: hidden; }
 .hero__pack img { height: 100%; width: auto; filter: drop-shadow(0 40px 60px rgba(0,0,0,.6)); }
 .hero__slab { position: absolute; z-index: 2; inset: 0; background: var(--red); visibility: hidden; clip-path: polygon(62% 0, 62% 0, 38% 100%, 38% 100%); }
-.hero__packinfo { position: absolute; z-index: 4; right: var(--gutter); bottom: calc(var(--pill-space) + 48px); text-align: right; visibility: hidden; max-width: 34ch; }
+.hero__packinfo { position: absolute; z-index: 4; left: var(--gutter); bottom: calc(var(--pill-space) + 48px); text-align: left; visibility: hidden; max-width: min(34ch, 30vw); }
 .hero__packinfo .display { font-size: clamp(2.6rem, 5vw, 5rem); }
 .hero__packinfo p { margin: 8px 0 16px; font-weight: 600; }
 .hero__packinfo .btn--red { background: #fff; color: var(--red); border-color: #fff; }
@@ -169,8 +169,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .ticks li[data-on='true'] i { width: 40px; }
   .hero__intro { bottom: calc(var(--pill-space) + 36px); }
   .beats { height: 10.5rem; }
-  .hero__pack { height: 36svh; top: 33%; }
-  .hero__packinfo { left: var(--gutter); right: var(--gutter); text-align: left; }
+  .hero__pack { height: 36svh; top: 33%; left: 50%; }
+  .hero__packinfo { left: var(--gutter); right: var(--gutter); max-width: none; }
   .hero__slab { clip-path: polygon(100% 18%, 100% 18%, 0 58%, 0 58%); }
 }
 
@@ -343,6 +343,32 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ==========================================================================
    07 CULTURA — maschera circolare + video scrubbato
    ========================================================================== */
+/* ==========================================================================
+   06b LO SPOT — cornice che si apre da lama diagonale a schermo pieno
+   ========================================================================== */
+.spot { position: relative; background: var(--night); padding: var(--s-9) 0 calc(var(--cut) + var(--s-8)); overflow: clip; }
+.spot__head { padding: 0 var(--gutter); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 34ch); gap: var(--s-4) var(--s-7); align-items: end; }
+.spot__head .kicker { grid-column: 1 / -1; }
+.spot__head .display { font-size: clamp(3.4rem, 9vw, 9.6rem); }
+.spot__head .display em { font-style: normal; color: var(--red); }
+.spot__head p { margin: 0; font-weight: 500; font-size: clamp(1.05rem, .6vw + .8rem, 1.35rem); line-height: 1.4; }
+.spot__frame { position: relative; margin: var(--s-7) var(--gutter) 0; aspect-ratio: 16 / 9; max-height: 86svh; background: #000; overflow: hidden; }
+.spot__frame video, .spot__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.spot__tag { position: absolute; left: 16px; top: 16px; z-index: 2; }
+.spot__ctrl { position: absolute; z-index: 2; left: 16px; bottom: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.spot__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255,255,255,.5); background: rgba(7,7,12,.72); color: #fff; font-weight: 800; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
+.spot__btn:hover { background: var(--red); border-color: var(--red); }
+.spot__btn:disabled { opacity: .6; cursor: default; }
+.spot__ic { width: 10px; height: 12px; }
+.spot__ic--play { background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.spot__ic--pause { border-inline: 3px solid currentColor; }
+.spot__src { padding: 12px var(--gutter) 0; margin: 0; color: var(--muted); font-size: .78rem; }
+@media (max-width: 760px) {
+  .spot__head { grid-template-columns: 1fr; }
+  .spot__frame { margin-inline: 0; }
+  .spot__btn { min-height: 40px; padding: 0 14px; font-size: .72rem; }
+}
+
 .cultura { position: relative; background: var(--paper); color: var(--ink); padding: var(--s-9) 0 var(--s-9); overflow: clip; clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); margin-top: calc(var(--cut) * -1); }
 .cultura__head { padding: calc(var(--cut) * .5) var(--gutter) 0; }
 .cultura__head .display { font-size: clamp(3.4rem, 10vw, 11rem); }

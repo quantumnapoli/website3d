@@ -7,7 +7,9 @@ import { BEATS, SHOP } from '@/lib/data';
 
 // inizio di ciascun beat sul progresso della sequenza (video 15 s: A 0–5, B 5–10, C 10–15)
 const BEAT_AT = [0, 0.12, 0.36, 0.53, 0.68, 0.85];
-const SEQ_END = 0.88; // parte della timeline dedicata ai fotogrammi; il resto è compositing
+const SEQ_START = 0.1; // prima il titolo esplode e sparisce, solo dopo parte la goccia
+const SEQ_END = 0.88; // fine dei fotogrammi; il resto è compositing
+const seqAt = (p: number) => SEQ_START + p * (SEQ_END - SEQ_START); // progresso della sequenza → tempo sulla timeline
 
 // .ch è pilotato dallo scroll (esplosione); .ch__i è l'involucro interno animato dall'ingresso: nessun conflitto
 // larghezza di ogni lettera in Anton (em, misurata): il riquadro non dipende dal font, quindi nessuno spostamento quando Anton sostituisce il fallback
@@ -83,19 +85,20 @@ export default function Hero() {
           scrollTrigger: {
             trigger: el,
             start: 'top top',
-            end: mob ? '+=520%' : '+=600%',
+            end: mob ? '+=590%' : '+=680%', // allungato del tratto del titolo: la sequenza conserva la stessa corsa di prima
             pin: true,
             scrub: 0.35,
             refreshPriority: 3,
             anticipatePin: 1,
           },
         });
+        // la goccia resta ferma sul primo fotogramma finché il titolo non è sparito del tutto
         tl.to(proxy, {
-          f: 1, duration: SEQ_END,
+          f: 1, duration: SEQ_END - SEQ_START,
           onUpdate: () => { seq.current?.setProgress(proxy.f); setBeat(proxy.f); },
-        }, 0);
+        }, SEQ_START);
 
-        // titolo: le lettere esplodono con il primo impulso di scroll
+        // titolo: le lettere esplodono con il primo impulso di scroll e sono via entro SEQ_START
         tl.to('.hero__title .ch', {
           x: () => gsap.utils.random(-45, 45) + 'vw',
           y: () => gsap.utils.random(-70, 70) + 'vh',
@@ -103,16 +106,16 @@ export default function Hero() {
           scale: () => gsap.utils.random(0.3, 2.6),
           autoAlpha: 0,
           ease: 'power4.in',
-          duration: 0.09,
-          stagger: { each: 0.004, from: 'random' },
-        }, 0.005);
+          duration: 0.07,
+          stagger: { each: 0.0022, from: 'random' },
+        }, 0.004);
         tl.to('.hero__intro', { autoAlpha: 0, y: -30, duration: 0.04 }, 0);
 
         // didascalie dei 6 beat
         const beats = gsap.utils.toArray<HTMLElement>('.beat');
         beats.forEach((b, i) => {
-          const s = Math.max(0.06, BEAT_AT[i] * SEQ_END);
-          const e = i < beats.length - 1 ? BEAT_AT[i + 1] * SEQ_END : 0.9;
+          const s = seqAt(BEAT_AT[i]);
+          const e = i < beats.length - 1 ? seqAt(BEAT_AT[i + 1]) : 0.9;
           tl.fromTo(b, { autoAlpha: 0, yPercent: 70, skewY: 9 }, { autoAlpha: 1, yPercent: 0, skewY: 0, duration: 0.03, ease: 'expo.out' }, s);
           tl.to(b, { autoAlpha: 0, yPercent: -60, skewY: -6, duration: 0.025, ease: 'power4.in' }, e - 0.03);
         });
@@ -122,7 +125,7 @@ export default function Hero() {
         tl.set('.hero__slab', { visibility: 'visible' }, 0.914);
         tl.to('.hero__slab', { clipPath: mob ? 'polygon(100% 18%, 100% 68%, 0 108%, 0 58%)' : 'polygon(62% 0, 84% 0, 60% 100%, 38% 100%)', duration: 0.05, ease: 'expo.out' }, 0.915);
         tl.fromTo('.hero__pack', { autoAlpha: 0, y: 140, scale: 0.86, rotate: -4 }, { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: 0.06, ease: 'expo.out' }, 0.925);
-        tl.fromTo('.hero__packinfo', { autoAlpha: 0, x: 60 }, { autoAlpha: 1, x: 0, duration: 0.05, ease: 'expo.out' }, 0.95);
+        tl.fromTo('.hero__packinfo', { autoAlpha: 0, x: -60 }, { autoAlpha: 1, x: 0, duration: 0.05, ease: 'expo.out' }, 0.95);
         tl.to({}, { duration: 0.03 }, 0.98);
       });
     }, el); }, 0);

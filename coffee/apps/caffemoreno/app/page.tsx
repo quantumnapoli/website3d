@@ -3,6 +3,7 @@ import Nav from '@/components/Nav';
 import Catalog from '@/components/Catalog';
 import CulturaStage from '@/components/CulturaStage';
 import Director from '@/components/Director';
+import Spot from '@/components/Spot';
 import { CATALOG_PDF, LAB, OFFICIAL, SHOP, TIMELINE } from '@/lib/data';
 
 const ch = (w: string) => w.split('').map((c, i) => <span className="ch" key={i}>{c}</span>);
@@ -158,6 +159,9 @@ export default function Page() {
         {/* 06 — CATALOGO */}
         <Catalog />
 
+        {/* 06b — LO SPOT UFFICIALE */}
+        <Spot />
+
         {/* 07 — CULTURA DELL'ESPRESSO */}
         <section id="cultura" className="cultura" data-section aria-labelledby="cultura-t">
           <div className="cultura__head">
@@ -179,12 +183,12 @@ export default function Page() {
                   <div><h3>Gran Caffè Gambrinus · Napoli</h3><p>Il bar più prestigioso di Napoli, secondo l’azienda, serve ancora oggi le sue migliori miscele.</p></div>
                 </div>
                 <div className="place">
-                  <b>2010</b>
-                  <div><h3>Antico Caffè Greco · Roma</h3><p>Con l’acquisizione del marchio Caffè Teichner arriva la fornitura allo storico caffè di via Condotti.</p></div>
-                </div>
-                <div className="place">
                   <b>1996</b>
                   <div><h3>L’espresso a casa</h3><p>Tra le prime torrefazioni campane a dedicare linee al monoporzionato: cialde in carta filtro, poi capsule compatibili.</p></div>
+                </div>
+                <div className="place">
+                  <b>2010</b>
+                  <div><h3>Antico Caffè Greco · Roma</h3><p>Con l’acquisizione del marchio Caffè Teichner arriva la fornitura allo storico caffè di via Condotti.</p></div>
                 </div>
               </div>
             </div>
