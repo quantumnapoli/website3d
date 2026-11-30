@@ -804,7 +804,7 @@ if (hasGL) {
 }
 
 function buildMovement() {
-  const st = createStage({ fov: 35, cameraPosition: [0, 0, 46], exposure: 1.05, far: 260 });
+  const st = createStage({ fov: 35, cameraPosition: [0, 0, 46], exposure: 1.05, far: 260, dprMax: 1.25 });
   const { scene, camera, renderer } = st;
   const canvas = renderer.domElement;
   canvas.style.visibility = 'hidden';
@@ -830,7 +830,7 @@ function buildMovement() {
   const goldSat = new THREE.MeshStandardMaterial({ color: 0xcfa76c, metalness: 1, roughness: 0.36 });
   const steel = new THREE.MeshStandardMaterial({ color: 0xd8d3cb, metalness: 1, roughness: 0.2 });
   const plateMat = new THREE.MeshStandardMaterial({ color: 0x2d241d, metalness: 0.85, roughness: 0.48 });
-  const rubyMat = new THREE.MeshPhysicalMaterial({ color: 0xb3101f, metalness: 0, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.04, emissive: 0x5a0009, emissiveIntensity: 0.7 });
+  const rubyMat = new THREE.MeshStandardMaterial({ color: 0xb3101f, metalness: 0.15, roughness: 0.06, emissive: 0x5a0009, emissiveIntensity: 0.7, envMapIntensity: 1.6 });
 
   /* --- geometrie --- */
   const M = 0.05; // modulo: dimensione del dente
@@ -1228,6 +1228,7 @@ function buildMovement() {
     minHand.rotation.z = -(mins / 60) * TAU;
     hourHand.rotation.z = -(((now.getHours() % 12) + mins / 60) / 12) * TAU;
     crystalMat.opacity = smooth(1.86, 2.0, Ss) * 0.2;
+    crystal.visible = crystalMat.opacity > 0.001;
 
     // polvere e viti
     dustMat.uniforms.uTime.value = t;

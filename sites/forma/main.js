@@ -277,9 +277,9 @@ function heroIntro() {
 function setupVuoto() {
   const words = splitWords($('#vuotoText'), { clip: false });
   if (reducedMotion) return;
-  gsap.set(words, { x: () => window.innerWidth * 0.9 });
+  gsap.set(words, { x: () => window.innerWidth * 0.9, opacity: 0 });
   gsap.to(words, {
-    x: 0, stagger: 0.02, ease: 'power4.inOut',
+    x: 0, opacity: 1, stagger: 0.02, ease: 'power4.inOut',
     scrollTrigger: { trigger: '#vuoto', start: 'top top', end: 'bottom bottom', scrub: true, pin: '.vuoto__pin', pinSpacing: false },
   });
   gsap.fromTo('.vuoto__eyebrow', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, scrollTrigger: { trigger: '#vuoto', start: 'top 60%', end: 'top 20%', scrub: true } });
@@ -363,7 +363,7 @@ function setupMateria() {
 // ---------------------------------------------------------------- CAMPIONARIO: ventaglio (043)
 function setupFan() {
   const fan = $('.fan'), cards = $$('.fan__card'), desc = $('.fan__desc');
-  const angle = portrait() ? 9 : 7;
+  const angle = portrait() ? 6.2 : 7;
   const mid = (cards.length - 1) / 2;
   cards.forEach((c, i) => gsap.set(c, { rotation: angle * (i - mid) }));
   const show = (c) => { desc.textContent = c ? c.dataset.desc : 'Passa sopra un campione, o toccalo.'; };
@@ -385,6 +385,7 @@ function setupFan() {
     scrollTrigger: { trigger: '.fan', start: 'top 75%' },
     onComplete: () => fan.classList.add('on'),
   });
+  gsap.fromTo('.camp__fig', { yPercent: 20 }, { yPercent: -15, ease: 'none', scrollTrigger: { trigger: '#campionario', start: 'top bottom', end: 'bottom top', scrub: true } });
   gsap.from('.camp__title .c', { yPercent: 110, stagger: 0.05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.camp__title', start: 'top 85%' } });
 }
 
@@ -437,7 +438,7 @@ const CFG_TEXT = {
 const cfgState = { target: 'poltrona', poltrona: 'tessuto', tavolo: 'marmo' };
 function cfgVO() {
   if (!S3) return;
-  if (portrait()) { S3.vo.x = 0; S3.vo.y = -0.2; } else { S3.vo.x = window.innerWidth > 1100 ? 0.2 : 0.16; S3.vo.y = 0; }
+  if (portrait()) { S3.vo.x = 0; S3.vo.y = -0.2; } else { S3.vo.x = window.innerWidth > 1100 ? 0.16 : 0.12; S3.vo.y = 0; }
 }
 function setupConfiguratore() {
   const tabs = $$('.cfg__tab'), sws = $$('.sw'), readout = $('.cfg__readout');
@@ -554,12 +555,12 @@ function setupDialog() {
     title.textContent = b.dataset.cta;
     if (lenis) lenis.stop();
     dlg.showModal();
-    $('.btn[data-close]', dlg).focus();
-    if (!reducedMotion) gsap.fromTo(dlg, { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+    $('.btn[data-close]', dlg).focus({ preventScroll: true });
   }));
   $$('[data-close]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { if (lenis) lenis.start(); if (opener) opener.focus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg.open) { e.preventDefault(); dlg.close(); } });
+  dlg.addEventListener('close', () => { if (lenis) lenis.start(); if (opener) opener.focus({ preventScroll: true }); });
 }
 
 // ---------------------------------------------------------------- microinterazioni

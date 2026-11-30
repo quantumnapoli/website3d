@@ -79,25 +79,55 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL (fallback verificato; fps non verificabili qui: vedi note)
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+
+## Regia realizzata
+
+| # | Sezione (`id`) | Cosa succede |
+|---|---|---|
+| 0 | loader | 60 tacche che si accendono con il caricamento reale (font + buffer del video), poi iride che si chiude. Intro < 2 s: lettere di CHRONOS che cadono in ordine casuale, anello di 120 tacche che si disegna, il video avanza da solo fino a 0,45 s. |
+| 1 | `hero` | Pin 450%: `currentTime` del video segue lo scroll avanti e indietro (un seek per frame, mai durante `seeking`, nessun seek a hero superata). 4 fasi di testo sincronizzate (0-0,17 / 0,17-0,42 / 0,42-0,75 / 0,75-1), HUD con tempo interno, righello di tacche e indice di fase. Uscita: iride circolare sull'orologio con anello d'oro, fuori dall'iride compare la polvere d'oro 3D. `hero-mobile.mp4` se la viewport è verticale. |
+| 2 | `secondo` | Sticky 150vh: quadrante di 60 tacche con lancetta dei secondi a scatti legata allo scroll, testo "a tacche" (le parole si accendono a ogni scatto), titolo a lettere che cadono (027). Dietro: polvere d'oro e viti microscopiche Three.js, la camera vola in avanti. Uscita: il quadrante ruota di 90°. |
+| 3 | `movimento` | Pin 300%: treno di 7 ingranaggi procedurali (ExtrudeGeometry con denti, razze scheletrate, pignoni), rapporti reali fra i denti e scatto dello scappamento (tutto il treno avanza a scatti, il bilanciere con spirale oscilla a ogni scatto). Ingresso con rollio di 90° della camera e titolo che ruota. Assemblaggio (morphing esploso → montato), camera su CatmullRom fra le ruote, luce key che gira, rubino che pulsa a ogni battito. Finale: la cassa si chiude in due metà, il quadrante emerge, il vetro si solidifica, le lancette segnano l'ora reale. Velocità legata allo scroll (anche all'indietro) + corona da trascinare per "caricare" il movimento (pointer, touch, tastiera). |
+| 4 | `complicazioni` | Pin 200%: l'iride si apre dal centro dell'orologio 3D (zoom-through nel vetro), 4 lenti circolari su un cerchio di tacche che ruota con soste (007), testo e contatore I-IV. Ritagli locali di `detail-1` (`media/cx-*.webp`). |
+| 5 | `anatomia` | Riflettore (044) su `detail-2`: segue il mouse; su touch tocchi un punto o lo lasci percorrere i 5 hotspot con lo scroll. Hotspot accessibili da tastiera, scheda calibro di fantasia dichiarata. |
+| 6 | `boutique` | `hero-end.jpg` che si apre da una tendina `inset` arrotondata, anelli di tacche, CTA "Prenota un appuntamento in boutique", "Scopri il calibro C-01", "Riavvolgi il tempo" (torna su in 4 s: il video si riavvolge). |
+
+Navigazione: quadrante fisso in basso a destra (lancetta delle ore = pagina, dei minuti = sezione, secondi rossi = ora reale,
+numero romano della sezione), click/tap → menu radiale a mezzo quadrante con lancetta che punta la voce (iride dal pulsante,
+Esc, frecce, focus intrappolato). CTA "Prenota in boutique" fissa in alto. Tutte le CTA aprono il `<dialog>` concept.
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
-- URL: non pubblicato.
-- Autovalutazione: —
+- Stato: **sviluppato, test locali OK** (`test-sites` PASS desktop e mobile, zero errori in console, zero 404).
+- Verificato con Playwright: scrub del video avanti/indietro, menu radiale (focus, Esc, link), dialog (focus su "Ho capito",
+  Esc, focus restituito), `prefers-reduced-motion` (niente pin/scrub, `hero-end.jpg` con testo, 3D statico a orologio chiuso,
+  complicazioni in griglia), senza WebGL (`--disable-3d-apis`: immagine `key-end` al posto della scena, nessun errore).
+- Server di prova: serve il supporto ai Range HTTP (come Netlify). Con `python3 -m http.server` il video **non** fa seek
+  (resta a 0): per gli screenshot ho usato un server Node con Range sulla porta 5108.
+- Prestazioni (`scripts/perf.mjs`, SwiftShader, macchina condivisa con load average 13-21 su 4 core): ~4 fps nello scroll
+  completo. Misure per sezione: hero (video) ~58 fps, anatomia ~60 fps, movimento 3D ~2 fps. Per confronto un singolo cubo
+  illuminato a tutto schermo nello stesso ambiente fa ~16 fps: il collo è il rendering software, la scena è leggera
+  (~59k triangoli, 54 draw call, DPR max 1,25, particelle mobile 1/3). Fluidità reale su GPU **non verificata** qui.
+- Ottimizzazioni: 3D acceso solo fra la fine della hero e l'apertura delle complicazioni (`setActive` + `visibility`),
+  nessun calcolo nel frame quando è spento, nessun `backdrop-filter`, `mix-blend-mode` assente, animazioni solo transform/opacity
+  (clip-path solo circle/inset), immagini webp lazy sotto la piega.
+- Media derivati aggiunti: `media/cx-1..4.webp` (ritagli 640 px di `detail-1`, 50-100 KB).
+- Autovalutazione (1-10, criteri `docs/BRIEF.md` §8): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 ·
+  qualità media 9 · fluidità scroll 7 (non misurabile su GPU reale qui) · mobile 8 · prestazioni 7 · storytelling 9 ·
+  qualità complessiva 9.

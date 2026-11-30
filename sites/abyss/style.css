@@ -112,6 +112,9 @@ footer { z-index: 2; }
   transition: color .5s var(--ease);
 }
 .nav > * { pointer-events: auto; }
+/* velo sotto la nav: i testi che scorrono non si sovrappongono al wordmark (niente backdrop-filter) */
+.nav::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 28px); z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(2, 11, 20, .62), rgba(2, 11, 20, 0)); }
+html.is-light .nav::before { background: linear-gradient(180deg, rgba(220, 227, 232, .85), rgba(220, 227, 232, 0)); }
 .nav__logo {
   font: 800 20px/1 var(--display); letter-spacing: .42em; text-decoration: none;
   padding: 12px 0; min-height: 44px; display: inline-flex; align-items: center;
@@ -375,8 +378,6 @@ dialog { color: var(--foam); }
   :root { --gauge-space: 34px; --gut: 18px; }
   body { font-size: 16px; }
   .nav { padding: 12px 12px; gap: 6px; padding-right: 12px; }
-  .nav::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 24px); z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(2, 11, 20, .7), rgba(2, 11, 20, 0)); }
-  html.is-light .nav::before { background: linear-gradient(180deg, rgba(220, 227, 232, .85), rgba(220, 227, 232, 0)); }
   .nav__logo { font-size: 15px; letter-spacing: .24em; }
   .nav__depth {
     display: inline-flex; align-items: baseline; gap: 3px;

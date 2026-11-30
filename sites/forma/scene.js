@@ -300,8 +300,8 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
     metallo: { px: -1.75, py: 1.45, pz: 3.7, lx: -3.0, ly: 1.08, lz: -0.6 },
     vetro: { px: 0.7, py: 1.75, pz: 7.0, lx: -0.7, ly: 0.95, lz: -0.1 },
     final: { px: 0.2, py: 1.35, pz: 7.4, lx: -0.55, ly: 0.8, lz: 0 },
-    cfgPoltrona: { px: 0.7, py: 1.75, pz: 5.4, lx: -1.25, ly: 0.5, lz: 0.2 },
-    cfgTavolo: { px: 3.3, py: 2.1, pz: 5.0, lx: 1.0, ly: 0.32, lz: 0.2 },
+    cfgPoltrona: { px: -1.9, py: 1.6, pz: 5.0, lx: -0.55, ly: 0.45, lz: 0.3 },
+    cfgTavolo: { px: 2.6, py: 2.0, pz: 4.7, lx: 0.55, ly: 0.32, lz: 0.3 },
   };
   const camM = { ...shots.intro };
   const camC = { ...shots.cfgPoltrona, yaw: 0 };
@@ -324,7 +324,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   function frame_(t, dt, pointer) {
     const W = window.innerWidth, H = window.innerHeight, aspect = W / H;
     const P = mode === 'config' ? camC : camM;
-    const mul = aspect < 0.8 ? (mode === 'config' ? 1.3 : 1.75) : aspect < 1.25 ? 1.3 : 1;
+    const mul = aspect < 0.8 ? (mode === 'config' ? 1.65 : 1.75) : aspect < 1.25 ? 1.3 : 1;
     let dx = (P.px - P.lx) * mul, dy = (P.py - P.ly) * mul, dz = (P.pz - P.lz) * mul;
     const yaw = (P.yaw || 0) + pointer.sx * 0.05;
     const cs = Math.cos(yaw), sn = Math.sin(yaw);

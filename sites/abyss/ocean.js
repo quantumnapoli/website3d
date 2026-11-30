@@ -61,9 +61,11 @@ vec3 underwater(vec2 uv){
   col += rays * fall * (0.03 + 0.4 * L * L) * vec3(0.55, 0.85, 0.95);
   // la superficie vista da sotto, quando la luce arriva
   float band = smoothstep(0.72, 1.08, h) * smoothstep(0.2, 0.85, L);
-  vec2 cuv = vec2(uv.x * uAspect, h * 2.4) * 0.7;
-  float c = caustic(cuv + vec2(0.0, uTime * 0.01), uTime * 0.35);
-  col += band * (0.16 + c * 0.5) * vec3(0.75, 0.95, 1.0);
+  if (band > 0.001) {
+    vec2 cuv = vec2(uv.x * uAspect, h * 2.4) * 0.7;
+    float c = caustic(cuv + vec2(0.0, uTime * 0.01), uTime * 0.35);
+    col += band * (0.16 + c * 0.5) * vec3(0.75, 0.95, 1.0);
+  }
   return col;
 }
 vec3 air(vec2 uv){
@@ -198,8 +200,11 @@ void main(){
     col = vec3(0.006, 0.02, 0.035) + env * (0.22 + fres * 0.9) + spec * uKeyCol * 1.6;
     col += vec3(0.02, 0.07, 0.09) * smoothstep(0.2, 0.8, vPUv.y) * (1.0 - fres);
   }
-  float c = caustic(vWPos.xz * 0.22 + vec2(uTime * 0.01), uTime * 0.45);
-  col += c * uCaustic * clamp(N.y * 0.6 + 0.45, 0.0, 1.0) * vec3(0.45, 0.85, 1.0) * (vKind < 0.5 ? 0.9 : 0.35);
+  float cw = uCaustic * clamp(N.y * 0.6 + 0.45, 0.0, 1.0);
+  if (cw > 0.02) {
+    float c = caustic(vWPos.xz * 0.22 + vec2(uTime * 0.01), uTime * 0.45);
+    col += c * cw * vec3(0.45, 0.85, 1.0) * (vKind < 0.5 ? 0.9 : 0.35);
+  }
   float sw = exp(-pow((vWPos.x - uSweep) * 2.2, 2.0));
   col += sw * vec3(0.2, 0.94, 1.0) * 0.32 * (0.4 + fres);
   col *= mix(0.22, 1.0, seam);
@@ -436,14 +441,15 @@ export function createOcean(stage, { mobile = false, reduced = false } = {}) {
       ${NOISE}
       void main(){
         float d = length(vWPos.xz - cameraPosition.xz);
-        float n = vnoise(vWPos.xz * 0.6) * 0.6 + vnoise(vWPos.xz * 2.3) * 0.3 + vnoise(vWPos.xz * 9.0) * 0.1;
+        float a = (1.0 - smoothstep(5.0, 24.0, d)) * uAlpha;
+        if (a < 0.004) discard;
+        float n = vnoise(vWPos.xz * 0.6) * 0.65 + vnoise(vWPos.xz * 2.3) * 0.35;
         float rip = sin(vWPos.x * 3.2 + vnoise(vWPos.xz * 0.5) * 6.0) * 0.5 + 0.5;
         vec3 sand = mix(vec3(0.03, 0.06, 0.09), vec3(0.13, 0.18, 0.22), n) * (0.85 + rip * 0.18);
         float c = caustic(vWPos.xz * 0.11 + uTime * 0.004, uTime * 0.4);
         vec3 col = sand * (0.55 + uLight * 1.2) + c * vec3(0.35, 0.72, 0.85) * (0.12 + uLight * 0.55);
         float e = length(vec2(vWPos.x / 4.6, vWPos.z / 1.5));
         col *= 1.0 - uShadow * 0.65 * smoothstep(1.2, 0.2, e);
-        float a = (1.0 - smoothstep(5.0, 24.0, d)) * uAlpha;
         gl_FragColor = vec4(col * a, a);
       }`,
     transparent: true, premultipliedAlpha: true, depthWrite: false,
@@ -478,7 +484,7 @@ export function createOcean(stage, { mobile = false, reduced = false } = {}) {
 
   // --- bolle instanced
   const bubbleCount = reduced ? 60 : mobile ? 70 : 220;
-  const bGeo = new THREE.InstancedBufferGeometry().copy(new THREE.IcosahedronGeometry(1, 2));
+  const bGeo = new THREE.InstancedBufferGeometry().copy(new THREE.IcosahedronGeometry(1, 1));
   bGeo.instanceCount = bubbleCount;
   const seeds = new Float32Array(bubbleCount * 4);
   for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
@@ -524,13 +530,13 @@ export function createOcean(stage, { mobile = false, reduced = false } = {}) {
   scene.add(bubbles);
 
   // --- neve marina (sospensione) che avvolge la camera: parallax naturale quando si sale o si scende
-  const snowCount = reduced ? 300 : mobile ? 450 : 1400;
+  const snowCount = reduced ? 300 : mobile ? 320 : 950;
   const sGeo = new THREE.BufferGeometry();
   const sPos = new Float32Array(snowCount * 3), sSeed = new Float32Array(snowCount);
   for (let i = 0; i < snowCount; i++) { sPos.set([Math.random(), Math.random(), Math.random()], i * 3); sSeed[i] = Math.random(); }
   sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
   sGeo.setAttribute('aSeed', new THREE.BufferAttribute(sSeed, 1));
-  const snowU = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(26, 22, 26) }, uSize: { value: (mobile ? 34 : 46) * renderer.getPixelRatio() }, uOpacity: { value: 1 }, uLight: { value: 0 } };
+  const snowU = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uBox: { value: new THREE.Vector3(26, 22, 26) }, uSize: { value: (mobile ? 30 : 38) * renderer.getPixelRatio() }, uOpacity: { value: 1 }, uLight: { value: 0 } };
   const snow = new THREE.Points(sGeo, new THREE.ShaderMaterial({
     uniforms: snowU,
     vertexShader: /* glsl */`
@@ -541,7 +547,7 @@ export function createOcean(stage, { mobile = false, reduced = false } = {}) {
         base += vec3(sin(uTime * 0.13 + aSeed * 50.0) * 0.6, -uTime * (0.05 + aSeed * 0.08), cos(uTime * 0.11 + aSeed * 30.0) * 0.6);
         vec3 rel = mod(base - uCam + uBox * 0.5, uBox) - uBox * 0.5;
         vec4 mv = viewMatrix * vec4(uCam + rel, 1.0);
-        gl_PointSize = uSize * (0.25 + aSeed * 0.75) / max(0.5, -mv.z);
+        gl_PointSize = min(uSize * (0.25 + aSeed * 0.75) / max(0.5, -mv.z), 22.0);
         vA = smoothstep(uBox.z * 0.5, uBox.z * 0.2, length(rel)) * smoothstep(0.3, 1.5, -mv.z) * (0.35 + aSeed * 0.65);
         gl_Position = projectionMatrix * mv;
       }`,

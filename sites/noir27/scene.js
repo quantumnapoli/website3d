@@ -1,5 +1,5 @@
 // NOIR 27 — scena Three.js narrativa.
-// Una goccia d'essenza (MeshPhysicalMaterial con trasmissione, vertici mossi da noise) che con un morph target
+// Una goccia d'essenza (guscio di vetro con fresnel, vertici mossi da noise) che con un morph target
 // diventa il flacone sfaccettato; il tappo d'ottone a pietra spaccata si assembla da frammenti; il flacone
 // si posa su uno specchio nero con onde concentriche. Particelle d'oro (le "note") orbitano e cambiano colore.
 import { THREE, isMobile } from './_shared/engine/core.js';
@@ -48,9 +48,9 @@ function makeEnvironment(renderer) {
 const CORNERS = [0.73, 0.59, 0.7, 0.57, 0.75, 0.6, 0.69, 0.56, 0.72]; // 9 lati irregolari × 3 fasce = 27 facce
 const DEPTH = 0.8;
 // rotazione a gradini per fascia, allineata alle colonne della mesh: spigoli puliti, gemma ritorta
-const SEG = isMobile ? 72 : 108;
+const SEG = isMobile ? 63 : 81;
 const COL = (Math.PI * 2) / SEG;
-const TW_B = [-(isMobile ? 3 : 5) * COL, 0, (isMobile ? 3 : 5) * COL];
+const TW_B = [-(isMobile ? 3 : 4) * COL, 0, (isMobile ? 3 : 4) * COL];
 function polyRadius(a) {
   const n = CORNERS.length, step = (Math.PI * 2) / n;
   const aa = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -93,7 +93,7 @@ function facetNormal(theta, zone, h01, out) {
 }
 function buildMorphGeometry() {
   const R = 0.72;
-  const geo = new THREE.SphereGeometry(R, SEG, isMobile ? 44 : 60).toNonIndexed();
+  const geo = new THREE.SphereGeometry(R, SEG, isMobile ? 36 : 48).toNonIndexed();
   const p = geo.attributes.position.array;
   const tgt = new Float32Array(p.length);
   const meta = new Float32Array((p.length / 3) * 3); // theta, zona, h01 per vertice
@@ -184,14 +184,6 @@ function makeRig(geo, mats, withBits, liquidGeo = geo) {
   outer.renderOrder = 2;
   group.add(inner, outer);
   outer.updateMorphTargets(); inner.updateMorphTargets();
-  // guscio di vetro fumé (flacone finito): riflessi netti per faccia, semitrasparente sull'essenza
-  let smoke = null;
-  if (mats.smoke) {
-    smoke = new THREE.Mesh(geo, mats.smoke);
-    smoke.renderOrder = 3;
-    smoke.updateMorphTargets();
-    group.add(smoke);
-  }
 
   const cap = new THREE.Group();
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 0.16, 40), mats.gold);
@@ -232,7 +224,7 @@ function makeRig(geo, mats, withBits, liquidGeo = geo) {
     place(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.055, 0.06), oud), 60);
     group.add(bits);
   }
-  return { group, outer, inner, smoke, cap, capParts, bits };
+  return { group, outer, inner, cap, capParts, bits };
 }
 
 /* ---------- particelle d'oro: orbite calcolate nello shader ---------- */
@@ -321,33 +313,53 @@ function makeFloor() {
 export function buildScene(stage) {
   const { scene, camera, renderer } = stage;
   scene.environment = makeEnvironment(renderer);
-  if ('transmissionResolutionScale' in renderer) renderer.transmissionResolutionScale = isMobile ? 0.5 : 0.75;
 
   const WU = { uTime: { value: 0 }, uWobble: { value: 0.05 } };
 
-  const glass = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0, roughness: 0.03, transmission: 1, thickness: 0.6, ior: 1.45,
-    attenuationColor: new THREE.Color(0xf0b060), attenuationDistance: 2.4,
-    clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 3.2, specularIntensity: 1, specularColor: new THREE.Color(0xffe2b0),
+  // vetro: un solo guscio con fresnel (trasparente al centro, denso e luminoso sui bordi).
+  // Niente trasmissione fisica: costerebbe un secondo render della scena a ogni frame.
+  const GU = { uAlphaC: { value: 0.12 }, uAlphaE: { value: 0.92 }, uRim: { value: new THREE.Color(0xf0b060) } };
+  const glass = new THREE.MeshStandardMaterial({
+    color: 0x9a5a1c, metalness: 0.1, roughness: 0.04, envMapIntensity: 3.6, transparent: true, depthWrite: false,
   });
   addWobble(glass, WU);
-  const essence = new THREE.MeshStandardMaterial({ color: 0x5a2a0a, emissive: 0xc8601a, emissiveIntensity: 0.9, roughness: 0.1, metalness: 0.1, envMapIntensity: 1.6 });
+  {
+    const base = glass.onBeforeCompile;
+    glass.onBeforeCompile = (sh) => {
+      base(sh);
+      sh.uniforms.uAlphaC = GU.uAlphaC; sh.uniforms.uAlphaE = GU.uAlphaE; sh.uniforms.uRim = GU.uRim;
+      sh.fragmentShader = 'uniform float uAlphaC;\nuniform float uAlphaE;\nuniform vec3 uRim;\n' + sh.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `float fr = 1.0 - abs(dot(normalize(-vViewPosition), normal));
+        diffuseColor.a = mix(uAlphaC, uAlphaE, pow(fr, 2.2));
+        outgoingLight += uRim * pow(fr, 3.0);
+        #include <opaque_fragment>`,
+      );
+    };
+    glass.customProgramCacheKey = () => 'noir27-glass';
+  }
+  // essenza autoilluminata: Lambert basta (il bagliore dipende dall'angolo della faccia)
+  const essence = new THREE.MeshLambertMaterial({ color: 0x5a2a0a, emissive: 0xc8601a, emissiveIntensity: 0.9 });
   addGlow(essence, WU);
   const gold = new THREE.MeshStandardMaterial({ color: 0xcaa35c, metalness: 1, roughness: 0.28, envMapIntensity: 1.6 });
   const goldRock = new THREE.MeshStandardMaterial({ color: 0xc9a35a, metalness: 1, roughness: 0.36, flatShading: true, envMapIntensity: 1.7 });
 
   const geo = buildMorphGeometry();
-  const smoke = new THREE.MeshPhysicalMaterial({
-    color: 0x0a0806, metalness: 0, roughness: 0.035, clearcoat: 1, clearcoatRoughness: 0.02,
-    envMapIntensity: 4, specularIntensity: 1, specularColor: new THREE.Color(0xffe6bf),
-    transparent: true, opacity: 0, depthWrite: false,
-  });
-  addWobble(smoke, WU);
   // l'essenza ha normali morbide: brilla come un fluido dentro il vetro sfaccettato
   const liquidGeo = geo.clone();
   delete liquidGeo.morphAttributes.normal;
   liquidGeo.morphAttributes = { position: geo.morphAttributes.position };
-  const rig = makeRig(geo, { glass, essence, gold, goldRock, smoke }, true, liquidGeo);
+  // flacone finito "cotto" in una geometria statica: a morph concluso niente morph target da calcolare
+  const baked = new THREE.BufferGeometry();
+  baked.setAttribute('position', geo.morphAttributes.position[0]);
+  baked.setAttribute('normal', geo.morphAttributes.normal[0]);
+  baked.computeBoundingSphere();
+  const bakedLiquid = new THREE.BufferGeometry();
+  bakedLiquid.setAttribute('position', geo.morphAttributes.position[0]);
+  bakedLiquid.setAttribute('normal', geo.attributes.normal);
+  bakedLiquid.computeBoundingSphere();
+  const rig = makeRig(geo, { glass, essence, gold, goldRock }, true, liquidGeo);
+  rig.geos = { m: geo, ml: liquidGeo, b: baked, bl: bakedLiquid };
 
   // riflesso nello specchio: stesso rig, materiali economici
   const reflMats = {
@@ -356,7 +368,7 @@ export function buildScene(stage) {
     gold: new THREE.MeshStandardMaterial({ color: 0xcaa35c, metalness: 1, roughness: 0.4, transparent: true, opacity: 0.38, depthWrite: false }),
     goldRock: new THREE.MeshStandardMaterial({ color: 0xc9a35a, metalness: 1, roughness: 0.45, flatShading: true, transparent: true, opacity: 0.38, depthWrite: false }),
   };
-  const refl = makeRig(geo, reflMats, false, liquidGeo);
+  const refl = makeRig(baked, reflMats, false, bakedLiquid);
   refl.group.scale.y = -1;
   refl.group.position.y = -2 * H;
 
@@ -384,7 +396,8 @@ export function buildScene(stage) {
   stage.onResize(resizePix);
 
   const tmpA = new THREE.Color(), tmpB = new THREE.Color();
-  const smokeAtt = new THREE.Color(0x3a2818), amberAtt = new THREE.Color(0xe8a050);
+  const amberGlass = new THREE.Color(0x9a5a1c), smokeGlass = new THREE.Color(0x0b0907);
+  const amberRim = new THREE.Color(0xf0b060), smokeRim = new THREE.Color(0x8a6a3a);
   const NOTE_COLS = [
     [0xf0cf8a, 0xb8752a], // oro (buio, goccia)
     [0xf6e3a0, 0xe7889a], // testa: bergamotto, pepe rosa
@@ -397,13 +410,15 @@ export function buildScene(stage) {
 
   /** Applica lo stato del rig (morph, tappo, specchio) a corpo e riflesso. */
   function applyRig(r, st, t) {
-    r.outer.morphTargetInfluences[0] = st.morph;
-    if (r.smoke) {
-      r.smoke.morphTargetInfluences[0] = st.morph;
-      r.smoke.visible = st.smoke > 0.01;
-      r.outer.visible = st.smoke < 0.66;
+    if (r.geos) {
+      const done = st.morph > 0.999;
+      r.outer.geometry = done ? r.geos.b : r.geos.m;
+      r.inner.geometry = done ? r.geos.bl : r.geos.ml;
     }
-    r.inner.morphTargetInfluences[0] = st.morph;
+    if (r.outer.morphTargetInfluences) {
+      r.outer.morphTargetInfluences[0] = st.morph;
+      r.inner.morphTargetInfluences[0] = st.morph;
+    }
     r.inner.scale.set(mix(0.26, 0.8, st.morph), mix(0.26, 0.66, st.morph), mix(0.26, 0.78, st.morph));
     r.inner.position.y = mix(0, -0.24, st.morph);
     const c = easeOut(st.cap);
@@ -517,9 +532,7 @@ export function buildScene(stage) {
     rig.group.rotation.x = s.mode === 'slot' ? s.pointer.sy * 0.05 : 0;
     refl.group.rotation.y = rotY;
     refl.group.rotation.x = -rig.group.rotation.x;
-    const smokeO = 0.7 * sstep(0.3, 0.75, attMix);
-    smoke.opacity = smokeO;
-    const st = { morph, cap, smoke: smokeO };
+    const st = { morph, cap };
     applyRig(rig, st, t);
     applyRig(refl, st, t);
     WU.uWobble.value = 0.032 * (1 - morph);
@@ -531,10 +544,11 @@ export function buildScene(stage) {
     reflMats.gold.opacity = reflMats.goldRock.opacity = 0.38 * floorO;
 
     // vetro: da essenza ambra a vetro fumé
-    glass.attenuationColor.copy(amberAtt).lerp(smokeAtt, attMix);
-    glass.attenuationDistance = mix(2.4, 1.5, attMix);
-    glass.thickness = mix(0.9, 0.5, attMix);
-    essence.emissiveIntensity = mix(1.5, 1.9, attMix);
+    glass.color.copy(amberGlass).lerp(smokeGlass, attMix);
+    GU.uRim.value.copy(amberRim).lerp(smokeRim, attMix);
+    GU.uAlphaC.value = mix(0.1, 0.42, attMix);
+    GU.uAlphaE.value = mix(0.9, 0.97, attMix);
+    essence.emissiveIntensity = mix(1.6, 1.7, attMix);
     core.intensity = 3.5 * (1 - morph) * drop;
     core.position.copy(root.position);
 
@@ -581,6 +595,14 @@ export function buildScene(stage) {
     });
     return out;
   }
+
+  // precompila entrambe le varianti (morph e statica): nessun intoppo al primo cambio durante lo scroll
+  try {
+    rig.outer.geometry = baked; rig.inner.geometry = bakedLiquid;
+    renderer.compile(scene, camera);
+    rig.outer.geometry = geo; rig.inner.geometry = liquidGeo;
+    renderer.compile(scene, camera);
+  } catch (e) { /* la compilazione avverrà al primo render */ }
 
   return { update, projectAnchors, root, rig };
 }

@@ -675,7 +675,8 @@ function openDialog(d) {
   const first = d.querySelector('[data-close]');
   // il focus va al pulsante Chiudi (anche dopo il click che ha aperto il dialog)
   if (first) { first.focus({ preventScroll: true }); requestAnimationFrame(() => { if (d.open && !d.contains(document.activeElement)) first.focus({ preventScroll: true }); }); }
-  if (!RM) gsap.fromTo(d, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out' });
+  // si animano i figli: una trasformazione GSAP sul <dialog> fisso lo stacca dal top layer (perde lo stato modale)
+  if (!RM) gsap.fromTo(d.children, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, ease: 'expo.out', stagger: 0.05 });
 }
 $$('[data-dialog]').forEach((b) => b.addEventListener('click', () => {
   if (menu.open) menu.close();
