@@ -1,0 +1,10 @@
+{
+  "name": "screen-share",
+  "version": "0.3.0",
+  "description": "/screen-share mostra mail, telefoni, importi e nomi come barre grigie a schermo, così puoi registrare. Claude legge comunque i dati veri",
+  "author": {
+    "name": "Ben AI",
+    "url": "https://www.benai.co"
+  },
+  "types": "./types/index.d.ts"
+}

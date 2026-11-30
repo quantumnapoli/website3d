@@ -1,0 +1,10 @@
+{
+  "name": "mods",
+  "version": "0.4.0",
+  "description": "Un pannello Mods che trova da solo ogni mod su questo Mac, anche quelle installate da un marketplace. Accende o spegne ognuna in tutte le chat e apre quelle con il pannello laterale",
+  "author": {
+    "name": "Ben AI",
+    "url": "https://www.benai.co"
+  },
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "notte",
+  "version": "0.1.2",
+  "description": "/notte: Claude lavora tutta la notte con gnhf e si ferma al tetto di quota che scegli (5 ore e settimana).",
+  "types": "./types/index.d.ts"
+}

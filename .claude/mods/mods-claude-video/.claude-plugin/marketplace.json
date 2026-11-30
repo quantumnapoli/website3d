@@ -1,0 +1,16 @@
+{
+  "name": "mods-claude-video",
+  "owner": { "name": "Martes AI" },
+  "description": "Le 9 mod di Claude Code del video di Riccardo Belli Contarini",
+  "plugins": [
+    { "name": "brain-dump", "source": "./plugins/brain-dump", "description": "Un prompt lungo e disordinato diventa un prompt in quattro parti: il lavoro, il perché, i paletti, quando è finito", "version": "0.3.0" },
+    { "name": "where-am-i", "source": "./plugins/where-am-i", "description": "Sopra il prompt: l'obiettivo, cosa fa Claude ora, cosa aspetta da te, il passo dopo. /where per la versione lunga", "version": "0.1.10" },
+    { "name": "cache-clock", "source": "./plugins/cache-clock", "description": "Il conto alla rovescia della cache della chat, con Keep warm per tenerla calda", "version": "0.4.0" },
+    { "name": "effort-optimizer", "source": "./plugins/effort-optimizer", "description": "Prima di ogni prompt propone il livello di effort giusto", "version": "0.2.0" },
+    { "name": "chat-inventory", "source": "./plugins/chat-inventory", "description": "Pannello In this chat: to-do, connettori, skill e file della chat", "version": "0.3.0" },
+    { "name": "reflect", "source": "./plugins/reflect", "description": "Quando dai a Claude una regola, chiede dove salvarla", "version": "0.2.0" },
+    { "name": "screen-share", "source": "./plugins/screen-share", "description": "/screen-share copre nomi, mail, telefoni e importi a schermo", "version": "0.3.0" },
+    { "name": "notte", "source": "./plugins/notte", "description": "/notte: Claude lavora tutta la notte con gnhf e si ferma al tetto di quota che scegli (solo Mac)", "version": "0.1.2" },
+    { "name": "mods", "source": "./plugins/mods", "description": "/mods: la lista di tutte le mod, per accenderle e spegnerle", "version": "0.4.0" }
+  ]
+}

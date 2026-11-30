@@ -1,0 +1,18 @@
+{
+  "name": "reflect",
+  "version": "0.2.0",
+  "description": "Quando correggi Claude, ti propone di salvare la correzione come regola fissa in CLAUDE.md o in una cartella di regole che scegli tu",
+  "author": {
+    "name": "Ben AI",
+    "url": "https://www.benai.co"
+  },
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "rules_folder": {
+      "type": "string",
+      "title": "Cartella delle regole",
+      "description": "La cartella dove Salva nel vault scrive le note delle regole, per esempio ~/Documents/rules. Lasciala vuota: te la chiedo una volta sola e poi la ricordo.",
+      "default": ""
+    }
+  }
+}

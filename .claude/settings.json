@@ -37,5 +37,24 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "brain-dump@mods-claude-video": true,
+    "where-am-i@mods-claude-video": true,
+    "cache-clock@mods-claude-video": true,
+    "effort-optimizer@mods-claude-video": true,
+    "chat-inventory@mods-claude-video": true,
+    "reflect@mods-claude-video": true,
+    "screen-share@mods-claude-video": true,
+    "notte@mods-claude-video": true,
+    "mods@mods-claude-video": true
+  },
+  "extraKnownMarketplaces": {
+    "mods-claude-video": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/mods/mods-claude-video"
+      }
+    }
   }
 }

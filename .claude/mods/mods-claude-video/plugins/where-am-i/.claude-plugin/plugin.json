@@ -1,0 +1,10 @@
+{
+  "name": "where-am-i",
+  "version": "0.1.10",
+  "description": "Un riepilogo dal vivo sopra il prompt: obiettivo, cosa fa ora, cosa tocca a te, il passo dopo. /where per uno più lungo.",
+  "author": {
+    "name": "Hamza Zafar",
+    "url": "https://github.com/hamzafer"
+  },
+  "types": "./types/index.d.ts"
+}

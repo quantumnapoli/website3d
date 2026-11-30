@@ -1,0 +1,10 @@
+{
+  "name": "chat-inventory",
+  "version": "0.3.0",
+  "description": "Un pannello laterale, In questa chat, con la lista delle cose da fare, i connettori, i file di contesto e le skill usati in questa chat",
+  "author": {
+    "name": "Ben AI",
+    "url": "https://www.benai.co"
+  },
+  "types": "./types/index.d.ts"
+}

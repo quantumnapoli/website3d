@@ -1,0 +1,61 @@
+LE MOD DI CLAUDE CODE - le 9 del video
+======================================
+
+Le mod cambiano come Claude Code appare e come lavora: leggono il prompt
+prima di Claude, aggiungono pannelli e guardano cosa fa Claude.
+
+COSA C'E' DENTRO
+- brain-dump       Un prompt lungo e disordinato, anche dettato a voce,
+                   diventa un prompt in 4 parti: il lavoro, il perche',
+                   i paletti, quando e' finito.
+- where-am-i       Sopra il prompt: l'obiettivo, cosa fa Claude adesso,
+                   cosa aspetta da te, il passo dopo. /where per la
+                   versione lunga.
+- cache-clock      Il conto alla rovescia della cache della chat. "Keep warm"
+                   la tiene calda mentre sei via. La chat NON si cancella.
+- effort-optimizer Prima di ogni prompt propone il livello di effort giusto.
+                   Nell'app desktop il menu dell'effort lo sposti tu.
+- chat-inventory   Pannello "In this chat": to-do, connettori, skill, file.
+- reflect          Quando dai a Claude una regola, chiede dove salvarla.
+- screen-share     /screen-share copre nomi, mail, telefoni e importi a
+                   schermo. Da accendere prima di condividere o registrare.
+- notte            /notte "obiettivo" settimana 15% 5ore 80%
+                   Claude lavora tutta la notte e si ferma al tetto di quota
+                   che scegli. Solo Mac. Serve gnhf:  npm install -g gnhf
+                   Istruzioni complete in plugins/notte/README.md
+- mods             /mods apre la lista delle mod: le accendi e le spegni.
+
+COSA TI SERVE
+Claude Code 2.1.287 o piu' recente nel terminale (2.1.286 nell'app desktop).
+Controlla con:  claude --version      Aggiorna con:  claude update
+
+COME SI INSTALLA (il modo facile)
+1. Scompatta lo zip nella cartella Download.
+2. Apri Claude Code, trascina la cartella mods-claude-video nella chat e scrivi:
+   "Installa queste mod per me."
+3. Apri una sessione nuova: le mod sono attive.
+
+COME SI INSTALLA (a mano)
+1. Scompatta lo zip nella cartella Download.
+2. In Claude Code scrivi:
+   /plugin marketplace add ~/Downloads/mods-claude-video
+3. Poi, una riga per volta:
+   /plugin install brain-dump@mods-claude-video
+   /plugin install where-am-i@mods-claude-video
+   /plugin install cache-clock@mods-claude-video
+   /plugin install effort-optimizer@mods-claude-video
+   /plugin install chat-inventory@mods-claude-video
+   /plugin install reflect@mods-claude-video
+   /plugin install screen-share@mods-claude-video
+   /plugin install notte@mods-claude-video
+   /plugin install mods@mods-claude-video
+4. Scrivi  /reload-plugins
+
+NON usare il bottone "upload" dei plugin: accetta un plugin solo e da'
+l'errore "Zip must contain exactly one plugin.json".
+
+CREDITI
+brain-dump, cache-clock, effort-optimizer, chat-inventory, reflect,
+screen-share e mods sono di Ben AI, gratuite. where-am-i e' di Hamza Zafar
+(licenza MIT, nella sua cartella). notte l'abbiamo costruita noi di
+Martes AI sopra gnhf di Kun Chen (MIT).
