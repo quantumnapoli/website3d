@@ -39,9 +39,21 @@ function splitChars(el) {
 /* ------------------------------------------------------------------ 1 · apertura: video legato allo scroll */
 const video = $('.open video');
 const orbit = $('.bg-video--orbit');
-// dove sta la barca nell'ultimo fotogramma del giro (vista dall'alto), in frazioni del fotogramma 16:9:
-// centro, lunghezza piattaforma→prua rispetto alla larghezza, inclinazione. Serve ad allineare il modello 3D al filmato.
-const END_FRAME = { cx: 0.395, cy: 0.5, len: 0.627, ang: 0 };
+// dove sta la barca nell'ultimo fotogramma del video del drone (vista dall'alto), in frazioni del fotogramma 16:9
+// non ruotato: centro e lunghezza piattaforma→prua rispetto alla larghezza. Serve ad allineare il modello 3D al filmato.
+// Desktop: il drone scende dietro la poppa e risale con un arco fino a piombo (ponte + arco, 15 s).
+// Verticale: la clip che si raddrizza e sale (10 s), perché ruotata di 90° il tratto basso dell'arco mostrerebbe
+// l'orizzonte in piedi.
+const END_FRAME = portrait ? { cx: 0.3948, cy: 0.4991, len: 0.628 } : { cx: 0.3875, cy: 0.4866, len: 0.619 };
+// mappa scroll → tempo del video del drone: rallenta attorno all'inversione di marcia (5,04 s su 15,04) così il drone
+// sembra fermarsi dietro la poppa prima di risalire
+const ORBIT_MAP = portrait ? [[0, 0], [1, 1]] : [[0, 0], [0.27, 0.30], [0.43, 0.37], [1, 1]];
+const orbitTime = (u) => {
+  let i = 0;
+  while (i < ORBIT_MAP.length - 2 && u > ORBIT_MAP[i + 1][0]) i++;
+  const [a0, b0] = ORBIT_MAP[i], [a1, b1] = ORBIT_MAP[i + 1];
+  return b0 + (b1 - b0) * clamp((u - a0) / (a1 - a0));
+};
 // istanti del video (secondi) in cui cambia lo stato della barca: murate completamente aperte / piattaforma fuori
 const WINGS_END = 3.0;
 const VIDEO_FALLBACK_DUR = 8;
@@ -143,7 +155,7 @@ function setupOpening() {
       if (useOrbit !== orbitOn) { orbitOn = useOrbit; orbit.style.visibility = useOrbit ? 'visible' : 'hidden'; }
       const v = useOrbit ? orbit : video;
       if (v.seeking || v.readyState < 2) return;
-      const target = (useOrbit ? os.op : vs.vp) * ((v.duration || VIDEO_FALLBACK_DUR) - 0.05);
+      const target = (useOrbit ? orbitTime(os.op) : vs.vp) * ((v.duration || VIDEO_FALLBACK_DUR) - 0.05);
       if (Math.abs(v.currentTime - target) > 1 / 30) v.currentTime = target;
     });
   }

@@ -49,7 +49,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--sand); outline-
 .btn--dark:hover { color: var(--ivory); border-color: var(--ink); }
 
 /* ---------- 1 · apertura ---------- */
-.open { position: relative; height: 920vh; }
+.open { position: relative; height: 1080vh; }
 .open__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .open__media { position: absolute; inset: 0; transform-origin: 22% 50%; background: var(--sea) left center / cover no-repeat; clip-path: inset(0% 0% 0% 0%); will-change: transform, clip-path; }
 .open__media .bg-video { object-position: left center; }

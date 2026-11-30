@@ -71,8 +71,8 @@
 |---|---|---|---|---|---|---|
 | `apertura` | Hero + apertura (scrub): drone fermo, barca chiusa → fotogramma reale aperto | "Single continuous shot, locked-off static aerial drone… first the two aft side bulwarks hinge outward and fold down flat becoming teak terraces; then the teak swim platform with its steps slides out from the centre of the stern… no cuts, no dissolves, no text". `start_image` = keyframe chiusa (`gpt_image_2_6_flare`), `end_image` = `video-aerea-aperta.png` | 8,08 s (194 fotogrammi, 24 fps, all-intra) | 20 (clip scelta) | piano sequenza OK: nessun taglio, salto o dissolvenza; contact sheet controllato | `media/apertura.mp4` (1280×720, 3,3 MB), `media/apertura-poster.jpg`, `media/apertura-last.jpg` |
 | `apertura-mobile` | La stessa clip ruotata di 90° in senso orario (poppa in alto, prua in basso) | come sopra (stesso render, `transpose=1`) | 8,08 s (194 fotogrammi, 24 fps, all-intra) | 0 | piano sequenza OK | `media/apertura-mobile.mp4` (720×1280, 3,3 MB), `media/apertura-mobile-poster.jpg`, `media/apertura-mobile-last.jpg` |
-| `orbita` | Seguito di `apertura` (stesso elemento, scrub): parte dall'ultimo fotogramma reale di `apertura`, il drone raddrizza la barca (circa 16° di rotazione), sale e si porta a piombo; finisce in vista zenitale pulita, prua a destra | "Single continuous shot, one uninterrupted aerial drone take. The drone flies one smooth, slow circular orbit around a luxury motor yacht lying still at anchor… near the end the drone climbs and tilts down until it looks straight down… terraces stay folded down, swim platform stays extended… no cuts, no dissolves, no text". `start_image` = fotogramma 201 di `apertura-src.mp4`, `end_image` = `keyframe-zenit` (`gpt_image_2_6_flare` su guida di layout dal render ufficiale `r4-dare.png`) | 10,00 s (240 fotogrammi, 24 fps, all-intra, crf 30) | 25 (clip scelta) | piano sequenza OK: nessun taglio, salto o dissolvenza; contact sheet controllato | `media/orbita.mp4` (1280×720, 3,8 MB), `media/orbita-last.jpg` |
-| `orbita-mobile` | La stessa clip ruotata di 90° in senso orario, come `apertura-mobile` (poppa in alto, prua in basso) | come sopra (stesso render, `transpose=1`) | 10,00 s (240 fotogrammi, 24 fps, all-intra, crf 30) | 0 | piano sequenza OK | `media/orbita-mobile.mp4` (720×1280, 3,8 MB), `media/orbita-mobile-last.jpg` |
+| `orbita` | Seguito di `apertura` (stesso elemento, scrub), due riprese MAGI-2 unite in un'unica clip: **ponte** (0 → 5,04 s) dall'ultimo fotogramma reale di `apertura` il drone scende e gira dietro la poppa; **arco** (5,04 → 15,04 s) da dietro la poppa risale girando sul lato di dritta fino a piombo. Finisce in vista zenitale, prua a destra | Ponte: "Single continuous shot… the drone descends in one smooth arc and swings around the stern quarter until it hovers low behind the stern, looking forward along the yacht's centreline… terraces stay folded down, swim platform stays extended… no cuts, no dissolves, no text"; `start_image` = fotogramma 201 di `apertura-src.mp4`, `end_image` = primo fotogramma dell'arco. Arco: "…the camera travels at least halfway around the yacht (from the stern quarter, past the stern and along the other side)… while it slowly climbs higher; it finishes directly overhead"; `end_image` = `keyframe-zenit` | 15,04 s (361 fotogrammi, 24 fps, all-intra, crf 34) | 37,5 (ponte 12,5 + arco 25) | piano sequenza OK sul concatenato e sui due file finali: nessun taglio, salto o dissolvenza, giunzione compresa; contact sheet controllati | `media/orbita.mp4` (1152×648, 3,9 MB), `media/orbita-last.jpg` |
+| `orbita-mobile` | La stessa clip ruotata di 90° in senso orario, come `apertura-mobile` (poppa in alto, prua in basso). Attenzione: nel tratto a bassa quota la ripresa ha un orizzonte, quindi ruotata appare coricata su un fianco (vedi limiti noti) | come sopra (stessa clip, `transpose=1`) | 15,04 s (361 fotogrammi, 24 fps, all-intra, crf 34) | 0 | piano sequenza OK | `media/orbita-mobile.mp4` (648×1152, 3,9 MB), `media/orbita-mobile-last.jpg` |
 
 - **Tempi nella clip** (per sincronizzare i testi): murata lontana 0,3 → 2,0 s; murata vicina 0,5 → 3,0 s; piattaforma 3,2 → 7,3 s;
   da 7,3 s a fine clip la barca è ferma e aperta (si muove solo l'acqua).
@@ -85,25 +85,38 @@
   `raw/evoyachts/media-gop/apertura.mp4` (versione pre all-intra).
 - **Limiti noti**: il fotogramma reale contiene la piccola sigla rossa della barca sul montante del T-top (circa 12 px), quindi è visibile in
   tutta la clip; il keyframe è più nitido del fotogramma reale, la clip si ammorbidisce leggermente verso la fine.
-- **`orbita`, tempi nella clip**: la camera si muove da subito; la barca passa da circa +16° (prua in alto a destra) a orizzontale e la vista
-  diventa zenitale intorno a 7,2 s (fotogramma 173 su 240); da lì a fine clip resta a piombo e sale ancora un poco (lunghezza della barca
-  dal 68% al 62,5% della larghezza del fotogramma).
-- **`orbita`, ultimo fotogramma reale** (`raw/evoyachts/orbita-last.png`, 1920×1080): bordo esterno della piattaforma di poppa a x ≈ 155
-  (y da 466 a 613, centro y ≈ 540); punta di prua a (1361, 539), teak fino a x ≈ 1358; asse della barca orizzontale entro ±0,3°.
-  Rispetto al keyframe la geometria coincide entro 1-2 px.
-- **`orbita`, crediti spesi**: 113,5 (budget 120). Keyframe zenitale: 3 tentativi × 2 varianti = 13,5. Video: 4 render MAGI-2 da 10 s = 100
-  (2 varianti iniziali + 1 rigenerazione da 2 prompt diversi). Totale del sito: 93,5 + 113,5 = 207.
-- **`orbita`, rigenerazioni**: 1. Primo giro: una variante pulita ma senza vera orbita (scelta e consegnata), l'altra ruotava di circa 150° e
-  poi staccava di netto a 8,48 s (scartata: taglio). Rigenerata chiedendo il giro esplicito: una variante è partita da una vista bassa da poppa
-  invece che dallo `start_image` (scartata: catena rotta; resta come ripresa alternativa in `raw/evoyachts/orbita-alt-arco-src.mp4`), l'altra
-  ha di nuovo solo raddrizzato e salito. Keyframe: il primo tentativo era la vista di tre quarti ruotata, non una pianta; il secondo, guidato dal
-  layout del render ufficiale, è a piombo e nella posizione richiesta; l'arco del T-top aveva 4 cupole invece di 3, corrette con un ritocco locale.
-- **`orbita`, originali** (non versionati): `raw/evoyachts/orbita-src.mp4` (1920×1080, 25 fps, 250 fotogrammi), `raw/evoyachts/orbita-last.png`,
-  `raw/evoyachts/keyframe-zenit.png` (2688×1520) e `raw/evoyachts/keyframe-zenit-1080.png` (l'`end_image` usato, 1920×1080).
-- **`orbita`, limiti noti**: non è un giro intorno alla barca. Con questa coppia di fotogrammi MAGI-2 sceglie il percorso più breve: circa 16° di
-  rotazione, inclinazione da circa 57° a 90° e salita. Tra 3 e 7 s il divano del pozzetto e il T-top si ridisegnano gradualmente verso la forma
-  del keyframe (divano da L a U); il primo fotogramma ha la stessa inquadratura dell'ultimo di `apertura` ma dettagli fini ridisegnati
-  (più nitido, mare appena più scuro).
+- **`orbita`, tempi nella clip** (stessa base tempi nel file a 24 fps): ponte 0 → 5,04 s (la camera scende da circa 57° a circa 25-30° di
+  elevazione e gira di circa 60° verso poppa; il mare si schiarisce perché riflette il cielo); giunzione a 5,04 s (fotogramma 121 su 361),
+  dove la camera inverte il senso di marcia; arco 5,04 → 15,04 s (risale e torna sul lato di dritta). La barca torna orizzontale e a piombo
+  solo nell'ultimo mezzo secondo (asse a +2,5° a 14,2 s, +0,7° a 14,6 s); all'ultimo fotogramma la camera non è ancora ferma.
+- **`orbita`, ultimo fotogramma reale** (`raw/evoyachts/orbita-last.png`, 1920×1080): bordo esterno della piattaforma di poppa a x ≈ 150
+  (da 149 a 153; y da 456 a 595, centro y ≈ 525,5); punta di prua a (1338, 520), teak fino a x ≈ 1336; lunghezza 1188 px (61,9% della
+  larghezza, dal 7,8% al 69,7%); barca inclinata di circa 0,3° in senso antiorario (prua più alta di circa 5 px). Rispetto al keyframe
+  zenitale la barca è più a sinistra (7 px a poppa, 22 px a prua), più in alto di circa 15-17 px e più piccola dell'1%.
+- **`orbita`, crediti spesi**: 138,5. Keyframe zenitale: 3 tentativi × 2 varianti = 13,5. Video: 4 render MAGI-2 da 10 s = 100 (2 varianti
+  iniziali + 1 rigenerazione da 2 prompt diversi) + 2 varianti del ponte da 5 s = 25. Totale del sito: 93,5 + 138,5 = 232.
+- **`orbita`, rigenerazioni**: 1 sull'arco, nessuna sul ponte. Primo giro: una variante pulita ma senza vera orbita (raddrizza di circa 16° e
+  sale: conservata come `raw/evoyachts/orbita-v1-raddrizza.mp4`), l'altra ruotava di circa 150° e poi staccava di netto a 8,48 s (scartata:
+  taglio). Rigenerata chiedendo il giro esplicito: una variante è partita da una vista bassa da poppa invece che dallo `start_image` (è
+  l'arco usato ora, agganciato con il ponte), l'altra ha di nuovo solo raddrizzato e salito. Ponte: 2 varianti entrambe continue, scelta quella
+  con l'ultimo fotogramma più vicino al primo dell'arco (PSNR 28,1 dB e 0 px di scarto, contro 22,2 dB e 4 px). Keyframe: il primo tentativo
+  era la vista di tre quarti ruotata, non una pianta; il secondo, guidato dal layout del render ufficiale, è a piombo e nella posizione
+  richiesta; l'arco del T-top aveva 4 cupole invece di 3, corrette con un ritocco locale.
+- **`orbita`, giunzione ponte → arco**: ponte tagliato al fotogramma 125 (i 4 successivi sono fermi sull'`end_image` e duplicano il primo
+  dell'arco), poi l'arco intero. Passo tra i due fotogrammi di giunzione 19,5 dB, in linea con i passi vicini (20,8 e 21,0 dB): nessun salto
+  di posizione. Resta però un'inversione secca del movimento (la barca scorre a destra di circa 3 px per fotogramma fino alla giunzione, poi
+  torna a sinistra alla stessa velocità).
+- **`orbita`, originali** (non versionati): `raw/evoyachts/ponte-src.mp4` (render del ponte, 130 fotogrammi), `raw/evoyachts/orbita-alt-arco-src.mp4`
+  (render dell'arco, 250 fotogrammi), `raw/evoyachts/orbita-src.mp4` (concatenato 1920×1080, 25 fps, 376 fotogrammi, crf 10),
+  `raw/evoyachts/orbita-last.png`, `raw/evoyachts/orbita-1280-crf32.mp4` (stessa clip a 1280×720 crf 32, 5,8 MB, fuori dal limite di peso),
+  `raw/evoyachts/keyframe-zenit.png` (2688×1520) e `raw/evoyachts/keyframe-zenit-1080.png` (l'`end_image` dell'arco). Versione precedente:
+  `raw/evoyachts/orbita-v1-raddrizza.mp4` (render), `orbita-v1-raddrizza-720.mp4` e `orbita-mobile-v1-raddrizza.mp4` (pronte per il web).
+- **`orbita`, limiti noti**: non è un giro completo: la camera va dietro la poppa (circa 60°) e torna indietro salendo, con inversione secca
+  a 5,04 s. Per stare in 4 MB con 15 s all-intra la clip è a 1152×648 e crf 34: più morbida di `apertura` (trama del teak impastata). Nel
+  ponte il bordo esterno delle terrazze si alza gradualmente in una sponda con faccia interna bianca, che nell'arco si riappiattisce; divano
+  e T-top si ridisegnano verso la forma del keyframe. Il primo fotogramma ha la stessa inquadratura dell'ultimo di `apertura` ma dettagli
+  fini ridisegnati (SSIM 0,90). **Mobile**: tra circa 2 e 9 s la vista non è dall'alto, quindi nella versione ruotata la barca appare
+  coricata su un fianco con l'orizzonte in verticale.
 
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
@@ -142,6 +155,22 @@ sequenza e l'immagine non compare).
 - [ ] 60 FPS su hardware reale: **non misurato** (qui c'è solo una GPU software, vedi sotto)
 
 ## Stato e note
+
+- **Revisione del 30/11/2026 sera** (feedback del committente sul sito online):
+  1. *"Non mi piace come scompare"*: tolto l'oblò che chiudeva il video. Ora a fine apertura parte `orbita`, agganciata
+     all'ultimo fotogramma: su desktop il drone scende dietro la poppa e risale con un arco fino a piombo (ponte + arco, 15 s;
+     lo scroll rallenta all'inversione di marcia); su verticale la clip che si raddrizza e sale (ruotato di 90°, il tratto basso
+     dell'arco mostrerebbe l'orizzonte in piedi). Poi una linea di scansione attraversa lo schermo e lascia il modello 3D,
+     allineato all'ultimo fotogramma (`alignShot` + `END_FRAME` in `main.js`).
+  2. *"Il 3D è molto diverso, esce la base e poi la pedana"*: modello rifatto sulla vista zenitale della barca del video
+     (`raw/evoyachts/tools/build_model.py` → `media/r4/model.json`, `media/r4/top.webp`). Meccanismo come nel video:
+     murate che si ribaltano, poi la base di poppa che si allarga (due lobi), poi la pedana che esce a poppa e scende
+     scoprendo la scaletta.
+  3. *"Scritte sovrapposte"* nella gamma: sigle contenute nella propria slide, numeri allineati, link sotto i dati fino a
+     1500 px. Verificato scorrendo la gamma a 1024/1280/1440/1920 px e su mobile 390/430 px.
+- **Crediti Higgsfield**: 232 in tutto per il sito (apertura 93,5 + drone 138,5), oltre il budget indicativo di ~150 del brief.
+- **Prestazioni dopo la revisione** (`scripts/perf.mjs`, GPU software): desktop 13,6 fps medi, mobile 31,9; seek 17-26 ms.
+- **Peso**: 21 MB (sotto i ~25 MB del brief). `orbita.mp4` è a 1152×648 crf 34 per stare sotto i 4 MB.
 
 - **Stato**: pubblicato il 30/11/2026 sul progetto Netlify `evoyachts-3d-concept` (siteId `fa23ca04-3b77-4a03-8ee2-91de576cfb3d`).
   Test remoto `scripts/test-sites.mjs --remote`: PASS desktop e mobile. Non ancora aggiunto al portfolio.
