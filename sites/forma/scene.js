@@ -111,8 +111,9 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   envWin.position.set(-5, 2, -11.9); envScene.add(envWin);
   const envFloor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshBasicMaterial({ color: '#B89A74' }));
   envFloor.rotation.x = -Math.PI / 2; envFloor.position.y = -4.9; envScene.add(envFloor);
-  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  // riflessi solo sugli arredi (bronzo, vetro, pietra): il pavimento e le pareti, che coprono quasi tutto lo schermo, non pagano l'IBL
+  const envTex = pmrem.fromScene(envScene, 0.04).texture;
+  const withEnv = (m, k = 0.55) => { m.envMap = envTex; if (m.envMapIntensity === 1) m.envMapIntensity = k; return m; };
 
   // ---------- stanza ----------
   // intonaco opaco: Lambert basta ed è molto più leggero del PBR sui pixel che coprono quasi tutto lo schermo
@@ -146,7 +147,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   const wr = new THREE.Mesh(sideGeo, wallMat); wr.rotation.y = -Math.PI / 2; wr.position.set(8, 5, 0); wr.receiveShadow = true; scene.add(wr);
 
   // il pavimento è uno solo: il rovere si allarga dalla parete verso la camera con lo shader di rivelazione
-  const floorMat = revealMaterial(THREE.MeshStandardMaterial, { map: tex.parquet, roughness: 0.55, envMapIntensity: 0.6 }, 4.5, -10);
+  const floorMat = revealMaterial(THREE.MeshStandardMaterial, { map: tex.parquet, roughness: 0.62 }, 4.5, -10);
   floorMat.userData.u.uBlank.value.set('#F0EBE3');
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
@@ -185,6 +186,8 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
     rug: new THREE.MeshStandardMaterial({ map: tex.rug, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
   };
   M.table.userData.u.uReveal.value = 1;
+  ['cylMarble', 'table', 'cubeOak', 'oak', 'boucle'].forEach((k) => withEnv(M[k]));
+  withEnv(M.bronze); withEnv(M.sphere); withEnv(M.vase);
 
   const shadowy = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
 
@@ -361,11 +364,11 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
     dust.position.y = 2.3 + Math.sin(t * 0.25) * 0.08;
     // risoluzione adattiva: se i frame renderizzati superano ~45 ms, si scende di densità (min 0.5×)
     const now = performance.now();
-    if (visible && lastRenderAt && now - lastRenderAt < 1000) {
+    if (visible && lastRenderAt) {
       samples.push(now - lastRenderAt);
-      if (samples.length >= 12) {
+      if (samples.length >= 6) {
         samples.sort((a, b) => a - b);
-        if (samples[6] > 45 && pr > 0.5) { pr = Math.max(0.5, pr * 0.8); renderer.setPixelRatio(pr); renderer.setSize(W, H, false); renderDirty = true; }
+        if (samples[3] > 45 && pr > 0.5) { pr = Math.max(0.5, pr * 0.75); renderer.setPixelRatio(pr); renderer.setSize(W, H, false); renderDirty = true; }
         samples.length = 0;
       }
     }
@@ -466,7 +469,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
       if (!mat) {
         if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
         const bb = mesh.geometry.boundingBox;
-        mat = factory[type](bb.min.y, bb.max.y);
+        mat = withEnv(factory[type](bb.min.y, bb.max.y));
         cache.set(k, mat);
       }
       mat.userData.u.uBlank.value.set(AVG[prev]);

@@ -323,7 +323,7 @@ export function createWorld(stage) {
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     g.setIndex(idx);
     const ng = g.toNonIndexed(); ng.computeVertexNormals();
-    return new THREE.Mesh(ng, new THREE.MeshBasicMaterial({ vertexColors: true }));
+    return new THREE.Mesh(ng, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
   }
   const mNear = range(80, 104, 8, 1.3, new THREE.Color('#3a404b'), new THREE.Color('#c9ced6'), 7.4);
   const mFar = range(125, 150, 17, 4.1, new THREE.Color('#5a6272'), new THREE.Color('#e9ecf1'), 13);

@@ -494,6 +494,7 @@ uniform float uTime, uFlow, uSolid, uSwirl, uOpacity;
 uniform vec3 uCam, uLight, uKey, uRim, uBg;
 uniform vec2 uSwirlC;
 uniform vec4 uRip[8];
+uniform int uRipN;
 uniform sampler2D uNoise;
 varying vec3 vW;
 // uNoise: rumore periodico precalcolato in JS. r = altezza, g/b = derivate esatte (niente differenze finite)
@@ -518,8 +519,8 @@ void main(){
   // --- increspature al puntatore (gradiente analitico) ---
   float rh=0.; vec2 rg=vec2(0.);
   for(int i=0;i<8;i++){
+    if(i>=uRipN) break;
     vec4 rp=uRip[i]; float age=uTime-rp.z;
-    if(age<0.||age>5.) continue;
     vec2 v=p-rp.xy; float d=max(length(v),1e-3);
     float x=d-age*1.15;
     float env=exp(-2.25*x*x-age*.75)*rp.w;
@@ -617,7 +618,8 @@ void main(){
   p.z+=cos(uTime*.26+aSeed.z*6.283)*.35;
   vec4 mv=modelViewMatrix*vec4(p,1.);
   float dist=-mv.z;
-  gl_PointSize=uSize*(.35+aSeed.w*1.3)*uPR*(10./max(dist,.4));
+  // dimensione limitata: niente sprite enormi davanti alla camera (overdraw)
+  gl_PointSize=dist<.9?0.:min(uSize*(.35+aSeed.w*1.3)*uPR*(10./dist),uSize*2.6*uPR);
   float yy=(p.y-uBox.x)/uBox.y;
   vA=smoothstep(.25,1.6,dist)*(1.-smoothstep(16.,28.,dist))*smoothstep(0.,.06,yy)*smoothstep(1.,.9,yy);
   vS=aSeed.y;
@@ -666,7 +668,7 @@ function buildScene() {
     uCam: { value: new THREE.Vector3() }, uLight: { value: new THREE.Vector3(0.4, 1, -0.3) },
     uKey: { value: new THREE.Color(1, 0.9, 0.78) }, uRim: { value: new THREE.Color(0.95, 0.56, 0.3) },
     uBg: { value: new THREE.Color(0.0706, 0.039, 0.027) }, uSwirlC: { value: new THREE.Vector2(0, -2) }, uRip: { value: rip },
-    uNoise: { value: noiseTexture(256) },
+    uNoise: { value: noiseTexture(256) }, uRipN: { value: 0 },
   };
   const choc = new THREE.Mesh(
     new THREE.PlaneGeometry(64, 64),
@@ -744,10 +746,18 @@ function buildScene() {
   const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 2);
   const hit = new THREE.Vector3();
   const ndc = new THREE.Vector2();
-  let ripI = 0, lastRip = { x: 0, z: 0, t: -10 }, active = false, lastUser = -10;
+  let lastRip = { x: 0, z: 0, t: -10 }, active = false, lastUser = -10;
+  // le increspature vive restano in testa all'array: lo shader cicla solo su quelle (uRipN)
+  const ripPool = [];
   function addRipple(x, z, s) {
-    rip[ripI].set(x, z, U.uTime.value, s);
-    ripI = (ripI + 1) % rip.length;
+    ripPool.unshift([x, z, U.uTime.value, s]);
+    if (ripPool.length > rip.length) ripPool.length = rip.length;
+  }
+  function syncRipples() {
+    const t = U.uTime.value;
+    while (ripPool.length && t - ripPool[ripPool.length - 1][2] > 5) ripPool.pop();
+    ripPool.forEach((r, i) => rip[i].set(r[0], r[1], r[2], r[3]));
+    U.uRipN.value = ripPool.length;
   }
   function pointerRipple(cx, cy, force) {
     if (!active || U.uOpacity.value < 0.5 || RM) return;
@@ -771,10 +781,31 @@ function buildScene() {
     onToggle: (s) => { active = s.isActive; stage.setActive(active); canvas.style.visibility = active ? 'visible' : 'hidden'; },
   });
 
+  // risoluzione dinamica: se i frame superano ~22 ms la superficie si rende a densità più bassa,
+  // poi risale quando c'è margine (su GPU vere resta alla densità piena)
+  let dynPR = pr, ftAcc = 0, ftN = 0, lastNow = 0;
+  function setPR(v) {
+    dynPR = v;
+    renderer.setPixelRatio(v);
+    renderer.setSize(innerWidth, innerHeight, false);
+    dust.material.uniforms.uPR.value = v;
+    nibs.material.uniforms.uPR.value = v;
+  }
   let autoT = 0;
   stage.onFrame((t, dt, p) => {
-    if (!active) return;
+    if (!active) { lastNow = 0; return; }
+    const now = performance.now();
+    if (lastNow && choc.visible) {
+      ftAcc += now - lastNow; ftN++;
+      if (ftN >= 24 || ftAcc > 450) {
+        const avg = ftAcc / ftN; ftAcc = 0; ftN = 0;
+        if (avg > 22 && dynPR > 0.26) setPR(Math.max(0.26, dynPR * 0.7));
+        else if (avg < 14 && dynPR < pr) setPR(Math.min(pr, dynPR * 1.12));
+      }
+    }
+    lastNow = now;
     if (!RM) { U.uTime.value += dt; }
+    syncRipples();
     const s = target(scrollY);
     const k = RM ? 1 : 0.12;
     for (let i = 0; i < cur.length; i++) cur[i] += (s[i] - cur[i]) * k;

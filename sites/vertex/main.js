@@ -354,7 +354,7 @@ function buildFrame(t, dt, ptr) {
   const curH = Math.max(s.found * 0.2, s.steel * H, s.blue * H * 0.92);
   const early = 1 - sm(0, 0.35, p);
   const ang = (reducedMotion ? 0.9 : -0.75 + p * 2.1) + ptr.sx * 0.05;
-  const R = (isMobile ? 9.6 : 8.4) + curH * (isMobile ? 0.72 : 0.62);
+  const R = (isMobile ? 10.5 : 8.4) + curH * (isMobile ? 1.0 : 0.62);
   const camY = 1.4 + curH * 0.66 + early * 0.7 + ptr.sy * 0.15;
   camLook.set(0, 0.42 * curH + 1.45 * early, 0);
   camera.position.set(Math.cos(ang) * R, camY, Math.sin(ang) * R);
@@ -375,12 +375,13 @@ function buildFrame(t, dt, ptr) {
 }
 
 const hsEls = $$('.hs');
+const hsBox = $('.hotspots');
 const azEl = $('.cfg__az');
 function modelFrame(t, dt, ptr) {
   const { camera } = stage;
   if (!dragging) { mAng += mVel * dt; mVel *= Math.pow(0.04, dt); if (!reducedMotion) mAng += dt * 0.1; }
   world.set(modelState);
-  const R = isMobile ? 13.5 : 13;
+  const R = isMobile ? 11.5 : 13;
   camera.position.set(Math.cos(mAng) * R, (isMobile ? 3.4 : 4.3) + ptr.sy * 0.3, Math.sin(mAng) * R);
   camLook.set(0, isMobile ? 4.1 : 3.5, 0);
   camera.lookAt(camLook);
@@ -390,6 +391,7 @@ function modelFrame(t, dt, ptr) {
   // hotspot proiettati sul modello
   camera.updateMatrixWorld();
   const w = innerWidth, h = innerHeight;
+  const box = hsBox.getBoundingClientRect(); // gli hotspot vivono nella sezione, la camera nel canvas fisso
   // gli hotspot restano sul lato della torre rivolto alla camera (la camera orbita, il modello no)
   const HSY = [H + 0.12, H * 0.52, 0.45], HSA = [0, 0.32, -0.38];
   world.hotspots.forEach((hs, i) => {
@@ -399,7 +401,7 @@ function modelFrame(t, dt, ptr) {
     const x = (tmpV.x * 0.5 + 0.5) * w, y = (-tmpV.y * 0.5 + 0.5) * h;
     const vis = reveal.r > 60 && tmpV.z < 1;
     const el = hsEls[i];
-    el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    el.style.transform = `translate3d(${(x - box.left).toFixed(1)}px, ${(y - box.top).toFixed(1)}px, 0)`;
     el.style.opacity = vis ? '1' : '0';
     el.style.pointerEvents = vis ? 'auto' : 'none';
   });

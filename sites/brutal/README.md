@@ -134,7 +134,7 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 - Verifiche fatte: screenshot desktop 1440×900 e mobile 390×844 di ogni sezione; scrub controllato a più punti
   (`currentTime` 0,66 → 1,98 → 3,97 → 7,28 → 10,59 s seguendo lo scroll); reduced motion, `<dialog>` (focus, Esc),
   menu mobile (apre, naviga, si chiude) e pagina senza WebGL controllati con Playwright.
-- PERF_PLACEHOLDER
+- Perf (`scripts/perf.mjs`, 12 s, GPU software, macchina condivisa con altri agenti a load ~40): 1,3 fps, p95 4,4 s, 274 long task, seek medio 113 ms. Il dato è dominato dal carico della macchina e dal rendering WebGL su CPU, quindi non dice nulla di affidabile: la misura va rifatta a macchina scarica o su hardware vero. Lato codice: 3D spento fuori dalla sezione, un seek per frame, solo transform/opacity animati, nessun backdrop-filter, particelle a 1/3 su mobile.
 - Limiti noti: i test girano su GPU software (swiftshader), quindi i 60 fps e la fluidità su un telefono vero restano da
   confermare su hardware reale. Durante il primo piano sul cheddar le etichette si fanno da parte di proposito.
 - Autovalutazione (1-10, `docs/BRIEF.md` §8): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 ·
