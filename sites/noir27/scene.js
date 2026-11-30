@@ -261,7 +261,7 @@ function makeNotes(count) {
         p.yz = mat2(cos(tl), -sin(tl), sin(tl), cos(tl)) * p.yz;
         vec4 mv = modelViewMatrix * vec4(p + uCenter, 1.0);
         float z = -mv.z;
-        gl_PointSize = z < 0.25 ? 0.0 : min(uSize * (0.45 + aSeed * 1.1) * uPix / z, 48.0);
+        gl_PointSize = z < 0.25 ? 0.0 : min(uSize * (0.45 + aSeed * 1.1) * uPix / z, 34.0);
         gl_Position = projectionMatrix * mv;
         vSeed = aSeed;
         vTw = 0.55 + 0.45 * sin(uTime * (1.2 + aSeed * 2.0) + aSeed * 40.0);

@@ -79,25 +79,94 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL — fallback senza WebGL verificato;
+      60 fps non misurabili qui (GPU software su macchina condivisa e carica): vedi "Prestazioni"
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+
+## Come è costruito
+
+File: `index.html`, `style.css`, `main.js` (regia), `scene.js` (stanza Three.js), `textures.js` (texture procedurali canvas).
+Derivati locali in `media/` creati con PIL: `card-nido.webp`, `crop-table.webp`, `crop-lamp.webp`, `crop-niche.webp`
+(ritagli di `key-end`), `detail-2-sm.webp`, `key-start-sm.webp`.
+
+1. **Loader**: arco che si riempie di terracotta con il progresso reale (font, video, poster, compilazione shader).
+2. **Hero** (pin 550vh): il video entra in una **maschera ad arco** (clip-path `inset … round`) che si apre a tutto schermo
+   con lo scroll e alla fine si richiude in un "quadro" con la targhetta da galleria (*Stanza n.1*). Scrub di `currentTime`
+   (un seek per frame, mai durante `seeking`, solo con la sezione a schermo), `hero-mobile.mp4` se verticale.
+   Testi sulle 4 fasi (0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1), timecode del piano sequenza, **etichette dei materiali
+   agganciate agli oggetti del video** (Travertino, Rovere, Bronzo, Bouclé, Vetro fumé, Terracotta) con mappatura
+   `object-fit: cover` anche sul ritaglio mobile. Parallax col puntatore su 3 piani (video, testi, etichette).
+3. **Vuoto** (005 staggered word reveal, pin): manifesto che entra parola per parola; arco con `key-start`, campioni
+   circolari fluttuanti (parallax scroll + puntatore).
+4. **Materia** (pin 350vh, Three.js): stanza bianca con finestra ad arco, nicchia scavata, ombre, pulviscolo.
+   Ogni capitolo si apre con una **tavola a colore pieno** del materiale (wipe verticale), poi la trasformazione:
+   cilindro che si vena di travertino e si allarga nel tavolo *Soglia*; cubo che diventa rovere e si apre nel telaio;
+   cuscini in bouclé che si gonfiano e si arrotondano (**morph target** box → cuscino); stelo di bronzo che cresce
+   (draw range del tubo) nella lampada *Meridiana*; sfera che diventa vetro fumé e vola a fare da globo, lampada che si
+   accende, pavimento che diventa rovere dalla parete verso la camera, nicchia terracotta, tappeto che si srotola.
+   Il cambio di materia è uno shader di "rivelazione" (la materia sale dal basso con un bordo irregolare).
+   Camera in dolly/crane per capitolo, luce del sole che si scalda, pointer parallax sulla camera.
+5. **Campionario** (043 fan card scroll): ventaglio di cinque campioni ad arco con le stesse texture procedurali della
+   scena; hover isola un campione, su touch il tap; descrizione in `aria-live`.
+6. **Collezione** (001 card stack): binario orizzontale pinnato di card ad arco (*Nido*, *Soglia*, *Meridiana*,
+   *Anfora*, misure dichiarate "di concept"), rotazioni sfalsate, immagine con parallax interno, tilt col puntatore,
+   CTA a metà "Esplora la collezione".
+7. **Configuratore**: la stessa scena 3D; si sceglie il pezzo (Poltrona / Tavolo) e uno dei cinque materiali; il nuovo
+   materiale sale con lo shader di rivelazione, la camera fa dolly sul pezzo scelto; trascinamento (mouse e swipe
+   orizzontale con `touch-action: pan-y`) per girare intorno. Tastiera: frecce su tab e campioni.
+8. **Finale**: arco che si apre su `hero-end.jpg`, CTA "Prenota una consulenza in showroom".
+- **Navigazione**: barra sottile con 5 pallini-materiale (texture vere) che indicano la sezione, barra di progresso, CTA.
+- **CTA**: tutte aprono il `<dialog>` concept (focus su "Ho capito", Esc, click fuori, ritorno del focus). Il dialog si
+  anima in CSS: GSAP, misurandolo, lo sposterebbe fuori dal top layer e perderebbe lo stato modale.
+- **Fluidità**: il 3D si renderizza solo con Materia o Configuratore a schermo e, da fermo, un frame su tre; ombre
+  ricalcolate solo quando la scena cambia; pareti in Lambert, IBL solo sugli arredi; risoluzione adattiva (scende fino
+  a 0.5× se i frame superano ~45 ms); nessun `backdrop-filter`, `mix-blend-mode` solo sul cursore di base non usato.
+- **Reduced motion**: niente pin/scrub, `hero-end.jpg` con wordmark, capitoli in griglia, 3D statico nello stato finale.
+- **Senza WebGL**: `noWebGLFallback()`, `key-end` dietro i capitoli e `card-nido` nel configuratore (verificato).
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: **sviluppato, test locali OK**.
+- `scripts/test-sites.mjs --only=forma`: PASS, 0 errori console, 0 risposte 404, 40 ScrollTrigger, video pronti
+  (desktop `hero.mp4`, mobile `hero-mobile.mp4`).
+- Screenshot desktop (1440×900) e mobile (390×844) controllati sezione per sezione, più i capitoli di Materia uno per uno,
+  reduced motion e senza WebGL (0 errori in entrambi).
+- Nota per i test locali: `python3 -m http.server` non supporta le richieste Range, quindi Chrome non può fare seek del
+  video (resta fermo a 0 s). Netlify e il server di `scripts/test-sites.mjs`/`perf.mjs` le supportano.
+- **Prestazioni** (`scripts/perf.mjs`, SwiftShader su macchina con load average 13-38 per i siti in parallelo, valori
+  molto pessimistici): desktop 9.5 fps, mobile 22.9 fps, seek medio 56.6 ms / 16.3 ms. Nelle stesse condizioni NOIR 27
+  misura 8.1 / 19 fps. Il costo è nella scena 3D a schermo pieno (rasterizzazione software); su GPU reale la scena
+  è leggera (26 draw call, 18k triangoli). Fluidità su hardware reale da confermare.
+- Peso della pagina (desktop): ~5 MB (video hero 4,2 MB, immagini webp ≤ 160 KB l'una).
+- Limite del video: tra 5 e 6 s MAGI-2 rende il bouclé "peloso" mentre si forma; è parte della trasformazione e
+  dura un attimo, non è stato rigenerato (budget gestito dal coordinatore).
 - URL: non pubblicato.
-- Autovalutazione: —
+
+### Autovalutazione (criteri `docs/BRIEF.md` §8)
+
+| Criterio | Voto |
+|---|---|
+| Impatto visivo | 9 |
+| Originalità | 9 |
+| Fedeltà al brand | 9 |
+| Animazioni | 9 |
+| Qualità media | 9 |
+| Fluidità scroll | 8 (non misurabile su GPU reale qui) |
+| Mobile | 9 |
+| Prestazioni | 8 |
+| Storytelling | 9 |
+| Qualità complessiva | 9 |

@@ -184,7 +184,9 @@ ScrollTrigger:
 Strumenti di verifica (oltre a test-sites):
 - `node scripts/shots.mjs <url> <cartella> [desktop,mobile]` (con `NODE_PATH` impostato a `npm root -g`) →
   uno screenshot a 10/50/90% di ogni `<section id>` (gestisce i pin-spacer). Per un URL locale avvia prima un
-  server statico (es. `python3 -m http.server <porta> -d sites/<slug>` in background).
+  server statico **con supporto delle richieste Range** (es. `http-server sites/<slug> -p <porta> -s -c-1` in background,
+  già installato globalmente). Non usare `python3 -m http.server`: non gestisce i Range, Chrome non riesce a fare seek
+  e il video scrubbato resta fermo al primo fotogramma negli screenshot (Netlify e `test-sites.mjs` invece li gestiscono).
 - `python3 scripts/contact_sheet.py <cartella> <out.jpg> 5 400 [desktop|mobile]` → un'unica immagine da guardare
   con Read. Controlla ogni inquadratura: testo tagliato, sezioni vuote, sovrapposizioni, mobile.
 - `scripts/process-media.sh` ora ricodifica da solo i video oltre il limite di peso.
