@@ -328,3 +328,29 @@ Prompt del committente (30/11/2026), riportato testuale. Vale per i siti `vertex
 
 Il punto 02 chiede GPT Image 2.6 Flare e il punto 07.4 cita Midjourney. Midjourney non è disponibile tra gli strumenti
 della repo: i riferimenti visivi sono stati generati con `gpt_image_2_6_flare` su Higgsfield, come indicato al punto 02.
+
+## Stato della produzione (30/11/2026)
+
+| sito | settore | master video MAGI-2 (12 s, piano sequenza) | test-sites locale |
+|---|---|---|---|
+| `vertex` | costruzioni | OK al primo render | PASS desktop + mobile |
+| `aurea` | immobiliare di lusso | OK al primo render | PASS desktop + mobile |
+| `noir27` | profumeria | OK al primo render | PASS desktop + mobile |
+| `brutal` | smash burger | OK al primo render | PASS desktop + mobile |
+| `gravity` | sneakers | OK al primo render | PASS desktop + mobile |
+| `cacao72` | cioccolato | OK al primo render | PASS desktop + mobile |
+| `abyss` | nautica | v1 scartata (dissolvenza a 9,4 s), v2 OK | PASS desktop + mobile |
+| `chronos` | orologeria | v1 scartata (numero "45" inciso nel frame), v2 OK | PASS desktop + mobile |
+| `forma` | arredamento e design | OK al primo render | PASS desktop + mobile |
+| `voltx` | mobilità elettrica | OK al primo render | PASS desktop + mobile |
+
+- **Media generati**: 40 immagini `gpt_image_2_6_flare` high 2K (10 frame finali, 10 frame iniziali, 20 dettagli) e
+  12 video MAGI-2 da 12 s (10 + 2 rigenerati). Costo da preventivo: 40 × 2,25 + 12 × 30 = 450 crediti.
+- **Media derivati**: per ogni sito `hero.mp4` all-intra (scrub istantaneo nei due sensi), `hero-mobile.mp4` 3:4 per
+  le viewport verticali, poster, keyframe e dettagli in webp/jpg. Script: `scripts/process-media.sh`, `scripts/encode-scrub.sh`.
+- **Sviluppo**: un creative developer (subagente) per sito, sulla specifica di `sites/<slug>/README.md`; ogni README
+  contiene storyboard, checklist verificata e autovalutazione.
+- **Non verificato**: 60 fps e fluidità su hardware reale. In questo ambiente il 3D gira su GPU software (SwiftShader)
+  con la macchina condivisa, quindi `scripts/perf.mjs` dà valori solo relativi. Da misurare su un laptop e un telefono veri.
+- **Non pubblicati**: i siti non hanno ancora un progetto Netlify (`status: "dev"` in `sites.json`) e il Food Experience Lab
+  li esclude (`collection: "immersive-10"`).

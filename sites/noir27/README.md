@@ -70,34 +70,79 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 1 | Hero | 0-500vh pin | video scrub (12 s) goccia → flacone | N°27 / The Birth of a Scent, sentence reveal per fase | chiusura a iride |
-| 2 | Nel buio | 150vh pin | particelle d'oro | paragraph highlight | — |
-| 3 | La goccia | 300vh pin | Three.js goccia → flacone, luce al puntatore | nome della fase | zoom dentro la goccia |
-| 4 | Le note | 300vh pin | `detail-1` con spotlight | testa · cuore · fondo | colore per nota |
-| 5 | Il flacone | normale | flacone 3D ruotabile + `detail-2` | scheda prodotto di fantasia | riflesso |
-| 6 | Finale | 100vh | `hero-end.jpg` | CTA | — |
+| 1 | Hero | 500vh (pin 400vh) | video scrub (12 s) goccia → flacone, polvere d'oro su un piano a parte | wordmark NOIR · 27 diviso ai lati della goccia, poi frasi per fase (009) | chiusura a iride con anello d'oro |
+| 2 | Nel buio | 250vh (pin 150vh) | particelle d'oro (Three.js) che lentamente convergono | paragraph highlight (006) | — |
+| 3 | La goccia | 400vh (pin 300vh) | Three.js goccia → flacone (morph target), tappo che si assembla, specchio nero, luce al puntatore | nome della fase (Sospensione · Fusione · Vetro · Sigillo) | zoom dentro l'essenza → colore pieno ambra |
+| 4 | Le note | 400vh (pin 300vh) | `detail-1` con spotlight (044), particelle che cambiano colore per nota | Testa · Cuore · Fondo | colore pieno per nota |
+| 5 | Il flacone | normale | flacone 3D ruotabile (drag/touch, frecce, 048 a scroll) + hotspot + `detail-2` | scheda prodotto di fantasia | riflesso |
+| 6 | Finale | 100vh | `hero-end.jpg` | titolo diviso ai lati del flacone, CTA | apertura dalla linea d'orizzonte |
+
+## Realizzazione
+
+- **File**: `index.html`, `style.css`, `main.js` (regia, scroll, interazioni), `scene.js` (scena Three.js). Nessun build step.
+- **Navigazione**: "N°27" in alto a sinistra, linea d'oro di progresso in alto, menu Fragranza · Note · Rituale che compare
+  quando il puntatore passa vicino al bordo alto o quando si torna su (e col focus da tastiera), CTA "Richiedi un campione"
+  sempre visibile. Su mobile: pulsante "Indice" che apre un menu a tutto schermo con apertura a iride.
+- **Loader**: progresso reale sui byte del video hero (scaricato via `fetch` in streaming e servito come blob: seek istantanei
+  in entrambe le direzioni anche senza richieste Range) + font. Poi l'asse d'oro si traccia e il wordmark sale ai lati della goccia (< 2 s).
+- **Hero**: `currentTime` segue il pin (un seek per frame, mai durante `seeking`, nessun seek fuori dall'hero). Testi su
+  0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1 del video, contatore "fase / secondi". Parallax a 3 piani col puntatore
+  (video, polvere d'oro, testo) + spinta del video e salita della polvere a scroll.
+- **Scena 3D** (`scene.js`): sfera → flacone a 9 lati irregolari e 3 fasce ruotate (27 facce, normali per faccia),
+  morph target su posizioni e normali; vertici della goccia mossi da noise; ingredienti dentro la goccia (pepe rosa, petali,
+  zafferano, oud) illuminati da una luce interna, che si sciolgono nell'essenza; guscio di vetro con fresnel che passa da
+  perla d'ambra a vetro fumé; tappo d'ottone a pietra spaccata che si assembla da frammenti; specchio nero con onde e
+  riflesso; particelle d'oro con orbite calcolate nello shader e colore per nota; ambiente PMREM procedurale (softbox e
+  strisce d'oro); luce che segue il puntatore (su touch orbita da sola). Camera: dolly e orbita a scroll, poi zoom
+  attraverso il flacone. Canvas spento (`setActive(false)` + `visibility:hidden`) durante hero e finale.
+- **Prestazioni**: niente trasmissione fisica (raddoppiava il render della scena e rigenerava le mipmap a ogni frame):
+  il vetro è un guscio con fresnel. A morph concluso il flacone usa una geometria statica "cotta" (nessun morph target);
+  entrambe le varianti sono precompilate. Il flacone fuori schermo non si disegna; la maschera dello spotlight si
+  ridisegna solo quando si muove; particelle 820 desktop / 260 mobile.
+- **Interazione prodotto**: drag con inerzia (pointer + touch, `touch-action: pan-y` per non bloccare lo scroll verticale),
+  frecce da tastiera, rotazione legata allo scroll (048), 3 hotspot proiettati dal 3D (tappo, vetro, essenza) che ruotano il
+  flacone e mostrano una didascalia (`aria-live`).
+- **CTA**: "Richiedi un campione" (nav e finale), "Scopri le note" (sezione note), "Scopri la fragranza" (finale): aprono un
+  `<dialog>` modale (focus su "Chiudi", Esc, clic fuori, ritorno del focus al pulsante). Pulsanti ≥ 44 px, riempimento
+  dal basso, magnetismo col puntatore.
+- **Movimento ridotto**: nessuno smooth scroll né scrub né pin, video non scaricato e sostituito da `hero-end.jpg`, tutte le
+  fasi e le note visibili, flacone 3D statico posato nelle sezioni. **Senza WebGL**: `noWebGLFallback()`, immagini statiche
+  (`key-end.webp`, `detail-2.webp`) al posto della scena.
+- **Pesi**: desktop ~5,7 MB (video 4,2 MB), mobile ~5,1 MB (video 3,6 MB); immagini webp ≤ 230 KB, `loading="lazy"` sotto la piega.
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL — fallback senza WebGL verificato;
+      fps misurati solo su GPU software (vedi note), 60 fps su hardware reale non verificabile da qui
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: sviluppato, test locali OK (`test-sites` PASS desktop e mobile, 0 errori, 0 404).
 - URL: non pubblicato.
-- Autovalutazione: —
+- Verifiche eseguite: screenshot `shots.mjs` desktop 1440×900 e mobile 390×844 di ogni sezione; controlli mirati su
+  loader, ingresso, iride, zoom nell'essenza, drag del flacone, menu che compare, dialog (focus, Esc, ritorno del focus),
+  menu mobile, `prefers-reduced-motion` e senza WebGL (nessun errore in nessuna modalità).
+- Prestazioni (`perf.mjs`, Chromium headless con SwiftShader, valori pessimistici e macchina condivisa con altri agenti):
+  desktop 30,6 fps, frame > 50 ms 16 %; mobile 45,5 fps, frame > 50 ms 4 %; seek video medio 7-11 ms.
+  Le sezioni col flacone 3D grande sono le più costose sul renderer software (illuminazione per pixel); hero, buio, note
+  e finale stanno a 40-60 fps anche lì.
+- Problemi aperti: nessuno bloccante. Gli spigoli delle facce del flacone mostrano una leggera seghettatura dove le
+  fasce ruotate si incontrano (visibile solo da vicino).
+- Autovalutazione (`docs/BRIEF.md` §8): impatto visivo 9 · originalità 9 · fedeltà al brand/concept 9 · animazioni 9 ·
+  qualità media 9 · fluidità scroll 8 · mobile 9 · prestazioni 8 · storytelling 9 · qualità complessiva 9.
+  Fluidità e prestazioni a 8 perché il 60 fps è verificato solo in modo relativo (GPU software).

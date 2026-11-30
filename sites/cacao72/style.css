@@ -39,7 +39,7 @@ body {
   display: inline-flex; align-items: center; gap: 12px;
 }
 .eyebrow::before { content: ''; width: 9px; height: 10px; background: currentColor; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-.eyebrow--dark { color: var(--copper-dk); }
+.eyebrow--dark, .eyebrow.eyebrow--dark b { color: var(--copper-dk); }
 .eyebrow b { color: var(--copper); font-weight: 600; }
 
 

@@ -188,7 +188,7 @@ em { font-style: italic; }
   font: 300 italic clamp(34px, 5.3vw, 96px)/1.02 var(--serif); letter-spacing: -.015em;
 }
 .sogno__text .word { display: inline-block; will-change: transform; }
-.sogno__text .word--gold { color: #8a6a22; font-style: normal; letter-spacing: .12em; font-size: .78em; }
+.sogno__text .word--gold { color: #765a1b; font-style: normal; letter-spacing: .12em; font-size: .78em; }
 
 /* ---------- 3. dalla roccia alla casa ---------- */
 .meta { position: relative; height: 360vh; color: var(--ink); }
@@ -198,7 +198,7 @@ em { font-style: italic; }
 .meta__title em { display: block; padding-left: 1.1em; }
 .meta__caps { list-style: none; margin: 0; padding: 0; position: absolute; left: var(--gutter); bottom: calc(clamp(40px, 8vh, 90px) + 30px); width: min(300px, 25vw); height: 150px; z-index: 2; }
 .cap { position: absolute; inset: auto 0 0 0; display: grid; gap: 6px; visibility: hidden; }
-.cap__n { font: 600 11px/1 var(--sans); letter-spacing: .26em; color: #8a6a22; }
+.cap__n { font: 600 11px/1 var(--sans); letter-spacing: .26em; color: #765a1b; }
 .cap strong { font: 400 italic clamp(26px, 2.4vw, 40px)/1.05 var(--serif); }
 .cap__t { font: 400 14px/1.6 var(--sans); color: var(--ink-60); max-width: 30ch; }
 .meta__progress { position: absolute; left: var(--gutter); bottom: clamp(40px, 8vh, 90px); width: 120px; height: 1px; background: rgba(27, 23, 18, .2); z-index: 2; }
@@ -227,7 +227,7 @@ em { font-style: italic; }
 .card--c:hover .card__mask { border-radius: 48% 52% 40% 60% / 56% 44% 56% 44%; }
 .card__media { width: 100%; height: 100%; object-fit: cover; transform: scale(1.2); will-change: transform; }
 .card__copy { padding: 26px 4% 0; }
-.card__n { margin: 0; font: 600 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #8a6a22; }
+.card__n { margin: 0; font: 600 11px/1 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: #765a1b; }
 .card__title { margin: 12px 0 0; font: 300 italic clamp(32px, 2.9vw, 52px)/1 var(--serif); letter-spacing: -.02em; }
 .card__text { margin: 10px 0 0; max-width: 30ch; font: 400 15px/1.6 var(--sans); color: var(--ink-60); }
 
@@ -320,7 +320,7 @@ em { font-style: italic; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
 .concept__sun { position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, var(--honey) 0 38%, rgba(201, 162, 74, .25) 39% 62%, transparent 63%); }
 .concept__title { position: relative; margin: 18px 0 0; font: 300 clamp(40px, 5vw, 60px)/.95 var(--serif); letter-spacing: -.02em; }
-.concept__title em { color: #8a6a22; }
+.concept__title em { color: #765a1b; }
 .concept__text { margin: 18px 0 28px; font: 400 16px/1.65 var(--sans); }
 
 /* ---------- cursore ---------- */

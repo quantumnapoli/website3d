@@ -7,6 +7,7 @@
   --amber: #b8752a;
   --gold: #d9b26f;
   --gold-dim: rgba(217, 178, 111, .38);
+  --gold-text: rgba(217, 178, 111, .72); /* oro per testi piccoli: ≥ 4,5:1 sul nero */
   --gold-faint: rgba(217, 178, 111, .16);
   --bone: #f3ede4;
   --bone-2: rgba(243, 237, 228, .74);
@@ -104,7 +105,7 @@ h1, h2 { margin: 0; font-weight: 400; }
 .sheet__links { display: grid; gap: 14px; text-align: center; }
 .sheet__links a { font: italic 400 46px/1.15 var(--serif); color: var(--bone); text-decoration: none; padding: 6px 12px; }
 .sheet__links small { display: block; font: 400 12px/1 var(--sans); letter-spacing: .32em; color: var(--gold); font-style: normal; margin-bottom: 6px; }
-.sheet__foot { font: 400 12px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--gold-dim); margin: 0; }
+.sheet__foot { font: 400 12px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--gold-text); margin: 0; }
 
 /* ---------- CTA ---------- */
 .cta {
@@ -197,7 +198,7 @@ h1, h2 { margin: 0; font-weight: 400; }
 .para:not(:first-child) { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); }
 .para .word { position: relative; display: inline-block; overflow: hidden; vertical-align: top; margin: -.1em 0; }
 .para .word > span { display: block; padding: .1em .03em; will-change: transform; }
-.buio__foot { position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center; color: var(--gold-dim); }
+.buio__foot { position: absolute; left: 0; right: 0; bottom: 8vh; text-align: center; color: var(--gold-text); }
 
 /* ---------- 3 · LA GOCCIA ---------- */
 .goccia { height: 400vh; position: relative; }
@@ -208,7 +209,7 @@ h1, h2 { margin: 0; font-weight: 400; }
 .stage__num { position: absolute; left: 0; right: 0; bottom: calc(8vh + 92px); text-align: center; }
 .stage__name { position: absolute; left: 0; right: 0; top: clamp(118px, 16vh, 160px); text-align: center; font: italic 400 clamp(48px, 6.4vw, 118px)/1 var(--serif); letter-spacing: -.015em; color: var(--bone); }
 .stage__text { position: absolute; left: 50%; bottom: calc(8vh + 30px); width: min(88vw, 30rem); transform: translateX(-50%); margin: 0; text-align: center; font: 300 clamp(15px, 1.15vw, 18px)/1.55 var(--sans); color: var(--bone-2); text-wrap: balance; }
-.goccia__hint { position: absolute; right: var(--gut); top: 50%; z-index: 3; writing-mode: vertical-rl; color: var(--gold-dim); transform: translateY(-50%); }
+.goccia__hint { position: absolute; right: var(--gut); top: 50%; z-index: 3; writing-mode: vertical-rl; color: var(--gold-text); transform: translateY(-50%); }
 .goccia__gauge { position: absolute; left: 50%; bottom: 5vh; z-index: 3; display: flex; align-items: center; gap: 14px; transform: translateX(-50%);
   font: 400 12px/1 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
 .goccia__gauge i { display: block; width: 140px; height: 1px; background: var(--gold-faint); overflow: hidden; }
@@ -248,7 +249,7 @@ h1, h2 { margin: 0; font-weight: 400; }
 .note__steps li::after { content: ''; position: absolute; left: 0; right: .28em; bottom: 0; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .6s var(--ease); }
 .note__steps li.is-on { color: var(--bone); }
 .note__steps li.is-on::after { transform: scaleX(1); }
-.note__hint { color: var(--gold-dim); }
+.note__hint { color: var(--gold-text); }
 
 /* ---------- 5 · IL FLACONE ---------- */
 .flacone { position: relative; padding: clamp(120px, 20vh, 200px) 0 clamp(80px, 12vh, 140px); }
@@ -269,14 +270,14 @@ h1, h2 { margin: 0; font-weight: 400; }
 .hot.is-on::after { animation: none; inset: 4px; }
 @keyframes hot { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
 .viewer__cap { position: absolute; left: 50%; bottom: 36px; width: min(90%, 26rem); transform: translateX(-50%); margin: 0; text-align: center; font: italic 400 19px/1.4 var(--serif); color: var(--bone); min-height: 2.8em; display: grid; align-content: end; justify-items: center; }
-.viewer__hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; color: var(--gold-dim); }
+.viewer__hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; color: var(--gold-text); }
 .specs { margin: 0; display: grid; gap: 44px; }
 .specs > div { position: relative; padding-top: 18px; max-width: 19rem; }
 .specs > div::before { content: ''; position: absolute; top: 0; width: 56px; height: 1px; background: var(--gold); }
 .specs--l { justify-items: end; text-align: right; }
 .specs--l > div::before { right: 0; }
 .specs dd { margin: 10px 0 0; font: italic 400 clamp(19px, 1.5vw, 24px)/1.35 var(--serif); color: var(--bone); }
-.flacone__note { text-align: center; color: rgba(217,178,111,.55); margin-top: 18px; padding: 0 var(--gut); letter-spacing: .24em; }
+.flacone__note { text-align: center; color: var(--gold-text); margin-top: 18px; padding: 0 var(--gut); letter-spacing: .24em; }
 .mirror { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 30rem); justify-content: center; align-items: center; gap: clamp(32px, 6vw, 110px); margin-top: clamp(80px, 14vh, 160px); padding: 0 var(--gut); }
 .mirror__fig { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; transform-style: preserve-3d; will-change: transform; border: 1px solid var(--gold-faint); }
 .mirror__fig img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); }

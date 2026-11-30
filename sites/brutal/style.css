@@ -222,7 +222,7 @@ body { background: var(--black); color: var(--white); font: 400 15px/1.55 var(--
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; counter-reset: s; }
 .steps li { display: grid; grid-template-columns: minmax(120px, 220px) 1fr; gap: 24px; align-items: baseline; padding: 18px 0; border-top: 3px solid var(--ink); }
 .steps h3 { margin: 0; font: 400 clamp(44px, 4.6vw, 84px)/.9 var(--display); }
-.steps li:nth-child(2) h3 { color: var(--red); -webkit-text-stroke: 0; }
+.steps li:nth-child(2) h3 { color: var(--red); -webkit-text-stroke: 0; background: var(--ink); justify-self: start; padding: .06em .16em 0; } /* rosso su nero: leggibile sul cemento */
 .steps p { margin: 0; font-size: 15px; max-width: 46ch; }
 
 /* ---------- 5. FINALE ---------- */
