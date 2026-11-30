@@ -115,7 +115,7 @@ void main(){
       }
       float fade = 1.0 - smoothstep(0.3, 0.75, uDrops);
       col = mix(col, air(uv - off * 2.6) * 1.04, best * 0.75 * fade);
-      col += rim * 0.1 * fade;
+      col += rim * 0.03 * fade;
     }
   } else {
     col = underwater(uv);

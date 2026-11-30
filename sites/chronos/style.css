@@ -17,7 +17,7 @@
   color-scheme: dark;
 }
 
-html { background: var(--black); }
+html { background: var(--black); overflow-x: clip; }
 body {
   background: var(--black);
   color: var(--ivory);
@@ -144,7 +144,7 @@ p { margin: 0; }
 .radial__list li.is-current::after { background: var(--ruby-lit); box-shadow: none; }
 
 /* ---------- 1. hero ---------- */
-.hero { position: relative; height: 100vh; height: 100svh; }
+.hero { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
 .hero__stage { position: relative; height: 100%; overflow: hidden; background: #000; clip-path: circle(150% at 50% 50%); }
 .hero__media { position: absolute; inset: -3%; }
 .hero__video, .hero__still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -239,10 +239,11 @@ p { margin: 0; }
 .mmeter__t { font: 400 26px var(--serif); fill: var(--ivory); text-anchor: middle; }
 
 /* ---------- 4. complicazioni ---------- */
-.compl { position: relative; height: 100vh; height: 100svh; }
+.compl { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
 .compl__inner { position: relative; height: 100%; overflow: hidden; background: radial-gradient(90% 70% at 50% 60%, #15100b 0%, #000 70%); clip-path: circle(0% at 50% 50%); }
-.compl__lens { position: absolute; left: 0; top: 0; z-index: 3; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(203, 178, 138, .9), 0 0 0 9px rgba(203, 178, 138, .1), inset 0 0 60px rgba(203, 178, 138, .18); opacity: 0; will-change: transform; }
-.rm .compl__lens { display: none; }
+.compl__lens { position: absolute; left: 0; top: 0; z-index: 3; border-radius: 50%; pointer-events: none; visibility: hidden; box-shadow: 0 0 0 1px rgba(203, 178, 138, .9), 0 0 0 9px rgba(203, 178, 138, .1), inset 0 0 60px rgba(203, 178, 138, .18); opacity: 0; will-change: transform; }
+.rm .compl__lens, .rm .hero__lens { display: none; }
+.hero__lens { position: absolute; left: 0; top: 0; z-index: 2; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(203, 178, 138, .95), 0 0 0 12px rgba(203, 178, 138, .08), 0 0 40px rgba(203, 178, 138, .25); opacity: 0; visibility: hidden; will-change: transform; }
 .compl__head { position: absolute; left: var(--gutter); top: 12vh; max-width: 30rem; z-index: 2; }
 .compl__head h2 { font-size: clamp(36px, 3.4vw, 56px); }
 .compl__wheel { --R: 100vw; --L: min(44vh, 400px); position: absolute; left: calc(50% - var(--R)); top: calc(41vh + var(--L) * .62); width: calc(var(--R) * 2); height: calc(var(--R) * 2); will-change: transform; }

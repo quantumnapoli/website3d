@@ -20,9 +20,11 @@
   --loader-bg: var(--abyss);
 }
 
+/* clip (non hidden) su html e body: niente scroll orizzontale e nessun contenitore di scroll che rompa gli sticky */
 html { background: var(--abyss); overflow-x: clip; }
 body {
   background: var(--abyss);
+  overflow-x: clip;
   color: var(--ink);
   font: 500 17px/1.55 var(--display);
   letter-spacing: .005em;
@@ -146,7 +148,7 @@ footer { z-index: 2; }
   transition: opacity .3s var(--ease), transform .3s var(--ease);
 }
 .gauge:hover .tick span, .tick:focus-visible span { opacity: .8; transform: none; }
-.tick:hover span, .tick.is-current span { opacity: 1; transform: none; }
+.tick:hover span { opacity: 1; transform: none; }
 .tick:hover::after, .tick.is-current::after { width: 30px; opacity: 1; }
 .gauge:hover .gauge__read { opacity: .15; }
 .gauge__pos {

@@ -170,7 +170,7 @@ const steps = $$('.step');
 let stBuild;
 if (!RM) {
   const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '#assemblaggio', start: 'top top', end: '+=330%', pin: true, scrub: true } });
-  const at = [[0, 0.2], [0.22, 0.47], [0.5, 0.77], [0.8, 1.2]];
+  const at = [[0, 0.235], [0.215, 0.515], [0.495, 0.815], [0.795, 1.2]];
   steps.forEach((st, i) => {
     if (i === 0) gsap.set(st, { opacity: 1 });
     else tl.fromTo(st, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.04, ease: 'power2.out' }, at[i][0]);

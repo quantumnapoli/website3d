@@ -77,25 +77,71 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL (fallback verificato; fps non misurabili qui, vedi note)
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+
+## Regia realizzata
+
+| # | Sezione (`id`) | Scroll | Cosa succede |
+|---|---|---|---|
+| 0 | loader → hero | — | Il sole del loader si riempie col caricamento reale (font, video, texture), poi diventa un ciottolo SVG che si deforma e si apre sull'isola; il wordmark "Beyond the Ordinary" sale lettera per lettera (< 2 s). |
+| 1 | `hero` | 600vh, pin 500vh | Video all-intra in scrub bidirezionale (un seek per frame, mai durante un seek, mai fuori dall'hero; `hero-mobile.mp4` se la viewport è verticale). 4 capitoli in serif italico sincronizzati alle fasi 0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1. Meridiana del sole come indicatore. Parallasse col puntatore su tre piani: pellicola, pulviscolo WebGL, testi. |
+| 2 | `sogno` | 260vh, pin | Il calcare sale con un bordo ondulato e copre la pellicola (colore pieno). Manifesto parola per parola (effetto 004), ciottolo con parallasse. |
+| 3 | `metamorfosi` | 360vh, pin | Shader: un ciottolo che respira si apre nel calcare, la roccia (`key-start`) fluisce nella villa (`key-end`) con fronte di noise dorato e displacement liquido, poi zoom-through dentro il sole fino al calcare della sezione successiva. Didascalie in tre tempi. |
+| 4 | `residenze` | normale | Tre residenze di fantasia in maschere organiche (ciottolo, arco, ovale): card 3D che seguono il puntatore (effetto 039), variante touch (dito + oscillazione con lo scroll), hotspot dorati (hover/tap), parallasse multilivello (parola fantasma, card a velocità diverse). CTA "Scopri le residenze". |
+| 5 | `interni` | 420vh, pin | Il fondo scuro si apre con un `clip-path: inset` arrotondato; galleria in profondità (effetto 042) con fotogrammi del piano sequenza in archi. |
+| 6 | `orizzonte` | 320vh, pin | Shader mare/cielo/isolotto a risoluzione ridotta: si apre come un cerchio dal sole, lo scroll porta da ora dorata a ora blu (la camera scende verso l'acqua, si accendono le luci della casa sull'isolotto), il puntatore (o il trascinamento su touch) sposta il sole e il suo riflesso. |
+| 7 | `visita` | 110vh | Ciottolo con `hero-end` che si allarga, titolo a parole, CTA "Prenota una visita privata". |
+
+- Nav: wordmark centrato spaziato, "Menu" con un piccolo sole che tramonta con la pagina; il menu a tutto schermo si apre
+  come un cerchio (`clip-path: circle`) dalla posizione di quel sole, con focus trap, Esc e chiusura sul sole.
+  CTA "Visita privata" a destra. Tutte le CTA aprono il `<dialog>` concept (nessun form, nessun dato raccolto).
+- WebGL: un solo renderer con render manuale (`stage.setActive(false)`): si disegna solo la scena della sezione visibile
+  (hero: pulviscolo; metamorfosi: shader al 72%; orizzonte: shader al 55%), il canvas è `visibility:hidden` altrove.
+  Pulviscolo 820 punti desktop, 260 mobile.
+- Media derivati (PIL/ffmpeg, nessuna nuova generazione): `interni-1..6.webp` (fotogrammi 4:5 del video),
+  `detail-1-880.webp`, `detail-2-880.webp`, `terrazza-880.webp` (ritaglio di `key-end`), `hero-end.webp`.
+- Movimento ridotto: niente Lenis, pin, scrub né WebGL; l'hero mostra `hero-end` con i quattro capitoli in sequenza,
+  metamorfosi e orizzonte con immagini statiche nei ciottoli, solo dissolvenze brevi. Senza WebGL: stesse immagini statiche.
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: sviluppato, test locali OK (`test-sites` PASS desktop e mobile, zero errori console, zero 404).
+- Verificati con screenshot: hero (scrub avanti/indietro su desktop e mobile), tutte le sezioni a 10/50/90 %,
+  intro, menu aperto e salto ai capitoli, dialog (si chiude con Esc), card tilt + hotspot, movimento ridotto, senza WebGL.
+- Prestazioni: `perf.mjs` misurato due volte con la macchina satura da altri processi (load average ~36 su 4 core,
+  GPU software): 3,9 fps, valori non significativi. Fluidità reale su GPU e su telefono da verificare su hardware.
+  Già applicato: shader a risoluzione ridotta, render solo della sezione attiva, video all-intra con un seek per frame,
+  nessun `backdrop-filter`, nessun `mix-blend-mode`, animazioni su transform/opacity (clip-path solo circle/inset).
+- Il server di test locale deve supportare le richieste Range (lo fanno Netlify e `test-sites`): con
+  `python3 -m http.server` Chrome non può fare seek e il video resta sul primo fotogramma.
 - URL: non pubblicato.
-- Autovalutazione: —
+
+## Autovalutazione (`docs/BRIEF.md` §8)
+
+| Criterio | Voto |
+|---|---|
+| Impatto visivo | 9 |
+| Originalità | 9 |
+| Fedeltà al brand (palette, font, linguaggio del README) | 9 |
+| Animazioni | 9 |
+| Qualità media | 9 |
+| Fluidità scroll | 8 (non misurabile qui) |
+| Mobile | 9 |
+| Prestazioni | 8 (non misurabile qui) |
+| Storytelling | 9 |
+| Qualità complessiva | 9 |

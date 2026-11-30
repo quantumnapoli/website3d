@@ -281,6 +281,8 @@ if (!RM) {
     .to('.hero__ring', { rotation: 90, duration: HERO_VIDEO_END }, 0)
     .to('.hud', { autoAlpha: 0, duration: 0.04 }, 0.88)
     .fromTo('.hero__stage', { clipPath: 'circle(75% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.12, ease: 'power1.inOut' }, HERO_VIDEO_END)
+    .fromTo('.hero__lens', { scale: 1, autoAlpha: 0 }, { scale: 0, autoAlpha: 1, duration: 0.12, ease: 'power1.inOut' }, HERO_VIDEO_END)
+    .to('.hero__lens', { autoAlpha: 0, duration: 0.02 }, 0.98)
     .set({}, {}, 1);
 
   heroST = ScrollTrigger.create({
@@ -371,6 +373,12 @@ function measureWheel() {
   wheel.style.setProperty('--step', `${stepDeg}deg`);
 }
 // pause sulle lenti: tre tratti di rotazione con soste su ogni complicazione
+function placeLens(el, [ix, iy]) {
+  if (!el) return;
+  const w = window.innerWidth; const h = window.innerHeight;
+  const d = (2 * 0.75 * Math.hypot(w, h)) / Math.SQRT2;
+  Object.assign(el.style, { width: `${d}px`, height: `${d}px`, left: `${(ix / 100) * w - d / 2}px`, top: `${(iy / 100) * h - d / 2}px` });
+}
 function steppy(t) {
   const n = 3;
   const x = clamp01(t) * n;
@@ -401,14 +409,9 @@ if (!RM) {
   // l'iride si apre dal centro dell'orologio 3D (a destra su desktop, in alto su mobile)
   const lens = $('.compl__lens');
   const irisAt = () => (window.innerWidth / window.innerHeight < 1 ? [50, 35] : [64, 50]);
-  const placeLens = () => {
-    const w = window.innerWidth; const h = window.innerHeight;
-    const d = 2 * 0.75 * Math.hypot(w, h) / Math.SQRT2;
-    const [ix, iy] = irisAt();
-    Object.assign(lens.style, { width: `${d}px`, height: `${d}px`, left: `${(ix / 100) * w - d / 2}px`, top: `${(iy / 100) * h - d / 2}px` });
-  };
-  placeLens();
-  ScrollTrigger.addEventListener('refreshInit', placeLens);
+  ScrollTrigger.addEventListener('refreshInit', () => { placeLens(lens, irisAt()); placeLens($('.hero__lens'), [50, 50]); });
+  placeLens(lens, irisAt());
+  placeLens($('.hero__lens'), [50, 50]);
   const titleTL = drops.get($('[data-drop-pin]'));
   const cTL = gsap.timeline({ defaults: { ease: 'none' } });
   cTL.fromTo('.compl__inner', { clipPath: () => `circle(0% at ${irisAt()[0]}% ${irisAt()[1]}%)` }, { clipPath: () => `circle(75% at ${irisAt()[0]}% ${irisAt()[1]}%)`, duration: 0.14, ease: 'power2.inOut' }, 0)
@@ -561,7 +564,7 @@ ScrollTrigger.create({
 if (!RM) {
   gsap.to(drops.get($('#anat-title')), {
     progress: 1, ease: 'none',
-    scrollTrigger: { trigger: '#anat-title', start: 'top 92%', end: 'top 50%', scrub: 1 },
+    scrollTrigger: { trigger: '#anat-title', start: 'top 95%', end: isMobile ? 'top 72%' : 'top 55%', scrub: 1 },
   });
   gsap.from('.spec div', {
     y: 24, autoAlpha: 0, stagger: 0.07, duration: 0.8, ease: 'power3.out',
@@ -1015,7 +1018,7 @@ function buildMovement() {
       const slot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.018, 0.02), plateMat); slot.position.set(ex, ey, 0.09); slot.rotation.z = k + j; bg.add(slot);
     });
     addPart(bg, new THREE.Vector3(0, 0, 0.62), 1.42 + k * 0.03, 1.6 + k * 0.03, 0.5);
-    { const a = rnd() * TAU; const d = 8 + rnd() * 4; parts[parts.length - 1].off.set(Math.cos(a) * d, Math.sin(a) * d * 0.75, 3 + rnd() * 5); }
+    { const a = rnd() * TAU; const d = 12 + rnd() * 5; parts[parts.length - 1].off.set(Math.cos(a) * d, Math.sin(a) * d * 0.8, -2 + rnd() * 4); }
   });
 
   /* --- cassa, quadrante, lancette, vetro: l'orologio si chiude intorno --- */
@@ -1137,7 +1140,7 @@ function buildMovement() {
     { s: 0.6, p: [0.6, -0.5, 30], t: [0, 0, 0] },
     { s: 1.0, p: [A.x + 1.5, A.y - 2.1, 4.9], t: [A.x, A.y, 0] },
     { s: 1.25, p: [-3.8, -4.6, 2.2], t: [0.6, 0.6, 0] },
-    { s: 1.5, p: [E.x + 2.8, E.y - 2.4, 3.6], t: [(E.x + Bw.x) / 2, (E.y + Bw.y) / 2, 0.2] },
+    { s: 1.5, p: [E.x + 1.6, E.y - 5.2, 6.2], t: [(E.x + Bw.x) / 2 + 0.3, (E.y + Bw.y) / 2 - 0.5, 0] },
     { s: 1.75, p: [0.5, -4.8, 12], t: [0, 0, 0] },
     { s: 2.0, p: [0, -0.3, 24.5], t: [0, 0, 0.4] },
   ];
@@ -1160,7 +1163,7 @@ function buildMovement() {
     const asp = w / h;
     fac = asp < 1 ? Math.min(2.4, 1.08 / asp) : asp < 1.35 ? 1.18 : 1;
     // l'orologio finale lascia spazio al testo: a destra su desktop, in alto su mobile
-    shiftBase = asp < 1 ? new THREE.Vector3(0, -5.2, 0) : new THREE.Vector3(-3.4, 0, 0);
+    shiftBase = asp < 1 ? new THREE.Vector3(0, -4.4, 0) : new THREE.Vector3(-3.4, 0, 0);
     dustMat.uniforms.uPR.value = renderer.getPixelRatio();
   }
   onResize(window.innerWidth, window.innerHeight);
