@@ -159,6 +159,7 @@ Desktop (siti pubblicati): prestazioni 100, LCP 0,26–0,77 s e TBT 0–72 ms su
 | TBT mobile sopra 200 ms (indicatore di laboratorio, non obiettivo del brief) | **Accettato così.** Nessuna ristrutturazione dell'idratazione; resta documentato al §4 |
 | Diritti d'uso di loghi, packshot e foto ufficiali | **Gestiti dal committente**: chiederà l'autorizzazione ai brand prima di diffondere i siti. Gli asset restano attribuiti, su pagine `noindex` con nota di non affiliazione |
 | Italmoka: sito ufficiale non raggiungibile (certificato scaduto) | **Versione attuale approvata**: nome in tipografia, nessun packaging ufficiale, come dichiarato nella concept-note |
+| Badge «Powered by Netlify» (iniettato da Netlify su tutti gli 11 siti) | **Lo spegne il committente dalla dashboard Netlify** (Project configuration → General → Powered by Netlify badge, un progetto alla volta). Non è nascosto via CSS; le fonti terze indicano che sul piano Free potrebbe richiedere un piano a pagamento, da verificare. A impostazione cambiata si ricontrolla con `curl` che `/.netlify/scripts/hud` non compaia più nell'HTML |
 | Test con lettori di schermo reali | Non eseguibile in questo ambiente. La struttura letta dai lettori di schermo è verificata in automatico (§5); la prova manuale resta raccomandata prima della diffusione |
 
 ## 8. Criteri di accettazione (§11 del brief)
