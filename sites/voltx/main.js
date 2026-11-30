@@ -50,7 +50,7 @@ function runLoader() {
     const started = performance.now();
     const tick = (t, dt) => {
       const elapsed = performance.now() - started;
-      const target = elapsed > 5000 ? 1 : total();
+      const target = elapsed > 3500 ? 1 : total();
       shown.v = Math.min(target, shown.v + Math.max((target - shown.v) * 0.2, Math.min(dt, 50) / 450));
       fill.style.transform = `scaleX(${shown.v})`;
       pctEl.textContent = String(Math.round(shown.v * 100)).padStart(3, '0');
@@ -154,7 +154,7 @@ function setupHero() {
   const steps = $$('.hud__steps li');
   const tc = $('.hud__tc');
   const scope = new Scope($('.scope'));
-  const arcs = new ArcCanvas($('.hero__arcs'), { scale: isMobile ? 0.5 : 0.45 });
+  const arcs = new ArcCanvas($('.hero__arcs'), { scale: isMobile ? 0.45 : 0.36 });
   const st = { target: 0, cur: 0, vp: 0, vel: 0 };
   let active = true;
   let lastStep = -1;
@@ -254,7 +254,7 @@ function setupImpulse() {
 
   const letters = $$('.letter', text);
   const volt = $('.impulse__volt');
-  const arcs = new ArcCanvas($('.impulse__arcs'), { scale: isMobile ? 0.45 : 0.4 });
+  const arcs = new ArcCanvas($('.impulse__arcs'), { scale: isMobile ? 0.45 : 0.36 });
   let offsets = [];
   const measure = () => { offsets = letters.map((l) => l.offsetLeft + l.offsetWidth / 2); };
   const dist = () => text.scrollWidth - innerWidth;

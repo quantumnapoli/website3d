@@ -5,7 +5,7 @@ import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, reducedMotion, isMobile,
   webglAvailable, noWebGLFallback, mediaReady, autoReveal,
 } from './_shared/engine/core.js';
-import { createWorld, createDustField, H } from './tower.js';
+import { createWorld, createDustField, H, radiusAt } from './tower.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -351,12 +351,12 @@ function buildFrame(t, dt, ptr) {
   const p = sp;
   const s = buildState(reducedMotion ? 0.9 : p);
   world.set(s);
-  const curH = Math.max(s.found * 0.2, s.steel * H);
+  const curH = Math.max(s.found * 0.2, s.steel * H, s.blue * H * 0.92);
   const early = 1 - sm(0, 0.35, p);
   const ang = (reducedMotion ? 0.9 : -0.75 + p * 2.1) + ptr.sx * 0.05;
   const R = (isMobile ? 9.6 : 8.4) + curH * (isMobile ? 0.72 : 0.62);
-  const camY = 1.4 + curH * 0.66 + early * 1.3 + ptr.sy * 0.15;
-  camLook.set(0, 0.42 * curH - 0.35 * early, 0);
+  const camY = 1.4 + curH * 0.66 + early * 0.7 + ptr.sy * 0.15;
+  camLook.set(0, 0.42 * curH + 1.45 * early, 0);
   camera.position.set(Math.cos(ang) * R, camY, Math.sin(ang) * R);
   // zoom-through nella facciata
   const z = reducedMotion ? 0 : sm(0.9, 1, p);
@@ -380,22 +380,24 @@ function modelFrame(t, dt, ptr) {
   const { camera } = stage;
   if (!dragging) { mAng += mVel * dt; mVel *= Math.pow(0.04, dt); if (!reducedMotion) mAng += dt * 0.1; }
   world.set(modelState);
-  const R = isMobile ? 15.5 : 13;
-  camera.position.set(Math.cos(mAng) * R, 4.3 + ptr.sy * 0.3, Math.sin(mAng) * R);
-  camLook.set(0, 3.5, 0);
+  const R = isMobile ? 13.5 : 13;
+  camera.position.set(Math.cos(mAng) * R, (isMobile ? 3.4 : 4.3) + ptr.sy * 0.3, Math.sin(mAng) * R);
+  camLook.set(0, isMobile ? 4.1 : 3.5, 0);
   camera.lookAt(camLook);
   shift.tx = isMobile ? 0 : 0.17;
-  shift.ty = isMobile ? 0.17 : 0;
+  shift.ty = isMobile ? 0.2 : 0;
   canvas.style.clipPath = reveal.r >= 149 ? '' : `circle(${reveal.r.toFixed(2)}% at 50% 100%)`;
   // hotspot proiettati sul modello
   camera.updateMatrixWorld();
   const w = innerWidth, h = innerHeight;
+  // gli hotspot restano sul lato della torre rivolto alla camera (la camera orbita, il modello no)
+  const HSY = [H + 0.12, H * 0.52, 0.45], HSA = [0, 0.32, -0.38];
   world.hotspots.forEach((hs, i) => {
-    tmpV.copy(hs.pos).project(camera);
+    if (i === 0) tmpV.set(0, HSY[0], 0);
+    else { const a = mAng + HSA[i], r = radiusAt(HSY[i]) + 0.04; tmpV.set(Math.cos(a) * r, HSY[i], Math.sin(a) * r); }
+    tmpV.project(camera);
     const x = (tmpV.x * 0.5 + 0.5) * w, y = (-tmpV.y * 0.5 + 0.5) * h;
-    const toCam = camera.position.clone().sub(hs.pos).normalize();
-    const facing = hs.normal.dot(toCam);
-    const vis = facing > -0.05 && reveal.r > 60;
+    const vis = reveal.r > 60 && tmpV.z < 1;
     const el = hsEls[i];
     el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     el.style.opacity = vis ? '1' : '0';
@@ -406,7 +408,7 @@ function modelFrame(t, dt, ptr) {
 }
 
 function initScene() {
-  stage = createStage({ fov: isMobile ? 50 : 38, near: 0.05, far: 220, cameraPosition: [0, 3, 12], exposure: 1.05 });
+  stage = createStage({ fov: isMobile ? 50 : 38, near: 0.05, far: 260, cameraPosition: [0, 3, 12], exposure: 1.05 });
   canvas.style.visibility = 'hidden';
   world = createWorld(stage);
   dustField = createDustField();
@@ -422,8 +424,24 @@ function initScene() {
   dustField.points.visible = false;
   stage.setActive(false);
 
+  // risoluzione dinamica: se la GPU fatica, si riduce la densità di pixel (e la si rialza quando torna fluida)
+  const maxDpr = stage.renderer.getPixelRatio();
+  let dpr = maxDpr, acc = 0, nfr = 0, lastNow = 0;
+  function adapt() {
+    const now = performance.now();
+    if (lastNow && now - lastNow < 1000) { acc += now - lastNow; nfr++; }
+    lastNow = now;
+    if (nfr < 12) return;
+    const avg = acc / nfr; acc = 0; nfr = 0;
+    let next = dpr;
+    if (avg > 30 && dpr > 0.55) next = Math.max(0.55, dpr * 0.8);
+    else if (avg < 18 && dpr < maxDpr) next = Math.min(maxDpr, dpr * 1.15);
+    if (next !== dpr) { dpr = next; stage.renderer.setPixelRatio(dpr); stage.renderer.setSize(innerWidth, innerHeight, false); }
+  }
+
   stage.onFrame((t, dt, ptr) => {
-    if (mode === 'off') return;
+    if (mode === 'off') { lastNow = 0; return; }
+    adapt();
     if (mode === 'dust') {
       if (shift.w) { stage.camera.clearViewOffset(); shift.w = 0; shift.x = shift.y = 0; shift.lx = shift.ly = 0; }
       dustField.tick(t, dt, reducedMotion ? 0.2 : 1);
@@ -592,8 +610,8 @@ dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
 /* ============================== MICROINTERAZIONI ============================== */
 if (finePointer) {
-  html.classList.add('has-xh');
   const xh = $('.xh');
+  window.addEventListener('pointermove', () => html.classList.add('has-xh'), { once: true });
   const hTo = gsap.quickTo('.xh__h', 'y', { duration: 0.25, ease: 'power3' });
   const vTo = gsap.quickTo('.xh__v', 'x', { duration: 0.25, ease: 'power3' });
   const bx = gsap.quickTo('.xh__box', 'x', { duration: 0.18, ease: 'power3' });

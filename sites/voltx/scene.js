@@ -180,8 +180,8 @@ const FRAG = /* glsl */ `
   varying float vA;
   void main() {
     vec2 c = gl_PointCoord - .5;
-    float a = exp(-dot(c, c) * 16.);
-    if (a < .02) discard;
+    float a = exp(-dot(c, c) * 20.);
+    if (a < .03) discard;
     gl_FragColor = vec4(vCol, a * vA);
   }
 `;
@@ -279,7 +279,14 @@ export function createBikeScene(stage, { count = 20000, mobile = false, reduced 
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   });
   const points = new THREE.Points(geo, mkMat(1));
-  const refl = new THREE.Points(geo, mkMat(0.16));
+  // riflesso sul pavimento bagnato: stessi attributi, ma una particella su due e niente pulviscolo (metà del costo)
+  const reflGeo = new THREE.BufferGeometry();
+  ['position', 'aChaos', 'aField', 'aInfo'].forEach((n) => reflGeo.setAttribute(n, geo.getAttribute(n)));
+  const idx = [];
+  for (let i = 0; i < count; i += 2) if (info[i * 4 + 1] < 4.5) idx.push(i);
+  reflGeo.setIndex(idx);
+  reflGeo.boundingSphere = geo.boundingSphere;
+  const refl = new THREE.Points(reflGeo, mkMat(0.2));
   refl.scale.y = -1;
   refl.position.y = FLOOR_Y * 2;
   rig.add(points, refl);
@@ -308,6 +315,21 @@ export function createBikeScene(stage, { count = 20000, mobile = false, reduced 
   floor.position.y = FLOOR_Y + 0.005;
   rig.add(floor);
 
+  // ---------- nucleo del campo: un bagliore al centro che pulsa, cresce con le orbite e diventa la batteria
+  const cc = document.createElement('canvas');
+  cc.width = cc.height = 128;
+  const cx = cc.getContext('2d');
+  const cg = cx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  cg.addColorStop(0, 'rgba(244,244,246,1)');
+  cg.addColorStop(0.12, 'rgba(201,166,255,.85)');
+  cg.addColorStop(0.4, 'rgba(139,44,255,.25)');
+  cg.addColorStop(1, 'rgba(139,44,255,0)');
+  cx.fillStyle = cg;
+  cx.fillRect(0, 0, 128, 128);
+  const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cc), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+  core.position.set(0.2, 1.1 - LIFT, 0);
+  rig.add(core);
+
   // ---------- frammenti 3D attratti dal campo (carbonio, celle, schede), con luci vere
   scene.add(new THREE.AmbientLight(0x7a70a8, 0.6));
   const key = new THREE.DirectionalLight(0xf4f4f6, 1.6);
@@ -317,9 +339,9 @@ export function createBikeScene(stage, { count = 20000, mobile = false, reduced 
   scene.add(uvLight);
 
   const shardTypes = [
-    { geo: new THREE.BoxGeometry(0.62, 0.035, 0.34), mat: new THREE.MeshStandardMaterial({ color: 0x1a1b22, metalness: 0.75, roughness: 0.32 }), n: mobile ? 26 : 70 },
-    { geo: new THREE.CylinderGeometry(0.07, 0.07, 0.3, 10), mat: new THREE.MeshStandardMaterial({ color: 0x2a1c48, metalness: 0.4, roughness: 0.4, emissive: 0x8b2cff, emissiveIntensity: 0.9 }), n: mobile ? 12 : 30 },
-    { geo: new THREE.BoxGeometry(0.34, 0.025, 0.26), mat: new THREE.MeshStandardMaterial({ color: 0x23252f, metalness: 0.5, roughness: 0.5, emissive: 0xc9a6ff, emissiveIntensity: 0.18 }), n: mobile ? 10 : 26 },
+    { geo: new THREE.BoxGeometry(0.62, 0.035, 0.34), mat: new THREE.MeshStandardMaterial({ color: 0x3a3c48, metalness: 0.45, roughness: 0.38 }), n: mobile ? 26 : 70 },
+    { geo: new THREE.CylinderGeometry(0.07, 0.07, 0.3, 10), mat: new THREE.MeshStandardMaterial({ color: 0x4a4458, metalness: 0.5, roughness: 0.35, emissive: 0x8b2cff, emissiveIntensity: 0.35 }), n: mobile ? 12 : 30 },
+    { geo: new THREE.BoxGeometry(0.34, 0.025, 0.26), mat: new THREE.MeshStandardMaterial({ color: 0x2c3a34, metalness: 0.4, roughness: 0.5, emissive: 0xc9a6ff, emissiveIntensity: 0.12 }), n: mobile ? 10 : 26 },
   ];
   const shards = shardTypes.map(({ geo: g, mat, n }) => {
     const mesh = new THREE.InstancedMesh(g, mat, n);
@@ -545,6 +567,11 @@ export function createBikeScene(stage, { count = 20000, mobile = false, reduced 
     floorMat.opacity = 0.08 + 0.32 * ignite * glowK;
     S.morph = morph;
 
+    // nucleo: piccolo e instabile nella nuvola, pieno nel campo, poi si stringe dentro la batteria
+    const fieldness = smooth(clamp(morph, 0, 1)) * (1 - smooth(remap(morph, 1.3, 1.9)));
+    const pulse = reduced ? 1 : 0.85 + Math.sin(time * 9) * 0.08 + Math.random() * 0.07;
+    core.material.opacity = (0.35 + 0.65 * fieldness) * (morph > 1.9 ? 0.55 * glowK : 1);
+    core.scale.setScalar((0.9 + fieldness * 2.6) * pulse * (morph > 1.9 ? 0.9 : 1));
     updateShards(morph, time);
     updateTunnel(dt, tunnelAmt, tunnelSpeed);
 

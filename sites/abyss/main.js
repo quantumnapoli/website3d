@@ -158,7 +158,7 @@ if (!RM) {
     tl.from(sentences[i + 1], { yPercent: 50, y: '50vh', ease: 'power4.out' }, '<');
     tl.from(sentenceLetters[i + 1], { yPercent: 50, y: '50vh', stagger: -0.02, ease: 'power2.out' }, '<');
   });
-  tl.to({}, { duration: 0.5 });
+  tl.to({}, { duration: 1 });
   tl.fromTo('.deep__note', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4 }, 0.2);
   stDeep = tl.scrollTrigger;
 } else {
@@ -707,3 +707,5 @@ waitReady().then(() => {
   gsap.from(['.nav', '.gauge'], { opacity: 0, duration: 1.2, delay: 0.7, ease: 'power2.out' });
 });
 window.addEventListener('load', () => ScrollTrigger.refresh());
+// le immagini lazy della galleria orizzontale arrivano dopo: ricalcolo le misure
+$$('.open__img img').forEach((img) => { if (!img.complete) img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true }); });

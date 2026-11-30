@@ -168,7 +168,7 @@ if (!RM) {
 // stati iniziali (prima che il loader sparisca)
 const wmLetters = letters('.wordmark [data-letters]');
 if (!RM) {
-  gsap.set(wmLetters, { yPercent: 115 });
+  gsap.set(wmLetters, { yPercent: 135 });
   gsap.set(['.hero__payoff', '.hero__sub'], { autoAlpha: 0, y: 14 });
   gsap.set('.hero__cue', { autoAlpha: 0 });
 }
@@ -210,15 +210,15 @@ function heroTimeline() {
   // fasi 1-3: frasi che salgono lettera per lettera (009)
   const phaseIn = (sel, at, len = 0.07) => {
     const ls = letters(`${sel} [data-letters]`);
-    tl.fromTo(ls, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', duration: V(len) * 0.7, stagger: { amount: V(len) * 0.3 } }, V(at));
+    tl.fromTo(ls, { yPercent: 135 }, { yPercent: 0, ease: 'power3.out', duration: V(len) * 0.7, stagger: { amount: V(len) * 0.3 } }, V(at));
     tl.fromTo(`${sel} .phase__text, ${sel} .phase__num`, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, ease: 'power2.out', duration: V(len) }, V(at + 0.02));
   };
   const phaseOut = (sel, at, len = 0.05) => {
     const ls = letters(`${sel} [data-letters]`);
-    tl.fromTo(ls, { yPercent: 0 }, { yPercent: -115, ease: 'power2.in', duration: V(len) * 0.7, stagger: { amount: V(len) * 0.3 }, immediateRender: false }, V(at));
+    tl.fromTo(ls, { yPercent: 0 }, { yPercent: -135, ease: 'power2.in', duration: V(len) * 0.7, stagger: { amount: V(len) * 0.3 }, immediateRender: false }, V(at));
     tl.fromTo(`${sel} .phase__text, ${sel} .phase__num`, { autoAlpha: 1 }, { autoAlpha: 0, ease: 'power2.in', duration: V(len), immediateRender: false }, V(at));
   };
-  gsap.set(letters('.phase--1 [data-letters], .phase--2 [data-letters], .phase--3 [data-letters]'), { yPercent: 115 });
+  gsap.set(letters('.phase--1 [data-letters], .phase--2 [data-letters], .phase--3 [data-letters]'), { yPercent: 135 });
   gsap.set('.phase--1 .phase__text, .phase--1 .phase__num, .phase--2 .phase__text, .phase--2 .phase__num, .phase--3 .phase__text', { autoAlpha: 0 });
   $$('.phase').forEach((p) => p.classList.add('is-on'));
   phaseIn('.phase--1', 0.17);
@@ -228,7 +228,7 @@ function heroTimeline() {
   phaseIn('.phase--3', 0.76, 0.08);
   // chiusura a iride verso il buio
   const irisAt = HERO_VIDEO_SPAN;
-  tl.to(letters('.phase--3 [data-letters]'), { yPercent: -115, ease: 'power2.in', duration: 0.04, stagger: { amount: 0.02 } }, irisAt - 0.02);
+  tl.to(letters('.phase--3 [data-letters]'), { yPercent: -135, ease: 'power2.in', duration: 0.04, stagger: { amount: 0.02 } }, irisAt - 0.02);
   tl.to('.phase--3 .phase__text, .hero__meter', { autoAlpha: 0, duration: 0.04 }, irisAt - 0.02);
   tl.fromTo('.hero__iris', { clipPath: 'circle(75% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', ease: 'power2.in', duration: 1 - irisAt }, irisAt);
   tl.fromTo('.iris-ring', { scale: 1, autoAlpha: 0 }, { scale: 0, ease: 'power2.in', duration: 1 - irisAt }, irisAt);
@@ -264,12 +264,12 @@ function gocciaTimeline() {
   stages.forEach((s, i) => {
     const ls = L.get($('.stage__name', s));
     const small = $$('.stage__num, .stage__text', s);
-    gsap.set(ls, { yPercent: 115 });
+    gsap.set(ls, { yPercent: 135 });
     gsap.set(small, { autoAlpha: 0 });
     const [a, b] = win[i];
-    tl.fromTo(ls, { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', duration: 0.04, stagger: { amount: 0.025 } }, G(a));
+    tl.fromTo(ls, { yPercent: 135 }, { yPercent: 0, ease: 'power3.out', duration: 0.04, stagger: { amount: 0.025 } }, G(a));
     tl.fromTo(small, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05 }, G(a) + 0.015);
-    tl.fromTo(ls, { yPercent: 0 }, { yPercent: -115, ease: 'power2.in', duration: 0.035, stagger: { amount: 0.02 }, immediateRender: false }, G(b));
+    tl.fromTo(ls, { yPercent: 0 }, { yPercent: -135, ease: 'power2.in', duration: 0.035, stagger: { amount: 0.02 }, immediateRender: false }, G(b));
     tl.fromTo(small, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.035, immediateRender: false }, G(b));
   });
   tl.fromTo('.goccia__gauge b', { scaleX: 0 }, { scaleX: 1, duration: 0.75 * (0.84 - 0.12) }, G(0.12));
@@ -305,17 +305,17 @@ function noteTimeline() {
   names.forEach((n) => n.classList.add('is-on'));
   details.forEach((d) => d.classList.add('is-on'));
   names.forEach((n) => { L.set(n, splitLetters(n)); });
-  names.forEach((n) => gsap.set(L.get(n), { yPercent: 115 }));
+  names.forEach((n) => gsap.set(L.get(n), { yPercent: 135 }));
   gsap.set(details, { autoAlpha: 0 });
   tl.fromTo('.spot', { clipPath: 'inset(50% 0% 50% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', duration: 0.1 }, 0.16);
   tl.fromTo('.spot img', { scale: 1.18 }, { scale: 1, ease: 'power2.out', duration: 0.14 }, 0.16);
   const win = [[-0.1, 0.3], [0.35, 0.63], [0.68, 1.2]];
   names.forEach((n, i) => {
     const [a, b] = win[i];
-    tl.fromTo(L.get(n), { yPercent: 115 }, { yPercent: 0, ease: 'power3.out', duration: 0.045, stagger: { amount: 0.025 } }, N(a));
+    tl.fromTo(L.get(n), { yPercent: 135 }, { yPercent: 0, ease: 'power3.out', duration: 0.045, stagger: { amount: 0.025 } }, N(a));
     tl.fromTo(details[i], { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.05 }, N(a) + 0.02);
     if (b < 1) {
-      tl.fromTo(L.get(n), { yPercent: 0 }, { yPercent: -115, ease: 'power2.in', duration: 0.035, stagger: { amount: 0.02 }, immediateRender: false }, N(b));
+      tl.fromTo(L.get(n), { yPercent: 0 }, { yPercent: -135, ease: 'power2.in', duration: 0.035, stagger: { amount: 0.02 }, immediateRender: false }, N(b));
       tl.fromTo(details[i], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.035, immediateRender: false }, N(b));
     }
   });
@@ -343,7 +343,7 @@ if (!RM) {
   noteTimeline();
   finaleTimeline();
   // 048: la figura del tappo ruota leggermente con lo scroll
-  gsap.fromTo('.mirror__fig', { rotationY: -14 }, { rotationY: 14, ease: 'none', transformPerspective: 1000, scrollTrigger: { trigger: '.mirror', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.mirror__fig', { rotationY: -8 }, { rotationY: 8, ease: 'none', transformPerspective: 1000, scrollTrigger: { trigger: '.mirror', start: 'top bottom', end: 'bottom top', scrub: true } });
   $('.mirror__fig img').setAttribute('data-parallax', '5');
   autoReveal();
 } else {

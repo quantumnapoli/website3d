@@ -70,33 +70,72 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 1 | Hero | 0-400vh pin | video scrub (12 s) | CONTROLLED CHAOS gigante, scossa all'esplosione | tagli diagonali (clip-path) |
-| 2 | Anatomia | 300vh pin | burger 3D esploso + sesamo | etichette degli strati | flash acid |
-| 3 | Il menu | normale | immagini `detail-1/2`, key-end | 4 burger di fantasia con shuffle | marquee opposti |
-| 4 | La piastra | 150vh | parallax a 3 piani | SMASH / SEAR / MELT | nastro di avvertimento |
-| 5 | Finale | 100vh | `hero-end.jpg` | CTA | — |
+| 1 | Hero | pin +450% (ScrollTrigger) | video scrub (12,24 s), 4 fasi | CONTROLLED / CHAOS gigante che esce dai bordi; le lettere esplodono con il burger (1,85 s); TUTTO SALTA. / BRUCIA E COLA. / BRUTAL. che sbatte all'impatto (9,05 s); scosse + flash su entrambi gli eventi, in avanti e indietro | tre tagli diagonali neri (bordo acid/rosso) chiudono l'inquadratura |
+| 2 | Anatomia | pin +300% | burger 3D esploso, sesamo, gocce di cheddar, scintille, traiettorie di salsa, anello tipografico | SETTE STRATI. NESSUNA PIETÀ. + 7 etichette agganciate agli strati (proiezione 3D → HTML) | flash acid in ingresso e in uscita |
+| 3 | Il menu | normale + pin 230vh del titolo | `key-end`, `detail-1/2`, `menu-chaos` (ritaglio dal video, 3,3 s) | marquee opposti (024), QUATTRO BURGER. ZERO DIPLOMAZIA. a lettere mescolate (046), nomi con scramble | marquee legati a velocità e verso dello scroll |
+| 4 | La piastra | ~150vh | parallax a 3 piani (scroll + puntatore) | SMASH / SEAR / MELT | nastri di avvertimento + cambio a colore pieno (cemento) |
+| 5 | Finale | 100vh | `hero-end.jpg` | ORDINA IL CAOS. + 2 CTA | maschera circolare che si apre con lo scroll |
+
+### Regia tecnica (sviluppo)
+
+- **Loader**: contatore Anton con progresso reale (font 12%, texture 3D 13%, download del video 75%), nastro di avvertimento.
+  Il video hero si scarica con `fetch` in streaming e si monta come blob: è sempre "seekable" (anche senza richieste Range)
+  e lo scrub non aspetta la rete. Poi il loader sale, CONTROLLED/CHAOS entrano lettera per lettera e c'è la prima scossa (< 2 s).
+- **Scrub**: `currentTime` segue il progresso del pin (92% per il video, 8% per i tagli), un seek per frame al massimo,
+  mai con `video.seeking`, solo con la hero attiva. HUD con timecode e fase (SOSPESO / ESPLOSIONE / PIASTRA / IMPATTO).
+- **Skew da velocità**: tutti i titoli `.skew` si inclinano con la velocità dello scroll (±9°) e tornano dritti con inerzia.
+- **Scena 3D** (Three.js, `sites/brutal/main.js` §2): brioche sopra `LatheGeometry` con texture procedurale lucida e 240 semi di
+  sesamo istanziati sulla cupola (poi volano via); fascia salsa/cetrioli/cipolla e due polpette con bordo a pizzo (cilindri
+  deformati) rivestiti con fasce ritagliate da `key-end` (`media/tex/*.webp`, MirroredRepeat senza cucitura); cetrioli e
+  anelli di cipolla 3D che schizzano fuori; **due fette di cheddar in `ShaderMaterial`**: piano 96×96 con onda radiale che
+  corre e colata oltre il bordo (gocce più lunghe in alcuni punti), luce calcolata con le derivate, rim acid/rosso.
+  Narrazione sul pin: composto → esploso (camera in orbita e crane) → primo piano sul cheddar che fa l'onda mentre tre tubi
+  di salsa si disegnano nello spazio e salgono le scintille → ricomposizione violenta (expo-in) con scossa, flash e sesamo
+  che schizza → camera torna frontale. Luci acid/rosso/bianca che cambiano con lo scroll e col puntatore.
+  Il canvas sta dentro la sezione e si spegne (`setActive(false)` + `visibility:hidden`) fuori scena.
+- **Prodotto interattivo**: trascina per ruotare il burger (touch: `touch-action: pan-y`, quindi lo scroll verticale resta
+  libero); **tieni premuto "SCHIACCIA"** (mouse, touch, Spazio/Invio) per lo smash (il burger si schiaccia e il cheddar
+  cola), al rilascio esplode; le etichette A–G sono pulsanti: evidenziano e fanno vibrare lo strato.
+- **Menu (030)**: su desktop l'immagine segue il puntatore e scorre dall'alto a ogni voce; su touch ogni voce ha la sua
+  immagine in linea che si apre con un wipe (`clip-path: inset`) e la voce al centro dello schermo si accende in acid.
+- **Navigazione**: barra nera fissa, voci mono tra quadre con scramble all'hover e voce attiva in acid, "ORDINA ORA" acid
+  magnetico; mobile: un hamburger vero (pane acid, polpetta rossa) che apre il menu rosso a tutto schermo con maschera circolare.
+- **CTA**: "Ordina ora" (nav, sempre visibile), "Vedi il menu" (fine hero), "Ordina il caos" e "Trova il truck" (finale):
+  `<dialog>` modale con focus sul pulsante, Esc, clic fuori, ritorno del focus. Nessun form.
+- **Movimento ridotto**: niente Lenis, niente pin né scrub; hero con `hero-end.jpg` e le quattro fasi impilate; burger 3D
+  fermo ed esploso con le etichette. **Senza WebGL**: `noWebGLFallback()`, foto `key-end` e lista degli strati.
+- **Mobile (390×844)**: `hero-mobile.mp4`, titoli impilati in alto e testo in basso, camera più lontana e burger spostato,
+  etichette a destra senza linee, particelle a un terzo (sesamo 80, gocce 10, scintille 110), lista menu con immagini in linea.
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop (non misurabile qui: solo GPU software, vedi note), fluidità dello scroll su mobile verificata solo in emulazione, fallback senza WebGL verificato
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: **sviluppato, test locali OK** (`test-sites` PASS desktop + mobile, 0 errori, 0 404).
 - URL: non pubblicato.
-- Autovalutazione: —
+- Pesi: pagina desktop ~7,1 MB (video 5,8 MB, immagini ≤ 355 KB l'una, texture 3D ~150 KB in totale); mobile usa il video da 4,6 MB.
+- Verifiche fatte: screenshot desktop 1440×900 e mobile 390×844 di ogni sezione; scrub controllato a più punti
+  (`currentTime` 0,66 → 1,98 → 3,97 → 7,28 → 10,59 s seguendo lo scroll); reduced motion, `<dialog>` (focus, Esc),
+  menu mobile (apre, naviga, si chiude) e pagina senza WebGL controllati con Playwright.
+- PERF_PLACEHOLDER
+- Limiti noti: i test girano su GPU software (swiftshader), quindi i 60 fps e la fluidità su un telefono vero restano da
+  confermare su hardware reale. Durante il primo piano sul cheddar le etichette si fanno da parte di proposito.
+- Autovalutazione (1-10, `docs/BRIEF.md` §8): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 ·
+  qualità media 9 · fluidità scroll 8 (da confermare su hardware) · mobile 9 · prestazioni 8 · storytelling 9 · qualità complessiva 9.

@@ -176,6 +176,7 @@ function syncStage() {
 function syncLight() {
   const l = S.light;
   document.body.classList.toggle('is-light', l.lat || l.anat || l.ir);
+  document.body.classList.toggle('is-ir', l.ir);
 }
 
 /* =========================================================
@@ -315,8 +316,9 @@ if (!reducedMotion) {
    ========================================================= */
 if (!reducedMotion) {
   $$('.log').forEach((m, i) => {
-    gsap.fromTo(m, { rotationY: 0 }, {
-      rotationY: 360, ease: 'none',
+    // sfasamento di 50° tra una riga e l'altra: l'elica si legge anche da ferma
+    gsap.fromTo(m, { rotationY: -i * 50 }, {
+      rotationY: 360 - i * 50, ease: 'none',
       scrollTrigger: { trigger: m, start: 'top bottom', end: 'bottom top', scrub: true },
     });
   });
@@ -745,11 +747,11 @@ function buildGL(partTex) {
     latMat.uniforms.uTime.value = tt;
     latMat.uniforms.uMorph.value = morphV;
     latMat.uniforms.uIgnite.value = igniteV;
-    latMat.uniforms.uFlash.value = sstep(0.9, 1.0, lp) * 1.3;
+    latMat.uniforms.uFlash.value = sstep(0.9, 1.0, lp) * 0.8;
     latMat.uniforms.uLightPos.value.set(Math.sin(tt * 0.7) * 2.2, Math.cos(tt * 0.5) * 2.2, cam.z - 9);
     latMat.uniforms.uLightCol.value.set(0.35 + 0.65 * heat.v, 0.5 - 0.12 * heat.v, 1.0 - 0.86 * heat.v);
     coreMat.uniforms.uHeat.value = heat.v;
-    coreMat.uniforms.uVis.value = sstep(0.08, 0.3, lp) * (1 + sstep(0.85, 1, lp) * 2.5);
+    coreMat.uniforms.uVis.value = sstep(0.08, 0.3, lp) * (1 + sstep(0.85, 1, lp) * 1.4);
 
     // pulviscolo: puntatore proiettato a 14 unità davanti alla camera
     tmp.set(ptr.sx, ptr.sy, 0.5).unproject(camera).sub(camera.position).normalize().multiplyScalar(14).add(camera.position);

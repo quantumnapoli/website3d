@@ -45,10 +45,11 @@ const gl = { materia: false, cfg: false };
 function updateCanvas() {
   if (!stage) return;
   const on = gl.materia || gl.cfg;
-  stage.setActive(on);
+  S3.setVisible(on);
   canvasEl.style.visibility = on ? 'visible' : 'hidden';
 }
 
+window.__F = { stage, S3, THREE }; // DEBUG-TEMP
 const lenis = smoothScroll();
 
 // ---------------------------------------------------------------- utilità

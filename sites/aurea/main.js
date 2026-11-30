@@ -299,7 +299,7 @@ function buildSogno() {
   lines.forEach((lw) => {
     gsap.fromTo(lw, { x: () => innerWidth }, {
       x: 0, stagger: 0.2, ease: 'power1.inOut',
-      scrollTrigger: { trigger: '#sogno', start: 'top 65%', end: 'bottom 135%', scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: '#sogno', start: 'top 65%', end: 'bottom 170%', scrub: true, invalidateOnRefresh: true },
     });
   });
 }

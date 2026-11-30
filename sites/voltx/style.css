@@ -476,7 +476,7 @@ body {
   .hud__steps, .hud__scope { display: none; }
   .hero__cue { bottom: 30px; }
 
-  .impulse__text { font-size: 24vh; padding-left: 18vw; }
+  .impulse__text { font-size: 20vh; padding-left: 18vw; }
   .impulse__foot { flex-direction: column; align-items: flex-start; bottom: 34px; gap: 12px; }
   .impulse__lead { font-size: 17px; }
 

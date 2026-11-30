@@ -119,13 +119,16 @@ vec3 skyCol(vec3 rd, vec3 sd, float hour) {
   vec3 zenG = vec3(0.23, 0.29, 0.48), horG = vec3(1.0, 0.62, 0.33);
   vec3 zenB = vec3(0.04, 0.1, 0.21), horB = vec3(0.72, 0.6, 0.76);
   vec3 zen = mix(zenG, zenB, hour), hor = mix(horG, horB, hour);
-  vec3 col = mix(hor, zen, pow(min(y * 2.6, 1.0), 0.55));
+  vec3 mid = mix(vec3(0.84, 0.5, 0.5), vec3(0.42, 0.36, 0.56), hour);
+  float k = pow(min(y * 2.6, 1.0), 0.55);
+  vec3 col = k < 0.5 ? mix(hor, mid, k * 2.0) : mix(mid, zen, k * 2.0 - 1.0);
   float sdot = max(dot(rd, sd), 0.0);
-  vec3 sunC = mix(vec3(1.0, 0.7, 0.36), vec3(0.95, 0.48, 0.42), hour);
+  vec3 sunC = mix(vec3(1.0, 0.55, 0.24), vec3(0.95, 0.42, 0.4), hour);
   float vis = smoothstep(-0.06, 0.02, sd.y);
-  col += sunC * pow(sdot, 6.0) * 0.45 * (1.0 - hour * 0.5);
-  col += sunC * pow(sdot, 60.0) * 0.6 * vis;
-  col = mix(col, vec3(1.0, 0.93, 0.78), smoothstep(0.99955, 0.99975, sdot) * vis * step(0.0, rd.y));
+  col += sunC * pow(sdot, 8.0) * 0.22 * (1.0 - hour * 0.5);
+  col += sunC * pow(sdot, 90.0) * 0.3 * vis;
+  col = min(col, vec3(1.0, 0.86, 0.7));
+  col = mix(col, vec3(1.0, 0.97, 0.9), smoothstep(0.99955, 0.99972, sdot) * vis * step(0.0, rd.y));
   // velature di nuvole sottili
   float cl = fbm(vec2(rd.x / max(rd.y + 0.12, 0.05) * 1.2 + uTime * 0.01, rd.y * 22.0));
   col = mix(col, mix(vec3(1.0, 0.72, 0.5), vec3(0.55, 0.45, 0.62), hour), smoothstep(0.55, 0.85, cl) * smoothstep(0.32, 0.03, y) * smoothstep(0.0, 0.02, y) * 0.35);
@@ -226,7 +229,7 @@ void main() {
   p.x += sin(uTime * 0.17 + aSeed * 31.0) * 0.35;
   p.z += cos(uTime * 0.13 + aSeed * 17.0) * 0.25;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  gl_PointSize = uSize * uPixel * (0.35 + aSeed) / max(-mv.z, 0.1);
+  gl_PointSize = min(uSize * uPixel * (0.35 + aSeed) / max(-mv.z, 0.1), 40.0 * uPixel);
   vA = (0.45 + 0.55 * sin(uTime * (0.6 + aSeed) + aSeed * 40.0)) * smoothstep(0.2, 2.0, -mv.z);
   gl_Position = projectionMatrix * mv;
 }
@@ -267,6 +270,9 @@ export function createWorld(stage, { mobile, texA, texB, imgAspect }) {
   });
   const metaScene = new THREE.Scene();
   metaScene.add(new THREE.Mesh(quad, metaMat));
+  // anche la metamorfosi gira a risoluzione ridotta (le foto restano morbide, il costo scende di circa la metà)
+  const metaScale = mobile ? 0.6 : 0.72;
+  const rtMeta = new THREE.WebGLRenderTarget(Math.max(2, size.x * metaScale), Math.max(2, size.y * metaScale), { depthBuffer: false });
 
   // mare: risoluzione interna ridotta, poi ingrandito (shader a tutto schermo)
   const seaScale = mobile ? 0.42 : 0.55;
@@ -312,9 +318,10 @@ export function createWorld(stage, { mobile, texA, texB, imgAspect }) {
 
   function setLayout(w, h) {
     renderer.getDrawingBufferSize(size);
-    metaMat.uniforms.uRes.value.copy(size);
+    rtMeta.setSize(Math.max(2, Math.round(size.x * metaScale)), Math.max(2, Math.round(size.y * metaScale)));
+    metaMat.uniforms.uRes.value.set(rtMeta.width, rtMeta.height);
     const portrait = w / h < 1;
-    const dpr = size.x / w;
+    const dpr = rtMeta.width / w;
     if (portrait) {
       metaMat.uniforms.uCenter.value.set(0.5, 0.49);
       metaMat.uniforms.uAxes.value.set(w * 0.43 * dpr, h * 0.235 * dpr);
@@ -337,12 +344,17 @@ export function createWorld(stage, { mobile, texA, texB, imgAspect }) {
     renderer.clear();
     if (mode === 'meta') {
       metaMat.uniforms.uTime.value = t;
+      renderer.setRenderTarget(rtMeta);
       renderer.render(metaScene, ortho);
+      renderer.setRenderTarget(null);
+      blitMat.uniforms.tMap.value = rtMeta.texture;
+      renderer.render(blitScene, ortho);
     } else if (mode === 'sea') {
       seaMat.uniforms.uTime.value = t;
       renderer.setRenderTarget(rt);
       renderer.render(seaScene, ortho);
       renderer.setRenderTarget(null);
+      blitMat.uniforms.tMap.value = rt.texture;
       renderer.render(blitScene, ortho);
     }
     dustMat.uniforms.uTime.value = t;

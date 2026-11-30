@@ -380,7 +380,8 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor .vie
   .specs--r { grid-area: r; }
   .specs { gap: 28px; }
   .specs dd { font-size: 18px; }
-  .viewer__cap { font-size: 17px; bottom: 34px; }
+  .viewer__cap { font-size: 17px; bottom: 40px; }
+  .viewer__hint { letter-spacing: .22em; font-size: 11px; }
   .mirror { grid-template-columns: 1fr; gap: 32px; }
   .mirror__fig { width: min(78vw, 340px); justify-self: center; }
   .mirror__text { font-size: 26px; text-align: center; }

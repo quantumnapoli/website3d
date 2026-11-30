@@ -483,22 +483,6 @@ if (FINE && !RM) {
 /* ------------------------------------------------------------------ */
 /* SCENA THREE.JS: polvere di cacao + superficie di cioccolato         */
 /* ------------------------------------------------------------------ */
-const NOISE = /* glsl */`
-vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
-vec2 mod289(vec2 x){return x-floor(x*(1./289.))*289.;}
-vec3 permute(vec3 x){return mod289(((x*34.)+1.)*x);}
-float snoise(vec2 v){
-  const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
-  vec2 i=floor(v+dot(v,C.yy)); vec2 x0=v-i+dot(i,C.xx);
-  vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);
-  vec4 x12=x0.xyxy+C.xxzz; x12.xy-=i1; i=mod289(i);
-  vec3 p=permute(permute(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));
-  vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.); m=m*m; m=m*m;
-  vec3 x=2.*fract(p*C.www)-1.; vec3 h=abs(x)-.5; vec3 ox=floor(x+.5); vec3 a0=x-ox;
-  m*=1.79284291400159-.85373472095314*(a0*a0+h*h);
-  vec3 g; g.x=a0.x*x0.x+h.x*x0.y; g.yz=a0.yz*x12.xz+h.yz*x12.yw;
-  return 130.*dot(m,g);
-}`;
 
 const CHOC_VERT = /* glsl */`
 varying vec3 vW;
@@ -510,52 +494,59 @@ uniform float uTime, uFlow, uSolid, uSwirl, uOpacity;
 uniform vec3 uCam, uLight, uKey, uRim, uBg;
 uniform vec2 uSwirlC;
 uniform vec4 uRip[8];
+uniform sampler2D uNoise;
 varying vec3 vW;
-${NOISE}
-float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<OCT;i++){ s+=a*snoise(p); p=mat2(1.6,1.2,-1.2,1.6)*p; a*=.5; } return s; }
-vec2 swirlP(vec2 p){
-  vec2 d=p-uSwirlC; float r=length(d);
-  float ang=uSwirl*(4.2*exp(-r*.3)+uFlow*.8);
-  float c=cos(ang), s=sin(ang);
-  return uSwirlC+mat2(c,-s,s,c)*d;
-}
+// uNoise: rumore periodico precalcolato in JS. r = altezza, g/b = derivate esatte (niente differenze finite)
 float hexD(vec2 p){ p=abs(p); return max(dot(p,vec2(.5,.8660254)),p.x); }
-float hexH(vec2 p){
-  p*=1.3;
-  const vec2 s=vec2(1.,1.7320508);
-  vec4 hc=floor(vec4(p,p-vec2(.5,1.))/s.xyxy)+.5;
-  vec4 h=vec4(p-hc.xy*s,p-(hc.zw+.5)*s);
-  vec2 l=dot(h.xy,h.xy)<dot(h.zw,h.zw)?h.xy:h.zw;
-  float d=hexD(l);
-  return clamp((.455-d)/.17,0.,1.)*.2;
-}
-float liquid(vec2 p){
-  vec2 q=swirlP(p);
-  return fbm(q*.34+vec2(uFlow*.1,uFlow*.065))*.46;
-}
-float ripples(vec2 p){
-  float h=0.;
-  for(int i=0;i<8;i++){
-    vec4 r=uRip[i]; float age=uTime-r.z;
-    if(age<0.||age>5.) continue;
-    float d=length(p-r.xy); float fr=age*1.15;
-    float env=exp(-pow((d-fr)*1.5,2.))*exp(-age*.75)*r.w;
-    h+=sin((d-fr)*7.5)*env*.11;
-  }
-  return h;
-}
-float H(vec2 p, float m){
-  float l=liquid(p)+ripples(p)*(1.-m*.92);
-  return mix(l, hexH(p)+l*.06, m);
-}
 void main(){
+  float dist=length(uCam-vW);
+  if(dist>18.){ gl_FragColor=vec4(uBg,1.); return; }
   vec2 p=vW.xz;
-  float n=snoise(p*.17+3.1)*.5+.5;
-  float f=uSolid*1.5-.25;
-  float m=smoothstep(n-.12,n+.12,f);
-  float e=.018;
-  float h=H(p,m), hx=H(p+vec2(e,0.),m), hz=H(p+vec2(0.,e),m);
-  vec3 N=normalize(vec3(-(hx-h)/e,1.,-(hz-h)/e));
+  // --- liquido: due ottave dal rumore precalcolato, dominio ruotato dal vortice ---
+  vec2 dd=p-uSwirlC; float r=length(dd);
+  float ang=uSwirl*(4.2*exp(-r*.3)+uFlow*.8);
+  float ca=cos(ang), sa=sin(ang);
+  mat2 rot=mat2(ca,sa,-sa,ca);
+  vec2 q=uSwirlC+rot*dd;
+  vec3 n1=texture2D(uNoise,q*.05+vec2(uFlow*.008,uFlow*.005)).rgb;
+  vec2 q2=mat2(.8,.6,-.6,.8)*q;
+  vec3 n2=texture2D(uNoise,q2*.12-vec2(uFlow*.017,-uFlow*.006)).rgb;
+  vec3 n3=texture2D(uNoise,q.yx*.29+vec2(uFlow*.03,uFlow*.021)).rgb;
+  float lh=n1.r*.42+n2.r*.13+n3.r*.04;
+  vec2 lg=n1.gb*(.05*.42)+(vec2(n2.g*.8+n2.b*.6,-n2.g*.6+n2.b*.8))*(.12*.13)+n3.bg*(.29*.04);
+  lg=lg*rot;
+  // --- increspature al puntatore (gradiente analitico) ---
+  float rh=0.; vec2 rg=vec2(0.);
+  for(int i=0;i<8;i++){
+    vec4 rp=uRip[i]; float age=uTime-rp.z;
+    if(age<0.||age>5.) continue;
+    vec2 v=p-rp.xy; float d=max(length(v),1e-3);
+    float x=d-age*1.15;
+    float env=exp(-2.25*x*x-age*.75)*rp.w;
+    float s=sin(7.5*x);
+    rh+=s*env*.11;
+    rg+=(.11*env*(7.5*cos(7.5*x)-4.5*x*s))*(v/d);
+  }
+  // --- solidificazione: fronte irregolare ---
+  float nm=texture2D(uNoise,p*.013+.31).r*.9+.5;
+  float m=smoothstep(nm-.12,nm+.12,uSolid*2.1-.6);
+  // --- rilievo esagonale (gradiente analitico) ---
+  vec2 hp=p*1.3;
+  const vec2 S=vec2(1.,1.7320508);
+  vec4 hc=floor(vec4(hp,hp-vec2(.5,1.))/S.xyxy)+.5;
+  vec4 hh=vec4(hp-hc.xy*S,hp-(hc.zw+.5)*S);
+  vec2 l=dot(hh.xy,hh.xy)<dot(hh.zw,hh.zw)?hh.xy:hh.zw;
+  float hd=hexD(l);
+  float xh=(.455-hd)/.17;
+  float hx=clamp(xh,0.,1.)*.2;
+  vec2 al=abs(l);
+  vec2 gd=dot(al,vec2(.5,.8660254))>al.x?vec2(sign(l.x)*.5,sign(l.y)*.8660254):vec2(sign(l.x),0.);
+  vec2 hg=(xh>0.&&xh<1.)?-gd*1.3/.17*.2:vec2(0.);
+  // --- composizione ---
+  float wl=1.-m*.92;
+  float h=mix(lh+rh*wl,hx+lh*.06,m);
+  vec2 g=mix(lg+rg*wl,hg+lg*.06,m);
+  vec3 N=normalize(vec3(-g.x,1.,-g.y));
   vec3 V=normalize(uCam-vW);
   vec3 L=normalize(uLight);
   float ndv=max(dot(N,V),0.);
@@ -571,11 +562,47 @@ void main(){
           +uKey*pow(max(dot(R,normalize(vec3(.25,1.,.12))),0.),50.)*.8;
   col+=env*(.22+fres*1.5)*ao;
   col+=uRim*pow(1.-ndv,3.)*.16;
-  float dist=length(uCam-vW);
   col=mix(col,uBg,smoothstep(4.5,18.,dist));
   col=mix(uBg,col,uOpacity);
   gl_FragColor=vec4(col,1.);
 }`;
+
+// Rumore periodico (somma di onde con frequenze intere: si ripete senza giunture) con derivate esatte.
+function noiseTexture(N = 256) {
+  const r = rng(72);
+  const waves = [];
+  while (waves.length < 44) {
+    const fx = Math.round((r() * 2 - 1) * 10), fy = Math.round((r() * 2 - 1) * 10), f = Math.hypot(fx, fy);
+    if (f < 2 || f > 10) continue;
+    waves.push([fx, fy, 1 / Math.pow(f, 1.25), r() * Math.PI * 2]);
+  }
+  const k = 0.45 / Math.sqrt(waves.reduce((s, w) => s + w[2] * w[2], 0) / 2);
+  const H = new Float32Array(N * N), GU = new Float32Array(N * N), GV = new Float32Array(N * N);
+  const sx = new Float32Array(N), cx = new Float32Array(N), sy = new Float32Array(N), cy = new Float32Array(N);
+  for (const [fx, fy, a, ph] of waves) {
+    for (let i = 0; i < N; i++) {
+      const ax = 2 * Math.PI * fx * i / N + ph, ay = 2 * Math.PI * fy * i / N;
+      sx[i] = Math.sin(ax); cx[i] = Math.cos(ax); sy[i] = Math.sin(ay); cy[i] = Math.cos(ay);
+    }
+    const A = a * k, B = A * 2 * Math.PI;
+    for (let y = 0; y < N; y++) {
+      for (let x = 0; x < N; x++) {
+        const s = sx[x] * cy[y] + cx[x] * sy[y], c = cx[x] * cy[y] - sx[x] * sy[y], o = y * N + x;
+        H[o] += A * s; GU[o] += B * fx * c; GV[o] += B * fy * c;
+      }
+    }
+  }
+  const data = new Uint16Array(N * N * 4);
+  const hf = THREE.DataUtils.toHalfFloat;
+  for (let o = 0; o < N * N; o++) {
+    data[o * 4] = hf(H[o]); data[o * 4 + 1] = hf(GU[o]); data[o * 4 + 2] = hf(GV[o]); data[o * 4 + 3] = hf(1);
+  }
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.HalfFloatType);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearFilter;
+  tex.needsUpdate = true;
+  return tex;
+}
 
 const DUST_VERT = /* glsl */`
 attribute vec4 aSeed;
@@ -626,7 +653,7 @@ function buildScene() {
   const stage = createStage({ fov: portrait ? 52 : 40, cameraPosition: [0, 3.2, 15], clearColor: 0x120a07, clearAlpha: 0 });
   const { scene, camera, renderer } = stage;
   // shader a schermo intero: risoluzione interna ridotta
-  const pr = isMobile ? Math.min(devicePixelRatio || 1, 1) : Math.min(devicePixelRatio || 1, 1.5) * 0.72;
+  const pr = isMobile ? Math.min(devicePixelRatio || 1, 1) : Math.min(devicePixelRatio || 1, 1.5) * 0.66;
   renderer.setPixelRatio(pr);
   renderer.setSize(innerWidth, innerHeight, false);
   const canvas = renderer.domElement;
@@ -639,10 +666,11 @@ function buildScene() {
     uCam: { value: new THREE.Vector3() }, uLight: { value: new THREE.Vector3(0.4, 1, -0.3) },
     uKey: { value: new THREE.Color(1, 0.9, 0.78) }, uRim: { value: new THREE.Color(0.95, 0.56, 0.3) },
     uBg: { value: new THREE.Color(0.0706, 0.039, 0.027) }, uSwirlC: { value: new THREE.Vector2(0, -2) }, uRip: { value: rip },
+    uNoise: { value: noiseTexture(256) },
   };
   const choc = new THREE.Mesh(
     new THREE.PlaneGeometry(64, 64),
-    new THREE.ShaderMaterial({ uniforms: U, vertexShader: CHOC_VERT, fragmentShader: CHOC_FRAG, defines: { OCT: isMobile ? 3 : 4 } }),
+    new THREE.ShaderMaterial({ uniforms: U, vertexShader: CHOC_VERT, fragmentShader: CHOC_FRAG }),
   );
   choc.rotation.x = -Math.PI / 2;
   choc.position.y = -2;
@@ -669,8 +697,8 @@ function buildScene() {
     scene.add(pts);
     return pts;
   }
-  const dust = fall(isMobile ? 800 : 2400, 3.6, DUST_FRAG, THREE.AdditiveBlending);
-  const nibs = fall(isMobile ? 80 : 240, 14, NIB_FRAG, THREE.NormalBlending);
+  const dust = fall(isMobile ? 600 : 1800, 3.8, DUST_FRAG, THREE.AdditiveBlending);
+  const nibs = fall(isMobile ? 60 : 180, 14, NIB_FRAG, THREE.NormalBlending);
   dust.material.blending = THREE.CustomBlending;
   dust.material.blendSrc = THREE.OneFactor; dust.material.blendDst = THREE.OneFactor;
 
@@ -682,8 +710,8 @@ function buildScene() {
     [0, 3.4, 15, 0, 3, 0, 0, 0, 0, 0],
     [0, 3.1, 12.5, 0, 2.8, 0, 0, 0, 0, 0],
     [0, 2.4, 8, 0, 1.2, -1, 0.2, 0, 0, 0.1],
-    [0, 1.6, 4.6, 0, -2, -3.4, 1, 0, 0, 0.2],
-    [-0.7, 1.05, 3.1, 0.2, -2, -3.4, 1, 0, 0, 0.3],
+    [0, 2.2, 4.4, 0, -2, -2.7, 1, 0, 0, 0.2],
+    [-0.7, 1.75, 3.0, 0.2, -2, -2.5, 1, 0, 0, 0.3],
     [2.4, 2.3, 1.4, 0, -2, -2, 1, 1, 0, 0.85],
     [0.3, 4.3, 1.5, 0, -2, -0.7, 1, 0.3, 1, 0.15],
     [0.1, -0.9, 0.2, 0, -2, -0.6, 1, 0.3, 1, 0.1],

@@ -102,20 +102,20 @@ void main(){
     // gocce sull'obiettivo appena fuori dall'acqua
     if (uDrops > 0.0) {
       float best = 0.0; vec2 off = vec2(0.0); float rim = 0.0;
-      for (int k = 0; k < 9; k++) {
+      for (int k = 0; k < 6; k++) {
         float fk = float(k);
         vec2 c0 = vec2(hash12(vec2(fk, 1.3)), 0.15 + hash12(vec2(fk, 7.1)) * 0.8);
         c0.y -= uDrops * (0.08 + hash12(vec2(fk, 3.3)) * 0.22);
-        float r = 0.02 + hash12(vec2(fk, 5.7)) * 0.045;
+        float r = 0.012 + hash12(vec2(fk, 5.7)) * 0.022;
         vec2 dd = uv - c0; dd.x *= uAspect;
         float l = length(dd);
         float m = smoothstep(r, r * 0.82, l);
         if (m > best) { best = m; off = dd; }
         rim += smoothstep(r * 0.7, r, l) * smoothstep(r * 1.08, r, l);
       }
-      float fade = 1.0 - smoothstep(0.55, 1.0, uDrops);
-      col = mix(col, air(uv - off * 2.2) * 1.06, best * 0.9 * fade);
-      col += rim * 0.22 * fade;
+      float fade = 1.0 - smoothstep(0.3, 0.75, uDrops);
+      col = mix(col, air(uv - off * 2.6) * 1.04, best * 0.75 * fade);
+      col += rim * 0.1 * fade;
     }
   } else {
     col = underwater(uv);

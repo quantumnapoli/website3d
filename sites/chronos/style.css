@@ -241,6 +241,8 @@ p { margin: 0; }
 /* ---------- 4. complicazioni ---------- */
 .compl { position: relative; height: 100vh; height: 100svh; }
 .compl__inner { position: relative; height: 100%; overflow: hidden; background: radial-gradient(90% 70% at 50% 60%, #15100b 0%, #000 70%); clip-path: circle(0% at 50% 50%); }
+.compl__lens { position: absolute; left: 0; top: 0; z-index: 3; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 1px rgba(203, 178, 138, .9), 0 0 0 9px rgba(203, 178, 138, .1), inset 0 0 60px rgba(203, 178, 138, .18); opacity: 0; will-change: transform; }
+.rm .compl__lens { display: none; }
 .compl__head { position: absolute; left: var(--gutter); top: 12vh; max-width: 30rem; z-index: 2; }
 .compl__head h2 { font-size: clamp(36px, 3.4vw, 56px); }
 .compl__wheel { --R: 100vw; --L: min(44vh, 400px); position: absolute; left: calc(50% - var(--R)); top: calc(41vh + var(--L) * .62); width: calc(var(--R) * 2); height: calc(var(--R) * 2); will-change: transform; }

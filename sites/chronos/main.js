@@ -280,7 +280,7 @@ if (!RM) {
     .to('.phase--3', { autoAlpha: 0, y: -30, duration: 0.04 }, 0.9)
     .to('.hero__ring', { rotation: 90, duration: HERO_VIDEO_END }, 0)
     .to('.hud', { autoAlpha: 0, duration: 0.04 }, 0.88)
-    .fromTo('.hero__stage', { clipPath: 'circle(150% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.12, ease: 'power2.in' }, HERO_VIDEO_END)
+    .fromTo('.hero__stage', { clipPath: 'circle(75% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 0.12, ease: 'power1.inOut' }, HERO_VIDEO_END)
     .set({}, {}, 1);
 
   heroST = ScrollTrigger.create({
@@ -398,9 +398,22 @@ if (!RM) {
   measureWheel();
   ScrollTrigger.addEventListener('refreshInit', () => { gsap.set(wheel, { rotation: 0 }); });
   ScrollTrigger.addEventListener('refresh', () => { measureWheel(); if (complST) setWheel(complST.progress); });
+  // l'iride si apre dal centro dell'orologio 3D (a destra su desktop, in alto su mobile)
+  const lens = $('.compl__lens');
+  const irisAt = () => (window.innerWidth / window.innerHeight < 1 ? [50, 35] : [64, 50]);
+  const placeLens = () => {
+    const w = window.innerWidth; const h = window.innerHeight;
+    const d = 2 * 0.75 * Math.hypot(w, h) / Math.SQRT2;
+    const [ix, iy] = irisAt();
+    Object.assign(lens.style, { width: `${d}px`, height: `${d}px`, left: `${(ix / 100) * w - d / 2}px`, top: `${(iy / 100) * h - d / 2}px` });
+  };
+  placeLens();
+  ScrollTrigger.addEventListener('refreshInit', placeLens);
   const titleTL = drops.get($('[data-drop-pin]'));
   const cTL = gsap.timeline({ defaults: { ease: 'none' } });
-  cTL.fromTo('.compl__inner', { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', duration: 0.14, ease: 'power2.inOut' }, 0)
+  cTL.fromTo('.compl__inner', { clipPath: () => `circle(0% at ${irisAt()[0]}% ${irisAt()[1]}%)` }, { clipPath: () => `circle(75% at ${irisAt()[0]}% ${irisAt()[1]}%)`, duration: 0.14, ease: 'power2.inOut' }, 0)
+    .fromTo(lens, { scale: 0, autoAlpha: 1 }, { scale: 1, duration: 0.14, ease: 'power2.inOut' }, 0)
+    .to(lens, { autoAlpha: 0, duration: 0.03 }, 0.115)
     .fromTo(titleTL, { progress: 0 }, { progress: 1, duration: 0.16 }, 0.08)
     .fromTo('.compl__ticks', { rotation: 0 }, { rotation: -6, duration: 1 }, 0)
     .set({}, {}, 1);
@@ -411,6 +424,7 @@ if (!RM) {
     pin: true,
     scrub: true,
     animation: cTL,
+    invalidateOnRefresh: true,
     onUpdate: (self) => setWheel(self.progress),
   });
   setWheel(0);
@@ -976,21 +990,30 @@ function buildMovement() {
 
   // ponti satinati con rubini e viti
   const screwGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.05, 16).rotateX(Math.PI / 2);
+  // ponti ad arco concentrici (geometria circolare) + ponte del bilanciere
+  const arcShape = (r, w, a0, a1) => {
+    const sh = new THREE.Shape();
+    sh.absarc(cx, cy, r + w / 2, a0, a1, false);
+    sh.absarc(Math.cos(a1) * r + cx, Math.sin(a1) * r + cy, w / 2, a1, a1 + Math.PI, false);
+    sh.absarc(cx, cy, r - w / 2, a1, a0, true);
+    sh.absarc(Math.cos(a0) * r + cx, Math.sin(a0) * r + cy, w / 2, a0 + Math.PI, a0 + TAU, false);
+    sh.closePath();
+    return sh;
+  };
+  const D2R = Math.PI / 180;
   const bridges = [
-    [byId.A.pos, byId.D.pos, 0.42],
-    [byId.B.pos, byId.C.pos, 0.36],
-    [byId.G.pos, [byId.G.pos[0] + 1.6, byId.G.pos[1] + 1.2], 0.4],
-    [balPos, [balPos[0] - 1.5, balPos[1] - 1.3], 0.34],
-    [byId.F.pos, [byId.F.pos[0] - 0.6, byId.F.pos[1] - 1.6], 0.32],
+    { shape: arcShape(4.5, 0.42, 205 * D2R, 300 * D2R), ends: [205, 252, 300].map((d) => [cx + Math.cos(d * D2R) * 4.5, cy + Math.sin(d * D2R) * 4.5]) },
+    { shape: arcShape(4.5, 0.42, -18 * D2R, 72 * D2R), ends: [-18, 27, 72].map((d) => [cx + Math.cos(d * D2R) * 4.5, cy + Math.sin(d * D2R) * 4.5]) },
+    { shape: capsule(balPos, [balPos[0] - 1.45, balPos[1] - 1.35], 0.36), ends: [balPos, [balPos[0] - 1.45, balPos[1] - 1.35]] },
   ];
-  bridges.forEach(([a, b, w], k) => {
+  bridges.forEach(({ shape, ends }, k) => {
     const bg = new THREE.Group();
-    const m = new THREE.Mesh(extrude(capsule(a, b, w), 0.09, 0.012), goldSat);
-    bg.add(m);
-    jewel(bg, a[0], a[1], 0.07, 1);
-    const sx = b[0]; const sy = b[1];
-    const scw = new THREE.Mesh(screwGeo, steel); scw.position.set(sx, sy, 0.06); bg.add(scw);
-    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.018, 0.02), plateMat); slot.position.set(sx, sy, 0.09); slot.rotation.z = k; bg.add(slot);
+    bg.add(new THREE.Mesh(extrude(shape, 0.09, 0.012), goldSat));
+    ends.forEach(([ex, ey], j) => {
+      if (j % 2 === 1 && ends.length === 3) { jewel(bg, ex, ey, 0.07, 1.1); return; }
+      const scw = new THREE.Mesh(screwGeo, steel); scw.position.set(ex, ey, 0.06); bg.add(scw);
+      const slot = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.018, 0.02), plateMat); slot.position.set(ex, ey, 0.09); slot.rotation.z = k + j; bg.add(slot);
+    });
     addPart(bg, new THREE.Vector3(0, 0, 0.62), 1.42 + k * 0.03, 1.6 + k * 0.03, 0.5);
     { const a = rnd() * TAU; const d = 8 + rnd() * 4; parts[parts.length - 1].off.set(Math.cos(a) * d, Math.sin(a) * d * 0.75, 3 + rnd() * 5); }
   });
@@ -1116,7 +1139,7 @@ function buildMovement() {
     { s: 1.25, p: [-3.8, -4.6, 2.2], t: [0.6, 0.6, 0] },
     { s: 1.5, p: [E.x + 2.8, E.y - 2.4, 3.6], t: [(E.x + Bw.x) / 2, (E.y + Bw.y) / 2, 0.2] },
     { s: 1.75, p: [0.5, -4.8, 12], t: [0, 0, 0] },
-    { s: 2.0, p: [0, -0.3, 21], t: [0, 0, 0.4] },
+    { s: 2.0, p: [0, -0.3, 24.5], t: [0, 0, 0.4] },
   ];
   const pCurve = new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.p)), false, 'centripetal');
   const tCurve = new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.t)), false, 'centripetal');

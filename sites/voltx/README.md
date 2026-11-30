@@ -79,25 +79,74 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] Sezione prodotto interattiva
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] `prefers-reduced-motion`
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] Sezione prodotto interattiva
+- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL — fallback senza WebGL verificato; i 60 fps non sono misurabili qui (GPU software su macchina condivisa, vedi note)
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] `prefers-reduced-motion`
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: media pronti, sviluppo in corso.
+- Stato: **sviluppato, test locali OK** (`test-sites.mjs`: PASS, 0 errori, 0 404, 29 ScrollTrigger desktop e mobile).
 - URL: non pubblicato.
-- Autovalutazione: —
+- File: `index.html`, `style.css`, `main.js` (regia), `scene.js` (Three.js), `arcs.js` (archi 2D e oscilloscopio).
+  Derivati locali: `media/part-*.webp` (6 ritagli 480×600 da `key-end`, `detail-1`, `detail-2` per la lista componenti).
+
+### Cosa c'è
+
+| # | Sezione | Realizzazione |
+|---|---|---|
+| — | Loader | Cella di batteria con progresso reale (font + buffer del video hero, tetto 3,5 s); si chiude collassando in una linea, poi flash ultravioletto e wordmark che si "carica" a glifi casuali. |
+| — | Nav | Barra-batteria a 20 celle che si carica 0 → 100 % con lo scroll (colore che segue la modalità di guida), tacche dei capitoli sulle posizioni reali (etichette anti-sovrapposizione), glow "carica completa" a fine pagina. Mobile: percentuale, CTA "Test ride", menu a tutto schermo con i capitoli. |
+| 1 | Hero `#hero` | Pin 450vh, scrub di `currentTime` (un seek per frame, mai durante `seeking`, solo con l'hero attivo), `hero-mobile.mp4` in verticale. 4 blocchi di testo sulle fasi 0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1. HUD con fasi, timecode T+ e oscilloscopio che reagisce alla velocità di scroll; archi elettrici canvas vivi sopra il fulmine del video nella prima fase. Uscita: il video collassa in una linea d'oscilloscopio ("scarica"). |
+| 2 | Impulso `#impulso` | 010 horizontal_text_scroll riscritto: "Energia che diventa forma" scorre in orizzontale (pin) e cavalca un'onda sinusoidale con tremolio elettrico; fulmine canvas che si intensifica; contatore di tensione concept. |
+| 3 | Campo `#campo` | Pin 350vh, flash ultravioletto in ingresso. 20.000 particelle (6.600 su mobile) in ShaderMaterial: nuvola → orbite del campo energetico → silhouette di X-1 (ruote senza mozzo, monoscocca a guscio con pieghe, nucleo a celle, faro a lama, bracci, molla UV). Frammenti 3D istanziati (carbonio, celle, schede) illuminati da una PointLight che si muove, archi elettrici 3D, nucleo luminoso, riflesso sul pavimento bagnato, accensione, ruote che girano e anelli del tunnel che sfrecciano. Camera su CatmullRom (orbita → tre quarti → inseguimento basso). Passi e contatore "particelle agganciate". |
+| 4 | Scheda `#specifiche` | 046 letter_shuffle_reveal (pin: "Energia misurata. Forma conseguente." a lettere in ordine casuale) con `detail-1/2` in parallasse a 3 piani (scroll + puntatore). 6 celle-contatore con barra a celle e tilt; dati dichiarati di fantasia; CTA "Scheda tecnica". 019 elastic_scroll_list: colonna infinita dei componenti che deriva da sola e si stira con la velocità di scroll (funziona anche col touch, perché legge lo scroll e non la rotella). |
+| 5 | Modalità `#modalita` | Pin breve. Radiogroup Eco / Sport / Volt (frecce da tastiera) che cambia colore delle luci, intensità, archi, velocità ruote, jitter delle particelle, tunnel ed esposizione; readout con valori concept animati. Rotazione col trascinamento (mouse e touch con `touch-action: pan-y`), inerzia, 3 hotspot proiettati dai punti 3D. |
+| 6 | Finale `#finale` | Maschera `clip-path: circle` che si apre come un faro, 3 piani (immagine, scie di luce, testo) in parallasse di scroll e puntatore; su mobile `detail-1.webp` verticale; CTA "Prenota un test ride". |
+
+CTA (nav, scheda, finale) → `<dialog>` accessibile (focus su "Chiudi", Esc, clic sul fondo, focus restituito al pulsante, Lenis fermo).
+Microinterazioni: cursore custom (anello "Ruota" sull'area di trascinamento), pulsanti magnetici, tilt e luce sulle celle, jitter elettrico su wordmark e titolo finale.
+Reduced motion: niente pin/scrub/Lenis, `hero-end.jpg` al posto del video con il testo, frase e contatori già composti, 3D statico (moto assemblata e accesa).
+Senza WebGL: `noWebGLFallback()`, `key-end.webp` nel campo e `detail-1.webp` nelle modalità (verificato con Chromium `--disable-webgl`).
+
+### Verifiche eseguite
+
+- `test-sites.mjs --only=voltx`: PASS desktop e mobile.
+- `shots.mjs` desktop + mobile (18 inquadrature ciascuno) e scatti mirati delle transizioni (collasso dell'hero, flash, maschera finale),
+  modalità Eco/Volt, hotspot, dialog, menu mobile, reduced motion, senza WebGL: controllati uno per uno.
+- Nota per il test locale: lo scrub richiede un server con supporto `Range` (Netlify lo ha; `python3 -m http.server` no, il video resta fermo).
+- `perf.mjs` (GPU software, macchina condivisa con load average ~30 su 4 core): 7.9 fps medi, valore non indicativo. Misura relativa per sezione:
+  hero/impulso/scheda/finale 30-50 fps, sezioni 3D 4-5 fps; senza nessun oggetto 3D il canvas a tutto schermo resta a ~11 fps,
+  quindi il costo è dominato dal rasterizzatore software. Ottimizzazioni fatte: riflesso su metà delle particelle, punti con falloff stretto,
+  canvas degli archi a 0.36×, render spento fuori da campo/modalità, lavoro della scena sospeso quando non visibile.
+  Da verificare su hardware reale: 60 fps desktop e fluidità dello scroll su un telefono vero.
+- Peso: video hero 5,2 MB (mobile 4,1 MB), immagini ≤ 365 KB l'una, pagina desktop ~6,5 MB di media.
+
+### Autovalutazione (BRIEF §8)
+
+| Criterio | Voto |
+|---|---|
+| Impatto visivo | 9 |
+| Originalità | 9 |
+| Fedeltà al brand | 9 |
+| Animazioni | 9 |
+| Qualità media | 9 |
+| Fluidità scroll | 8 (non misurabile su GPU reale qui) |
+| Mobile | 9 |
+| Prestazioni | 8 |
+| Storytelling | 9 |
+| Qualità complessiva | 9 |
+
+Problemi aperti: fps reali da confermare su hardware; su mobile il ritaglio 3:4 del video nell'hero inquadra la moto da vicino (ruote fuori campo nelle fasi 3-4).

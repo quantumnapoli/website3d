@@ -75,11 +75,11 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = mobile ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   // le ombre si ricalcolano solo quando la scena cambia (scroll o configuratore), non a ogni frame
   renderer.shadowMap.autoUpdate = false;
-  let shadowDirty = 2;
-  const markDirty = () => { shadowDirty = 2; };
+  let shadowDirty = 2, renderDirty = true, visible = false, idle = 0;
+  const markDirty = () => { shadowDirty = 2; renderDirty = true; };
 
   const bg = new THREE.Color('#F2EDE5');
   scene.background = bg;
@@ -115,9 +115,10 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   scene.environmentIntensity = 0.55;
 
   // ---------- stanza ----------
-  const wallMat = new THREE.MeshStandardMaterial({ color: '#F1ECE4', roughness: 0.95 });
-  const wallBack = new THREE.MeshStandardMaterial({ color: '#ECE6DC', roughness: 0.95, side: THREE.BackSide });
-  const nicheMat = new THREE.MeshStandardMaterial({ color: '#ECE6DC', roughness: 0.92, side: THREE.BackSide });
+  // intonaco opaco: Lambert basta ed è molto più leggero del PBR sui pixel che coprono quasi tutto lo schermo
+  const wallMat = new THREE.MeshLambertMaterial({ color: '#F1ECE4' });
+  const wallBack = new THREE.MeshLambertMaterial({ color: '#ECE6DC', side: THREE.BackSide });
+  const nicheMat = new THREE.MeshLambertMaterial({ color: '#ECE6DC', side: THREE.BackSide });
   const hidden = new THREE.MeshBasicMaterial({ visible: false });
 
   const wallShape = new THREE.Shape();
@@ -144,12 +145,11 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   const wl = new THREE.Mesh(sideGeo, wallMat); wl.rotation.y = Math.PI / 2; wl.position.set(-8, 5, 0); wl.receiveShadow = true; scene.add(wl);
   const wr = new THREE.Mesh(sideGeo, wallMat); wr.rotation.y = -Math.PI / 2; wr.position.set(8, 5, 0); wr.receiveShadow = true; scene.add(wr);
 
-  const floorMat = new THREE.MeshStandardMaterial({ color: '#F0EBE3', roughness: 0.6, envMapIntensity: 0.6 });
+  // il pavimento è uno solo: il rovere si allarga dalla parete verso la camera con lo shader di rivelazione
+  const floorMat = revealMaterial(THREE.MeshStandardMaterial, { map: tex.parquet, roughness: 0.55, envMapIntensity: 0.6 }, 4.5, -10);
+  floorMat.userData.u.uBlank.value.set('#F0EBE3');
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), floorMat);
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const oakFloorMat = new THREE.MeshStandardMaterial({ map: tex.parquet, roughness: 0.55, transparent: true, opacity: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  const oakFloor = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), oakFloorMat);
-  oakFloor.rotation.x = -Math.PI / 2; oakFloor.position.y = 0.002; oakFloor.receiveShadow = true; scene.add(oakFloor);
 
   // macchie di sole (pavimento e parete)
   const sunMat = new THREE.MeshBasicMaterial({ map: tex.sun, color: '#FFE6C2', transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -310,7 +310,8 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   const cSun = new THREE.Color('#FFF5E6'), cSunW = new THREE.Color('#FFD7A3');
   const cG = new THREE.Color('#D8C7AB'), cGW = new THREE.Color('#C9A47A');
   let lastRoom = '';
-  let lastGrow = -1, lastRound = -1;
+  let lastGrow = -1, lastRound = -1, lastCk = 0, lastRenderAt = 0, pr = renderer.getPixelRatio();
+  const samples = [];
 
   const tmp = new THREE.Vector3();
   function frame_(t, dt, pointer) {
@@ -336,15 +337,16 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
       lastRound = grow.round;
       cushions.forEach((c) => { c.morphTargetInfluences[0] = grow.round; });
     }
+    const ck = camera.position.x * 7.1 + camera.position.y * 3.3 + camera.position.z * 1.7 + ox * 0.001 + oy * 0.0007;
+    if (Math.abs(ck - lastCk) > 1e-5) { lastCk = ck; renderDirty = true; }
     const key = `${room.warm.toFixed(3)}|${room.niche.toFixed(3)}|${room.floor.toFixed(3)}|${room.lamp.toFixed(3)}`;
     if (key !== lastRoom) {
-      lastRoom = key;
+      lastRoom = key; renderDirty = true;
       const w = room.warm;
       wallMat.color.copy(cW).lerp(cWarm, w);
       wallBack.color.copy(cWB).lerp(cWarm, w);
       nicheMat.color.copy(cWB).lerp(cTerra, room.niche);
-      oakFloorMat.opacity = room.floor;
-      oakFloor.visible = room.floor > 0.001;
+      floorMat.userData.u.uReveal.value = room.floor;
       sun.color.copy(cSun).lerp(cSunW, w);
       sun.intensity = 2.3 + w * 0.5;
       hemi.groundColor.copy(cG).lerp(cGW, w);
@@ -354,9 +356,24 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
       lampLight.intensity = room.lamp * 2.6;
       bulb.scale.setScalar(Math.max(0.001, room.lamp));
     }
-    if (shadowDirty > 0) { renderer.shadowMap.needsUpdate = true; shadowDirty--; }
+    if (shadowDirty > 0) { renderer.shadowMap.needsUpdate = true; shadowDirty--; renderDirty = true; }
     dust.rotation.y = t * 0.012;
     dust.position.y = 2.3 + Math.sin(t * 0.25) * 0.08;
+    // risoluzione adattiva: se i frame renderizzati superano ~45 ms, si scende di densità (min 0.5×)
+    const now = performance.now();
+    if (visible && lastRenderAt && now - lastRenderAt < 1000) {
+      samples.push(now - lastRenderAt);
+      if (samples.length >= 12) {
+        samples.sort((a, b) => a - b);
+        if (samples[6] > 45 && pr > 0.5) { pr = Math.max(0.5, pr * 0.8); renderer.setPixelRatio(pr); renderer.setSize(W, H, false); renderDirty = true; }
+        samples.length = 0;
+      }
+    }
+    lastRenderAt = visible && renderDirty ? now : 0;
+    // render a piena frequenza solo quando qualcosa cambia; da fermi basta un frame su tre (il pulviscolo è lentissimo)
+    idle++;
+    stage.setActive(visible && (renderDirty || idle % 3 === 0));
+    renderDirty = false;
   }
   stage.onFrame(frame_);
 
@@ -475,6 +492,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   return {
     shots, camM, camC, room, vo,
     setMode: (m) => { mode = m; markDirty(); },
+    setVisible: (v) => { visible = v; markDirty(); },
     markDirty,
     buildTimeline, setMaterial, restoreOriginals,
   };
