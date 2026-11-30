@@ -1,7 +1,6 @@
 // Contenuti autentici: ogni voce proviene da www.caffen.it (fonti in docs/RESEARCH.md).
 export const OFFICIAL = 'https://www.caffen.it/';
 export const SHOP = 'https://shop.caffen.it/';
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 const S = 'https://shop.caffen.it';
 const P = 'https://www.caffen.it';
 

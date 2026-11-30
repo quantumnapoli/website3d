@@ -85,3 +85,6 @@ scroll orizzontale nativo con scroll-snap (niente pin); provino a una colonna; b
 | Rullo delle scene | accensione a stacco, passo 0,05 s | `.reel li` |
 Solo `transform`/`opacity`/`clip-path`/pittura: nessuna animazione di layout (misurato CLS 0–0,016). Bande del loading: `--pre-lb = max(var(--lb), 10svh)`
 (desktop: le stesse della hero) e 22 svh su mobile. Rete di sicurezza CSS: `pre-failsafe` a 14 s.
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

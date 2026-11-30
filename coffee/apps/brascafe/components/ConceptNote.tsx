@@ -1,4 +1,4 @@
-import { LAB, url } from '@/lib/content';
+import { url } from '@/lib/content';
 
 export default function ConceptNote() {
   return (
@@ -15,7 +15,6 @@ export default function ConceptNote() {
       </p>
       <p className="cn-links">
         <a href={url('/')} target="_blank" rel="noopener">Sito ufficiale brascafe.it ↗</a>
-        <a href={LAB} rel="noopener">Coffee Cinematic Experience Lab ↗</a>
       </p>
     </footer>
   );

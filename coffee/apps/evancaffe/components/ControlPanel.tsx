@@ -16,7 +16,6 @@ export const SECTIONS = [
   { id: 'negozi', code: '08', label: 'Negozi' },
   { id: 'finale', code: '09', label: 'Shop' },
 ];
-const LAB = 'https://coffee-cinematic-lab.netlify.app';
 const SHOP = 'https://www.evancaffe.it/shop.asp';
 
 export default function ControlPanel() {
@@ -99,7 +98,6 @@ export default function ControlPanel() {
         </div>
         <div className="panel-actions">
           <a className="btn" href={SHOP} target="_blank" rel="noopener">Shop ufficiale <span className="arr" aria-hidden="true">↗</span></a>
-          <a className="lab-link" href={LAB} target="_blank" rel="noopener">← Lab</a>
         </div>
       </header>
       <nav className="dock" aria-label="Navigazione rapida">

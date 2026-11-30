@@ -8,7 +8,7 @@ import Contatti from '@/components/Contatti';
 import Finale from '@/components/Finale';
 import Refresh from '@/components/Refresh';
 import Reveals from '@/components/Reveals';
-import { LAB, OFFICIAL } from '@/content/data';
+import { OFFICIAL } from '@/content/data';
 
 export default function Page() {
   return (
@@ -34,7 +34,6 @@ export default function Page() {
           <a href={OFFICIAL} target="_blank" rel="noopener">
             Sito ufficiale italmoka.com ↗
           </a>
-          <a href={LAB}>← Coffee Cinematic Experience Lab</a>
         </p>
       </footer>
       <Reveals />

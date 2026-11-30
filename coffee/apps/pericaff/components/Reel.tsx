@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { ScrollTrigger, initMotion, scrollToTarget } from '@lab/kit/motion';
-import { SCENES, SHOP, LAB } from '@/data/content';
+import { SCENES, SHOP } from '@/data/content';
 
 /** Testata fissa (logo, ritorno al Lab, CTA) + striscia di pellicola con le scene (desktop) + menu "Scene" (mobile). */
 export default function Reel() {
@@ -48,9 +48,6 @@ export default function Reel() {
     <>
       <a className="skip" href="#sc2">Salta la sequenza iniziale</a>
       <header className="top">
-        <a className="top-lab" href={LAB} target="_blank" rel="noopener" aria-label="Torna al Coffee Cinematic Experience Lab">
-          <span aria-hidden>←</span> Lab
-        </a>
         <a className="top-logo" href="#sc1" onClick={go('sc1')} aria-label="Pericaff, torna all’inizio">
           <img src="/media/logo-pericaff.png" alt="Pericaff" width={44} height={44} />
         </a>

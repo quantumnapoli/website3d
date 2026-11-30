@@ -1,6 +1,5 @@
 // Contenuti verificati — ogni voce ha la fonte in docs/RESEARCH.md (sigle tra parentesi).
 export const OFFICIAL = 'https://brascafe.it';
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 export const url = (p = '/') => `${OFFICIAL}${p}`;
 
 export const STAGES = [

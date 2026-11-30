@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { scrollToTarget } from '@lab/kit/motion';
-import { ROOMS, PLAN, SHOP, LAB } from '@/lib/data';
+import { ROOMS, PLAN, SHOP } from '@/lib/data';
 
 function go(id: string) {
   const el = document.getElementById(id);
@@ -83,7 +83,6 @@ export default function Chrome() {
         </a>
         <p className="title">The Art of Coffee</p>
         <div className="actions">
-          <a className="lab" href={LAB}>← Lab</a>
           <a className="btn solid shop-top" href={SHOP} target="_blank" rel="noopener">Shop <span className="arrow" aria-hidden="true">↗</span></a>
         </div>
       </header>

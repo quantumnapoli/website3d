@@ -77,3 +77,6 @@ Solo frecce tipografiche (↗ uscita verso siti ufficiali, ↘ ancora interna, �
 
 Sequenza verticale 9:16 dedicata (150 fotogrammi 720×1280), pin più corto, tick orizzontali sotto il logo, packshot ridimensionato;
 catalogo con scroll-snap orizzontale nativo (touch), split impilati, menu a tutto schermo come controllo principale, target ≥ 44 px.
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

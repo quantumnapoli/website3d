@@ -79,12 +79,10 @@ em { font-family: var(--f-s); font-style: italic; }
 /* ---------- testata ---------- */
 .top {
   position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--top-h);
-  display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 16px; padding: 0 var(--gut);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 0 var(--gut);
   pointer-events: none; background: #000; border-bottom: 1px solid #1a1816;
 }
 .top > * { pointer-events: auto; }
-.top-lab { font-variation-settings: 'wdth' 70; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.75rem; text-decoration: none; padding: 12px 4px; color: var(--silver-2); }
-.top-lab:hover { color: var(--giallo); }
 .top-logo img { width: 44px; height: 44px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12); }
 .top-now { margin: 0; justify-self: center; font-variation-settings: 'wdth' 70; text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.72rem; color: var(--silver-2); text-shadow: 0 1px 8px #000; }
 .top-sc { color: var(--giallo); }
@@ -402,7 +400,7 @@ em { font-family: var(--f-s); font-style: italic; }
 @media (max-width: 767px) {
   :root { --reel-h: 0px; --top-h: 58px; --lb: 9svh; }
   .reel { display: none; }
-  .top { grid-template-columns: auto auto 1fr auto; gap: 8px; padding: 0 12px; }
+  .top { grid-template-columns: auto 1fr auto; gap: 8px; padding: 0 12px; }
   .scenes-cur { display: none; }
   .top-now { display: none; }
   .cta-shop { padding: 0 10px; font-size: 0.68rem; letter-spacing: 0.1em; }

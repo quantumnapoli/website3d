@@ -78,3 +78,6 @@ Nessuna icona illustrata: frecce tipografiche (↗ ↓ ←), crocette di quota, 
 | Ingresso: camera | `scale 1,09 → 1`, 2 s, `power3.out` | `.hero__media` |
 | Ingresso: tracciato | `clip-path` o `scaleX/Y`, 0,9–1,1 s, `expo.out` / `power3.inOut` | kicker, righello, assi, rail, barra mobile |
 Regola: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (stroke, fill, colore): nessun layout shift (CLS misurato 0–0,001).
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

@@ -3,7 +3,6 @@
 // il server HTTPS presenta un certificato scaduto e non è raggiungibile da questo ambiente.
 
 export const OFFICIAL = 'http://www.italmoka.com/';
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 
 export const PAGES = {
   home: 'http://www.italmoka.com/',

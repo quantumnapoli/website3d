@@ -78,7 +78,7 @@ Dopo aver creato `package.json` **non** lanciare `npm install`: `@lab/kit`, `nex
 - Footer obbligatorio `<footer class="concept-note">` (testo nel tono del sito ma con questo contenuto):
   "Concept dimostrativo indipendente, non affiliato né approvato da <Brand>. Marchi, loghi e fotografie di prodotto
   appartengono ai rispettivi titolari; video e immagini CGI sono generati con intelligenza artificiale a scopo
-  dimostrativo." + link al sito ufficiale + link al portfolio `https://coffee-cinematic-lab.netlify.app`.
+  dimostrativo." + link al sito ufficiale. **Nessun link verso il portfolio**: dal Lab si arriva ai siti, non dai siti al Lab (decisione del committente del 30/11/2026; niente «← Lab» in navigazione, menu o footer).
 - `<meta name="robots" content="noindex, nofollow">` (in Next: `metadata.robots = { index: false, follow: false }`),
   `lang="it"`, `metadata.description`, Open Graph con l'immagine di copertina, un solo `<h1>`.
 - Link fisso discreto per tornare al Lab nella navigazione (stile del sito, visibile anche su mobile).

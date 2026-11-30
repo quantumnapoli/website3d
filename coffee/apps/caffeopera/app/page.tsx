@@ -8,7 +8,7 @@ import Collezione from '@/components/Collezione';
 import Family from '@/components/Family';
 import Visita from '@/components/Visita';
 import Uscita from '@/components/Uscita';
-import { OFFICIAL, LAB } from '@/lib/data';
+import { OFFICIAL } from '@/lib/data';
 
 export default function Page() {
   return (
@@ -34,7 +34,6 @@ export default function Page() {
           </p>
           <nav aria-label="Collegamenti esterni">
             <a href={OFFICIAL} target="_blank" rel="noopener">Sito ufficiale caffeopera.com ↗</a>
-            <a href={LAB}>Coffee Cinematic Experience Lab · portfolio</a>
           </nav>
         </div>
       </footer>

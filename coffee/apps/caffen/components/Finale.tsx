@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { enqueue } from './queue';
 import { gsap, initMotion } from '@lab/kit/motion';
-import { OFFICIAL, SHOP, LAB } from './data';
+import { OFFICIAL, SHOP } from './data';
 
 export default function Finale() {
   const root = useRef<HTMLElement>(null);
@@ -54,7 +54,7 @@ export default function Finale() {
           Contenuti, miscele e contatti provengono dal sito ufficiale <a href={OFFICIAL} target="_blank" rel="noopener">caffen.it</a>.
         </p>
         <p className="mono">
-          <a href={LAB}>Coffee Cinematic Experience Lab · Progetto 01</a> · <a href={OFFICIAL} target="_blank" rel="noopener">Sito ufficiale Caffen ↗</a>
+          <a href={OFFICIAL} target="_blank" rel="noopener">Sito ufficiale Caffen ↗</a>
         </p>
       </footer>
     </section>

@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { gsap, prefersReducedMotion } from '@lab/kit/motion';
 import { defer } from './sched';
-import { LAB, OFFICIAL, POSTS, SHOP } from './data';
+import { OFFICIAL, POSTS, SHOP } from './data';
 
 export default function Landing() {
   const root = useRef<HTMLElement>(null);
@@ -84,7 +84,6 @@ export function Footer() {
       </p>
       <p className="concept-note__links">
         <a href={OFFICIAL} target="_blank" rel="noopener">Sito ufficiale caffeaco.it ↗</a>
-        <a href={LAB}>Coffee Cinematic Experience Lab — portfolio</a>
       </p>
     </footer>
   );

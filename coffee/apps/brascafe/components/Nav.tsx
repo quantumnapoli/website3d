@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
 import { onReveal } from '@lab/kit/preloader';
-import { STAGES, LAB, url } from '@/lib/content';
+import { STAGES, url } from '@/lib/content';
 
 /** sezioni che appartengono a ogni tappa (l'ultima tappa raccoglie il capitolo commerciale) */
 const GROUPS: string[][] = [['pianta'], ['ciliegia'], ['chicco'], ['tostatura'], ['tazzina'], ['brascafe', 'private-label', 'contatti']];
@@ -108,7 +108,6 @@ export default function Nav() {
 
       <div className="bar-actions">
         <a className="btn-shop" href={url('/catalogo/')} target="_blank" rel="noopener">Shop<span className="sr-only"> ufficiale BrasCafè (apre una nuova scheda)</span> <span aria-hidden="true">↗</span></a>
-        <a className="lab-link" href={LAB} rel="noopener"><span aria-hidden="true">←</span> Lab</a>
       </div>
 
       <button ref={menuBtn} className="stage-chip" aria-expanded={open} aria-controls="fullmenu" onClick={() => setOpen((v) => !v)}>
@@ -133,7 +132,6 @@ export default function Nav() {
         <div className="fm-actions">
           <a className="btn btn-solid" href={url('/catalogo/')} target="_blank" rel="noopener">Shop ufficiale ↗</a>
           <a className="btn btn-line" href={url('/contatti/')} target="_blank" rel="noopener">Contatti ↗</a>
-          <a className="fm-lab" href={LAB} rel="noopener">← Torna al Coffee Cinematic Lab</a>
         </div>
       </div>
     </header>

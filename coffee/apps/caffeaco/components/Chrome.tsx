@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, ScrollTrigger, scrollToTarget } from '@lab/kit/motion';
 import { defer } from './sched';
-import { LAB, SHOP, WAYPOINTS } from './data';
+import { SHOP, WAYPOINTS } from './data';
 
 /** Plancia fissa: logo, ritorno al Lab, CTA shop e "linea di rotta" con le tappe (verticale a destra / orizzontale su mobile). */
 export default function Chrome() {
@@ -64,9 +64,6 @@ export default function Chrome() {
           </span>
         </a>
         <div className="bridge__actions">
-          <a className="bridge__lab" href={LAB}>
-            <span aria-hidden="true">←</span> <span className="bridge__lab-l">Coffee</span> Lab
-          </a>
           <a className="btn btn--signal" href={SHOP} target="_blank" rel="noopener">
             Shop<span className="bridge__long"> ufficiale</span> <span aria-hidden="true">↗</span>
           </a>

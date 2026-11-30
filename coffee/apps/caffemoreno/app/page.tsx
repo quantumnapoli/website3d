@@ -3,7 +3,7 @@ import Nav from '@/components/Nav';
 import Catalog from '@/components/Catalog';
 import CulturaStage from '@/components/CulturaStage';
 import Director from '@/components/Director';
-import { CATALOG_PDF, LAB, OFFICIAL, SHOP, TIMELINE } from '@/lib/data';
+import { CATALOG_PDF, OFFICIAL, SHOP, TIMELINE } from '@/lib/data';
 
 const ch = (w: string) => w.split('').map((c, i) => <span className="ch" key={i}>{c}</span>);
 
@@ -268,7 +268,6 @@ export default function Page() {
                 <a href={OFFICIAL} target="_blank" rel="noopener">Sito ufficiale caffemoreno.it ↗</a>
                 <a href={SHOP} target="_blank" rel="noopener">Shop ufficiale ↗</a>
                 <a href="https://www.instagram.com/caffemoreno/" target="_blank" rel="noopener">Instagram ↗</a>
-                <a href={LAB}>Coffee Cinematic Experience Lab</a>
               </nav>
             </div>
           </footer>

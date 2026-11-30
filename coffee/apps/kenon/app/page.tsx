@@ -41,7 +41,6 @@ export default function Page() {
         </a>
         <div className="mast__mid">The Time Machine · concept non ufficiale</div>
         <div className="mast__right">
-          <a className="mast__lab" href={LINKS.lab}>← Lab</a>
           <a className="btn btn--line" href={LINKS.partner} {...ext}>Diventa partner <span className="arr">↗</span></a>
         </div>
       </header>
@@ -347,7 +346,6 @@ export default function Page() {
               <a href={OFFICIAL} {...ext}>Sito ufficiale kenon.it ↗</a>
               <a href={LINKS.azienda} {...ext}>Storia ↗</a>
               <a href={LINKS.instagram} {...ext}>Instagram ↗</a>
-              <a href={LINKS.lab}>Coffee Cinematic Experience Lab</a>
             </div>
             <p style={{ marginTop: 20 }}>Progetto 03 · KENON — The Time Machine.</p>
           </div>

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
 import { onReveal } from '@lab/kit/preloader';
-import { SECTIONS, SHOP, LAB } from './data';
+import { SECTIONS, SHOP } from './data';
 import { enqueue } from './queue';
 
 /** Radice client: motore di movimento, indice verticale (desktop) e indice compatto (mobile). */
@@ -85,7 +85,7 @@ export default function Experience({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      const mob = gsap.utils.toArray<HTMLElement>('.mob, .lablink');
+      const mob = gsap.utils.toArray<HTMLElement>('.mob');
       const rail = gsap.utils.toArray<HTMLElement>('.rail');
       const items = gsap.utils.toArray<HTMLElement>('.rail__nav li');
       const tracks = gsap.utils.toArray<HTMLElement>('.rail__track');
@@ -151,11 +151,8 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         </nav>
         <div className="rail__foot">
           <a className="btn btn--solid" href={SHOP} target="_blank" rel="noopener">Shop online ↗</a>
-          <a className="rail__lab" href={LAB}>← Coffee Cinematic Lab</a>
         </div>
       </header>
-
-      <a className="lablink" href={LAB} aria-label="Torna al Coffee Cinematic Lab">← Lab</a>
 
       <div className="mob" ref={mobRef}>
         <button className="mob__toggle" aria-expanded={open} aria-controls="mob-index" onClick={() => setOpen((v) => !v)}>
@@ -178,7 +175,6 @@ export default function Experience({ children }: { children: React.ReactNode }) 
         </ol>
         <div className="mobidx__foot">
           <a className="btn btn--solid" href={SHOP} target="_blank" rel="noopener">Shop online ↗</a>
-          <a className="btn" href={LAB}>← Coffee Cinematic Lab</a>
         </div>
       </div>
 

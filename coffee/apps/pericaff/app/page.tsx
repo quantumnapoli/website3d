@@ -3,7 +3,7 @@ import Hero from '@/components/Hero';
 import Reel from '@/components/Reel';
 import Direction from '@/components/Direction';
 import Flashback from '@/components/Flashback';
-import { BLENDS, ORIGINS, SINGLE, GROUND, GIFTS, OFFICIAL, SHOP, CONTACTS, ABOUT, LAB } from '@/data/content';
+import { BLENDS, ORIGINS, SINGLE, GROUND, GIFTS, OFFICIAL, SHOP, CONTACTS, ABOUT } from '@/data/content';
 
 function Ciak({ sc, take, title }: { sc: number; take: number; title: string }) {
   return (
@@ -368,7 +368,6 @@ export default function Page() {
         </p>
         <p className="cn-links">
           <a href={OFFICIAL} target="_blank" rel="noopener">Sito ufficiale pericaff.com</a>
-          <a href={LAB} target="_blank" rel="noopener">Coffee Cinematic Experience Lab</a>
         </p>
       </footer>
     </>

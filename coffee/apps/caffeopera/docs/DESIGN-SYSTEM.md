@@ -79,3 +79,6 @@ sul fotogramma della scultura, sala III impilata con luci accese, tutto il testo
 | Ingresso hero | stage 0,86 → 1 in 0,95 s `expo.inOut`; velo faretto 1,9 s `power1.inOut`; parole titolo 1,05 s `power4.out` stagger 0,09; didascalia a parete clip-path 1 s `power2.inOut`; header 0,9 s `power3.out` |
 | Fili dell'opera | 1 px `--ink` 50 %, solo desktop; l'opera scende di 38 px in 1,3 s `power3.out` |
 Vincolo: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (fill-opacity via `--pre`); mai width/height/top/left.
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

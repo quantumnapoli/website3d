@@ -82,3 +82,6 @@ ogni collo; rotta orizzontale con target 44×44 px; header compatto ("← Lab", 
 | Regola CLS | solo `transform`, `opacity`, `clip-path`, colore, `stroke-dashoffset`, `offset-distance`; i testi che cambiano stanno in riquadri a larghezza fissa | |
 | Regola LCP | il testo SVG del timbro conta come candidato LCP: parte da scala 1,3 e misura ≤ 118 px, così resta più piccolo del paragrafo della hero | `Hero.tsx`, `.hero__stamp` |
 | Reduced motion | nessuna animazione: dissolvenza 0,4 s del loading, hero senza stati iniziali, timbro e rotta già visibili | |
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

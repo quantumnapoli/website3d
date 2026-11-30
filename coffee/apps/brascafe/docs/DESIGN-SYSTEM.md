@@ -79,3 +79,6 @@ pin più corti (hero +380%, stabilimento +170%).
 | Ingresso hero | camera 1,12→1 in 2,4 s `power2.out`; lettere `power3.out` 1,05 s stagger 0,034; kicker/note `power2.inOut` 0,8–0,9 s; lede `power2.out` 0,9 s |
 | Ingresso barra | filo del sentiero `--draw` 0→1 (scaleX) 1,3 s `power2.inOut`; tappe `back.out(1.8)` stagger 0,2 |
 | Reduced motion / `#ancora` | solo dissolvenza (0,4 / 0,2 s) e pianta statica |
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

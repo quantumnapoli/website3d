@@ -6,7 +6,7 @@ import { Motion } from '@/components/Motion';
 import { Finale } from '@/components/Finale';
 import { Rituale } from '@/components/Rituale';
 import {
-  ACCESSORI, BLENDS, CHI_SIAMO, CONDIZIONI, CONTATTI, FACEBOOK, GRINDS, INSTAGRAM, LAB, OFFICIAL, SHOP, TRIO, product,
+  ACCESSORI, BLENDS, CHI_SIAMO, CONDIZIONI, CONTATTI, FACEBOOK, GRINDS, INSTAGRAM, OFFICIAL, SHOP, TRIO, product,
 } from '@/lib/content';
 
 const ext = { target: '_blank', rel: 'noopener' } as const;
@@ -213,7 +213,6 @@ export default function Page() {
           </p>
           <p className="cn-links">
             <a href={OFFICIAL} {...ext}>Sito ufficiale mokaextra.it ↗</a>
-            <a href={LAB} {...ext}>Coffee Cinematic Experience Lab ↗</a>
           </p>
         </div>
       </footer>

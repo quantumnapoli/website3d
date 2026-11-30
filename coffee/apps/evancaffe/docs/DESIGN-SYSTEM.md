@@ -79,3 +79,6 @@ Skip-link al catalogo; `aria-current` sulla spia attiva; ancore con `scrollToTar
 - Anatomia con etichette ridotte al numero; Formati diventa griglia 2 colonne con ingresso a scatti (niente pin);
   catalogo a 1 colonna con filtri scorrevoli orizzontalmente (sticky).
 - `prefers-reduced-motion`: niente pin, sequenza ferma sul fotogramma finale, tutte le didascalie leggibili.
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

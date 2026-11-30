@@ -9,7 +9,6 @@ export const CHI_SIAMO = 'https://mokaextra.it/chi-siamo';
 export const EXPERIENCE = 'https://mokaextra.it/coffee-experience';
 export const INSTAGRAM = 'https://www.instagram.com/moka_extra/';
 export const FACEBOOK = 'https://www.facebook.com/Caffe%CC%80-Moka-Extra-105265138090825';
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 
 export const product = (slug: string) => `https://mokaextra.it/shop/product/${slug}`;
 

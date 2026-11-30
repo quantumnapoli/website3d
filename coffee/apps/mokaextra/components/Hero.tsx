@@ -120,7 +120,7 @@ export function Hero() {
       const band = el.querySelector<HTMLElement>('.hero-sheen i');
       const mono = q('.nav-mono img');
       const thread = q('.nav-mono-thread path');
-      const navBits = q('.nav-lab, .nav-links a, .nav-shop, .nav-menu');
+      const navBits = q('.nav-links a, .nav-shop, .nav-menu');
       intro?.classList.add('hero-emerge');
       gsap.set(media, { scale: 1.13, transformOrigin: '50% 58%' });
       gsap.set(title, { '--m': 0, y: 22 });

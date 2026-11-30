@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap, initMotion, prefersReducedMotion, scrollToTarget } from '@lab/kit/motion';
 import { onReveal } from '@lab/kit/preloader';
-import { CONTACT, LAB, OFFICIAL } from '@/content/data';
+import { CONTACT, OFFICIAL } from '@/content/data';
 
 const CHAPTERS = [
   { id: 'brace', n: '01', t: 'La scintilla' },
@@ -55,12 +55,12 @@ export default function Nav() {
     const el = header.current!;
     let off = () => {};
     const ctx = gsap.context(() => {
-      gsap.set('.nav__mark, .nav__lab, .nav__official', { opacity: 0, y: -14 });
+      gsap.set('.nav__mark, .nav__official', { opacity: 0, y: -14 });
       gsap.set('.nav__fire', { opacity: 0, scale: 0.5 });
       gsap.set('.nav__halo', { opacity: 0, scale: 0.3 });
       gsap.set('.nav__fire .flame', { color: '#5a4636' });
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
-      tl.to('.nav__mark, .nav__lab, .nav__official', { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 0.5)
+      tl.to('.nav__mark, .nav__official', { opacity: 1, y: 0, duration: 1, stagger: 0.1 }, 0.5)
         .to('.nav__fire', { opacity: 1, scale: 1, duration: 0.9, ease: 'back.out(1.8)' }, 0.95)
         .to('.nav__fire .flame', { color: '#ffcf8f', duration: 0.5, ease: 'power2.in' }, 1.0)
         .to('.nav__fire .flame', { color: '#f2b66b', duration: 0.9, ease: 'power2.out', clearProps: 'color' }, 1.5)
@@ -114,9 +114,6 @@ export default function Nav() {
           <span className="nav__sub">Napoli · tostato a legna</span>
         </a>
         <div className="nav__right">
-          <a className="nav__lab" href={LAB}>
-            <span aria-hidden="true">←</span> Lab
-          </a>
           <a className="nav__official" href={OFFICIAL} target="_blank" rel="noopener">
             italmoka.com <span aria-hidden="true">↗</span>
           </a>
@@ -155,9 +152,6 @@ export default function Nav() {
               <a href={OFFICIAL} target="_blank" rel="noopener">
                 Sito ufficiale italmoka.com ↗
               </a>
-            </p>
-            <p>
-              <a href={LAB}>← Coffee Cinematic Lab</a>
             </p>
           </div>
         </nav>

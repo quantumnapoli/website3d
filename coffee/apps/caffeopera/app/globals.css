@@ -146,8 +146,6 @@ button { font: inherit; color: inherit; }
 .header .brand span { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
 .header .title { font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--ink-2); }
 .header .actions { justify-self: end; display: flex; align-items: center; gap: 18px; }
-.header .lab { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; color: var(--ink-2); min-height: 44px; display: inline-flex; align-items: center; }
-.header .lab:hover { color: var(--bronze-ink); }
 .header .btn { min-height: 40px; padding: 0 18px; }
 
 /* ——— Pianta della galleria ——— */

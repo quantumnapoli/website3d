@@ -31,7 +31,6 @@ export default function Page() {
         <div className="cn-links">
           <a href="https://www.evancaffe.it/" target="_blank" rel="noopener">Sito ufficiale · evancaffe.it ↗</a>
           <a href="https://www.evancaffe.it/contatti.asp" target="_blank" rel="noopener">Contatti ufficiali ↗</a>
-          <a href="https://coffee-cinematic-lab.netlify.app" target="_blank" rel="noopener">Coffee Cinematic Experience Lab ↗</a>
         </div>
         <p className="legal">Progetto 06 · The Coffee Machine · Nespresso®, Lavazza®, A Modo Mio®, Espresso Point®, Nescafé® Dolce Gusto® sono marchi dei rispettivi titolari, citati solo per indicare la compatibilità.</p>
       </footer>

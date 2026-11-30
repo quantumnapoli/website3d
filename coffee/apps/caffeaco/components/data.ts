@@ -3,7 +3,6 @@
 
 export const OFFICIAL = 'https://www.caffeaco.it';
 export const SHOP = `${OFFICIAL}/category/all-products`;
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 export const product = (slug: string) => `${OFFICIAL}/product-page/${encodeURIComponent(slug)}`;
 
 export const WAYPOINTS = [

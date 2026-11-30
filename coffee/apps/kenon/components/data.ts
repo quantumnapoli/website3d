@@ -12,7 +12,6 @@ export const LINKS = {
   fotovoltaico: 'https://www.kenon.it/arzano-sul-tetto-dello-stabilimento-kenon-un-impianto-fotovoltaico-da-165mila-kwh-allanno/',
   intervista: 'https://www.kenon.it/il-caffe-e-una-pietanza-la-filosofia-di-guglielmo-wurzburger-in-ogni-tazzina-di-kenon-caffe/',
   instagram: 'https://www.instagram.com/caffe_kenon/',
-  lab: 'https://coffee-cinematic-lab.netlify.app',
 };
 export const CONTACT = { email: 'info@kenon.it', phone: '+39 081 731 3965', tel: '+390817313965' };
 

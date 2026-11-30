@@ -1,7 +1,6 @@
 // Contenuti verificati — ogni voce ha la fonte in docs/RESEARCH.md
 export const OFFICIAL = 'https://caffemoreno.it/';
 export const SHOP = 'https://caffemorenoshop.it/';
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 export const CATALOG_PDF = 'https://caffemoreno.it/wp-content/uploads/2025/10/Catalogo-Caffe-Moreno.pdf';
 
 export type Line = 'bar' | 'premium' | 'casa' | 'monodose' | 'vending';

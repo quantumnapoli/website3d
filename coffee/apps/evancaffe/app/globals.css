@@ -169,8 +169,6 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; line-height: 1; }
 @keyframes blink { 50% { opacity: .15; } }
 .panel-actions { display: flex; align-items: center; gap: 8px; }
 .panel-actions .btn { min-height: 38px; padding: 0 14px; font-size: 11px; }
-.lab-link { font-family: var(--f-data); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--steel-300); text-decoration: none; padding: 10px 8px; }
-.lab-link:hover { color: var(--gold-hi); }
 
 .dock { display: none; }
 

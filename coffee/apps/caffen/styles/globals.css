@@ -140,20 +140,13 @@ em { font-style: italic; }
 .rail__nav li.is-active .rail__l { font-weight: 600; }
 .rail__nav li.is-active .rail__n { color: var(--gold-text); }
 .rail__foot { display: grid; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid var(--line-2); }
-.rail__lab { font-family: var(--f-m); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); text-decoration: none; padding: 0.6rem 0; }
-.rail__lab:hover { color: var(--ink); text-decoration: underline; }
-.lablink, .mob, .mobidx { display: none; }
+.mob, .mobidx { display: none; }
 
 main { margin-left: var(--rail); position: relative; }
 
 @media (max-width: 1023px) {
   :root { --rail: 0px; }
   .rail { display: none; }
-  .lablink {
-    display: inline-flex; align-items: center; position: fixed; z-index: 45; top: 0.75rem; left: 0.75rem; min-height: 44px; padding: 0 0.9rem;
-    font-family: var(--f-m); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
-    background: var(--bg); color: var(--ink); border: 1px solid var(--line-2);
-  }
   .mob {
     display: grid; grid-template-columns: 1fr auto; position: fixed; z-index: 50; left: 0.75rem; right: 0.75rem; bottom: calc(84px + env(safe-area-inset-bottom)); /* zona badge Netlify (210×72 in basso a destra) libera */
     box-shadow: 0 10px 30px -12px rgba(27, 26, 24, 0.5);

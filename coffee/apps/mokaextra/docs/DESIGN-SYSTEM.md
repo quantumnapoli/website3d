@@ -94,3 +94,6 @@ Extra Blend). Nessuna icon-font.
 | Camera | `scale 1.13 → 1`, `expo.out` 2,4 s | ingresso hero |
 | Titolo | maschera `linear-gradient(100deg)` 0 → 150 %, `power2.inOut` 2,0 s, sfalsata 0,35 s | ingresso hero |
 | Regola | solo `transform`, `opacity`, `clip-path`, tratto SVG e maschera (pittura); mai width/height/top/left/font-size | CLS |
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

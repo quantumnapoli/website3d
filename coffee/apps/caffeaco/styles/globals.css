@@ -102,8 +102,6 @@ button { font: inherit; color: inherit; }
 .bridge__name b { font-weight: 600; font-stretch: 115%; letter-spacing: 0.01em; }
 .bridge__name i { font-style: normal; font-family: var(--f-code); font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fog); }
 .bridge__actions { display: flex; align-items: center; gap: 10px; }
-.bridge__lab { gap: 0.4em; font-family: var(--f-code); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 10px; color: var(--mist); }
-.bridge__lab:hover { color: var(--amber); }
 .bridge .btn { min-height: 40px; padding: 0.55em 1em; }
 
 .route { position: fixed; z-index: 39; font-family: var(--f-code); }
@@ -142,10 +140,9 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 560px) {
   :root { --header-h: 56px; }
-  .bridge__name i, .bridge__lab-l, .bridge__long { display: none; }
+  .bridge__name i, .bridge__long { display: none; }
   .bridge__name b { font-size: 0.9rem; }
   .bridge__brand img { width: 38px; height: 38px; }
-  .bridge__lab { padding: 0 6px; font-size: 0.64rem; }
   .bridge .btn { font-size: 0.66rem; padding: 0.5em 0.8em; letter-spacing: 0.05em; }
 }
 

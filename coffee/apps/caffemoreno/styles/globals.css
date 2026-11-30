@@ -81,8 +81,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .pill__logo { flex: none; display: grid; place-items: center; height: 46px; padding: 0 14px 0 16px; border-radius: 999px; }
 .pill__logo img { width: 92px; height: auto; }
-.pill__lab { flex: none; display: grid; place-items: center; min-width: 46px; height: 46px; padding: 0 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; text-decoration: none; border: 1px solid var(--line); color: var(--muted); }
-.pill__lab:hover { color: var(--paper); border-color: var(--paper); }
 .pill__ticker { position: relative; flex: 1 1 auto; min-width: 0; height: 46px; overflow: hidden; border-radius: 999px; display: flex; align-items: center; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
 .pill__track { display: flex; flex: none; white-space: nowrap; will-change: transform; }
 .pill__track span { font-family: var(--f-display); font-size: 1.02rem; letter-spacing: 0.04em; text-transform: uppercase; padding-right: 2.4em; color: var(--paper); }

@@ -85,3 +85,6 @@ verticale, tutto il testo visibile.
 | Ingresso hero | push-in `power2.out` 1,9 s; titolo `power3.out` 0,9 s, stagger 0,85 s `from: center`; tendina logo `power3.inOut` 0,95 s; sottotitolo `inset(0 50% 0 50%)` → 0 | `onReveal` |
 | Elastico | `elastic.out(1, .55)` solo per le lancette del quadrante che «parte» | come nel Metodo |
 | Regola | solo `transform`, `opacity`, `clip-path`, mask, `filter` (ingresso) e colore; mai width/height/top/left/letter-spacing | CLS |
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

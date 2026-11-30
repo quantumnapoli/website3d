@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { scrollToTarget, initMotion, gsap, prefersReducedMotion } from '@lab/kit/motion';
-import { LAB, SHOP } from '@/lib/content';
+import { SHOP } from '@/lib/content';
 
 const LEFT = [
   { id: 'atelier', label: 'Atelier' },
@@ -81,9 +81,6 @@ export function Nav() {
       <a className="skip" href="#atelier">Salta al contenuto</a>
       <header ref={head} className="nav" data-nav>
         <div className="nav-side nav-left">
-          <a className="nav-lab" href={LAB} target="_blank" rel="noopener">
-            <span aria-hidden="true">←</span> Coffee Lab
-          </a>
           <nav aria-label="Sezioni" className="nav-links">
             {LEFT.map((l) => (
               <a key={l.id} href={`#${l.id}`} onClick={go(l.id)}>{l.label}</a>
@@ -127,7 +124,6 @@ export function Nav() {
         </ol>
         <div className="curtain-foot curtain-item">
           <a href={SHOP} target="_blank" rel="noopener" className="btn btn-gold">Prodotti sul sito ufficiale ↗</a>
-          <a href={LAB} target="_blank" rel="noopener" className="curtain-lab">← Torna al Coffee Cinematic Lab</a>
         </div>
         <svg className="curtain-hem" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 0 H1200 V22 C1100 58 1000 58 900 30 C800 2 700 2 600 30 C500 58 400 58 300 30 C200 2 100 2 0 30 Z" />

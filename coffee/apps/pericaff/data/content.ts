@@ -3,7 +3,6 @@
 // Fonti puntuali in docs/RESEARCH.md. Nessun prezzo riportato: prezzi e disponibilità sono sullo shop ufficiale.
 
 export const OFFICIAL = 'https://pericaff.com/';
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 export const SHOP = 'https://pericaff.com/shop/';
 export const CONTACTS = 'https://pericaff.com/contatti/';
 export const ABOUT = 'https://pericaff.com/chi-siamo/';

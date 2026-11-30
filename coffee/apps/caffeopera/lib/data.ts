@@ -3,7 +3,6 @@
 
 export const OFFICIAL = 'https://www.caffeopera.com/';
 export const SHOP = 'https://www.caffeopera.com/shop';
-export const LAB = 'https://coffee-cinematic-lab.netlify.app';
 export const WHATSAPP = 'https://wa.me/393762812707';
 export const pp = (slug: string) => `https://www.caffeopera.com/product-page/${slug}`;
 export const cat = (path: string) => `https://www.caffeopera.com/${path}`;

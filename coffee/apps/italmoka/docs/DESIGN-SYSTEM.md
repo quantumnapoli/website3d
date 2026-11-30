@@ -79,3 +79,6 @@ torcia guidata dallo scroll; tostatura con fascia ridotta; tab delle miscele com
 | Assestamento | `.hero__stage` `scale` 1,14→1, 2,2 s `power3.out` | ingresso |
 | Menu-fiamma | `back.out(1,8)`, colore `#5a4636`→`--fiamma`→`--oro`, alone `.nav__halo` | ingresso |
 Regola: solo `transform`, `opacity`, colore/text-shadow; mai layout (CLS).
+
+
+> **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.

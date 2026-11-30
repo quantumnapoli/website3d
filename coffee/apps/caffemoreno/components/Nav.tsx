@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { initMotion, gsap, ScrollTrigger, scrollToTarget, prefersReducedMotion } from '@lab/kit/motion';
 import { onReveal } from '@lab/kit/preloader';
-import { LAB, OFFICIAL, SHOP } from '@/lib/data';
+import { OFFICIAL, SHOP } from '@/lib/data';
 
 const LINKS = [
   ['#top', 'Napoli Energy'],
@@ -136,7 +136,6 @@ export default function Nav() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-moreno.webp" width={640} height={236} alt="" />
         </a>
-        <a className="pill__lab" href={LAB} aria-label="Torna al Coffee Cinematic Experience Lab">← Lab</a>
         <div className="pill__ticker" aria-hidden="true">
           <div className="pill__track" ref={track}>
             {[0, 1].map((k) => (
@@ -166,7 +165,6 @@ export default function Nav() {
         <div className="menu__ext">
           <a className="btn btn--ink" href={SHOP} target="_blank" rel="noopener">Shop ufficiale <span className="arrow">↗</span></a>
           <a className="btn" href={OFFICIAL} target="_blank" rel="noopener">caffemoreno.it <span className="arrow">↗</span></a>
-          <a className="btn" href={LAB}>← Coffee Cinematic Lab</a>
         </div>
       </div>
     </>

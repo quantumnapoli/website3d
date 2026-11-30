@@ -121,11 +121,11 @@ em { font-style: italic; }
 .nav__word { font-family: var(--f-d); font-size: 21px; letter-spacing: 0.34em; text-transform: uppercase; }
 .nav__sub { font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--cenere); }
 .nav__right { display: flex; align-items: center; gap: clamp(10px, 2vw, 26px); }
-.nav__lab, .nav__official {
+.nav__official {
   font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; text-decoration: none; color: var(--cenere);
   min-height: 44px; display: inline-flex; align-items: center; transition: color 0.4s;
 }
-.nav__lab:hover, .nav__official:hover { color: var(--fiamma); }
+.nav__official:hover { color: var(--fiamma); }
 .nav__fire {
   width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(255, 138, 61, 0.45); background: rgba(7, 5, 4, 0.5);
   display: grid; place-items: center; cursor: pointer; color: var(--oro); transition: border-color 0.5s, color 0.5s;
