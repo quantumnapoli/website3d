@@ -227,6 +227,23 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "josephcapriati",
+      "name": "Joseph Capriati",
+      "sector": "music",
+      "official": "https://instagram.com/josephcapriati",
+      "netlify": "",
+      "siteId": "",
+      "url": "",
+      "status": "draft",
+      "category": "DJ & Producer · Napoli",
+      "concept": "Dal volto in frantumi al palco — ricostruzione fluida del sito originale",
+      "colors": {
+        "bg": "#080808",
+        "fg": "#f5f5f5",
+        "accent": "#dc2626"
+      }
     }
   ]
 }
