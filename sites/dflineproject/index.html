@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D.F. LineProject — La Linea</title>
+  <meta name="description" content="D.F. LineProject, motorbike and car design a Pontecagnano Faiano: scarichi su misura in inox saldati TIG, wrap e PPF 3M, grafiche progettate a mano.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#00003d">
+  <meta property="og:title" content="D.F. LineProject — La Linea">
+  <meta property="og:description" content="Motorbike and car design. Una linea d'acciaio, saldata a mano.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23101c64'/><path d='M10 40 C24 40 30 22 54 22' stroke='%237fb2ff' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,700&family=Barlow:wght@500;600;700&family=Ubuntu:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <img src="media/brand/logo-lettering.webp" alt="" width="758" height="171" class="loader__logo">
+      <div class="loader__bar"><i></i></div>
+      <span class="loader__label">Accensione arco</span>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="D.F. LineProject, torna all'inizio">
+      <img src="media/brand/logo-lettering.webp" alt="D.F. LineProject" width="758" height="171">
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#linea">La linea</a>
+      <a href="#auto">Auto</a>
+      <a href="#moto">Moto</a>
+      <a href="#mondi">Rent &amp; Art</a>
+      <a href="#contatti">Contatti</a>
+    </nav>
+    <a class="btn btn--wa nav__cta magnetic" href="https://api.whatsapp.com/send?phone=393393454777&amp;text=Ciao%20D.F.%20LineProject%2C%20vorrei%20informazioni" target="_blank" rel="noopener">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
+      <span>Richiedi info</span>
+    </a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO — il video della saldatura scorre con lo scroll, poi l'inquadratura si chiude in una linea -->
+    <section class="hero" id="hero" aria-label="Introduzione">
+      <div class="hero__pin">
+        <div class="hero__frame">
+          <video class="bg-video scrub-video" data-src="media/hero.mp4" data-src-mobile="media/hero-mobile.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <div class="hero__shade" aria-hidden="true"></div>
+        </div>
+        <div class="hero__copy">
+          <p class="kicker hero__kicker"><span class="dot" aria-hidden="true"></span>Pontecagnano Faiano · Salerno</p>
+          <h1 class="hero__title">
+            <span class="sr-only">D.F. LineProject — </span>
+            <span class="hero__line"><span>Motorbike</span></span>
+            <span class="hero__line hero__line--outline"><span>and car</span></span>
+            <span class="hero__line"><span>design</span></span>
+          </h1>
+          <p class="hero__lead">Personalizzazione estetica auto e moto. Ogni progetto è un connubio di estetica e prestazioni.</p>
+        </div>
+        <div class="hero__scroll" aria-hidden="true"><span>Scorri</span><i></i></div>
+        <div class="hero__seam" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 2. LA LINEA — scena Three.js: il tubo si disegna, si piega, diventa chiocciola -->
+    <section class="linea" id="linea" aria-label="La linea: come nasce uno scarico">
+      <div class="linea__pin">
+        <div class="linea__head">
+          <p class="kicker">La linea</p>
+          <h2 class="linea__title" data-shuffle>Saldata a mano</h2>
+        </div>
+        <ol class="linea__steps">
+          <li class="step" data-step="0">
+            <span class="step__n">01</span>
+            <h3>Acciaio inox di prima scelta</h3>
+            <p>Ogni scarico viene progettato nel dettaglio, non improvvisato, per garantire corretto funzionamento e durata nel tempo.</p>
+          </li>
+          <li class="step" data-step="1">
+            <span class="step__n">02</span>
+            <h3>Saldatura TIG certificata</h3>
+            <p>La realizzazione avviene in acciaio inox, saldato da saldatori TIG certificati.</p>
+          </li>
+          <li class="step" data-step="2">
+            <span class="step__n">03</span>
+            <h3>Fluidodinamica dei gas</h3>
+            <p>Grande attenzione alla fluidodinamica dei gas, per evitare vibrazioni e risonanze indesiderate.</p>
+          </li>
+          <li class="step" data-step="3">
+            <span class="step__n">04</span>
+            <h3>La chiocciola D.F.Lineproject</h3>
+            <p>Decat diretto, decat con chiocciola o decat con valvola, in base all'utilizzo desiderato.</p>
+          </li>
+          <li class="step" data-step="4">
+            <span class="step__n">05</span>
+            <h3>Il sound, costruito</h3>
+            <p>Il sound viene studiato e costruito, non lasciato al caso, per ottenere esattamente la tonalità desiderata.</p>
+          </li>
+        </ol>
+        <div class="linea__meter" aria-hidden="true">
+          <span class="linea__meter-label">Lunghezza saldata</span>
+          <span class="linea__meter-bar"><i></i></span>
+        </div>
+        <img class="linea__fallback" src="media/official/scarico-auto.webp" alt="Impianto di scarico in acciaio inox sotto un'auto sul ponte" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+    <!-- 3. FILOSOFIA — paragrafo che si accende + torcia che illumina il laboratorio -->
+    <section class="filosofia" id="filosofia" aria-label="La nostra filosofia">
+      <div class="filosofia__torch" data-torch>
+        <img src="media/official/saldatura.webp" alt="Saldatura TIG nel laboratorio D.F. LineProject" loading="lazy" decoding="async" width="1200" height="800">
+        <div class="filosofia__torch-mask" aria-hidden="true"></div>
+      </div>
+      <div class="filosofia__inner">
+        <p class="kicker">La nostra filosofia</p>
+        <p class="highlight" data-highlight>La D.F.Lineproject nasce con lo scopo di offrire un servizio professionale di personalizzazione estetica auto e moto, ciò che in tanti fanno ad un livello amatoriale o approssimativo, ma realizzato ad un livello mai visto prima.</p>
+        <ul class="certs" aria-label="Formazione">
+          <li class="cert" data-depth="1"><span class="cert__k">3M</span><span class="cert__v">Corso Wrap ufficiale</span></li>
+          <li class="cert" data-depth="2"><span class="cert__k">TIG</span><span class="cert__v">Patentino da saldatore</span></li>
+          <li class="cert" data-depth="3"><span class="cert__k">Mecc</span><span class="cert__v">Diploma Meccatronica</span></li>
+          <li class="cert" data-depth="1.5"><span class="cert__k">Mkt</span><span class="cert__v">Laurea in economia/marketing</span></li>
+        </ul>
+        <blockquote class="motto">
+          <p data-split="words">La perfezione non esiste ma noi non smettiamo mai di alzare il livello.</p>
+        </blockquote>
+      </div>
+      <div class="filosofia__plates" aria-hidden="true">
+        <figure class="plate plate--a" data-layer="0.6"><img src="media/official/wrap.webp" alt="" loading="lazy" decoding="async"></figure>
+        <figure class="plate plate--b" data-layer="1.2"><img src="media/official/vetri.webp" alt="" loading="lazy" decoding="async"></figure>
+        <figure class="plate plate--c" data-layer="1.9"><img src="media/official/manutenzione.webp" alt="" loading="lazy" decoding="async"></figure>
+      </div>
+    </section>
+
+    <!-- 4. AUTO -->
+    <section class="world world--auto" id="auto" aria-label="Servizi auto">
+      <div class="world__stage">
+      <div class="world__pin">
+        <div class="world__media">
+          <video class="bg-video scrub-video" data-src="media/auto.mp4" data-src-mobile="media/auto-mobile.mp4" poster="media/auto-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="world__shade" aria-hidden="true"></div>
+        </div>
+        <div class="world__title" aria-hidden="true"><span>Auto</span></div>
+        <div class="world__intro">
+          <p class="kicker">Servizi auto</p>
+          <h2 data-split="words">Un'auto stravolta esteticamente, aggressiva e perfettamente bilanciata.</h2>
+        </div>
+      </div>
+      </div>
+      <div class="services" data-services>
+        <ul class="services__list">
+          <li class="svc" data-img="media/official/scarico-auto.webp">
+            <span class="svc__n">A1</span><h3>Modifiche scarichi</h3>
+            <p>Downpipe su misura diretti, 100 celle o 200 celle, abbinati a mappatura dedicata.</p>
+          </li>
+          <li class="svc" data-img="media/official/aspirazione.webp">
+            <span class="svc__n">A2</span><h3>Progettazione aspirazione</h3>
+            <p>Aspirazioni dirette sportive su misura, studiate per migliorare prestazioni ed estetica del vano motore.</p>
+          </li>
+          <li class="svc" data-img="media/official/assetto.webp">
+            <span class="svc__n">A3</span><h3>Assetto · Cerchi · Distanziali</h3>
+            <p>Il cerchio è l'elemento che trasforma radicalmente l'estetica di un veicolo.</p>
+          </li>
+          <li class="svc" data-img="media/official/luci-ambiente.webp">
+            <span class="svc__n">A4</span><h3>Luci ambiente</h3>
+            <p>Installazioni su cruscotto, pannelli e cielo stellato, progettate minuziosamente su misura.</p>
+          </li>
+          <li class="svc" data-img="media/official/wrap.webp">
+            <span class="svc__n">A5</span><h3>Wrap · PPF</h3>
+            <p>Pellicole protettive o colorate, applicate da installatori certificati 3M.</p>
+          </li>
+          <li class="svc" data-img="media/official/auto.webp">
+            <span class="svc__n">A6</span><h3>Grafica</h3>
+            <p>Ogni grafica viene progettata a mano, studiata esclusivamente per quell'auto e per il suo proprietario.</p>
+          </li>
+          <li class="svc" data-img="media/official/vetri.webp">
+            <span class="svc__n">A7</span><h3>Vetri oscurati</h3>
+            <p>Privacy, comfort e sicurezza. Applicazione eseguita da installatori ufficiali 3M.</p>
+          </li>
+          <li class="svc" data-img="media/official/manutenzione.webp">
+            <span class="svc__n">A8</span><h3>Manutenzione ordinaria</h3>
+            <p>Pastiglie, diagnostica, tagliandi, detailing e molto altro, con la stessa cura maniacale.</p>
+          </li>
+        </ul>
+        <figure class="services__preview" aria-hidden="true"><img src="media/official/scarico-auto.webp" alt="" decoding="async" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <!-- 5. MOTO -->
+    <section class="world world--moto" id="moto" aria-label="Servizi moto">
+      <div class="world__stage">
+      <div class="world__pin">
+        <div class="world__media">
+          <video class="bg-video scrub-video" data-src="media/moto.mp4" data-src-mobile="media/moto-mobile.mp4" poster="media/moto-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="world__shade" aria-hidden="true"></div>
+        </div>
+        <div class="world__title" aria-hidden="true"><span>Moto</span></div>
+        <div class="world__intro">
+          <p class="kicker">Servizi moto</p>
+          <h2 data-split="words">Uno scarico unico, non replicabile, capace di distinguersi davvero.</h2>
+        </div>
+      </div>
+      </div>
+      <div class="services" data-services>
+        <ul class="services__list">
+          <li class="svc" data-img="media/official/scarichi-moto.webp">
+            <span class="svc__n">M1</span><h3>Modifica scarichi</h3>
+            <p>Decat e raccordi su misura: terminali normalmente non compatibili diventano installabili.</p>
+          </li>
+          <li class="svc" data-img="media/official/porta-targa.webp">
+            <span class="svc__n">M2</span><h3>Porta targa</h3>
+            <p>Progettato da zero su misura: Plasma CNC, lavorazioni manuali e verniciatura a polvere.</p>
+          </li>
+          <li class="svc" data-img="media/official/sella.webp">
+            <span class="svc__n">M3</span><h3>Personalizzazione selle</h3>
+            <p>Pelle, alcantara, effetto carbonio. Sagomata o ribassata in base alla corporatura del pilota.</p>
+          </li>
+          <li class="svc" data-img="media/official/grafica-moto.webp">
+            <span class="svc__n">M4</span><h3>Grafica</h3>
+            <p>Grafiche adesive personalizzabili in ogni colore, logo, scritta o effetto, senza soluzioni standard.</p>
+          </li>
+          <li class="svc" data-img="media/official/wrap-moto.webp">
+            <span class="svc__n">M5</span><h3>Wrap · PPF</h3>
+            <p>Per abbellire una moto o per proteggere un vero gioiello. Un intervento reversibile.</p>
+          </li>
+          <li class="svc" data-img="media/official/terminali.webp">
+            <span class="svc__n">M6</span><h3>Selezione scarichi usati</h3>
+            <p>Soluzioni controllate, pronte al montaggio e con ottimo rapporto qualità/prezzo.</p>
+          </li>
+        </ul>
+        <figure class="services__preview" aria-hidden="true"><img src="media/official/scarichi-moto.webp" alt="" decoding="async" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <!-- 6. CTA a metà pagina -->
+    <section class="midcta" id="progetto" aria-label="Richiedi informazioni">
+      <p class="kicker">Il tuo progetto</p>
+      <h2 class="midcta__title" data-split="words">Ogni progetto nasce dai gusti, dai sogni e dallo stile di chi la guida.</h2>
+      <div class="midcta__actions">
+        <a class="btn btn--big btn--wa magnetic" href="https://api.whatsapp.com/send?phone=393393454777&amp;text=Ciao%20D.F.%20LineProject%2C%20vorrei%20un%20preventivo" target="_blank" rel="noopener"><span>Richiedi info / Prenota</span><b aria-hidden="true">↗</b></a>
+        <a class="btn btn--ghost magnetic" href="https://www.dflineproject.it/lavori.php" target="_blank" rel="noopener"><span>Progetti d'eccellenza</span><b aria-hidden="true">↗</b></a>
+      </div>
+    </section>
+
+    <!-- 7. MONDI — scorrimento orizzontale: Rent, Art, Finanziamento -->
+    <section class="mondi" id="mondi" aria-label="D.F.Line Rent, D.F. Line Art e finanziamento">
+      <div class="mondi__pin">
+        <div class="mondi__track">
+          <article class="panel panel--intro">
+            <p class="kicker">Oltre l'officina</p>
+            <h2>Tre linee,<br>una firma.</h2>
+            <span class="panel__hint" aria-hidden="true">→</span>
+          </article>
+          <article class="panel panel--rent">
+            <div class="panel__media">
+              <img src="media/official/rent-abarth.webp" alt="Abarth 595 nera del noleggio D.F.Line Rent" loading="lazy" decoding="async" class="panel__img panel__img--a">
+              <img src="media/official/rent-clio.webp" alt="Renault Clio blu del noleggio D.F.Line Rent" loading="lazy" decoding="async" class="panel__img panel__img--b">
+            </div>
+            <div class="panel__copy">
+              <p class="kicker">D.F.Line Rent</p>
+              <h3>Noleggia il tuo sogno</h3>
+              <ul class="tags"><li>CLIO 2025 Diesel</li><li>ABARTH 595 black</li><li class="tags__soon">Presto disponibile</li></ul>
+              <a class="link-arrow" href="https://www.dflineproject.it/dflinerent.php" target="_blank" rel="noopener">Scopri i veicoli <b aria-hidden="true">↗</b></a>
+            </div>
+          </article>
+          <article class="panel panel--art">
+            <div class="panel__copy">
+              <p class="kicker">D.F. Line Art</p>
+              <h3>La tua passione diventa arte</h3>
+              <ul class="art-list">
+                <li>Turbo lampade</li>
+                <li>Orologio piccolo</li>
+                <li>Quadretti frase motivazionale</li>
+                <li>Estintore per auto</li>
+              </ul>
+              <a class="link-arrow" href="https://www.dflineproject.it/dflineart.php" target="_blank" rel="noopener">Scopri le opere <b aria-hidden="true">↗</b></a>
+            </div>
+            <div class="panel__media panel__media--art">
+              <img src="media/official/moto-tramonto.webp" alt="Frontale di una moto sportiva nera controluce al tramonto" loading="lazy" decoding="async">
+            </div>
+          </article>
+          <article class="panel panel--fin">
+            <p class="kicker">Possibilità finanziamento</p>
+            <div class="fin">
+              <span class="fin__from">da 1 a</span>
+              <span class="fin__n">12</span>
+              <span class="fin__unit">mensilità</span>
+            </div>
+            <p class="panel__text">Rateizzazione direttamente in sede in pochi minuti, in collaborazione con Compass. Senza interessi, senza necessità di busta paga.</p>
+            <p class="panel__small">Bastano carta d'identità, tessera sanitaria e IBAN bancario.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. RECENSIONI -->
+    <section class="voci" id="recensioni" aria-label="Recensioni">
+      <p class="kicker voci__kicker">Recensioni</p>
+      <div class="marquee" data-dir="1">
+        <div class="marquee__row">
+          <blockquote><p>“Scarico completo realizzato su misura, sound pieno e pulito. Lavoro fatto come si deve, nulla lasciato al caso.”</p><cite>Giovanni Esposito</cite></blockquote>
+          <blockquote><p>“Ho fatto uno wrap completo e una parte di scarico. Risultato finale incredibile.”</p><cite>Michele Russo</cite></blockquote>
+          <blockquote><p>“Lavorazione pulita e precisa. Sound deciso ma non fastidioso. Chi cerca qualità qui va sul sicuro.”</p><cite>Francesco Romano</cite></blockquote>
+          <blockquote><p>“Professionalità vera. Scarico studiato bene e montato alla perfezione.”</p><cite>Andrea Vitale</cite></blockquote>
+        </div>
+      </div>
+      <div class="marquee" data-dir="-1">
+        <div class="marquee__row">
+          <blockquote><p>“Scarico con chiocciola spettacolare. Moto più pronta ai bassi e sound serio.”</p><cite>Antonio Greco</cite></blockquote>
+          <blockquote><p>“Restyling totale: scarico, portatarga, grafica e sella. Moto irriconoscibile.”</p><cite>Paolo Santoro</cite></blockquote>
+          <blockquote><p>“Grafica completa curata nei minimi dettagli. Moto unica, esattamente come la volevo.”</p><cite>Stefano Mancini</cite></blockquote>
+          <blockquote><p>“Ho noleggiato un'auto sportiva per il weekend: mezzo perfetto e gestione super semplice.”</p><cite>Luca Ferraro</cite></blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FINALE -->
+    <section class="finale" id="contatti" aria-label="Contatti">
+      <div class="finale__inner">
+        <p class="kicker">Contatti</p>
+        <h2 class="finale__title"><span data-split>Alza</span> <span data-split>il livello.</span></h2>
+        <a class="btn btn--big btn--wa magnetic finale__cta" href="https://api.whatsapp.com/send?phone=393393454777&amp;text=Ciao%20D.F.%20LineProject%2C%20vorrei%20informazioni" target="_blank" rel="noopener"><span>Scrivici su WhatsApp</span><b aria-hidden="true">↗</b></a>
+        <div class="finale__grid">
+          <div class="info">
+            <h3>Laboratorio</h3>
+            <p>Via Amerigo Vespucci N 144<br>84098 Pontecagnano Faiano SA</p>
+            <a class="link-arrow" href="https://www.google.com/maps/search/?api=1&amp;query=D.F.+Lineproject+Via+Amerigo+Vespucci+144+Pontecagnano+Faiano" target="_blank" rel="noopener">Indicazioni <b aria-hidden="true">↗</b></a>
+          </div>
+          <div class="info">
+            <h3>Orari</h3>
+            <p>Lun – Ven &nbsp;09.00 – 13.00 / 14.00 – 18.00<br>Sab &nbsp;09.00 – 13.00</p>
+          </div>
+          <div class="info">
+            <h3>Contatti</h3>
+            <p><a href="tel:+393393454777">+39 339 345 4777</a><br><a href="mailto:daviderfortunato@hotmail.com">daviderfortunato@hotmail.com</a></p>
+          </div>
+          <div class="info">
+            <h3>Social</h3>
+            <p class="social">
+              <a href="https://www.instagram.com/d.f.lineproject/" target="_blank" rel="noopener">Instagram</a>
+              <a href="https://www.tiktok.com/@d.f.lineproject" target="_blank" rel="noopener">TikTok</a>
+              <a href="https://www.facebook.com/people/DF-line-projects/100054428052471/" target="_blank" rel="noopener">Facebook</a>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="finale__word" aria-hidden="true">LINEPROJECT</div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da D.F. LineProject. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.dflineproject.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>

@@ -227,6 +227,23 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "dflineproject",
+      "name": "D.F. LineProject",
+      "sector": "automotive",
+      "official": "https://www.dflineproject.it/",
+      "netlify": "",
+      "siteId": "",
+      "url": "",
+      "status": "dev",
+      "category": "Personalizzazione auto e moto · Pontecagnano Faiano (SA)",
+      "concept": "La Linea — l'inox saldato TIG che diventa carattere",
+      "colors": {
+        "bg": "#04061c",
+        "fg": "#f2f4f8",
+        "accent": "#7fb2ff"
+      }
     }
   ]
 }
