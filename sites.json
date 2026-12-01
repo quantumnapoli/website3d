@@ -407,6 +407,21 @@
       "netlify": "voltx-immersive-concept",
       "siteId": "831ffd61-7edc-4d8d-88bf-b45edc4124d7",
       "url": "https://voltx-immersive-concept.netlify.app"
+    },
+    {
+      "slug": "vertexfuture",
+      "name": "VERTEX — The Future Is Built",
+      "sector": "construction",
+      "collection": "standalone",
+      "fictional": true,
+      "status": "dev",
+      "category": "Costruzioni · brand immaginario · solo 3D in tempo reale",
+      "concept": "The Future Is Built — un universo architettonico generato nel browser, senza immagini né video",
+      "colors": {
+        "bg": "#080A0D",
+        "fg": "#F2F2EF",
+        "accent": "#FF5A1F"
+      }
     }
   ],
   "showcase": {
