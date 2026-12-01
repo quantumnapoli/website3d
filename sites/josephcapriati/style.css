@@ -70,6 +70,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--text); font-s
 .pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .25; } }
 .hero__bottom { max-width: 46rem; }
+/* sopra i fotogrammi il cremisi piccolo non si legge: kicker chiaro con ombra */
+.hero .eyebrow { color: rgba(255, 255, 255, .86); text-shadow: 0 2px 14px rgba(0, 0, 0, .7); }
 .hero__title { margin: 16px 0 0; font-family: var(--display); font-weight: 400; text-transform: uppercase; font-size: clamp(76px, 12vw, 176px); line-height: .86; letter-spacing: -.01em; text-shadow: 0 10px 40px rgba(0, 0, 0, .55); }
 .hero__line { display: block; }
 .hero__line--accent { color: var(--accent); }
