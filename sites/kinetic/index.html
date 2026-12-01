@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KINETIC — Engineered for movement</title>
+  <meta name="description" content="KINETIC, attrezzature fitness: una palestra futuristica in cui ogni attrezzo mostra il proprio funzionamento. Esperienza 3D in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d0d0e">
+  <meta property="og:title" content="KINETIC — Engineered for movement">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%230d0d0e'/><path d='M8 8h6v9l9-9h8L20 19l12 13h-8l-10-10v10H8z' fill='%23ff5a1f'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Chivo+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__num"><span data-loader-pct>00</span></span>
+      <span class="loader__cap">Warming up</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="scan" aria-hidden="true"></div>
+
+  <header class="hud">
+    <a class="logo" href="#arena" aria-label="KINETIC, torna all'inizio">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8h6v9l9-9h8L20 19l12 13h-8l-10-10v10H8z"/></svg>
+      <span>KINETIC</span>
+    </a>
+    <p class="hud__beat" aria-live="polite"><span data-beat-index>01 / 10</span><span data-beat-label>The arena</span></p>
+    <button class="demo" type="button" data-demo data-play="Demo run 30s" data-stop="Stop" aria-pressed="false"><span class="demo__led" aria-hidden="true"></span><span data-demo-label>Demo run 30s</span></button>
+  </header>
+  <div class="meter" aria-hidden="true">
+    <span class="meter__val" data-meter>000</span>
+    <div class="meter__bar"><i data-progress></i></div>
+    <span class="meter__unit">% run</span>
+  </div>
+
+  <main class="track" data-track>
+    <section id="arena" data-beat="The arena" data-len="70">
+      <div class="copy" data-copy data-in="0" data-out="0.8">
+        <p class="tag">01 / Arena</p>
+        <h1 class="sr-only">Built to move.</h1>
+        <p class="lede">Una palestra emerge dal buio. Le linee a terra portano verso la struttura.</p>
+      </div>
+    </section>
+    <section id="strength" data-beat="Strength" data-len="80">
+      <div class="copy" data-copy>
+        <p class="tag">02 / Strength</p>
+        <h2 class="title" data-kinetic>Ogni disco al suo posto.</h2>
+        <p class="lede">Gomma, acciaio, zigrinatura. Il carico si monta lungo l'asse.</p>
+      </div>
+    </section>
+    <section id="precision" data-beat="Precision" data-len="80">
+      <div class="copy copy--right" data-copy data-in="0.15">
+        <p class="tag">03 / Precision</p>
+        <h2 class="sr-only">Precision under pressure.</h2>
+        <p class="lede">La maniglia scende, il pacco sale della stessa misura. Le pulegge girano con il cavo.</p>
+      </div>
+    </section>
+    <section id="endurance" data-beat="Endurance" data-len="80">
+      <div class="copy" data-copy>
+        <p class="tag">04 / Endurance</p>
+        <h2 class="title" data-kinetic>Un giro di pedale, tre di volano.</h2>
+        <p class="lede">Le traiettorie si accendono. La struttura non cambia.</p>
+      </div>
+    </section>
+    <section id="performance" data-beat="Performance" data-len="90">
+      <div class="copy copy--center" data-copy data-in="0.12" data-out="0.86">
+        <p class="tag">05 / Performance</p>
+        <h2 class="title title--xl" data-kinetic>Più veloce.</h2>
+      </div>
+    </section>
+    <section id="functional" data-beat="Functional training" data-len="80">
+      <div class="copy copy--right" data-copy>
+        <p class="tag">06 / Functional</p>
+        <h2 class="title" data-kinetic>Una struttura, molte configurazioni.</h2>
+        <p class="lede">Ganci, sbarra, parallele e box si spostano su binari e fori.</p>
+      </div>
+    </section>
+    <section id="material" data-beat="Material engineering" data-len="90">
+      <div class="copy" data-copy>
+        <p class="tag">07 / Materials</p>
+        <h2 class="title" data-kinetic>Fatto per durare.</h2>
+        <ol class="spec" data-list="mat">
+          <li>Metallo verniciato</li><li>Acciaio satinato</li><li>Gomma</li><li>Antiscivolo</li><li>Imbottitura</li>
+        </ol>
+      </div>
+    </section>
+    <section id="custom" data-beat="Custom performance" data-len="80">
+      <div class="copy copy--panel" data-copy data-in="0.05" data-out="0.95">
+        <p class="tag">08 / Custom</p>
+        <div class="panel" data-ui role="group" aria-label="Configuratore dell'attrezzatura">
+          <fieldset><legend>Telaio</legend><div class="chips">
+            <button type="button" data-frame="orange" aria-pressed="true" style="--c:#ff5a1f">Arancio</button>
+            <button type="button" data-frame="acid" aria-pressed="false" style="--c:#b6ff3b">Acido</button>
+            <button type="button" data-frame="graphite" aria-pressed="false" style="--c:#2a2b2e">Grafite</button>
+            <button type="button" data-frame="white" aria-pressed="false" style="--c:#f2f2f0">Bianco</button>
+          </div></fieldset>
+          <fieldset><legend>Imbottitura</legend><div class="chips">
+            <button type="button" data-pad="black" aria-pressed="true" style="--c:#151516">Nero</button>
+            <button type="button" data-pad="grey" aria-pressed="false" style="--c:#6d6e70">Grigio</button>
+            <button type="button" data-pad="orange" aria-pressed="false" style="--c:#ff5a1f">Arancio</button>
+          </div></fieldset>
+          <fieldset><legend>Metallo</legend><div class="chips">
+            <button type="button" data-metal="satin" aria-pressed="true" style="--c:#b9bec4">Satinato</button>
+            <button type="button" data-metal="black" aria-pressed="false" style="--c:#2b2c2f">Black chrome</button>
+          </div></fieldset>
+          <p class="tip">Passa sui componenti per evidenziarli.</p>
+        </div>
+      </div>
+    </section>
+    <section id="space" data-beat="The training space" data-len="80">
+      <div class="copy copy--center" data-copy>
+        <p class="tag">09 / Space</p>
+        <h2 class="title" data-kinetic>Tutto in movimento.</h2>
+      </div>
+    </section>
+    <section id="final" data-beat="Final statement" data-len="80">
+      <div class="copy copy--final" data-copy data-in="0.45" data-out="1.3">
+        <h2 class="sr-only">KINETIC. Movement is everything.</h2>
+        <button type="button" class="btn" data-replay>Run again</button>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">KINETIC è un'esperienza 3D in tempo reale: attiva JavaScript per entrare.</p></noscript>
+  <footer class="concept-note">KINETIC è un brand di fantasia: concept dimostrativo di un'esperienza 3D in tempo reale. Nessun prodotto reale è rappresentato.</footer>
+</body>
+</html>
