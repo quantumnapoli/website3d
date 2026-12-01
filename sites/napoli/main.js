@@ -143,6 +143,8 @@ qa('.marquee__row').forEach((row) => {
   gsap.fromTo(row, { xPercent: d < 0 ? 0 : -32 }, { xPercent: d < 0 ? -32 : 0, ease: 'none', scrollTrigger: { trigger: '.cento', start: 'top bottom', end: 'bottom top', scrub: true } });
 });
 autoReveal();
+// momenti storici: le righe entrano in sequenza
+gsap.from('.momenti__list li', { opacity: 0, x: -28, duration: 0.7, ease: 'power3.out', stagger: 0.035, scrollTrigger: { trigger: '.momenti__list', start: 'top 82%' } });
 // voce del nav accesa sul capitolo in vista
 qa('.nav__links a').forEach((a) => {
   ScrollTrigger.create({ trigger: q(a.getAttribute('href')), start: 'top 55%', end: 'bottom 55%', onToggle: (st) => a.classList.toggle('is-on', st.isActive) });
@@ -249,14 +251,14 @@ function buildScene() {
     const x = c.getContext('2d');
     x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
     const rows = aspect() < 0.8 ? ['NAP', 'OLI'] : ['NAPOLI'];
-    const fam = '"Big Shoulders Display", "Arial Narrow", sans-serif';
-    x.font = `900 100px ${fam}`;
+    const fam = 'beNapoli, "Arial Narrow", sans-serif';
+    x.font = `400 100px ${fam}`;
     const w100 = Math.max(...rows.map((r) => x.measureText(r).width));
     const cap100 = x.measureText('N').actualBoundingBoxAscent || 72;
     let fs = (100 * W * (rows.length > 1 ? 0.86 : 0.9)) / w100;
     const maxH = H * (rows.length > 1 ? 0.6 : 0.56);
     fs = Math.min(fs, (maxH / (rows.length * cap100 * 1.14)) * 100);
-    x.font = `900 ${fs}px ${fam}`;
+    x.font = `400 ${fs}px ${fam}`;
     const cap = (cap100 * fs) / 100, gap = cap * 0.14, block = rows.length * cap + (rows.length - 1) * gap;
     let base = (H - block) / 2 + cap;
     x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
@@ -403,7 +405,7 @@ function buildScene() {
     targets.push({ pos, col });
     const w = Math.min(isMobile ? 3.2 : 6.2, visW() * 0.84);
     ['1987', '1990', '2023', '2025'].forEach((anno) => targets.push(sample((x, cw, ch) => {
-      x.font = '900 400px "Big Shoulders Display", "Arial Narrow", sans-serif';
+      x.font = '400 400px beNapoli, "Arial Narrow", sans-serif';
       x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
       const m = x.measureText(anno); x.save(); x.translate(cw / 2, ch / 2 + 16); x.scale(Math.min(1, (cw * 0.96) / m.width), 1); x.fillText(anno, 0, 0); x.restore();
     }, (c) => { const r = Math.random(); c.copy(r < 0.62 ? cBianco : r < 0.94 ? cAzz : cGiallo); }, w)));
@@ -553,7 +555,7 @@ if (hasGL) scenaGL = buildScene(); else noWebGLFallback();
 
 /* ---------- avvio: il contatore 1926 → 2026 segue il caricamento reale ---------- */
 const anno = q('.intro__year'), barra = q('.intro__bar i'), conta = { v: 1926 };
-const font = document.fonts ? Promise.all([document.fonts.load('900 100px "Big Shoulders Display"'), document.fonts.load('400 16px "Work Sans"'), document.fonts.ready]) : Promise.resolve();
+const font = document.fonts ? Promise.all([document.fonts.load('400 100px beNapoli'), document.fonts.load('400 16px "Work Sans"'), document.fonts.ready]) : Promise.resolve();
 const logo = new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = 'media/brand/sscn-tondo.svg'; });
 const compiti = [font, logo, mediaReady(vHero)];
 let fatti = 0;

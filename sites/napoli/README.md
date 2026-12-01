@@ -10,6 +10,8 @@ Aggiunte del committente durante il lavoro (1/12/2026):
 
 - aggiungi tutti i siti che ti servono
 - https://sscnapoli.it/stagione/rosa
+- evita per il momento di spendere altri crediti higgsfield, o almeno chiedimelo prima
+- Aggiungi il font del Napoli, tanto è una demo. Fai tutto quello che puoi fare senza utilizzare Higgsfield; migliora fino alle 17:58 CET.
 
 ## Dati del progetto
 
@@ -46,8 +48,10 @@ Aggiunte del committente durante il lavoro (1/12/2026):
     (copia in `raw/napoli/rosa-2026-27.json`).
   - Link verificati: `/centenario`, `/il-club/storia`, `/stagione/rosa`, `/biglietti/abbonamenti`,
     `https://store.sscnapoli.it`.
-- **Font**: il sito usa `beNapoli` (display proprietario, stretto e squadrato) e Work Sans. Nel concept: **Big Shoulders
-  Display** al posto di beNapoli (Google Font più vicino), **Work Sans** identico per i testi.
+- **Font**: il sito usa `beNapoli` (display proprietario, stretto e squadrato) e Work Sans. Nel concept ci sono gli
+  stessi: **beNapoli** Regular e Light, copiati da `sscnapoli.it/_next/static/media/` in `sites/napoli/fonts/` su
+  richiesta del committente, e **Work Sans** da Google Fonts. beNapoli resta un font proprietario del club: va bene
+  per la demo, prima di una pubblicazione serve la licenza.
 - **Palette** (dal CSS ufficiale): azzurro `#00a7e1` (logo) e `#12a0d7`, blu notte `#13294b` e `#0b192d`, bianco,
   giallo d'accento `hsl(53 87% 53%)`.
 
@@ -134,13 +138,13 @@ Note di produzione (regista-video, 1/12/2026):
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
-| 0 | Loader | — | contatore 1926 → 2026 legato al caricamento reale | numeri Big Shoulders | due tende blu notte si aprono |
+| 0 | Loader | — | contatore 1926 → 2026 legato al caricamento reale | numeri beNapoli | due tende blu notte si aprono |
 | 1 | Golfo | pin 420vh | video `hero` in scrub; maschera WebGL "NAPOLI" azzurra | "Pe' cient'anne", righe split | zoom-through dentro la O |
 | 2 | Stadio | pin 420vh | video `stadio` in scrub (il canvas resta spento: lavora solo il video) | testo gigante orizzontale "FUORIGROTTA" (effetto 010), dati stadio | cerchio azzurro dal pallone (clip-path) |
 | 3 | Pallone | pin 500vh | pallone 3D: dolly-out, orbita, esplosione dei 32 pannelli, luce da fredda a calda | tre capitoli (effetto 009) | i pannelli si sciolgono in particelle |
 | 4 | Palmarès | pin 600vh | particelle: sfera → 1987 → 1990 → 2023 → 2025 → scudetto | anno e titolo per ogni passo; conteggio trofei con foto ufficiali | sipario azzurro curvo che sale |
 | 5 | Rosa 2026/27 | pin orizzontale (effetto 011/033) | — (3 piani di parallasse: numero, foto, nome) | numeri di maglia giganti | cambio colore pieno azzurro → notte |
-| 6 | Cento anni | scroll libero | — | loghi storici ufficiali 1904 → 2026, marquee opposti (024) | — |
+| 6 | Cento anni | scroll libero | — | loghi storici ufficiali 1904 → 2016, i 26 "Momenti storici" della pagina storia, marquee opposti (024) | — |
 | 7 | Saluto | scroll libero | coriandoli e pallone 3D che torna | "Pe' cient'anne" | CTA e concept-note |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
@@ -174,7 +178,7 @@ Note di produzione (regista-video, 1/12/2026):
   etichette sopra i titoli; due falsi positivi registrati in `.impeccable/config.json` (padding della rosa, che è un
   carosello a tutta larghezza; gerarchia tipografica, letta a 16 px perché le misure sono in `clamp()`).
 - Limiti dichiarati:
-  - il font del brand (`beNapoli`) è proprietario: nel concept c'è Big Shoulders Display;
+  - il font `beNapoli` è proprietario del club: è usato su richiesta del committente per la demo, senza licenza;
   - nelle foto ufficiali della rosa compaiono sponsor e marchi di terzi sulle maglie;
   - la città negli ultimi secondi di `hero` è verosimile ma non topograficamente fedele (video generato);
   - fluidità misurata solo con GPU software, da provare su un laptop e un telefono veri.
