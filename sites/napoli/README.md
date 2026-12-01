@@ -144,7 +144,7 @@ Note di produzione (regista-video, 1/12/2026):
 | 3 | Pallone | pin 500vh | pallone 3D: dolly-out, orbita, esplosione dei 32 pannelli, luce da fredda a calda | tre capitoli (effetto 009) | i pannelli si sciolgono in particelle |
 | 4 | Palmarès | pin 600vh | particelle: sfera → 1987 → 1990 → 2023 → 2025 → scudetto | anno e titolo per ogni passo; conteggio trofei con foto ufficiali | sipario azzurro curvo che sale |
 | 5 | Rosa 2026/27 | pin orizzontale (effetto 011/033) | — (3 piani di parallasse: numero, foto, nome) | numeri di maglia giganti | cambio colore pieno azzurro → notte |
-| 6 | Cento anni | scroll libero | — | loghi storici ufficiali 1904 → 2016, i 26 "Momenti storici" della pagina storia, marquee opposti (024) | — |
+| 6 | Cento anni | scroll libero | — | loghi storici ufficiali 1904 → 2026 (con l'emblema CENTO), i 26 "Momenti storici" della pagina storia, marquee opposti (024) | — |
 | 7 | Saluto | scroll libero | coriandoli e pallone 3D che torna | "Pe' cient'anne" | CTA e concept-note |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)

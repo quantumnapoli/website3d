@@ -125,8 +125,10 @@ main { z-index: 2; }
 .marquee__row--line { color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .6); }
 .cento__head { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(24px, 5vw, 90px); align-items: end; padding: clamp(60px, 10vh, 130px) var(--pad) clamp(36px, 6vh, 70px); }
 .cento__head p { max-width: 40ch; color: var(--velo); }
-.simboli { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(10px, 1.6vw, 26px); padding: 0 var(--pad); }
+.simboli { display: grid; grid-template-columns: repeat(6, 1fr); gap: clamp(10px, 1.6vw, 26px); padding: 0 var(--pad); }
 .simboli figure { aspect-ratio: 7 / 5; display: grid; place-items: center; background: var(--bianco); border-radius: 6px; overflow: hidden; }
+.simboli .simboli__notte { background: #1c2333; }
+.simboli .simboli__notte img { object-fit: cover; }
 .simboli img { width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
 .simboli li:hover img { transform: scale(1.08); }
 .simboli b { display: block; margin-top: 16px; font: 900 clamp(30px, 3vw, 48px)/1 var(--display); color: var(--giallo); }
