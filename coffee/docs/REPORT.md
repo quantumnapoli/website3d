@@ -262,7 +262,22 @@ Su richiesta del committente ogni sito ha ricevuto un effetto interattivo propri
 - **Regole comuni**: partono dopo il loading (`onReveal`); elementi decorativi `aria-hidden` con `pointer-events: none`; il cursore di sistema resta visibile; solo `transform`/`opacity` o canvas a densità 1; i canvas di Italmoka e ACO disegnano solo finché c'è qualcosa in movimento; nessun effetto con `prefers-reduced-motion`.
 - **Trappola trovata**: GSAP ingloba le proprietà CSS `scale`/`rotate` dell'elemento che anima e le azzera inline, quindi gli stati via classe (`.is-hot`) non si applicavano. Gli stati stanno ora su un elemento figlio che GSAP non tocca.
 - **Caffè Moreno non è stato toccato**: la versione online contiene lavoro di un'altra sessione (sezione «Lo spot», nuova cronologia) che non è in questo ramo; ripubblicare dal ramo l'avrebbe cancellato.
-- **Ottimizzazione**: non è stata fatta un'ottimizzazione delle prestazioni. Misura di controllo su ACO (Lighthouse mobile, build locale): TBT 627 ms, di cui circa 520 ms in un solo task di React DOM (idratazione), non nel loading né negli effetti. Ridurlo richiede di spezzare l'idratazione della pagina: è il prossimo passo utile, non una regolazione rapida.
+- **Prestazioni dopo gli effetti** (Lighthouse mobile sui siti pubblicati, una misura per sito, variabilità ±150 ms su questa macchina):
+
+| Sito | Performance | LCP | CLS | TBT: prima degli effetti → ora |
+|---|---|---|---|---|
+| Caffen | 87 | 1,19 s | 0,003 | 575 → 426 ms |
+| Kenon | 87 | 1,03 s | 0,003 | 412 → 393 ms |
+| BrasCafè | 84 | 1,07 s | 0,003 | 411 → 455 ms |
+| Italmoka | 84 | 1,01 s | 0,003 | 564 → 430 ms |
+| Evan Caffè | 88 | 0,98 s | 0,003 | 647 → 439 ms |
+| Pericaff | 87 | 1,05 s | 0,003 | 305 → 459 ms |
+| Caffè OPERA | 85 | 1,04 s | 0,004 | 333 → 432 ms |
+| Moka Extra | 88 | 1,05 s | 0,003 | 424 → 415 ms |
+| Caffè ACO | 81 | 1,06 s | 0,003 | 818 → 567 ms |
+
+  Le differenze stanno dentro la variabilità della misura: gli effetti non hanno spostato LCP, CLS né accessibilità (100 ovunque), e non c'è un peggioramento sistematico del TBT. Pericaff e OPERA risultano più alti di 100–150 ms su misura singola: da ricontrollare con più giri.
+- **Ottimizzazione: diagnosi fatta, correzione no.** Il TBT mobile resta tra 390 e 570 ms. Profilo CPU di ACO (mobile, CPU 4×, `scratchpad/fx/prof.cjs`): un primo task di circa 700 ms è quasi tutto lavoro del browser sull'HTML iniziale (460 ms) più la valutazione dei chunk (140 ms); seguono tre task da 330–410 ms, durante il loading, dentro GSAP/ScrollTrigger (creazione dei trigger delle sezioni e ricalcolo delle posizioni). Loading ed effetti non compaiono tra le voci pesanti. Per scendere sotto 200 ms serve spezzare la creazione dei trigger in passi sotto i 50 ms e rimandare quelli sotto la piega a dopo l'ingresso: è un intervento sulla regia di ogni sito, da fare e verificare uno alla volta.
 
 ## 9. Riproduzione
 
