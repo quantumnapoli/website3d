@@ -196,10 +196,71 @@ Dal catalogo `docs/gsap/README.md`, riscritti nel `main.js`:
 | Storytelling | 8,5 | Costellazione → 5 shot → materia → scelta |
 | Complessivo | 8,5 | Sotto 9 su originalità e qualità media: margine in un secondo giro (LOD/texture 2K per il radente, bloom selettivo) |
 
+## Effetti interattivi (secondo giro, 01/12/2026)
+
+Richiesta del committente: "carino ma un po' troppo basic", serve molto più interattivo. Implementati 8 effetti della
+lista del coordinatore (1, 2, 3, 4, 5, 6, 7, 8, più 9 e 10) e 2 originali. Codice in `fx.js` (post-processing, audio,
+pavimento, buco nero, scie, fisica) più gli shader in `world.js`; regia e input in `main.js`.
+
+| Effetto | Mouse | Touch | Tastiera | Note |
+|---|---|---|---|---|
+| **Lancia le scarpe** (1) | trascina una scarpa nella hero e lasciala | flick (orizzontale: quello verticale resta scroll) | — | spin e inerzia, collisioni sfera-sfera con urto smorzato, scia luminosa nel colore d'accento, ritorno lento in orbita (molla) |
+| **Interruttore di gravità** (2) | pulsante Gravità nella plancia | pulsante | `G` | cadono su un pavimento di luce (griglia + pozze di luce sotto le scarpe), rimbalzo con squash, onde sul pavimento; fuori dalla hero il pulsante riporta in cima e poi accende |
+| **Pozzo gravitazionale** (3) | tieni premuto sul vuoto, trascina per spostarlo, rilascia | pressione lunga | — | pulviscolo a spirale, scarpe in orbita, lente gravitazionale vera (pass di post-processing con orizzonte nero), al rilascio esplosione con onda d'urto, spinta sulle scarpe e onda nel pulviscolo |
+| **Ologramma / raggi X** (4) | pulsante "Ologramma" in ispezione | idem | `H` | banda di scansione che sale e rivela fresnel + scanline + wireframe nel colore del modello |
+| **Colorway live** (5) | 4 varianti per modello in ispezione | idem | `C` (successiva), `1`-`4`, frecce nel gruppo | pennellata che corre dalla punta al tallone con bordo luminoso; tinta sulle parti sature, tintura sulle neutre; nota "varianti dimostrative, non prodotti reali"; alla chiusura torna l'originale |
+| **Velocità di scroll** (6) | rotella | scroll | — | scarpe inclinate e allungate con la velocità, aberrazione cromatica solo con qualità alta (livelli 0-1), speed lines già presenti |
+| **Warp** (7) | doppio click sul vuoto, pulsante Warp | pulsante | `Spazio` / `Maiusc+Spazio` | salto al modello successivo/precedente con stelle in streak, FOV che si allarga, aberrazione |
+| **Cursore magnetico** (8) | un anello di pulviscolo ruota attorno al puntatore (stessa misura a schermo in ogni inquadratura); le scarpe vicine si girano verso il cursore | — (solo puntatore fine) | — | |
+| **Easter egg disco** (9) | 5 click veloci sul logo | 5 tap sul logo | codice Konami ↑↑↓↓←→←→BA | luce e fondali a tempo (120 bpm), scarpe che saltellano e dondolano, wordmark che cambia colore; con movimento ridotto niente impulsi e cambi colore lenti |
+| **Micro-sound design** (10) | pulsante Audio | idem | `M` | Web Audio sintetizzato, spento di default: whoosh, tonfi, tick degli urti, ping, ronzio del buco nero, boom, beat disco |
+| **Onda sonar** (originale) | click sul vuoto nella hero | tap sul vuoto | — | un fronte sferico parte dal punto toccato: il pulviscolo si increspa, ogni scarpa salta e ruota quando il fronte la raggiunge (ritardo proporzionale alla distanza), onda d'urto leggera |
+| **Torcia d'accento** (originale) | pulsante Torcia | segue l'ultimo tocco | `L` | luce puntiforme del colore del modello inquadrato, tra camera e soggetto, che segue il puntatore e accende i materiali |
+
+**Plancia comandi** (`.hud`): barra verticale a destra su desktop (etichetta + scorciatoia al passaggio/focus),
+riga in alto su mobile; pulsante "?" con l'elenco completo di gesti e scorciatoie. Nella hero tre suggerimenti brevi
+("Trascina una scarpa", "Tieni premuto sul vuoto", "Tocca il vuoto"). Avvisi brevi con testo che si ricompone
+(scramble ispirato al **046 letter_shuffle_reveal** del catalogo), letti dagli screen reader da un `role="status"` separato.
+
+**Accessibilità e movimento ridotto**: tutti gli interruttori sono `button` con `aria-pressed`/`aria-expanded` e
+`aria-keyshortcuts`; lo Spazio non fa warp se il focus è su un controllo; in ispezione il focus resta intrappolato e
+include ologramma e colorway (gruppo `radiogroup`). Con `prefers-reduced-motion`: warp = salto istantaneo senza
+effetti, niente onde d'urto né aberrazione, esplosione e onda sonar ridotte, disco senza impulsi.
+
+**Prestazioni**: il render lo fa `main.js` (il motore resta con `setActive(false)`); il pass di post-processing
+(render target half-float MSAA + quad con lente, onda e aberrazione, tone mapping applicato nel pass) parte **solo**
+quando un effetto lo richiede e la qualità adattiva lo consente, altrimenti render diretto come prima. Pavimento e
+scie usano una fusione "luce pura" che non tocca l'alfa del canvas (il fondale CSS resta visibile). Il wireframe
+dell'ologramma si crea al primo uso. La fisica pesa solo nella hero (fattore che va a zero con lo scroll): capitoli
+e line-up restano reversibili come prima. Fps su GPU reale: non verificati.
+
+### Verifiche del secondo giro
+
+- [x] `test-sites.mjs` PASS desktop e mobile, 0 errori, 0 404
+- [x] Screenshot guardati di ogni effetto (desktop): buco nero, esplosione, lancio con urti, ritorno in orbita, onda sonar, gravità (caduta, pavimento, ritorno), torcia, cursore magnetico (hero e capitolo), disco, plancia e tooltip, warp (streak e arrivo al capitolo 1), velocità di scroll, ispezione con ologramma (scansione e completo), colorway (pennellata e 3 varianti), chiusura
+- [x] Touch simulato (390×844, eventi touch CDP): flick che lancia, pressione lunga = buco nero + esplosione, tap sul vuoto = sonar, scroll verticale ancora libero, gravità e aiuto dalla plancia, ologramma e colorway in ispezione
+- [x] Regressioni: scroll indietro = stessa inquadratura (differenza 3% solo pulviscolo/fluttuazione), ispezione apre/chiude con focus e scroll che riprende, tastiera nel pannello, dialog CTA, fallback invariato
+- [x] Movimento ridotto: gravità e toast funzionano, camera statica per capitolo invariata
+- [x] Audio: attivazione da pulsante e `M`, nessun errore (l'ascolto vero non è verificabile qui)
+- [ ] Fps reali, resa audio, giroscopio, multitouch (pizzico) su dispositivo vero: **non verificati**
+
+### Autovalutazione — secondo giro
+
+| Criterio | Voto | Nota |
+|---|---|---|
+| Interattività | 9 | 12 effetti tutti scopribili dalla plancia, ognuno con variante touch o tastiera |
+| Impatto visivo | 9 | Buco nero con lente, gravità con pavimento di luce, ologramma e pennellata di colore reggono a schermo |
+| Originalità | 9 | Sonar e torcia d'accento originali; fisica + buco nero + lente su un vero showroom PBR |
+| Qualità degli effetti | 8 | Collisioni a sfere (non mesh), la caduta non tiene conto dell'inclinazione, la lente non deforma il wordmark HTML (vive sotto il canvas) |
+| Prestazioni | 7 | Post-processing solo su richiesta, ma il SwiftShader non dice nulla del dispositivo reale |
+| Accessibilità | 8,5 | Comandi tutti da tastiera e annunciati; gli effetti fisici restano gesti di puntatore |
+| Complessivo | 8,5-9 | Da rivedere su hardware reale l'intensità di esplosione/sonar e il ritorno in orbita |
+
 ## Stato e note
 
 - Stato: pubblicato il 01/12/2026 su Netlify (progetto `gravity-zero-g-showroom`), voce in `sites.json` (collection `standalone`).
 - URL: https://gravity-zero-g-showroom.netlify.app
 - Revisione prima del deploy: test-sites PASS, screenshot desktop/mobile controllati, ispezione 360° (apertura, rotazione fino alla suola, Esc, scroll che riprende) verificata.
 - URL pubblico non verificabile da questo ambiente (rete che blocca *.netlify.app): deploy "ready" secondo Netlify.
+- Secondo giro (effetti interattivi): completato in locale, non ancora pubblicato.
 - Aperti: `media/lab.mp4` pesa 5,2 MB (il BRIEF indica ≤ 4 MB per i video non hero); fps su hardware reale da misurare.

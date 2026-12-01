@@ -60,7 +60,12 @@
       <div class="hero__ui">
         <div class="hero__lede">
           <p class="kicker"><span class="kicker__dot"></span>Zero-G Showroom · 5 modelli</p>
-          <p class="hero__text">Cinque sneaker sospese nel vuoto. Trascina per girare intorno alla costellazione, tocca una scarpa per prenderla in mano.</p>
+          <p class="hero__text">Cinque sneaker sospese nel vuoto. Afferrale, lanciale, falle orbitare: tocca una scarpa per prenderla in mano.</p>
+          <ul class="gestures" aria-label="Gesti nello showroom">
+            <li><b>Trascina una scarpa</b> e lanciala</li>
+            <li><b>Tieni premuto</b> sul vuoto: buco nero</li>
+            <li><b>Tocca il vuoto</b>: onda sonar</li>
+          </ul>
         </div>
         <div class="roster">
           <p class="roster__title" id="roster-title">Ispeziona in 360°</p>
@@ -243,7 +248,15 @@
       <h2 class="inspect__name" id="inspect-name" tabindex="-1">G-0 ORBIT</h2>
       <p class="inspect__type">Runner sperimentale</p>
       <ul class="specs inspect__specs"></ul>
-      <p class="inspect__help" id="inspect-help">Trascina per ruotare in ogni direzione. Rotella o pizzico per avvicinarti. Frecce e +/− da tastiera, Esc per uscire.</p>
+      <div class="lab" aria-label="Laboratorio">
+        <div class="lab__row">
+          <button class="chip lab__holo" type="button" aria-pressed="false" aria-keyshortcuts="H"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M12 3l8 4.5v9L12 21l-8-4.5v-9Z"/></svg>Ologramma <kbd>H</kbd></button>
+        </div>
+        <p class="lab__label" id="cw-label">Colorway concept <kbd>C</kbd></p>
+        <div class="lab__swatches" role="radiogroup" aria-labelledby="cw-label"></div>
+        <p class="lab__note">Varianti di colore dimostrative: non sono prodotti reali.</p>
+      </div>
+      <p class="inspect__help" id="inspect-help">Trascina per ruotare in ogni direzione. Rotella o pizzico per avvicinarti. Frecce e +/− da tastiera, H ologramma, C colorway, Esc per uscire.</p>
       <div class="inspect__tools">
         <button class="round" type="button" data-rot="-1" aria-label="Ruota a sinistra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
         <button class="round" type="button" data-rot="1" aria-label="Ruota a destra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
@@ -262,6 +275,42 @@
       <button class="btn btn--primary" type="button" data-close>Ho capito</button>
     </div>
   </dialog>
+
+  <!-- PLANCIA COMANDI: effetti speciali, con scorciatoie da tastiera -->
+  <aside class="hud" aria-label="Plancia comandi">
+    <div class="hud__bar" role="toolbar" aria-label="Effetti speciali" aria-orientation="vertical">
+      <button class="hud__btn" type="button" data-fx="gravity" aria-pressed="false" aria-keyshortcuts="G" aria-label="Gravità (G)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M4 20h16"/></svg><span class="hud__tip" aria-hidden="true">Gravità <kbd>G</kbd></span>
+      </button>
+      <button class="hud__btn" type="button" data-fx="torch" aria-pressed="false" aria-keyshortcuts="L" aria-label="Torcia (L)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="hud__tip" aria-hidden="true">Torcia <kbd>L</kbd></span>
+      </button>
+      <button class="hud__btn" type="button" data-fx="warp" aria-keyshortcuts="Space" aria-label="Warp al prossimo modello (Spazio)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m7-12 6 6-6 6"/></svg><span class="hud__tip" aria-hidden="true">Warp <kbd>Spazio</kbd></span>
+      </button>
+      <button class="hud__btn" type="button" data-fx="audio" aria-pressed="false" aria-keyshortcuts="M" aria-label="Audio (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="hud__wave" d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg><span class="hud__tip" aria-hidden="true">Audio <kbd>M</kbd></span>
+      </button>
+      <button class="hud__btn" type="button" data-fx="help" aria-expanded="false" aria-controls="hud-help" aria-label="Comandi e gesti">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14m0 3.5v.5"/></svg><span class="hud__tip" aria-hidden="true">Comandi <kbd>?</kbd></span>
+      </button>
+    </div>
+    <div class="hud__help" id="hud-help" hidden>
+      <p class="hud__title">Comandi dello showroom</p>
+      <dl>
+        <dt>Lancia</dt><dd>Trascina una scarpa e lasciala andare (su touch: flick orizzontale). Urta le altre e torna in orbita.</dd>
+        <dt>Buco nero</dt><dd>Tieni premuto sul vuoto, poi rilascia: esplode.</dd>
+        <dt>Onda sonar</dt><dd>Un click o un tocco sul vuoto.</dd>
+        <dt>Gravità <kbd>G</kbd></dt><dd>Le scarpe cadono su un pavimento di luce e rimbalzano.</dd>
+        <dt>Torcia <kbd>L</kbd></dt><dd>Una luce d'accento segue il puntatore.</dd>
+        <dt>Warp <kbd>Spazio</kbd></dt><dd>Salto al modello successivo (Maiuscolo + Spazio: precedente). Anche doppio click.</dd>
+        <dt>Ispezione</dt><dd>Ologramma <kbd>H</kbd> e colorway <kbd>C</kbd>.</dd>
+        <dt>Segreto</dt><dd>↑ ↑ ↓ ↓ ← → ← → B A, oppure 5 click sul logo.</dd>
+      </dl>
+    </div>
+  </aside>
+  <p class="toast" aria-hidden="true"></p>
+  <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
 
   <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
 </body>

@@ -212,7 +212,7 @@ main { z-index: auto; }
   .nav__links, .hide-sm { display: none; }
   .hero__word { top: 15%; font-size: 13vw; transform: none; }
   .hero__ui { grid-template-columns: 1fr; gap: 14px; bottom: 18px; }
-  .hero__text { font-size: 15px; }
+  .hero__text { display: none; }
   .roster { justify-items: start; }
   .roster__title { display: none; }
   .roster__list { justify-content: flex-start; gap: 6px; }
@@ -259,4 +259,61 @@ main { z-index: auto; }
 @media (prefers-reduced-motion: reduce) {
   .loader__mark, .hero__scroll span { animation: none; }
   .materials__media { clip-path: none; }
+}
+
+/* ================================================================== effetti interattivi */
+.hero__surface, .lineup__surface, .inspect__surface { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.gestures { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font: 400 13px/1.4 var(--mono); color: var(--mute); }
+.gestures li::before { content: '◦ '; color: var(--infrared); }
+.gestures b { color: var(--ice); font-weight: 500; }
+kbd { display: inline-block; min-width: 1.6em; padding: 1px 5px; border: 1px solid rgba(238, 243, 255, .3); border-radius: 5px; font: 500 11px/1.3 var(--mono); text-align: center; color: var(--ice); }
+
+/* plancia comandi */
+.hud { position: fixed; right: 14px; top: 50%; z-index: 28; transform: translateY(-50%); }
+.hud__bar { display: flex; flex-direction: column; gap: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 999px; background: rgba(5, 10, 31, .72); }
+.hud__btn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ice); transition: background .3s, color .3s; }
+.hud__btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hud__btn:hover, .hud__btn:focus-visible { background: rgba(238, 243, 255, .12); }
+.hud__btn[aria-pressed="true"], .hud__btn[aria-expanded="true"] { background: var(--ice); color: var(--void); }
+.hud__btn[data-fx="audio"][aria-pressed="false"] .hud__wave { opacity: .25; }
+.hud__btn[aria-disabled="true"] { opacity: .4; }
+.hud__tip { position: absolute; right: calc(100% + 12px); top: 50%; padding: 7px 10px; border-radius: 8px; background: var(--ice); color: var(--void); font: 500 12px/1 var(--mono); white-space: nowrap; pointer-events: none; opacity: 0; transform: translate(6px, -50%); transition: opacity .25s, transform .25s var(--ease-out); }
+.hud__tip kbd { color: var(--void); border-color: rgba(5, 10, 31, .3); }
+.hud__btn:hover .hud__tip, .hud__btn:focus-visible .hud__tip { opacity: 1; transform: translate(0, -50%); }
+.hud__help { position: absolute; right: calc(100% + 14px); top: 50%; transform: translateY(-50%); width: min(24rem, 80vw); padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: rgba(10, 18, 51, .96); }
+.hud__help[hidden] { display: none; }
+.hud__title { margin: 0 0 12px; font: 800 18px/1.1 var(--display); font-stretch: 130%; }
+.hud__help dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; font-size: 14px; line-height: 1.4; }
+.hud__help dt { font: 500 12px/1.5 var(--mono); color: var(--ice); white-space: nowrap; }
+.hud__help dd { margin: 0; color: var(--mute); }
+.is-inspecting .hud { visibility: hidden; }
+
+/* avvisi brevi */
+.toast { position: fixed; left: 0; right: 0; top: 84px; z-index: 29; width: fit-content; max-width: calc(100vw - 32px); margin: 0 auto; padding: 10px 16px; border-radius: 999px; background: var(--ice); color: var(--void); font: 500 13px/1.3 var(--mono); text-align: center; pointer-events: none; opacity: 0; }
+
+/* laboratorio in ispezione */
+.lab { display: grid; gap: 10px; padding-top: 4px; }
+.lab__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(238, 243, 255, .36); border-radius: 999px; font: 500 13px/1 var(--mono); transition: background .3s, color .3s, border-color .3s; }
+.chip svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.chip:hover, .chip:focus-visible { border-color: var(--ice); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"] { background: var(--ice); color: var(--void); border-color: var(--ice); }
+.chip[aria-pressed="true"] kbd, .chip[aria-checked="true"] kbd { color: var(--void); border-color: rgba(5, 10, 31, .3); }
+.lab__label { margin: 4px 0 0; font: 400 12px/1.2 var(--mono); color: var(--mute); }
+.lab__swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+.lab__swatches .chip { padding: 0 12px 0 8px; font-size: 12px; }
+.lab__swatches .chip i { width: 16px; height: 16px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(238, 243, 255, .35); }
+.lab__note { margin: 0; font: 400 11px/1.4 var(--mono); color: var(--mute); }
+
+.no-webgl .hud, .no-webgl .toast, .no-webgl .gestures { display: none; }
+
+@media (max-width: 760px) {
+  .hud { top: 64px; right: 10px; transform: none; }
+  .hud__bar { flex-direction: row; gap: 2px; padding: 3px; }
+  .hud__tip { display: none; }
+  .hud__help { position: fixed; left: 10px; right: 10px; top: 120px; width: auto; transform: none; max-height: calc(100svh - 140px); overflow: auto; }
+  .gestures { font-size: 12px; gap: 4px 10px; }
+  .toast { top: 122px; font-size: 12px; }
+  .lab { gap: 8px; }
+  .lab__label, .lab__note { display: none; }
 }

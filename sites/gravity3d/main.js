@@ -6,6 +6,7 @@ import {
   isMobile, reducedMotion, splitText, scrubVideo,
 } from './_shared/engine/core.js';
 import { MODELS, loadModels, createWorld } from './world.js';
+import { COLORWAYS, createPost, createAudio, createFloor, createHole, createTrails, createPhysics } from './fx.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -208,7 +209,25 @@ function runShowroom(stage, world) {
     p.introFrom = new V3((i - 2) * 2.6 + (Math.random() - 0.5), (Math.random() - 0.5) * 3, -26 - i * 7);
     p.dir = i % 2 ? -1 : 1;
     p.bobPhase = i * 1.7;
+    p.look = new THREE.Vector2();
+    p.hitGlow = 0;
   });
+
+  /* -------------------------------------------- effetti speciali: sistemi */
+  const audio = createAudio();
+  const post = createPost(renderer);
+  const floor = createFloor(world.scene);
+  const holeFx = createHole(world.scene);
+  const trails = createTrails(world.scene, MODELS.map((m) => m.accent));
+  const phys = createPhysics(pods.length);
+  // il render lo fa questo modulo: diretto, oppure con il pass di post-processing quando serve
+  stage.setActive(false);
+  const fx = {
+    gravity: false, floorK: 0, torch: false, torchK: 0, disco: false, discoK: 0, warp: 0, sv: 0, prevY: scrollY, now: 0,
+    hole: { held: false, s: 0, pos: new V3(), target: new V3(), timer: 0 },
+    shock: { t0: -99, k: 0, x: 0.5, y: 0.5 },
+    burst: { t0: -99, k: 0, pos: new V3() },
+  };
 
   /* -------------------------------------------- mappa scroll → tempo di racconto T */
   // T: 0 hero · 2k+1..2k+2 movimento del capitolo k · in mezzo i voli · 10..11 verso la line-up
@@ -403,6 +422,7 @@ function runShowroom(stage, world) {
     $('.inspect__type', panel).textContent = info.type;
     $('.inspect__specs', panel).innerHTML = info.specs.map((s) => `<li>${s}</li>`).join('');
     $('.inspect__panel', panel).style.setProperty('--c', info.accent);
+    labOpen(i);
     panel.hidden = false;
     html.classList.add('is-inspecting');
     lockScroll();
@@ -416,6 +436,7 @@ function runShowroom(stage, world) {
   function closeInspect() {
     if (!insp.active || insp.closing) return;
     insp.closing = true;
+    labClose(insp.i);
     gsap.killTweensOf(insp, 'mix');
     gsap.to(insp, {
       mix: 0, duration: reducedMotion ? 0 : 1.05, ease: 'power3.inOut',
@@ -465,6 +486,68 @@ function runShowroom(stage, world) {
     const [a, b] = inspLimits();
     insp.distT = clamp(insp.distT * f, a, b);
   }
+
+  /* -------------------------------------------- laboratorio: ologramma e colorway concept */
+  const holoBtn = $('.lab__holo', panel);
+  const swatches = $('.lab__swatches', panel);
+  const lab = { holo: false, cw: pods.map(() => 0) };
+  const swatchColor = (i, v) => {
+    if (v.tint[3] > 0.4) return `rgb(${v.tint.slice(0, 3).map((c) => Math.round(clamp(c / 1.4) * 255)).join(',')})`;
+    const c = new THREE.Color(MODELS[i].accent).offsetHSL(v.hue / TAU, 0, 0);
+    return `#${c.getHexString()}`;
+  };
+  function renderSwatches(i) {
+    swatches.innerHTML = COLORWAYS[i].map((v, k) => `<button class="chip" type="button" role="radio" aria-checked="${k === lab.cw[i]}" data-cw="${k}" style="--sw:${swatchColor(i, v)}"><i aria-hidden="true"></i>${v.name}</button>`).join('');
+  }
+  function setColorway(i, k) {
+    const p = pods[i], u = p.fx, v = COLORWAYS[i][k];
+    if (k === lab.cw[i] && u.uSweep.value < -0.9) return;
+    gsap.killTweensOf(u.uSweep);
+    // la pennellata parte dalla punta e corre verso il tallone
+    // nello shader la parte con x > uSweep usa la variante A, il resto la B:
+    // A = nuova, B = attuale, uSweep da +0,62 (punta) a −0,62 (tallone)
+    const cur = COLORWAYS[i][lab.cw[i]];
+    u.uHueA.value = v.hue; u.uTintA.value.fromArray(v.tint);
+    u.uHueB.value = cur.hue; u.uTintB.value.fromArray(cur.tint);
+    lab.cw[i] = k;
+    const done = () => { u.uSweep.value = -1; };
+    if (reducedMotion) done();
+    else gsap.fromTo(u.uSweep, { value: 0.62 }, { value: -0.62, duration: 1.15, ease: 'power2.inOut', onComplete: done });
+    $$('[data-cw]', swatches).forEach((b) => b.setAttribute('aria-checked', String(Number(b.dataset.cw) === k)));
+    audio.whoosh(0.4);
+  }
+  function setHolo(i, on) {
+    const u = pods[i].fx;
+    lab.holo = on;
+    holoBtn.setAttribute('aria-pressed', String(on));
+    gsap.killTweensOf(u.uScanY);
+    if (on) {
+      pods[i].showWire(true);
+      u.uHolo.value = 1;
+      gsap.fromTo(u.uScanY, { value: -0.36 }, { value: 0.36, duration: reducedMotion ? 0 : 1.3, ease: 'power1.inOut' });
+      audio.ping();
+    } else {
+      gsap.to(u.uScanY, {
+        value: -0.36, duration: reducedMotion ? 0 : 0.8, ease: 'power1.inOut',
+        onComplete: () => { u.uHolo.value = 0; pods[i].showWire(false); },
+      });
+    }
+  }
+  holoBtn.addEventListener('click', () => { if (insp.i >= 0) setHolo(insp.i, !lab.holo); });
+  swatches.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-cw]');
+    if (b && insp.i >= 0) setColorway(insp.i, Number(b.dataset.cw));
+  });
+  swatches.addEventListener('keydown', (e) => {
+    if (insp.i < 0 || !['ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+    e.preventDefault(); e.stopPropagation();
+    const k = (lab.cw[insp.i] + (e.key === 'ArrowRight' ? 1 : -1) + 4) % 4;
+    setColorway(insp.i, k);
+    $(`[data-cw="${k}"]`, swatches).focus();
+  });
+  const labOpen = (i) => { renderSwatches(i); holoBtn.setAttribute('aria-pressed', 'false'); lab.holo = false; };
+  // all'uscita la scarpa torna com'è (i testi dei capitoli descrivono i materiali originali)
+  const labClose = (i) => { if (lab.holo) setHolo(i, false); if (lab.cw[i]) setColorway(i, 0); };
 
   /* -------------------------------------------- line-up */
   const nowName = $('.lineup__name');
@@ -529,7 +612,9 @@ function runShowroom(stage, world) {
 
   // hover con il mouse (scarpa che si solleva e si illumina)
   let lastMove = null;
-  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lastMove = e; }, { passive: true });
+  let mouseIn = false;
+  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { lastMove = e; mouseIn = true; } }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { mouseIn = false; });
   function updateHover() {
     if (!lastMove || drag.active) return;
     const e = lastMove;
@@ -546,10 +631,124 @@ function runShowroom(stage, world) {
     state.hover = i;
     if (i < 0) cursor.set(z === 'hero' || z === 'lineup' ? 'Trascina' : '');
     else if (z === 'lineup') cursor.set(i === state.selected ? 'Ruota' : 'Scegli');
-    else cursor.set('Ispeziona');
+    else cursor.set(z === 'hero' && state.T < 0.08 ? 'Afferra' : 'Ispeziona');
   }
 
-  const drag = { active: false, moved: false, id: null, x: 0, y: 0, x0: 0, y0: 0, t: 0, vx: 0, vy: 0, mode: '', pointers: new Map(), pinch: 0 };
+  /* -------------------------------------------- avvisi brevi (testo che si ricompone: catalogo 046) */
+  const toastEl = $('.toast');
+  const srStatus = $('#sr-status');
+  const GLYPHS = '01<>/[]{}#*+=GRAVITY';
+  function toast(msg) {
+    srStatus.textContent = msg;
+    gsap.killTweensOf(toastEl);
+    toastEl.textContent = msg;
+    if (!reducedMotion) {
+      const o = { p: 0 };
+      gsap.to(o, {
+        p: 1, duration: 0.55, ease: 'none',
+        onUpdate() {
+          const n = Math.floor(o.p * msg.length);
+          toastEl.textContent = msg.slice(0, n) + [...msg.slice(n)].map((c) => (c === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('');
+        },
+        onComplete() { toastEl.textContent = msg; },
+      });
+    }
+    gsap.fromTo(toastEl, { opacity: 0, y: -10 }, { opacity: 1, y: 0, duration: 0.3 });
+    gsap.to(toastEl, { opacity: 0, y: -10, duration: 0.4, delay: 2.6 });
+  }
+
+  /* -------------------------------------------- hero: afferra e lancia, buco nero, onda sonar */
+  const ray = new THREE.Raycaster();
+  const grabPlane = new THREE.Plane();
+  const grab = { i: -1, off: new V3(), prev: new V3(), vel: new V3(), t: 0, hit: new V3() };
+  const camDir = new V3();
+  const bases = pods.map((p) => p.base);
+  function voidPoint(e, out) {
+    // punto sul piano della costellazione (passa per il centro ed è rivolto alla camera)
+    camera.updateMatrixWorld();
+    camera.getWorldDirection(camDir);
+    grabPlane.setFromNormalAndCoplanarPoint(camDir, tv3.set(0, 0, 0));
+    ray.setFromCamera(toNdc(e), camera);
+    return ray.ray.intersectPlane(grabPlane, out) || out.set(0, 0, 0);
+  }
+  function grabStart(i, e) {
+    const p = pods[i], s = phys.P[i];
+    camera.updateMatrixWorld();
+    camera.getWorldDirection(camDir);
+    grabPlane.setFromNormalAndCoplanarPoint(camDir, p.pod.position);
+    ray.setFromCamera(toNdc(e), camera);
+    if (!ray.ray.intersectPlane(grabPlane, grab.hit)) return;
+    grab.i = i;
+    grab.off.subVectors(p.pod.position, grab.hit);
+    grab.prev.copy(p.pod.position);
+    grab.vel.set(0, 0, 0);
+    grab.t = performance.now();
+    s.grabbed = true;
+    s.kicks.length = 0;
+  }
+  function grabMove(e) {
+    if (grab.i < 0) return;
+    const p = pods[grab.i], s = phys.P[grab.i];
+    ray.setFromCamera(toNdc(e), camera);
+    if (!ray.ray.intersectPlane(grabPlane, grab.hit)) return;
+    grab.hit.add(grab.off);
+    const now = performance.now(), dt = Math.max(8, now - grab.t) / 1000;
+    tv.subVectors(grab.hit, grab.prev).divideScalar(dt);
+    grab.vel.lerp(tv, 0.5);
+    grab.prev.copy(grab.hit);
+    grab.t = now;
+    s.off.subVectors(grab.hit, p.base);
+    s.vel.copy(grab.vel).multiplyScalar(0.2);
+    s.speed = grab.vel.length();
+  }
+  function grabEnd(throwIt) {
+    if (grab.i < 0) return;
+    const s = phys.P[grab.i];
+    s.grabbed = false;
+    if (throwIt) {
+      const fresh = performance.now() - grab.t < 120;
+      s.vel.copy(fresh ? grab.vel : tv.set(0, 0, 0)).clampLength(0, 14);
+      camera.getWorldDirection(camDir);
+      s.ang.crossVectors(camDir, s.vel).multiplyScalar(-1.3);
+      if (s.vel.length() > 2) audio.whoosh(Math.min(1, s.vel.length() / 10));
+    }
+    grab.i = -1;
+  }
+  function burst(pos, k) { fx.burst.pos.copy(pos); fx.burst.k = k; fx.burst.t0 = fx.now; }
+  function shock(pos, k) {
+    if (reducedMotion) return;
+    tv.copy(pos).project(camera);
+    fx.shock.x = tv.x * 0.5 + 0.5; fx.shock.y = tv.y * 0.5 + 0.5; fx.shock.k = k; fx.shock.t0 = fx.now;
+  }
+  function holeStart(e) {
+    fx.hole.held = true;
+    voidPoint(e, fx.hole.pos);
+    fx.hole.target.copy(fx.hole.pos);
+    cursor.set('');
+    toast('Buco nero: rilascia per farlo esplodere');
+  }
+  function holeRelease() {
+    if (!fx.hole.held) return;
+    fx.hole.held = false;
+    const k = Math.max(0.25, fx.hole.s);
+    audio.hum(false);
+    phys.blast(fx.hole.pos, bases, k);
+    burst(fx.hole.pos, (reducedMotion ? 0.6 : 1.8) * k);
+    shock(fx.hole.pos, k);
+    if (fx.gravity) floor.ripple(fx.hole.pos.x, fx.hole.pos.z, fx.now, k);
+    audio.boom(k);
+    gsap.to(fx.hole, { s: 0, duration: 0.35, ease: 'power2.in' });
+  }
+  function ping(e) {
+    const pnt = voidPoint(e, new V3());
+    phys.ping(pnt, bases, fx.now, 1);
+    burst(pnt, reducedMotion ? 0.3 : 0.75);
+    shock(pnt, 0.3);
+    if (fx.gravity) floor.ripple(pnt.x, pnt.z, fx.now, 0.6);
+    audio.ping();
+  }
+
+  const drag = { active: false, moved: false, id: null, x: 0, y: 0, x0: 0, y0: 0, t: 0, vx: 0, vy: 0, mode: '', sub: '', pointers: new Map(), pinch: 0 };
   function bindSurface(el, mode) {
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
@@ -567,7 +766,20 @@ function runShowroom(stage, world) {
         state.spinDrag = i >= 0 && i === state.selected;
         gsap.killTweensOf(state.carousel);
       }
-      if (mode === 'hero') { state.orbit.yawV = 0; state.orbit.pitchV = 0; }
+      if (mode === 'hero') {
+        state.orbit.yawV = 0; state.orbit.pitchV = 0;
+        // su una scarpa: si afferra (click breve = ispezione); sul vuoto: orbita, tenendo premuto nasce un buco nero
+        const i = state.T < 0.08 ? pickAt(e) : -1;
+        drag.sub = i >= 0 ? 'grab' : 'orbit';
+        if (i >= 0) grabStart(i, e);
+        else if (state.T < 0.08) {
+          clearTimeout(fx.hole.timer);
+          const ev = { clientX: e.clientX, clientY: e.clientY };
+          fx.hole.timer = setTimeout(() => {
+            if (drag.active && !drag.moved && drag.sub === 'orbit') { drag.sub = 'hole'; holeStart(ev); }
+          }, 380);
+        }
+      }
       if (mode === 'inspect') { insp.yawV = 0; insp.pitchV = 0; }
       try { el.setPointerCapture(e.pointerId); } catch (err) { /* puntatore già rilasciato */ }
     });
@@ -585,8 +797,10 @@ function runShowroom(stage, world) {
       const now = performance.now();
       const dt = Math.max(1, now - drag.t) / 1000;
       drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
-      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.moved = true; el.classList.add('is-dragging'); }
+      if (mode === 'hero' && drag.sub === 'hole') { voidPoint(e, fx.hole.target); return; }
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.moved = true; el.classList.add('is-dragging'); clearTimeout(fx.hole.timer); }
       if (!drag.moved) return;
+      if (mode === 'hero' && drag.sub === 'grab') { grabMove(e); return; }
       drag.vx = lerp(drag.vx, dx / dt, 0.5);
       drag.vy = lerp(drag.vy, dy / dt, 0.5);
       const k = 1 / Math.min(innerWidth, 900);
@@ -609,10 +823,19 @@ function runShowroom(stage, world) {
       const k = 1 / Math.min(innerWidth, 900);
       const fresh = performance.now() - drag.t < 90;
       const vx = fresh ? drag.vx : 0, vy = fresh ? drag.vy : 0;
+      if (mode === 'hero') {
+        clearTimeout(fx.hole.timer);
+        if (drag.sub === 'hole') { holeRelease(); return; }
+        if (drag.sub === 'grab') {
+          grabEnd(drag.moved);
+          if (drag.moved) return;
+        }
+      }
       if (e.type === 'pointerup' && !drag.moved) {
         // click / tap
         const i = pickAt(e);
         if (mode === 'hero' && i >= 0) openInspect(i, $(`.roster__btn[data-inspect="${i}"]`));
+        if (mode === 'hero' && i < 0 && state.T < 0.08) ping(e);
         if (mode === 'lineup' && i >= 0) {
           if (i === state.selected) openInspect(i, lineupSurface);
           else selectInCarousel(i);
@@ -665,6 +888,109 @@ function runShowroom(stage, world) {
     }
   });
 
+  /* -------------------------------------------- plancia comandi: gravità, torcia, warp, audio, aiuto */
+  const hud = Object.fromEntries($$('.hud__btn').map((b) => [b.dataset.fx, b]));
+  const helpEl = $('#hud-help');
+  function setGravity(on) {
+    if (on && state.T > 0.35) {
+      // la gravità vive nella hero: ci si torna in volo e poi si accende
+      if (lenis) lenis.scrollTo(0, { duration: 1.4, easing: cubicInOut });
+      else window.scrollTo(0, 0);
+    }
+    fx.gravity = on;
+    hud.gravity.setAttribute('aria-pressed', String(on));
+    toast(on ? 'Gravità attivata: le scarpe cadono' : 'Gravità zero: tornano in orbita');
+    if (!on) phys.P.forEach((s) => { s.vel.y += 1.6; s.ang.x += (Math.random() - 0.5) * 2; });
+    audio.blip();
+  }
+  function setTorch(on) {
+    fx.torch = on;
+    hud.torch.setAttribute('aria-pressed', String(on));
+    toast(on ? 'Torcia accesa: la luce segue il puntatore' : 'Torcia spenta');
+    audio.blip();
+  }
+  function setAudio(on) {
+    audio.toggle(on);
+    hud.audio.setAttribute('aria-pressed', String(audio.on));
+    if (audio.on && fx.disco) audio.beat(true);
+    toast(audio.on ? 'Audio attivo' : 'Audio spento');
+  }
+  function setHelp(open) {
+    helpEl.hidden = !open;
+    hud.help.setAttribute('aria-expanded', String(open));
+  }
+  function setDisco(on) {
+    fx.disco = on;
+    audio.beat(on);
+    toast(on ? 'Modalità disco: a gravità zero si balla' : 'Fine della festa');
+  }
+  // warp: salto in iperspazio al modello successivo (o precedente)
+  function warp(dir) {
+    const y = scrollY;
+    const stops = [0, ...M.knots.filter(([, T]) => T % 2 === 1 && T < 10).map(([yy]) => yy), M.lTop + M.lLen * 0.55];
+    const target = dir > 0 ? stops.find((v) => v > y + 40) : [...stops].reverse().find((v) => v < y - 40);
+    if (target === undefined) return;
+    if (reducedMotion || !lenis) { window.scrollTo(0, target); return; }
+    gsap.killTweensOf(fx, 'warp');
+    gsap.timeline().to(fx, { warp: 1, duration: 0.25, ease: 'power2.in' }).to(fx, { warp: 0, duration: 1.4, ease: 'power2.out' });
+    audio.whoosh(1);
+    lenis.scrollTo(target, { duration: 1.35, easing: cubicInOut, force: true });
+  }
+  $('.hud__bar').addEventListener('click', (e) => {
+    const b = e.target.closest('.hud__btn');
+    if (!b) return;
+    const k = b.dataset.fx;
+    if (k === 'gravity') setGravity(!fx.gravity);
+    if (k === 'torch') setTorch(!fx.torch);
+    if (k === 'audio') setAudio(!audio.on);
+    if (k === 'warp') warp(1);
+    if (k === 'help') setHelp(helpEl.hidden);
+  });
+  document.addEventListener('pointerdown', (e) => { if (!helpEl.hidden && !e.target.closest('.hud')) setHelp(false); });
+  // doppio click sul vuoto: warp
+  document.addEventListener('dblclick', (e) => {
+    const z = zone();
+    if ((z !== 'hero' && z !== 'chapter') || e.target.closest('a, button, .chapter__copy, .hud, .nav, dialog')) return;
+    if (pickAt(e) >= 0) return;
+    warp(1);
+  });
+  $('.hero__surface').addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // easter egg: codice Konami o 5 click veloci sul logo → modalità disco
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let kPos = 0;
+  const logoClicks = [];
+  $('.nav__logo').addEventListener('click', () => {
+    const now = performance.now();
+    logoClicks.push(now);
+    while (logoClicks.length && now - logoClicks[0] > 3000) logoClicks.shift();
+    if (logoClicks.length >= 5) { logoClicks.length = 0; setDisco(!fx.disco); }
+  });
+
+  // scorciatoie da tastiera (fuori dai campi e dai pulsanti per lo Spazio)
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || $('#concept-dialog').open) return;
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    kPos = key === KONAMI[kPos] ? kPos + 1 : key === KONAMI[0] ? 1 : 0;
+    if (kPos === KONAMI.length) { kPos = 0; setDisco(!fx.disco); return; }
+    if (insp.active) {
+      if (insp.closing || insp.i < 0) return;
+      if (key === 'h') setHolo(insp.i, !lab.holo);
+      if (key === 'c') setColorway(insp.i, (lab.cw[insp.i] + 1) % 4);
+      if (['1', '2', '3', '4'].includes(key)) setColorway(insp.i, Number(key) - 1);
+      return;
+    }
+    if (key === 'Escape' && !helpEl.hidden) { setHelp(false); hud.help.focus(); return; }
+    if (key === 'g') setGravity(!fx.gravity);
+    if (key === 'l') setTorch(!fx.torch);
+    if (key === 'm') setAudio(!audio.on);
+    if (key === '?') setHelp(helpEl.hidden);
+    if (key === ' ' && !e.target.closest('button, a, input, textarea, select, [role="group"], [role="radiogroup"]')) {
+      e.preventDefault();
+      warp(e.shiftKey ? -1 : 1);
+    }
+  });
+
   // giroscopio (facoltativo, dove il browser lo concede senza permessi): parallax della camera
   if (isMobile && !reducedMotion) {
     window.addEventListener('deviceorientation', (e) => {
@@ -712,6 +1038,7 @@ function runShowroom(stage, world) {
     renderer.setPixelRatio(pr);
     renderer.setSize(innerWidth, innerHeight, false);
     world.setQuality(pr, Q.dust[Q.level]);
+    post.resize();
   };
   applyQuality();
   function adapt(dt, rendering) {
@@ -733,6 +1060,10 @@ function runShowroom(stage, world) {
   const IDQ = new THREE.Quaternion();
   const accent = new THREE.Color(), cTmp = new THREE.Color();
   const accents = MODELS.map((m) => new THREE.Color(m.accent));
+  const dustBase = new THREE.Color('#c9d6ff');
+  const white = new THREE.Color('#ffffff');
+  const qTmp = new THREE.Quaternion();
+  const podPositions = pods.map((p) => p.pod.position);
   let lastCanvasHidden = null;
 
   function carouselSlot(i, cur, out, q) {
@@ -767,6 +1098,29 @@ function runShowroom(stage, world) {
       }
     }
 
+    // effetti: velocità di scroll, buco nero, interruttori, fisica della hero
+    fx.now = t;
+    const vel = (y - fx.prevY) / Math.max(dt, 1e-3);
+    fx.prevY = y;
+    fx.sv += (clamp(vel / 2600, -1, 1) - fx.sv) * damp(dt, 6);
+    const heroW = 1 - smooth(clamp(T / 0.5));
+    const H = fx.hole;
+    if (H.held) { H.s = Math.min(1, H.s + dt * 0.75); H.pos.lerp(H.target, damp(dt, 10)); audio.hum(true, H.s); }
+    fx.floorK += ((fx.gravity ? 1 : 0) - fx.floorK) * damp(dt, 3);
+    fx.torchK += ((fx.torch ? 1 : 0) - fx.torchK) * damp(dt, 5);
+    fx.discoK += ((fx.disco ? 1 : 0) - fx.discoK) * damp(dt, 3);
+    const floorY = isTall() ? -1.9 : -1.05;
+    camera.getWorldDirection(camDir);
+    phys.step(Math.min(dt, 1 / 30), {
+      t, gravity: fx.gravity, floorY, hole: { pos: H.pos, s: H.s * heroW }, camDir, bases,
+      onBounce: (i, pos, v) => { floor.ripple(pos.x, pos.z, t, Math.min(1, v * 0.22)); if (v > 1.2) audio.thud(Math.min(1, v * 0.25)); },
+      onHit: (v, i, j) => { pods[i].hitGlow = pods[j].hitGlow = Math.min(1, v * 0.4); audio.tick(v); },
+    });
+    // modalità disco: 120 battiti al minuto (niente lampi con movimento ridotto)
+    const beat = t * 2;
+    const pulse = reducedMotion ? 0 : Math.exp(-(beat % 1) * 5) * fx.discoK;
+    const cyc = Math.floor(beat) % 5;
+
     // pod: posizione di riposo (costellazione → showroom allargato → carosello)
     const cfg = heroCfg();
     const spread = reducedMotion ? (T < 0.5 ? 1 : 2.3) : 1 + 1.3 * smooth(clamp(T));
@@ -797,6 +1151,13 @@ function runShowroom(stage, world) {
         const len = tv.length() || 1;
         p.pod.position.addScaledVector(tv, (insp.mix * 2.4) / len);
       }
+      // fisica della hero (lanci, gravità, buco nero): pesa solo nella hero, così lo scroll resta reversibile
+      const ph = phys.P[i];
+      if (heroW > 0.001) {
+        p.pod.position.addScaledVector(ph.off, heroW);
+        if (ph.rot.w < 0.99999) p.pod.quaternion.premultiply(qTmp.copy(IDQ).slerp(ph.rot, heroW));
+      }
+      if (pulse > 0.001) p.pod.position.y += pulse * 0.09 * (i % 2 ? 1 : 0.7);
       // fluttuazione
       const inspected = insp.i === i ? insp.mix : 0;
       const floatAmt = reducedMotion ? 0 : (1 - inspected) * (focusK === i ? 0.45 : 1);
@@ -815,13 +1176,26 @@ function runShowroom(stage, world) {
       if (p.spinV) { p.spin += p.spinV * dt; p.spinV *= Math.exp(-dt * 2.2); if (Math.abs(p.spinV) < 0.01) p.spinV = 0; }
       if (want > 0) p.spin += dt * 0.24 * want * p.dir;
       else if (!p.spinV) p.spin += (Math.round(p.spin / TAU) * TAU - p.spin) * damp(dt, 2.2);
-      p.spinner.rotation.set(swayX, p.spin, swayZ);
+      // la scarpa "guarda" il cursore quando ci passa vicino
+      tv.copy(p.pod.position).project(camera);
+      const lx = stage.pointer.x - tv.x, ly = stage.pointer.y - tv.y;
+      const near = finePointer && !insp.active && grab.i !== i ? clamp(1 - Math.hypot(lx * aspect(), ly) / 0.7) : 0;
+      p.look.x += (clamp(lx * 1.4, -0.55, 0.55) * near - p.look.x) * damp(dt, 5);
+      p.look.y += (clamp(-ly * 1.0, -0.4, 0.4) * near - p.look.y) * damp(dt, 5);
+      // velocità di scroll: inclinazione e allungamento; squash al rimbalzo; disco: dondolio
+      const sv = reducedMotion ? 0 : fx.sv;
+      const wig = reducedMotion ? 0 : Math.sin(t * Math.PI * 2 + i) * 0.22 * fx.discoK;
+      p.spinner.rotation.set(swayX + p.look.y + sv * 0.35, p.spin + p.look.x, swayZ + wig);
+      const sq = ph.squash * heroW, st = Math.abs(sv);
+      p.spinner.scale.set(1 + sq * 0.1 - st * 0.04, 1 - sq * 0.2 + st * 0.14, 1 + sq * 0.1 - st * 0.04);
 
       // hover: si solleva e si illumina
-      const hv = state.hover === i && !insp.active ? 1 : 0;
+      const hv = (state.hover === i || grab.i === i) && !insp.active ? 1 : 0;
       p.hover += (hv - p.hover) * damp(dt, 9);
       p.spinner.position.y = p.hover * 0.12;
-      p.rim.glow.value = p.hover * 0.55 + inspected * 0.15;
+      p.hitGlow *= Math.exp(-dt * 4);
+      p.rim.glow.value = p.hover * 0.55 + inspected * 0.15 + p.hitGlow + pulse * 0.9;
+      p.fx.uTime.value = t;
       p.rim.strength.value = 0.28 + (focusK === i ? 0.3 : 0) + (state.mixL > 0.5 && i === selected ? 0.3 : 0);
       p.pad.scale.setScalar(1 - p.hover * 0.22);
       p.pad.material.opacity = 0.9 - p.hover * 0.35;
@@ -830,6 +1204,9 @@ function runShowroom(stage, world) {
       const holding = (insp.active && !insp.closing && insp.i === i) || (state.mixL > 0.5 && i === selected && (state.spinDrag || p.spinV));
       if (!holding) p.userQuat.slerp(IDQ, damp(dt, 3));
       p.pivot.quaternion.copy(p.userQuat);
+      // scia solo per lanci, urti ed esplosioni (non per la semplice caduta con la gravità)
+      const trailV = grab.i === i ? grab.vel.length() : fx.gravity ? Math.hypot(ph.vel.x, ph.vel.z) * 1.4 : ph.speed;
+      trails.update(camera, i, p.pod.position, trailV * heroW, dt);
     });
 
     // inerzia della rotazione in ispezione
@@ -858,7 +1235,7 @@ function runShowroom(stage, world) {
     camera.up.copy(POSE.up);
     camera.lookAt(POSE.target);
     if (POSE.roll) camera.rotateZ(POSE.roll);
-    camera.fov = POSE.fov;
+    camera.fov = POSE.fov + (reducedMotion ? 0 : fx.warp * 26);
     camera.near = POSE.near;
     const w = innerWidth, h = innerHeight;
     camera.setViewOffset(w, h, -POSE.sx * w, POSE.sy * h, w, h);
@@ -873,9 +1250,10 @@ function runShowroom(stage, world) {
       glowTarget.forEach((_, j) => { glowTarget[j] = Math.max(0, 1 - Math.abs(f - j)); });
     }
     if (insp.active) { glowTarget.fill(0); glowTarget[insp.i] = 1; }
+    if (fx.discoK > 0.01) glowTarget.forEach((g, j) => { glowTarget[j] = lerp(g, j === cyc ? 1 : 0, fx.discoK); });
     accent.setRGB(0, 0, 0);
     glowTarget.forEach((g, j) => { if (g > 0) accent.add(cTmp.copy(accents[j]).multiplyScalar(g)); });
-    world.setAccent(accent, 0.16);
+    world.setAccent(accent, 0.16 + fx.discoK * 0.45 + pulse * 0.3);
     glows.forEach((el, j) => {
       const v = Math.round(glowTarget[j] * 100) / 100;
       if (v !== glowW[j]) { glowW[j] = v; el.style.opacity = v; }
@@ -886,10 +1264,35 @@ function runShowroom(stage, world) {
     du.uTime.value = t;
     du.uMorph.value = reducedMotion ? 0 : smooth(state.mixL);
     du.uRingCenter.value.copy(LINEUP_CENTER).add(tv.set(0, 0, -(isTall() ? 1.3 : 1.8)));
-    world.setPointer(stage.pointer.sx, stage.pointer.sy, POSE.pos.distanceTo(POSE.target));
-    world.updateStreaks(dt);
+    const subjectDist = POSE.pos.distanceTo(POSE.target);
+    world.setPointer(stage.pointer.sx, stage.pointer.sy, subjectDist);
+    // anello magnetico solo con un mouse presente sulla pagina
+    du.uMagnet.value += ((finePointer && mouseIn && !insp.active ? 1 : 0) - du.uMagnet.value) * damp(dt, 6);
+    du.uRingScale.value = subjectDist / 5.3;
+    du.uHole.value.set(H.pos.x, H.pos.y, H.pos.z, H.s * heroW);
+    du.uCamDir.value.copy(camDir);
+    du.uCamRight.value.setFromMatrixColumn(camera.matrixWorld, 0);
+    du.uCamUp.value.setFromMatrixColumn(camera.matrixWorld, 1);
+    const bAge = t - fx.burst.t0;
+    du.uBurstT.value = bAge;
+    du.uBurst.value.set(fx.burst.pos.x, fx.burst.pos.y, fx.burst.pos.z, bAge < 4 ? fx.burst.k * Math.exp(-bAge * 1.1) : 0);
+    du.uColA.value.copy(dustBase).lerp(accents[cyc], fx.discoK * 0.7);
+    world.updateStreaks(dt, reducedMotion ? 0 : fx.warp);
+    // torcia d'accento che segue il puntatore
+    world.torch.intensity = fx.torchK * (2 + subjectDist * 0.9);
+    if (fx.torchK > 0.001) {
+      world.pointerWorld(stage.pointer.sx, stage.pointer.sy, subjectDist * 0.78, world.torch.position);
+      world.torch.color.copy(accent).lerp(white, 0.35);
+    }
+    // pavimento di luce e buco nero
+    floor.update(t, floorY, fx.floorK * heroW, podPositions, accent);
+    holeFx.update(camera, H.pos, H.s * heroW, t);
 
     // testi: wordmark e UI della hero, capitoli
+    // disco: il wordmark cambia colore a tempo (più lento con movimento ridotto)
+    const wcyc = reducedMotion ? Math.floor(t / 2) % 5 : cyc;
+    const wcol = fx.discoK > 0.5 ? MODELS[wcyc].accent : '';
+    if (wcol !== wordEl.dataset.col) { wordEl.dataset.col = wcol; wordEl.style.color = wcol; }
     const heroOut = clamp(T / 0.45);
     wordEl.style.opacity = state.introP < 1 ? '' : String(1 - smooth(heroOut));
     if (!reducedMotion) {
@@ -908,6 +1311,26 @@ function runShowroom(stage, world) {
 
     updateHover();
     adapt(dt, !hidden);
+
+    // render: post-processing (aberrazione, lente gravitazionale, onda d'urto) solo quando serve
+    // e solo se la qualità adattiva lo consente; altrimenti render diretto
+    if (hidden) return;
+    const pu = post.uniforms;
+    const aberr = reducedMotion || Q.level > 1 ? 0 : Math.abs(fx.sv) * 0.007 + fx.warp * 0.016;
+    pu.uAberr.value = aberr;
+    let holeOn = false;
+    if (H.s * heroW > 0.01 && Q.level <= 3) {
+      tv.copy(H.pos).project(camera);
+      camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+      tv2.copy(H.pos).addScaledVector(camRight, 0.55 * H.s + 0.1).project(camera);
+      pu.uHole.value.set(tv.x * 0.5 + 0.5, tv.y * 0.5 + 0.5, Math.abs(tv2.x - tv.x) * 0.5 * aspect(), H.s * heroW * 0.9);
+      holeOn = true;
+    } else pu.uHole.value.w = 0;
+    const sAge = t - fx.shock.t0;
+    const sk = sAge < 1.6 ? fx.shock.k * Math.exp(-sAge * 2) : 0;
+    pu.uShock.value.set(fx.shock.x, fx.shock.y, sAge * 0.75, sk);
+    const usePost = post.ok && Q.level <= 3 && (aberr > 0.0004 || holeOn || sk > 0.01);
+    post.render(world.scene, camera, usePost);
   });
 
   /* -------------------------------------------- reveal: loader → intro */

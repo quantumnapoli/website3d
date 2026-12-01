@@ -77,21 +77,77 @@ function toeHeelHeights(root) {
 
 /* ------------------------------------------------------------------ rim light nel materiale */
 // Fresnel colorato nel colore d'accento del modello + bagliore di hover, iniettato nel MeshStandardMaterial.
-function addRim(material, rim) {
+// Nello stesso shader: colorway concept con "pennellata" che scorre lungo la scarpa (uSweep) e
+// modalità ologramma rivelata da una banda di scansione (uScanY). vShoe = posizione nel sistema della scarpa.
+const SHOE_PARS = /* glsl */`
+  uniform vec3 uRimColor;
+  uniform float uRim;
+  uniform float uGlow;
+  uniform float uTime;
+  uniform float uSweep;
+  uniform float uHueA;
+  uniform vec4 uTintA;
+  uniform float uHueB;
+  uniform vec4 uTintB;
+  uniform float uScanY;
+  uniform float uHolo;
+  varying vec3 vShoe;
+  vec3 hueShift(vec3 c, float h) {
+    const vec3 k = vec3(0.57735);
+    float ca = cos(h);
+    return c * ca + cross(k, c) * sin(h) + k * dot(k, c) * (1.0 - ca);
+  }
+  // quanto è "colorata" una parte: le parti sature cambiano tinta, quelle neutre vengono tinte
+  float satMask(vec3 c) {
+    float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
+    return smoothstep(0.12, 0.38, (mx - mn) / max(mx, 1e-3));
+  }
+`;
+function addRim(material, rim, fx) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uRimColor = rim.color;
     sh.uniforms.uRim = rim.strength;
     sh.uniforms.uGlow = rim.glow;
-    sh.fragmentShader = 'uniform vec3 uRimColor;\nuniform float uRim;\nuniform float uGlow;\n' + sh.fragmentShader.replace(
-      '#include <emissivemap_fragment>',
-      `#include <emissivemap_fragment>
-      float rimF = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.6);
-      totalEmissiveRadiance += uRimColor * (rimF * (uRim + uGlow * 1.6) + uGlow * 0.06);`,
+    Object.assign(sh.uniforms, fx);
+    sh.vertexShader = 'uniform mat4 uShoeMat;\nvarying vec3 vShoe;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n  vShoe = (uShoeMat * vec4(transformed, 1.0)).xyz;',
     );
+    sh.fragmentShader = SHOE_PARS + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      float swEdge = vShoe.x - uSweep;
+      float cwB = smoothstep(0.012, -0.012, swEdge);
+      float cwSat = satMask(diffuseColor.rgb);
+      float cwHue = mix(uHueA, uHueB, cwB);
+      vec4 cwTint = mix(uTintA, uTintB, cwB);
+      diffuseColor.rgb = mix(diffuseColor.rgb, max(hueShift(diffuseColor.rgb, cwHue), 0.0), cwSat);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      float rimF = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.6);
+      totalEmissiveRadiance += uRimColor * (rimF * (uRim + uGlow * 1.6) + uGlow * 0.06);
+      // bordo luminoso della pennellata di colore
+      totalEmissiveRadiance += uRimColor * exp(-swEdge * swEdge * 2500.0) * step(-0.62, uSweep) * step(uSweep, 0.62) * 2.5;`)
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>
+      if (uHolo > 0.001) {
+        float below = smoothstep(uScanY + 0.006, uScanY - 0.006, vShoe.y) * uHolo;
+        float frH = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 1.5);
+        float lines = 0.5 + 0.5 * sin(vShoe.y * 380.0 - uTime * 7.0);
+        vec3 holo = uRimColor * (0.08 + frH * 1.6) * (0.55 + 0.45 * lines);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, holo, below);
+        float sl = exp(-pow((vShoe.y - uScanY) * 90.0, 2.0)) * step(uScanY, 0.32) * step(-0.32, uScanY);
+        gl_FragColor.rgb += uRimColor * sl * 2.2 * uHolo;
+      }`)
+      .replace('#include <tonemapping_fragment>', `#include <tonemapping_fragment>
+      // tintura delle parti neutre dopo la tone mapping (riflessi compresi, valori già in 0-1)
+      float cwL = dot(gl_FragColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, clamp(cwL * cwTint.rgb * 1.15, 0.0, 1.0), cwTint.a * (1.0 - cwSat) * (1.0 - uHolo * 0.9));`);
   };
-  material.customProgramCacheKey = () => 'gravity-rim';
+  material.customProgramCacheKey = () => 'gravity-shoe';
   material.needsUpdate = true;
 }
+
+// sovrapposizione wireframe dell'ologramma, creata solo al primo uso
+const WIRE_VS = 'uniform mat4 uShoeMat; varying vec3 vShoe; void main(){ vShoe = (uShoeMat * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const WIRE_FS = 'uniform vec3 uRimColor; uniform float uScanY; uniform float uHolo; varying vec3 vShoe; void main(){ if (vShoe.y > uScanY) discard; gl_FragColor = vec4(uRimColor * 0.55 * uHolo, 1.0); }';
 
 /* ------------------------------------------------------------------ pad di levitazione */
 function padTexture(hex) {
@@ -123,21 +179,49 @@ function buildPod(model, root, index) {
     strength: { value: 0.35 },
     glow: { value: 0 },
   };
-  holder.traverse((o) => {
-    if (!o.isMesh) return;
-    o.frustumCulled = true;
-    const m = o.material;
-    m.envMapIntensity = 1;
-    if (m.map) m.map.anisotropy = 4;
-    addRim(m, rim);
-  });
-
+  // uniform degli effetti (colorway, ologramma), condivise dai materiali della scarpa
+  const fx = {
+    uTime: { value: 0 }, uSweep: { value: -1 },
+    uHueA: { value: 0 }, uTintA: { value: new THREE.Vector4(1, 1, 1, 0) },
+    uHueB: { value: 0 }, uTintB: { value: new THREE.Vector4(1, 1, 1, 0) },
+    uScanY: { value: -0.5 }, uHolo: { value: 0 },
+  };
   const pod = new THREE.Group();
   const spinner = new THREE.Group();
   const pivot = new THREE.Group();
   pod.add(spinner);
   spinner.add(pivot);
   pivot.add(holder);
+  pod.updateMatrixWorld(true);
+  const meshes = [];
+  const pivotInv = pivot.matrixWorld.clone().invert();
+  holder.traverse((o) => {
+    if (!o.isMesh) return;
+    o.frustumCulled = true;
+    const m = o.material;
+    m.envMapIntensity = 1;
+    if (m.map) m.map.anisotropy = 4;
+    // matrice mesh → sistema della scarpa normalizzata (fissa)
+    const shoeMat = { value: pivotInv.clone().multiply(o.matrixWorld) };
+    addRim(m, rim, { ...fx, uShoeMat: shoeMat });
+    meshes.push({ mesh: o, shoeMat });
+  });
+  let wire = null;
+  const makeWire = () => {
+    if (wire) return wire;
+    wire = meshes.map(({ mesh, shoeMat }) => {
+      const w = new THREE.Mesh(mesh.geometry, new THREE.ShaderMaterial({
+        vertexShader: WIRE_VS, fragmentShader: WIRE_FS, wireframe: true, transparent: true,
+        blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+        uniforms: { uShoeMat: shoeMat, uRimColor: rim.color, uScanY: fx.uScanY, uHolo: fx.uHolo },
+      }));
+      w.frustumCulled = false;
+      mesh.add(w);
+      return w;
+    });
+    return wire;
+  };
+  const showWire = (v) => { if (v) makeWire(); if (wire) wire.forEach((w) => { w.visible = v; }); };
 
   // proxy per il raycast (box invisibile, molto più leggero dei 30k vertici)
   const proxy = new THREE.Mesh(new THREE.BoxGeometry(dims.L * 1.02, dims.H * 1.05, dims.W * 1.1), new THREE.MeshBasicMaterial());
@@ -155,7 +239,7 @@ function buildPod(model, root, index) {
   pod.add(pad);
 
   return {
-    index, model, dims, pod, spinner, pivot, holder, proxy, pad, rim,
+    index, model, dims, pod, spinner, pivot, holder, proxy, pad, rim, fx, showWire,
     accent: new THREE.Color(model.accent),
     // stato
     spin: 0, hover: 0, lift: 0,
@@ -175,6 +259,14 @@ const DUST_VS = /* glsl */`
   uniform vec3 uPointer;
   uniform float uPointerR;
   uniform float uPR;
+  uniform vec4 uHole;
+  uniform vec4 uBurst;
+  uniform float uBurstT;
+  uniform vec3 uCamDir;
+  uniform float uMagnet;
+  uniform float uRingScale;
+  uniform vec3 uCamRight;
+  uniform vec3 uCamUp;
   varying float vAlpha;
   varying float vTint;
   void main() {
@@ -185,9 +277,38 @@ const DUST_VS = /* glsl */`
     vec3 ring = uRingCenter + vec3(cos(a) * aRing.y, aRing.z + sin(a * 3.0 + s) * 0.04, sin(a) * aRing.y);
     // morph: due terzi del pulviscolo si ricompongono nell'anello, il resto resta sospeso
     p = mix(p, ring, uMorph * step(aSeed, 0.66));
+    // pozzo gravitazionale: spirale attorno all'asse di vista e contrazione verso il buco
+    if (uHole.w > 0.001) {
+      vec3 h = p - uHole.xyz;
+      float hd = length(h);
+      float ang = uHole.w * (1.8 / (hd + 0.35)) + uTime * uHole.w * 1.6 / (hd + 0.5);
+      float c = cos(ang), sn = sin(ang);
+      h = h * c + cross(uCamDir, h) * sn + uCamDir * dot(uCamDir, h) * (1.0 - c);
+      h *= 1.0 - uHole.w * 0.6 * exp(-hd * 0.3);
+      p = uHole.xyz + h;
+    }
+    // esplosione / onda sonar: un fronte sferico che spinge il pulviscolo
+    if (uBurst.w > 0.001) {
+      vec3 b = p - uBurst.xyz;
+      float bd = length(b);
+      float x = (bd - uBurstT * 3.2) * 1.4;
+      p += b / max(bd, 1e-3) * exp(-x * x) * uBurst.w;
+    }
+    // cursore magnetico: una parte del pulviscolo forma un anello che ruota attorno al puntatore,
+    // il resto vicino al puntatore si apre a guscio
     vec3 d = p - uPointer;
     float dist = length(d);
-    p += (d / max(dist, 1e-3)) * smoothstep(uPointerR, 0.0, dist) * 0.55;
+    // le misure seguono la distanza del soggetto: l'anello ha la stessa grandezza a schermo in ogni inquadratura
+    float pr = uPointerR * uRingScale;
+    float mw = smoothstep(pr, pr * 0.2, dist) * uMagnet;
+    p = mix(p, uPointer + d / max(dist, 1e-3) * pr * 0.4, mw * 0.8);
+    float ringSel = step(0.86, aSeed) * uMagnet;
+    if (ringSel > 0.0) {
+      float ra = s * 7.0 + uTime * (0.5 + aSeed * 0.5);
+      float rr = pr * 0.42 * (0.85 + 0.3 * fract(aSeed * 91.7));
+      vec3 rp = uPointer + (uCamRight * cos(ra) + uCamUp * sin(ra)) * rr;
+      p = mix(p, rp, ringSel);
+    }
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
     float z = -mv.z;
@@ -239,6 +360,9 @@ function buildDust(count) {
     uniforms: {
       uTime: { value: 0 }, uSize: { value: 38 }, uMorph: { value: 0 }, uRingCenter: { value: new THREE.Vector3() },
       uPointer: { value: new THREE.Vector3(999, 999, 999) }, uPointerR: { value: 1.1 }, uPR: { value: 1 },
+      uHole: { value: new THREE.Vector4() }, uBurst: { value: new THREE.Vector4() }, uBurstT: { value: 0 },
+      uCamDir: { value: new THREE.Vector3(0, 0, -1) }, uMagnet: { value: 0 }, uRingScale: { value: 1 },
+      uCamRight: { value: new THREE.Vector3(1, 0, 0) }, uCamUp: { value: new THREE.Vector3(0, 1, 0) },
       uColA: { value: new THREE.Color('#c9d6ff') }, uColB: { value: new THREE.Color('#ff7a4d') }, uOpacity: { value: 0.75 },
     },
   });
@@ -309,20 +433,27 @@ export function createWorld(stage, roots, { mobile = false } = {}) {
   const prevCam = new THREE.Vector3().copy(camera.position);
   let speedS = 0;
 
-  function updateStreaks(dt) {
+  // boost: salto in iperspazio (warp), le scie diventano stelle che corrono verso lo spettatore
+  const FWD = new THREE.Vector3(0, 0, -1);
+  function updateStreaks(dt, boost = 0) {
     const v = tmp.copy(camera.position).sub(prevCam).divideScalar(Math.max(dt, 1e-3));
     prevCam.copy(camera.position);
     const speed = v.length();
     speedS += (speed - speedS) * Math.min(1, dt * 8);
-    const k = THREE.MathUtils.smoothstep(speedS, 1.6, 7);
+    let k = THREE.MathUtils.smoothstep(speedS, 1.6, 7);
+    let spd = speedS;
+    if (boost > k) { k = boost; spd = Math.max(spd, 26 * boost); }
     streaks.lines.visible = k > 0.01;
-    streaks.lines.material.opacity = k * 0.55;
+    streaks.lines.material.opacity = k * (0.55 + boost * 0.45);
     if (!streaks.lines.visible) return k;
     invQ.copy(camera.quaternion).invert();
     velLocal.copy(v).applyQuaternion(invQ);
     if (velLocal.lengthSq() < 1e-6) velLocal.set(0, 0, -1);
     const dir = velLocal.normalize();
-    const len = 0.25 + k * 1.6;
+    if (boost > 0.01) dir.lerp(FWD, Math.min(1, boost * 1.5)).normalize();
+    const speedS0 = speedS;
+    speedS = spd;
+    const len = 0.25 + k * 1.6 + boost * 2.5;
     const pos = streaks.lines.geometry.attributes.position.array;
     const col = streaks.lines.geometry.attributes.color.array;
     const cA = accentNow;
@@ -346,21 +477,31 @@ export function createWorld(stage, roots, { mobile = false } = {}) {
     });
     streaks.lines.geometry.attributes.position.needsUpdate = true;
     streaks.lines.geometry.attributes.color.needsUpdate = true;
+    speedS = boost > 0.01 ? speedS0 : speedS;
     return k;
   }
 
   const accentNow = new THREE.Color('#4a66ff');
   const keyBase = new THREE.Color('#ffffff');
 
+  // torcia: luce puntiforme che segue il puntatore (sempre presente, intensità 0 quando spenta: niente ricompilazioni)
+  const torch = new THREE.PointLight('#ffffff', 0, 0, 1.3);
+  scene.add(torch);
+
   return {
-    THREE, scene, camera, renderer, pods, dust, streaks, accentNow,
+    THREE, scene, camera, renderer, pods, dust, streaks, accentNow, torch, key,
     setAccent(color, mix = 0.18) {
       accentNow.copy(color);
       key.color.copy(keyBase).lerp(color, mix);
     },
     updateStreaks,
+    // punto del mondo sotto il puntatore, alla distanza indicata dalla camera
+    pointerWorld(ndcX, ndcY, depth, out) {
+      tmp.set(ndcX, ndcY, 0.5).unproject(camera).sub(camera.position).normalize();
+      return out.copy(camera.position).addScaledVector(tmp, depth);
+    },
     setPointer(ndcX, ndcY, depth) {
-      // pointer nel mondo alla profondità del soggetto, per spingere via il pulviscolo
+      // pointer nel mondo alla profondità del soggetto, per l'anello magnetico del pulviscolo
       tmp.set(ndcX, ndcY, 0.5).unproject(camera).sub(camera.position).normalize();
       dust.material.uniforms.uPointer.value.copy(camera.position).addScaledVector(tmp, depth);
     },
