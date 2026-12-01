@@ -243,6 +243,27 @@ Ogni sito ha un **loading proprio** che racconta il concept con il linguaggio de
 ### 10.6 BrasCafè: hero e finale sostituiti (30/11/2026)
 Su richiesta del committente il film «filiera» di BrasCafè (clip MAGI-2 concatenate con dissolvenze) è stato sostituito da **un unico video MAGI-2 da 10 s** scelto dal committente (piantagione → ciliegia → chicco → tostatura → macinatura → espresso). Esiste solo in 16:9: su mobile è un ritaglio centrale 9:16. La sequenza «espresso» del finale (tazzina sovrapposta) è un piano sequenza MiniMax H3 da 8 s. Un primo hero MiniMax H3 è stato pubblicato e poi sostituito; le 8 clip generate sono costate 128 crediti, oltre il budget dato dal committente. Le cartelle dei fotogrammi hanno nomi nuovi (`hero-magi`, `tazzina-h3`) perché `/seq/*` ha cache di 7 giorni. Dettagli in `apps/brascafe/docs/STORYBOARD.md`.
 
+### 10.7 Effetti interattivi (1/12/2026)
+Su richiesta del committente ogni sito ha ricevuto un effetto interattivo proprio, coerente con il concept, in `apps/<slug>/components/Fx.tsx` (nessun componente condiviso: il kit fornisce solo `gsap` e `onReveal`).
+
+| Sito | Effetto | Desktop (puntatore) | Touch |
+|---|---|---|---|
+| Caffen | Tavolo da disegno | mirino a fili d'oro con quota X·Y, schede inclinate come lastre, bottoni magnetici | il tocco incrocia i fili e legge la quota |
+| Kenon | Echi del tempo | cinque anelli d'ottone in ritardo l'uno sull'altro, quadrante con lancetta sui comandi, bottoni con elastico | il tocco è un rintocco di anelli |
+| BrasCafè | Polline e rugiada | polline su canvas che si scosta dal puntatore, goccia di rugiada che segue il cursore | polline ridotto (13 granelli) |
+| Italmoka | Scintille | faville dal puntatore, colpo di mantice al clic, brace nei bottoni | faville al tocco |
+| Evan Caffè | Aggancio | mirino a squadrette che aggancia i comandi e ne legge tipo e misura | aggancio del comando toccato |
+| Pericaff | Occhio di bue | seguipersona caldo con sala abbassata del 34 %, bottoni magnetici | lampo di proiettore al tocco |
+| Caffè OPERA | Visita guidata | disco di bronzo, cartellino «Vedi» sulle opere, cornici che si inclinano | il disco pulsa nel punto toccato |
+| Moka Extra | Carezza sul velluto | due riflessi (cremisi e oro) che inseguono il gesto, filo di luce sui bottoni d'oro | riflessi che vagano da soli (CSS) |
+| Caffè ACO | Scia e rotta | cerchi d'acqua dietro il puntatore, bussola con rotta in gradi | sasso nell'acqua al tocco |
+| Portfolio | — | schede inclinate verso il puntatore con riflesso sull'anteprima | — |
+
+- **Regole comuni**: partono dopo il loading (`onReveal`); elementi decorativi `aria-hidden` con `pointer-events: none`; il cursore di sistema resta visibile; solo `transform`/`opacity` o canvas a densità 1; i canvas di Italmoka e ACO disegnano solo finché c'è qualcosa in movimento; nessun effetto con `prefers-reduced-motion`.
+- **Trappola trovata**: GSAP ingloba le proprietà CSS `scale`/`rotate` dell'elemento che anima e le azzera inline, quindi gli stati via classe (`.is-hot`) non si applicavano. Gli stati stanno ora su un elemento figlio che GSAP non tocca.
+- **Caffè Moreno non è stato toccato**: la versione online contiene lavoro di un'altra sessione (sezione «Lo spot», nuova cronologia) che non è in questo ramo; ripubblicare dal ramo l'avrebbe cancellato.
+- **Ottimizzazione**: non è stata fatta un'ottimizzazione delle prestazioni. Misura di controllo su ACO (Lighthouse mobile, build locale): TBT 627 ms, di cui circa 520 ms in un solo task di React DOM (idratazione), non nel loading né negli effetti. Ridurlo richiede di spezzare l'idratazione della pagina: è il prossimo passo utile, non una regolazione rapida.
+
 ## 9. Riproduzione
 
 Vedi [`../README.md`](../README.md) per struttura, pipeline, comandi di build, test e pubblicazione.
