@@ -960,23 +960,144 @@ Prompt del committente (01/12/2026), riportato testuale:
 | 07 | BEYOND TOMORROW | 0.78–0.90 | THE FUTURE IS NOT WAITING. / NEITHER ARE WE. |
 | 08 | THE FINAL STATEMENT | 0.90–1.00 | THE FUTURE IS BUILT. / LET'S BUILD WHAT'S NEXT. / START A PROJECT → |
 
+## Regia per capitolo (come è stata realizzata)
+
+| # | Progress | Trasformazione fisica | Camera | Testo (effetto) |
+|---|---|---|---|---|
+| 01 | 0–0.12 | Una particella arancione pulsa nel buio → tre gusci geodetici di particelle → reticolo 3D 11×6×11 (nodi + punti sugli spigoli) → le linee crescono dai nodi → il reticolo collassa sulle linee maestre del terreno, la griglia si propaga per raggio | dolly indietro, poi crane verso il terreno | split per caratteri · scala |
+| 02 | 0.12–0.25 | La griglia (≈35 000 segmenti, 8 300 su mobile) ondeggia, si apre in tre gradoni con tagli arancioni; pali che risalgono, diaframmi calati, puntoni d'acciaio che attraversano lo scavo, plinti su traiettorie a parabola, cordoli che crescono da plinto a plinto, conci della platea | orbita di ~90° in discesa | maschera dal basso · clip-path |
+| 03 | 0.25–0.42 | La torre cresce piano per piano: nucleo, pilastri, travi che si collegano, solai che emergono, pannelli di facciata che si agganciano con una rotazione a cerniera; i puntoni provvisori si ritirano; coronamento e antenna | spirale ascendente, volo attraverso il giardino pensile del corpo A, inquadratura monumentale dal basso | profondità (translateZ) · clip-path che sale con la torre · etichetta "Livello" agganciata al fronte del cantiere |
+| 04 | 0.42–0.54 | I pannelli davanti alla camera si separano, la camera entra tra due pilastri; l'edificio si apre in un esploso tecnico (piani separati in verticale, facciate verso l'esterno, impianti sotto i solai) con linee tecniche tratteggiate | dolly sulla facciata, fly-through, uscita a tre quarti | parole che ruotano come pannelli · maschera orizzontale · 4 etichette HTML ancorate al 3D |
+| 05 | 0.54–0.65 | Una trave viene estratta dalla torre, una banda di scansione la percorre, si dissolve a voxel in particelle che formano la microstruttura: reticolo a corpo centrato (acciaio), aggregati sferici (cemento), fogli stratificati (vetro); emergono STEEL, CONCRETE, GLASS | dolly sulla trave e volo nel corridoio della materia | tipografia spaziale (parole collocate nello spazio 3D) · etichette dei materiali ancorate agli oggetti |
+| 06 | 0.65–0.78 | Il suolo urbano si espande per raggio con un fronte arancione; la città nasce a onde dal grattacielo (≈480 volumi istanziati di sei tipologie, passerelle; 160 su mobile), con il fronte di costruzione incandescente in cima a ogni volume; ombre del sole | crane indietro e in alto: la torre diventa parte del sistema urbano | caratteri che convergono da posizioni sparse · estensione orizzontale |
+| 07 | 0.78–0.90 | Dal giorno alla notte: finestre che si accendono progressivamente (shader), bordi stradali e mezzerie luminosi, linee energetiche sugli spigoli delle torri, particelle lungo le strade nei due sensi | sorvolo con roll controllato | parole che scorrono lateralmente · clip-path che si apre dal centro |
+| 08 | 0.90–1.00 | Gli edifici si dissolvono a voxel; ogni particella nasce esattamente dal voxel che scompare (stesso hash nei due shader) e converge a spirale verso il centro dello schermo, dove compone il simbolo VERTEX | la camera si allontana in alto e si ferma | caratteri che convergono in profondità · maschera · CTA con rotazione 3D |
+
+## Architettura tecnica
+
+HTML/CSS/JS statici, moduli ES, nessun build step. Three.js r170, GSAP 3.12 + ScrollTrigger, Lenis dal motore condiviso (`_shared/`).
+
+| Modulo | Responsabilità (§19 del prompt) |
+|---|---|
+| `js/main.js` | Bootstrap: sceglie la modalità (3D, movimento ridotto, senza WebGL), costruisce il mondo, compila gli shader prima di mostrare la pagina, ciclo per frame, pulizia su `pagehide` |
+| `js/renderer.js` | Rendering: `createStage` del motore, nebbia, cupola del cielo procedurale, luci (emisfero, sole con ombre, controluce, 2 luci puntiformi riusate in tutti i capitoli) |
+| `js/camera-rig.js` | Camera system: chiavi `{p, pos, look, fov, roll, par}` su spline Catmull-Rom centripete; regia mobile derivata con inquadrature più strette, chiavi solo-desktop rimosse, roll ridotto; parallasse del puntatore |
+| `js/timeline.js` | Scroll timeline: progress globale 0→1 da ScrollTrigger (quantizzato a 1e-5), interpolazione esponenziale, capitoli e intervalli, navigazione ai capitoli; con movimento ridotto salta allo stato chiave del capitolo visibile |
+| `js/director.js` | Regia: funzione di p che imposta atmosfera, luci, terreno, costruzione, esploso, notte, particelle, visibilità degli oggetti |
+| `js/world.js` | Coordinate condivise (scavo, volumi della torre, ingresso, laboratorio, maglia urbana) |
+| `js/generators/` | Geometry generators: `terrain.js` (griglia e scavo in GPU, suolo urbano procedurale), `foundation.js`, `tower.js` (≈3 100 componenti, 2 560 su mobile), `city.js` (+ linee energetiche), `lab.js` (trave, STEEL, CONCRETE, GLASS), `symbol.js`, `geo.js` (geometrie unitarie) |
+| `js/particles.js` | Particle systems: un buffer con 8 stati bersaglio calcolati in GPU, linee del reticolo, polvere atmosferica attorno alla camera, flussi urbani |
+| `js/shaders/` | Material shaders: `build.js` (trasformazione di costruzione per istanza, highlight, fronte incandescente, finestre notturne, dissoluzione a voxel, materiale di profondità per le ombre), `materials.js` (materiali condivisi e mappa d'ambiente PMREM generata in codice) |
+| `js/interaction.js` | Interaction system: puntatore con inerzia, particelle magnetiche, componenti selezionabili (hover, tap, tastiera), CTA 3D |
+| `js/overlays.js` | HTML overlays: timeline GSAP in pausa guidate da p (16 blocchi di testo, 14 effetti di comparsa diversi), etichette ancorate al 3D con linee guida SVG, menu, indicatore, progress, dialog |
+| `js/responsive.js` | Responsive behavior: profilo desktop/mobile e budget (particelle, risoluzione del terreno, raggio e densità della città, ombre) |
+| `js/perf.js` | Performance management: qualità adattiva a 5 livelli (densità di pixel, ombre, quota di particelle); `?q=high|mid|low` la blocca |
+| `js/fallback.js` | Senza WebGL: un disegno assonometrico SVG generato dal codice per ogni capitolo |
+
+Determinismo: ogni componente costruito ha in attributi la finestra `[t0, t1]`, il modo (traslazione, crescita in Y, in X, in XZ),
+l'offset e la rotazione iniziali, l'arco della traiettoria e il vettore dell'esploso; la posizione finale è nella `instanceMatrix`.
+Il vertex shader calcola la trasformazione da `uP`: la stessa p dà sempre la stessa scena, avanti e indietro.
+Solo microanimazioni ambientali dipendono dal tempo (pulsazione della prima particella, polvere, flussi, impulsi sulle linee energetiche).
+`?freeze` ferma anche quelle (usato nel test di reverse).
+
+Prestazioni: InstancedMesh per ogni tipo di componente (≈30 draw call nelle scene più dense), BufferGeometry e buffer riusati,
+materiali condivisi, nessuna allocazione per frame nel ciclo, frustum culling con sfere allargate per gli elementi in volo,
+mappa delle ombre ricalcolata solo quando la scena cambia (al massimo ogni 0,0008 di progress, più un ricalcolo esatto a scroll fermo),
+oggetti spenti fuori dal loro capitolo, città inizializzata in differita, shader compilati prima di mostrare la pagina,
+`dispose` di geometrie, materiali, renderer e listener su `pagehide`.
+
+## Tipografia
+
+- **Unbounded** (Google Fonts, 300/500/700) per titoli e interfaccia: sans geometrica larga, costruita su forme quasi
+  modulari. A corpo monumentale e in maiuscolo dà la sensazione di lettere "costruite", coerente con il tema; è riconoscibile
+  senza essere un font abusato da landing page.
+- **IBM Plex Mono** (400/500) per numerazione, etichette tecniche, quote e progress: il registro della tavola di progetto.
+- Headline del committente testuali (scritte in minuscolo nel sorgente per la lettura assistita, mostrate in maiuscolo con CSS),
+  con `lang="en"`; il testo completo resta sull'`aria-label` dell'intestazione quando i caratteri sono divisi.
+
+## Simbolo del brand
+
+Un **vertice**: due travi spesse che convergono in basso, la linea d'imposta superiore interrotta al centro, un filo a piombo
+che cade nel varco e un nodo quadrato ruotato, arancione, nel punto in cui le forze si incontrano. Disegnato una volta sola
+(`#vx-symbol` in `index.html`, tratti in `js/generators/symbol.js`) e usato per logo, loader, favicon, dialog, versione SVG
+senza WebGL e come bersaglio delle particelle nel finale (campionamento su contorni e riempimento, due strati in profondità,
+particelle del nodo in arancione).
+
+## Interazioni (§13)
+
+1. **Particelle magnetiche**: spinta in spazio schermo attorno al puntatore con attacco rapido e ritorno graduale (tutti i capitoli
+   con particelle, polvere compresa). Touch: il dito che scorre sposta il campo.
+2. **Architettura interattiva** (cap. 04): STRUCTURE, ENGINEERING, MATERIALS, DESIGN. Hover sul componente 3D (raycast) o
+   sull'etichetta, tap, oppure focus da tastiera: highlight emissivo, leggera rotazione e scala del gruppo, linea tecnica SVG
+   dall'etichetta al componente, descrizione che si apre nell'etichetta (`aria-pressed`). Nessun popup.
+3. **Parallasse della camera** con inerzia, ampiezza decisa per chiave di camera (ridotta su mobile).
+4. **Materiali reattivi** (cap. 05): luce che segue il puntatore sull'acciaio, frammenti di cemento spinti e richiamati,
+   increspatura di fresnel sul vetro.
+5. **CTA 3D**: inclinazione e strati sfalsati in profondità che seguono il puntatore, pressione al tap/click; le particelle del
+   simbolo "respirano" al passaggio sul pulsante.
+6. **Tipografia spaziale**: parole collocate nello spazio 3D nel capitolo 05, etichette dei materiali e dei componenti ancorate
+   agli oggetti, quota "Livello" che sale con il fronte del cantiere.
+7. **Transizioni particellari**: particelle → reticolo → terreno; trave → materia; città → simbolo.
+
 ## Checklist
 
-- [ ] Nessuna immagine, video, GIF o sequenza di immagini nella pagina (verificato sulle richieste di rete)
-- [ ] 8 capitoli in un unico ambiente 3D, canvas sempre visibile, timeline globale 0 → 1 deterministica e reversibile
-- [ ] Ogni capitolo verificato in avanti e all'indietro
-- [ ] Camera rig: dolly, orbit, crane, fly-through, roll controllato
-- [ ] ≥ 5 sistemi interattivi (particelle magnetiche, architettura interattiva, parallax camera, materiali, CTA 3D, tipografia spaziale)
-- [ ] Interfaccia: logo, menu ai capitoli (tastiera e touch), indicatore capitolo a destra, progress in basso
-- [ ] Regia mobile dedicata
-- [ ] Fallback senza WebGL in CSS/SVG + testi
-- [ ] `prefers-reduced-motion`: stati statici navigabili
-- [ ] Qualità adattiva (pixel ratio, complessità)
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati
+- [x] Nessuna immagine, video, GIF o sequenza di immagini nella pagina (0 richieste di tipo image/media o con estensione raster/video, desktop e mobile)
+- [x] 8 capitoli in un unico ambiente 3D, canvas sempre visibile, timeline globale 0 → 1 deterministica e reversibile
+- [x] Ogni capitolo verificato in avanti e all'indietro (16 progress, 2 per capitolo, desktop e mobile, confronto pixel)
+- [x] Camera rig: dolly, orbit, crane, fly-through, roll controllato, variazioni di focale
+- [x] ≥ 5 sistemi interattivi (7, vedi sopra)
+- [x] Interfaccia: logo, menu ai capitoli (tastiera e touch), indicatore capitolo a destra, progress in basso
+- [x] Regia mobile dedicata (390×844: chiavi proprie, ⅓ delle particelle, terreno e città ridotti, niente ombre)
+- [x] Fallback senza WebGL in CSS/SVG + testi (verificato con `?nogl`)
+- [x] `prefers-reduced-motion`: stati statici navigabili, niente Lenis (verificato con l'emulazione di Playwright)
+- [x] Qualità adattiva (pixel ratio, ombre, particelle)
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati
+- [ ] Prova su GPU reale e su smartphone reale (non disponibile in questo ambiente)
 
 ## Stato e note
 
-- Stato: in sviluppo.
-- URL: —
-- Autovalutazione: —
+- Stato: pubblicato il 01/12/2026 su Netlify (progetto `vertex-the-future-is-built`).
+- URL: https://vertex-the-future-is-built.netlify.app
+- Revisione prima del deploy: capitolo 08 riorganizzato in una colonna unica (numerazione, titolo, sottotitolo e CTA si sovrapponevano su desktop; su schermi bassi la numerazione si nasconde e il titolo si riduce); capitolo 06 con velatura ai bordi ed etichetta su fondo scuro, perché il cielo diurno chiaro rendeva illeggibili intestazione e indicatore.
+- URL pubblico non verificabile da questo ambiente (rete che blocca *.netlify.app): deploy in stato "ready" secondo l'API Netlify.
+- Test eseguiti (01/12/2026, Chromium headless con GPU software SwiftShader):
+  - `scripts/test-sites.mjs --only=vertexfuture`: **PASS**, 0 errori JS, 0 risorse 404, WebGL attivo, desktop e mobile.
+  - `scripts/shots.mjs` + contact sheet desktop e mobile: guardati tutti i fotogrammi.
+  - Script dedicato (nello scratchpad della sessione): 16 progress fissi (2 per capitolo) raggiunti scorrendo in avanti e poi
+    all'indietro da p = 1, con `?freeze&q=high`, desktop 1440×900 e mobile 390×844, confronto pixel (soglia 24/255).
+    Giro completo: 29/32 coppie sotto lo 0,5 % di pixel diversi; le tre oltre (desktop 0,82 e 0,88, mobile 0,58) sono state
+    corrette (smorzamento della timeline a tempo reale, etichette arrotondate al pixel) e riprovate: mobile 0,58 → 0 %,
+    desktop 0,88 → 0,09 %, desktop 0,82 → 0,56 % (bordi di testo e di finestre a mezzo pixel, differenza media < 1/255).
+    Nessuna coppia mostra uno stato diverso della scena.
+  - Rete: 34 richieste, nessuna di tipo image/media né con estensione raster o video (solo HTML, CSS, JS, font Google).
+  - Movimento ridotto (emulato): niente Lenis, un capitolo per schermata, scena allo stato chiave. Senza WebGL (`?nogl`): 8 disegni SVG.
+  - Tastiera: menu (apertura, focus sulla voce corrente, Esc con ritorno del focus, salto al capitolo), focus sugli hotspot che
+    evidenzia il gruppo 3D, CTA → `<dialog>` modale con focus sul pulsante, Esc e ritorno del focus sulla CTA.
+  - `scripts/perf.mjs` (solo relativo, GPU software): desktop 5,8 fps (3,8 prima delle ottimizzazioni), mobile 12,9 fps;
+    il sito `vertex` con video misura 39 fps nello stesso ambiente. Con la GPU software il costo è quasi tutto per pixel
+    (a densità 0,2 il fotogramma scende da ~800 a ~160 ms).
+- Parametri di servizio: `?freeze` (tempo ambientale fermo), `?q=high|mid|low` (qualità fissa), `?nogl` (forza la versione SVG),
+  `?still` (forza gli stati statici).
+- `media/og.jpg` e `media/thumb.jpg` sono screenshot del rendering reale, usati solo per anteprime social/portfolio: la pagina non li carica.
+- Problemi noti:
+  - Fluidità e 60/30 fps **non verificati su hardware reale**: in questo ambiente esiste solo la GPU software; la qualità adattiva
+    riduce densità di pixel, ombre e particelle quando il fotogramma supera 26 ms, ma va provata su un laptop e uno smartphone veri.
+  - L'interno del capitolo 04 (attraversamento del piano) ha superfici ancora piuttosto piatte rispetto all'esploso che segue.
+  - La città di giorno è un plastico di volumi puliti (finestre procedurali, sei tipologie): leggibile ma meno ricca della scena notturna.
+  - Nell'effetto "slide" del capitolo 07 le parole si sovrappongono per pochi fotogrammi durante l'ingresso e l'uscita.
+
+### Autovalutazione (criteri di `docs/BRIEF.md` §8)
+
+| Criterio | Voto | Nota |
+|---|---|---|
+| Impatto visivo | 9 | reticolo che diventa terreno, scavo a gradoni, esploso tecnico con etichette, città che si accende, simbolo di particelle |
+| Originalità | 9 | un solo ambiente 3D senza media, particelle che nascono dai voxel dell'architettura e la ricompongono |
+| Fedeltà al brand | 9 | palette del committente, arancione solo come accento industriale, simbolo e tipografia coerenti, nessun neon |
+| Animazioni | 9 | ogni componente con traiettoria e finestra propria, camera su spline, 14 effetti tipografici diversi |
+| Qualità del rendering (al posto dei media) | 8,5 | materiali procedurali senza texture: acciaio e vetro convincenti, cemento e interni più semplici |
+| Fluidità scroll | 7 | timeline deterministica e reversibile verificata; fps reali non misurabili qui |
+| Mobile | 8,5 | regia e budget dedicati, testi adattati e verificati; manca la prova su telefono reale |
+| Prestazioni | 7 | instancing, culling, ombre a richiesta, qualità adattiva; pesante sulla GPU software |
+| Storytelling | 9,5 | otto trasformazioni fisiche continue, nessun taglio, dalla particella al simbolo |
+| Qualità complessiva | 9 | |

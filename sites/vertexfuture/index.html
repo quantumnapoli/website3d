@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VERTEX — The Future Is Built</title>
+  <meta name="description" content="VERTEX, impresa immaginaria di costruzioni e ingegneria: un universo architettonico 3D renderizzato in tempo reale nel browser, dalla prima particella alla città. Concept dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#080A0D">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VERTEX — The Future Is Built">
+  <meta property="og:description" content="Un universo architettonico generato in tempo reale: particelle, fondazioni, torre, città. Concept dimostrativo di un brand immaginario.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23080A0D'/%3E%3Cpath d='M10 18H40M60 18H90' stroke='%23F2F2EF' stroke-width='7'/%3E%3Cpath d='M12 18L50 84L88 18' fill='none' stroke='%23F2F2EF' stroke-width='10' stroke-linejoin='miter'/%3E%3Crect x='43' y='77' width='14' height='14' transform='rotate(45 50 84)' fill='%23FF5A1F'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Unbounded:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Modalità decise prima del primo paint: movimento ridotto e assenza di WebGL.
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var c = document.createElement('canvas');
+        if (!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')))) d.classList.add('no-webgl');
+      } catch (e) { d.classList.add('no-webgl'); }
+      if (/[?&]nogl\b/.test(location.search)) d.classList.add('no-webgl');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]still\b/.test(location.search)) d.classList.add('is-reduced');
+    })();
+  </script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#origin">Vai al contenuto</a>
+
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <svg class="loader__mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#vx-symbol"/></svg>
+      <span class="loader__label">Generazione della scena</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- Simbolo VERTEX: un vertice. Due travi che convergono, la linea d'imposta interrotta, il filo a piombo e il nodo arancione. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="vx-symbol" viewBox="0 0 100 100">
+        <path d="M8 16H40M60 16H92" stroke="currentColor" stroke-width="5" fill="none"/>
+        <path d="M50 16V70" stroke="currentColor" stroke-width="2.2" fill="none"/>
+        <path d="M11 16L50 84L89 16" stroke="currentColor" stroke-width="9" fill="none" stroke-linejoin="miter" stroke-miterlimit="10"/>
+        <rect x="44" y="78" width="12" height="12" transform="rotate(45 50 84)" fill="#FF5A1F"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="fallback-art" aria-hidden="true"></div>
+
+  <header class="ui-top">
+    <a class="brand" href="#origin" aria-label="VERTEX, torna all'inizio">
+      <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#vx-symbol"/></svg>
+      <span class="brand__word">VERTEX</span>
+    </a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="menu-btn__label">Capitoli</span>
+      <span class="menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </header>
+
+  <nav id="menu" class="menu" aria-label="Capitoli dell'esperienza" hidden>
+    <div class="menu__inner">
+      <p class="menu__kicker">VERTEX — The Future Is Built</p>
+      <ol class="menu__list">
+        <li><a href="#origin"><span class="menu__n">01</span><span class="menu__t" lang="en">The Origin</span></a></li>
+        <li><a href="#foundation"><span class="menu__n">02</span><span class="menu__t" lang="en">The Foundation</span></a></li>
+        <li><a href="#rise"><span class="menu__n">03</span><span class="menu__t" lang="en">The Rise</span></a></li>
+        <li><a href="#inside"><span class="menu__n">04</span><span class="menu__t" lang="en">Inside the Structure</span></a></li>
+        <li><a href="#materials"><span class="menu__n">05</span><span class="menu__t" lang="en">Material Intelligence</span></a></li>
+        <li><a href="#city"><span class="menu__n">06</span><span class="menu__t" lang="en">The City</span></a></li>
+        <li><a href="#beyond"><span class="menu__n">07</span><span class="menu__t" lang="en">Beyond Tomorrow</span></a></li>
+        <li><a href="#final"><span class="menu__n">08</span><span class="menu__t" lang="en">The Final Statement</span></a></li>
+      </ol>
+      <p class="menu__note">Brand immaginario · scena generata in tempo reale, senza immagini né video</p>
+    </div>
+  </nav>
+
+  <nav class="rail" aria-label="Capitolo corrente">
+    <p class="rail__now"><span class="rail__num">01</span><span class="rail__sep">/</span><span>08</span></p>
+    <ol class="rail__list">
+      <li><button type="button" data-go="0" aria-label="Capitolo 1, The Origin"><i></i></button></li>
+      <li><button type="button" data-go="1" aria-label="Capitolo 2, The Foundation"><i></i></button></li>
+      <li><button type="button" data-go="2" aria-label="Capitolo 3, The Rise"><i></i></button></li>
+      <li><button type="button" data-go="3" aria-label="Capitolo 4, Inside the Structure"><i></i></button></li>
+      <li><button type="button" data-go="4" aria-label="Capitolo 5, Material Intelligence"><i></i></button></li>
+      <li><button type="button" data-go="5" aria-label="Capitolo 6, The City"><i></i></button></li>
+      <li><button type="button" data-go="6" aria-label="Capitolo 7, Beyond Tomorrow"><i></i></button></li>
+      <li><button type="button" data-go="7" aria-label="Capitolo 8, The Final Statement"><i></i></button></li>
+    </ol>
+    <p class="rail__name" lang="en">The Origin</p>
+  </nav>
+
+  <div class="progress" aria-hidden="true">
+    <span class="progress__hint">Scorri</span>
+    <div class="progress__track"><i class="progress__fill"></i></div>
+    <span class="progress__val">000</span>
+  </div>
+
+  <main id="chapters">
+    <section id="origin" class="chapter" data-ch="0" aria-labelledby="h-origin">
+      <div class="copy">
+        <p class="num"><span>01 / 08</span><span lang="en">The Origin</span></p>
+        <h1 id="h-origin" class="hl" lang="en">
+          <span class="part t-1a" data-fx="split"><span class="ln">We don't follow</span> <span class="ln">the future.</span></span>
+          <span class="part t-1b" data-fx="scale"><span class="ln">We build it.</span></span>
+        </h1>
+      </div>
+    </section>
+
+    <section id="foundation" class="chapter" data-ch="1" aria-labelledby="h-foundation">
+      <div class="copy">
+        <p class="num"><span>02 / 08</span><span lang="en">The Foundation</span></p>
+        <h2 id="h-foundation" class="hl" lang="en">
+          <span class="part t-2" data-fx="mask"><span class="ln">Everything starts</span> <span class="ln">below the surface.</span></span>
+        </h2>
+        <p class="sub t-2s" data-fx="clip" lang="en">Engineering what others only imagine.</p>
+      </div>
+    </section>
+
+    <section id="rise" class="chapter" data-ch="2" aria-labelledby="h-rise">
+      <div class="copy">
+        <p class="num"><span>03 / 08</span><span lang="en">The Rise</span></p>
+        <h2 id="h-rise" class="hl" lang="en">
+          <span class="part t-3a" data-fx="depth"><span class="ln">From nothing.</span></span>
+          <span class="part t-3b" data-fx="rise"><span class="ln">To everything.</span></span>
+        </h2>
+        <p class="level" aria-hidden="true"><span class="level__k">Livello</span> <span class="level__v">00</span></p>
+      </div>
+    </section>
+
+    <section id="inside" class="chapter" data-ch="3" aria-labelledby="h-inside">
+      <div class="copy">
+        <p class="num"><span>04 / 08</span><span lang="en">Inside the Structure</span></p>
+        <h2 id="h-inside" class="hl" lang="en">
+          <span class="part t-4a" data-fx="flip"><span class="ln">Precision is</span> <span class="ln">not an option.</span></span>
+          <span class="part t-4b" data-fx="maskx"><span class="ln">It's our foundation.</span></span>
+        </h2>
+        <div class="hotspots" role="group" aria-label="Componenti della torre: passa sopra o seleziona per evidenziarli">
+          <button class="hotspot" type="button" data-group="1" aria-pressed="false"><span class="hotspot__dot" aria-hidden="true"></span><span class="hotspot__name" lang="en">Structure</span><span class="hotspot__desc">Esoscheletro, controventi e nucleo</span></button>
+          <button class="hotspot" type="button" data-group="2" aria-pressed="false"><span class="hotspot__dot" aria-hidden="true"></span><span class="hotspot__name" lang="en">Engineering</span><span class="hotspot__desc">Impianti e nodi di connessione</span></button>
+          <button class="hotspot" type="button" data-group="3" aria-pressed="false"><span class="hotspot__dot" aria-hidden="true"></span><span class="hotspot__name" lang="en">Materials</span><span class="hotspot__desc">Facciata modulare in vetro e metallo</span></button>
+          <button class="hotspot" type="button" data-group="4" aria-pressed="false"><span class="hotspot__dot" aria-hidden="true"></span><span class="hotspot__name" lang="en">Design</span><span class="hotspot__desc">Terrazze sospese e giardino in quota</span></button>
+        </div>
+        <svg class="leaders" aria-hidden="true"><path class="leader" d=""/><circle class="leader__end" r="3"/></svg>
+      </div>
+    </section>
+
+    <section id="materials" class="chapter" data-ch="4" aria-labelledby="h-materials">
+      <div class="copy">
+        <p class="num"><span>05 / 08</span><span lang="en">Material Intelligence</span></p>
+        <h2 id="h-materials" class="hl hl--spatial" lang="en">
+          <span class="part t-5" data-fx="spatial"><span class="ln"><span class="sw">Materials</span></span> <span class="ln"><span class="sw">shape</span></span> <span class="ln"><span class="sw">possibilities.</span></span></span>
+        </h2>
+        <ul class="mats" aria-label="Materiali">
+          <li class="mat" data-mat="0"><span class="mat__name" lang="en">Steel</span><span class="mat__desc">Geometrie rigide, riflessi controllati</span></li>
+          <li class="mat" data-mat="1"><span class="mat__name" lang="en">Concrete</span><span class="mat__desc">Moduli opachi, frammentazione geometrica</span></li>
+          <li class="mat" data-mat="2"><span class="mat__name" lang="en">Glass</span><span class="mat__desc">Trasparenza, rifrazione, strati</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="city" class="chapter" data-ch="5" aria-labelledby="h-city">
+      <div class="copy">
+        <p class="num"><span>06 / 08</span><span lang="en">The City</span></p>
+        <h2 id="h-city" class="hl" lang="en">
+          <span class="part t-6a" data-fx="scatter"><span class="ln">We don't just</span> <span class="ln">build buildings.</span></span>
+          <span class="part t-6b" data-fx="zoom"><span class="ln">We shape cities.</span></span>
+        </h2>
+      </div>
+    </section>
+
+    <section id="beyond" class="chapter" data-ch="6" aria-labelledby="h-beyond">
+      <div class="copy">
+        <p class="num"><span>07 / 08</span><span lang="en">Beyond Tomorrow</span></p>
+        <h2 id="h-beyond" class="hl" lang="en">
+          <span class="part t-7a" data-fx="slide"><span class="ln">The future</span> <span class="ln">is not waiting.</span></span>
+          <span class="part t-7b" data-fx="clipv"><span class="ln">Neither are we.</span></span>
+        </h2>
+      </div>
+    </section>
+
+    <section id="final" class="chapter" data-ch="7" aria-labelledby="h-final">
+      <div class="copy">
+        <p class="num"><span>08 / 08</span><span lang="en">The Final Statement</span></p>
+        <h2 id="h-final" class="hl" lang="en">
+          <span class="part t-8" data-fx="converge"><span class="ln">The future is built.</span></span>
+        </h2>
+        <p class="sub t-8s" data-fx="mask" lang="en"><span class="ln">Let's build what's next.</span></p>
+        <div class="cta-wrap t-8c">
+          <button class="cta" type="button" aria-haspopup="dialog" aria-controls="project-dialog" lang="en">
+            <span class="cta__plate" aria-hidden="true"></span>
+            <span class="cta__face"><span class="cta__label">Start a project</span><span class="cta__arrow" aria-hidden="true">→</span></span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi e dati sono di fantasia.</footer>
+
+  <dialog id="project-dialog" class="dialog" aria-labelledby="dlg-title" aria-describedby="dlg-text">
+    <div class="dialog__inner">
+      <svg class="dialog__mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#vx-symbol"/></svg>
+      <h2 id="dlg-title" class="dialog__title"><span lang="en">Start a project</span></h2>
+      <p id="dlg-text" class="dialog__text">VERTEX è un brand immaginario e questo sito è un concept creativo dimostrativo. Non esiste uno studio da contattare: nessun modulo, nessun dato raccolto.</p>
+      <p class="dialog__meta">Tutto ciò che hai visto è stato generato dal browser in tempo reale: geometrie, shader, particelle e luce.</p>
+      <button class="dialog__close" type="button">Chiudi</button>
+    </div>
+  </dialog>
+</body>
+</html>
