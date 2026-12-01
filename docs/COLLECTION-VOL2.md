@@ -38,6 +38,21 @@ contraddice le regole generali. In particolare:
 Strumenti di verifica: `scripts/shots-p.mjs` (screenshot a progresso preciso) e `scripts/check-immersive.mjs`
 (DEMO PLAY, reversibilità, reduced-motion, fallback senza WebGL, azioni del sito in `scripts/actions/<slug>.mjs`).
 
+## I cinque siti
+
+| Sito | Cartella | Camera | Transizione | Meccanica interattiva |
+|---|---|---|---|---|
+| FOLD | `sites/fold` | teleobiettivo, da zenitale a prospettiva, carrelli laterali | piega su cerniere, retino di stampa | configuratore di stampa, slider della piega, apertura delle confezioni |
+| CHROMA | `sites/chroma` | passeggiata in galleria a fov ampio | fronte di pittura in shader che segue la geometria | campioni 3D che ridipingono la sala, palette/finitura/luce |
+| PLAYFORM | `sites/playform` | prima persona su un'unica curva, poi viste dall'alto | attraversamenti (portale, tunnel, stanze) | moduli da disporre e colorare, giochi che reagiscono |
+| MODULAR | `sites/modular` | fotografia d'architettura con decentramento ottico | lama netta con filo d'acciaio | ante/cassetti al tocco, finiture, piano, pianta, giorno/sera |
+| KINETIC | `sites/kinetic` | hero shot bassi, carrelli con pause, tunnel ad alta velocità | dal buio alla luce, nero → arancio | colorway dell'attrezzo, evidenziazione dei componenti, spinte su cavo e pedali |
+
+Ogni sito ha il suo README con storyboard, checklist e limiti dichiarati. Verifiche eseguite su ciascuno:
+`scripts/test-sites.mjs --only=<slug>` (PASS), `scripts/check-immersive.mjs --site=<slug> --actions=scripts/actions/<slug>.mjs`
+(tutti i controlli superati), screenshot desktop 1440×900 e mobile 390×844 di ogni battuta con `scripts/shots-p.mjs`.
+I cinque siti sono in `sites.json` con `"collection": "vol-02"` e `"status": "dev"` (non ancora pubblicati su Netlify).
+
 ---
 
 ## Prompt originale (testuale, non modificare)

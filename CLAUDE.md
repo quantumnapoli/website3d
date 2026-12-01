@@ -34,6 +34,10 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
+- `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
+  alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
+- `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
+  picking, DEMO PLAY, qualità adattiva). Usato solo dai siti Vol. 02; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
 
 ## Strumenti di design installati nella repo
 

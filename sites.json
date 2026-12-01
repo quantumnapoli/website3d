@@ -227,6 +227,76 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "fold",
+      "name": "FOLD",
+      "sector": "packaging",
+      "collection": "vol-02",
+      "status": "dev",
+      "category": "Packaging e cartotecnica · brand di fantasia",
+      "concept": "From flat to extraordinary — un foglio che si piega in un universo",
+      "colors": {
+        "bg": "#f3f0e8",
+        "fg": "#121212",
+        "accent": "#ff5b14"
+      }
+    },
+    {
+      "slug": "chroma",
+      "name": "CHROMA",
+      "sector": "paint",
+      "collection": "vol-02",
+      "status": "dev",
+      "category": "Vernici e finiture · brand di fantasia",
+      "concept": "Color changes everything — sale attraversate da fronti di colore",
+      "colors": {
+        "bg": "#f4eee4",
+        "fg": "#26211d",
+        "accent": "#c8553d"
+      }
+    },
+    {
+      "slug": "playform",
+      "name": "PLAYFORM",
+      "sector": "play",
+      "collection": "vol-02",
+      "status": "dev",
+      "category": "Playground e strutture ludiche · brand di fantasia",
+      "concept": "The world is your playground — un mondo in prima persona",
+      "colors": {
+        "bg": "#4fb6ec",
+        "fg": "#1e1640",
+        "accent": "#ffc93c"
+      }
+    },
+    {
+      "slug": "modular",
+      "name": "MODULAR",
+      "sector": "interior",
+      "collection": "vol-02",
+      "status": "dev",
+      "category": "Cucine componibili · brand di fantasia",
+      "concept": "Space that adapts to you — una cucina che nasce nello spazio vuoto",
+      "colors": {
+        "bg": "#efe8da",
+        "fg": "#2e2d2a",
+        "accent": "#5b6142"
+      }
+    },
+    {
+      "slug": "kinetic",
+      "name": "KINETIC",
+      "sector": "fitness",
+      "collection": "vol-02",
+      "status": "dev",
+      "category": "Attrezzature fitness · brand di fantasia",
+      "concept": "Engineered for movement — ogni attrezzo mostra come funziona",
+      "colors": {
+        "bg": "#0d0d0e",
+        "fg": "#f2f2f0",
+        "accent": "#ff5a1f"
+      }
     }
   ]
 }
