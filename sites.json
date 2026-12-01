@@ -227,6 +227,21 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "wildhop",
+      "name": "WILD HOP",
+      "sector": "beverage",
+      "official": null,
+      "status": "local",
+      "stack": "next",
+      "category": "Birrificio artigianale immaginario · demo hero 3D",
+      "concept": "Break the ordinary — goccia, vortice, lattina, esplosione liquida, rinascita",
+      "colors": {
+        "bg": "#101010",
+        "fg": "#F5F5F0",
+        "accent": "#FFD600"
+      }
     }
   ]
 }

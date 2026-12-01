@@ -33,6 +33,9 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
+- `sites/wildhop/`: **eccezione allo stack statico**, voluta dal prompt di progetto: Next.js + TypeScript + React Three Fiber + Tailwind,
+  tutto procedurale (nessun video né immagine), export statico in `out/` con `npm run build`. Non usa `_shared/` né `sync-shared`;
+  le deroghe sono elencate nel suo README.
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 
 ## Strumenti di design installati nella repo
