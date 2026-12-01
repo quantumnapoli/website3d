@@ -421,7 +421,10 @@
         "bg": "#080A0D",
         "fg": "#F2F2EF",
         "accent": "#FF5A1F"
-      }
+      },
+      "netlify": "vertex-the-future-is-built",
+      "siteId": "1bfd29d7-a34e-49b3-b9bd-5fe3e21b9d2e",
+      "url": "https://vertex-the-future-is-built.netlify.app"
     }
   ],
   "showcase": {
