@@ -162,6 +162,24 @@ if (window.matchMedia('(pointer: fine)').matches) {
   });
 }
 
+// hero in quiete: il Golfo respira dentro le lettere e segue appena il puntatore (terzo piano di profondità)
+if (!reducedMotion) {
+  const respiro = gsap.fromTo(vHero, { scale: 1.05 }, { scale: 1.1, duration: 8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const hx = gsap.quickTo(vHero, 'x', { duration: 0.9, ease: 'power3' }), hy = gsap.quickTo(vHero, 'y', { duration: 0.9, ease: 'power3' });
+  let quiete = true;
+  window.addEventListener('pointermove', (e) => {
+    if (!quiete) return;
+    hx((e.clientX / window.innerWidth - 0.5) * -22); hy((e.clientY / window.innerHeight - 0.5) * -14);
+  }, { passive: true });
+  gsap.ticker.add(() => {
+    const ora = P.golfo < 0.03;
+    if (ora === quiete) return;
+    quiete = ora;
+    if (ora) gsap.to(vHero, { scale: 1.05, duration: 0.8, ease: 'power2.out', onComplete: () => { if (quiete) respiro.restart(); } });
+    else { respiro.pause(); hx(0); hy(0); gsap.to(vHero, { scale: 1, duration: 0.8, ease: 'power2.out' }); }
+  });
+}
+
 // film, scrub e colore del nav: girano anche senza WebGL
 const seek = (v, p) => {
   if (reducedMotion || v.seeking || v.readyState < 2 || !v.duration) return;
