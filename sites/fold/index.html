@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FOLD — From flat to extraordinary</title>
+  <meta name="description" content="FOLD, packaging e cartotecnica: un foglio piano che diventa scatola, struttura, architettura. Esperienza 3D in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f3f0e8">
+  <meta property="og:title" content="FOLD — From flat to extraordinary">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M0 0h62l38 38v62H0z' fill='%23121212'/><path d='M62 0v38h38z' fill='%23ff5b14'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <svg class="loader__mark" viewBox="0 0 100 100"><path d="M0 0h62l38 38v62H0z"/><path class="flap" d="M62 0v38h38z"/></svg>
+      <span class="loader__pct"><span data-loader-pct>00</span>%</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="crops" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="hud">
+    <a class="logo" href="#sheet" aria-label="FOLD, torna all'inizio">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0h62l38 38v62H0z"/><path class="flap" d="M62 0v38h38z"/></svg>
+      <span>FOLD</span>
+    </a>
+    <p class="hud__beat" aria-live="polite"><span data-beat-index>01 / 10</span><span class="sep">—</span><span data-beat-label>The sheet</span></p>
+    <button class="demo" type="button" data-demo data-play="Demo play" data-stop="Stop demo" aria-pressed="false">
+      <span class="demo__icon" aria-hidden="true"></span><span data-demo-label>Demo play</span><span class="demo__len">30s</span>
+    </button>
+  </header>
+
+  <div class="ruler" aria-hidden="true"><div class="ruler__ticks"></div><i data-progress></i></div>
+
+  <main class="track" data-track>
+    <section id="sheet" data-beat="The sheet" data-len="70">
+      <div class="copy copy--sheet" data-copy data-in="0" data-out="0.82">
+        <p class="kicker">Fig. 01 — Il foglio</p>
+        <h1 class="sr-only">It all starts with a sheet.</h1>
+        <p class="lede">Ogni confezione nasce piatta. Le linee di piega sanno già cosa diventerà.</p>
+        <p class="hint">Scorri per piegare</p>
+      </div>
+    </section>
+
+    <section id="fold" data-beat="The first fold" data-len="80">
+      <div class="copy" data-copy>
+        <p class="kicker">Fig. 02 — La prima piega</p>
+        <h2 class="title" data-kinetic>Ogni pannello ruota sulla sua cerniera.</h2>
+        <p class="lede">Nessun morphing. Solo geometria, nell'ordine giusto.</p>
+      </div>
+    </section>
+
+    <section id="box" data-beat="The box" data-len="60">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Fig. 03 — La scatola</p>
+        <h2 class="title" data-kinetic>Spessore, bordi, stampa.</h2>
+        <p class="lede">Un'anima ondulata tra due copertine. La grafica arriva per ultima, punto dopo punto.</p>
+      </div>
+    </section>
+
+    <section id="reveal" data-beat="The unboxing" data-len="80">
+      <div class="copy" data-copy data-in="0.12">
+        <p class="kicker">Fig. 04 — L'apertura</p>
+        <h2 class="sr-only">Designed to reveal.</h2>
+        <p class="lede">Anche l'interno è progetto: inserto fustellato, alette, il primo sguardo.</p>
+      </div>
+    </section>
+
+    <section id="beyond" data-beat="Beyond the box" data-len="110">
+      <div class="copy" data-copy>
+        <p class="kicker">Fig. 05 — Oltre la scatola</p>
+        <h2 class="title" data-kinetic>Quattro meccanismi.</h2>
+        <ol class="list" data-list="beyond">
+          <li><span>01</span>Scatola magnetica</li>
+          <li><span>02</span>Esagonale</li>
+          <li><span>03</span>A cassetto</li>
+          <li><span>04</span>Cilindrica</li>
+        </ol>
+        <p class="hint">Tocca una confezione per aprirla</p>
+      </div>
+    </section>
+
+    <section id="architecture" data-beat="Paper architecture" data-len="90">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Fig. 06 — Architettura di carta</p>
+        <h2 class="title" data-kinetic>Le pieghe diventano pareti.</h2>
+        <p class="lede">Moduli impilati, soffietti alti tre metri. Lo stesso gesto, a un'altra scala.</p>
+      </div>
+    </section>
+
+    <section id="material" data-beat="Material experience" data-len="80">
+      <div class="copy" data-copy>
+        <p class="kicker">Fig. 07 — Materia</p>
+        <h2 class="title" data-kinetic>La carta si legge con la luce.</h2>
+        <ol class="list" data-list="material">
+          <li><span>01</span>Carta naturale</li>
+          <li><span>02</span>Cartone kraft</li>
+          <li><span>03</span>Goffrata</li>
+          <li><span>04</span>Metallizzata</li>
+          <li><span>05</span>Soft-touch</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="custom" data-beat="Custom design" data-len="90">
+      <div class="copy copy--custom" data-copy data-in="0.06" data-out="0.94">
+        <p class="kicker">Fig. 08 — Su misura</p>
+        <h2 class="title" data-kinetic>La grafica cambia. La struttura no.</h2>
+        <div class="config" data-ui role="group" aria-label="Configuratore della confezione">
+          <fieldset>
+            <legend>Colore</legend>
+            <div class="swatches">
+              <button type="button" data-set="color" data-value="paper" aria-pressed="true" style="--c:#f3f0e8">Carta</button>
+              <button type="button" data-set="color" data-value="fluo" aria-pressed="false" style="--c:#ff5b14">Fluo</button>
+              <button type="button" data-set="color" data-value="blue" aria-pressed="false" style="--c:#1e3dff">Blu</button>
+              <button type="button" data-set="color" data-value="ink" aria-pressed="false" style="--c:#161616">Nero</button>
+              <button type="button" data-set="color" data-value="kraft" aria-pressed="false" style="--c:#be9566">Kraft</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Pattern</legend>
+            <div class="seg">
+              <button type="button" data-set="pattern" data-value="solid" aria-pressed="false">Pieno</button>
+              <button type="button" data-set="pattern" data-value="stripes" aria-pressed="true">Righe</button>
+              <button type="button" data-set="pattern" data-value="grid" aria-pressed="false">Griglia</button>
+              <button type="button" data-set="pattern" data-value="dots" aria-pressed="false">Punti</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Grafica</legend>
+            <div class="seg">
+              <button type="button" data-set="graphic" data-value="wordmark" aria-pressed="true">Logotipo</button>
+              <button type="button" data-set="graphic" data-value="mark" aria-pressed="false">Marchio</button>
+              <button type="button" data-set="graphic" data-value="none" aria-pressed="false">Neutra</button>
+            </div>
+          </fieldset>
+          <label class="range">
+            <span>Piega</span>
+            <input type="range" min="0" max="100" value="100" data-fold aria-label="Piegatura della confezione, da foglio a scatola chiusa">
+            <output data-fold-out>100%</output>
+          </label>
+          <p class="hint hint--small">Trascina in orizzontale per ruotare</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection" data-beat="The collection" data-len="70">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Fig. 09 — La collezione</p>
+        <h2 class="title" data-kinetic>Una coreografia reversibile.</h2>
+        <p class="lede">Si aprono insieme, si richiudono insieme. Torna indietro: tutto si ripiega.</p>
+      </div>
+    </section>
+
+    <section id="final" data-beat="Final composition" data-len="70">
+      <div class="copy copy--final" data-copy data-in="0.35" data-out="1.2">
+        <h2 class="sr-only">FOLD. Think outside the box.</h2>
+        <p class="kicker">From flat to extraordinary</p>
+        <div class="final-actions">
+          <button type="button" class="btn" data-replay>Rivedi in 30 secondi</button>
+          <a class="btn btn--ghost" href="#sheet">Torna al foglio</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">FOLD è un'esperienza 3D in tempo reale: attiva JavaScript per vederla.</p></noscript>
+
+  <footer class="concept-note">
+    FOLD è un brand di fantasia: concept dimostrativo di un'esperienza 3D in tempo reale. Nessun prodotto reale è rappresentato.
+  </footer>
+</body>
+</html>
