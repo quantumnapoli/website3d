@@ -12,6 +12,7 @@ Aggiunte del committente durante il lavoro (1/12/2026):
 - https://sscnapoli.it/stagione/rosa
 - evita per il momento di spendere altri crediti higgsfield, o almeno chiedimelo prima
 - Aggiungi il font del Napoli, tanto è una demo. Fai tutto quello che puoi fare senza utilizzare Higgsfield; migliora fino alle 17:58 CET.
+- Aggiungi audio
 
 ## Dati del progetto
 
@@ -133,6 +134,27 @@ Note di produzione (regista-video, 1/12/2026):
 - `thumb.jpg`: fotogramma di `hero` a 3,6 s, ritaglio centrale 4:5, 900×1125.
 
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
+
+## Audio
+
+- Richiesta del committente (1/12/2026): "Aggiungi audio".
+- **Paesaggio sonoro procedurale** in `audio.js` (Web Audio API): nessun file audio e nessun credito speso. Tutto è
+  sintetizzato nel browser e missato dallo scroll:
+  - **mare**: ovattato dietro la parete azzurra, si apre attraversando le lettere, sparisce nel fumo;
+  - **fumo**: rombo basso dentro la colonna azzurra;
+  - **folla**: cinque fasce di rumore con respiro indipendente; sale quando il fumo si dirada, si abbassa sul pallone,
+    torna a ogni scudetto e nel saluto;
+  - **tappeto**: accordo aperto di re maggiore, più luminoso dove la scena ha più energia; nella rosa e nei cento anni
+    resta solo quello, basso;
+  - **scia**: soffio legato alla velocità dello scroll;
+  - **suoni singoli**: soffio all'ingresso nella P e sul cerchio azzurro, tonfo quando il pallone si apre, grani acuti
+    quando un anno si compone (un gradino più su a ogni scudetto, accordo pieno sullo scudetto tricolore).
+- **Comando**: pulsante "Audio" nel nav, spento all'avvio (i browser bloccano l'audio senza un gesto). Si sospende
+  quando la scheda non è visibile.
+- **Verifica**: `ctx` in esecuzione dopo il clic, nessun errore, livello d'uscita misurato in 9 scene (RMS 0,07-0,12,
+  picchi sotto 0,45, nessun clipping), silenzio dopo lo spegnimento. **Non è stato ascoltato da una persona**: timbri
+  e bilanciamento vanno giudicati a orecchio. La folla è rumore filtrato, non una registrazione: niente cori.
+- Nessun brano del club: l'inno ufficiale è protetto da diritti e non è usato.
 
 ## Storyboard
 

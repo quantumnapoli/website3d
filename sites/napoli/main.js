@@ -5,6 +5,7 @@ import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, splitText, autoReveal,
   mediaReady, webglAvailable, noWebGLFallback, customCursor, particles, isMobile, reducedMotion,
 } from './_shared/engine/core.js';
+import { paesaggioSonoro } from './audio.js';
 
 // Rosa 2026/27 da https://sscnapoli.it/stagione/rosa (numero, nome, cognome, ruolo, file) — nomi come sul sito ufficiale
 const ROSA = [
@@ -179,6 +180,16 @@ if (!reducedMotion) {
     else { respiro.pause(); hx(0); hy(0); gsap.to(vHero, { scale: 1, duration: 0.8, ease: 'power2.out' }); }
   });
 }
+
+// audio: paesaggio sonoro sintetizzato, spento finché il visitatore non lo accende
+const audio = paesaggioSonoro(P), btnAudio = q('.nav__audio');
+btnAudio.addEventListener('click', async () => {
+  const on = await audio.toggle();
+  btnAudio.setAttribute('aria-pressed', String(on));
+  btnAudio.setAttribute('aria-label', on ? "Spegni l'audio" : "Attiva l'audio");
+});
+gsap.ticker.add((t, dt) => audio.update(dt / 1000));
+window.__audioNapoli = audio;   // per i test automatici (livello d'uscita)
 
 // film, scrub e colore del nav: girano anche senza WebGL
 const seek = (v, p) => {
