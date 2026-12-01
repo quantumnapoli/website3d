@@ -11,6 +11,42 @@
         ],
         "createdAt": "2026-11-29T19:51:33.883Z",
         "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "sites/fold/index.html"
+        ],
+        "createdAt": "2026-12-01T16:20:28.318Z",
+        "reason": "Claude, direzione artistica documentata nel README: didascalie 'Fig. 0X' (FOLD, impaginato svizzero) e cartellini museali 'Sala 0X' (CHROMA) danno la numerazione dei capitoli"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "sites/fold/index.html"
+        ],
+        "createdAt": "2026-12-01T16:20:28.326Z",
+        "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "sites/chroma/index.html"
+        ],
+        "createdAt": "2026-12-01T16:20:28.333Z",
+        "reason": "Claude, direzione artistica documentata nel README: didascalie 'Fig. 0X' (FOLD, impaginato svizzero) e cartellini museali 'Sala 0X' (CHROMA) danno la numerazione dei capitoli"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "sites/chroma/index.html"
+        ],
+        "createdAt": "2026-12-01T16:20:28.341Z",
+        "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
       }
     ]
   }

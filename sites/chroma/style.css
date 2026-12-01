@@ -104,7 +104,7 @@ body { background: var(--white); color: var(--fg); font-family: var(--sans); }
 .final-title span { display: block; font: 700 .42em/1 var(--sans); letter-spacing: .5em; margin-bottom: .35em; padding-left: .5em; }
 .final-title em { color: var(--terra); }
 .btn { min-height: 52px; padding: 0 28px; border-radius: 999px; background: var(--char); color: var(--white); font: 600 16px/1 var(--sans); transition: background .3s, color .3s; }
-.btn:hover { background: var(--terra); color: var(--white); }
+.btn:hover { background: var(--cobalt); color: var(--white); }
 
 .concept-note { position: relative; z-index: 5; background: var(--white); color: var(--char-2); font: 400 13px/1.5 var(--sans); opacity: 1; padding: 30px var(--g) 42px; }
 .noscript { position: fixed; inset: auto 0 40vh; text-align: center; font: 400 28px/1.3 var(--serif); }
