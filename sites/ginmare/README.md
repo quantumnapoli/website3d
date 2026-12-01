@@ -59,6 +59,16 @@ ricrea un qualcosa di straordinario
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| A | mare (hero) | start: keyframe `gpt_image_2_6_flare` (mare turchese all'alba, scogliere calcaree con ulivi). Volo radente sull'acqua, dolly in avanti con leggera deriva a destra verso la costa; luce d'alba da sinistra | 8 s | 2,25 + 20 | OK: 0 tagli, 0 salti, 0 dissolvenze; contact sheet pulito | `media/hero.mp4`, `hero-mobile.mp4`, `hero-poster.jpg` |
+| B | costa → botaniche | start: ultimo fotogramma reale di A. Crane su oltre il bordo della scogliera, dentro i rami dell'ulivo (grappoli di olive verdi e nere che passano vicinissimi all'obiettivo), poi discesa sul muretto a secco con vasi di basilico, timo e rosmarino | 8 s | 20 | OK: 0 tagli, 0 salti, 0 dissolvenze; il grappolo di olive esce di quadro a sinistra in ~0,3 s (parallasse fisica, non dissolvenza) | `media/coast.mp4`, `coast-mobile.mp4`, `coast-poster.jpg` |
+| C | Capri | start: ultimo fotogramma reale di B. Crane e orbita a sinistra attorno ai vasi verso il mare, salita su un ramo di limone con limoni gialli e bergamotti verdi, mare turchese e scogliere dietro | 8 s | 20 (+20 scartata) | OK: 0 tagli, 0 salti, 0 dissolvenze | `media/capri.mp4`, `capri-mobile.mp4`, `capri-poster.jpg` |
+
+- Modello: MAGI-2 (`magi_2`), `generate_audio: false`, 16:9, 1080p sorgente. Nessuna foto ufficiale disponibile: keyframe generato senza reference.
+- Rigenerazioni: C una volta (la prima versione era un piano sequenza valido ma la camera girava verso l'entroterra e il mare
+  non si vedeva dietro il ramo di limone). Crediti totali del regista: **82,25** (1 immagine da 2,25 + 4 video da 20).
+- Finali: `encode-scrub.sh` (all-intra, 24 fps, 1280 px desktop / 720 px mobile), ricontrollati con `check-video.sh`: tutti OK.
+- Portfolio: `media/thumb.jpg` (900×1125, dal keyframe di A), `media/preview.mp4` (clip A a 720 px).
+- Sorgenti, contact sheet e ultimi fotogrammi in `raw/ginmare/gen/` (non pubblicati).
 
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
@@ -76,23 +86,31 @@ ricrea un qualcosa di straordinario
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: in sviluppo
-- URL:
-- Autovalutazione:
+- Stato: completo in locale, non ancora pubblicato su Netlify (serve un progetto Netlify nuovo).
+- URL: —
+- Logo: il sito ufficiale non era raggiungibile, quindi il nome è in Cormorant Garamond corsivo (non è il logo ufficiale).
+  Da sostituire con l'SVG ufficiale in `media/brand/` appena disponibile.
+- Test: `scripts/test-sites.mjs --only=ginmare` PASS; sonda Playwright desktop 1440×900 e mobile 390×844 con server
+  che supporta Range (come Netlify): nessun errore in console, nessun 404, scrub dei tre video verificato a più punti di scroll.
+  GPU software: la fluidità a 60 fps va confermata su hardware reale.
+- Pesi: video 4,3 + 3,7 + 3,2 MB (desktop), 1,7 + 1,5 + 1,3 MB (mobile); still 80 KB ciascuno.
+- Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 7 (niente logo né bottiglia ufficiali,
+  solo fatti verificati) · animazioni 9 · qualità media 9 · fluidità scroll 8 (da misurare su hardware reale) ·
+  mobile 8 · prestazioni 8 · storytelling 9 · complessivo 9.

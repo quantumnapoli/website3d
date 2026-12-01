@@ -24,7 +24,12 @@ function setupVideo(v, eager) {
   v.preload = eager ? 'auto' : 'metadata';
   v.src = `${v.dataset.src}${isMobile ? '-mobile' : ''}.mp4`;
   if (!eager) {
-    ScrollTrigger.create({ trigger: section, start: 'top 250%', once: true, onEnter: () => { v.preload = 'auto'; } });
+    ScrollTrigger.create({ trigger: section, start: 'top 250%', once: true, onEnter: () => {
+      // cambiare solo l'attributo non basta a Chromium: un seek forza il download dei fotogrammi
+      v.preload = 'auto';
+      if (v.readyState < 2) { try { v.currentTime = 0.01; } catch (e) { /* metadati non ancora pronti */ } }
+      v.addEventListener('loadedmetadata', () => { if (v.readyState < 2) v.currentTime = 0.01; }, { once: true });
+    } });
   }
   return v;
 }
@@ -154,14 +159,15 @@ gsap.ticker.add(() => {
 });
 const capriTl = gsap.timeline({ scrollTrigger: { trigger: '.capri', start: 'top top', end: 'bottom bottom', scrub: true } });
 capriTl
-  .to('.capri__title', { scale: 1.18, ease: 'none', duration: 0.5 }, 0)
+  .to('.capri__title', { scale: 1.25, opacity: 0, ease: 'power1.in', duration: 0.34 }, 0.04)
   .to('.capri__frame', { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 0.42 }, 0.06)
   .to('.capri__frame .bg-video, .capri__frame .fallback-img', { scale: 1, ease: 'power1.out', duration: 0.5 }, 0.06)
-  .to('.capri__shade', { opacity: 1, duration: 0.1 }, 0.45)
-  .fromTo('.capri__copy', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.12 }, 0.5)
-  .to('.marquee', { opacity: 1, duration: 0.08 }, 0.5)
-  .fromTo('.marquee__row', { xPercent: 0 }, { xPercent: -50, ease: 'none', duration: 0.5 }, 0.5)
-  .to('.capri__copy', { opacity: 0, y: -30, duration: 0.08 }, 0.92);
+  // il testo arriva quando nel video compaiono limoni e bergamotti (ultimo terzo della ripresa)
+  .to('.capri__shade', { opacity: 1, duration: 0.1 }, 0.6)
+  .fromTo('.capri__copy', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.1 }, 0.68)
+  .to('.marquee', { opacity: 1, duration: 0.08 }, 0.4)
+  .fromTo('.marquee__row', { xPercent: 0 }, { xPercent: -50, ease: 'none', duration: 0.6 }, 0.4)
+  .to('.capri__copy', { opacity: 0, y: -30, duration: 0.05 }, 0.95);
 
 /* ----------------------------------------------------------- 6 · FINALE */
 const stEnd = ScrollTrigger.create({ trigger: '.end', start: 'top bottom', end: 'bottom bottom' });
@@ -531,8 +537,8 @@ function buildScene() {
 
   // testi legati allo stato delle particelle
   stage.onFrame(() => {
-    if (stBot.isActive || (stBot.progress > 0 && stBot.progress < 1)) {
-      const st = botStage(stBot.progress);
+    if (stBot.progress > 0) {
+      const st = stBot.progress >= 1 ? 4 : botStage(stBot.progress);
       setBotActive(st < 0.5 ? -1 : Math.min(3, Math.round(st) - 1));
     }
     const pC = stChapel.progress;

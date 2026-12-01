@@ -62,7 +62,7 @@ em { font-style: italic; }
 .hero__line { margin: 0; font: italic 400 clamp(24px, 3vw, 40px)/1.2 var(--serif); }
 .hero__line--1 { margin-top: 22px; }
 .hero__late { position: absolute; z-index: 3; padding: 40px 0; left: var(--gutter); right: var(--gutter); bottom: 9vh; display: grid; gap: 10px; justify-items: center; text-align: center; pointer-events: none; }
-.hero__late .hero__line { text-shadow: 0 2px 30px rgba(6, 22, 34, .75), 0 0 2px rgba(6, 22, 34, .4); max-width: 22ch; font-size: clamp(28px, 3.6vw, 52px); opacity: 0; }
+.hero__late .hero__line { grid-area: 1 / 1; text-shadow: 0 2px 30px rgba(6, 22, 34, .75), 0 0 2px rgba(6, 22, 34, .4); max-width: 22ch; font-size: clamp(28px, 3.6vw, 52px); opacity: 0; }
 .scroll-cue { position: absolute; z-index: 3; left: 50%; bottom: 28px; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; font: 600 11px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; }
 .scroll-cue i { width: 1px; height: 46px; background: linear-gradient(var(--lime), transparent); animation: cue 2.2s ease-in-out infinite; transform-origin: top; }
 @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
@@ -115,9 +115,9 @@ em { font-style: italic; }
 .chapel__text { margin: 16px 0 0; max-width: 36ch; font-size: 18px; color: rgba(244, 241, 234, .9); }
 
 /* ---------- 5 · CAPRI ---------- */
-.capri { position: relative; height: 340vh; background: var(--lemon); color: var(--ink); }
+.capri { position: relative; z-index: 5; height: 340vh; background: var(--lemon); color: var(--ink); }
 .capri__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.capri__title { position: absolute; z-index: 1; inset: 0; margin: 0; display: grid; place-items: center; font: italic 400 clamp(120px, 30vw, 520px)/.8 var(--serif); letter-spacing: -.03em; color: var(--ink); }
+.capri__title { position: absolute; z-index: 3; pointer-events: none; inset: 0; margin: 0; display: grid; place-items: center; font: italic 400 clamp(120px, 30vw, 520px)/.8 var(--serif); letter-spacing: -.03em; color: var(--ink); }
 .capri__title .ch { display: inline-block; }
 .capri__frame { position: absolute; z-index: 2; inset: 0; clip-path: inset(30% 32% 30% 32% round 220px); will-change: clip-path; }
 .capri__frame .bg-video, .capri__frame .fallback-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.25); transform-origin: 50% 50%; }
