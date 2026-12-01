@@ -160,8 +160,8 @@ Note di produzione (regista-video, 1/12/2026):
 - [x] Illuminazione dinamica e profondità (luce calda e nucleo che si accendono quando il pallone si apre)
 - [x] Effetti particellari (coriandoli, 14.000 particelle del palmarès; 5.200 su mobile)
 - [x] Microinterazioni (cursore, pulsanti magnetici, tilt delle schede, voce attiva nel nav)
-- [ ] 60 FPS desktop: **non verificato su hardware reale**. `scripts/perf.mjs` (GPU software): desktop 18,7 fps,
-      25% di frame oltre 33 ms; mobile 40,9 fps, 11%. Sono valori nella media della collezione (7-52 fps).
+- [ ] 60 FPS desktop: **non verificato su hardware reale**. `scripts/perf.mjs` (GPU software): desktop 18,6 fps,
+      27% di frame oltre 33 ms; mobile 39,2 fps, 11% (ultima misura, dopo il cambio di font). Sono valori nella media della collezione (7-52 fps).
 - [x] Fallback senza WebGL e `prefers-reduced-motion` verificati con screenshot
 - [x] Caricamento ottimizzato e pesi entro i limiti (media 16 MB in tutto; hero 2,97 MB, stadio 3,77 MB)
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS desktop e mobile)
@@ -177,6 +177,8 @@ Note di produzione (regista-video, 1/12/2026):
 - Segnalazioni dell'hook impeccable: tolte le ombre colorate sul testo, la citazione lunga in maiuscolo e le due
   etichette sopra i titoli; due falsi positivi registrati in `.impeccable/config.json` (padding della rosa, che è un
   carosello a tutta larghezza; gerarchia tipografica, letta a 16 px perché le misure sono in `clamp()`).
+- Seconda passata (1/12/2026, fino alle 17:58 CET, senza Higgsfield): font ufficiale beNapoli, titoli e schede
+  ridimensionati, lista dei 26 momenti storici, emblema CENTO come sesto simbolo, hero che respira e segue il puntatore.
 - Limiti dichiarati:
   - il font `beNapoli` è proprietario del club: è usato su richiesta del committente per la demo, senza licenza;
   - nelle foto ufficiali della rosa compaiono sponsor e marchi di terzi sulle maglie;
