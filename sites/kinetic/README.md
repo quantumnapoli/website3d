@@ -1,29 +1,27 @@
-# KINETIC — Training club (landing di prodotto)
+# KINETIC — Training club (landing tipografica)
 
-> Versione 2 (01/12/2026). La prima versione era un mondo 3D esplorabile a scroll: il committente l'ha giudicata "troppo 3D finto".
-> Ora è una **landing di prodotto**: presentazione della palestra con testi forti e un solo effetto 3D, credibile, che "spacca".
+> Versione 3 (01/12/2026). La v1 era un mondo 3D, la v2 aveva un kettlebell WebGL: il committente le ha giudicate "3D finto".
+> Ora **non c'e' 3D vero**: solo testo e animazioni fluide che sembrano muoversi nello spazio, ma restano piatte (DOM + GSAP).
 > Prompt originale di KINETIC: `docs/COLLECTION-VOL2.md` (sezione 4).
 
 ## Concept
+- Brand di fantasia: palestra di forza e condizionamento, nessun dato reale (il modulo e' dimostrativo e non invia nulla).
+- Palette: grafite, arancio segnaletico, verde acido come accento. Big Shoulders Display 900 corsivo + Chivo Mono.
 
-- **Brand di fantasia**: palestra di forza e condizionamento. Nessun dato commerciale reale (la pagina dice che il modulo è dimostrativo e non invia nulla).
-- **Immagine forte**: la scritta KINETIC gigante in corsivo condensato. Tre livelli di profondità:
-  1. dietro, la scritta arancio estrusa con 34 strati di ombra che si orientano col puntatore (pseudo-3D CSS);
-  2. in mezzo, un **kettlebell 3D in tempo reale** (WebGL, luce da studio con softbox arancio, vernice con clearcoat, manico in acciaio satinato,
-     etichetta "KINETIC · 24 KG" sul corpo);
-  3. davanti, il contorno della scritta che passa sopra l'attrezzo.
-  Con lo scroll le due scritte scorrono a velocità diverse e il kettlebell gira, si sposta di lato e svanisce; click sulla hero = giro completo.
-- **Pagina**: nav, hero con claim e CTA, striscia in marquee, "Il club", "Le zone" (Strength, Cable, Engine, Functional), "Il metodo" in 3 passi, modulo di prova.
-- **Stile**: nero grafite, arancione segnaletico, verde acido solo come accento; Big Shoulders Display 900 corsivo + Chivo Mono.
+## Sequenza
+1. **Hero**: KINETIC gigante con 5 copie in contorno sempre piu' grandi (effetto tunnel). Ingresso lettera per lettera,
+   parallasse col puntatore a strati sfasati (deriva automatica su touch), con lo scroll la scritta ti viene addosso.
+2. **Strisce** arancio in marquee, in direzioni opposte: accelerano e si inclinano con la velocita' dello scroll.
+3. **Tunnel** (pin, 420%): FORZA, RESISTENZA, MOBILITA', TECNICA attraversano lo schermo da lontano a addosso, con didascalia e barra di avanzamento.
+4. **Il club**: manifesto le cui parole si accendono con lo scroll.
+5. **Le zone**: scorrimento orizzontale a pannelli, numeri giganti e testi in parallasse tra loro (su mobile: colonna).
+6. **Il metodo**: tre schede che si impilano (sticky) e si allontanano.
+7. **Entra**: "PROVA." enorme che arriva da lontano, modulo dimostrativo.
 
 ## Tecnica
-
-- `main.js` usa solo il motore base (`core.js`) e due moduli di `shared/engine/immersive` (ambiente HDR procedurale, texture procedurali).
-- Kettlebell: LatheGeometry (base piatta, collo), manico in TubeGeometry su spline, giunzioni, anello in gomma. Nessun modello esterno, nessuna foto.
-- Mobile: kettlebell in basso sotto il titolo, scritta ridotta, DPR limitato, 14 strati di estrusione, niente lede.
-- Reduced-motion: niente estrusione animata e niente scorrimenti paralleli; fallback senza WebGL: resta la pagina testuale.
+- Nessun WebGL (`<body data-no-webgl>`), nessun Three.js: solo GSAP, ScrollTrigger e Lenis dal motore condiviso.
+- Reduced-motion: tutto statico e leggibile (parole in colonna, niente pin, niente scrub).
 
 ## Stato
-
 - URL: https://kinetic-3d-concept.netlify.app
 - Verificato con `scripts/test-sites.mjs --only=kinetic` e screenshot desktop/mobile.

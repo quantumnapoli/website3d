@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>KINETIC — Training club</title>
-  <meta name="description" content="KINETIC, palestra di allenamento funzionale e forza. Landing con un kettlebell 3D in tempo reale.">
+  <meta name="description" content="KINETIC, palestra di forza e condizionamento. Landing di sola tipografia: testi giganti che si muovono nello spazio.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b0b0c">
   <meta property="og:title" content="KINETIC — Training club">
@@ -15,88 +15,108 @@
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;800;900&family=Chivo+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body>
+<body data-no-webgl>
   <div class="loader" aria-hidden="true"><div class="loader__inner"><span class="loader__num"><span data-loader-pct>00</span></span><div class="loader__bar"><i></i></div></div></div>
 
   <header class="nav">
     <a class="logo" href="#top" aria-label="KINETIC, inizio pagina"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 8h6v9l9-9h8L20 19l12 13h-8l-10-10v10H8z"/></svg><span>KINETIC</span></a>
-    <nav class="nav__links" aria-label="Sezioni"><a href="#club">Il club</a><a href="#zone">Le zone</a><a href="#metodo">Il metodo</a><a href="#orari">Orari</a></nav>
+    <nav class="nav__links" aria-label="Sezioni"><a href="#tunnel">Allenamento</a><a href="#zone">Le zone</a><a href="#metodo">Il metodo</a><a href="#orari">Orari</a></nav>
     <a class="btn btn--sm" href="#orari">Prova gratuita</a>
   </header>
 
-  <canvas id="gl" aria-hidden="true"></canvas>
-
   <main id="top">
-    <!-- HERO: scritta pseudo-3D dietro e davanti al kettlebell -->
+    <!-- HERO: la scritta è un tunnel di copie piatte che si allargano e si spostano col puntatore -->
     <section class="hero" id="hero">
-      <div class="hero__stage" aria-hidden="true">
-        <div class="hero__word hero__word--back" data-extrude>KINETIC</div>
+      <div class="hero__word" aria-hidden="true">
+        <span class="echo">KINETIC</span><span class="echo">KINETIC</span><span class="echo">KINETIC</span><span class="echo">KINETIC</span><span class="echo">KINETIC</span>
+        <span class="main">KINETIC</span>
       </div>
-      <div class="hero__front" aria-hidden="true"><div class="hero__word hero__word--front">KINETIC</div></div>
       <div class="hero__copy">
-        <p class="tag">Training club · Forza e condizionamento</p>
-        <h1 class="hero__title"><span>Costruito</span> <span>per muoversi.</span></h1>
-        <p class="hero__lede">Sala pesi, cavi, area funzionale e una squadra di coach. Allenamenti pensati per chi vuole sentirsi più forte, non solo più stanco.</p>
-        <div class="hero__cta"><a class="btn" href="#orari">Prenota una prova</a><a class="btn btn--ghost" href="#zone">Scopri le zone</a></div>
+        <div>
+          <p class="tag">Training club · Forza e condizionamento</p>
+          <h1 class="hero__title"><span>Costruito</span> <span>per muoversi.</span></h1>
+        </div>
+        <div class="hero__side">
+          <p class="hero__lede">Sala pesi, cavi, area funzionale e una squadra di coach. Allenamenti pensati per chi vuole sentirsi più forte, non solo più stanco.</p>
+          <div class="hero__cta"><a class="btn" href="#orari">Prenota una prova</a><a class="btn btn--ghost" href="#tunnel">Guarda dentro</a></div>
+        </div>
       </div>
-      <dl class="hero__facts">
-        <div><dt>Forza</dt><dd>Rack, bilancieri, piattaforme</dd></div>
-        <div><dt>Condizionamento</dt><dd>Bike, sled, funzionale</dd></div>
-        <div><dt>Coach</dt><dd>Programmi guidati, a piccoli gruppi</dd></div>
-      </dl>
       <p class="hero__hint" aria-hidden="true">Scorri</p>
     </section>
 
     <section class="strip" aria-hidden="true">
-      <div class="strip__row"><span>Strength</span><i></i><span>Conditioning</span><i></i><span>Mobility</span><i></i><span>Strength</span><i></i><span>Conditioning</span><i></i><span>Mobility</span><i></i></div>
+      <div class="strip__row strip__row--a"><span>Strength</span><i></i><span>Conditioning</span><i></i><span>Mobility</span><i></i><span>Strength</span><i></i><span>Conditioning</span><i></i><span>Mobility</span><i></i></div>
+      <div class="strip__row strip__row--b"><span>Move better</span><i></i><span>Lift heavy</span><i></i><span>Recover well</span><i></i><span>Move better</span><i></i><span>Lift heavy</span><i></i><span>Recover well</span><i></i></div>
+    </section>
+
+    <!-- TUNNEL: le parole attraversano lo schermo, da lontano a addosso -->
+    <section class="tunnel" id="tunnel" aria-label="Cosa si allena">
+      <div class="tunnel__sticky">
+        <div class="tunnel__rays" aria-hidden="true"></div>
+        <ol class="tunnel__words">
+          <li class="tw tw--fill" data-t="FORZA"><span>FORZA</span></li>
+          <li class="tw tw--line" data-t="RESISTENZA"><span>RESISTENZA</span></li>
+          <li class="tw tw--acid" data-t="MOBILITÀ"><span>MOBILITÀ</span></li>
+          <li class="tw tw--fill" data-t="TECNICA"><span>TECNICA</span></li>
+        </ol>
+        <div class="tunnel__caps" aria-live="off">
+          <p class="cap"><b>01</b> Rack, bilancieri e piattaforme di sollevamento.</p>
+          <p class="cap"><b>02</b> Bike, vogatori e sled per costruire fiato.</p>
+          <p class="cap"><b>03</b> Tempo e spazio per scaldarti e recuperare.</p>
+          <p class="cap"><b>04</b> Un coach in sala: tecnica prima del carico.</p>
+        </div>
+        <div class="tunnel__bar" aria-hidden="true"><i></i></div>
+      </div>
     </section>
 
     <section class="club" id="club">
       <div class="club__inner">
         <p class="tag">01 — Il club</p>
-        <h2 class="h2" data-reveal>Un posto dove l'attrezzo<br>fa quello che deve.</h2>
-        <p class="club__text" data-reveal>Niente file di macchine uguali. Pochi attrezzi, scelti bene: acciaio verniciato a polvere, gomma vera, impugnature zigrinate. Ogni zona ha un compito chiaro, così l'allenamento resta semplice.</p>
+        <p class="manifesto" data-scrub-words>Niente file di macchine uguali. Pochi attrezzi, scelti bene. Acciaio, gomma, spazio per muoversi e un coach che ti guarda mentre sollevi.</p>
         <ul class="points">
           <li data-reveal><b>Acciaio e gomma</b><span>Attrezzatura robusta, pensata per anni di uso quotidiano.</span></li>
-          <li data-reveal><b>Spazio per muoversi</b><span>Piattaforme larghe, corridoi liberi, luce naturale e artificiale ben distribuita.</span></li>
-          <li data-reveal><b>Coach sempre in sala</b><span>Tecnica prima del carico: ti seguiamo dal primo sollevamento.</span></li>
+          <li data-reveal><b>Spazio per muoversi</b><span>Piattaforme larghe, corridoi liberi, luce ben distribuita.</span></li>
+          <li data-reveal><b>Coach sempre in sala</b><span>Ti seguiamo dal primo sollevamento.</span></li>
         </ul>
       </div>
     </section>
 
-    <section class="zones" id="zone">
-      <div class="zones__head"><p class="tag">02 — Le zone</p><h2 class="h2" data-reveal>Quattro aree, un solo ritmo.</h2></div>
-      <ol class="zones__list">
-        <li data-reveal><span class="n">01</span><h3>Strength</h3><p>Rack, bilancieri e piattaforme di sollevamento. Dischi in gomma, zigrinatura marcata, tutto a portata di mano.</p></li>
-        <li data-reveal><span class="n">02</span><h3>Cable</h3><p>Macchine a cavi con rinvio 1:1: la resistenza è costante e leggibile per tutto il movimento.</p></li>
-        <li data-reveal><span class="n">03</span><h3>Engine</h3><p>Bike, vogatori e sled per costruire fiato e resistenza senza perdere qualità del movimento.</p></li>
-        <li data-reveal><span class="n">04</span><h3>Functional</h3><p>Rig modulare con ganci, sbarra, parallele e box: la stessa struttura per molti esercizi.</p></li>
-      </ol>
+    <!-- ZONE: scorrimento orizzontale a pannelli -->
+    <section class="zones" id="zone" aria-label="Le zone">
+      <div class="zones__pin">
+        <div class="zones__head"><p class="tag">02 — Le zone</p><h2 class="h2">Quattro aree,<br>un solo ritmo.</h2></div>
+        <ol class="zones__track">
+          <li class="zp"><span class="zp__n" aria-hidden="true">01</span><div class="zp__body"><h3>Strength</h3><p>Rack, bilancieri e piattaforme di sollevamento. Dischi in gomma, zigrinatura marcata, tutto a portata di mano.</p></div></li>
+          <li class="zp"><span class="zp__n" aria-hidden="true">02</span><div class="zp__body"><h3>Cable</h3><p>Macchine a cavi con rinvio 1:1: la resistenza è costante e leggibile per tutto il movimento.</p></div></li>
+          <li class="zp"><span class="zp__n" aria-hidden="true">03</span><div class="zp__body"><h3>Engine</h3><p>Bike, vogatori e sled per costruire fiato e resistenza senza perdere qualità del movimento.</p></div></li>
+          <li class="zp"><span class="zp__n" aria-hidden="true">04</span><div class="zp__body"><h3>Functional</h3><p>Rig modulare con ganci, sbarra, parallele e box: la stessa struttura per molti esercizi.</p></div></li>
+        </ol>
+      </div>
     </section>
 
     <section class="method" id="metodo">
       <div class="method__inner">
         <p class="tag">03 — Il metodo</p>
-        <h2 class="h2" data-reveal>Tre passi.<br>Nessun giro di parole.</h2>
+        <h2 class="h2">Tre passi.<br>Nessun giro di parole.</h2>
         <ol class="steps">
-          <li data-reveal><span class="n">1</span><h3>Valutazione</h3><p>Una prima sessione con un coach: movimenti base, obiettivi, eventuali limiti.</p></li>
-          <li data-reveal><span class="n">2</span><h3>Programma</h3><p>Un piano settimanale chiaro, con carichi e progressioni scritti nero su bianco.</p></li>
-          <li data-reveal><span class="n">3</span><h3>Allenamento</h3><p>Sessioni guidate o libere, con un coach pronto a correggere la tecnica.</p></li>
+          <li class="step"><span class="step__n" aria-hidden="true">1</span><div><h3>Valutazione</h3><p>Una prima sessione con un coach: movimenti base, obiettivi, eventuali limiti.</p></div></li>
+          <li class="step"><span class="step__n" aria-hidden="true">2</span><div><h3>Programma</h3><p>Un piano settimanale chiaro, con carichi e progressioni scritti nero su bianco.</p></div></li>
+          <li class="step"><span class="step__n" aria-hidden="true">3</span><div><h3>Allenamento</h3><p>Sessioni guidate o libere, con un coach pronto a correggere la tecnica.</p></div></li>
         </ol>
       </div>
     </section>
 
     <section class="join" id="orari">
+      <p class="join__big" aria-hidden="true">PROVA.</p>
       <div class="join__inner">
         <p class="tag">04 — Entra</p>
-        <h2 class="h2" data-reveal>Prova una sessione.</h2>
-        <p class="join__text" data-reveal>Lascia l'email e ti ricontattiamo per fissare una prova gratuita. È una pagina dimostrativa: il modulo non invia nulla.</p>
+        <h2 class="h2">Prova una sessione.</h2>
+        <p class="join__text">Lascia l'email e ti ricontattiamo per fissare una prova gratuita. È una pagina dimostrativa: il modulo non invia nulla.</p>
         <form class="form" data-demo-form>
           <label><span>Nome</span><input type="text" name="n" autocomplete="name" required></label>
           <label><span>Email</span><input type="email" name="e" autocomplete="email" required></label>
@@ -107,6 +127,6 @@
     </section>
   </main>
 
-  <footer class="concept-note">KINETIC è un brand di fantasia: concept dimostrativo di una landing con 3D in tempo reale. Nessun dato o prodotto reale è rappresentato.</footer>
+  <footer class="concept-note">KINETIC è un brand di fantasia: concept dimostrativo di una landing tutta tipografica. Nessun dato o prodotto reale è rappresentato.</footer>
 </body>
 </html>

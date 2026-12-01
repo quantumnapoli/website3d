@@ -1,148 +1,196 @@
-// KINETIC — landing di prodotto. Un kettlebell 3D realistico sta in mezzo a una scritta gigante pseudo-3D:
-// la scritta estrusa (CSS) sta dietro, il contorno davanti, l'attrezzo in WebGL nel mezzo.
-import {
-  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot, webglAvailable, noWebGLFallback,
-  customCursor, particles, isMobile, reducedMotion,
-} from './_shared/engine/core.js';
-import { studioEnvironment } from './_shared/engine/immersive/lighting.js';
-import { brushedTexture, rubberTexture } from './_shared/engine/immersive/materials.js';
+// KINETIC — landing solo tipografica. Nessun WebGL: la profondità nasce da copie piatte della scritta,
+// scale che si allargano, parallasse a più livelli, scorrimenti in orizzontale e parole che attraversano lo schermo.
+const gsap = window.gsap;
+const ScrollTrigger = window.ScrollTrigger;
+gsap.registerPlugin(ScrollTrigger);
 
-smoothScroll();
-customCursor();
-autoReveal();
-
-/* ---------- scritta pseudo-3D: estrusione a strati che segue il puntatore ---------- */
-const word = document.querySelector('[data-extrude]');
-const ext = { x: -0.5, y: 0.7 };
-const tgt = { x: -0.5, y: 0.7 };
-const LAYERS = isMobile ? 14 : 34;
-function paintExtrusion() {
-  const s = [];
-  for (let i = 1; i <= LAYERS; i++) {
-    const t = i / LAYERS;
-    const c = `rgb(${Math.round(255 - 150 * t)}, ${Math.round(90 - 62 * t)}, ${Math.round(31 - 20 * t)})`;
-    s.push(`${(ext.x * i * 1.6).toFixed(1)}px ${(ext.y * i * 1.6).toFixed(1)}px 0 ${c}`);
-  }
-  s.push(`${(ext.x * LAYERS * 2.4).toFixed(1)}px ${(ext.y * LAYERS * 2.4 + 18).toFixed(1)}px 60px rgba(0,0,0,.55)`);
-  word.style.textShadow = s.join(',');
-}
-paintExtrusion();
-if (!reducedMotion) {
-  window.addEventListener('pointermove', (e) => {
-    tgt.x = -(e.clientX / innerWidth - 0.5) * 1.6;
-    tgt.y = 0.35 + (0.5 - e.clientY / innerHeight) * -1.0 + 0.5;
-  }, { passive: true });
-  gsap.ticker.add(() => {
-    const dx = tgt.x - ext.x, dy = tgt.y - ext.y;
-    if (Math.abs(dx) + Math.abs(dy) < 0.002) return;
-    ext.x += dx * 0.08; ext.y += dy * 0.08;
-    paintExtrusion();
-  });
-  // le due scritte scorrono a velocità diverse con lo scroll: profondità vera tra i livelli
-  gsap.to('.hero__stage', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.hero__front', { yPercent: 26, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
-}
-
-/* ---------- ingresso della hero ---------- */
-const intro = () => {
-  gsap.from('.hero__word--back', { yPercent: 18, opacity: 0, duration: 1.4, ease: 'expo.out' });
-  gsap.from('.hero__word--front', { yPercent: 30, opacity: 0, duration: 1.6, ease: 'expo.out', delay: 0.1 });
-  gsap.from('.hero__copy > *', { y: 36, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.09, delay: 0.35 });
-  gsap.from('.hero__facts > div', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, delay: 0.8 });
-};
-
-/* ---------- kettlebell 3D ---------- */
-function buildKettlebell() {
-  const stage = createStage({ fov: 28, cameraPosition: [0, 0.2, 10], exposure: 1.05, dprMax: 1.75 });
-  const { scene, camera, renderer } = stage;
-  scene.environment = studioEnvironment(renderer, {
-    top: '#cfd3da', horizon: '#2a2b2e', bottom: '#0a0a0b',
-    panels: [
-      { pos: [-5, 5, 5], size: [5, 3], color: '#fff2e4', intensity: 5 },
-      { pos: [6, 2, -2], size: [1.2, 6], color: '#ff7a45', intensity: 4 },
-      { pos: [0, 7, -3], size: [8, 1], color: '#ffffff', intensity: 3 },
-      { pos: [-6, 0, -3], size: [1, 5], color: '#d6ff9a', intensity: 1.2 },
-    ],
-  }).texture;
-  scene.environmentIntensity = 1.15;
-  const key = new THREE.DirectionalLight('#fff0e0', 2.2); key.position.set(-4, 6, 6); scene.add(key);
-  const rim = new THREE.DirectionalLight('#ff6a2c', 3.0); rim.position.set(6, 2, -4); scene.add(rim);
-
-    const brushed = brushedTexture({ seed: 7 });
-  const rub = rubberTexture({ seed: 3 });
-
-  // etichetta incisa sul corpo: disco scuro con logo e peso
-  const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1024;
-  const c = cv.getContext('2d');
-  c.fillStyle = '#ff5a1f'; c.fillRect(0, 0, 2048, 1024);
-  c.fillStyle = '#16171a'; c.beginPath(); c.arc(1024, 560, 300, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = '#f2f2f0'; c.lineWidth = 8; c.beginPath(); c.arc(1024, 560, 272, 0, Math.PI * 2); c.stroke();
-  c.fillStyle = '#f2f2f0'; c.textAlign = 'center';
-  c.font = 'italic 900 116px "Big Shoulders Display", Impact, sans-serif'; c.fillText('KINETIC', 1024, 540);
-  c.font = '900 120px "Big Shoulders Display", Impact, sans-serif'; c.fillText('24 KG', 1024, 690);
-  c.font = '700 38px "Chivo Mono", monospace'; c.fillText('CAST IRON', 1024, 760);
-  const label = new THREE.CanvasTexture(cv); label.colorSpace = THREE.SRGBColorSpace; label.anisotropy = 8;
-  label.wrapS = THREE.RepeatWrapping; label.offset.x = 0.5;
-
-  const body = new THREE.Group();
-  // corpo: profilo a rivoluzione con base piatta e collo
-  const prof = [];
-  const P = [[0.0, 0.0], [0.36, 0.0], [0.44, 0.02], [0.56, 0.12], [0.66, 0.32], [0.7, 0.55], [0.66, 0.78], [0.54, 0.96], [0.4, 1.06], [0.3, 1.1], [0.0, 1.1]];
-  const curve = new THREE.SplineCurve(P.map(([x, y]) => new THREE.Vector2(x, y)));
-  curve.getPoints(80).forEach((p) => prof.push(new THREE.Vector2(Math.max(0.0001, p.x), p.y)));
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: '#ffffff', map: label, roughness: 0.4, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.28, envMapIntensity: 1.2 });
-  const bodyMesh = new THREE.Mesh(new THREE.LatheGeometry(prof, 128), bodyMat);
-  body.add(bodyMesh);
-  // anello di base in gomma
-  const baseRing = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.045, 20, 96), new THREE.MeshStandardMaterial({ color: '#111', roughness: 0.9, map: rub.map, bumpMap: rub.bumpMap, bumpScale: 0.4 }));
-  baseRing.rotation.x = Math.PI / 2; baseRing.position.y = 0.035; body.add(baseRing);
-  // manico: tubo lungo un anello arrotondato, con tratto zigrinato in acciaio satinato
-  const hp = [[-0.34, 1.0], [-0.36, 1.28], [-0.26, 1.52], [0, 1.62], [0.26, 1.52], [0.36, 1.28], [0.34, 1.0]].map(([x, y]) => new THREE.Vector3(x, y, 0));
-  const hc = new THREE.CatmullRomCurve3(hp, false, 'centripetal');
-  const handle = new THREE.Mesh(new THREE.TubeGeometry(hc, 120, 0.1, 36), new THREE.MeshPhysicalMaterial({ color: '#ff5a1f', roughness: 0.38, metalness: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.3 }));
-  body.add(handle);
-  const grip = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-0.18, -0.06, 0, 0.06, 0.18].map((t) => hc.getPointAt(0.5 + t))), 40, 0.104, 36), new THREE.MeshStandardMaterial({ color: '#d4d8dd', roughness: 0.3, metalness: 1, map: brushed.map, bumpMap: brushed.bumpMap, bumpScale: 0.8 }));
-  body.add(grip);
-  // giunzioni manico/corpo
-  [-0.34, 0.34].forEach((x) => { const j = new THREE.Mesh(new THREE.SphereGeometry(0.115, 32, 20), handle.material); j.position.set(x, 1.0, 0); body.add(j); });
-  body.position.y = -0.85;
-  const pivot = new THREE.Group(); pivot.add(body); scene.add(pivot);
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.1, 48), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.0 }));
-  shadow.visible = false; scene.add(shadow);
-
-  const dust = particles({ count: isMobile ? 120 : 320, spread: [10, 6, 6], size: 0.02, color: 0xffd3b8, opacity: 0.5 });
-  dust.position.z = -1; scene.add(dust);
-
-  /* posizioni della scena in base alla sezione */
-  const place = (o) => {
-    pivot.position.set(isMobile ? 0 : 2.5, isMobile ? -1.6 : 0.1, 0);
-    pivot.scale.setScalar(isMobile ? 1.25 : 1.85);
-    return o;
-  };
-  place();
-  const state = { rx: 0.12, ry: -0.5, rz: 0, x: pivot.position.x, y: pivot.position.y, s: pivot.scale.x, o: 1 };
-  gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 0.8 } })
-    .to(state, { ry: -0.5 + Math.PI * 1.15, rz: 0.12, x: isMobile ? 0 : -2.4, y: isMobile ? -1.5 : -0.3, s: isMobile ? 1.1 : 1.5, ease: 'none' }, 0);
-  gsap.to(state, { o: 0, ease: 'none', scrollTrigger: { trigger: '#club', start: 'top 70%', end: 'top 15%', scrub: true } });
-  // ritorno nella sezione finale non serve: la pagina prosegue su fondi pieni
-  const spinOnce = { v: 0 };
-  document.querySelector('.hero').addEventListener('click', (e) => {
-    if (e.target.closest('a,button')) return;
-    gsap.fromTo(spinOnce, { v: 0 }, { v: Math.PI * 2, duration: 1.6, ease: 'power3.inOut' });
-  });
-  const cvs = document.getElementById('gl');
-  stage.onFrame((t, dt, ptr) => {
-    cvs.style.opacity = String(state.o);
-    pivot.position.x = state.x; pivot.position.y = state.y + Math.sin(t * 0.8) * 0.02; pivot.scale.setScalar(state.s);
-    pivot.rotation.set(state.rx + ptr.sy * 0.12, state.ry + spinOnce.v + ptr.sx * 0.3 + (reducedMotion ? 0 : Math.sin(t * 0.4) * 0.05), state.rz);
-    dust.rotation.y = t * 0.02;
-  });
-}
-
-if (webglAvailable()) buildKettlebell(); else noWebGLFallback();
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile = window.matchMedia('(max-width: 760px)').matches;
+const fine = window.matchMedia('(pointer: fine)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* modulo dimostrativo: non invia nulla */
-const form = document.querySelector('[data-demo-form]');
-form.addEventListener('submit', (e) => { e.preventDefault(); form.querySelector('.form__ok').hidden = false; });
+const form = $('[data-demo-form]');
+form.addEventListener('submit', (e) => { e.preventDefault(); $('.form__ok', form).hidden = false; });
 
-boot([], { onReady: intro });
+/* scroll fluido sincronizzato con ScrollTrigger */
+let lenis = null;
+if (!reduced && window.Lenis) {
+  lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+$$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const t = $(a.getAttribute('href'));
+  if (!t) return;
+  e.preventDefault();
+  if (lenis) lenis.scrollTo(t, { offset: 0 }); else t.scrollIntoView();
+}));
+
+/* cursore */
+if (fine && !mobile) {
+  const dot = document.createElement('div');
+  dot.className = 'cursor';
+  document.body.appendChild(dot);
+  const xs = gsap.quickTo(dot, 'x', { duration: 0.3, ease: 'power3' });
+  const ys = gsap.quickTo(dot, 'y', { duration: 0.3, ease: 'power3' });
+  window.addEventListener('pointermove', (e) => { xs(e.clientX); ys(e.clientY); });
+  $$('a, button').forEach((el) => {
+    el.addEventListener('mouseenter', () => dot.classList.add('is-hover'));
+    el.addEventListener('mouseleave', () => dot.classList.remove('is-hover'));
+  });
+}
+
+/* loader */
+function boot(onReady) {
+  const loader = $('.loader');
+  const pct = $('[data-loader-pct]');
+  const bar = loader && $('.loader__bar i', loader);
+  const p = { v: 0 };
+  gsap.to(p, { v: 1, duration: 0.9, ease: 'power1.out', onUpdate: () => { if (bar) bar.style.transform = `scaleX(${p.v})`; if (pct) pct.textContent = String(Math.round(p.v * 100)).padStart(2, '0'); } });
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]).then(() => {
+    setTimeout(() => {
+      document.documentElement.classList.add('is-ready');
+      if (loader) gsap.to(loader, { autoAlpha: 0, duration: 0.6, ease: 'power2.inOut', onComplete: () => loader.remove() });
+      ScrollTrigger.refresh();
+      onReady();
+    }, 600);
+  });
+}
+
+/* ---------- HERO ---------- */
+function hero() {
+  const wrap = $('.hero__word');
+  const main = $('.main', wrap);
+  const echoes = $$('.echo', wrap);
+  const N = echoes.length;
+
+  // lettere separate per l'ingresso
+  const chars = [...main.textContent].map((ch) => { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch; return s; });
+  main.textContent = '';
+  chars.forEach((c) => main.appendChild(c));
+
+  // le copie sono più grandi e sempre più sfumate: sembrano scie che si allargano verso di te
+  echoes.forEach((e, i) => gsap.set(e, { scale: 1 + (i + 1) * 0.16, opacity: 0.55 - i * 0.09 }));
+
+  if (reduced) return;
+
+  gsap.set(chars, { yPercent: 115, skewY: 14, opacity: 0 });
+  gsap.set(echoes, { scale: 1, opacity: 0 });
+  gsap.set('.hero__copy > *', { y: 40, opacity: 0 });
+
+  // parallasse col puntatore (su touch: deriva lenta automatica)
+  const layers = [...echoes.slice().reverse(), main];
+  const xSet = layers.map((l) => gsap.quickSetter(l, 'x', 'px'));
+  const ySet = layers.map((l) => gsap.quickSetter(l, 'y', 'px'));
+  const pt = { x: 0, y: 0, cx: 0, cy: 0 };
+  if (fine) window.addEventListener('pointermove', (e) => { pt.x = (e.clientX / innerWidth - 0.5) * 2; pt.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
+  let live = false;
+  gsap.ticker.add((t) => {
+    if (!live) return;
+    const tx = fine ? pt.x : Math.sin(t * 0.5);
+    const ty = fine ? pt.y : Math.cos(t * 0.4) * 0.6;
+    pt.cx += (tx - pt.cx) * 0.07; pt.cy += (ty - pt.cy) * 0.07;
+    layers.forEach((_, i) => {
+      const k = (i - (N - 1) / 2 - 0.5) * 9; // le copie lontane si muovono al contrario della principale
+      xSet[i](-pt.cx * k * (mobile ? 0.5 : 1)); ySet[i](-pt.cy * k * 0.6);
+    });
+  });
+
+  // con lo scroll la scritta ti viene addosso
+  gsap.to(wrap, { scale: 2.8, yPercent: -6, opacity: 0, ease: 'power1.in', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom 20%', scrub: true } });
+  gsap.to('.hero__copy', { y: -90, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '55% top', scrub: true } });
+
+  return () => {
+    const tl = gsap.timeline({ onComplete: () => { live = true; } });
+    tl.to(chars, { yPercent: 0, skewY: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.07 }, 0)
+      .to(echoes.slice().reverse(), { scale: (i) => 1 + (N - i) * 0.16, opacity: (i) => 0.55 - (N - 1 - i) * 0.09, duration: 1.6, ease: 'expo.out', stagger: 0.09 }, 0.35)
+      .to('.hero__copy > *', { y: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: 0.12 }, 0.7)
+      .from('.hero__hint', { opacity: 0, duration: 1 }, 1.2);
+  };
+}
+
+/* ---------- STRISCE: scorrono sempre, accelerano e si inclinano con lo scroll ---------- */
+function strips() {
+  const a = gsap.fromTo('.strip__row--a', { xPercent: 0 }, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
+  const b = gsap.fromTo('.strip__row--b', { xPercent: -50 }, { xPercent: 0, duration: 32, ease: 'none', repeat: -1 });
+  const skew = gsap.quickTo('.strip__row', 'skewX', { duration: 0.5, ease: 'power3' });
+  ScrollTrigger.create({
+    onUpdate: (self) => {
+      const v = self.getVelocity();
+      const boost = 1 + Math.min(6, Math.abs(v) / 350);
+      a.timeScale(boost * (v < 0 ? -1 : 1)); b.timeScale(boost * (v < 0 ? -1 : 1));
+      skew(gsap.utils.clamp(-14, 14, v / -120));
+    },
+  });
+  gsap.ticker.add(() => { // ritorno alla velocità normale
+    [a, b].forEach((t) => { const s = t.timeScale(); if (Math.abs(Math.abs(s) - 1) > 0.02) t.timeScale(s + (Math.sign(s || 1) - s) * 0.04); });
+  });
+}
+
+/* ---------- TUNNEL: parole da lontano a addosso, bloccate al centro ---------- */
+function tunnel() {
+  const words = $$('.tw');
+  const caps = $$('.cap');
+  const tl = gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: { trigger: '#tunnel', start: 'top top', end: '+=420%', pin: true, scrub: 0.8 },
+  });
+  gsap.set(words, { transformOrigin: '50% 55%' });
+  words.forEach((w, i) => {
+    const at = i * 1.15;
+    tl.fromTo(w, { scale: 0.12, opacity: 0, rotate: i % 2 ? 4 : -4 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.7, ease: 'power3.out' }, at)
+      .to(w, { scale: 9, opacity: 0, rotate: i % 2 ? -3 : 3, duration: 0.55, ease: 'power3.in' }, at + 0.75)
+      .fromTo(caps[i], { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.25 }, at + 0.5)
+      .to(caps[i], { opacity: 0, y: -26, duration: 0.2 }, at + 0.95);
+  });
+  tl.to('.tunnel__bar i', { scaleX: 1, duration: tl.duration() }, 0);
+  tl.to('.tunnel__rays', { rotate: 40, scale: 1.4, duration: tl.duration() }, 0);
+}
+
+/* ---------- MANIFESTO: le parole si accendono con lo scroll ---------- */
+function manifesto() {
+  const el = $('[data-scrub-words]');
+  const words = el.textContent.trim().split(/\s+/);
+  el.textContent = '';
+  const spans = words.map((w) => { const s = document.createElement('span'); s.className = 'mw'; s.textContent = w; el.appendChild(s); el.appendChild(document.createTextNode(' ')); return s; });
+  gsap.to(spans, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 78%', end: 'bottom 45%', scrub: 0.6 } });
+  $$('.points li').forEach((li) => gsap.from(li, { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 90%' } }));
+}
+
+/* ---------- ZONE: orizzontale con numeri in parallasse ---------- */
+function zones() {
+  if (mobile) return;
+  const track = $('.zones__track');
+  const pin = $('.zones__pin');
+  const dist = () => track.scrollWidth - innerWidth;
+  const x = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true } });
+  $$('.zp').forEach((p) => {
+    gsap.fromTo($('.zp__n', p), { xPercent: -14 }, { xPercent: 22, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: x, start: 'left right', end: 'right left', scrub: true } });
+    gsap.fromTo($('.zp__body', p), { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: x, start: 'left right', end: 'right left', scrub: true } });
+  });
+  gsap.from('.zones__head .h2', { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: pin, start: 'top 70%' } });
+}
+
+/* ---------- METODO: schede che si impilano e si allontanano ---------- */
+function method() {
+  const steps = $$('.step');
+  steps.forEach((s, i) => {
+    const next = steps[i + 1];
+    gsap.from($('.step__n', s), { xPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: s, start: 'top 95%', end: 'top 35%', scrub: true } });
+    if (!next) return;
+    gsap.to(s, { scale: 0.92, filter: 'brightness(.55)', ease: 'none', scrollTrigger: { trigger: next, start: 'top 85%', end: 'top 25%', scrub: true } });
+  });
+}
+
+/* ---------- ENTRA: la scritta enorme arriva da lontano ---------- */
+function join() {
+  gsap.fromTo('.join__big', { scale: 0.4, yPercent: 20, opacity: 0 }, { scale: 1, yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.join', start: 'top 90%', end: 'top 20%', scrub: true } });
+  gsap.from('.join__inner > *', { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.join__inner', start: 'top 85%' } });
+}
+
+const playIntro = hero();
+if (!reduced) { strips(); tunnel(); manifesto(); zones(); method(); join(); }
+boot(() => { if (playIntro) playIntro(); });
