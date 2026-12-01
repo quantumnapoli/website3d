@@ -90,7 +90,7 @@ scena('#golfo')
   .to('.golfo__quote', { autoAlpha: 0, duration: 0.05 }, 0.88);
 
 // 2. Stadio: testo gigante orizzontale (docs/gsap 010) + dati + cerchio azzurro che parte dal pallone
-const PALLA = '50% 63%';   // posizione del pallone nell'ultimo fotogramma reale di stadio.mp4
+const PALLA = '50% 59%';   // posizione del pallone nell'ultimo fotogramma reale di stadio.mp4
 const giant = q('.stadio__giant');
 const wStadio = parole(q('.stadio__quote [data-words]'));
 scena('#stadio')
@@ -475,7 +475,8 @@ function buildScene() {
     const maskOn = z < 1 && s < 0.002;
     const ballOn = (s > 0.9 && m < 0.12) || f > 0.02;
     const partOn = m > 0.004 && f < 0.02 && m < 0.9995;
-    const active = maskOn || (s > 0.01 && m < 0.9995) || f > 0.02;
+    // durante il volo e la discesa nello stadio lavora solo il video: il canvas si riaccende per il pallone
+    const active = maskOn || (s > 0.86 && m < 0.9995) || f > 0.02;
     canvas.style.visibility = active ? 'visible' : 'hidden';
     stage.setActive(active);
     if (!active) return;

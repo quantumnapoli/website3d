@@ -95,6 +95,38 @@ Aggiunte del committente durante il lavoro (1/12/2026):
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| `hero` | 1 · Golfo | Ripresa aerea unica: volo basso e in avanti sul mare verso la colonna di fumo azzurro sul lungomare, Vesuvio al centro; negli ultimi secondi la camera entra nel fumo fino a riempire il fotogramma. `start_image` = keyframe campo largo (da `golfo-aereo.jpg`), `end_image` = fumo azzurro a tutto schermo (stessa ripresa più avanti) | 8,08 s · 194 fotogrammi a 24 fps | 20 | OK su `hero.mp4`; su `hero-mobile.mp4` segnala un "salto" a 6,00 s (falso positivo, vedi note) | `media/hero.mp4` (1280×720, 2,97 MB), `media/hero-mobile.mp4` (720×406, 1,19 MB), `media/hero-poster.jpg` |
+| `stadio` | 2 · Stadio | Ripresa unica in crane: parte dentro il fumo azzurro, il fumo si dirada, la camera esce in alto nello stadio pieno (copertura a travi, sedili e teli azzurri a tinta unita) e scende fino al macro basso sul pallone bianco fermo a centrocampo. `start_image` = ultimo fotogramma reale di `hero`, `end_image` = keyframe del pallone (da `stadio-spalti.jpg`) | 10,00 s · 240 fotogrammi a 24 fps | 25 | OK (`stadio.mp4` e `stadio-mobile.mp4`) | `media/stadio.mp4` (1280×720, 3,77 MB), `media/stadio-mobile.mp4` (720×406, 2,17 MB), `media/stadio-poster.jpg` |
+| `preview` | portfolio | `hero` + `stadio` in fila (giunzione sul fumo, senza il fotogramma doppio), accelerati 2,25× | 8,00 s · 192 fotogrammi | 0 | OK | `media/preview.mp4` (720×406, 1,36 MB) |
+
+Note di produzione (regista-video, 1/12/2026):
+
+- **Crediti**: 51,75 in tutto su 120 di budget. 3 keyframe `gpt_image_2_6_flare` (6,75: campo largo del Golfo, fumo a
+  tutto schermo, pallone a centrocampo) + `hero` (20) + `stadio` (25). **Nessuna clip rigenerata**: entrambe accettate
+  al primo render. La catena dal fumo ha retto, nessuna ripresa autonoma.
+- **Catena**: `stadio` parte dall'ultimo fotogramma reale di `hero` (`raw/napoli/gen/check-hero-v1/hero-v1-last.jpg`).
+  Le due clip sono la stessa ripresa: messe in fila la giunzione cade dentro il fumo.
+- **Tempi utili per il sito** (su `hero.mp4` / `stadio.mp4` finali, 24 fps):
+  - `hero`: il fumo copre tutto il fotogramma da **7,21 s** (fotogramma 173 di 194, 89% della clip); a 7,17 s resta
+    ancora un velo di città. Da lì alla fine 21 fotogrammi di solo fumo.
+  - `stadio`: solo fumo fino a ~1,6 s, stadio leggibile da ~2,6 s, pallone fermo e inquadratura quasi immobile
+    da ~9,6 s. Ultimo fotogramma reale: centro del pallone a **x 49,9%, y 58,9%**, diametro **17,8% della larghezza**
+    (31,7% dell'altezza), base del pallone a y 74,7%.
+- **Fotogrammi doppi**: MAGI-2 consegna 25 fps con un fotogramma quasi identico ogni 25. Sono stati tolti prima
+  dell'ottimizzazione (sorgenti a 24 fps in `raw/napoli/hero.mp4` e `raw/napoli/stadio.mp4`), così lo scrub non ha
+  il micro-arresto e il passo doppio che il semplice `fps=24` lasciava ogni secondo. Nessuna interpolazione.
+- **Codifica**: `process-media.sh` poi `encode-scrub.sh napoli` (all-intra, 194/194 e 240/240 fotogrammi chiave anche
+  sulle varianti mobile). `stadio.mp4` a crf 30 pesava 5,3 MB: ricodificato con `encode-scrub.sh napoli 1280 33`
+  per stare sotto i 4 MB (un po' più morbido su folla ed erba). `hero.mp4` ha ancora ~3 MB di margine sul limite.
+- **Falso positivo su `hero-mobile`**: `check-video.sh` segnala un salto a 6,00 s. È il fotogramma 144, nel tratto più
+  veloce del volo: passo di movimento ~20% più ampio dei vicini (YDIF 17,8 contro 14-15), 0,06 sopra la soglia nel
+  file mobile e 0,36 sotto nel file desktop. Stessa scena, nessun taglio: controllato a occhio sui fotogrammi 142-145.
+- **Difetti residui**: a 7,17 s di `hero` un solo fotogramma mostra la città attraverso il velo di fumo (ingresso
+  fisico, non dissolvenza tra scene); la città negli ultimi secondi di `hero` è verosimile ma non topograficamente
+  esatta; il pallone a fine `stadio` è centrato in orizzontale ma un po' sotto il centro in verticale; a bordo campo
+  si intravede una figura minuscola in pettorina, indistinta. Nessuna scritta, logo o tabellone nei frame controllati.
+- `stadio-poster.jpg` è il primo fotogramma (fumo azzurro), coerente con l'inizio della clip.
+- `thumb.jpg`: fotogramma di `hero` a 3,6 s, ritaglio centrale 4:5, 900×1125.
 
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
@@ -104,7 +136,7 @@ Aggiunte del committente durante il lavoro (1/12/2026):
 |---|---|---|---|---|---|
 | 0 | Loader | — | contatore 1926 → 2026 legato al caricamento reale | numeri Big Shoulders | due tende blu notte si aprono |
 | 1 | Golfo | pin 420vh | video `hero` in scrub; maschera WebGL "NAPOLI" azzurra | "Pe' cient'anne", righe split | zoom-through dentro la O |
-| 2 | Stadio | pin 420vh | video `stadio` in scrub; coriandoli 3D | testo gigante orizzontale "FUORIGROTTA" (effetto 010), dati stadio | cerchio azzurro dal pallone (clip-path) |
+| 2 | Stadio | pin 420vh | video `stadio` in scrub (il canvas resta spento: lavora solo il video) | testo gigante orizzontale "FUORIGROTTA" (effetto 010), dati stadio | cerchio azzurro dal pallone (clip-path) |
 | 3 | Pallone | pin 500vh | pallone 3D: dolly-out, orbita, esplosione dei 32 pannelli, luce da fredda a calda | tre capitoli (effetto 009) | i pannelli si sciolgono in particelle |
 | 4 | Palmarès | pin 600vh | particelle: sfera → 1987 → 1990 → 2023 → 2025 → scudetto | anno e titolo per ogni passo; conteggio trofei con foto ufficiali | sipario azzurro curvo che sale |
 | 5 | Rosa 2026/27 | pin orizzontale (effetto 011/033) | — (3 piani di parallasse: numero, foto, nome) | numeri di maglia giganti | cambio colore pieno azzurro → notte |
@@ -113,23 +145,38 @@ Aggiunte del committente durante il lavoro (1/12/2026):
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement (dolly-out dal pannello azzurro, orbita, arretramento sul palmarès)
+- [x] Parallax multilivello (≥ 3 piani): rosa (numero, foto, nome), coriandoli su due piani, maschera e foto col puntatore
+- [x] Morphing: maschera NAPOLI, pallone che esplode e si ricompone, particelle sfera → anni → scudetto
+- [x] Transizioni non banali: tende del loader, zoom-through nell'asta della P, fumo azzurro tra le due riprese,
+      cerchio azzurro dal pallone, sipario curvo della rosa
+- [x] Reveal tipografici (payoff a lettere, citazioni che si accendono parola per parola, FUORIGROTTA orizzontale, marquee)
+- [x] Almeno una sezione pinned (rosa con `pin` di ScrollTrigger; le altre scene sono sticky con timeline in scrub)
+- [x] Illuminazione dinamica e profondità (luce calda e nucleo che si accendono quando il pallone si apre)
+- [x] Effetti particellari (coriandoli, 14.000 particelle del palmarès; 5.200 su mobile)
+- [x] Microinterazioni (cursore, pulsanti magnetici, tilt delle schede, voce attiva nel nav)
+- [ ] 60 FPS desktop: **non verificato su hardware reale**. `scripts/perf.mjs` (GPU software): desktop 18,7 fps,
+      25% di frame oltre 33 ms; mobile 40,9 fps, 11%. Sono valori nella media della collezione (7-52 fps).
+- [x] Fallback senza WebGL e `prefers-reduced-motion` verificati con screenshot
+- [x] Caricamento ottimizzato e pesi entro i limiti (media 16 MB in tutto; hero 2,97 MB, stadio 3,77 MB)
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS desktop e mobile)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`, 21 + 21 inquadrature)
 
 ## Stato e note
 
-- Stato: in sviluppo
-- URL: non pubblicato
-- Autovalutazione: da fare
+- Stato: completo in locale, non pubblicato (nessun progetto Netlify creato; in `sites.json` ha `status: "local"`).
+- URL: —
+- Effetti del catalogo `docs/gsap` riscritti nel sito: 009 (capitoli in sequenza), 010 (testo gigante orizzontale),
+  011/033 (scorrimento orizzontale a profondità diverse), 024 (marquee opposti), 039 (tilt col puntatore, solo
+  puntatore fine: su touch resta la parallasse dello scroll).
+- Segnalazioni dell'hook impeccable: tolte le ombre colorate sul testo, la citazione lunga in maiuscolo e le due
+  etichette sopra i titoli; due falsi positivi registrati in `.impeccable/config.json` (padding della rosa, che è un
+  carosello a tutta larghezza; gerarchia tipografica, letta a 16 px perché le misure sono in `clamp()`).
+- Limiti dichiarati:
+  - il font del brand (`beNapoli`) è proprietario: nel concept c'è Big Shoulders Display;
+  - nelle foto ufficiali della rosa compaiono sponsor e marchi di terzi sulle maglie;
+  - la città negli ultimi secondi di `hero` è verosimile ma non topograficamente fedele (video generato);
+  - fluidità misurata solo con GPU software, da provare su un laptop e un telefono veri.
+- Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 9, animazioni 9, qualità media 8,
+  fluidità scroll 7 (da confermare su hardware reale), mobile 8, prestazioni 7, storytelling 9, complessiva 8,5.
