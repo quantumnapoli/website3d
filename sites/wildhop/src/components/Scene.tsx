@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Bloom, EffectComposer, ToneMapping } from '@react-three/postprocessing';
@@ -43,6 +43,8 @@ type Props = { quality: Quality; onReady: () => void };
 export default function Scene({ quality, onReady }: Props) {
   const [dpr, setDpr] = useState(quality.dpr[1]);
   const [canReady, setCanReady] = useState(false);
+  // riferimento stabile: un cambio di DPR non deve far rigenerare texture e geometrie della lattina
+  const onCanReady = useCallback(() => setCanReady(true), []);
 
   return (
     <Canvas
@@ -63,7 +65,7 @@ export default function Scene({ quality, onReady }: Props) {
       <LiquidWave quality={quality} />
       <Ingredients quality={quality} />
       <ParticleSystem quality={quality} />
-      <BeerCan quality={quality} onReady={() => setCanReady(true)} />
+      <BeerCan quality={quality} onReady={onCanReady} />
       <Precompile armed={canReady} onDone={onReady} />
       {quality.bloom && (
         <EffectComposer multisampling={4} enableNormalPass={false}>
