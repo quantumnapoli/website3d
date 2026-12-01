@@ -97,3 +97,7 @@ Copiati dai siti, nessuna nuova generazione:
   fotogramma del master, la texture ferma è il fotogramma finale): voluta, non è dentro i video.
 - I 10 siti risultano ancora `status: "dev"` in `sites.json`: i link non sono stati verificati online, vanno provati dopo il deploy.
 - `og:image` usa l'URL assoluto di produzione: funziona solo dopo il deploy.
+
+## Fuori collezione
+
+- 01/12/2026: aggiunto GRAVITY Zero-G Showroom (`sites/gravity3d/`, https://gravity-zero-g-showroom.netlify.app) come scheda in evidenza "Fuori collezione" in fondo all'indice e come voce "+1" nella lista finale. Immagini `media/gravity3d-frame.webp` e `media/gravity3d-thumb.webp` ricavate da `og.jpg` e `thumb.jpg` del sito. Vetrina ripubblicata.
