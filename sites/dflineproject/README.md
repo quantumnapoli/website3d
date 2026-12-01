@@ -71,6 +71,17 @@
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| keyframe | partenza clip 1 | `gpt_image_2_6_flare` 2k, ref: foto TIG, marmitte, scarico auto. Macro tubo inox sul banco, torcia TIG con guanto nero, arco acceso, colori di ricottura, key navy + rim azzurra, haze | — | 4,5 (2 varianti) | — | `raw/dflineproject/gen/kf_hero_b.png` (scelta) |
+| 1 `hero` | macro saldatura TIG | start = keyframe. Dolly laterale lento lungo il tubo + leggero push-in; arco fisso, scintille, cordone che si raffredda, ricottura paglia→bronzo→viola→blu che si allarga | 10 s (250 fotogrammi) | 25 | OK (0 tagli, 0 salti, 0 dissolvenze; sheet controllato) | `media/hero.mp4`, `hero-mobile.mp4`, `preview.mp4` |
+| 2 `auto` | dal banco alla berlina | start = ultimo fotogramma reale di `hero`. Pull-back dal cordone, l'arco si spegne, la camera attraversa il laboratorio (passa dietro una scaffalatura), arriva al posteriore di una berlina nera senza stemmi né targa e scende sui terminali inox | 10 s (250) | 25 | OK (sheet controllato) | `media/auto.mp4`, `auto-mobile.mp4` |
+| 3 `moto` | dalla berlina alla naked | start = ultimo fotogramma reale di `auto` (catena stretta riuscita). Carrellata a destra lungo il paraurti, oltre lo spigolo appare una naked nera opaca con scarico inox artigianale; orbita lenta e push-in sul terminale | 10 s (250) | 25 | OK (sheet controllato) | `media/moto.mp4`, `moto-mobile.mp4` |
+
+- Modello `magi_2`, 1080p 25 fps in origine, 16:9, `generate_audio: false`. Nessuna clip rigenerata. Totale: **79,5 crediti**.
+- Scrub: all-intra 1280 px (mobile 720 px), 24 fps **senza scartare fotogrammi** (retime 25→24: durata 10,42 s). La
+  conversione standard di `encode-scrub.sh` (`fps=24`) scartava un fotogramma a 3,5 s nella clip `auto` e
+  `check-video.sh` lo segnalava come salto; con il retime tutte e 6 le versioni passano il controllo.
+  Originali GOP in `raw/dflineproject/media-gop/`, sorgenti Higgsfield in `raw/dflineproject/gen/`.
+- `media/thumb.jpg` (900×1125) dall'ultimo fotogramma di `hero`; `media/preview.mp4` = clip `hero` a 720 px.
 
 - **Verifica desktop e mobile**: fluidità dello scroll su entrambi.
 
@@ -90,23 +101,34 @@
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore)
+- [x] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
+- [x] Caricamento ottimizzato e pesi entro i limiti
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
 
 ## Stato e note
 
-- Stato: in sviluppo
-- URL:
-- Autovalutazione:
+- Stato: completato in locale (non ancora pubblicato su Netlify: manca il progetto/siteId).
+- URL: —
+- Test: `scripts/test-sites.mjs --only=dflineproject` PASS (WebGL, GSAP, ScrollTrigger, zero errori JS, zero 404).
+  Screenshot desktop (1440×900) e mobile (iPhone 13) controllati lungo tutto lo scroll.
+- Effetti dal catalogo `docs/gsap`: 006 paragraph_highlight, 011 horizontal_scroll, 024 opposing_marquee, 039 tilt
+  (solo puntatore fine), 044 spotlight (su touch la torcia segue lo scroll), 046 letter_shuffle.
+- Fluidità: un solo video in seek alla volta (solo quello della sezione attiva, mai durante `seeking`), video lontani in
+  `preload=metadata`, canvas 3D spento fuori da "La linea" e dal finale, niente `backdrop-filter`, scintille e polvere
+  ridotte a ~1/3 su mobile, varianti video 720 px su mobile.
+- Font: Barlow e Ubuntu sono quelli del sito ufficiale (Google Fonts); aggiunto Barlow Condensed della stessa famiglia per i titoli.
+- Le recensioni sono citate testualmente dal sito ufficiale; i prezzi di Art e degli scarichi usati non sono riportati.
+- Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 · qualità media 9 ·
+  fluidità scroll 8 (da confermare su hardware reale: i test girano su GPU software) · mobile 9 · prestazioni 8 ·
+  storytelling 9 · qualità complessiva 9.

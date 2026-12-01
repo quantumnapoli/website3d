@@ -81,8 +81,8 @@ function buildScene() {
   const stage = createStage({ fov: 32, cameraPosition: [0, 0.6, 15], exposure: 1.05, clearAlpha: 0 });
   const { scene, camera, renderer } = stage;
   const N = isMobile ? 120 : 180;          // punti di controllo della curva
-  const SEG = isMobile ? 200 : 380;         // segmenti del tubo
-  const RAD = isMobile ? 12 : 22;
+  const SEG = isMobile ? 160 : 300;         // segmenti del tubo
+  const RAD = isMobile ? 12 : 18;
   const R = 0.3;
 
   // ---------- ambiente: un laboratorio buio con softbox (riflessi dell'inox) ----------
@@ -186,7 +186,7 @@ function buildScene() {
 
   let lastMorph = -1;
   function applyMorph(m) {
-    if (Math.abs(m - lastMorph) < 0.0015) return;
+    if (Math.abs(m - lastMorph) < 0.004 && !(m === 0 || m === 2) || m === lastMorph) return;
     lastMorph = m;
     const a = m < 1 ? shapes[0] : shapes[1];
     const b = m < 1 ? shapes[1] : shapes[2];
@@ -317,7 +317,7 @@ function buildScene() {
     const dist = lerp(lerp(14, 17, orbit), 19, fin);
     // a destra del titolo su desktop; nel finale scende sotto il titolo
     const shiftX = isMobile ? 0 : smooth(0.4, 1.4, S.morph) * 2.6 * (1 - fin);
-    const shiftY = isMobile ? lerp(-0.6, 1.0, fin) : lerp(-0.4 * smooth(0.4, 1.4, S.morph), 1.4, fin);
+    const shiftY = isMobile ? lerp(-0.6, -1.6, fin) : lerp(-0.4 * smooth(0.4, 1.4, S.morph), -2.0, fin);
     const follow = lerp(lerp(-3.2, 3.2, clamp01(S.draw)) * (1 - smooth(0.0, 1.0, S.morph)), 0, fin);
     camera.position.set(Math.sin(orb) * dist + follow * 0.5, 1.2 + ptr.sy * 0.6 + orbit * 1.8, Math.cos(orb) * dist);
     camTarget.set(follow * 0.7 - shiftX * 0.6, lerp(0, -0.3, orbit) + shiftY, 0);
