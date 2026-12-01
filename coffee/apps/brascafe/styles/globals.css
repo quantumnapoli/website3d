@@ -651,3 +651,8 @@ em { font-style: italic; }
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 6px 14px -6px rgba(13, 23, 17, 0.6); transition: width .35s, height .35s, margin .35s; }
 .fx-dew.is-hot { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
 @media (prefers-reduced-motion: reduce) { .fx { display: none; } }
+
+/* ---------- Audio d'ambiente (components/Sound.tsx): pulsante sul bordo destro, fuori dalla zona del badge ---------- */
+.snd { position: fixed; right: 6px; top: 50%; z-index: 46; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; padding: 0; cursor: pointer; border-radius: 50%;
+  background: var(--leaf-900); color: var(--ochre-l); border: 1px solid var(--ochre-l); transition: background 0.3s, color 0.3s; }
+.snd:hover, .snd[aria-pressed='true'] { background: var(--ochre-l); color: var(--leaf-950); }
