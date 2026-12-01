@@ -136,12 +136,24 @@ export function kineticSplit(root = document) {
     });
     el.setAttribute('aria-label', text);
     el.textContent = '';
-    let i = 0, first = true;
+    let i = 0, first = true, gap = false;
     parts.forEach((part) => {
       const words = part.text.split(/(\s+)/);
       words.forEach((word) => {
         if (!word) return;
-        if (/^\s+$/.test(word)) { if (!first) el.appendChild(document.createTextNode(' ')); return; }
+        if (/^\s+$/.test(word)) { gap = !first; return; }
+        // lo spazio si aggiunge solo dove c'era davvero: la punteggiatura resta attaccata alla parola precedente
+        // punteggiatura attaccata al corsivo precedente: resta nella stessa parola (niente virgola a inizio riga)
+        if (!gap && !first && /^[,.;:!?…)»]/.test(word) && el.lastElementChild) {
+          [...word].forEach((ch) => {
+            const c = document.createElement('span');
+            c.className = 'k-c'; c.textContent = ch; c.style.setProperty('--i', i++);
+            el.lastElementChild.appendChild(c);
+          });
+          return;
+        }
+        if (gap) el.appendChild(document.createTextNode(' '));
+        gap = false;
         first = false;
         const w = document.createElement('span');
         w.className = 'k-w';

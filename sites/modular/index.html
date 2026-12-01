@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MODULAR — Space that adapts to you</title>
+  <meta name="description" content="MODULAR, cucine componibili: uno spazio vuoto che diventa cucina, cambia materiali, disposizione e luce. Esperienza 3D in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#efe8da">
+  <meta property="og:title" content="MODULAR — Space that adapts to you">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23efe8da'/><rect x='8' y='10' width='6' height='20' fill='%232e2d2a'/><rect x='17' y='16' width='6' height='14' fill='%235b6142'/><rect x='26' y='10' width='6' height='20' fill='%23b08a5e'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="mark mark--big"><i></i><i></i><i></i></span>
+      <span>Modular <span data-loader-pct>00</span></span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="hud">
+    <a class="logo" href="#empty" aria-label="MODULAR, torna all'inizio"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>MODULAR</span></a>
+    <button class="demo" type="button" data-demo data-play="Visita guidata · 30″" data-stop="Interrompi" aria-pressed="false"><span data-demo-label>Visita guidata · 30″</span></button>
+  </header>
+  <nav class="toc" aria-label="Capitoli"><ol></ol></nav>
+  <div class="rule" aria-hidden="true"><i data-progress></i></div>
+  <p class="sr-only" aria-live="polite"><span data-beat-index></span> <span data-beat-label></span></p>
+
+  <main class="track" data-track>
+    <section id="empty" data-beat="Lo spazio" data-len="70">
+      <div class="copy" data-copy data-in="0" data-out="0.8">
+        <p class="kicker">Capitolo I — Lo spazio</p>
+        <h1 class="sr-only">Every space has potential.</h1>
+        <p class="lede">Finestre alte, pietra, luce da sud. Ancora niente, già tutto possibile.</p>
+      </div>
+    </section>
+    <section id="foundation" data-beat="Le fondamenta" data-len="80">
+      <div class="copy" data-copy>
+        <p class="kicker">Capitolo II — Le fondamenta</p>
+        <h2 class="title" data-kinetic="words">I moduli entrano <em>in linea retta</em>.</h2>
+        <p class="lede">Basi, colonne, piano: ogni pezzo trova il suo posto, al millimetro.</p>
+      </div>
+    </section>
+    <section id="island" data-beat="L'isola" data-len="80">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Capitolo III — L'isola</p>
+        <h2 class="title" data-kinetic="words">Il centro <em>della casa</em>.</h2>
+        <p class="lede">Piano a cascata, spigoli vivi, fughe di tre millimetri.</p>
+      </div>
+    </section>
+    <section id="details" data-beat="I dettagli" data-len="80">
+      <div class="copy" data-copy>
+        <p class="kicker">Capitolo IV — I dettagli</p>
+        <h2 class="title" data-kinetic="words">Si apre <em>tutto</em>, in silenzio.</h2>
+        <p class="lede">Cassetti su guide, divisori in rovere, ripiani interni.</p>
+      </div>
+    </section>
+    <section id="material" data-beat="La materia" data-len="80">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Capitolo V — La materia</p>
+        <h2 class="title" data-kinetic="words">Stessa cucina, <em>altra</em> atmosfera.</h2>
+        <ol class="steps" data-list="material"><li>Rovere naturale</li><li>Nero opaco</li><li>Verde oliva</li></ol>
+      </div>
+    </section>
+    <section id="layout" data-beat="La pianta" data-len="90">
+      <div class="copy" data-copy>
+        <p class="kicker">Capitolo VI — La pianta</p>
+        <h2 class="title" data-kinetic="words">Lineare, a <em>L</em>, con isola.</h2>
+        <ol class="steps" data-list="layout"><li>Lineare</li><li>A L</li><li>Con isola</li></ol>
+      </div>
+    </section>
+    <section id="hidden" data-beat="Il nascosto" data-len="80">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Capitolo VII — Il nascosto</p>
+        <h2 class="title" data-kinetic="words">Quello che <em>non si vede</em>.</h2>
+        <ol class="steps" data-list="hidden"><li>Dispensa</li><li>Vani contenitivi</li><li>Piano a scomparsa</li><li>Elettrodomestici integrati</li></ol>
+      </div>
+    </section>
+    <section id="daynight" data-beat="Dal giorno alla sera" data-len="80">
+      <div class="copy copy--light" data-copy>
+        <p class="kicker">Capitolo VIII — Dal giorno alla sera</p>
+        <h2 class="title" data-kinetic="words">Quando fuori <em>si spegne</em>, dentro si accende.</h2>
+      </div>
+    </section>
+    <section id="yours" data-beat="La tua cucina" data-len="90">
+      <div class="copy copy--panel" data-copy data-in="0.05" data-out="0.95">
+        <p class="kicker">Capitolo IX — La tua cucina</p>
+        <div class="panel" data-ui role="group" aria-label="Configuratore della cucina">
+          <fieldset><legend>Ante</legend><div class="opts">
+            <button type="button" data-fin="oak" aria-pressed="false">Rovere</button>
+            <button type="button" data-fin="black" aria-pressed="false">Nero opaco</button>
+            <button type="button" data-fin="olive" aria-pressed="true">Verde oliva</button>
+            <button type="button" data-fin="ivory" aria-pressed="false">Avorio</button>
+            <button type="button" data-fin="anthracite" aria-pressed="false">Antracite</button>
+          </div></fieldset>
+          <fieldset><legend>Piano di lavoro</legend><div class="opts">
+            <button type="button" data-top="trav" aria-pressed="false">Travertino</button>
+            <button type="button" data-top="dark" aria-pressed="true">Pietra scura</button>
+            <button type="button" data-top="steel" aria-pressed="false">Acciaio satinato</button>
+          </div></fieldset>
+          <fieldset><legend>Configurazione</legend><div class="opts">
+            <button type="button" data-cfg="0" aria-pressed="false">Lineare</button>
+            <button type="button" data-cfg="1" aria-pressed="false">A L</button>
+            <button type="button" data-cfg="2" aria-pressed="true">Con isola</button>
+          </div></fieldset>
+          <fieldset><legend>Luce</legend><div class="opts">
+            <button type="button" data-light="day" aria-pressed="false">Giorno</button>
+            <button type="button" data-light="night" aria-pressed="true">Sera</button>
+          </div></fieldset>
+          <p class="tip">Tocca un'anta o un cassetto per aprirlo.</p>
+        </div>
+      </div>
+    </section>
+    <section id="perfect" data-beat="Lo spazio perfetto" data-len="80">
+      <div class="copy copy--final" data-copy data-in="0.35" data-out="1.3">
+        <h2 class="final-title"><span>MODULAR.</span> <em>Designed around life.</em></h2>
+        <button type="button" class="btn" data-replay>Rivedi la visita</button>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">MODULAR è un'esperienza 3D in tempo reale: attiva JavaScript per visitarla.</p></noscript>
+  <footer class="concept-note">MODULAR è un brand di fantasia: concept dimostrativo di un'esperienza 3D in tempo reale. Nessun prodotto reale è rappresentato.</footer>
+</body>
+</html>
