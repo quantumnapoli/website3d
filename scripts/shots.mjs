@@ -21,7 +21,7 @@ for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'mobile
   page.on('pageerror', (e) => console.log('pageerror', e.message));
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('console', m.type(), m.text().slice(0, 200)); });
   await page.goto(url, { waitUntil: 'load', timeout: 90000 });
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(+process.env.WAIT || 3500);
   const stops = custom || (await page.evaluate(() => [...document.querySelectorAll('main section[id], section[id]')]
     .map((s) => s.id).filter((v, i, a) => a.indexOf(v) === i)))
     .flatMap((id) => (Array.isArray(id) ? [id] : [[id, 0.1], [id, 0.5], [id, 0.9]]));

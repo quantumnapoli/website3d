@@ -1,20 +1,22 @@
-// KINETIC — landing solo tipografica. Nessun WebGL: la profondità nasce da copie piatte della scritta,
-// scale che si allargano, parallasse a più livelli, scorrimenti in orizzontale e parole che attraversano lo schermo.
+// KINETIC — landing tipografica. Vocabolario di movimento unico e ripetuto:
+// righe che salgono dalla maschera con un rimbalzo, pillole che spuntano, tratti che si disegnano,
+// lettere che si accendono e si assestano, molle al rilascio. Nessun WebGL.
 const gsap = window.gsap;
 const ScrollTrigger = window.ScrollTrigger;
 gsap.registerPlugin(ScrollTrigger);
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const mobile = window.matchMedia('(max-width: 760px)').matches;
 const fine = window.matchMedia('(pointer: fine)').matches;
+const narrow = window.matchMedia('(max-width: 860px)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const rnd = gsap.utils.random;
 
-/* modulo dimostrativo: non invia nulla */
+/* ---------- modulo dimostrativo ---------- */
 const form = $('[data-demo-form]');
 form.addEventListener('submit', (e) => { e.preventDefault(); $('.form__ok', form).hidden = false; });
 
-/* scroll fluido sincronizzato con ScrollTrigger */
+/* ---------- scroll fluido ---------- */
 let lenis = null;
 if (!reduced && window.Lenis) {
   lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
@@ -26,171 +28,287 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
   const t = $(a.getAttribute('href'));
   if (!t) return;
   e.preventDefault();
-  if (lenis) lenis.scrollTo(t, { offset: 0 }); else t.scrollIntoView();
+  if (lenis) lenis.scrollTo(t, { offset: 0, duration: 1.4 }); else t.scrollIntoView();
 }));
 
-/* cursore */
-if (fine && !mobile) {
-  const dot = document.createElement('div');
-  dot.className = 'cursor';
-  document.body.appendChild(dot);
-  const xs = gsap.quickTo(dot, 'x', { duration: 0.3, ease: 'power3' });
-  const ys = gsap.quickTo(dot, 'y', { duration: 0.3, ease: 'power3' });
-  window.addEventListener('pointermove', (e) => { xs(e.clientX); ys(e.clientY); });
-  $$('a, button').forEach((el) => {
-    el.addEventListener('mouseenter', () => dot.classList.add('is-hover'));
-    el.addEventListener('mouseleave', () => dot.classList.remove('is-hover'));
+/* ---------- utilità: divide in lettere tenendo unite le parole ---------- */
+function splitChars(el) {
+  const text = el.textContent;
+  el.setAttribute('aria-label', text.trim());
+  el.textContent = '';
+  const chars = [];
+  text.split(/(\s+)/).forEach((part) => {
+    if (!part) return;
+    if (/^\s+$/.test(part)) { el.appendChild(document.createTextNode(' ')); return; }
+    const w = document.createElement('span');
+    w.className = 'wd'; w.setAttribute('aria-hidden', 'true');
+    [...part].forEach((c) => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; w.appendChild(s); chars.push(s); });
+    el.appendChild(w);
   });
+  return chars;
 }
 
-/* loader */
-function boot(onReady) {
-  const loader = $('.loader');
-  const pct = $('[data-loader-pct]');
-  const bar = loader && $('.loader__bar i', loader);
-  const p = { v: 0 };
-  gsap.to(p, { v: 1, duration: 0.9, ease: 'power1.out', onUpdate: () => { if (bar) bar.style.transform = `scaleX(${p.v})`; if (pct) pct.textContent = String(Math.round(p.v * 100)).padStart(2, '0'); } });
-  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise((r) => setTimeout(r, 4000))]).then(() => {
-    setTimeout(() => {
-      document.documentElement.classList.add('is-ready');
-      if (loader) gsap.to(loader, { autoAlpha: 0, duration: 0.6, ease: 'power2.inOut', onComplete: () => loader.remove() });
-      ScrollTrigger.refresh();
-      onReady();
-    }, 600);
-  });
-}
-
-/* ---------- HERO ---------- */
-function hero() {
-  const wrap = $('.hero__word');
-  const main = $('.main', wrap);
-  const echoes = $$('.echo', wrap);
-  const N = echoes.length;
-
-  // lettere separate per l'ingresso
-  const chars = [...main.textContent].map((ch) => { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch; return s; });
-  main.textContent = '';
-  chars.forEach((c) => main.appendChild(c));
-
-  // le copie sono più grandi e sempre più sfumate: sembrano scie che si allargano verso di te
-  echoes.forEach((e, i) => gsap.set(e, { scale: 1 + (i + 1) * 0.16, opacity: 0.55 - i * 0.09 }));
-
+/* ---------- titoli: copia arancio dietro, che segue il puntatore ---------- */
+$$('.hd').forEach((hd) => {
+  const t = $('.hd__t', hd);
+  const s = document.createElement('p');
+  s.className = 'hd__t hd__s';
+  s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = t.innerHTML;
+  hd.appendChild(s);
   if (reduced) return;
+  const zone = hd.closest('section') || hd;
+  const MAX = narrow ? 5 : 9;
+  const REST = narrow ? 3 : 5; // a riposo la copia arancio sporge appena: si vede che c'è
+  gsap.set(s, { x: REST, y: REST });
+  const xTo = gsap.quickTo(s, 'x', { duration: 0.25, ease: 'power2.out' });
+  const yTo = gsap.quickTo(s, 'y', { duration: 0.25, ease: 'power2.out' });
+  if (fine) {
+    zone.addEventListener('pointermove', (e) => {
+      const r = hd.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const k = Math.min(1, Math.max(0.3, Math.hypot(dx, dy) / (Math.max(r.width, r.height) / 2)));
+      const a = Math.atan2(dy, dx);
+      xTo(Math.cos(a) * k * MAX); yTo(Math.sin(a) * k * MAX);
+    }, { passive: true });
+    zone.addEventListener('pointerleave', () => gsap.to(s, { x: REST, y: REST, duration: 0.9, ease: 'elastic.out(1.1, 0.4)', overwrite: true }));
+  } else {
+    // su touch: la copia oscilla da sola, piano
+    gsap.to(s, { x: MAX * 0.6, y: MAX * 0.6, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  }
+});
 
-  gsap.set(chars, { yPercent: 115, skewY: 14, opacity: 0 });
-  gsap.set(echoes, { scale: 1, opacity: 0 });
-  gsap.set('.hero__copy > *', { y: 40, opacity: 0 });
+/* ---------- link con lettere che saltano ---------- */
+$$('.hop').forEach((a) => {
+  const chars = splitChars(a);
+  if (reduced || !fine) return;
+  a.addEventListener('mouseenter', () => {
+    gsap.timeline()
+      .to(chars, { y: -7, rotation: () => rnd(-14, 14), scale: 1.2, color: '#ff5a1f', duration: 0.22, ease: 'power2.out', stagger: 0.03 })
+      .to(chars, { y: 0, rotation: 0, scale: 1, color: 'inherit', duration: 0.6, ease: 'elastic.out(1, 0.45)', stagger: 0.03 }, 0.18);
+  });
+});
 
-  // parallasse col puntatore (su touch: deriva lenta automatica)
-  const layers = [...echoes.slice().reverse(), main];
-  const xSet = layers.map((l) => gsap.quickSetter(l, 'x', 'px'));
-  const ySet = layers.map((l) => gsap.quickSetter(l, 'y', 'px'));
-  const pt = { x: 0, y: 0, cx: 0, cy: 0 };
-  if (fine) window.addEventListener('pointermove', (e) => { pt.x = (e.clientX / innerWidth - 0.5) * 2; pt.y = (e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
-  let live = false;
-  gsap.ticker.add((t) => {
-    if (!live) return;
-    const tx = fine ? pt.x : Math.sin(t * 0.5);
-    const ty = fine ? pt.y : Math.cos(t * 0.4) * 0.6;
-    pt.cx += (tx - pt.cx) * 0.07; pt.cy += (ty - pt.cy) * 0.07;
-    layers.forEach((_, i) => {
-      const k = (i - (N - 1) / 2 - 0.5) * 9; // le copie lontane si muovono al contrario della principale
-      xSet[i](-pt.cx * k * (mobile ? 0.5 : 1)); ySet[i](-pt.cy * k * 0.6);
+/* ---------- bottoni magnetici ---------- */
+if (fine && !reduced) {
+  $$('[data-magnetic]').forEach((b) => {
+    const label = $('span', b);
+    const arrow = $('i', b);
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      gsap.to(b, { x: dx * 0.28, y: dy * 0.4, duration: 0.4, ease: 'power3.out' });
+      gsap.to(label, { x: dx * 0.08, y: dy * 0.1, duration: 0.4, ease: 'power3.out' });
+      gsap.to(arrow, { x: dx * 0.14, y: dy * 0.16, duration: 0.4, ease: 'power3.out' });
+    });
+    b.addEventListener('pointerleave', () => gsap.to([b, label, arrow], { x: 0, y: 0, duration: 1, ease: 'elastic.out(1.2, 0.35)' }));
+  });
+}
+
+/* ---------- reveal standard delle righe (tutti i titoli tranne la hero) ---------- */
+const lines = (hd) => $$('.ln > span', hd);
+function revealLines(hd, opts = {}) {
+  return gsap.fromTo(lines(hd), { yPercent: 118 }, { yPercent: 0, duration: 0.95, ease: 'back.out(1.5)', stagger: 0.12, ...opts });
+}
+
+/* ---------- pennellata: disegna un path con pathLength=1 ---------- */
+const draw = (els, opts = {}) => gsap.fromTo(els, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.out', ...opts });
+
+/* ================= HERO ================= */
+const heroHd = $('.hd--hero');
+const pillsHero = $$('.hero .pill');
+function heroIn() {
+  const tl = gsap.timeline();
+  tl.add(revealLines(heroHd, { duration: 1.05, stagger: 0.14 }), 0)
+    .fromTo(pillsHero, { scale: 0, opacity: 0, y: 30 }, { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: 'back.out(2.6)', stagger: 0.16 }, 0.45)
+    .add(draw('.doodle--under path', { duration: 1.1 }), 0.7)
+    .add(draw('.doodle--star path', { duration: 0.8 }), 0.9)
+    .fromTo('.doodle--star', { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.9, ease: 'back.out(2.2)', transformOrigin: '50% 50%' }, 0.85)
+    .fromTo('.badge', { scale: 0, rotation: -120, opacity: 0 }, { scale: 1, rotation: 0, opacity: 1, duration: 1.1, ease: 'back.out(1.8)' }, 0.6)
+    .fromTo('.hero__foot > *', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.1 }, 0.8);
+}
+if (!reduced) {
+  gsap.set(lines(heroHd), { yPercent: 118 });
+  gsap.set(pillsHero, { scale: 0, opacity: 0 });
+  gsap.set(['.badge', '.hero__foot > *'], { opacity: 0 });
+  gsap.to('.badge__txt', { rotation: 360, svgOrigin: '100 100', duration: 16, ease: 'none', repeat: -1 });
+  // con lo scroll le pillole galleggiano a velocità diverse, il badge gira
+  pillsHero.forEach((p, i) => gsap.to(p, { yPercent: -120 - i * 80, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } }));
+  gsap.to('.badge svg', { rotation: 160, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hd--hero', { yPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+}
+
+/* ================= NASTRO ================= */
+function ribbon() {
+  const bg = $('.ribbon__bg');
+  const tp = $('.ribbon textPath');
+  const unit = $('.ribbon__unit').getComputedTextLength() || 1400;
+  const loop = gsap.fromTo(tp, { attr: { startOffset: 0 } }, { attr: { startOffset: -unit }, duration: unit / 80, ease: 'none', repeat: -1 });
+  gsap.timeline({ scrollTrigger: { trigger: '.ribbon', start: 'top 85%', once: true } })
+    .to(bg, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.out' })
+    .to('.ribbon__txt', { opacity: 1, duration: 0.6 }, 0.4);
+  ScrollTrigger.create({
+    trigger: '.ribbon', start: 'top bottom', end: 'bottom top',
+    onUpdate: (self) => { const v = Math.abs(self.getVelocity()); gsap.to(loop, { timeScale: 1 + Math.min(5, v / 400), duration: 0.3, overwrite: true, onComplete: () => gsap.to(loop, { timeScale: 1, duration: 1.2 }) }); },
+  });
+}
+
+/* ================= MANIFESTO ================= */
+function manifesto() {
+  const chars = splitChars($('.manifesto'));
+  const pills = $$('.club .pill');
+  gsap.set(chars, { color: 'rgba(255, 90, 31, .32)' });
+  gsap.set(pills, { scale: 0, opacity: 0 });
+  const span = 85;
+  const each = span / chars.length;
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '.club', start: 'top top', end: () => '+=' + Math.round(innerHeight * (narrow ? 1.6 : 2.2)), pin: true, scrub: 0.7, invalidateOnRefresh: true } });
+  tl.to(chars, { color: '#ff5a1f', scale: 1.16, rotation: () => rnd(-6, 6), duration: 3.5, ease: 'power1.out', stagger: each }, 0)
+    .to(chars, { color: '#111111', scale: 1, rotation: 0, duration: 3.5, ease: 'power1.inOut', stagger: each }, 3.5);
+  [30, 62, 88].forEach((at, i) => pills[i] && tl.to(pills[i], { scale: 1, opacity: 1, duration: 6, ease: 'back.out(2.4)' }, at));
+  tl.to({}, { duration: 4 }); // piccola pausa finale prima di sbloccare
+}
+
+/* ================= TITOLI DI SEZIONE ================= */
+function sectionHeads() {
+  $$('.hd').forEach((hd) => {
+    if (hd === heroHd) return;
+    gsap.set(lines(hd), { yPercent: 118 });
+    ScrollTrigger.create({ trigger: hd, start: 'top 85%', once: true, onEnter: () => revealLines(hd) });
+  });
+  $$('.kicker').forEach((k) => gsap.from(k, { scale: 0.4, opacity: 0, duration: 0.7, ease: 'back.out(2.5)', transformOrigin: '0 50%', scrollTrigger: { trigger: k, start: 'top 90%' } }));
+}
+
+/* ================= ZONE: card che si aprono dal piccolo ================= */
+function cards() {
+  $$('.card').forEach((card, i) => {
+    const inner = $('.card__in', card);
+    const ico = $('.card__ico path', card);
+    gsap.set(card, { clipPath: 'inset(40% 40% 40% 40% round 40px)' });
+    gsap.set(inner, { scale: 1.45, rotationX: 25, rotationY: i % 2 ? 16 : -16, rotation: i % 2 ? 4 : -4, transformPerspective: 900 });
+    gsap.set(ico, { strokeDashoffset: 1 });
+    gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none reverse' } })
+      .to(card, { clipPath: 'inset(0% 0% 0% 0% round 28px)', duration: 1.25, ease: 'power3.out' }, 0)
+      .to(inner, { scale: 1, rotationX: 0, rotationY: 0, rotation: 0, duration: 1.25, ease: 'power3.out' }, 0)
+      .to(ico, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, 0.45);
+    if (fine) card.addEventListener('mouseenter', () => {
+      gsap.fromTo(ico, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut', overwrite: true });
+      gsap.fromTo($('.card__n', card), { rotation: -18, scale: 1.25 }, { rotation: 0, scale: 1, duration: 0.9, ease: 'elastic.out(1.2, 0.4)' });
     });
   });
-
-  // con lo scroll la scritta ti viene addosso
-  gsap.to(wrap, { scale: 2.8, yPercent: -6, opacity: 0, ease: 'power1.in', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom 20%', scrub: true } });
-  gsap.to('.hero__copy', { y: -90, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '55% top', scrub: true } });
-
-  return () => {
-    const tl = gsap.timeline({ onComplete: () => { live = true; } });
-    tl.to(chars, { yPercent: 0, skewY: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: 0.07 }, 0)
-      .to(echoes.slice().reverse(), { scale: (i) => 1 + (N - i) * 0.16, opacity: (i) => 0.55 - (N - 1 - i) * 0.09, duration: 1.6, ease: 'expo.out', stagger: 0.09 }, 0.35)
-      .to('.hero__copy > *', { y: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: 0.12 }, 0.7)
-      .from('.hero__hint', { opacity: 0, duration: 1 }, 1.2);
-  };
 }
 
-/* ---------- STRISCE: scorrono sempre, accelerano e si inclinano con lo scroll ---------- */
-function strips() {
-  const a = gsap.fromTo('.strip__row--a', { xPercent: 0 }, { xPercent: -50, duration: 26, ease: 'none', repeat: -1 });
-  const b = gsap.fromTo('.strip__row--b', { xPercent: -50 }, { xPercent: 0, duration: 32, ease: 'none', repeat: -1 });
-  const skew = gsap.quickTo('.strip__row', 'skewX', { duration: 0.5, ease: 'power3' });
+/* ================= METODO: mazzo di carte ================= */
+function deck() {
+  const box = $('.deck');
+  let order = $$('.dcard', box); // la prima carta del markup sta in cima (z-index esplicito)
+  const ticks = $$('.ticks i');
+  const slot = (k) => ({ rotation: [-3, 6, -8][k], x: [0, 16, -12][k], y: [0, 14, 26][k], scale: 1 - k * 0.04 });
+  const layout = (instant) => order.forEach((c, k) => {
+    c.style.zIndex = String(10 - k);
+    gsap.to(c, { ...slot(k), duration: instant || reduced ? 0 : 0.8, ease: 'back.out(1.8)', overwrite: 'auto' });
+  });
+  const mark = () => { const idx = $$('.dcard', box).indexOf(order[0]); ticks.forEach((t, i) => t.classList.toggle('on', i === idx)); };
+  layout(true); mark();
+  let busy = false;
+  const next = (dir = 1) => {
+    if (busy) return; busy = true;
+    if (dir > 0) {
+      const top = order.shift(); order.push(top);
+      if (reduced) { layout(true); mark(); busy = false; return; }
+      gsap.timeline({ onComplete: () => { busy = false; } })
+        .to(top, { yPercent: -75, rotation: rnd(-16, 16), duration: 0.4, ease: 'power2.in' })
+        .add(() => { top.style.zIndex = '1'; layout(); mark(); })
+        .to(top, { yPercent: 0, duration: 0.7, ease: 'back.out(1.6)' });
+    } else {
+      const last = order.pop(); order.unshift(last);
+      if (reduced) { layout(true); mark(); busy = false; return; }
+      gsap.timeline({ onComplete: () => { busy = false; } })
+        .to(last, { yPercent: 75, rotation: rnd(-16, 16), duration: 0.4, ease: 'power2.in' })
+        .add(() => { layout(); mark(); })
+        .to(last, { yPercent: 0, duration: 0.7, ease: 'back.out(1.6)' });
+    }
+  };
+  $('[data-next]').addEventListener('click', () => next(1));
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); next(1); } if (e.key === 'ArrowLeft') next(-1); });
+  let sy = null, sx = null, swiped = false;
+  box.addEventListener('pointerdown', (e) => { sy = e.clientY; sx = e.clientX; swiped = false; });
+  box.addEventListener('pointerup', (e) => {
+    if (sy === null) return;
+    const dy = e.clientY - sy, dx = e.clientX - sx;
+    if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { swiped = true; next(dy < 0 ? 1 : -1); }
+    sy = null;
+  });
+  box.addEventListener('click', () => { if (!swiped) next(1); });
+}
+
+/* ================= FAQ: una sempre aperta ================= */
+function faq() {
+  const items = $$('.q');
+  items.forEach((q) => {
+    const btn = $('.q__btn', q);
+    btn.addEventListener('click', () => {
+      if (q.classList.contains('is-open')) return;
+      const cur = items.find((x) => x.classList.contains('is-open'));
+      if (cur) {
+        cur.classList.remove('is-open'); $('.q__btn', cur).setAttribute('aria-expanded', 'false');
+        gsap.fromTo($('.q__a', cur), { height: $('.q__a', cur).offsetHeight }, { height: 0, duration: reduced ? 0 : 0.5, ease: 'power3.inOut' });
+      }
+      q.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true');
+      const a = $('.q__a', q);
+      gsap.fromTo(a, { height: 0 }, { height: 'auto', duration: reduced ? 0 : 0.7, ease: 'back.out(1.3)' });
+      if (!reduced) gsap.fromTo($('p', a), { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.8)', delay: 0.15 });
+    });
+  });
+  if (!reduced) gsap.from('.q', { y: 50, opacity: 0, scale: 0.96, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.08, scrollTrigger: { trigger: '.faq__list', start: 'top 85%' } });
+}
+
+/* ================= ENTRA + FOOTER elastico ================= */
+function joinAndFooter() {
+  gsap.from('.join__grid > *', { y: 50, opacity: 0, duration: 0.9, ease: 'back.out(1.5)', stagger: 0.12, scrollTrigger: { trigger: '.join__grid', start: 'top 85%' } });
+  const big = $('.foot__big');
+  gsap.set(big, { scaleY: 0.25 });
+  let settled = false;
   ScrollTrigger.create({
+    trigger: '.foot', start: 'top bottom', end: 'bottom bottom',
     onUpdate: (self) => {
-      const v = self.getVelocity();
-      const boost = 1 + Math.min(6, Math.abs(v) / 350);
-      a.timeScale(boost * (v < 0 ? -1 : 1)); b.timeScale(boost * (v < 0 ? -1 : 1));
-      skew(gsap.utils.clamp(-14, 14, v / -120));
+      const p = self.progress;
+      if (p > 0.985) {
+        if (!settled) { settled = true; gsap.to(big, { scaleY: 1, duration: 1.6, ease: 'elastic.out(1.1, 0.3)', overwrite: true }); }
+        return;
+      }
+      if (p < 0.9) settled = false;
+      if (!settled) gsap.to(big, { scaleY: 0.25 + p * 1.15, duration: 0.25, ease: 'power2.out', overwrite: true });
     },
   });
-  gsap.ticker.add(() => { // ritorno alla velocità normale
-    [a, b].forEach((t) => { const s = t.timeScale(); if (Math.abs(Math.abs(s) - 1) > 0.02) t.timeScale(s + (Math.sign(s || 1) - s) * 0.04); });
+}
+
+/* ================= LOADER ================= */
+function intro(done) {
+  const el = $('.intro');
+  if (lenis) lenis.stop();
+  const letters = $$('.intro__word span');
+  const tl = gsap.timeline({ onComplete: () => { el.remove(); if (lenis) lenis.start(); ScrollTrigger.refresh(); } });
+  tl.to('.kstroke', { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' })
+    .fromTo(letters, { opacity: 0, y: 40, scale: 0, rotation: () => rnd(-25, 25) }, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(2.8)', stagger: 0.06 }, 0.45)
+    .to('.intro__logo', { scale: 0.92, opacity: 0, duration: 0.35, ease: 'power2.in' }, '+=0.35')
+    .set(el, { background: 'transparent' })
+    .to('.wipe--orange', { strokeDashoffset: -1, duration: 0.9, ease: 'power2.inOut' })
+    .add(done, '-=0.55')
+    .to('.wipe--acid', { strokeDashoffset: -1, duration: 0.9, ease: 'power2.inOut' }, '-=0.65');
+}
+
+/* ================= AVVIO ================= */
+if (reduced) {
+  document.documentElement.classList.add('no-intro');
+  // stati finali già visibili; restano solo FAQ e mazzo (istantanei)
+  deck(); faq();
+} else {
+  ribbon(); manifesto(); sectionHeads(); cards(); deck(); faq(); joinAndFooter();
+  const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+  Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]).then(() => {
+    ScrollTrigger.refresh();
+    intro(heroIn);
   });
 }
-
-/* ---------- TUNNEL: parole da lontano a addosso, bloccate al centro ---------- */
-function tunnel() {
-  const words = $$('.tw');
-  const caps = $$('.cap');
-  const tl = gsap.timeline({
-    defaults: { ease: 'none' },
-    scrollTrigger: { trigger: '#tunnel', start: 'top top', end: '+=420%', pin: true, scrub: 0.8 },
-  });
-  gsap.set(words, { transformOrigin: '50% 55%' });
-  words.forEach((w, i) => {
-    const at = i * 1.15;
-    tl.fromTo(w, { scale: 0.12, opacity: 0, rotate: i % 2 ? 4 : -4 }, { scale: 1, opacity: 1, rotate: 0, duration: 0.7, ease: 'power3.out' }, at)
-      .to(w, { scale: 9, opacity: 0, rotate: i % 2 ? -3 : 3, duration: 0.55, ease: 'power3.in' }, at + 0.75)
-      .fromTo(caps[i], { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.25 }, at + 0.5)
-      .to(caps[i], { opacity: 0, y: -26, duration: 0.2 }, at + 0.95);
-  });
-  tl.to('.tunnel__bar i', { scaleX: 1, duration: tl.duration() }, 0);
-  tl.to('.tunnel__rays', { rotate: 40, scale: 1.4, duration: tl.duration() }, 0);
-}
-
-/* ---------- MANIFESTO: le parole si accendono con lo scroll ---------- */
-function manifesto() {
-  const el = $('[data-scrub-words]');
-  const words = el.textContent.trim().split(/\s+/);
-  el.textContent = '';
-  const spans = words.map((w) => { const s = document.createElement('span'); s.className = 'mw'; s.textContent = w; el.appendChild(s); el.appendChild(document.createTextNode(' ')); return s; });
-  gsap.to(spans, { opacity: 1, ease: 'none', stagger: 0.12, scrollTrigger: { trigger: el, start: 'top 78%', end: 'bottom 45%', scrub: 0.6 } });
-  $$('.points li').forEach((li) => gsap.from(li, { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 90%' } }));
-}
-
-/* ---------- ZONE: orizzontale con numeri in parallasse ---------- */
-function zones() {
-  if (mobile) return;
-  const track = $('.zones__track');
-  const pin = $('.zones__pin');
-  const dist = () => track.scrollWidth - innerWidth;
-  const x = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: pin, start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true } });
-  $$('.zp').forEach((p) => {
-    gsap.fromTo($('.zp__n', p), { xPercent: -14 }, { xPercent: 22, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: x, start: 'left right', end: 'right left', scrub: true } });
-    gsap.fromTo($('.zp__body', p), { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: x, start: 'left right', end: 'right left', scrub: true } });
-  });
-  gsap.from('.zones__head .h2', { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: pin, start: 'top 70%' } });
-}
-
-/* ---------- METODO: schede che si impilano e si allontanano ---------- */
-function method() {
-  const steps = $$('.step');
-  steps.forEach((s, i) => {
-    const next = steps[i + 1];
-    gsap.from($('.step__n', s), { xPercent: -30, opacity: 0, ease: 'none', scrollTrigger: { trigger: s, start: 'top 95%', end: 'top 35%', scrub: true } });
-    if (!next) return;
-    gsap.to(s, { scale: 0.92, filter: 'brightness(.55)', ease: 'none', scrollTrigger: { trigger: next, start: 'top 85%', end: 'top 25%', scrub: true } });
-  });
-}
-
-/* ---------- ENTRA: la scritta enorme arriva da lontano ---------- */
-function join() {
-  gsap.fromTo('.join__big', { scale: 0.4, yPercent: 20, opacity: 0 }, { scale: 1, yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: '.join', start: 'top 90%', end: 'top 20%', scrub: true } });
-  gsap.from('.join__inner > *', { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.join__inner', start: 'top 85%' } });
-}
-
-const playIntro = hero();
-if (!reduced) { strips(); tunnel(); manifesto(); zones(); method(); join(); }
-boot(() => { if (playIntro) playIntro(); });
