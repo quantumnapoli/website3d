@@ -3,6 +3,7 @@ import { Geist, Cormorant, Geist_Mono } from 'next/font/google';
 import '../styles/globals.css';
 import Loader from '@/components/Loader';
 import Fx from '@/components/Fx';
+import Sound from '@/components/Sound';
 
 const display = Geist({ subsets: ['latin'], weight: 'variable', variable: '--f-display', display: 'swap' });
 const serif = Cormorant({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--f-serif', display: 'swap' });
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         {children}
         <Fx />
+        <Sound />
       </body>
     </html>
   );
