@@ -191,8 +191,11 @@ Note di produzione (regista-video, 1/12/2026):
 
 ## Stato e note
 
-- Stato: completo in locale, non pubblicato (nessun progetto Netlify creato; in `sites.json` ha `status: "local"`).
-- URL: —
+- Stato: pubblicato su Netlify il 1/12/2026 su richiesta del committente (progetto `napoli-3d-concept`, siteId
+  `fc8b06e1-24d1-4aa1-868f-b4dedcb72d4c`, deploy `6b0efb6d69c70d1a93e3c0dc` in stato `ready`, 83 file).
+- URL: https://napoli-3d-concept.netlify.app
+- Test remoto (`test-sites.mjs --remote`) **non eseguito**: l'host Netlify non è tra quelli raggiungibili dal container
+  (aggiunta rifiutata dal committente). Verificato solo lo stato del deploy tramite Netlify.
 - Effetti del catalogo `docs/gsap` riscritti nel sito: 009 (capitoli in sequenza), 010 (testo gigante orizzontale),
   011/033 (scorrimento orizzontale a profondità diverse), 024 (marquee opposti), 039 (tilt col puntatore, solo
   puntatore fine: su touch resta la parallasse dello scroll).

@@ -233,7 +233,10 @@
       "name": "SSC Napoli",
       "sector": "sport",
       "official": "https://sscnapoli.it/",
-      "status": "local",
+      "netlify": "napoli-3d-concept",
+      "siteId": "fc8b06e1-24d1-4aa1-868f-b4dedcb72d4c",
+      "url": "https://napoli-3d-concept.netlify.app",
+      "status": "live",
       "category": "Calcio · Napoli",
       "concept": "Pe' cient'anne — il secolo azzurro in un solo volo, dal Golfo al centrocampo",
       "colors": {
