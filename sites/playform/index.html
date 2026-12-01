@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PLAYFORM — The world is your playground</title>
+  <meta name="description" content="PLAYFORM, playground e strutture ludiche: un piccolo mondo 3D da percorrere in prima persona, dal portale allo scivolo fino al tuo parco.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#4fb6ec">
+  <meta property="og:title" content="PLAYFORM — The world is your playground">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='12' fill='%23ffc93c'/><circle cx='20' cy='20' r='9' fill='%23ff6f61'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Lexend:wght@200;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <div class="loader__blocks"><i></i><i></i><i></i><i></i></div>
+      <span>Costruiamo il mondo… <span data-loader-pct>00</span>%</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="hud">
+    <a class="logo" href="#enter" aria-label="PLAYFORM, torna all'inizio">
+      <span class="logo__mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="logo__word">PLAYFORM</span>
+    </a>
+    <button class="demo" type="button" data-demo data-play="Gioca la demo" data-stop="Pausa" aria-pressed="false">
+      <span class="demo__icon" aria-hidden="true"></span><span data-demo-label>Gioca la demo</span>
+    </button>
+  </header>
+
+  <nav class="map" aria-label="Avanzamento del percorso">
+    <div class="map__line"><i data-progress></i></div>
+    <ol class="map__dots"></ol>
+    <p class="map__label" aria-live="polite"><span data-beat-index>01 / 10</span> <span data-beat-label>Enter the world</span></p>
+  </nav>
+
+  <main class="track" data-track>
+    <section id="enter" data-beat="Enter the world" data-len="70">
+      <div class="copy copy--center" data-copy data-in="0" data-out="0.7">
+        <p class="bubble">Livello 01</p>
+        <h1 class="sr-only">Play has no limits.</h1>
+        <p class="lede">Un portale, e dietro un mondo intero. Scorri e attraversalo.</p>
+      </div>
+    </section>
+
+    <section id="slide" data-beat="The slide" data-len="80">
+      <div class="copy" data-copy>
+        <p class="bubble bubble--coral">Livello 02</p>
+        <h2 class="title" data-kinetic>Giù dallo scivolo!</h2>
+        <p class="lede">Lo scroll è la discesa: più scorri, più vai giù.</p>
+      </div>
+    </section>
+
+    <section id="tunnel" data-beat="The tunnel" data-len="80">
+      <div class="copy" data-copy>
+        <p class="bubble bubble--violet">Livello 03</p>
+        <h2 class="title" data-kinetic>Dentro gli anelli.</h2>
+        <p class="lede">Ognuno gira e cambia colore quando ci passi.</p>
+      </div>
+    </section>
+
+    <section id="bridge" data-beat="The bridge" data-len="80">
+      <div class="copy copy--right" data-copy>
+        <p class="bubble bubble--mint">Livello 04</p>
+        <h2 class="title" data-kinetic>Il ponte sospeso.</h2>
+        <p class="lede">Le assi si piegano al tuo passaggio. Sotto, il mondo continua.</p>
+      </div>
+    </section>
+
+    <section id="playground" data-beat="The playground" data-len="90">
+      <div class="copy" data-copy data-in="0.22">
+        <p class="bubble bubble--orange">Livello 05</p>
+        <h2 class="sr-only">Imagination builds worlds.</h2>
+        <p class="lede">Torri, rampe, tunnel e scivoli. Tutto si muove piano.</p>
+      </div>
+    </section>
+
+    <section id="modules" data-beat="The modules" data-len="80">
+      <div class="copy copy--right" data-copy>
+        <p class="bubble bubble--sky">Livello 06</p>
+        <h2 class="title" data-kinetic>Moduli in movimento.</h2>
+        <p class="lede">Ogni pezzo segue la sua pista e trova un posto nuovo.</p>
+      </div>
+    </section>
+
+    <section id="colorplay" data-beat="Color play" data-len="90">
+      <div class="copy" data-copy>
+        <p class="bubble">Livello 07</p>
+        <h2 class="title" data-kinetic>Tre stanze, tre colori.</h2>
+        <p class="lede"><span data-room>Giallo sole</span></p>
+      </div>
+    </section>
+
+    <section id="build" data-beat="Build your world" data-len="90">
+      <div class="copy copy--build" data-copy data-in="0.05" data-out="0.95">
+        <p class="bubble bubble--coral">Livello 08</p>
+        <h2 class="title" data-kinetic>Costruisci il tuo mondo.</h2>
+        <div class="tools" data-ui role="group" aria-label="Configuratore dei moduli">
+          <fieldset>
+            <legend>Disposizione</legend>
+            <div class="toys">
+              <button type="button" data-layout="circle" aria-pressed="true">Cerchio</button>
+              <button type="button" data-layout="line" aria-pressed="false">Fila</button>
+              <button type="button" data-layout="square" aria-pressed="false">Piazza</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Colori</legend>
+            <div class="toys">
+              <button type="button" data-theme="rainbow" aria-pressed="true">Arcobaleno</button>
+              <button type="button" data-theme="pastel" aria-pressed="false">Pastello</button>
+              <button type="button" data-theme="sunset" aria-pressed="false">Tramonto</button>
+            </div>
+          </fieldset>
+          <p class="tip">Tocca un modulo per ruotarlo</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="reveal" data-beat="The big reveal" data-len="70">
+      <div class="copy copy--center" data-copy>
+        <p class="bubble bubble--sky">Livello 09</p>
+        <h2 class="title" data-kinetic>Ecco tutto il percorso.</h2>
+      </div>
+    </section>
+
+    <section id="final" data-beat="Final world" data-len="80">
+      <div class="copy copy--final" data-copy data-in="0.4" data-out="1.3">
+        <h2 class="sr-only">PLAYFORM. Built for imagination.</h2>
+        <button type="button" class="btn" data-replay>Gioca di nuovo</button>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">PLAYFORM è un mondo 3D in tempo reale: attiva JavaScript per esplorarlo.</p></noscript>
+  <footer class="concept-note">PLAYFORM è un brand di fantasia: concept dimostrativo di un'esperienza 3D in tempo reale. Nessun prodotto reale è rappresentato.</footer>
+</body>
+</html>
