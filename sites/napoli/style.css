@@ -1,0 +1,185 @@
+/* SSC Napoli — Pe' cient'anne. Palette e font dal sito ufficiale (beNapoli → Big Shoulders Display). */
+:root {
+  --azz: #00a7e1;
+  --azz-2: #12a0d7;
+  --notte: #0b192d;
+  --blu: #13294b;
+  --giallo: #edd922;
+  --bianco: #fff;
+  --velo: rgba(255, 255, 255, .78);
+  --display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --testo: "Work Sans", system-ui, sans-serif;
+  --pad: clamp(20px, 4.4vw, 72px);
+  --cursor: #fff;
+}
+html { background: var(--notte); overflow-x: clip; }
+body { background: var(--notte); color: var(--bianco); font: 400 17px/1.55 var(--testo); overflow-x: clip; }
+h1, h2, p, ol, ul, blockquote, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h2 { font: 900 clamp(44px, 6.4vw, 104px)/.92 var(--display); text-transform: uppercase; letter-spacing: .005em; }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--giallo); outline-offset: 4px; }
+.eyebrow { font: 600 14px/1.2 var(--testo); letter-spacing: .22em; text-transform: uppercase; color: var(--azz); }
+
+/* piani: film 0 · WebGL 1 · contenuti 2 · nav 20 */
+.film { position: fixed; inset: 0; z-index: 0; background: var(--notte); }
+.film video { visibility: hidden; }
+.film video.is-on { visibility: visible; }
+.film__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11, 25, 45, .55), rgba(11, 25, 45, .3) 36%, rgba(11, 25, 45, .82)); opacity: 0; }
+#gl { z-index: 1; }
+.wipe { position: fixed; inset: 0; z-index: 1; background: var(--azz); clip-path: circle(0% at 50% 50%); pointer-events: none; }
+main { z-index: 2; }
+.concept-note { z-index: 2; background: var(--notte); color: var(--velo); font-size: 13px; opacity: 1; }
+.stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* loader */
+.intro { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.intro__half { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--notte); }
+.intro__half--a { top: 0; }
+.intro__half--b { bottom: 0; }
+.intro__core { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
+.intro__core img { width: 64px; height: 64px; }
+.intro__year { font: 900 clamp(88px, 15vw, 220px)/.86 var(--display); font-variant-numeric: tabular-nums; color: var(--bianco); }
+.intro__bar { width: min(240px, 50vw); height: 2px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+.intro__bar i { display: block; height: 100%; background: var(--azz); transform: scaleX(0); transform-origin: left; }
+
+/* nav */
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px var(--pad); }
+.nav__logo { display: flex; align-items: center; gap: 12px; text-decoration: none; font: 700 20px/1 var(--display); letter-spacing: .08em; text-transform: uppercase; min-height: 44px; }
+.nav__logo img { width: 40px; height: 40px; }
+.nav--ink .nav__logo { color: var(--notte); }
+.nav__links { display: flex; gap: 6px; padding: 4px; border-radius: 99px; background: rgba(11, 25, 45, .82); }
+.nav__links a { padding: 10px 16px; border-radius: 99px; font: 500 14px/1 var(--testo); text-decoration: none; color: var(--velo); transition: color .25s, background-color .25s; }
+.nav__links a:hover, .nav__links a.is-on { color: var(--notte); background: var(--bianco); }
+.nav__cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 99px; background: var(--notte); color: var(--bianco); font: 600 14px/1 var(--testo); text-decoration: none; border: 1px solid rgba(255, 255, 255, .28); transition: background-color .25s, color .25s; }
+.nav__cta:hover { background: var(--bianco); color: var(--notte); }
+
+/* 1. Golfo */
+.golfo { height: 420vh; }
+.golfo__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.golfo__ui { position: absolute; inset: 0; color: var(--notte); }
+.golfo__club { position: absolute; left: var(--pad); top: clamp(84px, 13vh, 132px); font: 600 14px/1.3 var(--testo); letter-spacing: .22em; text-transform: uppercase; }
+.golfo__years { position: absolute; left: var(--pad); bottom: clamp(26px, 6vh, 56px); display: flex; align-items: center; gap: 16px; font: 900 clamp(30px, 3.4vw, 52px)/1 var(--display); }
+.golfo__years i { width: clamp(46px, 8vw, 130px); height: 2px; background: currentColor; }
+.golfo__hint { position: absolute; right: var(--pad); bottom: clamp(26px, 6vh, 56px); display: flex; align-items: center; gap: 14px; font: 600 14px/1 var(--testo); letter-spacing: .16em; text-transform: uppercase; }
+.golfo__hint i { width: 2px; height: 44px; background: currentColor; transform-origin: top; animation: goccia 1.8s cubic-bezier(.6, 0, .2, 1) infinite; }
+@keyframes goccia { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); } 100% { transform: scaleY(1) translateY(46px); opacity: 0; } }
+.golfo__payoff { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; gap: 10px; padding: 0 var(--pad); visibility: hidden; }
+.golfo__big { font: 900 clamp(64px, 15.5vw, 280px)/.84 var(--display); text-transform: uppercase; }
+.golfo__sub { font: 600 clamp(14px, 1.3vw, 19px)/1.2 var(--testo); letter-spacing: .34em; text-transform: uppercase; }
+.golfo__quote { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(60px, 13vh, 150px); max-width: 21ch; font: 700 clamp(34px, 4.7vw, 84px)/1.02 var(--display); visibility: hidden; }
+.golfo__quote cite, .stadio__quote cite { display: block; margin-top: 18px; font: 500 14px/1.4 var(--testo); font-style: normal; letter-spacing: .04em; text-transform: none; color: var(--velo); }
+[data-words] .w, [data-chars] .w { overflow: visible; }
+
+/* 2. Stadio */
+.stadio { height: 420vh; }
+.stadio__giant { position: absolute; left: 102%; top: 50%; margin-top: -.45em; font: 900 min(46vw, 78vh)/.9 var(--display); text-transform: uppercase; white-space: nowrap; color: var(--bianco); -webkit-text-fill-color: rgba(255, 255, 255, .1); -webkit-text-stroke: 2px rgba(255, 255, 255, .9); will-change: transform; }
+.stadio__card { position: absolute; left: var(--pad); bottom: clamp(48px, 11vh, 120px); max-width: 15ch; font-size: clamp(44px, 6.4vw, 104px); visibility: hidden; }
+.stadio__where { margin-top: 14px; font: 500 clamp(16px, 1.3vw, 20px)/1.3 var(--testo); }
+.stadio__quote { position: absolute; right: var(--pad); top: clamp(110px, 20vh, 220px); max-width: 15ch; text-align: right; font: 700 clamp(30px, 3.6vw, 62px)/1 var(--display); text-transform: uppercase; visibility: hidden; }
+
+/* 3. Pallone */
+.pallone { height: 500vh; }
+.cap { position: absolute; left: var(--pad); top: 50%; width: min(36vw, 520px); transform: translateY(-50%); visibility: hidden; }
+.cap__n { display: block; margin-bottom: 18px; font: 900 22px/1 var(--display); letter-spacing: .14em; color: var(--giallo); }
+.cap p { margin-top: 20px; max-width: 34ch; font-size: clamp(17px, 1.35vw, 21px); color: var(--velo); }
+
+/* 4. Palmarès */
+.palmares { height: 600vh; }
+.palmares__title { position: absolute; left: var(--pad); top: clamp(88px, 14vh, 140px); font-size: clamp(24px, 2.2vw, 34px); letter-spacing: .14em; color: var(--azz); }
+.palmares__steps li { position: absolute; left: 0; right: 0; bottom: clamp(44px, 10vh, 110px); display: grid; justify-items: center; gap: 8px; text-align: center; padding: 0 var(--pad); visibility: hidden; }
+.palmares__steps b { font: 900 22px/1 var(--display); letter-spacing: .16em; color: var(--giallo); }
+.palmares__steps span { font: 700 clamp(26px, 3vw, 46px)/1 var(--display); text-transform: uppercase; }
+.palmares__steps em { font-style: normal; color: var(--velo); }
+.trofei { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(30px, 7vh, 80px); display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 2vw, 34px); visibility: hidden; }
+.trofei li { display: grid; justify-items: center; text-align: center; }
+.trofei img { width: auto; height: clamp(84px, 15vh, 140px); object-fit: contain; }
+.trofei b { font: 900 clamp(48px, 5.6vw, 92px)/.9 var(--display); color: var(--giallo); }
+.trofei span { margin-top: 6px; font: 600 14px/1.25 var(--testo); letter-spacing: .14em; text-transform: uppercase; }
+
+/* 5. Rosa */
+.rosa { position: relative; background: var(--azz); color: var(--notte); overflow-x: clip; }
+.rosa::before { content: ""; position: absolute; left: -10%; right: -10%; top: -7vw; height: 14vw; border-radius: 50%; background: var(--azz); }
+.rosa__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: clamp(40px, 8vh, 84px); }
+.rosa__head { position: absolute; left: var(--pad); top: clamp(84px, 12vh, 124px); }
+.rosa__head h2 { font-size: clamp(38px, 5vw, 80px); }
+.rosa__track { display: flex; align-items: flex-end; gap: clamp(12px, 1.4vw, 22px); padding: 0 var(--pad); width: max-content; will-change: transform; }
+.ruolo { flex: none; width: clamp(64px, 6vw, 96px); height: clamp(340px, 60vh, 560px); display: flex; align-items: flex-end; }
+.ruolo span { font: 900 clamp(34px, 6.6vh, 64px)/.82 var(--display); text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); }
+.card { position: relative; flex: none; width: clamp(240px, 24vw, 370px); height: clamp(340px, 60vh, 560px); overflow: hidden; border-radius: 6px; background: linear-gradient(180deg, #1b3a66, var(--notte) 78%); color: var(--bianco); transform-style: preserve-3d; }
+.card__n { position: absolute; left: 12px; top: 2px; font: 900 clamp(120px, 15vw, 220px)/.86 var(--display); color: transparent; -webkit-text-stroke: 2px rgba(0, 167, 225, .7); will-change: transform; }
+.card img { position: absolute; left: 50%; bottom: 0; width: 94%; height: auto; margin-left: -47%; will-change: transform; }
+.card__info { position: absolute; inset: auto 0 0 0; padding: 56px 16px 16px; background: linear-gradient(0deg, var(--notte) 30%, rgba(11, 25, 45, 0)); text-align: center; }
+.card__info small { display: block; font: 500 15px/1.2 var(--testo); color: var(--velo); }
+.card__info strong { display: block; font: 900 clamp(26px, 2.5vw, 38px)/1 var(--display); text-transform: uppercase; }
+.rosa__rail { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(16px, 3.4vh, 34px); height: 2px; background: rgba(11, 25, 45, .22); }
+.rosa__rail i { display: block; height: 100%; background: var(--notte); transform: scaleX(0); transform-origin: left; }
+
+/* 6. Cento anni */
+.cento { position: relative; background: var(--notte); padding: clamp(70px, 12vh, 150px) 0 clamp(80px, 14vh, 170px); }
+.marquee { overflow: hidden; display: grid; gap: 6px; }
+.marquee__row { display: flex; gap: .5em; width: max-content; font: 900 clamp(64px, 12vw, 200px)/.9 var(--display); text-transform: uppercase; white-space: nowrap; will-change: transform; }
+.marquee__row span::after { content: "·"; margin-left: .5em; color: var(--azz); }
+.marquee__row--line { color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .6); }
+.cento__head { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(24px, 5vw, 90px); align-items: end; padding: clamp(60px, 10vh, 130px) var(--pad) clamp(36px, 6vh, 70px); }
+.cento__head p { max-width: 40ch; color: var(--velo); }
+.simboli { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(10px, 1.6vw, 26px); padding: 0 var(--pad); }
+.simboli figure { aspect-ratio: 7 / 5; display: grid; place-items: center; background: var(--bianco); border-radius: 6px; overflow: hidden; }
+.simboli img { width: 100%; height: 100%; object-fit: contain; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.simboli li:hover img { transform: scale(1.08); }
+.simboli b { display: block; margin-top: 16px; font: 900 clamp(30px, 3vw, 48px)/1 var(--display); color: var(--giallo); }
+.simboli span { display: block; margin-top: 4px; font: 500 15px/1.3 var(--testo); color: var(--velo); }
+.notte { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(14px, 2.4vw, 40px); align-items: end; padding: clamp(70px, 12vh, 150px) var(--pad) 0; }
+.frame { overflow: hidden; border-radius: 6px; }
+.notte__a .frame { aspect-ratio: 4 / 5; }
+.notte__b .frame { aspect-ratio: 16 / 10; }
+.frame img { width: 100%; height: 116%; object-fit: cover; }
+.notte figcaption { margin-top: 14px; color: var(--velo); }
+.notte figcaption b { display: block; font: 700 22px/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--bianco); }
+
+/* 7. Saluto */
+.saluto { position: relative; min-height: 112vh; display: grid; align-content: center; justify-items: center; gap: 22px; padding: 16vh var(--pad); text-align: center; }
+.saluto__big { font: 900 clamp(70px, 17vw, 310px)/.84 var(--display); }
+.saluto__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+.btn { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .5); background: var(--notte); color: var(--bianco); font: 600 16px/1 var(--testo); text-decoration: none; overflow: hidden; isolation: isolate; transition: color .35s; }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bianco); transform: translateY(101%); transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.btn:hover { color: var(--notte); }
+.btn:hover::before { transform: none; }
+.btn--primary { min-height: 60px; padding: 0 32px; background: var(--azz); border-color: var(--azz); color: var(--notte); font-size: 18px; }
+
+/* senza WebGL: la pagina resta leggibile */
+.no-webgl .golfo__word { position: absolute; inset: 0; width: auto; height: auto; clip: auto; display: grid; place-content: center; font: 900 24vw/.9 var(--display); text-transform: uppercase; }
+.no-webgl .golfo__ui { color: var(--bianco); }
+.no-webgl .film__shade { opacity: 1 !important; }
+.no-webgl .pallone, .no-webgl .palmares { height: auto; }
+.no-webgl .pallone .stick, .no-webgl .palmares .stick { position: static; height: auto; padding: 16vh var(--pad); display: grid; gap: 8vh; background: var(--notte); }
+.no-webgl .cap, .no-webgl .palmares__steps li, .no-webgl .trofei, .no-webgl .palmares__title { position: static; visibility: visible !important; opacity: 1 !important; transform: none !important; width: auto; }
+.no-webgl .palmares__steps { display: grid; gap: 5vh; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .nav__links { display: none; }
+  .nav__logo span { display: none; }
+  .golfo__hint { right: auto; left: var(--pad); bottom: 96px; }
+  .golfo__hint i { height: 30px; }
+  .golfo__quote { max-width: none; bottom: 12vh; font-size: 9.6vw; }
+  .stadio__giant { font-size: 68vh; }
+  .stadio__quote { top: 16vh; font-size: 8.4vw; }
+  .stadio__card { font-size: 9.4vw; right: var(--pad); max-width: none; }
+  .stadio__card h2 { font-size: 11.5vw; }
+  .cap { top: auto; bottom: 7vh; width: auto; right: var(--pad); transform: none; }
+  .cap h2 { font-size: 12.5vw; }
+  .cap p { margin-top: 12px; }
+  .palmares__steps li { bottom: 9vh; }
+  .trofei { grid-template-columns: repeat(2, 1fr); row-gap: 18px; bottom: 5vh; }
+  .trofei img { height: 9.5vh; }
+  .card { width: 62vw; height: 54vh; }
+  .ruolo { width: 15vw; height: 54vh; }
+  .cento__head { grid-template-columns: 1fr; }
+  .simboli { grid-template-columns: repeat(2, 1fr); row-gap: 28px; }
+  .notte { grid-template-columns: 1fr; }
+  .btn { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .golfo__hint i { animation: none; }
+}

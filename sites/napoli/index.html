@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSC Napoli — Pe' cient'anne</title>
+  <meta name="description" content="Il secolo azzurro in un solo volo: dal Golfo di Napoli al centrocampo. Concept 3D dimostrativo per il Centenario della SSC Napoli.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b192d">
+  <meta property="og:title" content="SSC Napoli — Pe' cient'anne">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" type="image/svg+xml" href="media/brand/sscn-tondo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- loader: il contatore corre da 1926 a 2026 seguendo il caricamento reale -->
+  <div class="intro" aria-hidden="true">
+    <div class="intro__half intro__half--a"></div>
+    <div class="intro__half intro__half--b"></div>
+    <div class="intro__core">
+      <img src="media/brand/sscn-tondo.svg" alt="" width="64" height="64">
+      <span class="intro__year">1926</span>
+      <span class="intro__bar"><i></i></span>
+    </div>
+  </div>
+
+  <!-- piano 0: il film (due riprese in catena, scrub sullo scroll) -->
+  <div class="film" aria-hidden="true">
+    <video id="v-hero" class="bg-video" muted playsinline preload="auto" poster="media/hero-poster.jpg"
+      data-src="media/hero.mp4" data-src-mobile="media/hero-mobile.mp4"></video>
+    <video id="v-stadio" class="bg-video" muted playsinline preload="metadata" poster="media/stadio-poster.jpg"
+      data-src="media/stadio.mp4" data-src-mobile="media/stadio-mobile.mp4"></video>
+    <div class="film__shade"></div>
+  </div>
+  <!-- piano 1: WebGL (maschera tipografica, pallone, particelle) -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="wipe" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#golfo" aria-label="SSC Napoli, torna all'inizio">
+      <img src="media/brand/sscn-tondo.svg" alt="" width="40" height="40">
+      <span>SSC Napoli</span>
+    </a>
+    <nav class="nav__links" aria-label="Capitoli">
+      <a href="#stadio">Stadio</a><a href="#palmares">Palmarès</a><a href="#rosa">Rosa</a><a href="#cento">Cento anni</a>
+    </nav>
+    <a class="nav__cta" href="https://sscnapoli.it/" target="_blank" rel="noopener">Sito ufficiale <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="top">
+    <!-- 1. GOLFO: la parete azzurra con NAPOLI ritagliato, poi il volo sul mare -->
+    <section class="golfo" id="golfo">
+      <div class="stick">
+        <h1 class="golfo__word">Napoli</h1>
+        <div class="golfo__ui">
+          <p class="golfo__club">Società Sportiva Calcio Napoli</p>
+          <p class="golfo__years"><span>1926</span><i></i><span>2026</span></p>
+          <p class="golfo__hint">Scorri per entrare<i></i></p>
+        </div>
+        <div class="golfo__payoff">
+          <p class="golfo__big" data-chars>Pe' cient'anne</p>
+          <p class="golfo__sub">Il secolo azzurro</p>
+        </div>
+        <blockquote class="golfo__quote">
+          <p data-words>Il 1° agosto 1926 è la data che la memoria popolare ha scelto per collocare l'inizio della storia del calcio a Napoli.</p>
+          <cite>dalla pagina del Centenario, sscnapoli.it</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 2. STADIO: si esce dal fumo azzurro dentro il Maradona, giù fino al dischetto -->
+    <section class="stadio" id="stadio">
+      <div class="stick">
+        <p class="stadio__giant" aria-hidden="true">Fuorigrotta</p>
+        <div class="stadio__card">
+          <h2>Stadio Diego Armando Maradona</h2>
+          <p class="stadio__where">Fuorigrotta, Napoli</p>
+        </div>
+        <blockquote class="stadio__quote">
+          <p data-words>L'urlo del Maradona e il canto di un intero popolo.</p>
+          <cite>da «Il secolo azzurro», sscnapoli.it</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 3. PALLONE: 32 pannelli, 12 azzurri e 20 bianchi -->
+    <section class="pallone" id="pallone">
+      <div class="stick">
+        <article class="cap"><span class="cap__n">01</span><h2>Tutto parte dal centro</h2><p>Un prato, un dischetto, un pallone fermo. Poi il fischio.</p></article>
+        <article class="cap"><span class="cap__n">02</span><h2>Trentadue pannelli</h2><p>Dodici azzurri e venti bianchi. Si aprono come una città che scende in strada.</p></article>
+        <article class="cap"><span class="cap__n">03</span><h2>E torna intero</h2><p>Ogni volta si ricompone. Ogni volta dello stesso colore.</p></article>
+      </div>
+    </section>
+
+    <!-- 4. PALMARÈS: le particelle scrivono gli anni degli scudetti -->
+    <section class="palmares" id="palmares">
+      <div class="stick">
+        <h2 class="palmares__title">Palmarès</h2>
+        <ol class="palmares__steps">
+          <li><b>1987</b><span>Campionato Italiano 1986-87</span><em>Il primo scudetto</em></li>
+          <li><b>1990</b><span>Campionato Italiano 1989-90</span><em>Il secondo scudetto</em></li>
+          <li><b>2023</b><span>Campionato Italiano 2022-23</span><em>Il terzo, 33 anni dopo l'ultima vittoria</em></li>
+          <li><b>2025</b><span>Campionato Italiano 2024-25</span><em>Campione d'Italia per la quarta volta</em></li>
+        </ol>
+        <ul class="trofei">
+          <li><img src="media/official/scudetto-alpha.webp" alt="Lo scudetto tricolore" width="276" height="305" loading="lazy" decoding="async"><b>4</b><span>Scudetti</span></li>
+          <li><img src="media/official/coppa-italia-alpha.webp" alt="La Coppa Italia" width="175" height="311" loading="lazy" decoding="async"><b>6</b><span>Coppe Italia</span></li>
+          <li><img src="media/official/supercoppa-alpha.webp" alt="La Supercoppa Italiana" width="154" height="311" loading="lazy" decoding="async"><b>3</b><span>Supercoppe Italiane</span></li>
+          <li><img src="media/official/coppa-uefa-alpha.webp" alt="La Coppa UEFA" width="181" height="309" loading="lazy" decoding="async"><b>1</b><span>Coppa UEFA</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5. ROSA 2026/27: scorrimento orizzontale pinnato, tre piani di profondità -->
+    <section class="rosa" id="rosa">
+      <div class="rosa__pin">
+        <header class="rosa__head">
+          <h2>Rosa SSCN 2026/2027</h2>
+        </header>
+        <div class="rosa__track"></div>
+        <div class="rosa__rail" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 6. CENTO ANNI: i simboli ufficiali, dal primo logo al Centenario -->
+    <section class="cento" id="cento">
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__row" data-dir="-1"><span>Pe' cient'anne</span><span>Il secolo azzurro</span><span>Pe' cient'anne</span><span>Il secolo azzurro</span><span>Pe' cient'anne</span><span>Il secolo azzurro</span></div>
+        <div class="marquee__row marquee__row--line" data-dir="1"><span>Proud to be Napoli</span><span>From Napoli to the world</span><span>Proud to be Napoli</span><span>From Napoli to the world</span><span>Proud to be Napoli</span><span>From Napoli to the world</span></div>
+      </div>
+      <div class="cento__head">
+        <h2 data-split="words">Cento anni di simboli</h2>
+        <p data-reveal>Dal primo logo al Corsiero del Sole, fino alla N nel cerchio: l'azzurro cambia segno, non cambia colore.</p>
+      </div>
+      <ol class="simboli">
+        <li data-reveal><figure><img src="media/official/logo-1904.webp" alt="Il primo logo, 1904" width="700" height="399" loading="lazy" decoding="async"></figure><b>1904</b><span>Il Primo Logo</span></li>
+        <li data-reveal><figure><img src="media/official/logo-cavallo.webp" alt="Il Cavallo Rampante, 1926" width="700" height="399" loading="lazy" decoding="async"></figure><b>1926</b><span>Il Cavallo Rampante</span></li>
+        <li data-reveal><figure><img src="media/official/logo-n-80.webp" alt="La N nel cerchio dei primi anni Ottanta" width="700" height="399" loading="lazy" decoding="async"></figure><b>1980</b><span>I primi anni '80</span></li>
+        <li data-reveal><figure><img src="media/official/logo-sscn.webp" alt="Il logo Società Sportiva Calcio Napoli del 1987" width="700" height="399" loading="lazy" decoding="async"></figure><b>1987</b><span>I primi titoli Nazionali</span></li>
+        <li data-reveal><figure><img src="media/official/logo-90.webp" alt="Il logo dei 90 anni, 1926-2016" width="700" height="399" loading="lazy" decoding="async"></figure><b>2016</b><span>90 Anni</span></li>
+      </ol>
+      <div class="notte">
+        <figure class="notte__a"><div class="frame"><img src="media/official/processione.webp" alt="La Processione Azzurra tra i palazzi di Napoli, con lo stendardo del Centenario e il fumo azzurro" width="1600" height="900" loading="lazy" decoding="async" data-parallax="7"></div><figcaption><b>1° agosto 2026, ore 19:26</b>La Processione Azzurra parte da Piazza Carità.</figcaption></figure>
+        <figure class="notte__b"><div class="frame"><img src="media/official/plebiscito-alto.webp" alt="Piazza del Plebiscito dall'alto, illuminata d'azzurro nella notte del Centenario" width="1600" height="877" loading="lazy" decoding="async" data-parallax="7"></div><figcaption><b>Piazza del Plebiscito</b>La Notte Azzurra accende la città.</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- 7. SALUTO -->
+    <section class="saluto" id="saluto">
+      <p class="eyebrow" data-reveal>1926 — 2026</p>
+      <h2 class="saluto__big" data-split>Pe' cient'anne</h2>
+      <div class="saluto__cta" data-reveal>
+        <a class="btn btn--primary" href="https://sscnapoli.it/" target="_blank" rel="noopener"><span>Vai al sito ufficiale</span><i aria-hidden="true">↗</i></a>
+        <a class="btn" href="https://sscnapoli.it/il-club/storia" target="_blank" rel="noopener"><span>Il secolo azzurro</span></a>
+        <a class="btn" href="https://sscnapoli.it/biglietti/abbonamenti" target="_blank" rel="noopener"><span>Biglietti</span></a>
+        <a class="btn" href="https://store.sscnapoli.it" target="_blank" rel="noopener"><span>Store</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da SSC Napoli. Marchi e nomi appartengono ai rispettivi titolari.
+    Loghi, foto e dati della rosa provengono da sscnapoli.it. · <a href="https://sscnapoli.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>

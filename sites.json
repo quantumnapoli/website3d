@@ -227,6 +227,20 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "napoli",
+      "name": "SSC Napoli",
+      "sector": "sport",
+      "official": "https://sscnapoli.it/",
+      "status": "local",
+      "category": "Calcio · Napoli",
+      "concept": "Pe' cient'anne — il secolo azzurro in un solo volo, dal Golfo al centrocampo",
+      "colors": {
+        "bg": "#0b192d",
+        "fg": "#ffffff",
+        "accent": "#00a7e1"
+      }
     }
   ]
 }

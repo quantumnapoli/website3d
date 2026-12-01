@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-11-29T19:51:33.883Z",
         "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/napoli/index.html"
+        ],
+        "createdAt": "2026-12-01T16:06:53.452Z",
+        "reason": "Claude: la sezione rosa è un carosello orizzontale a tutta larghezza, le schede toccano i bordi per scelta; l'intestazione ha il suo margine"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/napoli/index.html"
+        ],
+        "createdAt": "2026-12-01T16:06:53.461Z",
+        "reason": "Claude: falso positivo, le dimensioni sono in clamp() (h2 44-104px contro testo 17px) e la scansione statica le legge tutte a 16px"
       }
     ]
   }
