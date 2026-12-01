@@ -737,3 +737,19 @@ main { margin-left: var(--rail); position: relative; }
   .pre-cart > :nth-child(2) { border-top: 1px solid var(--line-2); }
   .pre-cart__d, .pre-cart__f { display: none; }
 }
+
+/* ---------- Effetti «tavolo da disegno» (components/Fx.tsx): solo puntatore fine ---------- */
+.fx { position: fixed; inset: 0; z-index: 70; pointer-events: none; visibility: hidden; opacity: 0; }
+.fx-h, .fx-v, .fx-box, .fx-tag { position: absolute; left: 0; top: 0; will-change: transform; }
+.fx-h { width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--gold) 12%, var(--gold) 88%, transparent); opacity: 0.38; }
+.fx-v { width: 1px; height: 100%; background: linear-gradient(to bottom, transparent, var(--gold) 12%, var(--gold) 88%, transparent); opacity: 0.38; }
+.fx-box { width: 0; height: 0; }
+.fx-box b { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border: 1px solid var(--gold); scale: 0.3; opacity: 0; transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s, rotate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.fx.is-hot .fx-box b { scale: 1; opacity: 1; rotate: 45deg; }
+.fx.is-hot .fx-h, .fx.is-hot .fx-v { opacity: 0.7; }
+.fx-tag { font-size: 0.62rem; letter-spacing: 0.08em; padding: 3px 6px; background: var(--ink); color: var(--bg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fx-slab { position: relative; transform-style: preserve-3d; will-change: transform; }
+.fx-slab::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s; background: radial-gradient(42% 42% at var(--gx, 50%) var(--gy, 50%), rgba(176, 143, 62, 0.22), rgba(176, 143, 62, 0) 70%); }
+.fx-slab:hover::after { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .fx-box { display: none; } .fx-h, .fx-v { opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .fx { display: none; } }

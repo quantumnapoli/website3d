@@ -82,3 +82,8 @@ Skip-link al catalogo; `aria-current` sulla spia attiva; ancore con `scrollToTar
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Aggancio» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Mirino a quattro squadrette indipendenti (solo `transform`, movimento `steps(4)`) che segue il puntatore; su un comando lo aggancia agli angoli e la targhetta legge tipo e misura (`LOCK ▸ LINK 160×36`). **Touch**: il mirino aggancia per mezzo secondo il comando toccato.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

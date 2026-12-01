@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Fraunces, Instrument_Sans } from 'next/font/google';
 import '../styles/globals.css';
 import Loader from '@/components/Loader';
+import Fx from '@/components/Fx';
 
 const fraunces = Fraunces({ subsets: ['latin', 'latin-ext'], axes: ['SOFT', 'WONK', 'opsz'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
 const instrument = Instrument_Sans({ subsets: ['latin', 'latin-ext'], axes: ['wdth'], variable: '--font-sans', display: 'swap' });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
         <Loader />
         {children}
+        <Fx />
       </body>
     </html>
   );

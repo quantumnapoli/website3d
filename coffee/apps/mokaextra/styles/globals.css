@@ -638,3 +638,17 @@ canvas[data-sequence='loading'], canvas[data-sequence='error'] { opacity: 0; }
 .nav-mono { position: relative; }
 .nav-mono-thread { position: absolute; left: 50%; top: 50%; width: calc(100% + 16px); height: calc(100% + 16px); transform: translate(-50%, -50%); overflow: visible; pointer-events: none; }
 .nav-mono-thread path { fill: none; stroke: var(--gold); stroke-width: 1; stroke-opacity: 0.7; stroke-linecap: round; stroke-dasharray: 1 2; stroke-dashoffset: 0; }
+
+/* ---------- Effetti «carezza sul velluto» (components/Fx.tsx) ---------- */
+.fx { position: fixed; inset: 0; z-index: 39; pointer-events: none; visibility: hidden; opacity: 0; overflow: hidden; }
+.nap-a, .nap-b { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; }
+.nap-a { width: 720px; height: 720px; margin: -360px 0 0 -360px; background: radial-gradient(circle, rgba(226, 84, 70, 0.34), rgba(156, 45, 56, 0.16) 38%, rgba(156, 45, 56, 0) 68%); }
+.nap-b { width: 300px; height: 190px; margin: -95px 0 0 -150px; background: radial-gradient(ellipse, rgba(255, 240, 214, 0.34), rgba(217, 178, 110, 0.18) 36%, rgba(217, 178, 110, 0) 70%); }
+.fx.is-drift .nap-a { animation: nap-drift 26s var(--ease-silk) infinite alternate; }
+.fx.is-drift .nap-b { animation: nap-drift 17s var(--ease-silk) -6s infinite alternate-reverse; }
+@keyframes nap-drift { 0% { transform: translate(10vw, 20vh); } 50% { transform: translate(85vw, 55vh); } 100% { transform: translate(30vw, 88vh); } }
+/* filo di luce che attraversa i bottoni d'oro */
+.btn-gold { position: relative; overflow: hidden; }
+.btn-gold::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0)); transform: translateX(-140%) skewX(-18deg); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .btn-gold:hover::after { transform: translateX(330%) skewX(-18deg); transition: transform 0.95s var(--ease-silk); } }
+@media (prefers-reduced-motion: reduce) { .fx { display: none; } }

@@ -666,3 +666,20 @@ main > section { position: relative; }
   .pre-head { padding-top: 16px; padding-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .pre-rec, .pre-log li[data-s='run'] .st-run { animation: none; } }
+
+/* ---------- Effetti «aggancio» (components/Fx.tsx): mirino a squadrette, solo puntatore fine ---------- */
+.rt { position: fixed; inset: 0; z-index: 150; pointer-events: none; visibility: hidden; opacity: 0; }
+.rt-c, .rt-dot, .rt-tag { position: absolute; left: 0; top: 0; will-change: transform; }
+.rt-c { width: 11px; height: 11px; border: 0 solid var(--gold-hi); filter: drop-shadow(0 0 3px rgba(11, 12, 14, 0.9)); }
+.rt-tl { border-top-width: 2px; border-left-width: 2px; }
+.rt-tr { border-top-width: 2px; border-right-width: 2px; margin-left: -11px; }
+.rt-bl { border-bottom-width: 2px; border-left-width: 2px; margin-top: -11px; }
+.rt-br { border-bottom-width: 2px; border-right-width: 2px; margin: -11px 0 0 -11px; }
+.rt-dot { width: 4px; height: 4px; margin: -2px 0 0 -2px; background: var(--gold-hi); box-shadow: 0 0 0 1px rgba(11, 12, 14, 0.8); }
+.rt-tag { font-family: var(--f-data); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; padding: 3px 7px; background: var(--gold-hi); color: #0b0c0e; opacity: 0; transition: opacity .15s steps(2); font-variant-numeric: tabular-nums; }
+.rt.is-lock .rt-tag { opacity: 1; }
+.rt.is-lock .rt-c { animation: rt-blink .9s steps(2) infinite; }
+.rt.is-lock .rt-dot { opacity: 0; }
+@keyframes rt-blink { 50% { border-color: #fff; } }
+@media (hover: none), (pointer: coarse) { .rt-dot, .rt-tag { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rt { display: none; } }

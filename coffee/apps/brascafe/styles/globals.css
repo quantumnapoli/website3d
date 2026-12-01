@@ -642,3 +642,12 @@ em { font-style: italic; }
 .annot-row i { display: block; width: 44px; height: 1px; background: var(--ochre-l); }
 @media (max-width: 899px) { .hero-annot { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-annot { display: none; } }
+
+/* ---------- Effetti «polline e rugiada» (components/Fx.tsx) ---------- */
+.fx { position: fixed; inset: 0; z-index: 45; pointer-events: none; }
+.fx-pollen { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.fx-dew { position: absolute; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; visibility: hidden; opacity: 0; will-change: transform;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.85) 0 9%, rgba(255, 255, 255, 0.12) 22%, rgba(233, 200, 142, 0.08) 60%, rgba(233, 200, 142, 0.28) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 6px 14px -6px rgba(13, 23, 17, 0.6); transition: width .35s, height .35s, margin .35s; }
+.fx-dew.is-hot { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+@media (prefers-reduced-motion: reduce) { .fx { display: none; } }

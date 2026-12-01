@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Bodoni_Moda, Newsreader, IBM_Plex_Mono } from 'next/font/google';
 import '../styles/globals.css';
 import Loader from '@/components/Loader';
+import Fx from '@/components/Fx';
 
 const display = Bodoni_Moda({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], variable: '--f-display', display: 'swap' });
 const text = Newsreader({ subsets: ['latin'], weight: ['400', '500'], style: ['normal', 'italic'], variable: '--f-text', display: 'swap' });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
         <Loader />
         {children}
+        <Fx />
       </body>
     </html>
   );

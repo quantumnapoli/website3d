@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Barlow } from 'next/font/google';
 import './globals.css';
 import Loader from '@/components/Loader';
+import Fx from '@/components/Fx';
 
 const serif = Instrument_Serif({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], variable: '--font-serif', display: 'swap' });
 const sans = Barlow({ weight: ['400', '500'], subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
         <Loader />
         {children}
+        <Fx />
       </body>
     </html>
   );

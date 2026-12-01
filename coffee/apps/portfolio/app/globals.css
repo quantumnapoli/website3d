@@ -204,3 +204,8 @@ em { font-style: italic; }
 .pre-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 899px) { .pre-strip { gap: 5px; width: 92vw; height: min(34svh, 240px); } .pre-meta { grid-template-columns: 1fr auto; bottom: 12svh; } .pre-pct { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pre-fill { transition: transform 0.2s linear; } }
+
+/* ---------- Effetti del Lab (components/Fx.tsx): riflesso sulle schede, solo puntatore fine ---------- */
+.card-frame::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.5s;
+  background: radial-gradient(38% 46% at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 70%); }
+.card.fx-on .card-frame::after { opacity: 1; }

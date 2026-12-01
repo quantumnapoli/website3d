@@ -88,3 +88,8 @@ verticale, tutto il testo visibile.
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Echi del tempo» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Cinque anelli d'ottone seguono il puntatore con ritardi crescenti (0,12–0,95 s); sui comandi si chiudono in un quadrante con lancetta rossa che gira in base alla strada percorsa. I `.btn` tornano a posto con `elastic.out(1, .45)`; le `.card` si sollevano di 8 px. **Touch**: ogni tocco è un rintocco, gli anelli si allargano dal dito.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

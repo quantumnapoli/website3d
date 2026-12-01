@@ -85,3 +85,8 @@ ogni collo; rotta orizzontale con target 44×44 px; header compatto ("← Lab", 
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Scia e rotta» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Il puntatore lascia cerchi d'acqua ellittici su canvas (disegnato solo finché c'è acqua mossa) e una bussola lo accompagna: l'ago indica la direzione di marcia e la targhetta legge la rotta in gradi. Clic o tocco = sasso nell'acqua.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

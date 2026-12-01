@@ -623,3 +623,18 @@ main section[id] { position: relative; }
   .pre__hand { transform: none !important; animation: none !important; }
   .pre__arc { stroke-dashoffset: 0; }
 }
+
+/* ---------- Effetti «echi del tempo» (components/Fx.tsx): solo puntatore fine ---------- */
+.fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; visibility: hidden; opacity: 0; }
+.echo, .echo-hand { position: absolute; left: 0; top: 0; will-change: transform; }
+.echo { --s: calc(14px + var(--i) * 13px); width: 0; height: 0; }
+.echo b { position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); border-radius: 50%; border: 1px solid var(--gold); opacity: calc(0.75 - var(--i) * 0.14); transition: scale .5s var(--ease, cubic-bezier(.2,.7,.1,1)), opacity .4s; }
+.fx.is-hot .echo b { scale: calc(46 / (14 + var(--i) * 13)); opacity: calc(0.9 - var(--i) * 0.12); }
+.echo-hand { width: 1.5px; height: 19px; margin: -19px 0 0 -0.75px; background: var(--red-bright); transform-origin: 50% 100%; opacity: 0; transition: opacity .3s; }
+.fx.is-hot .echo-hand { opacity: 1; }
+.card { transition: translate .6s var(--ease, cubic-bezier(.2,.7,.1,1)), box-shadow .6s; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover { translate: 0 -8px; box-shadow: 0 26px 50px -28px rgba(26, 20, 14, 0.55); }
+}
+@media (hover: none), (pointer: coarse) { .echo-hand { display: none; } .echo b { transition: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fx { display: none; } }

@@ -88,3 +88,8 @@ Solo `transform`/`opacity`/`clip-path`/pittura: nessuna animazione di layout (mi
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Occhio di bue» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Un seguipersona caldo insegue il puntatore con 0,9 s di ritardo e la sala si abbassa del 34 % (un solo elemento 512 px scalato ×9, nessun ridisegno a tutto schermo); sui comandi il cerchio si stringe. `.btn` magnetici. **Touch**: ogni tocco è un lampo di proiettore.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

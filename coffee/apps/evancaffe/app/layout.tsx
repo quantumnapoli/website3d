@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Archivo, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import Loader from '@/components/Loader';
+import Fx from '@/components/Fx';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--f-sans', display: 'swap' });
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono', display: 'swap' });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <noscript><style>{'[data-preloader]{display:none!important}'}</style></noscript>
         <Loader />
         {children}
+        <Fx />
       </body>
     </html>
   );

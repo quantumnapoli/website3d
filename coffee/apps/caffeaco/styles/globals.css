@@ -571,3 +571,14 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Effetti «scia e rotta» (components/Fx.tsx) ---------- */
+.fx { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+.fx-wake { position: absolute; inset: 0; width: 100%; height: 100%; }
+.comp { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; visibility: hidden; opacity: 0; will-change: transform; }
+.comp svg { display: block; filter: drop-shadow(0 6px 10px rgba(11, 20, 25, 0.45)); }
+.comp-needle { transform-origin: 22px 22px; }
+.comp-read { font-family: var(--f-code); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.12em; white-space: nowrap; padding: 3px 7px; background: rgba(15, 26, 33, 0.82); color: #e39a48; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 0.45s; }
+.comp-read.on { opacity: 1; transition-duration: 0.15s; }
+@media (hover: none), (pointer: coarse) { .comp { display: none; } }
+@media (prefers-reduced-motion: reduce) { .fx { display: none; } }

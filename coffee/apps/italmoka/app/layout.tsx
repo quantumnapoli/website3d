@@ -3,6 +3,7 @@ import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google';
 import '../styles/globals.css';
 import '../styles/loader.css';
 import Loader from '@/components/Loader';
+import Fx from '@/components/Fx';
 
 const display = Bodoni_Moda({
   subsets: ['latin'],
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Salta al contenuto
         </a>
         {children}
+        <Fx />
       </body>
     </html>
   );

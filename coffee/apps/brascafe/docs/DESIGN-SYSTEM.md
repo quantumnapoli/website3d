@@ -82,3 +82,8 @@ pin più corti (hero +380%, stabilimento +170%).
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Polline e rugiada» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Canvas a densità 1 (~30 fps, fermo a scheda nascosta) con 30 granelli di polline (13 su touch) che salgono lenti e si scostano dal puntatore; una goccia di rugiada segue il cursore, si allunga con la velocità e torna tonda con un elastico.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

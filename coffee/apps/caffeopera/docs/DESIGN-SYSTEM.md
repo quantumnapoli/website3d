@@ -82,3 +82,8 @@ Vincolo: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (fill-
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Visita guidata» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Un disco di bronzo segue il puntatore; sui comandi diventa un anello, davanti a un'opera del catalogo un cartellino «Vedi» da 84 px, e la cornice (`.work-card a.pic`) si inclina fino a 11°/8° verso chi guarda. Eventi delegati perché le opere cambiano con la sala. **Touch**: il disco pulsa nel punto toccato.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

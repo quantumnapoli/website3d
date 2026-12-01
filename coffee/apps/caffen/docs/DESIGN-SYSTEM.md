@@ -81,3 +81,8 @@ Regola: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (stroke
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Tavolo da disegno» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Mirino a due fili d'oro a tutto schermo con quota `X · Y` che segue il puntatore; sui comandi compare un quadrato ruotato di 45°. Le schede del catalogo (`.card`) si inclinano come lastre (±7°/±5°) con un riflesso oro; i `.btn` sono magnetici. **Touch**: ogni tocco è un rilievo, i fili si incrociano nel punto toccato con la quota e svaniscono.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

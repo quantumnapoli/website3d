@@ -82,3 +82,8 @@ Regola: solo `transform`, `opacity`, colore/text-shadow; mai layout (CLS).
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Scintille» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Il puntatore è un tizzone: muovendolo sprizza faville su canvas (massimo 140, dal bianco-fiamma all'arancio brace); clic o tocco = colpo di mantice. Il canvas disegna solo finché ci sono faville vive. I `.btn` hanno una brace radiale che segue il puntatore.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.

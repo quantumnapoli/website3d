@@ -97,3 +97,8 @@ Extra Blend). Nessuna icon-font.
 
 
 > **Nota (30/11/2026):** il collegamento «← Lab» / «Coffee Cinematic Lab» citato sopra è stato rimosso da navigazione, menu e footer: dal portfolio si arriva ai siti, non viceversa. Il layout della testata è stato ricomposto senza quella voce.
+
+## Effetti interattivi — «Carezza sul velluto» (1/12/2026)
+`components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
+Due riflessi senza blend-mode seguono il puntatore: uno cremisi largo (1,5 s di ritardo) e uno d'oro stretto (0,5 s) che si stira nella direzione del gesto. Su touch i riflessi vagano da soli (solo CSS, 17–26 s). Filo di luce che attraversa i `.btn-gold` al passaggio.
+Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
