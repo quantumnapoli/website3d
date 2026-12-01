@@ -226,5 +226,6 @@ Distanza di scroll 800vh (battute in `index.html`, `data-len`). A ~27vh/s si per
 
 ## Stato
 
+- URL: https://fold-3d-concept.netlify.app (Netlify `fold-3d-concept`, pubblicato il 01/12/2026, anche nel portfolio).
 - Stato: completato e verificato in locale (desktop 1440×900, mobile 390×844).
 - Autovalutazione: impatto visivo 9, originalità 9, animazioni 9, storytelling 9, mobile 8,5, prestazioni 8 (molte draw call nella collezione), complessivo 9.

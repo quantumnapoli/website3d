@@ -51,7 +51,8 @@ Strumenti di verifica: `scripts/shots-p.mjs` (screenshot a progresso preciso) e 
 Ogni sito ha il suo README con storyboard, checklist e limiti dichiarati. Verifiche eseguite su ciascuno:
 `scripts/test-sites.mjs --only=<slug>` (PASS), `scripts/check-immersive.mjs --site=<slug> --actions=scripts/actions/<slug>.mjs`
 (tutti i controlli superati), screenshot desktop 1440×900 e mobile 390×844 di ogni battuta con `scripts/shots-p.mjs`.
-I cinque siti sono in `sites.json` con `"collection": "vol-02"` e `"status": "dev"` (non ancora pubblicati su Netlify).
+I cinque siti sono in `sites.json` con `"collection": "vol-02"` e sono pubblicati su Netlify (`<slug>-3d-concept.netlify.app`, 01/12/2026).
+Il portfolio (`website3d-food-concepts.netlify.app`) li mostra nella sezione "Immersive Collection Vol. 02", separata dai progetti food.
 
 ---
 

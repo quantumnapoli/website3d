@@ -9,9 +9,13 @@ document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = sit
 const isLive = (s) => s.status === 'live' && !!s.url;
 document.querySelectorAll('[data-live]').forEach((el) => { el.textContent = sites.filter(isLive).length; });
 
-/* ---------- griglia progetti ---------- */
+/* ---------- griglie progetti: prima collezione (food) e Immersive Collection Vol. 02 ---------- */
 const grid = document.getElementById('grid');
-sites.forEach((s, i) => {
+const grid2 = document.getElementById('grid2');
+const vol2 = sites.filter((s) => s.collection === 'vol-02');
+const food = sites.filter((s) => s.collection !== 'vol-02');
+if (!vol2.length && grid2) grid2.closest('section').remove();
+const renderCard = (target) => (s, i) => {
   const li = document.createElement('li');
   const live = isLive(s);
   li.className = 'card' + (live ? '' : ' is-wip');
@@ -39,8 +43,10 @@ sites.forEach((s, i) => {
     li.addEventListener('mouseenter', () => { v.preload = 'auto'; v.play().catch(() => {}); });
     li.addEventListener('mouseleave', () => v.pause());
   }
-  grid.appendChild(li);
-});
+  target.appendChild(li);
+};
+food.forEach(renderCard(grid));
+if (grid2) vol2.forEach(renderCard(grid2));
 
 /* ---------- apertura progetto con transizione ---------- */
 function openProject(url, name, accent) {
@@ -53,14 +59,16 @@ function openProject(url, name, accent) {
     .to(wipe, { scaleY: 1, duration: 0.7, ease: 'expo.inOut' })
     .to(label, { opacity: 1, y: 0, duration: 0.4 }, '-=0.2');
 }
-grid.addEventListener('click', (e) => {
+const onGridClick = (e) => {
   const a = e.target.closest('a');
   if (!a) return;
   e.preventDefault();
   if (a.getAttribute('aria-disabled')) return;
   if (e.metaKey || e.ctrlKey) { window.open(a.href, '_blank', 'noopener'); return; }
   openProject(a.href, a.dataset.name, a.dataset.accent);
-});
+};
+grid.addEventListener('click', onGridClick);
+if (grid2) grid2.addEventListener('click', onGridClick);
 // ritorno dalla cache del browser (tasto indietro): resetta la tendina
 window.addEventListener('pageshow', () => { gsap.set('.wipe', { scaleY: 0 }); gsap.set('.wipe__label', { opacity: 0 }); });
 

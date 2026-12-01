@@ -221,5 +221,6 @@ Distanza di scroll 820vh (circa 27vh/s per 30 s, come il DEMO PLAY).
 
 ## Stato
 
+- URL: https://chroma-3d-concept.netlify.app (Netlify `chroma-3d-concept`, pubblicato il 01/12/2026, anche nel portfolio).
 - Completato e verificato in locale (desktop 1440×900, mobile 390×844).
 - Autovalutazione: impatto visivo 9, originalità 9,5, animazioni 9, storytelling 9, mobile 8,5, prestazioni 8,5, complessivo 9.

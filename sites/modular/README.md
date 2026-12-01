@@ -219,5 +219,6 @@ Distanza di scroll 810vh.
 
 ## Stato
 
+- URL: https://modular-3d-concept.netlify.app (Netlify `modular-3d-concept`, pubblicato il 01/12/2026, anche nel portfolio).
 - Completato e verificato in locale (desktop 1440×900, mobile 390×844).
 - Autovalutazione: impatto visivo 9, originalità 8,5, animazioni 9, storytelling 9, mobile 8, prestazioni 9, complessivo 9.
