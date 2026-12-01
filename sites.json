@@ -227,6 +227,20 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "ginmare",
+      "name": "Gin Mare",
+      "sector": "spirits",
+      "official": "https://www.ginmare.com/it-it/",
+      "status": "dev",
+      "category": "Mediterranean Gin · Vilanova i la Geltrú",
+      "concept": "Il Mediterraneo, distillato — dalle quattro botaniche alla goccia",
+      "colors": {
+        "bg": "#0b2233",
+        "fg": "#f4f1ea",
+        "accent": "#e9c27a"
+      }
     }
   ]
 }
