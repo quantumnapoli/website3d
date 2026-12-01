@@ -94,7 +94,112 @@ Dettagli di generazione:
 - **Crediti totali**: 36,75 (video 30 + 3 keyframe da 2,25). Nessuna clip rigenerata.
 - Sorgente 1920×1080 25 fps in `raw/gravity3d/lab-src.mp4`; versioni GOP pre-intra in `raw/gravity3d/media-gop/`.
 
+## Storyboard (realizzato)
+
+Un solo mondo 3D a tutto schermo (canvas fisso, `world.js`) e una regia in `main.js`. Lo scroll non muove una timeline
+a sezioni: viene convertito in un **tempo di racconto T** (nodi misurati sul DOM a ogni `refresh` di ScrollTrigger) e la
+camera è una funzione pura di T, quindi tornando indietro si ritrova la stessa scena.
+
+| T | Sezione | Camera | Scarpe e luce | Testo HTML |
+|---|---|---|---|---|
+| 0 | `#hero` (100svh) | Orbita libera intorno alla costellazione: trascinamento con inerzia (orizzontale su touch, `touch-action: pan-y`), parallax del puntatore, giroscopio dove concesso | 5 sneaker sospese a pentagramma (colonna a zig-zag su schermi verticali), ruotano e fluttuano; hover = la scarpa si solleva e si accende | Wordmark GRAVITY **dietro** il canvas (le scarpe ci passano davanti), testo, elenco di 5 pulsanti "Ispeziona" |
+| intro | caricamento | La camera arriva da lontano con rollio e si posa sulla composizione | Le scarpe arrivano dalla profondità ruotando su sé stesse, scie di velocità | Wordmark lettera per lettera, poi UI |
+| 0→1 | volo | Curva sollevata verso G-0, virata | La costellazione si allarga (×2,3): lo showroom diventa attraversabile | Hero esce |
+| 1→2 | `#orbit` · G-0 ORBIT | **Dolly zoom (vertigo)**: da 7,5 a 1,5 di distanza con FOV 13°→62°, la scarpa resta della stessa misura e lo showroom si stira dietro | Rim cobalto, fondale cobalto | "Shot 01 / 05 · Dolly zoom", nome a lettere, tipo, materiali visibili, "Ispeziona in 360°" |
+| 3→4 | `#pulse` · G-1 PULSE | **Orbita di 180°** dal fianco esterno, passando dal tallone infrarosso, fino al lato interno | Rim e fondale infrarossi | idem, testo a destra |
+| 5→6 | `#drift` · G-2 DRIFT | **Crane** dall'alto (lacci) fino sotto la suola (intersuola a onde) | Rim sabbia | testo a sinistra |
+| 7→8 | `#terra` · G-3 TERRA | **Carrellata con rollio controllato** (−26° → +19°) lungo il fianco | Rim volt | testo a destra |
+| 9→10 | `#halo` · G-4 HALO | **Passaggio radente** dalla punta forata al tallone a pochi centimetri dalla tomaia, poi arretra di 3/4 | Rim ghiaccio | testo a sinistra |
+| voli | fra i capitoli | Curve di Bézier sollevate, la mira gira in anticipo, virata proporzionale allo spostamento laterale | **Scie di velocità** orientate sul moto reale della camera; le altre scarpe restano nello spazio (nebbia) | il pin del capitolo scorre via come un wipe |
+| 10→11 | `#materiali` (380vh) | — (canvas spento mentre il video copre lo schermo) | — | Iris `clip-path` che si apre sul video, video scrubbato a tutto schermo con maschere sfumate, 3 didascalie sincronizzate ai tempi della clip |
+| 11 | `#lineup` (220vh) | Fissa sul carosello | Le scarpe volano dal loro posto nello showroom al **carosello 3D**; il pulviscolo si ricompone in un anello orbitale (morph); la selezionata gira e si illumina | "Scegli la tua orbita.", frecce, nome/tipo (`aria-live`), CTA "Pre-ordina il drop", "Ispeziona in 360°" |
+
+**Ispezione 360°** (da hero, capitoli, line-up, tastiera): la camera vola sulla scarpa, le altre si allontanano piano,
+trascinamento = rotazione libera su due assi con inerzia, rotella/pizzico/`+` `−` = zoom limitato, frecce = rotazione,
+`Esc` o "Chiudi" per tornare. Il pannello HTML è un `role="dialog"` modale con focus intrappolato e focus restituito al
+pulsante d'origine; lo scroll è bloccato durante l'ispezione e riparte alla chiusura.
+
+**Line-up**: frecce, trascinamento con inerzia e aggancio, tastiera (frecce sul carosello focalizzato, Invio = ispeziona),
+tap su una scarpa laterale = la porta davanti, trascinamento sulla scarpa centrale = la fa girare.
+
+## Scelte tecniche
+
+- **Normalizzazione dei GLB** (`world.js`): rotazione d'origine per modello (G-1 PULSE ruotata di 30°, le altre di 90°),
+  verifica automatica della punta (più bassa del tallone, altrimenti +180°), centro nel bounding box, lunghezza 1.
+  Verificata con un render di controllo da 4 angoli (lato, alto, fronte, 3/4): tutte con punta a +X e suola in basso.
+- **Luce**: `RoomEnvironment` + PMREM, ACES, luce chiave solidale alla camera (leggermente tinta col colore del modello),
+  luce dall'alto, emisferica. **Rim light** per modello come fresnel colorato iniettato nel `MeshStandardMaterial`
+  (`onBeforeCompile`), più forte sul modello del capitolo e in hover. Nebbia blu notte per allontanare le altre scarpe.
+- **Ombre**: pad di levitazione sotto ogni scarpa (texture radiale: ombra morbida al centro, alone del colore d'accento),
+  si restringe e sbiadisce quando la scarpa si solleva. Nessuna shadow map. Niente bloom (scelta per le prestazioni).
+- **Pulviscolo**: `ShaderMaterial` a punti additivi, deriva lenta, spinto via dal puntatore (raggio nello spazio mondo alla
+  profondità del soggetto), dimensione limitata contro l'overdraw; 1100 punti desktop, 380 mobile.
+- **Qualità adattiva**: densità di pixel a gradini (1,5 → 0,65 desktop, 1,25 → 0,65 mobile) e meno pulviscolo se il
+  tempo medio di frame supera 24 ms; risale sotto i 15 ms. Il canvas va in `visibility: hidden` mentre il video copre lo
+  schermo (il motore salta il render). Il video si carica solo quando la sezione si avvicina.
+- **Raycast** su box invisibili (non sui 55k triangoli di ogni scarpa).
+- **Font**: Anybody (variabile, larghezza 150% per i titoli, 100-125% per il testo) + DM Mono. Nessuno dei due è
+  usato in altri siti della repo.
+- **Fallback senza WebGL**: `media/shoe-g0…g4.webp` (render dai GLB con Playwright, sfondo trasparente, 30-42 KB),
+  in griglia nella hero e nella line-up, una per capitolo; caricate `lazy` solo in quel caso.
+- **Movimento ridotto**: niente intro, niente smooth scroll, camera statica per capitolo (tagli netti), nessuna
+  rotazione idle, video fermo sul poster, testi visibili senza animazione.
+- `media/og.jpg` (1200×630) e `media/thumb.jpg` (900×1125, 4:5) sono screenshot del render reale.
+
+## Effetti GSAP usati
+
+Dal catalogo `docs/gsap/README.md`, riscritti nel `main.js`:
+- **028 draggable_carousel_rotate** → carosello della line-up portato in 3D: trascinamento con inerzia e aggancio,
+  frecce e tastiera; su touch funziona con lo stesso codice a pointer events (`touch-action: pan-y`).
+- **005 staggered_word_reveal / 009 sentence_reveal** → reveal dei capitoli (nome lettera per lettera, poi tipo,
+  testo, materiali, pulsante) in scrub, pilotato dal tempo di racconto T invece che da un trigger per elemento.
+- **022 text_disappear_scroll** → uscita del testo a fine capitolo.
+- Propri: iris `clip-path` sul video, wipe del loader, CTA magnetiche (solo puntatore fine), cursore con etichetta
+  contestuale ("Ispeziona", "Trascina", "Ruota", "Scegli"), timeline di didascalie del video in scrub.
+
+## Checklist PROMPT-BASE (spuntato solo ciò che è stato verificato)
+
+- [x] Regia propria, tipografia e palette dal concept
+- [x] Scroll storytelling 3D: lo scroll è la camera (T), verificato avanti e indietro (stessa inquadratura al ritorno, differenza solo nel pulviscolo e nella fluttuazione)
+- [x] Video Higgsfield integrato senza riquadri (iris che si apre a tutto schermo, bordi sfumati)
+- [x] Video scrubbato dallo scroll (`scrubVideo`, fotogrammi diversi verificati a 30% e 70% della sezione, desktop e mobile)
+- [x] Scena Three.js protagonista (5 GLB PBR)
+- [x] Parallax multilivello: wordmark sotto il canvas, scarpe a profondità diverse, pulviscolo, fondali; puntatore sulla camera
+- [x] Camera movement 3D: 5 movimenti diversi + voli, verificati negli screenshot
+- [x] Morphing: il pulviscolo si ricompone nell'anello orbitale della line-up
+- [x] Transizioni non a dissolvenza: voli con scie, wipe dei pin, iris sul video, wipe del loader
+- [x] Reveal tipografici (lettere, righe, uscita)
+- [x] Sezioni pinned con timeline in scrub (capitoli, intermezzo video, line-up)
+- [x] Illuminazione dinamica: rim e luce chiave per modello, fondali che cambiano colore, nebbia
+- [x] Particelle a tema (pulviscolo a gravità zero, scie di velocità visibili nei passaggi)
+- [x] Microinterazioni: hover 3D, cursore con etichetta, CTA magnetiche, orbita col trascinamento
+- [ ] 60 FPS: **non verificato** (ambiente senza GPU: SwiftShader misura ~5 fps desktop, ~7 fps mobile, dominati dai ~275k triangoli delle 5 scarpe; il vecchio `sites/gravity/` misura 17,6 fps nello stesso ambiente)
+- [x] Loader con avanzamento reale (byte scaricati dei 5 GLB)
+- [x] Mobile dedicato verificato (390×844 touch): scarpe grandi, scroll verticale libero nella hero, trascinamento orizzontale che ruota, tap = ispezione, swipe sulla line-up
+- [x] Senza WebGL: fallback con immagini statiche verificato (desktop e mobile, 0 errori)
+- [x] `prefers-reduced-motion` verificato (camera statica per capitolo, video sul poster)
+- [x] Tastiera: elenco "Ispeziona" → ispezione con focus sul nome, frecce, Tab intrappolato, Esc con focus restituito
+- [x] `test-sites.mjs`: PASS, 0 errori, 0 404 (desktop e mobile)
+
+## Autovalutazione
+
+| Criterio | Voto | Nota |
+|---|---|---|
+| Impatto visivo | 9 | Wordmark sotto le scarpe, costellazione vera in PBR, vertigo e radente reggono a schermo |
+| Originalità | 8,5 | Showroom navigabile + 5 movimenti di camera distinti; il carosello finale è più convenzionale |
+| Fedeltà al concept | 9 | Nessun dato inventato, solo materiali visibili e nomi di fantasia |
+| Animazioni | 8,5 | Camera e voli fluidi negli screenshot; le timeline testuali sono sobrie |
+| Qualità media | 8 | GLB convincenti a distanza media; nel passaggio radente le texture 1024 si ammorbidiscono |
+| Fluidità scroll | non verificata | Nessuna GPU nell'ambiente; scroll e camera smorzati, render spento sotto il video |
+| Mobile | 8,5 | Composizione dedicata verticale, scarpe grandi; il video mobile (720×406 orizzontale) è molto ritagliato in verticale |
+| Prestazioni | 7 | 3 MB di modelli, qualità adattiva; 275k triangoli totali sono leggeri per una GPU vera ma pesanti per SwiftShader |
+| Storytelling | 8,5 | Costellazione → 5 shot → materia → scelta |
+| Complessivo | 8,5 | Sotto 9 su originalità e qualità media: margine in un secondo giro (LOD/texture 2K per il radente, bloom selettivo) |
+
 ## Stato e note
 
-- Stato: in sviluppo.
-- URL: —
+- Stato: pubblicato il 01/12/2026 su Netlify (progetto `gravity-zero-g-showroom`), voce in `sites.json` (collection `standalone`).
+- URL: https://gravity-zero-g-showroom.netlify.app
+- Revisione prima del deploy: test-sites PASS, screenshot desktop/mobile controllati, ispezione 360° (apertura, rotazione fino alla suola, Esc, scroll che riprende) verificata.
+- URL pubblico non verificabile da questo ambiente (rete che blocca *.netlify.app): deploy "ready" secondo Netlify.
+- Aperti: `media/lab.mp4` pesa 5,2 MB (il BRIEF indica ≤ 4 MB per i video non hero); fps su hardware reale da misurare.

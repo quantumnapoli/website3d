@@ -2,72 +2,267 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{BRAND}} — {{CONCEPT_TITLE}}</title>
-  <meta name="description" content="{{META_DESCRIPTION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>GRAVITY — Zero-G Showroom</title>
+  <meta name="description" content="Cinque sneaker sospese in uno showroom a gravità zero: orbita, prendi in mano e gira ogni modello in 3D. Brand immaginario, concept creativo dimostrativo.">
   <meta name="robots" content="noindex">
-  <meta property="og:title" content="{{BRAND}} — {{CONCEPT_TITLE}}">
-  <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c8102e'/></svg>">
+  <meta name="theme-color" content="#050a1f">
+  <meta property="og:title" content="GRAVITY — Zero-G Showroom">
+  <meta property="og:description" content="Cinque sneaker a gravità zero da esplorare in 3D. Brand immaginario, concept creativo dimostrativo.">
+  <meta property="og:image" content="media/og.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23050A1F'/><circle cx='32' cy='32' r='17' fill='none' stroke='%231E3CFF' stroke-width='5'/><circle cx='45' cy='20' r='5' fill='%23FF4D1A'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
-  <!-- plugin extra solo se un effetto di docs/gsap li usa:
-  <script src="_shared/vendor/gsap-plugins/Observer.min.js" defer></script> -->
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>{{BRAND}}</span><div class="loader__bar"><i></i></div></div></div>
+  <a class="skip" href="#collezione">Salta allo showroom</a>
+
+  <div class="loader" role="status" aria-live="polite">
+    <div class="loader__inner">
+      <span class="loader__mark" aria-hidden="true"></span>
+      <span class="loader__brand">GRAVITY</span>
+      <span class="loader__line">Pressurizzazione showroom <b class="loader__pct">0</b>%</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <!-- fondali: luce d'accento che cambia con il modello inquadrato -->
+  <div class="backdrop" aria-hidden="true">
+    <i class="backdrop__glow" data-glow="0"></i><i class="backdrop__glow" data-glow="1"></i><i class="backdrop__glow" data-glow="2"></i><i class="backdrop__glow" data-glow="3"></i><i class="backdrop__glow" data-glow="4"></i>
+  </div>
+
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
-    <a class="nav__logo" href="#top">{{BRAND}}</a>
-    <nav class="nav__links"><a href="#story">Storia</a><a href="#product">Prodotto</a><a href="#visit">Scopri</a></nav>
+    <a class="nav__logo" href="#top" aria-label="GRAVITY, torna all'inizio"><span class="nav__orbit" aria-hidden="true"></span>GRAVITY</a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#collezione">Collezione</a>
+      <a href="#materiali">Materiali</a>
+      <a href="#lineup">Line-up</a>
+    </nav>
+    <button class="btn btn--primary btn--sm nav__cta" type="button" data-dialog><span>Pre-ordina<span class="hide-sm"> il drop</span></span></button>
   </header>
 
   <main id="top">
-    <!-- 1. HERO: video Higgsfield in scrubbing + oggetto 3D -->
-    <section class="hero" id="hero">
-      <div class="hero__media"><video class="bg-video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto"></video></div>
-      <div class="hero__copy">
-        <p class="kicker" data-reveal>{{KICKER}}</p>
-        <h1 class="hero__title" data-split>{{HERO_TITLE}}</h1>
+    <!-- HERO: costellazione delle 5 sneaker. Il wordmark sta DIETRO il canvas: le scarpe ci passano davanti. -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <h1 class="hero__word" id="hero-title" aria-label="GRAVITY, Zero-G Showroom"><span aria-hidden="true">GRAVITY</span></h1>
+      <div class="hero__surface" data-surface="hero" aria-hidden="true"></div>
+      <div class="hero__ui">
+        <div class="hero__lede">
+          <p class="kicker"><span class="kicker__dot"></span>Zero-G Showroom · 5 modelli</p>
+          <p class="hero__text">Cinque sneaker sospese nel vuoto. Trascina per girare intorno alla costellazione, tocca una scarpa per prenderla in mano.</p>
+        </div>
+        <div class="roster">
+          <p class="roster__title" id="roster-title">Ispeziona in 360°</p>
+          <ul class="roster__list" aria-labelledby="roster-title">
+            <li><button class="roster__btn" type="button" data-inspect="0" style="--c:#7b90ff"><i></i><span class="roster__code">G-0</span><span class="roster__name"> ORBIT</span></button></li>
+            <li><button class="roster__btn" type="button" data-inspect="1" style="--c:#ff4d1a"><i></i><span class="roster__code">G-1</span><span class="roster__name"> PULSE</span></button></li>
+            <li><button class="roster__btn" type="button" data-inspect="2" style="--c:#f0cf9a"><i></i><span class="roster__code">G-2</span><span class="roster__name"> DRIFT</span></button></li>
+            <li><button class="roster__btn" type="button" data-inspect="3" style="--c:#c6f432"><i></i><span class="roster__code">G-3</span><span class="roster__name"> TERRA</span></button></li>
+            <li><button class="roster__btn" type="button" data-inspect="4" style="--c:#8fd6ff"><i></i><span class="roster__code">G-4</span><span class="roster__name"> HALO</span></button></li>
+          </ul>
+        </div>
+        <p class="hero__scroll" aria-hidden="true"><span></span>Scorri per volare nello showroom</p>
+      </div>
+      <div class="fallback fallback--hero" aria-hidden="true">
+        <img src="media/shoe-g0.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+        <img src="media/shoe-g1.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+        <img src="media/shoe-g2.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+        <img src="media/shoe-g3.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+        <img src="media/shoe-g4.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
       </div>
     </section>
 
-    <!-- 2. CAPITOLI: sezione pinnata, la scena 3D cambia stato a ogni capitolo -->
-    <section class="chapters" id="story">
-      <div class="chapters__pin">
-        <article class="chapter"><span>01</span><h2>{{CH1_TITLE}}</h2><p>{{CH1_TEXT}}</p></article>
-        <article class="chapter"><span>02</span><h2>{{CH2_TITLE}}</h2><p>{{CH2_TEXT}}</p></article>
-        <article class="chapter"><span>03</span><h2>{{CH3_TITLE}}</h2><p>{{CH3_TEXT}}</p></article>
+    <!-- CAPITOLI: un modello per capitolo, ogni capitolo è un movimento di camera diverso legato allo scroll -->
+    <div class="collection" id="collezione">
+      <h2 class="sr-only">La collezione</h2>
+
+      <section class="chapter" id="orbit" data-chapter="0" style="--c:#7b90ff" aria-labelledby="ch0-title">
+        <div class="chapter__pin">
+          <div class="chapter__copy chapter__copy--left">
+            <p class="shot"><span>Shot 01 / 05</span><span>Dolly zoom</span></p>
+            <h3 class="chapter__name" id="ch0-title" data-chars>G-0 ORBIT</h3>
+            <p class="chapter__type">Runner sperimentale</p>
+            <p class="chapter__lede">Una gabbia cobalto lucida avvolge la maglia ice-white. Sotto, il lattice dell'intersuola lascia filtrare un accento infrarosso.</p>
+            <ul class="specs">
+              <li>Maglia ice-white</li>
+              <li>Gabbia cobalto lucida</li>
+              <li>Intersuola a lattice, accento infrarosso</li>
+            </ul>
+            <button class="btn btn--ghost" type="button" data-inspect="0">Ispeziona in 360°</button>
+          </div>
+          <img class="fallback fallback--shot" src="media/shoe-g0.webp" alt="G-0 ORBIT, runner sperimentale con gabbia cobalto e intersuola a lattice" width="900" height="560" loading="lazy" decoding="async">
+        </div>
+      </section>
+
+      <section class="chapter" id="pulse" data-chapter="1" style="--c:#ff4d1a" aria-labelledby="ch1-title">
+        <div class="chapter__pin">
+          <div class="chapter__copy chapter__copy--right">
+            <p class="shot"><span>Shot 02 / 05</span><span>Orbita 180°</span></p>
+            <h3 class="chapter__name" id="ch1-title" data-chars>G-1 PULSE</h3>
+            <p class="chapter__type">Basket high-top</p>
+            <p class="chapter__lede">Pelle nera martellata fino alla caviglia. Giri intorno e il tallone si accende: infrarosso pieno, con una striscia che corre lungo la suola fumé.</p>
+            <ul class="specs">
+              <li>Pelle nera martellata</li>
+              <li>Tallone e striscia infrarossi</li>
+              <li>Suola fumé traslucida</li>
+            </ul>
+            <button class="btn btn--ghost" type="button" data-inspect="1">Ispeziona in 360°</button>
+          </div>
+          <img class="fallback fallback--shot" src="media/shoe-g1.webp" alt="G-1 PULSE, basket high-top in pelle nera con tallone infrarosso" width="900" height="560" loading="lazy" decoding="async">
+        </div>
+      </section>
+
+      <section class="chapter" id="drift" data-chapter="2" style="--c:#f0cf9a" aria-labelledby="ch2-title">
+        <div class="chapter__pin">
+          <div class="chapter__copy chapter__copy--left">
+            <p class="shot"><span>Shot 03 / 05</span><span>Crane</span></p>
+            <h3 class="chapter__name" id="ch2-title" data-chars>G-2 DRIFT</h3>
+            <p class="chapter__type">Runner retrò chunky</p>
+            <p class="chapter__lede">Dall'alto si leggono i lacci e gli strati della tomaia; scendendo, l'intersuola si apre in onde morbide fino alla suola.</p>
+            <ul class="specs">
+              <li>Suede crema</li>
+              <li>Mesh grigia, nabuk sabbia</li>
+              <li>Intersuola a onde</li>
+            </ul>
+            <button class="btn btn--ghost" type="button" data-inspect="2">Ispeziona in 360°</button>
+          </div>
+          <img class="fallback fallback--shot" src="media/shoe-g2.webp" alt="G-2 DRIFT, runner chunky in suede crema con intersuola a onde" width="900" height="560" loading="lazy" decoding="async">
+        </div>
+      </section>
+
+      <section class="chapter" id="terra" data-chapter="3" style="--c:#c6f432" aria-labelledby="ch3-title">
+        <div class="chapter__pin">
+          <div class="chapter__copy chapter__copy--right">
+            <p class="shot"><span>Shot 04 / 05</span><span>Rollio</span></p>
+            <h3 class="chapter__name" id="ch3-title" data-chars>G-3 TERRA</h3>
+            <p class="chapter__type">Trail</p>
+            <p class="chapter__lede">L'orizzonte si inclina e la camera corre lungo il fianco: ripstop oliva, lacci a levetta volt, tasselli pronti a mordere il terreno.</p>
+            <ul class="specs">
+              <li>Ripstop oliva</li>
+              <li>Lacci a levetta volt</li>
+              <li>Suola a tasselli</li>
+            </ul>
+            <button class="btn btn--ghost" type="button" data-inspect="3">Ispeziona in 360°</button>
+          </div>
+          <img class="fallback fallback--shot" src="media/shoe-g3.webp" alt="G-3 TERRA, scarpa da trail in ripstop oliva con lacci volt" width="900" height="560" loading="lazy" decoding="async">
+        </div>
+      </section>
+
+      <section class="chapter" id="halo" data-chapter="4" style="--c:#8fd6ff" aria-labelledby="ch4-title">
+        <div class="chapter__pin">
+          <div class="chapter__copy chapter__copy--left">
+            <p class="shot"><span>Shot 05 / 05</span><span>Passaggio radente</span></p>
+            <h3 class="chapter__name" id="ch4-title" data-chars>G-4 HALO</h3>
+            <p class="chapter__type">Court minimal</p>
+            <p class="chapter__lede">A un respiro dalla tomaia: pelle bianca liscia, la punta forata che scorre sotto la camera, la suola ghiaccio che trattiene la luce.</p>
+            <ul class="specs">
+              <li>Pelle bianca</li>
+              <li>Punta forata</li>
+              <li>Suola ghiaccio traslucida</li>
+            </ul>
+            <button class="btn btn--ghost" type="button" data-inspect="4">Ispeziona in 360°</button>
+          </div>
+          <img class="fallback fallback--shot" src="media/shoe-g4.webp" alt="G-4 HALO, court minimal in pelle bianca con suola ghiaccio" width="900" height="560" loading="lazy" decoding="async">
+        </div>
+      </section>
+    </div>
+
+    <!-- INTERMEZZO VIDEO: macro dei materiali della G-0 ORBIT, scrubbato dallo scroll -->
+    <section class="materials" id="materiali" aria-labelledby="mat-title">
+      <div class="materials__pin">
+        <div class="materials__media">
+          <video class="materials__video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"
+            data-src="media/lab.mp4" data-src-mobile="media/lab-mobile.mp4"
+            data-poster="media/lab-poster.jpg" data-poster-mobile="media/lab-mobile-poster.jpg"></video>
+        </div>
+        <div class="materials__copy">
+          <p class="kicker"><span class="kicker__dot"></span>Intermezzo · Materiali</p>
+          <h2 class="materials__title" id="mat-title">Materia, da vicino.</h2>
+          <ol class="callouts">
+            <li class="callout"><span class="callout__n">01</span><span class="callout__t">Maglia ice-white</span><span class="callout__d">Le fibre, così vicine da contarle.</span></li>
+            <li class="callout"><span class="callout__n">02</span><span class="callout__t">Gabbia cobalto</span><span class="callout__d">Una superficie lucida che segue il piede.</span></li>
+            <li class="callout"><span class="callout__n">03</span><span class="callout__t">Lattice infrarosso</span><span class="callout__d">L'intersuola si accende da dentro.</span></li>
+          </ol>
+        </div>
       </div>
     </section>
 
-    <!-- 3. PRODOTTO: immagini Higgsfield con parallax -->
-    <section class="product" id="product">
-      <h2 data-split="words">{{PRODUCT_TITLE}}</h2>
-      <div class="product__grid">
-        <figure data-reveal><div class="frame"><img src="media/product-1.jpg" alt="{{ALT1}}" data-parallax="8"></div><figcaption>{{CAP1}}</figcaption></figure>
-        <figure data-reveal><div class="frame"><img src="media/product-2.jpg" alt="{{ALT2}}" data-parallax="8"></div><figcaption>{{CAP2}}</figcaption></figure>
+    <!-- LINE-UP: carosello 3D dei 5 modelli -->
+    <section class="lineup" id="lineup" aria-labelledby="lineup-title">
+      <div class="lineup__pin">
+        <div class="lineup__head">
+          <p class="kicker"><span class="kicker__dot"></span>Line-up</p>
+          <h2 class="lineup__title" id="lineup-title">Scegli la tua orbita.</h2>
+        </div>
+        <div class="lineup__surface" data-surface="lineup" tabindex="0" role="group" aria-roledescription="carosello" aria-label="Line-up dei 5 modelli: frecce sinistra e destra per scegliere, Invio per ispezionare"></div>
+        <div class="lineup__bar">
+          <div class="lineup__nav">
+            <button class="round" type="button" data-step="-1" aria-label="Modello precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="lineup__now" aria-live="polite">
+              <span class="lineup__idx">01 / 05</span>
+              <strong class="lineup__name">G-0 ORBIT</strong>
+              <span class="lineup__type">Runner sperimentale</span>
+            </div>
+            <button class="round" type="button" data-step="1" aria-label="Modello successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <div class="lineup__cta">
+            <button class="btn btn--primary btn--lg" type="button" data-dialog>Pre-ordina il drop</button>
+            <button class="btn btn--ghost" type="button" data-inspect-current>Ispeziona in 360°</button>
+          </div>
+          <p class="lineup__hint">Trascina per scorrere la line-up · trascina la scarpa al centro per girarla</p>
+        </div>
+        <div class="fallback fallback--lineup" aria-hidden="true">
+          <img src="media/shoe-g0.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+          <img src="media/shoe-g1.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+          <img src="media/shoe-g2.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+          <img src="media/shoe-g3.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+          <img src="media/shoe-g4.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+        </div>
       </div>
-    </section>
-
-    <!-- 4. CHIUSURA -->
-    <section class="outro" id="visit">
-      <h2 data-split="words">{{OUTRO_TITLE}}</h2>
-      <a class="btn" href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale ↗</a>
     </section>
   </main>
 
-  <footer class="concept-note">
-    Concept dimostrativo indipendente, non affiliato né approvato da {{BRAND}}. Marchi e nomi appartengono ai rispettivi titolari. · <a href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale</a>
-  </footer>
+  <footer class="concept-note">Brand immaginario. Concept creativo dimostrativo: nomi, prodotti e dati sono di fantasia.</footer>
+
+  <!-- ISPEZIONE: la camera vola sulla scarpa; trascinamento = rotazione libera, rotella/pizzico = zoom -->
+  <div class="inspect" role="dialog" aria-modal="true" aria-labelledby="inspect-name" aria-describedby="inspect-help" hidden>
+    <div class="inspect__surface" data-surface="inspect"></div>
+    <div class="inspect__panel">
+      <p class="shot"><span class="inspect__idx">Modello 01 / 05</span><span>Ispezione 360°</span></p>
+      <h2 class="inspect__name" id="inspect-name" tabindex="-1">G-0 ORBIT</h2>
+      <p class="inspect__type">Runner sperimentale</p>
+      <ul class="specs inspect__specs"></ul>
+      <p class="inspect__help" id="inspect-help">Trascina per ruotare in ogni direzione. Rotella o pizzico per avvicinarti. Frecce e +/− da tastiera, Esc per uscire.</p>
+      <div class="inspect__tools">
+        <button class="round" type="button" data-rot="-1" aria-label="Ruota a sinistra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4"/></svg></button>
+        <button class="round" type="button" data-rot="1" aria-label="Ruota a destra"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></button>
+        <button class="round" type="button" data-zoom="1" aria-label="Avvicina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="round" type="button" data-zoom="-1" aria-label="Allontana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button class="btn btn--primary inspect__close" type="button" data-close-inspect>Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="concept-dialog" id="concept-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-text">
+    <div class="concept-dialog__inner">
+      <p class="kicker"><span class="kicker__dot"></span>Pre-ordine · 0,00 g</p>
+      <h2 id="dialog-title">Il drop resta in orbita.</h2>
+      <p id="dialog-text">GRAVITY è un brand immaginario: questo sito è un concept creativo dimostrativo. Nessun ordine, prenotazione o raccolta dati.</p>
+      <button class="btn btn--primary" type="button" data-close>Ho capito</button>
+    </div>
+  </dialog>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
 </body>
 </html>

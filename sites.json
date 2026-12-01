@@ -425,6 +425,24 @@
       "netlify": "vertex-the-future-is-built",
       "siteId": "1bfd29d7-a34e-49b3-b9bd-5fe3e21b9d2e",
       "url": "https://vertex-the-future-is-built.netlify.app"
+    },
+    {
+      "slug": "gravity3d",
+      "name": "GRAVITY — Zero-G Showroom",
+      "sector": "fashion",
+      "collection": "standalone",
+      "fictional": true,
+      "status": "live",
+      "category": "Sneaker",
+      "concept": "Showroom a gravità zero: 5 sneaker 3D da esplorare e girare a 360°",
+      "colors": {
+        "bg": "#050A1F",
+        "fg": "#EEF3FF",
+        "accent": "#FF4D1A"
+      },
+      "netlify": "gravity-zero-g-showroom",
+      "siteId": "8cd709a7-3b5a-4473-afc8-217f1a59b5d8",
+      "url": "https://gravity-zero-g-showroom.netlify.app"
     }
   ],
   "showcase": {

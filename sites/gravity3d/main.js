@@ -1,55 +1,944 @@
-// Template: hero video scrubbato + oggetto 3D che cambia stato per capitolo.
-// Ogni sito sostituisce buildScene() con la propria regia.
+// GRAVITY — Zero-G Showroom · regia
+// Lo scroll è la macchina da presa: hero (costellazione) → 5 capitoli con 5 movimenti di camera diversi →
+// intermezzo video dei materiali → line-up a carosello. In ogni momento si può prendere una scarpa e girarla.
 import {
-  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
-  scrubVideo, mediaReady, webglAvailable, noWebGLFallback, customCursor, particles, isMobile,
+  THREE, gsap, ScrollTrigger, createStage, smoothScroll, webglAvailable, noWebGLFallback,
+  isMobile, reducedMotion, splitText, scrubVideo,
 } from './_shared/engine/core.js';
+import { MODELS, loadModels, createWorld } from './world.js';
 
-smoothScroll();
-customCursor();
-autoReveal();
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => t * t * (3 - 2 * t);
+const sineInOut = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+const cubicInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const damp = (dt, k) => 1 - Math.exp(-dt * k);
+const TAU = Math.PI * 2;
+const V3 = THREE.Vector3;
+const Y_AXIS = new V3(0, 1, 0);
+const html = document.documentElement;
+const finePointer = window.matchMedia('(pointer: fine)').matches;
 
-const heroVideo = document.querySelector('.hero video');
-scrubVideo(heroVideo, '#hero', { start: 'top top', end: 'bottom top' });
+/* ------------------------------------------------------------------ dati dei modelli (dal DOM, nessuna duplicazione) */
+const INFO = $$('.chapter').map((ch) => ({
+  name: $('.chapter__name', ch).textContent.trim(),
+  type: $('.chapter__type', ch).textContent.trim(),
+  specs: $$('.specs li', ch).map((li) => li.textContent.trim()),
+  accent: getComputedStyle(ch).getPropertyValue('--c').trim() || MODELS[0].accent,
+}));
 
-// capitoli: dissolvenza in sequenza dentro la sezione pinnata
-const chapters = gsap.utils.toArray('.chapter');
-const tl = gsap.timeline({ scrollTrigger: { trigger: '.chapters', start: 'top top', end: 'bottom bottom', scrub: 1 } });
-chapters.forEach((ch, i) => {
-  if (i > 0) tl.from(ch, { autoAlpha: 0, y: 60, duration: 1 }, i * 2);
-  if (i < chapters.length - 1) tl.to(ch, { autoAlpha: 0, y: -60, duration: 1 }, i * 2 + 1.4);
-});
+/* ------------------------------------------------------------------ scroll */
+const lenis = smoothScroll();
+let scrollLocks = 0;
+function lockScroll() {
+  scrollLocks++;
+  if (lenis) lenis.stop();
+  html.style.overflow = 'hidden';
+}
+function unlockScroll() {
+  scrollLocks = Math.max(0, scrollLocks - 1);
+  if (scrollLocks) return;
+  if (lenis) lenis.start();
+  html.style.overflow = '';
+}
 
-function buildScene() {
-  const stage = createStage({ fov: 35, cameraPosition: [0, 0, 8] });
-  const { scene, camera } = stage;
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x442211, 1.2));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 4, 5); scene.add(key);
+/* ------------------------------------------------------------------ dialog concept (CTA) */
+function setupDialog() {
+  const dlg = $('#concept-dialog');
+  let opener = null;
+  $$('[data-dialog]').forEach((b) => b.addEventListener('click', () => {
+    opener = b;
+    dlg.showModal();
+    lockScroll();
+    $('[data-close]', dlg).focus();
+  }));
+  $('[data-close]', dlg).addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { unlockScroll(); if (opener) opener.focus({ preventScroll: true }); });
+}
 
-  const obj = new THREE.Mesh(
-    new THREE.TorusKnotGeometry(1, 0.32, 220, 32),
-    new THREE.MeshPhysicalMaterial({ color: 0xc8102e, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 })
-  );
-  scene.add(obj);
-  const dust = particles({ count: isMobile ? 300 : 800, spread: [14, 10, 8], size: 0.035, color: 0xffffff, opacity: 0.6 });
-  scene.add(dust);
-
-  // stato 3D guidato dallo scroll (posizione/rotazione/scala per capitolo)
-  obj.position.set(isMobile ? 0 : 2, -0.2, 0);
-  gsap.timeline({ scrollTrigger: { trigger: '.chapters', start: 'top bottom', end: 'bottom top', scrub: 1.2 } })
-    .to(obj.rotation, { x: Math.PI * 2, y: Math.PI, ease: 'none' }, 0)
-    .to(obj.position, { x: isMobile ? 0 : -2, ease: 'sine.inOut' }, 0)
-    .to(obj.scale, { x: 1.4, y: 1.4, z: 1.4, ease: 'sine.inOut' }, 0);
-  gsap.to('#gl', { autoAlpha: 0, scrollTrigger: { trigger: '.product', start: 'top 80%', end: 'top 30%', scrub: true } });
-
-  stage.onFrame((t, dt, p) => {
-    obj.rotation.z = t * 0.2;
-    dust.rotation.y = t * 0.02;
-    camera.position.x = p.sx * 0.5;
-    camera.position.y = p.sy * 0.3;
-    camera.lookAt(0, 0, 0);
+/* ------------------------------------------------------------------ CTA magnetiche */
+function setupMagnets() {
+  if (!finePointer || reducedMotion) return;
+  $$('.btn--primary, .round').forEach((b) => {
+    const xTo = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3' });
+    const yTo = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3' });
+    b.addEventListener('pointermove', (e) => {
+      const r = b.getBoundingClientRect();
+      xTo((e.clientX - r.left - r.width / 2) * 0.22);
+      yTo((e.clientY - r.top - r.height / 2) * 0.3);
+    });
+    b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
   });
 }
 
-if (webglAvailable()) buildScene(); else noWebGLFallback();
-boot([mediaReady(heroVideo)]);
+/* ------------------------------------------------------------------ cursore con etichetta */
+const cursor = (() => {
+  const el = $('.cursor');
+  const label = $('.cursor__label', el);
+  if (!finePointer || isMobile) { el.remove(); return { set() {} }; }
+  html.classList.add('has-cursor');
+  const xTo = gsap.quickTo(el, 'x', { duration: 0.28, ease: 'power3' });
+  const yTo = gsap.quickTo(el, 'y', { duration: 0.28, ease: 'power3' });
+  window.addEventListener('pointermove', (e) => { xTo(e.clientX); yTo(e.clientY); }, { passive: true });
+  let ui = false;
+  document.addEventListener('pointerover', (e) => {
+    ui = !!e.target.closest('a, button, [tabindex="0"]:not([data-surface])');
+    el.classList.toggle('is-hover', ui && !el.classList.contains('is-label'));
+  });
+  let cur = '';
+  return {
+    set(text) {
+      if (text === cur) return;
+      cur = text;
+      label.textContent = text;
+      el.classList.toggle('is-label', !!text);
+      el.classList.toggle('is-hover', !text && ui);
+    },
+  };
+})();
+
+/* ------------------------------------------------------------------ intermezzo video */
+function setupVideo() {
+  const sec = $('#materiali');
+  const video = $('.materials__video', sec);
+  const media = $('.materials__media', sec);
+  video.poster = isMobile ? video.dataset.posterMobile : video.dataset.poster;
+  // il video si carica solo quando la sezione si avvicina (un solo video decodificato alla volta)
+  ScrollTrigger.create({
+    trigger: sec, start: 'top bottom+=120%', once: true,
+    onEnter: () => {
+      if (reducedMotion) return; // movimento ridotto: resta il poster
+      video.preload = 'auto';
+      video.src = isMobile ? video.dataset.srcMobile : video.dataset.src;
+      scrubVideo(video, sec, { start: 'top top', end: 'bottom bottom' });
+    },
+  });
+  const callouts = $$('.callout', sec);
+  const head = [$('.kicker', sec), $('.materials__title', sec)];
+  if (reducedMotion) return;
+  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: true } });
+  tl.fromTo(media, { '--iris': '14%' }, { '--iris': '78%', ease: 'power2.inOut', duration: 0.16 }, 0)
+    .fromTo(head, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, stagger: 0.03, duration: 0.06 }, 0.04);
+  // tempi allineati alla clip (12,2 s): 0-2,5 s maglia · 2,5-6 s gabbia · 6-8,5 s lattice · poi la scarpa intera
+  const AT = [0.08, 0.22, 0.5];
+  callouts.forEach((c, i) => {
+    tl.fromTo(c, { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: 0.05 }, AT[i]);
+    if (i < callouts.length - 1) tl.to(c, { autoAlpha: 0.38, duration: 0.04 }, AT[i + 1]);
+  });
+  tl.to($('.materials__copy', sec), { autoAlpha: 0, y: -30, duration: 0.06 }, 0.93).set({}, {}, 1);
+}
+
+/* ------------------------------------------------------------------ fallback senza WebGL */
+function fallbackMode() {
+  noWebGLFallback();
+  document.body.setAttribute('data-no-webgl', '');
+  const loader = $('.loader');
+  if (loader) gsap.to(loader, { autoAlpha: 0, duration: 0.5, onComplete: () => loader.remove() });
+  unlockScroll();
+  ScrollTrigger.refresh();
+}
+
+/* ================================================================== 3D */
+async function start() {
+  lockScroll();
+  const bar = $('.loader__bar i');
+  const pct = $('.loader__pct');
+  const setProgress = (p) => {
+    bar.style.transform = `scaleX(${p})`;
+    pct.textContent = Math.round(p * 100);
+  };
+  const stage = createStage({ fov: 35, near: 0.02, far: 90, cameraPosition: [0, 0, 8], exposure: 1.02 });
+  let roots;
+  try {
+    roots = await loadModels((p) => setProgress(p * 0.96));
+  } catch (err) {
+    fallbackMode();
+    return;
+  }
+  await Promise.race([document.fonts ? document.fonts.ready : null, new Promise((r) => setTimeout(r, 2500))]);
+  setProgress(1);
+  const world = createWorld(stage, roots, { mobile: isMobile });
+  runShowroom(stage, world);
+}
+
+function runShowroom(stage, world) {
+  const { camera, renderer } = stage;
+  const pods = world.pods;
+  const canvas = renderer.domElement;
+
+  /* -------------------------------------------- layout */
+  const aspect = () => innerWidth / innerHeight;
+  const isTall = () => aspect() < 0.85;
+  // costellazione della hero: posizione, heading (yaw), inclinazioni x/z (gravità zero)
+  const HERO_WIDE = [
+    { p: [0.1, -0.12, 1.05], h: -0.52, rx: 0.06, rz: 0.1 },
+    { p: [-1.95, 0.6, -0.75], h: 0.62, rx: -0.14, rz: -0.16 },
+    { p: [2.0, 0.68, -1.15], h: 2.6, rx: 0.12, rz: 0.15 },
+    { p: [-1.25, -0.62, -0.35], h: -0.18, rx: 0.22, rz: -0.2 },
+    { p: [1.5, -0.6, -0.1], h: 2.75, rx: -0.12, rz: 0.16 },
+  ];
+  const HERO_TALL = [
+    { p: [0.0, -0.08, 0.75], h: -0.45, rx: 0.06, rz: 0.1 },
+    { p: [-0.36, 1.32, -0.95], h: 0.6, rx: -0.12, rz: -0.14 },
+    { p: [0.42, 0.7, -1.45], h: 2.6, rx: 0.12, rz: 0.15 },
+    { p: [-0.38, -0.86, -0.5], h: -0.22, rx: 0.2, rz: -0.18 },
+    { p: [0.4, -1.5, -1.15], h: 3.5, rx: -0.14, rz: 0.18 },
+  ];
+  const heroCfg = () => {
+    if (isTall()) return { L: HERO_TALL, dist: 5.35, fov: 42, pitch: 0.06, ty: 0.02, sy: 0.07 };
+    const a = aspect();
+    return { L: HERO_WIDE, dist: 5.3 * Math.pow(Math.max(1, 1.62 / a), 0.95), fov: 35, pitch: 0.1, ty: -0.04, sy: a < 1.3 ? 0.1 : 0.08 };
+  };
+  // distanza extra delle inquadrature sugli schermi stretti (scarpa grande ma intera)
+  const distFactor = () => (isTall() ? 1.62 : aspect() < 1.35 ? 1.22 : 1);
+  const LINEUP_CENTER = new V3(0, 0, 0);
+
+  /* -------------------------------------------- stato */
+  const state = {
+    sY: scrollY, T: 0, mixL: 0, tStart: 0,
+    orbit: { yaw: 0, pitch: 0, yawV: 0, pitchV: 0, dragging: false },
+    hover: -1, introP: reducedMotion ? 1 : 0,
+    carousel: { cur: 0 }, selected: 0, spinDrag: false,
+  };
+  pods.forEach((p, i) => {
+    p.introK = reducedMotion ? 1 : 0;
+    p.introFrom = new V3((i - 2) * 2.6 + (Math.random() - 0.5), (Math.random() - 0.5) * 3, -26 - i * 7);
+    p.dir = i % 2 ? -1 : 1;
+    p.bobPhase = i * 1.7;
+  });
+
+  /* -------------------------------------------- mappa scroll → tempo di racconto T */
+  // T: 0 hero · 2k+1..2k+2 movimento del capitolo k · in mezzo i voli · 10..11 verso la line-up
+  const chapters = $$('.chapter');
+  const videoSec = $('#materiali');
+  const lineupSec = $('#lineup');
+  const M = { knots: [[0, 0]], vTop: 1e9, vEnd: 1e9, lTop: 1e9, lLen: 1 };
+  function measure() {
+    const vh = innerHeight;
+    const sy = scrollY;
+    const top = (el) => el.getBoundingClientRect().top + sy;
+    const knots = [[0, 0]];
+    chapters.forEach((el, k) => {
+      const t = top(el), len = el.offsetHeight - vh;
+      knots.push([t + 0.18 * len, 2 * k + 1], [t + 0.92 * len, 2 * k + 2]);
+    });
+    M.vTop = top(videoSec);
+    M.vEnd = M.vTop + videoSec.offsetHeight - vh;
+    M.lTop = top(lineupSec);
+    M.lLen = lineupSec.offsetHeight - vh;
+    knots.push([M.vTop, 10.55], [M.lTop - vh * 0.6, 11]);
+    M.knots = knots;
+  }
+  function TfromY(y) {
+    const k = M.knots;
+    if (y <= k[0][0]) return k[0][1];
+    for (let i = 1; i < k.length; i++) {
+      if (y <= k[i][0]) return lerp(k[i - 1][1], k[i][1], (y - k[i - 1][0]) / Math.max(1, k[i][0] - k[i - 1][0]));
+    }
+    return k[k.length - 1][1];
+  }
+  ScrollTrigger.addEventListener('refresh', measure);
+  measure();
+
+  /* -------------------------------------------- pose di camera */
+  const mkPose = () => ({ pos: new V3(), target: new V3(), up: new V3(0, 1, 0), fov: 35, roll: 0, near: 0.02, sx: 0, sy: 0 });
+  const copyPose = (o, a) => { o.pos.copy(a.pos); o.target.copy(a.target); o.up.copy(a.up); o.fov = a.fov; o.roll = a.roll; o.near = a.near; o.sx = a.sx; o.sy = a.sy; return o; };
+  const lerpPose = (o, a, b, t) => {
+    o.pos.lerpVectors(a.pos, b.pos, t); o.target.lerpVectors(a.target, b.target, t);
+    o.up.lerpVectors(a.up, b.up, t).normalize();
+    o.fov = lerp(a.fov, b.fov, t); o.roll = lerp(a.roll, b.roll, t); o.near = lerp(a.near, b.near, t);
+    o.sx = lerp(a.sx, b.sx, t); o.sy = lerp(a.sy, b.sy, t); return o;
+  };
+  const PA = mkPose(), PB = mkPose(), PC = mkPose(), PI = mkPose(), POSE = mkPose();
+  const tv = new V3(), tv2 = new V3(), tv3 = new V3();
+  const frameM = new THREE.Matrix4();
+
+  function heroPose(o) {
+    const c = heroCfg();
+    const e = state.introP;
+    const yaw = state.orbit.yaw + lerp(-0.85, 0, e) + (reducedMotion ? 0 : stage.pointer.sx * 0.12);
+    const pitch = clamp(c.pitch + state.orbit.pitch + lerp(0.32, 0, e) + (reducedMotion ? 0 : stage.pointer.sy * -0.06), -0.45, 0.7);
+    const dist = c.dist * lerp(2.4, 1, e);
+    o.target.set(0, c.ty, 0);
+    o.pos.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist).add(o.target);
+    o.up.set(0, 1, 0);
+    o.fov = c.fov; o.roll = lerp(0.3, 0, e); o.near = 0.05; o.sx = 0; o.sy = c.sy;
+    return o;
+  }
+
+  // pose dei capitoli nel sistema locale della scarpa (lunghezza 1, punta +X, fianco esterno +Z, alto +Y)
+  // dal davanti (punta forata) al tallone, lungo il fianco esterno: la scarpa resta nella metà destra dell'inquadratura
+  const HALO_P = [[1.4, 0.5, 1.1], [0.88, 0.25, 0.44], [0.46, 0.21, 0.36], [0.0, 0.3, 0.38], [-0.52, 0.37, 0.4], [-1.3, 0.46, 1.2]].map((a) => new V3(...a));
+  const HALO_T = [[0, 0, 0], [0.25, 0, 0.05], [-0.05, 0.02, 0.06], [-0.4, 0.06, 0.04], [-0.3, 0.05, 0], [0, 0, 0]].map((a) => new V3(...a));
+  const haloPos = new THREE.CatmullRomCurve3(HALO_P, false, 'centripetal');
+  const haloTgt = new THREE.CatmullRomCurve3(HALO_T, false, 'centripetal');
+  const DEG = Math.PI / 180;
+  const SHOTS = [
+    // 0 · G-0 ORBIT — dolly zoom: la camera avanza e il campo si allarga, la scarpa resta della stessa misura
+    (u, o) => {
+      const e = sineInOut(u);
+      const az = lerp(0.4, 0.62, e), el = 0.14;
+      const dist = lerp(7.5, 1.5, e);
+      const K = 1.5 * Math.tan(31 * DEG);
+      o.fov = (2 * Math.atan(K / dist)) / DEG;
+      o.pos.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(dist);
+      o.target.set(0, 0, 0); o.roll = 0; o.near = 0.03; o.w = 1;
+    },
+    // 1 · G-1 PULSE — orbita di 180° passando dal tallone infrarosso
+    (u, o) => {
+      const e = sineInOut(u);
+      const phi = lerp(0.95, 0.95 - Math.PI, e);
+      const r = 2.3 + 0.2 * Math.sin(Math.PI * e);
+      o.pos.set(Math.sin(phi) * r, lerp(0.12, 0.6, e), Math.cos(phi) * r);
+      o.target.set(0, 0.05, 0); o.fov = 31; o.roll = 0; o.near = 0.03; o.w = 1;
+    },
+    // 2 · G-2 DRIFT — crane dall'alto fino alla suola
+    (u, o) => {
+      const e = sineInOut(u);
+      const a = lerp(1.3, -0.52, e), phi = lerp(0.22, 0.62, e), r = 2.15;
+      o.pos.set(Math.sin(phi) * Math.cos(a) * r, Math.sin(a) * r, Math.cos(phi) * Math.cos(a) * r);
+      o.target.set(0, lerp(0.05, -0.1, e), 0); o.fov = 32; o.roll = 0; o.near = 0.03; o.w = 1;
+    },
+    // 3 · G-3 TERRA — carrellata laterale con rollio controllato
+    (u, o) => {
+      const e = sineInOut(u);
+      o.pos.set(lerp(1.8, -1.6, e), lerp(0.02, 0.42, e), 2.05 - 0.22 * Math.sin(Math.PI * e));
+      o.target.set(lerp(0.42, -0.38, e), 0, 0);
+      o.roll = lerp(-0.45, 0.34, smooth(e)); o.fov = 33; o.near = 0.03; o.w = 1;
+    },
+    // 4 · G-4 HALO — passaggio radente a pochi centimetri dalla tomaia
+    (u, o) => {
+      const e = sineInOut(u);
+      haloPos.getPointAt(e, o.pos);
+      haloTgt.getPointAt(e, o.target);
+      o.fov = lerp(44, 34, e) * (isTall() ? 1.3 : 1); o.roll = Math.sin(e * Math.PI) * -0.08; o.near = 0.01;
+      o.w = Math.max(0.3, Math.pow(2 * e - 1, 2)); // da vicino poca distanza extra su mobile
+    },
+  ];
+  const local = { pos: new V3(), target: new V3(), fov: 35, roll: 0, near: 0.02, w: 1 };
+  function chapterPose(k, u, o) {
+    const p = pods[k];
+    SHOTS[k](clamp(u), local);
+    const df = lerp(1, distFactor(), local.w);
+    tv.copy(local.pos).sub(local.target).multiplyScalar(df).add(local.target);
+    frameM.compose(p.base, p.restQuat, tv3.set(1, 1, 1));
+    o.pos.copy(tv).applyMatrix4(frameM);
+    o.target.copy(local.target).applyMatrix4(frameM);
+    o.up.set(0, 1, 0).applyQuaternion(p.restQuat);
+    o.fov = local.fov; o.roll = local.roll; o.near = local.near;
+    const tall = isTall();
+    const side = k % 2 === 0 ? 1 : -1;
+    o.sx = tall ? 0 : side * (aspect() < 1.35 ? 0.13 : 0.17);
+    o.sy = tall ? 0.17 : 0;
+    return o;
+  }
+
+  function lineupPose(o) {
+    const tall = isTall();
+    o.target.copy(LINEUP_CENTER).add(tv.set(0, tall ? 0.0 : 0.02, -0.35));
+    o.pos.copy(o.target).add(tv.set(0, tall ? 0.55 : 0.5, tall ? 4.3 : 3.7 * (aspect() < 1.35 ? 1.2 : 1)));
+    o.up.set(0, 1, 0);
+    o.fov = tall ? 40 : 32; o.roll = 0; o.near = 0.05; o.sx = 0; o.sy = tall ? 0.1 : -0.02;
+    return o;
+  }
+
+  // volo fra due pose: curva sollevata, mira che gira in anticipo, leggera inclinazione in virata
+  function flight(a, b, t, o) {
+    const e = cubicInOut(clamp(t));
+    const d = a.pos.distanceTo(b.pos);
+    tv.lerpVectors(a.pos, b.pos, 0.5).add(tv2.set(0, 0.5 + d * 0.16, 0));
+    const ie = 1 - e;
+    o.pos.copy(a.pos).multiplyScalar(ie * ie).addScaledVector(tv, 2 * ie * e).addScaledVector(b.pos, e * e);
+    const et = cubicInOut(clamp(t * 1.25));
+    o.target.lerpVectors(a.target, b.target, et);
+    o.up.lerpVectors(a.up, b.up, e).normalize();
+    o.fov = lerp(a.fov, b.fov, e);
+    // virata: segno dello spostamento laterale rispetto alla camera di partenza
+    tv2.subVectors(a.target, a.pos).cross(a.up).normalize();
+    const lateral = tv3.subVectors(b.pos, a.pos).dot(tv2);
+    o.roll = lerp(a.roll, b.roll, e) + Math.sin(Math.PI * e) * clamp(-lateral * 0.05, -0.32, 0.32);
+    o.near = Math.min(a.near, b.near);
+    o.sx = lerp(a.sx, b.sx, e); o.sy = lerp(a.sy, b.sy, e);
+    return o;
+  }
+
+  function poseAt(T, o) {
+    if (reducedMotion) {
+      // movimento ridotto: camera statica per capitolo, tagli netti
+      if (T < 0.5) return heroPose(o);
+      if (T >= 10.3) return lineupPose(o);
+      const k = clamp(Math.floor((T - 0.5) / 2), 0, 4);
+      return chapterPose(k, [0.6, 0.45, 0.5, 0.5, 1][k], o);
+    }
+    if (T <= 0) return heroPose(o);
+    if (T < 1) return flight(heroPose(PA), chapterPose(0, 0, PB), T, o);
+    if (T >= 11) return lineupPose(o);
+    if (T >= 10) return flight(chapterPose(4, 1, PA), lineupPose(PB), T - 10, o);
+    const k = Math.floor((T - 1) / 2);
+    const r = T - 1 - 2 * k;
+    if (r <= 1) return chapterPose(k, r, o);
+    return flight(chapterPose(k, 1, PA), chapterPose(k + 1, 0, PB), r - 1, o);
+  }
+
+  /* -------------------------------------------- ispezione */
+  const panel = $('.inspect');
+  const insp = { active: false, closing: false, i: -1, mix: 0, dist: 1.9, distT: 1.9, dir: new V3(), yawV: 0, pitchV: 0, opener: null };
+  const inspLimits = () => (isTall() ? [2.1, 4.6] : [1.15, 3.0]);
+  function openInspect(i, opener) {
+    if (insp.active || i < 0) return;
+    const p = pods[i];
+    insp.active = true; insp.closing = false; insp.i = i;
+    insp.opener = opener || null;
+    tv.set(0.35, 0.22, 1).normalize().applyQuaternion(p.restQuat);
+    tv2.copy(camera.position).sub(p.pod.position).normalize();
+    insp.dir.copy(tv).lerp(tv2, 0.35).normalize();
+    insp.dist = insp.distT = isTall() ? 3.4 : 2.2;
+    insp.yawV = 0; insp.pitchV = 0;
+    const info = INFO[i];
+    $('.inspect__idx', panel).textContent = `Modello ${String(i + 1).padStart(2, '0')} / 05`;
+    $('.inspect__name', panel).textContent = info.name;
+    $('.inspect__type', panel).textContent = info.type;
+    $('.inspect__specs', panel).innerHTML = info.specs.map((s) => `<li>${s}</li>`).join('');
+    $('.inspect__panel', panel).style.setProperty('--c', info.accent);
+    panel.hidden = false;
+    html.classList.add('is-inspecting');
+    lockScroll();
+    cursor.set('');
+    state.hover = -1;
+    gsap.killTweensOf(insp, 'mix');
+    gsap.to(insp, { mix: 1, duration: reducedMotion ? 0 : 1.25, ease: 'power3.inOut' });
+    gsap.fromTo('.inspect__panel', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: reducedMotion ? 0 : 0.6, delay: reducedMotion ? 0 : 0.45, ease: 'power3.out' });
+    $('.inspect__name', panel).focus({ preventScroll: true });
+  }
+  function closeInspect() {
+    if (!insp.active || insp.closing) return;
+    insp.closing = true;
+    gsap.killTweensOf(insp, 'mix');
+    gsap.to(insp, {
+      mix: 0, duration: reducedMotion ? 0 : 1.05, ease: 'power3.inOut',
+      onComplete: () => { insp.active = false; insp.closing = false; insp.i = -1; },
+    });
+    gsap.to('.inspect__panel', {
+      opacity: 0, y: 16, duration: reducedMotion ? 0 : 0.3, ease: 'power2.in',
+      onComplete: () => { if (insp.closing || !insp.active) panel.hidden = true; },
+    });
+    html.classList.remove('is-inspecting');
+    unlockScroll();
+    if (insp.opener && insp.opener.isConnected) insp.opener.focus({ preventScroll: true });
+  }
+  function inspectPose(o) {
+    const p = pods[insp.i];
+    const tall = isTall();
+    o.target.copy(p.pod.position);
+    o.pos.copy(insp.dir).multiplyScalar(insp.dist).add(o.target);
+    o.up.set(0, 1, 0);
+    o.fov = tall ? 38 : 32; o.roll = 0; o.near = 0.02;
+    o.sx = tall ? 0 : -0.13; o.sy = tall ? 0.2 : 0;
+    return o;
+  }
+  // rotazione libera della scarpa attorno agli assi della camera
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qParent = new THREE.Quaternion(), qInv = new THREE.Quaternion();
+  const camRight = new V3(), camUp = new V3();
+  function rotateUser(p, yaw, pitch) {
+    camRight.setFromMatrixColumn(camera.matrixWorld, 0);
+    camUp.setFromMatrixColumn(camera.matrixWorld, 1);
+    qa.setFromAxisAngle(camUp, yaw);
+    qb.setFromAxisAngle(camRight, pitch);
+    qa.multiply(qb);
+    qParent.copy(p.pod.quaternion).multiply(p.spinner.quaternion);
+    qInv.copy(qParent).invert();
+    // U' = P⁻¹ · R · P · U
+    qb.copy(qInv).multiply(qa).multiply(qParent);
+    p.userQuat.premultiply(qb).normalize();
+  }
+  panel.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-close-inspect')) closeInspect();
+    if (b.dataset.rot) insp.yawV += Number(b.dataset.rot) * 3.2;
+    if (b.dataset.zoom) zoomInspect(Number(b.dataset.zoom) > 0 ? 0.8 : 1.25);
+  });
+  function zoomInspect(f) {
+    const [a, b] = inspLimits();
+    insp.distT = clamp(insp.distT * f, a, b);
+  }
+
+  /* -------------------------------------------- line-up */
+  const nowName = $('.lineup__name');
+  const nowType = $('.lineup__type');
+  const nowIdx = $('.lineup__idx');
+  const lineupPin = $('.lineup__pin');
+  const mod5 = (n) => ((Math.round(n) % 5) + 5) % 5;
+  function updateLineupUI() {
+    const i = mod5(state.carousel.cur);
+    if (i === state.selected && nowName.textContent === INFO[i].name) return;
+    state.selected = i;
+    nowName.textContent = INFO[i].name;
+    nowType.textContent = INFO[i].type;
+    nowIdx.textContent = `${String(i + 1).padStart(2, '0')} / 05`;
+    lineupPin.style.setProperty('--c', INFO[i].accent);
+  }
+  function stepCarousel(d, abs) {
+    const target = abs !== undefined ? abs : Math.round(state.carousel.cur) + d;
+    gsap.to(state.carousel, { cur: target, duration: reducedMotion ? 0 : 0.95, ease: 'power3.out', overwrite: true, onUpdate: updateLineupUI, onComplete: updateLineupUI });
+  }
+  function selectInCarousel(i) {
+    // gira il carosello per la via più breve fino al modello i
+    const cur = state.carousel.cur;
+    let d = i - mod5(cur);
+    if (d > 2) d -= 5;
+    if (d < -2) d += 5;
+    stepCarousel(0, Math.round(cur) + d);
+  }
+  lineupPin.style.setProperty('--c', INFO[0].accent);
+  $$('[data-step]').forEach((b) => b.addEventListener('click', () => stepCarousel(Number(b.dataset.step))));
+  $('[data-inspect-current]').addEventListener('click', (e) => openInspect(state.selected, e.currentTarget));
+  const lineupSurface = $('.lineup__surface');
+  lineupSurface.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepCarousel(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepCarousel(-1); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInspect(state.selected, lineupSurface); }
+  });
+
+  /* -------------------------------------------- pulsanti "Ispeziona" e hover dall'elenco */
+  $$('[data-inspect]').forEach((b) => {
+    const i = Number(b.dataset.inspect);
+    b.addEventListener('click', () => openInspect(i, b));
+    if (b.classList.contains('roster__btn')) {
+      b.addEventListener('pointerenter', () => { state.hover = i; });
+      b.addEventListener('pointerleave', () => { state.hover = -1; });
+      b.addEventListener('focus', () => { state.hover = i; });
+      b.addEventListener('blur', () => { state.hover = -1; });
+    }
+  });
+
+  /* -------------------------------------------- puntatore, trascinamento, click */
+  const ndc = new THREE.Vector2();
+  const toNdc = (e) => ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  const pickAt = (e) => { camera.updateMatrixWorld(); return world.pick(toNdc(e)); };
+  const zone = () => {
+    if (insp.active) return 'inspect';
+    if (state.T < 0.35) return 'hero';
+    if (state.T > 10.9 && state.mixL > 0.85) return 'lineup';
+    if (state.T >= 0.9 && state.T <= 10.1) return 'chapter';
+    return '';
+  };
+
+  // hover con il mouse (scarpa che si solleva e si illumina)
+  let lastMove = null;
+  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') lastMove = e; }, { passive: true });
+  function updateHover() {
+    if (!lastMove || drag.active) return;
+    const e = lastMove;
+    lastMove = null;
+    const z = zone();
+    const onUi = e.target.closest && e.target.closest('a, button, dialog, .inspect__panel, .chapter__copy, .nav');
+    if (z === 'inspect') { cursor.set(onUi ? '' : 'Ruota'); return; }
+    if (!z || onUi || (z === 'chapter' && !e.target.closest('.chapter'))) {
+      if (!$('.roster__btn:hover')) state.hover = -1;
+      cursor.set('');
+      return;
+    }
+    const i = pickAt(e);
+    state.hover = i;
+    if (i < 0) cursor.set(z === 'hero' || z === 'lineup' ? 'Trascina' : '');
+    else if (z === 'lineup') cursor.set(i === state.selected ? 'Ruota' : 'Scegli');
+    else cursor.set('Ispeziona');
+  }
+
+  const drag = { active: false, moved: false, id: null, x: 0, y: 0, x0: 0, y0: 0, t: 0, vx: 0, vy: 0, mode: '', pointers: new Map(), pinch: 0 };
+  function bindSurface(el, mode) {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      drag.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (drag.pointers.size === 2 && mode === 'inspect') {
+        const [a, b] = [...drag.pointers.values()];
+        drag.pinch = Math.hypot(a.x - b.x, a.y - b.y);
+        return;
+      }
+      if (drag.active) return;
+      drag.active = true; drag.moved = false; drag.id = e.pointerId; drag.mode = mode;
+      drag.x = drag.x0 = e.clientX; drag.y = drag.y0 = e.clientY; drag.t = performance.now(); drag.vx = drag.vy = 0;
+      if (mode === 'lineup') {
+        const i = pickAt(e);
+        state.spinDrag = i >= 0 && i === state.selected;
+        gsap.killTweensOf(state.carousel);
+      }
+      if (mode === 'hero') { state.orbit.yawV = 0; state.orbit.pitchV = 0; }
+      if (mode === 'inspect') { insp.yawV = 0; insp.pitchV = 0; }
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* puntatore già rilasciato */ }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (drag.pointers.has(e.pointerId)) drag.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (mode === 'inspect' && drag.pointers.size === 2) {
+        const [a, b] = [...drag.pointers.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (drag.pinch > 0) zoomInspect(drag.pinch / d);
+        drag.pinch = d;
+        return;
+      }
+      if (!drag.active || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      const now = performance.now();
+      const dt = Math.max(1, now - drag.t) / 1000;
+      drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+      if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) { drag.moved = true; el.classList.add('is-dragging'); }
+      if (!drag.moved) return;
+      drag.vx = lerp(drag.vx, dx / dt, 0.5);
+      drag.vy = lerp(drag.vy, dy / dt, 0.5);
+      const k = 1 / Math.min(innerWidth, 900);
+      if (mode === 'hero') {
+        state.orbit.yaw -= dx * k * 3.4;
+        if (e.pointerType === 'mouse') state.orbit.pitch = clamp(state.orbit.pitch + dy * k * 1.6, -0.4, 0.5);
+      } else if (mode === 'inspect') {
+        rotateUser(pods[insp.i], dx * k * 4.2, dy * k * 4.2);
+      } else if (mode === 'lineup') {
+        if (state.spinDrag) rotateUser(pods[state.selected], dx * k * 4.2, 0);
+        else { state.carousel.cur -= dx * k * 2.2; updateLineupUI(); }
+      }
+    });
+    const end = (e) => {
+      drag.pointers.delete(e.pointerId);
+      if (drag.pointers.size < 2) drag.pinch = 0;
+      if (!drag.active || e.pointerId !== drag.id) return;
+      drag.active = false;
+      el.classList.remove('is-dragging');
+      const k = 1 / Math.min(innerWidth, 900);
+      const fresh = performance.now() - drag.t < 90;
+      const vx = fresh ? drag.vx : 0, vy = fresh ? drag.vy : 0;
+      if (e.type === 'pointerup' && !drag.moved) {
+        // click / tap
+        const i = pickAt(e);
+        if (mode === 'hero' && i >= 0) openInspect(i, $(`.roster__btn[data-inspect="${i}"]`));
+        if (mode === 'lineup' && i >= 0) {
+          if (i === state.selected) openInspect(i, lineupSurface);
+          else selectInCarousel(i);
+        }
+        return;
+      }
+      if (mode === 'hero') {
+        state.orbit.yawV = -vx * k * 3.4;
+        if (e.pointerType === 'mouse') state.orbit.pitchV = vy * k * 1.6;
+      } else if (mode === 'inspect') {
+        insp.yawV = vx * k * 4.2; insp.pitchV = vy * k * 4.2;
+      } else if (mode === 'lineup') {
+        if (state.spinDrag) pods[state.selected].spinV = vx * k * 4.2;
+        else stepCarousel(0, Math.round(state.carousel.cur - clamp(vx * k * 0.5, -2, 2)));
+        state.spinDrag = false;
+      }
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', (e) => { if (drag.active && e.pointerId === drag.id) end(e); });
+  }
+  bindSurface($('.hero__surface'), 'hero');
+  bindSurface(lineupSurface, 'lineup');
+  const inspectSurface = $('.inspect__surface');
+  bindSurface(inspectSurface, 'inspect');
+  inspectSurface.addEventListener('wheel', (e) => { e.preventDefault(); zoomInspect(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+
+  // click sulle scarpe nei capitoli
+  document.addEventListener('click', (e) => {
+    if (zone() !== 'chapter' || e.target.closest('a, button, .chapter__copy, dialog, .nav')) return;
+    const i = pickAt(e);
+    if (i >= 0) openInspect(i, $(`.chapter[data-chapter="${i}"] [data-inspect]`));
+  });
+
+  // tastiera: Esc, rotazione e zoom in ispezione, trappola del focus nel pannello
+  document.addEventListener('keydown', (e) => {
+    if (!insp.active || insp.closing) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeInspect(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); insp.yawV -= 2.4; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); insp.yawV += 2.4; }
+    if (e.key === 'ArrowUp') { e.preventDefault(); insp.pitchV -= 2; }
+    if (e.key === 'ArrowDown') { e.preventDefault(); insp.pitchV += 2; }
+    if (e.key === '+' || e.key === '=') zoomInspect(0.85);
+    if (e.key === '-' || e.key === '_') zoomInspect(1.18);
+    if (e.key === 'Tab') {
+      const f = $$('.inspect__name, .inspect__panel button', panel);
+      const i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+
+  // giroscopio (facoltativo, dove il browser lo concede senza permessi): parallax della camera
+  if (isMobile && !reducedMotion) {
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null) return;
+      stage.pointer.x = clamp(e.gamma / 30, -1, 1);
+      stage.pointer.y = clamp((e.beta - 50) / 30, -1, 1) * -1;
+    }, { passive: true });
+  }
+
+  /* -------------------------------------------- testi dei capitoli: timeline guidate da T */
+  const textTl = chapters.map((ch) => {
+    const name = $('.chapter__name', ch);
+    const chars = splitText(name, 'chars');
+    const copy = $('.chapter__copy', ch);
+    const pin = $('.chapter__pin', ch);
+    const rest = [$('.chapter__type', ch), $('.chapter__lede', ch), ...$$('.specs li', ch), $('.btn', ch)];
+    const tl = gsap.timeline({ paused: true });
+    tl.fromTo(copy, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 0)
+      .fromTo(pin, { '--scrim': 0 }, { '--scrim': 1, duration: 0.12 }, 0)
+      .fromTo($('.shot', ch), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.1 }, 0.01)
+      .fromTo(chars, { yPercent: 115, rotate: 8 }, { yPercent: 0, rotate: 0, stagger: 0.01, duration: 0.14, ease: 'power3.out' }, 0.02)
+      .fromTo(rest, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, stagger: 0.025, duration: 0.12, ease: 'power2.out' }, 0.08)
+      .to(copy, { autoAlpha: 0, y: -46, duration: 0.11, ease: 'power2.in' }, 0.89);
+    return { tl, last: -1 };
+  });
+
+  // testi della line-up: entrano quando il carosello si è composto
+  const lineupTl = gsap.timeline({ paused: true })
+    .fromTo('.lineup__head > *', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.1, duration: 0.5, ease: 'power3.out' }, 0)
+    .fromTo('.lineup__bar > *', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.5, ease: 'power3.out' }, 0.2);
+  let lineupLast = -1;
+
+  // wordmark della hero
+  const word = $('.hero__word span');
+  const wordChars = splitText(word, 'chars');
+  const heroUi = $('.hero__ui');
+  const wordEl = $('.hero__word');
+  const glows = $$('.backdrop__glow');
+  const glowW = glows.map(() => -1);
+
+  /* -------------------------------------------- qualità adattiva */
+  const Q = { levels: isMobile ? [1.25, 1, 0.8, 0.65] : [1.5, 1.25, 1, 0.8, 0.65], dust: [1, 0.8, 0.6, 0.45, 0.35], level: 0, acc: 0, n: 0, good: 0 };
+  const applyQuality = () => {
+    const pr = Math.min(window.devicePixelRatio || 1, Q.levels[Q.level]);
+    renderer.setPixelRatio(pr);
+    renderer.setSize(innerWidth, innerHeight, false);
+    world.setQuality(pr, Q.dust[Q.level]);
+  };
+  applyQuality();
+  function adapt(dt, rendering) {
+    if (!rendering || state.introP < 1) return;
+    Q.acc += dt; Q.n++;
+    if (Q.acc < 1.5) return;
+    const ms = (Q.acc / Q.n) * 1000;
+    Q.acc = 0; Q.n = 0;
+    if (ms > 24 && Q.level < Q.levels.length - 1) { Q.level++; Q.good = 0; applyQuality(); }
+    else if (ms < 15) { if (++Q.good > 3 && Q.level > 0) { Q.level--; Q.good = 0; applyQuality(); } }
+    else Q.good = 0;
+  }
+  stage.onResize(() => applyQuality());
+
+  /* -------------------------------------------- render loop */
+  const heroQ = new THREE.Quaternion(), carQ = new THREE.Quaternion(), tumbleQ = new THREE.Quaternion();
+  const euler = new THREE.Euler();
+  const showPos = new V3(), carPos = new V3();
+  const IDQ = new THREE.Quaternion();
+  const accent = new THREE.Color(), cTmp = new THREE.Color();
+  const accents = MODELS.map((m) => new THREE.Color(m.accent));
+  let lastCanvasHidden = null;
+
+  function carouselSlot(i, cur, out, q) {
+    const n = 5, R = isTall() ? 1.3 : 1.8;
+    let d = i - cur;
+    d = ((((d % n) + n) % n) + n / 2) % n - n / 2;
+    const th = d * (TAU / n);
+    out.set(Math.sin(th) * R, 0, Math.cos(th) * R - R).add(LINEUP_CENTER);
+    q.setFromAxisAngle(Y_AXIS, th);
+    return Math.abs(d);
+  }
+
+  stage.onFrame((t, dt) => {
+    // scroll smorzato → T
+    state.sY += (scrollY - state.sY) * damp(dt, 14);
+    if (Math.abs(scrollY - state.sY) < 0.5) state.sY = scrollY;
+    const y = state.sY;
+    const T = (state.T = TfromY(y));
+    const vh = innerHeight;
+    const mixRaw = clamp((y - (M.lTop - vh * 0.85)) / (vh * 0.85 + M.lLen * 0.3));
+    state.mixL = reducedMotion ? (mixRaw > 0.4 ? 1 : 0) : mixRaw;
+    const mixE = cubicInOut(state.mixL);
+
+    // orbita della hero (inerzia) e ritorno quando si scorre
+    const o = state.orbit;
+    if (!drag.active || drag.mode !== 'hero') {
+      o.yaw += o.yawV * dt; o.pitch = clamp(o.pitch + o.pitchV * dt, -0.4, 0.5);
+      o.yawV *= Math.exp(-dt * 2.6); o.pitchV *= Math.exp(-dt * 2.6);
+      if (T > 0.02) {
+        o.yaw = Math.atan2(Math.sin(o.yaw), Math.cos(o.yaw));
+        o.yaw *= 1 - damp(dt, 3 * clamp(T * 4)); o.pitch *= 1 - damp(dt, 3 * clamp(T * 4));
+      }
+    }
+
+    // pod: posizione di riposo (costellazione → showroom allargato → carosello)
+    const cfg = heroCfg();
+    const spread = reducedMotion ? (T < 0.5 ? 1 : 2.3) : 1 + 1.3 * smooth(clamp(T));
+    const focusK = T >= 0.6 && T <= 10.4 ? clamp(Math.round((T - 1.5) / 2), 0, 4) : -1;
+    const selected = state.selected;
+    pods.forEach((p, i) => {
+      const L = cfg.L[i];
+      showPos.set(L.p[0] * spread, L.p[1] * (1 + (spread - 1) * 0.55), L.p[2] * spread);
+      heroQ.setFromEuler(euler.set(L.rx, L.h, L.rz, 'YXZ'));
+      const back = carouselSlot(i, state.carousel.cur, carPos, carQ);
+      p.base.lerpVectors(showPos, carPos, mixE);
+      p.restQuat.slerpQuaternions(heroQ, carQ, mixE);
+      p.carouselBack = back;
+      // ingresso dalla profondità
+      const ik = p.introK;
+      if (ik < 1) {
+        const e = 1 - Math.pow(1 - ik, 3);
+        p.pod.position.lerpVectors(p.introFrom, p.base, e);
+        tumbleQ.setFromEuler(euler.set((1 - e) * 2.4 * p.dir, (1 - e) * 3.1, (1 - e) * 1.2));
+        p.pod.quaternion.copy(p.restQuat).multiply(tumbleQ);
+      } else {
+        p.pod.position.copy(p.base);
+        p.pod.quaternion.copy(p.restQuat);
+      }
+      // in ispezione le altre scarpe si allontanano piano dalla scarpa scelta
+      if (insp.i >= 0 && insp.i !== i && insp.mix > 0) {
+        tv.subVectors(p.base, pods[insp.i].base);
+        const len = tv.length() || 1;
+        p.pod.position.addScaledVector(tv, (insp.mix * 2.4) / len);
+      }
+      // fluttuazione
+      const inspected = insp.i === i ? insp.mix : 0;
+      const floatAmt = reducedMotion ? 0 : (1 - inspected) * (focusK === i ? 0.45 : 1);
+      p.pod.position.y += Math.sin(t * 0.8 + p.bobPhase) * 0.05 * floatAmt;
+      const swayX = Math.sin(t * 0.5 + p.bobPhase) * 0.06 * floatAmt;
+      const swayZ = Math.cos(t * 0.43 + p.bobPhase) * 0.05 * floatAmt;
+
+      // rotazione idle: gira nella hero, si assesta in capitolo, la selezionata gira nella line-up
+      let want = 0;
+      if (!reducedMotion) {
+        if (state.mixL > 0.5) want = i === selected ? 1.5 : 0;
+        else if (T < 0.6) want = 1;
+        else want = focusK === i ? 0 : 0.6;
+        if (insp.i === i) want = 0;
+      }
+      if (p.spinV) { p.spin += p.spinV * dt; p.spinV *= Math.exp(-dt * 2.2); if (Math.abs(p.spinV) < 0.01) p.spinV = 0; }
+      if (want > 0) p.spin += dt * 0.24 * want * p.dir;
+      else if (!p.spinV) p.spin += (Math.round(p.spin / TAU) * TAU - p.spin) * damp(dt, 2.2);
+      p.spinner.rotation.set(swayX, p.spin, swayZ);
+
+      // hover: si solleva e si illumina
+      const hv = state.hover === i && !insp.active ? 1 : 0;
+      p.hover += (hv - p.hover) * damp(dt, 9);
+      p.spinner.position.y = p.hover * 0.12;
+      p.rim.glow.value = p.hover * 0.55 + inspected * 0.15;
+      p.rim.strength.value = 0.28 + (focusK === i ? 0.3 : 0) + (state.mixL > 0.5 && i === selected ? 0.3 : 0);
+      p.pad.scale.setScalar(1 - p.hover * 0.22);
+      p.pad.material.opacity = 0.9 - p.hover * 0.35;
+
+      // rotazione dell'utente: torna a zero quando non serve più
+      const holding = (insp.active && !insp.closing && insp.i === i) || (state.mixL > 0.5 && i === selected && (state.spinDrag || p.spinV));
+      if (!holding) p.userQuat.slerp(IDQ, damp(dt, 3));
+      p.pivot.quaternion.copy(p.userQuat);
+    });
+
+    // inerzia della rotazione in ispezione
+    if (insp.active && insp.i >= 0 && !(drag.active && drag.mode === 'inspect')) {
+      if (Math.abs(insp.yawV) + Math.abs(insp.pitchV) > 0.001) {
+        camera.updateMatrixWorld();
+        rotateUser(pods[insp.i], insp.yawV * dt, insp.pitchV * dt);
+      }
+      insp.yawV *= Math.exp(-dt * 2.4); insp.pitchV *= Math.exp(-dt * 2.4);
+    }
+    insp.dist += (insp.distT - insp.dist) * damp(dt, 8);
+
+    // camera
+    poseAt(T, POSE);
+    if (insp.mix > 0 && insp.i >= 0) lerpPose(POSE, copyPose(PC, POSE), inspectPose(PI), cubicInOut(insp.mix));
+    camera.position.copy(POSE.pos);
+    // parallax del puntatore (non nella hero, che ha già l'orbita)
+    if (!reducedMotion && T > 0.3) {
+      const dist = POSE.pos.distanceTo(POSE.target);
+      tv.subVectors(POSE.target, POSE.pos).normalize();
+      tv2.crossVectors(tv, POSE.up).normalize();
+      tv3.crossVectors(tv2, tv).normalize();
+      const amp = dist * 0.035 * (1 - insp.mix);
+      camera.position.addScaledVector(tv2, stage.pointer.sx * amp).addScaledVector(tv3, stage.pointer.sy * amp * 0.6);
+    }
+    camera.up.copy(POSE.up);
+    camera.lookAt(POSE.target);
+    if (POSE.roll) camera.rotateZ(POSE.roll);
+    camera.fov = POSE.fov;
+    camera.near = POSE.near;
+    const w = innerWidth, h = innerHeight;
+    camera.setViewOffset(w, h, -POSE.sx * w, POSE.sy * h, w, h);
+    camera.updateMatrixWorld();
+
+    // accento: luce, scie, fondale
+    const glowTarget = [0, 0, 0, 0, 0];
+    if (state.mixL > 0.5) glowTarget[selected] = 1;
+    else if (T < 0.6) glowTarget[0] = 1;
+    else {
+      const f = clamp((T - 1.5) / 2, 0, 4);
+      glowTarget.forEach((_, j) => { glowTarget[j] = Math.max(0, 1 - Math.abs(f - j)); });
+    }
+    if (insp.active) { glowTarget.fill(0); glowTarget[insp.i] = 1; }
+    accent.setRGB(0, 0, 0);
+    glowTarget.forEach((g, j) => { if (g > 0) accent.add(cTmp.copy(accents[j]).multiplyScalar(g)); });
+    world.setAccent(accent, 0.16);
+    glows.forEach((el, j) => {
+      const v = Math.round(glowTarget[j] * 100) / 100;
+      if (v !== glowW[j]) { glowW[j] = v; el.style.opacity = v; }
+    });
+
+    // pulviscolo: tempo, puntatore, morph nell'anello orbitale della line-up
+    const du = world.dust.material.uniforms;
+    du.uTime.value = t;
+    du.uMorph.value = reducedMotion ? 0 : smooth(state.mixL);
+    du.uRingCenter.value.copy(LINEUP_CENTER).add(tv.set(0, 0, -(isTall() ? 1.3 : 1.8)));
+    world.setPointer(stage.pointer.sx, stage.pointer.sy, POSE.pos.distanceTo(POSE.target));
+    world.updateStreaks(dt);
+
+    // testi: wordmark e UI della hero, capitoli
+    const heroOut = clamp(T / 0.45);
+    wordEl.style.opacity = state.introP < 1 ? '' : String(1 - smooth(heroOut));
+    if (!reducedMotion) {
+      textTl.forEach((c, k) => {
+        const q = T - (2 * k + 1);
+        const pr = clamp(q * 0.95 + 0.05);
+        if (Math.abs(pr - c.last) > 0.0005) { c.last = pr; c.tl.progress(pr); }
+      });
+    }
+    const lp = reducedMotion ? (state.mixL > 0.5 ? 1 : 0) : clamp((state.mixL - 0.55) / 0.4);
+    if (Math.abs(lp - lineupLast) > 0.0005) { lineupLast = lp; lineupTl.progress(lp); }
+
+    // il canvas si spegne quando il video copre tutto lo schermo, o quando non serve
+    const hidden = y > M.vTop + 2 && y < M.vEnd - 2;
+    if (hidden !== lastCanvasHidden) { lastCanvasHidden = hidden; canvas.style.visibility = hidden ? 'hidden' : ''; }
+
+    updateHover();
+    adapt(dt, !hidden);
+  });
+
+  /* -------------------------------------------- reveal: loader → intro */
+  if (reducedMotion) {
+    textTl.forEach((c) => c.tl.progress(0.5));
+  }
+  renderer.compile(world.scene, camera);
+  const loader = $('.loader');
+  const reveal = () => {
+    gsap.to(loader, { clipPath: 'inset(0 0 100% 0)', duration: reducedMotion ? 0 : 1.1, ease: 'expo.inOut', onComplete: () => loader.remove() });
+    if (reducedMotion) {
+      unlockScroll();
+      ScrollTrigger.refresh();
+      return;
+    }
+    gsap.fromTo(wordChars, { yPercent: 105 }, { yPercent: 0, duration: 1.4, stagger: 0.06, ease: 'expo.out', delay: 0.75 });
+    gsap.fromTo(heroUi.children, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1, ease: 'power3.out', delay: 1.9 });
+    gsap.to(state, { introP: 1, duration: 3.4, ease: 'power3.out', delay: 0.15 });
+    pods.forEach((p, i) => gsap.to(p, { introK: 1, duration: 2.6, ease: 'power2.out', delay: 0.15 + i * 0.13 }));
+    gsap.delayedCall(2.4, () => { unlockScroll(); ScrollTrigger.refresh(); });
+  };
+  gsap.set(loader, { clipPath: 'inset(0 0 0% 0)' });
+  if (!reducedMotion) gsap.set(heroUi.children, { autoAlpha: 0 });
+  // un fotogramma per caricare le texture sulla GPU prima di mostrare la scena
+  requestAnimationFrame(() => requestAnimationFrame(reveal));
+  ScrollTrigger.refresh();
+}
+
+/* ------------------------------------------------------------------ avvio */
+setupDialog();
+setupMagnets();
+setupVideo();
+if (webglAvailable()) start();
+else fallbackMode();
