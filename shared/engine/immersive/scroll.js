@@ -9,7 +9,7 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (t) => { t = clamp01(t); return t * t * (3 - 2 * t); };
 export const smoother = (t) => { t = clamp01(t); return t * t * t * (t * (t * 6 - 15) + 10); };
 /** Progresso locale 0..1 di p nell'intervallo [a, b], con easing opzionale. */
-export const seg = (p, a, b, ease = smooth) => ease((p - a) / (b - a));
+export const seg = (p, a, b, ease = smooth) => ease(clamp01((p - a) / (b - a)));
 /** Inviluppo: sale tra a e b, resta a 1, scende tra c e d. */
 export const env = (p, a, b, c, d) => seg(p, a, b) * (1 - seg(p, c, d));
 
@@ -123,31 +123,44 @@ export function createTimeline({
   return state;
 }
 
-/** Spezza un titolo in caratteri con indice CSS (--i) per reveal cinetici a soglia. */
+/** Spezza un titolo in caratteri o parole con indice CSS (--i) per reveal cinetici a soglia.
+ *  Gli elementi inline (em, strong, span) restano: ogni parola viene avvolta nello stesso tag. */
 export function kineticSplit(root = document) {
   root.querySelectorAll('[data-kinetic]').forEach((el) => {
     const mode = el.dataset.kinetic || 'chars';
     const text = el.textContent.trim().replace(/\s+/g, ' ');
+    const parts = [];
+    el.childNodes.forEach((n) => {
+      if (n.nodeType === 3) parts.push({ text: n.textContent, tag: null });
+      else if (n.nodeType === 1) parts.push({ text: n.textContent, tag: n.tagName.toLowerCase(), cls: n.className });
+    });
     el.setAttribute('aria-label', text);
     el.textContent = '';
-    let i = 0;
-    text.split(' ').forEach((word, wi, arr) => {
-      const w = document.createElement('span');
-      w.className = 'k-w';
-      w.setAttribute('aria-hidden', 'true');
-      if (mode === 'words') {
-        const c = document.createElement('span');
-        c.className = 'k-c'; c.textContent = word; c.style.setProperty('--i', i++);
-        w.appendChild(c);
-      } else {
-        [...word].forEach((ch) => {
+    let i = 0, first = true;
+    parts.forEach((part) => {
+      const words = part.text.split(/(\s+)/);
+      words.forEach((word) => {
+        if (!word) return;
+        if (/^\s+$/.test(word)) { if (!first) el.appendChild(document.createTextNode(' ')); return; }
+        first = false;
+        const w = document.createElement('span');
+        w.className = 'k-w';
+        w.setAttribute('aria-hidden', 'true');
+        const host = part.tag ? Object.assign(document.createElement(part.tag), { className: part.cls || '' }) : w;
+        if (part.tag) w.appendChild(host);
+        if (mode === 'words') {
           const c = document.createElement('span');
-          c.className = 'k-c'; c.textContent = ch; c.style.setProperty('--i', i++);
-          w.appendChild(c);
-        });
-      }
-      el.appendChild(w);
-      if (wi < arr.length - 1) el.appendChild(document.createTextNode(' '));
+          c.className = 'k-c'; c.textContent = word; c.style.setProperty('--i', i++);
+          host.appendChild(c);
+        } else {
+          [...word].forEach((ch) => {
+            const c = document.createElement('span');
+            c.className = 'k-c'; c.textContent = ch; c.style.setProperty('--i', i++);
+            host.appendChild(c);
+          });
+        }
+        el.appendChild(w);
+      });
     });
     el.style.setProperty('--n', i);
   });

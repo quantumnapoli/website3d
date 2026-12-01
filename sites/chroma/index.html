@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CHROMA — Color changes everything</title>
+  <meta name="description" content="CHROMA, vernici e finiture per interni: un universo architettonico in cui il colore cambia la percezione dello spazio. Esperienza 3D in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f4eee4">
+  <meta property="og:title" content="CHROMA — Color changes everything">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24'><circle r='10' fill='none' stroke='%23c8553d' stroke-width='4' stroke-dasharray='10.5 0'/><path d='M0-10A10 10 0 0 1 8.7 5' fill='none' stroke='%231f3fa8' stroke-width='4'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <svg class="wheel wheel--big" viewBox="-12 -12 24 24"><g class="wheel__arcs"></g></svg>
+      <span class="loader__pct"><span data-loader-pct>00</span></span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+
+  <header class="hud">
+    <a class="logo" href="#white" aria-label="CHROMA, torna all'inizio">
+      <svg class="wheel" viewBox="-12 -12 24 24" aria-hidden="true"><g class="wheel__arcs"></g></svg>
+      <span>CHROMA</span>
+    </a>
+    <button class="demo" type="button" data-demo data-play="Demo play" data-stop="Ferma" aria-pressed="false">
+      <span class="demo__dot" aria-hidden="true"></span><span data-demo-label>Demo play</span>
+    </button>
+  </header>
+  <p class="room" aria-live="polite"><span data-beat-index>01 / 10</span> <span data-beat-label>The white world</span></p>
+  <div class="spectrum" aria-hidden="true"><div class="spectrum__track"></div><i data-spectrum></i></div>
+
+  <main class="track" data-track>
+    <section id="white" data-beat="The white world" data-len="70">
+      <div class="copy" data-copy data-in="0" data-out="0.85">
+        <p class="kicker">Sala 01 — Bianco</p>
+        <h1 class="sr-only">Everything starts with color.</h1>
+        <p class="lede">Archi, scale, colonne. Uno spazio che aspetta il suo colore.</p>
+        <p class="hint">Scorri per dipingere</p>
+      </div>
+    </section>
+
+    <section id="touch" data-beat="The first touch" data-len="80">
+      <div class="copy" data-copy>
+        <p class="kicker">Sala 01 — Terracotta</p>
+        <h2 class="title" data-kinetic="words">Il colore <em>scorre</em> sullo spazio.</h2>
+        <p class="lede">Dal pavimento alle pareti, seguendo ogni spigolo.</p>
+      </div>
+    </section>
+
+    <section id="blue" data-beat="Blue dimension" data-len="90">
+      <div class="copy copy--light" data-copy data-in="0.18">
+        <p class="kicker">Sala 02 — Blu cobalto</p>
+        <h2 class="sr-only">Color is space.</h2>
+        <p class="lede">Lucido e opaco, lo stesso blu. La luce passa attraverso le lettere.</p>
+      </div>
+    </section>
+
+    <section id="lab" data-beat="Material lab" data-len="90">
+      <div class="copy" data-copy>
+        <p class="kicker">Sala 03 — Finiture</p>
+        <h2 class="title" data-kinetic="words">Un colore, <em>cinque</em> superfici.</h2>
+        <ol class="finishes" data-list="finish">
+          <li>Opaca</li><li>Satinata</li><li>Lucida</li><li>Materica</li><li>Effetto cemento</li>
+        </ol>
+        <p class="hint">Tocca un pannello per girarlo</p>
+      </div>
+    </section>
+
+    <section id="warm" data-beat="The warm room" data-len="80">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Sala 04 — Il soggiorno</p>
+        <h2 class="title" data-kinetic="words">La stanza <em>si scalda</em>.</h2>
+        <p class="lede">Pareti, arredi e luce si accordano sulla stessa palette.</p>
+      </div>
+    </section>
+
+    <section id="motion" data-beat="Color in motion" data-len="100">
+      <div class="copy" data-copy>
+        <p class="kicker">Sala 05 — Portali</p>
+        <h2 class="title" data-kinetic="words">Ogni soglia, <em>un altro</em> mondo.</h2>
+        <p class="lede"><span data-portal-name>Terracotta</span></p>
+      </div>
+    </section>
+
+    <section id="palette" data-beat="The palette" data-len="80">
+      <div class="copy" data-copy>
+        <p class="kicker">Sala 06 — Campioni</p>
+        <h2 class="title" data-kinetic="words">Scegli un <em>campione</em>.</h2>
+        <p class="lede">La sala prende il colore che tocchi.</p>
+        <div class="chips" data-ui role="group" aria-label="Campioni di colore della sala">
+          <button type="button" data-chip="terracotta" style="--c:#c8553d">Terracotta</button>
+          <button type="button" data-chip="cobalto" style="--c:#1f3fa8">Blu cobalto</button>
+          <button type="button" data-chip="senape" style="--c:#d9a21b">Giallo senape</button>
+          <button type="button" data-chip="salvia" style="--c:#9caf88">Verde salvia</button>
+          <button type="button" data-chip="corallo" style="--c:#f08a7e">Rosa corallo</button>
+          <button type="button" data-chip="bianco" style="--c:#f4eee4">Bianco caldo</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="play" data-beat="Architectural play" data-len="70">
+      <div class="copy copy--right" data-copy>
+        <p class="kicker">Sala 07 — Composizione</p>
+        <h2 class="title" data-kinetic="words">Lo stesso spazio, <em>tre</em> stanze.</h2>
+        <p class="lede">Le pareti scorrono sui binari. Il percorso non si ferma.</p>
+      </div>
+    </section>
+
+    <section id="yours" data-beat="Your color" data-len="80">
+      <div class="copy copy--panel" data-copy data-in="0.05" data-out="0.95">
+        <p class="kicker">Terrazza — Il tuo colore</p>
+        <h2 class="title" data-kinetic="words">Trasforma <em>tutto</em>.</h2>
+        <div class="panel" data-ui role="group" aria-label="Configuratore della terrazza">
+          <fieldset>
+            <legend>Palette</legend>
+            <div class="pal">
+              <button type="button" data-pal="terracotta" aria-pressed="false" style="--c:#c8553d;--d:#f4eee4"><span>Terracotta</span></button>
+              <button type="button" data-pal="cobalto" aria-pressed="false" style="--c:#1f3fa8;--d:#f08a7e"><span>Cobalto</span></button>
+              <button type="button" data-pal="senape" aria-pressed="false" style="--c:#d9a21b;--d:#1f3fa8"><span>Senape</span></button>
+              <button type="button" data-pal="salvia" aria-pressed="false" style="--c:#9caf88;--d:#c8553d"><span>Salvia</span></button>
+              <button type="button" data-pal="corallo" aria-pressed="false" style="--c:#f08a7e;--d:#16348f"><span>Corallo</span></button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Finitura</legend>
+            <div class="seg">
+              <button type="button" data-finish="opaca" aria-pressed="true">Opaca</button>
+              <button type="button" data-finish="satinata" aria-pressed="false">Satinata</button>
+              <button type="button" data-finish="lucida" aria-pressed="false">Lucida</button>
+            </div>
+          </fieldset>
+          <label class="light">
+            <span>Luce</span>
+            <input type="range" min="0" max="100" value="35" data-light aria-label="Ora della luce, dal mattino alla sera">
+            <output data-light-out>Mattino</output>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section id="final" data-beat="Final world" data-len="80">
+      <div class="copy copy--final" data-copy data-in="0.3" data-out="1.3">
+        <h2 class="final-title"><span>CHROMA.</span> <em>Color without limits.</em></h2>
+        <button type="button" class="btn" data-replay>Rivedi in 30 secondi</button>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">CHROMA è un'esperienza 3D in tempo reale: attiva JavaScript per vederla.</p></noscript>
+  <footer class="concept-note">CHROMA è un brand di fantasia: concept dimostrativo di un'esperienza 3D in tempo reale. Nessun prodotto reale è rappresentato.</footer>
+</body>
+</html>
