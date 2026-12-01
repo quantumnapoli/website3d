@@ -417,11 +417,13 @@ Da `docs/PROMPT-BASE.md`, dove applicabile:
 
 ## Stato e note
 
-- **Stato**: completa in locale, **non pubblicata**. Non è stato creato alcun progetto Netlify.
-- **URL**: nessuno.
+- **Stato**: online su Netlify (progetto `wildhop-3d-concept`, siteId `e5a974b6-6289-47f3-a053-c607bea9efe7`).
+  Netlify riceve i sorgenti ed esegue `npm run build` (vedi `netlify.toml`, pubblica `out/`).
+- **URL**: https://wildhop-3d-concept.netlify.app
 - **Verifiche eseguite** (Chromium headless con GPU software, build in `out/`):
   screenshot di tutte le scene a 1440×900 e 390×844; scroll reale in avanti, fermo a metà e all'indietro fino a zero
   su entrambi i formati; puntatore e hover della CTA; fallback senza WebGL; nessun errore in console, nessun 404.
+  Dopo il deploy lo stesso test di scroll (avanti e indietro, desktop e mobile) è stato ripetuto sull'URL pubblico: nessun errore.
 - **Non verificato**: frame rate su GPU reale e resa su dispositivi fisici. L'ambiente di lavoro ha solo una GPU
   software, quindi i 60 FPS sono un obiettivo di progetto (geometrie istanziate, traiettorie negli shader, DPR adattivo),
   non una misura.

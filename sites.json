@@ -233,7 +233,7 @@
       "name": "WILD HOP",
       "sector": "beverage",
       "official": null,
-      "status": "local",
+      "status": "live",
       "stack": "next",
       "category": "Birrificio artigianale immaginario · demo hero 3D",
       "concept": "Break the ordinary — goccia, vortice, lattina, esplosione liquida, rinascita",
@@ -241,7 +241,10 @@
         "bg": "#101010",
         "fg": "#F5F5F0",
         "accent": "#FFD600"
-      }
+      },
+      "netlify": "wildhop-3d-concept",
+      "siteId": "e5a974b6-6289-47f3-a053-c607bea9efe7",
+      "url": "https://wildhop-3d-concept.netlify.app"
     }
   ]
 }
