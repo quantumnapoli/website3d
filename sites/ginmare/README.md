@@ -119,7 +119,7 @@ Richiesta successiva del committente (02/12/2026), testuale:
 ## Stato e note
 
 - Stato: pubblicato il 02/12/2026 (Netlify, progetto `ginmare-3d-concept`, siteId `cbe7ac69-d881-4877-8e67-8ddce5e6b299`,
-  deploy `6b0fa614207eee2219c00d0b`, stato `ready`).
+  deploy iniziale `6b0fa614207eee2219c00d0b`; revisione con materiale ufficiale: deploy `6b0faddffaaaee8795111946`, stato `ready`).
 - URL: https://ginmare-3d-concept.netlify.app
 - Test remoto (`test-sites.mjs --remote`) non eseguito: il proxy di questo ambiente blocca il dominio netlify.app del sito
   (richiesta di aggiunta rifiutata). Il deploy contiene gli stessi file testati in locale.
