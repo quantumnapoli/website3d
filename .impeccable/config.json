@@ -11,6 +11,33 @@
         ],
         "createdAt": "2026-11-29T19:51:33.883Z",
         "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "sites/ginmare/index.html"
+        ],
+        "createdAt": "2026-12-02T05:35:15.875Z",
+        "reason": "immagini a opacity 0 solo allo stato iniziale: orbita e bottiglia sono animate da JS allo scroll (verificato negli screenshot)"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/ginmare/index.html"
+        ],
+        "createdAt": "2026-12-02T05:35:15.878Z",
+        "reason": "titoli in clamp() fino a 132px: la gerarchia reale è verificata negli screenshot"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/ginmare/index.html"
+        ],
+        "createdAt": "2026-12-02T05:35:15.881Z",
+        "reason": "sezione Capri a tutto schermo: titolo gigante e video a filo sono voluti"
       }
     ]
   }
