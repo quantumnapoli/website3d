@@ -26,6 +26,8 @@ body { background: var(--abyss); color: var(--lime); font: 400 16px/1.6 var(--sa
 main { z-index: auto; }
 #gl { z-index: 2; }
 .ambient { position: fixed; inset: 0; z-index: 0; background: var(--abyss); pointer-events: none; }
+.cursor { opacity: 0; }
+.has-pointer .cursor { opacity: 1; }
 .burst { position: fixed; inset: 0; z-index: 4; background: var(--lemon); clip-path: circle(0% at 50% 52%); pointer-events: none; visibility: hidden; }
 
 ::selection { background: var(--gold); color: var(--ink); }

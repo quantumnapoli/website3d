@@ -10,6 +10,8 @@ import {
 
 smoothScroll();
 customCursor();
+// il cursore personalizzato compare solo dopo il primo movimento (altrimenti resta fermo in alto a sinistra)
+window.addEventListener('pointermove', () => document.documentElement.classList.add('has-pointer'), { once: true });
 autoReveal();
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -213,7 +215,10 @@ gsap.ticker.add(() => {
 const capriTl = gsap.timeline({ scrollTrigger: { trigger: '.capri', start: 'top top', end: 'bottom bottom', scrub: true } });
 capriTl
   .to('.capri__title', { scale: 1.25, opacity: 0, ease: 'power1.in', duration: 0.34 }, 0.04)
-  .to('.capri__frame', { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 0.42 }, 0.06)
+  // valori di partenza espliciti: il browser serializza inset() in forma abbreviata ("30% 32% round 220px")
+  // e GSAP abbinerebbe i numeri sbagliati, aprendo la cornice storta e senza angoli
+  .fromTo('.capri__frame', { clipPath: isMobile ? 'inset(32% 18% 32% 18% round 120px)' : 'inset(30% 32% 30% 32% round 220px)' },
+    { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'power2.inOut', duration: 0.42 }, 0.06)
   .to('.capri__frame .bg-video, .capri__frame .fallback-img', { scale: 1, ease: 'power1.out', duration: 0.5 }, 0.06)
   // il testo arriva quando nel video compaiono limoni e bergamotti (ultimo terzo della ripresa)
   .to('.capri__shade', { opacity: 1, duration: 0.1 }, 0.6)
