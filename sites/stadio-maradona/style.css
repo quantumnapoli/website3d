@@ -121,3 +121,14 @@ body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--displ
   .gesture { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .scroll-hint::after { animation: none; } }
+
+/* fumetto con il nome che segue il giocatore 3D */
+.bubble { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .25s;
+  padding: 10px 16px 11px; border-radius: 16px; background: #fff; color: #070b14; white-space: nowrap;
+  font: 800 17px/1.1 Archivo, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.35); margin-top: -14px; }
+.bubble.is-on { opacity: 1; }
+.bubble b { color: #1b5fae; margin-right: 4px; }
+.bubble span { display: block; margin-top: 3px; font: 500 12px/1.2 "JetBrains Mono", monospace; color: #44505e; text-transform: uppercase; letter-spacing: .06em; }
+.bubble::after { content: ""; position: absolute; left: calc(50% + var(--ax, 0px)); bottom: -9px; width: 18px; height: 18px; background: #fff;
+  transform: translateX(-50%) rotate(45deg); border-radius: 0 0 4px 0; }
+body:not(.is-seated) .bubble { display: none; }

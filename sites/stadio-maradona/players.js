@@ -75,6 +75,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
   const step = 1.85;
   const x0 = -((list.length - 1) * step) / 2;
   const loads = [];
+  const cards = [];
 
   list.forEach((p, i) => {
     const card = new THREE.Group();
@@ -94,6 +95,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
     card.position.set(x0 + i * step + (ORDER[p.ruolo] - 1.5) * 1.1, 0, 0);
     card.userData = { player: p, i };
     group.add(card);
+    cards.push(card);
     hits.push(m1, m2);
     loads.push(new Promise((res) => {
       const img = new Image();
@@ -107,7 +109,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
   const state = { appear: 0 };
   const tmp = new THREE.Vector3();
   function update(t, camera) {
-    group.children.forEach((card, i) => {
+    cards.forEach((card, i) => {
       // comparsa a onda dal centro, come carte che si alzano dal prato
       const k = THREE.MathUtils.clamp(state.appear * 2.2 - Math.abs(i - list.length / 2) / list.length, 0, 1);
       const e = 1 - (1 - k) ** 3;

@@ -7,6 +7,7 @@ import { STADIUM, FACTS } from './data.js';
 import { makeCurve, buildSeatModel, standGeometry, ribbon, seatGeometry, tierProfile } from './stadium.js';
 import { createControls } from './controls.js';
 import { createSquad, ROLE } from './players.js';
+import { createHeroes } from './heroes.js';
 
 const S = STADIUM;
 const $ = (s) => document.querySelector(s);
@@ -153,7 +154,8 @@ function build(roster) {
   bowl.add(seats.mesh);
 
   /* ---------- maxischermi e "dirigibile" ---------- */
-  add1990.add(screensAndGantry(curve, model));
+  const screens = screensAndGantry(curve, model);
+  add1990.add(screens);
 
   /* ---------- marcatore del posto selezionato ---------- */
   const marker = new THREE.Group();
@@ -168,6 +170,34 @@ function build(roster) {
   /* ---------- rosa: figurine schierate a metà campo ---------- */
   const squad = createSquad(roster ? roster.giocatori : [], { anisotropy: Math.min(8, maxAniso) });
   scene.add(squad.group);
+  // due giocatori in 3D a mezzo busto davanti alla fila (prova di mesh generate da foto)
+  const byslug = Object.fromEntries((roster ? roster.giocatori : []).map((p) => [p.slug, p]));
+  const heroes = createHeroes([
+    { src: 'media/3d/kevin-de-bruyne.glb', player: byslug['kevin-de-bruyne'], x: -2.4, z: 6 },
+    { src: 'media/3d/scott-francis-mctominay.glb', player: byslug['scott-francis-mctominay'], x: 2.4, z: 6, bubble: true },
+  ].filter((e) => e.player));
+  squad.group.add(heroes.group);
+  const bubble = document.querySelector('#bubble');
+  const bubbleHero = heroes.items.find((it) => it.bubble);
+  if (bubble && bubbleHero) {
+    const p = bubbleHero.player;
+    bubble.innerHTML = `<b>${p.numero}</b> ${[p.nome, p.cognome].filter(Boolean).join(' ')}<span>${ROLE[p.ruolo]}</span>`;
+  }
+  const proj = new THREE.Vector3();
+  function placeBubble() {
+    if (!bubble || !bubbleHero || !bubbleHero.loaded) return;
+    proj.copy(bubbleHero.head).project(camera);
+    const dist = camera.position.distanceTo(bubbleHero.head);
+    const on = squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
+    bubble.classList.toggle('is-on', on);
+    if (!on) return;
+    const half = bubble.offsetWidth / 2 + 10;
+    const px = (proj.x * 0.5 + 0.5) * window.innerWidth;
+    const x = THREE.MathUtils.clamp(px, half, window.innerWidth - half);
+    bubble.style.setProperty('--ax', `${THREE.MathUtils.clamp(px - x, -half + 24, half - 24).toFixed(1)}px`);
+    const y = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+    bubble.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+  }
 
   /* ---------- etichette dei settori (vista d'insieme) ---------- */
   const labels = sectorLabels(curve, model);
@@ -301,7 +331,7 @@ function build(roster) {
     if (!squad.group.visible) return null;
     ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const h = ray.intersectObjects(squad.hits, false)[0];
+    const h = ray.intersectObjects([...squad.hits, ...heroes.hits()], false)[0];
     return h ? h.object.userData.player : null;
   }
   const playerLabel = (p) => `${p.numero} · ${[p.nome, p.cognome].filter(Boolean).join(' ')} · ${ROLE[p.ruolo]}`;
@@ -316,7 +346,7 @@ function build(roster) {
   function onTap(x, y, dbl) {
     if (mode === 'flying') return;
     const pl = pickPlayer(x, y);
-    if (pl) { showTip(playerLabel(pl), x, y, 2600); return; }
+    if (pl) { showTip(playerLabel(pl), x, y, 2600); screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]); return; }
     const h = pickAt(x, y);
     if (!h) return;
     const i = nearestSeat(h.object.userData.block, h.point);
@@ -523,6 +553,9 @@ function build(roster) {
   /* ---------- frame ---------- */
   stage.onFrame((t, dt) => {
     squad.update(t, camera);
+    heroes.group.visible = squad.state.appear > 0.45;
+    heroes.update(t, camera);
+    placeBubble();
     if (mode === 'intro') {
       const sp = Math.sin(cam.phi);
       camera.position.set(cam.radius * sp * Math.cos(cam.theta), cam.radius * Math.cos(cam.phi) + cam.ty, cam.radius * sp * Math.sin(cam.theta));
@@ -869,28 +902,46 @@ function screensAndGantry(curve, model) {
   const sup = S.tiers.sup;
   const dTop = sup.d0 + sup.rows * sup.tread;
   const yTop = sup.y0 + sup.rows * sup.rise;
-  // due maxischermi nella parte alta degli spalti (2019) [V]; posizione negli angoli [S]
-  const scr = document.createElement('canvas'); scr.width = 512; scr.height = 256;
+  // due maxischermi nella parte alta degli spalti (2019) [V]; posizione negli angoli [S].
+  // Stanno davanti al fronte del terzo anello, così non vengono coperti dal telone; contenuto disegnato su canvas.
+  const scr = document.createElement('canvas'); scr.width = 1024; scr.height = 448;
   const g = scr.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 512, 256); gr.addColorStop(0, '#0d3b66'); gr.addColorStop(1, '#2aa4dc');
-  g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
-  for (let i = 0; i < 512; i += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(i, 0, 1, 256); }
-  const tex = new THREE.CanvasTexture(scr); tex.colorSpace = THREE.SRGBColorSpace;
-  const face = new THREE.MeshBasicMaterial({ map: tex });
-  const frame = new THREE.MeshStandardMaterial({ color: '#1b1f24', roughness: 0.6 });
+  const tex = new THREE.CanvasTexture(scr); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  function paint(title = 'Napoli', sub = 'Stadio Diego Armando Maradona') {
+    const gr = g.createLinearGradient(0, 0, 0, 448); gr.addColorStop(0, '#0b2a4a'); gr.addColorStop(1, '#061527');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 448);
+    g.fillStyle = '#37b6ea'; g.fillRect(0, 0, 1024, 18); g.fillRect(0, 430, 1024, 18);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
+    let size = 170; const t = title.toUpperCase();
+    do { g.font = `900 ${size}px Archivo, sans-serif`; size -= 4; } while (g.measureText(t).width > 940 && size > 40);
+    g.fillText(t, 512, 185);
+    g.fillStyle = '#ffd23f'; g.font = '700 60px Archivo, sans-serif'; g.fillText(sub.toUpperCase(), 512, 330, 940);
+    // griglia di led
+    g.fillStyle = 'rgba(0,0,0,.22)';
+    for (let x = 0; x < 1024; x += 4) g.fillRect(x, 0, 1, 448);
+    for (let y = 0; y < 448; y += 4) g.fillRect(0, y, 1024, 1);
+    tex.needsUpdate = true;
+  }
+  paint();
+  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  const frame = new THREE.MeshStandardMaterial({ color: '#15191e', roughness: 0.6, metalness: 0.3 });
   const corners = [];
-  for (const b of model.blocks) if (b.tierId === 'sup' && (b.sector.id === 'ca' || b.sector.id === 'cb')) corners.push(b.sector.id === 'ca' ? b.u1 : b.u0 + 0.0);
+  for (const b of model.blocks) if (b.tierId === 'sup' && (b.sector.id === 'ca' || b.sector.id === 'cb')) corners.push(b.sector.id === 'ca' ? b.u1 : b.u0);
+  const T3 = S.tiers.terzo;
   for (const u of corners) {
-    const p = curve.at(u % 1, dTop - 1, new THREE.Vector3(), yTop + 4.5);
+    const w = 18, h = w * 448 / 1024;
+    const p = curve.at(u % 1, T3.d0 - 2.5, new THREE.Vector3(), T3.base - h / 2 - 0.3);
     const s = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(16.5, 7.3, 0.8), frame);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(15.8, 6.8), face); f.position.z = -0.41; f.rotation.y = Math.PI;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, h + 0.7, 0.8), frame);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), face); f.position.z = -0.42; f.rotation.y = Math.PI;
     s.add(box, f);
     s.position.copy(p);
-    s.lookAt(0, p.y - 10, 0);
+    s.lookAt(0, p.y - 6, 0);
     s.rotateY(Math.PI);
     grp.add(s);
   }
+  void dTop; void yTop;
+  grp.userData.paint = paint;
   // "dirigibile": postazione sopraelevata per telecronisti e regie sopra la tribuna [V]; misure [S]
   const R = S.roof;
   const gan = new THREE.Mesh(

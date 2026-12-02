@@ -107,6 +107,8 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 - **Pannello**: menu Settore → Anello → Fila → Posto e il pulsante "Siediti qui". Mostra distanza dal centro del campo, altezza degli occhi e angolo sul campo.
 - **Vista dal posto**: occhi a 1,18 m dalla pedata da seduti, 1,62 m in piedi. Trascina per guardarti intorno (±135°) e usa la rotella o il pizzico come un binocolo (fov 14–90°). In verticale il fov si allarga in automatico.
 - **Rosa in campo**: 27 figurine piatte (foto ufficiale, numero, cognome, ruolo) in piedi sulla linea di metà campo, ordinate per reparto, che ruotano verso la camera. Dati in `rosa.json` (fonte https://sscnapoli.it/stagione/rosa, rilevata il 02/12/2026). "In campo" porta la camera a bordo campo, "Rosa" mostra o nasconde le figurine; un tocco su una figurina mostra i dettagli.
+- **Giocatori in 3D (prova)**: De Bruyne a mezzo busto su piedistallo e McTominay con un fumetto HTML col nome che lo segue sullo schermo. Mesh generate con Higgsfield (Meshy 7 image-to-3D, 30.000 triangoli, PBR, 38 crediti a giocatore) dalla foto ufficiale; texture ridotte a 1024 px WebP e geometria quantizzata con gltf-transform (da ~11 MB a ~1,2 MB). Il retro è ricostruito dal modello: la foto mostra solo il davanti.
+- **Maxischermi**: davanti al fronte del terzo anello agli angoli delle curve, contenuto disegnato su canvas; quando tocchi un giocatore mostrano numero, cognome e ruolo.
 - **Toolbar**: Vista d'insieme, In campo, Rosa, In piedi/Seduto, Sera/Giorno. Esc torna alla vista d'insieme; le frecce ruotano lo sguardo; + e − regolano lo zoom.
 
 ## File
@@ -116,6 +118,7 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 | `data.js` | tutti i numeri dello stadio, con etichetta V/S |
 | `stadium.js` | pianta (superellisse ad arco costante, offset vero), archi dei settori dalle capienze, modello file/posti, geometrie dei gradoni |
 | `controls.js` | orbita e prima persona (mouse, touch, tastiera) |
+| `heroes.js`, `media/3d/`, `vendor/` | busti 3D in GLB, GLTFLoader di three r170 copiato nel sito |
 | `players.js` | figurine della rosa: carta disegnata su canvas con la foto, retro con il numero, comparsa e rotazione verso la camera |
 | `rosa.json`, `media/rosa/` | rosa ufficiale e foto scontornate |
 | `main.js` | scena, luci sera/notte/giorno, intro allo scroll, esploratore e pannello |
