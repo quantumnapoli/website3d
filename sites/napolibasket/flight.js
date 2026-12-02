@@ -37,11 +37,12 @@ export function initFlight() {
 
   // scrub: un seek alla volta, al massimo uno per frame, solo mentre la sezione è attiva
   const st = { t: 0 };
-  let active = false, dur = 0;
+  let dur = 0;
   const onMeta = () => { dur = video.duration || 0; ScrollTrigger.refresh(); };
   video.addEventListener('loadedmetadata', onMeta, { once: true });
   gsap.ticker.add(() => {
-    if (!active || !dur || video.seeking || video.readyState < 2) return;
+    dur = dur || video.duration || 0;
+    if (!tl.scrollTrigger || !tl.scrollTrigger.isActive || !dur || video.seeking || video.readyState < 2) return;
     const t = Math.min(dur - 0.05, st.t * dur);
     if (Math.abs(video.currentTime - t) > 1 / 40) { video.currentTime = t; stamp(t); }
   });
@@ -51,8 +52,6 @@ export function initFlight() {
     defaults: { ease: 'none' },
     scrollTrigger: {
       trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6,
-      onToggle: (self) => { active = self.isActive || (self.progress > 0 && self.progress < 1); },
-      onEnter: () => { active = true; }, onEnterBack: () => { active = true; },
       onUpdate: (self) => {
         // il colpo sonoro dell'atterraggio, una volta per passaggio
         if (self.progress > 0.86 && !landed) { landed = true; whoosh(1, 1.4); sfxOpen(); }
@@ -73,7 +72,9 @@ export function initFlight() {
     .fromTo(video, { scale: 1.08 }, { scale: 1, duration: 0.86 }, 0);
 
   // le tre scritte: entrano sfocate e storte, scivolano piano, escono verso l'alto
-  const beats = [[0.06, 0.26], [0.33, 0.55], [0.62, 0.8]];
+  // tempi allineati alla ripresa (0.86 dello scroll = 19.9 s): mare 0-6 s, tetti e arena 6-12 s
+  // (esce nel corridoio buio a ~12 s), spalti e discesa sul parquet 14-19 s
+  const beats = [[0.04, 0.25], [0.28, 0.51], [0.62, 0.8]];
   lines.forEach((l, i) => {
     const [a, b] = beats[i];
     const dir = i === 1 ? 1 : -1;
@@ -82,7 +83,7 @@ export function initFlight() {
       .to(l, { x: 40 * dir, duration: b - a - 0.09 }, a + 0.05)
       .to(l, { autoAlpha: 0, y: -60, filter: 'blur(10px)', duration: 0.04, ease: 'power2.in' }, b - 0.04);
   });
-  tl.to('.flight__kicker', { autoAlpha: 0, duration: 0.03 }, 0.8);
+  tl.to('.flight__kicker', { autoAlpha: 0, duration: 0.03 }, 0.57);
 
   // atterraggio: lo stemma cade sul centrocampo, lampo, tre onde d'urto, le bande si riaprono
   tl.fromTo('.flight__land', { autoAlpha: 0, z: 700, rotateZ: -30 }, { autoAlpha: 1, z: 0, rotateZ: 0, duration: 0.04, ease: 'power4.in' }, 0.84)

@@ -588,14 +588,15 @@ html.squad-open { overflow: hidden; }
   font: 900 italic clamp(64px, min(10vw, 17vh), 200px)/.84 var(--display); text-transform: uppercase;
   text-shadow: 0 6px 40px rgba(0,0,0,.55); will-change: transform, opacity, filter; }
 .flight__line[data-beat="1"] { left: auto; right: var(--gutter); text-align: right; }
-.flight__line[data-beat="2"] { left: 50%; bottom: auto; top: 18vh; translate: -50% 0; text-align: center; white-space: nowrap; }
-.flight__land { position: absolute; left: 50%; top: 58%; width: min(34vw, 340px); aspect-ratio: 1; translate: -50% -50%; z-index: 4;
-  transform: rotateX(58deg); transform-style: preserve-3d; opacity: 0; }
+.flight__line[data-beat="2"] { left: 0; right: 0; bottom: auto; top: 18vh; text-align: center; }
+/* centrato sul cerchio di centrocampo dell'ultimo fotogramma (x 50%, y 47.7%), visto quasi dall'alto */
+.flight__land { position: absolute; left: 50%; top: 47.7%; width: min(calc(max(100vw, 177.8svh) * .25), 72vw); aspect-ratio: 1; translate: -50% -50%; z-index: 4;
+  transform: rotateX(28deg); transform-style: preserve-3d; opacity: 0; }
 .flight__land img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 24px rgba(43,188,240,.9)); }
 .flight__wave { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--cyan); opacity: 0;
   box-shadow: 0 0 30px rgba(43,188,240,.8), inset 0 0 30px rgba(43,188,240,.5); }
 .flight__flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
-  background: radial-gradient(60% 60% at 50% 58%, rgba(255,255,255,.95), rgba(43,188,240,.45) 45%, transparent 75%); }
+  background: radial-gradient(60% 60% at 50% 47.7%, rgba(255,255,255,.95), rgba(43,188,240,.45) 45%, transparent 75%); }
 @media (max-width: 760px) {
   .flight { height: 460vh; }
   .flight__bar { height: 9vh; }
@@ -604,7 +605,6 @@ html.squad-open { overflow: hidden; }
   .flight__kicker { top: calc(9vh + 48px); }
   .flight__line { font-size: clamp(54px, 15vw, 90px); bottom: calc(9vh + 6vh); }
   .flight__line[data-beat="2"] { top: 15vh; }
-  .flight__land { width: 56vw; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flight { height: auto; }

@@ -11,6 +11,10 @@
 Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti); logo e dati partita a segnaposto; foto giocatori da cercare online
 (sito ufficiale: https://www.napolibasketball.com/en/roster-maschile, al momento non raggiungibile dal container).
 
+**Aggiornamento: video richiesti dal committente il 2/12/2026.** Il vincolo "Non generare video" del prompt originale
+(riportato sopra testualmente) non vale più: il committente ha chiesto esplicitamente la sequenza video "Dal Golfo al parquet"
+(budget ~100 crediti Higgsfield). Vedi la sezione Video.
+
 ## Dati del progetto
 
 - **Brand**: Napoli Basket (Napoli Basketball)
@@ -72,7 +76,7 @@ Effetti sonori (`sound.js`, sintetizzati con Web Audio, nessun file): soffio ste
 foto, colpo all'apertura dei modal, "tic" su link e pulsanti. Il pulsante equalizzatore in nav accende/spegne tutto
 (scelta salvata tra le pagine).
 
-## Media (Higgsfield, gpt_image_2_6_flare, 5 immagini, ~11 crediti, nessun video su richiesta)
+## Media (Higgsfield, gpt_image_2_6_flare, 5 immagini, ~11 crediti; video aggiunti il 2/12/2026, vedi sezione Video)
 
 gulf (16:9), gulf-v (9:16), crowd (arena e sagoma anonima generate e poi scartate).
 
@@ -82,9 +86,49 @@ background remover di Higgsfield. Il contorno neon resta solo come effetto d'ing
 Foto 2 di Spissu (`media/players/spissu-2.webp`) rifatta con entrambe le braccia intere. Pallone olografico con lo
 stemma: stesso modello, 1024×1024, 2 varianti, usata la prima. In tutto 5 immagini (~3,75 crediti) + 3 scontorni.
 
+## Video — "Dal Golfo al parquet" (MAGI-2, richiesti dal committente il 2/12/2026)
+
+Sezione pinned "superwow" con video scrubbato allo scroll: un'unica ripresa da drone notturna e continua, in due clip
+concatenate (B parte dall'ultimo fotogramma reale di A) e unite in `golfo.mp4`.
+
+Scene previste:
+1. **Clip A**: notte blu sul Golfo, Vesuvio sullo sfondo, luci della città riflesse sull'acqua; il drone avanza basso
+   sull'acqua, sale sul lungomare, sorvola i tetti, punta il palazzetto con la facciata vetrata ciano e scende verso l'ingresso.
+2. **Clip B**: dall'ultimo fotogramma di A il drone attraversa le porte a vetri, percorre un corridoio buio (il buio è fisico,
+   il tunnel), sbuca sopra l'arena piena di tifosi in blu e azzurro con fasci di luce e haze, poi scende in crane fino
+   alla vista dall'alto del cerchio di centrocampo vuoto (niente logo: lo stemma va sopra in HTML/WebGL).
+
+| clip | scena | prompt (sintesi) | durata | crediti | esito check-video | file |
+|---|---|---|---|---|---|---|
+| A | Golfo → tetti → ingresso palazzetto | "single continuous drone shot… flies low over the water, rises over the rooftops, cyan glass arena, descends to the entrance" (testo → video, senza start_image) | 10 s | 25 | OK: nessun taglio, salto o dissolvenza; contact sheet pulito | `media/golfo-a.mp4`, `golfo-a-mobile.mp4`, `golfo-a-poster.jpg/.webp`, `golfo-a-last.jpg/.webp` (spostati in `raw/`) |
+| B (prova 1, scartata) | ingresso → arena → centrocampo | start = ultimo frame di A, end = keyframe dall'alto; "flies through the glass entrance…" | 10 s | 25 | SCARTATA: salti a 0,6-0,9 s e vera dissolvenza (vetro verde sovrapposto all'arena) | — |
+| B | ingresso → corridoio → arena → centrocampo | start = ultimo frame reale di A, end = keyframe dall'alto del cerchio vuoto; "glass doors slide open… dark concourse corridor… out over the court, cranes down" | 10 s | 25 | OK a occhio: lo script segnala "dissolvenza" a 1,7 s, verificata fotogramma per fotogramma: è il corridoio che si scurisce mentre la camera avanza (geometria continua, nessuna immagine sovrapposta) | `media/golfo-b.mp4`, `golfo-b-mobile.mp4`, `golfo-b-poster.jpg/.webp`, `golfo-b-last.jpg/.webp` |
+| A+B | ripresa unica | concatenazione senza transizioni (tolti il frame duplicato in coda ad A e il primo di B) | 19,9 s | — | OK: nessun taglio/salto, giunzione liscia (YDIF costante ~10); stessa segnalazione del corridoio a ~11,7 s | `media/golfo.mp4`, `golfo-mobile.mp4`, `golfo-poster.jpg/.webp`, `golfo-last.jpg/.webp` |
+
+Keyframe (gpt_image_2_6_flare, 2,25 crediti l'uno, riferimenti: `media/gulf.webp` e le 3 foto ufficiali dell'arena):
+golfo di notte (generato ma non usato: per errore la clip A è partita senza start_image e il risultato era già valido),
+arena a 45° (scartato: non abbastanza dall'alto), cerchio di centrocampo dall'alto (end_image della clip B).
+Sorgenti e prove in `raw/napolibasket/golfo/`.
+
+**Crediti spesi**: 3 video MAGI-2 × 25 = 75 + 3 immagini × 2,25 = 6,75 → **81,75 crediti**. Clip rigenerate: 1 (B, per la dissolvenza).
+
+File finali: all-intra (`scripts/encode-scrub.sh`), 24 fps, nessun audio. Desktop 1280×720, mobile 720×406.
+`golfo.mp4` ricodificato a crf 32 per restare sotto ~5 MB. Il corridoio buio di B (~1,6-2,8 s di B, ~11,6-12,8 s di `golfo.mp4`)
+è un buon punto per un cambio di testo in HTML.
+
+**In pagina** (`flight.js`, sezione `#golfo` tra la classifica e "La casa", 560vh desktop / 460vh mobile):
+- il sito usa solo `golfo.mp4` / `golfo-mobile.mp4` + `golfo-poster.webp`; le clip singole, i last frame e i jpg sono in
+  `raw/napolibasket/golfo-extra/` (non pubblicati). Il video si carica a tre schermate di distanza (`preload="none"`).
+- bande cinema che si chiudono, mirino con REC e timecode reale della ripresa, barra di avanzamento;
+- tre scritte HTML allineate alla ripresa: "Parte dal mare" (golfo), "Attraversa la città" (tetti, esce nel corridoio buio),
+  "E si accende qui" (spalti);
+- finale: lo stemma cade sul cerchio di centrocampo (centrato a x 50%, y 47,7% come l'ultimo fotogramma, rotateX 28°),
+  lampo, scossa, tre onde d'urto ciano, whoosh + suono di apertura; le bande si riaprono su "La casa".
+- Nota test in locale: serve un server con richieste Range (es. `npx http-server`), `python3 -m http.server` non permette il seek.
+
 ## Checklist
 
-- [x] Nessun video (richiesta del committente: vince sul PROMPT-BASE)
+- [x] Video scroll-driven in piano sequenza "Dal Golfo al parquet" (richiesti dal committente il 2/12/2026; il vincolo "nessun video" è superato)
 - [x] Scena Three.js narrativa con camera movement (dolly, crane)
 - [x] Parallax multilivello (fondali, particelle, testo, puntatore)
 - [x] Morphing (pallone → Vesuvio)
