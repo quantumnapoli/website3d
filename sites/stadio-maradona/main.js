@@ -1,0 +1,896 @@
+// Stadio Maradona 3D — intro allo scroll + esploratore "vista dal posto".
+import {
+  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
+  webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion, dotTexture,
+} from './_shared/engine/core.js';
+import { STADIUM, FACTS } from './data.js';
+import { makeCurve, buildSeatModel, standGeometry, ribbon, seatGeometry, tierProfile } from './stadium.js';
+import { createControls } from './controls.js';
+
+const S = STADIUM;
+const $ = (s) => document.querySelector(s);
+
+// testi delle battute (dati verificati in data.js)
+FACTS.forEach((f, i) => {
+  $(`#fact${i + 1}-num`).textContent = f.num;
+  $(`#fact${i + 1}-title`).textContent = f.title;
+  $(`#fact${i + 1}-text`).textContent = f.text;
+});
+
+const lenis = smoothScroll();
+customCursor();
+autoReveal();
+
+/* =========================================================== scena */
+
+function build() {
+  const stage = createStage({ fov: 40, near: 0.1, far: 4000, cameraPosition: [300, 260, 300], dprMax: 1.5, exposure: 1.0 });
+  const { scene, camera, renderer } = stage;
+  const hiQ = !isMobile;
+  renderer.shadowMap.enabled = hiQ;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  const curve = makeCurve(S.plan);
+  const model = buildSeatModel(curve);
+  window.__stadium = { model, curve };
+
+  /* ---------- cielo ---------- */
+  const sky = {
+    top: new THREE.Color('#0b1730'), mid: new THREE.Color('#2a3f6b'), low: new THREE.Color('#e48a5a'),
+  };
+  const skyU = { uTop: { value: sky.top }, uMid: { value: sky.mid }, uLow: { value: sky.low } };
+  const skyMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(2500, 32, 16),
+    new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, uniforms: skyU,
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+      fragmentShader: `uniform vec3 uTop, uMid, uLow; varying vec3 vP;
+        void main(){ float h = vP.y; vec3 c = mix(uLow, uMid, smoothstep(-0.02, 0.18, h)); c = mix(c, uTop, smoothstep(0.18, 0.7, h));
+        gl_FragColor = vec4(c, 1.); }`,
+    }),
+  );
+  scene.add(skyMesh);
+  scene.fog = new THREE.Fog('#1a2238', 700, 2400);
+
+  const stars = (() => {
+    const n = 900, p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, e = 0.12 + Math.random() * 1.35;
+      p.set([Math.cos(a) * Math.cos(e) * 2000, Math.sin(e) * 2000, Math.sin(a) * Math.cos(e) * 2000], i * 3);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ size: 3, sizeAttenuation: false, color: '#cfe2ff', transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  })();
+  scene.add(stars);
+
+  /* ---------- luci ---------- */
+  const hemi = new THREE.HemisphereLight('#9db7e8', '#2b2620', 0.9);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#ffc89a', 2.2);
+  sun.position.set(-420, 220, 260);
+  sun.castShadow = hiQ;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 160, bottom: -160, near: 50, far: 1200 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.6;
+  scene.add(sun, sun.target);
+  // proiettori della copertura: due luci zenitali incrociate (l'impianto vero è una corona di fari sul bordo del tetto)
+  const floodA = new THREE.DirectionalLight('#f4f7ff', 0);
+  floodA.position.set(60, 160, 90);
+  const floodB = new THREE.DirectionalLight('#f4f7ff', 0);
+  floodB.position.set(-60, 160, -90);
+  scene.add(floodA, floodB);
+
+  /* ---------- terreno esterno ---------- */
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(2400, 64),
+    new THREE.MeshStandardMaterial({ color: '#2a2c30', roughness: 1 }),
+  );
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
+  ground.receiveShadow = hiQ;
+  scene.add(ground);
+
+  /* ---------- campo + pista (texture disegnata in pianta) ---------- */
+  const field = fieldMesh(curve, hiQ ? 4096 : 2048, maxAniso);
+  field.receiveShadow = hiQ;
+  scene.add(field);
+  scene.add(goals());
+
+  /* ---------- gradinate ---------- */
+  const concrete = new THREE.MeshStandardMaterial({ color: '#b9b6ae', roughness: 0.92, side: THREE.DoubleSide, map: concreteTexture(maxAniso) });
+  const bowl = new THREE.Group(); // struttura del 1959
+  const add1990 = new THREE.Group(); // terzo anello e copertura del 1990
+  scene.add(bowl, add1990);
+
+  const pickables = [];
+  for (const block of model.blocks) {
+    const g = standGeometry(curve, block.tier, block.u0, block.u1);
+    const m = new THREE.Mesh(g, concrete);
+    m.castShadow = hiQ; m.receiveShadow = hiQ;
+    m.userData.block = block;
+    bowl.add(m);
+    pickables.push(m);
+  }
+  // camminamento tra i due anelli e anello esterno di chiusura
+  const lowTop = S.tiers.inf.d0 + S.tiers.inf.rows * S.tiers.inf.tread;
+  const walk = new THREE.Mesh(ribbon(curve, [[lowTop + 0.3, 8.4], [S.tiers.sup.d0, 8.4]], { segs: 512 }), concrete);
+  walk.receiveShadow = hiQ;
+  bowl.add(walk);
+  // vetrate al posto delle ringhiere (2019) [V]: davanti a ogni anello
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#cfe8f5', transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0, side: THREE.DoubleSide, depthWrite: false });
+  for (const t of ['inf', 'sup']) {
+    const tr = S.tiers[t];
+    bowl.add(new THREE.Mesh(ribbon(curve, [[tr.d0 + 0.05, tr.y0], [tr.d0 + 0.05, tr.y0 + 1.1]], { segs: 512 }), glass));
+  }
+  // facciata esterna: 56 costoloni in cemento armato [V] e muro di chiusura
+  const supEnd = S.tiers.sup.d0 + S.tiers.sup.rows * S.tiers.sup.tread;
+  const supTop = S.tiers.sup.y0 + (S.tiers.sup.rows - 1) * S.tiers.sup.rise + 1.2;
+  const facade = new THREE.Mesh(ribbon(curve, [[supEnd + 0.35, 0], [supEnd + 0.35, supTop]], { segs: 512 }), concrete);
+  facade.castShadow = hiQ; facade.receiveShadow = hiQ;
+  bowl.add(facade);
+  bowl.add(ribs(curve, 56, supEnd, supTop, concrete, hiQ));
+
+  // terzo anello: chiuso, coperto da teloni [V] (qui teloni lisci, senza scritte)
+  const terzo = S.tiers.terzo;
+  const terzoMesh = new THREE.Mesh(ribbon(curve, tierProfile(terzo), { segs: 640 }).toNonIndexed(), concrete);
+  terzoMesh.geometry.computeVertexNormals();
+  terzoMesh.castShadow = hiQ; terzoMesh.receiveShadow = hiQ;
+  add1990.add(terzoMesh);
+  const tEnd = terzo.d0 + terzo.rows * terzo.tread;
+  const tarp = new THREE.Mesh(
+    ribbon(curve, [[terzo.d0 + 0.3, terzo.y0 + 0.9], [tEnd - 0.4, terzo.y0 + (terzo.rows - 1) * terzo.rise + 0.9]], { segs: 640 }),
+    new THREE.MeshStandardMaterial({ color: '#1e6fb0', roughness: 0.8, side: THREE.DoubleSide }),
+  );
+  tarp.receiveShadow = hiQ;
+  add1990.add(tarp);
+  const roofParts = roof(curve, hiQ);
+  add1990.add(roofParts.group);
+
+  /* ---------- seggiolini ---------- */
+  const seats = seatMesh(model, hiQ);
+  bowl.add(seats.mesh);
+
+  /* ---------- maxischermi e "dirigibile" ---------- */
+  add1990.add(screensAndGantry(curve, model));
+
+  /* ---------- marcatore del posto selezionato ---------- */
+  const marker = new THREE.Group();
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.6, 20), new THREE.MeshBasicMaterial({ color: '#ffd23f' }));
+  pin.rotation.x = Math.PI; pin.position.y = 2.6;
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.75, 32), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.05;
+  marker.add(pin, halo);
+  marker.visible = false;
+  scene.add(marker);
+
+  /* ---------- etichette dei settori (vista d'insieme) ---------- */
+  const labels = sectorLabels(curve, model);
+  scene.add(labels);
+
+  /* ---------- pulviscolo nei fasci dei fari ---------- */
+  const dust = (() => {
+    const n = hiQ ? 1400 : 500, p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const u = Math.random(), d = -38 + Math.random() * 30;
+      const v = curve.at(u, d);
+      p.set([v.x, 3 + Math.random() * 38, v.z], i * 3);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    return new THREE.Points(g, new THREE.PointsMaterial({ size: 0.25, map: dotTexture(), color: '#fff6dc', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  })();
+  scene.add(dust);
+
+  /* =========================================================== atmosfera: sera/notte/giorno */
+  const look = { night: 0, day: 0 };
+  const C = (h) => new THREE.Color(h);
+  const palettes = {
+    dusk: { top: C('#0b1730'), mid: C('#2a3f6b'), low: C('#e48a5a'), fog: C('#2a2f45'), hemi: 0.8, sun: 2.0, sunC: C('#ffb27a'), exp: 1.0 },
+    night: { top: C('#03060d'), mid: C('#0a1428'), low: C('#20304f'), fog: C('#0a1020'), hemi: 0.35, sun: 0.0, sunC: C('#9fb5ff'), exp: 1.05 },
+    day: { top: C('#3d7cc9'), mid: C('#8fbbe6'), low: C('#dfe9f2'), fog: C('#b9cde0'), hemi: 1.3, sun: 3.0, sunC: C('#fff1de'), exp: 0.95 },
+  };
+  const tmpC = new THREE.Color();
+  function applyLook() {
+    const a = palettes.dusk, b = palettes.night, c = palettes.day;
+    const mixC = (k) => tmpC.copy(a[k]).lerp(b[k], look.night).lerp(c[k], look.day);
+    skyU.uTop.value.copy(mixC('top'));
+    skyU.uMid.value.copy(mixC('mid'));
+    skyU.uLow.value.copy(mixC('low'));
+    scene.fog.color.copy(mixC('fog'));
+    sun.color.copy(mixC('sunC'));
+    const lerp = (k) => (a[k] + (b[k] - a[k]) * look.night) * (1 - look.day) + c[k] * look.day;
+    hemi.intensity = lerp('hemi');
+    sun.intensity = lerp('sun');
+    renderer.toneMappingExposure = lerp('exp');
+    const flood = look.night * (1 - look.day);
+    floodA.intensity = floodB.intensity = flood * 1.6;
+    roofParts.lamps.material.color.setScalar(0.25 + flood * 1.75);
+    roofParts.glows.material.opacity = flood * 0.75;
+    stars.material.opacity = look.night * (1 - look.day) * 0.9;
+    dust.material.opacity = flood * 0.55;
+    // al giorno il sole è alto, alla sera radente
+    sun.position.set(-420 + look.day * 200, 220 + look.day * 260, 260);
+  }
+  applyLook();
+
+  /* =========================================================== intro allo scroll */
+  const cam = { theta: 0.95, phi: 1.02, radius: 470, ty: 18, shift: isMobile ? 0 : 0.2 };
+  const intro = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
+  // 0 → 1: hero aereo · 1959 (via copertura e seggiolini) · 1990 (tornano terzo anello e tetto) · 2019 (seggiolini azzurri) · esploratore
+  intro
+    .to(cam, { theta: 2.1, phi: 0.95, radius: 330, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1 }, 0)
+    .to(add1990.position, { y: 260, duration: 0.6, ease: 'power2.in' }, 0.35)
+    .to(seats.reveal, { value: 0, duration: 0.5 }, 0.35)
+    .to(cam, { theta: 3.5, phi: 1.12, radius: 250, ty: 10, shift: isMobile ? 0 : 0.16, duration: 1 }, 1)
+    .to(add1990.position, { y: 0, duration: 0.7, ease: 'power2.inOut' }, 1.15)
+    .to(look, { night: 1, duration: 1.2 }, 1.2)
+    .to(cam, { theta: 4.35, phi: 1.18, radius: 60, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1 }, 2)
+    .to(seats.reveal, { value: 1, duration: 0.8, ease: 'none' }, 2.1)
+    // uscita dall'apertura centrale della copertura, senza attraversare il tetto
+    .to(cam, { theta: 4.8, phi: 0.42, radius: 100, ty: 4, shift: 0, duration: 0.5, ease: 'sine.in' }, 3)
+    .to(cam, { theta: 5.2, phi: 0.98, radius: 300, ty: 0, shift: isMobile ? 0 : 0.12, duration: 0.5, ease: 'sine.out' }, 3.5);
+  intro.eventCallback('onUpdate', applyLook);
+  const introST = ScrollTrigger.create({
+    trigger: '.intro', start: 'top top', end: 'bottom bottom',
+    scrub: reducedMotion ? true : 1,
+    onUpdate: (st) => intro.progress(st.progress),
+  });
+  applyLook();
+
+  /* =========================================================== esploratore */
+  const hit = $('#hit');
+  const controls = createControls(camera, hit, { onTap, onHover });
+  let mode = 'intro'; // intro | orbit | seat | flying
+  let selected = -1;
+  let standing = false;
+  const tip = $('#tip');
+
+  const exST = ScrollTrigger.create({
+    trigger: '.explorer', start: 'top 55%', end: 'bottom top',
+    onEnter: enterExplorer, onEnterBack: enterExplorer,
+    onLeaveBack: leaveExplorer,
+  });
+
+  function enterExplorer() {
+    if (mode !== 'intro') return;
+    controls.state.theta = controls.state.goal.theta = cam.theta;
+    controls.state.phi = controls.state.goal.phi = cam.phi;
+    controls.state.radius = controls.state.goal.radius = cam.radius;
+    controls.state.target.set(0, cam.ty, 0);
+    controls.state.fov = controls.state.goalFov = camera.fov;
+    setShift(0);
+    controls.setOrbit();
+    controls.state.enabled = true;
+    mode = 'orbit';
+    document.body.classList.add('is-exploring');
+    if (selected < 0) selectSeat(seatFromForm());
+  }
+  function leaveExplorer() {
+    if (mode === 'seat' || mode === 'flying') return;
+    controls.state.enabled = false;
+    mode = 'intro';
+    document.body.classList.remove('is-exploring', 'is-seated');
+    tip.classList.remove('is-on');
+  }
+
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  function pickAt(x, y) {
+    ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(pickables, false);
+    return hits[0] || null;
+  }
+  function nearestSeat(block, p) {
+    let best = -1, bd = Infinity;
+    const P = model.pos;
+    for (let i = block.firstSeat, e = block.firstSeat + block.count; i < e; i++) {
+      const dx = P[i * 3] - p.x, dy = P[i * 3 + 1] - p.y, dz = P[i * 3 + 2] - p.z;
+      const d = dx * dx + dy * dy * 2 + dz * dz;
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function onTap(x, y, dbl) {
+    if (mode === 'flying') return;
+    const h = pickAt(x, y);
+    if (!h) return;
+    const i = nearestSeat(h.object.userData.block, h.point);
+    if (i < 0) return;
+    selectSeat(i, { syncForm: true });
+    if (dbl || mode === 'seat') flyToSeat(i);
+  }
+  let hoverBlock = null;
+  function onHover(x, y) {
+    if (mode !== 'orbit') return;
+    const h = pickAt(x, y);
+    const b = h ? h.object.userData.block : null;
+    if (b !== hoverBlock) {
+      hoverBlock = b;
+      hit.style.cursor = b ? 'pointer' : 'grab';
+    }
+    if (b) {
+      tip.textContent = `${b.sector.name} · ${b.tier.name}`;
+      tip.style.transform = `translate(${x + 16}px, ${y + 16}px)`;
+      tip.classList.add('is-on');
+    } else tip.classList.remove('is-on');
+  }
+
+  /* ---------- form ---------- */
+  const fSector = $('#f-sector'), fTier = $('#f-tier'), fRow = $('#f-row'), fSeat = $('#f-seat');
+  const blocksBy = {};
+  for (const b of model.blocks) (blocksBy[b.sector.id] ||= {})[b.tierId] = b;
+  const sectorOrder = ['tp', 'tn', 'ta', 'tc', 'tf', 'di', 'ca', 'cb', 'os'];
+  fSector.innerHTML = sectorOrder.map((id) => `<option value="${id}">${S.sectors[id].name}</option>`).join('');
+  const opts = (n, sel) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
+  function fillTier(pref) {
+    const tiers = Object.keys(blocksBy[fSector.value]);
+    fTier.innerHTML = tiers.map((t) => `<option value="${t}">${S.tiers[t].name}</option>`).join('');
+    fTier.value = tiers.includes(pref) ? pref : tiers[0];
+  }
+  function curBlock() { return blocksBy[fSector.value][fTier.value]; }
+  function fillRows(sel = 1) { fRow.innerHTML = opts(curBlock().rows.length, sel); }
+  function fillSeats(sel = 1) {
+    const row = curBlock().rows[+fRow.value - 1];
+    fSeat.innerHTML = opts(row.count, Math.min(sel, row.count));
+  }
+  function seatFromForm() {
+    const row = curBlock().rows[+fRow.value - 1];
+    return row.first + (+fSeat.value - 1);
+  }
+  fSector.addEventListener('change', () => { fillTier(fTier.value); fillRows(Math.ceil(curBlock().rows.length / 2)); fillSeats(Math.ceil(curBlock().rows[0].count / 2)); selectSeat(seatFromForm()); });
+  fTier.addEventListener('change', () => { fillRows(Math.ceil(curBlock().rows.length / 2)); fillSeats(Math.ceil(curBlock().rows[0].count / 2)); selectSeat(seatFromForm()); });
+  fRow.addEventListener('change', () => { fillSeats(+fSeat.value); selectSeat(seatFromForm()); });
+  fSeat.addEventListener('change', () => selectSeat(seatFromForm()));
+  $('#picker').addEventListener('submit', (e) => { e.preventDefault(); if (selected < 0) selectSeat(seatFromForm()); flyToSeat(selected); });
+
+  fSector.value = 'tp'; fillTier('sup'); fillRows(12); fillSeats(Math.ceil(curBlock().rows[11].count / 2));
+
+  function seatInfo(i) {
+    const b = model.blocks[model.meta[i * 3]];
+    return { block: b, row: model.meta[i * 3 + 1], seat: model.meta[i * 3 + 2] };
+  }
+  function selectSeat(i, { syncForm = false } = {}) {
+    selected = i;
+    const { block, row, seat } = seatInfo(i);
+    if (syncForm) {
+      fSector.value = block.sector.id; fillTier(block.tierId); fillRows(row); fillSeats(seat);
+    }
+    marker.position.set(model.pos[i * 3], model.pos[i * 3 + 1] + 0.5, model.pos[i * 3 + 2]);
+    marker.visible = mode !== 'seat';
+    $('#sel-title').textContent = `${block.sector.name}`;
+    $('#sel-hint').textContent = `${block.tier.name} · fila ${row} · posto ${seat}`;
+    const eye = eyeOf(i);
+    const horiz = Math.hypot(eye.x, eye.z);
+    $('#st-dist').textContent = `${Math.round(Math.hypot(horiz, eye.y))} m`;
+    $('#st-h').textContent = `${eye.y.toFixed(1)} m`;
+    $('#st-ang').textContent = `${Math.round(THREE.MathUtils.radToDeg(Math.atan2(eye.y, horiz)))}°`;
+    $('#stats').hidden = false;
+  }
+  function eyeOf(i, out = new THREE.Vector3()) {
+    const yaw = model.yaw[i];
+    // occhi leggermente dietro il centro della seduta, verso lo schienale
+    return out.set(
+      model.pos[i * 3] + Math.sin(yaw) * 0.12,
+      model.pos[i * 3 + 1] + (standing ? 1.62 : 1.18),
+      model.pos[i * 3 + 2] + Math.cos(yaw) * 0.12,
+    );
+  }
+
+  /* ---------- transizioni camera ---------- */
+  const lookNow = new THREE.Vector3();
+  function currentLook() {
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    return lookNow.copy(camera.position).addScaledVector(dir, 60);
+  }
+  function fly(toPos, toLook, toFov, done, dur = 2.2) {
+    mode = 'flying';
+    controls.state.enabled = false;
+    const p0 = camera.position.clone(), l0 = currentLook().clone(), f0 = camera.fov;
+    const mid = p0.clone().lerp(toPos, 0.5); mid.y = Math.max(p0.y, toPos.y) + p0.distanceTo(toPos) * 0.25;
+    const t = { k: 0 };
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), L = new THREE.Vector3();
+    gsap.to(t, {
+      k: 1, duration: reducedMotion ? 0.01 : dur, ease: 'power2.inOut',
+      onUpdate: () => {
+        a.lerpVectors(p0, mid, t.k); b.lerpVectors(mid, toPos, t.k);
+        camera.position.lerpVectors(a, b, t.k);
+        L.lerpVectors(l0, toLook, t.k);
+        camera.lookAt(L);
+        camera.fov = f0 + (toFov - f0) * t.k; camera.updateProjectionMatrix();
+      },
+      onComplete: () => { controls.state.fov = controls.state.goalFov = camera.fov; done(); controls.state.enabled = true; },
+    });
+  }
+  const pitchTarget = new THREE.Vector3(0, 0, 0);
+  // in verticale serve un fov verticale più ampio, altrimenti l'orizzonte visibile si restringe troppo
+  const seatFov = () => (camera.aspect < 1 ? 50 + 28 / Math.max(camera.aspect, 0.4) * 0.5 : 60);
+  function flyToSeat(i) {
+    if (i < 0) return;
+    selectSeat(i);
+    const eye = eyeOf(i);
+    marker.visible = false;
+    labels.visible = false;
+    tip.classList.remove('is-on');
+    document.body.classList.add('is-seated');
+    closePanel();
+    fly(eye, pitchTarget, seatFov(), () => { controls.setSeat(eye, pitchTarget, seatFov()); mode = 'seat'; });
+  }
+  function toOverview() {
+    if (mode !== 'seat') return;
+    const st = controls.state;
+    // ritorno in quota sopra il settore scelto
+    const ang = Math.atan2(camera.position.z, camera.position.x);
+    st.goal.theta = st.theta = ang; st.goal.phi = st.phi = 0.9; st.goal.radius = st.radius = 300;
+    st.target.set(0, 0, 0);
+    const pos = controls.orbitPosition(st);
+    document.body.classList.remove('is-seated');
+    fly(pos, st.target.clone(), 45, () => { controls.setOrbit(); mode = 'orbit'; labels.visible = true; marker.visible = selected >= 0; });
+  }
+  $('#b-overview').addEventListener('click', toOverview);
+  const panel = $('#panel'), bChange = $('#b-change');
+  bChange.addEventListener('click', () => {
+    const open = !panel.classList.contains('is-open');
+    panel.classList.toggle('is-open', open);
+    bChange.setAttribute('aria-expanded', String(open));
+    bChange.textContent = open ? 'Chiudi' : 'Cambia posto';
+  });
+  const closePanel = () => { panel.classList.remove('is-open'); bChange.setAttribute('aria-expanded', 'false'); bChange.textContent = 'Cambia posto'; };
+  $('#b-stand').addEventListener('click', (e) => {
+    standing = !standing;
+    e.currentTarget.setAttribute('aria-pressed', String(standing));
+    e.currentTarget.textContent = standing ? 'Seduto' : 'In piedi';
+    if (selected >= 0) {
+      selectSeat(selected);
+      if (mode === 'seat') gsap.to(controls.state.eye, { y: eyeOf(selected).y, duration: 0.6, ease: 'power2.inOut' });
+    }
+  });
+  const timeBtn = $('#b-time');
+  const timeModes = [['Sera', { night: 1, day: 0 }], ['Giorno', { night: 1, day: 1 }]];
+  let timeIdx = 0;
+  timeBtn.addEventListener('click', () => {
+    timeIdx = (timeIdx + 1) % timeModes.length;
+    const [, target] = timeModes[timeIdx];
+    timeBtn.textContent = timeModes[timeIdx][0];
+    gsap.to(look, { ...target, duration: 1.2, ease: 'sine.inOut', onUpdate: applyLook });
+  });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toOverview(); });
+
+  // API per i test automatici
+  window.__exp = {
+    selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
+    flyToSeat: (i) => flyToSeat(i), toOverview, get mode() { return mode; }, model,
+  };
+
+  // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
+  let shiftNow = null;
+  function setShift(s) {
+    if (s === shiftNow) return;
+    shiftNow = s;
+    const w = window.innerWidth, h = window.innerHeight;
+    if (Math.abs(s) < 1e-4) camera.clearViewOffset();
+    else camera.setViewOffset(w, h, -s * w, 0, w, h);
+  }
+  stage.onResize?.(() => { const s = shiftNow; shiftNow = null; setShift(s ?? 0); });
+
+  /* ---------- frame ---------- */
+  stage.onFrame((t, dt) => {
+    if (mode === 'intro') {
+      const sp = Math.sin(cam.phi);
+      camera.position.set(cam.radius * sp * Math.cos(cam.theta), cam.radius * Math.cos(cam.phi) + cam.ty, cam.radius * sp * Math.sin(cam.theta));
+      camera.lookAt(0, cam.ty, 0);
+      setShift(cam.shift);
+    } else if (mode !== 'flying') controls.update(Math.min(dt, 0.05));
+    pin.position.y = 2.6 + Math.sin(t * 3) * 0.3;
+    halo.scale.setScalar(1 + (Math.sin(t * 3) * 0.5 + 0.5) * 0.6);
+    // marcatore leggibile anche da lontano
+    marker.scale.setScalar(THREE.MathUtils.clamp(camera.position.distanceTo(marker.position) / 40, 1, 6));
+    labels.children.forEach((s) => { s.material.opacity = mode === 'orbit' || mode === 'intro' ? Math.min(1, Math.max(0, (camera.position.length() - 210) / 80)) : 0; });
+    dust.rotation.y = t * 0.004;
+  });
+
+  return { introST, exST };
+}
+
+/* =========================================================== costruttori */
+
+function fieldMesh(curve, W, aniso) {
+  const a = S.plan.a + 1, b = S.plan.b + 1;
+  const H = Math.round(W * b / a);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const k = W / (2 * a);
+  const X = (x) => (x + a) * k, Z = (z) => (z + b) * k;
+  // fondo: grigio della pista fuori dalle corsie (Mondo: azzurro e grigio) [V colori, S disposizione]
+  g.fillStyle = '#7f8790'; g.fillRect(0, 0, W, H);
+  const T = S.track;
+  const racetrack = (r) => {
+    g.beginPath();
+    g.moveTo(X(-T.straight / 2), Z(-r));
+    g.lineTo(X(T.straight / 2), Z(-r));
+    g.arc(X(T.straight / 2), Z(0), r * k, -Math.PI / 2, Math.PI / 2);
+    g.lineTo(X(-T.straight / 2), Z(r));
+    g.arc(X(-T.straight / 2), Z(0), r * k, Math.PI / 2, Math.PI * 1.5);
+    g.closePath();
+  };
+  const rOut = T.radius + T.lanes * T.lane;
+  racetrack(rOut + 1.2); g.fillStyle = '#868e97'; g.fill();
+  racetrack(rOut); g.fillStyle = '#2f86c8'; g.fill();
+  // corsie
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = Math.max(1, 0.05 * k);
+  for (let i = 0; i <= T.lanes; i++) { racetrack(T.radius + i * T.lane); g.stroke(); }
+  // prato
+  racetrack(T.radius); g.fillStyle = '#2f6b2c'; g.fill();
+  g.save(); racetrack(T.radius); g.clip();
+  const P = S.pitch;
+  // strisce di taglio trasversali
+  const n = 20;
+  for (let i = 0; i < n + 6; i++) {
+    const x0 = -P.length / 2 - 3 * (P.length / n) + i * (P.length / n);
+    g.fillStyle = i % 2 ? '#3b7f35' : '#336f2f';
+    g.fillRect(X(x0), 0, (P.length / n) * k + 1, H);
+  }
+  g.restore();
+  // linee del campo (regolamento)
+  g.strokeStyle = '#f4f6f2'; g.lineWidth = Math.max(1.5, 0.12 * k); g.lineJoin = 'miter';
+  const L = P.length / 2, Wd = P.width / 2;
+  const rect = (x0, z0, x1, z1) => g.strokeRect(X(x0), Z(z0), (x1 - x0) * k, (z1 - z0) * k);
+  rect(-L, -Wd, L, Wd);
+  g.beginPath(); g.moveTo(X(0), Z(-Wd)); g.lineTo(X(0), Z(Wd)); g.stroke();
+  g.beginPath(); g.arc(X(0), Z(0), 9.15 * k, 0, Math.PI * 2); g.stroke();
+  const dot = (x, z, r) => { g.beginPath(); g.arc(X(x), Z(z), r * k, 0, Math.PI * 2); g.fillStyle = '#f4f6f2'; g.fill(); };
+  dot(0, 0, 0.15);
+  for (const s of [-1, 1]) {
+    const gx = s * L;
+    rect(Math.min(gx, gx - s * 16.5), -20.16, Math.max(gx, gx - s * 16.5), 20.16);
+    rect(Math.min(gx, gx - s * 5.5), -9.16, Math.max(gx, gx - s * 5.5), 9.16);
+    dot(gx - s * 11, 0, 0.15);
+    const ang = Math.acos(5.5 / 9.15);
+    g.beginPath();
+    if (s > 0) g.arc(X(gx - 11), Z(0), 9.15 * k, Math.PI - ang, Math.PI + ang);
+    else g.arc(X(gx + 11), Z(0), 9.15 * k, -ang, ang);
+    g.stroke();
+    for (const t of [-1, 1]) {
+      g.beginPath();
+      const cx = X(gx), cz = Z(t * Wd);
+      const st = s > 0 ? (t > 0 ? Math.PI : Math.PI / 2) : (t > 0 ? -Math.PI / 2 : 0);
+      g.arc(cx, cz, 1 * k, st + (s > 0 && t > 0 ? 0 : 0), st + Math.PI / 2);
+      g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = aniso;
+  // ventaglio sul bordo interno delle gradinate
+  const N = 512;
+  const pos = [0, 0.0, 0], uv = [0.5, 0.5];
+  const v = new THREE.Vector3();
+  for (let i = 0; i <= N; i++) {
+    curve.at(i / N, 0.2, v);
+    pos.push(v.x, 0, v.z);
+    uv.push((v.x + a) / (2 * a), 1 - (v.z + b) / (2 * b));
+  }
+  const idx = [];
+  for (let i = 1; i <= N; i++) idx.push(0, i + 1, i);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  if (geo.attributes.normal.getY(0) < 0) { geo.setIndex(idx.map((_, j) => idx[j - (j % 3) + [0, 2, 1][j % 3]])); geo.computeVertexNormals(); }
+  return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+}
+
+function goals() {
+  const grp = new THREE.Group();
+  const white = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 });
+  const net = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false });
+  const L = S.pitch.length / 2;
+  for (const s of [-1, 1]) {
+    const g = new THREE.Group();
+    const post = new THREE.CylinderGeometry(0.06, 0.06, 2.44, 10);
+    for (const z of [-3.66, 3.66]) { const m = new THREE.Mesh(post, white); m.position.set(0, 1.22, z); g.add(m); }
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 7.44, 10), white); bar.rotation.x = Math.PI / 2; bar.position.y = 2.44; g.add(bar);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.44), net); back.rotation.y = Math.PI / 2; back.position.set(s * 2, 1.22, 0); g.add(back);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(2, 7.32), net); top.rotation.x = -Math.PI / 2; top.position.set(s * 1, 2.44, 0); g.add(top);
+    g.position.x = s * L;
+    grp.add(g);
+  }
+  // bandierine
+  const flag = new THREE.MeshStandardMaterial({ color: '#ffd23f' });
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), white); p.position.set(sx * L, 0.75, sz * S.pitch.width / 2);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.3), flag); f.position.set(sx * L + 0.2, 1.35, sz * S.pitch.width / 2);
+    grp.add(p, f);
+  }
+  return grp;
+}
+
+function concreteTexture(aniso) {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#c9c6be'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2200; i++) {
+    const v = 170 + Math.random() * 60;
+    g.fillStyle = `rgba(${v},${v - 3},${v - 8},.35)`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 3, 1 + Math.random() * 3);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  return t;
+}
+
+function ribs(curve, n, d, top, mat, shadow) {
+  // costoloni inclinati sulla facciata esterna
+  const geo = new THREE.BoxGeometry(1.1, 1, 2.2);
+  geo.translate(0, 0.5, 0);
+  const mesh = new THREE.InstancedMesh(geo, mat, n);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const lean = 0.12;
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n;
+    curve.at(u, d + 3.2, p, 0);
+    curve.normal(u, nrm);
+    const yaw = Math.atan2(nrm.x, nrm.z);
+    q.setFromEuler(new THREE.Euler(-lean, yaw, 0, 'YXZ'));
+    sc.set(1, top / Math.cos(lean) + 0.6, 1);
+    m.compose(p, q, sc);
+    mesh.setMatrixAt(i, m);
+  }
+  mesh.castShadow = shadow; mesh.receiveShadow = shadow;
+  return mesh;
+}
+
+function roof(curve, hiQ) {
+  const R = S.roof;
+  const group = new THREE.Group();
+  // manto in policarbonato traslucido
+  const sheet = new THREE.Mesh(
+    ribbon(curve, [[R.dInner, R.yInner], [R.dOuter, R.yOuter]], { segs: 560 }),
+    new THREE.MeshStandardMaterial({ color: '#dfe7ee', roughness: 0.6, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }),
+  );
+  sheet.castShadow = hiQ;
+  sheet.renderOrder = 2;
+  group.add(sheet);
+  // travatura reticolare: correnti anulari + montanti e diagonali
+  const steel = new THREE.LineBasicMaterial({ color: '#d7dde3', transparent: true, opacity: 0.7 });
+  const pts = [];
+  const v = new THREE.Vector3(), w = new THREE.Vector3();
+  const chords = [[R.dInner, R.yInner], [R.dInner + 10, R.yInner + 0.8], [R.dInner + 20, R.yInner + 1.6], [R.dOuter, R.yOuter], [R.dInner + 4, R.yInner - 3.5], [R.dOuter - 4, R.yOuter - 4]];
+  const N = 448;
+  for (const [d, y] of chords) {
+    for (let i = 0; i < N; i++) { curve.at(i / N, d, v, y); curve.at((i + 1) / N, d, w, y); pts.push(v.x, v.y, v.z, w.x, w.y, w.z); }
+  }
+  const nT = R.pylons * 8;
+  for (let i = 0; i < nT; i++) {
+    const u = i / nT, u2 = (i + 0.5) / nT;
+    curve.at(u, R.dInner, v, R.yInner); curve.at(u, R.dOuter, w, R.yOuter); pts.push(v.x, v.y, v.z, w.x, w.y, w.z);
+    curve.at(u, R.dInner + 4, v, R.yInner - 3.5); curve.at(u2, R.dOuter - 4, w, R.yOuter - 4); pts.push(v.x, v.y, v.z, w.x, w.y, w.z);
+    curve.at(u, R.dInner + 4, v, R.yInner - 3.5); curve.at(u, R.dInner, w, R.yInner); pts.push(v.x, v.y, v.z, w.x, w.y, w.z);
+  }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  group.add(new THREE.LineSegments(lg, steel));
+  // 28 piloni in acciaio a cavalletto [V]: montante, puntone inclinato e braccio che regge il bordo esterno della travatura [S forma]
+  const steelM = new THREE.MeshStandardMaterial({ color: '#c9d0d6', roughness: 0.45, metalness: 0.55 });
+  const segs = [];
+  const H = R.yOuter + 9;
+  const P = (u, d, y) => curve.at(u, d, new THREE.Vector3(), y);
+  for (let i = 0; i < R.pylons; i++) {
+    const u = (i + 0.5) / R.pylons;
+    const top = P(u, R.pylonD, H);
+    segs.push([P(u, R.pylonD, 0), top, 1.4]);
+    segs.push([P(u, R.pylonD + 13, 0), P(u, R.pylonD + 0.6, H - 2), 1.0]);
+    segs.push([top, P(u, R.dOuter - 2, R.yOuter + 0.6), 0.9]);
+    segs.push([top, P(u, R.dInner + 12, R.yInner + 1.2), 0.35]);
+  }
+  const pylons = beams(segs, steelM);
+  pylons.castShadow = hiQ;
+  group.add(pylons);
+  // corona dei fari sul bordo interno
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), nrm = new THREE.Vector3();
+  const nL = 140;
+  const lampGeo = new THREE.BoxGeometry(2.2, 0.7, 0.5);
+  const lamps = new THREE.InstancedMesh(lampGeo, new THREE.MeshBasicMaterial({ color: '#ffffff' }), nL);
+  const gpos = new Float32Array(nL * 3);
+  for (let i = 0; i < nL; i++) {
+    const u = (i + 0.5) / nL;
+    curve.at(u, R.dInner + 0.6, p, R.yInner - 0.6);
+    curve.normal(u, nrm);
+    q.setFromEuler(new THREE.Euler(0.5, Math.atan2(nrm.x, nrm.z), 0, 'YXZ'));
+    m.compose(p, q, sc.set(1, 1, 1));
+    lamps.setMatrixAt(i, m);
+    gpos.set([p.x, p.y - 0.4, p.z], i * 3);
+  }
+  group.add(lamps);
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(gpos, 3));
+  const glows = new THREE.Points(gg, new THREE.PointsMaterial({ size: 7, map: dotTexture(), color: '#fff3d6', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  group.add(glows);
+  return { group, lamps, glows };
+}
+
+/** Travi tra coppie di punti, in un'unica InstancedMesh. segs: [[p0, p1, spessore], ...] */
+function beams(segs, mat) {
+  const geo = new THREE.BoxGeometry(1, 1, 1);
+  const mesh = new THREE.InstancedMesh(geo, mat, segs.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), mid = new THREE.Vector3(), dir = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+  segs.forEach(([a, b, t], i) => {
+    dir.subVectors(b, a);
+    const len = dir.length();
+    q.setFromUnitVectors(up, dir.normalize());
+    m.compose(mid.addVectors(a, b).multiplyScalar(0.5), q, sc.set(t, len, t));
+    mesh.setMatrixAt(i, m);
+  });
+  return mesh;
+}
+
+function seatMesh(model, hiQ) {
+  const geo = seatGeometry(!hiQ);
+  const n = model.total;
+  const seed = new Float32Array(n);
+  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.05 }), n);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+  const col = new THREE.Color();
+  const pal = {};
+  for (const [t, list] of Object.entries(S.seatColors)) {
+    let acc = 0;
+    pal[t] = list.map(([h, w]) => { acc += w; return [new THREE.Color(h), acc]; });
+  }
+  // generatore deterministico: lo stesso posto ha sempre lo stesso colore
+  let s0 = 1337;
+  const rnd = () => ((s0 = (s0 * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const letters = letteringMask(model);
+  for (let i = 0; i < n; i++) {
+    p.set(model.pos[i * 3], model.pos[i * 3 + 1], model.pos[i * 3 + 2]);
+    q.setFromAxisAngle(up, model.yaw[i]);
+    m.compose(p, q, one);
+    mesh.setMatrixAt(i, m);
+    const b = model.blocks[model.meta[i * 3]];
+    if (letters.has(i)) col.set(S.lettering.color);
+    else {
+      const r = rnd();
+      const list = pal[b.tierId];
+      col.copy(list.find(([, a]) => r <= a)?.[0] ?? list[0][0]);
+    }
+    mesh.setColorAt(i, col);
+    // onda di comparsa: gira attorno allo stadio, dal basso verso l'alto
+    const ang = (Math.atan2(p.z, p.x) / (Math.PI * 2) + 1) % 1;
+    seed[i] = ang * 0.75 + (p.y / 40) * 0.2 + rnd() * 0.05;
+  }
+  geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 1));
+  const reveal = { value: 1 };
+  mesh.material.onBeforeCompile = (sh) => {
+    sh.uniforms.uReveal = reveal;
+    sh.vertexShader = 'attribute float aSeed;\nuniform float uReveal;\nvarying float vMix;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\n float kk = clamp(uReveal * 2.0 - aSeed, 0.0, 1.0); vMix = kk; transformed *= max(kk, 0.001);',
+    );
+    sh.fragmentShader = 'varying float vMix;\n' + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      '#include <color_fragment>\n diffuseColor.rgb = mix(vec3(1.0, 0.85, 0.35), diffuseColor.rgb, smoothstep(0.0, 1.0, vMix));',
+    );
+  };
+  mesh.instanceMatrix.needsUpdate = true;
+  mesh.instanceColor.needsUpdate = true;
+  mesh.receiveShadow = hiQ;
+  mesh.frustumCulled = false;
+  return { mesh, reveal };
+}
+
+/** Scritta di seggiolini bianchi (Distinti, dal 2020) rasterizzata sulla griglia file × posti. */
+function letteringMask(model) {
+  const Lt = S.lettering;
+  const block = model.blocks.find((b) => b.sector.id === Lt.sector && b.tierId === Lt.tier);
+  const set = new Set();
+  if (!block) return set;
+  const rows = block.rows.slice(Lt.rowFrom - 1, Lt.rowFrom - 1 + Lt.rows);
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const raster = (w) => {
+    c.width = w; c.height = Lt.rows;
+    g.clearRect(0, 0, w, Lt.rows);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `900 ${Lt.rows * 1.32}px Arial, sans-serif`;
+    const tw = g.measureText(Lt.text).width;
+    g.setTransform(w / tw * 0.98, 0, 0, 1, w / 2, Lt.rows / 2 + 1);
+    g.fillText(Lt.text, 0, 0);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const d = g.getImageData(0, 0, w, Lt.rows).data;
+    let count = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 128) count++;
+    return { d, count };
+  };
+  // larghezza scelta per avvicinarsi ai 1.400 seggiolini dichiarati
+  let best = null;
+  for (let w = 60; w <= 260; w += 4) { const r = raster(w); if (!best || Math.abs(r.count - 1400) < Math.abs(best.count - 1400)) best = { ...r, w }; }
+  const { d, w } = best;
+  rows.forEach((row, ri) => {
+    const gy = Lt.rows - 1 - ri; // file alte = parte alta della scritta
+    const off = Math.floor((row.count - w) / 2);
+    for (let gx = 0; gx < w; gx++) {
+      if (d[(gy * w + gx) * 4 + 3] > 128) {
+        const j = row.count - 1 - (off + gx); // letta da chi guarda dal lato opposto
+        if (j >= 0 && j < row.count) set.add(row.first + j);
+      }
+    }
+  });
+  return set;
+}
+
+function screensAndGantry(curve, model) {
+  const grp = new THREE.Group();
+  const sup = S.tiers.sup;
+  const dTop = sup.d0 + sup.rows * sup.tread;
+  const yTop = sup.y0 + sup.rows * sup.rise;
+  // due maxischermi nella parte alta degli spalti (2019) [V]; posizione negli angoli [S]
+  const scr = document.createElement('canvas'); scr.width = 512; scr.height = 256;
+  const g = scr.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 512, 256); gr.addColorStop(0, '#0d3b66'); gr.addColorStop(1, '#2aa4dc');
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+  for (let i = 0; i < 512; i += 4) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(i, 0, 1, 256); }
+  const tex = new THREE.CanvasTexture(scr); tex.colorSpace = THREE.SRGBColorSpace;
+  const face = new THREE.MeshBasicMaterial({ map: tex });
+  const frame = new THREE.MeshStandardMaterial({ color: '#1b1f24', roughness: 0.6 });
+  const corners = [];
+  for (const b of model.blocks) if (b.tierId === 'sup' && (b.sector.id === 'ca' || b.sector.id === 'cb')) corners.push(b.sector.id === 'ca' ? b.u1 : b.u0 + 0.0);
+  for (const u of corners) {
+    const p = curve.at(u % 1, dTop - 1, new THREE.Vector3(), yTop + 4.5);
+    const s = new THREE.Group();
+    const box = new THREE.Mesh(new THREE.BoxGeometry(16.5, 7.3, 0.8), frame);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(15.8, 6.8), face); f.position.z = -0.41; f.rotation.y = Math.PI;
+    s.add(box, f);
+    s.position.copy(p);
+    s.lookAt(0, p.y - 10, 0);
+    s.rotateY(Math.PI);
+    grp.add(s);
+  }
+  // "dirigibile": postazione sopraelevata per telecronisti e regie sopra la tribuna [V]; misure [S]
+  const R = S.roof;
+  const gan = new THREE.Mesh(
+    ribbon(curve, [[R.dInner + 6, R.yInner - 5], [R.dInner + 6, R.yInner - 2.2], [R.dInner + 9.5, R.yInner - 2.2], [R.dInner + 9.5, R.yInner - 5], [R.dInner + 6, R.yInner - 5]], { u0: 0.2, u1: 0.3, segs: 40, closed: false }),
+    new THREE.MeshStandardMaterial({ color: '#e6e9ec', roughness: 0.5, side: THREE.DoubleSide }),
+  );
+  grp.add(gan);
+  return grp;
+}
+
+function sectorLabels(curve, model) {
+  const grp = new THREE.Group();
+  const seen = new Set();
+  for (const b of model.blocks) {
+    if (b.tierId !== 'sup' || seen.has(b.sector.id)) continue;
+    seen.add(b.sector.id);
+    const u = (b.u0 + b.u1) / 2;
+    const p = curve.at(u % 1, 30, new THREE.Vector3(), 52);
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d');
+    const font = '800 54px Archivo, sans-serif';
+    const txt = b.sector.name.toUpperCase();
+    g.font = font;
+    const tw = Math.ceil(g.measureText(txt).width);
+    c.width = tw + 64; c.height = 96;
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(7,11,20,.78)';
+    g.beginPath(); g.roundRect(4, 10, c.width - 8, 76, 38); g.fill();
+    g.fillStyle = '#ffffff'; g.fillText(txt, c.width / 2, 50);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    s.scale.set(7.5 * c.width / 96, 7.5, 1);
+    s.position.copy(p);
+    s.renderOrder = 10;
+    grp.add(s);
+  }
+  return grp;
+}
+
+/* =========================================================== avvio */
+
+if (webglAvailable()) {
+  // le etichette usano il font del sito: si costruisce dopo il caricamento dei font
+  const ready = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => new Promise((r) => requestAnimationFrame(() => { build(); r(); })));
+  boot([ready]);
+} else {
+  noWebGLFallback();
+  boot([]);
+}
+// lo scroll dentro l'esploratore è gestito dai controlli, non da Lenis
+if (lenis && lenis.stop) { /* Lenis resta attivo sul resto della pagina */ }

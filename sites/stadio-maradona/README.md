@@ -1,0 +1,143 @@
+# Stadio Maradona 3D — Vista dal posto
+
+> Valgono anche `docs/PROMPT-BASE.md` (livello di qualità) e `docs/BRIEF.md` (regole operative), salvo le deroghe
+> elencate sotto: questo progetto non è il sito di un brand ma uno strumento 3D su un edificio pubblico reale.
+
+## Prompt del progetto
+
+> Vorrei creare lo stadio maradona in 3d, quanto oiu fedele possibile, per i posti...
+
+Il messaggio si interrompe qui. Il committente ha poi precisato:
+- **scopo**: "Vista dal posto": scegli settore, fila e posto e la camera mostra la visuale da lì;
+- **dati sui posti**: ricostruiti da fonti pubbliche, segnalando cosa è approssimato;
+- **collocazione**: nuovo sito nella repo (`sites/stadio-maradona/`).
+
+## Dati del progetto
+
+- **Soggetto**: Stadio Diego Armando Maradona (ex San Paolo), Fuorigrotta, Napoli. Proprietà del Comune di Napoli.
+- **Settore** (`sector` in `sites.json`): `sport`.
+- **Pubblico / obiettivo**: chi compra un biglietto e vuole sapere cosa vedrà da quel posto.
+- **Materiali forniti**: nessuno.
+- **Nessun marchio**: niente stemmi o loghi di società sportive. La scritta "NAPOLI" fatta di seggiolini fa parte
+  dell'arredo dello stadio dal dicembre 2020 e viene riprodotta come elemento architettonico.
+
+## Fonti e grado di fedeltà
+
+Legenda: **[V]** verificato su fonte pubblica, **[S]** stima di ricostruzione. Ogni valore in `data.js` porta la sua etichetta.
+
+| Elemento | Valore nel modello | Stato | Fonte |
+|---|---|---|---|
+| Capienza totale | 54.726 (inferiore 20.455, superiore 34.271) | V | [it.wikipedia](https://it.wikipedia.org/wiki/Stadio_Diego_Armando_Maradona_(Napoli)) |
+| Capienza per settore e anello | tabella sotto | V | it.wikipedia |
+| Pianta ellittica, cemento armato, Cocchia 1959 | superellisse 94 × 52 m (bordo interno), esponente 2,4 | V forma, S misure | it.wikipedia, [webuildvalue](https://www.webuildvalue.com/it/facts/stadio-san-paolo-napoli.html) |
+| Campo | 105 × 68 m (en.wikipedia riporta 110 × 68) | V | it.wikipedia |
+| Pista d'atletica | 8 corsie, Mondotrack WS azzurra con fasce grigie (2019) | V | it.wikipedia, [Mondo](https://www.mondoworldwide.com/na/en/spaziomondo/projects/san-paolo-stadium-naples), [Sky Sport](https://sport.sky.it/calcio/serie-a/2019/06/29/san-paolo-napoli-stadio-foto) |
+| Due anelli in uso, terzo anello chiuso e coperto da teloni | 21 + 27 file; terzo anello non selezionabile | V struttura, S numero di file | it.wikipedia |
+| Copertura 1990 | 28 piloni d'acciaio a cavalletto, sbalzo di ~30 m, policarbonato traslucido | V | en.wikipedia |
+| Facciata | 56 costoloni in cemento armato | V | webuildvalue |
+| Seggiolini 2019 | prevale l'azzurro, effetto pixel con blu, grigio, bianco, giallo | V colori, S proporzioni | [SwimSwam](https://swimswam.com/universiadi-napoli-2019-ecco-il-nuovo-volto-dello-stadio-san-paolo/) |
+| Scritta "NAPOLI" | 1.400 seggiolini bianchi nei Distinti | V esistenza e numero, S anello e file | it.wikipedia |
+| Vetrate al posto delle ringhiere | lastre davanti a ogni anello | V | en.wikipedia |
+| Maxischermi | 2 in alto sugli spalti, agli angoli delle curve | V numero, S posizione | [Goal](https://www.goal.com/it/notizie/napoli-nuovo-san-paolo-seggiolini-azzurri-due-maxischermi/ah4k6xtzua8310plph59oy0qy) |
+| "Dirigibile" TV sopra la tribuna | volume sospeso sotto la copertura | V esistenza, S misure | it.wikipedia |
+| Orientamento nord/sud | non rappresentato | — | non verificato |
+
+### Come sono disposti i settori
+
+Gli archi dei settori non sono misurati. In ogni anello ogni settore riceve una porzione di pianta proporzionale ai
+suoi posti ufficiali. L'ordine segue le fonti: Distinti adiacenti alla Curva A, perché il vecchio tabellone stava al
+loro incrocio, e Tribune sul lato opposto. Il settore ospiti è all'angolo Curva A / Tribuna Posillipo, come indica una
+guida, ma le fonti non concordano: **da confermare** con la piantina ufficiale del settore ospiti.
+Anche l'ordine di Family, Autorità e Centrale Inferiore nell'anello inferiore delle tribune è una stima.
+
+Le file sono numerate dal basso (fila 1 = la più vicina al campo). I posti sono numerati da sinistra a destra per chi
+guarda il campo, con una scala ogni ~14 m. **Non sono la numerazione dei biglietti**: la pagina lo dice esplicitamente.
+
+### Capienze: modello e dati ufficiali
+
+| Settore | Anello | Modello | Ufficiale | Scarto |
+|---|---|---|---|---|
+| Curva B | inferiore | 5.167 | 5.015 | +3,0% |
+| Tribuna Family | inferiore | 934 | 944 | −1,1% |
+| Tribuna Autorità | inferiore | 1.060 | 1.056 | +0,4% |
+| Tribuna Centrale Inferiore | inferiore | 1.432 | 1.404 | +2,0% |
+| Settore Ospiti | inferiore | 1.030 | 1.029 | +0,1% |
+| Curva A | inferiore | 4.764 | 4.623 | +3,0% |
+| Distinti | inferiore | 6.606 | 6.384 | +3,5% |
+| Curva B | superiore | 7.931 | 8.044 | −1,4% |
+| Tribuna Nisida | superiore | 2.040 | 2.105 | −3,1% |
+| Tribuna Posillipo | superiore | 4.531 | 4.581 | −1,1% |
+| Settore Ospiti | superiore | 2.441 | 2.482 | −1,7% |
+| Curva A | superiore | 7.363 | 7.484 | −1,6% |
+| Distinti | superiore | 9.473 | 9.575 | −1,1% |
+| **Totale** | | **54.772** | **54.726** | **+0,08%** |
+
+### Per renderlo più fedele
+
+1. Il contorno reale da OpenStreetMap (`leisure=stadium`, `leisure=pitch`) dà semiassi e orientamento.
+   `overpass-api.de` non è raggiungibile da questa sessione e la richiesta di abilitarlo è stata rifiutata dal servizio.
+2. La piantina ufficiale dei settori, usata da biglietteria e regolamento d'uso, dà confini, blocchi e numero di file.
+3. Foto da posti noti ("fila X posto Y") per tarare quote e pendenze degli anelli.
+
+Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
+
+## Concept
+
+- **Idea portante**: il modello 3D è il biglietto. Prima scegli, poi ti siedi e guardi.
+- **Prodotto eroe**: lo stadio, ricostruito in codice: gradoni, 54.772 seggiolini istanziati, copertura, pista e campo regolamentari.
+- **Processo raccontato dallo scroll**: la camera parte dall'alto al tramonto e scende nella conca. Nella battuta 1959
+  la copertura e il terzo anello si sollevano fuori campo e i seggiolini scompaiono. Nel 1990 la copertura ridiscende e
+  si accendono i fari. Nel 2019 i seggiolini tornano con un'onda di colore. Lo scroll finisce nell'esploratore.
+- **Particelle**: pulviscolo nei fasci dei fari (solo di sera), stelle.
+- **Morphing / trasformazione**: comparsa e scomparsa dei seggiolini con un'onda che gira attorno allo stadio (shader per istanza); costruzione del 1990.
+- **Palette e font**: notte di partita (#070b14), azzurro dei seggiolini (#37b6ea), giallo segnaposto (#ffd23f). Archivo (larghezze 62–125), JetBrains Mono.
+- **Call to action**: "Vista dal posto" nella barra in alto; "Siediti qui" nel pannello. Nessun link esterno.
+
+## Deroghe alle regole generali
+
+| Regola | Decisione | Motivo |
+|---|---|---|
+| Video Higgsfield MAGI-2 obbligatorio | **Nessun video** | Il requisito è la fedeltà: un video generato inventerebbe tribune, colori e scritte, e non si può legare a un posto. Il protagonista è il modello 3D. |
+| Foto ufficiali del brand | Nessuna foto | Non è un brand; foto di terzi avrebbero problemi di licenza |
+| Parallax multilivello, cursore | Cursore custom attivo; il parallasse lo fanno la camera e il decentramento ottico | Strumento d'uso più che vetrina |
+
+## Interazione
+
+- **Vista d'insieme**: trascina per ruotare, rotella o pizzico per lo zoom. Al passaggio del mouse compare il nome del settore; un tocco sceglie il posto più vicino; un doppio tocco ti fa sedere.
+- **Pannello**: menu Settore → Anello → Fila → Posto e il pulsante "Siediti qui". Mostra distanza dal centro del campo, altezza degli occhi e angolo sul campo.
+- **Vista dal posto**: occhi a 1,18 m dalla pedata da seduti, 1,62 m in piedi. Trascina per guardarti intorno (±135°) e usa la rotella o il pizzico come un binocolo (fov 14–90°). In verticale il fov si allarga in automatico.
+- **Toolbar**: Vista d'insieme, In piedi/Seduto, Sera/Giorno. Esc torna alla vista d'insieme; le frecce ruotano lo sguardo; + e − regolano lo zoom.
+
+## File
+
+| File | Ruolo |
+|---|---|
+| `data.js` | tutti i numeri dello stadio, con etichetta V/S |
+| `stadium.js` | pianta (superellisse ad arco costante, offset vero), archi dei settori dalle capienze, modello file/posti, geometrie dei gradoni |
+| `controls.js` | orbita e prima persona (mouse, touch, tastiera) |
+| `main.js` | scena, luci sera/notte/giorno, intro allo scroll, esploratore e pannello |
+| `scripts/check-seats.mjs` | verifica: esploratore, tocco sulle tribune, 5 posti, ritorno, fallback senza WebGL, desktop e mobile |
+
+## Checklist (da `docs/PROMPT-BASE.md`)
+
+- [x] ~~Video scroll-driven~~: deroga, vedi sopra
+- [x] Scena Three.js narrativa con camera movement (gru dall'alto alla conca, voli verso il posto)
+- [x] Parallasse: piani di profondità della camera e decentramento ottico; nessun parallasse DOM
+- [x] Morphing (onda dei seggiolini, smontaggio e rimontaggio del 1990)
+- [x] Transizioni: voli di camera su curva di Bézier tra la vista d'insieme e il posto
+- [x] Reveal tipografici (split per parole)
+- [x] Sezione guidata dallo scroll (intro in scrub) e sezione a schermo intero (esploratore)
+- [x] Illuminazione dinamica (tramonto → notte con i fari; giorno)
+- [x] Particelle (pulviscolo nei fari, stelle)
+- [x] Microinterazioni (cursore, tooltip sui settori, marcatore pulsante, chip)
+- [x] Fallback senza WebGL; su mobile niente ombre, seggiolino semplificato e texture del campo a 2048 px
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=stadio-maradona`: PASS)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots-local.mjs`, `scripts/check-seats.mjs`: tutti i controlli superati)
+- [ ] 60 FPS su GPU reale: da misurare su dispositivo (in CI il rendering è software, SwiftShader)
+
+## Stato e note
+
+- Stato: sviluppo (`"status": "dev"`, `"lab": false` in `sites.json`: non ancora nel portfolio né su Netlify).
+- Autovalutazione: la vista dal posto restituisce in modo convincente distanza, altezza e angolo sul campo. I limiti
+  veri sono quelli dichiarati: contorno e confini dei settori stimati, numerazione indicativa, terzo anello e facciata semplificati.
+  La parte più preziosa da aggiungere è la piantina ufficiale.

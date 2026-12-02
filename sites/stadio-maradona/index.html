@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stadio Maradona 3D — Vista dal posto</title>
+  <meta name="description" content="Ricostruzione 3D dello Stadio Diego Armando Maradona di Napoli: scegli settore, fila e posto e guarda il campo da lì.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070b14">
+  <meta property="og:title" content="Stadio Maradona 3D — Vista dal posto">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><ellipse cx='32' cy='32' rx='28' ry='20' fill='none' stroke='%2337b6ea' stroke-width='6'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span>Fuorigrotta · Napoli</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-label="Modello 3D dello stadio"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top">Maradona <b>3D</b></a>
+    <nav class="nav__links"><a href="#storia">Lo stadio</a><a href="#posti" class="nav__cta">Vista dal posto</a></nav>
+  </header>
+
+  <main id="top">
+    <!-- INTRO: lo scroll è la gru che porta la camera dentro la conca -->
+    <section class="intro" id="storia">
+      <div class="beat beat--hero">
+        <p class="kicker" data-reveal>Fuorigrotta, Napoli · Piazzale Vincenzo Tecchio</p>
+        <h1 class="hero__title" data-split="words">Stadio Diego Armando Maradona</h1>
+        <p class="hero__sub" data-reveal>Una ricostruzione 3D per vedere il campo da qualsiasi posto prima di sceglierlo.</p>
+        <p class="scroll-hint" aria-hidden="true">Scorri</p>
+      </div>
+      <div class="beat beat--fact" data-beat>
+        <span class="beat__num" id="fact1-num"></span>
+        <h2 data-split="words" id="fact1-title"></h2>
+        <p id="fact1-text"></p>
+      </div>
+      <div class="beat beat--fact beat--right" data-beat>
+        <span class="beat__num" id="fact2-num"></span>
+        <h2 data-split="words" id="fact2-title"></h2>
+        <p id="fact2-text"></p>
+      </div>
+      <div class="beat beat--fact" data-beat>
+        <span class="beat__num" id="fact3-num"></span>
+        <h2 data-split="words" id="fact3-title"></h2>
+        <p id="fact3-text"></p>
+      </div>
+    </section>
+
+    <!-- ESPLORATORE: scelta del posto e vista in prima persona -->
+    <section class="explorer" id="posti" data-lenis-prevent>
+      <div class="explorer__hit" id="hit" aria-hidden="true"></div>
+
+      <aside class="panel" id="panel" aria-label="Scegli il posto">
+        <div class="panel__head">
+          <p class="kicker">Vista dal posto</p>
+          <h2 class="panel__title" id="sel-title">Scegli un settore</h2>
+          <p class="panel__hint" id="sel-hint">Tocca le tribune nel modello o usa i menu.</p>
+          <button type="button" class="panel__toggle" id="b-change" aria-expanded="false" aria-controls="picker">Cambia posto</button>
+        </div>
+        <form class="picker" id="picker" autocomplete="off">
+          <label><span>Settore</span><select id="f-sector"></select></label>
+          <label><span>Anello</span><select id="f-tier"></select></label>
+          <div class="picker__row">
+            <label><span>Fila</span><select id="f-row"></select></label>
+            <label><span>Posto</span><select id="f-seat"></select></label>
+          </div>
+          <button class="btn btn--primary" type="submit" id="go">Siediti qui</button>
+        </form>
+        <dl class="stats" id="stats" hidden>
+          <div><dt>Dal centro campo</dt><dd id="st-dist">—</dd></div>
+          <div><dt>Altezza occhi</dt><dd id="st-h">—</dd></div>
+          <div><dt>Angolo sul campo</dt><dd id="st-ang">—</dd></div>
+        </dl>
+        <p class="panel__note">Geometria e numerazione ricostruite da fonti pubbliche: file e posti sono indicativi, non quelli dei biglietti.</p>
+      </aside>
+
+      <div class="toolbar" id="toolbar">
+        <button type="button" class="chip" id="b-overview" data-hover>Vista d'insieme</button>
+        <button type="button" class="chip" id="b-stand" data-hover aria-pressed="false">In piedi</button>
+        <button type="button" class="chip" id="b-time" data-hover aria-pressed="true">Sera</button>
+      </div>
+
+      <div class="tooltip" id="tip" role="status" aria-live="polite"></div>
+      <p class="concept-note">Progetto dimostrativo indipendente, non affiliato al Comune di Napoli né alla SSC Napoli. Modello e numerazione dei posti sono ricostruzioni indicative.</p>
+      <p class="gesture" id="gesture">Trascina per guardarti intorno · rotella o pizzico per lo zoom</p>
+    </section>
+  </main>
+
+</body>
+</html>

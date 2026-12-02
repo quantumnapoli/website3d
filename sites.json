@@ -316,6 +316,20 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "stadio-maradona",
+      "name": "Stadio Maradona 3D",
+      "sector": "sport",
+      "status": "dev",
+      "lab": false,
+      "category": "Stadio · Napoli, Fuorigrotta",
+      "concept": "Vista dal posto — scegli settore, fila e posto e guarda il campo da lì",
+      "colors": {
+        "bg": "#070b14",
+        "fg": "#eef3f8",
+        "accent": "#37b6ea"
+      }
     }
   ]
 }
