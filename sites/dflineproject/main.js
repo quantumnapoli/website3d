@@ -844,3 +844,16 @@ if (!reducedMotion) {
 }
 
 window.addEventListener('load', () => ScrollTrigger.refresh());
+
+// rete di sicurezza: se l'altezza della pagina cambia dopo il calcolo dei trigger (immagini lazy, font, resize del
+// contenuto) le posizioni di pin e scrub vanno ricalcolate, altrimenti le sezioni pinnate si fermano nel punto sbagliato
+{
+  let lastH = document.documentElement.scrollHeight, timer = 0;
+  new ResizeObserver(() => {
+    const h = document.documentElement.scrollHeight;
+    if (Math.abs(h - lastH) < 2) return;
+    lastH = h;
+    clearTimeout(timer);
+    timer = setTimeout(() => ScrollTrigger.refresh(), 180);
+  }).observe($('main'));
+}
