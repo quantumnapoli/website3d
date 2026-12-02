@@ -154,7 +154,7 @@
         <p class="kicker kicker--spaced">La squadra</p>
         <h2 class="roster__title" id="roster-title" data-chars>La <em>rosa</em></h2>
         <p class="roster__lead">I protagonisti della<br>stagione 2026/27.</p>
-        <a class="btn btn--ghost magnetic roster__all" href="https://www.napolibasketball.com/en/roster-maschile" target="_blank" rel="noopener">Vedi tutta la rosa <i aria-hidden="true">→</i></a>
+        <button class="btn btn--ghost magnetic roster__all" type="button" data-open-squad>Vedi tutta la rosa <i aria-hidden="true">→</i></button>
       </div>
 
       <div class="deck" data-deck>
@@ -163,6 +163,65 @@
         <button class="round deck__prev magnetic" type="button" data-prev aria-label="Giocatore precedente">←</button>
         <button class="round deck__next magnetic" type="button" data-next aria-label="Giocatore successivo">→</button>
         <p class="deck__count" aria-live="polite"><span data-cur>01</span> / <span data-tot>13</span></p>
+      </div>
+      <div class="roster__more"><button class="btn btn--ghost" type="button" data-open-squad>Vedi tutta la rosa <i aria-hidden="true">→</i></button></div>
+    </section>
+
+    <!-- 5. LA ROSA IN NUMERI — dati ricavati dalla rosa ufficiale, disposti sul campo -->
+    <section class="stats" id="numeri" aria-labelledby="stats-title">
+      <div class="stats__copy">
+        <p class="kicker kicker--spaced">Stagione 2026/27</p>
+        <h2 class="stats__title" id="stats-title" data-chars>La rosa <em>in numeri</em></h2>
+        <ul class="stats__list" role="list" data-stats></ul>
+        <p class="stats__hint">Tocca un ruolo per vedere chi lo gioca.</p>
+      </div>
+      <div class="court" data-court>
+        <svg class="court__lines" viewBox="0 0 500 470" aria-hidden="true">
+          <rect x="10" y="10" width="480" height="450" rx="6"/>
+          <path d="M10 460 H490"/>
+          <rect x="170" y="10" width="160" height="190"/>
+          <circle cx="250" cy="200" r="60"/>
+          <path d="M40 10 V140 A220 220 0 0 0 460 140 V10"/>
+          <path d="M215 52 H285"/>
+          <circle cx="250" cy="62" r="9"/>
+          <path d="M190 460 A60 60 0 0 1 310 460"/>
+        </svg>
+        <div class="court__dots" data-dots></div>
+        <p class="court__label" aria-live="polite" data-court-label></p>
+      </div>
+    </section>
+
+    <!-- 6. LA CASA — racconto orizzontale della serata al palazzetto -->
+    <section class="home" id="casa" aria-label="PalaBarbuto, la nostra casa">
+      <div class="home__pin">
+        <p class="home__ghost" aria-hidden="true">PalaBarbuto</p>
+        <div class="home__track" data-track>
+          <article class="home__panel">
+            <p class="kicker kicker--spaced">PalaBarbuto · Napoli</p>
+            <h2 class="home__big">Qui si gioca<br><em>in sei</em></h2>
+            <p class="home__text">Cinque in campo, il sesto sugli spalti. La serata comincia prima della palla a due.</p>
+          </article>
+          <article class="home__panel">
+            <span class="home__step" aria-hidden="true">01</span>
+            <h3 class="home__big">Arriva<br><em>presto</em></h3>
+            <p class="home__text">Il riscaldamento, le luci che si abbassano, la presentazione della squadra.</p>
+          </article>
+          <article class="home__panel">
+            <span class="home__step" aria-hidden="true">02</span>
+            <h3 class="home__big">Canta con<br><em>la curva</em></h3>
+            <p class="home__text">Quaranta minuti di voce, dal primo possesso all'ultima sirena.</p>
+          </article>
+          <article class="home__panel">
+            <span class="home__step" aria-hidden="true">03</span>
+            <h3 class="home__big">Vivi l'ultimo<br><em>quarto</em></h3>
+            <p class="home__text">È lì che si decide. È lì che serve tutto il palazzetto.</p>
+            <div class="home__ctas">
+              <a class="btn btn--solid magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Acquista i biglietti <i aria-hidden="true">→</i></a>
+              <a class="btn btn--ghost magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Abbonamenti <i aria-hidden="true">→</i></a>
+            </div>
+          </article>
+        </div>
+        <div class="home__bar" aria-hidden="true"><i></i></div>
       </div>
     </section>
 
@@ -177,6 +236,21 @@
       </ul>
     </section>
   </main>
+
+  <!-- Modal: tutta la rosa -->
+  <dialog class="squad" data-squad aria-labelledby="squad-title">
+    <div class="squad__scroll" data-lenis-prevent>
+      <header class="squad__head">
+        <div>
+          <p class="kicker kicker--spaced">Stagione 2026/27</p>
+          <h2 class="squad__title" id="squad-title">La <em>rosa</em> completa</h2>
+        </div>
+        <button class="round squad__close" type="button" data-close-squad aria-label="Chiudi la rosa">✕</button>
+      </header>
+      <ul class="squad__grid" role="list" data-squad-grid></ul>
+      <p class="squad__foot"><a class="btn btn--ghost" href="https://www.napolibasketball.com/en/roster-maschile" target="_blank" rel="noopener">Schede sul sito ufficiale <i aria-hidden="true">↗</i></a></p>
+    </div>
+  </dialog>
 
   <footer class="concept-note">
     Concept dimostrativo indipendente, non affiliato né approvato da Napoli Basket. Marchi e nomi appartengono ai rispettivi titolari.

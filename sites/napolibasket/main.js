@@ -15,6 +15,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 const CYAN = '#2bbcf0';
+// quote (px) dei piani di ogni card: fondo → numero → giocatore → velatura → nome
+const DEPTH = { frame: 0, border: 4, water: 10, num: 24, logo: 34, fig: 0, figOut: 56, shade: 62, info: 78, dim: 96 };
+const clip = (top, bottom) => `inset(${top}% 0% ${bottom}% 0%)`;
+
 
 const lenis = smoothScroll();
 customCursor();
@@ -34,6 +38,8 @@ const RIDGE = {
 
 const chars = prepChars();
 const deck = buildDeck();
+buildSquad();
+buildStats();
 const heroReady = prepHero();
 
 const webgl = webglAvailable();
@@ -54,6 +60,7 @@ boot([heroReady, document.fonts.ready.catch(() => {})], {
 });
 
 scrollScenes();
+buildHome();
 magnetic();
 tilt();
 navSpy();
@@ -453,21 +460,21 @@ function runExperience() {
 }
 
 // ==================================================================
-// ROSA: mazzo di card DOM
+// ROSA: card in profondità (condivise da mazzo e modal)
 // ==================================================================
-function buildDeck() {
-  const root = $('[data-deck]');
-  const wrap = $('[data-cards]', root);
-  const NP = PLAYERS.length;
-  $('[data-tot]', root).textContent = String(NP).padStart(2, '0');
-  const curEl = $('[data-cur]', root);
+// Ogni card è un piccolo palco 3D: fondo, numero, giocatore, velatura e nome stanno a quote diverse;
+// il giocatore esce dalla cornice in alto e ai lati, e inclinando la card si muove davanti al fondo.
 
-  const cards = PLAYERS.map((p, i) => {
-    const el = document.createElement('article');
-    el.className = 'pcard';
-    el.setAttribute('aria-label', `#${p.n} ${p.first} ${p.last}, ${p.role}`);
-    el.innerHTML = `
+function makeCard(p, i, parent) {
+  const el = document.createElement('article');
+  el.className = 'pcard';
+  el.setAttribute('aria-label', `#${p.n} ${p.first} ${p.last}, ${p.role}, ${p.nat}`);
+  el.innerHTML = `
+    <div class="pcard__body">
       <div class="pcard__frame"><span class="pcard__water" aria-hidden="true">${p.n}</span></div>
+      <svg class="pcard__border" aria-hidden="true"><rect x="1.25" y="1.25" rx="21" ry="21"></rect></svg>
+      <span class="pcard__num" aria-hidden="true">${p.n}</span>
+      <img class="pcard__logo" src="media/brand/logo.svg" alt="" width="60" height="60">
       <div class="pcard__fig" aria-hidden="true">
         <canvas></canvas><canvas></canvas>
         <img alt="" decoding="async">
@@ -475,215 +482,260 @@ function buildDeck() {
         <i class="pcard__scan"></i>
       </div>
       <div class="pcard__shade"></div>
-      <span class="pcard__num" aria-hidden="true">${p.n}</span>
-      <img class="pcard__logo" src="media/brand/logo.svg" alt="" width="60" height="60">
-      <div class="pcard__info">
+      <div class="pcard__info" aria-hidden="true">
         <span class="pcard__first">${p.first}</span>
         <span class="pcard__last">${p.last}</span>
         <span class="pcard__role">${p.role} · ${p.nat}</span>
       </div>
-      <svg class="pcard__border" aria-hidden="true"><rect x="1.25" y="1.25" rx="21" ry="21"></rect></svg>
-      <div class="pcard__dim"></div>`;
-    wrap.appendChild(el);
-    const [n1, n2] = $$('canvas', el);
-    const [p1, p2] = $$('.pcard__fig img', el);
-    p1.src = p.photo; p2.src = p.action;
-    const c = {
-      i, el, p1, p2, n1, n2, imgs: [p1, p2], neons: [n1, n2],
-      rect: $('rect', el), scan: $('.pcard__scan', el), dim: $('.pcard__dim', el),
-      info: $$('.pcard__info > span', el), num: $('.pcard__num', el), water: $('.pcard__water', el),
-      shade: $('.pcard__shade', el), showing: 0, tl: null, swap: null, state: '', neonReady: null,
-    };
-    // contorni neon disegnati quando le foto sono pronte
-    c.neonReady = Promise.all([loadImg(p1), loadImg(p2)]).then(([a, b]) => {
-      if (a) drawNeon(n1, a, 480, 697, { thick: 4, blur: 12 });
-      if (b) drawNeon(n2, b, 480, 697, { thick: 4, blur: 12 });
-    });
-    return c;
-  });
-
-  // il bordo SVG segue la misura reale della card
-  const sizeBorders = () => {
-    cards.forEach((c) => {
-      const w = c.el.offsetWidth, h = c.el.offsetHeight;
-      c.rect.setAttribute('width', Math.max(0, w - 2.5));
-      c.rect.setAttribute('height', Math.max(0, h - 2.5));
-      c.len = 2 * (w + h);
-      c.rect.style.strokeDasharray = c.len;
-    });
+      <div class="pcard__dim"></div>
+    </div>`;
+  parent.appendChild(el);
+  const q = (s) => el.querySelector(s);
+  const [n1, n2] = [...el.querySelectorAll('canvas')];
+  const [p1, p2] = [...el.querySelectorAll('.pcard__fig img')];
+  p1.src = p.photo; p2.src = p.action;
+  const c = {
+    i, p, el, body: q('.pcard__body'), frame: q('.pcard__frame'), fig: q('.pcard__fig'),
+    imgs: [p1, p2], neons: [n1, n2], rect: q('rect'), scan: q('.pcard__scan'), dim: q('.pcard__dim'),
+    info: [...el.querySelectorAll('.pcard__info > span')], num: q('.pcard__num'), water: q('.pcard__water'),
+    logo: q('.pcard__logo'), shade: q('.pcard__shade'), border: q('.pcard__border'),
+    showing: 0, tl: null, swap: null, sway: null, state: '', len: 0,
   };
-  sizeBorders();
+  c.neonReady = Promise.all([loadImg(p1), loadImg(p2)]).then(([a, b]) => {
+    if (a) drawNeon(n1, a, 480, 697, { thick: 4, blur: 12 });
+    if (b) drawNeon(n2, b, 480, 697, { thick: 4, blur: 12 });
+  });
+  gsap.set(c.frame, { z: DEPTH.frame }); gsap.set(c.border, { z: DEPTH.border });
+  gsap.set(c.water, { z: DEPTH.water, xPercent: -50, yPercent: -50 });
+  gsap.set(c.num, { z: DEPTH.num }); gsap.set(c.logo, { z: DEPTH.logo });
+  gsap.set(c.fig, { z: DEPTH.fig, xPercent: -50 });
+  gsap.set(c.shade, { z: DEPTH.shade }); gsap.set(c.el.querySelector('.pcard__info'), { z: DEPTH.info });
+  gsap.set(c.dim, { z: DEPTH.dim });
+  c.tiltX = gsap.quickTo(c.body, 'rotationX', { duration: 0.7, ease: 'power3' });
+  c.tiltY = gsap.quickTo(c.body, 'rotationY', { duration: 0.7, ease: 'power3' });
+  return c;
+}
+
+function sizeBorder(c) {
+  const w = c.el.offsetWidth, h = c.el.offsetHeight;
+  if (!w) return;
+  c.rect.setAttribute('width', Math.max(0, w - 2.5));
+  c.rect.setAttribute('height', Math.max(0, h - 2.5));
+  c.len = 2 * (w + h);
+  c.rect.style.strokeDasharray = c.len;
+}
+
+// stato "laterale": solo sagoma neon, card oscurata, giocatore rientrato nella cornice
+function setSide(c, instant, dimLevel = 0.42) {
+  const dur = instant ? 0 : 0.45;
+  if (c.state === 'side') { gsap.to(c.dim, { opacity: dimLevel, duration: dur, overwrite: true }); return; }
+  c.state = 'side';
+  c.tl && c.tl.kill(); c.swap && c.swap.kill(); c.sway && c.sway.kill();
+  const other = c.neons[1 - c.showing];
+  gsap.to(c.imgs, { opacity: 0, duration: dur, overwrite: true, onComplete: () => { gsap.set(c.imgs, { clipPath: clip(0, 0) }); } });
+  gsap.set(other, { opacity: 0 });
+  gsap.to(c.neons[c.showing], { opacity: 0.9, clipPath: clip(0, 0), duration: dur, overwrite: true });
+  gsap.to([...c.info, c.num], { autoAlpha: 0, y: 0, duration: dur * 0.7, overwrite: true });
+  gsap.to(c.dim, { opacity: dimLevel, duration: dur, overwrite: true });
+  gsap.to(c.water, { opacity: 0.5, duration: dur, overwrite: true });
+  gsap.to(c.scan, { opacity: 0, duration: 0.2, overwrite: true });
+  gsap.to(c.rect, { strokeDashoffset: 0, opacity: 0.45, duration: dur, overwrite: true });
+  gsap.to(c.fig, { z: DEPTH.fig, duration: dur, overwrite: 'auto' });
+  gsap.to(c.body, { rotationX: 0, rotationY: 0, duration: dur, overwrite: true });
+}
+
+// stato iniziale nascosto (card del modal prima di entrare in vista)
+function setHidden(c) {
+  c.state = 'hidden';
+  gsap.set([...c.imgs, ...c.neons], { opacity: 0, clipPath: clip(0, 0) });
+  gsap.set([...c.info, c.num], { autoAlpha: 0 });
+  gsap.set(c.frame, { opacity: 0 });
+  gsap.set([c.water, c.dim, c.logo], { opacity: 0 });
+  gsap.set(c.rect, { opacity: 0 });
+}
+
+// la card si costruisce: bordo che si disegna → neon sulla sagoma → il giocatore esce verso chi guarda
+function activate(c, { fromScratch = false, onDone } = {}) {
+  c.state = 'active';
+  c.tl && c.tl.kill(); c.swap && c.swap.kill();
+  const img = c.imgs[c.showing], neon = c.neons[c.showing];
+  gsap.set([c.imgs[1 - c.showing], c.neons[1 - c.showing]], { opacity: 0 });
+  if (reducedMotion) {
+    gsap.set(img, { opacity: 1, clipPath: clip(0, 0) });
+    gsap.set(neon, { opacity: 0.5, clipPath: clip(0, 0) });
+    gsap.set([...c.info, c.num], { autoAlpha: 1, y: 0 });
+    gsap.set([c.frame, c.water, c.logo], { opacity: 1 });
+    gsap.set(c.dim, { opacity: 0 });
+    gsap.set(c.rect, { strokeDashoffset: 0, opacity: 1 });
+    gsap.set(c.fig, { z: DEPTH.figOut });
+    onDone && onDone();
+    return;
+  }
+  const scanY = { v: 100 };
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => onDone && onDone() });
+  c.tl = tl;
+  tl.to(c.dim, { opacity: 0, duration: 0.45 }, 0)
+    .fromTo(c.rect, { strokeDashoffset: c.len, opacity: 1 }, { strokeDashoffset: 0, duration: fromScratch ? 0.9 : 0.7, ease: 'power2.inOut' }, 0)
+    .to([c.water, c.logo], { opacity: 1, duration: 0.6 }, 0.1)
+    .set(c.fig, { z: DEPTH.fig }, 0);
+  if (fromScratch) tl.fromTo(c.frame, { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.7 }, 0);
+  tl.set(img, { opacity: 0 }, 0)
+    .fromTo(neon, { clipPath: clip(100, 0), opacity: 1 }, { clipPath: clip(0, 0), duration: 0.6, ease: 'power2.inOut' }, 0.25)
+    .to(neon, { keyframes: { opacity: [1, 0.25, 1, 0.45, 1] }, duration: 0.4, ease: 'none' }, 0.75)
+    .set(img, { opacity: 1, clipPath: clip(100, 0), filter: 'brightness(2.4) saturate(.3)' }, 1.05)
+    .set(c.scan, { opacity: 1, top: '100%' }, 1.05)
+    .to(scanY, {
+      v: 0, duration: 0.8, ease: 'power2.inOut',
+      onUpdate: () => { img.style.clipPath = clip(scanY.v, 0); c.scan.style.top = `${scanY.v}%`; },
+    }, 1.05)
+    // il giocatore si stacca dal fondo e viene avanti, con un piccolo colpo della card
+    .to(c.fig, { z: DEPTH.figOut, duration: 1.1, ease: 'back.out(1.8)' }, 1.55)
+    .fromTo(c.body, { rotationX: 9 }, { rotationX: 0, duration: 1.2, ease: 'elastic.out(1, 0.6)' }, 1.55)
+    .to(img, { filter: 'brightness(1) saturate(1)', duration: 0.8, ease: 'power2.out' }, 1.5)
+    .to(c.scan, { opacity: 0, duration: 0.3 }, 1.8)
+    .to(neon, { opacity: 0.5, duration: 0.6 }, 1.7)
+    .fromTo(c.num, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 1.3)
+    .fromTo(c.info, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08 }, 1.4);
+}
+
+// foto 1 ↔ foto 2: linea di scansione dall'alto in basso, il giocatore resta fuori dalla card
+function swapPhoto(c, onDone) {
+  if (c.state !== 'active' || (c.tl && c.tl.isActive()) || (c.swap && c.swap.isActive())) return;
+  const from = c.showing, to = 1 - from;
+  const iFrom = c.imgs[from], iTo = c.imgs[to], nFrom = c.neons[from], nTo = c.neons[to];
+  c.showing = to;
+  const y = { v: 0 };
+  gsap.set(iTo, { opacity: 1, clipPath: clip(0, 100), filter: 'brightness(1.8) saturate(.6)' });
+  gsap.set(nTo, { opacity: 0.85, clipPath: clip(0, 100) });
+  gsap.set(c.scan, { opacity: 1, top: '0%' });
+  c.swap = gsap.timeline({ onComplete: () => { gsap.set([iFrom, nFrom], { opacity: 0, clipPath: clip(0, 0) }); onDone && onDone(); } })
+    .to(y, {
+      v: 100, duration: reducedMotion ? 0.01 : 0.95, ease: 'power2.inOut',
+      onUpdate: () => {
+        const v = y.v;
+        iTo.style.clipPath = clip(0, 100 - v); nTo.style.clipPath = clip(0, 100 - v);
+        iFrom.style.clipPath = clip(v, 0); nFrom.style.clipPath = clip(v, 0);
+        c.scan.style.top = `${v}%`;
+      },
+    })
+    .to(iTo, { filter: 'brightness(1) saturate(1)', duration: 0.6 }, 0.5)
+    .to(nTo, { opacity: 0.5, duration: 0.6 }, 0.6)
+    .to(c.scan, { opacity: 0, duration: 0.25 }, 0.85)
+    // durante la scansione il giocatore "respira" in avanti
+    .to(c.fig, { z: DEPTH.figOut + 26, duration: 0.45, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
+  gsap.fromTo(c.rect, { opacity: 1 }, { opacity: 0.7, duration: 0.9, yoyo: true, repeat: 1 });
+}
+
+// inclinazione col puntatore sopra un elemento
+function pointerTilt(area, getCard, { x = 16, y = 11 } = {}) {
+  if (!finePointer || reducedMotion) return;
+  area.addEventListener('pointermove', (e) => {
+    const c = getCard(e); if (!c || c.state !== 'active') return;
+    const r = c.el.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+    c.tiltY(nx * x); c.tiltX(-ny * y);
+  });
+  area.addEventListener('pointerleave', () => { const c = getCard(); if (c) { c.tiltX(0); c.tiltY(0); } });
+}
+
+// da touch: oscillazione lenta, così la profondità si vede anche senza mouse
+function idleSway(c) {
+  if (finePointer || reducedMotion) return;
+  c.sway && c.sway.kill();
+  c.sway = gsap.timeline({ repeat: -1, yoyo: true, defaults: { ease: 'sine.inOut' } })
+    .fromTo(c.body, { rotationY: -10, rotationX: 4 }, { rotationY: 10, rotationX: -3, duration: 2.6 });
+}
+
+// ------------------------------------------------------------------
+// Mazzo della sezione "La rosa"
+// ------------------------------------------------------------------
+function buildDeck() {
+  const root = $('[data-deck]');
+  const wrap = $('[data-cards]', root);
+  const NP = PLAYERS.length;
+  $('[data-tot]', root).textContent = String(NP).padStart(2, '0');
+  const curEl = $('[data-cur]', root);
+  const cards = PLAYERS.map((p, i) => makeCard(p, i, wrap));
+  const sizeAll = () => cards.forEach(sizeBorder);
+  sizeAll();
 
   let cur = 0, entered = false, inView = false, lock = 0, autoCall = null;
   const wrapD = (i) => { let d = i - cur; d = ((d % NP) + NP) % NP; if (d > NP / 2) d -= NP; return d; };
 
-  // posizione di ogni card in base alla distanza dalla card attiva
   function pose(d) {
     const ad = Math.abs(d), sg = Math.sign(d);
     const cw = cards[0].el.offsetWidth;
     if (isMobile) {
-      if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1 };
-      if (ad === 1) return { x: sg * 0.66 * cw, scale: 0.8, rotationY: -sg * 14, z: 5, o: 1 };
-      return { x: sg * 1.1 * cw, scale: 0.62, rotationY: -sg * 20, z: 1, o: 0 };
+      if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1, dim: 0 };
+      if (ad === 1) return { x: sg * 0.68 * cw, scale: 0.8, rotationY: -sg * 18, z: 5, o: 1, dim: 0.42 };
+      return { x: sg * 1.1 * cw, scale: 0.62, rotationY: -sg * 24, z: 1, o: 0, dim: 0.6 };
     }
-    if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1 };
-    if (ad === 1) return { x: sg * 0.56 * cw, scale: 0.8, rotationY: -sg * 16, z: 5, o: 1 };
-    if (ad === 2) return { x: sg * 0.98 * cw, scale: 0.64, rotationY: -sg * 22, z: 2, o: 0.55 };
-    return { x: sg * 1.3 * cw, scale: 0.5, rotationY: -sg * 26, z: 1, o: 0 };
+    if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1, dim: 0 };
+    if (ad === 1) return { x: sg * 0.6 * cw, scale: 0.8, rotationY: -sg * 18, z: 5, o: 1, dim: 0.42 };
+    if (ad === 2) return { x: sg * 1.02 * cw, scale: 0.64, rotationY: -sg * 24, z: 2, o: 1, dim: 0.66 };
+    return { x: sg * 1.3 * cw, scale: 0.5, rotationY: -sg * 28, z: 1, o: 0, dim: 0.7 };
   }
   function layout(duration) {
     cards.forEach((c) => {
-      const d = wrapD(c.i);
-      const P = pose(d);
+      const P = pose(wrapD(c.i));
       c.el.style.zIndex = P.z;
       c.el.style.pointerEvents = P.o > 0 ? 'auto' : 'none';
       gsap.to(c.el, { x: P.x, scale: P.scale, rotationY: P.rotationY, autoAlpha: entered ? P.o : 0, duration, ease: 'power3.inOut', overwrite: 'auto' });
+      if (entered && c.i !== cur) setSide(c, duration === 0, P.dim);
     });
   }
-  gsap.set(cards.map((c) => c.el), { autoAlpha: 0, transformPerspective: 1400 });
+  gsap.set(cards.map((c) => c.el), { autoAlpha: 0 });
   layout(0);
 
-  // ----- stati della card -----
-  const clip = (top, bottom) => `inset(${top}% 0% ${bottom}% 0%)`;
-  function setSide(c, instant) {
-    if (c.state === 'side') return;
-    c.state = 'side';
-    c.tl && c.tl.kill(); c.swap && c.swap.kill();
-    const dur = instant ? 0 : 0.45;
-    const other = c.neons[1 - c.showing];
-    gsap.to(c.imgs, { opacity: 0, duration: dur, overwrite: true, onComplete: () => { gsap.set(c.imgs, { clipPath: clip(0, 0) }); } });
-    gsap.set(other, { opacity: 0 });
-    gsap.to(c.neons[c.showing], { opacity: 0.9, clipPath: clip(0, 0), duration: dur, overwrite: true });
-    gsap.to([...c.info, c.num], { autoAlpha: 0, y: 0, duration: dur * 0.7, overwrite: true });
-    gsap.to(c.dim, { opacity: 0.42, duration: dur, overwrite: true });
-    gsap.to(c.water, { opacity: 0.5, duration: dur, overwrite: true });
-    gsap.to(c.scan, { opacity: 0, duration: 0.2, overwrite: true });
-    gsap.to(c.rect, { strokeDashoffset: 0, opacity: 0.45, duration: dur, overwrite: true });
-  }
-
-  function activate(c, fromScratch) {
-    c.state = 'active';
-    c.tl && c.tl.kill(); c.swap && c.swap.kill();
-    const img = c.imgs[c.showing], neon = c.neons[c.showing];
-    const other = [c.imgs[1 - c.showing], c.neons[1 - c.showing]];
-    gsap.set(other, { opacity: 0 });
-    if (reducedMotion) {
-      gsap.set(img, { opacity: 1, clipPath: clip(0, 0) });
-      gsap.set(neon, { opacity: 0.5, clipPath: clip(0, 0) });
-      gsap.set([...c.info, c.num], { autoAlpha: 1, y: 0 });
-      gsap.set(c.dim, { opacity: 0 });
-      gsap.set(c.rect, { strokeDashoffset: 0, opacity: 1 });
-      return;
-    }
-    const scanY = { v: 100 };
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => scheduleSwap() });
-    c.tl = tl;
-    // 1. si costruisce la card: si accende, il bordo si disegna
-    tl.to(c.dim, { opacity: 0, duration: 0.45 }, 0)
-      .fromTo(c.rect, { strokeDashoffset: c.len, opacity: 1 }, { strokeDashoffset: 0, duration: fromScratch ? 0.9 : 0.7, ease: 'power2.inOut' }, 0)
-      .to(c.water, { opacity: 1, duration: 0.6 }, 0.1);
-    if (fromScratch) tl.from(c.el.querySelector('.pcard__frame'), { opacity: 0, scale: 0.94, duration: 0.7 }, 0);
-    // 2. il neon disegna la sagoma dal basso e sfarfalla
-    tl.set(img, { opacity: 0 }, 0)
-      .fromTo(neon, { clipPath: clip(100, 0), opacity: 1 }, { clipPath: clip(0, 0), duration: 0.6, ease: 'power2.inOut' }, 0.25)
-      .to(neon, { keyframes: { opacity: [1, 0.25, 1, 0.45, 1] }, duration: 0.4, ease: 'none' }, 0.75)
-      // 3. esce il giocatore: la linea di scansione sale e lascia la foto dietro di sé
-      .set(img, { opacity: 1, clipPath: clip(100, 0), filter: 'brightness(2.4) saturate(.3)' }, 1.05)
-      .set(c.scan, { opacity: 1, top: '100%' }, 1.05)
-      .to(scanY, {
-        v: 0, duration: 0.8, ease: 'power2.inOut',
-        onUpdate: () => { img.style.clipPath = clip(scanY.v, 0); c.scan.style.top = `${scanY.v}%`; },
-      }, 1.05)
-      .to(img, { filter: 'brightness(1) saturate(1)', duration: 0.8, ease: 'power2.out' }, 1.5)
-      .to(c.scan, { opacity: 0, duration: 0.3 }, 1.8)
-      .to(neon, { opacity: 0.5, duration: 0.6 }, 1.7)
-      // 4. numero, nome e ruolo
-      .fromTo(c.num, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 1.3)
-      .fromTo(c.info, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08 }, 1.4);
-  }
-
-  // passaggio foto 1 ↔ foto 2: linea di scansione dall'alto in basso
-  function swapPhoto(c) {
-    if (c.state !== 'active' || (c.tl && c.tl.isActive())) return;
-    c.swap && c.swap.kill();
-    const from = c.showing, to = 1 - from;
-    const iFrom = c.imgs[from], iTo = c.imgs[to], nFrom = c.neons[from], nTo = c.neons[to];
-    c.showing = to;
-    const y = { v: 0 };
-    gsap.set(iTo, { opacity: 1, clipPath: clip(0, 100), filter: 'brightness(1.8) saturate(.6)' });
-    gsap.set(nTo, { opacity: 0.85, clipPath: clip(0, 100) });
-    gsap.set(c.scan, { opacity: 1, top: '0%' });
-    c.swap = gsap.timeline({ onComplete: () => { gsap.set([iFrom, nFrom], { opacity: 0, clipPath: clip(0, 0) }); scheduleSwap(); } })
-      .to(y, {
-        v: 100, duration: reducedMotion ? 0.01 : 0.95, ease: 'power2.inOut',
-        onUpdate: () => {
-          const v = y.v;
-          iTo.style.clipPath = clip(0, 100 - v); nTo.style.clipPath = clip(0, 100 - v);
-          iFrom.style.clipPath = clip(v, 0); nFrom.style.clipPath = clip(v, 0);
-          c.scan.style.top = `${v}%`;
-        },
-      })
-      .to(iTo, { filter: 'brightness(1) saturate(1)', duration: 0.6 }, 0.5)
-      .to(nTo, { opacity: 0.5, duration: 0.6 }, 0.6)
-      .to(c.scan, { opacity: 0, duration: 0.25 }, 0.85);
-    // la card reagisce con un piccolo colpo di luce sul bordo
-    gsap.fromTo(c.rect, { opacity: 1 }, { opacity: 0.7, duration: 0.9, yoyo: true, repeat: 1 });
-  }
-
+  const onBuilt = () => { idleSway(cards[cur]); scheduleSwap(); };
   function scheduleSwap() {
     autoCall && autoCall.kill();
     if (!inView || reducedMotion) return;
-    autoCall = gsap.delayedCall(3.2, () => swapPhoto(cards[cur]));
+    autoCall = gsap.delayedCall(3.2, () => swapPhoto(cards[cur], scheduleSwap));
   }
 
   function go(to, dir) {
     const now = performance.now();
     if (now - lock < 380) return;
     lock = now;
-    const prev = cards[cur];
     cur = ((to % NP) + NP) % NP;
     autoCall && autoCall.kill();
-    setSide(prev);
-    cards.forEach((c) => { if (c !== cards[cur] && c !== prev) setSide(c, true); });
     layout(reducedMotion ? 0 : 0.85);
-    cards[cur].neonReady.then(() => activate(cards[cur], false));
+    const c = cards[cur];
+    c.neonReady.then(() => { if (c === cards[cur]) activate(c, { onDone: onBuilt }); });
     curEl.textContent = String(cur + 1).padStart(2, '0');
-    // l'anello sul pavimento sobbalza al cambio
     gsap.fromTo('.deck__glow', { scaleX: 0.86, opacity: 0.4 }, { scaleX: 1, opacity: 1, duration: 0.9, ease: 'expo.out' });
     if (!reducedMotion) gsap.fromTo(curEl, { y: dir > 0 ? 14 : -14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
   }
 
-  // entrata della rosa: la card centrale si costruisce da zero, le altre arrivano in neon
   function enter() {
     if (entered) return;
     entered = true;
-    sizeBorders();
-    cards.forEach((c) => { if (c.i !== cur) setSide(c, true); });
+    sizeAll();
     layout(0);
     const visible = cards.filter((c) => pose(wrapD(c.i)).o > 0);
     gsap.fromTo(visible.map((c) => c.el), { y: 80, autoAlpha: 0 }, {
-      y: 0, autoAlpha: (i, el) => pose(wrapD(cards.findIndex((c) => c.el === el))).o,
-      duration: reducedMotion ? 0 : 1, ease: 'power3.out', stagger: { each: 0.08, from: 'center' },
+      y: 0, autoAlpha: 1, duration: reducedMotion ? 0 : 1, ease: 'power3.out', stagger: { each: 0.08, from: 'center' },
     });
     gsap.from('.deck__glow', { scaleX: 0, opacity: 0, duration: 1.2, ease: 'expo.out' });
-    cards[cur].neonReady.then(() => activate(cards[cur], true));
+    cards[cur].neonReady.then(() => activate(cards[cur], { fromScratch: true, onDone: onBuilt }));
   }
 
   ScrollTrigger.create({ trigger: root, start: 'top 70%', onEnter: enter });
   ScrollTrigger.create({
     trigger: root, start: 'top bottom', end: 'bottom top',
-    onToggle: (s) => { inView = s.isActive; if (inView && entered) scheduleSwap(); else autoCall && autoCall.kill(); },
+    onToggle: (s) => { inView = s.isActive; if (inView && entered && !(cards[cur].tl && cards[cur].tl.isActive())) scheduleSwap(); else if (!inView) autoCall && autoCall.kill(); },
   });
 
-  // ----- comandi -----
   $('[data-prev]', root).addEventListener('click', () => go(cur - 1, -1));
   $('[data-next]', root).addEventListener('click', () => go(cur + 1, 1));
   window.addEventListener('keydown', (e) => {
-    if (!inView || !entered) return;
+    if (!inView || !entered || document.querySelector('.squad[open]')) return;
     if (e.key === 'ArrowRight') go(cur + 1, 1);
     if (e.key === 'ArrowLeft') go(cur - 1, -1);
   });
-  // swipe (touch) e trascinamento (mouse) sul mazzo; tocco sulla card attiva = cambio foto
+  pointerTilt(root, () => cards[cur]);
   let sx = 0, sy = 0, down = false;
   wrap.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; sy = e.clientY; });
   window.addEventListener('pointerup', (e) => {
@@ -695,14 +747,181 @@ function buildDeck() {
       const hit = e.target.closest && e.target.closest('.pcard');
       const c = hit && cards.find((k) => k.el === hit);
       if (!c) return;
-      if (c.i === cur) { autoCall && autoCall.kill(); swapPhoto(c); } else go(c.i, wrapD(c.i));
+      if (c.i === cur) { autoCall && autoCall.kill(); swapPhoto(c, scheduleSwap); } else go(c.i, wrapD(c.i));
     }
   });
   window.addEventListener('pointercancel', () => { down = false; });
 
   let rz;
-  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { sizeBorders(); layout(0); }, 150); });
-  return { cards };
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { sizeAll(); layout(0); }, 150); });
+  return { cards, go, pause: () => { autoCall && autoCall.kill(); }, resume: () => scheduleSwap() };
+}
+
+// ------------------------------------------------------------------
+// Modal "Vedi tutta la rosa": tutte le card, ognuna si costruisce quando entra in vista
+// ------------------------------------------------------------------
+function buildSquad() {
+  const dlg = $('[data-squad]');
+  const grid = $('[data-squad-grid]', dlg);
+  const scroller = $('.squad__scroll', dlg);
+  let cards = null, io = null, queue = 0;
+
+  function build() {
+    cards = PLAYERS.map((p, i) => {
+      const li = document.createElement('li');
+      li.className = 'squad__cell';
+      grid.appendChild(li);
+      const c = makeCard(p, i, li);
+      setHidden(c);
+      return c;
+    });
+    // entrata scaglionata: chi entra insieme parte a 0,12 s di distanza
+    io = new IntersectionObserver((entries) => {
+      entries.filter((en) => en.isIntersecting).forEach((en) => {
+        const c = cards.find((k) => k.el === en.target);
+        if (!c || c.state !== 'hidden') return;
+        io.unobserve(en.target);
+        c.state = 'queued';
+        const delay = queue++ * 0.12;
+        gsap.delayedCall(delay, () => { queue = Math.max(0, queue - 1); sizeBorder(c); c.neonReady.then(() => activate(c, { fromScratch: true, onDone: () => idleSway(c) })); });
+      });
+    }, { root: scroller, threshold: 0.25 });
+    cards.forEach((c) => io.observe(c.el));
+    // passaggio del mouse = cambio foto con scanner; tocco = cambio foto
+    cards.forEach((c) => {
+      c.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') swapPhoto(c); });
+      c.el.addEventListener('click', () => { if (!finePointer) swapPhoto(c); });
+    });
+    pointerTilt(grid, (e) => {
+      const hit = e && e.target.closest && e.target.closest('.pcard');
+      const c = hit ? cards.find((k) => k.el === hit) : null;
+      cards.forEach((k) => { if (k !== c && k.state === 'active') { k.tiltX(0); k.tiltY(0); } });
+      return c;
+    }, { x: 18, y: 12 });
+  }
+
+  function open() {
+    if (!cards) build();
+    deck.pause();
+    if (lenis) lenis.stop();
+    document.documentElement.classList.add('squad-open');
+    dlg.showModal();
+    scroller.scrollTop = 0;
+    if (!reducedMotion) {
+      gsap.fromTo(dlg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: 'power2.out' });
+      gsap.fromTo('.squad__head > *', { y: -24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out' });
+      gsap.fromTo('.squad__cell', { y: 60 }, { y: 0, duration: 0.9, stagger: 0.04, ease: 'power3.out' });
+    }
+    $('[data-close-squad]', dlg).focus({ preventScroll: true });
+  }
+  function close() {
+    if (!dlg.open) return;
+    const done = () => {
+      dlg.close();
+      document.documentElement.classList.remove('squad-open');
+      if (lenis) lenis.start();
+      deck.resume();
+    };
+    if (reducedMotion) done();
+    else gsap.to(dlg, { autoAlpha: 0, duration: 0.3, ease: 'power2.in', onComplete: done });
+  }
+  $$('[data-open-squad]').forEach((b) => b.addEventListener('click', open));
+  $('[data-close-squad]', dlg).addEventListener('click', close);
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  scroller.addEventListener('click', (e) => { if (e.target === scroller || e.target === grid) close(); });
+}
+
+// ------------------------------------------------------------------
+// La rosa in numeri: contatori e campo con i giocatori per ruolo
+// ------------------------------------------------------------------
+function buildStats() {
+  const roleOf = (p) => p.role.split(' ')[0];
+  const ROLES = [
+    { key: 'Playmaker', label: 'Playmaker', spots: [[40, 66], [60, 66]] },
+    { key: 'Guardia', label: 'Guardie', spots: [[24, 56], [76, 56]] },
+    { key: 'Ala', label: 'Ali', spots: [[11, 13], [89, 13], [13, 38], [87, 38], [50, 86]] },
+    { key: 'Centro', label: 'Centri', spots: [[38, 17], [62, 17], [40, 37], [60, 37]] },
+  ];
+  const ita = PLAYERS.filter((p) => p.nat === 'Italia').length;
+  const nations = new Set(PLAYERS.map((p) => p.nat)).size;
+  const facts = [
+    [PLAYERS.length, 'giocatori in rosa'], [ita, 'italiani'], [PLAYERS.length - ita, 'stranieri'], [nations, 'nazionalità'],
+  ];
+  const list = $('[data-stats]');
+  list.innerHTML = facts.map(([n, l]) => `<li><strong data-count="${n}">${n}</strong><span>${l}</span></li>`).join('');
+  const btns = document.createElement('div');
+  btns.className = 'role-btns';
+  btns.setAttribute('role', 'group');
+  btns.setAttribute('aria-label', 'Filtra per ruolo');
+  btns.innerHTML = ROLES.map((r) => `<button type="button" class="role-btn" data-role="${r.key}" aria-pressed="false">${r.label}<b>${PLAYERS.filter((p) => roleOf(p) === r.key).length}</b></button>`).join('');
+  list.after(btns);
+
+  const court = $('[data-court]'), dotsWrap = $('[data-dots]'), label = $('[data-court-label]');
+  const dots = [];
+  ROLES.forEach((r) => {
+    PLAYERS.filter((p) => roleOf(p) === r.key).forEach((p, k) => {
+      const [x, y] = r.spots[k % r.spots.length];
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'cdot';
+      d.style.left = `${x}%`; d.style.top = `${y}%`;
+      d.dataset.role = r.key;
+      d.setAttribute('aria-label', `#${p.n} ${p.first} ${p.last}, ${p.role}`);
+      d.innerHTML = `<i class="cdot__in"><img src="${p.photo}" alt="" loading="lazy" decoding="async"></i><span>${p.n}</span>`;
+      d.addEventListener('click', () => { label.textContent = `#${p.n} ${p.first} ${p.last} · ${p.role}`; });
+      dotsWrap.appendChild(d);
+      dots.push(d);
+    });
+  });
+  let pick = '';
+  $$('.role-btn', btns).forEach((b) => b.addEventListener('click', () => {
+    pick = pick === b.dataset.role ? '' : b.dataset.role;
+    $$('.role-btn', btns).forEach((k) => k.setAttribute('aria-pressed', String(k.dataset.role === pick)));
+    court.classList.toggle('has-pick', !!pick);
+    dots.forEach((d) => d.classList.toggle('is-on', d.dataset.role === pick));
+    const r = ROLES.find((k) => k.key === pick);
+    label.textContent = r ? `${r.label}: ${PLAYERS.filter((p) => roleOf(p) === pick).map((p) => p.last).join(', ')}` : '';
+  }));
+
+  if (reducedMotion) return;
+  // le linee del campo si disegnano con lo scroll, poi i giocatori "atterrano" per reparto
+  const lines = $$('.court__lines > *');
+  lines.forEach((l) => { const L = l.getTotalLength ? l.getTotalLength() : 1000; l.style.strokeDasharray = L; l.style.strokeDashoffset = L; });
+  gsap.to(lines, { strokeDashoffset: 0, ease: 'none', stagger: 0.05, scrollTrigger: { trigger: court, start: 'top 85%', end: 'center 55%', scrub: true } });
+  gsap.from(dots.map((d) => d.firstElementChild), { scale: 0, autoAlpha: 0, y: -40, duration: 0.8, ease: 'back.out(2.2)', stagger: 0.06, scrollTrigger: { trigger: court, start: 'top 75%' } });
+  gsap.from(dots.map((d) => d.lastElementChild), { scale: 0, autoAlpha: 0, duration: 0.5, ease: 'back.out(3)', stagger: 0.06, delay: 0.3, scrollTrigger: { trigger: court, start: 'top 75%' } });
+  $$('[data-count]', list).forEach((el) => {
+    const n = +el.dataset.count, o = { v: 0 };
+    gsap.to(o, { v: n, duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: list, start: 'top 85%' }, onUpdate: () => { el.textContent = Math.round(o.v); } });
+  });
+  gsap.from('.stats__list li', { y: 40, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 85%' } });
+  gsap.from(chars.stats, { yPercent: 110, duration: 1, stagger: 0.03, ease: 'expo.out', scrollTrigger: { trigger: '.stats__title', start: 'top 85%' } });
+}
+
+// ------------------------------------------------------------------
+// La casa: scorrimento orizzontale guidato dallo scroll verticale
+// ------------------------------------------------------------------
+function buildHome() {
+  const track = $('[data-track]');
+  const last = track.lastElementChild;
+  const dist = () => Math.max(0, last.offsetLeft + last.offsetWidth - window.innerWidth);
+  const move = gsap.to(track, {
+    x: () => -dist(), ease: 'none',
+    scrollTrigger: { trigger: '#casa', start: 'top top', end: 'bottom bottom', scrub: reducedMotion ? true : 0.6, invalidateOnRefresh: true },
+  });
+  gsap.fromTo('.home__ghost', { x: () => window.innerWidth * 0.2 }, {
+    x: () => -($('.home__ghost').offsetWidth - window.innerWidth * 0.6), ease: 'none',
+    scrollTrigger: { trigger: '#casa', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+  });
+  gsap.to('.home__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#casa', start: 'top top', end: 'bottom bottom', scrub: true } });
+  if (reducedMotion) return;
+  $$('.home__panel').forEach((panel) => {
+    const parts = $$('.home__step, .kicker, .home__big, .home__text, .home__ctas', panel);
+    gsap.from(parts, {
+      x: 140, skewX: -10, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'power3.out',
+      scrollTrigger: { trigger: panel, containerAnimation: move, start: 'left 85%', toggleActions: 'play none none none' },
+    });
+  });
 }
 
 // ==================================================================
@@ -752,7 +971,10 @@ function prepChars() {
   const rt = $('.roster__title');
   rt.setAttribute('aria-label', rt.textContent.trim());
   const roster = split(rt);
-  return { hero, chapter, roster };
+  const st = $('.stats__title');
+  st.setAttribute('aria-label', st.textContent.trim());
+  const stats = split(st);
+  return { hero, chapter, roster, stats };
 }
 
 function magnetic() {

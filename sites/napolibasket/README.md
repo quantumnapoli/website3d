@@ -34,6 +34,11 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
   (bordo che si disegna), il neon traccia la sagoma, poi esce il giocatore dietro una linea di scansione.
   Foto 1 ↔ foto 2 ogni ~3 s (o al tocco) con la stessa linea di scansione, mai un taglio secco.
   Frecce, swipe, trascinamento e tastiera.
+- **Card in 3D**: ogni card è un palco a piani (fondo, numero, giocatore, velatura, nome a quote diverse, `translateZ`);
+  il giocatore esce dalla cornice in alto e ai lati e viene avanti; la card si inclina col mouse (da touch oscilla piano).
+- **Modal "Vedi tutta la rosa"**: tutte le 13 card, ognuna si costruisce quando entra in vista; hover/tocco = cambio foto.
+- **La rosa in numeri**: contatori e campo disegnato allo scroll con i giocatori per ruolo, filtrabili (dati da `players.js`).
+- **La casa (PalaBarbuto)**: racconto orizzontale della serata guidato dallo scroll, con CTA biglietti e abbonamenti.
 - **Palette e font**: navy #040b1c, ciano #2bbcf0, bianco; Barlow Condensed 900 italic + Barlow.
 - **Call to action**: sì — "Biglietti" in nav, "Acquista i biglietti" in hero e partita, tutte verso il sito ufficiale.
 
