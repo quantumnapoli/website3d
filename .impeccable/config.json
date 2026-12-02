@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-02T06:26:25.960Z",
         "reason": "agent: L67 è il testo SVG del fallback no-WebGL, navy #0d2238 su rettangolo crema #f5eedd (contrasto ~14:1); falso positivo"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "sites/malfy/index.html"
+        ],
+        "createdAt": "2026-12-02T06:27:02.704Z",
+        "reason": "agent: text-shadow navy neutro (rgba 13,34,56) per leggibilità dei titoli crema sopra il cielo al tramonto in WebGL, non un alone cromatico"
       }
     ]
   }
