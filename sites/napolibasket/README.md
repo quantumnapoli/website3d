@@ -16,8 +16,9 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
 - **Brand**: Napoli Basket (Napoli Basketball)
 - **Settore**: `sport`
 - **Sito ufficiale**: https://www.napolibasketball.com/
-- **Informazioni verificate**: rosa 2026/27 da Wikipedia "Napoli Basketball" (tabella aggiornata al 2/10/2026); palazzetto PalaBarbuto; serie LBA Serie A.
-- **Segnaposto dichiarati**: logo (marchio tipografico), avversario/data/ora della prossima partita, foto dei giocatori (sagoma generata, anonima).
+- **Materiali ufficiali** (scaricati da napolibasketball.com il 2/12/2026): logo SVG in `media/brand/logo.svg`, 13 foto scontornate dei giocatori in due pose in `media/players/` (originali in `raw/napolibasket/official/`).
+- **Informazioni verificate**: rosa 2026/27, numeri, ruoli e nazionalità dalla pagina ufficiale "Men's Roster"; capitano e palazzetto (PalaBarbuto) da Wikipedia; LBA Serie A.
+- **Segnaposto dichiarati**: avversario, data e ora della prossima partita.
 
 ## Concept
 
@@ -30,7 +31,7 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
 
 ## Media (Higgsfield, gpt_image_2_6_flare, 5 immagini, ~11 crediti, nessun video su richiesta)
 
-gulf (16:9), gulf-v (9:16), arena, crowd, silhouette (sagoma anonima per le card senza foto).
+gulf (16:9), gulf-v (9:16), arena, crowd (+ una sagoma anonima, poi sostituita dalle foto ufficiali).
 
 ## Checklist
 
@@ -45,4 +46,4 @@ gulf (16:9), gulf-v (9:16), arena, crowd, silhouette (sagoma anonima per le card
 - [x] Effetti particellari
 - [x] Microinterazioni (cursore, magnetic, tilt, drag/swipe sul carosello)
 - [x] Zero errori in console (`scripts/test-sites.mjs` PASS desktop e mobile)
-- [ ] Foto reali dei giocatori e logo ufficiale (in attesa di accesso a napolibasketball.com)
+- [x] Foto ufficiali dei giocatori (card a tre piani: il giocatore esce dalla cornice; posa col pallone sulla card attiva) e logo ufficiale

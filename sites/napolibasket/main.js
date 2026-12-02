@@ -54,7 +54,7 @@ function runExperience() {
   const R = 1.35;
   const ballUniforms = {
     uDissolve: { value: 1 }, uTime: { value: 0 }, uLight: { value: 0 },
-    uRim: { value: new THREE.Color('#22d3f5') },
+    uRim: { value: new THREE.Color('#2bbcf0') },
   };
   const ball = new THREE.Mesh(
     new THREE.SphereGeometry(R, isMobile ? 64 : 112, isMobile ? 48 : 84),
@@ -200,7 +200,7 @@ function runExperience() {
         gl_PointSize = uSize * uPR * big * (0.55 + 0.9 * fract(s * 13.7)) / -mv.z;
         // colore: bianco-ciano; sul Vesuvio un'onda di luce corre lungo la cresta
         float wave = 0.5 + 0.5 * sin(vu * 34.0 - uTime * 2.4);
-        vec3 cyan = vec3(0.13, 0.83, 0.96);
+        vec3 cyan = vec3(0.17, 0.74, 0.94);
         vec3 col = mix(vec3(1.0), cyan, 0.35 + 0.5 * fract(s * 7.3));
         col = mix(col, mix(cyan, vec3(1.0), wave * (vk < 0.5 ? 0.9 : 0.3)), k2 * (1.0 - k3));
         vCol = col;
@@ -262,32 +262,47 @@ function runExperience() {
   layoutVesuvius();
   stage.onResize(() => { layoutVesuvius(); swarmUniforms.uPR.value = renderer.getPixelRatio(); });
 
-  // ---------------- card dei giocatori (texture disegnate su canvas, duotono del brand) ----------------
+  // ---------------- card dei giocatori: tre piani (fondo, giocatore scontornato, testi) ----------------
+  // Il giocatore sta 6 cm davanti al fondo ed è più alto della cornice: esce dalla card e fa parallasse.
   const cardsReady = buildCards();
   async function buildCards() {
     try { await document.fonts.load('900 italic 120px "Barlow Condensed"'); } catch (e) { /* font di sistema */ }
-    const sil = await loadImg('media/silhouette.webp');
-    const imgs = await Promise.all(PLAYERS.map((p) => (p.photo ? loadImg(p.photo) : Promise.resolve(null))));
-    const geo = new THREE.PlaneGeometry(1.5, 2.1);
+    const logo = await loadImg('media/brand/logo.svg');
+    const photos = await Promise.all(PLAYERS.map((p) => loadImg(p.photo)));
+    const actions = await Promise.all(PLAYERS.map((p) => loadImg(p.action)));
+    const cardGeo = new THREE.PlaneGeometry(1.5, 2.1);
+    const PH = 2.38, PW = PH * (480 / 697);
+    const playerGeo = new THREE.PlaneGeometry(PW, PH);
+    playerGeo.translate(0, -1.05 + PH / 2, 0);
     const fade = gradientTex();
+    const tex = (canvasOrImg) => {
+      const t = canvasOrImg instanceof HTMLCanvasElement ? new THREE.CanvasTexture(canvasOrImg) : new THREE.Texture(canvasOrImg);
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
+      return t;
+    };
+    const mat = (map, extra = {}) => new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, depthWrite: false, ...extra });
     PLAYERS.forEach((p, i) => {
-      const tex = new THREE.CanvasTexture(drawCard(p, imgs[i] || sil, !imgs[i]));
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = 8;
-      const back = new THREE.CanvasTexture(drawBack(p));
-      back.colorSpace = THREE.SRGBColorSpace;
       const pivot = new THREE.Group();
       const th = (i / PLAYERS.length) * Math.PI * 2;
       pivot.rotation.y = th;
-      const front = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
-      front.position.z = RC;
-      const rear = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: back, transparent: true, toneMapped: false }));
-      rear.position.z = RC - 0.002; rear.rotation.y = Math.PI;
-      const refl = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, alphaMap: fade, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+      const card = new THREE.Group();
+      card.position.z = RC;
+      const bg = new THREE.Mesh(cardGeo, mat(tex(drawCardBg(p, logo))));
+      const photoTex = photos[i] ? tex(photos[i]) : null;
+      const actionTex = actions[i] ? tex(actions[i]) : photoTex;
+      const player = new THREE.Mesh(playerGeo, mat(photoTex));
+      player.position.z = 0.06;
+      const front = new THREE.Mesh(cardGeo, mat(tex(drawCardFront(p))));
+      front.position.z = 0.1;
+      const rear = new THREE.Mesh(cardGeo, mat(tex(drawBack(p, logo))));
+      rear.position.z = -0.004; rear.rotation.y = Math.PI;
+      bg.renderOrder = 1; player.renderOrder = 2; front.renderOrder = 3;
+      card.add(bg, player, front, rear);
+      const refl = new THREE.Mesh(cardGeo, mat(tex(drawFlat(p, logo, photos[i])), { alphaMap: fade, opacity: 0.22, side: THREE.DoubleSide }));
       refl.position.set(0, 2 * FLOOR - 0.02, RC); refl.scale.y = -1;
-      pivot.add(front, rear, refl);
+      pivot.add(card, refl);
       carousel.add(pivot);
-      cards.push({ pivot, front, rear, refl, th });
+      cards.push({ pivot, card, bg, player, front, rear, refl, th, photoTex, actionTex, pose: 0 });
     });
     carousel.visible = false;
   }
@@ -428,7 +443,7 @@ function runExperience() {
 
   // pannello del giocatore attivo
   let current = -1;
-  const nameEl = $('[data-name]'), roleEl = $('[data-role]'), metaEl = $('[data-meta]'), numEl = $('[data-num]'), creditEl = $('[data-credit]');
+  const nameEl = $('[data-name]'), roleEl = $('[data-role]'), metaEl = $('[data-meta]'), numEl = $('[data-num]');
   function setActive(i) {
     if (i === current) return;
     current = i;
@@ -436,7 +451,6 @@ function runExperience() {
     shuffleText(nameEl, p.last.toUpperCase());
     roleEl.textContent = p.role;
     metaEl.textContent = `${p.first} · #${p.n} · ${p.nat}`;
-    creditEl.textContent = p.photo ? `Foto: ${p.credit}` : 'Immagine segnaposto, foto ufficiale in arrivo';
     numEl.textContent = p.n;
     gsap.fromTo(numEl, { scale: 0.86, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: 'power3.out' });
     $$('button', dotsWrap).forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
@@ -457,7 +471,7 @@ function runExperience() {
     const m3t = 0.5 * fa + 0.5 * fb;
     rig.m3 += (m3t - rig.m3) * 0.12;
     rig.swarmAlpha = fb > 0 ? 0.45 + 0.55 * fb : 1 - 0.55 * fa;
-    const camY = 0.9 * fa, camZ = rig.camZ + ((isMobile ? 12.6 : 11.6) - 10) * fa, lookY = (isMobile ? -0.75 : -0.15) * fa;
+    const camY = 0.9 * fa, camZ = rig.camZ + ((isMobile ? 12.6 : 11.6) - 10) * fa, lookY = (isMobile ? -0.2 : -0.15) * fa;
 
     // pallone
     spin += dt * (0.35 + rig.spinBoost * 0.12) + Math.abs(vel) * 0.0009;
@@ -486,14 +500,23 @@ function runExperience() {
         const rise = clamp01(rig.cardsRise * 1.6 - (Math.min(d, 6) / 6) * 0.6);
         const e = easeOut(rise);
         c.pivot.position.y = (1 - e) * -2.6 + k * 0.14 + Math.sin(t * 1.2 + i) * 0.025;
-        c.front.scale.setScalar(1 + k * 0.14);
-        c.rear.scale.copy(c.front.scale);
-        c.refl.scale.set(c.front.scale.x, -c.front.scale.y, 1);
-        const b = (0.38 + 0.62 * k) * e;
+        c.card.scale.setScalar(1 + k * 0.14);
+        c.refl.scale.set(c.card.scale.x, -c.card.scale.y, 1);
+        const b = (0.34 + 0.66 * k) * e;
+        c.bg.material.color.setScalar(b);
+        c.player.material.color.setScalar(Math.min(1, b * 1.1));
         c.front.material.color.setScalar(b);
-        c.front.material.opacity = e;
+        c.bg.material.opacity = c.player.material.opacity = c.front.material.opacity = e;
         c.rear.material.opacity = e * 0.9;
         c.refl.material.opacity = 0.2 * e * (0.5 + 0.5 * k);
+        // la card attiva passa alla posa col pallone
+        const pose = k > 0.6 ? 1 : 0;
+        if (pose !== c.pose && c.actionTex) {
+          c.pose = pose;
+          c.player.material.map = pose ? c.actionTex : c.photoTex;
+          c.player.material.needsUpdate = true;
+          gsap.fromTo(c.player.scale, { x: 0.94, y: 0.94 }, { x: 1, y: 1, duration: 0.5, ease: 'back.out(2.5)' });
+        }
       });
       setActive(Math.round(act));
     }
@@ -564,7 +587,7 @@ function buildRosterList() {
   const ol = $('[data-list]');
   PLAYERS.forEach((p) => {
     const li = document.createElement('li');
-    li.innerHTML = `<img src="${p.photo || 'media/silhouette.webp'}" alt="${p.photo ? `${p.first} ${p.last}` : 'Sagoma segnaposto'}" loading="lazy" decoding="async">
+    li.innerHTML = `<img src="${p.photo}" alt="${p.first} ${p.last}" loading="lazy" decoding="async">
       <p><strong>#${p.n} ${p.first} ${p.last}</strong><br>${p.role} · ${p.nat}</p>`;
     ol.appendChild(li);
   });
@@ -652,103 +675,99 @@ function dragToRotate(el, onDrag, onSwipe) {
 // ------------------------------------------------------------------
 // Disegno delle card (canvas 2D)
 // ------------------------------------------------------------------
-const RAMP = [[0, [5, 14, 36]], [0.42, [20, 72, 160]], [0.72, [70, 205, 240]], [1, [255, 255, 255]]];
-function duotone(ctx, w, h) {
-  const d = ctx.getImageData(0, 0, w, h);
-  const a = d.data;
-  const lut = new Uint8ClampedArray(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    const v = i / 255;
-    let k = 1;
-    while (k < RAMP.length - 1 && v > RAMP[k][0]) k++;
-    const [p0, c0] = RAMP[k - 1], [p1, c1] = RAMP[k];
-    const f = (v - p0) / (p1 - p0);
-    for (let j = 0; j < 3; j++) lut[i * 3 + j] = c0[j] + (c1[j] - c0[j]) * f;
-  }
-  for (let i = 0; i < a.length; i += 4) {
-    const l = Math.min(255, (a[i] * 0.3 + a[i + 1] * 0.59 + a[i + 2] * 0.11) * 1.08) | 0;
-    a[i] = lut[l * 3]; a[i + 1] = lut[l * 3 + 1]; a[i + 2] = lut[l * 3 + 2];
-  }
-  ctx.putImageData(d, 0, 0);
-}
-
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
+const CW = 600, CH = 840;
+const FONT = (w, px) => `${w} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+function canvas() { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; }
 
-function drawCard(p, img, placeholder) {
-  const W = 600, H = 840, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d', { willReadFrequently: true });
-  // foto inquadrata col punto focale, poi duotono navy→ciano→bianco
-  const cr = placeholder ? { x: 0.5, y: 0.32, z: 1.05 } : p.crop;
-  const s = Math.max(W / img.width, H / img.height) * cr.z;
-  const dw = img.width * s, dh = img.height * s;
-  const dx = Math.min(0, Math.max(W - dw, W / 2 - cr.x * dw));
-  const dy = Math.min(0, Math.max(H - dh, H * 0.38 - cr.y * dh));
-  ctx.drawImage(img, dx, dy, dw, dh);
-  duotone(ctx, W, H);
-  // velatura e testi
-  let gr = ctx.createLinearGradient(0, H * 0.45, 0, H);
-  gr.addColorStop(0, 'rgba(4,11,28,0)'); gr.addColorStop(0.75, 'rgba(4,11,28,.92)'); gr.addColorStop(1, 'rgba(4,11,28,1)');
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
-  gr = ctx.createLinearGradient(0, 0, 0, H * 0.3);
-  gr.addColorStop(0, 'rgba(4,11,28,.55)'); gr.addColorStop(1, 'rgba(4,11,28,0)');
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H * 0.3);
+// Fondo: blu del club, luce alle spalle del giocatore, numero gigante in filigrana, cornice completa
+function drawCardBg(p, logo) {
+  const [c, ctx] = canvas();
+  roundRect(ctx, 0, 0, CW, CH, 34);
+  ctx.save(); ctx.clip();
+  let gr = ctx.createLinearGradient(0, 0, 0, CH);
+  gr.addColorStop(0, '#12306a'); gr.addColorStop(0.6, '#0a1a3d'); gr.addColorStop(1, '#050d22');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH);
+  gr = ctx.createRadialGradient(CW / 2, CH * 0.36, 10, CW / 2, CH * 0.36, CW * 0.7);
+  gr.addColorStop(0, 'rgba(43,188,240,.55)'); gr.addColorStop(1, 'rgba(43,188,240,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH);
+  // trama diagonale
+  ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 2;
+  for (let x = -CH; x < CW; x += 22) { ctx.beginPath(); ctx.moveTo(x, CH); ctx.lineTo(x + CH, 0); ctx.stroke(); }
+  ctx.font = FONT('900 italic', 560); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = 'rgba(120,215,255,.28)'; ctx.lineWidth = 3;
+  ctx.strokeText(String(p.n), CW / 2 + 20, CH * 0.42);
+  if (logo) { ctx.globalAlpha = 0.08; ctx.drawImage(logo, CW * 0.1, CH * 0.12, CW * 0.8, CW * 0.8); ctx.globalAlpha = 1; }
+  ctx.restore();
+  roundRect(ctx, 3, 3, CW - 6, CH - 6, 32);
+  ctx.lineWidth = 5; ctx.strokeStyle = cardBorder(ctx); ctx.stroke();
+  return c;
+}
+function cardBorder(ctx) {
+  const g = ctx.createLinearGradient(0, 0, CW, CH);
+  g.addColorStop(0, 'rgba(170,235,255,.95)'); g.addColorStop(0.5, 'rgba(43,188,240,.35)'); g.addColorStop(1, 'rgba(170,235,255,.9)');
+  return g;
+}
 
-  ctx.fillStyle = '#fff';
-  ctx.font = '900 italic 190px "Barlow Condensed", "Arial Narrow", sans-serif';
-  ctx.textBaseline = 'top';
-  ctx.shadowColor = 'rgba(34,211,245,.6)'; ctx.shadowBlur = 24;
-  ctx.fillText(String(p.n), 34, 18);
-  ctx.shadowBlur = 0;
-  // marchio tipografico in alto a destra
-  ctx.strokeStyle = '#22d3f5'; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.arc(W - 66, 66, 32, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(W - 98, 66); ctx.lineTo(W - 34, 66); ctx.moveTo(W - 66, 34); ctx.lineTo(W - 66, 98); ctx.stroke();
-
+// Primo piano: numero, logo, velatura in basso, nome e ruolo; cornice solo sulla metà bassa (il giocatore "esce" sopra)
+function drawCardFront(p, logoImg) {
+  const [c, ctx] = canvas();
+  roundRect(ctx, 0, 0, CW, CH, 34);
+  ctx.save(); ctx.clip();
+  const gr = ctx.createLinearGradient(0, CH * 0.5, 0, CH);
+  gr.addColorStop(0, 'rgba(5,13,34,0)'); gr.addColorStop(0.55, 'rgba(5,13,34,.9)'); gr.addColorStop(1, 'rgba(5,13,34,1)');
+  ctx.fillStyle = gr; ctx.fillRect(0, CH * 0.5, CW, CH * 0.5);
+  ctx.restore();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'top';
+  ctx.font = FONT('900 italic', 150);
+  ctx.fillText(String(p.n), 30, 18);
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#cfe9ff';
-  ctx.font = '700 italic 40px "Barlow Condensed", "Arial Narrow", sans-serif';
-  ctx.fillText(p.first.toUpperCase(), 36, H - 156);
+  ctx.fillStyle = '#bfe6ff'; ctx.font = FONT('700 italic', 40);
+  ctx.fillText(p.first.toUpperCase(), 36, CH - 156);
   ctx.fillStyle = '#fff';
-  let size = 112;
   const last = p.last.toUpperCase();
-  do { ctx.font = `900 italic ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`; size -= 4; } while (ctx.measureText(last).width > W - 72 && size > 40);
-  ctx.fillText(last, 34, H - 62);
-  ctx.fillStyle = '#22d3f5';
-  ctx.font = '600 26px "Barlow", system-ui, sans-serif';
-  ctx.fillText(`${p.role.toUpperCase()}  |  #${p.n}`, 36, H - 22);
-  // maschera arrotondata + bordo luminoso
-  ctx.globalCompositeOperation = 'destination-in';
-  roundRect(ctx, 0, 0, W, H, 34); ctx.fill();
-  ctx.globalCompositeOperation = 'source-over';
-  roundRect(ctx, 3, 3, W - 6, H - 6, 32);
-  ctx.lineWidth = 5;
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, 'rgba(160,240,255,.95)'); bg.addColorStop(0.5, 'rgba(34,211,245,.35)'); bg.addColorStop(1, 'rgba(160,240,255,.9)');
-  ctx.strokeStyle = bg; ctx.stroke();
+  let size = 112;
+  do { ctx.font = FONT('900 italic', size); size -= 4; } while (ctx.measureText(last).width > CW - 72 && size > 40);
+  ctx.fillText(last, 34, CH - 62);
+  ctx.fillStyle = '#2bbcf0'; ctx.font = '600 26px "Barlow", system-ui, sans-serif';
+  ctx.fillText(`${p.role.toUpperCase()}  |  #${p.n}`, 36, CH - 22);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, CH * 0.55, CW, CH * 0.45); ctx.clip();
+  roundRect(ctx, 3, 3, CW - 6, CH - 6, 32);
+  ctx.lineWidth = 5; ctx.strokeStyle = cardBorder(ctx); ctx.stroke();
+  ctx.restore();
   return c;
 }
 
-function drawBack(p) {
-  const W = 600, H = 840, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const ctx = c.getContext('2d');
-  roundRect(ctx, 0, 0, W, H, 34);
-  const gr = ctx.createLinearGradient(0, 0, W, H);
-  gr.addColorStop(0, '#0f2552'); gr.addColorStop(1, '#050f26');
+// Versione piatta per il riflesso sul pavimento e come anteprima
+function drawFlat(p, logo, photo) {
+  const [c, ctx] = canvas();
+  ctx.drawImage(drawCardBg(p, logo), 0, 0);
+  if (photo) {
+    const h = CH * (2.38 / 2.1), w = h * (photo.width / photo.height);
+    ctx.save(); roundRect(ctx, 0, 0, CW, CH, 34); ctx.clip();
+    ctx.drawImage(photo, (CW - w) / 2, CH - h, w, h);
+    ctx.restore();
+  }
+  ctx.drawImage(drawCardFront(p), 0, 0);
+  return c;
+}
+
+function drawBack(p, logo) {
+  const [c, ctx] = canvas();
+  roundRect(ctx, 0, 0, CW, CH, 34);
+  const gr = ctx.createLinearGradient(0, 0, CW, CH);
+  gr.addColorStop(0, '#12306a'); gr.addColorStop(1, '#050d22');
   ctx.fillStyle = gr; ctx.fill();
-  ctx.strokeStyle = 'rgba(34,211,245,.5)'; ctx.lineWidth = 4; ctx.stroke();
-  ctx.font = '900 italic 420px "Barlow Condensed", "Arial Narrow", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.strokeStyle = 'rgba(34,211,245,.35)'; ctx.lineWidth = 3;
-  ctx.strokeText(String(p.n), W / 2, H / 2);
-  ctx.fillStyle = 'rgba(244,248,255,.8)';
-  ctx.font = '800 italic 44px "Barlow Condensed", "Arial Narrow", sans-serif';
-  ctx.fillText('NAPOLI BASKET', W / 2, H - 70);
+  ctx.strokeStyle = 'rgba(43,188,240,.5)'; ctx.lineWidth = 4; ctx.stroke();
+  if (logo) ctx.drawImage(logo, CW * 0.18, CH * 0.2, CW * 0.64, CW * 0.64);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(244,248,255,.85)'; ctx.font = FONT('800 italic', 48);
+  ctx.fillText(`#${p.n}  ${p.last.toUpperCase()}`, CW / 2, CH - 90);
   return c;
 }
 

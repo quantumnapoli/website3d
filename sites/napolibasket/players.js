@@ -1,19 +1,21 @@
-// Rosa Napoli Basket 2026/27 — fonte: Wikipedia "Napoli Basketball", tabella "Current roster" (aggiornata al 2 ottobre 2026).
-// Nessun dato inventato: numero, nome, ruolo e nazionalità come riportati dalla fonte.
-// photo: foto con licenza libera da Wikimedia Commons (crediti in `credit`), oppure null → sagoma segnaposto.
-// crop: punto focale (0-1) e zoom per inquadrare il volto nella card.
+// Rosa Napoli Basket 2026/27 — fonte: sito ufficiale, pagina "Men's Roster"
+// (https://www.napolibasketball.com/en/roster-maschile), verificata il 2/12/2026. Capitano: Wikipedia.
+// photo: scatto ufficiale scontornato; action: posa col pallone (mostrata sulla card attiva).
+const P = (n, first, last, role, nat, slug) => ({
+  n, first, last, role, nat, photo: `media/players/${slug}.webp`, action: `media/players/${slug}-2.webp`,
+});
 export const PLAYERS = [
-  { n: 0, first: 'Marco', last: 'Spissu', role: 'Playmaker', nat: 'Italia', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 1, first: 'Zac', last: 'Seljaas', role: 'Ala grande', nat: 'Stati Uniti', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 3, first: 'Jeff', last: 'Dowtin Jr.', role: 'Playmaker', nat: 'Stati Uniti', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 10, first: 'Leonardo', last: 'Faggian', role: 'Ala piccola', nat: 'Italia', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 11, first: 'John', last: 'Petrucelli', role: 'Guardia / Ala', nat: 'Italia', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 12, first: 'Assane', last: 'Sankare', role: 'Ala', nat: 'Senegal', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 14, first: 'Jack', last: 'White', role: 'Ala', nat: 'Australia', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 22, first: 'Markel', last: 'Brown', role: 'Guardia', nat: 'Stati Uniti', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 23, first: 'Andrej', last: 'Jakimovski', role: 'Ala piccola', nat: 'Macedonia del Nord', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 25, first: 'Kaleb', last: 'Tarczewski', role: 'Centro', nat: 'Stati Uniti', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 30, first: 'Guglielmo', last: 'Caruso', role: 'Centro · capitano', nat: 'Italia', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 35, first: 'Leonardo', last: 'Totè', role: 'Ala / Centro', nat: 'Italia', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
-  { n: 37, first: "Jahmi'us", last: 'Ramsey', role: 'Guardia tiratrice', nat: 'Stati Uniti', photo: null, credit: '', crop: { x: .5, y: .3, z: 1 } },
+  P(0, 'Marco', 'Spissu', 'Playmaker', 'Italia', 'spissu'),
+  P(1, 'Zac', 'Seljaas', 'Ala', 'Stati Uniti', 'seljaas'),
+  P(3, 'Jeff', 'Dowtin Jr.', 'Playmaker', 'Stati Uniti', 'dowtin'),
+  P(10, 'Leonardo', 'Faggian', 'Ala', 'Italia', 'faggian'),
+  P(11, 'John', 'Petrucelli', 'Guardia', 'Italia', 'petrucelli'),
+  P(12, 'Assane', 'Sankare', 'Centro', 'Italia', 'sankare'),
+  P(14, 'Jack', 'White', 'Ala', 'Australia', 'white'),
+  P(22, 'Markel', 'Brown', 'Ala', 'Stati Uniti', 'brown'),
+  P(23, 'Andrej', 'Jakimovski', 'Ala', 'Italia', 'jakimovski'),
+  P(25, 'Kaleb', 'Tarczewski', 'Centro', 'Stati Uniti', 'tarczewski'),
+  P(30, 'Guglielmo', 'Caruso', 'Centro · capitano', 'Italia', 'caruso'),
+  P(35, 'Leonardo', 'Totè', 'Centro', 'Italia', 'tote'),
+  P(37, "Jahmi'us", 'Ramsey', 'Guardia', 'Stati Uniti', 'ramsey'),
 ];
