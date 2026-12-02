@@ -19,6 +19,10 @@ Terza richiesta (02/12/2026), testuale:
 > aggiungi in maniera figa i cocktails
 > https://www.ginmare.com/drinks/
 
+Quarta richiesta (02/12/2026), testuale:
+
+> crea anche le 2 finestre per i gin (stesso nella home...
+
 ## Dati del progetto
 
 - **Brand**: Gin Mare
@@ -36,6 +40,12 @@ Terza richiesta (02/12/2026), testuale:
   Andalucian Spritz, Mare Highball, Bloody Mare, Med Aged Negroni, Capri 75, Capri & Tonic): ingredienti, metodo,
   bicchiere e guarnizione tradotti fedelmente dall'inglese, foto ufficiali (5 scontornate, 3 ritagliate ad arco) in
   `media/official/drinks/`, ogni scheda rimanda alla ricetta ufficiale.
+- **Finestre prodotto**: una scheda a tutto schermo per Gin Mare e una per Gin Mare Capri (`<dialog>`), aperte dalle card
+  della gamma e dal pulsante "Scopri Gin Mare" nella sezione Bottiglia; link diretti `#gin-mare` e `#gin-mare-capri`.
+  La scheda cresce dall'elemento cliccato fino a tutto schermo. Testi tradotti dalla pagina prodotto ufficiale
+  (origine, botaniche, produzione artigianale, Capri); foto ufficiali (alambicco, terrazza, Capri ai Faraglioni);
+  i chip "Da bere così" chiudono la scheda e portano il cocktail scelto al centro della ruota.
+  Per Gin Mare Capri non si indica la gradazione: il sito ufficiale non la riporta.
 - **I gin della gamma**: confermato dal committente: sono 2. Il committente aveva chiesto "4 tipi di gin", ma il sito ufficiale (pagine IT, ES e globale) elenca
   solo **Gin Mare** e **Gin Mare Capri**. La sezione "I gin" mostra quindi le due referenze verificate; le altre due
   si aggiungono appena il committente ne indica i nomi.

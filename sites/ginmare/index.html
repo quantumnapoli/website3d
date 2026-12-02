@@ -170,6 +170,7 @@
           <h2 class="bottle__title">Il Mediterraneo, <em>in bottiglia.</em></h2>
           <p class="bottle__text">Le botaniche di Gin Mare sono il cuore della gastronomia mediterranea: oliva arbequina, rosmarino, basilico e timo, con arance, limone, coriandolo, ginepro e cardamomo verde.</p>
           <img class="bottle__firma" src="media/official/firma.webp" alt="Firma: Colección de Autor" loading="lazy">
+          <button class="gin__open bottle__open magnetic" type="button" data-open="gin-mare" aria-haspopup="dialog">Scopri Gin Mare <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </section>
@@ -214,7 +215,7 @@
             <h3 class="gin__name">Gin Mare</h3>
             <p class="gin__text">Nato in una cappella del XVIII secolo vicino a Barcellona: oliva arbequina, rosmarino, basilico e timo, macerati con delicatezza e distillati uno per uno.</p>
             <p class="gin__meta">42,7% vol. · 70 cl</p>
-            <a class="gin__link" href="https://www.ginmare.com/it-it/prodotto/" target="_blank" rel="noopener">Il prodotto <span aria-hidden="true">↗</span></a>
+            <button class="gin__open magnetic" type="button" data-open="gin-mare" aria-haspopup="dialog">Apri la scheda <span aria-hidden="true">→</span></button>
           </div>
         </article>
         <article class="gin gin--capri tilt" data-gin="capri">
@@ -226,7 +227,7 @@
             <h3 class="gin__name">Gin Mare Capri</h3>
             <p class="gin__text">Bergamotto e limoni con le quattro botaniche principali di Gin Mare: un omaggio all'isola di Capri e al suo profumo di agrumi.</p>
             <p class="gin__meta">Bergamotto · Limone</p>
-            <a class="gin__link" href="https://www.ginmare.com/it-it/prodotto/" target="_blank" rel="noopener">Il prodotto <span aria-hidden="true">↗</span></a>
+            <button class="gin__open magnetic" type="button" data-open="gin-mare-capri" aria-haspopup="dialog">Apri la scheda <span aria-hidden="true">→</span></button>
           </div>
         </article>
       </div>
@@ -341,6 +342,89 @@
       </div>
     </section>
   </main>
+
+  <!-- FINESTRE PRODOTTO: si aprono dalla card, dalla sezione bottiglia o da #gin-mare / #gin-mare-capri -->
+  <dialog class="pw" id="gin-mare" aria-labelledby="pw-gm-title" data-lenis-prevent>
+    <div class="pw__inner">
+      <div class="pw__visual" aria-hidden="true">
+        <div class="pw__glow"></div>
+        <div class="pw__ring">
+          <img src="media/official/b-oliva.webp" alt="" style="--a:0deg"><img src="media/official/b-rosmarino.webp" alt="" style="--a:90deg">
+          <img src="media/official/b-basilico.webp" alt="" style="--a:180deg"><img src="media/official/b-timo.webp" alt="" style="--a:270deg">
+        </div>
+        <img class="pw__bottle" src="media/official/bottle.webp" alt="" loading="lazy">
+      </div>
+      <div class="pw__body">
+        <button class="pw__close" type="button" aria-label="Chiudi la scheda">Chiudi <span aria-hidden="true">✕</span></button>
+        <span class="logo pw__logo" role="img" aria-label="Gin Mare, Mediterranean Gin"></span>
+        <h2 class="pw__title" id="pw-gm-title">Gin Mare</h2>
+        <p class="pw__lead">Mediterraneo dalla radice.</p>
+        <dl class="pw__specs"><div><dt>Gradazione</dt><dd>42,7% vol.</dd></div><div><dt>Formato</dt><dd>70 cl</dd></div><div><dt>Distillato a</dt><dd>Vilanova i la Geltrú</dd></div></dl>
+        <section class="pw__block">
+          <h3>Origine.</h3>
+          <p>In un antico villaggio di pescatori vicino a Barcellona c'è una cappella del XVIII secolo che custodisce l'alambicco su misura in cui è nato Gin Mare, ispirato non solo dalle botaniche e dai sapori locali, ma dai ritmi e dalla cultura del luogo.</p>
+          <p>La cappella e il suo alambicco sono ancora all'ingresso della distilleria: accolgono i visitatori e li invitano a vivere la cultura mediterranea della gastronomia, dei drink e di una vita lenta sotto il sole.</p>
+          <figure class="pw__photo"><img src="media/official/alambicco.webp" alt="L'alambicco in rame nella cappella della distilleria" loading="lazy"></figure>
+        </section>
+        <section class="pw__block">
+          <h3>Botaniche.</h3>
+          <p>Le botaniche che danno personalità a Gin Mare sono il cuore della gastronomia mediterranea.</p>
+          <ul class="pw__bots pw__bots--main"><li><img src="media/official/b-oliva.webp" alt="" loading="lazy"><span>Olive arbequina</span></li><li><img src="media/official/b-rosmarino.webp" alt="" loading="lazy"><span>Rosmarino</span></li><li><img src="media/official/b-basilico.webp" alt="" loading="lazy"><span>Basilico</span></li><li><img src="media/official/b-timo.webp" alt="" loading="lazy"><span>Timo</span></li></ul>
+          <p class="pw__small">E poi:</p>
+          <ul class="pw__bots"><li><img src="media/official/b-arancia.webp" alt="" loading="lazy"><span>Arance</span></li><li><img src="media/official/b-limone.webp" alt="" loading="lazy"><span>Limone</span></li><li><img src="media/official/b-coriandolo.webp" alt="" loading="lazy"><span>Coriandolo</span></li><li><img src="media/official/b-ginepro.webp" alt="" loading="lazy"><span>Bacche di ginepro</span></li><li><img src="media/official/b-cardamomo.webp" alt="" loading="lazy"><span>Cardamomo verde</span></li></ul>
+          <p class="pw__quote">L'acidità dell'oliva arbequina cambia ogni anno: ogni distillazione è un'opera d'arte culinaria unica.</p>
+        </section>
+        <section class="pw__block">
+          <h3>Produzione artigianale.</h3>
+          <p>Gin Mare nasce da tecniche mediterranee tradizionali, con un unico intento: creare un gin davvero mediterraneo. Una macerazione delicata, la distillazione indipendente di ogni botanica e la grande esperienza del team della distilleria.</p>
+          <figure class="pw__photo"><img src="media/official/terrazza.webp" alt="Terrazza al sole con casse di arance e limoni marchiate Gin Mare" loading="lazy"></figure>
+        </section>
+        <section class="pw__block">
+          <h3>Da bere così.</h3>
+          <ul class="pw__chips"><li><button type="button" class="pw__chip" data-drink="0">Mare Tonic</button></li><li><button type="button" class="pw__chip" data-drink="1">Very Dirty Maretini</button></li><li><button type="button" class="pw__chip" data-drink="2">Andalucian Spritz</button></li><li><button type="button" class="pw__chip" data-drink="3">Mare Highball</button></li><li><button type="button" class="pw__chip" data-drink="4">Bloody Mare</button></li><li><button type="button" class="pw__chip" data-drink="5">Med Aged Negroni</button></li></ul>
+        </section>
+        <div class="pw__ctas">
+          <a class="btn magnetic" href="https://shop.ginmare.com" target="_blank" rel="noopener"><span>Compra Gin Mare</span> <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost magnetic" href="https://www.ginmare.com/it-it/prodotto/" target="_blank" rel="noopener"><span>Pagina ufficiale</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="pw pw--capri" id="gin-mare-capri" aria-labelledby="pw-gmc-title" data-lenis-prevent>
+    <div class="pw__inner">
+      <div class="pw__visual" aria-hidden="true">
+        <div class="pw__arch"><img src="media/official/capri-prodotto.webp" alt="" loading="lazy"></div>
+        <img class="pw__float pw__float--1" src="media/official/b-limone.webp" alt="">
+        <img class="pw__float pw__float--2" src="media/official/b-limone.webp" alt="">
+        <img class="pw__float pw__float--3" src="media/official/b-basilico.webp" alt="">
+      </div>
+      <div class="pw__body">
+        <button class="pw__close" type="button" aria-label="Chiudi la scheda">Chiudi <span aria-hidden="true">✕</span></button>
+        <span class="logo pw__logo" role="img" aria-label="Gin Mare, Mediterranean Gin"></span>
+        <h2 class="pw__title" id="pw-gmc-title">Gin Mare <em>Capri</em></h2>
+        <p class="pw__lead">Autentico sapore di agrumi mediterranei.</p>
+        <dl class="pw__specs"><div><dt>Agrumi</dt><dd>Bergamotto e limoni</dd></div><div><dt>Base</dt><dd>Le quattro botaniche di Gin Mare</dd></div></dl>
+        <section class="pw__block">
+          <h3>L'isola nel bicchiere.</h3>
+          <p>Fatto con bergamotto e limoni, insieme alle quattro botaniche principali di Gin Mare (olive arbequina, rosmarino, timo e basilico), Gin Mare Capri porta in vita l'essenza del Mediterraneo e dell'isola di Capri con un profilo autentico, fresco e agrumato.</p>
+          <figure class="pw__photo"><img src="media/official/capri-faraglioni.webp" alt="Bottiglia di Gin Mare Capri sugli scogli davanti ai Faraglioni" loading="lazy"></figure>
+        </section>
+        <section class="pw__block">
+          <h3>Botaniche.</h3>
+          <ul class="pw__bots pw__bots--main"><li><img src="media/official/b-limone.webp" alt="" loading="lazy"><span>Limoni e bergamotto</span></li><li><img src="media/official/b-oliva.webp" alt="" loading="lazy"><span>Olive arbequina</span></li><li><img src="media/official/b-rosmarino.webp" alt="" loading="lazy"><span>Rosmarino</span></li><li><img src="media/official/b-timo.webp" alt="" loading="lazy"><span>Timo</span></li><li><img src="media/official/b-basilico.webp" alt="" loading="lazy"><span>Basilico</span></li></ul>
+        </section>
+        <section class="pw__block">
+          <h3>Da bere così.</h3>
+          <ul class="pw__chips"><li><button type="button" class="pw__chip" data-drink="6">Capri 75</button></li><li><button type="button" class="pw__chip" data-drink="7">Capri &amp; Tonic</button></li></ul>
+        </section>
+        <div class="pw__ctas">
+          <a class="btn magnetic" href="https://shop.ginmare.com" target="_blank" rel="noopener"><span>Compra Gin Mare</span> <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost magnetic" href="https://www.ginmare.com/it-it/prodotto/" target="_blank" rel="noopener"><span>Pagina ufficiale</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <footer class="concept-note">
     Concept dimostrativo indipendente, non affiliato né approvato da Gin Mare. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.ginmare.com/it-it/" target="_blank" rel="noopener">Sito ufficiale</a>

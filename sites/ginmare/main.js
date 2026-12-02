@@ -8,7 +8,7 @@ import {
   webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion, splitText, autoReveal,
 } from './_shared/engine/core.js';
 
-smoothScroll();
+const lenis = smoothScroll();
 customCursor();
 // il cursore personalizzato compare solo dopo il primo movimento (altrimenti resta fermo in alto a sinistra)
 window.addEventListener('pointermove', () => document.documentElement.classList.add('has-pointer'), { once: true });
@@ -310,6 +310,73 @@ gsap.ticker.add((time, dt) => {
   drinkBg.copy(drinkCols[a]).lerp(drinkCols[b], clamp01(drinkPos - a));
   drinksPin.style.backgroundColor = `#${drinkBg.getHexString()}`;
 });
+
+/* ------------------------------------------------- FINESTRE PRODOTTO */
+// la scheda si apre "crescendo" dall'elemento cliccato (card o bottiglia) fino a tutto schermo
+let pwOpen = null, pwFrom = null;
+const pwRect = (el) => {
+  if (!el) return 'inset(50% 50% 50% 50% round 14px)';
+  const r = el.getBoundingClientRect();
+  const t = Math.max(0, r.top), l = Math.max(0, r.left), b = Math.max(0, innerHeight - r.bottom), rr = Math.max(0, innerWidth - r.right);
+  return `inset(${t.toFixed(0)}px ${rr.toFixed(0)}px ${b.toFixed(0)}px ${l.toFixed(0)}px round 14px)`;
+};
+const PW_FULL = 'inset(0px 0px 0px 0px round 0px)';
+function openWin(id, from) {
+  const dlg = document.getElementById(id);
+  if (!dlg || pwOpen) return;
+  pwOpen = dlg; pwFrom = from || null;
+  dlg.showModal();
+  dlg.scrollTop = 0;
+  document.documentElement.classList.add('pw-open');
+  if (lenis) lenis.stop();
+  history.replaceState(null, '', `#${id}`);
+  const d = reducedMotion ? 0 : 1;
+  const vis = dlg.querySelector('.pw__bottle, .pw__arch');
+  // gli <img> dentro .pw__bots non sono figli diretti: entrano con il loro blocco
+  gsap.timeline()
+    .fromTo(dlg, { clipPath: pwRect(pwFrom) }, { clipPath: PW_FULL, duration: 0.95 * d, ease: 'expo.inOut' }, 0)
+    .fromTo(vis, { y: 140, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 1.2 * d, ease: 'expo.out' }, 0.45 * d)
+    .fromTo(dlg.querySelectorAll('.pw__body > *:not(.pw__close)'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 * d, stagger: 0.06 * d, ease: 'power3.out' }, 0.55 * d)
+    .fromTo(dlg.querySelectorAll('.pw__ring, .pw__float'), { opacity: 0 }, { opacity: 1, duration: 0.8 * d }, 0.9 * d);
+  dlg.querySelector('.pw__close').focus({ preventScroll: true });
+}
+function closeWin(after) {
+  const dlg = pwOpen;
+  if (!dlg) return;
+  const d = reducedMotion ? 0 : 1;
+  gsap.to(dlg, {
+    clipPath: pwRect(pwFrom), duration: 0.75 * d, ease: 'expo.inOut',
+    onComplete: () => {
+      dlg.close();
+      gsap.set(dlg, { clearProps: 'clipPath' });
+      document.documentElement.classList.remove('pw-open');
+      if (lenis) lenis.start();
+      history.replaceState(null, '', location.pathname + location.search);
+      const opener = pwFrom && pwFrom.querySelector ? pwFrom.querySelector('[data-open]') : null;
+      pwOpen = null; pwFrom = null;
+      if (after) after(); else if (opener) opener.focus({ preventScroll: true });
+    },
+  });
+}
+$$('[data-open]').forEach((btn) => btn.addEventListener('click', () => {
+  openWin(btn.dataset.open, btn.closest('.gin') || $('.bottle__img'));
+}));
+$$('.pw').forEach((dlg) => {
+  dlg.querySelector('.pw__close').addEventListener('click', () => closeWin());
+  // Esc: chiusura animata al posto di quella istantanea del browser
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeWin(); });
+});
+// "Da bere così": chiude la scheda e porta il cocktail al centro della ruota
+$$('.pw__chip').forEach((chip) => chip.addEventListener('click', () => {
+  const i = +chip.dataset.drink;
+  closeWin(() => {
+    const y = stDrinks.start + (stDrinks.end - stDrinks.start) * (i / (DN - 1));
+    if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo({ top: y, behavior: reducedMotion ? 'auto' : 'smooth' });
+  });
+}));
+// link diretto: #gin-mare o #gin-mare-capri apre la scheda dopo il caricamento
+const pwHash = location.hash.slice(1);
+if (pwHash === 'gin-mare' || pwHash === 'gin-mare-capri') window.addEventListener('load', () => setTimeout(() => openWin(pwHash, null), 1400), { once: true });
 
 /* ----------------------------------------------------------- 6 · FINALE */
 const stEnd = ScrollTrigger.create({ trigger: '.end', start: 'top bottom', end: 'bottom bottom' });
