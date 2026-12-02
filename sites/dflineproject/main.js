@@ -317,13 +317,14 @@ function buildScene() {
     const dist = lerp(lerp(14, 17, orbit), 19, fin);
     // a destra del titolo su desktop; nel finale scende sotto il titolo
     const shiftX = isMobile ? 0 : smooth(0.4, 1.4, S.morph) * 2.6 * (1 - fin);
-    const shiftY = isMobile ? lerp(-0.6, -1.6, fin) : lerp(-0.4 * smooth(0.4, 1.4, S.morph), -2.0, fin);
-    const follow = lerp(lerp(-3.2, 3.2, clamp01(S.draw)) * (1 - smooth(0.0, 1.0, S.morph)), 0, fin);
+    const shiftY = isMobile ? lerp(-0.15, -1.6, fin) : lerp(-0.4 * smooth(0.4, 1.4, S.morph), -2.0, fin);
+    // su mobile la camera insegue meno la punta: si vede il tubo intero mentre si disegna
+    const follow = lerp(lerp(-3.2, 3.2, clamp01(S.draw)) * (1 - smooth(0.0, 1.0, S.morph)), 0, fin) * (isMobile ? 0.45 : 1);
     camera.position.set(Math.sin(orb) * dist + follow * 0.5, 1.2 + ptr.sy * 0.6 + orbit * 1.8, Math.cos(orb) * dist);
     camTarget.set(follow * 0.7 - shiftX * 0.6, lerp(0, -0.3, orbit) + shiftY, 0);
     camera.lookAt(camTarget);
     // su schermi stretti il tubo si rimpicciolisce per restare in quadro
-    const fit = Math.min(1, Math.max(0.42, camera.aspect / 1.6));
+    const fit = isMobile ? lerp(0.36, 0.64, smooth(0.3, 1.3, morph)) * (1 - fin * 0.2) : Math.min(1, Math.max(0.42, camera.aspect / 1.6));
     rig.scale.setScalar(fit);
     rig.rotation.y = lerp(0, -0.35, smooth(1, 2, morph));
     rig.rotation.x = lerp(0, 0.18, smooth(1, 2, morph)) + Math.sin(t * 0.4) * 0.04 * fin;
@@ -630,6 +631,12 @@ function services() {
 
 function mondi() {
   const track = $('.mondi__track');
+  // su mobile niente scorrimento orizzontale: i pannelli diventano schede in colonna
+  if (isMobile) {
+    $$('.panel', track).forEach((el) => gsap.from(el, { y: 50, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+    gsap.from('.fin__n', { textContent: 1, snap: { textContent: 1 }, ease: 'power1.out', scrollTrigger: { trigger: '.panel--fin', start: 'top 85%', end: 'top 40%', scrub: true } });
+    return;
+  }
   const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
   const tween = gsap.to(track, {
     x: () => -dist(), ease: 'none',
@@ -660,7 +667,8 @@ function marquees() {
 function finale() {
   gsap.fromTo('.finale__word', { xPercent: -42 }, { xPercent: -58, ease: 'none', scrollTrigger: { trigger: '.finale', start: 'top bottom', end: 'bottom bottom', scrub: true } });
   gsap.from('.info', { y: 40, opacity: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.finale__grid', start: 'top 90%' } });
-  if (!scene3d.ready) return;
+  // su mobile il tubo finale passerebbe sopra il titolo e i contatti: il finale resta solo tipografico
+  if (!scene3d.ready || isMobile) return;
   // la linea torna: dritta, saldata e calda, sotto al titolo
   const canvas = $('#gl');
   ScrollTrigger.create({

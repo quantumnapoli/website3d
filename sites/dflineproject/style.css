@@ -405,9 +405,30 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .lightbox img { max-width: 94vw; max-height: 92vh; width: auto; height: auto; border-radius: 10px; }
 .lightbox__close { position: absolute; top: -8px; right: -8px; width: 48px; height: 48px; border-radius: 50%; background: var(--fg); color: var(--ink); font: 400 28px/1 var(--f-head); }
 @media (max-width: 760px) {
-  .lavori__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lavori__col:nth-child(3) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
-  .lavori__col:nth-child(2) { margin-top: 60px; }
+  /* griglia regolare a 2 colonne: le colonne sfalsate lasciavano buchi */
+  .lavori__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .lavori__col { display: contents; }
+  .work { border-radius: 10px; }
+  .work img { aspect-ratio: 4 / 5; height: auto; object-fit: cover; }
+}
+
+/* ---------- mobile: correzioni dal giro completo ---------- */
+@media (max-width: 760px) {
+  /* filosofia: la foto della torcia resta un'atmosfera, il testo deve leggersi */
+  .filosofia__torch { opacity: .38; }
+  .highlight { text-shadow: 0 2px 18px rgba(0, 0, 38, .95); }
+  .highlight .hw { color: color-mix(in srgb, var(--fg) 40%, transparent); }
+  .cert { background: rgba(4, 6, 28, .86); }
+
+  /* rent & art: schede in colonna al posto dello scorrimento orizzontale */
+  .mondi__pin { height: auto; display: block; overflow: visible; }
+  .mondi__track { flex-direction: column; gap: 18px; padding: 0 var(--gutter); }
+  .panel, .panel--intro, .panel--fin { width: auto; height: auto; min-height: 0; }
+  .panel--intro { padding: 0 0 12px; }
+  .panel__hint { display: none; }
+  .panel--rent .panel__media { min-height: 78vw; }
+  .panel--art .panel__media { height: 56vw; flex: 0 0 auto; }
+  .panel__img { width: 60%; }
 }
 
 /* ---------- INTERLUDI tra le aree (aria, una sola cosa in scena) ---------- */
