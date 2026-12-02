@@ -114,7 +114,7 @@ Nessun nuovo video: le due sequenze di fotogrammi del sito di partenza sono il c
 
 ## Stato e note
 
-- Stato: bozza nella repo, non pubblicata.
-- URL: —
+- Stato: pubblicato (Netlify `josephcapriati-3d-concept`, deploy manuale dalla cartella del sito).
+- URL: https://josephcapriati-3d-concept.netlify.app
 - Autovalutazione: fedele all'originale nei contenuti, più fluido in modo misurabile. Da verificare su hardware reale:
   fluidità al dito su iPhone/Android e costo delle particelle su un laptop integrato.
