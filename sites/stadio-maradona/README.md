@@ -137,7 +137,8 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 
 ## Stato e note
 
-- Stato: sviluppo (`"status": "dev"`, `"lab": false` in `sites.json`: non ancora nel portfolio né su Netlify).
+- Stato: pubblicato su Netlify il 02/12/2026 (deploy `ready`), URL https://stadio-maradona-3d-concept.netlify.app. `"lab": false` in `sites.json`: non è nel portfolio.
+- Test remoto (`test-sites.mjs --remote`): non eseguito, perché l'host non è raggiungibile dalla rete della sessione di sviluppo. Stato del deploy verificato tramite l'API di Netlify.
 - Autovalutazione: la vista dal posto restituisce in modo convincente distanza, altezza e angolo sul campo. I limiti
   veri sono quelli dichiarati: contorno e confini dei settori stimati, numerazione indicativa, terzo anello e facciata semplificati.
   La parte più preziosa da aggiungere è la piantina ufficiale.

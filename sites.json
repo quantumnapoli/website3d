@@ -321,7 +321,7 @@
       "slug": "stadio-maradona",
       "name": "Stadio Maradona 3D",
       "sector": "sport",
-      "status": "dev",
+      "status": "live",
       "lab": false,
       "category": "Stadio · Napoli, Fuorigrotta",
       "concept": "Vista dal posto — scegli settore, fila e posto e guarda il campo da lì",
@@ -329,7 +329,10 @@
         "bg": "#070b14",
         "fg": "#eef3f8",
         "accent": "#37b6ea"
-      }
+      },
+      "netlify": "stadio-maradona-3d-concept",
+      "siteId": "0a0ce037-f0de-4b21-ba98-c6598e809dd0",
+      "url": "https://stadio-maradona-3d-concept.netlify.app"
     }
   ]
 }
