@@ -576,3 +576,7 @@ html.no-sticky .hero__pin, html.no-sticky .linea__pin, html.no-sticky .world__pi
   .step { top: 0; bottom: auto; }
   .no-webgl .linea__steps { top: auto; }
 }
+
+/* arrivo diretto da un link con # (senza smooth scroll): il titolo non finisce sotto la barra */
+.lavori, .finale { scroll-margin-top: 90px; }
+@media (max-width: 760px) { .mondi { scroll-margin-top: 80px; } }

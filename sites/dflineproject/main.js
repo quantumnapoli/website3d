@@ -922,8 +922,22 @@ window.addEventListener('load', () => ScrollTrigger.refresh());
     }
   };
   btn.addEventListener('click', () => setOpen(!open));
-  // in cattura: il menu si chiude (e lo scroll riparte) prima che il motore porti alla sezione
-  menu.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); }, true);
+  // link interni: il motore condiviso porta la sezione a filo dello schermo e il titolo finisce sotto la barra.
+  // Li intercettiamo in cattura (prima del motore): chiudiamo il menu e scorriamo lasciando spazio alla barra.
+  // Le sezioni con palcoscenico a schermo intero (linea, auto, moto, rent & art su desktop) restano a filo.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || a.getAttribute('href').length < 2) return;
+    const target = document.querySelector(a.getAttribute('href'));
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (open) setOpen(false);
+    const stage = target.matches('.linea, .world') || (target.matches('.mondi') && !isMobile) || target.id === 'top';
+    const offset = stage ? 0 : -($('.nav').offsetHeight + 24);
+    if (lenis) lenis.scrollTo(target, { offset });
+    else window.scrollTo({ top: target.getBoundingClientRect().top + scrollY + offset, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, true);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); btn.focus(); } });
   matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 }
