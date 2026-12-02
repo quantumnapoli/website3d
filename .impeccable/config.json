@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-02T08:42:43.593Z",
         "reason": "Falso positivo: sono i divisori verticali tra le celle della barra partita del mockup, non un accento laterale"
+      },
+      {
+        "rule": "organic-clip-path",
+        "value": "*",
+        "files": [
+          "sites/napolibasket/index.html"
+        ],
+        "createdAt": "2026-12-02T09:17:17.727Z",
+        "reason": "Falso positivo: il polygon di .pcard__fig \u00e8 la finestra geometrica della card (bordi dritti e due diagonali) che lascia uscire il giocatore; la sagoma viene dal canale alfa dei ritagli ufficiali"
       }
     ]
   }
