@@ -310,3 +310,8 @@ export function noWebGLFallback() {
   const c = document.querySelector('#gl');
   if (c) c.style.display = 'none';
 }
+
+// Audio: se la pagina dichiara una musica (<meta name="w3d-music" content="media/music.mp3">) carica il modulo audio.
+// data-sfx="off" sul meta spegne gli effetti automatici. Dettagli in audio.js.
+const musicMeta = document.querySelector('meta[name="w3d-music"]');
+if (musicMeta) import('./audio.js').then((m) => m.siteAudio({ src: musicMeta.content, sfx: musicMeta.dataset.sfx !== 'off' })).catch(() => {});
