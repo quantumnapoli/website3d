@@ -77,6 +77,15 @@
         ],
         "createdAt": "2026-12-02T09:17:17.727Z",
         "reason": "Falso positivo: il polygon di .pcard__fig è la finestra geometrica della card (bordi dritti e due diagonali) che lascia uscire il giocatore; la sagoma viene dal canale alfa dei ritagli ufficiali"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/napolibasket/spissu.html"
+        ],
+        "createdAt": "2026-12-02T09:54:34.104Z",
+        "reason": "Falso positivo: .games__table è il contenitore con bordo della tabella; le celle .btab hanno 12-14px di padding interno"
       }
     ]
   }
