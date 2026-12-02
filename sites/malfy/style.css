@@ -2,8 +2,8 @@
 :root {
   --ink: #12212b;
   --ink-2: #4a5a64;
-  --paper: #f4f1ea;
-  --paper-2: #e9e4d9;
+  --paper: #eef1f3;
+  --paper-2: #dfe6ea;
   --line: rgba(18, 33, 43, .14);
   --sea-top: #0e2b3a;
   --sea-mid: #2c5668;
@@ -148,7 +148,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pin__label {
   position: absolute; left: 26px; top: -15px; white-space: nowrap;
   padding: 5px 14px; border-radius: 99px;
-  background: rgba(244, 241, 234, .94); color: var(--ink);
+  background: rgba(238, 241, 243, .94); color: var(--ink);
   font-size: 14px; font-weight: 500;
   opacity: 0; transform: translateX(-6px); transition: opacity .35s, transform .45s var(--ease);
   pointer-events: none;
@@ -178,7 +178,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   position: absolute; left: 0; right: 0; bottom: 3.2%; z-index: 6; text-align: center;
   font: 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--ink);
   width: max-content; max-width: calc(100% - 32px); margin-inline: auto; padding: 7px 14px; border-radius: 99px;
-  background: rgba(244, 241, 234, .82); backdrop-filter: blur(6px);
+  background: rgba(238, 241, 243, .84); backdrop-filter: blur(6px);
   opacity: 0; transition: opacity .4s; pointer-events: none;
 }
 

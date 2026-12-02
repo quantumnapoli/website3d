@@ -31,7 +31,7 @@ zoom sul look, pin numerati e pannello "In this look")
   Al cambio di gin il pannello sfuma (blur) e si ricompone.
 - **Carosello**: 4 gin, autoplay 6,5 s con barra di avanzamento, pausa, frecce, swipe su touch, tastiera (← → Invio Esc).
   Con `prefers-reduced-motion` l'autoplay parte in pausa e gli zoom sono istantanei.
-- **Palette e font**: mare profondo (#0e2b3a → #c9d8dc) con alone del colore del gin; carta #f4f1ea, inchiostro #12212b.
+- **Palette e font**: mare profondo (#0e2b3a → #c9d8dc) con alone del colore del gin; carta #eef1f3 (grigio freddo, come il pannello del video), inchiostro #12212b.
   Archivo (titoli larghezza 85%, peso 850) e IBM Plex Mono per gli overlay tecnici.
 - **Call to action**: nessun link esterno (sito ufficiale non verificato). Il pulsante "Esplora il serve" apre il focus.
 
