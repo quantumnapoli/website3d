@@ -140,7 +140,7 @@ em { font-style: inherit; color: var(--cyan); }
 .is-cyan { color: var(--cyan); }
 
 /* ---------- ROSA ---------- */
-.roster { position: relative; z-index: 2; margin-top: -35vh; min-height: 100svh; display: grid; grid-template-columns: minmax(250px, 22%) 1fr; align-items: center; padding: 110px 0 40px var(--gutter); overflow: hidden; }
+.roster { position: relative; z-index: 2; margin-top: -60vh; min-height: 100svh; display: grid; grid-template-columns: minmax(250px, 22%) 1fr; align-items: center; padding: 110px 0 40px var(--gutter); overflow: hidden; }
 .roster__intro { position: relative; z-index: 6; }
 .roster__title { margin: 0 0 14px; font: 900 italic clamp(60px, 5.4vw, 104px)/.86 var(--display); white-space: nowrap; text-transform: uppercase; }
 .roster__lead { margin: 0 0 26px; font-size: 19px; }

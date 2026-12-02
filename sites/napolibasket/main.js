@@ -516,7 +516,7 @@ function runExperience() {
     .to(lines[1], { scale: isMobile ? 26 : 18, duration: 0.2, ease: 'power3.in' }, 0.66)
     .to(rig, { swarmAlpha: 0, duration: 0.14, ease: 'power1.in' }, 0.72)
     .to(lines[1], { autoAlpha: 0, duration: 0.04 }, 0.84)
-    .to({}, { duration: 0.01 }, 0.99);
+    .to({}, { duration: 0.01 }, 0.87);
 
   // il canvas si spegne mentre entra la rosa (niente render inutile sotto)
   ScrollTrigger.create({
