@@ -168,6 +168,9 @@ if (window.matchMedia('(pointer: fine)').matches) {
   });
 }
 
+// hero: il testo scivola via con lo scroll, così non si sovrappone alle lettere MALFY in 3D
+gsap.to('.hero__copy', { autoAlpha: 0, y: -60, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '35% top', scrub: true } });
+
 // --- 6. FILM: video ufficiale su YouTube, caricato solo al clic (niente cookie né peso prima)
 const filmBtn = $('.film__play');
 filmBtn.addEventListener('click', () => {
@@ -266,14 +269,15 @@ const SEA_FRAG = /* glsl */`
   }`;
 const PTS_VERT = /* glsl */`
   attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute vec3 p4; attribute vec3 p5; attribute float seed;
-  uniform float uW[6]; uniform float uT; uniform float uSize; uniform float uPix;
+  uniform float uW[6]; uniform float uT; uniform float uSize; uniform float uPix; uniform float uSpin;
+  vec3 ry(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
   uniform vec3 uC0, uC1, uC2, uC3, uC4, uC5;
   varying vec3 vCol; varying float vA;
   void main() {
     vec3 b = p4;
     b.y = 0.15 + mod(p4.y - 0.15 + uT * (0.18 + seed * 0.42), 2.3);
     b.x += sin(uT * 2.0 + seed * 30.0) * 0.015;
-    vec3 pos = position * uW[0] + p1 * uW[1] + p2 * uW[2] + p3 * uW[3] + b * uW[4] + p5 * uW[5];
+    vec3 pos = position * uW[0] + ry(p1, uSpin * 0.5) * uW[1] + ry(p2, uSpin) * uW[2] + p3 * uW[3] + b * uW[4] + p5 * uW[5];
     float mx = max(max(max(uW[0], uW[1]), max(uW[2], uW[3])), max(uW[4], uW[5]));
     float m = 1.0 - mx;
     pos += vec3(sin(seed * 91.0 + uT * 0.7), cos(seed * 53.0 + uT * 0.9), sin(seed * 17.0 - uT * 0.6)) * m * 1.6;
@@ -307,7 +311,7 @@ const PROD_VERT = /* glsl */`
     gl_Position = projectionMatrix * viewMatrix * w;
   }`;
 const PROD_FRAG = /* glsl */`
-  uniform sampler2D uTA, uTB; uniform float uMix, uT, uOp, uShine, uGlass;
+  uniform sampler2D uTA, uTB; uniform float uMix, uT, uOp, uShine, uGlass, uSea, uCut;
   uniform vec3 uEdge, uTint;
   varying vec2 vUv; varying vec3 vW;
   float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -316,10 +320,8 @@ const PROD_FRAG = /* glsl */`
   void main() {
     vec2 uv = vUv;
     #ifdef REFLECT
-      if (vW.y > 0.0) discard;
+      if (vW.y > 0.0 || uSea < 0.01) discard;
       uv.x += sin(vUv.y * 70.0 + uT * 2.2) * 0.006 + sin(vUv.y * 23.0 - uT * 1.3) * 0.004;
-    #else
-      if (vW.y < 0.0) discard;
     #endif
     vec4 a = texture2D(uTA, uv), b = texture2D(uTB, uv);
     float n = vn(vUv * vec2(7.0, 10.0)) * 0.65 + vn(vUv * vec2(23.0, 31.0)) * 0.35;
@@ -339,8 +341,15 @@ const PROD_FRAG = /* glsl */`
     c.rgb = mix(c.rgb, uEdge, edge);
     c.a = max(c.a, edge * max(a.a, b.a));
     #ifdef REFLECT
-      c.a *= smoothstep(-2.4, 0.0, vW.y) * 0.42;
+      c.a *= smoothstep(-2.4, 0.0, vW.y) * 0.42 * uSea;
       c.rgb = mix(c.rgb, uTint, 0.35);
+    #else
+      c.a *= mix(1.0, smoothstep(-0.03, 0.03, vW.y), uSea);
+    #endif
+    #ifdef DEPTH
+      // solo profondità: le parti piene della bottiglia nascondono le particelle che passano dietro
+      if (c.a * uOp < uCut) discard;
+      gl_FragColor = vec4(0.0); return;
     #endif
     if (c.a < 0.004) discard;
     gl_FragColor = vec4(c.rgb, c.a * uOp);
@@ -365,6 +374,9 @@ function letterTexture(ch) {
 const TEX = ['originale', 'limone', 'rosa', 'arancia', 'missoni'];
 // i vetri trasparenti lasciano passare lo sfondo; Rosa e Arancia sono satinati
 const GLASSY = [1, 1, 0.35, 0.35, 1];
+// base della bottiglia nella foto (frazione dell'altezza dal basso) e intensità dell'ombra aggiunta
+const BASE = [0.051, 0.053, 0.052, 0.05, 0.015];
+const SHADOW = [0.3, 0.3, 0.3, 0.3, 0.75];
 
 async function buildScene() {
   try {
@@ -419,13 +431,24 @@ async function buildScene() {
   const pgeo = new THREE.PlaneGeometry(PW, PH).translate((0.5 - BX) * PW, PH / 2, 0);
   const prodU = {
     uTA: { value: texs[0] }, uTB: { value: texs[1] }, uMix: { value: 0 }, uT: { value: 0 }, uOp: { value: 1 },
-    uShine: { value: -1 }, uGlass: { value: 1 }, uEdge: { value: new THREE.Color('#ffe58a') }, uTint: { value: new THREE.Color('#0f4d73') },
+    uShine: { value: -1 }, uGlass: { value: 1 }, uSea: { value: 1 }, uCut: { value: 0.6 }, uEdge: { value: new THREE.Color('#ffe58a') }, uTint: { value: new THREE.Color('#0f4d73') },
   };
   const prodMat = new THREE.ShaderMaterial({ uniforms: prodU, vertexShader: PROD_VERT, fragmentShader: PROD_FRAG, transparent: true, depthWrite: false, toneMapped: false });
   const reflMat = new THREE.ShaderMaterial({ uniforms: prodU, vertexShader: PROD_VERT, fragmentShader: PROD_FRAG, transparent: true, depthWrite: false, toneMapped: false, defines: { REFLECT: 1 } });
+  const depthMat = new THREE.ShaderMaterial({ uniforms: prodU, vertexShader: PROD_VERT, fragmentShader: PROD_FRAG, colorWrite: false, depthWrite: true, defines: { DEPTH: 1 } });
   const bottle = new THREE.Group();
+  const photoD = new THREE.Mesh(pgeo, depthMat); photoD.renderOrder = 2;
   const photo = new THREE.Mesh(pgeo, prodMat); photo.renderOrder = 3;
-  bottle.add(photo);
+  // ombra di contatto uguale per tutte le referenze (la foto Missoni non ha spazio sotto la bottiglia)
+  const shU = { uA: { value: 0 }, uCol: { value: new THREE.Color('#0d2238') } };
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    uniforms: shU, transparent: true, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uA; uniform vec3 uCol; varying vec2 vUv; void main(){ vec2 d = (vUv - 0.5) * 2.0; float a = (1.0 - smoothstep(0.15, 1.0, length(d))) * uA; gl_FragColor = vec4(uCol, a); \n#include <colorspace_fragment>\n }',
+  }));
+  shadow.renderOrder = 2;
+  shadow.position.z = -0.01;
+  bottle.add(photoD, shadow, photo);
   const refl = new THREE.Group();
   const photoR = new THREE.Mesh(pgeo, reflMat); photoR.renderOrder = 2;
   refl.add(photoR);
@@ -490,11 +513,11 @@ async function buildScene() {
   ['p1', 'p2', 'p3', 'p4', 'p5'].forEach((n, i) => pg.setAttribute(n, new THREE.BufferAttribute(P[i + 1], 3)));
   pg.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
   const ptsU = {
-    uW: { value: [1, 0, 0, 0, 0, 0] }, uT: { value: 0 }, uSize: { value: D(46, 40) }, uPix: { value: renderer.getPixelRatio() }, uOpacity: { value: 0.8 },
+    uW: { value: [1, 0, 0, 0, 0, 0] }, uT: { value: 0 }, uSize: { value: D(46, 40) }, uPix: { value: renderer.getPixelRatio() }, uOpacity: { value: 0.8 }, uSpin: { value: 0 },
     uC0: { value: new THREE.Color('#fff3cf') }, uC1: { value: new THREE.Color('#d3ceff') }, uC2: { value: new THREE.Color() },
     uC3: { value: new THREE.Color() }, uC4: { value: new THREE.Color('#f5eedd') }, uC5: { value: new THREE.Color('#7fe0d2') },
   };
-  const pts = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: ptsU, vertexShader: PTS_VERT, fragmentShader: PTS_FRAG, transparent: true, depthWrite: false }));
+  const pts = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: ptsU, vertexShader: PTS_VERT, fragmentShader: PTS_FRAG, transparent: true, depthWrite: false, depthTest: true }));
   pts.frustumCulled = false; pts.renderOrder = 6;
   scene.add(pts);
 
@@ -550,6 +573,7 @@ async function buildScene() {
   }
   sample(window.scrollY); cur.set(target);
 
+  let spin = 0;
   const tmp = new THREE.Vector3(), invVP = new THREE.Matrix4();
   const res = new THREE.Vector2();
   stage.onResize(() => { ptsU.uPix.value = renderer.getPixelRatio(); });
@@ -593,11 +617,21 @@ async function buildScene() {
     prodU.uShine.value = ((t * 0.12) % 1.7) - 0.35;
     prodU.uTint.value.copy(seaU.uDeep.value);
     // il riflesso esiste solo sul mare, non sui fondi pieni
-    photoR.visible = Math.max(rA, rB) < 2.2 && by < 0.6;
-    reflMat.uniforms = prodU;
+    const seaK = 1 - clamp((Math.max(rA, rB) - 1.4) / 0.8, 0, 1);
+    prodU.uSea.value = seaK;
+    const mx = prodU.uMix.value;
+    const baseY = (BASE[ti] + (BASE[tn] - BASE[ti]) * mx) * PH;
+    shadow.position.y = baseY - 0.02;
+    shadow.scale.set(PW * 0.6, 0.3, 1);
+    shadow.position.x = 0.03;
+    shU.uA.value = (SHADOW[ti] + (SHADOW[tn] - SHADOW[ti]) * mx) * (1 - seaK) * op;
+    shU.uCol.value.copy(seaU.uCB.value).lerp(seaU.uCA.value, 0.5).multiplyScalar(0.35);
+    photoR.visible = seaK > 0.01;
 
     pts.position.set(bot[0], by, bot[2]);
-    pts.rotation.y = t * 0.08 * (1 - pw[3] - pw[5]);
+    pts.rotation.y = 0;
+    spin += dt * (0.25 + pw[2] * 0.55);
+    ptsU.uSpin.value = spin;
     pts.scale.setScalar(sc);
     for (let j = 0; j < 6; j++) ptsU.uW.value[j] = pw[j];
     ptsU.uOpacity.value = pop;
