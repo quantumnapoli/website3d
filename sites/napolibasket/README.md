@@ -140,3 +140,14 @@ File finali: all-intra (`scripts/encode-scrub.sh`), 24 fps, nessun audio. Deskto
 - [x] Microinterazioni (cursore, magnetic, tilt, swipe/drag/tastiera sulla rosa)
 - [x] Zero errori in console (`scripts/test-sites.mjs` PASS desktop e mobile)
 - [x] Foto ufficiali dei giocatori (card DOM: il giocatore esce dalla cornice; foto 1 ↔ foto 2 con scanner) e logo ufficiale
+
+## Effetti extra (solo codice, senza Higgsfield — 2/12/2026)
+
+Ogni effetto ha il suo modulo `fx-*.js` + `fx-*.css`, con un proprio canvas che disegna solo quando la sezione è a schermo.
+
+| Effetto | Dove | File |
+|---|---|---|
+| **Formazione 3D**: i 13 giocatori come sagome olografiche in cerchio su parquet riflettente; trascina per ruotare, click/tap → la camera vola sul giocatore e apre la scheda (dati da `players.js`), lista di bottoni da tastiera | `#formazione`, dopo la rosa | `fx-formazione.*` |
+| **Tiro da tre**: pallone a puntini su parabola guidata dallo scroll, scia, canestro olografico con retina che si deforma, lampo, scintille, "Ciuff." e swish sintetizzato | `#tiro`, dopo i numeri | `fx-tiro.*` |
+| **Parquet LED**: campo FIBA 28 × 15 m dietro "La casa"; il cursore accende linee e griglia di LED con una scia, tap = onda; senza puntatore una luce guida percorre il campo | `#casa` | `fx-parquet.*` |
+| **Stemma a particelle**: `logo.svg` campionato in 38k particelle (15k mobile) che arrivano dallo sciame, seguono il cursore in un vortice e si ricompongono; esplosione in uscita | `#stemma`, prima della barra stagione | `fx-stemma.*` |

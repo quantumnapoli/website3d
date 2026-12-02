@@ -1,1 +1,25 @@
-/* fx-tiro.js */
+/* fx-tiro.js — Tiro da tre: sezione pinned con canvas WebGL proprio e testo sovrapposto */
+.fx-tiro { position: relative; height: 300vh; background: var(--bg); z-index: 2; }
+.fx-tiro__pin { position: sticky; top: 0; height: 100svh; overflow: hidden;
+  background: radial-gradient(80% 70% at 72% 38%, rgba(43,188,240,.10), transparent 60%), var(--bg); }
+.fx-tiro__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fx-tiro__copy { position: absolute; left: var(--gutter); top: clamp(96px, 16vh, 170px); z-index: 2; pointer-events: none; }
+.fx-tiro__copy .kicker { margin: 0 0 14px; }
+.fx-tiro__title { margin: 0; font: 900 italic clamp(56px, min(8vw, 14vh), 150px)/.84 var(--display); text-transform: uppercase; }
+.fx-tiro__ciuff { position: absolute; left: var(--gutter); bottom: 10vh; z-index: 2; margin: 0; opacity: 0; pointer-events: none;
+  font: 900 italic clamp(110px, min(17vw, 30vh), 320px)/.8 var(--display); text-transform: uppercase; letter-spacing: -.01em;
+  color: transparent; -webkit-text-stroke: 2px rgba(43,188,240,.9); text-shadow: 0 0 40px rgba(43,188,240,.45); transform-origin: 0 100%; }
+.fx-tiro__ciuff em { color: var(--cyan); -webkit-text-stroke: 0; }
+.fx-tiro__flash { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; visibility: hidden;
+  background: radial-gradient(45vmax 45vmax at var(--fx, 70%) var(--fy, 40%), rgba(255,255,255,.85), rgba(43,188,240,.35) 30%, transparent 62%); }
+.fx-tiro.is-static { height: auto; }
+@media (max-width: 760px) {
+  .fx-tiro { height: 240vh; }
+  .fx-tiro__copy { top: 84px; }
+  .fx-tiro__title { font-size: clamp(44px, 12vw, 64px); }
+  .fx-tiro__ciuff { left: 16px; bottom: 7vh; font-size: clamp(84px, 26vw, 120px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-tiro { height: auto; }
+  .fx-tiro__pin { position: relative; }
+}
