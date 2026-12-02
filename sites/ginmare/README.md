@@ -171,8 +171,11 @@ Ottava richiesta (02/12/2026), testuale, con uno screenshot da telefono della se
 - Stato: pubblicato il 02/12/2026 (Netlify, progetto `ginmare-3d-concept`, siteId `cbe7ac69-d881-4877-8e67-8ddce5e6b299`,
   deploy iniziale `6b0fa614207eee2219c00d0b`; revisione con materiale ufficiale: deploy `6b0fb226a2fe3e8fdcad7433`, stato `ready`).
 - URL: https://ginmare-3d-concept.netlify.app
-- Test remoto (`test-sites.mjs --remote`) non eseguito: il proxy di questo ambiente blocca il dominio netlify.app del sito
-  (richiesta di aggiunta rifiutata). Il deploy contiene gli stessi file testati in locale.
+- Test remoto (`test-sites.mjs --remote --only=ginmare`) PASS sul deploy `6b0fc95e7a882e48e07b8eb6` (dominio autorizzato
+  nell'ambiente il 02/12/2026). File online identici a quelli locali (SHA-1 di `main.js`, `style.css`, bottiglia Capri);
+  `index.html` differisce solo per il commento e lo script del badge "Powered by Netlify" che Netlify aggiunge.
+  Sul sito pubblicato verificati anche: botaniche su mobile, soste a 0,45 e 0,69 con la rotella, chiusura della scheda
+  senza scatti (larghezza pagina invariata, 1440 px).
 - Terza revisione: sezione Cocktail (ruota del bancone) con le 8 ricette ufficiali; tolta la foto del gin tonic dalla gamma.
 - Sesta richiesta: la ruota dei cocktail diventa un mazzo di carte con lo stesso effetto della gamma (flip, lama di luce,
   bicchiere che esce dal bordo, tilt). Solo la carta al centro è raggiungibile da tastiera (`inert` sulle altre).
