@@ -118,8 +118,9 @@
 
 ## Stato e note
 
-- Stato: completato in locale (non ancora pubblicato su Netlify: manca il progetto/siteId).
-- URL: —
+- Stato: pubblicato su Netlify il 02/12/2026 (progetto `dflineproject-3d-concept`, deploy ready).
+- URL: https://dflineproject-3d-concept.netlify.app
+- Test remoto `--remote` non eseguito: il proxy del container blocca il dominio del nuovo sito.
 - Test: `scripts/test-sites.mjs --only=dflineproject` PASS (WebGL, GSAP, ScrollTrigger, zero errori JS, zero 404).
   Screenshot desktop (1440×900) e mobile (iPhone 13) controllati lungo tutto lo scroll.
 - Effetti dal catalogo `docs/gsap`: 006 paragraph_highlight, 011 horizontal_scroll, 024 opposing_marquee, 039 tilt
