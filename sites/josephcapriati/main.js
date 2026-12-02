@@ -20,7 +20,8 @@ const finePointer = window.matchMedia('(pointer: fine)').matches;
 /* Sequenza di fotogrammi su canvas                                    */
 /* ------------------------------------------------------------------ */
 class FrameSequence {
-  constructor(section, { dir, count, ahead = 10, behind = 5 }) {
+  constructor(section, { dir, count, ahead = 10, behind = 5, map = (p) => p }) {
+    this.map = map;           // avanzamento scroll -> avanzamento sequenza (0..1)
     this.section = section;
     this.stage = section.querySelector('.seq__stage');
     this.canvas = section.querySelector('.seq__canvas');
@@ -60,7 +61,7 @@ class FrameSequence {
 
   setProgress(p) {
     this.progress = p;
-    this.frame = p * (this.count - 1);
+    this.frame = this.map(p) * (this.count - 1);
     if (this.bar) this.bar.style.transform = `scaleX(${p})`;
     this.listeners.forEach((fn) => fn(p));
   }
@@ -176,7 +177,12 @@ let heroSeq = null, liveSeq = null;
 
 if (!reducedMotion) {
   heroSeq = new FrameSequence(heroEl, { dir: `media/hero/${set}`, count: +heroEl.dataset.frames });
-  liveSeq = new FrameSequence(liveEl, { dir: `media/live/${set}`, count: +liveEl.dataset.frames });
+  // live: i primi ~40 fotogrammi sono un ritratto quasi fermo, il movimento vero arriva dopo.
+  // 0-10%: foto ferma a tutto schermo; 10-30%: ritratto (fotogrammi 1-41) veloce;
+  // 30-95%: palco e pubblico (41-121) con più scroll; ultimo 5%: chiusura.
+  const lin = (p, a, b, x, y) => x + (y - x) * Math.min(1, Math.max(0, (p - a) / (b - a)));
+  const liveMap = (p) => (p < 0.1 ? 0 : p < 0.3 ? lin(p, 0.1, 0.3, 0, 40 / 120) : lin(p, 0.3, 0.95, 40 / 120, 1));
+  liveSeq = new FrameSequence(liveEl, { dir: `media/live/${set}`, count: +liveEl.dataset.frames, map: liveMap });
   heroSeq.visible = true;
   heroSeq.load();
   // la seconda sequenza si scarica quando la pagina è pronta, senza competere con l'hero
@@ -203,15 +209,16 @@ gsap.fromTo(heroEl.querySelector('.seq__stage'), { clipPath: 'inset(0% 0% 0% 0% 
   scrollTrigger: { trigger: heroEl, start: 'bottom bottom', end: 'bottom top', scrub: true },
 });
 
-// live: apertura a cerchio dal centro e parole che salgono
+// live: il cerchio si apre del tutto mentre la sezione arriva; la sequenza parte solo a foto piena (liveMap)
 gsap.fromTo(liveEl.querySelector('.seq__stage'), { '--reveal': '8%' }, {
-  '--reveal': '75%', ease: 'none',
+  '--reveal': '150%', ease: 'power1.in',
   scrollTrigger: { trigger: liveEl, start: 'top bottom', end: 'top top', scrub: true },
 });
-gsap.from('[data-live-word]', {
-  yPercent: 120, autoAlpha: 0, stagger: 0.15, ease: 'power2.out',
-  scrollTrigger: { trigger: liveEl, start: 'top top', end: '30% top', scrub: true },
-});
+// regia sull'avanzamento della sezione (0-1, come liveMap): parole che salgono, spinta in avanti, uscita
+gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: liveEl, start: 'top top', end: 'bottom bottom', scrub: 0.5 } })
+  .from('[data-live-word]', { yPercent: 120, autoAlpha: 0, stagger: 0.03, duration: 0.12, ease: 'power2.out' }, 0.08)
+  .fromTo(liveEl.querySelector('.seq__canvas'), { scale: 1 }, { scale: 1.14, duration: 0.6, ease: 'sine.in' }, 0.4)
+  .to('.live__title', { yPercent: -60, scale: 0.92, autoAlpha: 0, duration: 0.1 }, 0.9);
 
 /* ------------------------------------------------------------------ */
 /* Marquee: due righe opposte, velocità legata allo scroll             */
@@ -248,6 +255,9 @@ if (!reducedMotion) {
   const tl = gsap.timeline({
     scrollTrigger: {
       trigger: '.about__pin', start: 'top top', end: '+=220%', pin: true, scrub: 0.6,
+      // il pin aggiunge spazio alla pagina: va calcolato prima dei trigger che stanno sotto
+      // (live, gallery), creati prima nel codice; senza questo la sequenza live partiva ~220vh in anticipo
+      refreshPriority: 1,
       onUpdate: (s) => {
         const k = Math.min(2, Math.floor(s.progress * 3));
         ticks.forEach((t, i) => t.classList.toggle('is-on', i <= k));

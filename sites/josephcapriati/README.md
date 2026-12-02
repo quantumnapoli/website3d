@@ -67,6 +67,13 @@ Lenis c'era (1.0.42, `duration: 1.2`, loop rAF separato da quelli dei componenti
 I frame lunghi rimasti sul desktop vengono dalle particelle WebGL in GPU software (SwiftShader); con una GPU vera
 il costo di 4.200 punti a 0,7× di risoluzione è trascurabile. Da verificare su hardware reale.
 
+### Revisione 2 (feedback del committente)
+
+- "Dance with me" partiva troppo presto ed era ferma alla fine: i trigger della sezione live erano calcolati prima
+  del pin della sezione About (+220vh), quindi scattavano ~2000 px in anticipo. Corretto con `refreshPriority: 1`
+  sul pin, più la nuova regia descritta nello storyboard.
+- Font più vicino al poster: vedi Palette e font.
+
 ## Concept
 
 - **Idea portante**: lo scroll è il set. Il volto si incrina e va in frantumi (sequenza hero), i frammenti si
@@ -75,7 +82,9 @@ il costo di 4.200 punti a 0,7× di risoluzione è trascurabile. Da verificare su
 - **Prodotto eroe**: l'artista (sequenze di fotogrammi) e il suono (particelle WebGL).
 - **Particelle**: 4.200 punti cremisi/oro (1.500 su mobile), shader con tre forme: frammenti → vinile → onda.
 - **Morphing**: frammenti → vinile rotante → onda animata, guidati dallo scroll.
-- **Palette e font**: dal sito di partenza: nero `#080808`, cremisi `#dc2626`, oro `#c9a84c`; Anton + DM Sans.
+- **Palette e font**: colori dal sito di partenza (nero `#080808`, cremisi `#dc2626`, oro `#c9a84c`). Font cambiato su
+  richiesta del committente per avvicinarlo al poster ufficiale ("Napoli 27.09.2026"): Archivo extra-largo
+  (`font-stretch: 125%`, peso 900, tracking stretto) per i titoli, Archivo normale per il testo.
 - **Call to action**: sì. "Booking →" sempre visibile in nav; finale "Request Booking" (mailto reale) + "Explore Music".
 
 ## Video
@@ -92,7 +101,7 @@ Nessun nuovo video: le due sequenze di fotogrammi del sito di partenza sono il c
 | 3 | Discography | — | frammenti → vinile rotante | split per parole | copertine a cascata, tilt al puntatore |
 | 4 | About | pinnata +220% | vinile → onda sonora | tre capitoli in scrub, ghost "Capriati" che scorre | citazione con reveal per parole |
 | 5 | Gallery | — | la scena si spegne | equalizzatori CSS (fermi fuori schermo) | — |
-| 6 | Live | 420vh (340 mobile) | sequenza 121 fotogrammi: dal ritratto al palco | "Dance with me" parola per parola | apertura a cerchio dal centro |
+| 6 | Live | 360vh (300 mobile) | sequenza 121 fotogrammi: il cerchio si apre del tutto, foto ferma a pieno schermo (10%), ritratto veloce (fotogrammi 1-41), palco con più scroll (41-121), spinta in avanti finale | "Dance with me" parola per parola, esce verso l'alto alla fine | apertura a cerchio dal centro |
 | 7 | Booking | — | — | "Book Joseph." | CTA magnetiche |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
