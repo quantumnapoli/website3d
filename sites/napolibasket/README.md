@@ -28,7 +28,9 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
   pulsanti in fondo.
 - **Prossima partita**: barra del mockup (LBA, stemmi, data e luogo, countdown, CTA) + 4 accessi rapidi.
   La partita è inventata su richiesta del committente.
-- **Intermezzo**: lo sciame di particelle forma il pallone (shader procedurale), che si dissolve e ridisegna il Vesuvio
+- **Intermezzo**: lo sciame di particelle forma un pallone olografico fatto solo di puntini (niente cuoio realistico);
+  al centro brilla il pallone-ologramma con lo stemma (immagine Higgsfield, `media/hero/ball-core.webp`), fulmini 3D che
+  si rigenerano sulla superficie con lampi e glitch. Il nucleo si sgretola con bordo ciano e i puntini ridisegnano il Vesuvio
   sulla foto del Golfo ("Una città. Una squadra.").
 - **La rosa**: card grande al centro, laterali appena visibili (in neon, oscurate). La card attiva si costruisce
   (bordo che si disegna), il neon traccia la sagoma, poi esce il giocatore dietro una linea di scansione.
@@ -68,6 +70,10 @@ foto, colpo all'apertura dei modal, "tic" su link e pulsanti. Il pulsante equali
 ## Media (Higgsfield, gpt_image_2_6_flare, 5 immagini, ~11 crediti, nessun video su richiesta)
 
 gulf (16:9), gulf-v (9:16), crowd (arena e sagoma anonima generate e poi scartate).
+
+Hero in alta risoluzione (`media/hero/`): Spissu, Tote, Caruso rifatti con gpt_image_2_6_flare a 1k (688×1024) partendo
+dalle foto ufficiali come riferimento, poi scontornati con il background remover di Higgsfield. Pallone olografico con lo
+stemma: stesso modello, 1024×1024, 2 varianti, usata la prima. In tutto 5 immagini (~3,75 crediti) + 3 scontorni.
 
 ## Checklist
 

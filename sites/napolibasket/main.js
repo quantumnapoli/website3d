@@ -132,7 +132,7 @@ function prepHero() {
   const figs = $$('[data-hp]');
   return Promise.all(figs.map(async (f) => {
     const img = await loadImg($('img', f));
-    if (img) drawNeon($('canvas', f), img, 720, 1046, { thick: 6, blur: 18 });
+    if (img) drawNeon($('canvas', f), img, 688, 1024, { thick: 6, blur: 18 });
   }));
 }
 
@@ -229,64 +229,87 @@ function runExperience() {
     spinBoost: 0, camZ: 10, light: 0,
   };
 
-  // ---------------- pallone (shader: cuoio, cuciture, rim ciano, dissolvenza a bordo luminoso) -------------
+  // ---------------- pallone olografico: nucleo con lo stemma (immagine Higgsfield) + fulmini 3D ----------------
+  // Niente cuoio: la sfera è fatta dai puntini dello sciame; al centro brilla il pallone-ologramma con lo stemma,
+  // attraversato da archi elettrici che si rigenerano a ogni scarica.
   const R = 1.35;
-  const ballUniforms = {
-    uDissolve: { value: 1 }, uTime: { value: 0 }, uLight: { value: 0 },
-    uRim: { value: new THREE.Color(CYAN) },
-  };
-  const ball = new THREE.Mesh(
-    new THREE.SphereGeometry(R, isMobile ? 64 : 112, isMobile ? 48 : 84),
+  const ball = new THREE.Group();
+  ball.rotation.set(0.35, 0, 0.5);
+  scene.add(ball);
+
+  const coreTex = new THREE.TextureLoader().load('media/hero/ball-core.webp');
+  coreTex.colorSpace = THREE.SRGBColorSpace;
+  const coreUniforms = { uMap: { value: coreTex }, uAlpha: { value: 0 }, uFlash: { value: 0 }, uTime: { value: 0 } };
+  const core = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
     new THREE.ShaderMaterial({
-      uniforms: ballUniforms, transparent: true,
-      vertexShader: /* glsl */`
-        varying vec3 vObj; varying vec3 vN; varying vec3 vV;
-        void main(){
-          vObj = normalize(position);
-          vec4 wp = modelMatrix * vec4(position,1.0);
-          vN = normalize(mat3(modelMatrix) * normal);
-          vV = normalize(cameraPosition - wp.xyz);
-          gl_Position = projectionMatrix * viewMatrix * wp;
-        }`,
+      // somma pura (anche sull'alfa): il nero dell'immagine resta trasparente sulla foto del Golfo sotto il canvas
+      uniforms: coreUniforms, transparent: true, depthWrite: false, premultipliedAlpha: true,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor,
+      vertexShader: /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
       fragmentShader: /* glsl */`
-        uniform float uDissolve; uniform float uTime; uniform float uLight; uniform vec3 uRim;
-        varying vec3 vObj; varying vec3 vN; varying vec3 vV;
-        float h(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7))) * 43758.5453); }
-        float vn(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
-          return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
-                     mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+        uniform sampler2D uMap; uniform float uAlpha, uFlash, uTime; varying vec2 vUv;
         void main(){
-          vec3 n = vObj;
-          // cuciture: due cerchi massimi + due curve a "C" attorno ai poli
-          float c = abs(abs(n.z) - (0.42 + 0.42 * n.x * n.x));
-          float sd = min(min(abs(n.x), abs(n.y)), c);
-          float seam = 1.0 - smoothstep(0.010, 0.020, sd);
-          float groove = 1.0 - smoothstep(0.018, 0.05, sd);
-          // dissolvenza: soglia di rumore, bordo che brucia in ciano
-          float dn = vn(n * 3.2 + 4.0) * 0.7 + vn(n * 9.0) * 0.3;
-          float th = uDissolve * 1.15 - 0.075;
-          if (dn < th) discard;
-          float edge = 1.0 - smoothstep(0.0, 0.07, dn - th);
-          // cuoio granulato
-          float peb = vn(n * 140.0);
-          vec3 base = mix(vec3(0.55,0.20,0.06), vec3(0.86,0.38,0.12), 0.55 + 0.45 * peb);
-          base *= 1.0 - 0.55 * groove;
-          base = mix(base, vec3(0.05,0.03,0.03), seam);
-          // luce chiave che ruota con lo scroll + riempimento freddo + rim ciano
-          float a = uLight * 3.14159;
-          vec3 L = normalize(vec3(-0.7 + sin(a) * 1.4, 0.8, 0.6 + cos(a) * 0.3));
-          float dif = max(dot(vN, L), 0.0);
-          float spec = pow(max(dot(reflect(-L, vN), vV), 0.0), 18.0) * 0.18 * (1.0 - seam);
-          float fres = pow(1.0 - max(dot(vN, vV), 0.0), 2.4);
-          vec3 col = base * (0.18 + 1.05 * dif) + spec + uRim * fres * 1.35;
-          col += vec3(0.05,0.35,0.6) * max(-vN.y, 0.0) * 0.25;
-          col = mix(col, uRim * 2.2 + 0.2, edge);
-          gl_FragColor = vec4(col, 1.0);
+          vec2 c = vUv - 0.5; float r = length(c);
+          // piccolo glitch orizzontale durante la scarica
+          float band = step(0.985, fract(sin(floor(vUv.y * 60.0) * 91.7 + floor(uTime * 24.0)) * 4375.85));
+          vec2 uv = vUv + vec2(band * uFlash * 0.02, 0.0);
+          vec3 col = texture2D(uMap, uv).rgb;
+          float mask = smoothstep(0.5, 0.43, r);
+          // dissolvenza a macchie con bordo che brucia in ciano (come si sgretola nel Vesuvio)
+          vec2 q = vUv * 16.0; vec2 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);
+          float hh = mix(mix(fract(sin(dot(i, vec2(127.1, 311.7))) * 43758.5), fract(sin(dot(i + vec2(1, 0), vec2(127.1, 311.7))) * 43758.5), f.x),
+                         mix(fract(sin(dot(i + vec2(0, 1), vec2(127.1, 311.7))) * 43758.5), fract(sin(dot(i + vec2(1, 1), vec2(127.1, 311.7))) * 43758.5), f.x), f.y);
+          float th = (1.0 - uAlpha) * 1.1 - 0.05;
+          if (hh < th) discard;
+          float burn = 1.0 - smoothstep(0.0, 0.035, hh - th);
+          float scan = 0.9 + 0.1 * sin(vUv.y * 420.0 + uTime * 6.0);
+          col *= scan * (0.85 + uFlash * 1.6);
+          col += vec3(0.6, 0.9, 1.0) * uFlash * 0.35 * smoothstep(0.45, 0.0, r);
+          col = mix(col, vec3(0.45, 0.9, 1.0) * 2.0, burn * step(0.001, th) * smoothstep(0.43, 0.38, r));
+          col *= mask;
+          gl_FragColor = vec4(col, max(col.r, max(col.g, col.b)));
         }`,
     }),
   );
-  ball.rotation.set(0.35, 0, 0.5);
-  scene.add(ball);
+  core.renderOrder = 1;
+  scene.add(core);
+
+  // fulmini: polilinee spezzate tra due punti della superficie, rigenerate a ogni scarica
+  const ARCS = 5, SEG = 22;
+  const arcGeo = new THREE.BufferGeometry();
+  const arcPos = new Float32Array(ARCS * 3 * SEG * 2 * 3); // 3 copie sfalsate per dare spessore
+  arcGeo.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
+  const arcMat = new THREE.LineBasicMaterial({ color: 0xbff4ff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  const arcs = new THREE.LineSegments(arcGeo, arcMat);
+  arcs.frustumCulled = false;
+  ball.add(arcs);
+  const rndDir = () => { const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, q = Math.sqrt(1 - u * u); return new THREE.Vector3(q * Math.cos(t), u, q * Math.sin(t)); };
+  function strikeArcs() {
+    let k = 0;
+    for (let a = 0; a < ARCS; a++) {
+      const A = rndDir(), B = A.clone().add(rndDir().multiplyScalar(1.1)).normalize();
+      const pts = [];
+      for (let i = 0; i <= SEG; i++) {
+        const t = i / SEG;
+        const d = A.clone().lerp(B, t).normalize();
+        const jit = Math.sin(t * Math.PI) * 0.16;
+        d.x += (Math.random() - 0.5) * jit; d.y += (Math.random() - 0.5) * jit; d.z += (Math.random() - 0.5) * jit;
+        pts.push(d.normalize().multiplyScalar(R * (1.04 + Math.random() * 0.05)));
+      }
+      for (let c = 0; c < 3; c++) {
+        const o = (c - 1) * 0.008;
+        for (let i = 0; i < SEG; i++) {
+          arcPos.set([pts[i].x + o, pts[i].y + o, pts[i].z], k); k += 3;
+          arcPos.set([pts[i + 1].x + o, pts[i + 1].y + o, pts[i + 1].z], k); k += 3;
+        }
+      }
+    }
+    arcGeo.attributes.position.needsUpdate = true;
+  }
+  strikeArcs();
+  let flash = 0, nextStrike = 0.8;
 
   // ---------------- sciame di particelle (polvere → pallone → Vesuvio) ----------------
   const N = isMobile ? 3600 : 9000;
@@ -426,7 +449,9 @@ function runExperience() {
     .to(rig, { intro: 1, duration: 0.3, ease: 'power2.inOut' }, 0)
     .to(rig, { dissolve: 0, duration: 0.16, ease: 'power2.out' }, 0.16)
     .to(rig, { ballX: 0, ballY: 0, ballScale: isMobile ? 0.74 : 1.4, camZ: 8.4, spinBoost: 5, light: 1, swarmAlpha: 1, duration: 0.24, ease: 'power2.inOut' }, 0.24)
+    .call(() => { flash = 1.4; strikeArcs(); }, null, 0.4)
     .to(rig, { dissolve: 1, duration: 0.16, ease: 'power1.in' }, 0.5)
+    .call(() => { flash = 1.6; strikeArcs(); }, null, 0.5)
     .to(rig, { m2: 1, camZ: 10, ballScale: isMobile ? 0.95 : 1.75, duration: 0.2, ease: 'power1.inOut' }, 0.5)
     .fromTo('.ball__chapter', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.64)
     .from(chars.chapter, { yPercent: 110, duration: 0.1, stagger: 0.004, ease: 'power3.out' }, 0.64)
@@ -453,10 +478,22 @@ function runExperience() {
     const pw = (1 - rig.m2) * (finePointer ? 1 : 0);
     ball.position.set(rig.ballX + ptr.sx * 0.25 * pw, rig.ballY + Math.sin(t * 1.1) * 0.06 + ptr.sy * 0.15 * pw, 0);
     ball.scale.setScalar(rig.ballScale);
-    ball.visible = rig.dissolve < 0.999;
-    ballUniforms.uDissolve.value = rig.dissolve;
-    ballUniforms.uLight.value = rig.light;
     ball.updateMatrixWorld();
+
+    // scariche: a intervalli irregolari i fulmini cambiano forma e il nucleo lampeggia
+    const vis = 1 - rig.dissolve;
+    nextStrike -= dt;
+    if (nextStrike <= 0) { strikeArcs(); flash = 0.55 + Math.random() * 0.45; nextStrike = 0.35 + Math.random() * 1.4; }
+    flash *= Math.exp(-dt * 7);
+    const flicker = 0.75 + 0.25 * Math.sin(t * 53.0) * Math.sin(t * 31.0);
+    arcMat.opacity = vis * Math.min(1, flash * 1.6) * flicker;
+    core.position.copy(ball.position);
+    core.quaternion.copy(camera.quaternion);
+    core.rotateZ(Math.sin(t * 0.5) * 0.05);
+    core.scale.setScalar(rig.ballScale * R * 2 / 0.86);
+    coreUniforms.uAlpha.value = vis;
+    coreUniforms.uFlash.value = flash + rig.light * 0.15 * (1 - rig.m2);
+    coreUniforms.uTime.value = t;
 
     const pc = finePointer ? 1 - rig.m2 : 0;
     camera.position.set(ptr.sx * 0.3 * pc, ptr.sy * 0.18 * pc, rig.camZ);
