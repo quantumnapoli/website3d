@@ -298,29 +298,42 @@ if (!isMobile && !reducedMotion && window.matchMedia('(pointer: fine)').matches)
 }
 
 /* --------------------------------------------------------- 5c · COCKTAIL */
-// le otto ricette ufficiali stanno su una grande ruota sotto lo schermo: lo scroll la fa girare,
-// ogni cocktail si ferma al centro per un tratto, il fondo prende il colore del drink
-const drinkEls = $$('.drink');
-const wheelEls = $$('.wheel__it');
+// lo stesso effetto delle card dei gin, su otto carte: le ricette ufficiali sono un mazzo coperto a destra.
+// Lo scroll serve una carta alla volta al centro, la gira con la lama di luce, fa uscire il bicchiere
+// dal bordo con la sua guarnizione e poi la posa sulla pila a sinistra mentre arriva la successiva
+const dcards = $$('.dcard');
 const drinkBigs = $$('.drinks__big');
 const drinkNum = $('.drinks__num');
 const drinksPin = $('.drinks__pin');
-const DN = drinkEls.length;
-const drinkCols = drinkEls.map((el) => new THREE.Color(el.dataset.color));
-const stDrinks = ScrollTrigger.create({ trigger: '.drinks', pin: '.drinks__pin', start: 'top top', end: `+=${DN * (isMobile ? 80 : 95)}%`, scrub: true });
+const DN = dcards.length;
+const drinkCols = dcards.map((el) => new THREE.Color(el.dataset.color));
+const dparts = dcards.map((el, i) => ({
+  el,
+  face: el.querySelector('.dcard__face'),
+  sheen: el.querySelector('.dcard__sheen'),
+  glass: el.querySelector('.dcard__glass'),
+  flies: [...el.querySelectorAll('.dcard__fly')],
+  jit: ((i * 37) % 9) - 4, // ogni carta cade sulla pila con un angolo suo
+  t: '', s: '', g: '', f: '', v: '',
+}));
+const stDrinks = ScrollTrigger.create({ trigger: '.drinks', pin: '.drinks__pin', start: 'top top', end: `+=${DN * (isMobile ? 80 : 90)}%`, scrub: true });
 const stDrinksNear = ScrollTrigger.create({ trigger: '.drinks', start: 'top bottom', end: () => stDrinks.end + innerHeight });
 gsap.to('.drinks__rail i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.drinks', start: 'top top', end: () => stDrinks.end, scrub: true } });
-// dimensioni in cache: niente letture di layout dentro il ticker
-const wheelSize = wheelEls.map(() => ({ w: 0, h: 0 }));
-const measureWheel = () => wheelEls.forEach((el, i) => { wheelSize[i].w = el.offsetWidth; wheelSize[i].h = el.offsetHeight; });
-wheelEls.forEach((el) => el.querySelector('img').addEventListener('load', measureWheel));
-window.addEventListener('resize', measureWheel);
-measureWheel();
-let drinkPos = 0, drinkActive = -1;
+// ogni tratto di scroll: breve attesa, la carta viene servita (0.15→0.6), poi resta ferma al centro
+const DEAL_A = 0.15, DEAL_B = 0.6;
+// scroll in cui la carta i è ferma al centro (usato dai link "Da bere così" delle schede)
+const drinkScrollY = (i) => stDrinks.start + (stDrinks.end - stDrinks.start) * Math.min(1, (i + 0.85) / DN);
+let drinkPos = -1, drinkActive = -1;
 const drinkBg = new THREE.Color();
+const dptr = { x: 0, y: 0 };
+const canTilt = !isMobile && !reducedMotion && window.matchMedia('(pointer: fine)').matches;
+const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const backOut = (t) => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const lerp = (a, b, t) => a + (b - a) * t;
 function setDrinkActive(i) {
   if (i === drinkActive) return;
-  drinkEls.forEach((el, k) => el.classList.toggle('is-active', k === i));
+  // solo la carta al centro è raggiungibile da tastiera e screen reader
+  dcards.forEach((el, k) => { el.classList.toggle('is-active', k === i); el.inert = k !== i; });
   drinkBigs.forEach((el, k) => el.classList.toggle('is-active', k === i));
   drinkNum.textContent = String(i + 1).padStart(2, '0');
   drinkActive = i;
@@ -328,34 +341,81 @@ function setDrinkActive(i) {
 setDrinkActive(0);
 gsap.ticker.add((time, dt) => {
   if (!stDrinksNear.isActive) return;
-  // ogni cocktail "sosta" al centro: il giro avviene solo nella parte centrale di ogni tratto
-  const x = stDrinks.progress * (DN - 1);
-  const f = Math.floor(Math.min(x, DN - 1.0001));
-  const target = f + smooth(0.3, 0.7, x - f);
-  drinkPos += (target - drinkPos) * Math.min(1, (dt / 1000) * 7);
+  const x = stDrinks.progress * DN;
+  const f = Math.min(Math.floor(x), DN - 1);
+  const target = f - 1 + smooth(DEAL_A, DEAL_B, x - f);
+  drinkPos += (target - drinkPos) * Math.min(1, (dt / 1000) * 8);
+  if (Math.abs(target - drinkPos) < 0.0005) drinkPos = target;
+  dptr.x += (optr.tx - dptr.x) * 0.08; dptr.y += (optr.ty - dptr.y) * 0.08;
   const W = innerWidth, H = innerHeight;
-  const cx = W * (isMobile ? 0.5 : 0.64), gy = H * (isMobile ? 0.36 : 0.56);
-  const R = isMobile ? W * 1.5 : H * 1.35;
-  const step = (isMobile ? 30 : 24) * Math.PI / 180;
-  wheelEls.forEach((el, i) => {
+  const sideX = W * (isMobile ? 0.62 : 0.34), sideY = H * (isMobile ? 0.02 : 0.05);
+  // pose: [x, y, rotZ, scala]
+  const deck = (k, c) => [sideX + k * 5, sideY - k * 7, 5 + k * 1.5, 0.62];
+  const pile = (k, c) => [-sideX - k * 5, sideY - k * 7, -6 + c.jit, 0.62];
+  dparts.forEach((c, i) => {
     const d = i - drinkPos;
+    let p, ry, sheen = 0;
+    if (d >= 1) { p = deck(d - 1, c); ry = 180; }
+    else if (d > 0) {
+      // servita: dal mazzo al centro con un piccolo arco, girandosi
+      const t = easeIO(1 - d);
+      const a = deck(0, c);
+      p = [lerp(a[0], 0, t), lerp(a[1], 0, t) - Math.sin(Math.PI * t) * H * 0.06, lerp(a[2], 0, t), lerp(a[3], 1, t)];
+      ry = 180 * (1 - t);
+      sheen = Math.sin(Math.PI * t);
+    } else if (d > -1) {
+      const t = easeIO(-d);
+      const b = pile(0, c);
+      p = [lerp(0, b[0], t), lerp(0, b[1], t) - Math.sin(Math.PI * t) * H * 0.04, lerp(0, b[2], t), lerp(1, b[3], t)];
+      ry = 0;
+    } else { p = pile(-d - 1, c); ry = 0; }
     const ad = Math.abs(d);
-    const th = d * step;
-    const x2 = cx + R * Math.sin(th) + optr.x * 24;
-    const y2 = gy + R * (1 - Math.cos(th)) + optr.y * 14;
-    const sc = 1 - 0.36 * Math.min(ad, 1.6) / 1.6;
-    // su desktop i drink già passati svaniscono subito: a sinistra c'è la ricetta
-    const op = (isMobile || d > 0) ? 1 - smooth(1.2, 2.3, ad) : 1 - smooth(0.2, 0.75, ad);
-    const sz = wheelSize[i];
-    el.style.transform = `translate3d(${(x2 - sz.w / 2).toFixed(1)}px, ${(y2 - sz.h / 2).toFixed(1)}px, 0) rotate(${(th * 57.3).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-    el.style.opacity = op.toFixed(3);
-    el.style.zIndex = String(10 - Math.round(ad));
+    const vis = ad < 4.5 ? 'visible' : 'hidden';
+    if (vis !== c.v) { c.el.style.visibility = vis; c.v = vis; }
+    if (vis === 'hidden') return;
+    // tilt e riflesso solo per la carta ferma al centro
+    let rx = 0;
+    const live = 1 - smooth(0, 0.3, ad);
+    if (canTilt && live > 0) {
+      rx = -dptr.y * 12 * live; ry += dptr.x * 16 * live;
+      if (live === 1) {
+        c.face.style.setProperty('--mx', `${((dptr.x + 0.5) * 100).toFixed(1)}%`);
+        c.face.style.setProperty('--my', `${((dptr.y + 0.5) * 100).toFixed(1)}%`);
+      }
+    }
+    const tr = `perspective(1600px) translate3d(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px, 0) rotateZ(${p[2].toFixed(2)}deg) scale(${p[3].toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    if (tr !== c.t) { c.el.style.transform = tr; c.t = tr; }
+    // la carta in arrivo copre sempre quella che va sulla pila
+    c.el.style.zIndex = String(d > 0 ? 200 - Math.round(d * 10) : 100 - Math.round(-d * 10));
+    const s = sheen > 0.001 ? `${sheen.toFixed(3)}|${(120 - 140 * (1 - d)).toFixed(1)}` : '0';
+    if (s !== c.s) {
+      c.sheen.style.opacity = sheen > 0.001 ? sheen.toFixed(3) : '0';
+      if (sheen > 0.001) c.sheen.style.backgroundPosition = `${(120 - 140 * (1 - d)).toFixed(1)}% 0%`;
+      c.s = s;
+    }
+    // il bicchiere e la guarnizione escono dal bordo quando la carta si ferma
+    const pop = 1 - smooth(0.04, 0.4, ad);
+    const key = pop.toFixed(3);
+    if (key !== c.g) {
+      c.g = key;
+      if (c.glass) {
+        const b = backOut(pop);
+        c.glass.style.transform = `translate(-50%, ${((1 - b) * 45).toFixed(2)}%) scale(${(0.82 + 0.18 * b).toFixed(3)})`;
+        c.glass.style.opacity = Math.min(1, pop * 3).toFixed(3);
+      }
+      c.flies.forEach((fl, j) => {
+        const q = clamp01((pop - 0.15 - j * 0.1) / 0.6);
+        const b = backOut(q), dir = j % 2 ? 1 : -1;
+        fl.style.transform = `translate(${(dir * 18 * b).toFixed(1)}px, ${((1 - b) * 60).toFixed(1)}px) rotate(${(-40 + (j % 2 ? 54 : 28) * b).toFixed(1)}deg) scale(${(0.3 + 0.7 * b).toFixed(3)})`;
+        fl.style.opacity = Math.min(1, q * 3).toFixed(3);
+      });
+    }
   });
-  setDrinkActive(Math.max(0, Math.min(DN - 1, Math.round(drinkPos))));
+  const pc = Math.max(0, Math.min(DN - 1, drinkPos));
+  setDrinkActive(Math.round(pc));
   // colore di fondo interpolato tra un drink e il successivo
-  const a = Math.max(0, Math.min(DN - 1, Math.floor(drinkPos)));
-  const b = Math.min(DN - 1, a + 1);
-  drinkBg.copy(drinkCols[a]).lerp(drinkCols[b], clamp01(drinkPos - a));
+  const a = Math.floor(pc), b = Math.min(DN - 1, a + 1);
+  drinkBg.copy(drinkCols[a]).lerp(drinkCols[b], pc - a);
   drinksPin.style.backgroundColor = `#${drinkBg.getHexString()}`;
 });
 
@@ -414,11 +474,11 @@ $$('.pw').forEach((dlg) => {
   // Esc: chiusura animata al posto di quella istantanea del browser
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeWin(); });
 });
-// "Da bere così": chiude la scheda e porta il cocktail al centro della ruota
+// "Da bere così": chiude la scheda e porta la carta del cocktail al centro del bancone
 $$('.pw__chip').forEach((chip) => chip.addEventListener('click', () => {
   const i = +chip.dataset.drink;
   closeWin(() => {
-    const y = stDrinks.start + (stDrinks.end - stDrinks.start) * (i / (DN - 1));
+    const y = drinkScrollY(i);
     if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo({ top: y, behavior: reducedMotion ? 'auto' : 'smooth' });
   });
 }));
