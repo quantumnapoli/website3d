@@ -317,7 +317,8 @@ function buildScene() {
     const dist = lerp(lerp(14, 17, orbit), 19, fin);
     // a destra del titolo su desktop; nel finale scende sotto il titolo
     const shiftX = isMobile ? 0 : smooth(0.4, 1.4, S.morph) * 2.6 * (1 - fin);
-    const shiftY = isMobile ? lerp(-0.15, -1.6, fin) : lerp(-0.4 * smooth(0.4, 1.4, S.morph), -2.0, fin);
+    // su mobile i testi stanno in alto sotto al titolo: il tubo scende nella metà bassa dello schermo
+    const shiftY = isMobile ? lerp(1.5, -1.6, fin) : lerp(-0.4 * smooth(0.4, 1.4, S.morph), -2.0, fin);
     // su mobile la camera insegue meno la punta: si vede il tubo intero mentre si disegna
     const follow = lerp(lerp(-3.2, 3.2, clamp01(S.draw)) * (1 - smooth(0.0, 1.0, S.morph)), 0, fin) * (isMobile ? 0.45 : 1);
     camera.position.set(Math.sin(orb) * dist + follow * 0.5, 1.2 + ptr.sy * 0.6 + orbit * 1.8, Math.cos(orb) * dist);
@@ -852,6 +853,80 @@ if (!reducedMotion) {
 }
 
 window.addEventListener('load', () => ScrollTrigger.refresh());
+
+/* =========================================================================
+   STICKY DI RISERVA — alcuni browser mobili (Safari iOS con overflow sul body, webview delle app)
+   non tengono position: sticky e i palcoscenici scorrono via. Se succede, li teniamo fermi a mano.
+   ========================================================================= */
+{
+  const pins = $$('.hero__pin, .linea__pin, .world__pin, .inter__pin');
+  let fallback = false;
+  const hold = () => {
+    for (const el of pins) {
+      const box = el.parentElement.getBoundingClientRect();
+      const y = Math.min(Math.max(-box.top, 0), Math.max(box.height - el.offsetHeight, 0));
+      el.style.transform = y ? `translate3d(0, ${y}px, 0)` : '';
+    }
+  };
+  const check = () => {
+    if (fallback) return;
+    for (const el of pins) {
+      const box = el.parentElement.getBoundingClientRect();
+      // il contenitore copre lo schermo ma il palcoscenico non è in cima: lo sticky non funziona
+      if (box.top < -40 && box.bottom > innerHeight + 40 && el.getBoundingClientRect().top < -20) {
+        fallback = true;
+        document.documentElement.classList.add('no-sticky');
+        gsap.ticker.add(hold);
+        hold();
+        return;
+      }
+    }
+  };
+  addEventListener('scroll', check, { passive: true });
+}
+
+/* =========================================================================
+   MENU MOBILE — hamburger al neon, menu a schermo intero, voci in uscita una dopo l'altra
+   ========================================================================= */
+{
+  const btn = $('.burger');
+  const menu = $('#menu');
+  const items = $$('.menu__nav a span, .menu__nav a small', menu);
+  const cta = $('.menu__cta', menu);
+  let open = false, tl = null;
+  const centre = () => {
+    const r = btn.getBoundingClientRect();
+    return `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
+  };
+  const setOpen = (on) => {
+    if (on === open) return;
+    open = on;
+    btn.setAttribute('aria-expanded', String(on));
+    btn.setAttribute('aria-label', on ? 'Chiudi il menu' : 'Apri il menu');
+    document.documentElement.classList.toggle('is-menu', on);
+    if (tl) tl.kill();
+    const at = centre();
+    if (on) {
+      if (lenis) lenis.stop();
+      menu.hidden = false;
+      tl = gsap.timeline()
+        .fromTo(menu, { clipPath: `circle(0% at ${at})` }, { clipPath: `circle(150% at ${at})`, duration: reducedMotion ? 0.01 : 0.7, ease: 'power3.inOut' })
+        .fromTo(items, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, 0.25)
+        .fromTo(cta, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power3.out' }, '-=0.25');
+      $('a', menu).focus({ preventScroll: true });
+    } else {
+      if (lenis) lenis.start();
+      tl = gsap.timeline({ onComplete: () => { menu.hidden = true; } })
+        .to([...items, cta], { opacity: 0, duration: 0.2 })
+        .to(menu, { clipPath: `circle(0% at ${at})`, duration: reducedMotion ? 0.01 : 0.5, ease: 'power3.inOut' }, 0.05);
+    }
+  };
+  btn.addEventListener('click', () => setOpen(!open));
+  // in cattura: il menu si chiude (e lo scroll riparte) prima che il motore porti alla sezione
+  menu.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { setOpen(false); btn.focus(); } });
+  matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+}
 
 // rete di sicurezza: se l'altezza della pagina cambia dopo il calcolo dei trigger (immagini lazy, font, resize del
 // contenuto) le posizioni di pin e scrub vanno ricalcolate, altrimenti le sezioni pinnate si fermano nel punto sbagliato

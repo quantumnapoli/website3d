@@ -500,3 +500,79 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
   .tcard { position: relative; left: auto; top: auto; width: 120px; opacity: 1; }
   .inter--tunnel .inter__pin { display: block; text-align: center; }
 }
+
+/* ---------- iOS Safari: overflow-x hidden sul body spegne position: sticky ----------
+   clip taglia l'eccedenza orizzontale senza creare un contenitore di scroll, così i palcoscenici restano fermi */
+body { overflow-x: clip; }
+.hero__pin, .linea__pin, .world__pin, .inter__pin { position: -webkit-sticky; position: sticky; }
+/* rete di sicurezza: se il browser non tiene lo sticky, main.js li tiene fermi con un transform */
+html.no-sticky .hero__pin, html.no-sticky .linea__pin, html.no-sticky .world__pin, html.no-sticky .inter__pin { position: relative; top: auto; will-change: transform; }
+
+/* ---------- menu mobile: hamburger al neon, menu a schermo intero, pallino WhatsApp ---------- */
+.burger, .wa-dot, .menu { display: none; }
+@media (max-width: 900px) {
+  .nav__cta { display: none; }
+  .burger {
+    display: grid; align-content: center; justify-items: end; gap: 6px; width: 48px; height: 48px; padding: 0 10px; margin-right: -10px;
+    position: relative; z-index: 2;
+  }
+  .burger i {
+    display: block; height: 2px; border-radius: 2px; background: #dfeaff;
+    box-shadow: 0 0 6px var(--arc), 0 0 14px var(--arc), 0 0 28px rgba(127, 178, 255, .55);
+    transition: transform .5s cubic-bezier(.7, 0, .2, 1), width .5s cubic-bezier(.7, 0, .2, 1), opacity .3s;
+    animation: neon 6s infinite;
+  }
+  .burger i:nth-child(1) { width: 26px; }
+  .burger i:nth-child(2) { width: 18px; animation-delay: .12s; }
+  .burger i:nth-child(3) { width: 22px; animation-delay: .24s; }
+  .burger[aria-expanded="true"] i:nth-child(1) { width: 26px; transform: translateY(8px) rotate(45deg); }
+  .burger[aria-expanded="true"] i:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .burger[aria-expanded="true"] i:nth-child(3) { width: 26px; transform: translateY(-8px) rotate(-45deg); }
+
+  .menu {
+    display: flex; flex-direction: column; justify-content: center; gap: 36px;
+    position: fixed; inset: 0; z-index: 49; padding: 110px var(--gutter) 48px;
+    background: radial-gradient(120% 80% at 100% 0%, rgba(40, 70, 200, .32), transparent 60%), rgba(3, 5, 24, .97);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    overscroll-behavior: contain; touch-action: none;
+  }
+  .menu[hidden] { display: none; }
+  .menu__nav { display: grid; gap: 4px; }
+  .menu__nav a {
+    display: flex; align-items: baseline; gap: 16px; overflow: hidden; text-decoration: none; padding: 4px 0;
+    font: 800 clamp(40px, 12vw, 64px)/1 var(--f-display); text-transform: uppercase; letter-spacing: -.01em;
+  }
+  .menu__nav a small { flex: 0 0 2.4em; font: 600 12px/1 var(--f-head); letter-spacing: .2em; color: var(--arc); }
+  .menu__nav a span { display: inline-block; }
+  .menu__nav a:active span { color: var(--arc); text-shadow: 0 0 18px var(--arc); }
+  .menu__cta { align-self: stretch; justify-content: center; }
+  html.is-menu .nav { background: transparent; border-bottom-color: transparent; }
+
+  .wa-dot {
+    display: grid; place-items: center; position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 45;
+    width: 58px; height: 58px; border-radius: 50%; background: var(--wa); color: #fff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 0 0 rgba(37, 211, 102, .5);
+    animation: wa-pulse 2.8s infinite; transition: transform .3s, opacity .3s;
+  }
+  .wa-dot svg { width: 28px; height: 28px; fill: currentColor; }
+  .wa-dot:active { transform: scale(.92); }
+  html.is-intro .wa-dot, html.is-menu .wa-dot { opacity: 0; pointer-events: none; }
+}
+@keyframes neon {
+  0%, 88%, 92%, 96%, 100% { opacity: 1; }
+  90%, 94% { opacity: .35; }
+}
+@keyframes wa-pulse {
+  0% { box-shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 0 0 rgba(37, 211, 102, .55); }
+  70%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 0 16px rgba(37, 211, 102, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .burger i, .wa-dot { animation: none; } }
+
+/* ---------- mobile: hero più corto, testi della linea ancorati sotto il titolo ---------- */
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .hero { height: 210vh; }
+  .linea { height: 520vh; }
+  .linea__steps { top: 192px; bottom: auto; }
+  .step { top: 0; bottom: auto; }
+  .no-webgl .linea__steps { top: auto; }
+}
