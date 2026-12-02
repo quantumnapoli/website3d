@@ -525,22 +525,22 @@ function sizeBorder(c) {
   c.rect.style.strokeDasharray = c.len;
 }
 
-// stato "laterale": solo sagoma neon, card oscurata, giocatore rientrato nella cornice
-function setSide(c, instant, dimLevel = 0.42) {
-  const dur = instant ? 0 : 0.45;
+// stato "laterale": foto, numero e nome visibili, neon tenue, card un po' più scura e giocatore meno in avanti
+function setSide(c, instant, dimLevel = 0.2) {
+  const dur = instant ? 0 : 0.5;
   if (c.state === 'side') { gsap.to(c.dim, { opacity: dimLevel, duration: dur, overwrite: true }); return; }
   c.state = 'side';
   c.tl && c.tl.kill(); c.swap && c.swap.kill(); c.sway && c.sway.kill();
-  const other = c.neons[1 - c.showing];
-  gsap.to(c.imgs, { opacity: 0, duration: dur, overwrite: true, onComplete: () => { gsap.set(c.imgs, { clipPath: clip(0, 0) }); } });
-  gsap.set(other, { opacity: 0 });
-  gsap.to(c.neons[c.showing], { opacity: 0.9, clipPath: clip(0, 0), duration: dur, overwrite: true });
-  gsap.to([...c.info, c.num], { autoAlpha: 0, y: 0, duration: dur * 0.7, overwrite: true });
+  const img = c.imgs[c.showing], neon = c.neons[c.showing];
+  gsap.set([c.imgs[1 - c.showing], c.neons[1 - c.showing]], { opacity: 0, clipPath: clip(0, 0) });
+  gsap.to(img, { opacity: 1, clipPath: clip(0, 0), filter: 'brightness(1) saturate(1)', duration: dur, overwrite: true });
+  gsap.to(neon, { opacity: 0.3, clipPath: clip(0, 0), duration: dur, overwrite: true });
+  gsap.to([...c.info, c.num], { autoAlpha: 1, y: 0, duration: dur, overwrite: true });
+  gsap.to([c.frame, c.water, c.logo], { opacity: 1, duration: dur, overwrite: true });
   gsap.to(c.dim, { opacity: dimLevel, duration: dur, overwrite: true });
-  gsap.to(c.water, { opacity: 0.5, duration: dur, overwrite: true });
   gsap.to(c.scan, { opacity: 0, duration: 0.2, overwrite: true });
-  gsap.to(c.rect, { strokeDashoffset: 0, opacity: 0.45, duration: dur, overwrite: true });
-  gsap.to(c.fig, { z: DEPTH.fig, duration: dur, overwrite: 'auto' });
+  gsap.to(c.rect, { strokeDashoffset: 0, opacity: 0.5, duration: dur, overwrite: true });
+  gsap.to(c.fig, { z: DEPTH.figOut * 0.4, duration: dur, overwrite: 'auto' });
   gsap.to(c.body, { rotationX: 0, rotationY: 0, duration: dur, overwrite: true });
 }
 
@@ -574,6 +574,23 @@ function activate(c, { fromScratch = false, onDone } = {}) {
   const scanY = { v: 100 };
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => onDone && onDone() });
   c.tl = tl;
+  if (!fromScratch) {
+    // la card arriva al centro già con la foto: il bordo si ridisegna, il neon risale la sagoma,
+    // una linea di luce passa sul giocatore e lui viene avanti fuori dalla cornice
+    gsap.set(img, { opacity: 1, clipPath: clip(0, 0) });
+    tl.to(c.dim, { opacity: 0, duration: 0.5 }, 0)
+      .fromTo(c.rect, { strokeDashoffset: c.len, opacity: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0)
+      .fromTo(neon, { clipPath: clip(100, 0), opacity: 1 }, { clipPath: clip(0, 0), duration: 0.6, ease: 'power2.inOut' }, 0.15)
+      .to(neon, { keyframes: { opacity: [1, 0.3, 1, 0.5] }, duration: 0.45, ease: 'none' }, 0.65)
+      .set(c.scan, { opacity: 1, top: '100%' }, 0.3)
+      .fromTo(img, { filter: 'brightness(1) saturate(1)' }, { keyframes: { filter: ['brightness(1.9) saturate(.5)', 'brightness(1) saturate(1)'] }, duration: 0.9, ease: 'power1.inOut' }, 0.3)
+      .to(scanY, { v: 0, duration: 0.8, ease: 'power2.inOut', onUpdate: () => { c.scan.style.top = `${scanY.v}%`; } }, 0.3)
+      .to(c.scan, { opacity: 0, duration: 0.3 }, 1.0)
+      .to(c.fig, { z: DEPTH.figOut, duration: 1.0, ease: 'back.out(1.8)' }, 0.35)
+      .fromTo(c.body, { rotationX: 7 }, { rotationX: 0, duration: 1.1, ease: 'elastic.out(1, 0.6)' }, 0.35)
+      .fromTo(c.info, { y: 14 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.06 }, 0.4);
+    return;
+  }
   tl.to(c.dim, { opacity: 0, duration: 0.45 }, 0)
     .fromTo(c.rect, { strokeDashoffset: c.len, opacity: 1 }, { strokeDashoffset: 0, duration: fromScratch ? 0.9 : 0.7, ease: 'power2.inOut' }, 0)
     .to([c.water, c.logo], { opacity: 1, duration: 0.6 }, 0.1)
@@ -657,7 +674,15 @@ function buildDeck() {
   $('[data-tot]', root).textContent = String(NP).padStart(2, '0');
   const curEl = $('[data-cur]', root);
   const cards = PLAYERS.map((p, i) => makeCard(p, i, wrap));
-  const sizeAll = () => cards.forEach(sizeBorder);
+  // misura: su desktop entrano 7 card (centrale + 3 per lato), da mobile la centrale + due spicchi
+  const measure = () => {
+    const W = root.clientWidth;
+    const cw = isMobile ? Math.min(window.innerWidth * 0.68, 300) : Math.min(W / 3.3, window.innerHeight * 0.58 * 0.714, 430);
+    root.style.setProperty('--cw', `${Math.round(cw)}px`);
+    root.style.setProperty('--ch', `${Math.round(cw / 0.714)}px`);
+  };
+  measure();
+  const sizeAll = () => { measure(); cards.forEach(sizeBorder); };
   sizeAll();
 
   let cur = 0, entered = false, inView = false, lock = 0, autoCall = null;
@@ -666,15 +691,12 @@ function buildDeck() {
   function pose(d) {
     const ad = Math.abs(d), sg = Math.sign(d);
     const cw = cards[0].el.offsetWidth;
-    if (isMobile) {
-      if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1, dim: 0 };
-      if (ad === 1) return { x: sg * 0.68 * cw, scale: 0.8, rotationY: -sg * 18, z: 5, o: 1, dim: 0.42 };
-      return { x: sg * 1.1 * cw, scale: 0.62, rotationY: -sg * 24, z: 1, o: 0, dim: 0.6 };
-    }
-    if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1, dim: 0 };
-    if (ad === 1) return { x: sg * 0.6 * cw, scale: 0.8, rotationY: -sg * 18, z: 5, o: 1, dim: 0.42 };
-    if (ad === 2) return { x: sg * 1.02 * cw, scale: 0.64, rotationY: -sg * 24, z: 2, o: 1, dim: 0.66 };
-    return { x: sg * 1.3 * cw, scale: 0.5, rotationY: -sg * 28, z: 1, o: 0, dim: 0.7 };
+    const T = isMobile
+      ? [{ x: 0, s: 1, r: 0, o: 1, dim: 0 }, { x: 0.7, s: 0.74, r: 10, o: 1, dim: 0.35 }, { x: 1.15, s: 0.6, r: 14, o: 0, dim: 0.5 }]
+      : [{ x: 0, s: 1, r: 0, o: 1, dim: 0 }, { x: 0.62, s: 0.74, r: 8, o: 1, dim: 0.14 }, { x: 1.06, s: 0.6, r: 12, o: 1, dim: 0.3 },
+        { x: 1.42, s: 0.5, r: 16, o: 1, dim: 0.45 }, { x: 1.7, s: 0.42, r: 18, o: 0, dim: 0.6 }];
+    const t = T[Math.min(ad, T.length - 1)];
+    return { x: sg * t.x * cw, scale: t.s, rotationY: -sg * t.r, z: 20 - ad * 3, o: t.o, dim: t.dim };
   }
   function layout(duration) {
     cards.forEach((c) => {
