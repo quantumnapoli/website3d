@@ -56,15 +56,65 @@ footer.concept-note { z-index: 2; }
 .rule { display: inline-block; width: 56px; height: 1px; background: var(--honey); transform-origin: left; }
 em { font-style: italic; }
 
-/* ---------- loader ---------- */
+/* ---------- loader: il sole sale lungo l'arco ---------- */
 .a-loader {
-  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; align-content: center; gap: 22px;
-  background: var(--limestone); color: var(--ink);
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; align-content: center; gap: 0;
+  background: radial-gradient(120% 80% at 50% 38%, #F5EEE2 0%, var(--limestone) 55%, var(--limestone-2) 100%); color: var(--ink);
+  padding: 24px; text-align: center;
+  --xp-fg: var(--ink); --xp-bg: var(--limestone); --xp-accent: var(--honey); --xp-font: var(--sans);
 }
-.a-loader__sun { width: 92px; height: 92px; border-radius: 50%; border: 1px solid var(--honey); overflow: hidden; position: relative; }
-.a-loader__sun i { position: absolute; inset: 0; background: var(--honey); border-radius: 50%; transform: translateY(100%); transition: transform .5s var(--ease-dream); }
-.a-loader__word { margin: 0; font: 400 15px/1 var(--serif); letter-spacing: .9em; padding-left: .9em; }
-.a-loader__pct { margin: 0; font: 500 11px/1 var(--sans); letter-spacing: .24em; color: var(--ink-60); font-variant-numeric: tabular-nums; }
+.a-loader__sky { position: relative; width: min(420px, 82vw); aspect-ratio: 400 / 214; margin-bottom: 26px; }
+.a-loader__arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.a-loader__arc path { fill: none; stroke-linecap: round; }
+.a-loader__arc-bg { stroke: rgba(27, 23, 18, .12); stroke-width: 1; stroke-dasharray: 2 6; }
+.a-loader__arc-fg { stroke: var(--honey); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.a-loader__horizon { stroke: var(--ink); stroke-width: 1; opacity: .55; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.a-loader__ripple { stroke: var(--honey); stroke-width: 1; opacity: .55; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.a-loader__sun {
+  position: absolute; left: 6%; top: 93.5%; width: 52px; height: 52px; margin: -26px 0 0 -26px;
+  border-radius: 50%; border: 1px solid var(--honey); overflow: hidden; background: rgba(239, 230, 216, .6);
+  box-shadow: 0 0 0 10px rgba(201, 162, 74, .08), 0 0 60px 10px rgba(201, 162, 74, .28);
+  will-change: transform;
+}
+.a-loader__sun i { position: absolute; inset: 0; background: radial-gradient(circle at 40% 35%, var(--honey-soft), var(--honey) 70%); border-radius: 50%; transform: translateY(100%); }
+.a-loader__word { margin: 0; display: flex; justify-content: center; font: 300 clamp(40px, 6vw, 72px)/1 var(--serif); letter-spacing: .5em; padding-left: .5em; }
+.a-loader__word span { display: inline-block; will-change: transform; }
+.a-loader__line { margin: 18px 0 0; font: italic 300 clamp(17px, 1.6vw, 21px)/1.3 var(--serif); color: var(--ink-60); }
+.a-loader__pct { margin: 30px 0 0; display: flex; align-items: baseline; justify-content: center; gap: 4px; font: italic 300 44px/1 var(--serif); font-variant-numeric: tabular-nums; color: var(--ink); min-width: 3ch; }
+.a-loader__pct small { font: 600 11px/1 var(--sans); font-style: normal; letter-spacing: .24em; color: #6b5a2a; }
+/* porta d'ingresso */
+.a-loader .loader__enter { display: none; margin-top: 30px; gap: 12px; }
+.a-loader.is-loaded .loader__enter { display: grid; grid-template-columns: auto auto; justify-content: center; }
+.a-loader.is-loaded .a-loader__pct { display: none; }
+.a-loader .loader__btn { min-height: 50px; padding: 0 26px; font: 600 12px/1 var(--sans); letter-spacing: .2em; border-radius: 999px; }
+.a-loader .loader__btn--sound { background: var(--ink); color: var(--limestone); border-color: var(--ink); }
+.a-loader .loader__btn--sound:hover { background: var(--honey); color: var(--ink); border-color: var(--honey); }
+.a-loader .loader__btn--silent { color: var(--ink); border-color: rgba(27, 23, 18, .35); }
+.a-loader .loader__btn--silent:hover { border-color: var(--honey); }
+.a-loader .loader__btn:focus-visible { outline-color: var(--honey); }
+.a-loader .loader__hint { grid-column: 1 / -1; margin-top: 6px; font: italic 300 17px/1.3 var(--serif); letter-spacing: 0; color: var(--ink-60); }
+@media (max-width: 640px) {
+  .a-loader__word { letter-spacing: .36em; padding-left: .36em; }
+  .a-loader.is-loaded .loader__enter { grid-template-columns: 1fr; width: min(100%, 320px); }
+  .a-loader .loader__btn { justify-content: center; }
+}
+
+/* ---------- pulsante musica ---------- */
+.nav__right { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.sound-toggle {
+  --xp-fg: currentColor; --xp-accent: var(--honey);
+  min-height: 44px; padding: 0 16px; color: inherit; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent); font: 600 11px/1 var(--sans); letter-spacing: .2em;
+  transition: border-color .4s var(--ease-dream);
+}
+.sound-toggle:hover { border-color: var(--honey); }
+.sound-toggle__bars i { background: var(--honey); }
+.sound-toggle__state { color: inherit; opacity: .7; }
+@media (max-width: 640px) {
+  /* su mobile il pulsante diventa un cerchio accanto al sole del menu, nella colonna sinistra della barra */
+  .nav .sound-toggle { position: absolute; left: calc(var(--gutter) + 50px); top: 50%; margin-top: -22px; width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
+  .nav .sound-toggle__txt, .nav .sound-toggle__state { display: none; }
+}
 
 .curtain { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 80; pointer-events: none; display: none; }
 .curtain__shape { fill: var(--limestone); }
@@ -355,7 +405,7 @@ em { font-style: italic; }
 .rm .hero__pin {
   background:
     linear-gradient(0deg, rgba(20, 14, 8, .82) 0%, rgba(20, 14, 8, .45) 60%, rgba(20, 14, 8, .3) 100%),
-    url(media/hero-end.webp) center / cover no-repeat;
+    url(media/hd/hero-end.jpg) center / cover no-repeat;
 }
 .rm .dial { display: none; }
 .rm .sogno, .rm .meta, .rm .int, .rm .ori { height: auto; }

@@ -5,6 +5,7 @@ import {
   gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, createStage,
   noWebGLFallback, autoReveal,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, exitLoader, upgradeVideo, env } from './_shared/engine/experience.js';
 
 const html = document.documentElement;
 const $ = (s, r = document) => r.querySelector(s);
@@ -52,44 +53,64 @@ $$('.para').forEach((p) => {
 });
 
 /* ------------------------------------------------------------------ */
-/* loader con progresso reale: byte del video hero + font               */
+/* loader: la goccia si riempie d'ambra con i byte reali del video      */
 /* ------------------------------------------------------------------ */
 const video = $('.hero__video');
 const portrait = window.innerWidth / window.innerHeight < 1;
 const VSRC = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
-video.poster = portrait ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
+const VHD = portrait ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
+const POSTER_HD = portrait ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+video.poster = POSTER_HD;
 const loader = $('.loader');
 const loaderNum = $('.loader__num');
-const loaderAxis = $('.loader__axis i');
-const prog = { video: RM ? 1 : 0, fonts: 0 };
-function paintProgress() {
-  const p = prog.video * 0.85 + prog.fonts * 0.15;
-  loaderNum.textContent = Math.round(p * 100);
-  loaderAxis.style.transform = `scaleY(${p})`;
+const level = $('.loader__level');
+const lineFill = $$('.loader__line i');
+const ldInner = $('.loader__inner');
+function measureLoader() {
+  if (!loader.isConnected) return;
+  // misure senza trasformazioni: la punta della goccia sta 26 px sotto l'occhiello
+  const k = $('.loader__kicker').getBoundingClientRect(), r = ldInner.getBoundingClientRect();
+  loader.style.setProperty('--la', `${Math.max(0, k.bottom + 28).toFixed(0)}px`);
+  loader.style.setProperty('--lb', `${(r.bottom + 26).toFixed(0)}px`);
 }
-async function loadHeroVideo() {
+measureLoader();
+window.addEventListener('resize', measureLoader);
+if (document.fonts) document.fonts.ready.then(measureLoader);
+const noteLis = $$('.loader__notes li');
+const music = soundtrack('media/music.mp3', { volume: 0.45, key: 'noir27-sound' });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const shown = { v: 0 };
+let lastPct = -1, lastNoteL = -1;
+function paintProgress() {
+  const v = shown.v;
+  const pct = Math.round(v * 100);
+  if (pct !== lastPct) { lastPct = pct; loaderNum.textContent = pct; }
+  level.setAttribute('transform', `translate(0 ${(128 - v * 122).toFixed(2)})`); // livello d'ambra nella goccia
+  lineFill.forEach((l) => { l.style.transform = `scaleY(${v.toFixed(4)})`; });
+  const n = v < 0.34 ? 0 : v < 0.67 ? 1 : 2; // le tre famiglie di note si accendono in sequenza
+  if (n !== lastNoteL) { lastNoteL = n; noteLis.forEach((li, i) => li.classList.toggle('is-on', i === n)); }
+}
+function setLoad(p) {
+  gsap.to(shown, { v: p, duration: RM ? 0.01 : 0.6, ease: 'power2.out', overwrite: true, onUpdate: paintProgress });
+}
+paintProgress();
+if (!RM) {
+  // micro-animazione di marca: N°27 sale lettera per lettera, la goccia si condensa dal buio
+  gsap.from('.loader__mark span', { yPercent: 115, duration: 1.2, ease: 'expo.out', stagger: 0.08, delay: 0.15 });
+  gsap.from('.loader__drop', { scale: 0.5, autoAlpha: 0, transformOrigin: '50% 70%', duration: 1.4, ease: 'expo.out' });
+  gsap.from('.loader__kicker', { letterSpacing: '.9em', autoAlpha: 0, duration: 1.6, ease: 'expo.out', delay: 0.2 });
+  gsap.from('.loader__pct, .loader__notes', { autoAlpha: 0, y: 12, duration: 1, stagger: 0.12, delay: 0.5, ease: 'power3.out' });
+}
+// video come blob in memoria: seek istantanei avanti e indietro, anche senza richieste Range
+const ready = (async () => {
+  const assets = RM ? [{ url: 'media/hd/hero-end.jpg' }] : [{ url: VSRC, weight: 6 }, { url: POSTER_HD, weight: 1 }];
+  const minShow = RM || env.automated ? 0 : 1600;
+  const res = await Promise.race([
+    Promise.all([preload(assets, { onProgress: setLoad }), wait(minShow)]).then(([r]) => r),
+    wait(12000).then(() => null), // timeout di sicurezza: oltre ~12 s si entra comunque
+  ]);
   if (RM) return;
-  try {
-    const res = await fetch(VSRC);
-    if (!res.ok || !res.body) throw new Error('stream');
-    const total = Number(res.headers.get('content-length')) || 4.2e6;
-    const reader = res.body.getReader();
-    const chunks = [];
-    let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      got += value.length;
-      prog.video = Math.min(got / total, 1);
-      paintProgress();
-    }
-    // blob locale: seek istantanei in entrambe le direzioni anche senza richieste Range
-    video.src = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
-  } catch (e) {
-    video.src = VSRC;
-  }
-  prog.video = 1; paintProgress();
+  video.src = (res && res.urls.get(VSRC)) || VSRC;
   video.load();
   await new Promise((r) => {
     if (video.readyState >= 2) return r();
@@ -98,12 +119,7 @@ async function loadHeroVideo() {
     setTimeout(r, 4000);
   });
   video.pause();
-}
-const fontsReady = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { prog.fonts = 1; paintProgress(); });
-const ready = Promise.race([
-  Promise.allSettled([loadHeroVideo(), fontsReady]),
-  new Promise((r) => setTimeout(r, 9000)),
-]);
+})();
 
 /* ------------------------------------------------------------------ */
 /* smooth scroll, stage 3D                                             */
@@ -350,6 +366,27 @@ if (!RM) {
   // movimento ridotto: tutto visibile, nessuno scrub
   ScrollTrigger.create({ trigger: S.note, start: 'top center', end: 'bottom center' });
   $$('.stage, .phase, .note__name, .note__detail').forEach((e) => e.classList.add('is-on'));
+}
+
+/* ------------------------------------------------------------------ */
+/* animazioni v2: ingressi sezione per sezione                          */
+/* ------------------------------------------------------------------ */
+if (!RM) {
+  // occhielli: le lettere spaziate si stringono e si accendono come una nota che arriva
+  $$('main section:not(#hero) .kicker').forEach((k) => {
+    gsap.fromTo(k, { letterSpacing: '.8em', autoAlpha: 0 }, { letterSpacing: '.32em', autoAlpha: 1, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: k.closest('section'), start: 'top 70%', toggleActions: 'play none none reverse' } });
+  });
+  // il flacone: le schede tecniche entrano dai lati verso l'asse centrale
+  gsap.from('.specs--l > div', { x: -40, autoAlpha: 0, duration: 1.2, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.viewer', start: 'top 72%', toggleActions: 'play none none reverse' } });
+  gsap.from('.specs--r > div', { x: 40, autoAlpha: 0, duration: 1.2, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.viewer', start: 'top 72%', toggleActions: 'play none none reverse' } });
+  // i punti d'oro sbocciano con una classe: posizione e opacità dei .hot le scrive il render 3D a ogni frame
+  ScrollTrigger.create({ trigger: '.viewer', start: 'top 55%', end: 'bottom top', toggleClass: { targets: '.hotspots', className: 'is-in' } });
+  gsap.from('.flacone__note, .viewer__hint', { autoAlpha: 0, y: 10, duration: 1, scrollTrigger: { trigger: '.flacone__note', start: 'top 92%' } });
+  // il riflesso: filetto d'oro che si traccia sopra il testo
+  gsap.from('.mirror__copy .micro', { autoAlpha: 0, x: -20, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.mirror', start: 'top 70%', toggleActions: 'play none none reverse' } });
+  // finale: CTA in cascata dopo il titolo
+  gsap.from('.finale__ctas > *', { y: 24, autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.finale__copy', start: 'top 75%', toggleActions: 'play none none reverse' } });
+  gsap.from('.concept-note', { autoAlpha: 0, duration: 1.2, scrollTrigger: { trigger: '.concept-note', start: 'top 98%' } });
 }
 
 /* ------------------------------------------------------------------ */
@@ -608,9 +645,10 @@ $$('[data-cta]').forEach((b) => b.addEventListener('click', () => {
   opener = b;
   if (!sheet.hidden) openSheet(false);
   if (lenis) lenis.stop();
+  music.duck(0.35);
   dialog.showModal();
 }));
-dialog.addEventListener('close', () => { if (lenis) lenis.start(); if (opener) opener.focus(); });
+dialog.addEventListener('close', () => { music.unduck(); if (lenis) lenis.start(); if (opener) opener.focus(); });
 $('[data-close]', dialog).addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
 
@@ -654,20 +692,61 @@ if (finePointer && !isMobile) {
 }
 
 /* ------------------------------------------------------------------ */
-/* avvio                                                               */
+/* avvio: caricamento → porta d'ingresso → la goccia cade e apre il buio */
 /* ------------------------------------------------------------------ */
-paintProgress();
-Promise.all([ready, sceneReady]).then(() => {
-  html.classList.add('is-ready');
-  if (stage) stage.onFrame(frame); else gsap.ticker.add(() => frame(0, 0, { sx: 0, sy: 0 }));
-  ScrollTrigger.refresh();
-  gsap.to(loader, { autoAlpha: 0, duration: RM ? 0.2 : 0.9, ease: 'power2.inOut', onComplete: () => loader.remove() });
-  if (RM) return;
+if (lenis && !env.automated) lenis.stop();
+
+function heroIntro() {
   // ingresso: l'asse d'oro si traccia, il wordmark sale ai lati della goccia
-  const intro = gsap.timeline({ delay: 0.35 });
+  const intro = gsap.timeline();
   intro.to('.axis', { scaleY: 1, duration: 1.6, ease: 'expo.inOut' }, 0);
+  intro.fromTo('.hero__media', { scale: 1.12 }, { scale: 1, duration: 2.2, ease: 'expo.out' }, 0);
   intro.to(letters('.wordmark__a[data-letters]'), { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: { each: 0.06, from: 'end' } }, 0.25);
   intro.to(letters('.wordmark__b[data-letters]'), { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08 }, 0.4);
   intro.to(['.hero__payoff', '.hero__sub'], { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.12 }, 0.8);
   intro.to('.hero__cue', { autoAlpha: 1, duration: 0.8 }, 1.3);
-});
+  intro.from('.nav__mark, .nav__right > *', { autoAlpha: 0, y: -12, duration: 0.8, stagger: 0.07, ease: 'power3.out' }, 0.5);
+  intro.from('.progress', { autoAlpha: 0, duration: 0.8 }, 0.9);
+  return intro;
+}
+
+function exitTimeline() {
+  const drop = $('.loader__drop').getBoundingClientRect();
+  const fall = window.innerHeight / 2 - (drop.top + drop.height * 0.68);
+  const tl = gsap.timeline({ paused: true });
+  tl.add(() => { loader.style.pointerEvents = 'none'; }, 0)
+    .to('.loader__enter > *, .loader__kicker', { autoAlpha: 0, y: -12, duration: 0.35, stagger: 0.04, ease: 'power2.in' }, 0)
+    .to('.loader__mark span', { yPercent: -115, duration: 0.45, stagger: 0.05, ease: 'power3.in' }, 0.05)
+    // la goccia piena cade lungo l'asse fino al centro del buio
+    .to('.loader__drop', { y: fall, scaleX: 0.82, scaleY: 1.22, transformOrigin: '50% 70%', duration: 0.6, ease: 'power3.in' }, 0.2)
+    .to('.loader__drop', { scale: 0, autoAlpha: 0, duration: 0.18, ease: 'power2.in' }, 0.8)
+    .to('.loader__line--a', { height: '100%', duration: 0.6, ease: 'power3.in' }, 0.2)
+    .to('.loader__line i', { boxShadow: '0 0 30px rgba(217,178,111,1)', duration: 0.3 }, 0.75)
+    // tocca lo specchio: un'onda d'oro e il buio si apre in due lungo l'asse
+    .fromTo('.loader__ring', { scale: 0.2, autoAlpha: 1 }, { scale: 9, autoAlpha: 0, duration: 1.3, ease: 'expo.out' }, 0.8)
+    .to('.loader__motes', { autoAlpha: 0, duration: 0.6 }, 0.8)
+    .to('.loader__door--l', { xPercent: -100, duration: 1.3, ease: 'expo.inOut' }, 0.9)
+    .to('.loader__door--r', { xPercent: 100, duration: 1.3, ease: 'expo.inOut' }, 0.9)
+    .to('.loader__line', { autoAlpha: 0, duration: 0.5 }, 1.5)
+    .add(heroIntro(), 1.15);
+  return tl;
+}
+
+async function start() {
+  await Promise.all([ready, sceneReady]);
+  await new Promise((r) => gsap.to(shown, { v: 1, duration: RM ? 0.01 : 0.5, ease: 'power2.out', overwrite: true, onUpdate: paintProgress, onComplete: r }));
+  html.classList.add('is-ready');
+  if (stage) stage.onFrame(frame); else gsap.ticker.add(() => frame(0, 0, { sx: 0, sy: 0 }));
+  ScrollTrigger.refresh();
+  const gate = enterGate({ loader, track: music });
+  measureLoader(); // con la porta aperta il blocco di testo cambia altezza
+  await gate;
+  soundButton(music, { mount: $('.nav__right'), label: 'Musica' });
+  $('.nav__right').prepend($('.nav__right .sound-toggle'));
+  if (lenis) lenis.start();
+  window.scrollTo(0, 0);
+  await exitLoader(loader, { timeline: RM ? null : exitTimeline() });
+  // HD dopo l'ingresso: 1920 / 1080×1440 all-intra, stessa durata, sostituita senza salti
+  if (!RM) upgradeVideo(video, VHD);
+}
+start();

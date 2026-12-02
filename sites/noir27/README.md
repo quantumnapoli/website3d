@@ -146,3 +146,24 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 - Autovalutazione (`docs/BRIEF.md` §8): impatto visivo 9 · originalità 9 · fedeltà al brand/concept 9 · animazioni 9 ·
   qualità media 9 · fluidità scroll 8 · mobile 9 · prestazioni 8 · storytelling 9 · qualità complessiva 9.
   Fluidità e prestazioni a 8 perché il 60 fps è verificato solo in modo relativo (GPU software).
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader "la goccia si riempie"**: avanzamento reale in byte (`preload()` di `hero.mp4`/`hero-mobile.mp4` + poster HD);
+  il livello d'ambra sale nella goccia (onda animata, riflesso), l'asse d'oro si riempie sopra e sotto il blocco di testo,
+  contatore %, N°27 che sale lettera per lettera, pulviscolo dorato e le tre famiglie di note (Testa, Cuore, Fondo) che si
+  accendono in sequenza. Il video hero è assegnato come URL blob (scrub fluido da subito). Timeout di sicurezza 12 s.
+- **Porta d'ingresso** con "Entra con musica" / "Entra in silenzio" (pulsante oro pieno e pulsante a filo); **uscita
+  coreografata**: la goccia piena cade lungo l'asse fino al centro, un'onda d'oro si allarga e il buio si apre in due ante,
+  poi parte l'intro della hero (asse, wordmark NOIR / 27, payoff, nav). Reduced motion: uscita in dissolvenza breve.
+- **Musica**: `media/music.mp3` (originale, royalty-free) a volume 0,45, pulsante "Musica" quadrato oro nella nav (solo
+  icona su mobile, dove la CTA si accorcia in "Campione"); volume abbassato mentre è aperto il dialog delle CTA.
+- **HD**: dopo l'ingresso `upgradeVideo()` sostituisce il video con `media/hd/hero.mp4` (1920) o `hero-mobile.mp4`
+  (1080×1440); poster HD e `hd/hero-end.jpg` per reduced motion; key/detail già a piena risoluzione (2688×1520 /
+  1792×2240, attributi `width/height` aggiornati). `raw/noir27` non contiene originali migliori di quelli già in uso.
+- **Animazioni**: occhielli che si stringono come una nota che arriva, schede tecniche del flacone che entrano dai lati
+  verso l'asse, punti d'oro che sbocciano in cascata (classe CSS, perché posizione e opacità le scrive il render 3D),
+  testo del riflesso, CTA finali in cascata.
+- Verifica: `test-sites` PASS (desktop e mobile, zero errori); screenshot loader/porta/uscita/hero/scroll desktop 1440×900
+  e mobile 390×844; audio in riproduzione dopo "Entra con musica", toggle che lo spegne, `video.dataset.hd === '1'`;
+  reduced motion OK (uscita ~0,3 s).

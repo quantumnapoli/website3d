@@ -14,7 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="media/hero-poster.jpg">
+  <link rel="preload" as="image" href="media/hd/hero-poster.jpg" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="media/hd/hero-mobile-poster.jpg" media="(max-aspect-ratio: 1/1)">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -26,12 +27,39 @@
 <body>
   <a class="skip" href="#buio">Salta l'introduzione</a>
 
-  <!-- Loader: progresso reale (byte del video + font) -->
-  <div class="loader" role="status" aria-live="polite">
+  <!-- Loader: una goccia d'essenza si riempie d'ambra con i byte reali; poi l'asse d'oro apre il buio in due -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento di NOIR 27">
+    <div class="loader__door loader__door--l"></div>
+    <div class="loader__door loader__door--r"></div>
+    <span class="loader__line loader__line--a" aria-hidden="true"><i></i></span>
+    <span class="loader__line loader__line--b" aria-hidden="true"><i></i></span>
+    <div class="loader__motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <span class="loader__ring" aria-hidden="true"></span>
     <div class="loader__inner">
-      <span class="loader__mark">N°27</span>
-      <span class="loader__axis" aria-hidden="true"><i></i></span>
-      <span class="loader__pct"><span class="loader__num">0</span>%</span>
+      <p class="loader__kicker">Maison de parfum · Concept</p>
+      <svg class="loader__drop" viewBox="0 0 100 132" aria-hidden="true">
+        <defs>
+          <clipPath id="ld-clip"><path d="M50 4 C50 4 88 56 88 90 A38 38 0 0 1 12 90 C12 56 50 4 50 4Z"/></clipPath>
+          <linearGradient id="ld-amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a25a"/><stop offset=".45" stop-color="#b8752a"/><stop offset="1" stop-color="#5c3412"/></linearGradient>
+          <radialGradient id="ld-glow" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#d9b26f" stop-opacity=".25"/><stop offset="1" stop-color="#d9b26f" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path d="M50 4 C50 4 88 56 88 90 A38 38 0 0 1 12 90 C12 56 50 4 50 4Z" fill="url(#ld-glow)"/>
+        <g clip-path="url(#ld-clip)">
+          <g class="loader__level" transform="translate(0 128)">
+            <path class="loader__wave" fill="url(#ld-amber)" d="M-100 6 Q-87.5 0 -75 6 T-50 6 T-25 6 T0 6 T25 6 T50 6 T75 6 T100 6 T125 6 T150 6 T175 6 T200 6 V160 H-100 Z"/>
+          </g>
+        </g>
+        <path class="loader__drop-line" d="M50 4 C50 4 88 56 88 90 A38 38 0 0 1 12 90 C12 56 50 4 50 4Z"/>
+        <path class="loader__shine" d="M30 74 C30 62 36 50 42 40"/>
+      </svg>
+      <p class="loader__mark" aria-label="N°27"><span>N</span><span class="loader__deg">°</span><span>2</span><span>7</span></p>
+      <p class="loader__pct"><span class="loader__num">0</span><small>%</small></p>
+      <ol class="loader__notes" aria-hidden="true"><li>Testa</li><li>Cuore</li><li>Fondo</li></ol>
+      <div class="loader__enter">
+        <button type="button" class="loader__btn loader__btn--sound" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+        <button type="button" class="loader__btn loader__btn--silent" data-enter="silent">Entra in silenzio</button>
+        <p class="loader__hint">Consigliato con le cuffie</p>
+      </div>
     </div>
   </div>
 
@@ -51,7 +79,7 @@
     </nav>
     <div class="nav__right">
       <button class="nav__index" type="button" aria-expanded="false" aria-controls="sheet">Indice</button>
-      <button class="cta cta--ghost" type="button" data-cta data-magnetic><span>Richiedi un campione</span></button>
+      <button class="cta cta--ghost" type="button" data-cta data-magnetic aria-label="Richiedi un campione"><span><span class="cta__long">Richiedi un </span>campione</span></button>
     </div>
   </header>
 
@@ -70,8 +98,8 @@
       <div class="hero__pin pin">
         <div class="hero__iris">
           <div class="hero__media" data-depth="10">
-            <video class="hero__video" muted playsinline preload="auto" poster="media/hero-poster.jpg" aria-hidden="true"></video>
-            <img class="hero__still" src="media/hero-end.jpg" alt="Il flacone N°27 in vetro fumé con tappo d'ottone a pietra spaccata, emerso da uno specchio d'acqua nera" decoding="async">
+            <video class="hero__video" muted playsinline preload="auto" aria-hidden="true"></video>
+            <img class="hero__still" src="media/hd/hero-end.jpg" width="1920" height="1080" alt="Il flacone N°27 in vetro fumé con tappo d'ottone a pietra spaccata, emerso da uno specchio d'acqua nera" decoding="async">
           </div>
           <div class="hero__shade" aria-hidden="true"></div>
           <div class="hero__specks" data-depth="26" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -131,7 +159,7 @@
       <div class="goccia__pin pin">
         <p class="micro kicker">III — La goccia</p>
         <div class="goccia__slot" data-slot="goccia" aria-hidden="true"></div>
-        <img class="fallback-img" src="media/key-end.webp" alt="Il flacone sfaccettato N°27 su una superficie nera riflettente" loading="lazy" decoding="async">
+        <img class="fallback-img" src="media/key-end.webp" width="2688" height="1520" alt="Il flacone sfaccettato N°27 su una superficie nera riflettente" loading="lazy" decoding="async">
         <div class="stages">
           <div class="stage" data-stage="0">
             <p class="micro stage__num">01 · Sospensione</p>
@@ -171,8 +199,8 @@
             <h2 class="note__name" data-note="2">Fondo</h2>
           </div>
           <figure class="spot" data-hover>
-            <img class="spot__base" src="media/detail-1.webp" alt="" loading="lazy" decoding="async" width="1120" height="1400">
-            <img class="spot__lit" src="media/detail-1.webp" alt="Gli ingredienti di N°27 sospesi nel buio: petali di rosa scura, pepe rosa, scorza di bergamotto, zafferano, oud e una goccia d'ambra" loading="lazy" decoding="async" width="1120" height="1400">
+            <img class="spot__base" src="media/detail-1.webp" alt="" loading="lazy" decoding="async" width="1792" height="2240">
+            <img class="spot__lit" src="media/detail-1.webp" alt="Gli ingredienti di N°27 sospesi nel buio: petali di rosa scura, pepe rosa, scorza di bergamotto, zafferano, oud e una goccia d'ambra" loading="lazy" decoding="async" width="1792" height="2240">
             <span class="spot__ring" aria-hidden="true"></span>
           </figure>
           <div class="note__details">
@@ -211,7 +239,7 @@
         </dl>
         <div class="viewer__stage" data-hover="drag">
           <div class="viewer__slot" data-slot="flacone" aria-hidden="true"></div>
-          <img class="fallback-img" src="media/detail-2.webp" alt="Il flacone N°27: vetro fumé sfaccettato e tappo d'ottone spazzolato a forma di pietra spaccata" loading="lazy" decoding="async">
+          <img class="fallback-img" src="media/detail-2.webp" width="1792" height="2240" alt="Il flacone N°27: vetro fumé sfaccettato e tappo d'ottone spazzolato a forma di pietra spaccata" loading="lazy" decoding="async">
           <div class="hotspots" role="group" aria-label="Dettagli del flacone">
             <button class="hot" type="button" data-hot="0" aria-describedby="hot-cap"><span class="sr-only">Il tappo</span></button>
             <button class="hot" type="button" data-hot="1" aria-describedby="hot-cap"><span class="sr-only">Il vetro</span></button>
@@ -228,7 +256,7 @@
       <p class="micro flacone__note">Scheda di fantasia: prodotto e dati sono parte del concept.</p>
       <div class="mirror">
         <figure class="mirror__fig" data-tilt>
-          <img src="media/detail-2.webp" alt="Dettaglio del tappo in ottone spazzolato a pietra spaccata sopra il collo dorato del flacone" loading="lazy" decoding="async" width="1120" height="1400">
+          <img src="media/detail-2.webp" alt="Dettaglio del tappo in ottone spazzolato a pietra spaccata sopra il collo dorato del flacone" loading="lazy" decoding="async" width="1792" height="2240">
         </figure>
         <div class="mirror__copy">
           <p class="micro">Il riflesso</p>
@@ -240,7 +268,7 @@
     <!-- 6 · FINALE -->
     <section class="finale" id="finale" aria-label="Finale">
       <div class="finale__media">
-        <img src="media/hero-end.jpg" alt="Il flacone N°27 che emerge dallo specchio nero" loading="lazy" decoding="async">
+        <img src="media/hd/hero-end.jpg" width="1920" height="1080" alt="Il flacone N°27 che emerge dallo specchio nero" loading="lazy" decoding="async">
       </div>
       <span class="finale__horizon" aria-hidden="true"></span>
       <div class="finale__copy">

@@ -51,13 +51,78 @@ h1, h2 { margin: 0; font-weight: 400; }
 .l { display: inline-block; will-change: transform; }
 .lw { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .02em .14em; margin: -.06em -.02em -.14em; }
 
-/* ---------- loader ---------- */
-.loader { background: var(--void); }
-.loader__inner { display: grid; justify-items: center; gap: 22px; }
-.loader__mark { font: italic 400 clamp(44px, 6vw, 72px)/1 var(--serif); color: var(--bone); letter-spacing: -.01em; }
-.loader__axis { display: block; width: 1px; height: 110px; background: var(--gold-faint); overflow: hidden; }
-.loader__axis i { display: block; width: 100%; height: 100%; background: var(--gold); transform: scaleY(0); transform-origin: top; transition: transform .35s ease-out; }
-.loader__pct { font: 400 12px/1 var(--sans); letter-spacing: .32em; color: var(--gold); font-variant-numeric: tabular-nums; }
+/* ---------- loader: la goccia che si riempie d'ambra ---------- */
+.loader { background: transparent; overflow: hidden; --xp-fg: var(--bone); --xp-bg: var(--void); --xp-accent: var(--gold); --xp-font: var(--sans); }
+.loader__door { position: absolute; top: 0; bottom: 0; width: 50.2%; background: radial-gradient(120% 80% at 100% 50%, #120d08 0%, var(--void) 60%); }
+.loader__door--l { left: 0; }
+.loader__door--r { right: 0; background: radial-gradient(120% 80% at 0% 50%, #120d08 0%, var(--void) 60%); }
+/* l'asse d'oro si interrompe dove ci sono la goccia e il testo: sopra la goccia ne è il filo, sotto prosegue */
+.loader__line--a { top: 0; height: var(--la, 30vh); }
+.loader__line--b { top: var(--lb, 70vh); bottom: 0; }
+.loader__line { position: absolute; left: 50%; width: 1px; margin-left: -.5px; background: var(--gold-faint); z-index: 1; }
+.loader__line i { display: block; width: 100%; height: 100%; background: linear-gradient(var(--gold), rgba(217,178,111,.4)); transform: scaleY(0); transform-origin: top; box-shadow: 0 0 14px rgba(217,178,111,.6); }
+.loader__motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.loader__motes i { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px 2px rgba(217,178,111,.5); opacity: 0; animation: ldMote 10s linear infinite; }
+@keyframes ldMote { 0% { transform: translate3d(0, 0, 0) scale(var(--s, 1)); opacity: 0; } 12% { opacity: .9; } 80% { opacity: .5; } 100% { transform: translate3d(18px, -105vh, 0) scale(var(--s, 1)); opacity: 0; } }
+.loader__motes i:nth-child(1) { left: 62.5%; animation-duration: 11.2s; animation-delay: -11.5s; --s: 0.68; }
+.loader__motes i:nth-child(2) { left: 13.5%; animation-duration: 11.9s; animation-delay: -4.0s; --s: 0.84; }
+.loader__motes i:nth-child(3) { left: 76.4%; animation-duration: 8.1s; animation-delay: -10.9s; --s: 0.94; }
+.loader__motes i:nth-child(4) { left: 14.0%; animation-duration: 12.5s; animation-delay: -6.9s; --s: 0.57; }
+.loader__motes i:nth-child(5) { left: 78.4%; animation-duration: 11.6s; animation-delay: -8.9s; --s: 1.09; }
+.loader__motes i:nth-child(6) { left: 91.4%; animation-duration: 7.1s; animation-delay: -11.7s; --s: 1.08; }
+.loader__motes i:nth-child(7) { left: 29.2%; animation-duration: 10.7s; animation-delay: -4.1s; --s: 1.09; }
+.loader__motes i:nth-child(8) { left: 67.2%; animation-duration: 10.1s; animation-delay: -1.2s; --s: 0.85; }
+.loader__motes i:nth-child(9) { left: 33.4%; animation-duration: 11.5s; animation-delay: -11.2s; --s: 1.20; }
+.loader__motes i:nth-child(10) { left: 52.6%; animation-duration: 8.0s; animation-delay: -8.5s; --s: 0.74; }
+.loader__motes i:nth-child(11) { left: 91.8%; animation-duration: 8.0s; animation-delay: -11.6s; --s: 0.51; }
+.loader__motes i:nth-child(12) { left: 73.5%; animation-duration: 9.1s; animation-delay: -6.9s; --s: 0.87; }
+.loader__motes i:nth-child(13) { left: 33.9%; animation-duration: 9.6s; animation-delay: -9.8s; --s: 0.82; }
+.loader__motes i:nth-child(14) { left: 38.3%; animation-duration: 11.7s; animation-delay: -2.1s; --s: 0.82; }
+.loader__motes i:nth-child(15) { left: 51.4%; animation-duration: 10.1s; animation-delay: -2.0s; --s: 1.19; }
+.loader__motes i:nth-child(16) { left: 49.1%; animation-duration: 7.5s; animation-delay: -4.1s; --s: 0.55; }
+.loader__ring { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 1px solid var(--gold); opacity: 0; z-index: 2; pointer-events: none; }
+.loader__inner { position: relative; z-index: 2; display: grid; justify-items: center; gap: 0; text-align: center; padding: 0 20px; }
+.loader__kicker { margin: 0 0 26px; font: 400 11px/1 var(--sans); letter-spacing: .38em; text-transform: uppercase; color: var(--gold-text); }
+.loader__drop { width: clamp(84px, 9vw, 120px); height: auto; overflow: visible; }
+.loader__drop-line { fill: none; stroke: var(--gold); stroke-width: 1; }
+.loader__shine { fill: none; stroke: rgba(243,237,228,.55); stroke-width: 1.6; stroke-linecap: round; }
+.loader__wave { animation: ldWave 2.4s linear infinite; }
+@keyframes ldWave { from { transform: translateX(0); } to { transform: translateX(50px); } }
+.loader__mark { margin: 30px 0 0; display: flex; font: italic 400 clamp(52px, 7vw, 92px)/1 var(--serif); color: var(--bone); letter-spacing: -.01em; overflow: hidden; padding: .06em .1em .12em; }
+.loader__mark span { display: inline-block; will-change: transform; }
+.loader__mark .loader__deg { color: var(--gold); }
+.loader__pct { margin: 18px 0 0; display: flex; align-items: baseline; gap: 6px; font: 400 15px/1 var(--sans); letter-spacing: .32em; color: var(--gold); font-variant-numeric: tabular-nums; }
+.loader__pct small { font-size: 11px; letter-spacing: .2em; color: var(--gold-text); }
+.loader__notes { list-style: none; display: flex; gap: 22px; margin: 22px 0 0; padding: 0; font: 400 11px/1 var(--sans); letter-spacing: .34em; text-transform: uppercase; color: rgba(243,237,228,.42); }
+.loader__notes li { position: relative; transition: color .6s var(--ease); }
+.loader__notes li.is-on { color: var(--bone); }
+.loader__notes li::after { content: ''; position: absolute; left: 0; right: .34em; bottom: -9px; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .8s var(--ease); }
+.loader__notes li.is-on::after { transform: scaleX(1); }
+/* porta d'ingresso */
+.loader__enter { display: none; margin-top: 30px; gap: 12px; grid-template-columns: auto auto; justify-content: center; }
+.loader.is-loaded .loader__enter { display: grid; }
+.loader.is-loaded .loader__pct, .loader.is-loaded .loader__notes { display: none; }
+.loader__btn { border-radius: 0; min-height: 50px; padding: 0 24px; font: 500 12px/1 var(--sans); letter-spacing: .26em; }
+.loader__btn--sound { background: var(--gold); color: var(--void); border-color: var(--gold); }
+.loader__btn--sound:hover { background: var(--bone); border-color: var(--bone); }
+.loader__btn--silent { color: var(--bone); border-color: var(--gold-dim); }
+.loader__btn--silent:hover { border-color: var(--gold); }
+.loader__btn:focus-visible { outline-color: var(--bone); }
+.loader__hint { grid-column: 1 / -1; margin-top: 8px; font: italic 400 15px/1.3 var(--serif); letter-spacing: 0; color: var(--bone-2); }
+@media (max-width: 760px) {
+  .loader__enter { grid-template-columns: 1fr; width: min(100%, 300px); }
+  .loader__btn { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .loader__motes, .loader__wave { animation: none; } .loader__motes { display: none; } }
+
+/* ---------- pulsante musica ---------- */
+.sound-toggle { --xp-fg: var(--bone); --xp-bg: var(--void); --xp-accent: var(--gold); border-radius: 0; min-height: 44px; padding: 0 14px; font: 400 11px/1 var(--sans); letter-spacing: .28em; background: rgba(5, 5, 5, .5); border-color: var(--gold-dim); backdrop-filter: none; -webkit-backdrop-filter: none; transition: border-color .4s; }
+.sound-toggle:hover { border-color: var(--gold); }
+.sound-toggle__bars i { background: var(--gold); }
+@media (max-width: 760px) {
+  .nav .sound-toggle { width: 44px; padding: 0; justify-content: center; }
+  .nav .sound-toggle__txt, .nav .sound-toggle__state { display: none; }
+}
 
 /* ---------- canvas, wash, progress ---------- */
 #gl { z-index: 0; visibility: hidden; }
@@ -268,6 +333,12 @@ h1, h2 { margin: 0; font-weight: 400; }
 .hot::before { content: ''; position: absolute; inset: 17px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 12px rgba(217,178,111,.8); }
 .hot::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 1px solid var(--gold); animation: hot 2.6s var(--ease) infinite; }
 .hot.is-on::after { animation: none; inset: 4px; }
+/* ingresso dei punti d'oro (solo con motion): il nucleo sboccia con un rimbalzo, in cascata */
+html:not(.rm) .hot::before { transition: transform .8s cubic-bezier(.34, 1.8, .5, 1); }
+html:not(.rm) .hotspots:not(.is-in) .hot::before { transform: scale(0); }
+html:not(.rm) .hot:nth-child(2)::before { transition-delay: .12s; }
+html:not(.rm) .hot:nth-child(3)::before { transition-delay: .24s; }
+html:not(.rm) .hot:nth-child(4)::before { transition-delay: .36s; }
 @keyframes hot { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.35); opacity: 0; } }
 .viewer__cap { position: absolute; left: 50%; bottom: 36px; width: min(90%, 26rem); transform: translateX(-50%); margin: 0; text-align: center; font: italic 400 19px/1.4 var(--serif); color: var(--bone); min-height: 2.8em; display: grid; align-content: end; justify-items: center; }
 .viewer__hint { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; color: var(--gold-text); }
@@ -334,6 +405,9 @@ html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor .vie
   .nav__menu { display: none; }
   .nav__index { display: inline-flex; align-items: center; }
   .cta--ghost { padding: 0 12px; letter-spacing: .18em; font-size: 11px; }
+  /* sul telefono la nav ospita musica, indice e CTA: l'etichetta si accorcia a «Campione» */
+  .nav .cta__long { display: none; }
+  .nav__right { gap: 8px; }
   .kicker { top: 80px; }
 
   .wordmark { grid-template-columns: 1fr; grid-template-rows: auto 30vw auto; top: 45%; text-align: center; font-size: 25vw; line-height: .86; }

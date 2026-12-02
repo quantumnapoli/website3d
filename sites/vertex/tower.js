@@ -88,7 +88,7 @@ export function createWorld(stage) {
   const mcCache = new Map();
   const hex = (c, k = 1) => '#' + c.clone().multiplyScalar(k).getHexString();
   function matcap(kind, k) {
-    const S = 128, c = document.createElement('canvas');
+    const S = 256, c = document.createElement('canvas');
     c.width = c.height = S;
     const ctx = c.getContext('2d');
     const glassy = kind === 'glass';

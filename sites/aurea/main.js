@@ -2,9 +2,10 @@
 // Regia: un viaggio lento dentro un sogno architettonico. L'isola (video in piano sequenza guidato dallo scroll),
 // il manifesto, la roccia che fluisce nella villa (shader), le residenze, gli interni, il mare al tramonto, la visita.
 import {
-  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot, mediaReady,
+  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, mediaReady,
   webglAvailable, noWebGLFallback, isMobile, reducedMotion, loadTexture,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, upgradeVideo, env } from './_shared/engine/experience.js';
 import { createWorld } from './gl.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -51,35 +52,58 @@ function split(el, mode = 'words') {
 }
 
 /* ---------------------------------------------------------------- video dell'hero (16:9 o 3:4 all'avvio) */
+// la sorgente arriva dal loader come URL blob: tutto il video è in memoria e lo scrub non attende la rete
 const video = $('.film__video');
-if (!RM) {
-  video.poster = portrait ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-  video.src = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
-  video.load();
-  video.pause();
-}
+const HERO_SRC = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+const HERO_HD = portrait ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
+const POSTER_HD = portrait ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+const TEX = ['media/key-start.webp', 'media/key-end.webp'];
 
-/* ---------------------------------------------------------------- loader con progresso reale */
+/* ---------------------------------------------------------------- loader: il sole sale lungo l'arco con i byte reali */
 const loaderEl = $('.a-loader');
+const sunEl = $('.a-loader__sun');
 const sunFill = $('.a-loader__sun i');
 const pctEl = $('.a-loader__pct span');
-const jobs = [];
-let doneJobs = 0;
-const pctState = { v: 0 };
-function track(p) {
-  jobs.push(p);
-  Promise.resolve(p).finally(() => {
-    doneJobs++;
-    const f = doneJobs / (jobs.length + 1);
-    sunFill.style.transform = `translateY(${(1 - f) * 100}%)`;
-    gsap.to(pctState, { v: Math.round(f * 100), duration: 0.5, ease: 'power2.out', onUpdate: () => { pctEl.textContent = String(Math.round(pctState.v)); } });
-  });
-  return p;
+const arcFg = $('.a-loader__arc-fg');
+const horizon = $('.a-loader__horizon');
+const ripples = $$('.a-loader__ripple');
+const music = soundtrack('media/music.mp3', { volume: 0.42, key: 'aurea-sound' });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const shown = { v: 0 };
+let lastPct = -1;
+function renderLoad() {
+  const v = shown.v;
+  const pct = Math.round(v * 100);
+  if (pct !== lastPct) { lastPct = pct; pctEl.textContent = String(pct); }
+  // dall'orizzonte a sinistra fino allo zenit: a caricamento completo il sole è alto, al centro
+  const th = Math.PI * (1 - v * 0.5);
+  sunEl.style.left = `${((200 + 176 * Math.cos(th)) / 400 * 100).toFixed(3)}%`;
+  sunEl.style.top = `${((200 - 176 * Math.sin(th)) / 214 * 100).toFixed(3)}%`;
+  sunFill.style.transform = `translateY(${((1 - v) * 100).toFixed(2)}%)`;
+  arcFg.style.strokeDashoffset = (1 - v * 0.5).toFixed(4);
+  horizon.style.strokeDashoffset = (1 - clamp01(v / 0.18)).toFixed(4);
+  ripples.forEach((r, i) => { r.style.strokeDashoffset = (1 - clamp01((v - 0.55 - i * 0.12) / 0.3)).toFixed(4); });
 }
-const fontsReady = track(document.fonts ? document.fonts.ready : Promise.resolve());
-if (!RM) track(mediaReady(video));
+function setLoad(p) {
+  gsap.to(shown, { v: p, duration: RM ? 0.01 : 0.7, ease: 'power2.out', overwrite: true, onUpdate: renderLoad });
+}
+renderLoad();
+// micro-animazione di marca: le lettere di AUREA si avvicinano dal centro, come la luce che si raccoglie
+const narrow = window.matchMedia('(max-width: 640px)').matches;
+if (!RM) {
+  gsap.fromTo('.a-loader__word', { letterSpacing: '1.1em', paddingLeft: '1.1em' }, { letterSpacing: narrow ? '.36em' : '.5em', paddingLeft: narrow ? '.36em' : '.5em', duration: 2.4, ease: 'expo.out', clearProps: 'letterSpacing,paddingLeft' });
+  gsap.from('.a-loader__word span', { yPercent: 60, autoAlpha: 0, duration: 1.6, stagger: { each: 0.09, from: 'center' }, ease: 'expo.out' });
+  gsap.from('.a-loader__line, .a-loader__pct', { autoAlpha: 0, y: 14, duration: 1.2, stagger: 0.15, delay: 0.5, ease: 'expo.out' });
+  gsap.from('.a-loader__sun', { scale: 0.4, autoAlpha: 0, duration: 1.2, ease: 'expo.out' });
+}
+let resolveAssets;
+const assetsReady = new Promise((r) => { resolveAssets = r; });
+const texReady = hasGL && !RM
+  ? assetsReady.then((urls) => Promise.all(TEX.map((u) => loadTexture(urls.get(u) || u, { srgb: false }))))
+  : Promise.resolve([]);
+const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
 let texA = null, texB = null;
-const texJobs = hasGL && !RM ? [track(loadTexture('media/key-start.webp', { srgb: false })), track(loadTexture('media/key-end.webp', { srgb: false }))] : [];
 
 /* ---------------------------------------------------------------- smooth scroll e stato iniziale */
 const lenis = smoothScroll();
@@ -130,9 +154,11 @@ let lastFocus = null;
 function openConcept() {
   lastFocus = document.activeElement;
   if (lenis) lenis.stop();
+  music.duck(0.35);
   dialog.showModal();
 }
 dialog.addEventListener('close', () => {
+  music.unduck();
   if (lenis && !menuOpen) lenis.start();
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 });
@@ -458,6 +484,27 @@ if (RM) {
   });
 }
 
+/* ================================================================ animazioni v2: ingressi più ricchi */
+if (!RM) {
+  // le righe dorate degli occhielli si tracciano quando la sezione entra
+  $$('main .eyebrow .rule').forEach((r) => {
+    const sec = r.closest('section');
+    if (!sec || sec.id === 'hero') return;
+    gsap.fromTo(r, { scaleX: 0 }, { scaleX: 1, duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: sec, start: 'top 75%', toggleActions: 'play none none reverse' } });
+  });
+  // il bordo del calcare ondeggia mentre sale sull'hero
+  gsap.fromTo('.sogno__edge', { scaleY: 0.35 }, { scaleY: 1.25, transformOrigin: '50% 100%', ease: 'none', scrollTrigger: { trigger: '#sogno', start: 'top bottom', end: 'top 20%', scrub: true } });
+  // residenze: testi delle card in cascata, la maschera organica si apre dal basso
+  $$('.card').forEach((card) => {
+    gsap.from($$('.card__copy > *', card), { y: 28, autoAlpha: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: card, start: 'top 78%', toggleActions: 'play none none reverse' } });
+    gsap.fromTo($('.card__mask', card), { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: card, start: 'top 88%', toggleActions: 'play none none reverse' } });
+    gsap.from($$('.hot', card), { scale: 0, autoAlpha: 0, duration: 0.8, stagger: 0.15, delay: 0.8, ease: 'back.out(2.4)', scrollTrigger: { trigger: card, start: 'top 70%', toggleActions: 'play none none reverse' } });
+  });
+  gsap.from('.res__cta > *', { y: 24, autoAlpha: 0, duration: 1.2, stagger: 0.12, ease: 'expo.out', scrollTrigger: { trigger: '.res__cta', start: 'top 88%' } });
+  // nota finale
+  gsap.from('.concept-note', { autoAlpha: 0, y: 14, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.concept-note', start: 'top 98%' } });
+}
+
 /* ================================================================ WebGL */
 let world = null;
 let stage = null;
@@ -469,9 +516,12 @@ if (hasGL && !RM) {
   [['hero', '#hero'], ['meta', '#metamorfosi'], ['sea', '#orizzonte']].forEach(([k, sel]) => {
     ScrollTrigger.create({ trigger: sel, start: 'top bottom', end: 'bottom top', onToggle: (s) => { sectionOn[k] = s.isActive; } });
   });
-  Promise.all(texJobs).then(([a, b]) => {
+  texReady.then(([a, b]) => {
     texA = a; texB = b;
     if (!texA || !texB) { noWebGLFallback(); return; }
+    // texture a piena risoluzione (2688 px): anisotropia massima, mipmap, campionamento nitido anche in prospettiva
+    const maxAniso = stage.renderer.capabilities.getMaxAnisotropy();
+    [texA, texB].forEach((t) => { t.anisotropy = maxAniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; });
     world = createWorld(stage, { mobile: isMobile || portrait, texA, texB, imgAspect: 1920 / 1086 });
     const seaU = world.seaMat.uniforms, metaU = world.metaMat.uniforms, dustU = world.dustMat.uniforms;
     let sunX = -0.12, lastMode = '';
@@ -515,13 +565,35 @@ if (hasGL && !RM) {
 /* ================================================================ avvio */
 fontsReady.then(() => { buildSogno(); ScrollTrigger.refresh(); });
 
-boot(jobs, {
-  onReady: () => {
-    loaderEl.querySelector('.a-loader__sun i').style.transform = 'translateY(0)';
-    pctEl.textContent = '100';
-    intro();
-  },
-});
+async function start() {
+  const assets = RM
+    ? [{ url: 'media/hd/hero-end.jpg' }]
+    : [{ url: HERO_SRC, weight: 6 }, { url: POSTER_HD, weight: 1 }, ...(hasGL ? TEX.map((url) => ({ url, weight: 1 })) : [])];
+  const minShow = RM || env.automated ? 0 : 1800;
+  const res = await Promise.race([
+    Promise.all([preload(assets, { onProgress: setLoad }), wait(minShow)]).then(([r]) => r),
+    wait(12000).then(() => null), // timeout di sicurezza: oltre ~12 s si entra comunque
+  ]);
+  const urls = res ? res.urls : new Map();
+  resolveAssets(urls);
+  if (!RM) {
+    video.src = urls.get(HERO_SRC) || HERO_SRC;
+    video.load();
+    await Promise.race([mediaReady(video), wait(3000)]);
+    video.pause();
+  }
+  await Promise.race([texReady, wait(3000)]);
+  await new Promise((r) => gsap.to(shown, { v: 1, duration: RM ? 0.01 : 0.6, ease: 'power2.out', overwrite: true, onUpdate: renderLoad, onComplete: r }));
+  if (!RM && !env.automated) await new Promise((r) => gsap.to('.a-loader__pct', { autoAlpha: 0, y: -8, duration: 0.35, ease: 'power2.in', onComplete: r }));
+  await enterGate({ loader: loaderEl, track: music });
+  soundButton(music, { mount: $('.nav__right'), label: 'Musica' });
+  $('.nav__right').prepend($('.nav__right .sound-toggle'));
+  root.classList.add('is-ready');
+  intro();
+  // l'HD (1920 o 1080×1440 all-intra) arriva a intro finita e sostituisce il video senza salti
+  if (!RM) upgradeVideo(video, HERO_HD, { delay: 2600 });
+}
+start();
 
 function finishIntro() {
   root.classList.remove('is-intro');
@@ -566,7 +638,9 @@ function intro() {
   drawBlob();
   root.classList.add('is-intro');
   const tl = gsap.timeline({ onComplete: finishIntro });
-  tl.to('.a-loader__word, .a-loader__pct', { autoAlpha: 0, y: -8, duration: 0.3, ease: 'power2.in' }, 0)
+  tl.to('.loader__enter > *', { autoAlpha: 0, y: -10, duration: 0.3, stagger: 0.04, ease: 'power2.in' }, 0)
+    .to('.a-loader__word span', { yPercent: -60, autoAlpha: 0, duration: 0.35, stagger: { each: 0.04, from: 'edges' }, ease: 'power2.in' }, 0)
+    .to('.a-loader__line, .a-loader__arc', { autoAlpha: 0, duration: 0.3 }, 0)
     .set(loaderEl, { autoAlpha: 0 }, 0.3)
     .add(() => loaderEl.remove(), 0.32)
     .to(blob, { r: far * 1.45, duration: 1.7, ease: 'expo.inOut', onUpdate: drawBlob }, 0.3)

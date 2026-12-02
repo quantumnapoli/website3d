@@ -5,6 +5,7 @@ import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, reducedMotion, isMobile,
   webglAvailable, noWebGLFallback, mediaReady, autoReveal,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, exitLoader, upgradeVideo, env } from './_shared/engine/experience.js';
 import { createWorld, createDustField, H, radiusAt } from './tower.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -83,32 +84,102 @@ function shuffleIn(el, { delay = 0, stagger = 0.04 } = {}) {
   gsap.fromTo(shuffled(L), { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: 'power4.out', stagger, delay, overwrite: true });
 }
 
-/* ============================== loader ============================== */
+/* ============================== loader: rilievo del lotto ============================== */
+// Il disegno tecnico della torre si traccia dal basso con l'avanzamento REALE dei byte (video hero + poster HD),
+// il contatore dei piani sale 00 → 64, poi la porta d'ingresso (musica / silenzio) e la terra che si apre.
 const loader = $('.loader');
 const pctEl = $('.loader__pct');
+const floorEl = $('.loader__floor');
+const quotaEl = $('.loader__quota');
 const barEl = $('.loader__bar i');
+const scanEl = $('.loader__scan');
+const drawEl = $('.loader__draw');
+const bp = $('.loader__bp');
 const video = $('.hero__video');
-const tasks = [];
-const shown = { v: 0 };
-let done = 0;
-function track(p) {
-  tasks.push(p);
-  Promise.resolve(p).catch(() => {}).finally(() => {
-    done++;
-    gsap.to(shown, {
-      v: (done / tasks.length) * 100, duration: 0.45, ease: 'power2.out', overwrite: true,
-      onUpdate: () => { pctEl.textContent = pad(Math.round(shown.v), 3); barEl.style.transform = `scaleX(${shown.v / 100})`; },
-    });
-  });
-  return p;
-}
-track(document.fonts ? document.fonts.ready : Promise.resolve());
-if (!reducedMotion) track(mediaReady(video));
+const portrait = innerWidth / innerHeight < 1;
+const HERO_SRC = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+const HERO_HD = portrait ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
+const POSTER_HD = portrait ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+const music = soundtrack('media/music.mp3', { volume: 0.45, key: 'vertex-sound' });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const metersL = (v) => (v >= 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + ' m';
+
+// blueprint SVG: profilo della torre (base svasata), solai, diagrid, quota laterale, coronamento
+const bpParts = [];
 {
-  const im = new Image();
-  im.src = innerWidth / innerHeight < 1 ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-  track(im.decode ? im.decode().catch(() => {}) : Promise.resolve());
+  const NS = 'http://www.w3.org/2000/svg';
+  const GY = 240, TOP = 0;
+  const rAt = (h) => 21 + 13 * Math.exp(-h / 34) - 0.012 * h; // semilarghezza in prospetto, più larga alla base
+  const add = (tag, attrs, a, b) => {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    if (tag !== 'text') { el.setAttribute('pathLength', '1'); el.style.strokeDasharray = '1'; el.style.strokeDashoffset = '1'; }
+    else el.style.opacity = '0';
+    bp.appendChild(el);
+    bpParts.push({ el, a, b, text: tag === 'text' });
+    return el;
+  };
+  const span = 0.86, off = 0.06; // finestra di avanzamento in cui sale la torre
+  const at = (h) => off + span * (h / (GY - TOP));
+  add('path', { d: `M-68 ${GY} H68`, class: 'bp-ground' }, 0, 0.07);
+  add('path', { d: `M-64 ${GY + 6} V${GY + 12} M64 ${GY + 6} V${GY + 12}`, class: 'bp-dim' }, 0.03, 0.08);
+  const side = (sg) => { let d = ''; for (let h = 0; h <= 240; h += 6) d += (h ? ' L' : 'M') + (sg * rAt(h)).toFixed(2) + ' ' + (GY - h); return d; };
+  add('path', { d: side(-1), class: 'bp-out' }, off, off + span);
+  add('path', { d: side(1), class: 'bp-out' }, off, off + span);
+  for (let i = 1; i <= 16; i++) {
+    const h = i * 15, r = rAt(h);
+    add('path', { d: `M${(-r).toFixed(2)} ${GY - h} H${r.toFixed(2)}`, class: 'bp-fl' }, at(h) - 0.02, at(h) + 0.015);
+  }
+  for (let k = 0; k < 8; k++) {
+    const hb = k * 30, ht = hb + 30;
+    const rb = rAt(hb), rt = rAt(ht);
+    const sh = (k % 2) * 0.25;
+    let d = '';
+    for (let u = -1; u <= 1.001; u += 0.5) {
+      const ub = Math.max(-1, Math.min(1, u - sh));
+      [0.5, -0.5].forEach((du) => {
+        const ut = ub + du;
+        if (ut < -1.001 || ut > 1.001) return;
+        d += `M${(ub * rb).toFixed(2)} ${GY - hb} L${(ut * rt).toFixed(2)} ${GY - ht} `;
+      });
+    }
+    add('path', { d, class: 'bp-dg' }, at(hb) + 0.01, at(ht) + 0.02);
+  }
+  add('path', { d: `M-9 ${TOP - 2} H9 M0 ${TOP - 2} V${TOP - 12}`, class: 'bp-ground' }, 0.92, 0.99);
+  add('path', { d: `M52 ${GY} H60`, class: 'bp-dim' }, 0.02, 0.05);
+  add('path', { d: `M56 ${GY} V${TOP}`, class: 'bp-dim' }, off, off + span);
+  add('path', { d: `M52 ${TOP} H60`, class: 'bp-dim' }, 0.92, 0.96);
+  add('text', { x: 50, y: TOP - 6, 'text-anchor': 'end' }, 0.9, 1).textContent = '+268,80';
+  add('text', { x: -66, y: GY + 12 }, 0.02, 0.1).textContent = '±0,00';
 }
+const shown = { v: 0 };
+let lastPct = -1;
+function renderLoad() {
+  const v = shown.v;
+  const pct = Math.round(v * 100);
+  if (pct !== lastPct) { lastPct = pct; pctEl.textContent = pad(pct, 3); floorEl.textContent = pad(Math.round(v * 64)); }
+  quotaEl.textContent = metersL(v * 268.8);
+  barEl.style.transform = `scaleX(${v.toFixed(4)})`;
+  const hf = clamp01((v - 0.06) / 0.86); // la scansione segue il piano in costruzione (suolo a 14/268 dal fondo)
+  scanEl.style.transform = `translateY(${(-((14 + hf * 240) / 268) * drawEl.clientHeight).toFixed(1)}px)`;
+  bpParts.forEach((p) => {
+    const f = clamp01((v - p.a) / (p.b - p.a));
+    if (p.text) p.el.style.opacity = f.toFixed(3);
+    else p.el.style.strokeDashoffset = (1 - f).toFixed(4);
+  });
+}
+function setLoad(p) {
+  gsap.to(shown, { v: p, duration: reducedMotion ? 0.01 : 0.6, ease: 'power2.out', overwrite: true, onUpdate: renderLoad });
+}
+renderLoad();
+// micro-animazione di marca: le lettere di VERTEX salgono dalla linea di suolo in ordine sparso
+if (!reducedMotion) {
+  gsap.from(shuffled($$('.loader__brand span')), { yPercent: 112, duration: 0.9, ease: 'expo.out', stagger: 0.07, delay: 0.1 });
+  gsap.from('.loader__kick, .loader__read > div, .loader__bar, .loader__corner', { autoAlpha: 0, y: 10, duration: 0.6, stagger: 0.06, ease: 'power3.out', delay: 0.3 });
+  gsap.from('.loader__reg', { scale: 0, rotation: 90, duration: 0.8, stagger: 0.05, ease: 'back.out(2)', delay: 0.15 });
+}
+// chi scorre durante il caricamento non sposta la pagina sotto il loader (i test automatici scorrono liberi)
+if (lenis && !env.automated) lenis.stop();
 
 /* ============================== HERO ============================== */
 const heroChars = $$('.hero__title [data-chars]').flatMap(splitChars);
@@ -259,11 +330,15 @@ $$('.ccard__dim path').forEach((p) => { p.setAttribute('pathLength', '1'); p.sty
 if (!reducedMotion) {
   const track = $('.cap__track');
   const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+  // le immagini si inclinano con la velocità dello scorrimento orizzontale e si raddrizzano a scroll fermo
+  const capBar = $('.cap__progress i');
+  const skewTo = gsap.quickTo('.ccard__img', 'skewX', { duration: 0.6, ease: 'power3' });
+  ScrollTrigger.addEventListener('scrollEnd', () => skewTo(0));
   const htl = gsap.to(track, {
     x: () => -dist(), ease: 'none',
     scrollTrigger: {
       trigger: '#capacita', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: true, invalidateOnRefresh: true,
-      onUpdate: (s) => { $('.cap__progress i').style.transform = `scaleX(${s.progress})`; },
+      onUpdate: (s) => { capBar.style.transform = `scaleX(${s.progress})`; skewTo(gsap.utils.clamp(-5, 5, s.getVelocity() / -450)); },
     },
   });
   // zoom-through: si atterra nella sezione dopo aver attraversato la facciata
@@ -307,6 +382,39 @@ if (!reducedMotion) {
   gsap.from('.finale__ctas > *, .finale .sec-tag', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '#finale', start: 'top 30%', toggleActions: 'play none none reverse' } });
   gsap.set(finFloor._letters, { yPercent: 110 });
   ScrollTrigger.create({ trigger: '#finale', start: 'top 30%', onEnter: () => shuffleIn(finFloor, { stagger: 0.12 }), onLeaveBack: () => gsap.to(finFloor._letters, { yPercent: 110, duration: 0.3 }) });
+}
+
+/* ============================== ANIMAZIONI v2: ingressi sezione per sezione ============================== */
+if (!reducedMotion) {
+  // etichette di sezione: il numero di tavola scatta, la riga si traccia come una quota
+  $$('.sec-tag').forEach((tag) => {
+    if (tag.closest('.finale')) return; // il finale ha già il suo ingresso
+    const sec = tag.closest('section');
+    gsap.timeline({ scrollTrigger: { trigger: tag.closest('.cap__intro') ? '#capacita' : sec, start: 'top 70%', toggleActions: 'play none none reverse' } })
+      .fromTo(tag, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'expo.inOut' })
+      .from($('span', tag), { yPercent: 100, autoAlpha: 0, duration: 0.5, ease: 'power3.out' }, 0.25);
+  });
+  // manifesto: crocini e griglia si montano all'ingresso
+  gsap.timeline({ scrollTrigger: { trigger: '#manifesto', start: 'top 80%', toggleActions: 'play none none reverse' } })
+    .from('.manifesto .mm-grid', { autoAlpha: 0, duration: 1.2, ease: 'power2.out' }, 0)
+    .from('.manifesto > .reg', { scale: 0, rotation: 90, duration: 0.8, stagger: 0.07, ease: 'back.out(2)' }, 0.1)
+    .from('.manifesto__count', { autoAlpha: 0, y: 16, duration: 0.6, ease: 'power3.out' }, 0.3);
+  // la torre (modello): titolo a righe, testo e comandi in cascata
+  const mTitle = $('.modello__title');
+  gsap.timeline({ scrollTrigger: { trigger: '#modello', start: isMobile ? 'top 10%' : 'top 45%', toggleActions: 'play none none reverse' } })
+    .from(mTitle, { yPercent: 40, autoAlpha: 0, duration: 1, ease: 'expo.out' }, 0)
+    .from('.modello__lead', { y: 24, autoAlpha: 0, duration: 0.8, ease: 'power3.out' }, 0.15)
+    .from('.cfg', { x: -24, autoAlpha: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, 0.25)
+    .from('.cfg .chip', { y: 12, autoAlpha: 0, duration: 0.5, stagger: 0.03, ease: 'power2.out' }, 0.35)
+    .from('.modello__hint', { autoAlpha: 0, x: 20, duration: 0.6 }, 0.5);
+  // metodo: le cifre dei passaggi scorrono come un contatore meccanico
+  $$('.step__n').forEach((n) => {
+    const target = Number(n.textContent);
+    const o = { v: 0 };
+    gsap.to(o, { v: target, duration: 0.9, ease: 'power2.out', onUpdate: () => { n.textContent = pad(Math.round(o.v)); }, scrollTrigger: { trigger: n, start: 'top 80%', toggleActions: 'play none none none' } });
+  });
+  // nota finale
+  gsap.from('.concept-note', { autoAlpha: 0, y: 16, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.concept-note', start: 'top 98%' } });
 }
 
 /* ============================== SCENA 3D ============================== */
@@ -602,10 +710,11 @@ $$('[data-cta]').forEach((b) => b.addEventListener('click', () => {
   $('#dlg-title').textContent = b.dataset.cta;
   closeMenu();
   if (lenis) lenis.stop();
+  music.duck(0.35);
   dlg.showModal();
   $('.dlg__close').focus();
 }));
-dlg.addEventListener('close', () => { if (lenis) lenis.start(); if (lastFocus) lastFocus.focus({ preventScroll: true }); });
+dlg.addEventListener('close', () => { music.unduck(); if (lenis) lenis.start(); if (lastFocus) lastFocus.focus({ preventScroll: true }); });
 $('.dlg__close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 
@@ -670,30 +779,73 @@ if (webglAvailable()) {
 }
 initNav();
 
-function intro() {
-  if (reducedMotion) {
-    gsap.to(loader, { autoAlpha: 0, duration: 0.3, onComplete: () => loader.remove() });
-    return;
-  }
-  gsap.set(heroChars, { yPercent: 115 });
-  gsap.timeline({ onComplete: () => loader.remove() })
-    .to('.loader__inner', { autoAlpha: 0, y: -10, duration: 0.3, ease: 'power2.in' })
-    .to('.loader__seam', { scaleX: 1, duration: 0.45, ease: 'power3.inOut' }, 0.1)
-    .to('.loader__half--top', { yPercent: -100, duration: 1.05, ease: 'expo.inOut' }, 0.5)
-    .to('.loader__half--bot', { yPercent: 100, duration: 1.05, ease: 'expo.inOut' }, 0.5)
-    .to('.loader__seam', { autoAlpha: 0, duration: 0.3 }, 0.75)
-    .from('.hero__media', { scale: 1.16, duration: 2, ease: 'expo.out' }, 0.55)
-    .from('.hero__ground i', { scaleX: 0, duration: 1, ease: 'expo.inOut' }, 0.75)
-    .to(heroChars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.022 }, 0.95)
-    .from('.hero__kicker, .hero__hud > div, .ph, .hero__hint, .hero__ground span, .top, .alti, .mbar', { autoAlpha: 0, y: 12, duration: 0.7, stagger: 0.035, ease: 'power3.out' }, 1.1);
+// intro della hero: parte solo DOPO l'ingresso, dentro la timeline d'uscita del loader
+function heroIntro() {
+  const tl = gsap.timeline();
+  if (reducedMotion) return tl;
+  tl.from('.hero__media', { scale: 1.16, duration: 2.2, ease: 'expo.out' }, 0)
+    .from('.hero__mm', { autoAlpha: 0, duration: 1.2 }, 0.2)
+    .from('.hero__regs .reg', { scale: 0, rotation: -90, duration: 0.9, stagger: 0.06, ease: 'back.out(2)' }, 0.25)
+    .from('.hero__ground i', { scaleX: 0, duration: 1.1, ease: 'expo.inOut' }, 0.2)
+    .to(heroChars, { yPercent: 0, duration: 1.15, ease: 'expo.out', stagger: 0.024 }, 0.4)
+    .from('.hero__kicker, .hero__hud > div, .ph, .hero__hint, .hero__ground span', { autoAlpha: 0, y: 14, duration: 0.7, stagger: 0.04, ease: 'power3.out' }, 0.6)
+    .from('.top__logo, .top__act > *', { autoAlpha: 0, y: -16, duration: 0.7, stagger: 0.06, ease: 'power3.out' }, 0.55)
+    .from('.alti', { xPercent: -100, duration: 0.9, ease: 'expo.out' }, 0.45)
+    .from('.alti__ticks i', { scaleX: 0, transformOrigin: 'left center', duration: 0.4, stagger: 0.008, ease: 'power2.out' }, 0.7)
+    .from('.mbar', { yPercent: 100, duration: 0.8, ease: 'expo.out' }, 0.6);
+  return tl;
 }
 
-const timeout = new Promise((r) => setTimeout(r, 6000));
-Promise.race([Promise.allSettled(tasks), timeout]).then(() => {
+// uscita coreografata: il disegno si accende d'arancio, la linea di suolo si traccia e la terra si apre sulla hero
+function exitTimeline() {
+  const tl = gsap.timeline({ paused: true });
+  tl.add(() => { loader.style.pointerEvents = 'none'; }, 0)
+    .to('.loader__info > *', { autoAlpha: 0, y: -16, duration: 0.35, stagger: 0.04, ease: 'power2.in' }, 0)
+    .to('.loader__corner, .loader__reg', { autoAlpha: 0, duration: 0.3 }, 0)
+    .to('.loader__bp .bp-out, .loader__bp .bp-fl', { stroke: '#ff5a1f', duration: 0.25, stagger: 0.008 }, 0.05)
+    .to('.loader__scan', { autoAlpha: 0, duration: 0.2 }, 0.05)
+    .to('.loader__draw', { scale: 1.06, autoAlpha: 0, transformOrigin: '50% 100%', duration: 0.55, ease: 'power3.in' }, 0.3)
+    .to('.loader__seam', { scaleX: 1, duration: 0.5, ease: 'power3.inOut' }, 0.4)
+    .to('.loader__half--top', { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, 0.85)
+    .to('.loader__half--bot', { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, 0.85)
+    .to('.loader__seam', { autoAlpha: 0, duration: 0.3 }, 1.15)
+    .add(heroIntro(), 1.0);
+  return tl;
+}
+
+async function boot() {
+  const assets = reducedMotion
+    ? [{ url: 'media/hd/hero-end.jpg' }]
+    : [{ url: HERO_SRC, weight: 6 }, { url: POSTER_HD, weight: 1 }];
+  const minShow = reducedMotion || env.automated ? 0 : 1500;
+  const res = await Promise.race([
+    Promise.all([preload(assets, { onProgress: setLoad }), wait(minShow)]).then(([r]) => r),
+    wait(12000).then(() => null), // timeout di sicurezza: oltre ~12 s si entra comunque
+  ]);
+  if (!reducedMotion) {
+    // tutto il video in memoria (blob): lo scrub avanti e indietro non aspetta la rete
+    video.src = (res && res.urls.get(HERO_SRC)) || HERO_SRC;
+    video.load();
+    await Promise.race([mediaReady(video), wait(3000)]);
+    video.pause();
+  }
+  await new Promise((r) => gsap.to(shown, { v: 1, duration: reducedMotion ? 0.01 : 0.5, ease: 'power2.out', overwrite: true, onUpdate: renderLoad, onComplete: r }));
+  $('.loader__kick').textContent = 'Rilievo completato';
   html.classList.add('is-ready');
   ScrollTrigger.refresh();
   placeMarkers();
   setAlt(0);
-  intro();
-});
+  if (!reducedMotion) gsap.set(heroChars, { yPercent: 115 });
+
+  await enterGate({ loader, track: music });
+  soundButton(music, { mount: $('.top__act'), label: 'Audio' });
+  $('.top__act').prepend($('.top__act .sound-toggle'));
+  if (lenis) lenis.start();
+  window.scrollTo(0, 0);
+  await exitLoader(loader, { timeline: reducedMotion ? null : exitTimeline() });
+  placeMarkers();
+  // dopo l'ingresso: la versione HD del video (1920 / 1080×1440, all-intra) sostituisce quella leggera senza salti
+  if (!reducedMotion) upgradeVideo(video, HERO_HD);
+}
+boot();
 window.addEventListener('load', () => ScrollTrigger.refresh());

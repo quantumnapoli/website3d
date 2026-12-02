@@ -113,8 +113,8 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 - WebGL: un solo renderer con render manuale (`stage.setActive(false)`): si disegna solo la scena della sezione visibile
   (hero: pulviscolo; metamorfosi: shader al 72%; orizzonte: shader al 55%), il canvas è `visibility:hidden` altrove.
   Pulviscolo 820 punti desktop, 260 mobile.
-- Media derivati (PIL/ffmpeg, nessuna nuova generazione): `interni-1..6.webp` (fotogrammi 4:5 del video),
-  `detail-1-880.webp`, `detail-2-880.webp`, `terrazza-880.webp` (ritaglio di `key-end`), `hero-end.webp`.
+- Media derivati (PIL/ffmpeg, nessuna nuova generazione): `interni-1..6.webp` (fotogrammi 4:5 del video originale,
+  864×1080), `terrazza.webp` (ritaglio 4:5 a piena risoluzione di `raw/keyframes/aurea-end.png`, 1216×1520).
 - Movimento ridotto: niente Lenis, pin, scrub né WebGL; l'hero mostra `hero-end` con i quattro capitoli in sequenza,
   metamorfosi e orizzonte con immagini statiche nei ciottoli, solo dissolvenze brevi. Senza WebGL: stesse immagini statiche.
 
@@ -145,3 +145,23 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 | Prestazioni | 8 (non misurabile qui) |
 | Storytelling | 9 |
 | Qualità complessiva | 9 |
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader "il sole sale"**: avanzamento reale in byte (`preload()` di video hero, poster HD e delle due texture 2688 px dello
+  shader); il sole sale lungo un arco dorato dall'orizzonte allo zenit e si riempie, l'arco si traccia dietro di lui, orizzonte e
+  riflessi sull'acqua si disegnano, contatore in Cormorant italico, lettere di AUREA che si raccolgono dal centro. Video come URL
+  blob (scrub in memoria), texture WebGL dagli stessi blob. Timeout di sicurezza 12 s.
+- **Porta d'ingresso** "Entra con musica" / "Entra in silenzio" (pillole ink e outline); **uscita**: i pulsanti e le lettere si
+  ritirano, il sole diventa il ciottolo organico che si apre sull'isola, poi titolo, occhiello, quadrante e nav (l'intro della hero
+  parte solo dopo l'ingresso). Reduced motion: dissolvenza breve.
+- **Musica**: `media/music.mp3` (originale, royalty-free) a volume 0,42; pulsante "Musica" con equalizzatore nella nav accanto a
+  "Visita privata" (su mobile cerchio accanto al sole del menu); volume abbassato con il dialog aperto.
+- **HD**: `upgradeVideo()` a intro finita (`media/hd/hero.mp4` 1920 / `hero-mobile.mp4` 1080×1440); poster HD; `hd/hero-end.jpg` per
+  pellicola, finale e reduced motion; card e ciottoli con `detail-1/2.webp` (1792×2240) e `terrazza.webp` (1216×1520) al posto
+  delle versioni 880; interni rigenerati dal video originale (864×1080, prima 576×720); texture dello shader con anisotropia massima
+  e mipmap trilineari.
+- **Animazioni**: righe dorate degli occhielli che si tracciano, bordo del calcare che ondeggia salendo, maschere delle residenze
+  che si aprono dal basso con testi in cascata e hotspot che sbocciano, CTA e nota finale in ingresso.
+- Verifica: `test-sites` PASS (desktop e mobile, zero errori); screenshot loader 36 %, porta, uscita, hero, scroll a 6 punti su
+  1440×900 e 390×844; audio in riproduzione dopo "Entra con musica", toggle che lo spegne, `video.dataset.hd === '1'`; reduced motion OK.

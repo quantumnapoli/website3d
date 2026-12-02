@@ -132,3 +132,22 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 - Peso al primo caricamento (desktop): ~5,7 MB di media + ~0,8 MB di librerie.
 - Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 · qualità media 9 · fluidità scroll 8
   (da confermare su hardware reale) · mobile 9 · prestazioni 8 · storytelling 9 · qualità complessiva 9.
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader "rilievo del lotto"**: avanzamento reale in byte (`preload()` di `hero.mp4`/`hero-mobile.mp4` + poster HD); il
+  prospetto tecnico della torre (profilo, 16 solai, diagrid, quota +268,80) si traccia dal basso con la percentuale, una linea di
+  scansione arancio segue il piano in costruzione, contatori piano 00→64 / quota / %, lettere di VERTEX che salgono dal suolo.
+  Il video hero è assegnato come URL blob (tutto in memoria: scrub fluido da subito). Timeout di sicurezza 12 s.
+- **Porta d'ingresso** con "Entra con musica" / "Entra in silenzio" (pulsanti quadrati del brand); **uscita coreografata**: il
+  disegno si accende d'arancio, la linea di suolo si traccia, la terra si apre in due e parte l'intro della hero (titolo,
+  crocini, HUD, altimetro, header). Reduced motion: uscita in dissolvenza breve.
+- **Musica**: `media/music.mp3` (originale, royalty-free) a volume 0,45, pulsante "Audio" con equalizzatore nell'header (solo icona
+  su mobile); volume abbassato mentre è aperto il dialog delle CTA.
+- **HD**: dopo l'ingresso `upgradeVideo()` sostituisce il video con `media/hd/hero.mp4` (1920) o `hero-mobile.mp4` (1080×1440);
+  poster HD, `hd/hero-end.jpg` (1920) per reduced motion e coronamento; key/detail già a piena risoluzione (2688 / 1792×2240,
+  attributi `width/height` aggiornati); matcap della torre a 256 px.
+- **Animazioni**: etichette di sezione che si tracciano come quote, crocini e griglia del manifesto, ingresso a cascata del
+  configuratore, contatori dei passaggi del metodo, nodi che scattano, inclinazione delle card capacità con la velocità di scroll.
+- Verifica: `test-sites` PASS (desktop e mobile, zero errori); screenshot loader/porta/hero/scroll desktop 1440×900 e mobile
+  390×844; audio in riproduzione dopo "Entra con musica", toggle che lo spegne, `video.dataset.hd === '1'`; reduced motion OK.

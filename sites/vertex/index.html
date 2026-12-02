@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="media/hero-poster.jpg" media="(min-aspect-ratio: 1/1)">
-  <link rel="preload" as="image" href="media/hero-mobile-poster.jpg" media="(max-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="media/hd/hero-poster.jpg" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="media/hd/hero-mobile-poster.jpg" media="(max-aspect-ratio: 1/1)">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -25,15 +25,35 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- LOADER: la terra si apre -->
-  <div class="loader" role="status" aria-live="polite">
-    <div class="loader__half loader__half--top"></div>
-    <div class="loader__half loader__half--bot"></div>
+  <!-- LOADER: rilievo del lotto. Il disegno della torre si traccia con l'avanzamento reale, poi la terra si apre -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento di VERTEX">
+    <div class="loader__half loader__half--top"><div class="mm-grid"></div></div>
+    <div class="loader__half loader__half--bot"><div class="mm-grid"></div></div>
     <div class="loader__seam"></div>
-    <div class="loader__inner">
-      <span class="loader__brand">VERTEX</span>
-      <span class="loader__q mono">Rilievo <b class="loader__pct">000</b> %</span>
-      <div class="loader__bar"><i></i></div>
+    <span class="loader__reg loader__reg--tl" aria-hidden="true"></span><span class="loader__reg loader__reg--tr" aria-hidden="true"></span>
+    <span class="loader__reg loader__reg--bl" aria-hidden="true"></span><span class="loader__reg loader__reg--br" aria-hidden="true"></span>
+    <p class="loader__corner loader__corner--tl mono" aria-hidden="true">VX-07 · Tav. 01/64</p>
+    <p class="loader__corner loader__corner--br mono" aria-hidden="true">Scala 1:500 · concept</p>
+    <div class="loader__stage">
+      <div class="loader__draw" aria-hidden="true">
+        <svg class="loader__bp" viewBox="-70 -14 140 268" preserveAspectRatio="xMidYMax meet"></svg>
+        <span class="loader__scan"></span>
+      </div>
+      <div class="loader__info">
+        <p class="loader__kick mono">Rilievo del lotto in corso</p>
+        <p class="loader__brand" aria-label="VERTEX"><span>V</span><span>E</span><span>R</span><span>T</span><span>E</span><span>X</span></p>
+        <dl class="loader__read mono">
+          <div><dt>Piano</dt><dd><b class="loader__floor">00</b>/64</dd></div>
+          <div><dt>Quota</dt><dd class="loader__quota">+0,0 m</dd></div>
+          <div><dt>Rilievo</dt><dd><b class="loader__pct">000</b> %</dd></div>
+        </dl>
+        <div class="loader__bar"><i></i></div>
+        <div class="loader__enter">
+          <button type="button" class="loader__btn loader__btn--sound" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+          <button type="button" class="loader__btn loader__btn--silent" data-enter="silent">Entra in silenzio</button>
+          <p class="loader__hint mono">Consigliato con le cuffie</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -48,9 +68,11 @@
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L34 36 H27 L20 19 L13 36 H6 Z" fill="currentColor"/><rect x="6" y="37" width="28" height="2" fill="#FF5A1F"/></svg>
       <span>VERTEX</span>
     </a>
+    <div class="top__act">
     <button class="btn btn--top" type="button" data-cta="Avvia un progetto" data-magnetic>
       <span>Avvia un progetto</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 L13 3 M6 3 H13 V10" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
     </button>
+    </div>
   </header>
 
   <!-- ALTIMETRO (desktop) -->
@@ -101,8 +123,8 @@
     <section class="hero" id="hero" aria-label="Building the Impossible">
       <div class="hero__media" data-depth="-0.5">
         <video class="hero__video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
-        <script>(function (v) { var m = innerWidth / innerHeight < 1; v.poster = m ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg'; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4'; })(document.currentScript.previousElementSibling);</script>
-        <img class="hero__still" src="media/hero-end.jpg" alt="La torre VERTEX completata al crepuscolo, circondata dalla città illuminata" loading="lazy" decoding="async">
+        <script>(function (v) { v.poster = innerWidth / innerHeight < 1 ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg'; })(document.currentScript.previousElementSibling);</script>
+        <img class="hero__still" src="media/hd/hero-end.jpg" width="1920" height="1080" alt="La torre VERTEX completata al crepuscolo, circondata dalla città illuminata" loading="lazy" decoding="async">
       </div>
       <div class="hero__shade" aria-hidden="true"></div>
       <div class="hero__mm" data-depth="0.35" aria-hidden="true"></div>
@@ -173,7 +195,7 @@
 
     <!-- 3. IL SISTEMA: torre Three.js che si costruisce (pin 400vh) -->
     <section class="sistema" id="sistema" aria-label="Il sistema: come nasce la torre">
-      <div class="sistema__fallback"><img src="media/key-end.webp" alt="Torre VERTEX completata con la città intorno" loading="lazy" decoding="async"></div>
+      <div class="sistema__fallback"><img src="media/key-end.webp" width="2688" height="1520" alt="Torre VERTEX completata con la città intorno" loading="lazy" decoding="async"></div>
       <div class="sistema__shade" aria-hidden="true"></div>
       <p class="sec-tag mono"><span>P.16</span>Il sistema</p>
       <div class="sistema__phases">
@@ -225,7 +247,7 @@
           <p class="cap__lead">Quattro mestieri, una sola regia: dal sottosuolo al coronamento.</p>
         </div>
         <article class="ccard">
-          <div class="ccard__img"><img src="media/key-start.webp" width="1920" height="1086" alt="Altopiano vuoto all'alba tra le montagne, prima dell'inizio dei lavori" loading="lazy" decoding="async"></div>
+          <div class="ccard__img"><img src="media/key-start.webp" width="2688" height="1520" alt="Altopiano vuoto all'alba tra le montagne, prima dell'inizio dei lavori" loading="lazy" decoding="async"></div>
           <div class="ccard__body">
             <p class="ccard__n mono">C.01 — Sottosuolo</p>
             <h3>Rilievo e scavo</h3>
@@ -234,7 +256,7 @@
           </div>
         </article>
         <article class="ccard">
-          <div class="ccard__img ccard__img--tall"><img src="media/detail-2.webp" width="1120" height="1400" alt="Torre in costruzione: telaio in acciaio a diagrid, prime lastre di vetro e una gru" loading="lazy" decoding="async"></div>
+          <div class="ccard__img ccard__img--tall"><img src="media/detail-2.webp" width="1792" height="2240" alt="Torre in costruzione: telaio in acciaio a diagrid, prime lastre di vetro e una gru" loading="lazy" decoding="async"></div>
           <div class="ccard__body">
             <p class="ccard__n mono">C.02 — Struttura</p>
             <h3>Acciaio in quota</h3>
@@ -243,7 +265,7 @@
           </div>
         </article>
         <article class="ccard">
-          <div class="ccard__img ccard__img--tall"><img src="media/detail-1.webp" width="1120" height="1400" alt="Facciata a diagrid vista dal basso, vetrate illuminate al crepuscolo" loading="lazy" decoding="async"></div>
+          <div class="ccard__img ccard__img--tall"><img src="media/detail-1.webp" width="1792" height="2240" alt="Facciata a diagrid vista dal basso, vetrate illuminate al crepuscolo" loading="lazy" decoding="async"></div>
           <div class="ccard__body">
             <p class="ccard__n mono">C.03 — Involucro</p>
             <h3>Facciate diagrid</h3>
@@ -252,7 +274,7 @@
           </div>
         </article>
         <article class="ccard">
-          <div class="ccard__img"><img src="media/key-end.webp" width="1920" height="1086" alt="La torre completata al crepuscolo con la città illuminata intorno e le montagne sullo sfondo" loading="lazy" decoding="async"></div>
+          <div class="ccard__img"><img src="media/key-end.webp" width="2688" height="1520" alt="La torre completata al crepuscolo con la città illuminata intorno e le montagne sullo sfondo" loading="lazy" decoding="async"></div>
           <div class="ccard__body">
             <p class="ccard__n mono">C.04 — Città</p>
             <h3>Torri che fanno città</h3>
@@ -290,7 +312,7 @@
     <!-- 6. LA TORRE: modello interattivo (drag, vista, luce, hotspot) -->
     <section class="modello" id="modello" aria-label="La torre: modello interattivo">
       <div class="modello__drag" aria-hidden="true"></div>
-      <div class="modello__fallback"><img src="media/detail-1.webp" alt="Dettaglio della facciata a diagrid illuminata" loading="lazy" decoding="async"></div>
+      <div class="modello__fallback"><img src="media/detail-1.webp" width="1792" height="2240" alt="Dettaglio della facciata a diagrid illuminata" loading="lazy" decoding="async"></div>
       <div class="modello__copy">
         <p class="sec-tag mono"><span>P.56</span>La torre</p>
         <h2 class="modello__title">Girala. Smontala.<br>Accendila.</h2>
@@ -329,7 +351,7 @@
 
     <!-- 7. CORONAMENTO: finale con CTA -->
     <section class="finale" id="finale" aria-label="Coronamento">
-      <div class="finale__media"><img src="media/hero-end.jpg" width="1280" height="720" alt="La torre VERTEX accesa al crepuscolo, con la città illuminata intorno" loading="lazy" decoding="async"></div>
+      <div class="finale__media"><img src="media/hd/hero-end.jpg" width="1920" height="1080" alt="La torre VERTEX accesa al crepuscolo, con la città illuminata intorno" loading="lazy" decoding="async"></div>
       <div class="finale__shade" aria-hidden="true"></div>
       <div class="finale__copy">
         <p class="sec-tag mono"><span>P.64</span>Coronamento · +268,8 m</p>

@@ -14,7 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="media/hero-poster.jpg">
+  <link rel="preload" as="image" href="media/hd/hero-poster.jpg" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="media/hd/hero-mobile-poster.jpg" media="(max-aspect-ratio: 1/1)">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -24,11 +25,26 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- Loader: il sole sorge con il caricamento reale, poi diventa la maschera organica che apre l'hero -->
-  <div class="a-loader" aria-hidden="true">
-    <div class="a-loader__sun"><i></i></div>
-    <p class="a-loader__word">AUREA</p>
-    <p class="a-loader__pct"><span>0</span>%</p>
+  <!-- Loader: il sole sale lungo il suo arco con l'avanzamento reale, poi diventa la maschera organica che apre l'hero -->
+  <div class="a-loader" role="status" aria-live="polite" aria-label="Caricamento di AUREA">
+    <div class="a-loader__sky" aria-hidden="true">
+      <svg class="a-loader__arc" viewBox="0 0 400 214">
+        <path class="a-loader__arc-bg" d="M24 200 A176 176 0 0 1 376 200"/>
+        <path class="a-loader__arc-fg" d="M24 200 A176 176 0 0 1 376 200" pathLength="1"/>
+        <path class="a-loader__horizon" d="M0 200.5H400" pathLength="1"/>
+        <path class="a-loader__ripple" d="M118 207H282" pathLength="1"/>
+        <path class="a-loader__ripple" d="M150 212H250" pathLength="1"/>
+      </svg>
+      <div class="a-loader__sun"><i></i></div>
+    </div>
+    <p class="a-loader__word" aria-label="AUREA"><span>A</span><span>U</span><span>R</span><span>E</span><span>A</span></p>
+    <p class="a-loader__line">Residenze d'autore nel Mediterraneo</p>
+    <p class="a-loader__pct" aria-hidden="true"><span>0</span><small>%</small></p>
+    <div class="loader__enter">
+      <button type="button" class="loader__btn loader__btn--sound" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+      <button type="button" class="loader__btn loader__btn--silent" data-enter="silent">Entra in silenzio</button>
+      <p class="loader__hint">Consigliato con le cuffie, piano.</p>
+    </div>
   </div>
   <svg class="curtain" aria-hidden="true" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
     <path class="curtain__shape" fill-rule="evenodd" d=""/>
@@ -37,8 +53,9 @@
   <!-- Pellicola dell'hero: fissa sotto il canvas WebGL (pulviscolo dorato) e sotto i testi -->
   <div class="film" aria-hidden="true">
     <div class="film__inner">
-      <video class="film__video" muted playsinline preload="auto" poster="media/hero-poster.jpg"></video>
-      <img class="film__still" src="media/hero-end.webp" alt="" decoding="async">
+      <video class="film__video" muted playsinline preload="auto"></video>
+      <script>(function (v) { v.poster = innerWidth / innerHeight < 1 ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg'; })(document.currentScript.previousElementSibling);</script>
+      <img class="film__still" src="media/hd/hero-end.jpg" width="1920" height="1080" alt="" decoding="async">
     </div>
     <div class="film__shade"></div>
   </div>
@@ -51,7 +68,9 @@
       <span class="nav__label">Menu</span>
     </button>
     <a class="nav__word" href="#hero" aria-label="AUREA, torna all'inizio">AUREA</a>
-    <button class="nav__cta" type="button" data-cta data-magnetic><span>Visita<span class="hide-m"> privata</span></span></button>
+    <div class="nav__right">
+      <button class="nav__cta" type="button" data-cta data-magnetic><span>Visita<span class="hide-m"> privata</span></span></button>
+    </div>
   </header>
 
   <!-- Menu a tutto schermo: si apre come un cerchio che nasce dal sole -->
@@ -68,7 +87,7 @@
         <a href="#orizzonte"><em>VI</em><span>L'orizzonte</span></a>
         <a href="#visita"><em>VII</em><span>Visita privata</span></a>
       </nav>
-      <figure class="menu__pebble" aria-hidden="true"><img src="media/terrazza-880.webp" alt="" loading="lazy" decoding="async"></figure>
+      <figure class="menu__pebble" aria-hidden="true"><img src="media/terrazza.webp" width="1216" height="1520" alt="" loading="lazy" decoding="async"></figure>
       <p class="menu__foot">Residenze d'autore nel Mediterraneo<br><span>Brand immaginario · concept</span></p>
     </div>
   </div>
@@ -115,7 +134,7 @@
       <div class="sogno__pin">
         <div class="sogno__head">
           <p class="eyebrow eyebrow--ink"><span class="rule" aria-hidden="true"></span>II · Il sogno</p>
-          <figure class="sogno__pebble" aria-hidden="true"><img src="media/detail-1-880.webp" alt="" loading="lazy" decoding="async"></figure>
+          <figure class="sogno__pebble" aria-hidden="true"><img src="media/detail-1.webp" width="1792" height="2240" alt="" loading="lazy" decoding="async"></figure>
         </div>
         <p class="sogno__text">Non costruiamo sulla roccia. Aspettiamo che la roccia diventi casa, seguendo la luce, il vento e il ritmo lento del mare. Ogni residenza AUREA nasce da un'isola e non smette di appartenerle.</p>
       </div>
@@ -135,8 +154,8 @@
         </ol>
         <div class="meta__progress" aria-hidden="true"><i></i></div>
         <div class="meta__fallback">
-          <figure class="pebble pebble--a"><img src="media/key-start.webp" alt="L'isola di calcare chiaro nel mare al tramonto" loading="lazy" decoding="async"></figure>
-          <figure class="pebble pebble--b"><img src="media/key-end.webp" alt="La terrazza della residenza con la piscina a sfioro sul mare" loading="lazy" decoding="async"></figure>
+          <figure class="pebble pebble--a"><img src="media/key-start.webp" width="2688" height="1520" alt="L'isola di calcare chiaro nel mare al tramonto" loading="lazy" decoding="async"></figure>
+          <figure class="pebble pebble--b"><img src="media/key-end.webp" width="2688" height="1520" alt="La terrazza della residenza con la piscina a sfioro sul mare" loading="lazy" decoding="async"></figure>
         </div>
       </div>
     </section>
@@ -153,7 +172,7 @@
         <article class="card" data-depth="6">
           <div class="card__tilt" data-tilt>
             <div class="card__mask">
-              <img class="card__media" src="media/detail-1-880.webp" alt="Grande soggiorno curvo in travertino con vetrata sul tramonto" loading="lazy" decoding="async" width="880" height="1100">
+              <img class="card__media" src="media/detail-1.webp" alt="Grande soggiorno curvo in travertino con vetrata sul tramonto" loading="lazy" decoding="async" width="1792" height="2240">
             </div>
             <button class="hot" type="button" style="--x:72%;--y:38%" aria-label="Vetrata curva"><i></i><span>Vetrata curva a tutta altezza</span></button>
             <button class="hot" type="button" style="--x:30%;--y:74%" aria-label="Sedute scolpite"><i></i><span>Sedute scolpite come la roccia</span></button>
@@ -167,7 +186,7 @@
         <article class="card card--b" data-depth="-4">
           <div class="card__tilt" data-tilt>
             <div class="card__mask">
-              <img class="card__media" src="media/detail-2-880.webp" alt="Due piscine a sfioro sovrapposte scavate nella falesia" loading="lazy" decoding="async" width="880" height="1100">
+              <img class="card__media" src="media/detail-2.webp" alt="Due piscine a sfioro sovrapposte scavate nella falesia" loading="lazy" decoding="async" width="1792" height="2240">
             </div>
             <button class="hot" type="button" style="--x:62%;--y:36%" aria-label="Vasca superiore"><i></i><span>Vasca superiore, sospesa sul mare</span></button>
             <button class="hot" type="button" style="--x:40%;--y:78%" aria-label="Terrazza inferiore"><i></i><span>Terrazza inferiore tra gli ulivi</span></button>
@@ -181,7 +200,7 @@
         <article class="card card--c" data-depth="10">
           <div class="card__tilt" data-tilt>
             <div class="card__mask">
-              <img class="card__media" src="media/terrazza-880.webp" alt="Terrazza in travertino con piscina a sfioro e isolotto all'orizzonte" loading="lazy" decoding="async" width="880" height="1100">
+              <img class="card__media" src="media/terrazza.webp" alt="Terrazza in travertino con piscina a sfioro e isolotto all'orizzonte" loading="lazy" decoding="async" width="1216" height="1520">
             </div>
             <button class="hot" type="button" style="--x:58%;--y:66%" aria-label="Sfioro sul mare"><i></i><span>Lo sfioro coincide con l'orizzonte</span></button>
             <button class="hot" type="button" style="--x:52%;--y:32%" aria-label="Sole al tramonto"><i></i><span>Orientata sul tramonto</span></button>
@@ -208,12 +227,12 @@
           <p class="int__r">V · Interni<br><span>travertino · lino · vetro curvo</span></p>
         </div>
         <div class="int__stack">
-          <img class="int__media" src="media/interni-1.webp" alt="Piscina a sfioro davanti alla residenza scolpita" loading="lazy" decoding="async">
-          <img class="int__media" src="media/interni-2.webp" alt="Vetrata curva vista dal bordo della piscina" loading="lazy" decoding="async">
-          <img class="int__media" src="media/interni-3.webp" alt="Divani curvi dietro la vetrata del soggiorno" loading="lazy" decoding="async">
-          <img class="int__media" src="media/interni-4.webp" alt="Soggiorno con il sole basso oltre la vetrata" loading="lazy" decoding="async">
-          <img class="int__media" src="media/interni-5.webp" alt="Tende di lino e vetrata scorrevole sul mare" loading="lazy" decoding="async">
-          <img class="int__media" src="media/interni-6.webp" alt="Terrazza con piscina a sfioro e isolotto al tramonto" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-1.webp" width="864" height="1080" alt="Piscina a sfioro davanti alla residenza scolpita" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-2.webp" width="864" height="1080" alt="Vetrata curva vista dal bordo della piscina" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-3.webp" width="864" height="1080" alt="Divani curvi dietro la vetrata del soggiorno" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-4.webp" width="864" height="1080" alt="Soggiorno con il sole basso oltre la vetrata" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-5.webp" width="864" height="1080" alt="Tende di lino e vetrata scorrevole sul mare" loading="lazy" decoding="async">
+          <img class="int__media" src="media/interni-6.webp" width="864" height="1080" alt="Terrazza con piscina a sfioro e isolotto al tramonto" loading="lazy" decoding="async">
         </div>
       </div>
     </section>
@@ -221,7 +240,7 @@
     <!-- 6. L'ORIZZONTE — mare al tramonto in shader, sole guidato dal puntatore -->
     <section class="ori" id="orizzonte" data-nav="light">
       <div class="ori__pin">
-        <img class="ori__fallback" src="media/key-start.webp" alt="Il mare al tramonto con il sole sull'orizzonte" loading="lazy" decoding="async">
+        <img class="ori__fallback" src="media/key-start.webp" width="2688" height="1520" alt="Il mare al tramonto con il sole sull'orizzonte" loading="lazy" decoding="async">
         <p class="eyebrow ori__eyebrow"><span class="rule" aria-hidden="true"></span>VI · L'orizzonte</p>
         <h2 class="ori__claim"><span class="ori__a">Il giorno si spegne.</span> <span class="ori__b">La casa resta accesa.</span></h2>
         <div class="ori__hour" aria-hidden="true"><span class="ori__h1">Ora dorata</span><span class="ori__h2">Ora blu</span></div>
@@ -231,7 +250,7 @@
 
     <!-- 7. FINALE — visita privata -->
     <section class="fin" id="visita" data-nav="light">
-      <div class="fin__media" aria-hidden="true"><div class="fin__pebble"><img src="media/hero-end.webp" alt="" loading="lazy" decoding="async"></div></div>
+      <div class="fin__media" aria-hidden="true"><div class="fin__pebble"><img src="media/hd/hero-end.jpg" width="1920" height="1080" alt="" loading="lazy" decoding="async"></div></div>
       <div class="fin__copy">
         <p class="eyebrow"><span class="rule" aria-hidden="true"></span>VII · Visita privata</p>
         <h2 class="fin__title" data-split="words">Vieni a vedere il tramonto <em>da qui.</em></h2>
