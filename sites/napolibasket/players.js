@@ -4,8 +4,9 @@
 const P = (n, first, last, role, nat, slug) => ({
   n, first, last, role, nat, photo: `media/players/${slug}.webp`, action: `media/players/${slug}-2.webp`,
 });
+// page: scheda completa del giocatore (per ora solo Spissu)
 export const PLAYERS = [
-  P(0, 'Marco', 'Spissu', 'Playmaker', 'Italia', 'spissu'),
+  { ...P(0, 'Marco', 'Spissu', 'Playmaker', 'Italia', 'spissu'), page: 'spissu.html' },
   P(1, 'Zac', 'Seljaas', 'Ala', 'Stati Uniti', 'seljaas'),
   P(3, 'Jeff', 'Dowtin Jr.', 'Playmaker', 'Stati Uniti', 'dowtin'),
   P(10, 'Leonardo', 'Faggian', 'Ala', 'Italia', 'faggian'),

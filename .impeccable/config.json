@@ -16,7 +16,8 @@
         "rule": "kicker-above-heading",
         "value": "*",
         "files": [
-          "sites/napolibasket/index.html"
+          "sites/napolibasket/index.html",
+          "sites/napolibasket/spissu.html"
         ],
         "createdAt": "2026-12-02T08:05:54.985Z",
         "reason": "Committente: il mockup fornito usa etichette spaziate sopra i titoli (NAPOLI BASKET, LA SQUADRA, PROSSIMA PARTITA)"
@@ -43,7 +44,8 @@
         "rule": "low-contrast",
         "value": "*",
         "files": [
-          "sites/napolibasket/index.html"
+          "sites/napolibasket/index.html",
+          "sites/napolibasket/spissu.html"
         ],
         "createdAt": "2026-12-02T08:10:34.022Z",
         "reason": "Falso positivo: il pulsante ghost ha testo #f4f8ff su fondo rgba(4,11,28,.55) sopra una foto notturna scura; il rilevatore non vede lo sfondo composto"
@@ -52,7 +54,8 @@
         "rule": "dark-glow",
         "value": "*",
         "files": [
-          "sites/napolibasket/index.html"
+          "sites/napolibasket/index.html",
+          "sites/napolibasket/spissu.html"
         ],
         "createdAt": "2026-12-02T08:42:43.593Z",
         "reason": "Committente: richiesto esplicitamente l'effetto neon attorno alla sagoma dei giocatori e sulle card (mockup con alone ciano)"
@@ -73,7 +76,7 @@
           "sites/napolibasket/index.html"
         ],
         "createdAt": "2026-12-02T09:17:17.727Z",
-        "reason": "Falso positivo: il polygon di .pcard__fig \u00e8 la finestra geometrica della card (bordi dritti e due diagonali) che lascia uscire il giocatore; la sagoma viene dal canale alfa dei ritagli ufficiali"
+        "reason": "Falso positivo: il polygon di .pcard__fig è la finestra geometrica della card (bordi dritti e due diagonali) che lascia uscire il giocatore; la sagoma viene dal canale alfa dei ritagli ufficiali"
       }
     ]
   }

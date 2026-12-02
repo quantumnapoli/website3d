@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Marco Spissu #0 — Napoli Basket</title>
+  <meta name="description" content="Marco Spissu, playmaker mancino di Sassari, numero 0 del Napoli Basket: scheda, presentazione audio, medie, ultime partite e la sua storia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#040b1c">
+  <link rel="icon" href="media/brand/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/players/spissu.webp">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="spissu.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="spissu.js"></script>
+</head>
+<body class="pl">
+  <!-- velo d'ingresso: continua la transizione partita dalla card -->
+  <div class="veil veil--in is-hold" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="pl-bg" aria-hidden="true">
+    <img src="media/arena/arena-c.webp" alt="" decoding="async">
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav is-scrolled">
+    <a class="nav__logo" href="index.html" aria-label="Napoli Basket, torna alla home">
+      <img class="nav__mark" src="media/brand/logo.svg" alt="" width="52" height="52">
+      <span class="nav__word">Napoli<br>Basket</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="index.html">Home</a>
+      <a href="index.html#rosa" class="is-active">Squadra</a>
+      <a href="#numeri">Numeri</a>
+      <a href="#storia">Storia</a>
+    </nav>
+    <a class="btn btn--solid btn--sm magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Biglietti</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: numero gigante, sagoma al neon, nome e presentazione audio -->
+    <section class="ph" aria-labelledby="pl-name">
+      <span class="ph__num" aria-hidden="true">0</span>
+      <div class="ph__fig" aria-hidden="true">
+        <canvas class="ph__neon"></canvas>
+        <img class="ph__img" src="media/players/spissu.webp" alt="" decoding="async">
+      </div>
+
+      <div class="ph__copy">
+        <a class="ph__back" href="index.html#rosa" data-back><i aria-hidden="true">←</i> Torna alla rosa</a>
+        <p class="kicker kicker--spaced" data-in>#0 · Playmaker · Napoli Basketball</p>
+        <h1 class="ph__name" id="pl-name" aria-label="Marco Spissu">
+          <span class="ph__first" data-name="first">Marco</span>
+          <span class="ph__last" data-name="last">Spissu</span>
+        </h1>
+        <ul class="ph__chips" role="list" data-in>
+          <li><strong>185</strong><span>cm</span></li>
+          <li><strong>80</strong><span>kg</span></li>
+          <li><strong>05/02/1995</strong><span>nato il</span></li>
+          <li><strong>Sassari</strong><span>città</span></li>
+          <li><strong>ITA</strong><span>nazionalità</span></li>
+        </ul>
+
+        <div class="voice" data-in>
+          <button class="voice__btn" type="button" data-voice aria-pressed="false">
+            <span class="voice__icon" aria-hidden="true"><i></i></span>
+            <span class="voice__label" data-voice-label>Ascolta la presentazione</span>
+          </button>
+          <canvas class="voice__bars" aria-hidden="true" width="300" height="56"></canvas>
+          <audio src="media/audio/spissu-intro.mp3" preload="auto" data-audio></audio>
+        </div>
+      </div>
+
+      <p class="ph__sub" aria-live="polite" data-sub></p>
+      <div class="ph__scroll" aria-hidden="true"><i></i></div>
+    </section>
+
+    <!-- 2. MEDIE STAGIONE -->
+    <section class="avg" id="numeri" aria-labelledby="avg-title">
+      <header class="pl-head">
+        <p class="kicker kicker--spaced">LBA Serie A 2026/27 · stagione regolare, 9 partite</p>
+        <h2 class="pl-title" id="avg-title">Medie <em>stagione</em></h2>
+      </header>
+      <ul class="avg__list" role="list">
+        <li class="ring" data-ring="8.9" data-max="20"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="ring__fill" cx="60" cy="60" r="52"/></svg>
+          <strong data-val="8.9">8,9</strong><span>Punti</span></li>
+        <li class="ring" data-ring="1.3" data-max="10"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="ring__fill" cx="60" cy="60" r="52"/></svg>
+          <strong data-val="1.3">1,3</strong><span>Rimbalzi</span></li>
+        <li class="ring is-key" data-ring="5.3" data-max="10"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="ring__fill" cx="60" cy="60" r="52"/></svg>
+          <strong data-val="5.3">5,3</strong><span>Assist</span></li>
+        <li class="ring" data-ring="50" data-max="100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="ring__fill" cx="60" cy="60" r="52"/></svg>
+          <strong data-val="50" data-suffix="%">50%</strong><span>Tiro dal campo</span></li>
+        <li class="ring" data-ring="40.6" data-max="100"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="ring__fill" cx="60" cy="60" r="52"/></svg>
+          <strong data-val="40.6" data-suffix="%">40,6%</strong><span>Da tre punti</span></li>
+      </ul>
+      <p class="pl-note">Valori come pubblicati sulla scheda del sito ufficiale, che li indica come dati dimostrativi.</p>
+    </section>
+
+    <!-- 3. ULTIME PARTITE: grafico punti + tabella -->
+    <section class="games" aria-labelledby="games-title">
+      <header class="pl-head">
+        <p class="kicker kicker--spaced">Partita per partita</p>
+        <h2 class="pl-title" id="games-title">Ultime <em>partite</em></h2>
+      </header>
+      <p class="chart__legend"><span>Punti, vinta</span><span class="l-lost">Punti, persa</span><span class="l-line">Valutazione</span></p>
+      <div class="chart" data-chart>
+        <svg class="chart__svg" viewBox="0 0 900 320" preserveAspectRatio="none" aria-hidden="true">
+          <path class="chart__area" data-area d=""/>
+          <path class="chart__line" data-line d=""/>
+        </svg>
+        <ol class="chart__bars" role="list" data-bars aria-label="Punti segnati, dalla prima all'ultima partita"></ol>
+      </div>
+      <div class="games__table">
+        <table class="btab gtab">
+          <caption class="sr-only">Statistiche di Marco Spissu nelle partite di LBA Serie A 2026/27</caption>
+          <thead><tr><th scope="col">Data</th><th scope="col">Avversario</th><th scope="col">Esito</th><th scope="col">Min</th><th scope="col">Pt</th><th scope="col">Rim</th><th scope="col">Ast</th><th scope="col">Val</th></tr></thead>
+          <tbody data-games></tbody>
+          <tfoot><tr><th scope="row" colspan="3">Totale (9 partite)</th><td>197</td><td>80</td><td>12</td><td>48</td><td>92</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. LA STORIA -->
+    <section class="story" id="storia" aria-labelledby="story-title">
+      <span class="story__num" aria-hidden="true">0</span>
+      <header class="pl-head">
+        <p class="kicker kicker--spaced">La storia</p>
+        <h2 class="pl-title" id="story-title">Cuore <em>azzurro</em></h2>
+      </header>
+      <p class="story__lead" data-words>Playmaker mancino di Sassari, cuore azzurro: Marco Spissu è partito dalle serie minori ed è arrivato a sfidare le stelle NBA con la maglia della Nazionale.</p>
+      <ol class="story__steps" role="list">
+        <li><span>1995 · Sassari</span>Cresce nelle giovanili della Dinamo ed esordisce in Serie A con la squadra della sua città.</li>
+        <li><span>In prestito</span>Per fare esperienza gira l'Italia, da Bari a Bologna, dove aiuta la Virtus a tornare in Serie A.</li>
+        <li><span>Di nuovo a casa</span>Torna alla Dinamo e ne diventa il playmaker, fino alla finale scudetto persa in gara 7.</li>
+        <li><span>All'estero</span>Dopo dieci anni lascia la Sardegna: Kazan in Russia, Venezia, poi Saragozza, dove è candidato MVP della Liga ACB.</li>
+        <li><span>Azzurro</span>Con la Nazionale di Pozzecco è tra i trascinatori dell'Europeo 2022, quello della vittoria contro la Serbia.</li>
+        <li><span>2026 · Napoli</span>Sceglie Napoli con un contratto di due anni. Fuori dal campo: musica e pesca.</li>
+      </ol>
+    </section>
+
+    <!-- 5. CHIUSURA -->
+    <section class="pl-end" aria-label="Altre azioni">
+      <h2 class="pl-title">Indossa il suo <em>numero</em></h2>
+      <p>La maglia ufficiale di Marco Spissu, nelle taglie uomo, donna e bambino.</p>
+      <div class="pl-end__ctas">
+        <a class="btn btn--solid magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Vai allo shop <i aria-hidden="true">↗</i></a>
+        <a class="btn btn--ghost magnetic" href="index.html#rosa" data-back>Torna alla rosa <i aria-hidden="true">←</i></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Napoli Basket. Scheda, statistiche e storia dalla
+    <a href="https://www.napolibasketball.com/spissu" target="_blank" rel="noopener">pagina ufficiale del giocatore</a>
+    (storia tradotta in italiano); la voce della presentazione è generata.
+  </footer>
+</body>
+</html>

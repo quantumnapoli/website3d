@@ -117,7 +117,7 @@
         </div>
         <div class="fixture__when">
           <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><time datetime="2026-12-13T18:15">Dom 13 Dic, 18:15</time></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>PalaBarbuto, Napoli</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Alcott Arena, Napoli</span>
           <span class="countdown" data-countdown="2026-12-13T18:15:00+01:00">—</span>
         </div>
         <a class="btn btn--solid magnetic fixture__cta" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Acquista i biglietti <i aria-hidden="true">→</i></a>
@@ -191,33 +191,56 @@
       </div>
     </section>
 
-    <!-- 6. LA CASA — racconto orizzontale della serata al palazzetto -->
-    <section class="home" id="casa" aria-label="PalaBarbuto, la nostra casa">
+    <!-- 6. CLASSIFICA — blocco con il Napoli in rilievo, classifica completa a schermo intero -->
+    <section class="table" id="classifica" aria-labelledby="table-title">
+      <div class="table__copy">
+        <p class="kicker kicker--spaced" data-standings-round>LBA Serie A</p>
+        <h2 class="table__title" id="table-title" data-chars>La <em>classifica</em></h2>
+        <p class="table__lead" data-standings-lead></p>
+        <button class="btn btn--solid magnetic" type="button" data-open-standings>Classifica completa <i aria-hidden="true">→</i></button>
+      </div>
+      <ol class="top5" data-top5 aria-label="Prime cinque della classifica LBA Serie A"></ol>
+    </section>
+
+    <!-- 7. LA CASA — Alcott Arena, racconto orizzontale (dati dalla pagina ufficiale dell'arena) -->
+    <section class="home" id="casa" aria-label="Alcott Arena, la nostra casa">
       <div class="home__pin">
-        <p class="home__ghost" aria-hidden="true">PalaBarbuto</p>
+        <p class="home__ghost" aria-hidden="true">Alcott Arena</p>
         <div class="home__track" data-track>
           <article class="home__panel">
-            <p class="kicker kicker--spaced">PalaBarbuto · Napoli</p>
-            <h2 class="home__big">Qui si gioca<br><em>in sei</em></h2>
-            <p class="home__text">Cinque in campo, il sesto sugli spalti. La serata comincia prima della palla a due.</p>
+            <p class="kicker kicker--spaced">Alcott Arena · Fuorigrotta</p>
+            <h2 class="home__big">La nostra<br><em>casa</em></h2>
+            <p class="home__text">In Viale Giochi del Mediterraneo, nel cuore della zona sportiva di Fuorigrotta, a pochi passi dallo stadio Maradona: la fortezza azzurra di un'intera comunità.</p>
+          </article>
+          <article class="home__panel home__panel--photo">
+            <figure class="home__photo" data-photo><picture>
+              <source media="(max-width: 760px)" srcset="media/arena/arena-a-s.webp">
+              <img src="media/arena/arena-a.webp" alt="L'Alcott Arena piena durante una partita del Napoli Basket" loading="lazy" decoding="async" width="1600" height="1067">
+            </picture></figure>
+            <ul class="home__facts" role="list">
+              <li><strong data-count="3890" data-format="it">3.890</strong><span>spettatori</span></li>
+              <li><strong>28 × 15 m</strong><span>campo di gioco</span></li>
+              <li><strong>2003</strong><span>inaugurazione</span></li>
+            </ul>
+          </article>
+          <article class="home__panel home__panel--photo">
+            <figure class="home__photo" data-photo><picture>
+              <source media="(max-width: 760px)" srcset="media/arena/arena-b-s.webp">
+              <img src="media/arena/arena-b.webp" alt="Gli spalti dell'Alcott Arena a ridosso del parquet" loading="lazy" decoding="async" width="1600" height="1067">
+            </picture></figure>
+            <div>
+              <span class="home__step" aria-hidden="true">Il sesto uomo</span>
+              <h3 class="home__big">Qui si gioca<br><em>in sei</em></h3>
+              <p class="home__text">Gli spalti a ridosso del campo trasformano il pubblico nel vero sesto uomo, in Serie A e in EuroCup.</p>
+            </div>
           </article>
           <article class="home__panel">
-            <span class="home__step" aria-hidden="true">01</span>
-            <h3 class="home__big">Arriva<br><em>presto</em></h3>
-            <p class="home__text">Il riscaldamento, le luci che si abbassano, la presentazione della squadra.</p>
-          </article>
-          <article class="home__panel">
-            <span class="home__step" aria-hidden="true">02</span>
-            <h3 class="home__big">Canta con<br><em>la curva</em></h3>
-            <p class="home__text">Quaranta minuti di voce, dal primo possesso all'ultima sirena.</p>
-          </article>
-          <article class="home__panel">
-            <span class="home__step" aria-hidden="true">03</span>
-            <h3 class="home__big">Vivi l'ultimo<br><em>quarto</em></h3>
-            <p class="home__text">È lì che si decide. È lì che serve tutto il palazzetto.</p>
+            <span class="home__step" aria-hidden="true">Dal 2003</span>
+            <h3 class="home__big">Da PalaBarbuto<br>ad <em>Alcott Arena</em></h3>
+            <p class="home__text">Inaugurata nel 2003 e intitolata a Lello Barbuto, storica firma del giornalismo sportivo napoletano, è diventata Fruit Village Arena e, da ottobre 2025, Alcott Arena.</p>
             <div class="home__ctas">
               <a class="btn btn--solid magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Acquista i biglietti <i aria-hidden="true">→</i></a>
-              <a class="btn btn--ghost magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Abbonamenti <i aria-hidden="true">→</i></a>
+              <a class="btn btn--ghost magnetic" href="https://www.napolibasketball.com/societa/arena" target="_blank" rel="noopener">L'arena sul sito ufficiale <i aria-hidden="true">↗</i></a>
             </div>
           </article>
         </div>
@@ -230,7 +253,7 @@
       <ul class="season__row" role="list">
         <li class="season__label"><span class="kicker kicker--spaced">Stagione 2026/27</span></li>
         <li><a href="https://www.napolibasketball.com/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v7a7 7 0 0 1-14 0zM9 7H4c0 5 3 7 5 7M23 7h5c0 5-3 7-5 7M16 18v5M10 28h12l-2-5h-8z"/></svg><span><strong>LBA</strong>Serie A</span></a></li>
-        <li><a href="https://www.napolibasketball.com/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V19M11 27V14M17 27V17M23 27V9M29 27V5M3 27h28"/></svg><span><strong>Classifica</strong>aggiornata</span></a></li>
+        <li><a href="#classifica" data-open-standings><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V19M11 27V14M17 27V17M23 27V9M29 27V5M3 27h28"/></svg><span><strong>Classifica</strong>aggiornata</span></a></li>
         <li><a href="https://www.napolibasketball.com/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="22" rx="2"/><path d="M4 12h24M10 3v6M22 3v6"/></svg><span><strong>Calendario</strong>partite</span></a></li>
         <li><a href="https://www.napolibasketball.com/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="m13 11 8 5-8 5z"/></svg><span><strong>Highlights</strong>&amp; best of</span></a></li>
       </ul>
@@ -251,6 +274,28 @@
       <p class="squad__foot"><a class="btn btn--ghost" href="https://www.napolibasketball.com/en/roster-maschile" target="_blank" rel="noopener">Schede sul sito ufficiale <i aria-hidden="true">↗</i></a></p>
     </div>
   </dialog>
+
+  <!-- Modal: classifica completa -->
+  <dialog class="board" data-board aria-labelledby="board-title">
+    <div class="board__scroll" data-lenis-prevent>
+      <header class="board__head">
+        <div>
+          <p class="kicker kicker--spaced" data-board-note>Classifica</p>
+          <h2 class="board__title" id="board-title">La <em>classifica</em></h2>
+        </div>
+        <button class="round" type="button" data-close-board aria-label="Chiudi la classifica">✕</button>
+      </header>
+      <div class="board__tabs" role="tablist" aria-label="Competizione">
+        <button type="button" role="tab" aria-selected="true" data-tab="lba">LBA Serie A</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="euro">EuroCup · Gruppo C</button>
+      </div>
+      <div class="board__table" data-board-table></div>
+      <p class="board__foot" data-board-foot></p>
+    </div>
+  </dialog>
+
+  <!-- Velo di transizione verso la scheda giocatore -->
+  <div class="veil" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <footer class="concept-note">
     Concept dimostrativo indipendente, non affiliato né approvato da Napoli Basket. Marchi e nomi appartengono ai rispettivi titolari.

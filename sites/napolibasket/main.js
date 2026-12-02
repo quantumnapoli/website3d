@@ -10,6 +10,7 @@ import {
   createStage, boot, customCursor, noWebGLFallback,
 } from './_shared/engine/core.js';
 import { PLAYERS } from './players.js';
+import { LBA, EURO } from './standings.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,6 +18,7 @@ const finePointer = window.matchMedia('(pointer: fine)').matches;
 const CYAN = '#2bbcf0';
 // quote (px) dei piani di ogni card: fondo → numero → giocatore → velatura → nome
 const DEPTH = { frame: 0, border: 4, water: 10, num: 24, logo: 34, fig: 0, figOut: 56, shade: 62, info: 78, dim: 96 };
+const US = 'NAP'; // sigla del Napoli nelle classifiche
 const clip = (top, bottom) => `inset(${top}% 0% ${bottom}% 0%)`;
 
 
@@ -40,6 +42,8 @@ const chars = prepChars();
 const deck = buildDeck();
 buildSquad();
 buildStats();
+buildStandings();
+pageLinks();
 const heroReady = prepHero();
 
 const webgl = webglAvailable();
@@ -487,6 +491,7 @@ function makeCard(p, i, parent) {
         <span class="pcard__last">${p.last}</span>
         <span class="pcard__role">${p.role} · ${p.nat}</span>
       </div>
+      ${p.page ? `<a class="pcard__more" href="${p.page}" data-page-link aria-label="Scheda completa di ${p.first} ${p.last}">Scheda <i aria-hidden="true">→</i></a>` : ''}
       <div class="pcard__dim"></div>
     </div>`;
   parent.appendChild(el);
@@ -511,6 +516,8 @@ function makeCard(p, i, parent) {
   gsap.set(c.fig, { z: DEPTH.fig, xPercent: -50 });
   gsap.set(c.shade, { z: DEPTH.shade }); gsap.set(c.el.querySelector('.pcard__info'), { z: DEPTH.info });
   gsap.set(c.dim, { z: DEPTH.dim });
+  const more = q('.pcard__more');
+  if (more) gsap.set(more, { z: DEPTH.info + 6 });
   c.tiltX = gsap.quickTo(c.body, 'rotationX', { duration: 0.7, ease: 'power3' });
   c.tiltY = gsap.quickTo(c.body, 'rotationY', { duration: 0.7, ease: 'power3' });
   return c;
@@ -703,6 +710,7 @@ function buildDeck() {
       const P = pose(wrapD(c.i));
       c.el.style.zIndex = P.z;
       c.el.style.pointerEvents = P.o > 0 ? 'auto' : 'none';
+      c.el.classList.toggle('is-active', c.i === cur);
       gsap.to(c.el, { x: P.x, scale: P.scale, rotationY: P.rotationY, autoAlpha: entered ? P.o : 0, duration, ease: 'power3.inOut', overwrite: 'auto' });
       if (entered && c.i !== cur) setSide(c, duration === 0, P.dim);
     });
@@ -766,6 +774,7 @@ function buildDeck() {
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); return; }
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+      if (e.target.closest && e.target.closest('a')) return;
       const hit = e.target.closest && e.target.closest('.pcard');
       const c = hit && cards.find((k) => k.el === hit);
       if (!c) return;
@@ -812,7 +821,7 @@ function buildSquad() {
     // passaggio del mouse = cambio foto con scanner; tocco = cambio foto
     cards.forEach((c) => {
       c.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') swapPhoto(c); });
-      c.el.addEventListener('click', () => { if (!finePointer) swapPhoto(c); });
+      c.el.addEventListener('click', (e) => { if (!finePointer && !e.target.closest('a')) swapPhoto(c); });
     });
     pointerTilt(grid, (e) => {
       const hit = e && e.target.closest && e.target.closest('.pcard');
@@ -937,11 +946,152 @@ function buildHome() {
   });
   gsap.to('.home__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#casa', start: 'top top', end: 'bottom bottom', scrub: true } });
   if (reducedMotion) return;
+  homePhotos(move);
   $$('.home__panel').forEach((panel) => {
-    const parts = $$('.home__step, .kicker, .home__big, .home__text, .home__ctas', panel);
+    const parts = $$('.home__step, .kicker, .home__big, .home__text, .home__ctas, .home__facts li', panel);
     gsap.from(parts, {
       x: 140, skewX: -10, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'power3.out',
       scrollTrigger: { trigger: panel, containerAnimation: move, start: 'left 85%', toggleActions: 'play none none none' },
+    });
+  });
+}
+
+// ------------------------------------------------------------------
+// Classifica: blocco top 5 con il Napoli in rilievo + classifica completa a schermo intero
+// ------------------------------------------------------------------
+function badge(sigla) {
+  return sigla === US ? '<span class="trow__badge"><img src="media/brand/logo.svg" alt="" width="40" height="40"></span>'
+    : `<span class="trow__badge" aria-hidden="true">${sigla}</span>`;
+}
+function formDots(f) {
+  const label = [...f].map((x) => (x === 'V' ? 'vinta' : 'persa')).join(', ');
+  return `<span class="form" role="img" aria-label="Ultime cinque: ${label}">${[...f].map((x) => `<i class="${x === 'V' ? 'v' : 'p'}">${x}</i>`).join('')}</span>`;
+}
+function buildStandings() {
+  const top = $('[data-top5]');
+  const us = LBA.rows.find((r) => r[1] === US);
+  const euroUs = EURO.rows.find((r) => r[1] === US);
+  $('[data-standings-round]').textContent = `LBA Serie A · ${LBA.note.split('· ')[1] || ''}`;
+  $('[data-standings-lead]').textContent = `Napoli ${us[0]}° con ${us[3]} punti: ${us[5]} vinte e ${us[6]} persa, ${us[9]} di differenza canestri. In EuroCup è ${euroUs[0]}° nel Gruppo C.`;
+  top.innerHTML = LBA.rows.slice(0, 5).map((r) => `
+    <li class="trow${r[1] === US ? ' is-us' : ''}">
+      <span class="trow__pos">${r[0]}</span>${badge(r[1])}
+      <span class="trow__name">${r[2]}${r[1] === US ? '<span class="trow__tag">Siamo noi</span>' : ''}</span>
+      <span class="trow__num" data-n="${r[3]}">${r[3]}<small>punti</small></span>
+      <span class="trow__num">${r[5]}–${r[6]}<small>V–P</small></span>
+      <span class="trow__num">${r[9]}<small>diff.</small></span>
+      ${formDots(r[12])}
+    </li>`).join('');
+
+  if (!reducedMotion) {
+    gsap.from('.table__copy > *', { y: 40, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '#classifica', start: 'top 70%' } });
+    const rows = $$('.trow', top);
+    const usRow = $('.trow.is-us', top);
+    const tl = gsap.timeline({ scrollTrigger: { trigger: top, start: 'top 75%' } });
+    tl.from(rows, { x: 120, rotationY: -35, autoAlpha: 0, duration: 0.8, stagger: 0.08, ease: 'power3.out' })
+      .to(usRow, { scale: 1.05, z: 40, duration: 0.9, ease: 'elastic.out(1, .6)' }, '-=0.3')
+      .fromTo(usRow, { boxShadow: '0 0 0 0 rgba(43,188,240,.7), 0 24px 60px -20px rgba(0,0,0,.7)' },
+        { boxShadow: '0 0 0 18px rgba(43,188,240,0), 0 30px 70px -20px rgba(0,0,0,.8)', duration: 1.2, ease: 'power2.out' }, '<');
+    $$('[data-n]', top).forEach((el) => {
+      const o = { v: 0 }, n = +el.dataset.n, small = el.querySelector('small').outerHTML;
+      tl.to(o, { v: n, duration: 1, ease: 'power2.out', onUpdate: () => { el.innerHTML = Math.round(o.v) + small; } }, 0.3);
+    });
+  }
+
+  // ---- modal ----
+  const dlg = $('[data-board]');
+  const box = $('[data-board-table]', dlg);
+  const tabs = $$('[data-tab]', dlg);
+  const lbaHead = ['#', 'Squadra', 'Pt', 'G', 'V', 'P', 'Fatti', 'Subiti', 'Diff.', 'Media F', 'Media S', 'Forma'];
+  const euroHead = ['#', 'Squadra', 'G', 'V', 'P', '% V', 'Forma'];
+  function render(key) {
+    const lba = key === 'lba';
+    const data = lba ? LBA : EURO;
+    $('[data-board-note]', dlg).textContent = data.note;
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === key)));
+    const head = lba ? lbaHead : euroHead;
+    const n = data.rows.length;
+    const body = data.rows.map((r) => {
+      const zone = lba ? (r[0] <= 8 ? 'zone-po' : r[0] === n ? 'zone-rel' : '') : '';
+      const team = `<span class="team-cell">${badge(r[1])}${r[2]}</span>`;
+      const cells = lba
+        ? [r[0], team, r[3], r[4], r[5], r[6], r[7], r[8], r[9], r[10], r[11], formDots(r[12])]
+        : [r[0], team, r[3], r[4], r[5], r[6], formDots(r[7])];
+      return `<tr class="${zone}${r[1] === US ? ' is-us' : ''}">${cells.map((c, i) => `<td${lba && i === 2 ? ' class="pts"' : ''}>${c}</td>`).join('')}</tr>`;
+    }).join('');
+    box.innerHTML = `<table class="btab"><caption class="sr-only">${data.title}</caption><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+    const legend = lba ? `<span class="board__legend">${data.legend.map(([k, l]) => `<span class="${k}">${l}</span>`).join('')}</span>` : '';
+    $('[data-board-foot]', dlg).innerHTML = `${legend}${lba ? data.foot + ' ' : ''}Fonte: <a href="https://www.napolibasketball.com/classifica" target="_blank" rel="noopener">classifica sul sito ufficiale ↗</a>`;
+    if (!reducedMotion) gsap.from($$('tbody tr', box), { x: 60, autoAlpha: 0, duration: 0.6, stagger: 0.035, ease: 'power3.out', clearProps: 'transform' });
+  }
+  function open(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    deck.pause();
+    if (lenis) lenis.stop();
+    document.documentElement.classList.add('squad-open');
+    dlg.showModal();
+    $('.board__scroll', dlg).scrollTop = 0;
+    render('lba');
+    if (!reducedMotion) {
+      gsap.fromTo(dlg, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 });
+      gsap.fromTo('.board__head > *, .board__tabs', { y: -24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, ease: 'power3.out' });
+    }
+    $('[data-close-board]', dlg).focus({ preventScroll: true });
+  }
+  function close() {
+    if (!dlg.open) return;
+    const done = () => { dlg.close(); document.documentElement.classList.remove('squad-open'); if (lenis) lenis.start(); deck.resume(); };
+    if (reducedMotion) done(); else gsap.to(dlg, { autoAlpha: 0, duration: 0.3, onComplete: done });
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => render(t.dataset.tab)));
+  dlg.querySelector('[role="tablist"]').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const i = tabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
+    const nx = tabs[(i + 1) % tabs.length];
+    nx.focus(); render(nx.dataset.tab);
+  });
+  // in cattura: precede lo scroll ad ancora di Lenis sul link "Classifica" della barra stagione
+  $$('[data-open-standings]').forEach((b) => b.addEventListener('click', open, true));
+  $('[data-close-board]', dlg).addEventListener('click', close);
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+}
+
+// ------------------------------------------------------------------
+// Link alla scheda giocatore: il velo a strisce copre la pagina, poi si naviga
+// ------------------------------------------------------------------
+function pageLinks() {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('[data-page-link]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    if (reducedMotion) { location.href = a.href; return; }
+    gsap.to('.veil i', { scaleY: 1, duration: 0.55, stagger: 0.08, ease: 'power4.inOut', onComplete: () => { location.href = a.href; } });
+  });
+  // ritorno con il tasto "indietro": il velo non deve restare chiuso (bfcache)
+  window.addEventListener('pageshow', () => gsap.set('.veil i', { scaleY: 0 }));
+}
+
+// ------------------------------------------------------------------
+// Alcott Arena: foto che si aprono e scorrono in parallasse dentro la traccia orizzontale
+// ------------------------------------------------------------------
+function homePhotos(move) {
+  $$('[data-photo]').forEach((fig) => {
+    const img = fig.querySelector('img');
+    gsap.fromTo(fig, { clipPath: 'inset(12% 40% 12% 0% round 18px)' }, {
+      clipPath: 'inset(0% 0% 0% 0% round 18px)', ease: 'power2.out',
+      scrollTrigger: { trigger: fig, containerAnimation: move, start: 'left 95%', end: 'left 35%', scrub: true },
+    });
+    gsap.fromTo(img, { xPercent: -13 }, {
+      xPercent: 0, ease: 'none',
+      scrollTrigger: { trigger: fig, containerAnimation: move, start: 'left right', end: 'right left', scrub: true },
+    });
+  });
+  $$('[data-count]').forEach((el) => {
+    const n = +el.dataset.count, o = { v: 0 };
+    const fmt = { format: (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') };
+    gsap.to(o, {
+      v: n, duration: 1.6, ease: 'power2.out', onUpdate: () => { el.textContent = fmt.format(Math.round(o.v)); },
+      scrollTrigger: { trigger: el, containerAnimation: move, start: 'left 85%' },
     });
   });
 }

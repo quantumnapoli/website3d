@@ -17,7 +17,7 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
 - **Settore**: `sport`
 - **Sito ufficiale**: https://www.napolibasketball.com/
 - **Materiali ufficiali** (scaricati da napolibasketball.com il 2/12/2026): logo SVG in `media/brand/logo.svg`, 13 foto scontornate dei giocatori in due pose in `media/players/` (originali in `raw/napolibasket/official/`).
-- **Informazioni verificate**: rosa 2026/27, numeri, ruoli e nazionalità dalla pagina ufficiale "Men's Roster"; capitano e palazzetto (PalaBarbuto) da Wikipedia; LBA Serie A.
+- **Informazioni verificate**: rosa 2026/27, numeri, ruoli e nazionalità dalla pagina ufficiale "Men's Roster"; capitano da Wikipedia; Alcott Arena (capienza 3.890, campo 28 × 15 m, inaugurata nel 2003, ex PalaBarbuto) e 3 foto dalla pagina ufficiale "Arena"; classifiche LBA ed EuroCup dalla pagina ufficiale "Classifica" (`standings.js`, lette il 2/12/2026); scheda, statistiche e storia di Marco Spissu dalla sua pagina ufficiale (la storia è tradotta in italiano; le medie il sito le indica come "dati dimostrativi").
 - **Segnaposto dichiarati**: avversario, data e ora della prossima partita.
 
 ## Concept (v2, fedele al mockup del committente)
@@ -38,9 +38,20 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
   il giocatore esce dalla cornice in alto e ai lati e viene avanti; la card si inclina col mouse (da touch oscilla piano).
 - **Modal "Vedi tutta la rosa"**: tutte le 13 card, ognuna si costruisce quando entra in vista; hover/tocco = cambio foto.
 - **La rosa in numeri**: contatori e campo disegnato allo scroll con i giocatori per ruolo, filtrabili (dati da `players.js`).
-- **La casa (PalaBarbuto)**: racconto orizzontale della serata guidato dallo scroll, con CTA biglietti e abbonamenti.
+- **Classifica**: blocco con le prime 5 di LBA e il Napoli in rilievo (riga che si solleva in 3D, contatori, forma ultime 5);
+  "Classifica completa" apre un modal a schermo intero con le schede LBA Serie A ed EuroCup Gruppo C, zone playoff/retrocessione.
+- **Alcott Arena**: racconto orizzontale guidato dallo scroll, con le foto ufficiali che si aprono e scorrono in parallasse e i numeri dell'arena.
+- **Scheda giocatore (`spissu.html`)**: dalla card di Spissu ("Scheda →", anche nel modal della rosa) si passa con un velo a strisce.
+  Sagoma al neon davanti al numero 0 gigante, campo di particelle Three.js, presentazione audio da speaker con barre di frequenza
+  e sottotitoli parola per parola (sul nome il titolo salta e le particelle esplodono a tempo), medie ad anello, grafico partita per
+  partita (punti + valutazione), tabella, la storia che si accende parola per parola.
 - **Palette e font**: navy #040b1c, ciano #2bbcf0, bianco; Barlow Condensed 900 italic + Barlow.
 - **Call to action**: sì — "Biglietti" in nav, "Acquista i biglietti" in hero e partita, tutte verso il sito ufficiale.
+
+## Audio
+
+`media/audio/spissu-intro.mp3`: presentazione da speaker, ElevenLabs (voce "Alberto Arte", eleven_v4), 2 prove, usata la prima.
+I tempi delle parole per i sottotitoli sono in `spissu.js` (`SCRIPT`).
 
 ## Media (Higgsfield, gpt_image_2_6_flare, 5 immagini, ~11 crediti, nessun video su richiesta)
 
