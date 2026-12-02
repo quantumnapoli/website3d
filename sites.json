@@ -240,7 +240,10 @@
         "bg": "#040b1c",
         "fg": "#f4f8ff",
         "accent": "#22d3f5"
-      }
+      },
+      "netlify": "napolibasket-3d-concept",
+      "siteId": "f79fc26d-cd43-4acf-838d-c6d5e1691c4c",
+      "url": "https://napolibasket-3d-concept.netlify.app"
     }
   ]
 }
