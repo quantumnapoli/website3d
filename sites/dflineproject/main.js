@@ -737,8 +737,7 @@ function interludes() {
     const origin = () => {
       word.style.transformOrigin = `${letter.offsetLeft + letter.offsetWidth / 2}px ${word.offsetHeight * 0.5}px`;
     };
-    // la contro-forma della O condensata è stretta (~20% della lettera): la scala la porta oltre la diagonale dello schermo
-    const zoom = () => (2.2 * Math.hypot(window.innerWidth, window.innerHeight)) / Math.max(16, letter.offsetWidth * 0.2);
+    const zoom = 9;
     origin();
     ScrollTrigger.addEventListener('refreshInit', origin);
     gsap.timeline({ scrollTrigger: { trigger: o, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
@@ -752,26 +751,37 @@ function interludes() {
       .fromTo([sa, sb, $('.inter__kicker', o)], { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 0.56)
       // la fessura smette di ritagliare: la O ingrandita deve poter uscire dallo schermo
       .fromTo($('.inter__slit', o), { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(-400% -400% -400% -400%)', duration: 0.01, immediateRender: false }, 0.57)
-      .fromTo(word, { scale: 1 }, { scale: zoom, ease: 'power3.in', duration: 0.32 }, 0.58)
-      .fromTo(word, { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, 0.84);
+      // zoom contenuto e dissolvenza insieme: la O si avvicina e svanisce (niente bordi giganti a metà corsa)
+      .fromTo(word, { scale: 1 }, { scale: zoom, ease: 'power2.in', duration: 0.3 }, 0.58)
+      .fromTo(word, { opacity: 1 }, { opacity: 0, ease: 'power1.in', duration: 0.22, immediateRender: false }, 0.64);
   }
 
-  // 2 · lo scambio: AUTO esce a sinistra, la linea ruota e taglia, MOTO entra da destra
+  // 2 · lo scambio: una lama di luce inclinata (come l'apertura del video moto) attraversa lo schermo
+  //     e dove passa AUTO in outline diventa MOTO piena; poi esce di scena
   const sw = $('.inter--swap');
   if (sw) {
-    const out = $('.inter__row--out', sw), inn = $('.inter__row--in', sw), cut = $('.inter__cut', sw), kick = $('.inter__kicker--swap', sw);
-    gsap.set([out, inn], { xPercent: -50, yPercent: -50 });
-    gsap.timeline({ scrollTrigger: { trigger: sw, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
-      .fromTo($('.inter__bar i', sw), { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 0.7 }, 0.1)
-      .fromTo(out, { scale: 0.86, opacity: 0, x: 0 }, { scale: 1, opacity: 1, duration: 0.12 }, 0)
-      .fromTo(out, { x: 0, opacity: 1 }, { x: () => -window.innerWidth * 0.9, opacity: 0, ease: 'power2.in', duration: 0.38, immediateRender: false }, 0.18)
-      .fromTo(cut, { scaleX: 0 }, { scaleX: 1, ease: 'power2.out', duration: 0.16 }, 0.26)
-      .fromTo(cut, { rotation: 0 }, { rotation: -14, ease: 'power2.inOut', duration: 0.3 }, 0.42)
-      .fromTo(inn, { x: () => window.innerWidth * 0.9, scale: 1, opacity: 1 }, { x: 0, ease: 'power3.out', duration: 0.36 }, 0.4)
-      .fromTo(kick, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.66)
-      .fromTo(cut, { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, 0.8)
-      .fromTo(inn, { scale: 1, opacity: 1 }, { scale: 1.12, opacity: 0, ease: 'power2.in', duration: 0.2, immediateRender: false }, 0.8)
-      .fromTo(kick, { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 0.86);
+    const layOut = $('.inter__layer--out', sw), layIn = $('.inter__layer--in', sw), cut = $('.inter__cut', sw);
+    const out = $('.inter__row--out', sw), inn = $('.inter__row--in', sw), kick = $('.inter__kicker--swap', sw), bar = $('.inter__bar i', sw);
+    const draw = (p) => {
+      const W = window.innerWidth, H = window.innerHeight;
+      const lean = H * 0.32; // inclinazione: in alto la lama è più avanti che in basso
+      const q = smooth(0.2, 0.74, p);
+      const s = lerp(-lean, W + lean, q); // posizione della lama a metà altezza
+      const top = s + lean / 2, bot = s - lean / 2;
+      layIn.style.clipPath = `polygon(0px 0px, ${top.toFixed(1)}px 0px, ${bot.toFixed(1)}px ${H}px, 0px ${H}px)`;
+      layOut.style.clipPath = `polygon(${top.toFixed(1)}px 0px, ${W}px 0px, ${W}px ${H}px, ${bot.toFixed(1)}px ${H}px)`;
+      cut.style.transform = `translate3d(${s.toFixed(1)}px, 0, 0) rotate(${(Math.atan2(lean, H) * 180 / Math.PI).toFixed(2)}deg)`;
+      cut.style.opacity = (smooth(0.16, 0.22, p) * (1 - smooth(0.72, 0.78, p))).toFixed(3);
+      out.style.opacity = smooth(0, 0.12, p).toFixed(3);
+      out.style.transform = `translate(-50%, -50%) scale(${lerp(0.88, 1, smooth(0, 0.14, p)).toFixed(3)})`;
+      const fin = smooth(0.84, 1, p);
+      inn.style.opacity = (1 - fin).toFixed(3);
+      inn.style.transform = `translate(-50%, -50%) scale(${(1 + fin * 0.12).toFixed(3)})`;
+      kick.style.opacity = (smooth(0.7, 0.78, p) * (1 - smooth(0.86, 0.94, p))).toFixed(3);
+      bar.style.transform = `scaleX(${q.toFixed(3)})`;
+    };
+    draw(0);
+    ScrollTrigger.create({ trigger: sw, start: 'top top', end: 'bottom bottom', onUpdate: (st) => draw(st.progress), onRefresh: (st) => draw(st.progress) });
   }
 
   // 3 · il tunnel: le foto arrivano dal fondo e passano oltre la camera, in spirale

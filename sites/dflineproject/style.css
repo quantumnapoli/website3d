@@ -428,7 +428,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 .inter--o .inter__kicker { margin-bottom: clamp(18px, 3vh, 36px); }
 .inter__word {
   display: flex; justify-content: center; white-space: nowrap;
-  font: 800 clamp(120px, 30vw, 540px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
+  font: 800 clamp(96px, min(30vw, 58vh), 540px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
   color: transparent; -webkit-text-stroke: 1.5px rgba(242, 244, 248, .7);
 }
 .inter__word span { display: inline-block; will-change: transform; }
@@ -437,14 +437,17 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
 /* 2 · lo scambio */
 .inter__row {
   position: absolute; left: 50%; top: 50%; white-space: nowrap; will-change: transform;
-  font: 800 clamp(120px, 28vw, 500px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
+  font: 800 clamp(96px, min(28vw, 56vh), 500px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
 }
-.inter__row--out { color: transparent; -webkit-text-stroke: 1.5px rgba(242, 244, 248, .6); }
-.inter__row--in { color: var(--fg); transform: translate(-50%, -50%) translateX(90vw); }
+.inter__layer { position: absolute; inset: 0; }
+.inter__layer--in { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+.inter__row--out { color: transparent; -webkit-text-stroke: 1.5px rgba(242, 244, 248, .6); transform: translate(-50%, -50%); }
+.inter__row--in { color: var(--fg); transform: translate(-50%, -50%); }
+/* la lama: verticale, alta più dello schermo, inclinata in JS; brillante al centro e sfumata alle estremità */
 .inter__cut {
-  position: absolute; left: 50%; top: 50%; width: 180vmax; height: 2px; margin-left: -90vmax;
-  background: linear-gradient(90deg, transparent, var(--arc) 30%, #fff 50%, var(--arc) 70%, transparent);
-  box-shadow: 0 0 22px 2px rgba(127, 178, 255, .5); transform: scaleX(0);
+  position: absolute; left: 0; top: -20%; width: 2px; height: 140%; margin-left: -1px; opacity: 0;
+  background: linear-gradient(180deg, transparent, var(--arc) 22%, #fff 50%, var(--arc) 78%, transparent);
+  box-shadow: 0 0 18px 2px rgba(127, 178, 255, .55), 0 0 60px 8px rgba(127, 178, 255, .18);
 }
 .inter__count { position: absolute; top: clamp(96px, 16vh, 150px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; font: 600 15px/1 var(--f-head); letter-spacing: .2em; color: var(--steel); }
 .inter__bar { position: relative; width: clamp(90px, 14vw, 200px); height: 1px; background: rgba(201, 206, 216, .25); }
