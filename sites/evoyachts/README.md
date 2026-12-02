@@ -162,6 +162,21 @@ sequenza e l'immagine non compare).
 
 ## Stato e note
 
+- **Revisione del 2/12/2026** (feedback: "migliora la qualità di tutte le foto, senza spendere crediti Higgsfield";
+  "taglia la parte del giro strano, dopo l'apertura deve fare solo il giro, anche veloce saltando fotogrammi"):
+  nessun credito speso, tutto ricavato dai render originali in `raw/evoyachts/`.
+  1. Giro: tolta la discesa dietro la poppa (0-5,04 s, quella con l'inversione di marcia). Dall'apertura si passa al giro
+     con una tendina in HTML/canvas (linea sabbia da destra a sinistra), poi 360° intorno alla barca e l'arco fino a piombo.
+     Un fotogramma ogni tre del render: 249 fotogrammi, giro più rapido, ogni fotogramma circa 3 volte più nitido
+     (1280×720, all-intra crf 27 con leggera riduzione del rumore e nitidezza, 8,3 MB contro i precedenti 836 fotogrammi
+     a 1152×648 crf 35).
+  2. Apertura: un fotogramma ogni due, 1600×900, all-intra crf 24 (5,1 MB).
+  3. Telefoni: sequenze rifatte da master a 1600 px (`raw/evoyachts/*-web-master.mp4`): apertura 101 fotogrammi a 1080 px
+     (4 MB), giro 166 fotogrammi a 960 px (8,2 MB).
+  4. Video "In mare": il file ufficiale originale senza ricodifica (prima era ricompresso).
+  5. Foto ufficiali della gamma e fotogrammi dei pilastri riesportati a risoluzione piena e qualità 90-93; rimosse cinque
+     immagini non usate. Texture del modello 3D presa dal keyframe a 2688 px (prima 1080 px).
+
 - **Revisione del 30/11/2026 notte** (feedback: "giro completo a 360°", "da mobile non funziona niente", "da mobile la barca
   ha la punta verso il basso"):
   1. `orbita` è ora il giro completo: discesa dietro la poppa (0-5,04 s), giro di 360° intorno alla barca (poppa → dritta →

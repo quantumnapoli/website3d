@@ -47,10 +47,10 @@ const orbit = $('.bg-video--orbit');
 // Lo stesso filmato serve desktop (video) e telefoni (fotogrammi): sul telefono la vista dall'alto è ruotata con la
 // prua in alto, le riprese oblique del drone stanno dritte in una fascia orizzontale.
 const END_FRAME = { cx: 0.3875, cy: 0.4866, len: 0.619 };
-// mappa scroll → tempo del video del drone (34,8 s: discesa dietro la poppa fino a 5,04 s, giro di 360° fino a 24,84 s,
-// poi l'arco che sale a piombo). Rallenta attorno a 5,04 s, dove il drone inverte il verso, così sembra fermarsi
-// dietro la poppa prima di partire per il giro.
-const ORBIT_MAP = [[0, 0], [0.09, 0.12], [0.17, 0.165], [1, 1]];
+// mappa scroll → tempo del video del drone: giro di 360° intorno alla barca, poi l'arco che sale a piombo.
+// (La discesa dietro la poppa, dove il drone invertiva il verso, è stata tagliata: si passa dall'apertura al giro con
+// una tendina.) Un fotogramma ogni tre del render originale: il giro è più rapido e ogni fotogramma più nitido.
+const ORBIT_MAP = [[0, 0], [1, 1]];
 const orbitTime = (u) => {
   let i = 0;
   while (i < ORBIT_MAP.length - 2 && u > ORBIT_MAP[i + 1][0]) i++;
@@ -58,9 +58,9 @@ const orbitTime = (u) => {
   return b0 + (b1 - b0) * clamp((u - a0) / (a1 - a0));
 };
 // istanti del video (secondi) in cui cambia lo stato della barca: murate completamente aperte / piattaforma fuori
-const WINGS_END = 3.0;
+const WINGS_FRAC = 3.0 / 8.08;   // a che punto dell'apertura le murate sono completamente aperte
 const VIDEO_FALLBACK_DUR = 8;
-const APERTURA_DUR = 8.08;
+const APERTURA_DUR = 4.2;
 
 /* ------------------------------------------------------------------ sequenze di fotogrammi (telefoni) */
 // Caricamento progressivo: prima un fotogramma ogni 16, poi ogni 8, 4, 2, 1. Finché manca un fotogramma si
@@ -122,11 +122,7 @@ function seqPainter(cv) {
   };
   fit();
   window.addEventListener('resize', fit);
-  return (img, W, H, k) => {
-    if (!img || !cw) return;
-    const key = `${img.src}|${k.toFixed(3)}`;
-    if (key === lastKey) return;
-    lastKey = key;
+  const one = (img, W, H, k) => {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#06101d';
     ctx.fillRect(0, 0, cw, ch);
@@ -143,6 +139,24 @@ function seqPainter(cv) {
     ctx.translate(cw / 2 + (0.5 - BAND_FOCUS) * W * s * k, ch / 2);
     ctx.rotate(lerp(-Math.PI / 2, 0, k));
     ctx.drawImage(img, (-W * s) / 2, (-H * s) / 2, W * s, H * s);
+  };
+  // wipe < 1: sotto resta l'ultimo fotogramma dell'apertura, il nuovo fotogramma entra da destra con una linea sabbia
+  return (img, W, H, k, wipe = 1, under = null, UW = W, UH = H) => {
+    if (!img || !cw) return;
+    const key = `${img.src}|${k.toFixed(3)}|${wipe.toFixed(3)}`;
+    if (key === lastKey) return;
+    lastKey = key;
+    if (wipe >= 0.999 || !under) { one(img, W, H, k); return; }
+    one(under, UW, UH, 0);
+    const x0 = Math.round((1 - wipe) * cw);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath(); ctx.rect(x0, 0, cw - x0, ch); ctx.clip();
+    one(img, W, H, k);
+    ctx.restore();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#e3b592';
+    ctx.fillRect(x0 - 1, 0, 3, ch);
   };
 }
 
@@ -169,6 +183,9 @@ function setupOpening() {
     openingReady = mediaReady(video);
   }
   const scan = $('.open__scan');
+  const wipe = scan.cloneNode();
+  wipe.className = 'open__scan open__wipe';
+  scan.after(wipe);
 
   const titleChars = $$('.open__title [data-chars]').map(splitChars);
   const words = $$('.open__words .word').map((w) => { const c = splitChars(w); gsap.set(c, { yPercent: 115 }); w.style.overflow = 'hidden'; w.style.visibility = 'visible'; return c; });
@@ -195,21 +212,19 @@ function setupOpening() {
   // stato del video: vp 0→1 lungo la corsa di apertura
   const vs = { vp: 0 };
   const os = { op: 0 };          // avanzamento del giro del drone
+  const ws = { w: 0 };           // tendina dall'ultimo fotogramma dell'apertura al primo del giro
   let lastSec = -1, lastState = -1, orbitAsked = false;
   const paint = () => {
     // il secondo video si scarica quando la barca ha cominciato ad aprirsi
     if (!orbitAsked && vs.vp > 0.12) { orbitAsked = true; if (SEQ_MODE) seqO.load(); else { orbit.preload = 'auto'; orbit.load(); } }
-    const dur = SEQ_MODE ? APERTURA_DUR : video.duration || VIDEO_FALLBACK_DUR;
-    const t = vs.vp * dur;
     const s = Math.round(vs.vp * 30);
     if (s !== lastSec) { lastSec = s; sec.textContent = pad2(s); }
-    const st = vs.vp >= 0.9 ? 2 : t >= WINGS_END ? 1 : 0;
+    const st = vs.vp >= 0.9 ? 2 : vs.vp >= WINGS_FRAC ? 1 : 0;
     if (st !== lastState) { lastState = st; states.forEach((li, i) => li.classList.toggle('is-on', i === st)); }
     bar.style.transform = `scaleX(${vs.vp.toFixed(4)})`;
   };
 
-  const dur = SEQ_MODE ? APERTURA_DUR : video.duration || VIDEO_FALLBACK_DUR;
-  const tWings = 10 + 60 * (WINGS_END / dur);
+  const tWings = 10 + 60 * WINGS_FRAC;
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
@@ -234,16 +249,17 @@ function setupOpening() {
   tl.to(facts, { autoAlpha: 0, y: -30, duration: 3, stagger: 0.4, ease: 'power2.in' }, 88)
     .to('.hud', { autoAlpha: 0, duration: 3 }, 88)
     // il drone gira intorno alla barca e sale a piombo: seconda clip, in catena con la prima
-    .to(os, { op: 1, duration: 110 }, 80)
-    .to(words[3], { yPercent: 0, duration: 4, stagger: 0.12, ease: 'power3.out' }, 96)
-    .to(words[3], { yPercent: -115, duration: 3, stagger: 0.08, ease: 'power2.in' }, 116)
-    .to('.open__shade', { autoAlpha: 0, duration: 5 }, 184)
+    .to(ws, { w: 1, duration: 7, ease: 'power2.inOut' }, 92)
+    .to(os, { op: 1, duration: 99 }, 99)
+    .to(words[3], { yPercent: 0, duration: 4, stagger: 0.12, ease: 'power3.out' }, 102)
+    .to(words[3], { yPercent: -115, duration: 3, stagger: 0.08, ease: 'power2.in' }, 122)
+    .to('.open__shade', { autoAlpha: 0, duration: 5 }, 196)
     // la linea di scansione attraversa lo schermo da poppa a prua: dietro resta il modello 3D
-    .set(scan, { opacity: 1 }, 190)
-    .fromTo(media, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: portrait ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 100%)', duration: 13, ease: 'power1.inOut', immediateRender: false }, 190)
-    .fromTo(scan, portrait ? { y: 0 } : { x: 0 }, { ...(portrait ? { y: () => window.innerHeight } : { x: () => window.innerWidth }), duration: 13, ease: 'power1.inOut', immediateRender: false }, 190)
-    .set(scan, { opacity: 0 }, 203.5)
-    .set({}, {}, 204);
+    .set(scan, { opacity: 1 }, 202)
+    .fromTo(media, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: portrait ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 0% 100%)', duration: 13, ease: 'power1.inOut', immediateRender: false }, 202)
+    .fromTo(scan, portrait ? { y: 0 } : { x: 0 }, { ...(portrait ? { y: () => window.innerHeight } : { x: () => window.innerWidth }), duration: 13, ease: 'power1.inOut', immediateRender: false }, 202)
+    .set(scan, { opacity: 0 }, 215.5)
+    .set({}, {}, 216);
 
   // un solo video decodificato alla volta: un seek per fotogramma, mai mentre sta già cercando, e solo se la sezione è a schermo
   let inView = true, orbitOn = false;
@@ -252,11 +268,12 @@ function setupOpening() {
     // telefoni: un disegno su canvas per fotogramma, solo se cambia qualcosa
     gsap.ticker.add(() => {
       if (!inView) return;
-      const useO = os.op > 0.0005 && seqO.n && seqO.nearest(0);
+      const useO = ws.w > 0.0005 && seqO.n && seqO.nearest(0);
       if (useO) {
         const u = orbitTime(os.op);
-        const k = smooth(span(os.op, 0, 0.05)) * (1 - smooth(span(os.op, 0.94, 0.995)));
-        paintSeq(seqO.nearest(u * (seqO.n - 1)), seqO.w, seqO.h, k);
+        const k = 1 - smooth(span(os.op, 0.94, 0.995));
+        const under = ws.w < 0.999 && seqA.n ? seqA.nearest(seqA.n - 1) : null;
+        paintSeq(seqO.nearest(u * (seqO.n - 1)), seqO.w, seqO.h, k, ws.w, under, seqA.w, seqA.h);
       } else if (seqA.n) {
         paintSeq(seqA.nearest(vs.vp * (seqA.n - 1)), seqA.w, seqA.h, 0);
       }
@@ -265,8 +282,17 @@ function setupOpening() {
   } else if (!reducedMotion) {
     gsap.ticker.add(() => {
       if (!inView) return;
-      const useOrbit = os.op > 0.0005 && orbit.readyState >= 2;
+      const useOrbit = ws.w > 0.0005 && orbit.readyState >= 2;
       if (useOrbit !== orbitOn) { orbitOn = useOrbit; orbit.style.visibility = useOrbit ? 'visible' : 'hidden'; }
+      if (useOrbit) {
+        const cut = ((1 - ws.w) * 100).toFixed(2);
+        if (orbit.dataset.cut !== cut) {
+          orbit.dataset.cut = cut;
+          orbit.style.clipPath = `inset(0 0 0 ${cut}%)`;
+          wipe.style.opacity = ws.w < 0.999 ? '1' : '0';
+          wipe.style.transform = `translate3d(${((1 - ws.w) * window.innerWidth).toFixed(1)}px, 0, 0)`;
+        }
+      } else if (wipe.style.opacity !== '0') wipe.style.opacity = '0';
       const v = useOrbit ? orbit : video;
       if (v.seeking || v.readyState < 2) return;
       const target = (useOrbit ? orbitTime(os.op) : vs.vp) * ((v.duration || VIDEO_FALLBACK_DUR) - 0.05);
