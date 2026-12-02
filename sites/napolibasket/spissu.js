@@ -113,7 +113,7 @@ async function intro() {
   ScrollTrigger.refresh();
   if (reducedMotion) {
     veilIn();
-    gsap.set(neon, { opacity: 0.55 });
+    gsap.set(neon, { opacity: 0 });
     voice.autoStart();
     return;
   }
@@ -128,12 +128,11 @@ async function intro() {
     .to(neon, { keyframes: { opacity: [1, 0.15, 1, 0.3, 1] }, duration: 0.45, ease: 'none' }, 1.3)
     .fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)', filter: 'brightness(3) saturate(0)' },
       { clipPath: 'inset(0% 0% 0% 0%)', filter: 'brightness(1) saturate(1)', duration: 1.1, ease: 'power3.inOut' }, 1.6)
-    .to(neon, { opacity: 0.6, duration: 0.8 }, 2.4)
+    .to(neon, { opacity: 0, duration: 0.8 }, 2.4)
     .from(name.first, { yPercent: 110, autoAlpha: 0, duration: 0.9, stagger: 0.04, ease: 'expo.out' }, 0.9)
     .from(name.last, { yPercent: 120, rotation: 8, autoAlpha: 0, duration: 1.1, stagger: 0.05, ease: 'expo.out' }, 1.05)
     .from('.ph__back, [data-in]', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 1.4)
     .from('.ph__chips li', { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, 1.6)
-    .add(() => gsap.to(neon, { opacity: 0.95, duration: 1.6, ease: 'sine.inOut', repeat: -1, yoyo: true }))
     // la presentazione parte da sola quando il giocatore è uscito dalla sagoma
     .add(() => voice.autoStart(), 2.4);
   if (field) field.reveal(tl, 0.6);
@@ -283,7 +282,7 @@ function buildVoice() {
       fired.last = true; jump(name.last, 1);
       if (field) field.burst();
       if (!reducedMotion) {
-        gsap.fromTo('.ph__neon', { opacity: 1, filter: 'brightness(2.2)' }, { opacity: 0.7, filter: 'brightness(1)', duration: 1.4, ease: 'power2.out' });
+        gsap.fromTo('.ph__neon', { opacity: 1, filter: 'brightness(2.2)' }, { opacity: 0, filter: 'brightness(1)', duration: 1.4, ease: 'power2.out' });
         gsap.fromTo('.ph__num', { WebkitTextStrokeColor: 'rgba(160,230,255,1)', scale: 1.06 }, { WebkitTextStrokeColor: 'rgba(120,215,255,.32)', scale: 1, duration: 1.6, ease: 'power2.out' });
       }
     }

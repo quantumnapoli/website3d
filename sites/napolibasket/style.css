@@ -102,7 +102,7 @@ em { font-style: inherit; color: var(--cyan); }
   background: linear-gradient(180deg, rgba(4,11,28,0), rgba(4,11,28,.85) 70%, #040b1c); }
 
 /* ---------- PARTITA ---------- */
-.match { position: relative; z-index: 5; margin-top: -15vh; padding: 0 var(--gutter) 16vh; }
+.match { position: relative; z-index: 5; margin-top: -15vh; padding: 0 var(--gutter) 6vh; }
 .fixture { display: grid; grid-template-columns: auto 1.4fr 1.2fr auto; align-items: center; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); max-width: 1360px; margin: 0 auto; }
 .fixture > * { padding: 22px 28px; }
 .fixture > * + * { border-left: 1px solid var(--line); }
@@ -118,7 +118,7 @@ em { font-style: inherit; color: var(--cyan); }
 .fixture__when svg { width: 20px; height: 20px; fill: none; stroke: var(--fg); stroke-width: 1.7; flex: none; }
 .countdown { font: 700 italic 18px/1 var(--display); letter-spacing: .04em; color: var(--cyan); font-variant-numeric: tabular-nums; }
 .fixture > .fixture__cta { margin: 0 24px; padding: 12px 24px; border-left: 0; }
-.tiles { list-style: none; margin: 18px auto 0; padding: 0; max-width: 1360px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; perspective: 900px; }
+.tiles { list-style: none; margin: 0 auto; padding: 0; max-width: 1360px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; perspective: 900px; }
 .tile { display: flex; align-items: center; gap: 16px; min-height: 84px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
   text-decoration: none; transform-style: preserve-3d; transition: border-color .3s, background .3s; }
 .tile:hover { border-color: var(--cyan); background: rgba(14, 40, 88, .92); }
@@ -130,10 +130,11 @@ em { font-style: inherit; color: var(--cyan); }
 .tile:hover i { transform: translateX(5px); }
 
 /* ---------- INTERMEZZO PALLONE ---------- */
-.ball { position: relative; height: 360vh; }
+.ball { position: relative; height: 340vh; }
 .ball__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .ball__chapter { position: absolute; left: var(--gutter); top: 50%; width: min(60vw, 900px); transform: translateY(-50%); visibility: hidden; }
-.chapter__big { margin: 0; font: 900 italic clamp(56px, 8vw, 140px)/.86 var(--display); text-transform: uppercase; }
+.chapter__big { margin: 0; font: 900 italic clamp(56px, 8vw, 140px)/.8 var(--display); text-transform: uppercase; }
+.chapter__big > span + span { margin-top: -.06em; will-change: transform; }
 .chapter__big > span { display: block; }
 .chapter__big .w { white-space: nowrap; }
 .is-cyan { color: var(--cyan); }
@@ -518,3 +519,13 @@ html.squad-open { overflow: hidden; }
 .veil__label { position: absolute; left: 0; right: 0; top: calc(50% + 118px); margin: 0; text-align: center;
   font: 800 italic clamp(26px, 3vw, 40px)/1 var(--display); text-transform: uppercase; letter-spacing: .06em; color: var(--fg); }
 .veil__label:empty { display: none; }
+
+/* accessi rapidi spostati in fondo */
+.links { position: relative; z-index: 2; padding: 0 var(--gutter) 10vh; background: var(--bg); }
+/* stemma al neon dietro i giocatori (la testa di cavallo luminosa del mockup) */
+.hero__crest { position: absolute; right: 2%; top: 4%; width: min(34vw, 560px); height: auto; z-index: 1; opacity: .2;
+  filter: saturate(.4) brightness(1.6) drop-shadow(0 0 28px rgba(43,188,240,.9)); mix-blend-mode: screen; }
+@media (max-width: 760px) {
+  .links { padding: 0 16px 8vh; }
+  .hero__crest { width: 70vw; right: -12vw; top: 30%; opacity: .16; }
+}

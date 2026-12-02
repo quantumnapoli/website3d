@@ -26,12 +26,13 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
   Ogni giocatore si accende prima come contorno neon della sagoma (canvas 2D dal canale alfa), poi esce dal contorno
   con una maschera che sale. Parallasse al puntatore su desktop; da mobile i giocatori occupano la metà bassa con i due
   pulsanti in fondo.
-- **Prossima partita**: barra del mockup (LBA, stemmi, data e luogo, countdown, CTA) + 4 accessi rapidi.
+- **Prossima partita**: barra del mockup (LBA, stemmi, data e luogo, countdown, CTA). I 4 accessi rapidi stanno in fondo alla pagina.
   La partita è inventata su richiesta del committente.
-- **Intermezzo**: lo sciame di particelle forma un pallone olografico fatto solo di puntini (niente cuoio realistico);
-  al centro brilla il pallone-ologramma con lo stemma (immagine Higgsfield, `media/hero/ball-core.webp`), fulmini 3D che
-  si rigenerano sulla superficie con lampi e glitch. Il nucleo si sgretola con bordo ciano e i puntini ridisegnano il Vesuvio
-  sulla foto del Golfo ("Una città. Una squadra.").
+- **Intermezzo**: il pallone olografico (sfera di puntini 3D + nucleo con lo stemma, immagine Higgsfield
+  `media/hero/ball-core.webp`, fulmini 3D e lampi) si costruisce già grande sotto la barra della partita, come nel mockup.
+  Allo scroll sale al centro, poi i puntini lo lasciano e disegnano il Vesuvio sulla foto del Golfo mentre il pallone, intero,
+  scende in basso a destra e lì scoppia in scintille; dall'esplosione esce "Una squadra.", che si ingrandisce dalla Q
+  e fa da porta verso la rosa.
 - **La rosa**: card grande al centro, laterali appena visibili (in neon, oscurate). La card attiva si costruisce
   (bordo che si disegna), il neon traccia la sagoma, poi esce il giocatore dietro una linea di scansione.
   Foto 1 ↔ foto 2 ogni ~3 s (o al tocco) con la stessa linea di scansione, mai un taglio secco.
@@ -72,7 +73,9 @@ foto, colpo all'apertura dei modal, "tic" su link e pulsanti. Il pulsante equali
 gulf (16:9), gulf-v (9:16), crowd (arena e sagoma anonima generate e poi scartate).
 
 Hero in alta risoluzione (`media/hero/`): Spissu, Tote, Caruso rifatti con gpt_image_2_6_flare a 1k (688×1024) partendo
-dalle foto ufficiali come riferimento, poi scontornati con il background remover di Higgsfield. Pallone olografico con lo
+dalle foto ufficiali, poi riilluminati in stile poster (controluce ciano, toni blu, come il mockup) e scontornati con il
+background remover di Higgsfield. Il contorno neon resta solo come effetto d'ingresso, poi si spegne (nessun bordo).
+Foto 2 di Spissu (`media/players/spissu-2.webp`) rifatta con entrambe le braccia intere. Pallone olografico con lo
 stemma: stesso modello, 1024×1024, 2 varianti, usata la prima. In tutto 5 immagini (~3,75 crediti) + 3 scontorni.
 
 ## Checklist

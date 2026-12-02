@@ -140,7 +140,7 @@ function heroIntro() {
   const center = $('.hp--c'), sides = [$('.hp--l'), $('.hp--r')];
   const order = [center, ...sides];
   if (reducedMotion) {
-    gsap.set('.hp__neon', { opacity: 0.55 });
+    gsap.set('.hp__neon', { opacity: 0 });
     return;
   }
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -159,15 +159,11 @@ function heroIntro() {
       // il giocatore esce dal contorno: maschera che sale + lampo di luce
       .fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)', filter: `brightness(3) saturate(0)` },
         { clipPath: 'inset(0% 0% 0% 0%)', filter: f === center ? 'brightness(1) saturate(1)' : 'brightness(0.72) saturate(0.85)', duration: 1, ease: 'power3.inOut' }, at + 1.1)
-      .to(neon, { opacity: f === center ? 0.6 : 0.4, duration: 0.8 }, at + 1.8);
+      // il contorno serve solo all'ingresso: poi si spegne e il giocatore resta pulito, senza bordi
+      .to(neon, { opacity: 0, duration: 0.8 }, at + 1.8);
   });
   tl.from(chars.hero, { yPercent: 110, duration: 1.1, stagger: 0.03, ease: 'expo.out' }, 0.6)
-    .from('[data-intro]', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.12 }, 1.1)
-    // respiro continuo del neon
-    .add(() => {
-      gsap.to('.hp--c .hp__neon', { opacity: 0.95, duration: 1.6, ease: 'sine.inOut', repeat: -1, yoyo: true });
-      gsap.to('.hp--l .hp__neon, .hp--r .hp__neon', { opacity: 0.7, duration: 2.1, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.5 });
-    });
+    .from('[data-intro]', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.12 }, 1.1);
 
   // parallasse col puntatore (desktop) e con lo scroll
   if (finePointer) {
@@ -224,8 +220,9 @@ function runExperience() {
   renderer.toneMapping = THREE.NoToneMapping;
 
   const rig = {
-    intro: 0, dissolve: 1, m2: 0, swarmAlpha: 0.7,
-    ballX: isMobile ? 0 : 2.2, ballY: isMobile ? -0.6 : 0, ballScale: isMobile ? 0.7 : 1,
+    // il pallone nasce grande in basso, sotto la barra della partita (come nel mockup), dietro i giocatori
+    intro: 0, dissolve: 1, m2: 0, swarmAlpha: 0.7, burst: 0,
+    ballX: 0, ballY: isMobile ? -3.5 : -3.9, ballScale: isMobile ? 1.15 : 1.8,
     spinBoost: 0, camZ: 10, light: 0,
   };
 
@@ -310,6 +307,39 @@ function runExperience() {
   }
   strikeArcs();
   let flash = 0, nextStrike = 0.8;
+
+  // esplosione: il pallone, arrivato in basso a destra, scoppia in scintille che si allargano e ricadono
+  const NB = isMobile ? 600 : 1200;
+  const bGeo = new THREE.BufferGeometry();
+  const bDir = new Float32Array(NB * 3), bSeed = new Float32Array(NB);
+  for (let i = 0; i < NB; i++) {
+    const d = rndDir().multiplyScalar(0.35 + Math.pow(Math.random(), 0.6));
+    bDir.set([d.x, d.y, d.z], i * 3); bSeed[i] = Math.random();
+  }
+  bGeo.setAttribute('position', new THREE.BufferAttribute(bDir, 3));
+  bGeo.setAttribute('aSeed', new THREE.BufferAttribute(bSeed, 1));
+  const burstUniforms = { uC: { value: new THREE.Vector3() }, uB: { value: 0 }, uR: { value: R }, uPR: { value: renderer.getPixelRatio() } };
+  const burst = new THREE.Points(bGeo, new THREE.ShaderMaterial({
+    uniforms: burstUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */`
+      attribute float aSeed; uniform vec3 uC; uniform float uB, uR, uPR; varying float vA; varying vec3 vCol;
+      void main(){
+        float b = uB;
+        vec3 p = uC + position * uR * (1.0 + b * (2.5 + aSeed * 3.0));
+        p.y -= b * b * (0.8 + aSeed * 1.4);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = (90.0 + aSeed * 120.0) * uPR * (1.0 - b * 0.5) / -mv.z;
+        vA = b > 0.001 ? pow(1.0 - b, 1.2) * 1.6 : 0.0;
+        vCol = mix(vec3(1.0), vec3(0.17, 0.74, 0.94), aSeed);
+      }`,
+    fragmentShader: /* glsl */`
+      varying float vA; varying vec3 vCol;
+      void main(){ vec2 c = gl_PointCoord - 0.5; float d = dot(c, c); if (d > 0.25) discard;
+        float f = exp(-d * 12.0); gl_FragColor = vec4(vCol * f, f * vA); }`,
+  }));
+  burst.frustumCulled = false;
+  scene.add(burst);
 
   // ---------------- sciame di particelle (polvere → pallone → Vesuvio) ----------------
   const N = isMobile ? 3600 : 9000;
@@ -444,19 +474,49 @@ function runExperience() {
   stage.onResize(() => { layoutVesuvius(); swarmUniforms.uPR.value = renderer.getPixelRatio(); });
 
   // ---------------- regia allo scroll ----------------
+  // costruzione: da desktop il pallone si forma subito sotto la barra della partita; da mobile con lo scroll
+  if (reducedMotion) {
+    gsap.set(rig, { intro: 1, dissolve: 0 });
+  } else if (!isMobile) {
+    gsap.to(rig, { intro: 1, duration: 2.6, delay: 1.4, ease: 'power2.inOut' });
+    gsap.to(rig, { dissolve: 0, duration: 1.2, delay: 2.4, ease: 'power2.out', onStart: () => { flash = 1; strikeArcs(); } });
+  } else {
+    gsap.timeline({ scrollTrigger: { trigger: '#partita', start: 'top 80%', end: 'bottom 40%', scrub: 0.8 } })
+      .to(rig, { intro: 1, duration: 1, ease: 'power2.inOut' }, 0)
+      .to(rig, { dissolve: 0, duration: 0.5, ease: 'power2.out' }, 0.5);
+  }
+
+  const lines = $$('.chapter__big > span');
+  const lineChars = lines.map((l) => $$('.c', l));
+  // "squadra" fa da porta verso la rosa: la riga si ingrandisce a partire dalla Q e ci si passa attraverso
+  const qOrigin = () => {
+    const q = lineChars[1].find((c) => c.textContent.toUpperCase() === 'Q');
+    if (!q) return '30% 55%';
+    const lr = lines[1].getBoundingClientRect(), qr = q.getBoundingClientRect();
+    return `${((qr.left + qr.width / 2 - lr.left) / lr.width) * 100}% ${((qr.top + qr.height * 0.55 - lr.top) / lr.height) * 100}%`;
+  };
   const ballTl = gsap.timeline({ scrollTrigger: { trigger: '#pallone', start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } });
   ballTl
-    .to(rig, { intro: 1, duration: 0.3, ease: 'power2.inOut' }, 0)
-    .to(rig, { dissolve: 0, duration: 0.16, ease: 'power2.out' }, 0.16)
-    .to(rig, { ballX: 0, ballY: 0, ballScale: isMobile ? 0.74 : 1.4, camZ: 8.4, spinBoost: 5, light: 1, swarmAlpha: 1, duration: 0.24, ease: 'power2.inOut' }, 0.24)
-    .call(() => { flash = 1.4; strikeArcs(); }, null, 0.4)
-    .to(rig, { dissolve: 1, duration: 0.16, ease: 'power1.in' }, 0.5)
-    .call(() => { flash = 1.6; strikeArcs(); }, null, 0.5)
-    .to(rig, { m2: 1, camZ: 10, ballScale: isMobile ? 0.95 : 1.75, duration: 0.2, ease: 'power1.inOut' }, 0.5)
-    .fromTo('.ball__chapter', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.64)
-    .from(chars.chapter, { yPercent: 110, duration: 0.1, stagger: 0.004, ease: 'power3.out' }, 0.64)
-    .to('.ball__chapter', { autoAlpha: 0, y: -60, duration: 0.08, ease: 'power2.in' }, 0.9)
-    .to({}, { duration: 0.02 }, 0.98);
+    // 1. il pallone sale al centro e si accende
+    .to(rig, { ballX: 0, ballY: 0, ballScale: isMobile ? 0.8 : 1.35, camZ: 8.4, spinBoost: 5, light: 1, swarmAlpha: 1, duration: 0.22, ease: 'power2.inOut' }, 0.02)
+    .call(() => { flash = 1.4; strikeArcs(); }, null, 0.2)
+    // 2. i puntini lasciano il pallone e disegnano il Vesuvio; il pallone (intero) scende in basso a destra
+    .to(rig, { m2: 1, camZ: 10, duration: 0.2, ease: 'power1.inOut' }, 0.3)
+    .to(rig, { ballX: isMobile ? 0.62 : 2.75, ballY: isMobile ? -2.05 : -1.5, ballScale: isMobile ? 0.42 : 0.6, spinBoost: 2, light: 0, duration: 0.2, ease: 'power2.inOut' }, 0.3)
+    .fromTo('.ball__chapter', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.4)
+    .from(lineChars[0], { yPercent: 110, duration: 0.08, stagger: 0.004, ease: 'power3.out' }, 0.4)
+    // 3. lì scoppia: lampo, scintille, e dall'esplosione esce "Una squadra."
+    .call(() => { flash = 2.2; strikeArcs(); }, null, 0.53)
+    .to(rig, { dissolve: 1, duration: 0.05, ease: 'power2.in' }, 0.53)
+    .fromTo(rig, { burst: 0 }, { burst: 1, duration: 0.16, ease: 'power2.out', immediateRender: false }, 0.53)
+    .from(lineChars[1], { yPercent: 120, scale: 0.4, autoAlpha: 0, duration: 0.08, stagger: 0.005, ease: 'back.out(2)' }, 0.55)
+    // 4. passaggio alla rosa attraverso la Q di "squadra"
+    .to(lines[0], { autoAlpha: 0, y: -50, duration: 0.06, ease: 'power2.in' }, 0.72)
+    .set(lines[1], { transformOrigin: qOrigin }, 0.72)
+    .to(lines[1], { scale: isMobile ? 26 : 18, duration: 0.2, ease: 'power3.in' }, 0.74)
+    .to(rig, { swarmAlpha: 0, duration: 0.14, ease: 'power1.in' }, 0.78)
+    .to(lines[1], { autoAlpha: 0, duration: 0.05 }, 0.9)
+    .to({}, { duration: 0.04 }, 0.96);
 
   // il canvas si spegne mentre entra la rosa (niente render inutile sotto)
   ScrollTrigger.create({
@@ -494,6 +554,10 @@ function runExperience() {
     coreUniforms.uAlpha.value = vis;
     coreUniforms.uFlash.value = flash + rig.light * 0.15 * (1 - rig.m2);
     coreUniforms.uTime.value = t;
+    burstUniforms.uB.value = rig.burst;
+    burstUniforms.uC.value.copy(ball.position);
+    burstUniforms.uR.value = R * rig.ballScale;
+    burst.visible = rig.burst > 0.001 && rig.burst < 0.999;
 
     const pc = finePointer ? 1 - rig.m2 : 0;
     camera.position.set(ptr.sx * 0.3 * pc, ptr.sy * 0.18 * pc, rig.camZ);
@@ -591,7 +655,7 @@ function setSide(c, instant, dimLevel = 0.2) {
   const img = c.imgs[c.showing], neon = c.neons[c.showing];
   gsap.set([c.imgs[1 - c.showing], c.neons[1 - c.showing]], { opacity: 0, clipPath: clip(0, 0) });
   gsap.to(img, { opacity: 1, clipPath: clip(0, 0), filter: 'brightness(1) saturate(1)', duration: dur, overwrite: true });
-  gsap.to(neon, { opacity: 0.3, clipPath: clip(0, 0), duration: dur, overwrite: true });
+  gsap.to(neon, { opacity: 0, clipPath: clip(0, 0), duration: dur, overwrite: true });
   gsap.to([...c.info, c.num], { autoAlpha: 1, y: 0, duration: dur, overwrite: true });
   gsap.to([c.frame, c.water, c.logo], { opacity: 1, duration: dur, overwrite: true });
   gsap.to(c.dim, { opacity: dimLevel, duration: dur, overwrite: true });
@@ -619,7 +683,7 @@ function activate(c, { fromScratch = false, onDone } = {}) {
   gsap.set([c.imgs[1 - c.showing], c.neons[1 - c.showing]], { opacity: 0 });
   if (reducedMotion) {
     gsap.set(img, { opacity: 1, clipPath: clip(0, 0) });
-    gsap.set(neon, { opacity: 0.5, clipPath: clip(0, 0) });
+    gsap.set(neon, { opacity: 0, clipPath: clip(0, 0) });
     gsap.set([...c.info, c.num], { autoAlpha: 1, y: 0 });
     gsap.set([c.frame, c.water, c.logo], { opacity: 1 });
     gsap.set(c.dim, { opacity: 0 });
@@ -638,7 +702,7 @@ function activate(c, { fromScratch = false, onDone } = {}) {
     tl.to(c.dim, { opacity: 0, duration: 0.5 }, 0)
       .fromTo(c.rect, { strokeDashoffset: c.len, opacity: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0)
       .fromTo(neon, { clipPath: clip(100, 0), opacity: 1 }, { clipPath: clip(0, 0), duration: 0.6, ease: 'power2.inOut' }, 0.15)
-      .to(neon, { keyframes: { opacity: [1, 0.3, 1, 0.5] }, duration: 0.45, ease: 'none' }, 0.65)
+      .to(neon, { keyframes: { opacity: [1, 0.3, 1, 0.5, 0] }, duration: 0.9, ease: 'none' }, 0.65)
       .set(c.scan, { opacity: 1, top: '100%' }, 0.3)
       .fromTo(img, { filter: 'brightness(1) saturate(1)' }, { keyframes: { filter: ['brightness(1.9) saturate(.5)', 'brightness(1) saturate(1)'] }, duration: 0.9, ease: 'power1.inOut' }, 0.3)
       .to(scanY, { v: 0, duration: 0.8, ease: 'power2.inOut', onUpdate: () => { c.scan.style.top = `${scanY.v}%`; } }, 0.3)
@@ -667,7 +731,7 @@ function activate(c, { fromScratch = false, onDone } = {}) {
     .fromTo(c.body, { rotationX: 9 }, { rotationX: 0, duration: 1.2, ease: 'elastic.out(1, 0.6)' }, 1.55)
     .to(img, { filter: 'brightness(1) saturate(1)', duration: 0.8, ease: 'power2.out' }, 1.5)
     .to(c.scan, { opacity: 0, duration: 0.3 }, 1.8)
-    .to(neon, { opacity: 0.5, duration: 0.6 }, 1.7)
+    .to(neon, { opacity: 0, duration: 0.6 }, 1.7)
     .fromTo(c.num, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 1.3)
     .fromTo(c.info, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08 }, 1.4);
 }
@@ -694,7 +758,7 @@ function swapPhoto(c, onDone) {
       },
     })
     .to(iTo, { filter: 'brightness(1) saturate(1)', duration: 0.6 }, 0.5)
-    .to(nTo, { opacity: 0.5, duration: 0.6 }, 0.6)
+    .to(nTo, { opacity: 0, duration: 0.6 }, 0.6)
     .to(c.scan, { opacity: 0, duration: 0.25 }, 0.85)
     // durante la scansione il giocatore "respira" in avanti
     .to(c.fig, { z: DEPTH.figOut + 10, duration: 0.45, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
