@@ -160,82 +160,6 @@
       "preview": "smashamoroma.mp4"
     },
     {
-      "slug": "mandofirenze",
-      "name": "Mando Burger",
-      "sector": "food",
-      "official": "https://www.mandofirenze.com/",
-      "netlify": "mandofirenze-3d-concept",
-      "siteId": "8238c7d5-811e-4ab8-807a-6e7440ad124d",
-      "url": "https://mandofirenze-3d-concept.netlify.app",
-      "status": "live",
-      "category": "Smash burger · Firenze",
-      "concept": "Hands Off — un burger geloso che si difende a colpi di claim",
-      "colors": {
-        "bg": "#f2611d",
-        "fg": "#f6eee0",
-        "accent": "#f7b8cf"
-      },
-      "thumb": "mandofirenze.jpg",
-      "preview": "mandofirenze.mp4"
-    },
-    {
-      "slug": "smashtag",
-      "name": "Smash Tag",
-      "sector": "food",
-      "official": "https://www.smashtag.it/",
-      "netlify": "smashtag-3d-concept",
-      "siteId": "942043f4-2a9b-4d00-9385-8f09db25e94f",
-      "url": "https://smashtag-3d-concept.netlify.app",
-      "status": "live",
-      "category": "Smash burger · Roma, Napoli, Cagliari e altre sedi",
-      "concept": "Since 1920s — lo smash burger su pellicola, dal seppia al neon",
-      "colors": {
-        "bg": "#111111",
-        "fg": "#efe4cc",
-        "accent": "#fbce2a"
-      },
-      "thumb": "smashtag.jpg",
-      "preview": "smashtag.mp4"
-    },
-    {
-      "slug": "allanticovinaio",
-      "name": "All'Antico Vinaio",
-      "sector": "food",
-      "official": "https://www.allanticovinaio.com/",
-      "netlify": "allanticovinaio-3d-concept",
-      "siteId": "408b557c-3e42-488a-a102-19d1076f9cbb",
-      "url": "https://allanticovinaio-3d-concept.netlify.app",
-      "status": "live",
-      "category": "Schiacciateria · Firenze",
-      "concept": "La Schiacciata — volo radente sulla crosta, poi il taglio rivela gli strati",
-      "colors": {
-        "bg": "#16060b",
-        "fg": "#fef8ee",
-        "accent": "#cc9955"
-      },
-      "thumb": "allanticovinaio.jpg",
-      "preview": "allanticovinaio.mp4"
-    },
-    {
-      "slug": "artigian",
-      "name": "Artigian",
-      "sector": "food",
-      "official": "https://www.artigiansurgelati.it/",
-      "netlify": "artigian-art-of-taste",
-      "siteId": "39597a92-f93c-4735-9737-e95d5cf6f071",
-      "url": "https://artigian-art-of-taste.netlify.app",
-      "status": "live",
-      "category": "Gastronomia artigianale surgelata · Trentola Ducenta (CE)",
-      "concept": "The Art of Taste — from frozen to extraordinary",
-      "colors": {
-        "bg": "#0f0e0c",
-        "fg": "#f3ede3",
-        "accent": "#e2131b"
-      },
-      "thumb": "artigian.jpg",
-      "preview": "artigian.mp4"
-    },
-    {
       "slug": "puok",
       "name": "PUOK",
       "sector": "food",
@@ -336,7 +260,7 @@
       "collection": "vol-02",
       "status": "live",
       "category": "Attrezzature fitness · brand di fantasia",
-      "concept": "Engineered for movement — landing con kettlebell 3D dentro la scritta gigante",
+      "concept": "Forti sul serio — landing tipografica con lettere animate, pillole e tratti disegnati",
       "colors": {
         "bg": "#0d0d0e",
         "fg": "#f2f2f0",

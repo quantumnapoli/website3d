@@ -158,7 +158,8 @@
         "bg": "#f2611d",
         "fg": "#f6eee0",
         "accent": "#f7b8cf"
-      }
+      },
+      "lab": false
     },
     {
       "slug": "smashtag",
@@ -175,7 +176,8 @@
         "bg": "#111111",
         "fg": "#efe4cc",
         "accent": "#fbce2a"
-      }
+      },
+      "lab": false
     },
     {
       "slug": "allanticovinaio",
@@ -192,7 +194,8 @@
         "bg": "#16060b",
         "fg": "#fef8ee",
         "accent": "#cc9955"
-      }
+      },
+      "lab": false
     },
     {
       "slug": "artigian",
@@ -209,7 +212,8 @@
         "bg": "#0f0e0c",
         "fg": "#f3ede3",
         "accent": "#e2131b"
-      }
+      },
+      "lab": false
     },
     {
       "slug": "puok",

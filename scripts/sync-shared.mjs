@@ -23,6 +23,8 @@ const reg = join(root, 'sites.json');
 const pf = join(sitesDir, 'portfolio');
 if ((!only || only === 'portfolio') && existsSync(reg) && existsSync(pf)) {
   const data = JSON.parse(readFileSync(reg, 'utf8'));
+  // "lab": false = sito online ma fuori dal Lab: non va nel portfolio
+  data.sites = data.sites.filter((s) => s.lab !== false);
   mkdirSync(join(pf, 'thumbs'), { recursive: true });
   for (const s of data.sites) {
     // miniatura e anteprima video per il portfolio, prese dal sito stesso

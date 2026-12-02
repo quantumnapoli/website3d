@@ -4,7 +4,8 @@ import {
 } from './_shared/engine/core.js';
 
 const registry = await fetch('sites.json').then((r) => r.json()).catch(() => ({ sites: [] }));
-const sites = registry.sites || [];
+// i siti con "lab": false restano online ma non compaiono nel Lab
+const sites = (registry.sites || []).filter((s) => s.lab !== false);
 document.querySelectorAll('[data-count]').forEach((el) => { el.textContent = sites.length || 11; });
 const isLive = (s) => s.status === 'live' && !!s.url;
 document.querySelectorAll('[data-live]').forEach((el) => { el.textContent = sites.filter(isLive).length; });
