@@ -26,12 +26,42 @@
 <body>
   <a class="skip" href="#collezione">Salta allo showroom</a>
 
-  <div class="loader" role="status" aria-live="polite">
+  <!-- LOADER v2: cinque orbite, una per modello, che si chiudono col download reale dei GLB;
+       il wordmark fluttua a gravità zero e si allinea a carica completa; poi la porta d'ingresso -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento dello showroom GRAVITY">
     <div class="loader__inner">
-      <span class="loader__mark" aria-hidden="true"></span>
-      <span class="loader__brand">GRAVITY</span>
-      <span class="loader__line">Pressurizzazione showroom <b class="loader__pct">0</b>%</span>
-      <div class="loader__bar"><i></i></div>
+      <div class="loader__system" aria-hidden="true">
+        <svg class="loader__orbits" viewBox="0 0 400 400">
+          <g class="loader__rings">
+            <circle class="loader__track" cx="200" cy="200" r="190"/><circle class="loader__arc" cx="200" cy="200" r="190" pathLength="100" style="--a:#7b90ff"/>
+            <circle class="loader__track" cx="200" cy="200" r="164"/><circle class="loader__arc" cx="200" cy="200" r="164" pathLength="100" style="--a:#ff4d1a"/>
+            <circle class="loader__track" cx="200" cy="200" r="138"/><circle class="loader__arc" cx="200" cy="200" r="138" pathLength="100" style="--a:#f0cf9a"/>
+            <circle class="loader__track" cx="200" cy="200" r="112"/><circle class="loader__arc" cx="200" cy="200" r="112" pathLength="100" style="--a:#c6f432"/>
+            <circle class="loader__track" cx="200" cy="200" r="86"/><circle class="loader__arc" cx="200" cy="200" r="86" pathLength="100" style="--a:#8fd6ff"/>
+          </g>
+          <g class="loader__sats"><g class="loader__sat" transform="rotate(0 200 200)"><circle cx="200" cy="10" r="7" style="fill:#7b90ff"/></g><g class="loader__sat" transform="rotate(0 200 200)"><circle cx="200" cy="36" r="7" style="fill:#ff4d1a"/></g><g class="loader__sat" transform="rotate(0 200 200)"><circle cx="200" cy="62" r="7" style="fill:#f0cf9a"/></g><g class="loader__sat" transform="rotate(0 200 200)"><circle cx="200" cy="88" r="7" style="fill:#c6f432"/></g><g class="loader__sat" transform="rotate(0 200 200)"><circle cx="200" cy="114" r="7" style="fill:#8fd6ff"/></g></g>
+        </svg>
+        <p class="loader__pct"><b>0</b><span>%</span></p>
+      </div>
+      <p class="loader__brand" aria-label="GRAVITY"><span aria-hidden="true">G</span><span aria-hidden="true">R</span><span aria-hidden="true">A</span><span aria-hidden="true">V</span><span aria-hidden="true">I</span><span aria-hidden="true">T</span><span aria-hidden="true">Y</span></p>
+      <div class="loader__stack">
+        <ul class="loader__log" aria-hidden="true">
+          <li style="--a:#7b90ff"><span>G-0 ORBIT</span><b>—</b></li>
+          <li style="--a:#ff4d1a"><span>G-1 PULSE</span><b>—</b></li>
+          <li style="--a:#f0cf9a"><span>G-2 DRIFT</span><b>—</b></li>
+          <li style="--a:#c6f432"><span>G-3 TERRA</span><b>—</b></li>
+          <li style="--a:#8fd6ff"><span>G-4 HALO</span><b>—</b></li>
+          <li class="loader__log-lab"><span>Video materiali</span><b>—</b></li>
+        </ul>
+        <div class="loader__enter">
+          <p class="loader__ready">Showroom pressurizzato · gravità zero</p>
+          <div class="loader__btns">
+            <button type="button" class="btn btn--primary loader__btn" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+            <button type="button" class="btn btn--ghost loader__btn" data-enter="silent">Entra in silenzio</button>
+          </div>
+          <p class="loader__hint">Colonna sonora originale · meglio con le cuffie</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -49,7 +79,7 @@
       <a href="#materiali">Materiali</a>
       <a href="#lineup">Line-up</a>
     </nav>
-    <button class="btn btn--primary btn--sm nav__cta" type="button" data-dialog><span>Pre-ordina<span class="hide-sm"> il drop</span></span></button>
+    <div class="nav__actions"><button class="btn btn--primary btn--sm nav__cta" type="button" data-dialog><span>Pre-ordina<span class="hide-sm"> il drop</span></span></button></div>
   </header>
 
   <main id="top">
@@ -80,11 +110,11 @@
         <p class="hero__scroll" aria-hidden="true"><span></span>Scorri per volare nello showroom</p>
       </div>
       <div class="fallback fallback--hero" aria-hidden="true">
-        <img src="media/shoe-g0.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-        <img src="media/shoe-g1.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-        <img src="media/shoe-g2.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-        <img src="media/shoe-g3.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-        <img src="media/shoe-g4.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+        <img src="media/shoe-g0.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+        <img src="media/shoe-g1.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+        <img src="media/shoe-g2.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+        <img src="media/shoe-g3.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+        <img src="media/shoe-g4.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
       </div>
     </section>
 
@@ -106,7 +136,7 @@
             </ul>
             <button class="btn btn--ghost" type="button" data-inspect="0">Ispeziona in 360°</button>
           </div>
-          <img class="fallback fallback--shot" src="media/shoe-g0.webp" alt="G-0 ORBIT, runner sperimentale con gabbia cobalto e intersuola a lattice" width="900" height="560" loading="lazy" decoding="async">
+          <img class="fallback fallback--shot" src="media/shoe-g0.webp" alt="G-0 ORBIT, runner sperimentale con gabbia cobalto e intersuola a lattice" width="1800" height="1120" loading="lazy" decoding="async">
         </div>
       </section>
 
@@ -124,7 +154,7 @@
             </ul>
             <button class="btn btn--ghost" type="button" data-inspect="1">Ispeziona in 360°</button>
           </div>
-          <img class="fallback fallback--shot" src="media/shoe-g1.webp" alt="G-1 PULSE, basket high-top in pelle nera con tallone infrarosso" width="900" height="560" loading="lazy" decoding="async">
+          <img class="fallback fallback--shot" src="media/shoe-g1.webp" alt="G-1 PULSE, basket high-top in pelle nera con tallone infrarosso" width="1800" height="1120" loading="lazy" decoding="async">
         </div>
       </section>
 
@@ -142,7 +172,7 @@
             </ul>
             <button class="btn btn--ghost" type="button" data-inspect="2">Ispeziona in 360°</button>
           </div>
-          <img class="fallback fallback--shot" src="media/shoe-g2.webp" alt="G-2 DRIFT, runner chunky in suede crema con intersuola a onde" width="900" height="560" loading="lazy" decoding="async">
+          <img class="fallback fallback--shot" src="media/shoe-g2.webp" alt="G-2 DRIFT, runner chunky in suede crema con intersuola a onde" width="1800" height="1120" loading="lazy" decoding="async">
         </div>
       </section>
 
@@ -160,7 +190,7 @@
             </ul>
             <button class="btn btn--ghost" type="button" data-inspect="3">Ispeziona in 360°</button>
           </div>
-          <img class="fallback fallback--shot" src="media/shoe-g3.webp" alt="G-3 TERRA, scarpa da trail in ripstop oliva con lacci volt" width="900" height="560" loading="lazy" decoding="async">
+          <img class="fallback fallback--shot" src="media/shoe-g3.webp" alt="G-3 TERRA, scarpa da trail in ripstop oliva con lacci volt" width="1800" height="1120" loading="lazy" decoding="async">
         </div>
       </section>
 
@@ -178,7 +208,7 @@
             </ul>
             <button class="btn btn--ghost" type="button" data-inspect="4">Ispeziona in 360°</button>
           </div>
-          <img class="fallback fallback--shot" src="media/shoe-g4.webp" alt="G-4 HALO, court minimal in pelle bianca con suola ghiaccio" width="900" height="560" loading="lazy" decoding="async">
+          <img class="fallback fallback--shot" src="media/shoe-g4.webp" alt="G-4 HALO, court minimal in pelle bianca con suola ghiaccio" width="1800" height="1120" loading="lazy" decoding="async">
         </div>
       </section>
     </div>
@@ -189,7 +219,8 @@
         <div class="materials__media">
           <video class="materials__video" muted playsinline preload="none" aria-hidden="true" tabindex="-1"
             data-src="media/lab.mp4" data-src-mobile="media/lab-mobile.mp4"
-            data-poster="media/lab-poster.jpg" data-poster-mobile="media/lab-mobile-poster.jpg"></video>
+            data-poster="media/hd/lab-poster.jpg" data-poster-mobile="media/hd/lab-mobile-poster.jpg"
+            data-hd-src="media/hd/lab.mp4" data-hd-src-mobile="media/hd/lab-mobile.mp4"></video>
         </div>
         <div class="materials__copy">
           <p class="kicker"><span class="kicker__dot"></span>Intermezzo · Materiali</p>
@@ -228,11 +259,11 @@
           <p class="lineup__hint">Trascina per scorrere la line-up · trascina la scarpa al centro per girarla</p>
         </div>
         <div class="fallback fallback--lineup" aria-hidden="true">
-          <img src="media/shoe-g0.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-          <img src="media/shoe-g1.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-          <img src="media/shoe-g2.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-          <img src="media/shoe-g3.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
-          <img src="media/shoe-g4.webp" alt="" width="900" height="560" loading="lazy" decoding="async">
+          <img src="media/shoe-g0.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+          <img src="media/shoe-g1.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+          <img src="media/shoe-g2.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+          <img src="media/shoe-g3.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
+          <img src="media/shoe-g4.webp" alt="" width="1800" height="1120" loading="lazy" decoding="async">
         </div>
       </div>
     </section>
@@ -288,8 +319,8 @@
       <button class="hud__btn" type="button" data-fx="warp" aria-keyshortcuts="Space" aria-label="Warp al prossimo modello (Spazio)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 6 6-6 6m7-12 6 6-6 6"/></svg><span class="hud__tip" aria-hidden="true">Warp <kbd>Spazio</kbd></span>
       </button>
-      <button class="hud__btn" type="button" data-fx="audio" aria-pressed="false" aria-keyshortcuts="M" aria-label="Audio (M)">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="hud__wave" d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg><span class="hud__tip" aria-hidden="true">Audio <kbd>M</kbd></span>
+      <button class="hud__btn" type="button" data-fx="audio" aria-pressed="false" aria-keyshortcuts="M" aria-label="Effetti sonori (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="hud__wave" d="M16 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/></svg><span class="hud__tip" aria-hidden="true">Effetti sonori <kbd>M</kbd></span>
       </button>
       <button class="hud__btn" type="button" data-fx="help" aria-expanded="false" aria-controls="hud-help" aria-label="Comandi e gesti">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14m0 3.5v.5"/></svg><span class="hud__tip" aria-hidden="true">Comandi <kbd>?</kbd></span>
@@ -304,6 +335,7 @@
         <dt>Gravità <kbd>G</kbd></dt><dd>Le scarpe cadono su un pavimento di luce e rimbalzano.</dd>
         <dt>Torcia <kbd>L</kbd></dt><dd>Una luce d'accento segue il puntatore.</dd>
         <dt>Warp <kbd>Spazio</kbd></dt><dd>Salto al modello successivo (Maiuscolo + Spazio: precedente). Anche doppio click.</dd>
+        <dt>Musica ed effetti</dt><dd>Musica dal pulsante in alto; effetti sonori sintetici <kbd>M</kbd>.</dd>
         <dt>Ispezione</dt><dd>Ologramma <kbd>H</kbd> e colorway <kbd>C</kbd>.</dd>
         <dt>Segreto</dt><dd>↑ ↑ ↓ ↓ ← → ← → B A, oppure 5 click sul logo.</dd>
       </dl>

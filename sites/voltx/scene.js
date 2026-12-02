@@ -309,7 +309,10 @@ export function createBikeScene(stage, { count = 20000, mobile = false, reduced 
   gr.addColorStop(1, 'rgba(139,44,255,0)');
   fx.fillStyle = gr;
   fx.fillRect(0, 0, 256, 256);
-  const floorMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(fc), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
+  // il pavimento si vede di taglio: anisotropia massima per non impastare l'alone in lontananza
+  const floorTex = new THREE.CanvasTexture(fc);
+  floorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const floorMat = new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(13, 6), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = FLOOR_Y + 0.005;

@@ -150,3 +150,23 @@ Senza WebGL: `noWebGLFallback()`, `key-end.webp` nel campo e `detail-1.webp` nel
 | Qualità complessiva | 9 |
 
 Problemi aperti: fps reali da confermare su hardware; su mobile il ritaglio 3:4 del video nell'hero inquadra la moto da vicino (ruote fuori campo nelle fasi 3-4).
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader**: cella a 10 segmenti che si carica con l'avanzamento reale in byte (`fetchBlob` di `_shared/engine/experience.js`:
+  video hero leggero 720p/960p, poster HD, font, creazione della scena 3D), contatore 000-100 %, registro degli asset con MB scaricati,
+  oscilloscopio a tutta larghezza che cresce con la carica, wordmark e riga di stato composti a glifi casuali. Il video finisce in
+  memoria come URL blob (scrub fluido da subito). Timeout di sicurezza 12 s. Porta d'ingresso "Entra con musica / Entra in silenzio".
+  Uscita coreografata: la cella si scarica in una linea, lo schermo si apre in due metà come un CRT e l'hero si apre dalla stessa linea;
+  l'intro della hero parte solo a quel punto. Reduced motion: dissolvenza breve.
+- **Musica**: `media/music.mp3` (originale, loop) a volume 0,45; pulsante "Audio" nella nav prima della CTA (solo barre su mobile);
+  la musica si abbassa mentre il dialog concept è aperto.
+- **HD**: dopo l'ingresso `upgradeVideo` sostituisce lo scrub con `media/hd/hero.mp4` (1920, all-intra) o `hd/hero-mobile.mp4`
+  (1080×1440); poster HD; `hd/hero-end.jpg` nel finale e nel fallback reduced motion. `part-*.webp` rigenerati dagli originali
+  (`raw/keyframes`, `raw/details`) alla risoluzione nativa del ritaglio (534-960 px di lato, webp q90). Anisotropia massima sulla
+  texture del pavimento 3D.
+- **Animazioni**: titoli delle fasi dell'hero a caratteri legati allo scrub, kicker di sezione che si compongono a glifi, titoli della
+  scheda e delle modalità a parole, celle che entrano a cascata, finestra dei componenti che si apre.
+- **Verifica**: `test-sites.mjs --only=voltx` PASS; screenshot Playwright desktop e mobile (loader al 35 % con rete rallentata, porta,
+  uscita, hero, 6 punti di scroll); audio in riproduzione dopo "Entra con musica" e pulsante `is-on`, toggle che lo ferma,
+  `video.dataset.hd === '1'`; reduced motion senza errori.

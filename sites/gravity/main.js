@@ -4,8 +4,9 @@
 // → anatomia con hotspot → drop (slide 3D) → finale con registro di volo.
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll,
-  createStage, boot, splitText, autoReveal, loadTexture, noWebGLFallback, mediaReady,
+  createStage, splitText, autoReveal, loadTexture, noWebGLFallback,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, exitLoader, upgradeVideo } from './_shared/engine/experience.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -19,42 +20,18 @@ const sstep = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t 
 const pad = (n, len) => String(n).padStart(len, '0');
 
 /* =========================================================
-   0. Video hero: 16:9 o 3:4 scelto all'avvio, mai in movimento ridotto
+   0. Video hero: 16:9 o 3:4 scelto all'avvio, mai in movimento ridotto.
+   Esperienza v2: il video leggero si scarica per intero nel loader (blob), l'HD arriva dopo l'ingresso.
    ========================================================= */
 const video = $('.hero__video');
-if (!reducedMotion) {
-  video.poster = portrait ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-  video.src = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
-  video.load();
-} else {
+const HERO_SRC = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+const HERO_HD = portrait ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
+const HERO_POSTER = portrait ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+const music = soundtrack('media/music.mp3', { volume: 0.45 });
+if (reducedMotion) {
   // le fasi diventano testo statico sotto l'ultima inquadratura
   $('.hero').appendChild($('.hero__phases'));
 }
-
-/* =========================================================
-   1. Loader: progress reale (font, video, texture dei componenti)
-   ========================================================= */
-const loaderPct = $('.loader__pct');
-const loaderG = $('.loader__gval');
-const tasks = [];
-const loaderState = { k: 0 };
-let loadedCount = 0;
-function track(p) {
-  tasks.push(p);
-  Promise.resolve(p).finally(() => {
-    loadedCount++;
-    gsap.to(loaderState, {
-      k: loadedCount / tasks.length, duration: 0.5, ease: 'power2.out', overwrite: true,
-      onUpdate: () => {
-        loaderPct.textContent = pad(Math.round(loaderState.k * 100), 3);
-        loaderG.textContent = (1 - loaderState.k).toFixed(2);
-      },
-    });
-  });
-  return p;
-}
-track(document.fonts ? document.fonts.ready : Promise.resolve());
-if (!reducedMotion) track(mediaReady(video));
 
 /* =========================================================
    2. Scroll morbido + navigazione (prima del motore, così le ancore usano gli spacer dei pin)
@@ -94,11 +71,12 @@ $$('[data-dialog]').forEach((b) => b.addEventListener('click', () => {
   lastFocus = b;
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   if (lenis) lenis.stop();
+  music.duck(0.35); // la musica si abbassa mentre parla l'avviso
   $('.modal__close').focus();
 }));
 $('.modal__close').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener('close', () => { if (lenis) lenis.start(); if (lastFocus) lastFocus.focus(); });
+dlg.addEventListener('close', () => { if (lenis) lenis.start(); music.unduck(); if (lastFocus) lastFocus.focus(); });
 
 /* =========================================================
    4. Cursore a reticolo con coordinate + pulsanti magnetici
@@ -475,6 +453,8 @@ function buildGL(partTex) {
   stage = createStage({ fov: 42, near: 0.1, far: 320, cameraPosition: [0, 0, 52], toneMapping: THREE.NoToneMapping });
   const { scene, camera, renderer } = stage;
   const dpr = renderer.getPixelRatio();
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  Object.values(partTex).forEach((tx) => { if (tx) { tx.anisotropy = maxAniso; tx.needsUpdate = true; } });
 
   // ---------- tunnel lattice: celle esagonali su un cilindro (nido d'ape) ----------
   const RINGS = isMobile ? 40 : 64;
@@ -815,15 +795,15 @@ function setupGLZones() {
 }
 
 /* =========================================================
-   17. Avvio: texture, sezioni, intro
+   17. Avvio: texture dei componenti (caricate dal loader)
    ========================================================= */
 const partNames = ['upper', 'cage', 'laces', 'insole', 'plate', 'midsole'];
 const partTex = {};
-if (hasGL) {
-  partNames.forEach((nm) => track(loadTexture(`media/part-${nm}.webp`, { srgb: false }).then((tx) => { partTex[nm] = tx; })));
-} else {
-  noWebGLFallback();
-}
+let partsLoaded = 0;
+const partJobs = hasGL
+  ? partNames.map((nm) => loadTexture(`media/part-${nm}.webp`, { srgb: false }).then((tx) => { partTex[nm] = tx; partsLoaded++; }))
+  : [];
+if (!hasGL) noWebGLFallback();
 
 // sezioni attive e colore dell'HUD (creati dopo i pin, che sono già registrati sopra)
 SECTIONS.forEach(([id], i) => {
@@ -844,9 +824,9 @@ gsap.ticker.add(hudTick);
 setSection(0);
 
 function intro() {
-  const tl = gsap.timeline({ delay: 0.15 });
+  const tl = gsap.timeline({ delay: 0.1 });
   if (reducedMotion) {
-    tl.from(['.hero__intro', '.hud', '.dock'], { autoAlpha: 0, duration: 0.4, stagger: 0.1 });
+    tl.fromTo(['.hero__intro', '.hud', '.dock'], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.05 });
     return;
   }
   const flare = $('.hero__streak').cloneNode();
@@ -862,7 +842,7 @@ function intro() {
     .from('.hud__corner', { scale: 0, duration: 0.9, ease: 'expo.out', stagger: 0.06 }, 0.15)
     .from(['.hero__intro .kicker', '.payoff', '.hero__lead'], { y: 22, autoAlpha: 0, duration: 0.9, stagger: 0.09, ease: 'power3.out' }, 0.45)
     .from(['.hud__brand', '.hud__tele', '.readout', '.hero__hint'], { autoAlpha: 0, y: -12, duration: 0.8, stagger: 0.07, ease: 'power3.out' }, 0.6)
-    .from(['.capsule', '.dock__cta'], { y: 90, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'expo.out' }, 0.7)
+    .from(['.capsule', '.dock .sound-toggle', '.dock__cta'], { y: 90, autoAlpha: 0, duration: 1, stagger: 0.08, ease: 'expo.out' }, 0.7)
     .add(() => {
       // deriva a gravità zero delle lettere
       $$('.wm i').forEach((el) => {
@@ -871,17 +851,194 @@ function intro() {
     }, 1.6);
 }
 
-boot(tasks, {
-  onReady: () => {
-    if (hasGL) {
-      try { gl = buildGL(partTex); } catch (err) { noWebGLFallback(); gl = null; }
-    }
-    setupGLZones();
-    ScrollTrigger.refresh();
-    if (activeSection >= 0) { const a = $('.capsule__links a.is-active'); placePill(a); }
-    intro();
-  },
+/* =========================================================
+   19. Rifiniture v2: ingressi sezione per sezione (solo transform, opacity, clip-path inset)
+   ========================================================= */
+const GLYPH = '0123456789.:/+-';
+function telemetry(el, dur = 0.7) {
+  // il testo arriva come una lettura di telemetria: cifre che si assestano da sinistra a destra
+  const txt = el.dataset.txt || (el.dataset.txt = el.textContent);
+  const nodes = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+  if (!nodes.length) return;
+  const node = nodes[nodes.length - 1];
+  const full = node.textContent;
+  const o = { p: 0 };
+  gsap.to(o, {
+    p: 1, duration: dur, ease: 'none',
+    onUpdate() {
+      const n = Math.floor(o.p * full.length);
+      let out = full.slice(0, n);
+      for (let i = n; i < full.length; i++) out += full[i] === ' ' ? ' ' : GLYPH[(Math.random() * GLYPH.length) | 0];
+      node.textContent = out;
+    },
+    onComplete() { node.textContent = full; },
+  });
+  return txt;
+}
+function buildReveals() {
+  if (reducedMotion) return;
+  // etichette di sezione: lettura di telemetria + esagono che ruota in posizione
+  $$('.kicker--sec, .kicker--dark, .finale__copy .kicker').forEach((k) => {
+    ScrollTrigger.create({ trigger: k, start: 'top 88%', once: true, onEnter: () => {
+      telemetry(k);
+      const d = $('.dot', k);
+      if (d) gsap.fromTo(d, { rotation: -180, scale: 0 }, { rotation: 0, scale: 1, duration: 0.8, ease: 'back.out(2)' });
+    } });
+  });
+  // drop: il titolo enorme sale lettera per lettera, le immagini si aprono dal basso
+  $$('.slide__big').forEach((el) => {
+    const chars = splitText(el, 'chars');
+    gsap.from(chars, { yPercent: 105, rotate: 8, duration: 0.9, stagger: 0.03, ease: 'expo.out', scrollTrigger: { trigger: el.closest('.slide'), start: 'top 70%' } });
+  });
+  $$('.slide__media img').forEach((img) => {
+    gsap.from(img, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.1, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: img, start: 'top 92%', once: true } });
+  });
+  gsap.from('.spec div', { x: -24, autoAlpha: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: '.spec', start: 'top 85%' } });
+  // anatomia: gli hotspot si accendono uno dopo l'altro
+  gsap.from('.viewer__spots .spot', { scale: 0, autoAlpha: 0, duration: 0.6, stagger: 0.09, ease: 'back.out(2.4)', scrollTrigger: { trigger: '.viewer', start: 'top 60%' } });
+  gsap.from('.viewer__info', { y: 30, autoAlpha: 0, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.viewer', start: 'top 55%' } });
+  // registro di volo: titolo in telemetria
+  ScrollTrigger.create({ trigger: '.flightlog__title', start: 'top 90%', once: true, onEnter: () => telemetry($('.flightlog__title'), 0.9) });
+  gsap.from('.concept-note', { y: 20, autoAlpha: 0, duration: 0.6, scrollTrigger: { trigger: '.concept-note', start: 'top 98%' } });
+}
+buildReveals();
+
+/* =========================================================
+   18. LOADER v2 — sequenza di decollo: progresso reale, gravità che scende a 0.00 g,
+   nido d'ape che si accende, porta d'ingresso, uscita a fessura con la scia infrarossa
+   ========================================================= */
+const loaderEl = $('.loader');
+const waitFrame = (v, ms) => new Promise((r) => {
+  if (v.readyState >= 2) return r();
+  const t = setTimeout(r, ms);
+  v.addEventListener('loadeddata', () => { clearTimeout(t); r(); }, { once: true });
 });
+
+function buildComb() {
+  // 19 celle esagonali (raggio 2, coordinate assiali): si accendono dal centro verso l'esterno
+  const svg = $('.loader__comb');
+  const r = 13, cells = [];
+  for (let q = -2; q <= 2; q++) {
+    for (let k = Math.max(-2, -q - 2); k <= Math.min(2, -q + 2); k++) {
+      const x = r * Math.sqrt(3) * (q + k / 2), y = r * 1.5 * k;
+      const pts = [];
+      for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); pts.push(`${(x + (r - 1.4) * Math.cos(a)).toFixed(2)},${(y + (r - 1.4) * Math.sin(a)).toFixed(2)}`); }
+      cells.push({ ring: Math.max(Math.abs(q), Math.abs(k), Math.abs(q + k)), rnd: Math.random(), pts: pts.join(' ') });
+    }
+  }
+  cells.sort((A, B) => A.ring - B.ring || A.rnd - B.rnd);
+  svg.innerHTML = cells.map((c) => `<polygon class="cell" points="${c.pts}"/>`).join('');
+  return $$('.cell', svg);
+}
+
+async function runLoader() {
+  root.classList.add('is-loading');
+  if (lenis) lenis.stop();
+  const cells = buildComb();
+  const pctEl = $('.loader__pct'), gEl = $('.loader__gval'), bar = $('.loader__bar i'), tEl = $('.loader__t');
+  const sys = Object.fromEntries($$('.loader__sys li').map((li) => [li.dataset.sys, li]));
+  const st = { video: reducedMotion ? 1 : 0, poster: 0, fonts: 0 };
+  let finished = false, shown = 0, lit = 0;
+  const t0 = performance.now();
+  const setSys = (k, txt, ok) => { const li = sys[k]; const b = $('b', li); if (b.textContent !== txt) b.textContent = txt; li.classList.toggle('is-ok', !!ok); };
+
+  if (!reducedMotion) gsap.to('.loader__glow', { opacity: 1, duration: 2.4, ease: 'sine.out' });
+  const render = () => {
+    const parts = hasGL ? partsLoaded / partNames.length : 1;
+    const real = st.video * 0.72 + st.poster * 0.06 + parts * 0.14 + st.fonts * 0.08;
+    const goal = finished ? 1 : Math.min(real, 0.99);
+    shown += (goal - shown) * (finished ? 0.22 : 0.1);
+    if (Math.abs(goal - shown) < 0.001) shown = goal;
+    pctEl.textContent = pad(Math.round(shown * 100), 3);
+    gEl.textContent = (1 - shown).toFixed(2);
+    bar.style.transform = `scaleX(${shown.toFixed(4)})`;
+    const want = Math.min(cells.length, Math.floor(shown * cells.length + 0.0001));
+    while (lit < want) {
+      const c = cells[lit++];
+      c.classList.add('is-lit');
+      if (!reducedMotion) gsap.fromTo(c, { scale: 0.4 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.5)' });
+    }
+    // T−: stima del tempo che manca, dal ritmo reale del download
+    const el = (performance.now() - t0) / 1000;
+    const eta = finished ? 0 : (shown > 0.04 ? Math.min(99.99, el * (1 - shown) / shown) : 99.99);
+    tEl.textContent = pad(eta.toFixed(2), 5);
+    setSys('video', st.video >= 1 ? 'OK' : `${pad(Math.round(st.video * 100), 3)} %`, st.video >= 1);
+    setSys('poster', st.poster >= 1 ? 'OK' : '—', st.poster >= 1);
+    setSys('parts', `${hasGL ? partsLoaded : 6}/6`, parts >= 1);
+    setSys('fonts', st.fonts ? 'OK' : '—', st.fonts);
+  };
+  gsap.ticker.add(render);
+
+  const fonts = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { st.fonts = 1; });
+  const jobs = [fonts, ...partJobs];
+  let vJob = Promise.resolve(null), pJob = Promise.resolve(null);
+  if (!reducedMotion) {
+    vJob = preload([{ url: HERO_SRC }], { fonts: false, onProgress: (v) => { st.video = v; } });
+    pJob = preload([{ url: HERO_POSTER }], { fonts: false, onProgress: (v) => { st.poster = v; } });
+  } else {
+    pJob = preload([{ url: 'media/hd/hero-end.jpg' }], { fonts: false, onProgress: (v) => { st.poster = v; } });
+  }
+  jobs.push(vJob, pJob);
+  // rete lenta: dopo 12 s si entra comunque (il video arriva in streaming)
+  await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 12000))]);
+  if (!reducedMotion) {
+    const [v, pst] = await Promise.all([Promise.race([vJob, Promise.resolve(null)]), Promise.race([pJob, Promise.resolve(null)])]);
+    video.poster = (pst && pst.urls.get(HERO_POSTER)) || HERO_POSTER;
+    video.src = (v && v.urls.get(HERO_SRC)) || HERO_SRC;
+    video.load();
+    await waitFrame(video, 3000);
+  }
+
+  // la scena 3D si costruisce ancora sotto il loader: l'uscita resta fluida
+  if (hasGL) {
+    try { gl = buildGL(partTex); } catch (err) { noWebGLFallback(); gl = null; }
+  }
+  setupGLZones();
+  ScrollTrigger.refresh();
+  if (activeSection >= 0) placePill($('.capsule__links a.is-active'));
+
+  finished = true;
+  await new Promise((r) => { const chk = () => (shown >= 1 && lit >= cells.length ? r() : setTimeout(chk, 50)); chk(); });
+  gsap.ticker.remove(render);
+  render();
+  $('.loader__label').innerHTML = 'Gravità azzerata · <span class="loader__pct">100</span>%';
+  loaderEl.setAttribute('aria-label', 'Decollo pronto: scegli come entrare');
+  if (!reducedMotion) gsap.fromTo('.loader__comb', { scale: 1.08 }, { scale: 1, duration: 0.9, ease: 'elastic.out(1, 0.4)' });
+
+  await enterGate({ loader: loaderEl, track: music });
+  root.classList.remove('is-loading');
+  soundButton(music, { mount: $('.dock__sound'), label: 'Audio' });
+}
+
+/* uscita: tutto fluttua a gravità zero, il loader si chiude in una fessura e la scia infrarossa apre la hero */
+function exitTimeline() {
+  if (reducedMotion) return null;
+  const tl = gsap.timeline({ paused: true });
+  tl.to('.loader__enter > *', { y: -30, autoAlpha: 0, duration: 0.5, stagger: 0.05, ease: 'power2.in' }, 0);
+  tl.to('.loader__label, .loader__bar', { y: -50, autoAlpha: 0, duration: 0.6, stagger: 0.05, ease: 'power2.in' }, 0.05);
+  tl.to('.loader__g', { y: -120, rotation: -4, autoAlpha: 0, duration: 0.9, ease: 'power2.in' }, 0.1);
+  $$('.loader__comb .cell').forEach((c) => {
+    tl.to(c, { x: rnd(-60, 60), y: rnd(-90, 10), rotation: rnd(-120, 120), scale: rnd(0.3, 0.9), autoAlpha: 0, duration: rnd(0.8, 1.2), ease: 'power2.out' }, rnd(0.05, 0.35));
+  });
+  tl.to('.loader__sys li', { x: 40, autoAlpha: 0, duration: 0.5, stagger: 0.05, ease: 'power2.in' }, 0.1);
+  tl.to('.loader__top, .loader__c', { autoAlpha: 0, duration: 0.5 }, 0.2);
+  tl.to('.loader__slit', { scaleX: 1, duration: 0.45, ease: 'power3.in' }, 0.55);
+  tl.add(intro, 0.95);
+  tl.fromTo(loaderEl, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(49.8% 0% 49.8% 0%)', duration: 0.55, ease: 'power3.inOut' }, 0.95);
+  tl.to('.loader__sky', { autoAlpha: 0, duration: 0.3 }, 1.1);
+  tl.to('.loader__slit', { xPercent: 102, duration: 0.45, ease: 'power3.in' }, 1.45);
+  return tl;
+}
+
+(async () => {
+  await runLoader();
+  await exitLoader(loaderEl, { timeline: exitTimeline() });
+  if (reducedMotion) intro();
+  if (lenis) lenis.start();
+  ScrollTrigger.refresh();
+  // HD: dopo l'ingresso il master 1080p sostituisce il video leggero allo stesso fotogramma
+  if (!reducedMotion) upgradeVideo(video, HERO_HD, { delay: 900 });
+})();
 
 window.addEventListener('resize', () => {
   const a = $('.capsule__links a.is-active');

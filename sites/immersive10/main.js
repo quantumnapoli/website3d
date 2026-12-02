@@ -2,6 +2,7 @@
 // Regia: una corona di dieci schermi curvi (uno per brand) vista da fuori; lo scroll fa scendere la camera
 // dentro il cerchio e poi lo fa ruotare mondo dopo mondo, prendendo palette, luce e video di ogni brand.
 import { THREE, gsap, ScrollTrigger, isMobile, smoothScroll, splitText, createStage, particles, dotTexture } from './_shared/engine/core.js';
+import { fetchBlob, soundtrack, soundButton, enterGate, exitLoader } from './_shared/engine/experience.js';
 
 const root = document.documentElement;
 const GL = root.classList.contains('is-gl');
@@ -15,7 +16,7 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const worldEls = [...document.querySelectorAll('.world')];
 const W = worldEls.map((el) => ({
   el, slug: el.dataset.slug, name: el.dataset.name,
-  bg: el.dataset.bg, fg: el.dataset.fg, ac: el.dataset.ac,
+  bg: el.dataset.bg, fg: el.dataset.fg, ac: el.dataset.ac, at: el.dataset.at || el.dataset.ac,
   url: el.querySelector('a').href,
 }));
 const N = W.length;
@@ -42,16 +43,22 @@ rnd.addEventListener('pointerenter', pickRandom);
 rnd.addEventListener('focus', pickRandom);
 rnd.addEventListener('click', () => setTimeout(pickRandom, 300));
 
+// colonna sonora: parte solo dal gesto "Entra con musica"; il pulsante nella nav la spegne e la riaccende
+const track = soundtrack('media/music.mp3', { volume: 0.45, key: 'immersive10-sound' });
+const navActions = document.querySelector('.nav__actions');
+soundButton(track, { mount: navActions, label: 'Musica' });
+
 // dialog concept (nessun form, nessun dato raccolto)
 const dlg = document.getElementById('dlg');
 let lenis = null;
 document.querySelectorAll('[data-dialog-open]').forEach((b) => b.addEventListener('click', () => {
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   root.classList.add('dlg-open');
+  track.duck(0.35);
   if (lenis) lenis.stop();
 }));
 dlg.querySelector('[data-dialog-close]').addEventListener('click', () => dlg.close());
-dlg.addEventListener('close', () => { root.classList.remove('dlg-open'); if (lenis) lenis.start(); });
+dlg.addEventListener('close', () => { root.classList.remove('dlg-open'); track.unduck(); if (lenis) lenis.start(); });
 dlg.addEventListener('click', (e) => {
   if (e.target !== dlg) return;
   const r = dlg.getBoundingClientRect();
@@ -81,21 +88,124 @@ if (!reducedMotion) {
   });
 }
 
-/* ---------- loader ---------- */
+/* ---------- loader v2: lo spettro si riempie coi byte veri ---------- */
+// Dieci barre, una per mondo: ognuna sale con i byte scaricati della sua immagine (fetch + stream → URL blob) e
+// si completa quando la texture è decodificata. Il contatore non supera mai i byte arrivati. A carico finito le barre
+// diventano un equalizzatore e compare la porta: "Entra con musica" / "Entra in silenzio". All'uscita dieci strisce
+// nei colori dei brand salgono a coprire lo schermo e si ritirano verso l'alto sulla corona.
 const loaderEl = document.querySelector('.loader');
-const lBars = loaderEl ? [...loaderEl.querySelectorAll('.loader__bars i')] : [];
-const lNum = loaderEl && loaderEl.querySelector('.loader__num');
-let loadedN = 0;
-function loaderTick(i) {
-  loadedN++;
-  if (lBars[i]) gsap.to(lBars[i], { scaleY: 1, duration: 0.5, ease: 'expo.out' });
-  if (lNum) lNum.textContent = pad(loadedN);
+root.classList.add('is-loading');
+const ld = createLoader();
+let ready = Promise.resolve();
+
+function createLoader() {
+  const el = loaderEl;
+  el.classList.add('is-live');
+  const fills = [...el.querySelectorAll('.loader__bars b')];
+  const pctEl = el.querySelector('.loader__pct');
+  const numEl = el.querySelector('.loader__num');
+  const nameEl = el.querySelector('.loader__name');
+  const n = fills.length;
+  const want = fills.map(() => (isMobile ? 280000 : 480000)); // stima iniziale, poi il content-length vero
+  const got = fills.map(() => 0);
+  const dec = fills.map(() => 0);
+  const shownBar = fills.map(() => 0);
+  const parts = { fonts: 0 };
+  const shown = { v: 0 };
+  let gate = 0; // 0 → 1 quando compare la porta: le barre diventano un equalizzatore
+  const total = () => {
+    const bytes = got.reduce((a, b) => a + b, 0) / Math.max(1, want.reduce((a, b) => a + b, 0));
+    return Math.min(1, bytes * 0.86 + parts.fonts * 0.04 + (dec.reduce((a, b) => a + b, 0) / n) * 0.1);
+  };
+  const mb = (v) => (v / 1048576).toFixed(1).replace('.', ',');
+  let label = '';
+  const setName = (txt) => {
+    if (txt === label) return;
+    label = txt;
+    nameEl.textContent = txt;
+  };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { parts.fonts = 1; });
+
+  if (!reducedMotion) {
+    gsap.from('.loader__kicker > *', { yPercent: 120, autoAlpha: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 });
+    gsap.from('.loader__bars i', { scaleY: 0, transformOrigin: '50% 100%', duration: 1, ease: 'expo.out', stagger: { each: 0.04, from: 'center' } });
+    gsap.from('.loader__count', { y: 16, autoAlpha: 0, duration: 0.8, ease: 'power3.out', delay: 0.25 });
+  }
+
+  let raf = 0;
+  const t0 = performance.now();
+  const render = () => {
+    const t = (performance.now() - t0) / 1000;
+    const target = total();
+    shown.v = Math.min(target, shown.v + Math.max((target - shown.v) * 0.1, 0.0025));
+    pctEl.textContent = String(Math.round(shown.v * 100));
+    fills.forEach((f, i) => {
+      const tb = Math.min(1, (got[i] / want[i]) * 0.9 + dec[i] * 0.1);
+      shownBar[i] += (tb - shownBar[i]) * 0.14;
+      // a barra piena un respiro appena visibile; alla porta un equalizzatore vero e proprio
+      const wob = reducedMotion ? 0 : (0.5 + 0.5 * Math.sin(t * (2.2 + i * 0.37) + i * 1.7)) * (0.05 + gate * 0.55) * shownBar[i];
+      f.style.transform = `scaleY(${(0.03 + 0.97 * shownBar[i] - wob).toFixed(3)})`;
+    });
+    // nome del mondo in arrivo (il primo non ancora completo)
+    const k = dec.findIndex((d) => !d);
+    if (gate) setName('In ascolto');
+    else if (k < 0) setName('Tutti accesi');
+    else setName(W[k] ? `${W[k].name} ${mb(got[k])}/${mb(want[k])}` : `${k + 1} · ${mb(got[k])} MB`);
+    raf = requestAnimationFrame(render);
+  };
+  render();
+
+  return {
+    bytes(i, g, t) { if (t) want[i] = t; got[i] = g; },
+    decoded(i) {
+      got[i] = want[i]; dec[i] = 1;
+      numEl.textContent = pad(dec.reduce((a, b) => a + b, 0));
+    },
+    /** tutto carico (o timeout): il contatore arriva a 100, poi la porta */
+    async finish({ timeout = false } = {}) {
+      if (timeout) { got.forEach((_, i) => { got[i] = want[i]; dec[i] = 1; }); parts.fonts = 1; numEl.textContent = pad(n); }
+      await new Promise((r) => { const w = () => (shown.v >= 0.999 ? r() : requestAnimationFrame(w)); w(); });
+      gsap.to({ v: 0 }, { v: 1, duration: reducedMotion ? 0 : 1.2, ease: 'power2.inOut', onUpdate() { gate = this.targets()[0].v; } });
+    },
+    stop() { cancelAnimationFrame(raf); },
+  };
 }
-function hideLoader() {
-  if (!loaderEl) return Promise.resolve();
-  return new Promise((res) => gsap.to(loaderEl, {
-    autoAlpha: 0, duration: 0.55, ease: 'power2.inOut', onComplete: () => { loaderEl.remove(); res(); },
-  }));
+
+/** Uscita: la porta sparisce, le barre si riempiono, dieci strisce salgono a sipario e si ritirano verso l'alto. */
+function loaderExit(intro) {
+  const tl = gsap.timeline({ paused: true });
+  if (reducedMotion) {
+    tl.to(loaderEl, { autoAlpha: 0, duration: 0.3, ease: 'power1.out' }).add(() => intro && intro(), 0);
+    return tl;
+  }
+  const strips = loaderEl.querySelectorAll('.loader__curtain i');
+  tl.to('.loader__enter > *', { autoAlpha: 0, y: -14, duration: 0.3, stagger: 0.04, ease: 'power2.in' }, 0)
+    .to('.loader__kicker, .loader__count', { autoAlpha: 0, y: -10, duration: 0.3, ease: 'power2.in' }, 0.05)
+    .to('.loader__bars', { scaleY: 1.6, autoAlpha: 0, transformOrigin: '50% 100%', duration: 0.55, ease: 'power3.in' }, 0.1)
+    .to(strips, { scaleY: 1, duration: 0.75, ease: 'expo.inOut', stagger: { each: 0.035, from: 'center' } }, 0.2)
+    .addLabel('open', 1.15)
+    .set(loaderEl, { backgroundColor: 'transparent' }, 'open')
+    .set(strips, { transformOrigin: '50% 0%' }, 'open')
+    .to(strips, { scaleY: 0, duration: 0.95, ease: 'expo.inOut', stagger: { each: 0.04, from: 'edges' } }, 'open')
+    .add(() => intro && intro(), 'open+=0.1');
+  return tl;
+}
+
+/** Sequenza comune: caricamento (tetto 12 s) → porta → uscita → intro. */
+function enter(job, intro) {
+  ready = (async () => {
+    const late = new Promise((r) => setTimeout(() => r('late'), 12000));
+    const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    const first = await Promise.race([Promise.all([job, fonts]), late]);
+    await ld.finish({ timeout: first === 'late' });
+    ScrollTrigger.refresh();
+    await enterGate({ loader: loaderEl, track });
+    root.classList.remove('is-loading');
+    if (lenis) lenis.start();
+    await exitLoader(loaderEl, { timeline: loaderExit(intro) });
+    ld.stop();
+  })();
+  return ready;
 }
 
 if (!GL) staticMode(); else glMode();
@@ -104,11 +214,20 @@ if (!GL) staticMode(); else glMode();
    Versione statica: reduced motion o niente WebGL. Tutto leggibile, niente pin.
    ===================================================================== */
 function staticMode() {
-  lBars.forEach((b, i) => loaderTick(i));
   const mv = document.querySelector('.monitor__video');
   mv.controls = true; mv.preload = 'metadata';
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(hideLoader, 250));
   if (!reducedMotion && window.gsap) ScrollTrigger.create({ trigger: 'main', start: 'top top' }); // registro minimo
+  // le dieci copertine dell'apertura arrivano col loader: avanzamento in byte reali
+  const imgs = [...document.querySelectorAll('.hero__still img')];
+  const jobs = imgs.map((img, i) => fetchBlob(img.getAttribute('src'), (g, t) => ld.bytes(i, g, t)).then((u) => {
+    img.loading = 'eager';
+    return new Promise((res) => {
+      img.addEventListener('load', res, { once: true });
+      img.addEventListener('error', res, { once: true });
+      img.src = u;
+    }).then(() => ld.decoded(i));
+  }));
+  enter(Promise.all(jobs), null);
 }
 
 /* =====================================================================
@@ -116,6 +235,7 @@ function staticMode() {
    ===================================================================== */
 function glMode() {
   lenis = smoothScroll();
+  if (lenis) lenis.stop();
 
   /* ---------- stage Three.js ---------- */
   const stage = createStage({ fov: 35, cameraPosition: [0, 5.6, 17.5], clearAlpha: 0, far: 120, toneMapping: THREE.NoToneMapping, dprMax: 1.25 });
@@ -236,21 +356,27 @@ function glMode() {
   placeFloor();
 
   // texture: fotogramma finale 16:9 su schermi orizzontali, copertina 4:5 su schermi verticali
+  // v2: texture HD (2560 px desktop, 1216×1520 mobile) scaricate col loader in byte reali → URL blob → GPU
   const loader = new THREE.TextureLoader();
-  function loadSet(onEach) {
-    return Promise.all(W.map((w, i) => new Promise((res) => {
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  function loadSet(onEach, fetcher) {
+    return Promise.all(W.map(async (w, i) => {
       const url = portrait ? `media/${w.slug}-thumb.webp` : `media/${w.slug}-frame.webp`;
-      loader.load(url, (t) => {
-        t.colorSpace = THREE.NoColorSpace; // valori sRGB grezzi: lo shader li restituisce così come sono
-        t.anisotropy = 1;
-        const P = panels[i];
-        const old = P.u.uMap.value;
-        P.u.uMap.value = t; P.u.uMapA.value = t.image.width / t.image.height; P.u.uHasMap.value = 1;
-        if (old !== blank) old.dispose();
-        if (onEach) onEach(i);
-        res();
-      }, undefined, () => { if (onEach) onEach(i); res(); });
-    })));
+      const src = fetcher ? await fetcher(url, i) : url;
+      await new Promise((res) => {
+        loader.load(src, (t) => {
+          t.colorSpace = THREE.NoColorSpace; // valori sRGB grezzi: lo shader li restituisce così come sono
+          t.anisotropy = maxAniso;
+          const P = panels[i];
+          const old = P.u.uMap.value;
+          P.u.uMap.value = t; P.u.uMapA.value = t.image.width / t.image.height; P.u.uHasMap.value = 1;
+          if (old !== blank) old.dispose();
+          if (src !== url) URL.revokeObjectURL(src);
+          if (onEach) onEach(i);
+          res();
+        }, undefined, () => { if (onEach) onEach(i); res(); });
+      });
+    }));
   }
 
   /* ---------- camera: corona vista da fuori → gru dentro il cerchio ---------- */
@@ -378,6 +504,9 @@ function glMode() {
   let vidFor = -1;
   let vidTimer = 0;
   let reelVisible = false;
+  vid.addEventListener('loadedmetadata', () => {
+    if (vidFor >= 0 && vid.videoWidth) panels[vidFor].u.uVidA.value = vid.videoWidth / vid.videoHeight;
+  });
   vid.addEventListener('playing', () => {
     // la texture video si aggancia allo schermo solo quando ci sono fotogrammi decodificati
     if (vidFor >= 0) panels[vidFor].u.uVid.value = vtex;
@@ -419,6 +548,7 @@ function glMode() {
       { y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', stagger: 0.07, delay: 0.12, overwrite: true });
     if (i > 0 && hint) gsap.to(hint, { autoAlpha: 0, duration: 0.4 });
     theme('w' + i, W[i].bg, W[i].fg, W[i].ac);
+    root.style.setProperty('--at', W[i].at);
     scheduleVideo();
   }
 
@@ -520,20 +650,20 @@ function glMode() {
     }
   });
 
-  /* ---------- avvio ---------- */
-  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
-  const texReady = loadSet(loaderTick);
-  const timeout = new Promise((r) => setTimeout(r, 3500));
-  Promise.race([Promise.all([fontsReady, texReady]), timeout]).then(() => {
-    ScrollTrigger.refresh();
-    hideLoader();
-    const tl = gsap.timeline({ delay: 0.15, onComplete: () => { introPlayed = true; } });
+  /* ---------- avvio: loader → porta d'ingresso → uscita coreografata → intro della hero ---------- */
+  const texReady = loadSet((i) => ld.decoded(i), (url, i) => fetchBlob(url, (g, t) => ld.bytes(i, g, t)));
+  gsap.set('.nav > *', { autoAlpha: 0, y: -16 });
+  enter(texReady, () => {
+    const tl = gsap.timeline({ onComplete: () => { introPlayed = true; } });
+    tl.to('.nav > *', { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 }, 0.6);
     tl.to(spinner, { v: 0.07, duration: 2.8, ease: 'power3.out' }, 0);
     panels.forEach((P, i) => tl.to(P, { intro: 1, duration: 1.5, ease: 'expo.out' }, 0.05 + i * 0.065));
     tl.to(heroChars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, 0.25);
     tl.to('.hero__num span', { scaleY: 1, duration: 1, ease: 'expo.out', stagger: 0.1 }, 0.55);
     tl.to('.hero__kicker, .hero__lead', { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, 0.7);
   });
+  // il master del metodo in memoria (URL blob, all-intra 1080×1440): lo scrub non aspetta la rete
+  ready.then(() => gsap.delayedCall(2.5, methodInMemory));
 
   /* ---------- reveal dei titoli (parole) ---------- */
   document.querySelectorAll('.index__title, .method__title, .finale__title').forEach((el) => {
@@ -549,10 +679,52 @@ function glMode() {
     });
   }
 
+  // etichette mono: decodifica a caratteri quando entrano (effetto "scramble" del catalogo, nessun hover)
+  document.querySelectorAll('.manifesto__label, .index__label, .extra__label, .method__label, .finale__label').forEach((el) => {
+    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => scramble(el) });
+  });
+  gsap.from('.finale__list li', { yPercent: 70, autoAlpha: 0, duration: 0.9, ease: 'expo.out', stagger: 0.045, scrollTrigger: { trigger: '.finale__list', start: 'top 88%' } });
+  gsap.fromTo('.extra__media', { clipPath: 'inset(0 0 100% 0 round 8px)' }, { clipPath: 'inset(0 0 0% 0 round 8px)', duration: 1.3, ease: 'expo.inOut', scrollTrigger: { trigger: '.extra', start: 'top 80%' } });
+  gsap.from('.extra__body > *', { y: 30, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.extra', start: 'top 70%' } });
+
   methodSection();
   finaleSection();
   microInteractions();
   ScrollTrigger.sort();
+}
+
+/** Scarica il master del metodo per intero e lo sostituisce senza salti (data-hd="1" a sostituzione avvenuta). */
+async function methodInMemory() {
+  const mv = document.querySelector('.monitor__video');
+  const url = mv.getAttribute('src');
+  const blob = await fetchBlob(url);
+  if (blob === url) return;
+  const t = mv.currentTime;
+  mv.addEventListener('loadeddata', () => {
+    if (t) mv.currentTime = t;
+    mv.dataset.hd = '1';
+    mv.dispatchEvent(new CustomEvent('hd-ready'));
+  }, { once: true });
+  mv.preload = 'auto';
+  mv.src = blob;
+  mv.load();
+}
+
+/** Decodifica a caratteri: il testo passa da segni casuali a quello vero, da sinistra a destra. */
+function scramble(el, { duration = 0.9 } = {}) {
+  const txt = el.dataset.txt || (el.dataset.txt = el.textContent);
+  const set = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/·';
+  const o = { p: 0 };
+  return gsap.to(o, {
+    p: 1, duration, ease: 'none',
+    onUpdate: () => {
+      const n = Math.floor(o.p * txt.length);
+      let out = txt.slice(0, n);
+      for (let k = n; k < txt.length; k++) out += txt[k] === ' ' ? ' ' : set[(Math.random() * set.length) | 0];
+      el.textContent = out;
+    },
+    onComplete: () => { el.textContent = txt; },
+  });
 }
 
 /* ---------- metodo: il master video di VERTEX comandato dallo scroll ---------- */

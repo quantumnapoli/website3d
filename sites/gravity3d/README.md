@@ -264,3 +264,26 @@ e line-up restano reversibili come prima. Fps su GPU reale: non verificati.
 - URL pubblico non verificabile da questo ambiente (rete che blocca *.netlify.app): deploy "ready" secondo Netlify.
 - Secondo giro (effetti interattivi): completato in locale, non ancora pubblicato.
 - Aperti: `media/lab.mp4` pesa 5,2 MB (il BRIEF indica ≤ 4 MB per i video non hero); fps su hardware reale da misurare.
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader**: cinque orbite (una per modello, nel suo colore d'accento) i cui archi e satelliti si chiudono con i byte reali dei
+  GLB (`loadModels` ora scarica ogni GLB con `fetchBlob` di `_shared/engine/experience.js` e passa l'URL blob al `GLTFLoader`),
+  più il video dei materiali leggero (anche lui in memoria come blob), font e creazione del mondo 3D. Registro con MB per modello,
+  percentuale al centro, wordmark GRAVITY a lettere che fluttuano a gravità zero e si allineano a caricamento finito.
+  Timeout di sicurezza 12 s. Porta d'ingresso "Entra con musica / Entra in silenzio" (anche nel fallback senza WebGL).
+  Uscita: lettere che si disperdono, orbite che schizzano verso lo spettatore e fondo che si apre come un portale
+  (gradiente radiale con `--hole`); l'intro 3D (scarpe dalla profondità, wordmark, nav, plancia) parte solo a quel punto.
+- **Musica**: `media/music.mp3` a volume 0,42, pulsante "Musica" nella nav accanto alla CTA (solo barre su mobile); si abbassa
+  mentre il buco nero ronza. Gli effetti sintetici restano separati (plancia, tasto `M`, ora "Effetti sonori").
+- **HD**: GLB rifatti da `raw/sneakers/s0-4.glb` con texture **2048** (`gltf-transform optimize --texture-size 2048`,
+  meshopt + webp; s0→g0 … s4→g4), anisotropia massima su tutte le mappe. Video dei materiali `media/hd/lab.mp4` (1920×1080,
+  25 fps, all-intra crf 20) e `media/hd/lab-mobile.mp4` (1440×812, stessa inquadratura intera di `lab-mobile.mp4`) da
+  `raw/gravity3d/lab-src.mp4`, con poster HD: dopo l'ingresso l'HD si scarica in background e sostituisce lo scrub senza salti.
+  `shoe-g0…g4.webp` (fallback senza WebGL) ri-renderizzati dai nuovi GLB a 1800×1120 webp q92: i `raw/sneakers/ref-*.png`
+  hanno un fondo grigio da studio opaco e forme leggermente diverse dai modelli 3D, quindi non adatti al fallback trasparente.
+- **Animazioni**: titolo "Materia, da vicino." a caratteri nella timeline in scrub, titolo della line-up a parole,
+  nav e plancia che entrano dopo la porta.
+- **Verifica**: `test-sites.mjs --only=gravity3d` PASS; Playwright desktop e mobile (loader al 35 % con rete rallentata, porta,
+  uscita, hero, 6 punti di scroll), audio in riproduzione dopo "Entra con musica", toggle che lo ferma, `dataset.hd === '1'`
+  sul video dei materiali; reduced motion e senza WebGL (porta + fallback HD) senza errori.

@@ -24,12 +24,40 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- LOADER: batteria che si carica col progresso reale di font e video -->
-  <div class="loader" role="status" aria-live="polite">
+  <!-- LOADER v2: la cella si carica col progresso reale in byte (video, poster, font, scena 3D),
+       l'oscilloscopio cresce con la carica, poi la porta d'ingresso con musica o in silenzio -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento di VOLT X">
+    <i class="loader__half loader__half--a" aria-hidden="true"></i>
+    <i class="loader__half loader__half--b" aria-hidden="true"></i>
+    <div class="loader__grid" aria-hidden="true"></div>
+    <canvas class="loader__scope" aria-hidden="true"></canvas>
+    <i class="loader__line" aria-hidden="true"></i>
     <div class="loader__inner">
-      <p class="loader__brand">VOLT<span>X</span></p>
-      <div class="loader__cell" aria-hidden="true"><i class="loader__fill"></i></div>
-      <p class="loader__label"><span>Carica del sistema</span> <b class="loader__pct">000</b>%</p>
+      <p class="loader__kicker"><span class="kicker__dot"></span><span class="loader__kicker-txt">Concept X-1 · avvio del sistema</span></p>
+      <p class="loader__brand" aria-label="VOLT X"><span class="loader__brand-a" aria-hidden="true">VOLT</span><span class="loader__brand-b" aria-hidden="true">X</span></p>
+      <div class="loader__cell" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        <b class="loader__spark"></b>
+      </div>
+      <div class="loader__stack">
+        <div class="loader__readout">
+          <p class="loader__pct"><b>000</b><span>%</span></p>
+          <ul class="loader__log" aria-hidden="true">
+            <li data-asset="video"><span>Video hero · scrub</span><b>—</b></li>
+            <li data-asset="poster"><span>Fotogramma iniziale</span><b>—</b></li>
+            <li data-asset="fonts"><span>Tipografia</span><b>—</b></li>
+            <li data-asset="scene"><span>Campo 3D</span><b>—</b></li>
+          </ul>
+        </div>
+        <div class="loader__enter">
+          <p class="loader__ready">Carica completa</p>
+          <div class="loader__btns">
+            <button type="button" class="btn btn--cta loader__btn loader__btn--sound" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+            <button type="button" class="btn btn--ghost loader__btn loader__btn--silent" data-enter="silent">Entra in silenzio</button>
+          </div>
+          <p class="loader__hint">Colonna sonora originale · meglio con le cuffie</p>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -78,14 +106,16 @@
     <section class="hero" id="hero" aria-label="VOLT X, Engineered from Energy">
       <div class="hero__pin">
         <div class="hero__media">
-          <img class="hero__still" src="media/hero-end.jpg" alt="La superbike elettrica X-1 con le ruote senza mozzo accese di ultravioletto, in un tunnel di luce" loading="lazy" decoding="async">
+          <img class="hero__still" src="media/hd/hero-end.jpg" alt="La superbike elettrica X-1 con le ruote senza mozzo accese di ultravioletto, in un tunnel di luce" loading="lazy" decoding="async">
           <video class="hero__video" muted playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
           <script>
+            // poster HD e video li scarica il loader (preload con avanzamento in byte → URL blob)
             (function () {
               var v = document.currentScript.previousElementSibling;
               var m = innerWidth / innerHeight < 1;
-              v.poster = m ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-              if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+              v.dataset.poster = m ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+              v.dataset.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+              v.dataset.hdSrc = m ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
             })();
           </script>
           <canvas class="arc-canvas hero__arcs" aria-hidden="true"></canvas>
@@ -299,7 +329,7 @@
         <div class="finale__layer finale__layer--bg" data-depth="1">
           <picture>
             <source media="(max-width: 760px)" srcset="media/detail-1.webp">
-            <img src="media/hero-end.jpg" alt="X-1 accelera nel tunnel, scie di luce e scintille dietro la ruota posteriore" loading="lazy" decoding="async" width="1280" height="720">
+            <img src="media/hd/hero-end.jpg" alt="X-1 accelera nel tunnel, scie di luce e scintille dietro la ruota posteriore" loading="lazy" decoding="async" width="1920" height="1080">
           </picture>
         </div>
         <div class="finale__layer finale__layer--streaks" aria-hidden="true" data-depth="2">

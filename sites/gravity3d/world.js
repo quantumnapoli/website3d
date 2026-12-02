@@ -5,30 +5,43 @@ import * as THREE from 'three';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/meshopt_decoder.module.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { fetchBlob } from './_shared/engine/experience.js';
 
 // yaw: correzione d'origine dei GLB (G-0, G-2, G-3, G-4 hanno la punta su -Z; G-1 è ruotata di circa 30°).
 // La verifica automatica della punta (più bassa del tallone) corregge comunque un eventuale verso sbagliato.
 export const MODELS = [
-  { id: 'g0', name: 'G-0 ORBIT', file: 'models/g0-orbit.glb', bytes: 727080, yaw: -90, accent: '#4a66ff' },
-  { id: 'g1', name: 'G-1 PULSE', file: 'models/g1-pulse.glb', bytes: 592096, yaw: -30, accent: '#ff4d1a' },
-  { id: 'g2', name: 'G-2 DRIFT', file: 'models/g2-drift.glb', bytes: 643720, yaw: -90, accent: '#f0cf9a' },
-  { id: 'g3', name: 'G-3 TERRA', file: 'models/g3-terra.glb', bytes: 544232, yaw: -90, accent: '#c6f432' },
-  { id: 'g4', name: 'G-4 HALO', file: 'models/g4-halo.glb', bytes: 494508, yaw: -90, accent: '#8fd6ff' },
+  { id: 'g0', name: 'G-0 ORBIT', file: 'models/g0-orbit.glb', bytes: 1185276, yaw: -90, accent: '#4a66ff' },
+  { id: 'g1', name: 'G-1 PULSE', file: 'models/g1-pulse.glb', bytes: 962004, yaw: -30, accent: '#ff4d1a' },
+  { id: 'g2', name: 'G-2 DRIFT', file: 'models/g2-drift.glb', bytes: 1124228, yaw: -90, accent: '#f0cf9a' },
+  { id: 'g3', name: 'G-3 TERRA', file: 'models/g3-terra.glb', bytes: 845528, yaw: -90, accent: '#c6f432' },
+  { id: 'g4', name: 'G-4 HALO', file: 'models/g4-halo.glb', bytes: 721704, yaw: -90, accent: '#8fd6ff' },
 ];
 
-export const SHOE_LENGTH = 1; // unità mondo: tutte le scarpe lunghe 1
+export const SHOE_LENGTH = 1;
+let MAX_ANISO = 8; // aggiornata da createWorld con il valore del renderer // unità mondo: tutte le scarpe lunghe 1
 
 /* ------------------------------------------------------------------ caricamento con avanzamento reale */
-export function loadModels(onProgress) {
+// v2: ogni GLB (texture 2048) si scarica con fetch + stream (byte veri, per modello) e passa al GLTFLoader
+// come URL blob. onModel(i, caricati, totale) aggiorna il loader; onProgress(0..1) è l'avanzamento in byte.
+export function loadModels(onProgress, onModel) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const loaded = MODELS.map(() => 0);
-  const total = MODELS.reduce((s, m) => s + m.bytes, 0);
-  const report = () => onProgress && onProgress(Math.min(1, loaded.reduce((a, b) => a + b, 0) / total));
-  return Promise.all(MODELS.map((m, i) => new Promise((resolve, reject) => {
-    loader.load(m.file, (g) => { loaded[i] = m.bytes; report(); resolve(g.scene); },
-      (e) => { loaded[i] = Math.min(m.bytes, e.loaded || 0); report(); },
-      reject);
-  })));
+  const sizes = MODELS.map((m) => m.bytes);
+  const report = () => onProgress && onProgress(Math.min(1, loaded.reduce((a, b) => a + b, 0) / sizes.reduce((a, b) => a + b, 0)));
+  return Promise.all(MODELS.map(async (m, i) => {
+    const url = await fetchBlob(m.file, (got, tot) => {
+      if (tot) sizes[i] = tot;
+      loaded[i] = got;
+      report();
+      if (onModel) onModel(i, got, tot || m.bytes);
+    });
+    const g = await loader.loadAsync(url);
+    if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+    loaded[i] = sizes[i];
+    report();
+    if (onModel) onModel(i, sizes[i], sizes[i], true);
+    return g.scene;
+  }));
 }
 
 /* ------------------------------------------------------------------ normalizzazione */
@@ -200,7 +213,8 @@ function buildPod(model, root, index) {
     o.frustumCulled = true;
     const m = o.material;
     m.envMapIntensity = 1;
-    if (m.map) m.map.anisotropy = 4;
+    // texture 2048 nitide anche di taglio (passaggio radente): anisotropia massima della GPU
+    [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap].forEach((t) => { if (t) t.anisotropy = MAX_ANISO; });
     // matrice mesh → sistema della scarpa normalizzata (fissa)
     const shoeMat = { value: pivotInv.clone().multiply(o.matrixWorld) };
     addRim(m, rim, { ...fx, uShoeMat: shoeMat });
@@ -395,6 +409,7 @@ function buildStreaks(n) {
 /* ------------------------------------------------------------------ mondo */
 export function createWorld(stage, roots, { mobile = false } = {}) {
   const { renderer, scene, camera } = stage;
+  MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
   const fogColor = new THREE.Color('#050a1f');
   scene.fog = new THREE.Fog(fogColor, 6, 19);
 

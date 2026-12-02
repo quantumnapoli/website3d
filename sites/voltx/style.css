@@ -60,22 +60,81 @@ body {
 .btn--big { min-height: 60px; padding: 0 34px; font-size: 16px; }
 .btn__short { display: none; }
 
-/* ------------------------------------------------------------ loader */
-.loader { background: var(--graphite); }
-.loader__inner { display: grid; justify-items: center; gap: 22px; font: inherit; letter-spacing: 0; text-transform: none; }
-.loader__brand { margin: 0; font: italic 800 clamp(44px, 7vw, 84px)/1 var(--display); letter-spacing: -.02em; }
-.loader__brand span { color: var(--uv); margin-left: .12em; }
+/* ------------------------------------------------------------ loader v2 (cella a segmenti, oscilloscopio, porta d'ingresso) */
+:root { --xp-fg: var(--white); --xp-bg: var(--graphite); --xp-accent: var(--plasma); --xp-font: var(--mono); }
+.loader { background: transparent; overflow: hidden; }
+.loader__half { position: absolute; left: 0; right: 0; height: 50.2%; background: var(--graphite); will-change: transform; }
+.loader__half--a { top: 0; background: linear-gradient(180deg, #08090c, var(--graphite)); }
+.loader__half--b { bottom: 0; background: linear-gradient(0deg, #08090c, var(--graphite)); }
+.loader__grid {
+  position: absolute; inset: 0; opacity: .55; pointer-events: none;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 50% / 100% 10vh,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 50% 0 / 10vw 100%;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 0%, transparent 70%);
+}
+.loader__scope { position: absolute; left: 0; top: 25%; width: 100%; height: 50%; pointer-events: none; opacity: .75; }
+.loader__line {
+  position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; opacity: 0; transform: scaleX(0);
+  background: linear-gradient(90deg, transparent, var(--uv) 18%, var(--white) 50%, var(--uv) 82%, transparent);
+  box-shadow: 0 0 18px 2px rgba(139, 44, 255, .8);
+}
+.loader__inner {
+  position: relative; z-index: 2; display: grid; justify-items: center; gap: 22px; width: min(560px, 100%); padding: 0 16px;
+  font: inherit; letter-spacing: 0; text-transform: none;
+}
+.loader__kicker { display: inline-flex; align-items: center; gap: 10px; margin: 0; font: 500 12px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--plasma); }
+.loader__brand { margin: 0; font: italic 800 clamp(56px, 9vw, 112px)/.9 var(--display); letter-spacing: -.03em; text-shadow: 0 0 40px rgba(139, 44, 255, .35); }
+.loader__brand-b { color: var(--uv); margin-left: .12em; display: inline-block; }
+.loader__brand-a { display: inline-block; }
 .loader__cell {
-  position: relative; width: min(320px, 70vw); height: 34px; padding: 4px;
-  border: 1px solid var(--line-strong); border-radius: 6px;
+  position: relative; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px;
+  width: min(420px, 82vw); height: 44px; padding: 5px; border: 1px solid var(--line-strong); border-radius: 6px;
+  transition: border-color .4s, box-shadow .4s;
 }
-.loader__cell::after { content: ''; position: absolute; right: -9px; top: 9px; width: 6px; height: 14px; border-radius: 0 3px 3px 0; background: var(--line-strong); }
-.loader__fill {
-  display: block; height: 100%; border-radius: 2px; transform-origin: left; transform: scaleX(0);
-  background: repeating-linear-gradient(90deg, var(--uv) 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+.loader__cell::after { content: ''; position: absolute; right: -10px; top: 13px; width: 6px; height: 16px; border-radius: 0 3px 3px 0; background: var(--line-strong); }
+.loader__cell i { display: block; border-radius: 2px; background: rgba(139, 44, 255, .12); transition: background-color .25s, box-shadow .25s; }
+.loader__cell i.is-on { background: linear-gradient(180deg, #a35bff, var(--uv)); box-shadow: 0 0 12px rgba(139, 44, 255, .55); }
+.loader__cell i.is-live { animation: vx-cell 0.5s steps(2) infinite; }
+@keyframes vx-cell { 0% { background: rgba(139, 44, 255, .5); } 100% { background: rgba(139, 44, 255, .18); } }
+.loader__spark {
+  position: absolute; top: -7px; bottom: -7px; left: 0; width: 2px; margin-left: -1px; background: var(--white);
+  box-shadow: 0 0 10px 2px var(--plasma), 0 0 26px 6px rgba(139, 44, 255, .7); pointer-events: none;
 }
-.loader__label { margin: 0; font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.loader__label b { color: var(--white); font-weight: 600; font-variant-numeric: tabular-nums; }
+.loader.is-charged .loader__cell { border-color: var(--plasma); box-shadow: 0 0 28px rgba(139, 44, 255, .45); }
+.loader.is-charged .loader__spark { opacity: 0; transition: opacity .3s; }
+.loader__stack { display: grid; width: 100%; min-height: 168px; }
+.loader__stack > * { grid-area: 1 / 1; }
+.loader__readout { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: start; }
+.loader__pct { margin: 0; font: 600 clamp(48px, 6vw, 68px)/1 var(--display); letter-spacing: -.02em; }
+.loader__pct b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.loader__pct span { margin-left: .08em; font-size: .4em; color: var(--plasma); vertical-align: top; }
+.loader__log { margin: 0; padding: 0; list-style: none; font: 500 12px/1.2 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.loader__log li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.loader__log li span::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 10px; vertical-align: 1px; background: var(--line-strong); transform: rotate(45deg); transition: background-color .3s, box-shadow .3s; }
+.loader__log li b { font-weight: 500; color: var(--white); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.loader__log li.is-done span::before { background: var(--uv); box-shadow: 0 0 8px var(--uv); }
+.loader__log li.is-done b { color: var(--plasma); }
+.loader__enter { margin-top: 0; align-content: start; gap: 16px; }
+.loader__enter > * { visibility: hidden; }
+.loader__ready { margin: 0; font: 500 12px/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--plasma); }
+.loader__btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.loader__btn.btn { border: 0; border-radius: 3px; min-height: 52px; padding: 0 24px; font: 600 14px/1 var(--display); letter-spacing: .08em; }
+.loader__btn.btn--ghost { color: var(--white); }
+.loader__hint { margin: 0; font-size: 12px; letter-spacing: .06em; color: var(--muted); text-align: center; text-wrap: balance; }
+
+/* pulsante musica nella nav, nello stile dei bottoni (angoli tagliati, mono) */
+.nav .sound-toggle {
+  min-height: 48px; padding: 0 16px; border: 0; border-radius: 3px; background: rgba(11, 12, 16, .55);
+  box-shadow: inset 0 0 0 1px var(--line-strong); font: 500 12px/1 var(--mono); letter-spacing: .12em; color: var(--white);
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  backdrop-filter: none; -webkit-backdrop-filter: none; transition: background-color .3s var(--ease-out), box-shadow .3s;
+}
+.nav .sound-toggle:hover { background: rgba(139, 44, 255, .18); }
+.nav .sound-toggle.is-on { box-shadow: inset 0 0 0 1px var(--plasma); }
+.nav .sound-toggle__bars i { background: var(--plasma); }
+.nav .sound-toggle__state { color: var(--plasma); }
 
 /* ------------------------------------------------------------ nav batteria */
 .nav {
@@ -462,6 +521,14 @@ body {
   .btn__short { display: inline; }
   .btn--big { min-height: 56px; padding: 0 26px; font-size: 15px; }
   .nav__menu { width: 44px; height: 44px; }
+  .nav { gap: 8px; }
+  .nav__actions { gap: 6px; }
+  .nav .sound-toggle { min-height: 44px; padding: 0 11px; gap: 6px; }
+  .nav .sound-toggle__txt, .nav .sound-toggle__state { display: none; }
+  .loader__readout { grid-template-columns: 1fr; gap: 14px; justify-items: center; }
+  .loader__log { width: 100%; }
+  .loader__stack { min-height: 230px; }
+  .loader__btns { flex-direction: column; align-items: stretch; width: 100%; }
   .nav__menu i { left: 12px; right: 12px; }
   .nav__menu i:first-of-type { top: 17px; }
   .nav__menu i:last-of-type { top: 25px; right: 18px; }

@@ -34,14 +34,35 @@
 <body>
   <a class="skip" href="#zerog">Salta il volo introduttivo</a>
 
-  <!-- LOADER: calibrazione della gravità (progress reale: font, video, texture) -->
-  <div class="loader" role="status" aria-live="polite">
-    <div class="loader__inner">
-      <svg class="loader__hex" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 88 28v44L50 94 12 72V28Z"/></svg>
-      <p class="loader__g"><span class="loader__gval">1.00</span><small>g</small></p>
-      <p class="loader__label">Calibrazione gravità <span class="loader__pct">000</span>%</p>
-      <div class="loader__bar"><i></i></div>
+  <!-- LOADER v2: sequenza di decollo. Progresso reale (video, poster, componenti 3D, font), la gravità scende
+       da 1.00 a 0.00 g, il nido d'ape della suola si accende cella per cella, poi la porta d'ingresso
+       (musica / silenzio) e l'uscita: tutto fluttua, il loader si chiude in una fessura e la scia apre la hero. -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Sequenza di decollo in corso">
+    <div class="loader__sky" aria-hidden="true"><span class="loader__horizon"></span><span class="loader__glow"></span></div>
+    <span class="loader__c loader__c--tl" aria-hidden="true"></span><span class="loader__c loader__c--tr" aria-hidden="true"></span>
+    <span class="loader__c loader__c--bl" aria-hidden="true"></span><span class="loader__c loader__c--br" aria-hidden="true"></span>
+    <div class="loader__top" aria-hidden="true">
+      <p class="loader__brand"><svg viewBox="0 0 100 100"><path d="M50 6 88 28v44L50 94 12 72V28Z"/></svg><span><strong>GRAVITY</strong><em>G-0 · sequenza di decollo</em></span></p>
+      <p class="loader__clock">T− <span class="loader__t">00.00</span> s</p>
     </div>
+    <div class="loader__core">
+      <svg class="loader__comb" viewBox="-60 -60 120 120" aria-hidden="true"></svg>
+      <p class="loader__g" aria-hidden="true"><span class="loader__gval">1.00</span><small>g</small></p>
+      <p class="loader__label">Calibrazione gravità <span class="loader__pct">000</span>%</p>
+      <div class="loader__bar" aria-hidden="true"><i></i></div>
+      <div class="loader__enter">
+        <button type="button" class="btn btn--ir loader__go" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Decolla con musica</button>
+        <button type="button" class="btn btn--ghost loader__go" data-enter="silent">Decolla in silenzio</button>
+        <p class="loader__hint">Consigliato con le cuffie · musica originale</p>
+      </div>
+    </div>
+    <ul class="loader__sys" aria-hidden="true">
+      <li data-sys="video"><span>Volo · video</span><i></i><b>000 %</b></li>
+      <li data-sys="poster"><span>Inquadratura</span><i></i><b>—</b></li>
+      <li data-sys="parts"><span>Componenti 3D</span><i></i><b>0/6</b></li>
+      <li data-sys="fonts"><span>Caratteri</span><i></i><b>—</b></li>
+    </ul>
+    <span class="loader__slit" aria-hidden="true"></span>
   </div>
 
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -82,6 +103,7 @@
       </ul>
       <span class="capsule__pill" aria-hidden="true"></span>
     </nav>
+    <span class="dock__sound"></span>
     <button class="btn btn--ir dock__cta" type="button" data-dialog data-magnet>Pre-ordina</button>
   </div>
 
@@ -91,7 +113,7 @@
       <div class="hero__stage">
         <div class="hero__media" data-depth="-10">
           <video class="hero__video" muted playsinline preload="auto" aria-hidden="true"></video>
-          <img class="hero__still" src="media/hero-end.jpg" alt="La sneaker G-0 ricomposta, con l'intersuola accesa e una scia arancio infrarosso" decoding="async">
+          <img class="hero__still" src="media/hd/hero-end.jpg" width="1920" height="1080" loading="lazy" alt="La sneaker G-0 ricomposta, con l'intersuola accesa e una scia arancio infrarosso" decoding="async">
         </div>
         <div class="hero__shade" aria-hidden="true"></div>
         <div class="hero__horizon" aria-hidden="true" data-depth="6"><span></span><span></span><span></span></div>
@@ -293,7 +315,7 @@
     <!-- 6. FINALE: ultimo fotogramma reale + registro di volo (048, rotazione 360 con lo scroll) -->
     <section class="finale" id="finale" aria-labelledby="finale-title">
       <div class="finale__sticky">
-        <img class="finale__bg" src="media/hero-end.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720" data-depth="-8">
+        <img class="finale__bg" src="media/hd/hero-end.jpg" alt="" loading="lazy" decoding="async" width="1920" height="1080" data-depth="-8">
         <div class="finale__shade" aria-hidden="true"></div>
       </div>
       <div class="finale__front">
@@ -305,14 +327,14 @@
       </div>
       <div class="flightlog" aria-label="Registro di volo: otto fotogrammi della ripresa">
         <p class="flightlog__title" aria-hidden="true">Registro di volo</p>
-        <figure class="log"><img src="media/log-1.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 00.4 s</figcaption></figure>
-        <figure class="log"><img src="media/log-2.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 02.6 s</figcaption></figure>
-        <figure class="log"><img src="media/log-3.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 03.8 s</figcaption></figure>
-        <figure class="log"><img src="media/log-4.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 05.0 s</figcaption></figure>
-        <figure class="log"><img src="media/log-5.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 06.6 s</figcaption></figure>
-        <figure class="log"><img src="media/log-6.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 08.2 s</figcaption></figure>
-        <figure class="log"><img src="media/log-7.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 10.3 s</figcaption></figure>
-        <figure class="log"><img src="media/log-8.webp" alt="" loading="lazy" decoding="async" width="440" height="440"><figcaption>T+ 12.0 s</figcaption></figure>
+        <figure class="log"><img src="media/log-1.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 00.4 s</figcaption></figure>
+        <figure class="log"><img src="media/log-2.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 02.6 s</figcaption></figure>
+        <figure class="log"><img src="media/log-3.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 03.8 s</figcaption></figure>
+        <figure class="log"><img src="media/log-4.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 05.0 s</figcaption></figure>
+        <figure class="log"><img src="media/log-5.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 06.6 s</figcaption></figure>
+        <figure class="log"><img src="media/log-6.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 08.2 s</figcaption></figure>
+        <figure class="log"><img src="media/log-7.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 10.3 s</figcaption></figure>
+        <figure class="log"><img src="media/log-8.webp" alt="" loading="lazy" decoding="async" width="928" height="928"><figcaption>T+ 12.0 s</figcaption></figure>
       </div>
     </section>
   </main>

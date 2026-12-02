@@ -107,6 +107,23 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 - **Mobile (390×844)**: `hero-mobile.mp4`, titoli impilati in alto e testo in basso, camera più lontana e burger spostato,
   etichette a destra senza linee, particelle a un terzo (sesamo 80, gocce 10, scintille 110), lista menu con immagini in linea.
 
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader**: progresso reale in byte con `preload()` (video hero leggero 16:9 o 3:4 + poster HD, font, texture 3D);
+  il video si monta come blob (scrub fluido da subito). Il numero Anton si riempie di acid dal basso, il burger si
+  impila strato per strato (7 blocchi che cadono e sbattono sulla piastra), etichetta di fase con lettere mescolate.
+  Timeout di sicurezza 12 s. Porta d'ingresso "ENTRA CON MUSICA" / "ENTRA IN SILENZIO" (`enterGate`), poi uscita
+  coreografata: gli strati esplodono con flash rosso e scossa, i nastri scappano, tre lastre diagonali si aprono sulla
+  hero. Nav, CONTROLLED/CHAOS e HUD entrano solo dopo l'ingresso. Movimento ridotto: uscita breve senza coreografia.
+- **Musica**: `media/music.mp3` (originale, royalty-free) a volume 0,45, pulsante "AUDIO" nella nav (solo barre su
+  mobile); si abbassa (duck) mentre è aperto il dialogo concept.
+- **HD**: dopo l'ingresso `upgradeVideo` sostituisce il video con `media/hd/hero.mp4` (1080p) o `hd/hero-mobile.mp4`
+  (1080×1440) allo stesso fotogramma; poster HD; `hd/hero-end.jpg` nel finale e nel movimento ridotto.
+  Rigenerati dagli originali: texture del burger 3D (`media/tex/*.webp`, 2048 px da `raw/keyframes/brutal-end.png`,
+  anisotropia massima anche per le texture procedurali) e `menu-chaos.webp` (864×1080 dal master 1080p).
+- **Animazioni**: righe del menu che si aprono a saracinesca, foto della piastra con taglio e respiro in scrub,
+  etichette mescolate all'ingresso delle sezioni, comandi dell'anatomia e CTA finali che sbattono dentro.
+
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
 - [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)

@@ -23,12 +23,33 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- LOADER: progresso reale (font, video hero, texture) -->
-  <div class="loader" role="status" aria-live="polite">
-    <div class="loader__tape" aria-hidden="true"><span>ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶</span></div>
-    <p class="loader__label">[ SCALDO LA PIASTRA ]</p>
-    <p class="loader__num"><span class="loader__pct">000</span><small>%</small></p>
-    <div class="loader__bar"><i></i></div>
+  <!-- LOADER v2: progresso reale (video hero, poster, font, texture 3D), il burger si impila strato per strato,
+       poi la porta d'ingresso (musica / silenzio) e l'uscita a lastre diagonali dentro la hero -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento in corso">
+    <div class="loader__slabs" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="loader__tape loader__tape--a" aria-hidden="true"><span>ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶ ATTENZIONE ✶ CALDO ✶</span></div>
+    <div class="loader__tape loader__tape--b" aria-hidden="true"><span>NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶ SFRIGOLA ✶ NON TOCCARE ✶ SFRIGOLA ✶</span></div>
+    <div class="loader__grid">
+      <div class="loader__stack" aria-hidden="true">
+        <i class="ls ls--bun"></i><i class="ls ls--sauce"></i><i class="ls ls--cheese"></i><i class="ls ls--patty"></i><i class="ls ls--cheese"></i><i class="ls ls--patty"></i><i class="ls ls--base"></i>
+        <span class="loader__plate"></span>
+      </div>
+      <div class="loader__info">
+        <p class="loader__label">[ <span class="loader__step">SCALDO LA PIASTRA</span> ]</p>
+        <p class="loader__num" aria-hidden="true">
+          <span class="loader__digits loader__digits--line"><span class="loader__pct">000</span></span>
+          <span class="loader__digits loader__digits--fill"><span class="loader__pct">000</span></span>
+          <small>%</small>
+        </p>
+        <div class="loader__bar"><i></i></div>
+        <p class="loader__meta"><span class="loader__layers">STRATI 0/7</span><span>BRUTAL ✶ CONTROLLED CHAOS</span></p>
+        <div class="loader__enter">
+          <button type="button" class="btn btn--acid loader__go" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>ENTRA CON MUSICA</button>
+          <button type="button" class="btn btn--line loader__go" data-enter="silent">ENTRA IN SILENZIO</button>
+          <p class="loader__hint">[ VOLUME SU. È UN BURGER CHE ESPLODE. ]</p>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="grain" aria-hidden="true"></div>
@@ -43,6 +64,7 @@
       <a href="#piastra" data-shuffle>[ PIASTRA ]</a>
       <a href="#finale" data-shuffle>[ TRUCK ]</a>
     </nav>
+    <span class="nav__sound"></span>
     <button class="btn btn--acid nav__cta" type="button" data-concept>ORDINA ORA</button>
     <button class="burger-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Apri il menu">
       <span class="bb bb--top"></span><span class="bb bb--mid"></span><span class="bb bb--bot"></span>
@@ -66,7 +88,7 @@
       <div class="hero__stage">
         <div class="hero__media">
           <video class="hero__video" muted playsinline preload="auto" aria-hidden="true"></video>
-          <img class="hero__still" src="media/hero-end.jpg" alt="Smash burger doppio con cheddar che cola, cetrioli, cipolla e brioche al sesamo, sospeso nel buio con fumo" decoding="async">
+          <img class="hero__still" src="media/hd/hero-end.jpg" width="1920" height="1080" loading="lazy" alt="Smash burger doppio con cheddar che cola, cetrioli, cipolla e brioche al sesamo, sospeso nel buio con fumo" decoding="async">
         </div>
         <div class="hero__shade" aria-hidden="true"></div>
 
@@ -191,7 +213,7 @@
           <h3 class="row__name" data-scramble>CHAOS STACK</h3>
           <p class="row__desc">Triplo smash, triplo cheddar, cipolla caramellata. Arriva già esploso: il resto tocca a te.</p>
           <span class="row__tag">[ SOLO PER ADULTI AFFAMATI ]</span>
-          <img class="row__img" src="media/menu-chaos.webp" alt="CHAOS STACK: gli strati del burger esplosi a mezz'aria" loading="lazy" decoding="async" width="720" height="900">
+          <img class="row__img" src="media/menu-chaos.webp" alt="CHAOS STACK: gli strati del burger esplosi a mezz'aria" loading="lazy" decoding="async" width="864" height="1080">
         </li>
       </ul>
       <div class="list-media" aria-hidden="true"></div>
@@ -232,7 +254,7 @@
 
     <!-- 5. FINALE -->
     <section class="final" id="finale" aria-labelledby="final-title">
-      <div class="final__media"><img src="media/hero-end.jpg" alt="" loading="lazy" decoding="async" width="1280" height="720"></div>
+      <div class="final__media"><img src="media/hd/hero-end.jpg" alt="" loading="lazy" decoding="async" width="1920" height="1080"></div>
       <div class="final__shade" aria-hidden="true"></div>
       <div class="final__copy">
         <p class="tag">[ FINE DEL CAOS. PER OGGI. ]</p>

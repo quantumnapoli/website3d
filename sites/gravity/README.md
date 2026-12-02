@@ -77,6 +77,24 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 | 5 | Drop | normale | `detail-2`, key-end, colorway | scheda di fantasia | — |
 | 6 | Finale | 100vh | `hero-end.jpg` | CTA | — |
 
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader**: progresso reale in byte con `preload()` (video hero leggero 16:9 o 3:4 + poster HD, sei componenti
+  dell'anatomia, font); il video si monta come blob. Un favo esagonale di 19 celle si accende dal centro verso
+  l'esterno, la lettura "g" scende verso lo zero, conto alla rovescia T− stimato e righe di sistema che passano a OK.
+  Timeout di sicurezza 12 s. Porta d'ingresso "Decolla con musica" / "Decolla in silenzio" (`enterGate`), poi uscita
+  coreografata: le celle si disperdono a gravità zero, la lettura sale, una fessura arancione taglia lo schermo e il
+  loader si chiude a feritoia sulla hero. Wordmark, HUD e dock entrano solo dopo l'ingresso. Movimento ridotto:
+  uscita breve, comparsa in dissolvenza.
+- **Musica**: `media/music.mp3` (originale, royalty-free) a volume 0,45, pulsante "Audio" nel dock (cerchio con sole
+  barre su mobile); si abbassa (duck) mentre è aperto il dialogo concept.
+- **HD**: dopo l'ingresso `upgradeVideo` sostituisce il video con `media/hd/hero.mp4` (1080p) o `hd/hero-mobile.mp4`
+  (1080×1440) allo stesso fotogramma; poster HD; `hd/hero-end.jpg` nel fermo della hero e nello sfondo del finale.
+  Rigenerati dagli originali: foto del registro di volo (`log-1..8.webp`, 928×928 dal master 1080p) e componenti
+  dell'anatomia (`part-*.webp`, ~1800 px da `raw/details/gravity-detail-1.png`); texture 3D con anisotropia massima.
+- **Animazioni**: etichette di sezione in "telemetria" (cifre che si assestano), titoli del drop lettera per lettera,
+  foto che si aprono dal basso, specifiche in sequenza, hotspot dell'anatomia che si accendono uno dopo l'altro.
+
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
 - [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)

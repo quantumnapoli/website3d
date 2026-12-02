@@ -7,6 +7,7 @@ import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable,
   smoothScroll, createStage, noWebGLFallback,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, exitLoader, upgradeVideo } from './_shared/engine/experience.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -104,36 +105,19 @@ function flash(color = '#E4FF1A', peak = 0.85) {
 const video = $('.hero__video');
 const portrait = window.innerWidth / window.innerHeight < 1;
 let videoDur = 12.24;
-let videoLoad = 0; // 0..1, progresso reale del download per il loader
-// Il master all-intra si scarica per intero e si monta come blob: così è sempre "seekable",
-// anche su server senza richieste Range, e lo scrub non aspetta la rete.
-async function loadHeroVideo(url) {
-  try {
-    const res = await fetch(url);
-    if (!res.ok || !res.body) throw new Error('fetch');
-    const total = +res.headers.get('content-length') || 6e6;
-    const reader = res.body.getReader();
-    const chunks = []; let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value); got += value.length; videoLoad = Math.min(got / total, 0.99);
-    }
-    video.src = URL.createObjectURL(new Blob(chunks, { type: 'video/mp4' }));
-  } catch (e) {
-    video.src = url;
-  }
-  video.load();
-  videoLoad = 1;
-}
+// Esperienza v2: il video leggero (all-intra) si precarica per intero nel loader e si monta come blob,
+// dopo l'ingresso arriva la versione HD (1080p / 1080×1440) che lo sostituisce senza salti.
+const HERO_SRC = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+const HERO_HD = portrait ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
+const HERO_POSTER = portrait ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+const track = soundtrack('media/music.mp3', { volume: 0.45 });
 if (!RM) {
-  video.poster = portrait ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-  loadHeroVideo(portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4');
   video.addEventListener('loadedmetadata', () => {
     videoDur = video.duration || videoDur;
     // iOS: un play/pause "sblocca" la decodifica dei fotogrammi per lo scrub
     const p = video.play(); if (p && p.then) p.then(() => video.pause()).catch(() => {});
   }, { once: true });
+  video.addEventListener('hd-ready', () => { videoDur = video.duration || videoDur; });
 }
 
 // lettere dei titoli giganti
@@ -251,13 +235,14 @@ const anat = { p: 0, ps: 0, hot: -1, hold: 0, holding: false, kick: 0, burst: 0,
 let texturesReady = Promise.resolve();
 const hasGL = webglAvailable();
 
+let maxAniso = 4; // aggiornato con il massimo della GPU appena esiste il renderer
 function canvasTex(w, h, draw, { srgb = true, repeat = false } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 4;
+  t.anisotropy = maxAniso;
   return t;
 }
 let seed = 11;
@@ -350,6 +335,7 @@ function buildAnatomy() {
 
   const stage = createStage({ canvas, fov: 30, cameraPosition: [0, 0.8, 10.5], toneMapping: THREE.NoToneMapping, exposure: 1 });
   const { scene, camera, renderer } = stage;
+  maxAniso = renderer.capabilities.getMaxAnisotropy();
   const PR = renderer.getPixelRatio();
   const LOW = isMobile;
   stage.setActive(false);
@@ -1021,6 +1007,37 @@ function buildFinal() {
   }
 }
 
+/* ======================================================================
+   6. RIFINITURE v2: ingressi sezione per sezione (solo transform, opacity, clip-path inset)
+   ====================================================================== */
+function buildReveals() {
+  if (RM) return;
+  // anatomia: etichetta che si mescola, comandi e misuratore che salgono
+  ScrollTrigger.create({ trigger: '#anatomia', start: 'top 55%', once: true, onEnter: () => scramble($('.anat__head .tag'), 0.6) });
+  gsap.from('.anat__ctrl > *, .anat__meter', { y: 40, autoAlpha: 0, stagger: 0.08, duration: 0.7, ease: 'expo.out', scrollTrigger: { trigger: '#anatomia', start: 'top 40%' } });
+
+  // menu: ogni riga si apre come una saracinesca da sinistra, il numero arriva per ultimo
+  $$('.row').forEach((row) => {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 90%', once: true } });
+    tl.from(row, { clipPath: 'inset(0 100% 0 0)', duration: 0.75, ease: 'expo.inOut', clearProps: 'clipPath' })
+      .from($('.row__n', row), { xPercent: -120, autoAlpha: 0, duration: 0.4, ease: 'back.out(2)' }, 0.45)
+      .from($('.row__desc', row), { y: 18, autoAlpha: 0, duration: 0.5, ease: 'power3.out' }, 0.4)
+      .from($('.row__tag', row), { x: 30, autoAlpha: 0, duration: 0.5, ease: 'power3.out' }, 0.5);
+  });
+
+  // piastra: le due foto si aprono con un taglio verticale, poi l'immagine respira con lo scroll
+  $$('.plate__img').forEach((f, i) => {
+    gsap.from(f, { clipPath: i ? 'inset(0 0 100% 0)' : 'inset(100% 0 0 0)', duration: 0.9, ease: 'expo.inOut', clearProps: 'clipPath', scrollTrigger: { trigger: f, start: 'top 85%', once: true } });
+    gsap.fromTo($('img', f), { scale: 1.28 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  ScrollTrigger.create({ trigger: '.plate__copy', start: 'top 85%', once: true, onEnter: () => scramble($('.plate__copy .tag'), 0.6) });
+
+  // finale: etichetta mescolata, pulsanti che sbattono dentro
+  ScrollTrigger.create({ trigger: '#finale', start: 'top 40%', once: true, onEnter: () => scramble($('.final__copy .tag'), 0.7) });
+  gsap.from('.final__ctas .btn', { scale: 0.6, rotation: (i) => (i ? 6 : -6), autoAlpha: 0, stagger: 0.12, duration: 0.6, ease: 'back.out(2.4)', scrollTrigger: { trigger: '#finale', start: 'top 20%' } });
+  gsap.from('.concept-note', { y: 20, autoAlpha: 0, duration: 0.6, scrollTrigger: { trigger: '.concept-note', start: 'top 98%' } });
+}
+
 /* dialog concept */
 function buildDialog() {
   const dlg = $('#concept-dialog');
@@ -1029,10 +1046,11 @@ function buildDialog() {
     opener = b; closeMenu(false);
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
     lenis && lenis.stop();
+    track.duck(0.35); // la musica si abbassa mentre il dialogo parla
   }));
   $('.concept__close', dlg).addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { lenis && lenis.start(); opener && opener.focus(); });
+  dlg.addEventListener('close', () => { lenis && lenis.start(); track.unduck(); opener && opener.focus(); });
 }
 
 /* nav: voce attiva, shuffle al passaggio, menu mobile rosso */
@@ -1075,48 +1093,125 @@ function buildNav() {
 }
 
 /* ======================================================================
-   LOADER con progresso reale + ingresso del wordmark
+   LOADER v2 — progresso reale in byte, il burger si impila strato per strato,
+   porta d'ingresso (musica / silenzio), uscita a lastre diagonali dentro la hero
    ====================================================================== */
-function runLoader() {
-  const pctEl = $('.loader__pct'), bar = $('.loader__bar i');
-  const t0 = performance.now();
-  const st = { fonts: 0, tex: 0, video: RM ? 1 : 0 };
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { st.fonts = 1; });
-  texturesReady.then(() => { st.tex = 1; });
-  const vProg = () => {
-    if (RM) return 1;
-    return videoLoad >= 1 ? (video.readyState >= 2 ? 1 : 0.99) : videoLoad * 0.99;
+const STEPS = [[0, 'SCALDO LA PIASTRA'], [0.18, 'SCHIACCIO LA CARNE'], [0.42, 'FONDO IL CHEDDAR'], [0.66, 'TOSTO IL PANE'], [0.88, 'IMPILO IL CAOS']];
+const waitFrame = (v, ms) => new Promise((r) => {
+  if (v.readyState >= 2) return r();
+  const t = setTimeout(r, ms);
+  v.addEventListener('loadeddata', () => { clearTimeout(t); r(); }, { once: true });
+});
+
+async function runLoader() {
+  const loaderEl = $('.loader');
+  const html = document.documentElement;
+  html.classList.add('is-loading');
+  lenis && lenis.stop();
+  const pcts = $$('.loader__pct'), fillEl = $('.loader__digits--fill'), bar = $('.loader__bar i');
+  const stepEl = $('.loader__step'), layersEl = $('.loader__layers');
+  const stack = $$('.ls').reverse(); // dal basso: base, polpetta, cheddar, …, cupola
+  let preP = 0, texP = 0, finished = false, shown = 0, built = 0, step = -1;
+  texturesReady.then(() => { texP = 1; });
+
+  // uno strato cade e sbatte sulla piastra
+  const drop = (el, i) => {
+    if (RM) { gsap.set(el, { visibility: 'visible' }); return; }
+    gsap.timeline()
+      .fromTo(el, { visibility: 'visible', y: -window.innerHeight * 0.7, rotation: gsap.utils.random(-14, 14) }, { y: 0, rotation: 0, duration: 0.42, ease: 'power4.in' })
+      .fromTo(el, { scaleY: 0.55, scaleX: 1.12 }, { scaleY: 1, scaleX: 1, duration: 0.5, ease: 'elastic.out(1, 0.45)' })
+      .add(() => { if (i === stack.length - 1) shake('.loader__stack', 10, 5); }, 0.42);
   };
-  let shown = 0;
-  return new Promise((resolve) => {
-    const tick = () => {
-      const el = (performance.now() - t0) / 1000;
-      st.video = Math.max(st.video, vProg());
-      const real = st.fonts * 0.12 + st.tex * 0.13 + st.video * 0.75;
-      // pronto: tutto caricato, oppure video già decodificabile e almeno metà scaricata, oppure timeout
-      const ready = (st.fonts && st.tex && st.video > 0.995) || el > 7;
-      const goal = ready ? 1 : real;
-      shown += (goal - shown) * (ready ? 0.35 : 0.2);
-      pctEl.textContent = String(Math.round(shown * 100)).padStart(3, '0');
-      bar.style.transform = `scaleX(${shown.toFixed(3)})`;
-      if (ready && shown > 0.985) { pctEl.textContent = '100'; resolve(); return; }
-      requestAnimationFrame(tick);
-    };
-    tick();
-  });
+  const render = () => {
+    const goal = finished ? 1 : Math.min(preP * 0.88 + texP * 0.12, 0.99);
+    shown += (goal - shown) * (finished ? 0.25 : 0.12);
+    if (Math.abs(goal - shown) < 0.002) shown = goal;
+    const n = String(Math.round(shown * 100)).padStart(3, '0');
+    pcts.forEach((el) => { if (el.textContent !== n) el.textContent = n; });
+    fillEl.style.clipPath = `inset(${((1 - shown) * 100).toFixed(2)}% 0 0 0)`;
+    bar.style.transform = `scaleX(${shown.toFixed(4)})`;
+    const want = Math.min(stack.length, Math.floor(shown * stack.length + 0.0001));
+    while (built < want) { drop(stack[built], built); built++; }
+    layersEl.textContent = `STRATI ${built}/7`;
+    let st = 0; STEPS.forEach(([t], i) => { if (shown >= t) st = i; });
+    if (st !== step) { step = st; stepEl.textContent = stepEl.dataset.txt = STEPS[st][1]; scramble(stepEl, 0.4); }
+  };
+  gsap.ticker.add(render);
+
+  const assets = RM ? [{ url: 'media/hd/hero-end.jpg' }] : [{ url: HERO_SRC, weight: 8 }, { url: HERO_POSTER, weight: 1 }];
+  const job = preload(assets, { onProgress: (v) => { preP = v; } });
+  // rete lenta: dopo 12 s si entra comunque e il video arriva in streaming
+  const res = await Promise.race([job, new Promise((r) => setTimeout(() => r(null), 12000))]);
+  const urls = res ? res.urls : new Map();
+  if (!RM) {
+    video.poster = urls.get(HERO_POSTER) || HERO_POSTER;
+    video.src = urls.get(HERO_SRC) || HERO_SRC;
+    video.load();
+    await waitFrame(video, 3000);
+  }
+  await Promise.race([texturesReady, new Promise((r) => setTimeout(r, 1500))]);
+  finished = true;
+  await new Promise((r) => { const chk = () => (shown >= 1 && built >= stack.length ? r() : setTimeout(chk, 50)); chk(); });
+  gsap.ticker.remove(render);
+  stepEl.textContent = stepEl.dataset.txt = 'PRONTO. SI ENTRA.'; scramble(stepEl, 0.4);
+  if (!RM) {
+    gsap.fromTo('.loader__num', { scale: 1.06 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)', transformOrigin: '0% 100%' });
+    flash('#E4FF1A', 0.25);
+  }
+  loaderEl.setAttribute('aria-label', 'Caricamento completato: scegli come entrare');
+
+  const { sound } = await enterGate({ loader: loaderEl, track });
+  html.classList.remove('is-loading');
+  soundButton(track, { mount: $('.nav__sound'), label: 'AUDIO' });
+  return sound;
 }
 
+/* uscita coreografata: gli strati esplodono, i nastri scappano, le lastre si aprono sulla hero */
+function exitTimeline() {
+  if (RM) return null;
+  const R = gsap.utils.random;
+  const tl = gsap.timeline({ paused: true });
+  tl.to('.loader__enter > *', { y: 24, autoAlpha: 0, duration: 0.25, stagger: 0.04, ease: 'power2.in' }, 0);
+  tl.to('.loader__label, .loader__num, .loader__bar, .loader__meta', { x: -80, autoAlpha: 0, duration: 0.35, stagger: 0.04, ease: 'power3.in' }, 0.05);
+  tl.add(() => { flash('#FF2A00', 0.55); shake('.loader__grid', 22, 9); }, 0.32);
+  $$('.ls').forEach((el) => {
+    tl.to(el, {
+      x: R(-0.55, 0.55) * window.innerWidth, y: R(-0.7, 0.5) * window.innerHeight, rotation: R(-200, 200),
+      scale: R(0.5, 1.8), autoAlpha: 0, duration: 0.8, ease: 'power3.out',
+    }, 0.32 + R(0, 0.06));
+  });
+  tl.to('.loader__plate', { scaleX: 0, autoAlpha: 0, duration: 0.3, ease: 'power3.in' }, 0.32);
+  tl.to('.loader__tape--a', { xPercent: -120, duration: 0.6, ease: 'power3.in' }, 0.3);
+  tl.to('.loader__tape--b', { xPercent: 120, duration: 0.6, ease: 'power3.in' }, 0.3);
+  tl.add(() => $('.loader').classList.add('is-leaving'), 0.62);
+  tl.to('.loader__slabs i', { xPercent: (i) => (i === 1 ? 125 : -125), duration: 0.8, stagger: 0.07, ease: 'expo.inOut' }, 0.62);
+  tl.add(intro, 0.95);
+  return tl;
+}
+
+/* la hero entra solo dopo la porta d'ingresso: nav, CONTROLLED/CHAOS, prima scossa, testo, HUD */
+function prepIntro() {
+  if (RM) return;
+  gsap.set(giants(0), { yPercent: 130 });
+  gsap.set('.hero__hud, .hero__hint', { autoAlpha: 0 });
+  gsap.set('.nav', { yPercent: -110 });
+  gsap.set('.nav__logo, .nav__links a, .nav__cta, .burger-btn', { autoAlpha: 0 });
+}
 function intro() {
-  const loaderEl = $('.loader');
-  document.documentElement.classList.add('is-ready');
   ScrollTrigger.refresh();
-  if (RM) { gsap.to(loaderEl, { autoAlpha: 0, duration: 0.3, onComplete: () => loaderEl.remove() }); return; }
+  lenis && lenis.start();
+  if (RM) return;
   const tl = gsap.timeline();
-  tl.to(loaderEl, { yPercent: -100, duration: 0.75, ease: 'expo.inOut', onComplete: () => loaderEl.remove() });
-  tl.from(giants(0), { yPercent: 130, rotation: () => gsap.utils.random(-14, 14), duration: 0.7, stagger: 0.035, ease: 'expo.out' }, 0.45);
-  tl.add(() => { shake(['.hero__type', '.hero__media'], 12, 6); }, 0.95);
-  tl.fromTo(phases[0], { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'expo.out' }, 1.0);
-  tl.from('.hero__hud, .hero__hint', { autoAlpha: 0, y: 12, duration: 0.4, stagger: 0.08 }, 1.1);
+  tl.to('.nav', { yPercent: 0, duration: 0.6, ease: 'expo.out' }, 0);
+  tl.fromTo('.nav__logo', { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'expo.out' }, 0.15);
+  tl.fromTo('.nav__links a', { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.06, ease: 'power3.out', onStart: () => $$('.nav__links a').forEach((a) => scramble(a, 0.5)) }, 0.25);
+  tl.fromTo('.nav .sound-toggle, .burger-btn', { autoAlpha: 0, y: -16 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out' }, 0.45);
+  tl.fromTo('.nav__cta', { autoAlpha: 0, scale: 1.6 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(2.2)' }, 0.55);
+  tl.fromTo(giants(0), { rotation: () => gsap.utils.random(-14, 14) }, { yPercent: 0, rotation: 0, duration: 0.7, stagger: 0.035, ease: 'expo.out' }, 0.05);
+  tl.add(() => { shake(['.hero__type', '.hero__media'], 12, 6); }, 0.55);
+  tl.fromTo(phases[0], { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: 'expo.out' }, 0.6);
+  tl.to('.hero__hud, .hero__hint', { autoAlpha: 1, duration: 0.4, stagger: 0.08 }, 0.7);
+  tl.fromTo('.hero__hud', { y: 12 }, { y: 0, duration: 0.4 }, 0.7);
 }
 
 /* ======================================================================
@@ -1128,7 +1223,14 @@ anatomyScroll();
 buildMenu();
 buildPlate();
 buildFinal();
+buildReveals();
 buildDialog();
 buildNav();
 ScrollTrigger.refresh();
-runLoader().then(intro);
+prepIntro();
+runLoader().then(async () => {
+  await exitLoader($('.loader'), { timeline: exitTimeline() });
+  if (RM) intro();
+  // HD: dopo l'ingresso la versione 1080p sostituisce quella leggera, allo stesso fotogramma
+  if (!RM) upgradeVideo(video, HERO_HD, { delay: 900 });
+});
