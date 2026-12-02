@@ -12,6 +12,7 @@ import {
 import { PLAYERS } from './players.js';
 import { LBA, EURO } from './standings.js';
 import { initSound, whoosh, scan, open as sfxOpen } from './sound.js';
+import { initFlight } from './flight.js';
 import { introLoader } from './loader.js';
 import { veilOut, veilReset } from './transition.js';
 
@@ -1330,3 +1331,6 @@ if (lenis) $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => 
   e.preventDefault();
   lenis.scrollTo(a.getAttribute('href') === '#top' ? 0 : t, { duration: 1.4 });
 }));
+
+// Dal Golfo al parquet: la ripresa da drone guidata dallo scroll
+initFlight();
