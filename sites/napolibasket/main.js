@@ -370,6 +370,8 @@ function runExperience() {
   ScrollTrigger.create({ trigger: '#rosa', start: 'top 60%', end: 'top top', onUpdate: (s) => { flow.b = s.progress; } });
   gsap.from(chars.match, { yPercent: 115, duration: 1, stagger: 0.03, ease: 'expo.out', scrollTrigger: { trigger: '.match__title', start: 'top 82%' } });
   gsap.from('.match__vs', { scale: 0, rotate: -30, duration: 0.9, ease: 'back.out(2)', scrollTrigger: { trigger: '.match__title', start: 'top 82%' } });
+  // gli stemmi entrano girando su sé stessi, come una moneta lanciata a centrocampo
+  gsap.from('.match__crest', { rotateY: (i) => (i ? -540 : 540), scale: 0.3, autoAlpha: 0, duration: 1.6, ease: 'expo.out', stagger: 0.15, scrollTrigger: { trigger: '.match__title', start: 'top 82%' } });
   $$('[data-reveal]').forEach((el) => gsap.from(el, { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   gsap.from('.tile', { y: 70, autoAlpha: 0, rotateX: -25, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.tiles', start: 'top 90%' } });
 
@@ -552,6 +554,23 @@ function introDom(webgl) {
   magnetic();
   tilt();
   navSpy();
+  countdown();
+}
+
+function countdown() {
+  const el = $('[data-countdown]');
+  if (!el) return;
+  const target = new Date(el.dataset.countdown).getTime();
+  const pad = (n) => String(n).padStart(2, '0');
+  const tick = () => {
+    let d = Math.max(0, target - Date.now()) / 1000;
+    const g = Math.floor(d / 86400); d -= g * 86400;
+    const h = Math.floor(d / 3600); d -= h * 3600;
+    const m = Math.floor(d / 60); const s = Math.floor(d - m * 60);
+    el.textContent = target > Date.now() ? `${g}g ${pad(h)}h ${pad(m)}m ${pad(s)}s` : 'Si gioca';
+  };
+  tick();
+  setInterval(tick, 1000);
 }
 
 function prepChars() {

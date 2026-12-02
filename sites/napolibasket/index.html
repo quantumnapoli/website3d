@@ -97,10 +97,17 @@
       <div class="match__inner">
         <p class="kicker kicker--spaced" data-reveal>Prossima partita</p>
         <h2 class="match__title" id="match-title">
-          <span class="match__team" data-chars>Napoli</span>
+          <span class="match__side">
+            <img class="match__crest" src="media/brand/logo.svg" alt="" width="160" height="160">
+            <span class="match__team" data-chars>Napoli</span>
+          </span>
           <span class="match__vs" aria-label="contro">vs</span>
-          <span class="match__team match__team--away" data-chars>Avversario</span>
+          <span class="match__side match__side--away">
+            <span class="match__team match__team--away" data-chars>Milano</span>
+            <img class="match__crest" src="media/brand/olimpia-milano.svg" alt="" width="160" height="160">
+          </span>
         </h2>
+        <p class="match__sub" data-reveal>Napoli Basket <span aria-hidden="true">·</span> Olimpia Milano</p>
 
         <div class="fixture" data-reveal>
           <div class="fixture__cell">
@@ -109,7 +116,11 @@
           </div>
           <div class="fixture__cell">
             <span class="fixture__label">Data e ora</span>
-            <strong class="tbd">Da confermare</strong>
+            <strong><time datetime="2026-12-13T18:15">Dom 13 dic, 18:15</time></strong>
+          </div>
+          <div class="fixture__cell">
+            <span class="fixture__label">Palla a due tra</span>
+            <strong class="countdown" data-countdown="2026-12-13T18:15:00+01:00" aria-live="off">—</strong>
           </div>
           <div class="fixture__cell">
             <span class="fixture__label">Palazzetto</span>
@@ -117,7 +128,6 @@
           </div>
           <a class="btn btn--solid magnetic fixture__cta" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Acquista i biglietti <i aria-hidden="true">→</i></a>
         </div>
-        <p class="placeholder-note" data-reveal>Segnaposto: avversario, data e ora si collegano al calendario ufficiale.</p>
 
         <ul class="tiles" role="list">
           <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
@@ -181,7 +191,7 @@
 
   <footer class="concept-note">
     Concept dimostrativo indipendente, non affiliato né approvato da Napoli Basket. Marchi e nomi appartengono ai rispettivi titolari.
-    Rosa, foto dei giocatori e logo dal sito ufficiale del club. ·
+    Rosa, foto dei giocatori e logo dal sito ufficiale del club; la partita mostrata è un esempio dimostrativo. ·
     <a href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Sito ufficiale</a>
   </footer>
 </body>
