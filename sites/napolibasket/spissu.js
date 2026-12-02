@@ -8,6 +8,8 @@
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, customCursor,
 } from './_shared/engine/core.js';
+import { initSound, audioContext, whenUnlocked, duckAmbience, soundOn } from './sound.js';
+import { veilIn, veilOut, veilReset } from './transition.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -39,6 +41,7 @@ const GAMES = [
 
 const lenis = smoothScroll();
 customCursor();
+initSound();
 const name = splitName();
 const field = webglAvailable() ? particleField() : null;
 const voice = buildVoice();
@@ -103,23 +106,22 @@ function splitName() {
 // Ingresso
 // ==================================================================
 async function intro() {
-  // il velo resta chiuso finché JS è pronto (senza JS si apre da solo via CSS)
-  gsap.set('.veil--in i', { scaleY: 1 });
-  $('.veil--in').classList.remove('is-hold');
   const fig = $('.ph__fig'), img = $('.ph__img'), neon = $('.ph__neon');
   const ok = await loadImg(img);
   if (ok) drawNeon(neon, ok, 720, 1046, { thick: 6, blur: 18 });
   await (document.fonts ? document.fonts.ready.catch(() => {}) : Promise.resolve());
   ScrollTrigger.refresh();
   if (reducedMotion) {
-    gsap.set('.veil--in i', { scaleY: 0 });
+    veilIn();
     gsap.set(neon, { opacity: 0.55 });
+    voice.autoStart();
     return;
   }
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
   gsap.set(neon, { clipPath: 'inset(100% 0% 0% 0%)', opacity: 1 });
   gsap.set(img, { clipPath: 'inset(100% 0% 0% 0%)' });
-  tl.to('.veil--in i', { scaleY: 0, duration: 0.7, stagger: 0.08, ease: 'power4.inOut' }, 0)
+  // lo stemma lampeggia, le lame si aprono e la scheda si costruisce sotto di loro
+  tl.add(veilIn(), 0)
     .from('.ph__num', { scale: 1.25, autoAlpha: 0, duration: 1.6, ease: 'expo.out' }, 0.2)
     .from('.nav', { y: -30, autoAlpha: 0, duration: 0.8 }, 0.3)
     .to(neon, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power2.inOut' }, 0.45)
@@ -131,7 +133,9 @@ async function intro() {
     .from(name.last, { yPercent: 120, rotation: 8, autoAlpha: 0, duration: 1.1, stagger: 0.05, ease: 'expo.out' }, 1.05)
     .from('.ph__back, [data-in]', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, 1.4)
     .from('.ph__chips li', { y: 20, autoAlpha: 0, duration: 0.6, stagger: 0.06 }, 1.6)
-    .add(() => gsap.to(neon, { opacity: 0.95, duration: 1.6, ease: 'sine.inOut', repeat: -1, yoyo: true }));
+    .add(() => gsap.to(neon, { opacity: 0.95, duration: 1.6, ease: 'sine.inOut', repeat: -1, yoyo: true }))
+    // la presentazione parte da sola quando il giocatore è uscito dalla sagoma
+    .add(() => voice.autoStart(), 2.4);
   if (field) field.reveal(tl, 0.6);
 
   // parallasse col puntatore
@@ -237,7 +241,7 @@ function buildVoice() {
   const sizeBars = () => { bars.width = bars.clientWidth * dpr; bars.height = bars.clientHeight * dpr; };
   sizeBars();
   window.addEventListener('resize', sizeBars);
-  let ctx = null, an = null, data = null, phrase = -1, fired = {};
+  let an = null, data = null, wired = false, phrase = -1, fired = {};
 
   function draw(t) {
     const W = bars.width, H = bars.height, n = 32, bw = W / n;
@@ -247,6 +251,7 @@ function buildVoice() {
     for (let i = 0; i < n; i++) {
       let v;
       if (an && !audio.paused) { v = data[Math.floor(i * (data.length * 0.7) / n)] / 255; sum += v; }
+      else if (!audio.paused && speaking(audio.currentTime)) { v = 0.25 + 0.6 * Math.abs(Math.sin(t * 9 + i * 1.7) * Math.sin(t * 5.3 + i * 0.6)); sum += v; }
       else v = 0.08 + 0.06 * Math.sin(t * 2 + i * 0.5);
       const h = Math.max(3 * dpr, v * H);
       g.fillStyle = i % 4 === 0 ? '#ffffff' : CYAN;
@@ -254,7 +259,7 @@ function buildVoice() {
       g.fillRect(i * bw + bw * 0.2, (H - h) / 2, bw * 0.6, h);
     }
     g.globalAlpha = 1;
-    if (field) field.amp(an && !audio.paused ? Math.min(1, (sum / n) * 2.2) : 0);
+    if (field) field.amp(!audio.paused ? Math.min(1, (sum / n) * 2.2) : 0);
     if (!audio.paused) subtitles(audio.currentTime);
   }
   gsap.ticker.add(draw);
@@ -293,30 +298,52 @@ function buildVoice() {
     btn.setAttribute('aria-pressed', String(playing));
     label.textContent = playing ? 'Pausa' : (audio.currentTime > 0 && !audio.ended ? 'Riprendi la presentazione' : 'Ascolta la presentazione');
   }
+  function speaking(t) { return SCRIPT.some((ws) => ws.some(([, s, e]) => t >= s && t <= e)); }
+  // la voce passa dal contesto audio del sito (analizzatore per barre e particelle) solo se il contesto è attivo:
+  // collegata a un contesto sospeso resterebbe muta
+  function wire() {
+    if (wired) return true;
+    const ctx = audioContext();
+    if (!ctx || ctx.state !== 'running') return false;
+    const src = ctx.createMediaElementSource(audio);
+    an = ctx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.7;
+    data = new Uint8Array(an.frequencyBinCount);
+    src.connect(an); an.connect(ctx.destination);
+    wired = true; return true;
+  }
+  let plain = false; // in riproduzione senza contesto audio: non va più collegata
+  function play() {
+    if (!plain) wire();
+    if (audio.ended || audio.currentTime === 0) { fired = {}; phrase = -1; audio.currentTime = 0; }
+    return audio.play();
+  }
   btn.addEventListener('click', async () => {
-    if (!ctx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) {
-        ctx = new AC();
-        const src = ctx.createMediaElementSource(audio);
-        an = ctx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.7;
-        data = new Uint8Array(an.frequencyBinCount);
-        src.connect(an); an.connect(ctx.destination);
-      }
-    }
-    if (ctx && ctx.state === 'suspended') await ctx.resume();
-    if (audio.paused) {
-      if (audio.ended || audio.currentTime === 0) { fired = {}; phrase = -1; audio.currentTime = 0; }
-      audio.play().catch(() => {});
-    } else audio.pause();
+    const ctx = audioContext();
+    if (ctx && ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* resta sospeso */ } }
+    if (audio.paused) play().catch(() => {}); else audio.pause();
   });
-  audio.addEventListener('play', () => setState(true));
-  audio.addEventListener('pause', () => setState(false));
+  audio.addEventListener('play', () => { setState(true); duckAmbience(true); btn.classList.remove('is-waiting'); });
+  audio.addEventListener('pause', () => { setState(false); duckAmbience(false); });
   audio.addEventListener('ended', () => {
+    duckAmbience(false);
     setState(false);
     gsap.to(sub, { autoAlpha: 0, duration: 0.6, delay: 1.2, onComplete: () => { sub.innerHTML = ''; gsap.set(sub, { autoAlpha: 1 }); phrase = -1; } });
   });
-  return { audio };
+  // avvio automatico appena la scheda si è costruita. Se il browser blocca l'audio senza un gesto
+  // (es. pagina aperta da un link esterno), parte al primo tocco, clic o tasto.
+  async function autoStart() {
+    if (!soundOn()) return;
+    const ctx = audioContext();
+    if (ctx && ctx.state !== 'running') {
+      try { await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 400))]); } catch (e) { /* bloccato */ }
+    }
+    if (ctx && ctx.state === 'running') { play().catch(() => {}); return; }
+    try { plain = true; await audio.play(); return; } catch (e) { plain = false; }
+    btn.classList.add('is-waiting');
+    label.textContent = 'Tocca per ascoltare';
+    whenUnlocked().then(() => { if (audio.paused && audio.currentTime === 0) play().catch(() => {}); });
+  }
+  return { audio, autoStart };
 }
 
 // ==================================================================
@@ -398,13 +425,12 @@ function scrollScenes() {
 
 function backLinks() {
   $$('[data-back]').forEach((a) => a.addEventListener('click', (e) => {
-    if (reducedMotion || e.metaKey || e.ctrlKey) return;
+    if (e.metaKey || e.ctrlKey) return;
     e.preventDefault();
     if (voice.audio && !voice.audio.paused) voice.audio.pause();
-    gsap.set('.veil--in i', { transformOrigin: 'bottom' });
-    gsap.to('.veil--in i', { scaleY: 1, duration: 0.55, stagger: 0.08, ease: 'power4.inOut', onComplete: () => { location.href = a.href; } });
+    veilOut(a.href, 'Napoli Basket');
   }));
-  window.addEventListener('pageshow', (e) => { if (e.persisted) gsap.set('.veil--in i', { scaleY: 0 }); });
+  veilReset();
 }
 
 function magnetic() {

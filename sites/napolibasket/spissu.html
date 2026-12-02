@@ -23,7 +23,11 @@
 </head>
 <body class="pl">
   <!-- velo d'ingresso: continua la transizione partita dalla card -->
-  <div class="veil veil--in is-hold" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="veil is-hold" aria-hidden="true">
+    <i class="veil__b"></i><i class="veil__b"></i><i class="veil__b"></i><i class="veil__b"></i>
+    <div class="veil__logo"><svg class="veil__ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/></svg><span class="veil__flash"></span><img src="media/brand/logo.svg" alt="" width="120" height="120"></div>
+    <p class="veil__label">#0 · Marco Spissu</p>
+  </div>
 
   <div class="pl-bg" aria-hidden="true">
     <img src="media/arena/arena-c.webp" alt="" decoding="async">
@@ -41,7 +45,10 @@
       <a href="#numeri">Numeri</a>
       <a href="#storia">Storia</a>
     </nav>
+    <div class="nav__end">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Attiva l'audio del sito"><i></i><i></i><i></i><i></i></button>
     <a class="btn btn--solid btn--sm magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Biglietti</a>
+    </div>
   </header>
 
   <main id="top">
@@ -76,9 +83,9 @@
           <canvas class="voice__bars" aria-hidden="true" width="300" height="56"></canvas>
           <audio src="media/audio/spissu-intro.mp3" preload="auto" data-audio></audio>
         </div>
+        <p class="ph__sub" aria-live="polite" data-sub></p>
       </div>
 
-      <p class="ph__sub" aria-live="polite" data-sub></p>
       <div class="ph__scroll" aria-hidden="true"><i></i></div>
     </section>
 

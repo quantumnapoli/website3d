@@ -36,12 +36,16 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
   Frecce, swipe, trascinamento e tastiera.
 - **Card in 3D**: ogni card è un palco a piani (fondo, numero, giocatore, velatura, nome a quote diverse, `translateZ`);
   il giocatore esce dalla cornice in alto e ai lati e viene avanti; la card si inclina col mouse (da touch oscilla piano).
+  Il giocatore è intero e nitido, senza maschere né sfumature: il nome sta sulla maglia, leggibile grazie all'ombra del testo
+  e al ruolo su targhetta scura.
 - **Modal "Vedi tutta la rosa"**: tutte le 13 card, ognuna si costruisce quando entra in vista; hover/tocco = cambio foto.
 - **La rosa in numeri**: contatori e campo disegnato allo scroll con i giocatori per ruolo, filtrabili (dati da `players.js`).
 - **Classifica**: blocco con le prime 5 di LBA e il Napoli in rilievo (riga che si solleva in 3D, contatori, forma ultime 5);
   "Classifica completa" apre un modal a schermo intero con le schede LBA Serie A ed EuroCup Gruppo C, zone playoff/retrocessione.
 - **Alcott Arena**: racconto orizzontale guidato dallo scroll, con le foto ufficiali che si aprono e scorrono in parallasse e i numeri dell'arena.
-- **Scheda giocatore (`spissu.html`)**: dalla card di Spissu ("Scheda →", anche nel modal della rosa) si passa con un velo a strisce.
+- **Transizione tra pagine** (`transition.js`): quattro lame diagonali chiudono lo schermo, al centro lo stemma dentro un anello
+  neon che si disegna e il nome della destinazione; all'arrivo lampo, lo stemma si ritira e le lame si aprono verso l'alto.
+- **Scheda giocatore (`spissu.html`)**: dalla card di Spissu ("Scheda →", anche nel modal della rosa) si passa con la transizione a stemma.
   Sagoma al neon davanti al numero 0 gigante, campo di particelle Three.js, presentazione audio da speaker con barre di frequenza
   e sottotitoli parola per parola (sul nome il titolo salta e le particelle esplodono a tempo), medie ad anello, grafico partita per
   partita (punti + valutazione), tabella, la storia che si accende parola per parola.
@@ -51,7 +55,15 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
 ## Audio
 
 `media/audio/spissu-intro.mp3`: presentazione da speaker, ElevenLabs (voce "Alberto Arte", eleven_v4), 2 prove, usata la prima.
-I tempi delle parole per i sottotitoli sono in `spissu.js` (`SCRIPT`).
+I tempi delle parole per i sottotitoli sono in `spissu.js` (`SCRIPT`). Parte da sola quando si arriva dalla card; aprendo la pagina
+direttamente i browser bloccano l'audio finché non si tocca la pagina (il pulsante mostra "Tocca per ascoltare").
+
+`media/audio/crowd.mp3`: tifo di palazzetto in loop, ElevenLabs Sound Effects (~50 crediti), reso continuo con ffmpeg
+(crossfade 2 s, loudnorm). Suona a volume molto basso su tutto il sito e si abbassa mentre parla lo speaker.
+
+Effetti sonori (`sound.js`, sintetizzati con Web Audio, nessun file): soffio stereo quando si sposta la card, scansione al cambio
+foto, colpo all'apertura dei modal, "tic" su link e pulsanti. Il pulsante equalizzatore in nav accende/spegne tutto
+(scelta salvata tra le pagine).
 
 ## Media (Higgsfield, gpt_image_2_6_flare, 5 immagini, ~11 crediti, nessun video su richiesta)
 

@@ -60,10 +60,13 @@
       <a href="#rosa">Squadra</a>
       <a href="https://www.napolibasketball.com/" target="_blank" rel="noopener">News ↗</a>
     </nav>
+    <div class="nav__end">
+    <button class="snd" type="button" data-sound aria-pressed="false" aria-label="Attiva l'audio del sito"><i></i><i></i><i></i><i></i></button>
     <a class="btn btn--solid btn--sm magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V4H3z"/><path d="M14 4v12" stroke-dasharray="2 2"/></svg>
       Biglietti
     </a>
+    </div>
   </header>
 
   <main id="top">
@@ -295,7 +298,11 @@
   </dialog>
 
   <!-- Velo di transizione verso la scheda giocatore -->
-  <div class="veil" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="veil" aria-hidden="true">
+    <i class="veil__b"></i><i class="veil__b"></i><i class="veil__b"></i><i class="veil__b"></i>
+    <div class="veil__logo"><svg class="veil__ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="92"/></svg><span class="veil__flash"></span><img src="media/brand/logo.svg" alt="" width="120" height="120"></div>
+    <p class="veil__label"></p>
+  </div>
 
   <footer class="concept-note">
     Concept dimostrativo indipendente, non affiliato né approvato da Napoli Basket. Marchi e nomi appartengono ai rispettivi titolari.

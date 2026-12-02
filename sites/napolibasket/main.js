@@ -11,6 +11,8 @@ import {
 } from './_shared/engine/core.js';
 import { PLAYERS } from './players.js';
 import { LBA, EURO } from './standings.js';
+import { initSound, whoosh, scan, open as sfxOpen } from './sound.js';
+import { veilOut, veilReset } from './transition.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -24,6 +26,7 @@ const clip = (top, bottom) => `inset(${top}% 0% ${bottom}% 0%)`;
 
 const lenis = smoothScroll();
 customCursor();
+initSound();
 
 // ------------------------------------------------------------------
 // Profilo del Vesuvio misurato sulle due foto del Golfo (coordinate UV dell'immagine)
@@ -501,7 +504,7 @@ function makeCard(p, i, parent) {
         <span class="pcard__last">${p.last}</span>
         <span class="pcard__role">${p.role} · ${p.nat}</span>
       </div>
-      ${p.page ? `<a class="pcard__more" href="${p.page}" data-page-link aria-label="Scheda completa di ${p.first} ${p.last}">Scheda <i aria-hidden="true">→</i></a>` : ''}
+      ${p.page ? `<a class="pcard__more" href="${p.page}" data-page-link data-label="#${p.n} · ${p.first} ${p.last}" aria-label="Scheda completa di ${p.first} ${p.last}">Scheda <i aria-hidden="true">→</i></a>` : ''}
       <div class="pcard__dim"></div>
     </div>`;
   parent.appendChild(el);
@@ -638,6 +641,7 @@ function swapPhoto(c, onDone) {
   const from = c.showing, to = 1 - from;
   const iFrom = c.imgs[from], iTo = c.imgs[to], nFrom = c.neons[from], nTo = c.neons[to];
   c.showing = to;
+  scan();
   const y = { v: 0 };
   gsap.set(iTo, { opacity: 1, clipPath: clip(0, 100), filter: 'brightness(1.8) saturate(.6)' });
   gsap.set(nTo, { opacity: 0.85, clipPath: clip(0, 100) });
@@ -741,6 +745,7 @@ function buildDeck() {
     lock = now;
     cur = ((to % NP) + NP) % NP;
     autoCall && autoCall.kill();
+    whoosh(dir || 1);
     layout(reducedMotion ? 0 : 0.85);
     const c = cards[cur];
     c.neonReady.then(() => { if (c === cards[cur]) activate(c, { onDone: onBuilt }); });
@@ -788,6 +793,7 @@ function buildDeck() {
       const hit = e.target.closest && e.target.closest('.pcard');
       const c = hit && cards.find((k) => k.el === hit);
       if (!c) return;
+      if (c.i === cur && hitMore(c, e)) { veilOut(c.el.querySelector('.pcard__more').href, `#${c.p.n} · ${c.p.first} ${c.p.last}`); return; }
       if (c.i === cur) { autoCall && autoCall.kill(); swapPhoto(c, scheduleSwap); } else go(c.i, wrapD(c.i));
     }
   });
@@ -831,7 +837,11 @@ function buildSquad() {
     // passaggio del mouse = cambio foto con scanner; tocco = cambio foto
     cards.forEach((c) => {
       c.el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') swapPhoto(c); });
-      c.el.addEventListener('click', (e) => { if (!finePointer && !e.target.closest('a')) swapPhoto(c); });
+      c.el.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        if (hitMore(c, e)) { veilOut(c.el.querySelector('.pcard__more').href, `#${c.p.n} · ${c.p.first} ${c.p.last}`); return; }
+        if (!finePointer) swapPhoto(c);
+      });
     });
     pointerTilt(grid, (e) => {
       const hit = e && e.target.closest && e.target.closest('.pcard');
@@ -846,6 +856,7 @@ function buildSquad() {
     deck.pause();
     if (lenis) lenis.stop();
     document.documentElement.classList.add('squad-open');
+    sfxOpen();
     dlg.showModal();
     scroller.scrollTop = 0;
     if (!reducedMotion) {
@@ -1041,6 +1052,7 @@ function buildStandings() {
     deck.pause();
     if (lenis) lenis.stop();
     document.documentElement.classList.add('squad-open');
+    sfxOpen();
     dlg.showModal();
     $('.board__scroll', dlg).scrollTop = 0;
     render('lba');
@@ -1076,11 +1088,18 @@ function pageLinks() {
     const a = e.target.closest && e.target.closest('[data-page-link]');
     if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    if (reducedMotion) { location.href = a.href; return; }
-    gsap.to('.veil i', { scaleY: 1, duration: 0.55, stagger: 0.08, ease: 'power4.inOut', onComplete: () => { location.href = a.href; } });
+    veilOut(a.href, a.dataset.label || '');
   });
-  // ritorno con il tasto "indietro": il velo non deve restare chiuso (bfcache)
-  window.addEventListener('pageshow', () => gsap.set('.veil i', { scaleY: 0 }));
+  veilReset();
+}
+
+// le card sono in 3D: il browser attribuisce il clic alla cornice, non al pulsante "Scheda" che le sta davanti.
+// Si controlla quindi la posizione del tocco rispetto al pulsante.
+function hitMore(c, e) {
+  const m = c.el.querySelector('.pcard__more');
+  if (!m || !c.p.page) return false;
+  const r = m.getBoundingClientRect();
+  return e.clientX >= r.left - 6 && e.clientX <= r.right + 6 && e.clientY >= r.top - 6 && e.clientY <= r.bottom + 6;
 }
 
 // ------------------------------------------------------------------
