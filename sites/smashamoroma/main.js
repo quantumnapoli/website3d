@@ -24,6 +24,9 @@ if (!hasGL) noWebGLFallback();
 /* =========================================================================
    VIDEO: sorgenti scrubbate (smorzate) — texture WebGL o <video> visibile
    ========================================================================= */
+// effetti sonori (motore audio condiviso): silenziosi finché l'audio non è acceso
+const sfx = (name, ...a) => window.w3dAudio?.sfx(name, ...a);
+
 function scrubber(video, { still = 0 } = {}) {
   const o = { video, ready: false, cur: 0, target: 0, dur: 1 };
   video.pause();
@@ -109,7 +112,7 @@ function heroIntro() {
   const tl = gsap.timeline({ delay: 0.25 });
   tl.to(chars, { yPercent: 0, opacity: 1, duration: 0.42, ease: 'power4.in', stagger: { each: 0.035, from: 'center' } })
     .add(() => {
-      shake(1.4); flash(0.55);
+      shake(1.4); flash(0.55); sfx('boom', 0.4);
       if (GL) {
         const r = word.getBoundingClientRect();
         GL.shock(0.5, 1 - (r.top + r.height * 0.7) / innerHeight, 1.2);
@@ -158,13 +161,20 @@ smashTL.fromTo(boomL, { opacity: 0, scale: 0.2, yPercent: 30, rotate: (i) => (i 
   .to('.smash__gauge', { autoAlpha: 0, duration: 0.05 }, 0.9)
   .set({}, {}, 1);
 let impactArmed = true;
+// 3, 2, 1: un colpo sordo per numero, sempre più alto, solo scendendo
+const countBeats = [0.03, 0.15, 0.27].map((p, i) => ({ p, armed: true, f: 80 + i * 22 }));
 ScrollTrigger.create({
   id: 'smash', trigger: '#smash', start: 'top top', end: '+=300%', pin: true, scrub: 0.4, animation: smashTL,
   onUpdate: (st) => {
     S.smash = st.progress;
+    countBeats.forEach((b) => {
+      if (b.armed && st.progress >= b.p && st.direction > 0) { b.armed = false; sfx('knock', 0.32, b.f); }
+      if (st.progress < b.p - 0.02) b.armed = true;
+    });
     if (impactArmed && st.progress >= IMPACT && st.direction > 0) {
       impactArmed = false;
       shake(2); flash(0.8);
+      sfx('boom', 0.6); gsap.delayedCall(0.12, () => sfx('sizzle', 2.6, 0.11));
       if (GL) { GL.shock(0.5, 0.42, 1.6); GL.screenBurst(innerWidth * 0.5, innerHeight * 0.62, 2, true); }
     }
     if (st.progress < IMPACT - 0.04) impactArmed = true;
@@ -268,6 +278,7 @@ function setGiro(i) {
   giroStep = i;
   gis.forEach((g, k) => g.classList.toggle('is-on', k === i));
   dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
+  sfx('knock', 0.22, 130);
   if (!reducedMotion) {
     gsap.fromTo(gis[i].children, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out', overwrite: true });
     if (prev) gsap.set(prev.children, { clearProps: 'all' });
@@ -295,7 +306,7 @@ ScrollTrigger.create({
   onUpdate: (st) => {
     S.fin = st.progress;
     finBolts.forEach((b) => {
-      if (b.armed && st.progress > b.p && st.direction > 0) { b.armed = false; flash(0.45); if (GL) GL.bolt(); }
+      if (b.armed && st.progress > b.p && st.direction > 0) { b.armed = false; flash(0.45); sfx('zap'); if (GL) GL.bolt(); }
       if (st.progress < b.p - 0.05) b.armed = true;
     });
   },
@@ -806,8 +817,8 @@ function buildGL() {
   let lastAnat = 0;
   function anatEvents(st) {
     const p = st.progress;
-    if (lastAnat < 0.3 && p >= 0.3) { worldImpact(1); shake(2); flash(0.7); }
-    if (lastAnat < 0.835 && p >= 0.835) { worldImpact(0.45); shake(0.8); }
+    if (lastAnat < 0.3 && p >= 0.3) { worldImpact(1); shake(2); flash(0.7); sfx('boom', 0.55); gsap.delayedCall(0.1, () => sfx('sizzle', 2.4, 0.1)); }
+    if (lastAnat < 0.835 && p >= 0.835) { worldImpact(0.45); shake(0.8); sfx('knock', 0.35, 70); }
     lastAnat = p;
   }
   function bolt() { if (!reducedMotion) gsap.fromTo(U.uBolt, { value: 0.9 }, { value: 0, duration: 0.7, ease: 'power2.out' }); }
@@ -817,6 +828,7 @@ function buildGL() {
     if (canvas.style.visibility === 'hidden' || e.target.closest('a, button')) return;
     if (U.uOpacity.value > 0.5 && !worldOnly) shock(e.clientX / innerWidth, 1 - e.clientY / innerHeight, 0.7);
     screenBurst(e.clientX, e.clientY, 0.8, false);
+    sfx('knock', 0.18, 120);
   });
 
   /* ---------- per frame ---------- */

@@ -15,6 +15,8 @@ const root = document.documentElement;
 // la camera 3D chiude l'hero con il panino della stessa misura, così l'iride apre il video senza salti.
 const VIDEO_SANDWICH_FRAC = 0.34;
 const GL = webglAvailable();
+// effetti sonori (motore audio condiviso): silenziosi finché l'audio non è acceso
+const sfx = (name, ...a) => window.w3dAudio?.sfx(name, ...a);
 
 /* ---------------------------------------------------------------- SVG inline */
 async function inlineSvgs() {
@@ -219,12 +221,19 @@ function introTimeline(S, stage, lenis) {
   }
 
   const shake = { v: 0 };
+  // se l'intro viene saltata, i suoni non partono tutti insieme
+  let jumping = false;
+  const introSfx = (...a) => { if (!jumping) sfx(...a); };
   const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out' } });
   if (S) tl.to(S.U.uOpacity, { value: 1, duration: 1.2, ease: 'power1.out' }, 0);
   tl.fromTo(core, { scale: 0 }, { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 0.15)
     .to(core, { scale: 1.7, duration: 0.32, ease: 'sine.inOut', yoyo: true, repeat: 3 }, 0.65)
     .to(core, { scale: 0.22, duration: 0.22, ease: 'power3.in' }, 1.95)
     .addLabel('boom', 2.17)
+    .add(() => introSfx('rise', 1.45, 0.11), 0.7)
+    .add(() => introSfx('boom', 0.75), 'boom')
+    .add(() => introSfx('pop', 0.14, 380), 'boom+=1.55')
+    .add(() => introSfx('pop', 0.1, 560), 'boom+=2.25')
     .to(core, { scale: 5, opacity: 0, duration: 0.5, ease: 'expo.out' }, 'boom')
     .fromTo(rings[0], { scale: 0, opacity: 1 }, { scale: 14, opacity: 0, duration: 1.3, ease: 'expo.out' }, 'boom')
     .fromTo(rings[1], { scale: 0, opacity: 0.9 }, { scale: 10, opacity: 0, duration: 1.5, ease: 'expo.out' }, 'boom+=0.06')
@@ -242,6 +251,7 @@ function introTimeline(S, stage, lenis) {
     .to(letters, { yPercent: 0, opacity: 1, rotate: 0, duration: 0.8, ease: 'back.out(2.4)', stagger: 0.075 }, 'boom+=2.25')
     .to(payoff, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 }, 'boom+=2.7')
     .addLabel('exit', 'boom+=3.55')
+    .add(() => introSfx('whoosh', 1.5, 0.2), 'exit+=0.2')
     .to(stageEl, { scale: 0.08, opacity: 0, duration: 0.75, ease: 'expo.in' }, 'exit')
     .to(flood, { clipPath: 'circle(0% at 50% 50%)', duration: 0.85, ease: 'expo.inOut' }, 'exit+=0.05');
   if (S) {
@@ -264,8 +274,9 @@ function introTimeline(S, stage, lenis) {
     if (lenis) lenis.start();
     ScrollTrigger.refresh();
   }
-  $('.intro__skip').addEventListener('click', () => { tl.progress(1); finishIntro(); });
-  return { tl, shake, finish: finishIntro };
+  const jumpToEnd = () => { jumping = true; tl.progress(1); jumping = false; };
+  $('.intro__skip').addEventListener('click', () => { jumpToEnd(); finishIntro(); });
+  return { tl, shake, finish: finishIntro, jumpToEnd };
 }
 
 /* ---------------------------------------------------------------- AVVIO */
@@ -300,7 +311,7 @@ async function main() {
   breathe.kill();
 
   const intro = introTimeline(S, stage, lenis);
-  if (reducedMotion) { intro.tl.progress(1); intro.finish(); } else intro.tl.play();
+  if (reducedMotion) { intro.jumpToEnd(); intro.finish(); } else intro.tl.play();
 
   if (S) heroScene(S, stage, intro.shake);
   heroVideo();
@@ -411,6 +422,8 @@ function heroVideo() {
   const copy = $('.hero__copy', hero), hint = $('.hero__hint', hero);
   const IRIS = [0.3, 0.42], VID = [0.4, 1];
   const st = { t: 0 };
+  // l'iride che si apre sul viaggio: tensione, poi il soffio
+  const irisFx = [{ p: IRIS[0] - 0.06, armed: true, fx: () => sfx('rise', 1.1, 0.09) }, { p: IRIS[1], armed: true, fx: () => sfx('whoosh', 1.3, 0.18) }];
   let dur = 0;
   video.pause();
   const meta = () => { dur = video.duration || 8; };
@@ -420,6 +433,10 @@ function heroVideo() {
     trigger: hero, start: 'top top', end: 'bottom bottom',
     onUpdate: (s) => {
       const p = s.progress;
+      irisFx.forEach((f) => {
+        if (f.armed && p >= f.p && s.direction > 0) { f.armed = false; f.fx(); }
+        if (p < f.p - 0.03) f.armed = true;
+      });
       const iris = smooth(IRIS[0], IRIS[1], p);
       media.style.clipPath = `circle(${(iris * 78).toFixed(2)}% at 50% 50%)`;
       vign.style.opacity = iris.toFixed(3);
@@ -497,7 +514,7 @@ function sections() {
     const img = $('.cosmo__img', panel), orbit = $('.cosmo__orbit', panel), copy = $('.cosmo__copy', panel);
     gsap.fromTo(img, { rotate: -16, scale: 0.7, yPercent: 10 }, { rotate: 8, scale: 1, yPercent: -6, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: triTween, start: 'left right', end: 'right left', scrub: true } });
     gsap.fromTo(orbit, { rotate: -40 }, { rotate: 60, ease: 'none', scrollTrigger: { trigger: panel, containerAnimation: triTween, start: 'left right', end: 'right left', scrub: true } });
-    gsap.from(copy.children, { y: 50, opacity: 0, stagger: 0.07, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: panel, containerAnimation: triTween, start: 'left 65%' } });
+    gsap.from(copy.children, { y: 50, opacity: 0, stagger: 0.07, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: panel, containerAnimation: triTween, start: 'left 65%', onEnter: () => sfx('whoosh', 0.8, 0.13) } });
   });
 
   // MENU: marquee contrapposti legati allo scroll (catalogo 024), filtri, card con tilt 3D (039)
@@ -538,7 +555,7 @@ function sections() {
     el.textContent = fmt(reducedMotion ? end : 0);
     ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => gsap.to(o, { v: end, duration: 1.8, ease: 'expo.out', onUpdate: () => { el.textContent = fmt(o.v); } }) });
   });
-  gsap.from('.award', { scale: 0.4, rotate: -90, opacity: 0, duration: 1.2, ease: 'back.out(1.8)', scrollTrigger: { trigger: '.award', start: 'top 85%' } });
+  gsap.from('.award', { scale: 0.4, rotate: -90, opacity: 0, duration: 1.2, ease: 'back.out(1.8)', scrollTrigger: { trigger: '.award', start: 'top 85%', onEnter: () => gsap.delayedCall(0.3, () => sfx('knock', 0.38, 85)) } });
 
   // STORE: i portali si aprono a iride
   $$('[data-portal]').forEach((el, i) => {
@@ -591,6 +608,7 @@ function marquees() {
 function menuFilters() {
   const chips = $$('.chip'), dishes = $$('.dish');
   chips.forEach((c) => c.addEventListener('click', () => {
+    sfx('pop', 0.09, 620);
     const f = c.dataset.filter;
     chips.forEach((x) => { x.classList.toggle('is-on', x === c); x.setAttribute('aria-pressed', String(x === c)); });
     const show = dishes.filter((d) => f === 'all' || d.dataset.cat === f);
@@ -629,7 +647,7 @@ function finale() {
   const face = $('.finale__face');
   if (!face) return;
   const eyes = $$('.eg-eye', face);
-  gsap.from(face, { scale: 0.3, rotate: -20, opacity: 0, duration: 1.3, ease: 'elastic.out(1, 0.55)', scrollTrigger: { trigger: '.finale', start: 'top 70%' } });
+  gsap.from(face, { scale: 0.3, rotate: -20, opacity: 0, duration: 1.3, ease: 'elastic.out(1, 0.55)', scrollTrigger: { trigger: '.finale', start: 'top 70%', onEnter: () => sfx('pop', 0.16, 340) } });
   gsap.from('.finale__title span', { yPercent: 80, opacity: 0, stagger: 0.12, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.finale__title', start: 'top 85%' } });
   if (!eyes.length) return;
   const qx = eyes.map((e) => gsap.quickTo(e, 'x', { duration: 0.4, ease: 'power3' }));
@@ -641,7 +659,7 @@ function finale() {
     qx.forEach((f) => f(Math.max(-1, Math.min(1, dx * 2)) * 26));
     qy.forEach((f) => f(Math.max(-1, Math.min(1, dy * 2)) * 20));
   }, { passive: true });
-  const wink = () => gsap.fromTo(eyes[1], { scaleY: 1 }, { scaleY: 0.08, duration: 0.1, yoyo: true, repeat: 1, ease: 'power2.in' });
+  const wink = () => { sfx('pop', 0.06, 1100); gsap.fromTo(eyes[1], { scaleY: 1 }, { scaleY: 0.08, duration: 0.1, yoyo: true, repeat: 1, ease: 'power2.in' }); };
   face.addEventListener('pointerenter', wink);
   face.addEventListener('click', wink);
   ScrollTrigger.create({ trigger: face, start: 'top 60%', onEnter: () => gsap.delayedCall(1.1, wink) });

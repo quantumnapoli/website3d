@@ -4,7 +4,7 @@
 // data-sfx="off" spegne gli effetti automatici.
 // I browser bloccano l'audio finché l'utente non tocca la pagina: la musica parte al primo click/tap/tasto,
 // con dissolvenza in entrata. Il pulsante in basso a sinistra la spegne e la riaccende (scelta ricordata).
-// API per i siti: window.w3dAudio.sfx('whoosh' | 'tick' | 'boom' | 'rise')
+// API per i siti: window.w3dAudio.sfx('whoosh' | 'tick' | 'boom' | 'rise' | 'sizzle' | 'knock' | 'pop' | 'zap', ...parametri)
 
 const KEY = 'w3d-audio';
 const readPref = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
@@ -39,7 +39,7 @@ export function siteAudio({ src, volume = 0.4, sfx = true, loopSeconds = 0 } = {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
 
-  let ctx = null, master = null, musicGain = null, sfxGain = null, noise = null;
+  let ctx = null, master = null, musicGain = null, sfxGain = null, noise = null, crackle = null;
   let buffer = null, source = null, loading = null;
   let wanted = readPref() !== 'off'; // di default l'audio è voluto, ma parte solo al primo gesto
   let started = false;
@@ -199,6 +199,63 @@ export function siteAudio({ src, volume = 0.4, sfx = true, loopSeconds = 0 } = {
       const g = ctx.createGain();
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + dur * 0.95); g.gain.linearRampToValueAtTime(0, t + dur + 0.05);
       s.connect(f); f.connect(g); out(g); s.start(t); s.stop(t + dur + 0.1);
+    },
+    // sfrigolio di piastra: fruscio acuto con scoppiettii, sfuma da solo
+    sizzle(dur = 2.2, level = 0.1) {
+      const t = ctx.currentTime;
+      if (!crackle) {
+        const n = Math.round(ctx.sampleRate * 2), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+        for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * 0.22;
+        for (let i = 0; i < n; i++) {
+          if (Math.random() > 0.0016) continue;
+          const len = 20 + Math.random() * 180, a = 0.4 + Math.random() * 0.6;
+          for (let k = 0; k < len && i + k < n; k++) d[i + k] += (Math.random() * 2 - 1) * a * (1 - k / len);
+        }
+        crackle = b;
+      }
+      const s = ctx.createBufferSource(); s.buffer = crackle; s.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1700;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(level, t + 0.06);
+      g.gain.setValueAtTime(level, t + dur * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      s.connect(f); f.connect(g); out(g); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+    },
+    // colpo sordo e corto: conto alla rovescia, poster che sbattono, timbri
+    knock(level = 0.3, freq = 95) {
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.5, t + 0.18);
+      const g = ctx.createGain(); g.gain.setValueAtTime(level, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.26);
+      const s = ctx.createBufferSource(); s.buffer = noise;
+      const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;
+      const gn = ctx.createGain(); gn.gain.setValueAtTime(level * 0.6, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+      s.connect(f); f.connect(gn); out(gn); s.start(t, Math.random()); s.stop(t + 0.06);
+    },
+    // "pop" da cartone: qualcosa che salta fuori con un rimbalzo
+    pop(level = 0.14, freq = 420) {
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(freq * 0.6, t); o.frequency.exponentialRampToValueAtTime(freq * 2.2, t + 0.07);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.6, t + 0.16);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(g); out(g); o.start(t); o.stop(t + 0.2);
+    },
+    // scarica elettrica: fulmini e lampi
+    zap(level = 0.12) {
+      const t = ctx.currentTime;
+      const s = ctx.createBufferSource(); s.buffer = noise;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 7;
+      f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(500, t + 0.45);
+      const g = ctx.createGain(); g.gain.setValueAtTime(level * 1.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      s.connect(f); f.connect(g); out(g); s.start(t, Math.random() * 0.4); s.stop(t + 0.52);
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.35);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+      const go = ctx.createGain(); go.gain.setValueAtTime(level * 0.5, t); go.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+      o.connect(lp); lp.connect(go); out(go); o.start(t); o.stop(t + 0.37);
     },
   };
   const api = {
