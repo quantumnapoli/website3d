@@ -11,6 +11,33 @@
         ],
         "createdAt": "2026-11-29T19:51:33.883Z",
         "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/ravino/index.html"
+        ],
+        "createdAt": "2026-12-02T06:38:42.776Z",
+        "reason": "Sezioni a tutto schermo (sfondo foto/colore pieno): testo posizionato con offset dal bordo viewport, nessun contenitore bordato"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "sites/ravino/index.html"
+        ],
+        "createdAt": "2026-12-02T06:38:42.782Z",
+        "reason": "Citazione e testi display in maiuscolo replicano la tipografia di era-residence.com richiesta dal committente"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "sites/ravino/index.html"
+        ],
+        "createdAt": "2026-12-02T06:38:42.795Z",
+        "reason": "Il crema è il fondo del sito di riferimento era-residence.com, palette deliberata"
       }
     ]
   }
