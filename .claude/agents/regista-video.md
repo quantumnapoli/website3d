@@ -40,7 +40,8 @@ Le transizioni tra le scene del sito si fanno in HTML/WebGL (wipe, maschere, zoo
 ## Generazione (Higgsfield)
 
 - Modello: **`magi_2`** (MAGI-2), salvo diversa indicazione nel README del progetto. `generate_audio: false`.
-  Alternativa solo se MAGI-2 fallisce dopo 2 tentativi: `seedance_2_5`, da dichiarare nel report.
+  **Mai Seedance**, per decisione del committente, e nessun altro modello in alternativa: se MAGI-2 fallisce dopo 2 tentativi,
+  fermati e segnala il problema al coordinatore.
 - Durata: 5-10 s per clip (più lunga = scrub più lento e più fotogrammi; oltre 10 s raramente serve).
 - Keyframe di partenza: `gpt_image_2_6_flare` con le foto ufficiali come `image_references` (prodotto fedele al reale).
 - Foto ufficiali: `media_upload` → PUT sull'URL firmato con header `If-None-Match: *` → `media_confirm`,

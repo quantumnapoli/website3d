@@ -56,7 +56,7 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 
 ## Regole fisse
 
-- Video: Higgsfield, modello di default **MAGI-2** (`magi_2`). Nessun testo, scritta o logo dentro i video generati.
+- Video: Higgsfield, modello **MAGI-2** (`magi_2`). **Mai Seedance** (decisione del committente). Nessun testo, scritta o logo dentro i video generati.
 - Video sempre in **piano sequenza**: un'unica ripresa continua, niente tagli né dissolvenze tra una scena e l'altra.
   Li genera il subagente `regista-video` (`.claude/agents/regista-video.md`); ogni clip passa `scripts/check-video.sh`.
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).

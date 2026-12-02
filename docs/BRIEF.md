@@ -85,7 +85,7 @@ Modelli verificati il 28/11/2026 (via `models_explore`):
   `image_references` (non combinabili con start_image). Costo 2,5 crediti/secondo.
   Usare `generate_audio: false` (i video sono muti e scrubbati). Render lenti: lanciarli presto.
   **Modello di default per i video: MAGI-2** (`magi_2`), salvo diversa indicazione nel README del progetto.
-- Alternativa video se MAGI-2 fallisce o non rende: `seedance_2_5` (`mode: "omni_reference"` per i frame).
+- **Mai Seedance** (né altri modelli video in alternativa) per decisione del committente: se MAGI-2 fallisce o non rende, ci si ferma e si chiede.
 
 Flusso consigliato:
 1. Carica 1-3 foto ufficiali del prodotto simbolo da `raw/<slug>/ref/` con `media_upload`
