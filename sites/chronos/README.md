@@ -132,3 +132,24 @@ Esc, frecce, focus intrappolato). CTA "Prenota in boutique" fissa in alto. Tutte
 - Autovalutazione (1-10, criteri `docs/BRIEF.md` §8): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 ·
   qualità media 9 · fluidità scroll 7 (non misurabile su GPU reale qui) · mobile 8 · prestazioni 7 · storytelling 9 ·
   qualità complessiva 9.
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loading "la carica"**: avanzamento reale in byte con `preload()` (video hero leggero, poster HD, font): le 60 tacche
+  si accendono, la riserva di marcia si riempie, la corona dentata gira con la carica, i piccoli secondi a ore 6 battono a
+  4 Hz (8 passi al secondo), il nome CHRONOS cade lettera per lettera, fasi "Carica del movimento → Regolazione · 4 Hz →
+  Messa all'ora → Pronto", registro con la percentuale di ogni file. Il video riceve l'URL blob. Timeout di sicurezza 12 s.
+- **Porta d'ingresso** (`enterGate`) e **uscita coreografata**: la corona fa un giro rapido, le tacche si spengono in
+  sequenza, il quadrante ruota e si ingrandisce mentre l'iride si chiude sull'ingranaggio della hero; solo dopo partono
+  wordmark, tacche della hero, HUD, testata e quadrante di navigazione. Movimento ridotto: dissolvenza breve.
+- **Musica**: `media/music.mp3` a volume 0,45; pulsante "Musica" nella testata (desktop) e piccolo quadrante nero in basso a
+  sinistra su mobile (HUD e corona spostati di conseguenza); `duck` mentre il dialog è aperto.
+- **HD**: `upgradeVideo()` dopo l'ingresso (`media/hd/hero.mp4` / `hero-mobile.mp4`), poster HD, `hd/hero-end.jpg` nel finale e
+  nel movimento ridotto; lenti delle complicazioni `cx-1..4.webp` rigenerate da `raw/details/chronos-detail-1.png` alla
+  risoluzione nativa del ritaglio (640-896 px, q 92, prima 640 px ricompressi). Scena 3D procedurale, nessuna texture immagine.
+- **Animazioni**: titoli delle fasi hero e dei passi del movimento a maschera parola per parola (scrub), etichette che scattano
+  lettera per lettera come la lancetta dei secondi, iride che apre l'anatomia, lead per parole, info delle complicazioni.
+- **Correzioni**: velo sfumato sotto la testata; i testi del movimento si spengono a fine pin (prima salivano sopra il
+  marchio); con movimento ridotto su mobile il testo della fase III non si sovrappone più al wordmark.
+- **Verifica**: `test-sites` PASS; Playwright desktop e mobile (loader al 40% con rete rallentata, porta d'ingresso, audio
+  attivo dopo il click e spento dal toggle, `video.dataset.hd === '1'`, 8 punti di scroll), movimento ridotto.

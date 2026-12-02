@@ -4,8 +4,9 @@
 // attraversamento della superficie, mare aperto in orizzontale, orizzonte.
 import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal,
-  webglAvailable, noWebGLFallback, reducedMotion, isMobile,
+  webglAvailable, noWebGLFallback, reducedMotion, isMobile, splitText,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, exitLoader, upgradeVideo } from './_shared/engine/experience.js';
 import { createOcean, HULL_Y } from './ocean.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -31,56 +32,91 @@ if (!hasGL) noWebGLFallback();
 const VIDEO_END = 0.86; // quota del pin hero in cui il video finisce; dopo c'è l'immersione
 
 /* =========================================================================
-   VIDEO HERO: sorgente scelta all'avvio (verticale → ritaglio 3:4)
+   VIDEO HERO: sorgente scelta all'avvio (verticale → ritaglio 3:4). Il file leggero arriva dal preload
+   come URL blob (tutto in memoria: scrub fluido da subito); dopo l'ingresso si passa alla versione HD.
    ========================================================================= */
 const video = $('.hero-video');
 const heroMedia = $('.hero-media');
-if (!RM) {
-  video.poster = portrait ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-  video.src = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
-  video.load();
-}
+const VIDEO_SRC = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+const VIDEO_HD = portrait ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
+const POSTER = portrait ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+if (!RM) video.poster = POSTER;
+
+/* musica: parte solo dopo il gesto sulla porta d'ingresso */
+const music = soundtrack('media/music.mp3', { volume: 0.45, key: 'abyss-sound' });
 
 /* =========================================================================
-   LOADER con progress reale: font + buffer del video
+   LOADER v2: la discesa. Avanzamento reale in byte (preload), quota da 0 a −3000 m, wordmark che si compone.
    ========================================================================= */
 const loader = $('.loader');
-const pctEl = $('.loader__pct');
-const barEl = $('.loader__bar i');
-let fontsDone = false;
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fontsDone = true; });
-function videoBuffered() {
-  if (RM) return 1;
-  const d = video.duration;
-  if (!d || !video.buffered.length) return 0;
-  return clamp(video.buffered.end(video.buffered.length - 1) / d);
+const LD = {
+  num: $('.loader__depth-num'), pct: $('.loader__pct'), phase: $('.loader__phase'),
+  letters: $$('.loader__brand span'), log: $('.loader__log'),
+  rows: Object.fromEntries($$('.loader__log li').map((li) => [li.dataset.log, li])),
+};
+if (!RM) {
+  // neve marina che sale nel loader (solo transform/opacity, animazione CSS)
+  let h = '';
+  for (let i = 0; i < 28; i++) {
+    h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;--s:${(1.4 + Math.random() * 2.8).toFixed(1)}px;--d:${(7 + Math.random() * 9).toFixed(1)}s;--dl:${(-Math.random() * 14).toFixed(1)}s;--dx:${Math.round((Math.random() - 0.5) * 70)}px"></i>`;
+  }
+  $('.loader__snow').innerHTML = h;
 }
-function waitReady() {
-  const t0 = performance.now();
-  let shown = 0;
-  return new Promise((resolve) => {
-    const tick = () => {
-      const vb = videoBuffered();
-      const target = (fontsDone ? 0.15 : 0) + 0.85 * (video.readyState >= 4 ? Math.max(vb, 1) : vb);
-      shown += (target - shown) * 0.25;
-      const pct = Math.round(shown * 100);
-      pctEl.textContent = String(pct).padStart(3, '0');
-      barEl.style.transform = `scaleX(${shown.toFixed(3)})`;
-      const ok = fontsDone && (RM || vb > 0.97 || video.readyState >= 4);
-      if ((ok && shown > 0.9) || performance.now() - t0 > 7000) {
-        pctEl.textContent = '100';
-        barEl.style.transform = 'scaleX(1)';
-        resolve();
-      } else requestAnimationFrame(tick);
-    };
-    tick();
-  });
+const PHASES = [[0, 'Immersione'], [0.3, 'Pressurizzazione'], [0.65, 'Fondale in vista'], [1, 'Fondale raggiunto']];
+const shown = { v: 0 };
+let lettersOn = 0;
+function renderLoader() {
+  const v = shown.v;
+  loader.style.setProperty('--p', v.toFixed(4));
+  loader.dataset.progress = String(Math.round(v * 100));
+  const d = Math.round(3000 * ease.sine(v));
+  LD.num.textContent = d === 0 ? '0' : '−' + d;
+  LD.pct.textContent = String(Math.round(v * 100)).padStart(3, '0');
+  let ph = PHASES[0][1];
+  PHASES.forEach(([t, txt]) => { if (v >= t) ph = txt; });
+  if (LD.phase.textContent !== ph) LD.phase.textContent = ph;
+  // il wordmark si compone: una lettera ogni quinto di discesa
+  const want = Math.min(LD.letters.length, Math.floor(v * (LD.letters.length + 0.6)));
+  while (lettersOn < want) {
+    const l = LD.letters[lettersOn++];
+    if (RM) gsap.set(l, { opacity: 1, y: 0 });
+    else gsap.to(l, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out' });
+  }
+}
+function setProgress(p) {
+  if (RM) { shown.v = p; renderLoader(); return; }
+  gsap.to(shown, { v: p, duration: p >= 1 ? 0.5 : 0.8, ease: 'power2.out', overwrite: true, onUpdate: renderLoader });
+}
+function logRow(key, p) {
+  const li = LD.rows[key];
+  if (!li) return;
+  const b = li.querySelector('b');
+  if (p >= 1) { li.classList.add('is-done'); b.textContent = 'OK'; } else b.textContent = String(Math.round(p * 100)).padStart(3, '0') + '%';
+}
+
+async function loadAll() {
+  // pesi: il video è quasi tutto il carico; poster e font sono rapidi ma servono alla prima immagine
+  const parts = RM
+    ? [['poster', 'media/hd/hero-end.jpg', 0.85], ['fonts', null, 0.15]]
+    : [['video', VIDEO_SRC, 0.82], ['poster', POSTER, 0.1], ['fonts', null, 0.08]];
+  if (RM) LD.rows.video.style.display = 'none';
+  const prog = Object.fromEntries(parts.map(([k]) => [k, 0]));
+  const total = () => parts.reduce((acc, [k, , w]) => acc + prog[k] * w, 0);
+  const urls = new Map();
+  const jobs = parts.map(([key, url]) => preload(url ? [{ url }] : [], {
+    fonts: !url,
+    onProgress: (p) => { prog[key] = p; logRow(key, p); setProgress(total()); },
+  }).then((r) => { r.urls.forEach((v, k) => urls.set(k, v)); prog[key] = 1; logRow(key, 1); setProgress(total()); }));
+  // timeout di sicurezza: oltre 12 s si entra comunque (il video continua dalla rete)
+  await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 12000))]);
+  return urls;
 }
 
 /* =========================================================================
    SCROLL
    ========================================================================= */
 const lenis = smoothScroll();
+if (lenis) lenis.stop();
 
 // posizione di scroll di una sezione (le pinnate vivono dentro il loro .pin-spacer)
 function sectionY(id) {
@@ -124,7 +160,13 @@ if (!RM) {
   tl.to('.hero__rings', { scale: 1.35, opacity: 0, duration: 0.1 }, 0.06);
   const ph = (sel, a, b, dy = 40) => {
     tl.fromTo(sel, { opacity: 0, y: dy }, { opacity: 1, y: 0, duration: 0.045, ease: 'power2.out' }, a);
-    tl.to(sel, { opacity: 0, y: -dy, duration: 0.04, ease: 'power2.in' }, b);
+    const h = $(`${sel} h2`);
+    if (h) {
+      const words = splitText(h, 'words');
+      tl.fromTo(words, { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.03, ease: 'power3.out', stagger: 0.003 }, a + 0.004);
+      tl.to(words, { yPercent: -115, duration: 0.035, ease: 'power2.in', stagger: 0.003 }, b);
+    }
+    tl.to(sel, { opacity: 0, y: -dy, duration: 0.04, ease: 'power2.in' }, b + 0.01);
   };
   // fasi del video (0-0.17 / 0.17-0.42 / 0.42-0.75 / 0.75-1) riportate sul pin (× VIDEO_END)
   ph('.phase--2', 0.155, 0.32);
@@ -173,8 +215,12 @@ if (!RM) {
   // un passo alla volta: il precedente esce, poi entra il successivo (niente testi sovrapposti)
   const at = [[0, 0.235], [0.235, 0.515], [0.515, 0.815], [0.815, 1.2]];
   steps.forEach((st, i) => {
+    const words = splitText($('h2', st), 'words');
     if (i === 0) gsap.set(st, { opacity: 1 });
-    else tl.fromTo(st, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, at[i][0]);
+    else {
+      tl.fromTo(st, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, at[i][0]);
+      tl.fromTo(words, { yPercent: 115 }, { yPercent: 0, duration: 0.04, ease: 'power3.out', stagger: 0.005 }, at[i][0]);
+    }
     if (at[i][1] <= 1) tl.to(st, { opacity: 0, y: -40, duration: 0.035, ease: 'power2.in' }, at[i][1] - 0.035);
   });
   tl.set({}, {}, 1);
@@ -664,6 +710,47 @@ if (!RM) {
 }
 
 /* =========================================================================
+   INGRESSI DELLE SEZIONI: etichette che si decodificano come strumenti, testi a maschera, righe dei dati
+   ========================================================================= */
+const GLYPHS = '0123456789−°·/ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function decode(el, delay = 0) {
+  if (!el || RM || el.children.length) return;
+  const text = el.dataset.text || (el.dataset.text = el.textContent);
+  const st = { p: 0 };
+  gsap.to(st, {
+    p: 1, duration: 0.9, delay, ease: 'none',
+    onUpdate: () => {
+      const n = Math.floor(st.p * text.length);
+      let out = text.slice(0, n);
+      for (let i = n; i < text.length; i++) out += text[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      el.textContent = out;
+    },
+    onComplete: () => { el.textContent = text; },
+  });
+}
+if (!RM) {
+  $$('.spec .label, .open__head .label, .finale .label, .spec__photo figcaption').forEach((el) => {
+    ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => decode(el) });
+  });
+  // scheda: il disco sonar si accende, la foto si apre dal basso, le righe dei dati entrano una per una
+  gsap.from('.sonar__disc', { scale: 0.82, rotate: -24, opacity: 0, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: '.sonar', start: 'top 80%' } });
+  gsap.from('.sonar__panel', { y: 26, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: '.sonar__panel', start: 'top 90%' } });
+  gsap.fromTo('.spec__frame', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'expo.inOut', scrollTrigger: { trigger: '.spec__photo', start: 'top 82%' } });
+  gsap.from('.spec__frame img', { scale: 1.3, duration: 2, ease: 'expo.out', scrollTrigger: { trigger: '.spec__photo', start: 'top 82%' } });
+  gsap.from('.spec__lead', { y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.spec__lead', start: 'top 90%' } });
+  gsap.from('.spec__data > div', { x: -28, opacity: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07, scrollTrigger: { trigger: '.spec__data', start: 'top 85%' } });
+  gsap.from(['.spec__note', '.spec__side .btn'], { y: 24, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: '.spec__note', start: 'top 92%' } });
+  // mare aperto: l'introduzione sale parola per parola
+  const intro = splitText($('.open__intro'), 'words');
+  gsap.from(intro, { yPercent: 110, duration: 1, ease: 'power3.out', stagger: 0.03, scrollTrigger: { trigger: '#mare-aperto', start: 'top 60%' } });
+  // finale: CTA e etichetta dopo il titolo
+  gsap.from('.finale__copy .btn', { y: 40, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.finale__copy', start: 'top 80%' }, delay: 0.35 });
+  // superficie: la frase arriva carattere per carattere quando la quota tocca lo zero
+  const line = splitText($('.surface__line'), 'chars');
+  gsap.from(line, { yPercent: 110, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.02, scrollTrigger: { trigger: '#superficie', start: () => 'top+=' + (window.innerHeight * 0.75) + ' top' } });
+}
+
+/* =========================================================================
    DIALOG: CTA concept e indice delle quote
    ========================================================================= */
 const concept = $('#concept');
@@ -671,6 +758,7 @@ const menu = $('#quote-menu');
 const conceptLabel = $('.concept__label');
 function openDialog(d) {
   if (lenis) lenis.stop();
+  music.duck(0.35);
   d.showModal();
   const first = d.querySelector('[data-close]');
   // il focus va al pulsante Chiudi (anche dopo il click che ha aperto il dialog)
@@ -685,7 +773,9 @@ $$('[data-dialog]').forEach((b) => b.addEventListener('click', () => {
 }));
 $('.nav__depth').addEventListener('click', () => openDialog(menu));
 [concept, menu].forEach((d) => {
-  d.addEventListener('close', () => { if (lenis && !concept.open && !menu.open) lenis.start(); });
+  d.addEventListener('close', () => {
+    if (!concept.open && !menu.open) { music.unduck(); if (lenis) lenis.start(); }
+  });
   d.addEventListener('click', (e) => {
     if (e.target !== d) return;
     const r = d.getBoundingClientRect();
@@ -706,18 +796,58 @@ if (!RM) autoReveal();
 ScrollTrigger.refresh();
 layoutTicks();
 
-waitReady().then(() => {
+/* pulsante musica nella nav, prima della CTA */
+const nav = $('.nav');
+const soundBtn = soundButton(music, { mount: nav, label: 'Suono' });
+nav.insertBefore(soundBtn, $('.btn--nav', nav));
+
+/* intro della hero: parte solo dopo l'ingresso, mentre la linea d'acqua passa sull'obiettivo */
+function heroIntro() {
+  if (RM) return;
+  gsap.fromTo(heroWord, { yPercent: 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.6, ease: 'expo.out', stagger: 0.08, delay: 0.1 });
+  gsap.from(['.hero__kicker', '.hero__payoff', '.hero__hint'], { y: 22, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12, delay: 0.45 });
+  decode($('.hero__kicker'), 0.5);
+  gsap.fromTo('.hero-media', { scale: 1.16 }, { scale: 1, duration: 2.8, ease: 'expo.out' });
+  gsap.fromTo('.hero__rings', { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 2.2, ease: 'expo.out', delay: 0.2 });
+  gsap.fromTo('.nav > *', { y: -24, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'power3.out', stagger: 0.08, delay: 0.5 });
+  gsap.fromTo('.gauge', { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 1.2, ease: 'power3.out', delay: 0.7 });
+  gsap.fromTo('.tick', { x: 16, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.06, delay: 0.8 });
+}
+if (!RM) gsap.set(['.nav > *', '.gauge', '.phase--1 > *'], { opacity: 0 });
+
+/* uscita coreografata: il wordmark si scioglie in bolle, il sonar esplode, la linea d'acqua sale e scopre la hero */
+function exitTimeline() {
+  const tl = gsap.timeline({ paused: true });
+  if (RM) { tl.to(loader, { autoAlpha: 0, duration: 0.3 }).call(heroIntro, null, 0); return tl; }
+  tl.to(['.loader__enter > *', '.loader__label', '.loader__depth'], { y: -26, autoAlpha: 0, duration: 0.45, ease: 'power2.in', stagger: 0.04 }, 0)
+    .to(LD.letters, { yPercent: -180, autoAlpha: 0, duration: 0.8, ease: 'power3.in', stagger: { each: 0.05, from: 'random' } }, 0.05)
+    .to('.loader__sonar', { scale: 10, autoAlpha: 0, duration: 1.2, ease: 'power2.in' }, 0.1)
+    .to('.loader__contours', { autoAlpha: 0, duration: 0.6 }, 0.2)
+    .to(loader, { yPercent: -100, duration: 1.35, ease: 'power3.inOut' }, 0.6)
+    .fromTo('.loader__edge-fill, .loader__edge-crest', { scaleY: 0.5 }, { scaleY: 1.6, transformOrigin: '50% 0%', duration: 1.35, ease: 'sine.inOut' }, 0.6)
+    .call(() => { gsap.set(['.phase--1 > *'], { clearProps: 'opacity' }); heroIntro(); }, null, 1.0);
+  return tl;
+}
+
+/* AVVIO: preload → porta d'ingresso → uscita → HD in background */
+(async () => {
+  const urls = await loadAll();
+  if (!RM) {
+    video.src = urls.get(VIDEO_SRC) || VIDEO_SRC;
+    video.load();
+    await new Promise((r) => { if (video.readyState >= 1) r(); else { video.addEventListener('loadedmetadata', r, { once: true }); setTimeout(r, 3000); } });
+  }
+  setProgress(1);
+  gsap.to(LD.log, { autoAlpha: 0, duration: RM ? 0 : 0.35 });
+  await new Promise((r) => setTimeout(r, RM ? 0 : 450));
+  await enterGate({ loader, track: music });
+  if (lenis) lenis.start();
   html.classList.add('is-ready');
   ScrollTrigger.refresh();
-  gsap.to(loader, { autoAlpha: 0, duration: RM ? 0.2 : 0.8, ease: 'power2.inOut', onComplete: () => loader.remove() });
-  if (RM) return;
-  // ingresso: il wordmark risale lettera per lettera, l'inquadratura si assesta
-  gsap.from(heroWord, { yPercent: 120, opacity: 0, duration: 1.5, ease: 'expo.out', stagger: 0.075, delay: 0.25 });
-  gsap.from(['.hero__kicker', '.hero__payoff', '.hero__hint'], { y: 22, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12, delay: 0.6 });
-  gsap.from('.hero-media', { scale: 1.14, duration: 2.8, ease: 'expo.out' });
-  gsap.from('.hero__rings', { scale: 0.6, opacity: 0, duration: 2, ease: 'expo.out', delay: 0.3 });
-  gsap.from(['.nav', '.gauge'], { opacity: 0, duration: 1.2, delay: 0.7, ease: 'power2.out' });
-});
+  layoutTicks();
+  await exitLoader(loader, { timeline: exitTimeline() });
+  if (!RM) upgradeVideo(video, VIDEO_HD);
+})();
 window.addEventListener('load', () => ScrollTrigger.refresh());
 // le immagini lazy della galleria orizzontale arrivano dopo: ricalcolo le misure
 $$('.open__img img').forEach((img) => { if (!img.complete) img.addEventListener('load', () => ScrollTrigger.refresh(), { once: true }); });

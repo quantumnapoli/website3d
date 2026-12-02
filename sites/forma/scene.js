@@ -87,7 +87,7 @@ export function buildScene(stage, { mobile, canvases, makeCanvas }) {
   scene.background = bg;
   scene.fog = new THREE.Fog(bg.clone(), 15, 34);
 
-  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const aniso = renderer.capabilities.getMaxAnisotropy(); // massima anisotropia disponibile
   const T = (cv, rx = 1, ry = rx) => {
     const t = new THREE.CanvasTexture(cv);
     t.colorSpace = THREE.SRGBColorSpace;

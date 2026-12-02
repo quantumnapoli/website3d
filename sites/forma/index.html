@@ -23,11 +23,40 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader" aria-hidden="true">
+  <!-- LOADER v2: la stanza si compone. Avanzamento reale in byte (video hero, poster, font): la griglia della galleria
+       si traccia, l'arco si disegna e si riempie di luce, i cinque campioni di materia arrivano uno alla volta;
+       poi la porta d'ingresso e l'uscita a sipario curvo che lascia aprire l'arco della hero. -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento in corso">
+    <div class="loader__grid" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b></div>
     <div class="loader__inner">
-      <div class="loader__arch"><i></i></div>
-      <span class="loader__word">FORMA</span>
-      <span class="loader__pct"><span class="loader__num">0</span>%</span>
+      <p class="loader__word" aria-label="FORMA"><span><span>F</span></span><span><span>O</span></span><span><span>R</span></span><span><span>M</span></span><span><span>A</span></span></p>
+      <div class="loader__stage" aria-hidden="true">
+        <svg class="loader__arch" viewBox="0 0 120 160">
+          <defs><clipPath id="loaderArchClip"><path d="M4 156 V60 A56 56 0 0 1 116 60 V156 Z"/></clipPath></defs>
+          <g clip-path="url(#loaderArchClip)"><rect class="loader__fill" x="0" y="0" width="120" height="160"/><rect class="loader__sun" x="-40" y="0" width="60" height="160"/></g>
+          <path class="loader__arch-line" pathLength="1" d="M4 156 V60 A56 56 0 0 1 116 60 V156"/>
+          <path class="loader__floor" d="M-30 156 H150"/>
+        </svg>
+        <span class="loader__pct"><span class="loader__num">0</span><em>%</em></span>
+      </div>
+      <ul class="loader__sw" aria-hidden="true">
+        <li data-mat="marmo"><span></span><em>Marmo</em></li>
+        <li data-mat="legno"><span></span><em>Legno</em></li>
+        <li data-mat="tessuto"><span></span><em>Tessuto</em></li>
+        <li data-mat="metallo"><span></span><em>Metallo</em></li>
+        <li data-mat="vetro"><span></span><em>Vetro</em></li>
+      </ul>
+      <p class="loader__phase"><em class="js-loader-phase">Il vuoto</em></p>
+      <ul class="loader__log" aria-hidden="true">
+        <li data-log="video"><span>Piano sequenza</span><b>—</b></li>
+        <li data-log="poster"><span>Primo fotogramma</span><b>—</b></li>
+        <li data-log="fonts"><span>Caratteri</span><b>—</b></li>
+      </ul>
+      <div class="loader__enter">
+        <button type="button" class="loader__btn loader__btn--sound" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+        <button type="button" class="loader__btn loader__btn--silent" data-enter="silent">Entra in silenzio</button>
+        <p class="loader__hint">Consigliato con le cuffie · <em>musica originale</em></p>
+      </div>
     </div>
   </div>
 
@@ -44,7 +73,9 @@
       <a href="#configuratore" class="ndot" data-mat="metallo"><span class="ndot__sw"></span><span class="ndot__label">Configura</span></a>
       <a href="#finale" class="ndot" data-mat="vetro"><span class="ndot__sw"></span><span class="ndot__label">Showroom</span></a>
     </nav>
-    <button class="btn btn--nav magnetic" type="button" data-cta="Prenota una consulenza in showroom"><span class="hide-sm">Prenota una&nbsp;</span>consulenza</button>
+    <div class="nav__right">
+      <button class="btn btn--nav magnetic" type="button" data-cta="Prenota una consulenza in showroom"><span class="hide-sm">Prenota una&nbsp;</span>consulenza</button>
+    </div>
     <div class="nav__progress" aria-hidden="true"><i></i></div>
   </header>
 
@@ -55,7 +86,7 @@
         <div class="hero__media">
           <div class="hero__plate">
             <video id="heroVideo" class="bg-video" muted playsinline preload="auto" aria-hidden="true"></video>
-            <img class="hero__still" src="media/hero-end.jpg" alt="Interno caldo con poltrona in bouclé caramello, tavolo basso in travertino, lampada in bronzo e nicchia in terracotta" decoding="async">
+            <img class="hero__still" src="media/hd/hero-end.jpg" width="1920" height="1080" alt="Interno caldo con poltrona in bouclé caramello, tavolo basso in travertino, lampada in bronzo e nicchia in terracotta" decoding="async">
             <div class="hero__veil"></div>
             <div class="hero__labels" aria-hidden="true">
               <span class="vlabel" data-k="travertino"><i></i><b>Travertino</b></span>
@@ -72,8 +103,10 @@
             var v = document.getElementById('heroVideo');
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('rm'); return; }
             var m = window.innerWidth / window.innerHeight < 1;
-            v.poster = m ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-            v.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+            // poster HD subito; il video arriva dal preload (main.js) come URL blob, poi passa all'HD
+            v.poster = m ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+            v.dataset.src = m ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+            v.dataset.hdSrc = m ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
             v.dataset.mobile = m ? '1' : '0';
           })();
         </script>
@@ -120,7 +153,7 @@
           <p class="eyebrow vuoto__eyebrow">Il vuoto</p>
           <p class="vuoto__text" id="vuotoText">Prima della forma c'è il <em>vuoto.</em> Una stanza bianca, la luce del pomeriggio, nient'altro. Non riempiamo gli spazi: <em>li ascoltiamo.</em> Ogni pezzo nasce da una materia e da una domanda: dove cade la luce, dove si posa il corpo.</p>
           <figure class="vuoto__fig">
-            <div class="arch vuoto__arch"><img src="media/key-start-sm.webp" alt="Stanza bianca vuota con un arco aperto sul giardino e tre forme geometriche bianche sul pavimento" loading="lazy" decoding="async" data-depth="0.5"></div>
+            <div class="arch vuoto__arch"><img src="media/key-start.webp" width="2688" height="1520" alt="Stanza bianca vuota con un arco aperto sul giardino e tre forme geometriche bianche sul pavimento" loading="lazy" decoding="async" data-depth="0.5"></div>
             <figcaption><b>Fig. 02</b> La stanza prima della materia</figcaption>
           </figure>
           <span class="float-sw" data-mat="marmo" data-depth="1.6"></span>
@@ -153,7 +186,7 @@
       </div>
       <div class="materia__ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <p class="materia__end"><em>La stanza è compiuta.</em></p>
-      <img class="materia__fallback" src="media/key-end.webp" alt="Interno completo: poltrona in bouclé, tavolo in travertino, lampada in bronzo con globo di vetro, nicchia in terracotta" loading="lazy" decoding="async">
+      <img class="materia__fallback" src="media/key-end.webp" width="2688" height="1520" alt="Interno completo: poltrona in bouclé, tavolo in travertino, lampada in bronzo con globo di vetro, nicchia in terracotta" loading="lazy" decoding="async">
     </section>
 
     <!-- 4. CAMPIONARIO: card a ventaglio dei materiali (043) -->
@@ -163,7 +196,7 @@
         <h2 class="camp__title">Cinque materie,<br><em>da toccare con lo sguardo.</em></h2>
       </header>
       <figure class="camp__fig">
-        <div class="arch"><img src="media/detail-2-sm.webp" alt="Campioni di travertino, rovere, bouclé caramello, bronzo e vetro fumé nella luce del pomeriggio" loading="lazy" decoding="async"></div>
+        <div class="arch"><img src="media/detail-2.webp" width="1792" height="2240" alt="Campioni di travertino, rovere, bouclé caramello, bronzo e vetro fumé nella luce del pomeriggio" loading="lazy" decoding="async"></div>
         <figcaption><b>Fig. 03</b> I campioni nello studio</figcaption>
       </figure>
       <div class="fan">
@@ -191,19 +224,19 @@
             <p>Ogni oggetto conserva la forma da cui è partito: il cubo, il cilindro, la sfera, la nicchia.</p>
           </div>
           <article class="ccard">
-            <div class="ccard__arch"><img src="media/card-nido.webp" alt="Poltrona Nido in bouclé caramello con telaio in rovere" loading="lazy" decoding="async"></div>
+            <div class="ccard__arch"><img src="media/card-nido.webp" width="1792" height="2240" alt="Poltrona Nido in bouclé caramello con telaio in rovere" loading="lazy" decoding="async"></div>
             <div class="ccard__meta"><span class="ccard__n">01</span><h3>Nido</h3><p class="ccard__it">poltrona lounge</p><p>Bouclé caramello, telaio in rovere massello.</p><p class="ccard__spec">Misure di concept · 92 × 84 × 74 cm</p></div>
           </article>
           <article class="ccard">
-            <div class="ccard__arch"><img src="media/crop-table.webp" alt="Tavolo basso Soglia in travertino con vaso di vetro fumé e ramo d'olivo" loading="lazy" decoding="async"></div>
+            <div class="ccard__arch"><img src="media/crop-table.webp" width="838" height="1048" alt="Tavolo basso Soglia in travertino con vaso di vetro fumé e ramo d'olivo" loading="lazy" decoding="async"></div>
             <div class="ccard__meta"><span class="ccard__n">02</span><h3>Soglia</h3><p class="ccard__it">tavolo basso monolite</p><p>Travertino a poro aperto, base arretrata.</p><p class="ccard__spec">Misure di concept · Ø 120 × 38 cm</p></div>
           </article>
           <article class="ccard">
-            <div class="ccard__arch"><img src="media/crop-lamp.webp" alt="Lampada da terra Meridiana in bronzo con globo di vetro accanto a una finestra ad arco" loading="lazy" decoding="async"></div>
+            <div class="ccard__arch"><img src="media/crop-lamp.webp" width="782" height="978" alt="Lampada da terra Meridiana in bronzo con globo di vetro accanto a una finestra ad arco" loading="lazy" decoding="async"></div>
             <div class="ccard__meta"><span class="ccard__n">03</span><h3>Meridiana</h3><p class="ccard__it">lampada da terra</p><p>Bronzo spazzolato, globo in vetro soffiato.</p><p class="ccard__spec">Misure di concept · h 172 cm</p></div>
           </article>
           <article class="ccard">
-            <div class="ccard__arch"><img src="media/crop-niche.webp" alt="Vaso Anfora in terracotta dentro una nicchia ad arco color terracotta" loading="lazy" decoding="async"></div>
+            <div class="ccard__arch"><img src="media/crop-niche.webp" width="726" height="908" alt="Vaso Anfora in terracotta dentro una nicchia ad arco color terracotta" loading="lazy" decoding="async"></div>
             <div class="ccard__meta"><span class="ccard__n">04</span><h3>Anfora</h3><p class="ccard__it">vaso e nicchia</p><p>Terracotta grezza, intonaco a calce pigmentato.</p><p class="ccard__spec">Misure di concept · h 46 cm</p></div>
           </article>
           <div class="ccard ccard--cta">
@@ -241,7 +274,7 @@
 
     <!-- 7. FINALE: l'arco si apre sull'interno completo -->
     <section class="finale" id="finale" aria-label="Showroom">
-      <div class="finale__arch"><img src="media/hero-end.jpg" alt="L'interno completato: poltrona, tavolo in travertino, lampada e nicchia in terracotta nella luce del pomeriggio" loading="lazy" decoding="async"></div>
+      <div class="finale__arch"><img src="media/hd/hero-end.jpg" width="1920" height="1080" alt="L'interno completato: poltrona, tavolo in travertino, lampada e nicchia in terracotta nella luce del pomeriggio" loading="lazy" decoding="async"></div>
       <div class="finale__copy">
         <p class="eyebrow">Showroom</p>
         <h2 class="finale__title">Lo spazio è pronto.<br><em>Manca chi lo abita.</em></h2>

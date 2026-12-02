@@ -170,3 +170,26 @@ Derivati locali in `media/` creati con PIL: `card-nido.webp`, `crop-table.webp`,
 | Prestazioni | 8 |
 | Storytelling | 9 |
 | Qualità complessiva | 9 |
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loading "la stanza si compone"**: avanzamento reale in byte con `preload()` (video hero leggero, poster HD, font): la
+  griglia della galleria si traccia, l'arco si disegna e si riempie di luce con un raggio obliquo che lo attraversa, il nome
+  FORMA sale lettera per lettera, i cinque campioni di materia (texture procedurali del sito) arrivano uno alla volta, fasi
+  "Il vuoto → La forma → La materia → Lo spazio → La stanza è pronta", registro con la percentuale di ogni file.
+  Il video riceve l'URL blob (lo script inline non imposta più `src`, solo poster HD e `data-src`/`data-hd-src`).
+  Timeout di sicurezza 12 s.
+- **Porta d'ingresso** (`enterGate`) e **uscita coreografata**: nome e campioni escono, l'arco si alza e si dissolve, la
+  griglia si ritira, il sipario sale con un bordo ellittico mentre l'arco della hero si apre e il wordmark entra. Movimento
+  ridotto: dissolvenza breve, nessun video.
+- **Musica**: `media/music.mp3` a volume 0,45; pulsante "Musica" nella barra (desktop, accanto alla CTA) e piccolo
+  campione tondo in basso a sinistra su mobile (il testo d'apertura della hero e la nota finale gli lasciano spazio);
+  `duck` mentre il dialog è aperto.
+- **HD**: `upgradeVideo()` dopo l'ingresso (`media/hd/hero.mp4` / `hero-mobile.mp4`), poster HD, `hd/hero-end.jpg` per la
+  hero statica e il finale, `key-start.webp` e `detail-2.webp` a piena risoluzione (prima le versioni `-sm`), `card-nido.webp`
+  dall'originale 1792×2240, ritagli `crop-lamp/niche/table.webp` rigenerati da `raw/keyframes/forma-end.png` alla risoluzione
+  nativa (q 92). Scena Three.js: anisotropia massima disponibile (prima limitata a 8), texture SRGB con mipmap.
+- **Animazioni**: etichette delle sezioni lettera per lettera, l'arco della figura del campionario si apre dal basso con la
+  didascalia, titolo della materia a maschera parola per parola (catalogo `docs/gsap`: split text, clip reveal).
+- **Verifica**: `test-sites` PASS; Playwright desktop e mobile (loader al 40% con rete rallentata, porta d'ingresso, audio
+  attivo dopo il click e spento dal toggle, `video.dataset.hd === '1'`, 8 punti di scroll), movimento ridotto.

@@ -1,7 +1,8 @@
 // FORMA — Space Becomes Art. Regia del sito.
 import {
-  THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, createStage, mediaReady, noWebGLFallback,
+  THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll, createStage, noWebGLFallback,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, exitLoader, upgradeVideo } from './_shared/engine/experience.js';
 import * as TX from './textures.js';
 import { buildScene } from './scene.js';
 
@@ -83,21 +84,70 @@ function splitWords(el, { clip = true } = {}) {
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
-// ---------------------------------------------------------------- loader con progresso reale
+// ---------------------------------------------------------------- loader v2: la stanza si compone
 const video = $('#heroVideo');
-function bootForma(promises) {
-  const fill = $('.loader__arch i'), num = $('.loader__num');
-  const all = [document.fonts ? document.fonts.ready : Promise.resolve(), ...promises];
-  const shown = { v: 0 };
-  let done = 0;
-  const paint = () => { num.textContent = Math.round(shown.v); fill.style.transform = `scaleY(${shown.v / 100})`; };
-  all.forEach((p) => Promise.resolve(p).finally(() => {
-    done++;
-    gsap.to(shown, { v: (done / all.length) * 100, duration: 0.45, ease: 'power2.out', onUpdate: paint, overwrite: true });
-  }));
-  const timeout = new Promise((r) => setTimeout(r, 7000));
-  return Promise.race([Promise.allSettled(all), timeout])
-    .then(() => new Promise((r) => gsap.to(shown, { v: 100, duration: 0.3, onUpdate: paint, onComplete: r, overwrite: true })));
+const VIDEO_SRC = video.dataset.src || '';
+const VIDEO_HD = video.dataset.hdSrc || '';
+const music = soundtrack('media/music.mp3', { volume: 0.45, key: 'forma-sound' });
+const loader = $('.loader');
+const LD = {
+  num: $('.loader__num'), phase: $('.js-loader-phase'), word: $$('.loader__word > span > span'),
+  sw: $$('.loader__sw li'), rows: Object.fromEntries($$('.loader__log li').map((li) => [li.dataset.log, li])),
+};
+const LPH = [[0, 'Il vuoto'], [0.25, 'La forma'], [0.55, 'La materia'], [0.85, 'Lo spazio'], [1, 'La stanza è pronta']];
+const shownL = { v: 0 };
+let swOn = 0, wordOn = 0;
+function paintLoader() {
+  const v = shownL.v;
+  loader.style.setProperty('--p', v.toFixed(4));
+  loader.dataset.progress = String(Math.round(v * 100));
+  LD.num.textContent = Math.round(v * 100);
+  let ph = LPH[0][1];
+  LPH.forEach(([t, txt]) => { if (v >= t) ph = txt; });
+  if (LD.phase.textContent !== ph) {
+    LD.phase.textContent = ph;
+    if (!reducedMotion) gsap.fromTo(LD.phase, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6, ease: 'expo.out' });
+  }
+  // il nome sale lettera per lettera, i campioni arrivano uno per materia
+  const wWant = Math.min(LD.word.length, Math.ceil(v * LD.word.length * 1.6));
+  while (wordOn < wWant) gsap.to(LD.word[wordOn++], { y: 0, yPercent: 0, duration: reducedMotion ? 0 : 1, ease: 'expo.out' });
+  const sWant = Math.min(LD.sw.length, Math.floor(v * (LD.sw.length + 0.4)));
+  while (swOn < sWant) {
+    const li = LD.sw[swOn++];
+    gsap.to($('span', li), { scale: 1, duration: reducedMotion ? 0 : 0.9, ease: 'back.out(1.8)' });
+    gsap.to($('em', li), { opacity: 1, duration: reducedMotion ? 0 : 0.6, delay: reducedMotion ? 0 : 0.15 });
+  }
+}
+function setProgress(p) {
+  if (reducedMotion) { shownL.v = p; paintLoader(); return; }
+  gsap.to(shownL, { v: Math.max(shownL.v, p), duration: p >= 1 ? 0.45 : 0.75, ease: 'power2.out', overwrite: true, onUpdate: paintLoader });
+}
+function logRow(key, p) {
+  const li = LD.rows[key];
+  if (!li) return;
+  const b = li.querySelector('b');
+  if (p >= 1) { li.classList.add('is-done'); b.textContent = 'OK'; } else b.textContent = `${Math.round(p * 100)}%`;
+}
+if (!reducedMotion) {
+  // la griglia della galleria si traccia mentre si carica
+  gsap.fromTo('.loader__grid i', { scaleY: 0 }, { scaleY: 1, duration: 1.6, ease: 'expo.inOut', stagger: 0.08 });
+  gsap.fromTo('.loader__grid b', { scaleX: 0 }, { scaleX: 1, duration: 1.8, ease: 'expo.inOut', stagger: 0.12, delay: 0.2 });
+}
+/** Preload reale in byte di video hero, poster HD e font. Timeout di sicurezza 12 s. */
+async function loadAll() {
+  const parts = reducedMotion || !VIDEO_SRC
+    ? [['poster', 'media/hd/hero-end.jpg', 0.85], ['fonts', null, 0.15]]
+    : [['video', VIDEO_SRC, 0.82], ['poster', video.poster, 0.1], ['fonts', null, 0.08]];
+  if (!parts.some(([k]) => k === 'video')) LD.rows.video.style.display = 'none';
+  const prog = Object.fromEntries(parts.map(([k]) => [k, 0]));
+  const total = () => parts.reduce((acc, [k, , w]) => acc + prog[k] * w, 0);
+  const urls = new Map();
+  const jobs = parts.map(([key, url]) => preload(url ? [{ url }] : [], {
+    fonts: !url,
+    onProgress: (q) => { prog[key] = q; logRow(key, q); setProgress(total()); },
+  }).then((r) => { r.urls.forEach((v, k) => urls.set(k, v)); prog[key] = 1; logRow(key, 1); setProgress(total()); }));
+  await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 12000))]);
+  return urls;
 }
 const waitVideo = (ev, ms) => new Promise((r) => {
   if (!video.src) return r();
@@ -106,7 +156,6 @@ const waitVideo = (ev, ms) => new Promise((r) => {
   video.addEventListener('error', r, { once: true });
   setTimeout(r, ms);
 });
-const imgReady = (src) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = src; });
 const compileScene = new Promise((r) => {
   if (!stage) return r();
   requestAnimationFrame(() => { try { stage.renderer.compile(stage.scene, stage.camera); } catch (e) { /* niente */ } r(); });
@@ -553,6 +602,7 @@ function setupDialog() {
   $$('[data-cta]').forEach((b) => b.addEventListener('click', () => {
     opener = b;
     title.textContent = b.dataset.cta;
+    music.duck(0.35);
     if (lenis) lenis.stop();
     dlg.showModal();
     $('.btn[data-close]', dlg).focus({ preventScroll: true });
@@ -560,7 +610,7 @@ function setupDialog() {
   $$('[data-close]', dlg).forEach((b) => b.addEventListener('click', () => dlg.close()));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && dlg.open) { e.preventDefault(); dlg.close(); } });
-  dlg.addEventListener('close', () => { if (lenis) lenis.start(); if (opener) opener.focus({ preventScroll: true }); });
+  dlg.addEventListener('close', () => { music.unduck(); if (lenis) lenis.start(); if (opener) opener.focus({ preventScroll: true }); });
 }
 
 // ---------------------------------------------------------------- microinterazioni
@@ -601,15 +651,58 @@ function setupReveals() {
   gsap.from('.cfg__title .c', { yPercent: 110, stagger: 0.06, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.cfg__title', start: 'top 85%' } });
 }
 
+// ---------------------------------------------------------------- ingressi aggiuntivi delle sezioni
+function setupEntrances() {
+  if (reducedMotion) return;
+  // etichette: le lettere salgono in sequenza da una linea che si traccia
+  $$('.camp__head .eyebrow, .coll__intro .eyebrow, .finale__copy .eyebrow, .materia__head .eyebrow').forEach((el) => {
+    const chars = [...el.textContent].map((ch) => { const sp = document.createElement('span'); sp.className = 'ec'; sp.textContent = ch; return sp; });
+    el.setAttribute('aria-label', el.textContent);
+    el.textContent = '';
+    chars.forEach((c) => { c.setAttribute('aria-hidden', 'true'); el.appendChild(c); });
+    const sec = el.closest('section');
+    gsap.from(chars, { yPercent: 100, autoAlpha: 0, duration: 0.7, ease: 'power3.out', stagger: 0.025, scrollTrigger: { trigger: sec, start: 'top 70%' } });
+  });
+  // campionario: l'arco della foto si apre dal basso
+  gsap.fromTo('.camp__fig .arch', { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: 'expo.inOut', scrollTrigger: { trigger: '#campionario', start: 'top 70%' } });
+  gsap.from('.camp__fig figcaption', { autoAlpha: 0, y: 14, duration: 0.8, delay: 0.6, ease: 'power2.out', scrollTrigger: { trigger: '#campionario', start: 'top 70%' } });
+  // materia: il titolo sale parola per parola all'arrivo nella stanza
+  gsap.from('.materia__title .c', { yPercent: 110, stagger: 0.06, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '#materia', start: 'top 55%' } });
+}
+
+/** Uscita: nome e campioni escono, l'arco si alza, il sipario sale con un bordo curvo; poi l'arco della hero si apre. */
+function exitTimeline() {
+  const tl = gsap.timeline({ paused: true });
+  if (reducedMotion) { tl.to(loader, { autoAlpha: 0, duration: 0.35 }).call(heroIntro, null, 0); return tl; }
+  tl.to(['.loader__enter > *', '.loader__phase'], { y: -16, autoAlpha: 0, duration: 0.4, ease: 'power2.in', stagger: 0.05 }, 0)
+    .to(LD.word, { yPercent: -110, duration: 0.6, ease: 'power3.in', stagger: 0.05 }, 0)
+    .to('.loader__sw span', { scale: 0, duration: 0.45, ease: 'back.in(1.8)', stagger: 0.05 }, 0.05)
+    .to('.loader__sw em', { autoAlpha: 0, duration: 0.3 }, 0.05)
+    .to('.loader__stage', { scale: 1.6, y: -30, autoAlpha: 0, duration: 0.9, ease: 'power3.in' }, 0.2)
+    .to('.loader__grid i', { scaleY: 0, transformOrigin: 'bottom', duration: 0.8, ease: 'expo.in', stagger: 0.05 }, 0.2)
+    .to('.loader__grid b', { scaleX: 0, transformOrigin: 'right', duration: 0.8, ease: 'expo.in', stagger: 0.05 }, 0.2)
+    .fromTo(loader, { clipPath: 'ellipse(150% 150% at 50% 0%)' }, { clipPath: 'ellipse(150% 0% at 50% 0%)', duration: 1.1, ease: 'expo.inOut' }, 0.55)
+    .call(heroIntro, null, 0.5);
+  return tl;
+}
+
 // ---------------------------------------------------------------- avvio
-const bootList = [
-  mediaReady(video.src ? video : null),
-  waitVideo('canplaythrough', 4500),
-  imgReady(video.poster || 'media/hero-end.jpg'),
-  compileScene,
-];
+const soundBtn = soundButton(music, { mount: isMobile ? null : $('.nav__right'), label: 'Musica' });
+if (!isMobile) $('.nav__right').prepend(soundBtn);
+// su mobile il pulsante fisso compare solo a ingresso avvenuto
+if (isMobile) gsap.set(soundBtn, { autoAlpha: 0 });
+
 setupDialog();
-bootForma(bootList).then(() => {
+if (lenis) lenis.stop();
+(async () => {
+  const urls = await loadAll();
+  if (VIDEO_SRC && !reducedMotion) {
+    video.src = urls.get(VIDEO_SRC) || VIDEO_SRC;
+    video.load();
+    await waitVideo('loadeddata', 4000);
+  }
+  await compileScene;
+  setProgress(1);
   setupReveals();
   if (!reducedMotion) setupHero(); else { hero.inView = false; }
   setupVuoto();
@@ -620,12 +713,15 @@ bootForma(bootList).then(() => {
   setupFinale();
   setupNav();
   setupMicro();
+  setupEntrances();
   ScrollTrigger.refresh();
+  gsap.to('.loader__log', { autoAlpha: 0, duration: reducedMotion ? 0 : 0.35 });
+  await new Promise((r) => setTimeout(r, reducedMotion ? 0 : 500));
+  await enterGate({ loader, track: music });
   html.classList.add('is-ready');
-  const loader = $('.loader');
-  gsap.timeline({ onComplete: () => loader.remove() })
-    .to('.loader__inner', { autoAlpha: 0, y: -20, duration: 0.45, ease: 'power2.in' })
-    .to(loader, { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, 0.3);
-  gsap.delayedCall(0.45, heroIntro);
+  await exitLoader(loader, { timeline: exitTimeline() });
+  if (lenis) lenis.start();
+  if (isMobile) gsap.to(soundBtn, { autoAlpha: 1, duration: 0.6, delay: reducedMotion ? 0 : 0.8 });
+  if (VIDEO_HD && !reducedMotion) upgradeVideo(video, VIDEO_HD);
   window.addEventListener('resize', () => { applyArch(); if (S3) { if (gl.cfg) cfgVO(); else materiaVO(); } });
-});
+})();

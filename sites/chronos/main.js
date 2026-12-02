@@ -2,8 +2,9 @@
 // Regia: video MAGI-2 in scrub (hero) → polvere d'oro → treno di ingranaggi procedurali Three.js →
 // complicazioni su cerchio rotante → anatomia a riflettore → boutique.
 import {
-  THREE, gsap, ScrollTrigger, createStage, smoothScroll, webglAvailable, noWebGLFallback, reducedMotion, isMobile,
+  THREE, gsap, ScrollTrigger, createStage, smoothScroll, webglAvailable, noWebGLFallback, reducedMotion, isMobile, splitText,
 } from './_shared/engine/core.js';
+import { preload, soundtrack, soundButton, enterGate, exitLoader, upgradeVideo } from './_shared/engine/experience.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -51,6 +52,21 @@ function circle(g, r, cls) {
 }
 
 const loaderTicks = ticks($('.js-loader-ticks'), { n: 60, r1: 92, r2: 104, r1Major: 84 });
+// corona dentata intorno al quadrante del loader e piccoli secondi a ore 6
+{
+  const g = $('.js-loader-gear');
+  const n = 72, rIn = 109, rOut = 115;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * TAU, a1 = ((i + 0.3) / n) * TAU, a2 = ((i + 0.5) / n) * TAU, a3 = ((i + 0.8) / n) * TAU;
+    const P = (r, a) => `${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)}`;
+    d += `${i ? 'L' : 'M'}${P(rIn, a0)} L${P(rOut, a1)} L${P(rOut, a2)} L${P(rIn, a3)} `;
+  }
+  const path = document.createElementNS(SVGNS, 'path');
+  path.setAttribute('d', d + 'Z');
+  g.appendChild(path);
+  ticks($('.js-loader-subticks'), { n: 12, r1: 13, r2: 16, majorEvery: 3, r1Major: 11 });
+}
 const dialG = $('.js-dial-ticks');
 dialG.setAttribute('transform', 'translate(50 50)');
 ticks(dialG, { n: 60, r1: 41, r2: 45, r1Major: 37 });
@@ -67,12 +83,15 @@ ticks(knurl, { n: 24, r1: 22, r2: 28, majorEvery: 0 });
 /* ------------------------------------------------------------------ */
 /* Video hero: sorgente in base all'orientamento                       */
 /* ------------------------------------------------------------------ */
+// il file leggero arriva dal preload come URL blob (scrub tutto in memoria), dopo l'ingresso si passa all'HD
 const video = $('.hero__video');
-if (!RM) {
-  video.poster = portrait ? 'media/hero-mobile-poster.jpg' : 'media/hero-poster.jpg';
-  video.src = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
-  video.load();
-}
+const VIDEO_SRC = portrait ? 'media/hero-mobile.mp4' : 'media/hero.mp4';
+const VIDEO_HD = portrait ? 'media/hd/hero-mobile.mp4' : 'media/hd/hero.mp4';
+const POSTER = portrait ? 'media/hd/hero-mobile-poster.jpg' : 'media/hd/hero-poster.jpg';
+if (!RM) video.poster = POSTER;
+
+/* musica: parte solo dopo il gesto sulla porta d'ingresso */
+const music = soundtrack('media/music.mp3', { volume: 0.45, key: 'chronos-sound' });
 
 /* ------------------------------------------------------------------ */
 /* Lenis + loader con progresso reale (font + buffer del video)        */
@@ -80,39 +99,60 @@ if (!RM) {
 const lenis = smoothScroll();
 const loader = $('.loader');
 const loaderNum = $('.js-loader-num');
-let loadShown = 0;
-function setLoad(p) {
-  loadShown = Math.max(loadShown, clamp01(p));
-  const k = Math.round(loadShown * 60);
+const loaderPhase = $('.js-loader-phase');
+const loaderWord = $$('.loader__word span');
+const logRows = Object.fromEntries($$('.loader__log li').map((li) => [li.dataset.log, li]));
+const gearEl = $('.js-loader-gear');
+const LPHASES = [[0, 'Carica del movimento'], [0.35, 'Regolazione · 4 Hz'], [0.7, "Messa all'ora"], [1, 'Pronto']];
+const shown = { v: 0 };
+let wordOn = 0;
+function renderLoad() {
+  const v = shown.v;
+  loader.style.setProperty('--p', v.toFixed(4));
+  loader.dataset.progress = String(Math.round(v * 100));
+  const k = Math.round(v * 60);
   loaderTicks.forEach((l, i) => l.classList.toggle('is-on', i < k));
-  loaderNum.textContent = String(Math.round(loadShown * 100)).padStart(2, '0');
+  loaderNum.textContent = String(Math.round(v * 100)).padStart(2, '0');
+  let ph = LPHASES[0][1];
+  LPHASES.forEach(([t, txt]) => { if (v >= t) ph = txt; });
+  if (loaderPhase.textContent !== ph) loaderPhase.textContent = ph;
+  // la corona dentata avanza con la carica
+  gsap.set(gearEl, { rotation: v * 150, svgOrigin: '0 0' });
+  // il nome cade lettera per lettera, in ordine, come le ore sul quadrante
+  const want = Math.min(loaderWord.length, Math.floor(v * (loaderWord.length + 0.5)));
+  while (wordOn < want) {
+    const l = loaderWord[wordOn++];
+    if (RM) gsap.set(l, { opacity: 1, yPercent: 0, y: 0 });
+    else gsap.to(l, { opacity: 1, y: 0, yPercent: 0, duration: 0.9, ease: 'expo.out' });
+  }
+}
+function setLoad(p) {
+  if (RM) { shown.v = p; renderLoad(); return; }
+  gsap.to(shown, { v: Math.max(shown.v, p), duration: p >= 1 ? 0.45 : 0.7, ease: 'power2.out', overwrite: true, onUpdate: renderLoad });
+}
+function logRow(key, p) {
+  const li = logRows[key];
+  if (!li) return;
+  const b = li.querySelector('b');
+  if (p >= 1) { li.classList.add('is-done'); b.textContent = 'OK'; } else b.textContent = String(Math.round(p * 100)).padStart(2, '0') + '%';
 }
 gsap.set(loader, { clipPath: 'circle(75% at 50% 50%)' });
 
-function waitReady() {
-  return new Promise((resolve) => {
-    let fontsDone = !document.fonts;
-    if (document.fonts) document.fonts.ready.then(() => { fontsDone = true; });
-    const t0 = performance.now();
-    const iv = setInterval(() => {
-      let vp = 1;
-      if (!RM) {
-        const d = video.duration;
-        vp = video.readyState >= 1 ? 0.08 : 0;
-        if (d && video.buffered.length) vp = Math.max(vp, video.buffered.end(video.buffered.length - 1) / (d * 0.6));
-        if (video.readyState >= 4) vp = 1;
-        vp = clamp01(vp);
-      }
-      const p = (fontsDone ? 0.2 : 0) + 0.8 * vp;
-      setLoad(p);
-      const ok = fontsDone && p >= 0.999 && (RM || video.readyState >= 2);
-      if (ok || performance.now() - t0 > 9000) {
-        clearInterval(iv);
-        setLoad(1);
-        setTimeout(resolve, 220);
-      }
-    }, 80);
-  });
+/** Preload reale in byte: video hero leggero, poster HD, font. Timeout di sicurezza a 12 s. */
+async function loadAll() {
+  const parts = RM
+    ? [['poster', 'media/hd/hero-end.jpg', 0.85], ['fonts', null, 0.15]]
+    : [['video', VIDEO_SRC, 0.82], ['poster', POSTER, 0.1], ['fonts', null, 0.08]];
+  if (RM) logRows.video.style.display = 'none';
+  const prog = Object.fromEntries(parts.map(([k]) => [k, 0]));
+  const total = () => parts.reduce((acc, [k, , w]) => acc + prog[k] * w, 0);
+  const urls = new Map();
+  const jobs = parts.map(([key, url]) => preload(url ? [{ url }] : [], {
+    fonts: !url,
+    onProgress: (p) => { prog[key] = p; logRow(key, p); setLoad(total()); },
+  }).then((r) => { r.urls.forEach((v, k) => urls.set(k, v)); prog[key] = 1; logRow(key, 1); setLoad(total()); }));
+  await Promise.race([Promise.all(jobs), new Promise((r) => setTimeout(r, 12000))]);
+  return urls;
 }
 
 /* ------------------------------------------------------------------ */
@@ -270,6 +310,11 @@ if (!RM) {
   const B = [0, 0.17, 0.42, 0.75, 1].map((b) => b * HERO_VIDEO_END);
   const tlIn = { autoAlpha: 1, y: 0, duration: 0.045, ease: 'power2.out' };
   const heroTL = gsap.timeline({ defaults: { ease: 'none' } });
+  // titoli delle fasi: le parole salgono dentro una maschera, come le cifre di un datario
+  [1, 2, 3].forEach((n) => {
+    const words = splitText($(`.phase--${n} .phase__title`), 'words');
+    heroTL.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.03, ease: 'power3.out', stagger: 0.003 }, B[n] + (n === 3 ? 0.004 : -0.005));
+  });
   heroTL
     .to('.phase--0', { autoAlpha: 0, y: -50, duration: 0.05 }, B[1] - 0.06)
     .fromTo('.phase--1', { autoAlpha: 0, y: 50 }, tlIn, B[1] - 0.01)
@@ -333,7 +378,11 @@ if (!RM) {
   mvTL.fromTo('.movement__head', { rotation: -90, autoAlpha: 0 }, { rotation: 0, autoAlpha: 1, duration: 0.12, ease: 'power2.out' }, 0)
     .fromTo(phases[0], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.06 }, 0.04);
   phases.forEach((ph, i) => {
-    if (i > 0) mvTL.fromTo(ph, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.05 }, i * 0.25);
+    const words = splitText($('h3', ph), 'words');
+    if (i > 0) {
+      mvTL.fromTo(ph, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.05 }, i * 0.25);
+      mvTL.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.05, ease: 'power3.out', stagger: 0.008 }, i * 0.25);
+    } else mvTL.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.06, ease: 'power3.out', stagger: 0.008 }, 0.04);
     if (i < phases.length - 1) mvTL.to(ph, { autoAlpha: 0, y: -40, duration: 0.045 }, (i + 1) * 0.25 - 0.05);
   });
   mvTL.set({}, {}, 1);
@@ -351,6 +400,11 @@ if (!RM) {
       const n = `0${Math.min(4, Math.floor(mp * 4) + 1)}`;
       if (n !== lastN) { mmeterT.textContent = n; lastN = n; }
     },
+  });
+  // a fine pin i testi del movimento si spengono mentre la sezione sale: niente sovrapposizioni con la testata
+  gsap.to('.mphases, .movement__head, .crown-ctl, .mmeter', {
+    autoAlpha: 0, y: -30, ease: 'none',
+    scrollTrigger: { start: () => mvST.end, end: () => mvST.end + window.innerHeight * 0.35, scrub: true },
   });
 }
 
@@ -615,6 +669,7 @@ $$('.js-cta').forEach((b) => b.addEventListener('click', () => {
   modalT.textContent = t;
   if (menuOpen) closeMenu(false);
   dlg.showModal();
+  music.duck(0.35);
   if (lenis) lenis.stop();
   if (!RM) {
     gsap.fromTo('.modal__inner', { scale: 0.9, autoAlpha: 0, rotation: -6 }, { scale: 1, autoAlpha: 1, rotation: 0, duration: 0.8, ease: 'expo.out' });
@@ -623,7 +678,7 @@ $$('.js-cta').forEach((b) => b.addEventListener('click', () => {
 }));
 $$('.js-modal-close').forEach((b) => b.addEventListener('click', () => dlg.close()));
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-dlg.addEventListener('close', () => { if (lenis) lenis.start(); });
+dlg.addEventListener('close', () => { music.unduck(); if (lenis) lenis.start(); });
 
 /* ------------------------------------------------------------------ */
 /* Navigazione a quadrante + menu radiale                              */
@@ -1293,30 +1348,88 @@ if (stage) {
 ScrollTrigger.create({ start: 0, end: 'max', onUpdate: updateNav });
 ScrollTrigger.addEventListener('refresh', () => { computeTops(); updateNav(); });
 
-gsap.set('.top, .dial', { autoAlpha: 0 });
+/* ------------------------------------------------------------------ */
+/* Ingressi delle sezioni: etichette che scattano lettera per lettera  */
+/* come la lancetta dei secondi, iride sull'anatomia, testi a maschera */
+/* ------------------------------------------------------------------ */
+function tickType(el, delay = 0) {
+  if (!el || RM || el.querySelector('*')) return;
+  const text = el.dataset.text || (el.dataset.text = el.textContent);
+  const st = { n: 0 };
+  el.textContent = '';
+  gsap.to(st, {
+    n: text.length, delay, duration: Math.min(1.4, text.length / 16), ease: `steps(${text.length})`,
+    onUpdate: () => { el.textContent = text.slice(0, Math.round(st.n)); },
+    onComplete: () => { el.textContent = text; },
+  });
+}
+if (!RM) {
+  $$('.second__copy .eyebrow, .compl__head .eyebrow, .anat__sheet .eyebrow, .finale__copy .eyebrow, .compl__note, .anat__sheet .note').forEach((el) => {
+    const text = el.textContent;
+    el.dataset.text = text;
+    ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => tickType(el) });
+  });
+  gsap.fromTo('.anat__stage', { clipPath: 'circle(0% at 50% 50%)' }, {
+    clipPath: 'circle(75% at 50% 50%)', duration: 1.8, ease: 'expo.inOut',
+    scrollTrigger: { trigger: '.anat__stage', start: 'top 80%' },
+  });
+  gsap.from('.anat__stage .anat__base, .anat__stage .anat__lit', { scale: 1.18, duration: 2.4, ease: 'expo.out', scrollTrigger: { trigger: '.anat__stage', start: 'top 80%' } });
+  const lead = splitText($('.anat__lead'), 'words');
+  gsap.from(lead, { yPercent: 110, duration: 0.9, ease: 'power3.out', stagger: 0.035, scrollTrigger: { trigger: '.anat__lead', start: 'top 88%' } });
+  gsap.from('.compl__info', { y: 30, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '#complicazioni', start: 'top 40%' } });
+}
+
+/* pulsante musica: nella testata su desktop, piccolo quadrante fisso su mobile */
+const soundBtn = soundButton(music, { mount: isMobile ? null : $('.top__right'), label: 'Musica' });
+if (!isMobile) $('.top__right').prepend(soundBtn);
+
+gsap.set(['.top', '.dial', soundBtn], { autoAlpha: 0 });
 gsap.set(['.hero__kicker', '.hero__sub', '.hud', cue], { autoAlpha: 0 });
 gsap.set(wmLetters.map((l) => l.firstChild), { yPercent: -110 });
 gsap.set(heroTicks, { opacity: 0 });
 if (lenis) lenis.stop();
 
-waitReady().then(() => {
-  root.classList.add('is-ready');
-  ScrollTrigger.refresh();
-  const tl = gsap.timeline({ onComplete: () => { loader.remove(); if (lenis) lenis.start(); } });
+/** Uscita: le lancette corrono, le tacche si spargono, l'iride si chiude sull'ingranaggio; poi l'intro della hero. */
+function exitTimeline() {
+  const tl = gsap.timeline({ paused: true });
   if (RM) {
     tl.to(loader, { autoAlpha: 0, duration: 0.4 })
-      .set([...wmLetters.map((l) => l.firstChild), '.hero__kicker', '.hero__sub', '.top', '.dial'], { autoAlpha: 1, yPercent: 0 })
+      .set([...wmLetters.map((l) => l.firstChild), '.hero__kicker', '.hero__sub', '.top', '.dial', soundBtn], { autoAlpha: 1, yPercent: 0 })
       .set(heroTicks, { opacity: 1 });
-    return;
+    return tl;
   }
-  tl.to('.loader__dial', { rotation: 90, scale: 1.4, duration: 1, ease: 'expo.inOut' }, 0)
-    .to(loader, { clipPath: 'circle(0% at 50% 50%)', duration: 1, ease: 'expo.inOut' }, 0)
-    .to(wmLetters.map((l) => l.firstChild), { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: { each: 0.07, from: 'random' } }, 0.45)
-    .to(heroTicks, { opacity: 1, duration: 0.25, stagger: 0.008 }, 0.35)
-    .fromTo('.hero__ring', { scale: 1.15 }, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0.3)
-    .to({}, { duration: 1.6, ease: 'power2.out', onUpdate() { introK = this.ratio; } }, 0.3)
-    .to(['.hero__sub', '.hero__kicker'], { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out' }, 0.9)
-    .fromTo('.hud', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 1.1)
-    .to('.top, .dial', { autoAlpha: 1, duration: 0.8 }, 1.0)
-    .to(cue, { autoAlpha: 1, duration: 0.8 }, 1.5);
-});
+  tl.to(['.loader__enter > *', '.loader__label'], { y: 20, autoAlpha: 0, duration: 0.4, ease: 'power2.in', stagger: 0.05 }, 0)
+    .to(loaderWord, { yPercent: 120, autoAlpha: 0, duration: 0.6, ease: 'power3.in', stagger: { each: 0.04, from: 'random' } }, 0)
+    .to('.loader__num', { scale: 0.6, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0.05)
+    .to(gearEl, { rotation: '+=220', duration: 1.3, ease: 'expo.inOut', svgOrigin: '0 0' }, 0)
+    .to(loaderTicks, { opacity: 0, duration: 0.3, stagger: { each: 0.008, from: 'start' } }, 0.2)
+    .to('.loader__dial', { rotation: 90, scale: 1.4, duration: 1, ease: 'expo.inOut' }, 0.35)
+    .to(loader, { clipPath: 'circle(0% at 50% 50%)', duration: 1.05, ease: 'expo.inOut' }, 0.35)
+    .to(wmLetters.map((l) => l.firstChild), { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: { each: 0.07, from: 'random' } }, 0.8)
+    .to(heroTicks, { opacity: 1, duration: 0.25, stagger: 0.008 }, 0.7)
+    .fromTo('.hero__ring', { scale: 1.15 }, { scale: 1, duration: 1.8, ease: 'expo.out' }, 0.65)
+    .to({}, { duration: 1.6, ease: 'power2.out', onUpdate() { introK = this.ratio; } }, 0.65)
+    .to(['.hero__sub', '.hero__kicker'], { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out' }, 1.25)
+    .fromTo('.hud', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out' }, 1.45)
+    .fromTo(['.top', '.dial', soundBtn], { autoAlpha: 0, y: (i) => (i === 0 ? -16 : 16) }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.1 }, 1.35)
+    .to(cue, { autoAlpha: 1, duration: 0.8 }, 1.85);
+  return tl;
+}
+
+/* AVVIO: preload → porta d'ingresso → uscita → HD in background */
+(async () => {
+  const urls = await loadAll();
+  if (!RM) {
+    video.src = urls.get(VIDEO_SRC) || VIDEO_SRC;
+    video.load();
+    await new Promise((r) => { if (video.readyState >= 2) r(); else { video.addEventListener('loadeddata', r, { once: true }); setTimeout(r, 3000); } });
+  }
+  setLoad(1);
+  gsap.to('.loader__log', { autoAlpha: 0, duration: RM ? 0 : 0.35 });
+  await new Promise((r) => setTimeout(r, RM ? 0 : 450));
+  await enterGate({ loader, track: music });
+  root.classList.add('is-ready');
+  if (lenis) lenis.start();
+  await exitLoader(loader, { timeline: exitTimeline() });
+  if (!RM) upgradeVideo(video, VIDEO_HD);
+})();

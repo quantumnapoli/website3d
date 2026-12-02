@@ -23,12 +23,44 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- LOADER: progress reale (font + buffer del video hero) -->
-  <div class="loader" role="status" aria-live="polite">
-    <div class="loader__sonar" aria-hidden="true"><i></i><i></i><i></i></div>
-    <p class="loader__brand">ABYSS</p>
-    <p class="loader__label"><span>Pressurizzazione</span> <span class="loader__pct">000</span>%</p>
-    <div class="loader__bar" aria-hidden="true"><i></i></div>
+  <!-- LOADER v2: la discesa. Avanzamento reale in byte (video hero, poster, font): la quota scende fino a −3000 m,
+       il sonar si chiude, il wordmark si compone; poi la porta d'ingresso e l'uscita attraverso la linea d'acqua. -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento in corso">
+    <div class="loader__sky" aria-hidden="true"></div>
+    <div class="loader__snow" aria-hidden="true"></div>
+    <div class="loader__contours" aria-hidden="true">
+      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <path d="M-40 620 C 160 560 300 640 480 600 C 660 560 760 470 960 500 C 1100 520 1180 470 1240 440"/>
+        <path d="M-40 680 C 180 620 320 700 500 660 C 680 620 780 540 980 570 C 1110 590 1190 540 1240 510"/>
+        <path d="M-40 740 C 200 690 340 760 520 720 C 700 690 800 610 1000 640 C 1120 660 1200 610 1240 580"/>
+        <path d="M-40 200 C 140 240 300 170 480 210 C 660 250 780 330 980 290 C 1100 270 1180 310 1240 330"/>
+        <path d="M-40 140 C 160 180 320 110 500 150 C 680 190 800 270 1000 230 C 1120 210 1200 250 1240 270"/>
+      </svg>
+    </div>
+    <div class="loader__core">
+      <div class="loader__sonar" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span class="loader__arm"></span>
+        <svg class="loader__ring" viewBox="0 0 120 120"><circle class="loader__ring-bg" cx="60" cy="60" r="57"/><circle class="loader__ring-fg" cx="60" cy="60" r="57"/></svg>
+      </div>
+      <p class="loader__brand" aria-label="ABYSS"><span>A</span><span>B</span><span>Y</span><span>S</span><span>S</span></p>
+      <p class="loader__depth" aria-hidden="true"><span class="loader__depth-num">0</span><span class="loader__depth-unit">m</span></p>
+      <p class="loader__label"><span class="loader__phase">Immersione</span><span class="loader__dot" aria-hidden="true">·</span><span><span class="loader__pct">000</span>%</span></p>
+      <ul class="loader__log" aria-hidden="true">
+        <li data-log="video"><span>Ripresa del fondale</span><b>—</b></li>
+        <li data-log="poster"><span>Primo fotogramma</span><b>—</b></li>
+        <li data-log="fonts"><span>Strumenti di bordo</span><b>—</b></li>
+      </ul>
+      <div class="loader__enter">
+        <button type="button" class="loader__btn loader__btn--sound" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+        <button type="button" class="loader__btn loader__btn--silent" data-enter="silent">Entra in silenzio</button>
+        <p class="loader__hint">Consigliato con le cuffie · musica originale</p>
+      </div>
+    </div>
+    <svg class="loader__edge" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+      <path class="loader__edge-fill" d="M0 0 H1440 V70 C 1260 120 1080 40 900 80 C 720 120 540 150 360 100 C 220 60 100 90 0 120 Z"/>
+      <path class="loader__edge-crest" d="M1440 70 C 1260 120 1080 40 900 80 C 720 120 540 150 360 100 C 220 60 100 90 0 120"/>
+    </svg>
   </div>
 
   <!-- Video hero: layer fisso sotto al canvas, così l'immersione in shader può coprirlo -->
@@ -70,7 +102,7 @@
   <main id="top">
     <!-- 1 · HERO: video MAGI-2 in scrub, quattro fasi di testo, poi immersione in shader -->
     <section class="hero" id="hero" aria-label="Born from the Ocean">
-      <img class="hero__still" src="media/hero-end.webp" alt="Lo yacht ABYSS 48 lontano sul mare aperto, con una lunga scia bianca sotto un cielo coperto." width="1280" height="720" decoding="async">
+      <img class="hero__still" src="media/hd/hero-end.jpg" alt="Lo yacht ABYSS 48 lontano sul mare aperto, con una lunga scia bianca sotto un cielo coperto." width="1920" height="1080" decoding="async">
       <div class="hero__rings" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="phase phase--1">
         <p class="label hero__kicker">Quota −3000 m · ABYSS 48</p>
@@ -95,7 +127,7 @@
 
     <!-- 2 · PROFONDITÀ: sentence reveal (009) mentre la camera affonda tra bolle e neve marina -->
     <section class="deep" id="profondita" aria-label="Profondità">
-      <img class="fallback" src="media/key-start-1600.webp" alt="Fondale oceanico con raggi di luce e frammenti metallici dello scafo." width="1600" height="905" loading="lazy" decoding="async">
+      <img class="fallback" src="media/key-start.webp" alt="Fondale oceanico con raggi di luce e frammenti metallici dello scafo." width="2688" height="1520" loading="lazy" decoding="async">
       <p class="deep__note">Zona batipelagica. Oltre i mille metri la luce del sole non arriva; a tremila la pressione supera i trecento bar.</p>
       <div class="deep__center">
         <div class="deep__stack">
@@ -109,7 +141,7 @@
 
     <!-- 3 · ASSEMBLAGGIO: scafo procedurale a piastre (Three.js), sezione pinnata -->
     <section class="build" id="assemblaggio" aria-label="Assemblaggio dello scafo">
-      <img class="fallback" src="media/key-start-1600.webp" alt="Lo scafo in titanio adagiato sul fondale tra le piastre ancora sparse." width="1600" height="905" loading="lazy" decoding="async">
+      <img class="fallback" src="media/key-start.webp" alt="Lo scafo in titanio adagiato sul fondale tra le piastre ancora sparse." width="2688" height="1520" loading="lazy" decoding="async">
       <div class="build__hud">
         <p class="label">Cantiere · concept</p>
         <p class="build__count"><span class="build__num">000</span><span class="build__of"> / 000 piastre</span></p>
@@ -174,7 +206,7 @@
 
         <figure class="spec__photo" data-layer="2">
           <div class="spec__frame tilt">
-            <img src="media/detail-2-900.webp" alt="La prua in titanio di ABYSS 48 fende un'onda, con le linee di luce ciano lungo la murata." width="900" height="1125" loading="lazy" decoding="async">
+            <img src="media/detail-2.webp" alt="La prua in titanio di ABYSS 48 fende un'onda, con le linee di luce ciano lungo la murata." width="1792" height="2240" loading="lazy" decoding="async">
           </div>
           <figcaption class="label">Prua e murata, linea di luce a dritta</figcaption>
         </figure>
@@ -211,12 +243,12 @@
       <div class="open__track">
         <h2 class="open__word" aria-label="Mare aperto"><span class="open__w">Mare</span></h2>
         <figure class="open__card open__card--tall">
-          <div class="open__img"><img src="media/detail-1-900.webp" alt="ABYSS 48 visto dall'alto mentre accelera, con la scia bianca che si apre a ventaglio." width="900" height="1125" loading="lazy" decoding="async"></div>
+          <div class="open__img"><img src="media/detail-1.webp" alt="ABYSS 48 visto dall'alto mentre accelera, con la scia bianca che si apre a ventaglio." width="1792" height="2240" loading="lazy" decoding="async"></div>
           <figcaption><span class="label">Dall'alto</span>La scia disegna la rotta.</figcaption>
         </figure>
         <p class="open__word open__word--2" aria-hidden="true"><span class="open__w">aperto</span></p>
         <figure class="open__card open__card--wide">
-          <div class="open__img"><img src="media/key-end-1600.webp" alt="ABYSS 48 di tre quarti, la prua a lama solleva spruzzi sotto un cielo coperto attraversato dal sole." width="1600" height="905" loading="lazy" decoding="async"></div>
+          <div class="open__img"><img src="media/key-end.webp" alt="ABYSS 48 di tre quarti, la prua a lama solleva spruzzi sotto un cielo coperto attraversato dal sole." width="2688" height="1520" loading="lazy" decoding="async"></div>
           <figcaption><span class="label">Tre quarti di prua</span>Quarantotto metri che aprono l'onda.</figcaption>
         </figure>
         <p class="open__quote">Nato sotto.<br>Fatto per stare sopra.</p>
@@ -232,7 +264,7 @@
         <path class="wave-crest" d="M0 150 C 200 110 380 100 560 140 C 740 180 920 185 1100 140 C 1260 100 1360 110 1440 130"/>
       </svg>
       <div class="finale__media">
-        <img class="finale__img" src="media/hero-end.webp" alt="ABYSS 48 si allontana verso l'orizzonte lasciando una scia bianca, sotto un fascio di sole tra le nuvole." width="1280" height="720" loading="lazy" decoding="async">
+        <img class="finale__img" src="media/hd/hero-end.jpg" alt="ABYSS 48 si allontana verso l'orizzonte lasciando una scia bianca, sotto un fascio di sole tra le nuvole." width="1920" height="1080" loading="lazy" decoding="async">
       </div>
       <div class="finale__copy">
         <p class="label">Quota 0 m · Orizzonte</p>

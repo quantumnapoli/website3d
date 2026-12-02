@@ -23,12 +23,39 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- Loader: 60 tacche che si accendono con il caricamento reale (font + video) -->
-  <div class="loader" role="status" aria-live="polite">
-    <div class="loader__inner">
-      <svg class="loader__dial" viewBox="-110 -110 220 220" aria-hidden="true"><g class="js-loader-ticks"></g></svg>
-      <p class="loader__num"><span class="js-loader-num">00</span><small>%</small></p>
-      <p class="loader__label">Carica del movimento</p>
+  <!-- LOADER v2: la carica. Avanzamento reale in byte (video hero, poster, font): le 60 tacche si accendono,
+       la riserva di marcia si riempie, la ruota gira, il bilanciere batte a 4 Hz, il nome cade lettera per lettera;
+       poi la porta d'ingresso e l'uscita a iride sull'ingranaggio della hero. -->
+  <div class="loader" role="status" aria-live="polite" aria-label="Caricamento in corso">
+    <div class="loader__glow" aria-hidden="true"></div>
+    <div class="loader__stack">
+      <p class="loader__word" aria-hidden="true"><span>C</span><span>H</span><span>R</span><span>O</span><span>N</span><span>O</span><span>S</span></p>
+      <div class="loader__inner">
+        <svg class="loader__dial" viewBox="-120 -120 240 240" aria-hidden="true">
+          <g class="loader__gear js-loader-gear"></g>
+          <g class="js-loader-ticks"></g>
+          <circle class="loader__reserve-bg" r="74"/>
+          <circle class="loader__reserve js-loader-reserve" r="74"/>
+          <g class="loader__sub" transform="translate(0 44)">
+            <circle class="loader__sub-face" r="17"/>
+            <g class="js-loader-subticks"></g>
+            <line class="loader__sub-hand" x1="0" y1="3" x2="0" y2="-14"/>
+            <circle class="loader__jewel" r="2.2"/>
+          </g>
+        </svg>
+        <p class="loader__num"><span class="js-loader-num">00</span><small>%</small></p>
+      </div>
+      <p class="loader__label js-loader-phase">Carica del movimento</p>
+      <ul class="loader__log" aria-hidden="true">
+        <li data-log="video"><span>Ripresa del calibro</span><b>—</b></li>
+        <li data-log="poster"><span>Primo fotogramma</span><b>—</b></li>
+        <li data-log="fonts"><span>Caratteri</span><b>—</b></li>
+      </ul>
+      <div class="loader__enter">
+        <button type="button" class="loader__btn loader__btn--sound" data-enter="sound"><span class="loader__btn-bars" aria-hidden="true"><i></i><i></i><i></i></span>Entra con musica</button>
+        <button type="button" class="loader__btn loader__btn--silent" data-enter="silent">Entra in silenzio</button>
+        <p class="loader__hint">Consigliato con le cuffie · musica originale</p>
+      </div>
     </div>
   </div>
 
@@ -38,7 +65,9 @@
   <header class="top">
     <a class="brand" href="#top" aria-label="CHRONOS, torna all'inizio">CHRONOS</a>
     <p class="top__time" aria-hidden="true"><span class="js-clock">00:00:00</span><span class="top__sep"></span>Ora locale</p>
-    <button class="btn btn--line magnetic js-cta" type="button" data-cta="boutique"><span>Prenota in boutique</span></button>
+    <div class="top__right">
+      <button class="btn btn--line magnetic js-cta" type="button" data-cta="boutique"><span>Prenota in boutique</span></button>
+    </div>
   </header>
 
   <!-- Navigazione a quadrante: ore = pagina, minuti = sezione, secondi = tempo reale -->
@@ -73,7 +102,7 @@
       <div class="hero__stage">
         <div class="hero__media" data-depth="-0.35">
           <video class="hero__video" muted playsinline preload="auto" aria-hidden="true"></video>
-          <img class="hero__still" src="media/hero-end.jpg" alt="Orologio CHRONOS C-01 in oro champagne con quadrante scheletrato, sospeso nel nero" decoding="async">
+          <img class="hero__still" src="media/hd/hero-end.jpg" width="1920" height="1080" alt="Orologio CHRONOS C-01 in oro champagne con quadrante scheletrato, sospeso nel nero" decoding="async">
         </div>
         <div class="hero__shade" aria-hidden="true"></div>
         <svg class="hero__ring" viewBox="-500 -500 1000 1000" aria-hidden="true" data-depth="0.6"><g class="js-hero-ticks"></g></svg>
@@ -130,7 +159,7 @@
 
     <!-- 3. IL MOVIMENTO: treno di ingranaggi procedurali Three.js (pin 300vh) -->
     <section class="movement" id="movimento" aria-labelledby="movement-title">
-      <div class="movement__fallback" aria-hidden="true"><img src="media/key-end.webp" alt="" loading="lazy" decoding="async"></div>
+      <div class="movement__fallback" aria-hidden="true"><img src="media/key-end.webp" alt="" width="2688" height="1520" loading="lazy" decoding="async"></div>
       <div class="movement__ui">
         <header class="movement__head">
           <p class="eyebrow">Il movimento · Calibro C-01</p>
@@ -189,10 +218,10 @@
             <circle class="t-minor" cx="500" cy="500" r="496"/>
             <circle class="t-major" cx="500" cy="500" r="494"/>
           </svg>
-          <div class="spoke" style="--i:0"><figure class="loupe"><img src="media/cx-1.webp" alt="Bilanciere con rubino al centro, visto da vicino" loading="lazy" decoding="async" width="640" height="640"></figure></div>
-          <div class="spoke" style="--i:1"><figure class="loupe"><img src="media/cx-2.webp" alt="Spirale del bilanciere a cerchi concentrici" loading="lazy" decoding="async" width="640" height="640"></figure></div>
+          <div class="spoke" style="--i:0"><figure class="loupe"><img src="media/cx-1.webp" alt="Bilanciere con rubino al centro, visto da vicino" loading="lazy" decoding="async" width="896" height="896"></figure></div>
+          <div class="spoke" style="--i:1"><figure class="loupe"><img src="media/cx-2.webp" alt="Spirale del bilanciere a cerchi concentrici" loading="lazy" decoding="async" width="704" height="704"></figure></div>
           <div class="spoke" style="--i:2"><figure class="loupe"><img src="media/cx-3.webp" alt="Rubino incastonato in un ponte d'oro" loading="lazy" decoding="async" width="640" height="640"></figure></div>
-          <div class="spoke" style="--i:3"><figure class="loupe"><img src="media/cx-4.webp" alt="Mozzo delle lancette scheletrate" loading="lazy" decoding="async" width="640" height="640"></figure></div>
+          <div class="spoke" style="--i:3"><figure class="loupe"><img src="media/cx-4.webp" alt="Mozzo delle lancette scheletrate" loading="lazy" decoding="async" width="704" height="704"></figure></div>
         </div>
         <ol class="compl__info" aria-live="polite">
           <li class="is-active"><span class="roman">I</span><h3>Bilanciere volante</h3><p>Senza ponte sopra: lo vedi respirare a 4 Hz, otto alternanze al secondo.</p></li>
@@ -225,8 +254,8 @@
           <p class="note">Dati di concept: CHRONOS e il calibro C-01 sono di fantasia.</p>
         </div>
         <div class="anat__stage js-spot" data-cursor="Luce">
-          <img class="anat__base" src="media/detail-2.webp" alt="Orologio CHRONOS C-01 adagiato su una roccia scura, cassa in oro e cinturino nero" loading="lazy" decoding="async" width="1120" height="1400">
-          <img class="anat__lit" src="media/detail-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1120" height="1400">
+          <img class="anat__base" src="media/detail-2.webp" alt="Orologio CHRONOS C-01 adagiato su una roccia scura, cassa in oro e cinturino nero" loading="lazy" decoding="async" width="1792" height="2240">
+          <img class="anat__lit" src="media/detail-2.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="1792" height="2240">
           <div class="anat__halo" aria-hidden="true"></div>
           <button class="hotspot" type="button" style="--x:85.5%;--y:49%" data-title="Corona" data-text="Scanalata per la presa. Un giro completo carica circa sei ore di marcia."><span class="sr-only">Corona</span></button>
           <button class="hotspot" type="button" style="--x:35%;--y:32%" data-title="Vetro zaffiro" data-text="Bombato, trattato antiriflesso su due lati. Il meccanismo resta in primo piano."><span class="sr-only">Vetro zaffiro</span></button>
@@ -240,7 +269,7 @@
 
     <!-- 6. FINALE: boutique -->
     <section class="finale" id="boutique" aria-labelledby="finale-title">
-      <div class="finale__media js-finale-media" data-depth="-0.4"><img src="media/hero-end.jpg" alt="L'orologio CHRONOS C-01 completo, sospeso nel nero con alcune viti che fluttuano" loading="lazy" decoding="async" width="1280" height="720"></div>
+      <div class="finale__media js-finale-media" data-depth="-0.4"><img src="media/hd/hero-end.jpg" alt="L'orologio CHRONOS C-01 completo, sospeso nel nero con alcune viti che fluttuano" loading="lazy" decoding="async" width="1920" height="1080"></div>
       <svg class="finale__rings" viewBox="-500 -500 1000 1000" aria-hidden="true" data-depth="0.4"><g class="js-finale-rings"></g></svg>
       <div class="finale__copy" data-depth="0.9">
         <p class="eyebrow">Boutique CHRONOS</p>

@@ -148,3 +148,24 @@ Single continuous shot, one uninterrupted 12-second take filmed by one camera th
 | Prestazioni | 8 |
 | Storytelling | 9 |
 | Qualità complessiva | 9 |
+
+## Esperienza v2 (loading, musica, HD)
+
+- **Loading "la discesa"**: avanzamento reale in byte con `preload()` (video hero leggero, poster HD, font, pesati
+  0,82/0,10/0,08): la quota scende da 0 a −3000 m, l'anello sonar si chiude con la percentuale, il wordmark ABYSS si
+  compone lettera per lettera, la luce della superficie si spegne, neve marina e linee batimetriche in movimento, registro
+  di bordo con l'avanzamento di ogni file. Il video riceve l'URL blob (scrub tutto in memoria). Timeout di sicurezza 12 s.
+- **Porta d'ingresso** "Entra con musica" / "Entra in silenzio" (`enterGate`), poi **uscita coreografata** (GSAP): il
+  wordmark si scioglie in bolle, il sonar esplode, il pannello sale con il bordo d'onda che passa sull'obiettivo e scopre
+  la hero; l'intro della hero (wordmark, kicker decodificato, nav, profondimetro) parte solo adesso. Movimento ridotto: dissolvenza breve.
+- **Musica**: `media/music.mp3` (originale, in loop) a volume 0,45; pulsante "Suono" nella nav (solo icona su mobile),
+  tema chiaro sopra la superficie; la musica si abbassa (`duck`) mentre è aperto un dialog.
+- **HD**: dopo l'ingresso `upgradeVideo()` passa a `media/hd/hero.mp4` (1920) o `hero-mobile.mp4` (1080×1440); poster HD;
+  `hero-end` HD nel finale e nel movimento ridotto; foto a piena risoluzione (`key-start/key-end.webp` 2688 px,
+  `detail-1/2.webp` 1792×2240) al posto dei derivati 900/1600 (rimasti in `media/` ma non più usati). La scena Three.js è
+  procedurale: nessuna texture immagine da filtrare.
+- **Animazioni**: titoli delle fasi hero e dei passi del cantiere a maschera parola per parola (scrub), etichette mono che si
+  "decodificano" come strumenti, disco sonar che si accende ruotando, foto della prua che si apre dal basso, righe della scheda
+  in sequenza, introduzione del mare aperto per parole, frase della superficie per caratteri, CTA finale.
+- **Verifica**: `test-sites` PASS; Playwright desktop 1440×900 e mobile 390×844 con rete rallentata (loader al 40%), porta
+  d'ingresso, audio in riproduzione dopo il click e spento dal toggle, `video.dataset.hd === '1'`, screenshot su 8 punti di scroll.
