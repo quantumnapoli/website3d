@@ -235,12 +235,12 @@
       "official": null,
       "status": "live",
       "stack": "next",
-      "category": "Birrificio artigianale immaginario · demo hero 3D",
-      "concept": "Break the ordinary — goccia, vortice, lattina, esplosione liquida, rinascita",
+      "category": "Birrificio artigianale immaginario · collezione di lattine in 3D",
+      "concept": "The Core Four — quattro lattine che saltano su fondi piatti: a ogni atterraggio il colore allaga lo schermo",
       "colors": {
-        "bg": "#101010",
-        "fg": "#F5F5F0",
-        "accent": "#FFD600"
+        "bg": "#FFD600",
+        "fg": "#101010",
+        "accent": "#FF6A00"
       },
       "netlify": "wildhop-3d-concept",
       "siteId": "e5a974b6-6289-47f3-a053-c607bea9efe7",

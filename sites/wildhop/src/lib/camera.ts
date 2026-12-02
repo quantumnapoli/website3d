@@ -1,23 +1,27 @@
 import * as THREE from 'three';
+import { lineupSpacing, spacing, topSpacing } from './fx';
 
-// Percorso continuo della camera in coordinate cilindriche attorno al prodotto (che resta all'origine).
-// Un solo movimento senza tagli: dolly-in, fly-through, orbit, avvicinamento, attraversamento, orbit, hero.
-//            t     raggio  azimut°  quota   fov   quota-target  rollio°
+// Percorso continuo della camera, senza stacchi.
+// Colonne: [tempo, lattina inquadrata (indice, anche frazionario), quota del bersaglio,
+//           distanza, azimut°, elevazione°, focale (fov verticale), rollio°].
+// La vista dall'alto iniziale e l'allineamento finale ricalcolano distanza e quota sullo schermo reale.
 const KEYS: number[][] = [
-  [0.0, 9.0, 0, 0.0, 38, 0.0, 0],
-  [1.1, 4.7, 6, 0.12, 42, 0.0, -2],
-  [2.0, 3.3, 28, 0.3, 50, 0.05, -5],
-  [3.0, 1.75, 105, 0.55, 64, 0.1, -9],
-  [4.0, 3.9, 195, 0.95, 50, 0.0, -4],
-  [5.0, 4.6, 285, 0.6, 42, 0.0, 0],
-  [6.0, 4.4, 360, 0.18, 38, 0.0, 0],
-  [6.8, 3.45, 366, 0.05, 40, 0.0, 1],
-  [7.6, 1.45, 372, 0.0, 56, 0.0, 4],
-  [8.3, 2.3, 398, 0.2, 52, 0.05, 6],
-  [9.2, 4.2, 470, 0.45, 40, 0.05, 2],
-  [10.0, 5.1, 540, -0.35, 34, 0.06, 0],
-  [12.0, 6.0, 546, -0.25, 32, 0.06, 0],
+  [0.0, 1.5, 1.18, 28.0, 0, 90, 10, 0],
+  [0.45, 1.5, 1.18, 28.0, 0, 90, 10, 0],
+  [2.0, 0.0, 1.52, 6.9, -22, 13, 30, -1.5],
+  [4.3, 0.03, 1.52, 6.6, -6, 11, 30, 0],
+  [5.3, 1.0, 1.5, 6.8, 20, 25, 30, 1.5],
+  [6.7, 1.02, 1.5, 6.5, 32, 21, 30, 0],
+  [7.7, 2.0, 1.47, 6.5, -8, 7, 33, -1.5],
+  [9.1, 2.02, 1.48, 6.3, -20, 9, 33, 0],
+  [10.1, 3.0, 1.48, 7.1, 28, 36, 30, 1.5],
+  [11.5, 3.0, 1.5, 6.8, 16, 31, 30, 0],
+  [12.7, 1.5, 1.18, 26.0, 0, 20, 12, 0],
+  [14.0, 1.5, 1.18, 26.0, 0, 18.5, 12, 0],
 ];
+
+/** azimut medio della camera in ogni capitolo (radianti): la lattina si gira da quella parte */
+export const CHAPTER_AZIMUTH = [-14, 26, -14, 22].map((d) => THREE.MathUtils.degToRad(d));
 
 // Interpolazione cubica monotona (Fritsch–Carlson): fluida e senza rimbalzi tra un keyframe e l'altro.
 function monotone(xs: number[], ys: number[]) {
@@ -63,29 +67,68 @@ function monotone(xs: number[], ys: number[]) {
 
 const T = KEYS.map((k) => k[0]);
 const track = (col: number) => monotone(T, KEYS.map((k) => k[col]));
-const radius = track(1);
-const azimuth = track(2);
-const height = track(3);
-const fov = track(4);
-const targetY = track(5);
-const roll = track(6);
+const focus = track(1);
+const targetY = track(2);
+const radius = track(3);
+const azimuth = track(4);
+const elevation = track(5);
+const fov = track(6);
+const roll = track(7);
 
-export type CameraSample = { fov: number; roll: number; azimuth: number };
+const rad = THREE.MathUtils.degToRad;
+const lerp = THREE.MathUtils.lerp;
 
-/** Campiona il percorso al tempo di regia `t`. `portrait` (0..1) allontana e allarga su schermi verticali. */
-export function sampleCamera(t: number, pos: THREE.Vector3, target: THREE.Vector3, portrait = 0): CameraSample {
-  const az = THREE.MathUtils.degToRad(azimuth(t));
-  const r = radius(t) * (1 + 0.16 * portrait);
-  pos.set(Math.sin(az) * r, height(t), Math.cos(az) * r);
-  target.set(0, targetY(t), 0);
-  return { fov: fov(t) * (1 + 0.22 * portrait), roll: THREE.MathUtils.degToRad(roll(t)), azimuth: az };
+/** Lattina inquadrata al tempo `t` (indice, anche frazionario). */
+export const focusAt = (t: number) => focus(t);
+
+export type CameraSample = { fov: number; roll: number };
+
+/**
+ * Campiona il percorso al tempo di regia `t`.
+ * `top` e `lineup` (0..1) sono i pesi delle due inquadrature adattate allo schermo;
+ * `bandTop` è la frazione di altezza in cui parte la fascia finale.
+ */
+export function sampleCamera(
+  t: number,
+  top: number,
+  lineup: number,
+  aspect: number,
+  bandTop: number,
+  pos: THREE.Vector3,
+  target: THREE.Vector3,
+  up: THREE.Vector3,
+): CameraSample {
+  const portrait = THREE.MathUtils.clamp((1.05 - aspect) / 0.6, 0, 1);
+  const chapters = (1 - top) * (1 - lineup);
+  const f = fov(t) * (1 + 0.2 * portrait * chapters);
+  const tanV = Math.tan(rad(f) / 2);
+  const tanH = tanV * aspect;
+
+  let r = radius(t) * (1 + 0.05 * portrait * chapters);
+  // su schermo largo la lattina sta più in basso, sotto il nome; in verticale torna al centro
+  let ty = lerp(targetY(t), 1.24, portrait * chapters);
+  let tz = 0;
+  const el = rad(elevation(t));
+  const az = rad(azimuth(t));
+
+  // vista dall'alto: le quattro lattine stanno in larghezza, un po' sotto il centro (sopra c'è il titolo)
+  const span = 3 * topSpacing(aspect) + 1 + (portrait > 0.5 ? 0.5 : 1.7);
+  const rTop = Math.max(span / 2 / tanH, 1.9 / tanV);
+  r = lerp(r, rTop, top);
+  tz = -top * 0.2 * rTop * tanV;
+
+  // allineamento: ogni lattina al centro del proprio quarto di schermo, base poco sopra la fascia
+  const rLine = (2 * lineupSpacing(aspect)) / tanH;
+  const baseNdc = 1 - 2 * (bandTop - 0.055);
+  const tyLine = (-baseNdc * rLine * tanV) / Math.cos(el);
+  r = lerp(r, rLine, lineup);
+  ty = lerp(ty, tyLine, lineup);
+
+  target.set((focus(t) - 1.5) * spacing(aspect), ty, tz);
+  const ce = Math.cos(el);
+  const se = Math.sin(el);
+  pos.set(target.x + Math.sin(az) * ce * r, target.y + se * r, target.z + Math.cos(az) * ce * r);
+  // "alto" calcolato a mano: resta definito anche guardando a piombo
+  up.set(-se * Math.sin(az), ce, -se * Math.cos(az));
+  return { fov: f, roll: rad(roll(t)) };
 }
-
-/** Direzione (unitaria, orizzontale) dal centro verso la camera al tempo `t`. */
-export function cameraDirection(t: number, out = new THREE.Vector3()) {
-  const az = THREE.MathUtils.degToRad(azimuth(t));
-  return out.set(Math.sin(az), 0, Math.cos(az));
-}
-
-export const IMPACT_TIME = 7.3; // momento in cui l'onda investe la camera
-export const FINAL_TIME = 11.0; // inquadratura hero

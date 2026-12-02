@@ -1,10 +1,10 @@
-# WILD HOP — Break the ordinary
+# WILD HOP — The Core Four
 
-Hero experience 3D guidata dallo scroll per un birrificio artigianale immaginario. Non è un sito completo:
-è una sola sequenza cinematografica in sei scene, pensata per una registrazione dimostrativa di circa 12 secondi.
+Esperienza 3D guidata dallo scroll per un birrificio artigianale immaginario: quattro lattine della stessa
+collezione su sfondo piatto che cambia colore. Non è un sito completo: è una sola sequenza continua.
 
-> Valgono `docs/PROMPT-BASE.md` e `docs/BRIEF.md`, ma **questo prompt di progetto prevale** dove chiede altro
-> (vedi "Deroghe alle regole della repo").
+> Valgono `docs/PROMPT-BASE.md` e `docs/BRIEF.md`, ma **i prompt di progetto prevalgono** dove chiedono altro
+> (vedi "Deroghe alle regole della repo"). Il secondo prompt corregge il primo: dove i due sono in conflitto vale il secondo.
 
 ## Avvio
 
@@ -17,10 +17,24 @@ npm run build      # export statico in out/ (pubblicabile da sola su Netlify: ve
 
 Strumenti di regia (non fanno parte dell'esperienza):
 
-- tasto `R`, oppure `?rec=12` nell'URL: scorre la pagina da cima a fondo in 12 secondi, per registrare la demo;
-- `?capture=1` + `window.__wildhop.seek(0..1)` / `.freeze(t)`: porta la timeline a un punto esatto (screenshot, render).
+- tasto `R`, oppure `?rec=14` nell'URL: scorre la pagina da cima a fondo nei secondi indicati, per registrare la demo;
+- `?capture=1` + `window.__wildhop.seek(0..1)`: porta la timeline a un punto esatto (screenshot, render).
 
-## Prompt del progetto
+## Prompt del progetto — seconda versione (in vigore)
+
+Ricevuto dopo aver visto la prima versione pubblicata. Riportato testuale:
+
+```text
+Troppe esplosioni. Fammi qualcosa di più pulito.
+
+Immagina che ci siano vari tipi di lattine. Falli su sfondo flat, che cambiano colore. Inventati qualcosa che faccia dire wow quando scrolli. Senza esplosioni, perché non si capisce bene. A quel punto il video non lo farei più con Higgsfield. Ma fallo tutto in 3D, super pulito, con ombre, vedi tu, con 3GIS: inventati 4 lattine diverse di una stessa collezione.
+```
+
+Lettura del prompt: "3GIS" è stato inteso come **Three.js** (dettatura). Dalla prima versione restano stack, marchio,
+testi del brand, interfaccia minimale e lattina procedurale; goccia, vortice, ingredienti, esplosione, onda e particelle
+sono stati tolti (restano nella cronologia git, commit `87b61fb`).
+
+## Prompt del progetto — prima versione (superata)
 
 ```text
 WILD HOP — BREAK THE ORDINARY
@@ -301,54 +315,72 @@ BREAK THE ORDINARY.
 - **Brand**: WILD HOP (birrificio artigianale **immaginario**, creato dal committente per la demo).
 - **Settore** (`sector` in `sites.json`): `beverage`.
 - **Sito ufficiale**: nessuno.
-- **Pubblico / obiettivo**: mostrare in ~12 secondi di registrazione cosa può fare un sito fatto solo di elementi 3D.
-- **Materiali forniti**: solo il prompt (nome, claim, palette, testi). Nessun file.
-- **Informazioni verificate**: i soli testi del prompt. Sulla lattina e in pagina compaiono esclusivamente
-  `WILD HOP`, `BREAK THE ORDINARY.`, `CRAFTED FOR THE BOLD.`, `CRAFT BEER / EST. 2026`, `NOT JUST BEER.`,
-  `CRAFTED TO EXPLODE.`, `DISCOVER THE BREW`. Niente gradazione, formato, stile o indirizzi inventati.
+- **Pubblico / obiettivo**: mostrare cosa può fare un sito fatto solo di elementi 3D, in modo pulito e leggibile.
+- **Materiali forniti**: solo i due prompt. Nessun file.
+- **Testi del brand forniti dal committente**: `WILD HOP`, `BREAK THE ORDINARY.`, `CRAFTED FOR THE BOLD.`,
+  `CRAFT BEER / EST. 2026`, `DISCOVER THE BREW`.
+- **Inventato per la demo, su richiesta esplicita del secondo prompt** ("inventati 4 lattine diverse di una stessa
+  collezione"): il nome della collezione (*Core Four*), i quattro nomi, stili, gradazioni e note di degustazione,
+  il formato 440 ml, il titolo `MEET THE CORE FOUR.` e i colori verde e viola. Il marchio non esiste: nessuno di
+  questi dati descrive un prodotto reale. Sono tutti in `src/lib/flavours.ts`.
 
-## Deroghe alle regole della repo (decise dal prompt di progetto)
+| Nº | Nome | Stile | ABV | Colore | Motivo sul retro |
+|---|---|---|---|---|---|
+| 01 | HAZE | Hazy IPA | 6,2% | `#FFD600` | sole tagliato da fasce |
+| 02 | BLAZE | Blood Orange Sour | 4,8% | `#FF6A00` | fiamme a zig-zag |
+| 03 | PINE | West Coast Pils | 5,0% | `#22CF8C` | abeti (triangoli) |
+| 04 | DUSK | Oatmeal Stout | 7,4% | `#A78BFF` | falce di luna e stelle |
+
+## Deroghe alle regole della repo (decise dai prompt di progetto)
 
 | Regola della repo | Qui | Perché |
 |---|---|---|
-| HTML/CSS/JS statici, nessun build step | Next.js 16 + TypeScript + React Three Fiber + Tailwind 4, con export statico (`out/`) | §11 del prompt |
-| Almeno un video Higgsfield scroll-driven | Nessun video, nessuna immagine: tutto generato da codice | §1 del prompt |
-| Motore condiviso `_shared/` | Non usato (stack diverso); niente `sync-shared` | conseguenza del §11 |
-| `scripts/test-sites.mjs` / `shots.mjs` | Non applicabili a una build Next: le stesse verifiche sono state fatte con Playwright sulla build in `out/` | conseguenza del §11 |
-| `concept-note` e CTA verso il sito ufficiale | Nessun footer; la CTA riporta all'inizio dell'esperienza | brand immaginario, §10 del prompt |
+| HTML/CSS/JS statici, nessun build step | Next.js 16 + TypeScript + React Three Fiber + Tailwind 4, con export statico (`out/`) | §11 del primo prompt |
+| Almeno un video Higgsfield scroll-driven | Nessun video, nessuna immagine: tutto generato da codice | entrambi i prompt |
+| Effetti particellari | Nessuna particella | secondo prompt: "super pulito", "senza esplosioni" |
+| Motore condiviso `_shared/` | Non usato (stack diverso); niente `sync-shared` | conseguenza dello stack |
+| `scripts/test-sites.mjs` / `shots.mjs` | Non applicabili a una build Next: le stesse verifiche sono state fatte con Playwright sulla build in `out/` | conseguenza dello stack |
+| `concept-note` e CTA verso il sito ufficiale | Nessun footer; la CTA riporta all'inizio dell'esperienza | brand immaginario |
+| Nessun dato del brand inventato | Collezione inventata (vedi sopra) | richiesta esplicita del secondo prompt |
 
 ## Concept
 
-- **Idea portante**: una sola materia che cambia stato senza mai staccare la camera: goccia → vortice →
-  ingredienti → particelle metalliche → lattina → esplosione liquida → lattina ricomposta.
-- **Prodotto eroe**: la lattina da 440 ml (proporzioni reali Ø 66 × 157 mm), interamente procedurale.
-- **Processo raccontato dallo scroll**: la nascita della birra e della sua lattina, la rottura, la rinascita.
-- **Particelle** (tre sistemi, tutti deterministici e reversibili):
-  *golden dust* (punti che passano da una formazione all'altra), *liquid droplets* (gocce 3D istanziate),
-  *metal fragments* (i frammenti sono il corpo stesso della lattina).
-- **Morphing / trasformazione**: goccia → vortice (stessa mesh), pulviscolo → sagoma della lattina,
-  frammenti → superficie continua, onda di birra deformata da noise nel vertex shader.
-- **Palette e font**: palette del prompt. Display **Big Shoulders Display 900**, testi **Archivo** (variabile,
-  larghezza estesa); entrambi installati da npm (`@fontsource`), nessuna CDN.
+- **Idea portante**: *hop* vuol dire luppolo, ma anche salto. Le lattine saltano: a ogni capitolo una lattina salta,
+  gira su se stessa, atterra, e dal punto in cui tocca terra il suo colore allaga lo sfondo a cerchio.
+- **Apertura**: quattro punti di colore su fondo chiaro. Sono i coperchi visti a piombo: la camera scende e i punti
+  diventano lattine.
+- **Finale**: le quattro lattine si allineano e ognuna accende la propria striscia di colore. Il poster della collezione.
+- **Sfondo**: colore piatto, senza sfumature né orizzonte. È nella pagina (CSS), non nel canvas: il canvas trasparente
+  porta solo lattine e ombre.
+- **Ombre**: sono loro a dare profondità. Girano attorno alle lattine come su una meridiana man mano che si scorre,
+  si staccano e si ammorbidiscono durante il salto, seguono un poco il puntatore.
+- **Lattine**: stessa forma (440 ml, Ø 66 × 157 mm, base concava, spalla, aggraffatura, linguetta), stessa griglia grafica,
+  quattro colori. Corpo tono su tono con lo sfondo del proprio capitolo, nome in verticale, fascia nera alla base,
+  coperchio anodizzato nel colore del gusto. Tre finiture: vernice opaca, vernice lucida a registro, alluminio a vista.
+- **Palette e font**: giallo e arancione del brand, più verde e viola per la collezione; nero `#101010` e ghiaccio `#F5F5F0`
+  per testi e fondi neutri. Display **Big Shoulders Display 900**, testi **Archivo** (variabile, larghezza estesa);
+  entrambi installati da npm (`@fontsource`), nessuna CDN.
 - **Call to action**: sì, una sola nel finale: `DISCOVER THE BREW →`. Non esistendo un sito del brand,
   riporta all'inizio dell'esperienza. Riempimento arancione e attrazione magnetica al passaggio del mouse.
 
 ## Video
 
-Nessuno, per richiesta esplicita del prompt (§1). Non è stato usato Higgsfield né altro generatore.
+Nessuno, per richiesta esplicita di entrambi i prompt. Non è stato usato Higgsfield né altro generatore.
 
 ## Storyboard
 
-Timeline unica di 12 "secondi di regia" (= progress 0..1 dello scroll), definita in `src/lib/timeline.ts`.
+Timeline unica di 14 "secondi di regia" (= progress 0..1 dello scroll), definita in `src/lib/timeline.ts`.
 
-| # | Scena | Timeline | 3D | Tipografia | Camera |
+| Timeline | Momento | 3D | Sfondo | Tipografia | Camera |
 |---|---|---|---|---|---|
-| 01 | The Spark | 0–2 | goccia dorata, pulviscolo, la goccia si apre in un vortice a nastri | `NOT JUST BEER.` attraversa lo schermo in profondità | dolly-in |
-| 02 | The Ingredients | 2–4 | luppoli, malto e gocce escono a spirale dal vortice, orbitano, convergono | `CRAFTED TO EXPLODE.` (l'ultima parola esplode) | fly-through |
-| 03 | The Can Is Born | 4–6 | ingredienti → metallo; il pulviscolo disegna la sagoma; base, cilindro, coperchio, linguetta, colori, logo | — | orbit |
-| 04 | The Impact | 6–8 | rotazione rapida, impulso, giunzioni incandescenti, frammenti, onda di birra, gocce | — | avvicinamento, ingresso nell'onda |
-| 05 | Rebirth | 8–10 | l'onda viene risucchiata, frammenti e gocce tornano a spirale, condensa, anello dorato | — | uscita dall'onda, orbit |
-| 06 | Final Hero | 10–12 | fascio di luce, lenta rotazione | `WILD HOP` gigante dietro al prodotto, claim, sottotitolo, CTA | hero framing, leggero arretramento |
+| 0–2 | Quattro punti | coperchi visti dall'alto, ombre corte; le lattine si allargano | ghiaccio | `MEET THE CORE FOUR.` | a piombo con focale lunga, poi discesa sulla prima lattina |
+| 2–4,4 | 01 HAZE | salto con giro completo, atterraggio, lenta rotazione | allagamento giallo | nome gigante dietro la lattina, scheda | frontale bassa |
+| 4,4–6,8 | 02 BLAZE | idem | allagamento arancione | idem | tre quarti dall'alto |
+| 6,8–9,2 | 03 PINE | idem | allagamento verde | idem | bassa, quasi a terra |
+| 9,2–11,6 | 04 DUSK | idem | allagamento viola | idem | dall'alto |
+| 11,6–14 | Il poster | onda di salti, le lattine tornano frontali e si allineano | quattro strisce che salgono, poi fascia nera | un nome per striscia, `BREAK THE ORDINARY.`, CTA | frontale con focale lunga, ogni lattina al centro del proprio quarto di schermo |
+
+Tra un capitolo e l'altro la camera scorre lungo la fila senza staccare e il sole cambia lato.
 
 ## Architettura
 
@@ -356,62 +388,60 @@ Timeline unica di 12 "secondi di regia" (= progress 0..1 dello scroll), definita
 src/
   app/                  layout, pagina, CSS (Tailwind 4 + token del brand)
   components/
-    ScrollExperience    timeline GSAP + ScrollTrigger (scrub), HUD, loader, fallback senza WebGL
-    Scene               <Canvas>, rendering adattivo, bloom (solo desktop), precompilazione shader
-    CameraRig           percorso continuo campionato dal tempo di regia + parallasse del puntatore
-    BeerCan             corpo a frammenti, coperchio, linguetta, grafica, condensa
-    LiquidWave          goccia/vortice, onda deformabile, velo d'immersione
-    ParticleSystem      golden dust (Points) e liquid droplets (istanziate)
-    Ingredients         luppoli e malto procedurali, istanziati
-    Lighting            ambiente da studio generato da codice, luci dinamiche, fascio finale
+    ScrollExperience    timeline GSAP + ScrollTrigger (scrub), sfondi a colori, HUD, loader, fallback senza WebGL
+    Scene               <Canvas> trasparente, rendering adattivo, precompilazione shader
+    CameraRig           percorso continuo campionato dal tempo di regia + parallasse del puntatore;
+                        proietta la base di ogni lattina sullo schermo (origine dell'allagamento)
+    Cans                le quattro lattine: una sola geometria condivisa, quattro etichette
+    Floor               pavimento invisibile con le ombre analitiche
+    Lighting            softbox generati da codice (nessuna HDRI) + sole direzionale
     TypographyOverlay   testi HTML dietro e davanti al canvas, animati dalla stessa timeline
   lib/
+    flavours            i dati della collezione
     fx                  stato di regia condiviso (oggetto mutabile: nessun re-render durante lo scroll)
-    timeline            le sei scene sulla timeline
+    timeline            i tempi di salti, allagamenti, sole e allineamento
     camera              keyframe e interpolazione monotona del percorso
-    canGeometry         profilo della lattina, frammentazione, coperchio e linguetta
-    label               grafica del packaging su CanvasTexture (base, logo, maschera delle finiture)
-    glsl / patch        noise, shading del liquido, innesti negli shader PBR di three
+    canGeometry         profilo della lattina (solido di rotazione), coperchio e linguetta
+    label               grafica del packaging su CanvasTexture (colore + finiture)
 ```
 
 Note tecniche:
 
 - Lo stato della scena è una **funzione pura del progress**: per questo lo scroll inverso funziona senza logica dedicata.
-- Il corpo della lattina è **sempre** la mesh a frammenti: a riposo combaciano in una superficie liscia,
-  quindi non c'è nessuno scambio di modello tra lattina integra ed esplosa.
-- Nessuna geometria viene ricostruita a runtime: tutte le traiettorie sono calcolate nei vertex shader.
-- Unica animazione a tempo: il moto secondario (riflessi del liquido, scintillio, deriva del pulviscolo).
-  Con `prefers-reduced-motion` viene fermata, insieme alla parallasse.
-- Mobile: meno particelle, gocce e ingredienti, onda e frammenti meno densi, texture più piccola, niente bloom, DPR ≤ 1.5.
+  Non c'è nessuna animazione a tempo: fermandosi, tutto resta fermo (si muove solo la parallasse del puntatore).
+- **Ombre analitiche**, niente shadow map. L'ombra di un cilindro sotto una luce direzionale è una capsula
+  (i cerchi di base e cima proiettati a terra, uniti): si calcola per pixel nel fragment shader del pavimento.
+  Bordo senza rumore né scalettature, penombra che cresce con la distanza, nessun passaggio di rendering in più.
+  Limite accettato: una lattina non riceve l'ombra di un'altra; il sole è tenuto in un arco in cui le ombre
+  cadono dietro la fila e non sulle vicine.
+- **Allagamento del colore**: quattro livelli CSS con `clip-path: circle()`, centrati sul punto dello schermo in cui
+  cade la base della lattina (proiettato a ogni frame). Le strisce del finale sono quattro colonne con `scaleY`.
+- **Registro tra 3D e pagina**: nel finale la distanza della camera è calcolata sull'aspetto dello schermo, così ogni
+  lattina cade al centro del proprio quarto e poco sopra la fascia nera, su qualsiasi formato.
+- Curva tonale neutra (`NeutralToneMapping`) e luci contenute: il colore del corpo resta vicino a quello dello sfondo.
+- Mobile: texture delle etichette a metà risoluzione, meno segmenti, stessa regia con inquadrature ricalcolate
+  per lo schermo verticale; nelle strisce strette il nome corre in verticale.
+- Con `prefers-reduced-motion` si fermano la parallasse e l'inclinazione verso il puntatore.
 
 ## Checklist
 
-Dal prompt di progetto (§13):
+Dal secondo prompt:
+
+- [x] Più pulito, nessuna esplosione, nessuna particella
+- [x] Quattro lattine diverse di una stessa collezione
+- [x] Sfondo piatto che cambia colore
+- [x] Tutto in 3D con Three.js, con ombre
+- [x] Nessun video, nessun Higgsfield
+- [x] Un'idea da "wow" allo scroll: i punti che diventano lattine, il salto con l'allagamento di colore, il poster finale
+
+Dal primo prompt, dove ancora valido:
 
 - [x] La lattina è realmente tridimensionale (profilo tornito, base concava, spalla, aggraffatura, linguetta, rivetto)
-- [x] Design credibile (stampa che segue la curvatura, lamina, vernice lucida a registro, alluminio spazzolato)
-- [x] Le sei trasformazioni sono collegate, nello stesso spazio 3D
-- [x] Lo scroll controlla tutte le trasformazioni principali
-- [x] Lo scroll inverso funziona (verificato)
-- [x] L'onda di birra è tridimensionale (mesh deformata nel vertex shader, la camera ci entra)
-- [x] Le particelle reagiscono al mouse
+- [x] Lo scroll controlla tutte le trasformazioni principali e lo scroll inverso funziona (verificato)
 - [x] La camera si muove in continuità (un solo percorso interpolato, nessun taglio)
-- [x] Non sembra una demo basilare di Three.js
-- [x] Mostrabile in una registrazione di circa 12 secondi
-
-Da `docs/PROMPT-BASE.md`, dove applicabile:
-
-- [ ] Video scroll-driven: **non applicabile** (escluso dal prompt)
-- [x] Scena Three.js narrativa con camera movement
-- [x] Parallax multilivello (testo dietro, scena 3D, testo e HUD davanti; parallasse del puntatore in profondità)
-- [x] Morphing
-- [x] Transizioni non banali tra le scene (nessuno stacco: la materia cambia stato)
-- [x] Reveal tipografici
-- [x] Sezione pinned (palco fisso per tutta la timeline)
-- [x] Illuminazione dinamica e profondità
-- [x] Effetti particellari
-- [x] Microinterazioni (parallasse, magnete, luce che segue il puntatore, CTA magnetica)
-- [x] Fallback senza WebGL (resta il key visual tipografico) e `prefers-reduced-motion`
+- [x] Interfaccia minimale: marchio, `CRAFT BEER / EST. 2026`, barra di avanzamento; nessun menu, nessun footer
+- [x] Interazioni: parallasse della camera, lattina che si inclina, luce e ombre che seguono il puntatore, CTA magnetica
+- [x] Fallback senza WebGL (resta il poster tipografico) e `prefers-reduced-motion`
 - [x] Zero errori in console e zero 404 sulla build, desktop e mobile
 - [ ] 60 FPS su hardware reale: **non misurato** (vedi sotto)
 
@@ -419,14 +449,18 @@ Da `docs/PROMPT-BASE.md`, dove applicabile:
 
 - **Stato**: online su Netlify (progetto `wildhop-3d-concept`, siteId `e5a974b6-6289-47f3-a053-c607bea9efe7`).
   Netlify riceve i sorgenti ed esegue `npm run build` (vedi `netlify.toml`, pubblica `out/`).
+  La seconda versione ha sostituito la prima sullo stesso indirizzo; la prima resta tra i deploy di Netlify e nel commit `87b61fb`.
 - **URL**: https://wildhop-3d-concept.netlify.app
 - **Verifiche eseguite** (Chromium headless con GPU software, build in `out/`):
-  screenshot di tutte le scene a 1440×900 e 390×844; scroll reale in avanti, fermo a metà e all'indietro fino a zero
-  su entrambi i formati; puntatore e hover della CTA; fallback senza WebGL; nessun errore in console, nessun 404.
+  screenshot di tutti i momenti a 1440×900 e 390×844, guardati uno per uno; scroll reale in avanti, fermo a metà e
+  all'indietro fino a zero su entrambi i formati (stato della regia identico all'andata e al ritorno); puntatore e hover
+  della CTA; fallback senza WebGL; nessun errore in console, nessun 404.
   Dopo il deploy lo stesso test di scroll (avanti e indietro, desktop e mobile) è stato ripetuto sull'URL pubblico: nessun errore.
 - **Non verificato**: frame rate su GPU reale e resa su dispositivi fisici. L'ambiente di lavoro ha solo una GPU
-  software, quindi i 60 FPS sono un obiettivo di progetto (geometrie istanziate, traiettorie negli shader, DPR adattivo),
-  non una misura.
-- **Autovalutazione** (1–10): impatto visivo 9 · originalità 8,5 · fedeltà al brief 9 · animazioni 9 ·
-  lattina 9 · esplosione liquida 8 · regia della camera 9 · mobile 7,5 · prestazioni n.d. (non misurate) ·
-  complessiva 8,5. Punto più debole: l'onda vista da fuori, su mobile, è meno definita che su desktop.
+  software. La scena è leggera (quattro lattine, un pavimento, nessuna shadow map, nessun post-processing) e il DPR
+  è adattivo, ma i 60 FPS restano un obiettivo di progetto, non una misura.
+- **Limiti noti**: le lattine non si fanno ombra tra loro (ombre analitiche, solo a terra); nei capitoli fa ombra solo
+  la lattina in scena, quindi una vicina che spunta dal bordo dell'inquadratura può apparire senza ombra.
+- **Autovalutazione** (1–10): pulizia 9 · leggibilità 9 · impatto visivo 8,5 · originalità 8 · fedeltà al brief 9 ·
+  lattine 8,5 · regia della camera 8,5 · mobile 8,5 · prestazioni n.d. (non misurate) · complessiva 8,5.
+  Punto più debole: il passaggio da un capitolo all'altro è un semplice scorrimento laterale della camera.

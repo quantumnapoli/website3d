@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { rng } from './patch';
 
 // Lattina da 440 ml in proporzioni reali (Ø 66 mm × 157 mm): raggio 0.5, altezza 2.36 unità.
 export const CAN = {
@@ -102,150 +101,57 @@ function arcProfile(points: [number, number][], samples = 900) {
   return { at, sAtY, total, sLow: low / samples };
 }
 
-export type FragmentGeometry = { geometry: THREE.BufferGeometry; count: number };
-
 /**
- * Superficie della lattina (base, corpo, spalla, collo) già suddivisa in frammenti triangolari curvi.
- * A riposo i frammenti combaciano e la superficie è liscia e continua; il vertex shader li muove
- * come corpi rigidi (assemblaggio ed esplosione) usando centro e seme del frammento.
+ * Superficie della lattina (base concava, corpo, spalla, collo) come solido di rotazione.
+ * UV: u = giro (fronte al centro, la texture ripete), v = altezza della stampa.
  */
-export function buildFragmentGeometry(around: number, sub: number): FragmentGeometry {
+export function buildBodyGeometry(around: number): THREE.BufferGeometry {
   const prof = arcProfile(BODY_PROFILE);
-  const rand = rng(20261201);
-
-  // righe più fitte dove il profilo curva (base e spalla), più larghe sul cilindro
   const sBody0 = prof.sAtY(0.22, prof.sLow);
   const sBody1 = prof.sAtY(1.93, prof.sLow);
+  // righe fitte dove il profilo curva (base e spalla), poche sul cilindro
   const rows: number[] = [];
   const push = (a: number, b: number, n: number, includeEnd: boolean) => {
     for (let i = 0; i < n + (includeEnd ? 1 : 0); i++) rows.push(a + ((b - a) * i) / n);
   };
-  push(0, sBody0, 5, false);
-  push(sBody0, sBody1, 11, false);
-  push(sBody1, 1, 4, true);
-  const NS = rows.length - 1;
-  const NA = around;
-
-  // griglia nello spazio parametrico (giro, arco) con vertici perturbati: schegge irregolari
-  const ga: number[][] = [];
-  const gs: number[][] = [];
-  for (let i = 0; i < NA; i++) {
-    ga.push([]);
-    gs.push([]);
-    for (let j = 0; j <= NS; j++) {
-      const edge = j === 0 || j === NS;
-      const gapDown = j > 0 ? rows[j] - rows[j - 1] : 0;
-      const gapUp = j < NS ? rows[j + 1] - rows[j] : 0;
-      const gap = Math.min(gapDown || gapUp, gapUp || gapDown);
-      ga[i].push((i + (rand() - 0.5) * 0.62) / NA);
-      gs[i].push(edge ? rows[j] : rows[j] + (rand() - 0.5) * 0.6 * gap);
-    }
-  }
-  const A = (i: number, j: number) => (i < NA ? ga[i][j] : ga[i - NA][j] + 1);
-  const S = (i: number, j: number) => gs[i % NA][j];
+  push(0, sBody0, 26, false);
+  push(sBody0, sBody1, 4, false);
+  push(sBody1, 1, 22, true);
 
   const pos: number[] = [];
   const nor: number[] = [];
   const uv: number[] = [];
-  const center: number[] = [];
-  const seed: number[] = [];
-  const frag: number[] = [];
-  const bary: number[] = [];
-
-  const surface = (a: number, s: number, outP: THREE.Vector3, outN: THREE.Vector3) => {
-    const p = prof.at(s);
-    const phi = a * Math.PI * 2;
-    const sx = Math.sin(phi);
-    const cz = Math.cos(phi);
-    outP.set(p.r * sx, p.y - CAN.H / 2, p.r * cz);
-    outN.set(p.nr * sx, p.ny, p.nr * cz).normalize();
-    return p;
-  };
-
-  const P = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  const N = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
-  const Y = [0, 0, 0];
-  const C = new THREE.Vector3();
-  const CN = new THREE.Vector3();
-  const e1 = new THREE.Vector3();
-  const e2 = new THREE.Vector3();
-  const fn = new THREE.Vector3();
-  let count = 0;
-
-  const addFragment = (tri: [number, number][]) => {
-    const ca = (tri[0][0] + tri[1][0] + tri[2][0]) / 3;
-    const cs = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
-    const cp = surface(ca, cs, C, CN);
-    const sd = [rand(), rand(), rand(), rand()];
-    const hNorm = cp.y / CAN.H;
-    const param = (u: number, v: number): [number, number, number, number, number] => {
-      const w = 1 - u - v;
-      return [
-        tri[0][0] * w + tri[1][0] * u + tri[2][0] * v,
-        tri[0][1] * w + tri[1][1] * u + tri[2][1] * v,
-        w,
-        u,
-        v,
-      ];
-    };
-    const emit = (q: [number, number, number, number, number][]) => {
-      for (let k = 0; k < 3; k++) Y[k] = surface(q[k][0], q[k][1], P[k], N[k]).y;
-      // verso coerente con la normale esterna
-      e1.subVectors(P[1], P[0]);
-      e2.subVectors(P[2], P[0]);
-      fn.crossVectors(e1, e2);
-      const flip = fn.dot(N[0]) + fn.dot(N[1]) + fn.dot(N[2]) < 0;
-      const order = flip ? [0, 2, 1] : [0, 1, 2];
-      for (const k of order) {
-        pos.push(P[k].x, P[k].y, P[k].z);
-        nor.push(N[k].x, N[k].y, N[k].z);
-        // u: giro (non riavvolto, la texture ripete) con il fronte al centro; v: altezza della stampa
-        uv.push(q[k][0] + 0.5, (Y[k] - CAN.printY0) / PRINT_H);
-        center.push(C.x, C.y, C.z);
-        seed.push(sd[0], sd[1], sd[2], sd[3]);
-        frag.push(hNorm, count);
-        bary.push(q[k][2], q[k][3], q[k][4]);
-      }
-    };
-    for (let i = 0; i < sub; i++) {
-      for (let j = 0; j < sub - i; j++) {
-        const u0 = i / sub;
-        const v0 = j / sub;
-        const u1 = (i + 1) / sub;
-        const v1 = (j + 1) / sub;
-        emit([param(u0, v0), param(u1, v0), param(u0, v1)]);
-        if (j < sub - i - 1) emit([param(u1, v0), param(u1, v1), param(u0, v1)]);
-      }
-    }
-    count++;
-  };
-
-  for (let i = 0; i < NA; i++) {
-    for (let j = 0; j < NS; j++) {
-      const p00: [number, number] = [A(i, j), S(i, j)];
-      const p10: [number, number] = [A(i + 1, j), S(i + 1, j)];
-      const p01: [number, number] = [A(i, j + 1), S(i, j + 1)];
-      const p11: [number, number] = [A(i + 1, j + 1), S(i + 1, j + 1)];
-      if (rand() > 0.5) {
-        addFragment([p00, p10, p11]);
-        addFragment([p00, p11, p01]);
-      } else {
-        addFragment([p00, p10, p01]);
-        addFragment([p10, p11, p01]);
-      }
+  const idx: number[] = [];
+  for (let j = 0; j < rows.length; j++) {
+    const p = prof.at(rows[j]);
+    for (let i = 0; i <= around; i++) {
+      const a = i / around;
+      const phi = a * Math.PI * 2;
+      const sx = Math.sin(phi);
+      const cz = Math.cos(phi);
+      pos.push(p.r * sx, p.y - CAN.H / 2, p.r * cz);
+      const l = Math.hypot(p.nr, p.ny) || 1;
+      nor.push((p.nr / l) * sx, p.ny / l, (p.nr / l) * cz);
+      uv.push(a + 0.5, (p.y - CAN.printY0) / PRINT_H);
     }
   }
-
+  const w = around + 1;
+  for (let j = 0; j < rows.length - 1; j++) {
+    for (let i = 0; i < around; i++) {
+      const a = j * w + i;
+      const b = a + 1;
+      const c = a + w;
+      const d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geometry.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geometry.setAttribute('aCenter', new THREE.Float32BufferAttribute(center, 3));
-  geometry.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 4));
-  geometry.setAttribute('aFrag', new THREE.Float32BufferAttribute(frag, 2));
-  geometry.setAttribute('aBary', new THREE.Float32BufferAttribute(bary, 3));
-  geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 12);
-  return { geometry, count };
+  geometry.setIndex(idx);
+  geometry.computeBoundingSphere();
+  return geometry;
 }
 
 const lathe = (profile: [number, number][], segments: number, samples: number) => {
@@ -304,26 +210,4 @@ export function buildLidGeometries(segments: number) {
   rivet.translate(0, top + 0.014, 0.062);
 
   return { seam, lid, score, tab, rivet, top };
-}
-
-/** Punto casuale sulla superficie stampata del corpo (per pulviscolo e condensa). */
-export function sampleCanSurface(rand: () => number, yMin = 0.03, yMax = 2.34) {
-  const prof = getBodyProfile();
-  let p: Sample;
-  let guard = 0;
-  do {
-    p = prof.at(prof.sLow + rand() * (1 - prof.sLow));
-    guard++;
-  } while ((p.y < yMin || p.y > yMax) && guard < 20);
-  const phi = rand() * Math.PI * 2;
-  return {
-    position: new THREE.Vector3(Math.sin(phi) * p.r, p.y - CAN.H / 2, Math.cos(phi) * p.r),
-    normal: new THREE.Vector3(Math.sin(phi) * p.nr, p.ny, Math.cos(phi) * p.nr).normalize(),
-  };
-}
-
-let cachedProfile: ReturnType<typeof arcProfile> | null = null;
-function getBodyProfile() {
-  if (!cachedProfile) cachedProfile = arcProfile(BODY_PROFILE);
-  return cachedProfile;
 }

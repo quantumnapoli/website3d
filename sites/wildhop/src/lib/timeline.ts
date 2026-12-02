@@ -1,75 +1,61 @@
 import type gsap from 'gsap';
 import { DURATION, fx } from './fx';
+import { CHAPTER_AZIMUTH } from './camera';
+import { COUNT } from './flavours';
 
-// Le sei scene sulla timeline di regia (in secondi di registrazione).
-export const SCENES = [
-  { id: '01', name: 'THE SPARK', from: 0, to: 2 },
-  { id: '02', name: 'THE INGREDIENTS', from: 2, to: 4 },
-  { id: '03', name: 'THE CAN IS BORN', from: 4, to: 6 },
-  { id: '04', name: 'THE IMPACT', from: 6, to: 8 },
-  { id: '05', name: 'REBIRTH', from: 8, to: 10 },
-  { id: '06', name: 'FINAL HERO', from: 10, to: 12 },
-] as const;
+// Regia: un'unica timeline di 14 "secondi", fatta avanzare dallo scroll.
+//  0.0 –  2.0  quattro punti visti dall'alto, la camera scende e diventano lattine
+//  2.0 – 11.6  quattro capitoli da 2.4: la lattina salta, atterra, il suo colore allaga lo sfondo
+// 11.6 – 14.0  allineamento: una striscia di colore per ogni lattina, poi la fascia finale
 
-const PI = Math.PI;
+export const INTRO_END = 2.0;
+export const CHAPTER = 2.4;
+export const LINEUP = INTRO_END + CHAPTER * COUNT; // 11.6
+export const HOP_START = 0.05;
+export const HOP_LAND = 0.85;
+export const chapterStart = (i: number) => INTRO_END + CHAPTER * i;
 
-/**
- * Timeline unica di tutte le trasformazioni 3D. Ogni tween scrive su `fx`;
- * ScrollTrigger la fa avanzare e arretrare (scrub), quindi tutto è reversibile e si può fermare ovunque.
- */
+const TAU = Math.PI * 2;
+
 export function buildSceneTimeline(tl: gsap.core.Timeline) {
-  const to = (vars: Partial<typeof fx>, at: number, duration: number, ease = 'none') =>
-    tl.to(fx, { ...vars, duration, ease }, at);
+  tl.to(fx, { t: DURATION, duration: DURATION }, 0);
+  tl.to(fx, { top: 0, duration: 1.5, ease: 'power2.inOut' }, 0.45);
 
-  // tempo di regia: guida il percorso continuo della camera
-  to({ t: DURATION }, 0, DURATION);
+  // il sole gira tra un capitolo e l'altro: le ombre ruotano come su una meridiana
+  const sun: [number, number, number][] = [
+    // [inizio, durata, azimut]
+    [0.0, 2.0, -0.6],
+    [2.0, 2.4, -0.32],
+    [4.4, 1.0, 0.52],
+    [5.4, 1.4, 0.68],
+    [6.8, 1.0, -0.56],
+    [7.8, 1.4, -0.34],
+    [9.2, 1.0, 0.72],
+    [10.2, 1.4, 0.54],
+    [LINEUP, 1.2, 0.36],
+    [LINEUP + 1.2, DURATION - LINEUP - 1.2, 0.26],
+  ];
+  sun.forEach(([at, duration, value], i) =>
+    tl.to(fx, { sun: value, duration, ease: i % 2 === 0 && i > 1 ? 'power2.inOut' : 'sine.inOut' }, at),
+  );
 
-  // 01 — THE SPARK
-  to({ dustIn: 1 }, 0.08, 0.9, 'power1.out');
-  to({ vortex: 1 }, 0.75, 1.3, 'power2.inOut');
-  to({ spin: 15 }, 0.55, 3.0, 'power1.in');
+  fx.cans.forEach((c, i) => {
+    const s = chapterStart(i);
+    const az = CHAPTER_AZIMUTH[i];
+    // salto con giro completo: la lattina si presenta di fronte alla camera
+    tl.to(c, { hop: 1, duration: HOP_LAND - HOP_START }, s + HOP_START);
+    tl.to(c, { turn: TAU + az - 0.42, duration: 0.95, ease: 'power2.out' }, s + HOP_START);
+    // all'atterraggio il colore si allarga dalla base
+    tl.to(c, { flood: 1, duration: 0.8, ease: 'power2.out' }, s + HOP_LAND);
+    // poi ruota piano per farsi leggere
+    tl.to(c, { turn: TAU + az + 0.4, duration: CHAPTER - 1.05, ease: 'sine.inOut' }, s + 1.0);
 
-  // 02 — THE INGREDIENTS
-  to({ emerge: 1 }, 1.7, 1.4, 'power1.out');
-  to({ vortexOut: 1 }, 2.25, 1.2, 'power1.inOut');
-  to({ orbit: 5.6 }, 1.7, 2.8);
-  to({ converge: 1 }, 3.3, 1.1, 'power2.inOut');
-  to({ metalize: 1 }, 3.65, 0.6);
+    // finale: onda di salti, ogni lattina torna frontale e accende la propria striscia
+    const w = LINEUP + 0.25 + i * 0.14;
+    tl.to(c, { hop2: 1, duration: 0.7 }, w);
+    tl.to(c, { turn: TAU * 2, duration: 0.95, ease: 'power2.inOut' }, w - 0.1);
+    tl.to(c, { stripe: 1, duration: 0.6, ease: 'power3.out' }, w + 0.7);
+  });
 
-  // 03 — THE CAN IS BORN (base, cilindro, chiusura, linguetta, colori, logo)
-  to({ toCan: 1 }, 3.75, 1.0, 'power2.inOut');
-  to({ build: 1 }, 4.2, 1.15);
-  to({ lid: 1 }, 5.2, 0.35, 'power2.out');
-  to({ tab: 1 }, 5.45, 0.22, 'back.out(2.4)');
-  to({ paint: 1 }, 5.42, 0.45, 'power1.inOut');
-  to({ logo: 1 }, 5.72, 0.36);
-  to({ canRot: 2 * PI }, 4.0, 2.0, 'power1.out');
-
-  // 04 — THE IMPACT
-  to({ canRot: 8 * PI }, 6.0, 0.95, 'power2.in');
-  to({ pulse: 1 }, 6.3, 0.6, 'power1.inOut');
-  to({ crack: 1 }, 6.45, 0.45, 'power2.in');
-  to({ explode: 1 }, 6.9, 0.9, 'power3.out');
-  to({ twist: 0.55 }, 6.9, 0.9, 'power2.out');
-  to({ wave: 1 }, 6.92, 1.1, 'power2.out');
-  to({ burst: 1 }, 6.9, 1.2, 'power2.out');
-  to({ blast: 1 }, 6.9, 1.1, 'power2.out');
-  to({ immerse: 1 }, 7.42, 0.45, 'power1.in');
-
-  // 05 — REBIRTH
-  to({ canRot: 9 * PI - 0.45 }, 6.95, 3.05, 'power2.out');
-  to({ immerse: 0 }, 8.1, 0.5, 'power1.out');
-  to({ waveOut: 1 }, 8.2, 1.0, 'power2.inOut');
-  to({ twist: -2.3 }, 8.3, 1.3);
-  to({ burst: 0 }, 8.35, 1.1, 'power2.in');
-  to({ explode: 0 }, 8.45, 1.15, 'power2.inOut');
-  to({ crack: 0 }, 9.25, 0.5);
-  to({ ring: 1 }, 9.05, 1.15, 'power2.inOut');
-  to({ condense: 1 }, 9.5, 0.8);
-
-  // 06 — FINAL HERO
-  to({ canRot: 9 * PI + 0.2 }, 10.0, 2.0, 'sine.inOut');
-  to({ beam: 1 }, 10.3, 1.4, 'sine.inOut');
-
-  return tl;
+  tl.to(fx, { lineup: 1, duration: 1.1, ease: 'power2.inOut' }, LINEUP);
 }
