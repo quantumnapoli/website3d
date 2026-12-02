@@ -610,6 +610,82 @@ function lavori() {
 }
 
 /* =========================================================================
+   INTERLUDI — tre respiri tra Filosofia, Auto, Moto e Lavori (scrub allo scroll)
+   ========================================================================= */
+function interludes() {
+  // 1 · la linea si apre a fessura, appare AUTO, si attraversa la O
+  const o = $('.inter--o');
+  if (o) {
+    const word = $('.inter__word', o);
+    const letter = $('.inter__o', o);
+    const [sa, sb] = $$('.inter__seam', o);
+    const half = () => word.offsetHeight * 0.62;
+    const origin = () => {
+      word.style.transformOrigin = `${letter.offsetLeft + letter.offsetWidth / 2}px ${word.offsetHeight * 0.5}px`;
+    };
+    // la contro-forma della O condensata è stretta (~20% della lettera): la scala la porta oltre la diagonale dello schermo
+    const zoom = () => (2.2 * Math.hypot(window.innerWidth, window.innerHeight)) / Math.max(16, letter.offsetWidth * 0.2);
+    origin();
+    ScrollTrigger.addEventListener('refreshInit', origin);
+    gsap.timeline({ scrollTrigger: { trigger: o, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+      // tutto fromTo: con invalidateOnRefresh un .from()/.to() ri-registrerebbe lo stato corrente come estremo
+      .fromTo([sa, sb], { scaleX: 0 }, { scaleX: 1, ease: 'power2.out', duration: 0.18 }, 0.02)
+      .fromTo(sa, { y: 0 }, { y: () => -half(), ease: 'power2.inOut', duration: 0.22 }, 0.2)
+      .fromTo(sb, { y: 0 }, { y: () => half(), ease: 'power2.inOut', duration: 0.22 }, 0.2)
+      .fromTo($('.inter__slit', o), { clipPath: 'inset(50% 0% 50% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.inOut', duration: 0.22 }, 0.2)
+      .fromTo($$('.inter__word span', o), { yPercent: 70 }, { yPercent: 0, ease: 'power3.out', duration: 0.2, stagger: 0.025 }, 0.22)
+      .fromTo($('.inter__kicker', o), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12 }, 0.3)
+      .fromTo([sa, sb, $('.inter__kicker', o)], { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 0.56)
+      // la fessura smette di ritagliare: la O ingrandita deve poter uscire dallo schermo
+      .fromTo($('.inter__slit', o), { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: 'inset(-400% -400% -400% -400%)', duration: 0.01, immediateRender: false }, 0.57)
+      .fromTo(word, { scale: 1 }, { scale: zoom, ease: 'power3.in', duration: 0.32 }, 0.58)
+      .fromTo(word, { opacity: 1 }, { opacity: 0, duration: 0.08, immediateRender: false }, 0.84);
+  }
+
+  // 2 · lo scambio: AUTO esce a sinistra, la linea ruota e taglia, MOTO entra da destra
+  const sw = $('.inter--swap');
+  if (sw) {
+    const out = $('.inter__row--out', sw), inn = $('.inter__row--in', sw), cut = $('.inter__cut', sw), kick = $('.inter__kicker--swap', sw);
+    gsap.set([out, inn], { xPercent: -50, yPercent: -50 });
+    gsap.timeline({ scrollTrigger: { trigger: sw, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+      .fromTo($('.inter__bar i', sw), { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 0.7 }, 0.1)
+      .fromTo(out, { scale: 0.86, opacity: 0, x: 0 }, { scale: 1, opacity: 1, duration: 0.12 }, 0)
+      .fromTo(out, { x: 0, opacity: 1 }, { x: () => -window.innerWidth * 0.9, opacity: 0, ease: 'power2.in', duration: 0.38, immediateRender: false }, 0.18)
+      .fromTo(cut, { scaleX: 0 }, { scaleX: 1, ease: 'power2.out', duration: 0.16 }, 0.26)
+      .fromTo(cut, { rotation: 0 }, { rotation: -14, ease: 'power2.inOut', duration: 0.3 }, 0.42)
+      .fromTo(inn, { x: () => window.innerWidth * 0.9, scale: 1, opacity: 1 }, { x: 0, ease: 'power3.out', duration: 0.36 }, 0.4)
+      .fromTo(kick, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 0.66)
+      .fromTo(cut, { opacity: 1 }, { opacity: 0, duration: 0.12, immediateRender: false }, 0.8)
+      .fromTo(inn, { scale: 1, opacity: 1 }, { scale: 1.12, opacity: 0, ease: 'power2.in', duration: 0.2, immediateRender: false }, 0.8)
+      .fromTo(kick, { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 0.86);
+  }
+
+  // 3 · il tunnel: le foto arrivano dal fondo e passano oltre la camera, in spirale
+  const tu = $('.inter--tunnel');
+  if (tu) {
+    const cards = $$('.tcard', tu);
+    const label = $('.tunnel__label', tu);
+    const n = cards.length;
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    const draw = (p) => {
+      const rx = window.innerWidth * (isMobile ? 0.3 : 0.36), ry = window.innerHeight * 0.34;
+      cards.forEach((el, i) => {
+        const t = p * 1.55 - i * 0.07;
+        const a = i * (Math.PI * 2 / n) + 0.4 + p * 0.9;
+        const z = -2600 + t * 3300;
+        const op = clamp01(t / 0.12) * clamp01((1 - t) / 0.12);
+        el.style.transform = `translate(-50%, -50%) translate3d(${(Math.cos(a) * rx).toFixed(1)}px, ${(Math.sin(a) * ry).toFixed(1)}px, ${z.toFixed(1)}px)`;
+        el.style.opacity = op.toFixed(3);
+      });
+      label.style.opacity = (clamp01((p - 0.08) / 0.2) * clamp01((1 - p) / 0.15)).toFixed(3);
+      label.style.transform = `scale(${(0.9 + p * 0.18).toFixed(3)})`;
+    };
+    draw(0);
+    ScrollTrigger.create({ trigger: tu, start: 'top top', end: 'bottom bottom', onUpdate: (st) => draw(st.progress), onRefresh: (st) => draw(st.progress) });
+  }
+}
+
+/* =========================================================================
    AVVIO
    ========================================================================= */
 setupVideos();
@@ -634,6 +710,7 @@ if (!reducedMotion) {
   heroScroll();
   lineaScroll();
   filosofiaScroll();
+  interludes();
   worldScroll('#auto', 'iris');
   worldScroll('#moto', 'diagonal');
   mondi();

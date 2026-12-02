@@ -50,8 +50,8 @@
 - **Morphing**: la linea 3D (TubeGeometry procedurale) passa da tubo dritto → downpipe piegato → chiocciola a spirale,
   interpolando i punti della curva; il materiale passa dall'inox lucido ai colori di ricottura.
 - **Palette e font**: navy del brand `#101c64`, notte `#00003d` / `#000026`, bianco, acciaio `#c9ced8`; accento "arco TIG"
-  `#7fb2ff` e calore `#ff8a3d` solo per luce e particelle. Font del sito ufficiale: **Barlow** (titoli, 600/700, qui anche
-  Barlow Condensed) e **Ubuntu** (testo), entrambi Google Fonts.
+  `#7fb2ff` e calore `#ff8a3d` solo per luce e particelle. Font: una sola famiglia, **Barlow** (quella del sito
+  ufficiale): Barlow Condensed 800 per i titoli, Barlow 400/600 per il testo (Ubuntu tolto su richiesta: "troppi font").
 - **Call to action**: sì. Primaria "Richiedi info" → WhatsApp ufficiale (nav, a metà pagina dopo i servizi, finale).
   Secondarie: chiama, Instagram, sito ufficiale. Nessun form.
 
@@ -92,8 +92,12 @@
 | 1 | Hero "Motorbike and car design" | pin 200% | video `hero` in scrub + scintille 3D | logo + titolo a maschera | il video si stringe in una linea orizzontale |
 | 2 | La Linea (manifesto) | pin 400% | tubo 3D che si disegna, poi si piega, poi chiocciola (morph), colori di ricottura | frasi della filosofia parola per parola | la linea attraversa lo schermo e apre la sezione successiva |
 | 3 | Formazione | scroll | 4 "attestati" con parallax a 3 piani | numeri e titoli kinetic | wipe navy |
+| 3b | Interludio "la O" | pin 260vh | — | la linea si apre a fessura, AUTO in outline sale lettera per lettera | zoom dentro la O di AUTO, nero pulito, poi l'iride del video auto |
 | 4 | Auto | pin + scroll | video `auto` in scrub, servizi auto con foto ufficiali | lista servizi con reveal | clip-path che si apre dal centro |
+| 4b | Interludio "lo scambio" | pin 280vh | — | AUTO (outline) esce a sinistra, MOTO (piena) entra da destra, contatore 01→02 | la linea di saldatura ruota a -14° e anticipa il taglio diagonale della moto |
 | 5 | Moto | pin + scroll | video `moto` in scrub, servizi moto | idem | clip-path diagonale |
+| 5b | Interludio "il tunnel" | pin 320vh, perspective | 8 foto ufficiali in spirale lungo Z, dal fondo oltre la camera | "Il risultato" | porta alla galleria Lavori |
+| 5c | Lavori | scroll | foto dalla pagina ufficiale lavori.php, 3 colonne a parallax, lightbox | — | — |
 | 6 | CTA a metà | — | — | "Richiedi info" magnetico | — |
 | 7 | Rent / Art / Finanziamento | scroll orizzontale pinnato | foto ufficiali | marquee | — |
 | 8 | Recensioni | marquee | — | citazioni testuali | — |
@@ -128,7 +132,10 @@
 - Fluidità: un solo video in seek alla volta (solo quello della sezione attiva, mai durante `seeking`), video lontani in
   `preload=metadata`, canvas 3D spento fuori da "La linea" e dal finale, niente `backdrop-filter`, scintille e polvere
   ridotte a ~1/3 su mobile, varianti video 720 px su mobile.
-- Font: Barlow e Ubuntu sono quelli del sito ufficiale (Google Fonts); aggiunto Barlow Condensed della stessa famiglia per i titoli.
+- Font: solo Barlow (Condensed 800 + 400/600). Aree distanziate con `--gap-section`; tre interludi decorativi (`aria-hidden`,
+  fallback statico con reduced motion) tra Filosofia/Auto, Auto/Moto, Moto/Lavori.
+- Lavori: le 8 foto della pagina ufficiale stanno su i.imgur.com, bloccato dal proxy del container: `media/lavori/` è
+  ancora da popolare (finché manca, test-sites segnala 8 404).
 - Le recensioni sono citate testualmente dal sito ufficiale; i prezzi di Art e degli scarichi usati non sono riportati.
 - Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 9 · animazioni 9 · qualità media 9 ·
   fluidità scroll 8 (da confermare su hardware reale: i test girano su GPU software) · mobile 9 · prestazioni 8 ·

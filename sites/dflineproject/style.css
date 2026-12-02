@@ -376,3 +376,70 @@ h1, h2, h3 { margin: 0; font-weight: 600; }
   .lavori__col:nth-child(3) { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
   .lavori__col:nth-child(2) { margin-top: 60px; }
 }
+
+/* ---------- INTERLUDI tra le aree (aria, una sola cosa in scena) ---------- */
+.inter { position: relative; height: 260vh; margin-top: var(--gap-section); background: var(--ink); }
+.inter + .world { margin-top: 0; }
+.inter--swap { height: 280vh; }
+.inter--tunnel { height: 320vh; }
+.inter__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.inter__kicker { font: 600 13px/1 var(--f-head); letter-spacing: .28em; text-transform: uppercase; color: var(--arc); }
+
+/* 1 · la fessura e la O */
+.inter__seam {
+  position: absolute; left: 0; right: 0; top: 50%; height: 1px; transform: scaleX(0);
+  background: linear-gradient(90deg, transparent, var(--arc) 20%, #fff 50%, var(--arc) 80%, transparent);
+  box-shadow: 0 0 18px 1px rgba(127, 178, 255, .55);
+}
+.inter__slit { position: relative; width: 100%; text-align: center; clip-path: inset(50% 0 50% 0); }
+.inter--o .inter__kicker { margin-bottom: clamp(18px, 3vh, 36px); }
+.inter__word {
+  display: flex; justify-content: center; white-space: nowrap;
+  font: 800 clamp(120px, 30vw, 540px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(242, 244, 248, .7);
+}
+.inter__word span { display: inline-block; will-change: transform; }
+.inter__o { -webkit-text-stroke-color: var(--arc); }
+
+/* 2 · lo scambio */
+.inter__row {
+  position: absolute; left: 50%; top: 50%; white-space: nowrap; will-change: transform;
+  font: 800 clamp(120px, 28vw, 500px)/.8 var(--f-display); text-transform: uppercase; letter-spacing: -.02em;
+}
+.inter__row--out { color: transparent; -webkit-text-stroke: 1.5px rgba(242, 244, 248, .6); }
+.inter__row--in { color: var(--fg); transform: translate(-50%, -50%) translateX(90vw); }
+.inter__cut {
+  position: absolute; left: 50%; top: 50%; width: 180vmax; height: 2px; margin-left: -90vmax;
+  background: linear-gradient(90deg, transparent, var(--arc) 30%, #fff 50%, var(--arc) 70%, transparent);
+  box-shadow: 0 0 22px 2px rgba(127, 178, 255, .5); transform: scaleX(0);
+}
+.inter__count { position: absolute; top: clamp(96px, 16vh, 150px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; font: 600 15px/1 var(--f-head); letter-spacing: .2em; color: var(--steel); }
+.inter__bar { position: relative; width: clamp(90px, 14vw, 200px); height: 1px; background: rgba(201, 206, 216, .25); }
+.inter__bar i { position: absolute; inset: 0; background: var(--arc); transform: scaleX(0); transform-origin: left; }
+.inter__kicker--swap { position: absolute; bottom: clamp(72px, 14vh, 140px); left: 0; right: 0; text-align: center; opacity: 0; }
+
+/* 3 · il tunnel */
+.inter--tunnel .inter__pin { perspective: 900px; perspective-origin: 50% 50%; }
+.tunnel { position: absolute; inset: 0; transform-style: preserve-3d; }
+.tcard { position: absolute; left: 50%; top: 50%; width: clamp(150px, 20vw, 340px); aspect-ratio: 4 / 5; margin: 0; opacity: 0; will-change: transform, opacity; }
+.tcard img { width: 100%; height: 100%; object-fit: cover; display: block; box-shadow: 0 30px 80px rgba(0, 0, 20, .6); }
+.tunnel__label { position: relative; z-index: 2; display: grid; justify-items: center; gap: 18px; margin: 0; text-align: center; pointer-events: none; }
+.tunnel__big { font: 800 clamp(64px, 13vw, 230px)/.82 var(--f-display); text-transform: uppercase; color: var(--fg); text-shadow: 0 6px 60px rgba(0, 0, 38, .9); }
+
+@media (max-width: 760px) {
+  .inter { height: 220vh; }
+  .inter--swap { height: 230vh; }
+  .inter--tunnel { height: 260vh; }
+  .tcard { width: 44vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inter, .inter--swap, .inter--tunnel { height: auto; }
+  .inter__pin { position: relative; height: auto; min-height: 60vh; padding: 80px var(--gutter); }
+  .inter__slit { clip-path: none; }
+  .inter__seam { display: none; }
+  .inter__row, .inter__cut { display: none; }
+  .inter__kicker--swap { position: relative; bottom: auto; opacity: 1; }
+  .inter--tunnel .tunnel { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 40px; }
+  .tcard { position: relative; left: auto; top: auto; width: 120px; opacity: 1; }
+  .inter--tunnel .inter__pin { display: block; text-align: center; }
+}
