@@ -228,26 +228,74 @@ capriTl
   .to('.capri__copy', { opacity: 0, y: -30, duration: 0.05 }, 0.95);
 
 /* ------------------------------------------------------------ 5b · I GIN */
-// ingresso in profondità allo scroll (anche su touch), tilt 3D col puntatore su desktop
-$$('.gin').forEach((card) => {
-  gsap.fromTo(card, { rotateX: 16, y: 120, opacity: 0 }, {
-    rotateX: 0, y: 0, opacity: 1, ease: 'power3.out',
-    scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 50%', scrub: true },
+// le due card arrivano come un mazzo coperto: salgono, si girano in 3D separandosi,
+// una lama di luce le attraversa e la bottiglia (o i limoni) escono dal bordo della card
+const ginCards = $$('.gin');
+const [ginA, ginB] = ginCards;
+function ginPop(card) {
+  const tl = gsap.timeline();
+  const bottle = card.querySelector('.gin__bottle');
+  if (bottle) tl.fromTo(bottle, { yPercent: 40, scale: 0.82, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, ease: 'back.out(1.6)', duration: 1 }, 0);
+  card.querySelectorAll('.gin__fly').forEach((f, i) => {
+    tl.fromTo(f, { x: 0, y: 80, rotate: -40, scale: 0.3, opacity: 0 },
+      { x: (i % 2 ? 1 : -1) * 20, y: 0, rotate: (i % 2 ? 14 : -12), scale: 1, opacity: 1, ease: 'back.out(2)', duration: 0.9 }, 0.12 + i * 0.1);
   });
-  gsap.fromTo(card.querySelector('.gin__bottle, .gin__photo'), { yPercent: 8 }, {
-    yPercent: -4, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },
+  return tl;
+}
+function ginFlip(card, dir) {
+  // dorso → fronte, con la lama di luce a metà giro
+  const sheen = card.querySelector('.gin__sheen');
+  return gsap.timeline()
+    .fromTo(card, { rotateY: 180 * dir }, { rotateY: 0, ease: 'power2.inOut', duration: 1 }, 0)
+    .fromTo(sheen, { opacity: 0, backgroundPosition: '120% 0%' }, { opacity: 1, backgroundPosition: '-20% 0%', ease: 'none', duration: 0.7 }, 0.35)
+    .to(sheen, { opacity: 0, duration: 0.2 }, 0.9);
+}
+if (!reducedMotion && !isMobile) {
+  const half = () => (ginB.offsetLeft - ginA.offsetLeft) / 2;
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: '.range', pin: '.range__pin', start: 'top top', end: '+=230%', scrub: 1, invalidateOnRefresh: true },
   });
-  if (isMobile || reducedMotion || !window.matchMedia('(pointer: fine)').matches) return;
-  const inner = card.querySelector('.gin__stage');
-  const rx = gsap.quickTo(inner, 'rotationX', { duration: 0.6, ease: 'power3' });
-  const ry = gsap.quickTo(inner, 'rotationY', { duration: 0.6, ease: 'power3' });
-  card.addEventListener('pointermove', (e) => {
-    const b = card.getBoundingClientRect();
-    ry(((e.clientX - b.left) / b.width - 0.5) * 12);
-    rx(-((e.clientY - b.top) / b.height - 0.5) * 10);
+  tl.set(ginCards, { transformPerspective: 1800 })
+    // il mazzo coperto sale dal basso, inclinato
+    .fromTo(ginA, { x: () => half(), y: () => innerHeight * 0.55, rotateX: 55, rotateZ: -7, scale: 0.72 },
+      { y: 0, rotateX: 12, rotateZ: -4, scale: 0.86, ease: 'power3.out', duration: 1 }, 0)
+    .fromTo(ginB, { x: () => -half(), y: () => innerHeight * 0.62, rotateX: 55, rotateZ: 6, scale: 0.72 },
+      { y: -10, rotateX: 12, rotateZ: 5, scale: 0.86, ease: 'power3.out', duration: 1 }, 0.05)
+    // si aprono a ventaglio e si girano in direzioni opposte
+    .to(ginA, { x: 0, y: 0, rotateX: 0, rotateZ: 0, scale: 1, ease: 'power3.inOut', duration: 1.1 }, 1.05)
+    .to(ginB, { x: 0, y: 0, rotateX: 0, rotateZ: 0, scale: 1, ease: 'power3.inOut', duration: 1.1 }, 1.1)
+    .add(ginFlip(ginA, 1), 1.0)
+    .add(ginFlip(ginB, -1), 1.15)
+    // girate: la bottiglia e le botaniche escono dal bordo
+    .add(ginPop(ginA), 2.05)
+    .add(ginPop(ginB), 2.2)
+    .to({}, { duration: 0.8 });
+} else if (!reducedMotion) {
+  // mobile: ogni card si gira da sola mentre entra nello schermo
+  ginCards.forEach((card, i) => {
+    gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 92%', end: 'top 25%', scrub: 1 } })
+      .fromTo(card, { y: 120, rotateX: 30, scale: 0.85, transformPerspective: 1400 }, { y: 0, rotateX: 0, scale: 1, ease: 'power2.out', duration: 1 }, 0)
+      .add(ginFlip(card, i ? -1 : 1), 0)
+      .add(ginPop(card), 0.85);
   });
-  card.addEventListener('pointerleave', () => { rx(0); ry(0); });
-});
+}
+// tilt 3D e riflesso olografico che segue il puntatore (solo dispositivi con mouse)
+if (!isMobile && !reducedMotion && window.matchMedia('(pointer: fine)').matches) {
+  ginCards.forEach((card) => {
+    const tilt = card.querySelector('.gin__tilt');
+    const face = card.querySelector('.gin__face');
+    const rx = gsap.quickTo(tilt, 'rotationX', { duration: 0.6, ease: 'power3' });
+    const ry = gsap.quickTo(tilt, 'rotationY', { duration: 0.6, ease: 'power3' });
+    card.addEventListener('pointermove', (e) => {
+      const b = card.getBoundingClientRect();
+      const px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+      ry((px - 0.5) * 14); rx(-(py - 0.5) * 10);
+      face.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      face.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    });
+    card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  });
+}
 
 /* --------------------------------------------------------- 5c · COCKTAIL */
 // le otto ricette ufficiali stanno su una grande ruota sotto lo schermo: lo scroll la fa girare,

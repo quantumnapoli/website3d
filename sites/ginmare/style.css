@@ -204,27 +204,53 @@ em { font-style: italic; }
 .bottle__firma { display: block; width: 190px; margin-top: 26px; filter: invert(1); opacity: .9; }
 
 /* ---------- 5b · I GIN ---------- */
-.range { position: relative; z-index: 5; padding: 18vh var(--gutter) 14vh; color: var(--lime);
-  background: linear-gradient(180deg, var(--brand-deep) 0%, #123a63 40%, var(--abyss) 100%); }
-.range__head { display: grid; gap: 14px; justify-items: center; text-align: center; margin-bottom: 9vh; }
+.range { position: relative; z-index: 5; color: var(--lime); background: linear-gradient(180deg, var(--brand-deep) 0%, #123a63 40%, var(--abyss) 100%); }
+.range__pin { position: relative; height: 100vh; height: 100svh; display: grid; align-content: center; padding: 84px var(--gutter) 3vh; overflow: hidden; }
+.range__head { display: grid; gap: 12px; justify-items: center; text-align: center; margin-bottom: 7vh; }
 .range__head .kicker { color: var(--tint); }
-.range__title { margin: 0; font: 400 clamp(48px, 6.4vw, 104px)/.95 var(--serif); max-width: 16ch; }
-.range__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); max-width: 1240px; margin: 0 auto; perspective: 1600px; }
-.gin { position: relative; display: grid; grid-template-rows: auto 1fr; border-radius: 14px; overflow: hidden; background: rgba(244, 241, 234, .06);
-  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .14), 0 40px 80px rgba(0, 0, 0, .35); transform-style: preserve-3d; will-change: transform; }
-.gin__stage { position: relative; aspect-ratio: 4 / 3.4; overflow: hidden; transform: translateZ(40px); }
-.gin__sea { position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 60%, var(--brand), var(--brand-deep) 70%); }
+.range__title { margin: 0; font: 400 clamp(40px, 4.4vw, 76px)/.95 var(--serif); }
+.range__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); width: 100%;
+  max-width: min(1180px, calc((100vh - 560px) * 3.2 + 44px)); margin: 0 auto; perspective: 1800px; }
+/* la card: un "tilt" in 3D con fronte, dorso, lama di luce e un livello che esce dal bordo */
+.gin { position: relative; transform-style: preserve-3d; will-change: transform; }
+.gin__tilt { position: relative; transform-style: preserve-3d; height: 100%; }
+.gin__face, .gin__back { border-radius: 14px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.gin__face { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr; background: #163c63;
+  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .16), 0 40px 80px rgba(0, 0, 0, .4); }
+.gin__back { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-items: center; align-content: center; gap: 22px;
+  background: radial-gradient(70% 60% at 50% 40%, #2a6ea6, var(--brand-deep) 60%, #0d2c4a); box-shadow: inset 0 0 0 1px rgba(233, 194, 122, .5), 0 40px 80px rgba(0, 0, 0, .4); }
+.gin__back::before { content: ''; position: absolute; inset: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(233, 194, 122, .45); }
+.gin__mono { width: 36%; aspect-ratio: 760.64 / 1024; background: var(--gold);
+  -webkit-mask: url(media/brand/monogram.svg) center / contain no-repeat; mask: url(media/brand/monogram.svg) center / contain no-repeat; }
+.gin__backname { font: 400 14px/1 var(--cond); letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
+.gin--capri .gin__back { background: radial-gradient(70% 60% at 50% 40%, #2a8aa0, #0e4150 60%, #082a35); }
+.gin--capri .gin__mono, .gin--capri .gin__backname { color: var(--lemon); background-color: var(--lemon); }
+.gin--capri .gin__backname { background: none; }
+.gin__sheen { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 190, .55) 47%, rgba(255, 255, 255, .85) 50%, rgba(156, 200, 240, .5) 53%, transparent 65%) no-repeat;
+  background-size: 260% 100%; background-position: 120% 0; }
+.gin__glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; mix-blend-mode: soft-light;
+  background: radial-gradient(40% 40% at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .7), transparent 70%); }
+.gin:hover .gin__glare { opacity: 1; }
+.gin__stage { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+.gin__sea { position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 75%, var(--brand), var(--brand-deep) 70%); }
 .gin__sea::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(180deg, transparent, rgba(11, 34, 51, .55)); }
-.gin__bottle { position: absolute; left: 50%; bottom: 6%; height: 86%; transform: translateX(-50%) translateZ(60px); filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .45)); }
-.gin__photo { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
-.gin__body { padding: 28px 30px 32px; display: grid; gap: 10px; align-content: start; transform: translateZ(20px); }
+.gin__photo { width: 100%; height: 100%; object-fit: cover; }
+/* il livello che "rompe" il bordo: allineato allo stage, ma senza overflow */
+.gin__pop { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 10; pointer-events: none; transform: translateZ(60px); }
+.gin__bottle { position: absolute; left: 50%; bottom: 4%; height: 112%; width: auto; max-width: none; transform: translateX(-50%); filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .5)); }
+.gin__fly { position: absolute; width: clamp(64px, 7vw, 110px); max-width: none; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .45)); }
+.gin--mare .gin__fly--1, [data-gin="mare"] .gin__fly--1 { left: 8%; top: 18%; }
+[data-gin="mare"] .gin__fly--2 { right: 10%; top: -8%; width: clamp(50px, 5vw, 80px); }
+[data-gin="capri"] .gin__fly--1 { left: -5%; top: -10%; }
+[data-gin="capri"] .gin__fly--2 { right: -4%; top: 50%; width: clamp(50px, 5vw, 84px); }
+[data-gin="capri"] .gin__fly--3 { right: 14%; top: -14%; width: clamp(56px, 6vw, 96px); }
+.gin__body { padding: 22px 28px 26px; display: grid; gap: 8px; align-content: start; }
 .gin__tag { margin: 0; font: 400 13px/1 var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--tint); }
 .gin--capri .gin__tag { color: var(--lemon); }
-.gin__name { margin: 0; font: 400 clamp(38px, 3.6vw, 56px)/1 var(--serif); }
-.gin__text { margin: 0; max-width: 46ch; color: rgba(244, 241, 234, .9); }
-.gin__meta { margin: 4px 0 0; font: 400 15px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
-.gin__link { justify-self: start; margin-top: 6px; color: var(--lime); font: 600 14px/1 var(--sans); letter-spacing: .06em; text-underline-offset: 6px; padding: 12px 0; }
-.gin__link:hover { color: var(--gold); }
+.gin__name { margin: 0; font: 400 clamp(34px, 3vw, 50px)/1 var(--serif); }
+.gin__text { margin: 0; max-width: 46ch; font-size: 15px; color: rgba(244, 241, 234, .9); }
+.gin__meta { margin: 2px 0 0; font: 400 15px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
 
 /* ---------- MOBILE ---------- */
 @media (max-width: 760px) {
@@ -376,8 +402,9 @@ html.pw-open { overflow: hidden; }
   .bottle__title { font-size: clamp(40px, 11vw, 54px); }
   .bottle__text { font-size: 15px; margin-top: 10px; }
   .bottle__firma { width: 130px; margin-top: 14px; }
-  .range { padding: 14vh 16px 10vh; }
-  .range__list { grid-template-columns: 1fr; }
+  .range__pin { height: auto; padding: 14vh 16px 10vh; overflow: visible; }
+  .range__head { margin-bottom: 6vh; }
+  .range__list { grid-template-columns: 1fr; gap: 9vh; max-width: none; }
   .gin__body { padding: 22px 20px 26px; }
   .end__logo { width: 170px; }
   .drinks__head { top: 76px; left: 16px; right: 16px; gap: 14px; }

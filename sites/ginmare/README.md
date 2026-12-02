@@ -23,6 +23,10 @@ Quarta richiesta (02/12/2026), testuale:
 
 > crea anche le 2 finestre per i gin (stesso nella home...
 
+Quinta richiesta (02/12/2026), testuale:
+
+> va bene, solo che quando arrivi al blocco dei gin, potresti crearle le due card con un effetto super figo
+
 ## Dati del progetto
 
 - **Brand**: Gin Mare
@@ -118,7 +122,7 @@ Quarta richiesta (02/12/2026), testuale:
 | 5b | La bottiglia | pin | la goccia si ritira, sale la bottiglia ufficiale; le nove botaniche ufficiali le orbitano attorno in pseudo-3D (profondità, scala, parallax col puntatore), caustiche | "Il Mediterraneo, in bottiglia." + firma | sipario giallo limone |
 | 6 | Capri | video C | bergamotto e limone | marquee "Bergamotto · Limone" | — |
 | 6c | Cocktail | pin lungo | le 8 ricette su una grande ruota sotto lo schermo: lo scroll la gira, ogni drink sosta al centro, il fondo prende il suo colore, nome gigante in filigrana | nome, gin, ingredienti, metodo, bicchiere, guarnizione | — |
-| 6b | I gin | scroll | card Gin Mare / Gin Mare Capri con foto ufficiali, ingresso in profondità, tilt 3D col puntatore | "Un solo mare, due anime." | — |
+| 6b | I gin | pin (desktop) | le due card arrivano come un mazzo coperto (dorso col monogramma), salgono, si girano in 3D separandosi con una lama di luce; poi la bottiglia, oliva e rosmarino (o limoni e basilico) escono dal bordo; tilt 3D e riflesso col puntatore. Su mobile ogni card si gira da sola entrando | "Un solo mare, due anime." | — |
 | 7 | Finale | — | goccia che cade nel mare (onde) | logo, "Mare Nostrum.", 42,7% · 70 cl · Vilanova i la Geltrú | CTA + concept-note |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
