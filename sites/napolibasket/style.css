@@ -1,0 +1,214 @@
+/* Napoli Basket — "Il basket è Napoli" */
+:root {
+  --bg: #040b1c;
+  --navy: #0a1a3a;
+  --navy-2: #0f2552;
+  --fg: #f4f8ff;
+  --mute: #b4c3dd;
+  --cyan: #22d3f5;
+  --cyan-deep: #0aa6cf;
+  --line: rgba(120, 200, 255, .22);
+  --panel: rgba(8, 22, 52, .78);
+  --loader-bg: #040b1c;
+  --loader-fg: #22d3f5;
+  --cursor: #22d3f5;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --text: 'Barlow', system-ui, sans-serif;
+  --gutter: clamp(16px, 5vw, 88px);
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+
+html { background: var(--bg); }
+body { background: transparent; color: var(--fg); font-family: var(--text); font-size: 17px; line-height: 1.5; }
+::selection { background: var(--cyan); color: var(--bg); }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- loader ---------- */
+.loader__inner { gap: 14px; }
+.loader__ball { width: 64px; height: 64px; fill: none; stroke: var(--cyan); stroke-width: 2.5; animation: ball-spin 1.6s linear infinite; }
+.loader__count { font: 800 italic 28px/1 var(--display); letter-spacing: .02em; color: var(--fg); }
+@keyframes ball-spin { to { transform: rotate(360deg); } }
+
+/* ---------- fondali ---------- */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); }
+.layer { position: absolute; inset: 0; will-change: transform, clip-path; }
+.layer img, .layer picture { width: 100%; height: 100%; object-fit: cover; display: block; }
+.layer--gulf { transform-origin: 50% 40%; }
+.layer--arena { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+.layer--crowd { clip-path: circle(0% at 50% 55%); }
+.layer--crowd img { filter: saturate(.9) brightness(.55); }
+.backdrop__veil { position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(4,11,28,.92) 0%, rgba(4,11,28,.55) 38%, rgba(4,11,28,0) 70%),
+  linear-gradient(180deg, rgba(4,11,28,.35) 0%, rgba(4,11,28,0) 30%, rgba(4,11,28,.75) 100%); }
+.backdrop__grain { position: absolute; inset: -50%; opacity: .07; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- nav ---------- */
+.nav { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding: 16px var(--gutter); background: linear-gradient(180deg, rgba(4,11,28,.85), rgba(4,11,28,0)); }
+.nav__logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav__mark { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--cyan); position: relative; box-shadow: 0 0 18px rgba(34,211,245,.35) inset; }
+.nav__mark::before, .nav__mark::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; border: 1.5px solid var(--cyan); clip-path: inset(0 55% 0 0); }
+.nav__mark::after { clip-path: inset(0 0 0 55%); }
+.nav__word { font: 800 italic 19px/.86 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+.nav__links { display: flex; gap: clamp(18px, 3vw, 44px); font: 600 15px/1 var(--text); }
+.nav__links a { text-decoration: none; padding: 10px 0; position: relative; color: var(--mute); transition: color .3s; }
+.nav__links a:hover, .nav__links a.is-active { color: var(--fg); }
+.nav__links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 2px; background: var(--cyan); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+.nav__links a.is-active::after, .nav__links a:hover::after { transform: scaleX(1); }
+
+/* ---------- bottoni ---------- */
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 24px; border-radius: 6px; text-decoration: none;
+  font: 600 16px/1 var(--text); position: relative; overflow: hidden; isolation: isolate; transition: color .35s var(--ease), border-color .35s; }
+.btn i { font-style: normal; transition: transform .35s var(--ease); }
+.btn:hover i { transform: translateX(4px); }
+.btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.btn--solid { background: var(--cyan); color: #04122b; }
+.btn--solid::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #fff; transform: translateY(101%); transition: transform .45s var(--ease); }
+.btn--solid:hover::before { transform: none; }
+.btn--ghost { border: 1.5px solid rgba(244,248,255,.75); color: var(--fg); }
+.btn--ghost::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--cyan); transform: translateY(101%); transition: transform .45s var(--ease); }
+.btn--ghost:hover { color: #04122b; border-color: var(--cyan); }
+.btn--ghost:hover::before { transform: none; }
+.btn--sm { min-height: 44px; padding: 10px 18px; font-size: 15px; }
+
+.kicker { margin: 0 0 16px; font: 700 13px/1 var(--text); letter-spacing: .32em; text-transform: uppercase; color: var(--cyan); }
+.kicker--spaced { letter-spacing: .5em; }
+em { font-style: inherit; color: var(--cyan); }
+
+/* ---------- HERO ---------- */
+.hero { position: relative; height: 420vh; }
+.hero__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.hero__copy { position: absolute; left: var(--gutter); top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; max-width: 640px; padding-top: 40px; }
+.hero__title { margin: 0 0 22px; font: 900 italic clamp(64px, 9.6vw, 168px)/.84 var(--display); text-transform: uppercase; letter-spacing: -.01em; }
+.hero__line { display: block; white-space: nowrap; }
+.hero__line em { -webkit-text-stroke: 0; }
+.hero__lead { margin: 0 0 30px; font-size: clamp(17px, 1.4vw, 21px); color: var(--fg); max-width: 34ch; }
+.hero__ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+.hero__chapter { position: absolute; left: var(--gutter); top: 50%; width: min(60vw, 900px); transform: translateY(-50%); visibility: hidden; }
+.hero__chapter .w { white-space: nowrap; }
+.chapter__big { margin: 0; font: 900 italic clamp(56px, 8vw, 140px)/.86 var(--display); text-transform: uppercase; color: var(--fg); }
+.chapter__big > span { display: block; }
+.is-cyan { color: var(--cyan); }
+.hero__scroll { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: grid; justify-items: center; gap: 10px;
+  font: 600 12px/1 var(--text); letter-spacing: .3em; text-transform: uppercase; color: var(--mute); }
+.hero__scroll i { width: 2px; height: 46px; background: linear-gradient(var(--cyan), transparent); transform-origin: top; animation: drip 1.8s var(--ease) infinite; }
+@keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ---------- PARTITA ---------- */
+.match { position: relative; min-height: 150svh; display: flex; align-items: center; padding: 22vh var(--gutter) 18vh; }
+.match__inner { width: 100%; max-width: 1360px; margin: 0 auto; }
+.match__title { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2em .35em; margin: 0 0 40px; font: 900 italic clamp(60px, 10vw, 180px)/.84 var(--display); text-transform: uppercase; }
+.match__vs { font-size: .36em; color: var(--cyan); align-self: center; }
+.match__team--away { -webkit-text-stroke: 2px var(--fg); color: transparent; }
+.fixture { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; gap: 0; border: 1px solid var(--line);
+  border-radius: 14px; background: var(--panel); overflow: hidden; }
+.fixture__cell { padding: 24px 28px; border-right: 1px solid var(--line); display: grid; gap: 8px; }
+.fixture__label { font: 700 12px/1 var(--text); letter-spacing: .24em; text-transform: uppercase; color: var(--cyan); }
+.fixture__cell strong { font: 700 italic 26px/1.05 var(--display); text-transform: uppercase; }
+.tbd { color: var(--mute); }
+.fixture__cta { margin: 0 24px; }
+.placeholder-note { margin: 12px 0 0; font-size: 14px; color: var(--mute); }
+.tiles { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; perspective: 900px; }
+.tile { display: flex; align-items: center; gap: 16px; min-height: 92px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+  text-decoration: none; transform-style: preserve-3d; transition: border-color .3s, background .3s; }
+.tile:hover { border-color: var(--cyan); background: rgba(14, 40, 88, .9); }
+.tile svg { flex: none; width: 40px; height: 40px; fill: none; stroke: var(--cyan); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.tile span { display: grid; gap: 4px; flex: 1; }
+.tile strong { font: 700 19px/1.1 var(--text); }
+.tile small { font-size: 14px; color: var(--mute); }
+.tile i { font-style: normal; color: var(--cyan); font-size: 22px; transition: transform .35s var(--ease); }
+.tile:hover i { transform: translateX(5px); }
+
+/* ---------- ROSA ---------- */
+.roster { position: relative; height: 560vh; }
+.roster__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.roster__intro { position: absolute; left: var(--gutter); top: 22vh; max-width: 330px; z-index: 2; }
+.roster__title { margin: 0 0 14px; font: 900 italic clamp(64px, 7.4vw, 128px)/.86 var(--display); text-transform: uppercase; }
+.roster__lead { margin: 0 0 26px; font-size: 19px; }
+.roster__stage { position: absolute; inset: 0; pointer-events: none; }
+.roster__num { position: absolute; left: 58%; top: 46%; transform: translate(-50%, -50%); font: 900 italic min(62vh, 44vw)/1 var(--display);
+  color: transparent; -webkit-text-stroke: 1.5px rgba(34, 211, 245, .22); user-select: none; z-index: -1; }
+.roster__now { position: absolute; left: var(--gutter); bottom: 14vh; z-index: 2; max-width: 40vw; }
+.roster__role { margin: 0 0 6px; font: 700 14px/1 var(--text); letter-spacing: .3em; text-transform: uppercase; color: var(--cyan); }
+.roster__name { margin: 0; font: 900 italic clamp(48px, 5.4vw, 100px)/.9 var(--display); text-transform: uppercase; white-space: nowrap; }
+.roster__meta { margin: 8px 0 0; font-size: 18px; color: var(--fg); }
+.roster__credit { margin: 6px 0 0; font-size: 12px; color: var(--mute); min-height: 1em; }
+.roster__ctrl { position: absolute; left: 50%; bottom: 5vh; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; z-index: 3; }
+.round { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid rgba(244,248,255,.7); font-size: 20px; display: grid; place-items: center; transition: background .3s, color .3s, border-color .3s; }
+.round:hover { background: var(--cyan); color: #04122b; border-color: var(--cyan); }
+.roster__dots { display: flex; gap: 7px; }
+.roster__dots button { width: 18px; height: 44px; position: relative; }
+.roster__dots button::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 3px; background: rgba(244,248,255,.4); transition: width .4s var(--ease), margin .4s var(--ease), background .3s; }
+.roster__dots button[aria-current="true"]::after { width: 18px; margin-left: -9px; background: var(--cyan); }
+.roster__list { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; padding: 0; }
+
+/* ---------- STAGIONE ---------- */
+.season { position: relative; padding: 18vh var(--gutter) 14vh; background: linear-gradient(180deg, rgba(4,11,28,0), var(--bg) 35%); }
+.season__row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.season__row li + li { border-left: 1px solid var(--line); }
+.season__row a { display: flex; align-items: center; gap: 16px; padding: 26px 28px; text-decoration: none; min-height: 96px; transition: background .3s; }
+.season__row a:hover { background: rgba(34, 211, 245, .08); }
+.season__row svg { flex: none; width: 38px; height: 38px; fill: none; stroke: var(--cyan); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.season__row span { display: grid; font-size: 16px; color: var(--mute); line-height: 1.25; }
+.season__row strong { font: 700 19px/1.2 var(--text); color: var(--fg); }
+
+.concept-note { background: var(--bg); color: var(--mute); opacity: 1; }
+
+/* ---------- fallback senza WebGL: rosa come griglia ---------- */
+.no-webgl .roster { height: auto; }
+.no-webgl .roster__pin { position: relative; height: auto; padding: 18vh var(--gutter) 10vh; }
+.no-webgl .roster__intro { position: static; max-width: none; margin-bottom: 40px; }
+.no-webgl .roster__list { position: static; width: auto; height: auto; clip: auto; overflow: visible; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+.roster__list li { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+.roster__list img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.roster__list p { margin: 0; padding: 12px 14px; font-size: 15px; }
+.no-webgl .hero { height: auto; }
+.no-webgl .hero__pin { position: relative; }
+.no-webgl .layer--arena, .no-webgl .layer--crowd { display: none; }
+
+/* ---------- mobile ---------- */
+@media (max-width: 1100px) {
+  .fixture { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fixture__cta { grid-column: 1 / -1; margin: 0 20px 20px; justify-content: center; }
+  .fixture__cell:nth-child(3) { border-right: 0; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .season__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .season__row li:nth-child(3) { border-left: 0; }
+  .season__row li:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .nav { padding: 12px 16px; }
+  .nav__links { display: none; }
+  .nav__mark { width: 34px; height: 34px; }
+  .backdrop__veil { background: linear-gradient(180deg, rgba(4,11,28,.6) 0%, rgba(4,11,28,.15) 40%, rgba(4,11,28,.85) 100%); }
+  .hero__copy { left: 16px; right: 16px; justify-content: flex-start; padding-top: 18svh; }
+  .hero__title { font-size: clamp(58px, 17vw, 96px); }
+  .hero__lead { font-size: 17px; }
+  .hero__ctas .btn { flex: 1 1 auto; justify-content: center; }
+  .hero__chapter { left: 16px; right: 16px; top: 22svh; width: auto; transform: none; }
+  .hero__scroll { display: none; }
+  .match { padding: 16vh 16px 12vh; }
+  .match__title { font-size: clamp(54px, 16vw, 96px); }
+  .fixture { grid-template-columns: 1fr; }
+  .fixture__cell { border-right: 0; border-bottom: 1px solid var(--line); padding: 18px 20px; }
+  .tiles { grid-template-columns: 1fr; gap: 12px; }
+  .tile { min-height: 76px; }
+  .roster { height: 520vh; }
+  .roster__intro { left: 16px; right: 16px; top: 84px; max-width: none; }
+  .roster__intro .btn, .roster__lead { display: none; }
+  .roster__title { font-size: 64px; margin: 0; }
+  .roster__now { left: 16px; right: 16px; bottom: 112px; text-align: center; max-width: none; }
+  .roster__name { font-size: clamp(44px, 13vw, 72px); }
+  .roster__meta { font-size: 16px; }
+  .roster__ctrl { bottom: 28px; gap: 10px; }
+  .roster__dots { display: none; }
+  .season { padding: 12vh 16px 10vh; }
+  .season__row { grid-template-columns: 1fr 1fr; }
+  .season__row a { padding: 18px 16px; gap: 10px; }
+  .season__row svg { width: 30px; height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__scroll i, .loader__ball { animation: none; }
+}

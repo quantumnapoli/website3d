@@ -227,6 +227,20 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "napolibasket",
+      "name": "Napoli Basket",
+      "sector": "sport",
+      "official": "https://www.napolibasketball.com/",
+      "status": "draft",
+      "category": "Basket · LBA Serie A · Napoli",
+      "concept": "Il basket è Napoli — il pallone ridisegna il Vesuvio",
+      "colors": {
+        "bg": "#040b1c",
+        "fg": "#f4f8ff",
+        "accent": "#22d3f5"
+      }
     }
   ]
 }
