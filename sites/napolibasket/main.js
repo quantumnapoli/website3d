@@ -12,6 +12,7 @@ import {
 import { PLAYERS } from './players.js';
 import { LBA, EURO } from './standings.js';
 import { initSound, whoosh, scan, open as sfxOpen } from './sound.js';
+import { introLoader } from './loader.js';
 import { veilOut, veilReset } from './transition.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -53,16 +54,14 @@ const webgl = webglAvailable();
 if (!webgl) noWebGLFallback();
 const gl = webgl ? runExperience() : null;
 
-// Contatore del loader
-const count = { v: 0 };
-const countEl = $('.loader__count');
-const countTw = gsap.to(count, { v: 92, duration: 2.2, ease: 'power2.out', onUpdate: () => { countEl.textContent = Math.round(count.v); } });
-
+// Loader: quando la pagina è pronta si chiude con lampo + lame, e mentre le lame si aprono parte l'hero
+const loader = introLoader();
 boot([heroReady, document.fonts.ready.catch(() => {})], {
   onReady: () => {
-    countTw.kill(); countEl.textContent = '100';
-    heroIntro();
-    if (gl) gl.start();
+    loader.finish().then(() => {
+      heroIntro();
+      if (gl) gl.start();
+    });
   },
 });
 
@@ -198,14 +197,14 @@ function scrollScenes() {
   const iris = { p: 0 };
   gsap.to(iris, {
     p: 1, ease: 'power2.in',
-    scrollTrigger: { trigger: '#rosa', start: 'top 90%', end: 'top 10%', scrub: true },
+    scrollTrigger: { trigger: '#rosa', start: 'top bottom', end: 'top 35%', scrub: true },
     onUpdate: () => {
       crowd.style.clipPath = `circle(${iris.p * 80}% at 50% 55%)`;
       gulf.style.visibility = iris.p >= 1 ? 'hidden' : 'visible';
     },
   });
-  gsap.from(chars.roster, { yPercent: 110, duration: 1, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: '#rosa', start: 'top 55%' } });
-  gsap.from('.roster__intro .kicker, .roster__lead, .roster__all', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '#rosa', start: 'top 55%' } });
+  gsap.from(chars.roster, { yPercent: 110, duration: 0.8, stagger: 0.03, ease: 'expo.out', scrollTrigger: { trigger: '#rosa', start: 'top 85%' } });
+  gsap.from('.roster__intro .kicker, .roster__lead, .roster__all', { y: 30, autoAlpha: 0, duration: 0.7, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: '#rosa', start: 'top 80%' } });
 
   // STAGIONE
   gsap.from('.season__row li', { y: 40, autoAlpha: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: '.season', start: 'top 85%' } });
@@ -511,12 +510,13 @@ function runExperience() {
     .fromTo(rig, { burst: 0 }, { burst: 1, duration: 0.16, ease: 'power2.out', immediateRender: false }, 0.53)
     .from(lineChars[1], { yPercent: 120, scale: 0.4, autoAlpha: 0, duration: 0.08, stagger: 0.005, ease: 'back.out(2)' }, 0.55)
     // 4. passaggio alla rosa attraverso la Q di "squadra"
-    .to(lines[0], { autoAlpha: 0, y: -50, duration: 0.06, ease: 'power2.in' }, 0.72)
-    .set(lines[1], { transformOrigin: qOrigin }, 0.72)
-    .to(lines[1], { scale: isMobile ? 26 : 18, duration: 0.2, ease: 'power3.in' }, 0.74)
-    .to(rig, { swarmAlpha: 0, duration: 0.14, ease: 'power1.in' }, 0.78)
-    .to(lines[1], { autoAlpha: 0, duration: 0.05 }, 0.9)
-    .to({}, { duration: 0.04 }, 0.96);
+    // (la rosa sale sopra la coda di questa sezione: arriva mentre "squadra" si apre, senza tempi morti)
+    .to(lines[0], { autoAlpha: 0, y: -50, duration: 0.06, ease: 'power2.in' }, 0.64)
+    .set(lines[1], { transformOrigin: qOrigin }, 0.64)
+    .to(lines[1], { scale: isMobile ? 26 : 18, duration: 0.2, ease: 'power3.in' }, 0.66)
+    .to(rig, { swarmAlpha: 0, duration: 0.14, ease: 'power1.in' }, 0.72)
+    .to(lines[1], { autoAlpha: 0, duration: 0.04 }, 0.84)
+    .to({}, { duration: 0.01 }, 0.99);
 
   // il canvas si spegne mentre entra la rosa (niente render inutile sotto)
   ScrollTrigger.create({
@@ -694,6 +694,7 @@ function activate(c, { fromScratch = false, onDone } = {}) {
   }
   const scanY = { v: 100 };
   const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => onDone && onDone() });
+  if (fromScratch) tl.timeScale(1.7);
   c.tl = tl;
   if (!fromScratch) {
     // la card arriva al centro già con la foto: il bordo si ridisegna, il neon risale la sagoma,
@@ -862,13 +863,13 @@ function buildDeck() {
     layout(0);
     const visible = cards.filter((c) => pose(wrapD(c.i)).o > 0);
     gsap.fromTo(visible.map((c) => c.el), { y: 80, autoAlpha: 0 }, {
-      y: 0, autoAlpha: 1, duration: reducedMotion ? 0 : 1, ease: 'power3.out', stagger: { each: 0.08, from: 'center' },
+      y: 0, autoAlpha: 1, duration: reducedMotion ? 0 : 0.7, ease: 'power3.out', stagger: { each: 0.05, from: 'center' },
     });
     gsap.from('.deck__glow', { scaleX: 0, opacity: 0, duration: 1.2, ease: 'expo.out' });
     cards[cur].neonReady.then(() => activate(cards[cur], { fromScratch: true, onDone: onBuilt }));
   }
 
-  ScrollTrigger.create({ trigger: root, start: 'top 70%', onEnter: enter });
+  ScrollTrigger.create({ trigger: root, start: 'top 95%', onEnter: enter });
   ScrollTrigger.create({
     trigger: root, start: 'top bottom', end: 'bottom top',
     onToggle: (s) => { inView = s.isActive; if (inView && entered && !(cards[cur].tl && cards[cur].tl.isActive())) scheduleSwap(); else if (!inView) autoCall && autoCall.kill(); },

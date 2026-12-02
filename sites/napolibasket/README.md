@@ -22,6 +22,9 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
 
 ## Concept (v2, fedele al mockup del committente)
 
+- **Loader** (`loader.js`): le linee del campo si disegnano col caricamento, lo stemma sta dentro un cronometro dei 24 secondi
+  le cui tacche si accendono, dietro una percentuale gigante si riempie di ciano; alla fine lampo, lo stemma si ritira e le
+  lame diagonali si aprono sulla home mentre parte l'intro dell'hero.
 - **Hero**: titolo "Il basket è Napoli" a sinistra, tre giocatori a destra davanti al Golfo, tagli di luce diagonali.
   Ogni giocatore si accende prima come contorno neon della sagoma (canvas 2D dal canale alfa), poi esce dal contorno
   con una maschera che sale. Parallasse al puntatore su desktop; da mobile i giocatori occupano la metà bassa con i due
@@ -32,7 +35,8 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
   `media/hero/ball-core.webp`, fulmini 3D e lampi) si costruisce già grande sotto la barra della partita, come nel mockup.
   Allo scroll sale al centro, poi i puntini lo lasciano e disegnano il Vesuvio sulla foto del Golfo mentre il pallone, intero,
   scende in basso a destra e lì scoppia in scintille; dall'esplosione esce "Una squadra.", che si ingrandisce dalla Q
-  e fa da porta verso la rosa.
+  e fa da porta verso la rosa: la rosa sale sopra la coda della sezione, così arriva senza tempi morti
+  (e la prima card si costruisce più svelta).
 - **La rosa**: card grande al centro, laterali appena visibili (in neon, oscurate). La card attiva si costruisce
   (bordo che si disegna), il neon traccia la sagoma, poi esce il giocatore dietro una linea di scansione.
   Foto 1 ↔ foto 2 ogni ~3 s (o al tocco) con la stessa linea di scansione, mai un taglio secco.
