@@ -244,6 +244,68 @@ $$('.gin').forEach((card) => {
   card.addEventListener('pointerleave', () => { rx(0); ry(0); });
 });
 
+/* --------------------------------------------------------- 5c · COCKTAIL */
+// le otto ricette ufficiali stanno su una grande ruota sotto lo schermo: lo scroll la fa girare,
+// ogni cocktail si ferma al centro per un tratto, il fondo prende il colore del drink
+const drinkEls = $$('.drink');
+const wheelEls = $$('.wheel__it');
+const drinkBigs = $$('.drinks__big');
+const drinkNum = $('.drinks__num');
+const drinksPin = $('.drinks__pin');
+const DN = drinkEls.length;
+const drinkCols = drinkEls.map((el) => new THREE.Color(el.dataset.color));
+const stDrinks = ScrollTrigger.create({ trigger: '.drinks', pin: '.drinks__pin', start: 'top top', end: `+=${DN * (isMobile ? 80 : 95)}%`, scrub: true });
+const stDrinksNear = ScrollTrigger.create({ trigger: '.drinks', start: 'top bottom', end: () => stDrinks.end + innerHeight });
+gsap.to('.drinks__rail i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.drinks', start: 'top top', end: () => stDrinks.end, scrub: true } });
+// dimensioni in cache: niente letture di layout dentro il ticker
+const wheelSize = wheelEls.map(() => ({ w: 0, h: 0 }));
+const measureWheel = () => wheelEls.forEach((el, i) => { wheelSize[i].w = el.offsetWidth; wheelSize[i].h = el.offsetHeight; });
+wheelEls.forEach((el) => el.querySelector('img').addEventListener('load', measureWheel));
+window.addEventListener('resize', measureWheel);
+measureWheel();
+let drinkPos = 0, drinkActive = -1;
+const drinkBg = new THREE.Color();
+function setDrinkActive(i) {
+  if (i === drinkActive) return;
+  drinkEls.forEach((el, k) => el.classList.toggle('is-active', k === i));
+  drinkBigs.forEach((el, k) => el.classList.toggle('is-active', k === i));
+  drinkNum.textContent = String(i + 1).padStart(2, '0');
+  drinkActive = i;
+}
+setDrinkActive(0);
+gsap.ticker.add((time, dt) => {
+  if (!stDrinksNear.isActive) return;
+  // ogni cocktail "sosta" al centro: il giro avviene solo nella parte centrale di ogni tratto
+  const x = stDrinks.progress * (DN - 1);
+  const f = Math.floor(Math.min(x, DN - 1.0001));
+  const target = f + smooth(0.3, 0.7, x - f);
+  drinkPos += (target - drinkPos) * Math.min(1, (dt / 1000) * 7);
+  const W = innerWidth, H = innerHeight;
+  const cx = W * (isMobile ? 0.5 : 0.64), gy = H * (isMobile ? 0.36 : 0.56);
+  const R = isMobile ? W * 1.5 : H * 1.35;
+  const step = (isMobile ? 30 : 24) * Math.PI / 180;
+  wheelEls.forEach((el, i) => {
+    const d = i - drinkPos;
+    const ad = Math.abs(d);
+    const th = d * step;
+    const x2 = cx + R * Math.sin(th) + optr.x * 24;
+    const y2 = gy + R * (1 - Math.cos(th)) + optr.y * 14;
+    const sc = 1 - 0.36 * Math.min(ad, 1.6) / 1.6;
+    // su desktop i drink già passati svaniscono subito: a sinistra c'è la ricetta
+    const op = (isMobile || d > 0) ? 1 - smooth(1.2, 2.3, ad) : 1 - smooth(0.2, 0.75, ad);
+    const sz = wheelSize[i];
+    el.style.transform = `translate3d(${(x2 - sz.w / 2).toFixed(1)}px, ${(y2 - sz.h / 2).toFixed(1)}px, 0) rotate(${(th * 57.3).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    el.style.opacity = op.toFixed(3);
+    el.style.zIndex = String(10 - Math.round(ad));
+  });
+  setDrinkActive(Math.max(0, Math.min(DN - 1, Math.round(drinkPos))));
+  // colore di fondo interpolato tra un drink e il successivo
+  const a = Math.max(0, Math.min(DN - 1, Math.floor(drinkPos)));
+  const b = Math.min(DN - 1, a + 1);
+  drinkBg.copy(drinkCols[a]).lerp(drinkCols[b], clamp01(drinkPos - a));
+  drinksPin.style.backgroundColor = `#${drinkBg.getHexString()}`;
+});
+
 /* ----------------------------------------------------------- 6 · FINALE */
 const stEnd = ScrollTrigger.create({ trigger: '.end', start: 'top bottom', end: 'bottom bottom' });
 const stHero = ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom bottom' });

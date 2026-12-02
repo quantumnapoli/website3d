@@ -12,6 +12,13 @@ Richiesta successiva del committente (02/12/2026), testuale:
 
 > sì, procedi e ripubblica metti anche i 4 tipi di gin... non utilizzare higgsfield  crea qualcosa figo con le foto
 
+Terza richiesta (02/12/2026), testuale:
+
+> erano 2
+>
+> aggiungi in maniera figa i cocktails
+> https://www.ginmare.com/drinks/
+
 ## Dati del progetto
 
 - **Brand**: Gin Mare
@@ -25,7 +32,11 @@ Richiesta successiva del committente (02/12/2026), testuale:
     gin tonic, gamma, Gin Mare Capri ai Faraglioni, firma "Colección de Autor";
   - colori ufficiali `#4b92db` e `#19497b`; font del sito Avenir (licenziato, sostituito da Manrope) e Oswald (Google Fonts, usato per occhielli e menu).
   - Per questa revisione **nessun nuovo asset Higgsfield**, come chiesto: le nuove sezioni usano solo foto ufficiali.
-- **I gin della gamma**: il committente chiede "4 tipi di gin", ma il sito ufficiale (pagine IT, ES e globale) elenca
+- **Cocktail**: le 8 ricette della pagina ufficiale https://www.ginmare.com/drinks/ (Mare Tonic, Very Dirty Maretini,
+  Andalucian Spritz, Mare Highball, Bloody Mare, Med Aged Negroni, Capri 75, Capri & Tonic): ingredienti, metodo,
+  bicchiere e guarnizione tradotti fedelmente dall'inglese, foto ufficiali (5 scontornate, 3 ritagliate ad arco) in
+  `media/official/drinks/`, ogni scheda rimanda alla ricetta ufficiale.
+- **I gin della gamma**: confermato dal committente: sono 2. Il committente aveva chiesto "4 tipi di gin", ma il sito ufficiale (pagine IT, ES e globale) elenca
   solo **Gin Mare** e **Gin Mare Capri**. La sezione "I gin" mostra quindi le due referenze verificate; le altre due
   si aggiungono appena il committente ne indica i nomi.
 - **Informazioni verificate** (concordanti in più fonti terze trovate con ricerca web, 01/12/2026: diffordsguide,
@@ -96,6 +107,7 @@ Richiesta successiva del committente (02/12/2026), testuale:
 | 5 | La goccia | pin | goccia liquida 3D (shader), le 4 tinte si fondono | "Insieme" | luce che vira al giallo limone |
 | 5b | La bottiglia | pin | la goccia si ritira, sale la bottiglia ufficiale; le nove botaniche ufficiali le orbitano attorno in pseudo-3D (profondità, scala, parallax col puntatore), caustiche | "Il Mediterraneo, in bottiglia." + firma | sipario giallo limone |
 | 6 | Capri | video C | bergamotto e limone | marquee "Bergamotto · Limone" | — |
+| 6c | Cocktail | pin lungo | le 8 ricette su una grande ruota sotto lo schermo: lo scroll la gira, ogni drink sosta al centro, il fondo prende il suo colore, nome gigante in filigrana | nome, gin, ingredienti, metodo, bicchiere, guarnizione | — |
 | 6b | I gin | scroll | card Gin Mare / Gin Mare Capri con foto ufficiali, ingresso in profondità, tilt 3D col puntatore | "Un solo mare, due anime." | — |
 | 7 | Finale | — | goccia che cade nel mare (onde) | logo, "Mare Nostrum.", 42,7% · 70 cl · Vilanova i la Geltrú | CTA + concept-note |
 
@@ -123,6 +135,7 @@ Richiesta successiva del committente (02/12/2026), testuale:
 - URL: https://ginmare-3d-concept.netlify.app
 - Test remoto (`test-sites.mjs --remote`) non eseguito: il proxy di questo ambiente blocca il dominio netlify.app del sito
   (richiesta di aggiunta rifiutata). Il deploy contiene gli stessi file testati in locale.
+- Terza revisione: sezione Cocktail (ruota del bancone) con le 8 ricette ufficiali; tolta la foto del gin tonic dalla gamma.
 - Revisione del 02/12/2026: logo, colori, testi e foto ufficiali; nuove sezioni Bottiglia e I gin; eliminate le
   quattro immagini generate delle botaniche (sostituite dai ritagli ufficiali). Nessun nuovo asset Higgsfield.
 - Test: `scripts/test-sites.mjs --only=ginmare` PASS; sonda Playwright desktop 1440×900 e mobile 390×844 con server
