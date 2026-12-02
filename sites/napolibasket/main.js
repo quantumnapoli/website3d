@@ -13,6 +13,10 @@ import { PLAYERS } from './players.js';
 import { LBA, EURO } from './standings.js';
 import { initSound, whoosh, scan, open as sfxOpen } from './sound.js';
 import { initFlight } from './flight.js';
+import { initFormazione } from './fx-formazione.js';
+import { initTiro } from './fx-tiro.js';
+import { initStemma } from './fx-stemma.js';
+import { initParquet } from './fx-parquet.js';
 import { introLoader } from './loader.js';
 import { veilOut, veilReset } from './transition.js';
 
@@ -1334,3 +1338,9 @@ if (lenis) $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => 
 
 // Dal Golfo al parquet: la ripresa da drone guidata dallo scroll
 initFlight();
+
+// Effetti extra (ognuno nel suo modulo, attivo solo quando la sua sezione è a schermo)
+initFormazione();
+initTiro();
+initStemma();
+initParquet();

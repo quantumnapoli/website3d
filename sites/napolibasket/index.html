@@ -18,6 +18,10 @@
   <link rel="preload" as="image" href="media/hero/spissu.webp">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fx-formazione.css">
+  <link rel="stylesheet" href="fx-tiro.css">
+  <link rel="stylesheet" href="fx-stemma.css">
+  <link rel="stylesheet" href="fx-parquet.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -172,6 +176,9 @@
       <div class="roster__more"><button class="btn btn--ghost" type="button" data-open-squad>Vedi tutta la rosa <i aria-hidden="true">→</i></button></div>
     </section>
 
+    <!-- 4b. FORMAZIONE 3D — la rosa in un'arena olografica da ruotare (fx-formazione.js) -->
+    <section class="fx-form" id="formazione" aria-label="La squadra in formazione, vista 3D"></section>
+
     <!-- 5. LA ROSA IN NUMERI — dati ricavati dalla rosa ufficiale, disposti sul campo -->
     <section class="stats" id="numeri" aria-labelledby="stats-title">
       <div class="stats__copy">
@@ -195,6 +202,9 @@
         <p class="court__label" aria-live="polite" data-court-label></p>
       </div>
     </section>
+
+    <!-- 5b. TIRO DA TRE — il pallone a puntini disegna la parabola fino al canestro (fx-tiro.js) -->
+    <section class="fx-tiro" id="tiro" aria-label="Tiro da tre"></section>
 
     <!-- 6. CLASSIFICA — blocco con il Napoli in rilievo, classifica completa a schermo intero -->
     <section class="table" id="classifica" aria-labelledby="table-title">
@@ -277,6 +287,9 @@
         <div class="home__bar" aria-hidden="true"><i></i></div>
       </div>
     </section>
+
+    <!-- 7b. STEMMA A PARTICELLE — lo stemma si sbriciola e segue il cursore, poi si ricompone (fx-stemma.js) -->
+    <section class="fx-stemma" id="stemma" aria-label="Napoli Basket"></section>
 
     <!-- Chiusura: barra stagione -->
     <section class="season" aria-label="Stagione 2026/27">
