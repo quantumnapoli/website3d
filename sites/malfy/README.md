@@ -15,6 +15,7 @@ zoom sul look, pin numerati e pannello "In this look")
 
 - **Brand**: Malfy Gin
 - **Settore** (`sector`): `spirits`
+- **Pubblicazione**: https://malfy-gin-3d-concept.netlify.app (Netlify `malfy-gin-3d-concept`)
 - **Sito ufficiale**: da verificare (dal container il sito non era raggiungibile)
 - **Ambito attuale**: solo la hero. Il resto del sito (capitoli, video Higgsfield, 3D) non è ancora fatto.
 - **Materiali forniti**: `media/gin-*.webp` (PNG/WebP con trasparenza, 1451×2000; Con Limone 743×1024)

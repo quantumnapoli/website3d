@@ -239,7 +239,10 @@
         "bg": "#0e2b3a",
         "fg": "#f4f1ea",
         "accent": "#22a3b5"
-      }
+      },
+      "netlify": "malfy-gin-3d-concept",
+      "siteId": "b177c360-ae51-4d55-915f-3e85e0ef6071",
+      "url": "https://malfy-gin-3d-concept.netlify.app"
     }
   ]
 }
