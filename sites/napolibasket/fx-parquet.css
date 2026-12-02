@@ -1,1 +1,4 @@
-/* fx-parquet.js */
+/* fx-parquet.js: campo LED sotto il racconto della casa (dietro la scritta fantasma e i pannelli) */
+.parquet { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#casa .home__ghost, #casa .home__track, #casa .home__bar { z-index: 1; }
+#casa .home__pin { touch-action: pan-y; }
