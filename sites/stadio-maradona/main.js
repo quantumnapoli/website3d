@@ -173,9 +173,9 @@ function build(roster) {
   // due giocatori in 3D a mezzo busto davanti alla fila (prova di mesh generate da foto)
   const byslug = Object.fromEntries((roster ? roster.giocatori : []).map((p) => [p.slug, p]));
   const heroes = createHeroes([
-    { src: 'media/3d/kevin-de-bruyne.glb', player: byslug['kevin-de-bruyne'], x: -2.4, z: 6 },
-    { src: 'media/3d/scott-francis-mctominay.glb', player: byslug['scott-francis-mctominay'], x: 2.4, z: 6, bubble: true },
-  ].filter((e) => e.player));
+    { src: 'media/3d/kevin-de-bruyne.glb', player: byslug['kevin-de-bruyne'], x: -2.9, z: 6 },
+    { src: 'media/3d/scott-francis-mctominay.glb', player: byslug['scott-francis-mctominay'], x: 2.9, z: 6, bubble: true },
+  ].filter((e) => e.player), { renderer, lights: hiQ });
   squad.group.add(heroes.group);
   const bubble = document.querySelector('#bubble');
   const bubbleHero = heroes.items.find((it) => it.bubble);
@@ -188,7 +188,7 @@ function build(roster) {
     if (!bubble || !bubbleHero || !bubbleHero.loaded) return;
     proj.copy(bubbleHero.head).project(camera);
     const dist = camera.position.distanceTo(bubbleHero.head);
-    const on = squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
+    const on = !focused && squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
     bubble.classList.toggle('is-on', on);
     if (!on) return;
     const half = bubble.offsetWidth / 2 + 10;
@@ -327,11 +327,13 @@ function build(roster) {
     }
     return best;
   }
+  let lastHero = null;
   function pickPlayer(x, y) {
     if (!squad.group.visible) return null;
     ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
     ray.setFromCamera(ndc, camera);
     const h = ray.intersectObjects([...squad.hits, ...heroes.hits()], false)[0];
+    lastHero = h ? h.object.userData.hero || null : null;
     return h ? h.object.userData.player : null;
   }
   const playerLabel = (p) => `${p.numero} · ${[p.nome, p.cognome].filter(Boolean).join(' ')} · ${ROLE[p.ruolo]}`;
@@ -346,7 +348,11 @@ function build(roster) {
   function onTap(x, y, dbl) {
     if (mode === 'flying') return;
     const pl = pickPlayer(x, y);
-    if (pl) { showTip(playerLabel(pl), x, y, 2600); screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]); return; }
+    if (pl) {
+      screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]);
+      if (lastHero) { tip.classList.remove('is-on'); focusHero(lastHero); return; }
+      showTip(playerLabel(pl), x, y, 2600); return;
+    }
     const h = pickAt(x, y);
     if (!h) return;
     const i = nearestSeat(h.object.userData.block, h.point);
@@ -464,6 +470,7 @@ function build(roster) {
   const seatFov = () => (camera.aspect < 1 ? 50 + 28 / Math.max(camera.aspect, 0.4) * 0.5 : 60);
   function flyToSeat(i) {
     if (i < 0) return;
+    unfocus();
     selectSeat(i);
     const eye = eyeOf(i);
     marker.visible = false;
@@ -475,6 +482,7 @@ function build(roster) {
   }
   function toOverview() {
     if (mode !== 'seat') return;
+    unfocus();
     const st = controls.state;
     // ritorno in quota sopra il settore scelto
     const ang = Math.atan2(camera.position.z, camera.position.x);
@@ -524,9 +532,30 @@ function build(roster) {
     $('#sel-title').textContent = 'A bordo campo';
     $('#sel-hint').textContent = `La rosa schierata a metà campo: ${squad.list.length} giocatori. Tocca una figurina per i dettagli.`;
     $('#stats').hidden = true;
+    // in verticale la camera arretra e sale un po', così i due busti restano nell'inquadratura
+    fieldEye.set(0, camera.aspect < 1 ? 2.6 : 1.7, camera.aspect < 1 ? 19 : 13);
     fly(fieldEye, fieldLook, seatFov(), () => { controls.setSeat(fieldEye, fieldLook, seatFov()); controls.state.yawLimit = Math.PI; mode = 'seat'; });
   }
-  $('#b-field').addEventListener('click', toField);
+  $('#b-field').addEventListener('click', () => { unfocus(); toField(); });
+  // primo piano di un giocatore 3D: la camera vola davanti al busto, che gira lento sul piedistallo
+  let focused = null;
+  function unfocus() { if (focused) { focused.focus = false; focused = null; squad.setDim(1); } }
+  function focusHero(it) {
+    if (mode === 'flying' || !it.loaded) return;
+    unfocus();
+    focused = it; it.focus = true;
+    squad.setDim(0.18);
+    marker.visible = false; labels.visible = false;
+    document.body.classList.add('is-seated');
+    closePanel();
+    const p = it.player;
+    $('#sel-title').textContent = `${p.numero} · ${p.cognome}`;
+    $('#sel-hint').textContent = `${[p.nome, p.cognome].filter(Boolean).join(' ')} · ${ROLE[p.ruolo]}. Trascina per guardarti intorno, "In campo" per tornare indietro.`;
+    $('#stats').hidden = true;
+    const { eye, look } = heroes.focusPose(it);
+    const fov = camera.aspect < 1 ? 50 : 32;
+    fly(eye, look, fov, () => { controls.setSeat(eye, look, fov); controls.state.yawLimit = 0.7; mode = 'seat'; }, 2.0);
+  }
   const squadBtn = $('#b-squad');
   squadBtn.addEventListener('click', () => {
     squad.group.visible = !squad.group.visible;
@@ -536,7 +565,7 @@ function build(roster) {
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, toField, get mode() { return mode; }, model, squad: squad.list,
+    flyToSeat: (i) => flyToSeat(i), toOverview, toField, focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -554,7 +583,7 @@ function build(roster) {
   stage.onFrame((t, dt) => {
     squad.update(t, camera);
     heroes.group.visible = squad.state.appear > 0.45;
-    heroes.update(t, camera);
+    heroes.update(t, camera, dt);
     placeBubble();
     if (mode === 'intro') {
       const sp = Math.sin(cam.phi);

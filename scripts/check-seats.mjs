@@ -84,6 +84,19 @@ for (const vp of VPS) {
   await page.evaluate(() => window.__exp.toField());
   await page.waitForTimeout(4200);
   await page.screenshot({ path: join(out, `${vp.name}-${String(n++).padStart(2, '0')}-in-campo.png`) });
+  // primo piano dei giocatori 3D (se presenti)
+  const heroes = await page.evaluate(() => typeof window.__exp.focusHero === 'function');
+  if (heroes) {
+    await page.waitForFunction(() => window.__exp.heroesReady, null, { timeout: 60000 }).catch(() => {});
+    for (const k of [0, 1]) {
+      await page.evaluate((i) => window.__exp.focusHero(i), k);
+      await page.waitForTimeout(3600);
+      ok(`[${vp.name}] primo piano giocatore ${k + 1}`, (await page.evaluate(() => window.__exp.mode)) === 'seat');
+      await page.screenshot({ path: join(out, `${vp.name}-${String(n++).padStart(2, '0')}-primo-piano-${k + 1}.png`) });
+    }
+    await page.evaluate(() => window.__exp.toField());
+    await page.waitForTimeout(3600);
+  }
   await page.evaluate(() => window.__exp.toOverview());
   await page.waitForTimeout(3500);
   ok(`[${vp.name}] ritorno alla vista d'insieme`, (await page.evaluate(() => window.__exp.mode)) === 'orbit');

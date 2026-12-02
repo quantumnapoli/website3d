@@ -76,6 +76,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
   const x0 = -((list.length - 1) * step) / 2;
   const loads = [];
   const cards = [];
+  const mats = [];
 
   list.forEach((p, i) => {
     const card = new THREE.Group();
@@ -87,6 +88,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
     const bt = new THREE.CanvasTexture(back); bt.colorSpace = THREE.SRGBColorSpace;
     const mf = new THREE.MeshBasicMaterial({ map: ft, transparent: true, side: THREE.FrontSide, toneMapped: false });
     const mb = new THREE.MeshBasicMaterial({ map: bt, transparent: true, side: THREE.BackSide, toneMapped: false });
+    mats.push(mf, mb);
     const m1 = new THREE.Mesh(plane, mf), m2 = new THREE.Mesh(plane, mb);
     m1.userData.player = p; m2.userData.player = p;
     const stand = new THREE.Mesh(standGeo, standMat);
@@ -122,7 +124,10 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
       }
     });
   }
-  return { group, hits, update, state, list, ready: Promise.all(loads) };
+  // attenua le figurine (es. quando un giocatore 3D è in primo piano)
+  const dim = { k: 1 };
+  function setDim(to) { if (window.gsap) window.gsap.to(dim, { k: to, duration: 0.8, onUpdate: () => mats.forEach((m) => { m.opacity = dim.k; }) }); else mats.forEach((m) => { m.opacity = to; }); }
+  return { group, hits, update, state, list, setDim, ready: Promise.all(loads) };
 }
 
 export { ROLE };
