@@ -8,6 +8,8 @@ import { makeCurve, buildSeatModel, standGeometry, ribbon, seatGeometry, tierPro
 import { createControls } from './controls.js';
 import { createSquad, ROLE } from './players.js';
 import { createHeroes } from './heroes.js';
+import { createFans } from './fans.js';
+import { createBenches } from './benches.js';
 
 const S = STADIUM;
 const $ = (s) => document.querySelector(s);
@@ -153,6 +155,16 @@ function build(roster) {
   const seats = seatMesh(model, hiQ);
   bowl.add(seats.mesh);
 
+  /* ---------- tifosi: posti occupati, la scritta NAPOLI resta libera ---------- */
+  const fans = createFans(model, { occupancy: hiQ ? 0.78 : 0.32, simple: !hiQ, skip: letteringMask(model) });
+  bowl.add(fans.mesh);
+
+  /* ---------- panchine davanti alla tribuna ---------- */
+  const tpBlock = model.blocks.find((b) => b.sector.id === 'tp');
+  const tribunaSide = Math.sign(model.pos[tpBlock.firstSeat * 3 + 2]) || 1;
+  const benches = createBenches({ side: tribunaSide, pitchHalfW: S.pitch.width / 2, trackIn: S.track.radius });
+  scene.add(benches);
+
   /* ---------- maxischermi e "dirigibile" ---------- */
   const screens = screensAndGantry(curve, model);
   add1990.add(screens);
@@ -175,7 +187,7 @@ function build(roster) {
   const heroes = createHeroes([
     { src: 'media/3d/kevin-de-bruyne.glb', player: byslug['kevin-de-bruyne'], x: -2.9, z: 6 },
     { src: 'media/3d/scott-francis-mctominay.glb', player: byslug['scott-francis-mctominay'], x: 2.9, z: 6, bubble: true },
-  ].filter((e) => e.player), { renderer, lights: hiQ });
+  ].filter((e) => e.player), { renderer, lights: hiQ, onReady: () => preBump() });
   squad.group.add(heroes.group);
   const bubble = document.querySelector('#bubble');
   const bubbleHero = heroes.items.find((it) => it.bubble);
@@ -250,6 +262,10 @@ function build(roster) {
 
   /* =========================================================== intro allo scroll */
   const cam = { theta: 0.95, phi: 1.02, radius: 470, ty: 18, shift: isMobile ? 0 : 0.2 };
+  // arrivo dopo il loading: la camera scende a spirale dall'alto fino all'inquadratura iniziale
+  const arrive = { k: reducedMotion ? 0 : 1 };
+  startArrival = () => gsap.to(arrive, { k: 0, duration: reducedMotion ? 0.01 : 3.6, ease: 'power3.out' });
+  if (preState.closing || !pre) startArrival(); // il loading si è già chiuso (timeout): parte subito
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
   // 0 → 1: hero aereo · 1959 (via copertura e seggiolini) · 1990 (tornano terzo anello e tetto) · 2019 (seggiolini azzurri) · esploratore
   intro
@@ -415,6 +431,7 @@ function build(roster) {
   }
   function selectSeat(i, { syncForm = false } = {}) {
     selected = i;
+    fans.freeSeats([i]);
     const { block, row, seat } = seatInfo(i);
     if (syncForm) {
       fSector.value = block.sector.id; fillTier(block.tierId); fillRows(row); fillSeats(seat);
@@ -510,6 +527,11 @@ function build(roster) {
       if (mode === 'seat') gsap.to(controls.state.eye, { y: eyeOf(selected).y, duration: 0.6, ease: 'power2.inOut' });
     }
   });
+  const fansBtn = $('#b-fans');
+  fansBtn.addEventListener('click', () => {
+    fans.mesh.visible = !fans.mesh.visible;
+    fansBtn.setAttribute('aria-pressed', String(fans.mesh.visible));
+  });
   const timeBtn = $('#b-time');
   const timeModes = [['Sera', { night: 1, day: 0 }], ['Giorno', { night: 1, day: 1 }]];
   let timeIdx = 0;
@@ -585,9 +607,12 @@ function build(roster) {
     heroes.group.visible = squad.state.appear > 0.45;
     heroes.update(t, camera, dt);
     placeBubble();
+    fans.uniforms.uAppear.value = seats.reveal.value;
+    fans.update(t, camera, mode === 'seat' && !focused && selected >= 0 && camera.position.y > 3 ? 9 : 0);
     if (mode === 'intro') {
-      const sp = Math.sin(cam.phi);
-      camera.position.set(cam.radius * sp * Math.cos(cam.theta), cam.radius * Math.cos(cam.phi) + cam.ty, cam.radius * sp * Math.sin(cam.theta));
+      const ph = cam.phi - arrive.k * 0.75, th = cam.theta - arrive.k * 1.6, rad = cam.radius + arrive.k * 520;
+      const sp = Math.sin(ph);
+      camera.position.set(rad * sp * Math.cos(th), rad * Math.cos(ph) + cam.ty, rad * sp * Math.sin(th));
       camera.lookAt(0, cam.ty, 0);
       setShift(cam.shift);
     } else if (mode !== 'flying') controls.update(Math.min(dt, 0.05));
@@ -937,7 +962,7 @@ function screensAndGantry(curve, model) {
   const g = scr.getContext('2d');
   const tex = new THREE.CanvasTexture(scr); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   function paint(title = 'Napoli', sub = 'Stadio Diego Armando Maradona') {
-    const gr = g.createLinearGradient(0, 0, 0, 448); gr.addColorStop(0, '#0b2a4a'); gr.addColorStop(1, '#061527');
+    const gr = g.createLinearGradient(0, 0, 0, 448); gr.addColorStop(0, '#1569a8'); gr.addColorStop(1, '#0a3563');
     g.fillStyle = gr; g.fillRect(0, 0, 1024, 448);
     g.fillStyle = '#37b6ea'; g.fillRect(0, 0, 1024, 18); g.fillRect(0, 430, 1024, 18);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
@@ -945,27 +970,31 @@ function screensAndGantry(curve, model) {
     do { g.font = `900 ${size}px Archivo, sans-serif`; size -= 4; } while (g.measureText(t).width > 940 && size > 40);
     g.fillText(t, 512, 185);
     g.fillStyle = '#ffd23f'; g.font = '700 60px Archivo, sans-serif'; g.fillText(sub.toUpperCase(), 512, 330, 940);
-    // griglia di led
-    g.fillStyle = 'rgba(0,0,0,.22)';
-    for (let x = 0; x < 1024; x += 4) g.fillRect(x, 0, 1, 448);
-    for (let y = 0; y < 448; y += 4) g.fillRect(0, y, 1024, 1);
     tex.needsUpdate = true;
   }
   paint();
-  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+  const face = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const frame = new THREE.MeshStandardMaterial({ color: '#15191e', roughness: 0.6, metalness: 0.3 });
   const corners = [];
   for (const b of model.blocks) if (b.tierId === 'sup' && (b.sector.id === 'ca' || b.sector.id === 'cb')) corners.push(b.sector.id === 'ca' ? b.u1 : b.u0);
   const T3 = S.tiers.terzo;
   for (const u of corners) {
-    const w = 18, h = w * 448 / 1024;
-    const p = curve.at(u % 1, T3.d0 - 2.5, new THREE.Vector3(), T3.base - h / 2 - 0.3);
+    // appeso al fronte del terzo anello, sopra l'ultima fila dell'anello superiore: niente spalti che lo tagliano
+    const w = 17, h = w * 448 / 1024;
+    const p = curve.at(u % 1, T3.d0 - 2.2, new THREE.Vector3(), T3.base + h / 2 + 0.9);
     const s = new THREE.Group();
-    const box = new THREE.Mesh(new THREE.BoxGeometry(w + 0.7, h + 0.7, 0.8), frame);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), face); f.position.z = -0.42; f.rotation.y = Math.PI;
-    s.add(box, f);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, h + 0.8, 0.7), frame);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(w, h), face); f.position.z = -0.46; f.rotation.y = Math.PI; // 10 cm davanti alla cornice: niente sfarfallio da lontano
+    // staffe che lo agganciano alla struttura e mensola sotto
+    const strut = new THREE.BoxGeometry(0.25, 0.25, 1.6);
+    for (const sx of [-w / 3, 0, w / 3]) for (const sy of [-h / 3, h / 3]) {
+      const st = new THREE.Mesh(strut, frame); st.position.set(sx, sy, 1.0); s.add(st);
+    }
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(w + 1.4, 0.35, 2.2), frame); shelf.position.set(0, -h / 2 - 0.55, 0.6);
+    s.add(box, f, shelf);
     s.position.copy(p);
-    s.lookAt(0, p.y - 6, 0);
+    // rivolto al centro del campo, leggermente inclinato in basso
+    s.lookAt(0, p.y - 10, 0);
     s.rotateY(Math.PI);
     grp.add(s);
   }
@@ -1012,14 +1041,50 @@ function sectorLabels(curve, model) {
 
 /* =========================================================== avvio */
 
+// loading "Casa Azzurra": font, rosa, costruzione della scena e i due busti 3D. L'anello dello stadio si
+// disegna con il progresso; alla fine si allarga e si apre sulla scena mentre la camera arriva dall'alto.
+const pre = document.getElementById('pre');
+const preState = { done: 0, total: 5, shown: 0, t0: performance.now(), closing: false };
+let startArrival = null;
+function preBump() { preState.done = Math.min(preState.total, preState.done + 1); }
+if (pre) {
+  const fill = document.getElementById('pre-fill'), pct = document.getElementById('pre-pct'), name = document.getElementById('pre-name');
+  name.innerHTML = [...name.textContent].map((c) => (c === ' ' ? ' ' : `<span class="ch">${c}</span>`)).join('');
+  gsap.from(name.querySelectorAll('.ch'), { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.04, ease: 'power3.out', delay: 0.1 });
+  const tick = () => {
+    const target = preState.done / preState.total * 100;
+    preState.shown += (target - preState.shown) * 0.08;
+    fill.style.strokeDashoffset = String(100 - preState.shown);
+    pct.textContent = String(Math.round(preState.shown));
+    const elapsed = performance.now() - preState.t0;
+    if (!preState.closing && ((preState.done >= preState.total && preState.shown > 99.2 && elapsed > 1800) || elapsed > 12000)) closePre();
+  };
+  gsap.ticker.add(tick);
+  function closePre() {
+    preState.closing = true;
+    gsap.ticker.remove(tick);
+    fill.style.strokeDashoffset = '0'; pct.textContent = '100';
+    if (startArrival) startArrival();
+    gsap.timeline({ onComplete: () => pre.remove() })
+      .to(name.querySelectorAll('.ch'), { yPercent: -110, opacity: 0, duration: 0.5, stagger: 0.025, ease: 'power2.in' }, 0)
+      .to('.pre__pct', { opacity: 0, duration: 0.3 }, 0)
+      .to('.pre__ring', { scale: 7, opacity: 0, duration: 1.5, ease: 'power3.in', transformOrigin: '50% 50%' }, 0.15)
+      .to(pre, { opacity: 0, duration: 1.0, ease: 'power2.inOut' }, 0.75);
+  }
+}
+
 if (webglAvailable()) {
   // le etichette usano il font del sito: si costruisce dopo il caricamento dei font
   const roster = fetch('rosa.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (document.fonts) document.fonts.ready.then(preBump);
+  else preBump();
+  roster.then(preBump);
   const ready = Promise.all([document.fonts ? document.fonts.ready : null, roster])
-    .then(([, ro]) => new Promise((r) => requestAnimationFrame(() => { build(ro); r(); })));
+    .then(([, ro]) => new Promise((r) => requestAnimationFrame(() => { build(ro); preBump(); r(); })));
   boot([ready]);
 } else {
   noWebGLFallback();
+  if (pre) pre.remove();
   boot([]);
 }
 // lo scroll dentro l'esploratore è gestito dai controlli, non da Lenis

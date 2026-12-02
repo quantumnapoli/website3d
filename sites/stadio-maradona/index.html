@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Stadio Maradona 3D — Vista dal posto</title>
-  <meta name="description" content="Ricostruzione 3D dello Stadio Diego Armando Maradona di Napoli: scegli settore, fila e posto e guarda il campo da lì.">
+  <title>Casa Azzurra — Il Napoli in 3D</title>
+  <meta name="description" content="Casa Azzurra: il Napoli in 3D. Lo Stadio Diego Armando Maradona ricostruito, la rosa in campo e la vista da ogni posto.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#070b14">
-  <meta property="og:title" content="Stadio Maradona 3D — Vista dal posto">
+  <meta property="og:title" content="Casa Azzurra — Il Napoli in 3D">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><ellipse cx='32' cy='32' rx='28' ry='20' fill='none' stroke='%2337b6ea' stroke-width='6'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,11 +22,23 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>Fuorigrotta · Napoli</span><div class="loader__bar"><i></i></div></div></div>
+  <div class="pre" id="pre" role="status" aria-live="polite">
+    <div class="pre__stage">
+      <svg class="pre__ring" viewBox="0 0 400 260" aria-hidden="true">
+        <path class="pre__track" d="M200.0 18.0 L211.0 18.1 L219.6 18.2 L227.4 18.5 L234.8 18.9 L241.8 19.4 L248.6 20.0 L255.2 20.8 L261.5 21.6 L267.6 22.6 L273.6 23.7 L279.4 24.8 L285.1 26.1 L290.5 27.5 L295.9 29.0 L301.0 30.7 L306.0 32.4 L310.9 34.2 L315.6 36.1 L320.2 38.2 L324.5 40.3 L328.8 42.5 L332.9 44.9 L336.8 47.3 L340.6 49.9 L344.2 52.5 L347.6 55.2 L350.9 58.1 L354.0 61.0 L356.9 64.0 L359.7 67.1 L362.3 70.4 L364.7 73.7 L366.9 77.1 L369.0 80.6 L370.9 84.2 L372.6 87.9 L374.2 91.7 L375.5 95.7 L376.7 99.7 L377.7 104.0 L378.5 108.3 L379.2 112.9 L379.6 117.8 L379.9 123.2 L380.0 130.0 L379.9 136.8 L379.6 142.2 L379.2 147.1 L378.5 151.7 L377.7 156.0 L376.7 160.3 L375.5 164.3 L374.2 168.3 L372.6 172.1 L370.9 175.8 L369.0 179.4 L366.9 182.9 L364.7 186.3 L362.3 189.6 L359.7 192.9 L356.9 196.0 L354.0 199.0 L350.9 201.9 L347.6 204.8 L344.2 207.5 L340.6 210.1 L336.8 212.7 L332.9 215.1 L328.8 217.5 L324.5 219.7 L320.2 221.8 L315.6 223.9 L310.9 225.8 L306.0 227.6 L301.0 229.3 L295.9 231.0 L290.5 232.5 L285.1 233.9 L279.4 235.2 L273.6 236.3 L267.6 237.4 L261.5 238.4 L255.2 239.2 L248.6 240.0 L241.8 240.6 L234.8 241.1 L227.4 241.5 L219.6 241.8 L211.0 241.9 L200.0 242.0 L189.0 241.9 L180.4 241.8 L172.6 241.5 L165.2 241.1 L158.2 240.6 L151.4 240.0 L144.8 239.2 L138.5 238.4 L132.4 237.4 L126.4 236.3 L120.6 235.2 L114.9 233.9 L109.5 232.5 L104.1 231.0 L99.0 229.3 L94.0 227.6 L89.1 225.8 L84.4 223.9 L79.8 221.8 L75.5 219.7 L71.2 217.5 L67.1 215.1 L63.2 212.7 L59.4 210.1 L55.8 207.5 L52.4 204.8 L49.1 201.9 L46.0 199.0 L43.1 196.0 L40.3 192.9 L37.7 189.6 L35.3 186.3 L33.1 182.9 L31.0 179.4 L29.1 175.8 L27.4 172.1 L25.8 168.3 L24.5 164.3 L23.3 160.3 L22.3 156.0 L21.5 151.7 L20.8 147.1 L20.4 142.2 L20.1 136.8 L20.0 130.0 L20.1 123.2 L20.4 117.8 L20.8 112.9 L21.5 108.3 L22.3 104.0 L23.3 99.7 L24.5 95.7 L25.8 91.7 L27.4 87.9 L29.1 84.2 L31.0 80.6 L33.1 77.1 L35.3 73.7 L37.7 70.4 L40.3 67.1 L43.1 64.0 L46.0 61.0 L49.1 58.1 L52.4 55.2 L55.8 52.5 L59.4 49.9 L63.2 47.3 L67.1 44.9 L71.2 42.5 L75.5 40.3 L79.8 38.2 L84.4 36.1 L89.1 34.2 L94.0 32.4 L99.0 30.7 L104.1 29.0 L109.5 27.5 L114.9 26.1 L120.6 24.8 L126.4 23.7 L132.4 22.6 L138.5 21.6 L144.8 20.8 L151.4 20.0 L158.2 19.4 L165.2 18.9 L172.6 18.5 L180.4 18.2 L189.0 18.1 L200.0 18.0Z"/>
+        <path class="pre__fill" id="pre-fill" d="M200.0 18.0 L211.0 18.1 L219.6 18.2 L227.4 18.5 L234.8 18.9 L241.8 19.4 L248.6 20.0 L255.2 20.8 L261.5 21.6 L267.6 22.6 L273.6 23.7 L279.4 24.8 L285.1 26.1 L290.5 27.5 L295.9 29.0 L301.0 30.7 L306.0 32.4 L310.9 34.2 L315.6 36.1 L320.2 38.2 L324.5 40.3 L328.8 42.5 L332.9 44.9 L336.8 47.3 L340.6 49.9 L344.2 52.5 L347.6 55.2 L350.9 58.1 L354.0 61.0 L356.9 64.0 L359.7 67.1 L362.3 70.4 L364.7 73.7 L366.9 77.1 L369.0 80.6 L370.9 84.2 L372.6 87.9 L374.2 91.7 L375.5 95.7 L376.7 99.7 L377.7 104.0 L378.5 108.3 L379.2 112.9 L379.6 117.8 L379.9 123.2 L380.0 130.0 L379.9 136.8 L379.6 142.2 L379.2 147.1 L378.5 151.7 L377.7 156.0 L376.7 160.3 L375.5 164.3 L374.2 168.3 L372.6 172.1 L370.9 175.8 L369.0 179.4 L366.9 182.9 L364.7 186.3 L362.3 189.6 L359.7 192.9 L356.9 196.0 L354.0 199.0 L350.9 201.9 L347.6 204.8 L344.2 207.5 L340.6 210.1 L336.8 212.7 L332.9 215.1 L328.8 217.5 L324.5 219.7 L320.2 221.8 L315.6 223.9 L310.9 225.8 L306.0 227.6 L301.0 229.3 L295.9 231.0 L290.5 232.5 L285.1 233.9 L279.4 235.2 L273.6 236.3 L267.6 237.4 L261.5 238.4 L255.2 239.2 L248.6 240.0 L241.8 240.6 L234.8 241.1 L227.4 241.5 L219.6 241.8 L211.0 241.9 L200.0 242.0 L189.0 241.9 L180.4 241.8 L172.6 241.5 L165.2 241.1 L158.2 240.6 L151.4 240.0 L144.8 239.2 L138.5 238.4 L132.4 237.4 L126.4 236.3 L120.6 235.2 L114.9 233.9 L109.5 232.5 L104.1 231.0 L99.0 229.3 L94.0 227.6 L89.1 225.8 L84.4 223.9 L79.8 221.8 L75.5 219.7 L71.2 217.5 L67.1 215.1 L63.2 212.7 L59.4 210.1 L55.8 207.5 L52.4 204.8 L49.1 201.9 L46.0 199.0 L43.1 196.0 L40.3 192.9 L37.7 189.6 L35.3 186.3 L33.1 182.9 L31.0 179.4 L29.1 175.8 L27.4 172.1 L25.8 168.3 L24.5 164.3 L23.3 160.3 L22.3 156.0 L21.5 151.7 L20.8 147.1 L20.4 142.2 L20.1 136.8 L20.0 130.0 L20.1 123.2 L20.4 117.8 L20.8 112.9 L21.5 108.3 L22.3 104.0 L23.3 99.7 L24.5 95.7 L25.8 91.7 L27.4 87.9 L29.1 84.2 L31.0 80.6 L33.1 77.1 L35.3 73.7 L37.7 70.4 L40.3 67.1 L43.1 64.0 L46.0 61.0 L49.1 58.1 L52.4 55.2 L55.8 52.5 L59.4 49.9 L63.2 47.3 L67.1 44.9 L71.2 42.5 L75.5 40.3 L79.8 38.2 L84.4 36.1 L89.1 34.2 L94.0 32.4 L99.0 30.7 L104.1 29.0 L109.5 27.5 L114.9 26.1 L120.6 24.8 L126.4 23.7 L132.4 22.6 L138.5 21.6 L144.8 20.8 L151.4 20.0 L158.2 19.4 L165.2 18.9 L172.6 18.5 L180.4 18.2 L189.0 18.1 L200.0 18.0Z" pathLength="100"/>
+      </svg>
+      <div class="pre__brand">
+        <p class="pre__kicker">Il Napoli in 3D</p>
+        <p class="pre__name" id="pre-name">Casa Azzurra</p>
+      </div>
+    </div>
+    <p class="pre__pct"><span id="pre-pct">0</span>%</p>
+  </div>
   <canvas id="gl" aria-label="Modello 3D dello stadio"></canvas>
 
   <header class="nav">
-    <a class="nav__logo" href="#top">Maradona <b>3D</b></a>
+    <a class="nav__logo" href="#top">Casa <b>Azzurra</b></a>
     <nav class="nav__links"><a href="#storia">Lo stadio</a><a href="#posti" class="nav__cta">Vista dal posto</a></nav>
   </header>
 
@@ -34,8 +46,8 @@
     <!-- INTRO: lo scroll è la gru che porta la camera dentro la conca -->
     <section class="intro" id="storia">
       <div class="beat beat--hero">
-        <h1 class="hero__title" data-split="words">Stadio Diego Armando Maradona</h1>
-        <p class="hero__sub" data-reveal>Fuorigrotta, Napoli. Una ricostruzione 3D per vedere il campo da qualsiasi posto prima di sceglierlo.</p>
+        <h1 class="hero__title" data-split="words">Casa Azzurra</h1>
+        <p class="hero__sub" data-reveal>Il Napoli in 3D. Lo Stadio Diego Armando Maradona ricostruito posto per posto, la rosa in mezzo al campo, la vista da qualsiasi seggiolino.</p>
         <p class="scroll-hint" aria-hidden="true">Scorri</p>
       </div>
       <div class="beat beat--fact" data-beat>
@@ -86,6 +98,7 @@
         <button type="button" class="chip" id="b-overview" data-hover>Vista d'insieme</button>
         <button type="button" class="chip" id="b-field" data-hover>In campo</button>
         <button type="button" class="chip" id="b-squad" data-hover aria-pressed="true">Rosa</button>
+        <button type="button" class="chip" id="b-fans" data-hover aria-pressed="true">Tifosi</button>
         <button type="button" class="chip" id="b-stand" data-hover aria-pressed="false">In piedi</button>
         <button type="button" class="chip" id="b-time" data-hover aria-pressed="true">Sera</button>
       </div>

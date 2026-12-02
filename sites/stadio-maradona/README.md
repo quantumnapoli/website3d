@@ -143,6 +143,24 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 - [x] Screenshot desktop e mobile controllati (`scripts/shots-local.mjs`, `scripts/check-seats.mjs`: tutti i controlli superati)
 - [ ] 60 FPS su GPU reale: da misurare su dispositivo (in CI il rendering è software, SwiftShader)
 
+## Casa Azzurra: nome, caricamento, tifosi, panchine (dicembre 2026)
+
+- **Nome del progetto**: "Casa Azzurra — Il Napoli in 3D". È il nome inventato per il progetto del Napoli richiesto dal
+  committente; lo stadio resta il luogo (il suo nome reale compare solo come dato, es. sui maxischermi).
+- **Caricamento**: anello a forma di catino (superellisse) che si disegna con l'avanzamento reale (font, rosa, costruzione
+  dello stadio, due busti 3D), poi il nome esplode lettera per lettera, l'anello si apre e la camera arriva dall'alto
+  sul catino (3,6 s; saltata con `prefers-reduced-motion`). Timeout di sicurezza 12 s.
+- **Tifosi** (`fans.js`): una figura stilizzata per posto occupato, in un solo InstancedMesh; occupazione 78% su desktop,
+  32% su mobile (figura semplificata), la scritta NAPOLI resta libera. In curva si sta in piedi e si salta [S];
+  ola che gira attorno allo stadio ogni 16 s; nella vista dal posto i vicini entro ~9 m spariscono per non coprire il campo,
+  e il posto scelto resta vuoto. Interruttore "Tifosi" tra i chip. Colori delle maglie [S].
+- **Panchine** (`benches.js`): due panchine coperte (guscio trasparente, 16 seggiolini avvolgenti), aree tecniche
+  tratteggiate e tavolo del quarto uomo, lato tribuna. Misure e numero di posti [S]: una foto delle panchine reali
+  le renderebbe fedeli.
+- **Maxischermi**: appesi sopra il terzo anello con staffe, fronte staccato dal telaio (niente z-fighting), senza griglia LED.
+- **Intorno allo stadio**: non costruito. Servono dati reali (OpenStreetMap) e gli host sono bloccati dalla rete della
+  sessione; non si inventano edifici né strade.
+
 ## Stato e note
 
 - Stato: pubblicato su Netlify il 02/12/2026 (deploy `ready`), URL https://stadio-maradona-3d-concept.netlify.app. `"lab": false` in `sites.json`: non è nel portfolio.

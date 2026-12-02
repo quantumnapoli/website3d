@@ -156,7 +156,7 @@ export function createHeroes(entries, { renderer, lights = true, logoSrc = 'medi
       bust.add(m);
       item.loaded = true;
       onReady && onReady(item);
-    }, undefined, () => { holder.visible = false; });
+    }, undefined, () => { holder.visible = false; item.failed = true; onReady && onReady(item); });
   }
 
   const tmp = new THREE.Vector3();
