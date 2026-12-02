@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-12-02T08:05:55.000Z",
         "reason": "Falso positivo: .match__vs vale .36em di un titolo da 60-180px, quindi almeno 21px"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "sites/napolibasket/index.html"
+        ],
+        "createdAt": "2026-12-02T08:10:34.022Z",
+        "reason": "Falso positivo: il pulsante ghost ha testo #f4f8ff su fondo rgba(4,11,28,.55) sopra una foto notturna scura; il rilevatore non vede lo sfondo composto"
       }
     ]
   }
