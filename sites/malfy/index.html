@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23f2cf3c'/><circle cx='32' cy='32' r='18' fill='none' stroke='%230d2238' stroke-width='3'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500;1,6..96,700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,400;0,600;0,700;1,600;1,700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -64,46 +64,48 @@
     <section class="hero" id="hero">
       <h1 class="sr-only">Malfy Gin</h1>
       <div class="hero__copy">
-        <p class="kicker hero__kicker">Gin italiano · dal 2016</p>
+        <p class="kicker hero__kicker">G.Q.D.I. · Gin di qualità dall'Italia</p>
         <p class="hero__lede">Ginepro italiano, limoni della Costiera Amalfitana e di Sicilia. Distillato a Moncalieri.</p>
       </div>
       <div class="hero__scroll" aria-hidden="true"><span>Scorri</span><i></i></div>
-      <svg class="fallback-art" viewBox="0 0 200 420" aria-hidden="true">
-        <path d="M80 20h40v30q0 20 10 40q40 30 40 80v220q0 20-20 20H50q-20 0-20-20V170q0-50 40-80q10-20 10-40z" fill="rgba(255,255,255,.18)" stroke="#f5eedd" stroke-width="3"/>
-        <rect x="38" y="200" width="124" height="120" fill="#f5eedd"/>
-        <text x="100" y="268" text-anchor="middle" font-family="Bodoni Moda, serif" font-size="30" fill="#0d2238">MALFY</text>
-      </svg>
+      <img class="fallback-art" src="media/official/originale.webp" alt="Bottiglia di Malfy Gin Originale con un bicchiere di gin tonic" width="1088" height="1500" decoding="async">
     </section>
 
-    <!-- 2. LA GAMMA: sezione pinnata, la bottiglia cambia etichetta e il colore pieno avanza dal vetro -->
+    <!-- 2. LA GAMMA: sezione pinnata, la foto ufficiale si trasforma da una referenza all'altra,
+         il colore pieno avanza dal vetro e le particelle cambiano forma -->
     <section class="gamma" id="gamma">
       <div class="gamma__pin">
-        <article class="g-step g-step--orig" aria-labelledby="g1">
-          <p class="g-num">01 / Originale</p>
+        <article class="g-step g-step--light" aria-labelledby="g1">
+          <p class="g-num">01 / 05</p>
           <h2 id="g1" class="g-title"><span class="line">Malfy</span> <span class="line"><em>Originale</em></span></h2>
           <p class="g-text">Ginepro italiano e cinque botaniche, spirito di grano tenero invernale italiano e acqua del Monviso.</p>
-          <p class="g-abv">41% vol</p>
+          <p class="g-abv">70 cl · 41% vol</p>
         </article>
-        <article class="g-step g-step--lim" aria-labelledby="g2">
-          <p class="g-num">02 / Con Limone</p>
+        <article class="g-step g-step--dark" aria-labelledby="g2">
+          <p class="g-num">02 / 05</p>
           <h2 id="g2" class="g-title"><span class="line">Con</span> <span class="line"><em>Limone</em></span></h2>
-          <p class="g-text">Scorze di limoni della Costiera Amalfitana e di Sicilia, in infusione in alcol di grano italiano, poi pressate in un torchio tradizionale.</p>
-          <p class="g-abv">41% vol</p>
+          <p class="g-text">Scorze di limoni della Costiera Amalfitana e di Sicilia, in infusione in alcol di grano italiano e pressate in un torchio tradizionale. Con ginepro, coriandolo, cassia, liquirizia, pompelmo e arancia.</p>
+          <p class="g-abv">70 cl · 41% vol</p>
         </article>
-        <article class="g-step g-step--bot" aria-labelledby="g3">
-          <p class="g-num">03 / Le botaniche del Con Limone</p>
-          <h2 id="g3" class="sr-only">Le botaniche</h2>
-          <ul class="bot-list">
-            <li data-word="Ginepro">Ginepro</li>
-            <li data-word="Coriandolo">Coriandolo</li>
-            <li data-word="Cassia">Cassia</li>
-            <li data-word="Liquirizia">Liquirizia</li>
-            <li data-word="Pompelmo">Pompelmo</li>
-            <li data-word="Arancia">Arancia</li>
-          </ul>
-          <p class="g-text g-text--small">Scorza di pompelmo e scorza d'arancia, accanto al ginepro italiano.</p>
+        <article class="g-step g-step--dark" aria-labelledby="g3">
+          <p class="g-num">03 / 05</p>
+          <h2 id="g3" class="g-title"><span class="line">Gin</span> <span class="line"><em>Rosa</em></span></h2>
+          <p class="g-text">Pink grapefruit: il pompelmo rosa, scritto in etichetta.</p>
+          <p class="g-abv">70 cl · 41% vol</p>
         </article>
-        <div class="gamma__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <article class="g-step g-step--dark" aria-labelledby="g4">
+          <p class="g-num">04 / 05</p>
+          <h2 id="g4" class="g-title"><span class="line">Con</span> <span class="line"><em>Arancia</em></span></h2>
+          <p class="g-text">Blood orange: l'arancia rossa, scritta in etichetta.</p>
+          <p class="g-abv">70 cl · 41% vol</p>
+        </article>
+        <article class="g-step g-step--light" aria-labelledby="g5">
+          <p class="g-num">05 / 05 · Edizione limitata</p>
+          <h2 id="g5" class="g-title"><span class="line">Malfy</span> <span class="line"><em>× Missoni</em></span></h2>
+          <p class="g-text">Malfy Originale con l'etichetta disegnata da Missoni, in edizione limitata.</p>
+          <p class="g-abv">Limited edition design</p>
+        </article>
+        <div class="gamma__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
     </section>
 
@@ -170,7 +172,20 @@
       <div class="marquee marquee--b" aria-hidden="true"><div class="marquee__row">Originale · Con Limone · Gin italiano · Originale · Con Limone · Gin italiano ·&nbsp;</div></div>
     </section>
 
-    <!-- 6. FINALE -->
+    <!-- 6. IL FILM ufficiale (YouTube, caricato solo al clic) -->
+    <section class="film" id="film">
+      <div class="film__head">
+        <h2 class="film__title" data-split="words">Il film di Malfy</h2>
+      </div>
+      <div class="film__frame">
+        <button class="film__play" type="button" aria-label="Guarda il film ufficiale di Malfy (YouTube)">
+          <img src="media/film-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+          <span class="film__btn"><b aria-hidden="true">▶</b> Guarda il film</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. FINALE -->
     <section class="finale" id="finale">
       <div class="finale__copy">
         <h2 class="finale__title" data-split="chars">Salute.</h2>

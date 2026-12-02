@@ -1,5 +1,5 @@
 // Malfy Gin — "La costa in una bottiglia"
-// Regia: una sola scena WebGL (mare e cielo in shader, bottiglia di vetro, wordmark che emerge dall'acqua,
+// Regia: una sola scena WebGL (mare e cielo in shader, le foto ufficiali delle bottiglie, wordmark che emerge dall'acqua,
 // particelle che cambiano forma) guidata da keyframe legati allo scroll; sopra, capitoli HTML animati con GSAP.
 import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
@@ -26,64 +26,41 @@ const C = {
 /* 1. Sezioni pinnate (in ordine di pagina)                            */
 /* ------------------------------------------------------------------ */
 
-// --- 2. GAMMA: tre passi nella stessa inquadratura pinnata
+// --- 2. GAMMA: cinque referenze ufficiali nella stessa inquadratura pinnata
 const steps = $$('.g-step');
 steps.forEach((s) => $$('.g-title .line', s).forEach((l) => { l.innerHTML = `<span>${l.innerHTML}</span>`; }));
 const dots = $$('.gamma__dots i');
-const botItems = $$('.bot-list li');
-let botActive = -1;
 const nav = $('.nav');
-
-function scramble(el) {
-  const word = el.dataset.word;
-  if (reducedMotion) { el.textContent = word; return; }
-  const chars = 'ABCDEFGHILMNOPQRSTUVZ';
-  let frame = 0;
-  const total = 14;
-  const tick = () => {
-    frame++;
-    const keep = Math.floor((frame / total) * word.length);
-    el.textContent = word.slice(0, keep) + [...word.slice(keep)].map((ch) => (ch === ' ' ? ' ' : chars[(Math.random() * chars.length) | 0].toLowerCase())).join('');
-    if (frame < total) requestAnimationFrame(tick); else el.textContent = word;
-  };
-  tick();
-}
-
+// passo attivo → testi chiari (fondo scuro) o scuri (fondo chiaro)
+const STEP_DARK_BG = [true, false, false, false, true];
+const N_STEPS = steps.length;
+const STEP_U = 2; // unità di timeline per passo
 const gammaTl = gsap.timeline({
   defaults: { ease: 'power3.out' },
   scrollTrigger: {
-    trigger: '.gamma', start: 'top top', end: '+=500%', pin: '.gamma__pin', scrub: true,
+    trigger: '.gamma', start: 'top top', end: '+=800%', pin: '.gamma__pin', scrub: true,
     onUpdate(self) {
-      const p = self.progress;
-      const idx = p < 0.37 ? 0 : p < 0.68 ? 1 : 2;
+      const idx = clamp(Math.floor((self.progress * N_STEPS * STEP_U + 0.4) / STEP_U), 0, N_STEPS - 1);
       dots.forEach((d, i) => d.classList.toggle('is-on', i === idx));
-      $('.gamma__dots').classList.toggle('is-dark', idx > 0);
-      // botaniche: una per volta, con le lettere che si mescolano prima di comporsi
-      const b = p < 0.77 ? -1 : clamp(Math.floor(((p - 0.77) / 0.2) * botItems.length), 0, botItems.length - 1);
-      if (b !== botActive) {
-        botActive = b;
-        botItems.forEach((li, i) => li.classList.toggle('is-on', i === b));
-        if (b >= 0) scramble(botItems[b]);
-      }
+      $('.gamma__dots').classList.toggle('is-dark', !STEP_DARK_BG[idx]);
     },
   },
 });
 const stepIn = (s, at) => {
   gammaTl.set(s, { autoAlpha: 1 }, at)
-    .fromTo($$('.g-title .line > span, .bot-list li', s), { yPercent: 115 }, { yPercent: 0, stagger: 0.07, duration: 0.7 }, at)
-    .fromTo($$('.g-num, .g-text, .g-abv', s), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.6 }, at + 0.15);
+    .fromTo($$('.g-title .line > span', s), { yPercent: 115 }, { yPercent: 0, stagger: 0.07, duration: 0.55 }, at)
+    .fromTo($$('.g-num, .g-text, .g-abv', s), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.06, duration: 0.45 }, at + 0.12);
 };
 const stepOut = (s, at) => {
-  gammaTl.to($$('.g-title .line > span', s), { yPercent: -115, stagger: 0.05, duration: 0.5, ease: 'power3.in' }, at)
-    .to($$('.g-num, .g-text, .g-abv', s), { autoAlpha: 0, y: -24, duration: 0.4, ease: 'power2.in' }, at)
-    .set(s, { autoAlpha: 0 }, at + 0.6);
+  gammaTl.to($$('.g-title .line > span', s), { yPercent: -115, stagger: 0.05, duration: 0.4, ease: 'power3.in' }, at)
+    .to($$('.g-num, .g-text, .g-abv', s), { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' }, at)
+    .set(s, { autoAlpha: 0 }, at + 0.5);
 };
-stepIn(steps[0], 0);
-stepOut(steps[0], 3.0);
-stepIn(steps[1], 3.9);
-stepOut(steps[1], 6.3);
-stepIn(steps[2], 7.1);
-gammaTl.to({}, { duration: 2.9 }, 7.1); // tiene il terzo passo fino alla fine (durata totale 10)
+steps.forEach((s, k) => {
+  stepIn(s, k === 0 ? 0 : k * STEP_U + 0.15);
+  if (k < N_STEPS - 1) stepOut(s, k * STEP_U + 1.45);
+});
+gammaTl.to({}, { duration: 0.01 }, N_STEPS * STEP_U - 0.01); // durata totale = 10
 
 // --- 3. COSTA: scorrimento orizzontale, percorso disegnato e limoni su tre piani
 const track = $('.costa__track');
@@ -191,6 +168,21 @@ if (window.matchMedia('(pointer: fine)').matches) {
   });
 }
 
+// --- 6. FILM: video ufficiale su YouTube, caricato solo al clic (niente cookie né peso prima)
+const filmBtn = $('.film__play');
+filmBtn.addEventListener('click', () => {
+  const f = document.createElement('iframe');
+  f.src = 'https://www.youtube-nocookie.com/embed/Bgd6DmDjQmE?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+  f.title = 'Film ufficiale Malfy Gin';
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  filmBtn.replaceWith(f);
+});
+gsap.fromTo('.film__frame', { clipPath: 'inset(18% 22% round 28px)', scale: 0.92 }, {
+  clipPath: 'inset(0% 0% round 28px)', scale: 1, ease: 'none',
+  scrollTrigger: { trigger: '.film', start: 'top 85%', end: 'center 55%', scrub: true },
+});
+
 /* ------------------------------------------------------------------ */
 /* Range di scroll per i keyframe 3D                                   */
 /* ------------------------------------------------------------------ */
@@ -201,6 +193,7 @@ const RNG = {
   dIn: ScrollTrigger.create({ trigger: '#distilla', start: 'top bottom', end: 'top top' }),
   dist: ScrollTrigger.getAll().find((st) => st.vars.pin === '.distilla__pin'),
   rito: ScrollTrigger.create({ trigger: '#rito', start: 'top bottom', end: 'bottom top' }),
+  film: ScrollTrigger.create({ trigger: '#film', start: 'top bottom', end: 'bottom top' }),
   fin: ScrollTrigger.create({ trigger: '#finale', start: 'top bottom', end: 'bottom bottom' }),
 };
 
@@ -271,21 +264,21 @@ const SEA_FRAG = /* glsl */`
     gl_FragColor = vec4(col, 1.0);
     #include <colorspace_fragment>
   }`;
-
 const PTS_VERT = /* glsl */`
-  attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute vec3 p4; attribute float seed;
-  uniform float uW[5]; uniform float uT; uniform float uSize; uniform float uPix;
-  uniform vec3 uC0, uC1, uC2, uC3, uC4;
+  attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute vec3 p4; attribute vec3 p5; attribute float seed;
+  uniform float uW[6]; uniform float uT; uniform float uSize; uniform float uPix;
+  uniform vec3 uC0, uC1, uC2, uC3, uC4, uC5;
   varying vec3 vCol; varying float vA;
   void main() {
     vec3 b = p4;
-    b.y = 0.12 + mod(p4.y - 0.12 + uT * (0.18 + seed * 0.42), 1.95);
+    b.y = 0.15 + mod(p4.y - 0.15 + uT * (0.18 + seed * 0.42), 2.3);
     b.x += sin(uT * 2.0 + seed * 30.0) * 0.015;
-    vec3 pos = position * uW[0] + p1 * uW[1] + p2 * uW[2] + p3 * uW[3] + b * uW[4];
-    float m = 1.0 - max(max(max(uW[0], uW[1]), max(uW[2], uW[3])), uW[4]);
+    vec3 pos = position * uW[0] + p1 * uW[1] + p2 * uW[2] + p3 * uW[3] + b * uW[4] + p5 * uW[5];
+    float mx = max(max(max(uW[0], uW[1]), max(uW[2], uW[3])), max(uW[4], uW[5]));
+    float m = 1.0 - mx;
     pos += vec3(sin(seed * 91.0 + uT * 0.7), cos(seed * 53.0 + uT * 0.9), sin(seed * 17.0 - uT * 0.6)) * m * 1.6;
     pos += vec3(sin(uT * 0.6 + seed * 40.0), cos(uT * 0.5 + seed * 20.0), sin(uT * 0.4 + seed * 10.0)) * (0.02 + uW[0] * 0.12);
-    vCol = uC0 * uW[0] + uC1 * uW[1] + uC2 * uW[2] + uC3 * uW[3] + uC4 * uW[4];
+    vCol = uC0 * uW[0] + uC1 * uW[1] + uC2 * uW[2] + uC3 * uW[3] + uC4 * uW[4] + uC5 * uW[5];
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mv;
     gl_PointSize = uSize * uPix * (0.55 + seed * 0.9) * (1.0 - uW[1] * 0.45 - uW[4] * 0.4 - uW[0] * 0.3) / -mv.z;
@@ -303,131 +296,93 @@ const PTS_FRAG = /* glsl */`
     #include <colorspace_fragment>
   }`;
 
-// profilo della bottiglia: base arrotondata, corpo dritto, spalla morbida, collo lungo
-function shoulderR(y) {
-  const t = clamp((y - 1.9) / 0.72, 0, 1);
-  const e = t * t * (3 - 2 * t);
-  return 0.62 + (0.215 - 0.62) * e;
-}
-function bottleProfile(inset = 0, top = 3.02) {
-  const pts = [new THREE.Vector2(0, inset * 1.6)];
-  pts.push(new THREE.Vector2(0.56 - inset, inset * 1.6));
-  pts.push(new THREE.Vector2(0.605 - inset, 0.035 + inset));
-  pts.push(new THREE.Vector2(0.62 - inset, 0.1 + inset));
-  for (let y = 0.2; y <= Math.min(top, 2.62); y += 0.05) pts.push(new THREE.Vector2(shoulderR(y) - inset, y));
-  if (inset === 0) {
-    pts.push(new THREE.Vector2(0.212, 2.9));
-    pts.push(new THREE.Vector2(0.236, 2.93));
-    pts.push(new THREE.Vector2(0.236, 3.0));
-    pts.push(new THREE.Vector2(0.2, top));
-  } else {
-    pts.push(new THREE.Vector2(shoulderR(top) - inset, top));
-    pts.push(new THREE.Vector2(0, top));
-  }
-  return pts;
-}
-
-function makeLabel(variant) {
-  const S = 1024;
-  const c = document.createElement('canvas'); c.width = c.height = S;
-  const g = c.getContext('2d');
-  const accent = variant === 'lim' ? '#d7a50c' : C.azure;
-  g.fillStyle = '#f4ecd8'; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(80,60,20,${Math.random() * 0.05})`; g.fillRect(Math.random() * S, Math.random() * S, 2, 2); }
-  g.strokeStyle = C.navy; g.lineWidth = 4; g.strokeRect(40, 40, S - 80, S - 80);
-  g.lineWidth = 1.5; g.strokeRect(56, 56, S - 112, S - 112);
-  g.fillStyle = C.navy; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.font = '600 34px Jost, sans-serif';
-  if ('letterSpacing' in g) g.letterSpacing = '14px';
-  g.fillText('GIN ITALIANO', S / 2 + 7, 150);
-  // emblema: sole (Originale) o limone (Con Limone)
-  g.save(); g.translate(S / 2, 330);
-  if (variant === 'lim') {
-    g.fillStyle = C.lemon; g.strokeStyle = C.navy; g.lineWidth = 5;
-    g.beginPath(); g.ellipse(0, 0, 118, 82, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(-122, 0, 14, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.beginPath(); g.ellipse(122, 0, 14, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-    g.fillStyle = '#3d7a4a'; g.beginPath(); g.ellipse(40, -96, 50, 18, -0.4, 0, Math.PI * 2); g.fill();
-  } else {
-    g.strokeStyle = accent; g.lineWidth = 6;
-    for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(a) * 92, Math.sin(a) * 92); g.lineTo(Math.cos(a) * (i % 2 ? 122 : 140), Math.sin(a) * (i % 2 ? 122 : 140)); g.stroke(); }
-    g.fillStyle = accent; g.beginPath(); g.arc(0, 0, 78, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#f4ecd8'; for (let i = 0; i < 3; i++) g.fillRect(-60, 18 + i * 16, 120, 6);
-  }
-  g.restore();
-  g.fillStyle = C.navy;
-  if ('letterSpacing' in g) g.letterSpacing = '10px';
-  g.font = '800 168px "Bodoni Moda", serif';
-  g.fillText('MALFY', S / 2 + 5, 640);
-  g.fillStyle = accent;
-  if ('letterSpacing' in g) g.letterSpacing = '12px';
-  g.font = '600 52px Jost, sans-serif';
-  g.fillText(variant === 'lim' ? 'CON LIMONE' : 'ORIGINALE', S / 2 + 6, 728);
-  g.fillStyle = C.navy; g.font = '500 26px Jost, sans-serif';
-  if ('letterSpacing' in g) g.letterSpacing = '6px';
-  g.fillText('41% VOL · IMBOTTIGLIATO IN ITALIA', S / 2 + 3, 790);
-  // fascia a righe, da ombrellone della riviera
-  g.save(); g.beginPath(); g.rect(57, 830, S - 114, S - 830 - 57); g.clip();
-  for (let x = -200; x < S + 200; x += 64) { g.fillStyle = accent; g.beginPath(); g.moveTo(x, 830); g.lineTo(x + 32, 830); g.lineTo(x + 32 - 140, S); g.lineTo(x - 140, S); g.fill(); }
-  g.restore();
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
+// Foto ufficiale della bottiglia su un piano: dissolvenza a rumore tra due referenze con bordo luminoso,
+// vetro trasparente ricavato dai bianchi neutri della foto, riflesso di luce, taglio sulla linea dell'acqua.
+const PROD_VERT = /* glsl */`
+  varying vec2 vUv; varying vec3 vW;
+  void main() {
+    vUv = uv;
+    vec4 w = modelMatrix * vec4(position, 1.0);
+    vW = w.xyz;
+    gl_Position = projectionMatrix * viewMatrix * w;
+  }`;
+const PROD_FRAG = /* glsl */`
+  uniform sampler2D uTA, uTB; uniform float uMix, uT, uOp, uShine, uGlass;
+  uniform vec3 uEdge, uTint;
+  varying vec2 vUv; varying vec3 vW;
+  float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+  void main() {
+    vec2 uv = vUv;
+    #ifdef REFLECT
+      if (vW.y > 0.0) discard;
+      uv.x += sin(vUv.y * 70.0 + uT * 2.2) * 0.006 + sin(vUv.y * 23.0 - uT * 1.3) * 0.004;
+    #else
+      if (vW.y < 0.0) discard;
+    #endif
+    vec4 a = texture2D(uTA, uv), b = texture2D(uTB, uv);
+    float n = vn(vUv * vec2(7.0, 10.0)) * 0.65 + vn(vUv * vec2(23.0, 31.0)) * 0.35;
+    n = n * 0.86 + (1.0 - vUv.y) * 0.14;
+    float m = smoothstep(n - 0.035, n + 0.035, uMix);
+    vec4 c = mix(a, b, m);
+    float edge = (1.0 - smoothstep(0.0, 0.05, abs(uMix - n))) * step(0.001, uMix) * step(uMix, 0.999);
+    // vetro: i bianchi neutri della foto lasciano passare lo sfondo
+    float l = dot(c.rgb, vec3(0.299, 0.587, 0.114));
+    float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+    float k = smoothstep(0.62, 0.9, l) * (1.0 - smoothstep(0.05, 0.16, sat)) * uGlass;
+    float spec = smoothstep(0.93, 0.99, l);
+    c.a *= 1.0 - k * 0.58 * (1.0 - spec);
+    // lama di luce che attraversa il vetro
+    float sh = 1.0 - smoothstep(0.0, 0.06, abs(vUv.x * 0.55 + vUv.y * 0.45 - uShine));
+    c.rgb += sh * 0.22;
+    c.rgb = mix(c.rgb, uEdge, edge);
+    c.a = max(c.a, edge * max(a.a, b.a));
+    #ifdef REFLECT
+      c.a *= smoothstep(-2.4, 0.0, vW.y) * 0.42;
+      c.rgb = mix(c.rgb, uTint, 0.35);
+    #endif
+    if (c.a < 0.004) discard;
+    gl_FragColor = vec4(c.rgb, c.a * uOp);
+    #include <colorspace_fragment>
+  }`;
 
 function letterTexture(ch) {
   const c = document.createElement('canvas'); c.width = 320; c.height = 360;
   const g = c.getContext('2d');
-  g.font = '800 300px "Bodoni Moda", serif';
-  g.fillStyle = C.cream; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  g.fillText(ch, 160, 300);
+  g.font = '700 290px "Josefin Sans", sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.lineJoin = 'round';
+  g.lineWidth = 22; g.strokeStyle = C.navy; g.strokeText(ch, 160, 300);
+  g.fillStyle = C.cream; g.fillText(ch, 160, 300);
   const w = g.measureText(ch).width;
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return { tex, w: w / 320 };
 }
 
-function envFrom(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const s = new THREE.Scene();
-  s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = mix(vec3(0.05,0.12,0.2), vec3(0.75,0.85,0.95), smoothstep(-0.3,0.6,h)); gl_FragColor = vec4(c,1.0); }',
-  })));
-  const box = (w, h, pos, k) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.96, 0.88).multiplyScalar(k), side: THREE.DoubleSide }));
-    m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
-  };
-  box(6, 14, [-10, 2, 6], 5);
-  box(4, 14, [11, 3, 2], 3.5);
-  box(14, 3, [0, 14, 0], 2.5);
-  const tex = pmrem.fromScene(s, 0.03).texture;
-  pmrem.dispose();
-  return tex;
-}
+// referenze ufficiali (foto fornite dal committente, prese da malfygin.com), nell'ordine della gamma
+const TEX = ['originale', 'limone', 'rosa', 'arancia', 'missoni'];
+// i vetri trasparenti lasciano passare lo sfondo; Rosa e Arancia sono satinati
+const GLASSY = [1, 1, 0.35, 0.35, 1];
 
 async function buildScene() {
   try {
     await Promise.race([
-      Promise.all(['800 160px "Bodoni Moda"', '600 40px Jost', '500 20px Jost'].map((f) => document.fonts.load(f))),
+      Promise.all(['700 160px "Josefin Sans"', '600 40px Jost', '500 20px Jost'].map((f) => document.fonts.load(f))),
       new Promise((r) => setTimeout(r, 3500)),
     ]);
   } catch (e) { /* font di sistema */ }
 
   const stage = createStage({ fov: 35, cameraPosition: [0, 1.75, 8.2], exposure: 1.05 });
   const { renderer, scene, camera } = stage;
-  renderer.localClippingEnabled = true;
-  scene.environment = envFrom(renderer);
-  const waterline = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
 
-  // --- mare e cielo (fullscreen, dietro tutto, rifratto dal vetro)
+  // --- mare e cielo (fullscreen, dietro tutto)
   const seaU = {
     uInvVP: { value: new THREE.Matrix4() }, uCam: { value: new THREE.Vector3() }, uT: { value: 0 },
     uZenith: { value: new THREE.Color() }, uHorizon: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() },
     uDeep: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 0.2, -1) },
-    uCA: { value: new THREE.Color(C.azure) }, uCB: { value: new THREE.Color(C.lemon) },
+    uCA: { value: new THREE.Color() }, uCB: { value: new THREE.Color() },
     uRA: { value: 0 }, uRB: { value: 0 }, uWC: { value: new THREE.Vector2(0.5, 0.5) }, uRes: { value: new THREE.Vector2(1, 1) },
   };
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
@@ -437,7 +392,6 @@ async function buildScene() {
   sea.frustumCulled = false; sea.renderOrder = -1000;
   scene.add(sea);
 
-  // palette del cielo: tramonto (0) → mattina (0.5) → pieno giorno (1)
   const SKY = [
     { s: 0.0, z: '#2a2350', h: '#f08a5d', sun: '#ffb070', d: '#14223e' },
     { s: 0.12, z: '#3a4f86', h: '#f6b48a', sun: '#ffc890', d: '#163556' },
@@ -456,128 +410,133 @@ async function buildScene() {
     seaU.uSunDir.value.set(0.28, 0.015 + s * 0.3, -1).normalize();
   }
 
-  // --- bottiglia
+  // --- la bottiglia: foto ufficiali su un piano + riflesso nel mare
+  const loader = new THREE.TextureLoader();
+  const texs = await Promise.all(TEX.map((n) => new Promise((r) => loader.load(`media/official/${n}.webp`, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; r(t);
+  }, undefined, () => r(null)))));
+  const PH = 3.6, PW = PH * (1088 / 1500), BX = 0.2546; // BX: centro della bottiglia nella foto
+  const pgeo = new THREE.PlaneGeometry(PW, PH).translate((0.5 - BX) * PW, PH / 2, 0);
+  const prodU = {
+    uTA: { value: texs[0] }, uTB: { value: texs[1] }, uMix: { value: 0 }, uT: { value: 0 }, uOp: { value: 1 },
+    uShine: { value: -1 }, uGlass: { value: 1 }, uEdge: { value: new THREE.Color('#ffe58a') }, uTint: { value: new THREE.Color('#0f4d73') },
+  };
+  const prodMat = new THREE.ShaderMaterial({ uniforms: prodU, vertexShader: PROD_VERT, fragmentShader: PROD_FRAG, transparent: true, depthWrite: false, toneMapped: false });
+  const reflMat = new THREE.ShaderMaterial({ uniforms: prodU, vertexShader: PROD_VERT, fragmentShader: PROD_FRAG, transparent: true, depthWrite: false, toneMapped: false, defines: { REFLECT: 1 } });
   const bottle = new THREE.Group();
-  scene.add(bottle);
-  const glassMat = isMobile
-    ? new THREE.MeshPhysicalMaterial({ color: 0xeaf6fa, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.32, clearcoat: 1, envMapIntensity: 1.6, depthWrite: false, clippingPlanes: waterline })
-    : new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.4, roughness: 0.035, ior: 1.5, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, attenuationColor: new THREE.Color('#d9eef4'), attenuationDistance: 2.5, envMapIntensity: 1.3, depthWrite: false, clippingPlanes: waterline });
-  const glass = new THREE.Mesh(new THREE.LatheGeometry(bottleProfile(0), 96), glassMat);
-  glass.renderOrder = 2;
-  const liquid = new THREE.Mesh(new THREE.LatheGeometry(bottleProfile(0.035, 2.18), 64), new THREE.MeshPhysicalMaterial({
-    color: 0xe9f5f6, roughness: 0.08, transparent: true, opacity: 0.22, depthWrite: false, clearcoat: 1, envMapIntensity: 1.2, clippingPlanes: waterline,
-  }));
-  liquid.renderOrder = 3;
-  const labelGeo = new THREE.CylinderGeometry(0.628, 0.628, 1.08, 64, 1, true, -0.86, 1.72);
-  const labA = new THREE.Mesh(labelGeo, new THREE.MeshStandardMaterial({ map: makeLabel('orig'), roughness: 0.62, transparent: true, clippingPlanes: waterline }));
-  const labB = new THREE.Mesh(labelGeo.clone().scale(1.002, 1, 1.002), new THREE.MeshStandardMaterial({ map: makeLabel('lim'), roughness: 0.62, transparent: true, opacity: 0, clippingPlanes: waterline }));
-  labA.position.y = labB.position.y = 0.98;
-  labA.renderOrder = 4; labB.renderOrder = 5;
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.255, 0.27, 0.42, 48), new THREE.MeshStandardMaterial({ color: 0xd8c29a, roughness: 0.55, clippingPlanes: waterline }));
-  cap.position.y = 3.2;
-  const capTop = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.255, 0.05, 48), new THREE.MeshStandardMaterial({ color: 0x0d2238, roughness: 0.4, clippingPlanes: waterline }));
-  capTop.position.y = 3.43;
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.238, 0.022, 12, 64), new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 1, roughness: 0.25, clippingPlanes: waterline }));
-  ring.rotation.x = Math.PI / 2; ring.position.y = 2.8;
-  bottle.add(glass, liquid, labA, labB, cap, capTop, ring);
+  const photo = new THREE.Mesh(pgeo, prodMat); photo.renderOrder = 3;
+  bottle.add(photo);
+  const refl = new THREE.Group();
+  const photoR = new THREE.Mesh(pgeo, reflMat); photoR.renderOrder = 2;
+  refl.add(photoR);
+  scene.add(bottle, refl);
 
-  // --- wordmark MALFY: lettere 3D che salgono dall'acqua
+  // --- wordmark MALFY ad arco, come sull'etichetta: lettere che salgono dall'acqua
   const word = new THREE.Group();
   scene.add(word);
   const letters = [];
-  const LH = 2.5;
+  const LH = 2.3, R = 8.5;
   let x = 0;
   [...'MALFY'].forEach((ch) => {
     const { tex, w } = letterTexture(ch);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(LH * (320 / 360), LH), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, depthWrite: false, clippingPlanes: waterline }));
-    const adv = LH * (320 / 360) * w + 0.12;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(LH * (320 / 360), LH), new THREE.ShaderMaterial({
+      uniforms: { map: { value: tex } }, transparent: true, depthWrite: false, toneMapped: false,
+      vertexShader: 'varying vec2 vUv; varying float vY; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position,1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform sampler2D map; varying vec2 vUv; varying float vY; void main(){ if (vY < 0.0) discard; vec4 c = texture2D(map, vUv); if (c.a < 0.01) discard; gl_FragColor = c; \n#include <colorspace_fragment>\n }',
+    }));
+    m.renderOrder = 1;
+    const adv = LH * (320 / 360) * w + 0.1;
     m.userData = { cx: x + adv / 2 };
     x += adv;
     letters.push(m); word.add(m);
   });
-  letters.forEach((m) => { m.position.x = m.userData.cx - x / 2; });
-  const wordScale = D(1, 0.42);
-  word.scale.setScalar(wordScale);
+  letters.forEach((m) => { const a = (m.userData.cx - x / 2) / R; m.userData.a = a; });
+  word.scale.setScalar(D(1, 0.44));
   word.position.set(0, 0, -4.6);
 
-  // --- particelle che cambiano forma (spruzzi → ginepro → scorza a spirale → ruota di limone → bollicine)
+  // --- particelle che cambiano forma: spruzzi → ginepro → scorza a spirale → ruota di agrume → bollicine → zig-zag
   const N = D(3600, 1300);
-  const P = [0, 1, 2, 3, 4].map(() => new Float32Array(N * 3));
+  const P = [0, 1, 2, 3, 4, 5].map(() => new Float32Array(N * 3));
   const seed = new Float32Array(N);
   const rnd = Math.random;
   for (let i = 0; i < N; i++) {
     seed[i] = rnd();
-    // 0: spruzzi / polline intorno
     P[0].set([(rnd() - 0.5) * 9, rnd() * 4.4 - 0.2, (rnd() - 0.5) * 6], i * 3);
-    // 1: anello di bacche di ginepro
     const berry = i % 18;
     const ba = (berry / 18) * Math.PI * 2;
     const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, sr = (0.11 + (berry % 3) * 0.02) * Math.cbrt(0.75 + rnd() * 0.25);
     const sx = Math.sqrt(1 - u * u) * Math.cos(th) * sr, sy = u * sr, sz = Math.sqrt(1 - u * u) * Math.sin(th) * sr;
-    P[1].set([Math.cos(ba) * 1.45 + sx, 1.5 + Math.sin(ba * 3) * 0.35 + Math.cos(ba) * 0.3 + sy, Math.sin(ba) * 1.45 + sz], i * 3);
-    // 2: scorza di limone a spirale intorno alla bottiglia
+    P[1].set([Math.cos(ba) * 1.5 + sx, 1.7 + Math.sin(ba * 3) * 0.35 + Math.cos(ba) * 0.3 + sy, Math.sin(ba) * 1.5 + sz], i * 3);
     const t = rnd();
     const ang = t * Math.PI * 2 * 3.2;
-    const rr = 0.98 + (rnd() - 0.5) * 0.05;
-    P[2].set([Math.cos(ang) * rr, 0.15 + t * 3.0 + (rnd() - 0.5) * 0.2, Math.sin(ang) * rr], i * 3);
-    // 3: ruota di agrume alle spalle della bottiglia
+    const rr = 1.02 + (rnd() - 0.5) * 0.05;
+    P[2].set([Math.cos(ang) * rr, 0.2 + t * 3.2 + (rnd() - 0.5) * 0.2, Math.sin(ang) * rr], i * 3);
     let wx, wy;
     const q = rnd();
     if (q < 0.3) { const a = rnd() * Math.PI * 2, r = 1.82 + rnd() * 0.12; wx = Math.cos(a) * r; wy = Math.sin(a) * r; }
     else if (q < 0.45) { const a = rnd() * Math.PI * 2, r = 1.66 + rnd() * 0.04; wx = Math.cos(a) * r; wy = Math.sin(a) * r; }
     else if (q < 0.65) { const sg = (rnd() * 10) | 0, a = (sg / 10) * Math.PI * 2, r = 0.18 + rnd() * 1.45; wx = Math.cos(a) * r; wy = Math.sin(a) * r; }
     else { const sg = (rnd() * 10) | 0, a = ((sg + 0.5) / 10) * Math.PI * 2 + (rnd() - 0.5) * 0.42, r = 0.4 + Math.sqrt(rnd()) * 1.15; wx = Math.cos(a) * r; wy = Math.sin(a) * r; }
-    P[3].set([wx, 1.55 + wy, -1.5 + (rnd() - 0.5) * 0.08], i * 3);
-    // 4: bollicine dentro il vetro
-    const br = Math.sqrt(rnd()) * 0.48, bt = rnd() * Math.PI * 2;
-    P[4].set([Math.cos(bt) * br, 0.12 + rnd() * 1.95, Math.sin(bt) * br], i * 3);
+    P[3].set([wx, 1.8 + wy, -1.5 + (rnd() - 0.5) * 0.08], i * 3);
+    const br = Math.sqrt(rnd()) * 0.5, bt = rnd() * Math.PI * 2;
+    P[4].set([Math.cos(bt) * br, 0.15 + rnd() * 2.3, 0.05 + Math.sin(bt) * br * 0.3], i * 3);
+    // zig-zag alle spalle della bottiglia (edizione Missoni)
+    const row = (rnd() * 9) | 0, zx = (rnd() - 0.5) * 4.6;
+    const zz = Math.abs(((zx * 1.4) % 1 + 1) % 1 - 0.5) * 0.5;
+    P[5].set([zx, 0.2 + row * 0.42 + zz + (rnd() - 0.5) * 0.03, -1.3], i * 3);
   }
   const pg = new THREE.BufferGeometry();
   pg.setAttribute('position', new THREE.BufferAttribute(P[0], 3));
-  pg.setAttribute('p1', new THREE.BufferAttribute(P[1], 3));
-  pg.setAttribute('p2', new THREE.BufferAttribute(P[2], 3));
-  pg.setAttribute('p3', new THREE.BufferAttribute(P[3], 3));
-  pg.setAttribute('p4', new THREE.BufferAttribute(P[4], 3));
+  ['p1', 'p2', 'p3', 'p4', 'p5'].forEach((n, i) => pg.setAttribute(n, new THREE.BufferAttribute(P[i + 1], 3)));
   pg.setAttribute('seed', new THREE.BufferAttribute(seed, 1));
   const ptsU = {
-    uW: { value: [1, 0, 0, 0, 0] }, uT: { value: 0 }, uSize: { value: D(46, 40) }, uPix: { value: renderer.getPixelRatio() }, uOpacity: { value: 0.8 },
-    uC0: { value: new THREE.Color('#fff3cf') }, uC1: { value: new THREE.Color('#d3ceff') }, uC2: { value: new THREE.Color('#b7860a') },
-    uC3: { value: new THREE.Color('#ffd23a') }, uC4: { value: new THREE.Color('#f5eedd') },
+    uW: { value: [1, 0, 0, 0, 0, 0] }, uT: { value: 0 }, uSize: { value: D(46, 40) }, uPix: { value: renderer.getPixelRatio() }, uOpacity: { value: 0.8 },
+    uC0: { value: new THREE.Color('#fff3cf') }, uC1: { value: new THREE.Color('#d3ceff') }, uC2: { value: new THREE.Color() },
+    uC3: { value: new THREE.Color() }, uC4: { value: new THREE.Color('#f5eedd') }, uC5: { value: new THREE.Color('#7fe0d2') },
   };
   const pts = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: ptsU, vertexShader: PTS_VERT, fragmentShader: PTS_FRAG, transparent: true, depthWrite: false }));
   pts.frustumCulled = false; pts.renderOrder = 6;
   scene.add(pts);
 
   /* ---------------- keyframe guidati dallo scroll ---------------- */
-  const AZ = new THREE.Color(C.azure), LE = new THREE.Color(C.lemon), CR = new THREE.Color(C.cream), NV = new THREE.Color(C.navy);
-  const col = (c) => [c.r, c.g, c.b];
+  const col = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
+  // colore pieno di ogni referenza (dai colori delle etichette ufficiali)
+  const WASH = ['#0f7189', '#f2cf3c', '#f4b5a6', '#ee7a3c', '#1d3f8f'];
+  const SHAPE = [[0, 1, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 0, 1, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 0, 0, 0, 1]];
+  const C2 = ['#a77800', '#a77800', '#a77800', '#9c2f06', '#9c2f06']; // scorza: limone, poi arancia
+  const C3 = ['#ff8f7d', '#ff8f7d', '#ff8f7d', '#ff8f7d', '#ffd23a']; // ruota: pompelmo rosa, poi limone nel finale
   const KEYS = [
-    ['hero', 0, { cam: [0, 1.75, D(8.2, 9.6)], tgt: [0, 1.45, -1], bot: [0, -0.55, 0], rot: 0, tilt: 0, sc: 1, sun: 0.55, rA: 0, cA: col(AZ), rB: 0, cB: col(LE), pw: [1, 0, 0, 0, 0], pop: 0.4, let: 1, lab: 0 }],
-    ['hero', 0.5, { cam: [0, 1.3, D(6.6, 8.4)], tgt: [0, 1.35, -1], bot: [0, -0.3, 0], rot: 0.9, sun: 0.5, let: 1 }],
-    ['hero', 1, { cam: [D(-0.3, 0), D(1.35, 1.2), D(6.8, 9.4)], tgt: [D(-0.3, 0), D(1.4, 0.55), 0], bot: [D(-1.45, 0), 0.12, 0], sc: D(1, 0.8), rot: 2.4, rA: 2.4, pw: [0, 1, 0, 0, 0], pop: 0.95, let: 0, sun: 0.45 }],
-    ['gamma', 0.3, { rot: 3.2, rB: 0 }],
-    ['gamma', 0.42, { rot: 4.4, rB: 2.4, pw: [0, 0, 1, 0, 0], lab: 1 }],
-    ['gamma', 0.64, { rot: 5.4 }],
-    ['gamma', 0.64, { cA: col(LE), rB: 0, cB: col(CR) }],
-    ['gamma', 0.72, { rot: 6.1, rB: 2.4, pw: [0, 0, 0, 1, 0], pop: 1 }],
-    ['gamma', 1, { rot: 7.2 }],
-    ['costa', 0.5, { cam: [0, D(1.4, 3.6), D(6.4, 8.6)], tgt: [0, D(1.3, 3.8), 0], bot: [D(2.1, 0), D(-0.1, -0.2), 0], sc: 1, rot: 7.2, cA: col(NV), rA: 2.4, rB: 0, pw: [0, 0, 0, 0, 1], pop: 1, sun: 0.3 }],
-    ['dIn', 0, { cam: [0, D(1.4, 3.6), D(6.4, 8.6)], tgt: [0, D(1.3, 3.8), 0], bot: [D(2.1, 0), D(-0.1, -0.2), 0], sc: 1, rot: 7.2, cA: col(NV), rA: 2.4, rB: 0, pw: [0, 0, 0, 0, 1], pop: 1, sun: 0.3 }],
-    ['dist', 0, { cam: [D(0.4, 0), D(1.3, 3.6), D(5.6, 7.8)], tgt: [D(0.5, 0), D(1.2, 3.8), 0], rot: 7.6 }],
-    ['dist', 1, { cam: [D(0.9, 0), D(1.15, 3.5), D(4.2, 7.0)], tgt: [D(0.9, 0), D(1.1, 3.75), 0], rot: 8.6 }],
-    ['rito', 0.05, { rA: 2.4, sun: 0.1 }],
-    ['rito', 0.5, { cam: [0, 1.5, D(7.6, 9.6)], tgt: [0, D(1.4, 2.9), -1], bot: [D(2.2, 0), D(-0.45, -0.9), 0], rot: 9.4, rA: 0, pw: [1, 0, 0, 0, 0], pop: 0.7, sun: 0.06 }],
-    ['rito', 1, { cam: [0, 1.6, D(7.4, 9.6)], bot: [D(2.0, 0), D(-0.4, -0.9), 0], rot: 10.2, sun: 0.04 }],
-    ['fin', 0.55, { cam: [0, 1.85, D(7.2, 11)], tgt: [0, D(1.75, 1.0), -1], bot: [D(1.9, 0), D(0.1, 0.5), 0], rot: 11.2, pw: [0, 0, 0, 1, 0], pop: 1, sun: 0.02 }],
-    ['fin', 1, { rot: 12, sun: 0 }],
+    ['hero', 0, { cam: [0, 1.75, D(8.2, 9.6)], tgt: [0, 1.5, -1], bot: [D(-0.62, -0.45), -0.5, 0], rot: 0, sc: D(1, 0.8), sun: 0.55, rA: 0, cA: col(WASH[0]), rB: 0, cB: col(WASH[1]), pw: [1, 0, 0, 0, 0, 0], pop: 0.4, let: 1, tex: 0, op: 1, c2: col(C2[0]), c3: col(C3[0]) }],
+    ['hero', 0.5, { cam: [0, 1.35, D(6.8, 8.6)], tgt: [0, 1.45, -1], bot: [D(-0.62, -0.45), -0.25, 0], rot: 0.8, sun: 0.5, let: 1 }],
+    ['hero', 1, { cam: [D(-0.3, 0), D(1.4, 1.2), D(7.0, 9.6)], tgt: [D(-0.3, 0), D(1.5, 0.6), 0], bot: [D(-1.9, 0), 0.08, 0], sc: D(1, 0.8), rot: 1.6, rA: 2.4, pw: SHAPE[0], pop: 0.95, let: 0, sun: 0.45 }],
   ];
+  const G = (u) => u / (N_STEPS * STEP_U);
+  for (let k = 0; k < N_STEPS - 1; k++) {
+    KEYS.push(['gamma', G(k * STEP_U + 1.35), { rB: 0, tex: k, rot: 1.6 + k * 0.9 }]);
+    KEYS.push(['gamma', G(k * STEP_U + 2.0), { rB: 2.4, tex: k + 1, pw: SHAPE[k + 1], c2: col(C2[k + 1]), rot: 2.1 + k * 0.9 }]);
+    KEYS.push(['gamma', G(k * STEP_U + 2.0), { cA: col(WASH[k + 1]), rB: 0, cB: col(WASH[Math.min(k + 2, N_STEPS - 1)]) }]);
+  }
+  KEYS.push(['gamma', 1, { rot: 6 }]);
+  KEYS.push(
+    ['costa', 0.5, { cam: [0, D(1.6, 3.6), D(8.4, 8.8)], tgt: [0, D(1.6, 3.8), 0], bot: [D(1.7, 0.3), D(-0.1, 1.0), 0], sc: D(1, 0.62), rot: 6, cA: col(C.navy), rA: 2.4, rB: 0, pw: [0, 0, 0, 0, 1, 0], pop: 1, sun: 0.3, tex: 0, c3: col(C3[4]) }],
+    ['dIn', 0, { cam: [0, D(1.6, 3.6), D(8.4, 8.8)], tgt: [0, D(1.6, 3.8), 0], bot: [D(1.7, 0.3), D(-0.1, 1.0), 0], rot: 6 }],
+    ['dist', 0, { cam: [D(0.4, 0), D(1.6, 3.6), D(8.0, 8.0)], tgt: [D(0.5, 0), D(1.6, 3.8), 0], rot: 6.4 }],
+    ['dist', 1, { cam: [D(0.7, 0), D(1.6, 3.5), D(7.2, 7.2)], tgt: [D(0.7, 0), D(1.6, 3.75), 0], rot: 7 }],
+    ['rito', 0.05, { rA: 2.4, sun: 0.1, tex: 0 }],
+    ['rito', 0.5, { cam: [0, 1.5, D(7.8, 10)], tgt: [0, D(1.5, 2.9), -1], bot: [D(1.1, -0.62), D(-0.45, -0.9), 0], sc: 1, rot: 8, rA: 0, pw: [1, 0, 0, 0, 0, 0], pop: 0.7, sun: 0.06, tex: 2 }],
+    // durante il film la bottiglia si fa da parte
+    ['film', 0.3, { cam: [0, 1.6, D(7.6, 10)], bot: [D(1.0, -0.62), D(-0.4, -0.9), 0], rot: 8.6, sun: 0.04, op: 0, pop: 0, tex: 2 }],
+    ['fin', 0.55, { cam: [0, 1.85, D(7.4, 11)], tgt: [0, D(1.8, 1.0), -1], bot: [D(1.0, -0.62), D(0.05, 0.4), 0], rot: 9.4, pw: [0, 0, 0, 1, 0, 0], pop: 1, sun: 0.02, tex: 3 }],
+    ['fin', 0.8, { op: 1 }],
+    ['fin', 1, { rot: 10, sun: 0 }],
+  );
   // stato completo di ogni keyframe (le proprietà non indicate restano quelle del precedente)
-  const FIELDS = ['cam', 'tgt', 'bot', 'rot', 'tilt', 'sc', 'sun', 'rA', 'cA', 'rB', 'cB', 'pw', 'pop', 'let', 'lab'];
+  const FIELDS = ['cam', 'tgt', 'bot', 'rot', 'sc', 'sun', 'rA', 'cA', 'rB', 'cB', 'pw', 'pop', 'let', 'tex', 'c2', 'c3', 'op'];
   let run = {};
   const keys = KEYS.map(([r, t, v]) => { run = { ...run, ...v }; return { r, t, v: FIELDS.flatMap((f) => [].concat(run[f])) }; });
   const LEN = keys[0].v.length;
   const ease = gsap.parseEase('sine.inOut');
-  function resolve() { keys.forEach((k) => { const st = RNG[k.r]; k.px = st.start + k.t * (st.end - st.start); }); }
+  function resolve() { keys.forEach((k) => { const st = RNG[k.r]; k.px = st.start + k.t * (st.end - st.start); }); keys.sort((a, b) => a.px - b.px); }
   resolve();
   ScrollTrigger.addEventListener('refresh', resolve);
   const target = new Float32Array(LEN), cur = new Float32Array(LEN);
@@ -602,7 +561,7 @@ async function buildScene() {
     for (let j = 0; j < LEN; j++) cur[j] += (target[j] - cur[j]) * k;
     let o = 0;
     const v = (n = 1) => { const r = n === 1 ? cur[o] : cur.subarray(o, o + n); o += n; return r; };
-    const cam = v(3), tgt = v(3), bot = v(3), rot = v(), tilt = v(), sc = v(), sun = v(), rA = v(), cA = v(3), rB = v(), cB = v(3), pw = v(5), pop = v(), let_ = v(), lab = v();
+    const cam = v(3), tgt = v(3), bot = v(3), rot = v(), sc = v(), sun = v(), rA = v(), cA = v(3), rB = v(), cB = v(3), pw = v(6), pop = v(), let_ = v(), tex = v(), c2 = v(3), c3 = v(3), op = v();
 
     // il canvas resta spento mentre la sezione orizzontale copre lo schermo
     const cst = RNG.costa;
@@ -612,29 +571,50 @@ async function buildScene() {
     camera.lookAt(tgt[0], tgt[1], tgt[2]);
     camera.updateMatrixWorld();
 
+    // bottiglia: sempre rivolta alla camera, con un'oscillazione morbida e la risposta al puntatore
     const ib = reducedMotion ? 1 : intro.b;
-    bottle.position.set(bot[0], bot[1] - (1 - ib) * 3.8, bot[2]);
-    bottle.rotation.set(0, rot + t * 0.12 + p.sx * 0.25, tilt + p.sx * -0.04 + Math.sin(t * 0.8) * 0.012);
+    const by = bot[1] - (1 - ib) * 4.2;
+    const face = Math.atan2(camera.position.x - bot[0], camera.position.z - bot[2]);
+    const sway = Math.sin(rot) * 0.1 + p.sx * 0.14;
+    bottle.position.set(bot[0], by, bot[2]);
+    bottle.rotation.set(0, face + sway, Math.sin(t * 0.8) * 0.01 - p.sx * 0.015);
     bottle.scale.setScalar(sc);
-    labA.material.opacity = 1 - lab;
-    labB.material.opacity = lab;
-    labA.visible = lab < 0.99; labB.visible = lab > 0.01;
+    refl.position.set(bot[0], -by, bot[2]);
+    refl.rotation.set(0, face + sway, -bottle.rotation.z);
+    refl.scale.set(sc, -sc, sc);
+    // referenza: indice intero = foto piena, parte decimale = dissolvenza verso la successiva
+    const ti = clamp(Math.floor(tex), 0, TEX.length - 1), tn = Math.min(ti + 1, TEX.length - 1);
+    prodU.uTA.value = texs[ti]; prodU.uTB.value = texs[tn];
+    prodU.uMix.value = clamp(tex - ti, 0, 1);
+    prodU.uGlass.value = GLASSY[ti] + (GLASSY[tn] - GLASSY[ti]) * prodU.uMix.value;
+    prodU.uT.value = t;
+    prodU.uOp.value = op;
+    bottle.visible = refl.visible = op > 0.01;
+    prodU.uShine.value = ((t * 0.12) % 1.7) - 0.35;
+    prodU.uTint.value.copy(seaU.uDeep.value);
+    // il riflesso esiste solo sul mare, non sui fondi pieni
+    photoR.visible = Math.max(rA, rB) < 2.2 && by < 0.6;
+    reflMat.uniforms = prodU;
 
-    pts.position.set(bot[0], bot[1] - (1 - ib) * 3.8, bot[2]);
-    pts.rotation.y = t * 0.08 * (1 - pw[3]);
+    pts.position.set(bot[0], by, bot[2]);
+    pts.rotation.y = t * 0.08 * (1 - pw[3] - pw[5]);
     pts.scale.setScalar(sc);
-    for (let j = 0; j < 5; j++) ptsU.uW.value[j] = pw[j];
+    for (let j = 0; j < 6; j++) ptsU.uW.value[j] = pw[j];
     ptsU.uOpacity.value = pop;
     ptsU.uT.value = t;
+    ptsU.uC2.value.setRGB(c2[0], c2[1], c2[2]);
+    ptsU.uC3.value.setRGB(c3[0], c3[1], c3[2]);
 
-    // lettere: salgono dall'acqua all'avvio, affondano quando la gamma prende la scena
+    // lettere ad arco: salgono dall'acqua all'avvio, affondano quando la gamma prende la scena
     const il = reducedMotion ? 1 : intro.l;
     letters.forEach((m, i) => {
       const up = clamp(il * 1.7 - i * 0.14, 0, 1);
       const upE = 1 - Math.pow(1 - up, 3);
       const sink = clamp(let_ * 1.4 - (4 - i) * 0.1, 0, 1);
-      m.position.y = LH / 2 - 0.05 - (1 - upE) * (LH + 0.3) - (1 - sink) * (LH + 0.4) + Math.sin(t * 0.9 + i) * 0.03;
-      m.rotation.z = (1 - upE) * 0.08 * (i % 2 ? 1 : -1);
+      const a = m.userData.a;
+      m.position.x = Math.sin(a) * R;
+      m.position.y = LH / 2 + 0.25 + (Math.cos(a) - 1) * R * 0.55 - (1 - upE) * (LH + 1.2) - (1 - sink) * (LH + 1.4) + Math.sin(t * 0.9 + i) * 0.03;
+      m.rotation.z = -a * 0.9 + (1 - upE) * 0.1 * (i % 2 ? 1 : -1);
     });
     word.visible = let_ > 0.01;
 
@@ -648,16 +628,18 @@ async function buildScene() {
     seaU.uRA.value = rA; seaU.uRB.value = rB;
     seaU.uCA.value.setRGB(cA[0], cA[1], cA[2]);
     seaU.uCB.value.setRGB(cB[0], cB[1], cB[2]);
-    tmp.set(bottle.position.x, bottle.position.y + 1.5, bottle.position.z).project(camera);
+    tmp.set(bottle.position.x, by + 1.7 * sc, bottle.position.z).project(camera);
     seaU.uWC.value.set(tmp.x * 0.5 + 0.5, tmp.y * 0.5 + 0.5);
 
-    // nav scura sui fondi chiari (limone, crema)
+    // nav scura sui fondi chiari (limone, rosa, arancia) e nella costa
     const g = RNG.gamma, gp = (y - g.start) / (g.end - g.start);
-    nav.classList.toggle('is-dark', (gp > 0.4 && gp <= 1.02) || (y >= cst.start - 4 && y < cst.end));
+    const gi = clamp(Math.floor((gp * N_STEPS * STEP_U + 0.4) / STEP_U), 0, N_STEPS - 1);
+    nav.classList.toggle('is-dark', (gp > 0 && gp <= 1.0 && !STEP_DARK_BG[gi]) || (y >= cst.start - 4 && y < cst.end));
   });
 
   return stage;
 }
+
 
 /* ------------------------------------------------------------------ */
 /* 3. Avvio: loader → verifica età → intro                             */
