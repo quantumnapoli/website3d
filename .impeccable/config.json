@@ -11,6 +11,33 @@
         ],
         "createdAt": "2026-11-29T19:51:33.883Z",
         "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "sites/napolibasket/index.html"
+        ],
+        "createdAt": "2026-12-02T08:05:54.985Z",
+        "reason": "Committente: il mockup fornito usa etichette spaziate sopra i titoli (NAPOLI BASKET, LA SQUADRA, PROSSIMA PARTITA)"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "sites/napolibasket/index.html"
+        ],
+        "createdAt": "2026-12-02T08:05:54.993Z",
+        "reason": "Committente: il mockup fornito ha l'etichetta NAPOLI BASKET sopra il titolo hero"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "sites/napolibasket/index.html"
+        ],
+        "createdAt": "2026-12-02T08:05:55.000Z",
+        "reason": "Falso positivo: .match__vs vale .36em di un titolo da 60-180px, quindi almeno 21px"
       }
     ]
   }
