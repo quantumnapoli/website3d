@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malfy Gin — La costa in una bottiglia</title>
+  <meta name="description" content="Concept cinematico 3D per Malfy Gin: gin italiano distillato a Moncalieri, con le scorze dei limoni della Costiera Amalfitana e di Sicilia.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d2238">
+  <meta property="og:title" content="Malfy Gin — La costa in una bottiglia">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23f2cf3c'/><circle cx='32' cy='32' r='18' fill='none' stroke='%230d2238' stroke-width='3'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,800;1,6..96,500;1,6..96,700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader">
+    <div class="loader__inner">
+      <svg class="loader__wheel" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/>
+        <g stroke="currentColor" stroke-width="1.6"><line x1="50" y1="12" x2="50" y2="88"/><line x1="12" y1="50" x2="88" y2="50"/><line x1="23" y1="23" x2="77" y2="77"/><line x1="77" y1="23" x2="23" y2="77"/></g>
+      </svg>
+      <span>Malfy</span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" hidden>
+    <div class="gate__card">
+      <p class="gate__kicker">Gin italiano · 41% vol</p>
+      <h2 id="gate-title" class="gate__title">Hai l'età legale per bere alcolici nel tuo Paese?</h2>
+      <div class="gate__actions">
+        <button class="btn btn--solid gate__yes" type="button">Sì, entro</button>
+        <button class="btn btn--ghost gate__no" type="button">Non ancora</button>
+      </div>
+      <p class="gate__msg" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Malfy, torna all'inizio">MALFY</a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#gamma">I gin</a><a href="#costa">I limoni</a><a href="#distilla">Distilleria</a><a href="#rito">Il rito</a>
+    </nav>
+    <a class="nav__cta magnetic" href="https://www.malfygin.com/" target="_blank" rel="noopener"><span>Sito ufficiale</span> <b aria-hidden="true">↗</b></a>
+  </header>
+
+  <div class="progress" aria-hidden="true"><i></i></div>
+
+  <main id="top">
+    <!-- 1. HERO: la bottiglia emerge dal mare, il wordmark sale dall'acqua -->
+    <section class="hero" id="hero">
+      <h1 class="sr-only">Malfy Gin</h1>
+      <div class="hero__copy">
+        <p class="kicker hero__kicker">Gin italiano · dal 2016</p>
+        <p class="hero__lede">Ginepro italiano, limoni della Costiera Amalfitana e di Sicilia. Distillato a Moncalieri.</p>
+      </div>
+      <div class="hero__scroll" aria-hidden="true"><span>Scorri</span><i></i></div>
+      <svg class="fallback-art" viewBox="0 0 200 420" aria-hidden="true">
+        <path d="M80 20h40v30q0 20 10 40q40 30 40 80v220q0 20-20 20H50q-20 0-20-20V170q0-50 40-80q10-20 10-40z" fill="rgba(255,255,255,.18)" stroke="#f5eedd" stroke-width="3"/>
+        <rect x="38" y="200" width="124" height="120" fill="#f5eedd"/>
+        <text x="100" y="268" text-anchor="middle" font-family="Bodoni Moda, serif" font-size="30" fill="#0d2238">MALFY</text>
+      </svg>
+    </section>
+
+    <!-- 2. LA GAMMA: sezione pinnata, la bottiglia cambia etichetta e il colore pieno avanza dal vetro -->
+    <section class="gamma" id="gamma">
+      <div class="gamma__pin">
+        <article class="g-step g-step--orig" aria-labelledby="g1">
+          <p class="g-num">01 / Originale</p>
+          <h2 id="g1" class="g-title"><span class="line">Malfy</span> <span class="line"><em>Originale</em></span></h2>
+          <p class="g-text">Ginepro italiano e cinque botaniche, spirito di grano tenero invernale italiano e acqua del Monviso.</p>
+          <p class="g-abv">41% vol</p>
+        </article>
+        <article class="g-step g-step--lim" aria-labelledby="g2">
+          <p class="g-num">02 / Con Limone</p>
+          <h2 id="g2" class="g-title"><span class="line">Con</span> <span class="line"><em>Limone</em></span></h2>
+          <p class="g-text">Scorze di limoni della Costiera Amalfitana e di Sicilia, in infusione in alcol di grano italiano, poi pressate in un torchio tradizionale.</p>
+          <p class="g-abv">41% vol</p>
+        </article>
+        <article class="g-step g-step--bot" aria-labelledby="g3">
+          <p class="g-num">03 / Le botaniche del Con Limone</p>
+          <h2 id="g3" class="sr-only">Le botaniche</h2>
+          <ul class="bot-list">
+            <li data-word="Ginepro">Ginepro</li>
+            <li data-word="Coriandolo">Coriandolo</li>
+            <li data-word="Cassia">Cassia</li>
+            <li data-word="Liquirizia">Liquirizia</li>
+            <li data-word="Pompelmo">Pompelmo</li>
+            <li data-word="Arancia">Arancia</li>
+          </ul>
+          <p class="g-text g-text--small">Scorza di pompelmo e scorza d'arancia, accanto al ginepro italiano.</p>
+        </article>
+        <div class="gamma__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <!-- 3. LA COSTA: scorrimento orizzontale, il viaggio delle scorze fino a Moncalieri -->
+    <section class="costa" id="costa">
+      <div class="costa__pin">
+        <div class="costa__bg costa__bg--a"></div>
+        <div class="costa__bg costa__bg--b"></div>
+        <div class="costa__track">
+          <svg class="costa__route" viewBox="0 0 4000 600" preserveAspectRatio="none" aria-hidden="true">
+            <path class="route-shadow" d="M0 380 C 300 200, 600 520, 1000 360 S 1700 180, 2000 330 S 2700 520, 3000 320 S 3700 160, 4000 300"/>
+            <path class="route" d="M0 380 C 300 200, 600 520, 1000 360 S 1700 180, 2000 330 S 2700 520, 3000 320 S 3700 160, 4000 300"/>
+          </svg>
+          <div class="lemons lemons--far" aria-hidden="true"></div>
+          <div class="lemons lemons--mid" aria-hidden="true"></div>
+          <div class="panel panel--intro">
+            <p class="kicker">Il viaggio delle scorze</p>
+            <h2 class="costa__big"><span>Dalla</span> <span><em>costa</em></span> <span>al</span> <span>Piemonte</span></h2>
+          </div>
+          <div class="panel">
+            <span class="panel__n">I</span>
+            <h3>Costiera<br><em>Amalfitana</em></h3>
+            <p>Le prime scorze di limone del Con Limone arrivano da qui.</p>
+          </div>
+          <div class="panel">
+            <span class="panel__n">II</span>
+            <h3><em>Sicilia</em></h3>
+            <p>Le altre scorze vengono dai limoni siciliani.</p>
+          </div>
+          <div class="panel">
+            <span class="panel__n">III</span>
+            <h3>Infusione<br><em>e torchio</em></h3>
+            <p>Le scorze riposano in alcol di grano italiano, poi passano in un torchio tradizionale.</p>
+          </div>
+          <div class="panel panel--last">
+            <span class="panel__n">IV</span>
+            <h3>Moncalieri,<br><em>Piemonte</em></h3>
+            <p>Alla distilleria Torino Distillati l'estratto si unisce alle botaniche.</p>
+          </div>
+          <div class="lemons lemons--near" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LA DISTILLERIA: zoom dentro il vetro, bollicine, paragrafo che si accende -->
+    <section class="distilla" id="distilla">
+      <div class="distilla__pin">
+        <p class="kicker distilla__kicker">Torino Distillati · Moncalieri</p>
+        <p class="distilla__text" aria-label="La famiglia Vergnano distilla gin a Moncalieri dagli anni Settanta. Malfy passa in un alambicco sottovuoto, a bassa temperatura, e si imbottiglia in Italia.">La famiglia Vergnano distilla gin a Moncalieri dagli anni Settanta. Malfy passa in un alambicco <em>sottovuoto,</em> a <em>bassa temperatura,</em> e si imbottiglia in Italia.</p>
+        <div class="gauge" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle class="gauge__track" cx="60" cy="60" r="52"/><circle class="gauge__fill" cx="60" cy="60" r="52"/></svg>
+          <span class="gauge__v">41<small>%</small></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. IL RITO: il mare al tramonto, marquee contrapposti -->
+    <section class="rito" id="rito">
+      <div class="marquee marquee--a" aria-hidden="true"><div class="marquee__row">Ghiaccio · Tonica · Scorza di limone · Aperitivo · Ghiaccio · Tonica · Scorza di limone · Aperitivo ·&nbsp;</div></div>
+      <div class="rito__copy">
+        <p class="kicker">Il rito</p>
+        <h2 class="rito__title" data-split="words">Ghiaccio, tonica, una scorza di limone.</h2>
+        <p class="rito__sub" data-reveal>Il resto lo fa la luce del tramonto.</p>
+      </div>
+      <div class="marquee marquee--b" aria-hidden="true"><div class="marquee__row">Originale · Con Limone · Gin italiano · Originale · Con Limone · Gin italiano ·&nbsp;</div></div>
+    </section>
+
+    <!-- 6. FINALE -->
+    <section class="finale" id="finale">
+      <div class="finale__copy">
+        <p class="kicker">Malfy Gin</p>
+        <h2 class="finale__title" data-split="chars">Salute.</h2>
+        <a class="btn btn--big magnetic" href="https://www.malfygin.com/" target="_blank" rel="noopener"><span>Scopri Malfy</span> <b aria-hidden="true">↗</b></a>
+        <p class="finale__note">Bevi responsabilmente.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Malfy Gin. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.malfygin.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>

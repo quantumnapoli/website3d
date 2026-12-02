@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-29T19:51:33.883Z",
         "reason": "Scelta del design system Artigian (sites/artigian/README.md): fondo carta su cui i packshot ufficiali su bianco si fondono con multiply"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "sites/malfy/index.html"
+        ],
+        "createdAt": "2026-12-02T06:26:25.960Z",
+        "reason": "agent: L67 è il testo SVG del fallback no-WebGL, navy #0d2238 su rettangolo crema #f5eedd (contrasto ~14:1); falso positivo"
       }
     ]
   }

@@ -227,6 +227,20 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "malfy",
+      "name": "Malfy Gin",
+      "sector": "spirits",
+      "official": "https://www.malfygin.com/",
+      "status": "dev",
+      "category": "Gin italiano · Moncalieri",
+      "concept": "La costa in una bottiglia",
+      "colors": {
+        "bg": "#0d2238",
+        "fg": "#f5eedd",
+        "accent": "#f2cf3c"
+      }
     }
   ]
 }
