@@ -15,6 +15,7 @@
 ## Dati del progetto
 
 - **Brand**: Hotel Residence Villa Ravino (Villa & Giardini Ravino)
+- **Logo**: quello ufficiale di ravino.it (`media/logo.png`, il tondo con i due archi), con la scritta RAVINO in Bodoni Moda; usato in intestazione, preloader, footer e favicon
 - **Settore** (`sector` in `sites.json`): `hospitality`
 - **Sito ufficiale**: https://www.ravino.it/it
 - **Riferimento di regia**: https://www.era-residence.com/ (struttura, ritmo e transizioni; codice riscritto da zero)
@@ -63,8 +64,8 @@
 | 8 | Monolocali, appartamenti e camere | mare | testo a righe |
 | 9 | Piscine (schede) | foto | pinned e più lungo (520vh): le quattro foto si alternano con un **taglio obliquo** legato allo scroll, le schede si accendono; solo dopo l'ultima foto zoom e dissolvenza verso il capitolo successivo |
 | 10 | "Lo spazio per vivere" | calce | pannello che si apre, collage con parallax opposti, riquadro ad arco azzurro |
-| 11 | Giardini Ravino | salvia | un **cerchio** si apre nel colore e diventa il parco a tutto schermo, la foto ruota e scala |
-| 12 | Saletta Moby Dick, Cactus Lounge Café, Eventi, Anima green | glicine | tooltip verde cactus che seguono il cursore |
+| 11 | Giardini Ravino | salvia | un **cerchio** si apre nel colore e diventa il parco a tutto schermo, la foto ruota e scala; il titolo sta sotto l'intestazione, mai sopra il logo |
+| 12 | Saletta Moby Dick, Cactus Lounge Café, Eventi, Anima green | glicine | su desktop una **scheda con la foto del luogo** e il testo segue il cursore; su mobile il tocco apre la voce a fisarmonica con foto e testo |
 | 13 | Prenota direttamente | foto | foto a tutto schermo pinned |
 | 14 | Footer | cactus | la foto della CTA si stringe in una **cartolina inclinata** con angoli tondi e sale, il contatto scala in primo piano |
 

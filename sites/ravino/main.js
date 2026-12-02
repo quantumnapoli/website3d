@@ -634,18 +634,56 @@
     });
   }
 
-  /* ---------- 12. TOOLTIP che seguono il cursore ---------- */
+  /* ---------- 12. I LUOGHI: foto e testo del luogo ----------
+     Con il mouse la scheda (foto + testo) segue il cursore; su touch la voce
+     si apre e mostra la foto del luogo sotto il titolo. */
   function initTips() {
+    const items = $$('.other__i');
     const tip = $('.tip');
-    if (!tip || !window.matchMedia('(hover: hover)').matches) return;
+    const tImg = $('.tip__img img');
+    const tTx = $('.tip__t');
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    let open = null;
+    const toggle = (li, v) => {
+      const more = $('.other__more', li);
+      $('.other__b', li).setAttribute('aria-expanded', String(v));
+      gsap.to(more, { height: v ? 'auto' : 0, duration: D.m, ease: 'InOut', onComplete: () => ScrollTrigger.refresh() });
+      if (v) gsap.fromTo($('img', more), { scale: 1.2 }, { scale: 1, duration: D.l, ease: 'Out' });
+    };
+    items.forEach((li) => {
+      $('.other__b', li).addEventListener('click', () => {
+        if (hover) return; // su desktop basta passarci sopra
+        if (open && open !== li) toggle(open, false);
+        const v = open !== li;
+        toggle(li, v);
+        open = v ? li : null;
+        // la voce aperta non deve finire sotto il logo dell'intestazione
+        if (v) gsap.delayedCall(D.m + 0.05, () => { if (li.getBoundingClientRect().top < 90) lenis.scrollTo(li, { offset: -96, duration: 0.8 }); });
+      });
+    });
+    if (!hover || !tip) return;
+    items.forEach((li) => { new Image().src = li.dataset.img; }); // foto pronte al primo passaggio
     const xTo = gsap.quickTo(tip, 'x', { duration: 0.5, ease: 'power3' });
     const yTo = gsap.quickTo(tip, 'y', { duration: 0.5, ease: 'power3' });
-    $$('[data-tip]').forEach((li) => {
-      li.addEventListener('mouseenter', (e) => { tip.textContent = li.dataset.tip; gsap.set(tip, { x: e.clientX + 18, y: e.clientY + 18 }); gsap.to(tip, { opacity: 1, scale: 1, duration: 0.4, ease: 'Out' }); });
-      li.addEventListener('mouseleave', () => gsap.to(tip, { opacity: 0, scale: 0.9, duration: 0.3, ease: 'In' }));
-      li.addEventListener('mousemove', (e) => { xTo(e.clientX + 18); yTo(e.clientY + 18); });
+    // la scheda resta sempre dentro lo schermo
+    const place = (e) => [
+      Math.min(e.clientX + 22, window.innerWidth - tip.offsetWidth - 16),
+      Math.min(e.clientY + 22, window.innerHeight - tip.offsetHeight - 16),
+    ];
+    items.forEach((li) => {
+      const btn = $('.other__b', li);
+      btn.addEventListener('mouseenter', (e) => {
+        tImg.src = li.dataset.img;
+        tTx.textContent = li.dataset.tip;
+        const [x, y] = place(e);
+        gsap.set(tip, { x, y });
+        gsap.to(tip, { opacity: 1, scale: 1, duration: 0.4, ease: 'Out', overwrite: true });
+        gsap.fromTo(tImg, { scale: 1.25 }, { scale: 1, duration: 0.9, ease: 'Out' });
+      });
+      btn.addEventListener('mouseleave', () => gsap.to(tip, { opacity: 0, scale: 0.9, duration: 0.3, ease: 'In', overwrite: true }));
+      btn.addEventListener('mousemove', (e) => { const [x, y] = place(e); xTo(x); yTo(y); });
     });
-    // con lo scroll il cursore resta fermo ma la voce scorre via: il tooltip si chiude
+    // con lo scroll il cursore resta fermo ma la voce scorre via: la scheda si chiude
     lenis.on('scroll', () => { if (gsap.getProperty(tip, 'opacity') > 0) gsap.to(tip, { opacity: 0, scale: 0.9, duration: 0.25, overwrite: true }); });
   }
 

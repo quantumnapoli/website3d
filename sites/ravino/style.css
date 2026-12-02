@@ -170,9 +170,12 @@ html.lenis, html.lenis body { height: auto; }
 .hdr > * { pointer-events: auto; }
 .on-light { color: var(--ink) !important; }
 .hdr.is-menu { color: var(--c-cream) !important; }
-.mark { display: flex; align-items: center; gap: 12rem; padding-top: 6rem; }
-.mark .sym { width: 22rem; height: 22rem; animation: spin 18s linear infinite; }
-.mark__w { font-family: var(--f-display); font-stretch: 125%; font-weight: 400; font-size: 26rem; letter-spacing: -.04em; line-height: 1; }
+/* logo ufficiale di ravino.it: il tondo con i due archi e la scritta RAVINO in Bodoni Moda */
+.logo-mark { display: block; width: 34rem; height: 34rem; border-radius: 50%; flex: none; }
+.logo-mark--lg { width: 64rem; height: 64rem; }
+.pre__top .logo-mark { width: 46rem; height: 46rem; }
+.mark { display: flex; align-items: center; gap: 12rem; padding-top: 4rem; }
+.mark__w { font-family: "Bodoni Moda", "Didot", Georgia, serif; font-weight: 400; font-size: 19rem; letter-spacing: .14em; text-transform: uppercase; line-height: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hdr__nav { display: flex; flex-direction: column; align-items: flex-end; gap: 6rem; text-align: right; }
 .menu-btn { display: flex; flex-direction: column; align-items: flex-end; font-family: var(--f-script); font-style: italic; font-size: 24rem; line-height: 1.1; margin-bottom: 6rem; }
@@ -396,19 +399,28 @@ html.lenis, html.lenis body { height: auto; }
 .garden__w { position: absolute; inset: 0; transform-origin: center top; color: var(--c-white); }
 .garden__img { position: absolute; inset: 0 0 -25%; width: 100%; height: 125%; object-fit: cover; will-change: transform; }
 .garden__shade { position: absolute; inset: 0; background: linear-gradient(rgba(10,22,18,.5), rgba(10,22,18,.12) 42%, rgba(10,22,18,.12) 58%, rgba(10,22,18,.6)); }
-.garden__fit { position: absolute; left: 0; right: 0; top: 4vh; font-family: var(--f-display); font-stretch: 125%; font-weight: 240; line-height: .9; text-align: center; white-space: nowrap; letter-spacing: -.05em; }
+.garden__fit { position: absolute; left: 0; right: 0; top: 150rem; font-family: var(--f-display); font-stretch: 125%; font-weight: 240; line-height: .9; text-align: center; white-space: nowrap; letter-spacing: -.05em; }
 .garden__tx { position: absolute; left: 110rem; bottom: 9vh; width: 600rem; display: flex; flex-direction: column; gap: 20rem; }
 .garden__w { will-change: clip-path; }
 
 /* 12. altro */
 .other { background: var(--paint); color: var(--ink); z-index: 2; padding: 0 var(--gut) 180rem; display: flex; flex-direction: column; align-items: center; gap: 40rem; text-align: center; }
 .other__list { display: flex; flex-direction: column; align-items: center; }
-.other__list li { cursor: default; position: relative; transition: opacity .4s; }
+.other__list li { position: relative; transition: opacity .4s; }
+.other__b { cursor: pointer; text-align: center; }
+/* su desktop il luogo si apre nella scheda che segue il cursore; su touch si apre sotto la voce */
+.other__more { height: 0; overflow: hidden; }
+.other__more figure { width: 100%; aspect-ratio: 4 / 3; border-radius: 12rem; overflow: hidden; margin-top: 12rem; }
+.other__more img { width: 100%; height: 100%; object-fit: cover; }
+.other__more p { margin: 12rem 0 22rem; }
 .other__list sup { font-size: .3em; vertical-align: top; margin-left: .1em; }
 .other__list:hover li { opacity: .35; }
 .other__list li:hover { opacity: 1; }
 .other__p { max-width: 420rem; }
-.tip { position: fixed; left: 0; top: 0; z-index: 60; width: 260rem; padding: 16rem 18rem; border-radius: 12rem; background: var(--c-dark); color: var(--c-cream); font-size: var(--p2); line-height: 1.45; pointer-events: none; opacity: 0; transform: scale(.9); text-align: left; }
+.tip { position: fixed; left: 0; top: 0; z-index: 60; width: 320rem; padding: 10rem 10rem 16rem; border-radius: 14rem; background: var(--c-dark); color: var(--c-cream); font-size: var(--p2); line-height: 1.45; pointer-events: none; opacity: 0; transform: scale(.9); text-align: left; }
+.tip__img { aspect-ratio: 4 / 3; border-radius: 8rem; overflow: hidden; margin-bottom: 12rem; }
+.tip__img img { width: 100%; height: 100%; object-fit: cover; }
+.tip__t { padding: 0 8rem; }
 
 /* 13. cta */
 .cta { height: 175vh; background: var(--c-dark); z-index: 2; }
@@ -433,7 +445,8 @@ html.lenis, html.lenis body { height: auto; }
 /* ---------- mobile ---------- */
 @media (max-width: 991px) {
   .hdr { padding: 14rem 16rem 0 10rem; }
-  .mark__w { font-size: 22rem; }
+  .mark__w { font-size: 16rem; }
+  .logo-mark { width: 30rem; height: 30rem; }
   .menu-btn { font-size: 21rem; }
   /* su mobile l'indicatore fisso coprirebbe i testi in basso: si nasconde */
   .chap { display: none; }
@@ -504,7 +517,10 @@ html.lenis, html.lenis body { height: auto; }
   .space__img3 { height: 420rem; }
   .garden-area { height: 260vh; }
   .garden__tx { left: 20rem; right: 20rem; width: auto; bottom: 8vh; }
-  .other__list li { font-size: 28rem; }
+  .other__b { font-size: 28rem; }
+  .other__list { width: 100%; }
+  .other__list li { width: 100%; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); padding: 10rem 0; }
+  .other__list:hover li { opacity: 1; }
   .cta { height: 150vh; }
   .cta__p { width: calc(100% - 40rem); top: 90rem; }
   .cta__t .d1 { font-size: 40rem; }

@@ -9,10 +9,11 @@
   <meta property="og:title" content="Villa Ravino — Il tuo rifugio segreto a Ischia">
   <meta property="og:image" content="media/thumb.jpg">
   <meta name="theme-color" content="#15372c">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2316302a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f3f1e9' font-family='serif'>R</text></svg>">
+  <link rel="icon" href="media/logo.png">
+  <link rel="apple-touch-icon" href="media/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kalnia:wdth,wght@100..125,200..600&family=Newsreader:ital,opsz,wght@1,6..72,300..500&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..500&family=Kalnia:wdth,wght@100..125,200..600&family=Newsreader:ital,opsz,wght@1,6..72,300..500&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="media/hero.jpg">
   <link rel="stylesheet" href="style.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
@@ -27,7 +28,7 @@
     <div class="pre__bg"></div>
     <div class="pre__bands"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pre__ctn">
-      <div class="pre__top"><span class="sym sym--light"></span></div>
+      <div class="pre__top"><img class="logo-mark" src="media/logo.png" alt="" width="150" height="150"></div>
       <div class="pre__mid">
         <span class="lab lab--wide" data-r="a">Forio</span>
         <div class="pre__logo">
@@ -46,7 +47,7 @@
 
   <!-- ========== HEADER ========== -->
   <header class="hdr" data-theme>
-    <a class="mark" href="#top" aria-label="Villa Ravino, torna su" data-magnetic><span class="sym"></span><span class="mark__w">Ravino</span></a>
+    <a class="mark" href="#top" aria-label="Villa Ravino, torna su" data-magnetic><img class="logo-mark" src="media/logo.png" alt="" width="150" height="150"><span class="mark__w">Ravino</span></a>
     <nav class="hdr__nav" aria-label="Principale">
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
         <span class="menu-btn__l"><span>Menu</span><span>Chiudi</span></span>
@@ -317,13 +318,25 @@
       <span class="vline" data-r="line"></span>
       <p class="lab" data-r="p">Un laboratorio<br>a cielo aperto</p>
       <ul class="other__list">
-        <li class="h4" data-tip="Uno spazio ricavato da un'antica cisterna, con una mirabile vista sul mare: mostre, convegni, stage di yoga e di musica.">Saletta Moby Dick<sup>*</sup></li>
-        <li class="h4" data-tip="Una vecchia pertinenza agricola nel cuore del giardino: colazioni, light lunch, aperitivi, cene e il Cactus Cocktail.">Cactus Lounge Café<sup>*</sup></li>
-        <li class="h4" data-tip="Mostre d'arte, convegni, conferenze e serate nel nome della cultura, della natura, dell'enogastronomia e della musica.">Eventi &amp; shooting<sup>*</sup></li>
-        <li class="h4" data-tip="Nata nei primi anni '70, tra le prime strutture dell'isola a installare sul tetto i pannelli solari, poi i fotovoltaici per tutto l'hotel residence.">Anima green<sup>*</sup></li>
+        <li class="other__i" data-tip="Uno spazio ricavato da un'antica cisterna, con una mirabile vista sul mare: mostre, convegni, stage di yoga e di musica." data-img="media/o1.jpg">
+          <button type="button" class="h4 other__b" aria-expanded="false">Saletta Moby Dick<sup>*</sup></button>
+          <div class="other__more"><figure><img src="media/o1.jpg" alt="La Saletta Moby Dick, sala bianca a volta" loading="lazy"></figure><p class="p2">Uno spazio ricavato da un'antica cisterna, con una mirabile vista sul mare: mostre, convegni, stage di yoga e di musica.</p></div>
+        </li>
+        <li class="other__i" data-tip="Una vecchia pertinenza agricola nel cuore del giardino: colazioni, light lunch, aperitivi, cene e il Cactus Cocktail." data-img="media/o2.jpg">
+          <button type="button" class="h4 other__b" aria-expanded="false">Cactus Lounge Café<sup>*</sup></button>
+          <div class="other__more"><figure><img src="media/o2.jpg" alt="Il salottino del Cactus Lounge Café" loading="lazy"></figure><p class="p2">Una vecchia pertinenza agricola nel cuore del giardino: colazioni, light lunch, aperitivi, cene e il Cactus Cocktail.</p></div>
+        </li>
+        <li class="other__i" data-tip="Mostre d'arte, convegni, conferenze e serate nel nome della cultura, della natura, dell'enogastronomia e della musica." data-img="media/o3.jpg">
+          <button type="button" class="h4 other__b" aria-expanded="false">Eventi &amp; shooting<sup>*</sup></button>
+          <div class="other__more"><figure><img src="media/o3.jpg" alt="Un incontro nella saletta di Villa Ravino" loading="lazy"></figure><p class="p2">Mostre d'arte, convegni, conferenze e serate nel nome della cultura, della natura, dell'enogastronomia e della musica.</p></div>
+        </li>
+        <li class="other__i" data-tip="Nata nei primi anni '70, tra le prime strutture dell'isola a installare sul tetto i pannelli solari, poi i fotovoltaici per tutto l'hotel residence." data-img="media/o4.jpg">
+          <button type="button" class="h4 other__b" aria-expanded="false">Anima green<sup>*</sup></button>
+          <div class="other__more"><figure><img src="media/o4.jpg" alt="Il parco botanico Giardini Ravino" loading="lazy"></figure><p class="p2">Nata nei primi anni '70, tra le prime strutture dell'isola a installare sul tetto i pannelli solari, poi i fotovoltaici per tutto l'hotel residence.</p></div>
+        </li>
       </ul>
       <p class="p2 other__p" data-r="p">Una scenografia sempre più apprezzata anche per shooting di moda e design, nel verde rigoglioso del Cactus Lounge Café e nella sala Moby Dick con la sua architettura visionaria.</p>
-      <div class="tip" aria-hidden="true"></div>
+      <div class="tip" aria-hidden="true"><figure class="tip__img"><img alt="" src="media/o1.jpg"></figure><p class="tip__t"></p></div>
     </section>
 
     <!-- ========== 13. CTA ========== -->
@@ -345,7 +358,7 @@
     <footer class="sec foot" data-bg="dark" id="contatti">
       <div class="foot__s">
         <div class="foot__c">
-          <span class="sym sym--light" data-ft="ctn"></span>
+          <img class="logo-mark logo-mark--lg" src="media/logo.png" alt="Logo Villa Ravino" width="150" height="150" data-ft="ctn">
           <a class="d2 foot__phone" href="tel:+39081997783" data-ft="h">+39 081 997783</a>
           <p class="lab" data-ft="p">Hotel Residence Villa Ravino<br>Via Provinciale Panza 140B, Forio d'Ischia</p>
           <p class="foot__links" data-ft="ctn"><a class="lab" href="mailto:info@ravino.it" data-hover>info@ravino.it</a><a class="lab" href="https://www.instagram.com/villa_ravino/" target="_blank" rel="noopener" data-hover>Instagram</a><a class="lab" href="https://www.facebook.com/ischiaBB" target="_blank" rel="noopener" data-hover>Facebook</a></p>
