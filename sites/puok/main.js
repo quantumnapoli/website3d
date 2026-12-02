@@ -279,6 +279,30 @@ function introTimeline(S, stage, lenis) {
   return { tl, shake, finish: finishIntro, jumpToEnd };
 }
 
+/* ---------------------------------------------------------------- INGRESSO */
+// "Tocca per entrare": il gesto sblocca l'audio, così il Big Bang si sente. Niente schermata con reduced-motion
+// (l'intro non si anima) né nei browser automatizzati dei test (?gate la forza).
+function entryGate() {
+  const g = $('#gate');
+  const force = new URLSearchParams(location.search).has('gate');
+  if (!g || reducedMotion || (navigator.webdriver && !force)) { if (g) g.remove(); return Promise.resolve(); }
+  if (window.matchMedia('(pointer: fine)').matches) $('.gate__label', g).textContent = 'Clicca per entrare';
+  root.classList.add('is-gated');
+  g.hidden = false;
+  gsap.fromTo(g.children, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.1 });
+  $('.gate__go', g).focus({ preventScroll: true });
+  return new Promise((resolve) => {
+    let done = false;
+    g.addEventListener('click', (e) => {
+      if (done) return; done = true;
+      window.w3dAudio?.set(!e.target.closest('[data-w3d-mute]'));
+      root.classList.remove('is-gated');
+      gsap.to(g, { autoAlpha: 0, duration: 0.3, ease: 'power2.out', onComplete: () => g.remove() });
+      resolve();
+    });
+  });
+}
+
 /* ---------------------------------------------------------------- AVVIO */
 async function main() {
   // video: versione 720 px all-intra su mobile (seek più rapidi, metà del peso)
@@ -308,9 +332,11 @@ async function main() {
     $('.hero__sticky').prepend(fb);
   }
   await Promise.race([document.fonts ? document.fonts.ready : null, new Promise((r) => setTimeout(r, 2500))]);
-  breathe.kill();
-
+  // la timeline dell'intro va creata prima dell'ingresso: imposta gli stati iniziali (logo, faccia, testi nascosti)
   const intro = introTimeline(S, stage, lenis);
+  await entryGate(); // il nucleo continua a pulsare finché non si entra
+  breathe.kill();
+  gsap.set('.intro__core', { scale: 0 });
   if (reducedMotion) { intro.jumpToEnd(); intro.finish(); } else intro.tl.play();
 
   if (S) heroScene(S, stage, intro.shake);

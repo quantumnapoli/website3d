@@ -67,6 +67,8 @@ https://puok-landing-202606.netlify.app/ Dovresti inserire questo all'interno de
 - **Idea portante**: "Big Bang arancione". La felicità arancione nasce da un punto nello spazio e diventa un universo di
   panini. Il filo è la Trilogia Cosmica, che PUOK ha già raccontato come saga spaziale.
 - **Intro wow**, circa 5 s, saltabile e rispettosa di reduced-motion:
+  - ingresso "Tocca per entrare" (su desktop "Clicca per entrare") con "Entra senza audio": il tocco sblocca l'audio,
+    così il Big Bang si sente. Saltato con reduced-motion e nei browser automatizzati dei test (`?gate` lo forza);
   - un puntino arancione pulsa nel buio stellato e implode;
   - poi esplode: anello di particelle e onda d'urto. Il cerchio arancione riempie lo schermo e il faccione di Egidio si
     disegna a tratto blu, con un occhiolino;

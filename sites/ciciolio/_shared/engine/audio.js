@@ -4,7 +4,7 @@
 // data-sfx="off" spegne gli effetti automatici.
 // I browser bloccano l'audio finché l'utente non tocca la pagina: la musica parte al primo click/tap/tasto,
 // con dissolvenza in entrata. Il pulsante in basso a sinistra la spegne e la riaccende (scelta ricordata).
-// API per i siti: window.w3dAudio.sfx('whoosh' | 'tick' | 'boom' | 'rise' | 'sizzle' | 'knock' | 'pop' | 'zap', ...parametri)
+// API per i siti: window.w3dAudio.set(true | false) dentro un gesto, window.w3dAudio.sfx('whoosh' | 'tick' | 'boom' | 'rise' | 'sizzle' | 'knock' | 'pop' | 'zap', ...parametri)
 
 const KEY = 'w3d-audio';
 const readPref = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
@@ -127,7 +127,7 @@ export function siteAudio({ src, volume = 0.4, sfx = true, loopSeconds = 0 } = {
   // primo gesto utile: i browser sbloccano l'audio solo qui
   const gestures = ['pointerdown', 'keydown', 'touchend'];
   const onGesture = (e) => {
-    if (e.target && e.target.closest && e.target.closest('.w3d-snd')) return; // ci pensa il pulsante
+    if (e.target && e.target.closest && e.target.closest('.w3d-snd, [data-w3d-mute]')) return; // ci pensa il pulsante (o la scelta "senza audio")
     gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
     if (wanted) startMusic(); else { ensureCtx(); ctx.resume().catch(() => {}); }
   };
@@ -259,6 +259,13 @@ export function siteAudio({ src, volume = 0.4, sfx = true, loopSeconds = 0 } = {
     },
   };
   const api = {
+    // accende o spegne l'audio dal sito (es. una schermata d'ingresso); va chiamato dentro un gesto dell'utente
+    set(on) {
+      gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
+      wanted = !!on; writePref(wanted ? 'on' : 'off');
+      if (wanted) startMusic(); else stopMusic();
+      paint();
+    },
     sfx(name, ...args) { if (!sfx || !live() || !FX[name]) return; try { FX[name](...args); } catch { /* audio non critico */ } },
     get on() { return wanted && started; },
     get loaded() { return !!buffer; },
