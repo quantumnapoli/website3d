@@ -233,14 +233,17 @@
       "name": "Malfy Gin",
       "sector": "spirits",
       "official": "https://www.malfygin.com/",
-      "status": "dev",
+      "status": "live",
       "category": "Gin italiano · Moncalieri",
       "concept": "La costa in una bottiglia",
       "colors": {
         "bg": "#0d2238",
         "fg": "#f5eedd",
         "accent": "#f2cf3c"
-      }
+      },
+      "netlify": "malfy-costa-3d-concept",
+      "siteId": "1af47ab0-4e15-4004-93a2-df4f867cb023",
+      "url": "https://malfy-costa-3d-concept.netlify.app"
     }
   ]
 }

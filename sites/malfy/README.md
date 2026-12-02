@@ -74,7 +74,7 @@
   "Originale" tagliato, copy del rito fuori schermo, bottiglia sopra i testi su mobile (gamma, distilleria, rito, finale).
 - `scripts/perf.mjs`: **non completato** (timeout: su GPU software la trasmissione del vetro è troppo lenta da misurare).
   Su mobile il vetro non usa la trasmissione e lo shader del mare è semplificato; il canvas si spegne durante la sezione orizzontale.
-- Non pubblicato su Netlify (nessun `siteId` in `sites.json`): stato `dev`.
+- Pubblicato su Netlify: https://malfy-costa-3d-concept.netlify.app (progetto `malfy-costa-3d-concept`). Test `--remote` non eseguibile dal container (host non raggiungibile dal proxy).
 
 ## Autovalutazione
 
