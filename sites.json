@@ -238,11 +238,11 @@
       "url": "https://villa-ravino-3d-concept.netlify.app",
       "status": "live",
       "category": "Hotel Residence · Forio d'Ischia",
-      "concept": "Il giardino a capitoli — colori che si fondono con lo scroll",
+      "concept": "Il giardino a capitoli — pastelli che si fondono con lo scroll",
       "colors": {
         "bg": "#15372c",
-        "fg": "#f5f1e8",
-        "accent": "#ecd27a"
+        "fg": "#f3f1e9",
+        "accent": "#c6dbe0"
       }
     }
   ]

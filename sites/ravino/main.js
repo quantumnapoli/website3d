@@ -198,23 +198,24 @@
   }
 
   /* ---------- colore dei capitoli: lo sfondo si trasforma con lo scroll ---------- */
-  const PAL = { dark: '#15372c', agave: '#8da58f', sky: '#a9cfdb', bouga: '#b23a6b', limone: '#ecd27a', cream: '#f5f1e8' };
-  const INK = { dark: '#13211c', light: '#f5f1e8' };
+  const PAL = { dark: '#15372c', sky: '#c6dbe0', salvia: '#cfdacb', sabbia: '#ece2cf', cipria: '#ecd7d1', glicine: '#dcd7e8', burro: '#f0e6c2', cream: '#f3f1e9' };
+  const INK = { dark: '#13211c', light: '#f3f1e9' };
   // [sezione, frazione dello scroll interno (0 = quando la sezione arriva), colore, testo]
+  // tutti pastello della stessa gradazione: il cambio si sente ma non stacca
   const STOPS = [
     ['.hero-area', 0, 'dark', 'light'],
     ['.intro', 0, 'sky', 'dark'],
-    ['.reasons', 0.02, 'agave', 'dark'],
+    ['.reasons', 0.02, 'salvia', 'dark'],
     ['.reasons', 0.3, 'sky', 'dark'],
-    ['.reasons', 0.56, 'bouga', 'light'],
+    ['.reasons', 0.56, 'cipria', 'dark'],
     ['.quote', 0, 'dark', 'light'],
     ['.hscroll', 0, 'cream', 'dark'],
-    ['.hscroll', 0.24, 'limone', 'dark'],
-    ['.hscroll', 0.66, 'dark', 'light'],
-    ['.units', 0, 'agave', 'dark'],
+    ['.hscroll', 0.24, 'burro', 'dark'],
+    ['.hscroll', 0.66, 'sabbia', 'dark'],
+    ['.units', 0, 'sky', 'dark'],
     ['.space', 0, 'cream', 'dark'],
-    ['.garden-area', 0, 'bouga', 'light'],
-    ['.other', 0, 'dark', 'light'],
+    ['.garden-area', 0, 'salvia', 'dark'],
+    ['.other', 0, 'glicine', 'dark'],
   ];
   function initPaint() {
     const root = document.documentElement.style;
@@ -511,7 +512,7 @@
     const wipe = document.createElement('div');
     wipe.className = 'units__wipe';
     $('.units__media', root).appendChild(wipe);
-    const COLS = [PAL.bouga, PAL.limone, PAL.sky, PAL.dark, PAL.cream];
+    const COLS = [PAL.cipria, PAL.burro, PAL.salvia, PAL.glicine, PAL.sabbia];
     names.forEach((n, k) => k && A.h(n, 'initial'));
     A.h(names[0], 'initial');
     ScrollTrigger.create({ trigger: root, start: 'top 70%', once: true, onEnter: () => A.h(names[0], 'reveal', 0.1) });
@@ -533,15 +534,20 @@
     }
     $('[data-next]', root).addEventListener('click', () => go(i + 1, 1));
     $('[data-prev]', root).addEventListener('click', () => go(i - 1, -1));
-    // swipe su touch e trascinamento col mouse
-    let sx = null;
+    // swipe orizzontale: conta solo un gesto nato e finito sulla foto, più orizzontale che verticale.
+    // Se il browser prende il gesto per scrollare (pointercancel) lo stato si azzera: niente cambi fantasma.
     const media = $('.units__media', root);
-    media.addEventListener('pointerdown', (e) => { sx = e.clientX; });
-    window.addEventListener('pointerup', (e) => {
-      if (sx === null) return;
-      const dx = e.clientX - sx;
-      sx = null;
-      if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    let g = null;
+    media.addEventListener('pointerdown', (e) => { if (e.isPrimary) g = { id: e.pointerId, x: e.clientX, y: e.clientY }; });
+    const reset = () => { g = null; };
+    media.addEventListener('pointercancel', reset);
+    media.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') reset(); });
+    media.addEventListener('pointerup', (e) => {
+      if (!g || e.pointerId !== g.id) return reset();
+      const dx = e.clientX - g.x;
+      const dy = e.clientY - g.y;
+      reset();
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
     });
     root.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowRight') go(i + 1, 1);
@@ -668,7 +674,7 @@
       menu.setAttribute('aria-hidden', String(!v));
       document.body.classList.toggle('menu-open', v);
       $('.hdr').classList.toggle('is-menu', v);
-      if (v) { lock(); $('.hdr').classList.remove('on-light'); tl.timeScale(1).play(); } else { unlock(); tl.timeScale(1.6).reverse(); ScrollTrigger.refresh(); }
+      if (v) { lock(); tl.timeScale(1).play(); } else { unlock(); tl.timeScale(1.6).reverse(); ScrollTrigger.refresh(); }
     };
     btn.addEventListener('click', () => set(!open));
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) set(false); });

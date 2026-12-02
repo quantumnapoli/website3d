@@ -33,9 +33,10 @@
   propria da Ravino: **ogni capitolo ha un colore del giardino** e lo sfondo si trasforma con lo scroll da uno all'altro.
   Seconda versione, su richiesta del committente: "ora lo dobbiamo staccare da quello che era l'altro".
 - **Prodotto eroe**: la villa bianca con le arcate e la piscina, e il parco botanico.
-- **Palette** (colori di capitolo, fusi da `initPaint()` in `main.js` tramite le variabili `--paint` / `--ink`):
-  verde cactus `#15372c`, agave `#8da58f`, mare `#a9cfdb`, bouganville `#b23a6b`, limone `#ecd27a`, calce `#f5f1e8`,
-  inchiostro `#13211c`.
+- **Palette**: tutti pastello della stessa gradazione (richiesta del committente: "colori pastello che non spaccano l'occhio"),
+  fusi da `initPaint()` in `main.js` tramite `--paint` / `--ink`: azzurro mare `#c6dbe0`, salvia `#cfdacb`, sabbia `#ece2cf`,
+  cipria `#ecd7d1`, glicine `#dcd7e8`, burro `#f0e6c2`, calce `#f3f1e9`; testo sempre inchiostro `#13211c`.
+  Il verde cactus `#15372c` resta solo per preloader, menu, footer e sotto le foto.
 - **Font** (Google Fonts): **Kalnia** largo e in minuscolo per i titoli (l'opposto del maiuscolo condensato di Era),
   **Newsreader** corsivo per la parola accento, **Schibsted Grotesk** per testi ed etichette.
 - **Call to action**: sì. "Prenota" in header, bottoni circolari "Prenota ora / direttamente / il soggiorno" verso
@@ -54,22 +55,23 @@
 | 0 | Preloader verde con logo, "Forio · d'Ischia", linea di progresso | cactus | lettere che ruotano, poi **cinque persiane** nei colori del giardino salgono in sequenza e si riaprono dall'alto sull'hero, che scala da 1,3 a 1 |
 | 1 | Hero "Villa Ravino / Ischia" sulla piscina | foto | pinned: le lettere del nome si **disperdono come foglie** (word scatter, catalogo 029), titolo e foto salgono, poi zoom ×2 |
 | 2 | "Tre ragioni per scegliere Ravino" | mare | il **pannello** sale stretto e con angoli tondi e si allarga a tutto schermo; **marquee su due righe opposte** legato allo scroll (catalogo 024) |
-| 3 | Tre ragioni: Parco botanico, Piscine termali, Il belvedere | agave → mare → bouganville | pinned: il fondo cambia colore a ogni ragione, foto in una finestra ad arco con cambio **a iris circolare**; alla fine la finestra si allarga a tutto schermo |
+| 3 | Tre ragioni: Parco botanico, Piscine termali, Il belvedere | salvia → mare → cipria | pinned: il fondo cambia colore a ogni ragione, foto in una finestra ad arco con cambio **a iris circolare**; alla fine la finestra si allarga a tutto schermo |
 | 4 | Citazione di Luca D'Ambra | foto | le parole **si accendono una a una** con lo scroll (paragraph highlight, catalogo 006) |
-| 5 | Concept + "Il tuo rifugio segreto" + "Tra la villa e il parco, solo pochi passi" | calce → limone → cactus | scorrimento orizzontale pinned, il colore cambia a ogni pannello; righe del titolo in direzioni opposte, percorso Napoli → Forio disegnato |
+| 5 | Concept + "Il tuo rifugio segreto" + "Tra la villa e il parco, solo pochi passi" | calce → burro → sabbia | scorrimento orizzontale pinned, il colore cambia a ogni pannello; righe del titolo in direzioni opposte, percorso Napoli → Forio disegnato |
 | 6 | La scia del traghetto verso Ischia | foto | foschia nel colore del capitolo che si dissolve, zoom 1,18 → 1 |
-| 7 | Unità abitative (slider) | agave | frecce/swipe/tastiera, cambio con una **tenda di colore** diversa per ogni alloggio |
-| 8 | Monolocali, appartamenti e camere | agave | testo a righe |
+| 7 | Unità abitative (slider) | mare | frecce/swipe/tastiera, cambio con una **tenda di colore** diversa per ogni alloggio |
+| 8 | Monolocali, appartamenti e camere | mare | testo a righe |
 | 9 | Piscine (schede) | foto | pinned: schede che si accendono, foto che salgono; alla fine zoom ×2 e dissolvenza |
-| 10 | "Lo spazio per vivere" | calce | pannello che si apre, collage con parallax opposti, riquadro ad arco bouganville |
-| 11 | Giardini Ravino | bouganville | un **cerchio** si apre nel colore e diventa il parco a tutto schermo, la foto ruota e scala |
-| 12 | Saletta Moby Dick, Cactus Lounge Café, Eventi, Anima green | cactus | tooltip color limone che seguono il cursore |
+| 10 | "Lo spazio per vivere" | calce | pannello che si apre, collage con parallax opposti, riquadro ad arco azzurro |
+| 11 | Giardini Ravino | salvia | un **cerchio** si apre nel colore e diventa il parco a tutto schermo, la foto ruota e scala |
+| 12 | Saletta Moby Dick, Cactus Lounge Café, Eventi, Anima green | glicine | tooltip verde cactus che seguono il cursore |
 | 13 | Prenota direttamente | foto | foto a tutto schermo pinned |
 | 14 | Footer | cactus | la foto della CTA si stringe in una **cartolina inclinata** con angoli tondi e sale, il contatto scala in primo piano |
 
 Fisso a schermo: marchio "Ravino" con il simbolo che ruota, menu a tutto schermo che si apre **a cerchio dall'angolo**
-in bouganville, **indicatore di capitolo** in basso a sinistra (numero, avanzamento, nome che scorre),
-colore del chrome che segue l'inchiostro del capitolo.
+in verde cactus, **indicatore di capitolo** in basso a sinistra (numero, avanzamento, nome che scorre),
+colore del chrome che segue l'inchiostro del capitolo. Su mobile l'indicatore di capitolo è nascosto per non coprire i testi;
+lo slider cambia foto solo con uno swipe orizzontale nato sulla foto (tap e scroll non la cambiano).
 
 ## Checklist
 
