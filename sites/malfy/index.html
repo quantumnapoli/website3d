@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malfy Gin — La gamma</title>
+  <meta name="description" content="Concept di hero interattiva per Malfy Gin: quattro gin della gamma, ognuno con il suo serve. Tocca un punto per vedere il dettaglio.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f2d3d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%2322a3b5'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/gin-rosa.webp">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Malfy Gin, inizio pagina">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M5 15.5 19 8.5M7.5 6.5l9 11"/></svg>
+      <span>Malfy</span>
+    </a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#top">Gin</a>
+      <a href="#top">Serve</a>
+      <a href="#top">Storia</a>
+      <a href="#top" aria-current="page">La gamma</a>
+    </nav>
+    <span class="nav__meta">IT · 18+</span>
+  </header>
+
+  <main id="top" class="hero">
+    <section class="stage" id="stage" data-mode="lineup" aria-label="La gamma Malfy Gin">
+      <div class="stage__bg" aria-hidden="true"></div>
+      <div class="stage__grid" aria-hidden="true">
+        <i class="l l--v1"></i><i class="l l--v2"></i><i class="l l--h1"></i><i class="l l--floor"></i>
+        <i class="corner corner--tl"></i><i class="corner corner--br"></i>
+      </div>
+
+      <!-- camera: in modalità dettaglio zooma verso il punto scelto -->
+      <div class="camera" id="camera"></div>
+
+      <div class="stage__copy" aria-live="polite">
+        <span class="pill">G.Q.D.I.</span>
+        <h1 class="title">Scegli il tuo gin.</h1>
+        <p class="lede">Quattro gin della gamma, ognuno con il suo serve. Tocca la bottiglia al centro e poi un punto per vedere il dettaglio.</p>
+      </div>
+
+      <div class="sys" aria-hidden="true">
+        <p class="sys__head">MLF/GQDI // SERVE.SYS<br>GAMMA 04 : ONLINE<br>RENDER : STUDIO_MARE</p>
+        <pre class="sys__json" id="sysJson"></pre>
+      </div>
+
+      <p class="coords" id="coords" aria-hidden="true">X 50.0 / Y 100.0<br>ASSE : CENTRO</p>
+
+      <div class="focus-head">
+        <p class="focus-head__k" id="focusK">Gin 01</p>
+        <p class="focus-head__t" id="focusT">Gin Rosa</p>
+      </div>
+      <button class="close" id="close" type="button" aria-label="Torna alla gamma">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>
+      </button>
+      <p class="hint" id="hint" aria-hidden="true"></p>
+
+      <div class="rail">
+        <button class="rail__arrow" id="prev" type="button" aria-label="Gin precedente">
+          <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M31 8H2M8 2 2 8l6 6"/></svg>
+        </button>
+        <ol class="rail__steps" id="steps"></ol>
+        <button class="rail__play" id="play" type="button" aria-label="Metti in pausa lo scorrimento" aria-pressed="false">
+          <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10"/></svg>
+          <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z"/></svg>
+        </button>
+        <button class="rail__arrow" id="next" type="button" aria-label="Gin successivo">
+          <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M1 8h29M24 2l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-labelledby="panelTitle">
+      <h2 class="panel__title" id="panelTitle">In questo serve</h2>
+      <ul class="panel__list" id="cards"></ul>
+      <div class="panel__foot">
+        <div class="spec">
+          <p class="spec__k">Gin di qualità dall'Italia</p>
+          <p class="spec__s" id="specS">70 cl · Gin Rosa</p>
+          <p class="spec__v" id="specV">41% vol</p>
+        </div>
+        <button class="cta" id="explore" type="button">
+          <span>Esplora il serve</span>
+          <svg viewBox="0 0 32 16" aria-hidden="true"><path d="M1 8h29M24 2l6 6-6 6"/></svg>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Malfy Gin. Marchi, nomi e immagini appartengono ai rispettivi titolari. Bevi responsabilmente.
+  </footer>
+</body>
+</html>

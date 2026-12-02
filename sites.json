@@ -227,6 +227,19 @@
         "fg": "#fff4dc",
         "accent": "#ff6b00"
       }
+    },
+    {
+      "slug": "malfy",
+      "name": "Malfy Gin",
+      "sector": "spirits",
+      "status": "draft",
+      "category": "Gin · Italia",
+      "concept": "La gamma — sfilata di bottiglie con zoom sul serve",
+      "colors": {
+        "bg": "#0e2b3a",
+        "fg": "#f4f1ea",
+        "accent": "#22a3b5"
+      }
     }
   ]
 }
