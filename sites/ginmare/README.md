@@ -31,6 +31,15 @@ Sesta richiesta (02/12/2026), testuale:
 
 > fai lo stesso effetto anche per i cocktail
 
+Settima richiesta (02/12/2026), testuale:
+
+> No, non mi piacciono le ricette in questo modo: torna come stava prima.
+>
+> E poi le schede, le card; in realtà non dovevano essere card, devo inventare qualcosa di più figo. Dividi lo schermo in due e non le mettere nelle card. Dividi lo schermo in due e, secondo me, metti solo le bottiglie, Gin Mare Capri e Gin Mare. In ottica quasi stile 3D, che divide in due lo schermo: poi clicchi e fai l'effetto figo.
+
+Subito dopo il committente ha inviato il packshot ufficiale di Gin Mare Capri su fondo bianco (1600×1600),
+scontornato in `media/official/capri-bottle.webp`.
+
 ## Dati del progetto
 
 - **Brand**: Gin Mare
@@ -42,6 +51,7 @@ Sesta richiesta (02/12/2026), testuale:
   - logo e monogramma SVG ufficiali in `media/brand/` (usati come maschera CSS: nav, loader, hero, finale, favicon);
   - foto ufficiali in `media/official/`: bottiglia scontornata, nove botaniche scontornate, alambicco nella cappella,
     gin tonic, gamma, Gin Mare Capri ai Faraglioni, firma "Colección de Autor";
+  - bottiglia di Gin Mare Capri scontornata dal packshot fornito dal committente (`capri-bottle.webp`);
   - colori ufficiali `#4b92db` e `#19497b`; font del sito Avenir (licenziato, sostituito da Manrope) e Oswald (Google Fonts, usato per occhielli e menu).
   - Per questa revisione **nessun nuovo asset Higgsfield**, come chiesto: le nuove sezioni usano solo foto ufficiali.
 - **Cocktail**: le 8 ricette della pagina ufficiale https://www.ginmare.com/drinks/ (Mare Tonic, Very Dirty Maretini,
@@ -49,11 +59,11 @@ Sesta richiesta (02/12/2026), testuale:
   bicchiere e guarnizione tradotti fedelmente dall'inglese, foto ufficiali (5 scontornate, 3 ritagliate ad arco) in
   `media/official/drinks/`, ogni scheda rimanda alla ricetta ufficiale.
 - **Finestre prodotto**: una scheda a tutto schermo per Gin Mare e una per Gin Mare Capri (`<dialog>`), aperte dalle card
-  della gamma e dal pulsante "Scopri Gin Mare" nella sezione Bottiglia; link diretti `#gin-mare` e `#gin-mare-capri`.
-  La scheda cresce dall'elemento cliccato fino a tutto schermo. Testi tradotti dalla pagina prodotto ufficiale
-  (origine, botaniche, produzione artigianale, Capri); foto ufficiali (alambicco, terrazza, Capri ai Faraglioni);
-  i chip "Da bere così" chiudono la scheda e portano la carta del cocktail scelto al centro del bancone.
-  Per Gin Mare Capri non si indica la gradazione: il sito ufficiale non la riporta.
+  metà dello schermo diviso e dal pulsante "Scopri Gin Mare" nella sezione Bottiglia; link diretti `#gin-mare` e `#gin-mare-capri`.
+  La scheda cresce dalla bottiglia cliccata (o dalla bottiglia della sezione Bottiglia) fino a tutto schermo. Testi tradotti dalla pagina prodotto ufficiale
+  (origine, botaniche, produzione artigianale, Capri); foto ufficiali (alambicco, terrazza) e le due bottiglie scontornate;
+  i chip "Da bere così" chiudono la scheda e portano il cocktail scelto al centro della ruota.
+  Gradazione e formato di Gin Mare Capri (42,7% vol., 700 ml) letti sull'etichetta del packshot fornito dal committente.
 - **I gin della gamma**: confermato dal committente: sono 2. Il committente aveva chiesto "4 tipi di gin", ma il sito ufficiale (pagine IT, ES e globale) elenca
   solo **Gin Mare** e **Gin Mare Capri**. La sezione "I gin" mostra quindi le due referenze verificate; le altre due
   si aggiungono appena il committente ne indica i nomi.
@@ -125,8 +135,8 @@ Sesta richiesta (02/12/2026), testuale:
 | 5 | La goccia | pin | goccia liquida 3D (shader), le 4 tinte si fondono | "Insieme" | luce che vira al giallo limone |
 | 5b | La bottiglia | pin | la goccia si ritira, sale la bottiglia ufficiale; le nove botaniche ufficiali le orbitano attorno in pseudo-3D (profondità, scala, parallax col puntatore), caustiche | "Il Mediterraneo, in bottiglia." + firma | sipario giallo limone |
 | 6 | Capri | video C | bergamotto e limone | marquee "Bergamotto · Limone" | — |
-| 6c | Cocktail | pin lungo | lo stesso effetto delle card dei gin su 8 carte: mazzo coperto a destra (dorso col monogramma), lo scroll serve una carta alla volta al centro con un piccolo arco, la gira in 3D con la lama di luce, il bicchiere scontornato esce dal bordo con la sua guarnizione (oliva, rosmarino, limone…); poi la carta va sulla pila a sinistra mentre arriva la successiva. Fondo nel colore del drink, nome gigante in filigrana, tilt e riflesso col mouse sulla carta attiva | nome, gin, ingredienti, metodo, bicchiere, guarnizione | — |
-| 6b | I gin | pin (desktop) | le due card arrivano come un mazzo coperto (dorso col monogramma), salgono, si girano in 3D separandosi con una lama di luce; poi la bottiglia, oliva e rosmarino (o limoni e basilico) escono dal bordo; tilt 3D e riflesso col puntatore. Su mobile ogni card si gira da sola entrando | "Un solo mare, due anime." | — |
+| 6c | Cocktail | pin lungo | le 8 ricette su una grande ruota sotto lo schermo: lo scroll la gira, ogni drink sosta al centro, il fondo prende il suo colore, nome gigante in filigrana | nome, gin, ingredienti, metodo, bicchiere, guarnizione | — |
+| 6b | I gin | ingresso allo scroll + breve pin | schermo diviso da una lama obliqua dorata con il sigillo del monogramma: Gin Mare sul blu, Gin Mare Capri sul limone, solo le bottiglie scontornate su un pavimento lucido (riflesso e ombra), botaniche a più profondità, parola gigante "Mare"/"Capri" in filigrana. Le metà entrano da sopra e da sotto, le bottiglie salgono e galleggiano. Mouse: parallasse a strati, luce che scorre sul vetro, la lama si sposta verso la metà indicata. Click (o tap): quella metà copre lo schermo, la bottiglia va al centro e la scheda cresce dalla bottiglia; alla chiusura tutto torna diviso. Touch: la luce passa da sola sul vetro | "Un solo mare, due anime." | — |
 | 7 | Finale | — | goccia che cade nel mare (onde) | logo, "Mare Nostrum.", 42,7% · 70 cl · Vilanova i la Geltrú | CTA + concept-note |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
@@ -157,6 +167,9 @@ Sesta richiesta (02/12/2026), testuale:
 - Sesta richiesta: la ruota dei cocktail diventa un mazzo di carte con lo stesso effetto della gamma (flip, lama di luce,
   bicchiere che esce dal bordo, tilt). Solo la carta al centro è raggiungibile da tastiera (`inert` sulle altre).
   Corretto anche uno sbordamento orizzontale su mobile (una botanica della card Capri allargava la pagina e sfasava il pin).
+- Settima richiesta: cocktail riportati alla ruota (come prima della sesta richiesta); le card dei gin sostituite dallo
+  schermo diviso con le sole bottiglie. Tolta `capri-prodotto.webp`, non più usata. Lo sbordamento su mobile non si
+  ripresenta: la sezione taglia tutto ciò che esce (larghezza pagina 390 px su 390 px verificata).
 - Revisione del 02/12/2026: logo, colori, testi e foto ufficiali; nuove sezioni Bottiglia e I gin; eliminate le
   quattro immagini generate delle botaniche (sostituite dai ritagli ufficiali). Nessun nuovo asset Higgsfield.
 - Test: `scripts/test-sites.mjs --only=ginmare` PASS; sonda Playwright desktop 1440×900 e mobile 390×844 con server

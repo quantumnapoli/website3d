@@ -228,112 +228,128 @@ capriTl
   .to('.capri__copy', { opacity: 0, y: -30, duration: 0.05 }, 0.95);
 
 /* ------------------------------------------------------------ 5b · I GIN */
-// le due card arrivano come un mazzo coperto: salgono, si girano in 3D separandosi,
-// una lama di luce le attraversa e la bottiglia (o i limoni) escono dal bordo della card
-const ginCards = $$('.gin');
-const [ginA, ginB] = ginCards;
-function ginPop(card) {
-  const tl = gsap.timeline();
-  const bottle = card.querySelector('.gin__bottle');
-  if (bottle) tl.fromTo(bottle, { yPercent: 40, scale: 0.82, opacity: 0 }, { yPercent: 0, scale: 1, opacity: 1, ease: 'back.out(1.6)', duration: 1 }, 0);
-  card.querySelectorAll('.gin__fly').forEach((f, i) => {
-    tl.fromTo(f, { x: 0, y: 80, rotate: -40, scale: 0.3, opacity: 0 },
-      { x: (i % 2 ? 1 : -1) * 20, y: 0, rotate: (i % 2 ? 14 : -12), scale: 1, opacity: 1, ease: 'back.out(2)', duration: 0.9 }, 0.12 + i * 0.1);
-  });
-  return tl;
-}
-function ginFlip(card, dir) {
-  // dorso → fronte, con la lama di luce a metà giro
-  const sheen = card.querySelector('.gin__sheen');
-  return gsap.timeline()
-    .fromTo(card, { rotateY: 180 * dir }, { rotateY: 0, ease: 'power2.inOut', duration: 1 }, 0)
-    .fromTo(sheen, { opacity: 0, backgroundPosition: '120% 0%' }, { opacity: 1, backgroundPosition: '-20% 0%', ease: 'none', duration: 0.7 }, 0.35)
-    .to(sheen, { opacity: 0, duration: 0.2 }, 0.9);
-}
-if (!reducedMotion && !isMobile) {
-  const half = () => (ginB.offsetLeft - ginA.offsetLeft) / 2;
-  const tl = gsap.timeline({
-    scrollTrigger: { trigger: '.range', pin: '.range__pin', start: 'top top', end: '+=230%', scrub: 1, invalidateOnRefresh: true },
-  });
-  tl.set(ginCards, { transformPerspective: 1800 })
-    // il mazzo coperto sale dal basso, inclinato
-    .fromTo(ginA, { x: () => half(), y: () => innerHeight * 0.55, rotateX: 55, rotateZ: -7, scale: 0.72 },
-      { y: 0, rotateX: 12, rotateZ: -4, scale: 0.86, ease: 'power3.out', duration: 1 }, 0)
-    .fromTo(ginB, { x: () => -half(), y: () => innerHeight * 0.62, rotateX: 55, rotateZ: 6, scale: 0.72 },
-      { y: -10, rotateX: 12, rotateZ: 5, scale: 0.86, ease: 'power3.out', duration: 1 }, 0.05)
-    // si aprono a ventaglio e si girano in direzioni opposte
-    .to(ginA, { x: 0, y: 0, rotateX: 0, rotateZ: 0, scale: 1, ease: 'power3.inOut', duration: 1.1 }, 1.05)
-    .to(ginB, { x: 0, y: 0, rotateX: 0, rotateZ: 0, scale: 1, ease: 'power3.inOut', duration: 1.1 }, 1.1)
-    .add(ginFlip(ginA, 1), 1.0)
-    .add(ginFlip(ginB, -1), 1.15)
-    // girate: la bottiglia e le botaniche escono dal bordo
-    .add(ginPop(ginA), 2.05)
-    .add(ginPop(ginB), 2.2)
-    .to({}, { duration: 0.8 });
-} else if (!reducedMotion) {
-  // mobile: ogni card si gira da sola mentre entra nello schermo
-  ginCards.forEach((card, i) => {
-    gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 92%', end: 'top 25%', scrub: 1 } })
-      .fromTo(card, { y: 120, rotateX: 30, scale: 0.85, transformPerspective: 1400 }, { y: 0, rotateX: 0, scale: 1, ease: 'power2.out', duration: 1 }, 0)
-      .add(ginFlip(card, i ? -1 : 1), 0)
-      .add(ginPop(card), 0.85);
+// schermo diviso da una lama obliqua: Gin Mare a sinistra sul blu, Gin Mare Capri a destra sul limone.
+// Le metà entrano da lati opposti, le bottiglie salgono dal pavimento lucido; col mouse la lama si sposta
+// verso la metà indicata e la luce scorre sul vetro. Il click allarga quella metà a tutto schermo
+// e la scheda prodotto si apre crescendo dalla bottiglia
+const rangePin = $('.range__pin');
+const halves = $$('.half');
+const [halfA, halfB] = halves;
+const halfParts = halves.map((h) => ({
+  h,
+  obj: h.querySelector('.half__obj'),
+  enter: h.querySelector('.half__enter'),
+  par: h.querySelector('.half__par'),
+  bob: h.querySelector('.half__bob'),
+  mirror: h.querySelector('.half__mirror'),
+  shine: h.querySelector('.half__shine'),
+  word: h.querySelector('.half__word'),
+  flies: [...h.querySelectorAll('.half__fly')],
+  text: h.querySelectorAll('.half__head, .half__info'),
+}));
+// la parola gigante ha già translate(-50%,-50%) nel CSS: GSAP la prende in percentuale
+gsap.set(halfParts.map((p) => p.word), { x: 0, y: 0, xPercent: -50, yPercent: -50 });
+if (!reducedMotion) {
+  // ingresso: le due metà scorrono da sopra e da sotto, poi salgono le bottiglie
+  gsap.timeline({ scrollTrigger: { trigger: '.range', start: 'top 85%', end: 'top top', scrub: 1 } })
+    .fromTo(halfA, { yPercent: -100 }, { yPercent: 0, ease: 'power3.out', duration: 1 }, 0)
+    .fromTo(halfB, { yPercent: 100 }, { yPercent: 0, ease: 'power3.out', duration: 1 }, 0)
+    .fromTo(halfParts.map((p) => p.word), { x: (i) => (i ? 1 : -1) * innerWidth * 0.25 }, { x: 0, ease: 'power2.out', duration: 1.3 }, 0)
+    .fromTo(halfParts.map((p) => p.enter), { y: () => innerHeight * 0.5, rotate: (i) => (i ? 10 : -10), opacity: 0 },
+      { y: 0, rotate: 0, opacity: 1, ease: 'power3.out', duration: 1, stagger: 0.1 }, 0.35)
+    .fromTo(halfParts.flatMap((p) => [...p.text]), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 }, 0.8)
+    .fromTo('.range__badge', { scale: 0, rotate: -180 }, { scale: 1, rotate: 0, ease: 'back.out(1.8)', duration: 0.5 }, 0.9);
+  // una breve sosta a schermo pieno per guardarle e sceglierne una
+  ScrollTrigger.create({ trigger: '.range', pin: '.range__pin', start: 'top top', end: isMobile ? '+=50%' : '+=70%' });
+  // le bottiglie galleggiano appena; il riflesso sul pavimento si muove al contrario
+  halfParts.forEach((p, i) => {
+    gsap.timeline({ repeat: -1, yoyo: true, delay: i * 0.9, defaults: { duration: 2.6, ease: 'sine.inOut' } })
+      .to(p.bob, { y: -12 }, 0).to(p.mirror, { y: 12 }, 0);
   });
 }
-// tilt 3D e riflesso olografico che segue il puntatore (solo dispositivi con mouse)
-if (!isMobile && !reducedMotion && window.matchMedia('(pointer: fine)').matches) {
-  ginCards.forEach((card) => {
-    const tilt = card.querySelector('.gin__tilt');
-    const face = card.querySelector('.gin__face');
-    const rx = gsap.quickTo(tilt, 'rotationX', { duration: 0.6, ease: 'power3' });
-    const ry = gsap.quickTo(tilt, 'rotationY', { duration: 0.6, ease: 'power3' });
-    card.addEventListener('pointermove', (e) => {
-      const b = card.getBoundingClientRect();
-      const px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
-      ry((px - 0.5) * 14); rx(-(py - 0.5) * 10);
-      face.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-      face.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+const canHover = !isMobile && !reducedMotion && window.matchMedia('(pointer: fine)').matches;
+let splitBusy = false;
+if (canHover) {
+  // parallasse a strati: le botaniche "davanti" si muovono più del vetro, la parola gigante al contrario
+  const q = halfParts.map((p) => ({
+    px: gsap.quickTo(p.par, 'x', { duration: 0.8, ease: 'power3' }),
+    py: gsap.quickTo(p.par, 'y', { duration: 0.8, ease: 'power3' }),
+    pr: gsap.quickTo(p.par, 'rotation', { duration: 0.8, ease: 'power3' }),
+    wx: gsap.quickTo(p.word, 'x', { duration: 1.2, ease: 'power3' }),
+    flies: p.flies.map((f) => ({ d: +f.dataset.depth, x: gsap.quickTo(f, 'x', { duration: 0.9, ease: 'power3' }), y: gsap.quickTo(f, 'y', { duration: 0.9, ease: 'power3' }) })),
+  }));
+  rangePin.addEventListener('pointermove', (e) => {
+    const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+    halfParts.forEach((p, i) => {
+      q[i].px(nx * 26); q[i].py(ny * 16); q[i].pr(nx * 3); q[i].wx(-nx * 40);
+      q[i].flies.forEach((f) => { f.x(nx * 50 * f.d); f.y(ny * 36 * f.d); });
+      // la lama di luce attraversa il vetro seguendo il puntatore
+      p.shine.style.backgroundPosition = `${(100 - (nx + 0.5) * 100).toFixed(1)}% 0`;
     });
-    card.addEventListener('pointerleave', () => { rx(0); ry(0); });
   });
+  // la lama si sposta verso la metà indicata, l'altra bottiglia si fa da parte
+  const lean = (k) => {
+    if (splitBusy) return;
+    gsap.to(rangePin, { '--split': k === 0 ? 57 : k === 1 ? 43 : 50, '--shift': k === 0 ? 3 : k === 1 ? -3 : 0, duration: 0.9, ease: 'power3.out', overwrite: 'auto' });
+    halfParts.forEach((p, i) => gsap.to(p.bob, { scale: k === i ? 1.06 : k === -1 ? 1 : 0.94, opacity: k === -1 || k === i ? 1 : 0.75, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }));
+  };
+  halves.forEach((h, i) => h.addEventListener('pointerenter', () => lean(i)));
+  rangePin.addEventListener('pointerleave', () => lean(-1));
+} else if (!reducedMotion) {
+  // touch: la luce passa da sola sul vetro, ogni tanto
+  halfParts.forEach((p, i) => gsap.fromTo(p.shine, { backgroundPosition: '100% 0' }, { backgroundPosition: '0% 0', duration: 1.6, ease: 'power2.inOut', repeat: -1, repeatDelay: 2.4, delay: 1 + i * 1.2 }));
+}
+// click: la metà scelta spinge la lama oltre il bordo e copre lo schermo, la sua bottiglia va al centro,
+// l'altra esce di scena; poi la scheda cresce dalla bottiglia
+function splitOpen(half) {
+  if (splitBusy || pwOpen) return;
+  splitBusy = true;
+  const i = halves.indexOf(half), p = halfParts[i], o = halfParts[1 - i];
+  const dir = i === 0 ? 1 : -1;
+  const d = reducedMotion ? 0.01 : 1;
+  gsap.timeline()
+    .to(rangePin, { '--split': i === 0 ? 112 : -12, '--shift': 0, duration: 1 * d, ease: 'expo.inOut' }, 0)
+    .to(o.obj, { x: dir * innerWidth * 0.3, opacity: 0, duration: 0.7 * d, ease: 'power3.in' }, 0)
+    .to(p.obj, { x: dir * (isMobile ? innerWidth * 0.25 : innerWidth * 0.16), scale: 1.1, duration: 1 * d, ease: 'expo.inOut' }, 0)
+    .to([...p.text, ...o.text], { opacity: 0, duration: 0.35 * d }, 0)
+    .to('.range__badge', { scale: 0, duration: 0.4 * d }, 0)
+    .add(() => openWin(half.dataset.open, p.h.querySelector('.half__bottle'), () => splitClose(half)), 0.8 * d);
+}
+function splitClose(half) {
+  const d = reducedMotion ? 0.01 : 1;
+  gsap.timeline({ onComplete: () => { splitBusy = false; } })
+    .to(rangePin, { '--split': 50, '--shift': 0, duration: 0.9 * d, ease: 'expo.inOut' }, 0)
+    .to(halfParts.map((p) => p.obj), { x: 0, scale: 1, opacity: 1, duration: 0.9 * d, ease: 'expo.inOut' }, 0)
+    .to(halfParts.map((p) => p.bob), { scale: 1, opacity: 1, duration: 0.6 * d }, 0)
+    .to(halfParts.flatMap((p) => [...p.text]), { opacity: 1, duration: 0.5 * d }, 0.45 * d)
+    .to('.range__badge', { scale: 1, duration: 0.5 * d, ease: 'back.out(2)' }, 0.5 * d);
+  half.focus({ preventScroll: true });
 }
 
 /* --------------------------------------------------------- 5c · COCKTAIL */
-// lo stesso effetto delle card dei gin, su otto carte: le ricette ufficiali sono un mazzo coperto a destra.
-// Lo scroll serve una carta alla volta al centro, la gira con la lama di luce, fa uscire il bicchiere
-// dal bordo con la sua guarnizione e poi la posa sulla pila a sinistra mentre arriva la successiva
-const dcards = $$('.dcard');
+// le otto ricette ufficiali stanno su una grande ruota sotto lo schermo: lo scroll la fa girare,
+// ogni cocktail si ferma al centro per un tratto, il fondo prende il colore del drink
+const drinkEls = $$('.drink');
+const wheelEls = $$('.wheel__it');
 const drinkBigs = $$('.drinks__big');
 const drinkNum = $('.drinks__num');
 const drinksPin = $('.drinks__pin');
-const DN = dcards.length;
-const drinkCols = dcards.map((el) => new THREE.Color(el.dataset.color));
-const dparts = dcards.map((el, i) => ({
-  el,
-  face: el.querySelector('.dcard__face'),
-  sheen: el.querySelector('.dcard__sheen'),
-  glass: el.querySelector('.dcard__glass'),
-  flies: [...el.querySelectorAll('.dcard__fly')],
-  jit: ((i * 37) % 9) - 4, // ogni carta cade sulla pila con un angolo suo
-  t: '', s: '', g: '', f: '', v: '',
-}));
-const stDrinks = ScrollTrigger.create({ trigger: '.drinks', pin: '.drinks__pin', start: 'top top', end: `+=${DN * (isMobile ? 80 : 90)}%`, scrub: true });
+const DN = drinkEls.length;
+const drinkCols = drinkEls.map((el) => new THREE.Color(el.dataset.color));
+const stDrinks = ScrollTrigger.create({ trigger: '.drinks', pin: '.drinks__pin', start: 'top top', end: `+=${DN * (isMobile ? 80 : 95)}%`, scrub: true });
 const stDrinksNear = ScrollTrigger.create({ trigger: '.drinks', start: 'top bottom', end: () => stDrinks.end + innerHeight });
 gsap.to('.drinks__rail i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.drinks', start: 'top top', end: () => stDrinks.end, scrub: true } });
-// ogni tratto di scroll: breve attesa, la carta viene servita (0.15→0.6), poi resta ferma al centro
-const DEAL_A = 0.15, DEAL_B = 0.6;
-// scroll in cui la carta i è ferma al centro (usato dai link "Da bere così" delle schede)
-const drinkScrollY = (i) => stDrinks.start + (stDrinks.end - stDrinks.start) * Math.min(1, (i + 0.85) / DN);
-let drinkPos = -1, drinkActive = -1;
+// dimensioni in cache: niente letture di layout dentro il ticker
+const wheelSize = wheelEls.map(() => ({ w: 0, h: 0 }));
+const measureWheel = () => wheelEls.forEach((el, i) => { wheelSize[i].w = el.offsetWidth; wheelSize[i].h = el.offsetHeight; });
+wheelEls.forEach((el) => el.querySelector('img').addEventListener('load', measureWheel));
+window.addEventListener('resize', measureWheel);
+measureWheel();
+let drinkPos = 0, drinkActive = -1;
 const drinkBg = new THREE.Color();
-const dptr = { x: 0, y: 0 };
-const canTilt = !isMobile && !reducedMotion && window.matchMedia('(pointer: fine)').matches;
-const easeIO = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const backOut = (t) => { const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
-const lerp = (a, b, t) => a + (b - a) * t;
 function setDrinkActive(i) {
   if (i === drinkActive) return;
-  // solo la carta al centro è raggiungibile da tastiera e screen reader
-  dcards.forEach((el, k) => { el.classList.toggle('is-active', k === i); el.inert = k !== i; });
+  drinkEls.forEach((el, k) => el.classList.toggle('is-active', k === i));
   drinkBigs.forEach((el, k) => el.classList.toggle('is-active', k === i));
   drinkNum.textContent = String(i + 1).padStart(2, '0');
   drinkActive = i;
@@ -341,87 +357,40 @@ function setDrinkActive(i) {
 setDrinkActive(0);
 gsap.ticker.add((time, dt) => {
   if (!stDrinksNear.isActive) return;
-  const x = stDrinks.progress * DN;
-  const f = Math.min(Math.floor(x), DN - 1);
-  const target = f - 1 + smooth(DEAL_A, DEAL_B, x - f);
-  drinkPos += (target - drinkPos) * Math.min(1, (dt / 1000) * 8);
-  if (Math.abs(target - drinkPos) < 0.0005) drinkPos = target;
-  dptr.x += (optr.tx - dptr.x) * 0.08; dptr.y += (optr.ty - dptr.y) * 0.08;
+  // ogni cocktail "sosta" al centro: il giro avviene solo nella parte centrale di ogni tratto
+  const x = stDrinks.progress * (DN - 1);
+  const f = Math.floor(Math.min(x, DN - 1.0001));
+  const target = f + smooth(0.3, 0.7, x - f);
+  drinkPos += (target - drinkPos) * Math.min(1, (dt / 1000) * 7);
   const W = innerWidth, H = innerHeight;
-  const sideX = W * (isMobile ? 0.62 : 0.34), sideY = H * (isMobile ? 0.02 : 0.05);
-  // pose: [x, y, rotZ, scala]
-  const deck = (k, c) => [sideX + k * 5, sideY - k * 7, 5 + k * 1.5, 0.62];
-  const pile = (k, c) => [-sideX - k * 5, sideY - k * 7, -6 + c.jit, 0.62];
-  dparts.forEach((c, i) => {
+  const cx = W * (isMobile ? 0.5 : 0.64), gy = H * (isMobile ? 0.36 : 0.56);
+  const R = isMobile ? W * 1.5 : H * 1.35;
+  const step = (isMobile ? 30 : 24) * Math.PI / 180;
+  wheelEls.forEach((el, i) => {
     const d = i - drinkPos;
-    let p, ry, sheen = 0;
-    if (d >= 1) { p = deck(d - 1, c); ry = 180; }
-    else if (d > 0) {
-      // servita: dal mazzo al centro con un piccolo arco, girandosi
-      const t = easeIO(1 - d);
-      const a = deck(0, c);
-      p = [lerp(a[0], 0, t), lerp(a[1], 0, t) - Math.sin(Math.PI * t) * H * 0.06, lerp(a[2], 0, t), lerp(a[3], 1, t)];
-      ry = 180 * (1 - t);
-      sheen = Math.sin(Math.PI * t);
-    } else if (d > -1) {
-      const t = easeIO(-d);
-      const b = pile(0, c);
-      p = [lerp(0, b[0], t), lerp(0, b[1], t) - Math.sin(Math.PI * t) * H * 0.04, lerp(0, b[2], t), lerp(1, b[3], t)];
-      ry = 0;
-    } else { p = pile(-d - 1, c); ry = 0; }
     const ad = Math.abs(d);
-    const vis = ad < 4.5 ? 'visible' : 'hidden';
-    if (vis !== c.v) { c.el.style.visibility = vis; c.v = vis; }
-    if (vis === 'hidden') return;
-    // tilt e riflesso solo per la carta ferma al centro
-    let rx = 0;
-    const live = 1 - smooth(0, 0.3, ad);
-    if (canTilt && live > 0) {
-      rx = -dptr.y * 12 * live; ry += dptr.x * 16 * live;
-      if (live === 1) {
-        c.face.style.setProperty('--mx', `${((dptr.x + 0.5) * 100).toFixed(1)}%`);
-        c.face.style.setProperty('--my', `${((dptr.y + 0.5) * 100).toFixed(1)}%`);
-      }
-    }
-    const tr = `perspective(1600px) translate3d(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px, 0) rotateZ(${p[2].toFixed(2)}deg) scale(${p[3].toFixed(4)}) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    if (tr !== c.t) { c.el.style.transform = tr; c.t = tr; }
-    // la carta in arrivo copre sempre quella che va sulla pila
-    c.el.style.zIndex = String(d > 0 ? 200 - Math.round(d * 10) : 100 - Math.round(-d * 10));
-    const s = sheen > 0.001 ? `${sheen.toFixed(3)}|${(120 - 140 * (1 - d)).toFixed(1)}` : '0';
-    if (s !== c.s) {
-      c.sheen.style.opacity = sheen > 0.001 ? sheen.toFixed(3) : '0';
-      if (sheen > 0.001) c.sheen.style.backgroundPosition = `${(120 - 140 * (1 - d)).toFixed(1)}% 0%`;
-      c.s = s;
-    }
-    // il bicchiere e la guarnizione escono dal bordo quando la carta si ferma
-    const pop = 1 - smooth(0.04, 0.4, ad);
-    const key = pop.toFixed(3);
-    if (key !== c.g) {
-      c.g = key;
-      if (c.glass) {
-        const b = backOut(pop);
-        c.glass.style.transform = `translate(-50%, ${((1 - b) * 45).toFixed(2)}%) scale(${(0.82 + 0.18 * b).toFixed(3)})`;
-        c.glass.style.opacity = Math.min(1, pop * 3).toFixed(3);
-      }
-      c.flies.forEach((fl, j) => {
-        const q = clamp01((pop - 0.15 - j * 0.1) / 0.6);
-        const b = backOut(q), dir = j % 2 ? 1 : -1;
-        fl.style.transform = `translate(${(dir * 18 * b).toFixed(1)}px, ${((1 - b) * 60).toFixed(1)}px) rotate(${(-40 + (j % 2 ? 54 : 28) * b).toFixed(1)}deg) scale(${(0.3 + 0.7 * b).toFixed(3)})`;
-        fl.style.opacity = Math.min(1, q * 3).toFixed(3);
-      });
-    }
+    const th = d * step;
+    const x2 = cx + R * Math.sin(th) + optr.x * 24;
+    const y2 = gy + R * (1 - Math.cos(th)) + optr.y * 14;
+    const sc = 1 - 0.36 * Math.min(ad, 1.6) / 1.6;
+    // su desktop i drink già passati svaniscono subito: a sinistra c'è la ricetta
+    const op = (isMobile || d > 0) ? 1 - smooth(1.2, 2.3, ad) : 1 - smooth(0.2, 0.75, ad);
+    const sz = wheelSize[i];
+    el.style.transform = `translate3d(${(x2 - sz.w / 2).toFixed(1)}px, ${(y2 - sz.h / 2).toFixed(1)}px, 0) rotate(${(th * 57.3).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    el.style.opacity = op.toFixed(3);
+    el.style.zIndex = String(10 - Math.round(ad));
   });
-  const pc = Math.max(0, Math.min(DN - 1, drinkPos));
-  setDrinkActive(Math.round(pc));
+  setDrinkActive(Math.max(0, Math.min(DN - 1, Math.round(drinkPos))));
   // colore di fondo interpolato tra un drink e il successivo
-  const a = Math.floor(pc), b = Math.min(DN - 1, a + 1);
-  drinkBg.copy(drinkCols[a]).lerp(drinkCols[b], pc - a);
+  const a = Math.max(0, Math.min(DN - 1, Math.floor(drinkPos)));
+  const b = Math.min(DN - 1, a + 1);
+  drinkBg.copy(drinkCols[a]).lerp(drinkCols[b], clamp01(drinkPos - a));
   drinksPin.style.backgroundColor = `#${drinkBg.getHexString()}`;
 });
 
 /* ------------------------------------------------- FINESTRE PRODOTTO */
 // la scheda si apre "crescendo" dall'elemento cliccato (card o bottiglia) fino a tutto schermo
-let pwOpen = null, pwFrom = null;
+let pwOpen = null, pwFrom = null, pwOnClosed = null;
 const pwRect = (el) => {
   if (!el) return 'inset(50% 50% 50% 50% round 14px)';
   const r = el.getBoundingClientRect();
@@ -429,10 +398,10 @@ const pwRect = (el) => {
   return `inset(${t.toFixed(0)}px ${rr.toFixed(0)}px ${b.toFixed(0)}px ${l.toFixed(0)}px round 14px)`;
 };
 const PW_FULL = 'inset(0px 0px 0px 0px round 0px)';
-function openWin(id, from) {
+function openWin(id, from, onClosed) {
   const dlg = document.getElementById(id);
   if (!dlg || pwOpen) return;
-  pwOpen = dlg; pwFrom = from || null;
+  pwOpen = dlg; pwFrom = from || null; pwOnClosed = onClosed || null;
   dlg.showModal();
   dlg.scrollTop = 0;
   document.documentElement.classList.add('pw-open');
@@ -461,24 +430,28 @@ function closeWin(after) {
       if (lenis) lenis.start();
       history.replaceState(null, '', location.pathname + location.search);
       const opener = pwFrom && pwFrom.querySelector ? pwFrom.querySelector('[data-open]') : null;
-      pwOpen = null; pwFrom = null;
+      const onClosed = pwOnClosed;
+      pwOpen = null; pwFrom = null; pwOnClosed = null;
       if (after) after(); else if (opener) opener.focus({ preventScroll: true });
+      // lo schermo diviso torna com'era (e rimette il focus sulla sua metà)
+      if (onClosed) onClosed();
     },
   });
 }
 $$('[data-open]').forEach((btn) => btn.addEventListener('click', () => {
-  openWin(btn.dataset.open, btn.closest('.gin') || $('.bottle__img'));
+  if (btn.classList.contains('half')) splitOpen(btn);
+  else openWin(btn.dataset.open, $('.bottle__img'));
 }));
 $$('.pw').forEach((dlg) => {
   dlg.querySelector('.pw__close').addEventListener('click', () => closeWin());
   // Esc: chiusura animata al posto di quella istantanea del browser
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeWin(); });
 });
-// "Da bere così": chiude la scheda e porta la carta del cocktail al centro del bancone
+// "Da bere così": chiude la scheda e porta il cocktail al centro della ruota
 $$('.pw__chip').forEach((chip) => chip.addEventListener('click', () => {
   const i = +chip.dataset.drink;
   closeWin(() => {
-    const y = drinkScrollY(i);
+    const y = stDrinks.start + (stDrinks.end - stDrinks.start) * (i / (DN - 1));
     if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo({ top: y, behavior: reducedMotion ? 'auto' : 'smooth' });
   });
 }));

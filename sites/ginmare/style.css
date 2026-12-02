@@ -203,54 +203,83 @@ em { font-style: italic; }
 .bottle__text { margin: 18px 0 0; font-size: 18px; color: rgba(244, 241, 234, .9); }
 .bottle__firma { display: block; width: 190px; margin-top: 26px; filter: invert(1); opacity: .9; }
 
-/* ---------- 5b · I GIN ---------- */
-.range { position: relative; z-index: 5; color: var(--lime); background: linear-gradient(180deg, var(--brand-deep) 0%, #123a63 40%, var(--abyss) 100%); }
-.range__pin { position: relative; height: 100vh; height: 100svh; display: grid; align-content: center; padding: 84px var(--gutter) 3vh; overflow: hidden; }
-.range__head { display: grid; gap: 12px; justify-items: center; text-align: center; margin-bottom: 7vh; }
-.range__head .kicker { color: var(--tint); }
-.range__title { margin: 0; font: 400 clamp(40px, 4.4vw, 76px)/.95 var(--serif); }
-.range__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); width: 100%;
-  max-width: min(1180px, calc((100vh - 560px) * 3.2 + 44px)); margin: 0 auto; perspective: 1800px; }
-/* la card: un "tilt" in 3D con fronte, dorso, lama di luce e un livello che esce dal bordo */
-.gin { position: relative; transform-style: preserve-3d; will-change: transform; }
-.gin__tilt { position: relative; transform-style: preserve-3d; height: 100%; }
-.gin__face, .gin__back { border-radius: 14px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.gin__face { position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr; background: #163c63;
-  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .16), 0 40px 80px rgba(0, 0, 0, .4); }
-.gin__back { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-items: center; align-content: center; gap: 22px;
-  background: radial-gradient(70% 60% at 50% 40%, #2a6ea6, var(--brand-deep) 60%, #0d2c4a); box-shadow: inset 0 0 0 1px rgba(233, 194, 122, .5), 0 40px 80px rgba(0, 0, 0, .4); }
-.gin__back::before { content: ''; position: absolute; inset: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(233, 194, 122, .45); }
-.gin__mono { width: 36%; aspect-ratio: 760.64 / 1024; background: var(--gold);
+/* ---------- 5b · I GIN: lo schermo diviso da una lama obliqua ---------- */
+/* --split: posizione della lama in % (la muovono hover e click), --shift: spinta dei contenuti in vw */
+.range { position: relative; z-index: 5; background: var(--abyss); }
+.range__pin { --split: 50; --shift: 0; --slope: 4vw; --bh: min(60vh, 600px);
+  position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--abyss); }
+.half { all: unset; position: absolute; inset: 0; display: block; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.half--mare { color: var(--lime);
+  clip-path: polygon(0 0, calc(var(--split) * 1% + var(--slope)) 0, calc(var(--split) * 1% - var(--slope)) 100%, 0 100%);
+  background: radial-gradient(55% 60% at 34% 56%, #2f7fc6, var(--brand-deep) 58%, #0a223c); }
+.half--capri { color: var(--ink);
+  clip-path: polygon(calc(var(--split) * 1% + var(--slope)) 0, 100% 0, 100% 100%, calc(var(--split) * 1% - var(--slope)) 100%);
+  background: radial-gradient(55% 60% at 66% 56%, #fcea9c, var(--lemon) 56%, #d8b22c); }
+/* la proprietà translate si somma ai transform di GSAP senza sovrascriverli */
+.half__shift { position: absolute; inset: 0; translate: calc(var(--shift) * 1vw) 0; }
+.half__word { position: absolute; top: 50%; white-space: nowrap; pointer-events: none; transform: translate(-50%, -50%);
+  font: italic 400 clamp(150px, 21vw, 360px)/1 var(--serif); letter-spacing: -.03em; color: rgba(244, 241, 234, .07); }
+.half--mare .half__word { left: calc(50% - 26vw); }
+.half--capri .half__word { left: calc(50% + 26vw); color: rgba(11, 34, 51, .08); }
+.half__head { position: absolute; top: max(118px, 15vh); display: grid; gap: 10px; }
+.half--mare .half__head { left: var(--gutter); }
+.half--capri .half__head { right: var(--gutter); text-align: right; }
+.half__kicker { font: 400 13px/1 var(--cond); letter-spacing: .26em; text-transform: uppercase; color: var(--tint); }
+.half__title { font: 400 clamp(40px, 4.4vw, 76px)/.95 var(--serif); }
+.half--capri .half__title { font-style: italic; }
+/* la bottiglia: un punto (0,0) da cui si dispongono vetro, riflesso, ombra e botaniche */
+.half__obj { position: absolute; top: 52%; width: 0; height: 0; }
+.half--mare .half__obj { left: calc(50% - 16vw); }
+.half--capri .half__obj { left: calc(50% + 16vw); }
+.half__enter, .half__par { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.half__bob, .half__mirror { position: absolute; left: -400px; width: 800px; height: var(--bh); display: flex; justify-content: center; pointer-events: none; }
+.half__bob { top: calc(var(--bh) * -.5); }
+.half--mare .half__bob, .half--mare .half__mirror { --bh2: calc(var(--bh) * .9); }
+.half__glass { position: relative; height: var(--bh2, 100%); align-self: flex-end; }
+.half__bottle { display: block; height: 100%; width: auto; max-width: none; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .35)); }
+.half--capri .half__bottle { filter: drop-shadow(0 30px 34px rgba(80, 60, 0, .28)); }
+/* riflesso di luce che scorre sul vetro (mascherato sulla sagoma della bottiglia) */
+.half__shine { position: absolute; inset: 0; mix-blend-mode: screen; opacity: .9;
+  background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, .55) 48%, rgba(255, 255, 255, .15) 54%, transparent 62%) no-repeat;
+  background-size: 300% 100%; background-position: 100% 0; }
+.half--mare .half__shine { -webkit-mask: url(media/official/bottle.webp) center / 100% 100% no-repeat; mask: url(media/official/bottle.webp) center / 100% 100% no-repeat; }
+.half--capri .half__shine { -webkit-mask: url(media/official/capri-bottle.webp) center / 100% 100% no-repeat; mask: url(media/official/capri-bottle.webp) center / 100% 100% no-repeat; }
+/* pavimento lucido: riflesso capovolto e ombra di contatto */
+.half__mirror { top: calc(var(--bh) * .5 + 2px); align-items: flex-start; opacity: .2; }
+.half__mirror img { height: var(--bh2, var(--bh)); width: auto; max-width: none; transform: scaleY(-1);
+  -webkit-mask-image: linear-gradient(to top, #000, transparent 32%); mask-image: linear-gradient(to top, #000, transparent 32%); }
+.half__floor { position: absolute; left: calc(var(--bh) * -.32); width: calc(var(--bh) * .64); top: calc(var(--bh) * .5 - 18px); height: 36px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .5), transparent); }
+.half--capri .half__floor { background: radial-gradient(closest-side, rgba(90, 64, 0, .42), transparent); }
+.half__fly { position: absolute; max-width: none; pointer-events: none; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, .35)); }
+.half__fly--back { left: calc(var(--bh) * -.46); top: calc(var(--bh) * -.34); width: calc(var(--bh) * .17); filter: blur(1.5px) brightness(.85); }
+.half__fly--back2 { left: calc(var(--bh) * .24); top: calc(var(--bh) * -.5); width: calc(var(--bh) * .15); filter: blur(2px) brightness(.85); }
+.half__fly--front { left: calc(var(--bh) * .2); top: calc(var(--bh) * .14); width: calc(var(--bh) * .2); }
+.half__fly--front2 { left: calc(var(--bh) * -.44); top: calc(var(--bh) * .22); width: calc(var(--bh) * .15); }
+.half__info { position: absolute; bottom: 8vh; display: grid; gap: 8px; max-width: min(30ch, 28vw); }
+.half--mare .half__info { left: var(--gutter); }
+.half--capri .half__info { right: var(--gutter); text-align: right; justify-items: end; }
+.half__tag { font: 400 13px/1 var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--tint); }
+.half--capri .half__tag { color: #0e4150; }
+.half__name { font: 400 clamp(36px, 3.4vw, 56px)/1 var(--serif); }
+.half__text { font-size: 15px; line-height: 1.5; opacity: .9; }
+.half__meta { font: 400 15px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.half--capri .half__meta { color: #0e4150; }
+.half__cta { justify-self: start; margin-top: 10px; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px;
+  border: 1px solid currentColor; font: 600 14px/1 var(--sans); letter-spacing: .06em; transition: background .3s, color .3s, border-color .3s; }
+.half--capri .half__cta { justify-self: end; }
+.half__cta span { transition: transform .3s; }
+.half--mare:hover .half__cta, .half--mare:focus-visible .half__cta { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+.half--capri:hover .half__cta, .half--capri:focus-visible .half__cta { background: var(--ink); color: var(--lemon); border-color: var(--ink); }
+.half:hover .half__cta span { transform: translateX(4px); }
+.half:focus-visible .half__cta { outline: 2px solid currentColor; outline-offset: 4px; }
+/* la lama dorata e il sigillo col monogramma, sempre sul taglio */
+.range__seam { position: absolute; inset: 0; pointer-events: none; background: var(--gold);
+  clip-path: polygon(calc(var(--split) * 1% + var(--slope) - 1px) 0, calc(var(--split) * 1% + var(--slope) + 1px) 0, calc(var(--split) * 1% - var(--slope) + 1px) 100%, calc(var(--split) * 1% - var(--slope) - 1px) 100%); }
+.range__badge { position: absolute; left: calc(var(--split) * 1%); top: 50%; width: 78px; height: 78px; margin: -39px 0 0 -39px; border-radius: 50%; pointer-events: none;
+  display: grid; place-items: center; background: var(--abyss); box-shadow: 0 0 0 1px var(--gold), 0 14px 30px rgba(0, 0, 0, .35); }
+.range__badge span { width: 30px; aspect-ratio: 760.64 / 1024; background: var(--gold);
   -webkit-mask: url(media/brand/monogram.svg) center / contain no-repeat; mask: url(media/brand/monogram.svg) center / contain no-repeat; }
-.gin__backname { font: 400 14px/1 var(--cond); letter-spacing: .34em; text-transform: uppercase; color: var(--gold); }
-.gin--capri .gin__back { background: radial-gradient(70% 60% at 50% 40%, #2a8aa0, #0e4150 60%, #082a35); }
-.gin--capri .gin__mono, .gin--capri .gin__backname { color: var(--lemon); background-color: var(--lemon); }
-.gin--capri .gin__backname { background: none; }
-.gin__sheen { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 190, .55) 47%, rgba(255, 255, 255, .85) 50%, rgba(156, 200, 240, .5) 53%, transparent 65%) no-repeat;
-  background-size: 260% 100%; background-position: 120% 0; }
-.gin__glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; mix-blend-mode: soft-light;
-  background: radial-gradient(40% 40% at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .7), transparent 70%); }
-.gin:hover .gin__glare { opacity: 1; }
-.gin__stage { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
-.gin__sea { position: absolute; inset: 0; background: radial-gradient(60% 70% at 50% 75%, var(--brand), var(--brand-deep) 70%); }
-.gin__sea::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(180deg, transparent, rgba(11, 34, 51, .55)); }
-.gin__photo { width: 100%; height: 100%; object-fit: cover; }
-/* il livello che "rompe" il bordo: allineato allo stage, ma senza overflow */
-.gin__pop { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 16 / 10; pointer-events: none; transform: translateZ(60px); }
-.gin__bottle { position: absolute; left: 50%; bottom: 4%; height: 112%; width: auto; max-width: none; transform: translateX(-50%); filter: drop-shadow(0 30px 30px rgba(0, 0, 0, .5)); }
-.gin__fly { position: absolute; width: clamp(64px, 7vw, 110px); max-width: none; filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .45)); }
-.gin--mare .gin__fly--1, [data-gin="mare"] .gin__fly--1 { left: 8%; top: 18%; }
-[data-gin="mare"] .gin__fly--2 { right: 10%; top: -8%; width: clamp(50px, 5vw, 80px); }
-[data-gin="capri"] .gin__fly--1 { left: -5%; top: -10%; }
-[data-gin="capri"] .gin__fly--2 { right: -4%; top: 50%; width: clamp(50px, 5vw, 84px); }
-[data-gin="capri"] .gin__fly--3 { right: 14%; top: -14%; width: clamp(56px, 6vw, 96px); }
-.gin__body { padding: 22px 28px 26px; display: grid; gap: 8px; align-content: start; }
-.gin__tag { margin: 0; font: 400 13px/1 var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--tint); }
-.gin--capri .gin__tag { color: var(--lemon); }
-.gin__name { margin: 0; font: 400 clamp(34px, 3vw, 50px)/1 var(--serif); }
-.gin__text { margin: 0; max-width: 46ch; font-size: 15px; color: rgba(244, 241, 234, .9); }
-.gin__meta { margin: 2px 0 0; font: 400 15px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
 
 /* ---------- MOBILE ---------- */
 @media (max-width: 760px) {
@@ -284,11 +313,11 @@ em { font-style: italic; }
   .scroll-cue i { animation: none; }
 }
 
-/* ---------- 5c · COCKTAIL: il mazzo del bancone ---------- */
+/* ---------- 5c · COCKTAIL: la ruota del bancone ---------- */
 .drinks { position: relative; z-index: 5; }
 .drinks__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #0f3a5f; color: var(--lime); }
 .drinks__glow { position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(34% 44% at 50% 58%, rgba(255, 246, 225, .16), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, .25), transparent 30%, rgba(0, 0, 0, .35)); }
+  background: radial-gradient(36% 46% at 64% 58%, rgba(255, 246, 225, .16), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, .25), transparent 30%, rgba(0, 0, 0, .35)); }
 .drinks__bigs { position: absolute; inset: 0; pointer-events: none; }
 .drinks__big { position: absolute; left: 50%; top: 50%; white-space: nowrap; font: italic 400 clamp(120px, 17vw, 300px)/1 var(--serif); letter-spacing: -.02em;
   color: rgba(244, 241, 234, .08); transform: translate(-50%, -40%); opacity: 0; transition: opacity .9s, transform 1.2s cubic-bezier(.2, .8, .2, 1); }
@@ -299,61 +328,38 @@ em { font-style: italic; }
 .drinks__count b { font-weight: 500; color: var(--lime); }
 .drinks__rail { margin: 0; width: 120px; height: 1px; background: rgba(244, 241, 234, .25); align-self: center; }
 .drinks__rail i { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; }
-/* il mazzo: le carte stanno coperte a destra, quella servita al centro, le già viste sulla pila a sinistra.
-   Posizione, giro e uscita del bicchiere li calcola main.js a ogni frame */
-.deck { position: absolute; inset: 0; z-index: 2; }
-.dcard { --w: clamp(300px, 26vw, 380px); --h: min(70vh, 660px);
-  position: absolute; left: calc(50% - var(--w) / 2); top: calc(57% - var(--h) / 2); width: var(--w); height: var(--h);
-  transform-style: preserve-3d; will-change: transform; }
-.dcard__face, .dcard__back { border-radius: 14px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.dcard__face { position: relative; height: 100%; display: grid; grid-template-rows: 36% 1fr; background: color-mix(in srgb, var(--c) 62%, #050d14);
-  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .16), 0 40px 80px rgba(0, 0, 0, .45); }
-.dcard__stage { position: relative; overflow: hidden;
-  background: radial-gradient(70% 90% at 50% 92%, color-mix(in srgb, var(--c), #fff 28%), var(--c) 72%); }
-.dcard__stage::after { content: ''; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .3)); }
-.dcard__photo { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; }
-.dcard__back { position: absolute; inset: 0; transform: rotateY(180deg); display: grid; place-items: center; align-content: center; gap: 22px;
-  background: radial-gradient(70% 60% at 50% 40%, #1a4f7d, var(--brand-deep) 60%, #0d2c4a); box-shadow: inset 0 0 0 1px rgba(233, 194, 122, .5), 0 30px 60px rgba(0, 0, 0, .4); }
-.dcard__back::before { content: ''; position: absolute; inset: 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(233, 194, 122, .45); }
-.dcard__mono { width: 34%; aspect-ratio: 760.64 / 1024; background: var(--gold);
-  -webkit-mask: url(media/brand/monogram.svg) center / contain no-repeat; mask: url(media/brand/monogram.svg) center / contain no-repeat; }
-.dcard__backname { font: 400 13px/1.3 var(--cond); letter-spacing: .3em; text-transform: uppercase; color: var(--gold); text-align: center; padding: 0 12%; }
-[data-gin="capri"] .dcard__back { background: radial-gradient(70% 60% at 50% 40%, #185d6e, #0e4150 60%, #082a35); }
-[data-gin="capri"] .dcard__mono { background: var(--lemon); }
-[data-gin="capri"] .dcard__backname { color: var(--lemon); }
-.dcard__sheen { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; opacity: 0; mix-blend-mode: screen;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 190, .55) 47%, rgba(255, 255, 255, .85) 50%, rgba(156, 200, 240, .5) 53%, transparent 65%) no-repeat;
-  background-size: 260% 100%; background-position: 120% 0; }
-.dcard__glare { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; mix-blend-mode: soft-light;
-  background: radial-gradient(40% 40% at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, .7), transparent 70%); }
-.dcard.is-active:hover .dcard__glare { opacity: 1; }
-/* il bicchiere scontornato poggia sul fondo della scena ed esce dal bordo superiore della carta */
-.dcard__pop { position: absolute; left: 0; right: 0; top: 0; height: 36%; pointer-events: none; transform: translateZ(50px); }
-.dcard__glass { position: absolute; left: 50%; bottom: 5%; height: 128%; width: auto; max-width: none; opacity: 0;
-  transform: translate(-50%, 40%); filter: drop-shadow(0 24px 24px rgba(0, 0, 0, .5)); }
-.dcard__fly { position: absolute; width: clamp(54px, 5vw, 84px); max-width: none; opacity: 0; filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .45)); }
-.dcard__fly--1 { left: 4%; top: 18%; }
-.dcard__fly--2 { right: 5%; top: -12%; width: clamp(46px, 4.2vw, 70px); }
-.dcard--photo .dcard__fly--1 { left: auto; right: -6%; top: -16%; }
-.dcard__body { position: relative; padding: 18px 24px 14px; display: grid; align-content: start; }
-.dcard__name { margin: 0; font: 400 clamp(28px, 2.4vw, 36px)/1 var(--serif); }
-.dcard__gin { margin: 4px 0 0; font: italic 400 17px/1.2 var(--serif); color: var(--gold); }
-[data-gin="capri"] .dcard__gin { color: var(--lemon); }
-.dcard__ing { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 3px; font-size: 14px; line-height: 1.35; }
-.dcard__ing li { padding-left: 16px; position: relative; }
-.dcard__ing li::before { content: ''; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--gold); }
-.dcard__meta { margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(244, 241, 234, .14); display: grid; gap: 5px; }
-.dcard__meta div { display: grid; grid-template-columns: 88px 1fr; gap: 10px; align-items: baseline; }
-.dcard__meta dt { font: 400 12px/1.3 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--tint); }
-.dcard__meta dd { margin: 0; font-size: 13px; line-height: 1.35; color: rgba(244, 241, 234, .9); }
-.dcard__link { justify-self: start; margin-top: 6px; padding: 12px 0; color: var(--lime); font: 600 13px/1 var(--sans); letter-spacing: .06em; text-underline-offset: 6px; }
-.dcard__link:hover { color: var(--gold); }
+.wheel { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.wheel__it { position: absolute; left: 0; top: 0; margin: 0; height: min(62vh, 640px); will-change: transform, opacity; }
+.wheel__it img { height: 100%; width: auto; display: block; filter: drop-shadow(0 40px 40px rgba(0, 0, 0, .45)); }
+/* le tre ricette senza scontorno entrano in un arco, come la cappella */
+.wheel__it--photo { height: min(52vh, 540px); aspect-ratio: 3 / 4; border-radius: 999px 999px 10px 10px; overflow: hidden; box-shadow: 0 40px 70px rgba(0, 0, 0, .45); }
+.wheel__it--photo img { width: 100%; height: 100%; object-fit: cover; filter: none; }
+.drinks__list { list-style: none; margin: 0; padding: 0; position: absolute; z-index: 3; left: var(--gutter); top: 54%; transform: translateY(-50%); width: min(30vw, 420px); }
+.drink { position: absolute; left: 0; top: 0; transform: translateY(-50%); visibility: hidden; }
+.drink.is-active { visibility: visible; }
+.drink > * { opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.drink.is-active > * { opacity: 1; transform: none; }
+.drink.is-active > :nth-child(2) { transition-delay: .06s; }
+.drink.is-active > :nth-child(3) { transition-delay: .12s; }
+.drink.is-active > :nth-child(4) { transition-delay: .18s; }
+.drink.is-active > :nth-child(5) { transition-delay: .24s; }
+.drink__name { margin: 0; font: 400 clamp(46px, 4.8vw, 78px)/.95 var(--serif); }
+.drink__gin { margin: 8px 0 0; font: italic 400 22px/1.2 var(--serif); color: var(--gold); }
+.drink__ing { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 6px; font-size: 17px; }
+.drink__ing li { padding-left: 18px; position: relative; }
+.drink__ing li::before { content: ''; position: absolute; left: 0; top: .72em; width: 8px; height: 1px; background: var(--gold); }
+.drink__meta { margin: 20px 0 0; display: grid; gap: 8px; }
+.drink__meta div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; }
+.drink__meta dt { font: 400 13px/1.3 var(--cond); letter-spacing: .18em; text-transform: uppercase; color: var(--tint); }
+.drink__meta dd { margin: 0; font-size: 15px; color: rgba(244, 241, 234, .9); }
+.drink__link { display: inline-block; margin-top: 18px; padding: 12px 0; color: var(--lime); font: 600 14px/1 var(--sans); letter-spacing: .06em; text-underline-offset: 6px; }
+.drink__link:hover { color: var(--gold); }
+.no-webgl .drink:first-child { visibility: visible; }
 
 /* ---------- FINESTRE PRODOTTO ---------- */
 .gin__open { justify-self: start; margin-top: 8px; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 24px; border-radius: 999px;
   background: var(--lime); color: var(--ink); font: 600 14px/1 var(--sans); letter-spacing: .06em; cursor: pointer; transition: background .3s; }
 .gin__open:hover { background: var(--gold); }
-.gin--capri .gin__open:hover { background: var(--lemon); }
 .bottle__open { margin-top: 22px; }
 .pw { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--lime);
   background: radial-gradient(80% 90% at 25% 50%, #174d78, var(--brand-deep) 45%, var(--abyss) 100%); overflow-y: auto; overscroll-behavior: contain; }
@@ -369,8 +375,6 @@ em { font-style: italic; }
 @keyframes pwspin { to { transform: rotate(1turn); } }
 .pw__ring img { animation: pwcounter 26s linear infinite; }
 @keyframes pwcounter { from { rotate: 0deg; } to { rotate: -360deg; } }
-.pw__arch { position: relative; z-index: 2; width: min(34vw, 520px); aspect-ratio: 960 / 1125; border-radius: 999px 999px 14px 14px; overflow: hidden; box-shadow: 0 50px 80px rgba(0, 0, 0, .45); }
-.pw__arch img { width: 100%; height: 100%; object-fit: cover; }
 .pw__float { position: absolute; z-index: 3; width: clamp(80px, 9vw, 150px); filter: drop-shadow(0 20px 20px rgba(0, 0, 0, .4)); animation: floaty 7s ease-in-out infinite; }
 .pw__float--1 { left: 12%; top: 18%; }
 .pw__float--2 { right: 10%; bottom: 16%; width: clamp(60px, 7vw, 110px); animation-delay: -2s; }
@@ -424,34 +428,46 @@ html.pw-open { overflow: hidden; }
   .bottle__title { font-size: clamp(40px, 11vw, 54px); }
   .bottle__text { font-size: 15px; margin-top: 10px; }
   .bottle__firma { width: 130px; margin-top: 14px; }
-  .range { overflow-x: clip; }
-  .range__pin { height: auto; padding: 14vh 16px 10vh; overflow: visible; }
-  .range__head { margin-bottom: 6vh; }
-  .range__list { grid-template-columns: 1fr; gap: 9vh; max-width: none; }
-  .gin__body { padding: 22px 20px 26px; }
+  .range__pin { --slope: 3vw; --bh: 38vh; }
+  .half--mare .half__obj, .half--mare .half__word { left: calc(50% - 25vw); }
+  .half--capri .half__obj, .half--capri .half__word { left: calc(50% + 25vw); }
+  .half__word { font-size: 30vw; }
+  .half__obj { top: 50%; }
+  .half__head { top: 13vh; gap: 6px; }
+  .half--mare .half__head, .half--mare .half__info { left: 16px; }
+  .half--capri .half__head, .half--capri .half__info { right: 16px; }
+  .half__kicker { font-size: 11px; letter-spacing: .18em; }
+  .half__title { font-size: 26px; }
+  .half__info { bottom: 5vh; gap: 4px; max-width: 40vw; }
+  .half__text { display: none; }
+  .half__tag { font-size: 10px; letter-spacing: .14em; }
+  .half__name { font-size: 22px; }
+  .half__meta { font-size: 11px; letter-spacing: .08em; }
+  .half__cta { min-height: 40px; padding: 0 14px; margin-top: 6px; font-size: 12px; }
+  .range__badge { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+  .range__badge span { width: 22px; }
   .end__logo { width: 170px; }
   .drinks__head { top: 76px; left: 16px; right: 16px; gap: 14px; }
   .drinks__title { font-size: 22px; }
   .drinks__rail { display: none; }
   .drinks__big { font-size: 34vw; top: 30%; }
-  .drinks__glow { background: radial-gradient(60% 34% at 50% 40%, rgba(255, 246, 225, .14), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, .25), transparent 30%, rgba(0, 0, 0, .45)); }
-  .dcard { --w: calc(100vw - 48px); --h: min(70vh, 600px); top: calc(60% - var(--h) / 2); }
-  .dcard__face { grid-template-rows: 33% 1fr; }
-  .dcard__pop { height: 33%; }
-  .dcard__body { padding: 14px 20px 8px; }
-  .dcard__name { font-size: 30px; }
-  .dcard__gin { font-size: 16px; }
-  .dcard__ing { margin-top: 10px; font-size: 13.5px; gap: 2px; }
-  .dcard__meta { margin-top: 10px; padding-top: 8px; gap: 4px; }
-  .dcard__meta div { grid-template-columns: 80px 1fr; gap: 8px; }
-  .dcard__meta dt { font-size: 11px; letter-spacing: .1em; }
-  .dcard__meta dd { font-size: 12.5px; }
-  .dcard__link { margin-top: 2px; }
+  .wheel__it { height: 36vh; }
+  .wheel__it--photo { height: 32vh; }
+  .drinks__glow { background: radial-gradient(60% 34% at 50% 34%, rgba(255, 246, 225, .16), transparent 70%), linear-gradient(180deg, rgba(0, 0, 0, .25), transparent 30%, rgba(0, 0, 0, .45)); }
+  .drinks__list { left: 16px; right: 16px; width: auto; top: auto; bottom: 3vh; transform: none; height: 46vh; }
+  .drink { top: auto; bottom: 0; transform: none; }
+  .drink__name { font-size: clamp(34px, 10vw, 44px); }
+  .drink__gin { font-size: 18px; margin-top: 4px; }
+  .drink__ing { margin-top: 12px; font-size: 14px; gap: 2px; }
+  .drink__meta { margin-top: 10px; gap: 4px; }
+  .drink__meta div { grid-template-columns: 92px 1fr; gap: 8px; }
+  .drink__meta dt { font-size: 11px; letter-spacing: .12em; }
+  .drink__meta dd { font-size: 13px; }
+  .drink__link { margin-top: 6px; }
   .pw__inner { grid-template-columns: 1fr; }
   .pw__visual { position: relative; height: 62vh; }
   .pw__bottle { height: 50vh; }
   .pw__ring img { width: 62px; transform: rotate(var(--a)) translateX(130px) rotate(calc(-1 * var(--a))) translate(-50%, -50%); }
-  .pw__arch { width: 66vw; }
   .pw__body { padding: 20px 16px 70px; }
   .pw__close { top: 12px; right: 12px; }
   .pw__bots { grid-template-columns: repeat(3, minmax(0, 1fr)); }

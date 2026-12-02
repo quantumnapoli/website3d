@@ -198,67 +198,72 @@
       </div>
     </section>
 
-    <!-- 5b · I GIN: la gamma ufficiale (dati da ginmare.com) -->
-    <section class="range" id="gamma" aria-label="I gin">
+    <!-- 5b · I GIN: schermo diviso in due da una lama obliqua, una bottiglia per parte (dati da ginmare.com) -->
+    <section class="range" id="gamma" aria-labelledby="range-title">
       <div class="range__pin">
-      <div class="range__head">
-        <p class="kicker">La gamma</p>
-        <h2 class="range__title" data-split="words">Un solo mare, due anime.</h2>
-      </div>
-      <div class="range__list">
-        <article class="gin" data-gin="mare">
-          <div class="gin__tilt">
-            <div class="gin__face">
-              <div class="gin__stage">
-                <div class="gin__sea" aria-hidden="true"></div>
-              </div>
-              <div class="gin__body">
-                <p class="gin__tag">Mediterranean Gin</p>
-                <h3 class="gin__name">Gin Mare</h3>
-                <p class="gin__text">Nato in una cappella del XVIII secolo vicino a Barcellona: oliva arbequina, rosmarino, basilico e timo, macerati con delicatezza e distillati uno per uno.</p>
-                <p class="gin__meta">42,7% vol. · 70 cl</p>
-                <button class="gin__open magnetic" type="button" data-open="gin-mare" aria-haspopup="dialog">Apri la scheda <span aria-hidden="true">→</span></button>
-              </div>
-              <i class="gin__glare" aria-hidden="true"></i>
-            </div>
-            <div class="gin__back" aria-hidden="true"><span class="gin__mono"></span><span class="gin__backname">Gin Mare</span></div>
-            <i class="gin__sheen" aria-hidden="true"></i>
-            <div class="gin__pop" aria-hidden="true">
-              <img class="gin__bottle" src="media/official/bottle.webp" alt="" loading="lazy" decoding="async">
-              <img class="gin__fly gin__fly--1" src="media/official/b-oliva.webp" alt="" loading="lazy">
-              <img class="gin__fly gin__fly--2" src="media/official/b-rosmarino.webp" alt="" loading="lazy">
-            </div>
-          </div>
-        </article>
-        <article class="gin gin--capri" data-gin="capri">
-          <div class="gin__tilt">
-            <div class="gin__face">
-              <div class="gin__stage">
-                <img class="gin__photo" src="media/official/capri-faraglioni.webp" alt="Bottiglia di Gin Mare Capri sugli scogli davanti ai Faraglioni" loading="lazy" decoding="async">
-              </div>
-              <div class="gin__body">
-                <p class="gin__tag">Mediterranean Gin</p>
-                <h3 class="gin__name">Gin Mare Capri</h3>
-                <p class="gin__text">Bergamotto e limoni con le quattro botaniche principali di Gin Mare: un omaggio all'isola di Capri e al suo profumo di agrumi.</p>
-                <p class="gin__meta">Bergamotto · Limone</p>
-                <button class="gin__open magnetic" type="button" data-open="gin-mare-capri" aria-haspopup="dialog">Apri la scheda <span aria-hidden="true">→</span></button>
-              </div>
-              <i class="gin__glare" aria-hidden="true"></i>
-            </div>
-            <div class="gin__back" aria-hidden="true"><span class="gin__mono"></span><span class="gin__backname">Gin Mare Capri</span></div>
-            <i class="gin__sheen" aria-hidden="true"></i>
-            <div class="gin__pop" aria-hidden="true">
-              <img class="gin__fly gin__fly--1" src="media/official/b-limone.webp" alt="" loading="lazy">
-              <img class="gin__fly gin__fly--2" src="media/official/b-limone.webp" alt="" loading="lazy">
-              <img class="gin__fly gin__fly--3" src="media/official/b-basilico.webp" alt="" loading="lazy">
-            </div>
-          </div>
-        </article>
-      </div>
+        <h2 class="sr-only" id="range-title">Un solo mare, due anime.</h2>
+        <button class="half half--mare" type="button" data-open="gin-mare" aria-haspopup="dialog" aria-label="Gin Mare: apri la scheda">
+          <span class="half__shift">
+            <span class="half__word" aria-hidden="true">Mare</span>
+            <span class="half__head" aria-hidden="true"><span class="half__kicker">La gamma</span><span class="half__title">Un solo mare,</span></span>
+            <span class="half__obj">
+              <span class="half__enter">
+              <span class="half__par">
+                <img class="half__fly half__fly--back" data-depth="0.5" src="media/official/b-rosmarino.webp" alt="" loading="lazy">
+                <img class="half__fly half__fly--back2" data-depth="0.35" src="media/official/b-timo.webp" alt="" loading="lazy">
+                <span class="half__floor"></span>
+                <span class="half__mirror"><img src="media/official/bottle.webp" alt="" loading="lazy" decoding="async"></span>
+                <span class="half__bob">
+                  <span class="half__glass"><img class="half__bottle" src="media/official/bottle.webp" alt="" loading="lazy" decoding="async"><span class="half__shine"></span></span>
+                </span>
+                <img class="half__fly half__fly--front" data-depth="1.4" src="media/official/b-oliva.webp" alt="" loading="lazy">
+                <img class="half__fly half__fly--front2" data-depth="1.1" src="media/official/b-basilico.webp" alt="" loading="lazy">
+              </span>
+              </span>
+            </span>
+            <span class="half__info" aria-hidden="true">
+              <span class="half__tag">Mediterranean Gin</span>
+              <span class="half__name">Gin Mare</span>
+              <span class="half__text">Nato in una cappella del XVIII secolo vicino a Barcellona: oliva arbequina, rosmarino, basilico e timo, distillati uno per uno.</span>
+              <span class="half__meta">42,7% vol. · 70 cl</span>
+              <span class="half__cta">Apri la scheda <span>→</span></span>
+            </span>
+          </span>
+        </button>
+        <button class="half half--capri" type="button" data-open="gin-mare-capri" aria-haspopup="dialog" aria-label="Gin Mare Capri: apri la scheda">
+          <span class="half__shift">
+            <span class="half__word" aria-hidden="true">Capri</span>
+            <span class="half__head" aria-hidden="true"><span class="half__title">due anime.</span></span>
+            <span class="half__obj">
+              <span class="half__enter">
+              <span class="half__par">
+                <img class="half__fly half__fly--back" data-depth="0.5" src="media/official/b-limone.webp" alt="" loading="lazy">
+                <img class="half__fly half__fly--back2" data-depth="0.35" src="media/official/b-basilico.webp" alt="" loading="lazy">
+                <span class="half__floor"></span>
+                <span class="half__mirror"><img src="media/official/capri-bottle.webp" alt="" loading="lazy" decoding="async"></span>
+                <span class="half__bob">
+                  <span class="half__glass"><img class="half__bottle" src="media/official/capri-bottle.webp" alt="" loading="lazy" decoding="async"><span class="half__shine"></span></span>
+                </span>
+                <img class="half__fly half__fly--front" data-depth="1.4" src="media/official/b-limone.webp" alt="" loading="lazy">
+                <img class="half__fly half__fly--front2" data-depth="1.1" src="media/official/b-oliva.webp" alt="" loading="lazy">
+              </span>
+              </span>
+            </span>
+            <span class="half__info" aria-hidden="true">
+              <span class="half__tag">Mediterranean Gin</span>
+              <span class="half__name">Gin Mare Capri</span>
+              <span class="half__text">Bergamotto e limoni con le quattro botaniche principali di Gin Mare: un omaggio all'isola di Capri e al suo profumo di agrumi.</span>
+              <span class="half__meta">42,7% vol. · 70 cl</span>
+              <span class="half__cta">Apri la scheda <span>→</span></span>
+            </span>
+          </span>
+        </button>
+        <span class="range__seam" aria-hidden="true"></span>
+        <span class="range__badge" aria-hidden="true"><span></span></span>
       </div>
     </section>
 
-    <!-- 5c · COCKTAIL: le 8 ricette ufficiali come un mazzo di carte coperte, servite una alla volta con lo scroll -->
+    <!-- 5c · COCKTAIL: le 8 ricette ufficiali su una ruota che gira con lo scroll -->
     <section class="drinks" id="cocktail" aria-label="Cocktail">
       <div class="drinks__pin">
         <div class="drinks__glow" aria-hidden="true"></div>
@@ -277,162 +282,74 @@
           <p class="drinks__count" aria-hidden="true"><b class="drinks__num">01</b> / 08</p>
           <p class="drinks__rail" aria-hidden="true"><i></i></p>
         </div>
-        <div class="deck">
-          <article class="dcard dcard--photo" style="--c: #0f3a5f" data-color="#0f3a5f">
-            <div class="dcard__face">
-              <div class="dcard__stage"><img class="dcard__photo" src="media/official/drinks/mare-tonic.webp" alt="Mare Tonic in un calice balloon con rosmarino, tenuto davanti al mare" loading="lazy" decoding="async"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Mare Tonic</h3>
-                <p class="dcard__gin">con Gin Mare</p>
-                <ul class="dcard__ing"><li>50 ml Gin Mare</li><li>150 ml acqua tonica Indian premium</li></ul>
-                <dl class="dcard__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Calice balloon Gin Mare</dd></div><div><dt>Guarnizione</dt><dd>Rametto di rosmarino</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/mare-tonic/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Mare Tonic</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-rosmarino.webp" alt="" loading="lazy">
-            </div>
-          </article>
-          <article class="dcard dcard--photo" style="--c: #27361a" data-color="#27361a">
-            <div class="dcard__face">
-              <div class="dcard__stage"><img class="dcard__photo" src="media/official/drinks/very-dirty-maretini.webp" alt="Due coppe di Very Dirty Maretini con oliva" loading="lazy" decoding="async"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Very Dirty Maretini</h3>
-                <p class="dcard__gin">con Gin Mare</p>
-                <ul class="dcard__ing"><li>50 ml Gin Mare</li><li>10 ml salamoia di olive</li><li>5 ml Fino Sherry</li></ul>
-                <dl class="dcard__meta"><div><dt>Metodo</dt><dd>Mescolato</dd></div><div><dt>Bicchiere</dt><dd>Coppa Martini</dd></div><div><dt>Guarnizione</dt><dd>Oliva</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/very-dirty-maretini/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Very Dirty Maretini</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-oliva.webp" alt="" loading="lazy">
-            </div>
-          </article>
-          <article class="dcard" style="--c: #3d3416" data-color="#3d3416">
-            <div class="dcard__face">
-              <div class="dcard__stage"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Andalucian Spritz</h3>
-                <p class="dcard__gin">con Gin Mare</p>
-                <ul class="dcard__ing"><li>25 ml Gin Mare</li><li>15 ml Fino Sherry</li><li>25 ml succo di limone fresco</li><li>15 ml sciroppo semplice</li><li>100 ml spumante secco</li></ul>
-                <dl class="dcard__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Calice da vino</dd></div><div><dt>Guarnizione</dt><dd>Timo e una fetta di limone</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/andalucian-spritz/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Andalucian Spritz</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__glass" src="media/official/drinks/andalucian-spritz.webp" alt="Andalucian Spritz in un calice da vino con timo e limone" loading="lazy" decoding="async">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-timo.webp" alt="" loading="lazy">
-              <img class="dcard__fly dcard__fly--2" src="media/official/b-limone.webp" alt="" loading="lazy">
-            </div>
-          </article>
-          <article class="dcard" style="--c: #40290f" data-color="#40290f">
-            <div class="dcard__face">
-              <div class="dcard__stage"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Mare Highball</h3>
-                <p class="dcard__gin">con Gin Mare</p>
-                <ul class="dcard__ing"><li>50 ml Gin Mare</li><li>25 ml vermouth bianco</li><li>150 ml acqua di soda</li></ul>
-                <dl class="dcard__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Highball</dd></div><div><dt>Guarnizione</dt><dd>Rametto di basilico e fetta d'arancia</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/mare-highball/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Mare Highball</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__glass" src="media/official/drinks/mare-highball.webp" alt="Mare Highball con basilico e arancia" loading="lazy" decoding="async">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-basilico.webp" alt="" loading="lazy">
-              <img class="dcard__fly dcard__fly--2" src="media/official/b-arancia.webp" alt="" loading="lazy">
-            </div>
-          </article>
-          <article class="dcard" style="--c: #3f1513" data-color="#3f1513">
-            <div class="dcard__face">
-              <div class="dcard__stage"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Bloody Mare</h3>
-                <p class="dcard__gin">con Gin Mare</p>
-                <ul class="dcard__ing"><li>50 ml Gin Mare</li><li>200 ml succo di pomodoro</li><li>Qualche goccia di tabasco e salsa Perrins</li><li>Una spruzzata di succo di limone</li></ul>
-                <dl class="dcard__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Highball</dd></div><div><dt>Guarnizione</dt><dd>Rosmarino, oliva e basilico</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/bloody-mare/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Bloody Mare</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__glass" src="media/official/drinks/bloody-mare.webp" alt="Bloody Mare con rosmarino, oliva e basilico" loading="lazy" decoding="async">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-rosmarino.webp" alt="" loading="lazy">
-              <img class="dcard__fly dcard__fly--2" src="media/official/b-oliva.webp" alt="" loading="lazy">
-            </div>
-          </article>
-          <article class="dcard dcard--photo" style="--c: #3b1b0d" data-color="#3b1b0d">
-            <div class="dcard__face">
-              <div class="dcard__stage"><img class="dcard__photo" src="media/official/drinks/med-aged-negroni.webp" alt="Med Aged Negroni con arancia essiccata, sul bancone di un bar" loading="lazy" decoding="async"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Med Aged Negroni</h3>
-                <p class="dcard__gin">con Gin Mare</p>
-                <ul class="dcard__ing"><li>30 ml Gin Mare infuso con rosmarino e arancia</li><li>30 ml vermouth rosso</li><li>30 ml bitter</li></ul>
-                <dl class="dcard__meta"><div><dt>Metodo</dt><dd>Invecchiato una settimana in un orcio di terracotta</dd></div><div><dt>Guarnizione</dt><dd>Spicchio d'arancia essiccato</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/med-aged-negroni/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Med Aged Negroni</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-arancia.webp" alt="" loading="lazy">
-            </div>
-          </article>
-          <article class="dcard" data-gin="capri" style="--c: #4a3c0a" data-color="#4a3c0a">
-            <div class="dcard__face">
-              <div class="dcard__stage"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Capri 75</h3>
-                <p class="dcard__gin">con Gin Mare Capri</p>
-                <ul class="dcard__ing"><li>20 ml Gin Mare Capri</li><li>15 ml succo di limone fresco</li><li>10 ml sciroppo semplice</li><li>75 ml Champagne (o spumante secco)</li></ul>
-                <dl class="dcard__meta"><div><dt>Metodo</dt><dd>Shakerato, poi colmato con lo spumante</dd></div><div><dt>Bicchiere</dt><dd>Flûte</dd></div><div><dt>Guarnizione</dt><dd>Oliva e twist di limone</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/capri-75/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Capri 75</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__glass" src="media/official/drinks/capri-75.webp" alt="Capri 75 in una flûte con oliva e limone" loading="lazy" decoding="async">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-limone.webp" alt="" loading="lazy">
-              <img class="dcard__fly dcard__fly--2" src="media/official/b-oliva.webp" alt="" loading="lazy">
-            </div>
-          </article>
-          <article class="dcard" data-gin="capri" style="--c: #0e4150" data-color="#0e4150">
-            <div class="dcard__face">
-              <div class="dcard__stage"></div>
-              <div class="dcard__body">
-                <h3 class="dcard__name">Capri &amp; Tonic</h3>
-                <p class="dcard__gin">con Gin Mare Capri</p>
-                <ul class="dcard__ing"><li>50 ml Gin Mare Capri</li><li>200 ml Seventeen 1724 Tonic Water</li></ul>
-                <dl class="dcard__meta"><div><dt>Guarnizione</dt><dd>Twist di limone e rametto di timo</dd></div></dl>
-                <a class="dcard__link" href="https://www.ginmare.com/drinks/capri-tonic/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
-              </div>
-              <i class="dcard__glare" aria-hidden="true"></i>
-            </div>
-            <div class="dcard__back" aria-hidden="true"><span class="dcard__mono"></span><span class="dcard__backname">Capri &amp; Tonic</span></div>
-            <i class="dcard__sheen" aria-hidden="true"></i>
-            <div class="dcard__pop">
-              <img class="dcard__glass" src="media/official/drinks/capri-tonic.webp" alt="Capri &amp; Tonic in un calice con timo e limone" loading="lazy" decoding="async">
-              <img class="dcard__fly dcard__fly--1" src="media/official/b-limone.webp" alt="" loading="lazy">
-              <img class="dcard__fly dcard__fly--2" src="media/official/b-timo.webp" alt="" loading="lazy">
-            </div>
-          </article>
+        <div class="wheel">
+          <figure class="wheel__it wheel__it--photo"><img src="media/official/drinks/mare-tonic.webp" alt="Mare Tonic in un calice balloon con rosmarino, tenuto davanti al mare" loading="lazy" decoding="async"></figure>
+          <figure class="wheel__it wheel__it--photo"><img src="media/official/drinks/very-dirty-maretini.webp" alt="Due coppe di Very Dirty Maretini con oliva" loading="lazy" decoding="async"></figure>
+          <figure class="wheel__it"><img src="media/official/drinks/andalucian-spritz.webp" alt="Andalucian Spritz in un calice da vino con timo e limone" loading="lazy" decoding="async"></figure>
+          <figure class="wheel__it"><img src="media/official/drinks/mare-highball.webp" alt="Mare Highball con basilico e arancia" loading="lazy" decoding="async"></figure>
+          <figure class="wheel__it"><img src="media/official/drinks/bloody-mare.webp" alt="Bloody Mare con rosmarino, oliva e basilico" loading="lazy" decoding="async"></figure>
+          <figure class="wheel__it wheel__it--photo"><img src="media/official/drinks/med-aged-negroni.webp" alt="Med Aged Negroni con arancia essiccata, sul bancone di un bar" loading="lazy" decoding="async"></figure>
+          <figure class="wheel__it"><img src="media/official/drinks/capri-75.webp" alt="Capri 75 in una flûte con oliva e limone" loading="lazy" decoding="async"></figure>
+          <figure class="wheel__it"><img src="media/official/drinks/capri-tonic.webp" alt="Capri &amp; Tonic in un calice con timo e limone" loading="lazy" decoding="async"></figure>
         </div>
+        <ol class="drinks__list">
+          <li class="drink" data-color="#0f3a5f">
+            <h3 class="drink__name">Mare Tonic</h3>
+            <p class="drink__gin">con Gin Mare</p>
+            <ul class="drink__ing"><li>50 ml Gin Mare</li><li>150 ml acqua tonica Indian premium</li></ul>
+            <dl class="drink__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Calice balloon Gin Mare</dd></div><div><dt>Guarnizione</dt><dd>Rametto di rosmarino</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/mare-tonic/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="drink" data-color="#27361a">
+            <h3 class="drink__name">Very Dirty Maretini</h3>
+            <p class="drink__gin">con Gin Mare</p>
+            <ul class="drink__ing"><li>50 ml Gin Mare</li><li>10 ml salamoia di olive</li><li>5 ml Fino Sherry</li></ul>
+            <dl class="drink__meta"><div><dt>Metodo</dt><dd>Mescolato</dd></div><div><dt>Bicchiere</dt><dd>Coppa Martini</dd></div><div><dt>Guarnizione</dt><dd>Oliva</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/very-dirty-maretini/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="drink" data-color="#3d3416">
+            <h3 class="drink__name">Andalucian Spritz</h3>
+            <p class="drink__gin">con Gin Mare</p>
+            <ul class="drink__ing"><li>25 ml Gin Mare</li><li>15 ml Fino Sherry</li><li>25 ml succo di limone fresco</li><li>15 ml sciroppo semplice</li><li>100 ml spumante secco</li></ul>
+            <dl class="drink__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Calice da vino</dd></div><div><dt>Guarnizione</dt><dd>Timo e una fetta di limone</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/andalucian-spritz/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="drink" data-color="#40290f">
+            <h3 class="drink__name">Mare Highball</h3>
+            <p class="drink__gin">con Gin Mare</p>
+            <ul class="drink__ing"><li>50 ml Gin Mare</li><li>25 ml vermouth bianco</li><li>150 ml acqua di soda</li></ul>
+            <dl class="drink__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Highball</dd></div><div><dt>Guarnizione</dt><dd>Rametto di basilico e fetta d'arancia</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/mare-highball/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="drink" data-color="#3f1513">
+            <h3 class="drink__name">Bloody Mare</h3>
+            <p class="drink__gin">con Gin Mare</p>
+            <ul class="drink__ing"><li>50 ml Gin Mare</li><li>200 ml succo di pomodoro</li><li>Qualche goccia di tabasco e salsa Perrins</li><li>Una spruzzata di succo di limone</li></ul>
+            <dl class="drink__meta"><div><dt>Metodo</dt><dd>Direttamente nel bicchiere, su ghiaccio</dd></div><div><dt>Bicchiere</dt><dd>Highball</dd></div><div><dt>Guarnizione</dt><dd>Rosmarino, oliva e basilico</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/bloody-mare/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="drink" data-color="#3b1b0d">
+            <h3 class="drink__name">Med Aged Negroni</h3>
+            <p class="drink__gin">con Gin Mare</p>
+            <ul class="drink__ing"><li>30 ml Gin Mare infuso con rosmarino e arancia</li><li>30 ml vermouth rosso</li><li>30 ml bitter</li></ul>
+            <dl class="drink__meta"><div><dt>Metodo</dt><dd>Invecchiato una settimana in un orcio di terracotta</dd></div><div><dt>Guarnizione</dt><dd>Spicchio d'arancia essiccato</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/med-aged-negroni/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="drink" data-color="#4a3c0a">
+            <h3 class="drink__name">Capri 75</h3>
+            <p class="drink__gin">con Gin Mare Capri</p>
+            <ul class="drink__ing"><li>20 ml Gin Mare Capri</li><li>15 ml succo di limone fresco</li><li>10 ml sciroppo semplice</li><li>75 ml Champagne (o spumante secco)</li></ul>
+            <dl class="drink__meta"><div><dt>Metodo</dt><dd>Shakerato, poi colmato con lo spumante</dd></div><div><dt>Bicchiere</dt><dd>Flûte</dd></div><div><dt>Guarnizione</dt><dd>Oliva e twist di limone</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/capri-75/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="drink" data-color="#0e4150">
+            <h3 class="drink__name">Capri &amp; Tonic</h3>
+            <p class="drink__gin">con Gin Mare Capri</p>
+            <ul class="drink__ing"><li>50 ml Gin Mare Capri</li><li>200 ml Seventeen 1724 Tonic Water</li></ul>
+            <dl class="drink__meta"><div><dt>Guarnizione</dt><dd>Twist di limone e rametto di timo</dd></div></dl>
+            <a class="drink__link" href="https://www.ginmare.com/drinks/capri-tonic/" target="_blank" rel="noopener">Ricetta ufficiale <span aria-hidden="true">↗</span></a>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -507,7 +424,7 @@
   <dialog class="pw pw--capri" id="gin-mare-capri" aria-labelledby="pw-gmc-title" data-lenis-prevent>
     <div class="pw__inner">
       <div class="pw__visual" aria-hidden="true">
-        <div class="pw__arch"><img src="media/official/capri-prodotto.webp" alt="" loading="lazy"></div>
+        <img class="pw__bottle pw__bottle--capri" src="media/official/capri-bottle.webp" alt="" loading="lazy">
         <img class="pw__float pw__float--1" src="media/official/b-limone.webp" alt="">
         <img class="pw__float pw__float--2" src="media/official/b-limone.webp" alt="">
         <img class="pw__float pw__float--3" src="media/official/b-basilico.webp" alt="">
@@ -517,7 +434,7 @@
         <span class="logo pw__logo" role="img" aria-label="Gin Mare, Mediterranean Gin"></span>
         <h2 class="pw__title" id="pw-gmc-title">Gin Mare <em>Capri</em></h2>
         <p class="pw__lead">Autentico sapore di agrumi mediterranei.</p>
-        <dl class="pw__specs"><div><dt>Agrumi</dt><dd>Bergamotto e limoni</dd></div><div><dt>Base</dt><dd>Le quattro botaniche di Gin Mare</dd></div></dl>
+        <dl class="pw__specs"><div><dt>Gradazione</dt><dd>42,7% vol.</dd></div><div><dt>Formato</dt><dd>70 cl</dd></div><div><dt>Agrumi</dt><dd>Bergamotto e limoni</dd></div><div><dt>Base</dt><dd>Le quattro botaniche di Gin Mare</dd></div></dl>
         <section class="pw__block">
           <h3>L'isola nel bicchiere.</h3>
           <p>Fatto con bergamotto e limoni, insieme alle quattro botaniche principali di Gin Mare (olive arbequina, rosmarino, timo e basilico), Gin Mare Capri porta in vita l'essenza del Mediterraneo e dell'isola di Capri con un profilo autentico, fresco e agrumato.</p>
