@@ -1,5 +1,7 @@
 // Audio dei siti: musica di sottofondo in loop + effetti sonori sintetizzati (Web Audio, nessun file).
-// Si attiva da solo se la pagina ha <meta name="w3d-music" content="media/music.mp3">.
+// Si attiva da solo se la pagina ha <meta name="w3d-music" content="media/music.mp3" data-loop="20">
+// e carica <script type="module" src="_shared/engine/audio.js"></script>. data-loop = durata esatta del loop in secondi,
+// data-sfx="off" spegne gli effetti automatici.
 // I browser bloccano l'audio finché l'utente non tocca la pagina: la musica parte al primo click/tap/tasto,
 // con dissolvenza in entrata. Il pulsante in basso a sinistra la spegne e la riaccende (scelta ricordata).
 // API per i siti: window.w3dAudio.sfx('whoosh' | 'tick' | 'boom' | 'rise')
@@ -32,7 +34,7 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.w3d-snd.is-on .w3d-snd__bars i{animation:none;height:10px}.w3d-snd.is-waiting::after{animation:none}}
 `;
 
-export function siteAudio({ src, volume = 0.32, sfx = true } = {}) {
+export function siteAudio({ src, volume = 0.4, sfx = true, loopSeconds = 0 } = {}) {
   if (window.w3dAudio) return window.w3dAudio;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -94,8 +96,20 @@ export function siteAudio({ src, volume = 0.32, sfx = true } = {}) {
     if (!source) {
       source = ctx.createBufferSource();
       source.buffer = b; source.loop = true;
+      // loop senza buchi: se il decoder non ha tolto il ritardo dell'encoder MP3 (silenzio in testa e coda),
+      // il loop va dal primo campione utile per esattamente loopSeconds
+      let offset = 0;
+      if (loopSeconds && b.duration > loopSeconds + 0.005) {
+        const d = b.getChannelData(0);
+        const max = Math.min(d.length, Math.round(b.sampleRate * 0.1));
+        let i = 0;
+        while (i < max && Math.abs(d[i]) < 1e-4) i++;
+        offset = i / b.sampleRate;
+        source.loopStart = offset;
+        source.loopEnd = Math.min(b.duration, offset + loopSeconds);
+      }
       source.connect(musicGain);
-      source.start();
+      source.start(0, offset);
     }
     const t = ctx.currentTime;
     musicGain.gain.cancelScheduledValues(t);
@@ -190,6 +204,8 @@ export function siteAudio({ src, volume = 0.32, sfx = true } = {}) {
   const api = {
     sfx(name, ...args) { if (!sfx || !live() || !FX[name]) return; try { FX[name](...args); } catch { /* audio non critico */ } },
     get on() { return wanted && started; },
+    get loaded() { return !!buffer; },
+    get loop() { return source ? [source.loopStart, source.loopEnd, buffer.duration] : null; },
   };
   window.w3dAudio = api;
 
@@ -221,4 +237,11 @@ export function siteAudio({ src, volume = 0.32, sfx = true } = {}) {
     }
   }
   return api;
+}
+
+// ---------- avvio automatico dal meta della pagina ----------
+const musicMeta = document.querySelector('meta[name="w3d-music"]');
+if (musicMeta) {
+  const go = () => siteAudio({ src: musicMeta.content, sfx: musicMeta.dataset.sfx !== 'off', loopSeconds: +musicMeta.dataset.loop || 0 });
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go, { once: true });
 }
