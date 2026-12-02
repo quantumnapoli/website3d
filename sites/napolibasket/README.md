@@ -20,30 +20,38 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
 - **Informazioni verificate**: rosa 2026/27, numeri, ruoli e nazionalità dalla pagina ufficiale "Men's Roster"; capitano e palazzetto (PalaBarbuto) da Wikipedia; LBA Serie A.
 - **Segnaposto dichiarati**: avversario, data e ora della prossima partita.
 
-## Concept
+## Concept (v2, fedele al mockup del committente)
 
-- **Idea portante**: il pallone nasce da uno sciame di particelle, si dissolve con un bordo che brucia in ciano e le stesse particelle ridisegnano il profilo del Vesuvio esattamente sopra la foto del Golfo; poi diventano l'anello di luce su cui ruota la rosa.
-- **Prodotto eroe**: il pallone (shader procedurale: cuoio granulato, cuciture, rim ciano).
-- **Particelle**: 9.000 (3.600 mobile), morph caos → pallone → Vesuvio (con scintille dal cratere) → anello.
-- **Transizioni**: taglio diagonale sul parquet (clip-path), iris circolare sulla curva.
-- **Palette e font**: navy #040b1c, ciano #22d3f5, bianco; Barlow Condensed 900 italic + Barlow.
+- **Hero**: titolo "Il basket è Napoli" a sinistra, tre giocatori a destra davanti al Golfo, tagli di luce diagonali.
+  Ogni giocatore si accende prima come contorno neon della sagoma (canvas 2D dal canale alfa), poi esce dal contorno
+  con una maschera che sale. Parallasse al puntatore su desktop; da mobile i giocatori occupano la metà bassa con i due
+  pulsanti in fondo.
+- **Prossima partita**: barra del mockup (LBA, stemmi, data e luogo, countdown, CTA) + 4 accessi rapidi.
+  La partita è inventata su richiesta del committente.
+- **Intermezzo**: lo sciame di particelle forma il pallone (shader procedurale), che si dissolve e ridisegna il Vesuvio
+  sulla foto del Golfo ("Una città. Una squadra.").
+- **La rosa**: card grande al centro, laterali appena visibili (in neon, oscurate). La card attiva si costruisce
+  (bordo che si disegna), il neon traccia la sagoma, poi esce il giocatore dietro una linea di scansione.
+  Foto 1 ↔ foto 2 ogni ~3 s (o al tocco) con la stessa linea di scansione, mai un taglio secco.
+  Frecce, swipe, trascinamento e tastiera.
+- **Palette e font**: navy #040b1c, ciano #2bbcf0, bianco; Barlow Condensed 900 italic + Barlow.
 - **Call to action**: sì — "Biglietti" in nav, "Acquista i biglietti" in hero e partita, tutte verso il sito ufficiale.
 
 ## Media (Higgsfield, gpt_image_2_6_flare, 5 immagini, ~11 crediti, nessun video su richiesta)
 
-gulf (16:9), gulf-v (9:16), arena, crowd (+ una sagoma anonima, poi sostituita dalle foto ufficiali).
+gulf (16:9), gulf-v (9:16), crowd (arena e sagoma anonima generate e poi scartate).
 
 ## Checklist
 
 - [x] Nessun video (richiesta del committente: vince sul PROMPT-BASE)
 - [x] Scena Three.js narrativa con camera movement (dolly, crane)
 - [x] Parallax multilivello (fondali, particelle, testo, puntatore)
-- [x] Morphing (pallone → Vesuvio → anello)
-- [x] Transizioni non banali (dissolvenza a bordo luminoso, wipe diagonale, iris)
-- [x] Reveal tipografici (char reveal, letter shuffle sul nome)
-- [x] Sezioni pinned (hero, rosa)
+- [x] Morphing (pallone → Vesuvio)
+- [x] Transizioni non banali (neon → giocatore, scanner tra le foto, dissolvenza a bordo luminoso, iris)
+- [x] Reveal tipografici (char reveal)
+- [x] Sezioni pinned (intermezzo del pallone)
 - [x] Illuminazione dinamica (luce chiave che ruota con lo scroll)
 - [x] Effetti particellari
-- [x] Microinterazioni (cursore, magnetic, tilt, drag/swipe sul carosello)
+- [x] Microinterazioni (cursore, magnetic, tilt, swipe/drag/tastiera sulla rosa)
 - [x] Zero errori in console (`scripts/test-sites.mjs` PASS desktop e mobile)
-- [x] Foto ufficiali dei giocatori (card a tre piani: il giocatore esce dalla cornice; posa col pallone sulla card attiva) e logo ufficiale
+- [x] Foto ufficiali dei giocatori (card DOM: il giocatore esce dalla cornice; foto 1 ↔ foto 2 con scanner) e logo ufficiale

@@ -2,9 +2,9 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Napoli Basket — Il basket è Napoli</title>
-  <meta name="description" content="Concept cinematico 3D per Napoli Basket: il pallone diventa il Vesuvio, la squadra prende forma su un anello di luce.">
+  <meta name="description" content="Concept cinematico per Napoli Basket: la squadra si accende al neon davanti al Golfo, il pallone ridisegna il Vesuvio, la rosa prende vita card dopo card.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#040b1c">
   <meta property="og:title" content="Napoli Basket — Il basket è Napoli">
@@ -15,6 +15,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,700;1,800;1,900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="media/gulf.webp" media="(min-width: 761px)">
   <link rel="preload" as="image" href="media/gulf-v.webp" media="(max-width: 760px)">
+  <link rel="preload" as="image" href="media/players/spissu.webp">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -32,7 +33,7 @@
     </div>
   </div>
 
-  <!-- Fondali fissi dietro il canvas: si alternano con wipe e maschere guidati dallo scroll -->
+  <!-- Fondali fissi dietro il canvas -->
   <div class="backdrop" aria-hidden="true">
     <div class="layer layer--gulf">
       <picture>
@@ -41,7 +42,6 @@
         <img src="media/gulf.jpg" alt="" decoding="async">
       </picture>
     </div>
-    <div class="layer layer--arena"><img src="media/arena.webp" alt="" decoding="async" loading="lazy"></div>
     <div class="layer layer--crowd"><img src="media/crowd.webp" alt="" decoding="async" loading="lazy"></div>
     <div class="backdrop__veil"></div>
     <div class="backdrop__grain"></div>
@@ -51,7 +51,7 @@
 
   <header class="nav">
     <a class="nav__logo" href="#top" aria-label="Napoli Basket, torna all'inizio">
-      <img class="nav__mark" src="media/brand/logo.svg" alt="" width="48" height="48">
+      <img class="nav__mark" src="media/brand/logo.svg" alt="" width="52" height="52">
       <span class="nav__word">Napoli<br>Basket</span>
     </a>
     <nav class="nav__links" aria-label="Sezioni">
@@ -67,120 +67,109 @@
   </header>
 
   <main id="top">
-    <!-- 1. HERO — il pallone si forma, si dissolve e ridisegna il Vesuvio -->
+    <!-- 1. HERO — come da mockup: titolo a sinistra, la squadra si accende al neon davanti al Golfo -->
     <section class="hero" id="hero" aria-label="Il basket è Napoli">
-      <div class="hero__pin">
-        <div class="hero__copy">
-          <p class="kicker kicker--spaced" data-intro>Napoli Basket</p>
-          <h1 class="hero__title">
-            <span class="hero__line hero__line--a" data-chars>Il basket</span>
-            <span class="hero__line hero__line--b" data-chars>è <em>Napoli</em></span>
-          </h1>
-          <p class="hero__lead" data-intro>Passione, città, squadra.<br>Vivi la stagione del Napoli Basket.</p>
-          <div class="hero__ctas" data-intro>
-            <a class="btn btn--solid magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Acquista i biglietti <i aria-hidden="true">→</i></a>
-            <a class="btn btn--ghost magnetic" href="#rosa">Scopri la squadra <i aria-hidden="true">→</i></a>
-          </div>
-        </div>
+      <div class="hero__slashes" aria-hidden="true"><i></i><i></i><i></i></div>
 
-        <div class="hero__chapter hero__chapter--city" aria-hidden="true">
-          <p class="kicker">La città</p>
+      <div class="hero__team" aria-hidden="true">
+        <figure class="hp hp--l" data-hp data-depth="0.5">
+          <canvas class="hp__neon"></canvas>
+          <img class="hp__img" src="media/players/tote.webp" alt="" decoding="async">
+        </figure>
+        <figure class="hp hp--r" data-hp data-depth="0.6">
+          <canvas class="hp__neon"></canvas>
+          <img class="hp__img" src="media/players/caruso.webp" alt="" decoding="async">
+        </figure>
+        <figure class="hp hp--c" data-hp data-depth="1">
+          <canvas class="hp__neon"></canvas>
+          <img class="hp__img" src="media/players/spissu.webp" alt="" decoding="async">
+        </figure>
+        <div class="hero__floor"></div>
+      </div>
+
+      <div class="hero__copy">
+        <p class="kicker kicker--spaced" data-intro>Napoli Basket</p>
+        <h1 class="hero__title">
+          <span class="hero__line" data-chars>Il basket</span>
+          <span class="hero__line" data-chars>è <em>Napoli</em></span>
+        </h1>
+        <p class="hero__lead" data-intro>Passione, città, squadra.<br>Vivi la stagione del Napoli Basket.</p>
+        <div class="hero__ctas" data-intro>
+          <a class="btn btn--solid magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 0 0-4V4H3z"/></svg>
+            Acquista i biglietti <i aria-hidden="true">→</i></a>
+          <a class="btn btn--ghost magnetic" href="#rosa">Scopri la squadra <i aria-hidden="true">→</i></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PROSSIMA PARTITA + accessi rapidi (barra del mockup) -->
+    <section class="match" id="partita" aria-label="Prossima partita">
+      <div class="fixture" data-rise>
+        <div class="fixture__head">
+          <span class="fixture__label">Prossima partita</span>
+          <strong class="fixture__comp">LBA Serie A</strong>
+        </div>
+        <div class="fixture__teams">
+          <span class="team"><img src="media/brand/logo.svg" alt="" width="64" height="64"><span>Napoli<br>Basket</span></span>
+          <span class="fixture__vs">vs</span>
+          <span class="team"><img src="media/brand/olimpia-milano.svg" alt="" width="64" height="64"><span>Olimpia<br>Milano</span></span>
+        </div>
+        <div class="fixture__when">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><time datetime="2026-12-13T18:15">Dom 13 Dic, 18:15</time></span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>PalaBarbuto, Napoli</span>
+          <span class="countdown" data-countdown="2026-12-13T18:15:00+01:00">—</span>
+        </div>
+        <a class="btn btn--solid magnetic fixture__cta" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Acquista i biglietti <i aria-hidden="true">→</i></a>
+      </div>
+
+      <ul class="tiles" role="list">
+        <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10a3 3 0 0 0 0 6v6h24v-6a3 3 0 0 1 0-6V4H4z"/><path d="M19 4v18" stroke-dasharray="2 3"/></svg>
+          <span><strong>Biglietti</strong><small>Vivi le prossime partite</small></span><i aria-hidden="true">→</i></a></li>
+        <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 4 4 8l3 6 3-1v15h12V13l3 1 3-6-7-4c-1 3-3 4-5 4s-4-1-5-4z"/></svg>
+          <span><strong>Shop ufficiale</strong><small>Scopri il merchandising</small></span><i aria-hidden="true">→</i></a></li>
+        <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="19" rx="2"/><circle cx="11" cy="15" r="3"/><path d="M7 22c1-3 7-3 8 0M18 13h7M18 17h7M18 21h4"/></svg>
+          <span><strong>Abbonamenti</strong><small>Entra nella nostra community</small></span><i aria-hidden="true">→</i></a></li>
+        <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="4"/><circle cx="7" cy="12" r="3"/><circle cx="25" cy="12" r="3"/><path d="M9 26c0-5 3-8 7-8s7 3 7 8M2 25c0-4 2-6 5-6M30 25c0-4-2-6-5-6"/></svg>
+          <span><strong>Area tifosi</strong><small>Notizie, eventi e iniziative</small></span><i aria-hidden="true">→</i></a></li>
+      </ul>
+    </section>
+
+    <!-- 3. INTERMEZZO — il pallone si forma, si dissolve e ridisegna il Vesuvio -->
+    <section class="ball" id="pallone" aria-label="Una città, una squadra">
+      <div class="ball__pin">
+        <div class="ball__chapter" aria-hidden="true">
           <p class="chapter__big"><span>Una città.</span><span class="is-cyan">Una squadra.</span></p>
         </div>
-
-        <div class="hero__scroll" aria-hidden="true"><span>Scorri</span><i></i></div>
       </div>
     </section>
 
-    <!-- 2. PROSSIMA PARTITA — il campo entra di taglio -->
-    <section class="match" id="partita" aria-labelledby="match-title">
-      <div class="match__inner">
-        <p class="kicker kicker--spaced" data-reveal>Prossima partita</p>
-        <h2 class="match__title" id="match-title">
-          <span class="match__side">
-            <img class="match__crest" src="media/brand/logo.svg" alt="" width="160" height="160">
-            <span class="match__team" data-chars>Napoli</span>
-          </span>
-          <span class="match__vs" aria-label="contro">vs</span>
-          <span class="match__side match__side--away">
-            <span class="match__team match__team--away" data-chars>Milano</span>
-            <img class="match__crest" src="media/brand/olimpia-milano.svg" alt="" width="160" height="160">
-          </span>
-        </h2>
-        <p class="match__sub" data-reveal>Napoli Basket <span aria-hidden="true">·</span> Olimpia Milano</p>
-
-        <div class="fixture" data-reveal>
-          <div class="fixture__cell">
-            <span class="fixture__label">Competizione</span>
-            <strong>LBA Serie A</strong>
-          </div>
-          <div class="fixture__cell">
-            <span class="fixture__label">Data e ora</span>
-            <strong><time datetime="2026-12-13T18:15">Dom 13 dic, 18:15</time></strong>
-          </div>
-          <div class="fixture__cell">
-            <span class="fixture__label">Palla a due tra</span>
-            <strong class="countdown" data-countdown="2026-12-13T18:15:00+01:00" aria-live="off">—</strong>
-          </div>
-          <div class="fixture__cell">
-            <span class="fixture__label">Palazzetto</span>
-            <strong>PalaBarbuto, Napoli</strong>
-          </div>
-          <a class="btn btn--solid magnetic fixture__cta" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Acquista i biglietti <i aria-hidden="true">→</i></a>
-        </div>
-
-        <ul class="tiles" role="list">
-          <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
-            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 10a3 3 0 0 0 0 6v6h24v-6a3 3 0 0 1 0-6V4H4z"/><path d="M19 4v18" stroke-dasharray="2 3"/></svg>
-            <span><strong>Biglietti</strong><small>Vivi le prossime partite</small></span><i aria-hidden="true">→</i></a></li>
-          <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
-            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 4 4 8l3 6 3-1v15h12V13l3 1 3-6-7-4c-1 3-3 4-5 4s-4-1-5-4z"/></svg>
-            <span><strong>Shop ufficiale</strong><small>Il merchandising del club</small></span><i aria-hidden="true">→</i></a></li>
-          <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
-            <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="7" width="26" height="19" rx="2"/><circle cx="11" cy="15" r="3"/><path d="M7 22c1-3 7-3 8 0M18 13h7M18 17h7M18 21h4"/></svg>
-            <span><strong>Abbonamenti</strong><small>Tutta la stagione al palazzetto</small></span><i aria-hidden="true">→</i></a></li>
-          <li><a class="tile" href="https://www.napolibasketball.com/" target="_blank" rel="noopener" data-tilt>
-            <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="9" r="4"/><circle cx="7" cy="12" r="3"/><circle cx="25" cy="12" r="3"/><path d="M9 26c0-5 3-8 7-8s7 3 7 8M2 25c0-4 2-6 5-6M30 25c0-4-2-6-5-6"/></svg>
-            <span><strong>Area tifosi</strong><small>Notizie, eventi e iniziative</small></span><i aria-hidden="true">→</i></a></li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- 3. LA ROSA — anello di card 3D che ruota con lo scroll -->
+    <!-- 4. LA ROSA — card che si costruisce, neon attorno alla sagoma, poi esce il giocatore -->
     <section class="roster" id="rosa" aria-labelledby="roster-title">
-      <div class="roster__pin">
-        <div class="roster__intro">
-          <p class="kicker kicker--spaced">La squadra</p>
-          <h2 class="roster__title" id="roster-title" data-chars>La <em>rosa</em></h2>
-          <p class="roster__lead">I protagonisti della stagione 2026/27.</p>
-          <a class="btn btn--ghost magnetic" href="https://www.napolibasketball.com/" target="_blank" rel="noopener">Vedi tutta la rosa <i aria-hidden="true">→</i></a>
-        </div>
+      <div class="roster__intro">
+        <p class="kicker kicker--spaced">La squadra</p>
+        <h2 class="roster__title" id="roster-title" data-chars>La <em>rosa</em></h2>
+        <p class="roster__lead">I protagonisti della<br>stagione 2026/27.</p>
+        <a class="btn btn--ghost magnetic roster__all" href="https://www.napolibasketball.com/en/roster-maschile" target="_blank" rel="noopener">Vedi tutta la rosa <i aria-hidden="true">→</i></a>
+      </div>
 
-        <div class="roster__stage webgl-only" aria-hidden="true">
-          <div class="roster__num" data-num>0</div>
-        </div>
-
-        <div class="roster__now webgl-only" aria-live="polite">
-          <p class="roster__role" data-role>Playmaker</p>
-          <p class="roster__name" data-name>Spissu</p>
-          <p class="roster__meta" data-meta>Marco · Italia</p>
-        </div>
-
-        <div class="roster__ctrl webgl-only">
-          <button class="round magnetic" type="button" data-prev aria-label="Giocatore precedente">←</button>
-          <div class="roster__dots" data-dots></div>
-          <button class="round magnetic" type="button" data-next aria-label="Giocatore successivo">→</button>
-        </div>
-
-        <!-- Elenco accessibile e fallback senza WebGL -->
-        <ol class="roster__list" data-list></ol>
+      <div class="deck" data-deck>
+        <div class="deck__glow" aria-hidden="true"></div>
+        <div class="deck__cards" data-cards></div>
+        <button class="round deck__prev magnetic" type="button" data-prev aria-label="Giocatore precedente">←</button>
+        <button class="round deck__next magnetic" type="button" data-next aria-label="Giocatore successivo">→</button>
+        <p class="deck__count" aria-live="polite"><span data-cur>01</span> / <span data-tot>13</span></p>
       </div>
     </section>
 
     <!-- Chiusura: barra stagione -->
     <section class="season" aria-label="Stagione 2026/27">
-      <p class="kicker kicker--spaced">Stagione 2026/27</p>
       <ul class="season__row" role="list">
+        <li class="season__label"><span class="kicker kicker--spaced">Stagione 2026/27</span></li>
         <li><a href="https://www.napolibasketball.com/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v7a7 7 0 0 1-14 0zM9 7H4c0 5 3 7 5 7M23 7h5c0 5-3 7-5 7M16 18v5M10 28h12l-2-5h-8z"/></svg><span><strong>LBA</strong>Serie A</span></a></li>
         <li><a href="https://www.napolibasketball.com/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27V19M11 27V14M17 27V17M23 27V9M29 27V5M3 27h28"/></svg><span><strong>Classifica</strong>aggiornata</span></a></li>
         <li><a href="https://www.napolibasketball.com/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="6" width="24" height="22" rx="2"/><path d="M4 12h24M10 3v6M22 3v6"/></svg><span><strong>Calendario</strong>partite</span></a></li>

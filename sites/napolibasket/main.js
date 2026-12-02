@@ -1,6 +1,10 @@
 // Napoli Basket — "Il basket è Napoli"
-// Regia: il pallone nasce da uno sciame di particelle, si dissolve e ridisegna il profilo del Vesuvio
-// sopra la foto del Golfo; le stesse particelle diventano l'anello di luce su cui ruota la rosa.
+// Regia:
+// 1. HERO: la squadra si accende al neon davanti al Golfo, poi i giocatori "escono" dal contorno.
+// 2. PARTITA: barra della prossima partita e accessi rapidi, come da mockup.
+// 3. INTERMEZZO: uno sciame di particelle forma il pallone, che si dissolve e ridisegna il Vesuvio.
+// 4. ROSA: card grande al centro, laterali appena visibili; la card si costruisce, il neon disegna
+//    la sagoma, il giocatore esce; tra foto 1 e foto 2 passa una linea di scansione luminosa.
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll,
   createStage, boot, customCursor, noWebGLFallback,
@@ -9,12 +13,11 @@ import { PLAYERS } from './players.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const finePointer = window.matchMedia('(pointer: fine)').matches;
+const CYAN = '#2bbcf0';
 
 const lenis = smoothScroll();
 customCursor();
-buildRosterList();
 
 // ------------------------------------------------------------------
 // Profilo del Vesuvio misurato sulle due foto del Golfo (coordinate UV dell'immagine)
@@ -29,32 +32,184 @@ const RIDGE = {
     [0.52, 0.575], [0.59, 0.568], [0.64, 0.575], [0.72, 0.592], [0.82, 0.61], [0.92, 0.625], [1.0, 0.635]] },
 };
 
-if (!webglAvailable()) {
-  noWebGLFallback();
-  boot([], { onReady: introDom });
-} else {
-  runExperience();
+const chars = prepChars();
+const deck = buildDeck();
+const heroReady = prepHero();
+
+const webgl = webglAvailable();
+if (!webgl) noWebGLFallback();
+const gl = webgl ? runExperience() : null;
+
+// Contatore del loader
+const count = { v: 0 };
+const countEl = $('.loader__count');
+const countTw = gsap.to(count, { v: 92, duration: 2.2, ease: 'power2.out', onUpdate: () => { countEl.textContent = Math.round(count.v); } });
+
+boot([heroReady, document.fonts.ready.catch(() => {})], {
+  onReady: () => {
+    countTw.kill(); countEl.textContent = '100';
+    heroIntro();
+    if (gl) gl.start();
+  },
+});
+
+scrollScenes();
+magnetic();
+tilt();
+navSpy();
+countdown();
+
+// ==================================================================
+// Contorno neon della sagoma (canvas 2D, dal canale alfa del ritaglio)
+// ==================================================================
+function drawNeon(target, img, w, h, { thick = 4, blur = 16, color = CYAN } = {}) {
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+  // 1. sagoma piena bianca
+  const [sil, s] = mk();
+  s.drawImage(img, 0, 0, w, h);
+  s.globalCompositeOperation = 'source-in';
+  s.fillStyle = '#fff'; s.fillRect(0, 0, w, h);
+  // 2. dilatazione meno sagoma = anello attorno al corpo
+  const [ring, r] = mk();
+  for (let a = 0; a < 24; a++) {
+    const t = (a / 24) * Math.PI * 2;
+    r.drawImage(sil, Math.cos(t) * thick, Math.sin(t) * thick);
+  }
+  r.globalCompositeOperation = 'destination-out';
+  r.drawImage(sil, 0, 0);
+  // 3. anima bianca + alone colorato
+  const [tint, tc] = mk();
+  tc.drawImage(ring, 0, 0);
+  tc.globalCompositeOperation = 'source-in';
+  tc.fillStyle = color; tc.fillRect(0, 0, w, h);
+  target.width = w; target.height = h;
+  const o = target.getContext('2d');
+  o.clearRect(0, 0, w, h);
+  o.shadowColor = color;
+  o.shadowBlur = blur * 2; o.drawImage(tint, 0, 0);
+  o.shadowBlur = blur; o.drawImage(tint, 0, 0);
+  o.shadowBlur = 0;
+  o.globalCompositeOperation = 'lighter';
+  o.globalAlpha = 0.85; o.drawImage(ring, 0, 0);
 }
 
+function loadImg(img) {
+  if (img.complete && img.naturalWidth) return Promise.resolve(img);
+  return new Promise((res) => {
+    img.addEventListener('load', () => res(img), { once: true });
+    img.addEventListener('error', () => res(null), { once: true });
+  });
+}
+
+// ==================================================================
+// HERO
+// ==================================================================
+function prepHero() {
+  const figs = $$('[data-hp]');
+  return Promise.all(figs.map(async (f) => {
+    const img = await loadImg($('img', f));
+    if (img) drawNeon($('canvas', f), img, 720, 1046, { thick: 6, blur: 18 });
+  }));
+}
+
+function heroIntro() {
+  const center = $('.hp--c'), sides = [$('.hp--l'), $('.hp--r')];
+  const order = [center, ...sides];
+  if (reducedMotion) {
+    gsap.set('.hp__neon', { opacity: 0.55 });
+    return;
+  }
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+  gsap.set('.hp__img', { clipPath: 'inset(100% 0% 0% 0%)' });
+  gsap.set('.hp__neon', { clipPath: 'inset(100% 0% 0% 0%)', opacity: 1 });
+  gsap.set('.hero__slashes i', { clipPath: 'inset(100% 0% 0% 0%)' });
+  tl.from('.nav', { y: -30, autoAlpha: 0, duration: 0.9 }, 0)
+    .to('.hero__slashes i', { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, stagger: 0.12, ease: 'expo.inOut' }, 0.1)
+    .from('.layer--gulf picture', { scale: 1.12, duration: 3.2, ease: 'power2.out', transformOrigin: '50% 40%' }, 0);
+  // neon: il contorno sale dal basso, sfarfalla e si accende
+  order.forEach((f, i) => {
+    const neon = $('.hp__neon', f), img = $('.hp__img', f);
+    const at = 0.25 + i * 0.28;
+    tl.to(neon, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power2.inOut' }, at)
+      .to(neon, { keyframes: { opacity: [1, 0.2, 1, 0.35, 1] }, duration: 0.45, ease: 'none' }, at + 0.7)
+      // il giocatore esce dal contorno: maschera che sale + lampo di luce
+      .fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)', filter: `brightness(3) saturate(0)` },
+        { clipPath: 'inset(0% 0% 0% 0%)', filter: f === center ? 'brightness(1) saturate(1)' : 'brightness(0.72) saturate(0.85)', duration: 1, ease: 'power3.inOut' }, at + 1.1)
+      .to(neon, { opacity: f === center ? 0.6 : 0.4, duration: 0.8 }, at + 1.8);
+  });
+  tl.from(chars.hero, { yPercent: 110, duration: 1.1, stagger: 0.03, ease: 'expo.out' }, 0.6)
+    .from('[data-intro]', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.12 }, 1.1)
+    // respiro continuo del neon
+    .add(() => {
+      gsap.to('.hp--c .hp__neon', { opacity: 0.95, duration: 1.6, ease: 'sine.inOut', repeat: -1, yoyo: true });
+      gsap.to('.hp--l .hp__neon, .hp--r .hp__neon', { opacity: 0.7, duration: 2.1, ease: 'sine.inOut', repeat: -1, yoyo: true, stagger: 0.5 });
+    });
+
+  // parallasse col puntatore (desktop) e con lo scroll
+  if (finePointer) {
+    const movers = $$('[data-hp]').map((f) => ({ d: parseFloat(f.dataset.depth), x: gsap.quickTo(f, 'x', { duration: 0.9, ease: 'power3' }), y: gsap.quickTo(f, 'y', { duration: 0.9, ease: 'power3' }) }));
+    const sl = gsap.quickTo('.hero__slashes', 'x', { duration: 1.2, ease: 'power3' });
+    window.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+      movers.forEach((m) => { m.x(nx * 34 * m.d); m.y(ny * 14 * m.d); });
+      sl(nx * -40);
+    });
+  }
+}
+
+// ==================================================================
+// Scene allo scroll (DOM)
+// ==================================================================
+function scrollScenes() {
+  if (reducedMotion) return;
+  // HERO in uscita: la squadra sale più lenta, il testo se ne va
+  gsap.to('.hero__team', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero__copy', { yPercent: -18, autoAlpha: 0, ease: 'power1.in', scrollTrigger: { trigger: '#hero', start: '35% top', end: 'bottom top', scrub: true } });
+  gsap.to('.hero__slashes', { yPercent: -25, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+  // PARTITA
+  gsap.from('.fixture', { y: 60, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.fixture', start: 'top 92%' } });
+  gsap.from('.team img', { rotateY: (i) => (i ? -540 : 540), scale: 0.3, autoAlpha: 0, duration: 1.6, ease: 'expo.out', stagger: 0.15, scrollTrigger: { trigger: '.fixture', start: 'top 85%' } });
+  gsap.from('.fixture__vs', { scale: 0, rotate: -30, duration: 0.9, ease: 'back.out(2)', scrollTrigger: { trigger: '.fixture', start: 'top 85%' } });
+  gsap.from('.tile', { y: 70, autoAlpha: 0, rotateX: -25, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.tiles', start: 'top 92%' } });
+
+  // ROSA: maschera circolare sul pubblico, titolo
+  const crowd = $('.layer--crowd'), gulf = $('.layer--gulf');
+  const iris = { p: 0 };
+  gsap.to(iris, {
+    p: 1, ease: 'power2.in',
+    scrollTrigger: { trigger: '#rosa', start: 'top 90%', end: 'top 10%', scrub: true },
+    onUpdate: () => {
+      crowd.style.clipPath = `circle(${iris.p * 80}% at 50% 55%)`;
+      gulf.style.visibility = iris.p >= 1 ? 'hidden' : 'visible';
+    },
+  });
+  gsap.from(chars.roster, { yPercent: 110, duration: 1, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: '#rosa', start: 'top 55%' } });
+  gsap.from('.roster__intro .kicker, .roster__lead, .roster__all', { y: 30, autoAlpha: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '#rosa', start: 'top 55%' } });
+
+  // STAGIONE
+  gsap.from('.season__row li', { y: 40, autoAlpha: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', scrollTrigger: { trigger: '.season', start: 'top 85%' } });
+}
+
+// ==================================================================
+// INTERMEZZO WebGL: sciame → pallone → Vesuvio
 // ==================================================================
 function runExperience() {
   const stage = createStage({ fov: 35, cameraPosition: [0, 0, 10], exposure: 1.05, dprMax: 1.5 });
   const { scene, camera, renderer } = stage;
   renderer.toneMapping = THREE.NoToneMapping;
 
-  // Stato condiviso, animato dalle timeline di scroll
   const rig = {
-    intro: 0, dissolve: 1, m2: 0, m3: 0, swarmAlpha: 1,
-    ballX: isMobile ? 0.35 : 2.35, ballY: isMobile ? -2.0 : -0.1, ballZ: 0, ballScale: isMobile ? 0.62 : 1,
-    spinBoost: 0, camX: 0, camZ: 10, light: 0,
-    cardsRise: 0, rot: 0, pointerW: 1,
+    intro: 0, dissolve: 1, m2: 0, swarmAlpha: 0.7,
+    ballX: isMobile ? 0 : 2.2, ballY: isMobile ? -0.6 : 0, ballScale: isMobile ? 0.7 : 1,
+    spinBoost: 0, camZ: 10, light: 0,
   };
 
   // ---------------- pallone (shader: cuoio, cuciture, rim ciano, dissolvenza a bordo luminoso) -------------
   const R = 1.35;
   const ballUniforms = {
     uDissolve: { value: 1 }, uTime: { value: 0 }, uLight: { value: 0 },
-    uRim: { value: new THREE.Color('#2bbcf0') },
+    uRim: { value: new THREE.Color(CYAN) },
   };
   const ball = new THREE.Mesh(
     new THREE.SphereGeometry(R, isMobile ? 64 : 112, isMobile ? 48 : 84),
@@ -109,25 +264,16 @@ function runExperience() {
   ball.rotation.set(0.35, 0, 0.5);
   scene.add(ball);
 
-  // ---------------- carosello della rosa ----------------
-  const carousel = new THREE.Group();
-  scene.add(carousel);
-  const RC = isMobile ? 2.7 : 4.0;        // raggio dell'anello di card
-  const FLOOR = -1.2;
-  const cards = [];
-
-  // ---------------- sciame di particelle (pallone → Vesuvio → anello) ----------------
+  // ---------------- sciame di particelle (polvere → pallone → Vesuvio) ----------------
   const N = isMobile ? 3600 : 9000;
   const g = new THREE.BufferGeometry();
-  const aChaos = new Float32Array(N * 3), aBall = new Float32Array(N * 3), aVes = new Float32Array(N * 3), aRing = new Float32Array(N * 3);
-  const aRnd = new Float32Array(N * 3), aInfo = new Float32Array(N * 4); // seed, tipo pallone(0 aura/1 cucitura), tipo vesuvio, u
+  const aChaos = new Float32Array(N * 3), aBall = new Float32Array(N * 3), aVes = new Float32Array(N * 3);
+  const aRnd = new Float32Array(N * 3), aInfo = new Float32Array(N * 4); // seed, cucitura, tipo vesuvio, u
   const seamDir = () => {
-    // punto casuale su una cucitura del pallone (stesse curve dello shader)
     const k = Math.random();
     const t = Math.random() * Math.PI * 2;
     if (k < 0.25) return [0, Math.cos(t), Math.sin(t)];
     if (k < 0.5) return [Math.cos(t), 0, Math.sin(t)];
-    // curva a C: |z| = 0.42 + 0.42 x²  → campiono x e ricavo y
     for (let i = 0; i < 20; i++) {
       const x = (Math.random() * 2 - 1) * 0.8;
       const z = 0.42 + 0.42 * x * x;
@@ -137,7 +283,6 @@ function runExperience() {
     return [0, 1, 0];
   };
   for (let i = 0; i < N; i++) {
-    const seed = Math.random();
     const seamPt = Math.random() < 0.42;
     let d;
     if (seamPt) d = seamDir();
@@ -146,67 +291,57 @@ function runExperience() {
     aBall.set([d[0] * r, d[1] * r, d[2] * r], i * 3);
     aChaos.set([(Math.random() - 0.5) * 30, (Math.random() - 0.5) * 18, -14 + Math.random() * 20], i * 3);
     aRnd.set([Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5], i * 3);
-    // anello sotto le card: 70% sul bordo, il resto polvere sul pavimento e scintille
-    const a = Math.random() * Math.PI * 2;
-    const ringKind = Math.random();
-    const rr = ringKind < 0.7 ? RC + 0.35 + (Math.random() - 0.5) * 0.06 : (RC + 0.35) * Math.sqrt(Math.random()) * 1.25;
-    aRing.set([Math.cos(a) * rr, FLOOR + (ringKind < 0.7 ? 0 : -0.02), Math.sin(a) * rr], i * 3);
-    aInfo.set([seed, seamPt ? 1 : 0, 0, 0], i * 4);
+    aInfo.set([Math.random(), seamPt ? 1 : 0, 0, 0], i * 4);
   }
   g.setAttribute('position', new THREE.BufferAttribute(aBall, 3));
   g.setAttribute('aChaos', new THREE.BufferAttribute(aChaos, 3));
   g.setAttribute('aBall', new THREE.BufferAttribute(aBall, 3));
   const vesAttr = new THREE.BufferAttribute(aVes, 3);
   g.setAttribute('aVes', vesAttr);
-  g.setAttribute('aRing', new THREE.BufferAttribute(aRing, 3));
   g.setAttribute('aRnd', new THREE.BufferAttribute(aRnd, 3));
   const infoAttr = new THREE.BufferAttribute(aInfo, 4);
   g.setAttribute('aInfo', infoAttr);
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 60);
 
   const swarmUniforms = {
-    uTime: { value: 0 }, uIntro: { value: 0 }, uM2: { value: 0 }, uM3: { value: 0 }, uAlpha: { value: 1 },
-    uBallM: { value: new THREE.Matrix4() }, uRingM: { value: new THREE.Matrix4() },
+    uTime: { value: 0 }, uIntro: { value: 0 }, uM2: { value: 0 }, uAlpha: { value: 1 },
+    uBallM: { value: new THREE.Matrix4() },
     uPR: { value: renderer.getPixelRatio() }, uSize: { value: isMobile ? 34 : 38 },
     uCrater: { value: new THREE.Vector3() },
   };
   const swarm = new THREE.Points(g, new THREE.ShaderMaterial({
     uniforms: swarmUniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
-      attribute vec3 aChaos; attribute vec3 aBall; attribute vec3 aVes; attribute vec3 aRing; attribute vec3 aRnd; attribute vec4 aInfo;
-      uniform float uTime, uIntro, uM2, uM3, uPR, uSize; uniform mat4 uBallM, uRingM; uniform vec3 uCrater;
+      attribute vec3 aChaos; attribute vec3 aBall; attribute vec3 aVes; attribute vec3 aRnd; attribute vec4 aInfo;
+      uniform float uTime, uIntro, uM2, uPR, uSize; uniform mat4 uBallM; uniform vec3 uCrater;
       varying vec3 vCol; varying float vA;
       float ease(float x){ return x < 0.5 ? 4.0*x*x*x : 1.0 - pow(-2.0*x + 2.0, 3.0) / 2.0; }
       void main(){
         float s = aInfo.x; float seam = aInfo.y; float vk = aInfo.z; float vu = aInfo.w;
         float k1 = ease(clamp(uIntro * 1.7 - s * 0.7, 0.0, 1.0));
         float k2 = ease(clamp(uM2 * 1.6 - s * 0.6, 0.0, 1.0));
-        float k3 = ease(clamp(uM3 * 1.6 - s * 0.6, 0.0, 1.0));
         vec3 bw = (uBallM * vec4(aBall, 1.0)).xyz;
-        // aura che respira attorno al pallone
         bw += normalize(bw - (uBallM * vec4(0.0,0.0,0.0,1.0)).xyz) * (1.0 - seam) * sin(uTime * 1.3 + s * 30.0) * 0.06;
         vec3 vw = aVes;
-        // scintille dal cratere: risalgono in loop
         if (vk > 1.5) { float t = fract(uTime * 0.12 + s * 7.0); vw = uCrater + vec3(aRnd.x * 1.6 * t, t * 2.6, aRnd.z * 0.4); }
-        vec3 rw = (uRingM * vec4(aRing, 1.0)).xyz;
-        vec3 p = mix(aChaos, bw, k1);
+        // polvere sospesa che deriva lentamente
+        vec3 ch = aChaos + vec3(sin(uTime * 0.15 + s * 40.0) * 0.6, cos(uTime * 0.12 + s * 30.0) * 0.4, 0.0);
+        vec3 p = mix(ch, bw, k1);
         p = mix(p, vw, k2);
-        p = mix(p, rw, k3);
-        float tr = sin(k1 * 3.14159) + sin(k2 * 3.14159) * 1.4 + sin(k3 * 3.14159) * 1.6;
+        float tr = sin(k1 * 3.14159) + sin(k2 * 3.14159) * 1.4;
         p += aRnd * tr * 1.6 + vec3(sin(uTime * 0.9 + s * 50.0), cos(uTime * 0.7 + s * 40.0), 0.0) * tr * 0.25;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        float big = mix(mix(0.55 + seam * 0.6, vk > 0.5 && vk < 1.5 ? 0.45 : 1.0, k2), 0.9, k3);
+        float big = mix(0.55 + seam * 0.6, vk > 0.5 && vk < 1.5 ? 0.45 : 1.0, k2);
         gl_PointSize = uSize * uPR * big * (0.55 + 0.9 * fract(s * 13.7)) / -mv.z;
-        // colore: bianco-ciano; sul Vesuvio un'onda di luce corre lungo la cresta
         float wave = 0.5 + 0.5 * sin(vu * 34.0 - uTime * 2.4);
         vec3 cyan = vec3(0.17, 0.74, 0.94);
         vec3 col = mix(vec3(1.0), cyan, 0.35 + 0.5 * fract(s * 7.3));
-        col = mix(col, mix(cyan, vec3(1.0), wave * (vk < 0.5 ? 0.9 : 0.3)), k2 * (1.0 - k3));
+        col = mix(col, mix(cyan, vec3(1.0), wave * (vk < 0.5 ? 0.9 : 0.3)), k2);
         vCol = col;
         float a = mix(0.25 + seam * 0.75, vk > 0.5 && vk < 1.5 ? 0.22 : 0.95, k2);
-        a *= mix(1.0, 0.75 + 0.25 * wave, k2 * (1.0 - k3));
-        if (vk > 1.5) a *= (1.0 - fract(uTime * 0.12 + s * 7.0)) * k2 * (1.0 - k3) + k3;
+        a *= mix(1.0, 0.75 + 0.25 * wave, k2);
+        if (vk > 1.5) a *= (1.0 - fract(uTime * 0.12 + s * 7.0)) * k2;
         vA = a * (0.35 + 0.65 * k1);
       }`,
     fragmentShader: /* glsl */`
@@ -222,7 +357,6 @@ function runExperience() {
   scene.add(swarm);
 
   // ---------------- profilo del Vesuvio in coordinate mondo (allineato alla foto in "cover") ----------------
-  const tmpV = new THREE.Vector3();
   function layoutVesuvius() {
     const vw = window.innerWidth, vh = window.innerHeight;
     const prof = vw <= 760 ? RIDGE.tall : RIDGE.wide;
@@ -248,9 +382,9 @@ function runExperience() {
       const u = u0 + Math.random() * (u1 - u0);
       const rv = ridgeAt(u);
       let v, kind;
-      if (k < 0.58) { v = rv + (Math.random() - 0.5) * 0.004; kind = 0; }            // cresta
-      else if (k < 0.93) { v = rv + Math.pow(Math.random(), 2.4) * (prof.base - rv); kind = 1; } // versanti
-      else { v = rv; kind = 2; }                                                    // scintille
+      if (k < 0.58) { v = rv + (Math.random() - 0.5) * 0.004; kind = 0; }
+      else if (k < 0.93) { v = rv + Math.pow(Math.random(), 2.4) * (prof.base - rv); kind = 1; }
+      else { v = rv; kind = 2; }
       const [x, y] = toWorld(u, v);
       aVes.set([x, y, (Math.random() - 0.5) * (kind === 0 ? 0.12 : 0.5)], i * 3);
       aInfo[i * 4 + 2] = kind;
@@ -262,301 +396,318 @@ function runExperience() {
   layoutVesuvius();
   stage.onResize(() => { layoutVesuvius(); swarmUniforms.uPR.value = renderer.getPixelRatio(); });
 
-  // ---------------- card dei giocatori: tre piani (fondo, giocatore scontornato, testi) ----------------
-  // Il giocatore sta 6 cm davanti al fondo ed è più alto della cornice: esce dalla card e fa parallasse.
-  const cardsReady = buildCards();
-  async function buildCards() {
-    try { await document.fonts.load('900 italic 120px "Barlow Condensed"'); } catch (e) { /* font di sistema */ }
-    const logo = await loadImg('media/brand/logo.svg');
-    const photos = await Promise.all(PLAYERS.map((p) => loadImg(p.photo)));
-    const actions = await Promise.all(PLAYERS.map((p) => loadImg(p.action)));
-    const cardGeo = new THREE.PlaneGeometry(1.5, 2.1);
-    const PH = 2.38, PW = PH * (480 / 697);
-    const playerGeo = new THREE.PlaneGeometry(PW, PH);
-    playerGeo.translate(0, -1.05 + PH / 2, 0);
-    const fade = gradientTex();
-    const tex = (canvasOrImg) => {
-      const t = canvasOrImg instanceof HTMLCanvasElement ? new THREE.CanvasTexture(canvasOrImg) : new THREE.Texture(canvasOrImg);
-      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
-      return t;
-    };
-    const mat = (map, extra = {}) => new THREE.MeshBasicMaterial({ map, transparent: true, toneMapped: false, depthWrite: false, ...extra });
-    PLAYERS.forEach((p, i) => {
-      const pivot = new THREE.Group();
-      const th = (i / PLAYERS.length) * Math.PI * 2;
-      pivot.rotation.y = th;
-      const card = new THREE.Group();
-      card.position.z = RC;
-      const bg = new THREE.Mesh(cardGeo, mat(tex(drawCardBg(p, logo))));
-      const photoTex = photos[i] ? tex(photos[i]) : null;
-      const actionTex = actions[i] ? tex(actions[i]) : photoTex;
-      const player = new THREE.Mesh(playerGeo, mat(photoTex));
-      player.position.z = 0.06;
-      const front = new THREE.Mesh(cardGeo, mat(tex(drawCardFront(p))));
-      front.position.z = 0.1;
-      const rear = new THREE.Mesh(cardGeo, mat(tex(drawBack(p, logo))));
-      rear.position.z = -0.004; rear.rotation.y = Math.PI;
-      bg.renderOrder = 1; player.renderOrder = 2; front.renderOrder = 3;
-      card.add(bg, player, front, rear);
-      const refl = new THREE.Mesh(cardGeo, mat(tex(drawFlat(p, logo, photos[i])), { alphaMap: fade, opacity: 0.22, side: THREE.DoubleSide }));
-      refl.position.set(0, 2 * FLOOR - 0.02, RC); refl.scale.y = -1;
-      pivot.add(card, refl);
-      carousel.add(pivot);
-      cards.push({ pivot, card, bg, player, front, rear, refl, th, photoTex, actionTex, pose: 0 });
-    });
-    carousel.visible = false;
-  }
-
-  // ---------------- regia: intro a tempo, poi tutto guidato dallo scroll ----------------
-  const heroLayers = { gulf: $('.layer--gulf'), arena: $('.layer--arena'), crowd: $('.layer--crowd') };
-  const gulfPic = $('.layer--gulf picture');
-  gsap.set(heroLayers.gulf, { scale: 1.18 });
-  gsap.set(gulfPic, { scale: 1.12, transformOrigin: '50% 40%' });
-  const chars = prepChars();
-  const count = { v: 0 };
-  const countEl = $('.loader__count');
-  const countTw = gsap.to(count, { v: 92, duration: 2.2, ease: 'power2.out', onUpdate: () => { countEl.textContent = Math.round(count.v); } });
-
-  boot([cardsReady, imgReady($('.layer--gulf img'))], {
-    onReady: () => {
-      countTw.kill(); countEl.textContent = '100';
-      if (reducedMotion) {
-        Object.assign(rig, { intro: 1, dissolve: 0 });
-        gsap.set(gulfPic, { scale: 1 });
-        gsap.set('[data-intro]', { autoAlpha: 1 });
-        return;
-      }
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.to(rig, { intro: 1, duration: 2.6, ease: 'power2.inOut' }, 0)
-        .to(rig, { dissolve: 0, duration: 1.5, ease: 'power2.out' }, 1.1)
-        .to(gulfPic, { scale: 1, duration: 3.2, ease: 'power2.out' }, 0)
-        .from(chars.hero, { yPercent: 115, rotate: 8, duration: 1.1, stagger: 0.035, ease: 'expo.out' }, 0.5)
-        .from('[data-intro]', { y: 30, autoAlpha: 0, duration: 1, stagger: 0.12 }, 1.0)
-        .from('.nav', { y: -30, autoAlpha: 0, duration: 0.9 }, 0.9)
-        .from('.hero__scroll', { autoAlpha: 0, duration: 0.8 }, 1.8);
-    },
-  });
-
-  // HERO: pallone → dissolvenza → Vesuvio
-  const heroTl = gsap.timeline({ scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom bottom', scrub: 0.8 } });
-  heroTl
-    .to(rig, { ballX: 0, ballY: isMobile ? -0.2 : 0, ballScale: isMobile ? 1.05 : 1.5, camZ: 8.2, spinBoost: 4, light: 1, duration: 0.3, ease: 'power2.inOut' }, 0)
-    .to('.hero__copy', { autoAlpha: 0, y: -80, duration: 0.14, ease: 'power2.in' }, 0.06)
-    .to('.hero__scroll', { autoAlpha: 0, duration: 0.05 }, 0.02)
-    .to(heroLayers.gulf, { scale: 1, duration: 0.42, ease: 'power2.inOut' }, 0)
-    .to(rig, { dissolve: 1, duration: 0.2, ease: 'power1.in' }, 0.3)
-    .to(rig, { m2: 1, camZ: 10, ballScale: isMobile ? 1.3 : 1.9, duration: 0.22, ease: 'power1.inOut' }, 0.3)
-    .fromTo('.hero__chapter--city', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 0.52)
-    .from('.hero__chapter--city .kicker', { autoAlpha: 0, x: -30, duration: 0.08 }, 0.52)
-    .from(chars.city, { yPercent: 115, duration: 0.12, stagger: 0.004, ease: 'power3.out' }, 0.52)
-    .to('.hero__chapter--city', { autoAlpha: 0, y: -60, duration: 0.1, ease: 'power2.in' }, 0.88)
+  // ---------------- regia allo scroll ----------------
+  const ballTl = gsap.timeline({ scrollTrigger: { trigger: '#pallone', start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } });
+  ballTl
+    .to(rig, { intro: 1, duration: 0.3, ease: 'power2.inOut' }, 0)
+    .to(rig, { dissolve: 0, duration: 0.16, ease: 'power2.out' }, 0.16)
+    .to(rig, { ballX: 0, ballY: 0, ballScale: isMobile ? 0.74 : 1.4, camZ: 8.4, spinBoost: 5, light: 1, swarmAlpha: 1, duration: 0.24, ease: 'power2.inOut' }, 0.24)
+    .to(rig, { dissolve: 1, duration: 0.16, ease: 'power1.in' }, 0.5)
+    .to(rig, { m2: 1, camZ: 10, ballScale: isMobile ? 0.95 : 1.75, duration: 0.2, ease: 'power1.inOut' }, 0.5)
+    .fromTo('.ball__chapter', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.64)
+    .from(chars.chapter, { yPercent: 110, duration: 0.1, stagger: 0.004, ease: 'power3.out' }, 0.64)
+    .to('.ball__chapter', { autoAlpha: 0, y: -60, duration: 0.08, ease: 'power2.in' }, 0.9)
     .to({}, { duration: 0.02 }, 0.98);
 
-  // PARTITA: il parquet entra con un taglio diagonale, lo sciame si disperde in polvere
-  const wipe = { p: 0 };
-  gsap.to(wipe, {
-    p: 1, ease: 'none',
-    scrollTrigger: { trigger: '#partita', start: 'top bottom', end: 'top 15%', scrub: true },
-    onUpdate: () => {
-      const a = 100 - wipe.p * 140; // bordo diagonale che scorre da destra a sinistra
-      heroLayers.arena.style.clipPath = `polygon(${a + 20}% 0, 100% 0, 100% 100%, ${a}% 100%)`;
-      heroLayers.gulf.style.visibility = wipe.p >= 1 ? 'hidden' : 'visible';
-    },
-  });
-  gsap.fromTo(heroLayers.arena, { yPercent: 6, scale: 1.15 }, { yPercent: -4, scale: 1.02, ease: 'none', scrollTrigger: { trigger: '#partita', start: 'top bottom', end: 'bottom top', scrub: true } });
-  // partita e rosa: un solo calcolo da due progressi (niente tween in conflitto sulle stesse proprietà)
-  const flow = { a: 0, b: 0 };
-  ScrollTrigger.create({ trigger: '#partita', start: 'top 70%', end: 'bottom top', onUpdate: (s) => { flow.a = s.progress; } });
-  ScrollTrigger.create({ trigger: '#rosa', start: 'top 60%', end: 'top top', onUpdate: (s) => { flow.b = s.progress; } });
-  gsap.from(chars.match, { yPercent: 115, duration: 1, stagger: 0.03, ease: 'expo.out', scrollTrigger: { trigger: '.match__title', start: 'top 82%' } });
-  gsap.from('.match__vs', { scale: 0, rotate: -30, duration: 0.9, ease: 'back.out(2)', scrollTrigger: { trigger: '.match__title', start: 'top 82%' } });
-  // gli stemmi entrano girando su sé stessi, come una moneta lanciata a centrocampo
-  gsap.from('.match__crest', { rotateY: (i) => (i ? -540 : 540), scale: 0.3, autoAlpha: 0, duration: 1.6, ease: 'expo.out', stagger: 0.15, scrollTrigger: { trigger: '.match__title', start: 'top 82%' } });
-  $$('[data-reveal]').forEach((el) => gsap.from(el, { y: 50, autoAlpha: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
-  gsap.from('.tile', { y: 70, autoAlpha: 0, rotateX: -25, duration: 1, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.tiles', start: 'top 90%' } });
-
-  // ROSA: maschera circolare sulla curva, card che salgono dall'anello, rotazione allo scroll
-  const iris = { p: 0 };
-  gsap.to(iris, {
-    p: 1, ease: 'power2.in',
-    scrollTrigger: { trigger: '#rosa', start: 'top 85%', end: 'top top', scrub: true },
-    onUpdate: () => {
-      heroLayers.crowd.style.clipPath = `circle(${iris.p * 80}% at 50% 58%)`;
-      heroLayers.arena.style.visibility = iris.p >= 1 ? 'hidden' : 'visible';
-    },
-  });
-  gsap.from(chars.roster, { yPercent: 115, duration: 1, stagger: 0.04, ease: 'expo.out', scrollTrigger: { trigger: '#rosa', start: 'top 40%' } });
-
-  const NP = PLAYERS.length;
-  const ROT0 = 0.08, ROT1 = 0.94;
-  const rosterST = ScrollTrigger.create({
-    trigger: '#rosa', start: 'top top', end: 'bottom bottom', scrub: true,
-    onUpdate: (self) => {
-      const p = self.progress;
-      rig.cardsRise = clamp01(p / ROT0);
-      rig.rot = clamp01((p - ROT0) / (ROT1 - ROT0)) * (NP - 1);
-    },
-  });
-  // il canvas si spegne quando la rosa è finita (niente render inutile sotto la chiusura)
+  // il canvas si spegne mentre entra la rosa (niente render inutile sotto)
   ScrollTrigger.create({
-    trigger: '.season', start: 'top 40%', end: 'top top',
+    trigger: '#rosa', start: 'top 85%', end: 'top 25%',
     onUpdate: (self) => { renderer.domElement.style.opacity = String(1 - self.progress); },
   });
 
-  // Aggancio morbido alla card più vicina quando lo scroll si ferma dentro la rosa
-  if (lenis) {
-    let snapT;
-    lenis.on('scroll', () => {
-      clearTimeout(snapT);
-      snapT = setTimeout(() => {
-        const p = rosterST.progress;
-        if (!rosterST.isActive || p < ROT0 || p > ROT1) return;
-        goToPlayer(Math.round(rig.rot), 0.7);
-      }, 180);
-    });
-  }
-  function scrollForPlayer(i) {
-    const p = ROT0 + (i / (NP - 1)) * (ROT1 - ROT0);
-    return rosterST.start + p * (rosterST.end - rosterST.start);
-  }
-  function goToPlayer(i, duration = 1.1) {
-    i = Math.max(0, Math.min(NP - 1, i));
-    const y = scrollForPlayer(i);
-    if (Math.abs(window.scrollY - y) < 2) return;
-    if (lenis) lenis.scrollTo(y, { duration, easing: (t) => 1 - Math.pow(1 - t, 3) });
-    else window.scrollTo({ top: y, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }
-  $('[data-prev]').addEventListener('click', () => goToPlayer(Math.round(rig.rot) - 1));
-  $('[data-next]').addEventListener('click', () => goToPlayer(Math.round(rig.rot) + 1));
-  const dotsWrap = $('[data-dots]');
-  PLAYERS.forEach((p, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.setAttribute('aria-label', `${p.first} ${p.last}, numero ${p.n}`);
-    b.addEventListener('click', () => goToPlayer(i));
-    dotsWrap.appendChild(b);
-  });
-  // trascinamento (mouse) e swipe orizzontale (touch) sull'anello
-  dragToRotate($('.roster__pin'), (dx) => {
-    const per = (scrollForPlayer(1) - scrollForPlayer(0));
-    const y = window.scrollY - dx * per / (isMobile ? 160 : 260);
-    if (lenis) lenis.scrollTo(y, { immediate: true }); else window.scrollTo(0, y);
-  }, (dir) => goToPlayer(Math.round(rig.rot) + dir));
-
-  // pannello del giocatore attivo
-  let current = -1;
-  const nameEl = $('[data-name]'), roleEl = $('[data-role]'), metaEl = $('[data-meta]'), numEl = $('[data-num]');
-  function setActive(i) {
-    if (i === current) return;
-    current = i;
-    const p = PLAYERS[i];
-    shuffleText(nameEl, p.last.toUpperCase());
-    roleEl.textContent = p.role;
-    metaEl.textContent = `${p.first} · #${p.n} · ${p.nat}`;
-    numEl.textContent = p.n;
-    gsap.fromTo(numEl, { scale: 0.86, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.6, ease: 'power3.out' });
-    $$('button', dotsWrap).forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
-  }
-  setActive(0);
-
   // ---------------- loop per frame ----------------
   let spin = 0;
-  const look = new THREE.Vector3();
   let lastScroll = window.scrollY, vel = 0;
   stage.onFrame((t, dt, ptr) => {
     const sy = window.scrollY;
     vel += ((sy - lastScroll) - vel) * 0.1;
     lastScroll = sy;
 
-    // partita → rosa
-    const fa = flow.a, fb = flow.b;
-    const m3t = 0.5 * fa + 0.5 * fb;
-    rig.m3 += (m3t - rig.m3) * 0.12;
-    rig.swarmAlpha = fb > 0 ? 0.45 + 0.55 * fb : 1 - 0.55 * fa;
-    const camY = 0.9 * fa, camZ = rig.camZ + ((isMobile ? 12.6 : 11.6) - 10) * fa, lookY = (isMobile ? -0.2 : -0.15) * fa;
-
-    // pallone
     spin += dt * (0.35 + rig.spinBoost * 0.12) + Math.abs(vel) * 0.0009;
     ball.rotation.y = spin;
     ball.rotation.x = 0.35 + Math.sin(t * 0.4) * 0.08;
-    const pw = 1 - rig.m2;
-    ball.position.set(rig.ballX + ptr.sx * 0.25 * pw, rig.ballY + Math.sin(t * 1.1) * 0.06 * pw + ptr.sy * 0.15 * pw, rig.ballZ);
+    const pw = (1 - rig.m2) * (finePointer ? 1 : 0);
+    ball.position.set(rig.ballX + ptr.sx * 0.25 * pw, rig.ballY + Math.sin(t * 1.1) * 0.06 + ptr.sy * 0.15 * pw, 0);
     ball.scale.setScalar(rig.ballScale);
     ball.visible = rig.dissolve < 0.999;
     ballUniforms.uDissolve.value = rig.dissolve;
     ballUniforms.uLight.value = rig.light;
     ball.updateMatrixWorld();
 
-    // carosello
-    const showCards = rig.m3 > 0.55 && cards.length;
-    carousel.visible = !!showCards;
-    carousel.rotation.y = -(rig.rot / NP) * Math.PI * 2;
-    carousel.position.y = (1 - easeOut(rig.cardsRise)) * -0.6;
-    carousel.position.x = isMobile ? 0 : Math.min(1.9, camera.aspect * 0.95);
-    carousel.updateMatrixWorld();
-    if (showCards) {
-      const act = rig.rot;
-      cards.forEach((c, i) => {
-        let d = Math.abs(i - act); d = Math.min(d, NP - d);
-        const k = clamp01(1 - d);
-        const rise = clamp01(rig.cardsRise * 1.6 - (Math.min(d, 6) / 6) * 0.6);
-        const e = easeOut(rise);
-        c.pivot.position.y = (1 - e) * -2.6 + k * 0.14 + Math.sin(t * 1.2 + i) * 0.025;
-        c.card.scale.setScalar(1 + k * 0.14);
-        c.refl.scale.set(c.card.scale.x, -c.card.scale.y, 1);
-        const b = (0.34 + 0.66 * k) * e;
-        c.bg.material.color.setScalar(b);
-        c.player.material.color.setScalar(Math.min(1, b * 1.1));
-        c.front.material.color.setScalar(b);
-        c.bg.material.opacity = c.player.material.opacity = c.front.material.opacity = e;
-        c.rear.material.opacity = e * 0.9;
-        c.refl.material.opacity = 0.2 * e * (0.5 + 0.5 * k);
-        // la card attiva passa alla posa col pallone
-        const pose = k > 0.6 ? 1 : 0;
-        if (pose !== c.pose && c.actionTex) {
-          c.pose = pose;
-          c.player.material.map = pose ? c.actionTex : c.photoTex;
-          c.player.material.needsUpdate = true;
-          gsap.fromTo(c.player.scale, { x: 0.94, y: 0.94 }, { x: 1, y: 1, duration: 0.5, ease: 'back.out(2.5)' });
-        }
-      });
-      setActive(Math.round(act));
-    }
+    const pc = finePointer ? 1 - rig.m2 : 0;
+    camera.position.set(ptr.sx * 0.3 * pc, ptr.sy * 0.18 * pc, rig.camZ);
+    camera.lookAt(0, 0, 0);
 
-    // camera: dolly e crane dallo scroll, parallasse dal puntatore
-    const pwc = finePointer ? 1 : 0;
-    camera.position.set(rig.camX + ptr.sx * 0.35 * pwc * (1 - rig.m2 + rig.m3), camY + ptr.sy * 0.2 * pwc * (1 - rig.m2 + rig.m3), camZ);
-    look.set(0, lookY, 0);
-    camera.lookAt(look);
-
-    // sciame
     swarmUniforms.uTime.value = t;
     swarmUniforms.uIntro.value = rig.intro;
     swarmUniforms.uM2.value = rig.m2;
-    swarmUniforms.uM3.value = rig.m3;
     swarmUniforms.uAlpha.value = rig.swarmAlpha;
     swarmUniforms.uBallM.value.copy(ball.matrixWorld);
-    swarmUniforms.uRingM.value.copy(carousel.matrixWorld);
   });
 
-  // ---------------- microinterazioni DOM ----------------
-  introDom(true);
+  return {
+    start() {
+      if (reducedMotion) gsap.set('.ball__chapter', { autoAlpha: 1 });
+    },
+  };
 }
 
 // ==================================================================
-// Parti DOM comuni (anche senza WebGL)
+// ROSA: mazzo di card DOM
 // ==================================================================
-function introDom(webgl) {
-  if (webgl !== true) {
-    // fallback: reveal semplici
-    $$('[data-reveal], .tile').forEach((el) => gsap.from(el, { y: 40, autoAlpha: 0, duration: 1, scrollTrigger: { trigger: el, start: 'top 90%' } }));
+function buildDeck() {
+  const root = $('[data-deck]');
+  const wrap = $('[data-cards]', root);
+  const NP = PLAYERS.length;
+  $('[data-tot]', root).textContent = String(NP).padStart(2, '0');
+  const curEl = $('[data-cur]', root);
+
+  const cards = PLAYERS.map((p, i) => {
+    const el = document.createElement('article');
+    el.className = 'pcard';
+    el.setAttribute('aria-label', `#${p.n} ${p.first} ${p.last}, ${p.role}`);
+    el.innerHTML = `
+      <div class="pcard__frame"><span class="pcard__water" aria-hidden="true">${p.n}</span></div>
+      <div class="pcard__fig" aria-hidden="true">
+        <canvas></canvas><canvas></canvas>
+        <img alt="" decoding="async">
+        <img alt="" decoding="async">
+        <i class="pcard__scan"></i>
+      </div>
+      <div class="pcard__shade"></div>
+      <span class="pcard__num" aria-hidden="true">${p.n}</span>
+      <img class="pcard__logo" src="media/brand/logo.svg" alt="" width="60" height="60">
+      <div class="pcard__info">
+        <span class="pcard__first">${p.first}</span>
+        <span class="pcard__last">${p.last}</span>
+        <span class="pcard__role">${p.role} · ${p.nat}</span>
+      </div>
+      <svg class="pcard__border" aria-hidden="true"><rect x="1.25" y="1.25" rx="21" ry="21"></rect></svg>
+      <div class="pcard__dim"></div>`;
+    wrap.appendChild(el);
+    const [n1, n2] = $$('canvas', el);
+    const [p1, p2] = $$('.pcard__fig img', el);
+    p1.src = p.photo; p2.src = p.action;
+    const c = {
+      i, el, p1, p2, n1, n2, imgs: [p1, p2], neons: [n1, n2],
+      rect: $('rect', el), scan: $('.pcard__scan', el), dim: $('.pcard__dim', el),
+      info: $$('.pcard__info > span', el), num: $('.pcard__num', el), water: $('.pcard__water', el),
+      shade: $('.pcard__shade', el), showing: 0, tl: null, swap: null, state: '', neonReady: null,
+    };
+    // contorni neon disegnati quando le foto sono pronte
+    c.neonReady = Promise.all([loadImg(p1), loadImg(p2)]).then(([a, b]) => {
+      if (a) drawNeon(n1, a, 480, 697, { thick: 4, blur: 12 });
+      if (b) drawNeon(n2, b, 480, 697, { thick: 4, blur: 12 });
+    });
+    return c;
+  });
+
+  // il bordo SVG segue la misura reale della card
+  const sizeBorders = () => {
+    cards.forEach((c) => {
+      const w = c.el.offsetWidth, h = c.el.offsetHeight;
+      c.rect.setAttribute('width', Math.max(0, w - 2.5));
+      c.rect.setAttribute('height', Math.max(0, h - 2.5));
+      c.len = 2 * (w + h);
+      c.rect.style.strokeDasharray = c.len;
+    });
+  };
+  sizeBorders();
+
+  let cur = 0, entered = false, inView = false, lock = 0, autoCall = null;
+  const wrapD = (i) => { let d = i - cur; d = ((d % NP) + NP) % NP; if (d > NP / 2) d -= NP; return d; };
+
+  // posizione di ogni card in base alla distanza dalla card attiva
+  function pose(d) {
+    const ad = Math.abs(d), sg = Math.sign(d);
+    const cw = cards[0].el.offsetWidth;
+    if (isMobile) {
+      if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1 };
+      if (ad === 1) return { x: sg * 0.66 * cw, scale: 0.8, rotationY: -sg * 14, z: 5, o: 1 };
+      return { x: sg * 1.1 * cw, scale: 0.62, rotationY: -sg * 20, z: 1, o: 0 };
+    }
+    if (ad === 0) return { x: 0, scale: 1, rotationY: 0, z: 10, o: 1 };
+    if (ad === 1) return { x: sg * 0.56 * cw, scale: 0.8, rotationY: -sg * 16, z: 5, o: 1 };
+    if (ad === 2) return { x: sg * 0.98 * cw, scale: 0.64, rotationY: -sg * 22, z: 2, o: 0.55 };
+    return { x: sg * 1.3 * cw, scale: 0.5, rotationY: -sg * 26, z: 1, o: 0 };
   }
-  magnetic();
-  tilt();
-  navSpy();
-  countdown();
+  function layout(duration) {
+    cards.forEach((c) => {
+      const d = wrapD(c.i);
+      const P = pose(d);
+      c.el.style.zIndex = P.z;
+      c.el.style.pointerEvents = P.o > 0 ? 'auto' : 'none';
+      gsap.to(c.el, { x: P.x, scale: P.scale, rotationY: P.rotationY, autoAlpha: entered ? P.o : 0, duration, ease: 'power3.inOut', overwrite: 'auto' });
+    });
+  }
+  gsap.set(cards.map((c) => c.el), { autoAlpha: 0, transformPerspective: 1400 });
+  layout(0);
+
+  // ----- stati della card -----
+  const clip = (top, bottom) => `inset(${top}% 0% ${bottom}% 0%)`;
+  function setSide(c, instant) {
+    if (c.state === 'side') return;
+    c.state = 'side';
+    c.tl && c.tl.kill(); c.swap && c.swap.kill();
+    const dur = instant ? 0 : 0.45;
+    const other = c.neons[1 - c.showing];
+    gsap.to(c.imgs, { opacity: 0, duration: dur, overwrite: true, onComplete: () => { gsap.set(c.imgs, { clipPath: clip(0, 0) }); } });
+    gsap.set(other, { opacity: 0 });
+    gsap.to(c.neons[c.showing], { opacity: 0.9, clipPath: clip(0, 0), duration: dur, overwrite: true });
+    gsap.to([...c.info, c.num], { autoAlpha: 0, y: 0, duration: dur * 0.7, overwrite: true });
+    gsap.to(c.dim, { opacity: 0.42, duration: dur, overwrite: true });
+    gsap.to(c.water, { opacity: 0.5, duration: dur, overwrite: true });
+    gsap.to(c.scan, { opacity: 0, duration: 0.2, overwrite: true });
+    gsap.to(c.rect, { strokeDashoffset: 0, opacity: 0.45, duration: dur, overwrite: true });
+  }
+
+  function activate(c, fromScratch) {
+    c.state = 'active';
+    c.tl && c.tl.kill(); c.swap && c.swap.kill();
+    const img = c.imgs[c.showing], neon = c.neons[c.showing];
+    const other = [c.imgs[1 - c.showing], c.neons[1 - c.showing]];
+    gsap.set(other, { opacity: 0 });
+    if (reducedMotion) {
+      gsap.set(img, { opacity: 1, clipPath: clip(0, 0) });
+      gsap.set(neon, { opacity: 0.5, clipPath: clip(0, 0) });
+      gsap.set([...c.info, c.num], { autoAlpha: 1, y: 0 });
+      gsap.set(c.dim, { opacity: 0 });
+      gsap.set(c.rect, { strokeDashoffset: 0, opacity: 1 });
+      return;
+    }
+    const scanY = { v: 100 };
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => scheduleSwap() });
+    c.tl = tl;
+    // 1. si costruisce la card: si accende, il bordo si disegna
+    tl.to(c.dim, { opacity: 0, duration: 0.45 }, 0)
+      .fromTo(c.rect, { strokeDashoffset: c.len, opacity: 1 }, { strokeDashoffset: 0, duration: fromScratch ? 0.9 : 0.7, ease: 'power2.inOut' }, 0)
+      .to(c.water, { opacity: 1, duration: 0.6 }, 0.1);
+    if (fromScratch) tl.from(c.el.querySelector('.pcard__frame'), { opacity: 0, scale: 0.94, duration: 0.7 }, 0);
+    // 2. il neon disegna la sagoma dal basso e sfarfalla
+    tl.set(img, { opacity: 0 }, 0)
+      .fromTo(neon, { clipPath: clip(100, 0), opacity: 1 }, { clipPath: clip(0, 0), duration: 0.6, ease: 'power2.inOut' }, 0.25)
+      .to(neon, { keyframes: { opacity: [1, 0.25, 1, 0.45, 1] }, duration: 0.4, ease: 'none' }, 0.75)
+      // 3. esce il giocatore: la linea di scansione sale e lascia la foto dietro di sé
+      .set(img, { opacity: 1, clipPath: clip(100, 0), filter: 'brightness(2.4) saturate(.3)' }, 1.05)
+      .set(c.scan, { opacity: 1, top: '100%' }, 1.05)
+      .to(scanY, {
+        v: 0, duration: 0.8, ease: 'power2.inOut',
+        onUpdate: () => { img.style.clipPath = clip(scanY.v, 0); c.scan.style.top = `${scanY.v}%`; },
+      }, 1.05)
+      .to(img, { filter: 'brightness(1) saturate(1)', duration: 0.8, ease: 'power2.out' }, 1.5)
+      .to(c.scan, { opacity: 0, duration: 0.3 }, 1.8)
+      .to(neon, { opacity: 0.5, duration: 0.6 }, 1.7)
+      // 4. numero, nome e ruolo
+      .fromTo(c.num, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 1.3)
+      .fromTo(c.info, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08 }, 1.4);
+  }
+
+  // passaggio foto 1 ↔ foto 2: linea di scansione dall'alto in basso
+  function swapPhoto(c) {
+    if (c.state !== 'active' || (c.tl && c.tl.isActive())) return;
+    c.swap && c.swap.kill();
+    const from = c.showing, to = 1 - from;
+    const iFrom = c.imgs[from], iTo = c.imgs[to], nFrom = c.neons[from], nTo = c.neons[to];
+    c.showing = to;
+    const y = { v: 0 };
+    gsap.set(iTo, { opacity: 1, clipPath: clip(0, 100), filter: 'brightness(1.8) saturate(.6)' });
+    gsap.set(nTo, { opacity: 0.85, clipPath: clip(0, 100) });
+    gsap.set(c.scan, { opacity: 1, top: '0%' });
+    c.swap = gsap.timeline({ onComplete: () => { gsap.set([iFrom, nFrom], { opacity: 0, clipPath: clip(0, 0) }); scheduleSwap(); } })
+      .to(y, {
+        v: 100, duration: reducedMotion ? 0.01 : 0.95, ease: 'power2.inOut',
+        onUpdate: () => {
+          const v = y.v;
+          iTo.style.clipPath = clip(0, 100 - v); nTo.style.clipPath = clip(0, 100 - v);
+          iFrom.style.clipPath = clip(v, 0); nFrom.style.clipPath = clip(v, 0);
+          c.scan.style.top = `${v}%`;
+        },
+      })
+      .to(iTo, { filter: 'brightness(1) saturate(1)', duration: 0.6 }, 0.5)
+      .to(nTo, { opacity: 0.5, duration: 0.6 }, 0.6)
+      .to(c.scan, { opacity: 0, duration: 0.25 }, 0.85);
+    // la card reagisce con un piccolo colpo di luce sul bordo
+    gsap.fromTo(c.rect, { opacity: 1 }, { opacity: 0.7, duration: 0.9, yoyo: true, repeat: 1 });
+  }
+
+  function scheduleSwap() {
+    autoCall && autoCall.kill();
+    if (!inView || reducedMotion) return;
+    autoCall = gsap.delayedCall(3.2, () => swapPhoto(cards[cur]));
+  }
+
+  function go(to, dir) {
+    const now = performance.now();
+    if (now - lock < 380) return;
+    lock = now;
+    const prev = cards[cur];
+    cur = ((to % NP) + NP) % NP;
+    autoCall && autoCall.kill();
+    setSide(prev);
+    cards.forEach((c) => { if (c !== cards[cur] && c !== prev) setSide(c, true); });
+    layout(reducedMotion ? 0 : 0.85);
+    cards[cur].neonReady.then(() => activate(cards[cur], false));
+    curEl.textContent = String(cur + 1).padStart(2, '0');
+    // l'anello sul pavimento sobbalza al cambio
+    gsap.fromTo('.deck__glow', { scaleX: 0.86, opacity: 0.4 }, { scaleX: 1, opacity: 1, duration: 0.9, ease: 'expo.out' });
+    if (!reducedMotion) gsap.fromTo(curEl, { y: dir > 0 ? 14 : -14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+  }
+
+  // entrata della rosa: la card centrale si costruisce da zero, le altre arrivano in neon
+  function enter() {
+    if (entered) return;
+    entered = true;
+    sizeBorders();
+    cards.forEach((c) => { if (c.i !== cur) setSide(c, true); });
+    layout(0);
+    const visible = cards.filter((c) => pose(wrapD(c.i)).o > 0);
+    gsap.fromTo(visible.map((c) => c.el), { y: 80, autoAlpha: 0 }, {
+      y: 0, autoAlpha: (i, el) => pose(wrapD(cards.findIndex((c) => c.el === el))).o,
+      duration: reducedMotion ? 0 : 1, ease: 'power3.out', stagger: { each: 0.08, from: 'center' },
+    });
+    gsap.from('.deck__glow', { scaleX: 0, opacity: 0, duration: 1.2, ease: 'expo.out' });
+    cards[cur].neonReady.then(() => activate(cards[cur], true));
+  }
+
+  ScrollTrigger.create({ trigger: root, start: 'top 70%', onEnter: enter });
+  ScrollTrigger.create({
+    trigger: root, start: 'top bottom', end: 'bottom top',
+    onToggle: (s) => { inView = s.isActive; if (inView && entered) scheduleSwap(); else autoCall && autoCall.kill(); },
+  });
+
+  // ----- comandi -----
+  $('[data-prev]', root).addEventListener('click', () => go(cur - 1, -1));
+  $('[data-next]', root).addEventListener('click', () => go(cur + 1, 1));
+  window.addEventListener('keydown', (e) => {
+    if (!inView || !entered) return;
+    if (e.key === 'ArrowRight') go(cur + 1, 1);
+    if (e.key === 'ArrowLeft') go(cur - 1, -1);
+  });
+  // swipe (touch) e trascinamento (mouse) sul mazzo; tocco sulla card attiva = cambio foto
+  let sx = 0, sy = 0, down = false;
+  wrap.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; sy = e.clientY; });
+  window.addEventListener('pointerup', (e) => {
+    if (!down) return;
+    down = false;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) { go(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); return; }
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+      const hit = e.target.closest && e.target.closest('.pcard');
+      const c = hit && cards.find((k) => k.el === hit);
+      if (!c) return;
+      if (c.i === cur) { autoCall && autoCall.kill(); swapPhoto(c); } else go(c.i, wrapD(c.i));
+    }
+  });
+  window.addEventListener('pointercancel', () => { down = false; });
+
+  let rz;
+  window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { sizeBorders(); layout(0); }, 150); });
+  return { cards };
 }
 
+// ==================================================================
+// Utilità DOM
+// ==================================================================
 function countdown() {
   const el = $('[data-countdown]');
   if (!el) return;
@@ -576,7 +727,7 @@ function countdown() {
 function prepChars() {
   const split = (el) => {
     const out = [];
-    const walk = (node, wrapEm) => {
+    const walk = (node) => {
       [...node.childNodes].forEach((ch) => {
         if (ch.nodeType === 3) {
           const frag = document.createDocumentFragment();
@@ -588,28 +739,20 @@ function prepChars() {
             frag.appendChild(ws);
           });
           ch.replaceWith(frag);
-        } else if (ch.nodeType === 1) walk(ch, true);
+        } else if (ch.nodeType === 1) walk(ch);
       });
     };
-    el.setAttribute('aria-label', el.textContent.trim());
     walk(el);
     return out;
   };
+  const h1 = $('.hero__title');
+  h1.setAttribute('aria-label', h1.textContent.replace(/\s+/g, ' ').trim());
   const hero = $$('.hero__title [data-chars]').flatMap(split);
-  const city = $$('.chapter__big span').flatMap(split);
-  const match = $$('.match__title [data-chars]').flatMap(split);
-  const roster = split($('.roster__title'));
-  return { hero, city, match, roster };
-}
-
-function buildRosterList() {
-  const ol = $('[data-list]');
-  PLAYERS.forEach((p) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<img src="${p.photo}" alt="${p.first} ${p.last}" loading="lazy" decoding="async">
-      <p><strong>#${p.n} ${p.first} ${p.last}</strong><br>${p.role} · ${p.nat}</p>`;
-    ol.appendChild(li);
-  });
+  const chapter = $$('.chapter__big > span').flatMap(split);
+  const rt = $('.roster__title');
+  rt.setAttribute('aria-label', rt.textContent.trim());
+  const roster = split(rt);
+  return { hero, chapter, roster };
 }
 
 function magnetic() {
@@ -641,6 +784,8 @@ function tilt() {
 }
 
 function navSpy() {
+  const nav = $('.nav');
+  ScrollTrigger.create({ start: 80, end: 'max', onToggle: (s) => nav.classList.toggle('is-scrolled', s.isActive) });
   const links = $$('.nav__links a[href^="#"]');
   const map = { top: '#hero', partita: '#partita', rosa: '#rosa' };
   Object.entries(map).forEach(([id, sel]) => {
@@ -651,159 +796,9 @@ function navSpy() {
   });
 }
 
-// Testo che si "mescola" e si ricompone (effetto 046 del catalogo, riscritto)
-function shuffleText(el, text) {
-  if (reducedMotion) { el.textContent = text; return; }
-  const glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-  const st = { p: 0 };
-  gsap.killTweensOf(st);
-  el.setAttribute('aria-label', text);
-  gsap.to(st, {
-    p: 1, duration: 0.55, ease: 'power2.out',
-    onUpdate: () => {
-      const n = Math.floor(st.p * text.length);
-      let s = text.slice(0, n);
-      for (let i = n; i < text.length; i++) s += text[i] === ' ' || text[i] === '.' ? text[i] : glyphs[(Math.random() * glyphs.length) | 0];
-      el.textContent = s;
-    },
-    onComplete: () => { el.textContent = text; },
-  });
-}
-
-function dragToRotate(el, onDrag, onSwipe) {
-  let down = false, lx = 0, sx = 0, sy = 0, type = '';
-  el.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('a, button')) return;
-    down = true; lx = sx = e.clientX; sy = e.clientY; type = e.pointerType;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!down || type !== 'mouse') return;
-    onDrag(e.clientX - lx); lx = e.clientX;
-  });
-  window.addEventListener('pointerup', (e) => {
-    if (!down) return;
-    down = false;
-    if (type !== 'mouse') {
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) onSwipe(dx < 0 ? 1 : -1);
-    }
-  });
-  el.addEventListener('touchend', () => {}, { passive: true });
-}
-
-// ------------------------------------------------------------------
-// Disegno delle card (canvas 2D)
-// ------------------------------------------------------------------
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-}
-const CW = 600, CH = 840;
-const FONT = (w, px) => `${w} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`;
-function canvas() { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return [c, c.getContext('2d')]; }
-
-// Fondo: blu del club, luce alle spalle del giocatore, numero gigante in filigrana, cornice completa
-function drawCardBg(p, logo) {
-  const [c, ctx] = canvas();
-  roundRect(ctx, 0, 0, CW, CH, 34);
-  ctx.save(); ctx.clip();
-  let gr = ctx.createLinearGradient(0, 0, 0, CH);
-  gr.addColorStop(0, '#12306a'); gr.addColorStop(0.6, '#0a1a3d'); gr.addColorStop(1, '#050d22');
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH);
-  gr = ctx.createRadialGradient(CW / 2, CH * 0.36, 10, CW / 2, CH * 0.36, CW * 0.7);
-  gr.addColorStop(0, 'rgba(43,188,240,.55)'); gr.addColorStop(1, 'rgba(43,188,240,0)');
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, CW, CH);
-  // trama diagonale
-  ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = 2;
-  for (let x = -CH; x < CW; x += 22) { ctx.beginPath(); ctx.moveTo(x, CH); ctx.lineTo(x + CH, 0); ctx.stroke(); }
-  ctx.font = FONT('900 italic', 560); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.strokeStyle = 'rgba(120,215,255,.28)'; ctx.lineWidth = 3;
-  ctx.strokeText(String(p.n), CW / 2 + 20, CH * 0.42);
-  if (logo) { ctx.globalAlpha = 0.08; ctx.drawImage(logo, CW * 0.1, CH * 0.12, CW * 0.8, CW * 0.8); ctx.globalAlpha = 1; }
-  ctx.restore();
-  roundRect(ctx, 3, 3, CW - 6, CH - 6, 32);
-  ctx.lineWidth = 5; ctx.strokeStyle = cardBorder(ctx); ctx.stroke();
-  return c;
-}
-function cardBorder(ctx) {
-  const g = ctx.createLinearGradient(0, 0, CW, CH);
-  g.addColorStop(0, 'rgba(170,235,255,.95)'); g.addColorStop(0.5, 'rgba(43,188,240,.35)'); g.addColorStop(1, 'rgba(170,235,255,.9)');
-  return g;
-}
-
-// Primo piano: numero, logo, velatura in basso, nome e ruolo; cornice solo sulla metà bassa (il giocatore "esce" sopra)
-function drawCardFront(p, logoImg) {
-  const [c, ctx] = canvas();
-  roundRect(ctx, 0, 0, CW, CH, 34);
-  ctx.save(); ctx.clip();
-  const gr = ctx.createLinearGradient(0, CH * 0.5, 0, CH);
-  gr.addColorStop(0, 'rgba(5,13,34,0)'); gr.addColorStop(0.55, 'rgba(5,13,34,.9)'); gr.addColorStop(1, 'rgba(5,13,34,1)');
-  ctx.fillStyle = gr; ctx.fillRect(0, CH * 0.5, CW, CH * 0.5);
-  ctx.restore();
-  ctx.fillStyle = '#fff'; ctx.textBaseline = 'top';
-  ctx.font = FONT('900 italic', 150);
-  ctx.fillText(String(p.n), 30, 18);
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#bfe6ff'; ctx.font = FONT('700 italic', 40);
-  ctx.fillText(p.first.toUpperCase(), 36, CH - 156);
-  ctx.fillStyle = '#fff';
-  const last = p.last.toUpperCase();
-  let size = 112;
-  do { ctx.font = FONT('900 italic', size); size -= 4; } while (ctx.measureText(last).width > CW - 72 && size > 40);
-  ctx.fillText(last, 34, CH - 62);
-  ctx.fillStyle = '#2bbcf0'; ctx.font = '600 26px "Barlow", system-ui, sans-serif';
-  ctx.fillText(`${p.role.toUpperCase()}  |  #${p.n}`, 36, CH - 22);
-  ctx.save();
-  ctx.beginPath(); ctx.rect(0, CH * 0.55, CW, CH * 0.45); ctx.clip();
-  roundRect(ctx, 3, 3, CW - 6, CH - 6, 32);
-  ctx.lineWidth = 5; ctx.strokeStyle = cardBorder(ctx); ctx.stroke();
-  ctx.restore();
-  return c;
-}
-
-// Versione piatta per il riflesso sul pavimento e come anteprima
-function drawFlat(p, logo, photo) {
-  const [c, ctx] = canvas();
-  ctx.drawImage(drawCardBg(p, logo), 0, 0);
-  if (photo) {
-    const h = CH * (2.38 / 2.1), w = h * (photo.width / photo.height);
-    ctx.save(); roundRect(ctx, 0, 0, CW, CH, 34); ctx.clip();
-    ctx.drawImage(photo, (CW - w) / 2, CH - h, w, h);
-    ctx.restore();
-  }
-  ctx.drawImage(drawCardFront(p), 0, 0);
-  return c;
-}
-
-function drawBack(p, logo) {
-  const [c, ctx] = canvas();
-  roundRect(ctx, 0, 0, CW, CH, 34);
-  const gr = ctx.createLinearGradient(0, 0, CW, CH);
-  gr.addColorStop(0, '#12306a'); gr.addColorStop(1, '#050d22');
-  ctx.fillStyle = gr; ctx.fill();
-  ctx.strokeStyle = 'rgba(43,188,240,.5)'; ctx.lineWidth = 4; ctx.stroke();
-  if (logo) ctx.drawImage(logo, CW * 0.18, CH * 0.2, CW * 0.64, CW * 0.64);
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(244,248,255,.85)'; ctx.font = FONT('800 italic', 48);
-  ctx.fillText(`#${p.n}  ${p.last.toUpperCase()}`, CW / 2, CH - 90);
-  return c;
-}
-
-function gradientTex() {
-  const c = document.createElement('canvas');
-  c.width = 4; c.height = 128;
-  const ctx = c.getContext('2d');
-  const gr = ctx.createLinearGradient(0, 0, 0, 128);
-  gr.addColorStop(0, '#000'); gr.addColorStop(0.55, '#000'); gr.addColorStop(1, '#fff');
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, 4, 128);
-  return new THREE.CanvasTexture(c);
-}
-
-function loadImg(src) {
-  return new Promise((r) => { const i = new Image(); i.decoding = 'async'; i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-}
-function imgReady(img) {
-  return new Promise((r) => { if (!img || img.complete) r(); else { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); } });
-}
-function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+if (lenis) $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const t = $(a.getAttribute('href'));
+  if (!t) return;
+  e.preventDefault();
+  lenis.scrollTo(a.getAttribute('href') === '#top' ? 0 : t, { duration: 1.4 });
+}));
