@@ -393,6 +393,8 @@ function lineaScroll() {
   };
   ScrollTrigger.create({ trigger: '.linea', start: 'top 70%', end: 'bottom top', onToggle: (s) => show(s.isActive || S.finaleOn) });
   gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, ease: 'none', scrollTrigger: { trigger: '.linea', start: 'top 70%', end: 'top 10%', scrub: true } });
+  // a fine capitolo il tubo si spegne prima che salga la sezione successiva (nessun taglio netto)
+  gsap.fromTo(canvas, { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.linea', start: 'bottom 95%', end: 'bottom 45%', scrub: true } });
 
   // regia 3D: un'unica variabile di avanzamento divisa in capitoli
   ScrollTrigger.create({
@@ -552,6 +554,7 @@ function finale() {
     onToggle: (s) => { S.finaleOn = s.isActive; canvas.style.visibility = s.isActive ? 'visible' : 'hidden'; scene3d.stage.setActive(s.isActive); },
   });
   gsap.fromTo(S, { finale: 0 }, { finale: 1, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.finale', start: 'top 60%', end: 'top 10%', scrub: true } });
+  gsap.fromTo(canvas, { opacity: 0 }, { opacity: 1, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.finale', start: 'top 60%', end: 'top 20%', scrub: true } });
 }
 
 function shuffleTitle() {
@@ -580,6 +583,32 @@ function magnetic() {
   });
 }
 
+function lavori() {
+  // colonne a velocità diverse (parallax a 3 piani) e apertura a schermo intero
+  const sec = $('.lavori');
+  if (!sec) return;
+  if (!reducedMotion && !isMobile) {
+    $$('.lavori__col', sec).forEach((col) => {
+      const k = parseFloat(col.dataset.speed);
+      gsap.fromTo(col, { y: 120 * k }, { y: -120 * k, ease: 'none', scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  }
+  $$('.work', sec).forEach((el) => gsap.from(el, { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
+  const box = $('.lightbox', sec);
+  const big = $('img', box);
+  $$('.work', sec).forEach((el) => el.addEventListener('click', () => {
+    big.src = el.dataset.full;
+    big.alt = $('img', el).alt;
+    box.showModal();
+    gsap.fromTo(big, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out' });
+    if (lenis) lenis.stop();
+  }));
+  const close = () => box.close();
+  $('.lightbox__close', box).addEventListener('click', close);
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  box.addEventListener('close', () => { if (lenis) lenis.start(); });
+}
+
 /* =========================================================================
    AVVIO
    ========================================================================= */
@@ -600,6 +629,7 @@ customCursor();
 magnetic();
 services();
 marquees();
+lavori();
 if (!reducedMotion) {
   heroScroll();
   lineaScroll();

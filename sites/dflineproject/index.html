@@ -13,7 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23101c64'/><path d='M10 40 C24 40 30 22 54 22' stroke='%237fb2ff' stroke-width='5' fill='none' stroke-linecap='round'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;0,800;1,700&family=Barlow:wght@500;600;700&family=Ubuntu:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -42,6 +42,7 @@
       <a href="#linea">La linea</a>
       <a href="#auto">Auto</a>
       <a href="#moto">Moto</a>
+      <a href="#lavori">Lavori</a>
       <a href="#mondi">Rent &amp; Art</a>
       <a href="#contatti">Contatti</a>
     </nav>
@@ -242,13 +243,41 @@
       </div>
     </section>
 
+    <!-- LAVORI — progetti d'eccellenza (foto dalla pagina ufficiale "lavori") -->
+    <section class="lavori" id="lavori" aria-label="Progetti d'eccellenza">
+      <div class="lavori__head">
+        <p class="kicker">Progetti d'eccellenza</p>
+        <h2 class="lavori__title" data-split="words">Scopri i nostri lavori migliori</h2>
+      </div>
+      <div class="lavori__grid">
+          <ul class="lavori__col" data-speed="0.6">
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-1.webp" aria-label="Apri il lavoro 1 a schermo intero"><img src="media/lavori/lavoro-1.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 1" loading="lazy" decoding="async"></button></li>
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-4.webp" aria-label="Apri il lavoro 4 a schermo intero"><img src="media/lavori/lavoro-4.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 4" loading="lazy" decoding="async"></button></li>
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-7.webp" aria-label="Apri il lavoro 7 a schermo intero"><img src="media/lavori/lavoro-7.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 7" loading="lazy" decoding="async"></button></li>
+          </ul>
+          <ul class="lavori__col" data-speed="1.2">
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-2.webp" aria-label="Apri il lavoro 2 a schermo intero"><img src="media/lavori/lavoro-2.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 2" loading="lazy" decoding="async"></button></li>
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-5.webp" aria-label="Apri il lavoro 5 a schermo intero"><img src="media/lavori/lavoro-5.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 5" loading="lazy" decoding="async"></button></li>
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-8.webp" aria-label="Apri il lavoro 8 a schermo intero"><img src="media/lavori/lavoro-8.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 8" loading="lazy" decoding="async"></button></li>
+          </ul>
+          <ul class="lavori__col" data-speed="0.85">
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-3.webp" aria-label="Apri il lavoro 3 a schermo intero"><img src="media/lavori/lavoro-3.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 3" loading="lazy" decoding="async"></button></li>
+            <li><button class="work" type="button" data-full="media/lavori/lavoro-6.webp" aria-label="Apri il lavoro 6 a schermo intero"><img src="media/lavori/lavoro-6.webp" alt="Progetto d'eccellenza D.F. LineProject, lavoro 6" loading="lazy" decoding="async"></button></li>
+          </ul>
+      </div>
+      <dialog class="lightbox" aria-label="Lavoro a schermo intero">
+        <img src="media/lavori/lavoro-1.webp" alt="" decoding="async" loading="lazy">
+        <button class="lightbox__close" type="button" aria-label="Chiudi">×</button>
+      </dialog>
+    </section>
+
     <!-- 6. CTA a metà pagina -->
     <section class="midcta" id="progetto" aria-label="Richiedi informazioni">
       <p class="kicker">Il tuo progetto</p>
       <h2 class="midcta__title" data-split="words">Ogni progetto nasce dai gusti, dai sogni e dallo stile di chi la guida.</h2>
       <div class="midcta__actions">
         <a class="btn btn--big btn--wa magnetic" href="https://api.whatsapp.com/send?phone=393393454777&amp;text=Ciao%20D.F.%20LineProject%2C%20vorrei%20un%20preventivo" target="_blank" rel="noopener"><span>Richiedi info / Prenota</span><b aria-hidden="true">↗</b></a>
-        <a class="btn btn--ghost magnetic" href="https://www.dflineproject.it/lavori.php" target="_blank" rel="noopener"><span>Progetti d'eccellenza</span><b aria-hidden="true">↗</b></a>
+        <a class="btn btn--ghost magnetic" href="https://www.dflineproject.it/lavori.php" target="_blank" rel="noopener"><span>Tutti i lavori</span><b aria-hidden="true">↗</b></a>
       </div>
     </section>
 
