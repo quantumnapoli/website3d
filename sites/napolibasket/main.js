@@ -17,7 +17,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 const CYAN = '#2bbcf0';
 // quote (px) dei piani di ogni card: fondo → numero → giocatore → velatura → nome
-const DEPTH = { frame: 0, border: 4, water: 10, num: 24, logo: 34, fig: 0, figOut: 56, shade: 62, info: 78, dim: 96 };
+const DEPTH = { frame: 0, border: 4, water: 10, num: 24, logo: 34, fig: 0, figOut: 56, shade: 72, info: 92, dim: 112 };
 const US = 'NAP'; // sigla del Napoli nelle classifiche
 const clip = (top, bottom) => `inset(${top}% 0% ${bottom}% 0%)`;
 
@@ -65,6 +65,16 @@ boot([heroReady, document.fonts.ready.catch(() => {})], {
 
 scrollScenes();
 buildHome();
+// se l'altezza della pagina cambia dopo il calcolo (font, immagini, testi generati), si rimisurano le scene:
+// altrimenti lo scorrimento orizzontale dell'arena si fermerebbe prima dell'ultimo pannello
+{
+  let lastH = 0, rt;
+  new ResizeObserver(() => {
+    const h = document.body.scrollHeight;
+    if (Math.abs(h - lastH) < 2) return;
+    lastH = h; clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 200);
+  }).observe(document.body);
+}
 magnetic();
 tilt();
 navSpy();
@@ -646,7 +656,7 @@ function swapPhoto(c, onDone) {
     .to(nTo, { opacity: 0.5, duration: 0.6 }, 0.6)
     .to(c.scan, { opacity: 0, duration: 0.25 }, 0.85)
     // durante la scansione il giocatore "respira" in avanti
-    .to(c.fig, { z: DEPTH.figOut + 26, duration: 0.45, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
+    .to(c.fig, { z: DEPTH.figOut + 10, duration: 0.45, ease: 'power2.out', yoyo: true, repeat: 1 }, 0);
   gsap.fromTo(c.rect, { opacity: 1 }, { opacity: 0.7, duration: 0.9, yoyo: true, repeat: 1 });
 }
 
@@ -923,6 +933,7 @@ function buildStats() {
   gsap.from(dots.map((d) => d.lastElementChild), { scale: 0, autoAlpha: 0, duration: 0.5, ease: 'back.out(3)', stagger: 0.06, delay: 0.3, scrollTrigger: { trigger: court, start: 'top 75%' } });
   $$('[data-count]', list).forEach((el) => {
     const n = +el.dataset.count, o = { v: 0 };
+    if (!reducedMotion) el.textContent = '0';
     gsap.to(o, { v: n, duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: list, start: 'top 85%' }, onUpdate: () => { el.textContent = Math.round(o.v); } });
   });
   gsap.from('.stats__list li', { y: 40, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: list, start: 'top 85%' } });
@@ -994,6 +1005,7 @@ function buildStandings() {
         { boxShadow: '0 0 0 18px rgba(43,188,240,0), 0 30px 70px -20px rgba(0,0,0,.8)', duration: 1.2, ease: 'power2.out' }, '<');
     $$('[data-n]', top).forEach((el) => {
       const o = { v: 0 }, n = +el.dataset.n, small = el.querySelector('small').outerHTML;
+      el.innerHTML = '0' + small;
       tl.to(o, { v: n, duration: 1, ease: 'power2.out', onUpdate: () => { el.innerHTML = Math.round(o.v) + small; } }, 0.3);
     });
   }
@@ -1088,6 +1100,7 @@ function homePhotos(move) {
   });
   $$('[data-count]').forEach((el) => {
     const n = +el.dataset.count, o = { v: 0 };
+    el.textContent = '0';
     const fmt = { format: (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.') };
     gsap.to(o, {
       v: n, duration: 1.6, ease: 'power2.out', onUpdate: () => { el.textContent = fmt.format(Math.round(o.v)); },

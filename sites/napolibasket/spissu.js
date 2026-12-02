@@ -364,6 +364,7 @@ function scrollScenes() {
     const val = +r.dataset.ring, max = +r.dataset.max, el = $('strong', r);
     const dec = String(val).includes('.') ? 1 : 0, suf = el.dataset.suffix || '';
     const o = { v: 0 };
+    el.textContent = fmt(0, dec) + suf;
     const tl = gsap.timeline({ scrollTrigger: { trigger: '.avg__list', start: 'top 80%' }, delay: i * 0.1 });
     tl.from(r, { scale: 0.6, autoAlpha: 0, duration: 0.8, ease: 'back.out(1.6)' })
       .fromTo($('.ring__fill', r), { strokeDashoffset: 327 }, { strokeDashoffset: 327 * (1 - val / max), duration: 1.6, ease: 'power3.out' }, 0.1)
