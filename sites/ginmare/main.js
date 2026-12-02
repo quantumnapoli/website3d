@@ -1,7 +1,8 @@
-// Gin Mare — Il Mediterraneo, distillato.
+// Gin Mare — Mediterraneo dalla radice.
 // Regia: un unico sistema di particelle attraversa tutta la pagina e cambia figura con lo scroll
 // (mare → oliva → basilico → timo → rosmarino → quattro colonne di vapore → goccia → mare).
-// I video Higgsfield (piano sequenza) sono scrubbati nelle sezioni Mare, Costa e Capri.
+// I video (piano sequenza) sono scrubbati nelle sezioni Mare, Costa e Capri.
+// Le foto ufficiali (bottiglia, botaniche, alambicco, gamma) animano botaniche, bottiglia e gamma.
 import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, boot, scrubVideo, mediaReady,
   webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion, splitText, autoReveal,
@@ -70,7 +71,6 @@ function splitLetters(el) {
   return chars;
 }
 $$('[data-letters]').forEach(splitLetters);
-const heroChars = $$('[data-word]').flatMap((w) => splitText(w, 'chars'));
 
 /* ------------------------------------------------------ microinterazioni */
 if (!isMobile && window.matchMedia('(pointer: fine)').matches) {
@@ -92,8 +92,7 @@ heroTl
   .to('.scroll-cue', { autoAlpha: 0, duration: 0.04 }, 0)
   // parallax multilivello: video lento, titolo veloce, righe tardive intermedie
   .to('.hero__media', { scale: 1.12, yPercent: 4, ease: 'none', duration: 1 }, 0)
-  .to('.hero__word', { yPercent: -60, opacity: 0, stagger: 0.03, ease: 'power2.in', duration: 0.22 }, 0.02)
-  .to('.hero__kicker', { y: -80, opacity: 0, ease: 'power2.in', duration: 0.18 }, 0.02)
+  .to('.hero__title', { y: -120, opacity: 0, scale: 0.94, ease: 'power2.in', duration: 0.2 }, 0.02)
   .to('.hero__line--1', { y: -50, opacity: 0, ease: 'power2.in', duration: 0.18 }, 0.08)
   .fromTo('.hero__line--2', { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.12 }, 0.26)
   .to('.hero__line--2', { opacity: 0, y: -40, duration: 0.1 }, 0.44)
@@ -110,7 +109,7 @@ const MORPH = [0.03, 0.27, 0.51, 0.75]; // inizio di ogni morph nel pin
 const botStage = (p) => MORPH.reduce((s, m) => s + smooth(m, m + 0.12, p), 0);
 const stBot = ScrollTrigger.create({ trigger: '.bot', pin: '.bot__pin', start: 'top top', end: '+=500%', scrub: true });
 gsap.to('.bot__rail i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.bot', start: 'top top', end: () => stBot.end, scrub: true } });
-gsap.fromTo('.bot__also', { opacity: 0 }, { opacity: 1, scrollTrigger: { trigger: '.bot', start: () => stBot.start + (stBot.end - stBot.start) * 0.9, end: () => stBot.end, scrub: true } });
+gsap.fromTo('.bot__also', { opacity: 0, y: 20 }, { opacity: 1, y: 0, scrollTrigger: { trigger: '.bot', start: () => stBot.start + (stBot.end - stBot.start) * 0.9, end: () => stBot.end, scrub: true } });
 let botActive = -1;
 function setBotActive(i) {
   if (i === botActive) return;
@@ -140,6 +139,61 @@ const stChapel = ScrollTrigger.create({ trigger: '.chapel', pin: '.chapel__pin',
 const chapelStage = (p) => 4 + smooth(0.06, 0.3, p) + smooth(0.56, 0.78, p);
 const chapelSteps = $$('.chapel__step');
 const chapelLabels = $('.chapel__labels');
+const chapelPhoto = $('.chapel__photo');
+
+/* ------------------------------------------------------ 4b · BOTTIGLIA */
+// la goccia svanisce, sale la bottiglia ufficiale e le nove botaniche le girano attorno
+const stBottle = ScrollTrigger.create({ trigger: '.bottle', pin: '.bottle__pin', start: 'top top', end: isMobile ? '+=300%' : '+=340%', scrub: true });
+gsap.set('.bottle__img', { xPercent: -50, yPercent: -50 });
+gsap.set('.bottle__copy', { yPercent: isMobile ? 0 : -50 });
+gsap.set('.hero__shine', { xPercent: -110 });
+const bottleTl = gsap.timeline({ scrollTrigger: { trigger: '.bottle', start: 'top top', end: () => stBottle.end, scrub: true } });
+bottleTl
+  .to('.bottle__glow', { opacity: 1, duration: 0.14, ease: 'none' }, 0.04)
+  .fromTo('.bottle__img', { opacity: 0, yPercent: -20, scale: 0.7 }, { opacity: 1, yPercent: -50, scale: 1, ease: 'power3.out', duration: 0.22 }, 0.06)
+  .to('.bottle__img', { scale: 1.1, ease: 'none', duration: 0.58 }, 0.3)
+  .fromTo('.bottle__copy', { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.1 }, 0.34)
+  .to('.bottle__copy', { opacity: 0, x: -30, duration: 0.06 }, 0.86);
+
+const orbitEls = $$('.orbit__it').map((el) => ({
+  el, a0: (+el.dataset.a * Math.PI) / 180, r: +el.dataset.r, y: +el.dataset.y, phase: (+el.dataset.a % 7),
+}));
+// larghezza in proporzione al ritaglio: ginepro e cardamomo restano piccoli come nella realtà
+orbitEls.forEach((o) => {
+  const fit = () => { o.el.style.width = `${Math.round((o.el.naturalWidth / 430) * (isMobile ? 78 : 150))}px`; };
+  if (o.el.complete && o.el.naturalWidth) fit(); else o.el.addEventListener('load', fit, { once: true });
+});
+const optr = { x: 0, y: 0, tx: 0, ty: 0 };
+window.addEventListener('pointermove', (e) => { optr.tx = e.clientX / innerWidth - 0.5; optr.ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+let orbitOn = false;
+gsap.ticker.add((time) => {
+  const p = stBottle.progress;
+  const live = p > 0 && p < 1;
+  if (!live && !orbitOn) return;
+  orbitOn = live;
+  optr.x += (optr.tx - optr.x) * 0.06; optr.y += (optr.ty - optr.y) * 0.06;
+  const W = innerWidth, H = innerHeight;
+  const cx = W * (isMobile ? 0.5 : 0.62), cy = H * (isMobile ? 0.34 : 0.54);
+  const rx = isMobile ? W * 0.4 : Math.min(W * 0.27, 420);
+  const ry = isMobile ? H * 0.22 : H * 0.34;
+  // ingresso a spirale (0.14-0.4), rotazione legata allo scroll, uscita a ventaglio (0.84-0.97)
+  const inT = smooth(0.14, 0.4, p);
+  const outT = smooth(0.84, 0.97, p);
+  const spin = p * Math.PI * 2.2 + (reducedMotion ? 0 : time * 0.12);
+  orbitEls.forEach((o, i) => {
+    const spread = 1 + (1 - inT) * 2.4 + outT * 2;
+    const a = o.a0 + spin + (1 - inT) * 1.6;
+    const z = Math.sin(a); // -1 dietro la bottiglia, +1 davanti
+    const x = cx + Math.cos(a) * rx * o.r * spread + optr.x * 40 * (1 + z);
+    const y = cy + o.y * ry * spread + Math.sin(time * 0.8 + o.phase) * 8 + z * 26 + optr.y * 30 * (1 + z);
+    const sc = (0.68 + 0.42 * (z + 1) / 2) * (1 + outT * 0.4);
+    const op = Math.min(inT * 1.3, 1) * (1 - outT) * (0.55 + 0.45 * (z + 1) / 2);
+    const el = o.el;
+    el.style.transform = `translate3d(${(x - el.offsetWidth / 2).toFixed(1)}px, ${(y - el.offsetHeight / 2).toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${(Math.cos(a + i) * 14).toFixed(1)}deg)`;
+    el.style.opacity = op.toFixed(3);
+    el.style.zIndex = z > 0 ? 3 : 1;
+  });
+});
 
 /* ------------------------------------------------------------ 5 · CAPRI */
 // zoom-through: alla fine della cappella il giallo limone si apre dal centro della goccia
@@ -148,8 +202,7 @@ const burst = $('.burst');
 const stCapriIn = ScrollTrigger.create({ trigger: '.capri', start: 'top bottom', end: 'top top' });
 let lastBurst = '';
 gsap.ticker.add(() => {
-  const pC = stChapel.progress;
-  const r = smooth(0.84, 0.99, pC);
+  const r = smooth(0.88, 0.995, stBottle.progress);
   const show = r > 0.001 && stCapriIn.progress < 1;
   const v = show ? `circle(${(r * 75).toFixed(2)}% at 50% 50%)` : 'hidden';
   if (v === lastBurst) return;
@@ -168,6 +221,28 @@ capriTl
   .to('.marquee', { opacity: 1, duration: 0.08 }, 0.4)
   .fromTo('.marquee__row', { xPercent: 0 }, { xPercent: -50, ease: 'none', duration: 0.6 }, 0.4)
   .to('.capri__copy', { opacity: 0, y: -30, duration: 0.05 }, 0.95);
+
+/* ------------------------------------------------------------ 5b · I GIN */
+// ingresso in profondità allo scroll (anche su touch), tilt 3D col puntatore su desktop
+$$('.gin').forEach((card) => {
+  gsap.fromTo(card, { rotateX: 16, y: 120, opacity: 0 }, {
+    rotateX: 0, y: 0, opacity: 1, ease: 'power3.out',
+    scrollTrigger: { trigger: card, start: 'top 95%', end: 'top 50%', scrub: true },
+  });
+  gsap.fromTo(card.querySelector('.gin__bottle, .gin__photo'), { yPercent: 8 }, {
+    yPercent: -4, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },
+  });
+  if (isMobile || reducedMotion || !window.matchMedia('(pointer: fine)').matches) return;
+  const inner = card.querySelector('.gin__stage');
+  const rx = gsap.quickTo(inner, 'rotationX', { duration: 0.6, ease: 'power3' });
+  const ry = gsap.quickTo(inner, 'rotationY', { duration: 0.6, ease: 'power3' });
+  card.addEventListener('pointermove', (e) => {
+    const b = card.getBoundingClientRect();
+    ry(((e.clientX - b.left) / b.width - 0.5) * 12);
+    rx(-((e.clientY - b.top) / b.height - 0.5) * 10);
+  });
+  card.addEventListener('pointerleave', () => { rx(0); ry(0); });
+});
 
 /* ----------------------------------------------------------- 6 · FINALE */
 const stEnd = ScrollTrigger.create({ trigger: '.end', start: 'top bottom', end: 'bottom bottom' });
@@ -309,7 +384,7 @@ function dropPoint(r, th) {
 const C = (h) => new THREE.Color(h);
 const BOT_COLS = [C('#b9c26f'), C('#77c77d'), C('#cdc1e3'), C('#86bfd6')];
 const AMB = {
-  abyss: C('#0b2233'), stone: C('#15120f'),
+  abyss: C('#0b2233'), stone: C('#15120f'), brand: C('#19497b'),
   bot: [C('#0b2233'), C('#1a2413'), C('#0b2519'), C('#1f1a2a'), C('#0a1f2e')],
 };
 
@@ -447,8 +522,8 @@ function buildScene() {
     dropMat.uniforms.uTime.value = t;
 
     // dove siamo nella pagina
-    const pH = stHero.progress, pB = stBot.progress, pC = stChapel.progress, pE = stEnd.progress;
-    const inEnd = pE > 0, inChapel = pC > 0 && pC < 1 && !inEnd;
+    const pH = stHero.progress, pB = stBot.progress, pC = stChapel.progress, pE = stEnd.progress, pBo = stBottle.progress;
+    const inEnd = pE > 0, inBottle = pC >= 1 && pBo < 1 && !inEnd, inChapel = pC > 0 && pC < 1 && !inEnd;
     let stg, gx = 0, gy = 0, op = 0, dropT = 0, fall = 0, mixT = 1;
     if (inEnd) {
       stg = 6 + smooth(0.45, 0.7, pE);
@@ -456,6 +531,12 @@ function buildScene() {
       dropT = 1 - smooth(0.82, 0.88, pE);
       mixT = 0;
       op = smooth(0.4, 0.52, pE);
+    } else if (inBottle) {
+      // la goccia si ritira mentre sale la bottiglia
+      stg = 6;
+      dropT = 1 - smooth(0.02, 0.14, pBo);
+      mixT = 0;
+      op = 1 - smooth(0.06, 0.16, pBo);
     } else if (inChapel) {
       stg = chapelStage(pC);
       dropT = smooth(0.7, 0.82, pC);
@@ -470,7 +551,7 @@ function buildScene() {
       stg = 0;
       op = smooth(0.8, 0.98, pH);
     }
-    if (stCoast.progress > 0.3 && !inChapel && !inEnd) op = 0;
+    if (stCoast.progress > 0.3 && !inChapel && !inBottle && !inEnd) op = 0;
     if (stCapri.progress > 0.25 && !inEnd) op = 0;
 
     const k = Math.min(1, dt * 6);
@@ -483,6 +564,16 @@ function buildScene() {
     s.mix += (mixT - s.mix) * k;
 
     uni.uStage.value = s.stage;
+    // colore pieno di fondo che segue il racconto (aggiornato anche a canvas spento)
+    if (inEnd) target.copy(AMB.abyss);
+    else if (inBottle) target.copy(AMB.brand);
+    else if (inChapel || stCoast.progress > 0.5) target.copy(AMB.stone);
+    else if (pB > 0) { const i = Math.max(0, Math.min(4, Math.round(s.stage))); target.copy(AMB.bot[i]); }
+    else target.copy(AMB.abyss);
+    amb.lerp(target, Math.min(1, dt * 3));
+    const hex = amb.getHexString();
+    if (hex !== lastAmb) { ambEl.style.backgroundColor = `#${hex}`; lastAmb = hex; }
+
     const opv = s.op < 0.01 ? 0 : s.op;
     if (Math.abs(opv - lastOp) > 0.004) { canvas.style.opacity = opv.toFixed(3); lastOp = opv; }
     if (opv === 0) return;
@@ -524,15 +615,6 @@ function buildScene() {
 
     dust.rotation.y = t * 0.015;
     dust.position.y = Math.sin(t * 0.2) * 0.2;
-
-    // colore pieno di fondo che segue la botanica attiva
-    if (inEnd) target.copy(AMB.abyss);
-    else if (inChapel || stCoast.progress > 0.5) target.copy(AMB.stone);
-    else if (pB > 0) { const i = Math.max(0, Math.min(4, Math.round(s.stage))); target.copy(AMB.bot[i]); }
-    else target.copy(AMB.abyss);
-    amb.lerp(target, Math.min(1, dt * 3));
-    const hex = amb.getHexString();
-    if (hex !== lastAmb) { ambEl.style.backgroundColor = `#${hex}`; lastAmb = hex; }
   });
 
   // testi legati allo stato delle particelle
@@ -544,6 +626,7 @@ function buildScene() {
     const pC = stChapel.progress;
     chapelSteps[0].classList.toggle('is-active', pC > 0.02 && pC < 0.5);
     chapelSteps[1].classList.toggle('is-active', pC > 0.6 && pC < 0.97);
+    chapelPhoto.classList.toggle('is-active', pC > 0.08 && pC < 0.94);
     const lab = smooth(0.18, 0.3, pC) * (1 - smooth(0.52, 0.6, pC));
     chapelLabels.style.opacity = lab.toFixed(3);
   });
@@ -561,21 +644,22 @@ function textOnlyDriver() {
     const pC = stChapel.progress;
     chapelSteps[0].classList.toggle('is-active', pC < 0.5);
     chapelSteps[1].classList.toggle('is-active', pC >= 0.5);
+    chapelPhoto.classList.toggle('is-active', pC > 0.08);
   });
 }
 
 if (webglAvailable()) buildScene(); else { noWebGLFallback(); textOnlyDriver(); }
 
 /* ------------------------------------------------------------- intro */
-gsap.set(heroChars, { yPercent: 115, rotate: 6 });
-gsap.set(['.hero__kicker', '.hero__line--1', '.scroll-cue'], { opacity: 0, y: 24 });
+gsap.set(['.hero__line--1', '.scroll-cue'], { opacity: 0, y: 24 });
 boot([mediaReady(heroVideo)], {
   onReady: () => {
     const d = reducedMotion ? 0 : 1;
     gsap.timeline({ delay: 0.25 * d })
       .fromTo('.hero__media video', { scale: 1.18 }, { scale: 1, duration: 2.6 * d, ease: 'expo.out' }, 0)
-      .to(heroChars, { yPercent: 0, rotate: 0, duration: 1.5 * d, stagger: 0.06 * d, ease: 'expo.out' }, 0.15)
-      .to('.hero__kicker', { opacity: 1, y: 0, duration: 1 * d, ease: 'power3.out' }, 0.6)
+      // il logo si scopre da sinistra, poi una lama di luce lo attraversa
+      .fromTo('.hero__logo', { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.6 * d, ease: 'expo.inOut' }, 0.1)
+      .fromTo('.hero__shine', { xPercent: -110 }, { xPercent: 110, duration: 1.4 * d, ease: 'power2.inOut' }, 1.1)
       .to('.hero__line--1', { opacity: 1, y: 0, duration: 1 * d, ease: 'power3.out' }, 0.85)
       .to('.scroll-cue', { opacity: 1, y: 0, duration: 0.8 * d }, 1.2);
   },

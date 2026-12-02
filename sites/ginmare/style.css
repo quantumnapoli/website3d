@@ -1,4 +1,4 @@
-/* Gin Mare — Il Mediterraneo, distillato */
+/* Gin Mare — Mediterraneo dalla radice */
 :root {
   --abyss: #0b2233;      /* azzurro mediterraneo profondo */
   --sea: #1f5f8b;        /* blu mare */
@@ -8,6 +8,10 @@
   --lemon: #f2d14b;      /* giallo limone (Capri) */
   --stone: #15120f;      /* pietra in ombra (cappella) */
   --ink: #0b2233;
+  --brand: #4b92db;      /* blu Gin Mare (sito ufficiale) */
+  --brand-deep: #19497b; /* blu profondo Gin Mare (sito ufficiale) */
+  --tint: #9cc8f0;       /* blu chiaro per occhielli su fondo scuro */
+  --cond: 'Oswald', 'Arial Narrow', sans-serif;
   --serif: 'Cormorant Garamond', 'Times New Roman', serif;
   --sans: 'Manrope', system-ui, sans-serif;
   --gutter: clamp(16px, 4vw, 56px);
@@ -27,18 +31,23 @@ main { z-index: auto; }
 ::selection { background: var(--gold); color: var(--ink); }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 4px; }
 
-.kicker { margin: 0; font: 600 12px/1.2 var(--sans); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+.kicker { margin: 0; font: 400 13px/1.2 var(--cond); letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+
+/* logo ufficiale: SVG usato come maschera, prende il colore del testo */
+.logo { display: inline-block; aspect-ratio: 1024 / 375.52; background: currentColor; position: relative; overflow: hidden;
+  -webkit-mask: url(media/brand/logo.svg) center / contain no-repeat; mask: url(media/brand/logo.svg) center / contain no-repeat; }
 em { font-style: italic; }
 
 /* loader */
-.loader__mark { font: italic 500 34px/1 var(--serif); letter-spacing: .04em; text-transform: none; }
+.loader__mark { width: 200px; }
 
 /* nav: sfondo pieno sfumato, niente backdrop-filter */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 28px; padding: 18px var(--gutter);
   background: linear-gradient(to bottom, rgba(6, 22, 34, .72), rgba(6, 22, 34, 0)); }
-.nav__logo { font: italic 500 26px/1 var(--serif); text-decoration: none; letter-spacing: .02em; }
+.nav__logo { display: block; width: 118px; color: var(--lime); padding: 6px 0; }
+.nav__logo .logo { width: 100%; display: block; }
 .nav__links { display: flex; gap: 26px; margin-left: auto; }
-.nav__links a { font: 500 13px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; color: var(--lime); opacity: .92; padding: 14px 0; }
+.nav__links a { font: 400 14px/1 var(--cond); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; color: var(--lime); opacity: .92; padding: 14px 0; }
 .nav__links a:hover { opacity: 1; color: var(--gold); }
 .nav__cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(244, 241, 234, .55);
   font: 600 13px/1 var(--sans); letter-spacing: .08em; text-decoration: none; background: rgba(11, 34, 51, .5); transition: background .3s, color .3s, border-color .3s; }
@@ -55,7 +64,10 @@ em { font-style: italic; }
 .hero__copy { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--gutter); }
 .hero__kicker { display: flex; align-items: center; gap: 14px; color: var(--lime); margin-bottom: 18px; }
 .hero__kicker .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); }
-.hero__title { margin: 0; font: 400 clamp(88px, 19vw, 300px)/.82 var(--serif); letter-spacing: -.02em; display: flex; gap: .18em; align-items: baseline; text-shadow: 0 10px 60px rgba(6, 22, 34, .35); }
+.hero__title { margin: 0 0 22px; line-height: 0; filter: drop-shadow(0 10px 40px rgba(6, 22, 34, .45)); }
+.hero__logo { width: min(64vw, 860px); color: var(--lime); clip-path: inset(0 100% 0 0); }
+/* lama di luce che attraversa il logo all'ingresso */
+.hero__shine { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 236, 190, .95) 48%, rgba(255, 255, 255, 1) 50%, transparent 68%); }
 .hero__word { display: inline-block; overflow: hidden; padding: 0 .02em .08em; }
 .hero__word--it { font-style: italic; }
 .hero__word .c { display: inline-block; }
@@ -85,11 +97,17 @@ em { font-style: italic; }
 .bot__item.is-active .ch { transform: none; opacity: 1; }
 .bot__item.is-active .bot__note { opacity: 1; transform: none; }
 .bot__item.is-leaving .ch { transform: translateY(-105%) rotate(-3deg); opacity: 0; transition-delay: calc(var(--i) * 14ms); }
-.bot__cards { position: absolute; z-index: 3; right: var(--gutter); bottom: 9vh; width: clamp(150px, 15vw, 230px); aspect-ratio: 4 / 5; }
-.bot__card { position: absolute; inset: 0; margin: 0; overflow: hidden; border-radius: 6px; clip-path: inset(100% 0 0 0); transition: clip-path 1s cubic-bezier(.7, 0, .2, 1); }
-.bot__card img { width: 100%; height: 120%; object-fit: cover; transform: translateY(-8%); }
-.bot__card.is-active { clip-path: inset(0 0 0 0); }
-.bot__also { position: absolute; z-index: 3; left: var(--gutter); bottom: 9vh; margin: 0; font: italic 400 22px/1.3 var(--serif); color: rgba(244, 241, 234, .85); }
+.bot__cards { position: absolute; z-index: 3; right: var(--gutter); bottom: 7vh; width: clamp(170px, 18vw, 280px); aspect-ratio: 1; }
+.bot__card { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; opacity: 0; transform: translateY(60px) scale(.82) rotate(-10deg);
+  transition: opacity .7s, transform 1.1s cubic-bezier(.2, .8, .2, 1); }
+.bot__card img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 24px 30px rgba(0, 0, 0, .45)); animation: floaty 6s ease-in-out infinite; }
+.bot__card.is-active { opacity: 1; transform: none; }
+@keyframes floaty { 0%, 100% { transform: translateY(-6px) rotate(-2deg); } 50% { transform: translateY(8px) rotate(2deg); } }
+.bot__also { position: absolute; z-index: 3; left: var(--gutter); bottom: 7vh; display: flex; align-items: center; gap: 22px; }
+.bot__also p { margin: 0; max-width: 30ch; font: italic 400 22px/1.3 var(--serif); color: rgba(244, 241, 234, .9); }
+.bot__mini { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.bot__mini li { width: 52px; height: 52px; display: grid; place-items: center; }
+.bot__mini img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .4)); }
 
 /* ---------- 3 · COSTA ---------- */
 .coast { position: relative; height: 280vh; }
@@ -112,7 +130,13 @@ em { font-style: italic; }
 .chapel__step.is-active { opacity: 1; transform: none; }
 .chapel__step .kicker { margin-bottom: 14px; }
 .chapel__title { margin: 0; font: 400 clamp(52px, 7vw, 112px)/.95 var(--serif); }
-.chapel__text { margin: 16px 0 0; max-width: 36ch; font-size: 18px; color: rgba(244, 241, 234, .9); }
+.chapel__text { margin: 16px 0 0; max-width: 40ch; font-size: 18px; color: rgba(244, 241, 234, .9); }
+/* la foto ufficiale dell'alambicco si apre a lato dell'arco */
+.chapel__photo { position: absolute; z-index: 3; right: var(--gutter); top: 50%; margin: 0; width: clamp(200px, 19vw, 300px); aspect-ratio: 810 / 660;
+  transform: translateY(-50%); overflow: hidden; border-radius: 4px; clip-path: inset(100% 0 0 0); transition: clip-path 1.2s cubic-bezier(.7, 0, .2, 1); }
+.chapel__photo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18); transition: transform 1.8s cubic-bezier(.2, .8, .2, 1); }
+.chapel__photo.is-active { clip-path: inset(0 0 0 0); }
+.chapel__photo.is-active img { transform: none; }
 
 /* ---------- 5 · CAPRI ---------- */
 .capri { position: relative; z-index: 5; height: 340vh; background: var(--lemon); color: var(--ink); }
@@ -142,6 +166,10 @@ em { font-style: italic; }
   font: 600 15px/1 var(--sans); letter-spacing: .08em; position: relative; overflow: hidden; isolation: isolate; }
 .btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--gold); transform: translateY(101%); transition: transform .5s cubic-bezier(.7, 0, .2, 1); }
 .btn:hover::before { transform: none; }
+.btn--ghost { background: transparent; color: var(--lime); box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .55); }
+.btn--ghost:hover { color: var(--ink); }
+.end__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.end__logo { width: 220px; color: var(--lime); }
 .end__resp { margin: 0; font: 500 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: rgba(244, 241, 234, .82); }
 
 .concept-note { color: rgba(244, 241, 234, .85); opacity: 1; background: var(--abyss); }
@@ -150,7 +178,56 @@ em { font-style: italic; }
 .fallback-img { display: none; }
 .no-webgl .fallback-img, .no-video .fallback-img { display: block; }
 .no-video .bg-video { display: none; }
-.no-webgl .bot__card { clip-path: none; }
+.no-webgl .bot__card.is-active { opacity: 1; }
+
+/* ---------- 4b · LA BOTTIGLIA ---------- */
+.bottle { position: relative; z-index: 3; }
+.bottle__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; perspective: 1400px; }
+.bottle__glow { position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(42% 52% at 62% 56%, rgba(75, 146, 219, .55), transparent 70%), radial-gradient(70% 70% at 62% 60%, var(--brand-deep), var(--abyss) 78%); }
+/* caustiche: due fasci di luce che ruotano lentamente dietro la bottiglia */
+.bottle__glow::after { content: ''; position: absolute; left: 62%; top: 56%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax;
+  background: conic-gradient(from 0deg, transparent 0 8%, rgba(156, 200, 240, .14) 11%, transparent 15% 40%, rgba(233, 194, 122, .12) 44%, transparent 48% 70%, rgba(156, 200, 240, .1) 74%, transparent 78%);
+  animation: spin 40s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+.bottle__img { position: absolute; z-index: 2; left: 62%; top: 54%; height: min(74vh, 760px); width: auto;
+  filter: drop-shadow(0 40px 50px rgba(0, 0, 0, .5)); opacity: 0; will-change: transform, opacity; }
+.orbit { position: absolute; inset: 0; z-index: auto; pointer-events: none; }
+.orbit__it { position: absolute; left: 0; top: 0; width: 120px; height: auto; opacity: 0; will-change: transform, opacity;
+  filter: drop-shadow(0 18px 18px rgba(0, 0, 0, .4)); }
+.bottle__copy { position: absolute; z-index: 4; left: var(--gutter); top: 50%; max-width: 440px; opacity: 0; }
+.bottle__copy .kicker { color: var(--tint); }
+.bottle__title { margin: 14px 0 0; font: 400 clamp(48px, 5.6vw, 92px)/.95 var(--serif); }
+.bottle__text { margin: 18px 0 0; font-size: 18px; color: rgba(244, 241, 234, .9); }
+.bottle__firma { display: block; width: 190px; margin-top: 26px; filter: invert(1); opacity: .9; }
+
+/* ---------- 5b · I GIN ---------- */
+.range { position: relative; z-index: 5; padding: 18vh var(--gutter) 14vh; color: var(--lime);
+  background: linear-gradient(180deg, var(--brand-deep) 0%, #123a63 40%, var(--abyss) 100%); }
+.range__head { display: grid; gap: 14px; justify-items: center; text-align: center; margin-bottom: 9vh; }
+.range__head .kicker { color: var(--tint); }
+.range__title { margin: 0; font: 400 clamp(48px, 6.4vw, 104px)/.95 var(--serif); max-width: 16ch; }
+.range__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 3vw, 44px); max-width: 1240px; margin: 0 auto; perspective: 1600px; }
+.gin { position: relative; display: grid; grid-template-rows: auto 1fr; border-radius: 14px; overflow: hidden; background: rgba(244, 241, 234, .06);
+  box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .14), 0 40px 80px rgba(0, 0, 0, .35); transform-style: preserve-3d; will-change: transform; }
+.gin__stage { position: relative; aspect-ratio: 4 / 3.4; overflow: hidden; transform: translateZ(40px); }
+.gin__sea { position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 60%, var(--brand), var(--brand-deep) 70%); }
+.gin__sea::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(180deg, transparent, rgba(11, 34, 51, .55)); }
+.gin__bottle { position: absolute; left: 50%; bottom: 6%; height: 86%; transform: translateX(-50%) translateZ(60px); filter: drop-shadow(0 26px 30px rgba(0, 0, 0, .45)); }
+.gin__photo { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
+.gin__body { padding: 28px 30px 32px; display: grid; gap: 10px; align-content: start; transform: translateZ(20px); }
+.gin__tag { margin: 0; font: 400 13px/1 var(--cond); letter-spacing: .24em; text-transform: uppercase; color: var(--tint); }
+.gin--capri .gin__tag { color: var(--lemon); }
+.gin__name { margin: 0; font: 400 clamp(38px, 3.6vw, 56px)/1 var(--serif); }
+.gin__text { margin: 0; max-width: 46ch; color: rgba(244, 241, 234, .9); }
+.gin__meta { margin: 4px 0 0; font: 400 15px/1.2 var(--cond); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.gin__link { justify-self: start; margin-top: 6px; color: var(--lime); font: 600 14px/1 var(--sans); letter-spacing: .06em; text-underline-offset: 6px; padding: 12px 0; }
+.gin__link:hover { color: var(--gold); }
+.range__serve { position: relative; margin: 12vh auto 0; max-width: 930px; border-radius: 14px; overflow: hidden; aspect-ratio: 930 / 470; }
+.range__serve img { width: 100%; height: 118%; object-fit: cover; }
+.range__serve figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 30px 24px; font: italic 400 22px/1.3 var(--serif);
+  background: linear-gradient(180deg, transparent, rgba(11, 34, 51, .85)); }
+.range__serve a { color: var(--lime); text-underline-offset: 5px; font-style: normal; font: 600 14px/1 var(--sans); letter-spacing: .06em; }
 
 /* ---------- MOBILE ---------- */
 @media (max-width: 760px) {
@@ -182,4 +259,32 @@ em { font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) {
   .scroll-cue i { animation: none; }
+}
+
+/* ---------- MOBILE: sezioni con le foto ufficiali ---------- */
+@media (max-width: 760px) {
+  .nav__logo { width: 96px; }
+  .hero__logo { width: 84vw; }
+  .bot__cards { width: 120px; top: 80px; }
+  .bot__also { left: 16px; right: 16px; bottom: 5vh; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .bot__also p { font-size: 18px; }
+  .bot__mini li { width: 40px; height: 40px; }
+  .chapel__photo { display: none; }
+  .bottle__img { left: 50%; top: 34%; height: 46vh; }
+  .bottle__glow { background: radial-gradient(60% 40% at 50% 34%, rgba(75, 146, 219, .55), transparent 70%), radial-gradient(90% 70% at 50% 40%, var(--brand-deep), var(--abyss) 80%); }
+  .bottle__glow::after { left: 50%; top: 34%; }
+  .orbit__it { width: 70px; }
+  .bottle__copy { top: auto; bottom: 5vh; right: 16px; }
+  .bottle__title { font-size: clamp(40px, 11vw, 54px); }
+  .bottle__text { font-size: 15px; margin-top: 10px; }
+  .bottle__firma { width: 130px; margin-top: 14px; }
+  .range { padding: 14vh 16px 10vh; }
+  .range__list { grid-template-columns: 1fr; }
+  .gin__body { padding: 22px 20px 26px; }
+  .range__serve { aspect-ratio: 4 / 3; }
+  .range__serve figcaption { font-size: 18px; padding: 50px 18px 18px; }
+  .end__logo { width: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bot__card img, .bottle__glow::after { animation: none; }
 }

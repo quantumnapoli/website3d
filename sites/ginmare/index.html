@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gin Mare — Il Mediterraneo, distillato</title>
+  <title>Gin Mare — Mediterraneo dalla radice</title>
   <meta name="description" content="Concept cinematico 3D per Gin Mare: una traversata all'alba tra oliva Arbequina, basilico, timo e rosmarino, distillati uno per uno a Vilanova i la Geltrú.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b2233">
-  <meta property="og:title" content="Gin Mare — Il Mediterraneo, distillato">
+  <meta property="og:title" content="Gin Mare — Mediterraneo dalla radice">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 6C32 6 14 30 14 41a18 18 0 0 0 36 0C50 30 32 6 32 6z' fill='%23f4f1ea'/></svg>">
+  <link rel="icon" href="media/brand/monogram.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600&family=Oswald:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -24,7 +24,7 @@
 <body>
   <div class="loader" aria-hidden="true">
     <div class="loader__inner">
-      <span class="loader__mark">Gin Mare</span>
+      <span class="logo loader__mark" role="img" aria-label="Gin Mare"></span>
       <div class="loader__bar"><i></i></div>
     </div>
   </div>
@@ -34,13 +34,13 @@
   <div class="burst" aria-hidden="true"></div>
 
   <header class="nav">
-    <a class="nav__logo" href="#top" aria-label="Gin Mare, torna all'inizio">Gin Mare</a>
+    <a class="nav__logo" href="#top" aria-label="Gin Mare, torna all'inizio"><span class="logo"></span></a>
     <nav class="nav__links" aria-label="Capitoli">
       <a href="#botaniche">Botaniche</a>
       <a href="#cappella">Distillazione</a>
-      <a href="#capri">Capri</a>
+      <a href="#gamma">I gin</a>
     </nav>
-    <a class="nav__cta magnetic" href="https://www.ginmare.com/it-it/" target="_blank" rel="noopener">Sito ufficiale <span aria-hidden="true">↗</span></a>
+    <a class="nav__cta magnetic" href="https://shop.ginmare.com" target="_blank" rel="noopener">Compra Gin Mare <span aria-hidden="true">↗</span></a>
   </header>
 
   <main id="top">
@@ -53,12 +53,8 @@
           <div class="hero__shade"></div>
         </div>
         <div class="hero__copy">
-          <p class="kicker hero__kicker"><span>Mediterranean Gin</span><span class="dot" aria-hidden="true"></span><span>Vilanova i la Geltrú</span></p>
-          <h1 class="hero__title" aria-label="Gin Mare">
-            <span class="hero__word" data-word>Gin</span>
-            <span class="hero__word hero__word--it" data-word>Mare</span>
-          </h1>
-          <p class="hero__line hero__line--1">Il Mediterraneo, <em>distillato.</em></p>
+          <h1 class="hero__title"><span class="sr-only">Gin Mare, Mediterranean Gin</span><span class="logo hero__logo" aria-hidden="true"><i class="hero__shine"></i></span></h1>
+          <p class="hero__line hero__line--1">Mediterraneo <em>dalla radice.</em></p>
         </div>
         <div class="hero__late">
           <p class="hero__line hero__line--2">Nasce in una cittadina di pescatori sulla costa vicino a Barcellona.</p>
@@ -98,12 +94,21 @@
           </li>
         </ol>
         <div class="bot__cards" aria-hidden="false">
-          <figure class="bot__card" data-i="0"><img src="media/botanica-1.webp" alt="Rametto di olive Arbequina su pietra chiara" decoding="async" loading="lazy" width="800" height="1000"></figure>
-          <figure class="bot__card" data-i="1"><img src="media/botanica-2.webp" alt="Rametto di basilico su pietra chiara" decoding="async" loading="lazy" width="800" height="1000"></figure>
-          <figure class="bot__card" data-i="2"><img src="media/botanica-3.webp" alt="Rametti di timo in fiore su pietra chiara" decoding="async" loading="lazy" width="800" height="1000"></figure>
-          <figure class="bot__card" data-i="3"><img src="media/botanica-4.webp" alt="Rametto di rosmarino in fiore su pietra chiara" decoding="async" loading="lazy" width="800" height="1000"></figure>
+          <figure class="bot__card" data-i="0"><img src="media/official/b-oliva.webp" alt="Olive arbequina con foglie" decoding="async" loading="lazy"></figure>
+          <figure class="bot__card" data-i="1"><img src="media/official/b-basilico.webp" alt="Foglie di basilico" decoding="async" loading="lazy"></figure>
+          <figure class="bot__card" data-i="2"><img src="media/official/b-timo.webp" alt="Rametto di timo" decoding="async" loading="lazy"></figure>
+          <figure class="bot__card" data-i="3"><img src="media/official/b-rosmarino.webp" alt="Rametto di rosmarino" decoding="async" loading="lazy"></figure>
         </div>
-        <p class="bot__also">Con ginepro, coriandolo, cardamomo e agrumi.</p>
+        <div class="bot__also">
+          <p>Con arance, limone, coriandolo, bacche di ginepro e cardamomo verde.</p>
+          <ul class="bot__mini" aria-hidden="true">
+            <li><img src="media/official/b-arancia.webp" alt="" loading="lazy"></li>
+            <li><img src="media/official/b-limone.webp" alt="" loading="lazy"></li>
+            <li><img src="media/official/b-coriandolo.webp" alt="" loading="lazy"></li>
+            <li><img src="media/official/b-ginepro.webp" alt="" loading="lazy"></li>
+            <li><img src="media/official/b-cardamomo.webp" alt="" loading="lazy"></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -131,14 +136,40 @@
         <div class="chapel__labels" aria-hidden="true">
           <span>Oliva</span><span>Basilico</span><span>Timo</span><span>Rosmarino</span>
         </div>
+        <figure class="chapel__photo"><img src="media/official/alambicco.webp" alt="L'alambicco in rame nella cappella della distilleria, accanto ai vasi di botaniche in macerazione" loading="lazy" decoding="async"></figure>
         <div class="chapel__step" data-step="0">
           <p class="kicker">La distillazione</p>
           <h2 class="chapel__title">Una per una.</h2>
-          <p class="chapel__text">Ogni botanica viene distillata separatamente, in un'antica cappella di Vilanova i la Geltrú.</p>
+          <p class="chapel__text">In un antico villaggio di pescatori vicino a Barcellona, una cappella del XVIII secolo custodisce l'alambicco su misura in cui è nato Gin Mare. Macerazione delicata, poi ogni botanica distillata da sola.</p>
         </div>
         <div class="chapel__step" data-step="1">
           <h2 class="chapel__title">Poi, <em>insieme.</em></h2>
-          <p class="chapel__text">I distillati si incontrano soltanto alla fine: una goccia sola, tutto il Mediterraneo.</p>
+          <p class="chapel__text">L'acidità dell'oliva arbequina cambia ogni anno: ogni distillazione è un'opera unica.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4b · LA BOTTIGLIA: la goccia diventa Gin Mare, le botaniche ufficiali le orbitano attorno -->
+    <section class="bottle" id="bottiglia" aria-label="La bottiglia">
+      <div class="bottle__pin">
+        <div class="bottle__glow" aria-hidden="true"></div>
+        <div class="orbit" aria-hidden="true">
+          <img class="orbit__it" src="media/official/b-oliva.webp" alt="" data-a="0" data-r="1" data-y="-0.25">
+          <img class="orbit__it" src="media/official/b-basilico.webp" alt="" data-a="40" data-r="1.05" data-y="0.15">
+          <img class="orbit__it" src="media/official/b-limone.webp" alt="" data-a="80" data-r="0.95" data-y="-0.05">
+          <img class="orbit__it" src="media/official/b-ginepro.webp" alt="" data-a="120" data-r="0.9" data-y="0.3">
+          <img class="orbit__it" src="media/official/b-rosmarino.webp" alt="" data-a="160" data-r="1.05" data-y="-0.3">
+          <img class="orbit__it" src="media/official/b-arancia.webp" alt="" data-a="200" data-r="1" data-y="0.22">
+          <img class="orbit__it" src="media/official/b-cardamomo.webp" alt="" data-a="240" data-r="0.92" data-y="-0.12">
+          <img class="orbit__it" src="media/official/b-timo.webp" alt="" data-a="280" data-r="1.08" data-y="0.05">
+          <img class="orbit__it" src="media/official/b-coriandolo.webp" alt="" data-a="320" data-r="0.95" data-y="0.32">
+        </div>
+        <img class="bottle__img" src="media/official/bottle.webp" alt="La bottiglia di Gin Mare Mediterranean Gin" decoding="async" loading="lazy" width="698" height="1400">
+        <div class="bottle__copy">
+          <p class="kicker">Mediterranean Gin</p>
+          <h2 class="bottle__title">Il Mediterraneo, <em>in bottiglia.</em></h2>
+          <p class="bottle__text">Le botaniche di Gin Mare sono il cuore della gastronomia mediterranea: oliva arbequina, rosmarino, basilico e timo, con arance, limone, coriandolo, ginepro e cardamomo verde.</p>
+          <img class="bottle__firma" src="media/official/firma.webp" alt="Firma: Colección de Autor" loading="lazy">
         </div>
       </div>
     </section>
@@ -166,17 +197,60 @@
       </div>
     </section>
 
+    <!-- 5b · I GIN: la gamma ufficiale (dati da ginmare.com) -->
+    <section class="range" id="gamma" aria-label="I gin">
+      <div class="range__head">
+        <p class="kicker">La gamma</p>
+        <h2 class="range__title" data-split="words">Un solo mare, due anime.</h2>
+      </div>
+      <div class="range__list">
+        <article class="gin tilt" data-gin="mare">
+          <div class="gin__stage">
+            <div class="gin__sea" aria-hidden="true"></div>
+            <img class="gin__bottle" src="media/official/bottle.webp" alt="Bottiglia di Gin Mare" loading="lazy" decoding="async">
+          </div>
+          <div class="gin__body">
+            <p class="gin__tag">Mediterranean Gin</p>
+            <h3 class="gin__name">Gin Mare</h3>
+            <p class="gin__text">Nato in una cappella del XVIII secolo vicino a Barcellona: oliva arbequina, rosmarino, basilico e timo, macerati con delicatezza e distillati uno per uno.</p>
+            <p class="gin__meta">42,7% vol. · 70 cl</p>
+            <a class="gin__link" href="https://www.ginmare.com/it-it/prodotto/" target="_blank" rel="noopener">Il prodotto <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="gin gin--capri tilt" data-gin="capri">
+          <div class="gin__stage">
+            <img class="gin__photo" src="media/official/capri-faraglioni.webp" alt="Bottiglia di Gin Mare Capri sugli scogli davanti ai Faraglioni" loading="lazy" decoding="async">
+          </div>
+          <div class="gin__body">
+            <p class="gin__tag">Mediterranean Gin</p>
+            <h3 class="gin__name">Gin Mare Capri</h3>
+            <p class="gin__text">Bergamotto e limoni con le quattro botaniche principali di Gin Mare: un omaggio all'isola di Capri e al suo profumo di agrumi.</p>
+            <p class="gin__meta">Bergamotto · Limone</p>
+            <a class="gin__link" href="https://www.ginmare.com/it-it/prodotto/" target="_blank" rel="noopener">Il prodotto <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </div>
+      <figure class="range__serve">
+        <img src="media/official/gintonic.webp" alt="Tre calici di gin tonic con rosmarino, sul mare" loading="lazy" decoding="async" data-parallax="10">
+        <figcaption>Ricette e drink sul sito ufficiale · <a href="https://www.ginmare.com/it-it/drinks/" target="_blank" rel="noopener">Scopri le ricette ↗</a></figcaption>
+      </figure>
+    </section>
+
     <!-- 6 · FINALE: la goccia torna al mare -->
     <section class="end" id="finale" aria-label="Finale">
       <div class="end__inner">
-        <p class="kicker">Gin Mare</p>
-        <h2 class="end__title" data-split="words">Il Mediterraneo, distillato.</h2>
+        <span class="logo end__logo" role="img" aria-label="Gin Mare, Mediterranean Gin"></span>
+        <h2 class="end__title" data-split="words">Mare Nostrum.</h2>
         <dl class="end__facts">
           <div><dt>Gradazione</dt><dd>42,7%</dd></div>
           <div><dt>Formato</dt><dd>70 cl</dd></div>
           <div><dt>Distillato a</dt><dd>Vilanova i la Geltrú</dd></div>
         </dl>
-        <a class="btn magnetic" href="https://www.ginmare.com/it-it/" target="_blank" rel="noopener"><span>Scopri Gin Mare</span> <span aria-hidden="true">↗</span></a>
+        <div class="end__ctas">
+          <a class="btn magnetic" href="https://shop.ginmare.com" target="_blank" rel="noopener"><span>Compra Gin Mare</span> <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost magnetic" href="https://www.ginmare.com/it-it/drinks/" target="_blank" rel="noopener"><span>Ricette</span> <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost magnetic" href="https://www.ginmare.com/it-it/" target="_blank" rel="noopener"><span>Sito ufficiale</span> <span aria-hidden="true">↗</span></a>
+        </div>
         <p class="end__resp">Bevi responsabilmente.</p>
       </div>
     </section>

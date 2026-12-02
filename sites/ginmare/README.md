@@ -1,4 +1,4 @@
-# Gin Mare — Il Mediterraneo, distillato
+# Gin Mare — Mediterraneo dalla radice
 
 > Valgono sempre anche `docs/PROMPT-BASE.md` (livello di qualità) e `docs/BRIEF.md` (regole operative).
 
@@ -8,23 +8,35 @@ https://www.ginmare.com/it-it/
 
 ricrea un qualcosa di straordinario
 
+Richiesta successiva del committente (02/12/2026), testuale:
+
+> sì, procedi e ripubblica metti anche i 4 tipi di gin... non utilizzare higgsfield  crea qualcosa figo con le foto
+
 ## Dati del progetto
 
 - **Brand**: Gin Mare
 - **Settore** (`sector` in `sites.json`): `spirits`
 - **Sito ufficiale**: https://www.ginmare.com/it-it/
 - **Pubblico / obiettivo**: concept dimostrativo, esperienza cinematica che racconta il gin e il suo Mediterraneo.
-- **Materiali forniti**: solo l'URL. Il sito ufficiale **non è raggiungibile** da questo ambiente (proxy 403 su
-  `www.ginmare.com`; la richiesta di aggiungerlo alla rete dell'ambiente è stata rifiutata). Quindi:
-  - niente audit automatico, niente logo né foto ufficiali scaricati;
-  - il nome del brand è composto in HTML (non è il logo ufficiale: da sostituire con l'SVG ufficiale quando disponibile);
-  - le immagini e i video sono generati, senza riprodurre la bottiglia (non verificabile nei dettagli).
+- **Materiali forniti**: l'URL. In un secondo momento il sito ufficiale è diventato raggiungibile: audit fatto
+  (`raw/ginmare/audit.md`, non pubblicato) e materiale ufficiale scaricato:
+  - logo e monogramma SVG ufficiali in `media/brand/` (usati come maschera CSS: nav, loader, hero, finale, favicon);
+  - foto ufficiali in `media/official/`: bottiglia scontornata, nove botaniche scontornate, alambicco nella cappella,
+    gin tonic, gamma, Gin Mare Capri ai Faraglioni, firma "Colección de Autor";
+  - colori ufficiali `#4b92db` e `#19497b`; font del sito Avenir (licenziato, sostituito da Manrope) e Oswald (Google Fonts, usato per occhielli e menu).
+  - Per questa revisione **nessun nuovo asset Higgsfield**, come chiesto: le nuove sezioni usano solo foto ufficiali.
+- **I gin della gamma**: il committente chiede "4 tipi di gin", ma il sito ufficiale (pagine IT, ES e globale) elenca
+  solo **Gin Mare** e **Gin Mare Capri**. La sezione "I gin" mostra quindi le due referenze verificate; le altre due
+  si aggiungono appena il committente ne indica i nomi.
 - **Informazioni verificate** (concordanti in più fonti terze trovate con ricerca web, 01/12/2026: diffordsguide,
   The Spirits Business, Coca-Cola HBC, retailer). Si scrive solo ciò che è concordante:
   - gin mediterraneo, prodotto a **Vilanova i la Geltrú**, cittadina di pescatori vicino a Barcellona;
   - quattro botaniche mediterranee principali: **oliva Arbequina, basilico, timo, rosmarino**; con ginepro,
     coriandolo, cardamomo e agrumi;
-  - le botaniche sono **distillate separatamente** e poi unite; distilleria in un'**antica cappella** (l'epoca varia tra le fonti: non si scrive);
+  - le botaniche sono **distillate separatamente** e poi unite; distilleria in un'**antica cappella**;
+  - dal sito ufficiale: cappella del **XVIII secolo** in un antico villaggio di pescatori vicino a Barcellona, alambicco
+    su misura, macerazione delicata e distillazione indipendente di ogni botanica, acidità dell'oliva arbequina che
+    cambia ogni anno; altre botaniche ufficiali: arance, limone, coriandolo, bacche di ginepro, cardamomo verde;
   - gradazione **42,7%**, bottiglia standard **70 cl**;
   - **Gin Mare Capri**: alle quattro botaniche aggiunge **bergamotto e limone**, ispirato all'isola di Capri.
   - Non scritti perché discordanti tra le fonti: provenienza di ogni erba, anni di macerazione, tipo di alambicco, anno di fondazione.
@@ -42,7 +54,8 @@ ricrea un qualcosa di straordinario
 - **Palette e font**: azzurro mediterraneo profondo `#0d2a3f`, blu mare `#1f5f8b`, bianco calce `#f4f1ea`,
   verde oliva `#7d8a4a`, oro alba `#e9c27a`, giallo limone `#f2d14b` (capitolo Capri).
   Font: Cormorant Garamond (titoli, editoriale mediterraneo) + Manrope (testo).
-- **Call to action**: sì, una sola e sobria. Nav "Sito ufficiale ↗" e finale "Scopri Gin Mare ↗" → sito ufficiale.
+- **Call to action**: nav "Compra Gin Mare ↗" → shop ufficiale (`shop.ginmare.com`); finale "Mare Nostrum." con
+  "Compra Gin Mare", "Ricette" e "Sito ufficiale" (link reali dal sito ufficiale).
   Nota "Bevi responsabilmente" nel finale (prodotto alcolico).
 
 ## Video
@@ -81,8 +94,10 @@ ricrea un qualcosa di straordinario
 | 3 | Dalla costa | 1 schermo e mezzo | video B scrubbato | citazione editoriale | wipe circolare dalla goccia |
 | 4 | La cappella | pin | particelle in 4 colonne di vapore (distillazione separata) che salgono e convergono | "Una per una" | zoom-through nella goccia |
 | 5 | La goccia | pin | goccia liquida 3D (shader), le 4 tinte si fondono | "Insieme" | luce che vira al giallo limone |
-| 6 | Capri | video C | bergamotto e limone, particelle di zeste | marquee "Bergamotto · Limone" | sipario di luce |
-| 7 | Finale | — | goccia che cade nel mare (onde) | 42,7% · 70 cl · Vilanova i la Geltrú | CTA + concept-note |
+| 5b | La bottiglia | pin | la goccia si ritira, sale la bottiglia ufficiale; le nove botaniche ufficiali le orbitano attorno in pseudo-3D (profondità, scala, parallax col puntatore), caustiche | "Il Mediterraneo, in bottiglia." + firma | sipario giallo limone |
+| 6 | Capri | video C | bergamotto e limone | marquee "Bergamotto · Limone" | — |
+| 6b | I gin | scroll | card Gin Mare / Gin Mare Capri con foto ufficiali, ingresso in profondità, tilt 3D col puntatore | "Un solo mare, due anime." | — |
+| 7 | Finale | — | goccia che cade nel mare (onde) | logo, "Mare Nostrum.", 42,7% · 70 cl · Vilanova i la Geltrú | CTA + concept-note |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
@@ -108,12 +123,12 @@ ricrea un qualcosa di straordinario
 - URL: https://ginmare-3d-concept.netlify.app
 - Test remoto (`test-sites.mjs --remote`) non eseguito: il proxy di questo ambiente blocca il dominio netlify.app del sito
   (richiesta di aggiunta rifiutata). Il deploy contiene gli stessi file testati in locale.
-- Logo: il sito ufficiale non era raggiungibile, quindi il nome è in Cormorant Garamond corsivo (non è il logo ufficiale).
-  Da sostituire con l'SVG ufficiale in `media/brand/` appena disponibile.
+- Revisione del 02/12/2026: logo, colori, testi e foto ufficiali; nuove sezioni Bottiglia e I gin; eliminate le
+  quattro immagini generate delle botaniche (sostituite dai ritagli ufficiali). Nessun nuovo asset Higgsfield.
 - Test: `scripts/test-sites.mjs --only=ginmare` PASS; sonda Playwright desktop 1440×900 e mobile 390×844 con server
   che supporta Range (come Netlify): nessun errore in console, nessun 404, scrub dei tre video verificato a più punti di scroll.
   GPU software: la fluidità a 60 fps va confermata su hardware reale.
-- Pesi: video 4,3 + 3,7 + 3,2 MB (desktop), 1,7 + 1,5 + 1,3 MB (mobile); still 80 KB ciascuno.
-- Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 7 (niente logo né bottiglia ufficiali,
-  solo fatti verificati) · animazioni 9 · qualità media 9 · fluidità scroll 8 (da misurare su hardware reale) ·
+- Pesi: video 4,3 + 3,7 + 3,2 MB (desktop), 1,7 + 1,5 + 1,3 MB (mobile); foto ufficiali 750 KB in tutto (WebP).
+- Autovalutazione (1-10): impatto visivo 9 · originalità 9 · fedeltà al brand 9 (logo, bottiglia, foto e testi
+  ufficiali; gamma limitata alle due referenze verificabili) · animazioni 9 · qualità media 9 · fluidità scroll 8 (da misurare su hardware reale) ·
   mobile 8 · prestazioni 8 · storytelling 9 · complessivo 9.
