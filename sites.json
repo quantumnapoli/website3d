@@ -233,7 +233,10 @@
       "name": "Villa Ravino",
       "sector": "hospitality",
       "official": "https://www.ravino.it/it",
-      "status": "draft",
+      "netlify": "villa-ravino-3d-concept",
+      "siteId": "f14fb9c0-738e-4db3-b5e9-c87ef160ac71",
+      "url": "https://villa-ravino-3d-concept.netlify.app",
+      "status": "live",
       "category": "Hotel Residence · Forio d'Ischia",
       "concept": "Il rifugio segreto — arco, finestre e parco botanico",
       "colors": {

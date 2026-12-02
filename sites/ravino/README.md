@@ -81,5 +81,5 @@ colore del chrome che cambia in base alla sezione sotto (chiaro/scuro).
 
 ## Stato e note
 
-- Stato: bozza completa, non ancora pubblicata su Netlify.
+- Stato: pubblicato su https://villa-ravino-3d-concept.netlify.app (siteId in `sites.json`).
 - Media: ~6,7 MB in tutto, JPEG progressivi.
