@@ -8,11 +8,11 @@
   <meta name="robots" content="noindex">
   <meta property="og:title" content="Villa Ravino — Il tuo rifugio segreto a Ischia">
   <meta property="og:image" content="media/thumb.jpg">
-  <meta name="theme-color" content="#16302a">
+  <meta name="theme-color" content="#15372c">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%2316302a'/><text x='32' y='44' font-size='34' text-anchor='middle' fill='%23f3f1e9' font-family='serif'>R</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wdth,wght@62.5,300..500&family=Pinyon+Script&family=Archivo:wdth,wght@125,400..600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kalnia:wdth,wght@100..125,200..600&family=Newsreader:ital,opsz,wght@1,6..72,300..500&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="media/hero.jpg">
   <link rel="stylesheet" href="style.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
@@ -24,7 +24,8 @@
 <body>
   <!-- ========== PRELOADER: arco che sale e si apre sull'hero ========== -->
   <div class="pre" data-pre aria-hidden="true">
-    <div class="pre__arch"></div>
+    <div class="pre__bg"></div>
+    <div class="pre__bands"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pre__ctn">
       <div class="pre__top"><span class="sym sym--light"></span></div>
       <div class="pre__mid">
@@ -45,14 +46,10 @@
 
   <!-- ========== HEADER ========== -->
   <header class="hdr" data-theme>
-    <a class="badge" href="#top" aria-label="Villa Ravino, torna su" data-magnetic>
-      <svg class="badge__ring" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="ring" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#ring" textLength="236" lengthAdjust="spacing">Villa Ravino · Forio · Ischia ·</textPath></text></svg>
-      <span class="sym"></span>
-    </a>
+    <a class="mark" href="#top" aria-label="Villa Ravino, torna su" data-magnetic><span class="sym"></span><span class="mark__w">Ravino</span></a>
     <nav class="hdr__nav" aria-label="Principale">
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-btn>
-        <span class="menu-btn__l"><span>Scegli</span><span>Chiudi</span></span>
-        <span class="menu-btn__l2">un alloggio</span>
+        <span class="menu-btn__l"><span>Menu</span><span>Chiudi</span></span>
       </button>
       <a class="hdr__link" href="https://booking.ericsoft.com/it/BookingEngine/Book?idh=CA16F758CD751F58&amp;lang=it" target="_blank" rel="noopener" data-hover>Prenota</a>
       <a class="hdr__link" href="#contatti" data-hover>Contatti</a>
@@ -74,15 +71,15 @@
   </div>
 
   <!-- barra di scroll verticale -->
-  <div class="sbar" data-theme aria-hidden="true">
-    <span class="sbar__n" data-sbar-n>00</span>
-    <span class="sbar__track"><i data-sbar-fill></i></span>
+  <div class="chap" data-theme aria-hidden="true">
+    <span class="chap__n" data-chap-n>00</span>
+    <span class="chap__track"><i data-chap-fill></i></span>
+    <span class="chap__t"><span data-chap-t>Villa Ravino</span></span>
   </div>
-  <div class="sdown" data-theme aria-hidden="true"><span class="sdown__arrow"></span><span class="lab">Scroll</span></div>
 
   <main id="top">
     <!-- ========== 1. HERO ========== -->
-    <section class="sec hero-area" data-bg="color">
+    <section class="sec hero-area" data-bg="color" data-chap="Villa Ravino">
       <div class="hero">
         <div class="hero__bg"><img src="media/hero.jpg" alt="La piscina di Villa Ravino tra le arcate bianche, con il monte Epomeo sullo sfondo" class="hero__img"></div>
         <div class="hero__s">
@@ -104,11 +101,11 @@
     </section>
 
     <!-- ========== 2. ARCO "TRE RAGIONI" ========== -->
-    <section class="sec arch-top intro" data-bg="light" id="ragioni">
-      <svg class="intro__arc" viewBox="0 0 1000 500" aria-hidden="true">
-        <path id="arcPath" d="M 70,470 A 430,430 0 0 1 930,470" fill="none"/>
-        <text text-anchor="middle"><textPath href="#arcPath" startOffset="50%" data-arc-text>Tre ragioni per scegliere Ravino</textPath></text>
-      </svg>
+    <section class="sec panel intro" data-bg="light" id="ragioni" data-chap="Tre ragioni">
+      <div class="mq" aria-hidden="true">
+        <div class="mq__row"><span>Tre ragioni per scegliere Ravino</span><i class="sym"></i><span>Tre ragioni per scegliere Ravino</span><i class="sym"></i><span>Tre ragioni per scegliere Ravino</span><i class="sym"></i></div>
+        <div class="mq__row mq__row--alt"><span>parco · piscine · belvedere</span><i class="sym"></i><span>parco · piscine · belvedere</span><i class="sym"></i><span>parco · piscine · belvedere</span><i class="sym"></i></div>
+      </div>
       <h2 class="sr-only">Tre ragioni per scegliere Villa Ravino</h2>
       <div class="intro__c">
         <div class="intro__logo"><span class="lab lab--wide">Forio</span><span class="sym"></span><span class="lab lab--wide">d'Ischia</span></div>
@@ -149,17 +146,17 @@
     </section>
 
     <!-- ========== 4. CITAZIONE ========== -->
-    <section class="sec quote" data-bg="color" data-pw>
+    <section class="sec quote" data-bg="color" data-pw data-chap="La storia">
       <div class="quote__bg"><img src="media/quote.jpg" alt="" data-px="img" loading="lazy"></div>
       <div class="quote__s">
         <span class="quote__ico" aria-hidden="true">“</span>
-        <blockquote class="h5" data-r="p">Il nostro progetto nasce dall'immensa collezione di piante grasse messa insieme da mio padre in 50 anni di passione e viaggi per mare.</blockquote>
+        <blockquote class="h5 quote__q" data-words>Il nostro progetto nasce dall'immensa collezione di piante grasse messa insieme da mio padre in 50 anni di passione e viaggi per mare.</blockquote>
         <p class="lab" data-r="p">Luca D'Ambra<br>responsabile di Villa Ravino</p>
       </div>
     </section>
 
     <!-- ========== 5. CONCEPT + SCORRIMENTO ORIZZONTALE ========== -->
-    <section class="sec hscroll" data-bg="light" id="concept">
+    <section class="sec hscroll" data-bg="light" id="concept" data-chap="Il concept">
       <div class="hscroll__pin">
         <div class="hscroll__track">
           <div class="hs-info">
@@ -206,14 +203,14 @@
     </section>
 
     <!-- ========== 6. LUOGO ========== -->
-    <section class="sec loc" data-bg="color">
+    <section class="sec loc" data-bg="color" data-chap="Il viaggio">
       <div class="loc__haze" aria-hidden="true"></div>
       <div class="loc__bg"><img src="media/loc.jpg" alt="La scia del traghetto verso l'isola d'Ischia" loading="lazy" class="loc__img"></div>
       <div class="loc__label"><span class="sym sym--light"></span><p class="lab">Via Provinciale Panza 140B<br>Forio d'Ischia</p></div>
     </section>
 
     <!-- ========== 7. UNITÀ ABITATIVE (slider) ========== -->
-    <section class="sec units" data-bg="light" id="alloggi">
+    <section class="sec units" data-bg="light" id="alloggi" data-chap="Gli alloggi">
       <div class="units__s" data-slider>
         <div class="units__info">
           <div><p class="lab lab--mute">Arredamento</p><p class="h6">Stile mediterraneo</p></div>
@@ -254,7 +251,7 @@
     </section>
 
     <!-- ========== 9. PISCINE (pinned, schede) ========== -->
-    <div class="amen-area" id="piscine">
+    <div class="amen-area" id="piscine" data-chap="Piscine">
       <section class="sec amen" data-bg="color">
         <div class="amen__cms">
           <figure class="amen__img is-on"><img src="media/am1.jpg" alt="Piscina esterna di Villa Ravino" loading="lazy"></figure>
@@ -278,7 +275,7 @@
     </div>
 
     <!-- ========== 10. LO SPAZIO PER VIVERE ========== -->
-    <section class="sec arch-top space" data-bg="light">
+    <section class="sec panel space" data-bg="light" data-chap="Lo spazio">
       <h2 class="space__t">
         <span class="d1" data-r="h">Lo</span>
         <span class="d1" data-r="h">spazio</span>
@@ -299,7 +296,7 @@
     </section>
 
     <!-- ========== 11. GIARDINI RAVINO (finestre che si aprono) ========== -->
-    <section class="sec garden-area" id="giardini">
+    <section class="sec garden-area" data-bg="color" id="giardini" data-chap="Giardini">
       <div class="garden">
         <div class="garden__w">
           <img class="garden__img" src="media/arch.jpg" alt="Giardini Ravino, il parco botanico" loading="lazy">
@@ -310,15 +307,11 @@
             <p class="lab" data-gtx="p">Pavoni dal piumaggio smeraldino,<br>il ruscello delle ninfee, il profumo del cestrum</p>
           </div>
         </div>
-        <div class="garden__intro">
-          <div class="garden__l"></div>
-          <div class="garden__r"></div>
-        </div>
       </div>
     </section>
 
     <!-- ========== 12. ALTRO ========== -->
-    <section class="sec other" data-bg="light">
+    <section class="sec other" data-bg="color" data-chap="Laboratorio">
       <span class="vline" data-r="line"></span>
       <p class="lab" data-r="p">Un laboratorio<br>a cielo aperto</p>
       <ul class="other__list">
@@ -332,7 +325,7 @@
     </section>
 
     <!-- ========== 13. CTA ========== -->
-    <section class="sec cta" data-bg="color">
+    <section class="sec cta" data-bg="color" data-chap="Prenota">
       <div class="cta__clip" data-footer-clip>
         <img class="cta__img" src="media/cta.jpg" alt="La piscina panoramica di Villa Ravino con il monte Epomeo" loading="lazy">
         <div class="cta__shade"></div>

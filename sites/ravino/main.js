@@ -155,23 +155,31 @@
     },
   };
 
-  // cambio di immagine "a lama": il nuovo fotogramma entra con un poligono inclinato
-  function slideSwap(from, to, dir = 1) {
-    const fi = from && from.firstElementChild;
+  // cambio di immagine "a iris": il nuovo fotogramma si apre da un cerchio al centro
+  function irisSwap(from, to) {
     const ti = to.firstElementChild;
     if (from) {
-      gsap.fromTo(from, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)' }, {
-        clipPath: dir > 0 ? 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)' : 'polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)',
-        duration: D.l, ease: 'InOut', overwrite: true,
-        onComplete: () => from.classList.remove('is-on'),
-      });
-      gsap.to(fi, { scale: 1.5, xPercent: -25 * dir, duration: D.l, ease: 'InOut', overwrite: true });
+      gsap.set(from, { zIndex: 1 });
+      gsap.to(from.firstElementChild, { scale: 1.15, duration: D.l, ease: 'InOut', overwrite: true });
+      gsap.delayedCall(D.l, () => { if (!from.classList.contains('is-next')) from.classList.remove('is-on'); });
     }
-    to.classList.add('is-on');
-    gsap.fromTo(to, {
-      clipPath: dir > 0 ? 'polygon(100% 0%, 100% 0%, 101% 100%, 125% 100%)' : 'polygon(-25% 0%, -1% 0%, 0% 100%, 0% 100%)',
-    }, { clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: D.l, ease: 'InOut', overwrite: true });
-    gsap.fromTo(ti, { scale: 1.5, xPercent: 25 * dir }, { scale: 1, xPercent: 0, duration: D.l, ease: 'InOut', overwrite: true });
+    to.classList.add('is-on', 'is-next');
+    gsap.set(to, { zIndex: 2 });
+    gsap.fromTo(to, { clipPath: 'circle(0% at 50% 55%)' }, { clipPath: 'circle(75% at 50% 55%)', duration: D.l * 1.1, ease: 'InOut', overwrite: true, onComplete: () => to.classList.remove('is-next') });
+    gsap.fromTo(ti, { scale: 1.35, rotate: 4 }, { scale: 1, rotate: 0, duration: D.l * 1.1, ease: 'InOut', overwrite: true });
+  }
+
+  // cambio di immagine con una tenda di colore che attraversa la foto
+  function wipeSwap(wipe, from, to, dir, color) {
+    const o = dir > 0 ? 'left' : 'right';
+    const e = dir > 0 ? 'right' : 'left';
+    gsap.timeline()
+      .set(wipe, { background: color, transformOrigin: `${o} center` })
+      .fromTo(wipe, { scaleX: 0 }, { scaleX: 1, duration: D.m * 0.8, ease: 'InOut' })
+      .add(() => { if (from) { from.classList.remove('is-on'); gsap.set(from, { clipPath: 'inset(100% 0% 0% 0%)' }); } to.classList.add('is-on'); gsap.set(to, { clipPath: 'inset(0% 0% 0% 0%)' }); })
+      .fromTo(to.firstElementChild, { scale: 1.25, xPercent: 8 * dir }, { scale: 1, xPercent: 0, duration: D.l, ease: 'Out' })
+      .set(wipe, { transformOrigin: `${e} center` }, '<')
+      .to(wipe, { scaleX: 0, duration: D.m * 0.8, ease: 'InOut' }, '<');
   }
 
   /* ---------- reveal allo scroll ---------- */
@@ -189,7 +197,63 @@
     });
   }
 
-  /* ---------- tema del chrome fisso (header, barra, scroll) ---------- */
+  /* ---------- colore dei capitoli: lo sfondo si trasforma con lo scroll ---------- */
+  const PAL = { dark: '#15372c', agave: '#8da58f', sky: '#a9cfdb', bouga: '#b23a6b', limone: '#ecd27a', cream: '#f5f1e8' };
+  const INK = { dark: '#13211c', light: '#f5f1e8' };
+  // [sezione, frazione dello scroll interno (0 = quando la sezione arriva), colore, testo]
+  const STOPS = [
+    ['.hero-area', 0, 'dark', 'light'],
+    ['.intro', 0, 'sky', 'dark'],
+    ['.reasons', 0.02, 'agave', 'dark'],
+    ['.reasons', 0.3, 'sky', 'dark'],
+    ['.reasons', 0.56, 'bouga', 'light'],
+    ['.quote', 0, 'dark', 'light'],
+    ['.hscroll', 0, 'cream', 'dark'],
+    ['.hscroll', 0.24, 'limone', 'dark'],
+    ['.hscroll', 0.66, 'dark', 'light'],
+    ['.units', 0, 'agave', 'dark'],
+    ['.space', 0, 'cream', 'dark'],
+    ['.garden-area', 0, 'bouga', 'light'],
+    ['.other', 0, 'dark', 'light'],
+  ];
+  function initPaint() {
+    const root = document.documentElement.style;
+    let pts = [];
+    const measure = () => {
+      const vh = window.innerHeight;
+      pts = STOPS.map(([sel, at, col, ink]) => {
+        const el = $(sel);
+        const top = el.getBoundingClientRect().top + window.scrollY;
+        const full = at ? top + at * (el.offsetHeight - vh) : top - 0.1 * vh;
+        return { full, from: full - (at ? 0.3 : 0.55) * vh, col: PAL[col], ink: INK[ink] };
+      });
+    };
+    const paint = (y) => {
+      let k = 0;
+      while (k < pts.length - 1 && y >= pts[k + 1].from) k++;
+      const a = pts[k];
+      const b = pts[k + 1];
+      let col = a.col;
+      let ink = a.ink;
+      // dentro la finestra di passaggio: due colori fusi
+      if (k > 0 && y < a.full) {
+        const prev = pts[k - 1];
+        const t = gsap.utils.clamp(0, 1, (y - a.from) / (a.full - a.from));
+        col = gsap.utils.interpolate(prev.col, a.col, t);
+        ink = gsap.utils.interpolate(prev.ink, a.ink, t);
+      }
+      if (b === undefined || y < b.from) {
+        root.setProperty('--paint', col);
+        root.setProperty('--ink', ink);
+      }
+    };
+    ScrollTrigger.addEventListener('refresh', () => { measure(); paint(window.scrollY); });
+    measure();
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: () => paint(window.scrollY) });
+    paint(window.scrollY);
+  }
+
+  /* ---------- tema del chrome fisso (header, capitolo) ---------- */
   function initTheme() {
     const chrome = $$('[data-theme]');
     $$('[data-bg]').forEach((sec) => {
@@ -207,19 +271,29 @@
     });
   }
 
-  /* ---------- barra di avanzamento ---------- */
-  function initScrollBar() {
-    const n = $('[data-sbar-n]');
-    const f = $('[data-sbar-fill]');
-    ScrollTrigger.create({
-      start: 0, end: 'max',
-      onUpdate: (s) => {
-        const p = s.progress;
-        f.style.transform = `scaleY(${p})`;
-        n.textContent = String(Math.round(p * 100)).padStart(2, '0');
-      },
-    });
-    gsap.to('.sdown', { opacity: 0, scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'center bottom', scrub: true } });
+  /* ---------- indicatore di capitolo ---------- */
+  function initChapters() {
+    const n = $('[data-chap-n]');
+    const t = $('[data-chap-t]');
+    const f = $('[data-chap-fill]');
+    const secs = $$('[data-chap]');
+    let cur = -1;
+    const show = (i) => {
+      if (i === cur) return;
+      const dir = i > cur ? 1 : -1;
+      cur = i;
+      n.textContent = String(i + 1).padStart(2, '0');
+      gsap.timeline()
+        .to(t, { yPercent: -110 * dir, duration: D.s, ease: 'In', overwrite: true })
+        .add(() => { t.textContent = secs[i].dataset.chap; })
+        .fromTo(t, { yPercent: 110 * dir }, { yPercent: 0, duration: D.m, ease: 'Out' });
+    };
+    secs.forEach((s, i) => ScrollTrigger.create({
+      trigger: s, start: 'top 55%', end: 'bottom 55%',
+      onToggle: (self) => { if (self.isActive) show(i); },
+    }));
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { f.style.transform = `scaleX(${s.progress})`; } });
+    gsap.to('.chap', { opacity: 0, scrollTrigger: { trigger: '.foot', start: 'top bottom', end: 'center bottom', scrub: true } });
   }
 
   /* ---------- 1. HERO ---------- */
@@ -232,7 +306,10 @@
     mm.add(`(min-width: ${BP}px)`, () => {
       const H = bg.offsetHeight;
       const vh = window.innerHeight;
+      const ch = $$('.hero__logo .d1').flatMap((el) => splitChars(el));
       gsap.timeline({ scrollTrigger: { trigger: area, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true } })
+        // le lettere del nome si disperdono come foglie (effetto "word scatter")
+        .to(ch, { yPercent: () => gsap.utils.random(-160, 60), xPercent: () => gsap.utils.random(-60, 60), rotate: () => gsap.utils.random(-35, 35), opacity: 0, ease: 'In', duration: 0.32, stagger: { each: 0.012, from: 'random' } }, 0.02)
         .fromTo(s, { y: 0 }, { y: () => -(1.25 * bg.offsetHeight - window.innerHeight), ease: 'Ease', duration: 0.6 })
         .fromTo(bg, { y: 0 }, { y: () => -(bg.offsetHeight - window.innerHeight), ease: 'Ease', duration: 0.6 }, '<')
         .to(b, { opacity: 0, duration: 0.15 }, 0.35)
@@ -246,13 +323,22 @@
     });
   }
 
-  /* ---------- 2. ARCO: spaziatura delle parole che si apre ---------- */
+  /* ---------- 2. MARQUEE "TRE RAGIONI" + pannelli che si aprono ---------- */
   function initIntro() {
-    const t = $('[data-arc-text]');
-    gsap.fromTo(t, { attr: { 'word-spacing': 0 } }, {
-      attr: { 'word-spacing': isDesk() ? 60 : 30 },
-      ease: 'none',
-      scrollTrigger: { trigger: '.intro', start: 'top bottom', end: 'bottom top', scrub: true },
+    const rows = $$('.mq__row');
+    rows.forEach((r, i) => {
+      const dist = () => r.scrollWidth - window.innerWidth;
+      gsap.fromTo(r, { x: () => (i ? -dist() : 0) }, {
+        x: () => (i ? 0 : -dist() * 0.75), ease: 'none',
+        scrollTrigger: { trigger: '.intro', start: 'top bottom', end: 'bottom top', scrub: 0.4, invalidateOnRefresh: true },
+      });
+    });
+    // il pannello sale stretto e con gli angoli tondi, poi si allarga a tutto schermo
+    $$('.panel').forEach((p) => {
+      gsap.fromTo(p, { clipPath: `inset(0% ${isDesk() ? 7 : 4}% 0% ${isDesk() ? 7 : 4}% round ${isDesk() ? 60 : 30}px)` }, {
+        clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+        scrollTrigger: { trigger: p, start: 'top bottom', end: 'top 15%', scrub: 0.4 },
+      });
     });
   }
 
@@ -288,7 +374,7 @@
       txs[n].classList.add('is-on');
       A.h(titles[n], 'reveal', D.s * 0.7);
       A.p($$('p', txs[n]), 'reveal', D.s);
-      slideSwap(imgs[idx], imgs[n], dir);
+      irisSwap(imgs[idx], imgs[n]);
       idx = n;
       cur.textContent = String(n + 1).padStart(2, '0');
       gsap.to(fill, { scaleX: (n + 1) / N, duration: D.m, ease: 'InOut' });
@@ -296,7 +382,7 @@
 
     // la parte finale dello scroll fa crescere la finestra a tutto schermo
     const grow = gsap.timeline({ paused: true })
-      .to(media, { width: () => window.innerWidth, height: () => window.innerHeight, ease: 'InOut', duration: 1 }, 0)
+      .to(media, { width: () => window.innerWidth, height: () => window.innerHeight, borderRadius: 0, ease: 'InOut', duration: 1 }, 0)
       .to(['.reasons__titles', '.reasons__texts', '.reasons .pag'], { opacity: 0, duration: 0.3 }, 0);
 
     ScrollTrigger.create({
@@ -324,9 +410,14 @@
     });
   }
 
-  /* ---------- 4. CITAZIONE ---------- */
+  /* ---------- 4. CITAZIONE: le parole si accendono una a una (paragraph highlight) ---------- */
   function initQuote() {
-    gsap.from('.quote__ico', { opacity: 0, y: 30, duration: D.l, ease: 'Out', scrollTrigger: { trigger: '.quote__s', start: 'top 90%', once: true } });
+    const q = $('[data-words]');
+    const words = q.textContent.trim().split(/\s+/);
+    q.setAttribute('aria-label', q.textContent.trim());
+    q.innerHTML = words.map((w) => `<span class="qw" aria-hidden="true">${w}</span>`).join(' ');
+    gsap.to($$('.qw', q), { opacity: 1, ease: 'none', stagger: 0.1, scrollTrigger: { trigger: '.quote', start: 'top 55%', end: 'bottom 75%', scrub: 0.5 } });
+    gsap.from('.quote__ico', { opacity: 0, y: 30, rotate: -20, duration: D.l, ease: 'Out', scrollTrigger: { trigger: '.quote__s', start: 'top 90%', once: true } });
   }
 
   /* ---------- 5. CONCEPT + ORIZZONTALE ---------- */
@@ -417,6 +508,10 @@
     let i = 0;
     let busy = false;
     gsap.set(fill, { scaleX: 1 / N });
+    const wipe = document.createElement('div');
+    wipe.className = 'units__wipe';
+    $('.units__media', root).appendChild(wipe);
+    const COLS = [PAL.bouga, PAL.limone, PAL.sky, PAL.dark, PAL.cream];
     names.forEach((n, k) => k && A.h(n, 'initial'));
     A.h(names[0], 'initial');
     ScrollTrigger.create({ trigger: root, start: 'top 70%', once: true, onEnter: () => A.h(names[0], 'reveal', 0.1) });
@@ -430,11 +525,11 @@
       gsap.delayedCall(D.s + 0.05, () => old.classList.remove('is-on'));
       names[n].classList.add('is-on');
       A.h(names[n], 'reveal', D.s * 0.6);
-      slideSwap(imgs[i], imgs[n], dir);
+      wipeSwap(wipe, imgs[i], imgs[n], dir, COLS[n]);
       i = n;
       cur.textContent = String(n + 1).padStart(2, '0');
       gsap.to(fill, { scaleX: (n + 1) / N, duration: D.m, ease: 'InOut' });
-      gsap.delayedCall(D.l * 0.8, () => { busy = false; });
+      gsap.delayedCall(D.l * 1.4, () => { busy = false; });
     }
     $('[data-next]', root).addEventListener('click', () => go(i + 1, 1));
     $('[data-prev]', root).addEventListener('click', () => go(i - 1, -1));
@@ -486,37 +581,21 @@
       .fromTo('.amen', { opacity: 1 }, { opacity: 0, ease: 'In' }, '<');
   }
 
-  /* ---------- 11. GIARDINI: due finestre che si fondono ---------- */
+  /* ---------- 11. GIARDINI: un cerchio si apre nel colore e diventa il parco ---------- */
   function initGarden() {
     const area = $('.garden-area');
-    const intro = $('.garden__intro');
-    const L = $('.garden__l');
-    const R = $('.garden__r');
     const w = $('.garden__w');
     const img = $('.garden__img');
-    const poly = (x1, y1, x2, y2) => `polygon(0% 0%, 0% 100%, ${x1}% 100%, ${x1}% ${y1}%, ${x2}% ${y1}%, ${x2}% ${y2}%, ${x1}% ${y2}%, ${x1}% 100%, 100% 100%, 100% 0%)`;
     const h = $('[data-gtx="h"]');
     const p = $('[data-gtx="p"]');
     A.h(h, 'initial');
     A.p(p, 'initial');
-    const mm = gsap.matchMedia();
-    mm.add(`(min-width: ${BP}px)`, () => {
-      gsap.set(L, { right: '50%' });
-      gsap.set(R, { left: '50%' });
-      gsap.timeline({ scrollTrigger: { trigger: area, start: 'top bottom', end: '45% bottom', scrub: true } })
-        .fromTo(L, { clipPath: poly(16, 34, 94, 96) }, { clipPath: poly(16, 14, 94, 86), ease: 'none', duration: 0.5 })
-        .fromTo(R, { clipPath: poly(6, 4, 84, 66) }, { clipPath: poly(6, 14, 84, 86), ease: 'none', duration: 0.5 }, '<')
-        .to(L, { clipPath: poly(16, 14, 100, 86), ease: 'none', duration: 0.1 })
-        .to(R, { clipPath: poly(0, 14, 84, 86), ease: 'none', duration: 0.1 }, '<')
-        .fromTo(intro, { scale: 1 }, { scale: 2.1, ease: 'InOut', duration: 0.4 })
-        .fromTo(w, { scale: 0.8, transformOrigin: 'center top' }, { scale: 1, ease: 'InOut', duration: 0.4 }, '<');
-      return () => { gsap.set([L, R], { clearProps: 'all' }); };
-    });
-    mm.add(`(max-width: ${BP - 1}px)`, () => {
-      gsap.set(intro, { display: 'none' });
-      gsap.fromTo(w, { clipPath: 'inset(12% 10% 12% 10%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: area, start: 'top bottom', end: '35% bottom', scrub: true } });
-      return () => gsap.set(intro, { clearProps: 'display' });
-    });
+    const r0 = isDesk() ? 9 : 22;
+    gsap.timeline({ scrollTrigger: { trigger: area, start: 'top bottom', end: '48% bottom', scrub: true } })
+      .fromTo(w, { clipPath: `circle(${r0}% at 50% 58%)` }, { clipPath: `circle(${r0 + 6}% at 50% 52%)`, ease: 'none', duration: 0.35 })
+      .to(w, { clipPath: 'circle(80% at 50% 50%)', ease: 'InOut', duration: 0.65 })
+      .fromTo(img, { scale: 1.5, rotate: -6 }, { scale: 1, rotate: 0, ease: 'InOut', duration: 1 }, 0)
+      .fromTo('.garden__fit', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, ease: 'Out', duration: 0.4 }, 0.6);
     ScrollTrigger.create({
       trigger: area, start: '42% bottom',
       onEnter: () => { A.h(h, 'reveal', 0); A.p(p, 'reveal', D.s); },
@@ -557,7 +636,7 @@
     const clip = $('[data-footer-clip]');
     const ft = { h: $$('[data-ft="h"]'), p: $$('[data-ft="p"]'), ctn: $$('[data-ft="ctn"]') };
     A.h(ft.h, 'initial'); A.p(ft.p, 'initial'); A.ctn(ft.ctn, 'initial');
-    const target = isDesk() ? 'inset(8% 22% 8% 22%)' : 'inset(6% 18% 6% 18%)';
+    const target = isDesk() ? 'inset(10% 24% 10% 24% round 24px)' : 'inset(8% 16% 8% 16% round 18px)';
     gsap.timeline({
       scrollTrigger: {
         trigger: foot, start: 'top 30%', end: 'bottom bottom', scrub: 0.5,
@@ -565,8 +644,8 @@
         onLeaveBack: () => { A.h(ft.h, 'hide', 0); A.p(ft.p, 'hide', 0); A.ctn(ft.ctn, 'hide', 0); },
       },
     })
-      .fromTo(clip, { clipPath: 'inset(0% 0% 0% 0%)' }, { clipPath: target, ease: 'none' }, 0)
-      .fromTo(clip, { y: 0 }, { y: () => -window.innerHeight * 0.62, ease: 'In' }, 0)
+      .fromTo(clip, { clipPath: 'inset(0% 0% 0% 0% round 0px)' }, { clipPath: target, ease: 'none' }, 0)
+      .fromTo(clip, { y: 0, rotate: 0 }, { y: () => -window.innerHeight * (isDesk() ? 0.62 : 0.7), rotate: -4, ease: 'In' }, 0)
       .fromTo('.foot__s', { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, ease: 'none' }, 0);
     gsap.fromTo('.cta__img', { scale: 1.15 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.cta', start: 'top bottom', end: 'top top', scrub: true } });
   }
@@ -580,8 +659,8 @@
     let open = false;
     const tl = gsap.timeline({ paused: true })
       .set(menu, { visibility: 'visible' })
-      .fromTo(bg, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: D.m, ease: 'InOut' })
-      .fromTo(links, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: D.m, stagger: 0.05, ease: 'Out' }, '-=0.3')
+      .fromTo(bg, { clipPath: 'circle(0% at 100% 0%)' }, { clipPath: 'circle(150% at 100% 0%)', duration: D.l, ease: 'InOut' })
+      .fromTo(links, { yPercent: 110, rotate: 4, opacity: 0 }, { yPercent: 0, rotate: 0, opacity: 1, duration: D.m, stagger: 0.06, ease: 'Out' }, '-=0.5')
       .fromTo('.menu__foot', { opacity: 0 }, { opacity: 1, duration: D.s }, '<');
     const set = (v) => {
       open = v;
@@ -643,13 +722,10 @@
     lock();
     window.scrollTo(0, 0);
     const desk = isDesk();
-    const w0 = desk ? '24vw' : '44vw';
-    const w1 = desk ? '36vw' : '60vw';
-    gsap.set(heroImg, { scale: desk ? 0.75 : 1.15, transformOrigin: 'center top' });
+    gsap.set(heroImg, { scale: desk ? 1.3 : 1.25, transformOrigin: 'center center' });
     const parts = { a: $$('[data-r="a"]', pre), h: $$('[data-r="h"]', pre), p: $$('[data-r="p"]', pre), ctn: $$('[data-r="ctn"]', pre) };
     Object.entries(parts).forEach(([k, els]) => A[k](els, 'initial'));
     await (document.fonts ? document.fonts.ready : Promise.resolve());
-    gsap.set(pre, { '--arch-w': w0, '--arch-y': '104vh' });
     A.a(parts.a, 'reveal', 0.1);
     A.h(parts.h, 'reveal', 0.1);
     A.p(parts.p, 'reveal', 0.3);
@@ -658,16 +734,19 @@
     const bar = $('.pre__progress i', pre);
     const load = gsap.fromTo(bar, { yPercent: -100 }, { yPercent: 0, duration: 3.2, ease: 'load' });
     await Promise.all([waitImg(heroImg), load.then()]);
-    // i testi si ritirano, l'arco sale e si apre sull'hero
+    // i testi si ritirano, le persiane colorate salgono una dopo l'altra e poi si riaprono sull'hero
     A.a(parts.a, 'hide', 0); A.h(parts.h, 'hide', 0); A.p(parts.p, 'hide', 0); A.ctn(parts.ctn, 'hide', 0);
     gsap.to('.pre__progress, .pre__top', { opacity: 0, duration: D.s });
+    const bands = $$('.pre__bands i', pre);
     return new Promise((res) => {
-      gsap.timeline({ delay: 0.25, onComplete: () => { pre.remove(); unlock(); res(); } })
-        .to(pre, { '--arch-w': w1, '--arch-y': '15vh', duration: D.l * 1.25, ease: 'InOut' })
-        .to(pre, { '--arch-w': '125vw', '--arch-y': '-100vh', duration: D.l * 2, ease: 'diveIn' }, '<90%')
-        .to(heroImg, { scale: 1, duration: D.l * 1.25, ease: 'InOut' }, '<')
-        .fromTo('.hero__s .d1, .hero__s .script', { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: D.l, stagger: 0.08, ease: 'Out' }, '<0.15')
-        .fromTo(['.hero__tabs', '.hero__b', '.hdr', '.sbar', '.sdown'], { opacity: 0 }, { opacity: 1, duration: D.l, ease: 'Out' }, '<0.3');
+      gsap.timeline({ delay: 0.3, onComplete: () => { pre.remove(); unlock(); res(); } })
+        .to(bands, { scaleY: 1, duration: D.m, stagger: 0.07, ease: 'InOut' })
+        .set('.pre__bg, .pre__ctn', { autoAlpha: 0 })
+        .set(bands, { transformOrigin: 'top' })
+        .to(bands, { scaleY: 0, duration: D.l, stagger: { each: 0.08, from: 'end' }, ease: 'diveIn' }, '+=0.12')
+        .to(heroImg, { scale: 1, duration: D.l * 1.6, ease: 'Out' }, '<')
+        .fromTo('.hero__s .d1, .hero__s .script', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: D.l, stagger: 0.1, ease: 'Out' }, '<0.25')
+        .fromTo(['.hero__tabs', '.hero__b', '.hdr', '.chap'], { opacity: 0 }, { opacity: 1, duration: D.l, ease: 'Out' }, '<0.3');
     });
   }
 
@@ -689,7 +768,8 @@
     initFooter();
     initScrollReveals();
     initTheme();
-    initScrollBar();
+    initChapters();
+    initPaint();
     initMenu();
     initAnchors();
     initMagnetic();

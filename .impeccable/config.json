@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-12-02T06:38:42.795Z",
         "reason": "Il crema è il fondo del sito di riferimento era-residence.com, palette deliberata"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "sites/ravino/index.html"
+        ],
+        "createdAt": "2026-12-02T08:12:23.854Z",
+        "reason": "Solo la parola accento 'Ischia' è in Newsreader corsivo (al posto del corsivo calligrafico); il titolo è in Kalnia dritto"
       }
     ]
   }

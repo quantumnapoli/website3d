@@ -238,11 +238,11 @@
       "url": "https://villa-ravino-3d-concept.netlify.app",
       "status": "live",
       "category": "Hotel Residence · Forio d'Ischia",
-      "concept": "Il rifugio segreto — arco, finestre e parco botanico",
+      "concept": "Il giardino a capitoli — colori che si fondono con lo scroll",
       "colors": {
-        "bg": "#16302a",
-        "fg": "#f3f1e9",
-        "accent": "#bcd2da"
+        "bg": "#15372c",
+        "fg": "#f5f1e8",
+        "accent": "#ecd27a"
       }
     }
   ]

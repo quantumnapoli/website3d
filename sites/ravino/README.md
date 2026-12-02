@@ -29,51 +29,56 @@
 
 ## Concept
 
-- **Idea portante**: la stessa regia di Era Residence applicata a Ravino. Un arco che si apre sul rifugio, il racconto
-  in capitoli (tre ragioni, concept, il luogo, gli alloggi, le piscine, lo spazio per vivere, i giardini) e una chiusura che si stringe sul contatto.
+- **Idea portante**: la regia di Era Residence (racconto in capitoli, sezioni pinned, chiusura sul contatto) resa
+  propria da Ravino: **ogni capitolo ha un colore del giardino** e lo sfondo si trasforma con lo scroll da uno all'altro.
+  Seconda versione, su richiesta del committente: "ora lo dobbiamo staccare da quello che era l'altro".
 - **Prodotto eroe**: la villa bianca con le arcate e la piscina, e il parco botanico.
-- **Palette**: verde cactus `#16302a` (al posto del bordeaux di Era), azzurro mare `#bcd2da`, crema `#f3f1e9`, inchiostro `#1b2a3d`.
-- **Font** (Google Fonts, equivalenti liberi di quelli Typekit di Era): Noto Serif Display condensato (larghezza 62,5) per i titoli,
-  Pinyon Script per la parola corsiva, Archivo espanso (larghezza 125) per testi ed etichette.
+- **Palette** (colori di capitolo, fusi da `initPaint()` in `main.js` tramite le variabili `--paint` / `--ink`):
+  verde cactus `#15372c`, agave `#8da58f`, mare `#a9cfdb`, bouganville `#b23a6b`, limone `#ecd27a`, calce `#f5f1e8`,
+  inchiostro `#13211c`.
+- **Font** (Google Fonts): **Kalnia** largo e in minuscolo per i titoli (l'opposto del maiuscolo condensato di Era),
+  **Newsreader** corsivo per la parola accento, **Schibsted Grotesk** per testi ed etichette.
 - **Call to action**: sì. "Prenota" in header, bottoni circolari "Prenota ora / direttamente / il soggiorno" verso
   il booking engine ufficiale; "Tutte le tipologie" verso la pagina camere di ravino.it.
 
 ## Deroghe a PROMPT-BASE (decise dal committente)
 
 - **Niente Higgsfield**: nessun video né immagine generata ("non generare nulla con higgsfield").
-- **Niente WebGL / Three.js / particelle**: il sito di riferimento non li usa e il committente chiede di replicarlo
-  "esattamente". `scripts/test-sites.mjs` segnala quindi il canvas `#gl` assente: è voluto.
+- **Niente WebGL / Three.js / particelle**: il sito di riferimento non li usa e il committente chiede di replicarne
+  la regia. `scripts/test-sites.mjs` segnala quindi il canvas `#gl` assente: è voluto.
 
-## Storyboard (mappa Era → Ravino)
+## Storyboard
 
-| # | Scena | Transizione (come Era) |
-|---|---|---|
-| 0 | Preloader verde con logo, "Forio · d'Ischia", linea di progresso | lettere che ruotano (rotateX/rotateY), poi un **arco** sale dal fondo e si allarga fino a scoprire l'hero, che scala da 0,75 a 1 |
-| 1 | Hero "Villa Ravino / Ischia" sulla piscina con le arcate | pinned 580vh: titolo e foto salgono a velocità diverse, poi la foto zooma ×2 |
-| 2 | Arco azzurro "Tre ragioni per scegliere Ravino" | la cupola sale sopra l'hero; le parole sull'arco si allargano con lo scroll |
-| 3 | Tre ragioni: Parco botanico, Piscine termali, Il belvedere | pinned: titolo a lettere, cambio foto "a lama" (poligono + scala), paginazione; alla fine la finestra si allarga a tutto schermo |
-| 4 | Citazione di Luca D'Ambra | parallax dell'immagine, righe mascherate |
-| 5 | Concept + "Il tuo rifugio segreto" + "Tra la villa e il parco, solo pochi passi" | scorrimento orizzontale pinned, righe del titolo che slittano in direzioni opposte, foto che si apre da sinistra, percorso Napoli → Forio disegnato |
-| 6 | La scia del traghetto verso Ischia | foschia crema che si dissolve (al posto delle nuvole), zoom 1,18 → 1 |
-| 7 | Unità abitative (slider) | frecce/swipe/tastiera, cambio "a lama", nome a lettere |
-| 8 | Monolocali, appartamenti e camere | testo a righe |
-| 9 | Piscine (schede) | pinned: schede che si accendono con lo scroll, foto che salgono; alla fine zoom ×2 e dissolvenza mentre sale l'arco crema |
-| 10 | "Lo spazio per vivere" | arco, collage con parallax opposti, "il prezzo include" |
-| 11 | Giardini Ravino | due finestre ritagliate nel crema crescono, si fondono e la cornice esplode (×2,1) sull'immagine a tutto schermo |
-| 12 | Saletta Moby Dick, Cactus Lounge Café, Eventi, Anima green | tooltip che seguono il cursore |
-| 13 | Prenota direttamente | foto a tutto schermo pinned |
-| 14 | Footer | la foto della CTA si stringe (clip inset) e sale mentre il contatto scala in primo piano |
+| # | Scena | Colore | Transizione |
+|---|---|---|---|
+| 0 | Preloader verde con logo, "Forio · d'Ischia", linea di progresso | cactus | lettere che ruotano, poi **cinque persiane** nei colori del giardino salgono in sequenza e si riaprono dall'alto sull'hero, che scala da 1,3 a 1 |
+| 1 | Hero "Villa Ravino / Ischia" sulla piscina | foto | pinned: le lettere del nome si **disperdono come foglie** (word scatter, catalogo 029), titolo e foto salgono, poi zoom ×2 |
+| 2 | "Tre ragioni per scegliere Ravino" | mare | il **pannello** sale stretto e con angoli tondi e si allarga a tutto schermo; **marquee su due righe opposte** legato allo scroll (catalogo 024) |
+| 3 | Tre ragioni: Parco botanico, Piscine termali, Il belvedere | agave → mare → bouganville | pinned: il fondo cambia colore a ogni ragione, foto in una finestra ad arco con cambio **a iris circolare**; alla fine la finestra si allarga a tutto schermo |
+| 4 | Citazione di Luca D'Ambra | foto | le parole **si accendono una a una** con lo scroll (paragraph highlight, catalogo 006) |
+| 5 | Concept + "Il tuo rifugio segreto" + "Tra la villa e il parco, solo pochi passi" | calce → limone → cactus | scorrimento orizzontale pinned, il colore cambia a ogni pannello; righe del titolo in direzioni opposte, percorso Napoli → Forio disegnato |
+| 6 | La scia del traghetto verso Ischia | foto | foschia nel colore del capitolo che si dissolve, zoom 1,18 → 1 |
+| 7 | Unità abitative (slider) | agave | frecce/swipe/tastiera, cambio con una **tenda di colore** diversa per ogni alloggio |
+| 8 | Monolocali, appartamenti e camere | agave | testo a righe |
+| 9 | Piscine (schede) | foto | pinned: schede che si accendono, foto che salgono; alla fine zoom ×2 e dissolvenza |
+| 10 | "Lo spazio per vivere" | calce | pannello che si apre, collage con parallax opposti, riquadro ad arco bouganville |
+| 11 | Giardini Ravino | bouganville | un **cerchio** si apre nel colore e diventa il parco a tutto schermo, la foto ruota e scala |
+| 12 | Saletta Moby Dick, Cactus Lounge Café, Eventi, Anima green | cactus | tooltip color limone che seguono il cursore |
+| 13 | Prenota direttamente | foto | foto a tutto schermo pinned |
+| 14 | Footer | cactus | la foto della CTA si stringe in una **cartolina inclinata** con angoli tondi e sale, il contatto scala in primo piano |
 
-Fisso a schermo: badge con testo circolare, menu a tutto schermo, barra di avanzamento a sinistra, indicatore "Scroll",
-colore del chrome che cambia in base alla sezione sotto (chiaro/scuro).
+Fisso a schermo: marchio "Ravino" con il simbolo che ruota, menu a tutto schermo che si apre **a cerchio dall'angolo**
+in bouganville, **indicatore di capitolo** in basso a sinistra (numero, avanzamento, nome che scorre),
+colore del chrome che segue l'inchiostro del capitolo.
 
 ## Checklist
 
-- [x] Transizioni del riferimento riprodotte (preloader ad arco, hero pinned, archi, finestre, orizzontale, chiusura sul footer)
+- [x] Regia del riferimento mantenuta, transizioni proprie (persiane, iris, pannelli, marquee, cerchio, tenda di colore, cartolina)
+- [x] Colori di capitolo che si fondono con lo scroll
 - [x] Reveal tipografici (lettere, righe mascherate, linee)
 - [x] Sezioni pinned (hero, tre ragioni, orizzontale, piscine, giardini, CTA)
 - [x] Parallax multilivello (hero titolo/foto, collage, immagini)
-- [x] Microinterazioni: magnetismo, hover sui link, tooltip, menu
+- [x] Microinterazioni: magnetismo, hover sui link, tooltip, menu, indicatore di capitolo
 - [x] Mobile: orizzontale diventa verticale, finestre del giardino sostituite da un clip, slider con swipe
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=ravino`)
 - [x] Screenshot desktop e mobile controllati
