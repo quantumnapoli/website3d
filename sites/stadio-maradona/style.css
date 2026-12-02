@@ -74,6 +74,7 @@ body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--displ
 .btn--primary:hover { transform: translateY(-2px); }
 .btn--primary:active { transform: translateY(0) scale(.98); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 0; }
+.stats[hidden] { display: none; }
 .stats div { padding: 10px; border-radius: 12px; background: rgba(255, 255, 255, .05); }
 .stats dt { font: 500 11px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .stats dd { margin: 6px 0 0; font: 800 20px/1 var(--display); font-stretch: 80%; }

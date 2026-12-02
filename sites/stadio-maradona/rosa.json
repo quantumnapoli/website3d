@@ -1,0 +1,251 @@
+{
+  "stagione": "2026/2027",
+  "fonte": "https://sscnapoli.it/stagione/rosa",
+  "rilevato": "2026-12-02",
+  "nota": "Rosa letta dalla pagina ufficiale. Foto scontornate scaricate dal sito ufficiale (media/rosa/<slug>.webp): sono di proprietà della SSC Napoli, usate qui solo a scopo dimostrativo; sulle maglie compaiono i loghi degli sponsor. Per un uso pubblico serve l'autorizzazione della società.",
+  "giocatori": [
+    {
+      "numero": 1,
+      "nome": "Alex",
+      "cognome": "Meret",
+      "ruolo": "POR",
+      "reparto": "Portieri",
+      "slug": "alex-meret",
+      "foto": "media/rosa/alex-meret.webp"
+    },
+    {
+      "numero": 12,
+      "nome": "Claudio",
+      "cognome": "Pugliese",
+      "ruolo": "POR",
+      "reparto": "Portieri",
+      "slug": "claudio-pugliese",
+      "foto": "media/rosa/claudio-pugliese.webp"
+    },
+    {
+      "numero": 14,
+      "nome": "Nikita",
+      "cognome": "Contini",
+      "ruolo": "POR",
+      "reparto": "Portieri",
+      "slug": "nikita-contini",
+      "foto": "media/rosa/nikita-contini.webp"
+    },
+    {
+      "numero": 32,
+      "nome": "Vanja",
+      "cognome": "Milinković-Savić",
+      "ruolo": "POR",
+      "reparto": "Portieri",
+      "slug": "vanja-milinkovic-savic",
+      "foto": "media/rosa/vanja-milinkovic-savic.webp"
+    },
+    {
+      "numero": 4,
+      "nome": "Alessandro",
+      "cognome": "Buongiorno",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "alessandro-buongiorno",
+      "foto": "media/rosa/alessandro-buongiorno.webp"
+    },
+    {
+      "numero": 5,
+      "nome": "Benoît Ntambue",
+      "cognome": "Badiashile",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "benoit-ntambue-badiashile",
+      "foto": "media/rosa/benoit-ntambue-badiashile.webp"
+    },
+    {
+      "numero": 13,
+      "nome": "Amir",
+      "cognome": "Am. Rrahmani",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "amir-am-rrahmani",
+      "foto": "media/rosa/amir-am-rrahmani.webp"
+    },
+    {
+      "numero": 16,
+      "nome": "Rafael",
+      "cognome": "Rafa Marín",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "rafael-rafa-marin",
+      "foto": "media/rosa/rafael-rafa-marin.webp"
+    },
+    {
+      "numero": 17,
+      "nome": "Mathias",
+      "cognome": "Olivera",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "mathias-olivera",
+      "foto": "media/rosa/mathias-olivera.webp"
+    },
+    {
+      "numero": 22,
+      "nome": "Giovanni",
+      "cognome": "Di Lorenzo",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "giovanni-di-lorenzo",
+      "foto": "media/rosa/giovanni-di-lorenzo.webp"
+    },
+    {
+      "numero": 31,
+      "nome": "Sam",
+      "cognome": "Beukema",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "sam-beukema",
+      "foto": "media/rosa/sam-beukema.webp"
+    },
+    {
+      "numero": 35,
+      "nome": "Luca",
+      "cognome": "Marianucci",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "luca-marianucci",
+      "foto": "media/rosa/luca-marianucci.webp"
+    },
+    {
+      "numero": 37,
+      "nome": "Leonardo",
+      "cognome": "Spinazzola",
+      "ruolo": "DIF",
+      "reparto": "Difensori",
+      "slug": "leonardo-spinazzola",
+      "foto": "media/rosa/leonardo-spinazzola.webp"
+    },
+    {
+      "numero": 2,
+      "nome": "Costantino",
+      "cognome": "Favasuli",
+      "ruolo": "CEN",
+      "reparto": "Centrocampisti",
+      "slug": "costantino-favasuli",
+      "foto": "media/rosa/costantino-favasuli.webp"
+    },
+    {
+      "numero": 6,
+      "nome": "Billy Clifford",
+      "cognome": "Gilmour",
+      "ruolo": "CEN",
+      "reparto": "Centrocampisti",
+      "slug": "billy-clifford-gilmour",
+      "foto": "media/rosa/billy-clifford-gilmour.webp"
+    },
+    {
+      "numero": 8,
+      "nome": "Scott Francis",
+      "cognome": "McTominay",
+      "ruolo": "CEN",
+      "reparto": "Centrocampisti",
+      "slug": "scott-francis-mctominay",
+      "foto": "media/rosa/scott-francis-mctominay.webp"
+    },
+    {
+      "numero": 11,
+      "nome": "Kevin",
+      "cognome": "De Bruyne",
+      "ruolo": "CEN",
+      "reparto": "Centrocampisti",
+      "slug": "kevin-de-bruyne",
+      "foto": "media/rosa/kevin-de-bruyne.webp"
+    },
+    {
+      "numero": 68,
+      "nome": "Stanislav",
+      "cognome": "Lobotka",
+      "ruolo": "CEN",
+      "reparto": "Centrocampisti",
+      "slug": "stanislav-lobotka",
+      "foto": "media/rosa/stanislav-lobotka.webp"
+    },
+    {
+      "numero": 99,
+      "nome": "Andre Frank",
+      "cognome": "Anguissa",
+      "ruolo": "CEN",
+      "reparto": "Centrocampisti",
+      "slug": "andre-frank-anguissa",
+      "foto": "media/rosa/andre-frank-anguissa.webp"
+    },
+    {
+      "numero": 7,
+      "nome": "David",
+      "cognome": "Neres",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "david-neres",
+      "foto": "media/rosa/david-neres.webp"
+    },
+    {
+      "numero": 19,
+      "nome": "Rasmus Winther",
+      "cognome": "Højlund",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "rasmus-winther-hojlund",
+      "foto": "media/rosa/rasmus-winther-hojlund.webp"
+    },
+    {
+      "numero": 20,
+      "nome": "Lorenzo",
+      "cognome": "Lucca",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "lorenzo-lucca",
+      "foto": "media/rosa/lorenzo-lucca.webp"
+    },
+    {
+      "numero": 21,
+      "nome": "Matteo",
+      "cognome": "Politano",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "matteo-politano",
+      "foto": "media/rosa/matteo-politano.webp"
+    },
+    {
+      "numero": 23,
+      "nome": "",
+      "cognome": "Giovane",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "giovane",
+      "foto": "media/rosa/giovane.webp"
+    },
+    {
+      "numero": 26,
+      "nome": "Antonio",
+      "cognome": "Vergara",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "antonio-vergara",
+      "foto": "media/rosa/antonio-vergara.webp"
+    },
+    {
+      "numero": 27,
+      "nome": "",
+      "cognome": "Alisson",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "alisson",
+      "foto": "media/rosa/alisson.webp"
+    },
+    {
+      "numero": 70,
+      "nome": "Noa Noell",
+      "cognome": "Lang",
+      "ruolo": "ATT",
+      "reparto": "Attaccanti",
+      "slug": "noa-noell-lang",
+      "foto": "media/rosa/noa-noell-lang.webp"
+    }
+  ]
+}

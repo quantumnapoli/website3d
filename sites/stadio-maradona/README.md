@@ -17,7 +17,7 @@ Il messaggio si interrompe qui. Il committente ha poi precisato:
 - **Soggetto**: Stadio Diego Armando Maradona (ex San Paolo), Fuorigrotta, Napoli. Proprietà del Comune di Napoli.
 - **Settore** (`sector` in `sites.json`): `sport`.
 - **Pubblico / obiettivo**: chi compra un biglietto e vuole sapere cosa vedrà da quel posto.
-- **Materiali forniti**: nessuno.
+- **Materiali forniti**: link alla rosa ufficiale (https://sscnapoli.it/stagione/rosa), da cui sono presi giocatori e foto.
 - **Nessun marchio**: niente stemmi o loghi di società sportive. La scritta "NAPOLI" fatta di seggiolini fa parte
   dell'arredo dello stadio dal dicembre 2020 e viene riprodotta come elemento architettonico.
 
@@ -98,7 +98,7 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 | Regola | Decisione | Motivo |
 |---|---|---|
 | Video Higgsfield MAGI-2 obbligatorio | **Nessun video** | Il requisito è la fedeltà: un video generato inventerebbe tribune, colori e scritte, e non si può legare a un posto. Il protagonista è il modello 3D. |
-| Foto ufficiali del brand | Nessuna foto | Non è un brand; foto di terzi avrebbero problemi di licenza |
+| Foto ufficiali del brand | Solo le foto della rosa, come figurine | Foto scontornate da sscnapoli.it, di proprietà della SSC Napoli (con loghi degli sponsor sulle maglie): uso dimostrativo, per un uso pubblico serve l'autorizzazione della società |
 | Parallax multilivello, cursore | Cursore custom attivo; il parallasse lo fanno la camera e il decentramento ottico | Strumento d'uso più che vetrina |
 
 ## Interazione
@@ -106,7 +106,8 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 - **Vista d'insieme**: trascina per ruotare, rotella o pizzico per lo zoom. Al passaggio del mouse compare il nome del settore; un tocco sceglie il posto più vicino; un doppio tocco ti fa sedere.
 - **Pannello**: menu Settore → Anello → Fila → Posto e il pulsante "Siediti qui". Mostra distanza dal centro del campo, altezza degli occhi e angolo sul campo.
 - **Vista dal posto**: occhi a 1,18 m dalla pedata da seduti, 1,62 m in piedi. Trascina per guardarti intorno (±135°) e usa la rotella o il pizzico come un binocolo (fov 14–90°). In verticale il fov si allarga in automatico.
-- **Toolbar**: Vista d'insieme, In piedi/Seduto, Sera/Giorno. Esc torna alla vista d'insieme; le frecce ruotano lo sguardo; + e − regolano lo zoom.
+- **Rosa in campo**: 27 figurine piatte (foto ufficiale, numero, cognome, ruolo) in piedi sulla linea di metà campo, ordinate per reparto, che ruotano verso la camera. Dati in `rosa.json` (fonte https://sscnapoli.it/stagione/rosa, rilevata il 02/12/2026). "In campo" porta la camera a bordo campo, "Rosa" mostra o nasconde le figurine; un tocco su una figurina mostra i dettagli.
+- **Toolbar**: Vista d'insieme, In campo, Rosa, In piedi/Seduto, Sera/Giorno. Esc torna alla vista d'insieme; le frecce ruotano lo sguardo; + e − regolano lo zoom.
 
 ## File
 
@@ -115,6 +116,8 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 | `data.js` | tutti i numeri dello stadio, con etichetta V/S |
 | `stadium.js` | pianta (superellisse ad arco costante, offset vero), archi dei settori dalle capienze, modello file/posti, geometrie dei gradoni |
 | `controls.js` | orbita e prima persona (mouse, touch, tastiera) |
+| `players.js` | figurine della rosa: carta disegnata su canvas con la foto, retro con il numero, comparsa e rotazione verso la camera |
+| `rosa.json`, `media/rosa/` | rosa ufficiale e foto scontornate |
 | `main.js` | scena, luci sera/notte/giorno, intro allo scroll, esploratore e pannello |
 | `scripts/check-seats.mjs` | verifica: esploratore, tocco sulle tribune, 5 posti, ritorno, fallback senza WebGL, desktop e mobile |
 

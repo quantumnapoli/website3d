@@ -6,6 +6,7 @@ import {
 import { STADIUM, FACTS } from './data.js';
 import { makeCurve, buildSeatModel, standGeometry, ribbon, seatGeometry, tierProfile } from './stadium.js';
 import { createControls } from './controls.js';
+import { createSquad, ROLE } from './players.js';
 
 const S = STADIUM;
 const $ = (s) => document.querySelector(s);
@@ -23,7 +24,7 @@ autoReveal();
 
 /* =========================================================== scena */
 
-function build() {
+function build(roster) {
   const stage = createStage({ fov: 40, near: 0.1, far: 4000, cameraPosition: [300, 260, 300], dprMax: 1.5, exposure: 1.0 });
   const { scene, camera, renderer } = stage;
   const hiQ = !isMobile;
@@ -164,6 +165,10 @@ function build() {
   marker.visible = false;
   scene.add(marker);
 
+  /* ---------- rosa: figurine schierate a metà campo ---------- */
+  const squad = createSquad(roster ? roster.giocatori : [], { anisotropy: Math.min(8, maxAniso) });
+  scene.add(squad.group);
+
   /* ---------- etichette dei settori (vista d'insieme) ---------- */
   const labels = sectorLabels(curve, model);
   scene.add(labels);
@@ -226,6 +231,7 @@ function build() {
     .to(look, { night: 1, duration: 1.2 }, 1.2)
     .to(cam, { theta: 4.35, phi: 1.18, radius: 60, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1 }, 2)
     .to(seats.reveal, { value: 1, duration: 0.8, ease: 'none' }, 2.1)
+    .fromTo(squad.state, { appear: 0 }, { appear: 1, duration: 0.9, ease: 'none' }, 2.4)
     // uscita dall'apertura centrale della copertura, senza attraversare il tetto
     .to(cam, { theta: 4.8, phi: 0.42, radius: 100, ty: 4, shift: 0, duration: 0.5, ease: 'sine.in' }, 3)
     .to(cam, { theta: 5.2, phi: 0.98, radius: 300, ty: 0, shift: isMobile ? 0 : 0.12, duration: 0.5, ease: 'sine.out' }, 3.5);
@@ -291,8 +297,26 @@ function build() {
     }
     return best;
   }
+  function pickPlayer(x, y) {
+    if (!squad.group.visible) return null;
+    ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const h = ray.intersectObjects(squad.hits, false)[0];
+    return h ? h.object.userData.player : null;
+  }
+  const playerLabel = (p) => `${p.numero} · ${[p.nome, p.cognome].filter(Boolean).join(' ')} · ${ROLE[p.ruolo]}`;
+  let tipTimer = 0;
+  function showTip(text, x, y, ms = 0) {
+    tip.textContent = text;
+    tip.style.transform = `translate(${Math.min(x + 16, window.innerWidth - 260)}px, ${y + 16}px)`;
+    tip.classList.add('is-on');
+    clearTimeout(tipTimer);
+    if (ms) tipTimer = setTimeout(() => tip.classList.remove('is-on'), ms);
+  }
   function onTap(x, y, dbl) {
     if (mode === 'flying') return;
+    const pl = pickPlayer(x, y);
+    if (pl) { showTip(playerLabel(pl), x, y, 2600); return; }
     const h = pickAt(x, y);
     if (!h) return;
     const i = nearestSeat(h.object.userData.block, h.point);
@@ -302,7 +326,10 @@ function build() {
   }
   let hoverBlock = null;
   function onHover(x, y) {
-    if (mode !== 'orbit') return;
+    if (mode !== 'orbit' && mode !== 'seat') return;
+    const pl = pickPlayer(x, y);
+    if (pl) { hit.style.cursor = 'pointer'; hoverBlock = null; showTip(playerLabel(pl), x, y); return; }
+    if (mode !== 'orbit') { tip.classList.remove('is-on'); return; }
     const h = pickAt(x, y);
     const b = h ? h.object.userData.block : null;
     if (b !== hoverBlock) {
@@ -414,7 +441,7 @@ function build() {
     tip.classList.remove('is-on');
     document.body.classList.add('is-seated');
     closePanel();
-    fly(eye, pitchTarget, seatFov(), () => { controls.setSeat(eye, pitchTarget, seatFov()); mode = 'seat'; });
+    fly(eye, pitchTarget, seatFov(), () => { controls.setSeat(eye, pitchTarget, seatFov()); controls.state.yawLimit = Math.PI * 0.75; mode = 'seat'; });
   }
   function toOverview() {
     if (mode !== 'seat') return;
@@ -455,11 +482,31 @@ function build() {
     gsap.to(look, { ...target, duration: 1.2, ease: 'sine.inOut', onUpdate: applyLook });
   });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toOverview(); });
+  // a bordo campo, davanti alla rosa schierata
+  const fieldEye = new THREE.Vector3(0, 1.7, 13), fieldLook = new THREE.Vector3(0, 1.2, 0);
+  function toField() {
+    if (mode === 'flying') return;
+    marker.visible = false; labels.visible = false;
+    tip.classList.remove('is-on');
+    document.body.classList.add('is-seated');
+    closePanel();
+    squad.group.visible = true; squadBtn.setAttribute('aria-pressed', 'true');
+    $('#sel-title').textContent = 'A bordo campo';
+    $('#sel-hint').textContent = `La rosa schierata a metà campo: ${squad.list.length} giocatori. Tocca una figurina per i dettagli.`;
+    $('#stats').hidden = true;
+    fly(fieldEye, fieldLook, seatFov(), () => { controls.setSeat(fieldEye, fieldLook, seatFov()); controls.state.yawLimit = Math.PI; mode = 'seat'; });
+  }
+  $('#b-field').addEventListener('click', toField);
+  const squadBtn = $('#b-squad');
+  squadBtn.addEventListener('click', () => {
+    squad.group.visible = !squad.group.visible;
+    squadBtn.setAttribute('aria-pressed', String(squad.group.visible));
+  });
 
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, get mode() { return mode; }, model,
+    flyToSeat: (i) => flyToSeat(i), toOverview, toField, get mode() { return mode; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -475,6 +522,7 @@ function build() {
 
   /* ---------- frame ---------- */
   stage.onFrame((t, dt) => {
+    squad.update(t, camera);
     if (mode === 'intro') {
       const sp = Math.sin(cam.phi);
       camera.position.set(cam.radius * sp * Math.cos(cam.theta), cam.radius * Math.cos(cam.phi) + cam.ty, cam.radius * sp * Math.sin(cam.theta));
@@ -886,7 +934,9 @@ function sectorLabels(curve, model) {
 
 if (webglAvailable()) {
   // le etichette usano il font del sito: si costruisce dopo il caricamento dei font
-  const ready = (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => new Promise((r) => requestAnimationFrame(() => { build(); r(); })));
+  const roster = fetch('rosa.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const ready = Promise.all([document.fonts ? document.fonts.ready : null, roster])
+    .then(([, ro]) => new Promise((r) => requestAnimationFrame(() => { build(ro); r(); })));
   boot([ready]);
 } else {
   noWebGLFallback();

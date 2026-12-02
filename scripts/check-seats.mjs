@@ -78,6 +78,12 @@ for (const vp of VPS) {
     await page.waitForTimeout(1200);
     await page.screenshot({ path: join(out, `${vp.name}-${String(n++).padStart(2, '0')}-sguardo.png`) });
   }
+  // rosa a bordo campo
+  const squadN = await page.evaluate(() => window.__exp.squad.length);
+  ok(`[${vp.name}] rosa caricata`, squadN > 0, `${squadN} giocatori`);
+  await page.evaluate(() => window.__exp.toField());
+  await page.waitForTimeout(4200);
+  await page.screenshot({ path: join(out, `${vp.name}-${String(n++).padStart(2, '0')}-in-campo.png`) });
   await page.evaluate(() => window.__exp.toOverview());
   await page.waitForTimeout(3500);
   ok(`[${vp.name}] ritorno alla vista d'insieme`, (await page.evaluate(() => window.__exp.mode)) === 'orbit');
