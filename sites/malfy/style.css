@@ -95,7 +95,7 @@ em { font-style: italic; }
 .g-title .line > span, .g-title .line > em { display: inline-block; }
 .g-text { margin: 0 0 22px; font-size: 19px; line-height: 1.5; max-width: 34ch; }
 .g-text--small { font-size: 16px; margin-top: 26px; }
-.g-abv { display: inline-block; margin: 0; padding: 8px 16px; border: 1px solid currentColor; border-radius: 999px; font: 600 13px/1 var(--sans); letter-spacing: .16em; }
+.g-abv { display: inline-block; margin: 0; padding: 8px 16px; border: 1px solid currentColor; border-radius: 999px; font: 600 13px/1 var(--sans); letter-spacing: .06em; }
 .g-step--light { color: var(--cream); }
 .g-step--light .g-num { color: var(--lemon); }
 .g-step--dark { color: var(--navy); }
