@@ -155,20 +155,6 @@
     },
   };
 
-  // cambio di immagine "a iris": il nuovo fotogramma si apre da un cerchio al centro
-  function irisSwap(from, to) {
-    const ti = to.firstElementChild;
-    if (from) {
-      gsap.set(from, { zIndex: 1 });
-      gsap.to(from.firstElementChild, { scale: 1.15, duration: D.l, ease: 'InOut', overwrite: true });
-      gsap.delayedCall(D.l, () => { if (!from.classList.contains('is-next')) from.classList.remove('is-on'); });
-    }
-    to.classList.add('is-on', 'is-next');
-    gsap.set(to, { zIndex: 2 });
-    gsap.fromTo(to, { clipPath: 'circle(0% at 50% 55%)' }, { clipPath: 'circle(75% at 50% 55%)', duration: D.l * 1.1, ease: 'InOut', overwrite: true, onComplete: () => to.classList.remove('is-next') });
-    gsap.fromTo(ti, { scale: 1.35, rotate: 4 }, { scale: 1, rotate: 0, duration: D.l * 1.1, ease: 'InOut', overwrite: true });
-  }
-
   // cambio di immagine con una tenda di colore che attraversa la foto
   function wipeSwap(wipe, from, to, dir, color) {
     const o = dir > 0 ? 'left' : 'right';
@@ -343,60 +329,70 @@
     });
   }
 
-  /* ---------- 3. TRE RAGIONI ---------- */
+  /* ---------- 3. TRE RAGIONI ----------
+     Le foto cambiano legate allo scroll (scrub): tornando indietro si torna indietro, senza
+     animazioni a tempo che si accavallano. I tre tastini portano al centro di ogni ragione. */
   function initReasons() {
     const sec = $('.reasons');
     const titles = $$('.reasons__t');
     const imgs = $$('.reasons__img');
     const txs = $$('.reasons__tx');
-    const cur = $('[data-pag-cur]');
-    const fill = $('[data-pag-fill]');
+    const btns = $$('[data-rsn]');
     const media = $('.reasons__media');
-    const N = titles.length;
+    const AT = [0.08, 0.41, 0.72];            // punto dello scroll in cui ogni ragione è a fuoco
+    const which = (p) => (p < 0.25 ? 0 : p < 0.57 ? 1 : 2);
     let idx = 0;
+    let shown = false;
 
-    titles.forEach((t, i) => A.h(t, i ? 'initial' : 'initial'));
+    titles.forEach((t) => A.h(t, 'initial'));
     txs.forEach((t) => A.p($$('p', t), 'initial'));
-    let firstShown = false;
-    ScrollTrigger.create({
-      trigger: sec, start: 'top 75%', once: true,
-      onEnter: () => { firstShown = true; A.h(titles[0], 'reveal', 0); A.p($$('p', txs[0]), 'reveal', 0.2); },
-    });
-
-    function go(n) {
-      if (n === idx) return;
-      const dir = n > idx ? 1 : -1;
-      A.h(titles[idx], 'hide', 0);
-      A.p($$('p', txs[idx]), 'hide', 0);
-      const prevT = titles[idx];
-      const prevX = txs[idx];
-      gsap.delayedCall(D.s + 0.05, () => { prevT.classList.remove('is-on'); prevX.classList.remove('is-on'); });
+    const setIdx = (n, first) => {
+      if (n === idx && !first) return;
+      if (!first) {
+        A.h(titles[idx], 'hide', 0);
+        A.p($$('p', txs[idx]), 'hide', 0);
+        const pt = titles[idx];
+        const px = txs[idx];
+        gsap.delayedCall(D.s + 0.05, () => { if (pt !== titles[idx]) pt.classList.remove('is-on'); if (px !== txs[idx]) px.classList.remove('is-on'); });
+      }
+      idx = n;
       titles[n].classList.add('is-on');
       txs[n].classList.add('is-on');
-      A.h(titles[n], 'reveal', D.s * 0.7);
-      A.p($$('p', txs[n]), 'reveal', D.s);
-      irisSwap(imgs[idx], imgs[n]);
-      idx = n;
-      cur.textContent = String(n + 1).padStart(2, '0');
-      gsap.to(fill, { scaleX: (n + 1) / N, duration: D.m, ease: 'InOut' });
-    }
+      A.h(titles[n], 'reveal', first ? 0 : D.s * 0.7);
+      A.p($$('p', txs[n]), 'reveal', first ? 0.2 : D.s);
+      btns.forEach((b, k) => b.classList.toggle('is-on', k === n));
+    };
 
-    // la parte finale dello scroll fa crescere la finestra a tutto schermo
-    const grow = gsap.timeline({ paused: true })
-      .to(media, { width: () => window.innerWidth, height: () => window.innerHeight, borderRadius: 0, ease: 'InOut', duration: 1 }, 0)
-      .to(['.reasons__titles', '.reasons__texts', '.reasons .pag'], { opacity: 0, duration: 0.3 }, 0);
-
-    ScrollTrigger.create({
-      trigger: sec, start: 'top top', end: 'bottom bottom',
-      invalidateOnRefresh: true,
-      onUpdate: (s) => {
-        const p = s.progress;
-        const n = Math.min(N - 1, Math.floor((p / 0.78) * N));
-        if (firstShown) go(n);
-        const g = gsap.utils.clamp(0, 1, (p - 0.8) / 0.2);
-        grow.progress(g);
+    imgs.forEach((im, k) => gsap.set(im, { zIndex: k + 1, clipPath: k ? 'circle(0% at 50% 50%)' : 'circle(80% at 50% 50%)' }));
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+        onUpdate: (s) => { if (shown) setIdx(which(s.progress)); },
       },
     });
+    [[1, 0.18], [2, 0.5]].forEach(([k, at]) => {
+      tl.fromTo(imgs[k], { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(80% at 50% 50%)', ease: 'InOut', duration: 0.14 }, at)
+        .fromTo(imgs[k].firstElementChild, { scale: 1.35 }, { scale: 1, ease: 'none', duration: 0.14 }, at)
+        .fromTo(imgs[k - 1].firstElementChild, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 0.14 }, at);
+    });
+    // in fondo la finestra ovale si allarga a tutto schermo
+    tl.fromTo(media, { width: () => (isDesk() ? 400 : 250) * (window.innerWidth / (isDesk() ? 1440 : 390)), height: () => window.innerHeight * (isDesk() ? 0.62 : 0.34), top: isDesk() ? '57%' : '45%', borderRadius: '50%' },
+      { width: () => window.innerWidth, height: () => window.innerHeight, top: '50%', borderRadius: '0%', ease: 'InOut', duration: 0.2 }, 0.8)
+      .to(['.reasons__titles', '.reasons__texts', '.rsn'], { opacity: 0, duration: 0.06 }, 0.8)
+      .to({}, { duration: 0 }, 1);
+
+    ScrollTrigger.create({
+      trigger: sec, start: 'top 75%', once: true,
+      onEnter: () => {
+        shown = true;
+        const st = tl.scrollTrigger;
+        setIdx(which(st ? st.progress : 0), true);
+      },
+    });
+    btns.forEach((b, k) => b.addEventListener('click', () => {
+      const top = sec.getBoundingClientRect().top + window.scrollY;
+      lenis.scrollTo(top + AT[k] * (sec.offsetHeight - window.innerHeight), { duration: 1.4 });
+    }));
   }
 
   /* ---------- parallax generici ---------- */
@@ -439,20 +435,26 @@
         });
       });
     };
+    // rotta: la linea si riempie con lo scroll, il simbolo viaggia e le tappe si accendono al passaggio
     const drawRoute = (tween) => {
-      const path = $('.route__line');
-      const len = path.getTotalLength();
-      gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
+      const fill = $('.route__fill');
+      const boat = $('.route__boat');
+      const track = $('.route__track');
       const stops = $$('.route__stops li');
-      gsap.set(stops, { opacity: 0, y: 14 });
-      ScrollTrigger.create({
-        trigger: '.route', containerAnimation: tween || undefined,
-        start: tween ? 'left 75%' : 'top 85%', once: true,
-        onEnter: () => {
-          gsap.to(path, { strokeDashoffset: 0, duration: 2.6, ease: 'Ease' });
-          gsap.to(stops, { opacity: 1, y: 0, duration: D.l, stagger: 0.22, ease: 'Out' });
-        },
+      const xs = stops.map((li) => parseFloat(li.style.getPropertyValue('--x')) / 100);
+      const vert = !tween;
+      const o = { p: 0 };
+      const draw = () => {
+        const p = o.p;
+        if (vert) gsap.set(fill, { scaleY: p }); else gsap.set(fill, { scaleX: p });
+        if (vert) gsap.set(boat, { y: p * track.offsetHeight, x: 0 }); else gsap.set(boat, { x: p * track.offsetWidth, y: 0 });
+        stops.forEach((li, k) => li.classList.toggle('is-on', p >= xs[k] - 0.01));
+      };
+      gsap.to(o, {
+        p: 1, ease: 'none', onUpdate: draw,
+        scrollTrigger: { trigger: '.route', containerAnimation: tween || undefined, start: tween ? 'left 90%' : 'top 80%', end: tween ? 'right 60%' : 'bottom 45%', scrub: 0.4 },
       });
+      draw();
     };
     const revealImg = (tween) => {
       const img = $('.hs-intro__img');
@@ -555,7 +557,9 @@
     });
   }
 
-  /* ---------- 9. PISCINE ---------- */
+  /* ---------- 9. PISCINE ----------
+     Le foto si alternano con un taglio obliquo che attraversa lo schermo, legato allo scroll.
+     La sezione è lunga abbastanza da mostrare tutte e quattro le foto prima che arrivi il capitolo dopo. */
   function initAmen() {
     const area = $('.amen-area');
     const imgs = $$('.amen__img');
@@ -564,27 +568,36 @@
     A.p($('.amen__b .h6'), 'initial');
     A.p($('.amen__b .lab'), 'initial');
     ScrollTrigger.create({ trigger: area, start: 'top 60%', once: true, onEnter: () => { A.p($('.amen__b .lab'), 'reveal', 0); A.p($('.amen__b .h6'), 'reveal', 0.15); } });
-    ScrollTrigger.create({
-      trigger: area, start: 'top top', end: 'bottom bottom',
-      onUpdate: (s) => {
-        const n = Math.min(imgs.length - 1, Math.floor((s.progress / 0.62) * imgs.length));
-        if (n === idx) return;
-        const dir = n > idx ? 1 : -1;
-        const from = imgs[idx];
-        const to = imgs[n];
-        to.classList.add('is-on');
-        gsap.set(to, { zIndex: 2 });
-        gsap.set(from, { zIndex: 1 });
-        gsap.fromTo(to, { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: D.l, ease: 'InOut', overwrite: true, onComplete: () => { from.classList.remove('is-on'); } });
-        gsap.fromTo(to.firstElementChild, { scale: 1.3, yPercent: 10 * dir }, { scale: 1, yPercent: 0, duration: D.l, ease: 'InOut', overwrite: true });
-        tabs[idx].classList.remove('is-on');
-        tabs[n].classList.add('is-on');
-        idx = n;
+
+    const cutAt = (a) => `polygon(${a}% 0%, 100% 0%, 100% 100%, ${a + 24}% 100%)`;
+    imgs.forEach((im, k) => { im.classList.add('is-on'); gsap.set(im, { zIndex: k + 1, clipPath: cutAt(k ? 100 : -24) }); });
+    const HOLD = 0.6;
+    const CUT = 1;
+    const END = 1.8;
+    const TOTAL = HOLD + (imgs.length - 1) * (CUT + HOLD) + END;
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: area, start: 'top top', end: 'bottom bottom', scrub: 0.6,
+        onUpdate: (s) => {
+          const T = s.progress * TOTAL;
+          const n = Math.max(0, Math.min(imgs.length - 1, Math.floor((T - HOLD - CUT / 2) / (CUT + HOLD)) + 1));
+          if (n === idx) return;
+          tabs[idx].classList.remove('is-on');
+          tabs[n].classList.add('is-on');
+          idx = n;
+        },
       },
     });
-    gsap.timeline({ scrollTrigger: { trigger: area, start: '55% top', end: 'bottom bottom', scrub: true } })
-      .fromTo('.amen__cms', { scale: 1 }, { scale: 2, ease: 'In' })
-      .fromTo('.amen', { opacity: 1 }, { opacity: 0, ease: 'In' }, '<');
+    let t = HOLD;
+    imgs.slice(1).forEach((im, k) => {
+      const o = { a: 100 };
+      tl.to(o, { a: -24, ease: 'InOut', duration: CUT, onUpdate: () => gsap.set(im, { clipPath: cutAt(o.a) }) }, t)
+        .fromTo(im.firstElementChild, { xPercent: 14, scale: 1.12 }, { xPercent: 0, scale: 1, ease: 'InOut', duration: CUT }, t)
+        .fromTo(imgs[k].firstElementChild, { xPercent: 0 }, { xPercent: -10, ease: 'InOut', duration: CUT }, t);
+      t += CUT + HOLD;
+    });
+    tl.fromTo('.amen__cms', { scale: 1 }, { scale: 1.25, ease: 'In', duration: END }, t)
+      .fromTo('.amen', { opacity: 1 }, { opacity: 0, ease: 'In', duration: END }, t);
   }
 
   /* ---------- 11. GIARDINI: un cerchio si apre nel colore e diventa il parco ---------- */

@@ -55,13 +55,13 @@
 | 0 | Preloader verde con logo, "Forio · d'Ischia", linea di progresso | cactus | lettere che ruotano, poi **cinque persiane** nei colori del giardino salgono in sequenza e si riaprono dall'alto sull'hero, che scala da 1,3 a 1 |
 | 1 | Hero "Villa Ravino / Ischia" sulla piscina | foto | pinned: le lettere del nome si **disperdono come foglie** (word scatter, catalogo 029), titolo e foto salgono, poi zoom ×2 |
 | 2 | "Tre ragioni per scegliere Ravino" | mare | il **pannello** sale stretto e con angoli tondi e si allarga a tutto schermo; **marquee su due righe opposte** legato allo scroll (catalogo 024) |
-| 3 | Tre ragioni: Parco botanico, Piscine termali, Il belvedere | salvia → mare → cipria | pinned: il fondo cambia colore a ogni ragione, foto in una finestra ad arco con cambio **a iris circolare**; alla fine la finestra si allarga a tutto schermo |
+| 3 | Tre ragioni: Parco botanico, Piscine termali, Il belvedere | salvia → mare → cipria | pinned: il fondo cambia colore a ogni ragione; foto in una grande **finestra ovale**, cambio a iris **legato allo scroll** (niente animazioni a tempo); **tre tastini** 01–03 portano a ogni ragione; alla fine l'ovale si allarga a tutto schermo |
 | 4 | Citazione di Luca D'Ambra | foto | le parole **si accendono una a una** con lo scroll (paragraph highlight, catalogo 006) |
-| 5 | Concept + "Il tuo rifugio segreto" + "Tra la villa e il parco, solo pochi passi" | calce → burro → sabbia | scorrimento orizzontale pinned, il colore cambia a ogni pannello; righe del titolo in direzioni opposte, percorso Napoli → Forio disegnato |
+| 5 | Concept + "Il tuo rifugio segreto" + "Tra la villa e il parco, solo pochi passi" | calce → burro → sabbia | scorrimento orizzontale pinned, il colore cambia a ogni pannello; righe del titolo in direzioni opposte; **rotta dritta** Napoli → Forio che si riempie con lo scroll, il simbolo viaggia e le tappe si accendono (su mobile è verticale) |
 | 6 | La scia del traghetto verso Ischia | foto | foschia nel colore del capitolo che si dissolve, zoom 1,18 → 1 |
 | 7 | Unità abitative (slider) | mare | frecce/swipe/tastiera, cambio con una **tenda di colore** diversa per ogni alloggio |
 | 8 | Monolocali, appartamenti e camere | mare | testo a righe |
-| 9 | Piscine (schede) | foto | pinned: schede che si accendono, foto che salgono; alla fine zoom ×2 e dissolvenza |
+| 9 | Piscine (schede) | foto | pinned e più lungo (520vh): le quattro foto si alternano con un **taglio obliquo** legato allo scroll, le schede si accendono; solo dopo l'ultima foto zoom e dissolvenza verso il capitolo successivo |
 | 10 | "Lo spazio per vivere" | calce | pannello che si apre, collage con parallax opposti, riquadro ad arco azzurro |
 | 11 | Giardini Ravino | salvia | un **cerchio** si apre nel colore e diventa il parco a tutto schermo, la foto ruota e scala |
 | 12 | Saletta Moby Dick, Cactus Lounge Café, Eventi, Anima green | glicine | tooltip verde cactus che seguono il cursore |

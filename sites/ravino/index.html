@@ -127,7 +127,11 @@
           <figure class="reasons__img"><img src="media/r2.jpg" alt="La villa che si specchia nella piscina"></figure>
           <figure class="reasons__img"><img src="media/r3.jpg" alt="Palme e mare visti dal belvedere di Villa Ravino"></figure>
         </div>
-        <div class="pag" aria-hidden="true"><span class="lab" data-pag-cur>01</span><span class="pag__track"><i data-pag-fill></i></span><span class="lab">03</span></div>
+        <nav class="rsn" aria-label="Le tre ragioni">
+          <button type="button" class="rsn__b is-on" data-rsn="0"><span class="lab">01</span><span class="rsn__t">Parco</span></button>
+          <button type="button" class="rsn__b" data-rsn="1"><span class="lab">02</span><span class="rsn__t">Piscine</span></button>
+          <button type="button" class="rsn__b" data-rsn="2"><span class="lab">03</span><span class="rsn__t">Belvedere</span></button>
+        </nav>
         <div class="reasons__texts">
           <div class="reasons__tx is-on">
             <p class="p1">Accesso libero all'annesso parco botanico Giardini Ravino, che contiene la collezione di piante succulente più vasta e varia d'Europa, dove esemplari rari ed esotici si sposano con una lussureggiante flora mediterranea.</p>
@@ -184,17 +188,15 @@
               <span class="script hs-path__s" data-r="ctn">solo</span>
               <span class="h3 hs-pl" data-r="h">pochi passi</span>
             </h2>
-            <div class="route">
-              <svg class="route__svg" viewBox="0 0 1200 160" preserveAspectRatio="none" aria-hidden="true">
-                <path class="route__line" d="M10,120 C90,118 110,70 170,82 C240,96 230,130 300,118 C380,104 360,60 440,64 C520,68 520,126 600,122 C690,118 690,70 770,74 C850,78 860,128 940,122 C1020,116 1030,72 1110,80 C1150,84 1170,96 1190,100"/>
-              </svg>
+            <!-- rotta dritta: la linea si riempie con lo scroll e il simbolo viaggia da Napoli a Forio -->
+            <div class="route" aria-hidden="true">
+              <div class="route__track"><i class="route__fill"></i><span class="route__boat"><span class="sym"></span></span></div>
               <ul class="route__stops">
-                <li style="--x:2%;--y:72%"><span class="lab">Napoli</span><span class="lab lab--mute">Molo Beverello<br>Porta di Massa</span></li>
-                <li style="--x:24%;--y:48%"><span class="lab">Pozzuoli</span><span class="lab lab--mute">Traghetti</span></li>
-                <li style="--x:49%;--y:72%" class="is-sym"><span class="sym"></span></li>
-                <li style="--x:63%;--y:42%"><span class="lab">Ischia Porto</span><span class="lab lab--mute">Approdo</span></li>
-                <li style="--x:78%;--y:74%"><span class="lab">Casamicciola</span><span class="lab lab--mute">a 5 km in meno</span></li>
-                <li style="--x:94%;--y:46%"><span class="lab">Forio</span><span class="lab lab--mute">Villa Ravino</span></li>
+                <li style="--x:0%"><span class="lab">Napoli</span><span class="lab lab--mute">Molo Beverello<br>Porta di Massa</span></li>
+                <li style="--x:25%" class="is-down"><span class="lab">Pozzuoli</span><span class="lab lab--mute">Traghetti</span></li>
+                <li style="--x:54%"><span class="lab">Ischia Porto</span><span class="lab lab--mute">Approdo</span></li>
+                <li style="--x:77%" class="is-down"><span class="lab">Casamicciola</span><span class="lab lab--mute">a 5 km in meno</span></li>
+                <li style="--x:100%"><span class="lab">Forio</span><span class="lab lab--mute">Villa Ravino</span></li>
               </ul>
             </div>
           </div>
