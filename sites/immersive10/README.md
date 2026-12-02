@@ -25,7 +25,7 @@ ma uno spazio circolare in cui si sta dentro.
 
 | # | sezione (`id`) | cosa succede | tecnica |
 |---|---|---|---|
-| 0 | loader | ogni barra dello spettro si riempie quando arriva la texture di quel brand (progress reale) | `TextureLoader`, GSAP |
+| 0 | loader v2 | ogni barra dello spettro sale coi byte veri della texture di quel brand, contatore %, porta "Entra con musica / in silenzio", sipario a dieci strisce in uscita (vedi *Esperienza v2*) | `fetchBlob` → URL blob → `TextureLoader`, GSAP |
 | 1 | `apertura` | la corona dei 10 schermi arriva da fuori e si monta (tendina dal basso con filo di luce nell'accento), "Immersive" split per lettere, "10" nello spettro; tilt col puntatore; titolo e testi in parallasse su piani diversi | Three.js `ShaderMaterial` su schermi curvi, timeline GSAP |
 | 2 | `manifesto` (pinned) | parole che si accendono con lo scroll; dietro, la camera fa la gru dentro il cerchio | split per parole + scrub, `CatmullRomCurve3` per posizione e mira |
 | 3 | `mondi` (pinned, 10 × ~85 vh) | la corona ruota mondo per mondo (pausa su ogni mondo, poi rotazione); cambio di palette pieno, cornice e luci nell'accento, separazione RGB proporzionale alla velocità di rotazione; il preview del brand parte sullo schermo attivo; nome in kinetic type, CTA "Entra in …" e rail cliccabile | ScrollTrigger pin, `VideoTexture`, variabili CSS tweenate |
@@ -70,7 +70,7 @@ Copiati dai siti, nessuna nuova generazione:
 - Nessun `backdrop-filter`; `mix-blend-mode` solo sul pallino del cursore; animazioni scrubbate solo su
   `transform`/`opacity`; fondo della nav pieno sulle sezioni chiare/scure.
 - Shader: campiona l'immagine solo se il video non la copre, la separazione RGB solo mentre la corona ruota;
-  anisotropia 1; densità di pixel max 1,25 e **risoluzione adattiva** (scende fino a 0,75 se la media dei frame supera
+  anisotropia massima della GPU (v2); densità di pixel max 1,25 e **risoluzione adattiva** (scende fino a 0,75 se la media dei frame supera
   ~24 ms, risale quando c'è margine).
 
 ## Test eseguiti (30/11/2026, in locale)
@@ -101,3 +101,50 @@ Copiati dai siti, nessuna nuova generazione:
 ## Fuori collezione
 
 - 01/12/2026: aggiunto GRAVITY Zero-G Showroom (`sites/gravity3d/`, https://gravity-zero-g-showroom.netlify.app) come scheda in evidenza "Fuori collezione" in fondo all'indice e come voce "+1" nella lista finale. Immagini `media/gravity3d-frame.webp` e `media/gravity3d-thumb.webp` ricavate da `og.jpg` e `thumb.jpg` del sito. Vetrina ripubblicata.
+
+## Esperienza v2 (loading, musica, HD) — 02/12/2026
+
+- **Loader**: le dieci barre dello spettro (una per mondo) salgono con i byte reali delle texture, scaricate con
+  `fetchBlob` (fetch + stream) e passate a `TextureLoader` come URL blob; la barra si completa quando la texture è
+  decodificata. Contatore in percentuale che non supera mai i byte arrivati, "NN/10 mondi", nome del mondo in arrivo con
+  MB scaricati. Tetto di sicurezza 12 s (poi si entra comunque, le texture continuano ad arrivare). Rete di sicurezza CSS
+  a 14 s se il JS non partisse. Nella versione statica le barre seguono le dieci copertine dell'apertura.
+- **Porta d'ingresso**: a carico finito le barre diventano un equalizzatore e compaiono "Entra con musica" / "Entra in
+  silenzio" (`enterGate`); chi usa la rotella entra in silenzio. Durante il caricamento la pagina non scorre
+  (`html.is-loading`, Lenis fermo).
+- **Uscita coreografata** (timeline GSAP in pausa passata a `exitLoader`): porta e contatore escono, le barre si
+  allungano e svaniscono, dieci strisce nei colori dei brand salgono a sipario dal centro e si ritirano verso l'alto dai
+  bordi; l'intro della hero (nav, corona che si monta, "Immersive" a lettere, "10", testi) parte solo qui. Con
+  riduzione del movimento: dissolvenza di 0,3 s.
+- **Musica**: `media/music.mp3` con `soundtrack(…, { volume: 0.45 })`, mai senza gesto; pulsante "Musica" nella nav
+  (`.nav__actions`, solo icona sotto i 760 px, barre nei colori dello spettro); abbassata (`duck`) col dialog aperto.
+- **Media HD** (rigenerati da `raw/`, PIL/ffmpeg, nessuna rete):
+  - `<slug>-frame.webp` 2560×1448 q90 da `raw/keyframes/<slug>-end.png`; `<slug>-thumb.webp` 1216×1520 q90, ritaglio
+    centrale 4:5 dello stesso keyframe (come prima). Texture con anisotropia massima e mipmap; `NoColorSpace` resta
+    voluto (lo shader restituisce i valori sRGB grezzi).
+  - `<slug>.mp4` 1920×1080, 25 fps, 12,24 s, crf 20, GOP 50, faststart, da `raw/videos/<slug>.mp4` (7-14 MB l'uno,
+    caricati solo sul mondo attivo o al passaggio sulla card). L'aspetto del video sullo schermo 3D ora si legge da
+    `videoWidth/videoHeight`.
+  - `method-scrub.mp4` 1080×1440 (ritaglio centrale 3:4 come prima), 24 fps, 294 fotogrammi, 12,25 s, all-intra crf 20
+    (18,5 MB) + poster; 2,5 s dopo l'ingresso viene scaricato per intero e sostituito con un URL blob senza salti
+    (`data-hd="1"`), così lo scrub non aspetta la rete.
+  - `method-key-start/end.webp` 1600×905 q92 dai keyframe di VERTEX (mostrati a ~210 px, 1600 px bastano anche su
+    schermi 3×); `gravity3d-frame/thumb.webp` 2400×1260 / 1440×1800 dal render 3D di `sites/gravity3d`.
+  - `media/` passa da 18 MB a circa 130 MB; pagina iniziale ~4,5 MB desktop / ~2,9 MB mobile (texture) più la musica in
+    streaming.
+- **Animazioni in più**: etichette mono decodificate a caratteri all'entrata (scramble, nessun hover), lista finale a
+  cascata, scheda "Fuori collezione" aperta a tendina, nav in ingresso nell'intro.
+- **Contrasto delle righe dei mondi**: tolta l'opacità .8 su `.world__meta`; per AUREA, FORMA e VOLT X il numero usa un
+  accento di testo (`data-at` / `--w-at` / `--at`: `#755F2F`, `#A15337`, `#A054FD`) che supera 4,5:1 sul fondo del
+  brand, gli altri sette restano nell'accento originale (già ≥ 5,7:1).
+
+### Verifiche v2
+
+- `test-sites.mjs --only=immersive10` → PASS.
+- Playwright desktop 1440×900 e mobile 390×844 con rete rallentata: loader al ~40 %, porta, uscita, hero, mondi,
+  indice, metodo, finale; dopo "Entra con musica" l'audio è in riproduzione e il pulsante `is-on`, il toggle la mette in
+  pausa; `monitor__video` con `data-hd="1"` e URL blob; zero errori. Riduzione del movimento (desktop e mobile) e senza
+  WebGL: porta, uscita, nessun errore.
+- Da verificare su dispositivi veri: ascolto della musica, fluidità con le texture a 2560 px (memoria GPU ~200 MB su
+  desktop), peso dei video HD dei mondi su rete mobile.
+

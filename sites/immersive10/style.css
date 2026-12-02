@@ -391,7 +391,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .finale__spectrum { gap: 3px; }
 }
 
-@media (max-width: 359px) { .nav__name { display: none; } }
+@media (max-width: 420px) { .nav__name { display: none; } }
 .hero__ui { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .hero__ui a, .hero__ui button { pointer-events: auto; }
 .is-gl .w { padding-top: .1em; margin-top: -.1em; }
