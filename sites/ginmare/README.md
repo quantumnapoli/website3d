@@ -40,6 +40,16 @@ Settima richiesta (02/12/2026), testuale:
 Subito dopo il committente ha inviato il packshot ufficiale di Gin Mare Capri su fondo bianco (1600×1600),
 scontornato in `media/official/capri-bottle.webp`.
 
+Ottava richiesta (02/12/2026), testuale, con uno screenshot da telefono della sezione Botaniche:
+
+> Dobbiamo modificare 3 cose:
+>
+> 1. I singoli elementi da mobile devono essere visti meglio
+> 2. Quando si scrolla, ci dovrebbe essere un blocco per evitare di superare l'area del completamento del disegno a puntini
+> 3. Quando si aprono i 2 gin, l'animazione deve essere più fluida perché c'è uno scatto quando si richiude la finestra
+>
+> In realtà, quando si richiude la finestra, la bottiglia di gin deve scomparire. Oggi c'è una specie di glitch.
+
 ## Dati del progetto
 
 - **Brand**: Gin Mare
@@ -170,6 +180,16 @@ scontornato in `media/official/capri-bottle.webp`.
 - Settima richiesta: cocktail riportati alla ruota (come prima della sesta richiesta); le card dei gin sostituite dallo
   schermo diviso con le sole bottiglie. Tolta `capri-prodotto.webp`, non più usata. Lo sbordamento su mobile non si
   ripresenta: la sezione taglia tutto ciò che esce (larghezza pagina 390 px su 390 px verificata).
+- Ottava richiesta:
+  - Botaniche su mobile: disegno a puntini più basso e più piccolo (non tocca più intestazione e contatore), foto
+    scontornata a destra sopra il nome, nome e nota in basso; il nome dell'ultima botanica sparisce prima di "e poi…".
+  - Sosta a disegno completo: attraversando la fine di ogni disegno (punti 0,21 · 0,45 · 0,69 · 0,905 del pin) lo scroll
+    viene trattenuto per 0,75 s, anche l'inerzia del dito su mobile; poi riparte. Menu, link e chip non vengono fermati.
+    Verificato con la rotella: soste a 0,21, 0,45, 0,69.
+  - Chiusura delle schede: tolto `overflow: hidden` dalla pagina (la barra di scorrimento che spariva e ricompariva
+    ridimensionava la pagina e spostava i pin) e il velo scuro dietro la scheda (spariva di colpo). Dallo schermo
+    diviso la scheda ora svanisce insieme alla bottiglia, mentre sotto le due metà si ricompongono e le bottiglie
+    risalgono dal pavimento.
 - Revisione del 02/12/2026: logo, colori, testi e foto ufficiali; nuove sezioni Bottiglia e I gin; eliminate le
   quattro immagini generate delle botaniche (sostituite dai ritagli ufficiali). Nessun nuovo asset Higgsfield.
 - Test: `scripts/test-sites.mjs --only=ginmare` PASS; sonda Playwright desktop 1440×900 e mobile 390×844 con server

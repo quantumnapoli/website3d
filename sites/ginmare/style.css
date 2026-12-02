@@ -364,7 +364,8 @@ em { font-style: italic; }
 .pw { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--lime);
   background: radial-gradient(80% 90% at 25% 50%, #174d78, var(--brand-deep) 45%, var(--abyss) 100%); overflow-y: auto; overscroll-behavior: contain; }
 .pw--capri { background: radial-gradient(80% 90% at 25% 50%, #125262, #0e4150 45%, var(--abyss) 100%); }
-.pw::backdrop { background: rgba(6, 18, 28, .6); }
+/* niente velo: la scheda è già opaca a tutto schermo e un velo sparirebbe di colpo alla chiusura */
+.pw::backdrop { background: transparent; }
 .pw__inner { display: grid; grid-template-columns: 1fr 1fr; min-height: 100%; }
 .pw__visual { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
 .pw__glow { position: absolute; inset: 0; background: radial-gradient(40% 46% at 50% 56%, rgba(156, 200, 240, .35), transparent 70%); }
@@ -409,13 +410,18 @@ em { font-style: italic; }
 .pw__chip { min-height: 44px; padding: 0 18px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(244, 241, 234, .45); color: var(--lime); font: 500 15px/1 var(--sans); cursor: pointer; transition: background .3s, color .3s; }
 .pw__chip:hover { background: var(--lime); color: var(--ink); }
 .pw__ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-html.pw-open { overflow: hidden; }
+/* nessun overflow:hidden sulla pagina: togliere la barra di scorrimento ridimensiona tutto e sposta i pin.
+   Lo scroll sotto la scheda lo blocca Lenis */
+html.pw-open { overscroll-behavior: none; }
 
 /* ---------- MOBILE: sezioni con le foto ufficiali ---------- */
 @media (max-width: 760px) {
   .nav__logo { width: 96px; }
   .hero__logo { width: 84vw; }
-  .bot__cards { width: 120px; top: 80px; }
+  /* botaniche su mobile: disegno a puntini al centro, foto a destra sopra il nome, testi in basso */
+  .bot__list { top: auto; bottom: 8vh; left: 16px; right: 16px; width: auto; transform: none; }
+  .bot__name { font-size: clamp(44px, 12.5vw, 60px); }
+  .bot__cards { width: 112px; top: auto; right: 16px; bottom: calc(8vh + 176px); }
   .bot__also { left: 16px; right: 16px; bottom: 5vh; flex-direction: column; align-items: flex-start; gap: 10px; }
   .bot__also p { font-size: 18px; }
   .bot__mini li { width: 40px; height: 40px; }

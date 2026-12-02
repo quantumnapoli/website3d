@@ -111,7 +111,42 @@ const MORPH = [0.03, 0.27, 0.51, 0.75]; // inizio di ogni morph nel pin
 const botStage = (p) => MORPH.reduce((s, m) => s + smooth(m, m + 0.12, p), 0);
 const stBot = ScrollTrigger.create({ trigger: '.bot', pin: '.bot__pin', start: 'top top', end: '+=500%', scrub: true });
 gsap.to('.bot__rail i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.bot', start: 'top top', end: () => stBot.end, scrub: true } });
-gsap.fromTo('.bot__also', { opacity: 0, y: 20 }, { opacity: 1, y: 0, scrollTrigger: { trigger: '.bot', start: () => stBot.start + (stBot.end - stBot.start) * 0.9, end: () => stBot.end, scrub: true } });
+gsap.fromTo('.bot__also', { opacity: 0, y: 20 }, { opacity: 1, y: 0, scrollTrigger: { trigger: '.bot', start: () => stBot.start + (stBot.end - stBot.start) * 0.94, end: () => stBot.end, scrub: true } });
+// su mobile, prima che arrivi "e poi…", il nome dell'ultima botanica lascia il posto
+if (isMobile) gsap.to('.bot__list', { opacity: 0, scrollTrigger: { trigger: '.bot', start: () => stBot.start + (stBot.end - stBot.start) * 0.925, end: () => stBot.end, scrub: true } });
+// sosta a disegno completo: ogni morph finisce a m + 0.12; ci si ferma poco dopo, a metà della pausa
+// tra un disegno e il successivo. Attraversando uno di questi punti lo scroll viene trattenuto per un attimo
+// (anche l'inerzia del dito su mobile), poi si riparte. Salti voluti (menu, link, barra) non vengono fermati
+const BOT_STOPS = [0.21, 0.45, 0.69, 0.905];
+let botPrev = -1, botHolding = false, botJumpUntil = 0;
+document.addEventListener('click', (e) => { if (e.target.closest('a[href^="#"], .pw__chip')) botJumpUntil = performance.now() + 3000; }, true);
+const coarse = window.matchMedia('(pointer: coarse)').matches;
+function botHold(y) {
+  botHolding = true;
+  const de = document.documentElement;
+  // su touch l'inerzia non passa da Lenis: la si spegne togliendo per un istante lo scroll alla pagina
+  if (coarse) { de.style.overflow = 'hidden'; document.body.style.overflow = 'hidden'; }
+  if (lenis) { lenis.scrollTo(y, { immediate: true, force: true }); lenis.stop(); } else window.scrollTo(0, y);
+  setTimeout(() => {
+    if (coarse) { de.style.overflow = ''; document.body.style.overflow = ''; }
+    if (lenis && !pwOpen) lenis.start();
+    botHolding = false;
+    botPrev = stBot.progress;
+  }, 750);
+}
+ScrollTrigger.create({
+  trigger: '.bot', start: 'top top', end: () => stBot.end,
+  onUpdate: (self) => {
+    const p = self.progress;
+    if (botHolding) return;
+    const prev = botPrev;
+    botPrev = p;
+    if (prev < 0 || performance.now() < botJumpUntil || Math.abs(p - prev) > 0.2) return;
+    const hit = p > prev ? BOT_STOPS.find((sv) => prev < sv && p > sv) : BOT_STOPS.find((sv) => prev > sv && p < sv);
+    if (hit !== undefined) botHold(self.start + (self.end - self.start) * hit);
+  },
+  onLeave: () => { botPrev = -1; }, onLeaveBack: () => { botPrev = -1; },
+});
 let botActive = -1;
 function setBotActive(i) {
   if (i === botActive) return;
@@ -317,13 +352,17 @@ function splitOpen(half) {
 }
 function splitClose(half) {
   const d = reducedMotion ? 0.01 : 1;
-  gsap.timeline({ onComplete: () => { splitBusy = false; } })
+  const objs = halfParts.map((p) => p.obj);
+  gsap.killTweensOf(objs);
+  // sotto la scheda che svanisce: le bottiglie sono già nascoste e tornano al loro posto
+  gsap.set(objs, { opacity: 0 });
+  gsap.timeline({ onComplete: () => { splitBusy = false; if (!pwOpen) half.focus({ preventScroll: true }); } })
     .to(rangePin, { '--split': 50, '--shift': 0, duration: 0.9 * d, ease: 'expo.inOut' }, 0)
-    .to(halfParts.map((p) => p.obj), { x: 0, scale: 1, opacity: 1, duration: 0.9 * d, ease: 'expo.inOut' }, 0)
-    .to(halfParts.map((p) => p.bob), { scale: 1, opacity: 1, duration: 0.6 * d }, 0)
-    .to(halfParts.flatMap((p) => [...p.text]), { opacity: 1, duration: 0.5 * d }, 0.45 * d)
-    .to('.range__badge', { scale: 1, duration: 0.5 * d, ease: 'back.out(2)' }, 0.5 * d);
-  half.focus({ preventScroll: true });
+    .set(objs, { x: 0, scale: 1 }, 0)
+    .set(halfParts.map((p) => p.bob), { scale: 1, opacity: 1 }, 0)
+    .fromTo(objs, { y: 70, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9 * d, ease: 'power3.out', stagger: 0.12 * d }, 0.35 * d)
+    .to(halfParts.flatMap((p) => [...p.text]), { opacity: 1, duration: 0.6 * d }, 0.5 * d)
+    .to('.range__badge', { scale: 1, duration: 0.5 * d, ease: 'back.out(2)' }, 0.6 * d);
 }
 
 /* --------------------------------------------------------- 5c · COCKTAIL */
@@ -421,11 +460,15 @@ function closeWin(after) {
   const dlg = pwOpen;
   if (!dlg) return;
   const d = reducedMotion ? 0 : 1;
+  const fromSplit = !!pwOnClosed;
+  // dalla metà dello schermo diviso: la scheda svanisce e la bottiglia con lei, mentre sotto le due metà
+  // si ricompongono (nessun rimpicciolimento verso una bottiglia che nel frattempo si sposta)
+  if (fromSplit) { pwOnClosed(); pwOnClosed = null; }
   gsap.to(dlg, {
-    clipPath: pwRect(pwFrom), duration: 0.75 * d, ease: 'expo.inOut',
+    ...(fromSplit ? { opacity: 0, scale: 0.97, duration: 0.7 * d, ease: 'power2.inOut' } : { clipPath: pwRect(pwFrom), duration: 0.75 * d, ease: 'expo.inOut' }),
     onComplete: () => {
       dlg.close();
-      gsap.set(dlg, { clearProps: 'clipPath' });
+      gsap.set(dlg, { clearProps: 'clipPath,opacity,transform' });
       document.documentElement.classList.remove('pw-open');
       if (lenis) lenis.start();
       history.replaceState(null, '', location.pathname + location.search);
@@ -760,7 +803,7 @@ function buildScene() {
     } else if (pB > 0) {
       stg = botStage(pB);
       gx = isMobile ? 0 : 2.15 * smooth(0, 0.12, pB);
-      gy = isMobile ? 1.55 : 0;
+      gy = isMobile ? 1.0 : 0;
       op = 1 - smooth(0.0, 0.3, stCoast.progress);
     } else {
       stg = 0;
@@ -799,7 +842,7 @@ function buildScene() {
     rig.rotation.y = Math.sin(t * 0.25) * 0.35 + (s.stage > 4.5 && s.stage < 5.5 ? 0 : s.stage * 0.08) + ptr.sx * 0.25;
     rig.rotation.x = ptr.sy * 0.12;
     // su mobile le figure restano nella metà alta, sopra i testi; il mare torna a piena larghezza
-    const scT = isMobile ? (s.stage < 0.5 || s.stage > 6.5 ? 1 : 0.64) : 1;
+    const scT = isMobile ? (s.stage < 0.5 || s.stage > 6.5 ? 1 : 0.58) : 1;
     s.sc += (scT - s.sc) * k;
     rig.scale.setScalar(s.sc);
 
