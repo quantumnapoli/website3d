@@ -23,12 +23,21 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader" role="status" aria-live="polite">
-    <div class="loader__inner">
-      <img src="media/brand/logo-lettering.webp" alt="" width="758" height="171" class="loader__logo">
-      <div class="loader__bar"><i></i></div>
-      <span class="loader__label">Accensione arco</span>
+  <!-- INTRO — l'arco TIG salda una linea attraverso lo schermo, poi lo schermo si apre lungo il cordone -->
+  <div class="intro" role="status" aria-live="polite">
+    <span class="sr-only">Caricamento del sito</span>
+    <div class="intro__half intro__half--top" aria-hidden="true"></div>
+    <div class="intro__half intro__half--bot" aria-hidden="true"></div>
+    <div class="intro__stage" aria-hidden="true">
+      <div class="intro__logo"><img src="media/brand/logo-lettering.webp" alt="" width="758" height="171"></div>
+      <div class="intro__track"><i class="intro__bead"></i><i class="intro__arc"></i></div>
+      <canvas class="intro__sparks"></canvas>
+      <div class="intro__meta">
+        <span class="intro__label">Accensione arco</span>
+        <span class="intro__pct"><b>000</b><small>%</small></span>
+      </div>
     </div>
+    <div class="intro__flash" aria-hidden="true"></div>
   </div>
 
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -61,16 +70,20 @@
           <div class="hero__shade" aria-hidden="true"></div>
         </div>
         <div class="hero__copy">
-          <p class="kicker hero__kicker"><span class="dot" aria-hidden="true"></span>Pontecagnano Faiano · Salerno</p>
           <h1 class="hero__title">
             <span class="sr-only">D.F. LineProject — </span>
-            <span class="hero__line"><span>Motorbike</span></span>
-            <span class="hero__line hero__line--outline"><span>and car</span></span>
-            <span class="hero__line"><span>design</span></span>
+            <span class="hero__line"><span><span class="hero__w">Motorbike</span></span></span>
+            <span class="hero__line hero__line--outline"><span><span class="hero__w">and car</span></span></span>
+            <span class="hero__line"><span><span class="hero__w">design</span></span></span>
           </h1>
-          <p class="hero__lead">Personalizzazione estetica auto e moto. Ogni progetto è un connubio di estetica e prestazioni.</p>
+          <!-- linea di base: un solo allineamento per descrizione, luogo e invito allo scroll -->
+          <div class="hero__foot">
+            <i class="hero__rule" aria-hidden="true"></i>
+            <p class="hero__lead">Personalizzazione estetica auto e moto. Ogni progetto è un connubio di estetica e prestazioni.</p>
+            <p class="kicker hero__kicker"><span class="dot" aria-hidden="true"></span>Pontecagnano Faiano · Salerno</p>
+            <div class="hero__scroll" aria-hidden="true"><span>Scorri</span><i></i></div>
+          </div>
         </div>
-        <div class="hero__scroll" aria-hidden="true"><span>Scorri</span><i></i></div>
         <div class="hero__seam" aria-hidden="true"></div>
       </div>
     </section>

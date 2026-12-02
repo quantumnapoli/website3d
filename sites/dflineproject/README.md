@@ -89,6 +89,7 @@
 
 | # | Scena | Scroll | 3D / video | Tipografia | Transizione |
 |---|---|---|---|---|---|
+| 0 | Intro (loader) | scroll bloccato | arco TIG che salda una linea (avanzamento = caricamento reale), cordone a colori di ricottura, scintille su canvas | logo "saldato" dall'arco, percentuale in outline | lampo d'arco, lo schermo si apre in due lungo il cordone |
 | 1 | Hero "Motorbike and car design" | pin 200% | video `hero` in scrub + scintille 3D | logo + titolo a maschera | il video si stringe in una linea orizzontale |
 | 2 | La Linea (manifesto) | pin 400% | tubo 3D che si disegna, poi si piega, poi chiocciola (morph), colori di ricottura | frasi della filosofia parola per parola | la linea attraversa lo schermo e apre la sezione successiva |
 | 3 | Formazione | scroll | 4 "attestati" con parallax a 3 piani | numeri e titoli kinetic | wipe navy |

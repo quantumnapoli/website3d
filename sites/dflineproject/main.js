@@ -344,14 +344,128 @@ function buildScene() {
 /* =========================================================================
    TIMELINE DI SCROLL
    ========================================================================= */
+/* =========================================================================
+   INTRO — l'arco TIG salda una linea attraverso lo schermo (avanzamento = caricamento reale),
+   lampo d'arco, lo schermo si apre lungo il cordone e la hero entra
+   ========================================================================= */
+function imgReady(src) {
+  return new Promise((r) => { const i = new Image(); i.onload = i.onerror = () => r(); i.src = src; });
+}
+
+function intro() {
+  const root = $('.intro');
+  const html = document.documentElement;
+  if (!root) return { ready: () => heroIntro() };
+  html.classList.add('is-intro');
+  if (lenis) lenis.stop();
+  window.scrollTo(0, 0);
+
+  const logo = $('.intro__logo', root), bead = $('.intro__bead', root), arc = $('.intro__arc', root);
+  const pctEl = $('.intro__pct b', root), label = $('.intro__label', root);
+  const cv = $('.intro__sparks', root), ctx = cv.getContext('2d');
+  const labels = [[0, 'Accensione arco'], [0.34, 'Saldatura'], [0.7, 'Ricottura'], [0.97, 'Pronto']];
+  const MIN = reducedMotion ? 0.6 : 2.1; // durata minima: l'arco deve avere il tempo di attraversare lo schermo
+  const t0 = performance.now();
+  let loaded = false, shown = 0, finished = false, W = 0, H = 0, dpr = 1;
+  const sparks = [];
+
+  const size = () => {
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+  };
+  size();
+  window.addEventListener('resize', size);
+
+  // il cordone corre dall'8% al 92% della larghezza
+  const x0 = () => W * 0.08, x1 = () => W * 0.92;
+
+  const frame = (now) => {
+    if (finished) return;
+    const time = (now - t0) / 1000;
+    // l'avanzamento segue il caricamento vero, ma non supera il tempo minimo e rallenta prima della fine finché manca qualcosa
+    const target = Math.min(clamp01(time / MIN), loaded ? 1 : 0.86 + 0.1 * (1 - Math.exp(-time / 3)));
+    shown += (target - shown) * (reducedMotion ? 1 : 0.085);
+    if (target >= 1 && shown > 0.995) shown = 1;
+    const x = lerp(x0(), x1(), shown);
+
+    bead.style.left = `${x0()}px`;
+    bead.style.width = `${Math.max(0, x - x0())}px`;
+    arc.style.transform = `translateX(${x}px) scale(${(0.75 + Math.random() * 0.5).toFixed(2)})`;
+    arc.style.opacity = (0.75 + Math.random() * 0.25).toFixed(2);
+    const r = logo.getBoundingClientRect();
+    logo.style.clipPath = `inset(0 ${Math.max(0, Math.min(r.width, r.right - x)).toFixed(1)}px 0 0)`;
+    pctEl.textContent = String(Math.round(shown * 100)).padStart(3, '0');
+    for (const [k, txt] of labels) if (shown >= k) label.textContent = txt;
+
+    // scintille: brevi strisce che partono dall'arco, con gravità
+    if (!reducedMotion) {
+      const n = isMobile ? 2 : 4;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
+        const v = 3 + Math.random() * 7;
+        sparks.push({ x, y: H / 2, vx: Math.cos(a) * v - 1.2, vy: Math.sin(a) * v, life: 1, decay: 0.018 + Math.random() * 0.03 });
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineCap = 'round';
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx; s.y += s.vy; s.vy += 0.32; s.vx *= 0.985; s.life -= s.decay;
+        if (s.life <= 0 || s.y > H) { sparks.splice(i, 1); continue; }
+        const hot = s.life > 0.6;
+        ctx.strokeStyle = hot ? `rgba(255,255,255,${s.life})` : `rgba(255,${Math.round(140 + 100 * s.life)},${Math.round(60 * s.life)},${s.life})`;
+        ctx.lineWidth = 1.4 * s.life + 0.4;
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 1.8, s.y - s.vy * 1.8); ctx.stroke();
+      }
+    }
+
+    if (shown >= 1) return open();
+    requestAnimationFrame(frame);
+  };
+
+  const open = () => {
+    finished = true;
+    window.removeEventListener('resize', size);
+    const done = () => {
+      root.remove();
+      html.classList.remove('is-intro');
+      if (lenis) lenis.start();
+      ScrollTrigger.refresh();
+    };
+    if (reducedMotion) {
+      gsap.to(root, { autoAlpha: 0, duration: 0.4, onComplete: done });
+      return;
+    }
+    // il cordone si allunga a tutto schermo, lampo d'arco, poi le due metà si separano lungo la linea
+    const tl = gsap.timeline({ onComplete: done });
+    tl.to(arc, { scale: 3.2, opacity: 1, duration: 0.18, ease: 'power2.out' }, 0)
+      .to($('.intro__flash', root), { opacity: 0.5, duration: 0.08, ease: 'none' }, 0.1)
+      .to($('.intro__flash', root), { opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.18)
+      .to(arc, { opacity: 0, duration: 0.3 }, 0.2)
+      .to(bead, { left: 0, width: W, duration: 0.45, ease: 'expo.out' }, 0.12)
+      .to([logo, $('.intro__meta', root)], { opacity: 0, y: -10, duration: 0.35, ease: 'power2.in' }, 0.12)
+      .to(cv, { opacity: 0, duration: 0.6 }, 0.2)
+      .to($('.intro__half--top', root), { yPercent: -101, duration: 1.25, ease: 'expo.inOut' }, 0.42)
+      .to($('.intro__half--bot', root), { yPercent: 101, duration: 1.25, ease: 'expo.inOut' }, 0.42)
+      .to(bead, { scaleY: 0, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.8)
+      .add(() => heroIntro(), 0.4);
+  };
+
+  requestAnimationFrame(frame);
+  return { ready: () => { loaded = true; } };
+}
+
 function heroIntro() {
-  const lines = $$('.hero__line > span');
-  const tl = gsap.timeline({ delay: 0.15 });
-  tl.from(lines, { yPercent: 110, duration: 1.3, ease: 'expo.out', stagger: 0.09 })
-    .from('.hero__kicker', { y: 20, opacity: 0, duration: 0.8, ease: 'power3.out' }, 0.3)
-    .from('.hero__lead', { y: 24, opacity: 0, duration: 0.9, ease: 'power3.out' }, 0.45)
-    .from('.nav', { yPercent: -100, opacity: 0, duration: 1, ease: 'power3.out' }, 0.2)
-    .from('.hero__frame', { scale: 1.12, duration: 2.2, ease: 'expo.out' }, 0);
+  if (reducedMotion) return;
+  // si anima .hero__w (dentro .hero__line > span, che resta allo scroll): niente conflitti fra intro e scrub
+  gsap.timeline()
+    .fromTo('.hero__frame', { scale: 1.28 }, { scale: 1, duration: 2.6, ease: 'expo.out' }, 0)
+    .fromTo('.hero__w', { yPercent: 112, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.5, ease: 'expo.out', stagger: 0.11 }, 0.35)
+    .fromTo('.hero__rule', { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: 'expo.inOut' }, 0.6)
+    .fromTo('.hero__foot > :not(.hero__rule)', { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: 'power3.out', stagger: 0.1, clearProps: 'transform,visibility' }, 0.95)
+    .fromTo('.nav', { yPercent: -100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1.1, ease: 'power3.out', clearProps: 'transform,visibility' }, 0.85);
 }
 
 function heroScroll() {
@@ -694,10 +808,9 @@ if (hasGL && !reducedMotion) {
 }
 
 const heroVideo = $('.hero video');
-boot([mediaReady(heroVideo)], {
-  onReady: () => {
-    if (!reducedMotion) heroIntro();
-  },
+const introCtl = intro();
+boot([mediaReady(heroVideo), imgReady('media/hero-poster.jpg'), imgReady('media/brand/logo-lettering.webp')], {
+  onReady: () => introCtl.ready(),
 });
 
 autoReveal();
