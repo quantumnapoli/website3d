@@ -71,7 +71,7 @@ export function createControls(camera, el, { onTap, onHover } = {}) {
     if (pointers.size === 0) downAt = null;
   }
   function zoomBy(f) {
-    if (state.mode === 'orbit') state.goal.radius = clamp(state.goal.radius * f, 70, 520);
+    if (state.mode === 'orbit') state.goal.radius = clamp(state.goal.radius * f, 70, 1000);
     else state.goalFov = clamp(state.goalFov * f, 14, 90);
   }
   function onWheel(e) {

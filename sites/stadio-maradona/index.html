@@ -100,15 +100,61 @@
         <button type="button" class="chip" id="b-squad" data-hover aria-pressed="true">Rosa</button>
         <button type="button" class="chip" id="b-fans" data-hover aria-pressed="true">Tifosi</button>
         <button type="button" class="chip" id="b-stand" data-hover aria-pressed="false">In piedi</button>
-        <button type="button" class="chip" id="b-time" data-hover aria-pressed="true">Sera</button>
+        <button type="button" class="chip" id="b-time" data-hover aria-expanded="false" aria-controls="timepop">Ora</button>
+      </div>
+      <div class="pop pop--time" id="timepop" hidden>
+        <p class="pop__k">Ora a Napoli <output id="t-out">21:00</output></p>
+        <input type="range" id="t-range" min="0" max="23.75" step="0.25" value="21" aria-label="Ora del giorno">
+        <div class="pop__row">
+          <button type="button" class="mini" data-h="7">07:00</button>
+          <button type="button" class="mini" data-h="13">13:00</button>
+          <button type="button" class="mini" data-h="18.5">18:30</button>
+          <button type="button" class="mini" data-h="21">21:00</button>
+          <button type="button" class="mini mini--on" id="t-now">Adesso</button>
+        </div>
+        <p class="pop__note" id="t-sun">Il sole è calcolato per la data di oggi.</p>
+      </div>
+      <nav class="dock" id="dock" aria-label="Spettacolo">
+        <button type="button" class="dock__b" id="x-drone" aria-pressed="false" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5M16 7h5M5.5 7v2M18.5 7v2M8 12h8l-1.5 4h-5z"/><circle cx="12" cy="10" r="1.6"/></svg><span>Volo</span></button>
+        <button type="button" class="dock__b" id="x-choreo" aria-pressed="false" aria-controls="choreopop" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="5" height="4"/><rect x="9.5" y="5" width="5" height="4"/><rect x="16" y="5" width="5" height="4"/><rect x="3" y="11" width="5" height="4"/><rect x="9.5" y="11" width="5" height="4"/><rect x="16" y="11" width="5" height="4"/><path d="M5.5 15v4M12 15v4M18.5 15v4"/></svg><span>Coreografia</span></button>
+        <button type="button" class="dock__b" id="x-torch" aria-pressed="false" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="9" width="8" height="12" rx="2"/><path d="M12 2v3M5.5 4.5l2 2M18.5 4.5l-2 2"/></svg><span>Torce</span></button>
+        <button type="button" class="dock__b" id="x-kick" aria-pressed="false" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V6h18v14"/><path d="M3 10h18M7 6v14M11 6v14M15 6v14M19 6v14" opacity=".45"/><circle cx="12" cy="17" r="2.4"/></svg><span>Tira in porta</span></button>
+        <button type="button" class="dock__b" id="x-sound" aria-pressed="false" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Suono</span></button>
+        <button type="button" class="dock__b" id="x-photo" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Foto</span></button>
+      </nav>
+      <form class="pop pop--choreo" id="choreopop" hidden>
+        <label class="pop__k" for="c-text">Cosa scrive la Curva B?</label>
+        <div class="pop__row">
+          <input type="text" id="c-text" maxlength="14" value="Napoli" autocomplete="off" spellcheck="false">
+          <button type="submit" class="mini mini--on">Alza i cartoncini</button>
+        </div>
+        <p class="pop__note">Un cartoncino per posto, tutta la curva su due anelli.</p>
+      </form>
+      <div class="kickhud" id="kickhud" aria-live="polite"><span id="k-score"></span></div>
+      <div class="shout" id="shout" aria-live="assertive"></div>
+      <div class="compass" id="compass" aria-hidden="true">
+        <div class="compass__dial" id="compass-dial"><span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">O</span></div>
+        <span class="compass__txt" id="compass-txt">N</span>
       </div>
 
       <div class="tooltip" id="tip" role="status" aria-live="polite"></div>
       <div class="bubble" id="bubble" aria-hidden="true"></div>
       <p class="concept-note">Progetto dimostrativo indipendente, non affiliato al Comune di Napoli né alla SSC Napoli. Modello e numerazione dei posti sono ricostruzioni indicative.</p>
+      <p class="osm-credit">Quartiere: dati © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Altezze degli edifici stimate.</p>
       <p class="gesture" id="gesture">Trascina per guardarti intorno · rotella o pizzico per lo zoom</p>
     </section>
   </main>
+  <div class="cine" id="cine" aria-live="polite">
+    <div class="cine__bar cine__bar--top"></div>
+    <div class="cine__bar cine__bar--bot"><span class="cine__cap" id="cine-cap">Mostra d'Oltremare</span><button type="button" class="chip" id="cine-skip">Salta il volo</button></div>
+  </div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
 
 </body>
 </html>

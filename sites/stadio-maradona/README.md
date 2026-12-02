@@ -124,6 +124,9 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 | `players.js` | figurine della rosa: carta disegnata su canvas con la foto, retro con il numero, comparsa e rotazione verso la camera |
 | `rosa.json`, `media/rosa/` | rosa ufficiale e foto scontornate |
 | `main.js` | scena, luci sera/notte/giorno, intro allo scroll, esploratore e pannello |
+| `city.js`, `media/city.json` | quartiere da OpenStreetMap (terreno, edifici, alberi, traffico, treni, etichette), orizzonte, posizione del sole |
+| `show.js` | coreografia, torce e fumogeni, tiro in porta, folla sintetizzata |
+| `scripts/osm-city.py`, `scripts/check-city.mjs` | conversione OSM e verifica dell'esterno e dello spettacolo |
 | `scripts/check-seats.mjs` | verifica: esploratore, tocco sulle tribune, 5 posti, ritorno, fallback senza WebGL, desktop e mobile |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
@@ -158,8 +161,49 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
   tratteggiate e tavolo del quarto uomo, lato tribuna. Misure e numero di posti [S]: una foto delle panchine reali
   le renderebbe fedeli.
 - **Maxischermi**: appesi sopra il terzo anello con staffe, fronte staccato dal telaio (niente z-fighting), senza griglia LED.
-- **Intorno allo stadio**: non costruito. Servono dati reali (OpenStreetMap) e gli host sono bloccati dalla rete della
-  sessione; non si inventano edifici né strade.
+- **Intorno allo stadio**: costruito nel dicembre 2026 con i dati reali di OpenStreetMap, vedi sezione seguente.
+
+## Fuorigrotta reale e lo "spettacolo" (dicembre 2026)
+
+### L'esterno da OpenStreetMap
+
+- **Fonte**: estratto OSM scaricato dall'API `www.openstreetmap.org/api/0.6/map` (bbox di circa 2,2 × 2,2 km attorno
+  allo stadio). Overpass e Geofabrik chiudevano la connessione dalla rete della sessione. Licenza **ODbL**: l'attribuzione
+  "© OpenStreetMap contributors" è sempre visibile in basso a destra.
+- **Conversione**: `scripts/osm-city.py` → `media/city.json` (270 KB): 979 edifici, 1080 strade, 38 binari, 368 aree
+  (verde, piazze, acqua, parcheggi), 271 alberi mappati, 17 nomi di luoghi. Origine nel baricentro del campo
+  (way 71450118), asse x lungo l'asse lungo del campo (rilevamento 168,2° [V da OSM]).
+- **Altezze degli edifici [S]**: OSM non le ha quasi mai. Si stimano da `building:levels` quando c'è, altrimenti dal tipo
+  (abitazioni 18-33 m, Torre delle Nazioni 40 m, pensiline basse). Sono dichiarate "stimate" nella nota a schermo.
+- **Orientamento dei settori [S]**: dall'allineamento con OSM risultano Curva B a sud e tribune a ovest (Mostra d'Oltremare);
+  da confermare con la piantina ufficiale.
+- **Cosa c'è**: terreno disegnato su canvas (strade, marciapiedi, verde, Mostra d'Oltremare, binari), edifici con
+  finestre in shader, pini a ombrello e alberi anche nelle aree verdi, lampioni, auto che percorrono le strade vere
+  tenendo la destra, treni avanti e indietro sulla linea.
+
+### Dieci migliorie (più una)
+
+1. **Sole vero e ora del giorno**: chip "Ora" con slider, ore rapide e "Adesso" (ora di Roma). Posizione del sole calcolata
+   per Napoli (formula NOAA): luce, ombre, cielo e illuminazione seguono l'ora scelta.
+2. **Fuorigrotta di notte**: finestre che si accendono a caso, lampioni, alone arancione delle strade.
+3. **Traffico e treni**: fino a 340 auto (90 su mobile) con fari e luci di posizione, treni sulla ferrovia vera.
+4. **Orizzonte**: Vesuvio, Camaldoli e collina di Posillipo nelle loro direzioni reali, con parallasse da oggetto lontano.
+   Le sagome sono profili semplificati [S] che sfumano nella foschia e si attenuano nelle viste molto alte.
+5. **Nomi dei luoghi e bussola**: etichette da OSM (Mostra d'Oltremare, Piazzale Tecchio, RAI…) che compaiono quando
+   ci si allontana, e una bussola con la direzione di vista.
+6. **Coreografia**: si scrive un testo (max 14 caratteri) e 13.098 cartoncini della curva lo compongono girandosi
+   in sequenza.
+7. **Torce e fumogeni**: luci dei telefoni sugli spalti e fumo azzurro in curva.
+8. **Tiro in porta**: rigore dal dischetto con il portiere che si tuffa; punteggio gol/parate/fuori.
+9. **Volo del drone**: piano sequenza automatico dal quartiere fino al posto scelto, con didascalie e "Salta".
+10. **Atmosfera sonora**: folla sintetizzata con WebAudio (nessun file audio), che cresce con l'ola, i gol e la vicinanza;
+    fischio dell'arbitro. Parte solo su richiesta.
+11. **Foto ricordo**: esporta in JPG la vista attuale con la didascalia del posto.
+
+### Verifiche
+
+- `scripts/check-city.mjs [--only=desktop|mobile]`: esterno costruito, quartiere di sera, giorno e alba, vista radente
+  di notte, volo del drone, coreografia, torce, tiro in porta concluso, zero errori.
 
 ## Stato e note
 

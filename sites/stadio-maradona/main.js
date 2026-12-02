@@ -10,6 +10,8 @@ import { createSquad, ROLE } from './players.js';
 import { createHeroes } from './heroes.js';
 import { createFans } from './fans.js';
 import { createBenches } from './benches.js';
+import { createCity, createHorizon, sunPosition } from './city.js';
+import { createChoreo, createLights, createKick, createSound } from './show.js';
 
 const S = STADIUM;
 const $ = (s) => document.querySelector(s);
@@ -27,7 +29,7 @@ autoReveal();
 
 /* =========================================================== scena */
 
-function build(roster) {
+function build(roster, cityData) {
   const stage = createStage({ fov: 40, near: 0.1, far: 4000, cameraPosition: [300, 260, 300], dprMax: 1.5, exposure: 1.0 });
   const { scene, camera, renderer } = stage;
   const hiQ = !isMobile;
@@ -88,12 +90,19 @@ function build(roster) {
 
   /* ---------- terreno esterno ---------- */
   const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(2400, 64),
-    new THREE.MeshStandardMaterial({ color: '#2a2c30', roughness: 1 }),
+    new THREE.CircleGeometry(3400, 64),
+    new THREE.MeshStandardMaterial({ color: '#3d3e40', roughness: 1 }),
   );
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.12;
   ground.receiveShadow = hiQ;
   scene.add(ground);
+
+  /* ---------- Fuorigrotta: l'esterno dai dati OpenStreetMap ---------- */
+  const city = cityData ? createCity(cityData, { hiQ, aniso: maxAniso, dot: dotTexture() }) : null;
+  if (city) scene.add(city.group);
+  const horizon = cityData ? createHorizon(cityData.meta) : null;
+  if (horizon) scene.add(horizon.group);
+  window.__city = city ? city.stats : null;
 
   /* ---------- campo + pista (texture disegnata in pianta) ---------- */
   const field = fieldMesh(curve, hiQ ? 4096 : 2048, maxAniso);
@@ -237,7 +246,15 @@ function build(roster) {
     day: { top: C('#3d7cc9'), mid: C('#8fbbe6'), low: C('#dfe9f2'), fog: C('#b9cde0'), hemi: 1.3, sun: 3.0, sunC: C('#fff1de'), exp: 0.95 },
   };
   const tmpC = new THREE.Color();
+  // ora del giorno scelta da chi guarda: il sole è nella posizione vera per Napoli in quella data e ora
+  const timeState = { on: false, hour: 21, el: -20, az: 270 };
+  const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  let cityNight = 0;
   function applyLook() {
+    if (timeState.on) {
+      look.night = 1 - smooth(-9, -1, timeState.el);
+      look.day = smooth(3, 16, timeState.el);
+    }
     const a = palettes.dusk, b = palettes.night, c = palettes.day;
     const mixC = (k) => tmpC.copy(a[k]).lerp(b[k], look.night).lerp(c[k], look.day);
     skyU.uTop.value.copy(mixC('top'));
@@ -257,6 +274,14 @@ function build(roster) {
     dust.material.opacity = flood * 0.55;
     // al giorno il sole è alto, alla sera radente
     sun.position.set(-420 + look.day * 200, 220 + look.day * 260, 260);
+    if (timeState.on && horizon) {
+      const el = THREE.MathUtils.degToRad(timeState.el), az = THREE.MathUtils.degToRad(timeState.az);
+      const [sx, sz] = horizon.toScene(Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el));
+      sun.position.set(sx * 520, Math.max(Math.sin(el), 0.05) * 520, sz * 520);
+      sun.intensity *= smooth(-2, 3, timeState.el);
+    }
+    // finestre, lampioni e fari delle auto: si accendono con il buio
+    cityNight = (1 - look.day) * (0.3 + 0.7 * look.night);
   }
   applyLook();
 
@@ -292,6 +317,7 @@ function build(roster) {
   /* =========================================================== esploratore */
   const hit = $('#hit');
   const controls = createControls(camera, hit, { onTap, onHover });
+  window.__ctl = controls;
   let mode = 'intro'; // intro | orbit | seat | flying
   let selected = -1;
   let standing = false;
@@ -363,6 +389,7 @@ function build(roster) {
   }
   function onTap(x, y, dbl) {
     if (mode === 'flying') return;
+    if (kickMode) { shootAt(x, y); return; }
     const pl = pickPlayer(x, y);
     if (pl) {
       screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]);
@@ -487,7 +514,7 @@ function build(roster) {
   const seatFov = () => (camera.aspect < 1 ? 50 + 28 / Math.max(camera.aspect, 0.4) * 0.5 : 60);
   function flyToSeat(i) {
     if (i < 0) return;
-    unfocus();
+    unfocus(); stopKick();
     selectSeat(i);
     const eye = eyeOf(i);
     marker.visible = false;
@@ -499,7 +526,7 @@ function build(roster) {
   }
   function toOverview() {
     if (mode !== 'seat') return;
-    unfocus();
+    unfocus(); stopKick();
     const st = controls.state;
     // ritorno in quota sopra il settore scelto
     const ang = Math.atan2(camera.position.z, camera.position.x);
@@ -532,15 +559,42 @@ function build(roster) {
     fans.mesh.visible = !fans.mesh.visible;
     fansBtn.setAttribute('aria-pressed', String(fans.mesh.visible));
   });
-  const timeBtn = $('#b-time');
-  const timeModes = [['Sera', { night: 1, day: 0 }], ['Giorno', { night: 1, day: 1 }]];
-  let timeIdx = 0;
+  /* ---------- ora del giorno: sole vero su Napoli ---------- */
+  const timeBtn = $('#b-time'), timePop = $('#timepop'), timeRange = $('#t-range'), timeOut = $('#t-out'), timeSun = $('#t-sun');
+  const romeHour = (d) => {
+    const [h, m] = new Intl.DateTimeFormat('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d).split(':').map(Number);
+    return h + m / 60;
+  };
+  const fmtH = (h) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
+  const timeTw = { h: 21 };
+  function setHour(h, animate = true) {
+    const now = Date.now(), from = timeState.on ? timeState.hour : 21;
+    timeState.on = true;
+    gsap.killTweensOf(timeTw);
+    timeTw.h = from;
+    gsap.to(timeTw, {
+      h, duration: animate && !reducedMotion ? 1.4 : 0.01, ease: 'sine.inOut',
+      onUpdate: () => {
+        timeState.hour = timeTw.h;
+        const sp = sunPosition(new Date(now + (timeTw.h - romeHour(new Date(now))) * 3600e3));
+        timeState.el = sp.el; timeState.az = sp.az;
+        applyLook();
+        timeOut.textContent = fmtH(timeTw.h);
+        timeBtn.textContent = `Ora ${fmtH(timeTw.h)}`;
+        timeSun.textContent = sp.el > 0 ? `Sole a ${Math.round(sp.el)}° sull'orizzonte, azimut ${Math.round(sp.az)}°` : `Sole sotto l'orizzonte (${Math.round(sp.el)}°)`;
+      },
+    });
+    timeRange.value = String(h);
+  }
   timeBtn.addEventListener('click', () => {
-    timeIdx = (timeIdx + 1) % timeModes.length;
-    const [, target] = timeModes[timeIdx];
-    timeBtn.textContent = timeModes[timeIdx][0];
-    gsap.to(look, { ...target, duration: 1.2, ease: 'sine.inOut', onUpdate: applyLook });
+    const open = timePop.hidden;
+    timePop.hidden = !open;
+    timeBtn.setAttribute('aria-expanded', String(open));
+    if (open && !timeState.on) setHour(21, false);
   });
+  timeRange.addEventListener('input', () => setHour(+timeRange.value, false));
+  $('#t-now').addEventListener('click', () => setHour(romeHour(new Date())));
+  timePop.querySelectorAll('[data-h]').forEach((b) => b.addEventListener('click', () => setHour(+b.dataset.h)));
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toOverview(); });
   // a bordo campo, davanti alla rosa schierata
   const fieldEye = new THREE.Vector3(0, 1.7, 13), fieldLook = new THREE.Vector3(0, 1.2, 0);
@@ -558,7 +612,7 @@ function build(roster) {
     fieldEye.set(0, camera.aspect < 1 ? 2.6 : 1.7, camera.aspect < 1 ? 19 : 13);
     fly(fieldEye, fieldLook, seatFov(), () => { controls.setSeat(fieldEye, fieldLook, seatFov()); controls.state.yawLimit = Math.PI; mode = 'seat'; });
   }
-  $('#b-field').addEventListener('click', () => { unfocus(); toField(); });
+  $('#b-field').addEventListener('click', () => { unfocus(); stopKick(); toField(); });
   // primo piano di un giocatore 3D: la camera vola davanti al busto, che gira lento sul piedistallo
   let focused = null;
   function unfocus() { if (focused) { focused.focus = false; focused = null; squad.setDim(1); } }
@@ -584,10 +638,194 @@ function build(roster) {
     squadBtn.setAttribute('aria-pressed', String(squad.group.visible));
   });
 
+  /* =========================================================== spettacolo */
+  const choreo = createChoreo(model, 'cb');
+  bowl.add(choreo.mesh);
+  const crowdLights = createLights(model, dotTexture(), { hiQ });
+  bowl.add(crowdLights.torch, crowdLights.smoke);
+  const kick = createKick({ goalX: S.pitch.length / 2 });
+  scene.add(kick.group);
+  const sound = createSound();
+  let nowT = 0, hype = 0;
+  const shout = $('#shout');
+  function shoutText(text, sub = '') {
+    shout.innerHTML = `<b>${text}</b>${sub ? `<span>${sub}</span>` : ''}`;
+    gsap.killTweensOf(shout);
+    gsap.timeline()
+      .fromTo(shout, { opacity: 0, scale: reducedMotion ? 1 : 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2)' })
+      .to(shout, { opacity: 0, duration: 0.5, delay: 1.4 });
+  }
+  const press = (el, v) => el.setAttribute('aria-pressed', String(v));
+  // vista "da spettacolo": come la vista dal posto, ma da un punto scelto
+  function flyView(eye, look, fov, yawLimit = 0.9, dur = 2.2) {
+    unfocus();
+    marker.visible = false; labels.visible = false;
+    tip.classList.remove('is-on');
+    document.body.classList.add('is-seated');
+    closePanel();
+    fly(eye, look, fov, () => { controls.setSeat(eye, look, fov); controls.state.yawLimit = yawLimit; mode = 'seat'; }, dur);
+  }
+
+  // coreografia: la Curva B alza i cartoncini e compone la scritta scelta
+  const choreoBtn = $('#x-choreo'), choreoPop = $('#choreopop'), choreoText = $('#c-text');
+  choreoBtn.addEventListener('click', () => {
+    if (choreo.on) { choreo.hide(); press(choreoBtn, false); choreoPop.hidden = true; return; }
+    const open = choreoPop.hidden; closePops(); choreoPop.hidden = !open;
+    if (open) choreoText.focus({ preventScroll: true });
+  });
+  $('#choreopop').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (mode === 'flying') return;
+    const text = choreoText.value.trim() || 'Napoli';
+    choreoPop.hidden = true;
+    stopKick();
+    choreo.show(text, nowT + 2.2);
+    press(choreoBtn, true);
+    hype = 1;
+    screens.userData.paint(text, 'Curva B');
+    sound.roar(0.7, 5);
+    // in verticale la curva intera entra solo da più lontano
+    const portrait = camera.aspect < 1;
+    const ce = portrait ? choreo.view.eye.clone().setX(choreo.view.eye.x * 1.75).setY(30) : choreo.view.eye;
+    flyView(ce, choreo.view.look, portrait ? 70 : 48, 0.8);
+    $('#sel-title').textContent = 'Coreografia';
+    $('#sel-hint').textContent = `La Curva B compone "${text.toUpperCase()}" con ${choreo.count.toLocaleString('it-IT')} cartoncini, uno per posto.`;
+    $('#stats').hidden = true;
+  });
+
+  // torce dei telefoni e fumogeni azzurri
+  const torchBtn = $('#x-torch');
+  torchBtn.addEventListener('click', () => {
+    const on = crowdLights.state.torch < 0.5;
+    gsap.to(crowdLights.state, { torch: on ? 1 : 0, smoke: on ? 1 : 0, duration: on ? 2.4 : 1.2, ease: 'sine.inOut' });
+    press(torchBtn, on);
+    if (on) { hype = Math.max(hype, 0.7); sound.roar(0.5, 4); if (cityNight < 0.4) shoutText('Meglio di sera', 'Le torce si vedono con il buio: prova l\'ora 21:00'); }
+  });
+
+  // tiro in porta: dal limite dell'area verso la porta della Curva B
+  const kickBtn = $('#x-kick'), kickScore = $('#k-score');
+  let kickMode = false, squadWasVisible = true;
+  function startKick() {
+    if (mode === 'flying') return;
+    kickMode = true; press(kickBtn, true);
+    kick.reset(); kick.group.visible = true;
+    squadWasVisible = squad.group.visible; squad.group.visible = false;
+    document.body.classList.add('is-kicking');
+    flyView(kick.view.eye, kick.view.look, camera.aspect < 1 ? 58 : 40, 0.5, 1.8);
+    $('#sel-title').textContent = 'Tira in porta';
+    $('#sel-hint').textContent = 'Tocca un punto della porta: il pallone parte verso lì. Il portiere prova a pararlo.';
+    $('#stats').hidden = true;
+  }
+  function stopKick() {
+    if (!kickMode) return;
+    kickMode = false; press(kickBtn, false);
+    kick.group.visible = false;
+    squad.group.visible = squadWasVisible;
+    document.body.classList.remove('is-kicking');
+  }
+  kickBtn.addEventListener('click', () => { if (kickMode) { stopKick(); toField(); } else { closePops(); startKick(); } });
+  const updScore = () => { const k = kick.state; kickScore.textContent = `Gol ${k.goals} · Parate ${k.saves} · Fuori ${k.misses}`; };
+  updScore();
+  kick.onResult = (r) => {
+    updScore();
+    if (r === 'gol') { shoutText('Gol!', 'Il Maradona esplode'); screens.userData.paint('Gol!', 'Casa Azzurra'); hype = 1; sound.roar(1, 6); }
+    else if (r === 'parata') { shoutText('Parata!', 'Il portiere ci arriva'); sound.roar(0.35, 2); }
+    else { shoutText('Fuori!', 'Riprova'); sound.roar(0.2, 1.5); }
+  };
+  function shootAt(x, y) {
+    ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const d = ray.ray.direction, o = ray.ray.origin;
+    if (d.x <= 0.01) return;
+    const t = (kick.goalX - o.x) / d.x;
+    const ty = THREE.MathUtils.clamp(o.y + d.y * t, 0.15, 3.4), tz = THREE.MathUtils.clamp(o.z + d.z * t, -6, 6);
+    if (kick.shoot(ty, tz)) sound.whistle();
+  }
+
+  // volo del drone: da sopra la Mostra d'Oltremare, Piazzale Tecchio, il tetto, giù fino al prato
+  const droneBtn = $('#x-drone'), cine = $('#cine');
+  const dronePath = new THREE.CatmullRomCurve3([
+    [640, 190, 760], [420, 120, 480], [320, 78, 230], [255, 58, 70], [180, 64, 6], [118, 60, 0], [52, 40, -6], [0, 18, -14], [-26, 5, -22],
+  ].map((p) => new THREE.Vector3(...p)), false, 'centripetal', 0.5);
+  const droneEnd = { look: new THREE.Vector3(0, 2, 0) };
+  let droneTween = null;
+  function startDrone() {
+    if (mode === 'flying') return;
+    stopKick(); unfocus(); closePops();
+    mode = 'flying'; controls.state.enabled = false;
+    press(droneBtn, true);
+    document.body.classList.add('is-cinema');
+    marker.visible = false; labels.visible = false;
+    camera.clearViewOffset();
+    const k = { t: 0 };
+    const P = new THREE.Vector3(), L = new THREE.Vector3(), A = new THREE.Vector3();
+    sound.roar(0.25, 6);
+    droneTween = gsap.to(k, {
+      t: 1, duration: reducedMotion ? 0.01 : 26, ease: 'sine.inOut',
+      onUpdate: () => {
+        dronePath.getPointAt(k.t, P);
+        dronePath.getPointAt(Math.min(1, k.t + 0.035), A);
+        A.y -= 14 * (1 - k.t);
+        // nell'ultimo tratto lo sguardo si posa sul centro del campo
+        L.copy(A).lerp(droneEnd.look, smooth(0.62, 0.95, k.t));
+        camera.position.copy(P); camera.lookAt(L);
+        camera.fov = 52 - 10 * k.t; camera.updateProjectionMatrix();
+        const cap = k.t < 0.25 ? 'Mostra d\'Oltremare' : k.t < 0.45 ? 'Piazzale Tecchio' : k.t < 0.62 ? 'La copertura del 1990' : 'Il prato';
+        if (cine.dataset.cap !== cap) { cine.dataset.cap = cap; $('#cine-cap').textContent = cap; }
+      },
+      onComplete: () => endDrone(P.clone(), L.clone()),
+    });
+  }
+  function endDrone(eye, look) {
+    droneTween = null;
+    press(droneBtn, false);
+    document.body.classList.remove('is-cinema');
+    document.body.classList.add('is-seated');
+    controls.setSeat(eye || camera.position.clone(), look || droneEnd.look, camera.fov);
+    controls.state.yawLimit = Math.PI; controls.state.enabled = true; mode = 'seat';
+    $('#sel-title').textContent = 'A bordo campo';
+    $('#sel-hint').textContent = 'Fine del volo. Trascina per guardarti intorno.';
+    $('#stats').hidden = true;
+  }
+  droneBtn.addEventListener('click', () => { if (droneTween) { droneTween.progress(1); } else startDrone(); });
+  $('#cine-skip').addEventListener('click', () => { if (droneTween) droneTween.progress(1); });
+
+  // suono
+  const soundBtn = $('#x-sound');
+  soundBtn.addEventListener('click', () => press(soundBtn, sound.toggle()));
+
+  // foto: scatto della vista corrente con la firma del progetto
+  $('#x-photo').addEventListener('click', () => {
+    renderer.render(scene, camera);
+    const src = renderer.domElement;
+    const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+    const g = c.getContext('2d');
+    g.drawImage(src, 0, 0);
+    const u = c.width / 1000;
+    const gr = g.createLinearGradient(0, c.height * 0.72, 0, c.height); gr.addColorStop(0, 'rgba(7,11,20,0)'); gr.addColorStop(1, 'rgba(7,11,20,.82)');
+    g.fillStyle = gr; g.fillRect(0, c.height * 0.7, c.width, c.height * 0.3);
+    g.fillStyle = '#fff'; g.font = `800 ${Math.round(34 * u)}px Archivo, sans-serif`; g.textBaseline = 'alphabetic';
+    g.fillText('CASA ', 28 * u, c.height - 54 * u);
+    const w = g.measureText('CASA ').width; g.fillStyle = '#37b6ea'; g.fillText('AZZURRA', 28 * u + w, c.height - 54 * u);
+    g.fillStyle = '#d6dfea'; g.font = `500 ${Math.round(15 * u)}px "JetBrains Mono", monospace`;
+    const where = mode === 'seat' ? `${$('#sel-title').textContent} · ${$('#sel-hint').textContent}`.slice(0, 90) : 'Stadio Diego Armando Maradona · Fuorigrotta, Napoli';
+    g.fillText(where.toUpperCase(), 28 * u, c.height - 26 * u);
+    const a = document.createElement('a');
+    a.download = `casa-azzurra-${Date.now()}.jpg`;
+    a.href = c.toDataURL('image/jpeg', 0.92);
+    a.click();
+    const fl = $('#flash'); gsap.fromTo(fl, { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: 'power2.out' });
+  });
+
+  function closePops() { timePop.hidden = true; choreoPop.hidden = true; timeBtn.setAttribute('aria-expanded', 'false'); }
+  const compassNeedle = $('#compass-dial'), compassTxt = $('#compass-txt');
+  const fwd = new THREE.Vector3();
+  const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
+
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, toField, focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
+    flyToSeat: (i) => flyToSeat(i), toOverview, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -603,6 +841,35 @@ function build(roster) {
 
   /* ---------- frame ---------- */
   stage.onFrame((t, dt) => {
+    nowT = t;
+    if (city) {
+      city.update(t, dt, camera, cityNight);
+      const r = camera.position.length();
+      city.labels.visible = (mode === 'orbit' || mode === 'intro') && r > 200;
+      const lo = THREE.MathUtils.clamp((r - 200) / 120, 0, 1);
+      for (const sp of city.labels.children) sp.material.opacity = lo;
+    }
+    if (horizon) horizon.update(camera, scene.fog.color, skyU.uLow.value);
+    // il terreno neutro segue la camera: arriva sempre fin sotto i rilievi all'orizzonte
+    ground.position.x = camera.position.x; ground.position.z = camera.position.z;
+    choreo.update(t);
+    crowdLights.update(t, renderer, cityNight);
+    kick.update(dt);
+    hype = Math.max(0, hype - dt * 0.07);
+    fans.uniforms.uHype.value = 0.6 + hype * 0.4;
+    if (sound.on) {
+      const ang = Math.atan2(camera.position.z, camera.position.x) / (Math.PI * 2) + 0.5;
+      const od = Math.abs(((ang - fans.uniforms.uOla.value + 0.5) % 1 + 1) % 1 - 0.5);
+      const inside = THREE.MathUtils.clamp(1 - (camera.position.length() - 60) / 200, 0, 1);
+      sound.update(inside, Math.exp(-od * od * 160) * inside, hype);
+    }
+    if (horizon) {
+      camera.getWorldDirection(fwd);
+      const e = fwd.x * horizon.east[0] + fwd.z * horizon.east[1], n = fwd.x * horizon.north[0] + fwd.z * horizon.north[1];
+      const hd = (THREE.MathUtils.radToDeg(Math.atan2(e, n)) + 360) % 360;
+      compassNeedle.style.transform = `rotate(${(-hd).toFixed(1)}deg)`;
+      compassTxt.textContent = `${DIRS[Math.round(hd / 45) % 8]} ${Math.round(hd)}°`;
+    }
     squad.update(t, camera);
     heroes.group.visible = squad.state.appear > 0.45;
     heroes.update(t, camera, dt);
@@ -1044,7 +1311,7 @@ function sectorLabels(curve, model) {
 // loading "Casa Azzurra": font, rosa, costruzione della scena e i due busti 3D. L'anello dello stadio si
 // disegna con il progresso; alla fine si allarga e si apre sulla scena mentre la camera arriva dall'alto.
 const pre = document.getElementById('pre');
-const preState = { done: 0, total: 5, shown: 0, t0: performance.now(), closing: false };
+const preState = { done: 0, total: 6, shown: 0, t0: performance.now(), closing: false };
 let startArrival = null;
 function preBump() { preState.done = Math.min(preState.total, preState.done + 1); }
 if (pre) {
@@ -1079,8 +1346,11 @@ if (webglAvailable()) {
   if (document.fonts) document.fonts.ready.then(preBump);
   else preBump();
   roster.then(preBump);
-  const ready = Promise.all([document.fonts ? document.fonts.ready : null, roster])
-    .then(([, ro]) => new Promise((r) => requestAnimationFrame(() => { build(ro); preBump(); r(); })));
+  // Fuorigrotta da OpenStreetMap: se manca, lo stadio resta su un terreno neutro
+  const cityData = fetch('media/city.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  cityData.then(preBump);
+  const ready = Promise.all([document.fonts ? document.fonts.ready : null, roster, cityData])
+    .then(([, ro, ci]) => new Promise((r) => requestAnimationFrame(() => { build(ro, ci); preBump(); r(); })));
   boot([ready]);
 } else {
   noWebGLFallback();
