@@ -279,6 +279,27 @@ Su richiesta del committente ogni sito ha ricevuto un effetto interattivo propri
   Le differenze stanno dentro la variabilità della misura: gli effetti non hanno spostato LCP, CLS né accessibilità (100 ovunque), e non c'è un peggioramento sistematico del TBT. Pericaff e OPERA risultano più alti di 100–150 ms su misura singola: da ricontrollare con più giri.
 - **Ottimizzazione: diagnosi fatta, correzione no.** Il TBT mobile resta tra 390 e 570 ms. Profilo CPU di ACO (mobile, CPU 4×, `scratchpad/fx/prof.cjs`): un primo task di circa 700 ms è quasi tutto lavoro del browser sull'HTML iniziale (460 ms) più la valutazione dei chunk (140 ms); seguono tre task da 330–410 ms, durante il loading, dentro GSAP/ScrollTrigger (creazione dei trigger delle sezioni e ricalcolo delle posizioni). Loading ed effetti non compaiono tra le voci pesanti. Per scendere sotto 200 ms serve spezzare la creazione dei trigger in passi sotto i 50 ms e rimandare quelli sotto la piega a dopo l'ingresso: è un intervento sulla regia di ogni sito, da fare e verificare uno alla volta.
 
+### 10.8 Audio d'ambiente (2/12/2026)
+Ogni sito (tranne Caffè Moreno) e il portfolio hanno un audio d'ambiente proprio in `apps/<slug>/components/Sound.tsx`, **sintetizzato nel browser con Web Audio**: nessun file audio, nessun credito di generazione, nessun peso in più sulla rete.
+
+| Sito | Paesaggio sonoro | Livello misurato (RMS / picco) |
+|---|---|---|
+| Caffen | galleria di cemento: aria, bordone a quinte, note di metallo | 0,09 / 0,26 |
+| Kenon | stanza dell'orologio: ticchettio, bordone, rintocco ogni 16 battiti | 0,08 / 0,21 |
+| BrasCafè | piantagione all'alba: vento che respira, richiami di uccelli | 0,08 / 0,25 |
+| Italmoka | fuoco di legna: brace e scoppiettii | 0,12 / 0,34 |
+| Evan Caffè | sala macchine: ronzio a 50 Hz, ventola, sfiato e relè | 0,08 / 0,16 |
+| Pericaff | cabina di proiezione: 24 scatti al secondo, motore, giunte | 0,08 / 0,19 |
+| Caffè OPERA | sala del museo: accordo sospeso che respira, due note che scendono | 0,09 / 0,25 |
+| Moka Extra | velluto: accordo grave dietro un filtro lento, carezze | 0,07 / 0,22 |
+| Caffè ACO | porto all'alba: risacca, campana della boa, sirena lontana | 0,11 / 0,30 |
+| Portfolio | laboratorio: tappeto di tre note, coppie di note chiare | 0,13 / 0,33 |
+
+- **Avvio**: solo dal pulsante `.snd` (i browser bloccano l'audio automatico e un sito che suona da solo è un problema di accessibilità). Sfumatura in ingresso di 1,8 s, spegnimento in 0,5 s, sospensione a scheda nascosta.
+- **Verifica** (`scripts/sound-check.cjs`, desktop e mobile, build locale): il contesto audio è attivo dopo il clic, all'uscita arriva segnale (i valori in tabella: livello moderato, picco sempre sotto 0,35 quindi nessuna distorsione), dopo lo spegnimento torna il silenzio (RMS 0), e il pulsante non copre altri comandi in sei posizioni di scroll. Sui siti pubblicati: test e audit WCAG 2.2 AA PASS su tutti e dieci.
+- **Posizione del pulsante**: a metà del bordo destro, salvo dove c'era già qualcosa: Evan al 34 % (pannello delle tappe), Pericaff al 60 % (sottotitolo), Moka Extra e ACO sul bordo sinistro su desktop (numeri romani e barra delle tappe a destra), portfolio in basso a sinistra (a metà bordo passava sopra i link «sito ufficiale» dell'indice). Su OPERA mobile sfiora l'angolo dell'immagine di un prodotto del catalogo, che è un link decorativo duplicato.
+- **Limite della verifica**: i livelli sono misurati, il timbro no. Nessuno ha ascoltato il risultato: resa e volume relativo vanno giudicati a orecchio.
+
 ## 9. Riproduzione
 
 Vedi [`../README.md`](../README.md) per struttura, pipeline, comandi di build, test e pubblicazione.

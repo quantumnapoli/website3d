@@ -652,3 +652,9 @@ canvas[data-sequence='loading'], canvas[data-sequence='error'] { opacity: 0; }
 .btn-gold::after { content: ''; position: absolute; top: -20%; bottom: -20%; left: 0; width: 38%; pointer-events: none; background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7) 50%, rgba(255, 255, 255, 0)); transform: translateX(-140%) skewX(-18deg); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .btn-gold:hover::after { transform: translateX(330%) skewX(-18deg); transition: transform 0.95s var(--ease-silk); } }
 @media (prefers-reduced-motion: reduce) { .fx { display: none; } }
+
+/* ---------- Audio d'ambiente (components/Sound.tsx): pulsante a metà altezza sul bordo, fuori dalla zona del badge ---------- */
+.snd { position: fixed; left: 6px; top: 50%; z-index: 41; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border-radius: 50%; background: var(--v-900); color: var(--gold); border: 1px solid var(--gold); transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.snd:hover, .snd[aria-pressed='true'] { background: var(--gold); color: var(--v-950); }
+@media (max-width: 899px) { .snd { left: auto; right: 6px; } }

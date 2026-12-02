@@ -86,3 +86,7 @@ Regola: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (stroke
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Mirino a due fili d'oro a tutto schermo con quota `X · Y` che segue il puntatore; sui comandi compare un quadrato ruotato di 45°. Le schede del catalogo (`.card`) si inclinano come lastre (±7°/±5°) con un riflesso oro; i `.btn` sono magnetici. **Touch**: ogni tocco è un rilievo, i fili si incrociano nel punto toccato con la quota e svaniscono.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Galleria di cemento» (2/12/2026)
+`components/Sound.tsx`: aria della sala (rumore bruno filtrato a 520 Hz), bordone a quinte (110/165/220,7/330 Hz, la terza voce scordata per il battimento), ogni 5–11 s una nota di metallo con coda di 4 s.
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo destro, a metà altezza; 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

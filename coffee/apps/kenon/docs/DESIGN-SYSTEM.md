@@ -93,3 +93,7 @@ verticale, tutto il testo visibile.
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Cinque anelli d'ottone seguono il puntatore con ritardi crescenti (0,12–0,95 s); sui comandi si chiudono in un quadrante con lancetta rossa che gira in base alla strada percorsa. I `.btn` tornano a posto con `elastic.out(1, .45)`; le `.card` si sollevano di 8 px. **Touch**: ogni tocco è un rintocco, gli anelli si allargano dal dito.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Stanza dell'orologio» (2/12/2026)
+`components/Sound.tsx`: ticchettio a 1 s (tic a 2,1 kHz, tac a 1,5 kHz, impulsi di 70 ms), bordone caldo (98/146,8/196,6 Hz), ogni 16 battiti un rintocco lontano.
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo destro, a metà altezza; 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

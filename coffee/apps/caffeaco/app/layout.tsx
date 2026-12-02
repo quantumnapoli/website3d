@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Courier_Prime } from 'next/font/google';
 import '../styles/globals.css';
 import Loader from '@/components/Loader';
 import Fx from '@/components/Fx';
+import Sound from '@/components/Sound';
 
 // Bricolage Grotesque (titoli e testo) + Courier Prime (carattere da macchina da scrivere del diario di bordo):
 // coppia scelta per non ripetere la tipografia degli altri nove siti del Lab.
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         {children}
         <Fx />
+        <Sound />
       </body>
     </html>
   );

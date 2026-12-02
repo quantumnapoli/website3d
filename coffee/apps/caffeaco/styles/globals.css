@@ -582,3 +582,9 @@ button { font: inherit; color: inherit; }
 .comp-read.on { opacity: 1; transition-duration: 0.15s; }
 @media (hover: none), (pointer: coarse) { .comp { display: none; } }
 @media (prefers-reduced-motion: reduce) { .fx { display: none; } }
+
+/* ---------- Audio d'ambiente (components/Sound.tsx): pulsante a metà altezza sul bordo, fuori dalla zona del badge ---------- */
+.snd { position: fixed; left: 6px; top: 50%; z-index: 41; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: var(--night); color: var(--amber); border: 1px solid var(--amber); transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.snd:hover, .snd[aria-pressed='true'] { background: var(--amber); color: var(--night); }
+@media (max-width: 899px) { .snd { left: auto; right: 6px; } }

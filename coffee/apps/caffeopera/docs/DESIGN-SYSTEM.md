@@ -87,3 +87,7 @@ Vincolo: solo `transform`, `opacity`, `clip-path` e proprietà di pittura (fill-
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Un disco di bronzo segue il puntatore; sui comandi diventa un anello, davanti a un'opera del catalogo un cartellino «Vedi» da 84 px, e la cornice (`.work-card a.pic`) si inclina fino a 11°/8° verso chi guarda. Eventi delegati perché le opere cambiano con la sala. **Touch**: il disco pulsa nel punto toccato.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Sala del museo» (2/12/2026)
+`components/Sound.tsx`: aria ferma e un accordo sospeso (re maggiore con la nona, 5 voci, ognuna con un respiro diverso a 0,05–0,13 Hz); ogni 7–13 s due note che scendono.
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo destro, a metà altezza; 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

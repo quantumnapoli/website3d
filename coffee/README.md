@@ -98,6 +98,9 @@ Netlify inietta da sé il badge «Powered by Netlify» (`/.netlify/scripts/hud`)
 ## Loading e ingresso
 Ogni sito ha un loading proprio e un'animazione d'ingresso nella hero (`apps/<slug>/components/Loader.tsx`). Il motore condiviso è nel kit e la specifica, con i vincoli (solo `transform`/`opacity`/`clip-path`, `<noscript>` nel `<body>`, ingresso con `onReveal`), è in [`docs/LOADER-GUIDE.md`](docs/LOADER-GUIDE.md). `test.mjs` verifica che il loading sia nell'HTML iniziale, termini e non lasci overlay o `inert`; misura anche il CLS fino a fine ingresso.
 
+## Effetti e audio
+Ogni sito ha un effetto interattivo proprio (`components/Fx.tsx`) e un audio d'ambiente sintetizzato nel browser (`components/Sound.tsx`, nessun file audio), che parte solo dal pulsante `.snd`. Verifica dell'audio: `node scripts/sound-check.cjs <porta> <prefisso-foto>` su un build locale servito su quella porta (contesto attivo, livello RMS e picco, silenzio allo spegnimento, comandi coperti dal pulsante). Dettagli in `docs/REPORT.md` §10.7 e §10.8.
+
 ## Regole di contenuto (tutti i siti)
 - Nessuna informazione inventata. Ogni dato ha la sua fonte in `docs/RESEARCH.md`; ciò che non è verificabile non compare oppure è dichiarato.
 - Le immagini e i video generati portano l'etichetta «CGI · rappresentazione» e non sono presentati come foto ufficiali.

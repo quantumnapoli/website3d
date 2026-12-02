@@ -87,3 +87,7 @@ Skip-link al catalogo; `aria-current` sulla spia attiva; ancore con `scrollToTar
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Mirino a quattro squadrette indipendenti (solo `transform`, movimento `steps(4)`) che segue il puntatore; su un comando lo aggancia agli angoli e la targhetta legge tipo e misura (`LOCK ▸ LINK 160×36`). **Touch**: il mirino aggancia per mezzo secondo il comando toccato.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Sala macchine» (2/12/2026)
+`components/Sound.tsx`: ronzio di rete a 50 Hz con armoniche (100/150,4/200 Hz), ventola (rumore in banda a 900 Hz), ogni 3,6–4,5 s uno sfiato pneumatico seguito dallo scatto di un relè.
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo destro al 34 % dell'altezza (sopra il pannello delle tappe; su mobile accanto al tamburo, non sul titolo); 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

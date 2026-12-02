@@ -90,3 +90,7 @@ ogni collo; rotta orizzontale con target 44×44 px; header compatto ("← Lab", 
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Il puntatore lascia cerchi d'acqua ellittici su canvas (disegnato solo finché c'è acqua mossa) e una bussola lo accompagna: l'ago indica la direzione di marcia e la targhetta legge la rotta in gradi. Clic o tocco = sasso nell'acqua.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Porto all'alba» (2/12/2026)
+`components/Sound.tsx`: risacca (rumore che sale e scende a 0,09 Hz) con la schiuma, campana di una boa ogni 5–10 s e, ogni quattro rintocchi, la sirena lontana di una nave (98 + 123,5 Hz).
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo sinistro su desktop (a destra c'è la barra delle tappe), bordo destro sotto i 900 px; 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

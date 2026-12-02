@@ -513,3 +513,8 @@ em { font-style: italic; }
   background: radial-gradient(circle, rgba(255, 207, 143, 0.75), rgba(255, 106, 26, 0.35) 38%, rgba(255, 106, 26, 0) 68%); opacity: 0; scale: 0.4; transition: opacity .35s, scale .5s var(--ease); }
 .btn.fx-hot:hover::before { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: reduce) { .fx-sparks { display: none; } }
+
+/* ---------- Audio d'ambiente (components/Sound.tsx): pulsante a metà altezza sul bordo, fuori dalla zona del badge ---------- */
+.snd { position: fixed; right: 6px; top: 50%; z-index: 46; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  border-radius: 50%; background: var(--nero); color: var(--oro); border: 1px solid var(--oro); transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.snd:hover, .snd[aria-pressed='true'] { background: var(--brace); border-color: var(--brace); color: var(--nero); }

@@ -3,6 +3,7 @@ import { Bodoni_Moda, Montserrat } from 'next/font/google';
 import '../styles/globals.css';
 import Loader from '@/components/Loader';
 import Fx from '@/components/Fx';
+import Sound from '@/components/Sound';
 
 const display = Bodoni_Moda({ subsets: ['latin'], style: ['normal', 'italic'], weight: ['400', '500', '600'], variable: '--f-display', display: 'swap' });
 const sans = Montserrat({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--f-sans', display: 'swap' });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         {children}
         <Fx />
+        <Sound />
       </body>
     </html>
   );

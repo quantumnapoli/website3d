@@ -683,3 +683,8 @@ main > section { position: relative; }
 @keyframes rt-blink { 50% { border-color: #fff; } }
 @media (hover: none), (pointer: coarse) { .rt-dot, .rt-tag { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rt { display: none; } }
+
+/* ---------- Audio d'ambiente (components/Sound.tsx): pulsante a metà altezza sul bordo, fuori dalla zona del badge ---------- */
+.snd { position: fixed; right: 6px; top: 34%; z-index: 90; width: 44px; height: 44px; margin-top: -22px; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: var(--steel-950); color: var(--gold-hi); border: 1px solid var(--gold); transition: background 0.3s, color 0.3s, border-color 0.3s; }
+.snd:hover, .snd[aria-pressed='true'] { background: var(--gold-hi); border-color: var(--gold-hi); color: #0b0c0e; }

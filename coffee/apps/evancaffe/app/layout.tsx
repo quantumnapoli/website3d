@@ -3,6 +3,7 @@ import { Archivo, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import Loader from '@/components/Loader';
 import Fx from '@/components/Fx';
+import Sound from '@/components/Sound';
 
 const archivo = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--f-sans', display: 'swap' });
 const plexMono = IBM_Plex_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono', display: 'swap' });
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         {children}
         <Fx />
+        <Sound />
       </body>
     </html>
   );

@@ -87,3 +87,7 @@ Regola: solo `transform`, `opacity`, colore/text-shadow; mai layout (CLS).
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Il puntatore è un tizzone: muovendolo sprizza faville su canvas (massimo 140, dal bianco-fiamma all'arancio brace); clic o tocco = colpo di mantice. Il canvas disegna solo finché ci sono faville vive. I `.btn` hanno una brace radiale che segue il puntatore.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Fuoco di legna» (2/12/2026)
+`components/Sound.tsx`: brace (rumore bruno sotto i 260 Hz che respira a 0,23 Hz) e scoppiettii fitti e irregolari (1–3 schiocchi di rumore bianco in banda 1,6–5 kHz ogni 60–520 ms).
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo destro, a metà altezza; 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

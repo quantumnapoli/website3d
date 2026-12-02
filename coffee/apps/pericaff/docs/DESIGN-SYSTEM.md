@@ -93,3 +93,7 @@ Solo `transform`/`opacity`/`clip-path`/pittura: nessuna animazione di layout (mi
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Un seguipersona caldo insegue il puntatore con 0,9 s di ritardo e la sala si abbassa del 34 % (un solo elemento 512 px scalato ×9, nessun ridisegno a tutto schermo); sui comandi il cerchio si stringe. `.btn` magnetici. **Touch**: ogni tocco è un lampo di proiettore.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Cabina di proiezione» (2/12/2026)
+`components/Sound.tsx`: proiettore (un secondo di nastro con 24 scatti in ciclo, in banda a 2,3 kHz), motore a 72 Hz, silenzio della sala, ogni 6–13 s il tonfo di una giunta.
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo destro al 60 % dell'altezza (sotto il sottotitolo della hero); 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

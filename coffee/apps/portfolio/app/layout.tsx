@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Instrument_Serif, Inter_Tight } from 'next/font/google';
 import './globals.css';
 import Fx from '@/components/Fx';
+import Sound from '@/components/Sound';
 
 const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--f-serif', display: 'swap' });
 const sans = Inter_Tight({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--f-sans', display: 'swap' });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#index">Vai all&apos;indice dei progetti</a>
         {children}
         <Fx />
+        <Sound />
       </body>
     </html>
   );

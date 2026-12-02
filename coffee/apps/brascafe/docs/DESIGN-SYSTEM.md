@@ -87,3 +87,7 @@ pin più corti (hero +380%, stabilimento +170%).
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Canvas a densità 1 (~30 fps, fermo a scheda nascosta) con 30 granelli di polline (13 su touch) che salgono lenti e si scostano dal puntatore; una goccia di rugiada segue il cursore, si allunga con la velocità e torna tonda con un elastico.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Piantagione all'alba» (2/12/2026)
+`components/Sound.tsx`: vento tra le foglie (rumore filtrato, un LFO a 0,11 Hz apre e chiude il filtro), ogni 5–11 s il richiamo di un uccello (2–3 glissandi brevi tra 2,2 e 5 kHz).
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo destro, a metà altezza; 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

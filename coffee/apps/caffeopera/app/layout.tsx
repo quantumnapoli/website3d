@@ -3,6 +3,7 @@ import { Instrument_Serif, Barlow } from 'next/font/google';
 import './globals.css';
 import Loader from '@/components/Loader';
 import Fx from '@/components/Fx';
+import Sound from '@/components/Sound';
 
 const serif = Instrument_Serif({ weight: '400', style: ['normal', 'italic'], subsets: ['latin'], variable: '--font-serif', display: 'swap' });
 const sans = Barlow({ weight: ['400', '500'], subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         {children}
         <Fx />
+        <Sound />
       </body>
     </html>
   );

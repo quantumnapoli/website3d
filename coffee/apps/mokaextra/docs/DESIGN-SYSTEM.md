@@ -102,3 +102,7 @@ Extra Blend). Nessuna icon-font.
 `components/Fx.tsx`, montato nel layout dopo i contenuti; parte con `onReveal`, quindi dopo il loading.
 Due riflessi senza blend-mode seguono il puntatore: uno cremisi largo (1,5 s di ritardo) e uno d'oro stretto (0,5 s) che si stira nella direzione del gesto. Su touch i riflessi vagano da soli (solo CSS, 17–26 s). Filo di luce che attraversa i `.btn-gold` al passaggio.
 Regole: elementi decorativi `aria-hidden` con `pointer-events: none`, il cursore di sistema resta visibile; solo `transform`/`opacity` (o canvas); nessun effetto con `prefers-reduced-motion`.
+
+## Audio d'ambiente — «Velluto» (2/12/2026)
+`components/Sound.tsx`: accordo grave (fa minore con la nona, onde triangolari) dietro un filtro che respira a 0,07 Hz; ogni 7–14 s una carezza (fruscio in banda che cresce e si spegne in 3 s).
+Sintetizzato con Web Audio (nessun file, nessun costo di rete). Parte solo dal pulsante `.snd` (bordo sinistro su desktop (a destra ci sono i numeri romani), bordo destro sotto i 900 px; 44×44 px, `aria-pressed`, etichetta «Attiva/Disattiva l'audio d'ambiente»), sfuma in 1,8 s, si spegne in 0,5 s e si sospende a scheda nascosta. Nessun avvio automatico.

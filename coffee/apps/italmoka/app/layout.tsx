@@ -4,6 +4,7 @@ import '../styles/globals.css';
 import '../styles/loader.css';
 import Loader from '@/components/Loader';
 import Fx from '@/components/Fx';
+import Sound from '@/components/Sound';
 
 const display = Bodoni_Moda({
   subsets: ['latin'],
@@ -43,6 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <Fx />
+        <Sound />
       </body>
     </html>
   );
