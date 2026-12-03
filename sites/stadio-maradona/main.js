@@ -13,6 +13,7 @@ import { createBenches } from './benches.js';
 import { createCity, createHorizon, sunPosition } from './city.js';
 import { createChoreo, createLights, createSound } from './show.js';
 import { createPenalty } from './penalty.js';
+import { createLineup, MODULI } from './lineup.js';
 
 const S = STADIUM;
 const $ = (s) => document.querySelector(s);
@@ -395,7 +396,7 @@ function build(roster, cityData) {
   const hit = $('#hit');
   const controls = createControls(camera, hit, { onTap, onHover });
   window.__ctl = controls;
-  let mode = 'intro'; // intro | orbit | seat | flying | game (rigori)
+  let mode = 'intro'; // intro | orbit | seat | flying | game (rigori) | show (presentazione della squadra)
   let selected = -1;
   let standing = false;
   const tip = $('#tip');
@@ -421,10 +422,17 @@ function build(roster, cityData) {
     if (selected < 0) selectSeat(seatFromForm());
   }
   function leaveExplorer() {
-    if (mode === 'seat' || mode === 'flying' || mode === 'game') return;
+    // tornando su verso l'intro si chiude tutto: rigori, presentazione, volo del drone, voli di camera.
+    // Prima la camera restava ferma sul posto mentre la pagina scorreva sotto.
+    stopKick(); unfocus();
+    if (lineup && lineup.active) lineup.stop();
+    if (droneTween) { droneTween.kill(); droneTween = null; sound.drone(false); press(droneBtn, false); }
+    if (flyTw) { flyTw.kill(); flyTw = null; }
+    closePops(); closePanel();
     controls.state.enabled = false;
     mode = 'intro';
-    document.body.classList.remove('is-exploring', 'is-seated');
+    labels.visible = true; marker.visible = selected >= 0;
+    document.body.classList.remove('is-exploring', 'is-seated', 'is-cinema', 'is-kicking');
     tip.classList.remove('is-on');
   }
 
@@ -465,7 +473,7 @@ function build(roster, cityData) {
     if (ms) tipTimer = setTimeout(() => tip.classList.remove('is-on'), ms);
   }
   function onTap(x, y, dbl) {
-    if (mode === 'flying') return;
+    if (mode === 'flying' || mode === 'show') return;
     const pl = pickPlayer(x, y);
     if (pl) {
       screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]);
@@ -566,6 +574,7 @@ function build(roster, cityData) {
     const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
     return lookNow.copy(camera.position).addScaledVector(dir, 60);
   }
+  let flyTw = null;
   function fly(toPos, toLook, toFov, done, dur = 2.2) {
     mode = 'flying';
     controls.state.enabled = false;
@@ -573,7 +582,8 @@ function build(roster, cityData) {
     const mid = p0.clone().lerp(toPos, 0.5); mid.y = Math.max(p0.y, toPos.y) + p0.distanceTo(toPos) * 0.25;
     const t = { k: 0 };
     const a = new THREE.Vector3(), b = new THREE.Vector3(), L = new THREE.Vector3();
-    gsap.to(t, {
+    if (flyTw) flyTw.kill();
+    flyTw = gsap.to(t, {
       k: 1, duration: reducedMotion ? 0.01 : dur, ease: 'power2.inOut',
       onUpdate: () => {
         a.lerpVectors(p0, mid, t.k); b.lerpVectors(mid, toPos, t.k);
@@ -582,15 +592,15 @@ function build(roster, cityData) {
         camera.lookAt(L);
         camera.fov = f0 + (toFov - f0) * t.k; camera.updateProjectionMatrix();
       },
-      onComplete: () => { controls.state.fov = controls.state.goalFov = camera.fov; done(); controls.state.enabled = true; },
+      onComplete: () => { flyTw = null; controls.state.fov = controls.state.goalFov = camera.fov; done(); controls.state.enabled = true; },
     });
   }
   const pitchTarget = new THREE.Vector3(0, 0, 0);
   // in verticale serve un fov verticale più ampio, altrimenti l'orizzonte visibile si restringe troppo
   const seatFov = () => (camera.aspect < 1 ? 50 + 28 / Math.max(camera.aspect, 0.4) * 0.5 : 60);
   function flyToSeat(i) {
-    if (i < 0) return;
-    unfocus(); stopKick();
+    if (i < 0 || mode === 'flying') return;
+    unfocus(); stopKick(); stopShow();
     selectSeat(i);
     const eye = eyeOf(i);
     marker.visible = false;
@@ -601,8 +611,11 @@ function build(roster, cityData) {
     fly(eye, pitchTarget, seatFov(), () => { controls.setSeat(eye, pitchTarget, seatFov()); controls.state.yawLimit = Math.PI * 0.75; mode = 'seat'; });
   }
   function toOverview() {
+    // Esc e "Vista d'insieme" funzionano anche durante i rigori e la presentazione
+    if (kickMode) stopKick();
+    stopShow();
     if (mode !== 'seat') return;
-    unfocus(); stopKick();
+    unfocus();
     const st = controls.state;
     // ritorno in quota sopra il settore scelto
     const ang = Math.atan2(camera.position.z, camera.position.x);
@@ -622,9 +635,10 @@ function build(roster, cityData) {
   });
   const closePanel = () => { panel.classList.remove('is-open'); bChange.setAttribute('aria-expanded', 'false'); bChange.textContent = 'Cambia posto'; };
   $('#b-stand').addEventListener('click', (e) => {
+    if (kickMode || mode === 'show') return; // durante rigori e presentazione la camera non è la tua
     standing = !standing;
     e.currentTarget.setAttribute('aria-pressed', String(standing));
-    e.currentTarget.textContent = standing ? 'Seduto' : 'In piedi';
+    // il testo resta "In piedi": lo stato lo dice aria-pressed (e lo stile del pulsante)
     if (selected >= 0) {
       selectSeat(selected);
       if (mode === 'seat') gsap.to(controls.state.eye, { y: eyeOf(selected).y, duration: 0.6, ease: 'power2.inOut' });
@@ -664,6 +678,7 @@ function build(roster, cityData) {
   }
   timeBtn.addEventListener('click', () => {
     const open = timePop.hidden;
+    closePops();
     timePop.hidden = !open;
     timeBtn.setAttribute('aria-expanded', String(open));
     if (open && !timeState.on) setHour(21, false);
@@ -688,7 +703,7 @@ function build(roster, cityData) {
     fieldEye.set(0, camera.aspect < 1 ? 2.6 : 1.7, camera.aspect < 1 ? 19 : 13);
     fly(fieldEye, fieldLook, seatFov(), () => { controls.setSeat(fieldEye, fieldLook, seatFov()); controls.state.yawLimit = Math.PI; mode = 'seat'; });
   }
-  $('#b-field').addEventListener('click', () => { unfocus(); stopKick(); toField(); });
+  $('#b-field').addEventListener('click', () => { unfocus(); stopKick(); stopShow(); toField(); });
   // primo piano di un giocatore 3D: la camera vola davanti al busto, che gira lento sul piedistallo
   let focused = null;
   function unfocus() { if (focused) { focused.focus = false; focused = null; squad.setDim(1); } }
@@ -712,6 +727,7 @@ function build(roster, cityData) {
   }
   const squadBtn = $('#b-squad');
   squadBtn.addEventListener('click', () => {
+    if (kickMode || mode === 'show') return;
     squad.group.visible = !squad.group.visible;
     squadBtn.setAttribute('aria-pressed', String(squad.group.visible));
   });
@@ -738,7 +754,7 @@ function build(roster, cityData) {
   const press = (el, v) => el.setAttribute('aria-pressed', String(v));
   // vista "da spettacolo": come la vista dal posto, ma da un punto scelto
   function flyView(eye, look, fov, yawLimit = 0.9, dur = 2.2) {
-    unfocus();
+    unfocus(); stopShow();
     marker.visible = false; labels.visible = false;
     tip.classList.remove('is-on');
     document.body.classList.add('is-seated');
@@ -751,6 +767,7 @@ function build(roster, cityData) {
   choreoBtn.addEventListener('click', () => {
     if (choreo.on) { choreo.hide(); press(choreoBtn, false); choreoPop.hidden = true; return; }
     const open = choreoPop.hidden; closePops(); choreoPop.hidden = !open;
+    choreoBtn.setAttribute('aria-expanded', String(open));
     if (open) choreoText.focus({ preventScroll: true });
   });
   $('#choreopop').addEventListener('submit', (e) => {
@@ -790,7 +807,7 @@ function build(roster, cityData) {
   goalsGrp.traverse((o) => { if (o.userData.net === 1) goalNets.push(o); });
   function startKick() {
     if (mode === 'flying') return;
-    unfocus(); closePanel(); closePops();
+    stopShow(); unfocus(); closePanel(); closePops();
     tip.classList.remove('is-on');
     kickMode = true; press(kickBtn, true);
     squadWasVisible = squad.group.visible; squad.group.visible = false;
@@ -839,9 +856,170 @@ function build(roster, cityData) {
     if (type === 'end') {
       if (d.win === 'home') { shoutText('Napoli vince!', `${d.h} a ${d.a} ai rigori`); screens.userData.paint('Napoli', `${d.h}-${d.a} ai rigori`); hype = 1; sound.roar(1, 8); }
       else shoutText('Vincono gli ospiti', `${d.a} a ${d.h} ai rigori`);
+      recordPenalties(d);
     }
   }
   function shootAt(x, y) { kick.tap(x, y); }
+
+  /* ---------- record dei rigori e sfida via link (#sfida=4-3&da=Nome) ---------- */
+  const PK_KEY = 'casa-azzurra:rigori';
+  const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch { return d; } };
+  const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* niente memoria: pazienza */ } };
+  const pkRec = readJSON(PK_KEY, { giocate: 0, vinte: 0, best: null });
+  let challenge = null; // { h, a, da } dal link
+  let lastGame = null;
+  const pkScore = (r) => (r ? (r.h - r.a) * 10 + r.h : -1e9); // vince lo scarto, a parità più gol
+  function recordPenalties(d) {
+    lastGame = { h: d.h, a: d.a };
+    pkRec.giocate++; if (d.win === 'home') pkRec.vinte++;
+    if (d.win === 'home' && pkScore(lastGame) > pkScore(pkRec.best)) pkRec.best = { ...lastGame };
+    writeJSON(PK_KEY, pkRec);
+    if (challenge) {
+      const won = pkScore(lastGame) > pkScore(challenge), tie = pkScore(lastGame) === pkScore(challenge);
+      setTimeout(() => shoutText(won ? 'Sfida vinta' : tie ? 'Pari' : 'Sfida persa', `${challenge.da || 'Il tuo amico'}: ${challenge.h}-${challenge.a} · tu: ${d.h}-${d.a}`), 2200);
+    }
+    challengeBtn.hidden = false;
+  }
+  // pulsante "Sfida un amico" nel pannello di fine lotteria
+  const challengeBtn = document.createElement('button');
+  challengeBtn.type = 'button'; challengeBtn.className = 'mini'; challengeBtn.textContent = 'Sfida un amico'; challengeBtn.hidden = true;
+  document.querySelector('.pk__end')?.appendChild(challengeBtn);
+  challengeBtn.addEventListener('click', () => {
+    if (!lastGame) return;
+    const name = (readJSON(PASS_KEY, {}).nome || '').trim();
+    const url = `${location.origin}${location.pathname}#sfida=${lastGame.h}-${lastGame.a}${name ? `&da=${encodeURIComponent(name)}` : ''}`;
+    shareLink(url, `Ai rigori al Maradona ho fatto ${lastGame.h} a ${lastGame.a}. Riesci a fare meglio?`, challengeBtn);
+  });
+  /** condivide con il pannello di sistema, altrimenti copia negli appunti; il pulsante conferma a voce bassa */
+  async function shareLink(url, text, btn) {
+    const label = btn.textContent;
+    const done = (msg) => { btn.textContent = msg; setTimeout(() => { btn.textContent = label; }, 2200); };
+    if (navigator.share && isMobile) { try { await navigator.share({ title: 'Casa Azzurra', text, url }); return; } catch { /* annullato: si prova a copiare */ } }
+    try { await navigator.clipboard.writeText(url); done('Link copiato'); } catch { window.prompt('Copia il link', url); }
+  }
+
+  /* ---------- formazione del giorno e presentazione dello speaker ---------- */
+  const xiBtn = $('#x-xi'), xiPop = $('#xipop');
+  const lineup = createLineup({
+    roster: roster ? roster.giocatori : [], squad, sound, camera,
+    paint: (a, b) => screens.userData.paint(a, b),
+    onStart: () => {
+      stopKick(); unfocus(); closePanel(); closePops();
+      if (flyTw) { flyTw.kill(); flyTw = null; }
+      tip.classList.remove('is-on');
+      mode = 'show'; controls.state.enabled = false;
+      camera.clearViewOffset();
+      squad.group.visible = true; press(squadBtn, true);
+      marker.visible = false; labels.visible = false;
+      $('#cine-cap').dataset.k = 'Formazione'; $('#cine-cap').textContent = 'Presentazione';
+      $('#cine-skip').textContent = 'Salta';
+      document.body.classList.add('is-cinema', 'is-seated');
+      press(xiBtn, true);
+    },
+    onEnd: (finished) => {
+      document.body.classList.remove('is-cinema');
+      $('#cine-cap').dataset.k = 'Volo'; $('#cine-skip').textContent = 'Salta il volo';
+      press(xiBtn, false);
+      if (mode === 'show') {
+        const look = camera.position.clone().add(new THREE.Vector3(0, 0, -20).applyQuaternion(camera.quaternion));
+        controls.setSeat(camera.position.clone(), look, camera.fov); controls.state.yawLimit = Math.PI; controls.state.enabled = true; mode = 'seat';
+      }
+      $('#sel-title').textContent = 'Formazione del giorno';
+      $('#sel-hint').textContent = finished ? 'Squadra presentata. Trascina per guardarti intorno, "In campo" per tornare alla rosa.' : 'Presentazione interrotta.';
+      $('#stats').hidden = true;
+    },
+  });
+  function stopShow() { if (lineup.active) lineup.stop(); }
+  xiBtn.addEventListener('click', () => {
+    if (lineup.active) { lineup.stop(); return; }
+    const open = xiPop.hidden; closePops(); xiPop.hidden = !open;
+    xiBtn.setAttribute('aria-expanded', String(open));
+    if (open) lineup.renderEditor();
+  });
+  $('#xi-deploy').addEventListener('click', () => {
+    if (mode === 'flying') return;
+    stopKick(); closePops();
+    squad.group.visible = true; press(squadBtn, true);
+    lineup.deploy();
+    $('#sel-title').textContent = 'Formazione del giorno';
+    $('#sel-hint').textContent = `${MODULI[lineup.state.mod].label}${lineup.state.custom ? '' : ' · esempio, non ufficiale'}. Titolari sul prato, panchina lungo la linea laterale.`;
+    const portrait = camera.aspect < 1;
+    flyView(new THREE.Vector3(-8, portrait ? 34 : 24, portrait ? 48 : 44), new THREE.Vector3(-28, 0, 0), portrait ? 70 : 48, 1.2);
+    $('#stats').hidden = true;
+  });
+  $('#xi-present').addEventListener('click', () => { if (mode !== 'flying') lineup.present(); });
+  $('#xi-share').addEventListener('click', (e) => shareLink(lineup.shareUrl(), `La mia formazione del Napoli: ${MODULI[lineup.state.mod].label}`, e.currentTarget));
+  $('#xi-reset').addEventListener('click', () => { closePops(); lineup.undeploy(); });
+
+  /* ---------- pass del tifoso: un'immagine con nome, posto, formazione e record ai rigori ---------- */
+  const PASS_KEY = 'casa-azzurra:pass';
+  const passBtn = $('#x-pass'), passPop = $('#passpop'), passName = $('#p-name'), passImg = $('#p-img');
+  passName.value = readJSON(PASS_KEY, {}).nome || '';
+  passBtn.addEventListener('click', () => {
+    const open = passPop.hidden; closePops(); passPop.hidden = !open;
+    passBtn.setAttribute('aria-expanded', String(open));
+    if (open) passName.focus({ preventScroll: true });
+  });
+  let passBlob = null;
+  $('#passpop').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nome = passName.value.trim().slice(0, 22) || 'Tifoso azzurro';
+    writeJSON(PASS_KEY, { nome });
+    const seat = selected >= 0 ? seatInfo(selected) : null;
+    const c = drawPass({
+      nome,
+      posto: seat ? { settore: seat.block.sector.name, anello: seat.block.tier.name, fila: seat.row, posto: seat.seat } : null,
+      mod: MODULI[lineup.state.mod].label, custom: lineup.state.custom,
+      xi: lineup.state.xi.map((n) => (roster ? roster.giocatori.find((p) => p.numero === n) : null)).filter(Boolean),
+      slots: MODULI[lineup.state.mod].slots,
+      rigori: pkRec,
+    });
+    passBlob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    if (passImg.src) URL.revokeObjectURL(passImg.src);
+    passImg.src = URL.createObjectURL(passBlob); passImg.hidden = false;
+    $('#p-actions').hidden = false;
+    sound.shutter();
+  });
+  $('#p-down').addEventListener('click', () => {
+    if (!passBlob) return;
+    const a = document.createElement('a'); a.download = 'pass-casa-azzurra.png'; a.href = passImg.src; a.click();
+  });
+  $('#p-share').addEventListener('click', async (e) => {
+    if (!passBlob) return;
+    const file = new File([passBlob], 'pass-casa-azzurra.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Il mio pass Casa Azzurra' }); return; } catch { /* annullato */ }
+    }
+    shareLink(`${location.origin}${location.pathname}#${lineup.toHash()}`, 'Il mio Napoli in 3D', e.currentTarget);
+  });
+
+  /* ---------- link in arrivo: formazione o sfida ai rigori ---------- */
+  const invite = $('#invite');
+  function showInvite(text, cta, act) {
+    invite.querySelector('p').textContent = text;
+    const b = invite.querySelector('[data-act="go"]'); b.textContent = cta;
+    b.onclick = () => { invite.hidden = true; goExplorer(act); };
+    invite.hidden = false;
+  }
+  invite.querySelector('[data-act="close"]').addEventListener('click', () => { invite.hidden = true; });
+  /** porta la pagina all'esploratore e poi esegue l'azione */
+  function goExplorer(act) {
+    const run = () => { if (mode === 'intro') enterExplorer(); act(); };
+    if (document.body.classList.contains('is-exploring')) { run(); return; }
+    const el = document.getElementById('posti');
+    if (lenis && lenis.scrollTo) lenis.scrollTo(el, { immediate: true, force: true }); else el.scrollIntoView();
+    ScrollTrigger.refresh();
+    requestAnimationFrame(() => requestAnimationFrame(run));
+  }
+  const sfida = /(?:^|[#&])sfida=(\d{1,2})-(\d{1,2})(?:&da=([^&]*))?/.exec(location.hash);
+  if (sfida) {
+    let da = ''; try { da = decodeURIComponent(sfida[3] || '').replace(/[<>]/g, '').slice(0, 22); } catch { da = ''; }
+    challenge = { h: +sfida[1], a: +sfida[2], da };
+    showInvite(`${da || 'Un amico'} ti sfida ai rigori: ha vinto ${challenge.h} a ${challenge.a}. Riesci a fare meglio?`, 'Accetta la sfida', () => startKick());
+  } else if (lineup.fromLink) {
+    const s = lineup.state;
+    showInvite(`Ti hanno mandato una formazione: ${MODULI[s.mod].label}. Lo speaker la presenta allo stadio.`, 'Presentala', () => lineup.present());
+  }
 
   // volo del drone: da sopra la Mostra d'Oltremare, Piazzale Tecchio, il tetto, giù fino al prato
   const droneBtn = $('#x-drone'), cine = $('#cine');
@@ -852,7 +1030,7 @@ function build(roster, cityData) {
   let droneTween = null;
   function startDrone() {
     if (mode === 'flying') return;
-    stopKick(); unfocus(); closePops();
+    stopKick(); stopShow(); unfocus(); closePops();
     mode = 'flying'; controls.state.enabled = false;
     press(droneBtn, true);
     document.body.classList.add('is-cinema');
@@ -891,7 +1069,7 @@ function build(roster, cityData) {
     $('#stats').hidden = true;
   }
   droneBtn.addEventListener('click', () => { if (droneTween) { droneTween.progress(1); } else startDrone(); });
-  $('#cine-skip').addEventListener('click', () => { if (droneTween) droneTween.progress(1); });
+  $('#cine-skip').addEventListener('click', () => { if (droneTween) droneTween.progress(1); else stopShow(); });
 
   // suono
   const soundBtn = $('#x-sound');
@@ -924,7 +1102,11 @@ function build(roster, cityData) {
     const fl = $('#flash'); gsap.fromTo(fl, { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: 'power2.out' });
   });
 
-  function closePops() { timePop.hidden = true; choreoPop.hidden = true; timeBtn.setAttribute('aria-expanded', 'false'); }
+  function closePops() {
+    timePop.hidden = true; choreoPop.hidden = true; xiPop.hidden = true; passPop.hidden = true;
+    timeBtn.setAttribute('aria-expanded', 'false'); choreoBtn.setAttribute('aria-expanded', 'false');
+    xiBtn.setAttribute('aria-expanded', 'false'); passBtn.setAttribute('aria-expanded', 'false');
+  }
   const compassNeedle = $('#compass-dial'), compassTxt = $('#compass-txt');
   const fwd = new THREE.Vector3();
   const DIRS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'];
@@ -932,7 +1114,7 @@ function build(roster, cityData) {
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
+    flyToSeat: (i) => flyToSeat(i), toOverview, lineup, stopShow, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -998,7 +1180,7 @@ function build(roster, cityData) {
   }
   stage.onFrame((t, dt) => {
     squad.update(t, camera);
-    heroes.group.visible = squad.state.appear > 0.45;
+    heroes.group.visible = squad.state.appear > 0.45 && !(lineup && lineup.arranged);
     heroes.update(t, camera, dt);
     placeBubble();
     fans.uniforms.uAppear.value = seats.reveal.value;
@@ -1010,6 +1192,7 @@ function build(roster, cityData) {
       camera.lookAt(0, cam.ty, 0);
       setShift(cam.shift);
     } else if (mode === 'game') kick.update(dt);
+    else if (mode === 'show') lineup.update(dt);
     else if (mode !== 'flying') controls.update(Math.min(dt, 0.05));
     pin.position.y = 2.6 + Math.sin(t * 3) * 0.3;
     halo.scale.setScalar(1 + (Math.sin(t * 3) * 0.5 + 0.5) * 0.6);
@@ -1505,3 +1688,77 @@ if (webglAvailable()) {
 }
 // lo scroll dentro l'esploratore è gestito dai controlli, non da Lenis
 if (lenis && lenis.stop) { /* Lenis resta attivo sul resto della pagina */ }
+
+/* =========================================================== pass del tifoso */
+/** Immagine 1080×1350 (formato dei social): nome, posto scelto, formazione del giorno, record ai rigori. */
+function drawPass({ nome, posto, mod, custom, xi, slots, rigori }) {
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  // fondo: notte azzurra con le righe diagonali delle figurine
+  const bg = g.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0b2a4f'); bg.addColorStop(0.55, '#081528'); bg.addColorStop(1, '#05090f');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.save(); g.strokeStyle = 'rgba(55,182,234,.06)'; g.lineWidth = 26;
+  for (let i = -H; i < W; i += 80) { g.beginPath(); g.moveTo(i, H); g.lineTo(i + H, 0); g.stroke(); }
+  g.restore();
+  const PAD = 72;
+  // testata
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.font = '400 64px beNapoli, sans-serif'; g.fillStyle = '#ffffff';
+  g.fillText('CASA ', PAD, 128);
+  const w0 = g.measureText('CASA ').width; g.fillStyle = '#37b6ea'; g.fillText('AZZURRA', PAD + w0, 128);
+  g.font = '600 24px "JetBrains Mono", monospace'; g.fillStyle = '#ffd23f';
+  g.fillText('PASS DEL TIFOSO', PAD, 172);
+  g.textAlign = 'right'; g.fillStyle = '#8fa3ba';
+  g.fillText(new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase(), W - PAD, 172);
+  g.textAlign = 'left';
+  // nome
+  let size = 124; const N = nome.toUpperCase();
+  do { g.font = `400 ${size}px beNapoli, sans-serif`; size -= 4; } while (g.measureText(N).width > W - PAD * 2 && size > 48);
+  g.fillStyle = '#ffffff'; g.fillText(N, PAD, 318);
+  g.fillStyle = '#ffd23f'; g.fillRect(PAD, 346, 120, 8);
+  // posto
+  const label = (t, x, y) => { g.font = '600 22px "JetBrains Mono", monospace'; g.fillStyle = '#8fa3ba'; g.fillText(t, x, y); };
+  const value = (t, x, y, s = 46) => { g.font = `400 ${s}px beNapoli, sans-serif`; g.fillStyle = '#ffffff'; g.fillText(t, x, y); };
+  label('IL MIO POSTO', PAD, 424);
+  if (posto) {
+    value(posto.settore.toUpperCase(), PAD, 478, 54);
+    g.font = '600 26px "JetBrains Mono", monospace'; g.fillStyle = '#b3c0cf';
+    g.fillText(`${posto.anello.toUpperCase()} · FILA ${posto.fila} · POSTO ${posto.posto}`, PAD, 520);
+  } else value('OVUNQUE, PURCHÉ AL MARADONA', PAD, 478, 40);
+  // record ai rigori
+  label('AI RIGORI', W - PAD - 300, 424);
+  value(rigori.giocate ? `${rigori.vinte} SU ${rigori.giocate}` : 'DA GIOCARE', W - PAD - 300, 478, 54);
+  g.font = '600 22px "JetBrains Mono", monospace'; g.fillStyle = '#b3c0cf';
+  g.fillText(rigori.best ? `MIGLIORE ${rigori.best.h}-${rigori.best.a}` : 'LOTTERIE VINTE', W - PAD - 300, 520);
+  // formazione: mini campo verticale, si attacca verso l'alto
+  const fx = PAD, fy = 600, fw = W - PAD * 2, fh = 616;
+  g.fillStyle = '#123d22'; g.beginPath(); g.roundRect(fx, fy, fw, fh, 28); g.fill();
+  g.save(); g.beginPath(); g.roundRect(fx, fy, fw, fh, 28); g.clip();
+  for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.05)'; g.fillRect(fx, fy + (fh / 8) * i, fw, fh / 8); }
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 4;
+  g.strokeRect(fx + 30, fy + 30, fw - 60, fh - 30); // metà campo in alto, la propria porta in basso
+  g.beginPath(); g.arc(fx + fw / 2, fy + 30, 90, 0, Math.PI); g.stroke();
+  g.strokeRect(fx + fw / 2 - 200, fy + fh - 150, 400, 150);
+  g.strokeRect(fx + fw / 2 - 90, fy + fh - 55, 180, 55);
+  g.restore();
+  g.font = '600 22px "JetBrains Mono", monospace'; g.fillStyle = '#ffd23f';
+  g.fillText(`FORMAZIONE ${mod}`, fx + 30, fy - 18);
+  if (!custom) { g.textAlign = 'right'; g.fillStyle = '#8fa3ba'; g.fillText('ESEMPIO, NON UFFICIALE', fx + fw - 30, fy - 18); g.textAlign = 'left'; }
+  xi.forEach((p, i) => {
+    const [u, v] = slots[i];
+    const x = fx + 70 + ((v + 1) / 2) * (fw - 140), y = fy + fh - 74 - ((u - 0.06) / 0.81) * (fh - 170);
+    g.fillStyle = '#37b6ea'; g.beginPath(); g.arc(x, y, 34, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#04121c'; g.textAlign = 'center'; g.font = '400 36px beNapoli, sans-serif'; g.fillText(String(p.numero), x, y + 13);
+    g.fillStyle = '#ffffff'; g.font = '700 22px "JetBrains Mono", monospace';
+    const t = p.cognome.toUpperCase();
+    g.fillText(t.length > 12 ? t.slice(0, 11) + '.' : t, x, y + 66);
+    g.textAlign = 'left';
+  });
+  // piede
+  g.font = '500 19px "JetBrains Mono", monospace'; g.fillStyle = '#6f8299';
+  g.fillText('STADIO DIEGO ARMANDO MARADONA · FUORIGROTTA, NAPOLI', PAD, H - 92);
+  g.fillText('PROGETTO DIMOSTRATIVO NON UFFICIALE · NON È UN BIGLIETTO', PAD, H - 62);
+  return c;
+}

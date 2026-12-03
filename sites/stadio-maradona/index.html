@@ -119,14 +119,18 @@
       <nav class="dock" id="dock" aria-label="Spettacolo">
         <button type="button" class="dock__b" id="x-drone" aria-pressed="false" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5M16 7h5M5.5 7v2M18.5 7v2M8 12h8l-1.5 4h-5z"/><circle cx="12" cy="10" r="1.6"/></svg><span>Volo</span></button>
-        <button type="button" class="dock__b" id="x-choreo" aria-pressed="false" aria-controls="choreopop" data-hover>
+        <button type="button" class="dock__b" id="x-choreo" aria-pressed="false" aria-expanded="false" aria-controls="choreopop" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="5" height="4"/><rect x="9.5" y="5" width="5" height="4"/><rect x="16" y="5" width="5" height="4"/><rect x="3" y="11" width="5" height="4"/><rect x="9.5" y="11" width="5" height="4"/><rect x="16" y="11" width="5" height="4"/><path d="M5.5 15v4M12 15v4M18.5 15v4"/></svg><span>Coreografia</span></button>
         <button type="button" class="dock__b" id="x-torch" aria-pressed="false" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="9" width="8" height="12" rx="2"/><path d="M12 2v3M5.5 4.5l2 2M18.5 4.5l-2 2"/></svg><span>Torce</span></button>
+        <button type="button" class="dock__b" id="x-xi" aria-pressed="false" aria-expanded="false" aria-controls="xipop" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 12h16"/><circle cx="12" cy="12" r="2.4"/><circle cx="8" cy="7" r="1"/><circle cx="16" cy="7" r="1"/><circle cx="12" cy="17.5" r="1"/></svg><span>Formazione</span></button>
         <button type="button" class="dock__b" id="x-kick" aria-pressed="false" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V6h18v14"/><path d="M3 10h18M7 6v14M11 6v14M15 6v14M19 6v14" opacity=".45"/><circle cx="12" cy="17" r="2.4"/></svg><span>Rigori</span></button>
         <button type="button" class="dock__b" id="x-sound" aria-pressed="false" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>Suono</span></button>
+        <button type="button" class="dock__b" id="x-pass" aria-expanded="false" aria-controls="passpop" data-hover>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M15 6v12" stroke-dasharray="2 2"/><path d="M6.5 10h5M6.5 13.5h3.5"/></svg><span>Pass</span></button>
         <button type="button" class="dock__b" id="x-photo" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Foto</span></button>
       </nav>
@@ -138,13 +142,39 @@
         </div>
         <p class="pop__note">Un cartoncino per posto, tutta la curva su due anelli.</p>
       </form>
+      <div class="pop pop--xi" id="xipop" role="dialog" aria-label="Formazione del giorno" hidden>
+        <p class="pop__k">Formazione del giorno</p>
+        <div class="pop__row xi__mods" role="group" aria-label="Modulo"></div>
+        <div class="xi__pitch" aria-label="Titolari"></div>
+        <p class="pop__note xi__note"></p>
+        <ul class="xi__list" aria-label="Rosa"></ul>
+        <div class="pop__row xi__acts">
+          <button type="button" class="mini mini--on" id="xi-present">Presenta la squadra</button>
+          <button type="button" class="mini" id="xi-deploy">Schiera in campo</button>
+          <button type="button" class="mini" id="xi-share">Copia link</button>
+          <button type="button" class="mini" id="xi-reset">Rimetti in fila</button>
+        </div>
+      </div>
+      <form class="pop pop--pass" id="passpop" hidden>
+        <label class="pop__k" for="p-name">Il tuo pass del tifoso</label>
+        <div class="pop__row">
+          <input type="text" id="p-name" maxlength="22" placeholder="Il tuo nome" autocomplete="nickname" spellcheck="false">
+          <button type="submit" class="mini mini--on">Crea il pass</button>
+        </div>
+        <p class="pop__note">Dentro ci sono il posto che hai scelto, la tua formazione e il record ai rigori. Resta sul tuo telefono: niente viene inviato.</p>
+        <img id="p-img" class="pass__img" alt="Anteprima del pass del tifoso" hidden>
+        <div class="pop__row" id="p-actions" hidden>
+          <button type="button" class="mini mini--on" id="p-share">Condividi</button>
+          <button type="button" class="mini" id="p-down">Scarica</button>
+        </div>
+      </form>
       <div class="shout" id="shout" aria-live="assertive"></div>
       <div class="compass" id="compass" aria-hidden="true">
         <div class="compass__dial" id="compass-dial"><span class="n">N</span><span class="e">E</span><span class="s">S</span><span class="w">O</span></div>
         <span class="compass__txt" id="compass-txt">N</span>
       </div>
 
-      <div class="tooltip" id="tip" role="status" aria-live="polite"></div>
+      <div class="tooltip" id="tip" aria-hidden="true"></div>
       <div class="bubble" id="bubble" aria-hidden="true"></div>
       <p class="concept-note">Progetto dimostrativo indipendente, non affiliato al Comune di Napoli né alla SSC Napoli. Modello e numerazione dei posti sono ricostruzioni indicative.</p>
       <p class="osm-credit">Quartiere: dati © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Altezze degli edifici stimate.</p>
@@ -153,9 +183,14 @@
   </main>
   <div class="cine" id="cine" aria-live="polite">
     <div class="cine__bar cine__bar--top"></div>
-    <div class="cine__bar cine__bar--bot"><span class="cine__cap" id="cine-cap">Mostra d'Oltremare</span><button type="button" class="chip" id="cine-skip">Salta il volo</button></div>
+    <div class="cine__bar cine__bar--bot"><span class="cine__cap" id="cine-cap" data-k="Volo">Mostra d'Oltremare</span><button type="button" class="chip" id="cine-skip">Salta il volo</button></div>
   </div>
+  <div class="call" id="call" aria-live="polite"></div>
   <div class="flash" id="flash" aria-hidden="true"></div>
+  <div class="invite" id="invite" role="dialog" aria-label="Invito" hidden>
+    <p></p>
+    <div class="pop__row"><button type="button" class="mini mini--on" data-act="go">Vai</button><button type="button" class="mini" data-act="close">Più tardi</button></div>
+  </div>
 
 </body>
 </html>

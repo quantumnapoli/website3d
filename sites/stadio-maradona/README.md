@@ -127,6 +127,7 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 | `city.js`, `media/city.json` | quartiere da OpenStreetMap (terreno, edifici, alberi, traffico, treni, etichette), orizzonte, posizione del sole |
 | `show.js` | coreografia, torce e fumogeni, folla sintetizzata (Web Audio) |
 | `penalty.js` | lotteria dei rigori: tiro col gesto, parata in prima persona, portiere e rigorista ospiti, rete animata |
+| `lineup.js` | formazione del giorno: editor, schieramento delle figurine, presentazione dello speaker, link condivisibile |
 | `scripts/osm-city.py`, `scripts/check-city.mjs` | conversione OSM e verifica dell'esterno e dello spettacolo |
 | `scripts/check-seats.mjs` | verifica: esploratore, tocco sulle tribune, 5 posti, ritorno, fallback senza WebGL, desktop e mobile |
 
@@ -254,10 +255,60 @@ Il vecchio "tira in porta" (un tocco, un portiere a capsule) è sostituito da un
   primo portiere della rosa. Gli ospiti sono anonimi, con maglie di fantasia.
 - Speaker: "Gol! Gol del Napoli!" e "Che parata!" (ElevenLabs, voce "Marco", stessa eco degli annunci dei busti).
 
+### Formazione del giorno e presentazione dello speaker (dicembre 2026)
+
+`lineup.js`, pulsante **Formazione** nel dock:
+- **Editor**: cinque moduli (4-3-3, 4-2-3-1, 3-5-2, 4-4-2, 3-4-2-1), mini campo con gli undici titolari, rosa completa
+  con lo stato di ognuno (campo, panchina, tribuna). Si tocca un titolare e poi chi lo sostituisce (tra titolari si
+  scambiano di posto); fuori dal campo un tocco sposta tra panchina (massimo 12) e tribuna. La prima volta il campo
+  è riempito con una **formazione di esempio, non ufficiale**, ed è scritto in chiaro. Non c'è il nome
+  dell'allenatore: non è nei dati.
+- **Schiera in campo**: le figurine camminano sul prato nelle posizioni del modulo (metà campo verso la Curva A),
+  la panchina si allinea lungo la linea laterale lato tribune. "Rimetti in fila" le riporta a metà campo.
+- **Presenta la squadra**: bande cinema, la camera passa da una figurina all'altra, sottopancia con numero e cognome,
+  maxischermi aggiornati. Per ogni titolare lo speaker dice "Con il numero 8… Scott!" e **la curva risponde col
+  cognome**, poi la panchina (solo il coro), poi "Forza Napoli sempre!". "Salta" o Esc interrompono.
+- Audio: `media/audio/formazione.mp3` (162 s, 57 clip in un solo file) con l'indice `formazione.json`
+  (`a<numero>` speaker, `c<numero>` coro, `benvenuto`, `panchina`, `forza`). Voce ElevenLabs "Marco" con l'eco
+  da impianto dello stadio; il coro è la stessa voce moltiplicata, sfasata e riverberata (ffmpeg). Per Giovane e
+  Alisson lo speaker dice solo il numero, il cognome lo grida la curva.
+- La formazione resta in `localStorage` e va nel link: `#xi=433:1,17,4,13,22,8,68,11,7,19,21;p=12,14,…`.
+
+### Tre cose per il pubblico (se il sito diventa pubblico)
+
+1. **Formazione condivisa**: "Copia link" (o il pannello di condivisione del telefono) manda la propria formazione;
+   chi apre il link trova l'invito "Presentala" e sente lo speaker annunciare **la tua** squadra al Maradona.
+2. **Pass del tifoso** (pulsante **Pass**): un'immagine 1080×1350, il formato dei social, con il tuo nome, il posto
+   scelto (settore, anello, fila, posto), il mini campo con la tua formazione e il record ai rigori. Si condivide o
+   si scarica; tutto resta sul telefono, niente viene inviato. In basso: "progetto dimostrativo non ufficiale · non è
+   un biglietto".
+3. **Sfida ai rigori via link**: a fine lotteria "Sfida un amico" crea `#sfida=4-3&da=Nome`; l'amico apre il link,
+   accetta la sfida e alla fine il sito dice chi ha vinto (conta lo scarto, a parità i gol). Il record personale
+   (giocate, vinte, migliore) resta in `localStorage` e finisce nel pass.
+
+Idee che richiedono un backend (non fatte, niente dati inventati):
+- formazione ufficiale del giorno da un feed delle partite, con la presentazione che parte a un'ora fissa per tutti;
+- presenza in tempo reale: i posti occupati dagli altri visitatori si accendono, l'ola parte quando la fanno in tanti;
+- classifica della sfida ai rigori tra amici, coreografie della curva votate dal pubblico.
+
+### Correzioni dalla revisione del codice (dicembre 2026)
+
+- Esc e "Vista d'insieme" ora escono anche dai rigori e dalla presentazione; tornando su verso l'intro si chiudono
+  rigori, presentazione, drone e voli di camera (prima la camera restava ferma sul posto mentre la pagina scorreva).
+- Rigori: il timer della fase successiva si annulla uscendo; un dito solo per il gesto (il secondo tocco non sporca
+  la scia); tasti **1-9** come il tastierino (7 = incrocio in alto a sinistra) per tirare e per tuffarsi; niente
+  allocazioni per fotogramma.
+- Controlli: il fov riparte da quello reale della camera (niente scatto dopo rigori, drone o presentazione).
+- Volo verso il posto ignorato mentre la camera è già in volo; "In piedi" e "Rosa" fermi durante rigori e
+  presentazione; ronzio del drone che si spegne anche ad audio spento; coro delle torce non più coperto dall'ola;
+  tooltip di passaggio non più letto dagli screen reader a ogni movimento; pop-up esclusivi con `aria-expanded`.
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente
   di notte, volo del drone, coreografia, torce, rigori (un tiro e una parata), zero errori.
+- `scripts/check-lineup.mjs [--only=desktop|mobile]`: editor (modulo e cambio), schieramento, presentazione (avvio e
+  "Salta"), pass del tifoso 1080×1350, link di sfida e di formazione in arrivo, zero errori.
 
 ## Stato e note
 

@@ -95,7 +95,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
     card.add(m1, m2, stand);
     // piccolo stacco tra i reparti
     card.position.set(x0 + i * step + (ORDER[p.ruolo] - 1.5) * 1.1, 0, 0);
-    card.userData = { player: p, i };
+    card.userData = { player: p, i, s: 1, h: 0 }; // s: scala (formazione), h: risalto durante l'annuncio
     group.add(card);
     cards.push(card);
     hits.push(m1, m2);
@@ -115,7 +115,9 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
       // comparsa a onda dal centro, come carte che si alzano dal prato
       const k = THREE.MathUtils.clamp(state.appear * 2.2 - Math.abs(i - list.length / 2) / list.length, 0, 1);
       const e = 1 - (1 - k) ** 3;
-      card.scale.set(1, Math.max(e, 0.0001), 1);
+      const u = card.userData, sc = u.s * (1 + u.h * 0.22);
+      card.scale.set(sc, Math.max(e, 0.0001) * sc, sc);
+      card.position.y = u.h * 0.35;
       // rotazione solo attorno all'asse verticale, verso la camera
       if (camera) {
         card.getWorldPosition(tmp);
@@ -127,7 +129,33 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
   // attenua le figurine (es. quando un giocatore 3D è in primo piano)
   const dim = { k: 1 };
   function setDim(to) { if (window.gsap) window.gsap.to(dim, { k: to, duration: 0.8, onUpdate: () => mats.forEach((m) => { m.opacity = dim.k; }) }); else mats.forEach((m) => { m.opacity = to; }); }
-  return { group, hits, update, state, list, setDim, ready: Promise.all(loads) };
+  // posizioni in fila a metà campo, per tornare indietro dalla formazione
+  const home = cards.map((c) => ({ x: c.position.x, z: c.position.z }));
+  /**
+   * Sposta le figurine: map = { numero: { x, z, s } } (chi non c'è torna in fila); null = tutti in fila.
+   * Le carte camminano sul prato con un piccolo ritardo l'una dall'altra.
+   */
+  function arrange(map, dur = 1.8) {
+    const g = window.gsap;
+    cards.forEach((card, i) => {
+      const t = map && map[card.userData.player.numero];
+      const to = t || { x: home[i].x, z: home[i].z, s: 1 };
+      if (!g) { card.position.x = to.x; card.position.z = to.z; card.userData.s = to.s ?? 1; return; }
+      g.to(card.position, { x: to.x, z: to.z, duration: dur, delay: (i % 9) * 0.04, ease: 'power2.inOut', overwrite: 'auto' });
+      g.to(card.userData, { s: to.s ?? 1, duration: dur, ease: 'power2.inOut', overwrite: 'auto' });
+    });
+  }
+  /** mette in risalto un giocatore (numero) e abbassa gli altri; null = tutti normali */
+  function highlight(numero) {
+    const g = window.gsap;
+    cards.forEach((card) => {
+      const on = numero != null && card.userData.player.numero === numero;
+      if (g) g.to(card.userData, { h: on ? 1 : 0, duration: on ? 0.5 : 0.35, ease: on ? 'back.out(2)' : 'power2.out', overwrite: 'auto' });
+      else card.userData.h = on ? 1 : 0;
+    });
+  }
+  const cardOf = (numero) => cards.find((c) => c.userData.player.numero === numero);
+  return { group, hits, update, state, list, setDim, arrange, highlight, cardOf, ready: Promise.all(loads) };
 }
 
 export { ROLE };

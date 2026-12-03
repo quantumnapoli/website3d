@@ -161,7 +161,11 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   };
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), blend = { k: 1, from: new THREE.Vector3(), fromQ: new THREE.Quaternion() };
   const tmpQ = new THREE.Quaternion(), tmpM = new THREE.Matrix4(), up = new THREE.Vector3(0, 1, 0);
+  // vettori di lavoro riusati a ogni fotogramma (niente allocazioni nel ciclo)
+  const runFrom = new THREE.Vector3(), runTo = new THREE.Vector3(), rollQ = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
   let fovBase = 42;
+  // i tasti si suggeriscono solo dove c'è una tastiera (puntatore fine)
+  const KEYS = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ---------- HUD (tabellone, suggerimento, scia del gesto) ---------- */
   const host = hitEl.parentElement;
@@ -215,6 +219,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     keeper.root.position.set(goalX - 0.2, 0, 0); keeper.root.rotation.set(0, 0, 0);
   }
   function start() {
+    clearTimeout(st.timer);
     st.round = 0; st.home = []; st.away = []; st.goals = st.saves = st.misses = st.parate = 0;
     hud.hidden = false; group.visible = true; $h('.pk__end').hidden = true;
     renderBoard();
@@ -225,7 +230,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     st.phase = 'aim'; placeBall(); resetKeeper(); st.wood = false; st.res0 = null;
     kicker.root.visible = false; keeper.root.visible = true; gloves.visible = false;
     const p = shooters[st.home.length % shooters.length];
-    hint(`Al tiro: ${p.numero} · ${p.cognome}`, 'Trascina verso la porta e lascia: direzione = mira, lunghezza = altezza, velocità = potenza, curva = effetto. Oppure tocca la porta.');
+    hint(`Al tiro: ${p.numero} · ${p.cognome}`, `Trascina verso la porta e lascia: direzione = mira, lunghezza = altezza, velocità = potenza, curva = effetto. Oppure tocca la porta${KEYS ? ', o usa i tasti 1-9' : ''}.`);
     shooterCam(dur);
   }
   function beginSave(dur = 1.1) {
@@ -241,10 +246,11 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     else { z = rnd(-0.6, 0.6); y = rnd(0.3, 1.9); }
     if (Math.random() < 0.1) { if (Math.random() < 0.5) z = side * rnd(3.8, 4.6); else y = rnd(2.6, 3.2); } // fuori
     st.aimAI = { z, y, speed: rnd(19, 27) };
-    hint(`In porta: ${napoliGK.numero} · ${napoliGK.cognome}`, 'Tocca dove tuffarti: sinistra, destra, alto o basso. Se ti butti prima del calcio, il rigorista ti legge.');
+    hint(`In porta: ${napoliGK.numero} · ${napoliGK.cognome}`, `Tocca dove tuffarti${KEYS ? ' (o frecce e tasti 1-9)' : ''}: sinistra, destra, alto o basso. Se ti butti prima del calcio, il rigorista ti legge.`);
     keeperCam(dur);
   }
   function stop() {
+    clearTimeout(st.timer);
     st.phase = 'idle'; group.visible = false; hud.hidden = true; gloves.visible = false;
     tctx.clearRect(0, 0, trail.width, trail.height);
   }
@@ -292,7 +298,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   }
 
   /* ---------- input: gesto ---------- */
-  let path = null;
+  let path = null, pid = -1;
   const ndc = new THREE.Vector2(), ray = new THREE.Raycaster();
   function goalPoint(x, y) {
     ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
@@ -304,18 +310,19 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     return { z: o.z + d.z * t, y: o.y + d.y * t };
   }
   function down(e) {
-    if (st.phase === 'idle') return;
+    if (st.phase === 'idle' || (path && e.pointerId !== pid)) return;
+    pid = e.pointerId;
     hitEl.setPointerCapture?.(e.pointerId);
     path = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
     e.preventDefault();
   }
   function move(e) {
-    if (!path) return;
+    if (!path || e.pointerId !== pid) return;
     path.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     if (path.length > 80) path.splice(1, 1);
   }
   function upEv(e) {
-    if (!path) return;
+    if (!path || e.pointerId !== pid) return;
     const p0 = path[0], p1 = { x: e.clientX, y: e.clientY, t: performance.now() };
     path.push(p1);
     const pts = path; path = null;
@@ -349,9 +356,21 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   hitEl.addEventListener('pointermove', move);
   hitEl.addEventListener('pointerup', upEv);
   hitEl.addEventListener('pointercancel', () => { path = null; });
+  // tastiera: i tasti 1-9 sono la porta vista come il tastierino (7 = incrocio in alto a sinistra, 3 = palo basso a destra);
+  // le frecce valgono per il tuffo. Funziona sia al tiro sia in porta.
+  const PAD = { 7: [-1, 1], 8: [0, 1], 9: [1, 1], 4: [-1, 0], 5: [0, 0], 6: [1, 0], 1: [-1, -1], 2: [0, -1], 3: [1, -1] };
   addEventListener('keydown', (e) => {
+    if (st.phase === 'idle' || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    const k = PAD[e.key];
+    if (st.phase === 'aim' && k) {
+      // dal dischetto la sinistra dello schermo è -z
+      e.preventDefault();
+      shoot({ z: k[0] * 2.7, y: 1.2 + k[1] * 0.9, p: 0.8, c: 0, err: 0.3 });
+      return;
+    }
     if (st.phase !== 'gk-wait' && st.phase !== 'gk-shot') return;
-    const m = { ArrowLeft: [-2.6, 1], ArrowRight: [2.6, 1], ArrowUp: [0, 2.2], ArrowDown: [0, 0.3] }[e.key];
+    const m = k ? [k[0] * 2.6, 1.2 + k[1] * 0.95] : { ArrowLeft: [-2.6, 1], ArrowRight: [2.6, 1], ArrowUp: [0, 2.2], ArrowDown: [0, 0.3] }[e.key];
     // dal portiere la sinistra dello schermo è +z
     if (m) { e.preventDefault(); dive(-m[0], m[1]); }
   });
@@ -393,7 +412,8 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     renderBoard();
     onEvent('result', { by: mine ? 'home' : 'away', res, early: !mine && st.me.early });
     const win = decided();
-    setTimeout(() => {
+    clearTimeout(st.timer);
+    st.timer = setTimeout(() => {
       if (st.phase === 'idle') return;
       if (win) {
         st.phase = 'end';
@@ -529,7 +549,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
       st.run += dtR;
       // rincorsa: corsa verso il pallone, poi il calcio
       const k = clamp(st.run / st.kickAt, 0, 1);
-      const from = new THREE.Vector3(spot.x - 2.6, 0, -1.6), to = new THREE.Vector3(spot.x - 0.55, 0, -0.32);
+      const from = runFrom.set(spot.x - 2.6, 0, -1.6), to = runTo.set(spot.x - 0.55, 0, -0.32);
       kicker.root.position.lerpVectors(from, to, k);
       kicker.face.rotation.y = -Math.atan2(to.z - from.z, to.x - from.x);
       const ph = st.run * 11;
@@ -592,7 +612,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     }
     if (st.shake > 0) { st.shake = Math.max(0, st.shake - dtR); const a = st.shake * 0.06; tmp.x += gauss() * a; tmp.y += gauss() * a; }
     tmpM.lookAt(tmp, camLook, up); tmpQ.setFromRotationMatrix(tmpM);
-    if (roll) tmpQ.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll));
+    if (roll) tmpQ.multiply(rollQ.setFromAxisAngle(zAxis, roll));
     camera.position.lerpVectors(blend.from, tmp, e);
     camera.quaternion.slerpQuaternions(blend.fromQ, tmpQ, e);
     const fov = fovBase * (st.slow < 0.9 ? lerp(0.9, 1, (st.slow - 0.38) / 0.62) : 1);

@@ -128,11 +128,13 @@ export function createControls(camera, el, { onTap, onHover } = {}) {
     state.yaw = state.goalYaw = 0;
     state.pitch = state.goalPitch = 0;
     state.goalFov = fov;
+    state.fov = camera.fov; // si parte dal fov reale: niente salto dopo rigori, volo o presentazione
   }
 
   function setOrbit() {
     state.mode = 'orbit';
     state.goalFov = 45;
+    state.fov = camera.fov;
   }
 
   function update(dt) {

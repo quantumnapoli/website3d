@@ -305,11 +305,11 @@ export function createSound() {
     const t = ctx.currentTime;
     for (let i = 0; i < 180; i++) burst(t + Math.random() * dur, { gain: 0.04 + Math.random() * 0.06, freq: 3500 + Math.random() * 3000, q: 2, decay: 0.004, len: 0.02, pan: (Math.random() - 0.5) * 1.4 });
     olaG.gain.cancelScheduledValues(t);
-    olaG.gain.setTargetAtTime(0.5, t, 0.3); olaG.gain.setTargetAtTime(0, t + 1.6, 0.6);
+    olaBoost = t + 2.2; // il coro delle torce vince sull'ola per un paio di secondi
   }
   /** drone: ronzio che sale quando decolla e si spegne all'atterraggio */
   function drone(active) {
-    if (!ctx || !on) return;
+    if (!ctx || (!on && active)) return; // lo spegnimento vale anche ad audio spento, così il ronzio non resta acceso
     const t = ctx.currentTime;
     droneG.gain.setTargetAtTime(active ? 0.05 : 0, t, active ? 0.6 : 0.4);
     droneO.frequency.setTargetAtTime(active ? 205 : 150, t, 1.2);
@@ -334,7 +334,7 @@ export function createSound() {
   }
   /** speaker dello stadio: annuncio registrato (nome e numero), la folla abbassa il coro e poi esplode sul cognome */
   const voices = new Map();
-  let voiceSrc = null, duckUntil = 0;
+  let voiceSrc = null, duckUntil = 0, olaBoost = 0;
   function announce(src, surnameAt = 3.1) {
     if (!ctx || !on) return;
     if (voiceSrc) { try { voiceSrc.stop(); } catch (e) { /* già finito */ } voiceSrc = null; }
@@ -355,6 +355,23 @@ export function createSound() {
     voices.set(src, p);
     p.then((b) => b && play(b));
   }
+  /** file audio con più clip (formazione): si decodifica una volta */
+  const sprites = new Map();
+  function loadSprite(url) {
+    if (!ctx) init();
+    if (!sprites.has(url)) sprites.set(url, fetch(url).then((r) => r.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).catch(() => null));
+    return sprites.get(url);
+  }
+  /** suona un pezzo [off, dur] del buffer; abbassa la folla mentre parla lo speaker; ritorna la sorgente */
+  function clip(buf, off, dur, { gain = 1.4, delay = 0, duck = true } = {}) {
+    if (!ctx || !on || !buf) return null;
+    const t = ctx.currentTime + 0.03 + delay;
+    const s = ctx.createBufferSource(); s.buffer = buf;
+    const g = ctx.createGain(); g.gain.value = gain;
+    s.connect(g).connect(master); s.start(t, off, dur);
+    if (duck) duckUntil = Math.max(duckUntil, t + dur);
+    return s;
+  }
   /** near: 0..1 quanto la camera è dentro la folla; ola: 0..1 quanto la ola è vicina; hype: 0..1; olaPan: -1..1 da che lato arriva */
   function update(near, ola, hype, olaSide = 0) {
     if (!ctx || !on) return;
@@ -364,7 +381,7 @@ export function createSound() {
     bedF.frequency.setTargetAtTime(500 + near * 500 + ola * 600, t, 0.3);
     chantG.gain.setTargetAtTime((0.12 + hype * 0.25) * (0.6 + 0.4 * Math.sin(t * 0.7)) * (0.4 + near * 0.6) * duck, t, 0.4);
     // ola: "ooooh" che cresce quando l'onda passa vicino e arriva dal lato giusto
-    olaG.gain.setTargetAtTime(ola * 0.55, t, 0.12);
+    olaG.gain.setTargetAtTime(t < olaBoost ? Math.max(ola * 0.55, 0.5) : ola * 0.55, t, t < olaBoost ? 0.3 : 0.12);
     olaF.frequency.setTargetAtTime(380 + ola * 160, t, 0.2);
     if (olaPan.pan) olaPan.pan.setTargetAtTime(Math.max(-1, Math.min(1, olaSide)), t, 0.15);
     // battimani e tamburo a tempo dalla curva (tre colpi e pausa)
@@ -381,7 +398,7 @@ export function createSound() {
     }
   }
   return {
-    toggle, armAuto, roar, whistle, kick, net, post, cards, flares, drone, shutter, announce, update,
+    toggle, armAuto, roar, whistle, kick, net, post, cards, flares, drone, shutter, announce, loadSprite, clip, update,
     onChange: (fn) => listeners.add(fn),
     get on() { return on; },
   };
