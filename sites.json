@@ -322,7 +322,7 @@
       "name": "Aestetica",
       "sector": "events",
       "official": "https://www.aestetica.it/",
-      "status": "draft",
+      "status": "live",
       "lab": false,
       "category": "Fiera della bellezza · Napoli",
       "concept": "Il muro degli espositori: homepage solo GSAP",
@@ -330,7 +330,10 @@
         "bg": "#1b1512",
         "fg": "#f3ede6",
         "accent": "#9c3f4f"
-      }
+      },
+      "netlify": "aestetica-gsap-concept",
+      "siteId": "43aef3bf-71a8-4df7-8678-51c8e4f6f91f",
+      "url": "https://aestetica-gsap-concept.netlify.app"
     }
   ]
 }

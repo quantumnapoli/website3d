@@ -59,5 +59,6 @@ In `data.js`: sostituire i nomi; per usare i loghi aggiungere `logo: 'media/logh
 
 ## Stato e note
 
-- Stato: bozza (homepage di esempio), `lab: false` in `sites.json`, non pubblicata.
+- Stato: pubblicata su Netlify (`aestetica-gsap-concept`), `lab: false` in `sites.json` (fuori dal portfolio).
+- URL: https://aestetica-gsap-concept.netlify.app
 - Verifiche: `scripts/test-sites.mjs --only=aestetica` PASS; screenshot desktop 1440×900 e mobile 390×844 controllati.
