@@ -23,9 +23,7 @@ a:focus-visible, button:focus-visible { outline: 1px solid var(--blue); outline-
 
 /* ---------- loader ---------- */
 .loader__inner { font-family: var(--mono); letter-spacing: .24em; font-size: 12px; }
-.loader__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ice); box-shadow: 0 0 24px 6px rgba(43, 178, 252, .55); animation: pulse 1.6s ease-in-out infinite; }
 .loader__bar { width: 120px; height: 1px; }
-@keyframes pulse { 50% { transform: scale(.55); opacity: .6; } }
 
 /* ---------- strati fissi ---------- */
 .flash { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; background: radial-gradient(60% 60% at 50% 50%, #ffffff 0%, #bfe7ff 40%, rgba(43, 178, 252, .35) 75%, rgba(3, 5, 10, 0) 100%); }
@@ -73,7 +71,7 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 .wordmark .k-c { transition-duration: 1.5s; transition-delay: calc(var(--i) * 110ms + 200ms); }
 .hero__sub { margin: clamp(18px, 3vh, 34px) 0 0; font: 300 clamp(15px, 1.5vw, 22px)/1 var(--display); letter-spacing: .5em; margin-right: -.5em; color: var(--steel); }
 .hero__sub .mono { font-size: .62em; letter-spacing: .3em; color: var(--blue); margin-right: .6em; vertical-align: .18em; text-transform: uppercase; }
-.hero__hint { position: fixed; left: 50%; bottom: calc(var(--g) * 1.9); transform: translateX(-50%); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
+.hero__hint { position: fixed; left: 50%; bottom: calc(var(--g) * 1.9); transform: translateX(-50%); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--dim); }
 .hero__hint i { width: 1px; height: 42px; background: linear-gradient(var(--steel), transparent); transform-origin: top; animation: drip 2.2s cubic-bezier(.6, 0, .2, 1) infinite; }
 @keyframes drip { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 
@@ -93,7 +91,7 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 .dates li:hover, .dates li.is-hot { background: linear-gradient(90deg, rgba(43, 178, 252, .1), rgba(43, 178, 252, 0)); }
 .dates li:hover .d, .dates li.is-hot .d { color: var(--blue); }
 .tix:hover, .tix:focus-visible { background: var(--blue); border-color: var(--blue); color: var(--void); }
-.past { margin: 0; font-size: 11px; line-height: 1.8; letter-spacing: .08em; color: var(--dim); max-width: 60ch; }
+.past { margin: 0; font-size: 11px; line-height: 1.8; letter-spacing: .02em; color: var(--dim); max-width: 60ch; }
 
 /* listen */
 .copy--listen { left: auto; right: var(--g); top: 50%; bottom: auto; width: min(500px, calc(100vw - 2 * var(--g))); transform: translate3d(0, calc(-50% + (1 - var(--v, 0)) * 22px * var(--ph, 1)), 0); }
@@ -101,7 +99,7 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 .tracks li { counter-increment: tr; display: grid; grid-template-columns: 4ch 1fr; column-gap: 8px; padding: 10px 0; border-bottom: 1px solid rgba(192, 204, 218, .12); transform: translate3d(calc((1 - var(--v, 0)) * 40px * (var(--n, 1))), 0, 0); }
 .tracks li::before { content: counter(tr, decimal-leading-zero); grid-row: span 2; font: 400 11px/1.9 var(--mono); color: var(--blue); }
 .tracks .t { font: 300 clamp(17px, 1.45vw, 23px)/1.2 var(--display); }
-.tracks .w { font-size: 11px; letter-spacing: .1em; color: var(--dim); }
+.tracks .w { font-size: 11px; letter-spacing: .02em; color: var(--dim); }
 .tracks li:nth-child(1) { --n: 1; } .tracks li:nth-child(2) { --n: 1.6; } .tracks li:nth-child(3) { --n: 2.2; }
 .tracks li:nth-child(4) { --n: 2.8; } .tracks li:nth-child(5) { --n: 3.4; } .tracks li:nth-child(6) { --n: 4; }
 
@@ -134,9 +132,9 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
   .scrim { opacity: 1; background: linear-gradient(180deg, rgba(3, 5, 10, 0) 42%, rgba(3, 5, 10, .55) 62%, rgba(3, 5, 10, .88) 100%); }
   body[data-beat="signal"] .scrim, body[data-beat="return"] .scrim { opacity: 0; }
   .mark { font-size: 13px; letter-spacing: .5em; }
-  .hud__nav a { padding: 0 12px; font-size: 10.5px; letter-spacing: .14em; }
+  .hud__nav a { padding: 0 12px; font-size: 11px; letter-spacing: .12em; }
   .hud__nav a:nth-child(3) { display: none; }
-  .meter { left: 16px; right: 16px; bottom: 8px; gap: 10px; font-size: 10px; }
+  .meter { left: 16px; right: 16px; bottom: 8px; gap: 10px; font-size: 11px; }
   .meter__idx { display: none; }
   .copy, .copy--right, .copy--aeden { left: 16px; right: 16px; width: auto; bottom: 64px; }
   .copy--hero { left: 50%; right: auto; width: calc(100vw - 32px); top: 44%; }
@@ -147,9 +145,9 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
   .copy--tour { left: 16px; right: 16px; width: auto; top: auto; bottom: 56px; transform: translate3d(0, calc((1 - var(--v, 0)) * 22px * var(--ph, 1)), 0); }
   .copy--tour .kicker { margin-bottom: 10px; }
   .dates li { min-height: 40px; gap: 10px; grid-template-columns: 8.6ch 1fr auto; }
-  .dates .d { font-size: 10.5px; letter-spacing: .08em; }
+  .dates .d { font-size: 11px; letter-spacing: .04em; }
   .dates .c { font-size: 15px; }
-  .tix { min-height: 30px; padding: 0 11px; font-size: 10px; }
+  .tix { min-height: 30px; padding: 0 11px; font-size: 11px; letter-spacing: .1em; }
   .past { display: none; }
   .copy--listen { left: 16px; right: 16px; width: auto; top: auto; bottom: 56px; transform: translate3d(0, calc((1 - var(--v, 0)) * 22px * var(--ph, 1)), 0); }
   .tracks { margin-bottom: 18px; }
@@ -184,7 +182,7 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
   .copy--hero, .copy--final { transform: translate(-50%, -50%); }
   .copy--tour, .copy--listen { transform: translateY(-50%); }
   .tracks li { transform: none; }
-  .hero__hint i, .loader__dot { animation: none; }
+  .hero__hint i { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 760px) {
   .copy--tour, .copy--listen { transform: none; }

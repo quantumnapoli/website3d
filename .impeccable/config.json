@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-12-01T16:20:28.341Z",
         "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/anyma/index.html"
+        ],
+        "createdAt": "2026-12-03T23:28:16.190Z",
+        "reason": "Claude triage: each .dates li is a 48px grid row with vertically centred content, nothing touches the top border; verified in desktop/mobile screenshots"
       }
     ]
   }
