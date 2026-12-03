@@ -11,7 +11,8 @@ import { createHeroes } from './heroes.js';
 import { createFans } from './fans.js';
 import { createBenches } from './benches.js';
 import { createCity, createHorizon, sunPosition } from './city.js';
-import { createChoreo, createLights, createKick, createSound } from './show.js';
+import { createChoreo, createLights, createSound } from './show.js';
+import { createPenalty } from './penalty.js';
 
 const S = STADIUM;
 const $ = (s) => document.querySelector(s);
@@ -188,7 +189,8 @@ function build(roster, cityData) {
   const field = fieldMesh(curve, hiQ ? 4096 : 2048, maxAniso);
   field.receiveShadow = hiQ;
   scene.add(field);
-  scene.add(goals());
+  const goalsGrp = goals();
+  scene.add(goalsGrp);
 
   /* ---------- gradinate ---------- */
   const concrete = new THREE.MeshStandardMaterial({ color: '#b9b6ae', roughness: 0.92, side: THREE.DoubleSide, map: concreteTexture(maxAniso) });
@@ -393,7 +395,7 @@ function build(roster, cityData) {
   const hit = $('#hit');
   const controls = createControls(camera, hit, { onTap, onHover });
   window.__ctl = controls;
-  let mode = 'intro'; // intro | orbit | seat | flying
+  let mode = 'intro'; // intro | orbit | seat | flying | game (rigori)
   let selected = -1;
   let standing = false;
   const tip = $('#tip');
@@ -419,7 +421,7 @@ function build(roster, cityData) {
     if (selected < 0) selectSeat(seatFromForm());
   }
   function leaveExplorer() {
-    if (mode === 'seat' || mode === 'flying') return;
+    if (mode === 'seat' || mode === 'flying' || mode === 'game') return;
     controls.state.enabled = false;
     mode = 'intro';
     document.body.classList.remove('is-exploring', 'is-seated');
@@ -464,7 +466,6 @@ function build(roster, cityData) {
   }
   function onTap(x, y, dbl) {
     if (mode === 'flying') return;
-    if (kickMode) { shootAt(x, y); return; }
     const pl = pickPlayer(x, y);
     if (pl) {
       screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]);
@@ -720,8 +721,10 @@ function build(roster, cityData) {
   bowl.add(choreo.mesh);
   const crowdLights = createLights(model, dotTexture(), { hiQ });
   bowl.add(crowdLights.torch, crowdLights.smoke);
-  const kick = createKick({ goalX: S.pitch.length / 2 });
+  // lotteria dei rigori sotto la Curva B (porta a +x)
+  const kick = createPenalty({ goalX: S.pitch.length / 2, camera, hitEl: $('#hit'), roster: roster ? roster.giocatori : [], onEvent: (type, d) => onPenalty(type, d) });
   scene.add(kick.group);
+  if (!camera.parent) scene.add(camera); // i guanti del portiere sono figli della camera
   const sound = createSound();
   let nowT = 0, hype = 0;
   const shout = $('#shout');
@@ -780,46 +783,65 @@ function build(roster, cityData) {
     if (on) { hype = Math.max(hype, 0.7); sound.flares(5); if (cityNight < 0.4) shoutText('Meglio di sera', 'Le torce si vedono con il buio: prova l\'ora 21:00'); }
   });
 
-  // tiro in porta: dal limite dell'area verso la porta della Curva B
-  const kickBtn = $('#x-kick'), kickScore = $('#k-score');
+  // rigori: si entra in modalità "game", la camera la guida il gioco
+  const kickBtn = $('#x-kick');
   let kickMode = false, squadWasVisible = true;
+  const goalNets = [];
+  goalsGrp.traverse((o) => { if (o.userData.net === 1) goalNets.push(o); });
   function startKick() {
     if (mode === 'flying') return;
+    unfocus(); closePanel(); closePops();
+    tip.classList.remove('is-on');
     kickMode = true; press(kickBtn, true);
-    sound.whistle();
-    kick.reset(); kick.group.visible = true;
     squadWasVisible = squad.group.visible; squad.group.visible = false;
-    document.body.classList.add('is-kicking');
-    flyView(kick.view.eye, kick.view.look, camera.aspect < 1 ? 58 : 40, 0.5, 1.8);
-    $('#sel-title').textContent = 'Tira in porta';
-    $('#sel-hint').textContent = 'Tocca un punto della porta: il pallone parte verso lì. Il portiere prova a pararlo.';
+    marker.visible = false; labels.visible = false;
+    document.body.classList.add('is-kicking', 'is-seated');
+    mode = 'game'; controls.state.enabled = false;
+    camera.clearViewOffset();
+    goalNets.forEach((n) => { n.visible = false; });
+    $('#sel-title').textContent = 'Rigori';
+    $('#sel-hint').textContent = 'Napoli contro ospiti: cinque a testa, poi a oltranza.';
     $('#stats').hidden = true;
+    sound.whistle();
+    kick.start();
   }
   function stopKick() {
     if (!kickMode) return;
     kickMode = false; press(kickBtn, false);
-    kick.group.visible = false;
+    kick.stop();
     squad.group.visible = squadWasVisible;
+    goalNets.forEach((n) => { n.visible = true; });
     document.body.classList.remove('is-kicking');
+    if (mode === 'game') {
+      // si resta dove si è, con i controlli della vista dal posto
+      const look = camera.position.clone().add(new THREE.Vector3(0, 0, -10).applyQuaternion(camera.quaternion));
+      controls.setSeat(camera.position.clone(), look, camera.fov); controls.state.yawLimit = Math.PI; controls.state.enabled = true; mode = 'seat';
+    }
   }
   kickBtn.addEventListener('click', () => { if (kickMode) { stopKick(); toField(); } else { closePops(); startKick(); } });
-  const updScore = () => { const k = kick.state; kickScore.textContent = `Gol ${k.goals} · Parate ${k.saves} · Fuori ${k.misses}`; };
-  updScore();
-  kick.onResult = (r) => {
-    updScore();
-    if (r === 'gol') { shoutText('Gol!', 'Il Maradona esplode'); screens.userData.paint('Gol!', 'Casa Azzurra'); hype = 1; sound.net(); sound.roar(1, 6); }
-    else if (r === 'parata') { shoutText('Parata!', 'Il portiere ci arriva'); sound.roar(0.35, 2); }
-    else { shoutText('Fuori!', 'Riprova'); sound.roar(0.2, 1.5); }
-  };
-  function shootAt(x, y) {
-    ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
-    ray.setFromCamera(ndc, camera);
-    const d = ray.ray.direction, o = ray.ray.origin;
-    if (d.x <= 0.01) return;
-    const t = (kick.goalX - o.x) / d.x;
-    const ty = THREE.MathUtils.clamp(o.y + d.y * t, 0.15, 3.4), tz = THREE.MathUtils.clamp(o.z + d.z * t, -6, 6);
-    if (kick.shoot(ty, tz)) sound.kick();
+  function onPenalty(type, d = {}) {
+    if (type === 'start') { shoutText('Rigori', 'Napoli contro ospiti · cinque a testa'); sound.roar(0.5, 3); return; }
+    if (type === 'kick') { sound.kick(); return; }
+    if (type === 'post') { sound.post(); shoutText(d.bar ? 'Traversa!' : 'Palo!'); sound.roar(0.6, 2); return; }
+    if (type === 'result') {
+      const home = d.by === 'home';
+      if (d.res === 'gol') {
+        sound.net();
+        if (home) { shoutText('Gol!', 'Il Maradona esplode'); screens.userData.paint('Gol!', 'Casa Azzurra'); hype = 1; sound.roar(1, 6); sound.announce('media/audio/speaker-gol.mp3', 0.1); }
+        else { shoutText('Gol degli ospiti', d.early ? 'Ti sei buttato troppo presto: ti ha letto' : 'Spiazzato'); sound.roar(0.12, 1); }
+      } else if (d.res === 'parata') {
+        if (home) { shoutText('Parato', 'Il portiere ospite ci arriva'); sound.roar(0.3, 2); }
+        else { shoutText('Parata!', 'Il Maradona è in piedi'); hype = 1; sound.roar(1, 5); sound.announce('media/audio/speaker-parata.mp3', 0.1); }
+      } else if (home) { shoutText('Fuori!', 'Troppa potenza o troppo angolo'); sound.roar(0.2, 1.5); }
+      else { shoutText('Fuori!', 'Gli ospiti sbagliano'); hype = Math.max(hype, 0.8); sound.roar(0.8, 3); }
+      return;
+    }
+    if (type === 'end') {
+      if (d.win === 'home') { shoutText('Napoli vince!', `${d.h} a ${d.a} ai rigori`); screens.userData.paint('Napoli', `${d.h}-${d.a} ai rigori`); hype = 1; sound.roar(1, 8); }
+      else shoutText('Vincono gli ospiti', `${d.a} a ${d.h} ai rigori`);
+    }
   }
+  function shootAt(x, y) { kick.tap(x, y); }
 
   // volo del drone: da sopra la Mostra d'Oltremare, Piazzale Tecchio, il tetto, giù fino al prato
   const droneBtn = $('#x-drone'), cine = $('#cine');
@@ -951,7 +973,6 @@ function build(roster, cityData) {
     ground.position.x = camera.position.x; ground.position.z = camera.position.z;
     choreo.update(t);
     crowdLights.update(t, renderer, cityNight);
-    kick.update(dt);
     hype = Math.max(0, hype - dt * 0.07);
     fans.uniforms.uHype.value = 0.6 + hype * 0.4;
     if (sound.on) {
@@ -988,7 +1009,8 @@ function build(roster, cityData) {
       camera.position.set(rad * sp * Math.cos(th), rad * Math.cos(ph) + cam.ty, rad * sp * Math.sin(th));
       camera.lookAt(0, cam.ty, 0);
       setShift(cam.shift);
-    } else if (mode !== 'flying') controls.update(Math.min(dt, 0.05));
+    } else if (mode === 'game') kick.update(dt);
+    else if (mode !== 'flying') controls.update(Math.min(dt, 0.05));
     pin.position.y = 2.6 + Math.sin(t * 3) * 0.3;
     halo.scale.setScalar(1 + (Math.sin(t * 3) * 0.5 + 0.5) * 0.6);
     // marcatore leggibile anche da lontano
@@ -1116,6 +1138,7 @@ function goals() {
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 7.44, 10), white); bar.rotation.x = Math.PI / 2; bar.position.y = 2.44; g.add(bar);
     const back = new THREE.Mesh(new THREE.PlaneGeometry(7.32, 2.44), net); back.rotation.y = Math.PI / 2; back.position.set(s * 2, 1.22, 0); g.add(back);
     const top = new THREE.Mesh(new THREE.PlaneGeometry(2, 7.32), net); top.rotation.x = -Math.PI / 2; top.position.set(s * 1, 2.44, 0); g.add(top);
+    back.userData.net = top.userData.net = s; // la rete della porta dei rigori viene sostituita da quella animata
     g.position.x = s * L;
     grp.add(g);
   }

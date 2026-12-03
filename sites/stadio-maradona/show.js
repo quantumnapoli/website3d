@@ -158,113 +158,6 @@ export function createLights(model, dot, { hiQ = true } = {}) {
   return { torch, smoke, state, update };
 }
 
-/* ================================================================ tiro in porta */
-// Pallone sul dischetto del limite, portiere che si tuffa; mira toccando lo specchio della porta.
-export function createKick({ goalX = 52.5 } = {}) {
-  const grp = new THREE.Group();
-  // pallone: pannelli disegnati su canvas
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const g = c.getContext('2d');
-  g.fillStyle = '#f7f7f4'; g.fillRect(0, 0, 256, 128);
-  g.fillStyle = '#0d1b2e';
-  for (let i = 0; i < 12; i++) {
-    const x = (i % 6) * 44 + (Math.floor(i / 6) ? 22 : 0) + 10, y = Math.floor(i / 6) * 64 + 32;
-    g.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2 - Math.PI / 2; g.lineTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); } g.fill();
-  }
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45 }));
-  ball.castShadow = true;
-  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.13, 20), new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: 0.35, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2;
-  // portiere: maglia gialla, guanti, in posizione al centro della porta
-  const gk = new THREE.Group();
-  const kit = new THREE.MeshStandardMaterial({ color: '#f4d03f', roughness: 0.7 });
-  const dark = new THREE.MeshStandardMaterial({ color: '#1b1f27', roughness: 0.8 });
-  const skin = new THREE.MeshStandardMaterial({ color: '#c99b78', roughness: 0.8 });
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.62, 4, 10), kit); body.position.y = 1.15;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), skin); head.position.y = 1.72;
-  const legs = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.62, 4, 8), dark); legs.position.y = 0.45; legs.scale.x = 1.7;
-  const armG = new THREE.CapsuleGeometry(0.07, 0.55, 4, 8); armG.translate(0, -0.3, 0);
-  const armL = new THREE.Mesh(armG, kit), armR = new THREE.Mesh(armG, kit);
-  armL.position.set(0, 1.45, -0.3); armR.position.set(0, 1.45, 0.3);
-  armL.rotation.x = -0.5; armR.rotation.x = 0.5;
-  const glove = new THREE.SphereGeometry(0.08, 10, 8);
-  const gl1 = new THREE.Mesh(glove, dark); gl1.position.y = -0.62; armL.add(gl1);
-  const gl2 = new THREE.Mesh(glove, dark); gl2.position.y = -0.62; armR.add(gl2);
-  const inner = new THREE.Group(); inner.add(body, head, legs, armL, armR);
-  gk.add(inner);
-  gk.position.set(goalX - 0.6, 0, 0);
-  gk.rotation.y = -Math.PI / 2;
-  grp.add(ball, shadow, gk);
-  grp.visible = false;
-
-  const spot = new THREE.Vector3(goalX - 20, 0.11, 0);
-  const st = { phase: 'idle', v: new THREE.Vector3(), t: 0, dive: 0, diveTo: 0, diveUp: 0, result: null, goals: 0, saves: 0, misses: 0, spin: 0 };
-  function reset() {
-    ball.position.copy(spot); st.v.set(0, 0, 0); st.phase = 'ready'; st.t = 0; st.dive = 0; st.result = null;
-    gk.position.set(goalX - 0.6, 0, 0); inner.rotation.set(0, 0, 0); inner.position.set(0, 0, 0);
-  }
-  reset();
-  /** tira verso il punto (y, z) sulla linea di porta; ritorna false se non è il momento */
-  function shoot(ty, tz) {
-    if (st.phase !== 'ready') return false;
-    const T = 0.72 + Math.random() * 0.12; // tempo di volo
-    const dx = goalX + 0.3 - spot.x;
-    st.v.set(dx / T, (ty - spot.y + 0.5 * 9.81 * T * T) / T, tz / T);
-    st.phase = 'flying'; st.t = 0;
-    // il portiere legge il tiro con un po' di ritardo e indovina il lato quasi sempre; arriva fin dove arriva
-    const guess = Math.random() < 0.8 ? tz : -tz * 0.5;
-    st.diveTo = THREE.MathUtils.clamp(guess, -2.6, 2.6);
-    st.diveUp = THREE.MathUtils.clamp(ty, 0.2, 2.1);
-    st.dive = 0;
-    return true;
-  }
-  let onResult = () => {};
-  function update(dt) {
-    if (!grp.visible) return;
-    shadow.position.set(ball.position.x, 0.012, ball.position.z);
-    shadow.material.opacity = 0.35 * THREE.MathUtils.clamp(1 - ball.position.y / 3, 0.1, 1);
-    if (st.phase === 'flying' || st.phase === 'after') {
-      st.t += dt;
-      st.v.y -= 9.81 * dt;
-      ball.position.addScaledVector(st.v, dt);
-      ball.rotation.z -= st.v.x * dt * 4; ball.rotation.x += st.v.z * dt * 4;
-      if (ball.position.y < 0.11) { ball.position.y = 0.11; st.v.y = Math.abs(st.v.y) * 0.5; st.v.x *= 0.8; st.v.z *= 0.8; }
-      // tuffo: parte dopo 0,22 s
-      if (st.phase === 'flying' && st.t > 0.22) st.dive = Math.min(1, st.dive + dt * 2.6);
-      const side = Math.sign(st.diveTo) || 1;
-      gk.position.z = st.diveTo * st.dive;
-      inner.rotation.x = -side * st.dive * Math.min(1.25, Math.abs(st.diveTo) * 0.5);
-      inner.position.y = Math.sin(st.dive * Math.PI) * 0.25 + (st.diveUp - 1) * 0.4 * st.dive;
-      armL.rotation.x = -0.5 - st.dive * 2.4; armR.rotation.x = 0.5 + st.dive * 2.4;
-      if (st.phase === 'flying') {
-        // parata: il pallone passa vicino alle mani (sagoma del portiere in tuffo)
-        if (ball.position.x > goalX - 1.2 && ball.position.x < goalX + 0.1) {
-          const hz = gk.position.z, hy = 1.2 + inner.position.y;
-          const dz = ball.position.z - hz, dy = ball.position.y - hy;
-          const reach = 0.55 + st.dive * 1.15;
-          if (Math.abs(dz) < reach && Math.abs(dy) < 1.15) { st.v.x = -Math.abs(st.v.x) * 0.35; st.v.z *= 0.4; st.v.y = Math.abs(st.v.y) * 0.4 + 2; st.phase = 'after'; st.result = 'parata'; st.saves++; onResult('parata'); }
-        }
-        if (st.phase === 'flying' && ball.position.x >= goalX) {
-          const inGoal = Math.abs(ball.position.z) < 3.66 - 0.11 && ball.position.y < 2.44 - 0.11;
-          st.phase = 'after';
-          st.result = inGoal ? 'gol' : 'fuori';
-          if (inGoal) { st.goals++; st.v.multiplyScalar(0.25); } else st.misses++;
-          onResult(st.result);
-        }
-      }
-      // rete: il pallone si ferma dentro la porta
-      if (st.result === 'gol') { if (ball.position.x > goalX + 1.7) { ball.position.x = goalX + 1.7; st.v.x = 0; st.v.z *= 0.5; } }
-      if (st.t > 3.2) reset();
-    }
-  }
-  const view = { eye: new THREE.Vector3(goalX - 24.5, 1.75, 0), look: new THREE.Vector3(goalX, 1.3, 0) };
-  return {
-    group: grp, ball, shoot, update, reset, view, state: st, goalX,
-    set onResult(fn) { onResult = fn; },
-  };
-}
-
 /* ================================================================ atmosfera sonora */
 // Tutto sintetizzato con Web Audio, nessun file: brusio della folla (rumore filtrato), voce della curva, battimani e
 // tamburo a tempo, ola che passa da un orecchio all'altro, boato, fischio, pallone, cartoncini della coreografia,
@@ -421,6 +314,17 @@ export function createSound() {
     droneG.gain.setTargetAtTime(active ? 0.05 : 0, t, active ? 0.6 : 0.4);
     droneO.frequency.setTargetAtTime(active ? 205 : 150, t, 1.2);
   }
+  /** pallone sul palo o sulla traversa: colpo metallico che risuona */
+  function post() {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    for (const [f, g] of [[620, 0.22], [1180, 0.14], [1730, 0.08], [2950, 0.05]]) {
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+      const gN = ctx.createGain(); gN.gain.setValueAtTime(g, t); gN.gain.exponentialRampToValueAtTime(0.0008, t + 0.9);
+      o.connect(gN).connect(master); o.start(t); o.stop(t + 1);
+    }
+    thump(t, { freq: 140, gain: 0.35, dur: 0.12 });
+  }
   /** scatto della foto */
   function shutter() {
     if (!ctx || !on) return;
@@ -477,7 +381,7 @@ export function createSound() {
     }
   }
   return {
-    toggle, armAuto, roar, whistle, kick, net, cards, flares, drone, shutter, announce, update,
+    toggle, armAuto, roar, whistle, kick, net, post, cards, flares, drone, shutter, announce, update,
     onChange: (fn) => listeners.add(fn),
     get on() { return on; },
   };

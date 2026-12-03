@@ -125,7 +125,8 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 | `rosa.json`, `media/rosa/` | rosa ufficiale e foto scontornate |
 | `main.js` | scena, luci sera/notte/giorno, intro allo scroll, esploratore e pannello |
 | `city.js`, `media/city.json` | quartiere da OpenStreetMap (terreno, edifici, alberi, traffico, treni, etichette), orizzonte, posizione del sole |
-| `show.js` | coreografia, torce e fumogeni, tiro in porta, folla sintetizzata |
+| `show.js` | coreografia, torce e fumogeni, folla sintetizzata (Web Audio) |
+| `penalty.js` | lotteria dei rigori: tiro col gesto, parata in prima persona, portiere e rigorista ospiti, rete animata |
 | `scripts/osm-city.py`, `scripts/check-city.mjs` | conversione OSM e verifica dell'esterno e dello spettacolo |
 | `scripts/check-seats.mjs` | verifica: esploratore, tocco sulle tribune, 5 posti, ritorno, fallback senza WebGL, desktop e mobile |
 
@@ -235,10 +236,28 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 - **Tifosi intorno al posto**: nella vista dal posto prima sparivano tutti i tifosi entro 9 m (lo stadio sembrava vuoto
   intorno). Ora si nascondono solo i vicini di posto e la fila davanti (entro 2 m), il resto del settore resta seduto.
 
+### Lotteria dei rigori (dicembre 2026)
+
+Il vecchio "tira in porta" (un tocco, un portiere a capsule) è sostituito da un gioco vero, `penalty.js`:
+- **Napoli contro ospiti**, cinque rigori a testa e poi a oltranza; tabellone a pallini (azzurro = gol, croce = errore)
+  e chiusura anticipata quando il risultato è già deciso. Alla fine "Rigioca".
+- **Al tiro** (visuale dietro al pallone): si trascina dito o mouse verso la porta. Direzione = mira, lunghezza =
+  altezza, velocità = potenza (oltre il limite il pallone si alza e perde precisione), curva del gesto = effetto. Con
+  l'effetto il pallone parte in una direzione e piega verso il punto mirato: il portiere legge la partenza e si fa
+  ingannare. Un tocco sulla porta tira lì con potenza media. La scia del gesto resta un attimo sullo schermo.
+- **In porta** (prima persona, guanti in vista): il rigorista ospite prende la rincorsa; si tocca il punto dove
+  tuffarsi (frecce da tastiera). Chi si butta prima del calcio viene letto: spesso il rigorista cambia lato.
+- Portiere e rigorista ospiti sono figure articolate (braccia, gambe, guanti), con tuffo che inclina il corpo e
+  distende le braccia; pali e traversa con suono metallico; rete animata che si gonfia dove entra il pallone;
+  ralenti quando il pallone arriva in porta; scossone della camera sul gol.
+- Tiratori del Napoli presi dalla rosa (ordine scelto per il gioco, non quello ufficiale della squadra), in porta il
+  primo portiere della rosa. Gli ospiti sono anonimi, con maglie di fantasia.
+- Speaker: "Gol! Gol del Napoli!" e "Che parata!" (ElevenLabs, voce "Marco", stessa eco degli annunci dei busti).
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente
-  di notte, volo del drone, coreografia, torce, tiro in porta concluso, zero errori.
+  di notte, volo del drone, coreografia, torce, rigori (un tiro e una parata), zero errori.
 
 ## Stato e note
 

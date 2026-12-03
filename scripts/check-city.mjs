@@ -126,23 +126,24 @@ for (const vp of VPS) {
   await page.evaluate(() => window.__exp.torches());
   await page.waitForTimeout(3500);
   await page.screenshot({ path: join(out, `${vp.name}-05-torce.png`) });
-  // tiro in porta
+  // rigori: un tiro (tu) e una parata (tu in porta)
   await page.evaluate(() => window.__exp.startKick());
-  await page.waitForTimeout(2600);
-  await page.screenshot({ path: join(out, `${vp.name}-06-tiro-pronto.png`) });
-  const res = await page.evaluate(async () => {
-    const k = window.__exp.kick;
-    k.shoot(1.9, 3.0);
-    await new Promise((r) => setTimeout(r, 450));
-    return null;
-  });
-  void res;
-  await page.screenshot({ path: join(out, `${vp.name}-07-tiro-volo.png`) });
-  // con il rendering software i fotogrammi sono lenti: si aspetta l'esito
-  await page.waitForFunction(() => { const s = window.__exp.kick.state; return s.goals + s.saves + s.misses > 0; }, null, { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(3200);
+  await page.screenshot({ path: join(out, `${vp.name}-06-rigore-mira.png`) });
+  ok(`[${vp.name}] rigori: pronto al tiro`, (await page.evaluate(() => window.__exp.kick.phase)) === 'aim');
+  await page.evaluate(() => window.__exp.kick.shoot({ z: 2.9, y: 1.8, p: 0.85, c: 0.4 }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: join(out, `${vp.name}-07-rigore-volo.png`) });
+  await page.waitForFunction(() => window.__exp.kick.state.home.length > 0, null, { timeout: 30000 }).catch(() => {});
   const sc = await page.evaluate(() => { const s = window.__exp.kick.state; return { goals: s.goals, saves: s.saves, misses: s.misses }; });
   ok(`[${vp.name}] tiro concluso`, sc.goals + sc.saves + sc.misses === 1, JSON.stringify(sc));
-  await page.screenshot({ path: join(out, `${vp.name}-08-tiro-esito.png`) });
+  await page.waitForFunction(() => window.__exp.kick.phase === 'gk-wait', null, { timeout: 30000 }).catch(() => {});
+  ok(`[${vp.name}] rigori: in porta`, (await page.evaluate(() => window.__exp.kick.phase)) === 'gk-wait');
+  await page.waitForTimeout(700);
+  await page.evaluate(() => window.__exp.kick.dive(2.4, 1.5));
+  await page.waitForFunction(() => window.__exp.kick.state.away.length > 0, null, { timeout: 30000 }).catch(() => {});
+  ok(`[${vp.name}] rigore degli ospiti concluso`, (await page.evaluate(() => window.__exp.kick.state.away.length)) === 1);
+  await page.screenshot({ path: join(out, `${vp.name}-08-rigore-parata.png`) });
   ok(`[${vp.name}] zero errori`, errors.length === 0, errors.slice(0, 5).join(' | '));
   await ctx.close();
 }
