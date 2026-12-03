@@ -316,6 +316,21 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "aestetica",
+      "name": "Aestetica",
+      "sector": "events",
+      "official": "https://www.aestetica.it/",
+      "status": "draft",
+      "lab": false,
+      "category": "Fiera della bellezza · Napoli",
+      "concept": "Il muro degli espositori: homepage solo GSAP",
+      "colors": {
+        "bg": "#1b1512",
+        "fg": "#f3ede6",
+        "accent": "#9c3f4f"
+      }
     }
   ]
 }

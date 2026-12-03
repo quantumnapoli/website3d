@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aestetica — Fiera della bellezza e del benessere · Napoli</title>
+  <meta name="description" content="Aestetica, la fiera della bellezza e del benessere alla Mostra d'Oltremare di Napoli. Aziende espositrici, sponsor e informazioni per i visitatori.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231b1512'/><text x='32' y='45' font-family='Georgia' font-size='40' text-anchor='middle' fill='%23e9dccd'>æ</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body data-no-webgl>
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Aestetica, inizio pagina">Aestetica</a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#espositori">Espositori</a>
+      <a href="#sponsor">Sponsor</a>
+      <a href="#visita">Visita</a>
+    </nav>
+    <a class="nav__cta" href="#esponi">Esponi</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: il muro degli espositori fa da sfondo (effetto 024 opposing marquee) -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wall" aria-hidden="true"></div>
+      <div class="hero__veil" aria-hidden="true"></div>
+      <div class="hero__copy">
+        <p class="kicker hero__kicker">Fiera della bellezza e del benessere</p>
+        <h1 class="hero__title" id="hero-title"><span class="shuffle">Aestetica</span></h1>
+        <p class="hero__meta">
+          <span>Mostra d'Oltremare</span><span class="dot" aria-hidden="true"></span><span>Napoli</span><span class="dot" aria-hidden="true"></span><span>Edizione 2026, date in arrivo</span>
+        </p>
+      </div>
+      <p class="hero__hint" aria-hidden="true">Dietro il nome, chi lo rende possibile ↓</p>
+    </section>
+
+    <!-- 2. MANIFESTO: paragrafo che si accende con lo scroll (effetto 006) -->
+    <section class="manifesto" aria-label="Chi siamo">
+      <div class="manifesto__pin">
+        <p class="kicker">La fiera</p>
+        <p class="manifesto__text" data-highlight>Estetica, make-up, capelli, unghie e benessere. Ad Aestetica la filiera della bellezza si incontra nei padiglioni della Mostra d'Oltremare: sono le aziende che espongono a fare la fiera.</p>
+      </div>
+    </section>
+
+    <!-- 3. NUMERI: edizione 2024, fonte stampa -->
+    <section class="numbers" aria-labelledby="numbers-title">
+      <h2 class="kicker" id="numbers-title">Edizione 2024, in numeri</h2>
+      <ul class="numbers__list">
+        <li><strong data-count="500">0</strong><span>brand espositori</span></li>
+        <li><strong data-count="40000" data-format="it">0</strong><span>visitatori attesi</span></li>
+        <li><strong data-count="4">0</strong><span>padiglioni</span></li>
+      </ul>
+      <p class="note">Dati annunciati dagli organizzatori per la 27ª edizione, novembre 2024.</p>
+    </section>
+
+    <!-- 4. SPONSOR: card che si aprono a ventaglio (effetto 043) -->
+    <section class="sponsor" id="sponsor" aria-labelledby="sponsor-title">
+      <div class="section-head">
+        <p class="kicker">Sponsor</p>
+        <h2 id="sponsor-title" class="split">Chi sostiene Aestetica</h2>
+      </div>
+      <div class="tier tier--main">
+        <p class="tier__label">Main sponsor</p>
+        <div class="fan" data-tier="main"></div>
+      </div>
+      <div class="tier">
+        <p class="tier__label">Gold</p>
+        <div class="fan" data-tier="gold"></div>
+      </div>
+      <div class="tier">
+        <p class="tier__label">Silver</p>
+        <div class="fan" data-tier="silver"></div>
+      </div>
+    </section>
+
+    <!-- 5. ESPOSITORI: settori in scorrimento orizzontale pinnato (effetto 011) -->
+    <section class="sectors" id="espositori" aria-labelledby="sectors-title">
+      <div class="sectors__pin">
+        <div class="section-head sectors__head">
+          <p class="kicker">Aziende espositrici</p>
+          <h2 id="sectors-title">Padiglione per padiglione</h2>
+          <div class="progress" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="sectors__track"></div>
+      </div>
+    </section>
+
+    <!-- 6. INDICE A–Z degli espositori -->
+    <section class="index" aria-labelledby="index-title">
+      <div class="section-head">
+        <p class="kicker">Elenco completo</p>
+        <h2 id="index-title" class="split">Tutti gli espositori</h2>
+      </div>
+      <div class="filters" role="toolbar" aria-label="Filtra per settore"></div>
+      <ul class="index__list"></ul>
+    </section>
+
+    <!-- 7. VISITA -->
+    <section class="visit" id="visita" aria-labelledby="visit-title">
+      <div class="visit__grid">
+        <div>
+          <p class="kicker">Visita</p>
+          <h2 id="visit-title" class="split">Mostra d'Oltremare, Napoli</h2>
+        </div>
+        <dl class="visit__facts">
+          <div><dt>Dove</dt><dd>Mostra d'Oltremare, Fuorigrotta, Napoli</dd></div>
+          <div><dt>Quando</dt><dd>Edizione 2026: date in arrivo</dd></div>
+          <div><dt>Per chi</dt><dd>Professionisti del settore e pubblico</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 8. ESPONI: chiusura con marquee degli espositori -->
+    <section class="cta" id="esponi" aria-labelledby="cta-title">
+      <div class="cta__marquee" aria-hidden="true"><div class="cta__row"></div></div>
+      <h2 id="cta-title" class="split">Il tuo marchio, in questo elenco.</h2>
+      <p>Spazi espositivi e pacchetti sponsor per l'edizione 2026.</p>
+      <a class="btn" href="https://www.aestetica.it/" target="_blank" rel="noopener">Richiedi informazioni <span aria-hidden="true">↗</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Homepage dimostrativa, non affiliata né approvata dagli organizzatori di Aestetica. Nomi di espositori e sponsor sono segnaposto da sostituire con l'elenco ufficiale.</p>
+    <a href="https://www.aestetica.it/" target="_blank" rel="noopener">aestetica.it</a>
+  </footer>
+</body>
+</html>
