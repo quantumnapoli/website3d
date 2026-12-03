@@ -36,7 +36,7 @@ function drawTop(p, logo) {
   }
   // testo lungo il bordo, nella metà posteriore (quella davanti la occupa il numero)
   const label = `${p.cognome.toUpperCase()}  ·  ${p.numero}  ·  SSC NAPOLI  ·  `;
-  g.font = '800 34px Archivo, sans-serif'; g.fillStyle = 'rgba(255,255,255,.7)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '400 34px beNapoli, sans-serif'; g.fillStyle = 'rgba(255,255,255,.7)'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const chars = [...label.repeat(2)];
   const R = m * 0.79, span = Math.PI * 1.05, a0 = -Math.PI / 2 - span / 2; // arco in alto (= dietro, verso -z)
   chars.forEach((ch, i) => {
@@ -45,7 +45,7 @@ function drawTop(p, logo) {
   });
   // numero grande davanti (in basso nella texture = verso +z)
   g.save(); g.translate(m, m + m * 0.79);
-  g.font = '900 190px Archivo, sans-serif'; g.fillStyle = '#ffffff'; g.shadowColor = AZ; g.shadowBlur = 30;
+  g.font = '400 190px beNapoli, sans-serif'; g.fillStyle = '#ffffff'; g.shadowColor = AZ; g.shadowBlur = 30;
   g.fillText(String(p.numero), 0, 0);
   g.restore();
   // stemma al centro (sotto la colonna resta visibile la corona dello stemma)
@@ -68,10 +68,10 @@ function drawColumn(p, logo) {
   // davanti (u = 0.5): stemma
   if (logo) { const L = 330; g.drawImage(logo, W * 0.5 - L / 2, H / 2 - L / 2, L, L); }
   // dietro (u = 0 e 1): numero
-  g.fillStyle = '#0a1830'; g.font = '900 300px Archivo, sans-serif';
+  g.fillStyle = '#0a1830'; g.font = '400 300px beNapoli, sans-serif';
   g.fillText(String(p.numero), 0, H / 2 + 12); g.fillText(String(p.numero), W, H / 2 + 12);
   // ai lati (u = 0.25 e 0.75): cognome
-  g.font = '800 92px Archivo, sans-serif'; g.fillStyle = '#0a1830';
+  g.font = '400 92px beNapoli, sans-serif'; g.fillStyle = '#0a1830';
   for (const u of [0.25, 0.75]) g.fillText(p.cognome.toUpperCase(), W * u, H / 2 + 6);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;

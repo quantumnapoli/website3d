@@ -200,6 +200,15 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
     fischio dell'arbitro. Parte solo su richiesta.
 11. **Foto ricordo**: esporta in JPG la vista attuale con la didascalia del posto.
 
+### Carattere BE NAPOLI (dicembre 2026)
+
+- Su richiesta del committente titoli, numeri e scritte 3D usano **BE NAPOLI**, il carattere proprietario del club
+  (© 2024 S.S.C. Napoli S.p.A., disegnato da Peterman Studio), preso dal sito ufficiale sscnapoli.it (`fonts/be-napoli-regular.woff`).
+  I testi correnti usano Work Sans (Google Fonts), come il sito del club. Il carattere non ha una licenza pubblica:
+  per pubblicare il sito fuori da una proposta al club serve l'autorizzazione di SSC Napoli.
+- Gli extra (quartiere, spettacolo, suono) girano in un ciclo protetto: se uno lancia un errore si spegne da solo
+  e lo stadio continua a essere disegnato.
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: esterno costruito, quartiere di sera, giorno e alba, vista radente

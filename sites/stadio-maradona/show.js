@@ -54,7 +54,7 @@ export function createChoreo(model, sectorId = 'cb') {
     g.fillStyle = '#0d3f86'; g.fillRect(0, 14, 512, 8); g.fillRect(0, 138, 512, 8);
     g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     let size = 120;
-    do { g.font = `900 ${size}px Archivo, sans-serif`; size -= 4; } while (g.measureText(t).width > 470 && size > 24);
+    do { g.font = `400 ${size}px beNapoli, sans-serif`; size -= 4; } while (g.measureText(t).width > 470 && size > 24);
     g.fillText(t, 256, 84);
     const data = g.getImageData(0, 0, 512, 160).data;
     idx.forEach((i, k) => {

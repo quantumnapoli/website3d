@@ -436,7 +436,7 @@ function labelSprites(data, buildings) {
     let top = 0;
     for (const [, h, f] of buildings) { if (Math.abs(f[0] - x) > 90 || Math.abs(f[1] - z) > 90) continue; const p = pairs(f); if (inPoly(x, z, p)) top = Math.max(top, Math.abs(h)); }
     const c = document.createElement('canvas'); const g = c.getContext('2d');
-    const font = '700 40px Archivo, sans-serif';
+    const font = '400 40px beNapoli, sans-serif';
     const txt = name.replace(/^Napoli /, '').replace(/^Palacongressi /, 'Palacongressi ').toUpperCase();
     g.font = font; const tw = Math.ceil(g.measureText(txt).width);
     c.width = tw + 96; c.height = 128;

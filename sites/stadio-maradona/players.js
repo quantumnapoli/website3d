@@ -25,7 +25,7 @@ function drawCard(c, p, img) {
   for (let i = -H; i < W; i += 56) { g.beginPath(); g.moveTo(i, H); g.lineTo(i + H, 0); g.stroke(); }
   // numero grande dietro la foto
   g.fillStyle = 'rgba(255,255,255,.16)'; g.textAlign = 'right'; g.textBaseline = 'top';
-  g.font = '900 260px Archivo, sans-serif';
+  g.font = '400 260px beNapoli, sans-serif';
   g.fillText(String(p.numero), W - 28, 24);
   if (img) {
     const bandTop = H - 170;
@@ -40,13 +40,13 @@ function drawCard(c, p, img) {
   g.fillStyle = '#ffd23f'; g.fillRect(16, bandY, W - 32, 6);
   // numero piccolo e ruolo
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-  g.fillStyle = '#37b6ea'; g.font = '900 64px Archivo, sans-serif';
+  g.fillStyle = '#37b6ea'; g.font = '400 64px beNapoli, sans-serif';
   g.fillText(String(p.numero), 40, bandY + 76);
   const nx = 40 + g.measureText(String(p.numero)).width + 18;
   g.fillStyle = '#ffffff';
   let size = 58;
   const name = p.cognome.toUpperCase();
-  do { g.font = `800 ${size}px Archivo, sans-serif`; size -= 2; } while (g.measureText(name).width > W - nx - 36 && size > 24);
+  do { g.font = `400 ${size}px beNapoli, sans-serif`; size -= 2; } while (g.measureText(name).width > W - nx - 36 && size > 24);
   g.fillText(name, nx, bandY + 74);
   g.fillStyle = '#b3c0cf'; g.font = '500 26px "JetBrains Mono", monospace';
   g.fillText(`${ROLE[p.ruolo].toUpperCase()}${p.nome ? ' · ' + p.nome.toUpperCase() : ''}`.slice(0, 30), 40, bandY + 124);
@@ -58,7 +58,7 @@ function drawBack(c, p) {
   roundRect(g, 0, 0, W, H, 34); g.fillStyle = '#f4f6f8'; g.fill();
   roundRect(g, 16, 16, W - 32, H - 32, 24); g.fillStyle = '#0d1424'; g.fill();
   g.fillStyle = '#37b6ea'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '900 300px Archivo, sans-serif';
+  g.font = '400 300px beNapoli, sans-serif';
   g.fillText(String(p.numero), W / 2, H / 2);
 }
 

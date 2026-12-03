@@ -98,9 +98,11 @@ function build(roster, cityData) {
   scene.add(ground);
 
   /* ---------- Fuorigrotta: l'esterno dai dati OpenStreetMap ---------- */
-  const city = cityData ? createCity(cityData, { hiQ, aniso: maxAniso, dot: dotTexture() }) : null;
+  // il quartiere è un di più: se qualcosa va storto lo stadio resta in piedi su terreno neutro
+  const tryMake = (name, fn) => { try { return fn(); } catch (e) { console.warn(`[casa-azzurra] ${name} disattivato:`, e); return null; } };
+  const city = cityData ? tryMake('quartiere', () => createCity(cityData, { hiQ, aniso: maxAniso, dot: dotTexture() })) : null;
   if (city) scene.add(city.group);
-  const horizon = cityData ? createHorizon(cityData.meta) : null;
+  const horizon = cityData ? tryMake('orizzonte', () => createHorizon(cityData.meta)) : null;
   if (horizon) scene.add(horizon.group);
   window.__city = city ? city.stats : null;
 
@@ -804,7 +806,7 @@ function build(roster, cityData) {
     const u = c.width / 1000;
     const gr = g.createLinearGradient(0, c.height * 0.72, 0, c.height); gr.addColorStop(0, 'rgba(7,11,20,0)'); gr.addColorStop(1, 'rgba(7,11,20,.82)');
     g.fillStyle = gr; g.fillRect(0, c.height * 0.7, c.width, c.height * 0.3);
-    g.fillStyle = '#fff'; g.font = `800 ${Math.round(34 * u)}px Archivo, sans-serif`; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#fff'; g.font = `400 ${Math.round(34 * u)}px beNapoli, sans-serif`; g.textBaseline = 'alphabetic';
     g.fillText('CASA ', 28 * u, c.height - 54 * u);
     const w = g.measureText('CASA ').width; g.fillStyle = '#37b6ea'; g.fillText('AZZURRA', 28 * u + w, c.height - 54 * u);
     g.fillStyle = '#d6dfea'; g.font = `500 ${Math.round(15 * u)}px "JetBrains Mono", monospace`;
@@ -840,7 +842,12 @@ function build(roster, cityData) {
   stage.onResize?.(() => { const s = shiftNow; shiftNow = null; setShift(s ?? 0); });
 
   /* ---------- frame ---------- */
-  stage.onFrame((t, dt) => {
+  // gli extra (quartiere, spettacolo, suono) non devono mai fermare il disegno dello stadio:
+  // se uno di loro lancia un errore viene spento e il resto continua
+  const extrasOff = new Set();
+  const safe = (name, fn) => { if (extrasOff.has(name)) return; try { fn(); } catch (e) { extrasOff.add(name); console.warn(`[casa-azzurra] ${name} disattivato:`, e); } };
+  stage.onFrame((t, dt) => safe('extra', () => frameExtras(t, dt)));
+  function frameExtras(t, dt) {
     nowT = t;
     if (city) {
       city.update(t, dt, camera, cityNight);
@@ -870,6 +877,8 @@ function build(roster, cityData) {
       compassNeedle.style.transform = `rotate(${(-hd).toFixed(1)}deg)`;
       compassTxt.textContent = `${DIRS[Math.round(hd / 45) % 8]} ${Math.round(hd)}°`;
     }
+  }
+  stage.onFrame((t, dt) => {
     squad.update(t, camera);
     heroes.group.visible = squad.state.appear > 0.45;
     heroes.update(t, camera, dt);
@@ -1234,9 +1243,9 @@ function screensAndGantry(curve, model) {
     g.fillStyle = '#37b6ea'; g.fillRect(0, 0, 1024, 18); g.fillRect(0, 430, 1024, 18);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
     let size = 170; const t = title.toUpperCase();
-    do { g.font = `900 ${size}px Archivo, sans-serif`; size -= 4; } while (g.measureText(t).width > 940 && size > 40);
+    do { g.font = `400 ${size}px beNapoli, sans-serif`; size -= 4; } while (g.measureText(t).width > 940 && size > 40);
     g.fillText(t, 512, 185);
-    g.fillStyle = '#ffd23f'; g.font = '700 60px Archivo, sans-serif'; g.fillText(sub.toUpperCase(), 512, 330, 940);
+    g.fillStyle = '#ffd23f'; g.font = '400 60px beNapoli, sans-serif'; g.fillText(sub.toUpperCase(), 512, 330, 940);
     tex.needsUpdate = true;
   }
   paint();
@@ -1287,7 +1296,7 @@ function sectorLabels(curve, model) {
     const p = curve.at(u % 1, 30, new THREE.Vector3(), 52);
     const c = document.createElement('canvas');
     const g = c.getContext('2d');
-    const font = '800 54px Archivo, sans-serif';
+    const font = '400 54px beNapoli, sans-serif';
     const txt = b.sector.name.toUpperCase();
     g.font = font;
     const tw = Math.ceil(g.measureText(txt).width);
