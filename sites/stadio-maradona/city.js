@@ -468,6 +468,12 @@ export function createCity(data, { hiQ = true, aniso = 4, dot } = {}) {
   const glow = new THREE.CanvasTexture(drawGround(data, 1024, true));
   glow.colorSpace = THREE.SRGBColorSpace;
   const groundMat = new THREE.MeshStandardMaterial({ map: day, roughness: 0.95, emissive: '#ffffff', emissiveMap: glow, emissiveIntensity: 0 });
+  // dentro lo stadio il terreno del quartiere non si disegna: stava 4 cm sotto campo e pista e da lontano
+  // la profondità non li distingueva più (strisce radiali che sfarfallano). Superellisse del catino allargata di 40 m.
+  groundMat.onBeforeCompile = (sh) => {
+    sh.vertexShader = 'varying vec2 vWxz;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWxz = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = 'varying vec2 vWxz;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (pow(abs(vWxz.x) / 134.0, 2.4) + pow(abs(vWxz.y) / 92.0, 2.4) < 1.0) discard;');
+  };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * E, 2 * E), groundMat);
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.04;
   ground.receiveShadow = hiQ;

@@ -266,10 +266,12 @@ export function createKick({ goalX = 52.5 } = {}) {
 }
 
 /* ================================================================ atmosfera sonora */
-// Tutto sintetizzato con Web Audio: brusio della folla (rumore filtrato), battimani ritmati dalla curva,
-// boato per la ola e per il gol, fischio dell'arbitro. Parte spento; si accende con un gesto.
+// Tutto sintetizzato con Web Audio, nessun file: brusio della folla (rumore filtrato), voce della curva, battimani e
+// tamburo a tempo, ola che passa da un orecchio all'altro, boato, fischio, pallone, cartoncini della coreografia,
+// torce e fumogeni, ronzio del drone, scatto della foto. Il browser lo lascia partire solo dopo un gesto (tocco, clic, tasto).
 export function createSound() {
-  let ctx = null, master, bed, bedF, chantG, roarG, roarF, on = false;
+  let ctx = null, master, bed, bedF, chantG, roarG, roarF, olaG, olaF, olaPan, droneG, droneO, on = false;
+  let noise = null;
   function noiseBuffer(c, sec = 3) {
     const b = c.createBuffer(2, c.sampleRate * sec, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -281,38 +283,88 @@ export function createSound() {
   function loopNoise(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
   function init() {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    const buf = noiseBuffer(ctx);
+    master = ctx.createGain(); master.gain.value = 0;
+    // compressore finale: boati e tamburo non saturano
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+    master.connect(comp).connect(ctx.destination);
+    noise = noiseBuffer(ctx);
     // brusio di fondo
     bedF = ctx.createBiquadFilter(); bedF.type = 'lowpass'; bedF.frequency.value = 700;
     bed = ctx.createGain(); bed.gain.value = 0.5;
-    loopNoise(buf).connect(bedF).connect(bed).connect(master);
+    loopNoise(noise).connect(bedF).connect(bed).connect(master);
     // "voce" della curva: banda media modulata lentamente
     const vf = ctx.createBiquadFilter(); vf.type = 'bandpass'; vf.frequency.value = 520; vf.Q.value = 0.9;
     chantG = ctx.createGain(); chantG.gain.value = 0.0;
-    loopNoise(buf).connect(vf).connect(chantG).connect(master);
+    loopNoise(noise).connect(vf).connect(chantG).connect(master);
     // boato
     roarF = ctx.createBiquadFilter(); roarF.type = 'bandpass'; roarF.frequency.value = 650; roarF.Q.value = 0.6;
     roarG = ctx.createGain(); roarG.gain.value = 0;
-    loopNoise(buf).connect(roarF).connect(roarG).connect(master);
+    loopNoise(noise).connect(roarF).connect(roarG).connect(master);
+    // ola: un "ooooh" (due formanti) che si sposta a destra o sinistra seguendo l'onda
+    olaF = ctx.createBiquadFilter(); olaF.type = 'bandpass'; olaF.frequency.value = 420; olaF.Q.value = 2.2;
+    const olaF2 = ctx.createBiquadFilter(); olaF2.type = 'bandpass'; olaF2.frequency.value = 820; olaF2.Q.value = 3;
+    olaG = ctx.createGain(); olaG.gain.value = 0;
+    olaPan = ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain();
+    const src = loopNoise(noise); src.connect(olaF); src.connect(olaF2);
+    olaF.connect(olaG); olaF2.connect(olaG); olaG.connect(olaPan).connect(master);
+    // ronzio del drone (spento finché non vola)
+    droneO = ctx.createOscillator(); droneO.type = 'sawtooth'; droneO.frequency.value = 185;
+    const dF = ctx.createBiquadFilter(); dF.type = 'lowpass'; dF.frequency.value = 900;
+    const trem = ctx.createOscillator(); trem.frequency.value = 23; const tg = ctx.createGain(); tg.gain.value = 0.35;
+    droneG = ctx.createGain(); droneG.gain.value = 0;
+    const am = ctx.createGain(); am.gain.value = 0.65; trem.connect(tg).connect(am.gain);
+    droneO.connect(dF).connect(am).connect(droneG).connect(master); droneO.start(); trem.start();
   }
-  function clap(when, gain = 0.25) {
-    const len = 0.06, b = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate);
+  // colpo breve di rumore filtrato: battimano, cartoncino, scoppiettio
+  function burst(when, { gain = 0.25, freq = 1400, q = 0.7, decay = 0.012, len = 0.06, pan = 0 } = {}) {
+    const b = ctx.createBuffer(1, Math.max(1, ctx.sampleRate * len), ctx.sampleRate);
     const d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.012));
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * decay));
     const s = ctx.createBufferSource(); s.buffer = b;
-    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.7;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
     const gN = ctx.createGain(); gN.gain.value = gain;
-    s.connect(f).connect(gN).connect(master); s.start(when);
+    let out = s.connect(f).connect(gN);
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; out = out.connect(p); }
+    out.connect(master); s.start(when);
   }
-  let nextClap = 0, beat = 0;
-  function toggle() {
+  const clap = (when, gain = 0.25) => burst(when, { gain, pan: (Math.random() - 0.5) * 0.8 });
+  // colpo grave: tamburo della curva, calcio al pallone
+  function thump(when, { freq = 62, gain = 0.5, dur = 0.35 } = {}) {
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(freq * 2.2, when); o.frequency.exponentialRampToValueAtTime(freq, when + 0.06);
+    const gN = ctx.createGain(); gN.gain.setValueAtTime(0.0001, when); gN.gain.exponentialRampToValueAtTime(gain, when + 0.008); gN.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(gN).connect(master); o.start(when); o.stop(when + dur + 0.05);
+  }
+  let nextClap = 0, beat = 0, autoArmed = false, userOff = false;
+  const listeners = new Set();
+  const notify = () => listeners.forEach((fn) => fn(on));
+  function setOn(v) {
     if (!ctx) init();
-    on = !on;
+    on = v;
     if (ctx.state === 'suspended') ctx.resume();
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.4);
+    notify();
     return on;
+  }
+  function toggle() { userOff = on; return setOn(!on); }
+  // il primo gesto sulla pagina accende l'atmosfera, con un boato di un secondo come benvenuto
+  function armAuto(skipEl) {
+    if (autoArmed) return; autoArmed = true;
+    const go = (e) => {
+      if (skipEl && e.target && skipEl.contains(e.target)) return;
+      ['pointerdown', 'keydown', 'touchend'].forEach((e) => removeEventListener(e, go, true));
+      if (on || userOff) return;
+      setOn(true); intro();
+    };
+    ['pointerdown', 'keydown', 'touchend'].forEach((e) => addEventListener(e, go, true));
+  }
+  function intro() {
+    const t = ctx.currentTime;
+    roarG.gain.cancelScheduledValues(t);
+    roarG.gain.setValueAtTime(0, t); roarG.gain.linearRampToValueAtTime(0.75, t + 0.25); roarG.gain.setTargetAtTime(0, t + 0.6, 0.18);
+    roarF.frequency.setValueAtTime(420, t); roarF.frequency.linearRampToValueAtTime(950, t + 0.5);
+    thump(t + 0.02, { gain: 0.6 }); thump(t + 0.5, { gain: 0.45 });
   }
   function roar(level = 1, dur = 4) {
     if (!ctx || !on) return;
@@ -332,19 +384,77 @@ export function createSound() {
       o.connect(gN).connect(master); o.start(t + s); lfo.start(t + s); o.stop(t + s + d + 0.05); lfo.stop(t + s + d + 0.05);
     }
   }
-  /** near: 0..1 quanto la camera è dentro la folla; ola: 0..1 quanto la ola è vicina; hype: 0..1 */
-  function update(near, ola, hype) {
+  /** calcio al pallone: colpo sordo e un fruscio */
+  function kick() {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime + 0.02;
+    thump(t, { freq: 95, gain: 0.7, dur: 0.18 });
+    burst(t, { gain: 0.35, freq: 900, q: 0.5, decay: 0.02, len: 0.12 });
+  }
+  /** pallone in rete: fruscio lungo */
+  function net() {
+    if (!ctx || !on) return;
+    burst(ctx.currentTime, { gain: 0.3, freq: 2400, q: 0.4, decay: 0.12, len: 0.4 });
+  }
+  /** coreografia: migliaia di cartoncini che si girano a ondate, poi applauso */
+  function cards(dur = 3) {
     if (!ctx || !on) return;
     const t = ctx.currentTime;
-    bed.gain.setTargetAtTime(0.35 + near * 0.35 + ola * 0.5, t, 0.3);
+    for (let i = 0; i < 260; i++) {
+      const w = t + (i / 260) * dur + Math.random() * 0.05;
+      burst(w, { gain: 0.05 + Math.random() * 0.05, freq: 2600 + Math.random() * 2200, q: 1.2, decay: 0.006, len: 0.03, pan: (i / 260) * 1.6 - 0.8 });
+    }
+    roar(0.55, dur + 3);
+  }
+  /** torce e fumogeni: "ohh" della folla e lo sfrigolio dei fumogeni */
+  function flares(dur = 5) {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    for (let i = 0; i < 180; i++) burst(t + Math.random() * dur, { gain: 0.04 + Math.random() * 0.06, freq: 3500 + Math.random() * 3000, q: 2, decay: 0.004, len: 0.02, pan: (Math.random() - 0.5) * 1.4 });
+    olaG.gain.cancelScheduledValues(t);
+    olaG.gain.setTargetAtTime(0.5, t, 0.3); olaG.gain.setTargetAtTime(0, t + 1.6, 0.6);
+  }
+  /** drone: ronzio che sale quando decolla e si spegne all'atterraggio */
+  function drone(active) {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    droneG.gain.setTargetAtTime(active ? 0.05 : 0, t, active ? 0.6 : 0.4);
+    droneO.frequency.setTargetAtTime(active ? 205 : 150, t, 1.2);
+  }
+  /** scatto della foto */
+  function shutter() {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    burst(t, { gain: 0.4, freq: 3200, q: 1, decay: 0.004, len: 0.03 });
+    burst(t + 0.07, { gain: 0.3, freq: 2200, q: 1, decay: 0.006, len: 0.04 });
+  }
+  /** near: 0..1 quanto la camera è dentro la folla; ola: 0..1 quanto la ola è vicina; hype: 0..1; olaPan: -1..1 da che lato arriva */
+  function update(near, ola, hype, olaSide = 0) {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    bed.gain.setTargetAtTime(0.3 + near * 0.35 + ola * 0.3, t, 0.3);
     bedF.frequency.setTargetAtTime(500 + near * 500 + ola * 600, t, 0.3);
-    chantG.gain.setTargetAtTime((0.12 + hype * 0.25) * (0.6 + 0.4 * Math.sin(t * 0.7)), t, 0.4);
-    // battimani a tempo dalla curva (tre colpi e pausa)
+    chantG.gain.setTargetAtTime((0.12 + hype * 0.25) * (0.6 + 0.4 * Math.sin(t * 0.7)) * (0.4 + near * 0.6), t, 0.4);
+    // ola: "ooooh" che cresce quando l'onda passa vicino e arriva dal lato giusto
+    olaG.gain.setTargetAtTime(ola * 0.55, t, 0.12);
+    olaF.frequency.setTargetAtTime(380 + ola * 160, t, 0.2);
+    if (olaPan.pan) olaPan.pan.setTargetAtTime(Math.max(-1, Math.min(1, olaSide)), t, 0.15);
+    // battimani e tamburo a tempo dalla curva (tre colpi e pausa)
     if (t > nextClap - 0.05) {
       const pat = [0, 0.38, 0.76];
-      if (beat % 4 !== 3) for (const o of pat) for (let k = 0; k < 6; k++) clap(nextClap + o + Math.random() * 0.03, (0.05 + hype * 0.07) * (0.6 + near * 0.6));
+      const g = (0.05 + hype * 0.07) * (0.4 + near * 0.8);
+      if (beat % 4 !== 3) {
+        for (const o of pat) {
+          for (let k = 0; k < 6; k++) clap(nextClap + o + Math.random() * 0.03, g);
+          thump(nextClap + o, { gain: 0.12 + near * 0.25 + hype * 0.15 });
+        }
+      }
       nextClap = Math.max(t, nextClap) + 1.5; beat++;
     }
   }
-  return { toggle, roar, whistle, update, get on() { return on; } };
+  return {
+    toggle, armAuto, roar, whistle, kick, net, cards, flares, drone, shutter, update,
+    onChange: (fn) => listeners.add(fn),
+    get on() { return on; },
+  };
 }

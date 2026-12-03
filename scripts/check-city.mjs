@@ -62,6 +62,17 @@ for (const vp of VPS) {
   await zoomOut(380, 1.25, 2.2);
   await page.waitForTimeout(2500);
   await page.screenshot({ path: join(out, `${vp.name}-02-radente-notte.png`) });
+  // suoni: il primo gesto accende l'atmosfera, poi si provano tutti gli effetti (nessun errore atteso)
+  await page.mouse.click(5, vp.viewport.height / 2);
+  await page.waitForTimeout(800);
+  const snd = await page.evaluate(async () => {
+    const s = window.__exp.sound;
+    const on1 = s.on;
+    s.roar(1, 1); s.whistle(); s.kick(); s.net(); s.cards(1); s.flares(1); s.drone(true); s.shutter();
+    await new Promise((r) => setTimeout(r, 600)); s.drone(false);
+    return on1;
+  });
+  ok(`[${vp.name}] suono acceso al primo gesto`, snd === true);
   // volo
   await page.evaluate(() => window.__exp.startDrone());
   for (const t of [0.12, 0.4, 0.62, 0.85]) {

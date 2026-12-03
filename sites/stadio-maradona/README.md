@@ -199,8 +199,11 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 7. **Torce e fumogeni**: luci dei telefoni sugli spalti e fumo azzurro in curva.
 8. **Tiro in porta**: rigore dal dischetto con il portiere che si tuffa; punteggio gol/parate/fuori.
 9. **Volo del drone**: piano sequenza automatico dal quartiere fino al posto scelto, con didascalie e "Salta".
-10. **Atmosfera sonora**: folla sintetizzata con WebAudio (nessun file audio), che cresce con l'ola, i gol e la vicinanza;
-    fischio dell'arbitro. Parte solo su richiesta.
+10. **Atmosfera sonora**: tutto sintetizzato con WebAudio (nessun file audio). Parte al primo tocco o clic sulla pagina
+    con un boato di un secondo (i browser non permettono l'audio prima di un gesto); il pulsante lo spegne e lo riaccende.
+    Brusio e voce della curva che crescono avvicinandosi, battimani e tamburo a tempo, **ola** che passa da un orecchio
+    all'altro seguendo l'onda, fischio d'inizio del tiro, calcio al pallone, rete e boato per il gol, fruscio dei 13.098
+    cartoncini della coreografia, sfrigolio di torce e fumogeni, ronzio del drone, scatto della foto.
 11. **Foto ricordo**: esporta in JPG la vista attuale con la didascalia del posto.
 
 ### Carattere BE NAPOLI (dicembre 2026)
@@ -209,6 +212,8 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
   (© 2024 S.S.C. Napoli S.p.A., disegnato da Peterman Studio), preso dal sito ufficiale sscnapoli.it (`fonts/be-napoli-regular.woff`).
   I testi correnti usano Work Sans (Google Fonts), come il sito del club. Il carattere non ha una licenza pubblica:
   per pubblicare il sito fuori da una proposta al club serve l'autorizzazione di SSC Napoli.
+- **Sfarfallio del campo**: il terreno del quartiere passava 4 cm sotto campo e pista; da lontano la profondità non li
+  distingueva più (strisce radiali su GPU reali). Ora dentro il catino (superellisse allargata di 40 m) non si disegna.
 - Gli extra (quartiere, spettacolo, suono) girano in un ciclo protetto: se uno lancia un errore si spegne da solo
   e lo stadio continua a essere disegnato.
 

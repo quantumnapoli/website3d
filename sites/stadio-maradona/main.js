@@ -717,7 +717,8 @@ function build(roster, cityData) {
     press(choreoBtn, true);
     hype = 1;
     screens.userData.paint(text, 'Curva B');
-    sound.roar(0.7, 5);
+    // i cartoncini si girano a ondate (vedi choreo.show): fruscio e poi applauso
+    setTimeout(() => sound.cards(3), 2000);
     // in verticale la curva intera entra solo da più lontano
     const portrait = camera.aspect < 1;
     const ce = portrait ? choreo.view.eye.clone().setX(choreo.view.eye.x * 1.75).setY(30) : choreo.view.eye;
@@ -733,7 +734,7 @@ function build(roster, cityData) {
     const on = crowdLights.state.torch < 0.5;
     gsap.to(crowdLights.state, { torch: on ? 1 : 0, smoke: on ? 1 : 0, duration: on ? 2.4 : 1.2, ease: 'sine.inOut' });
     press(torchBtn, on);
-    if (on) { hype = Math.max(hype, 0.7); sound.roar(0.5, 4); if (cityNight < 0.4) shoutText('Meglio di sera', 'Le torce si vedono con il buio: prova l\'ora 21:00'); }
+    if (on) { hype = Math.max(hype, 0.7); sound.flares(5); if (cityNight < 0.4) shoutText('Meglio di sera', 'Le torce si vedono con il buio: prova l\'ora 21:00'); }
   });
 
   // tiro in porta: dal limite dell'area verso la porta della Curva B
@@ -742,6 +743,7 @@ function build(roster, cityData) {
   function startKick() {
     if (mode === 'flying') return;
     kickMode = true; press(kickBtn, true);
+    sound.whistle();
     kick.reset(); kick.group.visible = true;
     squadWasVisible = squad.group.visible; squad.group.visible = false;
     document.body.classList.add('is-kicking');
@@ -762,7 +764,7 @@ function build(roster, cityData) {
   updScore();
   kick.onResult = (r) => {
     updScore();
-    if (r === 'gol') { shoutText('Gol!', 'Il Maradona esplode'); screens.userData.paint('Gol!', 'Casa Azzurra'); hype = 1; sound.roar(1, 6); }
+    if (r === 'gol') { shoutText('Gol!', 'Il Maradona esplode'); screens.userData.paint('Gol!', 'Casa Azzurra'); hype = 1; sound.net(); sound.roar(1, 6); }
     else if (r === 'parata') { shoutText('Parata!', 'Il portiere ci arriva'); sound.roar(0.35, 2); }
     else { shoutText('Fuori!', 'Riprova'); sound.roar(0.2, 1.5); }
   };
@@ -773,7 +775,7 @@ function build(roster, cityData) {
     if (d.x <= 0.01) return;
     const t = (kick.goalX - o.x) / d.x;
     const ty = THREE.MathUtils.clamp(o.y + d.y * t, 0.15, 3.4), tz = THREE.MathUtils.clamp(o.z + d.z * t, -6, 6);
-    if (kick.shoot(ty, tz)) sound.whistle();
+    if (kick.shoot(ty, tz)) sound.kick();
   }
 
   // volo del drone: da sopra la Mostra d'Oltremare, Piazzale Tecchio, il tetto, giù fino al prato
@@ -794,6 +796,7 @@ function build(roster, cityData) {
     const k = { t: 0 };
     const P = new THREE.Vector3(), L = new THREE.Vector3(), A = new THREE.Vector3();
     sound.roar(0.25, 6);
+    sound.drone(true);
     droneTween = gsap.to(k, {
       t: 1, duration: reducedMotion ? 0.01 : 26, ease: 'sine.inOut',
       onUpdate: () => {
@@ -812,6 +815,7 @@ function build(roster, cityData) {
   }
   function endDrone(eye, look) {
     droneTween = null;
+    sound.drone(false);
     press(droneBtn, false);
     document.body.classList.remove('is-cinema');
     document.body.classList.add('is-seated');
@@ -826,7 +830,10 @@ function build(roster, cityData) {
 
   // suono
   const soundBtn = $('#x-sound');
-  soundBtn.addEventListener('click', () => press(soundBtn, sound.toggle()));
+  soundBtn.addEventListener('click', () => sound.toggle());
+  sound.onChange((v) => press(soundBtn, v));
+  // l'atmosfera parte al primo tocco o clic sulla pagina (non sul pulsante del suono, che decide da sé)
+  sound.armAuto(soundBtn);
 
   // foto: scatto della vista corrente con la firma del progetto
   $('#x-photo').addEventListener('click', () => {
@@ -848,6 +855,7 @@ function build(roster, cityData) {
     a.download = `casa-azzurra-${Date.now()}.jpg`;
     a.href = c.toDataURL('image/jpeg', 0.92);
     a.click();
+    sound.shutter();
     const fl = $('#flash'); gsap.fromTo(fl, { opacity: 0.9 }, { opacity: 0, duration: 0.7, ease: 'power2.out' });
   });
 
@@ -859,7 +867,7 @@ function build(roster, cityData) {
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
+    flyToSeat: (i) => flyToSeat(i), toOverview, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -907,7 +915,14 @@ function build(roster, cityData) {
       const ang = Math.atan2(camera.position.z, camera.position.x) / (Math.PI * 2) + 0.5;
       const od = Math.abs(((ang - fans.uniforms.uOla.value + 0.5) % 1 + 1) % 1 - 0.5);
       const inside = THREE.MathUtils.clamp(1 - (camera.position.length() - 60) / 200, 0, 1);
-      sound.update(inside, Math.exp(-od * od * 160) * inside, hype);
+      // da che lato arriva l'onda: destra (+1) o sinistra (-1) rispetto a dove si guarda
+      const wa = (fans.uniforms.uOla.value - 0.5) * Math.PI * 2;
+      camera.getWorldDirection(fwd);
+      const wx = Math.cos(wa) * 100 - camera.position.x, wz = Math.sin(wa) * 60 - camera.position.z;
+      const side = (-fwd.z * wx + fwd.x * wz) / (Math.hypot(wx, wz) || 1);
+      // anche da fuori lo stadio si sente un po' di ola, lontana
+      const near = Math.max(inside, 0.25);
+      sound.update(inside, Math.exp(-od * od * 160) * near, hype, side);
     }
     if (horizon) {
       camera.getWorldDirection(fwd);
