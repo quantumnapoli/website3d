@@ -234,7 +234,7 @@ function updSmash(p3) {
 }
 function updDiner(pd) {
   if (hasGL) {
-    gsap.set(dinerIntro, { opacity: range(pd, 0.0, 0.03) * (1 - range(pd, 0.1, 0.14)), x: -range(pd, 0.1, 0.14) * 60 });
+    gsap.set(dinerIntro, { opacity: range(pd, 0.0, 0.02) * (1 - range(pd, 0.045, 0.085)), x: -range(pd, 0.045, 0.085) * 60 });
     const hudA = range(pd, 0.13, 0.17) * (1 - range(pd, 0.94, 0.98));
     gsap.set([dinerHud, dinerDots], { opacity: hudA });
   }
@@ -463,7 +463,9 @@ void main(){
   hs*=mix(1., sa<1. ? .9 : .9, uGate);
   vec2 px=(uv-.5)*uRes; vec2 hp=hs*uRes; float rad=34.*uGate;
   float dist=length(max(abs(px)-hp+rad, 0.))-rad;
-  float gate=1.-smoothstep(-1.5, 1.5, dist);
+  // con uGate≈0 il raggio è 0 e dist vale 0 dentro la finestra: smoothstep(-1.5,1.5,0)=0.5 dimezzava tutta l'immagine
+  // (diner, finale). La finestrella agisce solo quando il gate è effettivamente acceso.
+  float gate=mix(1., 1.-smoothstep(-1.5, 1.5, dist), smoothstep(0., .05, uGate));
   o*=mix(1., .78+.22*smoothstep(0., -90., dist), uGate);
   // bruciatura della pellicola
   if(uBurn>.001){
@@ -521,10 +523,11 @@ function adaptiveResolution(stage, { min = 0.6, isOn = () => true, onChange = nu
 function buildGL() {
   stage = createStage({ fov: 50, cameraPosition: [0, 0, 1], clearAlpha: 0 });
   const { renderer, scene } = stage;
-  // shader pellicola a tutto schermo: risoluzione interna ridotta (~0.6× del buffer, min 0.75 px/CSS px),
-  // il browser lo scala con filtro bilineare (morbido come una proiezione). Il diner usa lo stesso buffer.
+  // shader pellicola a tutto schermo: risoluzione interna ridotta (~0.8× del buffer, min 1 px/CSS px su desktop),
+  // il browser lo scala con filtro bilineare. Il diner usa lo stesso buffer: sotto 1 px/CSS px le foto del menu
+  // risultavano sfocate. Se lo scroll non regge, adaptiveResolution() scende da sola fino a 0.75×.
   const basePR = renderer.getPixelRatio();
-  renderer.setPixelRatio(Math.min(basePR, Math.max(0.75, basePR * 0.6)));
+  renderer.setPixelRatio(Math.min(basePR, Math.max(isMobile ? 0.9 : 1, basePR * 0.8)));
   stage.resize();
   const size = new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
@@ -577,8 +580,10 @@ function buildGL() {
     grainState.cover = act ? best / vh : 0;
     glOn = !!act;
     uni.uGF.value = reducedMotion ? 1 : Math.floor(t * 24) % 997;
-    uni.uGAmt.value = grainState.amt; uni.uGScr.value = reducedMotion ? 0 : grainState.scratch;
-    uni.uGDust.value = reducedMotion ? 0 : grainState.dust; uni.uGFl.value = reducedMotion ? 0 : grainState.flick;
+    // nel diner (a colori, "oggi") la pellicola è quasi spenta: grana appena percettibile, niente graffi/polvere
+    const dn = act === 'diner';
+    uni.uGAmt.value = dn ? 0.07 : grainState.amt; uni.uGScr.value = reducedMotion || dn ? 0 : grainState.scratch;
+    uni.uGDust.value = reducedMotion || dn ? 0 : grainState.dust; uni.uGFl.value = reducedMotion || dn ? 0 : grainState.flick;
     const times = videoTimes();
     computeFilm(act);
     uni.uShow.value = act ? 1 : 0;
@@ -624,7 +629,7 @@ function computeFilm(act) {
     f.weave = lerp(0.8, 0.2, range(p, 0, 0.8)); f.flick = lerp(0.7, 0.1, range(p, 0, 0.8)); f.vig = lerp(0.8, 0.45, p);
     f.zoom = 1.02 + p * 0.05;
   } else if (act === 'diner') {
-    f.mix = 1; f.color = 1; f.gate = 0; f.weave = 0.25; f.flick = 0.15; f.vig = 0.55;
+    f.mix = 1; f.color = 1; f.gate = 0; f.weave = 0.08; f.flick = 0.04; f.vig = 0.4;
   } else if (act === 'finale') {
     const p = prog.finale;
     f.color = 1 - range(p, 0.6, 0.74) * 0.85; f.gate = 0; f.weave = lerp(0.2, 0.8, range(p, 0.55, 0.75)); f.flick = lerp(0.1, 0.7, range(p, 0.55, 0.75));
@@ -643,24 +648,42 @@ const MENU = [
   { name: 'Smash Black', col: '#a77bff', img: 'm-black', ing: 'Truffle mayo, arugula, Smashburger, white cheese, crispy bacon' },
   { name: 'Smash Orange', col: '#ff7a1a', img: 'm-orange', ing: 'Fried chicken, lettuce, cucumber, Smash Tag sauce' },
   { name: 'Smash Green', col: '#45f28c', img: 'm-green', ing: 'Halloumi Smashburger, SmashTag sauce, lettuce, american cheese, fresh onion, tomatoes' },
-  { name: 'Smash White', col: '#f4f1ff', img: 'm-white', ing: 'Smashburger: choose toppings & sauces and make your burger' },
+  { name: 'Smash White', col: '#f4f1ff', glow: 0.3, img: 'm-white', ing: 'Smashburger: choose toppings & sauces and make your burger' },
 ];
 const STEP = 7.5, Z0 = -6;
+// pannelli-menu: lightbox liberi nel corridoio (non più incollati al muro), girati verso la camera della tappa
+const PX = 2.9;          // distanza dall'asse del corridoio
+const PY = 2.55;         // quota del centro foto
+const PA = 0.6;          // rotazione verso il centro del corridoio (rad)
+const CAM_Y = 2.1;       // quota occhi
+const ASSEMBLY = 4.8;    // altezza foto + insegna neon (unità di scena)
 
-function neonTexture(text, color, { w = 1024, h = 256, size = 150, stretch = '125%' } = {}) {
+function neonTexture(text, color, { w = 1024, h = 256, size = 150, stretch = 'expanded', glow = 1 } = {}) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d');
-  x.font = `900 ${stretch} ${size}px Archivo, 'Arial Black', sans-serif`;
-  x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.lineJoin = 'round'; x.lineCap = 'round';
-  let s = size;
-  while (x.measureText(text).width > w * 0.88 && s > 40) { s -= 6; x.font = `900 ${stretch} ${s}px Archivo, 'Arial Black', sans-serif`; }
-  x.shadowColor = color;
-  [[26, 14, 0.35], [14, 10, 0.6], [6, 6, 1]].forEach(([blur, lw, a]) => {
-    x.shadowBlur = blur; x.lineWidth = lw; x.strokeStyle = color; x.globalAlpha = a; x.strokeText(text, w / 2, h / 2 + 6);
-  });
-  x.globalAlpha = 1; x.shadowBlur = 4; x.lineWidth = 2.5; x.strokeStyle = '#fffdf6'; x.strokeText(text, w / 2, h / 2 + 6);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  // la larghezza del font non è valida nello shorthand `font` del canvas: va in `fontStretch` (parola chiave);
+  // la texture viene ridisegnata quando Archivo (Google Fonts) è pronto, altrimenti il testo esce in fallback.
+  const draw = () => {
+    x.clearRect(0, 0, w, h);
+    x.fontStretch = stretch;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineJoin = 'round'; x.lineCap = 'round';
+    let s = size;
+    const font = (v) => `900 ${v}px Archivo, 'Arial Black', sans-serif`;
+    x.font = font(s);
+    while (x.measureText(text).width > w * 0.84 && s > 40) { s -= 6; x.font = font(s); }
+    x.shadowColor = color;
+    // alone colorato (3 passate), riempimento leggero del colore e anima bianca: tubo acceso leggibile anche su pareti dello stesso colore
+    [[34, 22, 0.4], [18, 15, 0.7], [8, 10, 1]].forEach(([blur, lw, a]) => {
+      x.shadowBlur = blur * glow; x.lineWidth = lw * (0.45 + 0.55 * glow); x.strokeStyle = color; x.globalAlpha = a; x.strokeText(text, w / 2, h / 2 + 6);
+    });
+    x.globalAlpha = 0.28; x.shadowBlur = 0; x.fillStyle = color; x.fillText(text, w / 2, h / 2 + 6);
+    x.globalAlpha = 1; x.shadowBlur = 6; x.lineWidth = 5; x.strokeStyle = '#fffdf6'; x.strokeText(text, w / 2, h / 2 + 6);
+    t.needsUpdate = true;
+  };
+  draw();
+  if (document.fonts && document.fonts.load) document.fonts.load('900 100px Archivo').then(draw).catch(() => {});
   return t;
 }
 
@@ -671,6 +694,30 @@ function glowTexture() {
   g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 256);
   const t = new THREE.CanvasTexture(c); return t;
+}
+
+// piastrelle "subway" gialle a giunti sfalsati, per le pareti del diner (tessera di 2×2 file, ripetuta)
+function tileTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = '#f7e39a'; x.fillRect(0, 0, 256, 128);
+  for (let r = 0; r < 2; r++) for (let k = -1; k < 3; k++) {
+    const ox = (r % 2 ? 64 : 0) + k * 128, h = hash(r * 7 + k + 3);
+    x.fillStyle = `hsl(${42 + h * 4} 88% ${47 + h * 7}%)`;
+    x.fillRect(ox + 3, r * 64 + 3, 122, 58);
+    x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(ox + 3, r * 64 + 3, 122, 4); // riflesso sul bordo alto
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  return t;
+}
+function stripGlowTexture() {
+  const c = document.createElement('canvas'); c.width = 8; c.height = 64;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 64);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 8, 64);
+  return new THREE.CanvasTexture(c);
 }
 
 function stripeTexture() {
@@ -699,8 +746,10 @@ function buildDiner() {
   floor.rotation.x = -Math.PI / 2; floor.position.z = -LEN / 2 + 8;
   scene.add(floor);
   const wallMat = new THREE.MeshStandardMaterial({ color: '#c99a14', roughness: 0.85, metalness: 0 });
+  const tiles = tileTexture(); tiles.repeat.set((LEN + 20) / 1.2, 6.2 / 0.6);
+  const tileMat = new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.32, metalness: 0 });
   [-1, 1].forEach((s) => {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(LEN + 20, 6.2), wallMat);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(LEN + 20, 6.2), tileMat);
     wall.rotation.y = -s * Math.PI / 2; wall.position.set(s * 5, 3.1, -LEN / 2 + 8);
     scene.add(wall);
     // battiscopa/bancone bianco lucido
@@ -715,6 +764,17 @@ function buildDiner() {
   const glow = new THREE.Group(); scene.add(glow);
   const gTex = glowTexture();
   const additive = (color, opacity = 1, map = null) => new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+
+  // strisce neon continue lungo le due pareti: danno profondità e velocità al corridoio
+  const sGlow = stripGlowTexture();
+  [-1, 1].forEach((sd) => {
+    [[4.7, '#ff4fa3'], [1.6, '#ffd23f']].forEach(([y, hex]) => {
+      const col = new THREE.Color(hex);
+      const core = new THREE.Mesh(new THREE.PlaneGeometry(LEN + 20, 0.05), new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(3) }));
+      const halo = new THREE.Mesh(new THREE.PlaneGeometry(LEN + 20, 0.8), additive(col, 0.5, sGlow));
+      [core, halo].forEach((m) => { m.rotation.y = -sd * Math.PI / 2; m.position.set(sd * 4.94, y, -LEN / 2 + 8); glow.add(m); });
+    });
+  });
 
   // tubi neon diagonali al soffitto (come negli store)
   const tubes = [];
@@ -736,34 +796,44 @@ function buildDiner() {
     glow.add(g); tubes.push(g);
   }
 
-  // pannelli luminosi con le foto ufficiali del menu + insegne al neon con i nomi
+  // lightbox con le foto ufficiali del menu + insegna al neon col nome, appesi al soffitto e girati verso la camera
   const signs = [];
+  const bodyMat = new THREE.MeshStandardMaterial({ color: '#17110d', roughness: 0.5, metalness: 0.6 });
+  const rodMat = new THREE.MeshStandardMaterial({ color: '#9b948a', roughness: 0.3, metalness: 0.9 });
+  const rodGeo = new THREE.CylinderGeometry(0.03, 0.03, 6.2 - PY - 1.65, 8);
   MENU.forEach((m, i) => {
     const side = i % 2 ? 1 : -1;
     const z = Z0 - i * STEP;
     const g = new THREE.Group();
-    g.position.set(side * 4.35, 2.55, z);
-    g.rotation.y = -side * (isMobile ? 0.95 : 0.78);
+    g.position.set(side * PX, PY, z);
+    g.rotation.y = -side * PA;
     const col = new THREE.Color(m.col);
-    const frame = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff6dc').multiplyScalar(1.6) }));
-    frame.position.z = -0.02;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 0.16), bodyMat);
+    const frame = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 3.12), new THREE.MeshBasicMaterial({ color: new THREE.Color('#fff6dc').multiplyScalar(1.6) }));
+    frame.position.z = 0.082;
     const photo = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9), new THREE.MeshBasicMaterial({ color: 0x222222 }));
-    loadTexture(`media/official/${m.img}.webp`).then((t) => { if (t) { photo.material.map = t; photo.material.color.set(0xffffff).multiplyScalar(1.15); photo.material.needsUpdate = true; } });
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 6.5), additive(col, 0.0, dotTexture()));
-    back.position.z = -0.1;
-    const neon = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.05), additive(0xffffff, 0.08, neonTexture(m.name.replace('Smash ', '').toUpperCase(), m.col)));
-    neon.position.set(0, 2.35, 0.05);
-    const neonS = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.6), additive(0xffffff, 0.08, neonTexture('SMASH', '#ffffff', { size: 130, stretch: '100%' })));
-    neonS.position.set(0, 3.05, 0.05);
-    g.add(back, frame, photo, neon, neonS);
-    g.userData = { i, side, z, col, frame, photo, neon, neonS, back, ph: hash(i + 11) };
+    photo.position.z = 0.086;
+    loadTexture(`media/official/${m.img}.webp`).then((t) => {
+      if (!t) return;
+      t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+      photo.material.map = t; photo.material.color.setRGB(1.1, 1.0, 1.05); photo.material.needsUpdate = true;
+    });
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), additive(col, 0.0, dotTexture()));
+    back.position.z = -0.12;
+    const neon = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 0.83), additive(0xffffff, 0.08, neonTexture(m.name.replace('Smash ', '').toUpperCase(), m.col, { glow: m.glow || 1 })));
+    neon.material.color.setScalar(1.8); neon.position.set(0, 2.3, 0.2);
+    const neonS = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), additive(0xffffff, 0.08, neonTexture('SMASH', '#ffffff', { size: 130, stretch: 'normal' })));
+    neonS.material.color.setScalar(1.8); neonS.position.set(0, 2.88, 0.2);
+    const rods = [-1.2, 1.2].map((x) => { const r = new THREE.Mesh(rodGeo, rodMat); r.position.set(x, 1.65 + (6.2 - PY - 1.65) / 2, -0.04); return r; });
+    g.add(back, body, frame, photo, neon, neonS, ...rods);
+    g.userData = { i, side, z, col, frame, photo, neon, neonS, back, ph: hash(i + 11), bk: col.r + col.g + col.b > 2.4 ? 0.3 : 1 };
     glow.add(g); signs.push(g);
   });
 
   // parete di fondo: badge ufficiale con anello al neon
   const endG = new THREE.Group();
   endG.position.set(0, 2.9, zEnd - 6);
-  const badge = new THREE.Mesh(new THREE.CircleGeometry(1.9, 64), new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true }));
+  const badge = new THREE.Mesh(new THREE.CircleGeometry(1.9, 64), new THREE.MeshBasicMaterial({ color: 0x222222, transparent: true, opacity: 0 }));
   loadTexture('media/brand/logo-badge.webp').then((t) => { if (t) { badge.material.map = t; badge.material.color.set(0xffffff).multiplyScalar(1.1); badge.material.needsUpdate = true; } });
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.05, 10, 120), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff4fa3').multiplyScalar(3) }));
   const ringGlow = new THREE.Mesh(new THREE.RingGeometry(1.8, 2.9, 96), additive(new THREE.Color('#ff4fa3'), 0.25, dotTexture()));
@@ -791,9 +861,37 @@ function buildDiner() {
   dust.geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   scene.add(dust);
 
-  const look = new THREE.Vector3();
   const hudName = $('.js-dname'), hudIng = $('.js-ding'), hudN = $('.js-dn');
   let hudIdx = -1;
+
+  // inquadratura: a ogni tappa la camera sta sulla normale del pannello, alla distanza D che lo fa stare
+  // comodo nello schermo; il pannello viene poi spostato a destra (desktop) o in alto (verticale) con il
+  // view offset, così resta libero lo spazio del testo (HUD) senza distorsioni prospettiche.
+  const cam = new THREE.Vector3(), tgt = new THREE.Vector3();
+  const camA = new THREE.Vector3(), camB = new THREE.Vector3(), tgtA = new THREE.Vector3(), tgtB = new THREE.Vector3();
+  const startCam = new THREE.Vector3(0, 1.8, 10), startTgt = new THREE.Vector3(0, 2.3, 2);
+  const endCam = new THREE.Vector3(0, 1.9, zEnd + 1), endTgt = new THREE.Vector3(0, 2.9, zEnd - 6);
+  let D = 6, W = innerWidth, H = innerHeight, wide = true, lastVk = -1;
+  const stopPose = (i, pos, look) => {
+    const side = i % 2 ? 1 : -1;
+    pos.set(side * (PX - Math.sin(PA) * D), CAM_Y, Z0 - i * STEP + Math.cos(PA) * D);
+    look.set(side * PX, PY + 0.75, Z0 - i * STEP);
+  };
+  function fit() {
+    const a = W / H, hv = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    wide = a >= 1.45;
+    // landscape: l'insieme foto+insegna occupa ~80% dell'altezza; verticale: ~68% (in alto) e 88% della larghezza
+    D = wide ? ASSEMBLY / (0.8 * hv) : Math.max(ASSEMBLY / (0.68 * hv), 3.4 / (0.88 * hv * a));
+    D = clamp(D, 4.6, 10);
+    lastVk = -1; // forza il ricalcolo del view offset
+  }
+  fit();
+  const applyView = (vk) => {
+    if (Math.abs(vk - lastVk) < 0.002) return;
+    lastVk = vk;
+    if (vk <= 0.001) camera.clearViewOffset();
+    else camera.setViewOffset(W, H, wide ? -0.17 * W * vk : 0, wide ? 0 : 0.12 * H * vk, W, H);
+  };
   const ignite = (on, ph, t) => {
     if (on <= 0) return 0.05;
     if (on >= 1) return 1;
@@ -802,22 +900,22 @@ function buildDiner() {
   };
 
   function update(t, dt, ptr, p) {
-    // camera: ingresso (0-0.12), poi tappe ai pannelli (0.14-0.92), poi verso il badge
-    const s = range(p, 0.14, 0.9) * (MENU.length - 0.0001);
-    const i = Math.floor(s), fr = s - i;
-    const k = fr < 0.42 ? 0 : smooth(range(fr, 0.42, 1));
+    // camera: ingresso (0.02-0.14), poi tappe ai pannelli (0.14-0.9: pausa 42% + viaggio 58%), poi verso il badge
+    const N = MENU.length;
+    const s = range(p, 0.14, 0.9) * (N - 1 + 0.5);
+    const i = Math.min(Math.floor(s), N - 1), fr = s - i;
+    const k = i < N - 1 && fr > 0.42 ? smooth(range(fr, 0.42, 1)) : 0;
+    stopPose(i, camA, tgtA); stopPose(Math.min(i + 1, N - 1), camB, tgtB);
+    cam.lerpVectors(camA, camB, k); tgt.lerpVectors(tgtA, tgtB, k);
     const enter = smooth(range(p, 0.02, 0.14));
-    let z = lerp(10, Z0 + 5.2, enter);
-    z -= (i + k) * STEP * (p > 0.14 ? 1 : 0);
-    if (p > 0.14) z = Z0 + 5.2 - (i + k) * STEP;
+    cam.lerpVectors(startCam, cam, enter); tgt.lerpVectors(startTgt, tgt, enter);
     const exitK = smooth(range(p, 0.9, 1));
-    z = lerp(z, zEnd + 1, exitK);
-    const cur = clamp(Math.round(s - 0.25), 0, MENU.length - 1);
-    const side = cur % 2 ? 1 : -1;
-    const lookSide = (1 - exitK) * (p > 0.12 ? 1 : 0) * (1 - Math.abs(k - 0.5) * 2 * 0.6);
-    camera.position.set(ptr.sx * 0.35 + side * -0.35 * lookSide, 1.75 + ptr.sy * 0.15 + Math.sin(t * 0.6) * 0.03, z);
-    look.set(side * 3.2 * lookSide + ptr.sx * 0.6, 2.1 + ptr.sy * 0.2, z - 6);
-    camera.lookAt(look);
+    cam.lerp(endCam, exitK); tgt.lerp(endTgt, exitK);
+    const z = cam.z;
+    camera.position.set(cam.x + ptr.sx * 0.25, cam.y + ptr.sy * 0.12 + Math.sin(t * 0.6) * 0.03, cam.z);
+    camera.lookAt(tgt.x + ptr.sx * 0.4, tgt.y + ptr.sy * 0.15, tgt.z);
+    applyView(smooth(range(p, 0.04, 0.14)) * (1 - smooth(range(p, 0.9, 0.98))));
+    const cur = clamp(i + (k > 0.5 ? 1 : 0), 0, N - 1);
 
     // tubi a soffitto: si accendono in sequenza all'ingresso
     tubes.forEach((g, j) => {
@@ -835,20 +933,21 @@ function buildDiner() {
       const focus = 1 - clamp(Math.abs(s - 0.25 - u.i) * 0.8);
       u.neon.material.opacity = 0.06 + 0.94 * on;
       u.neonS.material.opacity = 0.05 + 0.75 * on;
-      u.back.material.opacity = 0.35 * on + 0.25 * focus;
+      u.back.material.opacity = (0.35 * on + 0.25 * focus) * u.bk;
       u.frame.material.color.set('#fff6dc').multiplyScalar(0.25 + 1.4 * on);
     });
-    const endOn = ignite(range(p, 0.86, 0.93), 0.7, t);
-    endGlow[0].material.color.set('#ff4fa3').multiplyScalar(0.2 + 3 * endOn);
+    const endOn = ignite(range(p, 0.9, 0.96), 0.7, t);
+    badge.material.opacity = smooth(range(p, 0.9, 0.96)); // il badge appare solo mentre la camera lascia l'ultimo pannello
+    endGlow[0].material.color.set('#ff4fa3').multiplyScalar(p > 0.895 ? 0.2 + 3 * endOn : 0);
     endGlow[1].material.opacity = 0.3 * endOn;
 
     // pool di luci sulle 3 insegne più vicine
-    const near = signs.map((g) => [Math.abs(g.userData.z - z + 4), g]).sort((a, b) => a[0] - b[0]).slice(0, 3);
+    const near = signs.map((g) => [Math.abs(g.userData.z + 3 - z), g]).sort((a, b) => a[0] - b[0]).slice(0, 3);
     near.forEach(([, g], j) => {
       const u = g.userData;
       pool[j].color.copy(u.col);
-      pool[j].position.set(u.side * 3.2, 3.6, u.z + 0.5);
-      pool[j].intensity = 14 * u.neon.material.opacity;
+      pool[j].position.set(u.side * 1.3, 4.2, u.z + 2.2);
+      pool[j].intensity = (u.col.r + u.col.g + u.col.b > 2.4 ? 3 : 6) * u.neon.material.opacity;
     });
     pink.position.z = z - 4;
     pink.intensity = 5 * ignite(range(p, 0.02, 0.06), 0.3, t);
@@ -865,7 +964,7 @@ function buildDiner() {
       if (!reducedMotion) gsap.fromTo([hudName, hudIng], { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out', overwrite: true });
     }
   }
-  function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  function resize(w, h) { W = w; H = h; camera.aspect = w / h; camera.updateProjectionMatrix(); fit(); }
   return { scene, camera, update, resize };
 }
 

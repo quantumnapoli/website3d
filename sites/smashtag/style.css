@@ -207,6 +207,9 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
 .diner__dots { position: absolute; right: var(--gutter); top: 50%; transform: translateY(-50%); margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; z-index: 2; opacity: 0; }
 .diner__dots li { width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(246,241,230,.6); transition: background .3s, box-shadow .3s, transform .3s; }
 .diner__dots li.on { background: var(--hud, var(--yellow)); border-color: transparent; box-shadow: 0 0 12px var(--hud, var(--yellow)); transform: scale(1.4); }
+/* scrim scuro dietro il testo del menu: il pannello a destra (o in alto su mobile) resta libero, il testo sta su fondo scuro */
+.diner .sticky::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 56% 64% at 0% 100%, rgba(7,5,10,.8), rgba(7,5,10,0) 72%); }
+.no-webgl .diner .sticky::after { display: none; }
 .diner__fallback { display: none; }
 .no-webgl .diner { height: auto; }
 .no-webgl .diner .sticky { position: relative; height: auto; overflow: visible; padding: 120px var(--gutter) 80px; background: #120d10; }
@@ -306,6 +309,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--yellow); outlin
   .diner__name { font-size: 40px; }
   .diner__ing { font-size: 14px; }
   .diner__dots { right: 10px; }
+  .diner .sticky::after { background: linear-gradient(to top, rgba(7,5,10,.88) 0, rgba(7,5,10,.6) 20%, rgba(7,5,10,0) 38%); }
   .better { min-height: 0; }
   .better__no { font-size: 21px; }
   .better__l--big { font-size: 1.62em; }
