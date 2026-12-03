@@ -1,36 +1,27 @@
-// Dati della homepage. ATTENZIONE: espositori e sponsor sono SEGNAPOSTO.
-// Vanno sostituiti con l'elenco ufficiale fornito dagli organizzatori:
-// basta cambiare i nomi (e, se ci sono, aggiungere `logo: 'media/loghi/<file>.svg'`).
-// I settori derivano dalla descrizione pubblica della fiera (estetica, make-up, capelli, unghie, benessere).
+// Dati della homepage: SOLO informazioni verificate da fonti pubbliche (vedi README, sezione Fonti).
+// Loghi: aggiungere `logo: 'media/loghi/<file>.svg'` alla voce; senza logo il nome è composto in tipografia.
 (function () {
-  const sectors = [
-    { id: 'estetica', name: 'Estetica', hall: 'Padiglione 1' },
-    { id: 'makeup', name: 'Make-up', hall: 'Padiglione 2' },
-    { id: 'hair', name: 'Capelli', hall: 'Padiglione 3' },
-    { id: 'nails', name: 'Unghie', hall: 'Padiglione 3' },
-    { id: 'wellness', name: 'Benessere', hall: 'Padiglione 4' },
-    { id: 'pro', name: 'Arredo e attrezzature', hall: 'Padiglione 4' },
+  // Aziende presenti ad Aestetica 2026 (29ª edizione), da comunicati delle aziende e stampa
+  const exhibitors = [
+    { name: 'Q Italy', stand: 'Padiglione 1 · Stand 117', note: 'In fiera al Padiglione 1.' },
+    { name: 'Italwax', stand: 'Padiglione 1 · Stand 174', note: 'Depilazione professionale.' },
+    { name: 'Selenia Italia', stand: 'Edizione 2026', note: 'Tra le aziende presenti alla 29ª edizione.' },
+    { name: 'Jonathan Divisione Estetica', stand: 'Edizione 2026', note: 'Trattamenti Bioline Jatò, il dispositivo viso Lunya di Panestetic e gli integratori al collagene marino Antherbis.' },
+    { name: 'Denise Academy', stand: 'Edizione 2026', note: 'Con il marchio Làmiè: dimostrazioni dal vivo e proposte ispirate alla cosmetica sudcoreana.' },
+    { name: 'Sauna Italia', stand: 'Edizione 2026', note: 'Soluzioni per estetica e benessere.' },
   ];
 
-  // 48 espositori segnaposto, distribuiti sui settori
-  const exhibitors = [];
-  for (let i = 1; i <= 48; i++) {
-    const s = sectors[(i - 1) % sectors.length];
-    exhibitors.push({
-      name: 'Espositore ' + String(i).padStart(2, '0'),
-      sector: s.id,
-      stand: s.hall.replace('Padiglione ', 'P') + ' · ' + String.fromCharCode(65 + (i % 6)) + (10 + i),
-    });
-  }
+  // marchi citati (per il muro dell'hero e la chiusura)
+  const brands = ['Q Italy', 'Italwax', 'Selenia Italia', 'Jonathan Divisione Estetica', 'Bioline Jatò', 'Panestetic', 'Antherbis',
+    'Denise Academy', 'Làmiè', 'Sauna Italia', 'SumUp', 'Flama Beauty Tek'];
 
   const sponsors = {
-    main: [{ name: 'Main sponsor' }],
-    gold: [{ name: 'Sponsor Gold 01' }, { name: 'Sponsor Gold 02' }, { name: 'Sponsor Gold 03' }],
-    silver: [
-      { name: 'Sponsor Silver 01' }, { name: 'Sponsor Silver 02' }, { name: 'Sponsor Silver 03' },
-      { name: 'Sponsor Silver 04' }, { name: 'Sponsor Silver 05' },
-    ],
+    gold: [{ name: 'SumUp' }],
+    silver: [{ name: 'Flama Beauty Tek' }],
   };
 
-  window.AESTETICA = { sectors, exhibitors, sponsors };
+  // aree tematiche della fiera
+  const areas = ['Cosmetica e profumeria', 'Manicure e pedicure', 'Istituti di estetica', 'Parrucchieri e barber'];
+
+  window.AESTETICA = { exhibitors, brands, sponsors, areas };
 })();

@@ -189,3 +189,35 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .is-static .manifesto__pin { height: auto; padding-top: 120px; padding-bottom: 120px; }
 .is-static .sectors__pin { height: auto; padding: 100px 0; }
 .is-static .sectors__track { width: auto; flex-wrap: wrap; }
+
+/* ---------- dati reali 2026: sponsor, schede espositori, aree ---------- */
+.sponsor__grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: end; }
+.sponsor__grid .tier + .tier { margin-top: 0; }
+.tier--gold .fan, .tier--silver .fan { grid-template-columns: 1fr; }
+.tier--gold .fan__card { aspect-ratio: auto; min-height: clamp(260px, 32vw, 420px); background: var(--ink); color: var(--ivory); border: 0; }
+.tier--gold .logo { font-size: clamp(48px, 7vw, 112px); }
+.tier--gold .fan__ph { color: var(--sand); }
+.tier--silver .fan__card { aspect-ratio: auto; min-height: clamp(200px, 22vw, 300px); }
+.tier--silver .logo { font-size: clamp(30px, 3.4vw, 52px); }
+.fan__ph { display: none; }
+
+.panel { justify-content: space-between; min-height: clamp(360px, 52svh, 520px); }
+.panel__title { font-size: clamp(44px, 4.4vw, 72px); line-height: .95; margin: 28px 0 0; }
+.panel__title img { max-height: 90px; width: auto; }
+.panel__note { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid rgba(243, 237, 230, .12); color: #d8cabd; font-size: 17px; max-width: 34ch; }
+
+.areas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.area { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 220px; padding: 24px; border-radius: 20px; background: var(--ivory); transition: background .4s, color .4s; }
+.area:hover { background: var(--ink); color: var(--ivory); }
+.area__num { font-size: 14px; color: var(--accent); }
+.area__name { font: 400 clamp(30px, 2.6vw, 42px)/1 var(--serif); }
+
+@media (max-width: 760px) {
+  .sponsor__grid { grid-template-columns: 1fr; }
+  .tier--gold .fan__card, .tier--silver .fan__card { aspect-ratio: auto; }
+  .panel { min-height: 56svh; }
+  .panel__title { font-size: 44px; }
+  .areas { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .area { min-height: 150px; padding: 18px; gap: 24px; }
+  .area__name { font-size: 26px; }
+}
