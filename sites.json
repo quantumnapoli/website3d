@@ -316,6 +316,20 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "luigisciolti",
+      "name": "Luigi Sciolti — Il libro",
+      "sector": "books",
+      "official": "https://luigisciolti.it/il-libro/",
+      "status": "draft",
+      "category": "Libro · pagina dell'autore",
+      "concept": "Il libro che si sfoglia da solo — lo scroll apre la copertina e gira le pagine",
+      "colors": {
+        "bg": "#14110e",
+        "fg": "#efe6d6",
+        "accent": "#9b2d1f"
+      }
     }
   ]
 }

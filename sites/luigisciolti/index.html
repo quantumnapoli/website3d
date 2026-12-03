@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Il libro — Luigi Sciolti</title>
+  <meta name="description" content="Il libro di Luigi Sciolti: sfoglialo pagina dopo pagina.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Il libro — Luigi Sciolti">
+  <meta property="og:image" content="media/thumb.jpg">
+  <meta name="theme-color" content="#14110e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='14' y='8' width='36' height='48' rx='3' fill='%237d2318'/><rect x='14' y='8' width='5' height='48' fill='%23f3e9d8' opacity='.5'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,500;1,6..72,300;1,6..72,400&family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span data-c="author">Luigi Sciolti</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" data-c="author">Luigi Sciolti</a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#sfoglia">Sinossi</a><a href="#estratto">Estratto</a><a href="#autore">Autore</a>
+    </nav>
+    <a class="btn btn--small js-buy" href="#" target="_blank" rel="noopener">Acquista</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. HERO: il libro chiuso galleggia nel buio, le lettere si staccano come polvere -->
+    <section class="hero" id="hero">
+      <div class="hero__copy">
+        <p class="kicker"><span data-c="hero.kicker">Il libro</span> · <span data-c="author">Luigi Sciolti</span></p>
+        <h1 class="hero__title" data-c="title" data-split="words">[Titolo del libro]</h1>
+        <p class="hero__lead" data-c="hero.lead" data-reveal></p>
+      </div>
+      <p class="scroll-hint" aria-hidden="true"><span></span>Scorri per aprirlo</p>
+      <div class="fallback-cover" aria-hidden="true"><span data-c="title"></span><i data-c="author"></i></div>
+    </section>
+
+    <!-- 2. SFOGLIA: sezione pinnata, la copertina si apre e le pagine girano con lo scroll -->
+    <section class="leaf" id="sfoglia">
+      <div class="leaf__pin">
+        <div class="leaf__counter" aria-hidden="true"><b>01</b><i></i><span>04</span></div>
+        <div class="leaf__panels"></div>
+      </div>
+    </section>
+
+    <!-- 3. ESTRATTO: wipe circolare verso la carta, la citazione si accende parola per parola -->
+    <section class="quote" id="estratto">
+      <div class="quote__pin">
+        <blockquote>
+          <p class="quote__text" data-c="excerpt.text"></p>
+          <cite data-c="excerpt.source"></cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- 4. TITOLO: le lettere volate via dalle pagine si ricompongono nel titolo (morph particellare) -->
+    <section class="morph" id="titolo">
+      <div class="morph__pin">
+        <p class="kicker morph__kicker" data-c="subtitle"></p>
+        <h2 class="sr-only" data-c="title"></h2>
+      </div>
+    </section>
+
+    <!-- 5. AUTORE -->
+    <section class="author" id="autore">
+      <div class="author__grid">
+        <div class="author__media" data-tilt>
+          <div class="author__frame"><span class="author__mono" aria-hidden="true">LS</span></div>
+        </div>
+        <div class="author__copy">
+          <p class="kicker" data-c="author_bio.title">L’autore</p>
+          <h2 class="author__name" data-c="author" data-split="chars">Luigi Sciolti</h2>
+          <p class="author__text" data-c="author_bio.text" data-reveal></p>
+          <dl class="facts" data-reveal></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FINALE: il libro torna chiuso e si offre al lettore -->
+    <section class="outro" id="acquista">
+      <div class="outro__inner">
+        <p class="kicker">Portalo con te</p>
+        <h2 class="outro__title" data-c="title" data-split="words"></h2>
+        <div class="outro__ctas"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente. Marchi e nomi appartengono ai rispettivi titolari. · <a class="js-official" href="https://luigisciolti.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>
