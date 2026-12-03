@@ -3,10 +3,9 @@
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { canLift, canX, fx, stage } from '@/lib/fx';
 import { CAN } from '@/lib/canGeometry';
 import { COUNT } from '@/lib/flavours';
-import { focusAt } from '@/lib/camera';
+import { poses } from '@/lib/choreo';
 import { sunDirection } from './Lighting';
 
 // Pavimento invisibile: riceve solo le ombre, così lo sfondo resta un colore piatto.
@@ -26,8 +25,8 @@ void main(){
 const FRAG = /* glsl */ `
 uniform vec3 uSun;            // direzione verso la luce
 uniform vec3 uCan[${COUNT}];  // x della lattina, quota della base, peso dell'ombra
+uniform float uTall[${COUNT}]; // altezza della parte che sporge dal pavimento
 uniform float uRadius;
-uniform float uHeight;
 uniform vec3 uColor;
 uniform float uStrength;
 varying vec2 vWorld;
@@ -45,11 +44,11 @@ void main(){
     float lift = uCan[i].y;
     vec2 foot = vec2(uCan[i].x, 0.0);
     vec2 a = foot - slope * lift;
-    vec2 b = foot - slope * (lift + uHeight);
+    vec2 b = foot - slope * (lift + uTall[i]);
     float h;
     float d = capsule(vWorld, a, b, h) - uRadius;
     // penombra: cresce con la quota di ciò che fa ombra
-    float z = lift + uHeight * h;
+    float z = lift + uTall[i] * h;
     float soft = 0.01 + 0.05 * z;
     float shade = 1.0 - smoothstep(-soft, soft, d);
     shade *= mix(1.0, 0.62, h) / (1.0 + 0.55 * lift);
@@ -75,7 +74,7 @@ export function Floor() {
           uSun: { value: new THREE.Vector3(0, 1, 0) },
           uCan: { value: Array.from({ length: COUNT }, () => new THREE.Vector3()) },
           uRadius: { value: CAN.R * 0.985 },
-          uHeight: { value: CAN.H },
+          uTall: { value: new Float32Array(COUNT).fill(CAN.H) },
           uColor: { value: new THREE.Color(0.075, 0.03, 0.09) },
           uStrength: { value: 0.3 },
         },
@@ -95,12 +94,12 @@ export function Floor() {
   useFrame(() => {
     sunDirection(mat.uniforms.uSun.value);
     const cans = mat.uniforms.uCan.value as THREE.Vector3[];
-    const focus = focusAt(fx.t);
+    const tall = mat.uniforms.uTall.value as Float32Array;
     for (let i = 0; i < COUNT; i++) {
-      // nei capitoli fa ombra solo la lattina in scena (e quella verso cui si sta andando):
-      // l'ombra di una vicina fuori campo entrerebbe nell'inquadratura senza la sua lattina
-      const near = THREE.MathUtils.clamp(2.2 - 2.2 * Math.abs(focus - i), 0, 1);
-      cans[i].set(canX(i, stage.aspect), canLift(fx.cans[i]), Math.max(fx.top, fx.lineup, near));
+      const p = poses[i];
+      // una lattina piantata nel pavimento fa ombra solo con la parte che sporge
+      cans[i].set(p.x, Math.max(0, p.y), p.shadow);
+      tall[i] = THREE.MathUtils.clamp(CAN.H + Math.min(0, p.y), 0, CAN.H);
     }
   });
 

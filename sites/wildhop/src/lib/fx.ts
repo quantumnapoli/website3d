@@ -3,26 +3,10 @@
 
 export const DURATION = 14; // secondi "di regia" della timeline
 
-/** distanza tra le lattine: vicine nella vista dall'alto, larghe nei capitoli (in scena resta la protagonista) */
+/** distanza tra le lattine nella vista dall'alto */
 export const topSpacing = (aspect: number) => (aspect < 0.8 ? 1.3 : 1.7);
-export const SPACING = 4.2;
 /** altezza massima del salto */
 export const HOP_HEIGHT = 0.76;
-
-export type CanFx = {
-  /** salto del capitolo, 0..1 (la quota è una parabola: 0 a terra, 1 di nuovo a terra) */
-  hop: number;
-  /** salto dell'allineamento finale */
-  hop2: number;
-  /** rotazione sull'asse verticale, in radianti */
-  turn: number;
-  /** allagamento del colore sullo sfondo, 0..1 */
-  flood: number;
-  /** striscia di colore del finale, 0..1 */
-  stripe: number;
-};
-
-const can = (): CanFx => ({ hop: 0, hop2: 0, turn: 0, flood: 0, stripe: 0 });
 
 export const fx = {
   t: 0,
@@ -32,43 +16,40 @@ export const fx = {
   lineup: 0,
   /** azimut del sole in radianti: fa ruotare le ombre come una meridiana */
   sun: -0.7,
-  cans: [can(), can(), can(), can()],
 };
 
 export type Fx = typeof fx;
 
-// Misure dello schermo e punti da cui parte l'allagamento del colore (base di ogni lattina, 0..1).
+// Misure dello schermo e punti, in frazioni di schermo (0..1), su cui si appoggiano i passaggi di colore.
 export const stage = {
   aspect: 1.6,
   /** frazione dell'altezza in cui inizia la fascia finale */
   bandTop: 0.76,
+  /** dove cade la base di ogni lattina */
   origins: [
     { x: 0.2, y: 0.7 },
     { x: 0.4, y: 0.7 },
     { x: 0.6, y: 0.7 },
     { x: 0.8, y: 0.7 },
   ],
+  /** urto: x del punto di contatto tra le due lattine */
+  strikeX: 1,
+  /** martello: y della base della lattina che scende */
+  dropY: 0,
+  /** taglio: x della linea in alto e in basso allo schermo */
+  sliceTop: 0,
+  sliceBottom: 0,
+  /** ridisegna lo sfondo subito dopo l'aggiornamento della camera, nello stesso frame del canvas */
+  paint: null as null | (() => void),
 };
+
+// Scatto di prodotto: quando `index` >= 0 la scena mostra una sola lattina in posa da catalogo.
+// Serve a generare le immagini delle schede prodotto dallo stesso modello 3D.
+export const shot = { index: -1, crop: 1 };
 
 /** Distanza tra le lattine nell'allineamento finale: ognuna al centro di un quarto di schermo. */
 export function lineupSpacing(aspect: number) {
   return Math.max(1.15, 1.4 * aspect);
-}
-
-/** Distanza corrente tra le lattine. */
-export function spacing(aspect: number) {
-  const d = SPACING + (topSpacing(aspect) - SPACING) * fx.top;
-  return d + (lineupSpacing(aspect) - d) * fx.lineup;
-}
-
-/** Posizione orizzontale della lattina `i`. */
-export function canX(i: number, aspect: number) {
-  return (i - 1.5) * spacing(aspect);
-}
-
-/** Quota della lattina `i` (parabola del salto). */
-export function canLift(c: CanFx) {
-  return HOP_HEIGHT * 4 * (c.hop * (1 - c.hop) + 0.62 * c.hop2 * (1 - c.hop2));
 }
 
 // Puntatore normalizzato (-1..1). `x/y` è il valore grezzo, `sx/sy` quello smorzato usato dalla scena.

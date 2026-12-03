@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource/big-shoulders-display/latin-900';
 import '@fontsource-variable/archivo/wdth';
 import './globals.css';
+import './site.css';
 
 export const metadata: Metadata = {
-  title: 'WILD HOP — The Core Four',
+  title: 'WILD HOP — Four beers. No filler.',
   description:
-    'Quattro lattine, quattro colori: la collezione Core Four di WILD HOP, birrificio artigianale immaginario. Demo 3D guidata dallo scroll, tutto generato da codice.',
+    'Wild Hop Brewing Co.: four core beers, one can size. Haze, Blaze, Pine and Dusk. Concept demo of a fictional craft brewery, built entirely in code.',
   robots: { index: false, follow: false },
 };
 

@@ -26,12 +26,16 @@ body {
   overscroll-behavior-y: none;
 }
 
-/* ---------- palco fisso ---------- */
+/* ---------- palco: resta agganciato per tutta l'esperienza, poi scorre via ---------- */
+:root {
+  --gutter: clamp(1.25rem, 3.4vw, 3.5rem);
+}
 .stage {
   --band-top: 0.76;
-  --gutter: clamp(1.25rem, 3.4vw, 3.5rem);
-  position: fixed;
-  inset: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   background: var(--color-ice);
 }
@@ -310,36 +314,6 @@ body {
   z-index: 30;
   pointer-events: none;
 }
-.hud__top {
-  position: absolute;
-  top: clamp(1rem, 2.6vh, 1.75rem);
-  left: var(--gutter);
-  right: var(--gutter);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-.hud__brand {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 1.75rem;
-  line-height: 1;
-  letter-spacing: 0.01em;
-}
-.hud__brand sup {
-  font-family: var(--font-text);
-  font-size: 0.5em;
-  font-weight: 600;
-  vertical-align: 0.55em;
-  margin-left: 0.1em;
-}
-.hud__meta {
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-stretch: 114%;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
 .hud__bottom {
   position: absolute;
   left: var(--gutter);
@@ -452,9 +426,6 @@ body {
   }
   .band__sub {
     font-size: 0.75rem;
-  }
-  .hud__brand {
-    font-size: 1.4rem;
   }
 }
 

@@ -1,21 +1,33 @@
 import type gsap from 'gsap';
 import { DURATION, fx } from './fx';
-import { CHAPTER_AZIMUTH } from './camera';
-import { COUNT } from './flavours';
 
 // Regia: un'unica timeline di 14 "secondi", fatta avanzare dallo scroll.
-//  0.0 –  2.0  quattro punti visti dall'alto, la camera scende e diventano lattine
-//  2.0 – 11.6  quattro capitoli da 2.4: la lattina salta, atterra, il suo colore allaga lo sfondo
-// 11.6 – 14.0  allineamento: una striscia di colore per ogni lattina, poi la fascia finale
+//  0.0 –  2.0  quattro punti visti dall'alto, la camera scende su HAZE
+//  2.0 –  4.3  HAZE salta, atterra, il giallo allaga lo sfondo a cerchio
+//  4.3 –  5.5  URTO      BLAZE entra da destra spingendo l'arancione e sbatte fuori HAZE
+//  6.9 –  7.8  MARTELLO  PINE cade dall'alto e pianta BLAZE nel pavimento, il verde scende con lei
+//  9.2 – 10.3  TAGLIO    una linea attraversa lo schermo e ridipinge la lattina: PINE diventa DUSK
+// 11.6 – 14.0  le quattro tornano in fila, ognuna da dove era uscita, poi la fascia finale
+//
+// Le pose delle lattine e i passaggi di colore sono funzioni pure del tempo (lib/choreo.ts):
+// qui restano solo i valori che hanno bisogno di una curva propria.
 
 export const INTRO_END = 2.0;
-export const CHAPTER = 2.4;
-export const LINEUP = INTRO_END + CHAPTER * COUNT; // 11.6
-export const HOP_START = 0.05;
-export const HOP_LAND = 0.85;
-export const chapterStart = (i: number) => INTRO_END + CHAPTER * i;
-
-const TAU = Math.PI * 2;
+export const LINEUP = 11.6;
+/** salto di HAZE: stacco e atterraggio */
+export const HOP: [number, number] = [2.05, 2.85];
+/** istante in cui BLAZE tocca HAZE */
+export const STRIKE = 4.9;
+/** istante in cui PINE tocca il coperchio di BLAZE, e fine della pressa */
+export const DROP = 7.3;
+export const PRESS_END = 7.78;
+/** passaggio della linea che trasforma PINE in DUSK */
+export const SLICE: [number, number] = [9.2, 10.3];
+/** quando la lattina di ogni capitolo è in scena (entra il nome) e quando il capitolo si chiude */
+export const ARRIVE = [2.85, 5.02, 7.74, 9.9];
+export const LEAVE = [3.95, 6.45, 8.9, 11.35];
+/** finale: quando ogni lattina è al suo posto e accende la propria striscia */
+export const SETTLE = [12.3, 12.42, 12.54, 12.62];
 
 export function buildSceneTimeline(tl: gsap.core.Timeline) {
   tl.to(fx, { t: DURATION, duration: DURATION }, 0);
@@ -25,37 +37,19 @@ export function buildSceneTimeline(tl: gsap.core.Timeline) {
   const sun: [number, number, number][] = [
     // [inizio, durata, azimut]
     [0.0, 2.0, -0.6],
-    [2.0, 2.4, -0.32],
-    [4.4, 1.0, 0.52],
+    [2.0, 2.3, -0.32],
+    [4.3, 1.1, 0.52],
     [5.4, 1.4, 0.68],
     [6.8, 1.0, -0.56],
     [7.8, 1.4, -0.34],
-    [9.2, 1.0, 0.72],
-    [10.2, 1.4, 0.54],
+    [9.2, 1.1, 0.72],
+    [10.3, 1.3, 0.54],
     [LINEUP, 1.2, 0.36],
     [LINEUP + 1.2, DURATION - LINEUP - 1.2, 0.26],
   ];
   sun.forEach(([at, duration, value], i) =>
     tl.to(fx, { sun: value, duration, ease: i % 2 === 0 && i > 1 ? 'power2.inOut' : 'sine.inOut' }, at),
   );
-
-  fx.cans.forEach((c, i) => {
-    const s = chapterStart(i);
-    const az = CHAPTER_AZIMUTH[i];
-    // salto con giro completo: la lattina si presenta di fronte alla camera
-    tl.to(c, { hop: 1, duration: HOP_LAND - HOP_START }, s + HOP_START);
-    tl.to(c, { turn: TAU + az - 0.42, duration: 0.95, ease: 'power2.out' }, s + HOP_START);
-    // all'atterraggio il colore si allarga dalla base
-    tl.to(c, { flood: 1, duration: 0.8, ease: 'power2.out' }, s + HOP_LAND);
-    // poi ruota piano per farsi leggere
-    tl.to(c, { turn: TAU + az + 0.4, duration: CHAPTER - 1.05, ease: 'sine.inOut' }, s + 1.0);
-
-    // finale: onda di salti, ogni lattina torna frontale e accende la propria striscia
-    const w = LINEUP + 0.25 + i * 0.14;
-    tl.to(c, { hop2: 1, duration: 0.7 }, w);
-    tl.to(c, { turn: TAU * 2, duration: 0.95, ease: 'power2.inOut' }, w - 0.1);
-    tl.to(c, { stripe: 1, duration: 0.6, ease: 'power3.out' }, w + 0.7);
-  });
 
   tl.to(fx, { lineup: 1, duration: 1.1, ease: 'power2.inOut' }, LINEUP);
 }

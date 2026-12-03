@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
-import { fx, pointer, type Quality } from '@/lib/fx';
+import { fx, pointer, shot, type Quality } from '@/lib/fx';
 
 // Luce da studio pulita: softbox bianchi generati da codice (nessuna HDRI) per i riflessi,
 // più un "sole" direzionale che dà forma alle lattine e decide la direzione delle ombre.
@@ -16,6 +16,8 @@ const SUN_ELEVATION_TOP = THREE.MathUtils.degToRad(66);
 
 /** Direzione (unitaria) verso il sole. Usata sia dalla luce sia dalle ombre analitiche. */
 export function sunDirection(out: THREE.Vector3) {
+  // scatto di prodotto: luce fissa da sinistra, ombra corta verso destra
+  if (shot.index >= 0) return out.set(Math.cos(0.9) * Math.sin(-0.75), Math.sin(0.9), Math.cos(0.9) * Math.cos(-0.75));
   const az = fx.sun + pointer.sx * 0.16;
   const el = SUN_ELEVATION + (SUN_ELEVATION_TOP - SUN_ELEVATION) * fx.top + pointer.sy * 0.07;
   return out.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
@@ -31,7 +33,7 @@ export function Lighting({ quality }: { quality: Quality }) {
     // luce di schiarita sempre dal lato della camera: nessuna lattina resta in ombra piena
     fill.current.position.copy(camera.position);
     // l'ambiente ruota con lo scroll e con il puntatore: i riflessi scorrono sulla vernice
-    scene.environmentRotation.y = fx.t * 0.2 + pointer.sx * 0.5;
+    scene.environmentRotation.y = shot.index >= 0 ? 0.4 : fx.t * 0.2 + pointer.sx * 0.5;
   });
 
   return (
