@@ -462,7 +462,8 @@ html:not(.is-touch) .show-touch { display: none; }
   .materia__head { top: calc(var(--nav-h) + 4vh); right: var(--g); }
   .materia__title { font-size: clamp(40px, 11vw, 54px); }
   .materia__chapters {
-    left: 12px; right: 12px; width: auto; top: auto; bottom: calc(4vh + 16px); height: 0;
+    /* la card resta sopra il campione-musica (fisso: 14px dal fondo + 46px di diametro) con 14px d'aria */
+    left: 12px; right: 12px; width: auto; top: auto; bottom: 74px; height: 0;
   }
   .mchap {
     top: auto; bottom: 0; left: 0; right: 0; padding: 20px 20px 22px; border-radius: 22px;
@@ -471,7 +472,8 @@ html:not(.is-touch) .show-touch { display: none; }
   .mchap h3 { font-size: 46px; margin: 8px 0 2px; }
   .mchap__it { font-size: 22px; margin-bottom: 10px; }
   .mchap p:last-child { font-size: 15px; }
-  .materia__ticks { bottom: 2vh; left: 12px; right: 12px; }
+  /* le tacche affiancano il campione-musica, centrate sulla sua altezza */
+  .materia__ticks { bottom: 36px; left: 74px; right: 12px; }
   .mcard__name { font-size: 22vw; }
   .materia__end { font-size: 36px; padding: 0 var(--g); }
 
@@ -495,7 +497,7 @@ html:not(.is-touch) .show-touch { display: none; }
 
   .configuratore { height: 120vh; }
   .cfg__panel {
-    left: 12px; right: 12px; width: auto; top: auto; bottom: 14px; transform: none; padding: 20px 18px 16px; gap: 12px; border-radius: 22px;
+    left: 12px; right: 12px; width: auto; top: auto; bottom: 74px; transform: none; padding: 20px 18px 16px; gap: 12px; border-radius: 22px;
   }
   .cfg__panel .eyebrow { display: none; }
   .cfg__title { font-size: 34px; }

@@ -232,8 +232,16 @@ $$('.note__int').forEach((el) => {
 if (!RM) {
   ScrollTrigger.create({ trigger: '#degustazione', start: 'top top', end: 'bottom bottom', pin: '.degustazione__pin', pinSpacing: false });
   const wheelTl = gsap.timeline({ scrollTrigger: { trigger: '#degustazione', start: 'top top', end: 'bottom bottom', scrub: true } });
-  // arco visibile ±25°: ogni nota resta a schermo quasi per tutta la sua corsa
-  wheelTl.fromTo('.wheel__circle', { rotation: 25 }, { rotation: -25, ease: 'none', duration: 1, stagger: isMobile ? 0.5 : 0.21 }, 0.02);
+  // le note stanno sulla stessa ruota a passo fisso (gap in gradi): all'ingresso del pin la prima è già al centro,
+  // alla fine l'ultima si ferma al centro ed esce con la sezione (nessun tratto vuoto né in testa né in coda).
+  // Brevi soste agli estremi (4% in testa, 8% in coda) per leggere con calma la prima e l'ultima nota.
+  const gap = isMobile ? 25 : 10.5;
+  const circles = $$('.wheel__circle');
+  const sweep = gap * (circles.length - 1);
+  circles.forEach((c, i) => {
+    wheelTl.fromTo(c, { rotation: i * gap }, { rotation: i * gap - sweep, ease: 'none', duration: 0.88 }, 0.04);
+  });
+  wheelTl.to({}, { duration: 0.08 });
   wheelTl.to('.deg__ring', { rotation: 300, ease: 'none', duration: wheelTl.duration() }, 0);
   gsap.from('.deg__cta', { opacity: 0, y: 30, scrollTrigger: { trigger: '#degustazione', start: 'top top', end: '+=40%', scrub: true } });
 }

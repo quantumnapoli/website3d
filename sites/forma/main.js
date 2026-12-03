@@ -389,7 +389,8 @@ function setupMateria() {
     tl.fromTo(inner, { yPercent: -70 }, { yPercent: 0, duration: 0.02, ease: 'power2.inOut' }, s - 0.012);
     tl.to(c, { yPercent: -101, duration: 0.022, ease: 'power2.inOut' }, s + 0.02);
     tl.to(inner, { yPercent: 70, duration: 0.022, ease: 'power2.inOut' }, s + 0.02);
-    tl.fromTo(ch, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.025, ease: 'power2.out' }, s + 0.04);
+    // su mobile la card sale di poco: entrando non scende mai fino al campione-musica fisso in basso a sinistra
+    tl.fromTo(ch, { autoAlpha: 0, y: portrait() ? 8 : 40 }, { autoAlpha: 1, y: 0, duration: 0.025, ease: 'power2.out' }, s + 0.04);
     tl.fromTo($('h3', ch), { yPercent: 100 }, { yPercent: 0, duration: 0.03, ease: 'power3.out' }, s + 0.04);
     if (i < chaps.length - 1) tl.to(ch, { autoAlpha: 0, y: -30, duration: 0.02, ease: 'power2.in' }, s + 0.15);
     else tl.to(ch, { autoAlpha: 0, y: -30, duration: 0.02, ease: 'power2.in' }, 0.925);

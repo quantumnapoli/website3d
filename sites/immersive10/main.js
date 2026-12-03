@@ -455,6 +455,18 @@ function glMode() {
     pin: true, onUpdate: (s) => { reel.p = s.progress; reel.f = fOf(s.progress); },
   });
 
+  /* uscita dai mondi: quando il pin si sblocca la scena sale sotto l'indice, ma i testi non devono mai passare
+     sotto la nav. Titolo/contatore e binario (in alto) si spengono nell'ultimo tratto del pin; il testo del mondo
+     (in basso) si spegne mentre l'indice entra, e finisce ben prima di raggiungere la nav. */
+  gsap.to(['.reel__top', '.rail'], {
+    autoAlpha: 0, ease: 'none',
+    scrollTrigger: { trigger: '#mondi', start: () => reelST.end - window.innerHeight * 0.18, end: () => reelST.end, scrub: true, invalidateOnRefresh: true },
+  });
+  gsap.to('.worlds', {
+    autoAlpha: 0, ease: 'none',
+    scrollTrigger: { trigger: '#indice', start: 'top bottom', end: 'top 62%', scrub: true },
+  });
+
   const railBtns = [...document.querySelectorAll('.rail__dot')];
   railBtns.forEach((b) => b.addEventListener('click', () => {
     const i = +b.dataset.go;

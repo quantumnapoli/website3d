@@ -355,8 +355,9 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 
 /* ================= METODO (038) ================= */
 .metodo { height: 420vh; position: relative; background: var(--black); }
-.metodo__drips { position: absolute; left: 0; top: -1px; width: 100%; height: 26vh; color: var(--brown); z-index: 3; }
-.metodo__pin { position: relative; height: 100vh; overflow: hidden; }
+/* le gocce restano sotto il contenuto del metodo: il titolo non viene mai coperto */
+.metodo__drips { position: absolute; left: 0; top: -1px; width: 100%; height: 26vh; color: var(--brown); z-index: 1; }
+.metodo__pin { position: relative; z-index: 2; height: 100vh; overflow: hidden; }
 .metodo__head { position: absolute; left: var(--pad); top: 104px; z-index: 2; display: grid; gap: 14px; }
 .metodo__title { margin: 0; font: 400 clamp(38px, 4.4vw, 72px)/1 var(--serif); letter-spacing: -.015em; }
 .metodo__note { margin: 0; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: var(--cream-50); }
@@ -441,6 +442,8 @@ html.is-loading, html.is-loading body { overflow: hidden; }
   .loader__go { min-width: min(300px, calc(100vw - 48px)); }
 
   .hero__copy { left: 16px; right: 16px; bottom: 104px; }
+  /* kicker su una riga: corpo e spaziatura più stretti, mai a capo (anche a 320px) */
+  .kicker { font-size: clamp(9.5px, 2.9vw, 11.5px); letter-spacing: .2em; white-space: nowrap; }
   .hero__title { font-size: 19vw; }
   .hero__line--b { padding-left: .5em; }
   .phase__title { font-size: 15vw; }
