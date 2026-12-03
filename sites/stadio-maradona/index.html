@@ -106,6 +106,8 @@
         <button type="button" class="chip" id="b-overview" data-hover>Vista d'insieme</button>
         <button type="button" class="chip" id="b-field" data-hover>In campo</button>
         <button type="button" class="chip" id="b-squad" data-hover aria-pressed="true">Rosa</button>
+        <button type="button" class="chip" id="b-move" data-hover aria-pressed="false">Sposta</button>
+        <button type="button" class="chip" id="b-line" data-hover hidden>In fila</button>
         <button type="button" class="chip" id="b-fans" data-hover aria-pressed="true">Tifosi</button>
         <button type="button" class="chip" id="b-stand" data-hover aria-pressed="false">In piedi</button>
         <button type="button" class="chip" id="b-time" data-hover aria-expanded="false" aria-controls="timepop">Ora</button>
@@ -180,7 +182,10 @@
       </div>
 
       <div class="tooltip" id="tip" aria-hidden="true"></div>
-      <div class="bubble" id="bubble" aria-hidden="true"></div>
+      <div class="bubble plabel" id="bubble" aria-hidden="true"></div>
+      <div class="plabel" id="plabel" aria-hidden="true">
+        <div class="plabel__in"><span class="plabel__num"></span><span class="plabel__txt"><span class="plabel__first"></span><span class="plabel__last"></span><span class="plabel__role"></span></span></div>
+      </div>
       <p class="concept-note">Progetto dimostrativo indipendente, non affiliato al Comune di Napoli né alla SSC Napoli. Modello e numerazione dei posti sono ricostruzioni indicative.</p>
       <p class="osm-credit">Quartiere: dati © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Altezze degli edifici stimate.</p>
       <p class="gesture" id="gesture">Trascina per guardarti intorno · rotella o pizzico per lo zoom</p>

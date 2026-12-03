@@ -155,7 +155,9 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
     });
   }
   const cardOf = (numero) => cards.find((c) => c.userData.player.numero === numero);
-  return { group, hits, update, state, list, setDim, arrange, highlight, cardOf, ready: Promise.all(loads) };
+  /** punto in alto al centro della carta, in coordinate mondo (per agganciare l'etichetta) */
+  const topOf = (card, out) => card.localToWorld(out.set(0, ch + 0.2, 0));
+  return { group, hits, update, state, list, setDim, arrange, highlight, cardOf, topOf, ready: Promise.all(loads) };
 }
 
 export { ROLE };

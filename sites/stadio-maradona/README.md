@@ -331,12 +331,29 @@ scorrimento sono bloccati), così lo scroll non interrompe il volo; "Salta" o Es
 - **rigore decisivo**: quando un tiro può chiudere la serie lo schermo si scurisce ai bordi a ritmo di battito, si
   sente il battito del cuore e compare la scritta "Rigore decisivo" (a oltranza: "chi sbaglia perde").
 
+### Rosa: etichette e modalità Sposta (dicembre 2026)
+
+Richiesta del committente: "le scritte devono essere con il font, fighe e devono seguire il giocatore, inoltre i
+giocatori devi poterli spostare con una modalità".
+
+- **Etichetta del giocatore**: il riquadro bianco che seguiva il mouse è sostituito da un sottopancia da diretta TV.
+  Contiene il numero in BE NAPOLI su fondo azzurro, il nome piccolo, il cognome in BE NAPOLI e il ruolo in giallo.
+  Si apre a tendina ed è agganciato in 3D sopra la figurina o sopra il busto: lo segue quando la camera gira o
+  quando il giocatore viene spostato. Resta dentro lo schermo e la stanghetta punta sempre al giocatore. Il fumetto
+  fisso sul busto di McTominay usa la stessa grafica.
+- **Modalità Sposta** (pulsante "Sposta" nella barra): trascinando una figurina o un busto, con il mouse o con il
+  dito, lo si sposta sul prato mentre la camera resta ferma. Trascinando a destra o a sinistra si va lungo la vista,
+  trascinando su o giù il giocatore si allontana o si avvicina. Il giocatore preso si solleva. "In fila" rimette tutti
+  al loro posto (la formazione, se è schierata). La modalità si chiude da sola con rigori, presentazione e volo.
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente
   di notte, volo del drone, coreografia, torce, rigori (un tiro e una parata), zero errori.
 - `scripts/check-lineup.mjs [--only=desktop|mobile]`: editor (modulo e cambio), schieramento, presentazione (avvio e
   "Salta"), pass del tifoso 1080×1350, link di sfida e di formazione in arrivo, zero errori.
+- `scripts/check-move.mjs [--only=desktop|mobile]`: etichetta in BE NAPOLI agganciata alla figurina, modalità Sposta
+  (trascinamento con mouse e touch, camera ferma, etichetta che segue), "In fila", zero errori.
 
 ## Stato e note
 

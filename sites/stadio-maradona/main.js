@@ -284,24 +284,28 @@ function build(roster, cityData) {
   squad.group.add(heroes.group);
   const bubble = document.querySelector('#bubble');
   const bubbleHero = heroes.items.find((it) => it.bubble);
-  if (bubble && bubbleHero) {
-    const p = bubbleHero.player;
-    bubble.innerHTML = `<b>${p.numero}</b> ${[p.nome, p.cognome].filter(Boolean).join(' ')}<span>${ROLE[p.ruolo]}</span>`;
-  }
+  // stessa grafica delle etichette dei giocatori (sottopancia da diretta), fissa sul busto con il fumetto
+  const labelHTML = (p) => `<div class="plabel__in"><span class="plabel__num">${p.numero}</span><span class="plabel__txt"><span class="plabel__first">${p.nome || ''}</span><span class="plabel__last">${p.cognome}</span><span class="plabel__role">${ROLE[p.ruolo]}</span></span></div>`;
+  if (bubble && bubbleHero) bubble.innerHTML = labelHTML(bubbleHero.player);
   const proj = new THREE.Vector3();
+  /** porta un'etichetta sul punto 3D (già proiettato in proj); resta dentro lo schermo, la stanghetta punta sempre al giocatore */
+  function pinLabel(el) {
+    const inner = el.firstElementChild;
+    const half = (inner ? inner.offsetWidth : 0) / 2 + 8;
+    const px = (proj.x * 0.5 + 0.5) * window.innerWidth;
+    const right = window.innerWidth < 700 ? 66 : 8; // su mobile non finisce sotto il dock
+    const x = half * 2 + right < window.innerWidth ? THREE.MathUtils.clamp(px, half, window.innerWidth - half - right) : px;
+    el.style.setProperty('--ax', `${THREE.MathUtils.clamp(px - x, -half + 16, half - 16).toFixed(1)}px`);
+    const y = Math.max((-proj.y * 0.5 + 0.5) * window.innerHeight, (inner ? inner.offsetHeight : 0) + 30);
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+  }
   function placeBubble() {
     if (!bubble || !bubbleHero || !bubbleHero.loaded) return;
     proj.copy(bubbleHero.head).project(camera);
     const dist = camera.position.distanceTo(bubbleHero.head);
-    const on = !focused && squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
+    const on = !focused && !(plTarget && plTarget.hero === bubbleHero) && squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
     bubble.classList.toggle('is-on', on);
-    if (!on) return;
-    const half = bubble.offsetWidth / 2 + 10;
-    const px = (proj.x * 0.5 + 0.5) * window.innerWidth;
-    const x = THREE.MathUtils.clamp(px, half, window.innerWidth - half);
-    bubble.style.setProperty('--ax', `${THREE.MathUtils.clamp(px - x, -half + 24, half - 24).toFixed(1)}px`);
-    const y = (-proj.y * 0.5 + 0.5) * window.innerHeight;
-    bubble.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    if (on) pinLabel(bubble);
   }
 
   /* ---------- etichette dei settori (vista d'insieme) ---------- */
@@ -413,6 +417,8 @@ function build(roster, cityData) {
   let selected = -1;
   let standing = false;
   const tip = $('#tip');
+  let moving = false, drag = null; // modalità Sposta (più sotto)
+  let plTarget = null, plTimer = 0; // etichetta del giocatore (più sotto)
 
   const exST = ScrollTrigger.create({
     trigger: '.explorer', start: 'top 55%', end: 'bottom top',
@@ -477,22 +483,13 @@ function build(roster, cityData) {
     lastHero = h ? h.object.userData.hero || null : null;
     return h ? h.object.userData.player : null;
   }
-  const playerLabel = (p) => `${p.numero} · ${[p.nome, p.cognome].filter(Boolean).join(' ')} · ${ROLE[p.ruolo]}`;
-  let tipTimer = 0;
-  function showTip(text, x, y, ms = 0) {
-    tip.textContent = text;
-    tip.style.transform = `translate(${Math.min(x + 16, window.innerWidth - 260)}px, ${y + 16}px)`;
-    tip.classList.add('is-on');
-    clearTimeout(tipTimer);
-    if (ms) tipTimer = setTimeout(() => tip.classList.remove('is-on'), ms);
-  }
   function onTap(x, y, dbl) {
     if (mode === 'flying' || mode === 'show') return;
     const pl = pickPlayer(x, y);
     if (pl) {
       screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]);
-      if (lastHero) { tip.classList.remove('is-on'); focusHero(lastHero); return; }
-      showTip(playerLabel(pl), x, y, 2600); return;
+      if (lastHero) { tip.classList.remove('is-on'); setPlabel(null); focusHero(lastHero); return; }
+      setPlabel(pl, null, 3200); return;
     }
     const h = pickAt(x, y);
     if (!h) return;
@@ -505,7 +502,8 @@ function build(roster, cityData) {
   function onHover(x, y) {
     if (mode !== 'orbit' && mode !== 'seat') return;
     const pl = pickPlayer(x, y);
-    if (pl) { hit.style.cursor = 'pointer'; hoverBlock = null; showTip(playerLabel(pl), x, y); return; }
+    if (pl) { hit.style.cursor = moving ? 'grab' : 'pointer'; hoverBlock = null; tip.classList.remove('is-on'); setPlabel(pl, lastHero); return; }
+    hidePlabelSoon();
     if (mode !== 'orbit') { tip.classList.remove('is-on'); return; }
     const h = pickAt(x, y);
     const b = h ? h.object.userData.block : null;
@@ -744,6 +742,7 @@ function build(roster, cityData) {
     if (kickMode || mode === 'show') return;
     squad.group.visible = !squad.group.visible;
     squadBtn.setAttribute('aria-pressed', String(squad.group.visible));
+    if (!squad.group.visible) setMoving(false);
   });
 
   /* =========================================================== spettacolo */
@@ -1148,7 +1147,7 @@ function build(roster, cityData) {
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, lineup, stopShow, camera, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, get droneT() { return droneTween ? droneTween.progress() : -1; }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
+    flyToSeat: (i) => flyToSeat(i), toOverview, lineup, stopShow, camera, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, get droneT() { return droneTween ? droneTween.progress() : -1; }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, get moving() { return moving; }, cardXY: (n, h = 0.5) => { const c = squad.cardOf(n); const v = c.localToWorld(new THREE.Vector3(0, 1.97 * h, 0)).project(camera); return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, wx: c.position.x, wz: c.position.z }; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -1212,11 +1211,122 @@ function build(roster, cityData) {
       compassTxt.textContent = `${DIRS[Math.round(hd / 45) % 8]} ${Math.round(hd)}°`;
     }
   }
+  /* ---------- etichetta del giocatore: agganciata alla figurina (o al busto 3D), la segue ovunque vada ---------- */
+  const plabel = $('#plabel');
+  const plNum = plabel.querySelector('.plabel__num'), plFirst = plabel.querySelector('.plabel__first');
+  const plLast = plabel.querySelector('.plabel__last'), plRole = plabel.querySelector('.plabel__role');
+  function setPlabel(pl, hero = null, ms = 0) {
+    clearTimeout(plTimer); plTimer = 0;
+    if (!pl) { plTarget = null; plabel.classList.remove('is-on'); return; }
+    const same = plTarget && plTarget.pl === pl;
+    plTarget = { pl, hero, card: hero ? null : squad.cardOf(pl.numero) };
+    if (!same) {
+      plNum.textContent = pl.numero;
+      plFirst.textContent = pl.nome || '';
+      plLast.textContent = pl.cognome;
+      plRole.textContent = ROLE[pl.ruolo];
+      // riparte l'apertura a tendina a ogni cambio di giocatore
+      plabel.classList.remove('is-on'); void plabel.offsetWidth;
+      placePlabel();
+      plabel.classList.add('is-on');
+    }
+    if (ms) plTimer = setTimeout(() => setPlabel(null), ms);
+  }
+  function hidePlabelSoon() {
+    if (plTarget && !plTimer && !drag) plTimer = setTimeout(() => setPlabel(null), 280);
+  }
+  function placePlabel() {
+    if (!plTarget) return;
+    if (!squad.group.visible || focused || (mode !== 'orbit' && mode !== 'seat')) { setPlabel(null); return; }
+    const { hero, card } = plTarget;
+    if (hero) proj.copy(hero.head); else if (card) squad.topOf(card, proj); else return;
+    proj.project(camera);
+    const on = proj.z < 1 && Math.abs(proj.x) < 1.15 && Math.abs(proj.y) < 1.15;
+    plabel.style.visibility = on ? '' : 'hidden';
+    if (on) pinLabel(plabel);
+  }
+
+  /* ---------- modalità Sposta: figurine e busti si trascinano sul prato (mouse e dito) ---------- */
+  const moveBtn = $('#b-move'), lineBtn = $('#b-line');
+  const gestureEl = $('#gesture'), gestureTxt = gestureEl.textContent;
+  const fp = new THREE.Vector3(), mvFwd = new THREE.Vector3(), mvSide = new THREE.Vector3();
+  const LIM_X = S.pitch.length / 2 - 1.5, LIM_Z = S.pitch.width / 2 - 1.5;
+  function setMoving(on) {
+    if (on && (kickMode || mode === 'show' || mode === 'flying' || mode === 'intro')) return;
+    moving = on;
+    press(moveBtn, on);
+    lineBtn.hidden = !on;
+    document.body.classList.toggle('is-moving', on);
+    gestureEl.textContent = on ? 'Trascina una figurina o un busto sul prato · "Sposta" per finire' : gestureTxt;
+    if (!on) { endDrag(); return; }
+    unfocus();
+    squad.group.visible = true; press(squadBtn, true);
+    if (mode === 'orbit') toField();
+    else document.body.classList.add('is-seated');
+  }
+  moveBtn.addEventListener('click', () => setMoving(!moving));
+  // "In fila": tutti tornano al loro posto (la formazione, se è schierata, oppure la fila a metà campo)
+  lineBtn.addEventListener('click', () => {
+    if (lineup.arranged) lineup.deploy(1.2); else squad.arrange(null, 1.2);
+    for (const it of heroes.items) gsap.to(it.holder.position, { x: it.x, z: it.z, duration: 1.2, ease: 'power2.inOut' });
+  });
+  // in cattura: se il dito parte da un giocatore la camera non si muove, si sposta il giocatore
+  hit.addEventListener('pointerdown', (e) => {
+    if (!moving || drag || e.button > 0 || (mode !== 'orbit' && mode !== 'seat')) return;
+    const pl = pickPlayer(e.clientX, e.clientY);
+    if (!pl) return;
+    const hero = lastHero;
+    const obj = hero ? hero.holder : squad.cardOf(pl.numero);
+    if (!obj) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    try { hit.setPointerCapture(e.pointerId); } catch { /* puntatore già rilasciato */ }
+    gsap.killTweensOf(obj.position);
+    drag = { id: e.pointerId, obj, pl, hero, x: e.clientX, y: e.clientY };
+    if (!hero) gsap.to(obj.userData, { h: 0.55, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+    setPlabel(pl, hero);
+    plabel.classList.add('is-drag');
+    hit.style.cursor = 'grabbing';
+  }, { capture: true });
+  hit.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    e.stopImmediatePropagation();
+    // spostamento in spazio schermo: destra/sinistra lungo la vista, su/giù = più lontano/più vicino sul prato.
+    // Con la camera bassa a bordo campo un raggio sul piano del prato è troppo instabile.
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY;
+    drag.obj.getWorldPosition(fp);
+    const dist = camera.position.distanceTo(fp);
+    const k = (2 * dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)) / window.innerHeight;
+    camera.getWorldDirection(mvFwd); mvFwd.y = 0; mvFwd.normalize();
+    mvSide.set(-mvFwd.z, 0, mvFwd.x);
+    fp.addScaledVector(mvSide, dx * k).addScaledVector(mvFwd, -dy * k * 2.2);
+    // mai dietro la camera né troppo addosso
+    const ahead = (fp.x - camera.position.x) * mvFwd.x + (fp.z - camera.position.z) * mvFwd.z;
+    if (ahead < 3) fp.addScaledVector(mvFwd, 3 - ahead);
+    const p = drag.obj.parent.worldToLocal(fp);
+    drag.obj.position.x = THREE.MathUtils.clamp(p.x, -LIM_X, LIM_X);
+    drag.obj.position.z = THREE.MathUtils.clamp(p.z, -LIM_Z, LIM_Z);
+  }, { capture: true });
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    if (e) e.stopImmediatePropagation();
+    if (!drag.hero) gsap.to(drag.obj.userData, { h: 0, duration: 0.5, ease: 'back.out(2.2)', overwrite: 'auto' });
+    const { pl, hero } = drag;
+    drag = null;
+    plabel.classList.remove('is-drag');
+    hit.style.cursor = moving ? 'grab' : '';
+    setPlabel(pl, hero, moving ? 4000 : 1800);
+  }
+  hit.addEventListener('pointerup', endDrag, { capture: true });
+  hit.addEventListener('pointercancel', endDrag, { capture: true });
+
   stage.onFrame((t, dt) => {
+    if (moving && mode !== 'orbit' && mode !== 'seat') setMoving(false);
     squad.update(t, camera);
     heroes.group.visible = squad.state.appear > 0.45 && !(lineup && lineup.arranged);
     heroes.update(t, camera, dt);
     placeBubble();
+    placePlabel();
     fans.uniforms.uAppear.value = seats.reveal.value;
     fans.update(t, camera, mode === 'seat' && !focused && selected >= 0 && camera.position.y > 3 ? 2.0 : 0); // solo i vicini di posto e la fila davanti: lo stadio resta pieno intorno
     if (mode === 'intro') {

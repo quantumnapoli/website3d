@@ -26,7 +26,7 @@ export function createControls(camera, el, { onTap, onHover } = {}) {
 
   function onDown(e) {
     if (!state.enabled) return;
-    el.setPointerCapture?.(e.pointerId);
+    try { el.setPointerCapture?.(e.pointerId); } catch { /* puntatore già rilasciato */ }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 1) { downAt = { x: e.clientX, y: e.clientY, t: performance.now() }; moved = 0; }
     if (pointers.size === 2) pinch0 = pinchDist();
