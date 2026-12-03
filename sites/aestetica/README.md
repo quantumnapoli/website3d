@@ -25,6 +25,8 @@ Richieste successive:
 
 > la transizione per aprire una scheda deve essere fighissima
 
+> fai anche la transizione per tornare alla homepage
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -81,6 +83,7 @@ Richieste successive:
 | Milano | 044 spotlight_reveal | la foto si apre a cerchio |
 | Ticket | 010 horizontal_text_scroll | fascia di testo guidata dallo scroll |
 | Apertura scheda | transizione su misura (`transizione.js`) | tende azzurra e nera dal riquadro cliccato, il logo vola al centro su una card e si posa sul logo della scheda (FLIP tra le due pagine via sessionStorage) |
+| Ritorno alla homepage | transizione su misura (`transizione.js`) | dai link a `index.html` della scheda: tende che scendono dall'alto, la card del logo va al centro; in homepage la pagina si porta sull'azienda nel catalogo, la card si posa sul suo logo e la riga si illumina d'azzurro |
 | Pagina espositore | card 3D che segue il mouse, 006 sulla storia, 037 sui marchi, 013 sugli altri espositori del padiglione | |
 | Chiusura | 013 infinite_marquee | marchi a tutta larghezza dietro la CTA |
 

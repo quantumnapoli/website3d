@@ -108,6 +108,7 @@
     const a = el('a', `pager pager--${cls}`); a.href = page(e); a.dataset.name = e.name; if (e.logo) a.dataset.logo = e.logo;
     a.append(el('span', 'pager__label', `${cls === 'prev' ? '←' : ''} ${label} ${cls === 'next' ? '→' : ''}`.trim()), el('span', 'pager__name', e.name));
     pager.append(a);
+    if (cls === 'prev') { const all = el('a', 'pager pager--all'); all.href = 'index.html#catalogo'; all.append(el('span', 'pager__label', 'Catalogo'), el('span', 'pager__name', 'Tutti gli espositori')); pager.append(all); }
   });
 
   const T = window.AestTransition;

@@ -411,3 +411,10 @@ h1, h2, h3, .manifesto__text, .ev__t, .row__name, .pager__name, .ex-spot__big st
 .pt__name { position: fixed; left: 0; right: 0; bottom: 16vh; margin: 0; text-align: center; overflow: hidden; color: #fff; font: 500 clamp(32px, 5vw, 72px)/1.05 var(--serif); letter-spacing: -.04em; padding: 0 var(--pad) .1em; }
 .pt__name span { display: inline-block; }
 html.pt-arriving body::before { content: ''; position: fixed; inset: 0; z-index: 999; background: var(--ink); }
+.ex-pager { grid-template-columns: 1fr auto 1fr; }
+.pager--all { align-items: center; text-align: center; border-left: 1px solid rgba(11, 11, 12, .12); }
+.pager--all .pager__name { font-size: clamp(20px, 2vw, 28px); }
+/* riga dell'azienda appena chiusa, al ritorno in homepage */
+.row.is-back .row__link { background: linear-gradient(90deg, rgba(22, 137, 201, .12), transparent 70%); }
+.row .row__link { transition: background 1.2s; }
+@media (max-width: 760px) { .ex-pager { grid-template-columns: 1fr; } .pager--all { border-left: 0; border-top: 1px solid rgba(11, 11, 12, .12); } }

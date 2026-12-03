@@ -196,7 +196,28 @@
     });
   }
 
-  if (reduced) { document.documentElement.classList.add('is-static'); return; }
+  // ritorno da una scheda: porta in vista l'azienda nel catalogo (o la sezione del link) e restituisce il suo logo
+  const T = window.AestTransition;
+  const jump = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); window.scrollTo(0, y); };
+  function findTarget(slug) {
+    const hash = (location.hash || '').slice(1);
+    const row = slug && [...listEl.querySelectorAll('.row__link')].find((a) => a.getAttribute('href').endsWith(`e=${slug}`));
+    if (row && (!hash || hash === 'catalogo' || hash === 'espositori')) {
+      if (row.parentElement.hidden) { expanded = true; applyFilter(false); }
+      ScrollTrigger.refresh();
+      const r = row.getBoundingClientRect();
+      jump(r.top + scrollY - innerHeight * 0.45);
+      row.parentElement.classList.add('is-back');
+      setTimeout(() => row.parentElement.classList.remove('is-back'), 2600);
+      return row.querySelector('.row__logo');
+    }
+    const sec = hash && document.getElementById(hash);
+    if (sec) { ScrollTrigger.refresh(); jump(sec.getBoundingClientRect().top + scrollY); }
+    return null;
+  }
+  const homeArrival = () => { if (T) T.arriveHome(findTarget); };
+
+  if (reduced) { document.documentElement.classList.add('is-static'); homeArrival(); return; }
 
   // ---------- 024 · muro dei loghi: loop + spinta della velocità di scroll ----------
   const loops = [...wall.querySelectorAll('.wall__inner')].map((inner, i) => {
@@ -337,5 +358,8 @@
   const refreshSoon = () => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 150); };
   document.querySelectorAll('img').forEach((i) => { if (!i.complete) i.addEventListener('load', refreshSoon, { once: true }); });
   document.fonts.ready.then(() => ScrollTrigger.refresh());
+  // il ritorno da una scheda parte quando la pagina è pronta (layout e trigger calcolati)
+  if (document.readyState === 'complete') homeArrival();
+  else window.addEventListener('load', () => { ScrollTrigger.refresh(); homeArrival(); }, { once: true });
   window.addEventListener('load', () => ScrollTrigger.refresh());
 })();
