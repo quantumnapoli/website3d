@@ -79,7 +79,7 @@ h1, h2, h3, .manifesto__text, .ev__t, .row__name, .pager__name, .ex-spot__big st
 .hero__ctas { margin-top: 34px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .hero__stats { list-style: none; margin: 44px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .hero__stats li { display: flex; align-items: baseline; gap: 10px; padding: 12px 20px; border-radius: 16px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .14); }
-.hero__stats strong { font: 600 30px/1 var(--serif); letter-spacing: -.04em; font-variant-numeric: tabular-nums; background: linear-gradient(100deg, #fff, #d4b8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero__stats strong { font: 600 30px/1 var(--serif); letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; }
 .hero__stats span { font-size: 14px; color: #d9cff0; }
 .hero__hint { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 16px; border-radius: 999px; background: rgba(12, 6, 24, .7); white-space: nowrap; font-size: 13px; color: #d9cff0; }
 
