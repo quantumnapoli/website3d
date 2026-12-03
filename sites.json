@@ -6,6 +6,13 @@
     "url": "https://website3d-food-concepts.netlify.app",
     "siteId": "17c28510-28b9-4254-927c-5219832d23ea"
   },
+  "indice": {
+    "slug": "indice",
+    "name": "Indice dei siti",
+    "netlify": "website3d-indice",
+    "url": "https://website3d-indice.netlify.app",
+    "siteId": "6f70f7dd-3bce-455d-9f23-dbf3fb4e08c5"
+  },
   "sites": [
     {
       "slug": "rockburger",

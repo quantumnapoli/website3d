@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indice dei siti — Website3D</title>
+  <meta name="description" content="Tutti i concept di siti cinematici 3D pubblicati su Netlify, in un'unica pagina: food, caffè, immersive, calcio e altri.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2314110e'/><path d='M18 20h28M18 32h28M18 44h18' stroke='%23ff6a2b' stroke-width='6' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="data.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#elenco">Vai all'elenco</a>
+
+  <header class="head">
+    <p class="head__brand">Website3D</p>
+    <h1 class="head__title">Indice dei siti</h1>
+    <p class="head__lead">Tutti i concept pubblicati su Netlify in un'unica pagina. Ogni voce apre il sito in una nuova scheda.</p>
+    <p class="head__stats"><span data-total>0</span> siti · <span data-groups>0</span> collezioni</p>
+  </header>
+
+  <div class="bar" role="search">
+    <label class="bar__search">
+      <span class="visually-hidden">Cerca un sito</span>
+      <input type="search" id="q" placeholder="Cerca un sito…  ( / )" autocomplete="off" spellcheck="false">
+    </label>
+    <nav class="bar__chips" aria-label="Filtra per collezione" id="chips"></nav>
+  </div>
+
+  <main id="elenco">
+    <section class="hubs" aria-labelledby="hubs-title">
+      <h2 id="hubs-title" class="hubs__title">Raccolte</h2>
+      <ul class="hubs__list" id="hubs"></ul>
+    </section>
+    <div id="groups"></div>
+    <p class="empty" id="empty" hidden>Nessun sito corrisponde alla ricerca.</p>
+  </main>
+
+  <footer class="foot">
+    <p>Concept dimostrativi a scopo di portfolio. I marchi citati appartengono ai rispettivi titolari; i progetti non sono affiliati né approvati dai brand.</p>
+  </footer>
+</body>
+</html>

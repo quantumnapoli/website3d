@@ -33,6 +33,8 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
+- `sites/indice/`: pagina semplice con tutti i concept pubblicati su Netlify, anche quelli fatti fuori da questa repo
+  (elenco in `sites/indice/data.js`, da aggiornare a mano quando si pubblica un nuovo sito).
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 - `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
