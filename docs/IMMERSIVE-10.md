@@ -356,3 +356,18 @@ della repo: i riferimenti visivi sono stati generati con `gpt_image_2_6_flare` s
   li esclude (`collection: "immersive-10"`).
 - **Vetrina della collezione**: `sites/immersive10/`, pubblicata su https://immersive-10-concepts.netlify.app
   (presenta i 10 siti e porta a ciascuno; dai siti non c'è alcun link verso la vetrina, come da `docs/BRIEF.md` §10).
+
+## Esperienza v2 (dicembre 2026): loading, musica, media HD
+
+Applicata ai 10 siti, a `gravity3d` e alla vetrina `immersive10`.
+
+- **Loading**: ogni sito ha un loader di marca con avanzamento reale in byte (`preload()` in
+  `shared/engine/experience.js`); il video hero arriva come URL blob, quindi lo scrub non attende la rete.
+- **Ingresso**: a caricamento finito, "Entra con musica" / "Entra in silenzio" (l'audio parte solo dopo un gesto),
+  poi un'uscita coreografata che passa alla hero. Con i test automatici (`navigator.webdriver`) si entra da soli.
+- **Musica**: `media/music.mp3`, brani strumentali originali generati per ogni brand con ElevenLabs Music v2.5
+  su Higgsfield (le fonti di musica libera non sono raggiungibili da questo ambiente). Loop con dissolvenza
+  incrociata e -18 LUFS (`raw/music/loop.sh`); originali in `raw/music/`. Pulsante musica con stato salvato.
+- **Media HD**: `scripts/encode-hd.sh <slug>` produce `media/hd/` (hero 1920 all-intra crf 20, mobile 1080×1440,
+  poster e fermo finale ad alta qualità) e riscrive key/detail a piena risoluzione. Dopo l'ingresso
+  `upgradeVideo()` sostituisce il video leggero con quello HD conservando il tempo.
