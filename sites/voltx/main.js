@@ -371,6 +371,16 @@ function intro() {
     .from('.hero__cue', { opacity: 0, y: 12, duration: 0.6 }, 1.1);
 }
 
+/* ------------------------------------------------------------------ testi e nav: niente sovrapposizioni */
+// i testi in alto in una sezione pinnata si spengono nell'ultimo tratto del pin: quando la sezione si sblocca
+// e sale verso la nav non c'è più niente da farci passare sotto
+function fadeBeforeUnpin(st, targets, span = 0.3) {
+  gsap.fromTo(targets, { autoAlpha: 1, y: 0 }, {
+    autoAlpha: 0, y: -18, ease: 'power1.in', immediateRender: false,
+    scrollTrigger: { start: () => st.end - innerHeight * span, end: () => st.end, scrub: true, invalidateOnRefresh: true },
+  });
+}
+
 /* ------------------------------------------------------------------ 2 · impulso: testo orizzontale su onda */
 function setupImpulse() {
   const text = $('.impulse__text');
@@ -454,7 +464,7 @@ function setupField() {
 
   if (reducedMotion) { apply(0.76); return; }
 
-  ScrollTrigger.create({
+  const fieldST = ScrollTrigger.create({
     trigger: '#campo', pin: '.field__pin', start: 'top top', end: () => `+=${innerHeight * 3.5}`, scrub: true,
     onUpdate(self) {
       if (bike) bike.S.fieldTarget = self.progress;
@@ -466,6 +476,7 @@ function setupField() {
     .to('.uv-flash', { opacity: 0.9, duration: 0.45, ease: 'power2.in' })
     .to('.uv-flash', { opacity: 0, duration: 0.55, ease: 'power2.out' });
   gsap.from('.field__copy', { y: 60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#campo', start: 'top 60%', end: 'top 10%', scrub: true } });
+  fadeBeforeUnpin(fieldST, '.field__copy > *, .field__readout');
 }
 
 /* ------------------------------------------------------------------ 4 · scheda: 046 + contatori + 019 */
@@ -483,7 +494,7 @@ function setupSpecs() {
     letters.forEach((l) => l.classList.add('is-on'));
   } else {
     let lastN = -1;
-    ScrollTrigger.create({
+    const introST = ScrollTrigger.create({
       trigger: '.specs__intro', pin: '.specs__intro-pin', start: 'top top', end: () => `+=${innerHeight * 1.6}`,
       onUpdate(self) {
         const n = Math.floor(clamp(self.progress / 0.8, 0, 1) * letters.length + 0.001);
@@ -492,6 +503,8 @@ function setupSpecs() {
         letters.forEach((l, i) => l.classList.toggle('is-on', rank[i] < n));
       },
     });
+    // la frase si compone entro l'80 % del pin; nel tratto finale frase e testo d'apertura si spengono
+    fadeBeforeUnpin(introST, '.specs__sentence, .specs__lead', 0.28);
     // parallasse multilivello: immagini e testo a velocità diverse (scroll) + puntatore
     $$('[data-depth]', $('.specs__intro')).forEach((el) => {
       const d = parseFloat(el.dataset.depth);
@@ -638,11 +651,12 @@ function setupModes() {
 
   // pin breve: il pannello resta mentre si gioca con la moto
   if (!reducedMotion) {
-    ScrollTrigger.create({ trigger: '#modalita', pin: '.modes__pin', start: 'top top', end: () => `+=${innerHeight * 0.8}` });
+    const modesST = ScrollTrigger.create({ trigger: '#modalita', pin: '.modes__pin', start: 'top top', end: () => `+=${innerHeight * 0.8}` });
+    fadeBeforeUnpin(modesST, '.modes__panel', 0.25);
     gsap.from('.modes__panel > :not(.modes__title)', { y: 40, opacity: 0, stagger: 0.07, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: '#modalita', start: 'top 55%' } });
     gsap.from(splitText($('.modes__title'), 'words'), { yPercent: 115, rotate: 5, duration: 1, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: '#modalita', start: 'top 50%' } });
   }
-  ScrollTrigger.create({ trigger: '#modalita', start: 'top 30%', end: 'bottom 70%', onToggle: (s) => sec.classList.toggle('is-live', s.isActive) });
+  ScrollTrigger.create({ trigger: '#modalita', start: 'top 30%', end: 'bottom bottom', onToggle: (s) => sec.classList.toggle('is-live', s.isActive) });
 
   // rotazione col trascinamento (mouse e touch: touch-action pan-y lascia lo scroll verticale)
   const drag = $('.modes__drag');
@@ -712,6 +726,62 @@ function setupFinale() {
       });
     });
   }
+}
+
+/* ------------------------------------------------------------------ guardia della nav (scorrimento libero) */
+// nella scheda (colonna sticky compresa) e in chiusura i testi scorrono liberi: ogni blocco si spegne mentre
+// il suo bordo alto si avvicina alla base della nav. Si misura il rettangolo reale a ogni fotogramma (vale anche
+// per lo sticky e con la riduzione del movimento) e si agisce con filter: opacity(), che si somma all'opacità
+// animata da GSAP senza toccarla
+function setupNavGuard() {
+  const sel = reducedMotion
+    ? 'main :is(h1, h2, h3, p, li, .readout__row, figcaption, .btn, .mode-switch, .parts__window)'
+    : '.specs__data > .kicker, .specs__title, .cell__label, .cell__value, .specs__foot, .parts__head, .finale__layer--copy > *';
+  const items = $$(sel).filter((el) => !el.closest('.nav, .hotspot') && !(reducedMotion && el.parentElement.closest(sel)));
+  // la finestra dei componenti è sticky a 30 px dalla nav: si spegne solo quando si sblocca
+  if (!reducedMotion) items.push($('.parts__window'));
+  const state = new Map();
+  let navB = 0;
+  const measureNav = () => {
+    navB = Math.max(0, ...$$('.nav__logo, .nav__battery, .nav__chapters, .nav__actions').map((e) => e.getBoundingClientRect()).filter((r) => r.height).map((r) => r.bottom));
+  };
+  // tratto di dissolvenza: 84 px (22 per la colonna sticky); più corto per chi al caricamento è già vicino
+  // alla nav (la hero con riduzione del movimento), così all'apertura è acceso. Si ricalcola a ogni refresh
+  // di ScrollTrigger, quando l'impaginazione è quella definitiva
+  const leads = new Map();
+  const measure = () => {
+    measureNav();
+    leads.clear();
+    items.forEach((el) => {
+      const room = el.getBoundingClientRect().top + scrollY - navB - 10;
+      const l = Math.min(el.matches('.parts__head, .parts__window') ? 22 : 84, room);
+      if (l >= 12) leads.set(el, l);
+      else { el.style.filter = ''; el.style.visibility = ''; state.delete(el); }
+    });
+  };
+  measure();
+  ScrollTrigger.addEventListener('refresh', measure);
+  window.addEventListener('resize', measureNav);
+  // prima tutte le letture, poi tutte le scritture: niente ricalcoli di stile intercalati (layout thrash)
+  const todo = [];
+  const tick = () => {
+    const vh = innerHeight;
+    todo.length = 0;
+    for (const [el, lead] of leads) {
+      const r = el.getBoundingClientRect();
+      if (r.top > vh || r.bottom < -vh) continue;
+      const a = Math.round(clamp((r.top - navB - 8) / lead, 0, 1) * 100) / 100;
+      if (state.get(el) !== a) todo.push(el, a);
+    }
+    for (let i = 0; i < todo.length; i += 2) {
+      const el = todo[i], a = todo[i + 1];
+      state.set(el, a);
+      el.style.filter = a < 1 ? `opacity(${a})` : '';
+      el.style.visibility = a <= 0 ? 'hidden' : '';
+    }
+  };
+  gsap.ticker.add(tick);
+  tick();
 }
 
 /* ------------------------------------------------------------------ v2: kicker che si caricano a glifi */
@@ -837,6 +907,7 @@ async function start() {
   setupFinale();
   setupStageVisibility();
   setupKickers();
+  setupNavGuard();
   setupCursor();
   setupMagnetic();
   setupDialog();

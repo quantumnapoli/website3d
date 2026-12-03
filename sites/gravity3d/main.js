@@ -1531,7 +1531,55 @@ function runShowroom(stage, world) {
   return { intro: reveal };
 }
 
+/* ------------------------------------------------------------------ guardia della nav (movimento ridotto) */
+// con la riduzione del movimento le sezioni scorrono libere: ogni blocco di testo si spegne (solo opacità,
+// con filter così non tocca le opacità animate) mentre il suo bordo alto si avvicina alla nav o alla barra hud
+// che su mobile sta subito sotto. Senza riduzione i testi entrano ed escono già dentro i loro pin
+function setupNavGuardRM() {
+  if (!reducedMotion) return;
+  const sel = 'main :is(h1, h2, h3, p, li, strong, figcaption, .btn)';
+  const items = $$(sel).filter((el) => !el.parentElement.closest(sel) && !el.closest('.inspect, .sr-only'));
+  const leads = new Map();
+  const state = new Map();
+  let navB = 0;
+  const measureNav = () => {
+    const rs = [...$$('.nav > *'), ...$$('.hud__bar')].map((e) => e.getBoundingClientRect()).filter((r) => r.height && r.top < 160);
+    navB = Math.max(0, ...rs.map((r) => r.bottom));
+  };
+  const measure = () => {
+    measureNav();
+    leads.clear();
+    items.forEach((el) => {
+      const l = Math.min(84, el.getBoundingClientRect().top + scrollY - navB - 10);
+      if (l >= 12) leads.set(el, l);
+      else { el.style.filter = ''; el.style.visibility = ''; state.delete(el); }
+    });
+  };
+  measure();
+  ScrollTrigger.addEventListener('refresh', measure);
+  window.addEventListener('resize', measureNav);
+  // prima tutte le letture, poi tutte le scritture (niente layout thrash)
+  const todo = [];
+  gsap.ticker.add(() => {
+    const vh = innerHeight;
+    todo.length = 0;
+    for (const [el, lead] of leads) {
+      const r = el.getBoundingClientRect();
+      if (r.top > vh || r.bottom < -vh) continue;
+      const a = Math.round(clamp((r.top - navB - 8) / lead) * 100) / 100;
+      if (state.get(el) !== a) todo.push(el, a);
+    }
+    for (let i = 0; i < todo.length; i += 2) {
+      const el = todo[i], a = todo[i + 1];
+      state.set(el, a);
+      el.style.filter = a < 1 ? `opacity(${a})` : '';
+      el.style.visibility = a <= 0 ? 'hidden' : '';
+    }
+  });
+}
+
 /* ------------------------------------------------------------------ avvio */
+setupNavGuardRM();
 setupDialog();
 setupMagnets();
 setupVideo();
