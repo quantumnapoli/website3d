@@ -46,6 +46,8 @@ FACTS.forEach((f, i) => {
 });
 
 const lenis = smoothScroll();
+// sfumatura dietro al titolo: copre tutto lo schermo (nessun bordo netto) e sparisce con lo scroll insieme al testo
+gsap.to('.hero-shade', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.intro', start: 'top top', end: () => `+=${Math.round(window.innerHeight * 0.45)}`, scrub: true } });
 customCursor();
 autoReveal();
 
@@ -127,7 +129,7 @@ function build(roster, cityData) {
     new THREE.CircleGeometry(3400, 64),
     new THREE.MeshStandardMaterial({ color: '#3d3e40', roughness: 1 }),
   );
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.12;
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -1.5; // ben sotto il terreno del quartiere: niente sfarfallio da lontano
   ground.receiveShadow = hiQ;
   scene.add(ground);
 
@@ -324,21 +326,16 @@ function build(roster, cityData) {
 
   /* =========================================================== intro allo scroll */
   const cam = { theta: 0.95, phi: 1.02, radius: 470, ty: 18, shift: isMobile ? 0 : 0.2 };
-  // arrivo dopo il loading: la camera scende a spirale dall'alto fino all'inquadratura iniziale
-  const arrive = { k: reducedMotion ? 0 : 1 };
-  startArrival = () => gsap.to(arrive, { k: 0, duration: reducedMotion ? 0.01 : 3.6, ease: 'power3.out' });
-  if (preState.closing || !pre) startArrival(); // il loading si è già chiuso (timeout): parte subito
+  // niente volo d'arrivo: la scena è già nell'inquadratura iniziale quando il caricamento si chiude
+  const arrive = { k: 0 };
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
-  // 0 → 1: hero aereo · 1959 (via copertura e seggiolini) · 1990 (tornano terzo anello e tetto) · 2019 (seggiolini azzurri) · esploratore
+  // 0 → 1: hero aereo · 1959 · 1990 · 2019 · esploratore. Lo stadio resta intero: smontare terzo anello e seggiolini
+  // allo scroll dava l'impressione di pezzi che compaiono e spariscono
   intro
     .to(cam, { theta: 2.1, phi: 0.95, radius: 330, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1 }, 0)
-    .to(add1990.position, { y: 260, duration: 0.6, ease: 'power2.in' }, 0.35)
-    .to(seats.reveal, { value: 0, duration: 0.5 }, 0.35)
     .to(cam, { theta: 3.5, phi: 1.12, radius: 250, ty: 10, shift: isMobile ? 0 : 0.16, duration: 1 }, 1)
-    .to(add1990.position, { y: 0, duration: 0.7, ease: 'power2.inOut' }, 1.15)
     .to(look, { night: 1, duration: 1.2 }, 1.2)
     .to(cam, { theta: 4.35, phi: 1.18, radius: 60, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1 }, 2)
-    .to(seats.reveal, { value: 1, duration: 0.8, ease: 'none' }, 2.1)
     .fromTo(squad.state, { appear: 0 }, { appear: 1, duration: 0.9, ease: 'none' }, 2.4)
     // uscita dall'apertura centrale della copertura, senza attraversare il tetto
     .to(cam, { theta: 4.8, phi: 0.42, radius: 100, ty: 4, shift: 0, duration: 0.5, ease: 'sine.in' }, 3)
@@ -949,8 +946,13 @@ function build(roster, cityData) {
     const tc = performance.now();
     renderer.compileAsync(scene, camera)
       .catch((e) => diag(`compilazione: ${e && e.message}`))
-      .then(() => { diag(`shader pronti in ${Math.round(performance.now() - tc)} ms`); stage.setActive(true); });
-  }
+      .then(() => {
+        diag(`shader pronti in ${Math.round(performance.now() - tc)} ms`);
+        stage.setActive(true);
+        // il velo del caricamento si toglie solo dopo due fotogrammi veri: niente scatti a pagina visibile
+        requestAnimationFrame(() => requestAnimationFrame(preBump));
+      });
+  } else preBump();
 
   return { introST, exST };
 }
@@ -1372,32 +1374,26 @@ function sectorLabels(curve, model) {
 // loading "Casa Azzurra": font, rosa, costruzione della scena e i due busti 3D. L'anello dello stadio si
 // disegna con il progresso; alla fine si allarga e si apre sulla scena mentre la camera arriva dall'alto.
 const pre = document.getElementById('pre');
-const preState = { done: 0, total: 6, shown: 0, t0: performance.now(), closing: false };
-let startArrival = null;
+const preState = { done: 0, total: 7, shown: 0, t0: performance.now(), closing: false };
 function preBump() { preState.done = Math.min(preState.total, preState.done + 1); }
 if (pre) {
   const fill = document.getElementById('pre-fill'), pct = document.getElementById('pre-pct'), name = document.getElementById('pre-name');
   name.innerHTML = [...name.textContent].map((c) => (c === ' ' ? ' ' : `<span class="ch">${c}</span>`)).join('');
-  gsap.from(name.querySelectorAll('.ch'), { yPercent: 110, opacity: 0, duration: 0.9, stagger: 0.04, ease: 'power3.out', delay: 0.1 });
   const tick = () => {
     const target = preState.done / preState.total * 100;
     preState.shown += (target - preState.shown) * 0.08;
     fill.style.strokeDashoffset = String(100 - preState.shown);
     pct.textContent = String(Math.round(preState.shown));
     const elapsed = performance.now() - preState.t0;
-    if (!preState.closing && ((preState.done >= preState.total && preState.shown > 99.2 && elapsed > 1800) || elapsed > 12000)) closePre();
+    if (!preState.closing && ((preState.done >= preState.total && preState.shown > 99.2) || elapsed > 20000)) closePre();
   };
   gsap.ticker.add(tick);
   function closePre() {
     preState.closing = true;
     gsap.ticker.remove(tick);
     fill.style.strokeDashoffset = '0'; pct.textContent = '100';
-    if (startArrival) startArrival();
-    gsap.timeline({ onComplete: () => pre.remove() })
-      .to(name.querySelectorAll('.ch'), { yPercent: -110, opacity: 0, duration: 0.5, stagger: 0.025, ease: 'power2.in' }, 0)
-      .to('.pre__pct', { opacity: 0, duration: 0.3 }, 0)
-      .to('.pre__ring', { scale: 7, opacity: 0, duration: 1.5, ease: 'power3.in', transformOrigin: '50% 50%' }, 0.15)
-      .to(pre, { opacity: 0, duration: 1.0, ease: 'power2.inOut' }, 0.75);
+    // uscita semplice: una dissolvenza, senza animazioni di lettere né voli di camera
+    gsap.to(pre, { opacity: 0, duration: reducedMotion ? 0.01 : 0.5, ease: 'power1.out', onComplete: () => pre.remove() });
   }
 }
 

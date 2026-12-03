@@ -134,7 +134,8 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 - [x] ~~Video scroll-driven~~: deroga, vedi sopra
 - [x] Scena Three.js narrativa con camera movement (gru dall'alto alla conca, voli verso il posto)
 - [x] Parallasse: piani di profondità della camera e decentramento ottico; nessun parallasse DOM
-- [x] Morphing (onda dei seggiolini, smontaggio e rimontaggio del 1990)
+- [x] Morphing (onda dei seggiolini, coreografia dei cartoncini). Lo smontaggio del 1990 allo scroll è stato tolto su richiesta:
+  sembrava un difetto (pezzi che compaiono e spariscono)
 - [x] Transizioni: voli di camera su curva di Bézier tra la vista d'insieme e il posto
 - [x] Reveal tipografici (split per parole)
 - [x] Sezione guidata dallo scroll (intro in scrub) e sezione a schermo intero (esploratore)
@@ -151,8 +152,10 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 - **Nome del progetto**: "Casa Azzurra — Il Napoli in 3D". È il nome inventato per il progetto del Napoli richiesto dal
   committente; lo stadio resta il luogo (il suo nome reale compare solo come dato, es. sui maxischermi).
 - **Caricamento**: anello a forma di catino (superellisse) che si disegna con l'avanzamento reale (font, rosa, costruzione
-  dello stadio, due busti 3D), poi il nome esplode lettera per lettera, l'anello si apre e la camera arriva dall'alto
-  sul catino (3,6 s; saltata con `prefers-reduced-motion`). Timeout di sicurezza 12 s.
+  dello stadio, due busti 3D, shader compilati e primi due fotogrammi), poi si chiude con una dissolvenza di 0,5 s.
+  Niente animazione d'ingresso né volo di camera (tolti su richiesta: davano uno scatto a pagina visibile). Timeout 20 s.
+- **Sfumatura dell'hero**: fissa a tutto schermo dietro al titolo, sparisce con lo scroll (prima era sulla sezione e
+  mostrava un bordo netto).
 - **Tifosi** (`fans.js`): una figura stilizzata per posto occupato, in un solo InstancedMesh; occupazione 78% su desktop,
   32% su mobile (figura semplificata), la scritta NAPOLI resta libera. In curva si sta in piedi e si salta [S];
   ola che gira attorno allo stadio ogni 16 s; nella vista dal posto i vicini entro ~9 m spariscono per non coprire il campo,
