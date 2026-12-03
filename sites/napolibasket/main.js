@@ -1340,7 +1340,13 @@ if (lenis) $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => 
 initFlight();
 
 // Effetti extra (ognuno nel suo modulo, attivo solo quando la sua sezione è a schermo)
-initFormazione();
-initTiro();
-initStemma();
+// Le scene 3D extra nascono solo quando la loro sezione è a tre schermate di distanza:
+// all'apertura gira solo il pallone dell'hero (meno contesti WebGL insieme, avvio più leggero)
+const lazyFx = (sel, init) => ScrollTrigger.create({
+  trigger: sel, start: 'top 300%', once: true,
+  onEnter: () => { init(); ScrollTrigger.refresh(); },
+});
+lazyFx('#formazione', initFormazione);
+lazyFx('#tiro', initTiro);
+lazyFx('#stemma', initStemma);
 initParquet();

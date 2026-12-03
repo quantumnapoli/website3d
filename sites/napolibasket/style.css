@@ -203,6 +203,8 @@ em { font-style: inherit; color: var(--cyan); }
 
 /* ---------- senza WebGL ---------- */
 .no-webgl .ball { display: none; }
+/* senza il pallone la rosa non deve risalire sopra la partita e l'hero */
+.no-webgl .roster { margin-top: 0; }
 
 /* ---------- tablet ---------- */
 @media (max-width: 1100px) {
