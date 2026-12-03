@@ -43,6 +43,37 @@
 .rule--ice {
   background: var(--color-ice);
 }
+/* parola spezzata in lettere: ognuna ha la propria maschera, così può cadere o salire da sola */
+.letters {
+  display: inline-block;
+  white-space: nowrap;
+}
+.letter {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  margin-top: -0.06em;
+  padding-top: 0.06em;
+}
+.letter > span {
+  display: inline-block;
+  will-change: transform;
+}
+/* cucitura: triangolo nel colore della sezione precedente, che si schiaccia mentre la sezione sale */
+.seam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(3.5rem, 14vw, 9rem);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  transform-origin: center top;
+  visibility: hidden;
+  pointer-events: none;
+}
+.seam[data-flip='true'] {
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
 .link {
   color: inherit;
   text-decoration: underline;
@@ -250,6 +281,7 @@
 
 /* storia */
 .story {
+  position: relative;
   padding: clamp(6rem, 15vh, 10rem) var(--gutter) clamp(4.5rem, 10vh, 7rem);
 }
 .story__manifesto {
@@ -281,7 +313,11 @@
   font-size: clamp(3.5rem, 7.2vw, 7.5rem);
   line-height: 0.9;
 }
-.facts__value span {
+.facts__value b {
+  font-weight: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.facts__value > span:not(.sr-only) {
   margin-left: 0.12em;
   font-size: 0.34em;
   text-transform: uppercase;
@@ -490,6 +526,9 @@
     translate: 0 6%;
   }
 }
+.panel__veil {
+  display: none;
+}
 .panel__ghost {
   position: absolute;
   left: 50%;
@@ -606,16 +645,32 @@
   max-width: 26rem;
 }
 .steps {
-  margin: 0;
+  /* i passi arrivano al bordo dello schermo: il colore che li allaga non ha margini */
+  margin: 0 calc(-1 * var(--gutter)) 0 0;
   padding: 0;
+  border-bottom: 2px solid var(--color-carbon);
   list-style: none;
 }
+.step {
+  position: relative;
+  overflow: hidden;
+}
+.step__flood {
+  position: absolute;
+  inset: 0 -12%;
+  visibility: hidden;
+  will-change: transform;
+}
+.step > .rule {
+  position: relative;
+}
 .step__row {
+  position: relative;
   display: grid;
   grid-template-columns: 5.5rem minmax(0, 1fr) auto;
   gap: 1.5rem;
   align-items: start;
-  padding: 1.5rem 0 clamp(2.5rem, 6vh, 4rem);
+  padding: 1.5rem var(--gutter) clamp(2.5rem, 6vh, 4rem) 1.5rem;
 }
 .step__num {
   font-family: var(--font-display);
@@ -643,6 +698,7 @@
 
 /* taproom */
 .taproom {
+  position: relative;
   padding: clamp(5rem, 13vh, 9rem) var(--gutter);
   background: var(--color-volt);
 }
@@ -700,6 +756,7 @@
 
 /* chiusura */
 .footer {
+  position: relative;
   padding: clamp(5rem, 13vh, 9rem) var(--gutter) 0;
   overflow: hidden;
   background: var(--color-carbon);
@@ -896,9 +953,22 @@
   .process__intro {
     position: static;
   }
+  .steps {
+    margin-left: calc(-1 * var(--gutter));
+  }
   .step__row {
     grid-template-columns: 3.25rem minmax(0, 1fr);
     gap: 1rem;
+    padding-left: var(--gutter);
+  }
+  .panel__veil {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: var(--color-carbon);
+    opacity: 0;
+    pointer-events: none;
   }
   .step__num {
     font-size: 2rem;
@@ -921,6 +991,19 @@
   }
   .concept-note {
     text-align: left;
+  }
+}
+
+/* mazzo di schede (schermi stretti): ogni scheda resta agganciata sotto l'intestazione e la successiva le sale sopra.
+   Una scheda più alta dello schermo si aggancia dal fondo, così la si legge tutta prima che venga coperta. */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  .range__panels {
+    background: var(--color-carbon);
+  }
+  .panel {
+    position: sticky;
+    top: min(calc(var(--header-h) - 2px), calc(100svh - var(--h, 0px)));
+    will-change: transform;
   }
 }
 

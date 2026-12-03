@@ -5,23 +5,29 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FLAVOURS } from '@/lib/flavours';
 import { openSheet } from '@/lib/sheet';
+import { cardStack, counters, liveMarquee, refreshOnFonts, seams, steps } from '@/lib/sectionFx';
 import { anchor, goTo, NAV } from './SiteHeader';
 
 // Le sezioni del sito del marchio, dopo l'esperienza 3D.
 // Effetti presi dal catalogo docs/gsap e riscritti qui:
 //  006 paragraph_highlight   il manifesto si "accende" parola per parola con lo scroll
 //  035 accordion_media_reveal  la gamma: quattro pannelli di colore, quello attivo si apre (hover, focus o tocco)
-//  024 opposing_marquee      due righe che scorrono in direzioni opposte, legate allo scroll
+//  013 + 024 marquee         due righe che scorrono sempre in direzioni opposte; lo scroll le spinge e le inclina
+//  018 stacked_cards_parallax  su mobile le schede della gamma si impilano come un mazzo
+//  027 random_letter_drop    i nomi delle birre cadono lettera per lettera, in ordine casuale
+//  046 letter_shuffle_reveal i nomi dei passi del processo si compongono a lettere mescolate
+// più: numeri che contano, passi che si allagano di colore, cuciture inclinate tra le sezioni (lib/sectionFx.ts).
 // WILD HOP è un marchio immaginario: testi, numeri, indirizzo e orari sono inventati (vedi README).
 
 const MANIFESTO =
   'We brew four beers. Not forty. Each one loud enough to have an opinion and clean enough to order twice.';
 
+// `from`: da dove parte il conteggio quando il numero entra in vista
 const FACTS = [
-  { value: '04', label: 'Beers in the core range. That is the whole list.' },
-  { value: '440', unit: 'ml', label: 'One can size. Tall enough to share, small enough not to.' },
-  { value: '24', unit: 'h', label: 'From tank to can. Fresh is a deadline, not a word on a label.' },
-  { value: '0', label: 'Filters, pasteurisers or shortcuts between the tank and you.' },
+  { value: '04', from: 0, label: 'Beers in the core range. That is the whole list.' },
+  { value: '440', from: 0, unit: 'ml', label: 'One can size. Tall enough to share, small enough not to.' },
+  { value: '24', from: 0, unit: 'h', label: 'From tank to can. Fresh is a deadline, not a word on a label.' },
+  { value: '0', from: 12, label: 'Filters, pasteurisers or shortcuts between the tank and you.' },
 ];
 
 const STEPS = [
@@ -70,6 +76,27 @@ function Lines({ lines }: { lines: string[] }) {
   );
 }
 
+/** Parola spezzata in lettere animabili; chi legge lo schermo riceve la parola intera. */
+function Letters({ text }: { text: string }) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span className="letters" aria-hidden="true">
+        {[...text].map((c, i) => (
+          <span key={i} className="letter">
+            <span data-letter>{c}</span>
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+/** Cucitura inclinata in cima a una sezione, nel colore di quella che la precede. */
+function Seam({ from, flip }: { from: string; flip?: boolean }) {
+  return <i className="seam" data-seam data-flip={flip} style={{ background: from }} aria-hidden="true" />;
+}
+
 function Arrow() {
   return (
     <span className="cta__arrow" aria-hidden="true">
@@ -90,6 +117,23 @@ function Range({ shots }: { shots: string[] }) {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  // schermi larghi: quando un pannello si apre il suo nome cade lettera per lettera (027, variante a evento)
+  const panels = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!wide || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const letters = panels.current?.querySelectorAll(`#panel-${FLAVOURS[open].id} .panel__name [data-letter]`);
+    if (!letters?.length) return;
+    const tween = gsap.fromTo(
+      letters,
+      { yPercent: -108 },
+      { yPercent: 0, duration: 0.7, delay: 0.18, ease: 'power3.out', stagger: { each: 0.06, from: 'random' } },
+    );
+    return () => {
+      tween.kill();
+      gsap.set(letters, { clearProps: 'transform' });
+    };
+  }, [open, wide]);
+
   return (
     <section id="range" className="range" aria-labelledby="range-title">
       <div className="range__head">
@@ -99,7 +143,7 @@ function Range({ shots }: { shots: string[] }) {
         <p data-reveal>Brewed all year, canned every week. Pick a colour.</p>
       </div>
 
-      <div className="range__panels">
+      <div className="range__panels" ref={panels}>
         {FLAVOURS.map((f, i) => {
           const isOpen = !wide || open === i;
           return (
@@ -131,7 +175,9 @@ function Range({ shots }: { shots: string[] }) {
                   {f.num}
                   <span> / 04</span>
                 </p>
-                <h3 className="panel__name">{f.name}</h3>
+                <h3 className="panel__name">
+                  <Letters text={f.name} />
+                </h3>
                 <p className="panel__style">
                   {f.style} · {f.abv}% ABV
                 </p>
@@ -176,6 +222,8 @@ function Range({ shots }: { shots: string[] }) {
                   <span className="panel__ghost">{f.num}</span>
                 )}
               </div>
+              {/* mobile: velo che scurisce la scheda quando la successiva le sale sopra */}
+              <span className="panel__veil" aria-hidden="true" />
             </article>
           );
         })}
@@ -248,19 +296,22 @@ export function Sections({ shots }: { shots: string[] }) {
         },
       );
 
-      // 024: due righe in direzioni opposte, spinte dallo scroll
-      const rows = q('[data-marquee]');
-      rows.forEach((row, i) => {
-        gsap.fromTo(
-          row,
-          { xPercent: i % 2 ? -32 : -4 },
-          {
-            xPercent: i % 2 ? -4 : -32,
-            ease: 'none',
-            scrollTrigger: { trigger: row.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.5 },
-          },
-        );
+      // 013 + 024: due righe sempre in movimento, in direzioni opposte, spinte e inclinate dallo scroll
+      const stopMarquee = liveMarquee(q('[data-marquee]'));
+      // i numeri contano, i passi del processo si allagano di colore, le sezioni entrano con il bordo inclinato
+      counters(q('[data-count]'));
+      steps(q('.step'));
+      seams(q('[data-seam]'));
+      // orari della taproom: una riga dopo l'altra
+      gsap.from(q('.hours tr'), {
+        autoAlpha: 0,
+        duration: 0.5,
+        ease: 'power2.out',
+        stagger: 0.08,
+        delay: 0.15,
+        scrollTrigger: { trigger: q('.hours')[0], start: 'top 88%', once: true },
       });
+      const stopFonts = refreshOnFonts();
 
       // la scritta gigante in fondo sale lettera per lettera
       const mark = q('[data-wordmark]')[0];
@@ -273,6 +324,27 @@ export function Sections({ shots }: { shots: string[] }) {
           scrollTrigger: { trigger: mark, start: 'top 96%', once: true },
         });
       }
+      return () => {
+        stopMarquee();
+        stopFonts();
+      };
+    });
+    // 018 + 027, schermi stretti: la gamma è un mazzo di schede che si impilano
+    mm.add('(prefers-reduced-motion: no-preference) and (max-width: 899px)', () => {
+      const deck = root.current?.querySelector<HTMLElement>('.range__panels');
+      return deck ? cardStack(deck) : undefined;
+    });
+    // schermi larghi: le lattine della gamma scorrono un po' più piano della pagina
+    mm.add('(prefers-reduced-motion: no-preference) and (min-width: 900px)', () => {
+      gsap.fromTo(
+        root.current!.querySelectorAll('.panel__shot'),
+        { yPercent: 5 },
+        {
+          yPercent: -2,
+          ease: 'none',
+          scrollTrigger: { trigger: '.range__panels', start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+        },
+      );
     });
     return () => mm.revert();
   }, []);
@@ -281,6 +353,7 @@ export function Sections({ shots }: { shots: string[] }) {
     <div ref={root} className="site">
       {/* ---------- storia ---------- */}
       <section id="story" className="story" aria-labelledby="story-title">
+        <Seam from="var(--color-carbon)" />
         <p className="eyebrow" data-reveal>
           Wild Hop Brewing Co. / Est. 2026
         </p>
@@ -306,7 +379,10 @@ export function Sections({ shots }: { shots: string[] }) {
           {FACTS.map((f) => (
             <li key={f.label} data-reveal>
               <p className="facts__value">
-                {f.value}
+                <span className="sr-only">{f.value}</span>
+                <b aria-hidden="true" data-count={Number(f.value)} data-from={f.from} data-pad={f.value.length}>
+                  {f.value}
+                </b>
                 {f.unit && <span>{f.unit}</span>}
               </p>
               <p className="facts__label">{f.label}</p>
@@ -349,14 +425,15 @@ export function Sections({ shots }: { shots: string[] }) {
         <ol className="steps">
           {STEPS.map((s, i) => (
             <li key={s.name} className="step">
+              <span className="step__flood" style={{ background: FLAVOURS[i].color }} aria-hidden="true" />
               <div className="rule" data-rule />
               <div className="step__row">
                 <span className="step__num" data-reveal>
                   0{i + 1}
                 </span>
                 <div className="step__main">
-                  <h3 className="display" data-reveal>
-                    {s.name}
+                  <h3 className="display">
+                    <Letters text={s.name} />
                   </h3>
                   <p data-reveal>{s.text}</p>
                 </div>
@@ -371,6 +448,7 @@ export function Sections({ shots }: { shots: string[] }) {
 
       {/* ---------- taproom ---------- */}
       <section id="taproom" className="taproom" aria-labelledby="taproom-title" tabIndex={-1}>
+        <Seam from="var(--color-ice)" flip />
         <div className="taproom__head">
           <p className="eyebrow" data-reveal>
             The taproom
@@ -421,6 +499,7 @@ export function Sections({ shots }: { shots: string[] }) {
 
       {/* ---------- chiusura ---------- */}
       <footer className="footer">
+        <Seam from="var(--color-volt)" />
         <div className="footer__cta">
           <h2 className="display" data-reveal-lines>
             <Lines lines={['Break', 'the ordinary.']} />

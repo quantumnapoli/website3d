@@ -23,6 +23,19 @@ Strumenti di regia (non fanno parte dell'esperienza):
 - `?capture=1` + `window.__wildhop.seek(0..1)`: porta la timeline a un punto esatto (screenshot, render);
 - `window.__wildhopSheet`: `open(i)`, `go(i)`, `close()` e `seek(0..1)`, che ferma il taglio della scheda a un punto esatto.
 
+## Prompt del progetto — quinta richiesta (in vigore)
+
+Ricevuta dopo aver visto la scheda prodotto pubblicata. Riportata testuale:
+
+```text
+Aggiungi anche degli effetti GSAP fighi sotto, anche da mobile, perché oggi da mobile è un po' smorto.
+```
+
+Lettura: "sotto" sono le sezioni che seguono l'esperienza 3D (storia, gamma, fascia, processo, taproom, footer).
+Servono effetti GSAP più vistosi, e devono funzionare con il dito: quindi legati allo scroll, non al mouse, e
+pensati prima per lo schermo stretto. Scelti dal catalogo `docs/gsap` (vedi "Concept" e "Storyboard").
+Tutto il resto delle versioni precedenti resta valido.
+
 ## Prompt del progetto — quarta richiesta (in vigore)
 
 Ricevuta dopo aver visto la terza versione pubblicata. Riportata testuale:
@@ -448,9 +461,25 @@ BREAK THE ORDINARY.
   `FIND THE FOUR →` dopo la gamma (→ taproom); finale forte nel footer (`BACK TO THE FOUR ↑` più due secondarie);
   dentro ogni scheda prodotto `FIND IT ON TAP →`, che chiude la scheda con il taglio direttamente sulla taproom.
   Tutte portano a sezioni della pagina. Nessun form, nessun dato raccolto.
-- **Effetti dal catalogo `docs/gsap`**, riscritti in `Sections.tsx`: 006 `paragraph_highlight` (il manifesto si
-  accende parola per parola), 035 `accordion_media_reveal` (la gamma; al passaggio del mouse, con variante a tocco e
-  da tastiera, e su mobile schede tutte aperte), 024 `opposing_marquee` (due righe in direzioni opposte legate allo scroll).
+- **Effetti dal catalogo `docs/gsap`**, riscritti in `Sections.tsx` e `lib/sectionFx.ts` (nessun plugin extra):
+  - 006 `paragraph_highlight`: il manifesto si accende parola per parola;
+  - 035 `accordion_media_reveal`: la gamma su schermi larghi (mouse, con variante a tocco e da tastiera);
+  - 018 `stacked_cards_parallax`: la gamma su mobile è un mazzo, ogni scheda resta agganciata e la successiva le
+    sale sopra mentre quella coperta arretra e si scurisce. L'aggancio è `position: sticky` (lo fa il compositor,
+    non trema sotto il dito); una scheda più alta dello schermo si aggancia dal fondo, così la si legge tutta;
+  - 027 `random_letter_drop`: i nomi delle birre cadono lettera per lettera in ordine casuale (su mobile legati
+    allo scroll mentre la scheda entra, con la lattina che arriva da destra raddrizzandosi; su schermi larghi a
+    ogni apertura di un pannello);
+  - 013 `infinite_marquee` + 024 `opposing_marquee`: la fascia scorre sempre, in due direzioni opposte; lo scroll
+    la spinge (in su inverte) e la inclina. Il 013 ascolta la rotellina: qui si legge lo spostamento della pagina,
+    che esiste anche al tocco;
+  - 046 `letter_shuffle_reveal`: i nomi dei passi del processo si compongono a lettere mescolate (senza bloccare
+    la sezione, a differenza dell'esempio).
+- **Effetti propri, nella grammatica del marchio**: ogni passo del processo si allaga del colore di una delle
+  quattro birre, con il bordo inclinato come il taglio; le sezioni che cambiano colore (storia, taproom, footer)
+  entrano con il bordo superiore inclinato, che si raddrizza mentre salgono; i quattro numeri della storia contano
+  fino al proprio valore; gli orari entrano una riga alla volta.
+  Tutto è fatto di sole `transform` e `opacity`, e con `prefers-reduced-motion` non parte nulla.
 
 ## Video
 
@@ -477,12 +506,12 @@ Poi la pagina scorre normalmente:
 
 | Sezione | Fondo | Contenuto | Movimento |
 |---|---|---|---|
-| Storia `#story` | ghiaccio | manifesto, due paragrafi, quattro numeri | parole che si accendono con lo scroll (006), filetto che si traccia |
-| Gamma `#range` | quattro colori | quattro pannelli, quello attivo si apre con scheda e scatto di prodotto | accordion (035): mouse, tocco, tastiera |
-| Fascia | nero | `BREAK THE ORDINARY · CRAFTED FOR THE BOLD` | due righe in direzioni opposte (024) |
-| Processo `#process` | ghiaccio | Mash, Boil, Ferment, Can; titolo che resta agganciato a sinistra | righe che entrano, filetti |
-| Taproom `#taproom` | giallo | indirizzo, orari, nota per i locali | titolo a righe |
-| Footer | nero | chiusura con CTA, colonne, scritta gigante, `concept-note` | lettere della scritta che salgono |
+| Storia `#story` | ghiaccio | manifesto, due paragrafi, quattro numeri | bordo inclinato in ingresso, parole che si accendono con lo scroll (006), numeri che contano, filetto che si traccia |
+| Gamma `#range` | quattro colori | desktop: quattro pannelli, quello attivo si apre; mobile: quattro schede | desktop: accordion (035) e nome che cade a lettere (027); mobile: mazzo di schede (018), lattina che entra girando, nome che cade a lettere (027) |
+| Fascia | nero | `BREAK THE ORDINARY · CRAFTED FOR THE BOLD` | due righe sempre in movimento in direzioni opposte, spinte e inclinate dallo scroll (013 + 024) |
+| Processo `#process` | ghiaccio, poi i quattro colori | Mash, Boil, Ferment, Can; su desktop il titolo resta agganciato a sinistra | ogni passo si allaga di colore con bordo inclinato, nomi a lettere mescolate (046), filetti |
+| Taproom `#taproom` | giallo | indirizzo, orari, nota per i locali | bordo inclinato in ingresso, titolo a righe, orari una riga alla volta |
+| Footer | nero | chiusura con CTA, colonne, scritta gigante, `concept-note` | bordo inclinato in ingresso, lettere della scritta che salgono |
 
 La scheda prodotto ha la sua piccola regia, fuori dalla timeline dello scroll (`ProductSheet.tsx`):
 
@@ -524,6 +553,7 @@ src/
     choreo              pose delle lattine e avanzamento dei passaggi di colore, funzioni pure del tempo
     camera              keyframe e interpolazione monotona del percorso
     sheet               stato condiviso della scheda (taglio, rotazione) e `openSheet()`, l'unico ingresso
+    sectionFx           effetti GSAP delle sezioni: mazzo di schede, fascia, numeri, passi del processo, cuciture
     canGeometry         profilo della lattina (solido di rotazione), coperchio e linguetta; una sola copia per pagina
     canMaterials        materiali della lattina, condivisi tra palco e scheda
     label               grafica del packaging su CanvasTexture (colore + finiture); una sola copia per pagina
@@ -594,6 +624,15 @@ confermare al birrificio. Il nuovo sito nasce come `sites/<slug>/` con il suo RE
 
 ## Checklist
 
+Dalla quinta richiesta:
+
+- [x] Effetti GSAP nelle sezioni sotto l'esperienza, scelti dal catalogo `docs/gsap` (013, 018, 024, 027, 046) più
+      tre effetti propri (colore che allaga i passi, bordi inclinati, numeri che contano)
+- [x] Funzionano con il dito: tutti legati allo scroll o continui, nessuno dipende da mouse, hover o rotellina
+- [x] Mobile non più statico: mazzo di schede nella gamma, lattine che entrano, fascia sempre in movimento,
+      processo a colori
+- [x] Solo `transform` e `opacity`; con `prefers-reduced-motion` nessun effetto e nessun testo nascosto
+
 Dalla quarta richiesta:
 
 - [x] Scheda prodotto per ognuna delle quattro birre, a tutto schermo sul colore della birra
@@ -645,17 +684,25 @@ Dal primo prompt, dove ancora valido:
   1280×720, 390×844 e 360×640; fuoco (alla chiusura all'apertura, alla stessa freccia dopo un cambio, al pulsante di
   partenza alla chiusura), pagina `inert` e indirizzo `#birra` controllati a ogni passo; scheda senza WebGL e con
   movimento ridotto. Dopo ogni deploy scroll, navigazione, CTA e scheda sono stati riprovati sull'URL pubblico.
+  **Effetti delle sezioni**: scroll a piccoli passi con uno screenshot ogni 0,4 schermi a 390×844 e 360×640
+  (schede più alte dello schermo) e ogni 0,5 a 1440×900, guardati uno per uno; con la tastiera, il fuoco su un
+  pulsante di una scheda coperta la riporta in vista e la scheda prodotto si apre e si chiude da lì; con movimento
+  ridotto schede non agganciate, nessuna lettera spostata, nessun elemento nascosto.
 - **Non verificato**: frame rate su GPU reale e resa su dispositivi fisici. L'ambiente di lavoro ha solo una GPU
   software. La scena è leggera (quattro lattine, un pavimento, nessuna shadow map, nessun post-processing) e il DPR
   è adattivo, ma i 60 FPS restano un obiettivo di progetto, non una misura.
 - **Limiti noti**: durante un taglio della scheda `Esc` e le frecce aspettano che finisca (meno di un secondo);
   la scheda tiene aperto un secondo contesto WebGL, fermo finché è chiusa.
+  Nel mazzo di schede su mobile una scheda coperta non è più raggiungibile col dito finché non si torna indietro
+  (con la tastiera il fuoco la riporta in vista). La fascia è l'unico elemento che si muove da solo, e solo
+  quando è in vista.
   Sull'URL pubblico Netlify inietta in basso a destra il proprio riquadro `Powered by Netlify` (non è nel codice del
   sito): per questo su mobile precedente/successiva non stanno in fondo allo schermo ma nella fascia sotto la lattina.
   Le lattine non si fanno ombra tra loro (ombre analitiche, solo a terra). Il bordo dei piani di
   taglio non ha antialias proprio (a DPR 2 non si nota). Saltando con il menu da un capo all'altro della pagina,
   l'esperienza viene attraversata in un istante: è voluto, il salto è diretto.
 - **Autovalutazione** (1–10): pulizia 9 · leggibilità 9 · impatto visivo 9 · originalità 9 · fedeltà al brief 9 ·
-  lattine 8,5 · regia della camera 8,5 · sezioni del sito 8,5 · scheda prodotto 9 · mobile 8,5 ·
-  prestazioni n.d. (non misurate) · complessiva 8,9. Punto più debole: storia, processo e taproom sono ancora solo
-  tipografia e colore; su un marchio vero lì andranno fotografie o riprese del birrificio.
+  lattine 8,5 · regia della camera 8,5 · sezioni del sito 9 · scheda prodotto 9 · mobile 9 ·
+  prestazioni n.d. (non misurate) · complessiva 9. Punto più debole: storia e taproom sono ancora solo
+  tipografia e colore; su un marchio vero lì andranno fotografie o riprese del birrificio. La fluidità del mazzo
+  di schede e della fascia su un telefono vero va guardata dal vivo.
