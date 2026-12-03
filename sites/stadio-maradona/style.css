@@ -384,13 +384,13 @@ html.no-webgl .pre { display: none; }
 .sheet__last { font: 400 clamp(40px, 5vw, 56px)/.9 var(--display); text-transform: uppercase; letter-spacing: .005em; text-wrap: balance; }
 .sheet__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 0 0 18px; border-radius: 14px; overflow: hidden; background: var(--line); }
 .sheet__facts div { padding: 10px 12px; background: #0a1221; }
-.sheet__facts dt, .sheet__more dt { font: 500 10.5px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.sheet__facts dt, .sheet__more dt { font: 500 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .sheet__facts dd { margin: 4px 0 0; font: 600 15px/1.25 var(--text); }
 .sheet__h { margin: 0 0 10px; font: 400 22px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .sheet__kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
 .sheet__kpi div { padding: 10px 8px 9px; border-radius: 12px; background: rgba(55, 182, 234, .12); border: 1px solid rgba(55, 182, 234, .28); text-align: center; }
 .sheet__kpi b { display: block; font: 400 34px/1 var(--display); color: #fff; font-variant-numeric: tabular-nums; }
-.sheet__kpi span { display: block; margin-top: 4px; font: 500 10px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sheet__kpi span { display: block; margin-top: 4px; font: 500 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .sheet__more { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0 0 16px; }
 .sheet__more dt, .sheet__more dd { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .sheet__more dt { font-size: 11px; display: flex; align-items: center; }
