@@ -524,3 +524,16 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 .rm .metodo__sync { display: none; }
 .rm .hero__shade { background: linear-gradient(90deg, rgba(18, 10, 7, .88), rgba(18, 10, 7, .45) 70%); }
 .rm .materia__phases { gap: 90px; }
+
+/* telefoni molto stretti (320-359 px): la nav sta su una riga, menu compreso */
+@media (max-width: 359px) {
+  .nav { grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; }
+  .nav__logo { font-size: 17px; letter-spacing: .04em; }
+  .nav__right { gap: 4px; }
+  .nav__right .pill { padding: 0 12px; min-height: 44px; font-size: 12px; letter-spacing: .04em; }
+  .nav .sound-toggle { min-height: 44px; min-width: 44px; padding: 0 12px; }
+  .nav__burger { width: 44px; height: 44px; }
+  .nav__burger i { left: 13px; right: 13px; }
+  .nav__burger i:first-of-type { top: 18px; }
+  .nav__burger i:last-of-type { top: 25px; }
+}
