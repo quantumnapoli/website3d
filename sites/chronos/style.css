@@ -18,6 +18,9 @@
 }
 
 html { background: var(--black); overflow-x: clip; }
+/* clip e non hidden: con html in clip, un body in hidden diventerebbe un contenitore di scorrimento
+   e il position: sticky di "Un secondo" smetterebbe di funzionare */
+body { overflow-x: clip; }
 body {
   background: var(--black);
   color: var(--ivory);

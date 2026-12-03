@@ -387,16 +387,24 @@ function setupImpulse() {
   const dist = () => text.scrollWidth - innerWidth;
   let active = false, prog = 0;
 
-  const tween = gsap.to(text, {
-    x: () => -dist(), ease: 'none',
+  // corsa orizzontale (1) + uscita (EXIT): prima che il pin si sblocchi la scritta si comprime di nuovo
+  // in un segnale e si spegne insieme a etichetta e didascalie, così quando la sezione sale verso la nav
+  // non c'è più nessun testo da far passare là sotto
+  const EXIT = 0.2;
+  const tween = gsap.timeline({
+    defaults: { ease: 'none' },
     scrollTrigger: {
-      trigger: '#impulso', pin: '.impulse__pin', start: 'top top', end: () => `+=${Math.max(dist(), innerHeight * 1.5)}`,
+      trigger: '#impulso', pin: '.impulse__pin', start: 'top top', end: () => `+=${Math.max(dist(), innerHeight * 1.5) * (1 + EXIT)}`,
       scrub: true, invalidateOnRefresh: true,
       onRefresh: measure,
       onToggle(self) { active = self.isActive; if (!active) arcs.clear(); },
-      onUpdate(self) { prog = self.progress; },
+      onUpdate(self) { prog = Math.min(1, self.progress * (1 + EXIT)); },
     },
   });
+  tween.to(text, { x: () => -dist(), duration: 1 })
+    .fromTo(text, { scaleY: 1, opacity: 1 }, { scaleY: 0.05, opacity: 0, duration: EXIT * 0.8, ease: 'power2.in', immediateRender: false }, 1)
+    .fromTo('.impulse__head, .impulse__foot', { autoAlpha: 1 }, { autoAlpha: 0, y: -20, duration: EXIT * 0.6, ease: 'power1.in', immediateRender: false }, 1 + EXIT * 0.1)
+    .set({}, {}, 1 + EXIT);
   measure();
   // l'ingresso: il testo arriva compresso come un segnale e si distende
   gsap.from(text, { scaleY: 0.05, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#impulso', start: 'top 70%', end: 'top top', scrub: true } });

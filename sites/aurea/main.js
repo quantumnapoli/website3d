@@ -316,18 +316,40 @@ function buildSogno() {
   sognoText.setAttribute('aria-label', raw);
   sognoText.innerHTML = raw.split(' ').map((w) => `<span class="word${/AUREA/.test(w) ? ' word--gold' : ''}" aria-hidden="true">${w}</span>`).join(' ');
   if (RM) return;
+  // Un solo ScrollTrigger calcola la posizione di ogni parola (niente stagger di GSAP): con lo stagger,
+  // a ogni refresh le parole non ancora partite tornavano a x 0 e quelle in volo le scavalcavano.
+  // Le righe si rimisurano a ogni refresh (font caricato dopo, resize, rotazione).
   const words = $$('.word', sognoText);
-  const lines = [[]];
-  words.forEach((w, i) => {
-    if (i > 0 && w.offsetTop !== words[i - 1].offsetTop) lines.push([]);
+  let lines = sognoLines(words);
+  const ease = gsap.parseEase('power1.inOut');
+  const STAG = 0.2, DUR = 0.5;
+  const render = (p) => {
+    const W = innerWidth;
+    lines.forEach((lw) => {
+      const t = p * (DUR + STAG * (lw.length - 1));
+      // ogni parola parte dopo quella alla sua sinistra con la stessa corsa: le resta sempre a destra
+      lw.forEach((w, j) => gsap.set(w, { x: W * (1 - ease(gsap.utils.clamp(0, 1, (t - STAG * j) / DUR))) }));
+    });
+  };
+  const st = ScrollTrigger.create({
+    trigger: '#sogno', start: 'top 65%', end: 'bottom 170%',
+    onUpdate: (st) => render(st.progress),
+    onRefresh: (st) => { lines = sognoLines(words); render(st.progress); },
+  });
+  render(st.progress);
+}
+// Raggruppa le parole per riga reale. Tolleranza di mezza interlinea: "AUREA" è più piccola e, allineata
+// alla linea di base, ha un offsetTop diverso dalle compagne di riga; un confronto stretto la isolerebbe
+// in un gruppo a sé. offsetTop ignora le trasformazioni, quindi la misura vale anche a metà animazione.
+function sognoLines(words) {
+  const tol = parseFloat(getComputedStyle(sognoText).fontSize) * 0.5;
+  const lines = [];
+  let top = -Infinity;
+  words.forEach((w) => {
+    if (w.offsetTop - top > tol) { lines.push([]); top = w.offsetTop; }
     lines[lines.length - 1].push(w);
   });
-  lines.forEach((lw) => {
-    gsap.fromTo(lw, { x: () => innerWidth }, {
-      x: 0, stagger: 0.2, ease: 'power1.inOut',
-      scrollTrigger: { trigger: '#sogno', start: 'top 65%', end: 'bottom 170%', scrub: true, invalidateOnRefresh: true },
-    });
-  });
+  return lines;
 }
 if (!RM) {
   ScrollTrigger.create({ trigger: '#sogno', start: 'top top', end: 'bottom bottom', pin: '.sogno__pin', pinSpacing: false });

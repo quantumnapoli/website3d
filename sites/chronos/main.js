@@ -375,7 +375,9 @@ const mmeterT = $('.js-mmeter-t');
 if (!RM) {
   const phases = $$('.mphase');
   const mvTL = gsap.timeline({ defaults: { ease: 'none' } });
-  mvTL.fromTo('.movement__head', { rotation: -90, autoAlpha: 0 }, { rotation: 0, autoAlpha: 1, duration: 0.12, ease: 'power2.out' }, 0)
+  // il titolo entra come una lancetta che scende sulle 9 (rotazione oraria attorno al piede): non sale mai
+  // sopra la sua posizione finale, quindi non incrocia il marchio in testata
+  mvTL.fromTo('.movement__head', { rotation: 60, autoAlpha: 0 }, { rotation: 0, autoAlpha: 1, duration: 0.12, ease: 'power2.out' }, 0)
     .fromTo(phases[0], { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.06 }, 0.04);
   phases.forEach((ph, i) => {
     const words = splitText($('h3', ph), 'words');
@@ -385,6 +387,8 @@ if (!RM) {
     } else mvTL.fromTo(words, { yPercent: 110 }, { yPercent: 0, duration: 0.06, ease: 'power3.out', stagger: 0.008 }, 0.04);
     if (i < phases.length - 1) mvTL.to(ph, { autoAlpha: 0, y: -40, duration: 0.045 }, (i + 1) * 0.25 - 0.05);
   });
+  // titolo e contatore stanno in alto: si spengono prima che il pin si sblocchi, così non passano sotto la testata
+  mvTL.to('.movement__head, .mmeter', { autoAlpha: 0, y: -24, duration: 0.035, ease: 'power1.in' }, 0.962);
   mvTL.set({}, {}, 1);
   let lastN = '';
   mvST = ScrollTrigger.create({
@@ -401,10 +405,10 @@ if (!RM) {
       if (n !== lastN) { mmeterT.textContent = n; lastN = n; }
     },
   });
-  // a fine pin i testi del movimento si spengono mentre la sezione sale: niente sovrapposizioni con la testata
-  gsap.to('.mphases, .movement__head, .crown-ctl, .mmeter', {
+  // a fine pin i testi in basso si spengono mentre la sezione sale, molto prima di arrivare alla testata
+  gsap.to('.mphases, .crown-ctl', {
     autoAlpha: 0, y: -30, ease: 'none',
-    scrollTrigger: { start: () => mvST.end, end: () => mvST.end + window.innerHeight * 0.35, scrub: true },
+    scrollTrigger: { start: () => mvST.end, end: () => mvST.end + window.innerHeight * 0.3, scrub: true },
   });
 }
 
@@ -427,10 +431,10 @@ function measureWheel() {
   wheel.style.setProperty('--step', `${stepDeg}deg`);
 }
 // pause sulle lenti: tre tratti di rotazione con soste su ogni complicazione
-function placeLens(el, [ix, iy]) {
+function placeLens(el, [ix, iy], r = 0.75) {
   if (!el) return;
   const w = window.innerWidth; const h = window.innerHeight;
-  const d = (2 * 0.75 * Math.hypot(w, h)) / Math.SQRT2;
+  const d = (2 * r * Math.hypot(w, h)) / Math.SQRT2;
   Object.assign(el.style, { width: `${d}px`, height: `${d}px`, left: `${(ix / 100) * w - d / 2}px`, top: `${(iy / 100) * h - d / 2}px` });
 }
 function steppy(t) {
@@ -440,7 +444,8 @@ function steppy(t) {
   return (i + smooth(0.22, 0.78, x - i)) / n;
 }
 function setWheel(p) {
-  const local = clamp01((p - 0.16) / 0.8);
+  // la rotazione finisce a p ≈ 0.85: resta una sosta sulla IV prima dell'uscita dei testi (0.935)
+  const local = clamp01((p - 0.16) / 0.74);
   const rot = lerp(stepDeg * 0.5, -stepDeg * 3, steppy(local));
   gsap.set(wheel, { rotation: rot });
   loupes.forEach((l, i) => {
@@ -463,21 +468,29 @@ if (!RM) {
   // l'iride si apre dal centro dell'orologio 3D (a destra su desktop, in alto su mobile)
   const lens = $('.compl__lens');
   const irisAt = () => (window.innerWidth / window.innerHeight < 1 ? [50, 35] : [64, 50]);
-  ScrollTrigger.addEventListener('refreshInit', () => { placeLens(lens, irisAt()); placeLens($('.hero__lens'), [50, 50]); });
-  placeLens(lens, irisAt());
+  // raggio finale dell'iride: deve coprire anche l'angolo più lontano dal centro (in alto a sinistra),
+  // altrimenti il bordo del cerchio taglia l'inizio del titolo
+  const IRIS_R = 1;
+  ScrollTrigger.addEventListener('refreshInit', () => { placeLens(lens, irisAt(), IRIS_R); placeLens($('.hero__lens'), [50, 50]); });
+  placeLens(lens, irisAt(), IRIS_R);
   placeLens($('.hero__lens'), [50, 50]);
   const titleTL = drops.get($('[data-drop-pin]'));
   const cTL = gsap.timeline({ defaults: { ease: 'none' } });
-  cTL.fromTo('.compl__inner', { clipPath: () => `circle(0% at ${irisAt()[0]}% ${irisAt()[1]}%)` }, { clipPath: () => `circle(75% at ${irisAt()[0]}% ${irisAt()[1]}%)`, duration: 0.14, ease: 'power2.inOut' }, 0)
+  cTL.fromTo('.compl__inner', { clipPath: () => `circle(0% at ${irisAt()[0]}% ${irisAt()[1]}%)` }, { clipPath: () => `circle(${IRIS_R * 100}% at ${irisAt()[0]}% ${irisAt()[1]}%)`, duration: 0.14, ease: 'power2.inOut' }, 0)
     .fromTo(lens, { scale: 0, autoAlpha: 1 }, { scale: 1, duration: 0.14, ease: 'power2.inOut' }, 0)
     .to(lens, { autoAlpha: 0, duration: 0.03 }, 0.115)
     .fromTo(titleTL, { progress: 0 }, { progress: 1, duration: 0.16 }, 0.08)
     .fromTo('.compl__ticks', { rotation: 0 }, { rotation: -6, duration: 1 }, 0)
+    // didascalie: entrano quando l'iride è aperta (prima erano invisibili, dietro la maschera)
+    .fromTo('.compl__info', { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.06, ease: 'power3.out' }, 0.1)
+    // uscita: tutti i testi si spengono prima che il pin si sblocchi; quando la sezione sale verso la testata
+    // restano solo le lenti, nessun titolo passa sotto il marchio
+    .to('.compl__head, .compl__count, .compl__info, .compl__note', { autoAlpha: 0, y: -24, duration: 0.04, ease: 'power1.in', stagger: 0.008 }, 0.935)
     .set({}, {}, 1);
   complST = ScrollTrigger.create({
     trigger: '#complicazioni',
     start: 'top top',
-    end: '+=200%',
+    end: '+=220%',
     pin: true,
     scrub: true,
     animation: cTL,
@@ -485,6 +498,28 @@ if (!RM) {
     onUpdate: (self) => setWheel(self.progress),
   });
   setWheel(0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Guardia della testata: nessun testo passa sotto il marchio          */
+/* ------------------------------------------------------------------ */
+// base della testata (marchio, orologio, pulsanti): i testi che scorrono si spengono prima di raggiungerla
+function headBottom() {
+  return Math.max(0, ...$$('.top .brand, .top__time, .top__right > *').map((el) => el.getBoundingClientRect().bottom));
+}
+function headGuard(els) {
+  // il tratto di dissolvenza parte 96 px sotto la testata; per i testi che al caricamento sono già più in alto
+  // (la hero con riduzione del movimento) parte dalla loro posizione iniziale, così all'apertura sono accesi
+  const hb = headBottom();
+  els.forEach((el) => {
+    const top0 = el.getBoundingClientRect().top + window.scrollY;
+    if (top0 < hb + 28) return;
+    const lead = Math.min(96, top0 - hb - 2);
+    gsap.fromTo(el, { autoAlpha: 1 }, {
+      autoAlpha: 0, ease: 'power1.in', immediateRender: false,
+      scrollTrigger: { trigger: el, start: () => `top ${headBottom() + lead}px`, end: () => `top ${headBottom() + 12}px`, scrub: true, invalidateOnRefresh: true },
+    });
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -528,8 +563,11 @@ if (!RM) {
   });
   // uscita: il quadrante ruota di 90° mentre il movimento entra ruotando
   gsap.timeline({ scrollTrigger: { trigger: '#secondo', start: 'bottom bottom', end: 'bottom top', scrub: true } })
-    .to('.second__dial', { rotation: 90, scale: 1.3, autoAlpha: 0, ease: 'power1.in' }, 0)
-    .to('.second__copy', { yPercent: -40, autoAlpha: 0, ease: 'power1.in' }, 0)
+    .to('.second__dial', { rotation: 90, scale: 1.3, autoAlpha: 0, ease: 'power1.in' }, 0);
+  // testo e numero fantasma si spengono nel tratto che li separa dalla testata: quando arrivano lassù sono già spenti
+  const secondGap = () => Math.max(80, $('.second__copy').offsetTop - headBottom() - 24);
+  gsap.timeline({ scrollTrigger: { trigger: '#secondo', start: 'bottom bottom', end: () => `bottom ${window.innerHeight - secondGap()}px`, scrub: true, invalidateOnRefresh: true } })
+    .to('.second__copy', { y: -16, autoAlpha: 0, ease: 'power1.in' }, 0)
     .to('.second__ghost', { rotation: 90, autoAlpha: 0, ease: 'power1.in' }, 0);
   ScrollTrigger.create({
     trigger: '#secondo', start: 'top bottom', end: 'bottom top',
@@ -1376,8 +1414,12 @@ if (!RM) {
   gsap.from('.anat__stage .anat__base, .anat__stage .anat__lit', { scale: 1.18, duration: 2.4, ease: 'expo.out', scrollTrigger: { trigger: '.anat__stage', start: 'top 80%' } });
   const lead = splitText($('.anat__lead'), 'words');
   gsap.from(lead, { yPercent: 110, duration: 0.9, ease: 'power3.out', stagger: 0.035, scrollTrigger: { trigger: '.anat__lead', start: 'top 88%' } });
-  gsap.from('.compl__info', { y: 30, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '#complicazioni', start: 'top 40%' } });
 }
+// sezioni a scorrimento libero: ogni riga di testo si spegne prima di arrivare sotto la testata
+// con riduzione del movimento tutta la pagina scorre libera: la guardia vale per ogni blocco di testo (solo opacità)
+headGuard(RM
+  ? $$('main :is(h1, h2, h3, p, .roman, .btn)').filter((el) => !el.closest('.anat__card')).concat($$('.spec > div, .anat__card'))
+  : $$('.anat__sheet .eyebrow, #anat-title, .anat__lead, .spec > div, .anat__sheet .note, .anat__card, .finale__copy .eyebrow, #finale-title'));
 
 /* pulsante musica: nella testata su desktop, piccolo quadrante fisso su mobile */
 const soundBtn = soundButton(music, { mount: isMobile ? null : $('.top__right'), label: 'Musica' });

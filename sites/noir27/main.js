@@ -258,13 +258,14 @@ function buioTimeline() {
   const paras = $$('.para');
   paras.slice(1).forEach((p) => gsap.set($$('.word > span', p), { yPercent: 105 }));
   const tl = gsap.timeline({ scrollTrigger: { trigger: S.buio, start: 'top top', end: 'bottom bottom', scrub: true } });
-  // la frase successiva entra mentre la precedente esce: lo schermo non resta mai vuoto
+  // le frasi occupano lo stesso spazio: la successiva entra solo quando l'ultima parola della precedente
+  // è uscita dalla maschera, altrimenti le parole delle due frasi si sovrappongono a metà scroll
   tl.to({}, { duration: 0.15 });
   paras.forEach((p, i) => {
     if (!paras[i + 1]) return;
     const out = $$('.word > span', p), inn = $$('.word > span', paras[i + 1]);
-    tl.to(out, { yPercent: -105, stagger: { amount: 0.3 }, duration: 0.35, ease: 'power3.in' });
-    tl.fromTo(inn, { yPercent: 105 }, { yPercent: 0, stagger: { amount: 0.3 }, duration: 0.4, ease: 'power3.out' }, '<0.3');
+    tl.to(out, { yPercent: -105, stagger: { amount: 0.2 }, duration: 0.3, ease: 'power3.in' });
+    tl.fromTo(inn, { yPercent: 105 }, { yPercent: 0, stagger: { amount: 0.3 }, duration: 0.4, ease: 'power3.out' }, '>');
     tl.to({}, { duration: 0.25 });
   });
 }
