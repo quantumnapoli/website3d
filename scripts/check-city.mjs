@@ -48,7 +48,7 @@ for (const vp of VPS) {
   await page.screenshot({ path: join(out, `${vp.name}-00-arrivo.png`) });
   // con il rendering software il caricamento può durare più del previsto: si aspetta che il velo sparisca
   await page.waitForSelector('#pre', { state: 'detached', timeout: 180000 }).catch(() => {});
-  await page.click('.nav__cta');
+  await page.click('.nav__cta', { timeout: 120000 });
   await page.waitForTimeout(4500);
   // vista d'insieme molto larga, di sera
   const zoomOut = async (r, phi = 0.95, theta = 0.6) => page.evaluate(([r, phi, theta]) => { /* via controlli */ const c = window.__ctl; if (c) { c.state.goal.radius = c.state.radius = r; c.state.goal.phi = c.state.phi = phi; c.state.goal.theta = c.state.theta = theta; } }, [r, phi, theta]);
