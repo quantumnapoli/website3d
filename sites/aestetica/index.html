@@ -11,14 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- se si torna da una scheda con la transizione, lo schermo parte già coperto -->
-  <script>try { if (sessionStorage.getItem('aestetica:pt-back')) { document.documentElement.classList.add('pt-arriving'); setTimeout(() => document.documentElement.classList.remove('pt-arriving'), 4000); } } catch (e) {}</script>
+  <!-- aprendo direttamente index.html?e=<slug> lo schermo parte già coperto dal viola (niente lampo) -->
+  <script>try { if (/[?&]e=/.test(location.search)) document.documentElement.classList.add('sheet-boot'); } catch (e) {}</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script src="data.js" defer></script>
-  <script src="transizione.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="dettagli.js" defer></script>
+  <script src="scheda.js" defer></script>
 </head>
 <body data-no-webgl>
   <header class="nav">
@@ -34,20 +35,32 @@
   </header>
 
   <main id="top">
-    <!-- 1. HERO: il muro dei loghi degli espositori fa da sfondo (effetto 024 opposing marquee) -->
+    <!-- 1. HERO: gradiente viola animato, il muro dei loghi degli espositori (effetto 024) e il logo con riflesso -->
     <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__bg" aria-hidden="true">
+        <i class="glow glow--a"></i><i class="glow glow--b"></i><i class="glow glow--c"></i><i class="glow glow--d"></i>
+        <svg class="hero__rings" viewBox="0 0 1000 1000"><ellipse cx="500" cy="500" rx="480" ry="300"/><ellipse class="r2" cx="500" cy="500" rx="360" ry="210"/><ellipse cx="500" cy="500" rx="240" ry="130"/></svg>
+      </div>
       <div class="wall" aria-hidden="true"></div>
       <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__copy">
+        <p class="hero__chip"><span class="hero__live" aria-hidden="true"></span>30ª edizione · 6–8 novembre 2027 · Mostra d'Oltremare, Napoli</p>
         <h1 class="hero__title" id="hero-title">
           <span class="sr-only">Aestetica Beauty &amp; Wellness Exhibition</span>
-          <img class="hero__logo" src="media/brand/aestetica-29.webp" alt="" width="1400" height="412">
+          <span class="hero__logo" aria-hidden="true"></span>
         </h1>
-        <p class="hero__meta">
-          <span>Mostra d'Oltremare, Napoli</span><span class="dot" aria-hidden="true"></span><span>30ª edizione: 6–8 novembre 2027</span>
-        </p>
+        <p class="hero__tag">Il Salone Mediterraneo dei professionisti della bellezza, del benessere e dell'acconciatura</p>
+        <div class="hero__ctas">
+          <a class="btn btn--grad" href="#espositori">Scopri gli espositori <span aria-hidden="true">→</span></a>
+          <a class="btn btn--glass" href="https://tickets.aestetica.it/webshop/webticket/shop?kassierer=web" target="_blank" rel="noopener">Acquista ticket <span aria-hidden="true">↗</span></a>
+        </div>
+        <ul class="hero__stats" aria-label="La fiera in breve">
+          <li><strong data-count-total>0</strong><span>aziende nel catalogo 2026</span></li>
+          <li><strong>3</strong><span>padiglioni</span></li>
+          <li><strong>3</strong><span>giorni di fiera</span></li>
+        </ul>
       </div>
-      <p class="hero__hint" aria-hidden="true"><span data-count-total></span> aziende espositrici 2026 dietro il nome ↓</p>
+      <p class="hero__hint" aria-hidden="true">Scorri: le aziende dietro il nome ↓</p>
     </section>
 
     <!-- 2. MANIFESTO: paragrafo che si accende con lo scroll (effetto 006) -->
@@ -259,5 +272,11 @@
       <a href="https://aestetica.it/" target="_blank" rel="noopener">aestetica.it</a>
     </div>
   </footer>
+
+  <!-- scheda espositore: livello a schermo intero, riempito da scheda.js (nessun cambio pagina) -->
+  <div class="sx-wash" aria-hidden="true"></div>
+  <div class="sx" role="dialog" aria-modal="true" aria-label="Scheda espositore" hidden>
+    <div class="sx__scroll" tabindex="-1"><div class="sx__page"></div></div>
+  </div>
 </body>
 </html>

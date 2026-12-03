@@ -1,0 +1,2606 @@
+[
+ {
+  "name": "TECHNOBEAUTYLINE",
+  "slug": "technobeautyline",
+  "link": "https://aestetica.it/attivita/technobeautyline/",
+  "pad": "1",
+  "stand": "165",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/business-group-768x668.jpg",
+   "https://aestetica.it/wp-content/uploads/2026/10/technobeautyline-768x552.png"
+  ],
+  "logo": "media/espositori/technobeautyline.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/technobeautyline-768x552.png",
+  "size": [
+   250,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "PRIME HAIR EXTENSION",
+  "slug": "prime-hair-extension",
+  "link": "https://aestetica.it/attivita/prime-hair-extension/",
+  "pad": "2",
+  "stand": "243",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-114541-768x766.png"
+  ],
+  "logo": "media/espositori/prime-hair-extension.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-114541-768x766.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "BLACK SILK COSMETICS",
+  "slug": "black-silk-cosmetics",
+  "link": "https://aestetica.it/attivita/black-silk-cosmetics/",
+  "pad": "3",
+  "stand": "395",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-113412.png"
+  ],
+  "logo": "media/espositori/black-silk-cosmetics.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-113412.png",
+  "size": [
+   292,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "EPILSENSORY",
+  "slug": "epilsensory",
+  "link": "https://aestetica.it/attivita/epilsensory/",
+  "pad": "1",
+  "stand": "170",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-112925-768x706.png"
+  ],
+  "logo": "media/espositori/epilsensory.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-112925-768x706.png",
+  "size": [
+   360,
+   93
+  ],
+  "boxed": false
+ },
+ {
+  "name": "DENISE ACADEMY",
+  "slug": "denise-academy",
+  "link": "https://aestetica.it/attivita/denise-academy/",
+  "pad": "3",
+  "stand": "305",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-112445-768x546.png"
+  ],
+  "logo": "media/espositori/denise-academy.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-16-112445-768x546.png",
+  "size": [
+   253,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "CioccheVuoi",
+  "slug": "ciocchevuoi",
+  "link": "https://aestetica.it/attivita/ciocchevuoi/",
+  "pad": "2",
+  "stand": "231",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-173432.png"
+  ],
+  "logo": "media/espositori/ciocchevuoi.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-173432.png",
+  "size": [
+   246,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "PROFESSIONAL LINE PROFUMERIE",
+  "slug": "professional-line-profumerie",
+  "link": "https://aestetica.it/attivita/professional-line-profumerie/",
+  "pad": "2",
+  "stand": "220",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/PROFESSIONAL-LINE-768x468.jpg"
+  ],
+  "logo": "media/espositori/professional-line-profumerie.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/PROFESSIONAL-LINE-768x468.jpg",
+  "size": [
+   295,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "PREIMED SRL",
+  "slug": "preimed-srl",
+  "link": "https://aestetica.it/attivita/preimed-srl/",
+  "pad": "3",
+  "stand": "376/A",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-172323-768x309.png"
+  ],
+  "logo": "media/espositori/preimed-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-172323-768x309.png",
+  "size": [
+   360,
+   126
+  ],
+  "boxed": false
+ },
+ {
+  "name": "LCA DERMA",
+  "slug": "lca-derma",
+  "link": "https://aestetica.it/attivita/lca-derma/",
+  "pad": "3",
+  "stand": "377",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-171550.png",
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-171536.png",
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-171641.png"
+  ],
+  "logo": "media/espositori/lca-derma.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-09-171550.png",
+  "size": [
+   360,
+   88
+  ],
+  "boxed": false
+ },
+ {
+  "name": "MEGA HAIR",
+  "slug": "mega-hair",
+  "link": "https://aestetica.it/attivita/mega-hair/",
+  "pad": "2",
+  "stand": "228",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-171811-768x524.png"
+  ],
+  "logo": "media/espositori/mega-hair.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-171811-768x524.png",
+  "size": [
+   360,
+   156
+  ],
+  "boxed": false
+ },
+ {
+  "name": "MARTINA FRUTTO",
+  "slug": "martina-frutto",
+  "link": "https://aestetica.it/attivita/martina-frutto/",
+  "pad": "2",
+  "stand": "271",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-175055-768x511.png"
+  ],
+  "logo": "media/espositori/martina-frutto.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-175055-768x511.png",
+  "size": [
+   271,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "COMPAGNIA DEL COLORE",
+  "slug": "compagnia-del-colore",
+  "link": "https://aestetica.it/attivita/compagnia-del-colore/",
+  "pad": "2",
+  "stand": "245",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-171238-768x268.png"
+  ],
+  "logo": "media/espositori/compagnia-del-colore.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-171238-768x268.png",
+  "size": [
+   360,
+   84
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Kryolan Campania",
+  "slug": "kryolan-campania",
+  "link": "https://aestetica.it/attivita/kryolan-campania/",
+  "pad": "3",
+  "stand": "337",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-173533-768x211.png"
+  ],
+  "logo": "media/espositori/kryolan-campania.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-02-173533-768x211.png",
+  "size": [
+   360,
+   47
+  ],
+  "boxed": false
+ },
+ {
+  "name": "GIANLUCA MECH",
+  "slug": "gianluca-mech-2",
+  "link": "https://aestetica.it/attivita/gianluca-mech-2/",
+  "pad": "3",
+  "stand": "397",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-142749-768x734.png"
+  ],
+  "logo": "media/espositori/gianluca-mech-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-142749-768x734.png",
+  "size": [
+   360,
+   105
+  ],
+  "boxed": false
+ },
+ {
+  "name": "TEKSTETICA",
+  "slug": "tekstetica",
+  "link": "https://aestetica.it/attivita/tekstetica/",
+  "pad": "1",
+  "stand": "105-398",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-141446.png"
+  ],
+  "logo": "media/espositori/tekstetica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-141446.png",
+  "size": [
+   316,
+   172
+  ],
+  "boxed": false
+ },
+ {
+  "name": "THUYA ITALIA",
+  "slug": "thuya-italia",
+  "link": "https://aestetica.it/attivita/thuya-italia/",
+  "pad": "1",
+  "stand": "172",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Thuya_Italia_logo_vettoriale_page-0001-768x582.jpg"
+  ],
+  "logo": "media/espositori/thuya-italia.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/Thuya_Italia_logo_vettoriale_page-0001-768x582.jpg",
+  "size": [
+   238,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "FIM FORMAZIONE ITALIANA MASSAGGI",
+  "slug": "fim-formazione-italiana-massaggi",
+  "link": "https://aestetica.it/attivita/fim-formazione-italiana-massaggi/",
+  "pad": "3",
+  "stand": "392",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-124354-768x770.png"
+  ],
+  "logo": "media/espositori/fim-formazione-italiana-massaggi.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-124354-768x770.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "SumUp",
+  "slug": "sumup",
+  "link": "https://aestetica.it/attivita/sumup/",
+  "pad": "2",
+  "stand": "226",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-23-143100.png",
+   "https://aestetica.it/wp-content/uploads/2026/09/SumUp_LockupReg_Mono-Black_lg-1-768x323.png"
+  ],
+  "logo": "media/espositori/sumup.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/SumUp_LockupReg_Mono-Black_lg-1-768x323.png",
+  "size": [
+   360,
+   91
+  ],
+  "boxed": false
+ },
+ {
+  "name": "SELENIA ITALIA",
+  "slug": "selenia-italia",
+  "link": "https://aestetica.it/attivita/selenia-italia/",
+  "pad": "3",
+  "stand": "381",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-11-175911.png"
+  ],
+  "logo": "media/espositori/selenia-italia.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-11-175911.png",
+  "size": [
+   360,
+   103
+  ],
+  "boxed": false
+ },
+ {
+  "name": "DERMOCURA",
+  "slug": "dermocura",
+  "link": "https://aestetica.it/attivita/dermocura/",
+  "pad": "2",
+  "stand": "219",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-144508-768x380.png",
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-144322-768x763.png",
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-144126-768x766.png",
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-144031-768x766.png",
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-143928-768x772.png",
+   "https://aestetica.it/wp-content/uploads/2026/09/Screenshot-2026-09-24-143805-768x654.png",
+   "https://aestetica.it/wp-content/uploads/2026/09/dermocra-768x768.png"
+  ],
+  "logo": "media/espositori/dermocura.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/dermocra-768x768.png",
+  "size": [
+   360,
+   93
+  ],
+  "boxed": false
+ },
+ {
+  "name": "BUSTE SHOP",
+  "slug": "buste-shop",
+  "link": "https://aestetica.it/attivita/buste-shop/",
+  "pad": "3",
+  "stand": "375",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/busteshop-768x768.png"
+  ],
+  "logo": "media/espositori/buste-shop.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/09/busteshop-768x768.png",
+  "size": [
+   360,
+   99
+  ],
+  "boxed": false
+ },
+ {
+  "name": "LICOPHARMA COSMETICI",
+  "slug": "licopharma-cosmetici",
+  "link": "https://aestetica.it/attivita/licopharma-cosmetici/",
+  "pad": "385",
+  "stand": "3",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-31-083246-768x474.png"
+  ],
+  "logo": "media/espositori/licopharma-cosmetici.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-31-083246-768x474.png",
+  "size": [
+   303,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "GOFLASH",
+  "slug": "goflash-2",
+  "link": "https://aestetica.it/attivita/goflash-2/",
+  "pad": "3",
+  "stand": "391",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-31-081833-768x458.png"
+  ],
+  "logo": "media/espositori/goflash-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-31-081833-768x458.png",
+  "size": [
+   360,
+   145
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Y&G Beauty – Distributore Ufficiale di ECLADO per l’Italia",
+  "slug": "yg-beauty-distributore-ufficiale-di-eclado-per-litalia",
+  "link": "https://aestetica.it/attivita/yg-beauty-distributore-ufficiale-di-eclado-per-litalia/",
+  "pad": "3",
+  "stand": "394",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-123931.png",
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-123950.png"
+  ],
+  "logo": "media/espositori/yg-beauty-distributore-ufficiale-di-eclado-per-litalia.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-123931.png",
+  "size": [
+   360,
+   140
+  ],
+  "boxed": false
+ },
+ {
+  "name": "ESMILE",
+  "slug": "esmile",
+  "link": "https://aestetica.it/attivita/esmile/",
+  "pad": "3",
+  "stand": "389",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-122533.png"
+  ],
+  "logo": "media/espositori/esmile.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-122533.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "18.21 MAN MADE",
+  "slug": "18-21-man-made",
+  "link": "https://aestetica.it/attivita/18-21-man-made/",
+  "pad": "2",
+  "stand": "234",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-120129.png"
+  ],
+  "logo": "media/espositori/18-21-man-made.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-120129.png",
+  "size": [
+   179,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "BEAUTY ELISIR",
+  "slug": "beauty-elisir",
+  "link": "https://aestetica.it/attivita/beauty-elisir/",
+  "pad": "3",
+  "stand": "399",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-115353-768x382.png",
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-115151-768x383.png",
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-115128-768x382.png",
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-115343-768x381.png"
+  ],
+  "logo": "media/espositori/beauty-elisir.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-17-115353-768x382.png",
+  "size": [
+   360,
+   105
+  ],
+  "boxed": false
+ },
+ {
+  "name": "EFFE NAILS",
+  "slug": "effe-nails",
+  "link": "https://aestetica.it/attivita/effe-nails/",
+  "pad": "2",
+  "stand": "209B",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-10-111023-768x427.png",
+   "https://aestetica.it/wp-content/uploads/2025/10/staleks.jpg"
+  ],
+  "logo": "media/espositori/effe-nails.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-10-111023-768x427.png",
+  "size": [
+   360,
+   106
+  ],
+  "boxed": false
+ },
+ {
+  "name": "AME PROFESSIONAL",
+  "slug": "ame-professional",
+  "link": "https://aestetica.it/attivita/ame-professional/",
+  "pad": "1",
+  "stand": "148",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-10-105927-768x503.png"
+  ],
+  "logo": "media/espositori/ame-professional.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/07/Screenshot-2026-07-10-105927-768x503.png",
+  "size": [
+   360,
+   173
+  ],
+  "boxed": false
+ },
+ {
+  "name": "ELITEDERMA",
+  "slug": "elitederma",
+  "link": "https://aestetica.it/attivita/elitederma/",
+  "pad": "1",
+  "stand": "169",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-09-24-144816.png"
+  ],
+  "logo": "media/espositori/elitederma.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-09-24-144816.png",
+  "size": [
+   360,
+   73
+  ],
+  "boxed": false
+ },
+ {
+  "name": "LARA TORRE PMU ARCHITECT",
+  "slug": "lara-torre-pmu-architect",
+  "link": "https://aestetica.it/attivita/lara-torre-pmu-architect/",
+  "pad": "3",
+  "stand": "383",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-125252.png"
+  ],
+  "logo": "media/espositori/lara-torre-pmu-architect.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-125252.png",
+  "size": [
+   337,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "KALENTIN",
+  "slug": "kalentin-2",
+  "link": "https://aestetica.it/attivita/kalentin-2/",
+  "pad": "2",
+  "stand": "262",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-124632.png"
+  ],
+  "logo": "media/espositori/kalentin-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-124632.png",
+  "size": [
+   352,
+   60
+  ],
+  "boxed": false
+ },
+ {
+  "name": "IB ESPOSITORI",
+  "slug": "ib-espositori",
+  "link": "https://aestetica.it/attivita/ib-espositori/",
+  "pad": "3",
+  "stand": "335",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-124145.png"
+  ],
+  "logo": "media/espositori/ib-espositori.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-124145.png",
+  "size": [
+   332,
+   72
+  ],
+  "boxed": false
+ },
+ {
+  "name": "FENIX GROUP",
+  "slug": "fenix-group",
+  "link": "https://aestetica.it/attivita/fenix-group/",
+  "pad": "1",
+  "stand": "116",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-124019.png",
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-123621.png"
+  ],
+  "logo": "media/espositori/fenix-group.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-124019.png",
+  "size": [
+   319,
+   105
+  ],
+  "boxed": false
+ },
+ {
+  "name": "COSMO PROGETTO ESTETICA",
+  "slug": "cosmo-progetto-estetica",
+  "link": "https://aestetica.it/attivita/cosmo-progetto-estetica/",
+  "pad": "3",
+  "stand": "388",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-122804.png",
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-122649.png",
+   "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-122208-768x542.png"
+  ],
+  "logo": "media/espositori/cosmo-progetto-estetica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/06/Screenshot-2026-06-12-122804.png",
+  "size": [
+   153,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "ARTIGIANI NEI CAPELLI",
+  "slug": "artigiani-nei-capelli-2",
+  "link": "https://aestetica.it/attivita/artigiani-nei-capelli-2/",
+  "pad": "2",
+  "stand": "248",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-154149.png"
+  ],
+  "logo": "media/espositori/artigiani-nei-capelli-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-154149.png",
+  "size": [
+   317,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "LEVELUP DISTRIBUZIONE ESTETICA",
+  "slug": "level-up-distribuzione-estetica",
+  "link": "https://aestetica.it/attivita/level-up-distribuzione-estetica/",
+  "pad": "3",
+  "stand": "384",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-161517.png",
+   "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-161222.png"
+  ],
+  "logo": "media/espositori/level-up-distribuzione-estetica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-161517.png",
+  "size": [
+   360,
+   138
+  ],
+  "boxed": false
+ },
+ {
+  "name": "FRANCESCA RAGONE",
+  "slug": "francesca-ragone",
+  "link": "https://aestetica.it/attivita/francesca-ragone/",
+  "pad": "3",
+  "stand": "387",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-155304-768x718.png"
+  ],
+  "logo": "media/espositori/francesca-ragone.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-155304-768x718.png",
+  "size": [
+   336,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "BURAN",
+  "slug": "buran",
+  "link": "https://aestetica.it/attivita/buran/",
+  "pad": "1",
+  "stand": "107",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-154922.png"
+  ],
+  "logo": "media/espositori/buran.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/Screenshot-2026-05-28-154922.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "LADY NAIL",
+  "slug": "lady-nail-2",
+  "link": "https://aestetica.it/attivita/lady-nail-2/",
+  "pad": "3",
+  "stand": "328",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/LADY-768x768.png"
+  ],
+  "logo": "media/espositori/lady-nail-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/LADY-768x768.png",
+  "size": [
+   360,
+   77
+  ],
+  "boxed": false
+ },
+ {
+  "name": "LA MALEFICA – COSMESI ORIGINALE ITALIANA",
+  "slug": "la-malefica",
+  "link": "https://aestetica.it/attivita/la-malefica/",
+  "pad": "1",
+  "stand": "170",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/lamal-768x768.png"
+  ],
+  "logo": "media/espositori/la-malefica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/lamal-768x768.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "JOIE DE VIVRE Healthy Skin Cosmetics",
+  "slug": "joie-de-vivre-healthy-skin-cosmetics",
+  "link": "https://aestetica.it/attivita/joie-de-vivre-healthy-skin-cosmetics/",
+  "pad": "2",
+  "stand": "273",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/JOIE-768x768.png"
+  ],
+  "logo": "media/espositori/joie-de-vivre-healthy-skin-cosmetics.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/JOIE-768x768.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "HD NAILS",
+  "slug": "hd-nails",
+  "link": "https://aestetica.it/attivita/hd-nails/",
+  "pad": "3",
+  "stand": "362",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/05/hd-768x768.png"
+  ],
+  "logo": "media/espositori/hd-nails.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/05/hd-768x768.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "RHEA COSMETICS – RESEARCH",
+  "slug": "rhea-cosmetics-research",
+  "link": "https://aestetica.it/attivita/rhea-cosmetics-research/",
+  "pad": "1",
+  "stand": "130",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/04/Screenshot-2026-10-02-180442-768x509.png",
+   "https://aestetica.it/wp-content/uploads/2026/04/Screenshot-2026-10-02-180319-768x657.png"
+  ],
+  "logo": "media/espositori/rhea-cosmetics-research.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/04/Screenshot-2026-10-02-180442-768x509.png",
+  "size": [
+   360,
+   165
+  ],
+  "boxed": false
+ },
+ {
+  "name": "RADY NAILS",
+  "slug": "rady-nails",
+  "link": "https://aestetica.it/attivita/rady-nails/",
+  "pad": "2",
+  "stand": "209A",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/04/Rady-Nails.jpg"
+  ],
+  "logo": "media/espositori/rady-nails.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/04/Rady-Nails.jpg",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "NAILA BEAUTY",
+  "slug": "naila-beauty",
+  "link": "https://aestetica.it/attivita/naila-beauty/",
+  "pad": "3",
+  "stand": "304",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/04/NAILS-768x768.png"
+  ],
+  "logo": "media/espositori/naila-beauty.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/04/NAILS-768x768.png",
+  "size": [
+   360,
+   121
+  ],
+  "boxed": false
+ },
+ {
+  "name": "BIOTEC ITALIA",
+  "slug": "biotec-italia",
+  "link": "https://aestetica.it/attivita/biotec-italia/",
+  "pad": "1",
+  "stand": "176",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/04/Logo_Biotec_Italia.jpg"
+  ],
+  "logo": "media/espositori/biotec-italia.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/04/Logo_Biotec_Italia.jpg",
+  "size": [
+   131,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "TREATWELL ITALIA",
+  "slug": "treatwell-italia",
+  "link": "https://aestetica.it/attivita/treatwell-italia/",
+  "pad": "3",
+  "stand": "322",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/03/Treatwell_Logo_Wordmark_Dark.jpg"
+  ],
+  "logo": "media/espositori/treatwell-italia.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/03/Treatwell_Logo_Wordmark_Dark.jpg",
+  "size": [
+   360,
+   66
+  ],
+  "boxed": false
+ },
+ {
+  "name": "MIDA NAIL CARE",
+  "slug": "mida-nail-care",
+  "link": "https://aestetica.it/attivita/mida-nail-care/",
+  "pad": "3",
+  "stand": "372",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/03/Screenshot-2026-03-20-165003-768x386.png"
+  ],
+  "logo": "media/espositori/mida-nail-care.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/03/Screenshot-2026-03-20-165003-768x386.png",
+  "size": [
+   360,
+   139
+  ],
+  "boxed": false
+ },
+ {
+  "name": "DIVINA LASH ACADEMY DI CHIARA MACCA",
+  "slug": "divina-lash-academy-di-chiara-macca",
+  "link": "https://aestetica.it/attivita/divina-lash-academy-di-chiara-macca/",
+  "pad": "2",
+  "stand": "215",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/03/DIVINA.png"
+  ],
+  "logo": "media/espositori/divina-lash-academy-di-chiara-macca.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/03/DIVINA.png",
+  "size": [
+   204,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "BIOTEK SRL",
+  "slug": "biotek-srl",
+  "link": "https://aestetica.it/attivita/biotek-srl/",
+  "pad": "3",
+  "stand": "382",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/03/biotek-768x487.png"
+  ],
+  "logo": "media/espositori/biotek-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/03/biotek-768x487.png",
+  "size": [
+   360,
+   108
+  ],
+  "boxed": false
+ },
+ {
+  "name": "ALFA MEDICAL",
+  "slug": "alfa-medical",
+  "link": "https://aestetica.it/attivita/alfa-medical/",
+  "pad": "3",
+  "stand": "371",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/03/Screenshot-2026-03-06-120935.png",
+   "https://aestetica.it/wp-content/uploads/2026/03/Dr.NL-LOGO-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2026/03/alfamedical-768x291.png"
+  ],
+  "logo": "media/espositori/alfa-medical.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/03/alfamedical-768x291.png",
+  "size": [
+   360,
+   45
+  ],
+  "boxed": false
+ },
+ {
+  "name": "NIMA GROUP",
+  "slug": "nima-group",
+  "link": "https://aestetica.it/attivita/nima-group/",
+  "pad": "2",
+  "stand": "205",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-13-140855.png",
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-20-145518-768x764.png"
+  ],
+  "logo": "media/espositori/nima-group.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/10/Screenshot-2026-10-13-140855.png",
+  "size": [
+   360,
+   172
+  ],
+  "boxed": true
+ },
+ {
+  "name": "NaturaeL Officina Cosmetica",
+  "slug": "naturael-officina-cosmetica",
+  "link": "https://aestetica.it/attivita/naturael-officina-cosmetica/",
+  "pad": "3",
+  "stand": "379",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/logo-payoff-naturael-scuro.jpg"
+  ],
+  "logo": "media/espositori/naturael-officina-cosmetica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/logo-payoff-naturael-scuro.jpg",
+  "size": [
+   360,
+   87
+  ],
+  "boxed": false
+ },
+ {
+  "name": "MAJIDA COSMETICS",
+  "slug": "majida-cosmetics",
+  "link": "https://aestetica.it/attivita/majida-cosmetics/",
+  "pad": "3",
+  "stand": "369",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/majida.png"
+  ],
+  "logo": "media/espositori/majida-cosmetics.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/majida.png",
+  "size": [
+   360,
+   97
+  ],
+  "boxed": false
+ },
+ {
+  "name": "DUAL NAILS",
+  "slug": "dual-nails",
+  "link": "https://aestetica.it/attivita/dual-nails/",
+  "pad": "2",
+  "stand": "216",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/DUAL_NAILS.png"
+  ],
+  "logo": "media/espositori/dual-nails.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/DUAL_NAILS.png",
+  "size": [
+   222,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "TUTTOPERLESTETICA",
+  "slug": "tuttoperlestetica-2",
+  "link": "https://aestetica.it/attivita/tuttoperlestetica-2/",
+  "pad": "3",
+  "stand": "246",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-09-24-145609.png"
+  ],
+  "logo": "media/espositori/tuttoperlestetica-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-09-24-145609.png",
+  "size": [
+   360,
+   102
+  ],
+  "boxed": false
+ },
+ {
+  "name": "REMYS",
+  "slug": "remys",
+  "link": "https://aestetica.it/attivita/remys/",
+  "pad": "2",
+  "stand": "212",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-03-132543-768x243.png"
+  ],
+  "logo": "media/espositori/remys.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-03-132543-768x243.png",
+  "size": [
+   360,
+   111
+  ],
+  "boxed": false
+ },
+ {
+  "name": "NAILAB",
+  "slug": "nailab",
+  "link": "https://aestetica.it/attivita/nailab/",
+  "pad": "3",
+  "stand": "374",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-03-131928-768x315.png"
+  ],
+  "logo": "media/espositori/nailab.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-03-131928-768x315.png",
+  "size": [
+   360,
+   148
+  ],
+  "boxed": true
+ },
+ {
+  "name": "COSMOGALENICA",
+  "slug": "cosmogalenica",
+  "link": "https://aestetica.it/attivita/cosmogalenica/",
+  "pad": "1",
+  "stand": "135",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-02-160716.png"
+  ],
+  "logo": "media/espositori/cosmogalenica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-02-160716.png",
+  "size": [
+   246,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Nativea",
+  "slug": "nativea",
+  "link": "https://aestetica.it/attivita/nativea/",
+  "pad": "1",
+  "stand": "155",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/11/nativea.jpg"
+  ],
+  "logo": "media/espositori/nativea.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/11/nativea.jpg",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "LaCouvette Srl",
+  "slug": "la-couvette-srl",
+  "link": "https://aestetica.it/attivita/lacouvette-srl/",
+  "pad": "1",
+  "stand": "144",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/mesofill.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/aim.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/lacouvette.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/aestelab.jpg"
+  ],
+  "logo": "media/espositori/la-couvette-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/lacouvette.jpg",
+  "size": [
+   160,
+   24
+  ],
+  "boxed": false
+ },
+ {
+  "name": "B – Vanity",
+  "slug": "b-vanity",
+  "link": "https://aestetica.it/attivita/b-vanity/",
+  "pad": "2",
+  "stand": "265",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/b-vanity.jpg"
+  ],
+  "logo": "media/espositori/b-vanity.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/b-vanity.jpg",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Mesorga Milano",
+  "slug": "mesorga-milano",
+  "link": "https://aestetica.it/attivita/mesorga-milano/",
+  "pad": "1",
+  "stand": "156",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/logo_mesorga_estetica_trasparente-01-1-768x772.png"
+  ],
+  "logo": "media/espositori/mesorga-milano.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/logo_mesorga_estetica_trasparente-01-1-768x772.png",
+  "size": [
+   360,
+   99
+  ],
+  "boxed": false
+ },
+ {
+  "name": "COCO Cera",
+  "slug": "coco-cera",
+  "link": "https://aestetica.it/attivita/coco-cera/",
+  "pad": "3",
+  "stand": "310",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/callustop.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/cococera.jpg"
+  ],
+  "logo": "media/espositori/coco-cera.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/cococera.jpg",
+  "size": [
+   127,
+   110
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Vanity Rose",
+  "slug": "vanity-rose",
+  "link": "https://aestetica.it/attivita/vanity-rose/",
+  "pad": "2",
+  "stand": "259",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/fnails.png",
+   "https://aestetica.it/wp-content/uploads/2025/10/vanity.png"
+  ],
+  "logo": "media/espositori/vanity-rose.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/vanity.png",
+  "size": [
+   180,
+   52
+  ],
+  "boxed": true
+ },
+ {
+  "name": "MR PMU",
+  "slug": "mr-pmu",
+  "link": "https://aestetica.it/attivita/mr-pmu/",
+  "pad": "3",
+  "stand": "370",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/MR.png"
+  ],
+  "logo": "media/espositori/mr-pmu.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/MR.png",
+  "size": [
+   134,
+   31
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Luña Aesthetic Group",
+  "slug": "luna-aesthetic-group",
+  "link": "https://aestetica.it/attivita/luna-aesthetic-group/",
+  "pad": "1",
+  "stand": "173",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/lunax.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/lunaray.jpg"
+  ],
+  "logo": "media/espositori/luna-aesthetic-group.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/lunax.jpg",
+  "size": [
+   142,
+   27
+  ],
+  "boxed": false
+ },
+ {
+  "name": "KS Beauty Trend",
+  "slug": "ks-beauty-trend",
+  "link": "https://aestetica.it/attivita/ks-beauty-trend/",
+  "pad": "1",
+  "stand": "106",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/Screenshot-2026-10-09-170835-768x531.png"
+  ],
+  "logo": "media/espositori/ks-beauty-trend.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/Screenshot-2026-10-09-170835-768x531.png",
+  "size": [
+   360,
+   139
+  ],
+  "boxed": false
+ },
+ {
+  "name": "VGR Official Italia",
+  "slug": "vgr-official-italia",
+  "link": "https://aestetica.it/attivita/vgr-official-italia/",
+  "pad": "2",
+  "stand": "238",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/VGR.jpg"
+  ],
+  "logo": "media/espositori/vgr-official-italia.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/VGR.jpg",
+  "size": [
+   168,
+   53
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Sibook",
+  "slug": "sibook",
+  "link": "https://aestetica.it/attivita/sibook/",
+  "pad": "2",
+  "stand": "207",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/sibook.jpg"
+  ],
+  "logo": "media/espositori/sibook.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/sibook.jpg",
+  "size": [
+   142,
+   32
+  ],
+  "boxed": false
+ },
+ {
+  "name": "PANASONIC",
+  "slug": "panasonic",
+  "link": "https://aestetica.it/attivita/panasonic/",
+  "pad": "2",
+  "stand": "237",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/09/THE_BARIKAN_Main_Logo_1L_with_kana_nega-768x420.jpg"
+  ],
+  "logo": "media/espositori/panasonic.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/09/THE_BARIKAN_Main_Logo_1L_with_kana_nega-768x420.jpg",
+  "size": [
+   329,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Lakshmi",
+  "slug": "lakshmi",
+  "link": "https://aestetica.it/attivita/lakshmi/",
+  "pad": "1",
+  "stand": "151",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-02-173151.png",
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-02-173143.png",
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-02-173134.png",
+   "https://aestetica.it/wp-content/uploads/2025/08/lakshmi.png"
+  ],
+  "logo": "media/espositori/lakshmi.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/08/lakshmi.png",
+  "size": [
+   121,
+   66
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Brividi Cosmetici",
+  "slug": "brividi-cosmetici-2",
+  "link": "https://aestetica.it/attivita/brividi-cosmetici-2/",
+  "pad": "2",
+  "stand": "201",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/07/brividi-768x768.jpg"
+  ],
+  "logo": "media/espositori/brividi-cosmetici-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/07/brividi-768x768.jpg",
+  "size": [
+   321,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Pfe Extension luxury hair",
+  "slug": "pfe-extension-luxury-hair",
+  "link": "https://aestetica.it/attivita/pfe-extension-luxury-hair/",
+  "pad": "2",
+  "stand": "244",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/07/pfe.jpg"
+  ],
+  "logo": "media/espositori/pfe-extension-luxury-hair.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/07/pfe.jpg",
+  "size": [
+   159,
+   27
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Ginevra Cosmetica",
+  "slug": "ginevra-cosmetica",
+  "link": "https://aestetica.it/attivita/ginevra-cosmetica/",
+  "pad": "1",
+  "stand": "150",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/09/endmakeup.png",
+   "https://aestetica.it/wp-content/uploads/2025/06/END-NAILS_logo_color-01-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/06/Logo_biotechnik_color-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/06/Logo_guenievre-768x768.jpg"
+  ],
+  "logo": "media/espositori/ginevra-cosmetica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/06/END-NAILS_logo_color-01-768x768.jpg",
+  "size": [
+   360,
+   172
+  ],
+  "boxed": false
+ },
+ {
+  "name": "RE BEL NAILS",
+  "slug": "re-bel-nails",
+  "link": "https://aestetica.it/attivita/re-bel-nails/",
+  "pad": "3",
+  "stand": "367",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/05/rebel-nails.jpg"
+  ],
+  "logo": "media/espositori/re-bel-nails.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/05/rebel-nails.jpg",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Leaseir",
+  "slug": "leaseir",
+  "link": "https://aestetica.it/attivita/leaseir/",
+  "pad": "1",
+  "stand": "376/B",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/05/leaseir.jpg"
+  ],
+  "logo": "media/espositori/leaseir.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/05/leaseir.jpg",
+  "size": [
+   168,
+   52
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Pin up nails",
+  "slug": "pin-up",
+  "link": "https://aestetica.it/attivita/pin-up/",
+  "pad": "2",
+  "stand": "255",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/05/LOGO-PINUP.jpg"
+  ],
+  "logo": "media/espositori/pin-up.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/05/LOGO-PINUP.jpg",
+  "size": [
+   154,
+   165
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Barber Chic",
+  "slug": "barber-chic",
+  "link": "https://aestetica.it/attivita/barber-chic/",
+  "pad": "2",
+  "stand": "249",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/05/Senza-titolo-1-768x768.jpg"
+  ],
+  "logo": "media/espositori/barber-chic.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/05/Senza-titolo-1-768x768.jpg",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Eclissi Academy",
+  "slug": "eclissi-academy",
+  "link": "https://aestetica.it/attivita/eclissi-academy/",
+  "pad": "3",
+  "stand": "321",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/04/1.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/04/2.jpg"
+  ],
+  "logo": "media/espositori/eclissi-academy.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/04/1.jpg",
+  "size": [
+   111,
+   59
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Nails company S.C.",
+  "slug": "nails-company-s-c-2",
+  "link": "https://aestetica.it/attivita/nails-company-s-c-2/",
+  "pad": "3",
+  "stand": "373",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/04/VECTOR-NAILS-COMPANY-ITALIA-2-2_page-0001-768x768.jpg"
+  ],
+  "logo": "media/espositori/nails-company-s-c-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/04/VECTOR-NAILS-COMPANY-ITALIA-2-2_page-0001-768x768.jpg",
+  "size": [
+   360,
+   134
+  ],
+  "boxed": false
+ },
+ {
+  "name": "LPG ITALIA",
+  "slug": "lpg-italia-srl",
+  "link": "https://aestetica.it/attivita/lpg-italia/",
+  "pad": "1",
+  "stand": "121",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/04/lpg.png"
+  ],
+  "logo": "media/espositori/lpg-italia-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/04/lpg.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Moart Make up",
+  "slug": "moart-make-up",
+  "link": "https://aestetica.it/attivita/moart-make-up/",
+  "pad": "2",
+  "stand": "223",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/03/2-768x768.png"
+  ],
+  "logo": "media/espositori/moart-make-up.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/03/2-768x768.png",
+  "size": [
+   360,
+   128
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Nail Concept",
+  "slug": "nail-concept",
+  "link": "https://aestetica.it/attivita/nail-concept/",
+  "pad": "2",
+  "stand": "264",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/03/LOGO-NAILCONCEPT-1-768x576.jpg"
+  ],
+  "logo": "media/espositori/nail-concept.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/03/LOGO-NAILCONCEPT-1-768x576.jpg",
+  "size": [
+   360,
+   152
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Iryna Lash Studio",
+  "slug": "iryna-lash-studio",
+  "link": "https://aestetica.it/attivita/iryna-lash-studio/",
+  "pad": "2",
+  "stand": "263",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/03/logo-aestetica-768x775.png"
+  ],
+  "logo": "media/espositori/iryna-lash-studio.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/03/logo-aestetica-768x775.png",
+  "size": [
+   178,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "GL cosmetics",
+  "slug": "gl-cosmetics",
+  "link": "https://aestetica.it/attivita/gl-cosmetics/",
+  "pad": "2",
+  "stand": "251",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/02/logo-GL.png"
+  ],
+  "logo": "media/espositori/gl-cosmetics.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/02/logo-GL.png",
+  "size": [
+   165,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Flama Beauty tek",
+  "slug": "flama-beauty-tek",
+  "link": "https://aestetica.it/attivita/flama-beauty-tek/",
+  "pad": "1",
+  "stand": "110",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/02/Screenshot-2026-06-12-150553.png",
+   "https://aestetica.it/wp-content/uploads/2025/02/IMG_0593-768x340.png"
+  ],
+  "logo": "media/espositori/flama-beauty-tek.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/02/Screenshot-2026-06-12-150553.png",
+  "size": [
+   95,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Made in Estetica",
+  "slug": "made-in-estetica",
+  "link": "https://aestetica.it/attivita/made-in-estetica/",
+  "pad": "3",
+  "stand": "315",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/02/mysun-logo-1-2.png",
+   "https://aestetica.it/wp-content/uploads/2025/02/logo_skeyndor-vettoriale-1-3_page-0001-1-768x543.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/logo_belightyou-1-2-768x152.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/LOGO-Sportarredo-solarium-1-2_page-0001-768x110.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/logo-MANTIS-1-2_page-0001-768x959.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/logo-ksurgery-1-2_page-0001-768x245.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/logo-future-1-2-768x676.png",
+   "https://aestetica.it/wp-content/uploads/2025/02/cryo-logo-1-2.png",
+   "https://aestetica.it/wp-content/uploads/2025/02/logo-madeinestetica1-2-2-768x105.jpg"
+  ],
+  "logo": "media/espositori/made-in-estetica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/02/logo-madeinestetica1-2-2-768x105.jpg",
+  "size": [
+   360,
+   43
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Murat parfume",
+  "slug": "murat-parfume",
+  "link": "https://aestetica.it/attivita/murat-parfume/",
+  "pad": "2",
+  "stand": "222",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/10/murat-768x768.jpg"
+  ],
+  "logo": "media/espositori/murat-parfume.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/10/murat-768x768.jpg",
+  "size": [
+   122,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Toskani",
+  "slug": "toskani",
+  "link": "https://aestetica.it/attivita/toskani/",
+  "pad": "1",
+  "stand": "147",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/10/gh-768x768.png"
+  ],
+  "logo": "media/espositori/toskani.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/10/gh-768x768.png",
+  "size": [
+   360,
+   52
+  ],
+  "boxed": false
+ },
+ {
+  "name": "New Beauty Lab",
+  "slug": "new-beauty-lab-di-carrano-chiara",
+  "link": "https://aestetica.it/attivita/new-beauty-lab/",
+  "pad": "3",
+  "stand": "303",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/09/logo-7.png"
+  ],
+  "logo": "media/espositori/new-beauty-lab-di-carrano-chiara.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/09/logo-7.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Bellezza Doc",
+  "slug": "bellezza-top-di-a-m-naseer",
+  "link": "https://aestetica.it/attivita/bellezza-doc/",
+  "pad": "3",
+  "stand": "366",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/09/unnamed-2.jpg"
+  ],
+  "logo": "media/espositori/bellezza-top-di-a-m-naseer.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/09/unnamed-2.jpg",
+  "size": [
+   131,
+   69
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Be Wellness Technology",
+  "slug": "be-wellness-technology",
+  "link": "https://aestetica.it/attivita/be-wellness-technology/",
+  "pad": "3",
+  "stand": "352",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/09/Senza-titolo-1-768x768.jpg"
+  ],
+  "logo": "media/espositori/be-wellness-technology.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/09/Senza-titolo-1-768x768.jpg",
+  "size": [
+   360,
+   70
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Senko Professional",
+  "slug": "senko-professional",
+  "link": "https://aestetica.it/attivita/senko-professional/",
+  "pad": "3",
+  "stand": "349",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/09/Logo-senza-sfondo-1-4.jpg"
+  ],
+  "logo": "media/espositori/senko-professional.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/09/Logo-senza-sfondo-1-4.jpg",
+  "size": [
+   140,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Jonathan divisione estetica",
+  "slug": "jonathan-divisione-estetica",
+  "link": "https://aestetica.it/attivita/jonathan-divisione-estetica/",
+  "pad": "1",
+  "stand": "127",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/09/logo.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/09/BJ_OFFICIAL-LOGO_2019_page-0001-768x543.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/09/Jonathan_LogoColori-1-NUOVO-copia_page-0001-768x284.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/09/LOGO-COHORT_page-0001-e1725869180558-768x438.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/09/Nee-makeup-milano-768x561.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/09/panestetic-logo-nuovo-orizzontale_pages-to-jpg-0001-e1725868790299-768x611.jpg"
+  ],
+  "logo": "media/espositori/jonathan-divisione-estetica.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/09/Jonathan_LogoColori-1-NUOVO-copia_page-0001-768x284.jpg",
+  "size": [
+   360,
+   133
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Eme srl",
+  "slug": "eme-srl",
+  "link": "https://aestetica.it/attivita/eme-srl/",
+  "pad": "1",
+  "stand": "175",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/08/Logo-EME-ESTETICA.png"
+  ],
+  "logo": "media/espositori/eme-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/08/Logo-EME-ESTETICA.png",
+  "size": [
+   271,
+   122
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Scuola di Formazione Professionale “Studio In”",
+  "slug": "studio-in",
+  "link": "https://aestetica.it/attivita/scuola-di-formazione-professionale-studio-in/",
+  "pad": "3",
+  "stand": "347",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/07/StudioIn_formazione.jpg.png"
+  ],
+  "logo": "media/espositori/studio-in.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/07/StudioIn_formazione.jpg.png",
+  "size": [
+   201,
+   64
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Youbarber",
+  "slug": "youbarber",
+  "link": "https://aestetica.it/attivita/youbarber/",
+  "pad": "2",
+  "stand": "239",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/10/Logo-Andis-nero-768x688.png",
+   "https://aestetica.it/wp-content/uploads/2025/10/marmara.png",
+   "https://aestetica.it/wp-content/uploads/2025/10/scare.png",
+   "https://aestetica.it/wp-content/uploads/2024/07/youbarber-768x768.png"
+  ],
+  "logo": "media/espositori/youbarber.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/07/youbarber-768x768.png",
+  "size": [
+   360,
+   144
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Love Nails Rivenditore",
+  "slug": "love-nails-rivenditore",
+  "link": "https://aestetica.it/attivita/love-nails-rivenditore/",
+  "pad": "3",
+  "stand": "359",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/saga.png",
+   "https://aestetica.it/wp-content/uploads/2025/10/yoshi.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/brush.png",
+   "https://aestetica.it/wp-content/uploads/2025/10/pLOGO-KS-1.png",
+   "https://aestetica.it/wp-content/uploads/2024/06/allepa-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/06/dnka-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/06/cosmico-cosmetics-logo_claresa-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/06/molly-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/06/lovenails-768x768.png"
+  ],
+  "logo": "media/espositori/love-nails-rivenditore.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/06/lovenails-768x768.png",
+  "size": [
+   360,
+   168
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Cofidis s.a",
+  "slug": "cofidis",
+  "link": "https://aestetica.it/attivita/cofidis-sa/",
+  "pad": "1",
+  "stand": "180",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/06/Cofidis-logo-raggi-patti-NO-payoff-COLORI-768x768.png"
+  ],
+  "logo": "media/espositori/cofidis.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/06/Cofidis-logo-raggi-patti-NO-payoff-COLORI-768x768.png",
+  "size": [
+   274,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "med pharm engineering srl",
+  "slug": "medpharm",
+  "link": "https://aestetica.it/attivita/medpharm-engineering-srl/",
+  "pad": "1",
+  "stand": "184",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/07/lumenis-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/07/zimmer-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/06/logo-Med-pharm-768x768.jpg"
+  ],
+  "logo": "media/espositori/medpharm.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/06/logo-Med-pharm-768x768.jpg",
+  "size": [
+   360,
+   131
+  ],
+  "boxed": false
+ },
+ {
+  "name": "FEMA SCUOLA PROFESSIONALE",
+  "slug": "fema-formazione-professionale",
+  "link": "https://aestetica.it/attivita/fema-scuola-professionale/",
+  "pad": "2",
+  "stand": "269",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/06/Screenshot-2026-09-24-142054.png"
+  ],
+  "logo": "media/espositori/fema-formazione-professionale.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/06/Screenshot-2026-09-24-142054.png",
+  "size": [
+   360,
+   125
+  ],
+  "boxed": false
+ },
+ {
+  "name": "SIFARMA",
+  "slug": "gianluca-mech",
+  "link": "https://aestetica.it/attivita/sifarma/",
+  "pad": "1",
+  "stand": "159",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/10/SIF-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/10/DERM-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/10/OPI-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/05/LOGO_Doc-JDM_OR.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/05/LOGO_Doc-JDM_OR__4.jpg"
+  ],
+  "logo": "media/espositori/gianluca-mech.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/05/LOGO_Doc-JDM_OR.jpg",
+  "size": [
+   353,
+   71
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Aesthetic Systems",
+  "slug": "aesthetic-systems",
+  "link": "https://aestetica.it/attivita/aesthetic-systems/",
+  "pad": "1",
+  "stand": "104",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/04/phitonova-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/04/aestethic_Sys-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/04/laser-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/04/thermo-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/04/white-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/04/endo-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/04/lipo-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/04/slim-768x768.png"
+  ],
+  "logo": "media/espositori/aesthetic-systems.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/04/phitonova-768x768.jpg",
+  "size": [
+   161,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "100 Colpi di Lima",
+  "slug": "100-colpi-di-lima",
+  "link": "https://aestetica.it/attivita/100-colpi-di-lima/",
+  "pad": "3",
+  "stand": "354",
+  "imgs": [],
+  "logo": null
+ },
+ {
+  "name": "Selavienails & Cosmethics",
+  "slug": "selavienails-cosmetichs",
+  "link": "https://aestetica.it/attivita/selavienails-cosmetichs/",
+  "pad": "3",
+  "stand": "363",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/03/selavie-768x768.jpg"
+  ],
+  "logo": "media/espositori/selavienails-cosmetichs.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2024/03/selavie-768x768.jpg",
+  "size": [
+   360,
+   150
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Gioie di Damiano",
+  "slug": "gioie-di-damiano",
+  "link": "https://aestetica.it/attivita/gioie-di-damiano/",
+  "pad": "2",
+  "stand": "250",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/10/Gioie-di-Damiano-768x768.png"
+  ],
+  "logo": "media/espositori/gioie-di-damiano.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2023/10/Gioie-di-Damiano-768x768.png",
+  "size": [
+   360,
+   141
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Selene Nails",
+  "slug": "hair-beauty",
+  "link": "https://aestetica.it/attivita/hair-beauty/",
+  "pad": "2",
+  "stand": "252",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/09/selene-768x768.jpg"
+  ],
+  "logo": "media/espositori/hair-beauty.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2023/09/selene-768x768.jpg",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Magic Sun",
+  "slug": "magic-sun-2",
+  "link": "https://aestetica.it/attivita/magic-sun-2/",
+  "pad": "3",
+  "stand": "306",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/rever-laboratoire-megic-sun-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/pure-cosmetics-megic-sun-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/medical_beauty-megic-sun-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/hitek-milano-megic-sun-768x768.png"
+  ],
+  "logo": "media/espositori/magic-sun-2.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/rever-laboratoire-megic-sun-768x768.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "De Floris group",
+  "slug": "de-floris-group",
+  "link": "https://aestetica.it/attivita/de-floris-group/",
+  "pad": "1",
+  "stand": "103",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/11/Sinergy_Logo-768x264.png",
+   "https://aestetica.it/wp-content/uploads/2023/10/Victoria-Vynn-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2023/10/Puraderma-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2023/10/Pharma-Foot-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2023/10/Carelika-768x768.png"
+  ],
+  "logo": "media/espositori/de-floris-group.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2023/11/Sinergy_Logo-768x264.png",
+  "size": [
+   360,
+   97
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Soluzione Beauty",
+  "slug": "soluzione-beauty",
+  "link": "https://aestetica.it/attivita/soluzione-beauty/",
+  "pad": "1",
+  "stand": "139",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2025/10/apis.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/yoshi.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/10/soluzione-beauty.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/offi-logo-1_page-0001-768x543.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/MAIMAN-2_page-0001-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/02/SNELLI-2_page-0002-768x768.jpg"
+  ],
+  "logo": "media/espositori/soluzione-beauty.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2025/10/soluzione-beauty.jpg",
+  "size": [
+   135,
+   57
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Fashion Divisa",
+  "slug": "fashion-divisa",
+  "link": "https://aestetica.it/attivita/fashion-divisa/",
+  "pad": "2",
+  "stand": "206",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/04/Feshion-Divisa-768x768.png"
+  ],
+  "logo": "media/espositori/fashion-divisa.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2023/04/Feshion-Divisa-768x768.png",
+  "size": [
+   224,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Beauty Deep srl",
+  "slug": "beautydeep",
+  "link": "https://aestetica.it/attivita/beautydeepsrl/",
+  "pad": "1",
+  "stand": "115",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/04/Beautydeep-768x768.png"
+  ],
+  "logo": "media/espositori/beautydeep.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2023/04/Beautydeep-768x768.png",
+  "size": [
+   228,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "TUTTO AL CUORE",
+  "slug": "tutto-al-cuore",
+  "link": "https://aestetica.it/attivita/tutto-al-cuore/",
+  "pad": "2",
+  "stand": "254",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/11/Aestetica-loghi-3-3.png"
+  ],
+  "logo": "media/espositori/tutto-al-cuore.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/11/Aestetica-loghi-3-3.png",
+  "size": [
+   360,
+   162
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Bellezza Universale",
+  "slug": "bellezza-universale",
+  "link": "https://aestetica.it/attivita/bellezza-universale/",
+  "pad": "2",
+  "stand": "211",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/10/Bellezza-universale-768x768.png"
+  ],
+  "logo": "media/espositori/bellezza-universale.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/10/Bellezza-universale-768x768.png",
+  "size": [
+   360,
+   124
+  ],
+  "boxed": true
+ },
+ {
+  "name": "INails",
+  "slug": "inails",
+  "link": "https://aestetica.it/attivita/inails/",
+  "pad": "3",
+  "stand": "302",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/09/Inails-768x768.png"
+  ],
+  "logo": "media/espositori/inails.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/09/Inails-768x768.png",
+  "size": [
+   360,
+   175
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Esthelogue",
+  "slug": "es",
+  "link": "https://aestetica.it/attivita/esthelogue/",
+  "pad": "1",
+  "stand": "168",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/01/Prime-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2024/01/Monolith-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2023/02/ESTHELOGUE-SRL-ThermActive.png",
+   "https://aestetica.it/wp-content/uploads/2023/02/ESTHELOGUE-SRL-Icoone-Laser.png",
+   "https://aestetica.it/wp-content/uploads/2023/02/ESTHELOGUE-SRL-MeDioStar-Monolith.png",
+   "https://aestetica.it/wp-content/uploads/2023/02/ESTHELOGUE-SRL-B-Strong-Plus.png",
+   "https://aestetica.it/wp-content/uploads/2022/07/Esthelogue-768x768.png"
+  ],
+  "logo": "media/espositori/es.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2023/02/ESTHELOGUE-SRL-ThermActive.png",
+  "size": [
+   329,
+   130
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Astrya Srl",
+  "slug": "astrya-srl",
+  "link": "https://aestetica.it/attivita/astrya-srl/",
+  "pad": "1",
+  "stand": "134",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/08/keenwell.jpg",
+   "https://aestetica.it/wp-content/uploads/2022/07/sauna.jpg",
+   "https://aestetica.it/wp-content/uploads/2022/07/astrya.jpg"
+  ],
+  "logo": "media/espositori/astrya-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/07/astrya.jpg",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "AMANTE ACADEMY",
+  "slug": "amante-lashes",
+  "link": "https://aestetica.it/attivita/amante-academy/",
+  "pad": "3",
+  "stand": "301",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/07/amante-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/07/Screenshot-2026-10-16-111319.png"
+  ],
+  "logo": "media/espositori/amante-lashes.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/07/amante-768x768.png",
+  "size": [
+   200,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Fidest srls",
+  "slug": "fidest",
+  "link": "https://aestetica.it/attivita/fidest-srls/",
+  "pad": "1",
+  "stand": "112",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/09/Logo-InLab-Medical-768x372.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/03/farmagal-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2022/06/YUMI-Fidest-1-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/06/Fidest-Fidest-1-768x768.png"
+  ],
+  "logo": "media/espositori/fidest.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/06/YUMI-Fidest-1-768x768.png",
+  "size": [
+   317,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Postquam Cosmetic SL",
+  "slug": "postquam-cosmetic-sl",
+  "link": "https://aestetica.it/attivita/postquam-cosmetic-sl/",
+  "pad": "2",
+  "stand": "204",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/06/Postquam-Postquam-768x768.png"
+  ],
+  "logo": "media/espositori/postquam-cosmetic-sl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/06/Postquam-Postquam-768x768.png",
+  "size": [
+   360,
+   127
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Italwax",
+  "slug": "italwax",
+  "link": "https://aestetica.it/attivita/italwax/",
+  "pad": "1",
+  "stand": "174",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/05/ItalWax-Filo-Bianco-768x768.png"
+  ],
+  "logo": "media/espositori/italwax.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/05/ItalWax-Filo-Bianco-768x768.png",
+  "size": [
+   353,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "EAEstetica",
+  "slug": "ea-estetica-di-amelia-emilia",
+  "link": "https://aestetica.it/attivita/eaestetica/",
+  "pad": "1",
+  "stand": "138",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-04-170707.png",
+   "https://aestetica.it/wp-content/uploads/2025/04/Senza-titolo-2.jpg",
+   "https://aestetica.it/wp-content/uploads/2025/04/Senza-titolo-1.jpg",
+   "https://aestetica.it/wp-content/uploads/2024/01/Infinity-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/07/EA-estetica-ea-estetica-768x768.png"
+  ],
+  "logo": "media/espositori/ea-estetica-di-amelia-emilia.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/07/EA-estetica-ea-estetica-768x768.png",
+  "size": [
+   330,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Teco Srl",
+  "slug": "teco-srl",
+  "link": "https://aestetica.it/attivita/teco-srl/",
+  "pad": "3",
+  "stand": "320",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/ladybird-house-teco-srl-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/orly-teco-srl-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/cnd-teco-srl-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/teco-srl-teco-srl-768x768.png"
+  ],
+  "logo": "media/espositori/teco-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/ladybird-house-teco-srl-768x768.png",
+  "size": [
+   239,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Teina Adam",
+  "slug": "teina-adam-sas-di-siniscalchi-renato",
+  "link": "https://aestetica.it/attivita/teina-adam/",
+  "pad": "3",
+  "stand": "378",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/lumiere-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/lumiere-castagna-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/Aestetica-loghi-2-1-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/antandra-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/cochlea-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/goccedi-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/lumiere-argan-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/elite-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/henginius-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/hyshield-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/ineedle-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/inspring-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/herbalenis-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/cleopatra-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/hembrional-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/germoglio-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/elite-piedi-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/lumiere-man-teina-adam-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/elite-mani-teina-adam-768x768.png"
+  ],
+  "logo": "media/espositori/teina-adam-sas-di-siniscalchi-renato.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/lumiere-teina-adam-768x768.png",
+  "size": [
+   360,
+   105
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Wellness World Srl",
+  "slug": "wellness-world-srl",
+  "link": "https://aestetica.it/attivita/wellness-world-srl/",
+  "pad": "1",
+  "stand": "120",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/03/RLC-primary-logo-black-RGB-768x505.png",
+   "https://aestetica.it/wp-content/uploads/2026/03/Murad-Logo-01-768x268.png",
+   "https://aestetica.it/wp-content/uploads/2025/10/nilo.jpg",
+   "https://aestetica.it/wp-content/uploads/2023/02/inmode-1-768x154.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/wellness-world-wellness-world-768x768.png"
+  ],
+  "logo": "media/espositori/wellness-world-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/wellness-world-wellness-world-768x768.png",
+  "size": [
+   179,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Wimpernwelle Gmbh",
+  "slug": "wimpernwelle-gmbh",
+  "link": "https://aestetica.it/attivita/wimpernwelle-gmbh/",
+  "pad": "3",
+  "stand": "351",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/wimpern-welle-wimpernwelle-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/binacil-wimpernwelle-768x768.png"
+  ],
+  "logo": "media/espositori/wimpernwelle-gmbh.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/wimpern-welle-wimpernwelle-768x768.png",
+  "size": [
+   299,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Dieci Nail World",
+  "slug": "dieci-nail-world",
+  "link": "https://aestetica.it/attivita/dieci-nail-world/",
+  "pad": "3",
+  "stand": "365",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/10/Dieci-Nail-world-768x768.png"
+  ],
+  "logo": "media/espositori/dieci-nail-world.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2023/10/Dieci-Nail-world-768x768.png",
+  "size": [
+   161,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Alma Academy",
+  "slug": "alma-academy-di-gradinaru-daniela-stefania",
+  "link": "https://aestetica.it/attivita/alma-academy/",
+  "pad": "2",
+  "stand": "213",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-03-145915-1.png",
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-03-145905-768x176.png",
+   "https://aestetica.it/wp-content/uploads/2026/02/Screenshot-2026-02-03-145848.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/puluk-alma-academy-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/logo-nuovo-oro-alma-1-768x768.png"
+  ],
+  "logo": "media/espositori/alma-academy-di-gradinaru-daniela-stefania.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/logo-nuovo-oro-alma-1-768x768.png",
+  "size": [
+   360,
+   122
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Beauty Service",
+  "slug": "beauty-service",
+  "link": "https://aestetica.it/attivita/beauty-service/",
+  "pad": "3",
+  "stand": "336",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2026/02/Beauty_service1-3-2-1-768x293.jpg",
+   "https://aestetica.it/wp-content/uploads/2022/04/karaja-beauty-service-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/beauty-instrument-beauty-service-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/dr.-lauranne-beauty-service-768x768.png"
+  ],
+  "logo": "media/espositori/beauty-service.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2026/02/Beauty_service1-3-2-1-768x293.jpg",
+  "size": [
+   360,
+   137
+  ],
+  "boxed": false
+ },
+ {
+  "name": "LEMI GROUP",
+  "slug": "lemi-group",
+  "link": "https://aestetica.it/attivita/lemi-group/",
+  "pad": "1",
+  "stand": "143",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/lemi-brusaferri-768x768.png"
+  ],
+  "logo": "media/espositori/lemi-group.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/lemi-brusaferri-768x768.png",
+  "size": [
+   360,
+   109
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Delma Srls",
+  "slug": "delma-srls",
+  "link": "https://aestetica.it/attivita/delma-srls/",
+  "pad": "1",
+  "stand": "106",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/10/cosmetrica-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2023/10/La-felicia-academ-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/AP-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/Technology-Delma-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/PEY_S-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/Fast-Slimming-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/Coolifting-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/Peling-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/DELMA-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/MKA-roma-DELMA-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/05/QSA-768x768.png"
+  ],
+  "logo": "media/espositori/delma-srls.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/05/Technology-Delma-768x768.png",
+  "size": [
+   360,
+   61
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Eight Stars Enterprises (Pvt) Ltd",
+  "slug": "eight-stars-enterprises-pvt-ltd",
+  "link": "https://aestetica.it/attivita/eight-stars-enterprises-pvt-ltd/",
+  "pad": "2",
+  "stand": "208",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/es-eight-stars-enterprises-768x768.png"
+  ],
+  "logo": "media/espositori/eight-stars-enterprises-pvt-ltd.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/es-eight-stars-enterprises-768x768.png",
+  "size": [
+   338,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Estetica Group Srl",
+  "slug": "estetica-group-srl",
+  "link": "https://aestetica.it/attivita/estetica-group-srl/",
+  "pad": "1",
+  "stand": "179",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/09/Oro-del-Deserto-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/tesla-med-estetica-group-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/l.g.l-aesthetic-estetica-group-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/Screenshot-2026-02-02-170722.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/estetica-group-estetica-group-768x768.png"
+  ],
+  "logo": "media/espositori/estetica-group-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/tesla-med-estetica-group-768x768.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Eurovetrocap srl",
+  "slug": "eurovetrocap-spa",
+  "link": "https://aestetica.it/attivita/eurovetrocap-srl/",
+  "pad": "1",
+  "stand": "163",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/eurovetrocap-eurovetrocap-768x768.png"
+  ],
+  "logo": "media/espositori/eurovetrocap-spa.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/eurovetrocap-eurovetrocap-768x768.png",
+  "size": [
+   154,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Slender Life by Eurovit Sas Di Sannino Gennaro",
+  "slug": "eurovit-sas-di-sannino-gennaro-c",
+  "link": "https://aestetica.it/attivita/eurovit-sas-di-sannino-gennaro-c/",
+  "pad": "3",
+  "stand": "316",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/slender-life-eurovit-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/ibed-eurovit-768x768.png"
+  ],
+  "logo": "media/espositori/eurovit-sas-di-sannino-gennaro-c.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/slender-life-eurovit-768x768.png",
+  "size": [
+   227,
+   180
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Evershine",
+  "slug": "evershine-stanislaw-kubiak",
+  "link": "https://aestetica.it/attivita/evershine/",
+  "pad": "2",
+  "stand": "202",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/evershine-evershine-768x768.png"
+  ],
+  "logo": "media/espositori/evershine-stanislaw-kubiak.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/evershine-evershine-768x768.png",
+  "size": [
+   360,
+   95
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Idea Beauty Srls",
+  "slug": "idea-beauty-srls",
+  "link": "https://aestetica.it/attivita/idea-beauty-srls/",
+  "pad": "2",
+  "stand": "203",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/01/SkiNude-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/dermosilk-idea-beauty-768x768.png"
+  ],
+  "logo": "media/espositori/idea-beauty-srls.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/dermosilk-idea-beauty-768x768.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "La Beautè Srl",
+  "slug": "la-beaute-srl",
+  "link": "https://aestetica.it/attivita/la-beaute-srl/",
+  "pad": "3",
+  "stand": "307",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/Aestetica-loghi-3-3.png"
+  ],
+  "logo": "media/espositori/la-beaute-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/Aestetica-loghi-3-3.png",
+  "size": [
+   271,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "MAISON GROUP",
+  "slug": "maison-trading-srl",
+  "link": "https://aestetica.it/attivita/maison-group/",
+  "pad": "1",
+  "stand": "166-171",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/03/xaikonix-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2022/04/valentina-tecchio-valentina-tecchio-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/maison-parfums-maison-parfums-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/supreme-maison-trading-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/maison-esthetic-maison-trading-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/maison-estetique-academy-maison-estetique-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/integra-maison-trading-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/face-maison-trading-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/rigenera-maison-trading-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/esthelab-maison-estetique-768x768.png"
+  ],
+  "logo": "media/espositori/maison-trading-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/maison-parfums-maison-parfums-768x768.png",
+  "size": [
+   180,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Musa Srl",
+  "slug": "musa-srl",
+  "link": "https://aestetica.it/attivita/musa-srl/",
+  "pad": "3",
+  "stand": "327",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2022/04/musa.png"
+  ],
+  "logo": "media/espositori/musa-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/musa.png",
+  "size": [
+   325,
+   72
+  ],
+  "boxed": false
+ },
+ {
+  "name": "Nipar Bellezza all’Avanguardia",
+  "slug": "nipar-srl-unipersonale",
+  "link": "https://aestetica.it/attivita/nipar-srl-unipersonale/",
+  "pad": "2",
+  "stand": "258",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2023/03/gel.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/nk-brazilian-care-nipar-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/pedicare-nipar-768x768.png",
+   "https://aestetica.it/wp-content/uploads/2022/04/extreme-callus-remover-nipar-768x768.png"
+  ],
+  "logo": "media/espositori/nipar-srl-unipersonale.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/nk-brazilian-care-nipar-768x768.png",
+  "size": [
+   234,
+   180
+  ],
+  "boxed": true
+ },
+ {
+  "name": "Q Italy Srl",
+  "slug": "q-italy-srl",
+  "link": "https://aestetica.it/attivita/q-italy-srl/",
+  "pad": "1",
+  "stand": "117",
+  "imgs": [
+   "https://aestetica.it/wp-content/uploads/2024/02/collin-768x768.jpg",
+   "https://aestetica.it/wp-content/uploads/2022/04/Q-ITALY-Q-Italy-1-768x768.png"
+  ],
+  "logo": "media/espositori/q-italy-srl.webp",
+  "logo_src": "https://aestetica.it/wp-content/uploads/2022/04/Q-ITALY-Q-Italy-1-768x768.png",
+  "size": [
+   147,
+   180
+  ],
+  "boxed": false
+ }
+]

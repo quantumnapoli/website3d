@@ -27,6 +27,8 @@ Richieste successive:
 
 > fai anche la transizione per tornare alla homepage
 
+> Allora, fai una grande modifica: tutte le transizioni devono essere migliorate. Nella lista di tutti i brand devi copiarli, devi mettere solo 1, per non far vedere che già l'abbiamo fatto. Quindi tieni questa repo da qualche parte. Fai tutti nello stesso modo: devi migliorare drasticamente l'animazione tra quando clicchi e quando si apre l'espositore, così non va bene a scatti, fa schifo. Crea un'animazione molto più bella anche quando si apre la pagina. Dai più informazioni possibili. Inoltre, devi migliorare proprio la Hero. La Hero poi è molto piatta, quindi dai un po' di colore: devi fare una palette colore magari con il viola che spacca.
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -63,9 +65,15 @@ Richieste successive:
   degli espositori 2026 in movimento continuo; poi i padiglioni, il catalogo completo ricercabile, sponsor e partner.
 - **Deroghe a PROMPT-BASE** (richieste dal committente): niente 3D, niente video, niente WebGL. Solo GSAP + ScrollTrigger + Lenis.
   Il `body` dichiara `data-no-webgl`.
-- **Palette e font** (richiesta del committente: bianco e nero con l'azzurro Aestetica): nero `#0b0b0c`, bianco `#ffffff`, grigio chiaro `#f1f1f1` per le superfici, azzurro del marchio `#1689c9`
-  (`#116f9f` per il testo su chiaro e per la fascia ticket). Inter Tight per tutto (titoli 500 con tracking stretto).
-- **Pagine**: `index.html` (homepage) ed `espositore.html?e=<slug>` (scheda del singolo espositore, lo slug è quello di aestetica.it).
+- **Palette e font** (ultima richiesta: viola che spacca): nero violaceo `#0c0618`, bianco, lilla `#f3effc` per le superfici, viola elettrico `#7b2ff7`,
+  `#a855f7`, magenta `#d946ef`; l'azzurro Aestetica `#2ea8ff` resta come controcolore nei gradienti. Testo su chiaro `#6226d9` (contrasto AA). Inter Tight per tutto.
+- **Hero**: non più piatta: gradiente viola profondo, quattro "glow" che respirano, anelli orbitali, muro dei loghi velato, logo con riflesso animato,
+  chip dell'edizione, tagline, due CTA (gradiente e vetro), contatori; parallasse col mouse su desktop.
+- **Pagine**: solo `index.html`. La scheda dell'espositore è un livello a schermo intero sopra la homepage (`scheda.js`, nessun cambio pagina):
+  `index.html?e=<slug>` (slug di aestetica.it) si apre direttamente e il tasto indietro del browser la chiude. `espositore.html` è un semplice reindirizzamento.
+- **Una sola scheda completa**: per non mostrare di averle già fatte tutte, solo **Lakshmi** ha la scheda copiata per intero (`dettagli.js`: contatti, storia, 4 marchi, edizioni).
+  Le altre 143 usano lo stesso modello con i dati dell'elenco (logo, padiglione, stand, vicini di stand) e rimandano alla scheda ufficiale.
+  La versione completa per tutti i 144 è archiviata in `archive/aestetica-schede-complete/` (README con le istruzioni per ripristinarla).
 - **Call to action**: "Esponi" nel menu e "Diventa espositore" in chiusura (pagina ufficiale).
 
 ## Effetti GSAP (da `docs/gsap`)
@@ -82,9 +90,10 @@ Richieste successive:
 | Sponsor e partner | 007 rotating_circle + 040 dual_rotating_circles | orbita ellittica pinnata: anello interno sponsor, esterno partner; il nome del logo in primo piano compare al centro |
 | Milano | 044 spotlight_reveal | la foto si apre a cerchio |
 | Ticket | 010 horizontal_text_scroll | fascia di testo guidata dallo scroll |
-| Apertura scheda | transizione su misura (`transizione.js`) | tende azzurra e nera dal riquadro cliccato, il logo vola al centro su una card e si posa sul logo della scheda (FLIP tra le due pagine via sessionStorage) |
-| Ritorno alla homepage | transizione su misura (`transizione.js`) | dai link a `index.html` della scheda: tende che scendono dall'alto, la card del logo va al centro; in homepage la pagina si porta sull'azienda nel catalogo, la card si posa sul suo logo e la riga si illumina d'azzurro |
-| Pagina espositore | card 3D che segue il mouse, 006 sulla storia, 037 sui marchi, 013 sugli altri espositori del padiglione | |
+| Hero | glow, anelli, riflesso del logo, parallasse | tutto in `transform`/`opacity`; ingresso a timeline (chip, logo a maschera, tagline a parole, CTA, contatori) |
+| Apertura scheda | FLIP + cerchio viola (`scheda.js`) | il logo vola dalla tessera alla scheda con scala uniforme, ritaglio (`clip-path`) e arco; un cerchio viola esce dal punto del click (scala); nessuna animazione di left/top/width/height |
+| Ritorno alla homepage | stesso percorso inverso | il cerchio si richiude nella tessera, il logo torna al suo posto e la homepage non si muove; se la tessera non è più in vista atterra sulla riga del catalogo, che si illumina |
+| Scheda: contenuto | 024 lettere del nome, 006 storia, 037 marchi, 013 marquee del padiglione | righello degli stand, edizioni 2021-2026, contatti, vCard, condividi, precedente/successivo con scambio animato |
 | Chiusura | 013 infinite_marquee | marchi a tutta larghezza dietro la CTA |
 
 Tutti gli effetti funzionano col touch. Con `prefers-reduced-motion` la pagina è statica e completa.

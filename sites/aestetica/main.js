@@ -19,7 +19,7 @@
   const img = (src, alt, cls) => { const i = el('img', cls); i.src = src; i.alt = alt; i.loading = 'lazy'; i.decoding = 'async'; return i; };
   const withLogo = exhibitors.filter((e) => e.logo);
   const wallLogos = withLogo.filter((e) => !e.boxed);
-  const page = (e) => `espositore.html?e=${e.link.split('/').filter(Boolean).pop()}`;
+  const page = (e) => `index.html?e=${e.link.split('/').filter(Boolean).pop()}`;   // aperto da scheda.js sopra la homepage
   const where = (e) => [e.pad && `Pad. ${e.pad}`, e.stand && `Stand ${e.stand}`].filter(Boolean).join(' · ');
 
   // ---------- smooth scroll ----------
@@ -196,28 +196,22 @@
     });
   }
 
-  // ritorno da una scheda: porta in vista l'azienda nel catalogo (o la sezione del link) e restituisce il suo logo
-  const T = window.AestTransition;
-  const jump = (y) => { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); window.scrollTo(0, y); };
-  function findTarget(slug) {
-    const hash = (location.hash || '').slice(1);
-    const row = slug && [...listEl.querySelectorAll('.row__link')].find((a) => a.getAttribute('href').endsWith(`e=${slug}`));
-    if (row && (!hash || hash === 'catalogo' || hash === 'espositori')) {
-      if (row.parentElement.hidden) { expanded = true; applyFilter(false); }
-      ScrollTrigger.refresh();
-      const r = row.getBoundingClientRect();
-      jump(r.top + scrollY - innerHeight * 0.45);
-      row.parentElement.classList.add('is-back');
-      setTimeout(() => row.parentElement.classList.remove('is-back'), 2600);
-      return row.querySelector('.row__logo');
-    }
-    const sec = hash && document.getElementById(hash);
-    if (sec) { ScrollTrigger.refresh(); jump(sec.getBoundingClientRect().top + scrollY); }
-    return null;
-  }
-  const homeArrival = () => { if (T) T.arriveHome(findTarget); };
+  // API per scheda.js: la homepage resta montata sotto la scheda, quindi scroll, filtri e animazioni non si perdono
+  window.AESTETICA_HOME = {
+    get lenis() { return lenis; },
+    scrollTo(y) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); window.scrollTo(0, y); },
+    // logo dell'azienda nel catalogo, portato in vista (anche se la lista era limitata a 24 righe)
+    catalogLogo(slug) {
+      const link = [...listEl.querySelectorAll('.row__link')].find((a) => a.getAttribute('href').endsWith(`e=${slug}`));
+      if (!link) return null;
+      if (link.parentElement.hidden) { expanded = true; applyFilter(false); ScrollTrigger.refresh(); }
+      const logo = link.querySelector('.row__logo');
+      this.scrollTo(logo.getBoundingClientRect().top + window.scrollY - innerHeight * 0.45);
+      return logo;
+    },
+  };
 
-  if (reduced) { document.documentElement.classList.add('is-static'); homeArrival(); return; }
+  if (reduced) { document.documentElement.classList.add('is-static'); return; }
 
   // ---------- 024 · muro dei loghi: loop + spinta della velocità di scroll ----------
   const loops = [...wall.querySelectorAll('.wall__inner')].map((inner, i) => {
@@ -236,17 +230,44 @@
     },
   });
 
-  // ---------- ingresso: il logo si rivela, il muro si accende riga per riga ----------
-  gsap.timeline({ defaults: { ease: 'power4.out' } })
-    .from('.wall__row', { autoAlpha: 0, duration: 1.6, stagger: 0.1, ease: 'power2.out' }, 0)
-    .fromTo('.hero__logo', { clipPath: 'inset(0 100% 0 0)', scale: 1.06 }, { clipPath: 'inset(0 0% 0 0)', scale: 1, duration: 1.6, ease: 'expo.inOut' }, 0.2)
-    .from('.hero__meta', { autoAlpha: 0, y: 16, duration: 0.9 }, 1.2)
-    .from('.nav', { autoAlpha: 0, y: -12, duration: 0.8 }, 1.3)
-    .from('.hero__hint', { autoAlpha: 0, duration: 0.8 }, 1.6);
+  // ---------- hero: aloni viola che respirano, anelli, riflesso sul logo, parallasse ----------
+  const vm = Math.max(innerWidth, innerHeight) / 100;
+  gsap.utils.toArray('.glow').forEach((g, i) => {
+    gsap.to(g, { x: `random(${-9 * vm}, ${9 * vm})`, y: `random(${-6 * vm}, ${6 * vm})`, scale: 'random(0.85, 1.2)', duration: 'random(8, 13)', ease: 'sine.inOut', repeat: -1, yoyo: true, repeatRefresh: true });
+  });
+  gsap.to('.hero__rings', { rotation: 360, duration: 180, ease: 'none', repeat: -1 });
+  const logoEl = document.querySelector('.hero__logo');
+  gsap.fromTo(logoEl, { backgroundPositionX: '0px' }, { backgroundPositionX: () => `${-2 * logoEl.offsetWidth}px`, duration: 9, ease: 'none', repeat: -1 });
+  if (matchMedia('(hover: hover)').matches) {
+    const heroEl = document.querySelector('.hero');
+    const mv = { rx: gsap.quickTo('.hero__rings', 'x', { duration: 1.4, ease: 'power3.out' }), ry: gsap.quickTo('.hero__rings', 'y', { duration: 1.4, ease: 'power3.out' }),
+      cx: gsap.quickTo('.hero__copy', 'x', { duration: 1, ease: 'power3.out' }), cy: gsap.quickTo('.hero__copy', 'y', { duration: 1, ease: 'power3.out' }) };
+    heroEl.addEventListener('pointermove', (e) => {
+      const px = e.clientX / innerWidth - 0.5, py = e.clientY / innerHeight - 0.5;
+      mv.rx(px * -50); mv.ry(py * -36); mv.cx(px * 14); mv.cy(py * 10);
+    });
+  }
 
-  // uscita dall'hero: il logo si allontana, il muro sale
+  // ---------- ingresso: aloni, muro, logo che si rivela, titolo, pulsanti, numeri ----------
+  const tagWords = splitWords(document.querySelector('.hero__tag'));
+  const totalEl = document.querySelector('.hero__stats [data-count-total]');
+  const cnt = { v: 0 };
+  gsap.timeline({ defaults: { ease: 'power4.out' } })
+    .from('.hero__bg', { autoAlpha: 0, duration: 1.8, ease: 'power2.out' }, 0)
+    .from('.glow', { scale: 0.4, duration: 2.6, stagger: 0.12, ease: 'expo.out' }, 0)
+    .from('.wall__row', { autoAlpha: 0, duration: 1.6, stagger: 0.1, ease: 'power2.out' }, 0.1)
+    .from('.hero__chip', { autoAlpha: 0, y: 18, duration: 0.9 }, 0.3)
+    .fromTo(logoEl, { clipPath: 'inset(0 100% 0 0)', scale: 1.08 }, { clipPath: 'inset(0 0% 0 0)', scale: 1, duration: 1.5, ease: 'expo.inOut' }, 0.35)
+    .from(tagWords, { yPercent: 110, duration: 1, stagger: 0.035 }, 1.0)
+    .from('.hero__ctas .btn', { autoAlpha: 0, y: 22, scale: 0.94, duration: 0.9, stagger: 0.1 }, 1.35)
+    .from('.hero__stats li', { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.1 }, 1.5)
+    .to(cnt, { v: exhibitors.length, duration: 1.6, ease: 'power2.out', onUpdate: () => { totalEl.textContent = Math.round(cnt.v); } }, 1.5)
+    .from('.nav', { autoAlpha: 0, y: -12, duration: 0.8 }, 1.3)
+    .from('.hero__hint', { autoAlpha: 0, duration: 0.8 }, 1.8);
+
+  // uscita dall'hero: il testo sale e svanisce, il muro e gli anelli scorrono più piano
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } })
-    .to('.hero__copy', { yPercent: -30, autoAlpha: 0, ease: 'none' }, 0)
+    .to('.hero__copy', { yPercent: -22, autoAlpha: 0, ease: 'none' }, 0)
     .to('.wall', { yPercent: -18, ease: 'none' }, 0)
     .to('.hero__veil', { autoAlpha: 0.35, ease: 'none' }, 0)
     .to('.hero__hint', { autoAlpha: 0, duration: 0.2 }, 0);
@@ -359,7 +380,5 @@
   document.querySelectorAll('img').forEach((i) => { if (!i.complete) i.addEventListener('load', refreshSoon, { once: true }); });
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   // il ritorno da una scheda parte quando la pagina è pronta (layout e trigger calcolati)
-  if (document.readyState === 'complete') homeArrival();
-  else window.addEventListener('load', () => { ScrollTrigger.refresh(); homeArrival(); }, { once: true });
   window.addEventListener('load', () => ScrollTrigger.refresh());
 })();
