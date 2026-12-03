@@ -23,7 +23,7 @@
     "pad": "1",
     "stand": "104",
     "link": "https://aestetica.it/attivita/aesthetic-systems/",
-    "logo": null,
+    "logo": "media/espositori/aesthetic-systems.webp",
     "boxed": false
     },
     {
@@ -31,7 +31,7 @@
     "pad": "3",
     "stand": "371",
     "link": "https://aestetica.it/attivita/alfa-medical/",
-    "logo": null,
+    "logo": "media/espositori/alfa-medical.webp",
     "boxed": false
     },
     {
@@ -39,7 +39,7 @@
     "pad": "2",
     "stand": "213",
     "link": "https://aestetica.it/attivita/alma-academy/",
-    "logo": null,
+    "logo": "media/espositori/alma-academy-di-gradinaru-daniela-stefania.webp",
     "boxed": false
     },
     {
@@ -47,7 +47,7 @@
     "pad": "3",
     "stand": "301",
     "link": "https://aestetica.it/attivita/amante-academy/",
-    "logo": null,
+    "logo": "media/espositori/amante-lashes.webp",
     "boxed": false
     },
     {
@@ -71,31 +71,31 @@
     "pad": "1",
     "stand": "134",
     "link": "https://aestetica.it/attivita/astrya-srl/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/astrya-srl.webp",
+    "boxed": true
     },
     {
     "name": "B – Vanity",
     "pad": "2",
     "stand": "265",
     "link": "https://aestetica.it/attivita/b-vanity/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/b-vanity.webp",
+    "boxed": true
     },
     {
     "name": "Barber Chic",
     "pad": "2",
     "stand": "249",
     "link": "https://aestetica.it/attivita/barber-chic/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/barber-chic.webp",
+    "boxed": true
     },
     {
     "name": "Be Wellness Technology",
     "pad": "3",
     "stand": "352",
     "link": "https://aestetica.it/attivita/be-wellness-technology/",
-    "logo": null,
+    "logo": "media/espositori/be-wellness-technology.webp",
     "boxed": false
     },
     {
@@ -103,7 +103,7 @@
     "pad": "1",
     "stand": "115",
     "link": "https://aestetica.it/attivita/beautydeepsrl/",
-    "logo": null,
+    "logo": "media/espositori/beautydeep.webp",
     "boxed": false
     },
     {
@@ -119,7 +119,7 @@
     "pad": "3",
     "stand": "336",
     "link": "https://aestetica.it/attivita/beauty-service/",
-    "logo": null,
+    "logo": "media/espositori/beauty-service.webp",
     "boxed": false
     },
     {
@@ -127,7 +127,7 @@
     "pad": "3",
     "stand": "366",
     "link": "https://aestetica.it/attivita/bellezza-doc/",
-    "logo": null,
+    "logo": "media/espositori/bellezza-top-di-a-m-naseer.webp",
     "boxed": false
     },
     {
@@ -135,15 +135,15 @@
     "pad": "2",
     "stand": "211",
     "link": "https://aestetica.it/attivita/bellezza-universale/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/bellezza-universale.webp",
+    "boxed": true
     },
     {
     "name": "BIOTEC ITALIA",
     "pad": "1",
     "stand": "176",
     "link": "https://aestetica.it/attivita/biotec-italia/",
-    "logo": null,
+    "logo": "media/espositori/biotec-italia.webp",
     "boxed": false
     },
     {
@@ -151,7 +151,7 @@
     "pad": "3",
     "stand": "382",
     "link": "https://aestetica.it/attivita/biotek-srl/",
-    "logo": null,
+    "logo": "media/espositori/biotek-srl.webp",
     "boxed": false
     },
     {
@@ -167,7 +167,7 @@
     "pad": "2",
     "stand": "201",
     "link": "https://aestetica.it/attivita/brividi-cosmetici-2/",
-    "logo": null,
+    "logo": "media/espositori/brividi-cosmetici-2.webp",
     "boxed": false
     },
     {
@@ -175,8 +175,8 @@
     "pad": "1",
     "stand": "107",
     "link": "https://aestetica.it/attivita/buran/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/buran.webp",
+    "boxed": true
     },
     {
     "name": "BUSTE SHOP",
@@ -199,7 +199,7 @@
     "pad": "3",
     "stand": "310",
     "link": "https://aestetica.it/attivita/coco-cera/",
-    "logo": null,
+    "logo": "media/espositori/coco-cera.webp",
     "boxed": false
     },
     {
@@ -207,7 +207,7 @@
     "pad": "1",
     "stand": "180",
     "link": "https://aestetica.it/attivita/cofidis-sa/",
-    "logo": null,
+    "logo": "media/espositori/cofidis.webp",
     "boxed": false
     },
     {
@@ -231,7 +231,7 @@
     "pad": "1",
     "stand": "135",
     "link": "https://aestetica.it/attivita/cosmogalenica/",
-    "logo": null,
+    "logo": "media/espositori/cosmogalenica.webp",
     "boxed": false
     },
     {
@@ -239,7 +239,7 @@
     "pad": "1",
     "stand": "103",
     "link": "https://aestetica.it/attivita/de-floris-group/",
-    "logo": null,
+    "logo": "media/espositori/de-floris-group.webp",
     "boxed": false
     },
     {
@@ -247,7 +247,7 @@
     "pad": "1",
     "stand": "106",
     "link": "https://aestetica.it/attivita/delma-srls/",
-    "logo": null,
+    "logo": "media/espositori/delma-srls.webp",
     "boxed": false
     },
     {
@@ -271,7 +271,7 @@
     "pad": "3",
     "stand": "365",
     "link": "https://aestetica.it/attivita/dieci-nail-world/",
-    "logo": null,
+    "logo": "media/espositori/dieci-nail-world.webp",
     "boxed": false
     },
     {
@@ -279,7 +279,7 @@
     "pad": "2",
     "stand": "215",
     "link": "https://aestetica.it/attivita/divina-lash-academy-di-chiara-macca/",
-    "logo": null,
+    "logo": "media/espositori/divina-lash-academy-di-chiara-macca.webp",
     "boxed": false
     },
     {
@@ -287,23 +287,23 @@
     "pad": "2",
     "stand": "216",
     "link": "https://aestetica.it/attivita/dual-nails/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/dual-nails.webp",
+    "boxed": true
     },
     {
     "name": "EAEstetica",
     "pad": "1",
     "stand": "138",
     "link": "https://aestetica.it/attivita/eaestetica/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/ea-estetica-di-amelia-emilia.webp",
+    "boxed": true
     },
     {
     "name": "Eclissi Academy",
     "pad": "3",
     "stand": "321",
     "link": "https://aestetica.it/attivita/eclissi-academy/",
-    "logo": null,
+    "logo": "media/espositori/eclissi-academy.webp",
     "boxed": false
     },
     {
@@ -319,8 +319,8 @@
     "pad": "2",
     "stand": "208",
     "link": "https://aestetica.it/attivita/eight-stars-enterprises-pvt-ltd/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/eight-stars-enterprises-pvt-ltd.webp",
+    "boxed": true
     },
     {
     "name": "ELITEDERMA",
@@ -335,7 +335,7 @@
     "pad": "1",
     "stand": "175",
     "link": "https://aestetica.it/attivita/eme-srl/",
-    "logo": null,
+    "logo": "media/espositori/eme-srl.webp",
     "boxed": false
     },
     {
@@ -359,15 +359,15 @@
     "pad": "1",
     "stand": "179",
     "link": "https://aestetica.it/attivita/estetica-group-srl/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/estetica-group-srl.webp",
+    "boxed": true
     },
     {
     "name": "Esthelogue",
     "pad": "1",
     "stand": "168",
     "link": "https://aestetica.it/attivita/esthelogue/",
-    "logo": null,
+    "logo": "media/espositori/es.webp",
     "boxed": false
     },
     {
@@ -375,7 +375,7 @@
     "pad": "1",
     "stand": "163",
     "link": "https://aestetica.it/attivita/eurovetrocap-srl/",
-    "logo": null,
+    "logo": "media/espositori/eurovetrocap-spa.webp",
     "boxed": false
     },
     {
@@ -383,7 +383,7 @@
     "pad": "2",
     "stand": "202",
     "link": "https://aestetica.it/attivita/evershine/",
-    "logo": null,
+    "logo": "media/espositori/evershine-stanislaw-kubiak.webp",
     "boxed": false
     },
     {
@@ -391,7 +391,7 @@
     "pad": "2",
     "stand": "206",
     "link": "https://aestetica.it/attivita/fashion-divisa/",
-    "logo": null,
+    "logo": "media/espositori/fashion-divisa.webp",
     "boxed": false
     },
     {
@@ -399,7 +399,7 @@
     "pad": "2",
     "stand": "269",
     "link": "https://aestetica.it/attivita/fema-scuola-professionale/",
-    "logo": null,
+    "logo": "media/espositori/fema-formazione-professionale.webp",
     "boxed": false
     },
     {
@@ -415,7 +415,7 @@
     "pad": "1",
     "stand": "112",
     "link": "https://aestetica.it/attivita/fidest-srls/",
-    "logo": null,
+    "logo": "media/espositori/fidest.webp",
     "boxed": false
     },
     {
@@ -431,7 +431,7 @@
     "pad": "1",
     "stand": "110",
     "link": "https://aestetica.it/attivita/flama-beauty-tek/",
-    "logo": null,
+    "logo": "media/partner/flama-beauty-tek.webp",
     "boxed": false
     },
     {
@@ -439,7 +439,7 @@
     "pad": "3",
     "stand": "387",
     "link": "https://aestetica.it/attivita/francesca-ragone/",
-    "logo": null,
+    "logo": "media/espositori/francesca-ragone.webp",
     "boxed": false
     },
     {
@@ -455,7 +455,7 @@
     "pad": "1",
     "stand": "150",
     "link": "https://aestetica.it/attivita/ginevra-cosmetica/",
-    "logo": null,
+    "logo": "media/espositori/ginevra-cosmetica.webp",
     "boxed": false
     },
     {
@@ -463,7 +463,7 @@
     "pad": "2",
     "stand": "250",
     "link": "https://aestetica.it/attivita/gioie-di-damiano/",
-    "logo": null,
+    "logo": "media/espositori/gioie-di-damiano.webp",
     "boxed": false
     },
     {
@@ -471,7 +471,7 @@
     "pad": "2",
     "stand": "251",
     "link": "https://aestetica.it/attivita/gl-cosmetics/",
-    "logo": null,
+    "logo": "media/espositori/gl-cosmetics.webp",
     "boxed": false
     },
     {
@@ -487,7 +487,7 @@
     "pad": "3",
     "stand": "362",
     "link": "https://aestetica.it/attivita/hd-nails/",
-    "logo": null,
+    "logo": "media/espositori/hd-nails.webp",
     "boxed": false
     },
     {
@@ -503,47 +503,47 @@
     "pad": "2",
     "stand": "203",
     "link": "https://aestetica.it/attivita/idea-beauty-srls/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/idea-beauty-srls.webp",
+    "boxed": true
     },
     {
     "name": "INails",
     "pad": "3",
     "stand": "302",
     "link": "https://aestetica.it/attivita/inails/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/inails.webp",
+    "boxed": true
     },
     {
     "name": "Iryna Lash Studio",
     "pad": "2",
     "stand": "263",
     "link": "https://aestetica.it/attivita/iryna-lash-studio/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/iryna-lash-studio.webp",
+    "boxed": true
     },
     {
     "name": "Italwax",
     "pad": "1",
     "stand": "174",
     "link": "https://aestetica.it/attivita/italwax/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/italwax.webp",
+    "boxed": true
     },
     {
     "name": "JOIE DE VIVRE Healthy Skin Cosmetics",
     "pad": "2",
     "stand": "273",
     "link": "https://aestetica.it/attivita/joie-de-vivre-healthy-skin-cosmetics/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/joie-de-vivre-healthy-skin-cosmetics.webp",
+    "boxed": true
     },
     {
     "name": "Jonathan divisione estetica",
     "pad": "1",
     "stand": "127",
     "link": "https://aestetica.it/attivita/jonathan-divisione-estetica/",
-    "logo": null,
+    "logo": "media/espositori/jonathan-divisione-estetica.webp",
     "boxed": false
     },
     {
@@ -567,7 +567,7 @@
     "pad": "1",
     "stand": "106",
     "link": "https://aestetica.it/attivita/ks-beauty-trend/",
-    "logo": null,
+    "logo": "media/espositori/ks-beauty-trend.webp",
     "boxed": false
     },
     {
@@ -575,23 +575,23 @@
     "pad": "3",
     "stand": "307",
     "link": "https://aestetica.it/attivita/la-beaute-srl/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/la-beaute-srl.webp",
+    "boxed": true
     },
     {
     "name": "LA MALEFICA – COSMESI ORIGINALE ITALIANA",
     "pad": "1",
     "stand": "170",
     "link": "https://aestetica.it/attivita/la-malefica/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/la-malefica.webp",
+    "boxed": true
     },
     {
     "name": "LaCouvette Srl",
     "pad": "1",
     "stand": "144",
     "link": "https://aestetica.it/attivita/lacouvette-srl/",
-    "logo": null,
+    "logo": "media/espositori/la-couvette-srl.webp",
     "boxed": false
     },
     {
@@ -599,7 +599,7 @@
     "pad": "3",
     "stand": "328",
     "link": "https://aestetica.it/attivita/lady-nail-2/",
-    "logo": null,
+    "logo": "media/espositori/lady-nail-2.webp",
     "boxed": false
     },
     {
@@ -607,7 +607,7 @@
     "pad": "1",
     "stand": "151",
     "link": "https://aestetica.it/attivita/lakshmi/",
-    "logo": null,
+    "logo": "media/espositori/lakshmi.webp",
     "boxed": false
     },
     {
@@ -631,7 +631,7 @@
     "pad": "1",
     "stand": "376/B",
     "link": "https://aestetica.it/attivita/leaseir/",
-    "logo": null,
+    "logo": "media/espositori/leaseir.webp",
     "boxed": false
     },
     {
@@ -639,7 +639,7 @@
     "pad": "1",
     "stand": "143",
     "link": "https://aestetica.it/attivita/lemi-group/",
-    "logo": null,
+    "logo": "media/espositori/lemi-group.webp",
     "boxed": false
     },
     {
@@ -663,7 +663,7 @@
     "pad": "3",
     "stand": "359",
     "link": "https://aestetica.it/attivita/love-nails-rivenditore/",
-    "logo": null,
+    "logo": "media/espositori/love-nails-rivenditore.webp",
     "boxed": false
     },
     {
@@ -671,15 +671,15 @@
     "pad": "1",
     "stand": "121",
     "link": "https://aestetica.it/attivita/lpg-italia/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/lpg-italia-srl.webp",
+    "boxed": true
     },
     {
     "name": "Luña Aesthetic Group",
     "pad": "1",
     "stand": "173",
     "link": "https://aestetica.it/attivita/luna-aesthetic-group/",
-    "logo": null,
+    "logo": "media/espositori/luna-aesthetic-group.webp",
     "boxed": false
     },
     {
@@ -687,7 +687,7 @@
     "pad": "3",
     "stand": "315",
     "link": "https://aestetica.it/attivita/made-in-estetica/",
-    "logo": null,
+    "logo": "media/espositori/made-in-estetica.webp",
     "boxed": false
     },
     {
@@ -695,23 +695,23 @@
     "pad": "3",
     "stand": "306",
     "link": "https://aestetica.it/attivita/magic-sun-2/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/magic-sun-2.webp",
+    "boxed": true
     },
     {
     "name": "MAISON GROUP",
     "pad": "1",
     "stand": "166-171",
     "link": "https://aestetica.it/attivita/maison-group/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/maison-trading-srl.webp",
+    "boxed": true
     },
     {
     "name": "MAJIDA COSMETICS",
     "pad": "3",
     "stand": "369",
     "link": "https://aestetica.it/attivita/majida-cosmetics/",
-    "logo": null,
+    "logo": "media/espositori/majida-cosmetics.webp",
     "boxed": false
     },
     {
@@ -727,7 +727,7 @@
     "pad": "1",
     "stand": "184",
     "link": "https://aestetica.it/attivita/medpharm-engineering-srl/",
-    "logo": null,
+    "logo": "media/espositori/medpharm.webp",
     "boxed": false
     },
     {
@@ -743,7 +743,7 @@
     "pad": "1",
     "stand": "156",
     "link": "https://aestetica.it/attivita/mesorga-milano/",
-    "logo": null,
+    "logo": "media/espositori/mesorga-milano.webp",
     "boxed": false
     },
     {
@@ -751,7 +751,7 @@
     "pad": "3",
     "stand": "372",
     "link": "https://aestetica.it/attivita/mida-nail-care/",
-    "logo": null,
+    "logo": "media/espositori/mida-nail-care.webp",
     "boxed": false
     },
     {
@@ -759,7 +759,7 @@
     "pad": "2",
     "stand": "223",
     "link": "https://aestetica.it/attivita/moart-make-up/",
-    "logo": null,
+    "logo": "media/espositori/moart-make-up.webp",
     "boxed": false
     },
     {
@@ -767,7 +767,7 @@
     "pad": "3",
     "stand": "370",
     "link": "https://aestetica.it/attivita/mr-pmu/",
-    "logo": null,
+    "logo": "media/espositori/mr-pmu.webp",
     "boxed": false
     },
     {
@@ -775,7 +775,7 @@
     "pad": "2",
     "stand": "222",
     "link": "https://aestetica.it/attivita/murat-parfume/",
-    "logo": null,
+    "logo": "media/espositori/murat-parfume.webp",
     "boxed": false
     },
     {
@@ -783,7 +783,7 @@
     "pad": "3",
     "stand": "327",
     "link": "https://aestetica.it/attivita/musa-srl/",
-    "logo": null,
+    "logo": "media/espositori/musa-srl.webp",
     "boxed": false
     },
     {
@@ -791,7 +791,7 @@
     "pad": "2",
     "stand": "264",
     "link": "https://aestetica.it/attivita/nail-concept/",
-    "logo": null,
+    "logo": "media/espositori/nail-concept.webp",
     "boxed": false
     },
     {
@@ -799,7 +799,7 @@
     "pad": "3",
     "stand": "304",
     "link": "https://aestetica.it/attivita/naila-beauty/",
-    "logo": null,
+    "logo": "media/espositori/naila-beauty.webp",
     "boxed": false
     },
     {
@@ -807,15 +807,15 @@
     "pad": "3",
     "stand": "374",
     "link": "https://aestetica.it/attivita/nailab/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/nailab.webp",
+    "boxed": true
     },
     {
     "name": "Nails company S.C.",
     "pad": "3",
     "stand": "373",
     "link": "https://aestetica.it/attivita/nails-company-s-c-2/",
-    "logo": null,
+    "logo": "media/espositori/nails-company-s-c-2.webp",
     "boxed": false
     },
     {
@@ -823,15 +823,15 @@
     "pad": "1",
     "stand": "155",
     "link": "https://aestetica.it/attivita/nativea/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/nativea.webp",
+    "boxed": true
     },
     {
     "name": "NaturaeL Officina Cosmetica",
     "pad": "3",
     "stand": "379",
     "link": "https://aestetica.it/attivita/naturael-officina-cosmetica/",
-    "logo": null,
+    "logo": "media/espositori/naturael-officina-cosmetica.webp",
     "boxed": false
     },
     {
@@ -839,7 +839,7 @@
     "pad": "3",
     "stand": "303",
     "link": "https://aestetica.it/attivita/new-beauty-lab/",
-    "logo": null,
+    "logo": "media/espositori/new-beauty-lab-di-carrano-chiara.webp",
     "boxed": false
     },
     {
@@ -847,31 +847,31 @@
     "pad": "2",
     "stand": "205",
     "link": "https://aestetica.it/attivita/nima-group/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/nima-group.webp",
+    "boxed": true
     },
     {
     "name": "Nipar Bellezza all’Avanguardia",
     "pad": "2",
     "stand": "258",
     "link": "https://aestetica.it/attivita/nipar-srl-unipersonale/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/nipar-srl-unipersonale.webp",
+    "boxed": true
     },
     {
     "name": "PANASONIC",
     "pad": "2",
     "stand": "237",
     "link": "https://aestetica.it/attivita/panasonic/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/panasonic.webp",
+    "boxed": true
     },
     {
     "name": "Pfe Extension luxury hair",
     "pad": "2",
     "stand": "244",
     "link": "https://aestetica.it/attivita/pfe-extension-luxury-hair/",
-    "logo": null,
+    "logo": "media/espositori/pfe-extension-luxury-hair.webp",
     "boxed": false
     },
     {
@@ -879,7 +879,7 @@
     "pad": "2",
     "stand": "255",
     "link": "https://aestetica.it/attivita/pin-up/",
-    "logo": null,
+    "logo": "media/espositori/pin-up.webp",
     "boxed": false
     },
     {
@@ -887,8 +887,8 @@
     "pad": "2",
     "stand": "204",
     "link": "https://aestetica.it/attivita/postquam-cosmetic-sl/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/postquam-cosmetic-sl.webp",
+    "boxed": true
     },
     {
     "name": "PREIMED SRL",
@@ -919,7 +919,7 @@
     "pad": "1",
     "stand": "117",
     "link": "https://aestetica.it/attivita/q-italy-srl/",
-    "logo": null,
+    "logo": "media/espositori/q-italy-srl.webp",
     "boxed": false
     },
     {
@@ -927,23 +927,23 @@
     "pad": "2",
     "stand": "209A",
     "link": "https://aestetica.it/attivita/rady-nails/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/rady-nails.webp",
+    "boxed": true
     },
     {
     "name": "RE BEL NAILS",
     "pad": "3",
     "stand": "367",
     "link": "https://aestetica.it/attivita/re-bel-nails/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/re-bel-nails.webp",
+    "boxed": true
     },
     {
     "name": "REMYS",
     "pad": "2",
     "stand": "212",
     "link": "https://aestetica.it/attivita/remys/",
-    "logo": null,
+    "logo": "media/espositori/remys.webp",
     "boxed": false
     },
     {
@@ -951,7 +951,7 @@
     "pad": "1",
     "stand": "130",
     "link": "https://aestetica.it/attivita/rhea-cosmetics-research/",
-    "logo": null,
+    "logo": "media/espositori/rhea-cosmetics-research.webp",
     "boxed": false
     },
     {
@@ -959,7 +959,7 @@
     "pad": "3",
     "stand": "347",
     "link": "https://aestetica.it/attivita/scuola-di-formazione-professionale-studio-in/",
-    "logo": null,
+    "logo": "media/espositori/studio-in.webp",
     "boxed": false
     },
     {
@@ -967,7 +967,7 @@
     "pad": "3",
     "stand": "363",
     "link": "https://aestetica.it/attivita/selavienails-cosmetichs/",
-    "logo": null,
+    "logo": "media/espositori/selavienails-cosmetichs.webp",
     "boxed": false
     },
     {
@@ -975,8 +975,8 @@
     "pad": "2",
     "stand": "252",
     "link": "https://aestetica.it/attivita/hair-beauty/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/hair-beauty.webp",
+    "boxed": true
     },
     {
     "name": "SELENIA ITALIA",
@@ -991,15 +991,15 @@
     "pad": "3",
     "stand": "349",
     "link": "https://aestetica.it/attivita/senko-professional/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/senko-professional.webp",
+    "boxed": true
     },
     {
     "name": "Sibook",
     "pad": "2",
     "stand": "207",
     "link": "https://aestetica.it/attivita/sibook/",
-    "logo": null,
+    "logo": "media/espositori/sibook.webp",
     "boxed": false
     },
     {
@@ -1007,7 +1007,7 @@
     "pad": "1",
     "stand": "159",
     "link": "https://aestetica.it/attivita/sifarma/",
-    "logo": null,
+    "logo": "media/espositori/gianluca-mech.webp",
     "boxed": false
     },
     {
@@ -1015,7 +1015,7 @@
     "pad": "3",
     "stand": "316",
     "link": "https://aestetica.it/attivita/eurovit-sas-di-sannino-gennaro-c/",
-    "logo": null,
+    "logo": "media/espositori/eurovit-sas-di-sannino-gennaro-c.webp",
     "boxed": false
     },
     {
@@ -1023,7 +1023,7 @@
     "pad": "1",
     "stand": "139",
     "link": "https://aestetica.it/attivita/soluzione-beauty/",
-    "logo": null,
+    "logo": "media/espositori/soluzione-beauty.webp",
     "boxed": false
     },
     {
@@ -1047,15 +1047,15 @@
     "pad": "3",
     "stand": "320",
     "link": "https://aestetica.it/attivita/teco-srl/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/teco-srl.webp",
+    "boxed": true
     },
     {
     "name": "Teina Adam",
     "pad": "3",
     "stand": "378",
     "link": "https://aestetica.it/attivita/teina-adam/",
-    "logo": null,
+    "logo": "media/espositori/teina-adam-sas-di-siniscalchi-renato.webp",
     "boxed": false
     },
     {
@@ -1079,7 +1079,7 @@
     "pad": "1",
     "stand": "147",
     "link": "https://aestetica.it/attivita/toskani/",
-    "logo": null,
+    "logo": "media/espositori/toskani.webp",
     "boxed": false
     },
     {
@@ -1087,7 +1087,7 @@
     "pad": "3",
     "stand": "322",
     "link": "https://aestetica.it/attivita/treatwell-italia/",
-    "logo": null,
+    "logo": "media/espositori/treatwell-italia.webp",
     "boxed": false
     },
     {
@@ -1095,7 +1095,7 @@
     "pad": "2",
     "stand": "254",
     "link": "https://aestetica.it/attivita/tutto-al-cuore/",
-    "logo": null,
+    "logo": "media/espositori/tutto-al-cuore.webp",
     "boxed": false
     },
     {
@@ -1103,7 +1103,7 @@
     "pad": "3",
     "stand": "246",
     "link": "https://aestetica.it/attivita/tuttoperlestetica-2/",
-    "logo": null,
+    "logo": "media/espositori/tuttoperlestetica-2.webp",
     "boxed": false
     },
     {
@@ -1111,15 +1111,15 @@
     "pad": "2",
     "stand": "259",
     "link": "https://aestetica.it/attivita/vanity-rose/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/vanity-rose.webp",
+    "boxed": true
     },
     {
     "name": "VGR Official Italia",
     "pad": "2",
     "stand": "238",
     "link": "https://aestetica.it/attivita/vgr-official-italia/",
-    "logo": null,
+    "logo": "media/espositori/vgr-official-italia.webp",
     "boxed": false
     },
     {
@@ -1127,16 +1127,16 @@
     "pad": "1",
     "stand": "120",
     "link": "https://aestetica.it/attivita/wellness-world-srl/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/wellness-world-srl.webp",
+    "boxed": true
     },
     {
     "name": "Wimpernwelle Gmbh",
     "pad": "3",
     "stand": "351",
     "link": "https://aestetica.it/attivita/wimpernwelle-gmbh/",
-    "logo": null,
-    "boxed": false
+    "logo": "media/espositori/wimpernwelle-gmbh.webp",
+    "boxed": true
     },
     {
     "name": "Y&G Beauty – Distributore Ufficiale di ECLADO per l’Italia",
@@ -1151,7 +1151,7 @@
     "pad": "2",
     "stand": "239",
     "link": "https://aestetica.it/attivita/youbarber/",
-    "logo": null,
+    "logo": "media/espositori/youbarber.webp",
     "boxed": false
     }
     ];

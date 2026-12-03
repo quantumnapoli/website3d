@@ -242,6 +242,10 @@
   // nav: sfondo pieno dopo l'hero
   ScrollTrigger.create({ trigger: '.manifesto', start: 'top 60px', end: 'max', onToggle: (s) => document.querySelector('.nav').classList.toggle('is-solid', s.isActive) });
 
+  // i loghi arrivano in differita e cambiano le altezze: ricalcola i trigger (con debounce)
+  let rt;
+  const refreshSoon = () => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 150); };
+  document.querySelectorAll('img').forEach((i) => { if (!i.complete) i.addEventListener('load', refreshSoon, { once: true }); });
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   window.addEventListener('load', () => ScrollTrigger.refresh());
 })();

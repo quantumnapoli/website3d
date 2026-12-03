@@ -84,12 +84,12 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .panel__title { font: 400 clamp(32px, 3vw, 46px)/1 var(--serif); }
 .panel__count { font-size: 14px; color: var(--muted); }
 .panel__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
-.tile a { display: grid; place-items: center; height: clamp(44px, 7.2vh, 64px); padding: 6px 8px; border-radius: 10px; background: var(--paper); text-decoration: none; transition: background .3s, transform .3s; }
+.tile a { position: relative; display: block; height: clamp(44px, 7.2vh, 64px); border-radius: 10px; background: var(--paper); text-decoration: none; transition: background .3s, transform .3s; }
 .tile a:hover { background: #fff; transform: translateY(-2px); }
-.tile__mark { display: grid; place-items: center; width: 100%; height: 100%; }
-.tile__mark img { max-height: 100%; max-width: 100%; object-fit: contain; filter: grayscale(1); opacity: .85; transition: filter .3s, opacity .3s; }
+.tile__mark { position: absolute; inset: 6px 8px; display: block; }
+.tile__mark img { display: block; width: 100%; height: 100%; object-fit: contain; filter: grayscale(1); opacity: .85; transition: filter .3s, opacity .3s; }
 .tile a:hover img { filter: none; opacity: 1; }
-.tile__mark--text { font: 600 11px/1.15 var(--sans); text-align: center; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.tile__mark--text { display: -webkit-box; align-content: center; font: 600 11px/1.15 var(--sans); text-align: center; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 /* ---------- catalogo ---------- */
 .index { padding: clamp(80px, 12vw, 160px) var(--pad); max-width: 1320px; margin: 0 auto; }
@@ -117,8 +117,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .sponsor > * { max-width: 1320px; margin-left: auto; margin-right: auto; }
 .tier__label { margin: 0 0 16px; font-size: 14px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .sponsor__grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: end; }
-.fan__card { display: grid; place-items: center; padding: 40px; border-radius: 22px; background: var(--paper); border: 1px solid rgba(21, 17, 15, .08); transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .5s; }
-.fan__card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px -30px rgba(21, 17, 15, .45); }
+.fan__card { display: grid; place-items: center; padding: 40px; border-radius: 22px; background: var(--paper); border: 1px solid rgba(21, 17, 15, .08); transition: box-shadow .5s; }
+.fan__card:hover { box-shadow: 0 24px 50px -30px rgba(21, 17, 15, .45); }
 .tier--gold .fan__card { min-height: clamp(260px, 30vw, 400px); }
 .tier--gold .fan__logo { width: min(440px, 80%); }
 .tier--silver .fan__card { min-height: clamp(200px, 22vw, 300px); }
@@ -171,7 +171,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   .progress { width: 100%; }
   .panel { width: 88vw; padding: 16px; }
   .panel__grid { grid-template-columns: repeat(5, 1fr); gap: 4px; }
-  .tile a { height: 40px; padding: 4px 5px; border-radius: 8px; }
+  .tile a { height: 40px; border-radius: 8px; }
+  .tile__mark { inset: 4px 5px; }
   .tile__mark--text { font-size: 8px; }
   .index__list { grid-template-columns: 1fr; }
   .row__link { grid-template-columns: 56px 1fr auto; gap: 12px; }
