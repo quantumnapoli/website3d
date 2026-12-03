@@ -11,11 +11,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <!-- se si arriva con la transizione, lo schermo parte già coperto (niente lampo bianco) -->
+  <script>try { if (sessionStorage.getItem('aestetica:pt')) { document.documentElement.classList.add('pt-arriving'); setTimeout(() => document.documentElement.classList.remove('pt-arriving'), 3000); } } catch (e) {}</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script src="data.js" defer></script>
   <script src="dettagli.js" defer></script>
+  <script src="transizione.js" defer></script>
   <script src="espositore.js" defer></script>
 </head>
 <body data-no-webgl class="ex-page">

@@ -399,3 +399,15 @@ h1, h2, h3, .manifesto__text, .ev__t, .row__name, .pager__name, .ex-spot__big st
 /* azzurro Aestetica come unico colore: la CTA del menu */
 .nav.is-solid .nav__cta { background: var(--accent); border-color: var(--accent); color: #fff; }
 .nav.is-solid .nav__cta:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* ---------- transizione verso la scheda espositore ---------- */
+.pt { position: fixed; inset: 0; z-index: 1000; pointer-events: none; perspective: 1200px; }
+.pt__blue, .pt__ink { position: absolute; inset: 0; will-change: clip-path; }
+.pt__blue { background: var(--blue); }
+.pt__ink { background: var(--ink); }
+.pt__card { position: fixed; display: grid; place-items: center; padding: 6%; background: var(--paper); box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .9); transform-style: preserve-3d; overflow: hidden; }
+.pt__card img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; }
+.pt__card.is-text { font: 500 clamp(20px, 3vw, 40px)/1 var(--serif); letter-spacing: -.04em; color: var(--ink); text-align: center; }
+.pt__name { position: fixed; left: 0; right: 0; bottom: 16vh; margin: 0; text-align: center; overflow: hidden; color: #fff; font: 500 clamp(32px, 5vw, 72px)/1.05 var(--serif); letter-spacing: -.04em; padding: 0 var(--pad) .1em; }
+.pt__name span { display: inline-block; }
+html.pt-arriving body::before { content: ''; position: fixed; inset: 0; z-index: 999; background: var(--ink); }

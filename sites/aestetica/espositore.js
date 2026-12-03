@@ -93,7 +93,7 @@
   if (same.length) {
     moreTitle.textContent = `Nello stesso padiglione · ${same.length} aziende`;
     for (let k = 0; k < 2; k++) same.forEach((e) => {
-      const a = el('a', 'ex-more__item'); a.href = page(e); a.title = e.name;
+      const a = el('a', 'ex-more__item'); a.href = page(e); a.title = e.name; a.dataset.name = e.name;
       if (k) { a.tabIndex = -1; a.setAttribute('aria-hidden', 'true'); }
       a.append(img(e.logo, k ? '' : e.name)); row.append(a);
     });
@@ -105,12 +105,13 @@
   const next = exhibitors[(i0 + 1) % exhibitors.length];
   const pager = $('.ex-pager');
   [[prev, 'Precedente', 'prev'], [next, 'Successivo', 'next']].forEach(([e, label, cls]) => {
-    const a = el('a', `pager pager--${cls}`); a.href = page(e);
+    const a = el('a', `pager pager--${cls}`); a.href = page(e); a.dataset.name = e.name; if (e.logo) a.dataset.logo = e.logo;
     a.append(el('span', 'pager__label', `${cls === 'prev' ? '←' : ''} ${label} ${cls === 'next' ? '→' : ''}`.trim()), el('span', 'pager__name', e.name));
     pager.append(a);
   });
 
-  if (reduced) { document.documentElement.classList.add('is-static'); return; }
+  const T = window.AestTransition;
+  if (reduced) { document.documentElement.classList.add('is-static'); if (T) T.arrive(card, () => {}); return; }
 
   // ---------- smooth scroll ----------
   if (window.Lenis) {
@@ -130,11 +131,15 @@
     nameEl.append(w);
     if (wi < arr.length - 1) nameEl.append(' ');
   });
-  gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .fromTo('.ex-hero__card', { rotationY: -70, rotationX: 12, autoAlpha: 0, scale: 0.85 }, { rotationY: 0, rotationX: 0, autoAlpha: 1, scale: 1, duration: 1.6 }, 0)
-    .from(letters, { yPercent: 110, duration: 1.1, stagger: Math.min(0.04, 0.9 / letters.length) }, 0.15)
-    .from('.crumbs, .ex-hero .kicker', { autoAlpha: 0, y: 12, duration: 0.8 }, 0.3)
-    .from('.ex-hero__where li, .ex-hero__years, .ex-hero__ctas > *', { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.06 }, 0.6);
+  // ingresso: se si arriva con la transizione la card è già in posa, altrimenti si gira da sola
+  const intro = (came) => {
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    if (!came) tl.fromTo('.ex-hero__card', { rotationY: -70, rotationX: 12, autoAlpha: 0, scale: 0.85 }, { rotationY: 0, rotationX: 0, autoAlpha: 1, scale: 1, duration: 1.6 }, 0);
+    tl.from(letters, { yPercent: 110, duration: 1.1, stagger: Math.min(0.04, 0.9 / letters.length) }, 0.15)
+      .from('.crumbs, .ex-hero .kicker', { autoAlpha: 0, y: 12, duration: 0.8 }, 0.3)
+      .from('.ex-hero__where li, .ex-hero__years, .ex-hero__ctas > *', { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.06 }, 0.6);
+  };
+  if (T) T.arrive(card, intro); else intro(false);
 
   // la card del logo segue il puntatore (su touch resta ferma)
   if (matchMedia('(hover: hover)').matches) {

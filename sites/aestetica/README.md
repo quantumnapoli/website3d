@@ -23,6 +23,8 @@ Richieste successive:
 
 > passa a bianco e nero con l'azzurro Aestetica
 
+> la transizione per aprire una scheda deve essere fighissima
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -78,6 +80,7 @@ Richieste successive:
 | Sponsor e partner | 007 rotating_circle + 040 dual_rotating_circles | orbita ellittica pinnata: anello interno sponsor, esterno partner; il nome del logo in primo piano compare al centro |
 | Milano | 044 spotlight_reveal | la foto si apre a cerchio |
 | Ticket | 010 horizontal_text_scroll | fascia di testo guidata dallo scroll |
+| Apertura scheda | transizione su misura (`transizione.js`) | tende azzurra e nera dal riquadro cliccato, il logo vola al centro su una card e si posa sul logo della scheda (FLIP tra le due pagine via sessionStorage) |
 | Pagina espositore | card 3D che segue il mouse, 006 sulla storia, 037 sui marchi, 013 sugli altri espositori del padiglione | |
 | Chiusura | 013 infinite_marquee | marchi a tutta larghezza dietro la CTA |
 

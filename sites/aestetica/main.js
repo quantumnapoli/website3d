@@ -73,7 +73,7 @@
     const grid = el('ul', 'panel__grid');
     list.forEach((e) => {
       const li = el('li', 'tile');
-      const a = el('a'); a.href = page(e); a.title = `${e.name} · ${where(e)}`;
+      const a = el('a'); a.href = page(e); a.title = `${e.name} · ${where(e)}`; a.dataset.name = e.name;
       a.append(mark(e, 'tile__mark'));
       li.append(a);
       grid.append(li);
@@ -102,8 +102,8 @@
     const li = el('li', 'row');
     li.dataset.pad = e.pad || '';
     li.dataset.q = e.name.toLowerCase();
-    const a = el('a', 'row__link'); a.href = page(e);
-    const logo = el('span', 'row__logo');
+    const a = el('a', 'row__link'); a.href = page(e); a.dataset.name = e.name;
+    const logo = el('span', 'row__logo'); logo.dataset.ptBox = '';
     if (e.logo) logo.append(img(e.logo, '')); else logo.textContent = e.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
     a.append(logo, el('span', 'row__name', e.name), el('span', 'row__stand', where(e)), el('span', 'row__go', '→'));
     li.append(a);
