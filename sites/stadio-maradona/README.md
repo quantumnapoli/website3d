@@ -217,9 +217,24 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 - Gli extra (quartiere, spettacolo, suono) girano in un ciclo protetto: se uno lancia un errore si spegne da solo
   e lo stadio continua a essere disegnato.
 
+### Speaker, pedana e testi animati (dicembre 2026)
+
+- **Annuncio dello speaker** sui due busti 3D: al primo piano parte la voce dello stadio "Con il numero undici… Kevin…
+  DE BRUYNE!" / "Con il numero otto… Scott… McTOMINAY!". Voce ElevenLabs "Marco" (italiano, modello v4), due prese
+  per giocatore unite con ffmpeg con una pausa e un'eco da impianto di stadio (`media/audio/speaker-*.mp3`, ~5 s, 64 KB).
+  Mentre parla lo speaker il coro e il brusio si abbassano; sul cognome la folla esplode con boato e tamburo.
+  Si sente solo con l'audio acceso (si accende al primo tocco sulla pagina).
+- **Pedana più stretta**: raggio della base da 1,25 a 0,80 m, colonna appena più snella e più alta; numero e scritta
+  sul piano ridisegnati per la nuova misura, alone a terra ridotto.
+- **Testi animati**: quando il caricamento sfuma entra "Casa Azzurra" lettera per lettera, poi la presentazione parola
+  per parola e l'invito a scorrere; scorrendo il blocco del titolo sale e sfuma. Ogni battuta (1959, 1990, 54.726)
+  entra quando arriva a schermo: il numero si scopre di lato e scorre fino al valore vero, il titolo sale parola per
+  parola, poi il testo; uscendo dallo schermo la battuta si ritira, tornando indietro rientra. Solo trasformazioni e
+  opacità (nessun ricalcolo di layout); con "riduci movimento" i testi restano fermi.
+
 ### Verifiche
 
-- `scripts/check-city.mjs [--only=desktop|mobile]`: esterno costruito, quartiere di sera, giorno e alba, vista radente
+- `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente
   di notte, volo del drone, coreografia, torce, tiro in porta concluso, zero errori.
 
 ## Stato e note

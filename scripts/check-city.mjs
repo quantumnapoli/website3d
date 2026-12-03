@@ -48,6 +48,23 @@ for (const vp of VPS) {
   await page.screenshot({ path: join(out, `${vp.name}-00-arrivo.png`) });
   // con il rendering software il caricamento può durare più del previsto: si aspetta che il velo sparisca
   await page.waitForSelector('#pre', { state: 'detached', timeout: 180000 }).catch(() => {});
+  // testi: "Casa Azzurra" entra a fine caricamento, poi ogni battuta allo scroll
+  await page.waitForTimeout(2600);
+  await page.screenshot({ path: join(out, `${vp.name}-00-titolo.png`) });
+  const heroIn = await page.evaluate(() => {
+    const c = [...document.querySelectorAll('.hero__title .c')], w = [...document.querySelectorAll('.hero__sub .c')];
+    return c.length > 5 && c.every((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.abs(m.m42) < 1; }) && w.every((e) => Number(getComputedStyle(e).opacity) > 0.99);
+  });
+  ok(`[${vp.name}] titolo e presentazione entrati`, heroIn);
+  for (const i of [1, 2, 3]) {
+    await page.evaluate((i) => { const b = document.querySelectorAll('.beat--fact')[i - 1]; window.scrollTo(0, b.getBoundingClientRect().top + scrollY - innerHeight * 0.15); }, i);
+    await page.waitForTimeout(2200);
+    await page.screenshot({ path: join(out, `${vp.name}-00-battuta-${i}.png`) });
+    const num = await page.evaluate((i) => document.querySelector(`#fact${i}-num`).textContent, i);
+    ok(`[${vp.name}] battuta ${i} animata (numero ${num})`, ['1959', '1990', '54.726'][i - 1] === num);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(800);
   await page.click('.nav__cta', { timeout: 120000 });
   await page.waitForTimeout(4500);
   // vista d'insieme molto larga, di sera
@@ -73,6 +90,24 @@ for (const vp of VPS) {
     return on1;
   });
   ok(`[${vp.name}] suono acceso al primo gesto`, snd === true);
+  // annuncio dello speaker sul busto: file audio decodificabile e primo piano
+  const voice = await page.evaluate(async () => {
+    const ac = new AudioContext();
+    const out = [];
+    for (const f of ['speaker-de-bruyne', 'speaker-mctominay']) {
+      const b = await fetch(`media/audio/${f}.mp3`).then((r) => r.arrayBuffer()).then((ab) => ac.decodeAudioData(ab)).catch(() => null);
+      out.push(b ? b.duration : 0);
+    }
+    return out;
+  });
+  ok(`[${vp.name}] annunci speaker decodificati (${voice.map((d) => d.toFixed(1)).join(' s, ')} s)`, voice.every((d) => d > 3));
+  await page.evaluate(() => window.__exp.toField());
+  await page.waitForTimeout(3500);
+  await page.evaluate(() => window.__exp.focusHero(0));
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: join(out, `${vp.name}-02b-busto.png`) });
+  await page.evaluate(() => window.__exp.toOverview && window.__exp.toOverview());
+  await page.waitForTimeout(2500);
   // volo
   await page.evaluate(() => window.__exp.startDrone());
   for (const t of [0.12, 0.4, 0.62, 0.85]) {

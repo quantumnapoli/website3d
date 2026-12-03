@@ -428,13 +428,37 @@ export function createSound() {
     burst(t, { gain: 0.4, freq: 3200, q: 1, decay: 0.004, len: 0.03 });
     burst(t + 0.07, { gain: 0.3, freq: 2200, q: 1, decay: 0.006, len: 0.04 });
   }
+  /** speaker dello stadio: annuncio registrato (nome e numero), la folla abbassa il coro e poi esplode sul cognome */
+  const voices = new Map();
+  let voiceSrc = null, duckUntil = 0;
+  function announce(src, surnameAt = 3.1) {
+    if (!ctx || !on) return;
+    if (voiceSrc) { try { voiceSrc.stop(); } catch (e) { /* già finito */ } voiceSrc = null; }
+    const play = (buf) => {
+      if (!on) return;
+      const t = ctx.currentTime + 0.05;
+      const s = ctx.createBufferSource(); s.buffer = buf;
+      const g = ctx.createGain(); g.gain.value = 1.25;
+      s.connect(g).connect(master); s.start(t);
+      voiceSrc = s; s.onended = () => { if (voiceSrc === s) voiceSrc = null; };
+      duckUntil = t + surnameAt;
+      // sul cognome: boato e tamburo
+      const at = (surnameAt + 0.1) * 1000;
+      setTimeout(() => { roar(1, 5); thump(ctx.currentTime, { gain: 0.55 }); thump(ctx.currentTime + 0.38, { gain: 0.45 }); }, at);
+    };
+    if (voices.has(src)) { voices.get(src).then((b) => b && play(b)); return; }
+    const p = fetch(src).then((r) => r.arrayBuffer()).then((ab) => ctx.decodeAudioData(ab)).catch(() => null);
+    voices.set(src, p);
+    p.then((b) => b && play(b));
+  }
   /** near: 0..1 quanto la camera è dentro la folla; ola: 0..1 quanto la ola è vicina; hype: 0..1; olaPan: -1..1 da che lato arriva */
   function update(near, ola, hype, olaSide = 0) {
     if (!ctx || !on) return;
     const t = ctx.currentTime;
-    bed.gain.setTargetAtTime(0.3 + near * 0.35 + ola * 0.3, t, 0.3);
+    const duck = t < duckUntil ? 0.35 : 1; // lo speaker parla: la folla si abbassa
+    bed.gain.setTargetAtTime((0.3 + near * 0.35 + ola * 0.3) * duck, t, 0.3);
     bedF.frequency.setTargetAtTime(500 + near * 500 + ola * 600, t, 0.3);
-    chantG.gain.setTargetAtTime((0.12 + hype * 0.25) * (0.6 + 0.4 * Math.sin(t * 0.7)) * (0.4 + near * 0.6), t, 0.4);
+    chantG.gain.setTargetAtTime((0.12 + hype * 0.25) * (0.6 + 0.4 * Math.sin(t * 0.7)) * (0.4 + near * 0.6) * duck, t, 0.4);
     // ola: "ooooh" che cresce quando l'onda passa vicino e arriva dal lato giusto
     olaG.gain.setTargetAtTime(ola * 0.55, t, 0.12);
     olaF.frequency.setTargetAtTime(380 + ola * 160, t, 0.2);
@@ -453,7 +477,7 @@ export function createSound() {
     }
   }
   return {
-    toggle, armAuto, roar, whistle, kick, net, cards, flares, drone, shutter, update,
+    toggle, armAuto, roar, whistle, kick, net, cards, flares, drone, shutter, announce, update,
     onChange: (fn) => listeners.add(fn),
     get on() { return on; },
   };

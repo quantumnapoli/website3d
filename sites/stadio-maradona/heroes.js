@@ -1,5 +1,5 @@
 // Giocatori in 3D a mezzo busto: mesh GLB generate da Higgsfield (Meshy 7 ultra, image-to-3D) dalla foto
-// ufficiale del giocatore. Ogni busto sta sulla "pedana del campione": base larga con anello led, stemma e
+// ufficiale del giocatore. Ogni busto sta sulla "pedana del campione": base stretta con anello led, stemma e
 // numero sul piano, colonna laccata con il medaglione dello stemma davanti e il numero dietro.
 // Luci da studio dedicate (chiave, controluce azzurro) e mappa d'ambiente solo per i busti.
 import * as THREE from 'three';
@@ -7,8 +7,8 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import { RoomEnvironment } from './vendor/environments/RoomEnvironment.js';
 
 const BUST_H = 1.05;   // dalla vita alla testa, poco più del vero [S]
-const BASE_R = 1.25, BASE_H = 0.16;
-const COL_H = 0.62, COL_R0 = 0.36, COL_R1 = 0.44;
+const BASE_R = 0.8, BASE_H = 0.14; // base appena più larga della colonna, non una piattaforma
+const COL_H = 0.66, COL_R0 = 0.33, COL_R1 = 0.4;
 const TOP = BASE_H + COL_H; // quota su cui poggia il busto
 const AZ = '#37b6ea', AZ_LOGO = '#00a7e1', GOLD = '#d9b46a';
 
@@ -36,16 +36,16 @@ function drawTop(p, logo) {
   }
   // testo lungo il bordo, nella metà posteriore (quella davanti la occupa il numero)
   const label = `${p.cognome.toUpperCase()}  ·  ${p.numero}  ·  SSC NAPOLI  ·  `;
-  g.font = '400 34px beNapoli, sans-serif'; g.fillStyle = 'rgba(255,255,255,.7)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '400 40px beNapoli, sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)'; g.textAlign = 'center'; g.textBaseline = 'middle';
   const chars = [...label.repeat(2)];
-  const R = m * 0.79, span = Math.PI * 1.05, a0 = -Math.PI / 2 - span / 2; // arco in alto (= dietro, verso -z)
+  const R = m * 0.83, span = Math.PI * 1.05, a0 = -Math.PI / 2 - span / 2; // arco in alto (= dietro, verso -z)
   chars.forEach((ch, i) => {
     const a = a0 + (i / chars.length) * span;
     g.save(); g.translate(m + Math.cos(a) * R, m + Math.sin(a) * R); g.rotate(a + Math.PI / 2); g.fillText(ch, 0, 0); g.restore();
   });
   // numero grande davanti (in basso nella texture = verso +z)
-  g.save(); g.translate(m, m + m * 0.79);
-  g.font = '400 190px beNapoli, sans-serif'; g.fillStyle = '#ffffff'; g.shadowColor = AZ; g.shadowBlur = 30;
+  g.save(); g.translate(m, m + m * 0.8);
+  g.font = '400 150px beNapoli, sans-serif'; g.fillStyle = '#ffffff'; g.shadowColor = AZ; g.shadowBlur = 30;
   g.fillText(String(p.numero), 0, 0);
   g.restore();
   // stemma al centro (sotto la colonna resta visibile la corona dello stemma)
@@ -107,7 +107,7 @@ export function createHeroes(entries, { renderer, lights = true, logoSrc = 'medi
     const glowC = document.createElement('canvas'); glowC.width = glowC.height = 256;
     const gg = glowC.getContext('2d'); const rg = gg.createRadialGradient(128, 128, 60, 128, 128, 128);
     rg.addColorStop(0, 'rgba(55,182,234,.55)'); rg.addColorStop(1, 'rgba(55,182,234,0)'); gg.fillStyle = rg; gg.fillRect(0, 0, 256, 256);
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(BASE_R * 3.2, BASE_R * 3.2),
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(BASE_R * 2.8, BASE_R * 2.8),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowC), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
     glow.rotation.x = -Math.PI / 2; glow.position.y = 0.01;
     // colonna laccata con medaglione e numero; ghiere d'oro sopra e sotto

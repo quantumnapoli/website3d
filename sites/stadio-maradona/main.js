@@ -1,7 +1,7 @@
 // Stadio Maradona 3D — intro allo scroll + esploratore "vista dal posto".
 import {
   THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
-  webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion, dotTexture,
+  webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion, dotTexture, splitText,
 } from './_shared/engine/core.js';
 import { STADIUM, FACTS } from './data.js';
 import { makeCurve, buildSeatModel, standGeometry, ribbon, seatGeometry, tierProfile } from './stadium.js';
@@ -50,6 +50,47 @@ const lenis = smoothScroll();
 gsap.to('.hero-shade', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.intro', start: 'top top', end: () => `+=${Math.round(window.innerHeight * 0.45)}`, scrub: true } });
 customCursor();
 autoReveal();
+
+/* ---------- testi animati: il titolo entra a fine caricamento, ogni blocco entra ed esce con lo scroll ---------- */
+const heroIntro = (() => {
+  const title = $('.hero__title'), sub = $('.hero__sub'), hint = $('.scroll-hint');
+  const chars = splitText(title, 'chars'), words = splitText(sub, 'words');
+  if (reducedMotion) return null;
+  // stato iniziale nascosto dietro al preloader
+  gsap.set(chars, { yPercent: 118, rotate: 5 });
+  gsap.set(words, { yPercent: 70, opacity: 0 });
+  gsap.set(hint, { opacity: 0 });
+  return gsap.timeline({ paused: true })
+    .to(chars, { yPercent: 0, rotate: 0, duration: 1.15, ease: 'expo.out', stagger: 0.045 })
+    .to(words, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.022 }, 0.55)
+    .to(hint, { opacity: 1, duration: 0.6 }, '-=0.35');
+})();
+const playHero = () => heroIntro && !heroIntro.isActive() && heroIntro.progress() === 0 && heroIntro.play();
+// il blocco del titolo sale e sfuma mentre si scorre verso la prima battuta
+if (!reducedMotion) {
+  gsap.fromTo('.beat--hero', { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: 'none', immediateRender: false,
+    scrollTrigger: { trigger: '.intro', start: 'top top', end: () => `+=${Math.round(window.innerHeight * 0.6)}`, scrub: true } });
+}
+document.querySelectorAll('.beat--fact').forEach((beat) => {
+  const num = beat.querySelector('.beat__num'), h = beat.querySelector('h2'), p = beat.querySelector('p');
+  const right = beat.classList.contains('beat--right');
+  const hw = splitText(h, 'words'), pw = splitText(p, 'words');
+  if (reducedMotion) return;
+  // il numero scorre fino al valore vero (anni da 1900, quantità da zero)
+  const target = Number(num.textContent.replace(/\D/g, '')) || 0;
+  const from = target < 3000 ? 1900 : 0;
+  const fmt = (v) => (target >= 10000 ? Math.round(v).toLocaleString('it-IT') : String(Math.round(v)));
+  const count = { v: from };
+  const tl = gsap.timeline({ paused: true })
+    .fromTo(num, { clipPath: right ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', x: right ? 50 : -50 },
+      { clipPath: 'inset(0 0% 0 0%)', x: 0, duration: 1, ease: 'power4.out' })
+    .fromTo(count, { v: from }, { v: target, duration: 1.3, ease: 'power3.out', onUpdate: () => { num.textContent = fmt(count.v); } }, 0)
+    .fromTo(hw, { yPercent: 80, opacity: 0, rotate: 4 }, { yPercent: 0, opacity: 1, rotate: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0.18)
+    .fromTo(pw, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, ease: 'power3.out', stagger: 0.01 }, 0.5);
+  const play = () => tl.timeScale(1).play();
+  const back = () => tl.timeScale(2).reverse();
+  ScrollTrigger.create({ trigger: beat, start: 'top 68%', end: 'bottom 32%', onEnter: play, onEnterBack: play, onLeave: back, onLeaveBack: back });
+});
 
 /* =========================================================== scena */
 
@@ -233,8 +274,8 @@ function build(roster, cityData) {
   // due giocatori in 3D a mezzo busto davanti alla fila (prova di mesh generate da foto)
   const byslug = Object.fromEntries((roster ? roster.giocatori : []).map((p) => [p.slug, p]));
   const heroes = createHeroes([
-    { src: 'media/3d/kevin-de-bruyne.glb', player: byslug['kevin-de-bruyne'], x: -2.9, z: 6 },
-    { src: 'media/3d/scott-francis-mctominay.glb', player: byslug['scott-francis-mctominay'], x: 2.9, z: 6, bubble: true },
+    { src: 'media/3d/kevin-de-bruyne.glb', voice: 'media/audio/speaker-de-bruyne.mp3', player: byslug['kevin-de-bruyne'], x: -2.9, z: 6 },
+    { src: 'media/3d/scott-francis-mctominay.glb', voice: 'media/audio/speaker-mctominay.mp3', player: byslug['scott-francis-mctominay'], x: 2.9, z: 6, bubble: true },
   ].filter((e) => e.player), { renderer, lights: hiQ, onReady: () => preBump() });
   squad.group.add(heroes.group);
   const bubble = document.querySelector('#bubble');
@@ -662,6 +703,8 @@ function build(roster, cityData) {
     $('#sel-title').textContent = `${p.numero} · ${p.cognome}`;
     $('#sel-hint').textContent = `${[p.nome, p.cognome].filter(Boolean).join(' ')} · ${ROLE[p.ruolo]}. Trascina per guardarti intorno, "In campo" per tornare indietro.`;
     $('#stats').hidden = true;
+    // annuncio dello speaker con nome e numero (se l'audio è acceso)
+    if (it.voice) sound.announce(it.voice);
     const { eye, look } = heroes.focusPose(it);
     const fov = camera.aspect < 1 ? 50 : 32;
     fly(eye, look, fov, () => { controls.setSeat(eye, look, fov); controls.state.yawLimit = 0.7; mode = 'seat'; }, 2.0);
@@ -1409,6 +1452,8 @@ if (pre) {
     fill.style.strokeDashoffset = '0'; pct.textContent = '100';
     // uscita semplice: una dissolvenza, senza animazioni di lettere né voli di camera
     gsap.to(pre, { opacity: 0, duration: reducedMotion ? 0.01 : 0.5, ease: 'power1.out', onComplete: () => pre.remove() });
+    // a preloader che sfuma entra il titolo "Casa Azzurra" e poi il testo di presentazione
+    gsap.delayedCall(0.25, playHero);
   }
 }
 
@@ -1432,6 +1477,7 @@ if (webglAvailable()) {
 } else {
   noWebGLFallback();
   if (pre) pre.remove();
+  playHero();
   boot([]);
 }
 // lo scroll dentro l'esploratore è gestito dai controlli, non da Lenis
