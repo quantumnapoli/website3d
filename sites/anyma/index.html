@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANYMA — presents ÆDEN</title>
+  <meta name="description" content="Anyma: concept di esperienza 3D in tempo reale. Dal segnale alla Sphere, dal giardino di ÆDEN al world tour.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#03050a">
+  <meta property="og:title" content="ANYMA — presents ÆDEN">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%2303050a'/><circle cx='20' cy='20' r='9' fill='none' stroke='%23c0ccda' stroke-width='1.5'/><circle cx='20' cy='20' r='3' fill='%232bb2fc'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&family=Unbounded:wght@200;300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- LOADER: un punto di luce e la percentuale reale di costruzione della scena -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__dot"></span>
+      <span class="loader__pct"><span data-loader-pct>00</span></span>
+      <div class="loader__bar"><i></i></div>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="flash" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <header class="hud">
+    <a class="mark" href="#signal" data-goto="0" aria-label="Anyma, torna all'inizio">ANYMA</a>
+    <nav class="hud__nav" aria-label="Principale">
+      <a href="#tour" data-goto="tour:0.32" data-magnetic><span>Tickets</span></a>
+      <a href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-magnetic><span>Listen</span></a>
+      <a href="https://www.anyma.shop/" target="_blank" rel="noopener" data-magnetic><span>Shop</span></a>
+    </nav>
+  </header>
+
+  <aside class="meter">
+    <button class="play" type="button" data-demo data-play="Play" data-stop="Stop" aria-pressed="false"><span class="play__ico" aria-hidden="true"></span><span data-demo-label>Play</span></button>
+    <span class="meter__idx" data-beat-index>01 / 07</span>
+    <span class="meter__track" aria-hidden="true"><i data-progress></i></span>
+    <span class="meter__lbl" data-beat-label>Signal</span>
+  </aside>
+
+  <main class="track" data-track>
+    <!-- 1. SIGNAL -->
+    <section id="signal" data-beat="Signal" data-len="90">
+      <div class="copy copy--hero" data-copy data-in="0" data-out="0.78">
+        <h1 class="wordmark" data-kinetic>ANYMA</h1>
+        <p class="hero__sub"><span class="mono">presents</span> ÆDEN</p>
+        <p class="hero__hint mono" aria-hidden="true"><i></i>Scorri</p>
+      </div>
+    </section>
+
+    <!-- 2. GENESYS -->
+    <section id="genesys" data-beat="Genesys" data-len="110">
+      <div class="copy copy--left" data-copy data-in="0.16" data-out="0.86">
+        <p class="kicker mono">01 — Genesys</p>
+        <h2 class="title" data-kinetic="words">The End of Genesys</h2>
+        <p class="lede">Un nucleo di luce liquida, il punto da cui parte ogni live. Muovi il puntatore: la superficie ti risponde.</p>
+      </div>
+    </section>
+
+    <!-- 3. SPHERE -->
+    <section id="sphere" data-beat="Sphere" data-len="140">
+      <div class="copy copy--right" data-copy data-in="0.3" data-out="0.82">
+        <p class="kicker mono">02 — Sphere Las Vegas</p>
+        <h2 class="title" data-kinetic="words">Inside the Sphere</h2>
+        <p class="lede">Dodici serate a Las Vegas, dal <span class="mono">27.12.2024</span> al <span class="mono">02.03.2025</span>. Qui la cupola diventa lo schermo.</p>
+      </div>
+    </section>
+
+    <!-- 4. ÆDEN -->
+    <section id="aeden" data-beat="ÆDEN" data-len="110">
+      <div class="copy copy--aeden" data-copy data-in="0.2" data-out="0.86">
+        <p class="kicker mono">03 — Anyma presents</p>
+        <h2 class="aeden" data-kinetic>ÆDEN</h2>
+        <p class="lede">Il segnale mette radici. Un giardino di luce che cresce, ramo dopo ramo, intorno a un frutto di cromo.</p>
+      </div>
+    </section>
+
+    <!-- 5. WORLD TOUR -->
+    <section id="tour" data-beat="World tour" data-len="150">
+      <div class="copy copy--tour" data-copy data-in="0.12" data-out="0.9">
+        <p class="kicker mono">04 — World tour · upcoming shows</p>
+        <ol class="dates" data-dates>
+          <li data-city="0"><span class="d mono">Dec 04</span><span class="c">Abu Dhabi</span><a class="tix" href="https://www.ticketmaster.ae/event/anyma-presents-den-tickets/1331606446" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="1"><span class="d mono">Dec 05</span><span class="c">Bangkok</span><a class="tix" href="https://www.ticketmelon.com/nc/anymabkk26" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="2"><span class="d mono">Dec 12</span><span class="c">Paris</span><a class="tix" href="https://www.livenation.fr/anyma-tickets-adp1512248" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="3"><span class="d mono">Dec 23</span><span class="c">São Paulo</span><a class="tix" href="https://www.eventim.com.br/artist/anyma/" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="4"><span class="d mono">Dec 31</span><span class="c">Santiago de Chile</span><a class="tix" href="https://www.puntoticket.com/anyma-2026" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="5"><span class="d mono">Jan 04</span><span class="c">Tulum</span><a class="tix" href="https://zamnatickets.com/anyma-tulum-2027/" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="6"><span class="d mono">Jan 30</span><span class="c">Bogotá</span><a class="tix" href="https://web.tuboleta.com/images/Eventos/Anyma-Presenta-Aeden-Bogota/index.html" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="7"><span class="d mono">Mar 19 + 26</span><span class="c">Giza</span><a class="tix" href="https://www.anyma.com/giza" target="_blank" rel="noopener">Tickets</a></li>
+          <li data-city="8"><span class="d mono">Jun 19 + 20</span><span class="c">Munich</span><a class="tix" href="https://www.anyma.com/munich" target="_blank" rel="noopener">Tickets</a></li>
+        </ol>
+        <p class="past mono">2026, sold out: Shanghai · Brussels · [UNVRS] Ibiza · London · Gdańsk · Mexico City · Vancouver · Milan · Madrid · Sydney · Athens · Mumbai</p>
+      </div>
+    </section>
+
+    <!-- 6. LISTEN -->
+    <section id="listen" data-beat="Listen" data-len="100">
+      <div class="copy copy--listen" data-copy data-in="0.14" data-out="0.88">
+        <p class="kicker mono">05 — Listen</p>
+        <ul class="tracks">
+          <li><span class="t">Neo-Consciousness</span><span class="w mono">Live at Sphere Las Vegas</span></li>
+          <li><span class="t">First Time</span><span class="w mono">Live from Quantum Genesys, Egypt</span></li>
+          <li><span class="t">Quantum</span><span class="w mono">Live from [UNVRS] Ibiza</span></li>
+          <li><span class="t">Human Now</span><span class="w mono">feat. Luke Steele</span></li>
+          <li><span class="t">Hypnotized</span><span class="w mono">feat. Ellie Goulding</span></li>
+          <li><span class="t">Voices In My Head</span><span class="w mono">Live at Sphere Las Vegas</span></li>
+        </ul>
+        <div class="row">
+          <a class="btn" href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-magnetic><span>Spotify</span></a>
+          <a class="btn btn--ghost" href="https://music.apple.com/us/artist/anyma/1505813449" target="_blank" rel="noopener" data-magnetic><span>Apple Music</span></a>
+          <a class="btn btn--ghost" href="https://www.youtube.com/@anyma_ofc" target="_blank" rel="noopener" data-magnetic><span>YouTube</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. RETURN -->
+    <section id="return" data-beat="Return" data-len="90">
+      <div class="copy copy--final" data-copy data-in="0.28" data-out="1.4">
+        <h2 class="wordmark wordmark--end" data-kinetic>ANYMA</h2>
+        <div class="row row--center">
+          <a class="btn" href="https://www.anyma.shop/" target="_blank" rel="noopener" data-magnetic><span>Shop</span></a>
+          <a class="btn btn--ghost" href="https://forms.umusic-online.com/forms/-ORMh_Yn0TIlW6atkhZg" target="_blank" rel="noopener" data-magnetic><span>Sign up</span></a>
+        </div>
+        <ul class="social mono">
+          <li><a href="https://instagram.com/anyma" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://tiktok.com/@anyma" target="_blank" rel="noopener">TikTok</a></li>
+          <li><a href="https://www.youtube.com/@anyma_ofc" target="_blank" rel="noopener">YouTube</a></li>
+          <li><a href="https://twitter.com/anyma_eva" target="_blank" rel="noopener">X</a></li>
+          <li><a href="https://linktr.ee/anyma" target="_blank" rel="noopener">Linktree</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">Questa è un'esperienza 3D in tempo reale: attiva JavaScript per vederla.</p></noscript>
+  <footer class="concept-note">Concept dimostrativo indipendente, non affiliato né approvato da Anyma. Marchi e nomi appartengono ai rispettivi titolari. Sito ufficiale: <a href="https://www.anyma.com/" target="_blank" rel="noopener">anyma.com</a></footer>
+</body>
+</html>

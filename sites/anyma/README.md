@@ -1,0 +1,115 @@
+# ANYMA — ÆDEN, il segnale che diventa mondo
+
+## Prompt del progetto
+
+> https://www.anyma.com/
+>
+> dobbiamo rifare questo alto livello, niente higgsfield, solo web/colori/gsap/threejs se serve
+
+## Come questo prompt si concilia con le regole della repo
+
+Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
+
+| Regola generale | Decisione per questo sito | Motivo |
+|---|---|---|
+| Video Higgsfield MAGI-2 obbligatorio | **Nessun video, nessuna immagine generata, nessun Higgsfield** | Prompt: "niente higgsfield, solo web/colori/gsap/threejs" |
+| Foto e logo ufficiali (BRIEF §2) | Nessuna foto; wordmark **tipografico** in HTML/canvas, non il file del logo | Prompt: "solo web/colori". Il download degli asset ufficiali non è stato fatto |
+| Scroll-driven video | Sostituito da una **timeline 3D in tempo reale** legata allo scroll (motore `shared/engine/immersive/`) | Stessa logica di Vol. 02: tutto renderizzato nel browser |
+| CTA verso il sito ufficiale | Sì: biglietti (link reali delle date), ascolto (Spotify, Apple Music, YouTube), shop, iscrizione | Sono le azioni presenti sul sito ufficiale |
+
+## Dati del progetto
+
+- **Brand**: Anyma
+- **Settore** (`sector`): `music` (artista, live show audiovisivi)
+- **Sito ufficiale**: https://www.anyma.com/ (Squarespace; letto il 03/12/2026: home, `/tour`, `/spherelasvegas`)
+- **Pubblico / obiettivo**: fan e pubblico dei live; portare a biglietti, ascolto, shop.
+- **Materiali forniti**: nessuno. Copia del sito ufficiale per l'audit in `raw/anyma/` (non versionata).
+- **Informazioni verificate** (dal sito ufficiale, riportate fedelmente):
+  - Navigazione ufficiale: HOME, WORLD TOUR, SPHERE, SHOWS, LISTEN, SHOP.
+  - Link: Spotify `https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN`, Apple Music `https://music.apple.com/us/artist/anyma/1505813449`,
+    YouTube `https://www.youtube.com/@anyma_ofc`, Instagram `https://instagram.com/anyma`, TikTok `https://tiktok.com/@anyma`,
+    X `https://twitter.com/anyma_eva`, Linktree `https://linktr.ee/anyma`, Shop `https://www.anyma.shop/`,
+    iscrizione "SIGN UP" `https://forms.umusic-online.com/forms/-ORMh_Yn0TIlW6atkhZg`.
+  - Tour: le date dei biglietti usano il titolo "Anyma presents ÆDEN" (URL dei rivenditori: `anyma-presents-aeden-…`).
+  - Upcoming shows (pagina `/tour`) con link ai biglietti:
+    DEC 04 Abu Dhabi · DEC 05 Bangkok · DEC 12 Paris · DEC 23 São Paulo · DEC 31 Santiago de Chile ·
+    JAN 4 Tulum · JAN 30 Bogotá · MAR 19 + 26 Giza · JUN 19 + 20 Munich.
+  - Past shows 2026 (tutti SOLD OUT): Shanghai, Brussels, [UNVRS] Ibiza (giugno–settembre), London, Gdańsk, Mexico City,
+    Vancouver, Milan, Madrid, Sydney, Athens, Mumbai.
+  - Sphere Las Vegas: 12 serate dal 27.12.2024 al 02.03.2025 (pagina `/spherelasvegas`).
+  - Video in home (titoli testuali): "First Time [Live from Quantum Genesys, Egypt]", "Neo-Consciousness [Live at Sphere Las Vegas]",
+    "Quantum [Live from [UNVRS] Ibiza]", "The End Of Genesys (New Year's Eve Intro) [Live at Sphere Las Vegas]",
+    "Human Now (feat. Luke Steele)", "Hypnotized (feat. Ellie Goulding)", "Eusexua (Anyma Remix) [Live at Sphere Las Vegas]",
+    "Voices In My Head [Live at Sphere Las Vegas]", "Hypnotized (John Summit Remix)".
+  - Colori del sito: blu `#2BB2FC`, grigio acciaio `#C0CCDA`, fondo "Blue BG". Font del sito: Poppins.
+
+## Concept
+
+- **Idea portante**: *dal segnale al mondo*. Un punto di luce nel buio diventa un nucleo di cromo liquido; la camera lo attraversa,
+  si ritrova dentro una cupola LED (la Sphere), ne esce in un giardino di particelle (ÆDEN), il giardino si avvolge in un globo
+  con le città del tour, poi tutto collassa di nuovo nel nucleo. Un unico piano sequenza in tempo reale.
+- **Prodotto eroe**: il **nucleo** di cromo liquido (icosfera con spostamento di rumore, PBR metallico, ambiente procedurale a strisce LED).
+- **Processo raccontato dallo scroll**: genesi → live in una cupola → giardino → mondo → ritorno al segnale.
+- **Particelle**: un unico sistema GPU di punti che cambia figura (morph nel vertex shader): polvere orbitale → griglia della cupola →
+  albero di ÆDEN → globo con meridiani e paralleli → onda sonora → collasso.
+- **Morphing**: le particelle (5 figure); il nucleo che passa da sfera liquida a frutto (mela di Æden) e torna sfera.
+- **Palette e font**: nero spazio `#03050A`, notte blu `#071326`, blu Anyma `#2BB2FC`, acciaio `#C0CCDA`, bianco freddo `#EEF3F8`.
+  Display: Unbounded 200 (estesa e sottile, vicina al carattere del wordmark); testo: Geist; etichette: Geist Mono.
+  Poppins del sito ufficiale non usato per il display: troppo morbido per il tono "macchina".
+- **Call to action**: sì. Nav: "Tickets" (→ scena tour), "Listen" (Spotify), "Shop". Scena tour: un pulsante "Tickets" per data con link reale.
+  Finale: Listen, Shop, Sign up e social.
+
+## Storyboard
+
+| # | Scena | Scroll (vh) | 3D | Tipografia | Transizione |
+|---|---|---|---|---|---|
+| 1 | Signal | 90 | punto di luce che si apre nel nucleo, polvere orbitale, anelli | wordmark ANYMA lettera per lettera, "presents ÆDEN" | dal nero alla luce |
+| 2 | Genesys | 110 | dolly e orbita sul nucleo liquido, luci che ruotano | "The End of Genesys", 12 serate Sphere | — |
+| 3 | Sphere | 140 | zoom-through nel cromo: dentro una cupola LED con occhio generativo | "Inside the Sphere", date Las Vegas | attraversamento della superficie |
+| 4 | ÆDEN | 110 | fuori: le particelle crescono in un albero, il nucleo diventa frutto | "ÆDEN" in grande, frase evocativa | cambio di colore pieno (blu → nero verde-acqua) |
+| 5 | World tour | 150 | globo di punti, archi tra le città in ordine di data | elenco date con pulsanti Tickets | le radici dell'albero si avvolgono nel globo |
+| 6 | Listen | 100 | particelle in onda sonora attorno al nucleo, pulsazione | titoli dei live in lista cinetica | il globo si srotola in un anello |
+| 7 | Return | 90 | tutto collassa nel nucleo, poi nel punto | ANYMA, link | ritorno al segnale |
+
+## Checklist (da `docs/PROMPT-BASE.md`, adattata al prompt)
+
+- [x] Video sostituito da timeline 3D in tempo reale (deroga del prompt: niente Higgsfield)
+- [x] Scena Three.js narrativa con camera movement
+- [x] Parallax multilivello (≥ 3 piani)
+- [x] Morphing
+- [x] Transizioni non banali tra le scene
+- [x] Reveal tipografici
+- [x] Almeno una sezione pinned (timeline fissa a battute)
+- [x] Illuminazione dinamica e profondità
+- [x] Effetti particellari
+- [x] Microinterazioni (cursore, hover, puntatore, tocco)
+- [x] Fallback senza WebGL e `prefers-reduced-motion` (`scripts/check-immersive.mjs`: tutti i controlli superati)
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=anyma`: PASS)
+- [x] Screenshot desktop 1440×900 e mobile 390×844 controllati: ogni battuta e i passaggi a p = 0, .15, .27, .3, .4, .45, .5, .56, .6, .7, .76, .82, .9, .97, 1
+- [ ] 60 FPS su hardware reale: da verificare su un laptop e un telefono veri (in container solo GPU software, vedi sotto)
+
+## Stato e note
+
+- Stato: completo in locale, **non ancora pubblicato** (nessun progetto Netlify creato; `status: "dev"` in `sites.json`).
+- Pesi: 196 KB di codice e media del sito (più `_shared/`); nessun video, nessuna immagine oltre a `media/thumb.jpg` (miniatura per il portfolio, ripresa dal sito stesso).
+- Prestazioni (`scripts/perf.mjs`, GPU software swiftshader, valori pessimistici): **29,7 fps** medi contro 8,6 di CHROMA e 6,5 di MODULAR
+  misurati allo stesso modo. Particelle: 20 000 desktop, 12 000 fascia media, 6 600 mobile; DPR adattivo del motore.
+- Interazioni: il nucleo si gonfia sotto il mouse e fa un'onda al clic/tocco; passando su una data del tour si accende la città sul globo;
+  pulsanti magnetici; cursore; "Play" percorre tutto lo show in 30 secondi (DEMO PLAY del motore).
+- Limiti dichiarati: wordmark tipografico (Unbounded), non il logo ufficiale; nessuna foto. I titoli in lista "Listen" non hanno link singoli
+  perché il sito ufficiale li incorpora come video senza URL pubblici per brano: i pulsanti portano a Spotify, Apple Music e YouTube.
+
+### Autovalutazione
+
+| Criterio | Voto | Nota |
+|---|---|---|
+| Impatto visivo | 9 | cromo liquido, cupola LED con l'occhio, albero di particelle |
+| Originalità | 9 | un unico sistema di particelle che diventa cupola, albero, globo, onda |
+| Fedeltà al brand | 8 | palette e tono del sito, date e link reali; manca il logo ufficiale (scelta del prompt) |
+| Animazioni | 9 | morph GPU, attraversamento del cromo, archi del tour che si disegnano |
+| Qualità media | 8 | tutto procedurale; il cromo dipende dall'ambiente HDR procedurale |
+| Fluidità scroll | 9 | timeline deterministica e reversibile, render leggero |
+| Mobile | 9 | regia verticale dedicata per albero, globo e onda; velatura per i testi |
+| Prestazioni | 9 | 3-4 volte più leggero dei siti Vol. 02 nella stessa misura |
+| Storytelling | 9 | segnale → Sphere → ÆDEN → tour → ascolto → segnale |
+| Complessiva | 9 | |

@@ -1,0 +1,326 @@
+// ANYMA — ÆDEN. Regia: un unico piano sequenza in tempo reale, deciso solo dallo scroll (timeline 0 → 1).
+// Segnale → nucleo di cromo liquido → attraversamento nella cupola LED → giardino di particelle con il frutto
+// di cromo → globo del tour → onda sonora → ritorno al punto di luce.
+import {
+  createExperience, CameraRig, studioEnvironment, gradientSky, seg, env, smooth, clamp01, lerp,
+  THREE, gsap, isMobile, reducedMotion,
+} from './_shared/engine/immersive/index.js';
+import { customCursor } from './_shared/engine/core.js';
+import { createNucleus, glowTexture } from './js/nucleus.js';
+import { createField, createStars, FRUIT } from './js/field.js';
+import { createDome } from './js/dome.js';
+import { createGlobe, UPCOMING, PAST } from './js/globe.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const lin = (x) => x;
+const fine = window.matchMedia('(pointer: fine)').matches;
+
+createExperience({
+  stage: { fov: 30, near: 0.05, far: 320, clearColor: '#03050a', exposure: 1.05, cameraPosition: [0, 0, 16] },
+  damping: 9,
+  build: async (ctx) => {
+    const { stage, timeline: tl, quality, progress } = ctx;
+    const { scene, camera, renderer } = stage;
+    const R = (id, f = 0) => { const [a, b] = tl.range(id); return a + (b - a) * f; };
+
+    /* ---------------- cielo, ambiente, luci ---------------- */
+    const sky = gradientSky({ top: '#0a1a33', middle: '#03050a', bottom: '#010204', radius: 160, power: 0.85 });
+    scene.add(sky.mesh);
+    const envMap = studioEnvironment(renderer, {
+      top: '#0b1730', horizon: '#05080f', bottom: '#000000', sigma: 0.018,
+      panels: [
+        { pos: [0, 9, 2], size: [16, 0.7], color: '#ffffff', intensity: 5 },
+        { pos: [-9, 1, 3], size: [0.5, 12], color: '#2bb2fc', intensity: 6 },
+        { pos: [9, 0, -2], size: [0.8, 10], color: '#c0ccda', intensity: 3 },
+        { pos: [2, -8, 5], size: [14, 0.5], color: '#2bb2fc', intensity: 3 },
+        { pos: [-4, 4, -9], size: [7, 0.35], color: '#ffffff', intensity: 4 },
+        { pos: [5, 3, 9], size: [3, 3], color: '#9fd8ff', intensity: 1.2 },
+        { pos: [-6, -2, 8], size: [9, 0.25], color: '#ffffff', intensity: 5 },
+        { pos: [7, 6, 4], size: [0.3, 7], color: '#ffffff', intensity: 4 },
+        { pos: [0, 0, -12], size: [20, 1.2], color: '#16365e', intensity: 1 },
+      ],
+    });
+    scene.environment = envMap.texture;
+    const keyL = new THREE.PointLight('#ffffff', 30, 30, 2);
+    const blueL = new THREE.PointLight('#2bb2fc', 40, 30, 2);
+    scene.add(keyL, blueL);
+    progress(0.2);
+
+    /* ---------------- nucleo, alone, anelli ---------------- */
+    const core = createNucleus({ detail: quality.tier === 'high' ? 40 : quality.tier === 'mid' ? 28 : 18, iridescence: !isMobile });
+    const cu = core.userData.u;
+    scene.add(core);
+    const haloTex = glowTexture();
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: '#7fcfff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.4 }));
+    halo.renderOrder = -1;
+    scene.add(halo);
+    const point = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: '#ffffff', transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, opacity: 1 }));
+    point.renderOrder = 10;
+    scene.add(point);
+    const rings = new THREE.Group();
+    const ringMat = new THREE.MeshBasicMaterial({ color: '#cfe6ff', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
+    [[2.05, 0.35, 0.1], [2.55, -0.5, 0.6], [3.2, 1.2, -0.3]].forEach(([r, rx, rz]) => {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0055, 6, 320), ringMat);
+      m.rotation.set(Math.PI / 2 + rx, 0, rz);
+      m.userData.spin = 0.06 + r * 0.02;
+      rings.add(m);
+    });
+    scene.add(rings);
+    progress(0.35);
+
+    /* ---------------- particelle, stelle, cupola, globo ---------------- */
+    const field = createField({ count: Math.round(20000 * quality.particles), cities: [...UPCOMING, ...PAST] });
+    const fu = field.userData.u;
+    scene.add(field);
+    progress(0.6);
+    const stars = createStars(isMobile ? 700 : 1600);
+    scene.add(stars);
+    const dome = createDome(12);
+    const du = dome.userData.u;
+    scene.add(dome);
+    const globe = createGlobe();
+    scene.add(globe.group);
+    globe.tilt.rotation.x = fu.uGlobeTilt.value;
+    progress(0.8);
+
+    /* ---------------- camera ---------------- */
+    const rig = new CameraRig(camera, [
+      { p: 0, pos: [0, 0, 16], target: [0, 0, 0], fov: 30 },
+      { p: R('signal', 1), pos: [0, 0.25, 9.6], target: [0, 0, 0], fov: 32 },
+      { p: R('genesys', 0.5), pos: [4.4, 1.1, 5.6], target: [0, 0, 0], fov: 34, m: { target: [0, -0.7, 0] } },
+      { p: R('genesys', 1), pos: [-2.6, -0.5, 4.9], target: [0, 0, 0], fov: 36, m: { target: [0, -0.6, 0] } },
+      { p: R('sphere', 0.1), pos: [-0.4, 0, 3.0], target: [0, 0.1, -10], fov: 40 },
+      { p: R('sphere', 0.22), pos: [0, 0, 0.2], target: [0, 0.6, -10], fov: 52 },
+      { p: R('sphere', 0.5), pos: [0, -1.2, 0.8], target: [0, 3.6, -11], fov: 62 },
+      { p: R('sphere', 0.74), pos: [0.3, -1.4, 1.2], target: [-5, 2.5, -10], fov: 66 },
+      { p: R('sphere', 0.9), pos: [0, 0.4, 5], target: [0, 1, -8], fov: 50 },
+      { p: R('sphere', 1), pos: [0, 1.6, 13], target: [0, 1.2, 0], fov: 38, m: { target: [0, -0.4, 0] } },
+      { p: R('aeden', 0.45), pos: [0, 1.4, 15.2], target: [-2.6, 1.0, 0], fov: 36, m: { pos: [0, 1.4, 15], target: [0, -0.9, 0] } },
+      { p: R('aeden', 0.9), pos: [4.6, 3.4, 12.4], target: [-2.2, 1.4, 0], fov: 36, m: { pos: [5, 3.4, 12], target: [0, -0.4, 0] } },
+      { p: R('tour', 0.22), pos: [0, 1.2, 18], target: [-4.6, 0.3, 0], fov: 34, m: { pos: [0, 2.2, 18.5], target: [0, -4.4, 0] } },
+      { p: R('tour', 0.85), pos: [1.6, 2.4, 17.2], target: [-4.4, 0.2, 0], fov: 34, m: { pos: [1.2, 2.8, 18], target: [0, -4.2, 0] } },
+      { p: R('listen', 0.3), pos: [0, 0, 15], target: [3.8, 0, 0], fov: 34, m: { pos: [0, 0, 15], target: [0, -3.9, 0] } },
+      { p: R('listen', 0.95), pos: [-1.2, 0.6, 14.2], target: [3.5, 0, 0], fov: 34, m: { pos: [-1, 0.6, 14.5], target: [0, -3.7, 0] } },
+      { p: R('return', 0.5), pos: [0, 0, 13], target: [0, -1.4, 0], fov: 32, m: { target: [0, -2.4, 0] } },
+      { p: 1, pos: [0, 0, 16], target: [0, -1.7, 0], fov: 30, m: { target: [0, -2.8, 0] } },
+    ], { parallax: [0.3, 0.18], parallaxTarget: 0.15 });
+    // parallasse del puntatore smorzata sul tempo reale (non sui frame): stessa risposta a 30 o 120 fps
+    const ptr = { sx: 0, sy: 0 };
+    let lastNow = performance.now();
+
+    /* ---------------- colore di fondo per scena ---------------- */
+    const bgKeys = [
+      [0, '#03050a'], [R('genesys', 0.4), '#061430'], [R('sphere', 0.2), '#020308'], [R('aeden', 0.3), '#02120f'],
+      [R('tour', 0.3), '#040b1a'], [R('listen', 0.4), '#05060f'], [1, '#02030a'],
+    ].map(([p, c]) => [p, new THREE.Color(c)]);
+    const bg = new THREE.Color();
+    const blueC = new THREE.Color('#2bb2fc');
+    const bgAt = (p) => {
+      let i = 0;
+      while (i < bgKeys.length - 2 && p > bgKeys[i + 1][0]) i++;
+      const [a, ca] = bgKeys[i], [b, cb] = bgKeys[i + 1];
+      return bg.copy(ca).lerp(cb, smooth((p - a) / (b - a)));
+    };
+
+    /* ---------------- interazione col nucleo ---------------- */
+    const ray = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const sph = new THREE.Sphere();
+    const hit = new THREE.Vector3();
+    let ptrTarget = 0;
+    const cursor = () => $('.cursor');
+    const pick = (e) => {
+      ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      sph.set(core.position, core.scale.x * 1.12);
+      if (core.scale.x < 0.05 || !ray.ray.intersectSphere(sph, hit)) return null;
+      return core.worldToLocal(hit.clone()).normalize();
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const d = pick(e);
+      ptrTarget = d ? 1 : 0;
+      if (d) cu.uPtr.value.lerp(d, 0.5).normalize();
+      const c = cursor();
+      if (c) c.classList.toggle('is-hover', !!d || !!e.target.closest('a, button'));
+    }, { passive: true });
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a, button')) return;
+      const d = pick(e);
+      if (!d) return;
+      cu.uRipO.value.copy(d);
+      cu.uRipT.value = 0;
+    });
+
+    /* ---------------- tour: righe ↔ marcatori ---------------- */
+    const rows = $$('[data-dates] li');
+    let hover = -1, lastHot = -2;
+    rows.forEach((li, i) => {
+      li.addEventListener('pointerenter', () => { hover = i; });
+      li.addEventListener('pointerleave', () => { hover = -1; });
+      li.addEventListener('focusin', () => { hover = i; });
+      li.addEventListener('focusout', () => { hover = -1; });
+    });
+
+    /* ---------------- intro ---------------- */
+    const intro = { v: reducedMotion ? 1 : 0 };
+    if (!reducedMotion) gsap.to(intro, { v: 1, duration: 3.2, delay: 0.5, ease: 'expo.out' });
+
+    const flash = $('.flash');
+    let lastFlash = -1;
+    const tmp = new THREE.Vector3();
+    progress(0.95);
+
+    return {
+      update(p, t, dt, pointer) {
+        const I = intro.v;
+        const now = performance.now();
+        const kp = 1 - Math.exp(-Math.min(0.5, (now - lastNow) / 1000) * 5);
+        lastNow = now;
+        ptr.sx += (pointer.x - ptr.sx) * kp;
+        ptr.sy += (pointer.y - ptr.sy) * kp;
+        rig.update(p, dt, ptr);
+
+        /* fondo */
+        const c = bgAt(p);
+        sky.uniforms.uMid.value.copy(c);
+        sky.uniforms.uTop.value.copy(c).lerp(blueC, 0.09);
+        renderer.setClearColor(c, 1);
+        scene.environmentRotation.y = p * Math.PI * 2.2 + t * 0.03;
+        keyL.position.set(Math.cos(t * 0.3) * 4, 3, Math.sin(t * 0.3) * 4 + 2);
+        blueL.position.set(Math.cos(t * 0.3 + Math.PI) * 4, -2, Math.sin(t * 0.3 + Math.PI) * 4);
+
+        /* nucleo: scala, posizione, forma */
+        const sSignal = lerp(0.42, 1, seg(p, 0, R('signal', 1)));
+        const inside = seg(p, R('sphere', 0.235), R('sphere', 0.25), lin);
+        const grow = seg(p, R('aeden', 0.3), R('aeden', 0.62), (x) => 1 - Math.pow(1 - clamp01(x), 3));
+        const toGlobe = seg(p, R('tour', 0), R('tour', 0.22));
+        const toListen = seg(p, R('listen', 0), R('listen', 0.3));
+        const fade = seg(p, R('return', 0.1), R('return', 0.5));
+        let scale;
+        if (p < R('sphere', 0.5)) scale = sSignal * (1 - inside);
+        else scale = lerp(0, 0.62, grow) + (1.02 - 0.62) * toGlobe + 0.2 * toListen;
+        scale *= Math.max(0.001, I) * (1 - fade);
+        core.scale.setScalar(Math.max(0.0001, scale));
+        core.visible = scale > 0.002;
+        core.position.copy(FRUIT).multiplyScalar(p > R('sphere', 0.5) ? 1 - toGlobe : 0);
+        core.rotation.y = t * 0.06;
+        const kick = Math.exp(-((t * 2) % 1) * 5);
+        const listenOn = env(p, R('tour', 0.9), R('listen', 0.25), R('return', 0.05), R('return', 0.5));
+        cu.uTime.value = t;
+        cu.uApple.value = grow * (1 - toGlobe);
+        cu.uAmp.value = 0.055 + 0.05 * env(p, R('signal', 0.6), R('genesys', 0.3), R('sphere', 0), R('sphere', 0.2)) + (1 - I) * 0.25;
+        cu.uPulse.value = listenOn * kick;
+        cu.uPtrAmt.value += (ptrTarget - cu.uPtrAmt.value) * Math.min(1, dt * 6);
+        cu.uRipT.value += dt;
+        cu.uRim.value = 0.35 + 0.5 * listenOn * kick;
+
+        halo.position.copy(core.position);
+        halo.scale.setScalar(Math.max(0.001, scale) * (6.5 + listenOn * kick * 1.5));
+        halo.material.opacity = 0.42 * (1 - inside * (1 - grow));
+
+        /* punto di luce: all'inizio (prima dell'intro) e alla fine */
+        const pt = Math.max(1 - I, seg(p, R('return', 0.3), R('return', 0.7)) * 0.75);
+        point.position.copy(core.position);
+        point.scale.setScalar(0.6 + pt * 1.6 + Math.sin(t * 2.2) * 0.08);
+        point.material.opacity = pt;
+        point.visible = pt > 0.002;
+
+        /* anelli */
+        const ringVis = Math.max(
+          env(p, -1, 0, R('genesys', 0.7), R('sphere', 0.14)),
+          env(p, R('listen', 0.05), R('listen', 0.4), R('return', 0.4), R('return', 0.85)),
+        ) * I;
+        rings.visible = ringVis > 0.002;
+        rings.position.copy(core.position);
+        rings.scale.setScalar(Math.max(0.001, scale) * (1 + 0.6 * listenOn));
+        ringMat.opacity = 0.42 * ringVis;
+        rings.children.forEach((m, i) => { m.rotation.z += dt * m.userData.spin * (i % 2 ? -1 : 1); });
+
+        /* particelle */
+        const stage1 = seg(p, R('sphere', 0.2), R('sphere', 0.42), lin)
+          + seg(p, R('sphere', 0.88), R('aeden', 0.38), lin)
+          + seg(p, R('aeden', 0.78), R('tour', 0.2), lin)
+          + seg(p, R('tour', 0.88), R('listen', 0.22), lin)
+          + seg(p, R('return', 0.05), R('return', 0.6), lin);
+        fu.uStage.value = stage1;
+        fu.uTime.value = t;
+        fu.uIntro.value = I;
+        fu.uPix.value = renderer.getPixelRatio() * (innerHeight / 900) * (isMobile ? 1.5 : 1.3);
+        fu.uWave.value = listenOn * (0.55 + 0.7 * kick);
+        fu.uBright.value = 1 - 0.55 * fade;
+
+        /* cupola LED */
+        const domeOn = env(p, R('sphere', 0.2), R('sphere', 0.235), R('sphere', 0.86), R('sphere', 0.96));
+        du.uOn.value = domeOn;
+        du.uL.value = seg(p, R('sphere', 0.2), R('sphere', 0.97), lin);
+        du.uTime.value = t;
+        dome.visible = domeOn > 0.002 && camera.position.length() < 11.9;
+        const covered = dome.visible && domeOn > 0.98;
+        sky.mesh.visible = !covered;
+        stars.visible = !covered;
+        stars.userData.u.uTime.value = t;
+        stars.userData.u.uPix.value = renderer.getPixelRatio();
+        stars.rotation.y = p * 0.4;
+
+        /* attraversamento della superficie: lampo legato alla distanza dalla pelle del nucleo */
+        let fl = 0;
+        if (p > R('sphere', 0) && p < R('sphere', 0.4)) {
+          const d = camera.position.distanceTo(tmp.set(0, 0, 0));
+          fl = Math.pow(clamp01(1 - Math.abs(d - 1.05) / 0.9), 2) * 0.92;
+        }
+        const qf = Math.round(fl * 200) / 200;
+        if (qf !== lastFlash) { lastFlash = qf; flash.style.opacity = qf; }
+
+        /* globo del tour */
+        const gVis = env(p, R('aeden', 0.85), R('tour', 0.2), R('tour', 0.86), R('listen', 0.12));
+        globe.group.visible = gVis > 0.002;
+        const f = seg(p, R('tour', 0.22), R('tour', 0.82), lin) * (UPCOMING.length - 1);
+        const i0 = Math.min(UPCOMING.length - 1, Math.floor(f));
+        const i1 = Math.min(UPCOMING.length - 1, i0 + 1);
+        let a0 = globe.facing[i0], a1 = globe.facing[i1];
+        if (a1 - a0 > Math.PI) a1 -= Math.PI * 2; else if (a0 - a1 > Math.PI) a1 += Math.PI * 2;
+        const rotY = -lerp(a0, a1, smooth(f - i0));
+        globe.spin.rotation.y = rotY;
+        fu.uGlobeRot.value = rotY;
+        globe.setHot(hover >= 0 ? hover : -1);
+        if (gVis > 0.002) globe.update(f, gVis, t);
+        const hot = hover >= 0 ? hover : (gVis > 0.5 ? Math.round(f) : -1);
+        if (hot !== lastHot) {
+          lastHot = hot;
+          rows.forEach((li, i) => li.classList.toggle('is-hot', i === hot));
+        }
+      },
+    };
+  },
+}).then((api) => {
+  /* ---------------- salti dalla navigazione ---------------- */
+  $$('[data-goto]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const [id, f] = a.dataset.goto.split(':');
+    let p = 0;
+    if (f !== undefined) { const [s, en] = api.timeline.range(id); p = s + (en - s) * parseFloat(f); } else p = parseFloat(id) || 0;
+    if (api.demo) api.demo.stop();
+    if (api.lenis) api.lenis.scrollTo(api.timeline.yFor(p), { duration: 2.2, force: true });
+    else window.scrollTo({ top: api.timeline.yFor(p), behavior: reducedMotion ? 'instant' : 'smooth' });
+  }));
+
+  /* ---------------- microinterazioni ---------------- */
+  customCursor();
+  if (fine && !reducedMotion) {
+    $$('[data-magnetic]').forEach((b) => {
+      const label = $('span', b);
+      const bx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' });
+      const by = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });
+      const lx = gsap.quickTo(label, 'x', { duration: 0.5, ease: 'power3.out' });
+      const ly = gsap.quickTo(label, 'y', { duration: 0.5, ease: 'power3.out' });
+      b.addEventListener('pointermove', (e) => {
+        const r = b.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        bx(dx * 0.22); by(dy * 0.32); lx(dx * 0.1); ly(dy * 0.12);
+      });
+      b.addEventListener('pointerleave', () => { bx(0); by(0); lx(0); ly(0); });
+    });
+  }
+});

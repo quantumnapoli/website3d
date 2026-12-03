@@ -316,6 +316,20 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "anyma",
+      "name": "Anyma",
+      "sector": "music",
+      "official": "https://www.anyma.com/",
+      "status": "dev",
+      "category": "Artista · live audiovisivi",
+      "concept": "ÆDEN — dal segnale al mondo: cromo liquido, cupola LED, giardino di particelle e globo del tour, tutto in tempo reale",
+      "colors": {
+        "bg": "#03050a",
+        "fg": "#eef3f8",
+        "accent": "#2bb2fc"
+      }
     }
   ]
 }
