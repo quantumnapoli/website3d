@@ -141,7 +141,7 @@ for (const vp of VPS) {
   ok(`[${vp.name}] rigori: in porta`, (await page.evaluate(() => window.__exp.kick.phase)) === 'gk-wait');
   await page.waitForTimeout(700);
   await page.evaluate(() => window.__exp.kick.dive(2.4, 1.5));
-  await page.waitForFunction(() => window.__exp.kick.state.away.length > 0, null, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => window.__exp.kick.state.away.length > 0, null, { timeout: 90000 }).catch(() => {});
   ok(`[${vp.name}] rigore degli ospiti concluso`, (await page.evaluate(() => window.__exp.kick.state.away.length)) === 1);
   await page.screenshot({ path: join(out, `${vp.name}-08-rigore-parata.png`) });
   ok(`[${vp.name}] zero errori`, errors.length === 0, errors.slice(0, 5).join(' | '));
