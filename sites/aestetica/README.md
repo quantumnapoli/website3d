@@ -21,6 +21,8 @@ Richieste successive:
 
 > cambia il font con Inter-TIght
 
+> passa a bianco e nero con l'azzurro Aestetica
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -57,7 +59,7 @@ Richieste successive:
   degli espositori 2026 in movimento continuo; poi i padiglioni, il catalogo completo ricercabile, sponsor e partner.
 - **Deroghe a PROMPT-BASE** (richieste dal committente): niente 3D, niente video, niente WebGL. Solo GSAP + ScrollTrigger + Lenis.
   Il `body` dichiara `data-no-webgl`.
-- **Palette e font**: inchiostro `#15110f`, avorio `#f3ede6`, carta `#fbf8f4`, azzurro del marchio `#1689c9`
+- **Palette e font** (richiesta del committente: bianco e nero con l'azzurro Aestetica): nero `#0b0b0c`, bianco `#ffffff`, grigio chiaro `#f1f1f1` per le superfici, azzurro del marchio `#1689c9`
   (`#116f9f` per il testo su chiaro e per la fascia ticket). Inter Tight per tutto (titoli 500 con tracking stretto).
 - **Pagine**: `index.html` (homepage) ed `espositore.html?e=<slug>` (scheda del singolo espositore, lo slug è quello di aestetica.it).
 - **Call to action**: "Esponi" nel menu e "Diventa espositore" in chiusura (pagina ufficiale).
