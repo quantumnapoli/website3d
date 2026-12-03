@@ -2,19 +2,24 @@
 // Effetti dal catalogo docs/gsap, riscritti qui:
 //   024 opposing_marquee  → muro dei loghi degli espositori nell'hero
 //   006 paragraph_highlight → manifesto
-//   043 fan_card_scroll   → card degli sponsor
 //   011 horizontal_scroll + 038 indicatore (in scaleX) → padiglioni
+//   041 letter_hover_stagger → eventi (al tocco: le lettere girano all'ingresso)
+//   037 card_deck_reveal  → servizi che escono dal mazzo
+//   007 rotating_circle + 040 dual_rotating_circles → orbita ellittica di sponsor e partner
+//   044 spotlight_reveal  → foto di Milano che si apre a cerchio
+//   010 horizontal_text_scroll → fascia ticket
 //   013 infinite_marquee  → loghi dietro la CTA finale
 (() => {
   const { gsap, ScrollTrigger } = window;
   gsap.registerPlugin(ScrollTrigger);
-  const { exhibitors, sponsors, partners } = window.AESTETICA;
+  const { exhibitors, orbit } = window.AESTETICA;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(max-width: 760px)').matches;
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const img = (src, alt, cls) => { const i = el('img', cls); i.src = src; i.alt = alt; i.loading = 'lazy'; i.decoding = 'async'; return i; };
   const withLogo = exhibitors.filter((e) => e.logo);
   const wallLogos = withLogo.filter((e) => !e.boxed);
+  const page = (e) => `espositore.html?e=${e.link.split('/').filter(Boolean).pop()}`;
   const where = (e) => [e.pad && `Pad. ${e.pad}`, e.stand && `Stand ${e.stand}`].filter(Boolean).join(' · ');
 
   // ---------- smooth scroll ----------
@@ -68,7 +73,7 @@
     const grid = el('ul', 'panel__grid');
     list.forEach((e) => {
       const li = el('li', 'tile');
-      const a = el('a'); a.href = e.link; a.target = '_blank'; a.rel = 'noopener'; a.title = `${e.name} · ${where(e)}`;
+      const a = el('a'); a.href = page(e); a.title = `${e.name} · ${where(e)}`;
       a.append(mark(e, 'tile__mark'));
       li.append(a);
       grid.append(li);
@@ -97,10 +102,10 @@
     const li = el('li', 'row');
     li.dataset.pad = e.pad || '';
     li.dataset.q = e.name.toLowerCase();
-    const a = el('a', 'row__link'); a.href = e.link; a.target = '_blank'; a.rel = 'noopener';
+    const a = el('a', 'row__link'); a.href = page(e);
     const logo = el('span', 'row__logo');
     if (e.logo) logo.append(img(e.logo, '')); else logo.textContent = e.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
-    a.append(logo, el('span', 'row__name', e.name), el('span', 'row__stand', where(e)), el('span', 'row__go', '↗'));
+    a.append(logo, el('span', 'row__name', e.name), el('span', 'row__stand', where(e)), el('span', 'row__go', '→'));
     li.append(a);
     listEl.append(li);
   });
@@ -127,16 +132,50 @@
   search.addEventListener('input', () => applyFilter(false));
   applyFilter(false);
 
-  // ---------- sponsor e partner ----------
-  document.querySelectorAll('.fan').forEach((fan) => {
-    sponsors[fan.dataset.tier].forEach((sp) => {
-      const card = el('div', 'fan__card');
-      card.append(img(sp.logo, sp.name, 'fan__logo'));
-      fan.append(card);
-    });
+  // ---------- orbita di sponsor e partner (costruzione) ----------
+  const stage = document.querySelector('.orbit__stage');
+  const rings = { inner: stage.querySelector('.orbit__ring--inner'), outer: stage.querySelector('.orbit__ring--outer') };
+  const orbs = [];
+  const srList = document.querySelector('.orbit__list');
+  orbit.forEach((o) => {
+    const ring = o.ring === 'inner' ? 'inner' : 'outer';
+    const n = el('div', `orb orb--${ring}${o.wide ? ' orb--wide' : ''}${o.dark ? ' orb--dark' : ''}`);
+    n.append(img(o.logo, ''));
+    stage.append(n);
+    const li = el('li', null, `${o.tier}: ${o.name}`); srList.append(li);
+    orbs.push({ n, o, ring });
   });
-  const pl = document.querySelector('.partners__list');
-  partners.forEach((p) => { const li = el('li'); li.append(img(p.logo, p.name)); pl.append(li); });
+  ['inner', 'outer'].forEach((r) => { const list = orbs.filter((x) => x.ring === r); list.forEach((x, i) => { x.a0 = (i / list.length) * Math.PI * 2; }); });
+  const tierEl = stage.querySelector('.orbit__tier');
+  const nameEl = stage.querySelector('.orbit__name');
+  let geo = {};
+  const measure = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    geo = { outer: { rx: Math.min(w * (w < 600 ? 0.38 : 0.46), 640), ry: Math.min(h * 0.4, 250) } };
+    geo.inner = { rx: geo.outer.rx * 0.56, ry: geo.outer.ry * 0.5 };
+    Object.entries(rings).forEach(([k, r]) => gsap.set(r, { width: geo[k].rx * 2, height: geo[k].ry * 2 }));
+  };
+  let front = null;
+  const placeOrbit = (rot) => {
+    let best = null;
+    orbs.forEach((x) => {
+      const t = x.a0 + (x.ring === 'inner' ? rot : -rot * 0.7);
+      const g = geo[x.ring];
+      const depth = (Math.sin(t) + 1) / 2;   // 1 = davanti (in basso), 0 = dietro
+      const base = x.ring === 'inner' ? 1.15 : 0.78;
+      gsap.set(x.n, { x: Math.cos(t) * g.rx, y: Math.sin(t) * g.ry, scale: base * (0.5 + 0.5 * depth), opacity: 0.25 + 0.75 * depth, zIndex: Math.round(depth * 100) });
+      const score = depth + (x.ring === 'inner' ? 0.04 : 0);
+      if (!best || score > best.s) best = { s: score, x };
+    });
+    if (best && best.x !== front) {
+      if (front) front.n.classList.remove('is-front');
+      front = best.x; front.n.classList.add('is-front');
+      tierEl.textContent = front.o.tier; nameEl.textContent = front.o.name;
+      if (!reduced) gsap.fromTo([tierEl, nameEl], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.05, ease: 'power3.out', overwrite: true });
+    }
+  };
+  measure(); placeOrbit(0.35);
+  window.addEventListener('resize', () => { measure(); });
 
   // ---------- marquee di chiusura ----------
   const ctaRow = document.querySelector('.cta__row');
@@ -227,12 +266,62 @@
     });
   });
 
-  // ---------- 043 · sponsor a ventaglio, partner in sequenza ----------
-  gsap.from('.fan__card', {
-    xPercent: (i) => (mobile ? 0 : (i ? -60 : 60)), rotation: (i) => (i ? 6 : -6), y: 60, autoAlpha: 0,
-    duration: 1.2, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: '.sponsor__grid', start: 'top 82%' },
+  // ---------- foto della fiera: tendina + parallasse ----------
+  gsap.utils.toArray('.about__media').forEach((f, i) => {
+    gsap.fromTo(f, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', delay: i * 0.15, scrollTrigger: { trigger: f, start: 'top 85%' } });
+    gsap.fromTo(f.querySelector('img'), { yPercent: -8, scale: 1.15 }, { yPercent: 8, scale: 1.15, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
-  gsap.from('.partners__list li, .partners--inst img', { y: 24, autoAlpha: 0, stagger: 0.07, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.partners', start: 'top 88%' } });
+  gsap.from('.values li', { y: 30, autoAlpha: 0, stagger: 0.1, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.values', start: 'top 88%' } });
+  gsap.from('.pillars li', { y: 40, autoAlpha: 0, stagger: 0.12, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.pillars', start: 'top 88%' } });
+
+  // ---------- 041 · eventi: lettere che ruotano (hover; al tocco all'ingresso) ----------
+  const touch = matchMedia('(hover: none)').matches;
+  document.querySelectorAll('[data-letters]').forEach((t) => {
+    const text = t.textContent; t.textContent = ''; t.setAttribute('aria-label', text);
+    const tops = [], bots = [];
+    [...text].forEach((ch) => {
+      const c = ch === ' ' ? '\u00a0' : ch;
+      const l = el('span', 'l'); l.setAttribute('aria-hidden', 'true');
+      const a1 = el('span', 'l__a', c), b1 = el('span', 'l__b', c);
+      l.append(a1, b1); t.append(l); tops.push(a1); bots.push(b1);
+    });
+    const tl = gsap.timeline({ paused: true })
+      .to(tops, { yPercent: -100, duration: 0.5, stagger: 0.018, ease: 'power3.inOut' }, 0)
+      .to(bots, { yPercent: -100, duration: 0.5, stagger: 0.018, ease: 'power3.inOut' }, 0);
+    const link = t.closest('a');
+    if (touch) ScrollTrigger.create({ trigger: link, start: 'top 75%', once: true, onEnter: () => tl.play() });
+    else { link.addEventListener('mouseenter', () => tl.play()); link.addEventListener('mouseleave', () => tl.reverse()); link.addEventListener('focus', () => tl.play()); link.addEventListener('blur', () => tl.reverse()); }
+  });
+  gsap.from('.events__list li', { y: 50, autoAlpha: 0, stagger: 0.08, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.events__list', start: 'top 85%' } });
+
+  // ---------- 037 · servizi: le carte escono dal mazzo ----------
+  const grid = document.querySelector('.services__grid');
+  const cards = [...grid.children];
+  gsap.from(cards, {
+    x: (i, c) => grid.clientWidth / 2 - (c.offsetLeft + c.offsetWidth / 2),
+    y: (i, c) => grid.clientHeight / 2 - (c.offsetTop + c.offsetHeight / 2),
+    rotation: (i) => (i % 2 ? 1 : -1) * (4 + (i % 4) * 3), scale: 0.86,
+    ease: 'power2.out', stagger: 0.04,
+    scrollTrigger: { trigger: grid, start: 'top 80%', end: 'center 55%', scrub: 0.8, invalidateOnRefresh: true },
+  });
+
+  // ---------- orbita di sponsor e partner: pinnata, gira con lo scroll ----------
+  const spin = { scroll: 0, drift: 0 };
+  ScrollTrigger.create({
+    trigger: '.orbit', start: 'top top', end: () => '+=' + window.innerHeight * 1.6, pin: '.orbit__pin', scrub: true,
+    onUpdate: (self) => { spin.scroll = self.progress * Math.PI * 2; },
+  });
+  let orbitOn = false;
+  ScrollTrigger.create({ trigger: '.orbit', start: 'top bottom', end: 'bottom top', onToggle: (s) => { orbitOn = s.isActive; } });
+  gsap.ticker.add((t, dt) => { if (!orbitOn) return; spin.drift += dt * 0.00012; placeOrbit(0.35 + spin.scroll + spin.drift); });
+  gsap.from('.orb', { autoAlpha: 0, scale: 0, duration: 1, stagger: 0.04, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.orbit', start: 'top 70%' } });
+
+  // ---------- 044 · Milano: la foto si apre a cerchio ----------
+  gsap.fromTo('.milano__media', { clipPath: 'circle(14% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', ease: 'none', scrollTrigger: { trigger: '.milano', start: 'top 85%', end: 'center 55%', scrub: true } });
+  gsap.fromTo('.milano__media img', { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.milano', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+  // ---------- 010 · fascia ticket ----------
+  gsap.fromTo('.ticket__run', { xPercent: 0 }, { xPercent: -45, ease: 'none', scrollTrigger: { trigger: '.ticket', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   // ---------- capitolo Cosmoprof ----------
   gsap.timeline({ scrollTrigger: { trigger: '.chapter', start: 'top 75%' } })
@@ -240,7 +329,8 @@
     .from('.chapter__logos span', { scale: 0, autoAlpha: 0, duration: 0.6, ease: 'back.out(2)' }, 0.3);
 
   // nav: sfondo pieno dopo l'hero
-  ScrollTrigger.create({ trigger: '.manifesto', start: 'top 60px', end: 'max', onToggle: (s) => document.querySelector('.nav').classList.toggle('is-solid', s.isActive) });
+  const navEl = document.querySelector('.nav');
+  ScrollTrigger.create({ trigger: '.manifesto', start: 'top 60px', onEnter: () => navEl.classList.add('is-solid'), onLeaveBack: () => navEl.classList.remove('is-solid') });
 
   // i loghi arrivano in differita e cambiano le altezze: ricalcola i trigger (con debounce)
   let rt;

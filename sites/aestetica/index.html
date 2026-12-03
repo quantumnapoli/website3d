@@ -9,7 +9,7 @@
   <link rel="icon" href="media/brand/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
@@ -23,7 +23,9 @@
     <nav class="nav__links" aria-label="Sezioni">
       <a href="#espositori">Espositori</a>
       <a href="#catalogo">Catalogo</a>
+      <a href="#eventi">Eventi</a>
       <a href="#sponsor">Sponsor</a>
+      <a href="#ticket">Ticket</a>
     </nav>
     <a class="nav__cta" href="#esponi">Esponi</a>
   </header>
@@ -93,33 +95,98 @@
       <ul class="index__list"></ul>
     </section>
 
-    <!-- 6. SPONSOR e PARTNER 2026: card a ventaglio (effetto 043) -->
-    <section class="sponsor" id="sponsor" aria-labelledby="sponsor-title">
+    <!-- 6. LA FIERA: foto ufficiali con rivelazione a tendina e parallasse -->
+    <section class="about" id="fiera" aria-labelledby="about-title">
+      <div class="about__copy">
+        <p class="kicker">Chi siamo</p>
+        <h2 id="about-title" class="split">Salone Mediterraneo dei professionisti della bellezza</h2>
+        <p class="about__lead">Da sempre l'appuntamento di riferimento per l'estetica professionale nel Sud Italia: bellezza, benessere e acconciatura alla Mostra d'Oltremare.</p>
+        <ul class="values" aria-label="I nostri valori">
+          <li>Professionalità</li>
+          <li>Esperienza</li>
+          <li>100% Ospitalità</li>
+        </ul>
+      </div>
+      <figure class="about__media about__media--a"><img src="media/foto/fiera-1.webp" alt="Smalti colorati in esposizione a uno stand di Aestetica" loading="lazy" width="1600" height="979"></figure>
+      <figure class="about__media about__media--b"><img src="media/foto/fiera-3.webp" alt="Un'acconciatrice al lavoro durante una dimostrazione ad Aestetica" loading="lazy" width="1287" height="1600"></figure>
+      <ol class="pillars">
+        <li><h3>Masterclass</h3><p>Lezioni impartite da esperti del settore del benessere e dell'acconciatura.</p></li>
+        <li><h3>Evento B2B</h3><p>Dedicato agli operatori del settore, con le novità di ogni edizione.</p></li>
+        <li><h3>Community</h3><p>Ogni anno lavoriamo affinché ci sia sempre più divertimento e novità per espositori e visitatori.</p></li>
+      </ol>
+    </section>
+
+    <!-- 7. EVENTI: 1 fiera, 3 show (effetto 041 letter hover stagger, variante touch all'ingresso) -->
+    <section class="events" id="eventi" aria-labelledby="events-title">
+      <div class="section-head events__head">
+        <p class="kicker">1 fiera, 3 show</p>
+        <h2 id="events-title" class="split">Sul palco e fuori</h2>
+        <p class="events__lead">Le aziende si alternano sul palco per lanciare le novità per l'inverno, anteprime e dimostrazioni pratiche in tempo reale.</p>
+      </div>
+      <ul class="events__list">
+        <li><a href="https://aestetica.it/aestetica-nails-challenge/" target="_blank" rel="noopener"><span class="ev__n">01</span><span class="ev__t" data-letters>Aestetica Nails Challenge</span><span class="ev__go" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://aestetica.it/aestetica-nails-of-fame/" target="_blank" rel="noopener"><span class="ev__n">02</span><span class="ev__t" data-letters>Nails of Fame</span><span class="ev__go" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://aestetica.it/a-b-c-contest/" target="_blank" rel="noopener"><span class="ev__n">03</span><span class="ev__t" data-letters>A.B.C Contest</span><span class="ev__go" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://aestetica.it/hair-show/" target="_blank" rel="noopener"><span class="ev__n">04</span><span class="ev__t" data-letters>Hair &amp; Barber Conference</span><span class="ev__go" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://aestetica.it/aestetica-pmu-experience/" target="_blank" rel="noopener"><span class="ev__n">05</span><span class="ev__t" data-letters>PMU Experience</span><span class="ev__go" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://aestetica.it/aestetica-x-fondazione-santobono-pausilipon/" target="_blank" rel="noopener"><span class="ev__n">06</span><span class="ev__t" data-letters>Aestetica × Fondazione Santobono Pausilipon</span><span class="ev__go" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </section>
+
+    <!-- 8. SERVIZI: carte che si dispongono dal mazzo (effetto 037 card deck reveal) -->
+    <section class="services" aria-labelledby="services-title">
       <div class="section-head">
-        <p class="kicker">Sponsor 2026</p>
-        <h2 id="sponsor-title" class="split">Chi sostiene Aestetica</h2>
+        <p class="kicker">Napoli e Milano, fonti di bellezza</p>
+        <h2 id="services-title" class="split">Scopri i nostri servizi</h2>
       </div>
-      <div class="sponsor__grid">
-        <div class="tier tier--gold">
-          <p class="tier__label">Gold sponsor</p>
-          <div class="fan" data-tier="gold"></div>
+      <ul class="services__grid">
+        <li><span>01</span><h3>Informare</h3><p>Un team di professionisti a disposizione per risolvere tutti i vostri dubbi.</p></li>
+        <li><span>02</span><h3>Consulti</h3><p>Consigli e tips per prendervi cura della vostra pelle.</p></li>
+        <li><span>03</span><h3>Dimostrazioni</h3><p>Per tutti quelli che vogliono imparare con noi.</p></li>
+        <li><span>04</span><h3>Dirette</h3><p>Alcune conferenze sono in diretta per gli amici di Facebook.</p></li>
+        <li><span>05</span><h3>Vip lounge</h3><p>Gli espositori possono rilassarsi nell'area vip con food and beverage gratuito.</p></li>
+        <li><span>06</span><h3>Masterclass</h3><p>Masterclass sull'acconciatura e la bellezza.</p></li>
+        <li><span>07</span><h3>Branding</h3><p>Più visibilità e relazioni di valore, a contatto diretto con potenziali clienti.</p></li>
+        <li><span>08</span><h3>Marketing</h3><p>L'occasione per presentarsi nel miglior modo possibile ai clienti.</p></li>
+        <li><span>09</span><h3>Design</h3><p>Sistemi espositivi creati ad hoc per presentare i brand al pubblico.</p></li>
+      </ul>
+    </section>
+
+    <!-- 9. SPONSOR e PARTNER: orbita ellittica guidata dallo scroll (da 007 rotating circle + 040 dual circles) -->
+    <section class="orbit" id="sponsor" aria-labelledby="sponsor-title">
+      <div class="orbit__pin">
+        <div class="orbit__head">
+          <p class="kicker">Sponsor e partner 2026</p>
+          <h2 id="sponsor-title">Chi sostiene Aestetica</h2>
         </div>
-        <div class="tier tier--silver">
-          <p class="tier__label">Silver sponsor</p>
-          <div class="fan" data-tier="silver"></div>
+        <div class="orbit__stage" aria-hidden="true">
+          <div class="orbit__ring orbit__ring--outer"></div>
+          <div class="orbit__ring orbit__ring--inner"></div>
+          <div class="orbit__core">
+            <p class="orbit__tier"></p>
+            <p class="orbit__name"></p>
+          </div>
         </div>
-      </div>
-      <div class="partners">
-        <p class="tier__label">Partner tecnici</p>
-        <ul class="partners__list"></ul>
-      </div>
-      <div class="partners partners--inst">
-        <p class="tier__label">In collaborazione con</p>
-        <img src="media/partner/maeci-ita-opportunitaly.webp" alt="Ministero degli Affari Esteri e della Cooperazione Internazionale, ITA – Italian Trade Agency, Opportunitaly" width="909" height="78" loading="lazy">
+        <ul class="sr-only orbit__list"></ul>
       </div>
     </section>
 
-    <!-- 7. COSMOPROF: il nuovo capitolo -->
+    <!-- 10. MILANO BEAUTY MATCHING: foto che si apre a cerchio (effetto 044 spotlight reveal) -->
+    <section class="milano" aria-labelledby="milano-title">
+      <div class="milano__media"><img src="media/foto/milano.webp" alt="Aestetica Milano Beauty Matching nel cortile della Scuola Militare Teulié, di sera" loading="lazy" width="670" height="377"></div>
+      <div class="milano__copy">
+        <p class="kicker">Aestetica si estende a Milano</p>
+        <h2 id="milano-title" class="split">Milano Beauty Matching</h2>
+        <p>Il nuovo progetto nato a Milano per intercettare le tendenze del mercato e creare occasioni mirate di incontro, business e confronto nel cuore della Lombardia: una nuova idea di fiera in cui professionisti e consumatori sono protagonisti.</p>
+        <div class="milano__sp">
+          <p class="tier__label">Gold sponsor Milano</p>
+          <img src="media/partner/cofidis.webp" alt="Cofidis" loading="lazy">
+        </div>
+        <a class="btn btn--ghost-light" href="https://aestetica.it/milano-beauty-matching/" target="_blank" rel="noopener">Scopri di più <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <!-- 11. COSMOPROF: il nuovo capitolo -->
     <section class="chapter" aria-labelledby="chapter-title">
       <div class="chapter__logos">
         <img src="media/brand/aestetica-29.webp" alt="Aestetica" width="1400" height="412" loading="lazy">
@@ -130,10 +197,25 @@
         <p class="kicker">Dal 2027</p>
         <h2 id="chapter-title" class="split">Un nuovo capitolo, al fianco di BolognaFiere Cosmoprof</h2>
         <p>BolognaFiere Cosmoprof acquisisce la maggioranza della società organizzatrice di Aestetica Beauty &amp; Wellness Exhibition e di Aestetica Milano Beauty Matching: il network internazionale di Cosmoprof incontra il radicamento storico di Aestetica, per la crescita della bellezza professionale in Italia.</p>
+        <a class="link" href="https://www.cosmoprof.com/media-room/news/bolognafiere-cosmoprof-acquisisce-la-maggioranza-di-aestetica-beauty-wellness-exhibition/" target="_blank" rel="noopener">Leggi il comunicato stampa ↗</a>
       </div>
     </section>
 
-    <!-- 8. ESPONI: chiusura con marquee dei loghi -->
+    <!-- 12. TICKET: testo che scorre con lo scroll (effetto 010 horizontal text scroll) -->
+    <section class="ticket" id="ticket" aria-labelledby="ticket-title">
+      <p class="ticket__run" aria-hidden="true">Salta la fila · Entra senza passare per le casse · Salta la fila · Entra senza passare per le casse ·</p>
+      <div class="ticket__box">
+        <h2 id="ticket-title" class="split">Acquista il tuo ticket</h2>
+        <p>Tre giorni di novità, formazione, spettacoli e networking. Acquista il biglietto online: salta la fila ed entra senza passare per le casse.</p>
+        <div class="ticket__ctas">
+          <a class="btn btn--blue" href="https://tickets.aestetica.it/webshop/webticket/shop?kassierer=web" target="_blank" rel="noopener">Acquista ticket <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost" href="https://aestetica.it/coupon-omaggio/" target="_blank" rel="noopener">Coupon omaggio</a>
+        </div>
+        <p class="ticket__by">Biglietteria in partnership con <img src="media/partner/ticketone.webp" alt="TicketOne" loading="lazy"></p>
+      </div>
+    </section>
+
+    <!-- 13. ESPONI: chiusura con marquee dei loghi -->
     <section class="cta" id="esponi" aria-labelledby="cta-title">
       <div class="cta__marquee" aria-hidden="true"><div class="cta__row"></div></div>
       <h2 id="cta-title" class="split">Il tuo marchio, al trentennale.</h2>
@@ -143,8 +225,36 @@
   </main>
 
   <footer class="footer">
-    <p>Homepage dimostrativa, non affiliata né approvata da Funtastic S.r.l.s. né dagli organizzatori di Aestetica. Marchi e loghi appartengono ai rispettivi titolari; elenco espositori, stand, sponsor e partner dal sito ufficiale.</p>
-    <a href="https://aestetica.it/" target="_blank" rel="noopener">aestetica.it</a>
+    <div class="footer__top">
+      <div class="footer__brand">
+        <img src="media/brand/aestetica-29.webp" alt="Aestetica" width="1400" height="412" loading="lazy">
+        <p>Salone Mediterraneo dei professionisti della bellezza, del benessere e dell'acconciatura.</p>
+      </div>
+      <nav aria-label="La fiera">
+        <h3>La fiera</h3>
+        <a href="https://aestetica.it/aestetica-chi-siamo/" target="_blank" rel="noopener">About</a>
+        <a href="https://aestetica.it/visitare/" target="_blank" rel="noopener">Visitare</a>
+        <a href="https://aestetica.it/eventi/" target="_blank" rel="noopener">Eventi</a>
+        <a href="https://aestetica.it/rassegna-stampa/" target="_blank" rel="noopener">Rassegna stampa</a>
+        <a href="https://aestetica.it/blog/" target="_blank" rel="noopener">Blog</a>
+      </nav>
+      <nav aria-label="Supporto">
+        <h3>Supporto</h3>
+        <a href="https://aestetica.it/info/" target="_blank" rel="noopener">Info</a>
+        <a href="https://aestetica.it/tickets/" target="_blank" rel="noopener">Tickets</a>
+        <a href="https://aestetica.it/diventa-espositore/" target="_blank" rel="noopener">Diventa espositore</a>
+        <a href="https://aestetica.it/contatti/" target="_blank" rel="noopener">Contatti</a>
+      </nav>
+      <nav aria-label="Social">
+        <h3>Seguici</h3>
+        <a href="https://www.instagram.com/aesteticanapoli/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/aestetica/" target="_blank" rel="noopener">Facebook</a>
+      </nav>
+    </div>
+    <div class="footer__legal">
+      <p>Homepage dimostrativa, non affiliata né approvata da Funtastic S.r.l.s. né dagli organizzatori di Aestetica. Marchi, loghi, testi e foto appartengono ai rispettivi titolari e sono ripresi dal sito ufficiale.</p>
+      <a href="https://aestetica.it/" target="_blank" rel="noopener">aestetica.it</a>
+    </div>
   </footer>
 </body>
 </html>

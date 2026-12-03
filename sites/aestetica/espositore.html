@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Espositore — Aestetica 2026</title>
+  <meta name="description" content="Scheda espositore di Aestetica 2026: padiglione, stand, storia, marchi e contatti.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="media/brand/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="dettagli.js" defer></script>
+  <script src="espositore.js" defer></script>
+</head>
+<body data-no-webgl class="ex-page">
+  <header class="nav is-solid">
+    <a class="nav__logo" href="index.html" aria-label="Aestetica, torna alla homepage"><img src="media/brand/aestetica-29.webp" alt="Aestetica" width="1400" height="412"></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="index.html#espositori">Espositori</a>
+      <a href="index.html#catalogo">Catalogo</a>
+      <a href="index.html#eventi">Eventi</a>
+      <a href="index.html#sponsor">Sponsor</a>
+    </nav>
+    <a class="nav__cta" href="https://tickets.aestetica.it/webshop/webticket/shop?kassierer=web" target="_blank" rel="noopener">Ticket</a>
+  </header>
+
+  <main id="top">
+    <!-- 1. INTESTAZIONE: logo, nome, padiglione e stand, contatti -->
+    <section class="ex-hero" aria-labelledby="ex-name">
+      <div class="ex-hero__logo"><div class="ex-hero__card"></div></div>
+      <div class="ex-hero__copy">
+        <nav class="crumbs" aria-label="Percorso">
+          <a href="index.html">Aestetica</a><span aria-hidden="true">/</span><a href="index.html#catalogo">Espositori</a><span aria-hidden="true">/</span><span class="crumbs__here"></span>
+        </nav>
+        <p class="kicker">Espositore 2026</p>
+        <h1 id="ex-name" class="ex-hero__name"></h1>
+        <ul class="ex-hero__where"></ul>
+        <p class="ex-hero__years"></p>
+        <div class="ex-hero__ctas"></div>
+      </div>
+    </section>
+
+    <!-- 2. IN FIERA: padiglione e stand in grande, schema dei tre padiglioni -->
+    <section class="ex-spot" aria-labelledby="ex-spot-title">
+      <h2 class="kicker" id="ex-spot-title">Dove trovarlo in fiera</h2>
+      <div class="ex-spot__big">
+        <p><span class="ex-spot__label">Padiglione</span><strong data-pad></strong></p>
+        <p><span class="ex-spot__label">Stand</span><strong data-stand></strong></p>
+      </div>
+      <ol class="ex-spot__pads" aria-label="Padiglioni della fiera"></ol>
+      <p class="note">Mostra d'Oltremare, Napoli · 29ª edizione, 7–9 novembre 2026.</p>
+    </section>
+
+    <!-- 3. LA STORIA: testo ufficiale che si accende con lo scroll (effetto 006) -->
+    <section class="ex-story" aria-labelledby="ex-story-title" hidden>
+      <h2 id="ex-story-title" class="ex-h2"></h2>
+      <div class="ex-story__text"></div>
+    </section>
+
+    <!-- 4. I MARCHI: card che escono dal mazzo (effetto 037) -->
+    <section class="ex-brands" aria-labelledby="ex-brands-title" hidden>
+      <h2 id="ex-brands-title" class="ex-h2"></h2>
+      <ul class="ex-brands__grid"></ul>
+    </section>
+
+    <!-- 5. LA SEDE: indirizzo e mappa -->
+    <section class="ex-place" aria-labelledby="ex-place-title" hidden>
+      <div class="ex-place__copy">
+        <h2 id="ex-place-title" class="ex-h2"></h2>
+        <p class="ex-place__city"></p>
+        <p class="ex-place__addr"></p>
+        <a class="link ex-place__maps" target="_blank" rel="noopener">Apri in Google Maps ↗</a>
+      </div>
+      <div class="ex-place__map"></div>
+    </section>
+
+    <!-- 6. STESSO PADIGLIONE: marquee dei loghi (effetto 013) -->
+    <section class="ex-more" aria-labelledby="ex-more-title">
+      <h2 id="ex-more-title" class="kicker"></h2>
+      <div class="ex-more__marquee"><div class="ex-more__row"></div></div>
+    </section>
+
+    <!-- 7. PRECEDENTE / SUCCESSIVO -->
+    <nav class="ex-pager" aria-label="Altri espositori"></nav>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__legal">
+      <p>Pagina dimostrativa, non affiliata né approvata da Funtastic S.r.l.s. né dagli organizzatori di Aestetica. Testi, marchi e loghi appartengono ai rispettivi titolari e sono ripresi dalla scheda ufficiale dell'espositore su aestetica.it.</p>
+      <a class="ex-official" href="https://aestetica.it/catalogo-espositori-2026/" target="_blank" rel="noopener">Scheda ufficiale ↗</a>
+    </div>
+  </footer>
+</body>
+</html>

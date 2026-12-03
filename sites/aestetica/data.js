@@ -1156,18 +1156,25 @@
     }
     ];
 
-  const sponsors = {
-    gold: [{ name: 'SumUp', logo: 'media/partner/sumup.webp' }],
-    silver: [{ name: 'Flama Beauty Tek', logo: 'media/partner/flama-beauty-tek.webp' }],
-  };
-  const partners = [
-    { name: 'Brand Salad Studio', logo: 'media/partner/brand-salad-studio.webp' },
-    { name: 'TicketOne', logo: 'media/partner/ticketone.webp' },
-    { name: 'Radio Marte', logo: 'media/partner/radio-marte.webp' },
-    { name: 'NapoliToday', logo: 'media/partner/napolitoday.webp' },
-    { name: 'Exelius Company', logo: 'media/partner/exelius-company.webp' },
-    { name: 'Mabella', logo: 'media/partner/mabella.webp' },
+  // orbita di sponsor e partner: anello interno = sponsor, anello esterno = partner e collaborazioni
+  const orbit = [
+    { ring: 'inner', tier: 'Gold sponsor', name: 'SumUp', logo: 'media/partner/sumup.webp' },
+    { ring: 'inner', tier: 'Silver sponsor', name: 'Flama Beauty Tek', logo: 'media/partner/flama-beauty-tek.webp' },
+    { ring: 'inner', tier: 'Gold sponsor · Milano', name: 'Cofidis', logo: 'media/partner/cofidis.webp', dark: true },
+    { ring: 'outer', tier: 'Partner tecnico', name: 'Brand Salad Studio', logo: 'media/partner/brand-salad-studio.webp' },
+    { ring: 'outer', tier: 'Partner tecnico', name: 'TicketOne', logo: 'media/partner/ticketone.webp' },
+    { ring: 'outer', tier: 'Partner tecnico', name: 'Radio Marte', logo: 'media/partner/radio-marte.webp' },
+    { ring: 'outer', tier: 'In collaborazione con', name: 'MAECI · ITA · Opportunitaly', logo: 'media/partner/maeci-ita-opportunitaly.webp', wide: true },
+    { ring: 'outer', tier: 'Partner tecnico', name: 'NapoliToday', logo: 'media/partner/napolitoday.webp' },
+    { ring: 'outer', tier: 'Partner tecnico', name: 'Exelius Company', logo: 'media/partner/exelius-company.webp' },
+    { ring: 'outer', tier: 'Partner tecnico · Milano', name: 'Casartigiani', logo: 'media/partner/casartigiani.webp' },
+    { ring: 'outer', tier: 'Partner tecnico', name: 'Mabella', logo: 'media/partner/mabella.webp' },
+    { ring: 'outer', tier: 'Dal 2027, al fianco di', name: 'BolognaFiere Cosmoprof', logo: 'media/partner/cosmoprof.webp' },
+    { ring: 'outer', tier: 'Partner tecnico · Milano', name: 'Lotus', logo: 'media/partner/lotus.webp' },
+    { ring: 'outer', tier: 'Partner tecnico · Milano', name: 'Milano Beauty Week', logo: 'media/partner/mbw.webp' },
+    { ring: 'outer', tier: 'Partner tecnico · Milano', name: 'MilanoToday', logo: 'media/partner/milanotoday.webp' },
+    { ring: 'outer', tier: 'Partner tecnico · Milano', name: 'Olfactory Industry', logo: 'media/partner/olfactory-industry.webp' },
   ];
 
-  window.AESTETICA = { exhibitors, sponsors, partners };
+  window.AESTETICA = { exhibitors, orbit };
 })();
