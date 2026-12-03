@@ -316,6 +316,23 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "duo",
+      "name": "Duo — Video × Codice",
+      "sector": "studio",
+      "netlify": "duo-video-codice-3d",
+      "siteId": "0c6b87c0-8fce-4819-b083-b7a587b39503",
+      "url": "https://duo-video-codice-3d.netlify.app",
+      "status": "prototype",
+      "lab": false,
+      "category": "Studio · Video + Sviluppo",
+      "concept": "Due mestieri, una sola ripresa: arrivo, split screen, lente → codice",
+      "colors": {
+        "bg": "#060708",
+        "fg": "#f2efe9",
+        "accent": "#3fa9ff"
+      }
     }
   ]
 }

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duo — Video × Codice</title>
+  <meta name="description" content="Due mestieri, una sola ripresa: Guglielmo dietro la camera, lo sviluppo dietro il codice. Intro cinematica 3D.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Duo — Video × Codice">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='22' cy='32' r='14' fill='%233fa9ff'/><circle cx='42' cy='32' r='14' fill='%23ffa23a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><span>Video × Codice</span><div class="loader__bar"><i></i></div></div></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top"><span class="dot dot--l"></span><span class="dot dot--r"></span>Duo</a>
+    <p class="nav__rec" aria-hidden="true"><i></i>REC <span class="nav__tc">00:00:00:00</span></p>
+  </header>
+
+  <main id="top">
+    <!-- 1. ARRIVO: i due camminano verso lo schermo (video scrubbato) -->
+    <section class="arrive" id="arrive">
+      <div class="arrive__pin">
+        <div class="arrive__media"><video class="bg-video" id="v-walk" src="media/walk.mp4" poster="media/walk-poster.jpg" muted playsinline preload="auto"></video></div>
+        <div class="arrive__grade" aria-hidden="true"></div>
+        <div class="arrive__copy">
+          <p class="kicker mono" data-reveal>Video · Foto · Codice</p>
+          <h1 class="arrive__title">
+            <span class="line"><span class="ln" data-l>Due mestieri.</span></span>
+            <span class="line"><span class="ln it" data-l>Una sola ripresa.</span></span>
+          </h1>
+        </div>
+        <p class="arrive__hint mono" aria-hidden="true">Scorri per farli arrivare</p>
+        <div class="names" aria-hidden="true">
+          <span class="names__l mono">Guglielmo<br><small>camera</small></span>
+          <span class="names__r mono">Sviluppo<br><small>codice</small></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SPLIT: lo schermo si divide in due mondi -->
+    <section class="split" id="split">
+      <div class="split__pin">
+        <div class="half half--l">
+          <video class="bg-video" id="v-studio" src="media/studio.mp4" poster="media/studio-poster.jpg" muted playsinline preload="metadata"></video>
+          <div class="half__copy">
+            <p class="mono tag">A — Studio</p>
+            <h2>Guglielmo<br><em>dietro la camera.</em></h2>
+            <p class="half__txt">Luci, obiettivi, movimento. Il set dove nascono i video.</p>
+          </div>
+        </div>
+        <div class="half half--r">
+          <video class="bg-video" id="v-code" src="media/code.mp4" poster="media/code-poster.jpg" muted playsinline preload="metadata"></video>
+          <div class="half__copy">
+            <p class="mono tag">B — Codice</p>
+            <h2>Dall'altra parte,<br><em>il codice.</em></h2>
+            <p class="half__txt">Tastiera, terminale, 3D. Dove le immagini diventano esperienza.</p>
+          </div>
+        </div>
+        <div class="tear tear--l" aria-hidden="true"></div>
+        <div class="tear tear--r" aria-hidden="true"></div>
+        <div class="seam" aria-hidden="true"></div>
+        <div class="split__wipe split__wipe--l" aria-hidden="true"></div>
+        <div class="split__wipe split__wipe--r" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 3. FUSIONE: le due metà si richiudono, il 3D fonde lente e codice -->
+    <section class="fuse" id="fuse">
+      <div class="fuse__pin">
+        <p class="mono kicker">Lente + &lt;/&gt;</p>
+        <h2 class="fuse__title"><span class="line"><span class="ln" data-f>Quello che si gira</span></span><span class="line"><span class="ln it" data-f>diventa codice.</span></span></h2>
+        <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Video</span><span>✦</span><span>Foto</span><span>✦</span><span>Web</span><span>✦</span><span>3D</span><span>✦</span><span>Software</span><span>✦</span><span>Video</span><span>✦</span><span>Foto</span><span>✦</span><span>Web</span><span>✦</span><span>3D</span><span>✦</span><span>Software</span><span>✦</span></div></div>
+      </div>
+    </section>
+
+    <section class="end" id="end">
+      <h2 data-split="words">Questa è solo l'intro.</h2>
+      <p class="end__txt" data-reveal>Prima prova: video generati con il modello più economico disponibile, 3D in tempo reale sopra. Il resto lo giriamo insieme.</p>
+    </section>
+  </main>
+
+  <footer class="concept-note">Prototipo · video generati con IA (Higgsfield · Seedance 2.0 Mini) · persone ritratte non reali</footer>
+</body>
+</html>
