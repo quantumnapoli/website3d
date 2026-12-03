@@ -50,12 +50,19 @@ export function Spin({ ready, webgl, paused }: Props) {
     setQuality(q);
   }, []);
 
-  // il canvas si prepara quando il palco è pronto, in un momento di calma: shader ed etichette
-  // sono già caricati quando la sezione arriva in vista
+  // il canvas si prepara quando il palco è pronto, in un momento di calma (dopo la prima fascia di colore
+  // dell'apertura): shader ed etichette sono già caricati quando la sezione arriva in vista
   useEffect(() => {
     if (!ready || !webgl) return;
-    const id = window.setTimeout(() => setMounted(true), 1200);
-    return () => window.clearTimeout(id);
+    let idle = 0;
+    const id = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(() => setMounted(true), { timeout: 2000 });
+      else setMounted(true);
+    }, 3400);
+    return () => {
+      window.clearTimeout(id);
+      if (idle) window.cancelIdleCallback(idle);
+    };
   }, [ready, webgl]);
 
   useEffect(() => {

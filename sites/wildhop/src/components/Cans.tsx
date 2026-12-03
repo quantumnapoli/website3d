@@ -64,11 +64,12 @@ export function Cans({ quality, onReady }: { quality: Quality; onReady: () => vo
       const g = groups.current[i];
       if (!g) continue;
       const p = poses[i];
-      g.position.set(p.x, CAN.H / 2 + p.y, 0);
-      // a terra la lattina segue il puntatore di qualche grado (non dall'alto, non in volo, non negli scatti)
+      g.position.set(p.x, CAN.H / 2 + p.y, p.z);
+      // a terra la lattina segue il puntatore: si gira e si piega verso di lui (dall'alto ci pensa la
+      // lampada, vedi lib/hero.ts; non in volo, non negli scatti)
       const grounded = 1 - Math.min(1, Math.abs(p.y) * 4);
       const k = quality.reducedMotion || shot.index >= 0 ? 0 : grounded * (1 - fx.top);
-      g.rotation.set(p.rx - pointer.sy * 0.045 * k, p.ry + pointer.sx * 0.22 * k, p.rz - pointer.sx * 0.035 * k);
+      g.rotation.set(p.rx - pointer.sy * 0.07 * k, p.ry + pointer.sx * 0.42 * k, p.rz - pointer.sx * 0.06 * k);
     }
 
     // piano del taglio: passa per l'occhio e per la linea disegnata sullo schermo

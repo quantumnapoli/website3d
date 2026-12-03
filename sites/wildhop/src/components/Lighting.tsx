@@ -3,12 +3,17 @@
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
 import { fx, pointer, shot, type Quality } from '@/lib/fx';
+import { hero } from '@/lib/hero';
+import { Studio } from './Studio';
+
+export { Studio };
 
 // Luce da studio pulita: softbox bianchi generati da codice (nessuna HDRI) per i riflessi,
 // più un "sole" direzionale che dà forma alle lattine e decide la direzione delle ombre.
-// Il sole gira con lo scroll e segue un poco il puntatore.
+// Il sole gira con lo scroll e segue il puntatore: a destra e a sinistra le ombre ruotano fino a 35°,
+// in alto e in basso si allungano e si accorciano. Nella vista dall'alto la luce è quella della lampada
+// sospesa (lib/hero.ts), che il puntatore porta con sé.
 
 const SUN_ELEVATION = THREE.MathUtils.degToRad(41);
 // nella vista dall'alto il sole è più alto: ombre corte, che non arrivano al titolo
@@ -18,23 +23,26 @@ const SUN_ELEVATION_TOP = THREE.MathUtils.degToRad(66);
 export function sunDirection(out: THREE.Vector3) {
   // scatto di prodotto: luce fissa da sinistra, ombra corta verso destra
   if (shot.index >= 0) return out.set(Math.cos(0.9) * Math.sin(-0.75), Math.sin(0.9), Math.cos(0.9) * Math.cos(-0.75));
-  const az = fx.sun + pointer.sx * 0.16;
-  const el = SUN_ELEVATION + (SUN_ELEVATION_TOP - SUN_ELEVATION) * fx.top + pointer.sy * 0.07;
+  const k = 1 - fx.top;
+  const az = fx.sun + pointer.sx * 0.62 * k;
+  const el = THREE.MathUtils.clamp(
+    SUN_ELEVATION + (SUN_ELEVATION_TOP - SUN_ELEVATION) * fx.top + pointer.sy * 0.2 * k,
+    0.42,
+    1.25,
+  );
   return out.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
 }
 
-/** Studio di softbox bianchi generato da codice: lo usano l'esperienza e la scheda prodotto. */
-export function Studio({ mobile }: { mobile: boolean }) {
-  return (
-    <Environment resolution={mobile ? 128 : 256} frames={1} background={false} environmentIntensity={0.62}>
-      <color attach="background" args={['#c9c9c9']} />
-      <Lightformer form="rect" intensity={3.6} color="#ffffff" position={[0, 8, 0]} scale={[14, 14, 1]} target={[0, 0, 0]} />
-      <Lightformer form="rect" intensity={7} color="#ffffff" position={[-7, 2, 3]} scale={[1.2, 10, 1]} target={[0, 1, 0]} />
-      <Lightformer form="rect" intensity={4} color="#ffffff" position={[7, 2, 2]} scale={[3, 9, 1]} target={[0, 1, 0]} />
-      <Lightformer form="rect" intensity={5} color="#ffffff" position={[2, 3, -7]} scale={[1.6, 9, 1]} target={[0, 1, 0]} />
-      <Lightformer form="rect" intensity={2} color="#ffffff" position={[0, 2, 8]} scale={[8, 5, 1]} target={[0, 1, 0]} />
-    </Environment>
-  );
+const LAMP_AIM = new THREE.Vector3(0, 1.2, 0);
+const lampDir = new THREE.Vector3();
+
+/** Direzione della luce principale: il sole, o nella vista dall'alto la lampada vista dal centro della scena. */
+export function keyDirection(out: THREE.Vector3) {
+  sunDirection(out);
+  const w = shot.index >= 0 ? 0 : hero.lampW;
+  if (w <= 0) return out;
+  lampDir.set(hero.lamp.x, hero.lamp.y, hero.lamp.z).sub(LAMP_AIM).normalize();
+  return out.lerp(lampDir, w).normalize();
 }
 
 export function Lighting({ quality }: { quality: Quality }) {
@@ -43,11 +51,15 @@ export function Lighting({ quality }: { quality: Quality }) {
   const fill = useRef<THREE.DirectionalLight>(null!);
 
   useFrame(({ camera }) => {
-    sunDirection(key.current.position).multiplyScalar(12);
+    keyDirection(key.current.position).multiplyScalar(12);
     // luce di schiarita sempre dal lato della camera: nessuna lattina resta in ombra piena
     fill.current.position.copy(camera.position);
-    // l'ambiente ruota con lo scroll e con il puntatore: i riflessi scorrono sulla vernice
-    scene.environmentRotation.y = shot.index >= 0 ? 0.4 : fx.t * 0.2 + pointer.sx * 0.5;
+    // l'ambiente ruota con lo scroll, con il puntatore e con la lampada: i riflessi scorrono sulla vernice
+    if (shot.index >= 0) scene.environmentRotation.y = 0.4;
+    else {
+      const lamp = Math.atan2(hero.lamp.x, -hero.lamp.z) * 0.9 * hero.lampW;
+      scene.environmentRotation.y = fx.t * 0.2 + pointer.sx * 1.1 * (1 - fx.top) + lamp;
+    }
   });
 
   return (

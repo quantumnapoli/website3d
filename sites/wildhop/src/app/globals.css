@@ -381,41 +381,130 @@ body {
   will-change: transform;
 }
 
-/* ---------- caricamento ---------- */
-.loader {
+/* ---------- caricamento: la hero stessa (vedi HeroGhost.tsx) ---------- */
+/* Quattro coperchi piatti, al posto esatto delle lattine 3D. Prima del JavaScript la posizione viene da
+   questa formula (vista dall'alto, camera della scena): poi la ricalcola il componente. */
+.ghost {
   position: absolute;
   inset: 0;
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  background: var(--color-ice);
-  transition: opacity 0.6s ease, visibility 0.6s;
+  container-type: size;
+  pointer-events: none;
+  /* scorrendo prima che il 3D sia pronto i disegni svaniscono con la vista dall'alto */
+  opacity: clamp(0, calc((var(--top, 1) - 0.55) * 2.3), 1);
 }
-.loader[data-done='true'] {
+.stage[data-ready='true'] .ghost {
   opacity: 0;
   visibility: hidden;
+  transition:
+    opacity 0.5s ease 0.12s,
+    visibility 0s 0.7s;
 }
-.loader__line {
-  width: min(14rem, 46vw);
-  height: 2px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--color-carbon) 16%, transparent);
+.ghost__can {
+  --gx: 22.77cqw;
+  --gr: 6.7cqw;
+  --gy: 60.4cqh;
+  --R: var(--r, var(--gr));
+  position: absolute;
+  left: var(--x, calc(50cqw + (var(--i) - 1.5) * var(--gx)));
+  top: var(--y, var(--gy));
 }
-.loader__line::after {
-  content: '';
-  display: block;
-  width: 40%;
-  height: 100%;
-  background: var(--color-carbon);
-  animation: loader-run 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-@keyframes loader-run {
-  from {
-    transform: translateX(-110%);
+@container (max-aspect-ratio: 3/4) {
+  .ghost__can {
+    --gx: 24.56cqw;
+    --gr: 9.44cqw;
+    --gy: 60.2cqh;
   }
+}
+/* schermi molto larghi: l'inquadratura la decide l'altezza */
+@container (min-aspect-ratio: 205/100) {
+  .ghost__can {
+    --gx: 47.3cqh;
+    --gr: 13.91cqh;
+    --gy: 60.57cqh;
+  }
+}
+.ghost__lid {
+  position: absolute;
+  left: calc(var(--R) * -1);
+  top: calc(var(--R) * -1);
+  width: calc(var(--R) * 2);
+  height: calc(var(--R) * 2);
+  overflow: visible;
+}
+/* ombra della lampada ferma: dal piede verso il basso, a ventaglio */
+.ghost__shadow {
+  position: absolute;
+  left: calc(var(--fx, 0px) - var(--R));
+  top: calc(var(--fy, 0px) - var(--R));
+  width: calc(var(--sl, 0px) + var(--R) * 2.3);
+  height: calc(var(--R) * 2);
+  border-radius: var(--R);
+  transform-origin: var(--R) 50%;
+  rotate: var(--sa, 90deg);
+  background: linear-gradient(to right, rgb(19 8 23 / 0.24), rgb(19 8 23 / 0.1));
+  filter: blur(calc(var(--R) * 0.16));
+  opacity: 0;
+  transition: opacity 0.6s ease calc(var(--i) * 70ms + 0.15s);
+}
+.ghost[data-placed='true'] .ghost__can[data-on='true'] .ghost__shadow {
+  opacity: 1;
+}
+.ghost__ring {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 3.5;
+}
+.ghost__can[data-next='true'] .ghost__ring {
+  animation: ghost-wait 0.85s ease-in-out infinite alternate;
+}
+@keyframes ghost-wait {
   to {
-    transform: translateX(260%);
+    opacity: 0.2;
   }
+}
+/* il coperchio si riempie dal centro quando il suo passo di caricamento è finito */
+.ghost__fill {
+  transform: scale(0);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ghost[data-live='true'] .ghost__fill {
+  transition: transform 0.55s var(--ease-out) calc(var(--i) * 70ms);
+}
+.ghost__can[data-on='true'] .ghost__fill {
+  transform: scale(1);
+}
+.ghost__panel {
+  fill: color-mix(in srgb, var(--c) 58%, #fff);
+}
+.ghost__hole {
+  fill: color-mix(in srgb, var(--c) 45%, #fff);
+}
+.ghost__score {
+  fill: none;
+  stroke: var(--color-carbon);
+  stroke-width: 1.6;
+}
+
+/* prima che la timeline sia montata (pagina non ancora avviata) i testi dei capitoli e del finale
+   resterebbero nella loro posizione naturale, sopra il titolo: si vede solo l'apertura */
+.stage:not([data-armed='true']) .type-layer > :not(.intro, .intro__hint) {
+  visibility: hidden;
+}
+
+/* il canvas si accende sopra i disegni quando la scena è pronta; il suggerimento arriva con lui */
+.stage__scene {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+.stage[data-ready='true'] .stage__scene {
+  opacity: 1;
+}
+.intro__hint-text {
+  transition: opacity 0.5s ease 0.5s;
+}
+.stage[data-ready='false'] .intro__hint-text {
+  opacity: 0;
 }
 
 /* ---------- schermi verticali: versione semplificata ---------- */
@@ -489,9 +578,13 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader__line::after {
+  .ghost__ring,
+  .ghost__can[data-next='true'] .ghost__ring {
     animation: none;
-    width: 100%;
+  }
+  .ghost__fill,
+  .ghost__shadow {
+    transition: none;
   }
   .cta::before,
   .cta__arrow {

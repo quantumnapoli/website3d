@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
-import { PerformanceMonitor } from '@react-three/drei';
 import { shot, type Quality } from '@/lib/fx';
 import { SHOT_ASPECT } from '@/lib/camera';
 import { COUNT } from '@/lib/flavours';
@@ -11,6 +10,7 @@ import { CameraRig } from './CameraRig';
 import { Cans } from './Cans';
 import { Floor } from './Floor';
 import { Lighting } from './Lighting';
+import { FrameRateWatch } from './Studio';
 
 // Precompila gli shader di tutta la scena prima di mostrare l'esperienza: niente scatti al primo passaggio.
 function Precompile({ armed, onDone }: { armed: boolean; onDone: () => void }) {
@@ -78,24 +78,34 @@ type Props = {
   quality: Quality;
   /** falso quando il palco è fuori dallo schermo: il rendering si ferma */
   active: boolean;
+  /** avanzamento del caricamento: 2 canvas creato, 3 etichette pronte (il 4 è onReady) */
+  onProgress: (step: number) => void;
   onReady: () => void;
   onShots: (urls: string[]) => void;
 };
 
-export default function Scene({ quality, active, onReady, onShots }: Props) {
+export default function Scene({ quality, active, onProgress, onReady, onShots }: Props) {
   const [dpr, setDpr] = useState(quality.dpr[1]);
   const [cansReady, setCansReady] = useState(false);
-  const [compiled, setCompiled] = useState(false);
+  const [calm, setCalm] = useState(false);
   // riferimento stabile: un cambio di DPR non deve far ridisegnare le etichette
-  const onCansReady = useCallback(() => setCansReady(true), []);
+  const onCansReady = useCallback(() => {
+    setCansReady(true);
+    onProgress(3);
+  }, [onProgress]);
   const onCompiled = useCallback(() => {
-    setCompiled(true);
     onReady();
+    // gli scatti di prodotto servono più in basso: si fanno dopo l'apertura, quando la pagina è tranquilla
+    const idle = (cb: () => void) => {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(cb, { timeout: 2500 });
+      else cb();
+    };
+    window.setTimeout(() => idle(() => setCalm(true)), 2200);
   }, [onReady]);
 
   return (
     <Canvas
-      className="!absolute inset-0"
+      className="stage__scene !absolute inset-0"
       style={{ pointerEvents: 'none' }}
       frameloop={active ? 'always' : 'never'}
       dpr={Math.min(dpr, typeof window === 'undefined' ? 1 : window.devicePixelRatio)}
@@ -107,10 +117,11 @@ export default function Scene({ quality, active, onReady, onShots }: Props) {
         gl.setClearColor(0x000000, 0);
         // piani di taglio per materiale: il pavimento e la linea che scambia PINE con DUSK
         gl.localClippingEnabled = true;
+        onProgress(2);
       }}
     >
       {/* rendering adattivo: se il frame rate scende si riduce la densità di pixel */}
-      <PerformanceMonitor
+      <FrameRateWatch
         onDecline={() => setDpr((d) => Math.max(quality.dpr[0], d - 0.25))}
         onIncline={() => setDpr((d) => Math.min(quality.dpr[1], d + 0.25))}
       />
@@ -119,7 +130,7 @@ export default function Scene({ quality, active, onReady, onShots }: Props) {
       <Floor />
       <Cans quality={quality} onReady={onCansReady} />
       <Precompile armed={cansReady} onDone={onCompiled} />
-      <Packshots armed={compiled} onShots={onShots} />
+      <Packshots armed={calm} onShots={onShots} />
     </Canvas>
   );
 }

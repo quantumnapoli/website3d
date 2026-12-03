@@ -2,6 +2,7 @@ import { CAN } from './canGeometry';
 import { CHAPTER_AZIMUTH } from './camera';
 import { fx, HOP_HEIGHT, lineupSpacing, shot, topSpacing } from './fx';
 import { DROP, HOP, INTRO_END, LINEUP, PRESS_END, SETTLE, SLICE, STRIKE } from './timeline';
+import { hero, rimLift } from './hero';
 
 // Coreografia: dove sta ogni lattina e quanto è avanzato ogni passaggio di colore, in funzione
 // del solo tempo di regia. Nessuno stato accumulato: lo stesso tempo dà sempre la stessa scena,
@@ -12,6 +13,8 @@ import { DROP, HOP, INTRO_END, LINEUP, PRESS_END, SETTLE, SLICE, STRIKE } from '
 
 export type Pose = {
   x: number;
+  /** profondità: diversa da zero solo quando la lattina si piega sul piede (vista dall'alto) */
+  z: number;
   /** quota della base: negativa quando la lattina è piantata nel pavimento */
   y: number;
   rx: number;
@@ -21,7 +24,7 @@ export type Pose = {
   shadow: number;
 };
 
-const pose = (): Pose => ({ x: 0, y: 0, rx: 0, ry: 0, rz: 0, shadow: 0 });
+const pose = (): Pose => ({ x: 0, z: 0, y: 0, rx: 0, ry: 0, rz: 0, shadow: 0 });
 export const poses: Pose[] = [pose(), pose(), pose(), pose()];
 
 /** Poster finale: quanto è sollevata ogni lattina perché il puntatore è sulla sua striscia (0..1, smorzato). */
@@ -93,6 +96,7 @@ export function updateChoreo(aspect: number) {
 
   for (const p of poses) {
     p.x = FAR;
+    p.z = 0;
     p.y = 0;
     p.rx = 0;
     p.ry = 0;
@@ -205,6 +209,26 @@ export function updateChoreo(aspect: number) {
       p.ry = duoTurn(t) + READ * sine(seg(t, SLICE[1] + 0.3, LINEUP)) + (TAU - face(3) - READ) * e;
       // finché le due vesti coincidono l'ombra è una sola
       p.shadow = t < SLICE[1] + 0.02 ? 0 : 1;
+    }
+  }
+
+  // ---------- vista dall'alto viva: salti, giri e inclinazioni verso la lampada (lib/hero.ts) ----------
+  const w = hero.w;
+  if (w > 0) {
+    for (let i = 0; i < poses.length; i++) {
+      const p = poses[i];
+      const rx = hero.rx[i] * w;
+      const rz = hero.rz[i] * w;
+      // si piega sul piede: il centro si sposta, il piede resta dov'è e poggia sul bordo
+      const ux = -Math.sin(rz) * Math.cos(rx);
+      const uy = Math.cos(rz) * Math.cos(rx);
+      const uz = Math.sin(rx);
+      p.x += (CAN.H / 2) * ux;
+      p.z += (CAN.H / 2) * uz;
+      p.y += hero.y[i] * w + (CAN.H / 2) * (uy - 1) + rimLift(Math.hypot(rx, rz));
+      p.rx += rx;
+      p.rz += rz;
+      p.ry += hero.ry[i] * w;
     }
   }
 

@@ -1,7 +1,6 @@
 'use client';
 
-import dynamic from 'next/dynamic';
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DURATION, detectQuality, fx, pointer, stage as stageState, type Quality } from '@/lib/fx';
@@ -9,10 +8,15 @@ import { FLAVOURS } from '@/lib/flavours';
 import { updateChoreo, wipes } from '@/lib/choreo';
 import { sheetFx } from '@/lib/sheet';
 import { buildSceneTimeline } from '@/lib/timeline';
+import { hero } from '@/lib/hero';
+import { HeroGhost } from './HeroGhost';
 import { TypographyBack, TypographyFront, buildTypeTimeline } from './TypographyOverlay';
 
-// La scena WebGL si carica solo nel browser.
-const Scene = dynamic(() => import('./Scene'), { ssr: false });
+// La scena WebGL si carica solo nel browser, e il suo codice parte subito: il download comincia mentre
+// la pagina si avvia, non dopo il primo render.
+const loadScene = () => import('./Scene');
+if (typeof window !== 'undefined') void loadScene();
+const Scene = lazy(loadScene);
 
 declare global {
   interface Window {
@@ -61,16 +65,26 @@ export function ScrollExperience({ onShots, onStage, paused }: Props) {
   const [quality, setQuality] = useState<Quality | null>(null);
   const [webgl, setWebgl] = useState(true);
   const [ready, setReady] = useState(false);
-  const onReady = useCallback(() => setReady(true), []);
+  // passi del caricamento: 0 solo HTML, 1 pagina avviata, 2 motore 3D, 3 etichette, 4 shader (pronto)
+  const [step, setStep] = useState(0);
+  const onProgress = useCallback((n: number) => setStep((s) => Math.max(s, n)), []);
+  const onReady = useCallback(() => {
+    setStep(4);
+    setReady(true);
+  }, []);
 
   useEffect(() => {
     const ok = hasWebGL();
     setWebgl(ok);
     setQuality(detectQuality());
+    setStep(1);
     if (!ok) setReady(true);
   }, []);
   useEffect(() => {
     if (ready) onStage(webgl);
+    // l'animazione della vista dall'alto parte quando le lattine vere compaiono
+    hero.live = ready && webgl;
+    hero.time = 0;
   }, [ready, webgl, onStage]);
 
   // puntatore: alimenta parallasse, luce e inclinazione della lattina
@@ -90,11 +104,14 @@ export function ScrollExperience({ onShots, onStage, paused }: Props) {
       if (e.pointerType !== 'mouse') leave();
     };
     window.addEventListener('pointermove', move, { passive: true });
+    // su touch basta appoggiare il dito: la lampada della vista dall'alto va lì
+    window.addEventListener('pointerdown', move, { passive: true });
     window.addEventListener('pointerup', up, { passive: true });
     window.addEventListener('pointercancel', up, { passive: true });
     document.documentElement.addEventListener('pointerleave', leave);
     return () => {
       window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerdown', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
       document.documentElement.removeEventListener('pointerleave', leave);
@@ -127,6 +144,8 @@ export function ScrollExperience({ onShots, onStage, paused }: Props) {
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
       buildSceneTimeline(tl);
       buildTypeTimeline(tl, stage.current!);
+      // da qui la timeline governa i testi: prima di questo momento resta visibile solo l'apertura
+      stage.current!.dataset.armed = 'true';
 
       // misure del palco: la fascia finale è più alta sugli schermi verticali
       const el = stage.current!;
@@ -164,7 +183,13 @@ export function ScrollExperience({ onShots, onStage, paused }: Props) {
           node.style.clipPath = clip;
         }
       };
+      let lastTop = -1;
       const paint = () => {
+        // i disegni del caricamento svaniscono se si scorre prima che il 3D sia pronto
+        if (fx.top !== lastTop) {
+          lastTop = fx.top;
+          el.style.setProperty('--top', fx.top.toFixed(3));
+        }
         const progress = tl.progress();
         if (bar.current) bar.current.style.transform = `scaleX(${progress.toFixed(4)})`;
         const pct = Math.round(progress * 100);
@@ -308,7 +333,12 @@ export function ScrollExperience({ onShots, onStage, paused }: Props) {
         </div>
 
         <TypographyBack />
-        {quality && webgl && <Scene quality={quality} active={active && !paused} onReady={onReady} onShots={onShots} />}
+        {webgl && <HeroGhost step={step} />}
+        {quality && webgl && (
+          <Suspense fallback={null}>
+            <Scene quality={quality} active={active && !paused} onProgress={onProgress} onReady={onReady} onShots={onShots} />
+          </Suspense>
+        )}
         <TypographyFront />
 
         <div className="hud">
@@ -319,9 +349,6 @@ export function ScrollExperience({ onShots, onStage, paused }: Props) {
           </div>
         </div>
 
-        <div className="loader" data-done={ready} aria-hidden={ready}>
-          <div className="loader__line" />
-        </div>
       </div>
     </div>
   );

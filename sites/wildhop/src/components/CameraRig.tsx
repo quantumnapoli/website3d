@@ -8,6 +8,7 @@ import { sampleCamera } from '@/lib/camera';
 import { CAN } from '@/lib/canGeometry';
 import { hover, poses, sliceLine, strikeEdge, updateChoreo } from '@/lib/choreo';
 import { COUNT } from '@/lib/flavours';
+import { hero, stepHero } from '@/lib/hero';
 
 // Camera cinematografica: un unico percorso continuo campionato dal tempo di regia (quindi dallo scroll).
 // Il puntatore aggiunge solo una parallasse smorzata, che non altera la timeline.
@@ -19,6 +20,7 @@ export function CameraRig({ quality }: { quality: Quality }) {
       target: new THREE.Vector3(),
       up: new THREE.Vector3(),
       p: new THREE.Vector3(),
+      ray: new THREE.Vector3(),
       line: { top: 0, bottom: 0 },
     }),
     [],
@@ -41,6 +43,8 @@ export function CameraRig({ quality }: { quality: Quality }) {
       const want = hover.target === i && !quality.reducedMotion ? 1 : 0;
       hover.lift[i] += (want - hover.lift[i]) * kh;
     }
+    hero.reduced = quality.reducedMotion;
+    stepHero(dt, aspect);
     updateChoreo(aspect);
     const s = sampleCamera(fx.t, fx.top, fx.lineup, aspect, stage.bandTop, tmp.pos, tmp.target, tmp.up);
 
@@ -49,9 +53,9 @@ export function CameraRig({ quality }: { quality: Quality }) {
     camera.lookAt(tmp.target);
     // parallasse: la camera trasla sul proprio piano. Dall'alto e nell'allineamento resta quasi ferma,
     // così i punti e le strisce di colore restano a registro con le lattine.
-    const par = shot.index >= 0 ? 0 : (1 - 0.85 * fx.lineup) * (1 - 0.6 * fx.top);
-    camera.translateX(pointer.sx * 0.34 * par);
-    camera.translateY(pointer.sy * 0.2 * par);
+    const par = shot.index >= 0 ? 0 : (1 - 0.85 * fx.lineup) * (1 - 0.75 * fx.top);
+    camera.translateX(pointer.sx * 0.46 * par);
+    camera.translateY(pointer.sy * 0.28 * par);
     camera.lookAt(tmp.target);
     camera.rotateZ(s.roll);
     if (Math.abs(camera.fov - s.fov) > 0.001) {
@@ -59,6 +63,15 @@ export function CameraRig({ quality }: { quality: Quality }) {
       camera.updateProjectionMatrix();
     }
     camera.updateMatrixWorld();
+
+    // punto del pavimento sotto il puntatore: lì va la lampada della vista dall'alto
+    tmp.ray.set(pointer.x, pointer.y, 0.5).unproject(camera).sub(camera.position);
+    if (tmp.ray.y < -1e-4) {
+      const along = -camera.position.y / tmp.ray.y;
+      hero.cursor.x = camera.position.x + tmp.ray.x * along;
+      hero.cursor.z = camera.position.z + tmp.ray.z * along;
+      hero.cursor.ok = true;
+    } else hero.cursor.ok = false;
 
     // dove cade sullo schermo la base di ogni lattina: da lì partono gli allagamenti a cerchio
     for (let i = 0; i < COUNT; i++) {

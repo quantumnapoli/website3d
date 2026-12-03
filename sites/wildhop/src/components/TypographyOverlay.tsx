@@ -27,18 +27,6 @@ function Chars({ text, attr = 'data-char' }: { text: string; attr?: string }) {
 export function TypographyBack() {
   return (
     <div className="type-layer" aria-hidden="true">
-      {/* apertura: titolo sopra i quattro punti */}
-      <div className="intro">
-        <p className="intro__title">
-          <span className="mask">
-            <Chars text="MEET THE" attr="data-intro-char" />
-          </span>{' '}
-          <span className="mask">
-            <Chars text="CORE FOUR." attr="data-intro-char" />
-          </span>
-        </p>
-      </div>
-
       {/* capitoli: il nome gigante dietro alla lattina */}
       {FLAVOURS.map((f, i) => (
         <div key={f.id} className="name">
@@ -92,8 +80,21 @@ export function TypographyFront() {
 
   return (
     <div className="type-layer z-20">
+      {/* apertura: titolo sopra le quattro lattine. Sta davanti al canvas: le fasce di colore che passano
+          a terra (lib/hero.ts) scorrono sotto le lettere */}
+      <div className="intro">
+        <p className="intro__title">
+          <span className="mask">
+            <Chars text="MEET THE" attr="data-intro-char" />
+          </span>{' '}
+          <span className="mask">
+            <Chars text="CORE FOUR." attr="data-intro-char" />
+          </span>
+        </p>
+      </div>
+
       <p data-intro-hint className="intro__hint" aria-hidden="true">
-        Scroll to set them off ↓
+        <span className="intro__hint-text">Scroll to set them off ↓</span>
       </p>
 
       {FLAVOURS.map((f, i) => (

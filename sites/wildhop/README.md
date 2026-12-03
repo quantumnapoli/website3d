@@ -23,6 +23,30 @@ Strumenti di regia (non fanno parte dell'esperienza):
 - `?capture=1` + `window.__wildhop.seek(0..1)`: porta la timeline a un punto esatto (screenshot, render);
 - `window.__wildhopSheet`: `open(i)`, `go(i)`, `close()` e `seek(0..1)`, che ferma il taglio della scheda a un punto esatto.
 
+## Prompt del progetto — settima richiesta (in vigore)
+
+Ricevuta dopo aver visto la giostra pubblicata. Riportata testuale:
+
+```text
+migliora drasricamnet eil loading, poi crea un'animazione figa per la hero Nel senso di non far bloccare le lattine dall'alto. Se le puoi far bloccare, ma devi creare un effetto figo, magari metti delle cose che passano a terra, vedi tu, cioè degli effetti. 
+
+Prova a vedere in modo che, se muovo il mouse, si veda qualcosa di più figo. Oltre alla luce che deve cambiare in base a dove c'è il mouse, ora si cambia poco.
+```
+
+Lettura, in tre parti:
+
+1. **Caricamento**: niente più schermata bianca con la lineetta. La hero è visibile da subito (titolo e quattro
+   coperchi disegnati in piatto al posto esatto delle lattine 3D), i coperchi si riempiono a ogni passo reale del
+   caricamento e il 3D si accende sopra senza spostare nulla. In più il motore 3D si scarica prima e pesa meno.
+2. **Hero viva**: nella vista dall'alto le lattine non stanno più ferme. Sul pavimento passano fasce di colore, una
+   per gusto, con lo stesso taglio inclinato del resto del sito; al loro passaggio le lattine saltano e girano.
+   Le ombre le fa una lampada sospesa che oscilla piano.
+3. **Mouse**: la lampada va dove sta il puntatore. Le ombre si aprono a raggiera, le lattine si piegano verso la luce
+   (si vedono i fianchi e le etichette), intorno alla lampada il pavimento è chiaro e verso i bordi si scurisce;
+   anche i riflessi girano. Nei capitoli il sole segue il puntatore molto più di prima. Su touch basta appoggiare il dito.
+
+Vedi "Concept", "Storyboard" e "Architettura". Tutto il resto delle versioni precedenti resta valido.
+
 ## Prompt del progetto — sesta richiesta (in vigore)
 
 Ricevuta dopo aver visto gli effetti delle sezioni pubblicati. Riportata testuale:
@@ -426,8 +450,24 @@ BREAK THE ORDINARY.
 - **Idea portante**: quattro lattine, un solo palco. Ne sta in scena una alla volta e ogni cambio è una piccola
   scena di slapstick: ognuna entra in un modo diverso e porta con sé il proprio colore. Il confine tra i due colori
   di fondo è sempre agganciato alle lattine, mai un effetto a parte.
-- **Apertura**: quattro punti di colore su fondo chiaro. Sono i coperchi visti a piombo: la camera scende sulla
-  prima, le altre tre scivolano fuori campo.
+- **Caricamento (settima richiesta)**: non c'è una schermata di attesa. Appena arriva l'HTML si vedono il titolo e
+  quattro anelli nei colori dei gusti, al posto esatto dei coperchi (posizione calcolata con la stessa camera della
+  scena, prima in CSS e poi in JavaScript). Ogni anello si riempie con il coperchio disegnato quando un passo reale
+  del caricamento è finito: pagina avviata, motore 3D scaricato, etichette disegnate, shader compilati; quello che
+  aspetta pulsa. Poi il canvas si accende sopra i disegni e parte la prima fascia di colore.
+- **Apertura**: i quattro coperchi visti a piombo su fondo chiaro, sotto una lampada sospesa (settima richiesta).
+  La lampada oscilla piano come un pendolo e le ombre ondeggiano a ventaglio. Sul pavimento passano, una alla volta,
+  fasce di colore nei quattro gusti, inclinate come la linea del taglio; quando una fascia passa sotto una lattina,
+  la lattina salta e fa un quarto di giro, quella del colore della fascia salta più in alto e fa mezzo giro.
+  Il titolo sta davanti, le fasce gli passano sotto.
+- **La lampada e il mouse**: la lampada segue il puntatore. Le ombre partono a raggiera dal punto illuminato e si
+  allungano verso i bordi, le lattine si piegano verso la luce mostrando fianchi ed etichette, il pavimento è chiaro
+  sotto la lampada e più scuro lontano, i riflessi sui coperchi girano con lei. Su touch: dito appoggiato = lampada
+  sotto il dito; lasciando, torna a oscillare. Scorrendo, la camera scende su HAZE e tutto questo si spegne
+  dolcemente: le ombre tornano quelle del sole della regia.
+- **Il puntatore nei capitoli**: il sole gira con il puntatore fino a 35° a destra e a sinistra e si alza e si
+  abbassa in verticale (le ombre ruotano e si allungano), l'ambiente ruota (i riflessi scorrono), la lattina si gira
+  e si piega di più verso il puntatore, la parallasse della camera è più ampia.
 - **01 HAZE, il salto**: salta con un giro completo; dove atterra, il giallo allaga lo schermo a cerchio.
 - **02 BLAZE, l'urto**: entra da destra spingendo davanti a sé l'arancione e sbatte HAZE fuori dallo schermo, come
   una boccia. Il confine tra giallo e arancione è il punto in cui le due lattine si toccano.
@@ -528,7 +568,8 @@ pose e passaggi di colore in `src/lib/choreo.ts`.
 
 | Timeline | Momento | 3D | Sfondo | Tipografia | Camera |
 |---|---|---|---|---|---|
-| 0–2 | Quattro punti | coperchi visti dall'alto, ombre corte; tre lattine escono a destra | ghiaccio | `MEET THE CORE FOUR.` | a piombo con focale lunga, poi discesa su HAZE |
+| prima di 0 | Caricamento | quattro coperchi disegnati in piatto che si riempiono a ogni passo, poi il canvas si accende sopra | ghiaccio | `MEET THE CORE FOUR.` | — |
+| 0–2 | Quattro coperchi | lampada che oscilla (o segue il puntatore), fasce di colore a terra, salti e giri al loro passaggio; scorrendo tutto si spegne e tre lattine escono a destra | ghiaccio, fasce nei quattro colori sul pavimento | `MEET THE CORE FOUR.` davanti al canvas | a piombo con focale lunga, poi discesa su HAZE |
 | 2–4,3 | 01 HAZE | salto con giro completo, atterraggio, lenta rotazione | cerchio giallo dalla base | nome gigante dietro la lattina, scheda | frontale bassa |
 | 4,3–5,5 | **Urto** | BLAZE entra da destra a velocità costante, tocca HAZE (t = 4,9) che schizza via a sinistra girando; BLAZE frena e si assesta | linea verticale sul punto di contatto: arancione a destra | esce HAZE, entra BLAZE | si allarga e gira incontro alla lattina che arriva |
 | 5,5–6,9 | 02 BLAZE | lenta rotazione | arancione | nome e scheda | tre quarti dall'alto |
@@ -569,14 +610,18 @@ src/
   components/
     Site                intestazione + esperienza + sezioni (in #page) e scheda prodotto (fuori da #page)
     SiteHeader          intestazione trasparente sul palco e piena dopo; menu a tutto schermo su mobile
-    ScrollExperience    palco sticky, timeline GSAP + ScrollTrigger (scrub), sfondi a colori, barra, loader,
-                        fallback senza WebGL, pausa del rendering quando il palco è fuori schermo
+    ScrollExperience    palco sticky, timeline GSAP + ScrollTrigger (scrub), sfondi a colori, barra, passi del
+                        caricamento, fallback senza WebGL, pausa del rendering quando il palco è fuori schermo
+    HeroGhost           il caricamento: i quattro coperchi disegnati in SVG al posto esatto delle lattine 3D
     Scene               <Canvas> trasparente, rendering adattivo, precompilazione shader, scatti di prodotto
+                        (rimandati a quando la pagina è tranquilla)
     CameraRig           aggiorna la coreografia, campiona il percorso della camera, proietta sullo schermo i punti
                         su cui si appoggiano i passaggi di colore e ridisegna lo sfondo nello stesso frame
     Cans                le quattro lattine: una sola geometria condivisa, quattro etichette, piani di taglio
-    Floor               pavimento invisibile con le ombre analitiche
-    Lighting            softbox generati da codice (nessuna HDRI) + sole direzionale
+    Floor               pavimento invisibile: ombre analitiche (sole o lampada), alone della lampada, fasce di colore
+    Lighting            sole direzionale (e lampada nella vista dall'alto); riflessi che seguono puntatore e lampada
+    Studio              softbox generati da codice (nessuna HDRI) fotografati da una CubeCamera; monitor del frame
+                        rate. Sostituiscono Environment, Lightformer e PerformanceMonitor di drei, che non è più usato
     TypographyOverlay   testi HTML dietro e davanti al canvas, animati dalla stessa timeline
     Sections            storia, gamma, fascia, processo, taproom, footer
     ProductSheet        scheda prodotto: livelli, ritagli del taglio, apertura/cambio/chiusura, tastiera, fuoco,
@@ -591,6 +636,7 @@ src/
     fx                  stato di regia condiviso (oggetto mutabile: nessun re-render durante lo scroll)
     timeline            i tempi di urto, martello, taglio, capitoli e finale; curve di sole e camera
     choreo              pose delle lattine e avanzamento dei passaggi di colore, funzioni pure del tempo
+    hero                vista dall'alto viva: lampada (pendolo o puntatore), fasce di colore, salti, giri, inclinazioni
     camera              keyframe e interpolazione monotona del percorso
     sheet               stato condiviso della scheda (taglio, rotazione) e `openSheet()`, l'unico ingresso
     sectionFx           effetti GSAP delle sezioni: mazzo di schede, fascia, numeri, passi del processo, cuciture
@@ -603,7 +649,19 @@ src/
 Note tecniche:
 
 - Lo stato della scena è una **funzione pura del progress**: per questo lo scroll inverso funziona senza logica dedicata.
-  Non c'è nessuna animazione a tempo: fermandosi, tutto resta fermo (si muove solo la parallasse del puntatore).
+  L'unica animazione a tempo è quella della vista dall'alto iniziale (`lib/hero.ts`): si somma alle pose con un peso
+  che va a zero appena la camera comincia a scendere, quindi dal primo capitolo in poi fermandosi tutto resta fermo
+  (si muove solo la luce che segue il puntatore).
+- **Caricamento**: il codice della scena 3D (`Scene`, con three.js e React Three Fiber) parte con `import()` appena
+  il modulo della pagina viene valutato, non dopo il primo render, e scende in parallelo all'avvio. Togliendo drei
+  il pacchetto della scena è passato da 627 a 555 kB (da 172 a 147 kB compressi). Gli scatti di prodotto (quattro
+  render sincroni) si fanno 2,2 s dopo l'apertura in un momento di calma (`requestIdleCallback`), il canvas della
+  giostra si prepara dopo 3,4 s: la prima fascia di colore non perde fotogrammi. Prima del JavaScript i testi dei
+  capitoli e del finale sono nascosti (`.stage[data-armed]`), così il primo fotogramma è già quello giusto.
+  Misure sull'URL pubblico con rete 4G lenta simulata (1,6 Mbit/s, 150 ms), telefono 390×844, GPU software:
+  versione precedente, schermata bianca con la lineetta fino a 5,9 s; versione nuova, titolo e anelli a 0,9 s,
+  coperchi al posto esatto a 3,1 s, 3D pronto a 5,6 s. Il guadagno grosso è che la hero si vede da subito; il tempo
+  fino al 3D con la GPU software è dominato dalla compilazione degli shader, su una GPU vera è molto più breve.
   Le lattine fuori scena sono parcheggiate lontano, non spente: così gli shader si precompilano tutti.
 - **Passaggi di colore a registro con le lattine**: cinque livelli CSS con `clip-path` (cerchio, `inset`, poligono).
   I punti di aggancio (base, punto d'urto, linea di taglio) sono proiettati sullo schermo a ogni frame e lo sfondo
@@ -615,7 +673,11 @@ Note tecniche:
 - **Ombre analitiche**, niente shadow map. L'ombra di un cilindro sotto una luce direzionale è una capsula
   (i cerchi di base e cima proiettati a terra, uniti): si calcola per pixel nel fragment shader del pavimento,
   con l'altezza della sola parte che sporge. Bordo senza rumore, penombra che cresce con la distanza.
-  Limite accettato: una lattina non riceve l'ombra di un'altra.
+  Limite accettato: una lattina non riceve l'ombra di un'altra. Le ombre partono dall'asse vero della lattina (anche
+  inclinata) e nella vista dall'alto vengono da un punto (la lampada): la capsula va dal piede alla proiezione del
+  coperchio dal punto luce e si allarga in cima. Sole e lampada si mescolano con il peso della vista dall'alto.
+- **Fasce di colore**: disegnate nello stesso shader del pavimento, sotto le ombre, con bordo netto (`fwidth`) e il
+  colore CSS del gusto; sono sul pavimento, quindi in prospettiva quando la camera comincia a scendere.
 - **Scatti di prodotto**: `Scene/Packshots` fa avanzare la scena di un frame per lattina in posa da catalogo
   (`shot` in `lib/fx`), copia il canvas in un'immagine WebP in memoria e poi rende un frame normale; avviene tutto
   in un solo passaggio sincrono, quindi sullo schermo non si vede.
@@ -638,7 +700,8 @@ Note tecniche:
 - Curva tonale neutra (`NeutralToneMapping`) e luci contenute: il colore del corpo resta vicino a quello dello sfondo.
 - Mobile: texture delle etichette a metà risoluzione, meno segmenti, stessa regia con inquadrature ricalcolate
   per lo schermo verticale; la gamma diventa una colonna di quattro schede aperte; menu a tutto schermo.
-- Con `prefers-reduced-motion` si fermano la parallasse, l'inclinazione verso il puntatore, gli ingressi delle sezioni,
+- Con `prefers-reduced-motion` la lampada resta ferma (niente fasce, salti, pendolo, inseguimento del puntatore) e
+  si fermano la parallasse, l'inclinazione verso il puntatore, gli ingressi delle sezioni,
   l'ondeggiare della lattina nella scheda e l'animazione del taglio (la scheda si apre e cambia subito).
 
 ## Riuso su un birrificio vero
@@ -664,6 +727,15 @@ arrivare dal committente o da fonti verificabili, e la voce `Contains` diventa u
 confermare al birrificio. Il nuovo sito nasce come `sites/<slug>/` con il suo README, copiando questa cartella.
 
 ## Checklist
+
+Dalla settima richiesta:
+
+- [x] Niente schermata di caricamento: la hero è visibile da subito e il caricamento si legge nei quattro coperchi
+- [x] Caricamento più rapido: codice 3D scaricato prima e più leggero, lavori non urgenti rimandati
+- [x] Vista dall'alto animata: lampada che oscilla, fasce di colore che passano a terra, salti e giri
+- [x] Il mouse sposta la luce in modo evidente: ombre a raggiera, lattine piegate verso la luce, alone, riflessi;
+      nei capitoli il sole segue il puntatore molto di più
+- [x] Variante touch (dito appoggiato), movimento ridotto, nessun cambiamento alla regia dello scroll
 
 Dalla sesta richiesta:
 
@@ -741,6 +813,13 @@ Dal primo prompt, dove ancora valido:
   con il mouse e swipe con eventi touch veri (lento e lanciato), frecce, tocco sulla lattina laterale (viene davanti)
   e su quella davanti (si apre la scheda, alla chiusura il fuoco torna su `SPEC SHEET +`); senza WebGL e con
   movimento ridotto, da tastiera, nessun errore in console.
+  **Caricamento e apertura** (settima richiesta): tempi misurati con rete lenta simulata sulla versione precedente
+  pubblicata e su quella nuova; fotogrammi del caricamento ogni 0,25–0,5 s a 1440×900 e 390×844 e pagina con
+  JavaScript disattivato a 1440×900, 390×844 e 1920×820 (anelli al posto giusto, nessun testo del finale);
+  dieci fotogrammi dell'animazione autonoma; puntatore in cinque punti (ombre, inclinazioni, alone); dito appoggiato
+  e rilasciato su 390×844 con eventi touch veri; capitoli con il puntatore a sinistra e a destra (ombre e lattina
+  si girano); movimento ridotto (lampada ferma, nessuna fascia) e senza WebGL (disegni nascosti, key visual finale);
+  nessun errore in console. Video dell'apertura registrato e guardato.
 - **Non verificato**: frame rate su GPU reale e resa su dispositivi fisici. L'ambiente di lavoro ha solo una GPU
   software. La scena è leggera (quattro lattine, un pavimento, nessuna shadow map, nessun post-processing) e il DPR
   è adattivo, ma i 60 FPS restano un obiettivo di progetto, non una misura.
@@ -752,13 +831,18 @@ Dal primo prompt, dove ancora valido:
   La giostra apre un terzo contesto WebGL; renderizza solo con la sezione in vista e la scheda chiusa, e a quel
   punto il palco in apertura è fermo (fuori schermo). Nella giostra le lattine non si toccano tra loro (nessuna
   fisica: è una regia, non una simulazione).
+  Nella vista dall'alto una lattina inclinata o in volo mostra il fianco accanto al coperchio: in un fotogramma
+  fermo può sembrare doppia, in movimento si legge come un salto. Prima del JavaScript gli anelli sono messi da una
+  formula CSS su tre gamme di formato; ai formati di confine (circa 3:4) sono un po' fuori posto finché il codice
+  non parte, cioè per pochi decimi di secondo.
   Sull'URL pubblico Netlify inietta in basso a destra il proprio riquadro `Powered by Netlify` (non è nel codice del
   sito): per questo su mobile precedente/successiva non stanno in fondo allo schermo ma nella fascia sotto la lattina.
   Le lattine non si fanno ombra tra loro (ombre analitiche, solo a terra). Il bordo dei piani di
   taglio non ha antialias proprio (a DPR 2 non si nota). Saltando con il menu da un capo all'altro della pagina,
   l'esperienza viene attraversata in un istante: è voluto, il salto è diretto.
 - **Autovalutazione** (1–10): pulizia 9 · leggibilità 9 · impatto visivo 9 · originalità 9 · fedeltà al brief 9 ·
-  lattine 8,5 · regia della camera 8,5 · sezioni del sito 9 · scheda prodotto 9 · giostra 9 · mobile 9 ·
+  lattine 8,5 · regia della camera 8,5 · sezioni del sito 9 · scheda prodotto 9 · giostra 9 · caricamento 9 ·
+  apertura e puntatore 9 · mobile 9 ·
   prestazioni n.d. (non misurate) · complessiva 9. Punto più debole: storia e taproom sono ancora solo
   tipografia e colore; su un marchio vero lì andranno fotografie o riprese del birrificio. La fluidità del mazzo
   di schede, della fascia e della giostra (quattro lattine 3D) su un telefono vero va guardata dal vivo.
