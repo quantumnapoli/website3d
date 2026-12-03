@@ -23,6 +23,20 @@ export function sunDirection(out: THREE.Vector3) {
   return out.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
 }
 
+/** Studio di softbox bianchi generato da codice: lo usano l'esperienza e la scheda prodotto. */
+export function Studio({ mobile }: { mobile: boolean }) {
+  return (
+    <Environment resolution={mobile ? 128 : 256} frames={1} background={false} environmentIntensity={0.62}>
+      <color attach="background" args={['#c9c9c9']} />
+      <Lightformer form="rect" intensity={3.6} color="#ffffff" position={[0, 8, 0]} scale={[14, 14, 1]} target={[0, 0, 0]} />
+      <Lightformer form="rect" intensity={7} color="#ffffff" position={[-7, 2, 3]} scale={[1.2, 10, 1]} target={[0, 1, 0]} />
+      <Lightformer form="rect" intensity={4} color="#ffffff" position={[7, 2, 2]} scale={[3, 9, 1]} target={[0, 1, 0]} />
+      <Lightformer form="rect" intensity={5} color="#ffffff" position={[2, 3, -7]} scale={[1.6, 9, 1]} target={[0, 1, 0]} />
+      <Lightformer form="rect" intensity={2} color="#ffffff" position={[0, 2, 8]} scale={[8, 5, 1]} target={[0, 1, 0]} />
+    </Environment>
+  );
+}
+
 export function Lighting({ quality }: { quality: Quality }) {
   const scene = useThree((s) => s.scene);
   const key = useRef<THREE.DirectionalLight>(null!);
@@ -38,14 +52,7 @@ export function Lighting({ quality }: { quality: Quality }) {
 
   return (
     <>
-      <Environment resolution={quality.mobile ? 128 : 256} frames={1} background={false} environmentIntensity={0.62}>
-        <color attach="background" args={['#c9c9c9']} />
-        <Lightformer form="rect" intensity={3.6} color="#ffffff" position={[0, 8, 0]} scale={[14, 14, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={7} color="#ffffff" position={[-7, 2, 3]} scale={[1.2, 10, 1]} target={[0, 1, 0]} />
-        <Lightformer form="rect" intensity={4} color="#ffffff" position={[7, 2, 2]} scale={[3, 9, 1]} target={[0, 1, 0]} />
-        <Lightformer form="rect" intensity={5} color="#ffffff" position={[2, 3, -7]} scale={[1.6, 9, 1]} target={[0, 1, 0]} />
-        <Lightformer form="rect" intensity={2} color="#ffffff" position={[0, 2, 8]} scale={[8, 5, 1]} target={[0, 1, 0]} />
-      </Environment>
+      <Studio mobile={quality.mobile} />
       <directionalLight ref={key} color="#fffaf0" intensity={1.5} />
       <directionalLight ref={fill} color="#ffffff" intensity={0.25} />
     </>

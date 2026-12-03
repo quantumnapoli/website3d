@@ -287,3 +287,17 @@ export function buildLabelTextures(f: Flavour, width: number, anisotropy: number
   };
   return { map: make(width, 'color'), finish: make(width / 2, 'finish') };
 }
+
+// Le etichette si disegnano una volta sola per pagina: la scena dell'esperienza e la scheda prodotto
+// (due canvas WebGL distinti) usano le stesse texture, ognuno ne carica la propria copia sulla GPU.
+const cache = new Map<string, LabelTextures>();
+
+export function getLabelTextures(f: Flavour, width: number, anisotropy: number): LabelTextures {
+  const key = `${f.id}:${width}`;
+  let t = cache.get(key);
+  if (!t) {
+    t = buildLabelTextures(f, width, anisotropy);
+    cache.set(key, t);
+  }
+  return t;
+}

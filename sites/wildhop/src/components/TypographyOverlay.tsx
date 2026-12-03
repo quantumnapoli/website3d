@@ -3,6 +3,8 @@
 import gsap from 'gsap';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { FLAVOURS, ICE } from '@/lib/flavours';
+import { hover } from '@/lib/choreo';
+import { openSheet } from '@/lib/sheet';
 import { ARRIVE, LEAVE, LINEUP, SETTLE } from '@/lib/timeline';
 import { goTo } from './SiteHeader';
 
@@ -118,6 +120,39 @@ export function TypographyFront() {
         </div>
       ))}
 
+      {/* finale: ogni striscia è un pulsante che apre la scheda della sua birra; la lattina indicata si alza */}
+      <div data-poster-hit className="poster-hit">
+        {FLAVOURS.map((f, i) => (
+          <button
+            key={f.id}
+            type="button"
+            className="poster-hit__col"
+            style={{ ['--c' as string]: f.color }}
+            aria-label={`${f.name}, ${f.style}: open the spec sheet`}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') hover.target = i;
+            }}
+            onPointerLeave={() => {
+              if (hover.target === i) hover.target = -1;
+            }}
+            onFocus={() => {
+              hover.target = i;
+            }}
+            onBlur={() => {
+              if (hover.target === i) hover.target = -1;
+            }}
+            onClick={(e) => {
+              hover.target = -1;
+              openSheet(i, e.currentTarget);
+            }}
+          >
+            <span className="poster-hit__plus" aria-hidden="true">
+              +
+            </span>
+          </button>
+        ))}
+      </div>
+
       <div data-band className="band">
         <p className="band__claim mask" aria-hidden="true">
           <Chars text="BREAK THE ORDINARY." attr="data-claim-char" />
@@ -173,6 +208,15 @@ export function buildTypeTimeline(tl: gsap.core.Timeline, root: HTMLElement) {
       SETTLE[i] + 0.25,
     );
   });
+
+  // le strisce diventano cliccabili quando le quattro lattine sono al loro posto
+  tl.fromTo(q('[data-poster-hit]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, SETTLE[3] + 0.6);
+  tl.fromTo(
+    q('.poster-hit__plus'),
+    { scale: 0 },
+    { scale: 1, duration: 0.4, ease: 'back.out(2)', stagger: 0.06 },
+    SETTLE[3] + 0.6,
+  );
 
   // fascia finale con claim e CTA; la barra di avanzamento cambia colore per restare leggibile
   const band = LINEUP + 1.35;

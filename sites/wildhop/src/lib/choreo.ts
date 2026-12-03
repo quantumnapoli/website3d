@@ -24,6 +24,9 @@ export type Pose = {
 const pose = (): Pose => ({ x: 0, y: 0, rx: 0, ry: 0, rz: 0, shadow: 0 });
 export const poses: Pose[] = [pose(), pose(), pose(), pose()];
 
+/** Poster finale: quanto è sollevata ogni lattina perché il puntatore è sulla sua striscia (0..1, smorzato). */
+export const hover = { target: -1, lift: [0, 0, 0, 0] };
+
 export const wipes = {
   /** giallo: cerchio che si allarga dalla base di HAZE */
   flood: 0,
@@ -74,7 +77,7 @@ const duoHop = (t: number) => {
 const duoTilt = (t: number) => Math.sin(TAU * seg(t, SLICE[0] + 0.1, SLICE[1] - 0.1)) * 0.07;
 
 /** la linea di taglio rallenta al centro dello schermo, dove passa sulla lattina */
-const sliceCurve = (s: number) => {
+export const sliceCurve = (s: number) => {
   const u = 2 * s - 1;
   return 0.5 + 0.5 * (0.3 * u + 0.7 * u * u * u);
 };
@@ -211,7 +214,13 @@ export function updateChoreo(aspect: number) {
   wipes.drop = t < DROP - 0.62 ? 0 : 1;
   wipes.splash = out2(seg(t, PRESS_END - 0.03, PRESS_END + 0.6));
   wipes.slice = sliceCurve(seg(t, SLICE[0], SLICE[1]));
-  for (let i = 0; i < 4; i++) wipes.stripe[i] = out3(seg(t, SETTLE[i] - 0.02, SETTLE[i] + 0.6));
+  for (let i = 0; i < 4; i++) {
+    wipes.stripe[i] = out3(seg(t, SETTLE[i] - 0.02, SETTLE[i] + 0.6));
+    // poster: la lattina sotto il puntatore fa un piccolo salto sul posto
+    const k = hover.lift[i] * fx.lineup;
+    poses[i].y += 0.2 * k;
+    poses[i].ry += 0.5 * k;
+  }
 }
 
 /** Punto del mondo (x) in cui passa il confine tra giallo e arancione durante l'urto. */
@@ -219,12 +228,19 @@ export function strikeEdge() {
   return fx.t < STRIKE ? poses[1].x - CAN.R : poses[0].x + CAN.R;
 }
 
-/** Posizione della linea di taglio sullo schermo: x (0..1) in alto e in basso. */
-export function sliceLine(aspect: number, out: { top: number; bottom: number }) {
-  // la linea è inclinata: parte con la cima già fuori campo e finisce con il piede fuori campo
+/**
+ * Linea di taglio inclinata all'avanzamento `k` (0..1): x (frazioni di larghezza) in alto e in basso.
+ * Parte con la cima già fuori campo a sinistra e finisce con il piede fuori campo a destra.
+ */
+export function leanLine(k: number, aspect: number, out: { top: number; bottom: number }) {
   const lean = (SLICE_LEAN * 0.5) / aspect;
-  const mid = -lean + wipes.slice * (1 + 2 * lean);
+  const mid = -lean + k * (1 + 2 * lean);
   out.top = mid + lean;
   out.bottom = mid - lean;
   return out;
+}
+
+/** Posizione della linea di taglio dell'esperienza (PINE → DUSK). */
+export function sliceLine(aspect: number, out: { top: number; bottom: number }) {
+  return leanLine(wipes.slice, aspect, out);
 }

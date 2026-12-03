@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DURATION, detectQuality, fx, pointer, stage as stageState, type Quality } from '@/lib/fx';
 import { FLAVOURS } from '@/lib/flavours';
 import { updateChoreo, wipes } from '@/lib/choreo';
+import { sheetFx } from '@/lib/sheet';
 import { buildSceneTimeline } from '@/lib/timeline';
 import { TypographyBack, TypographyFront, buildTypeTimeline } from './TypographyOverlay';
 
@@ -39,7 +40,15 @@ function hasWebGL() {
  * Nessun timer e nessuna animazione autonoma: scorrendo indietro tutto si inverte,
  * fermandosi la scena resta dov'è.
  */
-export function ScrollExperience({ onShots }: { onShots: (urls: string[]) => void }) {
+type Props = {
+  onShots: (urls: string[]) => void;
+  /** il palco è pronto (con o senza WebGL) */
+  onStage: (webgl: boolean) => void;
+  /** la scheda prodotto copre la pagina: il rendering del palco si ferma */
+  paused: boolean;
+};
+
+export function ScrollExperience({ onShots, onStage, paused }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -60,6 +69,9 @@ export function ScrollExperience({ onShots }: { onShots: (urls: string[]) => voi
     setQuality(detectQuality());
     if (!ok) setReady(true);
   }, []);
+  useEffect(() => {
+    if (ready) onStage(webgl);
+  }, [ready, webgl, onStage]);
 
   // puntatore: alimenta parallasse, luce e inclinazione della lattina
   useEffect(() => {
@@ -236,7 +248,8 @@ export function ScrollExperience({ onShots }: { onShots: (urls: string[]) => voi
         });
       };
       const key = (e: KeyboardEvent) => {
-        if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey && !e.altKey) play();
+        const sheet = sheetFx.current >= 0 || sheetFx.cutting; // con la scheda aperta la pagina non si muove
+        if (e.key.toLowerCase() === 'r' && !e.metaKey && !e.ctrlKey && !e.altKey && !sheet) play();
       };
       window.addEventListener('keydown', key);
       window.__wildhop = {
@@ -295,7 +308,7 @@ export function ScrollExperience({ onShots }: { onShots: (urls: string[]) => voi
         </div>
 
         <TypographyBack />
-        {quality && webgl && <Scene quality={quality} active={active} onReady={onReady} onShots={onShots} />}
+        {quality && webgl && <Scene quality={quality} active={active && !paused} onReady={onReady} onShots={onShots} />}
         <TypographyFront />
 
         <div className="hud">

@@ -2,7 +2,8 @@
 
 Sito di un birrificio artigianale immaginario. Si apre con un'esperienza 3D guidata dallo scroll (quattro lattine
 della stessa collezione su sfondo piatto che cambia colore) e prosegue con le sezioni di un vero sito di marca:
-storia, gamma, processo, taproom, footer.
+storia, gamma, processo, taproom, footer. Ogni birra ha una scheda prodotto a tutto schermo, con la lattina 3D
+da girare, che si apre con lo stesso taglio dell'esperienza.
 
 > Valgono `docs/PROMPT-BASE.md` e `docs/BRIEF.md`, ma **i prompt di progetto prevalgono** dove chiedono altro
 > (vedi "Deroghe alle regole della repo"). Ogni prompt corregge i precedenti: in caso di conflitto vale il più recente.
@@ -19,7 +20,21 @@ npm run build      # export statico in out/ (pubblicabile da sola su Netlify: ve
 Strumenti di regia (non fanno parte dell'esperienza):
 
 - tasto `R`, oppure `?rec=14` nell'URL: scorre la pagina da cima a fondo nei secondi indicati, per registrare la demo;
-- `?capture=1` + `window.__wildhop.seek(0..1)`: porta la timeline a un punto esatto (screenshot, render).
+- `?capture=1` + `window.__wildhop.seek(0..1)`: porta la timeline a un punto esatto (screenshot, render);
+- `window.__wildhopSheet`: `open(i)`, `go(i)`, `close()` e `seek(0..1)`, che ferma il taglio della scheda a un punto esatto.
+
+## Prompt del progetto — quarta richiesta (in vigore)
+
+Ricevuta dopo aver visto la terza versione pubblicata. Riportata testuale:
+
+```text
+Va bene, molto bene. A quel punto ti direi di immaginare una scheda prodotto figa che si apre con un taglio sempre sul colore. Continua così, migliora un attimo, poi lo stesso ce lo rigiochiamo su un birrificio vero.
+```
+
+Lettura: (1) ogni birra ha una scheda prodotto che si apre con il taglio dell'esperienza (la linea inclinata che
+ridipinge lo schermo), sul colore della birra; (2) piccoli miglioramenti nella stessa direzione, senza cambiare
+rotta; (3) lo stesso impianto verrà riusato per un birrificio reale: il progetto deve restare facile da riadattare
+(vedi "Riuso su un birrificio vero"). Tutto il resto delle versioni precedenti resta valido.
 
 ## Prompt del progetto — terza richiesta (in vigore)
 
@@ -330,7 +345,7 @@ BREAK THE ORDINARY.
 - **Settore** (`sector` in `sites.json`): `beverage`.
 - **Sito ufficiale**: nessuno.
 - **Pubblico / obiettivo**: mostrare cosa può fare un sito fatto solo di elementi 3D, in modo pulito e leggibile.
-- **Materiali forniti**: solo i due prompt. Nessun file.
+- **Materiali forniti**: solo i prompt. Nessun file.
 - **Testi del brand forniti dal committente**: `WILD HOP`, `BREAK THE ORDINARY.`, `CRAFTED FOR THE BOLD.`,
   `CRAFT BEER / EST. 2026`, `DISCOVER THE BREW`.
 - **Inventato per la demo, su richiesta esplicita del secondo prompt** ("inventati 4 lattine diverse di una stessa
@@ -342,6 +357,8 @@ BREAK THE ORDINARY.
   servizio, abbinamenti, descrizione), i quattro passaggi del processo con tempi e temperature, l'indirizzo della
   taproom (*Unit 4, Kiln Yard, Harbour District*: volutamente senza città, non corrisponde a un luogo reale), gli
   orari, la consegna del giovedì. I testi sono in `src/components/Sections.tsx`, le schede in `src/lib/flavours.ts`.
+- **Inventato per la demo, per la scheda prodotto della quarta richiesta**: il profilo di gusto in cinque voci
+  (amaro, frutta, acidità, tostato, corpo; da 1 a 5) e i cereali in ricetta (`Contains`). Sono in `src/lib/flavours.ts`.
 - **Il marchio non esiste**: nessuno di questi dati descrive un prodotto, un luogo o un'azienda reali. Il footer lo
   dichiara in chiaro (`concept-note`). Non ci sono e-mail, telefoni, profili social né domini inventati.
 
@@ -358,6 +375,13 @@ BREAK THE ORDINARY.
 | 02 | 8 | Hallertau Blanc | 4–6 °C | Oysters, tacos al pastor |
 | 03 | 38 | Simcoe, Chinook | 4–6 °C | Smash burgers, anything salt and vinegar |
 | 04 | 30 | East Kent Goldings | 10–12 °C | Blue cheese, dark chocolate |
+
+| Nº | Amaro | Frutta | Acidità | Tostato | Corpo | Contiene |
+|---|---|---|---|---|---|---|
+| 01 | 3 | 5 | 1 | 1 | 4 | Barley, oats, wheat |
+| 02 | 1 | 4 | 5 | 1 | 2 | Barley, wheat |
+| 03 | 5 | 2 | 1 | 1 | 2 | Barley |
+| 04 | 3 | 1 | 1 | 5 | 5 | Barley, oats |
 
 ## Deroghe alle regole della repo (decise dai prompt di progetto)
 
@@ -391,6 +415,21 @@ BREAK THE ORDINARY.
 - **Dopo l'esperienza, il sito**: il palco si sgancia e la pagina continua. Storia (manifesto e quattro numeri),
   gamma (quattro pannelli di colore con le schede prodotto), fascia in movimento, processo, taproom, footer.
   Stessa grammatica del palco: colori piatti, filetti da 2 px, titoli enormi, nessuna sfumatura.
+- **Scheda prodotto, il taglio che torna**: ogni birra ha una scheda a tutto schermo sul proprio colore. Si apre,
+  cambia birra e si chiude sempre con il gesto del quarto capitolo: una linea inclinata attraversa lo schermo, da un
+  lato c'è ciò che entra e dall'altro ciò che esce, e la linea taglia nello stesso punto colore di fondo, testi e
+  lattina 3D. Aprendo, la scheda taglia via la pagina; cambiando, una birra taglia via l'altra (la lattina salta e
+  fa un giro: metà è già la nuova); chiudendo, la pagina torna da dietro il taglio. Il taglio parte dal lato dello
+  schermo in cui si è premuto.
+- **Dentro la scheda**: nome gigante dietro la lattina, come nei capitoli; a sinistra stile, gradazione, descrizione,
+  note e CTA; a destra il profilo di gusto a tacche e la scheda tecnica. La lattina è viva: si gira trascinando
+  (mouse o dito, con inerzia) e ondeggia piano da sola. Ai bordi due strisce nel colore delle birre vicine: sono i
+  pulsanti precedente/successiva, e il taglio parte da lì. In alto l'indice 01–04 e la chiusura.
+  Su mobile la lattina sta in alto e i dettagli sono un pannello che le scorre sopra; le due strisce diventano una
+  fascia a due colori tra la lattina e i dettagli, che resta agganciata sotto la barra mentre si scorre.
+- **Da dove si apre**: dalle quattro strisce del poster finale (ogni striscia è un pulsante con un `+`; al passaggio
+  del mouse la lattina si alza), dal pulsante `SPEC SHEET +` di ogni pannello della gamma, dall'elenco nel footer.
+  Ogni scheda ha il suo indirizzo (`#haze`, `#blaze`, `#pine`, `#dusk`), che riapre la scheda al caricamento.
 - **Scatti di prodotto**: le immagini delle lattine nella gamma non sono file. Al caricamento la stessa scena 3D
   mette in posa una lattina alla volta e ne copia il fotogramma (fondo trasparente, ombra compresa).
   Senza WebGL al loro posto resta il numero della lattina in contorno.
@@ -406,7 +445,8 @@ BREAK THE ORDINARY.
   entrambi installati da npm (`@fontsource`), nessuna CDN.
 - **Call to action** (secondo `docs/BRIEF.md` §12.2, adattato a un marchio senza sito): primaria sempre visibile
   nell'intestazione (`FIND US` → taproom); `DISCOVER THE BREW →` alla fine dell'esperienza (→ storia);
-  `FIND THE FOUR →` dopo la gamma (→ taproom); finale forte nel footer (`BACK TO THE FOUR ↑` più due secondarie).
+  `FIND THE FOUR →` dopo la gamma (→ taproom); finale forte nel footer (`BACK TO THE FOUR ↑` più due secondarie);
+  dentro ogni scheda prodotto `FIND IT ON TAP →`, che chiude la scheda con il taglio direttamente sulla taproom.
   Tutte portano a sezioni della pagina. Nessun form, nessun dato raccolto.
 - **Effetti dal catalogo `docs/gsap`**, riscritti in `Sections.tsx`: 006 `paragraph_highlight` (il manifesto si
   accende parola per parola), 035 `accordion_media_reveal` (la gamma; al passaggio del mouse, con variante a tocco e
@@ -444,13 +484,24 @@ Poi la pagina scorre normalmente:
 | Taproom `#taproom` | giallo | indirizzo, orari, nota per i locali | titolo a righe |
 | Footer | nero | chiusura con CTA, colonne, scritta gigante, `concept-note` | lettere della scritta che salgono |
 
+La scheda prodotto ha la sua piccola regia, fuori dalla timeline dello scroll (`ProductSheet.tsx`):
+
+| Gesto | Durata | Cosa entra | Cosa esce | Lattina |
+|---|---|---|---|---|
+| Apertura | 0,95 s | la scheda della birra scelta, dal lato del pulsante premuto | la pagina | compare da dietro la linea, girando verso il fronte |
+| Cambio | 1,05 s | la birra successiva da destra, la precedente da sinistra | la birra mostrata | salta e fa un giro; da un lato della linea è già quella nuova |
+| Chiusura | 0,8 s | la pagina, da sinistra | la scheda | resta dal lato della scheda finché la linea non l'ha passata |
+
+La linea rallenta al centro dello schermo, dove passa sulla lattina (stessa curva del taglio dell'esperienza).
+Con `prefers-reduced-motion` i tre gesti sono immediati.
+
 ## Architettura
 
 ```
 src/
-  app/                  layout, pagina, globals.css (palco) e site.css (intestazione e sezioni)
+  app/                  layout, pagina, globals.css (palco), site.css (intestazione e sezioni), sheet.css (scheda prodotto)
   components/
-    Site                intestazione + esperienza + sezioni; riceve gli scatti di prodotto dalla scena
+    Site                intestazione + esperienza + sezioni (in #page) e scheda prodotto (fuori da #page)
     SiteHeader          intestazione trasparente sul palco e piena dopo; menu a tutto schermo su mobile
     ScrollExperience    palco sticky, timeline GSAP + ScrollTrigger (scrub), sfondi a colori, barra, loader,
                         fallback senza WebGL, pausa del rendering quando il palco è fuori schermo
@@ -462,14 +513,20 @@ src/
     Lighting            softbox generati da codice (nessuna HDRI) + sole direzionale
     TypographyOverlay   testi HTML dietro e davanti al canvas, animati dalla stessa timeline
     Sections            storia, gamma, fascia, processo, taproom, footer
+    ProductSheet        scheda prodotto: livelli, ritagli del taglio, apertura/cambio/chiusura, tastiera, fuoco,
+                        trascinamento, indirizzo #birra
+    ProductViewer       secondo <Canvas> trasparente con la lattina della scheda, piani di taglio e ombra;
+                        renderizza solo a scheda aperta
   lib/
     flavours            i dati della collezione e delle schede prodotto
     fx                  stato di regia condiviso (oggetto mutabile: nessun re-render durante lo scroll)
     timeline            i tempi di urto, martello, taglio, capitoli e finale; curve di sole e camera
     choreo              pose delle lattine e avanzamento dei passaggi di colore, funzioni pure del tempo
     camera              keyframe e interpolazione monotona del percorso
-    canGeometry         profilo della lattina (solido di rotazione), coperchio e linguetta
-    label               grafica del packaging su CanvasTexture (colore + finiture)
+    sheet               stato condiviso della scheda (taglio, rotazione) e `openSheet()`, l'unico ingresso
+    canGeometry         profilo della lattina (solido di rotazione), coperchio e linguetta; una sola copia per pagina
+    canMaterials        materiali della lattina, condivisi tra palco e scheda
+    label               grafica del packaging su CanvasTexture (colore + finiture); una sola copia per pagina
 ```
 
 Note tecniche:
@@ -491,6 +548,18 @@ Note tecniche:
 - **Scatti di prodotto**: `Scene/Packshots` fa avanzare la scena di un frame per lattina in posa da catalogo
   (`shot` in `lib/fx`), copia il canvas in un'immagine WebP in memoria e poi rende un frame normale; avviene tutto
   in un solo passaggio sincrono, quindi sullo schermo non si vede.
+- **Scheda prodotto**: tre gruppi di livelli HTML (retro con colore e nome, fronte con i testi, barra) più un
+  secondo canvas in mezzo. Il taglio è un numero solo (`sheetFx.s`): da quello si ricavano la linea sullo schermo,
+  i `clip-path` dei livelli e i piani di taglio delle due lattine, che passano per l'occhio della camera come nel
+  taglio dell'esperienza. I ritagli CSS si scrivono dentro il frame del canvas, quindi colore, testo e lattina
+  cambiano nello stesso fotogramma. Senza WebGL il taglio lavora solo sui livelli HTML e al posto della lattina
+  resta il numero in contorno.
+- **Due canvas, una sola copia dei dati**: geometrie ed etichette sono in cache a livello di modulo; il canvas della
+  scheda le riusa, carica la propria copia sulla GPU, si scalda con due frame a vuoto quando il palco è pronto e poi
+  resta fermo (`frameloop="never"`) finché la scheda non si apre. A scheda aperta è il palco a fermarsi.
+- **Accessibilità della scheda**: `role="dialog"` con `aria-modal`; la pagina sotto diventa `inert` e non scorre;
+  il fuoco va alla chiusura e, chiudendo, torna al pulsante da cui si era partiti; `Esc` chiude, `←` `→` cambiano
+  birra; il profilo di gusto ha il valore in testo per i lettori di schermo; bersagli da almeno 44 px.
 - **Registro tra 3D e pagina nel finale**: la distanza della camera è calcolata sull'aspetto dello schermo, così ogni
   lattina cade al centro del proprio quarto e poco sopra la fascia nera, su qualsiasi formato.
 - **Palco sticky**: i primi 900vh sono l'esperienza; alla fine il palco scorre via con il resto della pagina. Quando
@@ -498,9 +567,40 @@ Note tecniche:
 - Curva tonale neutra (`NeutralToneMapping`) e luci contenute: il colore del corpo resta vicino a quello dello sfondo.
 - Mobile: texture delle etichette a metà risoluzione, meno segmenti, stessa regia con inquadrature ricalcolate
   per lo schermo verticale; la gamma diventa una colonna di quattro schede aperte; menu a tutto schermo.
-- Con `prefers-reduced-motion` si fermano la parallasse, l'inclinazione verso il puntatore e gli ingressi delle sezioni.
+- Con `prefers-reduced-motion` si fermano la parallasse, l'inclinazione verso il puntatore, gli ingressi delle sezioni,
+  l'ondeggiare della lattina nella scheda e l'animazione del taglio (la scheda si apre e cambia subito).
+
+## Riuso su un birrificio vero
+
+L'impianto è pensato per essere rigiocato su un marchio reale. Cosa si tocca, in ordine:
+
+1. **`src/lib/flavours.ts`**: è l'unica fonte dei dati di prodotto (nome, stile, gradazione, note, descrizione, IBU,
+   luppoli, servizio, abbinamenti, profilo, allergeni, due colori). Esperienza, gamma, scheda e footer leggono da lì.
+   Il numero di birre è `COUNT`: con un numero diverso da quattro vanno riviste la coreografia (`lib/choreo.ts`, un
+   gesto per birra), le strisce del poster e la griglia della gamma.
+2. **`src/lib/label.ts`**: la grafica dell'etichetta è disegnata da codice. Con le etichette vere del birrificio si
+   sostituisce il disegno con le loro immagini stese sulla stessa mappa (colore + finiture), oppure si ricostruisce la
+   lattina dalla foto con la skill `img2threejs`. Formato diverso (33 cl, bottiglia): `src/lib/canGeometry.ts`.
+3. **Palette e font**: `@theme` in `src/app/globals.css`, più i colori per birra in `flavours.ts`. Servono colori di
+   fondo abbastanza chiari da reggere il testo nero (contrasto da ricontrollare) o una variante a testo chiaro.
+4. **Testi e sezioni**: `src/components/Sections.tsx` (storia, processo, taproom, footer), `SiteHeader.tsx`,
+   i claim in `TypographyOverlay.tsx`, titolo e descrizione in `src/app/layout.tsx`.
+5. **CTA**: qui portano a sezioni della pagina; per un marchio reale vanno collegate ai canali veri (shop, prenotazione,
+   mappa) secondo `docs/BRIEF.md` §12.2, e la `concept-note` del footer cambia di conseguenza.
+
+Per un marchio reale **nessun dato si inventa**: stili, gradazioni, IBU, luppoli, allergeni, indirizzo e orari devono
+arrivare dal committente o da fonti verificabili, e la voce `Contains` diventa un'informazione di legge da far
+confermare al birrificio. Il nuovo sito nasce come `sites/<slug>/` con il suo README, copiando questa cartella.
 
 ## Checklist
+
+Dalla quarta richiesta:
+
+- [x] Scheda prodotto per ognuna delle quattro birre, a tutto schermo sul colore della birra
+- [x] Si apre con il taglio (e con lo stesso taglio cambia birra e si chiude), a registro su colore, testi e lattina 3D
+- [x] Miglioramenti nella stessa direzione: poster finale cliccabile con lattina che si alza, lattina 3D viva anche
+      fuori dall'apertura (trascinamento), indirizzo per ogni scheda, CTA della scheda che taglia sulla taproom
+- [x] Impianto riusabile: dati in un solo file, note di riuso nel README
 
 Dalla terza richiesta:
 
@@ -540,14 +640,22 @@ Dal primo prompt, dove ancora valido:
   ritagli dello sfondo identici all'andata e al ritorno); linea del taglio a registro tra lattina e sfondo sotto scroll reale;
   navigazione dall'intestazione, menu mobile, CTA; canvas fermo a palco fuori schermo; apertura della gamma al passaggio
   del mouse; fallback senza WebGL con movimento ridotto (nessun testo nascosto); nessun errore in console, nessun 404.
-  Dopo il deploy lo stesso test di scroll, navigazione e CTA è stato ripetuto sull'URL pubblico, desktop e mobile: nessun errore.
+  **Scheda prodotto**: apertura dal poster e dalla gamma, cambio con frecce, strisce e indice, trascinamento,
+  chiusura con `Esc`, CTA verso la taproom, con il taglio fermato a più punti e ogni screenshot guardato, a 1440×900,
+  1280×720, 390×844 e 360×640; fuoco (alla chiusura all'apertura, alla stessa freccia dopo un cambio, al pulsante di
+  partenza alla chiusura), pagina `inert` e indirizzo `#birra` controllati a ogni passo; scheda senza WebGL e con
+  movimento ridotto. Dopo ogni deploy scroll, navigazione, CTA e scheda sono stati riprovati sull'URL pubblico.
 - **Non verificato**: frame rate su GPU reale e resa su dispositivi fisici. L'ambiente di lavoro ha solo una GPU
   software. La scena è leggera (quattro lattine, un pavimento, nessuna shadow map, nessun post-processing) e il DPR
   è adattivo, ma i 60 FPS restano un obiettivo di progetto, non una misura.
-- **Limiti noti**: le lattine non si fanno ombra tra loro (ombre analitiche, solo a terra). Il bordo dei piani di
+- **Limiti noti**: durante un taglio della scheda `Esc` e le frecce aspettano che finisca (meno di un secondo);
+  la scheda tiene aperto un secondo contesto WebGL, fermo finché è chiusa.
+  Sull'URL pubblico Netlify inietta in basso a destra il proprio riquadro `Powered by Netlify` (non è nel codice del
+  sito): per questo su mobile precedente/successiva non stanno in fondo allo schermo ma nella fascia sotto la lattina.
+  Le lattine non si fanno ombra tra loro (ombre analitiche, solo a terra). Il bordo dei piani di
   taglio non ha antialias proprio (a DPR 2 non si nota). Saltando con il menu da un capo all'altro della pagina,
   l'esperienza viene attraversata in un istante: è voluto, il salto è diretto.
 - **Autovalutazione** (1–10): pulizia 9 · leggibilità 9 · impatto visivo 9 · originalità 9 · fedeltà al brief 9 ·
-  lattine 8,5 · regia della camera 8,5 · sezioni del sito 8,5 · mobile 8,5 · prestazioni n.d. (non misurate) ·
-  complessiva 8,8. Punto più debole: le sezioni dopo l'esperienza sono solo tipografia e colore, il 3D vi compare
-  soltanto negli scatti della gamma.
+  lattine 8,5 · regia della camera 8,5 · sezioni del sito 8,5 · scheda prodotto 9 · mobile 8,5 ·
+  prestazioni n.d. (non misurate) · complessiva 8,9. Punto più debole: storia, processo e taproom sono ancora solo
+  tipografia e colore; su un marchio vero lì andranno fotografie o riprese del birrificio.

@@ -502,6 +502,45 @@
   color: transparent;
   -webkit-text-stroke: 2px var(--color-carbon);
 }
+/* pulsante che apre la scheda prodotto: scuro, con il testo nel colore della birra */
+.more {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.9rem;
+  min-height: 2.75rem;
+  margin-top: 1.25rem;
+  padding: 0 0.9rem 0 1.1rem;
+  border: 2px solid var(--color-carbon);
+  background: var(--color-carbon);
+  color: var(--c, var(--color-ice));
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.more__plus {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+  transition: rotate 0.45s var(--ease-out);
+}
+.more:hover,
+.more:focus-visible {
+  background: transparent;
+  color: var(--color-carbon);
+}
+.more:hover .more__plus,
+.more:focus-visible .more__plus {
+  rotate: 90deg;
+}
 .range__foot {
   display: flex;
   align-items: center;
@@ -713,11 +752,22 @@
 .footer__cols li {
   padding: 0.2rem 0;
 }
-.footer__cols li a {
+.footer__cols li a,
+.footer__beer {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
   margin: -0.5rem 0;
+}
+.footer__beer {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+#taproom:focus {
+  outline: none;
 }
 .footer__cols li span {
   margin-left: 0.5rem;
@@ -885,5 +935,9 @@
   }
   .panel__shot img {
     animation: none;
+  }
+  .more,
+  .more__plus {
+    transition: none;
   }
 }

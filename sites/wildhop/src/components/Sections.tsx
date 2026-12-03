@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { FLAVOURS } from '@/lib/flavours';
+import { openSheet } from '@/lib/sheet';
 import { anchor, goTo, NAV } from './SiteHeader';
 
 // Le sezioni del sito del marchio, dopo l'esperienza 3D.
@@ -157,6 +158,13 @@ function Range({ shots }: { shots: string[] }) {
                     <dd>{f.pairing}</dd>
                   </div>
                 </dl>
+                <button type="button" className="more" onClick={(e) => openSheet(i, e.currentTarget)}>
+                  <span className="sr-only">{f.name} </span>
+                  Spec sheet
+                  <span className="more__plus" aria-hidden="true">
+                    +
+                  </span>
+                </button>
               </div>
 
               {/* scatto di prodotto generato dal modello 3D; senza WebGL resta il numero */}
@@ -362,7 +370,7 @@ export function Sections({ shots }: { shots: string[] }) {
       </section>
 
       {/* ---------- taproom ---------- */}
-      <section id="taproom" className="taproom" aria-labelledby="taproom-title">
+      <section id="taproom" className="taproom" aria-labelledby="taproom-title" tabIndex={-1}>
         <div className="taproom__head">
           <p className="eyebrow" data-reveal>
             The taproom
@@ -457,9 +465,11 @@ export function Sections({ shots }: { shots: string[] }) {
           <div>
             <h3 className="label">The four</h3>
             <ul>
-              {FLAVOURS.map((f) => (
+              {FLAVOURS.map((f, i) => (
                 <li key={f.id}>
-                  {f.name} <span>{f.style}</span>
+                  <button type="button" className="link footer__beer" onClick={(e) => openSheet(i, e.currentTarget)}>
+                    {f.name} <span>{f.style}</span>
+                  </button>
                 </li>
               ))}
             </ul>

@@ -211,3 +211,17 @@ export function buildLidGeometries(segments: number) {
 
   return { seam, lid, score, tab, rivet, top };
 }
+
+export type CanGeometry = ReturnType<typeof buildLidGeometries> & { body: THREE.BufferGeometry };
+
+// Una sola geometria per livello di dettaglio, condivisa da tutte le lattine della pagina.
+const geometries = new Map<number, CanGeometry>();
+
+export function getCanGeometry(segments: number): CanGeometry {
+  let g = geometries.get(segments);
+  if (!g) {
+    g = { body: buildBodyGeometry(segments), ...buildLidGeometries(segments) };
+    geometries.set(segments, g);
+  }
+  return g;
+}

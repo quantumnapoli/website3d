@@ -6,7 +6,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { fx, pointer, shot, stage, type Quality } from '@/lib/fx';
 import { sampleCamera } from '@/lib/camera';
 import { CAN } from '@/lib/canGeometry';
-import { poses, sliceLine, strikeEdge, updateChoreo } from '@/lib/choreo';
+import { hover, poses, sliceLine, strikeEdge, updateChoreo } from '@/lib/choreo';
 import { COUNT } from '@/lib/flavours';
 
 // Camera cinematografica: un unico percorso continuo campionato dal tempo di regia (quindi dallo scroll).
@@ -35,6 +35,12 @@ export function CameraRig({ quality }: { quality: Quality }) {
 
     const aspect = state.size.width / state.size.height;
     stage.aspect = aspect;
+    // poster finale: la lattina indicata dal puntatore si alza, le altre tornano giù
+    const kh = 1 - Math.exp(-dt * 9);
+    for (let i = 0; i < COUNT; i++) {
+      const want = hover.target === i && !quality.reducedMotion ? 1 : 0;
+      hover.lift[i] += (want - hover.lift[i]) * kh;
+    }
     updateChoreo(aspect);
     const s = sampleCamera(fx.t, fx.top, fx.lineup, aspect, stage.bandTop, tmp.pos, tmp.target, tmp.up);
 
