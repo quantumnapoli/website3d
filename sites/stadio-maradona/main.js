@@ -953,7 +953,11 @@ function build(roster, cityData) {
 
   /* ---------- pass del tifoso: un'immagine con nome, posto, formazione e record ai rigori ---------- */
   const PASS_KEY = 'casa-azzurra:pass';
-  const passBtn = $('#x-pass'), passPop = $('#passpop'), passName = $('#p-name'), passImg = $('#p-img');
+  const passBtn = $('#x-pass'), passPop = $('#passpop'), passName = $('#p-name');
+  // l'anteprima nasce qui, senza src vuoto nell'HTML: si mostra solo quando il pass è stato creato
+  const passImg = document.createElement('img');
+  passImg.id = 'p-img'; passImg.className = 'pass__img'; passImg.alt = 'Anteprima del pass del tifoso'; passImg.hidden = true;
+  $('#p-actions').before(passImg);
   passName.value = readJSON(PASS_KEY, {}).nome || '';
   passBtn.addEventListener('click', () => {
     const open = passPop.hidden; closePops(); passPop.hidden = !open;
