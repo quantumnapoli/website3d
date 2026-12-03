@@ -190,7 +190,7 @@ html.no-webgl .pre { display: none; }
 .pk__row em { font: 400 22px/1 var(--display); font-style: normal; text-align: right; color: var(--accent); }
 .pk__dots { display: flex; gap: 6px; }
 .pk__dots i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.45); }
-.pk__dots i.is-g { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 10px rgba(55,182,234,.7); }
+.pk__dots i.is-g { background: var(--accent); border-color: var(--accent); }
 .pk__dots i.is-x { border-color: #ff5a5a; background: linear-gradient(45deg, transparent 44%, #ff5a5a 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, #ff5a5a 44% 56%, transparent 56%); }
 .pk__foot { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); width: min(620px, calc(100vw - 32px)); display: grid; justify-items: center; gap: 10px; }
 .pk__who { margin: 0; font: 400 26px/1 var(--display); text-transform: uppercase; white-space: nowrap; text-shadow: 0 2px 18px rgba(7,11,20,.9); }
