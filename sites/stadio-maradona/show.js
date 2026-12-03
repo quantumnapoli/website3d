@@ -284,6 +284,16 @@ export function createSound() {
     thump(t, { freq: 95, gain: 0.7, dur: 0.18 });
     burst(t, { gain: 0.35, freq: 900, q: 0.5, decay: 0.02, len: 0.12 });
   }
+  /** battito del cuore sul rigore decisivo: due colpi bassi, n volte, e la folla che trattiene il fiato */
+  function heart(n = 4) {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime + 0.05;
+    for (let i = 0; i < n; i++) {
+      thump(t + i * 0.82, { freq: 52, gain: 0.55, dur: 0.16 });
+      thump(t + i * 0.82 + 0.2, { freq: 46, gain: 0.38, dur: 0.18 });
+    }
+    duckUntil = Math.max(duckUntil, t + n * 0.82);
+  }
   /** pallone in rete: fruscio lungo */
   function net() {
     if (!ctx || !on) return;
@@ -398,7 +408,7 @@ export function createSound() {
     }
   }
   return {
-    toggle, armAuto, roar, whistle, kick, net, post, cards, flares, drone, shutter, announce, loadSprite, clip, update,
+    toggle, armAuto, roar, whistle, kick, net, post, heart, cards, flares, drone, shutter, announce, loadSprite, clip, update,
     onChange: (fn) => listeners.add(fn),
     get on() { return on; },
   };

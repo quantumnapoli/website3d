@@ -303,6 +303,34 @@ Idee che richiedono un backend (non fatte, niente dati inventati):
   presentazione; ronzio del drone che si spegne anche ad audio spento; coro delle torce non più coperto dall'ola;
   tooltip di passaggio non più letto dagli screen reader a ogni movimento; pop-up esclusivi con `aria-expanded`.
 
+### Apertura e rigori, seconda passata (dicembre 2026)
+
+**Caricamento**: lo stadio di notte disegnato in SVG. Il fascio di un riflettore gira sullo sfondo, l'anello si
+riempie con il progresso vero (font, rosa, quartiere, scena, busti, shader) e i **28 piloni della copertura** si
+accendono uno a uno; sotto, il contatore dei posti sale fino a 54.726 (capienza ufficiale) e una riga dice cosa si sta
+preparando. Le animazioni del caricamento sono solo CSS su transform e opacity: restano fluide anche mentre il
+processore costruisce la scena.
+
+**Apertura**: lampo dei riflettori, il titolo del caricamento esce, l'anello si allarga verso chi guarda e un'iride si
+apre al centro sulla scena 3D. Intanto la camera scende a spirale dall'alto, i seggiolini si accendono a onda attorno
+alla conca e i riflettori del tetto lampeggiano; quando la camera atterra entra "Casa Azzurra", lettera per lettera
+dal basso e da sfocata a nitida. Gli shader sono già compilati prima dell'apertura: si muovono solo camera e uniform.
+Con "riduci movimento" del sistema si salta tutto con una dissolvenza.
+
+**Volo del drone e presentazione**: durante le due sequenze la pagina non scorre più (rotella, tocco e tasti di
+scorrimento sono bloccati), così lo scroll non interrompe il volo; "Salta" o Esc per uscire.
+
+**Rigori**:
+- mentre trascini compaiono sulla porta il **mirino** (dove arriverà il pallone, l'anello si allarga con
+  l'imprecisione) e la **barra della potenza** vicino al dito: azzurra, gialla oltre "forte", rossa quando è troppo
+  forte e il pallone si alza; la scia del gesto si disegna dal vivo;
+- **scia del pallone** in volo, visibile solo quando va veloce;
+- **replay al rallentatore** di gol, parate e pali: ogni fotogramma del tiro viene registrato e rivisto a metà
+  velocità da una camera bassa a lato della porta, con la scritta "Replay". Nelle tue parate si vede il portiere del
+  Napoli (divisa generica scura, non quella ufficiale) nel tuffo che hai fatto;
+- **rigore decisivo**: quando un tiro può chiudere la serie lo schermo si scurisce ai bordi a ritmo di battito, si
+  sente il battito del cuore e compare la scritta "Rigore decisivo" (a oltranza: "chi sbaglia perde").
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente

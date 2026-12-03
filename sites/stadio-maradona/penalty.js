@@ -90,7 +90,9 @@ function makeNet(goalX) {
   // il piano di fondo è ruotato di 90°: z locale = -z mondo, x locale = y del punto colpito… conversione nel colpo
   function hit(z, y) { uniforms.uHit.value.set(-z, y - BAR_Y / 2); uniforms.uT.value = 0; uniforms.uAmp.value = 0.55; }
   function update(dt) { uniforms.uT.value += dt; }
-  return { group: grp, hit, update };
+  const state = () => [uniforms.uHit.value.x, uniforms.uHit.value.y, uniforms.uT.value, uniforms.uAmp.value];
+  const apply = (n) => { uniforms.uHit.value.set(n[0], n[1]); uniforms.uT.value = n[2]; uniforms.uAmp.value = n[3]; };
+  return { group: grp, hit, update, state, apply };
 }
 
 /* ---------------------------------------------------------------- pallone */
@@ -143,7 +145,23 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   }
   gloves.visible = false;
   camera.add(gloves);
-  group.add(ball, shadow, net.group, keeper.root, kicker.root);
+  // nel replay delle tue parate si vede il portiere del Napoli (divisa generica scura, non quella ufficiale)
+  const myKeeper = makeFigure({ shirt: '#1d2533', shorts: '#1d2533', socks: '#1d2533', gloves: '#f5f5f5' });
+  myKeeper.face.rotation.y = Math.PI; myKeeper.root.visible = false;
+  // mirino sulla porta mentre trascini: anello (dimensione = imprecisione) e punto centrale
+  const aimMat = new THREE.MeshBasicMaterial({ color: '#37b6ea', transparent: true, opacity: 0.9, depthTest: false, side: THREE.DoubleSide });
+  const reticle = new THREE.Group();
+  const ringM = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.31, 40), aimMat);
+  const dotM = new THREE.Mesh(new THREE.CircleGeometry(0.05, 16), aimMat);
+  reticle.add(ringM, dotM); reticle.rotation.y = -Math.PI / 2; reticle.visible = false; reticle.renderOrder = 10;
+  // scia del pallone: punti che sfumano dietro al tiro (posizioni interpolate tra i fotogrammi)
+  const TRAIL_N = 48, trailPos = new Float32Array(TRAIL_N * 3), trailCol = new Float32Array(TRAIL_N * 4), hist = [];
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+  trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 4));
+  const ballTrail = new THREE.Points(trailGeo, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true }));
+  ballTrail.frustumCulled = false;
+  group.add(ball, shadow, net.group, keeper.root, kicker.root, myKeeper.root, reticle, ballTrail);
 
   // tiratori del Napoli nell'ordine del gioco (non è l'ordine ufficiale della squadra) e portiere
   const byNum = Object.fromEntries(roster.map((p) => [p.numero, p]));
@@ -175,6 +193,9 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
       <div class="pk__row"><b>Napoli</b><span class="pk__dots" data-side="home"></span><em data-score="home">0</em></div>
       <div class="pk__row"><b>Ospiti</b><span class="pk__dots" data-side="away"></span><em data-score="away">0</em></div>
     </div>
+    <div class="pk__tense" aria-hidden="true"></div>
+    <p class="pk__replay" aria-hidden="true">Replay</p>
+    <div class="pk__power" aria-hidden="true"><i></i><span></span></div>
     <div class="pk__foot"><p class="pk__who" id="pk-who"></p><p class="pk__hint" id="pk-hint"></p></div>
     <div class="pk__end" hidden><p class="pk__final"></p><button type="button" class="mini mini--on" data-act="again">Rigioca</button></div>`;
   host.appendChild(hud);
@@ -212,6 +233,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
 
   /* ---------- fasi ---------- */
   function placeBall() {
+    rec.length = 0; st.recOff = false; st.recT = 0;
     ball.position.copy(spot); ball.rotation.set(0, 0, 0); st.v.set(0, 0, 0); st.curve = 0; st.crossed = false; st.result = null; st.t = 0; st.slow = 1;
   }
   function resetKeeper() {
@@ -219,23 +241,40 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     keeper.root.position.set(goalX - 0.2, 0, 0); keeper.root.rotation.set(0, 0, 0);
   }
   function start() {
-    clearTimeout(st.timer);
+    clearTimeout(st.timer); clearTimeout(st.rTimer);
     st.round = 0; st.home = []; st.away = []; st.goals = st.saves = st.misses = st.parate = 0;
     hud.hidden = false; group.visible = true; $h('.pk__end').hidden = true;
     renderBoard();
     beginShot(1.4);
     onEvent('start');
   }
+  /** questo rigore può chiudere la serie? (segnando o sbagliando) */
+  function decisive(side) {
+    const arr = st[side];
+    arr.push('g'); const a = decided(); arr.pop();
+    arr.push('x'); const b = decided(); arr.pop();
+    return !!(a || b);
+  }
+  function tension(side) {
+    const on = decisive(side);
+    hud.classList.toggle('is-tense', on);
+    if (on) onEvent('decisive', { by: side, sudden: st.home.length >= 5 && st.away.length >= 5 });
+    return on;
+  }
   function beginShot(dur = 1.1) {
     st.phase = 'aim'; placeBall(); resetKeeper(); st.wood = false; st.res0 = null;
-    kicker.root.visible = false; keeper.root.visible = true; gloves.visible = false;
+    kicker.root.visible = false; keeper.root.visible = true; gloves.visible = false; myKeeper.root.visible = false;
+    endReplay(); clearTrail();
     const p = shooters[st.home.length % shooters.length];
-    hint(`Al tiro: ${p.numero} · ${p.cognome}`, `Trascina verso la porta e lascia: direzione = mira, lunghezza = altezza, velocità = potenza, curva = effetto. Oppure tocca la porta${KEYS ? ', o usa i tasti 1-9' : ''}.`);
+    const tense = tension('home');
+    hint(`${tense ? 'Rigore decisivo · ' : ''}Al tiro: ${p.numero} · ${p.cognome}`, `Trascina verso la porta e lascia: direzione = mira, lunghezza = altezza, velocità = potenza, curva = effetto. Oppure tocca la porta${KEYS ? ', o usa i tasti 1-9' : ''}.`);
     shooterCam(dur);
   }
   function beginSave(dur = 1.1) {
     st.phase = 'gk-wait'; placeBall(); st.run = 0;
-    keeper.root.visible = false; kicker.root.visible = true; gloves.visible = true;
+    keeper.root.visible = false; kicker.root.visible = true; gloves.visible = true; myKeeper.root.visible = false;
+    endReplay(); clearTrail();
+    const tense = tension('away');
     st.me.dive = -1; st.me.early = false; st.gkChecked = false; st.wood = false;
     kicker.root.position.set(spot.x - 2.6, 0, -1.6); kicker.root.rotation.set(0, 0, 0);
     // l'ospite sceglie dove tirare: più spesso angoli, a volte centrale, ogni tanto lo sbaglia
@@ -246,13 +285,14 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     else { z = rnd(-0.6, 0.6); y = rnd(0.3, 1.9); }
     if (Math.random() < 0.1) { if (Math.random() < 0.5) z = side * rnd(3.8, 4.6); else y = rnd(2.6, 3.2); } // fuori
     st.aimAI = { z, y, speed: rnd(19, 27) };
-    hint(`In porta: ${napoliGK.numero} · ${napoliGK.cognome}`, `Tocca dove tuffarti${KEYS ? ' (o frecce e tasti 1-9)' : ''}: sinistra, destra, alto o basso. Se ti butti prima del calcio, il rigorista ti legge.`);
+    hint(`${tense ? 'Rigore decisivo · ' : ''}In porta: ${napoliGK.numero} · ${napoliGK.cognome}`, `Tocca dove tuffarti${KEYS ? ' (o frecce e tasti 1-9)' : ''}: sinistra, destra, alto o basso. Se ti butti prima del calcio, il rigorista ti legge.`);
     keeperCam(dur);
   }
   function stop() {
-    clearTimeout(st.timer);
+    clearTimeout(st.timer); clearTimeout(st.rTimer);
     st.phase = 'idle'; group.visible = false; hud.hidden = true; gloves.visible = false;
     tctx.clearRect(0, 0, trail.width, trail.height);
+    endReplay(); showPower(-1); reticle.visible = false; hud.classList.remove('is-tense');
   }
 
   /* ---------- il tuo tiro ---------- */
@@ -309,6 +349,41 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     if (t <= 0) return null;
     return { z: o.z + d.z * t, y: o.y + d.y * t };
   }
+  /** dal gesto alla mira: { z, y, p, c } (null se il gesto non è un tiro) */
+  function readGesture(pts, p1) {
+    const p0 = pts[0], H = innerHeight;
+    const dx = p1.x - p0.x, dy = p0.y - p1.y, len = Math.hypot(dx, dy);
+    if (len < 14 || dy < 20) return null;
+    const dtS = Math.max(0.05, (p1.t - p0.t) / 1000);
+    const speedH = (len / H) / dtS; // schermi al secondo
+    const ang = Math.atan2(dx, dy);
+    // effetto: di quanto il gesto si allontana dalla corda, con il segno del lato
+    let dev = 0;
+    for (const q of pts) {
+      const cr = ((q.x - p0.x) * dy - (p0.y - q.y) * dx) / (len || 1);
+      if (Math.abs(cr) > Math.abs(dev)) dev = cr;
+    }
+    return { z: Math.tan(ang) * 8.5, y: 0.08 + Math.max(0, dy / H - 0.1) * 5.4, p: clamp(speedH / 3.2, 0.25, 1.3), c: clamp(-dev / len * 3.2, -1, 1) };
+  }
+  /** barra della potenza vicino al dito: azzurra, gialla oltre 0,85, rossa oltre il limite (pallone che si alza) */
+  const powerEl = hud.querySelector('.pk__power'), powerFill = powerEl.querySelector('i'), powerTxt = powerEl.querySelector('span');
+  function showPower(p, x = 0, y = 0) {
+    if (p < 0) { powerEl.classList.remove('is-on'); return; }
+    powerEl.classList.add('is-on');
+    powerEl.style.transform = `translate(${Math.min(x + 28, innerWidth - 150)}px, ${Math.max(y - 70, 120)}px)`;
+    powerFill.style.transform = `scaleX(${clamp(p / 1.3, 0.05, 1)})`;
+    powerEl.dataset.zone = p > 1.0 ? 'over' : p > 0.85 ? 'hot' : 'ok';
+    powerTxt.textContent = p > 1.0 ? 'Troppo forte' : p > 0.85 ? 'Forte' : p > 0.55 ? 'Piazzato' : 'Debole';
+  }
+  /** mirino sulla linea di porta: si allarga con l'imprecisione, cambia colore con la potenza */
+  function showReticle(a) {
+    if (!a) { reticle.visible = false; return; }
+    const e = 0.12 + Math.max(0, a.p - 0.95) * 1.6 + Math.abs(a.c) * 0.25;
+    reticle.visible = true;
+    reticle.position.set(goalX - 0.02, clamp(a.y + Math.max(0, a.p - 1.0) * 1.3, 0.1, 3.4), clamp(a.z, -5, 5));
+    ringM.scale.setScalar(0.6 + e * 2.2);
+    aimMat.color.set(a.p > 1.0 ? '#ff5a5a' : a.p > 0.85 ? '#ffd23f' : '#37b6ea');
+  }
   function down(e) {
     if (st.phase === 'idle' || (path && e.pointerId !== pid)) return;
     pid = e.pointerId;
@@ -318,34 +393,35 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   }
   function move(e) {
     if (!path || e.pointerId !== pid) return;
-    path.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    const q = { x: e.clientX, y: e.clientY, t: performance.now() };
+    path.push(q);
     if (path.length > 80) path.splice(1, 1);
+    if (st.phase === 'aim') {
+      // anteprima dal vivo: scia, mirino sulla porta e potenza (la velocità è quella degli ultimi 120 ms)
+      drawTrail(path);
+      let k = path.length - 1; while (k > 0 && q.t - path[k].t < 120) k--;
+      const a = readGesture(path, q);
+      if (a) { const vs = Math.hypot(q.x - path[k].x, q.y - path[k].y) / innerHeight / Math.max(0.03, (q.t - path[k].t) / 1000); a.p = clamp(Math.max(a.p, vs / 3.2), 0.25, 1.3); }
+      showReticle(a); showPower(a ? a.p : -1, q.x, q.y);
+    }
   }
   function upEv(e) {
     if (!path || e.pointerId !== pid) return;
     const p0 = path[0], p1 = { x: e.clientX, y: e.clientY, t: performance.now() };
     path.push(p1);
     const pts = path; path = null;
-    const dx = p1.x - p0.x, dy = p0.y - p1.y, len = Math.hypot(dx, dy), H = innerHeight;
+    const dx = p1.x - p0.x, dy = p0.y - p1.y, len = Math.hypot(dx, dy);
     if (st.phase === 'aim') {
+      showReticle(null); showPower(-1);
       if (len < 14) {
         const gp = goalPoint(p1.x, p1.y);
         if (gp) shoot({ z: gp.z, y: gp.y, p: 0.78, c: 0, err: 0.35 });
         return;
       }
-      if (dy < 20) return; // gesto verso il basso: niente tiro
-      const dtS = Math.max(0.05, (p1.t - p0.t) / 1000);
-      const speedH = (len / H) / dtS; // schermi al secondo
-      const ang = Math.atan2(dx, dy);
-      // effetto: di quanto il gesto si allontana dalla corda, con il segno del lato
-      let dev = 0;
-      for (const q of pts) {
-        const cr = ((q.x - p0.x) * dy - (p0.y - q.y) * dx) / (len || 1); // distanza firmata dalla corda
-        if (Math.abs(cr) > Math.abs(dev)) dev = cr;
-      }
-      const c = clamp(-dev / len * 3.2, -1, 1);
-      drawTrail(pts, true);
-      shoot({ z: Math.tan(ang) * 8.5, y: 0.08 + Math.max(0, dy / H - 0.1) * 5.4, p: clamp(speedH / 3.2, 0.25, 1.3), c, err: 0.12 });
+      const a = readGesture(pts, p1);
+      if (!a) return; // gesto verso il basso: niente tiro
+      drawTrail(pts);
+      shoot({ ...a, err: 0.12 });
     } else if (st.phase === 'gk-wait' || st.phase === 'gk-shot') {
       // dalla porta lo schermo è la porta stessa: destra dello schermo = -z, alto = più in alto
       const nx = (p1.x / innerWidth) * 2 - 1, ny = -(p1.y / innerHeight) * 2 + 1;
@@ -355,7 +431,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   hitEl.addEventListener('pointerdown', down);
   hitEl.addEventListener('pointermove', move);
   hitEl.addEventListener('pointerup', upEv);
-  hitEl.addEventListener('pointercancel', () => { path = null; });
+  hitEl.addEventListener('pointercancel', () => { path = null; showReticle(null); showPower(-1); });
   // tastiera: i tasti 1-9 sono la porta vista come il tastierino (7 = incrocio in alto a sinistra, 3 = palo basso a destra);
   // le frecce valgono per il tuffo. Funziona sia al tiro sia in porta.
   const PAD = { 7: [-1, 1], 8: [0, 1], 9: [1, 1], 4: [-1, 0], 5: [0, 0], 6: [1, 0], 1: [-1, -1], 2: [0, -1], 3: [1, -1] };
@@ -387,6 +463,92 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     trailFade = 1; trail.style.opacity = '1';
   }
 
+  /* ---------- replay al rallentatore ---------- */
+  // si registra ogni fotogramma del tiro (pallone, portiere, rigorista, il tuo tuffo, rete) e dopo l'esito lo si
+  // rivede da un'altra camera a metà velocità
+  const rec = [];
+  const rp = { on: false, t: 0, i: 0, len: 0, side: 'home' };
+  const replayEl = hud.querySelector('.pk__replay');
+  const RP_SPEED = 0.45;
+  function record(dt) {
+    if (rec.length > 400) return;
+    const kr = keeper.root, kk = kicker.root, n = net.state();
+    rec.push({
+      dt, b: [ball.position.x, ball.position.y, ball.position.z, ball.rotation.x, ball.rotation.y, ball.rotation.z],
+      k: [kr.position.x, kr.position.y, kr.position.z, kr.rotation.x, keeper.arms[0].rotation.x, keeper.arms[1].rotation.x, keeper.legs[0].rotation.x, keeper.legs[1].rotation.x],
+      r: [kk.position.x, kk.position.y, kk.position.z, kicker.face.rotation.y, kicker.legs[0].rotation.z, kicker.legs[1].rotation.z],
+      me: [st.me.dive, st.me.tz, st.me.ty], net: n,
+    });
+  }
+  function startReplay(side) {
+    if (rec.length < 4 || reducedMotionPref) return 0;
+    rp.on = true; rp.t = 0; rp.i = 0; rp.side = side;
+    rp.len = rec.reduce((a, f) => a + f.dt, 0);
+    gloves.visible = false; reticle.visible = false; clearTrail();
+    if (side === 'away') { myKeeper.root.visible = true; keeper.root.visible = false; }
+    replayEl.classList.add('is-on'); hud.classList.add('is-replay');
+    // camera di lato, bassa, dietro la linea di fondo: si vedono pallone, tuffo e rete insieme
+    const zs = rec[rec.length - 1].b[2] >= 0 ? 1 : -1;
+    rp.from = new THREE.Vector3(goalX + 4.2, 1.1, zs * 7.5);
+    rp.to = new THREE.Vector3(goalX + 2.6, 1.5, zs * 5.2);
+    rp.look = new THREE.Vector3(goalX - 2.5, 1.0, 0);
+    return rp.len / RP_SPEED;
+  }
+  function endReplay() {
+    if (!rp.on) return;
+    rp.on = false; myKeeper.root.visible = false;
+    replayEl.classList.remove('is-on'); hud.classList.remove('is-replay');
+    blend.from.copy(camera.position); blend.fromQ.copy(camera.quaternion); blend.k = 0; blend.dur = 0.8;
+  }
+  function poseMyKeeper(dive, tz, ty) {
+    const r = myKeeper.root, e = dive >= 0 ? easeOut(Math.min(1, dive)) : 0, s = Math.sign(tz) || 1;
+    const feet = s * Math.min(1.25, Math.abs(tz) * 0.42), lift = Math.sin(Math.min(1, e) * Math.PI) * (0.25 + ty * 0.18);
+    const th = clamp(Math.atan2(Math.abs(tz - feet), Math.max(0.35, ty - lift)), 0, 1.5);
+    r.position.set(goalX - 0.2, lift, feet * e);
+    r.rotation.x = s * th * e;
+    const arm = lerp(0.85, 2.95, e); myKeeper.setArms(arm, arm);
+  }
+  function playReplay(dtR) {
+    rp.t += dtR * RP_SPEED;
+    let acc = 0, i = 0;
+    while (i < rec.length - 1 && acc + rec[i].dt < rp.t) { acc += rec[i].dt; i++; }
+    const f = rec[i], g = rec[Math.min(rec.length - 1, i + 1)], u = clamp((rp.t - acc) / (f.dt || 1), 0, 1);
+    const L = (a, b, k) => a[k] + (b[k] - a[k]) * u;
+    ball.position.set(L(f.b, g.b, 0), L(f.b, g.b, 1), L(f.b, g.b, 2)); ball.rotation.set(f.b[3], f.b[4], f.b[5]);
+    if (rp.side === 'home') {
+      const kr = keeper.root; kr.position.set(L(f.k, g.k, 0), L(f.k, g.k, 1), L(f.k, g.k, 2)); kr.rotation.x = L(f.k, g.k, 3);
+      keeper.arms[0].rotation.x = f.k[4]; keeper.arms[1].rotation.x = f.k[5]; keeper.legs[0].rotation.x = f.k[6]; keeper.legs[1].rotation.x = f.k[7];
+    } else {
+      kicker.root.position.set(L(f.r, g.r, 0), L(f.r, g.r, 1), L(f.r, g.r, 2)); kicker.face.rotation.y = f.r[3];
+      kicker.legs[0].rotation.z = f.r[4]; kicker.legs[1].rotation.z = f.r[5];
+      poseMyKeeper(L(f.me, g.me, 0), f.me[1], f.me[2]);
+    }
+    net.apply(f.net);
+    shadow.position.set(ball.position.x, 0.015, ball.position.z);
+    const k = easeOut(rp.t / Math.max(0.1, rp.len));
+    camera.position.lerpVectors(rp.from, rp.to, k);
+    camera.lookAt(rp.look);
+    if (Math.abs(camera.fov - 38) > 0.05) { camera.fov = lerp(camera.fov, 38, 0.2); camera.updateProjectionMatrix(); }
+    if (rp.t >= rp.len) rp.t = rp.len; // si ferma sull'ultimo fotogramma fino al turno successivo
+  }
+  const reducedMotionPref = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- scia del pallone ---------- */
+  function clearTrail() { hist.length = 0; trailCol.fill(0); trailGeo.attributes.color.needsUpdate = true; }
+  function updateTrail() {
+    hist.unshift(ball.position.x, ball.position.y, ball.position.z);
+    if (hist.length > 16 * 3) hist.length = 16 * 3;
+    const n = hist.length / 3, speed = Math.hypot(st.v.x, st.v.y, st.v.z);
+    const vis = clamp((speed - 6) / 14, 0, 1);
+    for (let j = 0; j < TRAIL_N; j++) {
+      const f = (j / (TRAIL_N - 1)) * (n - 1), a = Math.floor(f), b = Math.min(n - 1, a + 1), u = f - a;
+      for (let c = 0; c < 3; c++) trailPos[j * 3 + c] = (hist[a * 3 + c] ?? 0) + ((hist[b * 3 + c] ?? 0) - (hist[a * 3 + c] ?? 0)) * u;
+      const al = n > 1 ? (1 - j / TRAIL_N) ** 1.6 * 0.55 * vis : 0;
+      trailCol[j * 4] = 0.85; trailCol[j * 4 + 1] = 0.95; trailCol[j * 4 + 2] = 1; trailCol[j * 4 + 3] = al;
+    }
+    trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true;
+  }
+
   /* ---------- esito e turni ---------- */
   function decided() {
     const h = st.home.filter((r) => r === 'g').length, a = st.away.filter((r) => r === 'g').length;
@@ -410,9 +572,20 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
       if (res === 'parata') st.parate++;
     }
     renderBoard();
+    hud.classList.remove('is-tense');
     onEvent('result', { by: mine ? 'home' : 'away', res, early: !mine && st.me.early });
     const win = decided();
+    // replay dopo un attimo dal vero: gol, parate e pali (i tiri fuori no, si va avanti)
+    const side = mine ? 'home' : 'away';
+    const wantReplay = res === 'gol' || res === 'parata' || st.wood;
+    let extra = 0;
     clearTimeout(st.timer);
+    clearTimeout(st.rTimer);
+    if (wantReplay && !reducedMotionPref) {
+      const recDur = rec.reduce((a, f) => a + f.dt, 0) + 0.9; // si registra ancora un po' dopo l'esito
+      extra = recDur / RP_SPEED * 1000 + 300;
+      st.rTimer = setTimeout(() => { if (st.phase === 'result' || st.phase === 'end') { st.recOff = true; startReplay(side); } }, 1500);
+    }
     st.timer = setTimeout(() => {
       if (st.phase === 'idle') return;
       if (win) {
@@ -425,7 +598,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
         return;
       }
       if (st.home.length > st.away.length) beginSave(); else beginShot();
-    }, res === 'gol' ? 2600 : 2100);
+    }, (res === 'gol' ? 2600 : 2100) + extra);
   }
 
   /* ---------- aggiornamento ---------- */
@@ -511,6 +684,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   function update(dt) {
     if (st.phase === 'idle' || !group.visible) return;
     const dtR = Math.min(dt, 0.05);
+    if (rp.on) { playReplay(dtR); return; }
     dt = dtR * st.slow;
     net.update(dtR);
     // scia del gesto che sfuma
@@ -590,6 +764,10 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     }
     shadow.position.set(ball.position.x, 0.015, ball.position.z);
     shadow.material.opacity = 0.42 * clamp(1 - ball.position.y / 3, 0.15, 1);
+    // registrazione per il replay: dal calcio a poco dopo l'esito
+    const flying = st.phase === 'shot' || st.phase === 'gk-shot';
+    if (flying || (st.phase === 'result' && !st.recOff && (st.recT += dt) < 0.9)) record(dt);
+    if (flying || st.phase === 'result') updateTrail();
 
     // camera: fusione verso la posa del turno, tuffo del giocatore in porta, scossone sul gol
     blend.k = Math.min(1, blend.k + dtR / (blend.dur || 1));

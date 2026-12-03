@@ -59,12 +59,13 @@ const heroIntro = (() => {
   const chars = splitText(title, 'chars'), words = splitText(sub, 'words');
   if (reducedMotion) return null;
   // stato iniziale nascosto dietro al preloader
-  gsap.set(chars, { yPercent: 118, rotate: 5 });
+  gsap.set(chars, { yPercent: 118, rotate: 7, scaleY: 1.35, transformOrigin: '50% 100%', filter: 'blur(6px)' });
   gsap.set(words, { yPercent: 70, opacity: 0 });
   gsap.set(hint, { opacity: 0 });
   return gsap.timeline({ paused: true })
-    .to(chars, { yPercent: 0, rotate: 0, duration: 1.15, ease: 'expo.out', stagger: 0.045 })
-    .to(words, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.022 }, 0.55)
+    .to(chars, { yPercent: 0, rotate: 0, scaleY: 1, duration: 1.25, ease: 'expo.out', stagger: { each: 0.05, from: 'start' } })
+    .to(chars, { filter: 'blur(0px)', duration: 0.7, ease: 'power2.out', stagger: 0.05, clearProps: 'filter' }, 0.1)
+    .to(words, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.022 }, 0.6)
     .to(hint, { opacity: 1, duration: 0.6 }, '-=0.35');
 })();
 const playHero = () => heroIntro && !heroIntro.isActive() && heroIntro.progress() === 0 && heroIntro.play();
@@ -321,7 +322,7 @@ function build(roster, cityData) {
   scene.add(dust);
 
   /* =========================================================== atmosfera: sera/notte/giorno */
-  const look = { night: 0, day: 0 };
+  const look = { night: 0, day: 0, flash: 0 };
   const C = (h) => new THREE.Color(h);
   const palettes = {
     dusk: { top: C('#0b1730'), mid: C('#2a3f6b'), low: C('#e48a5a'), fog: C('#2a2f45'), hemi: 0.8, sun: 2.0, sunC: C('#ffb27a'), exp: 1.0 },
@@ -349,7 +350,8 @@ function build(roster, cityData) {
     hemi.intensity = lerp('hemi');
     sun.intensity = lerp('sun');
     renderer.toneMappingExposure = lerp('exp');
-    const flood = look.night * (1 - look.day);
+    // flash: i riflettori si accendono di colpo all'arrivo, poi tornano alla luce dell'ora
+    const flood = Math.max(look.night * (1 - look.day), look.flash || 0);
     floodA.intensity = floodB.intensity = flood * 1.6;
     roofParts.lamps.material.color.setScalar(0.25 + flood * 1.75);
     roofParts.glows.material.opacity = flood * 0.75;
@@ -370,8 +372,19 @@ function build(roster, cityData) {
 
   /* =========================================================== intro allo scroll */
   const cam = { theta: 0.95, phi: 1.02, radius: 470, ty: 18, shift: isMobile ? 0 : 0.2 };
-  // niente volo d'arrivo: la scena è già nell'inquadratura iniziale quando il caricamento si chiude
-  const arrive = { k: 0 };
+  // arrivo dopo il caricamento: la camera scende a spirale dall'alto mentre i seggiolini si accendono a onda
+  // attorno alla conca e i riflettori lampeggiano. Gli shader sono già compilati: si muovono solo camera e uniform.
+  const arrive = { k: reducedMotion ? 0 : 1 };
+  if (!reducedMotion) seats.reveal.value = 0;
+  startArrival = () => {
+    if (reducedMotion) return;
+    gsap.timeline()
+      .to(arrive, { k: 0, duration: 4.4, ease: 'power3.out' }, 0)
+      .to(seats.reveal, { value: 1, duration: 3.4, ease: 'sine.inOut' }, 0.2)
+      .to(look, { flash: 1, duration: 0.25, ease: 'power2.out', onUpdate: applyLook }, 1.5)
+      .to(look, { flash: 0, duration: 2.6, ease: 'sine.inOut', onUpdate: applyLook }, 1.9);
+  };
+  if (!pre || preState.closing) startArrival(); // il caricamento si è già chiuso (tempo scaduto): parte subito
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
   // 0 → 1: hero aereo · 1959 · 1990 · 2019 · esploratore. Lo stadio resta intero: smontare terzo anello e seggiolini
   // allo scroll dava l'impressione di pezzi che compaiono e spariscono
@@ -422,11 +435,12 @@ function build(roster, cityData) {
     if (selected < 0) selectSeat(seatFromForm());
   }
   function leaveExplorer() {
+    // volo del drone e presentazione bloccano lo scroll: se arriva comunque un'uscita (ricalcolo dei trigger) si ignora
+    if (droneTween || (lineup && lineup.active)) return;
     // tornando su verso l'intro si chiude tutto: rigori, presentazione, volo del drone, voli di camera.
     // Prima la camera restava ferma sul posto mentre la pagina scorreva sotto.
     stopKick(); unfocus();
     if (lineup && lineup.active) lineup.stop();
-    if (droneTween) { droneTween.kill(); droneTween = null; sound.drone(false); press(droneBtn, false); }
     if (flyTw) { flyTw.kill(); flyTw = null; }
     closePops(); closePanel();
     controls.state.enabled = false;
@@ -839,6 +853,7 @@ function build(roster, cityData) {
   function onPenalty(type, d = {}) {
     if (type === 'start') { shoutText('Rigori', 'Napoli contro ospiti · cinque a testa'); sound.roar(0.5, 3); return; }
     if (type === 'kick') { sound.kick(); return; }
+    if (type === 'decisive') { shoutText('Rigore decisivo', d.sudden ? 'A oltranza: chi sbaglia perde' : d.by === 'home' ? 'Segna e il Napoli vince' : 'Para e il Napoli vince'); sound.heart(4); return; }
     if (type === 'post') { sound.post(); shoutText(d.bar ? 'Traversa!' : 'Palo!'); sound.roar(0.6, 2); return; }
     if (type === 'result') {
       const home = d.by === 'home';
@@ -915,8 +930,10 @@ function build(roster, cityData) {
       $('#cine-skip').textContent = 'Salta';
       document.body.classList.add('is-cinema', 'is-seated');
       press(xiBtn, true);
+      lockScroll(true);
     },
     onEnd: (finished) => {
+      lockScroll(false);
       document.body.classList.remove('is-cinema');
       $('#cine-cap').dataset.k = 'Volo'; $('#cine-skip').textContent = 'Salta il volo';
       press(xiBtn, false);
@@ -1025,6 +1042,17 @@ function build(roster, cityData) {
     showInvite(`Ti hanno mandato una formazione: ${MODULI[s.mod].label}. Lo speaker la presenta allo stadio.`, 'Presentala', () => lineup.present());
   }
 
+  // durante volo e presentazione la pagina non scorre: rotella, tocco e tasti di scorrimento non interrompono la sequenza
+  let scrollLocked = false;
+  const blockScroll = (e) => { if (scrollLocked) e.preventDefault(); };
+  const blockKeys = (e) => { if (scrollLocked && [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) && !/input|textarea|select/i.test(e.target.tagName)) e.preventDefault(); };
+  addEventListener('wheel', blockScroll, { passive: false });
+  addEventListener('touchmove', blockScroll, { passive: false });
+  addEventListener('keydown', blockKeys);
+  function lockScroll(on) {
+    scrollLocked = on;
+    if (lenis) { if (on) lenis.stop?.(); else lenis.start?.(); }
+  }
   // volo del drone: da sopra la Mostra d'Oltremare, Piazzale Tecchio, il tetto, giù fino al prato
   const droneBtn = $('#x-drone'), cine = $('#cine');
   const dronePath = new THREE.CatmullRomCurve3([
@@ -1044,6 +1072,7 @@ function build(roster, cityData) {
     const P = new THREE.Vector3(), L = new THREE.Vector3(), A = new THREE.Vector3();
     sound.roar(0.25, 6);
     sound.drone(true);
+    lockScroll(true);
     droneTween = gsap.to(k, {
       t: 1, duration: reducedMotion ? 0.01 : 26, ease: 'sine.inOut',
       onUpdate: () => {
@@ -1062,6 +1091,7 @@ function build(roster, cityData) {
   }
   function endDrone(eye, look) {
     droneTween = null;
+    lockScroll(false);
     sound.drone(false);
     press(droneBtn, false);
     document.body.classList.remove('is-cinema');
@@ -1118,7 +1148,7 @@ function build(roster, cityData) {
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, lineup, stopShow, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
+    flyToSeat: (i) => flyToSeat(i), toOverview, lineup, stopShow, camera, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, get droneT() { return droneTween ? droneTween.progress() : -1; }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -1190,7 +1220,7 @@ function build(roster, cityData) {
     fans.uniforms.uAppear.value = seats.reveal.value;
     fans.update(t, camera, mode === 'seat' && !focused && selected >= 0 && camera.position.y > 3 ? 2.0 : 0); // solo i vicini di posto e la fila davanti: lo stadio resta pieno intorno
     if (mode === 'intro') {
-      const ph = cam.phi - arrive.k * 0.75, th = cam.theta - arrive.k * 1.6, rad = cam.radius + arrive.k * 520;
+      const ph = cam.phi - arrive.k * 0.75, th = cam.theta - arrive.k * 1.6, rad = cam.radius + arrive.k * 460;
       const sp = Math.sin(ph);
       camera.position.set(rad * sp * Math.cos(th), rad * Math.cos(ph) + cam.ty, rad * sp * Math.sin(th));
       camera.lookAt(0, cam.ty, 0);
@@ -1643,15 +1673,24 @@ function sectorLabels(curve, model) {
 // disegna con il progresso; alla fine si allarga e si apre sulla scena mentre la camera arriva dall'alto.
 const pre = document.getElementById('pre');
 const preState = { done: 0, total: 7, shown: 0, t0: performance.now(), closing: false };
+let startArrival = null;
 function preBump() { preState.done = Math.min(preState.total, preState.done + 1); }
 if (pre) {
-  const fill = document.getElementById('pre-fill'), pct = document.getElementById('pre-pct'), name = document.getElementById('pre-name');
-  name.innerHTML = [...name.textContent].map((c) => (c === ' ' ? ' ' : `<span class="ch">${c}</span>`)).join('');
+  const fill = document.getElementById('pre-fill'), pct = document.getElementById('pre-pct'), status = document.getElementById('pre-status');
+  const pyls = [...pre.querySelectorAll('.pre__pyl')];
+  // cosa sta succedendo davvero, in ordine: font, rosa, quartiere, scena, busti, shader
+  const STEPS = ['Accendo i riflettori', 'Chiamo la rosa', 'Disegno Fuorigrotta', 'Monto le tribune', 'Sistemo i seggiolini', 'Scaldo i busti', 'Ultimi ritocchi', 'Si entra'];
+  const SEATS = 54726; // capienza ufficiale [V]
+  let lit = 0;
   const tick = () => {
     const target = preState.done / preState.total * 100;
     preState.shown += (target - preState.shown) * 0.08;
     fill.style.strokeDashoffset = String(100 - preState.shown);
-    pct.textContent = String(Math.round(preState.shown));
+    pct.textContent = Math.round(preState.shown / 100 * SEATS).toLocaleString('it-IT');
+    const n = Math.min(pyls.length, Math.floor(preState.shown / 100 * pyls.length + 0.02));
+    while (lit < n) pyls[lit++].classList.add('is-on');
+    const msg = STEPS[Math.min(STEPS.length - 1, preState.done)];
+    if (status.textContent !== msg) status.textContent = msg;
     const elapsed = performance.now() - preState.t0;
     if (!preState.closing && ((preState.done >= preState.total && preState.shown > 99.2) || elapsed > 20000)) closePre();
   };
@@ -1659,11 +1698,25 @@ if (pre) {
   function closePre() {
     preState.closing = true;
     gsap.ticker.remove(tick);
-    fill.style.strokeDashoffset = '0'; pct.textContent = '100';
-    // uscita semplice: una dissolvenza, senza animazioni di lettere né voli di camera
-    gsap.to(pre, { opacity: 0, duration: reducedMotion ? 0.01 : 0.5, ease: 'power1.out', onComplete: () => pre.remove() });
-    // a preloader che sfuma entra il titolo "Casa Azzurra" e poi il testo di presentazione
-    gsap.delayedCall(0.25, playHero);
+    fill.style.strokeDashoffset = '0'; pct.textContent = '54.726'; status.textContent = 'Si entra';
+    pyls.forEach((p) => p.classList.add('is-on'));
+    if (reducedMotion) {
+      gsap.to(pre, { opacity: 0, duration: 0.01, onComplete: () => pre.remove() });
+      playHero(); return;
+    }
+    // uscita: lampo dei riflettori, l'anello si allarga verso la camera e un'iride si apre al centro sulla scena,
+    // mentre la camera comincia a scendere. Il titolo entra quando la camera sta atterrando.
+    const R = Math.hypot(innerWidth, innerHeight);
+    gsap.timeline({ onComplete: () => pre.remove() })
+      .to('.pre__fill', { stroke: '#ffffff', duration: 0.18, ease: 'power1.out' }, 0)
+      .to('.pre__brand', { yPercent: -40, opacity: 0, duration: 0.5, ease: 'power2.in' }, 0.12)
+      .to('.pre__foot', { opacity: 0, y: 14, duration: 0.4, ease: 'power2.in' }, 0.05)
+      .to('.pre__stage', { scale: 1.06, duration: 0.3, ease: 'power2.out' }, 0)
+      .to('.pre__stage', { scale: 4.2, opacity: 0, duration: 1.05, ease: 'power3.in' }, 0.3)
+      .to('.pre__beam', { opacity: 0, duration: 0.6 }, 0.3)
+      .fromTo(pre, { '--hole': '0px' }, { '--hole': `${R}px`, duration: 1.15, ease: 'power2.in' }, 0.4)
+      .call(() => { if (startArrival) startArrival(); }, null, 0.4)
+      .call(playHero, null, 2.1);
   }
 }
 

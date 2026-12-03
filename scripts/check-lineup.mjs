@@ -49,7 +49,7 @@ const click = (page, sel) => page.evaluate((s) => document.querySelector(s).clic
 
 for (const vp of VPS) {
   const { ctx, page, errors } = await open(vp);
-  await page.click('.nav__cta');
+  await click(page, '.nav__cta');
   await page.waitForTimeout(4000);
   // editor
   await click(page, '#x-xi');
