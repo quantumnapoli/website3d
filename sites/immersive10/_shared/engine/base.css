@@ -52,7 +52,7 @@ main, header, footer { position: relative; z-index: 1; }
 .loader__btn:hover, .loader__btn:focus-visible { transform: translateY(-2px); }
 .loader__btn:focus-visible { outline: 2px solid var(--xp-accent, currentColor); outline-offset: 4px; }
 .loader__btn--silent { background: transparent; color: var(--xp-fg, #fff); border-color: color-mix(in srgb, var(--xp-fg, #fff) 40%, transparent); }
-.loader__hint { margin: 4px 0 0; font: 500 12px/1.4 var(--xp-font, inherit); letter-spacing: .08em; color: color-mix(in srgb, var(--xp-fg, #fff) 70%, transparent); }
+.loader__hint { margin: 4px 0 0; font: 500 12px/1.4 var(--xp-font, inherit); letter-spacing: .02em; color: color-mix(in srgb, var(--xp-fg, #fff) 70%, transparent); }
 .loader__btn-bars, .sound-toggle__bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
 .loader__btn-bars i, .sound-toggle__bars i { display: block; width: 2px; height: 100%; background: currentColor; transform-origin: bottom; animation: xp-eq 1s ease-in-out infinite; }
 .loader__btn-bars i:nth-child(2), .sound-toggle__bars i:nth-child(2) { animation-delay: -.35s; }
