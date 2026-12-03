@@ -7,6 +7,7 @@ import { FLAVOURS } from '@/lib/flavours';
 import { openSheet } from '@/lib/sheet';
 import { cardStack, counters, liveMarquee, refreshOnFonts, seams, steps } from '@/lib/sectionFx';
 import { anchor, goTo, NAV } from './SiteHeader';
+import { Spin } from './Spin';
 
 // Le sezioni del sito del marchio, dopo l'esperienza 3D.
 // Effetti presi dal catalogo docs/gsap e riscritti qui:
@@ -240,7 +241,15 @@ function Range({ shots }: { shots: string[] }) {
   );
 }
 
-export function Sections({ shots }: { shots: string[] }) {
+type Props = {
+  shots: string[];
+  /** stato del palco 3D (per preparare la giostra) e scheda prodotto aperta sopra la pagina */
+  ready: boolean;
+  webgl: boolean;
+  covered: boolean;
+};
+
+export function Sections({ shots, ready, webgl, covered }: Props) {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -407,6 +416,9 @@ export function Sections({ shots }: { shots: string[] }) {
           </div>
         ))}
       </div>
+
+      {/* ---------- giostra: le quattro lattine insieme, da far girare ---------- */}
+      <Spin ready={ready} webgl={webgl} paused={covered} />
 
       {/* ---------- processo ---------- */}
       <section id="process" className="process" aria-labelledby="process-title">

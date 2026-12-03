@@ -25,7 +25,7 @@ export function Site() {
             pils; Dusk, an oatmeal stout. Break the ordinary. Crafted for the bold.
           </h1>
           <ScrollExperience onShots={setShots} onStage={onStage} paused={covered} />
-          <Sections shots={shots} />
+          <Sections shots={shots} ready={stage.ready} webgl={stage.webgl} covered={covered} />
         </main>
       </div>
       <ProductSheet ready={stage.ready} webgl={stage.webgl} onCover={setCovered} />

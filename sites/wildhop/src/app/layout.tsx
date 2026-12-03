@@ -4,6 +4,7 @@ import '@fontsource-variable/archivo/wdth';
 import './globals.css';
 import './site.css';
 import './sheet.css';
+import './spin.css';
 
 export const metadata: Metadata = {
   title: 'WILD HOP — Four beers. No filler.',

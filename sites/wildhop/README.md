@@ -23,6 +23,18 @@ Strumenti di regia (non fanno parte dell'esperienza):
 - `?capture=1` + `window.__wildhop.seek(0..1)`: porta la timeline a un punto esatto (screenshot, render);
 - `window.__wildhopSheet`: `open(i)`, `go(i)`, `close()` e `seek(0..1)`, che ferma il taglio della scheda a un punto esatto.
 
+## Prompt del progetto — sesta richiesta (in vigore)
+
+Ricevuta dopo aver visto gli effetti delle sezioni pubblicati. Riportata testuale:
+
+```text
+aggiungi qualche altra animazione al centro della  landing superfiga con tutte e 4 le lattine, dove puoi anche interagire
+```
+
+Lettura: a metà pagina, dopo la gamma e la fascia, una nuova sezione con le quattro lattine in 3D insieme, che si
+anima con lo scroll e con cui si gioca (mouse e dito). È la "giostra" (`#turntable`, vedi "Concept", "Storyboard"
+e "Architettura"). Tutto il resto delle versioni precedenti resta valido.
+
 ## Prompt del progetto — quinta richiesta (in vigore)
 
 Ricevuta dopo aver visto la scheda prodotto pubblicata. Riportata testuale:
@@ -480,6 +492,30 @@ BREAK THE ORDINARY.
   entrano con il bordo superiore inclinato, che si raddrizza mentre salgono; i quattro numeri della storia contano
   fino al proprio valore; gli orari entrano una riga alla volta.
   Tutto è fatto di sole `transform` e `opacity`, e con `prefers-reduced-motion` non parte nulla.
+- **La giostra (`#turntable`, sesta richiesta)**: a metà pagina le quattro lattine tornano insieme, in 3D, su un
+  piatto che gira. La sezione è alta tre schermi e il palco resta agganciato (`position: sticky`): scorrendo, il
+  piatto finisce il giro su HAZE e poi passa per BLAZE, PINE e DUSK, con una sosta su ognuna. A ogni passaggio la
+  linea di taglio inclinata attraversa lo schermo **a registro con la rotazione**: lo sfondo e il nome gigante della
+  birra che arriva entrano da destra insieme alla sua lattina (stessa linea dell'esperienza e della scheda).
+  Tra una sosta e l'altra le lattine saltano e fanno una piroetta; lanciate forte si piegano verso l'esterno
+  (forza centrifuga) e la cima resta indietro rispetto al moto. Interazione:
+
+  | Gesto | Cosa succede |
+  |---|---|
+  | Trascinare (mouse o dito, in orizzontale) | il piatto gira seguendo il gesto; lasciato, prosegue per inerzia e si ferma con un piccolo rimbalzo sulla lattina più vicina |
+  | Lancio veloce | il piatto fa più lattine in un colpo, lo sfondo le attraversa tutte |
+  | Tocco o clic su una lattina laterale | viene davanti per la via più corta |
+  | Tocco o clic sulla lattina davanti | si apre la sua scheda prodotto, con il taglio |
+  | Frecce ← → (anche da tastiera) e `SPEC SHEET +` | lattina precedente/successiva; scheda della lattina davanti |
+  | Mouse sopra una lattina | si alza e si gira un poco |
+  | Puntatore | la camera si sposta di poco, le riflessioni cambiano |
+
+  In verticale la pagina scorre sempre (`touch-action: pan-y`): il trascinamento orizzontale non blocca lo scroll.
+  Fermandosi a metà di un passaggio il piatto scatta sulla lattina più vicina; riprendendo a scorrere quello scarto
+  sparisce, così ogni punto dello scroll ritrova la sua lattina. Riferimenti dal catalogo `docs/gsap`:
+  016 `circular_carousel_scroll` e 028 `draggable_carousel_rotate`, riscritti in 3D.
+  Senza WebGL restano colori, tagli, nome gigante e comandi; con `prefers-reduced-motion` la sezione è una
+  schermata sola, il piatto non gira con lo scroll e i cambi sono immediati.
 
 ## Video
 
@@ -509,6 +545,7 @@ Poi la pagina scorre normalmente:
 | Storia `#story` | ghiaccio | manifesto, due paragrafi, quattro numeri | bordo inclinato in ingresso, parole che si accendono con lo scroll (006), numeri che contano, filetto che si traccia |
 | Gamma `#range` | quattro colori | desktop: quattro pannelli, quello attivo si apre; mobile: quattro schede | desktop: accordion (035) e nome che cade a lettere (027); mobile: mazzo di schede (018), lattina che entra girando, nome che cade a lettere (027) |
 | Fascia | nero | `BREAK THE ORDINARY · CRAFTED FOR THE BOLD` | due righe sempre in movimento in direzioni opposte, spinte e inclinate dallo scroll (013 + 024) |
+| Giostra `#turntable` | i quattro colori, uno per lattina | le quattro lattine in 3D su un piatto, nome gigante, numero, stile, `SPEC SHEET +`, frecce | agganciata per due schermi: il piatto passa per le quattro lattine con il taglio a registro; trascinamento con inerzia, tocco, frecce (vedi "Concept") |
 | Processo `#process` | ghiaccio, poi i quattro colori | Mash, Boil, Ferment, Can; su desktop il titolo resta agganciato a sinistra | ogni passo si allaga di colore con bordo inclinato, nomi a lettere mescolate (046), filetti |
 | Taproom `#taproom` | giallo | indirizzo, orari, nota per i locali | bordo inclinato in ingresso, titolo a righe, orari una riga alla volta |
 | Footer | nero | chiusura con CTA, colonne, scritta gigante, `concept-note` | bordo inclinato in ingresso, lettere della scritta che salgono |
@@ -546,6 +583,9 @@ src/
                         trascinamento, indirizzo #birra
     ProductViewer       secondo <Canvas> trasparente con la lattina della scheda, piani di taglio e ombra;
                         renderizza solo a scheda aperta
+    Spin                la giostra: sfondi e tagli in CSS, posizione di scroll, trascinamento, frecce, testi
+    SpinCanvas          terzo <Canvas> trasparente con le quattro lattine sul piatto e le loro ombre;
+                        renderizza solo con la sezione in vista e la scheda chiusa
   lib/
     flavours            i dati della collezione e delle schede prodotto
     fx                  stato di regia condiviso (oggetto mutabile: nessun re-render durante lo scroll)
@@ -554,6 +594,7 @@ src/
     camera              keyframe e interpolazione monotona del percorso
     sheet               stato condiviso della scheda (taglio, rotazione) e `openSheet()`, l'unico ingresso
     sectionFx           effetti GSAP delle sezioni: mazzo di schede, fascia, numeri, passi del processo, cuciture
+    spin                stato della giostra: angolo del piatto (scroll + visitatore), inerzia, molla, gesti
     canGeometry         profilo della lattina (solido di rotazione), coperchio e linguetta; una sola copia per pagina
     canMaterials        materiali della lattina, condivisi tra palco e scheda
     label               grafica del packaging su CanvasTexture (colore + finiture); una sola copia per pagina
@@ -624,6 +665,14 @@ confermare al birrificio. Il nuovo sito nasce come `sites/<slug>/` con il suo RE
 
 ## Checklist
 
+Dalla sesta richiesta:
+
+- [x] Nuova sezione a metà pagina con tutte e quattro le lattine in 3D
+- [x] Animata dallo scroll: il piatto passa per le quattro lattine, con il taglio sul colore a registro con la rotazione
+- [x] Interattiva con mouse e dito: trascinamento con inerzia e scatto, tocco per portare avanti una lattina,
+      tocco sulla lattina davanti per aprire la scheda, frecce anche da tastiera
+- [x] Funziona senza WebGL e con movimento ridotto; renderizza solo quando è in vista
+
 Dalla quinta richiesta:
 
 - [x] Effetti GSAP nelle sezioni sotto l'esperienza, scelti dal catalogo `docs/gsap` (013, 018, 024, 027, 046) più
@@ -688,6 +737,10 @@ Dal primo prompt, dove ancora valido:
   (schede più alte dello schermo) e ogni 0,5 a 1440×900, guardati uno per uno; con la tastiera, il fuoco su un
   pulsante di una scheda coperta la riporta in vista e la scheda prodotto si apre e si chiude da lì; con movimento
   ridotto schede non agganciate, nessuna lettera spostata, nessun elemento nascosto.
+  **Giostra**: a 1440×900, 390×844 e 360×640, screenshot guardati a ogni sosta e a metà dei passaggi; trascinamento
+  con il mouse e swipe con eventi touch veri (lento e lanciato), frecce, tocco sulla lattina laterale (viene davanti)
+  e su quella davanti (si apre la scheda, alla chiusura il fuoco torna su `SPEC SHEET +`); senza WebGL e con
+  movimento ridotto, da tastiera, nessun errore in console.
 - **Non verificato**: frame rate su GPU reale e resa su dispositivi fisici. L'ambiente di lavoro ha solo una GPU
   software. La scena è leggera (quattro lattine, un pavimento, nessuna shadow map, nessun post-processing) e il DPR
   è adattivo, ma i 60 FPS restano un obiettivo di progetto, non una misura.
@@ -696,13 +749,16 @@ Dal primo prompt, dove ancora valido:
   Nel mazzo di schede su mobile una scheda coperta non è più raggiungibile col dito finché non si torna indietro
   (con la tastiera il fuoco la riporta in vista). La fascia è l'unico elemento che si muove da solo, e solo
   quando è in vista.
+  La giostra apre un terzo contesto WebGL; renderizza solo con la sezione in vista e la scheda chiusa, e a quel
+  punto il palco in apertura è fermo (fuori schermo). Nella giostra le lattine non si toccano tra loro (nessuna
+  fisica: è una regia, non una simulazione).
   Sull'URL pubblico Netlify inietta in basso a destra il proprio riquadro `Powered by Netlify` (non è nel codice del
   sito): per questo su mobile precedente/successiva non stanno in fondo allo schermo ma nella fascia sotto la lattina.
   Le lattine non si fanno ombra tra loro (ombre analitiche, solo a terra). Il bordo dei piani di
   taglio non ha antialias proprio (a DPR 2 non si nota). Saltando con il menu da un capo all'altro della pagina,
   l'esperienza viene attraversata in un istante: è voluto, il salto è diretto.
 - **Autovalutazione** (1–10): pulizia 9 · leggibilità 9 · impatto visivo 9 · originalità 9 · fedeltà al brief 9 ·
-  lattine 8,5 · regia della camera 8,5 · sezioni del sito 9 · scheda prodotto 9 · mobile 9 ·
+  lattine 8,5 · regia della camera 8,5 · sezioni del sito 9 · scheda prodotto 9 · giostra 9 · mobile 9 ·
   prestazioni n.d. (non misurate) · complessiva 9. Punto più debole: storia e taproom sono ancora solo
   tipografia e colore; su un marchio vero lì andranno fotografie o riprese del birrificio. La fluidità del mazzo
-  di schede e della fascia su un telefono vero va guardata dal vivo.
+  di schede, della fascia e della giostra (quattro lattine 3D) su un telefono vero va guardata dal vivo.
