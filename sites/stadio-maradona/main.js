@@ -280,7 +280,7 @@ function build(roster, cityData) {
   const heroes = createHeroes([
     { src: 'media/3d/kevin-de-bruyne.glb', voice: 'media/audio/speaker-de-bruyne.mp3', player: byslug['kevin-de-bruyne'], x: -2.9, z: 6 },
     { src: 'media/3d/scott-francis-mctominay.glb', voice: 'media/audio/speaker-mctominay.mp3', player: byslug['scott-francis-mctominay'], x: 2.9, z: 6, bubble: true },
-  ].filter((e) => e.player), { renderer, lights: hiQ, onReady: () => preBump() });
+  ].filter((e) => e.player), { renderer, lights: hiQ, lazy: true }); // 8 MB di GLB: si scaricano dopo l'apertura, non bloccano il caricamento
   squad.group.add(heroes.group);
   const bubble = document.querySelector('#bubble');
   const bubbleHero = heroes.items.find((it) => it.bubble);
@@ -420,6 +420,7 @@ function build(roster, cityData) {
   let moving = false, drag = null; // modalità Sposta (più sotto)
   let plTarget = null, plTimer = 0; // etichetta del giocatore (più sotto)
   let sheetPl = null; // giocatore della scheda aperta (più sotto)
+  let coachHook = null; // guida al primo accesso (più sotto)
 
   const exST = ScrollTrigger.create({
     trigger: '.explorer', start: 'top 55%', end: 'bottom top',
@@ -439,6 +440,8 @@ function build(roster, cityData) {
     controls.state.enabled = true;
     mode = 'orbit';
     document.body.classList.add('is-exploring');
+    heroes.load();
+    if (coachHook) coachHook('rosa');
     if (selected < 0) selectSeat(seatFromForm());
   }
   function leaveExplorer() {
@@ -856,9 +859,10 @@ function build(roster, cityData) {
     if (type === 'start') { shoutText('Rigori', 'Napoli contro ospiti · cinque a testa'); sound.roar(0.5, 3); return; }
     if (type === 'kick') { sound.kick(); return; }
     if (type === 'decisive') { shoutText('Rigore decisivo', d.sudden ? 'A oltranza: chi sbaglia perde' : d.by === 'home' ? 'Segna e il Napoli vince' : 'Para e il Napoli vince'); sound.heart(4); return; }
-    if (type === 'post') { sound.post(); shoutText(d.bar ? 'Traversa!' : 'Palo!'); sound.roar(0.6, 2); return; }
+    if (type === 'post') { buzz(25); sound.post(); shoutText(d.bar ? 'Traversa!' : 'Palo!'); sound.roar(0.6, 2); return; }
     if (type === 'result') {
       const home = d.by === 'home';
+      buzz(d.res === 'gol' ? [30, 50, 80] : 45);
       if (d.res === 'gol') {
         sound.net();
         if (home) { shoutText('Gol!', 'Il Maradona esplode'); screens.userData.paint('Gol!', 'Casa Azzurra'); hype = 1; sound.roar(1, 6); sound.announce('media/audio/speaker-gol.mp3', 0.1); }
@@ -921,7 +925,7 @@ function build(roster, cityData) {
     roster: roster ? roster.giocatori : [], squad, sound, camera,
     paint: (a, b) => screens.userData.paint(a, b),
     onStart: () => {
-      closeSheet(); stopKick(); unfocus(); closePanel(); closePops();
+      closeSheet(); setDep(''); stopKick(); unfocus(); closePanel(); closePops();
       if (flyTw) { flyTw.kill(); flyTw = null; }
       tip.classList.remove('is-on');
       mode = 'show'; controls.state.enabled = false;
@@ -1140,6 +1144,7 @@ function build(roster, cityData) {
 
   function closePops() {
     timePop.hidden = true; choreoPop.hidden = true; xiPop.hidden = true; passPop.hidden = true;
+    $('#findpop').hidden = true; $('#b-find').setAttribute('aria-expanded', 'false');
     timeBtn.setAttribute('aria-expanded', 'false'); choreoBtn.setAttribute('aria-expanded', 'false');
     xiBtn.setAttribute('aria-expanded', 'false'); passBtn.setAttribute('aria-expanded', 'false');
   }
@@ -1150,7 +1155,7 @@ function build(roster, cityData) {
   // API per i test automatici
   window.__exp = {
     selectSeat: (sector, tier, row, seat) => { const b = blocksBy[sector][tier]; const i = b.rows[row - 1].first + seat - 1; selectSeat(i, { syncForm: true }); return i; },
-    flyToSeat: (i) => flyToSeat(i), toOverview, lineup, stopShow, camera, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, get droneT() { return droneTween ? droneTween.progress() : -1; }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, get moving() { return moving; }, cardXY: (n, h = 0.5) => { const c = squad.cardOf(n); const v = c.localToWorld(new THREE.Vector3(0, 1.97 * h, 0)).project(camera); return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, wx: c.position.x, wz: c.position.z }; }, model, squad: squad.list,
+    flyToSeat: (i) => flyToSeat(i), toOverview, lineup, stopShow, camera, toField, setHour: (h) => setHour(h, false), startKick, shootAt, kick, sound, startDrone, droneTo: (t) => { if (droneTween) droneTween.progress(t); }, get droneT() { return droneTween ? droneTween.progress() : -1; }, choreo: (txt) => { choreoText.value = txt; $('#choreopop').requestSubmit(); }, torches: () => torchBtn.click(), focusHero: (n) => focusHero(heroes.items[n]), get heroesReady() { return heroes.items.every((h) => h.loaded); }, get mode() { return mode; }, get moving() { return moving; }, cardU: (n) => { const u = squad.cardOf(n).userData; return { f: u.f, spin: u.spin, h: u.h }; }, get kickState() { return kick.state; }, cardXY: (n, h = 0.5) => { const c = squad.cardOf(n); const v = c.localToWorld(new THREE.Vector3(0, 1.97 * h, 0)).project(camera); return { x: (v.x * 0.5 + 0.5) * window.innerWidth, y: (-v.y * 0.5 + 0.5) * window.innerHeight, wx: c.position.x, wz: c.position.z }; }, model, squad: squad.list,
   };
 
   // decentramento ottico: sposta lo stadio di lato senza ruotare la camera (lascia spazio ai testi)
@@ -1252,6 +1257,33 @@ function build(roster, cityData) {
   /* ---------- modalità Sposta: figurine e busti si trascinano sul prato (mouse e dito) ---------- */
   const moveBtn = $('#b-move'), lineBtn = $('#b-line');
   const gestureEl = $('#gesture'), gestureTxt = gestureEl.textContent;
+  let movedOnce = false;
+  /** le figurine non si compenetrano: chi viene urtato scivola via; contro un busto è la carta a fermarsi */
+  const CARD_R = 0.95, HERO_R = 1.55;
+  function pushApart(obj, isHero) {
+    const r = isHero ? HERO_R : CARD_R;
+    for (const c of squad.cards) {
+      if (c === obj) continue;
+      let dx = c.position.x - obj.position.x, dz = c.position.z - obj.position.z;
+      let d = Math.hypot(dx, dz);
+      if (d >= r) continue;
+      if (d < 1e-4) { dx = 1; dz = 0; d = 1; }
+      gsap.killTweensOf(c.position);
+      c.position.x = THREE.MathUtils.clamp(c.position.x + (dx / d) * (r - d), -LIM_X, LIM_X);
+      c.position.z = THREE.MathUtils.clamp(c.position.z + (dz / d) * (r - d), -LIM_Z, LIM_Z);
+    }
+    for (const it of heroes.items) {
+      const h = it.holder;
+      if (h === obj) continue;
+      let dx = obj.position.x - h.position.x, dz = obj.position.z - h.position.z;
+      let d = Math.hypot(dx, dz);
+      const rr = isHero ? HERO_R * 1.6 : HERO_R;
+      if (d >= rr) continue;
+      if (d < 1e-4) { dx = 0; dz = 1; d = 1; }
+      obj.position.x = THREE.MathUtils.clamp(h.position.x + (dx / d) * rr, -LIM_X, LIM_X);
+      obj.position.z = THREE.MathUtils.clamp(h.position.z + (dz / d) * rr, -LIM_Z, LIM_Z);
+    }
+  }
   const fp = new THREE.Vector3(), mvFwd = new THREE.Vector3(), mvSide = new THREE.Vector3();
   const LIM_X = S.pitch.length / 2 - 1.5, LIM_Z = S.pitch.width / 2 - 1.5;
   function setMoving(on) {
@@ -1261,7 +1293,7 @@ function build(roster, cityData) {
     lineBtn.hidden = !on;
     document.body.classList.toggle('is-moving', on);
     gestureEl.textContent = on ? 'Trascina una figurina o un busto sul prato · "Sposta" per finire' : gestureTxt;
-    if (!on) { endDrag(); return; }
+    if (!on) { endDrag(); if (coachHook && movedOnce) coachHook('rigori'); return; }
     unfocus();
     squad.group.visible = true; press(squadBtn, true);
     if (mode === 'orbit') toField();
@@ -1272,6 +1304,7 @@ function build(roster, cityData) {
   lineBtn.addEventListener('click', () => {
     if (lineup.arranged) lineup.deploy(1.2); else squad.arrange(null, 1.2);
     for (const it of heroes.items) gsap.to(it.holder.position, { x: it.x, z: it.z, duration: 1.2, ease: 'power2.inOut' });
+    hashSet('pos', '');
   });
   // in cattura: se il dito parte da un giocatore la camera non si muove, si sposta il giocatore
   hit.addEventListener('pointerdown', (e) => {
@@ -1285,8 +1318,10 @@ function build(roster, cityData) {
     try { hit.setPointerCapture(e.pointerId); } catch { /* puntatore già rilasciato */ }
     gsap.killTweensOf(obj.position);
     drag = { id: e.pointerId, obj, pl, hero, x: e.clientX, y: e.clientY };
+    movedOnce = true;
     if (!hero) gsap.to(obj.userData, { h: 0.55, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
     setPlabel(pl, hero);
+    buzz(12);
     plabel.classList.add('is-drag');
     hit.style.cursor = 'grabbing';
   }, { capture: true });
@@ -1309,6 +1344,7 @@ function build(roster, cityData) {
     const p = drag.obj.parent.worldToLocal(fp);
     drag.obj.position.x = THREE.MathUtils.clamp(p.x, -LIM_X, LIM_X);
     drag.obj.position.z = THREE.MathUtils.clamp(p.z, -LIM_Z, LIM_Z);
+    pushApart(drag.obj, !!drag.hero);
   }, { capture: true });
   function endDrag(e) {
     if (!drag || (e && e.pointerId !== drag.id)) return;
@@ -1319,13 +1355,15 @@ function build(roster, cityData) {
     plabel.classList.remove('is-drag');
     hit.style.cursor = moving ? 'grab' : '';
     setPlabel(pl, hero, moving ? 4000 : 1800);
+    savePositions();
   }
   hit.addEventListener('pointerup', endDrag, { capture: true });
   hit.addEventListener('pointercancel', endDrag, { capture: true });
 
   /* ---------- scheda del giocatore: dati ufficiali (rosa.json), la camera vola davanti alla figurina ---------- */
   const sheet = $('#sheet');
-  const sh = Object.fromEntries(['big', 'photo', 'k', 'first', 'last', 'num', 'role', 'born', 'naz', 'season', 'kpi', 'more', 'voice', 'chant', 'prev', 'next', 'prev-t', 'next-t', 'src', 'close'].map((k) => [k, $('#sh-' + k)]));
+  const sh = Object.fromEntries(['big', 'photo', 'k', 'first', 'last', 'num', 'role', 'born', 'naz', 'season', 'kpi', 'more', 'voice', 'chant', 'prev', 'next', 'prev-t', 'next-t', 'src', 'close', 'cmp', 'vs', 'kick', 'card', 'link', 'live'].map((k) => [k, $('#sh-' + k)]));
+  let shReturn = null;
   const shImg = new Image(); shImg.alt = ''; shImg.decoding = 'async'; shImg.width = 512; shImg.height = 720;
   sh.photo.append(shImg);
   const fmtN = (v) => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n.toLocaleString('it-IT') : v; };
@@ -1389,9 +1427,9 @@ function build(roster, cityData) {
     sh.naz.textContent = pl.nazionalita || '—';
     sh.season.textContent = (roster && roster.stagione) || '';
     const st = pl.stats || [];
-    sh.kpi.innerHTML = st.slice(0, 4).map(([k, v]) => `<div><b data-v="${String(v).replace(/[^\d.]/g, '')}">${fmtN(v)}</b><span>${k}</span></div>`).join('');
+    sh.kpi.innerHTML = st.slice(0, 4).map(([k, v]) => { const r = rankOf(k, v); return `<div><b data-v="${String(v).replace(/[^\d.]/g, '')}">${fmtN(v)}</b><span>${k}</span>${r.txt ? `<i>${r.txt}</i>` : ''}</div>`; }).join('');
     sh.more.innerHTML = st.length
-      ? st.slice(4).map(([k, v]) => `<dt>${k}</dt><dd>${fmtN(v)}</dd>`).join('')
+      ? st.slice(4).map(([k, v]) => { const r = rankOf(k, v); return `<div style="--w:${r.pct}%"><dt>${k}${r.txt ? `<em>${r.txt}</em>` : ''}</dt><dd>${fmtN(v)}</dd></div>`; }).join('')
       : `<p class="sheet__none">Nessuna statistica di questa stagione sulla pagina ufficiale${meta ? ` al ${meta.rilevato.split('-').reverse().join('/')}` : ''}.</p>`;
     sh.kpi.hidden = !st.length;
     const url = `https://sscnapoli.it/stagione/rosa/${pl.slug}`;
@@ -1401,8 +1439,19 @@ function build(roster, cityData) {
     sh['prev-t'].textContent = `${prev.numero} ${prev.cognome}`;
     sh['next-t'].textContent = `${next.numero} ${next.cognome}`;
     sh.prev.dataset.n = prev.numero; sh.next.dataset.n = next.numero;
+    // confronto: solo con lo stesso reparto, così le voci statistiche coincidono
+    sh.cmp.innerHTML = '<option value="">con…</option>' + squad.list.filter((q) => q !== pl && q.ruolo === pl.ruolo && (q.stats || []).length)
+      .map((q) => `<option value="${q.numero}">${q.numero} ${q.cognome}</option>`).join('');
+    sh.cmp.disabled = !st.length || sh.cmp.options.length < 2;
+    showCompare(null);
+    hashSet('g', String(pl.numero));
+    sh.live.textContent = `Scheda di ${[pl.nome, pl.cognome].filter(Boolean).join(' ')}, ${ROLE[pl.ruolo]}`;
+    if (sheet.hidden) shReturn = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     if (changed || sheet.hidden) {
+      buzz(8);
+      if (doFly && !reducedMotion) setTimeout(() => { if (sheetPl === pl) squad.flip(pl.numero); }, 650);
       sheet.hidden = false;
+      try { sh.close.focus({ preventScroll: true }); } catch { /* vecchi browser */ }
       sheet.classList.remove('is-in'); void sheet.offsetWidth; sheet.classList.add('is-in');
       sheet.querySelector('.sheet__body').scrollTop = 0;
       // i numeri salgono da zero
@@ -1430,6 +1479,10 @@ function build(roster, cityData) {
     sheet.hidden = true;
     document.body.classList.remove('has-sheet');
     if (!(lineup && lineup.active)) squad.highlight(null);
+    hashSet('g', '');
+    if (shReturn && document.contains(shReturn)) { try { shReturn.focus({ preventScroll: true }); } catch { /* niente */ } }
+    shReturn = null;
+    if (coachHook) coachHook('sposta');
   }
   sh.close.addEventListener('click', closeSheet);
   sh.voice.addEventListener('click', () => sheetPl && shSay('a' + sheetPl.numero));
@@ -1443,6 +1496,204 @@ function build(roster, cityData) {
     if (e.key === 'Escape') { e.stopImmediatePropagation(); closeSheet(); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.stopImmediatePropagation(); e.preventDefault(); shGo((e.key === 'ArrowRight' ? sh.next : sh.prev).dataset.n); }
   }, true);
+
+  /* ---------- posizione in rosa per ogni statistica (calcolata sui dati ufficiali di rosa.json) ---------- */
+  const NEG = new Set(['Gol subiti', 'Palle perse', 'Falli commessi', 'Cartellini gialli', 'Cartellini rossi']);
+  const num = (v) => Number(String(v).replace(',', '.'));
+  const statCols = {};
+  for (const p of squad.list) for (const [k, v] of p.stats || []) (statCols[k] ||= []).push(num(v));
+  function rankOf(k, v) {
+    const col = statCols[k] || [], x = num(v);
+    const max = Math.max(...col, 0);
+    const pct = max > 0 ? Math.round((x / max) * 100) : 0;
+    if (NEG.has(k) || !(x > 0) || col.length < 3) return { pct, txt: '' };
+    const r = 1 + col.filter((y) => y > x).length;
+    return { pct, txt: r === 1 ? '1° in rosa' : `${r}° su ${col.length}` };
+  }
+  /* ---------- confronto con un compagno di reparto ---------- */
+  function showCompare(other) {
+    const pl = sheetPl;
+    sh.vs.hidden = !other; sh.kpi.hidden = !!other || !(pl && (pl.stats || []).length); sh.more.hidden = !!other;
+    if (!other) { sh.cmp.value = ''; return; }
+    const B = Object.fromEntries(other.stats || []);
+    const rows = (pl.stats || []).filter(([k]) => k in B).map(([k, v]) => {
+      const a = num(v), b = num(B[k]);
+      const aTop = NEG.has(k) ? a < b : a > b, bTop = NEG.has(k) ? b < a : b > a;
+      return `<tr><td>${k}</td><td class="${aTop ? 'is-top' : ''}">${fmtN(v)}</td><td class="${bTop ? 'is-top' : ''}">${fmtN(B[k])}</td></tr>`;
+    }).join('');
+    sh.vs.innerHTML = `<table><thead><tr><th scope="col">Voce</th><th scope="col">${pl.cognome}</th><th scope="col">${other.cognome}</th></tr></thead><tbody>${rows}</tbody><caption>Il punto azzurro segna il dato migliore (per palle perse, falli e gol subiti vale il più basso).</caption></table>`;
+  }
+  sh.cmp.addEventListener('change', () => {
+    const o = squad.list.find((q) => q.numero === Number(sh.cmp.value));
+    showCompare(o || null);
+    if (o) sh.live.textContent = `Confronto tra ${sheetPl.cognome} e ${o.cognome}`;
+  });
+  /* ---------- link alla scheda e allo schieramento (hash) ---------- */
+  function hashGet(k) { const m = new RegExp(`(?:^|[#&])${k}=([^&]*)`).exec(location.hash); return m ? decodeURIComponent(m[1]) : null; }
+  function hashSet(k, v) {
+    const parts = location.hash.replace(/^#/, '').split('&').filter((x) => x && !x.startsWith(k + '='));
+    if (v) parts.push(`${k}=${v}`);
+    const h = parts.join('&');
+    try { history.replaceState(history.state, '', h ? `#${h}` : location.pathname + location.search); } catch { /* file:// */ }
+  }
+  async function copyBtn(btn, url, text) {
+    const html = btn.innerHTML;
+    const done = (msg) => { btn.lastChild.textContent = msg; setTimeout(() => { btn.innerHTML = html; }, 2200); };
+    if (navigator.share && isMobile) { try { await navigator.share({ title: 'Casa Azzurra', text, url }); return; } catch { /* annullato */ } }
+    try { await navigator.clipboard.writeText(url); done('Link copiato'); } catch { window.prompt('Copia il link', url); }
+  }
+  sh.link.addEventListener('click', () => sheetPl && copyBtn(sh.link, `${location.origin}${location.pathname}#g=${sheetPl.numero}`, `${sheetPl.numero} ${sheetPl.cognome} nel Maradona in 3D`));
+  // posizioni di "Sposta": solo le figurine spostate rispetto alla fila, in decimetri
+  const homePos = new Map(squad.cards.map((c) => [c, { x: c.position.x, z: c.position.z }]));
+  function savePositions() {
+    if (lineup.arranged) return;
+    const parts = [];
+    for (const c of squad.cards) { const h = homePos.get(c); if (Math.hypot(c.position.x - h.x, c.position.z - h.z) > 0.05) parts.push(`${c.userData.player.numero}:${c.position.x.toFixed(1)}:${c.position.z.toFixed(1)}`); }
+    heroes.items.forEach((it, i) => { const h = it.holder.position; if (Math.hypot(h.x - it.x, h.z - it.z) > 0.05) parts.push(`h${i}:${h.x.toFixed(1)}:${h.z.toFixed(1)}`); });
+    hashSet('pos', parts.join(','));
+  }
+  (function restorePositions() {
+    const v = hashGet('pos');
+    if (!v) return;
+    for (const t of v.split(',')) {
+      const [id, xs, zs] = t.split(':');
+      const x = THREE.MathUtils.clamp(Number(xs), -LIM_X, LIM_X), z = THREE.MathUtils.clamp(Number(zs), -LIM_Z, LIM_Z);
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      if (id[0] === 'h') { const it = heroes.items[Number(id.slice(1))]; if (it) it.holder.position.set(x, 0, z); }
+      else { const c = squad.cardOf(Number(id)); if (c) { c.position.x = x; c.position.z = z; } }
+    }
+  })();
+  // #g=22: si arriva direttamente alla scheda (dopo il caricamento si scende allo stadio)
+  (function openFromLink() {
+    const n = Number(hashGet('g'));
+    const pl = n && squad.list.find((p) => p.numero === n);
+    if (!pl) return;
+    let tries = 0, scrolled = false;
+    const go = () => {
+      if (++tries > 200) return;
+      if (document.getElementById('pre')) { setTimeout(go, 300); return; }
+      if (!scrolled) { scrolled = true; $('.nav__cta')?.click(); }
+      if (mode === 'orbit' || mode === 'seat') { squad.group.visible = true; press(squadBtn, true); openSheet(pl); return; }
+      setTimeout(go, 300);
+    };
+    setTimeout(go, 300);
+  })();
+  /* ---------- cerca giocatore e filtro per reparto ---------- */
+  const findBtn = $('#b-find'), findPop = $('#findpop'), fQ = $('#f-q'), fList = $('#f-list');
+  const depBtns = [...document.querySelectorAll('#f-dep [data-dep]')];
+  let dep = '';
+  const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function renderFind() {
+    const q = norm(fQ.value.trim());
+    const list = squad.list.filter((p) => (!dep || p.ruolo === dep) && (!q || String(p.numero) === q || norm(`${p.nome || ''} ${p.cognome}`).includes(q)));
+    fList.innerHTML = list.length
+      ? list.map((p) => `<li><button type="button" data-n="${p.numero}"><b>${p.numero}</b><span>${[p.nome, p.cognome].filter(Boolean).join(' ')}</span><small>${ROLE[p.ruolo]}</small></button></li>`).join('')
+      : '<li class="find__none">Nessun giocatore con questo nome o numero.</li>';
+  }
+  function setDep(d) {
+    dep = d;
+    depBtns.forEach((b) => { const on = b.dataset.dep === d; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('mini--on', on); });
+    squad.filter(d ? (p) => p.ruolo === d : null);
+    renderFind();
+  }
+  depBtns.forEach((b) => b.addEventListener('click', () => setDep(b.dataset.dep)));
+  function openFind() {
+    if (kickMode || mode === 'show') return;
+    closePops();
+    findPop.hidden = false; findBtn.setAttribute('aria-expanded', 'true');
+    renderFind();
+    try { fQ.focus({ preventScroll: true }); } catch { /* niente */ }
+  }
+  findBtn.addEventListener('click', () => { if (findPop.hidden) openFind(); else closePops(); });
+  fQ.addEventListener('input', renderFind);
+  fQ.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); fList.querySelector('button')?.focus(); }
+    if (e.key === 'Enter') { e.preventDefault(); fList.querySelector('button')?.click(); }
+  });
+  fList.addEventListener('keydown', (e) => {
+    const bs = [...fList.querySelectorAll('button')], i = bs.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' && i >= 0) { e.preventDefault(); bs[Math.min(i + 1, bs.length - 1)].focus(); }
+    if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); (i === 0 ? fQ : bs[i - 1]).focus(); }
+  });
+  fList.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-n]');
+    const pl = b && squad.list.find((p) => p.numero === Number(b.dataset.n));
+    if (!pl) return;
+    closePops();
+    squad.group.visible = true; press(squadBtn, true);
+    openSheet(pl);
+  });
+  // "/" apre la ricerca; Esc la chiude
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !findPop.hidden) { e.stopImmediatePropagation(); closePops(); findBtn.focus(); return; }
+    if (e.key !== '/' || e.target.closest?.('input, select, textarea') || !document.body.classList.contains('is-exploring')) return;
+    e.preventDefault(); openFind();
+  }, true);
+  /* ---------- dalla scheda ai rigori: il giocatore scelto calcia per primo ---------- */
+  sh.kick.addEventListener('click', () => {
+    const pl = sheetPl;
+    if (!pl) return;
+    closeSheet();
+    if (flyTw) { flyTw.kill(); flyTw = null; mode = 'seat'; }
+    kick.setFirst(pl.numero);
+    startKick();
+  });
+  /* ---------- figurina da condividere (1080×1350) ---------- */
+  sh.card.addEventListener('click', async () => {
+    const pl = sheetPl;
+    if (!pl) return;
+    if (!shImg.complete) await new Promise((r) => { shImg.onload = r; shImg.onerror = r; });
+    const c = drawPlayerCard(pl, shImg.naturalWidth ? shImg : null, roster && roster.stagione, roster && roster.schede, rankOf);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    if (!blob) return;
+    sound.shutter();
+    const name = `figurina-${pl.slug}.png`;
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: `${pl.numero} ${pl.cognome}` }); return; } catch { /* annullato: si scarica */ }
+    }
+    const a = document.createElement('a'); a.download = name; a.href = URL.createObjectURL(blob); a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  });
+  /* ---------- scheda su mobile: swipe orizzontale = altro giocatore, giù sulla foto = chiudi ---------- */
+  let swipe = null;
+  sheet.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !e.target.closest('button, select, a')) swipe = { x: e.clientX, y: e.clientY, t: performance.now(), art: !!e.target.closest('.sheet__art') }; });
+  sheet.addEventListener('pointercancel', () => { swipe = null; });
+  sheet.addEventListener('pointerup', (e) => {
+    if (!swipe || !sheetPl) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y, quick = performance.now() - swipe.t < 700;
+    const art = swipe.art; swipe = null;
+    if (!quick) return;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) shGo((dx < 0 ? sh.next : sh.prev).dataset.n);
+    else if (art && dy > 70 && dy > Math.abs(dx) * 1.5) closeSheet();
+  });
+  /* ---------- vibrazione leggera su mobile (gol, parata, presa della figurina) ---------- */
+  const coarse = matchMedia('(pointer: coarse)');
+  function buzz(p) { if (reducedMotion || !coarse.matches || !navigator.vibrate) return; try { navigator.vibrate(p); } catch { /* non supportato */ } }
+  /* ---------- guida al primo accesso: tre suggerimenti, una volta sola ---------- */
+  const coach = $('#coach'), coachT = $('#coach-t');
+  const COACH = {
+    rosa: `Tocca una <b>figurina</b> per aprire la scheda del giocatore. Con <b>Cerca</b>${coarse.matches ? '' : ' (o il tasto /)'} lo trovi subito.`,
+    sposta: 'Con <b>Sposta</b> trascini figurine e busti sul prato: lo schieramento resta nel link da condividere.',
+    rigori: 'Sfida il portiere con <b>Rigori</b>. Dalla scheda di un giocatore scegli chi calcia per primo.',
+  };
+  let coachSeen = [];
+  try { coachSeen = JSON.parse(localStorage.getItem('ca-coach') || '[]'); } catch { coachSeen = []; }
+  let coachTimer = 0, coachOn = false;
+  function hideCoach() { coach.hidden = true; coachOn = false; clearTimeout(coachTimer); }
+  coachHook = (id) => {
+    if (coachSeen.includes(id) || coachOn || /[?&]nocoach/.test(location.search)) return;
+    setTimeout(() => {
+      if (coachSeen.includes(id) || coachOn || (mode !== 'orbit' && mode !== 'seat')) return;
+      coachSeen.push(id);
+      try { localStorage.setItem('ca-coach', JSON.stringify(coachSeen)); } catch { /* storage bloccato */ }
+      coachT.innerHTML = COACH[id];
+      coach.hidden = false; coachOn = true;
+      coach.classList.remove('is-in'); void coach.offsetWidth; coach.classList.add('is-in');
+      clearTimeout(coachTimer); coachTimer = setTimeout(hideCoach, 9000);
+    }, id === 'rosa' ? 2600 : 700);
+  };
+  $('#coach-ok').addEventListener('click', hideCoach);
 
   stage.onFrame((t, dt) => {
     if (sheetPl && (!squad.group.visible || (mode !== 'orbit' && mode !== 'seat' && mode !== 'flying'))) closeSheet();
@@ -1907,7 +2158,7 @@ function sectorLabels(curve, model) {
 // loading "Casa Azzurra": font, rosa, costruzione della scena e i due busti 3D. L'anello dello stadio si
 // disegna con il progresso; alla fine si allarga e si apre sulla scena mentre la camera arriva dall'alto.
 const pre = document.getElementById('pre');
-const preState = { done: 0, total: 7, shown: 0, t0: performance.now(), closing: false };
+const preState = { done: 0, total: 5, shown: 0, t0: performance.now(), closing: false };
 let startArrival = null;
 function preBump() { preState.done = Math.min(preState.total, preState.done + 1); }
 if (pre) {
@@ -1983,6 +2234,71 @@ if (lenis && lenis.stop) { /* Lenis resta attivo sul resto della pagina */ }
 
 /* =========================================================== pass del tifoso */
 /** Immagine 1080×1350 (formato dei social): nome, posto scelto, formazione del giorno, record ai rigori. */
+/** Figurina da condividere 1080×1350: foto ufficiale, numero, dati anagrafici e quattro statistiche con la fonte. */
+function drawPlayerCard(p, img, stagione, meta, rankOf) {
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, W * 0.4, H);
+  bg.addColorStop(0, '#1d78b8'); bg.addColorStop(0.5, '#0d3e6e'); bg.addColorStop(1, '#05090f');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = 30;
+  for (let i = -H; i < W; i += 90) { g.beginPath(); g.moveTo(i, H); g.lineTo(i + H, 0); g.stroke(); }
+  g.restore();
+  const PAD = 72;
+  // numero gigante in contorno
+  g.save(); g.font = '400 720px beNapoli, sans-serif'; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+  g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.3)'; g.strokeText(String(p.numero), W + 30, 640); g.restore();
+  // foto scontornata
+  if (img) {
+    const ih = 820, iw = ih * (img.naturalWidth / img.naturalHeight);
+    g.drawImage(img, (W - iw) / 2 - 90, 150, iw, ih);
+  }
+  // testata
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.font = '400 54px beNapoli, sans-serif'; g.fillStyle = '#ffffff'; g.fillText('CASA', PAD, 112);
+  const wC = g.measureText('CASA ').width; g.fillStyle = '#37b6ea'; g.fillText('AZZURRA', PAD + wC, 112);
+  g.font = '500 24px "JetBrains Mono", monospace'; g.fillStyle = 'rgba(238,243,248,.75)';
+  g.fillText(`STAGIONE ${stagione || ''}`.toUpperCase(), PAD, 152);
+  // pannello inferiore
+  const y0 = 860;
+  const pg = g.createLinearGradient(0, y0 - 120, 0, y0 + 40);
+  pg.addColorStop(0, 'rgba(6,11,22,0)'); pg.addColorStop(1, 'rgba(6,11,22,.96)');
+  g.fillStyle = pg; g.fillRect(0, y0 - 120, W, 160);
+  g.fillStyle = 'rgba(6,11,22,.96)'; g.fillRect(0, y0 + 40, W, H - y0 - 40);
+  g.font = '500 28px "JetBrains Mono", monospace'; g.fillStyle = '#b3c0cf';
+  g.fillText(`${(p.nome || '').toUpperCase()}`, PAD, y0 - 30);
+  g.font = '400 132px beNapoli, sans-serif'; g.fillStyle = '#ffffff';
+  let size = 132; while (g.measureText(p.cognome.toUpperCase()).width > W - PAD * 2 - 170 && size > 70) { size -= 6; g.font = `400 ${size}px beNapoli, sans-serif`; }
+  g.fillText(p.cognome.toUpperCase(), PAD, y0 + 90);
+  // numero pieno
+  g.fillStyle = '#37b6ea'; g.fillRect(W - PAD - 150, y0 - 20, 150, 120);
+  g.font = '400 100px beNapoli, sans-serif'; g.fillStyle = '#06121f'; g.textAlign = 'center'; g.fillText(String(p.numero), W - PAD - 75, y0 + 82);
+  g.textAlign = 'left';
+  const ROLES = { POR: 'Portiere', DIF: 'Difensore', CEN: 'Centrocampista', ATT: 'Attaccante' };
+  g.font = '600 30px "Work Sans", sans-serif'; g.fillStyle = '#ffd23f';
+  g.fillText([ROLES[p.ruolo], p.nazionalita, p.nascita ? `nato il ${p.nascita}` : ''].filter(Boolean).join(' · '), PAD, y0 + 148);
+  // statistiche
+  const st = (p.stats || []).slice(0, 4);
+  const bw = (W - PAD * 2 - 3 * 18) / 4, by = y0 + 190;
+  st.forEach(([k, v], i) => {
+    const x = PAD + i * (bw + 18);
+    g.fillStyle = 'rgba(55,182,234,.14)'; g.strokeStyle = 'rgba(55,182,234,.4)'; g.lineWidth = 2;
+    g.beginPath(); g.roundRect(x, by, bw, 150, 18); g.fill(); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#ffffff'; g.font = '400 70px beNapoli, sans-serif';
+    g.fillText(Number(v).toLocaleString('it-IT'), x + bw / 2, by + 78);
+    g.font = '500 19px "JetBrains Mono", monospace'; g.fillStyle = '#b3c0cf';
+    g.fillText(k.toUpperCase(), x + bw / 2, by + 112);
+    const r = rankOf(k, v);
+    if (r.txt) { g.font = '600 20px "Work Sans", sans-serif'; g.fillStyle = '#ffd23f'; g.fillText(r.txt, x + bw / 2, by + 138); }
+  });
+  if (!st.length) { g.font = '500 26px "Work Sans", sans-serif'; g.fillStyle = '#b3c0cf'; g.fillText('Nessuna statistica stagionale sulla pagina ufficiale.', PAD, by + 60); }
+  g.textAlign = 'left'; g.font = '500 20px "Work Sans", sans-serif'; g.fillStyle = 'rgba(179,192,207,.85)';
+  const when = meta && meta.rilevato ? ` al ${meta.rilevato.split('-').reverse().join('/')}` : '';
+  g.fillText(`Dati ufficiali sscnapoli.it${when} · foto © SSC Napoli · concept non ufficiale`, PAD, H - 48);
+  return c;
+}
+
 function drawPass({ nome, posto, mod, custom, xi, slots, rigori }) {
   const W = 1080, H = 1350;
   const c = document.createElement('canvas'); c.width = W; c.height = H;

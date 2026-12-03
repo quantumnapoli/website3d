@@ -364,6 +364,43 @@ Richiesta del committente: "non hai fatto la scheda del giocatore".
   pagina ufficiale. Per Pugliese, Contini e Buongiorno la pagina ufficiale non ha statistiche: la scheda lo dice.
   Le statistiche vanno riallineate quando si aggiorna il sito.
 
+### Quindici miglioramenti scelti su venti (dicembre 2026)
+
+Richiesta del committente: "scrivimi 20 miglioramenti che faresti, analizzali a fondo, scartane 5 e procedi con
+l'implementazione di tutti e 15".
+
+Implementati:
+
+1. **Busti 3D caricati dopo l'apertura**: i due GLB (8,4 MB) non bloccano più il caricamento (5 passi invece di 7) e si
+   scaricano entrando nello stadio.
+2. **Posizioni di "Sposta" nel link** (`#pos=31:4.0:6.0,h0:…`): restano dopo un ricaricamento e si condividono; "In fila"
+   le azzera.
+3. **Figurine che non si compenetrano**: trascinandone una, quelle urtate scivolano via; i busti fanno da ostacolo.
+4. **Scheda raggiungibile da link** (`#g=22`), con pulsante "Copia link": la pagina scende allo stadio e apre la scheda.
+5. **Cerca giocatore** (pulsante "Cerca" o tasto `/`): per nome o numero, frecce e Invio da tastiera.
+6. **Filtro per reparto** nella ricerca: gli altri giocatori si abbassano e sfumano.
+7. **Posizione in rosa** per ogni statistica ("3° su 24") e barra sul massimo della rosa. È calcolata sui dati ufficiali
+   di `rosa.json`; per palle perse, falli, gol subiti e cartellini non si dà la posizione.
+8. **Confronto** con un compagno dello stesso reparto: tabella con il dato migliore segnato.
+9. **Figurina da condividere** 1080×1350 (foto, numero, dati, quattro statistiche con posizione, fonte e data):
+   condivisione nativa su mobile, download su desktop.
+10. **"Rigore" dalla scheda**: il giocatore scelto calcia per primo nella lotteria (`kick.setFirst`).
+11. **Piroetta della carta** all'apertura della scheda, che mostra il retro col numero (non con movimento ridotto).
+12. **Swipe sulla scheda** su mobile: destra/sinistra per cambiare giocatore, giù sulla foto per chiudere.
+13. **Vibrazione** su mobile: presa della figurina, apertura della scheda, gol, parata, palo (non con movimento ridotto).
+14. **Accessibilità della scheda**: il fuoco entra sul pulsante di chiusura e torna da dove si era partiti, e il lettore
+    di schermo riceve un annuncio.
+15. **Guida al primo accesso**: tre suggerimenti, una volta sola (memorizzati nel browser; `?nocoach` li spegne).
+
+Scartati, con il motivo:
+
+- statistiche aggiornate in tempo reale: il sito ufficiale non si legge dal browser (CORS) e il sito è statico senza
+  server;
+- meteo reale sullo stadio: dipendenza da un'API esterna e costo grafico su mobile, per poco valore narrativo;
+- conto alla rovescia alla prossima partita: calendario non presente tra i dati verificati, rischio di date sbagliate;
+- due posti a confronto in schermo diviso: doppio render, su mobile scatta; "Cambia posto" copre già il bisogno;
+- qualità grafica adattiva al volo: il DPR è già limitato e c'è `?lite`; cambiare risoluzione in corsa sfarfalla.
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente
@@ -373,6 +410,9 @@ Richiesta del committente: "non hai fatto la scheda del giocatore".
 - `scripts/check-move.mjs [--only=desktop|mobile]`: etichetta in BE NAPOLI agganciata alla figurina, modalità Sposta
   (trascinamento con mouse e touch, camera ferma, etichetta che segue), "In fila", scheda del giocatore (dati,
   figurina visibile accanto al pannello, successivo, Esc), zero errori.
+- `scripts/check-extra.mjs [--only=desktop|mobile]`: i quindici miglioramenti (busti su richiesta, guida, ricerca e
+  filtro, posizione in rosa, fuoco, link della scheda, confronto, figurina PNG, piroetta, swipe, rigore dalla scheda,
+  posizioni ripristinate e salvate nel link, collisioni), zero errori.
 
 ## Stato e note
 

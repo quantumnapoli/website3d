@@ -106,6 +106,7 @@
         <button type="button" class="chip" id="b-overview" data-hover>Vista d'insieme</button>
         <button type="button" class="chip" id="b-field" data-hover>In campo</button>
         <button type="button" class="chip" id="b-squad" data-hover aria-pressed="true">Rosa</button>
+        <button type="button" class="chip" id="b-find" data-hover aria-expanded="false" aria-controls="findpop" aria-keyshortcuts="/">Cerca</button>
         <button type="button" class="chip" id="b-move" data-hover aria-pressed="false">Sposta</button>
         <button type="button" class="chip" id="b-line" data-hover hidden>In fila</button>
         <button type="button" class="chip" id="b-fans" data-hover aria-pressed="true">Tifosi</button>
@@ -142,6 +143,18 @@
         <button type="button" class="dock__b" id="x-photo" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Foto</span></button>
       </nav>
+      <div class="pop pop--find" id="findpop" role="dialog" aria-label="Cerca un giocatore" hidden>
+        <label class="pop__k" for="f-q">Cerca un giocatore</label>
+        <input type="search" class="find__q" id="f-q" placeholder="Nome o numero" autocomplete="off" spellcheck="false">
+        <div class="find__dep" id="f-dep" role="group" aria-label="Reparto">
+          <button type="button" class="mini mini--on" data-dep="" aria-pressed="true">Tutti</button>
+          <button type="button" class="mini" data-dep="POR" aria-pressed="false">Portieri</button>
+          <button type="button" class="mini" data-dep="DIF" aria-pressed="false">Difensori</button>
+          <button type="button" class="mini" data-dep="CEN" aria-pressed="false">Centrocampo</button>
+          <button type="button" class="mini" data-dep="ATT" aria-pressed="false">Attacco</button>
+        </div>
+        <ul class="find__list" id="f-list"></ul>
+      </div>
       <form class="pop pop--choreo" id="choreopop" hidden>
         <label class="pop__k" for="c-text">Cosa scrive la Curva B?</label>
         <div class="pop__row">
@@ -198,14 +211,27 @@
             <div><dt>Nato il</dt><dd id="sh-born"></dd></div>
             <div><dt>Nazionalità</dt><dd id="sh-naz"></dd></div>
           </dl>
-          <p class="sheet__h">Stagione <span id="sh-season"></span></p>
+          <div class="sheet__hrow">
+            <p class="sheet__h">Stagione <span id="sh-season"></span></p>
+            <label class="sheet__cmp"><span>Confronta</span>
+              <select id="sh-cmp"><option value="">con…</option></select></label>
+          </div>
+          <div class="sheet__vs" id="sh-vs" hidden></div>
           <div class="sheet__kpi" id="sh-kpi"></div>
           <dl class="sheet__more" id="sh-more"></dl>
           <div class="sheet__act">
             <button type="button" class="sheet__b" id="sh-voice" data-hover>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>Speaker</button>
             <button type="button" class="sheet__b" id="sh-chant" data-hover>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6M12 21V9M17 21v-9"/><circle cx="7" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/></svg>Coro della curva</button>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21v-6M12 21V9M17 21v-9"/><circle cx="7" cy="12" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="9" r="2"/></svg>Coro</button>
+            <button type="button" class="sheet__b" id="sh-kick" data-hover>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V6h18v14"/><circle cx="12" cy="16" r="2.4"/></svg>Rigore</button>
+          </div>
+          <div class="sheet__act sheet__act--share">
+            <button type="button" class="sheet__b" id="sh-card" data-hover>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 16h6"/></svg>Figurina da condividere</button>
+            <button type="button" class="sheet__b" id="sh-link" data-hover>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copia link</button>
           </div>
           <div class="sheet__nav">
             <button type="button" class="sheet__arrow" id="sh-prev" data-hover aria-label="Giocatore precedente">
@@ -216,6 +242,8 @@
           <p class="sheet__src" id="sh-src"></p>
         </div>
       </aside>
+      <p class="sr-only" id="sh-live" aria-live="polite"></p>
+      <div class="coach" id="coach" role="status" hidden><p id="coach-t"></p><button type="button" class="coach__ok" id="coach-ok" data-hover>Ok</button></div>
       <div class="plabel" id="plabel" aria-hidden="true">
         <div class="plabel__in"><span class="plabel__num"></span><span class="plabel__txt"><span class="plabel__first"></span><span class="plabel__last"></span><span class="plabel__role"></span></span></div>
       </div>

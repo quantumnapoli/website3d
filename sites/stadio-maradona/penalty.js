@@ -166,7 +166,7 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
   // tiratori del Napoli nell'ordine del gioco (non è l'ordine ufficiale della squadra) e portiere
   const byNum = Object.fromEntries(roster.map((p) => [p.numero, p]));
   const order = [11, 8, 19, 21, 7, 70, 99, 68, 22, 20, 26, 27, 6, 4, 17].map((n) => byNum[n]).filter(Boolean);
-  const shooters = order.length ? order : [{ numero: 10, cognome: 'Napoli' }];
+  const shooters = order.length ? order.slice() : [{ numero: 10, cognome: 'Napoli' }];
   const napoliGK = roster.find((p) => p.ruolo === 'POR') || { numero: 1, cognome: 'Napoli' };
 
   const st = {
@@ -796,8 +796,15 @@ export function createPenalty({ goalX = 52.5, camera, hitEl, roster = [], onEven
     const fov = fovBase * (st.slow < 0.9 ? lerp(0.9, 1, (st.slow - 0.38) / 0.62) : 1);
     if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = lerp(camera.fov, fov, 0.15); camera.updateProjectionMatrix(); }
   }
+  /** il rigorista scelto dalla scheda calcia per primo; gli altri nell'ordine del gioco */
+  function setFirst(numero) {
+    const p = byNum[numero];
+    const base = order.length ? order : shooters.slice(0, 1);
+    const list = p ? [p, ...base.filter((x) => x !== p)] : base;
+    shooters.splice(0, shooters.length, ...list);
+  }
   return {
-    group, start, stop, update, shoot, dive, state: st, goalX,
+    group, start, stop, update, shoot, dive, setFirst, state: st, goalX,
     /** tocco sullo schermo (come un gesto senza trascinamento) */
     tap(x, y) {
       if (st.phase === 'aim') { const gp = goalPoint(x, y); return !!gp && shoot({ z: gp.z, y: gp.y, p: 0.78, err: 0.35 }); }

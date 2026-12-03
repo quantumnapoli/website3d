@@ -77,7 +77,7 @@ function drawColumn(p, logo) {
   return t;
 }
 
-export function createHeroes(entries, { renderer, lights = true, logoSrc = 'media/ssc-napoli.svg', onReady } = {}) {
+export function createHeroes(entries, { renderer, lights = true, logoSrc = 'media/ssc-napoli.svg', onReady, lazy = false } = {}) {
   const group = new THREE.Group();
   const loader = new GLTFLoader();
   const items = [];
@@ -138,7 +138,8 @@ export function createHeroes(entries, { renderer, lights = true, logoSrc = 'medi
     group.add(holder);
     const item = { ...e, holder, bust, head: new THREE.Vector3(), headLocal: new THREE.Vector3(0, TOP + BUST_H + 0.3, 0), loaded: false, spin: 0, focus: false };
     items.push(item);
-    loader.load(e.src, (gltf) => {
+    // i GLB pesano (circa 4 MB l'uno): con lazy si scaricano solo quando servono (load())
+    item.fetch = () => loader.load(e.src, (gltf) => {
       const m = gltf.scene;
       m.traverse((o) => {
         if (!o.isMesh) return;
@@ -157,7 +158,9 @@ export function createHeroes(entries, { renderer, lights = true, logoSrc = 'medi
       item.loaded = true;
       onReady && onReady(item);
     }, undefined, () => { holder.visible = false; item.failed = true; onReady && onReady(item); });
+    if (!lazy) { item.requested = true; item.fetch(); }
   }
+  function load() { for (const it of items) if (!it.requested) { it.requested = true; it.fetch(); } }
 
   const tmp = new THREE.Vector3();
   function update(t, camera, dt = 1 / 60) {
@@ -184,5 +187,5 @@ export function createHeroes(entries, { renderer, lights = true, logoSrc = 'medi
     return { eye, look };
   }
   const hits = () => { const a = []; group.traverse((o) => { if (o.isMesh && o.userData.player) a.push(o); }); return a; };
-  return { group, items, update, hits, focusPose };
+  return { group, items, update, hits, focusPose, load };
 }

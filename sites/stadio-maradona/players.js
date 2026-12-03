@@ -95,7 +95,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
     card.add(m1, m2, stand);
     // piccolo stacco tra i reparti
     card.position.set(x0 + i * step + (ORDER[p.ruolo] - 1.5) * 1.1, 0, 0);
-    card.userData = { player: p, i, s: 1, h: 0 }; // s: scala (formazione), h: risalto durante l'annuncio
+    card.userData = { player: p, i, s: 1, h: 0, f: 1, spin: 0, mats: [mf, mb] }; // s: scala (formazione), h: risalto, f: filtro di reparto (0 = sfumata), spin: piroetta
     group.add(card);
     cards.push(card);
     hits.push(m1, m2);
@@ -109,26 +109,42 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
   });
 
   const state = { appear: 0 };
+  // attenua le figurine (es. quando un giocatore 3D è in primo piano)
+  const dim = { k: 1 };
   const tmp = new THREE.Vector3();
   function update(t, camera) {
     cards.forEach((card, i) => {
       // comparsa a onda dal centro, come carte che si alzano dal prato
       const k = THREE.MathUtils.clamp(state.appear * 2.2 - Math.abs(i - list.length / 2) / list.length, 0, 1);
       const e = 1 - (1 - k) ** 3;
-      const u = card.userData, sc = u.s * (1 + u.h * 0.22);
+      const u = card.userData, sc = u.s * (1 + u.h * 0.22) * (0.62 + 0.38 * u.f);
       card.scale.set(sc, Math.max(e, 0.0001) * sc, sc);
       card.position.y = u.h * 0.35;
+      const op = dim.k * (0.22 + 0.78 * u.f);
+      if (u.mats[0].opacity !== op) { u.mats[0].opacity = op; u.mats[1].opacity = op; }
       // rotazione solo attorno all'asse verticale, verso la camera
       if (camera) {
         card.getWorldPosition(tmp);
         const target = Math.atan2(camera.position.x - tmp.x, camera.position.z - tmp.z);
-        card.rotation.y = target;
+        card.rotation.y = target + u.spin;
       }
     });
   }
-  // attenua le figurine (es. quando un giocatore 3D è in primo piano)
-  const dim = { k: 1 };
-  function setDim(to) { if (window.gsap) window.gsap.to(dim, { k: to, duration: 0.8, onUpdate: () => mats.forEach((m) => { m.opacity = dim.k; }) }); else mats.forEach((m) => { m.opacity = to; }); }
+  function setDim(to) { if (window.gsap) window.gsap.to(dim, { k: to, duration: 0.8 }); else dim.k = to; }
+  /** filtro di reparto: chi non passa il filtro si abbassa e sfuma (null = tutti) */
+  function filter(fn) {
+    cards.forEach((card) => {
+      const to = !fn || fn(card.userData.player) ? 1 : 0;
+      if (window.gsap) window.gsap.to(card.userData, { f: to, duration: 0.6, ease: 'power2.inOut', overwrite: false });
+      else card.userData.f = to;
+    });
+  }
+  /** piroetta della carta: mostra il retro col numero e torna davanti */
+  function flip(numero) {
+    const card = cards.find((c) => c.userData.player.numero === numero);
+    if (!card || !window.gsap) return;
+    window.gsap.fromTo(card.userData, { spin: 0 }, { spin: Math.PI * 2, duration: 1.1, ease: 'power3.inOut', overwrite: false });
+  }
   // posizioni in fila a metà campo, per tornare indietro dalla formazione
   const home = cards.map((c) => ({ x: c.position.x, z: c.position.z }));
   /**
@@ -157,7 +173,7 @@ export function createSquad(roster, { base = 'media/rosa/', anisotropy = 4 } = {
   const cardOf = (numero) => cards.find((c) => c.userData.player.numero === numero);
   /** punto in alto al centro della carta, in coordinate mondo (per agganciare l'etichetta) */
   const topOf = (card, out) => card.localToWorld(out.set(0, ch + 0.2, 0));
-  return { group, hits, update, state, list, setDim, arrange, highlight, cardOf, topOf, ready: Promise.all(loads) };
+  return { group, hits, update, state, list, setDim, arrange, highlight, cardOf, topOf, filter, flip, cards, ready: Promise.all(loads) };
 }
 
 export { ROLE };
