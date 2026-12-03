@@ -54,8 +54,12 @@ export function createChoreo(model, sectorId = 'cb') {
     g.fillStyle = '#0d3f86'; g.fillRect(0, 14, 512, 8); g.fillRect(0, 138, 512, 8);
     g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'middle';
     let size = 120;
-    do { g.font = `400 ${size}px beNapoli, sans-serif`; size -= 4; } while (g.measureText(t).width > 470 && size > 24);
-    g.fillText(t, 256, 84);
+    // BE NAPOLI è stretto e alto: la scritta deve stare sia in larghezza sia tra le due fasce
+    let m;
+    do { g.font = `400 ${size}px beNapoli, sans-serif`; m = g.measureText(t); size -= 4; }
+    while ((m.width > 470 || m.actualBoundingBoxAscent + m.actualBoundingBoxDescent > 100) && size > 24);
+    g.textBaseline = 'alphabetic';
+    g.fillText(t, 256, 80 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
     const data = g.getImageData(0, 0, 512, 160).data;
     idx.forEach((i, k) => {
       // da campo si legge con z crescente da sinistra a destra; in alto le file più alte
