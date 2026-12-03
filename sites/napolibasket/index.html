@@ -29,27 +29,16 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- Loader: campo che si disegna, cronometro dei 24 secondi attorno allo stemma, percentuale che si riempie -->
+  <!-- Loader: lo stemma spento si riempie di colore dal basso, una linea ciano cresce dal centro;
+       a 100 lo stemma pulsa e la pagina si apre in due lungo la linea -->
   <div class="boot" aria-hidden="true">
-    <i class="boot__b"></i><i class="boot__b"></i><i class="boot__b"></i><i class="boot__b"></i>
-    <svg class="boot__court" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-      <rect pathLength="1" x="40" y="40" width="1520" height="820" rx="6"/>
-      <path pathLength="1" d="M800 40V860"/>
-      <circle pathLength="1" cx="800" cy="450" r="150"/>
-      <path pathLength="1" d="M40 320H330V580H40"/>
-      <path pathLength="1" d="M330 340A110 110 0 0 1 330 560"/>
-      <path pathLength="1" d="M40 110H170A400 400 0 0 1 170 790H40"/>
-      <path pathLength="1" d="M1560 320H1270V580H1560"/>
-      <path pathLength="1" d="M1270 340A110 110 0 0 0 1270 560"/>
-      <path pathLength="1" d="M1560 110H1430A400 400 0 0 0 1430 790H1560"/>
-    </svg>
-    <div class="boot__num"><span class="boot__out">0</span><span class="boot__fill">0</span></div>
-    <div class="boot__core">
-      <svg class="boot__clock" viewBox="0 0 220 220"><g class="boot__ticks"></g><circle class="boot__ring" pathLength="1" cx="110" cy="110" r="84"/></svg>
-      <span class="boot__flash"></span>
-      <img src="media/brand/logo.svg" alt="" width="128" height="128">
+    <i class="boot__half boot__half--t"></i><i class="boot__half boot__half--b"></i>
+    <i class="boot__seam"></i>
+    <div class="boot__mark">
+      <img class="boot__dim" src="media/brand/logo.svg" alt="" width="150" height="150">
+      <img class="boot__lit" src="media/brand/logo.svg" alt="" width="150" height="150">
     </div>
-    <p class="boot__tag">Napoli Basket · Stagione 2026/27</p>
+    <p class="boot__count"><span class="boot__n">000</span></p>
   </div>
 
   <!-- Fondali fissi dietro il canvas -->
