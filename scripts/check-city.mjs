@@ -46,6 +46,8 @@ for (const vp of VPS) {
   ok(`[${vp.name}] esterno costruito`, st.buildings > 500 && st.cars > 20, JSON.stringify(st));
   await page.waitForTimeout(5000);
   await page.screenshot({ path: join(out, `${vp.name}-00-arrivo.png`) });
+  // con il rendering software il caricamento può durare più del previsto: si aspetta che il velo sparisca
+  await page.waitForSelector('#pre', { state: 'detached', timeout: 180000 }).catch(() => {});
   await page.click('.nav__cta');
   await page.waitForTimeout(4500);
   // vista d'insieme molto larga, di sera
