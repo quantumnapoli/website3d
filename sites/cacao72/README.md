@@ -80,6 +80,30 @@ Single continuous shot, one uninterrupted 12-second take. No cuts, no transition
 
 Derivati locali in `img/` (webp da `detail-*`, `key-*`, `hero-end` e fotogrammi del master video, nessuna nuova generazione).
 
+## Esperienza v2 (loading, musica, HD)
+
+- **Loader**: progresso reale in byte con `preload()` (video hero leggero 16:9 o 3:4 + poster HD, font; in movimento
+  ridotto il fermo finale HD); il video si monta come blob. Un filo di cioccolato cola al centro di uno stampo della
+  tavoletta: le celle esagonali si riempiono dal punto di caduta verso i bordi e prendono il lucido una alla volta;
+  il contatore Gloock va da 00 a 72 (la percentuale di cacao) seguendo il progresso, l'etichetta e le quattro tappe in
+  basso seguono la storia del video (Fava · Colata · Vortice · Tempera). A fine carico un riflesso attraversa la
+  tavoletta ("Pronta da spezzare"). Timeout di sicurezza 12 s. Porta d'ingresso "Entra con musica" / "Entra in
+  silenzio" (`enterGate`), poi uscita coreografata: la tavoletta si spezza in esagoni che cadono, il velo di cioccolato
+  risale colando sulla hero e solo allora entrano THE DARK MATTER, nav, binario e suggerimento. Movimento ridotto:
+  uscita breve, nessuna coreografia.
+- **Musica**: `media/music.mp3` (originale, royalty-free) a volume 0,45, pulsante "Musica" nella nav accanto ad
+  "Acquista" (cerchio con sole barre su mobile, versione scura sulla sezione crema); si abbassa (duck) mentre è aperto
+  il dialogo concept.
+- **HD**: dopo l'ingresso `upgradeVideo` sostituisce il video con `media/hd/hero.mp4` (1080p) o `hd/hero-mobile.mp4`
+  (1080×1440), entrambi all-intra, allo stesso fotogramma; poster HD; `hd/hero-end.jpg` nel fermo della hero e nel
+  finale (sostituisce `img/hero-end.webp`, rimosso). Rigenerate dagli originali in `raw/`: `img/step-*.webp` (1600×900
+  dai fotogrammi del master 1080p), `note-2/3/6` (864×1080 dal master), `note-1/5` (896×1120 da `detail-1/2`), `note-4`
+  (896×1120 da `cacao72-start.png`), `bar.webp` (2200×1244 da `cacao72-end.png`), webp q90-91. Il rumore della
+  superficie Three.js ora ha mipmap e anisotropia massima (il piano si guarda di taglio).
+- **Animazioni**: etichette di sezione che si aprono come una colata, parole della Materia lettera per lettera a ogni
+  fase, esagoni di intensità delle note che si accendono in sequenza, tavoletta che sale e punti rame che pulsano dentro,
+  scheda prodotto riga per riga, CTA finali che cadono in posizione come gocce.
+
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
 - [x] Video di background fotorealistico, scroll-driven (MAGI-2, piano sequenza, nessun testo nei frame)
@@ -105,8 +129,8 @@ Derivati locali in `img/` (webp da `detail-*`, `key-*`, `hero-end` e fotogrammi 
 - Stato: **sviluppato, test locali OK** (`test-sites` PASS, 0 errori, 0 404).
 - URL: https://cacao72-immersive-concept.netlify.app
 - Regia:
-  - Loader: esagono che si riempie di cioccolato, contatore 00 → 72 (progress reale: font, primo fotogramma, poster), uscita
-    verso l'alto con gocciolature; ingresso della hero entro 2 s (velo nero, zoom del video, lettere di THE DARK MATTER).
+  - Loader: vedi "Esperienza v2" (stampo della tavoletta, contatore 00 → 72 sul progresso reale, porta d'ingresso con
+    musica); ingresso della hero dopo la porta (velo nero, zoom del video, lettere di THE DARK MATTER).
   - Hero 520vh pinnata: scrub del master (un seek per frame, mai durante `seeking`, solo con la sezione in vista), 4 didascalie
     sulle fasi 0-0,17 / 0,17-0,42 / 0,42-0,75 / 0,75-1, timecode 00:00-00:12; alla fine un sipario di cioccolato con gocce SVG copre lo schermo.
   - Three.js: polvere di cacao (additiva) e granella (sprite irregolari) che cadono in shader; superficie di cioccolato in
@@ -131,7 +155,8 @@ Derivati locali in `img/` (webp da `detail-*`, `key-*`, `hero-end` e fotogrammi 
   6,1 mobile; dopo (rumore in texture invece di simplex, gradienti analitici, ciclo solo sulle increspature vive, sprite limitati,
   risoluzione dinamica 0,36-1× della superficie) **25,1 fps desktop / 36,4 mobile**, long task ancora presenti (≈30 s cumulati
   desktop). Fuori dalla scena 3D le sezioni girano a 50-60 fps. Il collo di bottiglia è la superficie in shader su GPU software.
-- Peso: ~6,3 MB desktop (video 4,5 MB), ~3,9 MB mobile; immagini derivate webp ≤ 85 KB in `img/`.
+- Peso: ~6,3 MB desktop (video 4,5 MB), ~3,9 MB mobile prima dell'ingresso; dopo l'ingresso si scarica in background
+  il video HD (23,9 MB desktop, 15 MB mobile). Immagini in `img/` rigenerate a qualità alta (35-340 KB l'una).
 - Problemi noti: sotto GPU software la risoluzione dinamica abbassa la nitidezza della superficie (su GPU reale resta piena);
   `python3 -m http.server` non gestisce le richieste Range, quindi lo scrub del video non avanza: per i test locali si è usato
   un server con Range (come quello di `test-sites.mjs`).
