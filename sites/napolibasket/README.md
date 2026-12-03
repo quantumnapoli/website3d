@@ -26,9 +26,8 @@ Risposte del committente: immagini con Higgsfield (solo immagini, < 50 crediti);
 
 ## Concept (v2, fedele al mockup del committente)
 
-- **Loader** (`loader.js`): le linee del campo si disegnano col caricamento, lo stemma sta dentro un cronometro dei 24 secondi
-  le cui tacche si accendono, dietro una percentuale gigante si riempie di ciano; alla fine lampo, lo stemma si ritira e le
-  lame diagonali si aprono sulla home mentre parte l'intro dell'hero.
+- **Loader** (`loader.js`): lo stemma spento si riempie di colore dal basso mentre una linea ciano cresce dal centro e un contatore
+  sotto conta fino a 100; a 100 lo stemma pulsa e si ritira, poi lo schermo si apre in due lungo la linea. Stemma sopra e contatore sotto: niente si sovrappone.
 - **Hero**: titolo "Il basket è Napoli" a sinistra, tre giocatori a destra davanti al Golfo, tagli di luce diagonali.
   Ogni giocatore si accende prima come contorno neon della sagoma (canvas 2D dal canale alfa), poi esce dal contorno
   con una maschera che sale. Parallasse al puntatore su desktop; da mobile i giocatori occupano la metà bassa con i due
