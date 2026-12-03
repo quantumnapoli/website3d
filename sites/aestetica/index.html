@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Aestetica — Fiera della bellezza e del benessere · Napoli</title>
+  <title>Aestetica — Beauty &amp; Wellness Exhibition · Napoli</title>
   <meta name="description" content="Aestetica, la fiera della bellezza e del benessere alla Mostra d'Oltremare di Napoli. 160 aziende, 500 marchi, sponsor e informazioni per i visitatori.">
   <meta name="robots" content="noindex">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231b1512'/><text x='32' y='45' font-family='Georgia' font-size='40' text-anchor='middle' fill='%23e9dccd'>æ</text></svg>">
+  <link rel="icon" href="media/brand/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
@@ -19,35 +19,37 @@
 </head>
 <body data-no-webgl>
   <header class="nav">
-    <a class="nav__logo" href="#top" aria-label="Aestetica, inizio pagina">Aestetica</a>
+    <a class="nav__logo" href="#top" aria-label="Aestetica, inizio pagina"><img src="media/brand/aestetica-29.webp" alt="Aestetica" width="1400" height="412"></a>
     <nav class="nav__links" aria-label="Sezioni">
       <a href="#espositori">Espositori</a>
+      <a href="#catalogo">Catalogo</a>
       <a href="#sponsor">Sponsor</a>
-      <a href="#visita">Visita</a>
     </nav>
     <a class="nav__cta" href="#esponi">Esponi</a>
   </header>
 
   <main id="top">
-    <!-- 1. HERO: i marchi presenti in fiera fanno da sfondo (effetto 024 opposing marquee) -->
+    <!-- 1. HERO: il muro dei loghi degli espositori fa da sfondo (effetto 024 opposing marquee) -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="wall" aria-hidden="true"></div>
       <div class="hero__veil" aria-hidden="true"></div>
       <div class="hero__copy">
-        <p class="kicker hero__kicker">Salone della bellezza e del benessere</p>
-        <h1 class="hero__title" id="hero-title"><span class="shuffle">Aestetica</span></h1>
+        <h1 class="hero__title" id="hero-title">
+          <span class="sr-only">Aestetica Beauty &amp; Wellness Exhibition</span>
+          <img class="hero__logo" src="media/brand/aestetica-29.webp" alt="" width="1400" height="412">
+        </h1>
         <p class="hero__meta">
           <span>Mostra d'Oltremare, Napoli</span><span class="dot" aria-hidden="true"></span><span>30ª edizione: 6–8 novembre 2027</span>
         </p>
       </div>
-      <p class="hero__hint" aria-hidden="true">Dietro il nome, chi lo rende possibile ↓</p>
+      <p class="hero__hint" aria-hidden="true"><span data-count-total></span> aziende espositrici 2026 dietro il nome ↓</p>
     </section>
 
     <!-- 2. MANIFESTO: paragrafo che si accende con lo scroll (effetto 006) -->
     <section class="manifesto" aria-label="La fiera">
       <div class="manifesto__pin">
-        <p class="kicker">La fiera</p>
-        <p class="manifesto__text" data-highlight>Dal 1998 la fiera di riferimento del Centro-Sud per estetica, unghie, capelli e benessere. Nel 2026, alla sua 29ª edizione, centosessanta aziende hanno portato cinquecento marchi nei padiglioni della Mostra d'Oltremare.</p>
+        <p class="kicker">Salone Mediterraneo dei professionisti della bellezza</p>
+        <p class="manifesto__text" data-highlight>Prima fiera di settore del Centro-Sud Italia, seconda su scala nazionale. Tre giorni di novità, formazione, spettacoli e networking per i professionisti della bellezza, del benessere e dell'acconciatura.</p>
       </div>
     </section>
 
@@ -59,10 +61,39 @@
         <li><strong data-count="500">0</strong><span>marchi</span></li>
         <li><strong data-count="40000" data-format="it" data-plus>0</strong><span>presenze in tre giorni</span></li>
       </ul>
-      <p class="note">29ª edizione, 7–9 novembre 2026, Padiglioni 1, 2, 3 e 3B. Dati diffusi dagli organizzatori a fine fiera.</p>
+      <p class="note">29ª edizione, 7–9 novembre 2026, Mostra d'Oltremare. Dati diffusi dagli organizzatori a fine fiera.</p>
     </section>
 
-    <!-- 4. SPONSOR: card che si aprono a ventaglio (effetto 043) -->
+    <!-- 4. ESPOSITORI per padiglione: scorrimento orizzontale pinnato (effetto 011 + indicatore 038) -->
+    <section class="sectors" id="espositori" aria-labelledby="sectors-title">
+      <div class="sectors__pin">
+        <div class="section-head sectors__head">
+          <p class="kicker">Aziende espositrici 2026</p>
+          <h2 id="sectors-title">Padiglione per padiglione</h2>
+          <div class="progress" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="sectors__track"></div>
+      </div>
+    </section>
+
+    <!-- 5. CATALOGO completo con ricerca e filtro per padiglione -->
+    <section class="index" id="catalogo" aria-labelledby="index-title">
+      <div class="section-head index__head">
+        <div>
+          <p class="kicker">Catalogo espositori 2026</p>
+          <h2 id="index-title" class="split">Trova un'azienda</h2>
+        </div>
+        <label class="search">
+          <span class="sr-only">Cerca un espositore</span>
+          <input type="search" placeholder="Cerca per nome" autocomplete="off">
+        </label>
+      </div>
+      <div class="filters" role="toolbar" aria-label="Filtra per padiglione"></div>
+      <p class="index__count" aria-live="polite"></p>
+      <ul class="index__list"></ul>
+    </section>
+
+    <!-- 6. SPONSOR e PARTNER 2026: card a ventaglio (effetto 043) -->
     <section class="sponsor" id="sponsor" aria-labelledby="sponsor-title">
       <div class="section-head">
         <p class="kicker">Sponsor 2026</p>
@@ -78,55 +109,41 @@
           <div class="fan" data-tier="silver"></div>
         </div>
       </div>
-    </section>
-
-    <!-- 5. ESPOSITORI: aziende in scorrimento orizzontale pinnato (effetto 011) -->
-    <section class="sectors" id="espositori" aria-labelledby="sectors-title">
-      <div class="sectors__pin">
-        <div class="section-head sectors__head">
-          <p class="kicker">Aziende espositrici 2026</p>
-          <h2 id="sectors-title">Chi c'era in fiera</h2>
-          <div class="progress" aria-hidden="true"><i></i></div>
-        </div>
-        <div class="sectors__track"></div>
+      <div class="partners">
+        <p class="tier__label">Partner tecnici</p>
+        <ul class="partners__list"></ul>
+      </div>
+      <div class="partners partners--inst">
+        <p class="tier__label">In collaborazione con</p>
+        <img src="media/partner/maeci-ita-opportunitaly.webp" alt="Ministero degli Affari Esteri e della Cooperazione Internazionale, ITA – Italian Trade Agency, Opportunitaly" width="909" height="78" loading="lazy">
       </div>
     </section>
 
-    <!-- 6. AREE della fiera -->
-    <section class="index" aria-labelledby="index-title">
-      <div class="section-head">
-        <p class="kicker">Le aree</p>
-        <h2 id="index-title" class="split">Quattro mondi, un salone</h2>
+    <!-- 7. COSMOPROF: il nuovo capitolo -->
+    <section class="chapter" aria-labelledby="chapter-title">
+      <div class="chapter__logos">
+        <img src="media/brand/aestetica-29.webp" alt="Aestetica" width="1400" height="412" loading="lazy">
+        <span aria-hidden="true">×</span>
+        <img src="media/partner/cosmoprof.webp" alt="Cosmoprof Worldwide Bologna" width="700" height="165" loading="lazy">
       </div>
-      <ol class="areas"></ol>
-    </section>
-
-    <!-- 7. VISITA -->
-    <section class="visit" id="visita" aria-labelledby="visit-title">
-      <div class="visit__grid">
-        <div>
-          <p class="kicker">Visita</p>
-          <h2 id="visit-title" class="split">Mostra d'Oltremare, Napoli</h2>
-        </div>
-        <dl class="visit__facts">
-          <div><dt>Dove</dt><dd>Mostra d'Oltremare, Fuorigrotta, Napoli</dd></div>
-          <div><dt>Quando</dt><dd>30ª edizione: 6, 7 e 8 novembre 2027</dd></div>
-          <div><dt>Organizza</dt><dd>Funtastic</dd></div>
-        </dl>
+      <div class="chapter__copy">
+        <p class="kicker">Dal 2027</p>
+        <h2 id="chapter-title" class="split">Un nuovo capitolo, al fianco di BolognaFiere Cosmoprof</h2>
+        <p>BolognaFiere Cosmoprof acquisisce la maggioranza della società organizzatrice di Aestetica Beauty &amp; Wellness Exhibition e di Aestetica Milano Beauty Matching: il network internazionale di Cosmoprof incontra il radicamento storico di Aestetica, per la crescita della bellezza professionale in Italia.</p>
       </div>
     </section>
 
-    <!-- 8. ESPONI: chiusura con marquee dei marchi -->
+    <!-- 8. ESPONI: chiusura con marquee dei loghi -->
     <section class="cta" id="esponi" aria-labelledby="cta-title">
       <div class="cta__marquee" aria-hidden="true"><div class="cta__row"></div></div>
       <h2 id="cta-title" class="split">Il tuo marchio, al trentennale.</h2>
-      <p>Spazi espositivi e sponsorizzazioni per l'edizione 2027.</p>
-      <a class="btn" href="https://aestetica.it/contatti/" target="_blank" rel="noopener">Contatta l'organizzazione <span aria-hidden="true">↗</span></a>
+      <p>30ª edizione, 6–8 novembre 2027, Mostra d'Oltremare, Napoli.</p>
+      <a class="btn" href="https://aestetica.it/diventa-espositore/" target="_blank" rel="noopener">Diventa espositore <span aria-hidden="true">↗</span></a>
     </section>
   </main>
 
   <footer class="footer">
-    <p>Homepage dimostrativa, non affiliata né approvata dagli organizzatori di Aestetica. Marchi e nomi appartengono ai rispettivi titolari; gli espositori mostrati sono una selezione di aziende presenti nel 2026 secondo fonti pubbliche.</p>
+    <p>Homepage dimostrativa, non affiliata né approvata da Funtastic S.r.l.s. né dagli organizzatori di Aestetica. Marchi e loghi appartengono ai rispettivi titolari; elenco espositori, stand, sponsor e partner dal sito ufficiale.</p>
     <a href="https://aestetica.it/" target="_blank" rel="noopener">aestetica.it</a>
   </footer>
 </body>
