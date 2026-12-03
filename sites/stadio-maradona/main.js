@@ -16,6 +16,28 @@ import { createChoreo, createLights, createKick, createSound } from './show.js';
 const S = STADIUM;
 const $ = (s) => document.querySelector(s);
 
+/* ---------- diagnostica: ?diag mostra a schermo errori, tempi e scheda grafica; ?lite salta il quartiere ---------- */
+const params = new URLSearchParams(location.search);
+const LITE = params.has('lite');
+const diag = (() => {
+  if (!params.has('diag')) return () => {};
+  const box = document.createElement('pre');
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;max-width:min(92vw,640px);max-height:45vh;overflow:auto;margin:0;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.85);color:#9ef;font:12px/1.4 ui-monospace,monospace;white-space:pre-wrap;pointer-events:auto';
+  const t0 = performance.now();
+  const lines = [];
+  const add = (m) => { lines.push(`${((performance.now() - t0) / 1000).toFixed(1)}s ${m}`); box.textContent = lines.slice(-40).join('\n'); };
+  const mount = () => document.body.appendChild(box);
+  if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
+  addEventListener('error', (e) => add(`ERRORE ${e.message} @ ${(e.filename || '').split('/').pop()}:${e.lineno}`));
+  addEventListener('unhandledrejection', (e) => add(`PROMESSA ${e.reason && (e.reason.stack || e.reason.message || e.reason)}`));
+  const ow = console.warn.bind(console), oe = console.error.bind(console);
+  console.warn = (...a) => { add('warn ' + a.map(String).join(' ').slice(0, 400)); ow(...a); };
+  console.error = (...a) => { add('error ' + a.map(String).join(' ').slice(0, 400)); oe(...a); };
+  add(`${navigator.userAgent.slice(0, 120)} · dpr ${devicePixelRatio} · ${innerWidth}x${innerHeight}`);
+  return add;
+})();
+window.__diag = diag;
+
 // testi delle battute (dati verificati in data.js)
 FACTS.forEach((f, i) => {
   $(`#fact${i + 1}-num`).textContent = f.num;
@@ -36,6 +58,12 @@ function build(roster, cityData) {
   renderer.shadowMap.enabled = hiQ;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
+  {
+    const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    diag(`build: GPU ${ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)} · maxTex ${gl.getParameter(gl.MAX_TEXTURE_SIZE)}`);
+    renderer.domElement.addEventListener('webglcontextlost', () => diag('CONTESTO WEBGL PERSO'));
+    if (params.has('diag')) window.__r = { renderer, scene, camera };
+  }
 
   const curve = makeCurve(S.plan);
   const model = buildSeatModel(curve);
@@ -104,6 +132,7 @@ function build(roster, cityData) {
   if (city) scene.add(city.group);
   const horizon = cityData ? tryMake('orizzonte', () => createHorizon(cityData.meta)) : null;
   if (horizon) scene.add(horizon.group);
+  diag(`quartiere ${city ? 'ok' : 'assente'} · orizzonte ${horizon ? 'ok' : 'assente'}`);
   window.__city = city ? city.stats : null;
 
   /* ---------- campo + pista (texture disegnata in pianta) ---------- */
@@ -847,6 +876,13 @@ function build(roster, cityData) {
   const extrasOff = new Set();
   const safe = (name, fn) => { if (extrasOff.has(name)) return; try { fn(); } catch (e) { extrasOff.add(name); console.warn(`[casa-azzurra] ${name} disattivato:`, e); } };
   stage.onFrame((t, dt) => safe('extra', () => frameExtras(t, dt)));
+  // diagnostica: fotogrammi al secondo e programmi compilati
+  let dF = 0, dT = 0, dFirst = true;
+  stage.onFrame((t, dt) => {
+    if (dFirst) { dFirst = false; diag('primo fotogramma'); }
+    dF++; dT += dt;
+    if (dT > 2) { diag(`fps ${(dF / dT).toFixed(0)} · draw ${renderer.info.render.calls} · programmi ${renderer.info.programs.length} · modo ${mode}`); dF = 0; dT = 0; }
+  });
   function frameExtras(t, dt) {
     nowT = t;
     if (city) {
@@ -1356,10 +1392,15 @@ if (webglAvailable()) {
   else preBump();
   roster.then(preBump);
   // Fuorigrotta da OpenStreetMap: se manca, lo stadio resta su un terreno neutro
-  const cityData = fetch('media/city.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const cityData = LITE ? Promise.resolve(null) : fetch('media/city.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
   cityData.then(preBump);
   const ready = Promise.all([document.fonts ? document.fonts.ready : null, roster, cityData])
-    .then(([, ro, ci]) => new Promise((r) => requestAnimationFrame(() => { build(ro, ci); preBump(); r(); })));
+    .then(([, ro, ci]) => new Promise((r) => requestAnimationFrame(() => {
+      diag(`dati pronti: rosa ${ro ? 'ok' : 'NO'} · quartiere ${ci ? 'ok' : LITE ? 'saltato (lite)' : 'NO'}`);
+      const tb = performance.now();
+      try { build(ro, ci); diag(`scena costruita in ${Math.round(performance.now() - tb)} ms`); } catch (e) { diag(`ERRORE nella costruzione: ${e && (e.stack || e.message)}`); console.error(e); }
+      preBump(); r();
+    })));
   boot([ready]);
 } else {
   noWebGLFallback();
