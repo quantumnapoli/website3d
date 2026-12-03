@@ -346,6 +346,24 @@ giocatori devi poterli spostare con una modalità".
   trascinando su o giù il giocatore si allontana o si avvicina. Il giocatore preso si solleva. "In fila" rimette tutti
   al loro posto (la formazione, se è schierata). La modalità si chiude da sola con rigori, presentazione e volo.
 
+### Scheda del giocatore (dicembre 2026)
+
+Richiesta del committente: "non hai fatto la scheda del giocatore".
+
+- Toccando una figurina si apre la **scheda**, un pannello a destra (dal basso su mobile). Intanto la camera vola
+  davanti alla carta, che si solleva e resta visibile accanto al pannello. Toccando uno dei due busti 3D si apre il primo
+  piano con la stessa scheda.
+- Contenuto: foto scontornata davanti al numero gigante, nome, numero, ruolo, data di nascita con età calcolata,
+  nazionalità; poi la stagione 2026/2027 con i primi quattro dati in evidenza (i numeri salgono da zero) e gli altri
+  in elenco. I dati cambiano per ruolo: per i portieri ci sono parate e gol subiti, per gli altri gol, assist, contrasti.
+- Pulsanti "Speaker" e "Coro della curva": riproducono l'annuncio e il coro di quel giocatore (le clip ElevenLabs
+  della presentazione). Frecce "precedente/successivo" (anche con i tasti ← →) per scorrere la rosa, Esc per chiudere.
+- **Dati**: data di nascita, nazionalità e statistiche sono lette dalle pagine ufficiali
+  `https://sscnapoli.it/stagione/rosa/<slug>` il 03/12/2026 e salvate in `rosa.json` (campi `nascita`,
+  `nazionalita`, `stats`, più il blocco `schede` con fonte e data). La scheda cita la fonte e la data, e linka la
+  pagina ufficiale. Per Pugliese, Contini e Buongiorno la pagina ufficiale non ha statistiche: la scheda lo dice.
+  Le statistiche vanno riallineate quando si aggiorna il sito.
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente
@@ -353,7 +371,8 @@ giocatori devi poterli spostare con una modalità".
 - `scripts/check-lineup.mjs [--only=desktop|mobile]`: editor (modulo e cambio), schieramento, presentazione (avvio e
   "Salta"), pass del tifoso 1080×1350, link di sfida e di formazione in arrivo, zero errori.
 - `scripts/check-move.mjs [--only=desktop|mobile]`: etichetta in BE NAPOLI agganciata alla figurina, modalità Sposta
-  (trascinamento con mouse e touch, camera ferma, etichetta che segue), "In fila", zero errori.
+  (trascinamento con mouse e touch, camera ferma, etichetta che segue), "In fila", scheda del giocatore (dati,
+  figurina visibile accanto al pannello, successivo, Esc), zero errori.
 
 ## Stato e note
 

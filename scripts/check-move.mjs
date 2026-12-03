@@ -63,14 +63,16 @@ for (const vp of VPS) {
   const n = await page.evaluate(() => { const e = window.__exp; let best = null, bd = Infinity; for (const p of e.squad) { const c = e.cardXY(p.numero); const d = Math.abs(c.x - innerWidth * 0.25) + (Math.abs(c.wx) < 5 ? 9999 : 0); if (d < bd) { bd = d; best = p.numero; } } return best; });
   const p0 = await page.evaluate((n) => window.__exp.cardXY(n), n);
   // etichetta: al passaggio del mouse (desktop) o al tocco (mobile) compare sopra la figurina
-  if (vp.isMobile) await page.evaluate((p) => { const el = document.querySelector('#hit'); for (const t of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(t, { pointerId: 3, pointerType: 'touch', isPrimary: true, clientX: p.x, clientY: p.y, button: 0, bubbles: true })); }, p0);
-  else await page.mouse.move(p0.x, p0.y);
+  // su touch il tocco apre la scheda: l'etichetta si verifica col trascinamento più sotto
+  if (!vp.isMobile) {
+  await page.mouse.move(p0.x, p0.y);
   await page.waitForTimeout(900);
   const lab = await page.evaluate(() => { const el = document.querySelector('#plabel'); const r = el.querySelector('.plabel__in').getBoundingClientRect(); return { on: el.classList.contains('is-on'), last: el.querySelector('.plabel__last').textContent, num: el.querySelector('.plabel__num').textContent, font: getComputedStyle(el.querySelector('.plabel__last')).fontFamily, cx: r.left + r.width / 2, bottom: r.bottom, w: r.width }; });
   const top = await page.evaluate((n) => window.__exp.cardXY(n, 1.1), n);
   ok(`${tag} etichetta del giocatore`, lab.on && lab.num === String(n) && /beNapoli/.test(lab.font), JSON.stringify({ last: lab.last, num: lab.num, font: lab.font.split(',')[0] }));
   ok(`${tag} etichetta agganciata alla carta`, Math.abs(lab.cx - top.x) < Math.max(40, lab.w / 2) && Math.abs(lab.bottom - top.y) < 60, JSON.stringify({ lab: [Math.round(lab.cx), Math.round(lab.bottom)], card: [Math.round(top.x), Math.round(top.y)] }));
   await page.screenshot({ path: join(out, `${vp.name}-label.png`) });
+  }
   // modalità Sposta: si trascina la figurina, la camera resta ferma
   await click(page, '#b-move');
   const moving = await page.evaluate(() => window.__exp.moving && !document.querySelector('#b-line').hidden);
@@ -93,6 +95,28 @@ for (const vp of VPS) {
   ok(`${tag} "In fila" rimette a posto`, Math.hypot(p2.wx - p0.wx, p2.wz - p0.wz) < 0.05);
   await click(page, '#b-move');
   ok(`${tag} modalità Sposta chiusa`, !(await page.evaluate(() => window.__exp.moving)));
+  // scheda del giocatore: si apre toccando la figurina, la camera vola davanti
+  await page.waitForTimeout(600);
+  const pc = await page.evaluate((n) => window.__exp.cardXY(n), n);
+  await page.evaluate((p) => { const el = document.querySelector('#hit'); for (const t of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(t, { pointerId: 5, pointerType: 'touch', isPrimary: true, clientX: p.x, clientY: p.y, button: 0, bubbles: true })); }, pc);
+  await page.waitForFunction(() => !document.querySelector('#sheet').hidden, null, { timeout: 20000 }).catch(() => {});
+  await page.waitForFunction(() => window.__exp.mode === 'seat', null, { timeout: 120000 });
+  await page.waitForTimeout(1800);
+  const sh = await page.evaluate((n) => { const q = (s) => document.querySelector(s); const c = window.__exp.cardXY(n); return { open: !q('#sheet').hidden, last: q('#sh-last').textContent, born: q('#sh-born').textContent, naz: q('#sh-naz').textContent, kpi: q('#sh-kpi').children.length, kpiTxt: [...q('#sh-kpi').querySelectorAll('b')].map((b) => b.textContent).join(','), img: q('#sh-photo img').complete && q('#sh-photo img').naturalWidth > 0, cardX: Math.round(c.x), w: innerWidth, sheetLeft: Math.round(q('#sheet').getBoundingClientRect().left), sheetTop: Math.round(q('#sheet').getBoundingClientRect().top), cardY: Math.round(c.y) }; }, n);
+  ok(`${tag} scheda aperta con dati ufficiali`, sh.open && sh.born.includes('anni') && sh.naz && sh.kpi === 4 && sh.img, JSON.stringify(sh));
+  ok(`${tag} figurina visibile accanto alla scheda`, vp.isMobile ? sh.cardY < sh.sheetTop : sh.cardX > 0 && sh.cardX < sh.sheetLeft, JSON.stringify({ x: sh.cardX, y: sh.cardY, sheetLeft: sh.sheetLeft, sheetTop: sh.sheetTop }));
+  await page.screenshot({ path: join(out, `${vp.name}-sheet.png`) });
+  const before = sh.last;
+  await click(page, '#sh-next');
+  await page.waitForTimeout(400);
+  const after = await page.evaluate(() => document.querySelector('#sh-last').textContent);
+  ok(`${tag} scheda: giocatore successivo`, after && after !== before, `${before} → ${after}`);
+  await page.waitForFunction(() => window.__exp.mode === 'seat', null, { timeout: 120000 });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: join(out, `${vp.name}-sheet-next.png`) });
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  ok(`${tag} scheda chiusa con Esc`, await page.evaluate(() => document.querySelector('#sheet').hidden && window.__exp.mode === 'seat'));
   ok(`${tag} nessun errore`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
 }

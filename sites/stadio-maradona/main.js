@@ -303,7 +303,7 @@ function build(roster, cityData) {
     if (!bubble || !bubbleHero || !bubbleHero.loaded) return;
     proj.copy(bubbleHero.head).project(camera);
     const dist = camera.position.distanceTo(bubbleHero.head);
-    const on = !focused && !(plTarget && plTarget.hero === bubbleHero) && squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
+    const on = !focused && !sheetPl && !(plTarget && plTarget.hero === bubbleHero) && squad.group.visible && proj.z < 1 && Math.abs(proj.x) < 1.1 && Math.abs(proj.y) < 1.1 && dist < 45;
     bubble.classList.toggle('is-on', on);
     if (on) pinLabel(bubble);
   }
@@ -419,6 +419,7 @@ function build(roster, cityData) {
   const tip = $('#tip');
   let moving = false, drag = null; // modalità Sposta (più sotto)
   let plTarget = null, plTimer = 0; // etichetta del giocatore (più sotto)
+  let sheetPl = null; // giocatore della scheda aperta (più sotto)
 
   const exST = ScrollTrigger.create({
     trigger: '.explorer', start: 'top 55%', end: 'bottom top',
@@ -488,8 +489,9 @@ function build(roster, cityData) {
     const pl = pickPlayer(x, y);
     if (pl) {
       screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]);
-      if (lastHero) { tip.classList.remove('is-on'); setPlabel(null); focusHero(lastHero); return; }
-      setPlabel(pl, null, 3200); return;
+      tip.classList.remove('is-on'); setPlabel(null);
+      if (lastHero) { focusHero(lastHero); openSheet(pl, { fly: false }); return; }
+      openSheet(pl); return;
     }
     const h = pickAt(x, y);
     if (!h) return;
@@ -623,6 +625,7 @@ function build(roster, cityData) {
     fly(eye, pitchTarget, seatFov(), () => { controls.setSeat(eye, pitchTarget, seatFov()); controls.state.yawLimit = Math.PI * 0.75; mode = 'seat'; });
   }
   function toOverview() {
+    closeSheet();
     // Esc e "Vista d'insieme" funzionano anche durante i rigori e la presentazione
     if (kickMode) stopKick();
     stopShow();
@@ -715,7 +718,7 @@ function build(roster, cityData) {
     fieldEye.set(0, camera.aspect < 1 ? 2.6 : 1.7, camera.aspect < 1 ? 19 : 13);
     fly(fieldEye, fieldLook, seatFov(), () => { controls.setSeat(fieldEye, fieldLook, seatFov()); controls.state.yawLimit = Math.PI; mode = 'seat'; });
   }
-  $('#b-field').addEventListener('click', () => { unfocus(); stopKick(); stopShow(); toField(); });
+  $('#b-field').addEventListener('click', () => { closeSheet(); unfocus(); stopKick(); stopShow(); toField(); });
   // primo piano di un giocatore 3D: la camera vola davanti al busto, che gira lento sul piedistallo
   let focused = null;
   function unfocus() { if (focused) { focused.focus = false; focused = null; squad.setDim(1); } }
@@ -918,7 +921,7 @@ function build(roster, cityData) {
     roster: roster ? roster.giocatori : [], squad, sound, camera,
     paint: (a, b) => screens.userData.paint(a, b),
     onStart: () => {
-      stopKick(); unfocus(); closePanel(); closePops();
+      closeSheet(); stopKick(); unfocus(); closePanel(); closePops();
       if (flyTw) { flyTw.kill(); flyTw = null; }
       tip.classList.remove('is-on');
       mode = 'show'; controls.state.enabled = false;
@@ -1320,7 +1323,129 @@ function build(roster, cityData) {
   hit.addEventListener('pointerup', endDrag, { capture: true });
   hit.addEventListener('pointercancel', endDrag, { capture: true });
 
+  /* ---------- scheda del giocatore: dati ufficiali (rosa.json), la camera vola davanti alla figurina ---------- */
+  const sheet = $('#sheet');
+  const sh = Object.fromEntries(['big', 'photo', 'k', 'first', 'last', 'num', 'role', 'born', 'naz', 'season', 'kpi', 'more', 'voice', 'chant', 'prev', 'next', 'prev-t', 'next-t', 'src', 'close'].map((k) => [k, $('#sh-' + k)]));
+  const shImg = new Image(); shImg.alt = ''; shImg.decoding = 'async'; shImg.width = 512; shImg.height = 720;
+  sh.photo.append(shImg);
+  const fmtN = (v) => { const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n.toLocaleString('it-IT') : v; };
+  function ageOf(dmy) {
+    const [d, m, y] = String(dmy || '').split('/').map(Number);
+    if (!y) return null;
+    const now = new Date();
+    let a = now.getFullYear() - y;
+    if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) a--;
+    return a;
+  }
+  let shSprite = null, shClips = null;
+  async function shLoadVoices() {
+    if (shClips) return;
+    try {
+      const [j, buf] = await Promise.all([fetch('media/audio/formazione.json').then((r) => r.json()), sound.loadSprite('media/audio/formazione.mp3')]);
+      shClips = j.clip; shSprite = buf;
+    } catch { shClips = {}; }
+  }
+  async function shSay(id) {
+    if (!sound.on) soundBtn.click();
+    await shLoadVoices();
+    const c = shClips[id];
+    if (c && shSprite) sound.clip(shSprite, c[0], c[1]);
+  }
+  const shCard = new THREE.Vector3();
+  function flyToCard(pl) {
+    const card = squad.cardOf(pl.numero);
+    if (!card) return;
+    card.getWorldPosition(shCard);
+    const dir = new THREE.Vector3(camera.position.x - shCard.x, 0, camera.position.z - shCard.z);
+    if (dir.lengthSq() < 1e-4) dir.set(0, 0, 1);
+    dir.normalize();
+    const narrow = window.innerWidth <= 760;
+    const s = card.userData.s || 1;
+    const eye = shCard.clone().addScaledVector(dir, (narrow ? 9 : 6.2) * s);
+    eye.y = (narrow ? 2.1 : 1.5) * s;
+    // la figurina va a sinistra (scheda a destra) o in alto (scheda in basso su mobile)
+    const right = new THREE.Vector3(dir.z, 0, -dir.x);
+    const look = shCard.clone().addScaledVector(right, narrow ? 0 : 1.6 * s);
+    look.y = (narrow ? -0.35 : 1.3) * s;
+    const fov = narrow ? 52 : 40;
+    marker.visible = false; labels.visible = false;
+    document.body.classList.add('is-seated');
+    fly(eye, look, fov, () => { controls.setSeat(eye, look, fov); controls.state.yawLimit = 0.8; mode = 'seat'; }, 1.5);
+  }
+  function openSheet(pl, { fly: doFly = true } = {}) {
+    if (!pl || kickMode || mode === 'show' || (lineup && lineup.active)) return;
+    const changed = sheetPl !== pl;
+    sheetPl = pl;
+    const meta = roster && roster.schede;
+    sh.big.textContent = pl.numero;
+    shImg.src = pl.foto || `media/rosa/${pl.slug}.webp`;
+    sh.k.textContent = `Scheda giocatore · ${pl.reparto || ROLE[pl.ruolo]}`;
+    sh.first.textContent = pl.nome || '';
+    sh.last.textContent = pl.cognome;
+    sh.num.textContent = pl.numero;
+    sh.role.textContent = ROLE[pl.ruolo];
+    const a = ageOf(pl.nascita);
+    sh.born.textContent = pl.nascita ? `${pl.nascita}${a != null ? ` · ${a} anni` : ''}` : '—';
+    sh.naz.textContent = pl.nazionalita || '—';
+    sh.season.textContent = (roster && roster.stagione) || '';
+    const st = pl.stats || [];
+    sh.kpi.innerHTML = st.slice(0, 4).map(([k, v]) => `<div><b data-v="${String(v).replace(/[^\d.]/g, '')}">${fmtN(v)}</b><span>${k}</span></div>`).join('');
+    sh.more.innerHTML = st.length
+      ? st.slice(4).map(([k, v]) => `<dt>${k}</dt><dd>${fmtN(v)}</dd>`).join('')
+      : `<p class="sheet__none">Nessuna statistica di questa stagione sulla pagina ufficiale${meta ? ` al ${meta.rilevato.split('-').reverse().join('/')}` : ''}.</p>`;
+    sh.kpi.hidden = !st.length;
+    const url = `https://sscnapoli.it/stagione/rosa/${pl.slug}`;
+    sh.src.innerHTML = `Dati ufficiali dalla <a href="${url}" target="_blank" rel="noopener">pagina del giocatore su sscnapoli.it</a>${meta ? `, rilevati il ${meta.rilevato.split('-').reverse().join('/')}` : ''}: le statistiche cambiano partita dopo partita.`;
+    const i = squad.list.indexOf(pl), n = squad.list.length;
+    const prev = squad.list[(i - 1 + n) % n], next = squad.list[(i + 1) % n];
+    sh['prev-t'].textContent = `${prev.numero} ${prev.cognome}`;
+    sh['next-t'].textContent = `${next.numero} ${next.cognome}`;
+    sh.prev.dataset.n = prev.numero; sh.next.dataset.n = next.numero;
+    if (changed || sheet.hidden) {
+      sheet.hidden = false;
+      sheet.classList.remove('is-in'); void sheet.offsetWidth; sheet.classList.add('is-in');
+      sheet.querySelector('.sheet__body').scrollTop = 0;
+      // i numeri salgono da zero
+      if (!reducedMotion) sh.kpi.querySelectorAll('b').forEach((b, k) => {
+        const to = Number(b.dataset.v);
+        if (!Number.isFinite(to)) return;
+        const o = { v: 0 };
+        gsap.to(o, { v: to, duration: 1.1, delay: 0.25 + k * 0.08, ease: 'power2.out', onUpdate: () => { b.textContent = Math.round(o.v).toLocaleString('it-IT'); } });
+      });
+    }
+    document.body.classList.add('has-sheet');
+    closePanel(); closePops();
+    squad.highlight(pl.numero);
+    screens.userData.paint(`${pl.numero} ${pl.cognome}`, ROLE[pl.ruolo]);
+    shLoadVoices().then(() => {
+      if (sheetPl !== pl) return;
+      sh.voice.disabled = !shClips['a' + pl.numero];
+      sh.chant.disabled = !shClips['c' + pl.numero];
+    });
+    if (doFly) { unfocus(); flyToCard(pl); }
+  }
+  function closeSheet() {
+    if (!sheetPl) return;
+    sheetPl = null;
+    sheet.hidden = true;
+    document.body.classList.remove('has-sheet');
+    if (!(lineup && lineup.active)) squad.highlight(null);
+  }
+  sh.close.addEventListener('click', closeSheet);
+  sh.voice.addEventListener('click', () => sheetPl && shSay('a' + sheetPl.numero));
+  sh.chant.addEventListener('click', () => sheetPl && shSay('c' + sheetPl.numero));
+  const shGo = (n) => { const pl = squad.list.find((p) => p.numero === Number(n)); if (pl) openSheet(pl); };
+  sh.prev.addEventListener('click', () => shGo(sh.prev.dataset.n));
+  sh.next.addEventListener('click', () => shGo(sh.next.dataset.n));
+  // in cattura: Esc chiude la scheda (non la vista), le frecce scorrono la rosa
+  window.addEventListener('keydown', (e) => {
+    if (!sheetPl || e.target.closest?.('input, select, textarea')) return;
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); closeSheet(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.stopImmediatePropagation(); e.preventDefault(); shGo((e.key === 'ArrowRight' ? sh.next : sh.prev).dataset.n); }
+  }, true);
+
   stage.onFrame((t, dt) => {
+    if (sheetPl && (!squad.group.visible || (mode !== 'orbit' && mode !== 'seat' && mode !== 'flying'))) closeSheet();
     if (moving && mode !== 'orbit' && mode !== 'seat') setMoving(false);
     squad.update(t, camera);
     heroes.group.visible = squad.state.appear > 0.45 && !(lineup && lineup.arranged);
