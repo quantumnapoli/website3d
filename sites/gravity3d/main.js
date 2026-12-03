@@ -1182,6 +1182,8 @@ function runShowroom(stage, world) {
     .fromTo(lineupWords, { yPercent: 115, rotate: 5 }, { yPercent: 0, rotate: 0, stagger: 0.07, duration: 0.7, ease: 'expo.out' }, 0.05)
     .fromTo('.lineup__bar > *', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, stagger: 0.08, duration: 0.5, ease: 'power3.out' }, 0.2);
   let lineupLast = -1;
+  let lineupOver = -1;
+  const lineupHead = $('.lineup__head');
 
   // wordmark della hero
   const word = $('.hero__word span');
@@ -1462,8 +1464,19 @@ function runShowroom(stage, world) {
         if (Math.abs(pr - c.last) > 0.0005) { c.last = pr; c.tl.progress(pr); }
       });
     }
-    const lp = reducedMotion ? (state.mixL > 0.5 ? 1 : 0) : clamp((state.mixL - 0.55) / 0.4);
-    if (Math.abs(lp - lineupLast) > 0.0005) { lineupLast = lp; lineupTl.progress(lp); }
+    // testi della line-up: non più legati allo scroll (a metà corsa le parole restavano tagliate dalle loro
+    // maschere mentre le scarpe in volo attraversavano il titolo). Partono a tempo quando il carosello si è
+    // composto e si ritirano se si torna indietro (isteresi per non sfarfallare sul confine)
+    const lp = lineupLast === 1 ? (state.mixL > 0.8 ? 1 : 0) : (state.mixL > 0.92 ? 1 : 0);
+    if (lp !== lineupLast) {
+      lineupLast = lp;
+      if (reducedMotion) lineupTl.progress(lp);
+      else gsap.to(lineupTl, { progress: lp, duration: lp ? lineupTl.duration() : 0.45, ease: 'none', overwrite: true });
+    }
+    // a fine pagina la nota concept spinge su la line-up: il titolo resta fermo dov'è (come le scarpe nel
+    // canvas fisso), così non sale sotto la nav
+    const over = Math.max(0, Math.round(window.scrollY - (M.lTop + M.lLen)));
+    if (over !== lineupOver) { lineupOver = over; lineupHead.style.transform = over ? `translate3d(0,${over}px,0)` : ''; }
 
     // il canvas si spegne quando il video copre tutto lo schermo, o quando non serve
     const hidden = y > M.vTop + 2 && y < M.vEnd - 2;

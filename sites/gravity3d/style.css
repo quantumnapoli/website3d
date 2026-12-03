@@ -284,7 +284,8 @@ main { z-index: auto; }
   .callout__t { font-size: 17px; }
   .callout__d { font-size: 14px; }
 
-  .lineup__head { top: 78px; }
+  /* su mobile la barra hud sta in alto (64–116 px): il titolo parte sotto, non accanto */
+  .lineup__head { top: 128px; }
   .lineup__title { font-size: 34px; }
   .lineup__bar { grid-template-columns: 1fr; justify-items: center; gap: 14px; bottom: 18px; }
   .lineup__nav, .lineup__cta, .lineup__hint { grid-column: 1; grid-row: auto; }
