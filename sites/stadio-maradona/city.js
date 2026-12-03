@@ -461,10 +461,11 @@ function labelSprites(data, buildings) {
 /* ---------------------------------------------------------------- creazione */
 export function createCity(data, { hiQ = true, aniso = 4, dot } = {}) {
   const group = new THREE.Group();
-  const W = hiQ ? 4096 : 2048;
+  // 2048 anche su desktop: a 4096 la memoria grafica in più ha fatto perdere il contesto WebGL su un Mac reale
+  const W = 2048;
   const day = new THREE.CanvasTexture(drawGround(data, W, false));
-  day.colorSpace = THREE.SRGBColorSpace; day.anisotropy = aniso;
-  const glow = new THREE.CanvasTexture(drawGround(data, hiQ ? 2048 : 1024, true));
+  day.colorSpace = THREE.SRGBColorSpace; day.anisotropy = Math.min(aniso, 8);
+  const glow = new THREE.CanvasTexture(drawGround(data, 1024, true));
   glow.colorSpace = THREE.SRGBColorSpace;
   const groundMat = new THREE.MeshStandardMaterial({ map: day, roughness: 0.95, emissive: '#ffffff', emissiveMap: glow, emissiveIntensity: 0 });
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2 * E, 2 * E), groundMat);

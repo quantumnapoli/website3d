@@ -61,7 +61,13 @@ function build(roster, cityData) {
   {
     const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
     diag(`build: GPU ${ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)} · maxTex ${gl.getParameter(gl.MAX_TEXTURE_SIZE)}`);
-    renderer.domElement.addEventListener('webglcontextlost', () => diag('CONTESTO WEBGL PERSO'));
+    // se la scheda grafica cede (contesto WebGL perso) si ricarica una volta la versione leggera, senza quartiere:
+    // lo stadio deve vedersi comunque
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      diag('CONTESTO WEBGL PERSO');
+      if (!LITE && !params.has('diag')) { const u = new URL(location.href); u.searchParams.set('lite', ''); location.replace(u.toString().replace('lite=', 'lite')); }
+    });
     if (params.has('diag')) window.__r = { renderer, scene, camera };
   }
 
@@ -935,6 +941,16 @@ function build(roster, cityData) {
     labels.children.forEach((s) => { s.material.opacity = mode === 'orbit' || mode === 'intro' ? Math.min(1, Math.max(0, (camera.position.length() - 210) / 80)) : 0; });
     dust.rotation.y = t * 0.004;
   });
+
+  // shader compilati in anticipo e in parallelo (dove il browser lo consente): il primo fotogramma non deve
+  // bloccare la scheda grafica per secondi
+  if (renderer.compileAsync) {
+    stage.setActive(false);
+    const tc = performance.now();
+    renderer.compileAsync(scene, camera)
+      .catch((e) => diag(`compilazione: ${e && e.message}`))
+      .then(() => { diag(`shader pronti in ${Math.round(performance.now() - tc)} ms`); stage.setActive(true); });
+  }
 
   return { introST, exST };
 }
