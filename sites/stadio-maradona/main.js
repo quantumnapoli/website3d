@@ -981,7 +981,7 @@ function build(roster, cityData) {
     heroes.update(t, camera, dt);
     placeBubble();
     fans.uniforms.uAppear.value = seats.reveal.value;
-    fans.update(t, camera, mode === 'seat' && !focused && selected >= 0 && camera.position.y > 3 ? 9 : 0);
+    fans.update(t, camera, mode === 'seat' && !focused && selected >= 0 && camera.position.y > 3 ? 2.0 : 0); // solo i vicini di posto e la fila davanti: lo stadio resta pieno intorno
     if (mode === 'intro') {
       const ph = cam.phi - arrive.k * 0.75, th = cam.theta - arrive.k * 1.6, rad = cam.radius + arrive.k * 520;
       const sp = Math.sin(ph);

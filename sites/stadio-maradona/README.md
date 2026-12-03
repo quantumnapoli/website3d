@@ -232,6 +232,9 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
   parola, poi il testo; uscendo dallo schermo la battuta si ritira, tornando indietro rientra. Solo trasformazioni e
   opacità (nessun ricalcolo di layout); con "riduci movimento" i testi restano fermi.
 
+- **Tifosi intorno al posto**: nella vista dal posto prima sparivano tutti i tifosi entro 9 m (lo stadio sembrava vuoto
+  intorno). Ora si nascondono solo i vicini di posto e la fila davanti (entro 2 m), il resto del settore resta seduto.
+
 ### Verifiche
 
 - `scripts/check-city.mjs [--only=desktop|mobile]`: titolo e battute animati, annunci speaker decodificati, primo piano del busto, esterno costruito, quartiere di sera, giorno e alba, vista radente

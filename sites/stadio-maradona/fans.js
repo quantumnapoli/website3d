@@ -102,7 +102,7 @@ varying float vPart; varying float vSeed;
   }
   transformed.y += lift;
   transformed.x += sway * (transformed.y - 0.45);
-  // nella vista dal posto i vicini più prossimi spariscono: da vicino le figure stilizzate coprono il campo
+  // nella vista dal posto spariscono solo le figure a ridosso della camera (entro ~2 m: vicini e fila davanti), gli altri tifosi restano seduti
   float near = smoothstep(uNear * 0.75, uNear, distance(ip, uCam));
   float kk = clamp(uAppear * 2.0 - aSeed, 0.0, 1.0) * near;
   transformed = mix(vec3(0.0, 0.45, 0.0), transformed, kk);
