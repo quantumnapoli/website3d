@@ -123,7 +123,10 @@ new MutationObserver(() => {
 /* ---------------- telefono: l'inclinazione muove la camera come il mouse su desktop ---------------- */
 // iOS chiede il permesso: la richiesta parte al primo tocco. La posizione di riposo si ricentra piano da sola.
 const tilt = { x: 0, y: 0, active: false, b0: null, g0: null };
+// orientamento completo del telefono (alfa, beta, gamma), per il cinema nella sfera: lì la vista segue il telefono 1:1
+const gyro = { a: 0, b: 0, g: 0, t: 0, on: false };
 const onOrient = (e) => {
+  if (e.alpha != null && e.beta != null && e.gamma != null) { gyro.a = e.alpha; gyro.b = e.beta; gyro.g = e.gamma; gyro.t = performance.now(); gyro.on = true; }
   if (e.gamma == null || e.beta == null) return;
   if (tilt.b0 === null) { tilt.b0 = e.beta; tilt.g0 = e.gamma; }
   tilt.b0 += (e.beta - tilt.b0) * 0.004;
@@ -132,15 +135,20 @@ const onOrient = (e) => {
   tilt.y = Math.max(-1, Math.min(1, -(e.beta - tilt.b0) / 24));
   tilt.active = true;
 };
-if (!fine && !reducedMotion && 'DeviceOrientationEvent' in window) {
+// abilitazione: al primo tocco e al tasto del film nella cupola. Il listener si aggiunge sempre (gli eventi arrivano
+// appena il browser li concede); dove esiste requestPermission (iOS e i Chrome recenti) si chiede dentro il gesto,
+// senza dipendere dalla risposta: Chrome risponde "prompt" e poi manda comunque i dati
+let gyroListen = false, gyroAsks = 0;
+const enableGyro = () => {
+  if (fine || !('DeviceOrientationEvent' in window)) return;
+  if (!gyroListen) { gyroListen = true; window.addEventListener('deviceorientation', onOrient); }
   const D = window.DeviceOrientationEvent;
-  const enable = () => {
-    if (typeof D.requestPermission === 'function') {
-      D.requestPermission().then((r) => { if (r === 'granted') window.addEventListener('deviceorientation', onOrient); }).catch(() => {});
-    } else window.addEventListener('deviceorientation', onOrient);
-  };
-  window.addEventListener('touchend', enable, { once: true, passive: true });
-}
+  if (typeof D.requestPermission === 'function' && !gyro.on && gyroAsks < 2) {
+    gyroAsks++;
+    D.requestPermission().catch(() => {});
+  }
+};
+if (!fine && !reducedMotion) window.addEventListener('touchend', enableGyro, { once: true, passive: true });
 
 // intensità degli strati della musica lungo lo show: [battuta, frazione, pad, arpeggio, cassa, charleston, basso, taglio del filtro]
 const MIX = [
@@ -553,12 +561,24 @@ createExperience({
     const cineSnd = $('[data-cine-sound]');
     const domeBtn = $('[data-dome-play]');
     const film360 = sphereVideo();
-    const cine = { on: false, k: 0, vid: 0, yaw: 0, pitch: 0.2, vy: 0, vp: 0, fov: 70, drag: null, last: 0, playing: false };
+    const cine = { on: false, k: 0, vid: 0, yaw: 0, pitch: 0.2, vy: 0, vp: 0, fov: 70, drag: null, last: 0, playing: false, gyroRef: null, gq: null };
     let vtex = null;
     const cinePos = new THREE.Vector3(0, -0.85, 3.2);
     const camFrom = new THREE.Vector3(), qFrom = new THREE.Quaternion(), qTo = new THREE.Quaternion();
     const lookM = new THREE.Matrix4(), lookAt = new THREE.Vector3(), upY = new THREE.Vector3(0, 1, 0);
-    const lookHint = isMobile ? 'Drag or tilt to look around' : 'Drag to look around · scroll to zoom';
+    const lookHint = isMobile ? 'Move your phone or drag to look around' : 'Drag to look around · scroll to zoom';
+    // telefono come finestra sulla cupola: quaternione del dispositivo (come DeviceOrientationControls di three.js)
+    const gE = new THREE.Euler(), gQ = new THREE.Quaternion(), gQs = new THREE.Quaternion(), gOff = new THREE.Quaternion();
+    const qBack = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // la camera guarda fuori dal retro del telefono
+    const zAx = new THREE.Vector3(0, 0, 1), gF = new THREE.Vector3();
+    const D2R = Math.PI / 180;
+    const gyroLive = () => gyro.on && performance.now() - gyro.t < 1000;
+    const deviceQuat = (out) => {
+      const sa = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+      gE.set(gyro.b * D2R, gyro.a * D2R, -gyro.g * D2R, 'YXZ');
+      out.setFromEuler(gE).multiply(qBack).multiply(gQs.setFromAxisAngle(zAx, -sa * D2R));
+      return out;
+    };
     const setCineSound = (on) => {
       const v = film360.video;
       if (v) v.muted = !on;
@@ -568,7 +588,9 @@ createExperience({
     };
     async function cineOpen() {
       if (cine.on) return;
+      enableGyro(); // anche con "riduci movimento": qui lo sguardo lo muove l'utente
       cine.on = true;
+      cine.gyroRef = null;
       cine.yaw = 0; cine.pitch = 0.22; cine.vy = 0; cine.vp = 0; cine.fov = isMobile ? 84 : 70; cine.last = performance.now();
       const lenis = lenisRef();
       if (lenis) lenis.stop();
@@ -803,20 +825,37 @@ createExperience({
         if (cine.k < 0.0005) cine.k = 0;
         cine.vid += ((cine.on && cine.playing ? 1 : 0) - cine.vid) * Math.min(1, dt * 1.4);
         if (cine.k > 0) {
+          const useGyro = cine.on && isMobile && gyroLive();
           if (cine.on && !cine.drag) {
             cine.yaw += cine.vy * dt; cine.pitch = THREE.MathUtils.clamp(cine.pitch + cine.vp * dt, -0.35, 1.45);
             cine.vy *= Math.exp(-dt * 3); cine.vp *= Math.exp(-dt * 3);
-            // fermo da qualche secondo: lo sguardo gira piano da solo, per mostrare tutta la cupola
-            if (now - cine.last > 3500) cine.yaw += dt * 0.07;
+            // fermo da qualche secondo: lo sguardo gira piano da solo, per mostrare tutta la cupola (non col giroscopio)
+            if (now - cine.last > 3500 && !useGyro) cine.yaw += dt * 0.07;
           }
-          const yaw = cine.yaw + (tilt.active ? tilt.x * 0.9 : 0);
-          const pitch = THREE.MathUtils.clamp(cine.pitch + (tilt.active ? tilt.y * 0.5 : 0), -0.4, 1.4);
           const e = smooth(cine.k);
           camFrom.copy(camera.position);
           qFrom.copy(camera.quaternion);
-          lookAt.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).add(cinePos);
-          lookM.lookAt(cinePos, lookAt, upY);
-          qTo.setFromRotationMatrix(lookM);
+          if (useGyro) {
+            // orientamento assoluto del telefono: giri su te stesso e la cupola gira con te, alzi il telefono e guardi lo zenit.
+            // All'ingresso la direzione in cui punta il telefono diventa "verso il palco"; il dito aggiunge solo una rotazione orizzontale.
+            deviceQuat(gQ);
+            gF.set(0, 0, -1).applyQuaternion(gQ);
+            const head = Math.atan2(gF.x, -gF.z);
+            if (cine.gyroRef === null) cine.gyroRef = head;
+            gOff.setFromAxisAngle(upY, cine.gyroRef - cine.yaw);
+            qTo.copy(gOff).multiply(gQ);
+            if (!cine.gq) cine.gq = qTo.clone();
+            // un filo di filtro contro il tremolio dei sensori, senza ritardo percepibile
+            cine.gq.slerp(qTo, 1 - Math.exp(-dt * 22));
+            qTo.copy(cine.gq);
+          } else {
+            cine.gq = null;
+            const yaw = cine.yaw + (tilt.active && isMobile ? tilt.x * 0.9 : 0);
+            const pitch = THREE.MathUtils.clamp(cine.pitch + (tilt.active && isMobile ? tilt.y * 0.5 : 0), -0.4, 1.45);
+            lookAt.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).add(cinePos);
+            lookM.lookAt(cinePos, lookAt, upY);
+            qTo.setFromRotationMatrix(lookM);
+          }
           camera.position.lerpVectors(camFrom, cinePos, e);
           camera.quaternion.slerpQuaternions(qFrom, qTo, e);
           camera.fov = lerp(camera.fov, cine.fov, e);

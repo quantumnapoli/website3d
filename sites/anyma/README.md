@@ -354,6 +354,22 @@ Per rendere gli effetti più definiti:
 - Esc esce dal tutto schermo e chiude la finestra;
 - su telefono la finestra occupa tutta la vista: video 16:9, titolo e miniature sotto.
 
+### Quattordicesima richiesta (04/12/2026)
+
+> Il giroscopio da mobile non funziona bene: o funziona al 100%, quindi se giro tutto intorno mi deve girare anche il monitor della sfera.
+
+**Giroscopio a 360° nella cupola** (`main.js`): dentro la sfera il telefono è una finestra sulla cupola.
+- La vista segue l'orientamento del telefono 1:1, con il quaternione del dispositivo (alfa, beta, gamma e la rotazione
+  dello schermo, come `DeviceOrientationControls` di three.js):
+  - girando su sé stessi gira tutta la cupola;
+  - alzando il telefono si vede lo zenit, abbassandolo il pubblico.
+- All'ingresso la direzione in cui punta il telefono diventa "verso il palco". Il dito aggiunge solo una rotazione orizzontale.
+  Con il giroscopio attivo lo sguardo non vaga più da solo. Un filtro leggerissimo toglie il tremolio dei sensori.
+- **Bug corretto**: i Chrome recenti hanno `DeviceOrientationEvent.requestPermission` come iOS e rispondono "prompt".
+  Il codice ascoltava i sensori solo con la risposta "granted", quindi su quei telefoni il giroscopio non partiva.
+  - Ora il listener si aggiunge sempre, e il permesso si chiede dentro il gesto: al primo tocco e di nuovo al tasto del film.
+  - Verificato con sensori simulati: partenza, rotazione di 90°, giro completo, sguardo in alto e in basso, ritorno al palco.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
