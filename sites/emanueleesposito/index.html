@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emanuele Esposito — Lato A / Lato B</title>
+  <meta name="description" content="Emanuele Esposito, DJ, producer e sound engineer da Napoli. House, Afro ed Electronic: lo studio, le tracce, i club nel mondo. Booking e info.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050203">
+  <meta property="og:title" content="Emanuele Esposito — Lato A / Lato B">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230d0d0d'/><circle cx='32' cy='32' r='12' fill='%23e3241b'/><circle cx='32' cy='32' r='2.5' fill='%23e7e4e0'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/photo/hero.webp">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body data-no-webgl>
+  <a class="skip" href="#bio">Salta al contenuto</a>
+
+  <!-- 0. LOADER: contatore e spettro, esce a persiana -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__top"><span>Emanuele Esposito</span><span>Press kit</span></div>
+    <div class="loader__count"><span class="loader__num">000</span></div>
+    <div class="loader__line"><i></i></div>
+    <div class="loader__shutter">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+  </div>
+
+  <!-- griglia di filetti di sfondo -->
+  <div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Emanuele Esposito, torna su">
+      <span class="nav__mono">EE</span><span class="nav__name">Emanuele Esposito</span>
+    </a>
+    <div class="nav__side" aria-hidden="true">
+      <span class="nav__a">Lato A</span>
+      <span class="nav__track"><i></i></span>
+      <span class="nav__b">Lato B</span>
+    </div>
+    <a class="btn btn--nav" href="https://emanueleesposito.komi.io/" target="_blank" rel="noopener" data-magnetic>
+      <span>Booking</span><span class="btn__arrow" aria-hidden="true">↗</span>
+    </a>
+  </header>
+
+  <!-- fader di avanzamento (mixer) -->
+  <div class="fader" aria-hidden="true">
+    <span class="fader__label">A</span>
+    <div class="fader__rail"><div class="fader__ticks"></div><span class="fader__knob"></span></div>
+    <span class="fader__label">B</span>
+  </div>
+
+  <main id="top">
+
+    <!-- 1. HERO: la copertina del press kit -->
+    <section class="hero" id="hero">
+      <div class="hero__pin">
+        <div class="hero__meta hero__meta--top">
+          <span class="lbl">Press kit</span>
+          <span class="lbl">Napoli, Italia</span>
+          <span class="lbl lbl--red">● Lato A</span>
+        </div>
+
+        <h1 class="hero__title" aria-label="Emanuele Esposito">
+          <span class="hero__row hero__row--1" aria-hidden="true">Emanuele</span>
+          <span class="hero__row hero__row--2" aria-hidden="true">Esposito</span>
+        </h1>
+
+        <figure class="hero__figure">
+          <svg class="hero__grooves" viewBox="0 0 600 600" aria-hidden="true">
+            <circle cx="300" cy="300" r="296" /><circle cx="300" cy="300" r="270" /><circle cx="300" cy="300" r="244" />
+            <circle cx="300" cy="300" r="218" /><circle cx="300" cy="300" r="192" /><circle cx="300" cy="300" r="166" />
+            <line x1="300" y1="0" x2="300" y2="40" />
+          </svg>
+          <img class="hero__img" src="media/photo/hero.webp" width="1400" height="1980" alt="Emanuele Esposito a braccia conserte, maglietta nera, su fondo nero" fetchpriority="high">
+        </figure>
+
+        <div class="hero__meta hero__meta--bottom">
+          <p class="hero__roles"><span>DJ</span><span>Producer</span><span>Sound engineer</span></p>
+          <p class="hero__genres">House <i>/</i> Afro <i>/</i> Electronic</p>
+          <p class="hero__cue"><span class="hero__cue-line"></span>Scorri, metti la puntina</p>
+        </div>
+
+        <div class="spectrum" aria-hidden="true"></div>
+
+        <!-- persiana: le barre diventano la pagina chiara -->
+        <div class="shutter shutter--paper" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BIO: paragrafi che si accendono parola per parola -->
+    <section class="bio" id="bio">
+      <div class="bio__pin">
+        <div class="bio__head">
+          <span class="lbl">01 — Biografia</span>
+          <span class="lbl bio__counter"><b>1</b> / 3</span>
+        </div>
+        <div class="bio__stage">
+          <p class="bio__p">DJ carismatico e music influencer. Dischi certificati Oro e Platino, centinaia di brani pubblicati, decine di collaborazioni con top artist.</p>
+          <p class="bio__p">Oltre 100 milioni di stream nel mondo e il primo posto su Shazam con <em>It's Not Right</em>.</p>
+          <p class="bio__p">Oggi è tra i top artist House, Afro ed Electronic al mondo, con il supporto continuo delle radio e interviste sui magazine di settore.</p>
+        </div>
+        <div class="bio__rule"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 3. NUMERI: contatori a rullo -->
+    <section class="numbers" id="numbers">
+      <div class="numbers__pin">
+        <span class="lbl numbers__lbl">02 — In cifre</span>
+        <div class="num" data-num="100">
+          <div class="num__rule"><i></i></div>
+          <div class="num__value"><span class="odo" data-odo="100"></span><span class="num__unit">M+</span></div>
+          <p class="num__cap">Stream globali</p>
+        </div>
+        <div class="num">
+          <div class="num__rule"><i></i></div>
+          <div class="num__value"><span class="num__hash">#</span><span class="odo" data-odo="1"></span></div>
+          <p class="num__cap">Su Shazam con <em>It's Not Right</em></p>
+        </div>
+        <div class="num">
+          <div class="num__rule"><i></i></div>
+          <div class="num__value num__value--word"><span class="num__w">Oro</span><span class="num__amp">&amp;</span><span class="num__w">Platino</span></div>
+          <p class="num__cap">Dischi certificati</p>
+        </div>
+        <div class="num__rule num__rule--end"><i></i></div>
+      </div>
+    </section>
+
+    <!-- 4. STUDIO: audio-lab, ruoli e fader -->
+    <section class="studio" id="studio">
+      <div class="studio__pin">
+        <div class="studio__left">
+          <span class="lbl">03 — Lo studio</span>
+          <h2 class="studio__role" aria-live="off"><span class="sr-only">Autore, compositore, produttore, sound engineer</span><span class="studio__word" aria-hidden="true"></span></h2>
+          <p class="studio__text">Dietro il nome <strong>audio-lab</strong> c'è il suo studio di registrazione: mixing e mastering, in collaborazione continua con top artist ed etichette internazionali.</p>
+          <p class="studio__text studio__text--small">Partner e co-owner di alcune etichette discografiche, tra cui <strong>Switch Records</strong>.</p>
+        </div>
+        <div class="studio__desk" aria-hidden="true">
+          <div class="strip"><span class="strip__n">01</span><div class="strip__rail"><span class="strip__knob"></span></div><span class="strip__lbl">Autore</span></div>
+          <div class="strip"><span class="strip__n">02</span><div class="strip__rail"><span class="strip__knob"></span></div><span class="strip__lbl">Compositore</span></div>
+          <div class="strip"><span class="strip__n">03</span><div class="strip__rail"><span class="strip__knob"></span></div><span class="strip__lbl">Produttore</span></div>
+          <div class="strip"><span class="strip__n">04</span><div class="strip__rail"><span class="strip__knob"></span></div><span class="strip__lbl">Sound eng.</span></div>
+        </div>
+        <figure class="studio__photo studio__photo--a"><img src="media/photo/jacket-light.webp" width="1600" height="1067" alt="Emanuele Esposito in giacca di pelle nera su fondo grigio chiaro" loading="lazy" decoding="async"></figure>
+        <figure class="studio__photo studio__photo--b"><img src="media/photo/hoodie.webp" width="1200" height="1571" alt="Emanuele Esposito con felpa arancione, mani in tasca" loading="lazy" decoding="async"></figure>
+      </div>
+    </section>
+
+    <!-- 5. TRACCE: tracklist del Lato A -->
+    <section class="tracks" id="tracks">
+      <div class="tracks__head">
+        <div>
+          <span class="lbl">04 — Top tracks</span>
+          <h2 class="tracks__title" data-lines>Venti tracce<br>dal Lato A</h2>
+        </div>
+        <svg class="label-disc" viewBox="0 0 300 300" aria-hidden="true">
+          <defs><path id="discPath" d="M150,150 m-108,0 a108,108 0 1,1 216,0 a108,108 0 1,1 -216,0" /></defs>
+          <circle cx="150" cy="150" r="148" class="label-disc__vinyl" />
+          <circle cx="150" cy="150" r="138" class="label-disc__groove" /><circle cx="150" cy="150" r="128" class="label-disc__groove" />
+          <circle cx="150" cy="150" r="96" class="label-disc__label" />
+          <text class="label-disc__text"><textPath href="#discPath">EMANUELE ESPOSITO · TOP TRACKS · LATO A · 33⅓ ·</textPath></text>
+          <circle cx="150" cy="150" r="6" class="label-disc__hole" />
+        </svg>
+      </div>
+      <ol class="tl" aria-label="Top tracks di Emanuele Esposito">
+        <li class="tl__row"><a href="https://open.spotify.com/track/4wQVH74BKfhpEh4Wu1kifm" target="_blank" rel="noopener" aria-label="Pump Up The Jam, ascolta su Spotify">
+          <span class="tl__n">01</span><span class="tl__name">Pump Up The Jam</span><span class="tl__sub">con THEMBA, Kanu</span><span class="tl__year">2026</span><span class="tl__len">3:15</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/6czg2GomSIkpaBKk8LWG4z" target="_blank" rel="noopener" aria-label="Waiting For Tonight (feat. Sushy), ascolta su Spotify">
+          <span class="tl__n">02</span><span class="tl__name">Waiting For Tonight</span><span class="tl__sub">con Brawo, Kanu, Sushy</span><span class="tl__year">2026</span><span class="tl__len">3:18</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/4NxH8WWulfXFcMkule2cIB" target="_blank" rel="noopener" aria-label="Raqs Sharqi, ascolta su Spotify">
+          <span class="tl__n">03</span><span class="tl__name">Raqs Sharqi</span><span class="tl__sub"></span><span class="tl__year">2026</span><span class="tl__len">6:23</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/0O1YaJDvpujsFmugniiFA6" target="_blank" rel="noopener" aria-label="It&#x27;s Not Right (&amp;friends Remake) - Radio Edit, ascolta su Spotify">
+          <span class="tl__n">04</span><span class="tl__name">It&#x27;s Not Right (&amp;friends Remake)</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2025</span><span class="tl__len">3:33</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3ETDvJBIJvldck2HJVGCmr" target="_blank" rel="noopener" aria-label="Lick It, ascolta su Spotify">
+          <span class="tl__n">05</span><span class="tl__name">Lick It</span><span class="tl__sub">con Dane Carter</span><span class="tl__year">2026</span><span class="tl__len">3:09</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/5KwJQKRkdKNay0O2Jxqj3m" target="_blank" rel="noopener" aria-label="Ababtka, ascolta su Spotify">
+          <span class="tl__n">06</span><span class="tl__name">Ababtka</span><span class="tl__sub">con David Hopperman</span><span class="tl__year">2026</span><span class="tl__len">5:56</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3VFkIypy5xTl9SXeXDjzWB" target="_blank" rel="noopener" aria-label="Mosquito - Radio Edit, ascolta su Spotify">
+          <span class="tl__n">07</span><span class="tl__name">Mosquito</span><span class="tl__sub">Radio Edit · con UAHI</span><span class="tl__year">2026</span><span class="tl__len">3:33</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/0tR0WBScY8sVQtbUpW6Bqh" target="_blank" rel="noopener" aria-label="Mami Besame - Radio Edit, ascolta su Spotify">
+          <span class="tl__n">08</span><span class="tl__name">Mami Besame</span><span class="tl__sub">Radio Edit · con Aüra, Gianni Romano, Yadilowell</span><span class="tl__year">2025</span><span class="tl__len">2:58</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/29djxAa0KfjGHlIp8sp9Mj" target="_blank" rel="noopener" aria-label="Ay Como Hago - RAVENS &amp; Nomis (FR) Radio Edit, ascolta su Spotify">
+          <span class="tl__n">09</span><span class="tl__name">Ay Como Hago</span><span class="tl__sub">RAVENS &amp; Nomis (FR) Radio Edit · con Gianni Romano, Anlly Marín, Yimalá</span><span class="tl__year">2025</span><span class="tl__len">3:10</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/2iGktFuCVO9lFqo0dVQcBi" target="_blank" rel="noopener" aria-label="Ubba, ascolta su Spotify">
+          <span class="tl__n">10</span><span class="tl__name">Ubba</span><span class="tl__sub">con Maalone (FR)</span><span class="tl__year">2025</span><span class="tl__len">5:14</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/25C1COzlDc17y4D4iSh3zr" target="_blank" rel="noopener" aria-label="Shetemba, ascolta su Spotify">
+          <span class="tl__n">11</span><span class="tl__name">Shetemba</span><span class="tl__sub"></span><span class="tl__year">2025</span><span class="tl__len">6:00</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3TAqB4lVLJU5avSDDuQpIL" target="_blank" rel="noopener" aria-label="Find My Way - Emanuele Esposito Remix, ascolta su Spotify">
+          <span class="tl__n">12</span><span class="tl__name">Find My Way</span><span class="tl__sub">Emanuele Esposito Remix · con Sianna</span><span class="tl__year">2025</span><span class="tl__len">3:21</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/4W3eLpTRL18ulWgCXMFbNm" target="_blank" rel="noopener" aria-label="It&#x27;s Not Right - Radio Edit, ascolta su Spotify">
+          <span class="tl__n">13</span><span class="tl__name">It&#x27;s Not Right</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2022</span><span class="tl__len">3:15</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/6J5DMFx2u8pJ9p52eItobl" target="_blank" rel="noopener" aria-label="Clandestin, ascolta su Spotify">
+          <span class="tl__n">14</span><span class="tl__name">Clandestin</span><span class="tl__sub"></span><span class="tl__year">2023</span><span class="tl__len">3:05</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/75WqikxuauMp0htqRbDaqE" target="_blank" rel="noopener" aria-label="Missing, ascolta su Spotify">
+          <span class="tl__n">15</span><span class="tl__name">Missing</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">3:29</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/1LzzlgJHyBuP5TdnOmgFkY" target="_blank" rel="noopener" aria-label="Ay Como Hago - Radio Edit, ascolta su Spotify">
+          <span class="tl__n">16</span><span class="tl__name">Ay Como Hago</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2022</span><span class="tl__len">3:28</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/2QLaiqcNKvZxe3dx3Ns5GZ" target="_blank" rel="noopener" aria-label="Tuwani, ascolta su Spotify">
+          <span class="tl__n">17</span><span class="tl__name">Tuwani</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">7:38</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3RBkcrkmx4T4pfBuVbsWuM" target="_blank" rel="noopener" aria-label="I Put A Spell On You, ascolta su Spotify">
+          <span class="tl__n">18</span><span class="tl__name">I Put A Spell On You</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">3:36</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/7m4bWgzzK8DYLZBjHAIGVv" target="_blank" rel="noopener" aria-label="Nene Man Ni, ascolta su Spotify">
+          <span class="tl__n">19</span><span class="tl__name">Nene Man Ni</span><span class="tl__sub"></span><span class="tl__year">2020</span><span class="tl__len">6:58</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+        <li class="tl__row"><a href="https://open.spotify.com/track/05SglQRoY4nMVNLeSzECin" target="_blank" rel="noopener" aria-label="The Sound of Silence - Original Mix, ascolta su Spotify">
+          <span class="tl__n">20</span><span class="tl__name">The Sound of Silence</span><span class="tl__sub">Original Mix</span><span class="tl__year">2021</span><span class="tl__len">3:28</span><span class="tl__go" aria-hidden="true">↗</span>
+          <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
+        </a></li>
+      </ol>
+      <div class="tracks__cta">
+        <a class="btn btn--ink" href="https://open.spotify.com/intl-it/artist/0dnLkdyWw9XCNQhGln0HZU" target="_blank" rel="noopener" data-magnetic><span>Ascolta su Spotify</span><span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <a class="link-line" href="https://www.beatport.com/it/artist/emanuele-esposito/59796" target="_blank" rel="noopener">Beatport ↗</a>
+        <a class="link-line" href="https://soundcloud.com/emanueleesposito" target="_blank" rel="noopener">SoundCloud ↗</a>
+      </div>
+    </section>
+
+    <!-- 6. GIRO DEL DISCO: l'etichetta rossa riempie lo schermo -->
+    <section class="flip" id="flip">
+      <div class="flip__pin">
+        <p class="flip__hint lbl">Fine del Lato A</p>
+        <div class="flip__disc" aria-hidden="true"><span class="flip__label"></span><span class="flip__hole"></span></div>
+        <h2 class="flip__title"><span class="flip__line">Gira</span><span class="flip__line">il disco</span></h2>
+        <h2 class="flip__b" aria-label="Lato B"><span>Lato</span><span>B</span></h2>
+      </div>
+    </section>
+
+    <!-- 7. CLUB: slow motion ufficiale in scrub -->
+    <section class="club" id="club">
+      <div class="club__pin">
+        <div class="marquee marquee--1" aria-hidden="true"><span>House — Afro — Electronic — House — Afro — Electronic — </span></div>
+        <div class="marquee marquee--2" aria-hidden="true"><span>Napoli — Club — Festival — Napoli — Club — Festival — </span></div>
+        <div class="club__frame">
+          <video class="club__video" src="media/slowmo.mp4" muted playsinline preload="metadata" aria-label="Emanuele Esposito in consolle, ripresa in slow motion"></video>
+          <span class="club__corner club__corner--tl"></span><span class="club__corner club__corner--br"></span>
+        </div>
+        <div class="club__caps">
+          <p class="club__cap"><span class="lbl">05 — Il club</span>Partito da Napoli giovanissimo, sempre devoto alla House e alla musica elettronica.</p>
+          <p class="club__cap">Talento, tecnica e anni di esperienza lo hanno portato a suonare nei club e nei festival più importanti del mondo.</p>
+          <p class="club__cap">Sempre in cerca di nuovi esperimenti sonori e contaminazioni tra culture musicali diverse.</p>
+          <p class="club__cap club__cap--quote">La sintesi perfetta tra passato e presente: un suono pieno di energia e forza emotiva.</p>
+        </div>
+        <div class="club__timecode lbl" aria-hidden="true"><span class="club__tc">00:00</span> / slow motion</div>
+      </div>
+    </section>
+
+    <!-- 8. MONDO: le clip ufficiali in orizzontale -->
+    <section class="world" id="world">
+      <div class="world__pin">
+        <div class="world__head">
+          <span class="lbl">06 — In consolle nel mondo</span>
+          <span class="lbl world__count"><b>01</b> / 16</span>
+        </div>
+        <div class="world__names" aria-hidden="true">Tel Aviv · Casablanca · Beirut · Doha · Ibiza · Parigi · Dakar · Tbilisi · Warwick · Treviso · Rabat · Almaza Bay · Palermo · Marrakech · Ibiza · Casablanca</div>
+        <div class="world__track">
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/telaviv.mp4" muted loop playsinline preload="none" aria-label="Shalvata, Tel Aviv, Israele: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">01</span><span class="clip__v">Shalvata</span><span class="clip__c">Tel Aviv, Israele</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/casablanca.mp4" muted loop playsinline preload="none" aria-label="Shore Club, Casablanca, Marocco: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">02</span><span class="clip__v">Shore Club</span><span class="clip__c">Casablanca, Marocco</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/beirut.mp4" muted loop playsinline preload="none" aria-label="Mons Faraya, Beirut, Libano: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">03</span><span class="clip__v">Mons Faraya</span><span class="clip__c">Beirut, Libano</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/doha.mp4" muted loop playsinline preload="none" aria-label="Society, Doha, Qatar: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">04</span><span class="clip__v">Society</span><span class="clip__c">Doha, Qatar</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/ibiza.mp4" muted loop playsinline preload="none" aria-label="Tantra, Ibiza, Spagna: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">05</span><span class="clip__v">Tantra</span><span class="clip__c">Ibiza, Spagna</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/paris.mp4" muted loop playsinline preload="none" aria-label="Solum, Parigi, Francia: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">06</span><span class="clip__v">Solum</span><span class="clip__c">Parigi, Francia</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/dakar.mp4" muted loop playsinline preload="none" aria-label="Afrolokko, Dakar, Senegal: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">07</span><span class="clip__v">Afrolokko</span><span class="clip__c">Dakar, Senegal</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/tbilisi.mp4" muted loop playsinline preload="none" aria-label="MonoHall, Tbilisi, Georgia: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">08</span><span class="clip__v">MonoHall</span><span class="clip__c">Tbilisi, Georgia</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/warwick.mp4" muted loop playsinline preload="none" aria-label="Warwick, Inghilterra: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">09</span><span class="clip__v">Warwick</span><span class="clip__c">Inghilterra</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/treviso.mp4" muted loop playsinline preload="none" aria-label="The Abbey In The Jungle, Treviso, Italia: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">10</span><span class="clip__v">The Abbey In The Jungle</span><span class="clip__c">Treviso, Italia</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/rabat.mp4" muted loop playsinline preload="none" aria-label="Marriott, Rabat, Marocco: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">11</span><span class="clip__v">Marriott</span><span class="clip__c">Rabat, Marocco</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/almaza.mp4" muted loop playsinline preload="none" aria-label="Almaza Bay, Egitto: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">12</span><span class="clip__v">Almaza Bay</span><span class="clip__c">Egitto</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/palermo.mp4" muted loop playsinline preload="none" aria-label="Palermo, Italia: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">13</span><span class="clip__v">Palermo</span><span class="clip__c">Italia</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/marrakech.mp4" muted loop playsinline preload="none" aria-label="Eden, Marrakech, Marocco: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">14</span><span class="clip__v">Eden</span><span class="clip__c">Marrakech, Marocco</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/ibiza-therapy.mp4" muted loop playsinline preload="none" aria-label="Therapy, Ibiza, Spagna: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">15</span><span class="clip__v">Therapy</span><span class="clip__c">Ibiza, Spagna</span></figcaption>
+          </figure>
+          <figure class="clip">
+            <div class="clip__media"><video src="media/clips/casablanca-hotel.mp4" muted loop playsinline preload="none" aria-label="Hotel Casablanca, Casablanca, Marocco: Emanuele Esposito in consolle"></video></div>
+            <figcaption><span class="clip__n">16</span><span class="clip__v">Hotel Casablanca</span><span class="clip__c">Casablanca, Marocco</span></figcaption>
+          </figure>
+        </div>
+        <div class="ruler" aria-hidden="true"><div class="ruler__ticks"></div><span class="ruler__mark"></span></div>
+      </div>
+    </section>
+
+    <!-- 9. BOOKING -->
+    <section class="booking" id="booking">
+      <div class="booking__grid">
+        <div class="booking__copy">
+          <span class="lbl lbl--red">● Info &amp; advertising</span>
+          <h2 class="booking__title" data-lines>Booking<br>&amp; info</h2>
+          <p class="booking__text">Per date, collaborazioni e press: scrivi dal form contatti ufficiale. Le prossime date sono su Bandsintown.</p>
+          <div class="booking__cta">
+            <a class="btn btn--red" href="https://emanueleesposito.komi.io/" target="_blank" rel="noopener" data-magnetic><span>Contatti e booking</span><span class="btn__arrow" aria-hidden="true">↗</span></a>
+            <a class="btn btn--ghost" href="https://www.bandsintown.com/a/860911-emanuele-esposito" target="_blank" rel="noopener" data-magnetic><span>Prossime date</span><span class="btn__arrow" aria-hidden="true">↗</span></a>
+          </div>
+          <ul class="socials">
+            <li><a href="https://instagram.com/emanueleespositodj/" target="_blank" rel="noopener"><span>Instagram</span><i>↗</i></a></li>
+            <li><a href="https://open.spotify.com/intl-it/artist/0dnLkdyWw9XCNQhGln0HZU" target="_blank" rel="noopener"><span>Spotify</span><i>↗</i></a></li>
+            <li><a href="https://youtube.com/@emanueleesposito" target="_blank" rel="noopener"><span>YouTube</span><i>↗</i></a></li>
+            <li><a href="https://www.tiktok.com/@emanueleespositodj" target="_blank" rel="noopener"><span>TikTok</span><i>↗</i></a></li>
+            <li><a href="https://soundcloud.com/emanueleesposito" target="_blank" rel="noopener"><span>SoundCloud</span><i>↗</i></a></li>
+            <li><a href="https://www.beatport.com/it/artist/emanuele-esposito/59796" target="_blank" rel="noopener"><span>Beatport</span><i>↗</i></a></li>
+          </ul>
+        </div>
+        <figure class="booking__photo"><img src="media/photo/vinyl.webp" width="1300" height="1950" alt="Emanuele Esposito con un vinile rosso davanti al volto" loading="lazy" decoding="async"></figure>
+      </div>
+      <p class="booking__giant" aria-hidden="true"><span>Emanuele</span><span>Esposito</span></p>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Emanuele Esposito. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://emanueleesposito.komi.io/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>

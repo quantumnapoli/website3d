@@ -316,6 +316,20 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "emanueleesposito",
+      "name": "Emanuele Esposito",
+      "sector": "music",
+      "official": "https://emanueleesposito.komi.io/",
+      "status": "dev",
+      "category": "DJ & producer · Napoli",
+      "concept": "Lato A / Lato B — studio e club, un sito flat di testi e linee",
+      "colors": {
+        "bg": "#e7e4e0",
+        "fg": "#0d0d0d",
+        "accent": "#e3241b"
+      }
     }
   ]
 }
