@@ -41,7 +41,7 @@ export function createPosters({ url = 'media/flyers/atlas.jpg' } = {}) {
   group.add(ring);
 
   const u = {
-    uAtlas: { value: null }, uReady: { value: 0 }, uHot: { value: -1 }, uHotK: { value: 0 }, uTime: { value: 0 },
+    uAtlas: { value: null }, uReady: { value: 0 }, uHot: { value: -1 }, uHotK: { value: 0 }, uTime: { value: 0 }, uFocus: { value: -1 },
     uBlue: { value: new THREE.Color('#2bb2fc') },
   };
   const geo = new THREE.PlaneGeometry(CW, CH, 1, 1);
@@ -52,14 +52,15 @@ export function createPosters({ url = 'media/flyers/atlas.jpg' } = {}) {
     uniforms: u, side: THREE.DoubleSide,
     vertexShader: /* glsl */`
       attribute float aIdx;
-      uniform float uHot, uHotK, uTime;
+      uniform float uHot, uHotK, uTime, uFocus;
       varying vec2 vUv;
       varying float vIdx, vLit, vHot;
       void main(){
         vUv = uv; vIdx = aIdx;
         float hot = (abs(aIdx - uHot) < 0.5 ? 1.0 : 0.0) * uHotK;
         vHot = hot;
-        vec3 p = position * (1.0 + 0.08 * hot);
+        // la carta aperta lascia il suo posto vuoto: la disegna la copia davanti alla camera
+        vec3 p = position * (1.0 + 0.08 * hot) * (abs(aIdx - uFocus) < 0.5 ? 0.0 : 1.0);
         // la carta scelta si stacca dall'anello verso chi guarda e ondeggia appena
         p.z += hot * (0.35 + 0.05 * sin(uTime * 2.0 + p.y));
         vec4 wp = modelMatrix * instanceMatrix * vec4(p, 1.0);
@@ -165,5 +166,98 @@ export function createPosters({ url = 'media/flyers/atlas.jpg' } = {}) {
     return -1;
   }
 
-  return { group, ring, update, pick, load, count: N };
+  /* ---------------- flyer aperto: la carta lascia l'anello e si mette davanti alla camera, quasi a tutto schermo ----------------
+     Una copia della carta (hero) vola dal suo posto sull'anello fino a riempire l'altezza della vista; un velo scuro
+     davanti alla scena la isola. Il flyer a piena risoluzione (760 px) si carica al momento: finché non arriva si vede
+     la cella dell'atlante, poi sfuma nella versione nitida. */
+  const fu = {
+    uAtlas: u.uAtlas, uTex: { value: null }, uHas: { value: 0 }, uIdx: { value: 0 }, uOp: { value: 1 },
+  };
+  const hero = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.ShaderMaterial({
+    uniforms: fu, transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */`
+      uniform sampler2D uAtlas, uTex;
+      uniform float uHas, uIdx, uOp;
+      varying vec2 vUv;
+      void main(){
+        float id = floor(uIdx + 0.5);
+        vec2 cell = vec2(id - ${COLS}.0 * floor(id / ${COLS}.0 + 0.001), floor(id / ${COLS}.0 + 0.001));
+        vec2 auv = vec2((cell.x + vUv.x) / ${COLS}.0, 1.0 - (cell.y + 1.0 - vUv.y) / ${ROWS}.0);
+        vec3 col = texture2D(uAtlas, auv).rgb;
+        if (uHas > 0.001) col = mix(col, texture2D(uTex, vUv).rgb, uHas);
+        gl_FragColor = vec4(col, uOp);
+        #include <colorspace_fragment>
+      }`,
+  }));
+  hero.renderOrder = 1001;
+  hero.frustumCulled = false;
+  hero.visible = false;
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x02040a, transparent: true, opacity: 0, depthTest: false, depthWrite: false, fog: false }));
+  veil.renderOrder = 1000;
+  veil.frustumCulled = false;
+  veil.visible = false;
+  const focusGroup = new THREE.Group();
+  focusGroup.add(veil, hero);
+
+  const texCache = new Map();
+  const texLoader = new THREE.TextureLoader();
+  function sharp(i) {
+    const slug = POSTERS[(i + N) % N].slug;
+    if (!texCache.has(slug)) {
+      texCache.set(slug, null);
+      texLoader.load(`media/flyers/${slug}.jpg`, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texCache.set(slug, t); });
+    }
+    return texCache.get(slug);
+  }
+
+  const srcM = new THREE.Matrix4(), p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), s0 = new THREE.Vector3();
+  const fwd = new THREE.Vector3(), upV = new THREE.Vector3(), p1 = new THREE.Vector3();
+  let shownIdx = -1;
+  /**
+   * k 0..1: volo dall'anello alla vista; idx: carta aperta; o: scorrimento verticale in altezze di vista (−1..1,
+   * per il passaggio alla carta dopo); dt per la dissolvenza della versione nitida. Restituisce la misura della
+   * carta sullo schermo (px) per capire se un clic cade sulla carta o fuori.
+   */
+  function focus({ k, idx, o = 0, camera, mobile = false, dt = 0.016 }) {
+    const on = k > 0.0005;
+    hero.visible = veil.visible = on;
+    u.uFocus.value = on ? idx : -1;
+    if (!on) { shownIdx = -1; return null; }
+    if (idx !== shownIdx) {
+      shownIdx = idx;
+      fu.uIdx.value = idx;
+      fu.uHas.value = 0;
+      fu.uTex.value = null;
+      sharp(idx + 1); sharp(idx - 1);
+    }
+    const tex = sharp(idx);
+    if (tex) {
+      if (fu.uTex.value !== tex) fu.uTex.value = tex;
+      fu.uHas.value = Math.min(1, fu.uHas.value + dt * 4);
+    }
+    const e = k * k * (3 - 2 * k);
+    group.updateMatrixWorld(true);
+    mesh.getMatrixAt(idx, m4);
+    srcM.multiplyMatrices(mesh.matrixWorld, m4).decompose(p0, q0, s0);
+    const D = 5;
+    const h = 2 * D * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const w = h * camera.aspect;
+    const s = Math.min((mobile ? 0.8 : 0.88) * h / CH, (mobile ? 0.9 : 0.8) * w / CW);
+    const lift = mobile ? 0.05 : 0;
+    camera.getWorldDirection(fwd);
+    upV.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    p1.copy(camera.position).addScaledVector(fwd, D).addScaledVector(upV, (o + lift) * h);
+    hero.position.lerpVectors(p0, p1, e);
+    hero.quaternion.slerpQuaternions(q0, camera.quaternion, e);
+    hero.scale.setScalar(THREE.MathUtils.lerp(Math.max(0.001, s0.x), s, e));
+    fu.uOp.value = 1 - Math.min(1, Math.abs(o)) * 0.85;
+    veil.position.copy(camera.position).addScaledVector(fwd, D + 0.5);
+    veil.quaternion.copy(camera.quaternion);
+    veil.scale.set(w * 1.4, h * 1.4, 1);
+    veil.material.opacity = 0.88 * e;
+    return { w: (s * CW / w) * innerWidth, h: (s * CH / h) * innerHeight, y: -(o + lift) * innerHeight };
+  }
+
+  return { group, ring, update, pick, load, count: N, focusGroup, focus, sharp };
 }

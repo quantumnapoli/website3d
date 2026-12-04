@@ -73,10 +73,12 @@
   </div>
   <div class="film" data-film role="dialog" aria-modal="true" aria-labelledby="film-title" hidden>
     <div class="film__in">
-      <div class="film__head"><p class="kicker mono" id="film-title">Watch · from anyma.com</p><button class="deck__x" type="button" data-film-close aria-label="Close the video"><span aria-hidden="true"></span></button></div>
       <div class="film__frame" data-film-frame></div>
-      <p class="film__now" data-film-now></p>
-      <ol class="film__rail" data-film-list aria-label="Videos"></ol>
+      <div class="film__bar">
+        <p class="film__now" id="film-title" data-film-now></p>
+        <ol class="film__rail" data-film-list aria-label="Videos from anyma.com"></ol>
+        <button class="deck__x film__x" type="button" data-film-close aria-label="Close the video"><span aria-hidden="true"></span></button>
+      </div>
     </div>
   </div>
   <div class="pbox" data-pbox role="dialog" aria-modal="true" aria-label="Tour poster" hidden>
@@ -87,6 +89,15 @@
     </figure>
     <button class="pbox__arr pbox__arr--r" type="button" data-pbox-step="1" aria-label="Next poster"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
     <button class="deck__x pbox__x" type="button" data-pbox-close aria-label="Close the poster"><span aria-hidden="true"></span></button>
+  </div>
+  <div class="pfocus" data-pfocus role="dialog" aria-modal="true" aria-label="Tour poster" hidden>
+    <p class="pfocus__cap" aria-live="polite"><span class="pfocus__n mono" data-pf-n></span><span class="pfocus__c" data-pf-c></span><span class="pfocus__d mono" data-pf-d></span><span class="pfocus__row"><a class="tix" data-pf-tix href="#" target="_blank" rel="noopener">Tickets</a><span class="pfocus__s mono" data-pf-s>Sold out</span></span></p>
+    <p class="pfocus__hint mono" aria-hidden="true"><span class="pfocus__mouse"></span><span data-pf-hint>Scroll for the next poster</span></p>
+    <div class="pfocus__nav">
+      <button class="pfocus__arr" type="button" data-pf-step="-1" aria-label="Previous poster"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5"/></svg></button>
+      <button class="pfocus__arr" type="button" data-pf-step="1" aria-label="Next poster"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5"/></svg></button>
+    </div>
+    <button class="deck__x pfocus__x" type="button" data-pf-close aria-label="Close the poster"><span aria-hidden="true"></span></button>
   </div>
   <div class="city-tip" data-city-tip hidden><span class="d mono"></span><span class="c"></span><a class="tix" href="#" target="_blank" rel="noopener">Tickets</a></div>
 

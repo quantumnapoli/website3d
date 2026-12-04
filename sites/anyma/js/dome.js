@@ -3,7 +3,7 @@
 // Il contenuto è generativo: un occhio realistico (sclera con capillari, iride a fibre, riflessi umidi) che si apre
 // e muove lo sguardo, la pupilla che si dilata fino a diventare un tunnel di anelli, poi lo schermo si spegne cella per cella.
 // Modalità cinema (tasto "Play on the dome"): il video ufficiale della Sphere (uVid) scorre sui LED, avvolto attorno
-// al pubblico: 200° in orizzontale davanti al palco, dall'orizzonte fino allo zenit; dietro restano i contenuti della cupola.
+// al pubblico e riempie la cupola a 360°: 180° davanti al palco, il resto a specchio, lo zenit nel colore medio del cielo.
 import * as THREE from 'three';
 import { SNOISE, HASH } from './glsl.js';
 
@@ -92,15 +92,23 @@ export function createDome(radius = 12) {
         vec2 f = fract(g) - 0.5;
         vec2 cc = (cell + 0.5) * cs;
         vec3 cd = vec3(cos(cc.y) * sin(cc.x), sin(cc.y), -cos(cc.y) * cos(cc.x));
-        // il film copre 200° davanti al palco (proporzioni del 16:9 sulla cupola); ai lati sfuma e dietro tornano
-        // i contenuti della cupola, così non c'è nessuna cucitura a specchio alle spalle del pubblico
-        float vk = uVidK * (1.0 - smoothstep(1.4, 1.74, abs(cc.x))) * (1.0 - smoothstep(1.22, 1.48, cc.y)); // e allo zenit, dove i pixel convergerebbero
+        // il film riempie tutta la cupola, a 360°: davanti al palco 180° di film, dietro lo stesso film a specchio
+        // (si raccorda senza salti a ±90° e alle spalle); verso lo zenit sfuma nel colore medio della parte alta
+        // del fotogramma, così i pixel non convergono a ventaglio nel polo
+        float vk = uVidK;
         vec3 col = vk > 0.999 ? vec3(0.0) : content(cd, cell);
         if (vk > 0.001) {
           // video campionato al centro della cella: ogni LED mostra un pixel, come sullo schermo vero
-          float vu = clamp(cc.x / 3.49 + 0.5, 0.0, 1.0);
-          float vv = clamp((cc.y + 0.3) / 1.92, 0.0, 1.0);
+          float vu = cc.x / PI + 0.5;
+          vu = 1.0 - abs(mod(vu, 2.0) - 1.0);
+          float vv = clamp((cc.y + 0.3) / 1.87, 0.0, 1.0);
           vec3 vid = texture2D(uVid, vec2(vu, vv)).rgb;
+          float pw = smoothstep(0.86, 1.4, cc.y);
+          if (pw > 0.001) {
+            vec3 top = vec3(0.0);
+            for (int i = 0; i < 12; i++) top += texture2D(uVid, vec2((float(i) + 0.5) / 12.0, 0.86)).rgb;
+            vid = mix(vid, top / 12.0, pw);
+          }
           // sotto l'orizzonte del palco lo schermo sfuma nel buio
           vid *= smoothstep(-0.34, -0.2, cc.y);
           col = mix(col, vid * 1.15, vk);

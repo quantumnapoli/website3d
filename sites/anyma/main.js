@@ -37,7 +37,7 @@ const gate = createGate({ score, gsap, reducedMotion });
 /* ---------------- flyer e video ufficiali: finestre (anche senza WebGL) ---------------- */
 const lenisRef = () => (window.__exp && window.__exp.lenis) || null;
 // regia condivisa con la scena 3D: carta davanti, salto a una carta, colpo sul tasto play
-const shared = { front: 0, goPoster: null, kickPlay: null };
+const shared = { front: 0, goPoster: null, kickPlay: null, openPoster: null };
 const pbox = posterWindow({ lenis: lenisRef, sfx: (n) => sfx(n) });
 const film = filmWindow({ score, lenis: lenisRef, sfx: (n) => sfx(n) });
 const posterList = $('[data-posters]');
@@ -59,7 +59,8 @@ POSTERS.forEach((p, i) => {
   posterList.appendChild(li);
 });
 const posterTicks = [...posterList.querySelectorAll('button')];
-$('[data-fly-open]').addEventListener('click', () => pbox.open(shared.front));
+// con WebGL il flyer si apre dentro la scena (shared.openPoster), senza nella finestra a tutto schermo
+$('[data-fly-open]').addEventListener('click', () => (shared.openPoster || pbox.open)(shared.front));
 $('[data-watch]').addEventListener('click', () => {
   sfx('bloom');
   if (shared.kickPlay) shared.kickPlay();
@@ -99,7 +100,7 @@ document.addEventListener('pointerdown', (e) => {
 // clic: un suono per ogni tipo di azione (fase di cattura: lo stato è ancora quello di prima del clic)
 document.addEventListener('click', (e) => {
   const t = e.target.closest('a, button');
-  if (!t || t.closest('[data-gate], [data-pbox], [data-film], [data-cine]') || t.matches('[data-watch], [data-dome-play], [data-poster], [data-fly-open]')) return;
+  if (!t || t.closest('[data-gate], [data-pbox], [data-film], [data-cine], [data-pfocus]') || t.matches('[data-watch], [data-dome-play], [data-poster], [data-fly-open]')) return;
   if (t.matches('[data-deck-toggle]')) sfx($('[data-deck]').classList.contains('is-open') ? 'close' : 'open');
   else if (t.matches('[data-deck-close]')) sfx('close');
   else if (t.matches('[data-deck-open]')) sfx('open');
@@ -234,7 +235,7 @@ createExperience({
     // i flyer del tour: l'atlante si scarica quando la scena si avvicina, o comunque qualche secondo dopo l'ingresso
     const posters = createPosters();
     posters.group.visible = false;
-    scene.add(posters.group);
+    scene.add(posters.group, posters.focusGroup);
     gate.entered.then(() => setTimeout(posters.load, 6000));
     progress(0.88);
 
@@ -412,29 +413,128 @@ createExperience({
     };
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const h = e.target.closest('a, button, .deck, [data-pbox], [data-film]') ? -1 : flyPick(e.clientX, e.clientY);
+      const h = pf.on || e.target.closest('a, button, .deck, [data-pbox], [data-film]') ? -1 : flyPick(e.clientX, e.clientY);
       if (h >= 0 && h !== flyHot) sfx('hover');
       flyHot = h;
       const c = cursor();
       if (c && h >= 0) c.classList.add('is-hover');
     }, { passive: true });
     window.addEventListener('pointerdown', (e) => {
-      flyDown = e.target.closest('a, button, .deck') ? null : { x: e.clientX, y: e.clientY, i: flyPick(e.clientX, e.clientY) };
+      flyDown = pf.on || e.target.closest('a, button, .deck') ? null : { x: e.clientX, y: e.clientY, i: flyPick(e.clientX, e.clientY) };
     });
     window.addEventListener('pointerup', (e) => {
       if (!flyDown || flyDown.i < 0) return;
       const moved = Math.hypot(e.clientX - flyDown.x, e.clientY - flyDown.y);
       const i = flyDown.i;
       flyDown = null;
-      if (moved < 10 && flyPick(e.clientX, e.clientY) === i) pbox.open(i);
+      if (moved < 10 && flyPick(e.clientX, e.clientY) === i) pfOpen(i);
     });
     // con la tastiera: lo scroll porta davanti la carta scelta nella lista
     const flyA = () => R('flyers', 0.16), flyB = () => R('flyers', 0.84);
+    const posterP = (i) => flyA() + (flyB() - flyA()) * (i / (POSTERS.length - 1));
     shared.goPoster = (i) => {
       const lenis = lenisRef();
-      const p = flyA() + (flyB() - flyA()) * (i / (POSTERS.length - 1));
-      if (lenis) lenis.scrollTo(tl.yFor(p), { duration: 1.1, force: true });
+      if (lenis) lenis.scrollTo(tl.yFor(posterP(i)), { duration: 1.1, force: true });
     };
+
+    /* ---------------- flyer aperto dentro la scena ----------------
+       Al clic la carta lascia l'anello e vola davanti alla camera, quasi a tutto schermo in verticale; la rotella,
+       lo swipe o le frecce passano alla carta dopo (scorre in alto ed entra la successiva da sotto). Esc, la ×
+       o un clic fuori dalla carta la riportano al suo posto. */
+    const pf = { on: false, k: 0, idx: 0, o: 0, phase: null, dir: 1, t: 0, next: 0, rect: null, lastStep: 0, wheelT: 0, down: null, back: null };
+    const pfEl = $('[data-pfocus]');
+    const pfTix = $('[data-pf-tix]', pfEl), pfSold = $('[data-pf-s]', pfEl);
+    $('[data-pf-hint]', pfEl).textContent = isMobile ? 'Swipe for the next poster' : 'Scroll for the next poster';
+    const pfCaption = (i) => {
+      const ps = POSTERS[i];
+      $('[data-pf-n]', pfEl).textContent = `${String(i + 1).padStart(2, '0')} / ${POSTERS.length}`;
+      $('[data-pf-c]', pfEl).textContent = ps.city;
+      $('[data-pf-d]', pfEl).textContent = ps.date;
+      pfTix.hidden = !ps.href;
+      pfSold.hidden = !!ps.href;
+      if (ps.href) { pfTix.href = ps.href; pfTix.setAttribute('aria-label', `Tickets, ${ps.city}`); }
+      pfEl.setAttribute('aria-label', `Tour poster: ${ps.city}, ${ps.date}`);
+    };
+    function pfOpen(i) {
+      if (pf.on || html.classList.contains('is-cine')) return;
+      pf.on = true; pf.idx = i; pf.o = 0; pf.phase = null;
+      pf.back = document.activeElement;
+      const lenis = lenisRef();
+      if (lenis) lenis.stop();
+      html.classList.add('is-pfocus');
+      pfEl.hidden = false;
+      requestAnimationFrame(() => pfEl.classList.add('is-open'));
+      pfCaption(i);
+      posters.sharp(i);
+      sfx('open');
+      setTimeout(() => $('[data-pf-close]', pfEl).focus({ preventScroll: true }), 60);
+    }
+    function pfClose() {
+      if (!pf.on) return;
+      pf.on = false;
+      pf.phase = null; pf.o = 0;
+      // lo scroll si porta sulla carta aperta: l'anello la riporta al suo posto, davanti
+      const lenis = lenisRef();
+      const y = tl.yFor(posterP(pf.idx));
+      if (lenis) { lenis.scrollTo(y, { immediate: true, force: true }); lenis.start(); } else window.scrollTo(0, y);
+      html.classList.remove('is-pfocus');
+      pfEl.classList.remove('is-open');
+      setTimeout(() => { if (!pf.on) pfEl.hidden = true; }, 450);
+      sfx('close');
+      if (pf.back && pf.back.focus) pf.back.focus({ preventScroll: true });
+    }
+    function pfStep(d) {
+      if (!pf.on || pf.phase) return;
+      const now = performance.now();
+      if (now - pf.lastStep < 420) return;
+      pf.lastStep = now;
+      pf.dir = d;
+      pf.next = (pf.idx + d + POSTERS.length) % POSTERS.length;
+      posters.sharp(pf.next);
+      sfx('note', pf.next % 8);
+      if (reducedMotion) { pf.idx = pf.next; pfCaption(pf.idx); return; }
+      pf.phase = 'out'; pf.t = 0;
+    }
+    shared.openPoster = pfOpen;
+    pfEl.querySelectorAll('[data-pf-step]').forEach((b) => b.addEventListener('click', () => pfStep(Number(b.dataset.pfStep))));
+    $('[data-pf-close]', pfEl).addEventListener('click', pfClose);
+    window.addEventListener('keydown', (e) => {
+      if (!pf.on) return;
+      if (e.key === 'Escape') { e.preventDefault(); pfClose(); return; }
+      if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key) && !(e.key === ' ' && e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); pfStep(1); return; }
+      if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); pfStep(-1); return; }
+      if (e.key === 'Tab') {
+        const f = [...pfEl.querySelectorAll('button, a[href]')].filter((x) => x.offsetParent !== null);
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    // rotella e trackpad: un passo per gesto (un gesto finisce dopo 200 ms di quiete, o dopo 800 ms continui)
+    window.addEventListener('wheel', (e) => {
+      if (!pf.on) return;
+      e.preventDefault();
+      const now = performance.now();
+      const fresh = now - pf.wheelT > 200;
+      pf.wheelT = now;
+      const dv = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (Math.abs(dv) < 4) return;
+      if (fresh || now - pf.lastStep > 800) pfStep(dv > 0 ? 1 : -1);
+    }, { passive: false });
+    window.addEventListener('pointerdown', (e) => {
+      pf.down = pf.on && !(e.target.closest && e.target.closest('button, a')) ? { x: e.clientX, y: e.clientY } : null;
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!pf.on || !pf.down) return;
+      const dx = e.clientX - pf.down.x, dy = e.clientY - pf.down.y;
+      pf.down = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) > 40) { pfStep((Math.abs(dy) >= Math.abs(dx) ? dy : dx) < 0 ? 1 : -1); return; }
+      if (Math.hypot(dx, dy) > 10 || pf.k < 0.9 || !pf.rect) return;
+      // un clic fuori dalla carta la chiude
+      const inX = Math.abs(e.clientX - innerWidth / 2) <= pf.rect.w / 2;
+      const inY = Math.abs(e.clientY - (innerHeight / 2 + pf.rect.y)) <= pf.rect.h / 2;
+      if (!(inX && inY)) pfClose();
+    });
     const flyN = $('[data-fly-n]'), flyC = $('[data-fly-c]'), flyD = $('[data-fly-d]'), flyS = $('[data-fly-s]'), flyCap = $('.fly');
 
     /* ---------------- tasto play di particelle ---------------- */
@@ -553,7 +653,7 @@ createExperience({
       const now = performance.now();
       const dts = Math.max(0.008, (now - cine.drag.t) / 1000);
       cine.yaw -= dx * k;
-      cine.pitch = THREE.MathUtils.clamp(cine.pitch + dy * k, -0.35, 1.35);
+      cine.pitch = THREE.MathUtils.clamp(cine.pitch + dy * k, -0.35, 1.45);
       cine.vy = (-dx * k) / dts; cine.vp = (dy * k) / dts;
       cine.drag = { x: e.clientX, y: e.clientY, t: now };
       cine.last = now;
@@ -567,7 +667,7 @@ createExperience({
       cine.fov = THREE.MathUtils.clamp(cine.fov + e.deltaY * 0.03, 38, 96);
       cine.last = performance.now();
     }, { passive: false });
-    window.addEventListener('touchmove', (e) => { if (cine.on && !e.target.closest('.cine__bar')) e.preventDefault(); }, { passive: false });
+    window.addEventListener('touchmove', (e) => { if ((cine.on && !e.target.closest('.cine__bar')) || pf.on) e.preventDefault(); }, { passive: false });
 
     /* ---------------- tour: righe ↔ marcatori ---------------- */
     const rows = $$('[data-dates] li');
@@ -704,7 +804,7 @@ createExperience({
         cine.vid += ((cine.on && cine.playing ? 1 : 0) - cine.vid) * Math.min(1, dt * 1.4);
         if (cine.k > 0) {
           if (cine.on && !cine.drag) {
-            cine.yaw += cine.vy * dt; cine.pitch = THREE.MathUtils.clamp(cine.pitch + cine.vp * dt, -0.35, 1.35);
+            cine.yaw += cine.vy * dt; cine.pitch = THREE.MathUtils.clamp(cine.pitch + cine.vp * dt, -0.35, 1.45);
             cine.vy *= Math.exp(-dt * 3); cine.vp *= Math.exp(-dt * 3);
             // fermo da qualche secondo: lo sguardo gira piano da solo, per mostrare tutta la cupola
             if (now - cine.last > 3500) cine.yaw += dt * 0.07;
@@ -937,7 +1037,19 @@ createExperience({
         const fx = seg(p, flyA(), flyB(), lin) * (NP - 1);
         const fi = Math.floor(fx);
         const turnT = Math.min(NP - 1, fi + smooth(clamp01(((fx - fi) - 0.3) / 0.4)));
-        flyTurn += (turnT - flyTurn) * Math.min(1, dt * 8);
+        // con un flyer aperto l'anello segue la carta scelta, sotto il velo
+        flyTurn += ((pf.k > 0 ? pf.idx : turnT) - flyTurn) * Math.min(1, dt * 8);
+        pf.k = reducedMotion ? (pf.on ? 1 : 0) : clamp01(pf.k + (pf.on ? 1 : -1) * dt / 0.6);
+        if (pf.phase === 'out') {
+          pf.t += dt / 0.2;
+          pf.o = pf.dir * Math.min(1, pf.t) * Math.min(1, pf.t);
+          if (pf.t >= 1) { pf.idx = pf.next; pfCaption(pf.idx); pf.phase = 'in'; pf.t = 0; }
+        } else if (pf.phase === 'in') {
+          pf.t += dt / 0.36;
+          pf.o = -pf.dir * Math.pow(1 - Math.min(1, pf.t), 3);
+          if (pf.t >= 1) { pf.phase = null; pf.o = 0; }
+        }
+        pf.rect = posters.focus({ k: pf.k, idx: pf.idx, o: pf.o, camera, mobile: isMobile, dt });
         if (flyVis < 0.6) flyHot = -1;
         flyHotK += ((flyHot >= 0 ? 1 : 0) - flyHotK) * Math.min(1, dt * 8);
         posters.update({ vis: flyVis, turn: flyTurn, t, hot: flyHot >= 0 ? flyHot : posters.lastHot ?? -1, hotK: flyHotK });
@@ -954,7 +1066,7 @@ createExperience({
           flyS.classList.toggle('is-sold', !ps.href);
           flyCap.classList.remove('is-swap'); void flyCap.offsetWidth; flyCap.classList.add('is-swap');
           posterTicks.forEach((b, k) => { b.classList.toggle('is-current', k === front); if (k === front) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-          if (flyVis > 0.5 && !html.classList.contains('is-demo')) sfx('note', front % 8);
+          if (flyVis > 0.5 && !pf.on && pf.k === 0 && !html.classList.contains('is-demo')) sfx('note', front % 8);
         }
 
         /* tasto play: il pulsante HTML (accessibile) copre l'anello di particelle */
@@ -979,6 +1091,8 @@ createExperience({
     if (api.demo) api.demo.stop();
     const x = document.querySelector('[data-cine-exit]');
     if (document.documentElement.classList.contains('is-cine') && x) x.click();
+    const pc = document.querySelector('[data-pf-close]');
+    if (document.documentElement.classList.contains('is-pfocus') && pc) pc.click();
     if (api.lenis) api.lenis.scrollTo(api.timeline.yFor(p), { duration: 2.2, force: true });
     else window.scrollTo({ top: api.timeline.yFor(p), behavior: reducedMotion ? 'instant' : 'smooth' });
   }));

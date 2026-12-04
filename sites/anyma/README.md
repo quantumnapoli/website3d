@@ -318,6 +318,42 @@ Per rendere gli effetti più definiti:
   La causa: l'indice interpolato, che arrivava come 5,9999 invece di 6. Ora viene arrotondato.
 - Uscendo dalla sfera mentre il film caricava, il video ripartiva in sottofondo. Ora resta fermo.
 
+### Tredicesima richiesta (04/12/2026)
+
+> Non mi piacciono due cose. Allora, è bellissimo all'interno della Sphere. Hai capito perfettamente quello che volevo fare, però la Sphere è fatta proprio che tu vedi tutto completamente. Quindi, se riusciamo a riempirlo, va bene; altrimenti deve essere bloccato il movimento, la rotazione, per vedere tutto fin dove lo schermo è pieno. Ora prova a immaginare di riempirlo totalmente, perché la sfera di Las Vegas si fa 360°.
+>
+> Seconda cosa: non mi piacciono le interazioni quando apri i flyer. Molto bello come hai fatto circolare. Ci va un qualcosa di molto più pulito: clicchi e si apre quasi full screen, ovviamente in verticale, l'immagine. Però non come foto, ma direttamente all'interno, che poi puoi scrollare.
+>
+> E poi l'altra cosa: idem per il video. Quando clicchi e apri il video, dovrebbe partire full screen, almeno da desktop, poi vediamo da mobile, con le thumbnail sotto più piccole che ti puoi cambiare il video.
+
+**Cupola piena a 360°** (`js/dome.js`): il film non lascia più vuoti.
+- Davanti al palco occupa 180°; dietro c'è lo stesso film a specchio, che si raccorda senza salti a ±90° e alle spalle.
+  In verticale va dall'orizzonte allo zenit, con le proporzioni del 16:9 quasi intatte.
+- Allo zenit i pixel del film convergerebbero a ventaglio: lì sfuma nel colore medio della parte alta del fotogramma
+  (12 campioni). Lo sguardo può salire fino a 83°.
+
+**Flyer aperti dentro la scena** (`js/posters.js`, `main.js`). La finestra-foto resta solo per i browser senza WebGL.
+- Al clic la carta lascia il suo posto sull'anello e vola davanti alla camera, quasi a tutto schermo in verticale:
+  - su computer occupa l'88% dell'altezza;
+  - su telefono il 90% della larghezza.
+- La scena dietro si scurisce con un velo, ma resta viva: l'anello continua a girare.
+- La carta parte con la cella dell'atlante e sfuma nel flyer a piena risoluzione appena arriva. I flyer vicini si precaricano.
+- **Si scrolla dentro**: rotella o trackpad (un flyer per gesto), swipe in alto/in basso o di lato, frecce, PagSu/PagGiù.
+  La carta scorre verso l'alto ed entra la successiva da sotto, con la sua nota.
+- Esc, la × o un clic fuori dalla carta la riportano al suo posto. Lo scroll si allinea al flyer aperto, quindi l'anello
+  si ferma su quello.
+- Didascalia: numero, città, data, biglietti o "Sold out".
+- **Comandi:**
+  - frecce su/giù a destra;
+  - suggerimento "Scroll / Swipe for the next poster";
+  - Tab che resta dentro la finestra.
+
+**Video a tutto schermo** (`js/media.js`):
+- su computer la finestra entra in tutto schermo (API Fullscreen); il player occupa la vista;
+- sotto, una barra con titolo e autori e le 9 miniature piccole (112 px); il titolo di ogni video compare al passaggio;
+- Esc esce dal tutto schermo e chiude la finestra;
+- su telefono la finestra occupa tutta la vista: video 16:9, titolo e miniature sotto.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

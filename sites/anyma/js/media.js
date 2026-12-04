@@ -111,15 +111,39 @@ export function filmWindow({ score, lenis, sfx }) {
   let cur = -1;
   VIDEOS.forEach((v, i) => {
     const li = document.createElement('li');
-    li.innerHTML = `<button type="button" data-film-i="${i}"><img src="media/videos/${v.id}.jpg" alt="" width="480" height="360" loading="lazy"><span class="t"></span><span class="w mono"></span></button>`;
+    // miniature piccole: il titolo compare al passaggio (e resta per i lettori di schermo)
+    li.innerHTML = `<button type="button" data-film-i="${i}"><img src="media/videos/${v.id}.jpg" alt="" width="480" height="360" loading="lazy"><span class="t"></span></button>`;
     li.querySelector('.t').textContent = v.title;
-    li.querySelector('.w').textContent = v.by;
     li.querySelector('button').setAttribute('aria-label', `Play ${v.by} – ${v.title}`);
     list.appendChild(li);
   });
+  // da computer il video parte a tutto schermo (API Fullscreen sulla finestra, con le miniature dentro);
+  // su telefono la finestra occupa già tutta la vista
+  const FINE = window.matchMedia('(pointer: fine)').matches;
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const goFull = () => {
+    if (!FINE || fsEl()) return;
+    const r = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen && el.webkitRequestFullscreen();
+    if (r && r.catch) r.catch(() => {});
+  };
+  const leaveFull = () => {
+    if (fsEl() !== el) return;
+    const r = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen();
+    if (r && r.catch) r.catch(() => {});
+  };
+  let wasFull = false;
+  // Esc a tutto schermo lo gestisce il browser (esce dal tutto schermo): con lui si chiude anche la finestra
+  const onFs = () => {
+    if (fsEl() === el) wasFull = true;
+    else if (wasFull) { wasFull = false; if (!el.hidden && el.classList.contains('is-open')) m.close(); }
+  };
+  document.addEventListener('fullscreenchange', onFs);
+  document.addEventListener('webkitfullscreenchange', onFs);
   const m = modal(el, {
     lenis,
     onClose: () => {
+      wasFull = false;
+      leaveFull();
       frame.innerHTML = '';
       cur = -1;
       if (score) score.duck(false);
@@ -140,7 +164,9 @@ export function filmWindow({ score, lenis, sfx }) {
     const t = document.createElement('span'); t.className = 't'; t.textContent = v.title;
     const w = document.createElement('span'); w.className = 'w mono'; w.textContent = v.by;
     now.append(t, w);
-    list.querySelectorAll('button').forEach((b, k) => b.classList.toggle('is-current', k === i));
+    list.querySelectorAll('button').forEach((b, k) => { b.classList.toggle('is-current', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    const cb = list.children[i];
+    if (cb) cb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
   }
   list.addEventListener('click', (e) => {
     const b = e.target.closest('[data-film-i]');
@@ -152,6 +178,7 @@ export function filmWindow({ score, lenis, sfx }) {
       // la musica del sito si fa da parte, come con il player Spotify
       if (score) score.duck(true);
       m.open();
+      goFull();
       play(i);
       setTimeout(() => $('[data-film-close]', el).focus({ preventScroll: true }), 60);
     },
