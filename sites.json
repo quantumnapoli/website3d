@@ -327,11 +327,11 @@
       "url": "https://davidguetta-3d-concept.netlify.app",
       "status": "live",
       "category": "DJ e produttore · Parigi",
-      "concept": "Six times No. 1 — la sua foto si sgretola in particelle che diventano il logo e poi i numeri della carriera, tipografia variabile, in inglese",
+      "concept": "Six times No. 1 — apertura guidata dallo scroll (la scritta passa dietro di lui, la foto si sgretola), poi un colore per blocco e le stesse particelle che diventano logo, onda, mirror ball, numeri e laser",
       "colors": {
-        "bg": "#060606",
-        "fg": "#f4f4f1",
-        "accent": "#2340ff"
+        "bg": "#0b0b0c",
+        "fg": "#eeebe3",
+        "accent": "#2433ff"
       }
     }
   ]

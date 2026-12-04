@@ -35,10 +35,15 @@ if len(sys.argv) > 6:
         for mm in (mask, soft): ImageDraw.Draw(mm).rectangle(box, fill=0)
 out = Image.composite(g, bg, soft)
 rgb = Image.merge('RGB', (out, out, out))
-rgb.save(f'{outdir}/guetta.jpg', quality=84, optimize=True, progressive=True)
+import os
+name = os.environ.get('PREFIX', 'guetta')
+rgb.save(f'{outdir}/{name}.jpg', quality=84, optimize=True, progressive=True)
+# sagoma sola (per il livello davanti alla scritta): stessa immagine, alfa = maschera morbida
+fig = rgb.copy(); fig.putalpha(soft)
+fig.save(f'{outdir}/{name}-fig.webp', quality=82, method=6)
 # mappa di luminanza piccola: R = luce della figura, A = sagoma
 # PNG grigio + alfa: 560 px per il desktop, 440 per il ritaglio mobile bastano al campionamento
 sw = 560 if out.width >= out.height * 1.3 else 440; sh = round(sw * out.height / out.width)
 lum = g.resize((sw, sh), Image.LANCZOS); m = mask.resize((sw, sh), Image.LANCZOS)
-Image.merge('LA', (lum, m)).save(f'{outdir}/guetta-lum.png', optimize=True)
+Image.merge('LA', (lum, m)).save(f'{outdir}/{name}-lum.png', optimize=True)
 print(out.size, (sw, sh))

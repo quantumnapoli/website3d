@@ -1,4 +1,4 @@
-# David Guetta — Six times No. 1 (v2)
+# David Guetta — Six times No. 1 (v2.2)
 
 > Valgono sempre anche `docs/PROMPT-BASE.md` (livello di qualità) e `docs/BRIEF.md` (regole operative).
 > La prima versione (video MiniMax H3 + tessere a specchio) è archiviata in `v1/` ed è online su `/v1/`.
@@ -21,6 +21,10 @@ Seconda revisione (vale questa per l'apertura):
 
 > Vabbè, ma mezza cagata. Diciamo, da un lato molto meglio, dall'altro la prima cosa ci deve essere una sua foto. Va bene il logo, ma il logo dovrebbe andare nel secondo blocco. Dovremmo creare un qualcosa sulla sua foto che faccia dire wow. O facciamo la sua foto particellare, o comunque facciamo la sua foto che poi dopo si intreccia e diventa particellare con il logo.
 
+Terza revisione (vale questa per font, apertura e colori):
+
+> Allora, il font fa veramente cagare. Rispetto a quello del logo devi migliorarlo assolutamente. Devi creare sempre qualcosa di memorabile: all'inizio ci deve essere l'homepage che deve essere un'animazione gestita dallo scroll. Inoltre, i blocchi non possono essere tutti uguali: cambia colore ad ogni scroll, e ognuno deve avere qualcosa di incredibile che si porta da un blocco all'altro.
+
 ## Dati del progetto
 
 - **Brand**: David Guetta (DJ e produttore, Parigi, 1967)
@@ -33,8 +37,8 @@ Seconda revisione (vale questa per l'apertura):
   convertita in bianco e nero con lo sfondo abbassato: la versione modificata resta CC BY-SA 4.0. Credito nella hero
   e nel footer. Per il pitch va sostituita con una foto stampa ufficiale: basta rilanciare
   `scripts/prep-hero-photo.py` (desktop: crop `0.17,0.17,0.87,0.76`, sfondo `0.14`, sfumatura `0.70` →
-  `guetta.jpg` + `guetta-lum.png`; mobile, ritaglio più verticale: crop `0.23,0.09,0.81,0.84`, sfumatura `0.66` →
-  `guetta-m.jpg` + `guetta-m-lum.png`). Le mappe di luminanza sono PNG grigio+alfa da 560/440 px.
+  `guetta.jpg` + `guetta-fig.webp` + `guetta-lum.png`; mobile, ritaglio più verticale: crop `0.23,0.09,0.81,0.84`, sfumatura `0.66` →
+  `guetta-m.jpg` + `guetta-m-fig.webp` + `guetta-m-lum.png`, con `PREFIX=guetta-m`). Le mappe di luminanza sono PNG grigio+alfa da 560/440 px.
 - **Materiali forniti**: logo ufficiale (bianco su nero, PNG 600×600), vettorializzato in `media/brand/logo.svg`
   (potrace, sorgente in `raw/davidguetta/ref/`).
 - **Informazioni verificate**: scheda fatti con fonte per ogni riga in `FACTS.md`. Sul sito si usano **solo** quei fatti.
@@ -43,82 +47,87 @@ Seconda revisione (vale questa per l'apertura):
 
 - **Niente video**: il committente li ha esclusi nella revisione. Il movimento è tutto in WebGL e tipografia.
 - **Niente 3D a mesh**: al posto delle tessere a specchio, un unico sistema di particelle (30.000 su desktop, 14.000 su mobile).
-- **Monocromo**: nero `#060606` e bianco `#F4F4F1`, un solo momento blu `#2340FF` (I'm Good (Blue)). Niente accenti per capitolo.
+- **Un colore per blocco** (terza revisione): nero `#0B0B0C`, osso `#EEEBE3`, blu `#2433FF`, arancio `#FF5A1F`, lime `#D7FF3D`.
+  Il fondo è un livello fisso sotto la scena: a ogni cambio di blocco il nuovo colore si apre a cerchio, guidato dallo
+  scroll, dal punto in cui stanno le particelle. Testo, particelle e nav prendono il colore del blocco.
 - **Una sola foto, vera**: niente volti generati con l'AI. La foto apre il sito e diventa particelle.
 - **v1 riutilizzata**: copy e fatti (`FACTS.md`), struttura cronologica, motore condiviso; la v1 resta consultabile su `/v1/`.
 
 ## Concept
 
-- **Idea portante**: *Dall'uomo al segno.* All'avvio la polvere compone il ritratto di David a braccia aperte
-  (United at Home, Miami), poi la foto vera si accende sotto i punti. Con lo scroll la foto si sgretola, pezzo per
-  pezzo, con una linea di luce sul bordo, e lascia solo le particelle: queste si staccano e diventano il logo
-  DAVID GUETTA nel secondo blocco. Da lì si sciolgono e si ricompongono nei numeri della carriera.
-- **Particelle (eroe)**: forme campionate da canvas (logo SVG e testo in Archivo 900 Expanded). Shader proprio:
-  passaggio forma → forma con ritardo diverso per ogni particella, piccola esplosione a metà strada, deriva leggera
-  a riposo, repulsione dal puntatore e dal dito, blending additivo.
-- **Foto in particelle**: campionamento pesato sulla luce, solo dentro la sagoma; le zone chiare stanno più avanti
-  (rilievo con la parallasse). Foto e particelle usano lo stesso rumore: dove la foto si spegne, lì si accendono i punti.
-- **Forme in ordine**: foto → logo → campo di polvere (testo) → **7** (album) → **14** → **2** → **1B** → **55** → **22** →
-  campo (Future Rave) → **6** → monolito → di nuovo il logo nel finale.
-- **Tipografia variabile**: Archivo con assi `wdth` 62–125 e `wght` 100–900 animati da GSAP tramite variabili CSS
-  (`--w`, `--g`). PARIS e SIX passano da Condensed Thin a Expanded Black con lo scroll; l'album al centro dello
-  schermo si allarga; le due righe dei singoli sono una Expanded Black e una Condensed Light; FUTURE RAVE scorre
-  in orizzontale come contorno. IBM Plex Mono per date, anni ed etichette.
+- **Idea portante**: *Dall'uomo al segno, e il segno attraversa tutto.* L'apertura è un'unica animazione guidata
+  dallo scroll (pin di 520svh): si parte dal primo piano del viso, la camera si allarga fino alle braccia aperte
+  (United at Home, Miami) mentre la scritta gigante SIX TIMES / WORLD NO. 1 scorre **dietro** di lui (tre piani:
+  foto di sfondo, scritta, sagoma scontornata). Poi la foto si sgretola, con una linea di luce sul bordo, e restano
+  le particelle, che nel secondo blocco diventano il logo DAVID GUETTA.
+- **L'elemento che passa da un blocco all'altro**: le stesse particelle cambiano forma e movimento a ogni blocco:
+  foto → logo → **onda sonora** che vibra più forte man mano che si legge il manifesto → **mirror ball** che ruota (Paris)
+  → **7** (album) → polvere (singoli) → **14 · 2 · 1B · 55 · 22** → **ventaglio di laser** che oscilla (Future Rave)
+  → **6** → monolito → di nuovo il logo. Il cerchio del nuovo colore nasce sempre dalle particelle.
+- **Particelle**: forme campionate da canvas (logo SVG, cifre in Guetta Display 900) o generate (onda, sfera a paralleli
+  e meridiani, raggi). Shader proprio: passaggio con ritardo per particella, piccola esplosione a metà strada, movimento
+  proprio per forma (onda, rotazione, oscillazione), repulsione da puntatore e dito, alpha premoltiplicata per stare
+  bene su ogni colore di fondo.
+- **Tipografia**: **Guetta Display**, ricavato da Urbanist (SIL OFL) con la A senza traversa (Λ) come nel logo: la A è
+  la V capovolta, assi variabili compresi (fontTools). Usato in maiuscolo per titoli, numeri e la scritta dell'apertura;
+  Urbanist per testi ed etichette. PARIS e SIX passano da Thin largo a Black stretto con lo scroll, l'album al centro
+  prende peso, le due righe dei singoli sono una Black che si inclina con la velocità dello scroll e una Thin, FUTURE RAVE scorre in contorno.
 - **Effetti dal catalogo GSAP**: 046 letter shuffle (anno nella nav ed etichette), 006 paragraph highlight (manifesto),
-  024 opposing marquee (singoli), 010 horizontal giant text (Future Rave).
+  024 opposing marquee con inclinazione dalla velocità (singoli), 010 horizontal giant text (Future Rave).
 - **Call to action**: una sola nel finale (davidguetta.com) più il link nella nav.
 
 ## Storyboard
 
-| # | Sezione | Scroll | Particelle | Tipografia |
-|---|---|---|---|---|
-| 1 | Hero | 200svh | polvere → ritratto in punti → foto; con lo scroll la foto si sgretola in punti | nome, "Scroll", credito della foto |
-| 1b | Il segno | 150svh | i punti della foto diventano il logo | "Paris, 1967" / "Six times World No. 1 DJ" in mono |
-| 2 | Manifesto | pin 240vh | campo di polvere sullo sfondo | paragrafo che si accende parola per parola |
-| 3 | Paris | 1 schermo e mezzo | campo | PARIS da 62/150 a 125/900, club in elenco |
-| 4 | Albums | 1 schermo | **7** a destra | 7 righe, quella al centro si allarga (hover su desktop) |
-| 5 | Singles | 1 schermo | campo | due righe in direzioni opposte, larghezze opposte |
-| 6 | Numbers | 5 × 112vh | **14 · 2 · 1B · 55 · 22** | titolo e testo a sinistra |
-| 7 | Blue | su 55 e 22 | come sopra | lo sfondo diventa blu pieno |
-| 8 | Future Rave | pin 300vh | campo | FUTURE RAVE in contorno che attraversa lo schermo; date di United at Home |
-| 9 | Six | pin 320vh | **6** | SIX che si allarga, sei anni che si accendono |
-| 10 | Now | 1 schermo | monolito di particelle | Stade de France, DNA, The O2 |
-| 11 | Finale | 120svh | di nuovo il logo | bottone magnetico davidguetta.com |
+| # | Sezione | Colore | Scroll | Particelle | Tipografia |
+|---|---|---|---|---|---|
+| 1 | Apertura | nero | pin 520svh | foto: primo piano → braccia aperte → si sgretola | SIX TIMES / WORLD NO. 1 dietro di lui |
+| 1b | Il segno | osso | 170svh | logo | "Paris, 1967" / "Six times World No. 1 DJ" |
+| 2 | Manifesto | blu | pin 260vh | onda sonora sotto il testo, cresce con la lettura | paragrafo che si accende parola per parola |
+| 3 | Paris | arancio | 1 schermo e mezzo | mirror ball che ruota | PARIS Λ da Thin a Black, club in elenco |
+| 4 | Albums | nero | 1 schermo | **7** (polvere su mobile) | riga al centro che prende peso |
+| 5 | Singles | lime | 1 schermo | polvere | righe opposte inclinate dalla velocità |
+| 6 | Numbers | osso, nero, arancio, blu, blu | 5 × 125vh | **14 · 2 · 1B · 55 · 22** | titolo e testo a sinistra |
+| 7 | Future Rave | nero/lime | pin 320vh | ventaglio di laser | FUTURE RAVE in contorno; date di United at Home |
+| 8 | Six | lime | pin 330vh | **6** | SIX che prende peso, sei anni che si accendono |
+| 9 | Now | nero | 1 schermo | monolito (polvere su mobile) | Stade de France, DNA, The O2 |
+| 10 | Finale | osso | 120svh | di nuovo il logo | bottone magnetico davidguetta.com, crediti |
 
 ## Checklist (da `docs/PROMPT-BASE.md`, con le deroghe sopra)
 
-- [x] Scena WebGL narrativa: un sistema di particelle che segue tutta la storia, con parallasse del puntatore
-- [x] Hero fotografica: foto vera che si sgretola in particelle (shader con rumore condiviso foto/punti)
-- [x] Morphing: 12 forme, passaggio con ritardo per particella ed esplosione controllata
+- [x] Apertura guidata dallo scroll: zoom dal viso, scritta tra sfondo e sagoma, sgretolamento in particelle
+- [x] Scena WebGL narrativa: un sistema di particelle che attraversa tutti i blocchi, con parallasse del puntatore
+- [x] Morphing: 14 forme, 3 con movimento proprio (onda, mirror ball, laser)
 - [x] Effetti particellari interattivi (puntatore e touch respingono le particelle)
-- [x] Reveal tipografici: letter shuffle, highlight per parola, assi variabili animati, titoli a parole
-- [x] Sezioni pinned: manifesto, Future Rave, Six
-- [x] Transizione di colore: il blu che invade su "I'm Good (Blue)"
-- [x] Microinterazioni: cursore, album che si allargano (al centro su touch), bottone magnetico
-- [x] Fallback senza WebGL (logo e numeri in HTML) e `prefers-reduced-motion`
+- [x] Un colore per blocco, con passaggio a cerchio guidato dallo scroll; nav che cambia colore
+- [x] Reveal tipografici: letter shuffle, highlight per parola, peso e spaziatura animati
+- [x] Sezioni pinned: apertura, manifesto, Future Rave, Six
+- [x] Microinterazioni: cursore, album che prendono peso (al centro su touch), righe inclinate dalla velocità, bottone magnetico
+- [x] Fallback senza WebGL (foto, logo e numeri in HTML) e `prefers-reduced-motion`
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
 - [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
-- [x] `impeccable detect`: nessuna segnalazione (tolti i kicker sopra i titoli, testo minimo 12px, interlinea dei singoli 1.3)
-- [x] Nessun video: media totali della pagina < 1 MB (foto, mappa di luminanza, logo SVG), `thumb.jpg` e `preview.mp4` solo per il portfolio
+- [x] `impeccable detect`: restano solo segnalazioni sulle righe dei singoli (una riga sola in display, non testo corrente)
+- [x] Nessun video: `thumb.jpg` e `preview.mp4` solo per il portfolio
 
 ### Prestazioni (`scripts/perf.mjs`, Chromium headless con rendering software SwiftShader)
 
 | viewport | fps | frame > 50 ms | long task | v1 |
 |---|---|---|---|---|
-| mobile 390×844 | 60 | 0% | 0 | 55,5 fps, 0 long task |
-| desktop 1440×900 | 32,4 | 3,4% | 51 | 21,4 fps, 27,6% > 50 ms, 338 long task |
+| mobile 390×844 | 59,8 | 0% | 0 | 55,5 fps, 0 long task |
+| desktop 1440×900 | 35,3 | 8,6% | 129 | 21,4 fps, 27,6% > 50 ms, 338 long task |
 
-Molto più leggera della v1 anche con la foto (desktop 240 KB, mobile 140 KB, mappe di luminanza 35–40 KB).
-Il desktop resta limitato dal rendering software dell'ambiente di test: su GPU vera 30.000 punti sono un carico minimo.
+Media: foto desktop 247 KB + sagoma 94 KB + mappa 137 KB; mobile 138 + 57 + 139 KB; font 2 × woff2.
+Il desktop resta limitato dal rendering software dell'ambiente di test (piani della foto a tutto schermo e cerchio
+di colore ridisegnati a ogni frame): su GPU vera è un carico minimo.
 
 ## Stato e note
 
 - Stato: pubblicato (concept dimostrativo, `noindex`)
 - URL: https://davidguetta-3d-concept.netlify.app (v1: https://davidguetta-3d-concept.netlify.app/v1/)
-- Autovalutazione (1-10): impatto visivo 8 · pulizia 9 · fedeltà al brand 9 (logo ufficiale al centro) ·
-  animazioni 8 · tipografia 9 · fluidità scroll 8 · responsive 8 · contenuti 9 (solo fatti con fonte in `FACTS.md`).
-- Da fare prima del pitch: foto stampa ufficiale al posto di quella Commons; verifica dei fatti più recenti (DJ Mag 2026, Monolith Tour 2027) con il management;
-  eventuale font proprietario del brand al posto di Archivo.
+- Autovalutazione (1-10): impatto visivo 9 · fedeltà al brand 9 (logo e Λ del logo nel carattere) · animazioni 9 ·
+  tipografia 8 · fluidità scroll 8 · responsive 8 · contenuti 9 (solo fatti con fonte in `FACTS.md`).
+- Da fare prima del pitch: foto stampa ufficiale al posto di quella Commons (rilanciare `scripts/prep-hero-photo.py`
+  con `PREFIX`, genera anche la sagoma `-fig.webp`); verifica dei fatti più recenti (DJ Mag 2026, Monolith Tour 2027)
+  con il management; eventuale font proprietario del brand al posto di Guetta Display.
 
 ## Archivio v1
 
