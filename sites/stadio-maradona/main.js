@@ -1000,6 +1000,7 @@ function build(roster, cityData) {
       xi: lineup.state.xi.map((n) => (roster ? roster.giocatori.find((p) => p.numero === n) : null)).filter(Boolean),
       slots: MODULI[lineup.state.mod].slots,
       rigori: pkRec,
+      campo: (() => { const L = fieldLayout(); return L && L.any ? { ...L, lim: { x: S.pitch.length / 2, z: S.pitch.width / 2 } } : null; })(),
     });
     passBlob = await new Promise((r) => c.toBlob(r, 'image/png'));
     if (passImg.src) URL.revokeObjectURL(passImg.src);
@@ -1017,7 +1018,8 @@ function build(roster, cityData) {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'Il mio pass Casa Azzurra' }); return; } catch { /* annullato */ }
     }
-    shareLink(`${location.origin}${location.pathname}#${lineup.toHash()}`, 'Il mio Napoli in 3D', e.currentTarget);
+    const pos = posString();
+    shareLink(`${location.origin}${location.pathname}#${lineup.toHash()}${pos ? `&pos=${pos}` : ''}`, 'Il mio Napoli in 3D', e.currentTarget);
   });
 
   /* ---------- link in arrivo: formazione o sfida ai rigori ---------- */
@@ -1545,12 +1547,22 @@ function build(roster, cityData) {
   sh.link.addEventListener('click', () => sheetPl && copyBtn(sh.link, `${location.origin}${location.pathname}#g=${sheetPl.numero}`, `${sheetPl.numero} ${sheetPl.cognome} nel Maradona in 3D`));
   // posizioni di "Sposta": solo le figurine spostate rispetto alla fila, in decimetri
   const homePos = new Map(squad.cards.map((c) => [c, { x: c.position.x, z: c.position.z }]));
+  /** posizioni sul prato: figurine e busti, con chi è stato spostato rispetto alla fila (null se la formazione è schierata) */
+  function fieldLayout() {
+    if (lineup.arranged) return null;
+    const cards = squad.cards.map((c) => { const h = homePos.get(c); return { n: c.userData.player.numero, x: c.position.x, z: c.position.z, moved: Math.hypot(c.position.x - h.x, c.position.z - h.z) > 0.05 }; });
+    const busts = heroes.items.map((it, i) => { const h = it.holder.position; return { i, n: it.player.numero, x: h.x, z: h.z, moved: Math.hypot(h.x - it.x, h.z - it.z) > 0.05 }; });
+    return { cards, busts, any: cards.some((c) => c.moved) || busts.some((b) => b.moved) };
+  }
+  function posString() {
+    const L = fieldLayout();
+    if (!L) return '';
+    return [...L.cards.filter((c) => c.moved).map((c) => `${c.n}:${c.x.toFixed(1)}:${c.z.toFixed(1)}`),
+      ...L.busts.filter((b) => b.moved).map((b) => `h${b.i}:${b.x.toFixed(1)}:${b.z.toFixed(1)}`)].join(',');
+  }
   function savePositions() {
     if (lineup.arranged) return;
-    const parts = [];
-    for (const c of squad.cards) { const h = homePos.get(c); if (Math.hypot(c.position.x - h.x, c.position.z - h.z) > 0.05) parts.push(`${c.userData.player.numero}:${c.position.x.toFixed(1)}:${c.position.z.toFixed(1)}`); }
-    heroes.items.forEach((it, i) => { const h = it.holder.position; if (Math.hypot(h.x - it.x, h.z - it.z) > 0.05) parts.push(`h${i}:${h.x.toFixed(1)}:${h.z.toFixed(1)}`); });
-    hashSet('pos', parts.join(','));
+    hashSet('pos', posString());
   }
   (function restorePositions() {
     const v = hashGet('pos');
@@ -2234,6 +2246,59 @@ if (lenis && lenis.stop) { /* Lenis resta attivo sul resto della pagina */ }
 
 /* =========================================================== pass del tifoso */
 /** Immagine 1080×1350 (formato dei social): nome, posto scelto, formazione del giorno, record ai rigori. */
+/** Prato intero visto dall'alto con lo schieramento di "Sposta": in evidenza chi è stato spostato, i busti in oro. */
+function drawField(g, { cards, busts, lim }, x0, y0, w, h) {
+  g.save();
+  g.font = '600 22px "JetBrains Mono", monospace'; g.fillStyle = '#ffd23f'; g.textAlign = 'left';
+  g.fillText('IL MIO SCHIERAMENTO', x0, y0 - 18);
+  g.fillStyle = '#123d22'; g.beginPath(); g.roundRect(x0, y0, w, h, 28); g.fill();
+  g.beginPath(); g.roundRect(x0, y0, w, h, 28); g.clip();
+  // si inquadra la zona dei giocatori (e il punto da cui guardi), non tutto il campo: x lungo il campo in verticale
+  const EYE = { x: 0, z: 13 };
+  const pts = [...cards, ...busts, EYE];
+  let minX = Math.min(...pts.map((p) => p.x)) - 4, maxX = Math.max(...pts.map((p) => p.x)) + 4;
+  let minZ = Math.min(...pts.map((p) => p.z)) - 4, maxZ = Math.max(...pts.map((p) => p.z)) + 4;
+  const aw = w - 40, ah = h - 100;
+  const k = Math.min(ah / (maxX - minX), aw / (maxZ - minZ));
+  const cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2;
+  const mx = x0 + w / 2, my = y0 + 20 + ah / 2;
+  const at = (p) => [mx + (p.z - cz) * k, my - (p.x - cx) * k];
+  const L = lim.x, Z = lim.z;
+  for (let i = -10; i < 10; i++) { const [, ya] = at({ x: i * (L / 10), z: 0 }); g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.05)'; g.fillRect(x0, ya - (L / 10) * k, w, (L / 10) * k); }
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3;
+  const rect = (xa, za, xb, zb) => { const [x1, y1] = at({ x: xa, z: za }), [x2, y2] = at({ x: xb, z: zb }); g.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); };
+  rect(-L, -Z, L, Z);
+  { const [a, ya] = at({ x: 0, z: -Z }), [b] = at({ x: 0, z: Z }); g.beginPath(); g.moveTo(a, ya); g.lineTo(b, ya); g.stroke(); }
+  { const [c0, c1] = at({ x: 0, z: 0 }); g.beginPath(); g.arc(c0, c1, 9.15 * k, 0, Math.PI * 2); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(c0, c1, 4, 0, Math.PI * 2); g.fill(); }
+  rect(L, -20.15, L - 16.5, 20.15); rect(-L, -20.15, -L + 16.5, 20.15);
+  for (const c of cards) if (!c.moved) { const [x, y] = at(c); g.fillStyle = 'rgba(238,243,248,.32)'; g.beginPath(); g.arc(x, y, Math.max(4, 0.5 * k), 0, Math.PI * 2); g.fill(); }
+  const R = Math.max(16, Math.min(20, 0.9 * k));
+  // i pallini non si coprono: se due cadono vicini, il secondo si scosta quanto basta
+  const placed = [];
+  const dot = (p, fill) => {
+    let [x, y] = at(p);
+    for (let t = 0; t < 8; t++) {
+      const o = placed.find(([px, py]) => Math.hypot(px - x, py - y) < R * 2.1);
+      if (!o) break;
+      const d = Math.hypot(x - o[0], y - o[1]) || 1, ux = d > 1 ? (x - o[0]) / d : 0.7, uy = d > 1 ? (y - o[1]) / d : 0.7;
+      x = o[0] + ux * R * 2.2; y = o[1] + uy * R * 2.2;
+    }
+    placed.push([x, y]);
+    g.fillStyle = fill; g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#04121c'; g.textAlign = 'center'; g.font = `400 ${Math.round(R * 1.15)}px beNapoli, sans-serif`; g.fillText(String(p.n), x, y + R * 0.4);
+  };
+  for (const b of busts) dot(b, b.moved ? '#ffd23f' : 'rgba(255,210,63,.55)');
+  for (const c of cards) if (c.moved) dot(c, '#37b6ea');
+  // da dove guardi con "In campo": un segno giallo che punta verso la fila
+  const [ex, ey] = at(EYE);
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(ex - 10, ey); g.lineTo(ex + 8, ey - 10); g.lineTo(ex + 8, ey + 10); g.closePath(); g.fill();
+  g.fillStyle = '#0d2a18'; g.fillRect(x0, y0 + h - 72, w, 72);
+  g.textAlign = 'left'; g.font = '500 16px "JetBrains Mono", monospace'; g.fillStyle = '#b3c0cf';
+  g.fillText('AZZURRO: SPOSTATI', x0 + 20, y0 + h - 44);
+  g.fillText('ORO: BUSTI  ◀ TU', x0 + 20, y0 + h - 20);
+  g.restore();
+}
+
 /** Figurina da condividere 1080×1350: foto ufficiale, numero, dati anagrafici e quattro statistiche con la fonte. */
 function drawPlayerCard(p, img, stagione, meta, rankOf) {
   const W = 1080, H = 1350;
@@ -2299,7 +2364,7 @@ function drawPlayerCard(p, img, stagione, meta, rankOf) {
   return c;
 }
 
-function drawPass({ nome, posto, mod, custom, xi, slots, rigori }) {
+function drawPass({ nome, posto, mod, custom, xi, slots, rigori, campo }) {
   const W = 1080, H = 1350;
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
@@ -2341,7 +2406,9 @@ function drawPass({ nome, posto, mod, custom, xi, slots, rigori }) {
   g.font = '600 22px "JetBrains Mono", monospace'; g.fillStyle = '#b3c0cf';
   g.fillText(rigori.best ? `MIGLIORE ${rigori.best.h}-${rigori.best.a}` : 'LOTTERIE VINTE', W - PAD - 300, 520);
   // formazione: mini campo verticale, si attacca verso l'alto
-  const fx = PAD, fy = 600, fw = W - PAD * 2, fh = 616;
+  // con lo schieramento personale ("Sposta") la formazione si stringe a sinistra e a destra va il prato visto dall'alto
+  const fx = PAD, fy = 600, fw = campo ? 560 : W - PAD * 2, fh = 616;
+  const narrow = !!campo;
   g.fillStyle = '#123d22'; g.beginPath(); g.roundRect(fx, fy, fw, fh, 28); g.fill();
   g.save(); g.beginPath(); g.roundRect(fx, fy, fw, fh, 28); g.clip();
   for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.05)'; g.fillRect(fx, fy + (fh / 8) * i, fw, fh / 8); }
@@ -2352,18 +2419,20 @@ function drawPass({ nome, posto, mod, custom, xi, slots, rigori }) {
   g.strokeRect(fx + fw / 2 - 90, fy + fh - 55, 180, 55);
   g.restore();
   g.font = '600 22px "JetBrains Mono", monospace'; g.fillStyle = '#ffd23f';
-  g.fillText(`FORMAZIONE ${mod}`, fx + 30, fy - 18);
-  if (!custom) { g.textAlign = 'right'; g.fillStyle = '#8fa3ba'; g.fillText('ESEMPIO, NON UFFICIALE', fx + fw - 30, fy - 18); g.textAlign = 'left'; }
+  g.fillText(`FORMAZIONE ${mod}`, fx + (narrow ? 0 : 30), fy - 18);
+  if (!custom) { g.textAlign = 'right'; g.fillStyle = '#8fa3ba'; if (narrow) g.font = '600 16px "JetBrains Mono", monospace'; g.fillText('ESEMPIO, NON UFFICIALE', fx + fw - (narrow ? 0 : 30), fy - 18); g.textAlign = 'left'; }
   xi.forEach((p, i) => {
     const [u, v] = slots[i];
     const x = fx + 70 + ((v + 1) / 2) * (fw - 140), y = fy + fh - 74 - ((u - 0.06) / 0.81) * (fh - 170);
-    g.fillStyle = '#37b6ea'; g.beginPath(); g.arc(x, y, 34, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#04121c'; g.textAlign = 'center'; g.font = '400 36px beNapoli, sans-serif'; g.fillText(String(p.numero), x, y + 13);
-    g.fillStyle = '#ffffff'; g.font = '700 22px "JetBrains Mono", monospace';
+    const R = narrow ? 27 : 34, max = narrow ? 9 : 12;
+    g.fillStyle = '#37b6ea'; g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#04121c'; g.textAlign = 'center'; g.font = `400 ${narrow ? 30 : 36}px beNapoli, sans-serif`; g.fillText(String(p.numero), x, y + (narrow ? 11 : 13));
+    g.fillStyle = '#ffffff'; g.font = `700 ${narrow ? 18 : 22}px "JetBrains Mono", monospace`;
     const t = p.cognome.toUpperCase();
-    g.fillText(t.length > 12 ? t.slice(0, 11) + '.' : t, x, y + 66);
+    g.fillText(t.length > max ? t.slice(0, max - 1) + '.' : t, x, y + (narrow ? 54 : 66));
     g.textAlign = 'left';
   });
+  if (campo) drawField(g, campo, fx + fw + 36, fy, W - PAD - (fx + fw + 36), fh);
   // piede
   g.font = '500 19px "JetBrains Mono", monospace'; g.fillStyle = '#6f8299';
   g.fillText('STADIO DIEGO ARMANDO MARADONA · FUORIGROTTA, NAPOLI', PAD, H - 92);

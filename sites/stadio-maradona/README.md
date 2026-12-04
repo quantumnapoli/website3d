@@ -282,6 +282,10 @@ Il vecchio "tira in porta" (un tocco, un portiere a capsule) è sostituito da un
    scelto (settore, anello, fila, posto), il mini campo con la tua formazione e il record ai rigori. Si condivide o
    si scarica; tutto resta sul telefono, niente viene inviato. In basso: "progetto dimostrativo non ufficiale · non è
    un biglietto".
+   Se con **Sposta** hai riposizionato figurine o busti, il pass aggiunge **"Il mio schieramento"**: il campo visto
+   dall'alto, inquadrato sulla zona dei giocatori, con gli spostati in azzurro (numero di maglia), i busti in oro, gli
+   altri come puntini tenui e un triangolo giallo nel punto da cui guardi con "In campo". Il link condiviso dal pass
+   porta anche le posizioni (`#xi=…&pos=…`): chi lo apre ritrova formazione e schieramento.
 3. **Sfida ai rigori via link**: a fine lotteria "Sfida un amico" crea `#sfida=4-3&da=Nome`; l'amico apre il link,
    accetta la sfida e alla fine il sito dice chi ha vinto (conta lo scarto, a parità i gol). Il record personale
    (giocate, vinte, migliore) resta in `localStorage` e finisce nel pass.
@@ -412,7 +416,7 @@ Scartati, con il motivo:
   figurina visibile accanto al pannello, successivo, Esc), zero errori.
 - `scripts/check-extra.mjs [--only=desktop|mobile]`: i quindici miglioramenti (busti su richiesta, guida, ricerca e
   filtro, posizione in rosa, fuoco, link della scheda, confronto, figurina PNG, piroetta, swipe, rigore dalla scheda,
-  posizioni ripristinate e salvate nel link, collisioni), zero errori.
+  posizioni ripristinate e salvate nel link, collisioni, pass con lo schieramento e link con `pos=`), zero errori.
 
 ## Stato e note
 

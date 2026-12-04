@@ -162,6 +162,22 @@ for (const vp of VPS) {
   ok(`${tag} figurine senza compenetrazione`, dist > 0.85 && Math.hypot(q35.wx - p35.wx, q35.wz - p35.wz) > 0.2, `distanza ${dist.toFixed(2)}`);
   const h = await b.page.evaluate(() => location.hash);
   ok(`${tag} posizioni salvate nel link`, /pos=[^&]*37:/.test(h), h);
+  // pass del tifoso con lo schieramento: immagine con il prato e link con le posizioni
+  await click(b.page, '#b-move');
+  await b.page.evaluate(() => { window.__copied = ''; try { navigator.clipboard.writeText = async (t) => { window.__copied = t; }; } catch { /* sola lettura */ } });
+  await click(b.page, '#x-pass');
+  await b.page.fill('#p-name', 'Test');
+  await b.page.evaluate(() => document.querySelector('#passpop').requestSubmit());
+  await b.page.waitForFunction(() => !document.querySelector('#p-actions').hidden, null, { timeout: 30000 });
+  if (!vp.isMobile) {
+    const [dl] = await Promise.all([b.page.waitForEvent('download', { timeout: 30000 }).catch(() => null), click(b.page, '#p-down')]);
+    if (dl) await dl.saveAs(join(out, `pass-${vp.name}.png`));
+    ok(`${tag} pass con lo schieramento scaricato`, !!dl);
+    await click(b.page, '#p-share');
+    await b.page.waitForTimeout(400);
+    const link = await b.page.evaluate(() => window.__copied);
+    ok(`${tag} link del pass con le posizioni`, /xi=.*&pos=.*31:4\.0:6\.0/.test(link) && /37:/.test(link), link.replace(/^.*#/, '#'));
+  }
   ok(`${tag} nessun errore (link)`, b.errors.length === 0, b.errors.slice(0, 3).join(' | '));
   await b.ctx.close();
 }
