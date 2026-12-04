@@ -624,7 +624,7 @@ html.is-pfocus .copy, html.is-pfocus .meter, html.is-pfocus .deck, html.is-pfocu
 .pfocus__row { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .pfocus__s { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
 .pfocus__s[hidden], .pfocus .tix[hidden] { display: none; }
-.pfocus__hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+.pfocus__hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
 .pfocus__mouse { position: relative; width: 12px; height: 18px; border: 1px solid var(--steel); border-radius: 7px; }
 .pfocus__mouse::after { content: ""; position: absolute; left: 50%; top: 4px; width: 2px; height: 4px; margin-left: -1px; border-radius: 1px; background: var(--blue); animation: pf-wheel 1.6s ease-in-out infinite; }
 @keyframes pf-wheel { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(6px); opacity: 0; } 100% { opacity: 0; } }
@@ -682,7 +682,7 @@ html.is-menu .hud, html.is-menu .meter, html.is-menu .deck, html.is-menu .copy, 
   .menu__n { width: 34px; }
   .menu__t { flex: 1 1 calc(100% - 42px); font-size: clamp(22px, 6.4vw, 28px); }
   .menu__m { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 3px 10px; padding-left: 42px; }
-  .menu__d, .menu__h { text-align: left; font-size: 10px; letter-spacing: .1em; }
+  .menu__d, .menu__h { text-align: left; font-size: 11px; letter-spacing: .08em; }
   .menu__list a.is-now .menu__n::after { margin-left: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
