@@ -51,10 +51,11 @@ function track(promises) {
 // Coordinate normalizzate: altezza del ritaglio = 1, x centrata, y = 0 in alto.
 const HEAD_V = 0.4; // il mento cade al 40% dell'altezza (mezzo busto a braccia conserte)
 
-function samplePersona(img, n) {
+function samplePersona(img, n, opt = {}) {
   // Punteggiato a diffusione d'errore: la luce del volto diventa densità di punti
   // (come un'incisione), invece di punti a caso tinti più o meno chiari. Si legge molto meglio.
-  const UP = 2; // l'immagine si lavora a risoluzione doppia per un punteggiato più fine
+  const UP = opt.up ?? 2; // l'immagine si lavora a risoluzione doppia per un punteggiato più fine
+  const headV = opt.headV ?? HEAD_V;
   const W = img.naturalWidth * UP, H = img.naturalHeight * UP;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -65,13 +66,14 @@ function samplePersona(img, n) {
   const NP = W * H;
   const alpha = new Float32Array(NP), lum = new Float32Array(NP);
   for (let k = 0; k < NP; k++) {
-    alpha[k] = d[k * 4 + 3] / 255;
     lum[k] = (0.2126 * d[k * 4] + 0.7152 * d[k * 4 + 1] + 0.0722 * d[k * 4 + 2]) / 255;
+    // mezza faccia su fondo nero: la maschera nasce dalla luce, non dal canale alfa
+    alpha[k] = opt.lumMask ? clamp01((lum[k] - 0.035) / 0.08) : d[k * 4 + 3] / 255;
   }
   const A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : alpha[y * W + x];
 
   // livelli automatici sul volto: ogni foto esce con lo stesso contrasto
-  const faceY = H * HEAD_V;
+  const faceY = H * headV;
   const smp = [];
   for (let i = 0; i < 6000; i++) {
     const k = (Math.random() * faceY * W) | 0;
@@ -104,7 +106,7 @@ function samplePersona(img, n) {
     const diff = lum[k] - m;
     det[k] = Math.min(1, Math.abs(diff) * 6);
     // tono finale: luce + dettaglio locale rinforzato, un filo di gamma per aprire le ombre
-    tone[k] = clamp01(Math.pow(lum[k], 0.85) * 0.7 + 0.3 * m + diff * (y < faceY * 1.1 ? 1.6 : 0.9));
+    tone[k] = clamp01(Math.pow(lum[k], 0.85) * 0.7 + 0.3 * m + diff * (y < faceY * 1.1 ? (opt.detail ?? 1.6) : 0.9));
   }
 
   // densità: luce del pixel, volto più denso del corpo, bordo del ritaglio sfumato
@@ -115,7 +117,7 @@ function samplePersona(img, n) {
     for (let x = 0; x < W; x++) {
       const k = y * W + x;
       if (alpha[k] < 0.3) continue;
-      const v = alpha[k] * (0.04 + 0.96 * Math.pow(tone[k], 1.45)) * wy;
+      const v = alpha[k] * (0.04 + 0.96 * Math.pow(tone[k], opt.gamma ?? 1.45)) * wy;
       dens[k] = v; sum += v;
     }
   }
@@ -176,11 +178,11 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }`;
 
 const personaVert = /* glsl */`
-uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW;
-uniform vec3 uOrigin, uPOrigin, uMouse;
-attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir;
+uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim;
+uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin;
+attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle;
-float vLumS;
+float vLumS; float vRv = 1.;
 vec2 rot(vec2 v, float a){ float c = cos(a), s = sin(a); return vec2(c*v.x + s*v.y, -s*v.x + c*v.y); }
 float ease(float t){ return t*t*(3.-2.*t); }
 void main(){
@@ -215,17 +217,34 @@ void main(){
   p += vec3(sin(aRnd.y*50. + uTime*2.), cos(aRnd.z*50. + uTime*1.7), sin(aRnd.w*50. + uTime*1.3)) * (1. - settle) * .12;
 
 
+  // CARICAMENTO: le particelle compongono le mezze facce ai lati dello schermo, poi volano nel ritratto
+  float lm = 1.;
+  if (uLoad > 0.) {
+    vec3 lp = aLoad.xyz * uLScale + uLOrigin;
+    lp += aDir * .0025 * sin(uTime * 1.4 + aRnd.w * 40.) * uLScale;
+    float rv = smoothstep(aRnd.x * .82, aRnd.x * .82 + .18, uLReveal);
+    lp += aDir * vec3(1.6, 1.2, 1.) * (1. - rv) * (1. + aRnd.y);
+    float tt = clamp((1. - uLoad) * 1.45 - aRnd.y * .45, 0., 1.);
+    float e = tt * tt * (3. - 2. * tt);
+    vec3 arc = vec3(aDir.x * .9, aDir.y * .6 + .25, 1.2 + aRnd.z * 1.6) * sin(e * 3.1416);
+    p = mix(lp, p, e) + arc;
+    lm = e;
+    settle = mix(1., settle, e);
+    vLumS = mix(aLoad.w, aLE.x, e);
+    vRv = rv;
+  }
+
   // esplosione (riapertura) e dispersione con lo scroll
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) / -mv.z;
-  vLum = aLE.x; vEdge = aLE.y; vSettle = settle;
+  gl_PointSize = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) / -mv.z;
+  vLum = vLumS; vEdge = aLE.y * lm; vSettle = settle;
   // bordo basso sfumato (il ritaglio finisce al petto)
-  float fade = mix(1., smoothstep(-1., -.74, position.y), settle);
-  vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade;
+  float fade = mix(1., mix(1., smoothstep(-1., -.74, position.y), settle), lm);
+  vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm);
 }`;
 
 const personaFrag = /* glsl */`
@@ -366,7 +385,13 @@ function computeLayout() {
   const Hp = wide ? Math.min(h * 0.96, (w * 0.42) / asp) : Math.min(h * 0.46, (w * 0.64) / asp);
   const top = wide ? h / 2 - h * 0.05 : h / 2 - h * 0.12;
   const cx = wide ? w * 0.235 : w * 0.25;
+  // mezze facce del caricamento: tagliate dal bordo dello schermo, a tutta altezza (su mobile in diagonale)
+  const la = people.length ? people[0].laspect : 0.5;
+  const Hl = wide ? h * 1.0 : Math.min(h * 0.42, (w * 0.5) / la);
   people.forEach((p, i) => {
+    p.u.uLScale.value = Hl;
+    if (wide) p.u.uLOrigin.value.set(i === 0 ? -w / 2 : w / 2, h / 2, 0.4);
+    else p.u.uLOrigin.value.set(i === 0 ? -w / 2 : w / 2, i === 0 ? h / 2 - h * 0.03 : -h / 2 + Hl, 0.4);
     p.u.uPScale.value = Hp;
     p.u.uPOrigin.value.set(i === 0 ? -cx : cx, top, 0);
     p.u.uVisW.value = w;
@@ -420,26 +445,43 @@ function buildScene(imgs) {
   });
 
   // le due persone
-  for (const img of [imgs.a, imgs.b]) {
+  [[imgs.a, imgs.la], [imgs.b, imgs.lb]].forEach(([img, limg], idx) => {
     const data = samplePersona(img, N);
+    // mezza faccia del caricamento: stessi N punti, accoppiati al ritratto per quota (dall'alto in basso),
+    // così nel morph la fronte va alla fronte e il mento scende verso il busto
+    const ld = samplePersona(limg, N, { up: 1, headV: 0.8, lumMask: true, gamma: 1.9, detail: 1.1 });
+    const byY = (pos) => Array.from({ length: N }, (_, i) => i).sort((a, b) => pos[b * 3 + 1] - pos[a * 3 + 1]);
+    const oP = byY(data.pos), oL = byY(ld.pos);
+    const aLoad = new Float32Array(N * 4);
+    const lx0 = idx === 0 ? 0 : -ld.aspect; // x della mezza faccia: dal bordo dello schermo verso il centro
+    for (let r = 0; r < N; r++) {
+      const i = oP[r], j = oL[r];
+      aLoad[i * 4] = ld.pos[j * 3] + ld.aspect / 2 + lx0;
+      aLoad[i * 4 + 1] = ld.pos[j * 3 + 1];
+      aLoad[i * 4 + 2] = ld.pos[j * 3 + 2] * 0.5;
+      aLoad[i * 4 + 3] = ld.le[j * 3];
+    }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(data.pos, 3));
     g.setAttribute('aLE', new THREE.BufferAttribute(data.le, 3));
     g.setAttribute('aRnd', new THREE.BufferAttribute(data.rnd, 4));
     g.setAttribute('aDir', new THREE.BufferAttribute(data.dir, 3));
+    g.setAttribute('aLoad', new THREE.BufferAttribute(aLoad, 4));
     const u = {
       uIn: { value: 0 }, uMode: { value: 0 }, uExplode: { value: 0 }, uScatter: { value: 0 }, uTime: { value: 0 }, uTilt: { value: 0 },
       uSize: { value: 30 }, uPScale: { value: 1 }, uMouseF: { value: 0 }, uVisW: { value: 10 },
       uOrigin: { value: new THREE.Vector3() }, uPOrigin: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector3(99, 99, 0) },
-      uC1: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Vector3() },
+      uC1: { value: new THREE.Vector3(...rgb('#3a3a40')) }, uGlow: { value: new THREE.Vector3(...rgb('#b9b9c2')) },
+      uLoad: { value: 1 }, uLReveal: { value: 0 }, uLScale: { value: 1 }, uLOrigin: { value: new THREE.Vector3() }, uDim: { value: 1 },
     };
+    u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: personaVert, fragmentShader: personaFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
     pts.frustumCulled = false;
     scene.add(pts);
-    people.push({ pts, u, aspect: data.aspect });
-  }
+    people.push({ pts, u, aspect: data.aspect, laspect: ld.aspect });
+  });
 
   // due sfere-bottone (punti distribuiti su una spirale di Fibonacci)
   const ON = isMobile ? 3200 : 6500;
@@ -539,6 +581,8 @@ function enterPeople(theme, fromX, fromY) {
     p.u.uMode.value = th.mode;
     p.u.uOrigin.value.copy(origin);
     p.u.uExplode.value = 0;
+    gsap.killTweensOf([p.u.uLoad, p.u.uDim]);
+    p.u.uLoad.value = 0; p.u.uDim.value = 1;
     p.u.uIn.value = reducedMotion ? 1 : 0.0001;
   }), null, 0);
   if (!reducedMotion) {
@@ -620,7 +664,8 @@ function choose(theme, btn) {
   }
   const dur = reducedMotion ? 0.5 : ENTER_DUR[theme];
   S.attract.copy(screenToWorld(cx, cy));
-  tl.to(S, { pull: 1.2, duration: 0.5, ease: 'power2.in' }, 0)
+  tl.to(people.map((p) => p.u.uExplode), { value: 1, duration: 0.6, ease: 'power2.in' }, 0)
+    .to(S, { pull: 1.2, duration: 0.5, ease: 'power2.in' }, 0)
     .add(() => { S.dustTint = rgb(th.glow); }, 0.3)
     .to(S, { pull: 0, duration: 2.2, ease: 'power2.out' }, 0.7)
     .add(wave(th, cx, cy, null), 0.3)
@@ -756,13 +801,19 @@ function enterGate() {
   if (!btn) return Promise.resolve();
   return new Promise((res) => {
     gsap.set('.intro__enter', { visibility: 'visible' });
-    gsap.to('.intro__count', { autoAlpha: 0.25, duration: 0.6 });
+    gsap.to('.intro__count', { autoAlpha: 0.5, duration: 0.6 });
     gsap.fromTo('.intro__enter', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' });
     btn.focus({ preventScroll: true });
     const go = () => {
       btn.removeEventListener('click', go);
       sfx.unlock(); sfx.open();
-      gsap.to('.intro__enter', { autoAlpha: 0, duration: 0.35, onComplete: res });
+      gsap.to(['.intro__enter', '.intro__tag'], { autoAlpha: 0, duration: 0.35 });
+      if (useGL && people.length) {
+        const d = reducedMotion ? 0.01 : 2.6;
+        gsap.to(people.map((p) => p.u.uLoad), { value: 0, duration: d, ease: 'power1.inOut', stagger: 0.12 });
+        gsap.to(people.map((p) => p.u.uDim), { value: 0.3, duration: d, ease: 'power1.in' });
+      }
+      gsap.delayedCall(reducedMotion ? 0.1 : 0.9, res);
     };
     btn.addEventListener('click', go);
   });
@@ -777,21 +828,27 @@ async function start() {
 
   const pa = loadImage('media/persona-a.png');
   const pb = loadImage('media/persona-b.png');
+  const la = loadImage('media/loader-a.png');
+  const lb = loadImage('media/loader-b.png');
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-  track([pa, pb, fonts]);
+  track([la, lb, pa, pb, fonts]);
+  const t0 = performance.now();
 
   gsap.to('.intro__half', { scaleX: 0.04, duration: 0.6, ease: 'power2.out' });
   const counter = () => {
-    load.shown += (load.target - load.shown) * 0.08;
-    if (load.target === 1 && load.shown > 0.995) load.shown = 1;
-    count.textContent = String(Math.round(load.shown * 100)).padStart(3, '0');
+    // avanzamento reale, ma mai più veloce di ~2,6 s: le facce devono avere il tempo di comporsi
+    const cap = reducedMotion ? 1 : Math.min(1, (performance.now() - t0) / 2600);
+    load.shown += (Math.min(load.target, cap) - load.shown) * 0.08;
+    if (load.target === 1 && cap === 1 && load.shown > 0.995) load.shown = 1;
+    count.textContent = String(Math.round(load.shown * 100));
+    people.forEach((p) => { p.u.uLReveal.value = load.shown; });
     gsap.set('.intro__half', { scaleX: Math.max(0.04, load.shown) });
   };
   gsap.ticker.add(counter);
 
-  const [a, b] = await Promise.all([pa, pb, fonts]);
-  if (useGL && a && b) {
-    try { buildScene({ a, b }); } catch (e) { console.warn(e); useGL = false; noWebGLFallback(); }
+  const [a, b, fa, fb] = await Promise.all([pa, pb, la, lb, fonts]);
+  if (useGL && a && b && fa && fb) {
+    try { buildScene({ a, b, la: fa, lb: fb }); } catch (e) { console.warn(e); useGL = false; noWebGLFallback(); }
   } else if (useGL) { useGL = false; noWebGLFallback(); }
   await new Promise((res) => { const iv = setInterval(() => { if (load.shown >= 1) { clearInterval(iv); res(); } }, 50); });
   gsap.ticker.remove(counter);

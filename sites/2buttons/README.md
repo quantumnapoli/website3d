@@ -30,7 +30,14 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - **Idea portante**: due bottoni che aprono **la stessa pagina in due modi diversi**. La hero mostra sempre
   le due persone insieme, staccate e a tutto schermo; cambia il colore e il modo in cui le particelle arrivano.
   (Revisione del committente: niente persona che cammina, niente "un bottone = una persona".)
-- **Loader**: contatore reale (immagini + font) sopra una linea che si riempie; a 100 compare "Entra con il suono":
+- **Loader a mezze facce** (idea e riferimento grafico del committente): ai lati dello schermo le due mezze facce
+  (tagliate sul naso, una per bordo) si compongono di particelle man mano che sale la percentuale; al centro "2Buttons",
+  "3D Creative Agency" (testo del riferimento del committente), barra luminosa e "Loading xx%". Le immagini sono
+  `media/loader-a.png` / `loader-b.png` (scala di grigi su nero, ricavate dalla foto in studio, ingrandite 3×): per cambiarle
+  basta sovrascriverle. Il progresso è reale ma dura almeno 2,6 s, per dare tempo alle facce di comporsi.
+  Con "Entra" ogni particella vola dalla mezza faccia al suo posto nel ritratto (accoppiate per quota) e i ritratti restano
+  in grigio, attenuati, dietro i due bottoni. Al click esplodono e rientrano nel modo e nel colore scelti.
+- Contatore e barra: a 100 compare "Entra con il suono":
   il click accende l'audio (i browser lo permettono solo dopo un gesto), così i due bottoni suonano già al passaggio.
   Poi la linea si spezza e le due metà diventano i due bottoni.
 - **Bottoni di particelle** (revisione del committente: i bottoni CSS non andavano): due sfere vive di particelle
