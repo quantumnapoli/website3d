@@ -10,6 +10,31 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Brief homepage (v1.0, 4 dicembre 2026)
+
+Il brief della homepage è salvato testuale in `BRIEF-HOMEPAGE.md` e **prevale** sui testi precedenti: struttura in
+8 sezioni con titoli, copy e CTA obbligatori; layout, motion e visual liberi.
+
+| # | Sezione | Come è realizzata |
+|---|---|---|
+| 01 | Hero (`h1` "Crea qualcosa di cui parleranno.") | busti bianchi di particelle, eyebrow, testo, CTA "Scopri cosa possiamo fare" → `#territori` |
+| 02 | Manifesto | scrollando i busti si disintegrano e la polvere scrive le tre frasi una dopo l'altra (le righe uguali restano ferme, le parole nuove si sciolgono e si ricompongono); poi salto verso lo schermo e lampo. Le frasi sono anche testo vero (`.mf__lines`, nascosto solo visivamente con WebGL); il paragrafo si accende parola per parola (006) |
+| 03 | Non guardare. Entra. | portfolio dei due bottoni che aprono i rettangoli; schede marcate "Concept 3D" o "Brand di fantasia"; CTA "Esplora le esperienze" → raccolta dei siti |
+| 04 | Ogni storia merita il suo mondo. | intro + marquee (024) + scena pinnata con 4 territori (titoli 031) e nuvola di punti: cubo, nodo, arco, scintilla |
+| 05 | Due pulsanti. Una direzione. | titolo a lettere mescolate (046) con i bottoni in orbita; carte BUTTON 01 Strategy / BUTTON 02 Execution, ciascuna col suo bottone; sintesi dove i due bottoni si toccano |
+| 06 | L'effetto wow è solo l'inizio. | percorso pinnato Attract → Engage → Remember → Act: il blu corre sulla linea fino al rosso di Act (verticale su mobile); marquee delle azioni; promessa; "Belle esperienze. Solide fondamenta." con le 7 voci |
+| 07 | Le grandi idee meritano grandi collaborazioni. | due carte For brands / For agencies, collegate ai contatti |
+| 08 | Chiusura | eyebrow, "Pronto a premere il primo pulsante?", bottone 3D come nell'intro (si abbassa e suona), CTA "Iniziamo dalla tua idea." |
+
+Footer: payoff "Built to be talked about.". Un solo `h1` (il titolo dell'intro è un paragrafo).
+
+Accessibilità e percorso alternativo: link "Salta l'introduzione animata"; con `prefers-reduced-motion` niente scene
+pinnate (portfolio a griglia, territori e percorso in pagina, frasi del manifesto visibili); senza WebGL la hero è foto
++ testo e il manifesto è testo. Nessun contenuto richiede un'animazione per essere letto.
+
+**Da definire col committente**: il canale di contatto delle CTA finali (oggi puntano a `#contatti`, cercare
+`js-contact` in `index.html`); nome del brand nel logo ("2Buttons") rispetto a "Two Buttons" del brief.
+
 ## Dati del progetto
 
 - **Brand**: 2Buttons (agenzia del committente: è il suo sito, non un concept di un brand terzo)
@@ -103,7 +128,7 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 ## Test
 
 - `?pick=blue` o `?pick=red`: preme da solo il bottone appena compare (per gli screenshot).
-- `prefers-reduced-motion`: niente onda né esplosione, i ritratti compaiono già composti.
+- `prefers-reduced-motion`: niente onda né esplosione, i ritratti compaiono già composti; nessuna scena pinnata.
 - `?nogl`: forza il fallback senza WebGL (foto in scala di grigi su gradiente CSS).
 
 ## Checklist
@@ -113,8 +138,8 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - [x] Parallax multilivello: polvere su 3 piani di profondità + ritratto + testo
 - [x] Morphing: dal caos (onda o esplosione) ai ritratti, e dai ritratti alla polvere
 - [x] Transizioni non banali: onda di gradiente dal bottone, esplosione al cambio persona
-- [x] Reveal tipografici: titolo lettera per lettera, Creative Direction a lettere rimescolate, manifesto parola per parola
-- [x] Sezioni pinnate con timeline in scrub (Creative Direction, manifesto, portfolio orizzontale)
+- [x] Reveal tipografici: titolo parola per parola, "Due pulsanti. Una direzione." a lettere rimescolate, manifesto parola per parola
+- [x] Sezioni pinnate con timeline in scrub (manifesto particellare, esperienze, territori, metodo, percorso)
 - [x] Effetti GSAP dal catalogo `docs/gsap/` (046, 006, 024, 031, 011, 001), riscritti in `main.js`
 - [x] Illuminazione dinamica: gradiente che segue il tema, contorni accesi
 - [x] Effetti particellari
@@ -126,7 +151,6 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 
 - URL: https://duebuttons.netlify.app (Netlify `duebuttons`). `2buttons.netlify.app` è già preso da un altro account:
   serve un altro nome o un dominio proprio.
-- Stato: loader, bottoni, hero, Chi siamo, Servizi, Portfolio e footer pronti.
-- Da confermare: i testi di Chi siamo e dei servizi, la palette definitiva, i lavori veri da mettere in portfolio e i contatti
-  (la call to action per ora non c'è).
+- Stato: loader, bottoni e homepage completa secondo il brief (8 sezioni) pronti.
+- Da confermare: il canale di contatto delle CTA, la palette definitiva, i lavori veri da mettere in portfolio.
 - Prossimi passi possibili: ricostruzione 3D dei due (img2threejs), mezze facce del loader dal file originale del riferimento.

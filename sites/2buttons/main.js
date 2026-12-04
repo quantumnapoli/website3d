@@ -3,7 +3,7 @@
 // col suo gradiente e il suo modo di entrare:
 //   blu   = "onda": le particelle arrivano da sinistra come una corrente e si posano da sinistra a destra;
 //   rosso = "esplosione": le particelle esplodono dal bottone, riempiono lo schermo e implodono nei volti.
-// La pagina che si apre è la stessa: 2Buttons, le due persone staccate, a tutto schermo.
+// La pagina che si apre è la stessa: le due persone staccate, a tutto schermo, e la homepage del brief in 8 sezioni.
 // Suoni: sound.js (Web Audio sintetizzato, nessun file).
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, createStage, smoothScroll, customCursor, noWebGLFallback,
@@ -11,8 +11,8 @@ import {
 import * as sfx from './sound.js';
 
 const THEMES = {
-  blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', kicker: 'Aperto col blu', lead: "Due persone, un'unica agenzia. Il blu ci porta come un'onda.", switch: 'Riapri col rosso' },
-  red: { mode: 1, c1: '#ff525c', c2: '#bd1726', glow: '#ff9aa1', other: 'blue', kicker: 'Aperto col rosso', lead: "Due persone, un'unica agenzia. Il rosso ci fa esplodere e ricomporre.", switch: 'Riapri col blu' },
+  blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Riapri col rosso' },
+  red: { mode: 1, c1: '#ff525c', c2: '#bd1726', glow: '#ff9aa1', other: 'blue', switch: 'Riapri col blu' },
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -186,8 +186,8 @@ const personaVert = /* glsl */`
 uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uOrbR, uInk;
 uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin, uOrbC;
 uniform vec4 uLMap;
-uniform float uText, uWarp;
-attribute vec3 aText;
+uniform float uText, uSwap, uWarp;
+attribute vec3 aT1, aT2, aT3;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
 float vLumS; float vRv = 1.;
@@ -269,12 +269,18 @@ void main(){
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
 
-  // SCENA 2: dalla polvere dei busti si forma "Creiamo esperienze immersive" (poco meno di metà delle particelle)
+  // MANIFESTO: dalla polvere dei busti si scrivono le tre frasi (poco meno di metà delle particelle).
+  // Nel cambio frase le parole uguali restano ferme; quelle nuove si sciolgono in polvere e si ricompongono
   float isT = step(aRnd.w, .46);
   float tt = ease(clamp(uText * 1.5 - aRnd.x * .5, 0., 1.)) * isT;
-  vec3 tp = aText + vec3(sin(uTime * 1.2 + aRnd.y * 40.), cos(uTime * 1.1 + aRnd.z * 40.), 0.) * .006;
+  float s1 = ease(clamp(uSwap * 1.6 - aRnd.x * .6, 0., 1.));
+  float s2 = ease(clamp((uSwap - 1.) * 1.6 - aRnd.x * .6, 0., 1.));
+  vec3 tp = mix(mix(aT1, aT2, s1), aT3, s2);
+  float sw = sin(s1 * 3.1416) * step(.0001, length(aT2 - aT1)) + sin(s2 * 3.1416);
+  tp += (aDir * vec3(1., 1.4, 2.) + vec3(0., .25, 0.)) * sw * (.12 + aRnd.y * .42);
+  tp += vec3(sin(uTime * 1.2 + aRnd.y * 40.), cos(uTime * 1.1 + aRnd.z * 40.), 0.) * .006;
   p = mix(p, tp, tt);
-  // EFFETTO WOW: la scritta si stacca e vola contro lo schermo, come un salto nell'iperspazio
+  // EFFETTO WOW: l'ultima frase si stacca e vola contro lo schermo, come un salto nell'iperspazio
   float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
   p.xy *= 1. + w * 1.3;
   p.z += w * (11. + aRnd.z * 6.);
@@ -408,7 +414,7 @@ let stage, bg, lenis;
 const dustLayers = [];
 const people = [];
 const orbs = {};
-const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0, text: 0, warp: 0, follow: false, orbShow: 0 };
+const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0, text: 0, swap: 0, warp: 0, follow: false, orbShow: 0 };
 const layout = { visH: 1, visW: 1 };
 
 function visibleAt(z) {
@@ -445,41 +451,62 @@ function computeLayout() {
   }
 }
 
-// SCENA 2: i punti della scritta "Creiamo esperienze immersive", campionati da un canvas e portati in unità del mondo
+// MANIFESTO: i punti delle tre frasi, campionati da un canvas e portati in unità del mondo.
+// Stesso corpo per le tre frasi; una riga che non cambia tra una frase e la successiva tiene gli stessi punti
+const PHRASES = [['Non basta', 'essere online.'], ['Non basta', 'essere belli.'], ['Bisogna essere', 'indimenticabili.']];
 let textKey = '';
 function buildTextTargets() {
   const { visW, visH } = layout;
   const wide = !isMobile && window.innerWidth > window.innerHeight * 0.9;
-  const lines = wide ? ['Creiamo esperienze', 'immersive'] : ['Creiamo', 'esperienze', 'immersive'];
-  const key = lines.join('|') + Math.round(visW * 100);
+  const key = `${Math.round(visW * 100)}x${Math.round(visH * 100)}`;
   if (key === textKey || !people.length) return;
   textKey = key;
   const cw = 1800;
-  const c = document.createElement('canvas');
-  const g = c.getContext('2d', { willReadFrequently: true });
   const font = (fs) => `600 ${fs}px Geist, system-ui, sans-serif`;
-  g.font = font(200);
-  const widest = Math.max(...lines.map((l) => g.measureText(l).width));
+  const m = document.createElement('canvas').getContext('2d');
+  m.font = font(200);
+  const widest = Math.max(...PHRASES.flat().map((l) => m.measureText(l).width));
   const fs = Math.floor((200 * cw * 0.98) / widest);
-  const lh = fs * 0.98;
-  const ch = Math.ceil(lh * lines.length + fs * 0.25);
-  c.width = cw; c.height = ch;
-  g.fillStyle = '#fff'; g.font = font(fs); g.textAlign = 'center'; g.textBaseline = 'middle';
-  lines.forEach((l, i) => g.fillText(l, cw / 2, fs * 0.6 + i * lh));
-  const d = g.getImageData(0, 0, cw, ch).data;
-  const on = [];
-  for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) if (d[(y * cw + x) * 4 + 3] > 140) on.push(x, y);
-  const boxW = visW * (wide ? 0.84 : 0.9), sc = boxW / cw;
-  const cy = visH * (wide ? 0.04 : 0.06);
-  people.forEach((p) => {
-    const a = p.pts.geometry.attributes.aText;
-    for (let i = 0; i < N; i++) {
-      const j = ((Math.random() * on.length) / 2 | 0) * 2;
-      a.array[i * 3] = (on[j] + Math.random() * 2 - cw / 2) * sc;
-      a.array[i * 3 + 1] = -(on[j + 1] + Math.random() * 2 - ch / 2) * sc + cy;
-      a.array[i * 3 + 2] = (Math.random() - 0.5) * 0.08;
+  const lh = fs * 1.02;
+  const ch = Math.ceil(lh * 2 + fs * 0.3);
+  // per ogni frase, i pixel accesi divisi per riga
+  const rows = PHRASES.map((lines) => {
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#fff'; g.font = font(fs); g.textAlign = 'center'; g.textBaseline = 'middle';
+    lines.forEach((l, i) => g.fillText(l, cw / 2, fs * 0.62 + i * lh));
+    const d = g.getImageData(0, 0, cw, ch).data;
+    const per = lines.map(() => []);
+    for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) {
+      if (d[(y * cw + x) * 4 + 3] > 140) per[Math.min(lines.length - 1, Math.floor(y / lh))].push(x, y);
     }
-    a.needsUpdate = true;
+    return per;
+  });
+  const sc = Math.min((visW * (wide ? 0.84 : 0.92)) / cw, (visH * 0.5) / ch);
+  const cy = visH * (wide ? 0.03 : 0.05);
+  people.forEach((p) => {
+    const attrs = ['aT1', 'aT2', 'aT3'].map((k) => p.pts.geometry.attributes[k]);
+    for (let i = 0; i < N; i++) {
+      let line = -1, px = 0, py = 0, pz = 0;
+      PHRASES.forEach((lines, t) => {
+        const per = rows[t];
+        const changed = lines.map((l, k) => t === 0 || l !== PHRASES[t - 1][k]);
+        // se la riga del punto non cambia rispetto alla frase precedente, il punto resta dov'è
+        if (line < 0 || changed[line]) {
+          const pool = per.map((r, k) => (changed[k] ? r.length : 0));
+          let k = (((Math.random() * pool.reduce((n, v) => n + v, 0)) / 2) | 0) * 2;
+          line = 0;
+          while (k >= pool[line]) { k -= pool[line]; line++; }
+          px = per[line][k] + Math.random() * 2; py = per[line][k + 1] + Math.random() * 2; pz = (Math.random() - 0.5) * 0.08;
+        }
+        const a = attrs[t].array;
+        a[i * 3] = (px - cw / 2) * sc;
+        a[i * 3 + 1] = -(py - ch / 2) * sc + cy;
+        a[i * 3 + 2] = pz;
+      });
+    }
+    attrs.forEach((a) => { a.needsUpdate = true; });
   });
 }
 
@@ -557,8 +584,8 @@ function buildScene(imgs) {
     // naso e occhi misurati sulle foto (coordinate normalizzate sull'altezza): x naso e y occhi nel ritratto,
     // y occhi nella mezza faccia, scala mezza faccia -> ritratto
     u.uLMap = { value: new THREE.Vector4(...(idx === 0 ? [0.06, -0.2, -0.33, 0.6] : [-0.043, -0.205, -0.335, 0.6])) };
-    u.uText = { value: 0 }; u.uWarp = { value: 0 };
-    g.setAttribute('aText', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    u.uText = { value: 0 }; u.uSwap = { value: 0 }; u.uWarp = { value: 0 };
+    for (const k of ['aT1', 'aT2', 'aT3']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(N * 3), 3));
     u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: personaVert, fragmentShader: personaFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
@@ -628,6 +655,7 @@ function buildScene(imgs) {
       p.u.uTilt.value = i === 0 ? -0.06 : 0.06;
       p.u.uScatter.value = S.scatter;
       p.u.uText.value = S.text;
+      p.u.uSwap.value = S.swap;
       p.u.uWarp.value = S.warp;
     });
   });
@@ -725,27 +753,26 @@ function morphPeople(theme) {
 function updateCopy(theme) {
   const th = THEMES[theme];
   html.dataset.theme = theme;
-  $('.js-theme-name').textContent = th.kicker;
-  $('.js-lead').textContent = th.lead;
   $('.js-switch-label').textContent = th.switch;
   $('.js-switch').setAttribute('aria-label', `${th.switch}: le due persone rientrano nell'altro modo`);
 }
 
 function revealHero(delay = 0) {
   return gsap.timeline({ delay })
-    .set(['.hero__copy', '.hero__side', '.hero__name', '.hero__scroll'], { visibility: 'visible', autoAlpha: 1 })
+    .set(['.hero__copy', '.hero__side', '.hero__name'], { visibility: 'visible', autoAlpha: 1 })
     .fromTo('.hero__name', { autoAlpha: 0, x: (i) => (i ? 16 : -16) }, { autoAlpha: 1, x: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.5)
-    .fromTo('.hero__scroll', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1)
     .to('.nav', { autoAlpha: 1, duration: 1, ease: 'power2.out' }, 0)
-    .fromTo('.hero__title .c', { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.03 }, 0)
-    .fromTo(['.hero__kicker', '.hero__lead', '.switch'], { autoAlpha: 0, y: 16 },
+    .fromTo('.hero__title .c', { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06 }, 0)
+    .fromTo(['.hero__kicker', '.hero__lead', '.hero__acts'], { autoAlpha: 0, y: 16 },
       { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.08, clearProps: 'transform' }, 0.3);
 }
 
+// H1: ogni parola sale dalla propria riga (il testo resta leggibile dagli screen reader)
 function splitTitle() {
   const t = $('.hero__title');
-  t.setAttribute('aria-label', t.textContent);
-  t.innerHTML = [...t.textContent].map((ch) => `<span class="c" aria-hidden="true">${ch}</span>`).join('');
+  const txt = t.textContent.trim();
+  t.setAttribute('aria-label', txt);
+  t.innerHTML = txt.split(/\s+/).map((w) => `<span class="hw" aria-hidden="true"><span class="c">${w}</span></span>`).join(' ');
 }
 
 function unlock() {
@@ -838,26 +865,34 @@ let scrollReady = false;
 function setupScroll() {
   if (scrollReady) return;
   scrollReady = true;
-  // hero pinnata in tre tempi:
-  // 1) i busti si disintegrano  2) la polvere forma "Creiamo esperienze immersive"
-  // 3) effetto wow: la scritta vola contro lo schermo, lampo, e dal lampo rinascono i due bottoni
-  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=320%', scrub: 0.8, pin: true } })
-    .to(S, { scatter: 1, ease: 'power1.in', duration: 0.24 }, 0)
-    .to('.hero__title', { yPercent: -20, autoAlpha: 0, ease: 'power1.in', duration: 0.18 }, 0)
-    .to(['.hero__kicker', '.hero__side', '.hero__name', '.hero__scroll'], { autoAlpha: 0, ease: 'none', duration: 0.08 }, 0)
-    .to(S, { text: 1, ease: 'power2.out', duration: 0.3 }, 0.16)
-    .fromTo('.xp__cap', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.4)
-    .to('.xp__cap', { autoAlpha: 0, duration: 0.05 }, 0.64)
-    .to(S, { warp: 1, ease: 'power1.in', duration: 0.24 }, 0.64)
-    .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.1 }, 0.8)
-    .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.12 }, 0.9)
-    .to(S, { orbShow: 1, ease: 'power2.out', duration: 0.12 }, 0.88);
+  if (reducedMotion || !useGL) {
+    // movimento ridotto o niente WebGL: nessuna scena pinnata, le frasi del manifesto sono testo in pagina
+    gsap.to(['.hero__copy', '.hero__side', '.hero__name'], { autoAlpha: 0.15, ease: 'none',
+      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  } else {
+    // hero pinnata:
+    // 1) i busti si disintegrano  2) la polvere scrive le tre frasi del manifesto, una dopo l'altra
+    // 3) effetto wow: l'ultima frase vola contro lo schermo, lampo, e dal lampo rinascono i due bottoni
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${isMobile ? 460 : 560}%`, scrub: 0.8, pin: true } })
+      .to(S, { scatter: 1, ease: 'power1.in', duration: 0.14 }, 0)
+      .to('.hero__title', { yPercent: -20, autoAlpha: 0, ease: 'power1.in', duration: 0.1 }, 0)
+      .to(['.hero__kicker', '.hero__side', '.hero__name'], { autoAlpha: 0, ease: 'none', duration: 0.05 }, 0)
+      .to(S, { text: 1, ease: 'power2.out', duration: 0.2 }, 0.09)
+      .fromTo('.xp__cap', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.2)
+      .to(S, { swap: 1, ease: 'power1.inOut', duration: 0.14 }, 0.38)
+      .to(S, { swap: 2, ease: 'power1.inOut', duration: 0.14 }, 0.6)
+      .to('.xp__cap', { autoAlpha: 0, duration: 0.04 }, 0.8)
+      .to(S, { warp: 1, ease: 'power1.in', duration: 0.14 }, 0.82)
+      .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.06 }, 0.91)
+      .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.07 }, 0.97)
+      .to(S, { orbShow: 1, ease: 'power2.out', duration: 0.07 }, 0.96);
+  }
   setupSections();
   ScrollTrigger.refresh();
 }
 
 /* ------------------------------------------------------------------ */
-/* Sezioni: Chi siamo, Creative Direction, manifesto, servizi, lavori  */
+/* Sezioni 02–08 del brief                                             */
 /* ------------------------------------------------------------------ */
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function splitWords(el, cls = 'w') {
@@ -867,39 +902,31 @@ function splitWords(el, cls = 'w') {
   return $$(`.${cls} > span`, el);
 }
 
-// nuvola di particelle dei servizi (canvas 2D): cinque forme in 3D, una per servizio, che si trasformano l'una nell'altra
+// nuvola di particelle dei territori (canvas 2D): quattro forme in 3D, una per territorio, che si trasformano l'una nell'altra
 function serviceDots(canvas) {
   const ctx = canvas.getContext('2d');
   const n = isMobile ? 1700 : 3400;
   const R = Math.random;
   const pick = (f) => Array.from({ length: n }, (_, i) => f(i));
   const jit = (v, a) => v + (R() - 0.5) * a;
-  // 01 regia: un occhio (contorno a mandorla, iride, pupilla)
-  const eye = pick(() => {
-    const r = R();
-    if (r < 0.42) { const t = R() * Math.PI * 2; const up = Math.sin(t) >= 0 ? 1 : -1; return [Math.cos(t) * 1.15, up * Math.pow(Math.abs(Math.sin(t)), 1.4) * 0.55, jit(0, 0.06)]; }
-    if (r < 0.8) { const t = R() * Math.PI * 2; const rr = 0.42 + R() * 0.06; return [Math.cos(t) * rr, Math.sin(t) * rr, jit(0, 0.06)]; }
-    const t = R() * Math.PI * 2, rr = Math.sqrt(R()) * 0.18; return [Math.cos(t) * rr, Math.sin(t) * rr, jit(0.05, 0.04)];
-  });
-  // 02 siti 3D: un cubo di spigoli
+  // prodotto: un cubo di spigoli
   const E = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
   const V = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [(v & 1 ? 1 : -1) * 0.68, (v & 2 ? 1 : -1) * 0.68, (v & 4 ? 1 : -1) * 0.68]);
   const cube = pick(() => { const [a, b] = E[(R() * 12) | 0]; const t = R(); return V[a].map((c, j) => jit(c + (V[b][j] - c) * t, 0.03)); });
-  // 03 motion: un nodo a trifoglio, un'unica linea che si avvolge
+  // brand: un nodo a trifoglio, un'unica linea che si avvolge
   const knot = pick(() => { const t = R() * Math.PI * 2; return [jit((Math.sin(t) + 2 * Math.sin(2 * t)) / 3, 0.07), jit((Math.cos(t) - 2 * Math.cos(2 * t)) / 3, 0.07), jit(-Math.sin(3 * t) / 3, 0.07)]; });
-  // 04 brand: il monogramma "2B"
-  const glyph = (() => {
-    const c = document.createElement('canvas'); c.width = 240; c.height = 160;
-    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = '700 150px Geist, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText('2B', 120, 86);
-    const d = g.getImageData(0, 0, 240, 160).data; const on = [];
-    for (let y = 0; y < 160; y += 2) for (let x = 0; x < 240; x += 2) if (d[(y * 240 + x) * 4] > 128) on.push([x, y]);
-    return pick(() => { const [x, y] = on[(R() * on.length) | 0] || [120, 80]; return [jit((x - 120) / 95, 0.01), jit(-(y - 82) / 95, 0.01), jit(0, 0.18)]; });
-  })();
-  // 05 AI: una scintilla a quattro punte con due stelle più piccole
+  // attivazioni: una scintilla a quattro punte con due stelle più piccole
   const star = (cx, cy, s) => { let x, y; do { x = R() * 2 - 1; y = R() * 2 - 1; } while (Math.pow(Math.abs(x), 0.5) + Math.pow(Math.abs(y), 0.5) > 1); return [cx + x * s, cy + y * s, jit(0, 0.12 * s)]; };
   const spark = pick(() => { const r = R(); return r < 0.74 ? star(-0.12, 0, 1.05) : r < 0.88 ? star(0.82, 0.62, 0.32) : star(0.78, -0.6, 0.22); });
-  const shapes = [eye, cube, knot, glyph, spark];
+  // cultura: un arco su due colonne, con il basamento a gradini
+  const arch = pick(() => {
+    const r = R();
+    if (r < 0.42) { const t = R() * Math.PI, rr = 0.62 + R() * 0.2; return [Math.cos(t) * rr, 0.12 + Math.sin(t) * rr, jit(0, 0.3)]; }
+    if (r < 0.82) { const sd = R() < 0.5 ? -1 : 1; return [sd * (0.72 + R() * 0.2), -0.86 + R() * 0.98, jit(0, 0.3)]; }
+    const st = (R() * 2) | 0; return [jit(0, 2.3 - st * 0.3), -0.92 - st * 0.1, jit(0, 0.5 - st * 0.08)];
+  });
+  // ordine dei territori: prodotto (cubo), brand (nodo), cultura (arco), attivazioni (scintilla)
+  const shapes = [cube, knot, arch, spark];
   const rnd = pick(() => [R(), R(), R(), R() < 0.3 ? 1 : 0]);
   const dir = pick(() => { const t = R() * Math.PI * 2, u = R() * 2 - 1, q = Math.sqrt(1 - u * u); return [Math.cos(t) * q, u, Math.sin(t) * q]; });
   let m = 0, on = false, W = 0, H = 0, dpr = 1;
@@ -915,7 +942,7 @@ function serviceDots(canvas) {
     const t = performance.now() / 1000;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    const k = Math.min(3, Math.floor(m)), f = m - k;
+    const k = Math.min(shapes.length - 2, Math.floor(m)), f = m - k;
     const A = shapes[k], B = shapes[k + 1];
     const ay = t * 0.35 + m * 1.2, ax = 0.32 + Math.sin(t * 0.3) * 0.08;
     const ca = Math.cos(ay), sa = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
@@ -938,7 +965,7 @@ function serviceDots(canvas) {
     }
   };
   return {
-    setMorph(v) { m = Math.max(0, Math.min(4, v)); },
+    setMorph(v) { m = Math.max(0, Math.min(shapes.length - 1, v)); },
     run(v) {
       if (v === on) return;
       on = v;
@@ -951,103 +978,38 @@ function setupSections() {
   // titoli di sezione: le parole salgono dalla propria riga
   $$('.js-rise').forEach((el) => {
     const w = splitWords(el, 'rw');
-    gsap.from(w, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: el, start: 'top 82%' } });
+    if (!reducedMotion) gsap.from(w, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: el, start: 'top 85%' } });
   });
-  $$('.js-fade').forEach((el) => gsap.from(el, { autoAlpha: 0, y: 24, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+  if (!reducedMotion) $$('.js-fade').forEach((el) => gsap.from(el, { autoAlpha: 0, y: 24, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
 
-  // CREATIVE DIRECTION — effetto 046 (letter shuffle): sezione pinnata, le lettere entrano in ordine casuale
-  const cd = $('.cd');
-  if (cd) {
-    const word = $('.cd__word');
-    const label = word.textContent.trim();
-    word.setAttribute('aria-label', label);
-    word.innerHTML = label.split(' ').map((w) => `<span class="cd__w" aria-hidden="true">${[...w].map((ch) => `<span class="cd__l"><span>${ch}</span></span>`).join('')}</span>`).join(' ');
-    const letters = shuffle($$('.cd__l > span', word));
-    ScrollTrigger.create({ trigger: cd, start: 'top top', end: 'bottom bottom', pin: '.cd__stage', pinSpacing: false });
-    const dist = (cd.offsetHeight - window.innerHeight) * 0.62 / letters.length;
-    letters.forEach((l, i) => {
-      gsap.from(l, { yPercent: 112, ease: 'power4.inOut', duration: 0.8,
-        scrollTrigger: { trigger: cd, start: `top top-=${dist * i}`, end: '+=1', toggleActions: 'play none reverse none' } });
+  // 02 MANIFESTO — effetto 006 (paragraph highlight): il paragrafo si accende parola per parola con lo scroll
+  const mfp = $('.mf__p');
+  if (mfp) {
+    const w = splitWords(mfp, 'mw');
+    if (!reducedMotion) {
+      gsap.to(w, { opacity: 1, ease: 'none', stagger: 0.1,
+        scrollTrigger: { trigger: mfp, start: 'top 78%', end: 'bottom 42%', scrub: true } });
+    }
+  }
+
+  // marquee legati allo scroll (024): le righe scorrono in versi opposti
+  if (!reducedMotion) {
+    $$('.mq__row').forEach((row) => {
+      const rev = row.classList.contains('mq__row--r');
+      gsap.fromTo(row, { xPercent: rev ? -30 : 0 }, { xPercent: rev ? 0 : -30, ease: 'none',
+        scrollTrigger: { trigger: row.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });
-    gsap.timeline({ scrollTrigger: { trigger: cd, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
-      .from('.cd__kicker', { autoAlpha: 0, y: 20, duration: 0.1 }, 0)
-      .fromTo('.cd__ring', { scale: 0.4, rotation: -40 }, { scale: 1.15, rotation: 60, ease: 'none', duration: 1 }, 0)
-      .fromTo('.cd__spin', { rotation: -30 }, { rotation: 510, ease: 'none', duration: 1 }, 0)
-      .from('.cd__sub', { autoAlpha: 0, y: 30, duration: 0.12 }, 0.62)
-      .to('.cd__word', { scale: 0.92, ease: 'none', duration: 0.25 }, 0.75);
   }
 
-  // MANIFESTO — effetto 006 (paragraph highlight): le frasi si danno il cambio parola per parola
-  const mf = $('.manifesto');
-  if (mf) {
-    const paras = $$('.manifesto__p', mf).map((el) => splitWords(el, 'mw'));
-    gsap.set(paras.slice(1).flat(), { yPercent: 110 });
-    ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.manifesto__stage', pinSpacing: false });
-    const tl = gsap.timeline({ scrollTrigger: { trigger: mf, start: 'top top', end: 'bottom bottom', scrub: true } });
-    paras.forEach((w, i) => {
-      if (!paras[i + 1]) return;
-      // la frase entra solo quando l'ultima parola della precedente è uscita
-      tl.to(w, { yPercent: -110, stagger: 0.12, duration: 1, ease: 'power4.in' })
-        .to(paras[i + 1], { yPercent: 0, stagger: 0.12, duration: 1, delay: 0.12 * w.length + 0.9, ease: 'power4.out' }, '<');
-    });
-    tl.to({}, { duration: 1 });
-    gsap.to('.manifesto__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: mf, start: 'top top', end: 'bottom bottom', scrub: true } });
-  }
-
-  // SERVIZI — 024 (marquee opposti legati allo scroll) + scena pinnata: titoli che ruotano in 3D (031),
-  // indice e contatore, e una nuvola di particelle che prende una forma diversa per ogni servizio
-  const mq = $$('.mq__row');
-  if (mq.length) {
-    const st = { trigger: '.mq', start: 'top bottom', end: 'bottom top', scrub: true };
-    gsap.fromTo(mq[0], { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: st });
-    gsap.fromTo(mq[1], { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { ...st } });
-  }
-  const svx = $('.svx');
-  if (svx) {
-    const titles = $$('.svx__t', svx), texts = $$('.svx__x', svx), items = $$('.svx__index li', svx);
-    const cur = $('.svx__cur', svx);
-    const dots = serviceDots($('.svx__dots', svx));
-    const state = { m: 0 };
-    let shown = 0;
-    const sync = () => {
-      dots.setMorph(state.m);
-      const k = Math.round(state.m);
-      if (k === shown) return;
-      shown = k;
-      items.forEach((li, i) => li.classList.toggle('is-on', i === k));
-      cur.textContent = String(k + 1).padStart(2, '0');
-      gsap.fromTo(cur, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
-    };
-    gsap.set(titles.slice(1), { rotationX: -90, yPercent: 40, autoAlpha: 0 });
-    gsap.set(texts.slice(1), { autoAlpha: 0, y: 24 });
-    ScrollTrigger.create({ trigger: svx, start: 'top top', end: 'bottom bottom', pin: '.svx__stage', pinSpacing: false,
-      onToggle: (self) => dots.run(self.isActive) });
-    const tl = gsap.timeline({ scrollTrigger: { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: 0.8 }, onUpdate: sync });
-    tl.fromTo('.svx__head, .svx__index, .svx__count', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.05 }, 0)
-      .from(titles[0], { rotationX: -90, yPercent: 40, autoAlpha: 0, duration: 0.4 }, 0)
-      .from(texts[0], { autoAlpha: 0, y: 24, duration: 0.4 }, 0.1)
-      .to({}, { duration: 0.5 });
-    titles.forEach((t, i) => {
-      if (!titles[i + 1]) return;
-      const at = tl.duration();
-      tl.to(t, { rotationX: 90, yPercent: -40, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, at)
-        .to(texts[i], { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' }, at)
-        .to(state, { m: i + 1, duration: 0.9, ease: 'power2.inOut' }, at)
-        .to(titles[i + 1], { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, at + 0.4)
-        .to(texts[i + 1], { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.55)
-        .to({}, { duration: 0.6 });
-    });
-    const bst = { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true };
-    gsap.to('.svx__bar i', { scaleX: 1, ease: 'none', scrollTrigger: bst });
-    // il blu resta all'inizio della barra, il rosso ne segue la punta
-    gsap.to('.svx__bar .ob', { x: () => $('.svx__bar').offsetWidth, ease: 'none', scrollTrigger: { ...bst } });
-  }
-
-  // PORTFOLIO — i due bottoni partono uniti al centro, si separano verso due angoli opposti e tra loro si apre
+  // 03 ESPERIENZE — i due bottoni partono uniti al centro, si separano verso due angoli opposti e tra loro si apre
   // il rettangolo (il contorno si disegna dagli angoli, poi compare il sito). Finito, il lavoro si rimpicciolisce
   // e va a posarsi in una fila in basso: alla fine ci sono tutti e dieci.
   const pf = $('.pf');
-  if (pf) {
+  if (pf && reducedMotion) {
+    // movimento ridotto: griglia statica, ogni scheda porta con sé nome e settore
+    const metas = $$('.pfm', pf);
+    $$('.pfc', pf).forEach((card, k) => { if (metas[k]) card.appendChild(metas[k]); });
+  } else if (pf) {
     const cards = $$('.pfc', pf), metas = $$('.pfm', pf), n = cards.length;
     // posto nella fila in basso, rispetto al centro della card
     const slot = (k) => () => {
@@ -1094,6 +1056,130 @@ function setupSections() {
       cards.forEach((c, k) => { c.style.pointerEvents = (k === a && t < endAt) || t >= endAt ? 'auto' : 'none'; });
     });
   }
+
+  // 04 TERRITORI — scena pinnata: titoli che ruotano in 3D (031), indice e contatore,
+  // e una nuvola di particelle che prende una forma diversa per ogni territorio
+  const svx = $('.svx');
+  if (svx && !reducedMotion) {
+    const titles = $$('.svx__t', svx), texts = $$('.svx__x', svx), items = $$('.svx__index li', svx);
+    const cur = $('.svx__cur', svx);
+    const dots = serviceDots($('.svx__dots', svx));
+    const state = { m: 0 };
+    let shown = 0;
+    const sync = () => {
+      dots.setMorph(state.m);
+      const k = Math.round(state.m);
+      if (k === shown) return;
+      shown = k;
+      items.forEach((li, i) => li.classList.toggle('is-on', i === k));
+      cur.textContent = String(k + 1).padStart(2, '0');
+      gsap.fromTo(cur, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+    };
+    gsap.set(titles.slice(1), { rotationX: -90, yPercent: 40, autoAlpha: 0 });
+    gsap.set(texts.slice(1), { autoAlpha: 0, y: 24 });
+    ScrollTrigger.create({ trigger: svx, start: 'top top', end: 'bottom bottom', pin: '.svx__stage', pinSpacing: false,
+      onToggle: (self) => dots.run(self.isActive) });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: 0.8 }, onUpdate: sync });
+    tl.fromTo('.svx__head, .svx__index, .svx__count', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.05 }, 0)
+      .from(titles[0], { rotationX: -90, yPercent: 40, autoAlpha: 0, duration: 0.4 }, 0)
+      .from(texts[0], { autoAlpha: 0, y: 24, duration: 0.4 }, 0.1)
+      .to({}, { duration: 0.5 });
+    titles.forEach((t, i) => {
+      if (!titles[i + 1]) return;
+      const at = tl.duration();
+      tl.to(t, { rotationX: 90, yPercent: -40, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, at)
+        .to(texts[i], { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' }, at)
+        .to(state, { m: i + 1, duration: 0.9, ease: 'power2.inOut' }, at)
+        .to(titles[i + 1], { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, at + 0.4)
+        .to(texts[i + 1], { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.55)
+        .to({}, { duration: 0.6 });
+    });
+    const bst = { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true };
+    gsap.to('.svx__bar i', { scaleX: 1, ease: 'none', scrollTrigger: bst });
+    // il blu resta all'inizio della barra, il rosso ne segue la punta
+    gsap.to('.svx__bar .ob', { x: () => $('.svx__bar').offsetWidth, ease: 'none', scrollTrigger: { ...bst } });
+  }
+
+  // 05 METODO — effetto 046 (letter shuffle): sezione pinnata, le lettere di "Due pulsanti. Una direzione."
+  // entrano in ordine casuale mentre i due bottoni girano in orbita attorno al titolo
+  const cd = $('.cd');
+  if (cd) {
+    const word = $('.cd__word');
+    word.setAttribute('aria-label', word.textContent.trim().replace(/\s+/g, ' '));
+    $$('.cd__line', word).forEach((line) => {
+      line.setAttribute('aria-hidden', 'true');
+      line.innerHTML = line.textContent.trim().split(' ')
+        .map((w) => `<span class="cd__w">${[...w].map((ch) => `<span class="cd__l"><span>${ch}</span></span>`).join('')}</span>`).join(' ');
+    });
+    if (!reducedMotion) {
+      const letters = shuffle($$('.cd__l > span', word));
+      ScrollTrigger.create({ trigger: cd, start: 'top top', end: 'bottom bottom', pin: '.cd__stage', pinSpacing: false });
+      const dist = (cd.offsetHeight - window.innerHeight) * 0.6 / letters.length;
+      letters.forEach((l, i) => {
+        gsap.from(l, { yPercent: 112, ease: 'power4.inOut', duration: 0.8,
+          scrollTrigger: { trigger: cd, start: `top top-=${dist * i}`, end: '+=1', toggleActions: 'play none reverse none' } });
+      });
+      gsap.timeline({ scrollTrigger: { trigger: cd, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+        .from('.cd__kicker', { autoAlpha: 0, y: 20, duration: 0.1 }, 0)
+        .fromTo('.cd__ring', { scale: 0.4, rotation: -40 }, { scale: 1.15, rotation: 60, ease: 'none', duration: 1 }, 0)
+        .fromTo('.cd__spin', { rotation: -30 }, { rotation: 510, ease: 'none', duration: 1 }, 0)
+        .to('.cd__word', { scale: 0.92, ease: 'none', duration: 0.25 }, 0.75);
+    }
+  }
+  // le due carte salgono sfalsate
+  if (!reducedMotion) {
+    $$('.dpc').forEach((c, i) => gsap.from(c, { y: 80, autoAlpha: 0, duration: 1.2, ease: 'power3.out', delay: i * 0.12,
+      scrollTrigger: { trigger: '.dp__cards', start: 'top 80%' } }));
+  }
+
+  // 06 PERCORSO — pinnato: la linea si disegna, il blu corre da una tappa all'altra fino al rosso di "Act"
+  const path = $('.path');
+  if (path) {
+    const steps = $$('.path__step', path), dotsEl = $$('.path__dot', path);
+    const track = $('.path__track', path), fill = $('.path__fill', path), runner = $('.path__runner', path);
+    const size = { w: 0, h: 0, horiz: true };
+    let prog = 0;
+    // la traccia va dal centro del primo punto al centro dell'ultimo (in orizzontale o, su mobile, in verticale)
+    const fit = () => {
+      const row = $('.path__row', path).getBoundingClientRect();
+      const a = dotsEl[0].getBoundingClientRect(), b = dotsEl[dotsEl.length - 1].getBoundingClientRect();
+      const ax = a.left + a.width / 2 - row.left, ay = a.top + a.height / 2 - row.top;
+      size.w = b.left + b.width / 2 - row.left - ax; size.h = b.top + b.height / 2 - row.top - ay;
+      size.horiz = size.w > size.h;
+      Object.assign(track.style, { left: `${ax - (size.horiz ? 0 : 1)}px`, top: `${ay - (size.horiz ? 1 : 0)}px`, right: 'auto',
+        width: `${size.horiz ? size.w : 2}px`, height: `${size.horiz ? 2 : size.h}px` });
+      set(prog);
+    };
+    const set = (p) => {
+      prog = p;
+      fill.style.transform = size.horiz ? `scale(${p}, 1)` : `scale(1, ${p})`;
+      runner.style.transform = size.horiz ? `translate(${p * size.w}px, 0)` : `translate(0, ${p * size.h}px)`;
+      steps.forEach((li, k) => li.classList.toggle('is-on', p >= k / (steps.length - 1) - 0.02));
+    };
+    if (reducedMotion) prog = 1;
+    fit();
+    ScrollTrigger.addEventListener('refresh', fit);
+    if (!reducedMotion) {
+      ScrollTrigger.create({ trigger: path, start: 'top top', end: 'bottom bottom', pin: '.path__stage', pinSpacing: false,
+        onUpdate: (self) => set(clamp01((self.progress - 0.08) / 0.8)) });
+    }
+  }
+  // fondamenta e collaborazioni: le voci entrano una dopo l'altra
+  if (!reducedMotion) {
+    gsap.from('.base__list li', { x: -24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07,
+      scrollTrigger: { trigger: '.base__list', start: 'top 80%' } });
+    $$('.coc').forEach((c, i) => gsap.from(c, { y: 70, autoAlpha: 0, duration: 1.1, ease: 'power3.out', delay: i * 0.12,
+      scrollTrigger: { trigger: '.co__grid', start: 'top 82%' } }));
+  }
+
+  // 08 CHIUSURA — il bottone si abbassa davvero quando lo premi (come quelli dell'inizio) e suona
+  $$('.end__btn').forEach((b) => {
+    b.addEventListener('pointerdown', () => { sfx.unlock(); sfx.press(current || 'blue'); b.classList.add('is-pressed'); });
+    const up = () => b.classList.remove('is-pressed');
+    b.addEventListener('pointerup', up);
+    b.addEventListener('pointerleave', up);
+    b.addEventListener('pointercancel', up);
+  });
 
   // chiusura
   const foot = $('.foot__big');
@@ -1174,6 +1260,7 @@ function intro() {
 
 async function start() {
   splitTitle();
+  html.classList.toggle('rm', reducedMotion);
   lenis = smoothScroll();
   if (lenis) lenis.stop();
   window.scrollTo(0, 0);
