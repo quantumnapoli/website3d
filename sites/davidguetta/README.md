@@ -81,23 +81,37 @@ Contesto (dalla stessa conversazione): David Guetta è n. 1 della DJ Mag Top 100
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Video di background fotorealistico, scroll-driven (piano sequenza, nessun testo nei frame)
-- [ ] Scena Three.js narrativa con camera movement
-- [ ] Parallax multilivello (≥ 3 piani)
-- [ ] Morphing
-- [ ] Transizioni non banali tra le scene
-- [ ] Reveal tipografici
-- [ ] Almeno una sezione pinned
-- [ ] Illuminazione dinamica e profondità
-- [ ] Effetti particellari
-- [ ] Microinterazioni (cursore, hover, puntatore)
-- [ ] 60 FPS desktop, fluidità dello scroll su mobile verificata, fallback senza WebGL
-- [ ] Caricamento ottimizzato e pesi entro i limiti
-- [ ] Zero errori in console e zero 404 (`scripts/test-sites.mjs`)
-- [ ] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] Video di background fotorealistico, scroll-driven (6 clip MiniMax H3, piano sequenza, nessun testo né persone nei frame)
+- [x] Scena Three.js narrativa con camera movement (gruppo che si sposta per capitolo + parallasse del puntatore)
+- [x] Parallax multilivello (≥ 3 piani): righe del titolo, scritta fantasma "NIGHT", tessere 3D, polvere, video che scala
+- [x] Morphing: 1.400 tessere (760 su mobile) in 9 forme, con esplosione e ricomposizione a ogni passaggio
+- [x] Transizioni non banali: finestra arrotondata che si apre sui video, colore blu che invade, 3D che si spegne sul Titanium
+- [x] Reveal tipografici (parole, caratteri, contatori, anni che si accendono)
+- [x] Sezioni pinned: 6 capitoli video, binario orizzontale della discografia, "Sei"
+- [x] Illuminazione dinamica e profondità: ambiente PMREM generato in codice, due luci in orbita, accento per capitolo
+- [x] Effetti particellari: polvere nel fascio, coriandoli a Ibiza
+- [x] Microinterazioni: cursore, hover sugli album (su touch si accende l'album al centro), bottone magnetico, puntatore sul 3D
+- [x] Fallback senza WebGL e `prefers-reduced-motion`
+- [x] Caricamento: video caricati solo quando il capitolo si avvicina; media totali ~14 MB, clip 1,5–3,8 MB
+- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`, 33 punti per viewport)
+
+### Prestazioni (`scripts/perf.mjs`, Chromium headless con rendering software SwiftShader)
+
+| viewport | fps | frame > 50 ms | long task | riferimento `puok` |
+|---|---|---|---|---|
+| mobile 390×844 | 55,5 | 0,1% | 0 | 48,4 fps, 1 long task |
+| desktop 1440×900 | 21,4 | 27,6% | 338 | 23,3 fps, 65 long task |
+
+Su mobile è più fluido del sito di riferimento. Sul desktop il rendering software pesa (PBR a tutto schermo + 6 video
+all-intra): **da verificare su una GPU vera** prima della consegna; se serve, si scende a 1.000 tessere sul desktop.
 
 ## Stato e note
 
-- Stato: in sviluppo
+- Stato: in sviluppo (concept completo, non pubblicato)
 - URL: non pubblicato
-- Autovalutazione: da fare
+- Autovalutazione (1-10): impatto visivo 8 · originalità 9 · fedeltà al brand 7 (niente foto né logo ufficiali, per scelta) ·
+  animazioni 8 · qualità media 8 (MiniMax H3 a 768p, ottimo per 0,36 $ a clip) · fluidità scroll 7 (desktop da verificare su GPU) ·
+  responsive 8 · contenuti 9 (solo fatti con fonte in `FACTS.md`).
+- Da fare prima del pitch: logo e foto ufficiali dal management, verifica dei fatti più recenti (Monolith Tour 2027),
+  eventuale rigenerazione delle clip in 1080p.

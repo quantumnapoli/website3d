@@ -309,7 +309,7 @@ function buildScene() {
 
   // ambiente per i riflessi: stanza buia con strisce di luce (generata, nessuna texture esterna)
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x050505);
+  envScene.background = new THREE.Color(0x141418); // nero sollevato: le facce in ombra restano leggibili
   const strip = (w, h, x, y, z, ry, color, intensity = 1) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
     m.position.set(x, y, z); m.rotation.y = ry; m.lookAt(0, 0, 0); envScene.add(m);
@@ -334,7 +334,7 @@ function buildScene() {
   scene.add(lightA, lightB, new THREE.AmbientLight(0xffffff, 0.15));
 
   const geo = new THREE.BoxGeometry(0.1, 0.1, 0.014);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.16, envMapIntensity: 1.25 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.24, envMapIntensity: 1.35 });
   const mesh = new THREE.InstancedMesh(geo, mat, N);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false;
@@ -351,11 +351,14 @@ function buildScene() {
   }
   const white = new THREE.Color(0xf3f1ec), tint = new THREE.Color();
   const accentColor = new THREE.Color(0xc8ff2e);
+  // le tessere bianche si colorano una volta sola; al cambio di capitolo si ridipingono solo quelle accese
+  const accented = [];
+  for (let i = 0; i < N; i++) {
+    if (seeds[i] < 0.22) accented.push(i); else mesh.setColorAt(i, white);
+  }
   function paint() {
-    for (let i = 0; i < N; i++) {
-      tint.copy(white).lerp(accentColor, seeds[i] < 0.22 ? 0.85 : 0.08);
-      mesh.setColorAt(i, tint);
-    }
+    tint.copy(white).lerp(accentColor, 0.85);
+    for (const i of accented) mesh.setColorAt(i, tint);
     mesh.instanceColor.needsUpdate = true;
   }
   paint();
@@ -373,10 +376,10 @@ function buildScene() {
     { x: M ? 0 : 2.3, y: M ? 1.3 : 0.3, s: M ? 0.62 : 1, rx: 0, ry: 0 },  // 1 mirror ball
     { x: M ? 0.4 : 2.6, y: M ? 1.1 : 0.9, s: M ? 0.55 : 0.85, rx: -1.0, ry: -0.35 }, // 2 vinile
     { x: M ? 0 : -2.4, y: 0, s: 1, rx: 0, ry: 0 },                         // 3 coriandoli (lontano dal testo)
-    { x: M ? 0.5 : 3.4, y: M ? 1.6 : 1.0, s: M ? 0.55 : 0.72, rx: 0, ry: 0 }, // 4 cuore
+    { x: M ? 0.9 : 3.4, y: M ? 1.9 : 1.0, s: M ? 0.45 : 0.72, rx: 0, ry: 0 }, // 4 cuore
     { x: 0, y: 0, s: 1, rx: 0.08, ry: 0 },                                  // 5 griglia
     { x: 0, y: M ? -0.4 : -0.5, s: 1, rx: 0.15, ry: 0 },                   // 6 onda
-    { x: M ? 0.6 : 2.8, y: M ? 1.2 : 0.1, s: M ? 0.7 : 1, rx: 0, ry: 0 },  // 7 "6"
+    { x: M ? 0.4 : 2.8, y: M ? -0.1 : 0.1, s: M ? 0.55 : 1, rx: 0, ry: 0 }, // 7 "6"
     { x: M ? 0 : -2.5, y: M ? 1.0 : 0.2, s: M ? 0.62 : 0.9, rx: 0, ry: -0.4 }, // 8 Monolito (capitolo)
     { x: 0, y: M ? 0.4 : 0.2, s: M ? 0.85 : 1.15, rx: 0, ry: 0.2 },        // 9 Monolito finale, dietro il titolo
   ];
@@ -492,6 +495,9 @@ function buildScene() {
   }
 
   stage.onFrame((t, dt, ptr) => {
+    canvas.style.opacity = canvasFade.o.toFixed(3);
+    stage.setActive(canvasFade.o > 0.01);
+    if (canvasFade.o <= 0.01) return; // 3D spento (Titanium): niente calcoli sulle tessere
     const y = lenis ? lenis.scroll : window.scrollY;
     const [ka, kb, f] = stateAt(y);
     // scatter: a metà passaggio le tessere esplodono e si ricompongono
@@ -543,8 +549,6 @@ function buildScene() {
     dust.rotation.y = t * 0.02;
     dust.position.y = Math.sin(t * 0.2) * 0.2;
 
-    canvas.style.opacity = canvasFade.o.toFixed(3);
-    stage.setActive(canvasFade.o > 0.01);
   });
 
   return { heroIn };
