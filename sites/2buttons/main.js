@@ -186,6 +186,8 @@ const personaVert = /* glsl */`
 uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uOrbR, uInk;
 uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin, uOrbC;
 uniform vec4 uLMap;
+uniform float uText, uWarp;
+attribute vec3 aText;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
 float vLumS; float vRv = 1.;
@@ -267,13 +269,25 @@ void main(){
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
 
+  // SCENA 2: dalla polvere dei busti si forma "Creiamo esperienze immersive" (poco meno di metà delle particelle)
+  float isT = step(aRnd.w, .46);
+  float tt = ease(clamp(uText * 1.5 - aRnd.x * .5, 0., 1.)) * isT;
+  vec3 tp = aText + vec3(sin(uTime * 1.2 + aRnd.y * 40.), cos(uTime * 1.1 + aRnd.z * 40.), 0.) * .006;
+  p = mix(p, tp, tt);
+  // EFFETTO WOW: la scritta si stacca e vola contro lo schermo, come un salto nell'iperspazio
+  float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
+  p.xy *= 1. + w * 1.3;
+  p.z += w * (11. + aRnd.z * 6.);
+
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) / -mv.z;
-  vLum = vLumS; vEdge = aLE.y * lm; vSettle = settle; vInk = uInk * lm;
+  float ps = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) * mix(1., .72, tt) * (1. + w * 2.5) / -mv.z;
+  gl_PointSize = min(ps, 90.);
+  vLum = mix(vLumS, 1., tt); vEdge = aLE.y * lm * (1. - tt); vSettle = settle; vInk = uInk * lm;
   // bordo basso sfumato (il ritaglio finisce al petto)
   float fade = mix(1., mix(1., smoothstep(-1., -.74, position.y), settle), lm);
-  vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm);
+  float base = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm);
+  vAlpha = mix(base, .95, tt) * (1. - uText * (1. - isT)) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
 }`;
 
 const personaFrag = /* glsl */`
@@ -394,7 +408,7 @@ let stage, bg, lenis;
 const dustLayers = [];
 const people = [];
 const orbs = {};
-const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0 };
+const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0, text: 0, warp: 0, follow: false, orbShow: 0 };
 const layout = { visH: 1, visW: 1 };
 
 function visibleAt(z) {
@@ -423,11 +437,50 @@ function computeLayout() {
     p.u.uVisW.value = w;
     p.u.uSize.value = (wide ? 32 : 24) * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
   });
+  buildTextTargets();
   if (bg) {
     bg.material.uniforms.uAspect.value = window.innerWidth / window.innerHeight;
     bg.material.uniforms.uRes.value.set(window.innerWidth, window.innerHeight);
     bg.material.uniforms.uFocus.value.set(0.5, 0.5 + (top - Hp * 0.35) / h);
   }
+}
+
+// SCENA 2: i punti della scritta "Creiamo esperienze immersive", campionati da un canvas e portati in unità del mondo
+let textKey = '';
+function buildTextTargets() {
+  const { visW, visH } = layout;
+  const wide = !isMobile && window.innerWidth > window.innerHeight * 0.9;
+  const lines = wide ? ['Creiamo esperienze', 'immersive'] : ['Creiamo', 'esperienze', 'immersive'];
+  const key = lines.join('|') + Math.round(visW * 100);
+  if (key === textKey || !people.length) return;
+  textKey = key;
+  const cw = 1800;
+  const c = document.createElement('canvas');
+  const g = c.getContext('2d', { willReadFrequently: true });
+  const font = (fs) => `600 ${fs}px Geist, system-ui, sans-serif`;
+  g.font = font(200);
+  const widest = Math.max(...lines.map((l) => g.measureText(l).width));
+  const fs = Math.floor((200 * cw * 0.98) / widest);
+  const lh = fs * 0.98;
+  const ch = Math.ceil(lh * lines.length + fs * 0.25);
+  c.width = cw; c.height = ch;
+  g.fillStyle = '#fff'; g.font = font(fs); g.textAlign = 'center'; g.textBaseline = 'middle';
+  lines.forEach((l, i) => g.fillText(l, cw / 2, fs * 0.6 + i * lh));
+  const d = g.getImageData(0, 0, cw, ch).data;
+  const on = [];
+  for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) if (d[(y * cw + x) * 4 + 3] > 140) on.push(x, y);
+  const boxW = visW * (wide ? 0.84 : 0.9), sc = boxW / cw;
+  const cy = visH * (wide ? 0.04 : 0.06);
+  people.forEach((p) => {
+    const a = p.pts.geometry.attributes.aText;
+    for (let i = 0; i < N; i++) {
+      const j = ((Math.random() * on.length) / 2 | 0) * 2;
+      a.array[i * 3] = (on[j] + Math.random() * 2 - cw / 2) * sc;
+      a.array[i * 3 + 1] = -(on[j + 1] + Math.random() * 2 - ch / 2) * sc + cy;
+      a.array[i * 3 + 2] = (Math.random() - 0.5) * 0.08;
+    }
+    a.needsUpdate = true;
+  });
 }
 
 function buildScene(imgs) {
@@ -504,6 +557,8 @@ function buildScene(imgs) {
     // naso e occhi misurati sulle foto (coordinate normalizzate sull'altezza): x naso e y occhi nel ritratto,
     // y occhi nella mezza faccia, scala mezza faccia -> ritratto
     u.uLMap = { value: new THREE.Vector4(...(idx === 0 ? [0.06, -0.2, -0.33, 0.6] : [-0.043, -0.205, -0.335, 0.6])) };
+    u.uText = { value: 0 }; u.uWarp = { value: 0 };
+    g.setAttribute('aText', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
     u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: personaVert, fragmentShader: personaFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
@@ -558,8 +613,9 @@ function buildScene(imgs) {
       m.uTime.value = t; m.uPull.value = S.pull; m.uAttract.value.copy(S.attract);
       m.uTint.value.set(...S.dustTint);
     });
+    if (S.follow) followOrbs(t, dt);
     for (const o of Object.values(orbs)) {
-      if (!o.pts.visible || !o.btn.isConnected) continue;
+      if (S.follow || !o.pts.visible || !o.btn.isConnected) continue;
       const r = o.btn.getBoundingClientRect();
       o.u.uTime.value = t;
       o.u.uCenter.value.copy(screenToWorld(r.left + r.width / 2, r.top + r.height / 2));
@@ -571,8 +627,59 @@ function buildScene(imgs) {
       // fermi: appena girati l'uno verso l'altro, nessun movimento legato al mouse
       p.u.uTilt.value = i === 0 ? -0.06 : 0.06;
       p.u.uScatter.value = S.scatter;
+      p.u.uText.value = S.text;
+      p.u.uWarp.value = S.warp;
     });
   });
+}
+
+/* ------------------------------------------------------------------ */
+/* I due bottoni che ci seguono in tutto il sito                       */
+/* ------------------------------------------------------------------ */
+// ogni zona con [data-orbs] ha due punti di ancoraggio (.oa per il blu, .ob per il rosso):
+// le sfere raggiungono quelli della zona più vicina al centro dello schermo, con un leggero ritardo
+let anchors = [];
+const pfState = { active: 0 };
+function anchorPair(el) {
+  if (el.dataset.orbs === 'pf') {
+    const c = $$('.pfc', el)[pfState.active];
+    return c ? [$('.oa', c), $('.ob', c)] : [null, null];
+  }
+  return [$('.oa', el), $('.ob', el)];
+}
+const orbPos = { blue: new THREE.Vector3(), red: new THREE.Vector3() };
+let orbFirst = true;
+function followOrbs(t, dt) {
+  if (!anchors.length) anchors = $$('[data-orbs]');
+  const vh = window.innerHeight;
+  let best = null, bd = Infinity;
+  for (const el of anchors) {
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) continue;
+    const d = Math.abs(Math.max(r.top, 0) + Math.min(r.bottom, vh) - vh) / 2 + Math.abs((r.top + r.bottom) / 2 - vh / 2) * 0.25;
+    if (d < bd) { bd = d; best = el; }
+  }
+  if (!best) return;
+  const pair = anchorPair(best);
+  const fast = best.dataset.orbs === 'pf' ? 16 : 5;
+  ['blue', 'red'].forEach((k, i) => {
+    const m = pair[i], o = orbs[k];
+    if (!m || !o) return;
+    const r = m.getBoundingClientRect();
+    const target = screenToWorld(r.left + r.width / 2, r.top + r.height / 2);
+    // un respiro lento, sfasato tra i due
+    target.y += Math.sin(t * 1.3 + i * 2.1) * 0.025;
+    if (orbFirst) orbPos[k].copy(target);
+    orbPos[k].lerp(target, 1 - Math.exp(-dt * fast));
+    o.u.uCenter.value.copy(orbPos[k]);
+    const rad = (m.offsetWidth / 2 / window.innerWidth) * layout.visW * 0.9;
+    o.u.uRadius.value += (rad - o.u.uRadius.value) * (1 - Math.exp(-dt * 6));
+    o.u.uTime.value = t;
+    o.u.uBurst.value = 1 - S.orbShow;
+    o.u.uSize.value = (isMobile ? 26 : 30) * stage.renderer.getPixelRatio();
+    o.pts.visible = S.orbShow > 0.001;
+  });
+  orbFirst = false;
 }
 
 /* ------------------------------------------------------------------ */
@@ -643,6 +750,11 @@ function splitTitle() {
 
 function unlock() {
   document.body.classList.remove('is-locked');
+  if (useGL) {
+    // le sfere tornano in vita: restano esplose (invisibili) finché la scena 2 non le fa rinascere
+    for (const o of Object.values(orbs)) { o.u.uForm.value = 1; o.u.uPress.value = 0; o.u.uHover.value = 0.35; o.u.uBurst.value = 1; }
+    S.follow = true;
+  }
   $('.intro')?.remove();
   if (lenis) lenis.start();
   ScrollTrigger.refresh();
@@ -726,11 +838,20 @@ let scrollReady = false;
 function setupScroll() {
   if (scrollReady) return;
   scrollReady = true;
-  // sezione pinnata: i ritratti si sciolgono in polvere, il titolo si apre e svanisce
-  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=90%', scrub: 0.8, pin: true } })
-    .to(S, { scatter: 1, ease: 'power1.in', duration: 1 }, 0)
-    .to('.hero__title', { yPercent: -20, letterSpacing: '-0.02em', autoAlpha: 0, ease: 'power1.in', duration: 1 }, 0)
-    .to(['.hero__kicker', '.hero__side', '.hero__name', '.hero__scroll'], { autoAlpha: 0, ease: 'none', duration: 0.35 }, 0);
+  // hero pinnata in tre tempi:
+  // 1) i busti si disintegrano  2) la polvere forma "Creiamo esperienze immersive"
+  // 3) effetto wow: la scritta vola contro lo schermo, lampo, e dal lampo rinascono i due bottoni
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=320%', scrub: 0.8, pin: true } })
+    .to(S, { scatter: 1, ease: 'power1.in', duration: 0.24 }, 0)
+    .to('.hero__title', { yPercent: -20, autoAlpha: 0, ease: 'power1.in', duration: 0.18 }, 0)
+    .to(['.hero__kicker', '.hero__side', '.hero__name', '.hero__scroll'], { autoAlpha: 0, ease: 'none', duration: 0.08 }, 0)
+    .to(S, { text: 1, ease: 'power2.out', duration: 0.3 }, 0.16)
+    .fromTo('.xp__cap', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.08 }, 0.4)
+    .to('.xp__cap', { autoAlpha: 0, duration: 0.05 }, 0.64)
+    .to(S, { warp: 1, ease: 'power1.in', duration: 0.24 }, 0.64)
+    .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.1 }, 0.8)
+    .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.12 }, 0.9)
+    .to(S, { orbShow: 1, ease: 'power2.out', duration: 0.12 }, 0.88);
   setupSections();
   ScrollTrigger.refresh();
 }
@@ -851,6 +972,7 @@ function setupSections() {
     gsap.timeline({ scrollTrigger: { trigger: cd, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
       .from('.cd__kicker', { autoAlpha: 0, y: 20, duration: 0.1 }, 0)
       .fromTo('.cd__ring', { scale: 0.4, rotation: -40 }, { scale: 1.15, rotation: 60, ease: 'none', duration: 1 }, 0)
+      .fromTo('.cd__spin', { rotation: -30 }, { rotation: 510, ease: 'none', duration: 1 }, 0)
       .from('.cd__sub', { autoAlpha: 0, y: 30, duration: 0.12 }, 0.62)
       .to('.cd__word', { scale: 0.92, ease: 'none', duration: 0.25 }, 0.75);
   }
@@ -915,32 +1037,62 @@ function setupSections() {
         .to(texts[i + 1], { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.55)
         .to({}, { duration: 0.6 });
     });
-    gsap.to('.svx__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: true } });
+    const bst = { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true };
+    gsap.to('.svx__bar i', { scaleX: 1, ease: 'none', scrollTrigger: bst });
+    // il blu resta all'inizio della barra, il rosso ne segue la punta
+    gsap.to('.svx__bar .ob', { x: () => $('.svx__bar').offsetWidth, ease: 'none', scrollTrigger: { ...bst } });
   }
 
-  // PORTFOLIO — effetti 011 (scroll orizzontale, lettere elastiche) + 001 (card che ruotano mentre passano)
-  const work = $('.work');
-  if (work) {
-    const track = $('.work__track', work);
-    const title = $('.work__title', work);
-    title.setAttribute('aria-label', title.textContent.trim());
-    title.innerHTML = [...title.textContent.trim()].map((c) => `<span class="wl" aria-hidden="true">${c}</span>`).join('');
-    const dist = () => track.scrollWidth - window.innerWidth;
-    const scrollTween = gsap.to(track, { x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: work, pin: true, scrub: true, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true } });
-    $$('.wl', title).forEach((l) => {
-      gsap.from(l, { yPercent: (Math.random() - 0.5) * 300, rotation: (Math.random() - 0.5) * 50, ease: 'elastic.out(1.2, 1)',
-        scrollTrigger: { trigger: work, start: 'top 80%', end: 'top 5%', scrub: 0.5 } });
+  // PORTFOLIO — i due bottoni partono uniti al centro, si separano verso due angoli opposti e tra loro si apre
+  // il rettangolo (il contorno si disegna dagli angoli, poi compare il sito). Finito, il lavoro si rimpicciolisce
+  // e va a posarsi in una fila in basso: alla fine ci sono tutti e dieci.
+  const pf = $('.pf');
+  if (pf) {
+    const cards = $$('.pfc', pf), metas = $$('.pfm', pf), n = cards.length;
+    // posto nella fila in basso, rispetto al centro della card
+    const slot = (k) => () => {
+      const cw = cards[0].offsetWidth, vw = window.innerWidth, vh = window.innerHeight;
+      const sw = Math.min(vw * (isMobile ? 0.084 : 0.062), vh * 0.1), gap = sw * 0.16;
+      const total = n * sw + (n - 1) * gap;
+      const cx = (vw - total) / 2 + k * (sw + gap) + sw / 2;
+      const cyCard = vh * (isMobile ? 0.4 : 0.46), cy = vh * (isMobile ? 0.9 : 0.89);
+      return { x: cx - vw / 2, y: cy - cyCard, s: sw / cw };
+    };
+    gsap.set(cards, { xPercent: -50, yPercent: -50, scale: 0.02, autoAlpha: 0 });
+    gsap.set($$('.pfc__l', pf), { scale: 0 });
+    gsap.set($$('.pfc__media', pf), { autoAlpha: 0 });
+    ScrollTrigger.create({ trigger: pf, start: 'top top', end: 'bottom bottom', pin: '.pf__stage', pinSpacing: false });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: pf, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+    const starts = [];
+    tl.fromTo('.pf__head', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0);
+    cards.forEach((c, k) => {
+      const at = 0.2 + k * 2;
+      starts.push(at);
+      const lines = $$('.pfc__l', c);
+      const sl = slot(k);
+      tl.set(c, { autoAlpha: 1 }, at)
+        // i due bottoni tirano gli angoli: la card si apre dal centro
+        .to(c, { scale: 1, duration: 0.9, ease: 'power3.inOut' }, at)
+        .to(lines, { scale: 1, duration: 0.5, ease: 'power2.out', stagger: 0.05 }, at + 0.45)
+        .to($('.pfc__media', c), { autoAlpha: 1, duration: 0.4 }, at + 0.7)
+        .fromTo(metas[k], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.7)
+        .to({}, { duration: 0.6 }, at + 1.1)
+        .to(metas[k], { autoAlpha: 0, y: -20, duration: 0.3 }, at + 1.6)
+        .to(lines, { scale: 0, duration: 0.3 }, at + 1.6)
+        // il lavoro va nella fila in basso
+        .to(c, { x: () => sl().x, y: () => sl().y, scale: () => sl().s, duration: 0.8, ease: 'power3.inOut' }, at + 1.65);
     });
-    $$('.proj', work).forEach((card) => {
-      const rot = (Math.random() * 2 + 2) * (Math.random() < 0.5 ? 1 : -1);
-      const yp = (Math.random() * 4 + 3) * (Math.random() < 0.5 ? 1 : -1);
-      gsap.fromTo(card, { rotation: rot, yPercent: yp }, { rotation: -rot, yPercent: -yp, ease: 'none',
-        scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: 'left 115%', end: 'right -15%', scrub: true } });
-      gsap.fromTo(card.querySelector('.proj__meta'), { x: 60, autoAlpha: 0 }, { x: 0, autoAlpha: 1, ease: 'power2.out',
-        scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: 'left 95%', end: 'left 55%', scrub: true } });
+    const endAt = 0.2 + n * 2;
+    tl.fromTo('.pf__end', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5 }, endAt)
+      .to({}, { duration: 0.8 });
+    // quale card stanno aprendo i bottoni (dopo l'ultima tornano sulla prima, poi seguono il footer)
+    tl.eventCallback('onUpdate', () => {
+      const t = tl.time();
+      let a = 0;
+      starts.forEach((st, k) => { if (t >= st - 0.12) a = k; });
+      pfState.active = a;
+      cards.forEach((c, k) => { c.style.pointerEvents = (k === a && t < endAt) || t >= endAt ? 'auto' : 'none'; });
     });
-    gsap.to('.work__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: work, start: 'top top', end: () => '+=' + dist(), scrub: true } });
   }
 
   // chiusura

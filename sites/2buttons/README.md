@@ -58,6 +58,17 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   - Fermi, nessun effetto legato al mouse (revisione del committente).
 - **Hero**: titolo "2Buttons"; i nomi "01 Massimo" e "02 Guglielmo" sotto i busti; testo e "Riapri"; una **freccia "Scorri"**
   che pulsa. Allo scroll la hero è pinnata e i busti si sciolgono in polvere.
+- **Scena 2 e effetto wow** (nella hero pinnata, scrollando): i busti si disintegrano e la loro polvere forma la scritta
+  **"Creiamo esperienze immersive"** (particelle campionate dal testo, `buildTextTargets`). Poi la scritta si stacca e vola
+  contro lo schermo come un salto nell'iperspazio, un lampo bianco copre tutto e dal lampo rinascono i due bottoni.
+- **I due bottoni ci seguono in tutto il sito** (revisione del committente): le sfere blu e rossa raggiungono i punti di
+  ancoraggio (`.oa` blu, `.ob` rosso) della zona `[data-orbs]` più vicina al centro dello schermo.
+  - Chi siamo: accanto alla frase;
+  - Creative Direction: orbitano intorno alla parola;
+  - manifesto: ai due lati del testo;
+  - servizi: sulla barra di avanzamento, il rosso ne segue la punta;
+  - portfolio: tengono gli angoli dei rettangoli;
+  - footer: accanto al nome.
 - **Chi siamo** (`#chi-siamo`):
   - frase d'apertura con le parole che salgono;
   - **Creative Direction** a tutto schermo: le lettere si rimescolano prima di comporsi (catalogo GSAP 046
@@ -70,10 +81,10 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   - al centro una nuvola di particelle (canvas 2D) cambia forma per ogni servizio: occhio (Creative Direction),
     cubo (Siti 3D), nodo (Motion & CGI), monogramma "2B" (Brand identity), scintilla (Contenuti con l'AI);
   - **testi e voci sono proposte da confermare** con Massimo e Guglielmo.
-- **Portfolio** (`#portfolio`): scorrimento orizzontale pinnato (011 horizontal_scroll) con le card che ruotano
-  appena e si raddrizzano (001 card_stack).
-  - Le card sono finestre di browser orizzontali con l'indirizzo del sito e la schermata intera della homepage
-    (scattata a 1440×900, `media/work/*.webp`): niente ritagli.
+- **Portfolio** (`#portfolio`, revisione del committente): scena pinnata. Per ogni lavoro i due bottoni partono uniti al centro,
+  si separano verso due angoli opposti e tra loro si apre il rettangolo; il contorno si disegna dagli angoli e compare la
+  schermata intera del sito (`media/work/*.webp`), con nome, settore e indirizzo a lato.
+  - Finito, il lavoro si rimpicciolisce e si posa in una fila in basso: alla fine ci sono tutti e dieci, cliccabili.
   - Le dieci carte sono i siti di questa repo: sei concept 3D di brand reali, marcati "Concept 3D", e quattro brand di
     fantasia della Vol. 02. Nessun cliente né risultato inventato.
 - **Footer**: "2Buttons", "3D Creative Agency · Massimo & Guglielmo", torna su.
