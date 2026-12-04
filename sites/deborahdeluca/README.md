@@ -74,6 +74,13 @@ Dalle revisioni di Guetta: niente di "pacchiano", molta cura tipografica, una fo
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| keyframe | Golfo di Napoli, ora blu | `gpt_image_2_6_flare` 16:9 2k, solo prompt: drone a ~3 m sul mare calmo, Vesuvio a due cime (Somma a sinistra, Gran Cono più alto a destra) al centro dell'orizzonte, luci arancio della costa accese, cielo blu notte → bagliore pesca dietro il vulcano, nessuna barca/persona/testo | — | 2,25 | — (immagine controllata a occhio) | `raw/deborahdeluca/gulf/gulf-key.png` |
+| gulf | 06:00 Dawn, sfondo scrubbato | `magi_2` 16:9, `start_image` = keyframe, audio off: "single continuous shot", drone che scivola basso e costante verso il Vesuvio, increspature che passano sotto la camera, luci della costa accese, cielo che schiarisce piano (nessun sole), stessa luce e inquadratura | 8 s (194 fotogrammi a 24 fps dopo l'encode) | 20 | OK al 1° tentativo: nessun taglio, salto o dissolvenza; contact sheet controllato (ripresa unica, sagoma stabile, nessun testo) | `media/gulf.mp4` 1280×720 all-intra 2,4 MB · `media/gulf-poster.jpg` 1920×1080 · `media/gulf-mobile.mp4` 720×406 all-intra 0,9 MB (+ `gulf-mobile-poster.jpg`) |
+
+Crediti spesi: **22,25** (keyframe 2,25 + video 20). Clip rigenerate: nessuna. Nota per la regia: l'avanzamento della camera
+è lieve (il Vesuvio resta quasi della stessa grandezza, come da drone basso a molti km); il movimento si legge nel mare
+che scorre sotto e nel cielo che passa dal blu al rosa: è questo che lo scroll fa avanzare. Originale MAGI-2 1080p in
+`raw/deborahdeluca/gulf/gulf-raw.mp4`, versioni GOP pre-encode in `raw/deborahdeluca/media-gop/`.
 
 ## Storyboard
 
