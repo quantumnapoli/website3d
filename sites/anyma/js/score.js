@@ -21,6 +21,8 @@ const CHORDS = [
   { root: 43, pad: [55, 59, 62, 64, 67], arp: [67, 71, 74, 76, 79] },
 ];
 const ARP = [0, 2, 1, 3, 2, 4, 1, 3, 0, 3, 2, 4, 1, 2, 3, 4];
+// pentatonica di La minore per le note dell'interfaccia (A4 C5 D5 E5 G5 A5 C6 D6)
+const SCALE = [69, 72, 74, 76, 79, 81, 84, 86];
 
 export function createScore() {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -192,7 +194,24 @@ export function createScore() {
   const both = (e) => { e.connect(sfxVerb); return e; };
   const SFX = {
     // passaggio su link e pulsanti: un tick cristallino
-    hover(t) { osc('sine', 3200, t, 0.05, 0.05, sfxBus); },
+    hover(t) {
+      // passaggio su tasti e link: un "blip" vetroso, breve ma udibile (prima era un tick quasi impercettibile)
+      osc('sine', 1760, t, 0.09, 0.075, sfxBus, 2349.3);
+      both(osc('triangle', 3520, t + 0.012, 0.07, 0.025, sfxBus));
+    },
+    // nota intonata (pentatonica di La minore, come la colonna sonora): brani e social, ognuno la sua
+    note(t, i = 0) {
+      const f = mtof(SCALE[((i % SCALE.length) + SCALE.length) % SCALE.length]);
+      both(osc('sine', f, t, 0.55, 0.09, sfxBus, null, 0.006));
+      osc('triangle', f * 2, t, 0.18, 0.03, sfxBus);
+    },
+    // palla di metallo liquido: un "bloop" che sale, con una goccia di rumore filtrato; v = agitazione 0..1, y = altezza 0..1
+    blob(t, o = {}) {
+      const v = Math.min(1, o.v ?? 0.4), y = Math.min(1, Math.max(0, o.y ?? 0.5));
+      const f = mtof(SCALE[Math.round((1 - y) * 5)] - 12);
+      both(osc('sine', f, t, 0.22 + v * 0.18, 0.08 + v * 0.07, sfxBus, f * (1.5 + v), 0.008));
+      sweep(t, 0.16 + v * 0.12, 900 + v * 800, 2600 + v * 2600, 0.05 + v * 0.06, 3);
+    },
     // clic: transiente + nota corta
     click(t) { osc('triangle', 1250, t, 0.09, 0.16, sfxBus, 820); osc('sine', 180, t, 0.07, 0.12, sfxBus, 90); },
     // pannello che si apre / si chiude
@@ -226,14 +245,14 @@ export function createScore() {
     },
   };
   let lastSfx = 0;
-  function sfx(name) {
+  function sfx(name, arg) {
     if (!ctx || !wanted || !SFX[name]) return;
     const go = () => {
       const t = ctx.currentTime + 0.01;
       if (name === 'hover' && t - lastSfx < 0.045) return;
       lastSfx = t;
       sfxBus.gain.setValueAtTime(ducked ? 0.3 : 0.55, t);
-      SFX[name](t);
+      SFX[name](t, arg);
     };
     if (ctx.state !== 'running') ctx.resume().then(go); else go();
   }

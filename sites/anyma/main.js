@@ -38,14 +38,29 @@ for (const sel of ['.logo--hero', '.logo--aeden', '.logo--end']) {
 }
 
 /* ---------------- suoni dell'interfaccia ---------------- */
-const sfx = (n) => { if (score) score.sfx(n); };
+const sfx = (n, a) => { if (score) score.sfx(n, a); };
+// brani e social: ognuno ha la sua nota (passandoci sopra in fila si suona una melodia); i brani fanno anche
+// increspare la palla di metallo liquido, quando è in scena
+let ballPoke = null;
+$$('.tracks [data-song], .deck__rail [data-song]').forEach((b) => { b.dataset.note = String($$('[data-song]', b.closest('ul, ol')).indexOf(b)); b.dataset.poke = ''; });
+$$('.social a').forEach((a, i) => { a.dataset.note = String(i); });
+const noteOf = (t) => {
+  sfx('note', Number(t.dataset.note));
+  if (t.hasAttribute('data-poke') && ballPoke) ballPoke(Number(t.dataset.note));
+};
 // passaggio del mouse su link e pulsanti
 document.addEventListener('pointerover', (e) => {
   if (e.pointerType !== 'mouse') return;
   const t = e.target.closest('a, button');
   if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
-  sfx('hover');
+  if (t.dataset.note !== undefined) noteOf(t); else sfx('hover');
 });
+// variante touch: la nota parte al tocco
+document.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse') return;
+  const t = e.target.closest('[data-note]');
+  if (t) noteOf(t);
+}, { passive: true });
 // clic: un suono per ogni tipo di azione (fase di cattura: lo stato è ancora quello di prima del clic)
 document.addEventListener('click', (e) => {
   const t = e.target.closest('a, button');
@@ -237,8 +252,35 @@ createExperience({
     const ndc = new THREE.Vector2();
     const sph = new THREE.Sphere();
     const hit = new THREE.Vector3();
-    let ptrTarget = 0;
+    let ptrTarget = 0, stir = 0, lastBlob = 0, lastPx = null;
     const cursor = () => $('.cursor');
+    // il puntatore sopra la palla: la deforma, e muovendosi la agita; ogni tanto un suono liquido intonato sull'altezza
+    const overBall = (x, y, d) => {
+      const now = performance.now();
+      const speed = lastPx ? Math.hypot(x - lastPx.x, y - lastPx.y) : 0;
+      lastPx = { x, y };
+      if (!d) { if (ptrTarget) lastPx = null; ptrTarget = 0; return; }
+      const entering = !ptrTarget;
+      ptrTarget = 1;
+      cu.uPtr.value.lerp(d, 0.5).normalize();
+      stir = Math.min(1, stir + Math.min(speed, 60) * 0.006);
+      if (entering || (speed > 4 && now - lastBlob > 170)) {
+        lastBlob = now;
+        sfx('blob', { v: entering ? 0.25 : stir, y: (d.y + 1) / 2 });
+      }
+    };
+    // nota di un brano: un'onda parte dalla faccia della palla rivolta a noi, ogni brano da un lato diverso
+    const toCamW = new THREE.Vector3(), ripW = new THREE.Vector3(), side = new THREE.Vector3();
+    ballPoke = (i) => {
+      if (!core.visible || core.scale.x < 0.05) return;
+      toCamW.copy(camera.position).sub(core.position).normalize();
+      const a = (i / 6) * Math.PI * 2;
+      side.set(Math.cos(a), Math.sin(a), 0).applyQuaternion(camera.quaternion);
+      ripW.copy(toCamW).addScaledVector(side, 0.75).normalize().multiplyScalar(core.scale.x).add(core.position);
+      cu.uRipO.value.copy(core.worldToLocal(ripW)).normalize();
+      cu.uRipT.value = 0;
+      stir = Math.min(1, stir + 0.3);
+    };
     const pick = (e) => {
       ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
       ray.setFromCamera(ndc, camera);
@@ -248,9 +290,8 @@ createExperience({
     };
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const d = pick(e);
-      ptrTarget = d ? 1 : 0;
-      if (d) cu.uPtr.value.lerp(d, 0.5).normalize();
+      const d = e.target.closest('a, button, .deck') ? null : pick(e);
+      overBall(e.clientX, e.clientY, d);
       const c = cursor();
       if (c) c.classList.toggle('is-hover', !!d || !!e.target.closest('a, button'));
     }, { passive: true });
@@ -260,8 +301,18 @@ createExperience({
       if (!d) return;
       cu.uRipO.value.copy(d);
       cu.uRipT.value = 0;
+      stir = Math.min(1, stir + 0.35);
       sfx('drop');
     });
+    // variante touch: il dito che scorre sopra la palla la deforma e la fa suonare, senza bloccare lo scroll
+    const touchBall = (e) => {
+      const t = e.touches[0];
+      if (!t || (e.target.closest && e.target.closest('a, button, .deck'))) return;
+      overBall(t.clientX, t.clientY, pick(t));
+    };
+    window.addEventListener('touchstart', touchBall, { passive: true });
+    window.addEventListener('touchmove', touchBall, { passive: true });
+    window.addEventListener('touchend', () => { ptrTarget = 0; lastPx = null; }, { passive: true });
 
     /* ---------------- tour: righe ↔ marcatori ---------------- */
     const rows = $$('[data-dates] li');
@@ -443,6 +494,8 @@ createExperience({
         cu.uAmp.value = 0.055 + 0.05 * env(p, R('signal', 0.6), R('genesys', 0.3), R('sphere', 0), R('sphere', 0.2)) + (1 - I) * 0.25;
         cu.uPulse.value = Math.max(listenOn * kick, sb.low * 0.9);
         cu.uPtrAmt.value += (ptrTarget - cu.uPtrAmt.value) * Math.min(1, dt * 6);
+        stir *= Math.exp(-dt * 1.3);
+        cu.uStir.value += (stir - cu.uStir.value) * Math.min(1, dt * 5);
         cu.uRipT.value += dt;
         cu.uRim.value = 0.35 + 0.5 * Math.max(listenOn * kick, beat * 0.6);
 

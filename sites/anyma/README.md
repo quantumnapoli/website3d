@@ -167,6 +167,34 @@ La scena Sphere è stata rifatta da capo e allungata (scroll da 140 a 260 vh). T
   - Poi il tracciato riaffiora in dissolvenza mentre i punti svaniscono sopra di lui.
   - Se il puntatore torna mentre la lettera si sta ricomponendo, i punti ripartono da dove sono.
 
+### Nona richiesta (04/12/2026)
+
+> L'audio ora è pulito, nessuna distorsione
+>
+> Ora devi mettere gli audio quando vai sui tasti. Sui social ci dovrebbe essere un'animazione anche nella seconda parte, quando viene creata quella specie di palla deformata. Se ci passo col mouse si dovrebbe deformare di più e dovrebbe fare un effetto audio.
+>
+> In più, su tutti i micro punti, quindi canzoni, dovresti farlo in quel modo.
+
+- **Tasti**: il suono di passaggio era un tick a 3,2 kHz quasi impercettibile. Ora è un "blip" vetroso più presente,
+  su tutti i link e pulsanti.
+- **Palla di metallo liquido** (scene ÆDEN e Listen; `js/nucleus.js`, `main.js`):
+  - sotto il mouse si forma un rigonfiamento largo e il metallo ribolle attorno al punto;
+  - muovendosi sopra la palla, tutta la superficie si agita (`uStir`, che si calma da sola in un paio di secondi);
+  - suono `blob`: un "bloop" liquido intonato sulla pentatonica, più acuto in alto sulla palla e più agitato se il mouse corre;
+  - variante touch: il dito che scorre sopra la palla fa lo stesso, senza bloccare lo scroll; il tocco crea l'onda come prima.
+- **Brani** (lista Listen e schede del player):
+  - ogni brano ha una nota della pentatonica di La minore, la stessa scala della colonna sonora: passando in fila si suona
+    una melodia;
+  - nella scena Listen la nota fa partire un'onda sulla palla, ogni brano da un lato diverso;
+  - micro-animazioni: numero e titolo scivolano, il tasto play fa un battito e un anello che si allarga;
+  - su telefono la nota parte al tocco.
+- **Social**:
+  - ogni scheda ha la sua nota;
+  - al passaggio (al tocco su telefono) la luce sale dal basso come un livello, una linea di scansione attraversa la scheda,
+    nome e account si alzano, la freccia vola via e rientra dall'angolo opposto.
+
+Con riduzione del movimento le animazioni si fermano; i suoni restano legati all'interruttore del suono.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

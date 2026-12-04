@@ -14,7 +14,7 @@ export function createNucleus({ detail = 32, iridescence = true } = {}) {
   });
   const u = {
     uTime: { value: 0 }, uAmp: { value: 0.06 }, uFreq: { value: 0.85 }, uApple: { value: 0 },
-    uPtr: { value: new THREE.Vector3(0, 0, 1) }, uPtrAmt: { value: 0 },
+    uPtr: { value: new THREE.Vector3(0, 0, 1) }, uPtrAmt: { value: 0 }, uStir: { value: 0 },
     uRipO: { value: new THREE.Vector3(0, 0, 1) }, uRipT: { value: 10 },
     uPulse: { value: 0 }, uRim: { value: 0.5 }, uRimColor: { value: new THREE.Color('#2bb2fc') },
   };
@@ -22,7 +22,7 @@ export function createNucleus({ detail = 32, iridescence = true } = {}) {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-uniform float uTime, uAmp, uFreq, uApple, uPtrAmt, uRipT, uPulse;
+uniform float uTime, uAmp, uFreq, uApple, uPtrAmt, uRipT, uPulse, uStir;
 uniform vec3 uPtr, uRipO;
 ${SNOISE}
 vec3 nucleus(vec3 p){
@@ -35,8 +35,13 @@ vec3 nucleus(vec3 p){
   float n = snoise(d * uFreq + vec3(0.0, t * 0.2, t * 0.15)) * 0.82 + snoise(d * uFreq * 2.1 - vec3(t * 0.24)) * 0.18;
   r += n * uAmp * (1.0 - uApple * 0.75);
   r += uPulse * 0.05 * snoise(d * 3.0 + t);
+  // puntatore: un rigonfiamento largo che segue il mouse, e il metallo che ribolle attorno al punto toccato;
+  // più il mouse si muove sopra la palla (uStir), più tutta la superficie si agita
   float k = max(0.0, dot(d, uPtr));
-  r += pow(k, 18.0) * uPtrAmt * 0.2;
+  r += pow(k, 7.0) * uPtrAmt * 0.3;
+  // (rami su uniform: a riposo il rumore in più non costa nulla)
+  if (uPtrAmt > 0.002) r += pow(k, 3.0) * uPtrAmt * (0.05 + 0.14 * uStir) * snoise(d * 5.0 + vec3(0.0, t * 1.7, t * 1.3));
+  if (uStir > 0.002) r += uStir * 0.13 * snoise(d * 2.3 + vec3(t * 0.9, 0.0, -t * 0.7));
   float ang = acos(clamp(dot(d, uRipO), -1.0, 1.0));
   float w = ang - uRipT * 2.4;
   r += sin(w * 16.0) * exp(-w * w * 22.0) * exp(-uRipT * 1.1) * 0.07;
