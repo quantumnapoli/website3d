@@ -11,6 +11,20 @@
 > Arricchiscilo, metti i brani che sono su Spotify e falli ascoltare direttamente dal sito. Crea una specie di mini modal sotto
 > che ti permette di ascoltarli. Metti una musica di sottofondo e arricchisci un po'.
 
+### Terza richiesta (04/12/2026)
+
+> ovviamente deve essere in inglese e devi Eliminare tutto quello che è superfluo rispetto alle animazioni.
+>
+> Inoltre devi fare un'area in cui collegare tutti i social. Cerca lì e poi collegali.
+
+- **Lingua**: tutto il testo visibile del sito è in inglese (`lang="en"`, nota concept compresa). Commenti nel codice e README restano in italiano (CLAUDE.md).
+- **Tolto il superfluo**: i paragrafi descrittivi di Genesys, Sphere e ÆDEN, il kicker "Anyma presents", la riga dei past show sold out,
+  i pulsanti Spotify / Apple Music / YouTube della scena Listen (ora c'è il player), la nota a piè del player, indice e nome della scena nel meter.
+  Restano: titoli delle scene, date con biglietti, brani, area social, Shop e Sign up.
+- **Area social** (scena finale, voce "Follow" nel menu): i canali collegati dal sito ufficiale (letto di nuovo il 04/12/2026, header e footer di
+  home, `/tour`, `/sphere`): Instagram @anyma, TikTok @anyma, YouTube @anyma_ofc, X @anyma_eva, Spotify, Apple Music, Linktree.
+  SoundCloud e Facebook non compaiono sul sito ufficiale e non sono stati aggiunti (nessun profilo verificato).
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
@@ -22,6 +36,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 | Scroll-driven video | Sostituito da una **timeline 3D in tempo reale** legata allo scroll (motore `shared/engine/immersive/`) | Stessa logica di Vol. 02: tutto renderizzato nel browser |
 | Nessuna risorsa esterna oltre a Google Fonts (BRIEF) | **Eccezione: player ufficiale Spotify** (`open.spotify.com/embed/iframe-api/v1`), caricato solo quando l'utente apre il mini player o tocca un brano | Seconda richiesta: "falli ascoltare direttamente dal sito". Non si possono ospitare i brani: si usa l'embed ufficiale |
 | Musica di sottofondo (motore `audio.js` con mp3) | **Colonna sonora generativa in Web Audio** (`js/score.js`), nessun file audio | "Solo web/codice", nessun brano di terzi, nessun diritto da gestire |
+| Testi in italiano (CLAUDE.md) | **Sito in inglese** | Terza richiesta del committente |
 | CTA verso il sito ufficiale | Sì: biglietti (link reali delle date), ascolto (Spotify, Apple Music, YouTube), shop, iscrizione | Sono le azioni presenti sul sito ufficiale |
 
 ## Dati del progetto

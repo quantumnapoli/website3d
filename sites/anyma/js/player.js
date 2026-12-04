@@ -94,7 +94,7 @@ export function createPlayer({ score } = {}) {
     slot.hidden = true;
     deck.classList.add('is-failed');
     const it = current || TRACKS[0];
-    showNote(`Il player di Spotify non si è caricato. <a href="${urlOf(it)}" target="_blank" rel="noopener">Ascolta «${it.t}» su Spotify</a>`);
+    showNote(`The Spotify player didn't load. <a href="${urlOf(it)}" target="_blank" rel="noopener">Listen to “${it.t}” on Spotify</a>`);
   };
 
   /* ---------- Spotify ---------- */

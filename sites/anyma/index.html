@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ANYMA — presents ÆDEN</title>
-  <meta name="description" content="Anyma: concept di esperienza 3D in tempo reale. Dal segnale alla Sphere, dal giardino di ÆDEN al world tour.">
+  <meta name="description" content="Anyma presents ÆDEN: a real-time 3D journey from the signal to the Sphere, the garden of ÆDEN and the world tour.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#03050a">
   <meta property="og:title" content="ANYMA — presents ÆDEN">
@@ -22,7 +22,7 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- LOADER: un punto di luce e la percentuale reale di costruzione della scena -->
+  <!-- LOADER: la percentuale reale di costruzione della scena -->
   <div class="loader" aria-hidden="true">
     <div class="loader__inner">
       <span class="loader__pct"><span data-loader-pct>00</span></span>
@@ -36,33 +36,29 @@
   <div class="scrim" aria-hidden="true"></div>
 
   <header class="hud">
-    <a class="mark" href="#signal" data-goto="0" aria-label="Anyma, torna all'inizio">ANYMA</a>
-    <nav class="hud__nav" aria-label="Principale">
+    <a class="mark" href="#signal" data-goto="0" aria-label="Anyma, back to the start">ANYMA</a>
+    <nav class="hud__nav" aria-label="Main">
       <a href="#tour" data-goto="tour:0.32" data-magnetic><span>Tickets</span></a>
       <a href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-deck-open data-magnetic><span>Listen</span></a>
-      <a href="https://www.anyma.shop/" target="_blank" rel="noopener" data-magnetic><span>Shop</span></a>
+      <a href="#return" data-goto="return:0.62" data-magnetic><span>Follow</span></a>
     </nav>
   </header>
 
   <aside class="meter">
     <button class="play" type="button" data-demo data-play="Play" data-stop="Stop" aria-pressed="false"><span class="play__ico" aria-hidden="true"></span><span data-demo-label>Play</span></button>
-    <span class="meter__idx" data-beat-index>01 / 07</span>
     <span class="meter__track" aria-hidden="true"><i data-progress></i></span>
-    <span class="meter__lbl" data-beat-label>Signal</span>
   </aside>
 
-
   <!-- MINI PLAYER: brani Spotify (iFrame API, caricata al primo uso) e colonna sonora generativa -->
-  <aside class="deck" data-deck aria-label="Player musicale">
-    <div class="deck__panel" id="deck-panel" role="dialog" aria-label="Anyma su Spotify" data-lenis-prevent hidden>
+  <aside class="deck" data-deck aria-label="Music player">
+    <div class="deck__panel" id="deck-panel" role="dialog" aria-label="Anyma on Spotify" data-lenis-prevent hidden>
       <div class="deck__head">
-        <p class="kicker mono">Anyma su Spotify</p>
-        <button class="deck__x" type="button" data-deck-close aria-label="Chiudi il player"><span aria-hidden="true"></span></button>
+        <p class="kicker mono">Anyma on Spotify</p>
+        <button class="deck__x" type="button" data-deck-close aria-label="Close the player"><span aria-hidden="true"></span></button>
       </div>
       <div class="deck__embed"><div data-spotify></div><p class="deck__note mono" data-spotify-note hidden></p></div>
       <ol class="deck__list" data-deck-list></ol>
       <div class="deck__albums" data-deck-albums></div>
-      <p class="deck__fine">Senza accesso a Spotify si ascoltano anteprime di 30 secondi. Tasto M: suono del sito.</p>
     </div>
     <div class="deck__bar">
       <button class="deck__snd" type="button" data-sound aria-pressed="true"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="deck__lbl" data-sound-label>Sound on</span></button>
@@ -81,7 +77,7 @@
       <div class="copy copy--hero" data-copy data-in="0" data-out="0.78">
         <h1 class="wordmark" data-kinetic>ANYMA</h1>
         <p class="hero__sub"><span class="mono">presents</span> ÆDEN</p>
-        <p class="hero__hint mono" aria-hidden="true"><i></i>Scorri</p>
+        <p class="hero__hint mono" aria-hidden="true"><i></i>Scroll</p>
       </div>
     </section>
 
@@ -89,7 +85,6 @@
     <section id="genesys" data-beat="Genesys" data-len="110">
       <div class="copy copy--left" data-copy data-in="0.16" data-out="0.86">
         <h2 class="title" data-kinetic="words">The End of Genesys</h2>
-        <p class="lede">Un nucleo di luce liquida, il punto da cui parte ogni live. Muovi il puntatore: la superficie ti risponde.</p>
       </div>
     </section>
 
@@ -97,23 +92,20 @@
     <section id="sphere" data-beat="Sphere" data-len="140">
       <div class="copy copy--right" data-copy data-in="0.3" data-out="0.82">
         <h2 class="title" data-kinetic="words">Inside the Sphere</h2>
-        <p class="lede">Dodici serate a Las Vegas, dal <span class="mono">27.12.2024</span> al <span class="mono">02.03.2025</span>. Qui la cupola diventa lo schermo.</p>
       </div>
     </section>
 
     <!-- 4. ÆDEN -->
     <section id="aeden" data-beat="ÆDEN" data-len="110">
       <div class="copy copy--aeden" data-copy data-in="0.2" data-out="0.86">
-        <p class="kicker mono">Anyma presents</p>
         <h2 class="aeden" data-kinetic>ÆDEN</h2>
-        <p class="lede">Il segnale mette radici. Un giardino di luce che cresce, ramo dopo ramo, intorno a un frutto di cromo.</p>
       </div>
     </section>
 
     <!-- 5. WORLD TOUR -->
     <section id="tour" data-beat="World tour" data-len="150">
       <div class="copy copy--tour" data-copy data-in="0.12" data-out="0.9">
-        <p class="kicker mono">World tour · upcoming shows</p>
+        <p class="kicker mono">World tour</p>
         <ol class="dates" data-dates>
           <li data-city="0"><span class="d mono">Dec 04</span><span class="c">Abu Dhabi</span><a class="tix" href="https://www.ticketmaster.ae/event/anyma-presents-den-tickets/1331606446" target="_blank" rel="noopener">Tickets</a></li>
           <li data-city="1"><span class="d mono">Dec 05</span><span class="c">Bangkok</span><a class="tix" href="https://www.ticketmelon.com/nc/anymabkk26" target="_blank" rel="noopener">Tickets</a></li>
@@ -125,14 +117,13 @@
           <li data-city="7"><span class="d mono">Mar 19 + 26</span><span class="c">Giza</span><a class="tix" href="https://www.anyma.com/giza" target="_blank" rel="noopener">Tickets</a></li>
           <li data-city="8"><span class="d mono">Jun 19 + 20</span><span class="c">Munich</span><a class="tix" href="https://www.anyma.com/munich" target="_blank" rel="noopener">Tickets</a></li>
         </ol>
-        <p class="past mono">2026, sold out: Shanghai · Brussels · [UNVRS] Ibiza · London · Gdańsk · Mexico City · Vancouver · Milan · Madrid · Sydney · Athens · Mumbai</p>
       </div>
     </section>
 
     <!-- 6. LISTEN -->
     <section id="listen" data-beat="Listen" data-len="100">
       <div class="copy copy--listen" data-copy data-in="0.14" data-out="0.88">
-        <p class="kicker mono">Listen · ascolta qui</p>
+        <p class="kicker mono">Listen</p>
         <ul class="tracks">
           <li><button type="button" data-song="6mAIXsvt8eEIKSskw3YPth"><span class="t">Hypnotized</span><span class="w mono">feat. Ellie Goulding</span><span class="go" aria-hidden="true"></span></button></li>
           <li><button type="button" data-song="4QR40LqFAbMdabh4AoZJGZ"><span class="t">Bad Angel</span><span class="w mono">with LISA</span><span class="go" aria-hidden="true"></span></button></li>
@@ -141,34 +132,31 @@
           <li><button type="button" data-song="1vH3BkNnHqOpWA4jsmDEH2"><span class="t">Beautiful</span><span class="w mono">with Joji</span><span class="go" aria-hidden="true"></span></button></li>
           <li><button type="button" data-song="1FXXClkbO59b2d7nKsUo3Y"><span class="t">Atmosphere</span><span class="w mono">with Chris Avantgarde</span><span class="go" aria-hidden="true"></span></button></li>
         </ul>
-        <div class="row">
-          <a class="btn" href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-magnetic><span>Spotify</span></a>
-          <a class="btn btn--ghost" href="https://music.apple.com/us/artist/anyma/1505813449" target="_blank" rel="noopener" data-magnetic><span>Apple Music</span></a>
-          <a class="btn btn--ghost" href="https://www.youtube.com/@anyma_ofc" target="_blank" rel="noopener" data-magnetic><span>YouTube</span></a>
-        </div>
       </div>
     </section>
 
-    <!-- 7. RETURN -->
+    <!-- 7. RETURN: area social -->
     <section id="return" data-beat="Return" data-len="90">
       <div class="copy copy--final" data-copy data-in="0.28" data-out="1.4">
         <h2 class="wordmark wordmark--end" data-kinetic>ANYMA</h2>
+        <ul class="social">
+          <li><a href="https://instagram.com/anyma" target="_blank" rel="noopener"><span class="s">Instagram</span><span class="h mono">@anyma</span><span class="ar" aria-hidden="true"></span></a></li>
+          <li><a href="https://tiktok.com/@anyma" target="_blank" rel="noopener"><span class="s">TikTok</span><span class="h mono">@anyma</span><span class="ar" aria-hidden="true"></span></a></li>
+          <li><a href="https://www.youtube.com/@anyma_ofc" target="_blank" rel="noopener"><span class="s">YouTube</span><span class="h mono">@anyma_ofc</span><span class="ar" aria-hidden="true"></span></a></li>
+          <li><a href="https://twitter.com/anyma_eva" target="_blank" rel="noopener"><span class="s">X</span><span class="h mono">@anyma_eva</span><span class="ar" aria-hidden="true"></span></a></li>
+          <li><a href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener"><span class="s">Spotify</span><span class="h mono">Anyma</span><span class="ar" aria-hidden="true"></span></a></li>
+          <li><a href="https://music.apple.com/us/artist/anyma/1505813449" target="_blank" rel="noopener"><span class="s">Apple Music</span><span class="h mono">Anyma</span><span class="ar" aria-hidden="true"></span></a></li>
+          <li><a href="https://linktr.ee/anyma" target="_blank" rel="noopener"><span class="s">Linktree</span><span class="h mono">linktr.ee/anyma</span><span class="ar" aria-hidden="true"></span></a></li>
+        </ul>
         <div class="row row--center">
           <a class="btn" href="https://www.anyma.shop/" target="_blank" rel="noopener" data-magnetic><span>Shop</span></a>
           <a class="btn btn--ghost" href="https://forms.umusic-online.com/forms/-ORMh_Yn0TIlW6atkhZg" target="_blank" rel="noopener" data-magnetic><span>Sign up</span></a>
         </div>
-        <ul class="social mono">
-          <li><a href="https://instagram.com/anyma" target="_blank" rel="noopener">Instagram</a></li>
-          <li><a href="https://tiktok.com/@anyma" target="_blank" rel="noopener">TikTok</a></li>
-          <li><a href="https://www.youtube.com/@anyma_ofc" target="_blank" rel="noopener">YouTube</a></li>
-          <li><a href="https://twitter.com/anyma_eva" target="_blank" rel="noopener">X</a></li>
-          <li><a href="https://linktr.ee/anyma" target="_blank" rel="noopener">Linktree</a></li>
-        </ul>
       </div>
     </section>
   </main>
 
-  <noscript><p class="noscript">Questa è un'esperienza 3D in tempo reale: attiva JavaScript per vederla.</p></noscript>
-  <footer class="concept-note">Concept dimostrativo indipendente, non affiliato né approvato da Anyma. Marchi e nomi appartengono ai rispettivi titolari. Sito ufficiale: <a href="https://www.anyma.com/" target="_blank" rel="noopener">anyma.com</a></footer>
+  <noscript><p class="noscript">This is a real-time 3D experience: please enable JavaScript.</p></noscript>
+  <footer class="concept-note">Independent concept, not affiliated with or endorsed by Anyma. Trademarks belong to their respective owners. Official site: <a href="https://www.anyma.com/" target="_blank" rel="noopener">anyma.com</a></footer>
 </body>
 </html>
