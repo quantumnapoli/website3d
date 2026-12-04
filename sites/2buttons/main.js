@@ -282,16 +282,9 @@ varying float vLum; varying float vEdge; varying float vAlpha; varying float vSe
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
   float a = smoothstep(.5, .25, d);
-  // luci in bianco caldo, ombre nel colore scelto, contorno acceso
-  vec3 por = mix(uGlow * .55 + uC1 * .25, vec3(1., .985, .96), smoothstep(.25, .85, vLum)) + uGlow * vEdge * .25;
-  float pa = .42 + .4 * max(smoothstep(.1, .8, vLum), vEdge * .6);
-  // in volo: scie del colore del bottone
-  vec3 col = mix(mix(uGlow, vec3(1.), vLum * .5), por, vSettle);
-  float al = mix(.35, pa, vSettle);
-  // nella hero i busti sono sempre neri: inchiostro sul colore dello sfondo
-  vec3 ink = vec3(.025, .027, .035);
-  col = mix(col, mix(col, ink, vSettle), vInk);
-  al = mix(al, mix(al, .82 + vEdge * .15, vSettle), vInk);
+  // sempre in bianco, come nel caricamento: le luci bianco caldo, le ombre in grigio chiaro, contorno acceso
+  vec3 col = mix(uGlow * .8, vec3(1., .985, .96), smoothstep(.2, .8, vLum)) + vec3(.08) * vEdge;
+  float al = .48 + .42 * max(smoothstep(.1, .8, vLum), vEdge * .6);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
 
@@ -479,7 +472,7 @@ function buildScene(imgs) {
 
   // le due persone
   [[imgs.a, imgs.la], [imgs.b, imgs.lb]].forEach(([img, limg], idx) => {
-    const data = samplePersona(img, N, { invert: true, floor: 0.09, gamma: 1.1, outline: true });
+    const data = samplePersona(img, N, { floor: 0.06, outline: true, gamma: idx === 1 ? 1.1 : 1.45 });
     // mezza faccia del caricamento: stessi N punti, accoppiati al ritratto per quota (dall'alto in basso),
     // così nel morph la fronte va alla fronte e il mento scende verso il busto
     const ld = samplePersona(limg, N, { up: 1, headV: 0.8, lumMask: true, gamma: 1.9, detail: 1.1 });
@@ -611,10 +604,9 @@ function morphPeople(theme) {
   const th = THEMES[theme];
   const tl = gsap.timeline();
   tl.call(() => people.forEach((p) => {
-    p.u.uC1.value.set(...rgb(th.c1));
-    p.u.uGlow.value.set(...rgb(th.glow));
+    // le persone restano bianche come nel caricamento: cambia solo lo sfondo
     p.u.uMode.value = th.mode;
-    p.u.uInk.value = 1; p.u.uIn.value = 1; p.u.uExplode.value = 0;
+    p.u.uIn.value = 1; p.u.uExplode.value = 0;
   }), null, 0);
   people.forEach((p, i) => {
     tl.fromTo(p.u.uLoad, { value: 1 }, { value: 0, duration: reducedMotion ? 0.01 : ENTER_DUR[theme],
@@ -725,7 +717,6 @@ function reopen() {
   sfx.press(next);
   sfx.dissolve();
   S.dustTint = rgb(th.glow);
-  people.forEach((p) => { p.u.uC1.value.set(...rgb(th.c1)); p.u.uGlow.value.set(...rgb(th.glow)); });
   gsap.timeline({ onComplete: () => { busy = false; } })
     .add(wave(th, r.left + r.width / 2, r.top + r.height / 2, prevTh), 0)
     .to(people.map((p) => p.u.uExplode), { value: 0.05, duration: 0.45, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.25);

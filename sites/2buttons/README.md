@@ -45,12 +45,14 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   2. le particelle si ridistribuiscono e completano il busto: a sinistra **Massimo**, a destra **Guglielmo**.
   - **Blu = onda**: un'onda attraversa la faccia mentre scivola, poi le particelle ondeggiano in profondità.
   - **Rosso = esplosione**: la faccia vibra e si gonfia mentre si sposta, poi esplode e si ricompone.
-  - I busti sono **sempre neri**; cambia solo lo sfondo. "Riapri col rosso/blu" cambia solo il colore.
+  - Le persone restano **sempre bianche**, come nel caricamento (revisione del committente): al click cambia solo lo sfondo.
+    "Riapri col rosso/blu" cambia solo il colore dello sfondo.
 - **Suoni** (`sound.js`, Web Audio sintetizzato): ronzio all'hover, click alla pressione, onda o boato all'ingresso,
   tick sulla nav e interruttore on/off ricordato in `localStorage`.
   - I browser fanno partire l'audio solo dopo il primo click o tocco sulla pagina: l'hover suona da lì in poi.
   - Il click su un bottone suona sempre.
-- **Ritratti**: punteggiato a diffusione d'errore in "inchiostro", con la densità che cresce con lo scuro.
+- **Ritratti**: punteggiato a diffusione d'errore bianco, con la densità che cresce con la luce (come le mezze facce).
+  Il viso di Guglielmo, più scuro in foto, ha una gamma più aperta.
   - Contorno marcato, contrasto locale su occhi e barba.
   - Circa 72k particelle a persona su desktop e 26k su mobile.
   - Fermi, nessun effetto legato al mouse (revisione del committente).

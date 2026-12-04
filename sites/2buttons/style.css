@@ -120,6 +120,9 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .hero__copy, .hero__side { position: absolute; bottom: clamp(32px, 7vh, 80px); visibility: hidden; }
 .hero__copy { left: var(--pad); }
 .hero__side { right: var(--pad); display: grid; justify-items: end; gap: 22px; text-align: right; }
+/* i busti bianchi passano dietro i testi: un'ombra morbida li tiene leggibili */
+.hero__lead, .hero__kicker, .hero__name { text-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 0 18px rgb(0 0 0 / .55); }
+.hero__lead { padding: 10px 14px; margin-right: -14px; border-radius: 14px; background: rgb(6 6 7 / .55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .hero__kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font: 400 13px/1 var(--mono); letter-spacing: .04em; color: var(--paper); }
 .hero__sep { width: 36px; height: 1px; background: var(--paper); }
 .hero__title { margin: 0; font: 500 clamp(52px, 8.6vw, 148px)/.86 var(--font); letter-spacing: -.06em; white-space: nowrap; overflow: hidden; padding-bottom: .06em; }
