@@ -99,15 +99,59 @@ che scorre sotto e nel cielo che passa dal blu al rosa: è questo che lo scroll 
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Apertura con la foto, guidata dallo scroll, memorabile
-- [ ] Video MAGI-2 scrubbato, piano sequenza, nessun testo nei frame
-- [ ] Scena Three.js narrativa, punti che cambiano forma, parallasse
-- [ ] Un colore per blocco (ore della notte) con passaggio a cerchio; orologio nella nav
-- [ ] Reveal tipografici (larghezza variabile), sezioni pinned, microinterazioni (puntatore e touch)
-- [ ] Desktop e mobile verificati, fallback senza WebGL, `prefers-reduced-motion`
-- [ ] Zero errori in console, screenshot guardati, `impeccable detect`
+- [x] Apertura con la foto, guidata dallo scroll, memorabile
+- [x] Video MAGI-2 scrubbato, piano sequenza, nessun testo nei frame
+- [x] Scena Three.js narrativa, punti che cambiano forma, parallasse
+- [x] Un colore per blocco (ore della notte) con passaggio a cerchio; orologio nella nav
+- [x] Reveal tipografici (larghezza variabile), sezioni pinned, microinterazioni (puntatore e touch)
+- [x] Desktop e mobile verificati, fallback senza WebGL, `prefers-reduced-motion`
+- [x] Zero errori in console, screenshot guardati, `impeccable detect`
+
+## Implementazione
+
+**File**: `index.html` (10 sezioni con `data-theme`, `data-hour`, `data-label`), `style.css`, `main.js` (modulo ES, three da
+`_shared/vendor`), `media/photo/dd.jpg` + `dd-lum.png` (desktop, 560×321) e `dd-m.jpg` + `dd-m-lum.png` (mobile, 440×554),
+`media/gulf*.mp4` + poster, `media/fonts/` (Anybody, Hanken Grotesk, `OFL.txt` con i copyright).
+
+**Foto**: `8541-1920.jpg` (Denis Apel, CC BY-SA 4.0) ritagliata senza il braccio a sinistra e la console col logo in basso,
+sfondo abbassato con `prep-hero-photo.py` (PREFIX `dd` e `dd-m`), duotono notte (blu #0D1530 → viola → pesca → crema),
+dissolvenza in basso; la mappa `-lum` è la luminanza del risultato e guida il diametro dei punti del retino.
+
+**Apertura (pin lungo, tutto scrubbato)**: foto piena → SHE SLEEPS in Anybody che respira su `'wdth'` (ticker, periodo 5,4 s)
+→ la citazione si accende parola per parola → il piano della foto si apre a retino cella per cella (shader) → scambio con
+~17.800 punti (desktop, 176×101; mobile 78×98 ≈ 7.600) → il piano si avvolge in un cilindro nello shader
+(x → angolo, `R = W/(2πw)`, interpolato da `uWrap`) → il cilindro si corica, gira (2,6 giri desktop, 2 mobile) e diventa il
+rullo del carillon: i punti più chiari diventano spilli e un pettine di denti (InstancedMesh) si accende quando uno spillo passa
+l'angolo di contatto.
+
+**Storyboard a punti**: un solo `THREE.Points` con attributi `aFrom/aTo` e uno shader che passa da forma a forma con uno
+scatto a metà morph; forme: le Vele (linee di spigolo, a gradoni, viste quasi di testa), la strada con i lampioni,
+il trattino basso ancorato a `.sola__bar`, il tetto con una sola luce, la griglia a 16 passi che pulsa a 140 BPM,
+l'anello dello stadio, il muro di LED (il cilindro si srotola, testo HARD POP da canvas), le cifre DJ Mag (93, 50, 46, 81),
+polvere. All'alba il carillon rallenta e si ferma col viso di fronte sopra il video del golfo (`scrubVideo`, caricato
+a `top 320%`, maschera sfumata nel colore del blocco).
+
+**Nav**: orologio 22:00 → 06:00 ancorato all'`offsetTop` delle sezioni, minuti interpolati, shuffle di cifre al cambio
+d'ora; etichetta della sezione con shuffle di lettere; colore e velo di fondo per tema; cambio colore dei blocchi a cerchio
+dalla posizione proiettata del gruppo 3D. Puntatore e touch spostano i punti vicini.
+
+**Fallback**: senza WebGL foto statica e colori di blocco in CSS; `prefers-reduced-motion` senza respiro, senza scatti, testi visibili.
+
+**Prestazioni misurate** (`scripts/perf.mjs`, 15 s, Chromium headless + SwiftShader, DPR 1):
+
+| viewport | fps | p95 | frame > 33 ms | frame > 50 ms | long task | seek video |
+|---|---|---|---|---|---|---|
+| desktop 1440×900 | 39,4 | 50 ms | 14,3 % | 3,6 % | 34 (2,1 s) | 102 × 12,8 ms |
+| mobile 390×844 | 59,6 | 16,8 ms | 0,1 % | 0,1 % | 1 (87 ms) | 138 × 8 ms |
+
+Il desktop su GPU software paga il fill rate di ~18k punti a schermo intero: su GPU vera non è un limite, ma resta il punto
+da tenere d'occhio. DPR massimo 1,5; nessun `getImageData` nel ciclo di render (la luminanza si legge una volta all'avvio).
+
+**Verifiche**: `test-sites.mjs --only=deborahdeluca` PASS (desktop e mobile, zero errori); 7 giri di screenshot con contact
+sheet; `impeccable detect`: segnalazioni di contrasto sul colore di fondo statico (falsi positivi: il colore reale dei blocchi
+sta nel livello `.bg` fisso), etichette orarie mantenute perché sono l'orologio del concept.
 
 ## Stato e note
 
-- Stato: in produzione (concept, `noindex`)
+- Stato: completo (concept, `noindex`), test PASS desktop e mobile
 - Da fare prima del pitch: foto stampa autorizzata al posto di quella Commons; logo; riaprire le fonti di `FACTS.md`.

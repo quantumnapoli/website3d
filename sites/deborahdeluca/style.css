@@ -1,0 +1,252 @@
+/* Deborah De Luca — She Sleeps: una notte, dalle 22:00 all'alba. Un colore per ora.
+   Titoli, orari e numeri in Anybody (larghezza 50–150 animata), testi in Hanken Grotesk. */
+@font-face { font-family: 'Anybody'; src: url(media/fonts/anybody.woff2) format('woff2'); font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: 'Hanken Grotesk'; src: url(media/fonts/hanken-grotesk.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --night: #0D1530;
+  --sodium: #FF7A1A;
+  --ink: #08080A;
+  --red: #E3122D;
+  --concrete: #9A9DA3;
+  --violet: #3B1F7A;
+  --azzurro: #3FA2E6;
+  --led: #F4F6FA;
+  --dawn: #F3D2C1;
+  --bone: #F3EDE4;
+  --fg: var(--bone);
+  --nav-fg: var(--bone);
+  --loader-bg: var(--night);
+  --loader-fg: var(--bone);
+  --cursor: #fff;
+  --pad: clamp(20px, 4vw, 64px);
+  --display: 'Anybody', 'Hanken Grotesk', system-ui, sans-serif;
+  --text: 'Hanken Grotesk', system-ui, sans-serif;
+}
+
+/* temi: il fondo lo disegna .bg (scroll), qui il colore del testo */
+[data-theme="night"]    { --fg: var(--bone); }
+[data-theme="sodium"]   { --fg: var(--ink); }
+[data-theme="ink"]      { --fg: var(--bone); }
+[data-theme="red"]      { --fg: #fff; }
+[data-theme="concrete"] { --fg: var(--ink); }
+[data-theme="violet"]   { --fg: var(--bone); }
+[data-theme="azzurro"]  { --fg: var(--ink); }
+[data-theme="led"]      { --fg: var(--ink); }
+[data-theme="queen"]    { --fg: var(--bone); }
+[data-theme="dawn"]     { --fg: var(--ink); }
+[data-theme] { color: var(--fg); }
+
+html { background: var(--night); color: var(--bone); }
+body { font: 400 18px/1.55 var(--text); background: transparent; }
+::selection { background: var(--sodium); color: var(--ink); }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+
+.display { font-family: var(--display); text-transform: uppercase; font-weight: 800;
+  font-variation-settings: 'wdth' var(--wd, 100), 'wght' var(--wg, 800); letter-spacing: var(--t, -0.01em); }
+.label { font: 600 12px/1.4 var(--text); letter-spacing: .16em; text-transform: uppercase; }
+.body { margin: 0; max-width: 40ch; font-size: clamp(17px, 1.25vw, 20px); font-weight: 500; line-height: 1.5; }
+section .label { opacity: .78; }
+[data-theme="red"] .label { opacity: 1; }
+
+/* Livelli: fondo (0) < video dell'alba (1) < punti (2) < contenuti (3) */
+.bg, .bg i { position: fixed; inset: 0; pointer-events: none; }
+.bg { z-index: 0; }
+.bg__base { background: var(--night); }
+.bg__wipe { background: var(--night); clip-path: circle(0 at 50% 50%); }
+.dawnfx { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; visibility: hidden; }
+.dawnfx__video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 49%, transparent 66%); mask-image: linear-gradient(to bottom, #000 0, #000 49%, transparent 66%); }
+#gl { z-index: 2; }
+main { z-index: auto; }
+main > section { position: relative; z-index: 3; }
+
+/* loader */
+.loader__time { font: 800 44px/1 var(--display); font-variation-settings: 'wdth' 60, 'wght' 800; letter-spacing: .02em; }
+
+/* NAV: il colore segue l'ora; al centro l'orologio */
+.nav { position: fixed; inset: 0 0 auto; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px var(--pad);
+  color: var(--nav-fg); transition: color .35s; }
+/* velo sotto la nav: il testo delle sezioni che scorre sotto non si sovrappone al logo e all'ora */
+.nav::before { content: ''; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--nav-bg, transparent) 55%, color-mix(in srgb, var(--nav-bg, transparent) 0%, transparent)); transition: background .35s; }
+.nav__logo { justify-self: start; padding: 8px 0; text-decoration: none; font: 800 15px/1 var(--display); text-transform: uppercase;
+  font-variation-settings: 'wdth' 120, 'wght' 800; letter-spacing: .02em; }
+.nav__clock { display: flex; align-items: baseline; font: 800 22px/1 var(--display); font-variation-settings: 'wdth' 70, 'wght' 750;
+  font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.nav__clock b { display: inline-block; min-width: 1.45em; text-align: center; font-weight: inherit; }
+.nav__clock i { font-style: normal; opacity: .6; animation: blink 1.714s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+.nav__label { justify-self: end; text-align: right; opacity: .8; }
+.nav__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.nav__progress b { display: block; height: 100%; background: currentColor; transform-origin: left; transform: scaleX(0); }
+
+/* comuni */
+.title { margin: 0 0 6vh; font-size: clamp(40px, 5.6vw, 96px); line-height: .92; --wd: 80; --wg: 800; max-width: 13ch; }
+[data-stretch] { white-space: nowrap; }
+
+/* 22:00 · APERTURA: la foto e il carillon vivono nel canvas */
+.hero { height: 560svh; }
+.hero__fallback { display: none; }
+.hero__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.hero__kicker { position: absolute; left: var(--pad); right: var(--pad); top: 86px; display: flex; justify-content: space-between; margin: 0; }
+.hero__title { position: absolute; left: calc(var(--pad) - .04em); bottom: 72px; margin: 0; font-size: clamp(36px, 9.5vw, 190px); line-height: .78;
+  font-weight: 800; white-space: nowrap; color: var(--bone); will-change: opacity, transform; }
+.hero__breath { display: inline-block; font-variation-settings: 'wdth' var(--wd, 100), 'wght' 780; }
+.hero__quote { position: absolute; right: var(--pad); top: 24vh; width: min(32ch, 38vw); margin: 0; opacity: 0; visibility: hidden; }
+.hero__quote blockquote { margin: 0 0 22px; font: 500 clamp(26px, 2.7vw, 46px)/1.08 var(--display); font-variation-settings: 'wdth' 78, 'wght' 560; letter-spacing: -.01em; }
+.hero__quote .hw { opacity: .22; }
+.hero__quote figcaption { max-width: 34ch; }
+.hero__quote i { font-style: italic; }
+.hero__drum { position: absolute; right: var(--pad); bottom: 84px; max-width: 34ch; opacity: 0; visibility: hidden; font-size: clamp(16px, 1.1vw, 18px); }
+.hero__foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 26px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; }
+.hero__scroll { grid-column: 2; }
+.hero__credit { grid-column: 3; justify-self: end; text-align: right; font-size: 12px; opacity: .72; }
+.hero__credit a { color: inherit; }
+
+/* 23:00 · SCAMPIA */
+.scampia { min-height: 175vh; padding: 22vh var(--pad) 26vh; overflow: hidden; }
+.scampia__word { margin: 2vh 0 9vh; font-size: clamp(80px, 16vw, 300px); line-height: .8; --wg: 900; --wd: 50; }
+.scampia__body { display: grid; gap: 22px; max-width: 520px; }
+
+/* 00:00 · RICCIONE → VERONA → NAPOLI */
+.road { padding: 24vh var(--pad) 28vh; min-height: 180vh; overflow: hidden; }
+.route { list-style: none; margin: 6vh 0 0; padding: 0; max-width: min(760px, 58vw); }
+.route__stop { position: relative; display: grid; gap: 14px; padding: 0 0 12vh 34px; }
+.route__stop::before { content: ""; position: absolute; left: 0; top: .5em; bottom: 0; width: 1.5px; background: color-mix(in srgb, currentColor 30%, transparent); }
+.route__stop::after { content: ""; position: absolute; left: -5px; top: 14px; width: 12px; height: 12px; border-radius: 50%; background: var(--sodium); }
+.route__stop:last-child { padding-bottom: 0; }
+.route__stop:last-child::before { display: none; }
+.route__place { font-size: clamp(52px, 8.2vw, 150px); line-height: .82; --wg: 850; --wd: 100; }
+
+/* 01:00 · SOLA_MENTE */
+.sola { height: 300vh; }
+.sola__pin { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: auto auto 1fr; align-content: start; padding: 110px var(--pad) 40px; overflow: hidden; }
+.sola__word { display: flex; align-items: baseline; margin: 4vh 0 0; font-size: clamp(70px, 13.4vw, 260px); line-height: .8; --wg: 900; --wd: 72; white-space: nowrap; }
+.sola__bar { display: inline-block; width: .62em; height: .1em; margin: 0 .04em; }
+.sola__grid { align-self: end; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
+.sola__cat { display: grid; gap: 10px; }
+.sola__code { display: flex; font-size: clamp(30px, 3vw, 52px); line-height: 1; --wd: 64; --wg: 800; font-variant-numeric: tabular-nums; }
+.sola__num { min-width: 2.1em; }
+.sola__quote { margin: 0; }
+.sola__quote p { margin: 0 0 14px; font: 600 clamp(24px, 2.3vw, 38px)/1.1 var(--display); font-variation-settings: 'wdth' 82, 'wght' 620; }
+.sola__text { max-width: 32ch; }
+
+/* 02:00 · IL TETTO */
+.roof { height: 240vh; }
+.roof__pin { position: sticky; top: 0; height: 100svh; padding: 110px var(--pad) 48px; display: grid; grid-template-rows: auto auto 1fr auto; overflow: hidden; }
+.roof__date { margin: 2vh 0 0; font-size: clamp(56px, 12.4vw, 240px); line-height: .8; --wg: 900; --wd: 60; }
+.roof__title { align-self: end; margin: 0 0 22px; font-size: clamp(34px, 4.2vw, 72px); line-height: .94; max-width: 14ch; --wd: 84; }
+.roof__body { max-width: 36ch; }
+
+/* 03:00 · 140 BPM */
+.bpm { height: 260vh; }
+.bpm__pin { position: sticky; top: 0; height: 100svh; padding: 110px var(--pad) 44px; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; }
+.bpm__title { margin: 2vh 0 0; display: flex; align-items: flex-start; gap: .12em; font-weight: 900; line-height: .8; }
+.bpm__num { font-size: clamp(110px, 18vw, 340px); font-variation-settings: 'wdth' var(--wd, 100), 'wght' 900; display: inline-block; }
+.bpm__unit { padding-top: .5em; font-size: clamp(22px, 2.4vw, 40px); --wd: 120; }
+.albums { list-style: none; margin: 0; padding: 0; max-width: min(820px, 54vw); }
+.album { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 18px; align-items: baseline; padding: 14px 0; border-top: 1px solid color-mix(in srgb, currentColor 26%, transparent); }
+.album__name { font-size: clamp(26px, 2.8vw, 48px); line-height: 1; --wd: 120; --wg: 300; opacity: .55; transition: opacity .4s, font-variation-settings .6s cubic-bezier(.2,.7,.2,1); }
+.album__note { grid-column: 2; font-size: 15px; opacity: 0; transition: opacity .4s; }
+.album.is-on .album__name { --wd: 62; --wg: 900; opacity: 1; }
+.album.is-on .album__note { opacity: .85; }
+
+/* 04:00 · LO STADIO */
+.stadium { min-height: 150vh; padding: 24vh var(--pad) 24vh; overflow: hidden; }
+.stadium__date, .times__date { margin: 2vh 0 4vh; font-size: clamp(64px, 12vw, 230px); line-height: .8; --wg: 900; --wd: 60; }
+.stadium__title, .times__title { margin: 0 0 24px; font-size: clamp(32px, 3.8vw, 64px); line-height: .95; max-width: 15ch; --wd: 84; }
+
+/* 05:00 · TIMES SQUARE */
+.times { height: 230vh; }
+.times__pin { position: sticky; top: 0; height: 100svh; padding: 110px var(--pad) 48px; display: grid; align-content: end; overflow: hidden; }
+.times__date { margin-top: 0; }
+
+/* 05:30 · LA REGINA */
+.queen__scroll { height: 320vh; }
+.queen__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; align-items: center; }
+.queen__giant { margin: 0; font-size: clamp(120px, 26vw, 480px); line-height: .8; white-space: nowrap; --wd: 150; --wg: 900; will-change: transform; }
+.queen__giant span { display: inline-block; padding-left: 100vw; }
+.queen__copy { position: absolute; left: var(--pad); bottom: 9vh; max-width: 36ch; }
+.ranks { padding: 0; }
+.rank { min-height: 125vh; display: grid; align-content: center; padding: 0 var(--pad); }
+.rank > * { max-width: 520px; }
+.rank__num { display: none; }
+.rank__title { margin: 14px 0 22px; font-size: clamp(36px, 4.4vw, 72px); line-height: .94; --wd: 80; }
+.rank__src { display: block; margin-top: 10px; font-size: 13px; opacity: .7; }
+
+/* 06:00 · ALBA */
+.dawn { position: relative; }
+.dawn__scroll { height: 270vh; }
+.dawn__pin { position: sticky; top: 0; height: 100svh; display: grid; align-content: end; justify-items: start; padding: 0 var(--pad) 9vh; }
+.dawn__time { margin: 0; font-size: clamp(90px, 17vw, 320px); line-height: .78; --wd: 50; --wg: 900; }
+.dawn__title { margin: 10px 0 0; font-size: clamp(30px, 3.4vw, 58px); line-height: 1; --wd: 110; --wg: 700; }
+.dawn__sign { position: absolute; right: var(--pad); bottom: 9vh; margin: 0; font-size: clamp(18px, 1.6vw, 26px); --wd: 90; --wg: 800; letter-spacing: .04em; }
+.concept-note { opacity: .85; font: 500 12px/1.55 var(--text); max-width: 92ch; padding: 22px var(--pad) 30px; text-align: left; }
+.concept-note p { margin: 0 0 6px; }
+
+.hw { display: inline; }
+
+/* senza WebGL: la foto in HTML, ogni blocco col suo colore */
+.no-webgl .hero__fallback { display: block; position: absolute; inset: 0 0 auto; width: 100%; height: 100svh; object-fit: cover; object-position: 30% 30%; }
+.no-webgl [data-theme="night"] { background: var(--night); }
+.no-webgl [data-theme="sodium"] { background: var(--sodium); }
+.no-webgl [data-theme="ink"], .no-webgl [data-theme="queen"] { background: var(--ink); }
+.no-webgl [data-theme="red"] { background: var(--red); }
+.no-webgl [data-theme="concrete"] { background: var(--concrete); }
+.no-webgl [data-theme="violet"] { background: var(--violet); }
+.no-webgl [data-theme="azzurro"] { background: var(--azzurro); }
+.no-webgl [data-theme="led"] { background: var(--led); }
+.no-webgl [data-theme="dawn"] { background: var(--dawn); }
+.no-webgl .sola__bar { background: currentColor; }
+.no-webgl .rank__num { display: block; font-size: clamp(120px, 20vw, 320px); line-height: .8; --wg: 900; margin-bottom: 4vh; max-width: none; }
+.no-webgl .hero__quote, .no-webgl .hero__drum { visibility: visible; opacity: 1; }
+.no-webgl .hero__drum { display: none; }
+
+/* MOBILE */
+@media (max-width: 760px) {
+  body { font-size: 17px; }
+  .nav { grid-template-columns: auto 1fr auto; gap: 12px; padding: 14px var(--pad); }
+  .nav__logo { font-size: 13px; font-variation-settings: 'wdth' 90, 'wght' 800; }
+  .nav__clock { justify-self: center; font-size: 20px; }
+  .nav__label { display: none; }
+  .hero { height: 470svh; }
+  .hero__kicker { top: 72px; }
+  .hero__kicker span:first-child { display: none; }
+  .hero__title { font-size: 15vw; bottom: 96px; white-space: normal; line-height: .84; }
+  .hero__breath span { display: block; }
+  .hero__quote { left: var(--pad); right: var(--pad); top: auto; bottom: 92px; width: auto; }
+  .hero__quote blockquote { font-size: 27px; }
+  .hero__drum { left: var(--pad); right: var(--pad); bottom: 90px; }
+  .hero__foot { grid-template-columns: 1fr; }
+  .hero__scroll { display: none; }
+  .hero__credit { grid-column: 1; justify-self: start; text-align: left; font-size: 12px; }
+  .scampia { padding-top: 56vh; }
+  .scampia__word { font-size: 21vw; }
+  .road { padding-top: 20vh; }
+  .route { max-width: none; }
+  .route__place { font-size: 12vw; }
+  .sola__pin { padding-top: 96px; grid-template-rows: auto auto 1fr; }
+  .sola__word { font-size: 23vw; flex-wrap: wrap; row-gap: 2vh; }
+  .sola__word span:last-child { flex-basis: 100%; }
+  .sola__grid { grid-template-columns: 1fr; gap: 22px; }
+  .sola__text { display: none; }
+  .roof__date { font-size: 17vw; }
+  .bpm__pin { grid-template-rows: auto 1fr auto; }
+  .bpm__num { font-size: 36vw; }
+  .albums { max-width: none; }
+  .album { grid-template-columns: 48px minmax(0, 1fr); padding: 10px 0; }
+  .album__note { font-size: 14px; }
+  .stadium { padding-top: 56vh; }
+  .stadium__date, .times__date { font-size: 17vw; }
+  .times__pin { padding-bottom: 40px; }
+  .queen__copy { bottom: 8vh; right: var(--pad); }
+  .rank { min-height: 110vh; align-content: end; padding-bottom: 14vh; }
+  .dawn__time { font-size: 30vw; }
+  .dawn__sign { position: static; margin-top: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__quote .hw { opacity: 1; }
+  .nav__clock i { animation: none; }
+}

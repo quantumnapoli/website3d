@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deborah De Luca — She Sleeps</title>
+  <meta name="description" content="One night in Naples, from 22:00 to dawn: Scampia, Sola_mente, 140 BPM and the Techno Queen of Naples. Independent concept.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0D1530">
+  <meta property="og:title" content="Deborah De Luca — She Sleeps">
+  <meta property="og:description" content="One night in Naples, from 22:00 to dawn.">
+  <meta property="og:image" content="media/photo/dd.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230D1530'/><rect x='14' y='44' width='36' height='6' fill='%23FF7A1A'/></svg>">
+  <link rel="preload" href="media/fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner"><span class="loader__time">22:00</span><div class="loader__bar"><i></i></div></div>
+  </div>
+  <!-- fondo: colore dell'ora corrente + cerchio dell'ora successiva che si apre dai punti -->
+  <div class="bg" aria-hidden="true"><i class="bg__base"></i><i class="bg__wipe"></i></div>
+  <!-- alba: il video del golfo, sotto i punti, sfuma nel colore del blocco -->
+  <div class="dawnfx" aria-hidden="true"><video class="dawnfx__video" muted playsinline preload="none"></video></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Deborah De Luca, back to the top">Deborah De Luca</a>
+    <span class="nav__clock" aria-hidden="true"><b class="nav__hh">22</b><i>:</i><b class="nav__mm">00</b></span>
+    <span class="nav__label label" aria-hidden="true">She Sleeps</span>
+    <i class="nav__progress" aria-hidden="true"><b></b></i>
+  </header>
+
+  <main id="top">
+    <!-- 22:00 · APERTURA (tutta guidata dallo scroll): la foto a occhi chiusi diventa un retino,
+         il retino si avvolge nel cilindro di un carillon, un pettine di lamelle si accende al passaggio delle punte -->
+    <section class="hero" id="hero" data-theme="night" data-hour="22:00" data-label="She Sleeps">
+      <img class="hero__fallback" src="media/photo/dd.jpg" alt="Deborah De Luca at the decks with her eyes closed, in night-blue duotone">
+      <div class="hero__pin">
+        <p class="hero__kicker label" data-hero-in><span>Deborah De Luca</span><span>One night, 22:00 to 06:00</span></p>
+        <h1 class="hero__title display" data-hero-in><span class="sr-only">Deborah De Luca: </span><span class="hero__breath"><span>She</span> <span>Sleeps</span></span></h1>
+        <figure class="hero__quote">
+          <blockquote data-words>“A tribute to my past problems with sleep, night and darkness.”</blockquote>
+          <figcaption class="label">Deborah De Luca on <i>She Sleeps</i>, the title track of her second album, 2020</figcaption>
+        </figure>
+        <p class="hero__drum body">Her portrait, wound onto the drum of a music box. Every bright dot becomes a pin; every pin lights a tooth of the comb. Your scroll turns the key.</p>
+        <div class="hero__foot" data-hero-in>
+          <span class="label hero__scroll">Scroll</span>
+          <span class="hero__credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Sterne_und_Bass-Feb_2017-Deborah_de_Luca-Flyingpixel-8541.jpg" target="_blank" rel="noopener">Denis Apel</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons (modified)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 23:00 · SCAMPIA: arancio sodio, i punti diventano le Vele -->
+    <section class="scampia" id="scampia" data-theme="sodium" data-hour="23:00" data-label="Scampia">
+      <p class="label" data-shuffle>23:00 · Scampia, Naples</p>
+      <h2 class="scampia__word display" data-stretch aria-label="Scampia">Scampia</h2>
+      <div class="scampia__body">
+        <p class="body" data-reveal>Born on 23 July 1980 in Scampia, Naples, she grew up among the Vele: stepped housing blocks whose name means “sails”.</p>
+        <p class="body" data-reveal>It was easy, she has said, to give up there and take the wrong road. Music always saved her.</p>
+      </div>
+    </section>
+
+    <!-- 00:00 · RICCIONE → VERONA: nero, i punti corrono come una pista vista dall'alto -->
+    <section class="road" id="riccione" data-theme="ink" data-hour="00:00" data-label="Riccione · Verona">
+      <p class="label" data-shuffle>00:00 · Before the decks</p>
+      <ol class="route">
+        <li class="route__stop"><b class="route__place display" data-stretch>Riccione</b><span class="body">A waitress, then a dancer. Every night she was inside club culture, and the decks caught her eye.</span></li>
+        <li class="route__stop"><b class="route__place display" data-stretch>Verona</b><span class="body">Her first booking as a DJ.</span></li>
+        <li class="route__stop"><b class="route__place display" data-stretch>Naples</b><span class="body">Back home, the DJ and producer Giuseppe Cennamo taught her to mix, and the software she produces with.</span></li>
+      </ol>
+    </section>
+
+    <!-- 01:00 · SOLA_MENTE: rosso club, i punti sono un solo trattino basso -->
+    <section class="sola" id="sola" data-theme="red" data-hour="01:00" data-label="Sola_mente">
+      <div class="sola__pin">
+        <p class="label sola__kicker" data-shuffle>01:00 · Her label, since 2013</p>
+        <h2 class="sola__word display" aria-label="Sola_mente"><span>Sola</span><i class="sola__bar" aria-hidden="true"></i><span>mente</span></h2>
+        <div class="sola__grid">
+          <div class="sola__cat">
+            <span class="label">Catalogue</span>
+            <b class="sola__code display"><span>SOLAMENTE</span><span class="sola__num">003</span></b>
+            <span class="sola__rel label">03.07.2013 · Other Space</span>
+          </div>
+          <blockquote class="sola__quote">
+            <p>“I worked solo for 11 years. I needed to prove myself on my own.”</p>
+            <cite class="label">Mixmag headline, August 2020</cite>
+          </blockquote>
+          <p class="body sola__text">She founded Sola_mente in 2013, with the help of Giuseppe Cennamo. In July 2019, “19 Calls” was the label’s fiftieth release.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02:00 · IL TETTO: cemento, le Vele di nuovo e una sola luce sul tetto -->
+    <section class="roof" id="roof" data-theme="concrete" data-hour="02:00" data-label="The rooftop">
+      <div class="roof__pin">
+        <p class="label" data-shuffle>02:00 · Vele di Scampia</p>
+        <p class="roof__date display" data-stretch>09.07.2020</p>
+        <h2 class="roof__title display" data-split="words">Alone, on a rooftop of the Vele.</h2>
+        <p class="body roof__body" data-reveal>A Mixmag live stream from her district, at 20:00 CET, for the release of <i>She Sleeps</i>. She played the set alone.</p>
+      </div>
+    </section>
+
+    <!-- 03:00 · 140 BPM: viola, una griglia a 16 passi che pulsa a tempo -->
+    <section class="bpm" id="bpm" data-theme="violet" data-hour="03:00" data-label="140 BPM">
+      <div class="bpm__pin">
+        <p class="label" data-shuffle>03:00 · Albums</p>
+        <h2 class="bpm__title display"><span class="bpm__num">140</span><span class="bpm__unit">BPM</span></h2>
+        <ol class="albums">
+          <li class="album"><span class="album__year label">2018</span><b class="album__name display">Ten</b><span class="album__note">Her first album, on Sola_mente</span></li>
+          <li class="album"><span class="album__year label">2020</span><b class="album__name display">She Sleeps</b><span class="album__note">Twelve tracks, finished at home during lockdown</span></li>
+          <li class="album"><span class="album__year label">2024</span><b class="album__name display">Hard Pop</b><span class="album__note">Twenty-one tracks fusing hard techno and pop</span></li>
+          <li class="album"><span class="album__year label">2025</span><b class="album__name display">Hard Pop Vol.&nbsp;2</b><span class="album__note">Twenty-five tracks, on Smilax Records</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 04:00 · LO STADIO: azzurro, l'anello delle gradinate -->
+    <section class="stadium" id="stadium" data-theme="azzurro" data-hour="04:00" data-label="Maradona">
+      <p class="label" data-shuffle>04:00 · Naples</p>
+      <p class="stadium__date display" data-stretch>05.07.2021</p>
+      <h2 class="stadium__title display" data-split="words">Stadio Diego Armando Maradona.</h2>
+      <p class="body" data-reveal>A hometown stream with Beatport, from the football stadium of her city, broadcast on her Facebook page.</p>
+    </section>
+
+    <!-- 05:00 · TIMES SQUARE: bianco LED, il cilindro si srotola in un muro di LED -->
+    <section class="times" id="times" data-theme="led" data-hour="05:00" data-label="Times Square">
+      <div class="times__pin">
+        <p class="label" data-shuffle>05:00 · New York</p>
+        <p class="times__date display" data-stretch>21.05.2024</p>
+        <h2 class="times__title display" data-split="words">Hard Pop in Times Square.</h2>
+        <p class="body" data-reveal>A pop-up for the release of the album, from 5:00 to 6:30 pm, with its singers. Beatport streamed it on YouTube the next day.</p>
+      </div>
+    </section>
+
+    <!-- 05:30 · LA REGINA: nero, testo gigante in orizzontale, poi le cifre DJ Mag -->
+    <section class="queen" id="queen" data-theme="queen" data-hour="05:30" data-label="Techno Queen">
+      <div class="queen__scroll">
+        <div class="queen__pin">
+          <h2 class="queen__giant display" aria-label="The Techno Queen of Naples"><span>The Techno Queen of Naples</span></h2>
+          <p class="queen__copy body">That is how Pete Tong introduced her on BBC Radio 1, for her Essential Mix in October 2019.</p>
+        </div>
+      </div>
+      <div class="ranks" aria-label="DJ Mag Top 100 DJs">
+        <article class="rank" id="r93" data-theme="queen" data-hour="05:30" data-label="DJ Mag 2020">
+          <span class="rank__num display" aria-hidden="true">93</span>
+          <p class="label">DJ Mag Top 100 DJs · 2020</p>
+          <h3 class="rank__title display">No.&nbsp;93, her debut</h3>
+        </article>
+        <article class="rank" id="r50" data-theme="queen" data-hour="05:30" data-label="DJ Mag 2022">
+          <span class="rank__num display" aria-hidden="true">50</span>
+          <p class="label">DJ Mag Top 100 DJs · 2022</p>
+          <h3 class="rank__title display">No.&nbsp;50, new entry</h3>
+        </article>
+        <article class="rank" id="r46" data-theme="queen" data-hour="05:30" data-label="DJ Mag 2023">
+          <span class="rank__num display" aria-hidden="true">46</span>
+          <p class="label">DJ Mag Top 100 DJs · 2023</p>
+          <h3 class="rank__title display">No.&nbsp;46, up four</h3>
+        </article>
+        <article class="rank" id="r81" data-theme="queen" data-hour="05:30" data-label="DJ Mag 2026">
+          <span class="rank__num display" aria-hidden="true">81</span>
+          <p class="label">DJ Mag Top 100 DJs · 2026</p>
+          <h3 class="rank__title display">No.&nbsp;81</h3>
+          <p class="body">“Turn up the voltage, leaning further into relentless hard techno – minimal and dark, pulsing in peak-time energy.” <span class="rank__src">DJ Mag, 2026</span></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 06:00 · ALBA: il golfo, il carillon rallenta e si ferma -->
+    <section class="dawn" id="dawn" data-theme="dawn" data-hour="06:00" data-label="Dawn">
+      <div class="dawn__scroll">
+        <div class="dawn__pin">
+          <p class="dawn__time display" aria-hidden="true">06:00</p>
+          <h2 class="dawn__title display">She sleeps.</h2>
+          <p class="dawn__sign display" aria-label="Sola_mente">Sola<span>_</span>mente</p>
+        </div>
+      </div>
+      <footer class="concept-note">
+        <p>Independent concept, not affiliated with Deborah De Luca. Names and marks belong to their owners.</p>
+        <p>Opening photo: <a href="https://commons.wikimedia.org/wiki/File:Sterne_und_Bass-Feb_2017-Deborah_de_Luca-Flyingpixel-8541.jpg" target="_blank" rel="noopener">Denis Apel</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, via Wikimedia Commons (modified: cropped, background lowered, duotone, halftone).
+          Gulf of Naples footage generated with Higgsfield (MAGI-2). Type: Anybody and Hanken Grotesk (<a href="media/fonts/OFL.txt">SIL OFL 1.1</a>).
+          Facts from DJ Mag, Mixmag, Beatportal, fabric, Grayarea, Traxsource and the music press.</p>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
