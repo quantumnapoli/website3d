@@ -186,6 +186,30 @@ export function dissolve() {
   n.connect(hp).connect(g); send(g, 0.7); n.start(t); n.stop(t + 1.4);
 }
 
+// "Entra": la linea si spezza in due e nascono i bottoni. Due note (blu e rosso) che si aprono
+// a ventaglio, con un soffio che sale. Aspetta che il contesto audio sia davvero acceso.
+export function open() {
+  if (!ctx || !enabled) return;
+  const play = () => {
+    const t = ctx.currentTime + 0.02;
+    const n = noise(2); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.4;
+    bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(3200, t + 1.1);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    n.connect(bp).connect(g); send(g, 0.6); n.start(t); n.stop(t + 1.6);
+    // le due voci si separano: il blu scende, il rosso sale
+    const pan = (v) => { const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (pn) pn.pan.value = v; return pn; };
+    [[VOICE.blue.chord[1], VOICE.blue.chord[0], -0.6], [VOICE.red.chord[1], VOICE.red.chord[3], 0.6]].forEach(([f0, f1, pv], i) => {
+      const o = ctx.createOscillator(); o.type = 'triangle';
+      o.frequency.setValueAtTime(f0, t + 0.35); o.frequency.exponentialRampToValueAtTime(f1, t + 1.6);
+      const og = ctx.createGain(); env(og, t + 0.35 + i * 0.06, 0.08, 0.07, 0.5, 1.6);
+      const pn = pan(pv);
+      if (pn) { o.connect(og).connect(pn); send(pn, 0.55); } else { o.connect(og); send(og, 0.55); }
+      o.start(t + 0.3); o.stop(t + 2.6);
+    });
+  };
+  if (ctx.state === 'running') play(); else ctx.resume().then(play).catch(() => {});
+}
+
 // tick leggero per microinterazioni (link, bottoni secondari)
 export function tick() {
   if (!ready()) return;

@@ -30,12 +30,13 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - **Idea portante**: due bottoni che aprono **la stessa pagina in due modi diversi**. La hero mostra sempre
   le due persone insieme, staccate e a tutto schermo; cambia il colore e il modo in cui le particelle arrivano.
   (Revisione del committente: niente persona che cammina, niente "un bottone = una persona".)
-- **Loader**: contatore reale (immagini + font) sopra una linea che si riempie; a 100 la linea si spezza
-  e le due metà diventano i due bottoni (molla elastica).
+- **Loader**: contatore reale (immagini + font) sopra una linea che si riempie; a 100 compare "Entra con il suono":
+  il click accende l'audio (i browser lo permettono solo dopo un gesto), così i due bottoni suonano già al passaggio.
+  Poi la linea si spezza e le due metà diventano i due bottoni.
 - **Bottoni di particelle** (revisione del committente: i bottoni CSS non andavano): due sfere vive di particelle
   (guscio, nucleo luminoso, alone), circa 6.500 punti ciascuna su desktop e 3.200 su mobile. Nascono dalle due metà della linea del
   caricamento, ruotano e respirano. Con l'hover si gonfiano, vorticano più veloci e alcune particelle si staccano in orbita;
-  la polvere di sfondo viene risucchiata e prende il loro colore, e il cursore sparisce per lasciare reagire la sfera.
+  la polvere di sfondo viene risucchiata e prende il loro colore. La sfera resta ferma: niente attrazione magnetica verso il mouse.
   Alla pressione la sfera si comprime; al click esplode, l'altra si disperde e dal punto premuto parte l'onda di gradiente.
   Il `<button>` resta nel DOM come area cliccabile accessibile (etichetta, tastiera, focus). Senza WebGL tornano i bottoni CSS.
 - **Suoni** (`sound.js`): sintetizzati con Web Audio, nessun file. Ogni bottone ha la sua voce (blu in La, rosso in Do):
@@ -45,10 +46,12 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   L'audio si sblocca al primo tocco o tasto (regola dei browser). Il sito di riferimento promesso non è ancora arrivato.
 - **Blu = onda**: le particelle arrivano da sinistra come una corrente che ondeggia e si posano da sinistra a destra.
 - **Rosso = esplosione**: le particelle esplodono dal bottone, riempiono lo schermo e implodono nei due volti.
-- **Ritratti**: stessa inquadratura a mezzo busto per entrambi, circa 72k particelle a persona su desktop
+- **Ritratti** (punteggiato a diffusione d'errore: la luce diventa densità di punti, con contrasto locale
+  per far uscire occhi e barba anche sul viso più scuro): stessa inquadratura a mezzo busto per entrambi, circa 72k particelle a persona su desktop
   e 26k su mobile, più dense sul volto e dove c'è dettaglio (occhi, occhiali, barba). Le luci sono bianche,
-  le ombre nel colore scelto, il contorno è acceso e il bordo basso è sfumato. Ruotano un po' col puntatore
-  e le particelle si scansano attorno al cursore.
+  le ombre nel colore scelto, il contorno è acceso e il bordo basso è sfumato. Stanno appena girati l'uno verso l'altro
+  ma restano ferme: niente rotazione, camera o repulsione legate al mouse
+  (revisione del committente: "il seguire il mouse non mi piace"). Anche il cursore personalizzato è stato tolto.
 - **Hero**: titolo "2Buttons" in basso a sinistra; testo e bottone "Riapri col rosso/blu" in basso a destra
   (con un velo scuro dietro, perché i ritratti arrivano fino al bordo).
   Il bottone fa esplodere i ritratti e li fa rientrare nell'altro modo.
@@ -74,7 +77,7 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 ## Checklist
 
 - [ ] Video scroll-driven: rimandato (vedi deroghe)
-- [x] Scena Three.js narrativa (le due persone di particelle) con camera che segue il puntatore
+- [x] Scena Three.js narrativa (le due persone di particelle) con ingressi a onda ed esplosione
 - [x] Parallax multilivello: polvere su 3 piani di profondità + ritratto + testo
 - [x] Morphing: dal caos (onda o esplosione) ai ritratti, e dai ritratti alla polvere
 - [x] Transizioni non banali: onda di gradiente dal bottone, esplosione al cambio persona
@@ -82,7 +85,7 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - [x] Sezione pinnata con timeline in scrub
 - [x] Illuminazione dinamica: gradiente che segue il tema, contorni accesi
 - [x] Effetti particellari
-- [x] Microinterazioni: cursore, bottoni magnetici, polvere attratta, particelle che si scansano dal puntatore
+- [x] Microinterazioni: suoni su hover, pressione e click, sfere che si gonfiano, polvere attratta dal bottone
 - [x] Desktop e mobile verificati (screenshot di tutta la sequenza, zero errori in console, zero 404)
 - [ ] 60 FPS da misurare su GPU reale (nel container il rendering è software)
 

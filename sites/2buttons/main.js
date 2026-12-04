@@ -52,55 +52,114 @@ function track(promises) {
 const HEAD_V = 0.4; // il mento cade al 40% dell'altezza (mezzo busto a braccia conserte)
 
 function samplePersona(img, n) {
-  const W = img.naturalWidth, H = img.naturalHeight;
+  // Punteggiato a diffusione d'errore: la luce del volto diventa densità di punti
+  // (come un'incisione), invece di punti a caso tinti più o meno chiari. Si legge molto meglio.
+  const UP = 2; // l'immagine si lavora a risoluzione doppia per un punteggiato più fine
+  const W = img.naturalWidth * UP, H = img.naturalHeight * UP;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, W, H);
   const d = ctx.getImageData(0, 0, W, H).data;
-  const A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : d[(y * W + x) * 4 + 3];
-  const L = (k) => (0.2126 * d[k * 4] + 0.7152 * d[k * 4 + 1] + 0.0722 * d[k * 4 + 2]) / 255;
+  const NP = W * H;
+  const alpha = new Float32Array(NP), lum = new Float32Array(NP);
+  for (let k = 0; k < NP; k++) {
+    alpha[k] = d[k * 4 + 3] / 255;
+    lum[k] = (0.2126 * d[k * 4] + 0.7152 * d[k * 4 + 1] + 0.0722 * d[k * 4 + 2]) / 255;
+  }
+  const A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : alpha[y * W + x];
+
+  // livelli automatici sul volto: ogni foto esce con lo stesso contrasto
+  const faceY = H * HEAD_V;
+  const smp = [];
+  for (let i = 0; i < 6000; i++) {
+    const k = (Math.random() * faceY * W) | 0;
+    if (alpha[k] > 0.6) smp.push(lum[k]);
+  }
+  smp.sort((a, b) => a - b);
+  const lo = smp[Math.floor(smp.length * 0.02)] ?? 0, hi = smp[Math.floor(smp.length * 0.98)] ?? 1;
+  for (let k = 0; k < NP; k++) lum[k] = clamp01((lum[k] - lo) / Math.max(0.05, hi - lo));
+
+  // contrasto locale (tipo CLAHE leggero): occhi, sopracciglia e barba escono anche su un viso scuro
+  const R = 7 * UP;
+  const I = new Float64Array((W + 1) * (H + 1)), IA = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) {
+    let r = 0, ra = 0;
+    for (let x = 0; x < W; x++) {
+      const k = y * W + x; r += lum[k] * alpha[k]; ra += alpha[k];
+      I[(y + 1) * (W + 1) + x + 1] = I[y * (W + 1) + x + 1] + r;
+      IA[(y + 1) * (W + 1) + x + 1] = IA[y * (W + 1) + x + 1] + ra;
+    }
+  }
+  const box = (T, x, y) => {
+    const x0 = Math.max(0, x - R), y0 = Math.max(0, y - R), x1 = Math.min(W, x + R + 1), y1 = Math.min(H, y + R + 1);
+    return T[y1 * (W + 1) + x1] - T[y0 * (W + 1) + x1] - T[y1 * (W + 1) + x0] + T[y0 * (W + 1) + x0];
+  };
+  const tone = new Float32Array(NP), det = new Float32Array(NP);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const k = y * W + x;
+    if (alpha[k] < 0.02) continue;
+    const m = box(I, x, y) / Math.max(1e-3, box(IA, x, y));
+    const diff = lum[k] - m;
+    det[k] = Math.min(1, Math.abs(diff) * 6);
+    // tono finale: luce + dettaglio locale rinforzato, un filo di gamma per aprire le ombre
+    tone[k] = clamp01(Math.pow(lum[k], 0.85) * 0.7 + 0.3 * m + diff * (y < faceY * 1.1 ? 1.6 : 0.9));
+  }
+
+  // densità: luce del pixel, volto più denso del corpo, bordo del ritaglio sfumato
+  const dens = new Float32Array(NP);
+  let sum = 0;
+  for (let y = 0; y < H; y++) {
+    const wy = y < faceY * 1.08 ? 1.15 : 0.85;
+    for (let x = 0; x < W; x++) {
+      const k = y * W + x;
+      if (alpha[k] < 0.3) continue;
+      const v = alpha[k] * (0.04 + 0.96 * Math.pow(tone[k], 1.45)) * wy;
+      dens[k] = v; sum += v;
+    }
+  }
+  // diffusione d'errore (Floyd–Steinberg, serpentina) sulla densità scalata a n punti
+  const kk = n / sum;
+  const pts = [];
+  const err = new Float32Array(NP);
+  for (let y = 0; y < H; y++) {
+    const ltr = (y & 1) === 0;
+    for (let i = 0; i < W; i++) {
+      const x = ltr ? i : W - 1 - i, k = y * W + x;
+      if (!dens[k] && !err[k]) continue;
+      const v = dens[k] * kk + err[k];
+      const q = v >= 0.5 ? Math.max(1, Math.round(v)) : 0;
+      for (let c = 0; c < q; c++) pts.push(k);
+      const e = v - q, sx = ltr ? 1 : -1;
+      if (x + sx >= 0 && x + sx < W) err[k + sx] += e * 7 / 16;
+      if (y + 1 < H) {
+        if (x - sx >= 0 && x - sx < W) err[k + W - sx] += e * 3 / 16;
+        err[k + W] += e * 5 / 16;
+        if (x + sx >= 0 && x + sx < W) err[k + W + sx] += e * 1 / 16;
+      }
+    }
+  }
+  // esattamente n punti
+  while (pts.length > n) { const j = (Math.random() * pts.length) | 0; pts[j] = pts[pts.length - 1]; pts.pop(); }
+  while (pts.length < n) pts.push(pts[(Math.random() * pts.length) | 0]);
 
   const minX = new Int32Array(H).fill(W), maxX = new Int32Array(H).fill(-1);
-  const cand = [];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    if (A(x, y) > 140) { cand.push(y * W + x); if (x < minX[y]) minX[y] = x; if (x > maxX[y]) maxX[y] = x; }
-  }
-  // livelli automatici calcolati sul volto: foto al sole e foto in interni escono con lo stesso contrasto
-  const faceCand = cand.filter((k) => k / W < H * HEAD_V);
-  const smp = Array.from({ length: 4000 }, () => L(faceCand[(Math.random() * faceCand.length) | 0])).sort((p, q) => p - q);
-  const lo = smp[Math.floor(smp.length * 0.03)], hi = smp[Math.floor(smp.length * 0.97)];
-
-  // contrasto locale (dettaglio): occhi, sopracciglia, barba, occhiali
-  const detail = (x, y) => {
-    let s = 0, c = 0;
-    for (let j = -2; j <= 2; j += 2) for (let i = -2; i <= 2; i += 2) { const xx = x + i, yy = y + j; if (A(xx, yy) > 140) { s += L(yy * W + xx); c++; } }
-    return c ? Math.abs(L(y * W + x) - s / c) : 0;
-  };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (alpha[y * W + x] > 0.5) { if (x < minX[y]) minX[y] = x; if (x > maxX[y]) maxX[y] = x; }
 
   const pos = new Float32Array(n * 3), le = new Float32Array(n * 3), rnd = new Float32Array(n * 4), dir = new Float32Array(n * 3);
   const s = 1 / H, cx0 = W / 2;
-  // più particelle sul volto e dove c'è dettaglio
-  const pick = () => {
-    for (;;) {
-      const k = cand[(Math.random() * cand.length) | 0];
-      const x = k % W, y = (k / W) | 0;
-      const w = (y < H * (HEAD_V + 0.04) ? 1 : 0.4) * (0.55 + Math.min(1, detail(x, y) * 9) * 0.45);
-      if (Math.random() < w) return k;
-    }
-  };
   for (let i = 0; i < n; i++) {
-    const k = pick();
+    const k = pts[i];
     const px = k % W, py = (k / W) | 0;
-    const lum = Math.pow(clamp01((L(k) - lo) / Math.max(0.05, hi - lo)), 1.25);
     let edge = 0;
-    for (const [ex, ey] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (A(px + ex, py + ey) < 140) edge = 1;
-    // volume: sezione ellittica della riga, così il ritratto ha profondità quando ruota
+    for (const [ex, ey] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) if (A(px + ex, py + ey) < 0.5) edge = 1;
+    // volume: sezione ellittica della riga
     const hw = Math.max(1, (maxX[py] - minX[py]) / 2), rc = (maxX[py] + minX[py]) / 2;
     const dx = (px - rc) / hw;
     const zr = Math.sqrt(Math.max(0, 1 - dx * dx)) * hw * s * 0.45;
-    pos.set([(px + Math.random() - cx0) * s, -(py + Math.random()) * s, zr * (0.8 + Math.random() * 0.2)], i * 3);
-    le.set([lum, edge, Math.min(1, detail(px, py) * 8)], i * 3);
+    pos.set([(px + Math.random() * 0.8 - cx0) * s, -(py + Math.random() * 0.8) * s, zr * (0.85 + Math.random() * 0.15)], i * 3);
+    le.set([tone[k], edge, det[k]], i * 3);
     rnd.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4);
     const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
     dir.set([r * Math.cos(th), u, r * Math.sin(th)], i * 3);
@@ -121,9 +180,11 @@ uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMou
 uniform vec3 uOrigin, uPOrigin, uMouse;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle;
+float vLumS;
 vec2 rot(vec2 v, float a){ float c = cos(a), s = sin(a); return vec2(c*v.x + s*v.y, -s*v.x + c*v.y); }
 float ease(float t){ return t*t*(3.-2.*t); }
 void main(){
+  vLumS = aLE.x;
   // posizione finale nel ritratto: volume ruotato dal puntatore + respiro
   vec3 por = position * uPScale; por.xz = rot(por.xz, uTilt); por += uPOrigin;
   por += aDir * 0.004 * sin(uTime * 1.6 + aRnd.w * 40.) * uPScale;
@@ -153,9 +214,6 @@ void main(){
   // brusio residuo che si spegne mentre si posano
   p += vec3(sin(aRnd.y*50. + uTime*2.), cos(aRnd.z*50. + uTime*1.7), sin(aRnd.w*50. + uTime*1.3)) * (1. - settle) * .12;
 
-  // repulsione dal puntatore
-  vec2 dm = p.xy - uMouse.xy; float dd = length(dm);
-  p.xy += dm / max(dd, 1e-3) * uMouseF * exp(-dd * dd * 6.) * .22 * (.5 + aRnd.z);
 
   // esplosione (riapertura) e dispersione con lo scroll
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
@@ -163,7 +221,7 @@ void main(){
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = uSize * (.6 + aRnd.w * .7) * (1. + aLE.y * .4) * mix(1.4, 1., settle) / -mv.z;
+  gl_PointSize = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) / -mv.z;
   vLum = aLE.x; vEdge = aLE.y; vSettle = settle;
   // bordo basso sfumato (il ritaglio finisce al petto)
   float fade = mix(1., smoothstep(-1., -.74, position.y), settle);
@@ -175,10 +233,10 @@ uniform vec3 uC1, uGlow;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle;
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
-  float a = smoothstep(.5, .1, d);
+  float a = smoothstep(.5, .25, d);
   // luci in bianco caldo, ombre nel colore scelto, contorno acceso
-  vec3 por = mix(uC1 * .42 + .015, vec3(1., .98, .95), smoothstep(.18, .78, vLum)) + uGlow * vEdge * .35;
-  float pa = .16 + .84 * max(smoothstep(.12, .75, vLum), vEdge * .6);
+  vec3 por = mix(uGlow * .55 + uC1 * .25, vec3(1., .985, .96), smoothstep(.25, .85, vLum)) + uGlow * vEdge * .25;
+  float pa = .42 + .4 * max(smoothstep(.1, .8, vLum), vEdge * .6);
   // in volo: scie del colore del bottone
   vec3 col = mix(mix(uGlow, vec3(1.), vLum * .5), por, vSettle);
   float al = mix(.35, pa, vSettle);
@@ -427,10 +485,7 @@ function buildScene(imgs) {
       const m = l.material.uniforms;
       m.uTime.value = t; m.uPull.value = S.pull; m.uAttract.value.copy(S.attract);
       m.uTint.value.set(...S.dustTint);
-      l.position.x = ptr.sx * l.userData.depth * 1.4; l.position.y = ptr.sy * l.userData.depth * 0.8;
     });
-    stage.camera.position.x = ptr.sx * 0.35; stage.camera.position.y = ptr.sy * 0.2;
-    stage.camera.lookAt(0, 0, 0);
     for (const o of Object.values(orbs)) {
       if (!o.pts.visible || !o.btn.isConnected) continue;
       const r = o.btn.getBoundingClientRect();
@@ -441,10 +496,8 @@ function buildScene(imgs) {
     }
     people.forEach((p, i) => {
       p.u.uTime.value = t;
-      // ognuno ruota un po' verso il puntatore
-      p.u.uTilt.value = lerp(p.u.uTilt.value, (ptr.sx * 0.3 + (i === 0 ? -0.04 : 0.04)) * S.mouseF, 0.08);
-      p.u.uMouse.value.lerp(mouse, 0.15);
-      p.u.uMouseF.value = S.mouseF;
+      // fermi: appena girati l'uno verso l'altro, nessun movimento legato al mouse
+      p.u.uTilt.value = i === 0 ? -0.06 : 0.06;
       p.u.uScatter.value = S.scatter;
     });
   });
@@ -693,22 +746,25 @@ function intro() {
     btn.addEventListener('focus', hover);
     btn.addEventListener('pointerleave', leave);
     btn.addEventListener('blur', leave);
-    // attrazione magnetica della calotta
-    if (window.matchMedia('(pointer: fine)').matches) {
-      const cap = btn.querySelector('.tb__cap');
-      const xTo = gsap.quickTo(btn, 'x', { duration: 0.6, ease: 'power3' });
-      const yTo = gsap.quickTo(btn, 'y', { duration: 0.6, ease: 'power3' });
-      const cxTo = gsap.quickTo(cap, 'x', { duration: 0.5, ease: 'power3' });
-      const cyTo = gsap.quickTo(cap, 'y', { duration: 0.5, ease: 'power3' });
-      btn.parentElement.addEventListener('pointermove', (e) => {
-        if (busy) return;
-        const r = btn.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-        xTo(dx * 0.18); yTo(dy * 0.18); cxTo(dx * 0.08); cyTo(dy * 0.08 - 7);
-      });
-      btn.parentElement.addEventListener('pointerleave', () => { xTo(0); yTo(0); cxTo(0); cyTo(-7); });
-    }
     btn.addEventListener('click', () => choose(btn.dataset.theme, btn));
+  });
+}
+
+// fine caricamento: un gesto dell'utente serve al browser per accendere l'audio
+function enterGate() {
+  const btn = $('.js-enter');
+  if (!btn) return Promise.resolve();
+  return new Promise((res) => {
+    gsap.set('.intro__enter', { visibility: 'visible' });
+    gsap.to('.intro__count', { autoAlpha: 0.25, duration: 0.6 });
+    gsap.fromTo('.intro__enter', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' });
+    btn.focus({ preventScroll: true });
+    const go = () => {
+      btn.removeEventListener('click', go);
+      sfx.unlock(); sfx.open();
+      gsap.to('.intro__enter', { autoAlpha: 0, duration: 0.35, onComplete: res });
+    };
+    btn.addEventListener('click', go);
   });
 }
 
@@ -739,8 +795,8 @@ async function start() {
   } else if (useGL) { useGL = false; noWebGLFallback(); }
   await new Promise((res) => { const iv = setInterval(() => { if (load.shown >= 1) { clearInterval(iv); res(); } }, 50); });
   gsap.ticker.remove(counter);
-  customCursor();
   sfx.setupToggle($('.js-sound'));
+  await enterGate();
   intro();
   $('.js-switch').addEventListener('click', reopen);
   $$('.nav a').forEach((a) => a.addEventListener('pointerenter', sfx.tick));
@@ -751,6 +807,7 @@ start();
 // scorciatoia di test: ?pick=blue|red preme il bottone appena compare
 const auto = new URLSearchParams(location.search).get('pick');
 if (auto && THEMES[auto]) {
+  const ge = setInterval(() => { const e = $('.js-enter'); if (e && e.style.visibility === 'visible') { clearInterval(ge); e.click(); } }, 100);
   const iv = setInterval(() => {
     const btn = $(`.js-pick[data-theme="${auto}"]`);
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
