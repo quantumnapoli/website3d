@@ -75,6 +75,10 @@
       <a href="#metodo">Metodo</a>
       <a href="#contatti">Contatti</a>
     </nav>
+    <button class="switch js-switch">
+      <span class="switch__dot" aria-hidden="true"></span>
+      <span class="switch__label js-switch-label">Riapri col rosso</span>
+    </button>
   </header>
 
   <main id="top">
@@ -89,30 +93,40 @@
         </div>
         <p class="hero__name hero__name--l"><b>01</b> Massimo</p>
         <p class="hero__name hero__name--r"><b>02</b> Guglielmo</p>
-        <div class="hero__copy">
-          <p class="hero__kicker"><span class="hero__sep"></span>Immersive digital experience studio</p>
-          <h1 class="hero__title" id="hero-title">Crea qualcosa di cui parleranno.</h1>
-        </div>
-        <div class="hero__side">
-          <p class="hero__lead">Progettiamo siti web ed esperienze digitali immersive che catturano l'attenzione, coinvolgono le persone e trasformano le emozioni in azioni.</p>
-          <div class="hero__acts">
-            <a class="cta js-cta" href="#territori"><span>Scopri cosa possiamo fare</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
-            <button class="switch js-switch" data-hover>
-              <span class="switch__dot" aria-hidden="true"></span>
-              <span class="js-switch-label">Riapri col rosso</span>
-            </button>
-          </div>
+        <h1 class="sr-only" id="hero-title">Crea qualcosa di cui parleranno.</h1>
+        <div class="hero__cue" aria-hidden="true">
+          <p class="hero__drag"><svg viewBox="0 0 24 12"><path d="M7 2 2 6l5 4M17 2l5 4-5 4M2 6h20"/></svg>Trascina per ruotare</p>
+          <p class="hero__scrollcue"><i></i>Scorri</p>
         </div>
       </div>
     </section>
 
-    <!-- 02 MANIFESTO: le tre frasi le scrivono le particelle dei busti; qui restano come testo vero -->
+    <!-- 02 RACCONTO: subito dopo i busti, la promessa e il manifesto, un quadro alla volta a tutto schermo -->
     <section class="mf" id="manifesto" aria-labelledby="mf-title">
-      <div class="mf__in" data-orbs>
+      <div class="mf__stage" data-orbs="mf">
         <div class="mf__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
-        <p class="eyebrow js-fade"><span>02</span> Manifesto</p>
-        <h2 class="mf__lines" id="mf-title"><span>Non basta essere online.</span> <span>Non basta essere belli.</span> <span>Bisogna essere indimenticabili.</span></h2>
-        <p class="mf__p">In un mondo in cui tutti competono per pochi secondi di attenzione, progettiamo esperienze che danno alle persone un motivo per fermarsi, esplorare, ricordare e condividere.</p>
+        <p class="eyebrow mf__eye"><span>02</span> <span class="js-mf-eye">Immersive digital experience studio</span></p>
+        <div class="mf__f mf__f--promise" aria-hidden="true">
+          <p class="mf__promise">Crea qualcosa di cui <em>parleranno.</em></p>
+        </div>
+        <div class="mf__f mf__f--lead">
+          <p class="mf__lead">Progettiamo siti web ed esperienze digitali immersive che catturano l'attenzione, coinvolgono le persone e trasformano le emozioni in azioni.</p>
+        </div>
+        <div class="mf__f mf__f--lines">
+          <h2 class="mf__lines" id="mf-title"><span>Non basta essere online.</span> <span>Non basta essere belli.</span> <span>Bisogna essere indimenticabili.</span></h2>
+        </div>
+        <p class="sr-only">In un mondo in cui tutti competono per pochi secondi di attenzione, progettiamo esperienze che danno alle persone un motivo per fermarsi, esplorare, ricordare e condividere.</p>
+        <div class="mf__f mf__f--world" aria-hidden="true">
+          <p class="mf__world">In un mondo in cui tutti competono per <em>pochi secondi</em> di attenzione,</p>
+        </div>
+        <div class="mf__f mf__f--verbs" aria-hidden="true">
+          <p class="mf__pre">progettiamo esperienze che danno alle persone un motivo per</p>
+          <p class="mf__verbs"><span class="mf__v">fermarsi,</span> <span class="mf__v">esplorare,</span> <span class="mf__v">ricordare</span> <span class="mf__v">e condividere.</span></p>
+        </div>
+        <div class="mf__f mf__f--cta">
+          <a class="cta cta--big js-cta" href="#esperienze"><span>Scopri cosa possiamo fare</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
+        </div>
+        <div class="mf__prog" aria-hidden="true"><i></i></div>
       </div>
     </section>
 
@@ -123,73 +137,79 @@
           <p class="eyebrow"><span>03</span> Esperienze</p>
           <h2 class="pf__title" id="work-title">Non guardare. Entra.</h2>
           <p class="pf__note">Siti 3D nati nel nostro laboratorio: concept per brand reali e una collezione di brand di fantasia, dichiarati come tali.</p>
+          <ul class="pf__cats" aria-label="Categorie">
+            <li><button type="button" class="pfcat js-cat" data-cat="product" data-first="0"><svg viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg><span class="pfcat__t">Product concept</span><span class="pfcat__n">04</span></button></li>
+            <li><span class="pfcat pfcat--ph"><svg viewBox="0 0 300 180" aria-hidden="true"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg><span class="pfcat__t">Museum concept</span><span class="pfcat__n">Demo placeholder</span></span></li>
+            <li><span class="pfcat pfcat--ph"><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg><span class="pfcat__t">Automotive concept</span><span class="pfcat__n">Demo placeholder</span></span></li>
+            <li><button type="button" class="pfcat js-cat" data-cat="food" data-first="4"><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg><span class="pfcat__t">Food / beverage concept</span><span class="pfcat__n">06</span></button></li>
+          </ul>
         </header>
         <div class="pf__cards">
-          <a class="pfc" href="https://artigian-art-of-taste.netlify.app" target="_blank" rel="noopener" style="--k:0" aria-label="Artigian: apri il sito (artigian-art-of-taste.netlify.app)">
-            <span class="pfc__media"><img src="media/work/artigian.webp" alt="Anteprima del sito Artigian" width="1200" height="750" loading="lazy" decoding="async"></span>
-            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
-            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
-          </a>
-          <a class="pfc" href="https://puok-landing-202606.netlify.app" target="_blank" rel="noopener" style="--k:1" aria-label="PUOK: apri il sito (puok-landing-202606.netlify.app)">
-            <span class="pfc__media"><img src="media/work/puok.webp" alt="Anteprima del sito PUOK" width="1200" height="750" loading="lazy" decoding="async"></span>
-            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
-            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
-          </a>
-          <a class="pfc" href="https://rockburger-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:2" aria-label="Rock Burger: apri il sito (rockburger-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/rockburger.webp" alt="Anteprima del sito Rock Burger" width="1200" height="750" loading="lazy" decoding="async"></span>
-            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
-            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
-          </a>
-          <a class="pfc" href="https://allanticovinaio-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:3" aria-label="All'Antico Vinaio: apri il sito (allanticovinaio-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/allanticovinaio.webp" alt="Anteprima del sito All'Antico Vinaio" width="1200" height="750" loading="lazy" decoding="async"></span>
-            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
-            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
-          </a>
-          <a class="pfc" href="https://tortorachiaia-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:4" aria-label="Tortora Chiaia: apri il sito (tortorachiaia-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/tortorachiaia.webp" alt="Anteprima del sito Tortora Chiaia" width="1200" height="750" loading="lazy" decoding="async"></span>
-            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
-            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
-          </a>
-          <a class="pfc" href="https://smashtag-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:5" aria-label="Smash Tag: apri il sito (smashtag-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/smashtag.webp" alt="Anteprima del sito Smash Tag" width="1200" height="750" loading="lazy" decoding="async"></span>
-            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
-            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
-          </a>
-          <a class="pfc" href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:6" aria-label="FOLD: apri il sito (fold-3d-concept.netlify.app)">
+          <a class="pfc" data-cat="product" href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:0" aria-label="FOLD: apri il sito (fold-3d-concept.netlify.app)">
             <span class="pfc__media"><img src="media/work/fold.webp" alt="Anteprima del sito FOLD" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" href="https://chroma-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:7" aria-label="CHROMA: apri il sito (chroma-3d-concept.netlify.app)">
+          <a class="pfc" data-cat="product" href="https://chroma-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:1" aria-label="CHROMA: apri il sito (chroma-3d-concept.netlify.app)">
             <span class="pfc__media"><img src="media/work/chroma.webp" alt="Anteprima del sito CHROMA" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" href="https://kinetic-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:8" aria-label="KINETIC: apri il sito (kinetic-3d-concept.netlify.app)">
+          <a class="pfc" data-cat="product" href="https://kinetic-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:2" aria-label="KINETIC: apri il sito (kinetic-3d-concept.netlify.app)">
             <span class="pfc__media"><img src="media/work/kinetic.webp" alt="Anteprima del sito KINETIC" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" href="https://modular-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:9" aria-label="MODULAR: apri il sito (modular-3d-concept.netlify.app)">
+          <a class="pfc" data-cat="product" href="https://modular-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:3" aria-label="MODULAR: apri il sito (modular-3d-concept.netlify.app)">
             <span class="pfc__media"><img src="media/work/modular.webp" alt="Anteprima del sito MODULAR" width="1200" height="750" loading="lazy" decoding="async"></span>
+            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
+            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+          </a>
+          <a class="pfc" data-cat="food" href="https://artigian-art-of-taste.netlify.app" target="_blank" rel="noopener" style="--k:4" aria-label="Artigian: apri il sito (artigian-art-of-taste.netlify.app)">
+            <span class="pfc__media"><img src="media/work/artigian.webp" alt="Anteprima del sito Artigian" width="1200" height="750" loading="lazy" decoding="async"></span>
+            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
+            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+          </a>
+          <a class="pfc" data-cat="food" href="https://puok-landing-202606.netlify.app" target="_blank" rel="noopener" style="--k:5" aria-label="PUOK: apri il sito (puok-landing-202606.netlify.app)">
+            <span class="pfc__media"><img src="media/work/puok.webp" alt="Anteprima del sito PUOK" width="1200" height="750" loading="lazy" decoding="async"></span>
+            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
+            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+          </a>
+          <a class="pfc" data-cat="food" href="https://rockburger-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:6" aria-label="Rock Burger: apri il sito (rockburger-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/rockburger.webp" alt="Anteprima del sito Rock Burger" width="1200" height="750" loading="lazy" decoding="async"></span>
+            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
+            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+          </a>
+          <a class="pfc" data-cat="food" href="https://allanticovinaio-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:7" aria-label="All'Antico Vinaio: apri il sito (allanticovinaio-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/allanticovinaio.webp" alt="Anteprima del sito All'Antico Vinaio" width="1200" height="750" loading="lazy" decoding="async"></span>
+            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
+            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+          </a>
+          <a class="pfc" data-cat="food" href="https://tortorachiaia-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:8" aria-label="Tortora Chiaia: apri il sito (tortorachiaia-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/tortorachiaia.webp" alt="Anteprima del sito Tortora Chiaia" width="1200" height="750" loading="lazy" decoding="async"></span>
+            <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
+            <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
+          </a>
+          <a class="pfc" data-cat="food" href="https://smashtag-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:9" aria-label="Smash Tag: apri il sito (smashtag-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/smashtag.webp" alt="Anteprima del sito Smash Tag" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
         </div>
         <div class="pf__metas">
-          <div class="pfm"><span class="pfm__n">01 / 10</span><h3 class="pfm__name">Artigian</h3><p class="pfm__cat">Gastronomia artigianale</p><p class="pfm__url">artigian-art-of-taste.netlify.app</p><span class="pfm__tag">Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">02 / 10</span><h3 class="pfm__name">PUOK</h3><p class="pfm__cat">Paninoteca · Napoli</p><p class="pfm__url">puok-landing-202606.netlify.app</p><span class="pfm__tag">Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">03 / 10</span><h3 class="pfm__name">Rock Burger</h3><p class="pfm__cat">Burger · Torino, Milano, Biella</p><p class="pfm__url">rockburger-3d-concept.netlify.app</p><span class="pfm__tag">Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">04 / 10</span><h3 class="pfm__name">All'Antico Vinaio</h3><p class="pfm__cat">Schiacciateria · Firenze</p><p class="pfm__url">allanticovinaio-3d-concept.netlify.app</p><span class="pfm__tag">Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">05 / 10</span><h3 class="pfm__name">Tortora Chiaia</h3><p class="pfm__cat">Burger & Co. · Napoli</p><p class="pfm__url">tortorachiaia-3d-concept.netlify.app</p><span class="pfm__tag">Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">06 / 10</span><h3 class="pfm__name">Smash Tag</h3><p class="pfm__cat">Smash burger · Roma, Napoli, Cagliari</p><p class="pfm__url">smashtag-3d-concept.netlify.app</p><span class="pfm__tag">Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">07 / 10</span><h3 class="pfm__name">FOLD</h3><p class="pfm__cat">Packaging e cartotecnica</p><p class="pfm__url">fold-3d-concept.netlify.app</p><span class="pfm__tag">Brand di fantasia</span></div>
-          <div class="pfm"><span class="pfm__n">08 / 10</span><h3 class="pfm__name">CHROMA</h3><p class="pfm__cat">Vernici e finiture</p><p class="pfm__url">chroma-3d-concept.netlify.app</p><span class="pfm__tag">Brand di fantasia</span></div>
-          <div class="pfm"><span class="pfm__n">09 / 10</span><h3 class="pfm__name">KINETIC</h3><p class="pfm__cat">Attrezzature fitness</p><p class="pfm__url">kinetic-3d-concept.netlify.app</p><span class="pfm__tag">Brand di fantasia</span></div>
-          <div class="pfm"><span class="pfm__n">10 / 10</span><h3 class="pfm__name">MODULAR</h3><p class="pfm__cat">Cucine componibili</p><p class="pfm__url">modular-3d-concept.netlify.app</p><span class="pfm__tag">Brand di fantasia</span></div>
+          <div class="pfm"><span class="pfm__n">01 / 10</span><h3 class="pfm__name">FOLD</h3><p class="pfm__cat">Packaging e cartotecnica</p><p class="pfm__url">fold-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
+          <div class="pfm"><span class="pfm__n">02 / 10</span><h3 class="pfm__name">CHROMA</h3><p class="pfm__cat">Vernici e finiture</p><p class="pfm__url">chroma-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
+          <div class="pfm"><span class="pfm__n">03 / 10</span><h3 class="pfm__name">KINETIC</h3><p class="pfm__cat">Attrezzature fitness</p><p class="pfm__url">kinetic-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
+          <div class="pfm"><span class="pfm__n">04 / 10</span><h3 class="pfm__name">MODULAR</h3><p class="pfm__cat">Cucine componibili</p><p class="pfm__url">modular-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
+          <div class="pfm"><span class="pfm__n">05 / 10</span><h3 class="pfm__name">Artigian</h3><p class="pfm__cat">Gastronomia artigianale</p><p class="pfm__url">artigian-art-of-taste.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">06 / 10</span><h3 class="pfm__name">PUOK</h3><p class="pfm__cat">Paninoteca · Napoli</p><p class="pfm__url">puok-landing-202606.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">07 / 10</span><h3 class="pfm__name">Rock Burger</h3><p class="pfm__cat">Burger · Torino, Milano, Biella</p><p class="pfm__url">rockburger-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">08 / 10</span><h3 class="pfm__name">All'Antico Vinaio</h3><p class="pfm__cat">Schiacciateria · Firenze</p><p class="pfm__url">allanticovinaio-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">09 / 10</span><h3 class="pfm__name">Tortora Chiaia</h3><p class="pfm__cat">Burger & Co. · Napoli</p><p class="pfm__url">tortorachiaia-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">10 / 10</span><h3 class="pfm__name">Smash Tag</h3><p class="pfm__cat">Smash burger · Roma, Napoli, Cagliari</p><p class="pfm__url">smashtag-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
         </div>
         <div class="pf__end">
-          <a class="cta cta--big" href="https://website3d-food-concepts.netlify.app" target="_blank" rel="noopener"><span>Esplora le esperienze</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M5 3h8v8"/></svg></a>
+          <a class="cta cta--big" href="https://website3d-food-concepts.netlify.app" target="_blank" rel="noopener"><span>Esplora le esperienze</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 5v8H5"/></svg></a>
         </div>
       </div>
     </section>
@@ -214,10 +234,10 @@
           </header>
           <canvas class="svx__dots" aria-hidden="true"></canvas>
           <ol class="svx__index" aria-hidden="true">
-            <li class="is-on"><span>01</span>Product experiences</li>
-            <li><span>02</span>Brand experiences</li>
-            <li><span>03</span>Cultural experiences</li>
-            <li><span>04</span>Digital activations</li>
+            <li class="is-on"><svg viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg><span>01</span>Product experiences</li>
+            <li><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg><span>02</span>Brand experiences</li>
+            <li><svg viewBox="0 0 300 180" aria-hidden="true"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg><span>03</span>Cultural experiences</li>
+            <li><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg><span>04</span>Digital activations</li>
           </ol>
           <div class="svx__count" aria-hidden="true"><span class="svx__cur">01</span><span class="svx__tot">/ 04</span></div>
           <div class="svx__items">
@@ -243,19 +263,28 @@
       </div>
       <div class="dp__cards">
         <article class="dpc dpc--a" data-orbs>
-          <span class="dpc__orb" aria-hidden="true"><i class="oa" aria-hidden="true"></i></span>
-          <p class="dpc__n">Button 01 — Strategy</p>
-          <h3 class="dpc__h">Insieme a te.</h3>
+          <p class="dpc__n">Button 01</p>
+          <button type="button" class="pb pb--a js-pb" aria-pressed="false" aria-label="Attiva Button 01, Strategy">
+            <span class="pb__base" aria-hidden="true"></span><span class="pb__cap" aria-hidden="true">+</span>
+          </button>
+          <i class="oa dpc__anchor" aria-hidden="true"></i>
+          <h3 class="dpc__h">Strategy.</h3>
+          <p class="dpc__sub">Insieme a te.</p>
           <p class="dpc__p">Definiamo cosa deve accadere, per chi e perché.</p>
           <i class="ob dpc__park" aria-hidden="true"></i>
         </article>
         <article class="dpc dpc--b" data-orbs>
-          <span class="dpc__orb" aria-hidden="true"><i class="ob" aria-hidden="true"></i></span>
-          <p class="dpc__n">Button 02 — Execution</p>
-          <h3 class="dpc__h">Lascia fare a noi.</h3>
+          <p class="dpc__n">Button 02</p>
+          <button type="button" class="pb pb--b js-pb" aria-pressed="false" aria-label="Attiva Button 02, Execution">
+            <span class="pb__base" aria-hidden="true"></span><span class="pb__cap" aria-hidden="true">▶</span>
+          </button>
+          <i class="ob dpc__anchor" aria-hidden="true"></i>
+          <h3 class="dpc__h">Execution.</h3>
+          <p class="dpc__sub">Lascia fare a noi.</p>
           <p class="dpc__p">Trasformiamo la strategia in qualcosa che puoi vivere.</p>
           <i class="oa dpc__park" aria-hidden="true"></i>
         </article>
+        <p class="dp__hint" aria-live="polite"><span class="js-pb-hint">Premi i due pulsanti, uno alla volta o insieme.</span></p>
       </div>
       <div class="dp__join" data-orbs>
         <div class="dp__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
@@ -317,12 +346,14 @@
       <div class="co__grid" data-orbs>
         <a class="coc coc--a" href="#contatti">
           <i class="oa" aria-hidden="true"></i>
+          <span class="coc__ic" aria-hidden="true">◉</span>
           <h3 class="coc__h">For brands</h3>
           <p class="coc__p">Hai un prodotto, una storia o un progetto che merita di essere vissuto in modo diverso?</p>
           <span class="coc__go" aria-hidden="true">→</span>
         </a>
         <a class="coc coc--b" href="#contatti">
           <i class="ob" aria-hidden="true"></i>
+          <span class="coc__ic" aria-hidden="true">◎</span>
           <h3 class="coc__h">For agencies</h3>
           <p class="coc__p">Estendi le tue possibilità creative e produttive con un partner specializzato in esperienze digitali immersive.</p>
           <span class="coc__go" aria-hidden="true">→</span>
@@ -341,7 +372,7 @@
           <span class="tb__halo" aria-hidden="true"></span>
           <span class="tb__ring" aria-hidden="true"></span>
           <span class="tb__base" aria-hidden="true"></span>
-          <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span></span>
+          <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span><span class="tb__glyph">↗</span></span>
         </a>
         <i class="ob end__ob" aria-hidden="true"></i>
       </div>

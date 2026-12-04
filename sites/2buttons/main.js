@@ -160,7 +160,7 @@ function samplePersona(img, n, opt = {}) {
     const k = pts[i];
     const px = k % W, py = (k / W) | 0;
     let edge = 0;
-    for (const [ex, ey] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) if (A(px + ex, py + ey) < 0.5) edge = 1;
+    if (opt.edge !== false) for (const [ex, ey] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) if (A(px + ex, py + ey) < 0.5) edge = 1;
     // volume: sezione ellittica della riga
     const hw = Math.max(1, (maxX[py] - minX[py]) / 2), rc = (maxX[py] + minX[py]) / 2;
     const dx = (px - rc) / hw;
@@ -186,7 +186,7 @@ const personaVert = /* glsl */`
 uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uOrbR, uInk;
 uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin, uOrbC;
 uniform vec4 uLMap;
-uniform float uText, uSwap, uWarp, uBoom, uName, uPulse, uCharge, uTextCy;
+uniform float uText, uSwap, uWarp, uBoom, uName, uPulse, uCharge, uTextCy, uNameCx, uNameW, uHide;
 attribute vec3 aT1, aT2, aT3, aName;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
@@ -272,9 +272,11 @@ void main(){
   // PRESENTAZIONE — le tre frasi (poco meno di metà delle particelle), scritte dalla polvere delle mezze facce.
   // Nel cambio frase le parole uguali restano ferme; quelle nuove si sciolgono in polvere e si ricompongono
   float isT = step(aRnd.w, .46);
-  float tt = ease(clamp(uText * 1.5 - aRnd.x * .5, 0., 1.)) * isT;
-  float s1 = ease(clamp(uSwap * 1.6 - aRnd.x * .6, 0., 1.));
-  float s2 = ease(clamp((uSwap - 1.) * 1.6 - aRnd.x * .6, 0., 1.));
+  // ordine di scrittura: da sinistra a destra, come una mano che scrive (più un filo di casualità)
+  float o1 = clamp(aT1.x / uVisW * 1.12 + .5, 0., 1.), o2 = clamp(aT2.x / uVisW * 1.12 + .5, 0., 1.), o3 = clamp(aT3.x / uVisW * 1.12 + .5, 0., 1.);
+  float tt = ease(clamp(uText * 2.2 - o1 - aRnd.x * .2, 0., 1.)) * isT;
+  float s1 = ease(clamp(uSwap * 2.2 - o2 - aRnd.x * .2, 0., 1.));
+  float s2 = ease(clamp((uSwap - 1.) * 2.2 - o3 - aRnd.x * .2, 0., 1.));
   vec3 tp = mix(mix(aT1, aT2, s1), aT3, s2);
   float sw = sin(s1 * 3.1416) * step(.0001, length(aT2 - aT1)) + sin(s2 * 3.1416);
   tp += (aDir * vec3(1., 1.4, 2.) + vec3(0., .25, 0.)) * sw * (.12 + aRnd.y * .42);
@@ -287,11 +289,13 @@ void main(){
   p = mix(p, tp, tt) + aDir * sin(tt * 3.1416) * (.3 + aRnd.y * .7) * isT;
   // NOMI: i punti di una persona scrivono il nome dell'altra (un terzo delle particelle, punti più grossi)
   float isN = step(aRnd.w, .34);
-  float nn = ease(clamp(uName * 1.4 - aRnd.x * .4, 0., 1.)) * isN;
+  float on = clamp((aName.x - uNameCx) / uNameW + .5, 0., 1.);
+  float nn = ease(clamp(uName * 2.2 - on - aRnd.x * .2, 0., 1.)) * isN;
   vec3 np = aName + vec3(sin(uTime * 1.3 + aRnd.y * 40.), cos(uTime * 1.2 + aRnd.z * 40.), 0.) * .008;
   p = mix(p, np, nn) + (aDir * vec3(1., 1., 2.)) * sin(nn * 3.1416) * (.4 + aRnd.y * 1.1) * isN;
   // ESPLOSIONE dell'ultima frase: la polvere schizza ovunque, poi ricade nei busti e nei nomi
-  p += aDir * vec3(1.6, 1., 1.6) * uBoom * (1. + aRnd.y * 6.5) + vec3(-aDir.y, aDir.x, 0.) * uBoom * 1.4;
+  // (resta quasi tutta dentro lo schermo: così il rallentatore si vede)
+  p += aDir * vec3(1.8, 1.15, 1.5) * uBoom * (.35 + aRnd.y * 2.9) + vec3(-aDir.y, aDir.x, 0.) * uBoom * .9;
   // EFFETTO WOW: l'ultima frase si stacca e vola contro lo schermo, come un salto nell'iperspazio
   float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
   p.xy *= 1. + w * 1.3;
@@ -299,14 +303,14 @@ void main(){
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  float ps = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) * mix(1., .72, tt) * mix(1., 1.35, nn) * (1. + uCharge * .5) * (1. + w * 2.5) / -mv.z;
+  float ps = uSize * (1. + uBoom * .6) * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) * mix(1., .72, tt) * mix(1., 1.35, nn) * (1. + uCharge * .5) * (1. + w * 2.5) / -mv.z;
   gl_PointSize = min(ps, 90.);
   float tn = max(tt, nn);
   vLum = mix(vLumS, 1., tn); vEdge = aLE.y * lm * (1. - tn); vSettle = settle; vInk = uInk * lm;
   // bordo basso sfumato (il ritaglio finisce al petto)
   float fade = mix(1., mix(1., smoothstep(-1., -.74, position.y), settle), lm);
   float base = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm);
-  vAlpha = mix(base, .95, tn) * (1. - uText * (1. - isT)) * (1. - uName * (1. - isN)) * (1. - uBoom * .3) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
+  vAlpha = mix(base, .95, tn) * (1. - uText * (1. - isT)) * (1. - uName * (1. - isN)) * (1. - uBoom * .3) * (1. - uHide * (1. - isN)) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
 }`;
 
 const personaFrag = /* glsl */`
@@ -344,7 +348,7 @@ void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
   gl_FragColor = vec4(uTint, smoothstep(.5, 0., d) * vA * uOpacity); }`;
 
 const bgFrag = /* glsl */`
-uniform vec3 uA1, uA2, uB1, uB2; uniform float uBFill, uRad, uAspect, uTime, uRing; uniform vec2 uWave, uFocus, uRes;
+uniform vec3 uA1, uA2, uB1, uB2; uniform float uBFill, uRad, uAspect, uTime, uRing; uniform vec2 uWave, uFocus, uRes, uShockC; uniform vec4 uShock;
 varying vec2 vUv;
 ${NOISE}
 vec3 grad(vec3 c1, vec3 c2, vec2 uv){
@@ -367,6 +371,11 @@ void main(){
   vec3 col = mix(outside, grad(uA1, uA2, uv), inside);
   float ring = exp(-pow((d - uRad - edge) * 16., 2.)) * uRing;
   col += uA1 * ring * .9 + vec3(ring * .25);
+  // onde d'urto della presentazione: due anelli che si alternano
+  float sd = length((uv - uShockC) * vec2(uAspect, 1.));
+  float sk = exp(-pow((sd - uShock.x) * 20., 2.)) * uShock.y + exp(-pow((sd - uShock.z) * 20., 2.)) * uShock.w;
+  col += (uA1 * .8 + vec3(.35)) * sk;
+  col += uA1 * (smoothstep(uShock.x, 0., sd) * uShock.y + smoothstep(uShock.z, 0., sd) * uShock.w) * .12;
   col *= 1. - smoothstep(.55, 1.25, length((uv - .5) * vec2(uAspect * .8, 1.)));
   col += (hash(uv * uRes + fract(uTime) * 100.) - .5) * .03;
   gl_FragColor = vec4(col, 1.);
@@ -429,7 +438,13 @@ const people = [];
 const orbs = {};
 const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0, warp: 0, follow: false, orbShow: 0 };
 // stato della presentazione, una voce per persona (0 Massimo, 1 Guglielmo)
-const P = [0, 1].map(() => ({ text: 0, swap: 0, boom: 0, name: 0, pulse: 0, charge: 0 }));
+const P = [0, 1].map(() => ({ text: 0, swap: 0, boom: 0, name: 0, pulse: 0, charge: 0, spin: 0, hide: 0 }));
+// camera della presentazione: avvicinamento lento, colpi brevi, tremolio
+const CAM = { push: 0, kick: 0, shake: 0 };
+// rotazione dei busti trascinati: angolo, velocità, mano sopra o no, secondi senza tocco
+const ROT = [0, 1].map(() => ({ a: 0, v: 0, drag: false, idle: 9 }));
+// tempi di scrittura (0..1 nella finestra della frase) delle parole e delle lettere, per i micro suoni
+const WRITE = { words: [[], [], []], letters: [[], []] };
 const layout = { visH: 1, visW: 1 };
 
 function visibleAt(z) {
@@ -500,6 +515,21 @@ function buildTextTargets() {
   });
   const sc = Math.min((visW * (wide ? 0.84 : 0.92)) / cw, (visH * 0.5) / ch);
   const cy = visH * (wide ? 0.03 : 0.05);
+  // dove cade ogni parola nuova (stesso ordine da sinistra a destra dello shader)
+  m.font = font(fs);
+  WRITE.words = PHRASES.map((lines, t) => {
+    const out = [];
+    lines.forEach((l, k) => {
+      if (t > 0 && l === PHRASES[t - 1][k]) return;
+      let x = cw / 2 - m.measureText(l).width / 2;
+      l.split(' ').forEach((w) => {
+        const ww = m.measureText(w).width;
+        out.push(clamp01(((x + ww / 2 - cw / 2) * sc) / visW * 1.12 + 0.5));
+        x += ww + m.measureText(' ').width;
+      });
+    });
+    return out.sort((a, b) => a - b);
+  });
   people.forEach((p) => { p.u.uTextCy.value = cy; }); // centro della frase: lì la terza frase si schiaccia in una linea
   people.forEach((p) => {
     const attrs = ['aT1', 'aT2', 'aT3'].map((k) => p.pts.geometry.attributes[k]);
@@ -554,6 +584,16 @@ function buildNameTargets() {
     const cx = wide ? side * visW * 0.235 : 0;
     const cy = wide ? visH * 0.08 : -visH * 0.2;
     const a = p.pts.geometry.attributes.aName;
+    p.u.uNameCx.value = cx; p.u.uNameW.value = boxW * 0.9;
+    // centro di ogni lettera, nella stessa scala dello shader
+    g.font = font(fs);
+    let lx = cw / 2 - g.measureText(NAMES[i]).width / 2;
+    WRITE.letters[i] = [...NAMES[i]].map((ch) => {
+      const lw = g.measureText(ch).width;
+      const o = clamp01(((lx + lw / 2 - cw / 2) * sc) / (boxW * 0.9) + 0.5);
+      lx += lw;
+      return o;
+    });
     for (let k = 0; k < N; k++) {
       const j = (((Math.random() * on.length) / 2) | 0) * 2;
       a.array[k * 3] = (on[j] + Math.random() * 2 - cw / 2) * sc + cx;
@@ -576,6 +616,7 @@ function buildScene(imgs) {
       uA1: { value: new THREE.Vector3() }, uA2: { value: new THREE.Vector3() }, uB1: { value: new THREE.Vector3() }, uB2: { value: new THREE.Vector3() },
       uBFill: { value: 0 }, uRad: { value: 0 }, uRing: { value: 0 }, uAspect: { value: 1 }, uTime: { value: 0 },
       uWave: { value: new THREE.Vector2(0.5, 0.5) }, uFocus: { value: new THREE.Vector2(0.5, 0.6) }, uRes: { value: new THREE.Vector2(1, 1) },
+      uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uShockC: { value: new THREE.Vector2(0.5, 0.5) },
     },
   }));
   bg.frustumCulled = false; bg.renderOrder = -10;
@@ -606,7 +647,8 @@ function buildScene(imgs) {
 
   // le due persone
   [[imgs.a, imgs.la], [imgs.b, imgs.lb]].forEach(([img, limg], idx) => {
-    const data = samplePersona(img, N, { floor: 0.06, outline: true, gamma: idx === 1 ? 1.1 : 1.45 });
+    // Massimo (idx 0) senza contorno: il bordo luminoso attorno alla figura non serve
+    const data = samplePersona(img, N, { floor: 0.06, outline: idx === 1, edge: idx === 1, gamma: idx === 1 ? 1.1 : 1.45 });
     // mezza faccia del caricamento: stessi N punti, accoppiati al ritratto per quota (dall'alto in basso),
     // così nel morph la fronte va alla fronte e il mento scende verso il busto
     const ld = samplePersona(limg, N, { up: 1, headV: 0.8, lumMask: true, gamma: 1.9, detail: 1.1 });
@@ -640,6 +682,7 @@ function buildScene(imgs) {
     u.uLMap = { value: new THREE.Vector4(...(idx === 0 ? [0.06, -0.2, -0.33, 0.6] : [-0.043, -0.205, -0.335, 0.6])) };
     u.uText = { value: 0 }; u.uSwap = { value: 0 }; u.uWarp = { value: 0 };
     u.uBoom = { value: 0 }; u.uName = { value: 0 }; u.uPulse = { value: 0 }; u.uCharge = { value: 0 }; u.uTextCy = { value: 0 };
+    u.uNameCx = { value: 0 }; u.uNameW = { value: 1 }; u.uHide = { value: 0 };
     for (const k of ['aT1', 'aT2', 'aT3', 'aName']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(N * 3), 3));
     u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
@@ -704,14 +747,23 @@ function buildScene(imgs) {
       o.u.uRadius.value = (r.width / 2 / window.innerWidth) * layout.visW * 0.9;
       o.u.uSize.value = (isMobile ? 26 : 30) * stage.renderer.getPixelRatio();
     }
+    // camera: avvicinamento + colpo + tremolio (a riposo torna esattamente in 0, 0, 10)
+    const sh = CAM.shake * 0.08;
+    stage.camera.position.set(sh * (Math.sin(t * 53.1) + Math.sin(t * 31.7)) * 0.5, sh * (Math.sin(t * 47.3 + 1) + Math.sin(t * 29.1)) * 0.5, 10 - CAM.push - CAM.kick);
     people.forEach((p, i) => {
       p.u.uTime.value = t;
-      // fermi: appena girati l'uno verso l'altro, nessun movimento legato al mouse
-      p.u.uTilt.value = i === 0 ? -0.06 : 0.06;
+      // appena girati l'uno verso l'altro; chi li trascina li fa ruotare, poi tornano piano al loro posto
+      const r = ROT[i];
+      if (!r.drag) {
+        r.a += r.v * dt; r.v *= Math.exp(-dt * 2.8); r.idle += dt;
+        if (Math.abs(r.a) > 0.95) { r.a = Math.sign(r.a) * 0.95; r.v = 0; }
+        if (r.idle > 2.4) r.a *= Math.exp(-dt * 1.3);
+      }
+      p.u.uTilt.value = (i === 0 ? -0.06 : 0.06) + r.a + P[i].spin;
       p.u.uScatter.value = S.scatter;
       const q = P[i];
       p.u.uText.value = q.text; p.u.uSwap.value = q.swap; p.u.uBoom.value = q.boom;
-      p.u.uName.value = q.name; p.u.uPulse.value = q.pulse; p.u.uCharge.value = q.charge;
+      p.u.uName.value = q.name; p.u.uPulse.value = q.pulse; p.u.uCharge.value = q.charge; p.u.uHide.value = q.hide;
       p.u.uWarp.value = S.warp;
     });
   });
@@ -813,22 +865,54 @@ function updateCopy(theme) {
   $('.js-switch').setAttribute('aria-label', `${th.switch}: le due persone rientrano nell'altro modo`);
 }
 
+// la hero resta pulita: solo i due busti, i nomi e due suggerimenti (trascina, scorri)
 function revealHero(delay = 0) {
   return gsap.timeline({ delay })
-    .set(['.hero__copy', '.hero__side', '.hero__name'], { visibility: 'visible', autoAlpha: 1 })
+    .set(['.hero__name', '.hero__cue'], { visibility: 'visible', autoAlpha: 1 })
     .fromTo('.hero__name', { autoAlpha: 0, x: (i) => (i ? 16 : -16) }, { autoAlpha: 1, x: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.5)
     .to('.nav', { autoAlpha: 1, duration: 1, ease: 'power2.out' }, 0)
-    .fromTo('.hero__title .c', { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.06 }, 0)
-    .fromTo(['.hero__kicker', '.hero__lead', '.hero__acts'], { autoAlpha: 0, y: 16 },
-      { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.08, clearProps: 'transform' }, 0.3);
+    .fromTo('.hero__cue p', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.15 }, 0.9);
 }
 
-// H1: ogni parola sale dalla propria riga (il testo resta leggibile dagli screen reader)
-function splitTitle() {
-  const t = $('.hero__title');
-  const txt = t.textContent.trim();
-  t.setAttribute('aria-label', txt);
-  t.innerHTML = txt.split(/\s+/).map((w) => `<span class="hw" aria-hidden="true"><span class="c">${w}</span></span>`).join(' ');
+// BUSTI GIREVOLI: trascina a sinistra o a destra (mouse o dito); lo scroll verticale resta libero
+let rotateReady = false;
+function setupRotate() {
+  if (!useGL || rotateReady) return;
+  rotateReady = true;
+  const pin = $('.hero__pin');
+  html.classList.add('can-rotate');
+  let id = null, who = 0, lx = 0, lt = 0, acc = 0, used = false;
+  pin.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || S.scatter > 0.05 || id !== null) return;
+    who = e.clientX < window.innerWidth / 2 ? 0 : 1;
+    id = e.pointerId; lx = e.clientX; lt = performance.now(); acc = 0;
+    Object.assign(ROT[who], { drag: true, v: 0, idle: 0 });
+    pin.classList.add('is-grab');
+    try { pin.setPointerCapture(id); } catch { /* niente cattura: va bene lo stesso */ }
+    sfx.unlock(); sfx.grab(who);
+  });
+  pin.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== id) return;
+    const now = performance.now(), r = ROT[who];
+    const da = ((e.clientX - lx) / (window.innerWidth * (isMobile ? 0.5 : 0.32))) * 1.5;
+    r.a = Math.max(-0.95, Math.min(0.95, r.a + da));
+    r.v = r.v * 0.6 + (da / (Math.max(8, now - lt) / 1000)) * 0.4;
+    r.idle = 0;
+    acc += Math.abs(da);
+    if (acc > 0.05) { acc = 0; sfx.grain(who, Math.min(1, Math.abs(r.v) / 5)); }
+    if (!used && Math.abs(r.a) > 0.2) { used = true; gsap.to('.hero__drag', { autoAlpha: 0, duration: 0.6 }); }
+    lx = e.clientX; lt = now;
+  });
+  const end = (e) => {
+    if (e.pointerId !== id) return;
+    id = null;
+    const r = ROT[who];
+    r.drag = false; r.idle = 0;
+    pin.classList.remove('is-grab');
+    sfx.fling(who, Math.min(1, Math.abs(r.v) / 5));
+  };
+  pin.addEventListener('pointerup', end);
+  pin.addEventListener('pointercancel', end);
 }
 
 function unlock() {
@@ -888,7 +972,7 @@ function choose(theme, btn) {
   if (reducedMotion) {
     // movimento ridotto: niente presentazione, i busti compaiono già composti
     tl.add(morphPeople(theme), 0.45)
-      .add(() => { html.classList.add('pres-skipped'); revealHero(); busy = false; unlock(); }, 0.6);
+      .add(() => { html.classList.add('pres-skipped'); heroShown = true; revealHero(); setupRotate(); busy = false; unlock(); }, 0.6);
     return;
   }
   tl.add(() => presentation(theme), 0.45);
@@ -897,22 +981,44 @@ function choose(theme, btn) {
 /* ------------------------------------------------------------------ */
 /* Presentazione: un piccolo film a tempo di musica (120 BPM)          */
 /* ------------------------------------------------------------------ */
-// tempi in secondi dall'inizio: le tre frasi, la carica, l'esplosione, Massimo, Guglielmo, la hero
+// tempi in secondi dall'inizio: le tre frasi, la carica, l'esplosione al rallentatore, Massimo, Guglielmo, la hero
 const PRES = {
-  form1: [0.4, 2], swap2: [4.5, 5.3], swap3: [8.5, 9.3], pulses: [10, 10.5, 11, 11.5], charge: [12, 14], boom: 14.5,
-  form: 14.75, nameA: 16.6, swapB: 19, nameB: 20.6, final: 23, end: 25,
+  form1: [0.4, 2.6], swap2: [4.5, 5.6], swap3: [8.5, 9.6], pulses: [10, 10.5, 11, 11.5], charge: [12, 14], boom: 14.5,
+  slow: 14.85, form: 15.6, nameA: 17.6, swapB: 19.5, nameB: 21.4, final: 23.3, end: 25.5,
 };
 let presTl = null, music = null, presDone = false, heroShown = false;
 const say = (txt) => { const el = $('.js-pres-live'); if (el) el.textContent = txt; };
-function showHero() { if (heroShown) return; heroShown = true; revealHero(); }
+function showHero() { if (heroShown) return; heroShown = true; revealHero(); setupRotate(); }
+
+// onda d'urto sullo sfondo (due anelli che si alternano) e piccolo colpo di camera
+let shockSlot = 0;
+function shock(amp = 1, dur = 1.2) {
+  const u = bg.material.uniforms.uShock.value, k = shockSlot++ % 2, o = { r: 0.02, a: amp };
+  gsap.to(o, { r: 1.5, a: 0, duration: dur, ease: 'power2.out', onUpdate: () => { if (k) { u.z = o.r; u.w = o.a; } else { u.x = o.r; u.y = o.a; } } });
+}
+function camKick(push = 0.3, shake = 0.3) {
+  gsap.timeline().to(CAM, { kick: push, duration: 0.07, ease: 'power2.out' }).to(CAM, { kick: 0, duration: 0.8, ease: 'power3.out' });
+  if (shake) gsap.fromTo(CAM, { shake }, { shake: 0, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+}
+// quando una parola o una lettera è scritta: il punto medio del suo arrivo (vedi shader: valore*2,2 − ordine − 0,1 = 0,5)
+const writeAt = (o, t0, dur) => t0 + dur * clamp01((0.6 + o) / 2.2);
 
 function presentation(theme) {
   const th = THEMES[theme];
   const T = PRES;
   const skip = $('.js-skip');
-  P.forEach((q) => Object.assign(q, { text: 0, swap: 0, boom: 0, name: 0, pulse: 0, charge: 0 }));
+  P.forEach((q) => Object.assign(q, { text: 0, swap: 0, boom: 0, name: 0, pulse: 0, charge: 0, spin: 0, hide: 0 }));
   people.forEach((p) => { p.u.uMode.value = th.mode; p.u.uIn.value = 1; p.u.uExplode.value = 0; });
-  music = sfx.presentation(theme, T);
+  bg.material.uniforms.uShockC.value.set(0.5, 0.5 + people[0].u.uTextCy.value / layout.visH);
+  const dNameA = 2.2, dNameB = 2;
+  music = sfx.presentation(theme, {
+    ...T,
+    words1: WRITE.words[0].map((o) => writeAt(o, T.form1[0], T.form1[1] - T.form1[0])),
+    words2: WRITE.words[1].map((o) => writeAt(o, T.swap2[0], T.swap2[1] - T.swap2[0])),
+    words3: WRITE.words[2].map((o) => writeAt(o, T.swap3[0], T.swap3[1] - T.swap3[0])),
+    letA: WRITE.letters[1].map((o) => writeAt(o, T.form + 0.35, dNameA)),
+    letB: WRITE.letters[0].map((o) => writeAt(o, T.swapB, dNameB)),
+  });
   if (skip) {
     gsap.fromTo(skip, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.8 });
     skip.hidden = false;
@@ -920,38 +1026,59 @@ function presentation(theme) {
     skip.focus({ preventScroll: true });
   }
   const tl = presTl = gsap.timeline();
-  // 1) le mezze facce si sciolgono e la polvere scrive la prima frase
+  // 1) le mezze facce si sciolgono e la polvere scrive la prima frase, da sinistra a destra
   tl.add(() => say('Non basta essere online.'), T.form1[0])
-    .to(P, { text: 1, duration: T.form1[1] - T.form1[0], ease: 'power2.inOut' }, T.form1[0])
+    .to(P, { text: 1, duration: T.form1[1] - T.form1[0], ease: 'none' }, T.form1[0])
+    .add(() => { shock(0.7); camKick(0.25, 0.15); }, T.form1[1] - 0.25)
     // la frase copre tutto: sotto, le mezze facce lasciano il posto ai busti (invisibili finché la frase c'è)
     .add(() => people.forEach((p) => { p.u.uLoad.value = 0; }), T.form1[1] + 0.15)
+    // camera che si avvicina piano mentre si legge
+    .fromTo(CAM, { push: 0 }, { push: 0.55, duration: T.charge[0] - T.form1[1], ease: 'none' }, T.form1[1])
     // 2) seconda frase: cambia solo la parola nuova
     .add(() => say('Non basta essere belli.'), T.swap2[0])
-    .to(P, { swap: 1, duration: T.swap2[1] - T.swap2[0], ease: 'power2.inOut' }, T.swap2[0])
+    .to(P, { swap: 1, duration: T.swap2[1] - T.swap2[0], ease: 'none' }, T.swap2[0])
+    .add(() => { shock(0.75); camKick(0.3, 0.2); }, T.swap2[1] - 0.2)
     // 3) terza frase, poi quattro pulsazioni sui battiti
     .add(() => say('Bisogna essere indimenticabili.'), T.swap3[0])
-    .to(P, { swap: 2, duration: T.swap3[1] - T.swap3[0], ease: 'power2.inOut' }, T.swap3[0]);
+    .to(P, { swap: 2, duration: T.swap3[1] - T.swap3[0], ease: 'none' }, T.swap3[0])
+    .add(() => { shock(1); camKick(0.4, 0.3); }, T.swap3[1] - 0.2);
   T.pulses.forEach((s, k) => {
     tl.to(P, { pulse: 1 + k * 0.25, duration: 0.05, ease: 'power2.out' }, s)
-      .to(P, { pulse: 0, duration: 0.42, ease: 'power3.out' }, s + 0.05);
+      .to(P, { pulse: 0, duration: 0.42, ease: 'power3.out' }, s + 0.05)
+      .add(() => { shock(0.6 + k * 0.15, 0.9); camKick(0.18 + k * 0.08, 0.15 + k * 0.1); }, s);
   });
-  // carica: la scritta si schiaccia in una linea che trema sempre di più, un attimo di silenzio, poi esplode
+  // carica: la scritta si schiaccia in una linea che trema, la camera si avvicina, un attimo di silenzio, poi esplode
   tl.to(P, { charge: 1, duration: T.charge[1] - T.charge[0], ease: 'power2.in' }, T.charge[0])
+    .to(CAM, { push: 1.7, shake: 0.7, duration: T.charge[1] - T.charge[0], ease: 'power2.in' }, T.charge[0])
     .to('.pres__flash', { autoAlpha: 0.25, scale: 0.6, duration: T.charge[1] - T.charge[0], ease: 'power2.in' }, T.charge[0])
     .set('.pres__flash', { autoAlpha: 0 }, T.charge[1])
+    .set(CAM, { shake: 0 }, T.charge[1])
     .set(P, { charge: 0 }, T.boom)
-    .to(P, { boom: 1, duration: 0.55, ease: 'expo.out' }, T.boom)
+    .set(P[1], { hide: 1 }, T.boom)
+    // ESPLOSIONE: scatto fuori, onde d'urto, poi la polvere fluttua al rallentatore
+    .to(P, { boom: 1, duration: 0.3, ease: 'expo.out' }, T.boom)
+    .to(P, { boom: 1.16, duration: T.form - T.slow + 0.4, ease: 'sine.out' }, T.slow)
+    .to(CAM, { push: -0.9, duration: 0.3, ease: 'expo.out' }, T.boom)
+    .to(CAM, { push: 0, duration: 2.6, ease: 'power2.inOut' }, T.slow)
+    .fromTo(CAM, { shake: 1.8 }, { shake: 0, duration: 1.7, ease: 'power2.out', immediateRender: false }, T.boom)
+    .add(() => { shock(1.7, 1.5); }, T.boom)
+    .add(() => { shock(1.1, 2.2); }, T.boom + 0.14)
     .fromTo('.pres__flash', { autoAlpha: 1, scale: 0.3 }, { autoAlpha: 0, scale: 2.6, duration: 1.1, ease: 'power2.out', immediateRender: false }, T.boom)
-    // 4) dall'esplosione: il busto di Massimo, e a destra il suo nome scritto dai punti di Guglielmo
+    // 4) dall'esplosione: il busto di Massimo entra ruotando, a destra il suo nome scritto dai punti di Guglielmo
     .to(P[0], { text: 0, boom: 0, duration: 2.3, ease: 'power3.inOut' }, T.form)
-    .to(P[1], { text: 0, name: 1, boom: 0, duration: 2.3, ease: 'power3.inOut' }, T.form)
-    .add(() => say('Massimo'), T.nameA)
-    // 5) il nome si scioglie nel busto di Guglielmo; il busto di Massimo diventa il nome di Guglielmo
-    .to(P[1], { name: 0, duration: 2, ease: 'power2.inOut' }, T.swapB)
-    .to(P[0], { name: 1, duration: 2, ease: 'power2.inOut' }, T.swapB)
-    .add(() => say('Guglielmo'), T.nameB)
+    .fromTo(P[0], { spin: -1.2 }, { spin: 0, duration: 3, ease: 'power3.out', immediateRender: false }, T.form)
+    .to(P[1], { text: 0, boom: 0, duration: 2.3, ease: 'power3.inOut' }, T.form)
+    .to(P[1], { name: 1, duration: dNameA, ease: 'none' }, T.form + 0.35)
+    .add(() => { say('Massimo'); shock(0.5, 1.1); }, T.nameA)
+    // 5) il nome si scioglie nel busto di Guglielmo (che entra ruotando); il busto di Massimo diventa il nome di Guglielmo
+    .to(P[1], { name: 0, duration: dNameB, ease: 'none' }, T.swapB)
+    .to(P[1], { hide: 0, duration: dNameB * 0.8, ease: 'power1.in' }, T.swapB + 0.3)
+    .fromTo(P[1], { spin: 1.2 }, { spin: 0, duration: 3, ease: 'power3.out', immediateRender: false }, T.swapB + 0.4)
+    .to(P[0], { name: 1, duration: dNameB, ease: 'none' }, T.swapB)
+    .add(() => { say('Guglielmo'); shock(0.5, 1.1); }, T.nameB)
     // 6) tutti e due: la hero
     .to(P[0], { name: 0, duration: 1.8, ease: 'power2.inOut' }, T.final)
+    .add(() => { shock(0.9, 1.8); camKick(0.2, 0); }, T.final + 0.4)
     .add(showHero, T.final + 0.6)
     .add(() => finishPresentation(false), T.end);
 }
@@ -962,7 +1089,8 @@ function skipPresentation() {
   html.classList.add('pres-skipped');
   if (music) music.stop();
   if (presTl) presTl.kill();
-  gsap.to(P, { text: 0, name: 0, boom: 0, charge: 0, pulse: 0, duration: 1.1, ease: 'power2.inOut', overwrite: true });
+  gsap.to(P, { text: 0, name: 0, boom: 0, charge: 0, pulse: 0, spin: 0, hide: 0, duration: 1.1, ease: 'power2.inOut', overwrite: true });
+  gsap.to(CAM, { push: 0, kick: 0, shake: 0, duration: 0.8, ease: 'power2.out', overwrite: true });
   people.forEach((p) => { if (p.u.uLoad.value > 0) gsap.to(p.u.uLoad, { value: 0, duration: 1.1, ease: 'power2.inOut' }); });
   gsap.set('.pres__flash', { autoAlpha: 0 });
   gsap.delayedCall(0.5, showHero);
@@ -1010,15 +1138,22 @@ function setupScroll() {
   scrollReady = true;
   if (reducedMotion || !useGL) {
     // movimento ridotto o niente WebGL: nessuna scena pinnata, le frasi del manifesto sono testo in pagina
-    gsap.to(['.hero__copy', '.hero__side', '.hero__name'], { autoAlpha: 0.15, ease: 'none',
+    gsap.to(['.hero__cue', '.hero__name'], { autoAlpha: 0.15, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   } else {
     // hero pinnata: i busti si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
     // lampo, e dal lampo rinascono i due bottoni che accompagnano il resto del sito
-    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${isMobile ? 200 : 240}%`, scrub: 0.8, pin: true } })
+    // suoni del salto: soffio quando la polvere parte verso lo schermo, colpo sul lampo (solo scendendo)
+    let warpSnd = false, flashSnd = false;
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${isMobile ? 200 : 240}%`, scrub: 0.8, pin: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        if (p > 0.3 && !warpSnd && self.direction > 0) { warpSnd = true; sfx.warp(); }
+        if (p > 0.6 && !flashSnd && self.direction > 0) { flashSnd = true; sfx.flash(current || 'blue'); }
+        if (p < 0.2) { warpSnd = false; flashSnd = false; }
+      } } })
       .to(S, { scatter: 1, ease: 'power1.in', duration: 0.4 }, 0)
-      .to('.hero__title', { yPercent: -20, autoAlpha: 0, ease: 'power1.in', duration: 0.2 }, 0)
-      .to(['.hero__kicker', '.hero__side', '.hero__name'], { autoAlpha: 0, ease: 'none', duration: 0.1 }, 0)
+      .to(['.hero__cue', '.hero__name'], { autoAlpha: 0, ease: 'none', duration: 0.1 }, 0)
       .to(S, { warp: 1, ease: 'power1.in', duration: 0.4 }, 0.3)
       .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.12 }, 0.62)
       .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.16 }, 0.74)
@@ -1033,9 +1168,15 @@ function setupScroll() {
 /* ------------------------------------------------------------------ */
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function splitWords(el, cls = 'w') {
-  const words = el.textContent.trim().split(/\s+/);
-  el.setAttribute('aria-label', el.textContent.trim());
-  el.innerHTML = words.map((w) => `<span class="${cls}" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+  // le parole dentro <em> restano in <em> (colore d'accento)
+  const toks = [];
+  const walk = (node, em) => [...node.childNodes].forEach((n) => {
+    if (n.nodeType === 3) n.textContent.split(/\s+/).filter(Boolean).forEach((w) => toks.push(em ? `<em>${w}</em>` : w));
+    else walk(n, em || n.nodeName === 'EM');
+  });
+  walk(el, false);
+  el.setAttribute('aria-label', el.textContent.trim().replace(/\s+/g, ' '));
+  el.innerHTML = toks.map((w) => `<span class="${cls}" aria-hidden="true"><span>${w}</span></span>`).join(' ');
   return $$(`.${cls} > span`, el);
 }
 
@@ -1046,24 +1187,63 @@ function serviceDots(canvas) {
   const R = Math.random;
   const pick = (f) => Array.from({ length: n }, (_, i) => f(i));
   const jit = (v, a) => v + (R() - 0.5) * a;
-  // prodotto: un cubo di spigoli
-  const E = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
-  const V = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [(v & 1 ? 1 : -1) * 0.68, (v & 2 ? 1 : -1) * 0.68, (v & 4 ? 1 : -1) * 0.68]);
-  const cube = pick(() => { const [a, b] = E[(R() * 12) | 0]; const t = R(); return V[a].map((c, j) => jit(c + (V[b][j] - c) * t, 0.03)); });
-  // brand: un nodo a trifoglio, un'unica linea che si avvolge
-  const knot = pick(() => { const t = R() * Math.PI * 2; return [jit((Math.sin(t) + 2 * Math.sin(2 * t)) / 3, 0.07), jit((Math.cos(t) - 2 * Math.cos(2 * t)) / 3, 0.07), jit(-Math.sin(3 * t) / 3, 0.07)]; });
-  // attivazioni: una scintilla a quattro punte con due stelle più piccole
-  const star = (cx, cy, s) => { let x, y; do { x = R() * 2 - 1; y = R() * 2 - 1; } while (Math.pow(Math.abs(x), 0.5) + Math.pow(Math.abs(y), 0.5) > 1); return [cx + x * s, cy + y * s, jit(0, 0.12 * s)]; };
-  const spark = pick(() => { const r = R(); return r < 0.74 ? star(-0.12, 0, 1.05) : r < 0.88 ? star(0.82, 0.62, 0.32) : star(0.78, -0.6, 0.22); });
-  // cultura: un arco su due colonne, con il basamento a gradini
-  const arch = pick(() => {
-    const r = R();
-    if (r < 0.42) { const t = R() * Math.PI, rr = 0.62 + R() * 0.2; return [Math.cos(t) * rr, 0.12 + Math.sin(t) * rr, jit(0, 0.3)]; }
-    if (r < 0.82) { const sd = R() < 0.5 ? -1 : 1; return [sd * (0.72 + R() * 0.2), -0.86 + R() * 0.98, jit(0, 0.3)]; }
-    const st = (R() * 2) | 0; return [jit(0, 2.3 - st * 0.3), -0.92 - st * 0.1, jit(0, 0.5 - st * 0.08)];
+  // le quattro forme del wireframe, in volume: bottiglia, rombo, corridoio di museo, raggiera
+  const seg = (p, q, j = 0.025) => { const t = R(); return [jit(p[0] + (q[0] - p[0]) * t, j), jit(p[1] + (q[1] - p[1]) * t, j), jit(p[2] + (q[2] - p[2]) * t, j)]; };
+  const ring = (r, y = 0, j = 0.02) => { const a = R() * Math.PI * 2; return [jit(Math.cos(a) * r, j), jit(Math.sin(a) * r + y, j), jit(0, j * 4)]; };
+  // PRODUCT: una bottiglia inclinata (corpo, spalle, collo, tappo) con due righe d'etichetta
+  const tilt = (p, a = -0.28) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a), p[2]];
+  const bottle = pick(() => {
+    const r = R(), th = R() * Math.PI * 2;
+    let p;
+    if (r < 0.62) { const y = -0.78 + R() * 1.05; p = [Math.cos(th) * 0.4, y, Math.sin(th) * 0.4]; }
+    else if (r < 0.74) { const f = R(), rr = 0.4 - f * 0.2; p = [Math.cos(th) * rr, 0.27 + f * 0.2, Math.sin(th) * rr]; }
+    else if (r < 0.88) { const y = 0.47 + R() * 0.38, rr = y > 0.66 ? 0.23 : 0.19; p = [Math.cos(th) * rr, y, Math.sin(th) * rr]; }
+    else if (r < 0.94) { const rr = Math.sqrt(R()) * 0.4; p = [Math.cos(th) * rr, -0.78, Math.sin(th) * rr]; }
+    else { const y = R() < 0.5 ? -0.12 : -0.2, a2 = -0.9 + R() * 1.8; p = [Math.sin(a2) * 0.41, y, Math.cos(a2) * 0.41]; }
+    return tilt([jit(p[0], 0.02), jit(p[1], 0.02), jit(p[2], 0.02)]);
   });
-  // ordine dei territori: prodotto (cubo), brand (nodo), cultura (arco), attivazioni (scintilla)
-  const shapes = [cube, knot, arch, spark];
+  // BRAND: un rombo (ottaedro) con dentro un rombo più piccolo e un anello
+  const OV = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const OE = [[0, 2], [0, 3], [0, 4], [0, 5], [1, 2], [1, 3], [1, 4], [1, 5], [2, 4], [2, 5], [3, 4], [3, 5]];
+  const diamond = pick(() => {
+    const r = R();
+    if (r < 0.62) { const [i, j] = OE[(R() * 12) | 0]; return seg(OV[i].map((c) => c * 0.95), OV[j].map((c) => c * 0.95)); }
+    if (r < 0.86) { const [i, j] = OE[(R() * 12) | 0]; return seg(OV[i].map((c) => c * 0.48), OV[j].map((c) => c * 0.48), 0.02); }
+    return ring(0.2, 0, 0.015);
+  });
+  // CULTURAL: un corridoio di museo in prospettiva, colonne ai lati e un quadro in fondo
+  const BX = 0.85, BY = 0.6, BZ = 1;
+  const corridor = pick(() => {
+    const r = R();
+    if (r < 0.46) { // spigoli del corridoio
+      const k = (R() * 4) | 0, sx = k & 1 ? 1 : -1, sy = k & 2 ? 1 : -1;
+      return seg([sx * BX, sy * BY, -BZ], [sx * BX, sy * BY, BZ]);
+    }
+    if (r < 0.62) { // cornice d'ingresso e di fondo
+      const z = R() < 0.5 ? -BZ : BZ, t = R() * 4, e = t | 0, f = t - e;
+      const P4 = [[-BX, -BY], [BX, -BY], [BX, BY], [-BX, BY]];
+      const p = P4[e], q = P4[(e + 1) % 4];
+      return [jit(p[0] + (q[0] - p[0]) * f, 0.02), jit(p[1] + (q[1] - p[1]) * f, 0.02), z];
+    }
+    if (r < 0.84) { // il quadro sulla parete di fondo
+      return [jit((R() - 0.5) * 0.62, 0.01), jit((R() - 0.5) * 0.36, 0.01), -BZ + 0.02];
+    }
+    // due colonne per lato
+    const sx = R() < 0.5 ? -1 : 1, z = R() < 0.5 ? -0.35 : 0.35;
+    return [sx * (BX - 0.02), jit(-BY + R() * 2 * BY, 0.01), jit(z, 0.02)];
+  });
+  // ACTIVATIONS: una raggiera — sfera, nucleo, anello e otto raggi che escono
+  const RAYS = Array.from({ length: 14 }, (_, i) => { const y = 1 - (i + 0.5) / 7, rr = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.4; return [Math.cos(a) * rr, y, Math.sin(a) * rr]; });
+  const burstS = pick(() => {
+    const r = R();
+    if (r < 0.34) { const u = R() * 2 - 1, a = R() * Math.PI * 2, q = Math.sqrt(1 - u * u); return [Math.cos(a) * q * 0.46, u * 0.46, Math.sin(a) * q * 0.46]; }
+    if (r < 0.5) { const u = R() * 2 - 1, a = R() * Math.PI * 2, q = Math.sqrt(1 - u * u), rr = 0.26 * Math.cbrt(R()); return [Math.cos(a) * q * rr, u * rr, Math.sin(a) * q * rr]; }
+    if (r < 0.62) return ring(0.72, 0, 0.012);
+    const d = RAYS[(R() * RAYS.length) | 0], t = 0.56 + R() * 0.5;
+    return [jit(d[0] * t, 0.012), jit(d[1] * t, 0.012), jit(d[2] * t, 0.012)];
+  });
+  // ordine dei territori: prodotto, brand, cultura, attivazioni
+  const shapes = [bottle, diamond, corridor, burstS];
   const rnd = pick(() => [R(), R(), R(), R() < 0.3 ? 1 : 0]);
   const dir = pick(() => { const t = R() * Math.PI * 2, u = R() * 2 - 1, q = Math.sqrt(1 - u * u); return [Math.cos(t) * q, u, Math.sin(t) * q]; });
   let m = 0, on = false, W = 0, H = 0, dpr = 1;
@@ -1119,13 +1299,123 @@ function setupSections() {
   });
   if (!reducedMotion) $$('.js-fade').forEach((el) => gsap.from(el, { autoAlpha: 0, y: 24, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
 
-  // 02 MANIFESTO — effetto 006 (paragraph highlight): il paragrafo si accende parola per parola con lo scroll
-  const mfp = $('.mf__p');
-  if (mfp) {
-    const w = splitWords(mfp, 'mw');
+  // 02 RACCONTO — subito dopo i busti, pinnato: un quadro alla volta a tutto schermo.
+  // La promessa (lettere che cadono, 027), il posizionamento che si accende parola per parola (006),
+  // le tre frasi se la presentazione è stata saltata (009), "pochi secondi", i quattro verbi che ruotano in 3D (031), la CTA
+  const mf = $('.mf');
+  if (mf) {
+    const leadW = splitWords($('.mf__lead', mf), 'mw');
     if (!reducedMotion) {
-      gsap.to(w, { opacity: 1, ease: 'none', stagger: 0.1,
-        scrollTrigger: { trigger: mfp, start: 'top 78%', end: 'bottom 42%', scrub: true } });
+      mf.classList.add('is-pinned');
+      const withLines = !html.classList.contains('gl-orbs') || html.classList.contains('pres-skipped');
+      mf.style.height = `${(withLines ? 1080 : 860) * (isMobile ? 0.9 : 1)}svh`;
+      const prom = $('.mf__promise', mf);
+      // lettere della promessa, parola per parola senza spezzarle a capo
+      const walk = (node) => [...node.childNodes].forEach((n) => {
+        if (n.nodeType !== 3) { walk(n); return; }
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach((w) => {
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.append(' '); return; }
+          const ws = document.createElement('span'); ws.className = 'pw';
+          ws.innerHTML = [...w].map((c) => `<span class="pl"><span>${c}</span></span>`).join('');
+          frag.append(ws);
+        });
+        n.replaceWith(frag);
+      });
+      walk(prom);
+      const letters = $$('.pl > span', prom);
+      const worldW = splitWords($('.mf__world', mf), 'rw');
+      const verbs = $$('.mf__v', mf);
+      const F = (k) => $(`.mf__f--${k}`, mf);
+      const oa = $('.mf__orbs .oa', mf), ob = $('.mf__orbs .ob', mf);
+      // posizioni delle due sfere rispetto al centro dello schermo (in frazioni di larghezza e altezza)
+      const orbsTo = (tl, at, [ax, ay], [bx, by], dur = 0.6) => tl
+        .to(oa, { x: () => ax * window.innerWidth, y: () => ay * window.innerHeight, duration: dur, ease: 'power2.inOut' }, at)
+        .to(ob, { x: () => bx * window.innerWidth, y: () => by * window.innerHeight, duration: dur, ease: 'power2.inOut' }, at);
+      const wide = window.innerWidth > 760;
+      gsap.set($$('.mf__f', mf), { autoAlpha: 0 });
+      gsap.set(verbs, { rotationX: -90, yPercent: 40, autoAlpha: 0 });
+      gsap.set([oa, ob], { x: 0, y: 0 });
+      ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.mf__stage', pinSpacing: false });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: mf, start: 'top 70%', end: 'bottom bottom', scrub: 0.7, invalidateOnRefresh: true } });
+      const marks = []; // inizio di ogni quadro, per i suoni
+      // promessa: le lettere cadono in ordine casuale e si posano
+      marks.push(0);
+      tl.set(F('promise'), { autoAlpha: 1 }, 0)
+        .fromTo('.mf__eye', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0)
+        .fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 30, autoAlpha: 0 }, { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', stagger: 0.035 }, 0.05);
+      orbsTo(tl, 0, wide ? [-0.4, 0.05] : [-0.3, 0.26], wide ? [0.4, 0.05] : [0.3, 0.26], 0.8);
+      let t = 0.05 + letters.length * 0.035 + 1.5;
+      tl.to(prom, { scale: 1.06, yPercent: -10, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, t);
+      // posizionamento: le parole si accendono una per una
+      t += 0.35; marks.push(t);
+      tl.set(F('lead'), { autoAlpha: 1 }, t)
+        .fromTo($('.mf__lead', mf), { yPercent: 12 }, { yPercent: 0, duration: 0.6, ease: 'power2.out' }, t)
+        .to(leadW, { opacity: 1, duration: 0.1, stagger: 0.09, ease: 'none' }, t + 0.2);
+      orbsTo(tl, t, wide ? [-0.44, -0.3] : [-0.34, -0.3], wide ? [0.44, 0.3] : [0.34, 0.3]);
+      t += 0.2 + leadW.length * 0.09 + 0.6;
+      tl.to(F('lead'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
+      // le tre frasi del manifesto (solo se non le ha già scritte la presentazione)
+      if (withLines) {
+        const lines = $$('.mf__lines span', mf);
+        t += 0.35; marks.push(t);
+        tl.set(F('lines'), { autoAlpha: 1 }, t);
+        lines.forEach((l, k) => {
+          tl.fromTo(l, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, t + k * 0.7);
+          if (k < 2) tl.to(l, { autoAlpha: 0.25, duration: 0.3 }, t + k * 0.7 + 0.6);
+        });
+        orbsTo(tl, t, [-0.42, 0.2], [0.42, -0.2]);
+        t += 2.6;
+        tl.to(F('lines'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
+      }
+      // "pochi secondi di attenzione"
+      t += 0.35; marks.push(t);
+      tl.set(F('world'), { autoAlpha: 1 }, t)
+        .fromTo(worldW, { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: 'power3.out', stagger: 0.04 }, t);
+      orbsTo(tl, t, [-0.12, -0.32], [0.12, -0.32], 0.5);
+      t += 0.5 + worldW.length * 0.04 + 1.1;
+      tl.to(F('world'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
+      // i quattro verbi: uno alla volta, ruotano come pagine; le sfere fanno quello che il verbo dice
+      t += 0.35; marks.push(t);
+      tl.set(F('verbs'), { autoAlpha: 1 }, t)
+        .fromTo('.mf__pre', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4 }, t);
+      const vPos = wide
+        ? [[[-0.05, 0.3], [0.05, 0.3]], [[-0.42, -0.34], [0.42, 0.34]], [[-0.32, 0.02], [0.32, 0.02]], [[-0.03, -0.3], [0.03, 0.3]]]
+        : [[[-0.08, 0.3], [0.08, 0.3]], [[-0.36, -0.32], [0.36, 0.32]], [[-0.38, 0.14], [0.38, 0.14]], [[-0.05, -0.28], [0.05, 0.28]]];
+      verbs.forEach((v, k) => {
+        const at = t + 0.3 + k * 1.1;
+        if (k) marks.push(at);
+        tl.to(v, { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, at);
+        orbsTo(tl, at, vPos[k][0], vPos[k][1], 0.5);
+        if (k < verbs.length - 1) tl.to(v, { rotationX: 90, yPercent: -40, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, at + 0.85);
+      });
+      t += 0.3 + verbs.length * 1.1 + 0.3;
+      tl.to(F('verbs'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
+      // la CTA verso le esperienze, tra le due sfere
+      t += 0.35; marks.push(t);
+      tl.set(F('cta'), { autoAlpha: 1 }, t)
+        .fromTo($('.mf__f--cta .cta', mf), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, t);
+      orbsTo(tl, t, wide ? [-0.2, 0] : [-0.36, -0.1], wide ? [0.2, 0] : [0.36, -0.1], 0.5);
+      tl.to({}, { duration: 1.2 }, t + 0.5);
+      tl.fromTo('.mf__prog i', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: tl.duration() }, 0);
+      // occhiello e suoni: il quadro corrente decide l'etichetta; a ogni quadro nuovo un soffio, ai verbi una nota
+      const eye = $('.js-mf-eye', mf), eyeTxt = eye.textContent;
+      let shown = -1;
+      tl.eventCallback('onUpdate', () => {
+        const tt = tl.time();
+        let k = -1;
+        marks.forEach((m, i) => { if (tt >= m) k = i; });
+        if (k === shown) return;
+        const fwd = k > shown;
+        shown = k;
+        eye.textContent = k <= 1 ? eyeTxt : 'Manifesto';
+        if (k < 0 || !fwd) return;
+        const verbK = k - (marks.length - 1 - verbs.length);
+        if (k === 0) gsap.delayedCall(0, () => { for (let i = 0; i < 14; i++) gsap.delayedCall(i * 0.05, sfx.letter); });
+        else if (verbK >= 0 && verbK < verbs.length) { sfx.note(4 + verbK * 2, 0.05, 0, current || 'blue'); sfx.whoosh(-0.4, 0.4, 0.05, 0.5); }
+        else sfx.whoosh(-0.6, 0.6, 0.07, 0.8);
+      });
     }
   }
 
@@ -1145,7 +1435,13 @@ function setupSections() {
   if (pf && reducedMotion) {
     // movimento ridotto: griglia statica, ogni scheda porta con sé nome e settore
     const metas = $$('.pfm', pf);
-    $$('.pfc', pf).forEach((card, k) => { if (metas[k]) card.appendChild(metas[k]); });
+    const cards = $$('.pfc', pf);
+    cards.forEach((card, k) => { if (metas[k]) card.appendChild(metas[k]); });
+    $$('.js-cat', pf).forEach((b) => b.addEventListener('click', () => {
+      const c = cards[+b.dataset.first];
+      if (lenis) lenis.scrollTo(c, { offset: -90 }); else c.scrollIntoView();
+      c.focus({ preventScroll: true });
+    }));
   } else if (pf) {
     const cards = $$('.pfc', pf), metas = $$('.pfm', pf), n = cards.length;
     // posto nella fila in basso, rispetto al centro della card
@@ -1184,13 +1480,23 @@ function setupSections() {
     const endAt = 0.2 + n * 2;
     tl.fromTo('.pf__end', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5 }, endAt)
       .to({}, { duration: 0.8 });
+    // categorie del wireframe: si accende quella della card aperta; un click porta alla prima card della categoria
+    const cats = $$('.js-cat', pf);
+    cats.forEach((b) => b.addEventListener('click', () => {
+      const st = tl.scrollTrigger;
+      const y = st.start + ((starts[+b.dataset.first] + 1.05) / tl.duration()) * (st.end - st.start);
+      if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo(0, y);
+    }));
     // quale card stanno aprendo i bottoni (dopo l'ultima tornano sulla prima, poi seguono il footer)
+    let lastA = -1;
     tl.eventCallback('onUpdate', () => {
       const t = tl.time();
       let a = 0;
       starts.forEach((st, k) => { if (t >= st - 0.12) a = k; });
       pfState.active = a;
       cards.forEach((c, k) => { c.style.pointerEvents = (k === a && t < endAt) || t >= endAt ? 'auto' : 'none'; });
+      cats.forEach((b) => b.classList.toggle('is-on', t < endAt && b.dataset.cat === cards[a].dataset.cat));
+      if (a !== lastA) { if (lastA >= 0 && t < endAt) sfx.stretch(a); lastA = a; }
     });
   }
 
@@ -1208,6 +1514,7 @@ function setupSections() {
       const k = Math.round(state.m);
       if (k === shown) return;
       shown = k;
+      sfx.whoosh(-0.5, 0.5, 0.06, 0.7); sfx.note(k * 2, 0.04, 0.3, current || 'blue');
       items.forEach((li, i) => li.classList.toggle('is-on', i === k));
       cur.textContent = String(k + 1).padStart(2, '0');
       gsap.fromTo(cur, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
@@ -1254,7 +1561,7 @@ function setupSections() {
       const dist = (cd.offsetHeight - window.innerHeight) * 0.6 / letters.length;
       letters.forEach((l, i) => {
         gsap.from(l, { yPercent: 112, ease: 'power4.inOut', duration: 0.8,
-          scrollTrigger: { trigger: cd, start: `top top-=${dist * i}`, end: '+=1', toggleActions: 'play none reverse none' } });
+          scrollTrigger: { trigger: cd, start: `top top-=${dist * i}`, end: '+=1', toggleActions: 'play none reverse none', onEnter: sfx.letter } });
       });
       gsap.timeline({ scrollTrigger: { trigger: cd, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
         .from('.cd__kicker', { autoAlpha: 0, y: 20, duration: 0.1 }, 0)
@@ -1262,6 +1569,24 @@ function setupSections() {
         .fromTo('.cd__spin', { rotation: -30 }, { rotation: 510, ease: 'none', duration: 1 }, 0)
         .to('.cd__word', { scale: 0.92, ease: 'none', duration: 0.25 }, 0.75);
     }
+  }
+  // i due pulsanti del metodo: si attivano da soli o insieme; insieme compongono la frase di sintesi
+  const pbs = $$('.js-pb'), pbHint = $('.js-pb-hint');
+  if (pbs.length && pbHint) {
+    const SYN = ['La strategia decide cosa deve accadere.', "L'esecuzione lo rende possibile."];
+    const HINT0 = pbHint.textContent;
+    pbs.forEach((b, i) => b.addEventListener('click', () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on));
+      b.closest('.dpc').classList.toggle('is-on', on);
+      const st = pbs.map((x) => x.getAttribute('aria-pressed') === 'true');
+      const both = st[0] && st[1];
+      $('.dp').classList.toggle('is-both', both);
+      pbHint.textContent = both ? SYN.join(' ') : st[0] ? SYN[0] : st[1] ? SYN[1] : HINT0;
+      sfx.unlock(); sfx.press(i ? 'red' : 'blue'); sfx.chime(i ? 'red' : 'blue', on);
+      if (both) sfx.merge();
+      if (!reducedMotion) gsap.fromTo(pbHint, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+    }));
   }
   // le due carte salgono sfalsate
   if (!reducedMotion) {
@@ -1291,8 +1616,12 @@ function setupSections() {
       prog = p;
       fill.style.transform = size.horiz ? `scale(${p}, 1)` : `scale(1, ${p})`;
       runner.style.transform = size.horiz ? `translate(${p * size.w}px, 0)` : `translate(0, ${p * size.h}px)`;
-      steps.forEach((li, k) => li.classList.toggle('is-on', p >= k / (steps.length - 1) - 0.02));
+      let on = 0;
+      steps.forEach((li, k) => { const v = p >= k / (steps.length - 1) - 0.02; li.classList.toggle('is-on', v); if (v) on++; });
+      if (on > onSteps && scrollReady) sfx.note(on * 2, 0.045, -0.6 + on * 0.3, current || 'blue');
+      onSteps = on;
     };
+    let onSteps = 0;
     if (reducedMotion) prog = 1;
     fit();
     ScrollTrigger.addEventListener('refresh', fit);
@@ -1304,7 +1633,8 @@ function setupSections() {
   // fondamenta e collaborazioni: le voci entrano una dopo l'altra
   if (!reducedMotion) {
     gsap.from('.base__list li', { x: -24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.07,
-      scrollTrigger: { trigger: '.base__list', start: 'top 80%' } });
+      scrollTrigger: { trigger: '.base__list', start: 'top 80%',
+        onEnter: () => $$('.base__list li').forEach((li, k) => gsap.delayedCall(k * 0.07, () => sfx.note(k, 0.025, -0.5 + (k % 2), current || 'blue'))) } });
     $$('.coc').forEach((c, i) => gsap.from(c, { y: 70, autoAlpha: 0, duration: 1.1, ease: 'power3.out', delay: i * 0.12,
       scrollTrigger: { trigger: '.co__grid', start: 'top 82%' } }));
   }
@@ -1323,7 +1653,8 @@ function setupSections() {
   if (foot) {
     foot.setAttribute('aria-label', foot.textContent.trim());
     foot.innerHTML = [...foot.textContent.trim()].map((c) => `<span class="fl" aria-hidden="true"><span>${c}</span></span>`).join('');
-    gsap.from($$('.fl > span', foot), { yPercent: 105, duration: 1.2, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: foot, start: 'top 90%' } });
+    gsap.from($$('.fl > span', foot), { yPercent: 105, duration: 1.2, ease: 'expo.out', stagger: 0.04,
+      scrollTrigger: { trigger: foot, start: 'top 90%', onEnter: () => [...foot.getAttribute('aria-label')].forEach((_, k) => gsap.delayedCall(k * 0.04, sfx.letter)) } });
   }
 }
 
@@ -1396,7 +1727,6 @@ function intro() {
 }
 
 async function start() {
-  splitTitle();
   html.classList.toggle('rm', reducedMotion);
   lenis = smoothScroll();
   if (lenis) lenis.stop();
@@ -1438,7 +1768,16 @@ async function start() {
   sfx.setupToggle($('.js-sound'));
   intro();
   $('.js-switch').addEventListener('click', reopen);
-  $$('.nav a').forEach((a) => a.addEventListener('pointerenter', sfx.tick));
+  let hovered = null;
+  document.addEventListener('pointerover', (e) => {
+    const el = e.target.closest('a, button, .pfc, .coc');
+    if (el && el !== hovered && e.pointerType !== 'touch') sfx.hover();
+    hovered = el;
+  });
+  document.addEventListener('click', (e) => {
+    const el = e.target.closest('a, button');
+    if (el && !el.matches('.js-pick, .js-pb, .end__btn, .js-sound')) sfx.click();
+  });
   // ancore morbide con Lenis (freccia, nav, torna su)
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const id = a.getAttribute('href');

@@ -216,6 +216,124 @@ export function tick() {
   tone('sine', 2200, 1800, ctx.currentTime, 0.05, 0.04, 0.3);
 }
 
+/* ---------- micro suoni del sito ---------- */
+// scala pentatonica su cui suonano tutte le note brevi: qualunque combinazione resta intonata
+const PENTA = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3, 10 / 3, 4];
+let lastHover = 0;
+function panner(p) {
+  if (!ctx.createStereoPanner) return ctx.createGain();
+  const n = ctx.createStereoPanner(); n.pan.value = Math.max(-1, Math.min(1, p)); return n;
+}
+function blip(t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.45) {
+  const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+  const g = ctx.createGain(); env(g, t, 0.002, peak, 0, dur);
+  const pn = panner(p); o.connect(g).connect(pn); send(pn, wetAmt);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function hiss(t, f0, f1, dur, peak, p = 0, q = 1.2, wetAmt = 0.5, a = 0.002) {
+  const n = noise(dur + 0.1); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q;
+  bp.frequency.setValueAtTime(f0, t); if (f1 !== f0) bp.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
+  const pn = panner(p); n.connect(bp).connect(g).connect(pn); send(pn, wetAmt);
+  n.start(t); n.stop(t + dur + 0.15);
+}
+// passaggio sopra link, card e bottoni: un graffio di luce appena udibile
+export function hover() {
+  if (!ready()) return;
+  const now = performance.now(); if (now - lastHover < 45) return; lastHover = now;
+  const t = ctx.currentTime;
+  blip(t, 2600 + Math.random() * 500, 0.04, 0.016, (Math.random() - 0.5) * 0.4, 'sine', 0.3);
+}
+// click su link e bottoni: tocco morbido + scatto
+export function click() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  blip(t, 880, 0.08, 0.05, 0, 'triangle', 0.3);
+  tone('sine', 210, 90, t, 0.12, 0.12, 0.1);
+  hiss(t, 5000, 5000, 0.02, 0.05, 0, 0.8, 0.1);
+}
+// soffio che attraversa lo stereo (cambi di quadro, territori, card)
+export function whoosh(p0 = -0.6, p1 = 0.6, peak = 0.09, dur = 0.7) {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  const n = noise(dur + 0.1); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+  bp.frequency.setValueAtTime(350, t); bp.frequency.exponentialRampToValueAtTime(2600, t + dur * 0.55); bp.frequency.exponentialRampToValueAtTime(700, t + dur);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const pn = panner(p0); if (pn.pan) pn.pan.linearRampToValueAtTime(p1, t + dur);
+  n.connect(bp).connect(g).connect(pn); send(pn, 0.55); n.start(t); n.stop(t + dur + 0.1);
+}
+// nota singola della scala (k = gradino), per tappe, voci di elenco, lettere
+export function note(k = 0, peak = 0.04, p = 0, theme = 'blue') {
+  if (!ready()) return;
+  const f = VOICE[theme].chord[0] * 2 * PENTA[((k % PENTA.length) + PENTA.length) % PENTA.length];
+  const t = ctx.currentTime;
+  blip(t, f, 0.5, peak, p, 'sine', 0.7);
+  blip(t, f * 2, 0.25, peak * 0.3, p, 'triangle', 0.7);
+}
+// lettera che cade al suo posto
+export function letter() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  blip(t, 1800 + Math.random() * 1600, 0.03, 0.02, (Math.random() - 0.5) * 0.8, 'triangle', 0.25);
+}
+// rotazione dei busti: granelli che seguono la velocità della mano
+export function grain(who, speed) {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  blip(t, 700 + who * 260 + speed * 900, 0.025, 0.018 + speed * 0.03, who ? 0.5 : -0.5, 'triangle', 0.2);
+}
+export function grab(who) {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  tone('sine', who ? 260 : 220, who ? 150 : 120, t, 0.12, 0.08, 0.15);
+  hiss(t, 3000, 3000, 0.02, 0.03, who ? 0.5 : -0.5, 1, 0.2);
+}
+export function fling(who, speed) {
+  if (!ready() || speed < 0.15) return;
+  whoosh(who ? 0.2 : -0.2, who ? 0.8 : -0.8, 0.03 + speed * 0.06, 0.5);
+}
+// hero: i busti si sciolgono e la polvere vola contro lo schermo; lampo; nascono i bottoni
+export function warp() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  hiss(t, 200, 6000, 1.1, 0.14, 0, 1.6, 0.5, 0.6);
+  tone('sine', 60, 220, t, 1.1, 0.12, 0.2, 0.5);
+}
+export function flash(theme = 'blue') {
+  if (!ready()) return;
+  const t = ctx.currentTime, v = VOICE[theme];
+  tone('sine', 90, 40, t, 0.7, 0.4, 0.2);
+  hiss(t, 8000, 1200, 1.2, 0.12, 0, 0.7, 0.8);
+  [1, 1.5, 2].forEach((m, i) => blip(t + 0.15 + i * 0.07, v.bright * m, 1.2, 0.03, (i - 1) * 0.6, 'sine', 0.9));
+}
+// pulsanti del metodo: accesi da soli e insieme
+export function chime(theme, on) {
+  if (!ready()) return;
+  const t = ctx.currentTime, v = VOICE[theme];
+  if (on) { v.chord.forEach((f, i) => blip(t + i * 0.05, f * 2, 0.9, 0.04, theme === 'blue' ? -0.4 : 0.4, i % 2 ? 'triangle' : 'sine', 0.8)); }
+  else blip(t, v.chord[1], 0.3, 0.05, 0, 'triangle', 0.4);
+}
+export function merge() {
+  if (!ready()) return;
+  const t = ctx.currentTime + 0.12;
+  [...VOICE.blue.chord, ...VOICE.red.chord].forEach((f, i) => blip(t + i * 0.045, f * (i < 4 ? 2 : 3), 2.2, 0.03, i < 4 ? -0.6 + i * 0.1 : 0.3 + (i - 4) * 0.1, 'sine', 0.9));
+  tone('sine', 70, 140, t, 0.8, 0.18, 0.2);
+  hiss(t, 1200, 7000, 1, 0.06, 0, 1, 0.8);
+}
+// portfolio: i due bottoni tirano gli angoli, la card si apre
+export function stretch(k = 0) {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  const f = 330 * PENTA[k % 6];
+  [[f, f * 0.75, -0.6], [f * 1.5, f * 2, 0.6]].forEach(([a, b, p]) => {
+    const o = ctx.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + 0.45);
+    const g = ctx.createGain(); env(g, t, 0.01, 0.035, 0.1, 0.6);
+    const pn = panner(p); o.connect(g).connect(pn); send(pn, 0.6); o.start(t); o.stop(t + 0.8);
+  });
+  hiss(t, 600, 3200, 0.45, 0.04, 0, 1.2, 0.6, 0.15);
+}
+
 /* ---------- interruttore ---------- */
 export function setupToggle(btn) {
   if (!btn || !AC) { if (btn) btn.hidden = true; return; }
@@ -291,6 +409,59 @@ export function presentation(theme, T) {
     osc('sine', v.bright * 1.5, v.bright * 1.5, t + 0.05, 1.1, 0.03, 0.9);
     if (big) osc('sine', 70, 34, t, 1.4, 0.6, 0.1);
   };
+  // micro suoni: tutti passano dal bus, con la loro posizione nello stereo
+  const pn = (p) => panner(p);
+  const blipB = (t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.5) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+    const g = ctx.createGain(); env(g, t, 0.002, peak, 0, dur);
+    const pp = pn(p); o.connect(g).connect(pp); toBus(pp, wetAmt); o.start(t); o.stop(t + dur + 0.05); nodes.push(o);
+  };
+  const clickB = (t, f, dur, peak, p = 0, q = 2) => {
+    const n = noise(dur + 0.05); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.value = f;
+    const g = ctx.createGain(); env(g, t, 0.001, peak, 0, dur);
+    const pp = pn(p); n.connect(bp).connect(g).connect(pp); toBus(pp, 0.35); n.start(t); n.stop(t + dur + 0.08); nodes.push(n);
+  };
+  const whooshB = (t, dur, p0, p1, peak, f0 = 300, f1 = 3000) => {
+    const n = noise(dur + 0.1); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6); bp.frequency.exponentialRampToValueAtTime(f0 * 2, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const pp = pn(p0); if (pp.pan) pp.pan.linearRampToValueAtTime(p1, t + dur);
+    n.connect(bp).connect(g).connect(pp); toBus(pp, 0.55); n.start(t); n.stop(t + dur + 0.1); nodes.push(n);
+  };
+  const scale = (k) => v.chord[0] * 4 * PENTA[k % PENTA.length];
+  // polvere che scrive: una pioggia di scintille che attraversa lo stereo da sinistra a destra
+  const sparkle = (t0, t1, n, p0 = -0.8, p1 = 0.8, amp = 1) => {
+    for (let k = 0; k < n; k++) {
+      const f = k / n, t = t0 + (t1 - t0) * f + (Math.random() - 0.5) * 0.05;
+      blipB(t, scale((Math.random() * 7) | 0) * (Math.random() < 0.3 ? 2 : 1), 0.05 + Math.random() * 0.12, (0.008 + Math.random() * 0.012) * amp, p0 + (p1 - p0) * f, 'sine', 0.6);
+    }
+  };
+  // ogni parola che si posa: un tic intonato e un clic di carta
+  const words = (ts, k0 = 0, p0 = -0.6, p1 = 0.6) => ts.forEach((t, k) => {
+    const p = ts.length > 1 ? p0 + (p1 - p0) * k / (ts.length - 1) : 0;
+    blipB(at(t), scale(k0 + k * 2), 0.18, 0.05, p, 'triangle', 0.5);
+    clickB(at(t), 4200, 0.02, 0.06, p);
+  });
+  // lettere dei nomi: pizzicati che salgono
+  const plucks = (ts, p, k0) => ts.forEach((t, k) => {
+    blipB(at(t), scale(k0 + k), 0.35, 0.045, p, 'triangle', 0.55);
+    blipB(at(t), scale(k0 + k) * 2, 0.12, 0.015, p, 'sine', 0.55);
+  });
+  // crepitio elettrico mentre la frase si carica (sempre più fitto)
+  const crackle = (t0, t1, n) => {
+    for (let k = 0; k < n; k++) {
+      const t = t0 + (t1 - t0) * Math.sqrt(Math.random());
+      clickB(t, 1800 + Math.random() * 5000, 0.006 + Math.random() * 0.014, 0.04 + 0.1 * (t - t0) / (t1 - t0), (Math.random() - 0.5) * 1.6, 3);
+    }
+  };
+  // detriti dopo l'esplosione: schegge di vetro che ricadono e si spengono
+  const debris = (t0, dur, n) => {
+    for (let k = 0; k < n; k++) {
+      const r = Math.random(), t = t0 + dur * r * r, fade = 1 - r * 0.85;
+      if (Math.random() < 0.6) blipB(t, 2200 + Math.random() * 5200, 0.03 + Math.random() * 0.08, 0.02 * fade, (Math.random() - 0.5) * 1.8, 'sine', 0.7);
+      else clickB(t, 3000 + Math.random() * 4000, 0.01, 0.05 * fade, (Math.random() - 0.5) * 1.8, 4);
+    }
+  };
   const B = 0.5;
   // 1) prima frase: tappeto e cassa a metà tempo
   chord(at(0), T.charge[0] + 0.2, 0.035);
@@ -326,6 +497,37 @@ export function presentation(theme, T) {
   const bell = (t, mul) => [1, 1.5, 2, 3].forEach((m, i) => osc('sine', v.chord[0] * mul * m, v.chord[0] * mul * m, t + i * 0.12, 1.6, 0.04 / (i * 0.5 + 1), 0.9));
   bell(at(T.nameA), 2);
   bell(at(T.nameB), 2.5);
+  // micro suoni legati a ciò che si vede
+  const f1 = T.form1;
+  sparkle(at(f1[0] + 0.25), at(f1[1]), 46);
+  whooshB(at(f1[0]), f1[1] - f1[0], -0.8, 0.8, 0.07);
+  words(T.words1 || [], 0);
+  [[T.swap2, T.words2, 2], [T.swap3, T.words3, 4]].forEach(([sw, ws, k0]) => {
+    whooshB(at(sw[0] - 0.1), sw[1] - sw[0] + 0.3, -0.7, 0.7, 0.08, 250, 3400);
+    sparkle(at(sw[0] + 0.1), at(sw[1]), 22, -0.5, 0.7);
+    words(ws || [], k0);
+  });
+  T.pulses.forEach((s, k) => { blipB(at(s), scale(4 + k * 2), 0.5, 0.05, 0, 'sine', 0.8); clickB(at(s + 0.02), 6000, 0.03, 0.05, (k % 2 ? 0.5 : -0.5)); });
+  crackle(at(c0), at(c1), 90);
+  {
+    // ronzio elettrico della carica
+    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(55, at(c0)); o.frequency.exponentialRampToValueAtTime(110, at(c1));
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at(c0)); g.gain.exponentialRampToValueAtTime(0.03, at(c1) - 0.05); g.gain.linearRampToValueAtTime(0, at(c1));
+    o.connect(lp).connect(g); toBus(g, 0.2); o.start(at(c0)); o.stop(at(c1) + 0.05); nodes.push(o);
+  }
+  // l'esplosione al rallentatore: un tonfo che scende, poi un respiro basso mentre la polvere fluttua
+  debris(tb + 0.05, 2.6, 80);
+  osc('sine', 62, 28, at(T.slow), 1.6, 0.3, 0.3, 0.05);
+  nz('lowpass', 900, 140, at(T.slow), T.form - T.slow + 0.6, 0.12, 0.8, 0.7, 0.3);
+  // i busti entrano ruotando: un soffio per ciascuno
+  whooshB(at(T.form), 1.6, -0.9, -0.3, 0.09, 200, 1800);
+  whooshB(at(T.swapB + 0.4), 1.6, 0.9, 0.3, 0.09, 200, 1800);
+  sparkle(at(T.form + 0.2), at(T.form + 1.6), 26, -0.7, -0.2, 0.8);
+  plucks(T.letA || [], 0.55, 0);
+  sparkle(at(T.swapB), at(T.swapB + 1.4), 24, 0.6, -0.2, 0.8);
+  plucks(T.letB || [], -0.55, 2);
+  sparkle(at(T.final), at(T.final + 1.4), 30, -0.4, 0.4, 0.9);
   // 6) finale: accordo pieno quando arriva la hero
   chord(at(T.final), 5, 0.05);
   osc('sine', v.bright, v.bright, at(T.final), 2, 0.07, 0.9);

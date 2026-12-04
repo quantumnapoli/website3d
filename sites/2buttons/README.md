@@ -17,31 +17,46 @@ Il brief della homepage è salvato testuale in `BRIEF-HOMEPAGE.md` e **prevale**
 
 | # | Sezione | Come è realizzata |
 |---|---|---|
-| 01 | Hero (`h1` "Crea qualcosa di cui parleranno.") | busti bianchi di particelle, eyebrow, testo, CTA "Scopri cosa possiamo fare" → `#territori` |
-| 02 | Manifesto | **presentazione dopo il click** (vedi sotto); più in basso il paragrafo si accende parola per parola (006). Le tre frasi restano in pagina come testo vero (`.mf__lines`): nascoste solo visivamente se la presentazione è stata vista, visibili se la si salta, con movimento ridotto o senza WebGL |
-| 03 | Non guardare. Entra. | portfolio dei due bottoni che aprono i rettangoli; schede marcate "Concept 3D" o "Brand di fantasia"; CTA "Esplora le esperienze" → raccolta dei siti |
-| 04 | Ogni storia merita il suo mondo. | intro + marquee (024) + scena pinnata con 4 territori (titoli 031) e nuvola di punti: cubo, nodo, arco, scintilla |
-| 05 | Due pulsanti. Una direzione. | titolo a lettere mescolate (046) con i bottoni in orbita; carte BUTTON 01 Strategy / BUTTON 02 Execution, ciascuna col suo bottone; sintesi dove i due bottoni si toccano |
-| 06 | L'effetto wow è solo l'inizio. | percorso pinnato Attract → Engage → Remember → Act: il blu corre sulla linea fino al rosso di Act (verticale su mobile); marquee delle azioni; promessa; "Belle esperienze. Solide fondamenta." con le 7 voci |
-| 07 | Le grandi idee meritano grandi collaborazioni. | due carte For brands / For agencies, collegate ai contatti |
-| 08 | Chiusura | eyebrow, "Pronto a premere il primo pulsante?", bottone 3D come nell'intro (si abbassa e suona), CTA "Iniziamo dalla tua idea." |
+| 01 | Hero (`h1` "Crea qualcosa di cui parleranno.") | **solo i due busti**, senza testi sopra (richiesta del committente): `h1` per gli screen reader, nomi, suggerimento "Trascina per ruotare" e "Scorri". Ogni busto si ruota trascinandolo (mouse o dito, `setupRotate()` in `main.js`); l'interruttore blu/rosso è nella barra in alto |
+| 02 | Racconto + manifesto (`.mf`) | blocco pinnato **subito dopo i busti, prima del portfolio**, un quadro alla volta a tutto schermo: la promessa "Crea qualcosa di cui parleranno." (lettere che cadono, 027) → il testo di posizionamento che si accende parola per parola (006) → le tre frasi del manifesto, solo se la presentazione è stata saltata (009) → "In un mondo in cui tutti competono per pochi secondi di attenzione," → i quattro verbi *fermarsi, esplorare, ricordare e condividere* uno alla volta (031), con le due sfere che cambiano posizione → CTA "Scopri cosa possiamo fare" → `#esperienze` |
+| 03 | Non guardare. Entra. | portfolio dei due bottoni che aprono i rettangoli; **categorie del wireframe** nell'intestazione (Product, Museum, Automotive, Food / beverage): Product (4) e Food / beverage (6) portano alla prima card della categoria, Museum e Automotive sono segnaposto "Demo placeholder" come nel wireframe; schede marcate "Concept 3D" o "Brand di fantasia"; CTA "Esplora le esperienze" → raccolta dei siti |
+| 04 | Ogni storia merita il suo mondo. | intro + marquee (024) + scena pinnata con 4 territori (titoli 031) e nuvola di punti con le forme del wireframe: bottiglia, rombo, corridoio di museo, raggiera; stesse icone nell'indice |
+| 05 | Due pulsanti. Una direzione. | titolo a lettere mescolate (046) con i bottoni in orbita; carte come nel wireframe (BUTTON 01 "+" Strategy. / Insieme a te. — BUTTON 02 "▶" Execution. / Lascia fare a noi.) con **due pulsanti fisici da premere, da soli o insieme**: sotto compare la metà di frase corrispondente, insieme la frase di sintesi intera |
+| 06 | L'effetto wow è solo l'inizio. | percorso pinnato Attract → Engage → Remember → Act: il blu corre sulla linea fino al rosso di Act (verticale su mobile); marquee delle azioni; promessa; "Belle esperienze. Solide fondamenta." con le 7 voci su due colonne |
+| 07 | Le grandi idee meritano grandi collaborazioni. | due carte For brands (◉) / For agencies (◎), collegate ai contatti |
+| 08 | Chiusura | eyebrow, "Pronto a premere il primo pulsante?", bottone 3D col glifo ↗ (si abbassa e suona), CTA "Iniziamo dalla tua idea." |
+
+Il wireframe del committente ("Two Buttons — Homepage wireframe · 01", 04.12.2026) è stato seguito per categorie, icone dei
+territori, carte del metodo, colonne e glifi; non è copiato nella cartella del sito perché verrebbe pubblicato.
 
 **Presentazione** (circa 25 s, musica sintetizzata a 120 BPM in `sound.js` → `presentation()`, tempi in `PRES` in `main.js`):
-le mezze facce si sciolgono e scrivono "Non basta essere online." → cambia solo la parola: "Non basta essere belli." →
-"Bisogna essere indimenticabili." pulsa su quattro battiti, si schiaccia in una linea che trema mentre la musica sale,
-un attimo di silenzio, poi esplode → dalla polvere il busto di Massimo, e a destra "Massimo" scritto dai punti di Guglielmo →
-il nome si scioglie nel busto di Guglielmo mentre il busto di Massimo diventa "Guglielmo" → si ricompongono tutti e due ed
-entra la hero. Pulsante "Salta la presentazione" sempre disponibile; testo annunciato agli screen reader. Scrollando dalla
-hero i busti si disintegrano, la polvere vola contro lo schermo, lampo, e rinascono i due bottoni.
+le mezze facce si sciolgono e scrivono "Non basta essere online." **da sinistra a destra** → cambia solo la parola: "Non basta
+essere belli." → "Bisogna essere indimenticabili." pulsa su quattro battiti (onda d'urto sullo sfondo e colpo di camera a ogni
+battito), si schiaccia in una linea che trema mentre la camera si avvicina e la musica sale, un attimo di silenzio, poi esplode
+→ la polvere resta sospesa **al rallentatore** → il busto di Massimo entra ruotando e a destra "Massimo" si scrive lettera per
+lettera con i punti di Guglielmo → il nome si scioglie nel busto di Guglielmo (che entra ruotando) mentre il busto di Massimo
+diventa "Guglielmo" → si ricompongono tutti e due ed entra la hero. Pulsante "Salta la presentazione" sempre disponibile;
+testo annunciato agli screen reader. Scrollando dalla hero i busti si disintegrano, la polvere vola contro lo schermo, lampo,
+e rinascono i due bottoni.
+
+**Micro suoni** (tutti sintetizzati in `sound.js`, spenti dal bottone "Suono"): nella presentazione scintille che seguono la
+scrittura nello stereo, un tic intonato per ogni parola, soffi sui cambi di frase, crepitio e ronzio della carica, detriti di
+vetro dopo l'esplosione, tonfo del rallentatore, soffio dei busti che ruotano, un pizzicato per ogni lettera dei nomi. Nel
+sito: passaggio e click su link e bottoni, granelli mentre si ruota un busto, soffio e lampo del salto, quadri del racconto e
+verbi, apertura di ogni card del portfolio, cambio di territorio, lettere del titolo del metodo, pulsanti del metodo (da soli
+e insieme), tappe del percorso, voci delle fondamenta, lettere del footer.
 
 Footer: payoff "Built to be talked about.". Un solo `h1` (il titolo dell'intro è un paragrafo).
 
 Accessibilità e percorso alternativo: link "Salta l'introduzione animata"; con `prefers-reduced-motion` niente scene
-pinnate (portfolio a griglia, territori e percorso in pagina, frasi del manifesto visibili); senza WebGL la hero è foto
-+ testo e il manifesto è testo. Nessun contenuto richiede un'animazione per essere letto.
+pinnate (racconto e portfolio in colonna, territori e percorso in pagina, frasi del manifesto visibili); senza WebGL la
+hero è la foto dei due e il racconto resta pinnato ma solo tipografico. Nessun contenuto richiede un'animazione o un gesto
+per essere letto: ruotare i busti e premere i pulsanti del metodo sono extra, i testi sono sempre in pagina.
 
 **Da definire col committente**: il canale di contatto delle CTA finali (oggi puntano a `#contatti`, cercare
 `js-contact` in `index.html`); nome del brand nel logo ("2Buttons") rispetto a "Two Buttons" del brief.
+Le categorie **Museum concept** e **Automotive concept** del portfolio sono segnaposto (nessun lavoro reale): da sostituire
+con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 
 ## Dati del progetto
 
