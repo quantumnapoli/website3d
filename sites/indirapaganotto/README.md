@@ -70,6 +70,7 @@ Dalle revisioni di Guetta: niente di "pacchiano", molta cura tipografica, un'ape
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| 1 | navata | carrellata in avanti, cattedrale gotica vuota, foschia, fasci rossi, rosone in fondo | 8,1 s, 24 fps, tutti keyframe | vedi report del regista | vedi report del regista | `media/nave.mp4` (1280×720), `nave-mobile.mp4` (720×406), `nave-poster.jpg` |
 | nave | navata gotica vuota, foschia, fasci rossi dalle lancette, rosone rosso/viola in fondo | keyframe `gpt_image_2_6_flare` (prospettiva centrale, pavimento lucido, nessuna panca, statua, altare o croce) → `magi_2`: "single continuous shot… camera slowly dollies forward in a straight line down the center of the nave… same lighting… no people, no text" | 8,08 s (24 fps dopo encode) | 2,25 (keyframe) + 20 (video) = 22,25 | OK al 1° tentativo: nessun taglio, salto o dissolvenza; contact sheet pulito (nessun testo, nessuna figura, architettura stabile); luminanza media 35,6–38,2, senza flicker | `media/nave.mp4` (1280×720, all-intra, 2,9 MB) · `media/nave-poster.jpg` (1920×1080) · `media/nave-mobile.mp4` (720×406, all-intra, 1,1 MB) |
 
 Note: MAGI-2 ha ricevuto il keyframe come riferimento (il server l'ha registrato come `reference_images`), quindi il primo
@@ -94,17 +95,55 @@ fotogramma non coincide pixel per pixel con il keyframe; la clip è singola, non
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Apertura guidata dallo scroll, memorabile
-- [ ] Video MAGI-2 scrubbato, piano sequenza, nessun testo nei frame
-- [ ] Scena Three.js narrativa (vinile) + shader a tutto schermo (mandala) che cambia per blocco
-- [ ] Un colore per blocco con passaggio a cerchio; nav che segue
-- [ ] Reveal tipografici (peso variabile del gotico), sezioni pinned, particelle (polvere nel fascio di luce)
-- [ ] Microinterazioni: scratch del disco e del mandala con puntatore e touch
-- [ ] Desktop e mobile verificati, fallback senza WebGL, `prefers-reduced-motion`
-- [ ] Zero errori in console, screenshot guardati, `impeccable detect`
+- [x] Apertura guidata dallo scroll, memorabile (pin 560svh desktop / 480svh mobile)
+- [x] Video MAGI-2 scrubbato, piano sequenza, nessun testo nei frame (contact sheet della clip guardato: nessuna scritta)
+- [x] Scena Three.js narrativa (vinile) + shader a tutto schermo (mandala) che cambia per blocco
+- [x] Un colore per blocco con passaggio a cerchio; nav che segue
+- [x] Reveal tipografici (peso variabile del gotico), sezioni pinned, particelle (polvere nel fascio di luce)
+- [x] Microinterazioni: scratch del disco e del mandala con puntatore e touch
+- [x] Desktop e mobile verificati, fallback senza WebGL, `prefers-reduced-motion`
+- [x] Zero errori in console, screenshot guardati, `impeccable detect`
+
+## Implementazione
+
+- **File**: `index.html`, `style.css`, `main.js` (nessun build step), `media/fonts/OFL.txt` (licenza e copyright dei due font).
+- **Vinile** (Three.js, tutto in codice): `RingGeometry` con `ShaderMaterial` proprio: solchi veri (520 per unità di raggio,
+  sfumati con `fwidth` quando non si risolvono), riflesso anisotropo Kajiya-Kay lungo la tangente dei solchi su due luci
+  (più una controluce radente solo in macro), "dinamica della musica" in coordinate locali (gira col disco), pause tra
+  le tracce lisce a specchio, rosso più chiaro di taglio. Etichetta scura su canvas con anelli d'oro, stella a 8 punte e
+  solo il nome (e "Psymama") in Grenze Gotisch su arco. Piatto, plinto, braccio con perno, contrappeso, conchiglia,
+  testina, cantilever e puntina; metalli `MeshStandardMaterial` su ambiente PMREM costruito in codice (softbox bianco,
+  luce rossa). Fascio di luce (cono additivo) e polvere (Points con shader).
+- **Apertura**: `s` = avanzamento del pin. Macro della puntina → camera che si allontana in scala logaritmica →
+  disco intero e nome (peso 100 → 900) → il braccio si alza e torna a riposo → il disco si inclina verso la camera e la
+  camera entra fino a riempire lo schermo → il mandala (modo 0) si sovrappone esattamente al disco (stesso centro,
+  raggio proiettato, rotazione, angolo della banda di luce, stessa texture dell'etichetta) → i solchi si piegano in
+  petali a 12 spicchi → "Psymama".
+- **Mandala**: un fragment shader in un render target ridotto (0.72 desktop, 0.5 mobile, 2-3 ottavi di rumore), due
+  stati A/B con uniform per blocco (modo, spicchi, centro, raggio, rotazione, colori, zona quieta sotto i testi). Il
+  nuovo stato entra nello stesso cerchio che apre il colore del fondo HTML, con un filo di luce sul bordo. Modi: disco
+  che si piega, caleidoscopio (Goa 8, Ibiza 10 con pulsazione a 140 bpm), sole a righe sull'oceano, strada di notte
+  specchiata, anelli netti con archi tratteggiati, rosone gotico (archi a sesto acuto, oculi, vetri), lance, anelli
+  che salgono (con l'anello rosso che sale con la classifica), 13 anelli che si accendono come tracce.
+- **Interazione**: trascinando col mouse si gira il disco/mandala attorno al suo centro (scratch, anche all'indietro);
+  su touch lo spostamento orizzontale del dito scratcha, quello verticale resta scroll; la velocità dello scroll
+  accelera o inverte il giro.
+- **Video**: `media/nave.mp4` (mobile `nave-mobile.mp4`) caricato solo quando ARTCORE si avvicina, scrubbato con
+  `scrubVideo`, in `.bg` con `mix-blend-mode: screen` sul viola, sotto il rosone; entra dentro il cerchio del blocco.
+  Flag `VIDEO_READY` in cima a `main.js`.
+- **GSAP dal catalogo**: 046 letter shuffle (etichette e nav), 006 highlight per parola (album), 010 testo gigante
+  orizzontale (Heaven Is For Warriors), contatore della scalata (#97 → #49 → #26).
+- **Qualità adattiva**: se la media dei frame supera ~24 ms scende prima la risoluzione del mandala (fino a 0.34) e poi
+  il pixel ratio del canvas (fino a 0.6×); risalgono quando torna fluido.
+- **Prestazioni misurate** (`scripts/perf.mjs`, 15 s): mobile **55,4 fps**, p95 16,8 ms, >33 ms 1,3%;
+  desktop (SwiftShader, CPU) 36,7 fps, p95 83 ms (riferimento Guetta nella stessa misura: 33,3 fps).
+- **Fallback**: senza WebGL un disco in CSS e il nome pieno, ogni blocco col suo colore; con `prefers-reduced-motion`
+  niente Lenis, tempo degli shader fermo, giro lento, nessuno shuffle.
 
 ## Stato e note
 
-- Stato: in produzione (concept, `noindex`)
+- Stato: prima versione completa (concept, `noindex`)
+- Non usata la citazione dell'album della riga 10 dello storyboard: non è in `FACTS.md`.
+- Testi solo da `FACTS.md`; scelte nelle righe incerte: Pooley senza luogo del warm-up, Guns & Horses senza anno, padre "a Goa" senza decennio.
 - Da fare prima del pitch: logo e materiali dal management; riaprire le fonti di `FACTS.md`; decidere con l'artista se
   raccontare il salto dal palco di Barcellona.

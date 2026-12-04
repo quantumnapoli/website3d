@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indira Paganotto — Psymama</title>
+  <meta name="description" content="From her father's Goa trance records to ARTCORE: the story of Indira Paganotto's psy-techno, told on a red record. Independent concept.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0606">
+  <meta property="og:title" content="Indira Paganotto — Psymama">
+  <meta property="og:description" content="From her father's Goa trance records to ARTCORE. Independent concept.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%230a0606'/><circle cx='32' cy='32' r='26' fill='%23c3121e'/><circle cx='32' cy='32' r='9' fill='%230a0606'/><circle cx='32' cy='32' r='2' fill='%23efe6da'/></svg>">
+  <link rel="preload" href="media/fonts/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner"><span class="loader__name">Indira Paganotto</span><div class="loader__bar"><i></i></div></div>
+  </div>
+
+  <!-- fondo: colore del blocco corrente + cerchio del blocco successivo che si apre dal centro del mandala;
+       il video della navata vive qui sotto il canvas, fuso col viola -->
+  <div class="bg" aria-hidden="true">
+    <i class="bg__base"></i>
+    <video class="bg__video" muted playsinline preload="none" disablepictureinpicture></video>
+    <i class="bg__wipe"></i>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Indira Paganotto, back to top">Indira Paganotto</a>
+    <span class="nav__label label" aria-hidden="true">Psymama</span>
+    <span class="nav__count label" aria-hidden="true"><b>01</b> / 11</span>
+    <i class="nav__progress" aria-hidden="true"><b></b></i>
+  </header>
+
+  <main id="top">
+    <!-- 1 · APERTURA (tutta guidata dallo scroll): puntina nel solco → disco intero e nome → il disco si inclina,
+         riempie lo schermo e i solchi si piegano in caleidoscopio -->
+    <section class="hero" id="hero" data-theme="black" data-label="Psymama" data-n="01">
+      <div class="hero__pin">
+        <div class="hero__record" aria-hidden="true"></div>
+        <p class="hero__kicker label" data-hero-in><span>Psy-techno</span><span>Las Palmas de Gran Canaria · Madrid</span></p>
+        <h1 class="hero__name gothic" aria-label="Indira Paganotto"><span>Indira</span> <span>Paganotto</span></h1>
+        <p class="hero__tag">DJ and producer. The World's No.1 Psy DJ, DJ Mag&nbsp;2026.</p>
+        <div class="hero__psy">
+          <p class="hero__psy-word gothic">Psymama</p>
+          <p class="hero__psy-cap">That is what she calls herself: the one who did the psy thing.</p>
+        </div>
+        <div class="hero__foot" data-hero-in>
+          <span class="label">Scroll to play</span>
+          <span class="label hero__hint"><span class="only-fine">Drag to scratch</span><span class="only-coarse">Swipe sideways to scratch</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 · GOA: zafferano, mandala a 8 spicchi -->
+    <section class="block goa" id="goa" data-theme="saffron" data-label="Goa" data-n="02">
+      <div class="block__pin">
+        <div class="copy">
+          <p class="label" data-shuffle>Goa</p>
+          <h2 class="title gothic" data-weigh>Goa trance, every morning</h2>
+          <p class="body" data-rise>Her father was a DJ in Goa, and a doctor. A lover of psytrance and Goa trance, he played it to her every morning, along with disco, jazz and acid house.</p>
+          <p class="body goa__refuse" data-rise>She practised on his Goa trance records. <strong>At first, she refused them.</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 · GRAN CANARIA: vulcanico, il sole sull'oceano -->
+    <section class="block canaria" id="canaria" data-theme="volcanic" data-label="Gran Canaria" data-n="03">
+      <div class="block__pin">
+        <p class="canaria__date gothic" data-weigh aria-label="30 May 1992">30·5·1992</p>
+        <div class="copy">
+          <p class="label" data-shuffle>Las Palmas de Gran Canaria</p>
+          <h2 class="title title--s gothic">Born on the island</h2>
+          <p class="body" data-rise>Born in Las Palmas de Gran Canaria on 30 May 1992, to an Italian mother and a Spanish father. On the islands, it started with house.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 · MADRID: sangue, la strada stretta e verticale -->
+    <section class="block madrid" id="madrid" data-theme="blood" data-label="Madrid" data-n="04">
+      <div class="block__pin">
+        <p class="madrid__sum gothic" data-weigh aria-label="About 200 euros">€200</p>
+        <div class="copy">
+          <p class="label" data-shuffle>Madrid</p>
+          <h2 class="title title--s gothic">Against his advice</h2>
+          <p class="body" data-rise>She moved to Madrid with about 200 euros, against her father's advice: he told her he would not help her if she went. The adventure of a lifetime, she calls it.</p>
+          <p class="body" data-rise>Ian Pooley heard her play a warm-up. At 17 she had her first vinyl on his label, Pooled Music. Then came warm-ups for the big names of techno, then psytechno, even when someone told her it was the wrong road and she should stay with house.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 · KNTXT: osso, anelli concentrici netti -->
+    <section class="block kntxt" id="kntxt" data-theme="bone" data-label="KNTXT" data-n="05">
+      <div class="block__pin">
+        <div class="copy">
+          <p class="label" data-shuffle>KNTXT</p>
+          <h2 class="title gothic" data-weigh>Two EPs on KNTXT</h2>
+          <ol class="releases">
+            <li data-rise><span class="label">2021</span><b class="gothic">Himalaya EP</b><em>Four tracks, rooted in the techno and psytrance of her father's records.</em></li>
+            <li data-rise><span class="label">2022</span><b class="gothic">Lions Of God EP</b><em>Twelve years of experiments with her psytechno, summed up. Charlotte de Witte, whose label it is, called it her best work.</em></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · ARTCORE: viola, il video della navata sotto il rosone -->
+    <section class="block artcore" id="artcore" data-theme="violet" data-label="ARTCORE" data-n="06">
+      <div class="block__pin">
+        <h2 class="artcore__word gothic" data-weigh>ARTCORE</h2>
+        <div class="copy">
+          <p class="label" data-shuffle>Her label, her night · 2022</p>
+          <p class="body" data-rise>Her own label and her own night, for a sound no label was representing. The nights, in her words: “dark, opulent and moody.”</p>
+          <ol class="cat">
+            <li data-rise><span class="label">ARTCORE001</span><b class="gothic">Guns &amp; Horses EP</b><em>Jambo, Guns &amp; Horses, Angara Bebesi, Uzi. Techno, psytrance and flamenco.</em></li>
+            <li data-rise><span class="label">2023</span><b class="gothic">Heaven Is For Warriors EP</b><em>Heaven Is For Warriors, Requiem.</em></li>
+            <li data-rise><span class="label">2024</span><b class="gothic">Mantra EP</b><em>With Joseph Capriati.</em></li>
+            <li data-rise><span class="label">ARTCOREWAX008</span><b class="gothic">Pressed on red vinyl</b><em>Gipsy Queen, Vendetta, Heaven Is For Warriors, Requiem. The red of this record.</em></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 · WARRIORS: nero, testo gigante in orizzontale -->
+    <section class="block warriors" id="warriors" data-theme="black" data-label="Warriors" data-n="07">
+      <div class="block__pin">
+        <h2 class="warriors__giant gothic" aria-label="Heaven Is For Warriors"><span>Heaven Is For Warriors</span></h2>
+        <div class="copy">
+          <p class="label" data-shuffle>Warriors</p>
+          <p class="body" data-rise>She calls her fans warriors, and speaks of them as a community.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 · LA SCALATA: oro, gli anelli salgono e il numero scende -->
+    <section class="block climb" id="climb" data-theme="gold" data-label="The climb" data-n="08">
+      <div class="block__pin">
+        <div class="copy">
+          <p class="label" data-shuffle>DJ Mag Top 100 DJs</p>
+          <p class="climb__rank gothic" aria-hidden="true"><i>#</i><span>97</span></p>
+          <ol class="climb__steps">
+            <li class="is-on"><span class="label">2023</span><b>#97</b><em>New entry</em></li>
+            <li><span class="label">2024</span><b>#49</b><em>Highest Climber, up 48 places</em></li>
+            <li><span class="label">2026</span><b>#26</b><em>Into the top 30</em></li>
+          </ol>
+          <p class="climb__award"><b class="gothic">The World's No.1 Psy DJ</b><span>The first time DJ Mag gave the award. Announced on 6 October 2026 at [UNVRS], Ibiza.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 · IBIZA: sangue, il mandala pulsa -->
+    <section class="block ibiza" id="ibiza" data-theme="blood" data-label="Ibiza" data-n="09">
+      <div class="block__pin">
+        <div class="copy">
+          <p class="label" data-shuffle>Ibiza</p>
+          <h2 class="title gothic" data-weigh>Ibiza nights</h2>
+          <ol class="nights">
+            <li data-rise><span class="label">2023</span><b class="gothic">Amnesia</b><em>Curated By Indira Paganotto, a mini-residency inside Joseph Capriati's Metamorfosi.</em></li>
+            <li data-rise><span class="label">2025</span><b class="gothic">Hï Ibiza</b><em>Her first residency there: fourteen Fridays in a row, July to October.</em></li>
+            <li data-rise><span class="label">2026</span><b class="gothic">Hï Ibiza</b><em>Indira Paganotto presents ARTCORE: nineteen Sundays, 31 May to 4 October.</em></li>
+            <li data-rise><span class="label">9 Oct 2026</span><b class="gothic">[UNVRS]</b><em>The ARTCORE grand finale. One night only.</em></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 · ARTE COMO AMANTE: osso, 13 anelli per 13 tracce -->
+    <section class="block album" id="album" data-theme="bone" data-label="Arte Como Amante" data-n="10">
+      <div class="block__pin">
+        <div class="copy">
+          <p class="label" data-shuffle>Debut album · 30 January 2026</p>
+          <h2 class="title gothic" data-weigh>Arte Como Amante</h2>
+          <p class="album__text" data-highlight>Thirteen tracks on ARTCORE and [PIAS] Électronique. The title track features Nile Rodgers: it came from a chance meeting in Miami, and she began it in 2020, when she felt a little lost.</p>
+          <p class="album__count label" aria-hidden="true">Track <b>01</b> / 13</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 · FINALE: nero, il mandala si richiude in disco e la puntina si alza -->
+    <section class="block finale" id="finale" data-theme="black" data-label="Run-out" data-n="11">
+      <div class="block__pin">
+        <div class="finale__copy">
+          <p class="label">Run-out groove</p>
+          <p class="finale__name gothic">Indira Paganotto</p>
+          <p class="finale__line">From her father's Goa records to ARTCORE.</p>
+        </div>
+      </div>
+      <footer class="concept-note">
+        Independent concept, not affiliated with Indira Paganotto. Names and marks belong to their owners.
+        No photographs: the record, the needle and the mandala are drawn in code (Three.js, GLSL). Nave video generated with Higgsfield MAGI-2.
+        Type: Grenze Gotisch and Sora, SIL Open Font License. Facts from published interviews and DJ Mag, to be checked with her management.
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
