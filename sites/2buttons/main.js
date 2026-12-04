@@ -11,8 +11,8 @@ import {
 import * as sfx from './sound.js';
 
 const THEMES = {
-  blue: { mode: 0, c1: '#3461ff', c2: '#0a1f6e', glow: '#8fa8ff', other: 'red', kicker: 'Aperto col blu', lead: "Due persone, un'unica agenzia. Il blu ci porta come un'onda.", switch: 'Riapri col rosso' },
-  red: { mode: 1, c1: '#ff3b47', c2: '#5c0a12', glow: '#ff9aa1', other: 'blue', kicker: 'Aperto col rosso', lead: "Due persone, un'unica agenzia. Il rosso ci fa esplodere e ricomporre.", switch: 'Riapri col blu' },
+  blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', kicker: 'Aperto col blu', lead: "Due persone, un'unica agenzia. Il blu ci porta come un'onda.", switch: 'Riapri col rosso' },
+  red: { mode: 1, c1: '#ff525c', c2: '#bd1726', glow: '#ff9aa1', other: 'blue', kicker: 'Aperto col rosso', lead: "Due persone, un'unica agenzia. Il rosso ci fa esplodere e ricomporre.", switch: 'Riapri col blu' },
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -117,7 +117,12 @@ function samplePersona(img, n, opt = {}) {
     for (let x = 0; x < W; x++) {
       const k = y * W + x;
       if (alpha[k] < 0.3) continue;
-      const v = alpha[k] * (0.04 + 0.96 * Math.pow(tone[k], opt.gamma ?? 1.45)) * wy;
+      // inchiostro: dove la foto è scura i punti si addensano (incisione nera su fondo colorato)
+      const tt = opt.invert ? 1 - tone[k] : tone[k];
+      const fl = opt.floor ?? 0.04;
+      let v = alpha[k] * (fl + (1 - fl) * Math.pow(tt, opt.gamma ?? 1.45)) * wy;
+      // contorno della figura più marcato, così la sagoma si legge anche dove la foto è chiara
+      if (opt.outline && (A(x + 3 * UP, y) < 0.5 || A(x - 3 * UP, y) < 0.5 || A(x, y + 3 * UP) < 0.5 || A(x, y - 3 * UP) < 0.5)) v += 0.55;
       dens[k] = v; sum += v;
     }
   }
@@ -178,10 +183,10 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }`;
 
 const personaVert = /* glsl */`
-uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim;
-uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin;
+uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uToOrb, uOrbR, uInk;
+uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin, uOrbC;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
-varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle;
+varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
 float vLumS; float vRv = 1.;
 vec2 rot(vec2 v, float a){ float c = cos(a), s = sin(a); return vec2(c*v.x + s*v.y, -s*v.x + c*v.y); }
 float ease(float t){ return t*t*(3.-2.*t); }
@@ -194,19 +199,20 @@ void main(){
   vec3 p;
   float settle;
   if (uMode < .5) {
-    // BLU — onda: arrivano da sinistra in una corrente che ondeggia, si posano da sinistra a destra
-    float sx = clamp((por.x / uVisW) + .5, 0., 1.);
-    float t = clamp((uIn * 1.9 - sx * .6 - aRnd.x * .3), 0., 1.);
+    // BLU — onda: dal proprio bottone esce una corrente che ondeggia e si posa nel busto
+    float t = clamp(uIn * 1.6 - aRnd.x * .6, 0., 1.);
     float e = 1. - pow(1. - t, 3.);
-    vec3 src = vec3(-uVisW * (.78 + aRnd.y * .6), por.y * .4 + (aRnd.z - .5) * 6. + sin(aRnd.x * 6.28 + por.x) * .8, -2. + aRnd.w * 3.);
+    vec3 src = uOrigin + aDir * uOrbR * (.35 + aRnd.z * .65);
     p = mix(src, por, e);
-    p.y += sin(e * 3.1416) * sin(p.x * 1.3 + uTime * 2. + aRnd.z * 3.) * .55;
-    p.z += sin(e * 3.1416) * (aRnd.w - .5) * 2.;
+    float sw = sin(e * 3.1416);
+    p.y += sw * sin(e * 7. + aRnd.z * 6.28 + uTime * 1.5) * (.35 + aRnd.w * .4);
+    p.x += sw * cos(e * 5. + aRnd.y * 6.28) * .25;
+    p.z += sw * (aRnd.w - .5) * 2.;
     settle = e;
   } else {
     // ROSSO — esplosione: dal bottone tutto si espande a riempire lo schermo, poi implode nei volti
     float t = clamp(uIn * 1.35 - aRnd.x * .35, 0., 1.);
-    vec3 burst = uOrigin + aDir * (1.2 + aRnd.y * 5.5) * vec3(1.5, 1., 1.);
+    vec3 burst = uOrigin + aDir * (.8 + aRnd.y * 3.6) * vec3(1.5, 1., 1.);
     float a = ease(clamp(t / .38, 0., 1.));
     float b = ease(clamp((t - .38) / .62, 0., 1.));
     vec3 swirl = vec3(-aDir.y, aDir.x, 0.) * sin(b * 3.1416) * 1.2;
@@ -218,12 +224,17 @@ void main(){
 
 
   // CARICAMENTO: le particelle compongono le mezze facce ai lati dello schermo, poi volano nel ritratto
-  float lm = 1.;
+  float lm = 1., lfade = 1.;
   if (uLoad > 0.) {
     vec3 lp = aLoad.xyz * uLScale + uLOrigin;
     lp += aDir * .0025 * sin(uTime * 1.4 + aRnd.w * 40.) * uLScale;
     float rv = smoothstep(aRnd.x * .82, aRnd.x * .82 + .18, uLReveal);
     lp += aDir * vec3(1.6, 1.2, 1.) * (1. - rv) * (1. + aRnd.y);
+    // fine caricamento: le mezze facce vengono risucchiate nei due bottoni (sinistra nel blu, destra nel rosso)
+    float to = clamp(uToOrb * 1.5 - aRnd.y * .5, 0., 1.); to = to * to * (3. - 2. * to);
+    vec3 op = uOrbC + aDir * uOrbR * (.3 + aRnd.z * .7);
+    lp = mix(lp, op, to) + vec3(-aDir.y, aDir.x, 0.) * sin(to * 3.1416) * uOrbR * 1.6;
+    lfade = 1. - smoothstep(.78, 1., uToOrb);
     float tt = clamp((1. - uLoad) * 1.45 - aRnd.y * .45, 0., 1.);
     float e = tt * tt * (3. - 2. * tt);
     vec3 arc = vec3(aDir.x * .9, aDir.y * .6 + .25, 1.2 + aRnd.z * 1.6) * sin(e * 3.1416);
@@ -241,15 +252,15 @@ void main(){
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) / -mv.z;
-  vLum = vLumS; vEdge = aLE.y * lm; vSettle = settle;
+  vLum = vLumS; vEdge = aLE.y * lm; vSettle = settle; vInk = uInk * lm;
   // bordo basso sfumato (il ritaglio finisce al petto)
   float fade = mix(1., mix(1., smoothstep(-1., -.74, position.y), settle), lm);
-  vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm);
+  vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm) * lfade;
 }`;
 
 const personaFrag = /* glsl */`
 uniform vec3 uC1, uGlow;
-varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle;
+varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
   float a = smoothstep(.5, .25, d);
@@ -259,6 +270,10 @@ void main(){
   // in volo: scie del colore del bottone
   vec3 col = mix(mix(uGlow, vec3(1.), vLum * .5), por, vSettle);
   float al = mix(.35, pa, vSettle);
+  // nella hero i busti sono sempre neri: inchiostro sul colore dello sfondo
+  vec3 ink = vec3(.025, .027, .035);
+  col = mix(col, mix(col, ink, vSettle), vInk);
+  al = mix(al, mix(al, .82 + vEdge * .15, vSettle), vInk);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
 
@@ -446,7 +461,7 @@ function buildScene(imgs) {
 
   // le due persone
   [[imgs.a, imgs.la], [imgs.b, imgs.lb]].forEach(([img, limg], idx) => {
-    const data = samplePersona(img, N);
+    const data = samplePersona(img, N, { invert: true, floor: 0.09, gamma: 1.1, outline: true });
     // mezza faccia del caricamento: stessi N punti, accoppiati al ritratto per quota (dall'alto in basso),
     // così nel morph la fronte va alla fronte e il mento scende verso il busto
     const ld = samplePersona(limg, N, { up: 1, headV: 0.8, lumMask: true, gamma: 1.9, detail: 1.1 });
@@ -473,10 +488,11 @@ function buildScene(imgs) {
       uOrigin: { value: new THREE.Vector3() }, uPOrigin: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector3(99, 99, 0) },
       uC1: { value: new THREE.Vector3(...rgb('#3a3a40')) }, uGlow: { value: new THREE.Vector3(...rgb('#b9b9c2')) },
       uLoad: { value: 1 }, uLReveal: { value: 0 }, uLScale: { value: 1 }, uLOrigin: { value: new THREE.Vector3() }, uDim: { value: 1 },
+      uToOrb: { value: 0 }, uOrbR: { value: 0.3 }, uOrbC: { value: new THREE.Vector3() }, uInk: { value: 0 },
     };
     u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
-      vertexShader: personaVert, fragmentShader: personaFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: personaVert, fragmentShader: personaFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
     }));
     pts.frustumCulled = false;
     scene.add(pts);
@@ -538,6 +554,9 @@ function buildScene(imgs) {
     }
     people.forEach((p, i) => {
       p.u.uTime.value = t;
+      // Massimo (sinistra) nasce dal bottone blu, Guglielmo (destra) da quello rosso
+      const o = orbs[i === 0 ? 'blue' : 'red'];
+      if (o && o.pts.visible) { p.u.uOrbC.value.copy(o.u.uCenter.value); p.u.uOrbR.value = o.u.uRadius.value; }
       // fermi: appena girati l'uno verso l'altro, nessun movimento legato al mouse
       p.u.uTilt.value = i === 0 ? -0.06 : 0.06;
       p.u.uScatter.value = S.scatter;
@@ -579,7 +598,8 @@ function enterPeople(theme, fromX, fromY) {
     p.u.uC1.value.set(...rgb(th.c1));
     p.u.uGlow.value.set(...rgb(th.glow));
     p.u.uMode.value = th.mode;
-    p.u.uOrigin.value.copy(origin);
+    p.u.uOrigin.value.copy(p.u.uOrbC.value.lengthSq() > 0 ? p.u.uOrbC.value : origin);
+    p.u.uInk.value = 1;
     p.u.uExplode.value = 0;
     gsap.killTweensOf([p.u.uLoad, p.u.uDim]);
     p.u.uLoad.value = 0; p.u.uDim.value = 1;
@@ -605,7 +625,9 @@ function updateCopy(theme) {
 
 function revealHero(delay = 0) {
   return gsap.timeline({ delay })
-    .set(['.hero__copy', '.hero__side'], { visibility: 'visible', autoAlpha: 1 })
+    .set(['.hero__copy', '.hero__side', '.hero__name', '.hero__scroll'], { visibility: 'visible', autoAlpha: 1 })
+    .fromTo('.hero__name', { autoAlpha: 0, x: (i) => (i ? 16 : -16) }, { autoAlpha: 1, x: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.5)
+    .fromTo('.hero__scroll', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1 }, 1)
     .to('.nav', { autoAlpha: 1, duration: 1, ease: 'power2.out' }, 0)
     .fromTo('.hero__title .c', { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: 'expo.out', stagger: 0.03 }, 0)
     .fromTo(['.hero__kicker', '.hero__lead', '.switch'], { autoAlpha: 0, y: 16 },
@@ -664,15 +686,13 @@ function choose(theme, btn) {
   }
   const dur = reducedMotion ? 0.5 : ENTER_DUR[theme];
   S.attract.copy(screenToWorld(cx, cy));
-  tl.to(people.map((p) => p.u.uExplode), { value: 1, duration: 0.6, ease: 'power2.in' }, 0)
-    .to(S, { pull: 1.2, duration: 0.5, ease: 'power2.in' }, 0)
+  tl.to(S, { pull: 1.2, duration: 0.5, ease: 'power2.in' }, 0)
     .add(() => { S.dustTint = rgb(th.glow); }, 0.3)
     .to(S, { pull: 0, duration: 2.2, ease: 'power2.out' }, 0.7)
     .add(wave(th, cx, cy, null), 0.3)
     .add(enterPeople(theme, cx, cy), 0.6)
     .add(revealHero(), 0.6 + dur * 0.7)
-    .add(() => { busy = false; unlock(); }, 0.6 + dur)
-    .to(S, { mouseF: 1, duration: 0.8 }, 0.6 + dur);
+    .add(() => { busy = false; unlock(); }, 0.6 + dur);
 }
 
 // suono dell'ingresso, allineato all'animazione delle particelle
@@ -682,34 +702,24 @@ function playEntrance(theme, delay) {
   else sfx.burst(delay, 0.35 + ENTER_DUR.red * 0.78);
 }
 
-// "Riapri col rosso/blu": stessa pagina, si rientra nell'altro modo
+// "Riapri col rosso/blu": i busti restano neri, cambia solo il colore dello sfondo
 function reopen() {
   if (busy || !current) return;
-  const btn = $('.js-switch');
-  const go = () => {
-    busy = true;
-    const prevTh = THEMES[current];
-    const next = prevTh.other;
-    const th = THEMES[next];
-    current = next;
-    if (!useGL) { updateCopy(next); busy = false; return; }
-    const r = btn.querySelector('.switch__dot').getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const dur = reducedMotion ? 0.5 : ENTER_DUR[next];
-    gsap.to(S, { mouseF: 0, duration: 0.4 });
-    sfx.dissolve();
-    playEntrance(next, 1.0);
-    gsap.timeline({ onComplete: () => { busy = false; } })
-      .to(['.hero__copy', '.hero__side'], { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
-      .to(people.map((p) => p.u.uExplode), { value: 1, duration: 1.2, ease: 'power2.in' }, 0)
-      .add(() => { S.dustTint = rgb(th.glow); updateCopy(next); }, 0.5)
-      .add(wave(th, cx, cy, prevTh), 0.25)
-      .add(enterPeople(next, cx, cy), 1.25)
-      .add(revealHero(), 1.25 + dur * 0.7)
-      .to(S, { mouseF: 1, duration: 0.6 }, 1.25 + dur);
-  };
-  if (window.scrollY > 4 && lenis) lenis.scrollTo(0, { duration: 1, onComplete: go });
-  else { window.scrollTo(0, 0); go(); }
+  busy = true;
+  const prevTh = THEMES[current];
+  const next = prevTh.other;
+  const th = THEMES[next];
+  current = next;
+  updateCopy(next);
+  if (!useGL) { busy = false; return; }
+  const r = $('.js-switch .switch__dot').getBoundingClientRect();
+  sfx.press(next);
+  sfx.dissolve();
+  S.dustTint = rgb(th.glow);
+  people.forEach((p) => { p.u.uC1.value.set(...rgb(th.c1)); p.u.uGlow.value.set(...rgb(th.glow)); });
+  gsap.timeline({ onComplete: () => { busy = false; } })
+    .add(wave(th, r.left + r.width / 2, r.top + r.height / 2, prevTh), 0)
+    .to(people.map((p) => p.u.uExplode), { value: 0.05, duration: 0.45, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.25);
 }
 
 let scrollReady = false;
@@ -720,11 +730,114 @@ function setupScroll() {
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=90%', scrub: 0.8, pin: true } })
     .to(S, { scatter: 1, ease: 'power1.in', duration: 1 }, 0)
     .to('.hero__title', { yPercent: -20, letterSpacing: '-0.02em', autoAlpha: 0, ease: 'power1.in', duration: 1 }, 0)
-    .to(['.hero__kicker', '.hero__side'], { autoAlpha: 0, ease: 'none', duration: 0.35 }, 0);
-  $$('.next').forEach((sec) => {
-    gsap.from(sec.querySelector('.next__title'), { yPercent: 40, autoAlpha: 0, ease: 'expo.out', duration: 1.2,
-      scrollTrigger: { trigger: sec, start: 'top 75%' } });
+    .to(['.hero__kicker', '.hero__side', '.hero__name', '.hero__scroll'], { autoAlpha: 0, ease: 'none', duration: 0.35 }, 0);
+  setupSections();
+  ScrollTrigger.refresh();
+}
+
+/* ------------------------------------------------------------------ */
+/* Sezioni: Chi siamo, Creative Direction, manifesto, servizi, lavori  */
+/* ------------------------------------------------------------------ */
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function splitWords(el, cls = 'w') {
+  const words = el.textContent.trim().split(/\s+/);
+  el.setAttribute('aria-label', el.textContent.trim());
+  el.innerHTML = words.map((w) => `<span class="${cls}" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+  return $$(`.${cls} > span`, el);
+}
+
+function setupSections() {
+  // titoli di sezione: le parole salgono dalla propria riga
+  $$('.js-rise').forEach((el) => {
+    const w = splitWords(el, 'rw');
+    gsap.from(w, { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.05, scrollTrigger: { trigger: el, start: 'top 82%' } });
   });
+  $$('.js-fade').forEach((el) => gsap.from(el, { autoAlpha: 0, y: 24, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+
+  // CREATIVE DIRECTION — effetto 046 (letter shuffle): sezione pinnata, le lettere entrano in ordine casuale
+  const cd = $('.cd');
+  if (cd) {
+    const word = $('.cd__word');
+    const label = word.textContent.trim();
+    word.setAttribute('aria-label', label);
+    word.innerHTML = label.split(' ').map((w) => `<span class="cd__w" aria-hidden="true">${[...w].map((ch) => `<span class="cd__l"><span>${ch}</span></span>`).join('')}</span>`).join(' ');
+    const letters = shuffle($$('.cd__l > span', word));
+    ScrollTrigger.create({ trigger: cd, start: 'top top', end: 'bottom bottom', pin: '.cd__stage', pinSpacing: false });
+    const dist = (cd.offsetHeight - window.innerHeight) * 0.62 / letters.length;
+    letters.forEach((l, i) => {
+      gsap.from(l, { yPercent: 112, ease: 'power4.inOut', duration: 0.8,
+        scrollTrigger: { trigger: cd, start: `top top-=${dist * i}`, end: '+=1', toggleActions: 'play none reverse none' } });
+    });
+    gsap.timeline({ scrollTrigger: { trigger: cd, start: 'top top', end: 'bottom bottom', scrub: 0.6 } })
+      .from('.cd__kicker', { autoAlpha: 0, y: 20, duration: 0.1 }, 0)
+      .fromTo('.cd__ring', { scale: 0.4, rotation: -40 }, { scale: 1.15, rotation: 60, ease: 'none', duration: 1 }, 0)
+      .from('.cd__sub', { autoAlpha: 0, y: 30, duration: 0.12 }, 0.62)
+      .to('.cd__word', { scale: 0.92, ease: 'none', duration: 0.25 }, 0.75);
+  }
+
+  // MANIFESTO — effetto 006 (paragraph highlight): le frasi si danno il cambio parola per parola
+  const mf = $('.manifesto');
+  if (mf) {
+    const paras = $$('.manifesto__p', mf).map((el) => splitWords(el, 'mw'));
+    gsap.set(paras.slice(1).flat(), { yPercent: 110 });
+    ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.manifesto__stage', pinSpacing: false });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: mf, start: 'top top', end: 'bottom bottom', scrub: true } });
+    paras.forEach((w, i) => {
+      if (!paras[i + 1]) return;
+      // la frase entra solo quando l'ultima parola della precedente è uscita
+      tl.to(w, { yPercent: -110, stagger: 0.12, duration: 1, ease: 'power4.in' })
+        .to(paras[i + 1], { yPercent: 0, stagger: 0.12, duration: 1, delay: 0.12 * w.length + 0.9, ease: 'power4.out' }, '<');
+    });
+    tl.to({}, { duration: 1 });
+    gsap.to('.manifesto__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: mf, start: 'top top', end: 'bottom bottom', scrub: true } });
+  }
+
+  // SERVIZI — card che si impilano (sticky) e arretrano mentre arriva la successiva
+  const cards = $$('.svc');
+  cards.forEach((card, i) => {
+    const next = cards[i + 1];
+    gsap.from(card.querySelectorAll('.svc__title, .svc__text, .svc__tags li'), { autoAlpha: 0, y: 26, duration: 0.9, ease: 'power3.out', stagger: 0.06,
+      scrollTrigger: { trigger: card, start: 'top 70%' } });
+    gsap.fromTo(card.querySelector('.svc__art'), { rotation: -25, scale: 0.85 }, { rotation: 25, scale: 1.05, ease: 'none',
+      scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (!next) return;
+    const st = { trigger: next, start: 'top bottom', end: 'top 20%', scrub: true };
+    gsap.to(card, { scale: 0.9 + i * 0.012, ease: 'none', scrollTrigger: st });
+    gsap.to(card.querySelector('.svc__shade'), { opacity: 0.55, ease: 'none', scrollTrigger: { ...st } });
+  });
+
+  // PORTFOLIO — effetti 011 (scroll orizzontale, lettere elastiche) + 001 (card che ruotano mentre passano)
+  const work = $('.work');
+  if (work) {
+    const track = $('.work__track', work);
+    const title = $('.work__title', work);
+    title.setAttribute('aria-label', title.textContent.trim());
+    title.innerHTML = [...title.textContent.trim()].map((c) => `<span class="wl" aria-hidden="true">${c}</span>`).join('');
+    const dist = () => track.scrollWidth - window.innerWidth;
+    const scrollTween = gsap.to(track, { x: () => -dist(), ease: 'none',
+      scrollTrigger: { trigger: work, pin: true, scrub: true, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true } });
+    $$('.wl', title).forEach((l) => {
+      gsap.from(l, { yPercent: (Math.random() - 0.5) * 300, rotation: (Math.random() - 0.5) * 50, ease: 'elastic.out(1.2, 1)',
+        scrollTrigger: { trigger: work, start: 'top 80%', end: 'top 5%', scrub: 0.5 } });
+    });
+    $$('.proj', work).forEach((card) => {
+      const rot = (Math.random() * 4 + 3) * (Math.random() < 0.5 ? 1 : -1);
+      const yp = (Math.random() * 6 + 4) * (Math.random() < 0.5 ? 1 : -1);
+      gsap.fromTo(card, { rotation: rot, yPercent: yp }, { rotation: -rot, yPercent: -yp, ease: 'none',
+        scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: 'left 115%', end: 'right -15%', scrub: true } });
+      gsap.fromTo(card.querySelector('img'), { xPercent: -6 }, { xPercent: 6, ease: 'none',
+        scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: 'left right', end: 'right left', scrub: true } });
+    });
+    gsap.to('.work__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: work, start: 'top top', end: () => '+=' + dist(), scrub: true } });
+  }
+
+  // chiusura
+  const foot = $('.foot__big');
+  if (foot) {
+    foot.setAttribute('aria-label', foot.textContent.trim());
+    foot.innerHTML = [...foot.textContent.trim()].map((c) => `<span class="fl" aria-hidden="true"><span>${c}</span></span>`).join('');
+    gsap.from($$('.fl > span', foot), { yPercent: 105, duration: 1.2, ease: 'expo.out', stagger: 0.04, scrollTrigger: { trigger: foot, start: 'top 90%' } });
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -733,29 +846,33 @@ function setupScroll() {
 let introTl;
 function intro() {
   const tl = introTl = gsap.timeline();
+  const fly = reducedMotion ? 0.01 : 2;
   if (useGL) {
-    // le due metà della linea diventano la "materia" delle due sfere
-    const lr = $('.intro__line').getBoundingClientRect();
-    const mid = lr.left + lr.width / 2, y = lr.top + lr.height / 2;
-    orbs.blue.u.uLineA.value.copy(screenToWorld(lr.left, y)); orbs.blue.u.uLineB.value.copy(screenToWorld(mid, y));
-    orbs.red.u.uLineA.value.copy(screenToWorld(mid, y)); orbs.red.u.uLineB.value.copy(screenToWorld(lr.right, y));
-    tl.set('.intro__choice', { visibility: 'visible' }, 0.5)
-      .set(['.pick__label', '.intro__or', '.intro__title .line', '.intro__hint'], { autoAlpha: 0 }, 0.5)
-      .to('.intro__line', { autoAlpha: 0, duration: 0.25 }, 0.55)
-      .to([orbs.blue.u.uForm, orbs.red.u.uForm], { value: 1, duration: 1.9, ease: 'power2.inOut', stagger: 0.1 }, 0.55);
+    gsap.set('.intro__choice', { visibility: 'visible' });
+    gsap.set(['.pick__label', '.intro__or', '.intro__title .line', '.intro__hint'], { autoAlpha: 0 });
+    // le sfere nascono dal proprio centro, mentre ci arrivano dentro le particelle delle facce
+    for (const k of ['blue', 'red']) {
+      const r = orbs[k].btn.getBoundingClientRect();
+      const c = screenToWorld(r.left + r.width / 2, r.top + r.height / 2);
+      orbs[k].u.uLineA.value.copy(c); orbs[k].u.uLineB.value.copy(c);
+    }
+    // a sinistra Massimo entra nel bottone blu, a destra Guglielmo in quello rosso
+    tl.to(people.map((p) => p.u.uToOrb), { value: 1, duration: fly, ease: 'power2.inOut', stagger: 0.08 }, 0.15)
+      .to([orbs.blue.u.uForm, orbs.red.u.uForm], { value: 1, duration: 1.3, ease: 'power2.out', stagger: 0.08 }, 0.15 + fly * 0.62)
+      .add(() => people.forEach((p) => { p.u.uLoad.value = 0; p.u.uIn.value = 0; }), 0.3 + fly);
   }
-  // la linea si chiude, poi le due metà si separano e diventano i due bottoni
-  tl.to('.intro__count', { autoAlpha: 0, y: -20, duration: 0.5, ease: 'power2.in' }, 0)
-    .to('.intro__brand', { autoAlpha: 0, duration: 0.4 }, 0)
-    .to('.intro__half--l', { scaleX: 0, transformOrigin: 'left', duration: 0.6, ease: 'power3.in' }, 0.2)
-    .to('.intro__half--r', { scaleX: 0, transformOrigin: 'right', duration: 0.6, ease: 'power3.in' }, 0.2)
-    .to('.intro__line', { autoAlpha: 0, duration: 0.2 }, 0.75)
-    .set('.intro__choice', { visibility: 'visible' }, 0.7)
-    .fromTo('.js-pick', { scale: useGL ? 1 : 0.05 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1, 0.55)', stagger: 0.12 }, 0.75)
-    .fromTo(['.pick__label', '.intro__or'], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.2)
-    .fromTo('.intro__title .line', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 1.0)
-    .fromTo('.intro__hint', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.5)
-    .add(() => { $('.intro__load')?.remove(); }, 1.6);
+  // testi del caricamento via, la barra si chiude, compaiono i due bottoni
+  tl.to(['.intro__count', '.intro__tag'], { autoAlpha: 0, y: -12, duration: 0.5, ease: 'power2.in' }, 0)
+    .to('.intro__brand', { autoAlpha: 0, y: -16, duration: 0.6, ease: 'power2.in' }, 0.05)
+    .to('.intro__half--l', { scaleX: 0, transformOrigin: 'left', duration: 0.6, ease: 'power3.in' }, 0.1)
+    .to('.intro__half--r', { scaleX: 0, transformOrigin: 'right', duration: 0.6, ease: 'power3.in' }, 0.1)
+    .to('.intro__line', { autoAlpha: 0, duration: 0.2 }, 0.65)
+    .set('.intro__choice', { visibility: 'visible' }, 0.6)
+    .fromTo('.js-pick', { scale: useGL ? 1 : 0.05 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1, 0.55)', stagger: 0.12 }, 0.7)
+    .fromTo('.intro__title .line', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.5 + fly * 0.7)
+    .fromTo(['.pick__label', '.intro__or'], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.7 + fly * 0.8)
+    .fromTo('.intro__hint', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.9 + fly * 0.8)
+    .add(() => { $('.intro__load')?.remove(); }, 1 + fly);
   if (useGL) tl.to(dustLayers.map((l) => l.material.uniforms.uOpacity), { value: 1, duration: 2, ease: 'power1.out' }, 0.6);
 
   // il bottone attira la polvere e la tinge quando ci passi sopra; la sfera si gonfia e vortica
@@ -795,30 +912,6 @@ function intro() {
   });
 }
 
-// fine caricamento: un gesto dell'utente serve al browser per accendere l'audio
-function enterGate() {
-  const btn = $('.js-enter');
-  if (!btn) return Promise.resolve();
-  return new Promise((res) => {
-    gsap.set('.intro__enter', { visibility: 'visible' });
-    gsap.to('.intro__count', { autoAlpha: 0.5, duration: 0.6 });
-    gsap.fromTo('.intro__enter', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out' });
-    btn.focus({ preventScroll: true });
-    const go = () => {
-      btn.removeEventListener('click', go);
-      sfx.unlock(); sfx.open();
-      gsap.to(['.intro__enter', '.intro__tag'], { autoAlpha: 0, duration: 0.35 });
-      if (useGL && people.length) {
-        const d = reducedMotion ? 0.01 : 2.6;
-        gsap.to(people.map((p) => p.u.uLoad), { value: 0, duration: d, ease: 'power1.inOut', stagger: 0.12 });
-        gsap.to(people.map((p) => p.u.uDim), { value: 0.3, duration: d, ease: 'power1.in' });
-      }
-      gsap.delayedCall(reducedMotion ? 0.1 : 0.9, res);
-    };
-    btn.addEventListener('click', go);
-  });
-}
-
 async function start() {
   splitTitle();
   lenis = smoothScroll();
@@ -831,17 +924,20 @@ async function start() {
   const la = loadImage('media/loader-a.png');
   const lb = loadImage('media/loader-b.png');
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+  // fase 1: avanzamento reale dei file (fino al 50%); fase 2: le mezze facce si compongono (50 → 100%, almeno 2,2 s)
   track([la, lb, pa, pb, fonts]);
-  const t0 = performance.now();
+  const PH1 = 0.5;
+  let built = 0; // istante in cui la scena è pronta
 
   gsap.to('.intro__half', { scaleX: 0.04, duration: 0.6, ease: 'power2.out' });
   const counter = () => {
-    // avanzamento reale, ma mai più veloce di ~2,6 s: le facce devono avere il tempo di comporsi
-    const cap = reducedMotion ? 1 : Math.min(1, (performance.now() - t0) / 2600);
-    load.shown += (Math.min(load.target, cap) - load.shown) * 0.08;
-    if (load.target === 1 && cap === 1 && load.shown > 0.995) load.shown = 1;
+    let goal = load.target * PH1;
+    if (built) goal = PH1 + (1 - PH1) * (reducedMotion ? 1 : Math.min(1, (performance.now() - built) / 2200));
+    load.shown += (goal - load.shown) * 0.1;
+    if (goal === 1 && load.shown > 0.996) load.shown = 1;
     count.textContent = String(Math.round(load.shown * 100));
-    people.forEach((p) => { p.u.uLReveal.value = load.shown; });
+    const rv = clamp01((load.shown - PH1) / (1 - PH1));
+    people.forEach((p) => { p.u.uLReveal.value = rv; });
     gsap.set('.intro__half', { scaleX: Math.max(0.04, load.shown) });
   };
   gsap.ticker.add(counter);
@@ -850,13 +946,23 @@ async function start() {
   if (useGL && a && b && fa && fb) {
     try { buildScene({ a, b, la: fa, lb: fb }); } catch (e) { console.warn(e); useGL = false; noWebGLFallback(); }
   } else if (useGL) { useGL = false; noWebGLFallback(); }
+  built = performance.now();
   await new Promise((res) => { const iv = setInterval(() => { if (load.shown >= 1) { clearInterval(iv); res(); } }, 50); });
+  // un attimo a 100%: le due facce si vedono intere prima di entrare nei bottoni
+  if (useGL && !reducedMotion) await new Promise((res) => setTimeout(res, 900));
   gsap.ticker.remove(counter);
   sfx.setupToggle($('.js-sound'));
-  await enterGate();
   intro();
   $('.js-switch').addEventListener('click', reopen);
   $$('.nav a').forEach((a) => a.addEventListener('pointerenter', sfx.tick));
+  // ancore morbide con Lenis (freccia, nav, torna su)
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href');
+    const target = id === '#top' ? 0 : $(id);
+    if (target === null || !lenis || document.body.classList.contains('is-locked')) return;
+    e.preventDefault();
+    lenis.scrollTo(target, { duration: 1.6 });
+  }));
 }
 
 start();
@@ -864,7 +970,6 @@ start();
 // scorciatoia di test: ?pick=blue|red preme il bottone appena compare
 const auto = new URLSearchParams(location.search).get('pick');
 if (auto && THEMES[auto]) {
-  const ge = setInterval(() => { const e = $('.js-enter'); if (e && e.style.visibility === 'visible') { clearInterval(ge); e.click(); } }, 100);
   const iv = setInterval(() => {
     const btn = $(`.js-pick[data-theme="${auto}"]`);
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }

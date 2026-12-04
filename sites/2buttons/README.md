@@ -31,38 +31,49 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   le due persone insieme, staccate e a tutto schermo; cambia il colore e il modo in cui le particelle arrivano.
   (Revisione del committente: niente persona che cammina, niente "un bottone = una persona".)
 - **Loader a mezze facce** (idea e riferimento grafico del committente): ai lati dello schermo le due mezze facce
-  (tagliate sul naso, una per bordo) si compongono di particelle man mano che sale la percentuale; al centro "2Buttons",
-  "3D Creative Agency" (testo del riferimento del committente), barra luminosa e "Loading xx%". Le immagini sono
-  `media/loader-a.png` / `loader-b.png` (scala di grigi su nero, ricavate dalla foto in studio, ingrandite 3×): per cambiarle
-  basta sovrascriverle. Il progresso è reale ma dura almeno 2,6 s, per dare tempo alle facce di comporsi.
-  Con "Entra" ogni particella vola dalla mezza faccia al suo posto nel ritratto (accoppiate per quota) e i ritratti restano
-  in grigio, attenuati, dietro i due bottoni. Al click esplodono e rientrano nel modo e nel colore scelti.
-- Contatore e barra: a 100 compare "Entra con il suono":
-  il click accende l'audio (i browser lo permettono solo dopo un gesto), così i due bottoni suonano già al passaggio.
-  Poi la linea si spezza e le due metà diventano i due bottoni.
-- **Bottoni di particelle** (revisione del committente: i bottoni CSS non andavano): due sfere vive di particelle
-  (guscio, nucleo luminoso, alone), circa 6.500 punti ciascuna su desktop e 3.200 su mobile. Nascono dalle due metà della linea del
-  caricamento, ruotano e respirano. Con l'hover si gonfiano, vorticano più veloci e alcune particelle si staccano in orbita;
-  la polvere di sfondo viene risucchiata e prende il loro colore. La sfera resta ferma: niente attrazione magnetica verso il mouse.
-  Alla pressione la sfera si comprime; al click esplode, l'altra si disperde e dal punto premuto parte l'onda di gradiente.
-  Il `<button>` resta nel DOM come area cliccabile accessibile (etichetta, tastiera, focus). Senza WebGL tornano i bottoni CSS.
-- **Suoni** (`sound.js`): sintetizzati con Web Audio, nessun file. Ogni bottone ha la sua voce (blu in La, rosso in Do):
-  ronzio all'hover, click alla pressione, poi l'ingresso: il blu un'onda di rumore che passa da sinistra a destra con un pad,
-  il rosso un boato con implosione e uno schiocco finale. "Riapri" dissolve e rientra col suono dell'altro modo.
-  Tick leggero sui link della nav. Interruttore "Suono on/off" in alto a destra, ricordato in `localStorage`.
-  L'audio si sblocca al primo tocco o tasto (regola dei browser). Il sito di riferimento promesso non è ancora arrivato.
-- **Blu = onda**: le particelle arrivano da sinistra come una corrente che ondeggia e si posano da sinistra a destra.
-- **Rosso = esplosione**: le particelle esplodono dal bottone, riempiono lo schermo e implodono nei due volti.
-- **Ritratti** (punteggiato a diffusione d'errore: la luce diventa densità di punti, con contrasto locale
-  per far uscire occhi e barba anche sul viso più scuro): stessa inquadratura a mezzo busto per entrambi, circa 72k particelle a persona su desktop
-  e 26k su mobile, più dense sul volto e dove c'è dettaglio (occhi, occhiali, barba). Le luci sono bianche,
-  le ombre nel colore scelto, il contorno è acceso e il bordo basso è sfumato. Stanno appena girati l'uno verso l'altro
-  ma restano ferme: niente rotazione, camera o repulsione legate al mouse
-  (revisione del committente: "il seguire il mouse non mi piace"). Anche il cursore personalizzato è stato tolto.
-- **Hero**: titolo "2Buttons" in basso a sinistra; testo e bottone "Riapri col rosso/blu" in basso a destra
-  (con un velo scuro dietro, perché i ritratti arrivano fino al bordo).
-  Il bottone fa esplodere i ritratti e li fa rientrare nell'altro modo.
-- **Scroll**: hero pinnata, i ritratti si sciolgono in polvere che sale e il titolo svanisce.
+  (Massimo a sinistra, Guglielmo a destra) si compongono di particelle man mano che sale la percentuale. Al centro ci sono
+  "2Buttons", "3D Creative Agency", una barra luminosa e "Loading xx%".
+  Le immagini sono `media/loader-a.png` / `loader-b.png`; per cambiarle basta sovrascriverle.
+  - Il contatore va al 50% con il caricamento reale dei file e poi sale fino a 100% in almeno 2,2 s, mentre le facce si completano.
+  - A 100% resta fermo per circa 0,9 s.
+- **Niente secondo passaggio** (revisione del committente): finito il caricamento, le particelle di ciascuna faccia volano
+  dentro il proprio bottone. La faccia di sinistra va nel bottone blu, quella di destra nel rosso.
+  Le due metà della barra si chiudono e restano i due bottoni: non c'è "Entra" e non c'è un secondo click.
+- **Bottoni di particelle**: due sfere vive di particelle (guscio, nucleo luminoso, alone), circa 6.500 punti ciascuna
+  su desktop e 3.200 su mobile.
+  - All'hover si gonfiano, vorticano più veloci, alcune particelle si staccano in orbita e la polvere prende il loro colore.
+  - Non c'è attrazione verso il mouse.
+  - Il `<button>` resta nel DOM come area accessibile. Senza WebGL tornano i bottoni CSS.
+- **I busti diventano la hero**: al click, dal bottone di sinistra si forma **Massimo** e da quello di destra **Guglielmo**.
+  I busti sono **sempre neri** (inchiostro su sfondo colorato); cambia **solo lo sfondo**.
+  - **Blu = onda**: il gradiente si allarga come un'onda dal punto premuto e le particelle scorrono fuori dal bottone.
+  - **Rosso = esplosione**: le particelle esplodono dal proprio bottone e si ricompongono.
+  - "Riapri col rosso/blu" cambia solo il colore dello sfondo, con un leggero brivido delle particelle.
+- **Suoni** (`sound.js`, Web Audio sintetizzato): ronzio all'hover, click alla pressione, onda o boato all'ingresso,
+  tick sulla nav e interruttore on/off ricordato in `localStorage`.
+  - I browser fanno partire l'audio solo dopo il primo click o tocco sulla pagina: l'hover suona da lì in poi.
+  - Il click su un bottone suona sempre.
+- **Ritratti**: punteggiato a diffusione d'errore in "inchiostro", con la densità che cresce con lo scuro.
+  - Contorno marcato, contrasto locale su occhi e barba.
+  - Circa 72k particelle a persona su desktop e 26k su mobile.
+  - Fermi, nessun effetto legato al mouse (revisione del committente).
+- **Hero**: titolo "2Buttons"; i nomi "01 Massimo" e "02 Guglielmo" sotto i busti; testo e "Riapri"; una **freccia "Scorri"**
+  che pulsa. Allo scroll la hero è pinnata e i busti si sciolgono in polvere.
+- **Chi siamo** (`#chi-siamo`):
+  - frase d'apertura con le parole che salgono;
+  - **Creative Direction** a tutto schermo: le lettere si rimescolano prima di comporsi (catalogo GSAP 046
+    letter_shuffle_reveal) e un anello di punti ruota in scrub, con la scena pinnata;
+  - manifesto in tre frasi che si danno il cambio parola per parola (006 paragraph_highlight), con una barra di avanzamento.
+- **Servizi** (`#servizi`): "Cinque cose, fatte bene." con cinque carte impilate e sticky. Quando arriva la successiva,
+  la carta sotto si rimpicciolisce e si scurisce.
+  - Le cinque proposte: Creative Direction, Siti 3D immersivi, Motion & CGI, Brand identity, Contenuti con l'AI.
+  - **Testi e voci sono proposte da confermare** con Massimo e Guglielmo.
+- **Portfolio** (`#portfolio`): scorrimento orizzontale pinnato (011 horizontal_scroll) con le carte che ruotano
+  e si raddrizzano (001 card_stack) e il parallax delle immagini.
+  - Le dieci carte sono i siti di questa repo: sei concept 3D di brand reali, marcati "Concept 3D", e quattro brand di
+    fantasia della Vol. 02.
+  - Nessun cliente né risultato inventato.
+- **Footer**: "2Buttons", "3D Creative Agency · Massimo & Guglielmo", torna su.
 - **Palette provvisoria**: nero `#060607`, carta `#f3f2ee`, blu `#3461ff` / `#0a1f6e`, rosso `#ff3b47` / `#5c0a12`
   (variabili in `style.css` e oggetto `THEMES` in `main.js`).
 - **Font**: Geist + Geist Mono (Google Fonts).
@@ -88,8 +99,9 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - [x] Parallax multilivello: polvere su 3 piani di profondità + ritratto + testo
 - [x] Morphing: dal caos (onda o esplosione) ai ritratti, e dai ritratti alla polvere
 - [x] Transizioni non banali: onda di gradiente dal bottone, esplosione al cambio persona
-- [x] Reveal tipografici: titolo lettera per lettera
-- [x] Sezione pinnata con timeline in scrub
+- [x] Reveal tipografici: titolo lettera per lettera, Creative Direction a lettere rimescolate, manifesto parola per parola
+- [x] Sezioni pinnate con timeline in scrub (Creative Direction, manifesto, portfolio orizzontale)
+- [x] Effetti GSAP dal catalogo `docs/gsap/` (046, 006, 011, 001), riscritti in `main.js`
 - [x] Illuminazione dinamica: gradiente che segue il tema, contorni accesi
 - [x] Effetti particellari
 - [x] Microinterazioni: suoni su hover, pressione e click, sfere che si gonfiano, polvere attratta dal bottone
@@ -100,5 +112,7 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 
 - URL: https://duebuttons.netlify.app (Netlify `duebuttons`). `2buttons.netlify.app` è già preso da un altro account:
   serve un altro nome o un dominio proprio.
-- Stato: intro, loader e hero pronti, con le due persone. "Chi siamo" e "Portfolio" sono segnaposto.
-- Prossimi passi: ricostruzione 3D dei due (img2threejs), abbinare i nomi Guglielmo/Massimo, testi reali, palette definitiva, sezioni Chi siamo e Portfolio.
+- Stato: loader, bottoni, hero, Chi siamo, Servizi, Portfolio e footer pronti.
+- Da confermare: i testi di Chi siamo e dei servizi, la palette definitiva, i lavori veri da mettere in portfolio e i contatti
+  (la call to action per ora non c'è).
+- Prossimi passi possibili: ricostruzione 3D dei due (img2threejs), mezze facce del loader dal file originale del riferimento.
