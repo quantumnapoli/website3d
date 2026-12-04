@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-04T09:14:10.480Z",
         "reason": "Claude: .world__names è tipografia decorativa in outline (aria-hidden), elenco di città sullo sfondo dello scroll orizzontale, non testo da leggere"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "sites/emanueleesposito/index.html"
+        ],
+        "createdAt": "2026-12-04T12:24:45.454Z",
+        "reason": "img.portrait__src è la sorgente campionata dal canvas del ritratto a particelle: resta nel DOM per l'alt, il canvas la mostra"
       }
     ]
   }
