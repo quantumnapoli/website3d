@@ -23,7 +23,7 @@
   Restano: titoli delle scene, date con biglietti, brani, area social, Shop e Sign up.
 - **Area social** (scena finale, voce "Follow" nel menu): i canali collegati dal sito ufficiale (letto di nuovo il 04/12/2026, header e footer di
   home, `/tour`, `/sphere`): Instagram @anyma, TikTok @anyma, YouTube @anyma_ofc, X @anyma_eva, Spotify, Apple Music, Linktree.
-  SoundCloud e Facebook non compaiono sul sito ufficiale e non sono stati aggiunti (nessun profilo verificato).
+  SoundCloud `soundcloud.com/anyma_music` aggiunto su conferma del committente (non è collegato da anyma.com). Facebook non aggiunto: nessun profilo verificato.
 
 ## Come questo prompt si concilia con le regole della repo
 
