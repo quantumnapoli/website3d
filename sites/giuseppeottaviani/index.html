@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giuseppe Ottaviani — Eight</title>
+  <meta name="description" content="From piano lessons at four in Viterbo to OTTAGON, a ring of eight keyboards. An independent concept about Giuseppe Ottaviani, trance producer and live act.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#07080F">
+  <meta property="og:title" content="Giuseppe Ottaviani — Eight">
+  <meta property="og:description" content="Eight keyboards. One ring.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%2307080F'/><path d='M22 8h20l14 14v20L42 56H22L8 42V22z' fill='none' stroke='%23C8FF2E' stroke-width='5'/></svg>">
+  <link rel="preload" href="media/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner"><span class="loader__mark"></span><span class="loader__name">Giuseppe Ottaviani</span><div class="loader__bar"><i></i></div></div>
+  </div>
+
+  <!-- fondo: colore del blocco + forma del blocco successivo (cerchio, o l'ottagono dell'anello nel tunnel) -->
+  <div class="bg" aria-hidden="true"><i class="bg__base"></i><i class="bg__wipe"></i></div>
+  <!-- video dell'arena (Live 3.0 → OTTAGON), fuso col viola del blocco -->
+  <div class="arena" aria-hidden="true"><video class="arena__video" muted playsinline preload="none"></video></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Giuseppe Ottaviani, back to top"><span class="nav__o" aria-hidden="true"></span><span class="nav__name">Giuseppe Ottaviani</span></a>
+    <span class="nav__label label" aria-hidden="true">Viterbo</span>
+    <div class="nav__right">
+      <button class="sound label" type="button" aria-pressed="false" data-sound><i class="sound__bars" aria-hidden="true"><b></b><b></b><b></b><b></b></i><span class="sound__txt">Sound on</span></button>
+      <a class="nav__cta label" href="https://www.giuseppeottaviani.com" target="_blank" rel="noopener">Official site ↗</a>
+    </div>
+    <i class="nav__progress" aria-hidden="true"><b></b></i>
+  </header>
+
+  <main id="top">
+    <!-- APERTURA, tutta guidata dallo scroll: un tasto, un'ottava, una tastiera, otto tastiere ad anello, vista dall'alto -->
+    <section class="hero" id="hero" data-theme="midnight" data-label="Viterbo">
+      <div class="hero__pin">
+        <p class="hero__kicker label" data-hero-in><span>Trance producer · Live act</span><span>Scroll to play</span></p>
+        <ol class="hero__steps" aria-hidden="true">
+          <li class="hstep" data-from="0.015" data-to="0.19"><b class="display">One key.</b><span>Piano at four, in Viterbo.</span></li>
+          <li class="hstep" data-from="0.19" data-to="0.34"><b class="display">One octave.</b><span>The melody comes first.</span></li>
+          <li class="hstep" data-from="0.34" data-to="0.47"><b class="display">One keyboard.</b><span>Played live, not mixed.</span></li>
+          <li class="hstep" data-from="0.47" data-to="0.69"><b class="display"><span class="hstep__n">2</span> keyboards.</b><span>Closing in, one at a time.</span></li>
+        </ol>
+        <h1 class="hero__name display"><span class="hero__line">Giuseppe</span> <span class="hero__line">Ottaviani</span></h1>
+        <p class="hero__tag">Eight keyboards. One&nbsp;ring.</p>
+        <div class="hero__foot" data-hero-in><span class="label hero__scroll">Scroll</span></div>
+      </div>
+    </section>
+
+    <!-- VITERBO: avorio, una tastiera suona una melodia di luce -->
+    <section class="viterbo" id="viterbo" data-theme="bone" data-label="Piano at four">
+      <div class="viterbo__pin">
+        <div class="col">
+          <p class="label" data-shuffle>Viterbo · Piano at four</p>
+          <h2 class="title display" data-split="words">Melody first.</h2>
+          <p class="lead" data-highlight>He started studying piano at four, in Viterbo, a small town near Rome. He still writes that way: the melody comes first, at the piano. Only then is the track built around it, with software and hardware synths.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NU NRG: notte, due tastiere affiancate -->
+    <section class="nunrg" id="nunrg" data-theme="nunrg" data-label="1999 — 2005">
+      <div class="col col--right">
+        <p class="label" data-shuffle>1999 — 2005 · NU NRG</p>
+        <h2 class="title display" data-split="words">Played, not mixed.</h2>
+        <p class="body" data-reveal>In 1999 he met DJs Andrea Ribeca and Giacomo Miccichè and started NU NRG. From 2001 the project released on Vandit, Paul van Dyk's label, and took the stage with live PAs instead of classic DJ sets.</p>
+        <dl class="facts" data-reveal>
+          <div><dt class="label">2004</dt><dd>Freefall, the debut album</dd></div>
+          <div><dt class="label">Trance Awards</dt><dd>Best Live Act, twice</dd></div>
+          <div><dt class="label">2005</dt><dd>He goes solo</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ALBUM: tunnel di anelli ottagonali, uno per album; ogni anello è una finestra sul colore dell'album -->
+    <section class="albums" id="albums" data-theme="midnight" data-label="2009 — 2025" aria-label="Albums">
+      <div class="albums__pin">
+        <h2 class="albums__intro display">Five albums.<br>Then Eight.</h2>
+        <ol class="albums__list">
+          <li class="album" data-theme="bone" data-year="2009"><span class="label">2009 · Black Hole Recordings</span><b class="album__name display">GO!</b><em>His first solo album.</em></li>
+          <li class="album" data-theme="magenta" data-year="2013"><span class="label">2013 · Black Hole Recordings</span><b class="album__name display">Magenta</b><em>Four years after GO!. A year later it went on a world tour as Magenta Live.</em></li>
+          <li class="album" data-theme="alma" data-year="2016"><span class="label">2016 · Black Hole Recordings</span><b class="album__name display">ALMA</b><em>The album he calls his most introspective.</em></li>
+          <li class="album" data-theme="acid" data-year="2019"><span class="label">2019 · Black Hole Recordings</span><b class="album__name display">EVOLVER</b><em>Seventeen tracks that began as demos played live with Live&nbsp;2.0.</em></li>
+          <li class="album" data-theme="ember" data-year="2022"><span class="label">2022 · Black Hole Recordings</span><b class="album__name display">Horizons</b><em>One album in three parts: May, November, December.</em></li>
+          <li class="album" data-theme="violet" data-year="2025"><span class="label">2025 · Armada Music · as OTTAGON</span><b class="album__name display">Eight</b><em>Twelve tracks, named after the ring.</em></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- LIVE: dal setup a due tastiere al synth da 25 tasti, al 3.0, fino all'anello -->
+    <section class="live" id="live" aria-label="Live">
+      <article class="step" id="live1" data-theme="acid" data-label="Live 1.0">
+        <p class="label" data-shuffle>2013 · Live 1.0</p>
+        <h2 class="step__title display" data-split="words">The club becomes a studio.</h2>
+        <p class="body" data-reveal>Two laptops, two keyboards, a mixer and a few MIDI controllers. The classic decks and mixer setup is gone.</p>
+      </article>
+      <article class="step" id="live2" data-theme="acid" data-label="Live 2.0">
+        <p class="label" data-shuffle>28.02.2016 · EDC Mexico · Live 2.0</p>
+        <h2 class="step__title display" data-split="words">Twenty-five keys.</h2>
+        <p class="body" data-reveal>A grand piano doesn't fit in a DJ booth, so he shrank it to a 25-key synth. On it he plays and records melodies in real time, on a setup he designed and built himself. The demos from those sets became EVOLVER.</p>
+      </article>
+      <article class="step" id="live3" data-theme="violet" data-label="Live 3.0">
+        <p class="label" data-shuffle>February 2020 · ASOT 950 · Utrecht</p>
+        <h2 class="step__title display" data-split="words">Closing the mainstage.</h2>
+        <p class="body" data-reveal>Live 3.0 debuts in front of more than 35,000 people. Where 2.0 made new music on stage, 3.0 stitches his catalogue to each single night, and it is built to be watched.</p>
+      </article>
+      <article class="step step--ottagon" id="ottagon" data-theme="violet" data-label="OTTAGON">
+        <div class="ottagon__pin">
+          <h2 class="ottagon__giant display" aria-label="OTTAGON"><span aria-hidden="true">OTTAGON</span></h2>
+          <div class="ottagon__copy">
+            <p class="label" data-shuffle>2024 · Dreamstate SoCal · Main stage</p>
+            <p class="body">Eight MIDI keyboards in an octagon, and him in the middle. Twelve new tracks, played there for the first time.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TOP 100: azzurro, le otto tastiere diventano un display e i tasti accesi compongono il numero -->
+    <section class="top" id="top100" aria-label="DJ Mag Top 100 DJs">
+      <article class="rank" id="r98" data-theme="azzurro" data-label="DJ Mag Top 100">
+        <p class="label">DJ Mag Top 100 DJs · 2024</p>
+        <h2 class="rank__num display" data-count="98">No. 98</h2>
+        <p class="body">New entry. His first year in the poll.</p>
+      </article>
+      <article class="rank" id="r89" data-theme="azzurro" data-label="DJ Mag Top 100">
+        <p class="label">DJ Mag Top 100 DJs · 2025</p>
+        <h2 class="rank__num display" data-count="89">No. 89</h2>
+        <p class="body">Up nine.</p>
+      </article>
+      <article class="rank" id="r78" data-theme="azzurro" data-label="DJ Mag Top 100">
+        <p class="label">DJ Mag Top 100 DJs · 2026</p>
+        <h2 class="rank__num display" data-count="78">No. 78</h2>
+        <p class="body">Up eleven. Results announced on 6 October 2026, at [UNVRS] in Ibiza.</p>
+      </article>
+    </section>
+
+    <!-- ORA: viola, l'anello che ruota piano -->
+    <section class="now" id="now" data-theme="violet" data-label="2025 — 2026">
+      <div class="col">
+        <h2 class="title display" data-split="words">Now: OTTAGON.</h2>
+        <blockquote class="quote" data-reveal>
+          <p>“OTTAGON represents a new direction for me—one that allows me to explore deeper connections between trance and melodic techno.”</p>
+          <cite class="label">Giuseppe Ottaviani, 2025</cite>
+        </blockquote>
+        <ol class="gigs">
+          <li data-reveal><span class="label">02.05.2025</span><b class="display">Eight</b><em>The debut album as OTTAGON. Twelve tracks on Armada Music.</em></li>
+          <li data-reveal><span class="label">27.02.2026</span><b class="display">Metanoia</b><em>OTTAGON with KhoMha, the lead single of the Azzurro EP.</em></li>
+          <li data-reveal><span class="label">28.02.2026</span><b class="display">Inside the OTTAGON</b><em>A talk at ASOT Rotterdam on how the live setup works.</em></li>
+          <li data-reveal><span class="label">2026</span><b class="display">Azzurro</b><em>A new EP, announced.</em></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FINALE: notte, l'anello si suona -->
+    <section class="outro" id="outro" data-theme="midnight" data-label="Play the ring">
+      <div class="outro__pin">
+        <div class="outro__head">
+          <h2 class="outro__title display">Play the ring.</h2>
+          <p class="outro__hint">Click or tap the keys. Sound stays off until you turn it on.</p>
+        </div>
+        <div class="outro__actions">
+          <button class="btn btn--ghost" type="button" aria-pressed="false" data-sound><span class="sound__txt">Sound on</span></button>
+          <a class="btn" href="https://www.giuseppeottaviani.com" target="_blank" rel="noopener" data-magnetic><span>giuseppeottaviani.com</span><i aria-hidden="true">↗</i></a>
+        </div>
+      </div>
+      <footer class="concept-note">
+        Independent concept, not affiliated with Giuseppe Ottaviani. Names and marks belong to their owners.
+        No photographs are used: the keyboards are generic, drawn in code, with no brand on them.
+        Arena footage generated with Higgsfield MAGI-2. Type: Unbounded and Instrument Sans, SIL Open Font License.
+        · <a href="https://www.giuseppeottaviani.com" target="_blank" rel="noopener">Official site</a>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
