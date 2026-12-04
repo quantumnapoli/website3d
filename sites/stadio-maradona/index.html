@@ -41,6 +41,36 @@
       <p class="pre__status" id="pre-status">Accendo i riflettori</p>
       <p class="pre__count"><span id="pre-pct">0</span><small> / 54.726 posti</small></p>
     </div>
+    <!-- OUVERTURE: dopo il caricamento, tre quadri piatti presentano il progetto prima che compaia lo stadio -->
+    <div class="ouv" id="ouv" hidden>
+      <div class="ouv__flood" aria-hidden="true"></div>
+      <div class="ouv__s ouv__s--a">
+        <p class="ouv__k">Fuorigrotta · Napoli</p>
+        <p class="ouv__big" aria-label="Napoli"><span class="ouv__m"><span class="ouv__c">N</span></span><span class="ouv__m"><span class="ouv__c">a</span></span><span class="ouv__m"><span class="ouv__c">p</span></span><span class="ouv__m"><span class="ouv__c">o</span></span><span class="ouv__m"><span class="ouv__c">l</span></span><span class="ouv__m"><span class="ouv__c">i</span></span><i class="ouv__dot" aria-hidden="true"></i></p>
+        <p class="ouv__line" data-ouv-words>Una città intera dentro un solo colore.</p>
+      </div>
+      <div class="ouv__wipe" aria-hidden="true"></div>
+      <div class="ouv__s ouv__s--b">
+        <p class="ouv__k">Cosa sta per succedere</p>
+        <p class="ouv__h" data-ouv-words>Stai per entrare nella sua casa.</p>
+        <ol class="ouv__list">
+          <li><b>01</b><span>Scegli il tuo posto</span></li>
+          <li><b>02</b><span>Incontra la rosa</span></li>
+          <li><b>03</b><span>Tira un rigore</span></li>
+        </ol>
+      </div>
+      <div class="ouv__night" aria-hidden="true"></div>
+      <div class="ouv__s ouv__s--c">
+        <svg class="ouv__ring" viewBox="0 0 400 260" aria-hidden="true"><path id="ouv-ring" pathLength="100"/></svg>
+        <div class="ouv__temple">
+          <p class="ouv__k">Il tempio</p>
+          <p class="ouv__h ouv__h--c" aria-label="Stadio Diego Armando Maradona"><span class="ouv__m"><span class="ouv__c">Stadio</span></span><span class="ouv__m"><span class="ouv__c">Diego Armando</span></span><span class="ouv__m"><span class="ouv__c ouv__c--b">Maradona</span></span></p>
+        </div>
+        <p class="ouv__meta"><span>Fuorigrotta</span><span>dal 1959</span><span>54.726 posti</span></p>
+      </div>
+      <div class="ouv__bar" aria-hidden="true"><i id="ouv-bar"></i></div>
+      <button type="button" class="ouv__skip" id="ouv-skip">Salta l'intro</button>
+    </div>
   </div>
   <canvas id="gl" aria-label="Modello 3D dello stadio"></canvas>
   <div class="hero-shade" aria-hidden="true"></div>
@@ -50,25 +80,34 @@
     <nav class="nav__links"><a href="#storia">Lo stadio</a><a href="#posti" class="nav__cta">Vista dal posto</a></nav>
   </header>
 
+  <!-- percorso: a che punto sei del viaggio, cliccabile -->
+  <nav class="trail" id="trail" aria-label="Percorso">
+    <a href="#top" class="is-on"><i></i><span>Inizio</span></a>
+    <a href="#capitolo-1"><i></i><span>1959</span></a>
+    <a href="#capitolo-2"><i></i><span>1990</span></a>
+    <a href="#capitolo-3"><i></i><span>Oggi</span></a>
+    <a href="#posti"><i></i><span>Il tuo posto</span></a>
+  </nav>
+
   <main id="top">
     <!-- INTRO: lo scroll è la gru che porta la camera dentro la conca -->
     <section class="intro" id="storia">
       <div class="beat beat--hero">
         <h1 class="hero__title">Casa Azzurra</h1>
         <p class="hero__sub">Il Napoli in 3D. Lo Stadio Diego Armando Maradona ricostruito posto per posto, la rosa in mezzo al campo, la vista da qualsiasi seggiolino.</p>
-        <p class="scroll-hint" aria-hidden="true">Scorri</p>
+        <a class="scroll-hint" href="#capitolo-1" id="scroll-hint"><i aria-hidden="true"></i><span>Scorri per entrare nello stadio</span></a>
       </div>
-      <div class="beat beat--fact" data-beat>
+      <div class="beat beat--fact" data-beat id="capitolo-1">
         <span class="beat__num" id="fact1-num"></span>
         <h2 id="fact1-title"></h2>
         <p id="fact1-text"></p>
       </div>
-      <div class="beat beat--fact beat--right" data-beat>
+      <div class="beat beat--fact beat--right" data-beat id="capitolo-2">
         <span class="beat__num" id="fact2-num"></span>
         <h2 id="fact2-title"></h2>
         <p id="fact2-text"></p>
       </div>
-      <div class="beat beat--fact" data-beat>
+      <div class="beat beat--fact" data-beat id="capitolo-3">
         <span class="beat__num" id="fact3-num"></span>
         <h2 id="fact3-title"></h2>
         <p id="fact3-text"></p>

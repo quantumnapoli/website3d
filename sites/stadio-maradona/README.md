@@ -307,6 +307,25 @@ Idee che richiedono un backend (non fatte, niente dati inventati):
   presentazione; ronzio del drone che si spegne anche ad audio spento; coro delle torce non più coperto dall'ola;
   tooltip di passaggio non più letto dagli screen reader a ogni movimento; pop-up esclusivi con `aria-expanded`.
 
+### Ouverture: presentazione prima dello stadio (dicembre 2026)
+
+Finito il caricamento non compare più lo stadio: parte una presentazione piatta in tre quadri (circa 12 secondi).
+1. **Napoli**: un cerchio azzurro riempie lo schermo dal centro del campo; "NAPOLI" a tutta larghezza, lettera per lettera.
+2. **Cosa sta per succedere**: una fascia bianca attraversa lo schermo; "Stai per entrare nella sua casa" e i tre passi
+   dell'esperienza (scegli il tuo posto, incontra la rosa, tira un rigore).
+3. **Il tempio**: la notte sale dal basso, l'anello dello stadio si disegna attorno a "Stadio Diego Armando Maradona"
+   (Fuorigrotta · dal 1959 · 54.726 posti, dati già verificati in `data.js`).
+Poi sparisce tutto, un'iride si apre sullo stadio 3D e arriva il titolo con l'invito a scorrere.
+
+- Si salta con **"Salta l'intro"** o Esc; i link diretti (`#g=`, `#xi=`, `#sfida=`…) e "riduci movimento" la saltano;
+  `?ouv=0` la disattiva (usato dalle verifiche automatiche). Durante l'ouverture lo scroll è bloccato.
+- **Invito a scorrere**: pulsante azzurro "Scorri per entrare nello stadio", visibile anche su mobile (prima era
+  nascosto); un tocco porta al primo capitolo.
+- **Percorso**: cinque tappe in basso (Inizio · 1959 · 1990 · Oggi · Il tuo posto) che mostrano dove sei e portano
+  a ogni capitolo; spariscono nell'esploratore.
+- Verifica: `scripts/check-ouverture.mjs` (fotogrammi dei tre quadri, testi dentro lo schermo, salto, invito, percorso,
+  link diretto) su desktop e mobile.
+
 ### Apertura e rigori, seconda passata (dicembre 2026)
 
 **Caricamento**: lo stadio di notte disegnato in SVG. Il fascio di un riflettore gira sullo sfondo, l'anello si

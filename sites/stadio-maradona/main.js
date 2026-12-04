@@ -2202,6 +2202,7 @@ if (pre) {
       gsap.to(pre, { opacity: 0, duration: 0.01, onComplete: () => pre.remove() });
       playHero(); return;
     }
+    if (OUVERTURE) { playOuverture(); return; }
     // uscita: lampo dei riflettori, l'anello si allarga verso la camera e un'iride si apre al centro sulla scena,
     // mentre la camera comincia a scendere. Il titolo entra quando la camera sta atterrando.
     const R = Math.hypot(innerWidth, innerHeight);
@@ -2217,6 +2218,97 @@ if (pre) {
       .call(playHero, null, 2.1);
   }
 }
+
+/* ---------- ouverture: Napoli → cosa sta per succedere → il tempio → lo stadio ----------
+   Tre quadri piatti dopo il caricamento. Si salta con il pulsante, con Esc o aprendo un link diretto (#g=, #xi=…);
+   ?ouv=0 la disattiva (verifiche automatiche), con "riduci movimento" non parte. */
+const OUVERTURE = !!pre && !reducedMotion && params.get('ouv') !== '0' && location.hash.length < 2 && webglAvailable();
+function playOuverture() {
+  const ouv = document.getElementById('ouv'), R = Math.hypot(innerWidth, innerHeight);
+  const q = (sel) => [...ouv.querySelectorAll(sel)];
+  ouv.hidden = false;
+  document.documentElement.classList.add('is-ouv');
+  if (lenis && lenis.stop) lenis.stop();
+  document.getElementById('ouv-ring').setAttribute('d', document.getElementById('pre-fill').getAttribute('d'));
+  q('[data-ouv-words]').forEach((el) => splitText(el, 'words'));
+  const [A, B, C] = ['a', 'b', 'c'].map((k) => ouv.querySelector(`.ouv__s--${k}`));
+  const up = { yPercent: 112 }, bar = document.getElementById('ouv-bar');
+  gsap.set([A.querySelectorAll('.ouv__c, .c'), B.querySelectorAll('.c'), C.querySelectorAll('.ouv__c')], up);
+  gsap.set(q('.ouv__k, .ouv__meta span'), { opacity: 0, y: 14 });
+  gsap.set(q('.ouv__dot'), { scale: 0 });
+  gsap.set(q('.ouv__list li'), { opacity: 0, x: -46 });
+  gsap.set(q('.ouv__list b'), { scale: 0 });
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    document.documentElement.classList.remove('is-ouv');
+    if (lenis && lenis.start) lenis.start();
+    window.removeEventListener('keydown', onKey);
+    pre.remove();
+  };
+  const tl = gsap.timeline({ onComplete: finish });
+  // dal caricamento all'azzurro: l'anello lampeggia e un cerchio piatto riempie lo schermo partendo dal campo
+  tl.to('.pre__fill', { stroke: '#ffffff', duration: 0.18 }, 0)
+    .to('.pre__foot, .pre__brand', { opacity: 0, duration: 0.3 }, 0.05)
+    .to('.ouv__flood', { clipPath: `circle(${R}px at 50% 46%)`, duration: 0.95, ease: 'power3.inOut' }, 0.15)
+    // 1 · Napoli
+    .set(A, { visibility: 'visible' }, 0.7)
+    .to(A.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.5 }, 0.8)
+    .to(A.querySelectorAll('.ouv__c'), { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.07 }, 0.8)
+    .to('.ouv__dot', { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 1.55)
+    .fromTo('.ouv__big', { x: 0 }, { x: () => -innerWidth * 0.025, duration: 3, ease: 'none' }, 0.8)
+    .to(A.querySelectorAll('.c'), { yPercent: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05 }, 1.5)
+    .to(A.querySelectorAll('.ouv__c, .c'), { yPercent: -112, duration: 0.55, ease: 'power3.in', stagger: 0.025 }, 3.5)
+    // passaggio: una fascia bianca attraversa lo schermo
+    .to('.ouv__wipe', { scaleX: 1, duration: 0.5, ease: 'power3.inOut' }, 3.75)
+    .set(A, { visibility: 'hidden' }, 4.25)
+    .set(B, { visibility: 'visible' }, 4.25)
+    .set('.ouv__wipe', { transformOrigin: '100% 50%' }, 4.25)
+    .to('.ouv__wipe', { scaleX: 0, duration: 0.55, ease: 'power3.inOut' }, 4.3)
+    // 2 · cosa sta per succedere
+    .to(B.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.45 }, 4.5)
+    .to(B.querySelectorAll('.c'), { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: 0.07 }, 4.5)
+    .to(B.querySelectorAll('li'), { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out', stagger: 0.28 }, 5.3)
+    .to(B.querySelectorAll('b'), { scale: 1, duration: 0.45, ease: 'back.out(2.5)', stagger: 0.28 }, 5.35)
+    // 3 · il tempio: la notte sale dal basso e l'anello dello stadio si disegna
+    .to('.ouv__night', { y: 0, duration: 0.75, ease: 'power3.inOut' }, 8.1)
+    .set(B, { visibility: 'hidden' }, 8.85)
+    .set(C, { visibility: 'visible' }, 8.6)
+    .to('.ouv__bar', { backgroundColor: 'rgba(238,243,248,.16)', duration: 0.3 }, 8.5)
+    .to('.ouv__skip', { backgroundColor: '#eef3f8', color: '#04121c', duration: 0.3 }, 8.5)
+    .to('#ouv-ring', { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut' }, 8.75)
+    .to(C.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.45 }, 9.1)
+    .to(C.querySelectorAll('.ouv__c'), { yPercent: 0, duration: 0.95, ease: 'expo.out', stagger: 0.12 }, 9.15)
+    .to(C.querySelectorAll('.ouv__meta span'), { opacity: 1, y: 0, duration: 0.45, stagger: 0.12 }, 9.9)
+    .to(bar, { scaleX: 1, duration: 12.2, ease: 'none' }, 0)
+    // uscita: sparisce tutto, l'anello si allarga e l'iride si apre sullo stadio vero
+    .addLabel('exit', 12.2)
+    .to(q('.ouv__s, .ouv__skip, .ouv__bar'), { opacity: 0, duration: 0.4, ease: 'power2.in' }, 12.2)
+    .to('.ouv__flood, .pre__stage, .pre__beam', { opacity: 0, duration: 0.01 }, 12.2)
+    .fromTo(pre, { '--hole': '0px' }, { '--hole': `${R}px`, duration: 1.15, ease: 'power2.in' }, 12.5)
+    .call(() => { if (startArrival) startArrival(); }, null, 12.5)
+    .call(playHero, null, 14.2)
+    .to({}, { duration: 0.1 }, 14.2);
+  const skip = () => { if (tl.time() < tl.labels.exit) tl.seek('exit', false).play(); };
+  const onKey = (e) => { if (e.key === 'Escape') skip(); };
+  document.getElementById('ouv-skip').addEventListener('click', skip);
+  window.addEventListener('keydown', onKey);
+  window.__ouv = tl;
+}
+
+/* ---------- percorso e invito a scorrere ---------- */
+(() => {
+  const go = (sel) => { const el = document.querySelector(sel); if (!el) return; if (lenis && lenis.scrollTo) lenis.scrollTo(el, { duration: 1.6 }); else el.scrollIntoView({ behavior: 'smooth' }); };
+  const hint = document.getElementById('scroll-hint');
+  if (hint) hint.addEventListener('click', (e) => { e.preventDefault(); go('#capitolo-1'); });
+  const links = [...document.querySelectorAll('#trail a')];
+  const mark = (i) => links.forEach((a, k) => { a.classList.toggle('is-on', k === i); a.classList.toggle('is-done', k < i); if (k === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+  links.forEach((a, i) => {
+    a.addEventListener('click', (e) => { e.preventDefault(); go(a.getAttribute('href')); });
+    const el = document.querySelector(a.getAttribute('href'));
+    if (el && i) ScrollTrigger.create({ trigger: el, start: 'top 55%', onEnter: () => mark(i), onLeaveBack: () => mark(i - 1) });
+  });
+})();
 
 if (webglAvailable()) {
   // le etichette usano il font del sito: si costruisce dopo il caricamento dei font
