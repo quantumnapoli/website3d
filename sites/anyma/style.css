@@ -133,7 +133,7 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 .dates { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(192, 204, 218, .14); }
 .dates li { position: relative; isolation: isolate; display: grid; grid-template-columns: 9.5ch 1fr auto; align-items: center; gap: 14px; min-height: 48px; border-bottom: 1px solid rgba(192, 204, 218, .14); transition: background .35s; }
 /* data scelta: una pillola blu piena che si srotola da sinistra, testo scuro */
-.dates li::before { content: ""; position: absolute; z-index: -1; inset: 3px -12px; border-radius: 10px; background: var(--blue); box-shadow: 0 0 34px rgba(43, 178, 252, .35); transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
+.dates li::before { content: ""; position: absolute; z-index: -1; inset: 3px -12px; border-radius: 10px; background: var(--blue); transform: scaleX(0); transform-origin: 0 50%; transition: transform .55s cubic-bezier(.2, .8, .2, 1); }
 .dates li.is-hot::before { transform: scaleX(1); }
 .dates .d, .dates .c { transition: color .3s; }
 .dates li.is-hot .d, .dates li.is-hot .c { color: var(--void); }
@@ -147,7 +147,7 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 .dates li:not(.is-hot):hover .d { color: var(--blue); }
 /* freccia dalla data alla città sul globo */
 .tour-link { position: fixed; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; overflow: visible; opacity: 0; }
-.tour-link__p { fill: none; stroke: var(--blue); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1 1; filter: drop-shadow(0 0 6px rgba(43, 178, 252, .8)); }
+.tour-link__p { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1 1; }
 .tour-link__h { fill: none; stroke: var(--ice); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tour-link__o { fill: var(--ice); }
 .tour-link__r { fill: none; stroke: var(--blue); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: link-ring 1.6s cubic-bezier(.2, .7, .3, 1) infinite; }
