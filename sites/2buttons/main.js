@@ -648,7 +648,7 @@ function buildScene(imgs) {
   // le due persone
   [[imgs.a, imgs.la], [imgs.b, imgs.lb]].forEach(([img, limg], idx) => {
     // Massimo (idx 0) senza contorno: il bordo luminoso attorno alla figura non serve
-    const data = samplePersona(img, N, { floor: 0.06, outline: idx === 1, edge: idx === 1, gamma: idx === 1 ? 1.1 : 1.45 });
+    const data = samplePersona(img, N, { floor: 0.06, outline: false, edge: false, gamma: idx === 1 ? 1.1 : 1.45 });
     // mezza faccia del caricamento: stessi N punti, accoppiati al ritratto per quota (dall'alto in basso),
     // così nel morph la fronte va alla fronte e il mento scende verso il busto
     const ld = samplePersona(limg, N, { up: 1, headV: 0.8, lumMask: true, gamma: 1.9, detail: 1.1 });
