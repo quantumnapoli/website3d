@@ -74,6 +74,51 @@
         ],
         "createdAt": "2026-12-04T21:09:59.992Z",
         "reason": "le dimensioni sono in clamp/vw nel CSS (titoli 72-420px, testo 17px): il controllo a regex non le legge"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "sites/indirapaganotto/index.html"
+        ],
+        "createdAt": "2026-12-04T23:11:50.841Z",
+        "reason": "Claude: riga di contesto (genere, città) negli angoli in alto, separata dal titolo che compare allo scroll: fa da breadcrumb, non da occhiello"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "sites/indirapaganotto/index.html"
+        ],
+        "createdAt": "2026-12-04T23:11:50.849Z",
+        "reason": "Claude: restano solo etichette con informazione (etichetta e anno ARTCORE, classifica DJ Mag); quelle che ripetevano il nome del blocco sono state tolte"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "sites/deborahdeluca/index.html"
+        ],
+        "createdAt": "2026-12-04T23:11:50.858Z",
+        "reason": "Claude: 'One night, 22:00 to 06:00' è la riga del concept (orologio della notte) nell'angolo in alto, non un occhiello sul titolo"
+      },
+      {
+        "rule": "numbered-section-labels",
+        "value": "*",
+        "files": [
+          "sites/deborahdeluca/index.html"
+        ],
+        "createdAt": "2026-12-04T23:11:50.865Z",
+        "reason": "Claude: le ore (23:00, 01:00, 03:00…) sono il concept She Sleeps, una notte dalle 22 all'alba, documentato nel README"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "sites/deborahdeluca/index.html"
+        ],
+        "createdAt": "2026-12-04T23:11:50.874Z",
+        "reason": "Claude: falso positivo, il fondo reale di ogni blocco è il livello fisso .bg col colore dell'ora; il detector assume il blu notte ovunque"
       }
     ]
   }
