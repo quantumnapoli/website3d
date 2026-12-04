@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rossore — Il rosso prende forma</title>
+  <meta name="description" content="Dal pigmento al gesto: un rossetto che nasce scorrendo la pagina. Concept cinematico con video scrubbato e 3D in tempo reale.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#f9d1cc">
+  <meta property="og:title" content="Rossore — Il rosso prende forma">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='22' y='26' width='20' height='32' rx='3' fill='%23c9a46a'/><path d='M24 26V12l16-6v20z' fill='%23a8132c'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;0,6..96,800;1,6..96,500;1,6..96,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner"><span class="loader__mark">Rossore</span><div class="loader__bar"><i></i></div></div>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Rossore, torna all'inizio">Rossore<sup>°</sup></a>
+    <nav class="nav__links" aria-label="Sezioni"><a href="#processo">Processo</a><a href="#sfumature">Sfumature</a></nav>
+    <a class="nav__pill" href="#sfumature" data-magnetic>Le tinte <span>4</span></a>
+  </header>
+
+  <!-- elementi fissi: indice dei capitoli, numero gigante, tipo di ripresa -->
+  <aside class="rail" aria-hidden="true">
+    <ol class="rail__list">
+      <li data-ch="1"><span>01</span> Pigmento</li>
+      <li data-ch="2"><span>02</span> Fusione</li>
+      <li data-ch="3"><span>03</span> Colata</li>
+      <li data-ch="4"><span>04</span> Forma</li>
+      <li data-ch="5"><span>05</span> Sfumature</li>
+      <li data-ch="6"><span>06</span> Gesto</li>
+    </ol>
+    <i class="rail__bar"></i>
+    <p class="rail__mode"><b class="rail__dot"></b><span class="rail__mode-n">01</span><span class="rail__mode-text">3D in tempo reale</span></p>
+  </aside>
+  <div class="counter" aria-hidden="true">
+    <span class="counter__d"><span>0</span></span><span class="counter__d counter__d--u"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></span>
+  </div>
+
+  <main id="top">
+    <!-- 0. HERO — 3D in tempo reale -->
+    <section class="hero" id="hero">
+      <div class="hero__inner">
+        <h1 class="hero__title"><span class="line"><span>Il rosso</span></span><span class="line"><span>prende</span></span><span class="line"><span>forma.</span></span></h1>
+        <img class="hero__fallback" src="media/pigment-poster.jpg" alt="Ciotola di vetro con cera fusa su fondo rosa cipria" width="1280" height="720">
+        <div class="hero__foot">
+          <div class="hero__copy">
+            <p class="label">Rossetti · dal pigmento al gesto</p>
+            <p class="hero__text">Polvere di colore, cera che si scioglie, una colata lucida. Scorri e guarda un rossetto nascere.</p>
+          </div>
+          <p class="hero__hint"><span>Scorri per svitare</span><i></i></p>
+          <a class="btn" href="#sfumature" data-magnetic>Le sfumature <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-3. PROCESSO — video scrubbato allo scroll (due clip in piano sequenza) -->
+    <section class="process" id="processo">
+      <div class="process__pin">
+        <div class="film">
+          <video class="film__v film__v--a" data-src="media/pigment.mp4" poster="media/pigment-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <video class="film__v film__v--b" data-src="media/pour.mp4" poster="media/pour-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <div class="flecks" aria-hidden="true"></div>
+
+        <article class="step step--left" data-step="1">
+          <p class="label">Pigmento</p>
+          <h2 class="step__title"><span class="line"><span>Prima,</span></span><span class="line"><span>il colore.</span></span></h2>
+          <p class="step__text">Una nube di pigmento cremisi scende nella cera fusa e la attraversa piano, voluta dopo voluta.</p>
+        </article>
+        <article class="step step--right step--top" data-step="2">
+          <p class="label">Fusione</p>
+          <h2 class="step__title"><span class="line"><span>Fondere,</span></span><span class="line"><span>piano.</span></span></h2>
+          <p class="step__text">Il calore lega colore e cera: la massa diventa un rosso unico, lucido, senza striature.</p>
+        </article>
+        <article class="step step--left step--top" data-step="3">
+          <p class="label">Colata</p>
+          <h2 class="step__title"><span class="line"><span>Versare</span></span><span class="line"><span>la forma.</span></span></h2>
+          <p class="step__text">Un nastro denso riempie lo stampo. Il rossetto, per un attimo, è ancora liquido.</p>
+        </article>
+
+        <!-- la colata sale e copre lo schermo: bordo ondulato che cambia forma -->
+        <svg class="flood" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+          <path class="flood__path" d="M0 900 L1440 900 L1440 900 L0 900 Z"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4. FORMA — 3D: l'astuccio esploso si compone -->
+    <section class="forma" id="forma">
+      <div class="forma__pin">
+        <div class="forma__copy">
+          <p class="label">Forma</p>
+          <h2 class="forma__title"><span class="line"><span>Ogni pezzo</span></span><span class="line"><span>al suo posto.</span></span></h2>
+          <p class="forma__text">Astuccio dorato, meccanismo a vite, bullet tagliato a becco di flauto. Quattro pezzi che si chiudono in uno.</p>
+        </div>
+        <ul class="parts" aria-label="Componenti del rossetto">
+          <li class="part" data-part="cap"><i></i><span class="part__n">A</span>Cappuccio</li>
+          <li class="part" data-part="bullet"><i></i><span class="part__n">B</span>Bullet di colore</li>
+          <li class="part" data-part="sleeve"><i></i><span class="part__n">C</span>Meccanismo a vite</li>
+          <li class="part" data-part="case"><i></i><span class="part__n">D</span>Astuccio</li>
+        </ul>
+        <p class="forma__hint label">Lo scroll gira la camera intorno al rossetto</p>
+      </div>
+    </section>
+
+    <!-- 5. SFUMATURE — 3D: il bullet cambia tinta e finitura -->
+    <section class="shades" id="sfumature">
+      <div class="shades__pin">
+        <svg class="swatch" viewBox="0 0 800 420" aria-hidden="true">
+          <path class="swatch__p" data-i="0" d="M60 260 C170 150 300 120 420 190 S640 300 740 150"/>
+          <path class="swatch__p" data-i="1" d="M70 170 C200 280 330 300 440 210 S620 110 730 250"/>
+          <path class="swatch__p" data-i="2" d="M60 220 C180 200 280 140 400 160 S600 290 740 210"/>
+          <path class="swatch__p" data-i="3" d="M80 300 C190 120 360 110 450 230 S640 240 720 120"/>
+        </svg>
+        <div class="shades__head">
+          <p class="label">Sfumature</p>
+          <h2 class="shades__title">Scegli il tuo rosso.</h2>
+        </div>
+        <div class="shade-names" aria-live="polite">
+          <div class="shade-names__track">
+            <p class="shade-name">Ciliegia</p>
+            <p class="shade-name">Rosa antico</p>
+            <p class="shade-name">Nude cipria</p>
+            <p class="shade-name">Prugna</p>
+          </div>
+        </div>
+        <dl class="shade-info">
+          <div><dt>Finitura</dt><dd class="shade-info__fin">Satinata</dd></div>
+          <div><dt>Carattere</dt><dd class="shade-info__mood">Rosso pieno, sottotono freddo</dd></div>
+        </dl>
+        <div class="shade-dots" role="group" aria-label="Vai a una sfumatura">
+          <button class="shade-dot" data-i="0" aria-label="Ciliegia" style="--c:#a8132c"></button>
+          <button class="shade-dot" data-i="1" aria-label="Rosa antico" style="--c:#b4546a"></button>
+          <button class="shade-dot" data-i="2" aria-label="Nude cipria" style="--c:#c08474"></button>
+          <button class="shade-dot" data-i="3" aria-label="Prugna" style="--c:#5a1830"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. GESTO — finale -->
+    <section class="gesto" id="gesto">
+      <div class="gesto__cards" aria-hidden="false">
+        <article class="card" data-tilt style="--r:-7deg">
+          <h3>Sfumatura</h3>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 30 C20 8 34 8 48 20 S80 34 118 6"/></svg>
+          <p><b class="card__shade">Ciliegia</b><br>Rosso pieno, sottotono freddo</p>
+        </article>
+        <article class="card" data-tilt style="--r:5deg">
+          <h3>Finitura</h3>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 26 C24 26 30 6 60 6 S96 26 118 26"/></svg>
+          <p><b class="card__fin">Satinata</b><br>Luce morbida, mai piatta</p>
+        </article>
+        <article class="card" data-tilt style="--r:-3deg">
+          <h3>Texture</h3>
+          <svg viewBox="0 0 120 34" aria-hidden="true"><path d="M2 20 C16 6 28 30 42 16 S70 4 84 18 S106 28 118 12"/></svg>
+          <p><b>Cremosa</b><br>Scivola in una passata</p>
+        </article>
+      </div>
+      <div class="gesto__copy">
+        <p class="label">Fatto per un gesto</p>
+        <h2 class="gesto__title" data-lines><span class="line"><span>Un gesto,</span></span><span class="line"><span>il tuo</span></span><span class="line"><span>rosso.</span></span></h2>
+        <p class="gesto__text">Dalla polvere al tratto sulle labbra: tutto quello che hai visto scorrendo si chiude in un astuccio che sta in una mano.</p>
+        <a class="btn" href="#sfumature" data-magnetic>Rivedi le sfumature <span aria-hidden="true">↑</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo: Rossore è un marchio di fantasia creato per questa demo, non un'azienda reale.
+    Capitoli 01–03 in video generato e scrubbato allo scroll; hero e capitoli 04–06 in 3D in tempo reale (Three.js).
+  </footer>
+</body>
+</html>

@@ -316,6 +316,21 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "rossore",
+      "name": "Rossore",
+      "sector": "beauty",
+      "official": "",
+      "status": "dev",
+      "lab": false,
+      "category": "Rossetti · brand di fantasia",
+      "concept": "Il rosso prende forma — dal pigmento al gesto, video scrubbato e 3D in tempo reale",
+      "colors": {
+        "bg": "#f9d1cc",
+        "fg": "#3e0f1b",
+        "accent": "#a8132c"
+      }
     }
   ]
 }
