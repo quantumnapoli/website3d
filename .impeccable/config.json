@@ -47,6 +47,33 @@
         ],
         "createdAt": "2026-12-01T16:20:28.341Z",
         "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "sites/davidguetta/index.html"
+        ],
+        "createdAt": "2026-12-04T21:09:59.977Z",
+        "reason": "righe-marquee dei singoli: una sola riga in display, non testo corrente"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "sites/davidguetta/index.html"
+        ],
+        "createdAt": "2026-12-04T21:09:59.985Z",
+        "reason": "righe-marquee dei singoli: elenco di titoli in display maiuscolo, non un paragrafo"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/davidguetta/index.html"
+        ],
+        "createdAt": "2026-12-04T21:09:59.992Z",
+        "reason": "le dimensioni sono in clamp/vw nel CSS (titoli 72-420px, testo 17px): il controllo a regex non le legge"
       }
     ]
   }
