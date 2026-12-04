@@ -549,7 +549,7 @@ html.is-cine .copy, html.is-cine .meter, html.is-cine .deck, html.is-cine .scrim
 .film__rail button:hover .t, .film__rail button:focus-visible .t { opacity: 1; transform: translate3d(-50%, 0, 0); }
 .film__rail button:hover img { opacity: 1; transform: translate3d(0, -2px, 0); }
 .film__rail button.is-current img { opacity: 1; border-color: var(--blue); }
-.film__rail button.is-current::after { content: ""; position: absolute; left: 8px; bottom: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 8px var(--blue); }
+.film__rail button.is-current::after { content: ""; position: absolute; left: 8px; bottom: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
 .film__x { position: relative; margin: 0; }
 
 .pbox { grid-template-columns: auto 1fr auto; gap: 14px; }
