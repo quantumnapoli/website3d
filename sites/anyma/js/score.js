@@ -21,7 +21,7 @@ const ARP = [0, 2, 1, 3, 2, 4, 1, 3, 0, 3, 2, 4, 1, 2, 3, 4];
 export function createScore() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
-  let ctx = null, master = null, analyser = null, buf = null, freq = null, noise = null;
+  let ctx = null, comp = null, sfxBus = null, sfxVerb = null, master = null, analyser = null, buf = null, freq = null, noise = null;
   const g = {};
   let filter = null;
   let timer = null, nextTime = 0, step = 0, t0 = 0;
@@ -33,7 +33,7 @@ export function createScore() {
   function build() {
     ctx = new AC();
     master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor();
+    comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
     analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.45;
     buf = new Float32Array(analyser.fftSize);
@@ -49,6 +49,12 @@ export function createScore() {
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
     }
     verb.buffer = ir;
+    // effetti dell'interfaccia: bus separato che non segue lo scroll né il duck, con un suo riverbero corto
+    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.55;
+    sfxBus.connect(comp);
+    sfxVerb = ctx.createGain(); sfxVerb.gain.value = 0.35;
+    const sv = ctx.createConvolver(); sv.buffer = ir;
+    sfxVerb.connect(sv).connect(sfxBus);
     const verbIn = ctx.createGain(); verbIn.gain.value = 0.55;
     verbIn.connect(verb).connect(master);
 
@@ -144,6 +150,71 @@ export function createScore() {
     }
   }
 
+
+  /* ---------------- effetti sonori dell'interfaccia (tutto sintetizzato) ---------------- */
+  const osc = (type, f, t, dur, peak, dest, f2, attack = 0.004) => {
+    const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const e = ctx.createGain();
+    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(peak, t + attack);
+    e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(e).connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    return e;
+  };
+  const sweep = (t, dur, f1, f2, peak, q = 6, dest = sfxBus) => {
+    const n = ctx.createBufferSource(); n.buffer = noise; n.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q;
+    bp.frequency.setValueAtTime(f1, t); bp.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    const e = ctx.createGain();
+    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(peak, t + dur * 0.6);
+    e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    n.connect(bp).connect(e).connect(dest); n.start(t, Math.random()); n.stop(t + dur + 0.05);
+  };
+  const both = (e) => { e.connect(sfxVerb); return e; };
+  const SFX = {
+    // passaggio su link e pulsanti: un tick cristallino
+    hover(t) { osc('sine', 3200, t, 0.05, 0.05, sfxBus); },
+    // clic: transiente + nota corta
+    click(t) { osc('triangle', 1250, t, 0.09, 0.16, sfxBus, 820); osc('sine', 180, t, 0.07, 0.12, sfxBus, 90); },
+    // pannello che si apre / si chiude
+    open(t) { sweep(t, 0.42, 500, 4200, 0.5); both(osc('sine', 880, t + 0.16, 0.6, 0.06, sfxBus)); both(osc('sine', 1318.5, t + 0.22, 0.7, 0.045, sfxBus)); },
+    close(t) { sweep(t, 0.36, 3600, 420, 0.42); },
+    // brano scelto: due note in quinta che restano nel riverbero
+    select(t) { both(osc('sine', 659.25, t, 0.5, 0.11, sfxBus)); both(osc('sine', 987.77, t + 0.09, 0.7, 0.09, sfxBus)); },
+    // città sul globo: segnale radar
+    city(t) { both(osc('sine', 1567.98, t, 0.4, 0.1, sfxBus)); osc('sine', 98, t, 0.25, 0.18, sfxBus, 70); both(osc('sine', 2349.32, t + 0.12, 0.35, 0.04, sfxBus)); },
+    // salto dal menu: soffio lungo
+    jump(t) { sweep(t, 1.3, 260, 5200, 0.42, 3); osc('sine', 55, t + 0.9, 0.9, 0.2, sfxBus, 38, 0.2); },
+    // tocco sul nucleo: goccia di cromo
+    drop(t) { both(osc('sine', 420, t, 0.32, 0.2, sfxBus, 1300, 0.002)); both(osc('sine', 2100, t + 0.03, 0.18, 0.03, sfxBus)); },
+    // cambio di scena: un respiro grave
+    scene(t) { sweep(t, 0.9, 180, 1400, 0.14, 2); osc('sine', 73.42, t, 1.2, 0.12, sfxBus, 55, 0.25); },
+    // interruttore del suono
+    toggle(t) { osc('square', 1800, t, 0.04, 0.05, sfxBus); osc('sine', 600, t + 0.04, 0.08, 0.1, sfxBus); },
+    // ingresso: salita, colpo e accordo che si apre
+    enter(t) {
+      sweep(t, 1.1, 300, 7000, 0.55, 2.5);
+      osc('sine', 90, t + 1.0, 1.6, 0.85, sfxBus, 32, 0.006);
+      const n = ctx.createBufferSource(); n.buffer = noise;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
+      const e = ctx.createGain(); e.gain.setValueAtTime(0.5, t + 1.0); e.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+      n.connect(lp).connect(e).connect(sfxBus); n.start(t + 1.0); n.stop(t + 1.6);
+      [440, 523.25, 659.25, 987.77].forEach((f, i) => both(osc('sine', f, t + 1.0 + i * 0.05, 3.2, 0.05, sfxBus, null, 0.4)));
+    },
+  };
+  let lastSfx = 0;
+  function sfx(name) {
+    if (!ctx || !wanted || !SFX[name]) return;
+    const go = () => {
+      const t = ctx.currentTime + 0.01;
+      if (name === 'hover' && t - lastSfx < 0.045) return;
+      lastSfx = t;
+      sfxBus.gain.setValueAtTime(ducked ? 0.3 : 0.55, t);
+      SFX[name](t);
+    };
+    if (ctx.state !== 'running') ctx.resume().then(go); else go();
+  }
+
   function fadeTo(v, sec) {
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
@@ -175,7 +246,6 @@ export function createScore() {
     setTimeout(() => {
       if (api.audible) return;
       clearInterval(timer); timer = null; running = false;
-      c.suspend();
       emit();
     }, sec * 1000 + 120);
     emit();
@@ -221,6 +291,8 @@ export function createScore() {
       out.high = avg(4000, 12000);
       return out;
     },
+    /** Effetto sonoro dell'interfaccia (vedi SFX): suona solo se il suono è acceso e dopo il primo gesto. */
+    sfx,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
   return api;

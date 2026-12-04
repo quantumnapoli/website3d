@@ -195,7 +195,7 @@ export function createPlayer({ score } = {}) {
     });
     // i browser concedono l'audio solo dopo un gesto: il primo clic, tocco o tasto avvia la musica
     const arm = (e) => {
-      if (e.target.closest && e.target.closest('[data-sound]')) return;
+      if (e.target.closest && e.target.closest('[data-sound], [data-gate]')) return;
       if (e.type === 'keydown' && /^m$/i.test(e.key)) return;
       ['pointerdown', 'keydown', 'touchend'].forEach((n) => window.removeEventListener(n, arm, true));
       score.start();

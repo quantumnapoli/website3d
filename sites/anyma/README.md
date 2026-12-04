@@ -43,6 +43,21 @@ logo ANYMA in due versioni e logo ÆDEN.)
 - **3. Città cliccabili sul globo**: passaggio del mouse o tocco su un marcatore accende la riga della data e apre un'etichetta agganciata
   al marcatore (data, città, pulsante Tickets col link reale), che passa a sinistra vicino al bordo.
 
+### Quinta richiesta (04/12/2026)
+
+> Secondo me devi fare un loading figo, poi devi far premere l'ingresso e mettere dei suoni. Devi aggiungere tutti i suoni ai click e cose del genere.
+
+- **Caricamento** (`js/gate.js`, al posto del loader del motore): il logo ANYMA in contorno si riempie di luce dal basso e un anello di 120 tacche
+  LED si accende con l'avanzamento reale della costruzione della scena (durata minima 2,2 s). Una riga mono dà percentuale e fase
+  ("Receiving the signal", "Building the Sphere", "Growing ÆDEN", "Mapping the world tour").
+- **Ingresso**: a caricamento finito compare **Enter** (pulsante tondo con due onde che si allargano) e "Enter without sound".
+  Enter è il gesto che i browser chiedono per l'audio: parte la colonna sonora con un effetto di salita e colpo, l'anello accelera,
+  lampo bianco, il velo si apre e solo allora partono l'intro 3D e le lettere del logo. Fino a Enter lo scroll è bloccato.
+  Nei test automatici (`navigator.webdriver`) si entra da soli e senza suono, così gli script di verifica restano validi.
+- **Suoni dell'interfaccia** (`sfx` in `js/score.js`, tutti sintetizzati, bus separato con riverbero corto): passaggio su link e pulsanti,
+  clic, apertura e chiusura del player, scelta di un brano, salto dal menu, città sul globo, goccia sul nucleo, cambio di scena,
+  interruttore del suono, ingresso. Seguono l'interruttore Sound; con un brano Spotify in riproduzione suonano più piano.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

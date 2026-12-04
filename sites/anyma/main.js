@@ -12,6 +12,7 @@ import { createDome } from './js/dome.js';
 import { createGlobe, UPCOMING, PAST } from './js/globe.js';
 import { createScore } from './js/score.js';
 import { createPlayer } from './js/player.js';
+import { createGate } from './js/gate.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -24,6 +25,38 @@ const score = createScore();
 window.__score = score;
 const player = createPlayer({ score });
 $$('[data-deck-open]').forEach((a) => a.addEventListener('click', (e) => { if (!player) return; e.preventDefault(); player.open(); }));
+const gate = createGate({ score, gsap, reducedMotion });
+
+/* ---------------- suoni dell'interfaccia ---------------- */
+const sfx = (n) => { if (score) score.sfx(n); };
+// passaggio del mouse su link e pulsanti
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const t = e.target.closest('a, button');
+  if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return;
+  sfx('hover');
+});
+// clic: un suono per ogni tipo di azione (fase di cattura: lo stato è ancora quello di prima del clic)
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('a, button');
+  if (!t || t.closest('[data-gate]')) return;
+  if (t.matches('[data-deck-toggle]')) sfx($('[data-deck]').classList.contains('is-open') ? 'close' : 'open');
+  else if (t.matches('[data-deck-close]')) sfx('close');
+  else if (t.matches('[data-deck-open]')) sfx('open');
+  else if (t.matches('[data-song]')) sfx('select');
+  else if (t.matches('[data-goto]')) sfx('jump');
+  else if (t.matches('[data-sound]')) { if (score && !score.state().wanted) setTimeout(() => sfx('toggle'), 30); }
+  else sfx('click');
+}, true);
+// cambio di scena: un respiro grave (non durante il DEMO PLAY, che le attraversa tutte in fretta)
+let lastScene = '', lastSceneT = 0;
+new MutationObserver(() => {
+  const b = document.body.dataset.beat;
+  if (!b || b === lastScene) return;
+  const now = performance.now();
+  if (lastScene && now - lastSceneT > 1200 && !document.documentElement.classList.contains('is-demo')) sfx('scene');
+  lastScene = b; lastSceneT = now;
+}).observe(document.body, { attributes: true, attributeFilter: ['data-beat'] });
 
 /* ---------------- telefono: l'inclinazione muove la camera come il mouse su desktop ---------------- */
 // iOS chiede il permesso: la richiesta parte al primo tocco. La posizione di riposo si ricentra piano da sola.
@@ -62,7 +95,8 @@ createExperience({
   stage: { fov: 30, near: 0.05, far: 320, clearColor: '#03050a', exposure: 1.05, cameraPosition: [0, 0, 16] },
   damping: 9,
   build: async (ctx) => {
-    const { stage, timeline: tl, quality, progress } = ctx;
+    const { stage, timeline: tl, quality } = ctx;
+    const progress = (v) => { ctx.progress(v); gate.set(v); };
     const { scene, camera, renderer } = stage;
     const R = (id, f = 0) => { const [a, b] = tl.range(id); return a + (b - a) * f; };
 
@@ -193,6 +227,7 @@ createExperience({
       if (!d) return;
       cu.uRipO.value.copy(d);
       cu.uRipT.value = 0;
+      sfx('drop');
     });
 
     /* ---------------- tour: righe ↔ marcatori ---------------- */
@@ -231,7 +266,9 @@ createExperience({
     };
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse' || e.target.closest('a, button, .city-tip')) { if (e.pointerType === 'mouse') mHover = -1; return; }
-      mHover = pickCity(e.clientX, e.clientY, 26);
+      const mh = pickCity(e.clientX, e.clientY, 26);
+      if (mh >= 0 && mh !== mHover) sfx('hover');
+      mHover = mh;
       const c = cursor();
       if (c && mHover >= 0) c.classList.add('is-hover');
     }, { passive: true });
@@ -239,6 +276,7 @@ createExperience({
       if (e.target.closest('a, button, .city-tip, .deck')) return;
       const i = pickCity(e.clientX, e.clientY, e.pointerType === 'mouse' ? 26 : 40);
       pinned = i >= 0 && i !== pinned ? i : -1;
+      if (pinned >= 0) sfx('city');
     });
     const fillTip = (i) => {
       const li = rows[i];
@@ -253,7 +291,7 @@ createExperience({
 
     /* ---------------- intro ---------------- */
     const intro = { v: reducedMotion ? 1 : 0 };
-    if (!reducedMotion) gsap.to(intro, { v: 1, duration: 3.2, delay: 0.5, ease: 'expo.out' });
+    if (!reducedMotion) gate.entered.then(() => gsap.to(intro, { v: 1, duration: 3.2, delay: 0.15, ease: 'expo.out' }));
 
     const bandsNow = { low: 0, mid: 0, high: 0 };
     const sb = { low: 0, mid: 0, high: 0 };
@@ -435,6 +473,11 @@ createExperience({
     };
   },
 }).then((api) => {
+  gate.ready();
+  if (!document.documentElement.classList.contains('is-entered')) {
+    if (api.lenis) api.lenis.stop();
+    gate.entered.then(() => { if (api.lenis) api.lenis.start(); });
+  }
   /* ---------------- salti dalla navigazione ---------------- */
   $$('[data-goto]').forEach((a) => a.addEventListener('click', (e) => {
     e.preventDefault();
