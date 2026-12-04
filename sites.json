@@ -333,6 +333,57 @@
         "fg": "#eeebe3",
         "accent": "#2433ff"
       }
+    },
+    {
+      "slug": "giuseppeottaviani",
+      "name": "Giuseppe Ottaviani",
+      "sector": "music",
+      "official": "https://www.giuseppeottaviani.com",
+      "netlify": "",
+      "siteId": "",
+      "url": "",
+      "status": "draft",
+      "category": "DJ, producer e live act · Viterbo",
+      "concept": "Eight — le otto tastiere di OTTAGON come scena 3D suonabile: dal primo tasto a quattro anni all'anello di Dreamstate, un colore per album",
+      "colors": {
+        "bg": "#07080f",
+        "fg": "#eef0f7",
+        "accent": "#ff2d95"
+      }
+    },
+    {
+      "slug": "deborahdeluca",
+      "name": "Deborah De Luca",
+      "sector": "music",
+      "official": "",
+      "netlify": "",
+      "siteId": "",
+      "url": "",
+      "status": "draft",
+      "category": "DJ e producer techno · Napoli",
+      "concept": "She Sleeps — una notte intera dalle 22 all'alba: la sua foto diventa il cilindro di un carillon che si trasforma nelle Vele, nello stadio, in un muro di LED",
+      "colors": {
+        "bg": "#0d1530",
+        "fg": "#f1ece6",
+        "accent": "#ff7a1a"
+      }
+    },
+    {
+      "slug": "indirapaganotto",
+      "name": "Indira Paganotto",
+      "sector": "music",
+      "official": "",
+      "netlify": "",
+      "siteId": "",
+      "url": "",
+      "status": "draft",
+      "category": "DJ e producer psy-techno · Gran Canaria / Madrid",
+      "concept": "Arte Como Amante — il vinile rosso di Goa del padre gira con lo scroll e si apre in un mandala psichedelico che diventa un rosone gotico",
+      "colors": {
+        "bg": "#0a0606",
+        "fg": "#efe6da",
+        "accent": "#c3121e"
+      }
     }
   ]
 }
