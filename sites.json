@@ -316,6 +316,20 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "twobuttons",
+      "name": "Two Buttons",
+      "sector": "agency",
+      "status": "wip",
+      "lab": false,
+      "category": "Agenzia · sito proprio",
+      "concept": "Due bottoni, due persone: il sito si apre in blu o in rosso e una figura di particelle entra camminando",
+      "colors": {
+        "bg": "#060607",
+        "fg": "#f3f2ee",
+        "accent": "#3461ff"
+      }
     }
   ]
 }

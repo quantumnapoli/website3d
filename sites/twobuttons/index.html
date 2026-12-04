@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="it" data-theme="none">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Two Buttons — Agenzia</title>
+  <meta name="description" content="Two Buttons: due persone, un'agenzia. Scegli il bottone blu o quello rosso e guarda chi entra in scena.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#060607">
+  <meta property="og:title" content="Two Buttons — Agenzia">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23060607'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="media/persona-a.png" as="image">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body class="is-locked">
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- INTRO: caricamento reale, poi la linea si spezza nei due bottoni -->
+  <div class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro__load" aria-live="polite">
+      <p class="intro__brand"><span class="dot dot--blue"></span><span class="dot dot--red"></span>Two Buttons</p>
+      <p class="intro__count"><span class="js-count">000</span><span class="sr-only"> per cento caricato</span></p>
+      <div class="intro__line"><i class="intro__half intro__half--l"></i><i class="intro__half intro__half--r"></i></div>
+    </div>
+
+    <div class="intro__choice">
+      <h1 class="intro__title" id="intro-title"><span class="line">Due bottoni.</span> <span class="line">Scegli da che parte entrare.</span></h1>
+      <div class="intro__buttons">
+        <div class="pick">
+          <button class="tb tb--blue js-pick" data-theme="blue" aria-label="Entra dal bottone blu">
+            <span class="tb__halo" aria-hidden="true"></span>
+            <span class="tb__ring" aria-hidden="true"></span>
+            <span class="tb__base" aria-hidden="true"></span>
+            <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span></span>
+          </button>
+          <span class="pick__label" aria-hidden="true"><b>01</b> Blu</span>
+        </div>
+        <span class="intro__or" aria-hidden="true">oppure</span>
+        <div class="pick">
+          <button class="tb tb--red js-pick" data-theme="red" aria-label="Entra dal bottone rosso">
+            <span class="tb__halo" aria-hidden="true"></span>
+            <span class="tb__ring" aria-hidden="true"></span>
+            <span class="tb__base" aria-hidden="true"></span>
+            <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span></span>
+          </button>
+          <span class="pick__label" aria-hidden="true"><b>02</b> Rosso</span>
+        </div>
+      </div>
+      <p class="intro__hint">Ogni bottone apre il sito in un modo diverso.</p>
+    </div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="#top" aria-label="Two Buttons, inizio pagina"><span class="dot dot--blue"></span><span class="dot dot--red"></span><span>Two Buttons</span></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#chi-siamo">Chi siamo</a>
+      <a href="#portfolio">Portfolio</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__pin">
+        <img class="hero__fallback" src="media/persona-a.webp" alt="" width="900" height="1375">
+        <div class="hero__copy">
+          <p class="hero__kicker"><span class="js-index">01</span> <span class="hero__sep"></span> <span class="js-theme-name">Blu</span></p>
+          <h2 class="hero__title" id="hero-title"><span class="hero__word">Two</span><span class="hero__word">Buttons</span></h2>
+          <p class="hero__lead js-lead">Due persone, un'unica agenzia. Hai premuto il blu: si parte da qui.</p>
+          <button class="switch js-switch" data-hover>
+            <span class="switch__dot" aria-hidden="true"></span>
+            <span class="js-switch-label">Ora premi il rosso</span>
+          </button>
+        </div>
+        <p class="hero__scroll" aria-hidden="true"><i></i>Scorri</p>
+      </div>
+    </section>
+
+    <section class="next" id="chi-siamo" aria-labelledby="next-1">
+      <p class="next__num">02</p>
+      <h2 class="next__title" id="next-1">Chi siamo</h2>
+      <p class="next__note">Capitolo in costruzione.</p>
+    </section>
+    <section class="next" id="portfolio" aria-labelledby="next-2">
+      <p class="next__num">03</p>
+      <h2 class="next__title" id="next-2">Portfolio</h2>
+      <p class="next__note">Capitolo in costruzione.</p>
+    </section>
+  </main>
+</body>
+</html>
