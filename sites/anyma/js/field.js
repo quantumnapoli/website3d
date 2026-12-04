@@ -1,9 +1,10 @@
 // Un solo sistema di particelle che cambia figura sei volte. Ogni figura è un attributo (posizioni precalcolate
 // con seme fisso); il vertex shader le concatena con uStage 0 → 5 e un ritardo per particella, così il passaggio
 // è un volo organico e reversibile, deciso solo dallo scroll.
-//   0 polvere orbitale · 1 griglia della cupola · 2 albero di ÆDEN · 3 globo · 4 onda sonora · 5 collasso nel nucleo
+//   0 polvere orbitale · 1 griglia della cupola · 2 albero di ÆDEN · 3 globo a punti (terre e confini reali) · 4 onda sonora · 5 collasso nel nucleo
 import * as THREE from 'three';
 import { rng } from './glsl.js';
+import { STEP, BITS, TONES } from './world-dots.js';
 
 export const DOME_R = 11.4;
 export const GLOBE_R = 4.2;
@@ -117,24 +118,45 @@ function tree(N, R) {
   return a;
 }
 
-function globe(N, R, cities) {
+/** Punti delle terre emerse decodificati dalla maschera (vedi world-dots.js): [lat, lon, tono 0..3] per punto. */
+function worldDots() {
+  const dec = (b) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0));
+  const bits = dec(BITS), tones = dec(TONES);
+  const out = [];
+  const NR = Math.round(180 / STEP);
+  let i = 0, k = 0;
+  for (let r = 0; r < NR; r++) {
+    const lat = -90 + (r + 0.5) * STEP;
+    const nc = Math.max(1, Math.round(360 * Math.cos(lat * Math.PI / 180) / STEP));
+    for (let j = 0; j < nc; j++, i++) {
+      if ((bits[i >> 3] >> (i & 7)) & 1) {
+        out.push(lat, -180 + (j + 0.5) * 360 / nc, (tones[k >> 2] >> ((k & 3) * 2)) & 3);
+        k++;
+      }
+    }
+  }
+  return out;
+}
+
+// globo: i continenti a punti (file regolari, paesi separati da un filo scuro); le particelle che avanzano
+// si addensano sulle città del tour. tone: 1..4 tono del paese, 0 città.
+function globe(N, R, cities, tone) {
   const a = new Float32Array(N * 3);
   const v = new THREE.Vector3();
-  for (let i = 0; i < N; i++) {
-    const q = R();
-    if (q < 0.36) { // paralleli
-      const lat = -75 + Math.floor(R() * 11) * 15;
-      latLon(lat, R() * 360 - 180, GLOBE_R, v);
-    } else if (q < 0.66) { // meridiani
-      const lon = -180 + Math.floor(R() * 18) * 20;
-      latLon(R() * 176 - 88, lon, GLOBE_R, v);
-    } else if (q < 0.88) { // superficie
-      v.set(gauss(R), gauss(R), gauss(R)).normalize().multiplyScalar(GLOBE_R * (0.995 + R() * 0.01));
-    } else { // addensamenti sulle città del tour
-      const c = cities[Math.floor(R() * cities.length)];
-      latLon(c.lat + gauss(R) * 1.6, c.lon + gauss(R) * 1.6, GLOBE_R * 1.004, v);
-    }
+  const land = worldDots();
+  const L = land.length / 3;
+  const use = Math.min(L, Math.floor(N * 0.88));
+  for (let i = 0; i < use; i++) {
+    const q = Math.floor(i * L / use) * 3;
+    latLon(land[q], land[q + 1], GLOBE_R, v);
     a.set([v.x, v.y, v.z], i * 3);
+    tone[i] = 1 + land[q + 2];
+  }
+  for (let i = use; i < N; i++) {
+    const c = cities[Math.floor(R() * cities.length)];
+    latLon(c.lat + gauss(R) * 1.1, c.lon + gauss(R) * 1.1, GLOBE_R * 1.004, v);
+    a.set([v.x, v.y, v.z], i * 3);
+    tone[i] = 0;
   }
   return a;
 }
@@ -164,7 +186,9 @@ export function createField({ count = 18000, cities = [] } = {}) {
   g.setAttribute('position', new THREE.BufferAttribute(dust(count, R), 3));
   g.setAttribute('aB', new THREE.BufferAttribute(dome(count, R), 3));
   g.setAttribute('aC', new THREE.BufferAttribute(tree(count, R), 3));
-  g.setAttribute('aD', new THREE.BufferAttribute(globe(count, R, cities), 3));
+  const tone = new Float32Array(count);
+  g.setAttribute('aD', new THREE.BufferAttribute(globe(count, R, cities, tone), 3));
+  g.setAttribute('aG', new THREE.BufferAttribute(tone, 1));
   g.setAttribute('aE', new THREE.BufferAttribute(wave(count, R), 3));
   g.setAttribute('aF', new THREE.BufferAttribute(collapse(count, R), 3));
   const rnd = new Float32Array(count * 4);
@@ -187,6 +211,7 @@ export function createField({ count = 18000, cities = [] } = {}) {
       uniform vec3 uCols[6];
       attribute vec3 aB, aC, aD, aE, aF;
       attribute vec4 aR;
+      attribute float aG;
       varying vec3 vCol;
       varying float vA;
       float st(float s, float r){ return smoothstep(0.0, 1.0, clamp(s * 1.45 - r * 0.45, 0.0, 1.0)); }
@@ -226,15 +251,24 @@ export function createField({ count = 18000, cities = [] } = {}) {
         p += sw * fly * 2.6;
 
         vec3 col = mix(uCols[0], uCols[1], k1); col = mix(col, uCols[2], k2); col = mix(col, uCols[3], k3); col = mix(col, uCols[4], k4); col = mix(col, uCols[5], k5);
+        // globo: tono per paese (confinanti diversi), città quasi bianche
+        float gw = k3 * (1.0 - k4);
+        vec3 tc = aG < 0.5 ? vec3(0.95, 0.98, 1.0) : aG < 1.5 ? vec3(0.56, 0.84, 1.0) : aG < 2.5 ? vec3(0.33, 0.66, 1.0) : aG < 3.5 ? vec3(0.8, 0.9, 1.0) : vec3(0.42, 0.84, 0.9);
+        col = mix(col, tc, gw * 0.9);
         float size = mix(1.0, 1.25, k1); size = mix(size, 1.25, k2); size = mix(size, 1.0, k3); size = mix(size, 1.15, k4); size = mix(size, 1.4, k5);
         // poche particelle più luminose: scintille
         float spark = step(0.965, aR.x);
-        col = mix(col, vec3(1.0), spark * 0.6);
+        col = mix(col, vec3(1.0), spark * 0.6 * (1.0 - gw));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         float dist = -mv.z;
-        gl_PointSize = uSize * uPix * size * (0.45 + aR.w * 0.9 + spark * 1.2) / max(dist, 0.1);
+        gl_PointSize = uSize * uPix * size * mix(0.45 + aR.w * 0.9 + spark * 1.2, aG < 0.5 ? 0.95 + aR.w * 0.6 : 1.05, gw) / max(dist, 0.1);
         vA = smoothstep(0.25 * uNear, 1.6 * uNear, dist) * (0.55 + aR.z * 0.45) * uBright * (0.35 + 0.65 * uIntro);
+        // l'emisfero nascosto del globo si spegne quasi del tutto: si legge solo la faccia rivolta alla camera
+        vec3 wp = (modelMatrix * vec4(p, 1.0)).xyz;
+        vec3 gc = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        float facing = dot(normalize(wp - gc), normalize(cameraPosition - wp));
+        vA *= mix(1.0, 0.1, gw * smoothstep(0.08, -0.12, facing)) * (1.0 + 0.5 * gw);
         vCol = col;
       }`,
     fragmentShader: /* glsl */`

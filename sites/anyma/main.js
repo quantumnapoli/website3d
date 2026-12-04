@@ -16,6 +16,7 @@ import { createPlayer } from './js/player.js';
 import { createGate } from './js/gate.js';
 import { createVegas, SPHERE_R } from './js/vegas.js';
 import { createCrowd } from './js/crowd.js';
+import { particleLetters } from './js/letters.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,6 +30,12 @@ window.__score = score;
 const player = createPlayer({ score });
 $$('[data-deck-open]').forEach((a) => a.addEventListener('click', (e) => { if (!player) return; e.preventDefault(); player.open(); }));
 const gate = createGate({ score, gsap, reducedMotion });
+
+/* ---------------- lettere dei loghi che si sgretolano in punti (mouse e dito) ---------------- */
+for (const sel of ['.logo--hero', '.logo--aeden', '.logo--end']) {
+  let lastDust = 0;
+  particleLetters($(sel), { reducedMotion, onBurst: () => { const n = performance.now(); if (n - lastDust > 140) { lastDust = n; sfx('dust'); } } });
+}
 
 /* ---------------- suoni dell'interfaccia ---------------- */
 const sfx = (n) => { if (score) score.sfx(n); };
@@ -258,7 +265,42 @@ createExperience({
 
     /* ---------------- tour: righe ↔ marcatori ---------------- */
     const rows = $$('[data-dates] li');
-    let hover = -1, lastHot = -2;
+    let hover = -1, lastHot = -2, rotOff = 0;
+    // freccia dalla riga scelta alla città: tracciato, punta, anello che pulsa sulla città
+    const link = $('[data-tour-link]');
+    const [linkP, linkH, linkR, linkO] = ['.tour-link__p', '.tour-link__h', '.tour-link__r', '.tour-link__o'].map((q) => $(q, link));
+    let linkDraw = 0, linkOp = -1, linkFor = -2;
+    const drawLink = (i, vis, dt) => {
+      const q = i >= 0 && vis > 0.01 ? screenOf(i) : null;
+      const r = q ? rows[i].getBoundingClientRect() : null;
+      const on = q && r && r.bottom > 0 && r.top < innerHeight;
+      if (i !== linkFor) { linkFor = i; linkDraw = 0; }
+      const op = on ? Math.round(vis * 100) / 100 : 0;
+      if (op !== linkOp) { linkOp = op; link.style.opacity = op; }
+      if (!on) { linkDraw = 0; return; }
+      linkDraw = Math.min(1, linkDraw + dt * (reducedMotion ? 99 : 1.8));
+      const e = 1 - Math.pow(1 - linkDraw, 3);
+      // parte dal bordo destro della riga (su telefono, dal margine accanto alla riga)
+      const sx = Math.min(r.right + 14, innerWidth - 7), sy = r.top + r.height / 2;
+      const dx = q.x - sx, dy = q.y - sy;
+      const wide = dx > 90;
+      // verso destra esce orizzontale; con la città sopra o sotto sale lungo il margine
+      const c1x = wide ? sx + dx * 0.45 : sx, c1y = wide ? sy : sy + dy * 0.55;
+      const c2x = q.x - dx * 0.22 + (wide ? 0 : 46), c2y = q.y + (dy < 0 ? 70 : -70) * (wide ? 0.6 : 1);
+      // la linea si ferma prima del marcatore, lasciando spazio alla punta
+      let ux = q.x - c2x, uy = q.y - c2y;
+      const ul = Math.hypot(ux, uy) || 1;
+      ux /= ul; uy /= ul;
+      const ex = q.x - ux * 11, ey = q.y - uy * 11;
+      const n = (v) => v.toFixed(1);
+      linkP.setAttribute('d', `M${n(sx)} ${n(sy)}C${n(c1x)} ${n(c1y)} ${n(c2x)} ${n(c2y)} ${n(ex)} ${n(ey)}`);
+      linkP.style.strokeDashoffset = (1 - e).toFixed(3);
+      const hk = Math.max(0, (linkDraw - 0.75) / 0.25);
+      const px = -uy, py = ux, L = 8, W = L * 0.62;
+      linkH.setAttribute('d', `M${n(ex - ux * L + px * W)} ${n(ey - uy * L + py * W)}L${n(ex)} ${n(ey)}L${n(ex - ux * L - px * W)} ${n(ey - uy * L - py * W)}`);
+      for (const c of [linkR, linkO]) { c.setAttribute('cx', n(q.x)); c.setAttribute('cy', n(q.y)); }
+      for (const el of [linkH, linkR, linkO]) el.style.opacity = hk;
+    };
     rows.forEach((li, i) => {
       li.addEventListener('pointerenter', () => { hover = i; });
       li.addEventListener('pointerleave', () => { hover = -1; });
@@ -369,7 +411,8 @@ createExperience({
         const fade = seg(p, R('return', 0.1), R('return', 0.5));
         let scale;
         if (p < R('sphere', 0.5)) scale = sSignal * (1 - inside);
-        else scale = lerp(0, 0.62, grow) + (1.02 - 0.62) * toGlobe + 0.2 * toListen;
+        // nel tour il frutto si riduce a un piccolo nucleo al centro del globo, per lasciar leggere i continenti
+        else scale = lerp(0, 0.62, grow) - 0.3 * toGlobe + 0.9 * toListen;
         scale *= Math.max(0.001, I) * (1 - fade);
         core.scale.setScalar(Math.max(0.0001, scale));
         core.visible = scale > 0.002;
@@ -505,7 +548,12 @@ createExperience({
         const i1 = Math.min(UPCOMING.length - 1, i0 + 1);
         let a0 = globe.facing[i0], a1 = globe.facing[i1];
         if (a1 - a0 > Math.PI) a1 -= Math.PI * 2; else if (a0 - a1 > Math.PI) a1 += Math.PI * 2;
-        const rotY = -lerp(a0, a1, smooth(f - i0));
+        const rotBase = -lerp(a0, a1, smooth(f - i0));
+        // passando su una riga il globo gira verso quella città
+        let want = 0;
+        if (hover >= 0 && gVis > 0.3) { want = -globe.facing[hover] - rotBase; want = Math.atan2(Math.sin(want), Math.cos(want)); }
+        rotOff += (want - rotOff) * Math.min(1, dt * 3.2);
+        const rotY = rotBase + rotOff;
         globe.spin.rotation.y = rotY;
         fu.uGlobeRot.value = rotY;
         gVisNow = gVis;
@@ -526,6 +574,8 @@ createExperience({
           const y = Math.max(70, Math.min(innerHeight - 90, q.y));
           tip.style.transform = `translate3d(${Math.round(Math.max(8, x))}px, ${Math.round(y)}px, 0)`;
         } else if (lastTip !== -2) { tip.hidden = true; lastTip = -2; }
+        // la freccia arriva solo quando il globo si è formato
+        drawLink(hot, Math.min(clamp01((gVis - 0.55) / 0.3), seg(p, R('tour', 0.14), R('tour', 0.22))), dt);
         if (hot !== lastHot) {
           lastHot = hot;
           rows.forEach((li, i) => li.classList.toggle('is-hot', i === hot));

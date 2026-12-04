@@ -96,6 +96,52 @@ La scena Sphere è stata rifatta da capo e allungata (scroll da 140 a 260 vh). T
 
   La polvere di particelle si attenua per lasciare spazio a schermo e pubblico.
 
+### Settima richiesta (04/12/2026)
+
+> Altra cosa che puoi fare è che, quando crei il mondo, le date selezionate appaiono in un altro colore con uno sfondo. Si deve creare una freccia che arriva direttamente alla città. Il mappamondo deve dare l'idea di mondo, con gli stati e i continenti ben divisi, sempre in ottica di punti.
+>
+> [screenshot del pannello Spotify] Questa parte di apertura di Spotify non mi piace con lo scrolling. Trova una situazione un po' più figa, vedi tu; però non va bene così.
+>
+> [screenshot della hero con SCROLL] La scritta scroll la devi togliere. Fai una freccia sotto, diciamo, quasi sul bottom, che indica che devi scrollare al massimo.
+>
+> Poi mi devi dare la possibilità, secondo me, di avere qualche effetto sulle singole lettere: se ci passo col mouse magari diventa particellare, non lo so, vedi tu comunque qualcosa che sia figo.
+
+- **Globo a punti con stati e continenti** (`js/world-dots.js`, `js/field.js`):
+  - le particelle del globo si dispongono su una maschera delle terre emerse ricavata dai confini dei paesi di
+    **Natural Earth 1:50m** (pubblico dominio, pacchetto `world-atlas`);
+  - griglia a file di latitudine con passo 0,75° (17.370 punti di terra, 168 paesi, Antartide esclusa);
+  - lungo i confini i punti si spengono, così ogni stato resta separato da un filo scuro;
+  - i paesi confinanti hanno toni di blu diversi;
+  - l'emisfero nascosto si spegne quasi del tutto;
+  - durante il tour il frutto di cromo si riduce a un piccolo nucleo al centro, per lasciar leggere i continenti.
+
+  La maschera è un file statico (bitset in base64, ~19 KB). Si rigenera con `scripts/anyma-world-dots.mjs`, la cui intestazione
+  spiega come; le dipendenze servono solo lì, non al sito.
+- **Data scelta**: la riga attiva si riempie di una pillola blu che si srotola da sinistra, con il testo scuro.
+- **Freccia** (SVG sopra la scena, in `main.js`):
+  - una curva parte dal bordo destro della riga e arriva sulla città del globo;
+  - si disegna a ogni cambio di data, termina con una punta e con un anello che pulsa sulla città;
+  - segue il globo mentre gira e compare solo a globo formato;
+  - su telefono sale lungo il margine destro fino al globo, sopra all'elenco.
+
+  Passando con il mouse (o il dito) su una riga, il globo gira verso quella città.
+- **Player Spotify senza scorrimento verticale** (`js/player.js`):
+  - il pannello è una scheda compatta che si apre dal pulsante del player con una maschera (`clip-path`);
+  - il contenuto entra a scalare;
+  - sotto al player ufficiale, brani e album sono un **binario orizzontale di schede** con aggancio, frecce
+    avanti e indietro e un indicatore di posizione;
+  - si scorre con il trackpad, con la rotella (verticale → orizzontale), trascinando col mouse o col dito;
+  - la scheda del brano in ascolto è piena di blu, con l'equalizzatore, e si porta al centro quando si sceglie un brano.
+- **Freccia di scroll**: al posto della scritta "Scroll", in basso al centro, una linea su cui scorre un tratto blu verso una
+  punta che respira.
+- **Lettere che si sgretolano** (`js/letters.js`), sui loghi ANYMA (hero e finale) e ÆDEN:
+  - passando con il mouse, la lettera si scompone nei punti che la formano, campionati dal suo stesso tracciato SVG;
+  - i punti fuggono dal puntatore (i più veloci si accendono di blu) e tornano al loro posto con una molla;
+  - poi torna la lettera vettoriale;
+  - **variante touch**: lo stesso effetto passando con il dito sulle lettere, senza bloccare lo scroll;
+  - suono `dust` (fruscio di sabbia e un granello cristallino);
+  - disattivato con riduzione del movimento.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

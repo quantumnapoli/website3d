@@ -48,7 +48,6 @@ export function createPlayer({ score } = {}) {
   const nowT = $('[data-now]');
   const nowW = $('[data-now-w]');
   const list = $('[data-deck-list]');
-  const albums = $('[data-deck-albums]');
   const note = $('[data-spotify-note]');
   const slot = $('[data-spotify]');
   const bar = $('[data-deck-progress]');
@@ -59,19 +58,73 @@ export function createPlayer({ score } = {}) {
   const all = [...TRACKS, ...ALBUMS];
   const find = (id) => all.find((x) => x.id === id);
 
-  /* ---------- elenco dei brani ---------- */
+  /* ---------- binario dei brani: schede in orizzontale (brani, poi album) ---------- */
   TRACKS.forEach((it, i) => {
     const li = document.createElement('li');
-    li.innerHTML = `<button type="button" data-song="${it.id}"><span class="n mono">${String(i + 1).padStart(2, '0')}</span>`
-      + `<span class="t">${it.t}</span><span class="w mono">${it.w}</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>`;
+    li.innerHTML = `<button type="button" data-song="${it.id}"><span class="top"><span class="n mono">${String(i + 1).padStart(2, '0')}</span>`
+      + `<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="t">${it.t}</span><span class="w mono">${it.w}</span></button>`;
     list.appendChild(li);
   });
   ALBUMS.forEach((it) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.dataset.song = it.id; b.className = 'chip';
-    b.innerHTML = `<span class="mono">Album</span> ${it.t}`;
-    albums.appendChild(b);
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button" class="is-album" data-song="${it.id}"><span class="top"><span class="n mono">Album</span>`
+      + `<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="t">${it.t}</span><span class="w mono">Anyma</span></button>`;
+    list.appendChild(li);
   });
+
+  // frecce, indicatore di posizione, rotella verticale → orizzontale, trascinamento col mouse
+  const meter = $('[data-deck-meter]');
+  const arrows = [...deck.querySelectorAll('[data-rail]')];
+  const railMeter = () => {
+    const max = list.scrollWidth - list.clientWidth;
+    const w = list.clientWidth / list.scrollWidth;
+    const x = max > 0 ? list.scrollLeft / max : 0;
+    meter.style.width = `${(w * 100).toFixed(2)}%`;
+    meter.style.transform = `translateX(${(x * (1 / w - 1) * 100).toFixed(2)}%)`;
+    arrows[0].disabled = list.scrollLeft < 4;
+    arrows[1].disabled = list.scrollLeft > max - 4;
+  };
+  list.addEventListener('scroll', railMeter, { passive: true });
+  arrows.forEach((b) => b.addEventListener('click', () => {
+    list.scrollBy({ left: Number(b.dataset.rail) * list.clientWidth * 0.8, behavior: 'smooth' });
+  }));
+  list.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    list.scrollLeft += e.deltaY;
+  }, { passive: false });
+  let drag = null;
+  list.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, left: list.scrollLeft, moved: false };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 5) { drag.moved = true; list.classList.add('is-drag'); }
+    if (drag.moved) list.scrollLeft = drag.left - dx;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    if (!moved) return;
+    // il clic che chiude il trascinamento non deve far partire un brano
+    const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
+    window.addEventListener('click', stop, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener('click', stop, true), 0);
+    list.classList.remove('is-drag');
+    // riaggancia la scheda più vicina
+    const w = list.querySelector('li').offsetWidth + 8;
+    list.scrollTo({ left: Math.round(list.scrollLeft / w) * w, behavior: 'smooth' });
+  });
+  const reveal = (smooth) => {
+    const b = list.querySelector('.is-current');
+    if (!b) return;
+    const li = b.parentElement;
+    const left = li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2;
+    list.scrollTo({ left: Math.max(0, left), behavior: smooth ? 'smooth' : 'instant' });
+  };
 
   /* ---------- stato visivo ---------- */
   const paint = () => {
@@ -130,6 +183,7 @@ export function createPlayer({ score } = {}) {
     if (!it) return;
     current = it;
     paint();
+    if (isOpen()) reveal(true);
     if (failed) { fail(); return; }
     if (!controller) {
       if (autoplay) pending = it;
@@ -149,13 +203,14 @@ export function createPlayer({ score } = {}) {
     toggle.setAttribute('aria-expanded', 'true');
     if (!controller && !failed && !slot.dataset.mounting) { slot.dataset.mounting = '1'; mount(current || TRACKS[0]); }
     if (!current) { current = TRACKS[0]; paint(); }
+    requestAnimationFrame(() => { reveal(false); railMeter(); });
     if (focus) setTimeout(() => (list.querySelector('.is-current') || list.querySelector('button'))?.focus({ preventScroll: true }), 60);
   }
   function close() {
     if (!isOpen()) return;
     deck.classList.remove('is-open');
     toggle.setAttribute('aria-expanded', 'false');
-    setTimeout(() => { if (!isOpen()) panel.hidden = true; }, 420);
+    setTimeout(() => { if (!isOpen()) panel.hidden = true; }, 640);
     toggle.focus({ preventScroll: true });
   }
   toggle.addEventListener('click', () => (isOpen() ? close() : open()));
