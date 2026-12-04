@@ -183,8 +183,9 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }`;
 
 const personaVert = /* glsl */`
-uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uToOrb, uOrbR, uInk;
+uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uOrbR, uInk;
 uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin, uOrbC;
+uniform vec4 uLMap;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
 float vLumS; float vRv = 1.;
@@ -224,24 +225,41 @@ void main(){
 
 
   // CARICAMENTO: le particelle compongono le mezze facce ai lati dello schermo, poi volano nel ritratto
-  float lm = 1., lfade = 1.;
+  float lm = 1.;
   if (uLoad > 0.) {
     vec3 lp = aLoad.xyz * uLScale + uLOrigin;
     lp += aDir * .0025 * sin(uTime * 1.4 + aRnd.w * 40.) * uLScale;
     float rv = smoothstep(aRnd.x * .82, aRnd.x * .82 + .18, uLReveal);
     lp += aDir * vec3(1.6, 1.2, 1.) * (1. - rv) * (1. + aRnd.y);
-    // fine caricamento: le mezze facce vengono risucchiate nei due bottoni (sinistra nel blu, destra nel rosso)
-    float to = clamp(uToOrb * 1.5 - aRnd.y * .5, 0., 1.); to = to * to * (3. - 2. * to);
-    vec3 op = uOrbC + aDir * uOrbR * (.3 + aRnd.z * .7);
-    lp = mix(lp, op, to) + vec3(-aDir.y, aDir.x, 0.) * sin(to * 3.1416) * uOrbR * 1.6;
-    lfade = 1. - smoothstep(.78, 1., uToOrb);
-    float tt = clamp((1. - uLoad) * 1.45 - aRnd.y * .45, 0., 1.);
-    float e = tt * tt * (3. - 2. * tt);
-    vec3 arc = vec3(aDir.x * .9, aDir.y * .6 + .25, 1.2 + aRnd.z * 1.6) * sin(e * 3.1416);
-    p = mix(lp, p, e) + arc;
-    lm = e;
-    settle = mix(1., settle, e);
-    vLumS = mix(aLoad.w, aLE.x, e);
+    // al click, in due tempi:
+    // A) la mezza faccia trasla intera e si posa sulla testa del busto (naso sul naso, occhi sugli occhi)
+    // B) dalla mezza faccia le particelle si ridistribuiscono e completano il busto
+    vec3 lt = vec3(uLMap.x + aLoad.x * uLMap.w, uLMap.y + (aLoad.y - uLMap.z) * uLMap.w, aLoad.z * uLMap.w) * uPScale + uPOrigin;
+    float t = 1. - uLoad;
+    float A = ease(clamp(t / .48 - aRnd.z * .08, 0., 1.));
+    float B = ease(clamp((t - .4) / .6 * 1.35 - aRnd.y * .35, 0., 1.));
+    float sa = sin(A * 3.1416), sb = sin(B * 3.1416);
+    vec3 q = mix(lp, lt, A);
+    if (uMode < .5) {
+      // BLU — un'onda attraversa la faccia mentre scivola, poi le particelle ondeggiano fino al busto
+      q.z += sa * sin(aLoad.y * 9. - A * 9.) * .35;
+      q.y += sa * sin(aLoad.x * 14. - A * 7.) * .08;
+      vec3 r = mix(q, p, B);
+      r.y += sb * sin(B * 6.2832 + aLoad.y * 6. + aRnd.z * 2.) * .22;
+      r.z += sb * (.5 + aRnd.w * 1.2);
+      p = r;
+    } else {
+      // ROSSO — la faccia vibra e si gonfia mentre si sposta, poi esplode e si ricompone nel busto
+      q += aDir * sa * (.04 + aRnd.y * .12) * (1. + sin(uTime * 40. + aRnd.w * 60.) * .5);
+      vec3 r = mix(q, p, B);
+      r += aDir * sb * (.35 + aRnd.y * 1.6) + vec3(-aDir.y, aDir.x, 0.) * sb * .4;
+      p = r;
+    }
+    float prog = B;
+    lm = prog;
+    // in volo le particelle prendono il colore del bottone, poi si posano in inchiostro
+    settle = 1. - sin(prog * 3.1416) * .9;
+    vLumS = mix(aLoad.w, aLE.x, prog);
     vRv = rv;
   }
 
@@ -255,7 +273,7 @@ void main(){
   vLum = vLumS; vEdge = aLE.y * lm; vSettle = settle; vInk = uInk * lm;
   // bordo basso sfumato (il ritaglio finisce al petto)
   float fade = mix(1., mix(1., smoothstep(-1., -.74, position.y), settle), lm);
-  vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm) * lfade;
+  vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm);
 }`;
 
 const personaFrag = /* glsl */`
@@ -488,8 +506,11 @@ function buildScene(imgs) {
       uOrigin: { value: new THREE.Vector3() }, uPOrigin: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector3(99, 99, 0) },
       uC1: { value: new THREE.Vector3(...rgb('#3a3a40')) }, uGlow: { value: new THREE.Vector3(...rgb('#b9b9c2')) },
       uLoad: { value: 1 }, uLReveal: { value: 0 }, uLScale: { value: 1 }, uLOrigin: { value: new THREE.Vector3() }, uDim: { value: 1 },
-      uToOrb: { value: 0 }, uOrbR: { value: 0.3 }, uOrbC: { value: new THREE.Vector3() }, uInk: { value: 0 },
+      uOrbR: { value: 0.3 }, uOrbC: { value: new THREE.Vector3() }, uInk: { value: 0 },
     };
+    // naso e occhi misurati sulle foto (coordinate normalizzate sull'altezza): x naso e y occhi nel ritratto,
+    // y occhi nella mezza faccia, scala mezza faccia -> ritratto
+    u.uLMap = { value: new THREE.Vector4(...(idx === 0 ? [0.06, -0.2, -0.33, 0.6] : [-0.043, -0.205, -0.335, 0.6])) };
     u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: personaVert, fragmentShader: personaFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
@@ -554,9 +575,6 @@ function buildScene(imgs) {
     }
     people.forEach((p, i) => {
       p.u.uTime.value = t;
-      // Massimo (sinistra) nasce dal bottone blu, Guglielmo (destra) da quello rosso
-      const o = orbs[i === 0 ? 'blue' : 'red'];
-      if (o && o.pts.visible) { p.u.uOrbC.value.copy(o.u.uCenter.value); p.u.uOrbR.value = o.u.uRadius.value; }
       // fermi: appena girati l'uno verso l'altro, nessun movimento legato al mouse
       p.u.uTilt.value = i === 0 ? -0.06 : 0.06;
       p.u.uScatter.value = S.scatter;
@@ -587,30 +605,21 @@ function wave(th, x, y, prev) {
     .to(u.uRing, { value: 0, duration: 0.8, ease: 'power1.in' }, 1.4);
 }
 
-// ingresso delle due persone nel modo del bottone scelto
-const ENTER_DUR = { blue: 4.2, red: 4.4 };
-function enterPeople(theme, fromX, fromY) {
+// al click le mezze facce diventano i busti: a sinistra Massimo, a destra Guglielmo
+const ENTER_DUR = { blue: 4, red: 4.2 };
+function morphPeople(theme) {
   const th = THEMES[theme];
-  const origin = screenToWorld(fromX, fromY); origin.z = 2;
-  // l'impostazione avviene quando la timeline parte, non quando viene costruita
   const tl = gsap.timeline();
   tl.call(() => people.forEach((p) => {
     p.u.uC1.value.set(...rgb(th.c1));
     p.u.uGlow.value.set(...rgb(th.glow));
     p.u.uMode.value = th.mode;
-    p.u.uOrigin.value.copy(p.u.uOrbC.value.lengthSq() > 0 ? p.u.uOrbC.value : origin);
-    p.u.uInk.value = 1;
-    p.u.uExplode.value = 0;
-    gsap.killTweensOf([p.u.uLoad, p.u.uDim]);
-    p.u.uLoad.value = 0; p.u.uDim.value = 1;
-    p.u.uIn.value = reducedMotion ? 1 : 0.0001;
+    p.u.uInk.value = 1; p.u.uIn.value = 1; p.u.uExplode.value = 0;
   }), null, 0);
-  if (!reducedMotion) {
-    people.forEach((p, i) => {
-      tl.fromTo(p.u.uIn, { value: 0.0001 }, { value: 1, duration: ENTER_DUR[theme], ease: theme === 'blue' ? 'power1.out' : 'power2.inOut', immediateRender: false },
-        0.01 + i * (theme === 'blue' ? 0.15 : 0.08));
-    });
-  }
+  people.forEach((p, i) => {
+    tl.fromTo(p.u.uLoad, { value: 1 }, { value: 0, duration: reducedMotion ? 0.01 : ENTER_DUR[theme],
+      ease: theme === 'blue' ? 'power1.inOut' : 'power2.inOut', immediateRender: false }, 0.01 + i * 0.12);
+  });
   return tl;
 }
 
@@ -690,9 +699,9 @@ function choose(theme, btn) {
     .add(() => { S.dustTint = rgb(th.glow); }, 0.3)
     .to(S, { pull: 0, duration: 2.2, ease: 'power2.out' }, 0.7)
     .add(wave(th, cx, cy, null), 0.3)
-    .add(enterPeople(theme, cx, cy), 0.6)
-    .add(revealHero(), 0.6 + dur * 0.7)
-    .add(() => { busy = false; unlock(); }, 0.6 + dur);
+    .add(morphPeople(theme), 0.45)
+    .add(revealHero(), 0.45 + dur * 0.75)
+    .add(() => { busy = false; unlock(); }, 0.45 + dur);
 }
 
 // suono dell'ingresso, allineato all'animazione delle particelle
@@ -746,6 +755,86 @@ function splitWords(el, cls = 'w') {
   return $$(`.${cls} > span`, el);
 }
 
+// nuvola di particelle dei servizi (canvas 2D): cinque forme in 3D, una per servizio, che si trasformano l'una nell'altra
+function serviceDots(canvas) {
+  const ctx = canvas.getContext('2d');
+  const n = isMobile ? 1700 : 3400;
+  const R = Math.random;
+  const pick = (f) => Array.from({ length: n }, (_, i) => f(i));
+  const jit = (v, a) => v + (R() - 0.5) * a;
+  // 01 regia: un occhio (contorno a mandorla, iride, pupilla)
+  const eye = pick(() => {
+    const r = R();
+    if (r < 0.42) { const t = R() * Math.PI * 2; const up = Math.sin(t) >= 0 ? 1 : -1; return [Math.cos(t) * 1.15, up * Math.pow(Math.abs(Math.sin(t)), 1.4) * 0.55, jit(0, 0.06)]; }
+    if (r < 0.8) { const t = R() * Math.PI * 2; const rr = 0.42 + R() * 0.06; return [Math.cos(t) * rr, Math.sin(t) * rr, jit(0, 0.06)]; }
+    const t = R() * Math.PI * 2, rr = Math.sqrt(R()) * 0.18; return [Math.cos(t) * rr, Math.sin(t) * rr, jit(0.05, 0.04)];
+  });
+  // 02 siti 3D: un cubo di spigoli
+  const E = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+  const V = [0, 1, 2, 3, 4, 5, 6, 7].map((v) => [(v & 1 ? 1 : -1) * 0.68, (v & 2 ? 1 : -1) * 0.68, (v & 4 ? 1 : -1) * 0.68]);
+  const cube = pick(() => { const [a, b] = E[(R() * 12) | 0]; const t = R(); return V[a].map((c, j) => jit(c + (V[b][j] - c) * t, 0.03)); });
+  // 03 motion: un nodo a trifoglio, un'unica linea che si avvolge
+  const knot = pick(() => { const t = R() * Math.PI * 2; return [jit((Math.sin(t) + 2 * Math.sin(2 * t)) / 3, 0.07), jit((Math.cos(t) - 2 * Math.cos(2 * t)) / 3, 0.07), jit(-Math.sin(3 * t) / 3, 0.07)]; });
+  // 04 brand: il monogramma "2B"
+  const glyph = (() => {
+    const c = document.createElement('canvas'); c.width = 240; c.height = 160;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = '700 150px Geist, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('2B', 120, 86);
+    const d = g.getImageData(0, 0, 240, 160).data; const on = [];
+    for (let y = 0; y < 160; y += 2) for (let x = 0; x < 240; x += 2) if (d[(y * 240 + x) * 4] > 128) on.push([x, y]);
+    return pick(() => { const [x, y] = on[(R() * on.length) | 0] || [120, 80]; return [jit((x - 120) / 95, 0.01), jit(-(y - 82) / 95, 0.01), jit(0, 0.18)]; });
+  })();
+  // 05 AI: una scintilla a quattro punte con due stelle più piccole
+  const star = (cx, cy, s) => { let x, y; do { x = R() * 2 - 1; y = R() * 2 - 1; } while (Math.pow(Math.abs(x), 0.5) + Math.pow(Math.abs(y), 0.5) > 1); return [cx + x * s, cy + y * s, jit(0, 0.12 * s)]; };
+  const spark = pick(() => { const r = R(); return r < 0.74 ? star(-0.12, 0, 1.05) : r < 0.88 ? star(0.82, 0.62, 0.32) : star(0.78, -0.6, 0.22); });
+  const shapes = [eye, cube, knot, glyph, spark];
+  const rnd = pick(() => [R(), R(), R(), R() < 0.3 ? 1 : 0]);
+  const dir = pick(() => { const t = R() * Math.PI * 2, u = R() * 2 - 1, q = Math.sqrt(1 - u * u); return [Math.cos(t) * q, u, Math.sin(t) * q]; });
+  let m = 0, on = false, W = 0, H = 0, dpr = 1;
+  const size = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+  };
+  size();
+  window.addEventListener('resize', size);
+  const draw = () => {
+    if (!on) return;
+    const t = performance.now() / 1000;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const k = Math.min(3, Math.floor(m)), f = m - k;
+    const A = shapes[k], B = shapes[k + 1];
+    const ay = t * 0.35 + m * 1.2, ax = 0.32 + Math.sin(t * 0.3) * 0.08;
+    const ca = Math.cos(ay), sa = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+    const S = Math.min(W, H) * 0.38, X0 = W / 2, Y0 = H / 2;
+    for (let i = 0; i < n; i++) {
+      const r = rnd[i];
+      let e = Math.min(1, Math.max(0, (f - r[0] * 0.35) / 0.65)); e = e * e * (3 - 2 * e);
+      const sw = Math.sin(e * Math.PI) * (0.35 + r[1] * 0.6);
+      let x = A[i][0] + (B[i][0] - A[i][0]) * e + dir[i][0] * sw;
+      let y = A[i][1] + (B[i][1] - A[i][1]) * e + dir[i][1] * sw;
+      let z = A[i][2] + (B[i][2] - A[i][2]) * e + dir[i][2] * sw;
+      y += Math.sin(t * 1.3 + r[2] * 30) * 0.008;
+      const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+      const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
+      const p = 3.2 / (3.2 + z2);
+      const s = (1.6 + r[1] * 1.6) * p * (W < 600 ? 1.1 : 1.45);
+      ctx.globalAlpha = Math.min(1, 0.5 + p * 0.5);
+      ctx.fillStyle = r[3] ? '#060607' : '#f3f2ee';
+      ctx.fillRect(X0 + x1 * S * p - s / 2, Y0 - y2 * S * p - s / 2, s, s);
+    }
+  };
+  return {
+    setMorph(v) { m = Math.max(0, Math.min(4, v)); },
+    run(v) {
+      if (v === on) return;
+      on = v;
+      if (on) { size(); gsap.ticker.add(draw); } else { gsap.ticker.remove(draw); }
+    },
+  };
+}
+
 function setupSections() {
   // titoli di sezione: le parole salgono dalla propria riga
   $$('.js-rise').forEach((el) => {
@@ -792,19 +881,51 @@ function setupSections() {
     gsap.to('.manifesto__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: mf, start: 'top top', end: 'bottom bottom', scrub: true } });
   }
 
-  // SERVIZI — card che si impilano (sticky) e arretrano mentre arriva la successiva
-  const cards = $$('.svc');
-  cards.forEach((card, i) => {
-    const next = cards[i + 1];
-    gsap.from(card.querySelectorAll('.svc__title, .svc__text, .svc__tags li'), { autoAlpha: 0, y: 26, duration: 0.9, ease: 'power3.out', stagger: 0.06,
-      scrollTrigger: { trigger: card, start: 'top 70%' } });
-    gsap.fromTo(card.querySelector('.svc__art'), { rotation: -25, scale: 0.85 }, { rotation: 25, scale: 1.05, ease: 'none',
-      scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
-    if (!next) return;
-    const st = { trigger: next, start: 'top bottom', end: 'top 20%', scrub: true };
-    gsap.to(card, { scale: 0.9 + i * 0.012, ease: 'none', scrollTrigger: st });
-    gsap.to(card.querySelector('.svc__shade'), { opacity: 0.55, ease: 'none', scrollTrigger: { ...st } });
-  });
+  // SERVIZI — 024 (marquee opposti legati allo scroll) + scena pinnata: titoli che ruotano in 3D (031),
+  // indice e contatore, e una nuvola di particelle che prende una forma diversa per ogni servizio
+  const mq = $$('.mq__row');
+  if (mq.length) {
+    const st = { trigger: '.mq', start: 'top bottom', end: 'bottom top', scrub: true };
+    gsap.fromTo(mq[0], { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: st });
+    gsap.fromTo(mq[1], { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { ...st } });
+  }
+  const svx = $('.svx');
+  if (svx) {
+    const titles = $$('.svx__t', svx), texts = $$('.svx__x', svx), items = $$('.svx__index li', svx);
+    const cur = $('.svx__cur', svx);
+    const dots = serviceDots($('.svx__dots', svx));
+    const state = { m: 0 };
+    let shown = 0;
+    const sync = () => {
+      dots.setMorph(state.m);
+      const k = Math.round(state.m);
+      if (k === shown) return;
+      shown = k;
+      items.forEach((li, i) => li.classList.toggle('is-on', i === k));
+      cur.textContent = String(k + 1).padStart(2, '0');
+      gsap.fromTo(cur, { yPercent: 60, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+    };
+    gsap.set(titles.slice(1), { rotationX: -90, yPercent: 40, autoAlpha: 0 });
+    gsap.set(texts.slice(1), { autoAlpha: 0, y: 24 });
+    ScrollTrigger.create({ trigger: svx, start: 'top top', end: 'bottom bottom', pin: '.svx__stage', pinSpacing: false,
+      onToggle: (self) => dots.run(self.isActive) });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: 0.8 }, onUpdate: sync });
+    tl.fromTo('.svx__head, .svx__index, .svx__count', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.05 }, 0)
+      .from(titles[0], { rotationX: -90, yPercent: 40, autoAlpha: 0, duration: 0.4 }, 0)
+      .from(texts[0], { autoAlpha: 0, y: 24, duration: 0.4 }, 0.1)
+      .to({}, { duration: 0.5 });
+    titles.forEach((t, i) => {
+      if (!titles[i + 1]) return;
+      const at = tl.duration();
+      tl.to(t, { rotationX: 90, yPercent: -40, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, at)
+        .to(texts[i], { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' }, at)
+        .to(state, { m: i + 1, duration: 0.9, ease: 'power2.inOut' }, at)
+        .to(titles[i + 1], { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, at + 0.4)
+        .to(texts[i + 1], { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.55)
+        .to({}, { duration: 0.6 });
+    });
+    gsap.to('.svx__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: true } });
+  }
 
   // PORTFOLIO — effetti 011 (scroll orizzontale, lettere elastiche) + 001 (card che ruotano mentre passano)
   const work = $('.work');
@@ -821,12 +942,12 @@ function setupSections() {
         scrollTrigger: { trigger: work, start: 'top 80%', end: 'top 5%', scrub: 0.5 } });
     });
     $$('.proj', work).forEach((card) => {
-      const rot = (Math.random() * 4 + 3) * (Math.random() < 0.5 ? 1 : -1);
-      const yp = (Math.random() * 6 + 4) * (Math.random() < 0.5 ? 1 : -1);
+      const rot = (Math.random() * 2 + 2) * (Math.random() < 0.5 ? 1 : -1);
+      const yp = (Math.random() * 4 + 3) * (Math.random() < 0.5 ? 1 : -1);
       gsap.fromTo(card, { rotation: rot, yPercent: yp }, { rotation: -rot, yPercent: -yp, ease: 'none',
         scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: 'left 115%', end: 'right -15%', scrub: true } });
-      gsap.fromTo(card.querySelector('img'), { xPercent: -6 }, { xPercent: 6, ease: 'none',
-        scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: 'left right', end: 'right left', scrub: true } });
+      gsap.fromTo(card.querySelector('.proj__meta'), { x: 60, autoAlpha: 0 }, { x: 0, autoAlpha: 1, ease: 'power2.out',
+        scrollTrigger: { trigger: card, containerAnimation: scrollTween, start: 'left 95%', end: 'left 55%', scrub: true } });
     });
     gsap.to('.work__bar i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: work, start: 'top top', end: () => '+=' + dist(), scrub: true } });
   }
@@ -846,20 +967,16 @@ function setupSections() {
 let introTl;
 function intro() {
   const tl = introTl = gsap.timeline();
-  const fly = reducedMotion ? 0.01 : 2;
+  const fly = reducedMotion ? 0.01 : 1;
   if (useGL) {
     gsap.set('.intro__choice', { visibility: 'visible' });
     gsap.set(['.pick__label', '.intro__or', '.intro__title .line', '.intro__hint'], { autoAlpha: 0 });
-    // le sfere nascono dal proprio centro, mentre ci arrivano dentro le particelle delle facce
-    for (const k of ['blue', 'red']) {
-      const r = orbs[k].btn.getBoundingClientRect();
-      const c = screenToWorld(r.left + r.width / 2, r.top + r.height / 2);
-      orbs[k].u.uLineA.value.copy(c); orbs[k].u.uLineB.value.copy(c);
-    }
-    // a sinistra Massimo entra nel bottone blu, a destra Guglielmo in quello rosso
-    tl.to(people.map((p) => p.u.uToOrb), { value: 1, duration: fly, ease: 'power2.inOut', stagger: 0.08 }, 0.15)
-      .to([orbs.blue.u.uForm, orbs.red.u.uForm], { value: 1, duration: 1.3, ease: 'power2.out', stagger: 0.08 }, 0.15 + fly * 0.62)
-      .add(() => people.forEach((p) => { p.u.uLoad.value = 0; p.u.uIn.value = 0; }), 0.3 + fly);
+    // le mezze facce restano ai lati; i due bottoni nascono dalle due metà della barra
+    const lr = $('.intro__line').getBoundingClientRect();
+    const y = lr.top + lr.height / 2, mid = lr.left + lr.width / 2;
+    orbs.blue.u.uLineA.value.copy(screenToWorld(lr.left, y)); orbs.blue.u.uLineB.value.copy(screenToWorld(mid, y));
+    orbs.red.u.uLineA.value.copy(screenToWorld(mid, y)); orbs.red.u.uLineB.value.copy(screenToWorld(lr.right, y));
+    tl.to([orbs.blue.u.uForm, orbs.red.u.uForm], { value: 1, duration: 1.6, ease: 'power2.out', stagger: 0.1 }, 0.35);
   }
   // testi del caricamento via, la barra si chiude, compaiono i due bottoni
   tl.to(['.intro__count', '.intro__tag'], { autoAlpha: 0, y: -12, duration: 0.5, ease: 'power2.in' }, 0)
@@ -948,7 +1065,7 @@ async function start() {
   } else if (useGL) { useGL = false; noWebGLFallback(); }
   built = performance.now();
   await new Promise((res) => { const iv = setInterval(() => { if (load.shown >= 1) { clearInterval(iv); res(); } }, 50); });
-  // un attimo a 100%: le due facce si vedono intere prima di entrare nei bottoni
+  // un attimo a 100%: le due facce si vedono intere prima che nascano i bottoni
   if (useGL && !reducedMotion) await new Promise((res) => setTimeout(res, 900));
   gsap.ticker.remove(counter);
   sfx.setupToggle($('.js-sound'));

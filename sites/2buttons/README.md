@@ -20,7 +20,7 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   - `media/persona-a.png` / `.webp`: persona a sinistra (giacca nera), 477×680 RGBA
   - `media/persona-b.png` / `.webp`: persona a destra (camicia bianca e gilet), 448×680 RGBA
   - Le PNG servono al campionamento delle particelle, le webp al fallback senza WebGL.
-  - Persone del team indicate dal committente: **Guglielmo** e **Massimo** (ancora da abbinare a 01 e 02; i nomi non sono ancora nel sito).
+  - Persone del team indicate dal committente: **Massimo** (01, a sinistra) e **Guglielmo** (02, a destra).
   - Per sostituire una foto: scontornare, ritagliare sul bounding box (40 px di margine in alto), sovrascrivere i due file
     (stessa inquadratura a mezzo busto, mento al 40% dell'altezza: costante `HEAD_V` in `main.js`).
 - **Informazioni verificate**: solo il nome. Niente nomi delle persone, servizi, clienti o indirizzi finché non li fornisce il committente.
@@ -36,19 +36,16 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   Le immagini sono `media/loader-a.png` / `loader-b.png`; per cambiarle basta sovrascriverle.
   - Il contatore va al 50% con il caricamento reale dei file e poi sale fino a 100% in almeno 2,2 s, mentre le facce si completano.
   - A 100% resta fermo per circa 0,9 s.
-- **Niente secondo passaggio** (revisione del committente): finito il caricamento, le particelle di ciascuna faccia volano
-  dentro il proprio bottone. La faccia di sinistra va nel bottone blu, quella di destra nel rosso.
-  Le due metà della barra si chiudono e restano i due bottoni: non c'è "Entra" e non c'è un secondo click.
-- **Bottoni di particelle**: due sfere vive di particelle (guscio, nucleo luminoso, alone), circa 6.500 punti ciascuna
-  su desktop e 3.200 su mobile.
-  - All'hover si gonfiano, vorticano più veloci, alcune particelle si staccano in orbita e la polvere prende il loro colore.
-  - Non c'è attrazione verso il mouse.
-  - Il `<button>` resta nel DOM come area accessibile. Senza WebGL tornano i bottoni CSS.
-- **I busti diventano la hero**: al click, dal bottone di sinistra si forma **Massimo** e da quello di destra **Guglielmo**.
-  I busti sono **sempre neri** (inchiostro su sfondo colorato); cambia **solo lo sfondo**.
-  - **Blu = onda**: il gradiente si allarga come un'onda dal punto premuto e le particelle scorrono fuori dal bottone.
-  - **Rosso = esplosione**: le particelle esplodono dal proprio bottone e si ricompongono.
-  - "Riapri col rosso/blu" cambia solo il colore dello sfondo, con un leggero brivido delle particelle.
+- **Fine del caricamento** (revisione del committente): le due mezze facce **restano** ai lati e le due metà della barra
+  diventano i due bottoni. Non c'è "Entra" né un secondo passaggio.
+- **Bottoni di particelle**: due sfere vive (guscio, nucleo, alone). All'hover si gonfiano e vorticano; nessuna attrazione
+  verso il mouse. Il `<button>` resta nel DOM come area accessibile; senza WebGL tornano i bottoni CSS.
+- **Al click le mezze facce diventano i busti** della hero, in due tempi:
+  1. la mezza faccia trasla intera e si posa sulla testa del busto (naso sul naso, occhi sugli occhi: misure in `uLMap`);
+  2. le particelle si ridistribuiscono e completano il busto: a sinistra **Massimo**, a destra **Guglielmo**.
+  - **Blu = onda**: un'onda attraversa la faccia mentre scivola, poi le particelle ondeggiano in profondità.
+  - **Rosso = esplosione**: la faccia vibra e si gonfia mentre si sposta, poi esplode e si ricompone.
+  - I busti sono **sempre neri**; cambia solo lo sfondo. "Riapri col rosso/blu" cambia solo il colore.
 - **Suoni** (`sound.js`, Web Audio sintetizzato): ronzio all'hover, click alla pressione, onda o boato all'ingresso,
   tick sulla nav e interruttore on/off ricordato in `localStorage`.
   - I browser fanno partire l'audio solo dopo il primo click o tocco sulla pagina: l'hover suona da lì in poi.
@@ -64,15 +61,19 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   - **Creative Direction** a tutto schermo: le lettere si rimescolano prima di comporsi (catalogo GSAP 046
     letter_shuffle_reveal) e un anello di punti ruota in scrub, con la scena pinnata;
   - manifesto in tre frasi che si danno il cambio parola per parola (006 paragraph_highlight), con una barra di avanzamento.
-- **Servizi** (`#servizi`): "Cinque cose, fatte bene." con cinque carte impilate e sticky. Quando arriva la successiva,
-  la carta sotto si rimpicciolisce e si scurisce.
-  - Le cinque proposte: Creative Direction, Siti 3D immersivi, Motion & CGI, Brand identity, Contenuti con l'AI.
-  - **Testi e voci sono proposte da confermare** con Massimo e Guglielmo.
-- **Portfolio** (`#portfolio`): scorrimento orizzontale pinnato (011 horizontal_scroll) con le carte che ruotano
-  e si raddrizzano (001 card_stack) e il parallax delle immagini.
+- **Servizi** (`#servizi`):
+  - apertura con due righe giganti dei servizi che scorrono in direzioni opposte con lo scroll (024 opposing_marquee);
+  - scena pinnata: i titoli ruotano in 3D l'uno nell'altro (ispirata a 031 3d_slide_scroll), con indice a sinistra,
+    contatore e barra di avanzamento;
+  - al centro una nuvola di particelle (canvas 2D) cambia forma per ogni servizio: occhio (Creative Direction),
+    cubo (Siti 3D), nodo (Motion & CGI), monogramma "2B" (Brand identity), scintilla (Contenuti con l'AI);
+  - **testi e voci sono proposte da confermare** con Massimo e Guglielmo.
+- **Portfolio** (`#portfolio`): scorrimento orizzontale pinnato (011 horizontal_scroll) con le card che ruotano
+  appena e si raddrizzano (001 card_stack).
+  - Le card sono finestre di browser orizzontali con l'indirizzo del sito e la schermata intera della homepage
+    (scattata a 1440×900, `media/work/*.webp`): niente ritagli.
   - Le dieci carte sono i siti di questa repo: sei concept 3D di brand reali, marcati "Concept 3D", e quattro brand di
-    fantasia della Vol. 02.
-  - Nessun cliente né risultato inventato.
+    fantasia della Vol. 02. Nessun cliente né risultato inventato.
 - **Footer**: "2Buttons", "3D Creative Agency · Massimo & Guglielmo", torna su.
 - **Palette provvisoria**: nero `#060607`, carta `#f3f2ee`, blu `#3461ff` / `#0a1f6e`, rosso `#ff3b47` / `#5c0a12`
   (variabili in `style.css` e oggetto `THEMES` in `main.js`).
@@ -101,7 +102,7 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - [x] Transizioni non banali: onda di gradiente dal bottone, esplosione al cambio persona
 - [x] Reveal tipografici: titolo lettera per lettera, Creative Direction a lettere rimescolate, manifesto parola per parola
 - [x] Sezioni pinnate con timeline in scrub (Creative Direction, manifesto, portfolio orizzontale)
-- [x] Effetti GSAP dal catalogo `docs/gsap/` (046, 006, 011, 001), riscritti in `main.js`
+- [x] Effetti GSAP dal catalogo `docs/gsap/` (046, 006, 024, 031, 011, 001), riscritti in `main.js`
 - [x] Illuminazione dinamica: gradiente che segue il tema, contorni accesi
 - [x] Effetti particellari
 - [x] Microinterazioni: suoni su hover, pressione e click, sfere che si gonfiano, polvere attratta dal bottone

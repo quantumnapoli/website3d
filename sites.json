@@ -324,7 +324,7 @@
       "status": "wip",
       "lab": false,
       "category": "Agenzia · sito proprio",
-      "concept": "Loader a mezze facce di particelle che volano in due bottoni: il sinistro forma Massimo, il destro Guglielmo, busti neri su sfondo blu (onda) o rosso (esplosione), con suoni sintetizzati, Creative Direction, servizi e portfolio in GSAP",
+      "concept": "Loader a mezze facce di particelle; al click di uno dei due bottoni le mezze facce traslano e diventano i busti di Massimo e Guglielmo, neri su sfondo blu (onda) o rosso (esplosione). Suoni sintetizzati, Creative Direction, servizi con particelle che cambiano forma, portfolio orizzontale",
       "colors": {
         "bg": "#060607",
         "fg": "#f3f2ee",
