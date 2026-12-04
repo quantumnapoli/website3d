@@ -4,19 +4,23 @@
 // e muove lo sguardo, la pupilla che si dilata fino a diventare un tunnel di anelli, poi lo schermo si spegne cella per cella.
 // Modalità cinema (tasto "Play on the dome"): il video ufficiale della Sphere (uVid) scorre sui LED, avvolto attorno
 // al pubblico e riempie la cupola a 360°: 180° davanti al palco, il resto a specchio, lo zenit nel colore medio del cielo.
+// Lo sguardo segue il puntatore (uGaze, con saccadi decise in main.js); al clic sull'occhio la palpebra batte (uBlink)
+// e la pupilla si stringe per la luce (uFlinch).
 import * as THREE from 'three';
 import { SNOISE, HASH } from './glsl.js';
 
 export function createDome(radius = 12) {
   const u = {
     uL: { value: 0 }, uTime: { value: 0 }, uOn: { value: 0 }, uGain: { value: 0 }, uVid: { value: null }, uVidK: { value: 0 },
+    uGaze: { value: new THREE.Vector2() }, uGazeK: { value: 0 }, uBlink: { value: 0 }, uFlinch: { value: 0 },
     uBlue: { value: new THREE.Color('#2bb2fc') }, uSteel: { value: new THREE.Color('#c0ccda') },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */`
-      uniform float uL, uTime, uOn, uGain, uVidK;
+      uniform float uL, uTime, uOn, uGain, uVidK, uGazeK, uBlink, uFlinch;
+      uniform vec2 uGaze;
       uniform vec3 uBlue, uSteel;
       uniform sampler2D uVid;
       varying vec3 vDir;
@@ -36,17 +40,19 @@ export function createDome(radius = 12) {
         vec3 bg = vec3(0.01, 0.02, 0.05) + uBlue * 0.05 * (0.5 + 0.5 * snoise(vec3(d * 2.5 + t * 0.05)));
         bg += uBlue * 0.12 * smoothstep(0.92, 1.0, sin(d.y * 18.0 - t * 1.4));
         // apertura delle palpebre (con un battito ogni tanto) e dilatazione
-        float blink = smoothstep(0.985, 1.0, sin(t * 0.8));
+        float blink = max(smoothstep(0.985, 1.0, sin(t * 0.8)), uBlink);
         float open = smoothstep(0.04, 0.3, uL) * (1.0 - blink * 0.92);
         float dil = smoothstep(0.42, 0.72, uL);
         float upL = 0.5 * open * (1.0 - q.x * q.x) * (1.0 + 0.12 * q.x);
         float loL = -0.34 * open * (1.0 - q.x * q.x);
         float inEye = step(q.y, upL) * step(loL, q.y) * step(abs(q.x), 1.0) * step(0.0, front);
-        // lo sguardo si sposta piano
-        vec2 ic = vec2(sin(t * 0.37) * 0.07, cos(t * 0.29) * 0.025) * (1.0 - dil);
+        // lo sguardo: da solo si sposta piano; col puntatore lo insegue (con un tremito minimo, come un occhio vero)
+        vec2 drift = vec2(sin(t * 0.37) * 0.07, cos(t * 0.29) * 0.025);
+        vec2 look = uGaze + vec2(sin(t * 23.0), cos(t * 19.0)) * 0.003;
+        vec2 ic = mix(drift, look, uGazeK) * (1.0 - dil);
         r = length(q - ic);
         a = atan(q.y - ic.y, q.x - ic.x);
-        float pupilR = mix(0.12, 2.4, dil * dil) * (1.0 + 0.04 * sin(t * 1.7));
+        float pupilR = mix(0.12, 2.4, dil * dil) * (1.0 + 0.04 * sin(t * 1.7)) * (1.0 - 0.5 * uFlinch * (1.0 - dil));
         float irisR = max(0.36, pupilR + 0.25);
         // sclera: bianco caldo, più scura verso gli angoli (la curvatura del bulbo), capillari e angoli rosati
         vec3 scl = vec3(0.86, 0.84, 0.82) * (1.0 - 0.6 * smoothstep(0.25, 1.0, abs(q.x)));

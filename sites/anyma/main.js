@@ -9,7 +9,7 @@ import {
 } from './_shared/engine/immersive/index.js';
 import { customCursor } from './_shared/engine/core.js';
 import { createNucleus, glowTexture } from './js/nucleus.js';
-import { createField, createStars, FRUIT, PLAY_R } from './js/field.js';
+import { createField, createStars, FRUIT, PLAY_R, GLOBE_R } from './js/field.js';
 import { createDome } from './js/dome.js';
 import { createGlobe, UPCOMING, PAST } from './js/globe.js';
 import { createScore } from './js/score.js';
@@ -339,8 +339,8 @@ createExperience({
       cu.uRipT.value = 0;
       stir = Math.min(1, stir + 0.3);
     };
-    const pick = (e) => {
-      ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    const pick = (x, y) => {
+      ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
       ray.setFromCamera(ndc, camera);
       sph.set(core.position, core.scale.x * 1.12);
       if (core.scale.x < 0.05 || !ray.ray.intersectSphere(sph, hit)) return null;
@@ -348,25 +348,16 @@ createExperience({
     };
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const d = e.target.closest('a, button, .deck') ? null : pick(e);
+      const d = e.target.closest('a, button, .deck') ? null : pick(e.clientX, e.clientY);
       overBall(e.clientX, e.clientY, d);
       const c = cursor();
       if (c) c.classList.toggle('is-hover', !!d || !!e.target.closest('a, button'));
     }, { passive: true });
-    window.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a, button')) return;
-      const d = pick(e);
-      if (!d) return;
-      cu.uRipO.value.copy(d);
-      cu.uRipT.value = 0;
-      stir = Math.min(1, stir + 0.35);
-      sfx('drop');
-    });
     // variante touch: il dito che scorre sopra la palla la deforma e la fa suonare, senza bloccare lo scroll
     const touchBall = (e) => {
       const t = e.touches[0];
       if (!t || (e.target.closest && e.target.closest('a, button, .deck'))) return;
-      overBall(t.clientX, t.clientY, pick(t));
+      overBall(t.clientX, t.clientY, pick(t.clientX, t.clientY));
     };
     window.addEventListener('touchstart', touchBall, { passive: true });
     window.addEventListener('touchmove', touchBall, { passive: true });
@@ -410,6 +401,189 @@ createExperience({
     window.addEventListener('touchstart', touchPoint, { passive: true });
     window.addEventListener('touchmove', touchPoint, { passive: true });
     window.addEventListener('touchend', () => { ptHover = false; ptLast = null; }, { passive: true });
+
+    /* ---------------- interazioni della quindicesima richiesta ----------------
+       clic (o tocco breve e fermo: uno swipe resta scroll) → un solo effetto, nell'ordine palla, occhio, albero, onda;
+       globo: trascinamento col mouse, swipe orizzontale col dito. */
+    const tapBlocked = (e) => (e.target.closest && e.target.closest('a, button, .deck, .city-tip, [data-pbox], [data-film], [data-pfocus], [data-cine], [data-gate]')) || pf.on || cine.on;
+    const onTap = (fn) => {
+      let d = null;
+      window.addEventListener('pointerdown', (e) => {
+        if (tapBlocked(e)) { d = null; return; }
+        if (e.pointerType === 'mouse') { if (e.button === 0) fn(e.clientX, e.clientY); return; }
+        d = { x: e.clientX, y: e.clientY, t: performance.now() };
+      });
+      window.addEventListener('pointerup', (e) => {
+        if (e.pointerType === 'mouse' || !d) return;
+        const ok = Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12 && performance.now() - d.t < 500;
+        d = null;
+        if (ok) fn(e.clientX, e.clientY);
+      });
+    };
+    const toNdc = (x, y) => ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+    const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const zHit = new THREE.Vector3();
+    const onZ = (x, y) => { toNdc(x, y); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(zPlane, zHit); };
+
+    // 1 · palla: tonfo di metallo liquido. Si schiaccia e rimbalza, si irrigidisce in punte di ferrofluido,
+    // un'onda d'urto spinge via le particelle attorno e il bordo si accende di bianco
+    let splash = 0, splashT = 9;
+    const rimBase = cu.uRimColor.value.clone();
+    const tapBall = (x, y) => {
+      const d = pick(x, y);
+      if (!d || !core.visible) return false;
+      cu.uRipO.value.copy(d);
+      cu.uRipT.value = 0;
+      cu.uSeed.value.set(Math.random() * 60, Math.random() * 60, Math.random() * 60);
+      splash = Math.min(1.5, splash + 1);
+      splashT = 0;
+      stir = Math.min(1, stir + 0.6);
+      fu.uShock.value.set(core.position.x, core.position.y, core.position.z, 0);
+      sfx('splash');
+      return true;
+    };
+
+    // 2 · occhio nella cupola: segue il puntatore; al clic batte la palpebra e la pupilla si stringe
+    const domeS = new THREE.Sphere(new THREE.Vector3(), 12);
+    const EYE_E = new THREE.Vector3(0, 0.3, -1).normalize();
+    const EYE_X = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), EYE_E).normalize();
+    const EYE_Y = new THREE.Vector3().crossVectors(EYE_E, EYE_X);
+    const eyeHit = new THREE.Vector3(), eyeQv = new THREE.Vector2();
+    const gz = { x: 0, y: 0, fx: 0, fy: 0, last: 0, k: 0, seen: -1e9, blinkT: 9, flinch: 0, finger: null, fingerT: -1e9 };
+    // punto della cupola sotto le coordinate NDC, nello spazio dell'occhio (q come nello shader di dome.js)
+    const eyeQ = (nx, ny) => {
+      ndc.set(nx, ny);
+      ray.setFromCamera(ndc, camera);
+      if (!ray.ray.intersectSphere(domeS, eyeHit)) return null;
+      eyeHit.normalize();
+      if (eyeHit.dot(EYE_E) < 0.2) return null;
+      return eyeQv.set(eyeHit.dot(EYE_X) / 0.62, eyeHit.dot(EYE_Y) / 0.62);
+    };
+    const eyeLive = () => dome.visible && du.uL.value > 0.05 && du.uL.value < 0.5 && !cine.on && cine.k < 0.05;
+    const tapEye = (x, y) => {
+      if (!eyeLive()) return false;
+      const q = eyeQ((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+      if (!q || Math.abs(q.x) > 1.05 || q.y > 0.6 || q.y < -0.45) return false;
+      gz.blinkT = 0;
+      gz.flinch = 1;
+      sfx('blink');
+      return true;
+    };
+    // col dito: l'occhio guarda dove tocchi (per un secondo e mezzo), poi torna all'inclinazione del telefono
+    const fingerEye = (e) => { const t = e.touches[0]; if (t) { gz.finger = { x: (t.clientX / innerWidth) * 2 - 1, y: -(t.clientY / innerHeight) * 2 + 1 }; gz.fingerT = performance.now(); } };
+    window.addEventListener('touchstart', fingerEye, { passive: true });
+    window.addEventListener('touchmove', fingerEye, { passive: true });
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') gz.seen = performance.now(); }, { passive: true });
+
+    // 3 · albero di ÆDEN: al clic fiorisce (onda di luce dalle radici, petali che si staccano e tornano)
+    let treeNow = 0, bloomT = 99;
+    const onTree = (x, y) => {
+      if (treeNow < 0.6) return false;
+      const h = onZ(x, y);
+      return !!h && Math.abs(h.x) < 5.4 && h.y > -4.8 && h.y < 5.6;
+    };
+    const tapTree = (x, y) => {
+      if (!onTree(x, y)) return false;
+      if (bloomT < 1.2) return true;
+      bloomT = 0;
+      sfx('blossom');
+      return true;
+    };
+
+    // 4 · onda sonora (Listen): il puntatore vicino all'anello lo tira come una corda; attraversandolo lo pizzica,
+    // il clic lo pizzica forte. La nota dipende dal punto dell'anello.
+    const WAVE_R = 3.3;
+    let waveNow = 0, pullA = 0, pullT = 0, pullV = 0, waveSide = null, lastPluck = 0, pluckT = 99;
+    const noteAt = (a) => Math.round(((a + Math.PI) / (Math.PI * 2)) * 8) % 8;
+    const pluckAt = (a, v) => {
+      fu.uPluck.value.set(a, 0, Math.min(1, v), 0);
+      pluckT = 0;
+      sfx('pluck', { i: noteAt(a), v });
+    };
+    const overWave = (x, y) => {
+      if (waveNow < 0.5) { pullT = 0; waveSide = null; return false; }
+      const h = onZ(x, y);
+      if (!h) { pullT = 0; return false; }
+      const r = Math.hypot(h.x, h.y), dr = r - WAVE_R;
+      if (Math.abs(dr) > 1.3) { pullT = 0; waveSide = null; return false; }
+      pullA = Math.atan2(h.y, h.x);
+      pullT = dr * 0.75 * (1 - Math.abs(dr) / 1.3);
+      const side = dr > 0;
+      const now = performance.now();
+      if (waveSide !== null && side !== waveSide && now - lastPluck > 90) { lastPluck = now; pluckAt(pullA, 0.55); }
+      waveSide = side;
+      return true;
+    };
+    const tapWave = (x, y) => {
+      if (waveNow < 0.5) return false;
+      const h = onZ(x, y);
+      if (!h || Math.abs(Math.hypot(h.x, h.y) - WAVE_R) > 1.4) return false;
+      pluckAt(Math.atan2(h.y, h.x), 1);
+      return true;
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.target.closest('a, button, .deck')) return;
+      const hot = overWave(e.clientX, e.clientY) || (eyeLive() && (() => {
+        const q = eyeQ((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+        return !!q && Math.abs(q.x) < 1 && q.y < 0.55 && q.y > -0.4;
+      })()) || onTree(e.clientX, e.clientY) || (gVisNow > 0.5 && onGlobe(e.clientX, e.clientY));
+      const c = cursor();
+      if (c && hot) c.classList.add('is-hover');
+    }, { passive: true });
+    const touchWave = (e) => { const t = e.touches[0]; if (t && !(e.target.closest && e.target.closest('a, button, .deck'))) overWave(t.clientX, t.clientY); };
+    window.addEventListener('touchstart', touchWave, { passive: true });
+    window.addEventListener('touchmove', touchWave, { passive: true });
+    window.addEventListener('touchend', () => { pullT = 0; waveSide = null; }, { passive: true });
+
+    onTap((x, y) => { if (!tapBall(x, y) && !tapEye(x, y) && !tapTree(x, y)) tapWave(x, y); });
+
+    // 5 · globo del tour: si fa girare a mano, con inerzia; lasciato stare finisce il giro e torna sulla data del tour
+    const globeS = new THREE.Sphere(new THREE.Vector3(), GLOBE_R * 1.08);
+    let spinOff = 0, spinV = 0, spinDrag = null, spinIdle = 0, spinAcc = 0, lastSpinSfx = 0;
+    const onGlobe = (x, y) => { toNdc(x, y); ray.setFromCamera(ndc, camera); return ray.ray.intersectsSphere(globeS); };
+    const spinBy = (dx) => {
+      const now = performance.now();
+      const d = dx * (innerWidth < 700 ? 0.012 : 0.007);
+      const dtS = Math.max(0.008, (now - spinDrag.t) / 1000);
+      spinOff += d;
+      spinV = spinV * 0.4 + (d / dtS) * 0.6;
+      spinDrag.t = now;
+      spinIdle = 0;
+      spinAcc += Math.abs(d);
+      if (spinAcc > 0.35 && now - lastSpinSfx > 60) { spinAcc = 0; lastSpinSfx = now; sfx('spin', Math.min(1, Math.abs(spinV) / 8)); }
+    };
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || gVisNow < 0.5 || tapBlocked(e) || !onGlobe(e.clientX, e.clientY)) return;
+      e.preventDefault();
+      spinDrag = { x: e.clientX, t: performance.now() };
+      spinV = 0;
+      document.documentElement.classList.add('is-spin');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!spinDrag || e.pointerType !== 'mouse') return;
+      spinBy(e.clientX - spinDrag.x);
+      spinDrag.x = e.clientX;
+    }, { passive: true });
+    const spinEnd = () => { if (!spinDrag) return; if (performance.now() - spinDrag.t > 160) spinV = 0; spinDrag = null; document.documentElement.classList.remove('is-spin'); };
+    window.addEventListener('pointerup', spinEnd);
+    window.addEventListener('pointercancel', spinEnd);
+    // variante touch: swipe orizzontale sul globo (quello verticale resta scroll della pagina)
+    let tSpin = null;
+    window.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      tSpin = t && e.touches.length === 1 && gVisNow > 0.5 && !tapBlocked(e) && onGlobe(t.clientX, t.clientY) ? { x0: t.clientX, y0: t.clientY, lock: null } : null;
+    }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      if (!tSpin || !t) return;
+      const dx = t.clientX - tSpin.x0, dy = t.clientY - tSpin.y0;
+      if (tSpin.lock === null && Math.hypot(dx, dy) > 10) tSpin.lock = Math.abs(dx) > Math.abs(dy) * 1.2;
+      if (!tSpin.lock) return;
+      if (!spinDrag) { spinDrag = { x: t.clientX, t: performance.now() }; spinV = 0; }
+      spinBy(t.clientX - spinDrag.x);
+      spinDrag.x = t.clientX;
+    }, { passive: true });
+    window.addEventListener('touchend', () => { if (tSpin && tSpin.lock) spinEnd(); tSpin = null; }, { passive: true });
 
     /* ---------------- flyer: passaggio, clic, tocco ---------------- */
     let flyVisNow = 0, flyHot = -1, flyHotK = 0, flyFront = -1, flyTurn = 0, flyDown = null;
@@ -783,7 +957,11 @@ createExperience({
     };
 
     // aggancio per le verifiche automatiche (posizione a schermo delle città, bande audio)
-    window.__anyma = { cityScreen: (i) => screenOf(i), bands: () => ({ ...sbRef() }) };
+    window.__anyma = {
+      cityScreen: (i) => screenOf(i), bands: () => ({ ...sbRef() }),
+      // stato delle interazioni (quindicesima richiesta): palla, occhio, albero, onda, globo
+      fx: () => ({ splash, splashT, gaze: [gz.x, gz.y, gz.k], blinkT: gz.blinkT, tree: treeNow, bloomT, wave: waveNow, pluckT, pull: pullV, spinOff, eye: eyeLive() }),
+    };
 
     /* ---------------- intro ---------------- */
     const intro = { v: reducedMotion ? 1 : 0 };
@@ -885,6 +1063,15 @@ createExperience({
         else scale = lerp(0, 0.62, grow) - 0.3 * toGlobe + 0.9 * toListen;
         scale *= Math.max(0.001, I) * (1 - fade) * (1 - env(p, R('flyers', 0.88), R('watch', 0.2), R('watch', 0.86), R('listen', 0.12)));
         core.scale.setScalar(Math.max(0.0001, scale));
+        // tonfo al clic: la palla si schiaccia e rimbalza (gelatina), le punte escono di colpo e rientrano piano
+        splashT += dt;
+        splash *= Math.exp(-dt * 1.9);
+        if (splash > 0.002) {
+          const jig = Math.min(1, splash) * Math.sin(splashT * 19) * Math.exp(-splashT * 3.2) * 0.2;
+          core.scale.x *= 1 + jig; core.scale.y *= 1 - jig; core.scale.z *= 1 + jig * 0.6;
+        }
+        cu.uSplash.value = splash * (1 - Math.exp(-splashT * 30));
+        fu.uShock.value.w = Math.min(99, fu.uShock.value.w + dt);
         core.visible = scale > 0.002;
         core.position.copy(FRUIT).multiplyScalar(p > R('sphere', 0.5) ? 1 - toGlobe : 0);
         core.rotation.y = t * 0.06;
@@ -916,10 +1103,11 @@ createExperience({
         stir *= Math.exp(-dt * 1.3);
         cu.uStir.value += (stir - cu.uStir.value) * Math.min(1, dt * 5);
         cu.uRipT.value += dt;
-        cu.uRim.value = 0.35 + 0.5 * Math.max(listenOn * kick, beat * 0.6);
+        cu.uRim.value = 0.35 + 0.5 * Math.max(listenOn * kick, beat * 0.6) + splash * 2.4;
+        cu.uRimColor.value.copy(rimBase).lerp(whiteC, Math.min(1, splash * 0.9));
 
         halo.position.copy(core.position);
-        halo.scale.setScalar(Math.max(0.001, scale) * (6.5 + listenOn * kick * 1.5 + beat * 0.5 + sb.low * 2.2));
+        halo.scale.setScalar(Math.max(0.001, scale) * (6.5 + listenOn * kick * 1.5 + beat * 0.5 + sb.low * 2.2 + splash * 2.5));
         halo.material.opacity = 0.42 * (1 - inside * (1 - grow));
 
         /* punto di luce: all'inizio (prima dell'intro) e alla fine */
@@ -957,6 +1145,17 @@ createExperience({
           + seg(p, R('watch', 0.86), R('listen', 0.22), lin)
           + seg(p, R('return', 0.05), R('return', 0.6), lin);
         fu.uStage.value = stage1;
+        // albero di ÆDEN a fuoco (per il clic) e fioritura in corso
+        treeNow = clamp01(1 - Math.abs(stage1 - 2) * 1.6) * (p > R('sphere', 0.9) && p < R('tour', 0.2) ? 1 : 0);
+        bloomT = Math.min(99, bloomT + dt);
+        fu.uBloom.value = bloomT;
+        // onda sonora: corda tirata dal puntatore e pizzico che corre lungo l'anello
+        waveNow = listenOn * clamp01(stage1 - 4.4) * (1 - clamp01(stage1 - 5.3));
+        if (waveNow < 0.5) pullT = 0;
+        pullV += (pullT - pullV) * Math.min(1, dt * 9);
+        fu.uPull.value.set(pullA, pullV, 0, 0);
+        pluckT = Math.min(99, pluckT + dt);
+        fu.uPluck.value.y = pluckT;
         playHotK += (playHot - playHotK) * Math.min(1, dt * 5);
         playKick *= Math.exp(-dt * 2.2);
         fu.uPlayHot.value = playHotK;
@@ -978,6 +1177,27 @@ createExperience({
         du.uL.value = seg(p, S(0.62), S(0.97), lin);
         du.uTime.value = t;
         dome.visible = domeOn > 0.002 && camera.position.length() < 11.9;
+        // occhio: lo sguardo va verso il puntatore (il mouse, il dito appena posato o l'inclinazione del telefono),
+        // a scatti brevi come le saccadi vere; senza nessuno da guardare torna a vagare da solo
+        if (dome.visible && du.uL.value < 0.6) {
+          const fingerOn = now - gz.fingerT < 1500;
+          const gsrc = fingerOn ? gz.finger : fine && now - gz.seen < 6000 ? pointer : tilt.active ? { x: tilt.x * 0.8, y: tilt.y * 0.8 } : null;
+          const q = gsrc ? eyeQ(gsrc.x, gsrc.y) : null;
+          if (q) {
+            const tx = THREE.MathUtils.clamp(q.x * 0.34, -0.5, 0.5);
+            const ty = THREE.MathUtils.clamp(q.y * 0.3, -0.12, 0.14);
+            if (Math.hypot(tx - gz.fx, ty - gz.fy) > 0.03 || now - gz.last > 350) { gz.fx = tx; gz.fy = ty; gz.last = now; }
+          }
+          gz.k += ((q ? 1 : 0) - gz.k) * Math.min(1, dt * (q ? 4 : 0.8));
+          gz.x += (gz.fx - gz.x) * Math.min(1, dt * 20);
+          gz.y += (gz.fy - gz.y) * Math.min(1, dt * 20);
+          du.uGaze.value.set(gz.x, gz.y);
+          du.uGazeK.value = gz.k;
+        }
+        gz.blinkT += dt;
+        gz.flinch *= Math.exp(-dt * 0.9);
+        du.uBlink.value = gz.blinkT < 0.3 ? Math.pow(Math.sin(Math.PI * gz.blinkT / 0.3), 0.6) : 0;
+        du.uFlinch.value = gz.flinch * smooth(clamp01((gz.blinkT - 0.12) / 0.3));
         const camR = camera.position.length();
 
         /* Las Vegas: solo con la camera fuori dalla sfera, nel tratto della Sphere */
@@ -1040,7 +1260,18 @@ createExperience({
         let want = 0;
         if (hover >= 0 && gVis > 0.3) { want = -globe.facing[hover] - rotBase; want = Math.atan2(Math.sin(want), Math.cos(want)); }
         rotOff += (want - rotOff) * Math.min(1, dt * 3.2);
-        const rotY = rotBase + rotOff + seg(p, R('flyers', 0), R('watch', 0.3), lin) * Math.PI * 1.6;
+        // giro a mano: inerzia, poi dopo un paio di secondi fermo finisce il giro e torna sulla data del tour
+        if (!spinDrag) {
+          spinOff += spinV * dt;
+          spinV *= Math.exp(-dt * 1.4);
+          spinIdle += dt;
+          if (spinIdle > 2.2 && Math.abs(spinV) < 0.25) {
+            const home = Math.round(spinOff / (Math.PI * 2)) * Math.PI * 2;
+            spinOff += (home - spinOff) * Math.min(1, dt * 1.6);
+          }
+          if (gVisNow < 0.05) { spinOff = 0; spinV = 0; }
+        }
+        const rotY = rotBase + rotOff + spinOff + seg(p, R('flyers', 0), R('watch', 0.3), lin) * Math.PI * 1.6;
         globe.spin.rotation.y = rotY;
         fu.uGlobeRot.value = rotY;
         gVisNow = gVis;

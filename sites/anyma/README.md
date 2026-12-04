@@ -370,6 +370,43 @@ Per rendere gli effetti più definiti:
   - Ora il listener si aggiunge sempre, e il permesso si chiede dentro il gesto: al primo tocco e di nuovo al tasto del film.
   - Verificato con sensori simulati: partenza, rotazione di 90°, giro completo, sguardo in alto e in basso, ritorno al palco.
 
+### Quindicesima richiesta (04/12/2026)
+
+> Allora, devi far seguire l'occhio al mouse: lega l'occhio che sta all'interno della sfera al mouse. Poi aggiungi altri cinque elementi. Uno è che nel secondo blocco, se clicchi sulla palla, deve succedere qualcosa. Altri inventali tu.
+
+**L'occhio segue il puntatore** (`js/dome.js`, `main.js`).
+- Il puntatore si proietta sulla cupola e l'iride va verso quel punto, con saccadi brevi come un occhio vero e un tremito minimo.
+- Desktop: segue il mouse. Telefono: guarda dove si posa il dito (per un secondo e mezzo), poi segue l'inclinazione del telefono.
+- Senza nessuno da guardare torna a vagare da solo.
+
+**Cinque interazioni nuove.** Ognuna funziona col clic del mouse e col tocco; un tocco breve e fermo conta come clic,
+uno swipe resta scroll.
+1. **Palla, secondo blocco (Genesys)**: clic = tonfo di metallo liquido (`js/nucleus.js`, `js/field.js`).
+   - Si schiaccia e rimbalza come una gelatina.
+   - La superficie si irrigidisce in punte di ferrofluido, più alte dal lato colpito, e rientra piano.
+   - Un'onda d'urto spinge via le particelle attorno e il bordo si accende di bianco. Suono `splash`.
+   - Vale ovunque la palla sia in scena, anche in Listen.
+2. **Occhio**: clic = la palpebra batte e la pupilla si stringe come davanti a una luce. Suono `blink`.
+3. **Albero di ÆDEN**: clic = fioritura.
+   - Un'onda di luce sale dalle radici alla chioma.
+   - Le particelle della chioma si staccano come petali, scendono girando e dopo qualche secondo tornano sul ramo.
+   - Suono `blossom`.
+4. **Globo del tour**: si fa girare a mano, trascinando col mouse o con uno swipe orizzontale (quello verticale resta scroll).
+   - Ha inerzia e uno scatto da ingranaggio a ogni tratto (`spin`).
+   - Lasciato stare finisce il giro e torna sulla data del tour; tooltip e marcatori seguono la rotazione.
+5. **Onda sonora (Listen)**: l'anello di particelle è una corda.
+   - Il puntatore o il dito vicino lo tira verso di sé.
+   - Attraversarlo lo pizzica piano; un clic lo pizzica forte e due onde corrono lungo l'anello in versi opposti.
+   - La nota (`pluck`) è sulla scala della colonna sonora e dipende dal punto toccato.
+
+Verifiche:
+- Script Playwright temporaneo su desktop e mobile: ogni interazione è scattata e ne ho guardato lo screenshot.
+  - Sguardo a destra e a sinistra, palpebra e pupilla.
+  - Punte della palla, fioritura in due momenti, pizzico e corda tirata.
+  - Globo trascinato col mouse e con lo swipe: inerzia e ritorno al giro completo.
+- `test-sites` e `check-immersive` passano.
+- `perf` (rendering software) resta nel rumore: 23,6 fps contro 24,4.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

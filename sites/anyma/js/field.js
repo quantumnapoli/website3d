@@ -3,6 +3,8 @@
 // è un volo organico e reversibile, deciso solo dallo scroll.
 //   0 polvere orbitale · 1 griglia della cupola · 2 albero di ÆDEN · 3 globo a punti (terre e confini reali)
 //   · 4 tasto play (scena Watch) · 5 onda sonora · 6 collasso nel nucleo
+// Interazioni: onda d'urto dal nucleo cliccato (uShock), fioritura dell'albero (uBloom), corda dell'onda sonora
+// tirata dal puntatore (uPull) e pizzicata al clic (uPluck).
 import * as THREE from 'three';
 import { rng } from './glsl.js';
 import { STEP, BITS, TONES } from './world-dots.js';
@@ -232,6 +234,8 @@ export function createField({ count = 18000, cities = [] } = {}) {
     uNear: { value: 1 },
     uTime: { value: 0 }, uStage: { value: 0 }, uIntro: { value: 0 }, uBurst: { value: 0 }, uPush: { value: new THREE.Vector4(0, 0, 0, 0) },
     uPlayHot: { value: 0 }, uPlayKick: { value: 0 },
+    uShock: { value: new THREE.Vector4(0, 0, 0, 99) }, uBloom: { value: 99 },
+    uPull: { value: new THREE.Vector4(0, 0, 0, 0) }, uPluck: { value: new THREE.Vector4(0, 99, 0, 0) },
     uPix: { value: 1 }, uSize: { value: 62 }, uWave: { value: 0 }, uBright: { value: 1 },
     uGlobeRot: { value: 0 }, uGlobeTilt: { value: 0.32 }, uFruit: { value: FRUIT.clone() },
     uCols: { value: ['#9fb3c8', '#6fcaff', '#7ee8d6', '#8fd6ff', '#bfe6ff', '#cfe9ff', '#ffffff'].map((c) => new THREE.Color(c)) },
@@ -239,8 +243,8 @@ export function createField({ count = 18000, cities = [] } = {}) {
   const mat = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
-      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright, uNear, uBurst, uPlayHot, uPlayKick;
-      uniform vec4 uPush;
+      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright, uNear, uBurst, uPlayHot, uPlayKick, uBloom;
+      uniform vec4 uPush, uShock, uPull, uPluck;
       uniform vec3 uFruit;
       uniform vec3 uCols[7];
       attribute vec3 aB, aC, aD, aP, aE, aF;
@@ -264,6 +268,16 @@ export function createField({ count = 18000, cities = [] } = {}) {
         float hgt = clamp((C.y + 4.1) / 9.0, 0.0, 1.0);
         C.x += sin(t * 0.7 + C.y * 0.5 + aR.z * 2.0) * 0.07 * hgt * hgt;
         C.z += cos(t * 0.6 + C.x * 0.4) * 0.05 * hgt * hgt;
+        // fioritura (clic sull'albero): un'onda di luce sale dalle radici alla chioma; le particelle della chioma
+        // si staccano come petali, scendono girando nel vento e dopo qualche secondo tornano al loro ramo
+        float bloomFront = uBloom * 0.85;
+        float bloomLit = exp(-pow(hgt - bloomFront, 2.0) * 60.0) * step(uBloom, 3.0);
+        if (uBloom < 6.0 && aR.x > 0.78 && hgt > 0.5) {
+          float lt = max(0.0, uBloom - hgt * 1.18);
+          float pk = smoothstep(0.0, 0.5, lt) * (1.0 - smoothstep(3.2, 5.2, lt));
+          vec3 drift = vec3(sin(aR.z * 40.0 + lt * 1.3) * 0.9 + lt * 0.45, -lt * 0.85 + sin(lt * 2.0 + aR.w * 9.0) * 0.25, cos(aR.w * 33.0 + lt * 1.1) * 0.9);
+          C += drift * pk * (0.6 + aR.y * 0.8);
+        }
         // 3 · globo: inclinazione + rotazione (identiche al gruppo dei marcatori)
         vec3 D = aD;
         D.xz = rot(D.xz, -uGlobeRot);
@@ -280,7 +294,15 @@ export function createField({ count = 18000, cities = [] } = {}) {
         float ang = atan(aE.y, aE.x);
         float rad = length(aE.xy);
         rad += (sin(ang * 6.0 + t * 2.2) * 0.26 + sin(ang * 15.0 - t * 3.6) * 0.08) * uWave * (0.5 + aR.x);
-        vec3 E = vec3(cos(ang) * rad, sin(ang) * rad, aE.z);
+        // corda: il puntatore vicino all'anello lo tira verso di sé (uPull: angolo, spostamento radiale)
+        float dPull = atan(sin(ang - uPull.x), cos(ang - uPull.x));
+        rad += uPull.y * exp(-dPull * dPull * 7.0);
+        // pizzico: due onde partono dal punto toccato e corrono in versi opposti lungo l'anello, smorzandosi
+        float dPl = abs(atan(sin(ang - uPluck.x), cos(ang - uPluck.x)));
+        float plF = uPluck.y * 2.6;
+        float plW = sin((dPl - plF) * 14.0) * exp(-pow(dPl - plF, 2.0) * 9.0) * exp(-uPluck.y * 1.3) * uPluck.z;
+        rad += plW * 0.55;
+        vec3 E = vec3(cos(ang) * rad, sin(ang) * rad, aE.z + plW * 0.4);
         // 6 · collasso nel nucleo
         vec3 F = aF;
 
@@ -300,9 +322,21 @@ export function createField({ count = 18000, cities = [] } = {}) {
           float dd = length(dp);
           p += k5 * uPush.w * (dp / max(dd, 1e-3)) * exp(-dd * dd * 2.2) * 0.9;
         }
+        // onda d'urto dal nucleo cliccato: un guscio che si allarga e spinge via le particelle, poi tornano
+        float shock = 0.0;
+        if (uShock.w < 4.0) {
+          vec3 sd = p - uShock.xyz;
+          float sl = length(sd);
+          float front = uShock.w * 7.5;
+          shock = exp(-pow(sl - front, 2.0) * 0.9) * exp(-uShock.w * 1.1);
+          p += (sd / max(sl, 1e-3)) * shock * (0.9 + aR.y * 1.4);
+        }
 
         vec3 col = mix(uCols[0], uCols[1], k1); col = mix(col, uCols[2], k2); col = mix(col, uCols[3], k3); col = mix(col, uCols[4], kp); col = mix(col, uCols[5], k4); col = mix(col, uCols[6], k5);
         col *= 1.0 + kp * (1.0 - k4) * uPlayHot * 0.5;
+        col += vec3(0.75, 1.0, 0.95) * bloomLit * k2 * (1.0 - k3) * 1.6;
+        col += vec3(0.7, 0.9, 1.0) * shock * 1.4;
+        col += vec3(0.6, 0.85, 1.0) * k4 * (1.0 - k5) * (abs(plW) * 2.5 + abs(uPull.y) * exp(-dPull * dPull * 7.0) * 1.5);
         // globo: tono per paese (confinanti diversi), città quasi bianche
         float gw = k3 * (1.0 - kp);
         vec3 tc = aG < 0.5 ? vec3(0.95, 0.98, 1.0) : aG < 1.5 ? vec3(0.56, 0.84, 1.0) : aG < 2.5 ? vec3(0.33, 0.66, 1.0) : aG < 3.5 ? vec3(0.8, 0.9, 1.0) : vec3(0.42, 0.84, 0.9);

@@ -1,5 +1,5 @@
 // Il nucleo: cromo liquido su icosfera. Lo spostamento (rumore, frutto, rigonfiamento sotto il puntatore,
-// onda al tocco) è calcolato nel vertex shader; le normali si ricavano per differenze finite,
+// onda al tocco, punte di ferrofluido al clic) è calcolato nel vertex shader; le normali si ricavano per differenze finite,
 // così i riflessi PBR seguono davvero la superficie che si muove.
 import * as THREE from 'three';
 import { SNOISE } from './glsl.js';
@@ -16,14 +16,15 @@ export function createNucleus({ detail = 32, iridescence = true } = {}) {
     uTime: { value: 0 }, uAmp: { value: 0.06 }, uFreq: { value: 0.85 }, uApple: { value: 0 },
     uPtr: { value: new THREE.Vector3(0, 0, 1) }, uPtrAmt: { value: 0 }, uStir: { value: 0 },
     uRipO: { value: new THREE.Vector3(0, 0, 1) }, uRipT: { value: 10 },
+    uSplash: { value: 0 }, uSeed: { value: new THREE.Vector3() },
     uPulse: { value: 0 }, uRim: { value: 0.5 }, uRimColor: { value: new THREE.Color('#2bb2fc') },
   };
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-uniform float uTime, uAmp, uFreq, uApple, uPtrAmt, uRipT, uPulse, uStir;
-uniform vec3 uPtr, uRipO;
+uniform float uTime, uAmp, uFreq, uApple, uPtrAmt, uRipT, uPulse, uStir, uSplash;
+uniform vec3 uPtr, uRipO, uSeed;
 ${SNOISE}
 vec3 nucleus(vec3 p){
   vec3 d = normalize(p);
@@ -45,6 +46,11 @@ vec3 nucleus(vec3 p){
   float ang = acos(clamp(dot(d, uRipO), -1.0, 1.0));
   float w = ang - uRipT * 2.4;
   r += sin(w * 16.0) * exp(-w * w * 22.0) * exp(-uRipT * 1.1) * 0.07;
+  // clic: il metallo liquido si irrigidisce in punte, come un ferrofluido vicino a un magnete, più alte dal lato colpito
+  if (uSplash > 0.002) {
+    float sp = max(0.0, snoise(d * 5.5 + uSeed));
+    r += uSplash * pow(sp, 2.2) * (0.55 + 0.45 * max(0.0, dot(d, uRipO))) * 0.75;
+  }
   return d * r;
 }`)
       .replace('#include <beginnormal_vertex>', `

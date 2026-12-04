@@ -256,6 +256,43 @@ export function createScore() {
     jump(t) { sweep(t, 1.3, 260, 5200, 0.42, 3); osc('sine', 55, t + 0.9, 0.9, 0.2, sfxBus, 38, 0.2); },
     // tocco sul nucleo: goccia di cromo
     drop(t) { both(osc('sine', 420, t, 0.32, 0.2, sfxBus, 1300, 0.002)); both(osc('sine', 2100, t + 0.03, 0.18, 0.03, sfxBus)); },
+    // clic sulla palla: tonfo liquido che affonda, schizzo che sale e qualche bolla intonata che ricade
+    splash(t) {
+      osc('sine', 160, t, 0.7, 0.5, sfxBus, 38, 0.003);
+      sweep(t, 0.5, 5200, 700, 0.32, 1.6);
+      both(osc('sine', 520, t, 0.25, 0.12, sfxBus, 1600, 0.002));
+      [0, 2, 4, 5].forEach((k, i) => both(osc('sine', mtof(SCALE[k] + 12), t + 0.09 + i * 0.07, 0.22, 0.045, sfxBus, mtof(SCALE[k] + 19), 0.004)));
+    },
+    // clic sull'occhio: la palpebra che si chiude (un fruscio morbido) e una nota di vetro quando si riapre
+    blink(t) {
+      sweep(t, 0.16, 1800, 600, 0.12, 1.8);
+      osc('sine', 140, t + 0.02, 0.12, 0.12, sfxBus, 90);
+      both(osc('sine', 1760, t + 0.2, 0.5, 0.035, sfxBus, null, 0.03));
+    },
+    // clic sull'albero: arpeggio che sale con l'onda di luce, poi foglie (rumore alto) che cadono
+    blossom(t) {
+      [57, 64, 69, 72, 76, 81].forEach((m, i) => both(osc('sine', mtof(m), t + i * 0.12, 1.6, 0.05, sfxBus, null, 0.02)));
+      sweep(t + 0.6, 1.8, 9000, 3000, 0.06, 1.2);
+    },
+    // globo trascinato: uno scatto di ingranaggio ogni tanto, più alto quando gira veloce (v 0..1)
+    spin(t, v = 0.5) {
+      osc('triangle', 900 + v * 1400, t, 0.05, 0.06, sfxBus, 500 + v * 600);
+      sweep(t, 0.12, 2200 + v * 3000, 900, 0.035, 3);
+    },
+    // onda sonora pizzicata: una corda (sega filtrata che si chiude) sulla scala del brano, i = nota
+    pluck(t, o = {}) {
+      const i = o.i ?? 0, v = Math.min(1, o.v ?? 1);
+      const f = mtof(SCALE[((i % SCALE.length) + SCALE.length) % SCALE.length] - 12);
+      const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = f;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+      lp.frequency.setValueAtTime(f * 10, t); lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + 0.9);
+      const e = ctx.createGain();
+      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(0.11 * v, t + 0.004);
+      e.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o1.connect(lp).connect(e); e.connect(sfxBus); both(e);
+      o1.start(t); o1.stop(t + 1.5);
+      osc('sine', f * 2, t, 0.6, 0.03 * v, sfxBus);
+    },
     // cambio di scena: un respiro grave
     scene(t) { sweep(t, 0.9, 180, 1400, 0.14, 2); osc('sine', 73.42, t, 1.2, 0.12, sfxBus, 55, 0.25); },
     // attraversamento dello schermo della Sphere: soffio che sale e colpo grave
@@ -279,6 +316,7 @@ export function createScore() {
   const LOUD = {
     hover: 4, twinkle: 9, dust: 4.5, note: 3, spark: 3.5, arm: 4.5, blob: 2.6, toggle: 3, open: 2.4, close: 4.5,
     select: 2.6, click: 2.3, city: 1.4, jump: 1.4, drop: 1.7, scene: 2.2, bloom: 1.3, warp: 0.9, enter: 0.75,
+    splash: 1.1, blink: 2.6, blossom: 2.4, spin: 3, pluck: 2.4,
   };
   let lastSfx = 0;
   function sfx(name, arg, force = false) {

@@ -365,6 +365,8 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 /* ---------- cursore ---------- */
 .cursor { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
 .cursor.is-hover { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
+/* globo trascinato a mano: niente selezione del testo sopra, cursore a mano chiusa */
+html.is-spin, html.is-spin * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
 
 /* ---------- mobile ---------- */
 @media (max-width: 760px) {
