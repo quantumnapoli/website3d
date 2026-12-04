@@ -90,7 +90,8 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 
 ## Stato e note
 
-- Stato: completo in locale, **non ancora pubblicato** (nessun progetto Netlify creato; `status: "dev"` in `sites.json`).
+- Stato: **pubblicato** il 04/12/2026 su https://anyma-3d-concept.netlify.app (progetto Netlify `anyma-3d-concept`).
+  Test remoto `scripts/test-sites.mjs --remote`: PASS; screenshot remoti desktop e mobile di ogni battuta controllati.
 - Pesi: 196 KB di codice e media del sito (più `_shared/`); nessun video, nessuna immagine oltre a `media/thumb.jpg` (miniatura per il portfolio, ripresa dal sito stesso).
 - Prestazioni (`scripts/perf.mjs`, GPU software swiftshader, valori pessimistici): **29,7 fps** medi contro 8,6 di CHROMA e 6,5 di MODULAR
   misurati allo stesso modo. Particelle: 20 000 desktop, 12 000 fascia media, 6 600 mobile; DPR adattivo del motore.

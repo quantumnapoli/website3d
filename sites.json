@@ -322,7 +322,10 @@
       "name": "Anyma",
       "sector": "music",
       "official": "https://www.anyma.com/",
-      "status": "dev",
+      "netlify": "anyma-3d-concept",
+      "siteId": "f7e2caa6-a83e-49e7-a293-e2e86e37aad1",
+      "url": "https://anyma-3d-concept.netlify.app",
+      "status": "live",
       "category": "Artista · live audiovisivi",
       "concept": "ÆDEN — dal segnale al mondo: cromo liquido, cupola LED, giardino di particelle e globo del tour, tutto in tempo reale",
       "colors": {
