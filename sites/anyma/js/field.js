@@ -198,7 +198,7 @@ export function createField({ count = 18000, cities = [] } = {}) {
 
   const u = {
     uNear: { value: 1 },
-    uTime: { value: 0 }, uStage: { value: 0 }, uIntro: { value: 0 },
+    uTime: { value: 0 }, uStage: { value: 0 }, uIntro: { value: 0 }, uBurst: { value: 0 }, uPush: { value: new THREE.Vector4(0, 0, 0, 0) },
     uPix: { value: 1 }, uSize: { value: 62 }, uWave: { value: 0 }, uBright: { value: 1 },
     uGlobeRot: { value: 0 }, uGlobeTilt: { value: 0.32 }, uFruit: { value: FRUIT.clone() },
     uCols: { value: ['#9fb3c8', '#6fcaff', '#7ee8d6', '#8fd6ff', '#cfe9ff', '#ffffff'].map((c) => new THREE.Color(c)) },
@@ -206,7 +206,8 @@ export function createField({ count = 18000, cities = [] } = {}) {
   const mat = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
-      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright, uNear;
+      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright, uNear, uBurst;
+      uniform vec4 uPush;
       uniform vec3 uFruit;
       uniform vec3 uCols[6];
       attribute vec3 aB, aC, aD, aE, aF;
@@ -249,6 +250,15 @@ export function createField({ count = 18000, cities = [] } = {}) {
         float fly = k1 * (1.0 - k1) + k2 * (1.0 - k2) + k3 * (1.0 - k3) + k4 * (1.0 - k4) + k5 * (1.0 - k5);
         vec3 sw = vec3(sin(aR.z * 31.0 + t * 0.9 + p.y * 0.3), cos(aR.w * 27.0 + t * 0.7 + p.x * 0.3), sin(aR.x * 23.0 - t * 0.8 + p.z * 0.3));
         p += sw * fly * 2.6;
+        // punto di luce finale: il nucleo si apre a nebulosa (uBurst) e le particelle fuggono dal puntatore (uPush)
+        if (uBurst > 0.001 || uPush.w > 0.001) {
+          vec3 fd = normalize(aF + vec3(1e-4));
+          p += fd * k5 * uBurst * (0.5 + aR.x * 2.6);
+          p += k5 * uBurst * 0.45 * vec3(sin(aR.z * 40.0 + t * 3.0), cos(aR.w * 37.0 + t * 2.6), sin(aR.x * 29.0 - t * 2.2));
+          vec3 dp = p - uPush.xyz;
+          float dd = length(dp);
+          p += k5 * uPush.w * (dp / max(dd, 1e-3)) * exp(-dd * dd * 2.2) * 0.9;
+        }
 
         vec3 col = mix(uCols[0], uCols[1], k1); col = mix(col, uCols[2], k2); col = mix(col, uCols[3], k3); col = mix(col, uCols[4], k4); col = mix(col, uCols[5], k5);
         // globo: tono per paese (confinanti diversi), città quasi bianche

@@ -195,6 +195,23 @@ La scena Sphere è stata rifatta da capo e allungata (scroll da 140 a 260 vh). T
 
 Con riduzione del movimento le animazioni si fermano; i suoni restano legati all'interruttore del suono.
 
+### Decima richiesta (04/12/2026)
+
+> Fai reagire anche il punto di luce sopra la scritta finale
+
+Il punto di luce finale è uno sprite luminoso più tutte le particelle del sito raccolte in un nucleo di pochi decimi di unità
+(`js/field.js`, fase 5).
+
+- **Passaggio** (mouse, o dito che scorre):
+  - il punto si gonfia e respira, il nucleo si apre a nebulosa (`uBurst`);
+  - le particelle vicine al puntatore vengono spinte via (`uPush`);
+  - suoni `spark` (luccichio che sale) all'ingresso e `twinkle` (note alte della pentatonica, più acute in alto)
+    muovendosi sopra.
+- **Clic o tocco**: un'esplosione di luce che si richiude da sola in qualche secondo, con il suono `bloom`
+  (colpo grave, soffio e accordo di La minore).
+
+A riposo il codice in più non viene eseguito: le uniform valgono zero.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

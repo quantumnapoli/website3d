@@ -314,6 +314,45 @@ createExperience({
     window.addEventListener('touchmove', touchBall, { passive: true });
     window.addEventListener('touchend', () => { ptrTarget = 0; lastPx = null; }, { passive: true });
 
+    /* ---------------- punto di luce finale: si apre al passaggio, fiorisce al clic (mouse e dito) ---------------- */
+    const ptPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const ptHit = new THREE.Vector3();
+    let ptNow = 0, ptHover = false, ptBurst = 0, ptKick = 0, ptPush = 0, ptLastTw = 0, ptLast = null;
+    const ptAt = (x, y) => {
+      if (ptNow < 0.3) return null;
+      ndc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      if (!ray.ray.intersectPlane(ptPlane, ptHit)) return null;
+      return ptHit;
+    };
+    const overPoint = (x, y, target) => {
+      const h = target && target.closest && target.closest('a, button, .deck') ? null : ptAt(x, y);
+      const near = h && h.length() < 0.8;
+      if (near && !ptHover) sfx('spark');
+      ptHover = !!near;
+      if (h) fu.uPush.value.set(h.x, h.y, h.z, fu.uPush.value.w);
+      if (near) {
+        const now = performance.now();
+        const sp = ptLast ? Math.hypot(x - ptLast.x, y - ptLast.y) : 0;
+        ptPush = Math.min(1, ptPush + sp * 0.01);
+        if (sp > 5 && now - ptLastTw > 140) { ptLastTw = now; sfx('twinkle', Math.round((1 - y / innerHeight) * 10)); }
+        const c = cursor(); if (c) c.classList.add('is-hover');
+      }
+      ptLast = near ? { x, y } : null;
+    };
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') overPoint(e.clientX, e.clientY, e.target); }, { passive: true });
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a, button, .deck')) return;
+      const h = ptAt(e.clientX, e.clientY);
+      if (!h || h.length() > 0.9) return;
+      ptKick = 1;
+      sfx('bloom');
+    });
+    const touchPoint = (e) => { const t = e.touches[0]; if (t) overPoint(t.clientX, t.clientY, e.target); };
+    window.addEventListener('touchstart', touchPoint, { passive: true });
+    window.addEventListener('touchmove', touchPoint, { passive: true });
+    window.addEventListener('touchend', () => { ptHover = false; ptLast = null; }, { passive: true });
+
     /* ---------------- tour: righe ↔ marcatori ---------------- */
     const rows = $$('[data-dates] li');
     let hover = -1, lastHot = -2, rotOff = 0;
@@ -505,9 +544,18 @@ createExperience({
 
         /* punto di luce: all'inizio (prima dell'intro) e alla fine */
         const pt = Math.max(1 - I, seg(p, R('return', 0.3), R('return', 0.7)) * 0.75);
+        ptNow = pt * seg(p, R('return', 0.2), R('return', 0.5));
+        if (ptNow < 0.3) { ptHover = false; ptKick = 0; }
+        // apertura: un respiro al passaggio, un'esplosione al clic che si richiude da sola
+        ptKick *= Math.exp(-dt * 1.6);
+        ptPush *= Math.exp(-dt * 1.8);
+        const burstT = (ptHover ? 0.35 + 0.12 * Math.sin(t * 3.1) : 0) + ptKick * 1.6;
+        ptBurst += (burstT - ptBurst) * Math.min(1, dt * (burstT > ptBurst ? 7 : 2.4));
+        fu.uBurst.value = ptBurst * Math.min(1, ptNow * 1.5);
+        fu.uPush.value.w = (ptHover ? 0.45 : 0) + ptPush * 0.6;
         point.position.copy(core.position);
-        point.scale.setScalar(0.6 + pt * 1.6 + Math.sin(t * 2.2) * 0.08);
-        point.material.opacity = pt;
+        point.scale.setScalar((0.6 + pt * 1.6 + Math.sin(t * 2.2) * 0.08) * (1 + ptBurst * 0.7));
+        point.material.opacity = Math.min(1, pt * (1 + ptBurst * 0.4));
         point.visible = pt > 0.002;
 
         /* anelli */

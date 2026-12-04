@@ -205,6 +205,17 @@ export function createScore() {
       both(osc('sine', f, t, 0.55, 0.09, sfxBus, null, 0.006));
       osc('triangle', f * 2, t, 0.18, 0.03, sfxBus);
     },
+    // punto di luce finale: un luccichio che sale (passaggio), note alte (movimento), una fioritura con accordo (clic)
+    spark(t) {
+      [1318.5, 1760, 2093, 2637].forEach((f, i) => both(osc('sine', f, t + i * 0.035, 0.9, 0.028, sfxBus, null, 0.05)));
+      sweep(t, 0.6, 3000, 9000, 0.04, 4);
+    },
+    twinkle(t, i = 0) { both(osc('sine', mtof(SCALE[((i % SCALE.length) + SCALE.length) % SCALE.length] + 12), t, 0.4, 0.03, sfxBus)); },
+    bloom(t) {
+      osc('sine', 110, t, 1.4, 0.28, sfxBus, 55, 0.01);
+      sweep(t, 1.0, 400, 8000, 0.22, 2);
+      [440, 659.25, 880, 987.77, 1318.5].forEach((f, i) => both(osc('sine', f, t + 0.05 + i * 0.04, 2.4, 0.04, sfxBus, null, 0.08)));
+    },
     // palla di metallo liquido: un "bloop" che sale, con una goccia di rumore filtrato; v = agitazione 0..1, y = altezza 0..1
     blob(t, o = {}) {
       const v = Math.min(1, o.v ?? 0.4), y = Math.min(1, Math.max(0, o.y ?? 0.5));
