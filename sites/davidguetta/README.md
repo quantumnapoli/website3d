@@ -1,8 +1,11 @@
-# David Guetta — La notte più lunga
+# David Guetta — Six times No. 1 (v2)
 
 > Valgono sempre anche `docs/PROMPT-BASE.md` (livello di qualità) e `docs/BRIEF.md` (regole operative).
+> La prima versione (video MiniMax H3 + tessere a specchio) è archiviata in `v1/` ed è online su `/v1/`.
 
 ## Prompt del progetto
+
+Prompt iniziale (v1):
 
 > Secondo me dobbiamo rifare il sito a David: il sito è vecchio e l'agenzia che lo gestisce non esiste più, quindi vai, fai questo.
 >
@@ -10,108 +13,98 @@
 >
 > Non utilizzare ancora Higgsfield. Puoi utilizzare e cercare di creare un video utilizzando il modello più economico al momento, come Minimax H3. Fai diversi video di pochi secondi da inserire all'interno della pagina per lo scroll, ma devi inventarti qualcosa di veramente wow.
 
-Contesto (dalla stessa conversazione): David Guetta è n. 1 della DJ Mag Top 100 DJs 2026, per la sesta volta.
+Revisione del committente dopo la v1 (vale questa), con il logo ufficiale allegato:
+
+> No, secondo me è esagerato, hai fatto una cosa troppo pacchiana. Prima di tutto devi giocare sul logo e poi deve essere una cosa più pulita. Eviterei i video ed eviterei quel 3D fatto in quel modo. Giochiamo sul particellare. Non buttare questo: vediamo un attimo di capire se possiamo riutilizzarlo, però devi fare una cosa molto più pulita. Dobbiamo giocare molto con i font. Il sito deve essere in inglese. Vedi un attimo.
 
 ## Dati del progetto
 
 - **Brand**: David Guetta (DJ e produttore, Parigi, 1967)
 - **Settore** (`sector`): `music`
-- **Sito ufficiale**: https://www.davidguetta.com (non raggiungibile dalla rete di questo ambiente: audit non eseguito)
+- **Sito ufficiale**: https://www.davidguetta.com
 - **Pubblico / obiettivo**: concept da presentare al management per il rifacimento del sito ufficiale
-- **Materiali forniti**: nessuno. Nessuna foto ufficiale e nessun logo usati (vedi "Scelte" sotto).
+- **Lingua del sito**: inglese (richiesta del committente); README e commenti nel codice restano in italiano.
+- **Materiali forniti**: logo ufficiale (bianco su nero, PNG 600×600), vettorializzato in `media/brand/logo.svg`
+  (potrace, sorgente in `raw/davidguetta/ref/`).
 - **Informazioni verificate**: scheda fatti con fonte per ogni riga in `FACTS.md`. Sul sito si usano **solo** quei fatti.
 
-### Scelte (deroghe dichiarate al BRIEF)
+### Scelte (deroghe dichiarate al BRIEF e a PROMPT-BASE)
 
-- **Video con MiniMax H3 (ElevenLabs Flows), non Higgsfield MAGI-2**: richiesta esplicita del committente in questo progetto.
-- **Niente foto ufficiali e niente logo**: il sito ufficiale non è raggiungibile da qui per l'audit, e il volto di una persona
-  reale non va generato con l'AI. Il personaggio è raccontato con tipografia, 3D e video ambientali senza persone.
-  Il wordmark è tipografico (Archivo Expanded), non il logo registrato: in fase di pitch si sostituisce col logo vero.
-- **Clip non concatenate per ultimo fotogramma**: ogni clip è un piano sequenza a sé (un capitolo = un luogo);
-  i passaggi tra capitoli sono fatti in HTML/WebGL (wipe a maschera + morph del 3D), come chiede `PROMPT-BASE.md`.
+- **Niente video**: il committente li ha esclusi nella revisione. Il movimento è tutto in WebGL e tipografia.
+- **Niente 3D a mesh**: al posto delle tessere a specchio, un unico sistema di particelle (24.000 su desktop, 9.000 su mobile).
+- **Monocromo**: nero `#060606` e bianco `#F4F4F1`, un solo momento blu `#2340FF` (I'm Good (Blue)). Niente accenti per capitolo.
+- **Niente foto e niente volti generati**: il personaggio è raccontato con logo, numeri e tipografia.
+- **v1 riutilizzata**: copy e fatti (`FACTS.md`), struttura cronologica, motore condiviso; la v1 resta consultabile su `/v1/`.
 
 ## Concept
 
-- **Idea portante**: *Una notte lunga quarant'anni.* Lo scroll è un'unica notte che parte da un seminterrato di Parigi
-  a metà anni Ottanta e finisce davanti al Monolito, lo show del 2026. Ogni capitolo è un luogo della sua storia.
-- **Prodotto eroe (3D)**: 1.400 tessere a specchio (InstancedMesh). Sono la materia della notte: compongono il
-  **Monolito** (hero), diventano la **mirror ball** di Parigi, il **vinile** della discografia, i **coriandoli** di Ibiza,
-  il **cuore** di "When Love Takes Over", la **griglia laser** del Future Rave, l'**onda blu** di "I'm Good (Blue)",
-  il **6** dei sei titoli DJ Mag e infine di nuovo il Monolito.
-- **Processo raccontato dallo scroll**: la carriera in ordine cronologico, dal 1984 circa al Monolith Tour del 2027.
-- **Particelle**: polvere nel fascio di luce e punti luce della mirror ball; coriandoli a Ibiza.
-- **Morphing**: le tessere passano da una forma all'altra (9 stati) seguendo lo scroll.
-- **Palette**: nero notte `#050505`, bianco osso `#F3F1EC`, un accento per capitolo: magenta Parigi `#E0218A`,
-  alba `#FF7A2F`, violetto titanio `#7B5CFF`, laser `#9DFF3A`, blu `#1E3BFF`, lime Monolito `#C8FF2E`.
-- **Font**: Archivo (asse larghezza 62–125, titoli in Expanded Black) + IBM Plex Mono per date e dati.
-- **Call to action**: sì, una sola nel finale ("Entra nel sito ufficiale" → davidguetta.com) più il link nella nav.
-
-## Video
-
-- **Generatore**: ElevenLabs Flows, modello **MiniMax H3** (`minimax-h3`), 768p, 16:9, 6 s, ~2.186 crediti ElevenLabs a clip.
-- **Piano sequenza**: ogni clip è un'unica ripresa continua, senza tagli né dissolvenze, senza persone e senza testo.
-- **Verifica**: `scripts/check-video.sh` + contact sheet per ogni clip (tabella sotto). ID dei job in `raw/davidguetta/video-jobs.json`.
-- **Costo totale**: 6 clip × 2.186 = 13.116 crediti ElevenLabs (circa 2,19 $). Nessuna clip rigenerata.
-- **Encoding**: 1280 px, all-intra per lo scrub (`scripts/encode-scrub.sh`), 1,5–3,8 MB a clip; `thumb.jpg` e `preview.mp4` dalla clip 01.
-
-| clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
-|---|---|---|---|---|---|---|
-| 01 | Parigi, anni '80 | seminterrato a volta, velluto rosso, mirror ball, dolly-in | 6,6 s | 2.186 | OK | `media/v1-paris.mp4` |
-| 02 | Discografia | macro della puntina nel solco del vinile, carrellata | 6,6 s | 2.186 | OK | `media/v2-vinyl.mp4` |
-| 03 | Ibiza | terrazza bianca all'alba, coriandoli, volo sul mare | 6,6 s | 2.186 | OK | `media/v3-ibiza.mp4` |
-| 04 | Titanium | metallo liquido che diventa sfera di titanio, orbita | 5,6 s (tolto il 1° s) | 2.186 | nessun taglio; "salti" = pulsazione ogni 4 fotogrammi dell'interpolazione MiniMax sul metallo in moto, verificata sul contact sheet | `media/v4-titanium.mp4` |
-| 05 | United at Home / Future Rave | tetto di grattacielo, ventaglio laser, crane up | 6,6 s | 2.186 | OK | `media/v5-rooftop.mp4` |
-| 06 | Monolith | monolito nero in uno stadio di luci, crane up | 6,6 s | 2.186 | OK | `media/v6-monolith.mp4` |
+- **Idea portante**: *Il logo è fatto di persone.* Ogni particella è un punto luce in una folla: all'inizio è polvere
+  sparsa, poi compone il logo DAVID GUETTA, e con lo scroll si scioglie e si ricompone nei numeri della sua carriera.
+- **Particelle (eroe)**: forme campionate da canvas (logo SVG e testo in Archivo 900 Expanded). Shader proprio:
+  passaggio forma → forma con ritardo diverso per ogni particella, piccola esplosione a metà strada, deriva leggera
+  a riposo, repulsione dal puntatore e dal dito, blending additivo.
+- **Forme in ordine**: logo → campo di polvere (testo) → **7** (album) → **14** → **2** → **1B** → **55** → **22** →
+  campo (Future Rave) → **6** → monolito → di nuovo il logo nel finale.
+- **Tipografia variabile**: Archivo con assi `wdth` 62–125 e `wght` 100–900 animati da GSAP tramite variabili CSS
+  (`--w`, `--g`). PARIS e SIX passano da Condensed Thin a Expanded Black con lo scroll; l'album al centro dello
+  schermo si allarga; le due righe dei singoli sono una Expanded Black e una Condensed Light; FUTURE RAVE scorre
+  in orizzontale come contorno. IBM Plex Mono per date, anni ed etichette.
+- **Effetti dal catalogo GSAP**: 046 letter shuffle (anno nella nav ed etichette), 006 paragraph highlight (manifesto),
+  024 opposing marquee (singoli), 010 horizontal giant text (Future Rave).
+- **Call to action**: una sola nel finale (davidguetta.com) più il link nella nav.
 
 ## Storyboard
 
-| # | Scena | Scroll | 3D / video | Tipografia | Transizione |
-|---|---|---|---|---|---|
-| 1 | Hero | 100vh | tessere che volano a comporre il Monolito | nome in Expanded Black, kicker "Sei volte n. 1" | — |
-| 2 | Parigi | pin 250vh | video 01 in scrub, tessere → mirror ball | titolo "Parigi, anni '80", club in elenco | wipe a maschera dal basso |
-| 3 | Discografia | pin orizzontale | video 02 in scrub, tessere → vinile che gira con lo scroll | 7 album 2002–2018 su binario orizzontale | wipe |
-| 4 | Ibiza | pin 250vh | video 03 in scrub, tessere → coriandoli | F*** Me I'm Famous, Pacha → Ushuaïa | wipe |
-| 5 | 2009 | 200vh, fondo nero | tessere → cuore | contatori: 14 settimane, 2 Grammy | taglio a colore pieno magenta |
-| 6 | Titanium | pin 250vh | video 04 in scrub (3D spento) | "Titanium" | wipe |
-| 7 | Futuro e beneficenza | pin 250vh | video 05 in scrub, tessere → griglia laser | Future Rave 2019, United at Home 2020-21 | wipe |
-| 8 | Blu | 200vh, fondo blu pieno | tessere → onda | "I'm Good (Blue)" 2022, 55 settimane | colore pieno blu che invade |
-| 9 | Sei | pin 300vh | tessere → "6", sei anni che si accendono | 2011 · 2020 · 2021 · 2023 · 2025 · 2026 | — |
-| 10 | Monolith | pin 250vh | video 06 in scrub, tessere → Monolito | Stade de France 2026, DNA, O2 2027 | wipe |
-| 11 | Finale | 100vh | Monolito che pulsa | CTA sito ufficiale + concept note | — |
+| # | Sezione | Scroll | Particelle | Tipografia |
+|---|---|---|---|---|
+| 1 | Hero | 150svh | la polvere si compone nel logo | "Paris, 1967" / "Six times World No. 1 DJ" in mono |
+| 2 | Manifesto | pin 240vh | campo di polvere sullo sfondo | paragrafo che si accende parola per parola |
+| 3 | Paris | 1 schermo e mezzo | campo | PARIS da 62/150 a 125/900, club in elenco |
+| 4 | Albums | 1 schermo | **7** a destra | 7 righe, quella al centro si allarga (hover su desktop) |
+| 5 | Singles | 1 schermo | campo | due righe in direzioni opposte, larghezze opposte |
+| 6 | Numbers | 5 × 112vh | **14 · 2 · 1B · 55 · 22** | titolo e testo a sinistra |
+| 7 | Blue | su 55 e 22 | come sopra | lo sfondo diventa blu pieno |
+| 8 | Future Rave | pin 300vh | campo | FUTURE RAVE in contorno che attraversa lo schermo; date di United at Home |
+| 9 | Six | pin 320vh | **6** | SIX che si allarga, sei anni che si accendono |
+| 10 | Now | 1 schermo | monolito di particelle | Stade de France, DNA, The O2 |
+| 11 | Finale | 120svh | di nuovo il logo | bottone magnetico davidguetta.com |
 
-## Checklist (da `docs/PROMPT-BASE.md`)
+## Checklist (da `docs/PROMPT-BASE.md`, con le deroghe sopra)
 
-- [x] Video di background fotorealistico, scroll-driven (6 clip MiniMax H3, piano sequenza, nessun testo né persone nei frame)
-- [x] Scena Three.js narrativa con camera movement (gruppo che si sposta per capitolo + parallasse del puntatore)
-- [x] Parallax multilivello (≥ 3 piani): righe del titolo, scritta fantasma "NIGHT", tessere 3D, polvere, video che scala
-- [x] Morphing: 1.400 tessere (760 su mobile) in 9 forme, con esplosione e ricomposizione a ogni passaggio
-- [x] Transizioni non banali: finestra arrotondata che si apre sui video, colore blu che invade, 3D che si spegne sul Titanium
-- [x] Reveal tipografici (parole, caratteri, contatori, anni che si accendono)
-- [x] Sezioni pinned: 6 capitoli video, binario orizzontale della discografia, "Sei"
-- [x] Illuminazione dinamica e profondità: ambiente PMREM generato in codice, due luci in orbita, accento per capitolo
-- [x] Effetti particellari: polvere nel fascio, coriandoli a Ibiza
-- [x] Microinterazioni: cursore, hover sugli album (su touch si accende l'album al centro), bottone magnetico, puntatore sul 3D
-- [x] Fallback senza WebGL e `prefers-reduced-motion`
-- [x] Caricamento: video caricati solo quando il capitolo si avvicina; media totali ~14 MB, clip 1,5–3,8 MB
+- [x] Scena WebGL narrativa: un sistema di particelle che segue tutta la storia, con parallasse del puntatore
+- [x] Morphing: 11 forme, passaggio con ritardo per particella ed esplosione controllata
+- [x] Effetti particellari interattivi (puntatore e touch respingono le particelle)
+- [x] Reveal tipografici: letter shuffle, highlight per parola, assi variabili animati, titoli a parole
+- [x] Sezioni pinned: manifesto, Future Rave, Six
+- [x] Transizione di colore: il blu che invade su "I'm Good (Blue)"
+- [x] Microinterazioni: cursore, album che si allargano (al centro su touch), bottone magnetico
+- [x] Fallback senza WebGL (logo e numeri in HTML) e `prefers-reduced-motion`
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
-- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`, 33 punti per viewport)
+- [x] Screenshot desktop e mobile controllati (`scripts/shots.mjs`)
+- [x] `impeccable detect`: nessuna segnalazione (tolti i kicker sopra i titoli, testo minimo 12px, interlinea dei singoli 1.3)
+- [x] Nessun video: media totali della pagina < 1 MB (logo SVG + font), `thumb.jpg` e `preview.mp4` solo per il portfolio
 
 ### Prestazioni (`scripts/perf.mjs`, Chromium headless con rendering software SwiftShader)
 
-| viewport | fps | frame > 50 ms | long task | riferimento `puok` |
+| viewport | fps | frame > 50 ms | long task | v1 |
 |---|---|---|---|---|
-| mobile 390×844 | 55,5 | 0,1% | 0 | 48,4 fps, 1 long task |
-| desktop 1440×900 | 21,4 | 27,6% | 338 | 23,3 fps, 65 long task |
+| mobile 390×844 | 59,7 | 0,1% | 2 | 55,5 fps, 0 long task |
+| desktop 1440×900 | 34,9 | 2,2% | 25 | 21,4 fps, 27,6% > 50 ms, 338 long task |
 
-Su mobile è più fluido del sito di riferimento. Sul desktop il rendering software pesa (PBR a tutto schermo + 6 video
-all-intra): **da verificare su una GPU vera** prima della consegna; se serve, si scende a 1.000 tessere sul desktop.
+Molto più leggera della v1. Il desktop resta limitato dal rendering software dell'ambiente di test: su GPU vera
+24.000 punti sono un carico minimo.
 
 ## Stato e note
 
 - Stato: pubblicato (concept dimostrativo, `noindex`)
-- URL: https://davidguetta-3d-concept.netlify.app (test remoto `--remote`: PASS)
-- Autovalutazione (1-10): impatto visivo 8 · originalità 9 · fedeltà al brand 7 (niente foto né logo ufficiali, per scelta) ·
-  animazioni 8 · qualità media 8 (MiniMax H3 a 768p, ottimo per 0,36 $ a clip) · fluidità scroll 7 (desktop da verificare su GPU) ·
-  responsive 8 · contenuti 9 (solo fatti con fonte in `FACTS.md`).
-- Da fare prima del pitch: logo e foto ufficiali dal management, verifica dei fatti più recenti (Monolith Tour 2027),
-  eventuale rigenerazione delle clip in 1080p.
+- URL: https://davidguetta-3d-concept.netlify.app (v1: https://davidguetta-3d-concept.netlify.app/v1/)
+- Autovalutazione (1-10): impatto visivo 8 · pulizia 9 · fedeltà al brand 9 (logo ufficiale al centro) ·
+  animazioni 8 · tipografia 9 · fluidità scroll 8 · responsive 8 · contenuti 9 (solo fatti con fonte in `FACTS.md`).
+- Da fare prima del pitch: verifica dei fatti più recenti (DJ Mag 2026, Monolith Tour 2027) con il management;
+  eventuale font proprietario del brand al posto di Archivo.
+
+## Archivio v1
+
+La v1 ("La notte più lunga": 6 clip MiniMax H3 in scrub, 1.400 tessere a specchio in 9 forme, accento di colore per
+capitolo) è in `v1/` con i suoi media. Costo video: 6 clip × 2.186 crediti ElevenLabs (circa 2,19 $).
+Il committente l'ha giudicata troppo carica; ne sono stati ripresi i contenuti e la struttura cronologica.

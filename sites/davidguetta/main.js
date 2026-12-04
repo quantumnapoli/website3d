@@ -1,10 +1,10 @@
-// David Guetta — La notte più lunga
-// Regia: 1.400 tessere a specchio (InstancedMesh) che cambiano forma a ogni capitolo
-// (Monolito → mirror ball → vinile → coriandoli → cuore → griglia laser → onda → "6" → Monolito),
-// video MiniMax H3 in scrub dentro capitoli pinnati, wipe a finestra, binario orizzontale della discografia.
+// David Guetta — v2
+// Un solo materiale: particelle. Compongono il logo, si sciolgono in polvere mentre si legge,
+// si ricompongono nei numeri della carriera (7, 14, 2, 1B, 55, 22, 6), nel Monolito e di nuovo nel logo.
+// Tutta la tipografia gioca sugli assi variabili di Archivo (larghezza 62–125, peso 100–900).
 import {
-  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot, scrubVideo, mediaReady,
-  webglAvailable, noWebGLFallback, customCursor, particles, isMobile, reducedMotion,
+  THREE, gsap, ScrollTrigger, createStage, smoothScroll, autoReveal, boot,
+  webglAvailable, noWebGLFallback, customCursor, isMobile, reducedMotion,
 } from './_shared/engine/core.js';
 
 const lenis = smoothScroll();
@@ -15,142 +15,130 @@ const root = document.documentElement;
 const vh = () => window.innerHeight;
 
 /* ------------------------------------------------------------------ */
-/* NAV: anno del capitolo, barra di avanzamento, accento per capitolo  */
+/* NAV: anno corrente e avanzamento                                    */
 /* ------------------------------------------------------------------ */
 const navYear = document.querySelector('.nav__year');
-const navLine = document.querySelector('.nav__line b');
-gsap.to(navLine, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
-
-const accentState = { c: '#C8FF2E' };
-function setAccent(hex) {
-  gsap.to(accentState, {
-    c: hex, duration: 0.8, ease: 'power2.out',
-    onUpdate: () => root.style.setProperty('--accent', accentState.c),
-  });
-}
-
-document.querySelectorAll('main > section').forEach((sec) => {
-  const era = sec.dataset.era;
-  const acc = sec.dataset.accent || '#C8FF2E';
+gsap.to('.nav__progress b', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
+document.querySelectorAll('[data-year]').forEach((el) => {
   ScrollTrigger.create({
-    trigger: sec, start: 'top 55%', end: 'bottom 55%',
+    trigger: el, start: 'top 55%', end: 'bottom 55%',
     onToggle: (self) => {
-      if (!self.isActive) return;
-      if (era && navYear && navYear.textContent !== era) {
-        gsap.fromTo(navYear, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'power3.out' });
-        navYear.textContent = era;
-      }
-      setAccent(acc);
+      if (!self.isActive || navYear.dataset.final === el.dataset.year) return;
+      shuffle(navYear, 0.45, el.dataset.year);
     },
   });
 });
 
 /* ------------------------------------------------------------------ */
-/* HERO: parallax delle righe del titolo                               */
+/* LETTER SHUFFLE (catalogo 046): le lettere si mescolano e si fermano */
 /* ------------------------------------------------------------------ */
-document.querySelectorAll('[data-parallax-speed]').forEach((el) => {
-  const s = parseFloat(el.dataset.parallaxSpeed) || 0;
-  gsap.to(el, { y: () => s * vh(), ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
-});
-
-/* ------------------------------------------------------------------ */
-/* CAPITOLI CON VIDEO: wipe a finestra + scrub del video nel pin        */
-/* ------------------------------------------------------------------ */
-document.querySelectorAll('.chapter, .disco').forEach((sec) => {
-  const media = sec.querySelector('.chapter__media');
-  const video = media && media.querySelector('video');
-  if (!media || !video) return;
-
-  if (!reducedMotion) {
-    // la finestra si apre mentre il capitolo sale: da riquadro arrotondato a tutto schermo
-    gsap.fromTo(media,
-      { clipPath: isMobile ? 'inset(22% 8% 22% 8% round 22px)' : 'inset(24% 26% 24% 26% round 28px)' },
-      { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
-        scrollTrigger: { trigger: sec, start: 'top 95%', end: 'top top', scrub: true } });
-    gsap.fromTo(video, { scale: 1.35 }, { scale: 1.08, ease: 'none',
-      scrollTrigger: { trigger: sec, start: 'top bottom', end: 'bottom bottom', scrub: true } });
-    // uscita: il capitolo si abbassa di luce mentre arriva il successivo
-    gsap.to(media, { opacity: 0.25, ease: 'none',
-      scrollTrigger: { trigger: sec, start: 'bottom 85%', end: 'bottom top', scrub: true } });
-  } else {
-    media.style.clipPath = 'none';
-  }
-
-  // il video viene caricato davvero solo quando il capitolo si avvicina
-  ScrollTrigger.create({
-    trigger: sec, start: 'top 250%', once: true,
-    onEnter: () => { if (video.preload !== 'auto') { video.preload = 'auto'; video.load(); } },
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·/';
+function shuffle(el, dur = 0.9, text = null) {
+  const final = text || el.dataset.final || el.textContent;
+  el.dataset.final = final;
+  if (reducedMotion) { el.textContent = final; return; }
+  const o = { p: 0 };
+  gsap.to(o, {
+    p: 1, duration: dur, ease: 'power2.out',
+    onUpdate: () => {
+      const n = Math.floor(o.p * final.length);
+      let s = final.slice(0, n);
+      for (let i = n; i < final.length; i++) s += final[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      el.textContent = s;
+    },
+    onComplete: () => { el.textContent = final; },
   });
-  scrubVideo(video, sec, { start: 'top 60%', end: 'bottom bottom' });
+}
+document.querySelectorAll('[data-shuffle]').forEach((el) => {
+  ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => shuffle(el) });
 });
 
 /* ------------------------------------------------------------------ */
-/* DISCOGRAFIA: binario orizzontale                                    */
+/* MANIFESTO (catalogo 006): le parole si accendono con lo scroll      */
 /* ------------------------------------------------------------------ */
-const track = document.querySelector('.disco__track');
+document.querySelectorAll('[data-highlight]').forEach((el) => {
+  const words = el.innerHTML.split(/(\s+)/).map((w) => (/^\s+$/.test(w) ? w : `<span class="hw">${w}</span>`)).join('');
+  el.innerHTML = words;
+  if (reducedMotion) return;
+  gsap.to(el.querySelectorAll('.hw'), {
+    color: '#f4f4f1', stagger: 0.12, ease: 'none',
+    scrollTrigger: { trigger: '#intro', start: 'top top', end: 'bottom bottom', scrub: 0.4 },
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* PAROLE CHE SI ALLARGANO: larghezza e peso seguono lo scroll          */
+/* ------------------------------------------------------------------ */
+document.querySelectorAll('[data-stretch]').forEach((el) => {
+  const inSix = el.closest('#six');
+  gsap.fromTo(el, { '--w': 62, '--g': 150 }, {
+    '--w': 125, '--g': 900, ease: 'none',
+    scrollTrigger: inSix
+      ? { trigger: '#six', start: 'top 70%', end: 'top -40%', scrub: 0.5 }
+      : { trigger: el, start: 'top 95%', end: 'top 30%', scrub: 0.5 },
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* ALBUM: la riga al centro dello schermo si allarga (anche su touch)  */
+/* ------------------------------------------------------------------ */
 const albums = gsap.utils.toArray('.album');
-const disco = { p: 0 };
-if (track) {
-  const dist = () => Math.max(0, track.scrollWidth - window.innerWidth + 40);
-  gsap.to(track, {
-    x: () => -dist(), ease: 'none',
-    scrollTrigger: {
-      trigger: '#disco', start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        disco.p = self.progress;
-        // anche su touch l'album al centro si accende (variante dell'hover)
-        const cx = window.innerWidth * (isMobile ? 0.5 : 0.55);
-        albums.forEach((a) => {
-          const r = a.getBoundingClientRect();
-          a.classList.toggle('is-on', r.left < cx && r.right > cx);
-        });
-      },
-    },
-  });
-}
+ScrollTrigger.create({
+  trigger: '.albums__list', start: 'top bottom', end: 'bottom top',
+  onUpdate: () => {
+    const c = vh() * 0.5;
+    let best = null, bd = Infinity;
+    albums.forEach((a) => {
+      const r = a.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - c);
+      if (d < bd) { bd = d; best = a; }
+    });
+    albums.forEach((a) => a.classList.toggle('is-on', a === best && bd < vh() * 0.3));
+  },
+});
 
 /* ------------------------------------------------------------------ */
-/* 2009: contatori                                                     */
+/* SINGOLI (catalogo 024): due righe in direzioni opposte              */
 /* ------------------------------------------------------------------ */
-document.querySelectorAll('[data-count]').forEach((b) => {
-  const to = parseInt(b.dataset.count, 10);
-  const o = { v: 0 };
-  ScrollTrigger.create({
-    trigger: b, start: 'top 85%', once: true,
-    onEnter: () => gsap.to(o, { v: to, duration: reducedMotion ? 0 : 1.6, ease: 'power3.out', onUpdate: () => { b.textContent = Math.round(o.v); } }),
+document.querySelectorAll('.hits__row').forEach((row) => {
+  const dir = parseFloat(row.dataset.dir) || -1;
+  gsap.fromTo(row, { xPercent: dir < 0 ? 0 : -30 }, {
+    xPercent: dir < 0 ? -30 : 0, ease: 'none',
+    scrollTrigger: { trigger: '.hits', start: 'top bottom', end: 'bottom top', scrub: 0.6 },
   });
 });
 
 /* ------------------------------------------------------------------ */
-/* BLU: il colore invade la pagina                                     */
+/* FUTURE RAVE (catalogo 010): testo gigante in orizzontale            */
 /* ------------------------------------------------------------------ */
-if (!reducedMotion) {
-  gsap.fromTo('.blue__flood', { clipPath: 'circle(0% at 50% 60%)' }, {
-    clipPath: 'circle(75% at 50% 50%)', ease: 'none',
-    scrollTrigger: { trigger: '#blue', start: 'top 85%', end: 'top top', scrub: true },
+const giant = document.querySelector('.rave__giant span');
+if (giant) {
+  gsap.to(giant, {
+    x: () => -(giant.offsetWidth + 40), ease: 'none',
+    scrollTrigger: { trigger: '.rave__scroll', start: 'top top', end: 'bottom bottom', scrub: 0.5, invalidateOnRefresh: true },
   });
-  gsap.to('.blue__flood', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#blue', start: 'bottom 70%', end: 'bottom top', scrub: true } });
 }
-gsap.to('.blue__marquee-track', { xPercent: -50, ease: 'none', scrollTrigger: { trigger: '#blue', start: 'top bottom', end: 'bottom top', scrub: true } });
 
 /* ------------------------------------------------------------------ */
 /* SEI: gli anni si accendono uno a uno                                */
 /* ------------------------------------------------------------------ */
 const years = gsap.utils.toArray('.six__years li');
-const sixWord = document.querySelector('.six__word');
-const six = { p: 0 };
 ScrollTrigger.create({
-  trigger: '#six', start: 'top top', end: 'bottom bottom', scrub: true,
+  trigger: '#six', start: 'top top', end: 'bottom bottom',
   onUpdate: (self) => {
-    six.p = self.progress;
-    const on = Math.min(years.length, Math.floor(self.progress * (years.length + 1.2)));
+    const on = Math.min(years.length, Math.floor(self.progress * (years.length + 1.5)));
     years.forEach((li, i) => li.classList.toggle('is-on', i < on));
   },
 });
-if (sixWord && !reducedMotion) {
-  gsap.fromTo(sixWord, { scale: 0.6, transformOrigin: 'left bottom', opacity: 0.15 },
-    { scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: '#six', start: 'top 70%', end: 'top top', scrub: true } });
-}
+
+/* ------------------------------------------------------------------ */
+/* IL MOMENTO BLU: "I'm Good (Blue)"                                   */
+/* ------------------------------------------------------------------ */
+const wash = document.querySelector('.blue-wash');
+ScrollTrigger.create({
+  trigger: '#n55', endTrigger: '#n22', start: 'top 55%', end: 'bottom 45%',
+  onToggle: (self) => gsap.to(wash, { opacity: self.isActive ? 1 : 0, duration: 0.9, ease: 'power2.inOut' }),
+});
 
 /* ------------------------------------------------------------------ */
 /* BOTTONE MAGNETICO                                                   */
@@ -168,226 +156,197 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
 });
 
 /* ------------------------------------------------------------------ */
-/* 3D: le tessere a specchio                                           */
+/* PARTICELLE                                                          */
 /* ------------------------------------------------------------------ */
-const N = isMobile ? 760 : 1400;
+const N = isMobile ? 9000 : 24000;
 
-// sceglie N punti (con normale) da un insieme di candidati, distribuiti in modo uniforme
-function fit(cands) {
-  const p = new Float32Array(N * 3), n = new Float32Array(N * 3);
-  const L = cands.length;
-  for (let i = 0; i < N; i++) {
-    const c = cands[L >= N ? Math.floor((i * L) / N) : i % L];
-    p.set(c.p, i * 3); n.set(c.n, i * 3);
-    if (L < N && i >= L) { p[i * 3 + 2] -= 0.02 * Math.floor(i / L); }
-  }
-  return { p, n };
-}
-
-// Monolito: lastra alta, tessere su tutte le facce
-function shapeMonolith() {
-  const W = 1.5, H = 4.0, D = 0.42, s = isMobile ? 0.15 : 0.11;
-  const c = [];
-  for (let y = -H / 2 + s / 2; y < H / 2; y += s) {
-    for (let x = -W / 2 + s / 2; x < W / 2; x += s) {
-      c.push({ p: [x, y, D / 2], n: [0, 0, 1] });
-      c.push({ p: [x, y, -D / 2], n: [0, 0, -1] });
-    }
-    for (let z = -D / 2 + s / 2; z < D / 2; z += s) {
-      c.push({ p: [W / 2, y, z], n: [1, 0, 0] });
-      c.push({ p: [-W / 2, y, z], n: [-1, 0, 0] });
-    }
-  }
-  // ordine per altezza: nel fit il campionamento resta uniforme
-  c.sort((a, b) => a.p[1] - b.p[1]);
-  return fit(c);
-}
-
-// Mirror ball: anelli di latitudine come una vera sfera a specchi
-function shapeBall() {
-  const R = 1.65, c = [];
-  const rings = Math.round(Math.sqrt(N * 0.8));
-  for (let r = 0; r < rings; r++) {
-    const phi = ((r + 0.5) / rings) * Math.PI;
-    const ring = Math.max(4, Math.round(Math.sin(phi) * rings * 2));
-    for (let k = 0; k < ring; k++) {
-      const th = (k / ring) * Math.PI * 2 + r * 0.3;
-      const n = [Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th)];
-      c.push({ p: n.map((v) => v * R), n });
-    }
-  }
-  return fit(c);
-}
-
-// Vinile: anelli concentrici con il foro dell'etichetta
-function shapeVinyl() {
-  const c = [];
-  for (let r = 0.62; r < 2.35; r += 0.085) {
-    const ring = Math.round((Math.PI * 2 * r) / 0.085);
-    for (let k = 0; k < ring; k++) {
-      const th = (k / ring) * Math.PI * 2;
-      c.push({ p: [Math.cos(th) * r, Math.sin(th) * r, 0], n: [0, 0, 1] });
-    }
-  }
-  return fit(c);
-}
-
-// Coriandoli: nuvola ampia, orientamenti casuali (l'animazione li fa cadere)
-function shapeConfetti() {
-  const c = [];
-  for (let i = 0; i < N; i++) {
-    const v = new THREE.Vector3().randomDirection();
-    c.push({ p: [(Math.random() - 0.5) * 14, (Math.random() - 0.5) * 8, (Math.random() - 0.5) * 5 - 0.5], n: [v.x, v.y, v.z] });
-  }
-  return fit(c);
-}
-
-// Cuore: area piena con un leggero rigonfiamento
-function shapeHeart() {
-  const c = [];
-  const inside = (x, y) => { const a = x * x + y * y - 1; return a * a * a - x * x * y * y * y <= 0; };
-  const st = isMobile ? 0.085 : 0.062;
-  for (let y = -1.2; y < 1.4; y += st) {
-    for (let x = -1.3; x < 1.3; x += st) {
-      if (!inside(x, y)) continue;
-      const bulge = Math.max(0, 1 - (x * x + (y - 0.1) * (y - 0.1)) * 0.6);
-      const z = bulge * 0.5;
-      const n = new THREE.Vector3(-x * 0.45, -(y - 0.1) * 0.45, 1).normalize();
-      c.push({ p: [x * 1.55, y * 1.55, z], n: [n.x, n.y, n.z] });
-    }
-  }
-  return fit(c);
-}
-
-// Griglia laser: pavimento a specchio che scorre verso la camera
-function shapeGrid() {
-  const c = [], cols = isMobile ? 26 : 44;
-  const rows = Math.ceil(N / cols);
-  for (let r = 0; r < rows; r++) {
-    for (let k = 0; k < cols; k++) {
-      c.push({ p: [(k - (cols - 1) / 2) * 0.34, -1.9, 2.5 - r * 0.42], n: [0, 1, 0] });
-    }
-  }
-  return fit(c);
-}
-
-// Onda blu: superficie che ondeggia (l'altezza è calcolata a ogni frame)
-function shapeWave() {
-  const c = [], cols = isMobile ? 26 : 50;
-  const rows = Math.ceil(N / cols);
-  for (let r = 0; r < rows; r++) {
-    for (let k = 0; k < cols; k++) {
-      c.push({ p: [(k - (cols - 1) / 2) * 0.24, -1.2, 1.5 - r * 0.3], n: [0, 1, 0] });
-    }
-  }
-  return fit(c);
-}
-
-// "6": campionato dai pixel del glifo disegnato in Archivo
-function shapeSix() {
-  const cw = 220, ch = 300;
+// campiona i pixel pieni di un disegno su canvas e li porta nello spazio 3D (altezza o larghezza massima)
+function sampleCanvas(draw, cw, ch, { maxW, maxH, depth = 0.12 }) {
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '900 300px Archivo, Arial Black, sans-serif';
-  ctx.fillText('6', cw / 2, ch / 2 + 12);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  draw(ctx, cw, ch);
   const data = ctx.getImageData(0, 0, cw, ch).data;
-  const c = [], st = isMobile ? 6 : 5;
-  for (let y = 0; y < ch; y += st) {
-    for (let x = 0; x < cw; x += st) {
-      if (data[(y * cw + x) * 4 + 3] > 140) c.push({ p: [(x - cw / 2) / 70, -(y - ch / 2) / 70, 0], n: [0, 0, 1] });
+  const pts = [];
+  let x0 = cw, x1 = 0, y0 = ch, y1 = 0;
+  for (let y = 0; y < ch; y += 2) {
+    for (let x = 0; x < cw; x += 2) {
+      if (data[(y * cw + x) * 4 + 3] > 128) {
+        pts.push(x, y);
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
     }
   }
-  if (!c.length) return shapeMonolith();
-  return fit(c);
+  const out = new Float32Array(N * 3);
+  const count = pts.length / 2;
+  if (!count) return out;
+  const bw = x1 - x0 || 1, bh = y1 - y0 || 1;
+  const k = Math.min(maxW / bw, maxH / bh);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  for (let i = 0; i < N; i++) {
+    const j = ((Math.random() * count) | 0) * 2;
+    out[i * 3] = (pts[j] - cx + Math.random() * 2) * k;
+    out[i * 3 + 1] = -(pts[j + 1] - cy + Math.random() * 2) * k;
+    out[i * 3 + 2] = (Math.random() - 0.5) * depth;
+  }
+  return out;
 }
 
-function buildScene() {
-  const stage = createStage({ fov: 35, cameraPosition: [0, 0, 10], exposure: 1.05 });
+function textShape(str, size) {
+  return sampleCanvas((ctx, w, h) => {
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
+    ctx.font = '900 320px Archivo, "Arial Black", sans-serif';
+    ctx.fillText(str, w / 2, h / 2 + 16);
+  }, 900, 400, { maxW: size * 1.3, maxH: size });
+}
+
+function logoShape(img, width) {
+  const cw = 1200, ch = Math.round(1200 * 1222 / 2191);
+  return sampleCanvas((ctx) => ctx.drawImage(img, 0, 0, cw, ch), cw, ch, { maxW: width, maxH: width, depth: 0.2 });
+}
+
+// polvere: campo ampio e profondo, letto come fondo mentre si legge
+function fieldShape() {
+  const out = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    out[i * 3] = (Math.random() - 0.5) * 20;
+    out[i * 3 + 1] = (Math.random() - 0.5) * 12;
+    out[i * 3 + 2] = -Math.random() * 9 + 2;
+  }
+  return out;
+}
+
+// Monolito: lastra alta, spigoli più densi della superficie
+function monolithShape() {
+  const out = new Float32Array(N * 3);
+  const W = 0.62, H = 2.3, D = 0.16;
+  for (let i = 0; i < N; i++) {
+    let x, y, z = (Math.random() - 0.5) * D * 2;
+    if (Math.random() < 0.55) {
+      // spigoli
+      const e = Math.random();
+      if (e < 0.5) { x = Math.random() < 0.5 ? -W : W; y = (Math.random() * 2 - 1) * H; }
+      else { y = Math.random() < 0.5 ? -H : H; x = (Math.random() * 2 - 1) * W; }
+      x += (Math.random() - 0.5) * 0.03; y += (Math.random() - 0.5) * 0.03;
+    } else {
+      x = (Math.random() * 2 - 1) * W; y = (Math.random() * 2 - 1) * H;
+    }
+    out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z;
+  }
+  return out;
+}
+
+const VERT = /* glsl */`
+  attribute vec3 aFrom;
+  attribute vec3 aTo;
+  attribute vec4 aRnd;
+  uniform float uMix, uTime, uScatter, uSize, uPR, uAlpha, uAlphaFrom, uAlphaTo;
+  uniform vec3 uMouse;
+  varying float vAlpha;
+  void main() {
+    float d = aRnd.x * 0.35;
+    float m = clamp((uMix - d) / 0.65, 0.0, 1.0);
+    m = m * m * (3.0 - 2.0 * m);
+    vec3 p = mix(aFrom, aTo, m);
+    // a metà passaggio le particelle si aprono e si richiudono
+    float burst = sin(3.14159 * m) + uScatter;
+    vec3 dir = normalize(vec3(aRnd.y - 0.5, aRnd.z - 0.5, aRnd.w - 0.5) + 1e-4);
+    p += dir * burst * (0.8 + aRnd.w * 2.2);
+    // respiro
+    p += vec3(sin(uTime * 0.6 + aRnd.y * 40.0), cos(uTime * 0.5 + aRnd.z * 40.0), sin(uTime * 0.4 + aRnd.x * 30.0)) * (0.006 + 0.04 * burst);
+    // il puntatore (o il dito) le scosta
+    vec2 dm = p.xy - uMouse.xy;
+    float dl = length(dm);
+    float push = (1.0 - smoothstep(0.0, 0.9, dl)) * uMouse.z;
+    p.xy += normalize(dm + 1e-4) * push * 0.42;
+    p.z += push * 0.6;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = uSize * uPR * (0.8 + aRnd.x * 0.45) * (10.0 / -mv.z);
+    float a = mix(uAlphaFrom, uAlphaTo, m);
+    vAlpha = uAlpha * a * (0.72 + 0.28 * aRnd.w) * (1.0 - 0.35 * clamp(burst, 0.0, 1.0));
+  }
+`;
+const FRAG = /* glsl */`
+  uniform vec3 uColor;
+  varying float vAlpha;
+  void main() {
+    float r = length(gl_PointCoord - 0.5);
+    if (r > 0.5) discard;
+    float a = smoothstep(0.5, 0.05, r);
+    gl_FragColor = vec4(uColor, a * vAlpha);
+  }
+`;
+
+function buildScene(logoImg) {
+  const stage = createStage({ fov: 35, cameraPosition: [0, 0, 10], toneMapping: THREE.NoToneMapping });
   const { scene, camera, renderer } = stage;
-  const canvas = renderer.domElement;
-
-  // ambiente per i riflessi: stanza buia con strisce di luce (generata, nessuna texture esterna)
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x141418); // nero sollevato: le facce in ombra restano leggibili
-  const strip = (w, h, x, y, z, ry, color, intensity = 1) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity), side: THREE.DoubleSide }));
-    m.position.set(x, y, z); m.rotation.y = ry; m.lookAt(0, 0, 0); envScene.add(m);
-  };
-  strip(10, 0.5, 0, 5, -6, 0, 0xffffff, 3);
-  strip(0.5, 10, -7, 0, 2, 0, 0xffffff, 2.2);
-  strip(0.4, 8, 7, 1, -2, 0, 0xffffff, 1.6);
-  strip(12, 0.3, 0, -4, 6, 0, 0xffffff, 1.2);
-  strip(3, 3, 5, 4, 5, 0, 0xe0218a, 1.4);
-  strip(3, 3, -5, -3, -5, 0, 0x7b5cff, 1.2);
-  // luci frontali (alle spalle della camera): le facce rivolte allo spettatore non restano nere
-  strip(5, 0.35, 0, 3, 9, 0, 0xffffff, 1.8);
-  strip(0.35, 5, -3.5, 0, 9, 0, 0xffffff, 1.2);
-  strip(2.5, 2.5, 3.5, -2.5, 8, 0, 0xc8ff2e, 0.6);
-  strip(8, 8, 0, 0, 12, 0, 0x2a2a30, 1);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(envScene, 0.02).texture;
-
-  // luci: due spot colorati che girano attorno alla forma e accendono i riflessi
-  const lightA = new THREE.PointLight(0xc8ff2e, 30, 30, 1.6);
-  const lightB = new THREE.PointLight(0xffffff, 18, 30, 1.6);
-  scene.add(lightA, lightB, new THREE.AmbientLight(0xffffff, 0.15));
-
-  const geo = new THREE.BoxGeometry(0.1, 0.1, 0.014);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.24, envMapIntensity: 1.35 });
-  const mesh = new THREE.InstancedMesh(geo, mat, N);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  mesh.frustumCulled = false;
-  const group = new THREE.Group();
-  group.add(mesh);
-  scene.add(group);
-
-  // tinta per tessera: bianco con alcune tessere che prendono l'accento del capitolo
-  const seeds = new Float32Array(N), dirs = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) {
-    seeds[i] = Math.random();
-    const d = new THREE.Vector3().randomDirection().multiplyScalar(1.5 + Math.random() * 3.5);
-    dirs.set([d.x, d.y, d.z], i * 3);
-  }
-  const white = new THREE.Color(0xf3f1ec), tint = new THREE.Color();
-  const accentColor = new THREE.Color(0xc8ff2e);
-  // le tessere bianche si colorano una volta sola; al cambio di capitolo si ridipingono solo quelle accese
-  const accented = [];
-  for (let i = 0; i < N; i++) {
-    if (seeds[i] < 0.22) accented.push(i); else mesh.setColorAt(i, white);
-  }
-  function paint() {
-    tint.copy(white).lerp(accentColor, 0.85);
-    for (const i of accented) mesh.setColorAt(i, tint);
-    mesh.instanceColor.needsUpdate = true;
-  }
-  paint();
-
-  // polvere nel fascio di luce
-  const dust = particles({ count: isMobile ? 260 : 700, spread: [16, 10, 8], size: 0.03, color: 0xffffff, opacity: 0.5 });
-  scene.add(dust);
-
-  const mono = shapeMonolith();
-  const shapes = [mono, shapeBall(), shapeVinyl(), shapeConfetti(), shapeHeart(), shapeGrid(), shapeWave(), shapeSix(), mono, mono];
   const M = isMobile;
-  // posizione/scala/rotazione del gruppo per ogni forma (desktop / mobile)
+
+  // forme (indice → significato)
+  const logoW = M ? 2.7 : 6.4;
+  const numH = M ? 1.6 : 3.0;
+  const shapes = [
+    logoShape(logoImg, logoW),     // 0 logo
+    fieldShape(),                  // 1 polvere
+    textShape('7', numH),          // 2 album
+    textShape('14', numH),         // 3 settimane al n. 1
+    textShape('2', numH),          // 4 Grammy
+    textShape('1B', numH),         // 5 stream di Titanium
+    textShape('55', numH),         // 6 settimane al n. 1 (Blue)
+    textShape('22', numH),         // 7 paesi
+    textShape('6', numH * 1.2),    // 8 sei titoli
+    monolithShape(),               // 9 Monolito
+  ];
+  // posizione, scala, opacità per forma (desktop / mobile)
+  const NX = M ? 0 : 2.5, NY = M ? 1.25 : 0.1;
   const layout = [
-    { x: 0, y: M ? 0.9 : 0.35, s: M ? 0.95 : 1.3, rx: 0, ry: 0.5 },     // 0 Monolito (hero)
-    { x: M ? 0 : 2.3, y: M ? 1.3 : 0.3, s: M ? 0.62 : 1, rx: 0, ry: 0 },  // 1 mirror ball
-    { x: M ? 0.4 : 2.6, y: M ? 1.1 : 0.9, s: M ? 0.55 : 0.85, rx: -1.0, ry: -0.35 }, // 2 vinile
-    { x: M ? 0 : -2.4, y: 0, s: 1, rx: 0, ry: 0 },                         // 3 coriandoli (lontano dal testo)
-    { x: M ? 0.9 : 3.4, y: M ? 1.9 : 1.0, s: M ? 0.45 : 0.72, rx: 0, ry: 0 }, // 4 cuore
-    { x: 0, y: 0, s: 1, rx: 0.08, ry: 0 },                                  // 5 griglia
-    { x: 0, y: M ? -0.4 : -0.5, s: 1, rx: 0.15, ry: 0 },                   // 6 onda
-    { x: M ? 0.4 : 2.8, y: M ? -0.1 : 0.1, s: M ? 0.55 : 1, rx: 0, ry: 0 }, // 7 "6"
-    { x: M ? 0 : -2.5, y: M ? 1.0 : 0.2, s: M ? 0.62 : 0.9, rx: 0, ry: -0.4 }, // 8 Monolito (capitolo)
-    { x: 0, y: M ? 0.4 : 0.2, s: M ? 0.85 : 1.15, rx: 0, ry: 0.2 },        // 9 Monolito finale, dietro il titolo
+    { x: 0, y: M ? 0.35 : 0.1, s: 1, a: 1 },
+    { x: 0, y: 0, s: 1, a: 0.32 },
+    { x: M ? 0.7 : 3.1, y: M ? 1.5 : 0, s: M ? 0.8 : 1.15, a: M ? 0.55 : 0.9 },
+    { x: NX, y: NY, s: 1, a: 1 },
+    { x: NX, y: NY, s: 1, a: 1 },
+    { x: NX, y: NY, s: 1, a: 1 },
+    { x: NX, y: NY, s: 1, a: 1 },
+    { x: NX, y: NY, s: 1, a: 1 },
+    { x: M ? 0.5 : 2.9, y: M ? 1.1 : 0.2, s: 1, a: 1 },
+    { x: M ? 0.9 : 2.9, y: M ? 1.0 : 0, s: M ? 0.55 : 1, a: 0.95 },
   ];
 
-  // sezione → forma; le tessere tengono la forma per quasi tutto il capitolo e cambiano nel passaggio
+  const geo = new THREE.BufferGeometry();
+  const from = new Float32Array(shapes[0]);
+  const to = new Float32Array(shapes[0]);
+  const rnd = new Float32Array(N * 4);
+  for (let i = 0; i < N * 4; i++) rnd[i] = Math.random();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(shapes[0]), 3));
+  const aFrom = new THREE.BufferAttribute(from, 3); aFrom.setUsage(THREE.DynamicDrawUsage);
+  const aTo = new THREE.BufferAttribute(to, 3); aTo.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('aFrom', aFrom);
+  geo.setAttribute('aTo', aTo);
+  geo.setAttribute('aRnd', new THREE.BufferAttribute(rnd, 4));
+
+  const uniforms = {
+    uMix: { value: 0 }, uTime: { value: 0 }, uScatter: { value: reducedMotion ? 0 : 2.6 },
+    uSize: { value: M ? 2.2 : 2.6 }, uPR: { value: renderer.getPixelRatio() },
+    uAlpha: { value: 1 }, uAlphaFrom: { value: 1 }, uAlphaTo: { value: 1 },
+    uMouse: { value: new THREE.Vector3(99, 99, 0) }, uColor: { value: new THREE.Color(0xf4f4f1) },
+  };
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT, fragmentShader: FRAG, uniforms,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  const group = new THREE.Group();
+  group.add(points);
+  scene.add(group);
+
+  // sezione → forma: la forma resta ferma per quasi tutta la sezione e cambia nel passaggio
   const plan = [
-    ['#hero', 0], ['#paris', 1], ['#disco', 2], ['#ibiza', 3], ['#love', 4],
-    ['#titanium', 4], ['#rave', 5], ['#blue', 6], ['#six', 7], ['#monolith', 8], ['#outro', 9],
+    // su mobile il 7 e il Monolito coprirebbero il testo: lì resta la polvere
+    ['#hero', 0], ['#intro', 1], ['#paris', 1], ['#albums', M ? 1 : 2], ['#hits', 1],
+    ['#n14', 3], ['#n2', 4], ['#n1b', 5], ['#n55', 6], ['#n22', 7],
+    ['#rave', 1], ['#six', 8], ['#now', M ? 1 : 9], ['#outro', 0],
   ].map(([sel, k]) => ({ el: document.querySelector(sel), k }));
   let marks = [];
   function measure() {
@@ -395,198 +354,109 @@ function buildScene() {
     marks = plan.map(({ el, k }) => {
       const r = el.getBoundingClientRect();
       const top = r.top + y0, bottom = r.bottom + y0;
-      let a = top - vh() * 0.25, b = bottom - vh() * 0.9;
-      if (b < a) { a = b = (top + bottom) / 2 - vh() * 0.5; }
+      let a = top - vh() * 0.35, b = bottom - vh() * 0.75;
+      if (b < a) { a = b = (top + bottom) / 2 - vh() * 0.55; }
       return { a, b, k };
     });
+    marks[0].a = -1e9;
   }
   measure();
   ScrollTrigger.addEventListener('refresh', measure);
 
-  // stato corrente: forma A, forma B, miscela f
   function stateAt(y) {
-    if (y <= marks[0].b) return [marks[0].k, marks[0].k, 0];
     for (let i = 0; i < marks.length - 1; i++) {
       const m = marks[i], n = marks[i + 1];
-      if (y >= m.a && y <= m.b) return [m.k, m.k, 0];
-      if (y > m.b && y < n.a) {
+      if (y <= m.b) return [m.k, m.k, 0];
+      if (y < n.a) {
         const f = (y - m.b) / Math.max(1, n.a - m.b);
-        return [m.k, n.k, f * f * (3 - 2 * f)];
+        return [m.k, n.k, f];
       }
     }
     const l = marks[marks.length - 1];
     return [l.k, l.k, 0];
   }
 
-  // il Titanium ha già la sua sfera nel video: lì il 3D si spegne
-  const canvasFade = { o: 1 };
-  ScrollTrigger.create({
-    trigger: '#titanium', start: 'top 40%', end: 'bottom 60%',
-    onToggle: (self) => gsap.to(canvasFade, { o: self.isActive ? 0 : 1, duration: 0.6, ease: 'power2.out' }),
-  });
-
-  // ingresso: le tessere arrivano da una nuvola e si compongono nel Monolito
-  const intro = { v: reducedMotion ? 0 : 1 };
-  const heroIn = () => {
-    if (reducedMotion) return;
-    gsap.to(intro, { v: 0, duration: 2.6, ease: 'expo.out', delay: 0.15 });
+  // il puntatore: punto sul piano z = 0, portato nello spazio del gruppo
+  const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const hit = new THREE.Vector3(), mouseLocal = new THREE.Vector3(99, 99, 0);
+  let lastMove = -10, strength = 0, clock = 0;
+  const onPoint = (x, y) => {
+    ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+    lastMove = clock;
   };
+  window.addEventListener('pointermove', (e) => onPoint(e.clientX, e.clientY), { passive: true });
+  window.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) onPoint(t.clientX, t.clientY); }, { passive: true });
 
-  const P = new THREE.Vector3(), Nrm = new THREE.Vector3(), Q = new THREE.Quaternion(), Qt = new THREE.Quaternion();
-  const S = new THREE.Vector3(1, 1, 1), Mtx = new THREE.Matrix4(), Z = new THREE.Vector3(0, 0, 1), E = new THREE.Euler();
-  const pa = new THREE.Vector3(), pb = new THREE.Vector3(), na = new THREE.Vector3(), nb = new THREE.Vector3();
+  let pair = '0-0';
   const gPos = new THREE.Vector3();
-  let lastAccent = '';
-
-  // posizione e normale animate della forma k per la tessera i
-  function sample(k, i, t, outP, outN) {
-    const s = shapes[k];
-    outP.set(s.p[i * 3], s.p[i * 3 + 1], s.p[i * 3 + 2]);
-    outN.set(s.n[i * 3], s.n[i * 3 + 1], s.n[i * 3 + 2]);
-    switch (k) {
-      case 0: case 8: case 9: { // Monolito che ruota lento
-        const a = t * 0.18; const c = Math.cos(a), si = Math.sin(a);
-        outP.set(outP.x * c + outP.z * si, outP.y, -outP.x * si + outP.z * c);
-        outN.set(outN.x * c + outN.z * si, outN.y, -outN.x * si + outN.z * c);
-        break;
-      }
-      case 1: { // la mirror ball gira
-        const a = t * 0.35; const c = Math.cos(a), si = Math.sin(a);
-        outP.set(outP.x * c + outP.z * si, outP.y, -outP.x * si + outP.z * c);
-        outN.set(outN.x * c + outN.z * si, outN.y, -outN.x * si + outN.z * c);
-        break;
-      }
-      case 2: { // il vinile gira con lo scroll del binario
-        const a = -(t * 0.4 + disco.p * Math.PI * 6); const c = Math.cos(a), si = Math.sin(a);
-        outP.set(outP.x * c - outP.y * si, outP.x * si + outP.y * c, outP.z);
-        break;
-      }
-      case 3: { // coriandoli che cadono e girano
-        const sd = seeds[i];
-        outP.y = ((outP.y + 4 - t * (0.25 + sd * 0.35)) % 8 + 8) % 8 - 4;
-        outP.x += Math.sin(t * 0.7 + sd * 20) * 0.25;
-        E.set(t * (0.6 + sd), t * (0.9 - sd * 0.5), 0); outN.applyEuler(E);
-        break;
-      }
-      case 4: { // battito del cuore
-        const beat = 1 + Math.pow(Math.max(0, Math.sin(t * 3.2)), 8) * 0.07;
-        outP.multiplyScalar(beat);
-        break;
-      }
-      case 5: { // il pavimento scorre verso la camera
-        // avanza di una riga e riparte: la griglia è uniforme, il salto non si vede
-        outP.z += (t * 0.9) % 0.42;
-        break;
-      }
-      case 6: { // onda
-        const x = outP.x, z = outP.z;
-        const h = Math.sin(x * 0.9 + t * 1.6) * 0.32 + Math.sin(z * 1.1 + t * 1.1) * 0.22;
-        outP.y += h;
-        const dx = Math.cos(x * 0.9 + t * 1.6) * 0.29, dz = Math.cos(z * 1.1 + t * 1.1) * 0.24;
-        outN.set(-dx, 1, -dz).normalize();
-        break;
-      }
-      case 7: { // il 6 respira appena
-        outP.z += Math.sin(t * 1.5 + outP.y * 1.2) * 0.06;
-        break;
-      }
-      default: break;
-    }
-  }
-
   stage.onFrame((t, dt, ptr) => {
-    canvas.style.opacity = canvasFade.o.toFixed(3);
-    stage.setActive(canvasFade.o > 0.01);
-    if (canvasFade.o <= 0.01) return; // 3D spento (Titanium): niente calcoli sulle tessere
+    clock = t;
     const y = lenis ? lenis.scroll : window.scrollY;
     const [ka, kb, f] = stateAt(y);
-    // scatter: a metà passaggio le tessere esplodono e si ricompongono
-    const burst = Math.sin(Math.PI * f) * 1.0 + intro.v * 2.2;
 
-    for (let i = 0; i < N; i++) {
-      sample(ka, i, t, pa, na);
-      if (f > 0) { sample(kb, i, t, pb, nb); pa.lerp(pb, f); na.lerp(nb, f); }
-      if (burst > 0.001) {
-        // ogni tessera parte con un piccolo ritardo: l'esplosione ha un'onda, non un blocco
-        const b = burst * (0.6 + seeds[i] * 0.8);
-        pa.x += dirs[i * 3] * b; pa.y += dirs[i * 3 + 1] * b; pa.z += dirs[i * 3 + 2] * b;
-      }
-      if (na.lengthSq() < 1e-4) na.set(0, 0, 1);
-      na.normalize();
-      Q.setFromUnitVectors(Z, na);
-      // tremolio per i riflessi: le tessere "brillano" a turno
-      const tw = Math.sin(t * 2.2 + seeds[i] * 40) * 0.12 + burst * seeds[i] * 3;
-      Qt.setFromAxisAngle(P.set(1, 0.4, 0).normalize(), tw);
-      Q.multiply(Qt);
-      const sc = 1 + (ka === 2 && kb === 2 ? -0.15 : 0);
-      S.set(sc, sc, 1);
-      Mtx.compose(pa, Q, S);
-      mesh.setMatrixAt(i, Mtx);
+    // cambio di coppia: si ricaricano solo i due buffer (nessun salto: avviene a miscela 0 o 1)
+    const key = `${ka}-${kb}`;
+    if (key !== pair) {
+      pair = key;
+      from.set(shapes[ka]); to.set(shapes[kb]);
+      aFrom.needsUpdate = true; aTo.needsUpdate = true;
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    uniforms.uMix.value = f;
+    uniforms.uTime.value = t;
+    uniforms.uAlphaFrom.value = layout[ka].a;
+    uniforms.uAlphaTo.value = layout[kb].a;
 
-    // gruppo: layout interpolato + parallasse del puntatore
+    // gruppo: posizione interpolata + leggera parallasse del puntatore
     const la = layout[ka], lb = layout[kb];
-    const lx = la.x + (lb.x - la.x) * f, ly = la.y + (lb.y - la.y) * f, ls = la.s + (lb.s - la.s) * f;
-    gPos.set(lx, ly, 0);
-    group.position.lerp(gPos, 0.12);
-    group.scale.setScalar(group.scale.x + (ls - group.scale.x) * 0.12);
-    group.rotation.x += ((la.rx + (lb.rx - la.rx) * f) - ptr.sy * 0.18 - group.rotation.x) * 0.08;
-    group.rotation.y += ((la.ry + (lb.ry - la.ry) * f) + ptr.sx * 0.3 - group.rotation.y) * 0.08;
+    const e = f * f * (3 - 2 * f);
+    gPos.set(la.x + (lb.x - la.x) * e, la.y + (lb.y - la.y) * e, 0);
+    group.position.lerp(gPos, 0.1);
+    const s = la.s + (lb.s - la.s) * e;
+    group.scale.setScalar(group.scale.x + (s - group.scale.x) * 0.1);
+    group.rotation.y += (ptr.sx * 0.22 - group.rotation.y) * 0.06;
+    group.rotation.x += (-ptr.sy * 0.12 - group.rotation.x) * 0.06;
 
-    // luci in orbita
-    lightA.position.set(Math.cos(t * 0.6) * 5, 2 + Math.sin(t * 0.4) * 1.5, 4 + Math.sin(t * 0.6) * 2);
-    lightB.position.set(Math.cos(t * 0.45 + 2) * -5, -1.5, 5);
-
-    // accento del capitolo sulle tessere
-    if (accentState.c !== lastAccent) {
-      lastAccent = accentState.c;
-      accentColor.set(lastAccent);
-      lightA.color.copy(accentColor);
-      paint();
+    // il puntatore si spegne da solo dopo un secondo e mezzo fermo
+    const target = t - lastMove < 1.5 ? 1 : 0;
+    strength += (target - strength) * 0.08;
+    ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(plane, hit)) {
+      mouseLocal.copy(hit); group.worldToLocal(mouseLocal);
+      uniforms.uMouse.value.set(mouseLocal.x, mouseLocal.y, reducedMotion ? 0 : strength);
     }
-
-    dust.rotation.y = t * 0.02;
-    dust.position.y = Math.sin(t * 0.2) * 0.2;
-
   });
 
-  return { heroIn };
+  stage.onResize(() => { uniforms.uPR.value = renderer.getPixelRatio(); });
+
+  return {
+    intro() {
+      if (reducedMotion) return;
+      gsap.to(uniforms.uScatter, { value: 0, duration: 2.8, ease: 'expo.out', delay: 0.1 });
+    },
+  };
 }
 
 /* ------------------------------------------------------------------ */
 /* AVVIO                                                               */
 /* ------------------------------------------------------------------ */
-const heroWords = document.querySelectorAll('.hero__word');
 const heroIns = document.querySelectorAll('[data-hero-in]');
-if (!reducedMotion) {
-  gsap.set(heroWords, { yPercent: 105 });
-  gsap.set(heroIns, { opacity: 0, y: 24 });
-}
+gsap.to('.hero__scroll', { autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=180', scrub: true } });
+if (!reducedMotion) gsap.set(heroIns, { opacity: 0, y: 16 });
 
-function heroEntrance() {
-  if (reducedMotion) return;
-  gsap.to(heroWords, { yPercent: 0, duration: 1.4, ease: 'expo.out', stagger: 0.12, delay: 0.25 });
-  gsap.to(heroIns, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1, delay: 0.7 });
-}
+const logoImg = new Image();
+logoImg.src = 'media/brand/logo.svg';
+const logoReady = logoImg.decode().catch(() => {});
+const fontReady = document.fonts ? document.fonts.load('900 320px Archivo').catch(() => {}) : Promise.resolve();
 
-const firstVideo = document.querySelector('#paris video');
-const fontsReady = document.fonts ? document.fonts.load('900 300px Archivo') : Promise.resolve();
 let scene3d = null;
+const sceneReady = Promise.all([logoReady, fontReady]).then(() => {
+  if (!webglAvailable()) { noWebGLFallback(); return; }
+  try { scene3d = buildScene(logoImg); } catch (err) { console.warn('WebGL non disponibile', err); noWebGLFallback(); }
+});
 
-if (webglAvailable()) {
-  // il "6" è campionato dal font: la scena nasce quando il font è pronto
-  fontsReady.catch(() => {}).finally(() => {
-    try { scene3d = buildScene(); } catch (e) { console.warn('WebGL non disponibile', e); noWebGLFallback(); }
-    if (root.classList.contains('is-ready') && scene3d) scene3d.heroIn();
-  });
-} else {
-  noWebGLFallback();
-}
-
-boot([fontsReady, mediaReady(firstVideo)], {
+boot([sceneReady], {
   onReady: () => {
-    heroEntrance();
-    if (scene3d) scene3d.heroIn();
+    if (scene3d) scene3d.intro();
+    if (!reducedMotion) gsap.to(heroIns, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.12, delay: 0.9 });
   },
 });

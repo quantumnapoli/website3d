@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>David Guetta — La notte più lunga</title>
-  <meta name="description" content="Da un seminterrato di Parigi al Monolito: quarant'anni di notte e sei titoli di n. 1 al mondo DJ Mag. Concept dimostrativo.">
+  <title>David Guetta — Six times No. 1</title>
+  <meta name="description" content="From a basement club in Paris to the Stade de France: forty years of nights and six DJ Mag World No. 1 titles. Independent concept.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#050505">
-  <meta property="og:title" content="David Guetta — La notte più lunga">
-  <meta property="og:description" content="Quarant'anni di notte, sei volte n. 1 al mondo.">
+  <meta name="theme-color" content="#060606">
+  <meta property="og:title" content="David Guetta — Six times No. 1">
+  <meta property="og:description" content="Forty years of nights. Six times World No. 1 DJ.">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='22' y='6' width='20' height='52' fill='%23C8FF2E'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23060606'/><path d='M14 52 30 12h4l16 40h-7L32 24 21 52z' fill='%23F4F4F1'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -24,183 +24,151 @@
 </head>
 <body>
   <div class="loader" aria-hidden="true">
-    <div class="loader__inner"><span>David Guetta</span><div class="loader__bar"><i></i></div><em class="loader__note">Parigi → Monolith</em></div>
+    <div class="loader__inner"><img class="loader__logo" src="media/brand/logo.svg" alt=""><div class="loader__bar"><i></i></div></div>
   </div>
+  <div class="blue-wash" aria-hidden="true"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
-    <a class="nav__logo" href="#top" aria-label="David Guetta, torna all'inizio">DAVID GUETTA</a>
-    <nav class="nav__links" aria-label="Capitoli">
-      <a href="#paris">Parigi</a><a href="#disco">Dischi</a><a href="#ibiza">Ibiza</a><a href="#six">Sei</a><a href="#monolith">Monolith</a>
-    </nav>
-    <a class="nav__cta" href="https://www.davidguetta.com" target="_blank" rel="noopener">Sito ufficiale ↗</a>
-    <div class="nav__era" aria-hidden="true"><span class="nav__year">1967</span><i class="nav__line"><b></b></i><span>2027</span></div>
+    <a class="nav__logo" href="#top" aria-label="David Guetta, back to top"><img src="media/brand/logo.svg" alt="David Guetta"></a>
+    <span class="nav__year mono" aria-hidden="true">1967</span>
+    <a class="nav__cta mono" href="https://www.davidguetta.com" target="_blank" rel="noopener">Official site ↗</a>
+    <i class="nav__progress" aria-hidden="true"><b></b></i>
   </header>
 
   <main id="top">
-    <!-- 1. HERO: le tessere a specchio compongono il Monolito -->
-    <section class="hero" id="hero" data-era="1967">
-      <p class="hero__kicker mono" data-hero-in>DJ Mag Top 100 DJs · 2026 · n. 1 per la sesta volta</p>
-      <h1 class="hero__title" aria-label="David Guetta">
-        <span class="hero__line" data-parallax-speed="-0.12"><span class="hero__word">DAVID</span></span>
-        <span class="hero__line" data-parallax-speed="0.1"><span class="hero__word">GUETTA</span></span>
-      </h1>
-      <p class="hero__sub" data-hero-in>Una notte lunga quarant'anni. Parte da un seminterrato di Parigi, finisce davanti a un monolito.</p>
-      <div class="hero__ghost" aria-hidden="true" data-parallax-speed="0.3">NIGHT</div>
-      <p class="hero__scroll mono" data-hero-in>Scorri per entrare</p>
+    <!-- HERO: le particelle compongono il logo -->
+    <section class="hero" id="hero" data-year="1967">
+      <h1 class="sr-only">David Guetta</h1>
+      <img class="hero__fallback" src="media/brand/logo.svg" alt="" aria-hidden="true">
+      <p class="hero__meta mono" data-hero-in><span>Paris, 1967</span><span data-shuffle>Six times World No. 1 DJ</span></p>
+      <p class="hero__scroll mono" data-hero-in>Scroll</p>
     </section>
 
-    <!-- 2. PARIGI -->
-    <section class="chapter" id="paris" data-era="anni 80" data-accent="#E0218A" data-video="v1">
-      <div class="chapter__pin">
-        <div class="chapter__media"><video class="bg-video" src="media/v1-paris.mp4" poster="media/v1-paris-poster.jpg" muted playsinline preload="auto"></video><div class="chapter__shade"></div></div>
+    <!-- MANIFESTO: il paragrafo si accende con lo scroll -->
+    <section class="intro" id="intro" data-year="1984">
+      <div class="intro__pin">
+        <p class="intro__text" data-highlight>It started in a basement club in Paris in the middle of the eighties. Forty years later, he is the first artist ever named the world's No.&nbsp;1&nbsp;DJ six&nbsp;times.</p>
       </div>
-      <div class="chapter__layer">
-        <div class="chapter__copy chapter__copy--left">
-          <p class="chapter__num mono">Parigi · metà anni Ottanta</p>
-          <h2 class="chapter__title" data-split="words">Tutto comincia sottoterra.</h2>
-          <p class="chapter__text" data-reveal>Il primo club è il Broad Club, a metà degli anni Ottanta. Poi le notti di Parigi diventano casa: il Rex, Le Boy, le Folies Pigalle, il Palace, il Queen, i Bains Douches.</p>
-          <ul class="clubs mono" aria-label="Club di Parigi">
-            <li>Broad Club</li><li>Le Central</li><li>Rex</li><li>Le Boy</li><li>Folies Pigalle</li><li>Palace</li><li>Queen</li><li>Bains Douches</li>
-          </ul>
+    </section>
+
+    <!-- PARIGI: la parola si allarga con lo scroll -->
+    <section class="paris" id="paris" data-year="1980s">
+      <p class="label mono" data-shuffle>Paris · the eighties and nineties</p>
+      <h2 class="stretch" data-stretch>PARIS</h2>
+      <div class="paris__body">
+        <p class="body" data-reveal>His first club was the Broad Club, in the mid-eighties. Then the night became home: Le Central, the Rex, Le Boy, the Folies Pigalle. He put on nights at the Palace, the Queen and Les Bains, and his residency at the Bains Douches made him a star in France.</p>
+        <ul class="clubs mono" data-reveal aria-label="Paris clubs">
+          <li>Broad Club</li><li>Le Central</li><li>Rex</li><li>Le Boy</li><li>Folies Pigalle</li><li>Palace</li><li>Queen</li><li>Les Bains Douches</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ALBUM: le particelle formano il 7, la riga al centro si allarga -->
+    <section class="albums" id="albums" data-year="2002–2018">
+      <div class="albums__head">
+        <h2 class="title" data-split="words">Seven albums in sixteen years.</h2>
+      </div>
+      <ol class="albums__list">
+        <li class="album" data-hover><span class="album__year mono">2002</span><span class="album__name">Just a Little More Love</span><span class="album__note mono">Love Don't Let Me Go</span></li>
+        <li class="album" data-hover><span class="album__year mono">2004</span><span class="album__name">Guetta Blaster</span><span class="album__note mono">No. 11 in France</span></li>
+        <li class="album" data-hover><span class="album__year mono">2007</span><span class="album__name">Pop Life</span><span class="album__note mono">Love Is Gone</span></li>
+        <li class="album" data-hover><span class="album__year mono">2009</span><span class="album__name">One Love</span><span class="album__note mono">When Love Takes Over</span></li>
+        <li class="album" data-hover><span class="album__year mono">2011</span><span class="album__name">Nothing but the Beat</span><span class="album__note mono">Titanium</span></li>
+        <li class="album" data-hover><span class="album__year mono">2014</span><span class="album__name">Listen</span><span class="album__note mono">Hey Mama</span></li>
+        <li class="album" data-hover><span class="album__year mono">2018</span><span class="album__name">7</span><span class="album__note mono">Flames</span></li>
+      </ol>
+    </section>
+
+    <!-- SINGOLI: due righe che scorrono in direzioni opposte -->
+    <section class="hits" id="hits" data-year="2009–2026" aria-label="Singles">
+      <div class="hits__row" data-dir="-1"><span>When Love Takes Over · Memories · Sexy Bitch · Titanium · Turn Me On · Without You · Hey Mama · </span><span aria-hidden="true">When Love Takes Over · Memories · Sexy Bitch · Titanium · Turn Me On · Without You · Hey Mama · </span></div>
+      <div class="hits__row hits__row--outline" data-dir="1"><span>This One's for You · Flames · I'm Good (Blue) · Baby Don't Hurt Me · Save Me Tonight · DNA · </span><span aria-hidden="true">This One's for You · Flames · I'm Good (Blue) · Baby Don't Hurt Me · Save Me Tonight · DNA · </span></div>
+    </section>
+
+    <!-- NUMERI: le particelle cambiano numero a ogni passo -->
+    <section class="numbers" id="numbers" aria-label="By the numbers">
+      <article class="step" id="n14" data-year="2009">
+        <span class="step__num" aria-hidden="true">14</span>
+        <p class="label mono">2009 · Producer</p>
+        <h3 class="step__title">weeks at No.&nbsp;1</h3>
+        <p class="body">"I Gotta Feeling" by the Black Eyed Peas, produced with Frédéric Riesterer, held the top of the Billboard Hot 100 for fourteen weeks. The same summer, "When Love Takes Over" with Kelly Rowland went to No.&nbsp;1 in the UK.</p>
+      </article>
+      <article class="step" id="n2" data-year="2010–2011">
+        <span class="step__num" aria-hidden="true">2</span>
+        <p class="label mono">2010 · 2011 · Grammy Awards</p>
+        <h3 class="step__title">Grammys, fifteen nominations</h3>
+        <p class="body">Best Remixed Recording two years running: "When Love Takes Over" in 2010, Madonna's "Revolver" with Afrojack in 2011.</p>
+      </article>
+      <article class="step" id="n1b" data-year="2012">
+        <span class="step__num" aria-hidden="true">1B</span>
+        <p class="label mono">2012 · Titanium, with Sia</p>
+        <h3 class="step__title">streams on Spotify</h3>
+        <p class="body">No.&nbsp;1 in the UK in February 2012 and his best-selling single there. In 2023 it passed one billion streams on Spotify.</p>
+      </article>
+      <article class="step step--blue" id="n55" data-year="2022">
+        <span class="step__num" aria-hidden="true">55</span>
+        <p class="label mono">2022 · I'm Good (Blue), with Bebe Rexha</p>
+        <h3 class="step__title">weeks at No.&nbsp;1</h3>
+        <p class="body">On Billboard's Hot Dance/Electronic Songs chart, the second-longest run ever. His seventh UK No.&nbsp;1.</p>
+      </article>
+      <article class="step step--blue" id="n22" data-year="2022">
+        <span class="step__num" aria-hidden="true">22</span>
+        <p class="label mono">2022 · I'm Good (Blue)</p>
+        <h3 class="step__title">countries at No.&nbsp;1</h3>
+        <p class="body">And one billion streams by January 2023.</p>
+      </article>
+    </section>
+
+    <!-- FUTURE RAVE + UNITED AT HOME -->
+    <section class="rave" id="rave" data-year="2019–2021">
+      <div class="rave__scroll">
+      <div class="rave__pin">
+        <h2 class="rave__giant" aria-label="Future Rave"><span>FUTURE RAVE</span></h2>
+        <div class="rave__copy">
+          <p class="label mono" data-shuffle>2019 · with MORTEN</p>
+          <p class="body">A new sound, built with MORTEN. Then, with the clubs closed in 2020, he played from landmarks like the Top of the Rock and the Louvre and streamed it to the world: United at Home raised over two million dollars for charity.</p>
         </div>
       </div>
+      </div>
+      <ol class="dates" aria-label="United at Home">
+        <li><span class="mono">18.04.2020</span><b>Miami</b></li>
+        <li><span class="mono">30.05.2020</span><b>New York</b><em class="mono">Top of the Rock</em></li>
+        <li><span class="mono">31.12.2020</span><b>Paris</b><em class="mono">The Louvre</em></li>
+        <li><span class="mono">06.02.2021</span><b>Dubai</b></li>
+      </ol>
     </section>
 
-    <!-- 3. DISCOGRAFIA: binario orizzontale pinnato -->
-    <section class="disco" id="disco" data-era="2002–2018" data-accent="#E0218A" data-video="v2">
-      <div class="disco__pin">
-        <div class="chapter__media"><video class="bg-video" src="media/v2-vinyl.mp4" poster="media/v2-vinyl-poster.jpg" muted playsinline preload="metadata"></video><div class="chapter__shade chapter__shade--strong"></div></div>
-      </div>
-      <div class="chapter__layer">
-        <div class="disco__head">
-          <h2 class="chapter__title" data-split="words">Un solco lungo sedici anni.</h2>
-        </div>
-        <ol class="disco__track">
-          <li class="album" data-hover><span class="album__year">2002</span><span class="album__name">Just a Little More Love</span><span class="album__note mono">Love Don't Let Me Go · People Come People Go</span></li>
-          <li class="album" data-hover><span class="album__year">2004</span><span class="album__name">Guetta Blaster</span><span class="album__note mono">N. 11 in Francia</span></li>
-          <li class="album" data-hover><span class="album__year">2007</span><span class="album__name">Pop Life</span><span class="album__note mono">Love Is Gone feat. Chris Willis</span></li>
-          <li class="album" data-hover><span class="album__year">2009</span><span class="album__name">One Love</span><span class="album__note mono">When Love Takes Over · Memories · Sexy Bitch</span></li>
-          <li class="album" data-hover><span class="album__year">2011</span><span class="album__name">Nothing but the Beat</span><span class="album__note mono">Titanium · Turn Me On · Without You</span></li>
-          <li class="album" data-hover><span class="album__year">2014</span><span class="album__name">Listen</span><span class="album__note mono">Hey Mama · n. 8 Billboard Hot 100</span></li>
-          <li class="album" data-hover><span class="album__year">2018</span><span class="album__name">7</span><span class="album__note mono">Flames feat. Sia · n. 7 UK</span></li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- 4. IBIZA -->
-    <section class="chapter" id="ibiza" data-era="anni 2000" data-accent="#FF7A2F" data-video="v3">
-      <div class="chapter__pin">
-        <div class="chapter__media"><video class="bg-video" src="media/v3-ibiza.mp4" poster="media/v3-ibiza-poster.jpg" muted playsinline preload="metadata"></video><div class="chapter__shade"></div></div>
-      </div>
-      <div class="chapter__layer">
-        <div class="chapter__copy chapter__copy--right">
-          <p class="chapter__num mono">Ibiza · dagli anni Duemila</p>
-          <h2 class="chapter__title" data-split="words">La festa ha un nome che non si dice a cena.</h2>
-          <p class="chapter__text" data-reveal><strong>F*** Me I'm Famous</strong> nasce al Pacha, passa all'Hï Ibiza nel 2019 e oggi è il lunedì dell'Ushuaïa: nel 2026, dal 1° giugno al 5 ottobre.</p>
-          <dl class="facts mono" data-reveal>
-            <div><dt>Pacha</dt><dd>la nascita</dd></div>
-            <div><dt>Hï Ibiza</dt><dd>2019</dd></div>
-            <div><dt>Ushuaïa</dt><dd>2026, ogni lunedì</dd></div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. 2009: cuore, contatori -->
-    <section class="love" id="love" data-era="2009" data-accent="#E0218A">
-      <div class="love__inner">
-        <p class="chapter__num mono">2009</p>
-        <h2 class="love__title" data-split="words">Quando l'amore prende il sopravvento.</h2>
-        <p class="love__text" data-reveal>"When Love Takes Over" con Kelly Rowland va al n. 1 nel Regno Unito a giugno 2009. Lo stesso anno produce "I Gotta Feeling" dei Black Eyed Peas, che resta in cima alla Billboard Hot 100 per quattordici settimane.</p>
-        <div class="counters">
-          <div class="counter"><b data-count="14">0</b><span class="mono">settimane al n. 1 della Hot 100 per "I Gotta Feeling"</span></div>
-          <div class="counter"><b data-count="2">0</b><span class="mono">Grammy vinti, nel 2010 e nel 2011</span></div>
-          <div class="counter"><b data-count="15">0</b><span class="mono">nomination ai Grammy</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. TITANIUM -->
-    <section class="chapter" id="titanium" data-era="2011" data-accent="#7B5CFF" data-video="v4">
-      <div class="chapter__pin">
-        <div class="chapter__media"><video class="bg-video" src="media/v4-titanium.mp4" poster="media/v4-titanium-poster.jpg" muted playsinline preload="metadata"></video><div class="chapter__shade"></div></div>
-      </div>
-      <div class="chapter__layer">
-        <div class="chapter__copy chapter__copy--center">
-          <p class="chapter__num mono">2011–2012</p>
-          <h2 class="chapter__title chapter__title--xl" data-split>TITANIUM</h2>
-          <p class="chapter__text" data-reveal>Con Sia. N. 1 nel Regno Unito a febbraio 2012, il suo singolo più venduto in Gran Bretagna. Nel 2023 supera il miliardo di stream su Spotify. E nel 2011 arriva il primo titolo di n. 1 al mondo DJ Mag.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. FUTURE RAVE + UNITED AT HOME -->
-    <section class="chapter" id="rave" data-era="2019–2021" data-accent="#9DFF3A" data-video="v5">
-      <div class="chapter__pin">
-        <div class="chapter__media"><video class="bg-video" src="media/v5-rooftop.mp4" poster="media/v5-rooftop-poster.jpg" muted playsinline preload="metadata"></video><div class="chapter__shade"></div></div>
-      </div>
-      <div class="chapter__layer">
-        <div class="chapter__copy chapter__copy--left">
-          <p class="chapter__num mono">2019–2021</p>
-          <h2 class="chapter__title" data-split="words">Quando i club chiudono, suona sui tetti.</h2>
-          <p class="chapter__text" data-reveal>Nel 2019 inventa con MORTEN il Future Rave. Nel 2020, con il mondo chiuso in casa, porta "United at Home" in diretta da Miami, dal Top of the Rock di New York e dal Louvre; nel 2021 da Dubai. Per la beneficenza, oltre due milioni di dollari raccolti.</p>
-          <ol class="cities mono" data-reveal>
-            <li><span>18.04.2020</span>Miami</li>
-            <li><span>30.05.2020</span>New York</li>
-            <li><span>31.12.2020</span>Parigi</li>
-            <li><span>06.02.2021</span>Dubai</li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. BLU -->
-    <section class="blue" id="blue" data-era="2022" data-accent="#1E3BFF">
-      <div class="blue__flood" aria-hidden="true"></div>
-      <div class="blue__inner">
-        <p class="chapter__num mono">2022</p>
-        <h2 class="blue__title" data-split="words">I'm Good (Blue)</h2>
-        <p class="blue__text" data-reveal>Con Bebe Rexha. Il suo settimo n. 1 nel Regno Unito, n. 1 in 22 paesi, 55 settimane in cima alla classifica dance di Billboard.</p>
-        <div class="blue__marquee" aria-hidden="true"><div class="blue__marquee-track"><span>55 SETTIMANE · 22 PAESI · 7° N. 1 UK · </span><span>55 SETTIMANE · 22 PAESI · 7° N. 1 UK · </span></div></div>
-      </div>
-    </section>
-
-    <!-- 9. SEI -->
-    <section class="six" id="six" data-era="2026" data-accent="#C8FF2E">
+    <!-- SEI: le particelle formano il 6, gli anni si accendono -->
+    <section class="six" id="six" data-year="2026">
       <div class="six__pin">
-        <p class="chapter__num mono six__kicker">DJ Mag Top 100 DJs</p>
-        <h2 class="six__title"><span class="six__label">Il primo nella storia a vincere</span><span class="six__word">sei volte.</span></h2>
-        <ol class="six__years mono" aria-label="Anni da n. 1 al mondo">
+        <p class="label mono" data-shuffle>DJ Mag Top 100 DJs</p>
+        <h2 class="six__title"><span class="six__word" data-stretch>SIX</span><span class="six__sub">times World No.&nbsp;1. The first artist ever.</span></h2>
+        <ol class="six__years mono" aria-label="Years as World No. 1">
           <li>2011</li><li>2020</li><li>2021</li><li>2023</li><li>2025</li><li>2026</li>
         </ol>
-        <p class="six__note mono">Annunciato a ottobre 2026 all'[UNVRS] di Ibiza.</p>
+        <p class="six__note mono">Crowned in October 2026 at [UNVRS], Ibiza.</p>
       </div>
     </section>
 
-    <!-- 10. MONOLITH -->
-    <section class="chapter" id="monolith" data-era="2027" data-accent="#C8FF2E" data-video="v6">
-      <div class="chapter__pin">
-        <div class="chapter__media"><video class="bg-video" src="media/v6-monolith.mp4" poster="media/v6-monolith-poster.jpg" muted playsinline preload="metadata"></video><div class="chapter__shade"></div></div>
-      </div>
-      <div class="chapter__layer">
-        <div class="chapter__copy chapter__copy--right">
-          <p class="chapter__num mono">2026 → 2027</p>
-          <h2 class="chapter__title" data-split="words">Adesso la notte è un monolito.</h2>
-          <p class="chapter__text" data-reveal>Tre sere di Ultimate Monolith Show allo Stade de France, l'11, il 12 e il 13 giugno 2026: la terza aggiunta dopo il tutto esaurito. "DNA", inno ufficiale dei Mondiali FIFA 2026. E il 5 luglio 2027 la O2 di Londra, il suo show londinese più grande.</p>
-        </div>
-      </div>
+    <!-- ORA: il monolito -->
+    <section class="now" id="now" data-year="2027">
+      <h2 class="title" data-split="words">The night became a monolith.</h2>
+      <ol class="gigs">
+        <li><span class="mono">11–13.06.2026</span><b>Stade de France, Paris</b><em>Ultimate Monolith Show. Three nights, the third added after selling out.</em></li>
+        <li><span class="mono">2026</span><b>"DNA"</b><em>Official anthem of the FIFA World Cup 2026, with Andrea Bocelli, Megan Thee Stallion and EJAE.</em></li>
+        <li><span class="mono">05.07.2027</span><b>The O2, London</b><em>Monolith Tour. His biggest London show.</em></li>
+      </ol>
     </section>
 
-    <!-- 11. FINALE -->
-    <section class="outro" id="outro">
-      <h2 class="outro__title" data-split="words">Quarant'anni dopo, la pista è ancora accesa.</h2>
-      <a class="btn" href="https://www.davidguetta.com" target="_blank" rel="noopener" data-magnetic><span>Entra nel sito ufficiale</span><i aria-hidden="true">↗</i></a>
+    <!-- FINALE: di nuovo il logo -->
+    <section class="outro" id="outro" data-year="2027">
+      <a class="btn" href="https://www.davidguetta.com" target="_blank" rel="noopener" data-magnetic><span>davidguetta.com</span><i aria-hidden="true">↗</i></a>
     </section>
   </main>
 
   <footer class="concept-note">
-    Concept dimostrativo indipendente, non affiliato né approvato da David Guetta. Marchi e nomi appartengono ai rispettivi titolari. Video generati con l'AI, nessuna persona reale ritratta. · <a href="https://www.davidguetta.com" target="_blank" rel="noopener">Sito ufficiale</a>
+    Independent concept, not affiliated with or endorsed by David Guetta. Names and marks belong to their owners. · <a href="https://www.davidguetta.com" target="_blank" rel="noopener">Official site</a>
   </footer>
 </body>
 </html>
