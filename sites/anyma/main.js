@@ -10,11 +10,30 @@ import { createNucleus, glowTexture } from './js/nucleus.js';
 import { createField, createStars, FRUIT } from './js/field.js';
 import { createDome } from './js/dome.js';
 import { createGlobe, UPCOMING, PAST } from './js/globe.js';
+import { createScore } from './js/score.js';
+import { createPlayer } from './js/player.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const lin = (x) => x;
 const fine = window.matchMedia('(pointer: fine)').matches;
+
+/* ---------------- suono: colonna sonora generativa + brani Spotify nel mini player ---------------- */
+// fuori dal motore 3D: il player funziona anche senza WebGL
+const score = createScore();
+const player = createPlayer({ score });
+$$('[data-deck-open]').forEach((a) => a.addEventListener('click', (e) => { if (!player) return; e.preventDefault(); player.open(); }));
+
+// intensità degli strati della musica lungo lo show: [battuta, frazione, pad, arpeggio, cassa, charleston, basso, taglio del filtro]
+const MIX = [
+  ['signal', 0, 0.8, 0.15, 0, 0, 0, 650],
+  ['genesys', 0.4, 0.8, 0.55, 0, 0, 0.35, 1300],
+  ['sphere', 0.25, 0.65, 0.6, 0.9, 0.5, 0.7, 2600],
+  ['aeden', 0.3, 0.9, 0.75, 0.25, 0.3, 0.4, 1800],
+  ['tour', 0.3, 0.7, 0.6, 0.95, 0.7, 0.8, 3200],
+  ['listen', 0.3, 0.6, 0.7, 1, 0.9, 1, 4600],
+  ['return', 0.5, 0.85, 0.2, 0, 0, 0, 600],
+];
 
 createExperience({
   stage: { fov: 30, near: 0.05, far: 320, clearColor: '#03050a', exposure: 1.05, cameraPosition: [0, 0, 16] },
@@ -167,6 +186,18 @@ createExperience({
     const intro = { v: reducedMotion ? 1 : 0 };
     if (!reducedMotion) gsap.to(intro, { v: 1, duration: 3.2, delay: 0.5, ease: 'expo.out' });
 
+    const mixKeys = MIX.map(([id, f, ...v]) => [R(id, f), v]);
+    const mixNow = [0, 0, 0, 0, 0, 0];
+    let mixP = -1, mixLive = false;
+    const mixAt = (p) => {
+      let i = 0;
+      while (i < mixKeys.length - 2 && p > mixKeys[i + 1][0]) i++;
+      const [a, va] = mixKeys[i], [b, vb] = mixKeys[i + 1];
+      const k = smooth(clamp01((p - a) / (b - a)));
+      for (let j = 0; j < 6; j++) mixNow[j] = lerp(va[j], vb[j], k);
+      return mixNow;
+    };
+
     const flash = $('.flash');
     let lastFlash = -1;
     const tmp = new THREE.Vector3();
@@ -206,7 +237,16 @@ createExperience({
         core.visible = scale > 0.002;
         core.position.copy(FRUIT).multiplyScalar(p > R('sphere', 0.5) ? 1 - toGlobe : 0);
         core.rotation.y = t * 0.06;
-        const kick = Math.exp(-((t * 2) % 1) * 5);
+        // battito: con la musica del sito accesa segue il suo orologio audio, altrimenti 120 BPM sul tempo della scena
+        const ph = score ? score.phase() : null;
+        const kick = Math.exp(-(ph ?? ((t * 2) % 1)) * 5);
+        const m = mixAt(p);
+        if (score && score.started && (!mixLive || Math.abs(mixP - p) > 0.004)) {
+          mixLive = true;
+          mixP = p;
+          score.setMix({ pad: m[0], arp: m[1], kick: m[2], hat: m[3], bass: m[4], cutoff: m[5] });
+        }
+        const beat = ph === null ? 0 : m[2] * kick;
         const listenOn = env(p, R('tour', 0.9), R('listen', 0.25), R('return', 0.05), R('return', 0.5));
         cu.uTime.value = t;
         cu.uApple.value = grow * (1 - toGlobe);
@@ -214,10 +254,10 @@ createExperience({
         cu.uPulse.value = listenOn * kick;
         cu.uPtrAmt.value += (ptrTarget - cu.uPtrAmt.value) * Math.min(1, dt * 6);
         cu.uRipT.value += dt;
-        cu.uRim.value = 0.35 + 0.5 * listenOn * kick;
+        cu.uRim.value = 0.35 + 0.5 * Math.max(listenOn * kick, beat * 0.6);
 
         halo.position.copy(core.position);
-        halo.scale.setScalar(Math.max(0.001, scale) * (6.5 + listenOn * kick * 1.5));
+        halo.scale.setScalar(Math.max(0.001, scale) * (6.5 + listenOn * kick * 1.5 + beat * 0.9));
         halo.material.opacity = 0.42 * (1 - inside * (1 - grow));
 
         /* punto di luce: all'inizio (prima dell'intro) e alla fine */
@@ -249,7 +289,7 @@ createExperience({
         fu.uIntro.value = I;
         fu.uPix.value = renderer.getPixelRatio() * (innerHeight / 900) * (isMobile ? 1.5 : 1.3);
         fu.uWave.value = listenOn * (0.55 + 0.7 * kick);
-        fu.uBright.value = 1 - 0.55 * fade;
+        fu.uBright.value = (1 - 0.55 * fade) * (1 + beat * 0.22);
 
         /* cupola LED */
         const domeOn = env(p, R('sphere', 0.2), R('sphere', 0.235), R('sphere', 0.86), R('sphere', 0.96));

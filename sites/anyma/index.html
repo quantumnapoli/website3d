@@ -39,7 +39,7 @@
     <a class="mark" href="#signal" data-goto="0" aria-label="Anyma, torna all'inizio">ANYMA</a>
     <nav class="hud__nav" aria-label="Principale">
       <a href="#tour" data-goto="tour:0.32" data-magnetic><span>Tickets</span></a>
-      <a href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-magnetic><span>Listen</span></a>
+      <a href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-deck-open data-magnetic><span>Listen</span></a>
       <a href="https://www.anyma.shop/" target="_blank" rel="noopener" data-magnetic><span>Shop</span></a>
     </nav>
   </header>
@@ -49,6 +49,30 @@
     <span class="meter__idx" data-beat-index>01 / 07</span>
     <span class="meter__track" aria-hidden="true"><i data-progress></i></span>
     <span class="meter__lbl" data-beat-label>Signal</span>
+  </aside>
+
+
+  <!-- MINI PLAYER: brani Spotify (iFrame API, caricata al primo uso) e colonna sonora generativa -->
+  <aside class="deck" data-deck aria-label="Player musicale">
+    <div class="deck__panel" id="deck-panel" role="dialog" aria-label="Anyma su Spotify" data-lenis-prevent hidden>
+      <div class="deck__head">
+        <p class="kicker mono">Anyma su Spotify</p>
+        <button class="deck__x" type="button" data-deck-close aria-label="Chiudi il player"><span aria-hidden="true"></span></button>
+      </div>
+      <div class="deck__embed"><div data-spotify></div><p class="deck__note mono" data-spotify-note hidden></p></div>
+      <ol class="deck__list" data-deck-list></ol>
+      <div class="deck__albums" data-deck-albums></div>
+      <p class="deck__fine mono">Senza accesso a Spotify si ascoltano anteprime di 30 secondi. Tasto M: suono del sito.</p>
+    </div>
+    <div class="deck__bar">
+      <button class="deck__snd" type="button" data-sound aria-pressed="true"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="deck__lbl" data-sound-label>Sound on</span></button>
+      <button class="deck__open" type="button" data-deck-toggle aria-expanded="false" aria-controls="deck-panel">
+        <span class="deck__disc" aria-hidden="true"></span>
+        <span class="deck__now"><span class="deck__t" data-now>Tracks</span><span class="deck__w mono" data-now-w>Spotify</span></span>
+        <span class="deck__time mono" data-deck-time></span>
+        <span class="deck__prog" aria-hidden="true"><i data-deck-progress></i></span>
+      </button>
+    </div>
   </aside>
 
   <main class="track" data-track>
@@ -108,14 +132,14 @@
     <!-- 6. LISTEN -->
     <section id="listen" data-beat="Listen" data-len="100">
       <div class="copy copy--listen" data-copy data-in="0.14" data-out="0.88">
-        <p class="kicker mono">Listen</p>
+        <p class="kicker mono">Listen · ascolta qui</p>
         <ul class="tracks">
-          <li><span class="t">Neo-Consciousness</span><span class="w mono">Live at Sphere Las Vegas</span></li>
-          <li><span class="t">First Time</span><span class="w mono">Live from Quantum Genesys, Egypt</span></li>
-          <li><span class="t">Quantum</span><span class="w mono">Live from [UNVRS] Ibiza</span></li>
-          <li><span class="t">Human Now</span><span class="w mono">feat. Luke Steele</span></li>
-          <li><span class="t">Hypnotized</span><span class="w mono">feat. Ellie Goulding</span></li>
-          <li><span class="t">Voices In My Head</span><span class="w mono">Live at Sphere Las Vegas</span></li>
+          <li><button type="button" data-song="6mAIXsvt8eEIKSskw3YPth"><span class="t">Hypnotized</span><span class="w mono">feat. Ellie Goulding</span><span class="go" aria-hidden="true"></span></button></li>
+          <li><button type="button" data-song="4QR40LqFAbMdabh4AoZJGZ"><span class="t">Bad Angel</span><span class="w mono">with LISA</span><span class="go" aria-hidden="true"></span></button></li>
+          <li><button type="button" data-song="7pS1ts9rfwuSOMu2kZkBZ7"><span class="t">Voices In My Head</span><span class="w mono">with Argy, Son of Son</span><span class="go" aria-hidden="true"></span></button></li>
+          <li><button type="button" data-song="6YYg1yA4raAeDzixJfITnb"><span class="t">Out Of My Body</span><span class="w mono">feat. EJAE</span><span class="go" aria-hidden="true"></span></button></li>
+          <li><button type="button" data-song="1vH3BkNnHqOpWA4jsmDEH2"><span class="t">Beautiful</span><span class="w mono">with Joji</span><span class="go" aria-hidden="true"></span></button></li>
+          <li><button type="button" data-song="1FXXClkbO59b2d7nKsUo3Y"><span class="t">Atmosphere</span><span class="w mono">with Chris Avantgarde</span><span class="go" aria-hidden="true"></span></button></li>
         </ul>
         <div class="row">
           <a class="btn" href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-magnetic><span>Spotify</span></a>

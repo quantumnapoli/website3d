@@ -1,0 +1,214 @@
+// Colonna sonora generativa di ÆDEN: Web Audio puro, nessun file e nessun brano di terzi.
+// 120 BPM in La minore: pad di sinusoidi/seghe disaccordate, arpeggio con delay, cassa, charleston, basso.
+// Lo scroll decide l'intensità di ogni strato (setMix); il player Spotify la abbassa a zero (duck).
+// Il ritmo esposto (phase) guida le pulsazioni della scena 3D, così luce e suono battono insieme.
+
+const BPM = 120;
+const SPB = 60 / BPM;          // secondi per battito
+const STEP = SPB / 4;          // sedicesimo
+const LOOKAHEAD = 0.12;        // secondi programmati in anticipo
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+// La minore: Am9 · Fmaj7 · Cmaj7 · G6 (due battute ciascuno)
+const CHORDS = [
+  { root: 45, pad: [57, 60, 64, 67, 71], arp: [69, 72, 76, 79, 83] },
+  { root: 41, pad: [57, 60, 64, 65, 69], arp: [65, 69, 72, 76, 77] },
+  { root: 48, pad: [55, 59, 60, 64, 67], arp: [67, 71, 72, 76, 79] },
+  { root: 43, pad: [55, 59, 62, 64, 67], arp: [67, 71, 74, 76, 79] },
+];
+const ARP = [0, 2, 1, 3, 2, 4, 1, 3, 0, 3, 2, 4, 1, 2, 3, 4];
+
+export function createScore() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  let ctx = null, master = null, analyser = null, buf = null, noise = null;
+  const g = {};
+  let filter = null;
+  let timer = null, nextTime = 0, step = 0, t0 = 0;
+  let running = false, ducked = false, wanted = true, gestured = false;
+  const mix = { pad: 0.8, arp: 0.25, kick: 0, hat: 0, bass: 0, cutoff: 900 };
+  const listeners = new Set();
+  const emit = () => listeners.forEach((fn) => fn(api.state()));
+
+  function build() {
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 256;
+    buf = new Float32Array(analyser.fftSize);
+    master.connect(comp).connect(analyser).connect(ctx.destination);
+
+    // riverbero: risposta all'impulso sintetica (rumore che decade)
+    const verb = ctx.createConvolver();
+    const len = Math.round(ctx.sampleRate * 3.2);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = ir.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+    }
+    verb.buffer = ir;
+    const verbIn = ctx.createGain(); verbIn.gain.value = 0.55;
+    verbIn.connect(verb).connect(master);
+
+    // delay puntato (3 sedicesimi) con filtro nel loop
+    const dly = ctx.createDelay(1); dly.delayTime.value = STEP * 3;
+    const fb = ctx.createGain(); fb.gain.value = 0.38;
+    const dlp = ctx.createBiquadFilter(); dlp.type = 'lowpass'; dlp.frequency.value = 2600;
+    dly.connect(dlp).connect(fb).connect(dly);
+    const dlyIn = ctx.createGain(); dlyIn.gain.value = 0.4;
+    dlyIn.connect(dly); dlp.connect(master); dlp.connect(verbIn);
+
+    filter = ctx.createBiquadFilter(); filter.type = 'lowpass'; filter.Q.value = 0.7; filter.frequency.value = mix.cutoff;
+    filter.connect(master);
+    ['pad', 'arp', 'kick', 'hat', 'bass'].forEach((k) => { g[k] = ctx.createGain(); g[k].gain.value = mix[k]; });
+    g.pad.connect(filter); g.pad.connect(verbIn);
+    g.arp.connect(filter); g.arp.connect(dlyIn); g.arp.connect(verbIn);
+    g.kick.connect(master);
+    g.hat.connect(master); g.hat.connect(verbIn);
+    g.bass.connect(master);
+
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+
+  /* ---------------- voci ---------------- */
+  function pad(chord, t) {
+    const dur = SPB * 8;
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(0.09, t + 1.6);
+    env.gain.setValueAtTime(0.09, t + dur - 0.2);
+    env.gain.linearRampToValueAtTime(0, t + dur + 1.8);
+    env.connect(g.pad);
+    chord.pad.forEach((m, i) => {
+      [-7, 7].forEach((cents) => {
+        const o = ctx.createOscillator();
+        o.type = i % 2 ? 'sawtooth' : 'triangle';
+        o.frequency.value = mtof(m);
+        o.detune.value = cents + (Math.random() - 0.5) * 4;
+        o.connect(env);
+        o.start(t); o.stop(t + dur + 2);
+      });
+    });
+  }
+  function arp(chord, s, t) {
+    if (mix.arp < 0.02) return;
+    const m = chord.arp[ARP[s % 16]] + (s % 32 >= 24 ? 12 : 0);
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m);
+    const e = ctx.createGain();
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(0.16, t + 0.006);
+    e.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+    o.connect(e).connect(g.arp); o.start(t); o.stop(t + 0.25);
+  }
+  function kick(t) {
+    if (mix.kick < 0.02) return;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(155, t); o.frequency.exponentialRampToValueAtTime(44, t + 0.11);
+    const e = ctx.createGain();
+    e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(0.95, t + 0.004);
+    e.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
+    o.connect(e).connect(g.kick); o.start(t); o.stop(t + 0.45);
+  }
+  function hat(t, open) {
+    if (mix.hat < 0.02) return;
+    const s = ctx.createBufferSource(); s.buffer = noise;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7200;
+    const e = ctx.createGain(); const d = open ? 0.16 : 0.045;
+    e.gain.setValueAtTime(open ? 0.11 : 0.07, t); e.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    s.connect(hp).connect(e).connect(g.hat); s.start(t, Math.random() * 0.5); s.stop(t + d + 0.02);
+  }
+  function bass(chord, t) {
+    if (mix.bass < 0.02) return;
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(chord.root - 12);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220; lp.Q.value = 4;
+    const e = ctx.createGain();
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(0.32, t + 0.01);
+    e.gain.exponentialRampToValueAtTime(0.0008, t + STEP * 1.8);
+    o.connect(lp).connect(e).connect(g.bass); o.start(t); o.stop(t + STEP * 2);
+  }
+
+  function schedule() {
+    while (nextTime < ctx.currentTime + LOOKAHEAD) {
+      const s = step;
+      const chord = CHORDS[Math.floor(s / 32) % CHORDS.length];
+      if (s % 32 === 0) pad(chord, nextTime);
+      arp(chord, s, nextTime);
+      if (s % 4 === 0) kick(nextTime);
+      if (s % 4 === 2) { hat(nextTime, s % 16 === 14); bass(chord, nextTime); }
+      if (s % 2 === 1 && mix.hat > 0.6) hat(nextTime, false);
+      nextTime += STEP;
+      step++;
+    }
+  }
+
+  function fadeTo(v, sec) {
+    const now = ctx.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value, now);
+    master.gain.linearRampToValueAtTime(v, now + sec);
+  }
+
+  async function play() {
+    if (!ctx) build();
+    if (ctx.state !== 'running') await ctx.resume();
+    if (!running) {
+      running = true;
+      nextTime = ctx.currentTime + 0.06;
+      if (!t0) t0 = nextTime;
+      // il battito resta allineato: si riparte sul prossimo quarto
+      const beats = Math.ceil((nextTime - t0) / SPB);
+      nextTime = t0 + beats * SPB;
+      step = beats * 4;
+      timer = setInterval(schedule, 25);
+      schedule();
+    }
+    fadeTo(0.7, 2.5);
+    emit();
+  }
+  function stop(sec = 0.8) {
+    if (!ctx || !running) { emit(); return; }
+    fadeTo(0, sec);
+    const c = ctx;
+    setTimeout(() => {
+      if (api.audible) return;
+      clearInterval(timer); timer = null; running = false;
+      c.suspend();
+      emit();
+    }, sec * 1000 + 120);
+    emit();
+  }
+  const refresh = () => { if (wanted && !ducked && !document.hidden) play(); else stop(); };
+
+  document.addEventListener('visibilitychange', () => { if (ctx) refresh(); });
+
+  const api = {
+    get audible() { return wanted && !ducked && !document.hidden && !!ctx; },
+    get started() { return !!ctx; },
+    state() { return { wanted, ducked, playing: running && wanted && !ducked }; },
+    /** Da chiamare dentro un gesto dell'utente (click, tasto): i browser vietano l'audio senza. */
+    start() { gestured = true; if (wanted) { if (!ctx) build(); refresh(); } },
+    /** Preferenza dell'utente; prima di un gesto non crea l'AudioContext. */
+    setWanted(v) { wanted = !!v; if (ctx) refresh(); else if (wanted && gestured) api.start(); emit(); },
+    duck(v) { if (ducked === !!v) return; ducked = !!v; if (ctx) refresh(); emit(); },
+    setMix(m) {
+      Object.assign(mix, m);
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      ['pad', 'arp', 'kick', 'hat', 'bass'].forEach((k) => g[k].gain.setTargetAtTime(mix[k], now, 0.6));
+      filter.frequency.setTargetAtTime(mix.cutoff, now, 0.8);
+    },
+    /** Fase 0..1 dentro il battito, o null se la musica è ferma. */
+    phase() { return running && api.audible ? (((ctx.currentTime - t0) / SPB) % 1 + 1) % 1 : null; },
+    /** Livello RMS dell'uscita 0..~0.5 (per far reagire la scena). */
+    level() {
+      if (!running) return 0;
+      analyser.getFloatTimeDomainData(buf);
+      let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
+      return Math.sqrt(s / buf.length);
+    },
+    on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+  return api;
+}

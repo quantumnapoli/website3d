@@ -6,6 +6,11 @@
 >
 > dobbiamo rifare questo alto livello, niente higgsfield, solo web/colori/gsap/threejs se serve
 
+### Seconda richiesta (04/12/2026)
+
+> Arricchiscilo, metti i brani che sono su Spotify e falli ascoltare direttamente dal sito. Crea una specie di mini modal sotto
+> che ti permette di ascoltarli. Metti una musica di sottofondo e arricchisci un po'.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
@@ -15,6 +20,8 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 | Video Higgsfield MAGI-2 obbligatorio | **Nessun video, nessuna immagine generata, nessun Higgsfield** | Prompt: "niente higgsfield, solo web/colori/gsap/threejs" |
 | Foto e logo ufficiali (BRIEF §2) | Nessuna foto; wordmark **tipografico** in HTML/canvas, non il file del logo | Prompt: "solo web/colori". Il download degli asset ufficiali non è stato fatto |
 | Scroll-driven video | Sostituito da una **timeline 3D in tempo reale** legata allo scroll (motore `shared/engine/immersive/`) | Stessa logica di Vol. 02: tutto renderizzato nel browser |
+| Nessuna risorsa esterna oltre a Google Fonts (BRIEF) | **Eccezione: player ufficiale Spotify** (`open.spotify.com/embed/iframe-api/v1`), caricato solo quando l'utente apre il mini player o tocca un brano | Seconda richiesta: "falli ascoltare direttamente dal sito". Non si possono ospitare i brani: si usa l'embed ufficiale |
+| Musica di sottofondo (motore `audio.js` con mp3) | **Colonna sonora generativa in Web Audio** (`js/score.js`), nessun file audio | "Solo web/codice", nessun brano di terzi, nessun diritto da gestire |
 | CTA verso il sito ufficiale | Sì: biglietti (link reali delle date), ascolto (Spotify, Apple Music, YouTube), shop, iscrizione | Sono le azioni presenti sul sito ufficiale |
 
 ## Dati del progetto
@@ -41,6 +48,10 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
     "Quantum [Live from [UNVRS] Ibiza]", "The End Of Genesys (New Year's Eve Intro) [Live at Sphere Las Vegas]",
     "Human Now (feat. Luke Steele)", "Hypnotized (feat. Ellie Goulding)", "Eusexua (Anyma Remix) [Live at Sphere Las Vegas]",
     "Voices In My Head [Live at Sphere Las Vegas]", "Hypnotized (John Summit Remix)".
+  - Brani su Spotify (ID verificati su open.spotify.com il 04/12/2026, titoli e crediti come su Spotify): Hypnotized (feat. Ellie Goulding),
+    Bad Angel (with LISA), Voices In My Head (with Argy, Son of Son), Out Of My Body (feat. EJAE), Beautiful (with Joji), Pictures Of You,
+    Atmosphere (with Chris Avantgarde), Other Dimension (with Volkoder), Angel In The Dark (with Massano, Nathan Nicholson),
+    Hypnotized (John Summit Remix); album Genesys e The End Of Genesys. Elenco in `js/player.js`.
   - Colori del sito: blu `#2BB2FC`, grigio acciaio `#C0CCDA`, fondo "Blue BG". Font del sito: Poppins.
 
 ## Concept
@@ -58,6 +69,22 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
   Poppins del sito ufficiale non usato per il display: troppo morbido per il tono "macchina".
 - **Call to action**: sì. Nav: "Tickets" (→ scena tour), "Listen" (Spotify), "Shop". Scena tour: un pulsante "Tickets" per data con link reale.
   Finale: Listen, Shop, Sign up e social.
+
+## Suono e mini player
+
+- **Mini player** (`js/player.js`), in basso a destra: pillola "Sound" (colonna sonora del sito) e pillola del brano (disco che gira,
+  titolo, tempo, barra di avanzamento). Si apre in un pannello con l'embed Spotify, 10 brani e 2 album; su mobile è un foglio a tutta larghezza.
+  I brani della scena Listen e il link "Listen" del menu aprono il player. Esc chiude; il focus torna al pulsante.
+  Senza accesso a Spotify l'embed suona anteprime di 30 secondi (detto nel pannello). Se lo script di Spotify non si carica,
+  il pannello mostra il link al brano su open.spotify.com.
+- **Colonna sonora generativa** (`js/score.js`): 120 BPM in La minore (Am9, Fmaj7, Cmaj7, G6), pad disaccordato con riverbero sintetico,
+  arpeggio con delay, cassa, charleston, basso. Lo scroll dosa gli strati: solo pad nel Signal, la cassa entra nella Sphere, pieno nel Listen,
+  torna al pad nel Return. Parte al primo clic, tocco o tasto (mai da solo, come vogliono i browser); "Sound" o il tasto M la spengono,
+  la preferenza resta in `localStorage`. Si abbassa a zero mentre suona un brano Spotify e riprende alla pausa; si ferma con la scheda nascosta.
+- **Scena a tempo**: con la musica accesa alone, bordo del nucleo e luminosità delle particelle battono sul suo orologio audio.
+- **Verifica**: il container non raggiunge open.spotify.com (proxy), quindi il player è stato provato con l'API di Spotify simulata
+  (caricamento, play, pausa, cambio brano, abbassamento e ripresa della colonna sonora) e con lo script bloccato (messaggio e link).
+  Il comportamento dell'embed vero è da controllare sul sito pubblicato.
 
 ## Storyboard
 
@@ -97,8 +124,8 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
   misurati allo stesso modo. Particelle: 20 000 desktop, 12 000 fascia media, 6 600 mobile; DPR adattivo del motore.
 - Interazioni: il nucleo si gonfia sotto il mouse e fa un'onda al clic/tocco; passando su una data del tour si accende la città sul globo;
   pulsanti magnetici; cursore; "Play" percorre tutto lo show in 30 secondi (DEMO PLAY del motore).
-- Limiti dichiarati: wordmark tipografico (Unbounded), non il logo ufficiale; nessuna foto. I titoli in lista "Listen" non hanno link singoli
-  perché il sito ufficiale li incorpora come video senza URL pubblici per brano: i pulsanti portano a Spotify, Apple Music e YouTube.
+- Limiti dichiarati: wordmark tipografico (Unbounded), non il logo ufficiale; nessuna foto. La lista "Listen" ora contiene brani Spotify
+  (prima elencava i titoli dei video live del sito ufficiale, che non hanno un URL per brano).
 
 ### Autovalutazione
 
