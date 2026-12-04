@@ -87,8 +87,8 @@ body.nav-dark .sc-nav .btn, body.nav-dark-pin .sc-nav .btn { background: var(--a
   .sc-word { --ws: 25vw; top: 92px; }
   .sc-hero__hint { display: none; }
   .sc-info__main { bottom: 28px; max-width: 60vw; }
-  .sc-notes { bottom: 28px; min-width: 0; width: 34vw; }
-  .sc-notes li { font-size: 9.5px; letter-spacing: .08em; }
+  .sc-notes { bottom: 28px; min-width: 0; width: 38vw; }
+  .sc-notes li { font-size: 11px; letter-spacing: .04em; }
   .sc-linefront b { font-size: 17px; }
   .sc-linefront span { display: none; }
 }
