@@ -133,7 +133,7 @@ void main(){
     float sx = clamp((por.x / uVisW) + .5, 0., 1.);
     float t = clamp((uIn * 1.9 - sx * .6 - aRnd.x * .3), 0., 1.);
     float e = 1. - pow(1. - t, 3.);
-    vec3 src = vec3(-uVisW * (.62 + aRnd.y * .5), por.y + sin(aRnd.z * 6.28 + por.x) * 1.6, -2. + aRnd.w * 3.);
+    vec3 src = vec3(-uVisW * (.78 + aRnd.y * .6), por.y * .4 + (aRnd.z - .5) * 6. + sin(aRnd.x * 6.28 + por.x) * .8, -2. + aRnd.w * 3.);
     p = mix(src, por, e);
     p.y += sin(e * 3.1416) * sin(p.x * 1.3 + uTime * 2. + aRnd.z * 3.) * .55;
     p.z += sin(e * 3.1416) * (aRnd.w - .5) * 2.;
@@ -222,7 +222,8 @@ vec3 grad(vec3 c1, vec3 c2, vec2 uv){
 void main(){
   vec2 uv = vUv;
   float d = length((uv - uWave) * vec2(uAspect, 1.));
-  float edge = noise(vec2(atan(uv.y - uWave.y, (uv.x - uWave.x) * uAspect) * 3., uTime * .6)) * .05;
+  vec2 wd = normalize((uv - uWave) * vec2(uAspect, 1.) + 1e-5);
+  float edge = noise(wd * 1.6 + vec2(uTime * .6, -uTime * .3)) * .05;
   float inside = smoothstep(uRad + edge, uRad + edge - .015, d);
   vec3 outside = mix(vec3(.012), grad(uB1, uB2, uv), uBFill);
   vec3 col = mix(outside, grad(uA1, uA2, uv), inside);
@@ -233,12 +234,61 @@ void main(){
   gl_FragColor = vec4(col, 1.);
 }`;
 
+// Bottoni di particelle: una sfera viva (guscio + nucleo) che ruota, respira e reagisce al puntatore
+const orbVert = /* glsl */`
+uniform float uTime, uHover, uPress, uForm, uBurst, uRadius, uSize, uSpin;
+uniform vec3 uCenter, uLineA, uLineB;
+attribute vec3 aSph; attribute vec4 aRnd;
+varying float vFront; varying float vA; varying float vCore;
+vec3 rotY(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(c*v.x + s*v.z, v.y, -s*v.x + c*v.z); }
+vec3 rotX(vec3 v, float a){ float c = cos(a), s = sin(a); return vec3(v.x, c*v.y - s*v.z, s*v.y + c*v.z); }
+void main(){
+  float core = step(.7, aRnd.w);                    // 30% nucleo, 58% guscio, 12% alone
+  float halo = step(aRnd.w, .12);
+  float rr = mix(.93 + aRnd.x * .07, pow(aRnd.x, .5) * .78, core);
+  rr = mix(rr, 1.05 + aRnd.x * .55, halo);
+  vec3 q = rotX(rotY(aSph, uSpin + uTime * (.22 + uHover * .5) * (core > .5 ? -1.3 : 1.)), .42);
+  // increspatura della superficie, più viva quando ci passi sopra
+  float rip = sin(dot(aSph, vec3(3.1, 2.3, 1.7)) * 3. + uTime * (1.6 + uHover * 3.)) * .5 + .5;
+  float rad = uRadius * (1. + uHover * .1 + rip * (.035 + uHover * .07) - uPress * .28);
+  // con l'hover alcune particelle si staccano e orbitano larghe
+  float loose = step(aRnd.y, .14) * uHover;
+  rad *= 1. + loose * (.25 + aRnd.z * .45) * (sin(uTime * 1.5 + aRnd.x * 30.) * .3 + .8);
+  vec3 orb = uCenter + q * rr * rad;
+  // nascita: dalla linea del caricamento alla sfera
+  float f = clamp(uForm * 1.7 - aRnd.y * .7, 0., 1.); f = f * f * (3. - 2. * f);
+  vec3 src = mix(uLineA, uLineB, aRnd.z) + vec3(0., (aRnd.x - .5) * .02, 0.);
+  vec3 p = mix(src, orb, f) + vec3(-aSph.y, aSph.x, aSph.z) * sin(f * 3.1416) * uRadius * .9;
+  // esplosione alla scelta
+  p += aSph * uBurst * (1.5 + aRnd.x * 6.) + vec3(0., 0., uBurst * 2.);
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = uSize * (.55 + aRnd.x * .9) * (1. + uHover * .25 + uPress * .4) * (1. + halo * 2.2) / -mv.z;
+  vFront = mix(q.z, 0., halo); vCore = core - halo;
+  vA = (uForm > 0. ? 1. : 0.) * (1. - uBurst) * mix(.5, 1., f);
+}`;
+const orbFrag = /* glsl */`
+uniform vec3 uColor, uGlow; uniform float uHover, uPress;
+varying float vFront; varying float vA; varying float vCore;
+void main(){
+  float d = length(gl_PointCoord - .5); if (d > .5) discard;
+  float a = smoothstep(.5, .05, d);
+  float fr = smoothstep(-1., 1., vFront);
+  float halo = step(vCore, -.5);
+  float core = max(vCore, 0.);
+  vec3 col = mix(uColor * .9, mix(uGlow, vec3(1.), .45 + uPress * .4), fr * .75 + core * .45);
+  float al = (.2 + .8 * fr) * mix(1., .75, core) * (.8 + uHover * .3 + uPress * .4);
+  col = mix(col, uColor, halo); al = mix(al, .07 + uHover * .06, halo);
+  gl_FragColor = vec4(col, a * al * vA);
+}`;
+
 /* ------------------------------------------------------------------ */
 /* Scena                                                               */
 /* ------------------------------------------------------------------ */
 let stage, bg, lenis;
 const dustLayers = [];
 const people = [];
+const orbs = {};
 const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0 };
 const layout = { visH: 1, visW: 1 };
 
@@ -330,6 +380,35 @@ function buildScene(imgs) {
     people.push({ pts, u });
   }
 
+  // due sfere-bottone (punti distribuiti su una spirale di Fibonacci)
+  const ON = isMobile ? 3200 : 6500;
+  for (const key of ['blue', 'red']) {
+    const g = new THREE.BufferGeometry();
+    const sph = new Float32Array(ON * 3), r = new Float32Array(ON * 4);
+    for (let i = 0; i < ON; i++) {
+      const y = Math.random() * 2 - 1, rad = Math.sqrt(1 - y * y), th = Math.random() * Math.PI * 2;
+      sph.set([Math.cos(th) * rad, y, Math.sin(th) * rad], i * 3);
+      r.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4);
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(sph, 3));
+    g.setAttribute('aSph', new THREE.BufferAttribute(sph, 3));
+    g.setAttribute('aRnd', new THREE.BufferAttribute(r, 4));
+    const th = THEMES[key];
+    const u = {
+      uTime: { value: 0 }, uHover: { value: 0 }, uPress: { value: 0 }, uForm: { value: 0 }, uBurst: { value: 0 },
+      uRadius: { value: 0.5 }, uSize: { value: 20 }, uSpin: { value: key === 'blue' ? 0 : 2 },
+      uCenter: { value: new THREE.Vector3() }, uLineA: { value: new THREE.Vector3() }, uLineB: { value: new THREE.Vector3() },
+      uColor: { value: new THREE.Vector3(...rgb(th.c1)) }, uGlow: { value: new THREE.Vector3(...rgb(th.glow)) },
+    };
+    const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+      vertexShader: orbVert, fragmentShader: orbFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    pts.frustumCulled = false; pts.renderOrder = 5;
+    scene.add(pts);
+    orbs[key] = { pts, u, btn: $(`.js-pick[data-theme="${key}"]`) };
+  }
+  html.classList.add('gl-orbs');
+
   computeLayout();
   stage.onResize(computeLayout);
 
@@ -349,6 +428,14 @@ function buildScene(imgs) {
     });
     stage.camera.position.x = ptr.sx * 0.35; stage.camera.position.y = ptr.sy * 0.2;
     stage.camera.lookAt(0, 0, 0);
+    for (const o of Object.values(orbs)) {
+      if (!o.pts.visible || !o.btn.isConnected) continue;
+      const r = o.btn.getBoundingClientRect();
+      o.u.uTime.value = t;
+      o.u.uCenter.value.copy(screenToWorld(r.left + r.width / 2, r.top + r.height / 2));
+      o.u.uRadius.value = (r.width / 2 / window.innerWidth) * layout.visW * 0.9;
+      o.u.uSize.value = (isMobile ? 26 : 30) * stage.renderer.getPixelRatio();
+    }
     people.forEach((p, i) => {
       p.u.uTime.value = t;
       // ognuno ruota un po' verso il puntatore
@@ -443,6 +530,7 @@ function choose(theme, btn) {
   if (busy) return;
   busy = true;
   if (introTl) introTl.progress(1).kill();
+  document.body.classList.remove('on-orb');
   const th = THEMES[theme];
   const r = btn.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -453,9 +541,19 @@ function choose(theme, btn) {
 
   const otherBtn = $$('.js-pick').find((b) => b !== btn);
   const tl = gsap.timeline();
-  tl.to(otherBtn.closest('.pick'), { scale: 0.6, autoAlpha: 0, filter: 'blur(8px)', duration: 0.6, ease: 'power3.in' }, 0.05)
-    .to([...$$('.intro__title, .intro__hint, .intro__or'), btn.parentElement.querySelector('.pick__label')], { autoAlpha: 0, y: -10, duration: 0.5, ease: 'power2.in' }, 0)
-    .to(btn, { scale: 0.2, autoAlpha: 0, duration: 0.55, ease: 'back.in(2)' }, 0.25);
+  tl.to([...$$('.intro__title, .intro__hint, .intro__or, .pick__label')], { autoAlpha: 0, y: -10, duration: 0.5, ease: 'power2.in' }, 0);
+  if (useGL) {
+    // la sfera premuta si comprime ed esplode, l'altra si disperde
+    const mine = orbs[theme], other = orbs[th.other];
+    tl.to(mine.u.uPress, { value: 1, duration: 0.25, ease: 'power3.in' }, 0)
+      .to(mine.u.uHover, { value: 1, duration: 0.25 }, 0)
+      .to(mine.u.uBurst, { value: 1, duration: 1.1, ease: 'power2.out' }, 0.28)
+      .to(other.u.uBurst, { value: 1, duration: 1.4, ease: 'power2.in' }, 0.05)
+      .add(() => { mine.pts.visible = false; other.pts.visible = false; }, 1.6);
+  } else {
+    tl.to(otherBtn.closest('.pick'), { scale: 0.6, autoAlpha: 0, filter: 'blur(8px)', duration: 0.6, ease: 'power3.in' }, 0.05)
+      .to(btn, { scale: 0.2, autoAlpha: 0, duration: 0.55, ease: 'back.in(2)' }, 0.25);
+  }
 
   if (!useGL) {
     tl.add(() => { unlock(); revealHero(); busy = false; }, 0.9);
@@ -522,6 +620,17 @@ function setupScroll() {
 let introTl;
 function intro() {
   const tl = introTl = gsap.timeline();
+  if (useGL) {
+    // le due metà della linea diventano la "materia" delle due sfere
+    const lr = $('.intro__line').getBoundingClientRect();
+    const mid = lr.left + lr.width / 2, y = lr.top + lr.height / 2;
+    orbs.blue.u.uLineA.value.copy(screenToWorld(lr.left, y)); orbs.blue.u.uLineB.value.copy(screenToWorld(mid, y));
+    orbs.red.u.uLineA.value.copy(screenToWorld(mid, y)); orbs.red.u.uLineB.value.copy(screenToWorld(lr.right, y));
+    tl.set('.intro__choice', { visibility: 'visible' }, 0.5)
+      .set(['.pick__label', '.intro__or', '.intro__title .line', '.intro__hint'], { autoAlpha: 0 }, 0.5)
+      .to('.intro__line', { autoAlpha: 0, duration: 0.25 }, 0.55)
+      .to([orbs.blue.u.uForm, orbs.red.u.uForm], { value: 1, duration: 1.9, ease: 'power2.inOut', stagger: 0.1 }, 0.55);
+  }
   // la linea si chiude, poi le due metà si separano e diventano i due bottoni
   tl.to('.intro__count', { autoAlpha: 0, y: -20, duration: 0.5, ease: 'power2.in' }, 0)
     .to('.intro__brand', { autoAlpha: 0, duration: 0.4 }, 0)
@@ -529,24 +638,36 @@ function intro() {
     .to('.intro__half--r', { scaleX: 0, transformOrigin: 'right', duration: 0.6, ease: 'power3.in' }, 0.2)
     .to('.intro__line', { autoAlpha: 0, duration: 0.2 }, 0.75)
     .set('.intro__choice', { visibility: 'visible' }, 0.7)
-    .fromTo('.js-pick', { scale: 0.05 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1, 0.55)', stagger: 0.12 }, 0.75)
+    .fromTo('.js-pick', { scale: useGL ? 1 : 0.05 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1, 0.55)', stagger: 0.12 }, 0.75)
     .fromTo(['.pick__label', '.intro__or'], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.2)
     .fromTo('.intro__title .line', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 1.0)
     .fromTo('.intro__hint', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.5)
     .add(() => { $('.intro__load')?.remove(); }, 1.6);
   if (useGL) tl.to(dustLayers.map((l) => l.material.uniforms.uOpacity), { value: 1, duration: 2, ease: 'power1.out' }, 0.6);
 
-  // il bottone attira la polvere e la tinge quando ci passi sopra
+  // il bottone attira la polvere e la tinge quando ci passi sopra; la sfera si gonfia e vortica
   $$('.js-pick').forEach((btn) => {
     const th = THEMES[btn.dataset.theme];
+    const orb = useGL ? orbs[btn.dataset.theme] : null;
+    if (orb) {
+      btn.addEventListener('pointerdown', () => { if (!busy) gsap.to(orb.u.uPress, { value: 1, duration: 0.18, ease: 'power2.out' }); });
+      const up = () => { if (!busy) gsap.to(orb.u.uPress, { value: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }); };
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointercancel', up);
+    }
     const hover = () => {
+      if (orb) document.body.classList.add('on-orb');
+      if (orb && !busy) gsap.to(orb.u.uHover, { value: 1, duration: 0.7, ease: 'power3.out' });
       if (busy || !useGL) return;
       const r = btn.getBoundingClientRect();
       S.attract.copy(screenToWorld(r.left + r.width / 2, r.top + r.height / 2));
       gsap.to(S, { pull: 0.45, duration: 0.8, ease: 'power2.out' });
       S.dustTint = rgb(th.glow);
     };
-    const leave = () => { if (busy || !useGL) return; gsap.to(S, { pull: 0, duration: 1, ease: 'power2.out' }); S.dustTint = rgb('#f3f2ee'); };
+    const leave = () => {
+      document.body.classList.remove('on-orb');
+      if (orb && !busy) { gsap.to(orb.u.uHover, { value: 0, duration: 0.9, ease: 'power2.out' }); gsap.to(orb.u.uPress, { value: 0, duration: 0.4 }); }
+      if (busy || !useGL) return; gsap.to(S, { pull: 0, duration: 1, ease: 'power2.out' }); S.dustTint = rgb('#f3f2ee'); };
     btn.addEventListener('pointerenter', hover);
     btn.addEventListener('focus', hover);
     btn.addEventListener('pointerleave', leave);

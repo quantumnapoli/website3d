@@ -31,9 +31,13 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   (Revisione del committente: niente persona che cammina, niente "un bottone = una persona".)
 - **Loader**: contatore reale (immagini + font) sopra una linea che si riempie; a 100 la linea si spezza
   e le due metà diventano i due bottoni (molla elastica).
-- **Bottoni**: base metallica scura, calotta lucida, alone e anello pulsante. Hover: attrazione magnetica,
-  la polvere viene risucchiata verso il bottone e prende il suo colore. Click: la calotta si abbassa,
-  l'altro bottone si dissolve e dal bottone scelto parte un'onda di gradiente (shader) che riempie lo schermo.
+- **Bottoni di particelle** (revisione del committente: i bottoni CSS non andavano): due sfere vive di particelle
+  (guscio, nucleo luminoso, alone), circa 6.500 punti ciascuna su desktop e 3.200 su mobile. Nascono dalle due metà della linea del
+  caricamento, ruotano e respirano. Con l'hover si gonfiano, vorticano più veloci e alcune particelle si staccano in orbita;
+  la polvere di sfondo viene risucchiata e prende il loro colore, e il cursore sparisce per lasciare reagire la sfera.
+  Alla pressione la sfera si comprime; al click esplode, l'altra si disperde e dal punto premuto parte l'onda di gradiente.
+  Il `<button>` resta nel DOM come area cliccabile accessibile (etichetta, tastiera, focus). Senza WebGL tornano i bottoni CSS.
+- **Suoni**: in attesa del sito di riferimento del committente.
 - **Blu = onda**: le particelle arrivano da sinistra come una corrente che ondeggia e si posano da sinistra a destra.
 - **Rosso = esplosione**: le particelle esplodono dal bottone, riempiono lo schermo e implodono nei due volti.
 - **Ritratti**: stessa inquadratura testa-petto per entrambi, circa 56k particelle a persona su desktop
