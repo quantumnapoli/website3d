@@ -312,7 +312,7 @@
   function levels(time = 0.6) {
     if (!ctx) return;
     const t = ctx.currentTime;
-    const g = ducked ? 0 : 0.62, c = ducked ? 0 : scene === 'A' ? 0.55 : 0.32;
+    const g = ducked ? 0 : 0.36, c = ducked ? 0 : scene === 'A' ? 0.55 : 0.32;
     grooveOut.gain.setTargetAtTime(g, t, time / 3);
     crackleGain.gain.setTargetAtTime(c, t, time / 3);
   }

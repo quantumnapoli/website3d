@@ -19,6 +19,16 @@ videoclip ufficiali, podcast).
 
 > Mancano tutti i suoni. Manca un loading, che deve poi generare quello che già c'è. Devi aggiungere un po' di suoni.
 
+### Revisione 4 del committente (testuale)
+
+> Il groove è troppo forte, abbassalo un po'
+>
+> Inoltre devi migliorare le foto: quelle quattro o cinque che hai fatto migliorale con GPT-2.6flare a 1K. alcune fanno proprio schifo
+>
+> Altra cosa: c'è un refuso. Quando apro una canzone, mi esce il titolo e poi mi esce tutto il resto. E anche quando si chiude. Inoltre, se apro una canzone e chiudo subito, mi parte lo stesso la canzone e non riesco a chiuderla. Quindi sistema queste cose.
+>
+> All'inizio molto bella l'immagine che hai fatto puntinata. Quando scrolli, non si deve fare più piccolo, Emanuele, ma si deve fare più grande. E poi dopo viene coperto.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -39,6 +49,11 @@ al sito esterno.** In pratica:
   e si spostano al passaggio del puntatore o del dito.
 - **Foto scontornate** (richieste nella revisione) con Higgsfield `remove_background` a partire dalle foto ufficiali:
   `media/cut/*.webp`. La foto del vinile non si scontorna in modo pulito (lo sfondo resta) e quindi non è usata.
+- **Foto ritoccate con GPT Image 2.6 Flare a 1K** (revisione 4, richiesto dal committente): i sette scontorni di bio e studio
+  (profilo, viso coperto, mani, giacca, felpa, cappello, t-shirt) rifatti dalle foto ufficiali con sfondo trasparente,
+  inquadratura verticale, stessa persona, posa e vestiti; solo nitidezza, luce e bordi. Controllati uno per uno:
+  volto e dettagli coerenti con gli originali; il ricamo del cappello ("CATENS / BORNINCANADA / 64") è stato rigenerato
+  finché la scritta non è risultata identica all'originale. L'hero resta lo scontorno della foto ufficiale.
 - **Niente video generati con Higgsfield**: il committente ha fornito footage ufficiale dai club. Lo scrub allo scroll
   usa una ripresa ufficiale (slow motion, un'unica ripresa continua 55,2–63,4 s di `001 - Emanuele Series Of Slow Motions.mov`).
   `check-video.sh` segnala "salti/dissolvenze" a 0,46 / 1,88 / 3,1 / 6,3 s: sono variazioni delle luci del club
@@ -168,5 +183,8 @@ al sito esterno.** In pratica:
   animazioni 9, qualità media 8 (footage da smartphone nei club, autentico ma non uniforme), fluidità 9, mobile 9,
   prestazioni 9, storytelling 9, complessiva 9.
 - Revisione 3 (dicembre 2026): loader che genera l'hero, suono sintetizzato in tutto il sito.
+- Revisione 4: groove più basso (−4,7 dB), foto ritoccate, player con entrata e uscita in un'unica sequenza e musica che
+  non parte più dopo una chiusura immediata (ogni chiusura distrugge l'embed e scarta le risposte di Spotify in arrivo),
+  Emanuele che nell'hero cresce con lo scroll (ancorato al viso) prima di essere coperto dalla persiana.
 - Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
   rimozione della `concept-note` se il sito diventa quello ufficiale.

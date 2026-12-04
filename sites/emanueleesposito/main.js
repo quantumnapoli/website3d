@@ -192,7 +192,7 @@ function heroIntro() {
   return tl;
 }
 
-// scroll: il nome si apre, Emanuele arretra, la persiana diventa la pagina chiara
+// scroll: il nome si apre, Emanuele si fa più grande, la persiana lo copre e diventa la pagina chiara
 const shutterBars = $$('.shutter--paper i');
 gsap.set(shutterBars, { scaleX: 0 });
 const heroTl = gsap.timeline({
@@ -201,7 +201,8 @@ const heroTl = gsap.timeline({
 heroTl
   .to('.hero__row--1', { xPercent: -14, ease: 'none', duration: 1 }, 0)
   .to('.hero__row--2', { xPercent: 14, ease: 'none', duration: 1 }, 0)
-  .to('.hero__figure', { scale: 0.9, yPercent: 6, ease: 'none', duration: 1 }, 0)
+  // Emanuele avanza verso chi guarda: cresce tenendo il viso al suo posto, poi la persiana lo copre
+  .fromTo('.hero__figure', { scale: 1 }, { scale: () => (isMobile() ? 1.3 : 1.42), transformOrigin: '50% 22%', ease: 'power1.in', duration: 1.1, immediateRender: false }, 0)
   .to('.hero__grooves', { rotation: 160, ease: 'none', duration: 1.6 }, 0)
   .to('.hero__meta', { autoAlpha: 0, duration: 0.3 }, 0.35)
   .to(shutterBars, { scaleX: 1, duration: 0.55, ease: 'power2.inOut', stagger: 0.05 }, 0.9);
@@ -782,7 +783,18 @@ function onPlayback(e) {
   pRing.style.strokeDashoffset = (307.9 * (1 - p)).toFixed(1);
   gsap.to(pArm, { rotation: pPlaying ? 27 + p * 9 : 8, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
 }
+// ogni apertura e ogni chiusura aprono una nuova "sessione": le risposte asincrone di Spotify
+// che arrivano dopo una chiusura (o dopo un cambio brano) vengono ignorate, così non parte musica a player chiuso
+let pSession = 0;
+const live = (s) => s === pSession && pOpen;
+function clearEmbed() {
+  if (ctrl) { try { ctrl.pause(); } catch (_) { /* niente */ } try { ctrl.destroy(); } catch (_) { /* niente */ } }
+  ctrl = null;
+  pPlaying = false;
+  pEmbed.replaceChildren(); // togliere l'iframe ferma qualunque audio di Spotify
+}
 function embed(kind, id) {
+  const s = pSession;
   const hgt = kind === 'artist' ? (isMobile() ? 300 : 352) : 152;
   const uri = `spotify:${kind}:${id}`;
   pEmbed.style.minHeight = hgt + 'px';
@@ -797,21 +809,23 @@ function embed(kind, id) {
   }
   pendingUri = uri;
   loadSpotifyApi().then((API) => {
+    if (!live(s)) return;
     if (ctrl) { ctrl.loadUri(pendingUri); return; }
     const host = document.createElement('div');
     pEmbed.replaceChildren(host);
     // se il controller non risponde, resta l'embed ufficiale semplice
-    setTimeout(() => { if (!ctrl) { const [, k, i] = pendingUri.split(':'); fallbackEmbed(k, i, k === 'artist' ? hgt : 152); } }, 7000);
+    setTimeout(() => { if (live(s) && !ctrl) { const [, k, i] = pendingUri.split(':'); fallbackEmbed(k, i, k === 'artist' ? hgt : 152); } }, 7000);
     API.createController(host, { uri: pendingUri, width: '100%', height: hgt }, (c) => {
-      // il controller sostituisce il div con il suo iframe: se nel frattempo è partito il fallback, lo si ignora
-      if ($('iframe[title="Player Spotify"]', pEmbed)) { try { c.destroy(); } catch (_) { /* niente */ } return; }
+      // player chiuso nel frattempo, oppure è già partito il fallback: questo controller non serve
+      if (!live(s) || $('iframe[title="Player Spotify"]', pEmbed)) { try { c.destroy(); } catch (_) { /* niente */ } return; }
       ctrl = c;
       c.addListener('playback_update', onPlayback);
-      c.addListener('ready', () => { try { c.play(); } catch (_) { /* il browser può chiedere il tocco sul player */ } });
+      c.addListener('ready', () => { if (!live(s)) return; try { c.play(); } catch (_) { /* il browser può chiedere il tocco sul player */ } });
     });
-  }).catch(() => fallbackEmbed(kind, id, hgt));
+  }).catch(() => { if (live(s)) fallbackEmbed(kind, id, hgt); });
 }
-function fill(animate) {
+// testi e copertina del brano; restituisce le lettere del titolo per l'animazione
+function fill() {
   const t = pMode === 'artist' ? ARTIST : TRACKS[pIdx];
   pTitle.textContent = t.title;
   const chars = splitChars(pTitle, true);
@@ -824,12 +838,9 @@ function fill(animate) {
   pN.nextSibling.textContent = pMode === 'artist' ? '' : ' / ' + TRACKS.length;
   tlRows.forEach((r, i) => $('a', r).classList.toggle('is-playing', pMode === 'track' && i === pIdx));
   pRing.style.strokeDashoffset = '307.9';
-  embed(pMode === 'artist' ? 'artist' : 'track', pMode === 'artist' ? ARTIST.id : t.id);
-  if (animate && !reduced) {
-    gsap.fromTo(chars, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.025, ease: 'expo.out' });
-    gsap.fromTo(pCover, { rotation: -120, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.9, ease: 'expo.out' });
-  }
+  return chars;
 }
+function play() { embed(pMode === 'artist' ? 'artist' : 'track', pMode === 'artist' ? ARTIST.id : TRACKS[pIdx].id); }
 function rectInset(el) {
   if (!el) return 'inset(50% 0% 50% 0%)';
   const r = el.getBoundingClientRect();
@@ -837,47 +848,66 @@ function rectInset(el) {
   return `inset(${clamp(r.top, 0, H)}px ${clamp(W - r.right, 0, W)}px ${clamp(H - r.bottom, 0, H)}px ${clamp(r.left, 0, W)}px)`;
 }
 let pOrigin = null;
+let pTl = null;
+const deckParts = ['.player__top', '.player__disc', '.player__title', '.player__sub', '.player__embed', '.player__eq', '.player__nav'];
 function openPlayer(mode, idx, origin) {
   pMode = mode; pIdx = idx || 0; pOrigin = origin;
-  if (!pOpen) {
-    pLastFocus = document.activeElement;
-    player.hidden = false;
-    document.documentElement.classList.add('player-open');
-    if (lenis) lenis.stop();
-    pOpen = true;
-    snd.fx('backspin'); snd.duck(true);
-    gsap.delayedCall(0.75, () => snd.fx('needle'));
-    // il riquadro della riga cliccata si allarga a tutto schermo, poi entrano disco e titolo
-    const tl = gsap.timeline();
-    tl.fromTo(pBg, { clipPath: rectInset(origin) }, { clipPath: 'inset(0px 0px 0px 0px)', duration: reduced ? 0 : 0.9, ease: 'expo.inOut' })
-      .fromTo('.player__top', { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.5 }, reduced ? 0 : 0.55)
-      .fromTo('.player__disc', { xPercent: -60, rotation: -200, autoAlpha: 0 }, { xPercent: 0, rotation: 0, autoAlpha: 1, duration: reduced ? 0 : 1.1, ease: 'expo.out' }, reduced ? 0 : 0.5)
-      .fromTo(['.player__sub', '.player__embed', '.player__eq', '.player__nav'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out' }, reduced ? 0 : 0.75);
-    gsap.delayedCall(reduced ? 0 : 0.6, () => fill(true));
-    $('.player__close').focus({ preventScroll: true });
-  } else {
-    fill(true);
-  }
+  if (pOpen) { changeTrack(); return; }
+  pSession++;
+  pOpen = true;
+  pLastFocus = document.activeElement;
+  // contenuti pronti ma nascosti prima che il pannello si apra: niente titolo che compare da solo
+  const chars = fill();
+  gsap.set('.player__deck', { autoAlpha: 1 });
+  gsap.set(deckParts, { autoAlpha: 0 });
+  player.hidden = false;
+  document.documentElement.classList.add('player-open');
+  if (lenis) lenis.stop();
+  snd.fx('backspin'); snd.duck(true);
+  // il riquadro della riga cliccata si allarga a tutto schermo, poi tutto il contenuto entra insieme, in cascata
+  const d = reduced ? 0 : 1;
+  if (pTl) pTl.kill();
+  pTl = gsap.timeline();
+  pTl.fromTo(pBg, { clipPath: rectInset(origin) }, { clipPath: 'inset(0px 0px 0px 0px)', duration: 0.9 * d, ease: 'expo.inOut' })
+    .addLabel('in', 0.62 * d)
+    .call(() => { snd.fx('needle'); play(); }, null, 'in')
+    .fromTo('.player__disc', { xPercent: -60, rotation: -200, autoAlpha: 0 }, { xPercent: 0, rotation: 0, autoAlpha: 1, duration: 1.1 * d, ease: 'expo.out' }, 'in')
+    .fromTo(pCover, { rotation: -120, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.9 * d, ease: 'expo.out' }, 'in')
+    .set('.player__title', { autoAlpha: 1 }, 'in')
+    .fromTo(chars, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7 * d, stagger: 0.02 * d, ease: 'expo.out' }, 'in')
+    .fromTo(['.player__top', '.player__sub', '.player__embed', '.player__eq', '.player__nav'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6 * d, stagger: 0.06 * d, ease: 'power3.out' }, 'in');
+  $('.player__close').focus({ preventScroll: true });
+}
+// cambio brano a player aperto: titolo e copertina girano, l'embed resta e carica il brano nuovo
+function changeTrack() {
+  const chars = fill();
+  play();
+  if (reduced) return;
+  gsap.fromTo(chars, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.02, ease: 'expo.out' });
+  gsap.fromTo(pCover, { rotation: -120, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.9, ease: 'expo.out' });
+  gsap.fromTo(pSub, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
 }
 function closePlayer() {
   if (!pOpen) return;
   pOpen = false;
+  pSession++;          // qualunque risposta di Spotify in arrivo viene scartata
+  clearEmbed();        // musica ferma subito, anche se il player era appena stato aperto
+  if (pTl) pTl.kill();
   snd.fx('needle'); snd.duck(false);
-  if (ctrl) { try { ctrl.pause(); } catch (_) { /* niente */ } }
-  pPlaying = false;
   tlRows.forEach((r) => $('a', r).classList.remove('is-playing'));
   const target = pOrigin && document.body.contains(pOrigin) ? rectInset(pOrigin) : 'inset(50% 0% 50% 0%)';
-  gsap.timeline({
+  const d = reduced ? 0 : 1;
+  // tutto il contenuto esce insieme, poi il pannello si richiude sulla riga
+  pTl = gsap.timeline({
     onComplete: () => {
       player.hidden = true;
       document.documentElement.classList.remove('player-open');
       if (lenis) lenis.start();
       if (pLastFocus) pLastFocus.focus({ preventScroll: true });
     },
-  })
-    .to(['.player__top', '.player__deck'], { autoAlpha: 0, duration: reduced ? 0 : 0.3 })
-    .to(pBg, { clipPath: target, duration: reduced ? 0 : 0.7, ease: 'expo.inOut' }, '<0.1')
-    .set('.player__deck', { autoAlpha: 1 });
+  });
+  pTl.to(['.player__top', '.player__deck'], { autoAlpha: 0, duration: 0.3 * d, ease: 'power2.in' })
+    .to(pBg, { clipPath: target, duration: 0.7 * d, ease: 'expo.inOut' }, '<0.15');
 }
 tlRows.forEach((row) => {
   const a = $('a', row);
@@ -890,7 +920,7 @@ $$('.player__btn').forEach((b) => b.addEventListener('click', () => {
   if (pMode === 'artist') { pMode = 'track'; pIdx = step > 0 ? 0 : TRACKS.length - 1; } else pIdx = (pIdx + step + TRACKS.length) % TRACKS.length;
   pOrigin = $(`a[data-track="${pIdx}"]`);
   snd.fx('scratch', 0.3, 0.12);
-  fill(true);
+  changeTrack();
 }));
 document.addEventListener('keydown', (e) => {
   if (!pOpen) return;
