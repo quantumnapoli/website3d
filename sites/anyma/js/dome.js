@@ -6,14 +6,14 @@ import { SNOISE, HASH } from './glsl.js';
 
 export function createDome(radius = 12) {
   const u = {
-    uL: { value: 0 }, uTime: { value: 0 }, uOn: { value: 0 },
+    uL: { value: 0 }, uTime: { value: 0 }, uOn: { value: 0 }, uGain: { value: 0 },
     uBlue: { value: new THREE.Color('#2bb2fc') }, uSteel: { value: new THREE.Color('#c0ccda') },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */`
-      uniform float uL, uTime, uOn;
+      uniform float uL, uTime, uOn, uGain;
       uniform vec3 uBlue, uSteel;
       varying vec3 vDir;
       ${SNOISE}
@@ -71,7 +71,7 @@ export function createDome(radius = 12) {
         vec3 col = content(cd, cell);
         float dotm = smoothstep(0.5, 0.28, length(f));
         col = col * (dotm * 1.15 + 0.06);
-        gl_FragColor = vec4(col * uOn, 1.0);
+        gl_FragColor = vec4(col * uOn * (1.0 + uGain), 1.0);
         #include <colorspace_fragment>
       }`,
   });

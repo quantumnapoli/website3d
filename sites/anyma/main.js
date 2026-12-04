@@ -21,8 +21,31 @@ const fine = window.matchMedia('(pointer: fine)').matches;
 /* ---------------- suono: colonna sonora generativa + brani Spotify nel mini player ---------------- */
 // fuori dal motore 3D: il player funziona anche senza WebGL
 const score = createScore();
+window.__score = score;
 const player = createPlayer({ score });
 $$('[data-deck-open]').forEach((a) => a.addEventListener('click', (e) => { if (!player) return; e.preventDefault(); player.open(); }));
+
+/* ---------------- telefono: l'inclinazione muove la camera come il mouse su desktop ---------------- */
+// iOS chiede il permesso: la richiesta parte al primo tocco. La posizione di riposo si ricentra piano da sola.
+const tilt = { x: 0, y: 0, active: false, b0: null, g0: null };
+const onOrient = (e) => {
+  if (e.gamma == null || e.beta == null) return;
+  if (tilt.b0 === null) { tilt.b0 = e.beta; tilt.g0 = e.gamma; }
+  tilt.b0 += (e.beta - tilt.b0) * 0.004;
+  tilt.g0 += (e.gamma - tilt.g0) * 0.004;
+  tilt.x = Math.max(-1, Math.min(1, (e.gamma - tilt.g0) / 24));
+  tilt.y = Math.max(-1, Math.min(1, -(e.beta - tilt.b0) / 24));
+  tilt.active = true;
+};
+if (!fine && !reducedMotion && 'DeviceOrientationEvent' in window) {
+  const D = window.DeviceOrientationEvent;
+  const enable = () => {
+    if (typeof D.requestPermission === 'function') {
+      D.requestPermission().then((r) => { if (r === 'granted') window.addEventListener('deviceorientation', onOrient); }).catch(() => {});
+    } else window.addEventListener('deviceorientation', onOrient);
+  };
+  window.addEventListener('touchend', enable, { once: true, passive: true });
+}
 
 // intensità degli strati della musica lungo lo show: [battuta, frazione, pad, arpeggio, cassa, charleston, basso, taglio del filtro]
 const MIX = [
@@ -182,10 +205,60 @@ createExperience({
       li.addEventListener('focusout', () => { hover = -1; });
     });
 
+    /* ---------------- globo: città cliccabili (passaggio del mouse e tocco) ---------------- */
+    const tip = $('[data-city-tip]');
+    let sbRef = () => ({});
+    let gVisNow = 0, pinned = -1, mHover = -1, lastTip = -2, tipW = 0;
+    const wp = new THREE.Vector3(), toCam = new THREE.Vector3(), gc = new THREE.Vector3();
+    const screenOf = (i) => {
+      globe.up[i].getWorldPosition(wp);
+      globe.group.getWorldPosition(gc);
+      toCam.copy(camera.position).sub(gc);
+      if (wp.clone().sub(gc).dot(toCam) < 0) return null; // dietro al globo
+      wp.project(camera);
+      return { x: (wp.x + 1) / 2 * innerWidth, y: (1 - wp.y) / 2 * innerHeight };
+    };
+    const pickCity = (x, y, r) => {
+      if (gVisNow < 0.5) return -1;
+      let best = -1, bd = r * r;
+      for (let i = 0; i < globe.up.length; i++) {
+        const q = screenOf(i);
+        if (!q) continue;
+        const d = (q.x - x) ** 2 + (q.y - y) ** 2;
+        if (d < bd) { bd = d; best = i; }
+      }
+      return best;
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.target.closest('a, button, .city-tip')) { if (e.pointerType === 'mouse') mHover = -1; return; }
+      mHover = pickCity(e.clientX, e.clientY, 26);
+      const c = cursor();
+      if (c && mHover >= 0) c.classList.add('is-hover');
+    }, { passive: true });
+    window.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a, button, .city-tip, .deck')) return;
+      const i = pickCity(e.clientX, e.clientY, e.pointerType === 'mouse' ? 26 : 40);
+      pinned = i >= 0 && i !== pinned ? i : -1;
+    });
+    const fillTip = (i) => {
+      const li = rows[i];
+      tip.querySelector('.d').textContent = li.querySelector('.d').textContent;
+      tip.querySelector('.c').textContent = li.querySelector('.c').textContent;
+      tip.querySelector('a').href = li.querySelector('a').href;
+      tip.querySelector('a').setAttribute('aria-label', `Tickets, ${li.querySelector('.c').textContent}`);
+    };
+
+    // aggancio per le verifiche automatiche (posizione a schermo delle città, bande audio)
+    window.__anyma = { cityScreen: (i) => screenOf(i), bands: () => ({ ...sbRef() }) };
+
     /* ---------------- intro ---------------- */
     const intro = { v: reducedMotion ? 1 : 0 };
     if (!reducedMotion) gsap.to(intro, { v: 1, duration: 3.2, delay: 0.5, ease: 'expo.out' });
 
+    const bandsNow = { low: 0, mid: 0, high: 0 };
+    const sb = { low: 0, mid: 0, high: 0 };
+    const bAvg = { low: 0, mid: 0, high: 0 };
+    sbRef = () => sb;
     const mixKeys = MIX.map(([id, f, ...v]) => [R(id, f), v]);
     const mixNow = [0, 0, 0, 0, 0, 0];
     let mixP = -1, mixLive = false;
@@ -209,8 +282,9 @@ createExperience({
         const now = performance.now();
         const kp = 1 - Math.exp(-Math.min(0.5, (now - lastNow) / 1000) * 5);
         lastNow = now;
-        ptr.sx += (pointer.x - ptr.sx) * kp;
-        ptr.sy += (pointer.y - ptr.sy) * kp;
+        const src = tilt.active ? tilt : pointer;
+        ptr.sx += (src.x - ptr.sx) * kp;
+        ptr.sy += (src.y - ptr.sy) * kp;
         rig.update(p, dt, ptr);
 
         /* fondo */
@@ -247,17 +321,26 @@ createExperience({
           score.setMix({ pad: m[0], arp: m[1], kick: m[2], hat: m[3], bass: m[4], cutoff: m[5] });
         }
         const beat = ph === null ? 0 : m[2] * kick;
+        // bassi → nucleo e alone, medi → anelli e cupola, alti → particelle (attacco veloce, rilascio lento)
+        if (score) score.bands(bandsNow);
+        // conta lo scarto dalla media recente (i colpi), non il livello assoluto: così la scena pulsa invece di restare accesa
+        for (const k of ['low', 'mid', 'high']) {
+          const v = bandsNow[k];
+          bAvg[k] += (v - bAvg[k]) * Math.min(1, dt * 1.5);
+          const hitV = v > 0 ? clamp01((v - bAvg[k]) * 7 + 0.1) : 0;
+          sb[k] += (hitV - sb[k]) * Math.min(1, dt * (hitV > sb[k] ? 28 : 7));
+        }
         const listenOn = env(p, R('tour', 0.9), R('listen', 0.25), R('return', 0.05), R('return', 0.5));
         cu.uTime.value = t;
         cu.uApple.value = grow * (1 - toGlobe);
         cu.uAmp.value = 0.055 + 0.05 * env(p, R('signal', 0.6), R('genesys', 0.3), R('sphere', 0), R('sphere', 0.2)) + (1 - I) * 0.25;
-        cu.uPulse.value = listenOn * kick;
+        cu.uPulse.value = Math.max(listenOn * kick, sb.low * 0.9);
         cu.uPtrAmt.value += (ptrTarget - cu.uPtrAmt.value) * Math.min(1, dt * 6);
         cu.uRipT.value += dt;
         cu.uRim.value = 0.35 + 0.5 * Math.max(listenOn * kick, beat * 0.6);
 
         halo.position.copy(core.position);
-        halo.scale.setScalar(Math.max(0.001, scale) * (6.5 + listenOn * kick * 1.5 + beat * 0.9));
+        halo.scale.setScalar(Math.max(0.001, scale) * (6.5 + listenOn * kick * 1.5 + beat * 0.5 + sb.low * 2.2));
         halo.material.opacity = 0.42 * (1 - inside * (1 - grow));
 
         /* punto di luce: all'inizio (prima dell'intro) e alla fine */
@@ -274,8 +357,8 @@ createExperience({
         ) * I;
         rings.visible = ringVis > 0.002;
         rings.position.copy(core.position);
-        rings.scale.setScalar(Math.max(0.001, scale) * (1 + 0.6 * listenOn));
-        ringMat.opacity = 0.42 * ringVis;
+        rings.scale.setScalar(Math.max(0.001, scale) * (1 + 0.6 * listenOn + sb.mid * 0.12));
+        ringMat.opacity = Math.min(1, (0.42 + sb.mid * 0.9) * ringVis);
         rings.children.forEach((m, i) => { m.rotation.z += dt * m.userData.spin * (i % 2 ? -1 : 1); });
 
         /* particelle */
@@ -289,11 +372,13 @@ createExperience({
         fu.uIntro.value = I;
         fu.uPix.value = renderer.getPixelRatio() * (innerHeight / 900) * (isMobile ? 1.5 : 1.3);
         fu.uWave.value = listenOn * (0.55 + 0.7 * kick);
-        fu.uBright.value = (1 - 0.55 * fade) * (1 + beat * 0.22);
+        fu.uBright.value = (1 - 0.55 * fade) * (1 + beat * 0.15 + sb.high * 1.1);
+        fu.uSize.value = 62 * (1 + sb.high * 0.35 + sb.low * 0.12);
 
         /* cupola LED */
         const domeOn = env(p, R('sphere', 0.2), R('sphere', 0.235), R('sphere', 0.86), R('sphere', 0.96));
         du.uOn.value = domeOn;
+        du.uGain.value = sb.mid * 1.4 + sb.low * 0.6;
         du.uL.value = seg(p, R('sphere', 0.2), R('sphere', 0.97), lin);
         du.uTime.value = t;
         dome.visible = domeOn > 0.002 && camera.position.length() < 11.9;
@@ -324,9 +409,24 @@ createExperience({
         const rotY = -lerp(a0, a1, smooth(f - i0));
         globe.spin.rotation.y = rotY;
         fu.uGlobeRot.value = rotY;
-        globe.setHot(hover >= 0 ? hover : -1);
+        gVisNow = gVis;
+        if (gVis < 0.3) pinned = -1;
+        const cityPick = mHover >= 0 ? mHover : pinned;
+        const sel = hover >= 0 ? hover : cityPick;
+        globe.setHot(sel);
         if (gVis > 0.002) globe.update(f, gVis, t);
-        const hot = hover >= 0 ? hover : (gVis > 0.5 ? Math.round(f) : -1);
+        const hot = sel >= 0 ? sel : (gVis > 0.5 ? Math.round(f) : -1);
+        // etichetta della città scelta sul globo, agganciata al marcatore
+        const q = cityPick >= 0 && gVis > 0.5 ? screenOf(cityPick) : null;
+        if (q) {
+          if (cityPick !== lastTip) { fillTip(cityPick); lastTip = cityPick; tip.hidden = false; tipW = tip.offsetWidth; }
+          // se a destra non c'è spazio l'etichetta passa a sinistra del marcatore
+          const left = q.x + 18 + tipW > innerWidth - 12;
+          tip.classList.toggle('is-left', left);
+          const x = left ? q.x - 18 - tipW : q.x + 18;
+          const y = Math.max(70, Math.min(innerHeight - 90, q.y));
+          tip.style.transform = `translate3d(${Math.round(Math.max(8, x))}px, ${Math.round(y)}px, 0)`;
+        } else if (lastTip !== -2) { tip.hidden = true; lastTip = -2; }
         if (hot !== lastHot) {
           lastHot = hot;
           rows.forEach((li, i) => li.classList.toggle('is-hot', i === hot));

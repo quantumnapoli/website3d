@@ -25,6 +25,24 @@
   home, `/tour`, `/sphere`): Instagram @anyma, TikTok @anyma, YouTube @anyma_ofc, X @anyma_eva, Spotify, Apple Music, Linktree.
   SoundCloud `soundcloud.com/anyma_music` aggiunto su conferma del committente (non è collegato da anyma.com). Facebook non aggiunto: nessun profilo verificato.
 
+### Quarta richiesta (04/12/2026)
+
+> fai 1, 2 e 3 — ma prima aggiorna i loghi
+
+(1 = scena che reagisce alla musica, 2 = inclinazione del telefono, 3 = città cliccabili sul globo; con tre immagini allegate:
+logo ANYMA in due versioni e logo ÆDEN.)
+
+- **Loghi**: dal PNG trasparente 1500×282 (ANYMA) e dal PNG 447×447 (ÆDEN, ingrandito ×6 e ammorbidito prima della traccia) si ricava
+  un SVG con una `path` per lettera (potrace). Copie in `media/logo-anyma.svg` e `media/logo-aeden.svg`; nella pagina sono inline:
+  marchio nel menu, apertura (ANYMA presents ÆDEN), scena ÆDEN, finale. Le lettere salgono una per volta quando entra la scena.
+- **1. Scena che reagisce alla colonna sonora**: l'analizzatore Web Audio dà tre bande (bassi 30–180 Hz, medi 250–2000 Hz, alti 4–12 kHz);
+  conta lo scarto dalla media recente, così si vedono i colpi: bassi → nucleo e alone, medi → anelli e cupola LED, alti → luce e dimensione
+  delle particelle. Il player Spotify non può essere analizzato (audio in un iframe di un altro dominio).
+- **2. Inclinazione del telefono**: su touch la camera segue `deviceorientation` come segue il mouse su desktop; su iOS il permesso
+  si chiede al primo tocco; la posizione di riposo si ricentra piano. Esclusa con `prefers-reduced-motion`.
+- **3. Città cliccabili sul globo**: passaggio del mouse o tocco su un marcatore accende la riga della data e apre un'etichetta agganciata
+  al marcatore (data, città, pulsante Tickets col link reale), che passa a sinistra vicino al bordo.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
@@ -32,7 +50,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 | Regola generale | Decisione per questo sito | Motivo |
 |---|---|---|
 | Video Higgsfield MAGI-2 obbligatorio | **Nessun video, nessuna immagine generata, nessun Higgsfield** | Prompt: "niente higgsfield, solo web/colori/gsap/threejs" |
-| Foto e logo ufficiali (BRIEF §2) | Nessuna foto; wordmark **tipografico** in HTML/canvas, non il file del logo | Prompt: "solo web/colori". Il download degli asset ufficiali non è stato fatto |
+| Foto e logo ufficiali (BRIEF §2) | Nessuna foto; **loghi ufficiali ANYMA e ÆDEN** forniti dal committente (quarta richiesta), vettorializzati in SVG | Prima versione: wordmark tipografico, gli asset non erano stati forniti |
 | Scroll-driven video | Sostituito da una **timeline 3D in tempo reale** legata allo scroll (motore `shared/engine/immersive/`) | Stessa logica di Vol. 02: tutto renderizzato nel browser |
 | Nessuna risorsa esterna oltre a Google Fonts (BRIEF) | **Eccezione: player ufficiale Spotify** (`open.spotify.com/embed/iframe-api/v1`), caricato solo quando l'utente apre il mini player o tocca un brano | Seconda richiesta: "falli ascoltare direttamente dal sito". Non si possono ospitare i brani: si usa l'embed ufficiale |
 | Musica di sottofondo (motore `audio.js` con mp3) | **Colonna sonora generativa in Web Audio** (`js/score.js`), nessun file audio | "Solo web/codice", nessun brano di terzi, nessun diritto da gestire |
@@ -139,7 +157,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
   misurati allo stesso modo. Particelle: 20 000 desktop, 12 000 fascia media, 6 600 mobile; DPR adattivo del motore.
 - Interazioni: il nucleo si gonfia sotto il mouse e fa un'onda al clic/tocco; passando su una data del tour si accende la città sul globo;
   pulsanti magnetici; cursore; "Play" percorre tutto lo show in 30 secondi (DEMO PLAY del motore).
-- Limiti dichiarati: wordmark tipografico (Unbounded), non il logo ufficiale; nessuna foto. La lista "Listen" ora contiene brani Spotify
+- Limiti dichiarati: nessuna foto; il logo ÆDEN viene da un'immagine piccola, i bordi vettoriali hanno angoli appena smussati. La lista "Listen" ora contiene brani Spotify
   (prima elencava i titoli dei video live del sito ufficiale, che non hanno un URL per brano).
 
 ### Autovalutazione
@@ -148,7 +166,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 |---|---|---|
 | Impatto visivo | 9 | cromo liquido, cupola LED con l'occhio, albero di particelle |
 | Originalità | 9 | un unico sistema di particelle che diventa cupola, albero, globo, onda |
-| Fedeltà al brand | 8 | palette e tono del sito, date e link reali; manca il logo ufficiale (scelta del prompt) |
+| Fedeltà al brand | 9 | loghi ufficiali, palette e tono del sito, date e link reali |
 | Animazioni | 9 | morph GPU, attraversamento del cromo, archi del tour che si disegnano |
 | Qualità media | 8 | tutto procedurale; il cromo dipende dall'ambiente HDR procedurale |
 | Fluidità scroll | 9 | timeline deterministica e reversibile, render leggero |

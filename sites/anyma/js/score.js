@@ -21,7 +21,7 @@ const ARP = [0, 2, 1, 3, 2, 4, 1, 3, 0, 3, 2, 4, 1, 2, 3, 4];
 export function createScore() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
-  let ctx = null, master = null, analyser = null, buf = null, noise = null;
+  let ctx = null, master = null, analyser = null, buf = null, freq = null, noise = null;
   const g = {};
   let filter = null;
   let timer = null, nextTime = 0, step = 0, t0 = 0;
@@ -35,8 +35,9 @@ export function createScore() {
     master = ctx.createGain(); master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
-    analyser = ctx.createAnalyser(); analyser.fftSize = 256;
+    analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.45;
     buf = new Float32Array(analyser.fftSize);
+    freq = new Uint8Array(analyser.frequencyBinCount);
     master.connect(comp).connect(analyser).connect(ctx.destination);
 
     // riverbero: risposta all'impulso sintetica (rumore che decade)
@@ -207,6 +208,18 @@ export function createScore() {
       analyser.getFloatTimeDomainData(buf);
       let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i];
       return Math.sqrt(s / buf.length);
+    },
+    /** Energia per bande 0..1 (bassi, medi, alti) dall'analizzatore, scritta in out: fa reagire la scena al suono. */
+    bands(out) {
+      out.low = out.mid = out.high = 0;
+      if (!running || !api.audible) return out;
+      analyser.getByteFrequencyData(freq);
+      const hz = ctx.sampleRate / analyser.fftSize;
+      const avg = (a, b) => { let s = 0, n = 0; for (let i = Math.max(0, Math.floor(a / hz)); i <= Math.min(freq.length - 1, Math.ceil(b / hz)); i++) { s += freq[i]; n++; } return n ? s / n / 255 : 0; };
+      out.low = avg(30, 180);
+      out.mid = avg(250, 2000);
+      out.high = avg(4000, 12000);
+      return out;
     },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
