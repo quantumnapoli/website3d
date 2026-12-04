@@ -1,38 +1,39 @@
-# KINETIC — Training club (landing tipografica)
+# KINETIC — Quattro attrezzi, niente scuse
 
-> Versione 4 (01/12/2026). La v1 era un mondo 3D, la v2 aveva un kettlebell WebGL, la v3 un tunnel di parole su fondo nero.
-> Il committente ha chiesto di rifarla sul modello di **two26.studio** (studio di branding: Webflow + GSAP SplitText/DrawSVG + Lenis),
-> studiato nel suo codice: vocabolario di movimento unico e ripetuto, molto carattere, niente 3D.
+> Versione 5 (04/12/2026). La v1 era un mondo 3D, la v2 un kettlebell WebGL, la v3 un tunnel di parole su nero,
+> la v4 una landing tipografica alla two26.studio. Il committente ha poi indicato come riferimento
+> **wildhop-3d-concept.netlify.app** ("stile flat"): campi di colore pieni, parola gigante dietro un prodotto 3D pulito,
+> tagli diagonali tra un colore e l'altro. Questa versione usa il motore condiviso `shared/engine/showcase/`.
 > Prompt originale di KINETIC: `docs/COLLECTION-VOL2.md` (sezione 4).
 
 ## Concept
-- Brand di fantasia: palestra di forza e condizionamento. Nessun dato reale: niente prezzi, indirizzi o premi;
-  il modulo dichiara di essere dimostrativo e una FAQ lo ribadisce con ironia.
-- Tono: ironico e diretto ("Forti sul serio. Simpatici pure.", "Ok, basta scrollare.").
-- Palette: gesso `#f3efe7`, nero `#111`, arancio `#ff5a1f`, acido `#d4ff3a`. Font unico: Archivo variabile (larghezza 125%, peso 900 per i titoli).
-
-## Vocabolario di movimento (ripreso da two26, riscritto da zero)
-- **Righe** che salgono dalla maschera con `back.out` (tutti i titoli).
-- **Copia arancio** dietro ogni titolo che segue il puntatore e torna con una molla (`elastic.out`); su touch oscilla da sola.
-- **Pillole** ruotate con ombra piena che spuntano con rimbalzo.
-- **Tratti disegnati** (`pathLength=1` + `stroke-dashoffset`, al posto di DrawSVG): segno K del loader, sottolineatura, stella, icone delle zone.
-- **Lettere**: manifesto bloccato allo scroll in cui ogni lettera si accende, si ingrandisce, si inclina e si assesta; link del menu e del footer che saltano.
-- **Bottoni magnetici** con riempimento circolare e freccia che ruota.
+- Brand di fantasia: club di forza e condizionamento. Nessun dato reale: niente prezzi, indirizzi o orari;
+  il modulo dichiara di essere dimostrativo.
+- Quattro attrezzi come quattro "prodotti": 01 FORZA kettlebell (arancio `#ff5a1f`), 02 SLAM slam ball (acido `#d4ff3a`),
+  03 RITMO manubrio esagonale (blu `#3b6bff`), 04 RESET rullo (rosa `#ff9ec4`).
+- Tono ironico e diretto ("Forti sul serio. Simpatici pure.", "Vieni a sudare.").
+- Font: Big Shoulders Display 900 (titoli e parole giganti), Archivo (testo). Fondo gesso `#f3efe7`, nero `#111`.
 
 ## Sequenza
-1. Loader: il segno K si disegna, le lettere KINETIC rimbalzano, due pennellate (arancio e acido) puliscono lo schermo.
-2. Hero: titolo a 4 righe, sottolineatura disegnata, pillole, badge circolare con testo che gira.
-3. Nastro arancio curvo con testo che scorre lungo il tracciato (accelera con lo scroll).
-4. Il club: manifesto bloccato, lettere animate, pillole a 30/62/88%.
-5. Le zone: 4 card che si aprono da un piccolo rettangolo inclinato in prospettiva; icona disegnata (ridisegnata all'hover).
-6. Il metodo: mazzo di 3 carte (click, tastiera, swipe verticale) con indicatore.
-7. FAQ: una sempre aperta, apertura con rimbalzo.
-8. Entra: modulo dimostrativo; footer con la scritta KINETIC che si allunga con lo scroll e si assesta con una molla.
+1. **Capitoli bloccati** (`#attrezzi`): i quattro attrezzi visti dall'alto su fondo gesso con banda arancio diagonale;
+   la camera scende di fronte mentre un cerchio di colore si apre dal kettlebell. Ogni attrezzo ha il suo campo di colore,
+   la parola gigante dietro, numero "01 / 04", nome e note a destra. Tra un attrezzo e l'altro il nuovo colore entra con un
+   taglio diagonale e il prodotto esce di lato ruotando. Alla fine le quattro colonne salgono e gli attrezzi si mettono in fila.
+2. Banda nera "Allenati sul serio." con bottone.
+3. Il metodo: frase che si accende parola per parola con lo scroll, tre colonne, numeri che contano.
+4. La squadra: fisarmonica orizzontale (verticale su mobile) con le istantanee 3D degli attrezzi e le schede.
+5. Due strisce inclinate in marquee che accelerano con lo scroll.
+6. Giradischi: i quattro attrezzi su un piatto, trascinabili (mouse e touch), frecce e tastiera; fondo e parola cambiano con quello davanti.
+7. La sessione: quattro barre colorate che entrano con il taglio diagonale.
+8. Prova: modulo dimostrativo su fondo acido. Footer nero con la scritta KINETIC gigante.
 
 ## Tecnica
-- Nessun WebGL (`<body data-no-webgl>`), nessun Three.js: solo GSAP, ScrollTrigger e Lenis dal motore condiviso; split delle lettere fatto in casa.
-- Reduced-motion: niente loader, niente animazioni; mazzo e FAQ funzionano con cambi istantanei.
+- Attrezzi in Three.js procedurale (`products.js`): lathe per il kettlebell, sfera per la slam ball, esagoni per il manubrio,
+  cilindro per il rullo; etichette e segni disegnati su canvas con il font del sito (atteso prima di costruire).
+- Motore `shared/engine/showcase/` (copiato in `_shared/`): pin con ScrollTrigger, clip-path per cerchio e tagli diagonali,
+  ombre VSM su pavimento trasparente, luce di studio (`studioEnvironment`), istantanee PNG dal renderer per le card.
+- Senza WebGL: i capitoli diventano schermate impilate (solo colori e parole). Reduced-motion: niente smoothing né animazioni di ingresso.
 
 ## Stato
 - URL: https://kinetic-3d-concept.netlify.app
-- Verificato con `scripts/test-sites.mjs --only=kinetic`, screenshot desktop/mobile e prova di mazzo e FAQ.
+- Verificato con `scripts/test-sites.mjs --only=kinetic` e screenshot desktop/mobile di ogni sezione.

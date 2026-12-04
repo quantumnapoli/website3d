@@ -238,7 +238,7 @@
       "collection": "vol-02",
       "status": "live",
       "category": "Packaging e cartotecnica · brand di fantasia",
-      "concept": "From flat to extraordinary — un foglio che si piega in un universo",
+      "concept": "From flat to extraordinary — quattro confezioni 3D su campi di colore pieni",
       "colors": {
         "bg": "#f3f0e8",
         "fg": "#121212",
@@ -306,10 +306,10 @@
       "collection": "vol-02",
       "status": "live",
       "category": "Attrezzature fitness · brand di fantasia",
-      "concept": "Forti sul serio — landing tipografica con lettere animate, pillole e tratti disegnati",
+      "concept": "Quattro attrezzi, niente scuse — attrezzi 3D su campi di colore pieni",
       "colors": {
-        "bg": "#0d0d0e",
-        "fg": "#f2f2f0",
+        "bg": "#f3efe7",
+        "fg": "#111111",
         "accent": "#ff5a1f"
       }
     }

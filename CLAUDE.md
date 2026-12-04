@@ -38,6 +38,9 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
 - `shared/engine/immersive/`: motore della collezione Vol. 02 (timeline 0..1, rig camera, luci, materiali e shader procedurali,
   picking, DEMO PLAY, qualità adattiva). Usato solo dai siti Vol. 02; verifiche con `scripts/shots-p.mjs` e `scripts/check-immersive.mjs`.
+- `shared/engine/showcase/`: motore "flat" (riferimento wildhop-3d-concept): campi di colore pieni, parola gigante dietro un prodotto 3D
+  procedurale, tagli diagonali, schieramento, giradischi, fisarmonica con istantanee. Usato da KINETIC e FOLD (v2); il sito fornisce
+  solo i costruttori dei prodotti (`products.js`) e il markup `.sc-*`.
 
 ## Strumenti di design installati nella repo
 

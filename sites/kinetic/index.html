@@ -3,171 +3,211 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KINETIC — Training club</title>
-  <meta name="description" content="KINETIC, palestra di forza e condizionamento. Concept di landing tipografica con animazioni a livello di lettera.">
+  <title>KINETIC — Quattro attrezzi, niente scuse</title>
+  <meta name="description" content="KINETIC, club di forza e condizionamento (brand di fantasia). Quattro attrezzi in 3D su campi di colore pieni.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#f3efe7">
-  <meta property="og:title" content="KINETIC — Training club">
+  <meta property="og:title" content="KINETIC — Quattro attrezzi, niente scuse">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='%23ff5a1f'/><path d='M12 9v22M28 9 15 21l13 10' stroke='%23111' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' fill='%23ff5a1f'/><path d='M12 9v22M28 9 15 21l13 10' stroke='%23111' stroke-width='5' fill='none'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/showcase/showcase.css">
   <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
-<body data-no-webgl>
-  <!-- LOADER: il segno K si disegna, le lettere rimbalzano, due pennellate puliscono lo schermo -->
-  <div class="intro" aria-hidden="true">
-    <svg class="intro__wipe" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path class="wipe wipe--acid" pathLength="1" d="M-30 -10 C 20 30, 60 -20, 130 40 S 60 110, -30 120"/>
-      <path class="wipe wipe--orange" pathLength="1" d="M130 -10 C 80 30, 40 -20, -30 40 S 40 110, 130 120"/>
-    </svg>
-    <div class="intro__logo">
-      <svg class="intro__k" viewBox="0 0 100 100"><path class="kstroke" pathLength="1" d="M30 14 V86 M74 14 L36 54 L76 86"/></svg>
-      <p class="intro__word"><span>K</span><span>I</span><span>N</span><span>E</span><span>T</span><span>I</span><span>C</span></p>
-    </div>
-  </div>
-
-  <header class="nav">
-    <a class="logo" href="#top" aria-label="KINETIC, inizio pagina">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 14 V86 M74 14 L36 54 L76 86"/></svg><span>KINETIC</span>
-    </a>
-    <nav class="nav__links" aria-label="Sezioni"><a class="hop" href="#club">Il club</a><a class="hop" href="#zone">Le zone</a><a class="hop" href="#metodo">Il metodo</a><a class="hop" href="#faq">Domande</a></nav>
-    <a class="btn btn--ink" href="#entra" data-magnetic><span>Prova gratis</span><i aria-hidden="true">→</i></a>
+<body>
+  <header class="sc-nav">
+    <a class="sc-logo" href="#top">Kinetic<sup>®</sup></a>
+    <nav class="sc-nav__links" aria-label="Sezioni">
+      <a href="#metodo">Il metodo</a>
+      <a href="#squadra">Gli attrezzi</a>
+      <a href="#sessione">La sessione</a>
+      <a class="btn" href="#prova">Prenota una prova</a>
+    </nav>
   </header>
 
   <main id="top">
-    <!-- HERO -->
-    <section class="hero" id="hero">
-      <div class="hd hd--hero">
-        <h1 class="hd__t"><span class="ln"><span>Forti</span></span><span class="ln ln--in"><span>sul serio.</span></span><span class="ln"><span>Simpatici</span></span><span class="ln ln--in2"><span>pure.</span></span></h1>
-        <svg class="doodle doodle--under" viewBox="0 0 600 60" aria-hidden="true"><path pathLength="1" d="M6 40 C 80 10, 140 58, 220 30 S 360 8, 430 34 S 560 50, 594 20"/></svg>
-        <svg class="doodle doodle--star" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M50 6 L58 40 L94 50 L58 60 L50 94 L42 60 L6 50 L42 40 Z"/></svg>
-        <p class="pill pill--a">Forza e condizionamento</p>
-        <p class="pill pill--b">Coach in sala</p>
-        <p class="pill pill--c">Zero scuse, tante ripetizioni</p>
-      </div>
+    <!-- CAPITOLI: hero dall'alto, poi un attrezzo per colore, poi tutti in fila -->
+    <section class="sc-chapters" id="attrezzi" aria-label="I quattro attrezzi">
+      <div class="sc-pin">
+        <div class="sc-hero">
+          <div class="sc-hero__band" aria-hidden="true"></div>
+          <h1 class="d" data-lines><span class="ln"><span>Quattro attrezzi.</span></span><span class="ln"><span>Niente scuse.</span></span></h1>
+          <p class="sc-hero__lede">KINETIC è un club di forza e condizionamento. Niente macchine con lo schermo: un kettlebell, una palla, un manubrio e un rullo. Il resto lo metti tu.</p>
+          <p class="sc-hero__hint k">Scorri e mettili in fila ↓</p>
+        </div>
 
-      <div class="badge" aria-hidden="true">
-        <svg viewBox="0 0 200 200">
-          <defs><path id="circ" d="M100 100 m-74 0 a74 74 0 1 1 148 0 a74 74 0 1 1 -148 0"/></defs>
-          <circle cx="100" cy="100" r="98" class="badge__bg"/>
-          <text class="badge__txt"><textPath href="#circ" textLength="462" lengthAdjust="spacingAndGlyphs">KINETIC · TRAINING CLUB · FORZA · </textPath></text>
-          <path class="badge__k" d="M84 70 V130 M120 70 L90 102 L122 130"/>
-        </svg>
-      </div>
+        <div class="sc-panel" style="--bg:#ff5a1f"><p class="sc-word d" aria-hidden="true">Forza</p></div>
+        <div class="sc-panel" style="--bg:#d4ff3a"><p class="sc-word d" aria-hidden="true">Slam</p></div>
+        <div class="sc-panel" style="--bg:#3b6bff"><p class="sc-word d" aria-hidden="true">Ritmo</p></div>
+        <div class="sc-panel" style="--bg:#ff9ec4"><p class="sc-word d" aria-hidden="true">Reset</p></div>
+        <div class="sc-panel sc-panel--line" aria-hidden="true">
+          <div class="sc-col" style="--bg:#ff5a1f"></div><div class="sc-col" style="--bg:#d4ff3a"></div>
+          <div class="sc-col" style="--bg:#3b6bff"></div><div class="sc-col" style="--bg:#ff9ec4"></div>
+        </div>
 
-      <div class="hero__foot">
-        <p class="hero__lede">Forza, condizionamento e coach che ti guardano davvero mentre sollevi. Per chi vuole sentirsi più forte, non solo più stanco.</p>
-        <a class="btn" href="#entra" data-magnetic><span>Prenota una prova</span><i aria-hidden="true">→</i></a>
+        <canvas class="sc-gl" id="gl" aria-hidden="true"></canvas>
+
+        <article class="sc-info">
+          <div class="sc-info__main"><div class="sc-num">01<small>/ 04</small></div><h2 class="sc-info__name">Forza — kettlebell</h2><p class="sc-info__sub">16 kg · ghisa verniciata</p></div>
+          <ul class="sc-notes"><li>Swing</li><li>Stacco</li><li>Goblet squat</li></ul>
+        </article>
+        <article class="sc-info">
+          <div class="sc-info__main"><div class="sc-num">02<small>/ 04</small></div><h2 class="sc-info__name">Slam — palla da lancio</h2><p class="sc-info__sub">9 kg · gomma, non rimbalza</p></div>
+          <ul class="sc-notes"><li>Lanci a terra</li><li>Potenza</li><li>Sfogo legale</li></ul>
+        </article>
+        <article class="sc-info">
+          <div class="sc-info__main"><div class="sc-num">03<small>/ 04</small></div><h2 class="sc-info__name">Ritmo — manubrio esagonale</h2><p class="sc-info__sub">12 kg · non rotola via</p></div>
+          <ul class="sc-notes"><li>Circuiti</li><li>Spinte</li><li>Tempo sotto carico</li></ul>
+        </article>
+        <article class="sc-info">
+          <div class="sc-info__main"><div class="sc-num">04<small>/ 04</small></div><h2 class="sc-info__name">Reset — rullo</h2><p class="sc-info__sub">90 cm · schiuma a rilievi</p></div>
+          <ul class="sc-notes"><li>Mobilità</li><li>Recupero</li><li>Respiro</li></ul>
+        </article>
+
+        <div class="sc-linefront" aria-hidden="true">
+          <div><b>Forza</b><span>01 · kettlebell</span></div><div><b>Slam</b><span>02 · palla</span></div>
+          <div><b>Ritmo</b><span>03 · manubrio</span></div><div><b>Reset</b><span>04 · rullo</span></div>
+        </div>
+        <div class="sc-bar" aria-hidden="true"><i></i></div>
       </div>
     </section>
 
-    <!-- NASTRO: testo che scorre lungo una curva -->
-    <section class="ribbon" aria-hidden="true">
-      <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMid slice">
-        <path id="rib" class="ribbon__bg" pathLength="1" d="M-80 170 C 240 40, 480 250, 760 140 S 1220 40, 1540 150"/>
-        <text class="ribbon__txt"><textPath href="#rib" startOffset="0"><tspan class="ribbon__unit">FORZA ✱ RESISTENZA ✱ MOBILITÀ ✱ TECNICA ✱ </tspan>FORZA ✱ RESISTENZA ✱ MOBILITÀ ✱ TECNICA ✱ FORZA ✱ RESISTENZA ✱ MOBILITÀ ✱ TECNICA ✱ FORZA ✱ RESISTENZA ✱ MOBILITÀ ✱ TECNICA ✱ </textPath></text>
-      </svg>
+    <section class="sc-band" data-dark>
+      <h2 class="d">Allenati sul serio.</h2>
+      <div class="sc-band__side"><span class="k">Forti sul serio. Simpatici pure.</span><a class="btn btn--acc" href="#prova">Prenota una prova</a></div>
     </section>
 
-    <!-- MANIFESTO: bloccato allo scroll, ogni lettera si accende e si assesta -->
-    <section class="club" id="club">
-      <div class="club__pin">
-        <p class="kicker">Un po' di noi</p>
-        <p class="manifesto">Qui si solleva roba pesante, si suda il giusto e si esce più forti di come si è entrati. Pochi attrezzi, scelti bene, e coach che guardano la tua tecnica invece del telefono.</p>
-        <p class="pill pill--m1">Ferro vero</p>
-        <p class="pill pill--m2">Coach curiosi</p>
-        <p class="pill pill--m3">Allergici alle scuse</p>
+    <section class="sc-story" id="metodo">
+      <p class="sc-story__k k">KINETIC training club · concept</p>
+      <p class="sc-fill d" data-fill>Quattro attrezzi, non quaranta macchine. Ognuno fa una cosa sola e la fa fino in fondo.</p>
+      <div class="sc-story__cols">
+        <p>Il metodo nasce da una regola: se un attrezzo ha bisogno di un manuale, resta fuori. Quello che rimane si impara alla prima lezione e non si finisce mai di imparare.</p>
+        <p>Si lavora in piccoli gruppi, con un coach che conta le ripetizioni al posto tuo e corregge la schiena prima che te ne accorga.</p>
+        <p>Nessuna app da scaricare, nessun abbonamento con le clausole in corpo sei. Questo è un brand di fantasia: il sudore no.</p>
       </div>
-    </section>
-
-    <!-- ZONE -->
-    <section class="zones" id="zone">
-      <div class="sec-head">
-        <p class="kicker">Le zone</p>
-        <div class="hd"><h2 class="hd__t"><span class="ln"><span>Quattro aree,</span></span><span class="ln"><span>un solo ritmo.</span></span></h2></div>
-      </div>
-      <ol class="cards">
-        <li class="card card--orange"><div class="card__in">
-          <span class="card__n">01</span>
-          <svg class="card__ico" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M8 50 H92 M22 30 V70 M31 36 V64 M78 30 V70 M69 36 V64"/></svg>
-          <h3>Strength</h3><p>Rack, bilancieri e piattaforme. Dischi in gomma e zigrinatura che si fa sentire.</p>
-        </div></li>
-        <li class="card card--ink"><div class="card__in">
-          <span class="card__n">02</span>
-          <svg class="card__ico" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M50 8 a12 12 0 1 0 0.1 0 M50 32 V74 M36 74 H64 M36 74 a14 14 0 0 0 28 0"/></svg>
-          <h3>Cable</h3><p>Cavi con rinvio 1:1: la resistenza resta costante per tutto il movimento.</p>
-        </div></li>
-        <li class="card card--acid"><div class="card__in">
-          <span class="card__n">03</span>
-          <svg class="card__ico" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M50 14 a36 36 0 1 0 0.1 0 M50 50 L50 14 M50 50 L81 68 M50 50 L19 68 M50 50 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0"/></svg>
-          <h3>Engine</h3><p>Bike, vogatori e sled per costruire fiato senza perdere qualità.</p>
-        </div></li>
-        <li class="card card--white"><div class="card__in">
-          <span class="card__n">04</span>
-          <svg class="card__ico" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M30 58 H86 V90 H30 Z M10 54 C 14 20, 46 8, 62 34 M54 30 L62 34 L64 24"/></svg>
-          <h3>Functional</h3><p>Rig modulare, sbarre, parallele e box: una struttura, mille esercizi.</p>
-        </div></li>
-      </ol>
-    </section>
-
-    <!-- METODO: mazzo di carte -->
-    <section class="method" id="metodo">
-      <div class="method__copy">
-        <p class="kicker">Il metodo</p>
-        <div class="hd"><h2 class="hd__t"><span class="ln"><span>Tre passi.</span></span><span class="ln"><span>Zero giri</span></span><span class="ln"><span>di parole.</span></span></h2></div>
-        <p class="method__hint">Tocca il mazzo o scorri in su per la carta successiva.</p>
-        <div class="ticks" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
-        <button class="btn btn--ink" type="button" data-next data-magnetic><span>Prossima carta</span><i aria-hidden="true">→</i></button>
-      </div>
-      <div class="deck" tabindex="0" role="group" aria-label="Il metodo in tre carte">
-        <article class="dcard dcard--orange"><span class="dcard__n">1</span><h3>Valutazione</h3><p>Una prima sessione con un coach: movimenti base, obiettivi, eventuali limiti. Nessun esame, promesso.</p></article>
-        <article class="dcard dcard--ink"><span class="dcard__n">2</span><h3>Programma</h3><p>Un piano settimanale chiaro, con carichi e progressioni scritti nero su bianco.</p></article>
-        <article class="dcard dcard--acid"><span class="dcard__n">3</span><h3>Allenamento</h3><p>Sessioni guidate o libere, con un coach pronto a correggere la tecnica (e a ricordarti di respirare).</p></article>
+      <div class="sc-stats">
+        <div class="sc-stat"><b><span data-count="4" data-pad="2">04</span></b><p>Attrezzi in tutto. Li trovi più su, in fila.</p></div>
+        <div class="sc-stat"><b><span data-count="45">45</span><small>min</small></b><p>Una sessione: riscaldamento, forza, circuito, recupero.</p></div>
+        <div class="sc-stat"><b><span data-count="4" data-pad="2">04</span><small>fasi</small></b><p>Sempre le stesse, sempre in quest'ordine.</p></div>
+        <div class="sc-stat"><b>0</b><p>Specchi per i selfie. Guardati in faccia dopo.</p></div>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section class="faq" id="faq">
-      <div class="sec-head">
-        <p class="kicker">Domande</p>
-        <div class="hd"><h2 class="hd__t"><span class="ln"><span>Cose che</span></span><span class="ln"><span>potresti chiedere.</span></span></h2></div>
+    <section class="sc-range" id="squadra" aria-label="Gli attrezzi nel dettaglio">
+      <div class="sc-range__head">
+        <h2 class="d" data-lines><span class="ln"><span>La squadra</span></span></h2>
+        <p>Passa sopra una striscia (o toccala) per aprire la scheda dell'attrezzo.</p>
       </div>
-      <div class="faq__list">
-        <div class="q is-open"><button class="q__btn" aria-expanded="true"><span>Devo essere già allenato?</span><i aria-hidden="true"></i></button><div class="q__a"><p>No. Si parte da dove sei, con carichi e movimenti adatti a te. Il coach serve proprio a questo.</p></div></div>
-        <div class="q"><button class="q__btn" aria-expanded="false"><span>Non ho mai toccato un bilanciere.</span><i aria-hidden="true"></i></button><div class="q__a"><p>Perfetto: niente vizi da correggere. La prima volta si impara la tecnica con un bastone, il bilanciere arriva dopo.</p></div></div>
-        <div class="q"><button class="q__btn" aria-expanded="false"><span>Quanto costa?</span><i aria-hidden="true"></i></button><div class="q__a"><p>Dipende da quanto e come ti alleni. Te lo diciamo alla prova, senza numeri misteriosi tirati fuori dal cappello.</p></div></div>
-        <div class="q"><button class="q__btn" aria-expanded="false"><span>Posso venire solo per la sauna?</span><i aria-hidden="true"></i></button><div class="q__a"><p>Non c'è una sauna. A dirla tutta questo è un sito dimostrativo: non c'è nemmeno la palestra.</p></div></div>
+      <div class="sc-range__list">
+        <div class="sc-card is-open" style="--bg:#ff5a1f">
+          <button class="sc-card__btn" aria-expanded="true"><span class="sr">Apri Forza</span></button>
+          <span class="sc-card__tag" aria-hidden="true">01</span>
+          <img class="sc-card__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-snap="0" alt="Kettlebell arancione KINETIC Forza" width="520" height="680">
+          <div class="sc-card__body"><h3 class="d">Forza</h3><span class="k">Kettlebell · 16 kg</span>
+            <p>Il re dell'anca. Lo prendi con due mani, lo lanci con le gambe, lo fermi con la pancia.</p>
+            <ul class="sc-spec"><li><b>Muove</b><span>Glutei, schiena, presa</span></li><li><b>Esercizio</b><span>Swing a due mani</span></li><li><b>Difficoltà</b><span>Media, poi alta</span></li><li><b>Per chi</b><span>Chi sta seduto otto ore</span></li></ul>
+          </div>
+        </div>
+        <div class="sc-card" style="--bg:#d4ff3a">
+          <button class="sc-card__btn" aria-expanded="false"><span class="sr">Apri Slam</span></button>
+          <span class="sc-card__tag" aria-hidden="true">02</span>
+          <img class="sc-card__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-snap="1" alt="Slam ball verde acido KINETIC Slam" width="520" height="680">
+          <div class="sc-card__body"><h3 class="d">Slam</h3><span class="k">Palla da lancio · 9 kg</span>
+            <p>Si alza sopra la testa e si scaraventa a terra. Non rimbalza: tocca a te raccoglierla.</p>
+            <ul class="sc-spec"><li><b>Muove</b><span>Tutto, soprattutto i nervi</span></li><li><b>Esercizio</b><span>Slam frontale</span></li><li><b>Difficoltà</b><span>Bassa tecnica, alto fiato</span></li><li><b>Per chi</b><span>Dopo una riunione lunga</span></li></ul>
+          </div>
+        </div>
+        <div class="sc-card" style="--bg:#3b6bff">
+          <button class="sc-card__btn" aria-expanded="false"><span class="sr">Apri Ritmo</span></button>
+          <span class="sc-card__tag" aria-hidden="true">03</span>
+          <img class="sc-card__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-snap="2" alt="Manubrio esagonale blu KINETIC Ritmo" width="520" height="680">
+          <div class="sc-card__body"><h3 class="d">Ritmo</h3><span class="k">Manubrio esagonale · 12 kg</span>
+            <p>Teste a sei facce, così resta dove lo appoggi. Spinte, rematori e circuiti a tempo.</p>
+            <ul class="sc-spec"><li><b>Muove</b><span>Spalle, petto, braccia</span></li><li><b>Esercizio</b><span>Thruster</span></li><li><b>Difficoltà</b><span>Media</span></li><li><b>Per chi</b><span>Chi ama il cronometro</span></li></ul>
+          </div>
+        </div>
+        <div class="sc-card" style="--bg:#ff9ec4">
+          <button class="sc-card__btn" aria-expanded="false"><span class="sr">Apri Reset</span></button>
+          <span class="sc-card__tag" aria-hidden="true">04</span>
+          <img class="sc-card__img" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-snap="3" alt="Rullo rosa KINETIC Reset" width="520" height="680">
+          <div class="sc-card__body"><h3 class="d">Reset</h3><span class="k">Rullo · 90 cm</span>
+            <p>L'ultimo quarto d'ora. Ci rotoli sopra, respiri, e scopri muscoli che non sapevi di avere.</p>
+            <ul class="sc-spec"><li><b>Muove</b><span>Fasce, schiena, umore</span></li><li><b>Esercizio</b><span>Rullo toracico</span></li><li><b>Difficoltà</b><span>Bassa, ma fa male</span></li><li><b>Per chi</b><span>Tutti, nessuno escluso</span></li></ul>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ENTRA -->
-    <section class="join" id="entra">
-      <div class="hd hd--dark"><h2 class="hd__t"><span class="ln"><span>Ok, basta</span></span><span class="ln"><span>scrollare.</span></span></h2></div>
-      <div class="join__grid">
-        <p class="join__text">Lascia nome ed email e ti ricontattiamo per fissare una prova gratuita. Promemoria onesto: è una pagina dimostrativa, il modulo non invia nulla.</p>
-        <form class="form" data-demo-form>
-          <label><span>Nome</span><input type="text" name="n" autocomplete="name" required></label>
-          <label><span>Email</span><input type="email" name="e" autocomplete="email" required></label>
-          <button class="btn" type="submit" data-magnetic><span>Richiedi la prova</span><i aria-hidden="true">→</i></button>
-          <p class="form__ok" role="status" hidden>Grazie! In un sito vero ti risponderemmo entro un giorno.</p>
-        </form>
+    <div aria-hidden="true">
+      <div class="sc-marquee"><div class="sc-marquee__row d"><span>Forti sul serio</span><i>●</i><span>Simpatici pure</span><i>●</i><span>Forti sul serio</span><i>●</i><span>Simpatici pure</span><i>●</i><span>Forti sul serio</span><i>●</i><span>Simpatici pure</span><i>●</i></div></div>
+      <div class="sc-marquee sc-marquee--b"><div class="sc-marquee__row d"><span>Swing</span><i>●</i><span>Slam</span><i>●</i><span>Thruster</span><i>●</i><span>Respira</span><i>●</i><span>Swing</span><i>●</i><span>Slam</span><i>●</i><span>Thruster</span><i>●</i><span>Respira</span><i>●</i></div></div>
+    </div>
+
+    <section class="sc-spin" id="gira" tabindex="0" aria-label="Giradischi degli attrezzi: trascina o usa le frecce">
+      <div class="sc-spin__head">
+        <span class="k">Il giradischi</span>
+        <h2 class="d">Gira i quattro.</h2>
+        <p>Trascina per farli girare, o tocca quello davanti per passare al prossimo.</p>
       </div>
+      <p class="sc-spin-word d" aria-hidden="true">Forza</p>
+      <p class="sc-spin-word d" aria-hidden="true">Slam</p>
+      <p class="sc-spin-word d" aria-hidden="true">Ritmo</p>
+      <p class="sc-spin-word d" aria-hidden="true">Reset</p>
+      <canvas class="sc-spin-gl" aria-hidden="true"></canvas>
+      <div class="sc-spin-info" data-c="#ff5a1f"><div class="sc-num">01<small>/ 04</small></div><p class="sc-info__name">Forza · kettlebell 16 kg</p><a class="btn" href="#squadra">Scheda</a></div>
+      <div class="sc-spin-info" data-c="#d4ff3a"><div class="sc-num">02<small>/ 04</small></div><p class="sc-info__name">Slam · palla 9 kg</p><a class="btn" href="#squadra">Scheda</a></div>
+      <div class="sc-spin-info" data-c="#3b6bff"><div class="sc-num">03<small>/ 04</small></div><p class="sc-info__name">Ritmo · manubrio 12 kg</p><a class="btn" href="#squadra">Scheda</a></div>
+      <div class="sc-spin-info" data-c="#ff9ec4"><div class="sc-num">04<small>/ 04</small></div><p class="sc-info__name">Reset · rullo 90 cm</p><a class="btn" href="#squadra">Scheda</a></div>
+      <div class="sc-spin__ctrl"><button data-spin-prev aria-label="Attrezzo precedente">←</button><span class="k">Trascina</span><button data-spin-next aria-label="Attrezzo successivo">→</button></div>
+    </section>
+
+    <section class="sc-process" id="sessione">
+      <div class="sc-process__head">
+        <span class="k">Come va una sessione</span>
+        <h2 class="d" data-lines><span class="ln"><span>Scalda, spingi,</span></span><span class="ln"><span>lancia, respira.</span></span></h2>
+        <p>Quarantacinque minuti, quattro fasi, sempre nello stesso ordine. Il coach cambia i carichi, non la sequenza.</p>
+      </div>
+      <div class="sc-steps">
+        <div class="sc-step" style="--bg:#d4ff3a"><b>01</b><h3 class="d">Risveglio</h3><span class="k">10 min</span><p>Articolazioni, respiro e due serie leggere col rullo. Nessuno ha fretta.</p></div>
+        <div class="sc-step" style="--bg:#ff5a1f"><b>02</b><h3 class="d">Forza</h3><span class="k">15 min</span><p>Kettlebell pesante e poche ripetizioni fatte bene. Qui si impara la tecnica.</p></div>
+        <div class="sc-step" style="--bg:#3b6bff"><b>03</b><h3 class="d">Circuito</h3><span class="k">12 min</span><p>Manubri e slam ball a tempo. Il cronometro decide, tu esegui.</p></div>
+        <div class="sc-step" style="--bg:#ff9ec4"><b>04</b><h3 class="d">Reset</h3><span class="k">8 min</span><p>Rullo, allungamenti, battito che scende. Si esce camminando, non strisciando.</p></div>
+      </div>
+    </section>
+
+    <section class="sc-visit" id="prova">
+      <div>
+        <span class="k">Prova una sessione</span>
+        <h2 class="d" data-lines><span class="ln"><span>Vieni a</span></span><span class="ln"><span>sudare.</span></span></h2>
+        <p class="sc-visit__intro">Lascia nome e fascia oraria: ti richiamiamo per la prima lezione. Ah, KINETIC è un brand di fantasia, quindi non ti richiamerà nessuno.</p>
+      </div>
+      <form class="sc-form" data-demo-form>
+        <label>Nome<input name="nome" autocomplete="given-name" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required></label>
+        <label>Fascia oraria<select name="fascia"><option>Mattina presto</option><option>Pausa pranzo</option><option>Dopo il lavoro</option></select></label>
+        <button class="btn" type="submit">Prenota la prova</button>
+        <p class="sc-form__note">Modulo dimostrativo: non invia nulla.</p>
+        <p class="sc-form__ok" role="status" hidden>Fatto. Ora fai dieci swing per festeggiare.</p>
+      </form>
     </section>
   </main>
 
-  <footer class="foot">
-    <div class="foot__row">
-      <nav class="foot__links" aria-label="Piè di pagina"><a class="hop" href="#club">Il club</a><a class="hop" href="#zone">Le zone</a><a class="hop" href="#metodo">Il metodo</a><a class="hop" href="#top">Torna su</a></nav>
-      <p class="foot__note">Costruito a mano, una ripetizione alla volta.<br>KINETIC è un brand di fantasia: concept dimostrativo, nessun dato reale.</p>
+  <footer class="sc-foot" data-dark>
+    <h2 class="d">Allenati sul serio.</h2>
+    <div class="sc-foot__row"><a class="btn btn--acc" href="#top">Torna agli attrezzi ↑</a><a href="#metodo">Il metodo</a><a href="#squadra">Gli attrezzi</a><a href="#sessione">La sessione</a></div>
+    <div class="sc-foot__cols">
+      <p>KINETIC è un brand di fantasia della Immersive Collection Vol. 02.</p>
+      <p>Attrezzi modellati in Three.js, solo codice: niente foto, niente video.</p>
+      <p>Nessun prezzo, indirizzo o orario: è un concept.</p>
     </div>
-    <div class="foot__big" aria-hidden="true"><span>KINETIC</span></div>
+    <p class="sc-foot__mark d" aria-hidden="true">Kinetic</p>
   </footer>
 </body>
 </html>

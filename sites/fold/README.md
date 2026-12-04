@@ -154,78 +154,40 @@ Prompt master generale: `docs/COLLECTION-VOL2.md` (testuale). Sezione di questo 
 - **Informazioni verificate**: nessuna informazione commerciale. I testi in inglese sono quelli del prompt; le frasi italiane descrivono
   ciò che si vede, senza affermare fatti (niente prezzi, clienti, numeri, premi).
 
-## Direzione artistica (fase A)
+## Versione 2 (04/12/2026): stile flat
 
-- **Linguaggio**: esperimento editoriale svizzero. Tavolo da progettazione color carta con griglia millimetrata blu al 7%, crocini di registro,
-  didascalie "Fig. 01 — …" in mono, filetti sottili. Un solo accento fluo, il blu elettrico solo per i segni tecnici.
-- **Palette**: carta `#f3f0e8`, inchiostro `#121212`, arancione fluo `#ff5b14`, blu elettrico `#1e3dff`, kraft `#be9566`.
-- **Tipografia**: Schibsted Grotesk 800/600/400 (titoli stretti, interlinea 0.94, crenatura negativa) e IBM Plex Mono 500 (etichette tecniche).
-- **Logo**: un foglio quadrato con l'angolo piegato (il lembo è fluo) + logotipo FOLD. Disegnato in SVG (HUD, favicon, loader) e su canvas (stampe).
-- **Camera**: teleobiettivo (fov 24°), movimenti rettilinei e misurati. Parte zenitale, come chi guarda la fustella sul tavolo, poi scende in prospettiva.
-  Nel corridoio di carta allarga a 30-32°. In "materia" diventa macro e radente.
-- **Transizioni**: ogni passaggio è un gesto fisico: piega, stampa a mezzetinte, apertura, scorrimento, impilamento, soffietto che si distende.
-  Il tavolo resta lo stesso dall'inizio alla fine: un'unica ripresa continua lungo l'asse x.
-- **Tono della luce**: luce di studio calda con ombre morbide (PCF). In "materia" il laboratorio si spegne e resta una luce radente che scorre sui campioni.
+Il committente ha bocciato la v1 (mondo 3D "finto" con tavolo, corridoi e muri di scatole) e ha indicato come riferimento
+**wildhop-3d-concept.netlify.app**: campi di colore pieni, una parola gigante dietro un prodotto 3D pulito, tagli diagonali
+tra un colore e l'altro, schieramento finale. La v2 riprende la meccanica del prompt (la piega, il foglio, la palette) dentro quel linguaggio,
+con il motore condiviso `shared/engine/showcase/` (lo stesso di KINETIC). Il prompt sopra resta il riferimento per contenuti e tono.
 
-## Storyboard (fasi B-C)
+### Direzione artistica
+- **Palette**: carta `#f2efe8`, inchiostro `#121212`, arancione fluo `#ff5b14`, blu elettrico `#2340ff`, kraft `#c49a66`.
+  Ogni confezione ha il suo campo: 01 MAILER arancione, 02 TUBO blu, 03 SCATOLA kraft, 04 SHOPPER nero (borsa bianca, parola in bianco carta).
+- **Tipografia**: Archivo variabile, larghezza 62 e peso 900 per titoli e parole giganti; Archivo normale per il testo.
+- **Logo**: il foglio quadrato con l'angolo piegato (lembo fluo) + FOLD, in SVG nella nav e su canvas nelle stampe.
+- **Segni tecnici**: crocini di registro, tratteggi di piega, "PIEGA QUI ↓" stampati sulle confezioni; griglia blu al 7% sul fondo dell'apertura.
+- Headline del prompt mantenute in inglese: "It all starts with a sheet.", "Think outside the box.", "From flat to extraordinary", "Fold. Think outside the box.".
 
-Distanza di scroll 800vh (battute in `index.html`, `data-len`). A ~27vh/s si percorre in 30 s, come il DEMO PLAY.
+### Sequenza
+1. **Capitoli bloccati** (`#confezioni`): le quattro confezioni viste dall'alto sul foglio a griglia con banda blu diagonale; la camera scende
+   di fronte mentre il cerchio arancione si apre dal mailer. Un campo di colore per confezione, parola gigante dietro, "01 / 04", nome, note.
+   Tagli diagonali tra i colori; alla fine le colonne salgono e le confezioni si mettono in fila.
+2. Banda nera "Think outside the box." con bottone.
+3. Lo studio: frase che si accende parola per parola, tre colonne, numeri (solo conteggi della pagina, nessun dato commerciale).
+4. Le quattro forme: fisarmonica con istantanee 3D e schede (materiale, chiusura, stampa, uso).
+5. Strisce in marquee: "From flat to extraordinary", "Taglia · Cordona · Piega · Stampa".
+6. Giradischi trascinabile; con lo shopper davanti il fondo diventa nero e la nav si inverte.
+7. Il processo: Fustella, Campione, Grafica, Piega (barre con taglio diagonale).
+8. Modulo dimostrativo su fondo arancione; footer nero con FOLD gigante.
 
-| # | Battuta | Scroll | Cosa succede in 3D | Tipografia | Transizione |
-|---|---|---|---|---|---|
-| 1 | The sheet | 70vh | Fustella in kraft vista dall'alto. Le linee di taglio, piega (tratteggio fluo), mirini, angoli "90°" e aree di colla tratteggiate si **disegnano** (shader con tempo per pixel) | IT ALL STARTS WITH A SHEET. stampato sul tavolo (si inclina con la prospettiva) | Disegno a penna: la punta è blu, poi resta il colore definitivo |
-| 2 | The first fold | 80vh | 12 pannelli su cerniere reali, in sequenza: fianchi, alette d'angolo, fronte e retro, alette del coperchio, coperchio, linguetta. Inserto e prodotto entrano prima della chiusura | Titolo cinetico lettera per lettera | Camera da zenitale a 3/4 |
-| 3 | The box | 60vh | La stampa compare con un retino di mezzetinte che attraversa la scatola in diagonale. Bordi con sezione ondulata | Spessore, bordi, stampa. | Retino |
-| 4 | The unboxing | 80vh | Il coperchio si apre oltre la verticale, la linguetta si distende; il prodotto (icosaedro nero laccato con anello fluo, creato per la demo) si solleva dall'inserto fustellato. La camera entra nella scatola | DESIGNED TO REVEAL. stampato **dentro il coperchio** | Dolly dentro l'imballaggio |
-| 5 | Beyond the box | 110vh | Carrello laterale su quattro meccanismi: rigida magnetica (coperchio a libro), esagonale (coperchio che si posa sul tavolo, sei pareti che si distendono a stella), cassetto (il vassoio scorre nel fodero), tubo (il coperchio si sfila lungo il collare) | Lista sincronizzata con la confezione inquadrata | Ogni confezione si apre quando la camera la raggiunge e si richiude dopo |
-| 6 | Paper architecture | 90vh | 16 scatole arrivano in fila e si impilano sulle colonne del portale; corridoio di soffietti alti 3,2 m; soffitto plissettato fluo con ombre a strisce; muro modulare di 49 scatole (InstancedMesh) che si apre come un'anta | FROM FLAT TO EXTRAORDINARY sulla parete destra: frammentato quando è piegata, leggibile quando si distende | Passaggio attraverso il muro che si apre |
-| 7 | Material experience | 80vh | Cinque campioni: carta naturale, kraft, goffrata (bassorilievo del marchio), metallizzata, soft-touch (sheen). Luce radente che scorre e solleva il campione illuminato; polvere di carta | Lista sincronizzata con il campione in luce | Il laboratorio si spegne |
-| 8 | Custom design | 90vh | La stessa scatola su un piatto girevole | Configuratore | Rotazione lenta, trascinamento |
-| 9 | The collection | 70vh | 12 scatole (9 su mobile) si aprono e si chiudono in un'onda diagonale | Una coreografia reversibile. | Onda |
-| 10 | Final composition | 70vh | Le scatole salgono su traiettorie ad arco e formano una scultura a gradoni; dietro, un manifesto a quattro ante si distende | FOLD. THINK OUTSIDE THE BOX. sul manifesto | La camera arretra |
-
-## Interazioni (fase D)
-
-- **Apertura e chiusura**: tocco/click su ognuna delle quattro confezioni di "Beyond the box" e su ogni scatola della collezione (hover con sollevamento); click sulla scatola eroe per aprirla o chiuderla.
-- **Controllo delle piegature**: slider "Piega" (0-100%) nel configuratore. La scatola torna fustella e si richiude con la stessa gerarchia di cerniere.
-- **Configurazione cromatica, pattern, grafica**: 5 colori, 4 pattern (pieno, righe, griglia, punti) continui attorno alle pareti, 3 grafiche (logotipo, marchio, neutra). Si ridisegna solo l'atlante di stampa: la struttura non cambia.
-- **Rotazione dei modelli**: trascinamento orizzontale (mouse e touch: lo scroll verticale resta libero) più la rotazione legata allo scroll.
-- **Esplorazione delle strutture interne**: camera dentro la scatola (battuta 4), slider della piega, confezioni aperte al tocco.
-- **DEMO PLAY**: pulsante nell'HUD e "Rivedi in 30 secondi" nel finale. Si interrompe con rotella, touch o tastiera.
-
-## Tecnica
-
-- `js/packaging.js`: fustella con gerarchia di cerniere (`makeLayout`), fasi di piegatura, UV per ruolo (interno = fustella, esterno = atlante di stampa
-  orientato dritto su ogni faccia, bordi = sezione ondulata), quattro strutture aggiuntive, soffietto.
-- `js/prints.js`: texture dati della fustella (R = inchiostro, B = piega, G = tempo di disegno), atlante di stampa, onda del cartone, goffratura, tavolo, crocini.
-- Materiali: `insideMaterial` (kraft procedurale in shader + linee che si disegnano), `outsideMaterial` (retino di stampa in shader), sheen per il soft-touch.
-- Prestazioni: zone accese solo nel loro intervallo di timeline, muro in InstancedMesh, geometrie in cache, gruppi di materiali riordinati
-  (3 draw call per pannello invece di 6), ombre 2048 su desktop e 1024 su mobile, DPR adattivo, 9 scatole su mobile e particelle ridotte.
-- Mobile: regia dedicata (chiavi `m` nel rig). Fustella e titolo impilati in verticale, view offset che alza il soggetto sopra i testi,
-  configuratore a tutta larghezza con il modello in alto.
-- Accessibilità: h1/h2 semantici (quelli resi in 3D sono `sr-only`), controlli con `aria-pressed`, focus visibile, target ≥ 44 px, reduced-motion
-  (niente smooth scroll, niente rotazioni ambientali, titoli senza animazione), fallback senza WebGL come impaginato editoriale.
-
-## Checklist
-
-- [x] Rendering 3D in tempo reale, nessun video, foto o immagine AI
-- [x] 10 momenti visivi, 800vh, 30 s alla velocità di riferimento (DEMO PLAY: p = 0.09 dopo 2,5 s)
-- [x] Piegature solo per rotazione su cerniere (nessun morphing)
-- [x] Tipografia integrata nella scena (tavolo, coperchio, parete a soffietto, manifesto) e titoli cinetici HTML
-- [x] Scroll reversibile e deterministico (stessa p, stessa camera: `scripts/check-immersive.mjs`)
-- [x] Interazioni verificate: configuratore, slider della piega, tocco che apre le confezioni (`scripts/actions/fold.mjs`)
-- [x] Desktop e mobile controllati screenshot per screenshot (`scripts/shots-p.mjs`)
-- [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=fold`: PASS)
-- [x] prefers-reduced-motion e fallback senza WebGL verificati
-
-## Limiti dichiarati
-
-- La sezione ondulata del cartone è una texture sui bordi, non una geometria a onda: a distanza normale si legge, in macro estrema no.
-- La "carta metallizzata" usa un materiale metallico con rilievo; non c'è una simulazione di pellicola stampata a caldo.
-- Le misure di fluidità in CI girano su GPU software (SwiftShader): i valori assoluti non rappresentano un laptop reale.
+### Tecnica
+- `products.js`: mailer (box con stampe per faccia e labbro del coperchio), tubo (cilindro con spirale, coperchio e fondo), scatola kraft
+  (fondo + coperchio a calzare con nastro e sigillo), shopper (corpo, bordo ripiegato, manici ritorti, interno scuro). Tutto disegnato su canvas.
+- La v1 (`js/packaging.js`, `js/prints.js`, fustella con cerniere) è stata rimossa: resta nella cronologia git.
+- Senza WebGL: schermate impilate di colori e parole. Reduced-motion: niente smoothing né animazioni d'ingresso.
 
 ## Stato
 
-- URL: https://fold-3d-concept.netlify.app (Netlify `fold-3d-concept`, pubblicato il 01/12/2026, anche nel portfolio).
-- Stato: completato e verificato in locale (desktop 1440×900, mobile 390×844).
-- Autovalutazione: impatto visivo 9, originalità 9, animazioni 9, storytelling 9, mobile 8,5, prestazioni 8 (molte draw call nella collezione), complessivo 9.
+- URL: https://fold-3d-concept.netlify.app (Netlify `fold-3d-concept`).
+- Verificato con `scripts/test-sites.mjs --only=fold` (PASS) e screenshot desktop 1440×900 e mobile 390×844 di ogni sezione.
