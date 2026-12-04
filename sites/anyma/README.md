@@ -407,6 +407,30 @@ Verifiche:
 - `test-sites` e `check-immersive` passano.
 - `perf` (rendering software) resta nel rumore: 23,6 fps contro 24,4.
 
+### Sedicesima richiesta (04/12/2026)
+
+> Aggiungi anche un menu per muoverti tra tutte le sezioni.
+
+**Indice delle sezioni** (`index.html`, `style.css`, `main.js`): tasto **Index** nell'intestazione, accanto a Tickets.
+- Apre a tutto schermo l'elenco delle dieci tappe, numerate, con la scena 3D che continua a muoversi sotto.
+  "Inside the Sphere" ha una voce sua, anche se è una parte della battuta della Sphere.
+- Per ogni voce:
+  - una riga presa dai testi del sito (nessun dato nuovo);
+  - in blu l'interazione che si trova lì (tocca la palla, l'occhio ti guarda, trascina il globo, pizzica l'anello…).
+    Così le interazioni della quindicesima richiesta si scoprono anche senza cercarle.
+- La sezione in cui ci si trova è segnata col punto blu e col contatore in alto (es. 04 / 10).
+- Passando su una voce suona una nota della scala, come i brani; la scelta fa il salto animato alla sezione.
+- Si chiude con la X, con Esc o con un clic sul fondo.
+- Da tastiera: il fuoco parte dalla voce corrente, le frecce scorrono le voci e Tab resta dentro il pannello.
+- Mentre è aperto, lo scroll è fermo e i gesti sul pannello non arrivano alla scena sotto.
+- Mobile: restano Tickets e Index (Follow è nell'indice); voci su due righe, tutte visibili su 390 × 844.
+
+Bug trovati dal test e corretti prima del rilascio:
+- Il pannello nascosto (`hidden`) restava steso sopra la pagina perché `display: flex` scavalcava l'attributo,
+  quindi bloccava i clic sull'intestazione. Ora `.menu[hidden]` è `display: none`.
+- Chiudendo il pannello si riavviava Lenis, e questo annullava il salto appena partito.
+  Ora il pannello si chiude prima del salto, che arriva esatto.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

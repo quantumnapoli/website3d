@@ -101,6 +101,8 @@ document.addEventListener('pointerdown', (e) => {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('a, button');
   if (!t || t.closest('[data-gate], [data-pbox], [data-film], [data-cine], [data-pfocus]') || t.matches('[data-watch], [data-dome-play], [data-poster], [data-fly-open]')) return;
+  if (t.matches('[data-menu-open]')) { sfx('open'); return; }
+  if (t.matches('[data-menu-close]')) { sfx('close'); return; }
   if (t.matches('[data-deck-toggle]')) sfx($('[data-deck]').classList.contains('is-open') ? 'close' : 'open');
   else if (t.matches('[data-deck-close]')) sfx('close');
   else if (t.matches('[data-deck-open]')) sfx('open');
@@ -348,7 +350,7 @@ createExperience({
     };
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const d = e.target.closest('a, button, .deck') ? null : pick(e.clientX, e.clientY);
+      const d = e.target.closest('.menu, a, button, .deck') ? null : pick(e.clientX, e.clientY);
       overBall(e.clientX, e.clientY, d);
       const c = cursor();
       if (c) c.classList.toggle('is-hover', !!d || !!e.target.closest('a, button'));
@@ -356,7 +358,7 @@ createExperience({
     // variante touch: il dito che scorre sopra la palla la deforma e la fa suonare, senza bloccare lo scroll
     const touchBall = (e) => {
       const t = e.touches[0];
-      if (!t || (e.target.closest && e.target.closest('a, button, .deck'))) return;
+      if (!t || (e.target.closest && e.target.closest('.menu, a, button, .deck'))) return;
       overBall(t.clientX, t.clientY, pick(t.clientX, t.clientY));
     };
     window.addEventListener('touchstart', touchBall, { passive: true });
@@ -375,7 +377,7 @@ createExperience({
       return ptHit;
     };
     const overPoint = (x, y, target) => {
-      const h = target && target.closest && target.closest('a, button, .deck') ? null : ptAt(x, y);
+      const h = target && target.closest && target.closest('.menu, a, button, .deck') ? null : ptAt(x, y);
       const near = h && h.length() < 0.8;
       if (near && !ptHover) sfx('spark');
       ptHover = !!near;
@@ -391,7 +393,7 @@ createExperience({
     };
     window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') overPoint(e.clientX, e.clientY, e.target); }, { passive: true });
     window.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a, button, .deck')) return;
+      if (e.target.closest('.menu, a, button, .deck')) return;
       const h = ptAt(e.clientX, e.clientY);
       if (!h || h.length() > 0.9) return;
       ptKick = 1;
@@ -405,7 +407,7 @@ createExperience({
     /* ---------------- interazioni della quindicesima richiesta ----------------
        clic (o tocco breve e fermo: uno swipe resta scroll) → un solo effetto, nell'ordine palla, occhio, albero, onda;
        globo: trascinamento col mouse, swipe orizzontale col dito. */
-    const tapBlocked = (e) => (e.target.closest && e.target.closest('a, button, .deck, .city-tip, [data-pbox], [data-film], [data-pfocus], [data-cine], [data-gate]')) || pf.on || cine.on;
+    const tapBlocked = (e) => (e.target.closest && e.target.closest('.menu, a, button, .deck, .city-tip, [data-pbox], [data-film], [data-pfocus], [data-cine], [data-gate]')) || pf.on || cine.on;
     const onTap = (fn) => {
       let d = null;
       window.addEventListener('pointerdown', (e) => {
@@ -522,7 +524,7 @@ createExperience({
       return true;
     };
     window.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || e.target.closest('a, button, .deck')) return;
+      if (e.pointerType !== 'mouse' || e.target.closest('.menu, a, button, .deck')) return;
       const hot = overWave(e.clientX, e.clientY) || (eyeLive() && (() => {
         const q = eyeQ((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
         return !!q && Math.abs(q.x) < 1 && q.y < 0.55 && q.y > -0.4;
@@ -530,7 +532,7 @@ createExperience({
       const c = cursor();
       if (c && hot) c.classList.add('is-hover');
     }, { passive: true });
-    const touchWave = (e) => { const t = e.touches[0]; if (t && !(e.target.closest && e.target.closest('a, button, .deck'))) overWave(t.clientX, t.clientY); };
+    const touchWave = (e) => { const t = e.touches[0]; if (t && !(e.target.closest && e.target.closest('.menu, a, button, .deck'))) overWave(t.clientX, t.clientY); };
     window.addEventListener('touchstart', touchWave, { passive: true });
     window.addEventListener('touchmove', touchWave, { passive: true });
     window.addEventListener('touchend', () => { pullT = 0; waveSide = null; }, { passive: true });
@@ -595,14 +597,14 @@ createExperience({
     };
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType !== 'mouse') return;
-      const h = pf.on || e.target.closest('a, button, .deck, [data-pbox], [data-film]') ? -1 : flyPick(e.clientX, e.clientY);
+      const h = pf.on || e.target.closest('.menu, a, button, .deck, [data-pbox], [data-film]') ? -1 : flyPick(e.clientX, e.clientY);
       if (h >= 0 && h !== flyHot) sfx('hover');
       flyHot = h;
       const c = cursor();
       if (c && h >= 0) c.classList.add('is-hover');
     }, { passive: true });
     window.addEventListener('pointerdown', (e) => {
-      flyDown = pf.on || e.target.closest('a, button, .deck') ? null : { x: e.clientX, y: e.clientY, i: flyPick(e.clientX, e.clientY) };
+      flyDown = pf.on || e.target.closest('.menu, a, button, .deck') ? null : { x: e.clientX, y: e.clientY, i: flyPick(e.clientX, e.clientY) };
     });
     window.addEventListener('pointerup', (e) => {
       if (!flyDown || flyDown.i < 0) return;
@@ -935,7 +937,7 @@ createExperience({
       return best;
     };
     window.addEventListener('pointermove', (e) => {
-      if (e.pointerType !== 'mouse' || e.target.closest('a, button, .city-tip')) { if (e.pointerType === 'mouse') mHover = -1; return; }
+      if (e.pointerType !== 'mouse' || e.target.closest('.menu, a, button, .city-tip')) { if (e.pointerType === 'mouse') mHover = -1; return; }
       const mh = pickCity(e.clientX, e.clientY, 26);
       if (mh >= 0 && mh !== mHover) sfx('hover');
       mHover = mh;
@@ -943,7 +945,7 @@ createExperience({
       if (c && mHover >= 0) c.classList.add('is-hover');
     }, { passive: true });
     window.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('a, button, .city-tip, .deck')) return;
+      if (e.target.closest('.menu, a, button, .city-tip, .deck')) return;
       const i = pickCity(e.clientX, e.clientY, e.pointerType === 'mouse' ? 26 : 40);
       pinned = i >= 0 && i !== pinned ? i : -1;
       if (pinned >= 0) sfx('city');
@@ -1366,6 +1368,74 @@ createExperience({
     if (api.lenis) api.lenis.scrollTo(api.timeline.yFor(p), { duration: 2.2, force: true });
     else window.scrollTo({ top: api.timeline.yFor(p), behavior: reducedMotion ? 'instant' : 'smooth' });
   }));
+
+  /* ---------------- indice delle sezioni ----------------
+     Tasto Index nell'intestazione: un elenco a tutto schermo di tutte le sezioni (anche "Inside the Sphere", che è
+     una parte della stessa battuta), con la sezione corrente segnata e, per ognuna, l'interazione che offre.
+     Esc, clic sul fondo o la X chiudono; il fuoco resta dentro finché è aperto. */
+  const menu = $('[data-menu]'), menuBtn = $('[data-menu-open]');
+  if (menu && menuBtn) {
+    const html = document.documentElement;
+    const items = $$('a[data-goto]', menu);
+    const nowEl = $('[data-menu-now]', menu);
+    let menuBack = null, menuT = 0;
+    const pOf = (g) => { const [id, f] = g.split(':'); const [s, en] = api.timeline.range(id); return s + (en - s) * parseFloat(f); };
+    const markNow = () => {
+      let k = 0;
+      items.forEach((a, i) => { if (api.timeline.p >= pOf(a.dataset.from) - 1e-3) k = i; });
+      items.forEach((a, i) => {
+        a.classList.toggle('is-now', i === k);
+        if (i === k) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
+      nowEl.textContent = String(k + 1).padStart(2, '0');
+      return k;
+    };
+    const menuOpen = () => {
+      if (!menu.hidden) return;
+      clearTimeout(menuT);
+      menuBack = document.activeElement;
+      const k = markNow();
+      menu.hidden = false;
+      menu.scrollTop = 0;
+      requestAnimationFrame(() => html.classList.add('is-menu'));
+      menuBtn.setAttribute('aria-expanded', 'true');
+      if (api.demo) api.demo.stop();
+      if (api.lenis) api.lenis.stop();
+      items[k].focus({ preventScroll: true });
+    };
+    const menuClose = (refocus = true) => {
+      if (menu.hidden) return;
+      html.classList.remove('is-menu');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      if (api.lenis) api.lenis.start();
+      menuT = setTimeout(() => { menu.hidden = true; }, reducedMotion ? 0 : 450);
+      if (refocus && menuBack && menuBack.focus) menuBack.focus({ preventScroll: true });
+    };
+    menuBtn.addEventListener('click', () => (menu.hidden ? menuOpen() : menuClose()));
+    $('[data-menu-close]', menu).addEventListener('click', () => menuClose());
+    // la voce scelta: il salto lo fa il gestore di [data-goto]. Il pannello si chiude prima (fase di cattura),
+    // perché riavviare Lenis annulla uno scrollTo già partito; il fuoco torna sul tasto Index
+    menu.addEventListener('click', (e) => { if (e.target.closest('a[data-goto]')) { menuBack = menuBtn; menuClose(); } }, true);
+    // clic sul fondo (fuori dalle voci) chiude
+    menu.addEventListener('click', (e) => { if (!e.target.closest('a, button')) { sfx('close'); menuClose(); } });
+    // i gesti sul pannello non arrivano alla scena 3D sotto (palla, globo, onda, flyer)
+    ['pointerdown', 'pointerup', 'touchstart', 'touchmove'].forEach((n) => menu.addEventListener(n, (e) => e.stopPropagation(), { passive: true }));
+    document.addEventListener('keydown', (e) => {
+      if (menu.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); sfx('close'); menuClose(); return; }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const i = items.indexOf(document.activeElement);
+        items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+        return;
+      }
+      if (e.key === 'Tab') {
+        const f = [$('[data-menu-close]', menu), ...items];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    }, true);
+  }
 
   /* ---------------- microinterazioni ---------------- */
   customCursor();

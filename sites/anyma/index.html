@@ -53,9 +53,29 @@
       <a href="#tour" data-goto="tour:0.32" data-magnetic><span>Tickets</span></a>
       <a href="https://open.spotify.com/artist/4iBwchw0U0GZv5RfVYSMxN" target="_blank" rel="noopener" data-deck-open data-magnetic><span>Listen</span></a>
       <a href="#return" data-goto="return:0.62" data-magnetic><span>Follow</span></a>
+      <button class="hud__menu" type="button" data-menu-open aria-expanded="false" aria-controls="menu" data-magnetic><span><i class="hud__bars" aria-hidden="true"></i>Index</span></button>
     </nav>
   </header>
 
+  <!-- INDICE: tutte le sezioni, con salto diretto; la sezione in cui ci si trova è segnata -->
+  <div class="menu" id="menu" data-menu data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="menu-k" hidden>
+    <div class="menu__top">
+      <p class="menu__k mono" id="menu-k">Index <span class="menu__pos" data-menu-now>01</span><span class="menu__of">/ 10</span></p>
+      <button class="deck__x menu__x" type="button" data-menu-close aria-label="Close the index"><span aria-hidden="true"></span></button>
+    </div>
+    <ol class="menu__list">
+      <li style="--i:0"><a href="#signal" data-goto="signal:0.3" data-from="signal:0" data-note="0"><span class="menu__n mono">01</span><span class="menu__t">Signal</span><span class="menu__m"><span class="menu__d mono">Anyma presents ÆDEN</span><span class="menu__h mono">Scroll to begin</span></span></a></li>
+      <li style="--i:1"><a href="#genesys" data-goto="genesys:0.5" data-from="genesys:0" data-note="1"><span class="menu__n mono">02</span><span class="menu__t">Genesys</span><span class="menu__m"><span class="menu__d mono">The End of Genesys</span><span class="menu__h mono">Tap the liquid chrome</span></span></a></li>
+      <li style="--i:2"><a href="#sphere" data-goto="sphere:0.3" data-from="sphere:0" data-note="2"><span class="menu__n mono">03</span><span class="menu__t">Sphere</span><span class="menu__m"><span class="menu__d mono">Las Vegas · 12 nights</span><span class="menu__h mono">Fly through the screen</span></span></a></li>
+      <li style="--i:3"><a href="#sphere" data-goto="sphere:0.76" data-from="sphere:0.6" data-note="3"><span class="menu__n mono">04</span><span class="menu__t">Inside the Sphere</span><span class="menu__m"><span class="menu__d mono">The eye and the film on the dome</span><span class="menu__h mono">It watches you · tap the eye</span></span></a></li>
+      <li style="--i:4"><a href="#aeden" data-goto="aeden:0.5" data-from="aeden:0" data-note="4"><span class="menu__n mono">05</span><span class="menu__t">ÆDEN</span><span class="menu__m"><span class="menu__d mono">The tree</span><span class="menu__h mono">Tap the tree to bloom</span></span></a></li>
+      <li style="--i:5"><a href="#tour" data-goto="tour:0.32" data-from="tour:0" data-note="5"><span class="menu__n mono">06</span><span class="menu__t">World tour</span><span class="menu__m"><span class="menu__d mono">9 dates</span><span class="menu__h mono">Drag the globe</span></span></a></li>
+      <li style="--i:6"><a href="#flyers" data-goto="flyers:0.3" data-from="flyers:0" data-note="6"><span class="menu__n mono">07</span><span class="menu__t">Posters</span><span class="menu__m"><span class="menu__d mono">22 tour posters</span><span class="menu__h mono">Open a poster</span></span></a></li>
+      <li style="--i:7"><a href="#watch" data-goto="watch:0.5" data-from="watch:0" data-note="7"><span class="menu__n mono">08</span><span class="menu__t">Watch</span><span class="menu__m"><span class="menu__d mono">Live from Quantum Genesys</span><span class="menu__h mono">Press play</span></span></a></li>
+      <li style="--i:8"><a href="#listen" data-goto="listen:0.5" data-from="listen:0" data-note="8"><span class="menu__n mono">09</span><span class="menu__t">Listen</span><span class="menu__m"><span class="menu__d mono">6 tracks</span><span class="menu__h mono">Pluck the ring of sound</span></span></a></li>
+      <li style="--i:9"><a href="#return" data-goto="return:0.62" data-from="return:0" data-note="9"><span class="menu__n mono">10</span><span class="menu__t">Follow</span><span class="menu__m"><span class="menu__d mono">Instagram · TikTok · YouTube</span><span class="menu__h mono">Touch the light</span></span></a></li>
+    </ol>
+  </div>
   <aside class="meter">
     <button class="play" type="button" data-demo data-play="Play" data-stop="Stop" aria-pressed="false"><span class="play__ico" aria-hidden="true"></span><span data-demo-label>Play</span></button>
     <span class="meter__track" aria-hidden="true"><i data-progress></i></span>
