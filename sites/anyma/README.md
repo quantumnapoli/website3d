@@ -142,6 +142,31 @@ La scena Sphere è stata rifatta da capo e allungata (scroll da 140 a 260 vh). T
   - suono `dust` (fruscio di sabbia e un granello cristallino);
   - disattivato con riduzione del movimento.
 
+### Ottava richiesta (04/12/2026)
+
+> Tutto molto bello. L'unica cosa è: da mobile l'audio lo sento distorto. Non ho provato da desktop.
+>
+> Quando muovi le lettere, non mi piace il fatto che ricompaiano; devi fare in modo che la scritta da particellare si riformi normale al posto suo. Non può scomparire e riapparire all'improvviso.
+
+- **Audio su telefono** (`js/score.js`). La misura in uscita non mostra saturazione digitale: picco massimo 0,73, mai a 1.
+  Le cause probabili sono due:
+  - i bassi profondi (cassa e basso sotto i 60 Hz), che l'altoparlante del telefono non riproduce e distorce;
+  - la CPU contesa con la scena 3D.
+
+  Su dispositivi touch c'è ora un profilo leggero:
+  - buffer audio più ampi (`latencyHint: 'playback'`) e note programmate 0,3 s in anticipo invece di 0,12;
+  - riverberi più corti (1,8 s e 0,9 s invece di 3,2 s);
+  - passa-alto a 70 Hz e −9 dB sotto i 160 Hz;
+  - volume generale 0,6.
+
+  Per tutti, in coda alla catena, c'è un tetto morbido (lineare fino a 0,7, mai oltre 0,95) e un filtro anti-rombo a 35 Hz.
+  Picchi misurati: desktop invariato (~0,72), telefono ~0,5.
+- **Lettere**: niente più sparizioni e ricomparse.
+  - Allo sgretolamento i punti coprono la lettera e il tracciato vettoriale sfuma sotto di loro.
+  - Al ritorno i punti si raccolgono, crescono fino a toccarsi e formano la lettera piena al suo posto.
+  - Poi il tracciato riaffiora in dissolvenza mentre i punti svaniscono sopra di lui.
+  - Se il puntatore torna mentre la lettera si sta ricomponendo, i punti ripartono da dove sono.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

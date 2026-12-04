@@ -6,7 +6,11 @@
 const BPM = 120;
 const SPB = 60 / BPM;          // secondi per battito
 const STEP = SPB / 4;          // sedicesimo
-const LOOKAHEAD = 0.12;        // secondi programmati in anticipo
+// Telefoni: l'altoparlante non riproduce i bassi profondi e li distorce, e la CPU è contesa con la scena 3D.
+// Profilo leggero: buffer audio più ampi, programmazione più in anticipo, riverberi corti, bassi profondi attenuati.
+const PHONE = window.matchMedia('(pointer: coarse)').matches;
+const LOOKAHEAD = PHONE ? 0.3 : 0.12; // secondi programmati in anticipo
+const TICK = PHONE ? 50 : 25;          // intervallo del programmatore (ms)
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
 // La minore: Am9 · Fmaj7 · Cmaj7 · G6 (due battute ciascuno)
@@ -31,29 +35,44 @@ export function createScore() {
   const emit = () => listeners.forEach((fn) => fn(api.state()));
 
   function build() {
-    ctx = new AC();
+    try { ctx = new AC({ latencyHint: PHONE ? 'playback' : 'interactive' }); } catch (_) { ctx = new AC(); }
     master = ctx.createGain(); master.gain.value = 0;
     comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
+    // pulizia dei bassi: via il rombo sotto i 35 Hz; sul telefono i bassi profondi scendono di 9 dB
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = PHONE ? 70 : 35; hp.Q.value = 0.6;
+    const shelf = ctx.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 160; shelf.gain.value = PHONE ? -9 : 0;
+    // tetto finale: lineare fino a 0,7, poi una curva morbida che non supera 0,95 (niente guadagno aggiunto,
+    // a differenza del compressore di Web Audio)
+    const lim = ctx.createWaveShaper();
+    const curve = new Float32Array(2049);
+    for (let i = 0; i < curve.length; i++) {
+      const x = (i / 1024) - 1, a = Math.abs(x);
+      curve[i] = Math.sign(x) * (a <= 0.7 ? a : 0.7 + 0.25 * Math.tanh((a - 0.7) / 0.25));
+    }
+    lim.curve = curve; lim.oversample = '2x';
     analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.45;
     buf = new Float32Array(analyser.fftSize);
     freq = new Uint8Array(analyser.frequencyBinCount);
-    master.connect(comp).connect(analyser).connect(ctx.destination);
+    master.connect(comp).connect(hp).connect(shelf).connect(lim).connect(analyser).connect(ctx.destination);
 
-    // riverbero: risposta all'impulso sintetica (rumore che decade)
+    // riverbero: risposta all'impulso sintetica (rumore che decade); più corta sul telefono
+    const impulse = (sec) => {
+      const len = Math.round(ctx.sampleRate * sec);
+      const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let c = 0; c < 2; c++) {
+        const d = ir.getChannelData(c);
+        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+      }
+      return ir;
+    };
     const verb = ctx.createConvolver();
-    const len = Math.round(ctx.sampleRate * 3.2);
-    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = ir.getChannelData(c);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
-    }
-    verb.buffer = ir;
+    verb.buffer = impulse(PHONE ? 1.8 : 3.2);
     // effetti dell'interfaccia: bus separato che non segue lo scroll né il duck, con un suo riverbero corto
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.55;
     sfxBus.connect(comp);
     sfxVerb = ctx.createGain(); sfxVerb.gain.value = 0.35;
-    const sv = ctx.createConvolver(); sv.buffer = ir;
+    const sv = ctx.createConvolver(); sv.buffer = impulse(PHONE ? 0.9 : 1.6);
     sfxVerb.connect(sv).connect(sfxBus);
     const verbIn = ctx.createGain(); verbIn.gain.value = 0.55;
     verbIn.connect(verb).connect(master);
@@ -237,10 +256,10 @@ export function createScore() {
       const beats = Math.ceil((nextTime - t0) / SPB);
       nextTime = t0 + beats * SPB;
       step = beats * 4;
-      timer = setInterval(schedule, 25);
+      timer = setInterval(schedule, TICK);
       schedule();
     }
-    fadeTo(0.7, 2.5);
+    fadeTo(PHONE ? 0.6 : 0.7, 2.5);
     emit();
   }
   function stop(sec = 0.8) {
