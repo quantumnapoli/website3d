@@ -108,8 +108,8 @@ all-intra): **da verificare su una GPU vera** prima della consegna; se serve, si
 
 ## Stato e note
 
-- Stato: in sviluppo (concept completo, non pubblicato)
-- URL: non pubblicato
+- Stato: pubblicato (concept dimostrativo, `noindex`)
+- URL: https://davidguetta-3d-concept.netlify.app (test remoto `--remote`: PASS)
 - Autovalutazione (1-10): impatto visivo 8 · originalità 9 · fedeltà al brand 7 (niente foto né logo ufficiali, per scelta) ·
   animazioni 8 · qualità media 8 (MiniMax H3 a 768p, ottimo per 0,36 $ a clip) · fluidità scroll 7 (desktop da verificare su GPU) ·
   responsive 8 · contenuti 9 (solo fatti con fonte in `FACTS.md`).

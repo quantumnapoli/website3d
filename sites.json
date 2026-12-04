@@ -322,7 +322,10 @@
       "name": "David Guetta",
       "sector": "music",
       "official": "https://www.davidguetta.com",
-      "status": "dev",
+      "netlify": "davidguetta-3d-concept",
+      "siteId": "eeb2748c-691f-41f0-ad9a-11de8632dc2d",
+      "url": "https://davidguetta-3d-concept.netlify.app",
+      "status": "live",
       "category": "DJ e produttore · Parigi",
       "concept": "La notte più lunga — quarant'anni di carriera in un'unica notte, 1.400 tessere a specchio che cambiano forma",
       "colors": {

@@ -58,6 +58,11 @@ main { z-index: auto; }
 /* CAPITOLI con video in scrub */
 .chapter { position: relative; height: 260vh; }
 .chapter__pin, .disco__pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+/* i testi stanno in un secondo livello sticky sopra il canvas 3D: lo sticky crea un contesto di impilamento,
+   quindi video (sotto il 3D) e testi (sopra il 3D) non possono stare nello stesso contenitore */
+.chapter__layer { position: sticky; top: 0; height: 100svh; margin-top: -100svh; z-index: 3; overflow: hidden; pointer-events: none; }
+.chapter__layer > * { pointer-events: auto; }
+.six__pin { z-index: 3; }
 .chapter__media { position: absolute; inset: 0; z-index: 1; background: #000; clip-path: inset(100% 0 0 0); will-change: clip-path; }
 .chapter__media video { transform: scale(1.12); will-change: transform; }
 .chapter__shade { position: absolute; inset: 0; background:
