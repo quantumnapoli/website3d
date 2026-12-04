@@ -38,7 +38,7 @@
         <button class="gate__btn" type="button" data-enter><span>Enter</span></button>
       </div>
     </div>
-    <div class="gate__alt" data-gate-alt hidden><button class="gate__silent mono" type="button" data-enter-silent>Enter without sound</button></div>
+    <div class="gate__alt" data-gate-alt hidden><button class="gate__silent mono" type="button" data-enter-fx>Effects only</button><span class="gate__sep" aria-hidden="true">/</span><button class="gate__silent mono" type="button" data-enter-silent>Enter without sound</button></div>
     <div class="gate__flash" aria-hidden="true"></div>
   </div>
 
@@ -80,8 +80,18 @@
         <button class="deck__arr" type="button" data-rail="1" aria-label="Next tracks"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
       </div>
     </div>
+    <div class="mix" id="mix-panel" role="dialog" aria-label="Sound settings" data-mix hidden>
+      <p class="kicker mono">Sound</p>
+      <div class="mix__modes" role="radiogroup" aria-label="Sound mode">
+        <button type="button" role="radio" aria-checked="true" data-mode="all"><span class="mix__ic" aria-hidden="true"><i></i><i></i><i></i></span>Music + FX</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="fx"><span class="mix__ic mix__ic--fx" aria-hidden="true"><i></i></span>FX only</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="off"><span class="mix__ic mix__ic--off" aria-hidden="true"><i></i></span>Off</button>
+      </div>
+      <label class="mix__row" data-row="music"><span class="mono">Music</span><input type="range" min="0" max="100" step="1" value="35" data-vol="music" aria-label="Music volume"><output class="mono" data-vol-out="music">35</output></label>
+      <label class="mix__row" data-row="fx"><span class="mono">FX</span><input type="range" min="0" max="100" step="1" value="90" data-vol="fx" aria-label="Effects volume"><output class="mono" data-vol-out="fx">90</output></label>
+    </div>
     <div class="deck__bar">
-      <button class="deck__snd" type="button" data-sound aria-pressed="true"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="deck__lbl" data-sound-label>Sound on</span></button>
+      <button class="deck__snd" type="button" data-sound aria-expanded="false" aria-controls="mix-panel"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="deck__lbl" data-sound-label>Sound</span></button>
       <button class="deck__open" type="button" data-deck-toggle aria-expanded="false" aria-controls="deck-panel">
         <span class="deck__disc" aria-hidden="true"></span>
         <span class="deck__now"><span class="deck__t" data-now>Tracks</span><span class="deck__w mono" data-now-w>Spotify</span></span>

@@ -70,7 +70,8 @@ document.addEventListener('click', (e) => {
   else if (t.matches('[data-deck-open]')) sfx('open');
   else if (t.matches('[data-song]')) sfx('select');
   else if (t.matches('[data-goto]')) sfx('jump');
-  else if (t.matches('[data-sound]')) { if (score && !score.state().wanted) setTimeout(() => sfx('toggle'), 30); }
+  else if (t.matches('[data-sound]')) sfx($('[data-mix]').hidden ? 'open' : 'close');
+  else if (t.matches('[data-mode]')) setTimeout(() => sfx('toggle'), 30);
   else sfx('click');
 }, true);
 // cambio di scena: un respiro grave (non durante il DEMO PLAY, che le attraversa tutte in fretta)

@@ -40,6 +40,7 @@ export function createGate({ score, gsap, reducedMotion }) {
     const l = document.createElementNS(NS, 'line');
     l.setAttribute('x1', (Math.cos(a) * r1).toFixed(2)); l.setAttribute('y1', (Math.sin(a) * r1).toFixed(2));
     l.setAttribute('x2', (Math.cos(a) * r2).toFixed(2)); l.setAttribute('y2', (Math.sin(a) * r2).toFixed(2));
+    l.style.setProperty('--k', (i / TICKS).toFixed(3));
     ring.appendChild(l);
     ticks.push(l);
   }
@@ -81,13 +82,17 @@ export function createGate({ score, gsap, reducedMotion }) {
   }
 
   let gone = false;
+  // withSound: true (musica + effetti, o solo effetti se era la scelta salvata), 'fx' (solo effetti), false (silenzio)
   function go(withSound, instant = false) {
     if (gone) return;
     gone = true;
     if (score) {
-      score.setWanted(withSound);
-      try { localStorage.setItem('anyma-sound', withSound ? 'on' : 'off'); } catch (_) { /* niente */ }
-      if (withSound) { score.start(); score.sfx('enter'); }
+      let saved = null;
+      try { saved = localStorage.getItem('anyma-sound'); } catch (_) { /* niente */ }
+      const m = withSound === 'fx' ? 'fx' : withSound ? (saved === 'fx' ? 'fx' : 'all') : 'off';
+      score.setMode(m);
+      try { localStorage.setItem('anyma-sound', m === 'all' ? 'on' : m); } catch (_) { /* niente */ }
+      if (m !== 'off') { score.start(); score.sfx('enter'); }
     }
     const done = () => {
       html.classList.remove('gate-on');
@@ -108,7 +113,19 @@ export function createGate({ score, gsap, reducedMotion }) {
   }
   el.querySelector('[data-enter]').addEventListener('click', () => go(true));
   el.querySelector('[data-enter-silent]').addEventListener('click', () => go(false));
-  el.querySelectorAll('button').forEach((b) => b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && score && score.started) score.sfx('hover'); }));
+  // passaggio su Enter: l'anello di LED si accende a onda e il tasto pulsa più veloce (sempre); il suono parte
+  // quando il browser lo concede (dopo un primo gesto sulla pagina)
+  const enterBtn = el.querySelector('[data-enter]');
+  const arm = (on) => el.classList.toggle('is-armed', on);
+  enterBtn.addEventListener('pointerenter', (e) => {
+    arm(true);
+    if (e.pointerType === 'mouse' && score) score.tryEarly('arm');
+  });
+  enterBtn.addEventListener('pointerleave', () => arm(false));
+  enterBtn.addEventListener('focus', () => { if (enterBtn.matches(':focus-visible')) arm(true); });
+  enterBtn.addEventListener('blur', () => arm(false));
+  el.querySelectorAll('[data-enter-silent], [data-enter-fx]').forEach((b) => b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && score) score.tryEarly('hover'); }));
+  el.querySelector('[data-enter-fx]').addEventListener('click', () => go('fx'));
 
   return {
     entered,

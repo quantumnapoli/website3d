@@ -31,7 +31,18 @@ export function createScore() {
   const g = {};
   let filter = null;
   let timer = null, nextTime = 0, step = 0, t0 = 0;
-  let running = false, ducked = false, wanted = true, gestured = false;
+  let running = false, ducked = false, gestured = false;
+  // modalità: 'all' musica + effetti, 'fx' solo effetti, 'off' silenzio. Volumi 0..1 scelti dall'utente:
+  // la musica parte bassa, di sottofondo; gli effetti stanno sopra
+  let mode = 'all';
+  // i cursori sono percettivi (guadagno = valore²): 35 = musica di sottofondo, 90 = effetti in primo piano
+  const vol = { music: 0.35, fx: 0.9 };
+  const perc = (v) => v * v;
+  const MUSIC_MAX = PHONE ? 0.6 : 0.7;
+  const FX_MAX = 1;
+  const musicOn = () => mode === 'all';
+  const fxOn = () => mode !== 'off';
+  let mduck = null;
   const mix = { pad: 0.8, arp: 0.25, kick: 0, hat: 0, bass: 0, cutoff: 900 };
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => fn(api.state()));
@@ -56,7 +67,9 @@ export function createScore() {
     analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = 0.45;
     buf = new Float32Array(analyser.fftSize);
     freq = new Uint8Array(analyser.frequencyBinCount);
-    master.connect(comp).connect(hp).connect(shelf).connect(lim).connect(analyser).connect(ctx.destination);
+    // la musica si abbassa per un istante sotto ogni effetto (come un sidechain): i suoni restano definiti
+    mduck = ctx.createGain(); mduck.gain.value = 1;
+    master.connect(mduck).connect(comp).connect(hp).connect(shelf).connect(lim).connect(analyser).connect(ctx.destination);
 
     // riverbero: risposta all'impulso sintetica (rumore che decade); più corta sul telefono
     const impulse = (sec) => {
@@ -71,9 +84,10 @@ export function createScore() {
     const verb = ctx.createConvolver();
     verb.buffer = impulse(PHONE ? 1.8 : 3.2);
     // effetti dell'interfaccia: bus separato che non segue lo scroll né il duck, con un suo riverbero corto
-    sfxBus = ctx.createGain(); sfxBus.gain.value = 0.55;
-    sfxBus.connect(comp);
-    sfxVerb = ctx.createGain(); sfxVerb.gain.value = 0.35;
+    sfxBus = ctx.createGain(); sfxBus.gain.value = FX_MAX * perc(vol.fx);
+    // gli effetti saltano il compressore (che ne schiaccerebbe l'attacco) e vanno dritti al limitatore morbido
+    sfxBus.connect(hp);
+    sfxVerb = ctx.createGain(); sfxVerb.gain.value = 0.24;
     const sv = ctx.createConvolver(); sv.buffer = impulse(PHONE ? 0.9 : 1.6);
     sfxVerb.connect(sv).connect(sfxBus);
     const verbIn = ctx.createGain(); verbIn.gain.value = 0.55;
@@ -205,6 +219,12 @@ export function createScore() {
       both(osc('sine', f, t, 0.55, 0.09, sfxBus, null, 0.006));
       osc('triangle', f * 2, t, 0.18, 0.03, sfxBus);
     },
+    // passaggio su Enter: un'anticipazione dell'ingresso (un soffio che sale e un La che si apre)
+    arm(t) {
+      sweep(t, 0.55, 300, 2400, 0.12, 2.5);
+      both(osc('sine', 440, t + 0.04, 0.9, 0.07, sfxBus, null, 0.08));
+      both(osc('sine', 659.25, t + 0.1, 0.8, 0.035, sfxBus, null, 0.1));
+    },
     // punto di luce finale: un luccichio che sale (passaggio), note alte (movimento), una fioritura con accordo (clic)
     spark(t) {
       [1318.5, 1760, 2093, 2637].forEach((f, i) => both(osc('sine', f, t + i * 0.035, 0.9, 0.028, sfxBus, null, 0.05)));
@@ -255,15 +275,30 @@ export function createScore() {
       [440, 523.25, 659.25, 987.77].forEach((f, i) => both(osc('sine', f, t + 1.0 + i * 0.05, 3.2, 0.05, sfxBus, null, 0.4)));
     },
   };
+  // livelli degli effetti, misurati all'uscita: i suoni brevi e alti salgono di più, i colpi grandi restano
+  const LOUD = {
+    hover: 4, twinkle: 9, dust: 4.5, note: 3, spark: 3.5, arm: 4.5, blob: 2.6, toggle: 3, open: 2.4, close: 4.5,
+    select: 2.6, click: 2.3, city: 1.4, jump: 1.4, drop: 1.7, scene: 2.2, bloom: 1.3, warp: 0.9, enter: 0.75,
+  };
   let lastSfx = 0;
-  function sfx(name, arg) {
-    if (!ctx || !wanted || !SFX[name]) return;
+  function sfx(name, arg, force = false) {
+    if (!ctx || (!fxOn() && !force) || !SFX[name] || vol.fx <= 0.001) return;
     const go = () => {
       const t = ctx.currentTime + 0.01;
       if (name === 'hover' && t - lastSfx < 0.045) return;
       lastSfx = t;
-      sfxBus.gain.setValueAtTime(ducked ? 0.3 : 0.55, t);
-      SFX[name](t, arg);
+      sfxBus.gain.setValueAtTime(FX_MAX * perc(vol.fx) * (ducked ? 0.55 : 1), t);
+      if (running && name !== 'hover') {
+        mduck.gain.cancelScheduledValues(t);
+        mduck.gain.setTargetAtTime(0.55, t, 0.015);
+        mduck.gain.setTargetAtTime(1, t + 0.14, 0.3);
+      }
+      // ogni effetto passa da un suo guadagno (LOUD) che porta tutti allo stesso livello percepito
+      const bus = sfxBus;
+      const amp = ctx.createGain(); amp.gain.value = LOUD[name] || 1; amp.connect(bus);
+      sfxBus = amp;
+      try { SFX[name](t, arg); } finally { sfxBus = bus; }
+      setTimeout(() => amp.disconnect(), 5000);
     };
     if (ctx.state !== 'running') ctx.resume().then(go); else go();
   }
@@ -289,7 +324,7 @@ export function createScore() {
       timer = setInterval(schedule, TICK);
       schedule();
     }
-    fadeTo(PHONE ? 0.6 : 0.7, 2.5);
+    fadeTo(MUSIC_MAX * perc(vol.music), 2.5);
     emit();
   }
   function stop(sec = 0.8) {
@@ -303,18 +338,37 @@ export function createScore() {
     }, sec * 1000 + 120);
     emit();
   }
-  const refresh = () => { if (wanted && !ducked && !document.hidden) play(); else stop(); };
+  const refresh = () => { if (musicOn() && vol.music > 0.001 && !ducked && !document.hidden) play(); else stop(); };
 
   document.addEventListener('visibilitychange', () => { if (ctx) refresh(); });
 
   const api = {
-    get audible() { return wanted && !ducked && !document.hidden && !!ctx; },
+    /** La musica si sente (non gli effetti): fa reagire la scena al ritmo. */
+    get audible() { return musicOn() && vol.music > 0.001 && !ducked && !document.hidden && !!ctx; },
     get started() { return !!ctx; },
-    state() { return { wanted, ducked, playing: running && wanted && !ducked }; },
+    state() { return { wanted: fxOn(), mode, music: vol.music, fx: vol.fx, ducked, playing: running && musicOn() && !ducked }; },
     /** Da chiamare dentro un gesto dell'utente (click, tasto): i browser vietano l'audio senza. */
-    start() { gestured = true; if (wanted) { if (!ctx) build(); refresh(); } },
+    start() { gestured = true; if (fxOn()) { if (!ctx) build(); refresh(); } },
     /** Preferenza dell'utente; prima di un gesto non crea l'AudioContext. */
-    setWanted(v) { wanted = !!v; if (ctx) refresh(); else if (wanted && gestured) api.start(); emit(); },
+    setWanted(v) { api.setMode(v ? (mode === 'off' ? 'all' : mode) : 'off'); },
+    /** 'all' musica + effetti, 'fx' solo effetti, 'off' silenzio. */
+    setMode(m) {
+      mode = m === 'fx' || m === 'off' ? m : 'all';
+      if (ctx) refresh(); else if (fxOn() && gestured) api.start();
+      emit();
+    },
+    /** Volume 0..1 di 'music' o 'fx', applicato con una rampa breve (niente scatti). */
+    setVolume(kind, v) {
+      if (!(kind in vol)) return;
+      vol[kind] = Math.min(1, Math.max(0, v));
+      if (ctx) {
+        const now = ctx.currentTime;
+        if (kind === 'fx') sfxBus.gain.setTargetAtTime(FX_MAX * perc(vol.fx) * (ducked ? 0.55 : 1), now, 0.05);
+        else if (running && api.audible) { master.gain.cancelScheduledValues(now); master.gain.setTargetAtTime(MUSIC_MAX * perc(vol.music), now, 0.12); }
+        refresh();
+      }
+      emit();
+    },
     duck(v) { if (ducked === !!v) return; ducked = !!v; if (ctx) refresh(); emit(); },
     setMix(m) {
       Object.assign(mix, m);
@@ -346,6 +400,18 @@ export function createScore() {
     },
     /** Effetto sonoro dell'interfaccia (vedi SFX): suona solo se il suono è acceso e dopo il primo gesto. */
     sfx,
+    /**
+     * Prova a suonare prima di un clic (passaggio su Enter). I browser concedono l'audio solo dopo un gesto
+     * dell'utente: se c'è già stato (o il browser si fida del sito) l'effetto suona, altrimenti resta muto.
+     * Non si chiede mai un resume() senza gesto: resterebbe in sospeso e suonerebbe in ritardo al clic.
+     */
+    tryEarly(name) {
+      if (!ctx) { try { build(); } catch (_) { return false; } }
+      const ok = ctx.state === 'running' || (navigator.userActivation && navigator.userActivation.hasBeenActive);
+      if (!ok) return false;
+      sfx(name, undefined, true);
+      return true;
+    },
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
   return api;

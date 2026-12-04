@@ -212,6 +212,48 @@ Il punto di luce finale è uno sprite luminoso più tutte le particelle del sito
 
 A riposo il codice in più non viene eseguito: le uniform valgono zero.
 
+### Undicesima richiesta (04/12/2026)
+
+> No, deve reagire anche il primo tasto al sound, quindi enter.
+
+> Poi la musica va abbassata. Deve essere solo di sottofondo, o magari mettiamo un regolatore di volume.
+>
+> Mettiamo anche la possibilità di sentire solo i suoni, che devono essere belli definiti. Quindi con musica più bassa e suoni più alti. Fai una specie di tasti così.
+
+**Tasto Enter** (`js/gate.js`, `style.css`):
+- al passaggio del mouse, o con il fuoco da tastiera, un'onda di luce gira sull'anello di LED e le pulsazioni del tasto accelerano;
+- suona `arm`: un soffio che sale e un La che si apre;
+- anche "Effects only" ed "Enter without sound" hanno il loro suono di passaggio.
+- Limite dei browser: nessuna pagina può suonare prima del primo gesto dell'utente (clic, tocco o tasto), e il passaggio del mouse
+  non conta come gesto. Il suono di Enter parte quindi solo se c'è già stato un gesto sulla pagina (`score.tryEarly`).
+  La reazione visiva c'è sempre. Su telefono il tocco su Enter è già un gesto: suona l'effetto d'ingresso.
+
+**Pannello del suono** (si apre dal tasto del suono accanto al player; `js/player.js`, `js/score.js`):
+- tre tasti:
+  - *Music + FX*;
+  - *FX only*: solo gli effetti, la colonna sonora si ferma;
+  - *Off*.
+- due cursori, *Music* e *FX*:
+  - sono percettivi: il guadagno è il valore al quadrato;
+  - muovere un cursore riaccende quello che regola;
+  - il cursore FX fa sentire un'anteprima.
+- scelte e volumi restano salvati (`localStorage`); il tasto M passa da una modalità all'altra; Esc o un clic fuori chiude il pannello.
+- All'ingresso c'è anche la scelta **"Effects only"**.
+
+**Mix**, misurato all'uscita (picchi):
+
+| Livello | Prima | Ora |
+|---|---|---|
+| Musica, battuta più piena | 0,35 | 0,10 (cursore a 35) |
+| Effetti dell'interfaccia | 0,03–0,2 | 0,2–0,35, livellati effetto per effetto (tabella `LOUD`) |
+
+Il volume di partenza della musica è 35 su 100.
+
+Per rendere gli effetti più definiti:
+- passano fuori dal compressore, che ne schiacciava l'attacco;
+- il loro riverbero è più corto (mandata da 0,35 a 0,24);
+- a ogni effetto la musica si abbassa per un istante (sidechain di circa 0,15 s).
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.

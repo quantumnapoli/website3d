@@ -230,34 +230,104 @@ export function createPlayer({ score } = {}) {
   });
 
   /* ---------- colonna sonora generativa ---------- */
-  const KEY = 'anyma-sound';
-  let pref = null;
-  try { pref = localStorage.getItem(KEY); } catch (_) { /* archiviazione non disponibile */ }
+  const KEY = 'anyma-sound', VKEY = 'anyma-vol';
+  let pref = null, vols = null;
+  try { pref = localStorage.getItem(KEY); vols = JSON.parse(localStorage.getItem(VKEY) || 'null'); } catch (_) { /* archiviazione non disponibile */ }
   if (score) {
-    score.setWanted(pref !== 'off');
+    const mix = $('[data-mix]');
+    const modes = [...mix.querySelectorAll('[data-mode]')];
+    const sliders = [...mix.querySelectorAll('[data-vol]')];
+    const LABEL = { all: 'Sound on', fx: 'FX only', off: 'Sound off' };
+    if (vols) Object.keys(vols).forEach((k) => score.setVolume(k, Number(vols[k])));
+    score.setMode(pref === 'off' ? 'off' : pref === 'fx' ? 'fx' : 'all');
+    const save = () => {
+      const s = score.state();
+      try {
+        localStorage.setItem(KEY, s.mode === 'all' ? 'on' : s.mode);
+        localStorage.setItem(VKEY, JSON.stringify({ music: s.music, fx: s.fx }));
+      } catch (_) { /* niente */ }
+    };
     const paintSnd = (s) => {
-      snd.setAttribute('aria-pressed', String(s.wanted));
+      snd.dataset.mode = s.mode;
       snd.classList.toggle('is-live', s.playing);
-      snd.querySelector('[data-sound-label]').textContent = s.wanted ? 'Sound on' : 'Sound off';
+      snd.querySelector('[data-sound-label]').textContent = LABEL[s.mode];
+      modes.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mode === s.mode)));
+      sliders.forEach((r) => {
+        const v = Math.round(s[r.dataset.vol] * 100);
+        if (document.activeElement !== r) r.value = String(v);
+        r.style.setProperty('--v', `${v}%`);
+        mix.querySelector(`[data-vol-out="${r.dataset.vol}"]`).textContent = String(v);
+        // la riga della musica si spegne in "solo effetti", entrambe in "spento" (restano usabili: muoverle riaccende)
+        r.closest('.mix__row').classList.toggle('is-idle', s.mode === 'off' || (r.dataset.vol === 'music' && s.mode === 'fx'));
+      });
     };
     score.on(paintSnd);
     paintSnd(score.state());
-    snd.addEventListener('click', () => {
-      const v = !score.state().wanted;
-      score.setWanted(v);
+
+    // pannello: si apre dal tasto del suono, si chiude con Esc, con un clic fuori o ritoccando il tasto
+    const openMix = (v) => {
+      if (v === !mix.hidden) return;
+      if (v) {
+        mix.hidden = false;
+        requestAnimationFrame(() => mix.classList.add('is-open'));
+        if (isOpen()) { deck.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!isOpen()) panel.hidden = true; }, 640); }
+      } else {
+        mix.classList.remove('is-open');
+        setTimeout(() => { if (!mix.classList.contains('is-open')) mix.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
+      }
+      snd.setAttribute('aria-expanded', String(v));
+    };
+    snd.addEventListener('click', () => { score.start(); openMix(mix.hidden); });
+    toggle.addEventListener('click', () => openMix(false));
+    document.addEventListener('pointerdown', (e) => {
+      if (!mix.hidden && !e.target.closest('[data-mix], [data-sound]')) openMix(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !mix.hidden) { openMix(false); snd.focus(); }
+    });
+    modes.forEach((b) => b.addEventListener('click', () => {
+      score.setMode(b.dataset.mode);
       score.start();
-      try { localStorage.setItem(KEY, v ? 'on' : 'off'); } catch (_) { /* niente */ }
+      save();
+    }));
+    // frecce sinistra/destra tra le modalità, come un gruppo di radio
+    mix.querySelector('.mix__modes').addEventListener('keydown', (e) => {
+      if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+      e.preventDefault();
+      const i = modes.indexOf(document.activeElement);
+      const n = modes[(i + (/Right|Down/.test(e.key) ? 1 : -1) + modes.length) % modes.length];
+      n.focus(); n.click();
+    });
+    let lastPrev = 0;
+    sliders.forEach((r) => {
+      r.addEventListener('input', () => {
+        const k = r.dataset.vol, v = Number(r.value) / 100;
+        score.setVolume(k, v);
+        // muovere un cursore riaccende quello che regola
+        const m = score.state().mode;
+        if (v > 0 && k === 'music' && m !== 'all') score.setMode('all');
+        if (v > 0 && k === 'fx' && m === 'off') score.setMode('fx');
+        score.start();
+        // anteprima dell'effetto mentre si regola il suo volume
+        const now = performance.now();
+        if (k === 'fx' && now - lastPrev > 120) { lastPrev = now; score.sfx('note', Math.round(v * 7)); }
+      });
+      r.addEventListener('change', save);
     });
     // i browser concedono l'audio solo dopo un gesto: il primo clic, tocco o tasto avvia la musica
     const arm = (e) => {
-      if (e.target.closest && e.target.closest('[data-sound], [data-gate]')) return;
+      if (e.target.closest && e.target.closest('[data-sound], [data-mix], [data-gate]')) return;
       if (e.type === 'keydown' && /^m$/i.test(e.key)) return;
       ['pointerdown', 'keydown', 'touchend'].forEach((n) => window.removeEventListener(n, arm, true));
       score.start();
     };
     ['pointerdown', 'keydown', 'touchend'].forEach((n) => window.addEventListener(n, arm, true));
     document.addEventListener('keydown', (e) => {
-      if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(e.target.tagName)) snd.click();
+      // M: musica + effetti → solo effetti → spento
+      if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(e.target.tagName)) {
+        const next = { all: 'fx', fx: 'off', off: 'all' }[score.state().mode];
+        score.setMode(next); score.start(); save();
+      }
     });
   } else {
     snd.hidden = true;
