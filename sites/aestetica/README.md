@@ -29,6 +29,8 @@ Richieste successive:
 
 > Allora, fai una grande modifica: tutte le transizioni devono essere migliorate. Nella lista di tutti i brand devi copiarli, devi mettere solo 1, per non far vedere che già l'abbiamo fatto. Quindi tieni questa repo da qualche parte. Fai tutti nello stesso modo: devi migliorare drasticamente l'animazione tra quando clicchi e quando si apre l'espositore, così non va bene a scatti, fa schifo. Crea un'animazione molto più bella anche quando si apre la pagina. Dai più informazioni possibili. Inoltre, devi migliorare proprio la Hero. La Hero poi è molto piatta, quindi dai un po' di colore: devi fare una palette colore magari con il viola che spacca.
 
+> Allora, sì, molto meglio, ma praticamente mi devi mettere un loading all'inizio. Deve spaccare, riapri il sito in due e il logo si deve formare: fai un'animazione su questa roba qui. Dopodiché miglioriamo ulteriormente l'estetica e poi dobbiamo sfoltirlo. Come ti dicevo, ci deve essere un'unica azienda che si apre sempre, devono essere tutte finte, perché altrimenti non si capisce. Non mi piace l'area padiglione per padiglione Mi invento qualcos'altro, così non fa un po' cagare.
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -71,9 +73,13 @@ Richieste successive:
   chip dell'edizione, tagline, due CTA (gradiente e vetro), contatori; parallasse col mouse su desktop.
 - **Pagine**: solo `index.html`. La scheda dell'espositore è un livello a schermo intero sopra la homepage (`scheda.js`, nessun cambio pagina):
   `index.html?e=<slug>` (slug di aestetica.it) si apre direttamente e il tasto indietro del browser la chiude. `espositore.html` è un semplice reindirizzamento.
-- **Una sola scheda completa**: per non mostrare di averle già fatte tutte, solo **Lakshmi** ha la scheda copiata per intero (`dettagli.js`: contatti, storia, 4 marchi, edizioni).
-  Le altre 143 usano lo stesso modello con i dati dell'elenco (logo, padiglione, stand, vicini di stand) e rimandano alla scheda ufficiale.
-  La versione completa per tutti i 144 è archiviata in `archive/aestetica-schede-complete/` (README con le istruzioni per ripristinarla).
+- **Una sola scheda, sempre quella**: qualunque azienda si clicchi (nuvola o catalogo) si apre la scheda completa di **Lakshmi**
+  (`dettagli.js`); le altre sono segnaposto. Durante il volo il logo cliccato sfuma in quello di Lakshmi.
+  La versione con tutte le 144 schede è archiviata in `archive/aestetica-schede-complete/` (README con le istruzioni per ripristinarla).
+- **Loading** (`loader.js`): il logo ufficiale tagliato in strisce si forma dal centro, un riflesso lo attraversa mentre il contatore arriva a 100
+  (aspetta anche il caricamento vero, al massimo 6 s), poi una linea di luce taglia lo schermo e le due metà si aprono sul sito: l'hero entra in quel momento.
+  Niente loading con `?e=<slug>` o con `prefers-reduced-motion`.
+- **Sfoltita**: tolte la sezione padiglione per padiglione (sostituita dalla nuvola di marchi), Milano Beauty Matching e il capitolo Cosmoprof.
 - **Call to action**: "Esponi" nel menu e "Diventa espositore" in chiusura (pagina ufficiale).
 
 ## Effetti GSAP (da `docs/gsap`)
@@ -83,12 +89,12 @@ Richieste successive:
 | Hero, muro dei loghi | 024 opposing_marquee | righe alternate in direzioni opposte; la velocità dello scroll accelera i marquee |
 | Hero, logo | reveal a maschera (`clip-path`) | il logo ufficiale si apre da sinistra |
 | Manifesto | 006 paragraph_highlight | parole che si accendono nella sezione pinnata |
-| Padiglioni 1-2-3 | 011 horizontal_scroll + 038 indicatore | indicatore in `scaleX`, non `width` |
+| Loading | logo a strisce + apertura in due | strisce in `transform`, riflesso con una variabile CSS, metà ritagliate con `clip-path` che si separano |
+| Espositori | nuvola di marchi | 32 loghi (20 su mobile) sparsi in profondità che con lo scroll, nella sezione pinnata, si compongono in griglia |
 | Chi siamo | reveal a tendina + parallasse | foto ufficiali |
 | Eventi | 041 letter_hover_stagger | su touch le lettere girano all'ingresso in pagina |
 | Servizi | 037 card_deck_reveal | le carte escono dal mazzo con lo scroll |
 | Sponsor e partner | 007 rotating_circle + 040 dual_rotating_circles | orbita ellittica pinnata: anello interno sponsor, esterno partner; il nome del logo in primo piano compare al centro |
-| Milano | 044 spotlight_reveal | la foto si apre a cerchio |
 | Ticket | 010 horizontal_text_scroll | fascia di testo guidata dallo scroll |
 | Hero | glow, anelli, riflesso del logo, parallasse | tutto in `transform`/`opacity`; ingresso a timeline (chip, logo a maschera, tagline a parole, CTA, contatori) |
 | Apertura scheda | FLIP + cerchio viola (`scheda.js`) | il logo vola dalla tessera alla scheda con scala uniforme, ritaglio (`clip-path`) e arco; un cerchio viola esce dal punto del click (scala); nessuna animazione di left/top/width/height |

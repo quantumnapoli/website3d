@@ -2,6 +2,8 @@
 // Tutto il movimento usa solo transform/opacity/clip-path, così resta fluido anche su mobile.
 //   Apertura : un cerchio viola esce dal punto del click, il logo "vola" dalla tessera alla scheda (FLIP), poi entra il contenuto.
 //   Chiusura : il percorso inverso, il logo torna nella sua tessera e la homepage resta dove era.
+//   Versione dimostrativa: qualunque azienda si clicchi si apre la stessa scheda completa (MAIN); durante il volo
+//   il logo cliccato sfuma in quello della scheda.
 //   Effetti GSAP dal catalogo docs/gsap: 006 (parole evidenziate), 037 (mazzo di carte), 013 (marquee), 044 (cerchio), 024 (lettere).
 (() => {
   const { gsap, ScrollTrigger } = window;
@@ -18,6 +20,7 @@
   const slugOf = (e) => e.link.split('/').filter(Boolean).pop();
   const list = A.exhibitors.map((e) => ({ ...e, slug: slugOf(e) }));
   const bySlug = new Map(list.map((e) => [e.slug, e]));
+  const MAIN = 'lakshmi';
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (s) => { const n = parseInt(s, 10); return Number.isFinite(n) ? n : null; };
   const where = (e) => [e.pad && `Pad. ${e.pad}`, e.stand && `Stand ${e.stand}`].filter(Boolean).join(' · ');
@@ -38,7 +41,6 @@
     const samePad = list.filter((x) => x.pad === e.pad);
     const stands = samePad.map((x) => ({ x, n: num(x.stand) })).filter((o) => o.n != null);
     const me = num(e.stand);
-    const prev = list[(i - 1 + n) % n], next = list[(i + 1) % n];
     const lo = stands.length ? Math.min(...stands.map((o) => o.n)) : 0;
     const hi = stands.length ? Math.max(...stands.map((o) => o.n)) : 1;
     const pos = me != null && hi > lo ? (me - lo) / (hi - lo) : 0.5;
@@ -68,10 +70,8 @@
     return `
 <header class="sx-bar">
   <button class="sx-bar__back" type="button" data-act="close"><span aria-hidden="true">←</span> Espositori</button>
-  <span class="sx-bar__count" aria-label="Posizione nell'elenco">${i + 1} <i>/ ${n}</i></span>
   <span class="sx-bar__sp"></span>
-  <button class="sx-bar__btn" type="button" data-act="prev" aria-label="Espositore precedente: ${esc(prev.name)}">←</button>
-  <button class="sx-bar__btn" type="button" data-act="next" aria-label="Espositore successivo: ${esc(next.name)}">→</button>
+  <button class="sx-bar__btn" type="button" data-act="share" aria-label="Condividi la scheda">↗</button>
   <button class="sx-bar__btn sx-bar__btn--x" type="button" data-act="close" aria-label="Chiudi la scheda">✕</button>
 </header>
 <section class="sx-hero">
@@ -96,7 +96,7 @@ ${sec('sx-where', 'In fiera', e.pad ? `Padiglione ${esc(e.pad)}, stand ${esc(e.s
     <span class="sx-ruler__end sx-ruler__end--a">${stands.length ? lo : ''}</span><span class="sx-ruler__end sx-ruler__end--b">${stands.length ? hi : ''}</span>
   </div>
   <p class="sx-lead" data-rv>${samePad.length} ${samePad.length === 1 ? 'azienda espone' : 'aziende espongono'} nel padiglione ${esc(e.pad || '')}: la riga mostra la posizione dello stand tra tutti quelli del padiglione.</p>
-  ${near.length ? `<ul class="sx-near">${near.map((x) => `<li data-rv><a href="index.html?e=${esc(x.slug)}" data-swap>${mark(x, 'sx-near__logo')}<span class="sx-near__n">${esc(x.name)}</span><span class="sx-near__s">${esc(where(x))}</span></a></li>`).join('')}</ul>` : ''}`)}
+  ${near.length ? `<ul class="sx-near">${near.map((x) => `<li data-rv><div class="sx-near__c">${mark(x, 'sx-near__logo')}<span class="sx-near__n">${esc(x.name)}</span><span class="sx-near__s">${esc(where(x))}</span></div></li>`).join('')}</ul>` : ''}`)}
 
 ${d && d.story ? sec('sx-story', 'Chi è', 'La storia', `<div class="sx-story__t" data-story>${d.story.map((p) => `<p>${p.split(/\s+/).map((w) => `<span class="sx-sw">${esc(w)}</span>`).join(' ')}</p>`).join('')}</div><p class="note sx-src" data-rv>Testo ripreso dalla scheda ufficiale su aestetica.it.</p>`) : ''}
 
@@ -115,9 +115,6 @@ ${d ? sec('sx-contacts', 'Contatti', 'Parla con loro', `<ul class="sx-clist">
 ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso padiglione"><p class="kicker" data-rv>Stesso padiglione</p>
   <div class="sx-reel__row"><div class="sx-reel__in">${[0, 1].map(() => reel.map((x) => mark(x, 'sx-reel__logo')).join('')).join('')}</div></div></section>` : ''}
 
-<nav class="sx-pager" aria-label="Altri espositori">
-  ${[[prev, 'Precedente', 'prev'], [next, 'Successivo', 'next']].map(([x, l, k]) => `<a class="sx-pager__c sx-pager__c--${k}" href="index.html?e=${esc(x.slug)}" data-swap data-rv>${mark(x, 'sx-pager__logo')}<span><i>${l}</i><strong>${esc(x.name)}</strong></span></a>`).join('')}
-</nav>
 <footer class="sx-foot"><p>Dati ripresi da <a href="${esc(e.link)}" target="_blank" rel="noopener">aestetica.it</a>. Homepage dimostrativa non affiliata agli organizzatori di Aestetica.</p></footer>`;
   }
 
@@ -219,20 +216,25 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
   }
   const visible = (r) => r.w > 4 && r.h > 4 && r.y > -r.h * 0.2 && r.y < innerHeight - r.h * 0.8 && r.x > -r.w * 0.2 && r.x < innerWidth - r.w * 0.8;
 
-  function makeFlyer(card, t) {
+  function makeFlyer(card, t, other) {
     const f = card.cloneNode(true);
     f.classList.add('fly'); f.removeAttribute('data-card');
     f.style.width = `${t.w}px`; f.style.height = `${t.h}px`;
+    let skin = null;
+    // il logo della tessera cliccata, sovrapposto: sfuma durante il volo
+    const src = other && other.querySelector('img');
+    if (src) { skin = document.createElement('span'); skin.className = 'fly__skin'; skin.append(src.cloneNode()); f.append(skin); }
     document.body.append(f);
-    return f;
+    return { f, skin };
   }
+  const smooth = (a, b, k) => { const t = Math.min(1, Math.max(0, (k - a) / (b - a))); return t * t * (3 - 2 * t); };
   // stato del flyer che copre il rettangolo `r`: scala uniforme + ritaglio
   function fitState(r, t) {
     const s = Math.max(r.w / t.w, r.h / t.h);
     const ix = Math.max(0, (t.w - r.w / s) / 2), iy = Math.max(0, (t.h - r.h / s) / 2);
     return { x: r.x - ix * s, y: r.y - iy * s, s, ix, iy, r: r.r / s };
   }
-  function flyTween(f, from, to, tline, at, dur) {
+  function flyTween(f, from, to, tline, at, dur, fade) {
     const p = { k: 0 };
     const ex = gsap.parseEase('power3.inOut'), ey = gsap.parseEase('power2.inOut'), es = gsap.parseEase('expo.inOut');
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
@@ -243,6 +245,7 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
       const s = lerp(from.s, to.s, es(k));
       f.style.transform = `translate3d(${x}px,${y}px,0) scale(${s})`;
       f.style.clipPath = `inset(${lerp(from.iy, to.iy, k)}px ${lerp(from.ix, to.ix, k)}px round ${lerp(from.r, to.r, k)}px)`;
+      if (fade) fade(k);
     };
     apply();
     tline.to(p, { k: 1, duration: dur, ease: 'none', onUpdate: apply }, at);
@@ -254,6 +257,7 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
 
   // ---------- apri ----------
   function openSheet(slug, box, opts = {}) {
+    slug = MAIN;
     const e = bySlug.get(slug);
     if (!e || cur) return;
     cur = { e, origin: box || null, lenis: null, tick: null, ctx: null };
@@ -283,10 +287,10 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
       .set(wash, { autoAlpha: 0 }, fromO ? 0.96 : 0.85);
     if (fromO) {
       const t = rectOf(card);
-      const f = makeFlyer(card, t);
+      const { f, skin } = makeFlyer(card, t, box);
       card.style.visibility = 'hidden';
       box.style.opacity = '0';
-      flyTween(f, fitState(oRect, t), fitState(t, t), tl, 0.1, 1.0);
+      flyTween(f, fitState(oRect, t), fitState(t, t), tl, 0.1, 1.0, skin && ((k) => { skin.style.opacity = 1 - smooth(0.2, 0.7, k); }));
       tl.add(() => { card.style.visibility = ''; f.remove(); }, 1.1);
       tl.add(heroIn(false), 0.8);
       gsap.set(card, { opacity: 1 });
@@ -331,13 +335,14 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
     const cx = tRect ? tRect.x + tRect.w / 2 : innerWidth / 2, cy = tRect ? tRect.y + tRect.h / 2 : innerHeight / 2;
     placeWash(cx, cy);
     gsap.set(wash, { autoAlpha: 1, scale: 1 });
-    const f = makeFlyer(card, cRaw);
+    const { f, skin } = makeFlyer(card, cRaw, target);
+    if (skin) skin.style.opacity = '0';
     card.style.visibility = 'hidden';
     if (target) target.style.opacity = '0';
     tl = gsap.timeline({ onComplete: () => { f.remove(); if (target) target.style.opacity = ''; flash(target); finish(); } });
     tl.to(root, { opacity: 0, duration: 0.38, ease: 'power2.in' }, 0);
     if (tRect) {
-      flyTween(f, fitState(cRect, cRaw), fitState(tRect, cRaw), tl, 0.05, 0.95);
+      flyTween(f, fitState(cRect, cRaw), fitState(tRect, cRaw), tl, 0.05, 0.95, skin && ((k) => { skin.style.opacity = smooth(0.35, 0.8, k); }));
       tl.to(wash, { scale: 0, duration: 0.95, ease: 'power3.inOut' }, 0.2);
     } else {
       tl.to(f, { opacity: 0, scale: 0.9, duration: 0.4 }, 0).to(wash, { scale: 0, duration: 0.8, ease: 'power3.inOut' }, 0.2);
@@ -348,22 +353,6 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
     if (!row) return;
     row.classList.add('is-back');
     setTimeout(() => row.classList.remove('is-back'), 1800);
-  }
-
-  // ---------- da un espositore all'altro ----------
-  function swap(slug, opts = {}) {
-    const e = bySlug.get(slug);
-    if (!e || !cur || e === cur.e) return;
-    if (tl) { tl.progress(1); tl = null; }
-    restoreOrigin(); cur.origin = null;
-    if (opts.push !== false) history.replaceState(history.state, '', `?e=${slug}`);
-    const dir = opts.dir || 1;
-    if (reduced) { mount(e); return; }
-    tl = gsap.timeline({ onComplete: () => { tl = null; } });
-    tl.to(pageEl, { opacity: 0, x: -60 * dir, duration: 0.32, ease: 'power2.in' })
-      .add(() => { mount(e); gsap.set(pageEl, { x: 60 * dir, opacity: 0 }); })
-      .to(pageEl, { opacity: 1, x: 0, duration: 0.45, ease: 'power3.out' })
-      .add(heroIn(true), '<0.05');
   }
 
   // ---------- azioni ----------
@@ -400,28 +389,15 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
     if (history.state && history.state.sx) history.back();
     else { history.replaceState(null, '', location.pathname); closeSheet(); }
   }
-  function step(dir) {
-    if (!cur) return;
-    const i = list.indexOf(cur.e);
-    swap(list[(i + dir + list.length) % list.length].slug, { dir });
-  }
 
   root.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-act]');
     if (b) {
       const a = b.dataset.act;
       if (a === 'close') requestClose();
-      else if (a === 'prev') step(-1);
-      else if (a === 'next') step(1);
       else if (a === 'share') share(cur.e);
       else if (a === 'vcard') vcard(cur.e);
       return;
-    }
-    const s = ev.target.closest('a[data-swap]');
-    if (s && !(ev.metaKey || ev.ctrlKey || ev.shiftKey)) {
-      ev.preventDefault();
-      const slug = new URL(s.href, location.href).searchParams.get('e');
-      swap(slug, { dir: s.classList.contains('sx-pager__c--prev') ? -1 : 1 });
     }
   });
 
@@ -431,27 +407,25 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
     const a = ev.target.closest('a[href*="?e="]');
     if (!a || root.contains(a) || cur) return;
     const slug = new URL(a.href, location.href).searchParams.get('e');
-    if (!bySlug.has(slug)) return;
+    if (!slug) return;
     ev.preventDefault();
-    const box = a.querySelector('.row__logo') || a.querySelector('.tile__mark') || a;
+    const box = a.querySelector('.row__logo') || a.querySelector('.cl__in') || a;
     openSheet(slug, box);
   });
 
   addEventListener('keydown', (ev) => {
     if (!cur) return;
     if (ev.key === 'Escape') requestClose();
-    else if (ev.key === 'ArrowRight') step(1);
-    else if (ev.key === 'ArrowLeft') step(-1);
   });
 
   addEventListener('popstate', () => {
     const slug = new URLSearchParams(location.search).get('e');
-    if (slug && bySlug.has(slug)) { if (!cur) openSheet(slug, null, { push: false }); else swap(slug, { push: false }); }
+    if (slug) { if (!cur) openSheet(MAIN, null, { push: false }); }
     else if (cur) closeSheet();
   });
 
   // apertura diretta da indirizzo (?e=slug)
   const boot = new URLSearchParams(location.search).get('e');
-  if (boot && bySlug.has(boot)) openSheet(boot, null, { push: false });
+  if (boot) { if (boot !== MAIN) history.replaceState(null, '', `?e=${MAIN}`); openSheet(MAIN, null, { push: false }); }
   else html.classList.remove('sheet-boot');
 })();

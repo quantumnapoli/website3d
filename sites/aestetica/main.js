@@ -2,11 +2,10 @@
 // Effetti dal catalogo docs/gsap, riscritti qui:
 //   024 opposing_marquee  → muro dei loghi degli espositori nell'hero
 //   006 paragraph_highlight → manifesto
-//   011 horizontal_scroll + 038 indicatore (in scaleX) → padiglioni
+//   nuvola di marchi    → espositori: loghi sparsi in profondità che con lo scroll si compongono in griglia
 //   041 letter_hover_stagger → eventi (al tocco: le lettere girano all'ingresso)
 //   037 card_deck_reveal  → servizi che escono dal mazzo
 //   007 rotating_circle + 040 dual_rotating_circles → orbita ellittica di sponsor e partner
-//   044 spotlight_reveal  → foto di Milano che si apre a cerchio
 //   010 horizontal_text_scroll → fascia ticket
 //   013 infinite_marquee  → loghi dietro la CTA finale
 (() => {
@@ -19,7 +18,12 @@
   const img = (src, alt, cls) => { const i = el('img', cls); i.src = src; i.alt = alt; i.loading = 'lazy'; i.decoding = 'async'; return i; };
   const withLogo = exhibitors.filter((e) => e.logo);
   const wallLogos = withLogo.filter((e) => !e.boxed);
-  const page = (e) => `index.html?e=${e.link.split('/').filter(Boolean).pop()}`;   // aperto da scheda.js sopra la homepage
+  // versione dimostrativa: ogni azienda apre la stessa scheda completa (Lakshmi), le altre sono segnaposto
+  const MAIN = 'lakshmi';
+  const slugOf = (e) => e.link.split('/').filter(Boolean).pop();
+  const page = () => `index.html?e=${MAIN}`;   // aperta da scheda.js sopra la homepage
+  const GO = window.AESTETICA_GO || Promise.resolve();
+  const loading = document.documentElement.classList.contains('is-loading');
   const where = (e) => [e.pad && `Pad. ${e.pad}`, e.stand && `Stand ${e.stand}`].filter(Boolean).join(' · ');
 
   // ---------- smooth scroll ----------
@@ -29,6 +33,7 @@
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
+    if (loading) { lenis.stop(); GO.then(() => lenis.start()); }
   }
   document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const t = document.querySelector(a.getAttribute('href'));
@@ -61,25 +66,17 @@
     wall.append(row);
   }
 
-  // ---------- padiglioni (pannelli orizzontali con la griglia dei loghi) ----------
-  const track = document.querySelector('.sectors__track');
-  ['1', '2', '3'].forEach((pad) => {
-    const list = exhibitors.filter((e) => e.pad === pad).sort((a, b) => (b.logo ? 1 : 0) - (a.logo ? 1 : 0));
-    if (!list.length) return;
-    const panel = el('article', 'panel');
-    const head = el('header', 'panel__head');
-    const title = el('h3', 'panel__title', `Padiglione ${pad}`);
-    head.append(title, el('span', 'panel__count', `${list.length} aziende`));
-    const grid = el('ul', 'panel__grid');
-    list.forEach((e) => {
-      const li = el('li', 'tile');
-      const a = el('a'); a.href = page(e); a.title = `${e.name} · ${where(e)}`; a.dataset.name = e.name;
-      a.append(mark(e, 'tile__mark'));
-      li.append(a);
-      grid.append(li);
-    });
-    panel.append(head, grid);
-    track.append(panel);
+  // ---------- espositori: nuvola di marchi (costruzione) ----------
+  const cloudGrid = document.querySelector('.cloud__grid');
+  const cloudN = mobile ? 20 : 32;
+  const cloudPick = withLogo.filter((e) => !e.boxed).concat(withLogo.filter((e) => e.boxed));
+  const step = Math.max(1, Math.floor(cloudPick.length / cloudN));
+  const cloudList = cloudPick.filter((_, i) => i % step === 0).slice(0, cloudN);
+  cloudList.forEach((e) => {
+    const li = el('li');
+    const a = el('a', 'cl'); a.href = page(e); a.setAttribute('aria-label', `${e.name}, ${where(e)}`); a.dataset.name = e.name;
+    const box = el('span', 'cl__in'); box.append(img(e.logo, ''));
+    a.append(box); li.append(a); cloudGrid.append(li);
   });
 
   // ---------- catalogo con ricerca e filtri ----------
@@ -102,7 +99,7 @@
     const li = el('li', 'row');
     li.dataset.pad = e.pad || '';
     li.dataset.q = e.name.toLowerCase();
-    const a = el('a', 'row__link'); a.href = page(e); a.dataset.name = e.name;
+    const a = el('a', 'row__link'); a.href = page(e); a.dataset.name = e.name; a.dataset.slug = slugOf(e);
     const logo = el('span', 'row__logo'); logo.dataset.ptBox = '';
     if (e.logo) logo.append(img(e.logo, '')); else logo.textContent = e.name.replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
     a.append(logo, el('span', 'row__name', e.name), el('span', 'row__stand', where(e)), el('span', 'row__go', '→'));
@@ -202,7 +199,7 @@
     scrollTo(y) { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); window.scrollTo(0, y); },
     // logo dell'azienda nel catalogo, portato in vista (anche se la lista era limitata a 24 righe)
     catalogLogo(slug) {
-      const link = [...listEl.querySelectorAll('.row__link')].find((a) => a.getAttribute('href').endsWith(`e=${slug}`));
+      const link = [...listEl.querySelectorAll('.row__link')].find((a) => a.dataset.slug === slug);
       if (!link) return null;
       if (link.parentElement.hidden) { expanded = true; applyFilter(false); ScrollTrigger.refresh(); }
       const logo = link.querySelector('.row__logo');
@@ -252,8 +249,8 @@
   const tagWords = splitWords(document.querySelector('.hero__tag'));
   const totalEl = document.querySelector('.hero__stats [data-count-total]');
   const cnt = { v: 0 };
-  gsap.timeline({ defaults: { ease: 'power4.out' } })
-    .from('.hero__bg', { autoAlpha: 0, duration: 1.8, ease: 'power2.out' }, 0)
+  const intro = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } })
+    .from('.hero__bg', { autoAlpha: 0, scale: 1.25, duration: 2.4, ease: 'expo.out' }, 0)
     .from('.glow', { scale: 0.4, duration: 2.6, stagger: 0.12, ease: 'expo.out' }, 0)
     .from('.wall__row', { autoAlpha: 0, duration: 1.6, stagger: 0.1, ease: 'power2.out' }, 0.1)
     .from('.hero__chip', { autoAlpha: 0, y: 18, duration: 0.9 }, 0.3)
@@ -264,6 +261,7 @@
     .to(cnt, { v: exhibitors.length, duration: 1.6, ease: 'power2.out', onUpdate: () => { totalEl.textContent = Math.round(cnt.v); } }, 1.5)
     .from('.nav', { autoAlpha: 0, y: -12, duration: 0.8 }, 1.3)
     .from('.hero__hint', { autoAlpha: 0, duration: 0.8 }, 1.8);
+  GO.then(() => intro.play());   // parte quando il loading si apre in due
 
   // uscita dall'hero: il testo sale e svanisce, il muro e gli anelli scorrono più piano
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } })
@@ -295,18 +293,20 @@
     gsap.from(splitWords(h), { yPercent: 110, duration: 1, stagger: 0.05, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 85%' } });
   });
 
-  // ---------- 011 · padiglioni in orizzontale + indicatore 038 (in scaleX) ----------
-  const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
-  const hTl = gsap.timeline({
-    scrollTrigger: { trigger: '.sectors', start: 'top top', end: () => '+=' + dist(), pin: '.sectors__pin', scrub: 0.8, invalidateOnRefresh: true },
+  // ---------- espositori: la nuvola si compone in griglia con lo scroll ----------
+  const cls = gsap.utils.toArray('.cl');
+  const rnd = gsap.utils.random;
+  const cloudTl = gsap.timeline({
+    scrollTrigger: { trigger: '.cloud', start: 'top top', end: () => '+=' + innerHeight * (mobile ? 1.3 : 1.8), pin: '.cloud__pin', scrub: 1, invalidateOnRefresh: true },
   });
-  hTl.to(track, { x: () => -dist(), ease: 'none' }, 0).fromTo('.progress i', { scaleX: 0.02 }, { scaleX: 1, ease: 'none' }, 0);
-  gsap.utils.toArray('.panel').forEach((p) => {
-    gsap.from(p.querySelectorAll('.tile'), {
-      y: 24, autoAlpha: 0, stagger: { each: 0.012, from: 'random' }, duration: 0.7, ease: 'power3.out',
-      scrollTrigger: { trigger: p, containerAnimation: hTl, start: 'left 90%' },
-    });
-  });
+  cloudTl.fromTo(cls, {
+    x: () => rnd(-0.55, 0.55) * innerWidth, y: () => rnd(-0.55, 0.55) * innerHeight,
+    scale: () => rnd(0.35, 1.7), rotation: () => rnd(-35, 35), opacity: () => rnd(0.15, 0.75),
+  }, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, ease: 'power2.inOut', stagger: { each: 0.015, from: 'random' }, duration: 1 }, 0)
+    .fromTo('.cloud__head', { scale: 1.25, y: () => innerHeight * 0.18 }, { scale: 1, y: 0, ease: 'power2.inOut', duration: 1 }, 0)
+    .fromTo('.cloud__cta', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.95)
+    .to('.cloud__glow--a', { xPercent: 30, yPercent: 20, duration: 1.3, ease: 'none' }, 0)
+    .to('.cloud__glow--b', { xPercent: -30, yPercent: -20, duration: 1.3, ease: 'none' }, 0);
 
   // ---------- foto della fiera: tendina + parallasse ----------
   gsap.utils.toArray('.about__media').forEach((f, i) => {
@@ -358,17 +358,8 @@
   gsap.ticker.add((t, dt) => { if (!orbitOn) return; spin.drift += dt * 0.00012; placeOrbit(0.35 + spin.scroll + spin.drift); });
   gsap.from('.orb', { autoAlpha: 0, scale: 0, duration: 1, stagger: 0.04, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.orbit', start: 'top 70%' } });
 
-  // ---------- 044 · Milano: la foto si apre a cerchio ----------
-  gsap.fromTo('.milano__media', { clipPath: 'circle(14% at 50% 50%)' }, { clipPath: 'circle(75% at 50% 50%)', ease: 'none', scrollTrigger: { trigger: '.milano', start: 'top 85%', end: 'center 55%', scrub: true } });
-  gsap.fromTo('.milano__media img', { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.milano', start: 'top bottom', end: 'bottom top', scrub: true } });
-
   // ---------- 010 · fascia ticket ----------
   gsap.fromTo('.ticket__run', { xPercent: 0 }, { xPercent: -45, ease: 'none', scrollTrigger: { trigger: '.ticket', start: 'top bottom', end: 'bottom top', scrub: true } });
-
-  // ---------- capitolo Cosmoprof ----------
-  gsap.timeline({ scrollTrigger: { trigger: '.chapter', start: 'top 75%' } })
-    .from('.chapter__logos img', { y: 30, autoAlpha: 0, stagger: 0.15, duration: 1, ease: 'power3.out' })
-    .from('.chapter__logos span', { scale: 0, autoAlpha: 0, duration: 0.6, ease: 'back.out(2)' }, 0.3);
 
   // nav: sfondo pieno dopo l'hero
   const navEl = document.querySelector('.nav');

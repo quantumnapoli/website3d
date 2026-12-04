@@ -11,17 +11,37 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <!-- aprendo direttamente index.html?e=<slug> lo schermo parte già coperto dal viola (niente lampo) -->
-  <script>try { if (/[?&]e=/.test(location.search)) document.documentElement.classList.add('sheet-boot'); } catch (e) {}</script>
+  <!-- index.html?e=<slug>: lo schermo parte già coperto dal viola (niente lampo); altrimenti parte il loading.
+       AESTETICA_GO si risolve quando il loading si apre in due: da lì parte l'ingresso dell'hero. -->
+  <script>
+    (function () {
+      var h = document.documentElement, go;
+      window.AESTETICA_GO = new Promise(function (r) { go = r; });
+      window.__aestGo = go;
+      try {
+        var deep = /[?&]e=/.test(location.search), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (deep) h.classList.add('sheet-boot'); else if (!still) h.classList.add('is-loading');
+        if (deep || still) go();
+      } catch (e) { go(); }
+    })();
+  </script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script src="loader.js" defer></script>
   <script src="data.js" defer></script>
   <script src="main.js" defer></script>
   <script src="dettagli.js" defer></script>
   <script src="scheda.js" defer></script>
 </head>
 <body data-no-webgl>
+  <!-- LOADING: il logo si forma a strisce, poi lo schermo si apre in due sul sito (loader.js) -->
+  <div class="ld" aria-hidden="true">
+    <div class="ld__half ld__half--a"></div>
+    <div class="ld__half ld__half--b"></div>
+    <span class="ld__seam"></span>
+    <p class="ld__count"><span>0</span><i>%</i></p>
+  </div>
   <header class="nav">
     <a class="nav__logo" href="#top" aria-label="Aestetica, inizio pagina"><img src="media/brand/aestetica-29.webp" alt="Aestetica" width="1400" height="412"></a>
     <nav class="nav__links" aria-label="Sezioni">
@@ -82,15 +102,17 @@
       <p class="note">29ª edizione, 7–9 novembre 2026, Mostra d'Oltremare. Dati diffusi dagli organizzatori a fine fiera.</p>
     </section>
 
-    <!-- 4. ESPOSITORI per padiglione: scorrimento orizzontale pinnato (effetto 011 + indicatore 038) -->
-    <section class="sectors" id="espositori" aria-labelledby="sectors-title">
-      <div class="sectors__pin">
-        <div class="section-head sectors__head">
-          <p class="kicker">Aziende espositrici 2026</p>
-          <h2 id="sectors-title">Padiglione per padiglione</h2>
-          <div class="progress" aria-hidden="true"><i></i></div>
+    <!-- 4. ESPOSITORI: nuvola di marchi sparsi in profondità che con lo scroll si compone in una griglia -->
+    <section class="cloud" id="espositori" aria-labelledby="cloud-title">
+      <div class="cloud__pin">
+        <span class="cloud__glow cloud__glow--a" aria-hidden="true"></span>
+        <span class="cloud__glow cloud__glow--b" aria-hidden="true"></span>
+        <div class="cloud__head">
+          <p class="kicker"><span data-count-total>144</span> aziende nel catalogo 2026</p>
+          <h2 id="cloud-title">Chi espone<br>ad Aestetica</h2>
         </div>
-        <div class="sectors__track"></div>
+        <ul class="cloud__grid"></ul>
+        <a class="btn btn--grad cloud__cta" href="#catalogo">Cerca nel catalogo <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -184,36 +206,6 @@
           </div>
         </div>
         <ul class="sr-only orbit__list"></ul>
-      </div>
-    </section>
-
-    <!-- 10. MILANO BEAUTY MATCHING: foto che si apre a cerchio (effetto 044 spotlight reveal) -->
-    <section class="milano" aria-labelledby="milano-title">
-      <div class="milano__media"><img src="media/foto/milano.webp" alt="Aestetica Milano Beauty Matching nel cortile della Scuola Militare Teulié, di sera" loading="lazy" width="670" height="377"></div>
-      <div class="milano__copy">
-        <p class="kicker">Aestetica si estende a Milano</p>
-        <h2 id="milano-title" class="split">Milano Beauty Matching</h2>
-        <p>Il nuovo progetto nato a Milano per intercettare le tendenze del mercato e creare occasioni mirate di incontro, business e confronto nel cuore della Lombardia: una nuova idea di fiera in cui professionisti e consumatori sono protagonisti.</p>
-        <div class="milano__sp">
-          <p class="tier__label">Gold sponsor Milano</p>
-          <img src="media/partner/cofidis.webp" alt="Cofidis" loading="lazy">
-        </div>
-        <a class="btn btn--ghost-light" href="https://aestetica.it/milano-beauty-matching/" target="_blank" rel="noopener">Scopri di più <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
-
-    <!-- 11. COSMOPROF: il nuovo capitolo -->
-    <section class="chapter" aria-labelledby="chapter-title">
-      <div class="chapter__logos">
-        <img src="media/brand/aestetica-29.webp" alt="Aestetica" width="1400" height="412" loading="lazy">
-        <span aria-hidden="true">×</span>
-        <img src="media/partner/cosmoprof.webp" alt="Cosmoprof Worldwide Bologna" width="700" height="165" loading="lazy">
-      </div>
-      <div class="chapter__copy">
-        <p class="kicker">Dal 2027</p>
-        <h2 id="chapter-title" class="split">Un nuovo capitolo, al fianco di BolognaFiere Cosmoprof</h2>
-        <p>BolognaFiere Cosmoprof acquisisce la maggioranza della società organizzatrice di Aestetica Beauty &amp; Wellness Exhibition e di Aestetica Milano Beauty Matching: il network internazionale di Cosmoprof incontra il radicamento storico di Aestetica, per la crescita della bellezza professionale in Italia.</p>
-        <a class="link" href="https://www.cosmoprof.com/media-room/news/bolognafiere-cosmoprof-acquisisce-la-maggioranza-di-aestetica-beauty-wellness-exhibition/" target="_blank" rel="noopener">Leggi il comunicato stampa ↗</a>
       </div>
     </section>
 
