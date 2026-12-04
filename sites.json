@@ -316,6 +316,20 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "davidguetta",
+      "name": "David Guetta",
+      "sector": "music",
+      "official": "https://www.davidguetta.com",
+      "status": "dev",
+      "category": "DJ e produttore · Parigi",
+      "concept": "La notte più lunga — quarant'anni di carriera in un'unica notte, 1.400 tessere a specchio che cambiano forma",
+      "colors": {
+        "bg": "#050505",
+        "fg": "#f3f1ec",
+        "accent": "#c8ff2e"
+      }
     }
   ]
 }
