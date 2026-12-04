@@ -52,7 +52,7 @@
         "rule": "dark-glow",
         "value": "*",
         "files": [
-          "sites/twobuttons/index.html"
+          "sites/2buttons/index.html"
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"

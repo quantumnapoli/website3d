@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Two Buttons — Agenzia</title>
-  <meta name="description" content="Two Buttons: due persone, un'agenzia. Scegli il bottone blu o quello rosso e guarda chi entra in scena.">
+  <title>2Buttons — Agenzia</title>
+  <meta name="description" content="2Buttons: due persone, un'agenzia. Scegli il bottone blu o quello rosso e guarda chi entra in scena.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#060607">
-  <meta property="og:title" content="Two Buttons — Agenzia">
+  <meta property="og:title" content="2Buttons — Agenzia">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23060607'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,11 +24,12 @@
 </head>
 <body class="is-locked">
   <canvas id="gl" aria-hidden="true"></canvas>
+  <button class="sound js-sound" aria-pressed="true" aria-label="Suono"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Suono on</span></button>
 
   <!-- INTRO: caricamento reale, poi la linea si spezza nei due bottoni -->
   <div class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <div class="intro__load" aria-live="polite">
-      <p class="intro__brand"><span class="dot dot--blue"></span><span class="dot dot--red"></span>Two Buttons</p>
+      <p class="intro__brand"><span class="dot dot--blue"></span><span class="dot dot--red"></span>2Buttons</p>
       <p class="intro__count"><span class="js-count">000</span><span class="sr-only"> per cento caricato</span></p>
       <div class="intro__line"><i class="intro__half intro__half--l"></i><i class="intro__half intro__half--r"></i></div>
     </div>
@@ -61,7 +62,7 @@
   </div>
 
   <header class="nav">
-    <a class="nav__logo" href="#top" aria-label="Two Buttons, inizio pagina"><span class="dot dot--blue"></span><span class="dot dot--red"></span><span>Two Buttons</span></a>
+    <a class="nav__logo" href="#top" aria-label="2Buttons, inizio pagina"><span class="dot dot--blue"></span><span class="dot dot--red"></span><span>2Buttons</span></a>
     <nav class="nav__links" aria-label="Sezioni">
       <a href="#chi-siamo">Chi siamo</a>
       <a href="#portfolio">Portfolio</a>
@@ -72,12 +73,12 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__pin">
         <div class="hero__fallback" aria-hidden="true">
-          <img src="media/persona-a.webp" alt="" width="900" height="892">
-          <img src="media/persona-b.webp" alt="" width="900" height="892">
+          <img src="media/persona-a.webp" alt="" width="477" height="680">
+          <img src="media/persona-b.webp" alt="" width="448" height="680">
         </div>
         <div class="hero__copy">
           <p class="hero__kicker"><span class="hero__sep"></span><span class="js-theme-name">Aperto col blu</span></p>
-          <h2 class="hero__title" id="hero-title">Two Buttons</h2>
+          <h2 class="hero__title" id="hero-title">2Buttons</h2>
         </div>
         <div class="hero__side">
           <p class="hero__lead js-lead">Due persone, un'unica agenzia.</p>

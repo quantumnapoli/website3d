@@ -318,21 +318,21 @@
       }
     },
     {
-      "slug": "twobuttons",
-      "name": "Two Buttons",
+      "slug": "2buttons",
+      "name": "2Buttons",
       "sector": "agency",
       "status": "wip",
       "lab": false,
       "category": "Agenzia · sito proprio",
-      "concept": "Due bottoni, due persone: il sito si apre in blu o in rosso e una figura di particelle entra camminando",
+      "concept": "Due bottoni di particelle, due persone a tutto schermo: il sito si apre in blu (onda) o in rosso (esplosione), con suoni sintetizzati",
       "colors": {
         "bg": "#060607",
         "fg": "#f3f2ee",
         "accent": "#3461ff"
       },
-      "netlify": "twobuttons-agenzia",
+      "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
-      "url": "https://twobuttons-agenzia.netlify.app"
+      "url": "https://duebuttons.netlify.app"
     }
   ]
 }

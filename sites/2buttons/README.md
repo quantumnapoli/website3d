@@ -1,4 +1,4 @@
-# Two Buttons — Due bottoni, due persone
+# 2Buttons — Due bottoni, due persone
 
 > Valgono anche `docs/PROMPT-BASE.md` (livello di qualità) e `docs/BRIEF.md` (regole operative), con le deroghe indicate sotto.
 
@@ -12,22 +12,23 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 
 ## Dati del progetto
 
-- **Brand**: Two Buttons (agenzia del committente: è il suo sito, non un concept di un brand terzo)
+- **Brand**: 2Buttons (agenzia del committente: è il suo sito, non un concept di un brand terzo)
 - **Settore** (`sector`): `agency`
 - **Sito ufficiale**: non ancora
-- **Materiali forniti**: una foto della persona 01. Scontornata in locale (rembg, modello `birefnet-portrait`).
-  - `media/persona-a.png` / `persona-b.png`: ritagli 440×436 RGBA dalla testa al petto, da cui si campionano le particelle
-  - `media/persona-a.webp`: versione grande, usata solo senza WebGL
-  - `media/persona-b.png` / `.webp`: seconda persona (selfie), scontornata allo stesso modo, ritaglio 300×297.
+- **Materiali forniti**: foto in studio delle due persone insieme, mezzo busto a braccia conserte (sostituisce le foto
+  precedenti). Scontornata in locale (rembg, modello `birefnet-portrait`) e divisa in due con un taglio verticale netto.
+  - `media/persona-a.png` / `.webp`: persona a sinistra (giacca nera), 477×680 RGBA
+  - `media/persona-b.png` / `.webp`: persona a destra (camicia bianca e gilet), 448×680 RGBA
+  - Le PNG servono al campionamento delle particelle, le webp al fallback senza WebGL.
   - Persone del team indicate dal committente: **Guglielmo** e **Massimo** (ancora da abbinare a 01 e 02; i nomi non sono ancora nel sito).
   - Per sostituire una foto: scontornare, ritagliare sul bounding box (40 px di margine in alto), sovrascrivere i due file
-    (stessa inquadratura testa-petto, mento al 60% dell'altezza: costante `HEAD_V` in `main.js`).
+    (stessa inquadratura a mezzo busto, mento al 40% dell'altezza: costante `HEAD_V` in `main.js`).
 - **Informazioni verificate**: solo il nome. Niente nomi delle persone, servizi, clienti o indirizzi finché non li fornisce il committente.
 
 ## Concept
 
 - **Idea portante**: due bottoni che aprono **la stessa pagina in due modi diversi**. La hero mostra sempre
-  le due persone insieme, affiancate; cambia il colore e il modo in cui le particelle arrivano.
+  le due persone insieme, staccate e a tutto schermo; cambia il colore e il modo in cui le particelle arrivano.
   (Revisione del committente: niente persona che cammina, niente "un bottone = una persona".)
 - **Loader**: contatore reale (immagini + font) sopra una linea che si riempie; a 100 la linea si spezza
   e le due metà diventano i due bottoni (molla elastica).
@@ -37,14 +38,19 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
   la polvere di sfondo viene risucchiata e prende il loro colore, e il cursore sparisce per lasciare reagire la sfera.
   Alla pressione la sfera si comprime; al click esplode, l'altra si disperde e dal punto premuto parte l'onda di gradiente.
   Il `<button>` resta nel DOM come area cliccabile accessibile (etichetta, tastiera, focus). Senza WebGL tornano i bottoni CSS.
-- **Suoni**: in attesa del sito di riferimento del committente.
+- **Suoni** (`sound.js`): sintetizzati con Web Audio, nessun file. Ogni bottone ha la sua voce (blu in La, rosso in Do):
+  ronzio all'hover, click alla pressione, poi l'ingresso: il blu un'onda di rumore che passa da sinistra a destra con un pad,
+  il rosso un boato con implosione e uno schiocco finale. "Riapri" dissolve e rientra col suono dell'altro modo.
+  Tick leggero sui link della nav. Interruttore "Suono on/off" in alto a destra, ricordato in `localStorage`.
+  L'audio si sblocca al primo tocco o tasto (regola dei browser). Il sito di riferimento promesso non è ancora arrivato.
 - **Blu = onda**: le particelle arrivano da sinistra come una corrente che ondeggia e si posano da sinistra a destra.
 - **Rosso = esplosione**: le particelle esplodono dal bottone, riempiono lo schermo e implodono nei due volti.
-- **Ritratti**: stessa inquadratura testa-petto per entrambi, circa 56k particelle a persona su desktop
-  e 22k su mobile, più dense sul volto e dove c'è dettaglio (occhi, occhiali, barba). Le luci sono bianche,
+- **Ritratti**: stessa inquadratura a mezzo busto per entrambi, circa 72k particelle a persona su desktop
+  e 26k su mobile, più dense sul volto e dove c'è dettaglio (occhi, occhiali, barba). Le luci sono bianche,
   le ombre nel colore scelto, il contorno è acceso e il bordo basso è sfumato. Ruotano un po' col puntatore
   e le particelle si scansano attorno al cursore.
-- **Hero**: titolo "Two Buttons" in basso a sinistra; testo e bottone "Riapri col rosso/blu" in basso a destra.
+- **Hero**: titolo "2Buttons" in basso a sinistra; testo e bottone "Riapri col rosso/blu" in basso a destra
+  (con un velo scuro dietro, perché i ritratti arrivano fino al bordo).
   Il bottone fa esplodere i ritratti e li fa rientrare nell'altro modo.
 - **Scroll**: hero pinnata, i ritratti si sciolgono in polvere che sale e il titolo svanisce.
 - **Palette provvisoria**: nero `#060607`, carta `#f3f2ee`, blu `#3461ff` / `#0a1f6e`, rosso `#ff3b47` / `#5c0a12`
@@ -82,6 +88,7 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 
 ## Stato e note
 
-- URL: https://twobuttons-agenzia.netlify.app (Netlify `twobuttons-agenzia`)
+- URL: https://duebuttons.netlify.app (Netlify `duebuttons`). `2buttons.netlify.app` è già preso da un altro account:
+  serve un altro nome o un dominio proprio.
 - Stato: intro, loader e hero pronti, con le due persone. "Chi siamo" e "Portfolio" sono segnaposto.
-- Prossimi passi: abbinare i nomi a blu/rosso, testi reali, palette definitiva, sezioni Chi siamo e Portfolio.
+- Prossimi passi: ricostruzione 3D dei due (img2threejs), abbinare i nomi Guglielmo/Massimo, testi reali, palette definitiva, sezioni Chi siamo e Portfolio.

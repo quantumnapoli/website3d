@@ -1,12 +1,14 @@
-// Two Buttons — intro a due bottoni + hero particellare con le due persone insieme.
+// 2Buttons — intro a due bottoni + hero particellare con le due persone insieme.
 // Flusso: caricamento reale → la linea si spezza nei due bottoni → il bottone premuto apre il sito
 // col suo gradiente e il suo modo di entrare:
 //   blu   = "onda": le particelle arrivano da sinistra come una corrente e si posano da sinistra a destra;
 //   rosso = "esplosione": le particelle esplodono dal bottone, riempiono lo schermo e implodono nei volti.
-// La pagina che si apre è la stessa: Two Buttons, le due persone affiancate.
+// La pagina che si apre è la stessa: 2Buttons, le due persone staccate, a tutto schermo.
+// Suoni: sound.js (Web Audio sintetizzato, nessun file).
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, createStage, smoothScroll, customCursor, noWebGLFallback,
 } from './_shared/engine/core.js';
+import * as sfx from './sound.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#3461ff', c2: '#0a1f6e', glow: '#8fa8ff', other: 'red', kicker: 'Aperto col blu', lead: "Due persone, un'unica agenzia. Il blu ci porta come un'onda.", switch: 'Riapri col rosso' },
@@ -21,7 +23,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 const html = document.documentElement;
 let useGL = webglAvailable() && !new URLSearchParams(location.search).has('nogl');
-const N = isMobile ? 22000 : 56000; // particelle per persona
+const N = isMobile ? 26000 : 72000; // particelle per persona
 
 /* ------------------------------------------------------------------ */
 /* Caricamento con progresso reale                                     */
@@ -47,7 +49,7 @@ function track(promises) {
 /* ------------------------------------------------------------------ */
 // Le due foto hanno la stessa inquadratura (testa-petto, testa alla stessa altezza).
 // Coordinate normalizzate: altezza del ritaglio = 1, x centrata, y = 0 in alto.
-const HEAD_V = 0.6; // il mento cade al 60% dell'altezza
+const HEAD_V = 0.4; // il mento cade al 40% dell'altezza (mezzo busto a braccia conserte)
 
 function samplePersona(img, n) {
   const W = img.naturalWidth, H = img.naturalHeight;
@@ -164,7 +166,7 @@ void main(){
   gl_PointSize = uSize * (.6 + aRnd.w * .7) * (1. + aLE.y * .4) * mix(1.4, 1., settle) / -mv.z;
   vLum = aLE.x; vEdge = aLE.y; vSettle = settle;
   // bordo basso sfumato (il ritaglio finisce al petto)
-  float fade = mix(1., smoothstep(-1., -.8, position.y), settle);
+  float fade = mix(1., smoothstep(-1., -.74, position.y), settle);
   vAlpha = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade;
 }`;
 
@@ -301,15 +303,16 @@ function computeLayout() {
   const { h, w } = visibleAt(0);
   layout.visH = h; layout.visW = w;
   const wide = !isMobile && window.innerWidth > window.innerHeight * 0.9;
-  // le due persone affiancate, spalle che si sfiorano, sopra il titolo
-  const Hp = wide ? Math.min(h * 0.6, w * 0.32) : Math.min(h * 0.4, w * 0.62);
-  const top = wide ? h / 2 - h * 0.13 : h / 2 - h * 0.26;
-  const gap = Hp * (wide ? 0.47 : 0.41);
+  // le due persone staccate, a tutto schermo: mezzo busto che scende fino al bordo basso
+  const asp = Math.max(...people.map((p) => p.aspect));
+  const Hp = wide ? Math.min(h * 0.96, (w * 0.42) / asp) : Math.min(h * 0.46, (w * 0.64) / asp);
+  const top = wide ? h / 2 - h * 0.05 : h / 2 - h * 0.12;
+  const cx = wide ? w * 0.235 : w * 0.25;
   people.forEach((p, i) => {
     p.u.uPScale.value = Hp;
-    p.u.uPOrigin.value.set(i === 0 ? -gap : gap, top, i === 0 ? 0 : -0.05);
+    p.u.uPOrigin.value.set(i === 0 ? -cx : cx, top, 0);
     p.u.uVisW.value = w;
-    p.u.uSize.value = (wide ? 30 : 24) * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
+    p.u.uSize.value = (wide ? 32 : 24) * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
   });
   if (bg) {
     bg.material.uniforms.uAspect.value = window.innerWidth / window.innerHeight;
@@ -377,7 +380,7 @@ function buildScene(imgs) {
     }));
     pts.frustumCulled = false;
     scene.add(pts);
-    people.push({ pts, u });
+    people.push({ pts, u, aspect: data.aspect });
   }
 
   // due sfere-bottone (punti distribuiti su una spirale di Fibonacci)
@@ -531,6 +534,9 @@ function choose(theme, btn) {
   busy = true;
   if (introTl) introTl.progress(1).kill();
   document.body.classList.remove('on-orb');
+  sfx.unlock();
+  sfx.humStop('blue'); sfx.humStop('red');
+  playEntrance(theme, 0.25);
   const th = THEMES[theme];
   const r = btn.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -571,6 +577,13 @@ function choose(theme, btn) {
     .to(S, { mouseF: 1, duration: 0.8 }, 0.6 + dur);
 }
 
+// suono dell'ingresso, allineato all'animazione delle particelle
+function playEntrance(theme, delay) {
+  if (reducedMotion) return;
+  if (theme === 'blue') sfx.waveIn(delay, 0.35 + ENTER_DUR.blue * 0.62);
+  else sfx.burst(delay, 0.35 + ENTER_DUR.red * 0.78);
+}
+
 // "Riapri col rosso/blu": stessa pagina, si rientra nell'altro modo
 function reopen() {
   if (busy || !current) return;
@@ -586,6 +599,8 @@ function reopen() {
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const dur = reducedMotion ? 0.5 : ENTER_DUR[next];
     gsap.to(S, { mouseF: 0, duration: 0.4 });
+    sfx.dissolve();
+    playEntrance(next, 1.0);
     gsap.timeline({ onComplete: () => { busy = false; } })
       .to(['.hero__copy', '.hero__side'], { autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, 0)
       .to(people.map((p) => p.u.uExplode), { value: 1, duration: 1.2, ease: 'power2.in' }, 0)
@@ -650,12 +665,17 @@ function intro() {
     const th = THEMES[btn.dataset.theme];
     const orb = useGL ? orbs[btn.dataset.theme] : null;
     if (orb) {
-      btn.addEventListener('pointerdown', () => { if (!busy) gsap.to(orb.u.uPress, { value: 1, duration: 0.18, ease: 'power2.out' }); });
+      btn.addEventListener('pointerdown', () => {
+        if (busy) return;
+        sfx.unlock(); sfx.press(btn.dataset.theme);
+        gsap.to(orb.u.uPress, { value: 1, duration: 0.18, ease: 'power2.out' });
+      });
       const up = () => { if (!busy) gsap.to(orb.u.uPress, { value: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }); };
       btn.addEventListener('pointerup', up);
       btn.addEventListener('pointercancel', up);
     }
     const hover = () => {
+      if (!busy) sfx.humStart(btn.dataset.theme);
       if (orb) document.body.classList.add('on-orb');
       if (orb && !busy) gsap.to(orb.u.uHover, { value: 1, duration: 0.7, ease: 'power3.out' });
       if (busy || !useGL) return;
@@ -665,6 +685,7 @@ function intro() {
       S.dustTint = rgb(th.glow);
     };
     const leave = () => {
+      sfx.humStop(btn.dataset.theme);
       document.body.classList.remove('on-orb');
       if (orb && !busy) { gsap.to(orb.u.uHover, { value: 0, duration: 0.9, ease: 'power2.out' }); gsap.to(orb.u.uPress, { value: 0, duration: 0.4 }); }
       if (busy || !useGL) return; gsap.to(S, { pull: 0, duration: 1, ease: 'power2.out' }); S.dustTint = rgb('#f3f2ee'); };
@@ -719,8 +740,10 @@ async function start() {
   await new Promise((res) => { const iv = setInterval(() => { if (load.shown >= 1) { clearInterval(iv); res(); } }, 50); });
   gsap.ticker.remove(counter);
   customCursor();
+  sfx.setupToggle($('.js-sound'));
   intro();
   $('.js-switch').addEventListener('click', reopen);
+  $$('.nav a').forEach((a) => a.addEventListener('pointerenter', sfx.tick));
 }
 
 start();

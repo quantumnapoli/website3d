@@ -1,4 +1,4 @@
-/* Two Buttons — palette provvisoria (da rivedere col committente) */
+/* 2Buttons — palette provvisoria (da rivedere col committente) */
 :root {
   --ink: #060607;
   --paper: #f3f2ee;
@@ -87,6 +87,21 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .on-orb .cursor { opacity: 0; }
 .gl-orbs .tb:focus-visible { outline: 1px solid var(--paper); outline-offset: 10px; }
 
+/* ---------- SUONO ---------- */
+.sound { position: fixed; top: calc(var(--pad) - 9px); right: var(--pad); z-index: 70; display: flex; align-items: center; gap: 10px;
+  height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(243 242 238 / .16); background: rgb(6 6 7 / .4);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font: 400 13px/1 var(--mono); letter-spacing: .04em; color: var(--muted);
+  transition: color .3s, border-color .3s; }
+.sound:hover { color: var(--paper); border-color: rgb(243 242 238 / .35); }
+.sound:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+.sound__bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.sound__bars i { width: 2px; height: 3px; border-radius: 1px; background: currentColor; }
+.sound.is-on .sound__bars i { animation: eq 1.1s ease-in-out infinite; }
+.sound.is-on .sound__bars i:nth-child(2) { animation-delay: -.4s; }
+.sound.is-on .sound__bars i:nth-child(3) { animation-delay: -.8s; }
+.sound.is-on .sound__bars i:nth-child(4) { animation-delay: -.2s; }
+@keyframes eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+
 /* ---------- NAV ---------- */
 .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
   padding: var(--pad); pointer-events: none; opacity: 0; visibility: hidden; }
@@ -94,7 +109,7 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .nav__logo { display: flex; align-items: center; gap: 6px; font: 500 15px/1 var(--font); letter-spacing: -.01em; }
 .nav__logo .dot { width: 9px; height: 9px; }
 .nav__logo .dot--red { margin-right: 8px; }
-.nav__links { display: flex; gap: clamp(18px, 3vw, 40px); }
+.nav__links { display: flex; gap: clamp(18px, 3vw, 40px); margin-right: 150px; }
 .nav__links a { position: relative; font: 400 14px/1 var(--font); color: var(--muted); transition: color .3s; }
 .nav__links a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease); }
 .nav__links a:hover { color: var(--paper); }
@@ -105,7 +120,10 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .hero__pin { position: relative; height: 100svh; overflow: hidden; }
 .hero__copy, .hero__side { position: absolute; bottom: clamp(32px, 7vh, 80px); visibility: hidden; }
 .hero__copy { left: var(--pad); }
-.hero__side { right: var(--pad); display: grid; justify-items: end; gap: 22px; text-align: right; }
+.hero__side { isolation: isolate; right: var(--pad); display: grid; justify-items: end; gap: 22px; text-align: right; }
+/* velo scuro dietro al testo: i ritratti a tutto schermo ci passano sotto */
+.hero__side::before { content: ''; position: absolute; inset: -90px -60px -70px -120px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgb(6 6 7 / .8), rgb(6 6 7 / .5) 55%, transparent); }
 .hero__kicker { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font: 400 13px/1 var(--mono); letter-spacing: .04em; color: var(--muted); }
 .hero__sep { width: 36px; height: 1px; background: var(--accent); }
 .hero__title { margin: 0; font: 500 clamp(52px, 8.6vw, 148px)/.86 var(--font); letter-spacing: -.06em; white-space: nowrap; overflow: hidden; padding-bottom: .06em; }
@@ -143,10 +161,13 @@ body.is-locked { overflow: hidden; height: 100svh; }
   .hero__copy { bottom: calc(var(--pad) + 150px + env(safe-area-inset-bottom)); }
   .hero__title { font-size: clamp(52px, 16.5vw, 84px); }
   .hero__side { left: var(--pad); right: var(--pad); bottom: calc(var(--pad) + env(safe-area-inset-bottom)); justify-items: start; text-align: left; gap: 16px; }
-  .nav__links { gap: 16px; }
+  .nav__links { gap: 16px; margin-right: 58px; }
+  .sound { padding: 0 11px; }
+  .sound__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .no-webgl .hero__fallback { width: 94vw; top: 14%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tb__ring { animation: none; opacity: 0; }
+  .sound.is-on .sound__bars i { animation: none; height: 8px; }
 }
