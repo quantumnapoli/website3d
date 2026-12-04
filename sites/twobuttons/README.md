@@ -18,9 +18,11 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - **Materiali forniti**: una foto della persona 01. Scontornata in locale (rembg, modello `birefnet-portrait`).
   - `media/persona-a.png`: ritaglio 300×458 RGBA, da cui si campionano le particelle
   - `media/persona-a.webp`: versione grande, usata solo senza WebGL
-  - `media/persona-b.*`: **per ora sono una copia di persona-a**. Quando arriva la seconda foto, si scontorna,
-    si ritaglia sul bounding box (margine 40 px in alto e ai lati, taglio ai fianchi come la prima) e si
-    sovrascrivono questi due file. Il codice non va toccato.
+  - `media/persona-b.png` / `.webp`: seconda persona (selfie), scontornata allo stesso modo, ritaglio 300×297.
+  - Persone del team indicate dal committente: **Guglielmo** e **Massimo** (ancora da abbinare a 01 e 02; i nomi non sono ancora nel sito).
+  - Per sostituire una foto: scontornare, ritagliare sul bounding box (40 px di margine in alto), sovrascrivere i due file
+    e regolare in `main.js` l'oggetto `PERSONAS` (`bodyH` = metri di corpo inquadrati, `headV` = altezza del mento
+    in frazione del ritaglio, `frame` = altezza del ritratto rispetto allo schermo).
 - **Informazioni verificate**: solo il nome. Niente nomi delle persone, servizi, clienti o indirizzi finché non li fornisce il committente.
 
 ## Concept
@@ -74,5 +76,6 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 
 ## Stato e note
 
-- Stato: intro, loader e hero pronti. "Chi siamo" e "Portfolio" sono segnaposto.
-- Prossimi passi: seconda foto, nomi e testi reali, palette definitiva, sezioni Chi siamo e Portfolio.
+- URL: https://twobuttons-agenzia.netlify.app (Netlify `twobuttons-agenzia`)
+- Stato: intro, loader e hero pronti, con le due persone. "Chi siamo" e "Portfolio" sono segnaposto.
+- Prossimi passi: abbinare i nomi a blu/rosso, testi reali, palette definitiva, sezioni Chi siamo e Portfolio.

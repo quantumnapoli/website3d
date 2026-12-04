@@ -329,7 +329,10 @@
         "bg": "#060607",
         "fg": "#f3f2ee",
         "accent": "#3461ff"
-      }
+      },
+      "netlify": "twobuttons-agenzia",
+      "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
+      "url": "https://twobuttons-agenzia.netlify.app"
     }
   ]
 }

@@ -90,9 +90,14 @@ const restJ = (i) => [REST[i * 3], REST[i * 3 + 1], REST[i * 3 + 2]];
 /* ------------------------------------------------------------------ */
 /* Campionamento del ritratto in particelle                            */
 /* ------------------------------------------------------------------ */
-const BODY_H = 0.86; // il ritratto copre circa 86 cm di corpo, dalla testa ai fianchi
+// Ogni foto ha un'inquadratura diversa: bodyH = quanti metri di corpo copre il ritaglio (dalla testa al bordo basso),
+// headV = dove finisce la testa (mento) in frazione dell'altezza, frame = altezza del ritratto rispetto allo schermo.
+const PERSONAS = {
+  a: { bodyH: 0.86, headV: 0.31, frame: 1.02 }, // mezzo busto, fino ai fianchi
+  b: { bodyH: 0.42, headV: 0.6, frame: 0.94 }, // selfie, fino al petto
+};
 
-function samplePersona(img, n) {
+function samplePersona(img, n, cfg) {
   const W = img.naturalWidth, H = img.naturalHeight;
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
@@ -107,20 +112,25 @@ function samplePersona(img, n) {
     if (A(x, y) > 140) { cand.push(y * W + x); if (x < minX[y]) minX[y] = x; if (x > maxX[y]) maxX[y] = x; }
   }
 
+  // livelli automatici sulla luminosità: foto al sole e foto in interni finiscono con lo stesso contrasto
+  const L = (k) => (0.2126 * d[k * 4] + 0.7152 * d[k * 4 + 1] + 0.0722 * d[k * 4 + 2]) / 255;
+  const smp = Array.from({ length: 4000 }, () => L(cand[(Math.random() * cand.length) | 0])).sort((p, q) => p - q);
+  const lo = smp[Math.floor(smp.length * 0.04)], hi = smp[Math.floor(smp.length * 0.985)];
   const rest = new Float32Array(n * 3), seg = new Float32Array(n * 3), off = new Float32Array(n * 3);
   const le = new Float32Array(n * 2), rnd = new Float32Array(n * 4), dir = new Float32Array(n * 3);
-  const s = BODY_H / H, cx0 = W / 2;
+  const s = cfg.bodyH / H, cx0 = W / 2;
+  const headY = 1.8 - cfg.headV * cfg.bodyH;
   const J = (i) => restJ(i);
   const mixJ = (a, b, t) => { const A0 = J(a), B0 = J(b); return [lerp(A0[0], B0[0], t), lerp(A0[1], B0[1], t), lerp(A0[2], B0[2], t)]; };
 
   // più densità sul volto (testa e collo) per leggere i lineamenti
-  const faceY = H * 0.34;
+  const faceY = H * Math.min(0.75, cfg.headV + 0.04);
   const pick = () => { for (;;) { const k = cand[(Math.random() * cand.length) | 0]; if (k / W < faceY || Math.random() < 0.42) return k; } };
   for (let i = 0; i < n; i++) {
     const k = pick();
     const px = k % W, py = (k / W) | 0;
     const o = k * 4;
-    const lum = (0.2126 * d[o] + 0.7152 * d[o + 1] + 0.0722 * d[o + 2]) / 255;
+    const lum = Math.pow(clamp01((L(k) - lo) / Math.max(0.05, hi - lo)), 1.35);
     let edge = 0;
     for (const [ex, ey] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (A(px + ex, py + ey) < 140) edge = 1;
     // volume: sezione ellittica della riga, così il ritratto ha profondità quando ruota
@@ -135,25 +145,25 @@ function samplePersona(img, n) {
     const u = Math.random() * 2 - 1, th = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
     dir.set([r * Math.cos(th), u, r * Math.sin(th)], i * 3);
 
-    // assegnazione all'osso: testa, braccia ai lati, busto; una parte del busto basso diventa le gambe
+    // assegnazione all'osso: la testa resta quella della foto (riconoscibile anche mentre cammina),
+    // il resto del corpo si distribuisce su busto, braccia e gambe, qualunque sia l'inquadratura della foto
     let a, b, t, ox, oy, oz;
-    const armX = 0.165;
-    if (y > 1.535) { a = b = 3; t = 0; const j = J(3); ox = x - j[0]; oy = y - j[1]; oz = z - j[2]; }
-    else if (Math.abs(x) > armX && y < 1.43) {
-      const sd = x < 0 ? 4 : 7;
-      const tt = clamp01((1.45 - y) / 0.55);
-      if (tt < 0.5) { a = sd; b = sd + 1; t = tt * 2; } else { a = sd + 1; b = sd + 2; t = (tt - 0.5) * 2; }
-      const m = mixJ(a, b, t); ox = x - m[0]; oy = y - m[1]; oz = z - m[2];
-    } else if (y < 1.16 && Math.random() < 0.55) {
+    const ang = Math.random() * Math.PI * 2, rr = Math.sqrt(Math.random());
+    const part = Math.random();
+    if (y > headY) { a = b = 3; t = 0; const j = J(3); ox = x - j[0]; oy = y - j[1] + (1.68 - j[1]); oz = z - j[2]; }
+    else if (part < 0.4) {
+      a = 0; b = 2; t = Math.random();
+      ox = Math.cos(ang) * rr * (0.15 + t * 0.04); oy = 0; oz = Math.sin(ang) * rr * 0.1;
+    } else if (part < 0.62) {
+      const sd = Math.random() < 0.5 ? 4 : 7;
+      a = Math.random() < 0.5 ? sd : sd + 1; b = a + 1; t = Math.random();
+      ox = Math.cos(ang) * rr * 0.045; oy = 0; oz = Math.sin(ang) * rr * 0.045;
+    } else {
       const sd = Math.random() < 0.5 ? 10 : 13;
       const thighSeg = Math.random() < 0.52;
       a = thighSeg ? sd : sd + 1; b = a + 1; t = Math.random();
-      const rad = (thighSeg ? 0.075 - t * 0.02 : 0.05 - t * 0.015) * Math.sqrt(Math.random());
-      const ang = Math.random() * Math.PI * 2;
+      const rad = (thighSeg ? 0.075 - t * 0.02 : 0.05 - t * 0.015) * rr;
       ox = Math.cos(ang) * rad; oy = 0; oz = Math.sin(ang) * rad;
-    } else {
-      a = 0; b = 2; t = clamp01((y - 0.95) / 0.55);
-      const m = mixJ(a, b, t); ox = x - m[0]; oy = y - m[1]; oz = z - m[2];
     }
     seg.set([a, b, t], i * 3);
     off.set([ox, oy, oz], i * 3);
@@ -171,7 +181,7 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 
 const personaVert = /* glsl */`
 uniform vec3 uJ[${NJ}];
-uniform float uYaw, uWScale, uAppear, uMorph, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF;
+uniform float uYaw, uWScale, uAppear, uMorph, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uBodyH;
 uniform vec3 uOrigin, uPOrigin, uMouse;
 attribute vec3 aSeg; attribute vec3 aOff; attribute vec4 aRnd; attribute vec2 aLE; attribute vec3 aDir;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vMorph;
@@ -195,7 +205,7 @@ void main(){
 
   // repulsione dal puntatore (solo a ritratto composto)
   vec2 dm = p.xy - uMouse.xy; float dd = length(dm);
-  p.xy += dm / max(dd, 1e-3) * uMouseF * exp(-dd * dd * 2.2) * 0.45 * (0.5 + aRnd.z);
+  p.xy += dm / max(dd, 1e-3) * uMouseF * exp(-dd * dd * 4.) * 0.3 * (0.5 + aRnd.z);
 
   // esplosione (cambio persona) e dispersione con lo scroll
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
@@ -205,7 +215,8 @@ void main(){
   gl_Position = projectionMatrix * mv;
   gl_PointSize = uSize * (0.55 + aRnd.w * 0.9) * (1. + aLE.y * 0.6) / -mv.z;
   vLum = aLE.x; vEdge = aLE.y; vMorph = m;
-  vAlpha = ap * (1. - uExplode) * (1. - uScatter * 0.8);
+  float fade = mix(1., smoothstep(0., .14, (position.y - (1.8 - uBodyH)) / uBodyH), m);
+  vAlpha = ap * (1. - uExplode) * (1. - uScatter * 0.8) * fade;
 }`;
 
 const personaFrag = /* glsl */`
@@ -295,14 +306,11 @@ function computeLayout() {
   const { h, w } = visibleAt(0);
   layout.visH = h; layout.visW = w;
   const portrait = !isMobile && window.innerWidth > window.innerHeight * 0.9;
+  layout.wide = portrait;
   if (portrait) {
-    const H = h * 1.02;
-    layout.g = H / BODY_H;
     layout.top = h / 2 - h * 0.08;
-    layout.px = Math.min(w * 0.2, w / 2 - (H * 0.66) / 2 + 0.2);
+    layout.px = w * 0.2;
   } else {
-    const H = Math.min(h * 0.64, (w * 1.25) / 0.66);
-    layout.g = H / BODY_H;
     layout.top = h / 2 - h * 0.41;
     layout.px = 0;
   }
@@ -314,8 +322,12 @@ function computeLayout() {
     bg.material.uniforms.uFocus.value.set(fx, fy);
   }
   Object.values(personas).forEach((p) => {
-    p.u.uPScale.value = layout.g;
-    p.u.uPOrigin.value.set(layout.px, layout.top - 1.8 * layout.g, 0);
+    const H = portrait ? h * p.cfg.frame : Math.min(h * 0.64 * p.cfg.frame, (w * 1.25) / p.aspect);
+    const g = H / p.cfg.bodyH;
+    const px = portrait ? Math.min(layout.px, w / 2 - (H * p.aspect) / 2 + 0.4 * H) : 0;
+    p.u.uPScale.value = g;
+    p.u.uBodyH.value = p.cfg.bodyH;
+    p.u.uPOrigin.value.set(px, layout.top - 1.8 * g, 0);
     p.u.uSize.value = (isMobile ? 34 : 46) * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
   });
 }
@@ -362,7 +374,7 @@ function buildScene(imgs) {
 
   // due persone, una per bottone (la seconda per ora usa la stessa foto)
   for (const key of ['a', 'b']) {
-    const data = samplePersona(imgs[key], N);
+    const data = samplePersona(imgs[key], N, PERSONAS[key]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(data.rest, 3));
     g.setAttribute('aSeg', new THREE.BufferAttribute(data.seg, 3));
@@ -373,7 +385,7 @@ function buildScene(imgs) {
     const u = {
       uJ: { value: Array.from({ length: NJ }, () => new THREE.Vector3()) },
       uYaw: { value: 0 }, uWScale: { value: 1.3 }, uAppear: { value: 0 }, uMorph: { value: 0 }, uExplode: { value: 0 }, uScatter: { value: 0 },
-      uTime: { value: 0 }, uTilt: { value: 0 }, uSize: { value: 40 }, uPScale: { value: 1 }, uMouseF: { value: 0 },
+      uTime: { value: 0 }, uTilt: { value: 0 }, uSize: { value: 40 }, uPScale: { value: 1 }, uMouseF: { value: 0 }, uBodyH: { value: 1 },
       uOrigin: { value: new THREE.Vector3() }, uPOrigin: { value: new THREE.Vector3() }, uMouse: { value: new THREE.Vector3(99, 99, 0) },
       uC1: { value: new THREE.Vector3() }, uGlow: { value: new THREE.Vector3() },
     };
@@ -382,7 +394,7 @@ function buildScene(imgs) {
     }));
     pts.frustumCulled = false; pts.visible = false;
     scene.add(pts);
-    personas[key] = { pts, u, walk: { t: 0, amp: 1, turn: 0, side: -1, dist: 0 }, joints: new Float32Array(NJ * 3) };
+    personas[key] = { pts, u, cfg: PERSONAS[key], aspect: imgs[key].naturalWidth / imgs[key].naturalHeight, walk: { t: 0, amp: 1, turn: 0, side: -1, dist: 0 }, joints: new Float32Array(NJ * 3) };
   }
 
   computeLayout();
