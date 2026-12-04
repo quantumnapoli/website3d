@@ -322,7 +322,10 @@
       "name": "Emanuele Esposito",
       "sector": "music",
       "official": "https://emanueleesposito.komi.io/",
-      "status": "dev",
+      "netlify": "emanueleesposito-concept",
+      "siteId": "c861c8f3-28bc-4021-819a-33007d50b241",
+      "url": "https://emanueleesposito-concept.netlify.app",
+      "status": "live",
       "category": "DJ & producer · Napoli",
       "concept": "Lato A / Lato B — studio e club, un sito flat di testi e linee",
       "colors": {

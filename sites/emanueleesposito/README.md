@@ -102,8 +102,8 @@ videoclip ufficiali, podcast).
 
 ## Stato e note
 
-- Stato: completo in locale, non ancora pubblicato su Netlify (serve un progetto Netlify nuovo).
-- URL: —
+- Stato: pubblicato su Netlify (progetto `emanueleesposito-concept`); `test-sites.mjs --remote` PASS sul sito live.
+- URL: https://emanueleesposito-concept.netlify.app
 - Pesi: pagina ~11 MB (16 clip da 0,2–1 MB caricate solo quando entrano in vista, scrub 2,2 MB, foto webp ≤ 125 KB).
 - Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 9 (solo dati del press kit e di komi),
   animazioni 9, qualità media 8 (footage da smartphone nei club, autentico ma non uniforme), fluidità 9, mobile 9,
