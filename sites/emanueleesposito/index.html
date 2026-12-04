@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Emanuele Esposito — Lato A / Lato B</title>
-  <meta name="description" content="Emanuele Esposito, DJ, producer e sound engineer da Napoli. House, Afro ed Electronic: lo studio, le tracce, i club nel mondo. Booking e info.">
+  <meta name="description" content="Emanuele Esposito, DJ, producer e sound engineer da Napoli. House, Afro ed Electronic: lo studio, le tracce da ascoltare, i club nel mondo. Booking e info.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#050203">
   <meta property="og:title" content="Emanuele Esposito — Lato A / Lato B">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230d0d0d'/><circle cx='32' cy='32' r='12' fill='%23e3241b'/><circle cx='32' cy='32' r='2.5' fill='%23e7e4e0'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230d0d0d'/><circle cx='32' cy='32' r='12' fill='%23e62b20'/><circle cx='32' cy='32' r='2.5' fill='%23e7e4e0'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" href="media/photo/hero.webp">
+  <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Martian+Mono:wdth,wght@87.5,400..500&family=Onest:wght@400..700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/cut/hero.webp">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script src="_shared/vendor/gsap.min.js" defer></script>
@@ -60,8 +60,8 @@
 
   <main id="top">
 
-    <!-- 1. HERO: la copertina del press kit -->
-    <section class="hero" id="hero">
+    <!-- 1. HERO: la copertina del press kit, con Emanuele scontornato tra le due righe del nome -->
+    <section class="hero" id="hero" data-theme="dark">
       <div class="hero__pin">
         <div class="hero__meta hero__meta--top">
           <span class="lbl">Press kit</span>
@@ -80,7 +80,7 @@
             <circle cx="300" cy="300" r="218" /><circle cx="300" cy="300" r="192" /><circle cx="300" cy="300" r="166" />
             <line x1="300" y1="0" x2="300" y2="40" />
           </svg>
-          <img class="hero__img" src="media/photo/hero.webp" width="1400" height="1980" alt="Emanuele Esposito a braccia conserte, maglietta nera, su fondo nero" fetchpriority="high">
+          <img class="hero__img" src="media/cut/hero.webp" width="1179" height="1600" alt="Emanuele Esposito a braccia conserte, maglietta nera" fetchpriority="high">
         </figure>
 
         <div class="hero__meta hero__meta--bottom">
@@ -98,8 +98,8 @@
       </div>
     </section>
 
-    <!-- 2. BIO: paragrafi che si accendono parola per parola -->
-    <section class="bio" id="bio">
+    <!-- 2. BIO: paragrafi che si accendono parola per parola, un look diverso per ogni paragrafo -->
+    <section class="bio" id="bio" data-theme="light">
       <div class="bio__pin">
         <div class="bio__head">
           <span class="lbl">Biografia</span>
@@ -110,12 +110,18 @@
           <p class="bio__p">Oltre 100 milioni di stream nel mondo e il primo posto su Shazam con <em>It's Not Right</em>.</p>
           <p class="bio__p">Oggi è tra i top artist House, Afro ed Electronic al mondo, con il supporto continuo delle radio e interviste sui magazine di settore.</p>
         </div>
+        <div class="bio__cuts" aria-hidden="true">
+          <span class="bio__ring"></span>
+          <img class="bio__cut" src="media/cut/profile.webp" width="434" height="892" alt="" loading="lazy" decoding="async">
+          <img class="bio__cut" src="media/cut/cover.webp" width="939" height="946" alt="" loading="lazy" decoding="async">
+          <img class="bio__cut" src="media/cut/hands.webp" width="871" height="1284" alt="" loading="lazy" decoding="async">
+        </div>
         <div class="bio__rule"><i></i></div>
       </div>
     </section>
 
     <!-- 3. NUMERI: contatori a rullo -->
-    <section class="numbers" id="numbers">
+    <section class="numbers" id="numbers" data-theme="light">
       <div class="numbers__pin">
         <span class="lbl numbers__lbl">In cifre</span>
         <div class="num" data-num="100">
@@ -137,8 +143,8 @@
       </div>
     </section>
 
-    <!-- 4. STUDIO: audio-lab, ruoli e fader -->
-    <section class="studio" id="studio">
+    <!-- 4. STUDIO: audio-lab, ruoli e fader; per ogni ruolo un look scontornato -->
+    <section class="studio" id="studio" data-theme="light">
       <div class="studio__pin">
         <div class="studio__left">
           <h2 class="studio__role" aria-live="off"><span class="sr-only">Autore, compositore, produttore, sound engineer</span><span class="studio__word" aria-hidden="true"></span></h2>
@@ -151,15 +157,22 @@
           <div class="strip"><span class="strip__n">03</span><div class="strip__rail"><span class="strip__knob"></span></div><span class="strip__lbl">Produttore</span></div>
           <div class="strip"><span class="strip__n">04</span><div class="strip__rail"><span class="strip__knob"></span></div><span class="strip__lbl">Sound eng.</span></div>
         </div>
-        <figure class="studio__photo studio__photo--a"><img src="media/photo/jacket-light.webp" width="1600" height="1067" alt="Emanuele Esposito in giacca di pelle nera su fondo grigio chiaro" loading="lazy" decoding="async"></figure>
-        <figure class="studio__photo studio__photo--b"><img src="media/photo/hoodie.webp" width="1200" height="1571" alt="Emanuele Esposito con felpa arancione, mani in tasca" loading="lazy" decoding="async"></figure>
+        <div class="studio__cuts">
+          <span class="studio__disc" aria-hidden="true"></span>
+          <span class="studio__num" aria-hidden="true">01</span>
+          <img class="studio__cut" src="media/cut/jacket.webp" width="1081" height="1044" alt="Emanuele Esposito in giacca di pelle nera" loading="lazy" decoding="async">
+          <img class="studio__cut" src="media/cut/hoodie.webp" width="811" height="1464" alt="Emanuele Esposito con felpa arancione, mani in tasca" loading="lazy" decoding="async">
+          <img class="studio__cut" src="media/cut/cap.webp" width="945" height="972" alt="Emanuele Esposito con cappellino rosso" loading="lazy" decoding="async">
+          <img class="studio__cut" src="media/cut/tee.webp" width="790" height="975" alt="Emanuele Esposito in maglietta bianca e berretto nero" loading="lazy" decoding="async">
+        </div>
       </div>
     </section>
 
-    <!-- 5. TRACCE: tracklist del Lato A -->
-    <section class="tracks" id="tracks">
+    <!-- 5. TRACCE: tracklist del Lato A, ogni brano si ascolta qui, nel player della pagina -->
+    <section class="tracks" id="tracks" data-theme="light">
       <div class="tracks__head">
         <div>
+          <span class="lbl">Ascolta qui · player integrato</span>
           <h2 class="tracks__title" data-lines>Top tracks<br>dal Lato A</h2>
         </div>
         <svg class="label-disc" viewBox="0 0 300 300" aria-hidden="true">
@@ -171,107 +184,117 @@
           <circle cx="150" cy="150" r="6" class="label-disc__hole" />
         </svg>
       </div>
-      <ol class="tl" aria-label="Top tracks di Emanuele Esposito">
-        <li class="tl__row"><a href="https://open.spotify.com/track/4wQVH74BKfhpEh4Wu1kifm" target="_blank" rel="noopener" aria-label="Pump Up The Jam, ascolta su Spotify">
-          <span class="tl__n">01</span><span class="tl__name">Pump Up The Jam</span><span class="tl__sub">con THEMBA, Kanu</span><span class="tl__year">2026</span><span class="tl__len">3:15</span><span class="tl__go" aria-hidden="true">↗</span>
+      <ol class="tl" aria-label="Top tracks di Emanuele Esposito: apri un brano per ascoltarlo nel player">
+        <li class="tl__row"><a href="https://open.spotify.com/track/4wQVH74BKfhpEh4Wu1kifm" data-track="0" aria-label="Pump Up The Jam, con THEMBA, Kanu: ascolta nel player">
+          <span class="tl__n">01</span><span class="tl__name">Pump Up The Jam</span><span class="tl__sub">con THEMBA, Kanu</span><span class="tl__year">2026</span><span class="tl__len">3:15</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/6czg2GomSIkpaBKk8LWG4z" target="_blank" rel="noopener" aria-label="Waiting For Tonight (feat. Sushy), ascolta su Spotify">
-          <span class="tl__n">02</span><span class="tl__name">Waiting For Tonight</span><span class="tl__sub">con Brawo, Kanu, Sushy</span><span class="tl__year">2026</span><span class="tl__len">3:18</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/6czg2GomSIkpaBKk8LWG4z" data-track="1" aria-label="Waiting For Tonight, con Brawo, Kanu, Sushy: ascolta nel player">
+          <span class="tl__n">02</span><span class="tl__name">Waiting For Tonight</span><span class="tl__sub">con Brawo, Kanu, Sushy</span><span class="tl__year">2026</span><span class="tl__len">3:18</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/4NxH8WWulfXFcMkule2cIB" target="_blank" rel="noopener" aria-label="Raqs Sharqi, ascolta su Spotify">
-          <span class="tl__n">03</span><span class="tl__name">Raqs Sharqi</span><span class="tl__sub"></span><span class="tl__year">2026</span><span class="tl__len">6:23</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/4NxH8WWulfXFcMkule2cIB" data-track="2" aria-label="Raqs Sharqi: ascolta nel player">
+          <span class="tl__n">03</span><span class="tl__name">Raqs Sharqi</span><span class="tl__sub"></span><span class="tl__year">2026</span><span class="tl__len">6:23</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/0O1YaJDvpujsFmugniiFA6" target="_blank" rel="noopener" aria-label="It&#x27;s Not Right (&amp;friends Remake) - Radio Edit, ascolta su Spotify">
-          <span class="tl__n">04</span><span class="tl__name">It&#x27;s Not Right (&amp;friends Remake)</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2025</span><span class="tl__len">3:33</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/0O1YaJDvpujsFmugniiFA6" data-track="3" aria-label="It&#x27;s Not Right (&amp;friends Remake), Radio Edit: ascolta nel player">
+          <span class="tl__n">04</span><span class="tl__name">It&#x27;s Not Right (&amp;friends Remake)</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2025</span><span class="tl__len">3:33</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/3ETDvJBIJvldck2HJVGCmr" target="_blank" rel="noopener" aria-label="Lick It, ascolta su Spotify">
-          <span class="tl__n">05</span><span class="tl__name">Lick It</span><span class="tl__sub">con Dane Carter</span><span class="tl__year">2026</span><span class="tl__len">3:09</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3ETDvJBIJvldck2HJVGCmr" data-track="4" aria-label="Lick It, con Dane Carter: ascolta nel player">
+          <span class="tl__n">05</span><span class="tl__name">Lick It</span><span class="tl__sub">con Dane Carter</span><span class="tl__year">2026</span><span class="tl__len">3:09</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/5KwJQKRkdKNay0O2Jxqj3m" target="_blank" rel="noopener" aria-label="Ababtka, ascolta su Spotify">
-          <span class="tl__n">06</span><span class="tl__name">Ababtka</span><span class="tl__sub">con David Hopperman</span><span class="tl__year">2026</span><span class="tl__len">5:56</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/5KwJQKRkdKNay0O2Jxqj3m" data-track="5" aria-label="Ababtka, con David Hopperman: ascolta nel player">
+          <span class="tl__n">06</span><span class="tl__name">Ababtka</span><span class="tl__sub">con David Hopperman</span><span class="tl__year">2026</span><span class="tl__len">5:56</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/3VFkIypy5xTl9SXeXDjzWB" target="_blank" rel="noopener" aria-label="Mosquito - Radio Edit, ascolta su Spotify">
-          <span class="tl__n">07</span><span class="tl__name">Mosquito</span><span class="tl__sub">Radio Edit · con UAHI</span><span class="tl__year">2026</span><span class="tl__len">3:33</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3VFkIypy5xTl9SXeXDjzWB" data-track="6" aria-label="Mosquito, Radio Edit · con UAHI: ascolta nel player">
+          <span class="tl__n">07</span><span class="tl__name">Mosquito</span><span class="tl__sub">Radio Edit · con UAHI</span><span class="tl__year">2026</span><span class="tl__len">3:33</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/0tR0WBScY8sVQtbUpW6Bqh" target="_blank" rel="noopener" aria-label="Mami Besame - Radio Edit, ascolta su Spotify">
-          <span class="tl__n">08</span><span class="tl__name">Mami Besame</span><span class="tl__sub">Radio Edit · con Aüra, Gianni Romano, Yadilowell</span><span class="tl__year">2025</span><span class="tl__len">2:58</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/0tR0WBScY8sVQtbUpW6Bqh" data-track="7" aria-label="Mami Besame, Radio Edit · con Aüra, Gianni Romano, Yadilowell: ascolta nel player">
+          <span class="tl__n">08</span><span class="tl__name">Mami Besame</span><span class="tl__sub">Radio Edit · con Aüra, Gianni Romano, Yadilowell</span><span class="tl__year">2025</span><span class="tl__len">2:58</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/29djxAa0KfjGHlIp8sp9Mj" target="_blank" rel="noopener" aria-label="Ay Como Hago - RAVENS &amp; Nomis (FR) Radio Edit, ascolta su Spotify">
-          <span class="tl__n">09</span><span class="tl__name">Ay Como Hago</span><span class="tl__sub">RAVENS &amp; Nomis (FR) Radio Edit · con Gianni Romano, Anlly Marín, Yimalá</span><span class="tl__year">2025</span><span class="tl__len">3:10</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/29djxAa0KfjGHlIp8sp9Mj" data-track="8" aria-label="Ay Como Hago, RAVENS &amp; Nomis (FR) Radio Edit · con Gianni Romano, Anlly Marín, Yimalá: ascolta nel player">
+          <span class="tl__n">09</span><span class="tl__name">Ay Como Hago</span><span class="tl__sub">RAVENS &amp; Nomis (FR) Radio Edit · con Gianni Romano, Anlly Marín, Yimalá</span><span class="tl__year">2025</span><span class="tl__len">3:10</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/2iGktFuCVO9lFqo0dVQcBi" target="_blank" rel="noopener" aria-label="Ubba, ascolta su Spotify">
-          <span class="tl__n">10</span><span class="tl__name">Ubba</span><span class="tl__sub">con Maalone (FR)</span><span class="tl__year">2025</span><span class="tl__len">5:14</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/2iGktFuCVO9lFqo0dVQcBi" data-track="9" aria-label="Ubba, con Maalone (FR): ascolta nel player">
+          <span class="tl__n">10</span><span class="tl__name">Ubba</span><span class="tl__sub">con Maalone (FR)</span><span class="tl__year">2025</span><span class="tl__len">5:14</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/25C1COzlDc17y4D4iSh3zr" target="_blank" rel="noopener" aria-label="Shetemba, ascolta su Spotify">
-          <span class="tl__n">11</span><span class="tl__name">Shetemba</span><span class="tl__sub"></span><span class="tl__year">2025</span><span class="tl__len">6:00</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/25C1COzlDc17y4D4iSh3zr" data-track="10" aria-label="Shetemba: ascolta nel player">
+          <span class="tl__n">11</span><span class="tl__name">Shetemba</span><span class="tl__sub"></span><span class="tl__year">2025</span><span class="tl__len">6:00</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/3TAqB4lVLJU5avSDDuQpIL" target="_blank" rel="noopener" aria-label="Find My Way - Emanuele Esposito Remix, ascolta su Spotify">
-          <span class="tl__n">12</span><span class="tl__name">Find My Way</span><span class="tl__sub">Emanuele Esposito Remix · con Sianna</span><span class="tl__year">2025</span><span class="tl__len">3:21</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3TAqB4lVLJU5avSDDuQpIL" data-track="11" aria-label="Find My Way, Emanuele Esposito Remix · con Sianna: ascolta nel player">
+          <span class="tl__n">12</span><span class="tl__name">Find My Way</span><span class="tl__sub">Emanuele Esposito Remix · con Sianna</span><span class="tl__year">2025</span><span class="tl__len">3:21</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/4W3eLpTRL18ulWgCXMFbNm" target="_blank" rel="noopener" aria-label="It&#x27;s Not Right - Radio Edit, ascolta su Spotify">
-          <span class="tl__n">13</span><span class="tl__name">It&#x27;s Not Right</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2022</span><span class="tl__len">3:15</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/4W3eLpTRL18ulWgCXMFbNm" data-track="12" aria-label="It&#x27;s Not Right, Radio Edit: ascolta nel player">
+          <span class="tl__n">13</span><span class="tl__name">It&#x27;s Not Right</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2022</span><span class="tl__len">3:15</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/6J5DMFx2u8pJ9p52eItobl" target="_blank" rel="noopener" aria-label="Clandestin, ascolta su Spotify">
-          <span class="tl__n">14</span><span class="tl__name">Clandestin</span><span class="tl__sub"></span><span class="tl__year">2023</span><span class="tl__len">3:05</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/6J5DMFx2u8pJ9p52eItobl" data-track="13" aria-label="Clandestin: ascolta nel player">
+          <span class="tl__n">14</span><span class="tl__name">Clandestin</span><span class="tl__sub"></span><span class="tl__year">2023</span><span class="tl__len">3:05</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/75WqikxuauMp0htqRbDaqE" target="_blank" rel="noopener" aria-label="Missing, ascolta su Spotify">
-          <span class="tl__n">15</span><span class="tl__name">Missing</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">3:29</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/75WqikxuauMp0htqRbDaqE" data-track="14" aria-label="Missing: ascolta nel player">
+          <span class="tl__n">15</span><span class="tl__name">Missing</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">3:29</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/1LzzlgJHyBuP5TdnOmgFkY" target="_blank" rel="noopener" aria-label="Ay Como Hago - Radio Edit, ascolta su Spotify">
-          <span class="tl__n">16</span><span class="tl__name">Ay Como Hago</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2022</span><span class="tl__len">3:28</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/1LzzlgJHyBuP5TdnOmgFkY" data-track="15" aria-label="Ay Como Hago, Radio Edit: ascolta nel player">
+          <span class="tl__n">16</span><span class="tl__name">Ay Como Hago</span><span class="tl__sub">Radio Edit</span><span class="tl__year">2022</span><span class="tl__len">3:28</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/2QLaiqcNKvZxe3dx3Ns5GZ" target="_blank" rel="noopener" aria-label="Tuwani, ascolta su Spotify">
-          <span class="tl__n">17</span><span class="tl__name">Tuwani</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">7:38</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/2QLaiqcNKvZxe3dx3Ns5GZ" data-track="16" aria-label="Tuwani: ascolta nel player">
+          <span class="tl__n">17</span><span class="tl__name">Tuwani</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">7:38</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/3RBkcrkmx4T4pfBuVbsWuM" target="_blank" rel="noopener" aria-label="I Put A Spell On You, ascolta su Spotify">
-          <span class="tl__n">18</span><span class="tl__name">I Put A Spell On You</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">3:36</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/3RBkcrkmx4T4pfBuVbsWuM" data-track="17" aria-label="I Put A Spell On You: ascolta nel player">
+          <span class="tl__n">18</span><span class="tl__name">I Put A Spell On You</span><span class="tl__sub"></span><span class="tl__year">2022</span><span class="tl__len">3:36</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/7m4bWgzzK8DYLZBjHAIGVv" target="_blank" rel="noopener" aria-label="Nene Man Ni, ascolta su Spotify">
-          <span class="tl__n">19</span><span class="tl__name">Nene Man Ni</span><span class="tl__sub"></span><span class="tl__year">2020</span><span class="tl__len">6:58</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/7m4bWgzzK8DYLZBjHAIGVv" data-track="18" aria-label="Nene Man Ni: ascolta nel player">
+          <span class="tl__n">19</span><span class="tl__name">Nene Man Ni</span><span class="tl__sub"></span><span class="tl__year">2020</span><span class="tl__len">6:58</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
-        <li class="tl__row"><a href="https://open.spotify.com/track/05SglQRoY4nMVNLeSzECin" target="_blank" rel="noopener" aria-label="The Sound of Silence - Original Mix, ascolta su Spotify">
-          <span class="tl__n">20</span><span class="tl__name">The Sound of Silence</span><span class="tl__sub">Original Mix</span><span class="tl__year">2021</span><span class="tl__len">3:28</span><span class="tl__go" aria-hidden="true">↗</span>
+        <li class="tl__row"><a href="https://open.spotify.com/track/05SglQRoY4nMVNLeSzECin" data-track="19" aria-label="The Sound of Silence, Original Mix: ascolta nel player">
+          <span class="tl__n">20</span><span class="tl__name">The Sound of Silence</span><span class="tl__sub">Original Mix</span><span class="tl__year">2021</span><span class="tl__len">3:28</span><span class="tl__go" aria-hidden="true"><i>▶</i></span>
           <span class="tl__fill" aria-hidden="true"></span><span class="tl__rule" aria-hidden="true"></span>
         </a></li>
       </ol>
       <div class="tracks__cta">
-        <a class="btn btn--ink" href="https://open.spotify.com/intl-it/artist/0dnLkdyWw9XCNQhGln0HZU" target="_blank" rel="noopener" data-magnetic><span>Ascolta su Spotify</span><span class="btn__arrow" aria-hidden="true">↗</span></a>
+        <button class="btn btn--ink" type="button" data-artist data-magnetic><span>Tutta la discografia</span><span class="btn__arrow" aria-hidden="true">▶</span></button>
         <a class="link-line" href="https://www.beatport.com/it/artist/emanuele-esposito/59796" target="_blank" rel="noopener">Beatport ↗</a>
-        <a class="link-line" href="https://soundcloud.com/emanueleesposito" target="_blank" rel="noopener">SoundCloud ↗</a>
       </div>
+      <!-- copertina che segue il puntatore sulla tracklist (gsap 030) -->
+      <div class="tl-cover" aria-hidden="true"><img src="media/covers/01.webp" alt="" width="300" height="300"></div>
     </section>
 
-    <!-- 6. GIRO DEL DISCO: l'etichetta rossa riempie lo schermo -->
-    <section class="flip" id="flip">
-      <div class="flip__pin">
-        <p class="flip__hint lbl">Fine del Lato A</p>
-        <div class="flip__disc" aria-hidden="true"><span class="flip__label"></span><span class="flip__hole"></span></div>
-        <h2 class="flip__title"><span class="flip__line">Gira</span><span class="flip__line">il disco</span></h2>
-        <h2 class="flip__b" aria-label="Lato B"><span>Lato</span><span>B</span></h2>
+    <!-- 6. TAGLIO 1: il Lato A si spezza in due, sotto c'è il Lato B (nero) -->
+    <section class="cut cut--h" id="flip" data-from="light" data-to="dark" style="--from: var(--paper); --to: var(--ink); --line: var(--red)">
+      <div class="cut__pin">
+        <div class="cut__under">
+          <canvas class="groove-fx" aria-hidden="true"></canvas>
+          <h2 class="cut__word cut__word--to" aria-label="Lato B"><span>Lato</span> <span class="cut__accent">B</span></h2>
+          <p class="lbl cut__kicker">Il club · House / Afro / Electronic</p>
+        </div>
+        <div class="cut__half cut__half--a">
+          <div class="cut__face">
+            <p class="lbl cut__hint">Fine del Lato A · gira il disco</p>
+            <p class="cut__word cut__word--from" aria-hidden="true">Lato A</p>
+            <p class="cut__count" aria-hidden="true">33⅓ giri</p>
+          </div>
+        </div>
+        <span class="cut__line" aria-hidden="true"></span>
       </div>
     </section>
 
     <!-- 7. CLUB: slow motion ufficiale in scrub -->
-    <section class="club" id="club">
+    <section class="club" id="club" data-theme="dark">
       <div class="club__pin">
         <div class="marquee marquee--1" aria-hidden="true"><span>House — Afro — Electronic — House — Afro — Electronic — </span></div>
         <div class="marquee marquee--2" aria-hidden="true"><span>Napoli — Club — Festival — Napoli — Club — Festival — </span></div>
@@ -289,8 +312,25 @@
       </div>
     </section>
 
-    <!-- 8. MONDO: le clip ufficiali in orizzontale -->
-    <section class="world" id="world">
+    <!-- 8. TAGLIO 2: il nero si apre in verticale, sotto c'è il rosso del mondo -->
+    <section class="cut cut--v" id="cut-world" data-from="dark" data-to="red" style="--from: var(--ink); --to: var(--red); --line: var(--paper)">
+      <div class="cut__pin">
+        <div class="cut__under">
+          <h2 class="cut__word cut__word--to">Il mondo</h2>
+          <p class="lbl cut__kicker">In consolle nel mondo · 16 clip ufficiali</p>
+        </div>
+        <div class="cut__half cut__half--a">
+          <div class="cut__face">
+            <p class="lbl cut__hint">Da Napoli</p>
+            <p class="cut__word cut__word--from" aria-hidden="true">Il club</p>
+          </div>
+        </div>
+        <span class="cut__line" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <!-- 9. MONDO: le clip ufficiali in orizzontale, su rosso -->
+    <section class="world" id="world" data-theme="red">
       <div class="world__pin">
         <div class="world__head">
           <span class="lbl">In consolle nel mondo</span>
@@ -367,12 +407,29 @@
       </div>
     </section>
 
-    <!-- 9. BOOKING -->
-    <section class="booking" id="booking">
+    <!-- 10. TAGLIO 3: il rosso si spezza in diagonale, sotto c'è il booking -->
+    <section class="cut cut--d" id="cut-booking" data-from="red" data-to="dark" style="--from: var(--red); --to: var(--ink); --line: var(--ink)">
+      <div class="cut__pin">
+        <div class="cut__under">
+          <h2 class="cut__word cut__word--to">Booking</h2>
+          <p class="lbl cut__kicker">Info &amp; advertising</p>
+        </div>
+        <div class="cut__half cut__half--a">
+          <div class="cut__face">
+            <p class="lbl cut__hint">Il prossimo club?</p>
+            <p class="cut__word cut__word--from" aria-hidden="true">Next</p>
+          </div>
+        </div>
+        <span class="cut__line" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <!-- 11. BOOKING: ritratto fatto di particelle -->
+    <section class="booking" id="booking" data-theme="dark">
       <div class="booking__grid">
         <div class="booking__copy">
           <span class="lbl lbl--red">● Info &amp; advertising</span>
-          <h2 class="booking__title" data-lines>Booking<br>&amp; info</h2>
+          <h2 class="booking__title" data-lines>Contatti<br>&amp; date</h2>
           <p class="booking__text">Per date, collaborazioni e press: scrivi dal form contatti ufficiale. Le prossime date sono su Bandsintown.</p>
           <div class="booking__cta">
             <a class="btn btn--red" href="https://emanueleesposito.komi.io/" target="_blank" rel="noopener" data-magnetic><span>Contatti e booking</span><span class="btn__arrow" aria-hidden="true">↗</span></a>
@@ -380,14 +437,18 @@
           </div>
           <ul class="socials">
             <li><a href="https://instagram.com/emanueleespositodj/" target="_blank" rel="noopener"><span>Instagram</span><i>↗</i></a></li>
-            <li><a href="https://open.spotify.com/intl-it/artist/0dnLkdyWw9XCNQhGln0HZU" target="_blank" rel="noopener"><span>Spotify</span><i>↗</i></a></li>
+            <li><button type="button" data-artist><span>Spotify</span><i>▶</i></button></li>
             <li><a href="https://youtube.com/@emanueleesposito" target="_blank" rel="noopener"><span>YouTube</span><i>↗</i></a></li>
             <li><a href="https://www.tiktok.com/@emanueleespositodj" target="_blank" rel="noopener"><span>TikTok</span><i>↗</i></a></li>
             <li><a href="https://soundcloud.com/emanueleesposito" target="_blank" rel="noopener"><span>SoundCloud</span><i>↗</i></a></li>
             <li><a href="https://www.beatport.com/it/artist/emanuele-esposito/59796" target="_blank" rel="noopener"><span>Beatport</span><i>↗</i></a></li>
           </ul>
         </div>
-        <figure class="booking__photo"><img src="media/photo/vinyl.webp" width="1300" height="1950" alt="Emanuele Esposito con un vinile rosso davanti al volto" loading="lazy" decoding="async"></figure>
+        <figure class="portrait">
+          <canvas class="portrait__fx" aria-hidden="true"></canvas>
+          <img class="portrait__src" src="media/cut/hero.webp" width="1179" height="1600" alt="Emanuele Esposito a braccia conserte, ritratto composto da particelle" loading="lazy" decoding="async">
+          <figcaption class="portrait__cap lbl">Passa sopra / trascina</figcaption>
+        </figure>
       </div>
       <p class="booking__giant" aria-hidden="true"><span>Emanuele</span><span>Esposito</span></p>
     </section>
@@ -396,5 +457,36 @@
   <footer class="concept-note">
     Concept dimostrativo indipendente, non affiliato né approvato da Emanuele Esposito. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://emanueleesposito.komi.io/" target="_blank" rel="noopener">Sito ufficiale</a>
   </footer>
+
+  <!-- PLAYER: i brani si ascoltano dentro la pagina (embed ufficiale Spotify), mai rimandando fuori -->
+  <div class="player" role="dialog" aria-modal="true" aria-labelledby="player-title" hidden>
+    <div class="player__bg" aria-hidden="true"></div>
+    <div class="player__inner">
+      <div class="player__top">
+        <span class="lbl player__now">Ora sul piatto · <b class="player__n">01</b> / 20</span>
+        <button class="player__close" type="button" aria-label="Chiudi il player"><span>Chiudi</span><i aria-hidden="true"></i></button>
+      </div>
+      <div class="player__deck">
+        <div class="player__disc" aria-hidden="true">
+          <svg class="player__ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" /><circle class="player__ring-p" cx="50" cy="50" r="49" /></svg>
+          <div class="player__vinyl"><img class="player__cover" src="media/covers/artist.webp" alt="" width="300" height="300"><span class="player__hole"></span></div>
+          <span class="player__arm"><i></i></span>
+        </div>
+        <div class="player__info">
+          <h2 class="player__title" id="player-title">—</h2>
+          <p class="player__sub"></p>
+          <div class="player__embed"></div>
+          <div class="player__eq" aria-hidden="true"></div>
+          <div class="player__nav">
+            <button class="player__btn" type="button" data-step="-1"><span aria-hidden="true">←</span> Precedente</button>
+            <button class="player__btn" type="button" data-step="1">Successivo <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="tracks-data">
+[{"id": "4wQVH74BKfhpEh4Wu1kifm", "title": "Pump Up The Jam", "sub": "con THEMBA, Kanu", "year": "2026", "len": "3:15", "cover": "media/covers/01.webp"}, {"id": "6czg2GomSIkpaBKk8LWG4z", "title": "Waiting For Tonight", "sub": "con Brawo, Kanu, Sushy", "year": "2026", "len": "3:18", "cover": "media/covers/02.webp"}, {"id": "4NxH8WWulfXFcMkule2cIB", "title": "Raqs Sharqi", "sub": "", "year": "2026", "len": "6:23", "cover": "media/covers/03.webp"}, {"id": "0O1YaJDvpujsFmugniiFA6", "title": "It's Not Right (&friends Remake)", "sub": "Radio Edit", "year": "2025", "len": "3:33", "cover": "media/covers/04.webp"}, {"id": "3ETDvJBIJvldck2HJVGCmr", "title": "Lick It", "sub": "con Dane Carter", "year": "2026", "len": "3:09", "cover": "media/covers/05.webp"}, {"id": "5KwJQKRkdKNay0O2Jxqj3m", "title": "Ababtka", "sub": "con David Hopperman", "year": "2026", "len": "5:56", "cover": "media/covers/06.webp"}, {"id": "3VFkIypy5xTl9SXeXDjzWB", "title": "Mosquito", "sub": "Radio Edit · con UAHI", "year": "2026", "len": "3:33", "cover": "media/covers/07.webp"}, {"id": "0tR0WBScY8sVQtbUpW6Bqh", "title": "Mami Besame", "sub": "Radio Edit · con Aüra, Gianni Romano, Yadilowell", "year": "2025", "len": "2:58", "cover": "media/covers/08.webp"}, {"id": "29djxAa0KfjGHlIp8sp9Mj", "title": "Ay Como Hago", "sub": "RAVENS & Nomis (FR) Radio Edit · con Gianni Romano, Anlly Marín, Yimalá", "year": "2025", "len": "3:10", "cover": "media/covers/09.webp"}, {"id": "2iGktFuCVO9lFqo0dVQcBi", "title": "Ubba", "sub": "con Maalone (FR)", "year": "2025", "len": "5:14", "cover": "media/covers/10.webp"}, {"id": "25C1COzlDc17y4D4iSh3zr", "title": "Shetemba", "sub": "", "year": "2025", "len": "6:00", "cover": "media/covers/11.webp"}, {"id": "3TAqB4lVLJU5avSDDuQpIL", "title": "Find My Way", "sub": "Emanuele Esposito Remix · con Sianna", "year": "2025", "len": "3:21", "cover": "media/covers/12.webp"}, {"id": "4W3eLpTRL18ulWgCXMFbNm", "title": "It's Not Right", "sub": "Radio Edit", "year": "2022", "len": "3:15", "cover": "media/covers/13.webp"}, {"id": "6J5DMFx2u8pJ9p52eItobl", "title": "Clandestin", "sub": "", "year": "2023", "len": "3:05", "cover": "media/covers/14.webp"}, {"id": "75WqikxuauMp0htqRbDaqE", "title": "Missing", "sub": "", "year": "2022", "len": "3:29", "cover": "media/covers/15.webp"}, {"id": "1LzzlgJHyBuP5TdnOmgFkY", "title": "Ay Como Hago", "sub": "Radio Edit", "year": "2022", "len": "3:28", "cover": "media/covers/16.webp"}, {"id": "2QLaiqcNKvZxe3dx3Ns5GZ", "title": "Tuwani", "sub": "", "year": "2022", "len": "7:38", "cover": "media/covers/17.webp"}, {"id": "3RBkcrkmx4T4pfBuVbsWuM", "title": "I Put A Spell On You", "sub": "", "year": "2022", "len": "3:36", "cover": "media/covers/18.webp"}, {"id": "7m4bWgzzK8DYLZBjHAIGVv", "title": "Nene Man Ni", "sub": "", "year": "2020", "len": "6:58", "cover": "media/covers/19.webp"}, {"id": "05SglQRoY4nMVNLeSzECin", "title": "The Sound of Silence", "sub": "Original Mix", "year": "2021", "len": "3:28", "cover": "media/covers/20.webp"}]
+  </script>
 </body>
 </html>

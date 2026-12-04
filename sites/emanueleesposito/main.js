@@ -1,7 +1,8 @@
 // Emanuele Esposito — Lato A / Lato B
-// Sito flat: nessun WebGL. GSAP + ScrollTrigger + Lenis, si animano solo transform, opacity e clip-path inset.
+// Sito flat: nessun WebGL. GSAP + ScrollTrigger + Lenis, particelle su canvas 2D.
+// Si animano transform, opacity, clip-path inset e l'asse wdth del font variabile (Anybody 50–150).
 // Effetti dal catalogo docs/gsap riscritti qui: 006 (paragrafi parola per parola), 046 (lettere mescolate),
-// 011 (scroll orizzontale), 024 (marquee opposti).
+// 011 (scroll orizzontale), 024 (marquee opposti), 030 (copertina sulla voce della lista).
 
 const gsap = window.gsap;
 const ScrollTrigger = window.ScrollTrigger;
@@ -13,6 +14,8 @@ const isMobile = () => mq.matches;
 const finePointer = window.matchMedia('(pointer: fine)').matches;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 
 /* ---------------- smooth scroll ---------------- */
 let lenis = null;
@@ -31,16 +34,33 @@ $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
 }));
 
 /* ---------------- utilità di split ---------------- */
-function splitChars(el) {
-  const text = el.textContent;
+function splitChars(el, breakable = false) {
+  // ogni parola resta in un blocco indivisibile, così l'a capo cade solo tra le parole
+  const words = el.textContent.split(' ');
   el.textContent = '';
-  return [...text].map((ch) => {
-    const s = document.createElement('span');
-    s.className = 'c';
-    s.textContent = ch === ' ' ? ' ' : ch;
-    el.appendChild(s);
-    return s;
+  const out = [];
+  words.forEach((w, wi) => {
+    const box = document.createElement('span');
+    box.className = 'w';
+    box.style.cssText = 'display:inline-block;white-space:nowrap';
+    [...w].forEach((ch) => {
+      const s = document.createElement('span');
+      s.className = 'c';
+      s.textContent = ch;
+      box.appendChild(s);
+      out.push(s);
+    });
+    el.appendChild(box);
+    if (wi < words.length - 1) {
+      const s = document.createElement('span');
+      s.className = 'c';
+      s.textContent = '\u00a0';
+      el.appendChild(s);
+      if (breakable) el.appendChild(document.createTextNode('\u200b'));
+      out.push(s);
+    }
   });
+  return out;
 }
 function splitWords(el) {
   // conserva i tag inline (em, strong) parola per parola
@@ -73,16 +93,62 @@ function splitWords(el) {
 }
 const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
+/* ---------------- puntatore e battito condivisi ---------------- */
+const ptr = { x: -9999, y: -9999, t: 0 };
+window.addEventListener('pointermove', (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = performance.now(); }, { passive: true });
+let vel = 0;    // velocità di scroll normalizzata
+let pulse = 0;  // inviluppo della velocità
+let kick = 0;   // "cassa" a 124 bpm circa
+ScrollTrigger.create({ onUpdate: (s) => { vel = Math.min(1, Math.abs(s.getVelocity()) / 3000); } });
+gsap.ticker.add((time) => {
+  pulse = Math.max(vel, pulse * 0.94);
+  vel *= 0.9;
+  kick = reduced ? 0 : Math.pow(Math.max(0, Math.sin(time * Math.PI * 4.13)), 8);
+});
+
 /* ---------------- tema della nav per sezione ---------------- */
-// un solo calcolo per aggiornamento: la nav è scura sulle sezioni chiare (Lato A) e sul disco prima che diventi rosso
-const lightEls = ['#bio', '#numbers', '#studio', '#tracks'].map((q) => document.querySelector(q));
-let flipLight = false;
+// la nav legge il colore della sezione sotto di sé; i tagli cambiano tema a metà della loro animazione
+const themed = $$('[data-theme], .cut');
 function paintTheme() {
   const y = 60;
-  const light = flipLight || lightEls.some((el) => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
-  document.body.classList.toggle('is-light', light);
+  let theme = 'dark';
+  for (const el of themed) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= y && r.bottom > y) { theme = el.dataset.theme || el.dataset.from; break; }
+  }
+  document.body.classList.toggle('is-light', theme === 'light');
+  document.body.classList.toggle('is-red', theme === 'red');
 }
 ScrollTrigger.create({ start: 0, end: 'max', onUpdate: paintTheme, onRefresh: paintTheme });
+
+/* ---------------- lettere elastiche (asse wdth) ---------------- */
+// le lettere vicine al puntatore si allargano, la velocità di scroll le "gonfia" tutte: il nome respira col suono
+function elasticType(chars, { base, max, radius, isOn }) {
+  const w = chars.map(() => base);
+  let idle = true;
+  gsap.ticker.add(() => {
+    if (reduced || !isOn()) {
+      if (!idle) { chars.forEach((c, i) => { w[i] = base; c.style.fontStretch = ''; }); idle = true; }
+      return;
+    }
+    const live = finePointer && performance.now() - ptr.t < 1600;
+    if (!live && pulse < 0.02 && idle) return;
+    const rects = live ? chars.map((c) => c.getBoundingClientRect()) : null; // tutte le letture prima delle scritture
+    let moving = false;
+    chars.forEach((c, i) => {
+      let t = base + (max - base) * 0.55 * pulse;
+      if (rects) {
+        const r = rects[i];
+        const d = Math.hypot(ptr.x - (r.left + r.width / 2), (ptr.y - (r.top + r.height / 2)) * 1.4);
+        t += (max - base) * Math.exp(-((d / radius) ** 2));
+      }
+      t = Math.min(max, t);
+      const nw = w[i] + (t - w[i]) * 0.16;
+      if (Math.abs(nw - w[i]) > 0.15) { w[i] = nw; c.style.fontStretch = nw.toFixed(1) + '%'; moving = true; }
+    });
+    idle = !moving;
+  });
+}
 
 /* ---------------- 0. LOADER ---------------- */
 const loader = $('.loader');
@@ -117,10 +183,12 @@ function heroIntro() {
     .to('.hero__figure', { yPercent: 0, autoAlpha: 1, duration: 1.4 }, 0.25)
     .to('.hero__grooves', { rotation: 0, autoAlpha: 1, duration: 2, ease: 'power3.out' }, 0.3)
     .to('.hero__meta > *', { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out' }, 0.7);
+  // il nome si "stira" una volta, come un fader portato a fondo e rilasciato
+  if (!reduced) tl.fromTo(rowChars.flat(), { fontStretch: '50%' }, { fontStretch: '96%', duration: 0.5, ease: 'power2.inOut', stagger: { each: 0.02, from: 'center', yoyo: true, repeat: 1 }, clearProps: 'fontStretch' }, 1.1);
   return tl;
 }
 
-// scroll: il nome si apre, la foto arretra, la persiana diventa la pagina chiara
+// scroll: il nome si apre, Emanuele arretra, la persiana diventa la pagina chiara
 const shutterBars = $$('.shutter--paper i');
 gsap.set(shutterBars, { scaleX: 0 });
 const heroTl = gsap.timeline({
@@ -134,33 +202,34 @@ heroTl
   .to('.hero__meta', { autoAlpha: 0, duration: 0.3 }, 0.35)
   .to(shutterBars, { scaleX: 1, duration: 0.55, ease: 'power2.inOut', stagger: 0.05 }, 0.9);
 
-// spettro: barre guidate da un rumore lento + velocità di scroll
-let vel = 0;
 let heroOn = true;
 ScrollTrigger.create({ trigger: '#hero', start: 'top bottom', end: () => '+=' + window.innerHeight * 2.3, onToggle: (s) => { heroOn = s.isActive; } });
-ScrollTrigger.create({ onUpdate: (s) => { vel = Math.min(1, Math.abs(s.getVelocity()) / 3000); } });
-let pulse = 0;
+let heroReady = false;
+elasticType(rowChars.flat(), { base: 50, max: 112, radius: isMobile() ? 120 : 190, isOn: () => heroOn && heroReady });
+
+// spettro: barre guidate da un rumore lento + velocità di scroll
 if (!reduced) {
   const seeds = bars.map(() => Math.random() * 10);
   gsap.ticker.add((time) => {
-    pulse = Math.max(vel, pulse * 0.94);
-    vel *= 0.9;
     if (!heroOn) return;
-    // "cassa" a 2 Hz circa: il battito dà ritmo anche da fermi
-    const kick = Math.pow(Math.max(0, Math.sin(time * Math.PI * 4.13)), 8) * 0.35;
     for (let i = 0; i < bars.length; i++) {
       const env = 0.55 + 0.45 * Math.sin(i / bars.length * Math.PI);
       const n = 0.5 + 0.5 * Math.sin(time * (1.3 + (i % 5) * 0.37) + seeds[i]) * Math.sin(time * 0.7 + seeds[i] * 2);
-      const v = Math.min(1, 0.08 + env * (n * 0.45 + kick + pulse * 0.9));
+      const v = Math.min(1, 0.08 + env * (n * 0.45 + kick * 0.35 + pulse * 0.9));
       bars[i].style.transform = `scaleY(${v.toFixed(3)})`;
     }
   });
 }
 
-/* ---------------- 2. BIO (gsap 006) ---------------- */
+/* ---------------- 2. BIO (gsap 006) + tre look scontornati ---------------- */
 const paras = $$('.bio__p');
 const paraWords = paras.map((p) => splitWords(p));
 gsap.set(paraWords.flat(), { yPercent: 105 });
+const bioCuts = $$('.bio__cut');
+gsap.set(bioCuts, { clipPath: 'inset(100% 0% 0% 0%)' });
+gsap.set(bioCuts[0], { clipPath: 'inset(0% 0% 0% 0%)' });
+gsap.fromTo('.bio__cuts', { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 12 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: '#bio', start: 'top 75%', end: 'top top', scrub: true } });
+gsap.fromTo('.bio__ring', { scale: 0.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#bio', start: 'top 70%', end: 'top top', scrub: true } });
 const bioCounter = $('.bio__counter b');
 const bioTl = gsap.timeline({
   scrollTrigger: {
@@ -172,7 +241,11 @@ bioTl.to(paraWords[0], { yPercent: 0, duration: 1, stagger: 0.06, ease: 'power3.
 let at = 1.8;
 for (let i = 0; i < paras.length - 1; i++) {
   bioTl.to(paraWords[i], { yPercent: -105, duration: 0.8, stagger: 0.03, ease: 'power3.in' }, at)
-    .to(paraWords[i + 1], { yPercent: 0, duration: 1, stagger: 0.06, ease: 'power3.out' }, at + 0.7);
+    .to(paraWords[i + 1], { yPercent: 0, duration: 1, stagger: 0.06, ease: 'power3.out' }, at + 0.7)
+    // il look cambia con il paragrafo: quello vecchio si chiude verso l'alto, il nuovo sale dal basso
+    .to(bioCuts[i], { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'power3.inOut' }, at + 0.2)
+    .fromTo(bioCuts[i + 1], { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 8 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.9, ease: 'power3.out', immediateRender: false }, at + 0.55)
+    .fromTo('.bio__ring', { scale: 1 }, { scale: 0.82, duration: 0.45, ease: 'power2.in', yoyo: true, repeat: 1, immediateRender: false }, at + 0.3);
   at += 2.4;
 }
 bioTl.to({}, { duration: 0.8 });
@@ -205,12 +278,14 @@ $$('.num').forEach((num) => {
     const steps = +col.dataset.steps;
     gsap.fromTo(col, { yPercent: 0 }, { yPercent: -100 * (steps - 1) / steps, duration: 1.6 + k * 0.25, ease: 'power4.inOut', scrollTrigger: st });
   });
+  // la cifra arriva larga e si stringe fino al condensato
+  if (!reduced) gsap.fromTo($('.num__value', num), { fontStretch: '125%' }, { fontStretch: '50%', duration: 1.6, ease: 'expo.inOut', scrollTrigger: st });
   if (words.length) gsap.from(words, { yPercent: 100, autoAlpha: 0, duration: 1, stagger: 0.12, ease: 'expo.out', scrollTrigger: st });
   gsap.from($('.num__cap', num), { autoAlpha: 0, x: 20, duration: 0.9, ease: 'power3.out', scrollTrigger: st });
 });
 gsap.to('.num__rule--end i', { scaleX: 1, duration: 1.2, ease: 'power3.inOut', scrollTrigger: { trigger: '.num__rule--end', start: 'top 92%' } });
 
-/* ---------------- 4. STUDIO (gsap 046 + fader) ---------------- */
+/* ---------------- 4. STUDIO (gsap 046 + fader + 4 look) ---------------- */
 const roles = ['Autore', 'Compositore', 'Produttore', 'Sound engineer'];
 const wordBox = $('.studio__word');
 wordBox.style.position = 'relative';
@@ -223,7 +298,7 @@ const roleLetters = roles.map((r, i) => {
     const lt = document.createElement('span');
     lt.className = 'lt';
     const inner = document.createElement('span');
-    inner.textContent = ch === ' ' ? ' ' : ch;
+    inner.textContent = ch === ' ' ? '\u00a0' : ch;
     lt.appendChild(inner);
     wd.appendChild(lt);
     letters.push(inner);
@@ -234,25 +309,41 @@ const roleLetters = roles.map((r, i) => {
 gsap.set(roleLetters.flat(), { yPercent: 110 });
 const strips = $$('.strip');
 const knobs = $$('.strip__knob');
+const studioCuts = $$('.studio__cut');
+const studioNum = $('.studio__num');
+gsap.set(studioCuts.slice(1), { clipPath: 'inset(100% 0% 0% 0%)' });
 const knobY = (k) => () => -(knobs[k].parentElement.clientHeight - knobs[k].clientHeight) * 0.82;
+let studioIdx = -1;
+function setStudio(i) {
+  if (i === studioIdx) return;
+  studioIdx = i;
+  strips.forEach((s, k) => s.classList.toggle('is-on', k <= i));
+  studioNum.textContent = String(Math.max(0, i) + 1).padStart(2, '0');
+}
 const studioTl = gsap.timeline({
-  scrollTrigger: { trigger: '#studio', start: 'top top', end: () => '+=' + window.innerHeight * 2.6, pin: '.studio__pin', scrub: 0.6, invalidateOnRefresh: true },
+  scrollTrigger: {
+    trigger: '#studio', start: 'top top', end: () => '+=' + window.innerHeight * 2.6, pin: '.studio__pin', scrub: 0.6, invalidateOnRefresh: true,
+    onUpdate: () => setStudio(Math.min(roles.length - 1, Math.floor(studioTl.time() / 2 + 0.02))),
+    onLeaveBack: () => { studioIdx = -1; strips.forEach((s) => s.classList.remove('is-on')); studioNum.textContent = '01'; },
+  },
 });
 roles.forEach((r, i) => {
   const t = i * 2;
   studioTl.to(shuffle(roleLetters[i]), { yPercent: 0, duration: 0.6, stagger: 0.05, ease: 'power4.out' }, t)
-    .to(knobs[i], { y: knobY(i), duration: 1, ease: 'power2.inOut' }, t)
-    .call(() => strips.forEach((s, k) => s.classList.toggle('is-on', k <= i)), null, t + 0.01);
+    .to(knobs[i], { y: knobY(i), duration: 1, ease: 'power2.inOut' }, t);
+  if (i > 0) {
+    // cambio look: il precedente si chiude a fette verso l'alto, il nuovo sale dal basso, il disco rosso "batte"
+    studioTl.to(studioCuts[i - 1], { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.6, ease: 'power3.inOut' }, t - 0.2)
+      .fromTo(studioCuts[i], { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 10 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.8, ease: 'power3.out', immediateRender: false }, t)
+      .fromTo('.studio__disc', { scale: 1 }, { scale: 0.86, duration: 0.3, ease: 'power2.in', yoyo: true, repeat: 1, immediateRender: false }, t - 0.2)
+      .fromTo(studioNum, { yPercent: 0 }, { yPercent: -18, autoAlpha: 0.2, duration: 0.3, yoyo: true, repeat: 1, ease: 'power2.inOut', immediateRender: false }, t - 0.25);
+  }
   if (i < roles.length - 1) studioTl.to(shuffle(roleLetters[i]), { yPercent: -110, duration: 0.5, stagger: 0.035, ease: 'power3.in' }, t + 1.5);
 });
 studioTl.to({}, { duration: 0.6 });
-// i fader tornano "spenti" se si risale prima della sezione
-ScrollTrigger.create({ trigger: '#studio', start: 'top top', onLeaveBack: () => strips.forEach((s) => s.classList.remove('is-on')) });
-// foto su piani diversi (parallax a 3 livelli: testo fermo, foto A lenta, foto B veloce)
-gsap.fromTo('.studio__photo--a', { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', ease: 'power3.inOut', scrollTrigger: { trigger: '#studio', start: 'top 70%', end: 'top top', scrub: true } });
-gsap.fromTo('.studio__photo--a img', { scale: 1.25 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '#studio', start: 'top bottom', end: 'top top', scrub: true } });
-gsap.fromTo('.studio__photo--a', { y: 0 }, { y: () => -window.innerHeight * 0.12, ease: 'none', scrollTrigger: { trigger: '#studio', start: 'top top', end: () => '+=' + window.innerHeight * 2.6, scrub: true, invalidateOnRefresh: true } });
-gsap.fromTo('.studio__photo--b', { clipPath: 'inset(100% 0 0 0)', y: () => window.innerHeight * 0.2 }, { clipPath: 'inset(0% 0 0 0)', y: () => -window.innerHeight * 0.2, ease: 'none', scrollTrigger: { trigger: '#studio', start: 'top top', end: () => '+=' + window.innerHeight * 2.6, scrub: true, invalidateOnRefresh: true } });
+// ingresso: i look salgono dal basso mentre la sezione arriva
+gsap.fromTo('.studio__cuts', { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 10 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: '#studio', start: 'top 80%', end: 'top top', scrub: true } });
+gsap.fromTo('.studio__disc', { rotation: -90 }, { rotation: 90, ease: 'none', scrollTrigger: { trigger: '#studio', start: 'top bottom', end: () => '+=' + window.innerHeight * 3.6, scrub: true } });
 
 /* ---------------- 5. TRACCE ---------------- */
 function lineReveal(el) {
@@ -277,46 +368,170 @@ ScrollTrigger.batch(tlRows, {
 // il disco gira con lo scroll e accelera con la velocità
 const disc = $('.label-disc');
 let discRot = 0;
+let tracksOn = false;
+ScrollTrigger.create({ trigger: '#tracks', start: 'top bottom', end: 'bottom top', onToggle: (s) => { tracksOn = s.isActive; } });
 gsap.ticker.add(() => {
-  if (reduced) return;
+  if (reduced || !tracksOn) return;
   discRot += 0.25 + pulse * 6;
   disc.style.transform = `rotate(${discRot.toFixed(2)}deg)`;
 });
 
-/* ---------------- 6. GIRO DEL DISCO ---------------- */
-const flipPin = $('.flip__pin');
-const inkShutter = document.createElement('div');
-inkShutter.className = 'shutter shutter--ink';
-inkShutter.setAttribute('aria-hidden', 'true');
-for (let i = 0; i < 10; i++) inkShutter.appendChild(document.createElement('i'));
-flipPin.appendChild(inkShutter);
-gsap.set($$('i', inkShutter), { scaleX: 0, background: '#050203' });
-const flipB = $$('.flip__b span');
-gsap.set(flipB, { yPercent: 110 });
-const discScale = () => {
-  const d = $('.flip__disc').clientWidth * 0.48; // diametro dell'etichetta rossa
-  return (Math.hypot(window.innerWidth, window.innerHeight) / d) * 1.08;
-};
-const flipTl = gsap.timeline({
-  scrollTrigger: {
-    trigger: '#flip', start: 'top top', end: () => '+=' + window.innerHeight * 2.4, pin: flipPin, scrub: 0.6, invalidateOnRefresh: true,
-    onUpdate: (s) => { flipLight = s.isActive && s.progress < 0.5; paintTheme(); },
-    onToggle: (s) => { flipLight = s.isActive && s.progress < 0.5; paintTheme(); },
-  },
+const TRACKS = JSON.parse($('#tracks-data').textContent);
+
+// copertina che segue il puntatore sulla tracklist (gsap 030): ruota con la velocità del gesto
+if (finePointer) {
+  const cover = $('.tl-cover');
+  const coverImg = $('img', cover);
+  const cx = gsap.quickTo(cover, 'x', { duration: 0.55, ease: 'power3' });
+  const cy = gsap.quickTo(cover, 'y', { duration: 0.55, ease: 'power3' });
+  const cr = gsap.quickTo(cover, 'rotation', { duration: 0.6, ease: 'power3' });
+  let lastX = 0;
+  const list = $('.tl');
+  list.addEventListener('pointermove', (e) => {
+    cx(e.clientX + 120); cy(e.clientY); cr(clamp((e.clientX - lastX) * 1.6, -24, 24)); lastX = e.clientX;
+  });
+  tlRows.forEach((row) => {
+    const a = $('a', row);
+    a.addEventListener('pointerenter', () => {
+      const t = TRACKS[+a.dataset.track];
+      if (coverImg.getAttribute('src') !== t.cover) coverImg.src = t.cover;
+      gsap.to(cover, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)', overwrite: 'auto' });
+    });
+  });
+  list.addEventListener('pointerleave', () => gsap.to(cover, { autoAlpha: 0, scale: 0.6, duration: 0.35, ease: 'power3.in', overwrite: 'auto' }));
+}
+
+/* ---------------- TAGLI: lo schermo si spezza in due e sotto c'è il colore dopo ---------------- */
+const cutFx = {}; // particelle legate ai tagli (id → stato)
+$$('.cut').forEach((cut) => {
+  const dir = cut.classList.contains('cut--v') ? 'v' : cut.classList.contains('cut--d') ? 'd' : 'h';
+  const pin = $('.cut__pin', cut);
+  const a = $('.cut__half--a', cut);
+  const b = a.cloneNode(true);
+  b.classList.replace('cut__half--a', 'cut__half--b');
+  b.setAttribute('aria-hidden', 'true');
+  a.after(b);
+  const line = $('.cut__line', cut);
+  const toWord = $('.cut__word--to', cut);
+  const toChars = $$('span', toWord).length ? $$('span', toWord) : splitChars(toWord);
+  const kicker = $('.cut__kicker', cut);
+  cut.dataset.theme = cut.dataset.from;
+
+  const W = () => pin.clientWidth;
+  const H = () => pin.clientHeight;
+  const diag = () => Math.hypot(W(), H());
+  if (dir === 'd') {
+    // la linea segue la diagonale dall'angolo in alto a destra a quello in basso a sinistra
+    const sizeLine = () => gsap.set(line, { width: diag(), marginLeft: -diag() / 2, rotation: Math.atan2(H(), -W()) * 180 / Math.PI, transformOrigin: '50% 50%' });
+    sizeLine();
+    ScrollTrigger.addEventListener('refreshInit', sizeLine);
+  }
+  const sep = () => (W() * H() / diag()) * 1.08; // quanto spostare le metà diagonali per liberare lo schermo
+  const nx = () => H() / diag();
+  const ny = () => W() / diag();
+
+  const len = () => window.innerHeight * (isMobile() ? 1.5 : 1.8);
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: cut, start: 'top top', end: () => '+=' + len(), pin, scrub: 0.5, invalidateOnRefresh: true,
+      onUpdate: (s) => { const th = s.progress > 0.38 ? cut.dataset.to : cut.dataset.from; if (cut.dataset.theme !== th) { cut.dataset.theme = th; paintTheme(); } },
+    },
+  });
+  // 1. la linea taglia lo schermo
+  if (dir === 'v') tl.fromTo(line, { scaleY: 0 }, { scaleY: 1, duration: 0.5, ease: 'power2.inOut' }, 0);
+  else tl.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: 'power2.inOut' }, 0);
+  // 2. le due metà scivolano lungo il taglio (lo "slittamento" della lama)
+  const slip = dir === 'h' ? [{ xPercent: -2.5 }, { xPercent: 2.5 }]
+    : dir === 'v' ? [{ yPercent: -3 }, { yPercent: 3 }]
+      : [{ x: () => -ny() * 30, y: () => nx() * 30 }, { x: () => ny() * 30, y: () => -nx() * 30 }];
+  tl.to(a, { ...slip[0], duration: 0.25, ease: 'power2.out' }, 0.42)
+    .to(b, { ...slip[1], duration: 0.25, ease: 'power2.out' }, 0.42);
+  // 3. le metà si separano e liberano il colore sotto
+  const open = dir === 'h' ? [{ yPercent: -102 }, { yPercent: 102 }]
+    : dir === 'v' ? [{ xPercent: -102 }, { xPercent: 102 }]
+      : [{ x: () => -nx() * sep() - ny() * 30, y: () => -ny() * sep() + nx() * 30 }, { x: () => nx() * sep() + ny() * 30, y: () => ny() * sep() - nx() * 30 }];
+  tl.to(a, { ...open[0], duration: 1, ease: 'power3.inOut' }, 0.62)
+    .to(b, { ...open[1], duration: 1, ease: 'power3.inOut' }, 0.62)
+    .to(line, { autoAlpha: 0, duration: 0.25 }, 0.7)
+    .fromTo(toChars, { yPercent: 70, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.05, ease: 'expo.out' }, 0.95)
+    .fromTo(toWord, { scale: 1.18 }, { scale: 1, duration: 1.2, ease: 'power3.out' }, 0.7);
+  if (kicker) tl.fromTo(kicker, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 1.2);
+  tl.to({}, { duration: 0.45 });
+  cutFx[cut.id] = { tl, cut };
 });
-flipTl
-  .fromTo('.flip__disc', { scale: 0.2, rotation: -180 }, { scale: 1, rotation: 0, duration: 1, ease: 'power3.out' }, 0)
-  .from('.flip__line', { yPercent: 60, autoAlpha: 0, duration: 0.8, stagger: 0.15, ease: 'power3.out' }, 0.15)
-  .fromTo('.flip__disc', { rotation: 0 }, { rotation: 360, duration: 2.6, ease: 'none', immediateRender: false }, 1)
-  .fromTo('.flip__line:first-child', { xPercent: 0, autoAlpha: 1 }, { xPercent: -120, autoAlpha: 0, duration: 0.9, ease: 'power2.in', immediateRender: false }, 2.4)
-  .fromTo('.flip__line:last-child', { xPercent: 0, autoAlpha: 1 }, { xPercent: 120, autoAlpha: 0, duration: 0.9, ease: 'power2.in', immediateRender: false }, 2.4)
-  .to('.flip__hint', { autoAlpha: 0, duration: 0.4 }, 2.4)
-  .to('.flip__hole', { autoAlpha: 0, duration: 0.2 }, 3)
-  .fromTo('.flip__disc', { scale: 1 }, { scale: discScale, duration: 1.2, ease: 'power3.in', immediateRender: false }, 3)
-  .set('.flip__b', { autoAlpha: 1 }, 4.1)
-  .to(flipB, { yPercent: 0, duration: 0.8, stagger: 0.12, ease: 'expo.out' }, 4.15)
-  .fromTo(flipB, { yPercent: 0 }, { yPercent: -110, duration: 0.6, stagger: 0.08, ease: 'power3.in', immediateRender: false }, 5.5)
-  .to($$('i', inkShutter), { scaleX: 1, duration: 0.7, stagger: 0.04, ease: 'power2.inOut' }, 5.7);
+
+/* ---------------- particelle 1: il vinile del Lato B ---------------- */
+// anelli di punti che girano come i solchi; si formano quando il taglio si apre, il puntatore li scosta
+const expoOut = gsap.parseEase('expo.out');
+function grooveParticles(canvas, owner) {
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, parts = [], on = false;
+  const state = { form: 0 };
+  function build() {
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const S = Math.min(w, h);
+    const rMin = S * 0.2, rMax = Math.hypot(w, h) * 0.52;
+    const rings = isMobile() ? 26 : 40;
+    parts = [];
+    for (let k = 0; k < rings; k++) {
+      const r = rMin + (rMax - rMin) * (k / (rings - 1)) ** 1.15;
+      const n = Math.round((r * 2 * Math.PI) / (isMobile() ? 15 : 11));
+      const speed = (0.18 + (k % 3) * 0.05) * (k % 2 ? 1 : 0.86);
+      for (let j = 0; j < n; j++) {
+        parts.push({
+          r, a: (j / n) * Math.PI * 2 + Math.random() * 0.2, speed,
+          s: 1 + Math.random() * 1.6, red: Math.random() < 0.05, alpha: 0.35 + Math.random() * 0.55,
+          d: Math.random() * 0.35, ox: 0, oy: 0,
+        });
+      }
+    }
+  }
+  build();
+  window.addEventListener('resize', build);
+  ScrollTrigger.create({ trigger: owner, start: 'top bottom', end: 'bottom top', onToggle: (s) => { on = s.isActive; } });
+  let last = performance.now();
+  gsap.ticker.add(() => {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!on) return;
+    const r0 = canvas.getBoundingClientRect();
+    const mx = ptr.x - r0.left, my = ptr.y - r0.top;
+    const cx = w / 2, cy = h / 2;
+    ctx.clearRect(0, 0, w, h);
+    const f = state.form;
+    // etichetta rossa al centro
+    const S = Math.min(w, h);
+    const lr = S * 0.17 * expoOut(clamp(f * 1.4, 0, 1)) * (1 + kick * 0.04);
+    if (lr > 0.5) { ctx.fillStyle = '#e62b20'; ctx.beginPath(); ctx.arc(cx, cy, lr, 0, Math.PI * 2); ctx.fill(); }
+    const spin = reduced ? 0 : (1 + pulse * 7);
+    for (const p of parts) {
+      p.a += p.speed * spin * dt;
+      const fi = clamp((f - p.d) / (1 - p.d), 0, 1);
+      if (fi <= 0) continue;
+      const e = 1 - (1 - fi) ** 3;
+      const r = p.r * (0.35 + 0.65 * e);
+      let x = cx + Math.cos(p.a) * r, y = cy + Math.sin(p.a) * r;
+      const dx = x - mx, dy = y - my, d2 = dx * dx + dy * dy;
+      let tx = 0, ty = 0;
+      if (d2 < 22500) { const d = Math.sqrt(d2) || 1; const k = (1 - d / 150) * 46; tx = (dx / d) * k; ty = (dy / d) * k; }
+      p.ox += (tx - p.ox) * 0.12; p.oy += (ty - p.oy) * 0.12;
+      x += p.ox; y += p.oy;
+      ctx.globalAlpha = p.alpha * e;
+      ctx.fillStyle = p.red ? '#f0362b' : '#e7e4e0';
+      const s = p.s * (p.red ? 1.4 + kick * 0.6 : 1);
+      ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+  });
+  return state;
+}
+const groove = $('.groove-fx');
+if (groove && cutFx.flip) {
+  const gs = grooveParticles(groove, cutFx.flip.cut);
+  cutFx.flip.tl.fromTo(gs, { form: 0 }, { form: 1, duration: 1.3, ease: 'power2.out' }, 0.62);
+}
 
 /* ---------------- 7. CLUB: scrub della slow motion ---------------- */
 const video = $('.club__video');
@@ -353,7 +568,7 @@ gsap.ticker.add(() => {
   tc.textContent = `00:${String(sec % 60).padStart(2, '0')}`;
 });
 
-/* ---------------- 8. MONDO: scroll orizzontale (gsap 011) ---------------- */
+/* ---------------- 9. MONDO: scroll orizzontale (gsap 011) ---------------- */
 const track = $('.world__track');
 const names = $('.world__names');
 const clips = $$('.clip');
@@ -375,25 +590,24 @@ clips.forEach((clip) => {
   const media = $('.clip__media', clip);
   gsap.fromTo(media, { clipPath: 'inset(0 0 100% 0)' }, {
     clipPath: 'inset(0 0 0% 0)', ease: 'power3.out',
-    scrollTrigger: { trigger: clip, containerAnimation: worldTween(), start: 'left 100%', end: 'left 55%', scrub: true },
+    scrollTrigger: { trigger: clip, containerAnimation: worldMove, start: 'left 100%', end: 'left 55%', scrub: true },
   });
   ScrollTrigger.create({
-    trigger: clip, containerAnimation: worldTween(), start: 'left 140%', end: 'right -40%',
+    trigger: clip, containerAnimation: worldMove, start: 'left 140%', end: 'right -40%',
     onToggle: (s) => {
       if (s.isActive) { if (v.preload !== 'auto') v.preload = 'auto'; if (!reduced) v.play().catch(() => {}); } else v.pause();
     },
   });
 });
-function worldTween() { return worldMove; }
 
-/* ---------------- 9. BOOKING ---------------- */
-gsap.fromTo('.booking__photo', { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.4, ease: 'expo.inOut', scrollTrigger: { trigger: '.booking__photo', start: 'top 85%' } });
-gsap.fromTo('.booking__photo img', { yPercent: -8 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: '.booking__photo', start: 'top bottom', end: 'bottom top', scrub: true } });
+/* ---------------- 11. BOOKING ---------------- */
 const giant = $$('.booking__giant span').map((s) => splitChars(s));
 gsap.from(giant.flat(), { yPercent: 100, duration: 1.1, stagger: 0.03, ease: 'expo.out', scrollTrigger: { trigger: '.booking__giant', start: 'top 92%' } });
 gsap.from('.socials li', { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: '.socials', start: 'top 92%' } });
 gsap.from('.booking__cta .btn', { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.booking__cta', start: 'top 92%' } });
 gsap.from('.tracks__cta > *', { autoAlpha: 0, y: 20, duration: 0.8, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: '.tracks__cta', start: 'top 92%' } });
+let giantOn = false;
+ScrollTrigger.create({ trigger: '.booking__giant', start: 'top bottom', end: 'bottom top', onToggle: (s) => { giantOn = s.isActive; } });
 
 // il nome finale riempie esattamente la larghezza
 const giantEl = $('.booking__giant');
@@ -401,10 +615,279 @@ function fitGiant() {
   giantEl.style.fontSize = '';
   const avail = giantEl.clientWidth;
   const need = giantEl.scrollWidth;
-  if (!isMobile() && need > avail) giantEl.style.fontSize = (parseFloat(getComputedStyle(giantEl).fontSize) * avail / need * 0.99) + 'px';
+  if (!isMobile() && need > avail) giantEl.style.fontSize = (parseFloat(getComputedStyle(giantEl).fontSize) * avail / need * 0.97) + 'px';
 }
 document.fonts && document.fonts.ready.then(fitGiant);
 window.addEventListener('resize', fitGiant);
+// sul nome finale le lettere si allargano solo sotto il puntatore (resta dentro la riga: massimo 78)
+if (finePointer) elasticType(giant.flat(), { base: 50, max: 78, radius: 150, isOn: () => giantOn && !isMobile() });
+
+/* ---------------- particelle 2: ritratto a mezzatinta ---------------- */
+// lo scontorno diventa una griglia di punti: si "stampa" dall'alto con lo scroll, il puntatore (o il dito) li sposta
+(function portraitParticles() {
+  const fig = $('.portrait');
+  const canvas = $('.portrait__fx');
+  const srcImg = $('.portrait__src');
+  if (!fig || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, parts = [], on = false, ready = false;
+  const st = { form: reduced ? 1 : 0 };
+  const touch = { x: -9999, y: -9999 };
+  function sample(img) {
+    w = canvas.clientWidth; h = canvas.clientHeight;
+    canvas.width = Math.round(w * DPR); canvas.height = Math.round(h * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const step = isMobile() ? 6 : 7;
+    const cols = Math.floor(w / step), rowsN = Math.floor(h / step);
+    const off = document.createElement('canvas');
+    off.width = cols; off.height = rowsN;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    const ar = img.naturalWidth / img.naturalHeight;
+    let dw = cols, dh = cols / ar;
+    if (dh > rowsN) { dh = rowsN; dw = rowsN * ar; }
+    o.drawImage(img, (cols - dw) / 2, rowsN - dh, dw, dh);
+    const data = o.getImageData(0, 0, cols, rowsN).data;
+    parts = [];
+    for (let y = 0; y < rowsN; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        const al = data[i + 3] / 255;
+        if (al < 0.5) continue;
+        const l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+        const hx = x * step + step / 2, hy = y * step + step / 2;
+        const ang = Math.random() * Math.PI * 2, rad = (0.4 + Math.random() * 0.8) * Math.max(w, h);
+        parts.push({
+          hx, hy, x: w / 2 + Math.cos(ang) * rad, y: h / 2 + Math.sin(ang) * rad, vx: 0, vy: 0,
+          sx: w / 2 + Math.cos(ang) * rad, sy: h / 2 + Math.sin(ang) * rad,
+          s: step * (0.2 + 0.74 * Math.pow(l, 0.75)), red: Math.random() < 0.06, d: (hy / h) * 0.55 + Math.random() * 0.12,
+        });
+      }
+    }
+    ready = true;
+  }
+  function load() {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => sample(img);
+    img.src = srcImg.currentSrc || srcImg.getAttribute('src');
+  }
+  ScrollTrigger.create({ trigger: fig, start: 'top 220%', once: true, onEnter: load });
+  ScrollTrigger.create({ trigger: fig, start: 'top bottom', end: 'bottom top', onToggle: (s) => { on = s.isActive; } });
+  if (!reduced) gsap.to(st, { form: 1, ease: 'none', scrollTrigger: { trigger: fig, start: 'top 95%', end: 'center 52%', scrub: true } });
+  window.addEventListener('resize', () => { if (ready) load(); });
+  // il dito sposta i punti anche su mobile (lo scroll verticale resta libero)
+  fig.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); touch.x = e.clientX - r.left; touch.y = e.clientY - r.top; }, { passive: true });
+  fig.addEventListener('pointerleave', () => { touch.x = touch.y = -9999; });
+  fig.addEventListener('pointerup', () => { if (!finePointer) touch.x = touch.y = -9999; });
+  gsap.ticker.add(() => {
+    if (!on || !ready) return;
+    ctx.clearRect(0, 0, w, h);
+    const f = st.form;
+    const R = isMobile() ? 70 : 110;
+    for (const p of parts) {
+      const fi = clamp((f * 1.35 - p.d) / 0.6, 0, 1);
+      const e = 1 - (1 - fi) ** 3;
+      const tx = p.sx + (p.hx - p.sx) * e, ty = p.sy + (p.hy - p.sy) * e;
+      p.vx += (tx - p.x) * 0.09; p.vy += (ty - p.y) * 0.09;
+      const dx = p.x - touch.x, dy = p.y - touch.y, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) { const d = Math.sqrt(d2) || 1; const k = (1 - d / R) * 5.5; p.vx += (dx / d) * k; p.vy += (dy / d) * k; }
+      p.vx *= 0.8; p.vy *= 0.8;
+      p.x += p.vx; p.y += p.vy;
+      if (fi <= 0) continue;
+      const s = p.s * (p.red ? 1 + kick * 0.5 : 1);
+      ctx.globalAlpha = 0.25 + 0.75 * e;
+      ctx.fillStyle = p.red ? '#f0362b' : '#e7e4e0';
+      ctx.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+  });
+})();
+
+/* ---------------- PLAYER: Spotify dentro la pagina ---------------- */
+// regola del progetto: la musica si ascolta qui (embed ufficiale + iFrame API), mai rimandando a Spotify
+const ARTIST = { id: '0dnLkdyWw9XCNQhGln0HZU', title: 'Emanuele Esposito', sub: 'Discografia completa · player Spotify integrato', cover: 'media/covers/artist.webp' };
+const player = $('.player');
+const pBg = $('.player__bg');
+const pTitle = $('.player__title');
+const pSub = $('.player__sub');
+const pN = $('.player__n');
+const pNow = $('.player__now');
+const pCover = $('.player__cover');
+const pVinyl = $('.player__vinyl');
+const pArm = $('.player__arm i');
+const pRing = $('.player__ring-p');
+const pEmbed = $('.player__embed');
+const pEq = $('.player__eq');
+for (let i = 0; i < (isMobile() ? 28 : 48); i++) pEq.appendChild(document.createElement('i'));
+const eqBars = $$('i', pEq);
+let pIdx = 0;
+let pMode = 'track';
+let pOpen = false;
+let pPlaying = false;
+let pLastFocus = null;
+let ctrl = null;
+let apiPromise = null;
+let pendingUri = null;
+
+function loadSpotifyApi() {
+  if (apiPromise) return apiPromise;
+  apiPromise = new Promise((resolve, reject) => {
+    window.onSpotifyIframeApiReady = (API) => resolve(API);
+    const s = document.createElement('script');
+    s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+    s.async = true;
+    s.onerror = () => reject(new Error('Spotify API non raggiungibile'));
+    document.head.appendChild(s);
+    setTimeout(() => reject(new Error('timeout')), 9000);
+  });
+  return apiPromise;
+}
+function fallbackEmbed(kind, id, hgt) {
+  // se l'iFrame API non risponde resta comunque l'embed ufficiale nella pagina
+  const f = document.createElement('iframe');
+  f.src = `https://open.spotify.com/embed/${kind}/${id}?utm_source=generator&theme=0`;
+  f.height = hgt; f.loading = 'lazy'; f.title = 'Player Spotify';
+  f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+  pEmbed.replaceChildren(f);
+}
+function onPlayback(e) {
+  const d = e.data || {};
+  pPlaying = !d.isPaused && !d.isBuffering;
+  const p = d.duration ? clamp(d.position / d.duration, 0, 1) : 0;
+  pRing.style.strokeDashoffset = (307.9 * (1 - p)).toFixed(1);
+  gsap.to(pArm, { rotation: pPlaying ? 27 + p * 9 : 8, duration: 0.6, ease: 'power3.out', overwrite: 'auto' });
+}
+function embed(kind, id) {
+  const hgt = kind === 'artist' ? (isMobile() ? 300 : 352) : 152;
+  const uri = `spotify:${kind}:${id}`;
+  pEmbed.style.minHeight = hgt + 'px';
+  const plain = $('iframe[title="Player Spotify"]', pEmbed);
+  if (plain && !ctrl) { fallbackEmbed(kind, id, hgt); return; }
+  if (ctrl) {
+    const fr = $('iframe', pEmbed);
+    if (fr) fr.height = hgt;
+    ctrl.loadUri(uri);
+    ctrl.play();
+    return;
+  }
+  pendingUri = uri;
+  loadSpotifyApi().then((API) => {
+    if (ctrl) { ctrl.loadUri(pendingUri); return; }
+    const host = document.createElement('div');
+    pEmbed.replaceChildren(host);
+    // se il controller non risponde, resta l'embed ufficiale semplice
+    setTimeout(() => { if (!ctrl) { const [, k, i] = pendingUri.split(':'); fallbackEmbed(k, i, k === 'artist' ? hgt : 152); } }, 7000);
+    API.createController(host, { uri: pendingUri, width: '100%', height: hgt }, (c) => {
+      // il controller sostituisce il div con il suo iframe: se nel frattempo è partito il fallback, lo si ignora
+      if ($('iframe[title="Player Spotify"]', pEmbed)) { try { c.destroy(); } catch (_) { /* niente */ } return; }
+      ctrl = c;
+      c.addListener('playback_update', onPlayback);
+      c.addListener('ready', () => { try { c.play(); } catch (_) { /* il browser può chiedere il tocco sul player */ } });
+    });
+  }).catch(() => fallbackEmbed(kind, id, hgt));
+}
+function fill(animate) {
+  const t = pMode === 'artist' ? ARTIST : TRACKS[pIdx];
+  pTitle.textContent = t.title;
+  const chars = splitChars(pTitle, true);
+  pTitle.setAttribute('aria-label', t.title);
+  chars.forEach((c) => c.setAttribute('aria-hidden', 'true'));
+  pSub.textContent = pMode === 'artist' ? t.sub : [t.sub, t.year, t.len].filter(Boolean).join(' · ');
+  pCover.src = t.cover;
+  pNow.firstChild.textContent = pMode === 'artist' ? 'Discografia · ' : 'Ora sul piatto · ';
+  pN.textContent = pMode === 'artist' ? 'Spotify' : String(pIdx + 1).padStart(2, '0');
+  pN.nextSibling.textContent = pMode === 'artist' ? '' : ' / ' + TRACKS.length;
+  tlRows.forEach((r, i) => $('a', r).classList.toggle('is-playing', pMode === 'track' && i === pIdx));
+  pRing.style.strokeDashoffset = '307.9';
+  embed(pMode === 'artist' ? 'artist' : 'track', pMode === 'artist' ? ARTIST.id : t.id);
+  if (animate && !reduced) {
+    gsap.fromTo(chars, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.025, ease: 'expo.out' });
+    gsap.fromTo(pCover, { rotation: -120, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.9, ease: 'expo.out' });
+  }
+}
+function rectInset(el) {
+  if (!el) return 'inset(50% 0% 50% 0%)';
+  const r = el.getBoundingClientRect();
+  const W = window.innerWidth, H = window.innerHeight;
+  return `inset(${clamp(r.top, 0, H)}px ${clamp(W - r.right, 0, W)}px ${clamp(H - r.bottom, 0, H)}px ${clamp(r.left, 0, W)}px)`;
+}
+let pOrigin = null;
+function openPlayer(mode, idx, origin) {
+  pMode = mode; pIdx = idx || 0; pOrigin = origin;
+  if (!pOpen) {
+    pLastFocus = document.activeElement;
+    player.hidden = false;
+    document.documentElement.classList.add('player-open');
+    if (lenis) lenis.stop();
+    pOpen = true;
+    // il riquadro della riga cliccata si allarga a tutto schermo, poi entrano disco e titolo
+    const tl = gsap.timeline();
+    tl.fromTo(pBg, { clipPath: rectInset(origin) }, { clipPath: 'inset(0px 0px 0px 0px)', duration: reduced ? 0 : 0.9, ease: 'expo.inOut' })
+      .fromTo('.player__top', { autoAlpha: 0, y: -10 }, { autoAlpha: 1, y: 0, duration: 0.5 }, reduced ? 0 : 0.55)
+      .fromTo('.player__disc', { xPercent: -60, rotation: -200, autoAlpha: 0 }, { xPercent: 0, rotation: 0, autoAlpha: 1, duration: reduced ? 0 : 1.1, ease: 'expo.out' }, reduced ? 0 : 0.5)
+      .fromTo(['.player__sub', '.player__embed', '.player__eq', '.player__nav'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out' }, reduced ? 0 : 0.75);
+    gsap.delayedCall(reduced ? 0 : 0.6, () => fill(true));
+    $('.player__close').focus({ preventScroll: true });
+  } else {
+    fill(true);
+  }
+}
+function closePlayer() {
+  if (!pOpen) return;
+  pOpen = false;
+  if (ctrl) { try { ctrl.pause(); } catch (_) { /* niente */ } }
+  pPlaying = false;
+  tlRows.forEach((r) => $('a', r).classList.remove('is-playing'));
+  const target = pOrigin && document.body.contains(pOrigin) ? rectInset(pOrigin) : 'inset(50% 0% 50% 0%)';
+  gsap.timeline({
+    onComplete: () => {
+      player.hidden = true;
+      document.documentElement.classList.remove('player-open');
+      if (lenis) lenis.start();
+      if (pLastFocus) pLastFocus.focus({ preventScroll: true });
+    },
+  })
+    .to(['.player__top', '.player__deck'], { autoAlpha: 0, duration: reduced ? 0 : 0.3 })
+    .to(pBg, { clipPath: target, duration: reduced ? 0 : 0.7, ease: 'expo.inOut' }, '<0.1')
+    .set('.player__deck', { autoAlpha: 1 });
+}
+tlRows.forEach((row) => {
+  const a = $('a', row);
+  a.addEventListener('click', (e) => { e.preventDefault(); openPlayer('track', +a.dataset.track, a); });
+});
+$$('[data-artist]').forEach((b) => b.addEventListener('click', () => openPlayer('artist', 0, b)));
+$('.player__close').addEventListener('click', closePlayer);
+$$('.player__btn').forEach((b) => b.addEventListener('click', () => {
+  const step = +b.dataset.step;
+  if (pMode === 'artist') { pMode = 'track'; pIdx = step > 0 ? 0 : TRACKS.length - 1; } else pIdx = (pIdx + step + TRACKS.length) % TRACKS.length;
+  pOrigin = $(`a[data-track="${pIdx}"]`);
+  fill(true);
+}));
+document.addEventListener('keydown', (e) => {
+  if (!pOpen) return;
+  if (e.key === 'Escape') { e.preventDefault(); closePlayer(); }
+  if (e.key === 'Tab') {
+    // il focus resta dentro il player
+    const f = $$('button, [href], iframe', player).filter((el) => !el.hidden && el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], lastEl = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); } else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+  }
+});
+// disco che gira, braccio, equalizzatore: si muovono solo mentre il brano suona
+let pRot = 0;
+const eqSeeds = eqBars.map(() => Math.random() * 10);
+gsap.ticker.add((time) => {
+  if (!pOpen || reduced) return;
+  const playing = pPlaying ? 1 : 0;
+  pRot += playing ? 1.9 : 0.12;
+  pVinyl.style.transform = `rotate(${pRot.toFixed(2)}deg)`;
+  for (let i = 0; i < eqBars.length; i++) {
+    const n = 0.5 + 0.5 * Math.sin(time * (2.1 + (i % 6) * 0.5) + eqSeeds[i]) * Math.sin(time * 1.3 + eqSeeds[i]);
+    const v = playing ? Math.min(1, 0.12 + n * 0.6 + kick * 0.45 * Math.sin(i / eqBars.length * Math.PI)) : 0.06;
+    eqBars[i].style.transform = `scaleY(${v.toFixed(3)})`;
+  }
+});
 
 /* ---------------- fader, indicatore Lato A/B ---------------- */
 const knob = $('.fader__knob');
@@ -454,11 +937,31 @@ if (finePointer && !isMobile()) {
     });
     el.addEventListener('pointerleave', () => { mx(0); my(0); });
   });
-  // la foto della hero segue appena il puntatore (terzo piano di profondità)
+  // piani di profondità col puntatore: Emanuele, i solchi e i look scontornati si spostano a velocità diverse
   const fx = gsap.quickTo('.hero__img', 'x', { duration: 1, ease: 'power3' });
   const gx = gsap.quickTo('.hero__grooves', 'x', { duration: 1.4, ease: 'power3' });
-  window.addEventListener('pointermove', (e) => { const k = e.clientX / window.innerWidth - 0.5; fx(k * -14); gx(k * 30); }, { passive: true });
+  const bx = gsap.quickTo('.bio__cuts', 'x', { duration: 1.1, ease: 'power3' });
+  const rx = gsap.quickTo('.bio__ring', 'x', { duration: 1.5, ease: 'power3' });
+  const sx = gsap.quickTo('.studio__cuts', 'x', { duration: 1.1, ease: 'power3' });
+  const dx = gsap.quickTo('.studio__disc', 'x', { duration: 1.5, ease: 'power3' });
+  const nx2 = gsap.quickTo('.studio__num', 'x', { duration: 1.8, ease: 'power3' });
+  window.addEventListener('pointermove', (e) => {
+    const k = e.clientX / window.innerWidth - 0.5;
+    fx(k * -14); gx(k * 30); bx(k * -22); rx(k * 34); sx(k * -24); dx(k * 36); nx2(k * 60);
+  }, { passive: true });
 }
+
+/* ---------------- ordine dei trigger ----------------
+   i pin dei tagli sono creati prima di quelli di club e world: senza riordinare, il calcolo
+   delle posizioni non conta gli spaziatori dei pin precedenti e i tagli finiscono nel punto sbagliato */
+const domOrder = (a, b) => {
+  const ea = a.trigger instanceof Element ? a.trigger : null;
+  const eb = b.trigger instanceof Element ? b.trigger : null;
+  if (!ea || !eb) return (ea ? 1 : 0) - (eb ? 1 : 0); // i trigger senza elemento (pagina intera) vanno per primi
+  if (ea === eb) return 0;
+  return ea.compareDocumentPosition(eb) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+};
+ScrollTrigger.sort((a, b) => (a.vars.containerAnimation ? 1 : 0) - (b.vars.containerAnimation ? 1 : 0) || domOrder(a, b));
 
 /* ---------------- avvio ---------------- */
 function start() {
@@ -470,12 +973,13 @@ function start() {
     heroIntro().progress(1);
     return;
   }
-  tl.to($$('.loader__shutter i'), { scaleY: 1, duration: 0.6, stagger: 0.04, ease: 'power3.inOut', background: '#e3241b' })
+  tl.to($$('.loader__shutter i'), { scaleY: 1, duration: 0.6, stagger: 0.04, ease: 'power3.inOut', background: '#e62b20' })
     .set('.loader > :not(.loader__shutter)', { autoAlpha: 0 })
     .set(loader, { background: 'transparent' })
     .to($$('.loader__shutter i'), { scaleY: 0, transformOrigin: 'bottom', duration: 0.7, stagger: 0.04, ease: 'power3.inOut' })
     .add(heroIntro(), '-=0.6')
-    .add(() => { loader.remove(); if (lenis) lenis.start(); }, '-=1.2');
+    .add(() => { loader.remove(); if (lenis) lenis.start(); }, '-=1.2')
+    .add(() => { heroReady = true; });
 }
 
 const minTime = new Promise((r) => setTimeout(r, reduced ? 0 : 1100));

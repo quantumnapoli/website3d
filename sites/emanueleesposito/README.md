@@ -11,17 +11,37 @@ Materiali allegati dal committente: press kit PDF, profilo Instagram `@emanuelee
 `https://emanueleesposito.komi.io/`, due cartelle Dropbox (foto ufficiali; video: aftermovie, clip dai club,
 videoclip ufficiali, podcast).
 
+### Revisione del committente (testuale)
+
+> Prima di tutto devi scontornare queste foto: la parte iniziale va bene, secondo me dobbiamo scegliere un font più figo. Le foto vanno scontornate, devi creare più interazione e mettere un po' di effetti Gsap, magari fatti in un certo modo. Se si riesce nelle sezioni successive a utilizzare un po' di particellare. Quando esce a girare il lato non va bene. Esce all'improvviso, non c'è un'animazione fluida. Secondo me, quando scendi, ci deve essere un cambio di blocchi con delle animazioni che tagliano lo schermo in due e si passa a un altro colore per le altre sezioni. In più, quando clicco sugli audio, devi aprirlo direttamente nella pagina in maniera figa. Aggiungi al README che tutta la parte dedicata agli artisti, quindi musicale, di Spotify va sempre integrata all'interno del sito e mai rimandata a quello esterno.
+
+## Regola fissa: musica e Spotify sempre dentro il sito
+
+**Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
+al sito esterno.** In pratica:
+
+- ogni brano della tracklist apre il **player integrato** nella pagina (Spotify iFrame API, `createController`),
+  non `open.spotify.com`; l'`href` resta solo come ripiego senza JavaScript;
+- "Tutta la discografia" e il link Spotify dei social aprono il player in modalità artista (top tracks), sempre nella pagina;
+- se l'iFrame API non risponde entro pochi secondi si usa l'embed ufficiale semplice (`/embed/track/…`), sempre nella pagina;
+- vale anche per i siti futuri di artisti e musicisti (riportata in `docs/BRIEF.md`).
+
 ## Deroghe (decise dal prompt del committente)
 
 - **Niente Three.js / WebGL**: il committente chiede esplicitamente un sito *flat*, "senza il 3D becero".
-  Il `body` dichiara `data-no-webgl`; tutto è DOM + SVG + GSAP (solo `transform` e `opacity`).
+  Il `body` dichiara `data-no-webgl`; tutto è DOM + SVG + Canvas 2D + GSAP.
+- **Particelle in Canvas 2D** (richieste nella revisione): solchi del vinile fatti di punti quadrati che si formano
+  all'apertura del Lato B, e ritratto a mezzatinta nel booking composto da particelle che si "stampano" con lo scroll
+  e si spostano al passaggio del puntatore o del dito.
+- **Foto scontornate** (richieste nella revisione) con Higgsfield `remove_background` a partire dalle foto ufficiali:
+  `media/cut/*.webp`. La foto del vinile non si scontorna in modo pulito (lo sfondo resta) e quindi non è usata.
 - **Niente video generati con Higgsfield**: il committente ha fornito footage ufficiale dai club. Lo scrub allo scroll
   usa una ripresa ufficiale (slow motion, un'unica ripresa continua 55,2–63,4 s di `001 - Emanuele Series Of Slow Motions.mov`).
   `check-video.sh` segnala "salti/dissolvenze" a 0,46 / 1,88 / 3,1 / 6,3 s: sono variazioni delle luci del club
   (strobo e fumo), verificate sul contact sheet, non tagli.
-- Gli ingredienti del PROMPT-BASE si traducono in flat: profondità = piani tipografici a velocità diverse;
-  morphing = disco/etichetta che diventa schermo pieno, barre che diventano pagina; particelle = spettro di barre
-  che reagisce alla velocità dello scroll; luce dinamica = cambio di "lato" (carta studio → nero club → rosso vinile).
+- Gli ingredienti del PROMPT-BASE si traducono in flat: profondità = piani tipografici e scontorni a velocità diverse;
+  morphing = la pagina che si spezza in due e rivela il colore della sezione dopo; particelle = solchi e ritratto
+  in Canvas 2D più lo spettro di barre; luce dinamica = cambio di blocco cromatico (carta → nero → rosso → nero).
 - **Musica di sottofondo**: non inserita. Nel materiale non c'è un master audio pulito da usare in loop
   (le clip hanno audio dal vivo con voci e pubblico). Si aggiunge se il committente fornisce un brano.
 
@@ -63,48 +83,65 @@ videoclip ufficiali, podcast).
 - **Processo raccontato dallo scroll**: cover del press kit → numeri → studio → tracce → giro del disco → club → mondo → booking.
 - **Linee**: griglia di filetti che si disegna, crocino-cursore a tutta pagina, fader di avanzamento come un mixer,
   righello della tournée, righe della tracklist che si tracciano.
-- **Palette**: carta `#e7e4e0`, inchiostro `#050203` (il nero della foto del press kit), grigio studio `#8e8a87`, rosso vinile `#e3241b` per superfici e titoli; per il testo piccolo `#c01a11` su carta e `#f0362b` su nero (contrasto AA).
-- **Font**: Archivo (asse larghezza 62–125: condensato per i titoli, esteso e spaziato per le etichette come nel press kit),
-  IBM Plex Mono per dati e tracklist.
-- **Call to action**: sì. Nav "Booking ↗" (komi, form contatti) sempre visibile; a metà pagina dopo la tracklist
-  "Ascolta su Spotify"; finale con "Booking & info" + "Prossime date" (Bandsintown) + social.
+- **Palette**: carta `#e7e4e0`, inchiostro `#050203` (il nero della foto del press kit), grigio studio `#8e8a87`, rosso vinile `#e62b20`
+  (4,65:1 con l'inchiostro) per superfici e titoli; per il testo piccolo `#c01a11` su carta e `#f0362b` su nero (contrasto AA).
+  Blocchi di colore per sezione: Lato A su carta, club su nero, mondo su **rosso pieno**, booking su nero.
+- **Font** (revisione: "un font più figo"): **Anybody** variabile (larghezza 50–150%) per i titoli: condensato a riposo,
+  si allarga sotto il puntatore (tipografia elastica nell'hero e nel booking) e nelle entrate; **Onest** per i testi,
+  **Martian Mono** per dati, tracklist ed etichette.
+- **Tagli di sezione** (revisione: "animazioni che tagliano lo schermo in due"): tre pin in cui la faccia della sezione
+  si spezza lungo una linea rossa e le due metà si aprono rivelando il colore della sezione dopo: orizzontale (Lato A → Lato B),
+  verticale (club → mondo), diagonale (mondo → booking). Scrub morbido, nessun salto: sostituisce il vecchio "giro del disco".
+- **Player integrato** (revisione: "aprirlo direttamente nella pagina in maniera figa"): clic su un brano → un pannello rosso
+  si apre dalla riga cliccata fino a tutto schermo; vinile con la copertina come etichetta che gira, braccio che si posa,
+  anello di avanzamento legato a `playback_update`, embed Spotify, precedente/successivo, Esc per chiudere.
+- **Call to action**: sì. Nav "Booking ↗" (komi, form contatti) sempre visibile; dopo la tracklist "Tutta la discografia ▶"
+  (player integrato); finale con "Contatti e booking" + "Prossime date" (Bandsintown) + social.
 
 ## Storyboard
 
 | # | Scena (id) | Scroll | Media | Tipografia / linee | Transizione |
 |---|---|---|---|---|---|
 | 0 | Loader | — | — | contatore mono 000→100, filetto | persiana di barre orizzontali |
-| 1 | Hero `#hero` | lettere che salgono, nome che si apre con lo scroll | foto press kit su nero | EMANUELE / ESPOSITO condensato, spettro di barre | barre → carta |
-| 2 | Bio `#bio` | pin, paragrafo che si accende parola per parola (gsap 006) | — | Archivo grande | — |
-| 3 | Numeri `#numbers` | pin, contatori a rullo | — | 100M+, #1 Shazam, Oro & Platino | filetti che si disegnano |
-| 4 | Studio `#studio` | pin, ruoli con lettere mescolate (046) + fader | foto chiare | Writer/Composer/Producer/Sound Engineer | maschere a inset |
-| 5 | Tracce `#tracks` | righe che si tracciano | etichetta vinile SVG che gira | tracklist mono | hover: riempimento rosso |
-| 6 | Giro `#flip` | pin, etichetta rossa che scala a tutto schermo | — | LATO B | rosso pieno → nero |
+| 1 | Hero `#hero` | lettere che salgono e si allargano, nome elastico sotto il puntatore | scontorno press kit su nero | EMANUELE / ESPOSITO in Anybody, spettro di barre | barre → carta |
+| 2 | Bio `#bio` | pin, tre paragrafi parola per parola (gsap 006) | tre scontorni che si alternano a maschera, cerchio rosso | Anybody 68% | — |
+| 3 | Numeri `#numbers` | contatori a rullo, larghezza 125% → 50% | — | 100M+, #1 Shazam, Oro & Platino | filetti che si disegnano |
+| 4 | Studio `#studio` | pin, ruoli con lettere mescolate (046) + fader | quattro scontorni (giacca, felpa, cappello, t-shirt), disco rosso | Autore/Compositore/Produttore/Sound engineer | maschere a inset |
+| 5 | Tracce `#tracks` | righe che si tracciano, copertina che segue il puntatore | copertine Spotify | tracklist, nome che si allarga all'hover | clic → player integrato |
+| 6 | Taglio `#flip` | pin, la carta si spezza in orizzontale | solchi di particelle | LATO A → LATO B | carta → nero |
 | 7 | Club `#club` | pin, scrub del video | slow motion ufficiale | HOUSE / AFRO / ELECTRONIC in marquee opposti (024) | maschera che si apre da una linea |
-| 8 | Mondo `#world` | pin orizzontale (011) | 16 clip ufficiali | città giganti in outline, righello | — |
-| 9 | Booking `#booking` | — | foto vinile | nome a tutta larghezza | — |
+| 8 | Taglio `#cut-world` | pin, taglio verticale | — | IL CLUB → IL MONDO | nero → rosso |
+| 9 | Mondo `#world` | pin orizzontale (011) su rosso | 16 clip ufficiali | città giganti in outline, righello | — |
+| 10 | Taglio `#cut-booking` | pin, taglio diagonale | — | NEXT → BOOKING | rosso → nero |
+| 11 | Booking `#booking` | ritratto che si stampa con lo scroll | ritratto a particelle (scontorno hero) | nome elastico a tutta larghezza | — |
+| — | Player | apertura dalla riga cliccata | copertina, embed Spotify | titolo che si allarga lettera per lettera | Esc / Chiudi |
 
 ## Checklist (da `docs/PROMPT-BASE.md`, con le deroghe sopra)
 
 - [x] Video ufficiale scroll-driven (all-intra, `encode-scrub.sh`), un'unica ripresa
 - [x] Niente 3D (deroga): profondità con piani tipografici
 - [x] Parallax multilivello (≥ 3 piani)
-- [x] Morphing (etichetta → schermo, barre → pagina)
-- [x] Transizioni non banali tra le scene
+- [x] Morphing (pagina che si spezza e rivela la sezione dopo, riga → player a tutto schermo)
+- [x] Transizioni non banali tra le scene (tre tagli: orizzontale, verticale, diagonale)
 - [x] Reveal tipografici
 - [x] Sezioni pinned
-- [x] Cambi di luce/colore di scena (carta → nero → rosso)
-- [x] Spettro di barre al posto delle particelle
-- [x] Microinterazioni (crocino, hover magnetici, fader)
+- [x] Cambi di luce/colore di scena (carta → nero → rosso → nero)
+- [x] Particelle in Canvas 2D (solchi del vinile, ritratto a mezzatinta interattivo) + spettro di barre
+- [x] Foto scontornate (Higgsfield `remove_background`)
+- [x] Musica sempre integrata: player Spotify nella pagina, nessun rimando a open.spotify.com
+- [x] Microinterazioni (crocino, hover magnetici, fader, tipografia elastica, copertina che segue, varianti touch)
 - [x] Fluidità: `perf.mjs` 60 fps, p95 16,7 ms, 0% frame > 33 ms, 0 long task, seek medio 8,7 ms
 - [x] Zero errori in console e zero 404 (`test-sites.mjs`: PASS desktop e mobile)
 - [x] Screenshot desktop e mobile controllati (`shots.mjs`, tutte le sezioni a 10/50/90%)
 
 ## Stato e note
 
+- Revisione 2 (dicembre 2026): scontorni, font Anybody, tagli di sezione, particelle, player integrato.
 - Stato: pubblicato su Netlify (progetto `emanueleesposito-concept`); `test-sites.mjs --remote` PASS sul sito live.
 - URL: https://emanueleesposito-concept.netlify.app
-- Pesi: pagina ~11 MB (16 clip da 0,2–1 MB caricate solo quando entrano in vista, scrub 2,2 MB, foto webp ≤ 125 KB).
+- Pesi: pagina ~11 MB (16 clip da 0,2–1 MB caricate solo quando entrano in vista, scrub 2,2 MB, foto e scontorni webp,
+  copertine 21 webp piccole).
+- Rete: il player usa `open.spotify.com/embed/iframe-api/v1` e gli embed Spotify; nessun dato utente inviato altrove.
 - Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 9 (solo dati del press kit e di komi),
   animazioni 9, qualità media 8 (footage da smartphone nei club, autentico ma non uniforme), fluidità 9, mobile 9,
   prestazioni 9, storytelling 9, complessiva 9.

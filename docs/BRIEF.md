@@ -29,6 +29,11 @@ Lo scroll è la macchina da presa: il visitatore attraversa una sequenza, non le
   BolonatHand) si usa il Google Font più vicino e lo si dichiara nel report.
 - **Palette**: dai colori dell'audit (ignorare i colori di sistema di WordPress/Elementor/Wix come
   `#69727d`, `#3f444b`, `#0693e3`, `#cf2e2e`, `#fcb900`, `#116dff`).
+- **Artisti e musicisti: la musica resta nel sito** (decisione del committente, 04/12/2026). Tutta la parte musicale
+  (brani, discografia, Spotify) va **sempre integrata nella pagina e mai rimandata al sito esterno**: ogni brano
+  apre un player integrato (Spotify iFrame API, con l'embed ufficiale come ripiego), anche la discografia completa
+  e il link Spotify dei social. L'`href` verso Spotify resta solo come ripiego senza JavaScript.
+  Riferimento: `sites/emanueleesposito/` (player in `main.js`, sezione "Player").
 - Ogni pagina ha in fondo `<footer class="concept-note">` con: "Concept dimostrativo indipendente,
   non affiliato né approvato da <Brand>. Marchi e nomi appartengono ai rispettivi titolari." e il link
   al sito ufficiale. **Nessun link verso il portfolio** (vedi §10).
