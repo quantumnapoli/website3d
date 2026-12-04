@@ -188,7 +188,7 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(192, 204, 218, .24); font: 300 13px/1 var(--display); color: var(--ice); cursor: pointer; transition: border-color .3s, background .3s; }
 .chip .mono { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--blue); }
 .chip:hover, .chip.is-current { border-color: var(--blue); background: rgba(43, 178, 252, .08); }
-.deck__fine { margin: 12px 4px 0; font-size: 11px; line-height: 1.55; color: var(--dim); }
+.deck__fine { margin: 12px 4px 0; font-family: var(--sans); font-size: 12px; line-height: 1.5; letter-spacing: 0; color: var(--dim); }
 
 /* ---------- cursore ---------- */
 .cursor { width: 10px; height: 10px; margin: -5px 0 0 -5px; }

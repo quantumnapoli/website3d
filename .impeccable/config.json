@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-03T23:28:16.190Z",
         "reason": "Claude triage: each .dates li is a 48px grid row with vertically centred content, nothing touches the top border; verified in desktop/mobile screenshots"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "sites/anyma/style.css"
+        ],
+        "createdAt": "2026-12-04T06:45:53.809Z",
+        "reason": "Claude triage: è l'icona play disegnata col trucco del triangolo CSS (border-left pieno, top/bottom trasparenti) dentro un cerchio, non un bordo d'accento su una card"
       }
     ]
   }
