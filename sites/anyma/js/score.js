@@ -189,6 +189,8 @@ export function createScore() {
     drop(t) { both(osc('sine', 420, t, 0.32, 0.2, sfxBus, 1300, 0.002)); both(osc('sine', 2100, t + 0.03, 0.18, 0.03, sfxBus)); },
     // cambio di scena: un respiro grave
     scene(t) { sweep(t, 0.9, 180, 1400, 0.14, 2); osc('sine', 73.42, t, 1.2, 0.12, sfxBus, 55, 0.25); },
+    // attraversamento dello schermo della Sphere: soffio che sale e colpo grave
+    warp(t) { sweep(t, 0.75, 220, 6400, 0.38, 2.2); osc('sine', 72, t + 0.5, 1.1, 0.4, sfxBus, 38, 0.01); both(osc('sine', 1318.5, t + 0.52, 0.9, 0.035, sfxBus)); },
     // interruttore del suono
     toggle(t) { osc('square', 1800, t, 0.04, 0.05, sfxBus); osc('sine', 600, t + 0.04, 0.08, 0.1, sfxBus); },
     // ingresso: salita, colpo e accordo che si apre

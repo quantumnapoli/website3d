@@ -58,6 +58,44 @@ logo ANYMA in due versioni e logo ÆDEN.)
   clic, apertura e chiusura del player, scelta di un brano, salto dal menu, città sul globo, goccia sul nucleo, cambio di scena,
   interruttore del suono, ingresso. Seguono l'interruttore Sound; con un brano Spotify in riproduzione suonano più piano.
 
+### Sesta richiesta (04/12/2026)
+
+> Possiamo fare altro. La parte della sfera la devi rendere più reale: falla vedere da lontano, la grande sfera, e poi praticamente facciamo che con lo scroll tu entri dentro e a quel punto si apre l'occhio.
+>
+> Dedica molto più tempo alla credibilità della sfera. L'idea è di farla vedere proprio da lontano: la grande sfera, Las Vegas, magari metti delle scritte; quando scrolli entri dentro la sfera e a quel punto si apre l'occhio. L'occhio lo vedi anche da lontano, oppure mi metti la scritta "anima" fuori alla sfera, poi entri e fai vedere l'occhio.
+
+La scena Sphere è stata rifatta da capo e allungata (scroll da 140 a 260 vh). Tutto è procedurale, senza foto né video.
+
+- **Uscita** (`main.js`): dal nucleo di Genesys la camera arretra e attraversa lo schermo dall'interno (lampo e suono `warp`).
+  Si scopre di essere stati dentro la Sphere.
+- **Da lontano** (`js/vegas.js`): un'inquadratura da drone a circa un chilometro. Si vedono:
+  - la Sphere a scala reale (raggio 12 unità = 78 m, tagliata dal suolo al 71% dell'altezza come l'edificio vero);
+  - la valle con la griglia di lampioni al sodio e il tappeto di luci minute;
+  - la Strip alle spalle, fatta di resort a gruppi di torri con finestre, corone luminose e luci rosse sui tetti;
+  - il traffico (fari bianchi e luci rosse a plotoni);
+  - le montagne a ovest e un fascio di luce verticale nel cielo;
+  - la foschia calda dell'inquinamento luminoso.
+
+  La Sphere illumina il piazzale e le facciate che la guardano.
+- **Il guscio LED**: si vedono i singoli punti LED con il loro spazio scuro, ma solo da vicino; da lontano si fondono nella loro luce media.
+  I LED si scuriscono verso il bordo apparente, perché sono direzionali.
+  Il contenuto è la scritta **ANYMA**, il logo ufficiale preso dal SVG della pagina, che scorre attorno alla sfera su un fondo di metallo liquido.
+- **Scritte**: le coordinate della Sphere (36.1208° N · 115.1622° W, dato geografico pubblico), il titolo "Sphere, Las Vegas"
+  e "12 nights · 27.12.2024 – 02.03.2025" (dal sito ufficiale, pagina `/spherelasvegas`).
+- **Avvicinamento**: lo schermo cambia contenuto a blocchi, come uno schermo vero. Al posto della scritta compare un occhio
+  socchiuso che si apre mentre la camera arriva. Da vicino si vedono i LED uno per uno, poi la camera passa attraverso il guscio
+  (lampo e suono).
+- **Dentro** (`js/crowd.js`, `js/dome.js`):
+  - gradinate a 27° e una pista con circa 9.000 spettatori (circa 4.000 su telefono), disegnati come sagome in controluce;
+    qualcuno filma con il telefono, qualcuno alza il braccio a tempo;
+  - il palco con una linea LED;
+  - lo schermo interno ad alta densità come il 16K vero, quindi senza pixel visibili dalle gradinate;
+  - l'occhio realistico: sclera con capillari e angoli rosati, iride a fibre con collaretto e anello limbare, riflessi umidi,
+    ombra della palpebra, sguardo che si muove;
+  - poi, come prima, la pupilla che si dilata in un tunnel e lo schermo che si spegne cella per cella.
+
+  La polvere di particelle si attenua per lasciare spazio a schermo e pubblico.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
@@ -140,7 +178,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 |---|---|---|---|---|---|
 | 1 | Signal | 90 | punto di luce che si apre nel nucleo, polvere orbitale, anelli | wordmark ANYMA lettera per lettera, "presents ÆDEN" | dal nero alla luce |
 | 2 | Genesys | 110 | dolly e orbita sul nucleo liquido, luci che ruotano | "The End of Genesys", 12 serate Sphere | — |
-| 3 | Sphere | 140 | zoom-through nel cromo: dentro una cupola LED con occhio generativo | "Inside the Sphere", date Las Vegas | attraversamento della superficie |
+| 3 | Sphere | 260 | uscita attraverso lo schermo, Las Vegas da lontano, avvicinamento, la scritta ANYMA diventa un occhio, ingresso tra il pubblico, l'occhio si apre e diventa un tunnel | coordinate, "Sphere, Las Vegas", 12 nights, "Inside the Sphere" | attraversamento del guscio LED (lampo e suono), due volte |
 | 4 | ÆDEN | 110 | fuori: le particelle crescono in un albero, il nucleo diventa frutto | "ÆDEN" in grande, frase evocativa | cambio di colore pieno (blu → nero verde-acqua) |
 | 5 | World tour | 150 | globo di punti, archi tra le città in ordine di data | elenco date con pulsanti Tickets | le radici dell'albero si avvolgono nel globo |
 | 6 | Listen | 100 | particelle in onda sonora attorno al nucleo, pulsazione | titoli dei live in lista cinetica | il globo si srotola in un anello |

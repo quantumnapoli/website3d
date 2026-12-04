@@ -1,5 +1,6 @@
 // ANYMA — ÆDEN. Regia: un unico piano sequenza in tempo reale, deciso solo dallo scroll (timeline 0 → 1).
-// Segnale → nucleo di cromo liquido → attraversamento nella cupola LED → giardino di particelle con il frutto
+// Segnale → nucleo di cromo liquido → la camera arretra e attraversa lo schermo: la Sphere vista da lontano, a Las Vegas
+// → avvicinamento, la scritta ANYMA diventa un occhio → dentro, tra il pubblico, l'occhio si apre → giardino di particelle con il frutto
 // di cromo → globo del tour → onda sonora → ritorno al punto di luce.
 import {
   createExperience, CameraRig, studioEnvironment, gradientSky, seg, env, smooth, clamp01, lerp,
@@ -13,6 +14,8 @@ import { createGlobe, UPCOMING, PAST } from './js/globe.js';
 import { createScore } from './js/score.js';
 import { createPlayer } from './js/player.js';
 import { createGate } from './js/gate.js';
+import { createVegas, SPHERE_R } from './js/vegas.js';
+import { createCrowd } from './js/crowd.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -84,7 +87,8 @@ if (!fine && !reducedMotion && 'DeviceOrientationEvent' in window) {
 const MIX = [
   ['signal', 0, 0.8, 0.15, 0, 0, 0, 650],
   ['genesys', 0.4, 0.8, 0.55, 0, 0, 0.35, 1300],
-  ['sphere', 0.25, 0.65, 0.6, 0.9, 0.5, 0.7, 2600],
+  ['sphere', 0.2, 0.75, 0.5, 0.15, 0.25, 0.5, 1700],
+  ['sphere', 0.64, 0.65, 0.6, 0.9, 0.5, 0.7, 2600],
   ['aeden', 0.3, 0.9, 0.75, 0.25, 0.3, 0.4, 1800],
   ['tour', 0.3, 0.7, 0.6, 0.95, 0.7, 0.8, 3200],
   ['listen', 0.3, 0.6, 0.7, 1, 0.9, 1, 4600],
@@ -92,13 +96,14 @@ const MIX = [
 ];
 
 createExperience({
-  stage: { fov: 30, near: 0.05, far: 320, clearColor: '#03050a', exposure: 1.05, cameraPosition: [0, 0, 16] },
+  stage: { fov: 30, near: 0.05, far: 760, clearColor: '#03050a', exposure: 1.05, cameraPosition: [0, 0, 16] },
   damping: 9,
   build: async (ctx) => {
     const { stage, timeline: tl, quality } = ctx;
     const progress = (v) => { ctx.progress(v); gate.set(v); };
     const { scene, camera, renderer } = stage;
     const R = (id, f = 0) => { const [a, b] = tl.range(id); return a + (b - a) * f; };
+    const S = (f) => R('sphere', f);
 
     /* ---------------- cielo, ambiente, luci ---------------- */
     const sky = gradientSky({ top: '#0a1a33', middle: '#03050a', bottom: '#010204', radius: 160, power: 0.85 });
@@ -159,6 +164,14 @@ createExperience({
     scene.add(globe.group);
     globe.tilt.rotation.x = fu.uGlobeTilt.value;
     progress(0.8);
+    // Las Vegas attorno alla Sphere (fuori) e il pubblico sulle gradinate (dentro)
+    const vegas = createVegas({ tier: quality.tier });
+    vegas.group.visible = false;
+    scene.add(vegas.group);
+    const crowd = createCrowd({ tier: quality.tier });
+    crowd.group.visible = false;
+    scene.add(crowd.group);
+    progress(0.88);
 
     /* ---------------- camera ---------------- */
     const rig = new CameraRig(camera, [
@@ -166,12 +179,23 @@ createExperience({
       { p: R('signal', 1), pos: [0, 0.25, 9.6], target: [0, 0, 0], fov: 32 },
       { p: R('genesys', 0.5), pos: [4.4, 1.1, 5.6], target: [0, 0, 0], fov: 34, m: { target: [0, -0.7, 0] } },
       { p: R('genesys', 1), pos: [-2.6, -0.5, 4.9], target: [0, 0, 0], fov: 36, m: { target: [0, -0.6, 0] } },
-      { p: R('sphere', 0.1), pos: [-0.4, 0, 3.0], target: [0, 0.1, -10], fov: 40 },
-      { p: R('sphere', 0.22), pos: [0, 0, 0.2], target: [0, 0.6, -10], fov: 52 },
-      { p: R('sphere', 0.5), pos: [0, -1.2, 0.8], target: [0, 3.6, -11], fov: 62 },
-      { p: R('sphere', 0.74), pos: [0.3, -1.4, 1.2], target: [-5, 2.5, -10], fov: 66 },
-      { p: R('sphere', 0.9), pos: [0, 0.4, 5], target: [0, 1, -8], fov: 50 },
-      { p: R('sphere', 1), pos: [0, 1.6, 13], target: [0, 1.2, 0], fov: 38, m: { target: [0, -0.4, 0] } },
+      // la camera arretra dal nucleo e attraversa lo schermo dall'interno: fuori c'è Las Vegas
+      { p: S(0.075), pos: [-9, 2.6, 20], target: [0, 0.5, 0], fov: 36 },
+      // da lontano, come da un drone a un chilometro: la Sphere sulla valle illuminata, la Strip alle spalle
+      { p: S(0.15), pos: [-62, 30, 140], target: [0, -2, -12], fov: 30, m: { pos: [-48, 26, 112], target: [0, 0, -6] } },
+      { p: S(0.3), pos: [14, 22, 158], target: [0, -1, -14], fov: 27, m: { pos: [10, 20, 120], target: [0, 0, -8] } },
+      { p: S(0.4), pos: [34, 12, 92], target: [0, 1.5, 0], fov: 30, m: { pos: [26, 10, 74], target: [0, 2, 0] } },
+      // avvicinamento: la scritta diventa un occhio chiuso, poi si vedono i singoli LED
+      { p: S(0.48), pos: [12, 6, 44], target: [0, 2.4, 0], fov: 33 },
+      { p: S(0.55), pos: [2.6, 3.8, 21], target: [0, 2.8, 0], fov: 38 },
+      { p: S(0.6), pos: [0, 3.05, 12.75], target: [0, 2.9, 0], fov: 44 },
+      // dentro: dall'alto si scende tra le gradinate, l'occhio si apre davanti al pubblico
+      { p: S(0.63), pos: [0, 2.4, 10.6], target: [0, 2.6, -11], fov: 46 },
+      { p: S(0.7), pos: [0, -1.0, 3.7], target: [0, -0.4, -11], fov: 60 },
+      { p: S(0.8), pos: [0, -1.0, 3.3], target: [0, 0.9, -11], fov: 64 },
+      { p: S(0.88), pos: [0.3, -1.05, 3.2], target: [-5, 1.4, -10], fov: 66 },
+      { p: S(0.95), pos: [0, 0.4, 5], target: [0, 1, -8], fov: 50 },
+      { p: S(1), pos: [0, 1.6, 13], target: [0, 1.2, 0], fov: 38, m: { target: [0, -0.4, 0] } },
       { p: R('aeden', 0.45), pos: [0, 1.4, 15.2], target: [-2.6, 1.0, 0], fov: 36, m: { pos: [0, 1.4, 15], target: [0, -0.9, 0] } },
       { p: R('aeden', 0.9), pos: [4.6, 3.4, 12.4], target: [-2.2, 1.4, 0], fov: 36, m: { pos: [5, 3.4, 12], target: [0, -0.4, 0] } },
       { p: R('tour', 0.22), pos: [0, 1.2, 18], target: [-4.6, 0.3, 0], fov: 34, m: { pos: [0, 2.2, 18.5], target: [0, -4.4, 0] } },
@@ -192,6 +216,8 @@ createExperience({
     ].map(([p, c]) => [p, new THREE.Color(c)]);
     const bg = new THREE.Color();
     const blueC = new THREE.Color('#2bb2fc');
+    const whiteC = new THREE.Color('#dcecff');
+    const crowdRim = new THREE.Color();
     const bgAt = (p) => {
       let i = 0;
       while (i < bgKeys.length - 2 && p > bgKeys[i + 1][0]) i++;
@@ -310,8 +336,7 @@ createExperience({
     };
 
     const flash = $('.flash');
-    let lastFlash = -1;
-    const tmp = new THREE.Vector3();
+    let lastFlash = -1, lastSide = null, lastWarp = 0;
     progress(0.95);
 
     return {
@@ -330,13 +355,14 @@ createExperience({
         sky.uniforms.uMid.value.copy(c);
         sky.uniforms.uTop.value.copy(c).lerp(blueC, 0.09);
         renderer.setClearColor(c, 1);
+        sky.mesh.position.copy(camera.position);
         scene.environmentRotation.y = p * Math.PI * 2.2 + t * 0.03;
         keyL.position.set(Math.cos(t * 0.3) * 4, 3, Math.sin(t * 0.3) * 4 + 2);
         blueL.position.set(Math.cos(t * 0.3 + Math.PI) * 4, -2, Math.sin(t * 0.3 + Math.PI) * 4);
 
         /* nucleo: scala, posizione, forma */
         const sSignal = lerp(0.42, 1, seg(p, 0, R('signal', 1)));
-        const inside = seg(p, R('sphere', 0.235), R('sphere', 0.25), lin);
+        const inside = seg(p, S(0.01), S(0.06), lin);
         const grow = seg(p, R('aeden', 0.3), R('aeden', 0.62), (x) => 1 - Math.pow(1 - clamp01(x), 3));
         const toGlobe = seg(p, R('tour', 0), R('tour', 0.22));
         const toListen = seg(p, R('listen', 0), R('listen', 0.3));
@@ -390,7 +416,7 @@ createExperience({
 
         /* anelli */
         const ringVis = Math.max(
-          env(p, -1, 0, R('genesys', 0.7), R('sphere', 0.14)),
+          env(p, -1, 0, R('genesys', 0.7), S(0.05)),
           env(p, R('listen', 0.05), R('listen', 0.4), R('return', 0.4), R('return', 0.85)),
         ) * I;
         rings.visible = ringVis > 0.002;
@@ -400,7 +426,7 @@ createExperience({
         rings.children.forEach((m, i) => { m.rotation.z += dt * m.userData.spin * (i % 2 ? -1 : 1); });
 
         /* particelle */
-        const stage1 = seg(p, R('sphere', 0.2), R('sphere', 0.42), lin)
+        const stage1 = seg(p, S(0.62), S(0.72), lin)
           + seg(p, R('sphere', 0.88), R('aeden', 0.38), lin)
           + seg(p, R('aeden', 0.78), R('tour', 0.2), lin)
           + seg(p, R('tour', 0.88), R('listen', 0.22), lin)
@@ -410,29 +436,64 @@ createExperience({
         fu.uIntro.value = I;
         fu.uPix.value = renderer.getPixelRatio() * (innerHeight / 900) * (isMobile ? 1.5 : 1.3);
         fu.uWave.value = listenOn * (0.55 + 0.7 * kick);
-        fu.uBright.value = (1 - 0.55 * fade) * (1 + beat * 0.15 + sb.high * 1.1);
+        const hush = 1 - 0.75 * env(p, S(0.6), S(0.64), S(0.88), S(0.95));
+        fu.uNear.value = 1 + 2.5 * (1 - hush) / 0.75;
+        fu.uBright.value = (1 - 0.55 * fade) * (1 + beat * 0.15 + sb.high * 1.1) * hush;
         fu.uSize.value = 62 * (1 + sb.high * 0.35 + sb.low * 0.12);
 
         /* cupola LED */
-        const domeOn = env(p, R('sphere', 0.2), R('sphere', 0.235), R('sphere', 0.86), R('sphere', 0.96));
+        const domeOn = env(p, S(0.6), S(0.62), S(0.86), S(0.96));
         du.uOn.value = domeOn;
         du.uGain.value = sb.mid * 1.4 + sb.low * 0.6;
-        du.uL.value = seg(p, R('sphere', 0.2), R('sphere', 0.97), lin);
+        du.uL.value = seg(p, S(0.62), S(0.97), lin);
         du.uTime.value = t;
         dome.visible = domeOn > 0.002 && camera.position.length() < 11.9;
+        const camR = camera.position.length();
+
+        /* Las Vegas: solo con la camera fuori dalla sfera, nel tratto della Sphere */
+        const inSphereBeat = p > S(0) && p < S(0.66);
+        const outside = inSphereBeat && camR > SPHERE_R + 0.05;
+        vegas.group.visible = outside;
+        if (outside) {
+          const local = (p - S(0)) / (S(1) - S(0));
+          vegas.update({
+            t, cam: camera.position, pix: renderer.getPixelRatio(),
+            scroll: t * 0.045 + local * 3.2,
+            eye: smooth(seg(p, S(0.4), S(0.5), lin)),
+            open: 0.16 + 0.4 * seg(p, S(0.44), S(0.615)),
+            pulse: sb.low,
+          });
+          // cielo di Las Vegas: blu notte in alto, il bagliore caldo della città sull'orizzonte
+          sky.uniforms.uTop.value.set('#03050c');
+          sky.uniforms.uMid.value.set('#2a1c26');
+          renderer.setClearColor(sky.uniforms.uMid.value, 1);
+        }
+
+        /* il pubblico sulle gradinate */
+        const crowdOn = p > S(0.58) && p < S(0.985) && camR < SPHERE_R - 0.1;
+        crowd.group.visible = crowdOn;
+        if (crowdOn) {
+          const lit = domeOn * (1 - smooth((du.uL.value - 0.82) / 0.15)) * (1 + sb.mid * 0.8);
+          crowdRim.copy(blueC).lerp(whiteC, 0.35 * (1 - smooth((du.uL.value - 0.55) / 0.2)));
+          crowd.update({ t, viewH: renderer.domElement.height, rim: crowdRim, screen: whiteC, on: lit });
+        }
+
         const covered = dome.visible && domeOn > 0.98;
         sky.mesh.visible = !covered;
-        stars.visible = !covered;
+        stars.visible = !covered && !outside;
         stars.userData.u.uTime.value = t;
         stars.userData.u.uPix.value = renderer.getPixelRatio();
         stars.rotation.y = p * 0.4;
 
         /* attraversamento della superficie: lampo legato alla distanza dalla pelle del nucleo */
         let fl = 0;
-        if (p > R('sphere', 0) && p < R('sphere', 0.4)) {
-          const d = camera.position.distanceTo(tmp.set(0, 0, 0));
-          fl = Math.pow(clamp01(1 - Math.abs(d - 1.05) / 0.9), 2) * 0.92;
-        }
+        if (inSphereBeat) {
+          fl = Math.pow(clamp01(1 - Math.abs(camR - SPHERE_R) / 1.5), 2) * 0.96;
+          // un soffio con colpo ogni volta che si passa attraverso lo schermo (uscita e ingresso)
+          const side = camR > SPHERE_R;
+          if (side !== lastSide && lastSide !== null && now - lastWarp > 700) { sfx('warp'); lastWarp = now; }
+          lastSide = side;
+        } else lastSide = null;
         const qf = Math.round(fl * 200) / 200;
         if (qf !== lastFlash) { lastFlash = qf; flash.style.opacity = qf; }
 

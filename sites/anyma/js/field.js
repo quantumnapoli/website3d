@@ -173,6 +173,7 @@ export function createField({ count = 18000, cities = [] } = {}) {
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 40);
 
   const u = {
+    uNear: { value: 1 },
     uTime: { value: 0 }, uStage: { value: 0 }, uIntro: { value: 0 },
     uPix: { value: 1 }, uSize: { value: 62 }, uWave: { value: 0 }, uBright: { value: 1 },
     uGlobeRot: { value: 0 }, uGlobeTilt: { value: 0.32 }, uFruit: { value: FRUIT.clone() },
@@ -181,7 +182,7 @@ export function createField({ count = 18000, cities = [] } = {}) {
   const mat = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
-      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright;
+      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright, uNear;
       uniform vec3 uFruit;
       uniform vec3 uCols[6];
       attribute vec3 aB, aC, aD, aE, aF;
@@ -233,7 +234,7 @@ export function createField({ count = 18000, cities = [] } = {}) {
         gl_Position = projectionMatrix * mv;
         float dist = -mv.z;
         gl_PointSize = uSize * uPix * size * (0.45 + aR.w * 0.9 + spark * 1.2) / max(dist, 0.1);
-        vA = smoothstep(0.25, 1.6, dist) * (0.55 + aR.z * 0.45) * uBright * (0.35 + 0.65 * uIntro);
+        vA = smoothstep(0.25 * uNear, 1.6 * uNear, dist) * (0.55 + aR.z * 0.45) * uBright * (0.35 + 0.65 * uIntro);
         vCol = col;
       }`,
     fragmentShader: /* glsl */`
