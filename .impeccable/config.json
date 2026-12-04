@@ -47,6 +47,24 @@
         ],
         "createdAt": "2026-12-01T16:20:28.341Z",
         "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/rossore/index.html"
+        ],
+        "createdAt": "2026-12-04T21:49:50.256Z",
+        "reason": "Claude: sezioni a tutto schermo; il testo è posizionato in assoluto con margine var(--pad) ≥ 20px, il wrapper non ha testo a filo"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "sites/rossore/index.html"
+        ],
+        "createdAt": "2026-12-04T21:49:50.264Z",
+        "reason": "Claude: l'etichetta sopra il titolo riproduce lo stile del video di riferimento fornito dal committente (es. 'BOTTLE' sopra 'FILL THE GLASS.')"
       }
     ]
   }
