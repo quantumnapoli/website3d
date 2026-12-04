@@ -70,6 +70,11 @@ Dalle revisioni di Guetta: niente di "pacchiano", molta cura tipografica, un'ape
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| nave | navata gotica vuota, foschia, fasci rossi dalle lancette, rosone rosso/viola in fondo | keyframe `gpt_image_2_6_flare` (prospettiva centrale, pavimento lucido, nessuna panca, statua, altare o croce) → `magi_2`: "single continuous shot… camera slowly dollies forward in a straight line down the center of the nave… same lighting… no people, no text" | 8,08 s (24 fps dopo encode) | 2,25 (keyframe) + 20 (video) = 22,25 | OK al 1° tentativo: nessun taglio, salto o dissolvenza; contact sheet pulito (nessun testo, nessuna figura, architettura stabile); luminanza media 35,6–38,2, senza flicker | `media/nave.mp4` (1280×720, all-intra, 2,9 MB) · `media/nave-poster.jpg` (1920×1080) · `media/nave-mobile.mp4` (720×406, all-intra, 1,1 MB) |
+
+Note: MAGI-2 ha ricevuto il keyframe come riferimento (il server l'ha registrato come `reference_images`), quindi il primo
+fotogramma non coincide pixel per pixel con il keyframe; la clip è singola, non serve catena. Originale e keyframe in
+`raw/indirapaganotto/` (dl-v1, dl-key, media-gop). Nessuna clip rigenerata.
 
 ## Storyboard
 

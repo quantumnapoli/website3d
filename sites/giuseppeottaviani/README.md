@@ -70,6 +70,12 @@ Dalle revisioni di Guetta: niente di "pacchiano", molta cura tipografica, un'ape
 
 | clip | scena | prompt (sintesi) | durata | crediti | check-video | file |
 |---|---|---|---|---|---|---|
+| arena | arena vuota e buia con foschia, anello ottagonale di luce violet sul pavimento lucido; gru dal bordo a raso terra fino a vista alta dall'alto, riflessi dei fasci che scorrono | keyframe `gpt_image_2_6_flare` (camera a raso terra sul bordo dell'ottagono, fasci dall'alto, nessuna persona/strumento/testo) → `magi_2` start_image, "single continuous shot… camera cranes straight up and tilts down… octagon stays the same shape… beams sweep slowly… no text/logos" | 8 s (194 fotogrammi a 24 fps) | 22,25 (2,25 keyframe + 20 video) | OK al 1° tentativo: nessun taglio, salto o dissolvenza; contact sheet controllato (8 lati in ogni fotogramma, nessun morph, nessun testo, luce costante) | `media/arena.mp4` (1280×720 all-intra, 2,2 MB), `media/arena-mobile.mp4` (720×406 all-intra, 0,9 MB), `media/arena-poster.jpg` |
+
+Note: nessuna clip rigenerata. Nel fotogramma finale la camera è alta ma non perfettamente zenitale (vista dall'alto
+obliqua, l'ottagono resta a 8 lati ben leggibili). I fasci veri si vedono nella prima metà; nella seconda restano
+i loro riflessi che scorrono sul pavimento. Il poster è il primo fotogramma (vista a raso terra). Originale e keyframe
+in `raw/giuseppeottaviani/arena/`.
 
 ## Storyboard
 
