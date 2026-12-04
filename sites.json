@@ -316,6 +316,48 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "cavoparadiso",
+      "name": "Cavo Paradiso",
+      "sector": "nightlife",
+      "official": "https://www.cavoparadiso.gr/",
+      "status": "wip",
+      "category": "Club open air · Mykonos, Grecia",
+      "concept": "Sulla roccia sopra l'Egeo — dal mare al dancefloor, dal tramonto all'alba",
+      "colors": {
+        "bg": "#05070a",
+        "fg": "#f4efe4",
+        "accent": "#c3a65a"
+      }
+    },
+    {
+      "slug": "dc10",
+      "name": "DC-10",
+      "sector": "nightlife",
+      "official": "https://dc10ibiza.com/en/",
+      "status": "wip",
+      "category": "Club underground · Ibiza",
+      "concept": "Grattare la pancia dell'uccello di latta — gli aerei che atterrano sopra la terrazza",
+      "colors": {
+        "bg": "#050505",
+        "fg": "#f2f0ec",
+        "accent": "#ff0300"
+      }
+    },
+    {
+      "slug": "papaya",
+      "name": "Papaya",
+      "sector": "nightlife",
+      "official": "https://papaya.com.hr/",
+      "status": "wip",
+      "category": "Beach club · Zrće, Novalja, Croazia",
+      "concept": "Dalla spiaggia di Zrće al palco ad arco — dal sole del pomeriggio alla notte",
+      "colors": {
+        "bg": "#0a0614",
+        "fg": "#fff8ef",
+        "accent": "#b62686"
+      }
     }
   ]
 }
