@@ -1,5 +1,6 @@
 // David Guetta — v2
-// Un solo materiale: particelle. Compongono il logo, si sciolgono in polvere mentre si legge,
+// Si apre sulla sua foto: le particelle la compongono, la foto si accende, poi con lo scroll si sgretola
+// di nuovo in particelle che diventano il logo. Da lì si sciolgono in polvere mentre si legge e
 // si ricompongono nei numeri della carriera (7, 14, 2, 1B, 55, 22, 6), nel Monolito e di nuovo nel logo.
 // Tutta la tipografia gioca sugli assi variabili di Archivo (larghezza 62–125, peso 100–900).
 import {
@@ -158,7 +159,23 @@ document.querySelectorAll('[data-magnetic]').forEach((el) => {
 /* ------------------------------------------------------------------ */
 /* PARTICELLE                                                          */
 /* ------------------------------------------------------------------ */
-const N = isMobile ? 9000 : 24000;
+const N = isMobile ? 14000 : 30000;
+
+// la foto: versione da mostrare e mappa di luminanza (R) con la sagoma scontornata (A), stesse proporzioni
+// (su mobile un ritaglio più verticale della stessa foto)
+const PHOTO = isMobile
+  ? { src: 'media/photo/guetta-m.jpg', lum: 'media/photo/guetta-m-lum.png', focus: [0.5, 0.45] }
+  : { src: 'media/photo/guetta.jpg', lum: 'media/photo/guetta-lum.png', focus: [0.5, 0.42] };
+
+// numeri casuali ripetibili: ricampionando la foto al resize le particelle restano dove erano
+function rng(seed) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
 // campiona i pixel pieni di un disegno su canvas e li porta nello spazio 3D (altezza o larghezza massima)
 function sampleCanvas(draw, cw, ch, { maxW, maxH, depth = 0.12 }) {
@@ -205,6 +222,39 @@ function logoShape(img, width) {
   return sampleCanvas((ctx) => ctx.drawImage(img, 0, 0, cw, ch), cw, ch, { maxW: width, maxH: width, depth: 0.2 });
 }
 
+// la foto in punti: la densità segue la luce, solo dentro la sagoma; le zone chiare stanno un po' più avanti
+function photoShape(lumData, lw, lh, fit) {
+  const out = new Float32Array(N * 3);
+  const { w, h, ox, oy, u0, u1, v0, v1 } = fit;
+  const xa = Math.max(0, Math.floor(u0 * lw)), xb = Math.min(lw, Math.ceil(u1 * lw));
+  const ya = Math.max(0, Math.floor(v0 * lh)), yb = Math.min(lh, Math.ceil(v1 * lh));
+  const idx = [], cum = [];
+  let tot = 0;
+  for (let y = ya; y < yb; y++) {
+    for (let x = xa; x < xb; x++) {
+      const o = (y * lw + x) * 4;
+      const m = lumData[o + 3] / 255;
+      if (m < 0.2) continue;
+      const l = lumData[o] / 255;
+      tot += m * (0.1 + Math.pow(l, 1.35));
+      idx.push(y * lw + x); cum.push(tot);
+    }
+  }
+  if (!tot) return out;
+  const r = rng(1967);
+  for (let i = 0; i < N; i++) {
+    const t = r() * tot;
+    let lo = 0, hi = cum.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (cum[mid] < t) lo = mid + 1; else hi = mid; }
+    const k = idx[lo], px = k % lw, py = (k / lw) | 0;
+    const l = lumData[k * 4] / 255;
+    out[i * 3] = ((px + r()) / lw - 0.5) * w + ox;
+    out[i * 3 + 1] = (0.5 - (py + r()) / lh) * h + oy;
+    out[i * 3 + 2] = (r() - 0.5) * 0.12 + l * 0.3;
+  }
+  return out;
+}
+
 // polvere: campo ampio e profondo, letto come fondo mentre si legge
 function fieldShape() {
   const out = new Float32Array(N * 3);
@@ -236,11 +286,28 @@ function monolithShape() {
   return out;
 }
 
-const VERT = /* glsl */`
+// rumore condiviso da foto e particelle: lo stesso punto si spegne nella foto e si accende nei punti
+const NOISE = /* glsl */`
+  uniform vec2 uPlane;
+  uniform vec2 uPlaneOff;
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  // soglia per un punto del piano della foto (coordinate locali al gruppo): rumore + discesa dall'alto
+  float crumble(vec2 p) {
+    vec2 q = (p - uPlaneOff) / uPlane;
+    float n = 0.62 * vnoise(p * 1.6) + 0.38 * vnoise(p * 5.3);
+    return clamp(mix(n, 0.5 - q.y, 0.42), 0.0, 1.0);
+  }
+`;
+
+const VERT = NOISE + /* glsl */`
   attribute vec3 aFrom;
   attribute vec3 aTo;
   attribute vec4 aRnd;
-  uniform float uMix, uTime, uScatter, uSize, uPR, uAlpha, uAlphaFrom, uAlphaTo;
+  uniform float uMix, uTime, uScatter, uSize, uPR, uAlpha, uAlphaFrom, uAlphaTo, uReveal;
   uniform vec3 uMouse;
   varying float vAlpha;
   void main() {
@@ -265,6 +332,9 @@ const VERT = /* glsl */`
     gl_PointSize = uSize * uPR * (0.8 + aRnd.x * 0.45) * (10.0 / -mv.z);
     float a = mix(uAlphaFrom, uAlphaTo, m);
     vAlpha = uAlpha * a * (0.72 + 0.28 * aRnd.w) * (1.0 - 0.35 * clamp(burst, 0.0, 1.0));
+    // sulla foto i punti si accendono dove la foto si sgretola (uReveal = 1 fuori dalla foto)
+    float th = uReveal * 1.24 - 0.12;
+    vAlpha *= smoothstep(crumble(aFrom.xy) - 0.02, crumble(aFrom.xy) + 0.06, th);
   }
 `;
 const FRAG = /* glsl */`
@@ -278,7 +348,36 @@ const FRAG = /* glsl */`
   }
 `;
 
-function buildScene(logoImg) {
+const PLANE_VERT = /* glsl */`
+  varying vec2 vUv;
+  varying vec2 vPos;
+  void main() {
+    vUv = uv;
+    vec4 wp = vec4(position, 1.0);
+    vPos = (modelMatrix * wp).xy;
+    gl_Position = projectionMatrix * modelViewMatrix * wp;
+  }
+`;
+const PLANE_FRAG = NOISE + /* glsl */`
+  uniform sampler2D uMap;
+  uniform float uReveal, uLight;
+  varying vec2 vUv;
+  varying vec2 vPos;
+  void main() {
+    vec3 c = texture2D(uMap, vUv).rgb * uLight;
+    float th = uReveal * 1.24 - 0.12;
+    float n = crumble(vPos);
+    float keep = 1.0 - smoothstep(n - 0.04, n + 0.02, th);
+    // sul bordo che si sgretola, una linea di luce
+    float edge = (1.0 - smoothstep(0.0, 0.05, abs(th - n))) * step(0.001, uReveal) * step(uReveal, 0.999);
+    c += vec3(edge * 0.55) * keep;
+    // bordi sfumati (su mobile la foto è più bassa dello schermo)
+    float fe = smoothstep(0.0, 0.07, vUv.y) * smoothstep(1.0, 0.93, vUv.y) * smoothstep(0.0, 0.03, vUv.x) * smoothstep(1.0, 0.97, vUv.x);
+    gl_FragColor = vec4(c, keep * fe);
+  }
+`;
+
+function buildScene(logoImg, photoImg, lumImg) {
   const stage = createStage({ fov: 35, cameraPosition: [0, 0, 10], toneMapping: THREE.NoToneMapping });
   const { scene, camera, renderer } = stage;
   const M = isMobile;
@@ -286,21 +385,47 @@ function buildScene(logoImg) {
   // forme (indice → significato)
   const logoW = M ? 2.7 : 6.4;
   const numH = M ? 1.6 : 3.0;
+  // la foto copre lo schermo (su mobile, in verticale, si adatta alla larghezza e sfuma sopra e sotto)
+  const lcv = document.createElement('canvas'); lcv.width = lumImg.naturalWidth; lcv.height = lumImg.naturalHeight;
+  const lctx = lcv.getContext('2d', { willReadFrequently: true });
+  lctx.drawImage(lumImg, 0, 0);
+  const lumData = lctx.getImageData(0, 0, lcv.width, lcv.height).data;
+  const PA = photoImg.naturalWidth / photoImg.naturalHeight;
+  function photoFit() {
+    const visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const visW = visH * camera.aspect;
+    let w, h;
+    if (camera.aspect < 1.2 && PA > camera.aspect * 1.25) { w = visW * 1.12; h = w / PA; }
+    else if (visW / visH > PA) { w = visW * 1.06; h = w / PA; }
+    else { h = visH * 1.06; w = h * PA; }
+    const [fx, fy] = PHOTO.focus;
+    const mx = Math.max(0, (w - visW) / 2), my = Math.max(0, (h - visH) / 2);
+    const ox = THREE.MathUtils.clamp((0.5 - fx) * w, -mx, mx);
+    const oy = THREE.MathUtils.clamp((fy - 0.5) * h, -my, my);
+    // porzione visibile della foto (in uv, v verso il basso)
+    const u0 = (-visW / 2 - ox) / w + 0.5, u1 = (visW / 2 - ox) / w + 0.5;
+    const v0 = 0.5 - (visH / 2 - oy) / h, v1 = 0.5 - (-visH / 2 - oy) / h;
+    return { w, h, ox, oy, u0, u1, v0, v1 };
+  }
+  let fit = photoFit();
+
   const shapes = [
-    logoShape(logoImg, logoW),     // 0 logo
-    fieldShape(),                  // 1 polvere
-    textShape('7', numH),          // 2 album
-    textShape('14', numH),         // 3 settimane al n. 1
-    textShape('2', numH),          // 4 Grammy
-    textShape('1B', numH),         // 5 stream di Titanium
-    textShape('55', numH),         // 6 settimane al n. 1 (Blue)
-    textShape('22', numH),         // 7 paesi
-    textShape('6', numH * 1.2),    // 8 sei titoli
-    monolithShape(),               // 9 Monolito
+    photoShape(lumData, lcv.width, lcv.height, fit), // 0 foto
+    logoShape(logoImg, logoW),     // 1 logo
+    fieldShape(),                  // 2 polvere
+    textShape('7', numH),          // 3 album
+    textShape('14', numH),         // 4 settimane al n. 1
+    textShape('2', numH),          // 5 Grammy
+    textShape('1B', numH),         // 6 stream di Titanium
+    textShape('55', numH),         // 7 settimane al n. 1 (Blue)
+    textShape('22', numH),         // 8 paesi
+    textShape('6', numH * 1.2),    // 9 sei titoli
+    monolithShape(),               // 10 Monolito
   ];
   // posizione, scala, opacità per forma (desktop / mobile)
   const NX = M ? 0 : 2.5, NY = M ? 1.25 : 0.1;
   const layout = [
+    { x: 0, y: 0, s: 1, a: M ? 0.85 : 0.75 },
     { x: 0, y: M ? 0.35 : 0.1, s: 1, a: 1 },
     { x: 0, y: 0, s: 1, a: 0.32 },
     { x: M ? 0.7 : 3.1, y: M ? 1.5 : 0, s: M ? 0.8 : 1.15, a: M ? 0.55 : 0.9 },
@@ -330,6 +455,7 @@ function buildScene(logoImg) {
     uSize: { value: M ? 2.2 : 2.6 }, uPR: { value: renderer.getPixelRatio() },
     uAlpha: { value: 1 }, uAlphaFrom: { value: 1 }, uAlphaTo: { value: 1 },
     uMouse: { value: new THREE.Vector3(99, 99, 0) }, uColor: { value: new THREE.Color(0xf4f4f1) },
+    uReveal: { value: 1 }, uPlane: { value: new THREE.Vector2(fit.w, fit.h) }, uPlaneOff: { value: new THREE.Vector2(fit.ox, fit.oy) },
   };
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, uniforms,
@@ -338,15 +464,27 @@ function buildScene(logoImg) {
   const points = new THREE.Points(geo, mat);
   points.frustumCulled = false;
   const group = new THREE.Group();
+
+  // la foto vera, sotto le particelle, nello stesso spazio
+  const tex = new THREE.Texture(photoImg);
+  tex.colorSpace = THREE.NoColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false; tex.needsUpdate = true;
+  const planeU = { uMap: { value: tex }, uReveal: { value: 1 }, uLight: { value: 1 }, uPlane: uniforms.uPlane, uPlaneOff: uniforms.uPlaneOff };
+  const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    vertexShader: PLANE_VERT, fragmentShader: PLANE_FRAG, uniforms: planeU, transparent: true, depthWrite: false, depthTest: false,
+  }));
+  plane.renderOrder = -1;
+  const placePlane = () => { plane.scale.set(fit.w, fit.h, 1); plane.position.set(fit.ox, fit.oy, 0); uniforms.uPlane.value.set(fit.w, fit.h); uniforms.uPlaneOff.value.set(fit.ox, fit.oy); };
+  placePlane();
+  group.add(plane);
   group.add(points);
   scene.add(group);
 
   // sezione → forma: la forma resta ferma per quasi tutta la sezione e cambia nel passaggio
   const plan = [
     // su mobile il 7 e il Monolito coprirebbero il testo: lì resta la polvere
-    ['#hero', 0], ['#intro', 1], ['#paris', 1], ['#albums', M ? 1 : 2], ['#hits', 1],
-    ['#n14', 3], ['#n2', 4], ['#n1b', 5], ['#n55', 6], ['#n22', 7],
-    ['#rave', 1], ['#six', 8], ['#now', M ? 1 : 9], ['#outro', 0],
+    ['#hero', 0], ['#mark', 1], ['#intro', 2], ['#paris', 2], ['#albums', M ? 2 : 3], ['#hits', 2],
+    ['#n14', 4], ['#n2', 5], ['#n1b', 6], ['#n55', 7], ['#n22', 8],
+    ['#rave', 2], ['#six', 9], ['#now', M ? 2 : 10], ['#outro', 1],
   ].map(([sel, k]) => ({ el: document.querySelector(sel), k }));
   let marks = [];
   function measure() {
@@ -377,7 +515,7 @@ function buildScene(logoImg) {
   }
 
   // il puntatore: punto sul piano z = 0, portato nello spazio del gruppo
-  const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   const hit = new THREE.Vector3(), mouseLocal = new THREE.Vector3(99, 99, 0);
   let lastMove = -10, strength = 0, clock = 0;
   const onPoint = (x, y) => {
@@ -387,7 +525,8 @@ function buildScene(logoImg) {
   window.addEventListener('pointermove', (e) => onPoint(e.clientX, e.clientY), { passive: true });
   window.addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) onPoint(t.clientX, t.clientY); }, { passive: true });
 
-  let pair = '0-0';
+  let pair = '';
+  const introD = { v: 1 };
   const gPos = new THREE.Vector3();
   stage.onFrame((t, dt, ptr) => {
     clock = t;
@@ -403,6 +542,15 @@ function buildScene(logoImg) {
     }
     uniforms.uMix.value = f;
     uniforms.uTime.value = t;
+
+    // la foto: si accende all'avvio, poi lo scroll la sgretola nella prima metà dell'hero
+    const onPhoto = ka === 0;
+    const scrollD = THREE.MathUtils.clamp(y / (vh() * 0.85), 0, 1);
+    const d = onPhoto ? Math.max(scrollD, introD.v) : 1;
+    uniforms.uReveal.value = onPhoto ? d : 1;
+    planeU.uReveal.value = d;
+    plane.visible = onPhoto && d < 1;
+    const photoOn = plane.visible ? 1 - d : 0;
     uniforms.uAlphaFrom.value = layout[ka].a;
     uniforms.uAlphaTo.value = layout[kb].a;
 
@@ -413,25 +561,40 @@ function buildScene(logoImg) {
     group.position.lerp(gPos, 0.1);
     const s = la.s + (lb.s - la.s) * e;
     group.scale.setScalar(group.scale.x + (s - group.scale.x) * 0.1);
-    group.rotation.y += (ptr.sx * 0.22 - group.rotation.y) * 0.06;
-    group.rotation.x += (-ptr.sy * 0.12 - group.rotation.x) * 0.06;
+    // finché si vede la foto la parallasse resta minima, per non scoprirne i bordi
+    const par = 1 - photoOn * 0.88;
+    group.rotation.y += (ptr.sx * 0.22 * par - group.rotation.y) * 0.06;
+    group.rotation.x += (-ptr.sy * 0.12 * par - group.rotation.x) * 0.06;
 
     // il puntatore si spegne da solo dopo un secondo e mezzo fermo
     const target = t - lastMove < 1.5 ? 1 : 0;
     strength += (target - strength) * 0.08;
     ray.setFromCamera(ndc, camera);
-    if (ray.ray.intersectPlane(plane, hit)) {
+    if (ray.ray.intersectPlane(zPlane, hit)) {
       mouseLocal.copy(hit); group.worldToLocal(mouseLocal);
       uniforms.uMouse.value.set(mouseLocal.x, mouseLocal.y, reducedMotion ? 0 : strength);
     }
   });
 
-  stage.onResize(() => { uniforms.uPR.value = renderer.getPixelRatio(); });
+  // al resize si ricalcola l'inquadratura della foto (solo se cambia davvero, non per la barra del browser)
+  let lastW = window.innerWidth, lastH = window.innerHeight;
+  stage.onResize(() => {
+    uniforms.uPR.value = renderer.getPixelRatio();
+    const W = window.innerWidth, H = window.innerHeight;
+    if (W === lastW && Math.abs(H - lastH) < H * 0.18) return;
+    lastW = W; lastH = H;
+    fit = photoFit(); placePlane();
+    shapes[0] = photoShape(lumData, lcv.width, lcv.height, fit);
+    pair = '';
+  });
 
   return {
+    // avvio: le particelle arrivano e compongono la foto, poi la foto si accende sotto di loro
     intro() {
-      if (reducedMotion) return;
-      gsap.to(uniforms.uScatter, { value: 0, duration: 2.8, ease: 'expo.out', delay: 0.1 });
+      if (reducedMotion) { introD.v = 0; uniforms.uScatter.value = 0; return; }
+      gsap.to(uniforms.uScatter, { value: 0, duration: 2.6, ease: 'expo.out', delay: 0.1 });
+      gsap.fromTo(planeU.uLight, { value: 0.6 }, { value: 1, duration: 3, ease: 'power2.out', delay: 1.2 });
+      gsap.to(introD, { v: 0, duration: 2.2, ease: 'power2.inOut', delay: 1.3 });
     },
   };
 }
@@ -441,6 +604,9 @@ function buildScene(logoImg) {
 /* ------------------------------------------------------------------ */
 const heroIns = document.querySelectorAll('[data-hero-in]');
 gsap.to('.hero__scroll', { autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: '+=180', scrub: true } });
+// la riga in basso dell'hero se ne va prima che la foto diventi logo
+gsap.fromTo('.hero__foot > span:first-child, .hero__credit', { opacity: 1 }, { opacity: 0, ease: 'none', immediateRender: false,
+  scrollTrigger: { trigger: '#hero', start: () => `top+=${vh() * 0.75} top`, end: () => `top+=${vh() * 1.05} top`, scrub: true, invalidateOnRefresh: true } });
 if (!reducedMotion) gsap.set(heroIns, { opacity: 0, y: 16 });
 
 const logoImg = new Image();
@@ -448,10 +614,16 @@ logoImg.src = 'media/brand/logo.svg';
 const logoReady = logoImg.decode().catch(() => {});
 const fontReady = document.fonts ? document.fonts.load('900 320px Archivo').catch(() => {}) : Promise.resolve();
 
+const photoImg = new Image();
+photoImg.src = PHOTO.src;
+const lumImg = new Image();
+lumImg.src = PHOTO.lum;
+const photoReady = Promise.all([photoImg.decode(), lumImg.decode()]).catch(() => {});
+
 let scene3d = null;
-const sceneReady = Promise.all([logoReady, fontReady]).then(() => {
-  if (!webglAvailable()) { noWebGLFallback(); return; }
-  try { scene3d = buildScene(logoImg); } catch (err) { console.warn('WebGL non disponibile', err); noWebGLFallback(); }
+const sceneReady = Promise.all([logoReady, fontReady, photoReady]).then(() => {
+  if (!webglAvailable() || !photoImg.naturalWidth || !lumImg.naturalWidth) { noWebGLFallback(); return; }
+  try { scene3d = buildScene(logoImg, photoImg, lumImg); } catch (err) { console.warn('WebGL non disponibile', err); noWebGLFallback(); }
 });
 
 boot([sceneReady], {
