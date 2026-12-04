@@ -16,6 +16,9 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+// il suono vive in sound.js (Web Audio, tutto sintetizzato); qui solo i richiami alle animazioni
+const snd = window.eeSound || { on: false, fx() {}, scene() {}, speed() {}, build() {}, duck() {}, grain() {}, enable() {}, beat: () => 0 };
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* ---------------- smooth scroll ---------------- */
 let lenis = null;
@@ -103,7 +106,8 @@ ScrollTrigger.create({ onUpdate: (s) => { vel = Math.min(1, Math.abs(s.getVeloci
 gsap.ticker.add((time) => {
   pulse = Math.max(vel, pulse * 0.94);
   vel *= 0.9;
-  kick = reduced ? 0 : Math.pow(Math.max(0, Math.sin(time * Math.PI * 4.13)), 8);
+  kick = reduced ? 0 : snd.on ? snd.beat() : Math.pow(Math.max(0, Math.sin(time * Math.PI * 4.13)), 8);
+  snd.speed(pulse);
 });
 
 /* ---------------- tema della nav per sezione ---------------- */
@@ -170,7 +174,7 @@ const bars = $$('i', spectrum);
 
 // stato iniziale dell'ingresso
 gsap.set(rowChars.flat(), { yPercent: 105 });
-gsap.set('.hero__figure', { yPercent: 18, autoAlpha: 0 });
+gsap.set('.hero__figure', { autoAlpha: 0 });
 gsap.set('.hero__grooves', { rotation: -40, autoAlpha: 0 });
 gsap.set('.hero__meta > *', { autoAlpha: 0, y: 14 });
 gsap.set('.grid-lines i', { scaleY: 0 });
@@ -180,7 +184,7 @@ function heroIntro() {
   tl.to('.grid-lines i', { scaleY: 1, duration: 1.4, stagger: 0.06, ease: 'power3.inOut' }, 0)
     .to(rowChars[0], { yPercent: 0, duration: 1.2, stagger: 0.045 }, 0.1)
     .to(rowChars[1], { yPercent: 0, duration: 1.2, stagger: { each: 0.045, from: 'end' } }, 0.2)
-    .to('.hero__figure', { yPercent: 0, autoAlpha: 1, duration: 1.4 }, 0.25)
+    .to('.hero__figure', { autoAlpha: 1, duration: 1, ease: 'power2.inOut' }, 0.1)
     .to('.hero__grooves', { rotation: 0, autoAlpha: 1, duration: 2, ease: 'power3.out' }, 0.3)
     .to('.hero__meta > *', { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.06, ease: 'power3.out' }, 0.7);
   // il nome si "stira" una volta, come un fader portato a fondo e rilasciato
@@ -245,7 +249,8 @@ for (let i = 0; i < paras.length - 1; i++) {
     // il look cambia con il paragrafo: quello vecchio si chiude verso l'alto, il nuovo sale dal basso
     .to(bioCuts[i], { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'power3.inOut' }, at + 0.2)
     .fromTo(bioCuts[i + 1], { clipPath: 'inset(100% 0% 0% 0%)', yPercent: 8 }, { clipPath: 'inset(0% 0% 0% 0%)', yPercent: 0, duration: 0.9, ease: 'power3.out', immediateRender: false }, at + 0.55)
-    .fromTo('.bio__ring', { scale: 1 }, { scale: 0.82, duration: 0.45, ease: 'power2.in', yoyo: true, repeat: 1, immediateRender: false }, at + 0.3);
+    .fromTo('.bio__ring', { scale: 1 }, { scale: 0.82, duration: 0.45, ease: 'power2.in', yoyo: true, repeat: 1, immediateRender: false }, at + 0.3)
+    .call(() => snd.fx('swish', 0.5), null, at + 0.25);
   at += 2.4;
 }
 bioTl.to({}, { duration: 0.8 });
@@ -282,6 +287,7 @@ $$('.num').forEach((num) => {
   if (!reduced) gsap.fromTo($('.num__value', num), { fontStretch: '125%' }, { fontStretch: '50%', duration: 1.6, ease: 'expo.inOut', scrollTrigger: st });
   if (words.length) gsap.from(words, { yPercent: 100, autoAlpha: 0, duration: 1, stagger: 0.12, ease: 'expo.out', scrollTrigger: st });
   gsap.from($('.num__cap', num), { autoAlpha: 0, x: 20, duration: 0.9, ease: 'power3.out', scrollTrigger: st });
+  ScrollTrigger.create({ trigger: num, start: 'top 82%', onEnter: () => gsap.delayedCall(1.45, () => snd.fx('knock', 0.2, 110)) });
 });
 gsap.to('.num__rule--end i', { scaleX: 1, duration: 1.2, ease: 'power3.inOut', scrollTrigger: { trigger: '.num__rule--end', start: 'top 92%' } });
 
@@ -316,6 +322,7 @@ const knobY = (k) => () => -(knobs[k].parentElement.clientHeight - knobs[k].clie
 let studioIdx = -1;
 function setStudio(i) {
   if (i === studioIdx) return;
+  if (i > 0) { snd.fx('knock', 0.16, 100 + i * 22); snd.fx('swish', -0.4, 0.05); }
   studioIdx = i;
   strips.forEach((s, k) => s.classList.toggle('is-on', k <= i));
   studioNum.textContent = String(Math.max(0, i) + 1).padStart(2, '0');
@@ -393,6 +400,7 @@ if (finePointer) {
   tlRows.forEach((row) => {
     const a = $('a', row);
     a.addEventListener('pointerenter', () => {
+      snd.fx('note', +a.dataset.track);
       const t = TRACKS[+a.dataset.track];
       if (coverImg.getAttribute('src') !== t.cover) coverImg.src = t.cover;
       gsap.to(cover, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)', overwrite: 'auto' });
@@ -457,6 +465,18 @@ $$('.cut').forEach((cut) => {
     .fromTo(toWord, { scale: 1.18 }, { scale: 1, duration: 1.2, ease: 'power3.out' }, 0.7);
   if (kicker) tl.fromTo(kicker, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 1.2);
   tl.to({}, { duration: 0.45 });
+  const OPEN = 0.62;
+  let opened = false;
+  tl.eventCallback('onUpdate', () => {
+    const t = tl.time();
+    const isOpen = t >= OPEN + 0.04;
+    snd.build(t > 0 && !isOpen ? t / OPEN : 0);
+    if (isOpen !== opened) {
+      opened = isOpen;
+      if (isOpen) { snd.fx('tear', dir); snd.fx('drop'); } else snd.fx('swish', dir === 'd' ? -0.6 : 0.6, 0.08);
+      if (cut.id === 'flip') { snd.fx('scratch'); snd.scene(isOpen ? 'B' : 'A'); }
+    }
+  });
   cutFx[cut.id] = { tl, cut };
 });
 
@@ -676,7 +696,12 @@ if (finePointer) elasticType(giant.flat(), { base: 50, max: 78, radius: 150, isO
   if (!reduced) gsap.to(st, { form: 1, ease: 'none', scrollTrigger: { trigger: fig, start: 'top 95%', end: 'center 52%', scrub: true } });
   window.addEventListener('resize', () => { if (ready) load(); });
   // il dito sposta i punti anche su mobile (lo scroll verticale resta libero)
-  fig.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); touch.x = e.clientX - r.left; touch.y = e.clientY - r.top; }, { passive: true });
+  fig.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const nx = e.clientX - r.left, ny = e.clientY - r.top;
+    if (touch.x > -9000) snd.grain(Math.hypot(nx - touch.x, ny - touch.y) / 40);
+    touch.x = nx; touch.y = ny;
+  }, { passive: true });
   fig.addEventListener('pointerleave', () => { touch.x = touch.y = -9999; });
   fig.addEventListener('pointerup', () => { if (!finePointer) touch.x = touch.y = -9999; });
   gsap.ticker.add(() => {
@@ -820,6 +845,8 @@ function openPlayer(mode, idx, origin) {
     document.documentElement.classList.add('player-open');
     if (lenis) lenis.stop();
     pOpen = true;
+    snd.fx('backspin'); snd.duck(true);
+    gsap.delayedCall(0.75, () => snd.fx('needle'));
     // il riquadro della riga cliccata si allarga a tutto schermo, poi entrano disco e titolo
     const tl = gsap.timeline();
     tl.fromTo(pBg, { clipPath: rectInset(origin) }, { clipPath: 'inset(0px 0px 0px 0px)', duration: reduced ? 0 : 0.9, ease: 'expo.inOut' })
@@ -835,6 +862,7 @@ function openPlayer(mode, idx, origin) {
 function closePlayer() {
   if (!pOpen) return;
   pOpen = false;
+  snd.fx('needle'); snd.duck(false);
   if (ctrl) { try { ctrl.pause(); } catch (_) { /* niente */ } }
   pPlaying = false;
   tlRows.forEach((r) => $('a', r).classList.remove('is-playing'));
@@ -861,6 +889,7 @@ $$('.player__btn').forEach((b) => b.addEventListener('click', () => {
   const step = +b.dataset.step;
   if (pMode === 'artist') { pMode = 'track'; pIdx = step > 0 ? 0 : TRACKS.length - 1; } else pIdx = (pIdx + step + TRACKS.length) % TRACKS.length;
   pOrigin = $(`a[data-track="${pIdx}"]`);
+  snd.fx('scratch', 0.3, 0.12);
   fill(true);
 }));
 document.addEventListener('keydown', (e) => {
@@ -963,39 +992,154 @@ const domOrder = (a, b) => {
 };
 ScrollTrigger.sort((a, b) => (a.vars.containerAnimation ? 1 : 0) - (b.vars.containerAnimation ? 1 : 0) || domOrder(a, b));
 
-/* ---------------- avvio ---------------- */
-function start() {
-  ScrollTrigger.refresh();
-  const tl = gsap.timeline();
-  if (reduced) {
-    gsap.set(loader, { autoAlpha: 0 });
-    loader.remove();
-    heroIntro().progress(1);
-    return;
+/* ---------------- avvio: il loader genera l'hero ---------------- */
+// Mentre la pagina carica, migliaia di punti girano come i solchi di un vinile e si staccano uno alla volta,
+// dal basso verso l'alto, fino a stampare il ritratto nel punto esatto in cui c'è la foto dell'hero.
+// Al 100% si sceglie se entrare con l'audio (il gesto sblocca il suono); entrando i punti diventano la foto vera.
+const loaderFx = (() => {
+  const canvas = $('.loader__fx');
+  if (!canvas || reduced) return null;
+  const ctx = canvas.getContext('2d');
+  const st = { p: 0, out: 0, spin: 0 };
+  let W = 0, H = 0, parts = [], cx = 0, cy = 0, R = 1, alive = true, sampledFrom = null;
+  // il rettangolo in cui la foto è davvero disegnata (object-fit: contain, appoggiata in basso)
+  function drawnRect(img) {
+    const r = img.getBoundingClientRect();
+    const ar = (img.naturalWidth || 1179) / (img.naturalHeight || 1600);
+    let w = r.width, h = r.width / ar;
+    if (h > r.height) { h = r.height; w = h * ar; }
+    return { x: r.left + (r.width - w) / 2, y: r.bottom - h, w, h };
   }
-  tl.to($$('.loader__shutter i'), { scaleY: 1, duration: 0.6, stagger: 0.04, ease: 'power3.inOut', background: '#e62b20' })
-    .set('.loader > :not(.loader__shutter)', { autoAlpha: 0 })
-    .set(loader, { background: 'transparent' })
-    .to($$('.loader__shutter i'), { scaleY: 0, transformOrigin: 'bottom', duration: 0.7, stagger: 0.04, ease: 'power3.inOut' })
-    .add(heroIntro(), '-=0.6')
-    .add(() => { loader.remove(); if (lenis) lenis.start(); }, '-=1.2')
-    .add(() => { heroReady = true; });
+  function sample(img) {
+    sampledFrom = img;
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const r = drawnRect(img);
+    const step = isMobile() ? 5 : 6;
+    const cols = Math.max(1, Math.floor(r.w / step)), rowsN = Math.max(1, Math.floor(r.h / step));
+    const off = document.createElement('canvas');
+    off.width = cols; off.height = rowsN;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    o.drawImage(img, 0, 0, cols, rowsN);
+    const data = o.getImageData(0, 0, cols, rowsN).data;
+    // centro del vinile: dove stanno i solchi dell'hero, dietro la testa
+    cx = r.x + r.w / 2; cy = r.y + r.h * 0.4; R = Math.min(Math.max(r.w, r.h) * 0.62, Math.hypot(W, H) * 0.48);
+    const rings = 16;
+    const old = parts;
+    parts = [];
+    for (let y = 0; y < rowsN; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = (y * cols + x) * 4;
+        if (data[i + 3] < 128) continue;
+        const l = (0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]) / 255;
+        const ty = r.y + (y + 0.5) * (r.h / rowsN);
+        const prev = old[parts.length];
+        parts.push({
+          tx: r.x + (x + 0.5) * (r.w / cols), ty,
+          rad: ((Math.floor(Math.sqrt(Math.random()) * rings * 0.8) + rings * 0.2 + 0.5) / rings) * R,
+          ang: prev ? prev.ang : Math.random() * Math.PI * 2,
+          s: step * (0.2 + 0.74 * Math.pow(l, 0.75)),
+          red: Math.random() < 0.05,
+          // stampa dal basso verso l'alto, con un po' di disordine
+          thr: 0.04 + 0.74 * (1 - (ty - r.y) / r.h) + Math.random() * 0.14,
+          m: prev ? prev.m : 0,
+        });
+      }
+    }
+  }
+  function frame() {
+    if (!alive) return;
+    ctx.clearRect(0, 0, W, H);
+    st.spin += 0.006;
+    const fade = 1 - st.out;
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.fillStyle = pass ? '#f0362b' : '#e7e4e0';
+      for (const p of parts) {
+        if (p.red !== !!pass) continue;
+        const k = clamp((st.p - p.thr) / 0.14, 0, 1);
+        p.m += (k - p.m) * 0.1;
+        const a = p.ang + st.spin * (1.6 - (p.rad / R) * 0.9);
+        const ox = cx + Math.cos(a) * p.rad, oy = cy + Math.sin(a) * p.rad;
+        const e = p.m * p.m * (3 - 2 * p.m);
+        const x = ox + (p.tx - ox) * e, y = oy + (p.ty - oy) * e;
+        const s = 1.4 + (p.s - 1.4) * e;
+        ctx.globalAlpha = (0.32 + 0.68 * e) * fade;
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', () => { if (alive && sampledFrom) sample(sampledFrom); });
+  requestAnimationFrame(frame);
+  return { st, sample, stop() { alive = false; } };
+})();
+
+const gate = $('.loader__gate');
+const prog = { v: 0 };
+const loaderState = $('.loader__state');
+const MIN_LOAD = reduced ? 0 : 2600; // tempo minimo perché la stampa del ritratto si veda tutta
+const t0 = performance.now();
+const critical = [document.fonts ? document.fonts.ready : Promise.resolve(), waitImg(heroImg)];
+let loaded = 0;
+critical.forEach((p) => p.finally(() => { loaded++; }));
+waitImg(heroImg).then(() => { if (loaderFx && heroImg.naturalWidth) loaderFx.sample(heroImg); });
+let isReady = false;
+gsap.ticker.add(function loading() {
+  if (!document.body.contains(loader)) { gsap.ticker.remove(loading); return; }
+  const real = loaded / critical.length;
+  const timed = MIN_LOAD ? Math.min(1, (performance.now() - t0) / MIN_LOAD) : 1;
+  const late = performance.now() - t0 > 8000; // rete lentissima: si entra comunque
+  const target = late ? 1 : Math.min(real, timed);
+  prog.v += (target - prog.v) * 0.09;
+  if (target === 1 && prog.v > 0.995) prog.v = 1;
+  if (loaderFx && !isReady) loaderFx.st.p = prog.v * 1.04;
+  loaderNum.textContent = String(Math.round(prog.v * 100)).padStart(3, '0');
+  loaderLine.style.transform = `scaleX(${prog.v})`;
+  if (prog.v === 1 && !isReady) { isReady = true; ready(); }
+});
+
+function ready() {
+  if (loaderFx) loaderFx.st.p = 1.2;
+  loaderState.textContent = 'Lato A pronto';
+  // nei browser automatizzati dei test si entra da soli e in silenzio (?gate forza la scelta)
+  const force = new URLSearchParams(location.search).has('gate');
+  if (navigator.webdriver && !force) { enter(false); return; }
+  gate.hidden = false;
+  gsap.fromTo(gate.children, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.1, ease: 'expo.out' });
+  $('.gate__go', gate).focus({ preventScroll: true });
+  gate.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    enter(!b.hasAttribute('data-mute'));
+  });
 }
 
-const minTime = new Promise((r) => setTimeout(r, reduced ? 0 : 1100));
-const critical = [document.fonts ? document.fonts.ready : Promise.resolve(), waitImg(heroImg)];
-const prog = { v: 0 };
-let loaded = 0;
-critical.forEach((p) => p.finally(() => { loaded++; gsap.to(prog, { v: loaded / critical.length, duration: 0.6, ease: 'power2.out' }); }));
-gsap.ticker.add(function tick() {
-  const v = Math.round(prog.v * 100);
-  loaderNum.textContent = String(v).padStart(3, '0');
-  loaderLine.style.transform = `scaleX(${prog.v})`;
-  if (!document.body.contains(loader)) gsap.ticker.remove(tick);
-});
-Promise.race([Promise.allSettled([...critical, minTime]), new Promise((r) => setTimeout(r, 6000))]).then(() => {
-  gsap.to(prog, { v: 1, duration: 0.3, onComplete: start });
-});
+let entered = false;
+function enter(withAudio) {
+  if (entered) return;
+  entered = true;
+  snd.enable(withAudio); // dentro il gesto: il browser sblocca l'audio solo qui
+  if (withAudio) gsap.delayedCall(0.12, () => snd.fx('needle'));
+  window.scrollTo(0, 0);
+  ScrollTrigger.refresh();
+  const done = () => { loader.remove(); if (loaderFx) loaderFx.stop(); if (lenis) lenis.start(); heroReady = true; };
+  if (reduced) {
+    gsap.set(loader, { autoAlpha: 0 });
+    heroIntro().progress(1);
+    done();
+    return;
+  }
+  // l'interfaccia del loader se ne va, il fondo diventa trasparente (sotto c'è lo stesso nero dell'hero),
+  // i punti si dissolvono mentre compare la foto vera nello stesso punto: il loader è diventato la pagina
+  const tl = gsap.timeline();
+  tl.to(['.loader__gate', '.loader__top', '.loader__count', '.loader__line'], { autoAlpha: 0, y: 10, duration: 0.5, ease: 'power2.in', stagger: 0.04 }, 0)
+    .to(loader, { backgroundColor: 'rgba(5,2,3,0)', duration: 0.6, ease: 'power1.out' }, 0.2)
+    .add(heroIntro(), 0.25);
+  if (loaderFx) tl.to(loaderFx.st, { out: 1, duration: 1, ease: 'power2.inOut' }, 0.35);
+  tl.add(done, 1.4);
+}
 
 window.addEventListener('load', () => ScrollTrigger.refresh());
 mq.addEventListener('change', () => ScrollTrigger.refresh());

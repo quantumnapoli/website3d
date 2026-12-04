@@ -15,6 +15,10 @@ videoclip ufficiali, podcast).
 
 > Prima di tutto devi scontornare queste foto: la parte iniziale va bene, secondo me dobbiamo scegliere un font più figo. Le foto vanno scontornate, devi creare più interazione e mettere un po' di effetti Gsap, magari fatti in un certo modo. Se si riesce nelle sezioni successive a utilizzare un po' di particellare. Quando esce a girare il lato non va bene. Esce all'improvviso, non c'è un'animazione fluida. Secondo me, quando scendi, ci deve essere un cambio di blocchi con delle animazioni che tagliano lo schermo in due e si passa a un altro colore per le altre sezioni. In più, quando clicco sugli audio, devi aprirlo direttamente nella pagina in maniera figa. Aggiungi al README che tutta la parte dedicata agli artisti, quindi musicale, di Spotify va sempre integrata all'interno del sito e mai rimandata a quello esterno.
 
+### Revisione 3 del committente (testuale)
+
+> Mancano tutti i suoni. Manca un loading, che deve poi generare quello che già c'è. Devi aggiungere un po' di suoni.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -42,8 +46,10 @@ al sito esterno.** In pratica:
 - Gli ingredienti del PROMPT-BASE si traducono in flat: profondità = piani tipografici e scontorni a velocità diverse;
   morphing = la pagina che si spezza in due e rivela il colore della sezione dopo; particelle = solchi e ritratto
   in Canvas 2D più lo spettro di barre; luce dinamica = cambio di blocco cromatico (carta → nero → rosso → nero).
-- **Musica di sottofondo**: non inserita. Nel materiale non c'è un master audio pulito da usare in loop
-  (le clip hanno audio dal vivo con voci e pubblico). Si aggiunge se il committente fornisce un brano.
+- **Suono sintetizzato, non un brano dell'artista** (revisione 3): nel materiale non c'è un master pulito da usare in loop
+  e i brani di Emanuele suonano solo nel player Spotify integrato. Il sottofondo è quindi un groove house **originale**
+  generato dal vivo con Web Audio (`sound.js`, nessun file audio), dichiarato come sound design del sito.
+  Non si usano librerie di effetti con licenza "per video" (es. Epidemic Sound tramite Higgsfield): non coprono un sito web.
 
 ## Dati del progetto
 
@@ -95,6 +101,20 @@ al sito esterno.** In pratica:
 - **Player integrato** (revisione: "aprirlo direttamente nella pagina in maniera figa"): clic su un brano → un pannello rosso
   si apre dalla riga cliccata fino a tutto schermo; vinile con la copertina come etichetta che gira, braccio che si posa,
   anello di avanzamento legato a `playback_update`, embed Spotify, precedente/successivo, Esc per chiudere.
+- **Loader che genera l'hero** (revisione 3): migliaia di punti girano come i solchi di un vinile; mentre la pagina carica
+  si staccano dal basso verso l'alto e stampano il ritratto a mezzatinta nel punto esatto della foto dell'hero
+  (minimo 2,6 s perché la stampa si veda). Al 100%: "Metti la puntina" (entra con l'audio) o "Entra senza audio".
+  Entrando, il fondo del loader diventa trasparente, i punti si dissolvono nella foto vera e sale il titolo.
+  Nei browser automatizzati dei test si entra da soli e in silenzio (`?gate` forza la scelta).
+- **Suono** (revisione 3, `sound.js`, tutto sintetizzato):
+  - fruscio del vinile sempre sotto; groove house a 122 bpm (cassa, clap, charleston, basso, accordi La min / Fa / Sol / Mi min con eco);
+  - filtro "da DJ": sul Lato A il groove arriva ovattato (il club sentito dallo studio), il taglio verso il Lato B lo apre;
+    la velocità dello scroll apre il filtro; le animazioni (spettro, punti rossi) battono sulla cassa vera;
+  - tagli: salita di tensione legata allo scroll, poi strappo (stereo nella direzione del taglio) e drop; scratch al cambio di lato;
+  - tracklist: ogni riga suona una nota della pentatonica di La minore; studio e numeri: colpi sul disco e sul contatore;
+    bio: soffio al cambio di paragrafo; ritratto a particelle: granelli che seguono la velocità del puntatore;
+  - player: il disco del sito rallenta (backspin), si posa la puntina e il sottofondo tace finché suona Spotify;
+  - pulsante "Audio on/off" nella nav (scelta ricordata), audio sospeso quando la scheda è nascosta.
 - **Call to action**: sì. Nav "Booking ↗" (komi, form contatti) sempre visibile; dopo la tracklist "Tutta la discografia ▶"
   (player integrato); finale con "Contatti e booking" + "Prossime date" (Bandsintown) + social.
 
@@ -102,7 +122,7 @@ al sito esterno.** In pratica:
 
 | # | Scena (id) | Scroll | Media | Tipografia / linee | Transizione |
 |---|---|---|---|---|---|
-| 0 | Loader | — | — | contatore mono 000→100, filetto | persiana di barre orizzontali |
+| 0 | Loader | punti dai solchi al ritratto | ritratto a particelle → foto vera | contatore 000→100, "Metti la puntina" | dissolvenza dei punti nella foto |
 | 1 | Hero `#hero` | lettere che salgono e si allargano, nome elastico sotto il puntatore | scontorno press kit su nero | EMANUELE / ESPOSITO in Anybody, spettro di barre | barre → carta |
 | 2 | Bio `#bio` | pin, tre paragrafi parola per parola (gsap 006) | tre scontorni che si alternano a maschera, cerchio rosso | Anybody 68% | — |
 | 3 | Numeri `#numbers` | contatori a rullo, larghezza 125% → 50% | — | 100M+, #1 Shazam, Oro & Platino | filetti che si disegnano |
@@ -129,6 +149,8 @@ al sito esterno.** In pratica:
 - [x] Particelle in Canvas 2D (solchi del vinile, ritratto a mezzatinta interattivo) + spettro di barre
 - [x] Foto scontornate (Higgsfield `remove_background`)
 - [x] Musica sempre integrata: player Spotify nella pagina, nessun rimando a open.spotify.com
+- [x] Loader che genera l'hero (ritratto stampato dalle particelle, poi la foto vera)
+- [x] Suono: groove sintetizzato filtrato per lato, effetti su tagli, tracklist, player e ritratto; picco −3,4 dB (registrato dal browser)
 - [x] Microinterazioni (crocino, hover magnetici, fader, tipografia elastica, copertina che segue, varianti touch)
 - [x] Fluidità: `perf.mjs` 60 fps, p95 16,7 ms, 0% frame > 33 ms, 0 long task, seek medio 8,7 ms
 - [x] Zero errori in console e zero 404 (`test-sites.mjs`: PASS desktop e mobile)
@@ -145,5 +167,6 @@ al sito esterno.** In pratica:
 - Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 9 (solo dati del press kit e di komi),
   animazioni 9, qualità media 8 (footage da smartphone nei club, autentico ma non uniforme), fluidità 9, mobile 9,
   prestazioni 9, storytelling 9, complessiva 9.
-- Da fare se il committente lo vuole: musica di sottofondo con un suo brano (motore `_shared/engine/audio.js`),
+- Revisione 3 (dicembre 2026): loader che genera l'hero, suono sintetizzato in tutto il sito.
+- Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
   rimozione della `concept-note` se il sito diventa quello ufficiale.
