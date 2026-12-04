@@ -92,14 +92,43 @@ in `raw/giuseppeottaviani/arena/`.
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
-- [ ] Apertura guidata dallo scroll, pin, memorabile
-- [ ] Video MAGI-2 scrubbato, piano sequenza, nessun testo nei frame
-- [ ] Scena Three.js narrativa con camera movement e parallasse
-- [ ] Morphing dell'eroe tra i blocchi; un colore per blocco con passaggio a cerchio
-- [ ] Reveal tipografici, almeno una sezione pinned, particelle (polvere luminosa nell'arena)
-- [ ] Microinterazioni: tasti suonabili (puntatore e touch), suono opzionale
-- [ ] Desktop e mobile verificati, fallback senza WebGL, `prefers-reduced-motion`
-- [ ] Zero errori in console (`scripts/test-sites.mjs`), screenshot guardati, `impeccable detect`
+- [x] Apertura guidata dallo scroll, pin, memorabile
+- [x] Video MAGI-2 scrubbato, piano sequenza, nessun testo nei frame
+- [x] Scena Three.js narrativa con camera movement e parallasse
+- [x] Morphing dell'eroe tra i blocchi; un colore per blocco con passaggio a cerchio
+- [x] Reveal tipografici, almeno una sezione pinned, particelle (polvere luminosa nell'arena)
+- [x] Microinterazioni: tasti suonabili (puntatore e touch), suono opzionale
+- [x] Desktop e mobile verificati, fallback senza WebGL, `prefers-reduced-motion`
+- [x] Zero errori in console (`scripts/test-sites.mjs`), screenshot guardati, `impeccable detect`
+
+## Implementazione
+
+- **File**: `index.html` (blocchi e testi), `style.css` (temi per blocco, layout, fallback `.no-webgl`, mobile),
+  `main.js` (scena, pose, luce dei tasti, suono), `media/` (video arena, font, `OFL.txt`).
+- **Tastiere**: 8 tastiere procedurali da 37 tasti (22 bianchi): tutti i tasti in un unico `InstancedMesh` (296 istanze,
+  `ShaderMaterial` con attributi `aGlow`/`aKind`, matrici scritte a mano: il tasto premuto scende); corpi in un `InstancedMesh`
+  da 8 (rettangolo arrotondato estruso, larghezza variabile senza deformare gli angoli, bordo superiore luminoso nel colore
+  del blocco, manopole e display nello shader). Nessun logo sulle tastiere.
+- **Luce**: key light morbida + rim nel colore del blocco + emissive dei tasti; bloom finto con `Points` additivi
+  (tasti, bordi, anelli), polvere attorno alla camera, pavimento ottagonale da SDF. Nessun postprocessing.
+- **Regia**: una posa per blocco (camera, target, lens shift, luce, 8 tastiere) interpolata con lo scroll; passaggio di
+  colore a cerchio dal punto 3D proiettato; nel tunnel degli album la finestra è l'ottagono proiettato dell'anello successivo,
+  che si apre a iride. Apertura con pin di 620svh (540svh su mobile): un tasto → un'ottava → una tastiera → le altre 7 chiudono l'anello → camera dall'alto,
+  nome in Unbounded con peso variabile crescente.
+- **Top 100**: le 8 tastiere in piedi come lamelle; le cifre 3×5 le disegnano i tasti accesi (colonne 0–2 e 5–7), il cambio
+  98 → 89 → 78 avanza colonna per colonna.
+- **Tasti suonabili**: raycast sull'`InstancedMesh`; mouse: pointerdown + glissando trascinando; touch: tap (< 12 px, < 450 ms)
+  per non rubare lo scroll. Suono spento di default: "Sound on" crea l'`AudioContext` solo al click; synth WebAudio
+  (2 dente di sega + triangolo, inviluppo, passa-basso con inviluppo, delay 0,345 s, riverbero generato, compressore,
+  14 voci), La minore sui tasti bianchi. Senza suono i tasti si accendono comunque.
+- **Video**: `arena.mp4` / `arena-mobile.mp4` caricati solo vicino a Live 1.0, scrubbati su Live 3.0 + OTTAGON
+  (tutti keyframe), fusi col viola (`screen`, scala di grigi); a opacità zero il livello esce dal compositing.
+- **GSAP dal catalogo**: shuffle delle lettere (046), evidenziazione del paragrafo (006), "OTTAGON" gigante orizzontale (010),
+  bottone magnetico.
+- **Prestazioni** (`scripts/perf.mjs`, SwiftShader headless): desktop 39 fps, p95 50 ms (Guetta nello stesso test: 32,6 fps);
+  mobile 59,5 fps, p95 16,8 ms, 1 long task.
+- **Verifiche**: `test-sites` PASS; contact sheet desktop e mobile guardati in più giri; `impeccable detect` pulito
+  (resta solo "overused-font" su Instrument Sans, imposto dal concept); fallback senza WebGL e `reduced-motion` senza errori.
 
 ## Stato e note
 

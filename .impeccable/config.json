@@ -119,6 +119,15 @@
         ],
         "createdAt": "2026-12-04T23:11:50.874Z",
         "reason": "Claude: falso positivo, il fondo reale di ogni blocco è il livello fisso .bg col colore dell'ora; il detector assume il blu notte ovunque"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "files": [
+          "sites/giuseppeottaviani/**"
+        ],
+        "createdAt": "2026-12-04T23:18:54.591Z",
+        "reason": "Claude: Instrument Sans solo per testi ed etichette, scelta del README; il carattere del sito è Unbounded (titoli e numeri, peso animato)"
       }
     ]
   }

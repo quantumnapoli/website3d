@@ -577,8 +577,10 @@ function tunnelZ(ap) {
   }
   return keys[keys.length - 1];
 }
-// iride: l'anello i (e il portale, i = 5) si apre dal centro appena si attraversa il precedente
-const iris = (i, camZ) => (i === 0 ? 1 : smoother(clamp01((ZR[i - 1] - camZ) / 3.2)));
+// iride: l'anello i (e il portale, i = 5) si apre dal centro appena il precedente riempie lo schermo
+// distanza a cui un anello copre già tutto lo schermo: l'iride del successivo parte da lì, così non resta mai un tratto di solo colore
+const dFill = () => { const W2 = window.innerWidth / 2, H2 = window.innerHeight / 2; return (A * TS) / tanT * H2 / (Math.hypot(W2, H2) * 1.04); };
+const iris = (i, camZ) => (i === 0 ? 1 : smoother(clamp01((ZR[i - 1] + dFill() - camZ) / 3.2)));
 const ringRot = (i, ap) => i * 0.18 + (i % 2 ? -1 : 1) * ap * 0.5;
 const portalRot = (ap) => ap * 0.4;
 const _X = new THREE.Vector3(), _Yb = new THREE.Vector3(), _Zb = new THREE.Vector3();
@@ -1052,9 +1054,11 @@ function buildScene() {
   /* ---------------- FONDO, NAV, TESTI SOPRA IL 3D ---------------- */
   const bgBase = document.querySelector('.bg__base');
   const bgWipe = document.querySelector('.bg__wipe');
-  const css = { base: '', wipe: '', clip: '', nav: '' };
+  const css = { base: '', wipe: '', clip: '', nav: '', veil: '' };
   const proj = new THREE.Vector3();
-  function paint(base, wipe, clip, navFg) {
+  function paint(base, wipe, clip, navFg, veil = base) {
+    // velo dietro la nav nel colore del blocco: il testo che sale non passa sotto il logo
+    if (css.veil !== veil) { nav.style.setProperty('--nav-bg', veil); css.veil = veil; }
     if (css.base !== base) { bgBase.style.background = base; css.base = base; }
     if (wipe && css.wipe !== wipe) { bgWipe.style.background = wipe; css.wipe = wipe; }
     if (css.clip !== clip) { bgWipe.style.clipPath = clip; css.clip = clip; }
@@ -1289,7 +1293,7 @@ function buildScene() {
         const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
         clip = `circle(${(e * R).toFixed(1)}px at ${cx.toFixed(0)}px ${cy.toFixed(0)}px)`;
       }
-      paint(baseTh.bg, nextTh.bg, clip, e < 0.5 ? baseTh.fg : nextTh.fg);
+      paint(baseTh.bg, nextTh.bg, clip, e < 0.5 ? baseTh.fg : nextTh.fg, e < 0.5 ? baseTh.bg : nextTh.bg);
     }
 
     // testi agganciati al 3D

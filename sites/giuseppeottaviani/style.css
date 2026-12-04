@@ -13,6 +13,7 @@
   --violet: #5b3cff;
   --fg: var(--bone);
   --nav-fg: var(--bone);
+  --nav-bg: transparent;
   --loader-bg: var(--midnight);
   --loader-fg: var(--bone);
   --cursor: #fff;
@@ -59,6 +60,8 @@ main > section { position: relative; z-index: 2; }
 /* NAV: il colore segue il blocco */
 .nav { position: fixed; inset: 0 0 auto; z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 16px var(--pad);
   color: var(--nav-fg); transition: color .35s; }
+.nav::before { content: ''; position: absolute; inset: 0 0 -28px; z-index: -1; pointer-events: none;
+  background: linear-gradient(var(--nav-bg) 62%, transparent); transition: background .35s; }
 .nav__logo { justify-self: start; display: inline-flex; align-items: center; gap: 12px; text-decoration: none; padding: 8px 0;
   font: 700 13px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; }
 .nav__o { width: 18px; height: 18px; border: 2px solid currentColor; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
