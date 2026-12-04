@@ -2,72 +2,218 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{BRAND}} — {{CONCEPT_TITLE}}</title>
-  <meta name="description" content="{{META_DESCRIPTION}}">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="19.68">
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cavo Paradiso — Paradiso, su una roccia · Concept 3D</title>
+  <meta name="description" content="Concept 3D per Cavo Paradiso, il club open air su una roccia sopra Paradise Beach, Mykonos, dal 1993: una notte intera dal tramonto all'alba, sul filo tra mare e roccia.">
   <meta name="robots" content="noindex">
-  <meta property="og:title" content="{{BRAND}} — {{CONCEPT_TITLE}}">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Cavo Paradiso — Paradiso, su una roccia">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c8102e'/></svg>">
+  <link rel="icon" href="media/brand/fish.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,200;0,300;0,400;0,500;1,200;1,300&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
-  <!-- plugin extra solo se un effetto di docs/gsap li usa:
-  <script src="_shared/vendor/gsap-plugins/Observer.min.js" defer></script> -->
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>{{BRAND}}</span><div class="loader__bar"><i></i></div></div></div>
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/logo.png" alt="" width="397" height="219">
+      <div class="loader__bar"><i></i></div>
+      <span class="loader__pct">00</span>
+    </div>
+  </div>
 
-  <header class="nav">
-    <a class="nav__logo" href="#top">{{BRAND}}</a>
-    <nav class="nav__links"><a href="#story">Storia</a><a href="#product">Prodotto</a><a href="#visit">Scopri</a></nav>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo" href="#top" aria-label="Cavo Paradiso, torna all'inizio"><img src="media/brand/logo.png" alt="Cavo Paradiso, Mykonos - Greece" width="397" height="219"></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#notte">La notte</a><a href="#luogo">Il luogo</a><a href="#oltre">Oltre</a><a href="#programma">Programma</a>
+    </nav>
+    <a class="nav__cta magnetic" href="https://www.cavoparadiso.gr/events.asp" target="_blank" rel="noopener"><span>Programma</span> <span class="nav__cta-x">della stagione</span> ↗</a>
   </header>
 
   <main id="top">
-    <!-- 1. HERO: video Higgsfield in scrubbing + oggetto 3D -->
+    <!-- 1. HERO: piano sequenza MAGI-2 in scrub (mare → scogliera → club), il pesce 3D attraversa la scena -->
     <section class="hero" id="hero">
-      <div class="hero__media"><video class="bg-video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto"></video></div>
-      <div class="hero__copy">
-        <p class="kicker" data-reveal>{{KICKER}}</p>
-        <h1 class="hero__title" data-split>{{HERO_TITLE}}</h1>
+      <div class="hero__sticky">
+        <div class="hero__media">
+          <video class="bg-video" data-src="media/hero.mp4" data-src-mobile="media/hero-mobile.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+        </div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <div class="hero__intro">
+          <p class="kicker hero__kicker"><span>Mykonos</span><i></i><span>Paradise Beach</span><i></i><span>dal 1993</span></p>
+          <h1 class="hero__title" aria-label="Paradiso, su una roccia.">
+            <span class="hero__line"><span>Paradiso,</span></span>
+            <span class="hero__line hero__line--it"><span>su una roccia.</span></span>
+          </h1>
+          <p class="hero__hint"><span class="hero__hint-line"></span>Scorri: si sale dal mare</p>
+        </div>
+        <div class="hero__cap" data-at="0.18,0.42">
+          <p class="kicker">I · Il mare</p>
+          <p class="hero__cap-t">Prima c'è l'Egeo,<br><em>all'ora d'oro.</em></p>
+        </div>
+        <div class="hero__cap hero__cap--r" data-at="0.52,0.72">
+          <p class="kicker">II · La roccia</p>
+          <p class="hero__cap-t">Poi la scogliera<br><em>sopra Paradise Beach.</em></p>
+        </div>
+        <div class="hero__cap hero__cap--end" data-at="0.74,0.97">
+          <p class="kicker">III · Il club</p>
+          <p class="hero__cap-t">Open air,<br><em>dal 1993.</em></p>
+          <p class="hero__cap-s">Un'icona della notte di Mykonos, affacciata sull'Egeo.</p>
+        </div>
+        <div class="hero__iris" aria-hidden="true"></div>
       </div>
     </section>
 
-    <!-- 2. CAPITOLI: sezione pinnata, la scena 3D cambia stato a ogni capitolo -->
-    <section class="chapters" id="story">
-      <div class="chapters__pin">
-        <article class="chapter"><span>01</span><h2>{{CH1_TITLE}}</h2><p>{{CH1_TEXT}}</p></article>
-        <article class="chapter"><span>02</span><h2>{{CH2_TITLE}}</h2><p>{{CH2_TEXT}}</p></article>
-        <article class="chapter"><span>03</span><h2>{{CH3_TITLE}}</h2><p>{{CH3_TEXT}}</p></article>
+    <!-- 2. LA NOTTE: sezione pinnata, il pesce si scompone in laser e stelle e si ricompone all'alba -->
+    <section class="notte" id="notte">
+      <div class="notte__pin">
+        <div class="notte__sky" aria-hidden="true"></div>
+        <img class="notte__fallback" src="media/brand/fish.png" alt="" aria-hidden="true">
+        <div class="notte__rail" aria-hidden="true">
+          <span class="notte__rail-fill"></span>
+          <span class="notte__rail-lbl" style="--y:0">Tramonto</span>
+          <span class="notte__rail-lbl" style="--y:.5">Mezzanotte</span>
+          <span class="notte__rail-lbl" style="--y:1">Alba</span>
+        </div>
+        <h2 class="sr-only">La notte, dal tramonto all'alba</h2>
+        <article class="chapter" data-ch="0">
+          <p class="chapter__n">01</p>
+          <h3 class="chapter__t">Tramonto</h3>
+          <p class="chapter__p">Il sole scende dietro l'Egeo e la roccia diventa d'oro. Alle 23:00 si aprono le porte.</p>
+        </article>
+        <article class="chapter" data-ch="1">
+          <p class="chapter__n">02</p>
+          <h3 class="chapter__t">Mezzanotte</h3>
+          <p class="chapter__p">Sopra il dancefloor non c'è un tetto: solo il cielo aperto, i laser e il mare nero là sotto.</p>
+        </article>
+        <article class="chapter" data-ch="2">
+          <p class="chapter__n">03</p>
+          <h3 class="chapter__t">Alba</h3>
+          <p class="chapter__p">Si va avanti fino alle 07:00. Quando il cielo schiarisce, l'Egeo è ancora lì, sotto la roccia.</p>
+        </article>
       </div>
     </section>
 
-    <!-- 3. PRODOTTO: immagini Higgsfield con parallax -->
-    <section class="product" id="product">
-      <h2 data-split="words">{{PRODUCT_TITLE}}</h2>
-      <div class="product__grid">
-        <figure data-reveal><div class="frame"><img src="media/product-1.jpg" alt="{{ALT1}}" data-parallax="8"></div><figcaption>{{CAP1}}</figcaption></figure>
-        <figure data-reveal><div class="frame"><img src="media/product-2.jpg" alt="{{ALT2}}" data-parallax="8"></div><figcaption>{{CAP2}}</figcaption></figure>
+    <!-- 3. FINO ALL'ALBA: seconda catena MAGI-2 in scrub (tramonto → laser sulla folla → alba sul mare) -->
+    <section class="alba" id="alba">
+      <div class="alba__sticky">
+        <div class="alba__media">
+          <video class="bg-video" data-src="media/notte.mp4" data-src-mobile="media/notte-mobile.mp4" poster="media/notte-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+        </div>
+        <div class="alba__shade" aria-hidden="true"></div>
+        <p class="alba__clock" aria-hidden="true"><span class="alba__h">23:00</span></p>
+        <div class="alba__cap" data-at="0.04,0.3">
+          <p class="kicker">Si accende</p>
+          <p class="alba__cap-t">Il cielo si spegne,<br><em>la roccia no.</em></p>
+        </div>
+        <div class="alba__cap alba__cap--r" data-at="0.36,0.64">
+          <p class="kicker">Sotto le stelle</p>
+          <p class="alba__cap-t">Laser, folla,<br><em>il mare scuro dietro.</em></p>
+        </div>
+        <div class="alba__cap alba__cap--c" data-at="0.72,0.98">
+          <p class="kicker">07:00</p>
+          <p class="alba__cap-t">E poi l'alba<br><em>sull'Egeo.</em></p>
+        </div>
       </div>
     </section>
 
-    <!-- 4. CHIUSURA -->
-    <section class="outro" id="visit">
-      <h2 data-split="words">{{OUTRO_TITLE}}</h2>
-      <a class="btn" href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale ↗</a>
+    <!-- 4. IL LUOGO: galleria orizzontale con le foto ufficiali che entrano sparse (effetto 033) -->
+    <section class="luogo" id="luogo">
+      <div class="luogo__pin">
+        <div class="luogo__track">
+          <div class="luogo__head">
+            <p class="kicker">Il luogo · foto ufficiali</p>
+            <h2 class="luogo__title"><span>Una roccia</span> <span>a sinistra di</span> <em>Paradise Beach.</em></h2>
+            <p class="luogo__sub">Sulla collina, a picco sul mare: il club è tutto qui, all'aperto.</p>
+          </div>
+          <figure class="shot shot--l"><div class="shot__in"><img src="media/official/dancefloor.webp" alt="Il dancefloor di Cavo Paradiso di notte, folla e fuochi sopra il palco" loading="lazy" decoding="async" width="1394" height="1045"></div><figcaption>Il dancefloor</figcaption></figure>
+          <figure class="shot shot--p"><div class="shot__in"><img src="media/official/cliff.webp" alt="La scogliera di Cavo Paradiso di notte, illuminata sopra il mare" loading="lazy" decoding="async" width="1067" height="1600"></div><figcaption>La scogliera</figcaption></figure>
+          <figure class="shot"><div class="shot__in"><img src="media/official/blue.webp" alt="Laser blu sopra la folla del club" loading="lazy" decoding="async" width="1128" height="751"></div><figcaption>Laser</figcaption></figure>
+          <figure class="shot shot--l"><div class="shot__in"><img src="media/official/arch.webp" alt="L'arco del palco con l'insegna Cavo Paradiso e la folla" loading="lazy" decoding="async" width="1176" height="783"></div><figcaption>L'arco</figcaption></figure>
+          <figure class="shot"><div class="shot__in"><img src="media/official/stage.webp" alt="Luci del palco che esplodono sulla folla" loading="lazy" decoding="async" width="1176" height="784"></div><figcaption>Il palco</figcaption></figure>
+          <figure class="shot shot--l"><div class="shot__in"><img src="media/official/lasers.webp" alt="Fuochi d'artificio e laser sopra il club open air" loading="lazy" decoding="async" width="1176" height="784"></div><figcaption>Cielo aperto</figcaption></figure>
+          <figure class="shot"><div class="shot__in"><img src="media/official/fire.webp" alt="Fiamme sul palco e folla in controluce" loading="lazy" decoding="async" width="816" height="488"></div><figcaption>Fuoco</figcaption></figure>
+          <div class="luogo__end"><p>Foto: Cavo Paradiso</p><p class="luogo__end-big">Top 100 Clubs<br><em>DJ Mag</em></p></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee__row"><span>Open air · Paradise Beach · Mykonos · dal 1993 · 23:00 — 07:00 · </span><span>Open air · Paradise Beach · Mykonos · dal 1993 · 23:00 — 07:00 · </span></div>
+    </div>
+
+    <!-- 5. OLTRE IL DANCEFLOOR: lista con immagine che segue il cursore (effetto 030), miniature su touch -->
+    <section class="oltre" id="oltre">
+      <div class="oltre__head">
+        <p class="kicker">Oltre il dancefloor</p>
+        <h2 class="oltre__title" data-split="words">Il resto della roccia.</h2>
+      </div>
+      <ul class="oltre__list">
+        <li><a href="https://www.cavoparadiso.gr/sushibar.asp" target="_blank" rel="noopener" data-img="media/official/sushi.webp">
+          <span class="oltre__n">01</span><span class="oltre__name">Sushi Bar</span><span class="oltre__desc">Una pausa dal dancefloor, con il sushi dentro il club.</span><span class="oltre__thumb"><img src="media/official/sushi.webp" alt="" loading="lazy" decoding="async"></span><span class="oltre__go">↗</span></a></li>
+        <li><a href="https://www.cavoparadiso.gr/boutiques.asp" target="_blank" rel="noopener" data-img="media/official/boutique.webp">
+          <span class="oltre__n">02</span><span class="oltre__name">Boutique</span><span class="oltre__desc">Merchandise ufficiale e punti prevendita a Mykonos.</span><span class="oltre__thumb"><img src="media/official/boutique.webp" alt="" loading="lazy" decoding="async"></span><span class="oltre__go">↗</span></a></li>
+        <li><a href="https://www.cavoparadiso.gr/floating-platform.asp" target="_blank" rel="noopener" data-img="media/official/cliff.webp">
+          <span class="oltre__n">03</span><span class="oltre__name">Floating Platform</span><span class="oltre__desc">Arrivare dal mare: l'ingresso più esclusivo.</span><span class="oltre__thumb"><img src="media/official/cliff.webp" alt="" loading="lazy" decoding="async"></span><span class="oltre__go">↗</span></a></li>
+        <li><a href="https://www.cavoparadiso.gr/radio.asp" target="_blank" rel="noopener" data-img="media/official/blue.webp">
+          <span class="oltre__n">04</span><span class="oltre__name">Radio</span><span class="oltre__desc">Cavo Paradiso Radio.</span><span class="oltre__thumb"><img src="media/official/blue.webp" alt="" loading="lazy" decoding="async"></span><span class="oltre__go">↗</span></a></li>
+        <li><a href="https://www.beatport.com/label/cavo-paradiso-records/117994" target="_blank" rel="noopener" data-img="media/official/stage.webp">
+          <span class="oltre__n">05</span><span class="oltre__name">Records</span><span class="oltre__desc">Cavo Paradiso Records, l'etichetta su Beatport.</span><span class="oltre__thumb"><img src="media/official/stage.webp" alt="" loading="lazy" decoding="async"></span><span class="oltre__go">↗</span></a></li>
+      </ul>
+      <div class="oltre__media" aria-hidden="true"></div>
+    </section>
+
+    <!-- 6. CITAZIONE UFFICIALE: le parole si accendono d'oro con lo scroll, il pesce nuota dietro -->
+    <section class="quote" id="citazione">
+      <div class="quote__pin">
+        <p class="kicker quote__k">Dal sito ufficiale</p>
+        <blockquote class="quote__en" lang="en">nestled on a rock over the aegean sea… your paradise in Europe!</blockquote>
+        <p class="quote__it">Adagiato su una roccia sopra l'Egeo… il tuo paradiso in Europa.</p>
+      </div>
+    </section>
+
+    <!-- 7. FINALE: inondazione d'oro e call to action verso il programma ufficiale -->
+    <section class="finale" id="programma">
+      <div class="finale__flood" aria-hidden="true"></div>
+      <div class="finale__in">
+        <p class="kicker">La prossima notte</p>
+        <h2 class="finale__title"><span class="finale__line"><span>Ci vediamo</span></span><span class="finale__line"><span>sulla roccia.</span></span></h2>
+        <div class="finale__ctas">
+          <a class="btn btn--big magnetic" href="https://www.cavoparadiso.gr/events.asp" target="_blank" rel="noopener"><span class="btn__fill" aria-hidden="true"></span><span class="btn__t">Il programma della stagione</span><span class="btn__a" aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost magnetic" href="https://www.cavoparadiso.gr/vip.asp" target="_blank" rel="noopener"><span class="btn__fill" aria-hidden="true"></span><span class="btn__t">Area VIP</span><span class="btn__a" aria-hidden="true">↗</span></a>
+          <a class="btn btn--ghost magnetic" href="https://www.cavoparadiso.gr/faq.asp" target="_blank" rel="noopener"><span class="btn__fill" aria-hidden="true"></span><span class="btn__t">Info e FAQ</span><span class="btn__a" aria-hidden="true">↗</span></a>
+        </div>
+        <dl class="finale__info">
+          <div><dt>Dove</dt><dd>Paradise Beach, Mykonos<br>lato sinistro, sulla collina</dd></div>
+          <div><dt>Orari del club</dt><dd>23:00 — 07:00</dd></div>
+          <div><dt>Ingresso</dt><dd>Solo maggiorenni, 18+<br>con documento</dd></div>
+          <div><dt>Seguici</dt><dd class="finale__social">
+            <a href="https://www.instagram.com/cavoparadisoclub" target="_blank" rel="noopener">Instagram</a>
+            <a href="https://www.tiktok.com/@cavoparadisoclub" target="_blank" rel="noopener">TikTok</a>
+            <a href="https://www.youtube.com/@CavoParadisoClub" target="_blank" rel="noopener">YouTube</a>
+            <a href="https://www.facebook.com/cavoparadiso" target="_blank" rel="noopener">Facebook</a>
+          </dd></div>
+        </dl>
+      </div>
     </section>
   </main>
 
   <footer class="concept-note">
-    Concept dimostrativo indipendente, non affiliato né approvato da {{BRAND}}. Marchi e nomi appartengono ai rispettivi titolari. · <a href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale</a>
+    <img class="foot__logo" src="media/brand/logo.png" alt="Cavo Paradiso, Mykonos - Greece" width="397" height="219" loading="lazy">
+    <p class="foot__badge">Top 100 Clubs · DJ Mag</p>
+    <p class="foot__note">Concept dimostrativo indipendente, non affiliato né approvato da Cavo Paradiso. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.cavoparadiso.gr/" target="_blank" rel="noopener">Sito ufficiale</a></p>
   </footer>
 </body>
 </html>

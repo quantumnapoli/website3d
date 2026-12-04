@@ -3,71 +3,229 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{BRAND}} — {{CONCEPT_TITLE}}</title>
-  <meta name="description" content="{{META_DESCRIPTION}}">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="19.04">
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <title>DC-10 Ibiza — Sotto la pancia dell'aereo</title>
+  <meta name="description" content="Concept 3D per DC-10 Ibiza: il club sotto la traiettoria d'atterraggio dell'aeroporto, dal 1989. Uno scroll che è un avvicinamento alla pista.">
   <meta name="robots" content="noindex">
-  <meta property="og:title" content="{{BRAND}} — {{CONCEPT_TITLE}}">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="DC-10 Ibiza — Sotto la pancia dell'aereo">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c8102e'/></svg>">
+  <link rel="icon" href="media/brand/dc10-plane.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
-  <!-- plugin extra solo se un effetto di docs/gsap li usa:
-  <script src="_shared/vendor/gsap-plugins/Observer.min.js" defer></script> -->
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>{{BRAND}}</span><div class="loader__bar"><i></i></div></div></div>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/dc10-wordmark.png" alt="" width="1200" height="552">
+      <div class="loader__runway">
+        <div class="loader__bar"><i></i></div>
+        <img class="loader__plane" src="media/brand/dc10-plane.png" alt="" width="434" height="158">
+      </div>
+      <p class="loader__txt">Avvicinamento in corso</p>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
-    <a class="nav__logo" href="#top">{{BRAND}}</a>
-    <nav class="nav__links"><a href="#story">Storia</a><a href="#product">Prodotto</a><a href="#visit">Scopri</a></nav>
+    <a class="nav__logo" href="#top" aria-label="DC-10 Ibiza, torna all'inizio"><img src="media/brand/dc10-wordmark.png" alt="DC-10 Ibiza" width="1200" height="552"></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#storia">Dal 1989</a>
+      <a href="#dentro">In sala</a>
+      <a href="#nophones">No phones</a>
+      <a href="#galleria">Foto</a>
+      <a href="#serate">Serate</a>
+    </nav>
+    <a class="btn btn--fill nav__cta" href="https://dice.fm/venue/dc-10-dxwq?lng=es" target="_blank" rel="noopener" data-magnetic>Biglietti <span aria-hidden="true">↗</span></a>
   </header>
 
+  <!-- strumento di avvicinamento: fase corrente + nastro di quota legato allo scroll -->
+  <aside class="hud" aria-hidden="true">
+    <div class="hud__papi"><i></i><i></i><i></i><i></i></div>
+    <div class="hud__tape"><div class="hud__ticks"></div><b class="hud__mark"></b></div>
+    <p class="hud__phase">Avvicinamento</p>
+  </aside>
+
   <main id="top">
-    <!-- 1. HERO: video Higgsfield in scrubbing + oggetto 3D -->
-    <section class="hero" id="hero">
-      <div class="hero__media"><video class="bg-video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto"></video></div>
-      <div class="hero__copy">
-        <p class="kicker" data-reveal>{{KICKER}}</p>
-        <h1 class="hero__title" data-split>{{HERO_TITLE}}</h1>
+    <!-- 1. HERO: piano sequenza MAGI-2 scrubbato + polvere/luci 3D sopra il video -->
+    <section class="hero" id="hero" data-phase="Avvicinamento">
+      <div class="hero__stage">
+        <div class="hero__media">
+          <video class="bg-video" data-src="media/hero.mp4" data-mobile="media/hero-mobile.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <div class="hero__shade"></div>
+        </div>
+        <div class="hero__copy">
+          <p class="kicker"><span>DC-10</span><span>Ibiza</span><span>since 1989</span></p>
+          <h1 class="hero__title" aria-label="Sotto la pancia dell'aereo">
+            <span class="ht ht--a" aria-hidden="true"><span class="ht__in">Sotto</span></span>
+            <span class="ht ht--b" aria-hidden="true"><span class="ht__in">la pancia</span></span>
+            <span class="ht ht--c" aria-hidden="true"><span class="ht__in">dell'aereo</span></span>
+          </h1>
+        </div>
+        <figure class="hero__quote">
+          <blockquote lang="en">“It's as if you could scratch the belly of the tin bird while suspended in the air.”</blockquote>
+          <figcaption><span>Come grattare la pancia dell'uccello di latta, sospesi nell'aria.</span><cite>dalla storia ufficiale del DC-10</cite></figcaption>
+        </figure>
+        <p class="hero__cue"><span>Scorri</span><i></i><span>per atterrare</span></p>
       </div>
     </section>
 
-    <!-- 2. CAPITOLI: sezione pinnata, la scena 3D cambia stato a ogni capitolo -->
-    <section class="chapters" id="story">
-      <div class="chapters__pin">
-        <article class="chapter"><span>01</span><h2>{{CH1_TITLE}}</h2><p>{{CH1_TEXT}}</p></article>
-        <article class="chapter"><span>02</span><h2>{{CH2_TITLE}}</h2><p>{{CH2_TEXT}}</p></article>
-        <article class="chapter"><span>03</span><h2>{{CH3_TITLE}}</h2><p>{{CH3_TEXT}}</p></article>
+    <!-- 2. DAL 1989: sezione pinnata, il trimotore 3D cambia stato a ogni capitolo -->
+    <section class="story" id="storia" data-phase="Dal 1989">
+      <div class="story__year" aria-hidden="true"><span class="story__digits">1989</span></div>
+      <ol class="story__rail" aria-hidden="true">
+        <li class="is-on"><b>01</b>Avvicinamento</li>
+        <li><b>02</b>Carrello giù</li>
+        <li><b>03</b>Sorvolo</li>
+        <li><b>04</b>Atterraggio</li>
+      </ol>
+      <div class="story__chapters">
+        <article class="chapter" data-year="1989">
+          <p class="chapter__tag"><b>01</b> Avvicinamento · 1989</p>
+          <h2>Tre motori, due fratelli.</h2>
+          <p>Nel 1989 Sito e Antonio Lara aprono il club sotto la traiettoria d'atterraggio di Ibiza. Sul tavolo ci sono altri nomi: U2, Hangar, Plus Ultra. Vince l'aereo: DC-10, 250 passeggeri, tre motori.</p>
+        </article>
+        <article class="chapter" data-year="1999">
+          <p class="chapter__tag"><b>02</b> Carrello giù · 1999</p>
+          <h2>Arriva Circoloco.</h2>
+          <p>Dieci anni dopo l'apertura, il carrello è giù e la pista cambia passo: nel 1999 al DC-10 arriva Circoloco.</p>
+        </article>
+        <article class="chapter" data-year="2009">
+          <p class="chapter__tag"><b>03</b> Sorvolo · 2009</p>
+          <h2>Vent'anni sotto la pancia.</h2>
+          <p>Nel 2009 il club compie vent'anni. Sito Lara la mette così:</p>
+          <p class="chapter__quote" lang="en">“DC10 is a dream come true.” <span lang="it">Un sogno diventato realtà.</span></p>
+        </article>
+        <article class="chapter" data-year="Oggi">
+          <p class="chapter__tag"><b>04</b> Atterraggio · Season 2026</p>
+          <h2>Stessa pista. Stessi aerei.</h2>
+          <p>Gli aerei passano ancora sopra la terrazza. Date e line-up della stagione stanno solo sul calendario ufficiale.</p>
+          <a class="link-arrow" href="https://dc10ibiza.com/en/calendario-eventos/" target="_blank" rel="noopener">Apri il calendario <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+      <img class="story__fallback" src="media/official/neon-wall.webp" alt="Insegna al neon rossa DC-10 sulla parete del club" loading="lazy" decoding="async" width="1600" height="1067">
+    </section>
+
+    <!-- 3. IN SALA: secondo piano sequenza, la camera avanza tra la folla verso la consolle -->
+    <section class="inside" id="dentro" data-phase="In sala">
+      <div class="inside__stage">
+        <div class="inside__screen">
+          <video class="bg-video" data-src="media/club.mp4" data-mobile="media/club-mobile.mp4" poster="media/club-poster.jpg" muted playsinline preload="metadata" aria-hidden="true"></video>
+          <div class="inside__shade"></div>
+          <div class="inside__words" aria-hidden="true">
+            <span class="iw">Hypnotic rhythm</span>
+            <span class="iw">Heavy bass</span>
+            <span class="iw">Pure underground vibes</span>
+            <span class="iw iw--long">Groove isn't followed here</span>
+            <span class="iw iw--red">It's felt.</span>
+          </div>
+        </div>
+        <div class="inside__wipe" aria-hidden="true"></div>
+        <div class="inside__line" aria-hidden="true"></div>
+        <p class="inside__caption"><span lang="en">“Hypnotic rhythm, heavy bass, and pure underground vibes. Groove isn't followed here—it's felt.”</span> Ritmo ipnotico, bassi pesanti, underground puro. Il groove qui non si segue: si sente.</p>
       </div>
     </section>
 
-    <!-- 3. PRODOTTO: immagini Higgsfield con parallax -->
-    <section class="product" id="product">
-      <h2 data-split="words">{{PRODUCT_TITLE}}</h2>
-      <div class="product__grid">
-        <figure data-reveal><div class="frame"><img src="media/product-1.jpg" alt="{{ALT1}}" data-parallax="8"></div><figcaption>{{CAP1}}</figcaption></figure>
-        <figure data-reveal><div class="frame"><img src="media/product-2.jpg" alt="{{ALT2}}" data-parallax="8"></div><figcaption>{{CAP2}}</figcaption></figure>
+    <!-- 4. NO PHONES: sezione quasi vuota, lo schermo si spegne e restano le parole -->
+    <section class="nophones" id="nophones" data-phase="No phones">
+      <div class="nophones__inner">
+        <p class="nophones__kicker">Lo schermo resta in tasca</p>
+        <h2 class="nophones__title"><span>No phones</span><span class="nophones__exp">experience</span></h2>
+        <p class="nophones__copy" lang="en">Raw beats, pure essence. No filters, no compromises. Just music, sweat, and madness. <em>Are you in?</em></p>
+        <p class="nophones__it">Beat grezzi, essenza pura. Niente filtri, niente compromessi. Solo musica, sudore e follia. Ci sei?</p>
       </div>
     </section>
 
-    <!-- 4. CHIUSURA -->
-    <section class="outro" id="visit">
-      <h2 data-split="words">{{OUTRO_TITLE}}</h2>
-      <a class="btn" href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale ↗</a>
+    <!-- 5. BANDA: marquee contrapposti legati allo scroll (catalogo 024) -->
+    <section class="band" aria-label="DC-10 Ibiza since 1989">
+      <div class="band__row band__row--a" aria-hidden="true"></div>
+      <div class="band__row band__row--b" aria-hidden="true"></div>
+    </section>
+
+    <!-- 6. GALLERIA: foto ufficiali in profondità che decollano sopra la testa (catalogo 042) -->
+    <section class="gallery" id="galleria" data-phase="Foto">
+      <div class="gallery__pin">
+        <div class="gallery__wrap">
+          <div class="gallery__text"><p>Sopra<br>l'antenna</p><p>Sotto<br>i neon</p></div>
+          <div class="gallery__deck">
+            <img class="gallery__media" src="media/official/antenna-bw.webp" alt="Aereo in atterraggio sopra l'antenna circolare del DC-10, in bianco e nero" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/neon-dc10.webp" alt="Insegna al neon rossa DC-10" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/crowd-red.webp" alt="La folla davanti alla consolle, tutto rosso" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/antenna-day.webp" alt="Un aereo passa sopra l'antenna del club nel cielo azzurro" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/smoke.webp" alt="Lampadine e sfere rosse nel fumo" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/night-plane.webp" alt="Aereo con le luci accese nel buio sopra la folla illuminata di rosso" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/mixer.webp" alt="Una mano sul mixer in consolle" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/palm-neon.webp" alt="Palma e struttura al neon rosso sulla terrazza al tramonto" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/crowd-screen.webp" alt="Folla e luci rosse in sala" width="900" height="1200" loading="lazy" decoding="async">
+            <img class="gallery__media" src="media/official/streaks.webp" alt="Scie di luce rossa in movimento" width="900" height="1200" loading="lazy" decoding="async">
+          </div>
+          <p class="gallery__credit">Foto: Mario Pinta / DC-10</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SERATE: loghi ufficiali, nessuna data inventata -->
+    <section class="nights" id="serate" data-phase="Serate">
+      <div class="nights__head">
+        <p class="kicker kicker--dark">In calendario</p>
+        <h2 class="nights__title" data-split="words">Le notti hanno un nome.</h2>
+        <p class="nights__lead">Due serate che compaiono sul sito ufficiale del club. Date, orari e line-up stanno solo lì.</p>
+      </div>
+      <div class="nights__cards">
+        <a class="night" href="https://dc10ibiza.com/en/calendario-eventos/" target="_blank" rel="noopener" data-tilt>
+          <span class="night__logo"><img src="media/brand/circoloco.png" alt="Circoloco" width="700" height="378" loading="lazy"></span>
+          <span class="night__meta"><b>Circoloco</b><span>Al DC-10 dal 1999</span></span>
+          <span class="night__go" aria-hidden="true">Calendario ↗</span>
+        </a>
+        <a class="night" href="https://dc10ibiza.com/en/calendario-eventos/" target="_blank" rel="noopener" data-tilt>
+          <span class="night__logo"><img src="media/brand/solid-grooves.png" alt="Solid Grooves" width="600" height="506" loading="lazy"></span>
+          <span class="night__meta"><b>Solid Grooves</b><span>Nel calendario del club</span></span>
+          <span class="night__go" aria-hidden="true">Calendario ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 8. ATTERRAGGIO: finale con CTA, il 3D torna sulla pista -->
+    <section class="landing" id="atterraggio" data-phase="Atterraggio">
+      <div class="landing__inner">
+        <p class="kicker">Atterraggio</p>
+        <h2 class="landing__title" lang="en"><span>Are</span> <span>you</span> <span>in?</span></h2>
+        <div class="landing__cta">
+          <a class="btn btn--fill btn--xl" href="https://dice.fm/venue/dc-10-dxwq?lng=es" target="_blank" rel="noopener" data-magnetic>Biglietti <span aria-hidden="true">↗</span></a>
+          <a class="btn btn--line btn--xl" href="https://dc10ibiza.com/en/calendario-eventos/" target="_blank" rel="noopener" data-magnetic>Calendario <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="landing__info">
+          <div>
+            <h3>Dove</h3>
+            <p>Carretera de las Salinas, km 1<br>07817 Sant Josep de sa Talaia<br>Illes Balears</p>
+          </div>
+          <div>
+            <h3>Contatti</h3>
+            <p><a href="tel:+34871751650">+34 871 751 650</a><br><a href="mailto:info@dc10ibiza.com">info@dc10ibiza.com</a></p>
+          </div>
+          <div>
+            <h3>Social</h3>
+            <p><a href="https://www.instagram.com/dc10ibizaofficial" target="_blank" rel="noopener">Instagram</a><br><a href="https://www.tiktok.com/@dc10ibizaofficial" target="_blank" rel="noopener">TikTok</a><br><a href="https://www.youtube.com/@DC10ibizaofficial" target="_blank" rel="noopener">YouTube</a></p>
+          </div>
+        </div>
+        <img class="landing__logo" src="media/brand/dc10-plane-wordmark.png" alt="Logo DC-10 con l'aereo" width="400" height="213" loading="lazy">
+      </div>
     </section>
   </main>
 
   <footer class="concept-note">
-    Concept dimostrativo indipendente, non affiliato né approvato da {{BRAND}}. Marchi e nomi appartengono ai rispettivi titolari. · <a href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale</a>
+    Concept dimostrativo indipendente, non affiliato né approvato da DC-10 Ibiza. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://dc10ibiza.com/en/" target="_blank" rel="noopener">Sito ufficiale</a>
   </footer>
 </body>
 </html>
