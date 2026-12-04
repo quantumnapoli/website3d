@@ -2,20 +2,23 @@
 // i cui LED si distinguono solo da vicino; dalle gradinate l'immagine è continua.
 // Il contenuto è generativo: un occhio realistico (sclera con capillari, iride a fibre, riflessi umidi) che si apre
 // e muove lo sguardo, la pupilla che si dilata fino a diventare un tunnel di anelli, poi lo schermo si spegne cella per cella.
+// Modalità cinema (tasto "Play on the dome"): il video ufficiale della Sphere (uVid) scorre sui LED, avvolto attorno
+// al pubblico: 200° in orizzontale davanti al palco, dall'orizzonte fino allo zenit; dietro restano i contenuti della cupola.
 import * as THREE from 'three';
 import { SNOISE, HASH } from './glsl.js';
 
 export function createDome(radius = 12) {
   const u = {
-    uL: { value: 0 }, uTime: { value: 0 }, uOn: { value: 0 }, uGain: { value: 0 },
+    uL: { value: 0 }, uTime: { value: 0 }, uOn: { value: 0 }, uGain: { value: 0 }, uVid: { value: null }, uVidK: { value: 0 },
     uBlue: { value: new THREE.Color('#2bb2fc') }, uSteel: { value: new THREE.Color('#c0ccda') },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */`
-      uniform float uL, uTime, uOn, uGain;
+      uniform float uL, uTime, uOn, uGain, uVidK;
       uniform vec3 uBlue, uSteel;
+      uniform sampler2D uVid;
       varying vec3 vDir;
       ${SNOISE}
       ${HASH}
@@ -89,7 +92,19 @@ export function createDome(radius = 12) {
         vec2 f = fract(g) - 0.5;
         vec2 cc = (cell + 0.5) * cs;
         vec3 cd = vec3(cos(cc.y) * sin(cc.x), sin(cc.y), -cos(cc.y) * cos(cc.x));
-        vec3 col = content(cd, cell);
+        // il film copre 200° davanti al palco (proporzioni del 16:9 sulla cupola); ai lati sfuma e dietro tornano
+        // i contenuti della cupola, così non c'è nessuna cucitura a specchio alle spalle del pubblico
+        float vk = uVidK * (1.0 - smoothstep(1.4, 1.74, abs(cc.x))) * (1.0 - smoothstep(1.22, 1.48, cc.y)); // e allo zenit, dove i pixel convergerebbero
+        vec3 col = vk > 0.999 ? vec3(0.0) : content(cd, cell);
+        if (vk > 0.001) {
+          // video campionato al centro della cella: ogni LED mostra un pixel, come sullo schermo vero
+          float vu = clamp(cc.x / 3.49 + 0.5, 0.0, 1.0);
+          float vv = clamp((cc.y + 0.3) / 1.92, 0.0, 1.0);
+          vec3 vid = texture2D(uVid, vec2(vu, vv)).rgb;
+          // sotto l'orizzonte del palco lo schermo sfuma nel buio
+          vid *= smoothstep(-0.34, -0.2, cc.y);
+          col = mix(col, vid * 1.15, vk);
+        }
         // punti LED visibili solo da vicino; da lontano la loro media (niente moiré)
         float px = max(fwidth(g.x), fwidth(g.y));
         float dotm = smoothstep(0.5, 0.28, length(f));

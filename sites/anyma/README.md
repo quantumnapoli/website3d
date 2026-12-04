@@ -254,6 +254,70 @@ Per rendere gli effetti più definiti:
 - il loro riverbero è più corto (mandata da 0,35 a 0,24);
 - a ogni effetto la musica si abbassa per un istante (sidechain di circa 0,15 s).
 
+### Dodicesima richiesta (04/12/2026)
+
+> Allora, tutto molto bello, ma ti sei dimenticato tre cose fondamentali rispetto al sito: 1. Tutte le grafiche, cioè le presentazioni, non ci sono. All'interno devi creare un altro blocco con tutti i flyer. 2. C'è la parte del video: crea un altro blocco dove, sempre con la grafica particellare, generi una specie di tasto play che, una volta cliccato, apre il video che trovi sul sito ufficiale. 3. Vedo che c'è il video di Sphere che potremmo in qualche modo immaginare di riprendere all'interno della sfera, quello con l'umanoide.
+
+> Tra l'altro, quello che potremmo fare è che, quando entri nella sfera, c'è l'occhio e poi c'è il palco. Potremmo mettere un tasto in cui, se tu premi, esce il video proprio all'interno della sfera. E se riusciamo, possiamo far girare tutto intorno in 3D, come se tu ti potessi muovere all'interno della sfera.
+
+**1 · Posters** (nuova scena, 170 vh, `js/posters.js`):
+- i **22 flyer ufficiali** della pagina `/tour`, nello stesso ordine: 9 date in vendita (con il link ai biglietti) e 13 passate (sold out).
+  Città e date sono quelle scritte sotto ogni flyer; Madrid compare come "26.09.2025", esattamente come sul sito ufficiale.
+- I flyer escono dal globo del tour e si dispongono in un anello che gli gira attorno. Lo scroll fa girare l'anello a scatti:
+  ogni carta si ferma un istante davanti, con didascalia (numero, città, data, In vendita / Sold out) e una nota diversa.
+- Tecnica: una sola `InstancedMesh` con un atlante 6 × 4 (`media/flyers/atlas.jpg`, 778 KB), quindi una sola draw call;
+  l'atlante si scarica 6 s dopo l'ingresso, nel frattempo le carte sono lastre blu notte.
+- Interazioni:
+  - passando sopra una carta questa si stacca, si illumina di blu e fa un suono;
+  - un clic o un tocco la apre a tutto schermo (frecce, tasti ←/→ e swipe per scorrere, link ai biglietti o "Sold out");
+  - "View poster" apre la carta davanti;
+  - una riga di 22 tacche fa da indice: la tacca accesa è la carta davanti, un clic porta quella carta davanti,
+    con il Tab il fuoco fa girare l'anello.
+- Senza WebGL le tacche aprono direttamente il flyer.
+
+**2 · Watch** (nuova scena, 100 vh):
+- le particelle che erano il globo diventano un **tasto play**: un doppio anello che gira piano e un triangolo pieno.
+  Al passaggio del mouse l'anello si allarga e il triangolo vibra; al clic le particelle esplodono e si ricompongono.
+- Sopra le particelle c'è un vero `<button>`, della stessa misura dell'anello, accessibile da tastiera.
+- Il clic apre una finestra con il player YouTube (`youtube-nocookie.com`) e "First Time [Live from Quantum Genesys, Egypt]",
+  il primo video della home ufficiale. Sotto ci sono gli altri 8 video della galleria ufficiale, nello stesso ordine.
+  Le miniature sono in `media/videos/`.
+- La colonna sonora del sito si abbassa mentre il video è aperto e torna alla chiusura.
+
+**3 · Il film nella Sphere** (`js/media.js`, `js/dome.js`, `main.js`):
+- nella scena Sphere, dopo l'occhio e il palco, compare il tasto **"Play the film on the dome"**.
+- Il tasto carica il video ufficiale della pagina `/spherelasvegas`, quello con l'umanoide ("Consiousness 01", 28 s).
+  Il video gira sulla cupola LED: ogni LED mostra un pixel del film, come sullo schermo vero.
+  - Copre 200° davanti al palco, dall'orizzonte quasi allo zenit.
+  - Ai lati e alle spalle del pubblico sfuma nei contenuti della cupola, così non ci sono cuciture.
+- **Ci si muove dentro la sfera**:
+  - trascinando con il mouse o con il dito si guarda tutto intorno, con inerzia;
+  - la rotella o il pinch avvicinano e allontanano;
+  - le frecce della tastiera girano lo sguardo;
+  - sul telefono si guarda anche inclinando il dispositivo;
+  - se non si tocca nulla per qualche secondo, lo sguardo vaga da solo.
+- Il resto dell'interfaccia sparisce. Restano due tasti:
+  - **Film sound**: acceso se si è scelto "Music + FX"; la colonna sonora intanto si abbassa;
+  - **Exit** (anche con Esc): si torna esattamente al punto dello scroll da cui si era partiti.
+- Se il video non arriva entro 25 s, un messaggio lo dice e si può uscire.
+
+**Deroghe nuove** (si aggiungono alla tabella qui sotto):
+- **Flyer e miniature**: sono i file ufficiali, copiati nel sito; i flyer sono ridimensionati a 760 px.
+- **Video della home**: sono il player YouTube ufficiale, caricato solo al clic. Il dominio è `youtube-nocookie`: niente cookie
+  di profilazione finché non si avvia il video.
+- **Video della Sphere**: non è copiato né convertito. Il browser lo legge in streaming dal CDN del sito ufficiale
+  (`video.squarespace-cdn.com`, HLS cifrato AES-128). Il CDN lo serve con CORS aperto, per questo può diventare una texture WebGL.
+  - `vendor/hls.light.min.js` (296 KB) è hls.js 1.5.20 (versione light), licenza Apache 2.0. Si carica solo al clic sul tasto.
+  - hls.js si usa ovunque ci sia Media Source, iPhone con iOS 17.1+ compresi. L'HLS nativo resta solo come ripiego:
+    in Chrome impiegava fino a 16 s a partire, contro meno di 2 s con hls.js.
+  - Sul telefono si usa la versione 640×360 del video.
+- Se anyma.com cambia o toglie il video, il tasto mostra il messaggio d'errore e il resto del sito non ne risente.
+
+**Correzioni trovate durante le verifiche**:
+- Le carte in testa a una riga dell'atlante (la 7ª e la 13ª) mescolavano due flyer a pixel alterni.
+  La causa: l'indice interpolato, che arrivava come 5,9999 invece di 6. Ora viene arrotondato.
+- Uscendo dalla sfera mentre il film caricava, il video ripartiva in sottofondo. Ora resta fermo.
+
 ## Come questo prompt si concilia con le regole della repo
 
 Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
@@ -266,6 +330,8 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 | Nessuna risorsa esterna oltre a Google Fonts (BRIEF) | **Eccezione: player ufficiale Spotify** (`open.spotify.com/embed/iframe-api/v1`), caricato solo quando l'utente apre il mini player o tocca un brano | Seconda richiesta: "falli ascoltare direttamente dal sito". Non si possono ospitare i brani: si usa l'embed ufficiale |
 | Musica di sottofondo (motore `audio.js` con mp3) | **Colonna sonora generativa in Web Audio** (`js/score.js`), nessun file audio | "Solo web/codice", nessun brano di terzi, nessun diritto da gestire |
 | Testi in italiano (CLAUDE.md) | **Sito in inglese** | Terza richiesta del committente |
+| Nessuna foto, nessun video (prima versione) | **Flyer ufficiali del tour, video YouTube della home e film della Sphere in streaming dal CDN ufficiale** | Dodicesima richiesta: "Tutte le grafiche … non ci sono", "apre il video che trovi sul sito ufficiale", "il video di Sphere … all'interno della sfera" |
+| Nessuna risorsa esterna oltre a Google Fonts (BRIEF) | **Altre due eccezioni: `youtube-nocookie.com` (player, solo al clic) e `video.squarespace-cdn.com` (stream HLS della Sphere, solo al clic)** | I video non si possono ospitare: si leggono dalla fonte ufficiale |
 | CTA verso il sito ufficiale | Sì: biglietti (link reali delle date), ascolto (Spotify, Apple Music, YouTube), shop, iscrizione | Sono le azioni presenti sul sito ufficiale |
 
 ## Dati del progetto
@@ -339,8 +405,10 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 | 3 | Sphere | 260 | uscita attraverso lo schermo, Las Vegas da lontano, avvicinamento, la scritta ANYMA diventa un occhio, ingresso tra il pubblico, l'occhio si apre e diventa un tunnel | coordinate, "Sphere, Las Vegas", 12 nights, "Inside the Sphere" | attraversamento del guscio LED (lampo e suono), due volte |
 | 4 | ÆDEN | 110 | fuori: le particelle crescono in un albero, il nucleo diventa frutto | "ÆDEN" in grande, frase evocativa | cambio di colore pieno (blu → nero verde-acqua) |
 | 5 | World tour | 150 | globo di punti, archi tra le città in ordine di data | elenco date con pulsanti Tickets | le radici dell'albero si avvolgono nel globo |
-| 6 | Listen | 100 | particelle in onda sonora attorno al nucleo, pulsazione | titoli dei live in lista cinetica | il globo si srotola in un anello |
-| 7 | Return | 90 | tutto collassa nel nucleo, poi nel punto | ANYMA, link | ritorno al segnale |
+| 6 | Posters | 170 | i 22 flyer ufficiali escono dal globo e girano in anello attorno a lui, una carta alla volta davanti | città, data, In vendita / Sold out, indice a tacche | il globo si spegne, l'anello si richiude nel tasto play |
+| 7 | Watch | 100 | le particelle formano un tasto play (anello doppio e triangolo) | "Live from Quantum Genesys" | esplosione al clic, poi l'onda sonora |
+| 8 | Listen | 100 | particelle in onda sonora attorno al nucleo, pulsazione | titoli dei live in lista cinetica | il globo si srotola in un anello |
+| 9 | Return | 90 | tutto collassa nel nucleo, poi nel punto | ANYMA, link | ritorno al segnale |
 
 ## Checklist (da `docs/PROMPT-BASE.md`, adattata al prompt)
 
@@ -363,7 +431,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF.
 
 - Stato: **pubblicato** il 04/12/2026 su https://anyma-3d-concept.netlify.app (progetto Netlify `anyma-3d-concept`).
   Test remoto `scripts/test-sites.mjs --remote`: PASS; screenshot remoti desktop e mobile di ogni battuta controllati.
-- Pesi: 196 KB di codice e media del sito (più `_shared/`); nessun video, nessuna immagine oltre a `media/thumb.jpg` (miniatura per il portfolio, ripresa dal sito stesso).
+- Pesi: codice del sito circa 230 KB, più `_shared/`. I flyer pesano 3,6 MB, ma si scaricano solo l'atlante (778 KB, dopo l'ingresso) e i singoli flyer che si aprono. Miniature dei video 232 KB, scaricate quando si apre il player. hls.js 296 KB, scaricato solo al clic sul film della cupola.
 - Prestazioni (`scripts/perf.mjs`, GPU software swiftshader, valori pessimistici): **29,7 fps** medi contro 8,6 di CHROMA e 6,5 di MODULAR
   misurati allo stesso modo. Particelle: 20 000 desktop, 12 000 fascia media, 6 600 mobile; DPR adattivo del motore.
 - Interazioni: il nucleo si gonfia sotto il mouse e fa un'onda al clic/tocco; passando su una data del tour si accende la città sul globo;

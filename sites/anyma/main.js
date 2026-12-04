@@ -1,14 +1,15 @@
 // ANYMA — ÆDEN. Regia: un unico piano sequenza in tempo reale, deciso solo dallo scroll (timeline 0 → 1).
 // Segnale → nucleo di cromo liquido → la camera arretra e attraversa lo schermo: la Sphere vista da lontano, a Las Vegas
-// → avvicinamento, la scritta ANYMA diventa un occhio → dentro, tra il pubblico, l'occhio si apre → giardino di particelle con il frutto
-// di cromo → globo del tour → onda sonora → ritorno al punto di luce.
+// → avvicinamento, la scritta ANYMA diventa un occhio → dentro, tra il pubblico, l'occhio si apre (e a richiesta il film ufficiale
+// scorre sulla cupola, da guardare tutto attorno) → giardino di particelle con il frutto di cromo → globo del tour → i flyer del tour
+// in orbita attorno al globo → le particelle diventano un tasto play (video ufficiali) → onda sonora → ritorno al punto di luce.
 import {
   createExperience, CameraRig, studioEnvironment, gradientSky, seg, env, smooth, clamp01, lerp,
   THREE, gsap, isMobile, reducedMotion,
 } from './_shared/engine/immersive/index.js';
 import { customCursor } from './_shared/engine/core.js';
 import { createNucleus, glowTexture } from './js/nucleus.js';
-import { createField, createStars, FRUIT } from './js/field.js';
+import { createField, createStars, FRUIT, PLAY_R } from './js/field.js';
 import { createDome } from './js/dome.js';
 import { createGlobe, UPCOMING, PAST } from './js/globe.js';
 import { createScore } from './js/score.js';
@@ -17,6 +18,8 @@ import { createGate } from './js/gate.js';
 import { createVegas, SPHERE_R } from './js/vegas.js';
 import { createCrowd } from './js/crowd.js';
 import { particleLetters } from './js/letters.js';
+import { createPosters, POSTERS } from './js/posters.js';
+import { sphereVideo, filmWindow, posterWindow } from './js/media.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -30,6 +33,38 @@ window.__score = score;
 const player = createPlayer({ score });
 $$('[data-deck-open]').forEach((a) => a.addEventListener('click', (e) => { if (!player) return; e.preventDefault(); player.open(); }));
 const gate = createGate({ score, gsap, reducedMotion });
+
+/* ---------------- flyer e video ufficiali: finestre (anche senza WebGL) ---------------- */
+const lenisRef = () => (window.__exp && window.__exp.lenis) || null;
+// regia condivisa con la scena 3D: carta davanti, salto a una carta, colpo sul tasto play
+const shared = { front: 0, goPoster: null, kickPlay: null };
+const pbox = posterWindow({ lenis: lenisRef, sfx: (n) => sfx(n) });
+const film = filmWindow({ score, lenis: lenisRef, sfx: (n) => sfx(n) });
+const posterList = $('[data-posters]');
+POSTERS.forEach((p, i) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset.poster = String(i);
+  // tacca dell'indice: il testo resta per i lettori di schermo
+  b.innerHTML = '<span class="sr-only"><span class="c"></span> <span class="d"></span></span>';
+  b.querySelector('.c').textContent = p.city;
+  b.querySelector('.d').textContent = p.date;
+  b.setAttribute('aria-label', `${p.city}, ${p.date}`);
+  // con la tastiera l'anello porta davanti la carta che ha il fuoco
+  b.addEventListener('focus', () => { if (shared.goPoster) shared.goPoster(i); });
+  // con WebGL la tacca porta la carta davanti (il flyer si apre da "View poster" o toccando la carta), senza si apre subito
+  b.addEventListener('click', () => { if (shared.goPoster) shared.goPoster(i); else pbox.open(i); });
+  li.appendChild(b);
+  posterList.appendChild(li);
+});
+const posterTicks = [...posterList.querySelectorAll('button')];
+$('[data-fly-open]').addEventListener('click', () => pbox.open(shared.front));
+$('[data-watch]').addEventListener('click', () => {
+  sfx('bloom');
+  if (shared.kickPlay) shared.kickPlay();
+  setTimeout(() => film.open(0), reducedMotion ? 0 : 420);
+});
 
 /* ---------------- lettere dei loghi che si sgretolano in punti (mouse e dito) ---------------- */
 for (const sel of ['.logo--hero', '.logo--aeden', '.logo--end']) {
@@ -64,7 +99,7 @@ document.addEventListener('pointerdown', (e) => {
 // clic: un suono per ogni tipo di azione (fase di cattura: lo stato è ancora quello di prima del clic)
 document.addEventListener('click', (e) => {
   const t = e.target.closest('a, button');
-  if (!t || t.closest('[data-gate]')) return;
+  if (!t || t.closest('[data-gate], [data-pbox], [data-film], [data-cine]') || t.matches('[data-watch], [data-dome-play], [data-poster], [data-fly-open]')) return;
   if (t.matches('[data-deck-toggle]')) sfx($('[data-deck]').classList.contains('is-open') ? 'close' : 'open');
   else if (t.matches('[data-deck-close]')) sfx('close');
   else if (t.matches('[data-deck-open]')) sfx('open');
@@ -114,6 +149,8 @@ const MIX = [
   ['sphere', 0.64, 0.65, 0.6, 0.9, 0.5, 0.7, 2600],
   ['aeden', 0.3, 0.9, 0.75, 0.25, 0.3, 0.4, 1800],
   ['tour', 0.3, 0.7, 0.6, 0.95, 0.7, 0.8, 3200],
+  ['flyers', 0.4, 0.75, 0.65, 0.7, 0.6, 0.7, 2800],
+  ['watch', 0.4, 0.85, 0.3, 0.15, 0.2, 0.45, 1400],
   ['listen', 0.3, 0.6, 0.7, 1, 0.9, 1, 4600],
   ['return', 0.5, 0.85, 0.2, 0, 0, 0, 600],
 ];
@@ -194,6 +231,11 @@ createExperience({
     const crowd = createCrowd({ tier: quality.tier });
     crowd.group.visible = false;
     scene.add(crowd.group);
+    // i flyer del tour: l'atlante si scarica quando la scena si avvicina, o comunque qualche secondo dopo l'ingresso
+    const posters = createPosters();
+    posters.group.visible = false;
+    scene.add(posters.group);
+    gate.entered.then(() => setTimeout(posters.load, 6000));
     progress(0.88);
 
     /* ---------------- camera ---------------- */
@@ -223,6 +265,12 @@ createExperience({
       { p: R('aeden', 0.9), pos: [4.6, 3.4, 12.4], target: [-2.2, 1.4, 0], fov: 36, m: { pos: [5, 3.4, 12], target: [0, -0.4, 0] } },
       { p: R('tour', 0.22), pos: [0, 1.2, 18], target: [-4.6, 0.3, 0], fov: 34, m: { pos: [0, 2.2, 18.5], target: [0, -4.4, 0] } },
       { p: R('tour', 0.85), pos: [1.6, 2.4, 17.2], target: [-4.4, 0.2, 0], fov: 34, m: { pos: [1.2, 2.8, 18], target: [0, -4.2, 0] } },
+      // i flyer: si sale sopra l'anello che orbita attorno al globo, la carta davanti sotto il centro
+      { p: R('flyers', 0.18), pos: [-2.7, 4.4, 24.5], target: [-2.7, 0.2, 0], fov: 34, m: { pos: [0, 3.4, 21.5], target: [0, -1.6, 0] } },
+      { p: R('flyers', 0.84), pos: [-2.5, 3.4, 23.5], target: [-2.5, 0.3, 0], fov: 34, m: { pos: [0, 2.8, 21], target: [0, -1.4, 0] } },
+      // il tasto play di particelle, frontale
+      { p: R('watch', 0.3), pos: [0, 0, 15.5], target: [0, 0, 0], fov: 34, m: { pos: [0, 0, 25], target: [0, 0, 0] } },
+      { p: R('watch', 0.8), pos: [0, 0, 14.8], target: [0, 0, 0], fov: 34, m: { pos: [0, 0, 24], target: [0, 0, 0] } },
       { p: R('listen', 0.3), pos: [0, 0, 15], target: [3.8, 0, 0], fov: 34, m: { pos: [0, 0, 15], target: [0, -3.9, 0] } },
       { p: R('listen', 0.95), pos: [-1.2, 0.6, 14.2], target: [3.5, 0, 0], fov: 34, m: { pos: [-1, 0.6, 14.5], target: [0, -3.7, 0] } },
       { p: R('return', 0.5), pos: [0, 0, 13], target: [0, -1.4, 0], fov: 32, m: { target: [0, -2.4, 0] } },
@@ -235,7 +283,7 @@ createExperience({
     /* ---------------- colore di fondo per scena ---------------- */
     const bgKeys = [
       [0, '#03050a'], [R('genesys', 0.4), '#061430'], [R('sphere', 0.2), '#020308'], [R('aeden', 0.3), '#02120f'],
-      [R('tour', 0.3), '#040b1a'], [R('listen', 0.4), '#05060f'], [1, '#02030a'],
+      [R('tour', 0.3), '#040b1a'], [R('flyers', 0.4), '#030a1a'], [R('watch', 0.4), '#020610'], [R('listen', 0.4), '#05060f'], [1, '#02030a'],
     ].map(([p, c]) => [p, new THREE.Color(c)]);
     const bg = new THREE.Color();
     const blueC = new THREE.Color('#2bb2fc');
@@ -353,6 +401,173 @@ createExperience({
     window.addEventListener('touchstart', touchPoint, { passive: true });
     window.addEventListener('touchmove', touchPoint, { passive: true });
     window.addEventListener('touchend', () => { ptHover = false; ptLast = null; }, { passive: true });
+
+    /* ---------------- flyer: passaggio, clic, tocco ---------------- */
+    let flyVisNow = 0, flyHot = -1, flyHotK = 0, flyFront = -1, flyTurn = 0, flyDown = null;
+    const flyNdc = new THREE.Vector2();
+    const flyPick = (x, y) => {
+      if (flyVisNow < 0.6) return -1;
+      flyNdc.set((x / innerWidth) * 2 - 1, -(y / innerHeight) * 2 + 1);
+      return posters.pick(flyNdc, camera);
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const h = e.target.closest('a, button, .deck, [data-pbox], [data-film]') ? -1 : flyPick(e.clientX, e.clientY);
+      if (h >= 0 && h !== flyHot) sfx('hover');
+      flyHot = h;
+      const c = cursor();
+      if (c && h >= 0) c.classList.add('is-hover');
+    }, { passive: true });
+    window.addEventListener('pointerdown', (e) => {
+      flyDown = e.target.closest('a, button, .deck') ? null : { x: e.clientX, y: e.clientY, i: flyPick(e.clientX, e.clientY) };
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!flyDown || flyDown.i < 0) return;
+      const moved = Math.hypot(e.clientX - flyDown.x, e.clientY - flyDown.y);
+      const i = flyDown.i;
+      flyDown = null;
+      if (moved < 10 && flyPick(e.clientX, e.clientY) === i) pbox.open(i);
+    });
+    // con la tastiera: lo scroll porta davanti la carta scelta nella lista
+    const flyA = () => R('flyers', 0.16), flyB = () => R('flyers', 0.84);
+    shared.goPoster = (i) => {
+      const lenis = lenisRef();
+      const p = flyA() + (flyB() - flyA()) * (i / (POSTERS.length - 1));
+      if (lenis) lenis.scrollTo(tl.yFor(p), { duration: 1.1, force: true });
+    };
+    const flyN = $('[data-fly-n]'), flyC = $('[data-fly-c]'), flyD = $('[data-fly-d]'), flyS = $('[data-fly-s]'), flyCap = $('.fly');
+
+    /* ---------------- tasto play di particelle ---------------- */
+    const playBtn = $('[data-watch]');
+    let playHot = 0, playHotK = 0, playKick = 0, playR = -1;
+    playBtn.addEventListener('pointerenter', () => { playHot = 1; sfx('spark'); });
+    playBtn.addEventListener('pointerleave', () => { playHot = 0; });
+    playBtn.addEventListener('focus', () => { playHot = 1; });
+    playBtn.addEventListener('blur', () => { playHot = 0; });
+    shared.kickPlay = () => { playKick = 1; };
+
+    /* ---------------- cinema nella Sphere: il film ufficiale sulla cupola, sguardo libero a 360° ---------------- */
+    const html = document.documentElement;
+    const cineEl = $('[data-cine]');
+    const cineMsg = $('[data-cine-msg]');
+    const cineSnd = $('[data-cine-sound]');
+    const domeBtn = $('[data-dome-play]');
+    const film360 = sphereVideo();
+    const cine = { on: false, k: 0, vid: 0, yaw: 0, pitch: 0.2, vy: 0, vp: 0, fov: 70, drag: null, last: 0, playing: false };
+    let vtex = null;
+    const cinePos = new THREE.Vector3(0, -0.85, 3.2);
+    const camFrom = new THREE.Vector3(), qFrom = new THREE.Quaternion(), qTo = new THREE.Quaternion();
+    const lookM = new THREE.Matrix4(), lookAt = new THREE.Vector3(), upY = new THREE.Vector3(0, 1, 0);
+    const lookHint = isMobile ? 'Drag or tilt to look around' : 'Drag to look around · scroll to zoom';
+    const setCineSound = (on) => {
+      const v = film360.video;
+      if (v) v.muted = !on;
+      cineSnd.setAttribute('aria-pressed', String(on));
+      cineSnd.classList.toggle('is-live', on);
+      if (score) score.duck(on);
+    };
+    async function cineOpen() {
+      if (cine.on) return;
+      cine.on = true;
+      cine.yaw = 0; cine.pitch = 0.22; cine.vy = 0; cine.vp = 0; cine.fov = isMobile ? 84 : 70; cine.last = performance.now();
+      const lenis = lenisRef();
+      if (lenis) lenis.stop();
+      html.classList.add('is-cine');
+      cineEl.hidden = false;
+      requestAnimationFrame(() => cineEl.classList.add('is-open'));
+      cineMsg.textContent = 'Loading the film from anyma.com…';
+      sfx('open');
+      try {
+        const v = await film360.get();
+        if (!vtex) {
+          vtex = new THREE.VideoTexture(v);
+          vtex.colorSpace = THREE.SRGBColorSpace;
+          vtex.generateMipmaps = false;
+          du.uVid.value = vtex;
+        }
+        if (!cine.on) return;
+        // suono del film: acceso se l'utente ha scelto musica + effetti
+        const withSound = !score || score.state().mode === 'all';
+        v.volume = 0.9;
+        setCineSound(withSound);
+        // il primo fotogramma deve arrivare entro 25 s, altrimenti si dice che il film non è disponibile
+        const first = new Promise((res, rej) => {
+          if (v.readyState >= 2) return res();
+          const to = setTimeout(() => rej(new Error('timeout')), 25000);
+          v.addEventListener('loadeddata', () => { clearTimeout(to); res(); }, { once: true });
+        });
+        try { await v.play(); } catch (e) {
+          if (!cine.on) return; // uscito mentre caricava: il video resta fermo
+          setCineSound(false);
+          await v.play();
+        }
+        await first;
+        if (!cine.on) { v.pause(); return; }
+        cine.playing = true;
+        cineMsg.textContent = lookHint;
+        $('[data-cine-exit]').focus({ preventScroll: true });
+      } catch (_) {
+        if (!cine.on) return;
+        cineMsg.textContent = 'The film could not be loaded. Exit to keep exploring.';
+      }
+    }
+    function cineClose() {
+      if (!cine.on) return;
+      cine.on = false;
+      cine.playing = false;
+      const v = film360.video;
+      if (v) v.pause();
+      if (score) score.duck(false);
+      html.classList.remove('is-cine');
+      cineEl.classList.remove('is-open');
+      setTimeout(() => { if (!cine.on) cineEl.hidden = true; }, 500);
+      const lenis = lenisRef();
+      if (lenis) lenis.start();
+      sfx('close');
+      domeBtn.focus({ preventScroll: true });
+    }
+    domeBtn.addEventListener('click', cineOpen);
+    $('[data-cine-exit]').addEventListener('click', cineClose);
+    cineSnd.addEventListener('click', () => { setCineSound(cineSnd.getAttribute('aria-pressed') !== 'true'); sfx('toggle'); });
+    window.addEventListener('keydown', (e) => {
+      if (!cine.on) return;
+      if (e.key === 'Escape') { cineClose(); return; }
+      const step = 0.12;
+      if (e.key === 'ArrowLeft') cine.vy -= step * 4;
+      else if (e.key === 'ArrowRight') cine.vy += step * 4;
+      else if (e.key === 'ArrowUp') cine.vp += step * 3;
+      else if (e.key === 'ArrowDown') cine.vp -= step * 3;
+      else return;
+      cine.last = performance.now();
+      e.preventDefault();
+    });
+    // trascinare con mouse o dito: lo sguardo segue, con un po' di inerzia al rilascio
+    window.addEventListener('pointerdown', (e) => {
+      if (!cine.on || e.target.closest('button, a')) return;
+      cine.drag = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!cine.on || !cine.drag) return;
+      const k = (camera.fov / 70) * 0.0042;
+      const dx = e.clientX - cine.drag.x, dy = e.clientY - cine.drag.y;
+      const now = performance.now();
+      const dts = Math.max(0.008, (now - cine.drag.t) / 1000);
+      cine.yaw -= dx * k;
+      cine.pitch = THREE.MathUtils.clamp(cine.pitch + dy * k, -0.35, 1.35);
+      cine.vy = (-dx * k) / dts; cine.vp = (dy * k) / dts;
+      cine.drag = { x: e.clientX, y: e.clientY, t: now };
+      cine.last = now;
+    }, { passive: true });
+    const endDrag = () => { cine.drag = null; };
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('wheel', (e) => {
+      if (!cine.on) return;
+      e.preventDefault();
+      cine.fov = THREE.MathUtils.clamp(cine.fov + e.deltaY * 0.03, 38, 96);
+      cine.last = performance.now();
+    }, { passive: false });
+    window.addEventListener('touchmove', (e) => { if (cine.on && !e.target.closest('.cine__bar')) e.preventDefault(); }, { passive: false });
 
     /* ---------------- tour: righe ↔ marcatori ---------------- */
     const rows = $$('[data-dates] li');
@@ -483,6 +698,31 @@ createExperience({
         ptr.sy += (src.y - ptr.sy) * kp;
         rig.update(p, dt, ptr);
 
+        /* cinema nella Sphere: la camera lascia il percorso e guarda dove vuole l'utente */
+        cine.k += ((cine.on ? 1 : 0) - cine.k) * Math.min(1, dt * (cine.on ? 1.8 : 2.6));
+        if (cine.k < 0.0005) cine.k = 0;
+        cine.vid += ((cine.on && cine.playing ? 1 : 0) - cine.vid) * Math.min(1, dt * 1.4);
+        if (cine.k > 0) {
+          if (cine.on && !cine.drag) {
+            cine.yaw += cine.vy * dt; cine.pitch = THREE.MathUtils.clamp(cine.pitch + cine.vp * dt, -0.35, 1.35);
+            cine.vy *= Math.exp(-dt * 3); cine.vp *= Math.exp(-dt * 3);
+            // fermo da qualche secondo: lo sguardo gira piano da solo, per mostrare tutta la cupola
+            if (now - cine.last > 3500) cine.yaw += dt * 0.07;
+          }
+          const yaw = cine.yaw + (tilt.active ? tilt.x * 0.9 : 0);
+          const pitch = THREE.MathUtils.clamp(cine.pitch + (tilt.active ? tilt.y * 0.5 : 0), -0.4, 1.4);
+          const e = smooth(cine.k);
+          camFrom.copy(camera.position);
+          qFrom.copy(camera.quaternion);
+          lookAt.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch)).add(cinePos);
+          lookM.lookAt(cinePos, lookAt, upY);
+          qTo.setFromRotationMatrix(lookM);
+          camera.position.lerpVectors(camFrom, cinePos, e);
+          camera.quaternion.slerpQuaternions(qFrom, qTo, e);
+          camera.fov = lerp(camera.fov, cine.fov, e);
+          camera.updateProjectionMatrix();
+        }
+
         /* fondo */
         const c = bgAt(p);
         sky.uniforms.uMid.value.copy(c);
@@ -504,7 +744,7 @@ createExperience({
         if (p < R('sphere', 0.5)) scale = sSignal * (1 - inside);
         // nel tour il frutto si riduce a un piccolo nucleo al centro del globo, per lasciar leggere i continenti
         else scale = lerp(0, 0.62, grow) - 0.3 * toGlobe + 0.9 * toListen;
-        scale *= Math.max(0.001, I) * (1 - fade);
+        scale *= Math.max(0.001, I) * (1 - fade) * (1 - env(p, R('flyers', 0.88), R('watch', 0.2), R('watch', 0.86), R('listen', 0.12)));
         core.scale.setScalar(Math.max(0.0001, scale));
         core.visible = scale > 0.002;
         core.position.copy(FRUIT).multiplyScalar(p > R('sphere', 0.5) ? 1 - toGlobe : 0);
@@ -528,7 +768,7 @@ createExperience({
           const hitV = v > 0 ? clamp01((v - bAvg[k]) * 7 + 0.1) : 0;
           sb[k] += (hitV - sb[k]) * Math.min(1, dt * (hitV > sb[k] ? 28 : 7));
         }
-        const listenOn = env(p, R('tour', 0.9), R('listen', 0.25), R('return', 0.05), R('return', 0.5));
+        const listenOn = env(p, R('watch', 0.9), R('listen', 0.25), R('return', 0.05), R('return', 0.5));
         cu.uTime.value = t;
         cu.uApple.value = grow * (1 - toGlobe);
         cu.uAmp.value = 0.055 + 0.05 * env(p, R('signal', 0.6), R('genesys', 0.3), R('sphere', 0), R('sphere', 0.2)) + (1 - I) * 0.25;
@@ -574,21 +814,27 @@ createExperience({
         const stage1 = seg(p, S(0.62), S(0.72), lin)
           + seg(p, R('sphere', 0.88), R('aeden', 0.38), lin)
           + seg(p, R('aeden', 0.78), R('tour', 0.2), lin)
-          + seg(p, R('tour', 0.88), R('listen', 0.22), lin)
+          + seg(p, R('flyers', 0.9), R('watch', 0.28), lin)
+          + seg(p, R('watch', 0.86), R('listen', 0.22), lin)
           + seg(p, R('return', 0.05), R('return', 0.6), lin);
         fu.uStage.value = stage1;
+        playHotK += (playHot - playHotK) * Math.min(1, dt * 5);
+        playKick *= Math.exp(-dt * 2.2);
+        fu.uPlayHot.value = playHotK;
+        fu.uPlayKick.value = playKick;
         fu.uTime.value = t;
         fu.uIntro.value = I;
         fu.uPix.value = renderer.getPixelRatio() * (innerHeight / 900) * (isMobile ? 1.5 : 1.3);
         fu.uWave.value = listenOn * (0.55 + 0.7 * kick);
         const hush = 1 - 0.75 * env(p, S(0.6), S(0.64), S(0.88), S(0.95));
         fu.uNear.value = 1 + 2.5 * (1 - hush) / 0.75;
-        fu.uBright.value = (1 - 0.55 * fade) * (1 + beat * 0.15 + sb.high * 1.1) * hush;
+        fu.uBright.value = (1 - 0.55 * fade) * (1 + beat * 0.15 + sb.high * 1.1) * hush * (1 - 0.85 * cine.k);
         fu.uSize.value = 62 * (1 + sb.high * 0.35 + sb.low * 0.12);
 
         /* cupola LED */
-        const domeOn = env(p, S(0.6), S(0.62), S(0.86), S(0.96));
+        const domeOn = Math.max(env(p, S(0.6), S(0.62), S(0.86), S(0.96)), cine.k);
         du.uOn.value = domeOn;
+        du.uVidK.value = smooth(cine.vid);
         du.uGain.value = sb.mid * 1.4 + sb.low * 0.6;
         du.uL.value = seg(p, S(0.62), S(0.97), lin);
         du.uTime.value = t;
@@ -618,7 +864,7 @@ createExperience({
         const crowdOn = p > S(0.58) && p < S(0.985) && camR < SPHERE_R - 0.1;
         crowd.group.visible = crowdOn;
         if (crowdOn) {
-          const lit = domeOn * (1 - smooth((du.uL.value - 0.82) / 0.15)) * (1 + sb.mid * 0.8);
+          const lit = Math.max(domeOn * (1 - smooth((du.uL.value - 0.82) / 0.15)), cine.vid * 0.9) * (1 + sb.mid * 0.8);
           crowdRim.copy(blueC).lerp(whiteC, 0.35 * (1 - smooth((du.uL.value - 0.55) / 0.2)));
           crowd.update({ t, viewH: renderer.domElement.height, rim: crowdRim, screen: whiteC, on: lit });
         }
@@ -643,7 +889,7 @@ createExperience({
         if (qf !== lastFlash) { lastFlash = qf; flash.style.opacity = qf; }
 
         /* globo del tour */
-        const gVis = env(p, R('aeden', 0.85), R('tour', 0.2), R('tour', 0.86), R('listen', 0.12));
+        const gVis = env(p, R('aeden', 0.85), R('tour', 0.2), R('tour', 0.86), R('flyers', 0.12));
         globe.group.visible = gVis > 0.002;
         const f = seg(p, R('tour', 0.22), R('tour', 0.82), lin) * (UPCOMING.length - 1);
         const i0 = Math.min(UPCOMING.length - 1, Math.floor(f));
@@ -655,7 +901,7 @@ createExperience({
         let want = 0;
         if (hover >= 0 && gVis > 0.3) { want = -globe.facing[hover] - rotBase; want = Math.atan2(Math.sin(want), Math.cos(want)); }
         rotOff += (want - rotOff) * Math.min(1, dt * 3.2);
-        const rotY = rotBase + rotOff;
+        const rotY = rotBase + rotOff + seg(p, R('flyers', 0), R('watch', 0.3), lin) * Math.PI * 1.6;
         globe.spin.rotation.y = rotY;
         fu.uGlobeRot.value = rotY;
         gVisNow = gVis;
@@ -682,6 +928,39 @@ createExperience({
           lastHot = hot;
           rows.forEach((li, i) => li.classList.toggle('is-hot', i === hot));
         }
+
+        /* flyer: escono dal globo e girano sull'anello; ogni carta si ferma un attimo davanti */
+        const flyVis = env(p, R('tour', 0.86), R('flyers', 0.16), R('flyers', 0.86), R('watch', 0.14));
+        flyVisNow = flyVis;
+        if (flyVis > 0.002) posters.load();
+        const NP = POSTERS.length;
+        const fx = seg(p, flyA(), flyB(), lin) * (NP - 1);
+        const fi = Math.floor(fx);
+        const turnT = Math.min(NP - 1, fi + smooth(clamp01(((fx - fi) - 0.3) / 0.4)));
+        flyTurn += (turnT - flyTurn) * Math.min(1, dt * 8);
+        if (flyVis < 0.6) flyHot = -1;
+        flyHotK += ((flyHot >= 0 ? 1 : 0) - flyHotK) * Math.min(1, dt * 8);
+        posters.update({ vis: flyVis, turn: flyTurn, t, hot: flyHot >= 0 ? flyHot : posters.lastHot ?? -1, hotK: flyHotK });
+        if (flyHot >= 0) posters.lastHot = flyHot;
+        const front = Math.round(flyTurn) % NP;
+        if (front !== flyFront && flyVis > 0.002) {
+          flyFront = front;
+          shared.front = front;
+          const ps = POSTERS[front];
+          flyN.textContent = `${String(front + 1).padStart(2, '0')} / ${NP}`;
+          flyC.textContent = ps.city;
+          flyD.textContent = ps.date;
+          flyS.textContent = ps.href ? 'On sale' : 'Sold out';
+          flyS.classList.toggle('is-sold', !ps.href);
+          flyCap.classList.remove('is-swap'); void flyCap.offsetWidth; flyCap.classList.add('is-swap');
+          posterTicks.forEach((b, k) => { b.classList.toggle('is-current', k === front); if (k === front) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+          if (flyVis > 0.5 && !html.classList.contains('is-demo')) sfx('note', front % 8);
+        }
+
+        /* tasto play: il pulsante HTML (accessibile) copre l'anello di particelle */
+        const camD = camera.position.length();
+        const rpx = Math.round((PLAY_R * 1.18) / (camD * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) * innerHeight / 2);
+        if (rpx !== playR) { playR = rpx; playBtn.style.setProperty('--r', `${rpx}px`); }
       },
     };
   },
@@ -698,6 +977,8 @@ createExperience({
     let p = 0;
     if (f !== undefined) { const [s, en] = api.timeline.range(id); p = s + (en - s) * parseFloat(f); } else p = parseFloat(id) || 0;
     if (api.demo) api.demo.stop();
+    const x = document.querySelector('[data-cine-exit]');
+    if (document.documentElement.classList.contains('is-cine') && x) x.click();
     if (api.lenis) api.lenis.scrollTo(api.timeline.yFor(p), { duration: 2.2, force: true });
     else window.scrollTo({ top: api.timeline.yFor(p), behavior: reducedMotion ? 'instant' : 'smooth' });
   }));

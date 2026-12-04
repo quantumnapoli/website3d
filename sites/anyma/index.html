@@ -63,6 +63,31 @@
 
   <!-- etichetta della città scelta sul globo del tour -->
   <svg class="tour-link" data-tour-link aria-hidden="true" focusable="false"><path class="tour-link__p" pathLength="1"/><path class="tour-link__h"/><circle class="tour-link__r" r="16"/><circle class="tour-link__o" r="3.2"/></svg>
+  <div class="cine" data-cine hidden>
+    <p class="cine__hint mono" data-cine-hint><span class="cine__drag" aria-hidden="true"></span><span data-cine-msg>Drag to look around</span></p>
+    <div class="cine__bar">
+      <button class="cine__btn" type="button" data-cine-sound aria-pressed="true"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-cine-sound-l>Film sound</span></button>
+      <button class="cine__btn cine__btn--x" type="button" data-cine-exit><span>Exit</span><kbd class="mono">Esc</kbd></button>
+    </div>
+    <p class="cine__credit mono">Anyma · Sphere Las Vegas · film from anyma.com</p>
+  </div>
+  <div class="film" data-film role="dialog" aria-modal="true" aria-labelledby="film-title" hidden>
+    <div class="film__in">
+      <div class="film__head"><p class="kicker mono" id="film-title">Watch · from anyma.com</p><button class="deck__x" type="button" data-film-close aria-label="Close the video"><span aria-hidden="true"></span></button></div>
+      <div class="film__frame" data-film-frame></div>
+      <p class="film__now" data-film-now></p>
+      <ol class="film__rail" data-film-list aria-label="Videos"></ol>
+    </div>
+  </div>
+  <div class="pbox" data-pbox role="dialog" aria-modal="true" aria-label="Tour poster" hidden>
+    <button class="pbox__arr pbox__arr--l" type="button" data-pbox-step="-1" aria-label="Previous poster"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg></button>
+    <figure class="pbox__fig">
+      <img data-pbox-img alt="" width="760" height="1013" loading="lazy" decoding="async">
+      <figcaption class="pbox__cap"><span class="pbox__n mono" data-pbox-n></span><span class="pbox__c" data-pbox-c></span><span class="pbox__d mono" data-pbox-d></span><a class="tix" data-pbox-tix href="#" target="_blank" rel="noopener">Tickets</a><span class="pbox__s mono" data-pbox-s>Sold out</span></figcaption>
+    </figure>
+    <button class="pbox__arr pbox__arr--r" type="button" data-pbox-step="1" aria-label="Next poster"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+    <button class="deck__x pbox__x" type="button" data-pbox-close aria-label="Close the poster"><span aria-hidden="true"></span></button>
+  </div>
   <div class="city-tip" data-city-tip hidden><span class="d mono"></span><span class="c"></span><a class="tix" href="#" target="_blank" rel="noopener">Tickets</a></div>
 
   <!-- MINI PLAYER: brani Spotify (iFrame API, caricata al primo uso) e colonna sonora generativa -->
@@ -128,6 +153,13 @@
       <div class="copy copy--right" data-copy data-in="0.7" data-out="0.86">
         <h2 class="title" data-kinetic="words">Inside the Sphere</h2>
       </div>
+      <div class="copy copy--dome" data-copy data-in="0.665" data-out="0.87" data-fade="0.03">
+        <button class="domeplay" type="button" data-dome-play>
+          <span class="domeplay__ic" aria-hidden="true"><i></i></span>
+          <span class="domeplay__t">Play the film on the dome</span>
+          <span class="domeplay__w mono">Official Sphere visuals · look all around</span>
+        </button>
+      </div>
     </section>
 
     <!-- 4. ÆDEN -->
@@ -155,7 +187,29 @@
       </div>
     </section>
 
-    <!-- 6. LISTEN -->
+    <!-- 6. POSTERS: i flyer ufficiali del tour attorno al globo -->
+    <section id="flyers" data-beat="Posters" data-len="170">
+      <div class="copy copy--flyers" data-copy data-in="0.12" data-out="0.9">
+        <p class="kicker mono">ÆDEN · tour posters</p>
+        <p class="fly" aria-live="polite"><span class="fly__n mono" data-fly-n>01 / 22</span><span class="fly__c" data-fly-c>Abu Dhabi</span><span class="fly__d mono" data-fly-d>04.12.2026</span><span class="fly__s mono" data-fly-s>On sale</span></p>
+        <button class="btn btn--ghost fly__open" type="button" data-fly-open><span>View poster</span></button>
+        <ol class="posters" data-posters aria-label="All tour posters"></ol>
+      </div>
+    </section>
+
+    <!-- 7. WATCH: tasto play di particelle, video dal sito ufficiale -->
+    <section id="watch" data-beat="Watch" data-len="100">
+      <div class="copy copy--watch" data-copy data-in="0.24" data-out="0.86">
+        <p class="kicker mono">Watch</p>
+        <h2 class="title" data-kinetic="words">Live from Quantum Genesys</h2>
+        <p class="lede mono">Anyma, Kevin De Vries · First Time · Egypt</p>
+      </div>
+      <div class="copy copy--play" data-copy data-in="0.26" data-out="0.84" data-fade="0.06">
+        <button class="playbtn" type="button" data-watch aria-label="Play: Anyma, Kevin De Vries – First Time [Live from Quantum Genesys, Egypt]"><span class="playbtn__l mono">Play</span></button>
+      </div>
+    </section>
+
+    <!-- 8. LISTEN -->
     <section id="listen" data-beat="Listen" data-len="100">
       <div class="copy copy--listen" data-copy data-in="0.14" data-out="0.88">
         <p class="kicker mono">Listen</p>
@@ -170,7 +224,7 @@
       </div>
     </section>
 
-    <!-- 7. RETURN: area social -->
+    <!-- 9. RETURN: area social -->
     <section id="return" data-beat="Return" data-len="90">
       <div class="copy copy--final" data-copy data-in="0.28" data-out="1.4">
         <h2 class="wordmark wordmark--end"><svg class="logo logo--end" viewBox="2 2 1500 282" role="img" aria-label="Anyma" focusable="false"><path style="--i:0" d="M3.1 281.2C3.7 279.7 22.4 230.6 44.6 172.0C66.9 113.4 90.6 51.2 97.2 33.8L109.3 2.0L143.9 2.0L178.5 2.0L228.5 135.7C256.0 209.2 279.7 272.6 281.2 276.7L283.9 284.0L254.7 284.0L225.5 284.0L213.4 249.2L201.4 214.5L142.3 214.2L83.2 214.0L75.6 235.7C71.3 247.7 65.8 263.5 63.2 270.8L58.5 284.0L30.3 284.0L2.0 284.0L3.1 281.2ZM185.0 168.2C185.0 167.7 179.9 152.4 173.6 134.3C155.9 83.1 153.0 70.3 153.0 43.0L153.0 34.0L143.1 34.0L133.3 34.0L132.6 47.9C131.2 76.8 129.4 84.3 112.1 132.8L99.3 169.0L142.1 169.0C165.7 169.0 185.0 168.6 185.0 168.2Z"/><path style="--i:1" d="M308.0 143.0L308.0 2.0L348.4 2.0L388.8 2.0L454.9 109.8C491.2 169.0 521.5 218.3 522.3 219.4C523.6 221.1 524.0 220.9 531.3 215.9C535.5 212.9 538.9 210.2 539.0 209.8C539.0 209.4 536.5 204.6 533.5 199.3C526.8 187.4 522.4 176.4 519.7 164.5C517.7 155.9 517.6 152.0 517.3 78.8L516.9 2.0L542.9 2.0L569.0 2.0L569.0 143.0L569.0 284.0L537.2 284.0L505.5 284.0L430.1 161.0L354.6 38.0L352.1 39.7C350.7 40.6 346.9 42.9 343.8 44.8C340.6 46.7 338.0 48.4 338.0 48.5C338.0 48.6 340.5 53.9 343.5 60.1C359.8 94.2 361.0 104.2 361.0 208.2L361.0 284.0L334.5 284.0L308.0 284.0L308.0 143.0Z"/><path style="--i:2" d="M697.0 225.6L697.0 167.3L647.0 86.2C619.5 41.6 596.7 4.4 596.4 3.6C595.8 2.2 599.0 2.0 626.1 2.0L656.5 2.0L678.2 38.8C690.1 59.0 701.2 78.5 702.9 82.2C710.0 98.0 714.0 116.5 714.0 133.2L714.0 142.0L723.9 142.0L733.8 142.0L734.5 131.8C735.5 117.2 737.6 106.0 741.5 94.3C745.8 81.5 747.1 78.8 770.3 36.8L789.5 2.0L819.4 2.0C843.0 2.0 849.1 2.3 848.7 3.3C848.5 4.0 826.1 41.1 799.1 85.7L750.0 166.9L750.0 225.5L750.0 284.0L723.5 284.0L697.0 284.0L697.0 225.6Z"/><path style="--i:3" d="M877.0 143.0L877.0 2.0L920.4 2.0L963.8 2.0L964.8 4.8C965.3 6.3 977.7 40.6 992.3 81.1C1019.7 156.9 1022.1 164.3 1024.5 180.8C1025.9 190.0 1028.0 219.1 1028.0 229.2L1028.0 234.0L1038.0 234.0L1048.0 234.0L1048.0 225.7C1048.0 205.3 1051.2 178.1 1055.5 162.5C1056.9 157.6 1070.3 119.5 1085.3 78.0L1112.5 2.5L1154.3 2.2L1196.0 2.0L1196.0 143.0L1196.0 284.0L1170.0 284.0L1144.0 284.0L1144.0 215.2C1144.0 176.4 1144.5 141.5 1145.0 135.0C1147.3 109.2 1154.6 78.5 1164.4 52.7L1168.9 40.8L1165.2 39.3C1156.0 35.4 1149.1 33.1 1148.7 33.8C1148.5 34.2 1128.1 90.6 1103.4 159.3L1058.5 284.0L1036.6 283.8L1014.7 283.5L969.9 158.6C945.3 89.9 924.9 33.6 924.7 33.4C924.3 32.9 906.8 39.8 905.7 40.9C905.3 41.3 906.2 44.8 907.8 48.6C915.6 67.3 923.2 94.8 926.4 115.5C929.3 134.2 930.0 153.4 930.0 218.8L930.0 284.0L903.5 284.0L877.0 284.0L877.0 143.0Z"/><path style="--i:4" d="M1222.4 277.8C1223.7 274.3 1246.9 213.2 1274.0 142.0C1301.1 70.8 1324.1 10.1 1325.2 7.2L1327.1 2.0L1361.6 2.0L1396.1 2.0L1397.4 5.2C1398.2 7.0 1421.5 69.2 1449.3 143.5C1477.1 217.8 1500.3 279.7 1500.9 281.2L1502.0 284.0L1472.7 284.0L1443.4 284.0L1431.4 249.2L1419.3 214.5L1360.3 214.2L1301.2 214.0L1297.2 225.2C1295.0 231.4 1289.5 247.2 1284.9 260.2L1276.5 284.0L1248.3 284.0L1220.0 284.0L1222.4 277.8ZM1403.0 168.3C1403.0 168.0 1397.2 150.7 1390.0 129.9C1374.3 84.1 1371.0 69.1 1371.0 43.5L1371.0 34.0L1361.2 34.0L1351.4 34.0L1350.2 52.2C1348.4 80.6 1347.6 83.5 1321.2 157.8L1317.2 169.0L1360.1 169.0C1383.7 169.0 1403.0 168.7 1403.0 168.3Z"/></svg></h2>

@@ -1,7 +1,8 @@
-// Un solo sistema di particelle che cambia figura sei volte. Ogni figura è un attributo (posizioni precalcolate
+// Un solo sistema di particelle che cambia figura sette volte. Ogni figura è un attributo (posizioni precalcolate
 // con seme fisso); il vertex shader le concatena con uStage 0 → 5 e un ritardo per particella, così il passaggio
 // è un volo organico e reversibile, deciso solo dallo scroll.
-//   0 polvere orbitale · 1 griglia della cupola · 2 albero di ÆDEN · 3 globo a punti (terre e confini reali) · 4 onda sonora · 5 collasso nel nucleo
+//   0 polvere orbitale · 1 griglia della cupola · 2 albero di ÆDEN · 3 globo a punti (terre e confini reali)
+//   · 4 tasto play (scena Watch) · 5 onda sonora · 6 collasso nel nucleo
 import * as THREE from 'three';
 import { rng } from './glsl.js';
 import { STEP, BITS, TONES } from './world-dots.js';
@@ -171,6 +172,36 @@ function wave(N, R) {
   return a;
 }
 
+// tasto play: un anello doppio e un triangolo pieno (spostato a destra del baricentro, come nei player veri),
+// più un velo di polvere attorno. Nel piano xy, rivolto alla camera.
+export const PLAY_R = 3.0;
+function play(N, R) {
+  const a = new Float32Array(N * 3);
+  const A = [-0.95, 1.35], B = [-0.95, -1.35], C = [1.5, 0];
+  for (let i = 0; i < N; i++) {
+    const q = R();
+    let x, y, z = gauss(R) * 0.05;
+    if (q < 0.4) {
+      const t = R() * Math.PI * 2;
+      const r = (R() < 0.75 ? PLAY_R : PLAY_R * 1.13) + gauss(R) * 0.025;
+      x = Math.cos(t) * r; y = Math.sin(t) * r;
+    } else if (q < 0.9) {
+      // punto uniforme nel triangolo, più denso sul bordo
+      let u = R(), v = R();
+      if (u + v > 1) { u = 1 - u; v = 1 - v; }
+      if (R() < 0.35) { const e = Math.floor(R() * 3); if (e === 0) v = 0; else if (e === 1) u = 0; else v = 1 - u; }
+      x = A[0] + (B[0] - A[0]) * u + (C[0] - A[0]) * v;
+      y = A[1] + (B[1] - A[1]) * u + (C[1] - A[1]) * v;
+    } else {
+      const t = R() * Math.PI * 2;
+      const r = PLAY_R * (0.2 + R() * 1.6);
+      x = Math.cos(t) * r; y = Math.sin(t) * r; z = gauss(R) * 0.6;
+    }
+    a.set([x, y, z], i * 3);
+  }
+  return a;
+}
+
 function collapse(N, R) {
   const a = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
@@ -189,6 +220,7 @@ export function createField({ count = 18000, cities = [] } = {}) {
   const tone = new Float32Array(count);
   g.setAttribute('aD', new THREE.BufferAttribute(globe(count, R, cities, tone), 3));
   g.setAttribute('aG', new THREE.BufferAttribute(tone, 1));
+  g.setAttribute('aP', new THREE.BufferAttribute(play(count, R), 3));
   g.setAttribute('aE', new THREE.BufferAttribute(wave(count, R), 3));
   g.setAttribute('aF', new THREE.BufferAttribute(collapse(count, R), 3));
   const rnd = new Float32Array(count * 4);
@@ -199,18 +231,19 @@ export function createField({ count = 18000, cities = [] } = {}) {
   const u = {
     uNear: { value: 1 },
     uTime: { value: 0 }, uStage: { value: 0 }, uIntro: { value: 0 }, uBurst: { value: 0 }, uPush: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uPlayHot: { value: 0 }, uPlayKick: { value: 0 },
     uPix: { value: 1 }, uSize: { value: 62 }, uWave: { value: 0 }, uBright: { value: 1 },
     uGlobeRot: { value: 0 }, uGlobeTilt: { value: 0.32 }, uFruit: { value: FRUIT.clone() },
-    uCols: { value: ['#9fb3c8', '#6fcaff', '#7ee8d6', '#8fd6ff', '#cfe9ff', '#ffffff'].map((c) => new THREE.Color(c)) },
+    uCols: { value: ['#9fb3c8', '#6fcaff', '#7ee8d6', '#8fd6ff', '#bfe6ff', '#cfe9ff', '#ffffff'].map((c) => new THREE.Color(c)) },
   };
   const mat = new THREE.ShaderMaterial({
     uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
-      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright, uNear, uBurst;
+      uniform float uTime, uStage, uIntro, uPix, uSize, uWave, uGlobeRot, uGlobeTilt, uBright, uNear, uBurst, uPlayHot, uPlayKick;
       uniform vec4 uPush;
       uniform vec3 uFruit;
-      uniform vec3 uCols[6];
-      attribute vec3 aB, aC, aD, aE, aF;
+      uniform vec3 uCols[7];
+      attribute vec3 aB, aC, aD, aP, aE, aF;
       attribute vec4 aR;
       attribute float aG;
       varying vec3 vCol;
@@ -235,19 +268,27 @@ export function createField({ count = 18000, cities = [] } = {}) {
         vec3 D = aD;
         D.xz = rot(D.xz, -uGlobeRot);
         D.yz = rot(D.yz, uGlobeTilt);
-        // 4 · onda sonora: l'anello pulsa
+        // 4 · tasto play: l'anello gira piano; al passaggio si allarga e il triangolo vibra, al clic esplode e si ricompone
+        vec3 P = aP;
+        float pr = length(P.xy);
+        float onRing = step(${(PLAY_R * 0.92).toFixed(3)}, pr) * step(pr, ${(PLAY_R * 1.25).toFixed(3)});
+        P.xy = rot(P.xy, onRing * t * 0.12);
+        P.xy *= 1.0 + uPlayHot * (onRing * 0.06 + (1.0 - onRing) * 0.04 * sin(t * 9.0 + aR.x * 20.0));
+        P += normalize(P + vec3(1e-3)) * uPlayKick * (0.6 + aR.y * 2.4);
+        P.z += uPlayHot * sin(t * 3.0 + pr * 2.0) * 0.12;
+        // 5 · onda sonora: l'anello pulsa
         float ang = atan(aE.y, aE.x);
         float rad = length(aE.xy);
         rad += (sin(ang * 6.0 + t * 2.2) * 0.26 + sin(ang * 15.0 - t * 3.6) * 0.08) * uWave * (0.5 + aR.x);
         vec3 E = vec3(cos(ang) * rad, sin(ang) * rad, aE.z);
-        // 5 · collasso nel nucleo
+        // 6 · collasso nel nucleo
         vec3 F = aF;
 
         float s = uStage;
-        float k1 = st(s, aR.y), k2 = st(s - 1.0, aR.y), k3 = st(s - 2.0, aR.y), k4 = st(s - 3.0, aR.y), k5 = st(s - 4.0, aR.w);
-        vec3 p = mix(A, B, k1); p = mix(p, C, k2); p = mix(p, D, k3); p = mix(p, E, k4); p = mix(p, F, k5);
+        float k1 = st(s, aR.y), k2 = st(s - 1.0, aR.y), k3 = st(s - 2.0, aR.y), kp = st(s - 3.0, aR.y), k4 = st(s - 4.0, aR.y), k5 = st(s - 5.0, aR.w);
+        vec3 p = mix(A, B, k1); p = mix(p, C, k2); p = mix(p, D, k3); p = mix(p, P, kp); p = mix(p, E, k4); p = mix(p, F, k5);
         // durante il volo le particelle si avvolgono a spirale (curl semplice)
-        float fly = k1 * (1.0 - k1) + k2 * (1.0 - k2) + k3 * (1.0 - k3) + k4 * (1.0 - k4) + k5 * (1.0 - k5);
+        float fly = k1 * (1.0 - k1) + k2 * (1.0 - k2) + k3 * (1.0 - k3) + kp * (1.0 - kp) + k4 * (1.0 - k4) + k5 * (1.0 - k5);
         vec3 sw = vec3(sin(aR.z * 31.0 + t * 0.9 + p.y * 0.3), cos(aR.w * 27.0 + t * 0.7 + p.x * 0.3), sin(aR.x * 23.0 - t * 0.8 + p.z * 0.3));
         p += sw * fly * 2.6;
         // punto di luce finale: il nucleo si apre a nebulosa (uBurst) e le particelle fuggono dal puntatore (uPush)
@@ -260,12 +301,13 @@ export function createField({ count = 18000, cities = [] } = {}) {
           p += k5 * uPush.w * (dp / max(dd, 1e-3)) * exp(-dd * dd * 2.2) * 0.9;
         }
 
-        vec3 col = mix(uCols[0], uCols[1], k1); col = mix(col, uCols[2], k2); col = mix(col, uCols[3], k3); col = mix(col, uCols[4], k4); col = mix(col, uCols[5], k5);
+        vec3 col = mix(uCols[0], uCols[1], k1); col = mix(col, uCols[2], k2); col = mix(col, uCols[3], k3); col = mix(col, uCols[4], kp); col = mix(col, uCols[5], k4); col = mix(col, uCols[6], k5);
+        col *= 1.0 + kp * (1.0 - k4) * uPlayHot * 0.5;
         // globo: tono per paese (confinanti diversi), città quasi bianche
-        float gw = k3 * (1.0 - k4);
+        float gw = k3 * (1.0 - kp);
         vec3 tc = aG < 0.5 ? vec3(0.95, 0.98, 1.0) : aG < 1.5 ? vec3(0.56, 0.84, 1.0) : aG < 2.5 ? vec3(0.33, 0.66, 1.0) : aG < 3.5 ? vec3(0.8, 0.9, 1.0) : vec3(0.42, 0.84, 0.9);
         col = mix(col, tc, gw * 0.9);
-        float size = mix(1.0, 1.25, k1); size = mix(size, 1.25, k2); size = mix(size, 1.0, k3); size = mix(size, 1.15, k4); size = mix(size, 1.4, k5);
+        float size = mix(1.0, 1.25, k1); size = mix(size, 1.25, k2); size = mix(size, 1.0, k3); size = mix(size, 1.1, kp); size = mix(size, 1.15, k4); size = mix(size, 1.4, k5);
         // poche particelle più luminose: scintille
         float spark = step(0.965, aR.x);
         col = mix(col, vec3(1.0), spark * 0.6 * (1.0 - gw));

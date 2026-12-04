@@ -459,3 +459,142 @@ html:not(.is-ready) .k-c { transform: translate3d(0, 112%, 0); }
 @media (prefers-reduced-motion: reduce) and (max-width: 760px) {
   .copy--tour, .copy--listen { transform: none; }
 }
+
+/* ======================================================================================================
+   Dodicesima richiesta: flyer del tour, tasto play di particelle con i video ufficiali, film sulla cupola
+   ====================================================================================================== */
+
+/* ---------- POSTERS: didascalia della carta davanti e indice delle 22 carte ---------- */
+.copy--flyers { width: min(460px, calc(100vw - 2 * var(--g))); }
+.fly { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 14px; row-gap: 6px; margin: 0 0 18px; text-shadow: 0 0 18px rgba(3, 5, 10, .9); }
+.fly__n { grid-row: 1 / 3; align-self: start; padding-top: .9em; font-size: 11px; letter-spacing: .16em; color: var(--dim); font-variant-numeric: tabular-nums; }
+.fly__c { font: 200 clamp(30px, 3.2vw, 50px)/1.04 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+.fly__d { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
+.fly__s { grid-column: 2; justify-self: start; display: inline-flex; align-items: center; min-height: 26px; padding: 0 12px; border-radius: 999px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--void); background: var(--blue); }
+.fly__s.is-sold { color: var(--steel); background: transparent; border: 1px solid rgba(192, 204, 218, .3); }
+.fly.is-swap .fly__c, .fly.is-swap .fly__d { animation: fly-in .6s cubic-bezier(.16, .84, .2, 1); }
+@keyframes fly-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+.btn--ghost.fly__open { margin-bottom: 18px; }
+/* indice: una tacca per flyer; quella davanti è accesa. Tastiera: il fuoco porta la carta davanti */
+.posters { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; }
+.posters button { position: relative; width: 18px; height: 32px; cursor: pointer; }
+.posters button::before { content: ""; position: absolute; left: 50%; bottom: 8px; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: rgba(192, 204, 218, .35); transition: height .35s cubic-bezier(.16, .84, .2, 1), background .3s; }
+.posters button:hover::before { height: 16px; background: var(--ice); }
+.posters button.is-current::before { height: 20px; background: var(--blue); }
+.posters button:focus-visible { outline-offset: 0; }
+
+/* ---------- WATCH: titolo e tasto play (il pulsante HTML copre l'anello di particelle) ---------- */
+.copy--play { left: 50%; top: 50%; bottom: auto; width: auto; transform: translate3d(-50%, -50%, 0); z-index: 6; }
+.playbtn { position: relative; display: block; width: calc(var(--r, 180px) * 2); height: calc(var(--r, 180px) * 2); border-radius: 50%; cursor: pointer; }
+.playbtn__l { position: absolute; left: 50%; top: calc(100% + 18px); transform: translateX(-50%); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--steel); transition: color .3s, letter-spacing .5s cubic-bezier(.16, .84, .2, 1); white-space: nowrap; }
+.playbtn:hover .playbtn__l, .playbtn:focus-visible .playbtn__l { color: var(--ice); letter-spacing: .42em; }
+.playbtn:focus-visible { outline: 1px solid var(--blue); outline-offset: 8px; }
+
+/* ---------- SPHERE: tasto del film sulla cupola ---------- */
+/* in basso a sinistra: a destra c'è il titolo "Inside the Sphere" */
+.copy--dome { left: var(--g); right: auto; bottom: clamp(96px, 14vh, 140px); width: auto; transform: translate3d(0, calc((1 - var(--v, 0)) * 16px), 0); }
+.domeplay { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 14px; row-gap: 4px; align-items: center; min-height: 64px; padding: 10px 24px 10px 10px; border: 1px solid rgba(192, 204, 218, .26); border-radius: 999px; background: rgba(3, 5, 10, .7); text-align: left; cursor: pointer; transition: border-color .3s, background .3s; }
+.domeplay:hover, .domeplay:focus-visible { border-color: var(--blue); background: rgba(6, 14, 30, .85); }
+.domeplay__ic { grid-row: 1 / 3; position: relative; width: 44px; height: 44px; border-radius: 50%; background: var(--ice); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.domeplay__ic i { position: absolute; left: 18px; top: 14px; border-style: solid; border-width: 8px 0 8px 12px; border-color: transparent transparent transparent var(--void); }
+.domeplay__ic::after { content: ""; position: absolute; inset: -1px; border-radius: 50%; border: 1px solid var(--ice); animation: gate-pulse 2.2s cubic-bezier(.2, .7, .3, 1) infinite; }
+.domeplay:hover .domeplay__ic { transform: scale(1.08); }
+.domeplay__t { font: 300 15px/1.1 var(--display); color: var(--ice); white-space: nowrap; }
+.domeplay__w { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--steel); white-space: nowrap; }
+
+/* ---------- cinema nella cupola ---------- */
+html.is-cine, html.is-modal { overflow: hidden; }
+html.is-cine canvas { cursor: grab; touch-action: none; }
+html.is-cine canvas:active { cursor: grabbing; }
+html.is-cine .copy, html.is-cine .meter, html.is-cine .deck, html.is-cine .scrim, html.is-cine .hud__nav, html.is-cine .cursor { opacity: 0 !important; visibility: hidden !important; transition: opacity .4s; }
+.cine { position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.cine[hidden] { display: none; }
+.cine.is-open { opacity: 1; }
+.cine__hint { position: absolute; left: 50%; top: calc(var(--g) * .6 + 4px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 12px; min-height: 40px; margin: 0; padding: 0 18px; border-radius: 999px; background: rgba(3, 5, 10, .66); border: 1px solid rgba(192, 204, 218, .2); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ice); white-space: nowrap; }
+.cine__drag { position: relative; width: 26px; height: 14px; }
+.cine__drag::before, .cine__drag::after { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--blue); border-width: 0 0 1.5px 1.5px; }
+.cine__drag::before { left: 0; transform: rotate(45deg); animation: cine-l 1.6s ease-in-out infinite; }
+.cine__drag::after { right: 0; transform: rotate(-135deg); animation: cine-r 1.6s ease-in-out infinite; }
+@keyframes cine-l { 50% { transform: translateX(-3px) rotate(45deg); } }
+@keyframes cine-r { 50% { transform: translateX(3px) rotate(-135deg); } }
+.cine__bar { position: absolute; left: 50%; bottom: calc(var(--g) * .55); transform: translateX(-50%); display: flex; gap: 8px; pointer-events: auto; }
+.cine__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(192, 204, 218, .26); background: rgba(3, 5, 10, .72); font: 500 11px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--steel); cursor: pointer; transition: border-color .3s, color .3s, background .3s; }
+.cine__btn:hover { border-color: var(--blue); color: var(--ice); }
+.cine__btn[aria-pressed="false"] .eq i { height: 3px; }
+.cine__btn.is-live .eq i { background: var(--blue); animation: eq 1s ease-in-out infinite; }
+.cine__btn--x { color: var(--void); background: var(--ice); border-color: var(--ice); }
+.cine__btn--x:hover { color: var(--void); background: var(--blue); border-color: var(--blue); }
+.cine__btn kbd { padding: 3px 6px; border-radius: 4px; border: 1px solid rgba(3, 5, 10, .3); font-size: 10px; letter-spacing: .08em; }
+.cine__credit { position: absolute; left: var(--g); bottom: calc(var(--g) * .55 + 16px); margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+
+/* ---------- finestre: video e flyer ---------- */
+.film, .pbox { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: var(--g); background: rgba(3, 5, 10, .9); opacity: 0; transition: opacity .4s; }
+.film[hidden], .pbox[hidden] { display: none; }
+.film.is-open, .pbox.is-open { opacity: 1; }
+.film__in { width: min(1120px, 100%, (100svh - 2 * var(--g) - 300px) * 16 / 9); min-width: min(100%, 520px); max-height: 100%; overflow: auto; scrollbar-width: none; transform: translate3d(0, 18px, 0) scale(.98); transition: transform .6s cubic-bezier(.16, .84, .2, 1); }
+.film.is-open .film__in { transform: none; }
+.film__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.film__head .kicker { margin: 0; }
+.film__frame { position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; border: 1px solid rgba(192, 204, 218, .16); }
+.film__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.film__now { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 16px 0 18px; }
+.film__now .t { font: 300 clamp(17px, 1.5vw, 22px)/1.2 var(--display); }
+.film__now .w { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--steel); }
+.film__rail { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 176px; gap: 10px; margin: 0; padding: 0 0 6px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+.film__rail button { display: grid; gap: 8px; width: 100%; text-align: left; cursor: pointer; scroll-snap-align: start; }
+.film__rail img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px; border: 1px solid rgba(192, 204, 218, .16); opacity: .7; transition: opacity .3s, border-color .3s, transform .5s cubic-bezier(.16, .84, .2, 1); }
+.film__rail .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.3; color: var(--ice); }
+.film__rail .w { font-size: 11px; letter-spacing: .08em; color: var(--dim); }
+.film__rail button:hover img { opacity: 1; transform: translate3d(0, -3px, 0); }
+.film__rail button.is-current img { opacity: 1; border-color: var(--blue); }
+
+.pbox { grid-template-columns: auto 1fr auto; gap: 14px; }
+.pbox__fig { justify-self: center; display: grid; gap: 14px; margin: 0; }
+.pbox__fig img { display: block; width: auto; height: min(calc(100svh - 170px), 1013px); max-width: 100%; aspect-ratio: 3 / 4; object-fit: contain; border-radius: 10px; background: #060b16; }
+.pbox__fig.is-in img { animation: pbox-in .55s cubic-bezier(.16, .84, .2, 1); }
+@keyframes pbox-in { from { opacity: 0; transform: translate3d(calc(var(--dir, 0) * 36px), 0, 0) scale(.985); } to { opacity: 1; transform: none; } }
+.pbox__cap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.pbox__n { font-size: 11px; letter-spacing: .16em; color: var(--dim); font-variant-numeric: tabular-nums; }
+.pbox__c { font: 300 clamp(18px, 1.6vw, 24px)/1.1 var(--display); }
+.pbox__d { font-size: 12px; letter-spacing: .14em; color: var(--steel); }
+.pbox__s { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.pbox__s[hidden], .pbox .tix[hidden] { display: none; }
+.pbox__arr { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(192, 204, 218, .26); color: var(--steel); cursor: pointer; transition: border-color .3s, color .3s, background .3s; }
+.pbox__arr:hover { border-color: var(--blue); color: var(--ice); background: rgba(43, 178, 252, .12); }
+.pbox__arr svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.pbox__x { position: absolute; top: calc(var(--g) * .5); right: calc(var(--g) * .5); margin: 0; }
+
+@media (max-width: 760px) {
+  .copy--flyers { left: 16px; right: 16px; width: auto; bottom: 66px; }
+  .fly { margin-bottom: 12px; }
+  .fly__c { font-size: 28px; }
+  .btn--ghost.fly__open { min-height: 44px; margin-bottom: 8px; }
+  .posters { flex-wrap: nowrap; gap: 0; }
+  .posters button { flex: 1; width: auto; max-width: 18px; height: 30px; }
+  .copy--play { left: 50%; right: auto; bottom: auto; width: auto; }
+  .copy--dome { left: 50%; right: auto; width: auto; top: 76px; bottom: auto; transform: translate3d(-50%, calc((1 - var(--v, 0)) * 16px), 0); }
+  .domeplay { padding-right: 18px; }
+  .domeplay__w { display: none; }
+  .cine__hint { top: 72px; max-width: calc(100vw - 32px); white-space: normal; text-align: center; }
+  .cine__credit { left: 16px; right: 16px; bottom: 80px; text-align: center; font-size: 10px; }
+  .film, .pbox { padding: 12px; }
+  .film__rail { grid-auto-columns: 152px; }
+  .pbox { grid-template-columns: 1fr; align-content: center; }
+  .pbox__fig img { height: auto; width: 100%; max-height: calc(100svh - 190px); }
+  .pbox__arr { position: absolute; bottom: 14px; width: 48px; height: 48px; }
+  .pbox__arr--l { left: 14px; } .pbox__arr--r { right: 14px; }
+  .pbox__cap { justify-content: center; padding: 0 56px; }
+  .pbox__x { top: 8px; right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fly.is-swap .fly__c, .fly.is-swap .fly__d, .pbox__fig.is-in img, .domeplay__ic::after, .cine__drag::before, .cine__drag::after { animation: none !important; }
+  .copy--play { transform: translate(-50%, -50%); }
+  .copy--dome { transform: none; }
+  .film__in { transition: none; transform: none; }
+}
+/* senza WebGL: i flyer si aprono dall'indice, il film della cupola non c'è */
+.no-webgl .copy--dome, .no-webgl .fly__open { display: none; }
+.no-webgl .copy--play { transform: none !important; }
+.no-webgl .playbtn { width: 120px; height: 120px; border: 1px solid var(--steel); }
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) { .copy--dome { transform: translateX(-50%); } }
+@media (pointer: coarse) { .cine__btn kbd { display: none; } }
