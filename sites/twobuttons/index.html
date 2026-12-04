@@ -71,17 +71,21 @@
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__pin">
-        <img class="hero__fallback" src="media/persona-a.webp" alt="" width="900" height="892">
+        <div class="hero__fallback" aria-hidden="true">
+          <img src="media/persona-a.webp" alt="" width="900" height="892">
+          <img src="media/persona-b.webp" alt="" width="900" height="892">
+        </div>
         <div class="hero__copy">
-          <p class="hero__kicker"><span class="js-index">01</span> <span class="hero__sep"></span> <span class="js-theme-name">Blu</span></p>
-          <h2 class="hero__title" id="hero-title"><span class="hero__word">Two</span><span class="hero__word">Buttons</span></h2>
-          <p class="hero__lead js-lead">Due persone, un'unica agenzia. Hai premuto il blu: si parte da qui.</p>
+          <p class="hero__kicker"><span class="hero__sep"></span><span class="js-theme-name">Aperto col blu</span></p>
+          <h2 class="hero__title" id="hero-title">Two Buttons</h2>
+        </div>
+        <div class="hero__side">
+          <p class="hero__lead js-lead">Due persone, un'unica agenzia.</p>
           <button class="switch js-switch" data-hover>
             <span class="switch__dot" aria-hidden="true"></span>
-            <span class="js-switch-label">Ora premi il rosso</span>
+            <span class="js-switch-label">Riapri col rosso</span>
           </button>
         </div>
-        <p class="hero__scroll" aria-hidden="true"><i></i>Scorri</p>
       </div>
     </section>
 

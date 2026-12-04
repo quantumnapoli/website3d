@@ -16,35 +16,37 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 - **Settore** (`sector`): `agency`
 - **Sito ufficiale**: non ancora
 - **Materiali forniti**: una foto della persona 01. Scontornata in locale (rembg, modello `birefnet-portrait`).
-  - `media/persona-a.png`: ritaglio 300×297 RGBA dalla testa al petto, da cui si campionano le particelle
+  - `media/persona-a.png` / `persona-b.png`: ritagli 440×436 RGBA dalla testa al petto, da cui si campionano le particelle
   - `media/persona-a.webp`: versione grande, usata solo senza WebGL
   - `media/persona-b.png` / `.webp`: seconda persona (selfie), scontornata allo stesso modo, ritaglio 300×297.
   - Persone del team indicate dal committente: **Guglielmo** e **Massimo** (ancora da abbinare a 01 e 02; i nomi non sono ancora nel sito).
   - Per sostituire una foto: scontornare, ritagliare sul bounding box (40 px di margine in alto), sovrascrivere i due file
-    e regolare se serve in `main.js` l'oggetto `PERSONAS` (oggi identico per entrambe: stessa inquadratura testa-petto) (`bodyH` = metri di corpo inquadrati, `headV` = altezza del mento
-    in frazione del ritaglio, `frame` = altezza del ritratto rispetto allo schermo).
+    (stessa inquadratura testa-petto, mento al 60% dell'altezza: costante `HEAD_V` in `main.js`).
 - **Informazioni verificate**: solo il nome. Niente nomi delle persone, servizi, clienti o indirizzi finché non li fornisce il committente.
 
 ## Concept
 
-- **Idea portante**: il sito si apre con una scelta. Blu o rosso, e ogni bottone fa entrare una delle due persone.
-- **Loader**: contatore reale (immagini + font) sopra una linea che si riempie. A 100 la linea si spezza in due metà,
-  che si richiudono e diventano i due bottoni (molla elastica).
-- **Bottoni**: base metallica scura, calotta lucida con riflesso, alone e anello pulsante. Hover: attrazione magnetica,
-  la polvere di particelle viene risucchiata verso il bottone e prende il suo colore. Click: la calotta si abbassa,
-  l'altro bottone si dissolve, il bottone scelto implode e da lì parte un'**onda di gradiente** (shader, bordo
-  irregolare e anello luminoso) che riempie lo schermo.
-- **Persona di particelle**: circa 42k particelle desktop e 16k mobile, campionate dalla foto (più dense sul volto).
-  Escono dal bottone premuto, compongono una figura che **cammina** (scheletro procedurale a 16 giunti, ciclo del passo
-  legato alla distanza percorsa: il blu entra da sinistra, il rosso da destra), si ferma, si gira verso la camera e
-  fa **morphing** nel ritratto. Le luci della foto diventano bianche, le ombre prendono il colore scelto, i contorni si accendono.
-- **Hero**: titolo "Two Buttons", ritratto che respira e ruota col puntatore, particelle che si scansano attorno al cursore.
-  Il bottone "Ora premi il rosso/blu" fa esplodere la persona attuale, apre l'onda dell'altro colore e fa entrare l'altra persona.
-- **Scroll**: la hero è pinnata, lo scroll scioglie il ritratto in polvere che sale e il titolo svanisce.
+- **Idea portante**: due bottoni che aprono **la stessa pagina in due modi diversi**. La hero mostra sempre
+  le due persone insieme, affiancate; cambia il colore e il modo in cui le particelle arrivano.
+  (Revisione del committente: niente persona che cammina, niente "un bottone = una persona".)
+- **Loader**: contatore reale (immagini + font) sopra una linea che si riempie; a 100 la linea si spezza
+  e le due metà diventano i due bottoni (molla elastica).
+- **Bottoni**: base metallica scura, calotta lucida, alone e anello pulsante. Hover: attrazione magnetica,
+  la polvere viene risucchiata verso il bottone e prende il suo colore. Click: la calotta si abbassa,
+  l'altro bottone si dissolve e dal bottone scelto parte un'onda di gradiente (shader) che riempie lo schermo.
+- **Blu = onda**: le particelle arrivano da sinistra come una corrente che ondeggia e si posano da sinistra a destra.
+- **Rosso = esplosione**: le particelle esplodono dal bottone, riempiono lo schermo e implodono nei due volti.
+- **Ritratti**: stessa inquadratura testa-petto per entrambi, circa 56k particelle a persona su desktop
+  e 22k su mobile, più dense sul volto e dove c'è dettaglio (occhi, occhiali, barba). Le luci sono bianche,
+  le ombre nel colore scelto, il contorno è acceso e il bordo basso è sfumato. Ruotano un po' col puntatore
+  e le particelle si scansano attorno al cursore.
+- **Hero**: titolo "Two Buttons" in basso a sinistra; testo e bottone "Riapri col rosso/blu" in basso a destra.
+  Il bottone fa esplodere i ritratti e li fa rientrare nell'altro modo.
+- **Scroll**: hero pinnata, i ritratti si sciolgono in polvere che sale e il titolo svanisce.
 - **Palette provvisoria**: nero `#060607`, carta `#f3f2ee`, blu `#3461ff` / `#0a1f6e`, rosso `#ff3b47` / `#5c0a12`
   (variabili in `style.css` e oggetto `THEMES` in `main.js`).
 - **Font**: Geist + Geist Mono (Google Fonts).
-- **Call to action**: no, per ora. Si decide insieme a "Chi siamo" e al portfolio.
+- **Call to action**: no, per ora.
 
 ## Deroghe alle regole generali
 
@@ -56,15 +58,15 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 ## Test
 
 - `?pick=blue` o `?pick=red`: preme da solo il bottone appena compare (per gli screenshot).
+- `prefers-reduced-motion`: niente onda né esplosione, i ritratti compaiono già composti.
 - `?nogl`: forza il fallback senza WebGL (foto in scala di grigi su gradiente CSS).
-- `prefers-reduced-motion`: niente camminata né onda lunga, il ritratto compare già composto.
 
 ## Checklist
 
 - [ ] Video scroll-driven: rimandato (vedi deroghe)
-- [x] Scena Three.js narrativa (persona di particelle che cammina) con camera che segue il puntatore
+- [x] Scena Three.js narrativa (le due persone di particelle) con camera che segue il puntatore
 - [x] Parallax multilivello: polvere su 3 piani di profondità + ritratto + testo
-- [x] Morphing: dalla figura che cammina al ritratto, e dal ritratto alla polvere
+- [x] Morphing: dal caos (onda o esplosione) ai ritratti, e dai ritratti alla polvere
 - [x] Transizioni non banali: onda di gradiente dal bottone, esplosione al cambio persona
 - [x] Reveal tipografici: titolo lettera per lettera
 - [x] Sezione pinnata con timeline in scrub
