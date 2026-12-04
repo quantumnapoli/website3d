@@ -93,8 +93,9 @@ const restJ = (i) => [REST[i * 3], REST[i * 3 + 1], REST[i * 3 + 2]];
 // Ogni foto ha un'inquadratura diversa: bodyH = quanti metri di corpo copre il ritaglio (dalla testa al bordo basso),
 // headV = dove finisce la testa (mento) in frazione dell'altezza, frame = altezza del ritratto rispetto allo schermo.
 const PERSONAS = {
-  a: { bodyH: 0.86, headV: 0.31, frame: 1.02 }, // mezzo busto, fino ai fianchi
-  b: { bodyH: 0.42, headV: 0.6, frame: 0.94 }, // selfie, fino al petto
+  // stessa inquadratura per tutti: dalla testa al petto, testa alla stessa grandezza
+  a: { bodyH: 0.42, headV: 0.6, frame: 0.94 },
+  b: { bodyH: 0.42, headV: 0.6, frame: 0.94 },
 };
 
 function samplePersona(img, n, cfg) {
