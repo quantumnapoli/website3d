@@ -63,7 +63,7 @@ videoclip ufficiali, podcast).
 - **Processo raccontato dallo scroll**: cover del press kit → numeri → studio → tracce → giro del disco → club → mondo → booking.
 - **Linee**: griglia di filetti che si disegna, crocino-cursore a tutta pagina, fader di avanzamento come un mixer,
   righello della tournée, righe della tracklist che si tracciano.
-- **Palette**: carta `#e7e4e0`, inchiostro `#0d0d0d`, grigio studio `#8e8a87`, rosso vinile `#e3241b` (dal disco rosso della foto ufficiale).
+- **Palette**: carta `#e7e4e0`, inchiostro `#050203` (il nero della foto del press kit), grigio studio `#8e8a87`, rosso vinile `#e3241b` per superfici e titoli; per il testo piccolo `#c01a11` su carta e `#f0362b` su nero (contrasto AA).
 - **Font**: Archivo (asse larghezza 62–125: condensato per i titoli, esteso e spaziato per le etichette come nel press kit),
   IBM Plex Mono per dati e tracklist.
 - **Call to action**: sì. Nav "Booking ↗" (komi, form contatti) sempre visibile; a metà pagina dopo la tracklist

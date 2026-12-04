@@ -47,6 +47,24 @@
         ],
         "createdAt": "2026-12-01T16:20:28.341Z",
         "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/emanueleesposito/index.html"
+        ],
+        "createdAt": "2026-12-04T09:14:10.472Z",
+        "reason": "Claude: #flip è uno stage pinnato a tutto schermo; il disco e il titolo sono centrati con place-items, non testo a filo di un contenitore"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "sites/emanueleesposito/index.html"
+        ],
+        "createdAt": "2026-12-04T09:14:10.480Z",
+        "reason": "Claude: .world__names è tipografia decorativa in outline (aria-hidden), elenco di città sullo sfondo dello scroll orizzontale, non testo da leggere"
       }
     ]
   }
