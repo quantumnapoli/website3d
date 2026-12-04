@@ -235,3 +235,105 @@ export function setupToggle(btn) {
   window.addEventListener('pointerdown', first, true);
   window.addEventListener('keydown', first, true);
 }
+
+/* ---------- colonna sonora della presentazione ---------- */
+// 120 BPM (un battito = 0,5 s). I tempi arrivano da main.js (oggetto PRES), così musica e particelle restano allineate.
+// Tutto passa da un bus dedicato che "Salta" può spegnere di colpo.
+export function presentation(theme, T) {
+  if (!ready()) return { stop() {} };
+  const v = VOICE[theme];
+  const t0 = ctx.currentTime + 0.05;
+  const bus = ctx.createGain(); bus.gain.value = 1;
+  const bDry = ctx.createGain(); bDry.gain.value = 1;
+  const bWet = ctx.createGain(); bWet.gain.value = 1;
+  bus.connect(bDry).connect(dry); bus.connect(bWet).connect(wet);
+  const at = (s) => t0 + s;
+  const nodes = [];
+  // sorgente con inviluppo, collegata al bus (wetAmt = quanto va nel riverbero)
+  const toBus = (node, wetAmt = 0.3) => {
+    const d = ctx.createGain(); d.gain.value = 1 - wetAmt * 0.5; node.connect(d).connect(bDry);
+    const w = ctx.createGain(); w.gain.value = wetAmt; node.connect(w).connect(bWet);
+  };
+  const osc = (type, f0, f1, t, dur, peak, wetAmt = 0.2, a = 0.004) => {
+    const o = ctx.createOscillator(); o.type = type;
+    o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
+    o.connect(g); toBus(g, wetAmt); o.start(t); o.stop(t + a + dur + 0.05); nodes.push(o);
+  };
+  const nz = (type, f0, f1, t, dur, peak, wetAmt = 0.2, q = 1, a = 0.002) => {
+    const n = noise(dur + 0.1); const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
+    n.connect(f).connect(g); toBus(g, wetAmt); n.start(t); n.stop(t + dur + 0.15); nodes.push(n);
+  };
+  const kick = (t, amp = 0.8) => { osc('sine', 160, 42, t, 0.32, amp, 0.05); nz('highpass', 3000, 3000, t, 0.02, amp * 0.18, 0); };
+  const hat = (t, amp = 0.06) => nz('highpass', 8000, 8000, t, 0.05, amp, 0.1);
+  const clap = (t, amp = 0.3) => { nz('bandpass', 1500, 1100, t, 0.16, amp, 0.45, 1.2); nz('bandpass', 1500, 1100, t + 0.012, 0.14, amp * 0.7, 0.45, 1.2); };
+  const bass = (t, f, dur, amp = 0.16) => {
+    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+    lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(180, t + dur);
+    const g = ctx.createGain(); env(g, t, 0.01, amp, dur * 0.4, dur * 0.6);
+    o.connect(lp).connect(g); toBus(g, 0.1); o.start(t); o.stop(t + dur + 0.1); nodes.push(o);
+  };
+  const chord = (t, dur, peak = 0.04, mul = 1) => v.chord.forEach((f, i) => {
+    const o = ctx.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f * mul; o.detune.value = (i - 1.5) * 5;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + Math.min(1.2, dur * 0.3)); g.gain.setValueAtTime(peak, t + dur * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); toBus(g, 0.8); o.start(t); o.stop(t + dur + 0.1); nodes.push(o);
+  });
+  // colpo che accompagna l'arrivo di una frase
+  const hit = (t, big) => {
+    kick(t, big ? 1 : 0.8);
+    nz('highpass', 5000, 1500, t, big ? 1.8 : 0.9, big ? 0.2 : 0.1, 0.7);
+    osc('sine', v.bright, v.bright, t, 1.4, 0.06, 0.9);
+    osc('sine', v.bright * 1.5, v.bright * 1.5, t + 0.05, 1.1, 0.03, 0.9);
+    if (big) osc('sine', 70, 34, t, 1.4, 0.6, 0.1);
+  };
+  const B = 0.5;
+  // 1) prima frase: tappeto e cassa a metà tempo
+  chord(at(0), T.charge[0] + 0.2, 0.035);
+  for (let s = T.form1[0]; s < T.swap2[0]; s += B * 2) kick(at(s), 0.55);
+  hit(at(T.form1[1]), false);
+  // 2) seconda frase: cassa in quattro, hi-hat in levare, basso
+  for (let s = T.swap2[0]; s < T.swap3[0]; s += B) { kick(at(s), 0.7); hat(at(s + B / 2)); }
+  for (let s = T.swap2[0]; s < T.charge[0]; s += B * 4) bass(at(s), v.root / 2, B * 3.6);
+  hit(at(T.swap2[0] + 0.5), false);
+  // 3) terza frase: si apre tutto, poi quattro battiti pieni (le pulsazioni della scritta)
+  for (let s = T.swap3[0]; s < T.pulses[0]; s += B) { kick(at(s), 0.8); hat(at(s + B / 2), 0.08); hat(at(s + B / 4), 0.03); if (Math.round(s / B) % 2) clap(at(s)); }
+  hit(at(T.swap3[0] + 0.5), true);
+  T.pulses.forEach((s) => { kick(at(s), 1); clap(at(s), 0.38); osc('sine', v.root, v.root, at(s), 0.4, 0.12, 0.3); });
+  // carica: la cassa accelera, il rumore sale, poi silenzio
+  const [c0, c1] = T.charge;
+  for (let s = c0; s < c1 - 0.01; s += (s < (c0 + c1) / 2 ? B / 2 : B / 4)) kick(at(s), 0.45 + 0.5 * (s - c0) / (c1 - c0));
+  nz('bandpass', 300, 7000, at(c0), c1 - c0, 0.3, 0.5, 2.2, c1 - c0 - 0.05);
+  {
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(v.root, at(c0)); o.frequency.exponentialRampToValueAtTime(v.root * 8, at(c1));
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at(c0)); g.gain.exponentialRampToValueAtTime(0.05, at(c1) - 0.02);
+    g.gain.linearRampToValueAtTime(0, at(c1));
+    o.connect(g); toBus(g, 0.4); o.start(at(c0)); o.stop(at(c1) + 0.05); nodes.push(o);
+  }
+  // 4) esplosione
+  const tb = at(T.boom);
+  nz('lowpass', 9000, 120, tb, 2.4, 0.75, 0.6);
+  osc('sine', 95, 24, tb, 2.2, 0.85, 0.2);
+  osc('sine', v.bright * 2, v.bright, tb, 2.5, 0.05, 1);
+  // 5) presentazioni: tappeto lungo, battito lento, campanelle sui nomi
+  chord(at(T.boom + 0.6), T.end - T.boom + 1.5, 0.03, 0.5);
+  for (let s = T.boom + 2; s < T.end; s += B * 2) kick(at(s), 0.28);
+  const bell = (t, mul) => [1, 1.5, 2, 3].forEach((m, i) => osc('sine', v.chord[0] * mul * m, v.chord[0] * mul * m, t + i * 0.12, 1.6, 0.04 / (i * 0.5 + 1), 0.9));
+  bell(at(T.nameA), 2);
+  bell(at(T.nameB), 2.5);
+  // 6) finale: accordo pieno quando arriva la hero
+  chord(at(T.final), 5, 0.05);
+  osc('sine', v.bright, v.bright, at(T.final), 2, 0.07, 0.9);
+  return {
+    stop() {
+      const t = ctx.currentTime;
+      bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.4);
+      setTimeout(() => { nodes.forEach((n) => { try { n.stop(); } catch { /* già fermo */ } }); bus.disconnect(); }, 600);
+    },
+  };
+}

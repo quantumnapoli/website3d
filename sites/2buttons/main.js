@@ -186,8 +186,8 @@ const personaVert = /* glsl */`
 uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uOrbR, uInk;
 uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin, uOrbC;
 uniform vec4 uLMap;
-uniform float uText, uSwap, uWarp;
-attribute vec3 aT1, aT2, aT3;
+uniform float uText, uSwap, uWarp, uBoom, uName, uPulse, uCharge, uTextCy;
+attribute vec3 aT1, aT2, aT3, aName;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
 varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
 float vLumS; float vRv = 1.;
@@ -269,7 +269,7 @@ void main(){
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
 
-  // MANIFESTO: dalla polvere dei busti si scrivono le tre frasi (poco meno di metà delle particelle).
+  // PRESENTAZIONE — le tre frasi (poco meno di metà delle particelle), scritte dalla polvere delle mezze facce.
   // Nel cambio frase le parole uguali restano ferme; quelle nuove si sciolgono in polvere e si ricompongono
   float isT = step(aRnd.w, .46);
   float tt = ease(clamp(uText * 1.5 - aRnd.x * .5, 0., 1.)) * isT;
@@ -279,7 +279,19 @@ void main(){
   float sw = sin(s1 * 3.1416) * step(.0001, length(aT2 - aT1)) + sin(s2 * 3.1416);
   tp += (aDir * vec3(1., 1.4, 2.) + vec3(0., .25, 0.)) * sw * (.12 + aRnd.y * .42);
   tp += vec3(sin(uTime * 1.2 + aRnd.y * 40.), cos(uTime * 1.1 + aRnd.z * 40.), 0.) * .006;
-  p = mix(p, tp, tt);
+  // terza frase: pulsa sui battiti, poi si carica (si schiaccia in una linea che trema) prima di esplodere
+  tp.xy *= 1. + uPulse * .07;
+  tp.y = mix(tp.y, uTextCy, uCharge * .82);
+  tp.x *= 1. - uCharge * .1;
+  tp += aDir * uCharge * uCharge * .06 * sin(uTime * 70. + aRnd.w * 90.);
+  p = mix(p, tp, tt) + aDir * sin(tt * 3.1416) * (.3 + aRnd.y * .7) * isT;
+  // NOMI: i punti di una persona scrivono il nome dell'altra (un terzo delle particelle, punti più grossi)
+  float isN = step(aRnd.w, .34);
+  float nn = ease(clamp(uName * 1.4 - aRnd.x * .4, 0., 1.)) * isN;
+  vec3 np = aName + vec3(sin(uTime * 1.3 + aRnd.y * 40.), cos(uTime * 1.2 + aRnd.z * 40.), 0.) * .008;
+  p = mix(p, np, nn) + (aDir * vec3(1., 1., 2.)) * sin(nn * 3.1416) * (.4 + aRnd.y * 1.1) * isN;
+  // ESPLOSIONE dell'ultima frase: la polvere schizza ovunque, poi ricade nei busti e nei nomi
+  p += aDir * vec3(1.6, 1., 1.6) * uBoom * (1. + aRnd.y * 6.5) + vec3(-aDir.y, aDir.x, 0.) * uBoom * 1.4;
   // EFFETTO WOW: l'ultima frase si stacca e vola contro lo schermo, come un salto nell'iperspazio
   float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
   p.xy *= 1. + w * 1.3;
@@ -287,13 +299,14 @@ void main(){
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  float ps = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) * mix(1., .72, tt) * (1. + w * 2.5) / -mv.z;
+  float ps = uSize * mix(.62 + aRnd.w * .7, .62 + aRnd.w * .2, settle) * (1. + aLE.y * .25) * mix(1.4, 1., settle) * mix(.62, 1., lm) * mix(1., .72, tt) * mix(1., 1.35, nn) * (1. + uCharge * .5) * (1. + w * 2.5) / -mv.z;
   gl_PointSize = min(ps, 90.);
-  vLum = mix(vLumS, 1., tt); vEdge = aLE.y * lm * (1. - tt); vSettle = settle; vInk = uInk * lm;
+  float tn = max(tt, nn);
+  vLum = mix(vLumS, 1., tn); vEdge = aLE.y * lm * (1. - tn); vSettle = settle; vInk = uInk * lm;
   // bordo basso sfumato (il ritaglio finisce al petto)
   float fade = mix(1., mix(1., smoothstep(-1., -.74, position.y), settle), lm);
   float base = (uIn > 0. ? 1. : 0.) * (1. - uExplode) * (1. - uScatter * .8) * fade * vRv * mix(1., uDim, lm) * mix(.82, 1., lm);
-  vAlpha = mix(base, .95, tt) * (1. - uText * (1. - isT)) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
+  vAlpha = mix(base, .95, tn) * (1. - uText * (1. - isT)) * (1. - uName * (1. - isN)) * (1. - uBoom * .3) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
 }`;
 
 const personaFrag = /* glsl */`
@@ -414,7 +427,9 @@ let stage, bg, lenis;
 const dustLayers = [];
 const people = [];
 const orbs = {};
-const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0, text: 0, swap: 0, warp: 0, follow: false, orbShow: 0 };
+const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), mouseF: 0, scatter: 0, warp: 0, follow: false, orbShow: 0 };
+// stato della presentazione, una voce per persona (0 Massimo, 1 Guglielmo)
+const P = [0, 1].map(() => ({ text: 0, swap: 0, boom: 0, name: 0, pulse: 0, charge: 0 }));
 const layout = { visH: 1, visW: 1 };
 
 function visibleAt(z) {
@@ -485,6 +500,7 @@ function buildTextTargets() {
   });
   const sc = Math.min((visW * (wide ? 0.84 : 0.92)) / cw, (visH * 0.5) / ch);
   const cy = visH * (wide ? 0.03 : 0.05);
+  people.forEach((p) => { p.u.uTextCy.value = cy; }); // centro della frase: lì la terza frase si schiaccia in una linea
   people.forEach((p) => {
     const attrs = ['aT1', 'aT2', 'aT3'].map((k) => p.pts.geometry.attributes[k]);
     for (let i = 0; i < N; i++) {
@@ -507,6 +523,44 @@ function buildTextTargets() {
       });
     }
     attrs.forEach((a) => { a.needsUpdate = true; });
+  });
+  buildNameTargets();
+}
+
+// NOMI: "Massimo" scritto dai punti di Guglielmo (a destra, accanto al busto di Massimo) e viceversa.
+// Su mobile il nome va sotto i due busti, a tutta larghezza
+const NAMES = ['Guglielmo', 'Massimo'];
+function buildNameTargets() {
+  const { visW, visH } = layout;
+  const wide = !isMobile && window.innerWidth > window.innerHeight * 0.9;
+  const cw = 1400;
+  const font = (fs) => `600 ${fs}px Geist, system-ui, sans-serif`;
+  const m = document.createElement('canvas').getContext('2d');
+  m.font = font(200);
+  const fs = Math.floor((200 * cw * 0.98) / Math.max(...NAMES.map((n) => m.measureText(n).width)));
+  const ch = Math.ceil(fs * 1.25);
+  const boxW = wide ? visW * 0.36 : visW * 0.84;
+  const sc = boxW / cw;
+  people.forEach((p, i) => {
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#fff'; g.font = font(fs); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(NAMES[i], cw / 2, ch * 0.54);
+    const d = g.getImageData(0, 0, cw, ch).data;
+    const on = [];
+    for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) if (d[(y * cw + x) * 4 + 3] > 140) on.push(x, y);
+    // a destra il nome di Massimo (punti di Guglielmo), a sinistra quello di Guglielmo (punti di Massimo)
+    const side = i === 0 ? -1 : 1;
+    const cx = wide ? side * visW * 0.235 : 0;
+    const cy = wide ? visH * 0.08 : -visH * 0.2;
+    const a = p.pts.geometry.attributes.aName;
+    for (let k = 0; k < N; k++) {
+      const j = (((Math.random() * on.length) / 2) | 0) * 2;
+      a.array[k * 3] = (on[j] + Math.random() * 2 - cw / 2) * sc + cx;
+      a.array[k * 3 + 1] = -(on[j + 1] + Math.random() * 2 - ch / 2) * sc + cy;
+      a.array[k * 3 + 2] = (Math.random() - 0.5) * 0.1;
+    }
+    a.needsUpdate = true;
   });
 }
 
@@ -585,7 +639,8 @@ function buildScene(imgs) {
     // y occhi nella mezza faccia, scala mezza faccia -> ritratto
     u.uLMap = { value: new THREE.Vector4(...(idx === 0 ? [0.06, -0.2, -0.33, 0.6] : [-0.043, -0.205, -0.335, 0.6])) };
     u.uText = { value: 0 }; u.uSwap = { value: 0 }; u.uWarp = { value: 0 };
-    for (const k of ['aT1', 'aT2', 'aT3']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    u.uBoom = { value: 0 }; u.uName = { value: 0 }; u.uPulse = { value: 0 }; u.uCharge = { value: 0 }; u.uTextCy = { value: 0 };
+    for (const k of ['aT1', 'aT2', 'aT3', 'aName']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(N * 3), 3));
     u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: personaVert, fragmentShader: personaFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
@@ -654,8 +709,9 @@ function buildScene(imgs) {
       // fermi: appena girati l'uno verso l'altro, nessun movimento legato al mouse
       p.u.uTilt.value = i === 0 ? -0.06 : 0.06;
       p.u.uScatter.value = S.scatter;
-      p.u.uText.value = S.text;
-      p.u.uSwap.value = S.swap;
+      const q = P[i];
+      p.u.uText.value = q.text; p.u.uSwap.value = q.swap; p.u.uBoom.value = q.boom;
+      p.u.uName.value = q.name; p.u.uPulse.value = q.pulse; p.u.uCharge.value = q.charge;
       p.u.uWarp.value = S.warp;
     });
   });
@@ -795,7 +851,7 @@ function choose(theme, btn) {
   document.body.classList.remove('on-orb');
   sfx.unlock();
   sfx.humStop('blue'); sfx.humStop('red');
-  playEntrance(theme, 0.25);
+  if (reducedMotion) playEntrance(theme, 0.25); else sfx.dissolve();
   const th = THEMES[theme];
   const r = btn.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -824,15 +880,102 @@ function choose(theme, btn) {
     tl.add(() => { unlock(); revealHero(); busy = false; }, 0.9);
     return;
   }
-  const dur = reducedMotion ? 0.5 : ENTER_DUR[theme];
   S.attract.copy(screenToWorld(cx, cy));
   tl.to(S, { pull: 1.2, duration: 0.5, ease: 'power2.in' }, 0)
     .add(() => { S.dustTint = rgb(th.glow); }, 0.3)
     .to(S, { pull: 0, duration: 2.2, ease: 'power2.out' }, 0.7)
-    .add(wave(th, cx, cy, null), 0.3)
-    .add(morphPeople(theme), 0.45)
-    .add(revealHero(), 0.45 + dur * 0.75)
-    .add(() => { busy = false; unlock(); }, 0.45 + dur);
+    .add(wave(th, cx, cy, null), 0.3);
+  if (reducedMotion) {
+    // movimento ridotto: niente presentazione, i busti compaiono già composti
+    tl.add(morphPeople(theme), 0.45)
+      .add(() => { html.classList.add('pres-skipped'); revealHero(); busy = false; unlock(); }, 0.6);
+    return;
+  }
+  tl.add(() => presentation(theme), 0.45);
+}
+
+/* ------------------------------------------------------------------ */
+/* Presentazione: un piccolo film a tempo di musica (120 BPM)          */
+/* ------------------------------------------------------------------ */
+// tempi in secondi dall'inizio: le tre frasi, la carica, l'esplosione, Massimo, Guglielmo, la hero
+const PRES = {
+  form1: [0.4, 2], swap2: [4.5, 5.3], swap3: [8.5, 9.3], pulses: [10, 10.5, 11, 11.5], charge: [12, 14], boom: 14.5,
+  form: 14.75, nameA: 16.6, swapB: 19, nameB: 20.6, final: 23, end: 25,
+};
+let presTl = null, music = null, presDone = false, heroShown = false;
+const say = (txt) => { const el = $('.js-pres-live'); if (el) el.textContent = txt; };
+function showHero() { if (heroShown) return; heroShown = true; revealHero(); }
+
+function presentation(theme) {
+  const th = THEMES[theme];
+  const T = PRES;
+  const skip = $('.js-skip');
+  P.forEach((q) => Object.assign(q, { text: 0, swap: 0, boom: 0, name: 0, pulse: 0, charge: 0 }));
+  people.forEach((p) => { p.u.uMode.value = th.mode; p.u.uIn.value = 1; p.u.uExplode.value = 0; });
+  music = sfx.presentation(theme, T);
+  if (skip) {
+    gsap.fromTo(skip, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.8 });
+    skip.hidden = false;
+    skip.addEventListener('click', skipPresentation, { once: true });
+    skip.focus({ preventScroll: true });
+  }
+  const tl = presTl = gsap.timeline();
+  // 1) le mezze facce si sciolgono e la polvere scrive la prima frase
+  tl.add(() => say('Non basta essere online.'), T.form1[0])
+    .to(P, { text: 1, duration: T.form1[1] - T.form1[0], ease: 'power2.inOut' }, T.form1[0])
+    // la frase copre tutto: sotto, le mezze facce lasciano il posto ai busti (invisibili finché la frase c'è)
+    .add(() => people.forEach((p) => { p.u.uLoad.value = 0; }), T.form1[1] + 0.15)
+    // 2) seconda frase: cambia solo la parola nuova
+    .add(() => say('Non basta essere belli.'), T.swap2[0])
+    .to(P, { swap: 1, duration: T.swap2[1] - T.swap2[0], ease: 'power2.inOut' }, T.swap2[0])
+    // 3) terza frase, poi quattro pulsazioni sui battiti
+    .add(() => say('Bisogna essere indimenticabili.'), T.swap3[0])
+    .to(P, { swap: 2, duration: T.swap3[1] - T.swap3[0], ease: 'power2.inOut' }, T.swap3[0]);
+  T.pulses.forEach((s, k) => {
+    tl.to(P, { pulse: 1 + k * 0.25, duration: 0.05, ease: 'power2.out' }, s)
+      .to(P, { pulse: 0, duration: 0.42, ease: 'power3.out' }, s + 0.05);
+  });
+  // carica: la scritta si schiaccia in una linea che trema sempre di più, un attimo di silenzio, poi esplode
+  tl.to(P, { charge: 1, duration: T.charge[1] - T.charge[0], ease: 'power2.in' }, T.charge[0])
+    .to('.pres__flash', { autoAlpha: 0.25, scale: 0.6, duration: T.charge[1] - T.charge[0], ease: 'power2.in' }, T.charge[0])
+    .set('.pres__flash', { autoAlpha: 0 }, T.charge[1])
+    .set(P, { charge: 0 }, T.boom)
+    .to(P, { boom: 1, duration: 0.55, ease: 'expo.out' }, T.boom)
+    .fromTo('.pres__flash', { autoAlpha: 1, scale: 0.3 }, { autoAlpha: 0, scale: 2.6, duration: 1.1, ease: 'power2.out', immediateRender: false }, T.boom)
+    // 4) dall'esplosione: il busto di Massimo, e a destra il suo nome scritto dai punti di Guglielmo
+    .to(P[0], { text: 0, boom: 0, duration: 2.3, ease: 'power3.inOut' }, T.form)
+    .to(P[1], { text: 0, name: 1, boom: 0, duration: 2.3, ease: 'power3.inOut' }, T.form)
+    .add(() => say('Massimo'), T.nameA)
+    // 5) il nome si scioglie nel busto di Guglielmo; il busto di Massimo diventa il nome di Guglielmo
+    .to(P[1], { name: 0, duration: 2, ease: 'power2.inOut' }, T.swapB)
+    .to(P[0], { name: 1, duration: 2, ease: 'power2.inOut' }, T.swapB)
+    .add(() => say('Guglielmo'), T.nameB)
+    // 6) tutti e due: la hero
+    .to(P[0], { name: 0, duration: 1.8, ease: 'power2.inOut' }, T.final)
+    .add(showHero, T.final + 0.6)
+    .add(() => finishPresentation(false), T.end);
+}
+
+// "Salta": i punti vanno subito ai busti, la musica sfuma, le tre frasi restano leggibili più in basso
+function skipPresentation() {
+  if (presDone) return;
+  html.classList.add('pres-skipped');
+  if (music) music.stop();
+  if (presTl) presTl.kill();
+  gsap.to(P, { text: 0, name: 0, boom: 0, charge: 0, pulse: 0, duration: 1.1, ease: 'power2.inOut', overwrite: true });
+  people.forEach((p) => { if (p.u.uLoad.value > 0) gsap.to(p.u.uLoad, { value: 0, duration: 1.1, ease: 'power2.inOut' }); });
+  gsap.set('.pres__flash', { autoAlpha: 0 });
+  gsap.delayedCall(0.5, showHero);
+  gsap.delayedCall(1.15, () => finishPresentation(true));
+}
+
+function finishPresentation() {
+  if (presDone) return;
+  presDone = true;
+  say('');
+  showHero();
+  busy = false;
+  unlock();
 }
 
 // suono dell'ingresso, allineato all'animazione delle particelle
@@ -870,22 +1013,16 @@ function setupScroll() {
     gsap.to(['.hero__copy', '.hero__side', '.hero__name'], { autoAlpha: 0.15, ease: 'none',
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   } else {
-    // hero pinnata:
-    // 1) i busti si disintegrano  2) la polvere scrive le tre frasi del manifesto, una dopo l'altra
-    // 3) effetto wow: l'ultima frase vola contro lo schermo, lampo, e dal lampo rinascono i due bottoni
-    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${isMobile ? 460 : 560}%`, scrub: 0.8, pin: true } })
-      .to(S, { scatter: 1, ease: 'power1.in', duration: 0.14 }, 0)
-      .to('.hero__title', { yPercent: -20, autoAlpha: 0, ease: 'power1.in', duration: 0.1 }, 0)
-      .to(['.hero__kicker', '.hero__side', '.hero__name'], { autoAlpha: 0, ease: 'none', duration: 0.05 }, 0)
-      .to(S, { text: 1, ease: 'power2.out', duration: 0.2 }, 0.09)
-      .fromTo('.xp__cap', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.2)
-      .to(S, { swap: 1, ease: 'power1.inOut', duration: 0.14 }, 0.38)
-      .to(S, { swap: 2, ease: 'power1.inOut', duration: 0.14 }, 0.6)
-      .to('.xp__cap', { autoAlpha: 0, duration: 0.04 }, 0.8)
-      .to(S, { warp: 1, ease: 'power1.in', duration: 0.14 }, 0.82)
-      .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.06 }, 0.91)
-      .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.07 }, 0.97)
-      .to(S, { orbShow: 1, ease: 'power2.out', duration: 0.07 }, 0.96);
+    // hero pinnata: i busti si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
+    // lampo, e dal lampo rinascono i due bottoni che accompagnano il resto del sito
+    gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${isMobile ? 200 : 240}%`, scrub: 0.8, pin: true } })
+      .to(S, { scatter: 1, ease: 'power1.in', duration: 0.4 }, 0)
+      .to('.hero__title', { yPercent: -20, autoAlpha: 0, ease: 'power1.in', duration: 0.2 }, 0)
+      .to(['.hero__kicker', '.hero__side', '.hero__name'], { autoAlpha: 0, ease: 'none', duration: 0.1 }, 0)
+      .to(S, { warp: 1, ease: 'power1.in', duration: 0.4 }, 0.3)
+      .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.12 }, 0.62)
+      .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.16 }, 0.74)
+      .to(S, { orbShow: 1, ease: 'power2.out', duration: 0.14 }, 0.74);
   }
   setupSections();
   ScrollTrigger.refresh();

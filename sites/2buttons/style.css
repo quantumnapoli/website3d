@@ -86,6 +86,15 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .on-orb .cursor { opacity: 0; }
 .gl-orbs .intro .tb:focus-visible { outline: 1px solid var(--paper); outline-offset: 10px; }
 
+/* ---------- PRESENTAZIONE ---------- */
+.pres__flash { position: fixed; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; opacity: 0; visibility: hidden; pointer-events: none;
+  background: radial-gradient(closest-side, #fff, rgb(255 255 255 / .8) 28%, rgb(255 255 255 / 0) 100%); }
+.pres__skip { position: fixed; right: var(--pad); bottom: var(--pad); z-index: 60; display: inline-flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 999px;
+  border: 1px solid rgb(243 242 238 / .3); background: rgb(6 6 7 / .35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font: 400 13px/1 var(--mono); letter-spacing: .04em; color: var(--paper); visibility: hidden; transition: background .3s, border-color .3s; }
+.pres__skip:hover { background: rgb(6 6 7 / .6); border-color: rgb(243 242 238 / .6); }
+.pres__skip:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+
 /* ---------- SUONO ---------- */
 .sound { position: fixed; top: calc(var(--pad) - 9px); right: var(--pad); z-index: 70; display: flex; align-items: center; gap: 10px;
   height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgb(243 242 238 / .16); background: rgb(6 6 7 / .4);
@@ -178,7 +187,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .mf__in { position: relative; min-height: 100svh; display: grid; align-content: center; padding: 18vh var(--pad); }
 .mf__lines { margin: 0 0 7vh; font: 500 clamp(40px, 6vw, 104px)/1 var(--font); letter-spacing: -.05em; }
 .mf__lines span { display: block; }
-.gl-orbs:not(.rm) .mf__lines { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.gl-orbs:not(.rm):not(.pres-skipped) .mf__lines { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mf__p { max-width: 23ch; margin: 0; font: 500 clamp(30px, 4.3vw, 76px)/1.06 var(--font); letter-spacing: -.045em; text-wrap: balance; }
 .mf__p .mw > span { opacity: .16; }
 .rm .mf__p .mw > span { opacity: 1; }
@@ -305,8 +314,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .oa, .ob { position: absolute; width: var(--orb, 46px); aspect-ratio: 1; pointer-events: none; }
 .hero__orbs { position: absolute; left: 50%; top: 50%; }
 .hero__orbs .oa { left: -64px; top: -23px; } .hero__orbs .ob { left: 18px; top: -23px; }
-.xp__cap { position: absolute; left: 0; right: 0; top: calc(50% + min(15vw, 24vh)); margin: 0; text-align: center; opacity: 0;
-  font: 400 13px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; }
 .hero__flash { position: absolute; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; opacity: 0; pointer-events: none;
   background: radial-gradient(closest-side, #fff, rgb(255 255 255 / .85) 30%, rgb(255 255 255 / 0) 100%); }
 .cd__orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scaleY(.36); }

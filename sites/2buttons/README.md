@@ -18,13 +18,21 @@ Il brief della homepage è salvato testuale in `BRIEF-HOMEPAGE.md` e **prevale**
 | # | Sezione | Come è realizzata |
 |---|---|---|
 | 01 | Hero (`h1` "Crea qualcosa di cui parleranno.") | busti bianchi di particelle, eyebrow, testo, CTA "Scopri cosa possiamo fare" → `#territori` |
-| 02 | Manifesto | scrollando i busti si disintegrano e la polvere scrive le tre frasi una dopo l'altra (le righe uguali restano ferme, le parole nuove si sciolgono e si ricompongono); poi salto verso lo schermo e lampo. Le frasi sono anche testo vero (`.mf__lines`, nascosto solo visivamente con WebGL); il paragrafo si accende parola per parola (006) |
+| 02 | Manifesto | **presentazione dopo il click** (vedi sotto); più in basso il paragrafo si accende parola per parola (006). Le tre frasi restano in pagina come testo vero (`.mf__lines`): nascoste solo visivamente se la presentazione è stata vista, visibili se la si salta, con movimento ridotto o senza WebGL |
 | 03 | Non guardare. Entra. | portfolio dei due bottoni che aprono i rettangoli; schede marcate "Concept 3D" o "Brand di fantasia"; CTA "Esplora le esperienze" → raccolta dei siti |
 | 04 | Ogni storia merita il suo mondo. | intro + marquee (024) + scena pinnata con 4 territori (titoli 031) e nuvola di punti: cubo, nodo, arco, scintilla |
 | 05 | Due pulsanti. Una direzione. | titolo a lettere mescolate (046) con i bottoni in orbita; carte BUTTON 01 Strategy / BUTTON 02 Execution, ciascuna col suo bottone; sintesi dove i due bottoni si toccano |
 | 06 | L'effetto wow è solo l'inizio. | percorso pinnato Attract → Engage → Remember → Act: il blu corre sulla linea fino al rosso di Act (verticale su mobile); marquee delle azioni; promessa; "Belle esperienze. Solide fondamenta." con le 7 voci |
 | 07 | Le grandi idee meritano grandi collaborazioni. | due carte For brands / For agencies, collegate ai contatti |
 | 08 | Chiusura | eyebrow, "Pronto a premere il primo pulsante?", bottone 3D come nell'intro (si abbassa e suona), CTA "Iniziamo dalla tua idea." |
+
+**Presentazione** (circa 25 s, musica sintetizzata a 120 BPM in `sound.js` → `presentation()`, tempi in `PRES` in `main.js`):
+le mezze facce si sciolgono e scrivono "Non basta essere online." → cambia solo la parola: "Non basta essere belli." →
+"Bisogna essere indimenticabili." pulsa su quattro battiti, si schiaccia in una linea che trema mentre la musica sale,
+un attimo di silenzio, poi esplode → dalla polvere il busto di Massimo, e a destra "Massimo" scritto dai punti di Guglielmo →
+il nome si scioglie nel busto di Guglielmo mentre il busto di Massimo diventa "Guglielmo" → si ricompongono tutti e due ed
+entra la hero. Pulsante "Salta la presentazione" sempre disponibile; testo annunciato agli screen reader. Scrollando dalla
+hero i busti si disintegrano, la polvere vola contro lo schermo, lampo, e rinascono i due bottoni.
 
 Footer: payoff "Built to be talked about.". Un solo `h1` (il titolo dell'intro è un paragrafo).
 
