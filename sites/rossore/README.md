@@ -108,8 +108,9 @@ Fotogramma per fotogramma, il riferimento è **video fotorealistico scrubbato al
 
 ## Stato e note
 
-- Stato: sviluppato e testato in locale (non ancora pubblicato su Netlify: nessun `siteId`).
-- URL: —
+- Stato: pubblicato su Netlify (progetto `rossore-3d-concept`, siteId `79f3f86c-7707-4fe6-979c-1928f2f79823`).
+- URL: https://rossore-3d-concept.netlify.app
+- Test remoto (`--remote`): PASS desktop e mobile, 0 errori, video pronti; Netlify serve gli mp4 con `accept-ranges: bytes`, scrub verificato sugli screenshot remoti.
 - Test: `scripts/test-sites.mjs --only=rossore` PASS (desktop e mobile, 0 errori, 0 risorse 404, video pronti; su mobile
   le varianti `-mobile` a 720 px). Screenshot desktop/mobile controllati con `scripts/shots-local.mjs` (serve un server con
   richieste Range: con `python3 -m http.server` i video non fanno seek).

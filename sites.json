@@ -322,7 +322,7 @@
       "name": "Rossore",
       "sector": "beauty",
       "official": "",
-      "status": "dev",
+      "status": "live",
       "lab": false,
       "category": "Rossetti · brand di fantasia",
       "concept": "Il rosso prende forma — dal pigmento al gesto, video scrubbato e 3D in tempo reale",
@@ -330,7 +330,10 @@
         "bg": "#f9d1cc",
         "fg": "#3e0f1b",
         "accent": "#a8132c"
-      }
+      },
+      "netlify": "rossore-3d-concept",
+      "siteId": "79f3f86c-7707-4fe6-979c-1928f2f79823",
+      "url": "https://rossore-3d-concept.netlify.app"
     }
   ]
 }
