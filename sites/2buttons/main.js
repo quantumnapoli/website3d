@@ -282,8 +282,8 @@ varying float vLum; varying float vEdge; varying float vAlpha; varying float vSe
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
   float a = smoothstep(.5, .25, d);
-  // sempre in bianco, come nel caricamento: le luci bianco caldo, le ombre in grigio chiaro, contorno acceso
-  vec3 col = mix(uGlow * .8, vec3(1., .985, .96), smoothstep(.2, .8, vLum)) + vec3(.08) * vEdge;
+  // tutto bianco, dal caricamento alla hero: il chiaroscuro lo fa solo la densità dei punti
+  vec3 col = vec3(1., .985, .96);
   float al = .48 + .42 * max(smoothstep(.1, .8, vLum), vEdge * .6);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
