@@ -10,6 +10,14 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (5 dicembre 2026): niente bottoni all'ingresso
+
+> Allora. Riprendiamo la prima versione, quindi togli i bottoni. Qui già parte la musica di sottofondo. Devi togliere i
+> bottoni, scegli tu dove far entrare l'utente. Quando vai sui tasti deve avvenire un effetto anche sulle immagini.
+> Inoltre devi aggiornare la foto di massimo con questo.
+
+Come è stata applicata: vedi "Ingresso senza scelta", "Effetto sui tasti" e la foto di Massimo nei dati del progetto.
+
 ### Brief homepage (v1.0, 4 dicembre 2026)
 
 Il brief della homepage è salvato testuale in `BRIEF-HOMEPAGE.md` e **prevale** sui testi precedenti: struttura in
@@ -65,7 +73,9 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 - **Sito ufficiale**: non ancora
 - **Materiali forniti**: foto in studio delle due persone insieme, mezzo busto a braccia conserte (sostituisce le foto
   precedenti). Scontornata in locale (rembg, modello `birefnet-portrait`) e divisa in due con un taglio verticale netto.
-  - `media/persona-a.png` / `.webp`: persona a sinistra (giacca nera), 477×680 RGBA
+  - `media/persona-a.png` / `.webp`: Massimo, a sinistra (giacca nera), 472×680 RGBA. **Foto nuova del committente
+    (5 dicembre 2026)**, già scontornata: ritagliata e ridimensionata (naso x 0,035, occhi y −0,1925, mento al 39%).
+    Copiata identica in `sites/2buttonsnew/media/`.
   - `media/persona-b.png` / `.webp`: persona a destra (camicia bianca e gilet), 448×680 RGBA
   - Le PNG servono al campionamento delle particelle, le webp al fallback senza WebGL.
   - Persone del team indicate dal committente: **Massimo** (01, a sinistra) e **Guglielmo** (02, a destra).
@@ -84,21 +94,32 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   Le immagini sono `media/loader-a.png` / `loader-b.png`; per cambiarle basta sovrascriverle.
   - Il contatore va al 50% con il caricamento reale dei file e poi sale fino a 100% in almeno 2,2 s, mentre le facce si completano.
   - A 100% resta fermo per circa 0,9 s.
-- **Fine del caricamento** (revisione del committente): le due mezze facce **restano** ai lati e le due metà della barra
-  diventano i due bottoni. Non c'è "Entra" né un secondo passaggio.
-- **Bottoni di particelle**: due sfere vive (guscio, nucleo, alone). All'hover si gonfiano e vorticano; nessuna attrazione
-  verso il mouse. Il `<button>` resta nel DOM come area accessibile; senza WebGL tornano i bottoni CSS.
-- **Al click le mezze facce diventano i busti** della hero, in due tempi:
+- **Ingresso senza scelta** (revisione del 5 dicembre): a 100% le due metà della barra si chiudono e il sito entra da
+  solo, senza bottoni né "oppure". Il tema lo sceglie il sito: **blu alla prima visita**, poi alternato a ogni visita
+  (rosso, blu, …), salvato in `localStorage` (`2buttons-last-theme`, `firstTheme()` in `main.js`). L'onda di colore parte
+  dal centro dello schermo e attacca subito la presentazione. "Riapri col rosso/blu" nella barra resta per cambiare.
+- **Musica all'ingresso**: dove il browser lo permette (`navigator.getAutoplayPolicy`, o una pagina già toccata) la musica
+  parte con la presentazione. Altrimenti — il caso normale alla prima apertura: nessun browser fa suonare una pagina prima
+  di un gesto — il bottone del suono pulsa con **"Attiva il suono"** e la musica parte al primo click, tocco o tasto
+  ovunque nella pagina, **dal punto giusto** della presentazione (`T.from`): i suoni brevi già passati si saltano, quelli
+  lunghi partono accorciati (`fit()` in `sound.js`). Nessun AudioContext viene creato prima del gesto.
+- **Effetto sui tasti**: passando su un link o un bottone (o toccandolo, o col focus da tastiera) una fascia attraversa i
+  due busti dall'alto in basso: le particelle prendono il colore dell'altro bottone (rosso sul blu, blu sul rosso), si
+  staccano di poco e tremano, poi tornano (`hoverFx()` in `main.js`, uniform `uHov`/`uHovY`/`uHovC` nello shader dei
+  busti). Più il tasto è vicino a un busto, più forte è l'effetto su quel busto. Insieme, la polvere viene attirata verso il
+  tasto e, nel resto del sito, le due sfere-bottone pulsano.
+- **Bottoni di particelle**: due sfere vive (guscio, nucleo, alone) che seguono il sito dopo la hero. Non servono più
+  all'ingresso.
+- **All'ingresso le mezze facce diventano i busti** della hero, in due tempi:
   1. la mezza faccia trasla intera e si posa sulla testa del busto (naso sul naso, occhi sugli occhi: misure in `uLMap`);
   2. le particelle si ridistribuiscono e completano il busto: a sinistra **Massimo**, a destra **Guglielmo**.
   - **Blu = onda**: un'onda attraversa la faccia mentre scivola, poi le particelle ondeggiano in profondità.
   - **Rosso = esplosione**: la faccia vibra e si gonfia mentre si sposta, poi esplode e si ricompone.
-  - Le persone restano **sempre bianche**, come nel caricamento (revisione del committente): al click cambia solo lo sfondo.
+  - Le persone restano **sempre bianche**, come nel caricamento (revisione del committente): all'ingresso cambia solo lo sfondo.
     "Riapri col rosso/blu" cambia solo il colore dello sfondo.
 - **Suoni** (`sound.js`, Web Audio sintetizzato): ronzio all'hover, click alla pressione, onda o boato all'ingresso,
   tick sulla nav e interruttore on/off ricordato in `localStorage`.
-  - I browser fanno partire l'audio solo dopo il primo click o tocco sulla pagina: l'hover suona da lì in poi.
-  - Il click su un bottone suona sempre.
+  - I browser fanno partire l'audio solo dopo il primo click, tocco o tasto: fino ad allora il bottone dice "Attiva il suono".
 - **Ritratti**: punteggiato a diffusione d'errore bianco, con la densità che cresce con la luce (come le mezze facce).
   Il viso di Guglielmo, più scuro in foto, ha una gamma più aperta.
   - Contorno marcato, contrasto locale su occhi e barba.
@@ -150,7 +171,15 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 
 ## Test
 
-- `?pick=blue` o `?pick=red`: preme da solo il bottone appena compare (per gli screenshot).
+- `?pick=blue` o `?pick=red`: forza il tema d'ingresso (senza toccare l'alternanza salvata); `?debug` espone i busti in
+  `window.__people`.
+- Audio bloccato fino al gesto: il Chromium headless del container lo fa sempre suonare, quindi la prova usa uno shim
+  (AudioContext sospeso e `getAutoplayPolicy` "disallowed" finché non arriva un `pointerdown` vero). Verificato su desktop
+  e mobile: "Attiva il suono" per tutta l'attesa, nessun AudioContext prima del gesto, poi "Suono on" e la musica
+  riprogrammata da metà presentazione, senza errori.
+- `node scripts/test-sites.mjs --only=2buttons` segna FAIL solo per `triggers: 0`: gli ScrollTrigger nascono a fine
+  presentazione (lo scroll è bloccato finché dura) e il test conta dopo 2,5 s. Succedeva già prima di questa revisione;
+  canvas, WebGL, GSAP e zero errori passano su desktop e mobile.
 - `prefers-reduced-motion`: niente onda né esplosione, i ritratti compaiono già composti; nessuna scena pinnata.
 - `?nogl`: forza il fallback senza WebGL (foto in scala di grigi su gradiente CSS).
 
@@ -174,6 +203,6 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 
 - URL: https://duebuttons.netlify.app (Netlify `duebuttons`). `2buttons.netlify.app` è già preso da un altro account:
   serve un altro nome o un dominio proprio.
-- Stato: loader, bottoni e homepage completa secondo il brief (8 sezioni) pronti.
+- Stato: loader, ingresso automatico con presentazione e homepage completa secondo il brief (8 sezioni) pronti.
 - Da confermare: il canale di contatto delle CTA, la palette definitiva, i lavori veri da mettere in portfolio.
 - Prossimi passi possibili: ricostruzione 3D dei due (img2threejs), mezze facce del loader dal file originale del riferimento.

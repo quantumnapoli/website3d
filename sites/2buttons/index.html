@@ -27,40 +27,15 @@
   <a class="skip" href="#manifesto">Salta l'introduzione animata</a>
   <button class="sound js-sound" aria-pressed="true" aria-label="Suono"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Suono on</span></button>
 
-  <!-- INTRO: caricamento reale, poi la linea si spezza nei due bottoni -->
+  <!-- INTRO: caricamento reale, poi la barra si chiude e parte da sola la presentazione (niente scelta) -->
   <div class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <div class="intro__load" aria-live="polite">
-      <p class="intro__brand">2Buttons</p>
+      <p class="intro__brand" id="intro-title">2Buttons</p>
       <p class="intro__tag">Immersive Digital Experience Studio</p>
       <div class="intro__line"><i class="intro__half intro__half--l"></i><i class="intro__half intro__half--r"></i></div>
       <p class="intro__count">Loading <span class="js-count">0</span>%</p>
     </div>
 
-    <div class="intro__choice">
-      <p class="intro__title" id="intro-title"><span class="line">Due bottoni.</span> <span class="line">Scegli da che parte entrare.</span></p>
-      <div class="intro__buttons">
-        <div class="pick">
-          <button class="tb tb--blue js-pick" data-theme="blue" aria-label="Entra dal bottone blu">
-            <span class="tb__halo" aria-hidden="true"></span>
-            <span class="tb__ring" aria-hidden="true"></span>
-            <span class="tb__base" aria-hidden="true"></span>
-            <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span></span>
-          </button>
-          <span class="pick__label" aria-hidden="true"><b>01</b> Blu</span>
-        </div>
-        <span class="intro__or" aria-hidden="true">oppure</span>
-        <div class="pick">
-          <button class="tb tb--red js-pick" data-theme="red" aria-label="Entra dal bottone rosso">
-            <span class="tb__halo" aria-hidden="true"></span>
-            <span class="tb__ring" aria-hidden="true"></span>
-            <span class="tb__base" aria-hidden="true"></span>
-            <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span></span>
-          </button>
-          <span class="pick__label" aria-hidden="true"><b>02</b> Rosso</span>
-        </div>
-      </div>
-      <p class="intro__hint">Ogni bottone apre il sito in un modo diverso.</p>
-    </div>
     <!-- presentazione: lampo dell'esplosione, testo per gli screen reader, "Salta" -->
     <div class="pres__flash" aria-hidden="true"></div>
     <p class="sr-only js-pres-live" aria-live="polite"></p>
@@ -88,7 +63,7 @@
         <div class="hero__flash" aria-hidden="true"></div>
         <div class="hero__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         <div class="hero__fallback" aria-hidden="true">
-          <img src="media/persona-a.webp" alt="" width="477" height="680">
+          <img src="media/persona-a.webp" alt="" width="472" height="680">
           <img src="media/persona-b.webp" alt="" width="448" height="680">
         </div>
         <p class="hero__name hero__name--l"><b>01</b> Massimo</p>

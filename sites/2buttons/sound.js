@@ -1,5 +1,6 @@
 // 2Buttons — suoni sintetizzati con Web Audio: nessun file da scaricare.
-// Il browser sblocca l'audio solo dopo un gesto (click, tap, tasto): il primo pointerdown lo attiva.
+// La musica prova a partire da sola. Quasi tutti i browser però sbloccano l'audio solo dopo un gesto
+// (click, tap, tasto): in quel caso parte al primo gesto, e la presentazione riprende dal punto in cui è arrivata.
 // Catena: sorgenti → bus asciutto + riverbero generato → compressore → uscita.
 // Il bottone .js-sound accende e spegne tutto (scelta ricordata).
 
@@ -30,11 +31,29 @@ function init() {
   const verb = ctx.createConvolver(); verb.buffer = impulse();
   wet = ctx.createGain(); wet.gain.value = 0.42;
   dry.connect(comp); wet.connect(verb).connect(comp); comp.connect(out).connect(ctx.destination);
+  ctx.onstatechange = () => { flush(); paintBtn(); };
+}
+
+// chi aspetta che l'audio sia davvero acceso (la musica della presentazione)
+const waiters = [];
+export function onReady(cb) { if (ready()) cb(); else waiters.push(cb); }
+function flush() { if (!ready()) return; while (waiters.length) waiters.shift()(); }
+let paintBtn = () => {};
+
+// avvio senza gesto: solo dove il browser dice che è permesso (altrimenti si aspetta il primo gesto,
+// senza creare un AudioContext che resterebbe bloccato)
+export function tryAutoplay() {
+  if (!AC || !enabled) return;
+  let ok = true;
+  if (navigator.getAutoplayPolicy) { try { ok = navigator.getAutoplayPolicy('audiocontext') === 'allowed'; } catch { ok = false; } }
+  else if (navigator.userActivation) ok = navigator.userActivation.hasBeenActive;
+  if (ok) unlock();
 }
 
 export function unlock() {
   init();
-  if (ctx && ctx.state === 'suspended') ctx.resume();
+  if (ctx && ctx.state === 'suspended') ctx.resume().then(flush, () => {});
+  else flush();
 }
 const ready = () => ctx && ctx.state === 'running' && enabled;
 
@@ -337,30 +356,46 @@ export function stretch(k = 0) {
 /* ---------- interruttore ---------- */
 export function setupToggle(btn) {
   if (!btn || !AC) { if (btn) btn.hidden = true; return; }
-  const paint = () => { btn.setAttribute('aria-pressed', String(enabled)); btn.classList.toggle('is-on', enabled); btn.querySelector('.js-sound-label').textContent = enabled ? 'Suono on' : 'Suono off'; };
+  // "Attiva il suono": acceso nelle preferenze ma ancora bloccato dal browser
+  const paint = paintBtn = () => {
+    const waiting = enabled && !(ctx && ctx.state === 'running');
+    btn.setAttribute('aria-pressed', String(enabled && !waiting));
+    btn.classList.toggle('is-on', enabled && !waiting);
+    btn.classList.toggle('is-waiting', waiting);
+    btn.querySelector('.js-sound-label').textContent = waiting ? 'Attiva il suono' : enabled ? 'Suono on' : 'Suono off';
+  };
   paint();
   btn.addEventListener('click', () => {
+    // se aspettava il primo gesto, il click accende e basta
+    if (enabled && !(ctx && ctx.state === 'running')) { unlock(); return; }
     enabled = !enabled;
     try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* storage non disponibile */ }
     unlock();
     if (out) out.gain.setTargetAtTime(enabled ? 0.9 : 0, ctx.currentTime, 0.08);
     if (!enabled) Object.keys(hums).forEach(humStop);
+    else flush();
     paint();
     tick();
   });
   // il primo gesto in qualsiasi punto sblocca l'audio
-  const first = () => { unlock(); window.removeEventListener('pointerdown', first, true); window.removeEventListener('keydown', first, true); };
-  window.addEventListener('pointerdown', first, true);
-  window.addEventListener('keydown', first, true);
+  const evs = ['pointerdown', 'keydown', 'touchend', 'click'];
+  const first = () => { unlock(); if (ctx && ctx.state === 'running') evs.forEach((ev) => window.removeEventListener(ev, first, true)); };
+  evs.forEach((ev) => window.addEventListener(ev, first, true));
 }
 
 /* ---------- colonna sonora della presentazione ---------- */
 // 120 BPM (un battito = 0,5 s). I tempi arrivano da main.js (oggetto PRES), così musica e particelle restano allineate.
 // Tutto passa da un bus dedicato che "Salta" può spegnere di colpo.
 export function presentation(theme, T) {
-  if (!ready()) return { stop() {} };
+  if (!ready()) return { idle: true, stop() {} };
   const v = VOICE[theme];
-  const t0 = ctx.currentTime + 0.05;
+  // T.from: secondi di presentazione già passati (audio sbloccato in ritardo). I suoni brevi già passati si saltano,
+  // quelli lunghi (tappeti, salite) partono a metà
+  const now = ctx.currentTime;
+  const t0 = now + 0.05 - (T.from || 0);
+  // fit: null se il suono è già finito (o è breve e già passato); se è lungo e già iniziato parte adesso, accorciato
+  // (Web Audio non accetta tempi negativi: il contesto appena creato ha currentTime ≈ 0)
+  const fit = (t, dur) => (t + dur < now + 0.05 || (t < now - 0.02 && dur < 1) ? null : t < now ? [now, t + dur - now] : [t, dur]);
   const bus = ctx.createGain(); bus.gain.value = 1;
   const bDry = ctx.createGain(); bDry.gain.value = 1;
   const bWet = ctx.createGain(); bWet.gain.value = 1;
@@ -373,12 +408,14 @@ export function presentation(theme, T) {
     const w = ctx.createGain(); w.gain.value = wetAmt; node.connect(w).connect(bWet);
   };
   const osc = (type, f0, f1, t, dur, peak, wetAmt = 0.2, a = 0.004) => {
+    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
     const o = ctx.createOscillator(); o.type = type;
     o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
     o.connect(g); toBus(g, wetAmt); o.start(t); o.stop(t + a + dur + 0.05); nodes.push(o);
   };
   const nz = (type, f0, f1, t, dur, peak, wetAmt = 0.2, q = 1, a = 0.002) => {
+    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
     const n = noise(dur + 0.1); const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
     const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
@@ -388,19 +425,20 @@ export function presentation(theme, T) {
   const hat = (t, amp = 0.06) => nz('highpass', 8000, 8000, t, 0.05, amp, 0.1);
   const clap = (t, amp = 0.3) => { nz('bandpass', 1500, 1100, t, 0.16, amp, 0.45, 1.2); nz('bandpass', 1500, 1100, t + 0.012, 0.14, amp * 0.7, 0.45, 1.2); };
   const bass = (t, f, dur, amp = 0.16) => {
+    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
     const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
     lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(180, t + dur);
     const g = ctx.createGain(); env(g, t, 0.01, amp, dur * 0.4, dur * 0.6);
     o.connect(lp).connect(g); toBus(g, 0.1); o.start(t); o.stop(t + dur + 0.1); nodes.push(o);
   };
-  const chord = (t, dur, peak = 0.04, mul = 1) => v.chord.forEach((f, i) => {
+  const chord = (t, dur, peak = 0.04, mul = 1) => { const ft = fit(t, dur); if (!ft) return; [t, dur] = ft; v.chord.forEach((f, i) => {
     const o = ctx.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f * mul; o.detune.value = (i - 1.5) * 5;
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(peak, t + Math.min(1.2, dur * 0.3)); g.gain.setValueAtTime(peak, t + dur * 0.7);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g); toBus(g, 0.8); o.start(t); o.stop(t + dur + 0.1); nodes.push(o);
-  });
+  }); };
   // colpo che accompagna l'arrivo di una frase
   const hit = (t, big) => {
     kick(t, big ? 1 : 0.8);
@@ -412,16 +450,19 @@ export function presentation(theme, T) {
   // micro suoni: tutti passano dal bus, con la loro posizione nello stereo
   const pn = (p) => panner(p);
   const blipB = (t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.5) => {
+    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
     const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
     const g = ctx.createGain(); env(g, t, 0.002, peak, 0, dur);
     const pp = pn(p); o.connect(g).connect(pp); toBus(pp, wetAmt); o.start(t); o.stop(t + dur + 0.05); nodes.push(o);
   };
   const clickB = (t, f, dur, peak, p = 0, q = 2) => {
+    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
     const n = noise(dur + 0.05); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.value = f;
     const g = ctx.createGain(); env(g, t, 0.001, peak, 0, dur);
     const pp = pn(p); n.connect(bp).connect(g).connect(pp); toBus(pp, 0.35); n.start(t); n.stop(t + dur + 0.08); nodes.push(n);
   };
   const whooshB = (t, dur, p0, p1, peak, f0 = 300, f1 = 3000) => {
+    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
     const n = noise(dur + 0.1); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
     bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6); bp.frequency.exponentialRampToValueAtTime(f0 * 2, t + dur);
     const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);

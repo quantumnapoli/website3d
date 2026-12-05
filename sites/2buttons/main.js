@@ -186,10 +186,10 @@ const personaVert = /* glsl */`
 uniform float uIn, uMode, uExplode, uScatter, uTime, uTilt, uSize, uPScale, uMouseF, uVisW, uLoad, uLReveal, uLScale, uDim, uOrbR, uInk;
 uniform vec3 uOrigin, uPOrigin, uMouse, uLOrigin, uOrbC;
 uniform vec4 uLMap;
-uniform float uText, uSwap, uWarp, uBoom, uName, uPulse, uCharge, uTextCy, uNameCx, uNameW, uHide;
+uniform float uText, uSwap, uWarp, uBoom, uName, uPulse, uCharge, uTextCy, uNameCx, uNameW, uHide, uHov, uHovY;
 attribute vec3 aT1, aT2, aT3, aName;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec4 aLoad;
-varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
+varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk; varying float vHov;
 float vLumS; float vRv = 1.;
 vec2 rot(vec2 v, float a){ float c = cos(a), s = sin(a); return vec2(c*v.x + s*v.y, -s*v.x + c*v.y); }
 float ease(float t){ return t*t*(3.-2.*t); }
@@ -268,6 +268,14 @@ void main(){
   // esplosione (riapertura) e dispersione con lo scroll
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
+  // PASSAGGIO SUI TASTI: una fascia attraversa il busto dall'alto in basso; i punti che tocca si staccano, si accendono
+  // del colore del tema e tornano al loro posto. Sotto, un tremolio leggero di tutta la figura
+  float hb = exp(-pow((-position.y - uHovY) / .085, 2.)) * uHov * lm;
+  // (misure in frazioni dell'altezza del ritratto: uPScale la porta in unità di scena)
+  p += (aDir * (.01 + aRnd.y * .045) + vec3(0., 0., .02 + aRnd.z * .04)) * hb * uPScale;
+  p += aDir * .0025 * uHov * lm * (.4 + aRnd.x) * uPScale;
+  p.x += sin(position.y * 70. + uTime * 34.) * .0022 * uHov * lm * uPScale;
+  vHov = hb;
 
   // PRESENTAZIONE — le tre frasi (poco meno di metà delle particelle), scritte dalla polvere delle mezze facce.
   // Nel cambio frase le parole uguali restano ferme; quelle nuove si sciolgono in polvere e si ricompongono
@@ -314,14 +322,16 @@ void main(){
 }`;
 
 const personaFrag = /* glsl */`
-uniform vec3 uC1, uGlow;
-varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk;
+uniform vec3 uC1, uGlow, uHovC;
+varying float vLum; varying float vEdge; varying float vAlpha; varying float vSettle; varying float vInk; varying float vHov;
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
   float a = smoothstep(.5, .25, d);
   // tutto bianco, dal caricamento alla hero: il chiaroscuro lo fa solo la densità dei punti
   vec3 col = vec3(1., .985, .96);
   float al = .48 + .42 * max(smoothstep(.1, .8, vLum), vEdge * .6);
+  float h = smoothstep(.05, .6, vHov);
+  col = mix(col, uHovC, h); al = max(al, h);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
 
@@ -679,10 +689,11 @@ function buildScene(imgs) {
     };
     // naso e occhi misurati sulle foto (coordinate normalizzate sull'altezza): x naso e y occhi nel ritratto,
     // y occhi nella mezza faccia, scala mezza faccia -> ritratto
-    u.uLMap = { value: new THREE.Vector4(...(idx === 0 ? [0.06, -0.2, -0.33, 0.6] : [-0.043, -0.205, -0.335, 0.6])) };
+    u.uLMap = { value: new THREE.Vector4(...(idx === 0 ? [0.035, -0.1925, -0.33, 0.6] : [-0.043, -0.205, -0.335, 0.6])) };
     u.uText = { value: 0 }; u.uSwap = { value: 0 }; u.uWarp = { value: 0 };
     u.uBoom = { value: 0 }; u.uName = { value: 0 }; u.uPulse = { value: 0 }; u.uCharge = { value: 0 }; u.uTextCy = { value: 0 };
     u.uNameCx = { value: 0 }; u.uNameW = { value: 1 }; u.uHide = { value: 0 };
+    u.uHov = { value: 0 }; u.uHovY = { value: -1 }; u.uHovC = { value: new THREE.Vector3(...rgb('#3461ff')) };
     for (const k of ['aT1', 'aT2', 'aT3', 'aName']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(N * 3), 3));
     u.uIn.value = 1; // durante caricamento e scelta il ritratto è già "posato": l'ingresso a colori arriva col bottone
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
@@ -716,9 +727,9 @@ function buildScene(imgs) {
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: orbVert, fragmentShader: orbFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     }));
-    pts.frustumCulled = false; pts.renderOrder = 5;
+    pts.frustumCulled = false; pts.renderOrder = 5; pts.visible = false;
     scene.add(pts);
-    orbs[key] = { pts, u, btn: $(`.js-pick[data-theme="${key}"]`) };
+    orbs[key] = { pts, u, btn: null };
   }
   html.classList.add('gl-orbs');
 
@@ -740,7 +751,7 @@ function buildScene(imgs) {
     });
     if (S.follow) followOrbs(t, dt);
     for (const o of Object.values(orbs)) {
-      if (S.follow || !o.pts.visible || !o.btn.isConnected) continue;
+      if (S.follow || !o.pts.visible || !o.btn || !o.btn.isConnected) continue;
       const r = o.btn.getBoundingClientRect();
       o.u.uTime.value = t;
       o.u.uCenter.value.copy(screenToWorld(r.left + r.width / 2, r.top + r.height / 2));
@@ -928,54 +939,45 @@ function unlock() {
   setupScroll();
 }
 
-function choose(theme, btn) {
+// il tema d'ingresso lo sceglie il sito: blu alla prima visita, poi alternato (rosso, blu, …); ?pick=blue|red lo forza
+const THEME_KEY = '2buttons-last-theme';
+function firstTheme() {
+  const q = new URLSearchParams(location.search).get('pick');
+  if (THEMES[q]) return q;
+  let last = null;
+  try { last = localStorage.getItem(THEME_KEY); } catch { /* storage non disponibile */ }
+  const t = last === 'blue' ? 'red' : 'blue';
+  try { localStorage.setItem(THEME_KEY, t); } catch { /* storage non disponibile */ }
+  return t;
+}
+
+function enterSite(theme) {
   if (busy) return;
   busy = true;
-  if (introTl) introTl.progress(1).kill();
-  document.body.classList.remove('on-orb');
-  sfx.unlock();
-  sfx.humStop('blue'); sfx.humStop('red');
+  sfx.tryAutoplay();
   if (reducedMotion) playEntrance(theme, 0.25); else sfx.dissolve();
   const th = THEMES[theme];
-  const r = btn.getBoundingClientRect();
-  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  // l'onda di colore parte dal centro della barra di caricamento
+  const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
   current = theme;
   updateCopy(theme);
-  btn.classList.add('is-pressed');
-  $$('.js-pick').forEach((b) => { b.disabled = true; });
-
-  const otherBtn = $$('.js-pick').find((b) => b !== btn);
-  const tl = gsap.timeline();
-  tl.to([...$$('.intro__title, .intro__hint, .intro__or, .pick__label')], { autoAlpha: 0, y: -10, duration: 0.5, ease: 'power2.in' }, 0);
-  if (useGL) {
-    // la sfera premuta si comprime ed esplode, l'altra si disperde
-    const mine = orbs[theme], other = orbs[th.other];
-    tl.to(mine.u.uPress, { value: 1, duration: 0.25, ease: 'power3.in' }, 0)
-      .to(mine.u.uHover, { value: 1, duration: 0.25 }, 0)
-      .to(mine.u.uBurst, { value: 1, duration: 1.1, ease: 'power2.out' }, 0.28)
-      .to(other.u.uBurst, { value: 1, duration: 1.4, ease: 'power2.in' }, 0.05)
-      .add(() => { mine.pts.visible = false; other.pts.visible = false; }, 1.6);
-  } else {
-    tl.to(otherBtn.closest('.pick'), { scale: 0.6, autoAlpha: 0, filter: 'blur(8px)', duration: 0.6, ease: 'power3.in' }, 0.05)
-      .to(btn, { scale: 0.2, autoAlpha: 0, duration: 0.55, ease: 'back.in(2)' }, 0.25);
-  }
-
   if (!useGL) {
-    tl.add(() => { unlock(); revealHero(); busy = false; }, 0.9);
+    gsap.delayedCall(0.4, () => { unlock(); revealHero(); busy = false; });
     return;
   }
+  const tl = gsap.timeline();
   S.attract.copy(screenToWorld(cx, cy));
   tl.to(S, { pull: 1.2, duration: 0.5, ease: 'power2.in' }, 0)
     .add(() => { S.dustTint = rgb(th.glow); }, 0.3)
     .to(S, { pull: 0, duration: 2.2, ease: 'power2.out' }, 0.7)
-    .add(wave(th, cx, cy, null), 0.3);
+    .add(wave(th, cx, cy, null), 0.1);
   if (reducedMotion) {
     // movimento ridotto: niente presentazione, i busti compaiono già composti
-    tl.add(morphPeople(theme), 0.45)
-      .add(() => { html.classList.add('pres-skipped'); heroShown = true; revealHero(); setupRotate(); busy = false; unlock(); }, 0.6);
+    tl.add(morphPeople(theme), 0.3)
+      .add(() => { html.classList.add('pres-skipped'); heroShown = true; revealHero(); setupRotate(); busy = false; unlock(); }, 0.45);
     return;
   }
-  tl.add(() => presentation(theme), 0.45);
+  tl.add(() => presentation(theme), 0.3);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1011,13 +1013,18 @@ function presentation(theme) {
   people.forEach((p) => { p.u.uMode.value = th.mode; p.u.uIn.value = 1; p.u.uExplode.value = 0; });
   bg.material.uniforms.uShockC.value.set(0.5, 0.5 + people[0].u.uTextCy.value / layout.visH);
   const dNameA = 2.2, dNameB = 2;
-  music = sfx.presentation(theme, {
+  const score = {
     ...T,
     words1: WRITE.words[0].map((o) => writeAt(o, T.form1[0], T.form1[1] - T.form1[0])),
     words2: WRITE.words[1].map((o) => writeAt(o, T.swap2[0], T.swap2[1] - T.swap2[0])),
     words3: WRITE.words[2].map((o) => writeAt(o, T.swap3[0], T.swap3[1] - T.swap3[0])),
     letA: WRITE.letters[1].map((o) => writeAt(o, T.form + 0.35, dNameA)),
     letB: WRITE.letters[0].map((o) => writeAt(o, T.swapB, dNameB)),
+  };
+  music = sfx.presentation(theme, score);
+  if (music.idle) sfx.onReady(() => {
+    if (presDone || !presTl || !music.idle) return;
+    music = sfx.presentation(theme, { ...score, from: presTl.time() });
   });
   if (skip) {
     gsap.fromTo(skip, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.8 });
@@ -1664,65 +1671,47 @@ function setupSections() {
 let introTl;
 function intro() {
   const tl = introTl = gsap.timeline();
-  const fly = reducedMotion ? 0.01 : 1;
-  if (useGL) {
-    gsap.set('.intro__choice', { visibility: 'visible' });
-    gsap.set(['.pick__label', '.intro__or', '.intro__title .line', '.intro__hint'], { autoAlpha: 0 });
-    // le mezze facce restano ai lati; i due bottoni nascono dalle due metà della barra
-    const lr = $('.intro__line').getBoundingClientRect();
-    const y = lr.top + lr.height / 2, mid = lr.left + lr.width / 2;
-    orbs.blue.u.uLineA.value.copy(screenToWorld(lr.left, y)); orbs.blue.u.uLineB.value.copy(screenToWorld(mid, y));
-    orbs.red.u.uLineA.value.copy(screenToWorld(mid, y)); orbs.red.u.uLineB.value.copy(screenToWorld(lr.right, y));
-    tl.to([orbs.blue.u.uForm, orbs.red.u.uForm], { value: 1, duration: 1.6, ease: 'power2.out', stagger: 0.1 }, 0.35);
-  }
-  // testi del caricamento via, la barra si chiude, compaiono i due bottoni
+  // testi del caricamento via, la barra si chiude al centro: da lì parte l'onda e la presentazione
   tl.to(['.intro__count', '.intro__tag'], { autoAlpha: 0, y: -12, duration: 0.5, ease: 'power2.in' }, 0)
     .to('.intro__brand', { autoAlpha: 0, y: -16, duration: 0.6, ease: 'power2.in' }, 0.05)
-    .to('.intro__half--l', { scaleX: 0, transformOrigin: 'left', duration: 0.6, ease: 'power3.in' }, 0.1)
-    .to('.intro__half--r', { scaleX: 0, transformOrigin: 'right', duration: 0.6, ease: 'power3.in' }, 0.1)
+    .to('.intro__half--l', { scaleX: 0, transformOrigin: 'right', duration: 0.6, ease: 'power3.in' }, 0.1)
+    .to('.intro__half--r', { scaleX: 0, transformOrigin: 'left', duration: 0.6, ease: 'power3.in' }, 0.1)
     .to('.intro__line', { autoAlpha: 0, duration: 0.2 }, 0.65)
-    .set('.intro__choice', { visibility: 'visible' }, 0.6)
-    .fromTo('.js-pick', { scale: useGL ? 1 : 0.05 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1, 0.55)', stagger: 0.12 }, 0.7)
-    .fromTo('.intro__title .line', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.1 }, 0.5 + fly * 0.7)
-    .fromTo(['.pick__label', '.intro__or'], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.7 + fly * 0.8)
-    .fromTo('.intro__hint', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.9 + fly * 0.8)
-    .add(() => { $('.intro__load')?.remove(); }, 1 + fly);
+    .add(() => enterSite(firstTheme()), 0.62)
+    .add(() => { $('.intro__load')?.remove(); }, 1);
   if (useGL) tl.to(dustLayers.map((l) => l.material.uniforms.uOpacity), { value: 1, duration: 2, ease: 'power1.out' }, 0.6);
+}
 
-  // il bottone attira la polvere e la tinge quando ci passi sopra; la sfera si gonfia e vortica
-  $$('.js-pick').forEach((btn) => {
-    const th = THEMES[btn.dataset.theme];
-    const orb = useGL ? orbs[btn.dataset.theme] : null;
-    if (orb) {
-      btn.addEventListener('pointerdown', () => {
-        if (busy) return;
-        sfx.unlock(); sfx.press(btn.dataset.theme);
-        gsap.to(orb.u.uPress, { value: 1, duration: 0.18, ease: 'power2.out' });
-      });
-      const up = () => { if (!busy) gsap.to(orb.u.uPress, { value: 0, duration: 0.6, ease: 'elastic.out(1, 0.4)' }); };
-      btn.addEventListener('pointerup', up);
-      btn.addEventListener('pointercancel', up);
-    }
-    const hover = () => {
-      if (!busy) sfx.humStart(btn.dataset.theme);
-      if (orb) document.body.classList.add('on-orb');
-      if (orb && !busy) gsap.to(orb.u.uHover, { value: 1, duration: 0.7, ease: 'power3.out' });
-      if (busy || !useGL) return;
-      const r = btn.getBoundingClientRect();
-      S.attract.copy(screenToWorld(r.left + r.width / 2, r.top + r.height / 2));
-      gsap.to(S, { pull: 0.45, duration: 0.8, ease: 'power2.out' });
-      S.dustTint = rgb(th.glow);
-    };
-    const leave = () => {
-      sfx.humStop(btn.dataset.theme);
-      document.body.classList.remove('on-orb');
-      if (orb && !busy) { gsap.to(orb.u.uHover, { value: 0, duration: 0.9, ease: 'power2.out' }); gsap.to(orb.u.uPress, { value: 0, duration: 0.4 }); }
-      if (busy || !useGL) return; gsap.to(S, { pull: 0, duration: 1, ease: 'power2.out' }); S.dustTint = rgb('#f3f2ee'); };
-    btn.addEventListener('pointerenter', hover);
-    btn.addEventListener('focus', hover);
-    btn.addEventListener('pointerleave', leave);
-    btn.addEventListener('blur', leave);
-    btn.addEventListener('click', () => choose(btn.dataset.theme, btn));
+/* ------------------------------------------------------------------ */
+/* Passando sui tasti: i busti (e le due sfere) reagiscono             */
+/* ------------------------------------------------------------------ */
+let hovAt = 0;
+function hoverFx(el) {
+  if (!useGL || reducedMotion || !el) return;
+  const now = performance.now();
+  if (now - hovAt < 120) return; // passaggi rapidi su più tasti: una fascia alla volta
+  hovAt = now;
+  const r = el.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2, fx = cx / window.innerWidth;
+  const glow = rgb(THEMES[current || 'blue'].glow);
+  const pop = rgb(THEMES[THEMES[current || 'blue'].other].c1);
+  // busti: solo quando si vedono (hero), il più vicino al tasto reagisce di più
+  if (heroShown && S.scatter < 0.35) {
+    people.forEach((p, i) => {
+      const amp = 0.5 + 0.5 * (i === 0 ? 1 - fx : fx);
+      p.u.uHovC.value.set(...pop);
+      gsap.fromTo(p.u.uHovY, { value: -0.15 }, { value: 1.15, duration: 1.25, ease: 'power1.inOut', delay: i === (fx < 0.5 ? 1 : 0) ? 0.08 : 0, overwrite: true });
+      gsap.timeline({ overwrite: true }).to(p.u.uHov, { value: amp, duration: 0.14, ease: 'power2.out' }).to(p.u.uHov, { value: 0, duration: 1, ease: 'power2.in' }, 0.45);
+    });
+  }
+  // polvere di sfondo: corre verso il tasto e si tinge, poi torna
+  S.attract.copy(screenToWorld(cx, cy));
+  S.dustTint = glow;
+  gsap.timeline({ overwrite: true }).to(S, { pull: 0.32, duration: 0.35, ease: 'power2.out' }).to(S, { pull: 0, duration: 1.3, ease: 'power2.inOut' });
+  gsap.delayedCall(1.2, () => { if (performance.now() - hovAt > 1100) S.dustTint = rgb('#f3f2ee'); });
+  // le due sfere che seguono il sito si gonfiano e vorticano un attimo
+  if (S.follow) Object.values(orbs).forEach((o) => {
+    gsap.timeline({ overwrite: true }).to(o.u.uHover, { value: 1, duration: 0.25, ease: 'power3.out' }).to(o.u.uHover, { value: 0, duration: 1, ease: 'power2.out' }, 0.4);
   });
 }
 
@@ -1735,6 +1724,8 @@ async function start() {
 
   const pa = loadImage('media/persona-a.png');
   const pb = loadImage('media/persona-b.png');
+  sfx.setupToggle($('.js-sound'));
+  sfx.tryAutoplay();
   const la = loadImage('media/loader-a.png');
   const lb = loadImage('media/loader-b.png');
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
@@ -1765,18 +1756,20 @@ async function start() {
   // un attimo a 100%: le due facce si vedono intere prima che nascano i bottoni
   if (useGL && !reducedMotion) await new Promise((res) => setTimeout(res, 900));
   gsap.ticker.remove(counter);
-  sfx.setupToggle($('.js-sound'));
   intro();
   $('.js-switch').addEventListener('click', reopen);
   let hovered = null;
   document.addEventListener('pointerover', (e) => {
     const el = e.target.closest('a, button, .pfc, .coc');
-    if (el && el !== hovered && e.pointerType !== 'touch') sfx.hover();
+    if (el && el !== hovered && e.pointerType !== 'touch') { sfx.hover(); hoverFx(el); }
     hovered = el;
   });
+  // su touch non c'è il passaggio: l'effetto parte al tocco; da tastiera, al focus
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') hoverFx(e.target.closest('a, button')); }, { passive: true });
+  document.addEventListener('focusin', (e) => { if (e.target.matches('a, button') && e.target.matches(':focus-visible')) hoverFx(e.target); });
   document.addEventListener('click', (e) => {
     const el = e.target.closest('a, button');
-    if (el && !el.matches('.js-pick, .js-pb, .end__btn, .js-sound')) sfx.click();
+    if (el && !el.matches('.js-pb, .end__btn, .js-sound')) sfx.click();
   });
   // ancore morbide con Lenis (freccia, nav, torna su)
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -1790,11 +1783,5 @@ async function start() {
 
 start();
 
-// scorciatoia di test: ?pick=blue|red preme il bottone appena compare
-const auto = new URLSearchParams(location.search).get('pick');
-if (auto && THEMES[auto]) {
-  const iv = setInterval(() => {
-    const btn = $(`.js-pick[data-theme="${auto}"]`);
-    if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
-  }, 100);
-}
+// scorciatoia di test: ?pick=blue|red forza il tema d'ingresso (vedi firstTheme); ?debug espone i busti
+if (new URLSearchParams(location.search).has('debug')) window.__people = people;
