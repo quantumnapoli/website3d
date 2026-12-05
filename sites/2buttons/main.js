@@ -380,19 +380,21 @@ const P = { pulse: 0, charge: 0, boom: 0, glitch: 0, dim: 1 };
 const CAM = { push: 0, kick: 0, shake: 0 };
 // lente del puntatore sulle facce
 const LENS = { f: 0, on: false, pos: new THREE.Vector3(99, 99, 0) };
-const layout = { visH: 1, visW: 1, from: [[0, 0], [0, 0]], to: [[0, 0], [0, 0]], H0: 1, H1: 1, wide: true };
+const layout = { visH: 1, visW: 1, from: [[0, 0], [0, 0]], side: [[0, 0], [0, 0]], to: [[0, 0], [0, 0]], H0: 1, H1: 1, wide: true };
 
 function visibleAt(z) {
   const cam = stage.camera;
   const h = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * (cam.position.z - z);
   return { h, w: h * cam.aspect };
 }
-// dove sta la faccia i (angolo in alto sul taglio del naso) a un certo "center", e quanto è alta
-function faceOrigin(i, c = S.center) {
-  const a = layout.from[i], b = layout.to[i];
-  return [lerp(a[0], b[0], c), lerp(a[1], b[1], c)];
+// dove sta la faccia i e quanto è alta. full: dalla mezza faccia sul bordo (from) al volto intero ai lati (side);
+// center: dai lati alla hero, accostati al centro (to)
+function faceOrigin(i, c = S.center, f = S.full) {
+  const a = layout.from[i], m = layout.side[i], b = layout.to[i];
+  const x = lerp(a[0], m[0], f), y = lerp(a[1], m[1], f);
+  return [lerp(x, b[0], c), lerp(y, b[1], c)];
 }
-const faceH = (c = S.center) => lerp(layout.H0, layout.H1, c);
+const faceH = (c = S.center, f = S.full) => lerp(lerp(layout.H0, layout.H1, f), layout.H1, c);
 function computeLayout() {
   const { h, w } = visibleAt(0.4);
   const v0 = visibleAt(0);
@@ -407,13 +409,16 @@ function computeLayout() {
     layout.H0 = h;
     layout.H1 = Math.min(h * 0.88, (w * 0.47) / fa);
     const d = layout.H1 * fa * 0.47;
+    const sx = w / 2 - layout.H1 * fa * 0.4; // intro: volti interi ai lati delle scritte
     layout.from = [[-w / 2, h / 2], [w / 2, h / 2]];
+    layout.side = [[-sx, h / 2 - h * 0.06], [sx, h / 2 - h * 0.06]];
     layout.to = [[-d, h / 2 - h * 0.075], [d, h / 2 - h * 0.075]];
   } else {
     // mobile: in diagonale; nella hero i volti interi, uno in alto a sinistra e uno in basso a destra
     layout.H0 = Math.min(h * 0.42, (w * 0.5) / la);
     layout.H1 = Math.min(h * 0.44, (w * 0.95) / fa);
     layout.from = [[-w / 2, h / 2 - h * 0.03], [w / 2, -h / 2 + layout.H0]];
+    layout.side = [[-w * 0.3, h / 2 - h * 0.02], [w * 0.3, -h / 2 + layout.H1 * 1.02]];
     const top = h / 2 - h * 0.08;
     layout.to = [[-w * 0.14, top], [w * 0.14, top - layout.H1 * 0.92]];
   }
@@ -432,7 +437,7 @@ function computeLayout() {
 function placeNames(w, h) {
   const px = (x) => ((x / w + 0.5) * 100).toFixed(2) + '%', py = (y) => ((0.5 - y / h) * 100).toFixed(2) + '%';
   $$('.hero__name').forEach((el, i) => {
-    const [ox, oy] = faceOrigin(i, 1);
+    const [ox, oy] = faceOrigin(i, 1, 1);
     if (layout.wide) {
       el.style.setProperty('--nx', px(ox));
       el.style.setProperty('--ny', py(oy - layout.H1 * 0.86));
@@ -815,7 +820,8 @@ function choose(theme, btn) {
     return;
   }
   // con questa qualità, le due facce scivolano un poco verso il centro
-  tl.to(S, { center: 0.3, duration: 2.6, ease: 'power3.inOut' }, 0.15);
+  tl.to(S, { full: 1, duration: 2.4, ease: 'power2.inOut' }, 0.1)
+    .to(S, { center: 0.3, duration: 2.6, ease: 'power3.inOut' }, 0.15);
   tl.add(() => presentation(theme), 0.45);
 }
 
@@ -900,7 +906,7 @@ function presentation(theme) {
     tl.add(riseIn(w.chars), B.w1[k]);
     if (k >= 3) tl.add(decode(w.chars, 0.45), B.w1[k]);
   });
-  tl.fromTo(l2, { letterSpacing: '.35em' }, { letterSpacing: '-.005em', duration: 1.4, ease: 'expo.out' }, B.w1[3])
+  tl.fromTo(l2, { letterSpacing: '.12em' }, { letterSpacing: '0em', duration: 1.4, ease: 'expo.out' }, B.w1[3])
     .fromTo(box, { scale: 1.05 }, { scale: 1, duration: 0.6, ease: 'power3.out', immediateRender: false }, T.form1[1])
     .add(() => { shock(0.7); camKick(0.25, 0.15); scan([0, 1], rgb(glow), 0.5); }, T.form1[1] - 0.25)
     // camera che si avvicina piano mentre si legge
@@ -931,7 +937,7 @@ function presentation(theme) {
     }, B.w3[0])
     .add(() => {
       C2 = setText(l2, COPY.c[1]);
-      gsap.set(l2, { letterSpacing: '-.005em' });
+      gsap.set(l2, { letterSpacing: '0em' });
       gsap.fromTo(C2.chars, { yPercent: -160, autoAlpha: 0, rotation: () => gsap.utils.random(-25, 25) },
         { yPercent: 0, autoAlpha: 1, rotation: 0, duration: 0.7, ease: 'bounce.out', stagger: 0.035 });
     }, B.w3[4] - 0.15)
@@ -980,9 +986,8 @@ function presentation(theme) {
     .add(() => { shock(1.7, 1.5); }, T.boom)
     .add(() => { shock(1.1, 2.2); }, T.boom + 0.14)
     .fromTo('.pres__flash', { autoAlpha: 1, scale: 0.3 }, { autoAlpha: 0, scale: 2.6, duration: 1.1, ease: 'power2.out', immediateRender: false }, T.boom)
-    // 4) dall'esplosione le due mezze facce si ricompongono in volti interi, accostate al centro
+    // 4) dall'esplosione i due volti si ricompongono accostati al centro
     .to(S, { center: 1, duration: T.form - T.boom + 2, ease: 'power2.inOut' }, T.boom + 0.2)
-    .to(S, { full: 1, duration: T.form - T.boom + 1.4, ease: 'power1.inOut' }, T.boom + 0.1)
     .to(P, { boom: 0, duration: 2.3, ease: 'power3.inOut' }, T.form)
     // 5) i nomi: una lettera per pizzicato, una fascia di luce sulla faccia di chi viene nominato
     .add(() => { nameIn($('.hero__name--l'), B.step); scan([0], rgb(glow), 0.7, 1.6); }, B.nameA)

@@ -36,7 +36,7 @@ Come è stata applicata:
   dello schermo.
 - Busti e trascinamento 3D tolti. In hero ci sono i due **volti interi** con l'inquadratura del caricamento (testa e
   spalle, non mezzo busto), su richiesta successiva del committente: "Le immagini devono essere ricostruite per intero;
-  i volti devono essere ricostruiti." Le mezze facce si ricompongono in volti interi durante l'esplosione della presentazione.
+  i volti devono essere ricostruiti." (Con la revisione successiva il riempimento avviene già al click.)
 - Font **Gatega** (file del committente): Light per il nome e i titoli, Regular per i testi, Bold per gli accenti.
 - Presentazione riscritta: le parole nascono **a tempo con la musica** (timeline GSAP sugli stessi tempi della partitura
   in `sound.js`).
@@ -51,6 +51,22 @@ Come è stata applicata:
 Ne restano la musica che parte con la presentazione e l'effetto sulle facce quando si passa sui tasti. I bottoni sono
 tornati con la revisione successiva. La nuova foto di Massimo (`media/persona-a.png`) è la fonte del suo volto intero
 nella hero (`media/face-a.*`).
+
+### Revisione del committente (5 dicembre 2026, notte): tutto più piccolo, volti interi già nell'intro
+
+> Allora, non va bene. I testi hanno un letter spacing troppo alto: devono essere più piccoli e con letter spacing 0. Il logo al centro deve essere più piccolo, tutto molto più piccolo.
+>
+> Quando invece fai l'intro, non va bene che vengano ridotti a metà. Le facce si devono riempire già da quella.
+
+Come è stata applicata:
+
+- `letter-spacing: 0` ovunque (anche maiuscoletti ed etichette); nella presentazione la riga grande parte da .12em e
+  si chiude a 0.
+- Testi ridotti: titoli e display al 55% (clamp con massimo ≥ 40px), testi medi al 72%, testi correnti al 92% (minimo
+  14px). Pesi solo Light (300), Regular (400) e Bold (700): i vecchi 500/600 sono diventati Regular.
+- Logo del caricamento da 128 a 70px al massimo, sottotitolo 12–14px, barra più corta e sottile.
+- Al click sul bottone le mezze facce si riempiono subito nei volti interi (2,4 s), ai lati delle scritte; con
+  l'esplosione vanno accostate al centro per la hero.
 
 ### Brief homepage (v1.0, 4 dicembre 2026)
 
@@ -128,7 +144,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 ## Concept
 
 - **Idea portante**: due bottoni che aprono **la stessa pagina in due modi diversi**. Le due mezze facce del caricamento
-  si ricompongono nei due volti interi della hero; cambia il colore.
+  diventano, al click, i due volti interi; cambia il colore.
 - **Loader a mezze facce** (idea e riferimento grafico del committente): ai lati dello schermo le due mezze facce
   si compongono di particelle man mano che sale la percentuale. Al centro ci sono "2Buttons" in Gatega Light,
   "Immersive digital experience studio", una barra luminosa e "Loading xx%".
@@ -139,8 +155,10 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   scritte (`aria-label` "Enter with the blue/red button").
   - Passandoci sopra la sfera si gonfia e ronza, la polvere corre verso di lei e un'onda del suo colore attraversa le due
     facce, che restano tinte finché il puntatore è sul bottone (`tintFaces()` / `untintFaces()`).
-- **Click**: il suono si sblocca, la sfera esplode, l'onda di gradiente riempie lo schermo dal bottone e le facce
-  scivolano un poco verso il centro (`S.center` a 0,3).
+- **Click**: il suono si sblocca, la sfera esplode, l'onda di gradiente riempie lo schermo dal bottone, le mezze facce
+  **si riempiono nei volti interi** (`S.full` da 0 a 1: ogni punto ha il suo posto nel volto intero, attributo `aTo`,
+  abbinato per altezza) e scivolano un poco verso il centro (`S.center` a 0,3). Posizioni in `layout.from` (bordi),
+  `layout.side` (ai lati delle scritte) e `layout.to` (hero).
 - **Presentazione a tempo di musica** (`presentation()` in `main.js`, tempi `PRES` uguali a quelli della partitura in
   `sound.js`, 120 BPM):
   1. "It’s not enough / to be online." — parole che salgono una per nota, la riga grande si decodifica da glifi a caso;
@@ -148,8 +166,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   3. "You have to be / unforgettable." — la prima riga si gira parola per parola, "unforgettable." cade e rimbalza;
   4. quattro battiti: il testo passa in Bold, pulsa e le facce sussultano con un glitch;
   5. carica: il testo si schiaccia e vibra, la camera avanza, poi un lampo;
-  6. esplosione al rallentatore delle lettere e delle mezze facce, che si ricompongono **in volti interi al centro**
-     (`S.full`: ogni punto della mezza faccia ha il suo posto nel volto intero, attributo `aTo`, abbinato per altezza);
+  6. esplosione al rallentatore delle lettere e dei volti, che si ricompongono **accostati al centro**;
   7. "Massimo" e "Guglielmo" lettera per lettera, ciascuno con una fascia di luce sulla propria faccia.
   - "Skip intro" salta al punto finale.
   - Dove il browser blocca l'audio, il bottone del suono dice "Turn sound on" e la musica parte al primo gesto, dal
