@@ -187,16 +187,25 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 // (verso l'orecchio: positiva per Massimo, negativa per Guglielmo)
 const faceVert = /* glsl */`
 uniform float uTime, uSize, uScale, uReveal, uDim, uCut, uScatter, uWarp, uExplode, uBoom, uPulse, uCharge, uGlitch;
-uniform float uHov, uHovY, uTintAmt, uTintR, uLens, uLensR, uFull;
-uniform vec3 uOrigin, uMouse; uniform vec2 uTintO;
+uniform float uHov, uHovY, uTintAmt, uTintR, uLens, uLensR, uFull, uMove, uScale2, uDirX, uDecomp;
+uniform vec3 uOrigin, uOrigin2, uMouse; uniform vec2 uTintO;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec3 aTo; attribute vec3 aLE2;
-varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot;
+varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
 void main(){
   // ricostruzione: ogni punto della mezza faccia raggiunge il suo posto nel volto intero (a ondate casuali)
   float fm = clamp(uFull * 1.5 - aRnd.z * .5, 0., 1.); fm = fm * fm * (3. - 2. * fm);
   vec3 bp = mix(position, aTo, fm);
   vec3 le = mix(aLE, aLE2, fm);
-  vec3 p = bp * uScale + uOrigin;
+  // traslazione punto per punto (fine presentazione): ogni punto parte per conto suo, prima quelli sul lato verso cui
+  // il volto va, e vola velocissimo al suo posto nella nuova posizione; a metà strada si stacca verso lo schermo
+  float sw = clamp(.5 - uDirX * bp.x / .75, 0., 1.);
+  float mvL = clamp((uMove * 1.4 - (sw * .72 + aRnd.x * .28)) / .4, 0., 1.);
+  float me = mvL * mvL * (3. - 2. * mvL);
+  vec3 p = mix(bp * uScale + uOrigin, bp * uScale2 + uOrigin2, me);
+  float fly = sin(3.14159 * mvL);
+  p.z += fly * (.3 + aRnd.y * 1.1);
+  p.y += fly * (aRnd.z - .5) * .18 * uScale;
+  vMove = fly;
   p += aDir * .0025 * sin(uTime * 1.4 + aRnd.w * 40.) * uScale;
   // comparsa durante il caricamento
   float rv = smoothstep(aRnd.x * .82, aRnd.x * .82 + .18, uReveal);
@@ -214,6 +223,10 @@ void main(){
   // riapertura col colore opposto, dispersione con lo scroll
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
+  // "click and hold": il volto prima trema, poi si scompone verso lo schermo e lascia uscire i ricordi
+  p += aDir * sin(uTime * 46. + aRnd.w * 60.) * .006 * uScale * smoothstep(0., .25, uDecomp) * (1. - uDecomp);
+  float dk = smoothstep(.3, 1., uDecomp);
+  p += (aDir * vec3(1.6, 1.2, 1.) * (.2 + aRnd.y * 1.6) * uScale + vec3(0., 0., 2. + aRnd.z * 7.)) * dk * dk;
   // passaggio sui tasti: una fascia scende sul volto, i punti che tocca si staccano un poco e si accendono
   float hb = exp(-pow((-bp.y - uHovY) / .035, 2.)) * uHov;
   p += (aDir * (.004 + aRnd.y * .016) + vec3(0., 0., .008 + aRnd.z * .014)) * hb * uScale;
@@ -237,17 +250,17 @@ void main(){
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .25) / -mv.z;
+  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .25) * (1. + vMove * .9) / -mv.z;
   gl_PointSize = min(ps, 90.);
   vLum = le.x; vHot = uCharge;
   // il taglio sul naso, quando le facce stanno in mezzo allo schermo, sfuma nel buio
   float cut = mix(1., smoothstep(0., .035, abs(position.x)), uCut * (1. - fm));
-  vAlpha = .82 * rv * uDim * cut * (1. - uExplode) * (1. - uScatter * .8) * (1. - uBoom * .3) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
+  vAlpha = .82 * rv * uDim * cut * (1. - smoothstep(.55, 1., uDecomp) * .95) * (1. - uExplode) * (1. - uScatter * .8) * (1. - uBoom * .3) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
 }`;
 
 const faceFrag = /* glsl */`
 uniform vec3 uHovC, uTint;
-varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot;
+varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
   float a = smoothstep(.5, .25, d);
@@ -258,7 +271,7 @@ void main(){
   col = mix(col, uHovC, h); al = max(al, h);
   float t = smoothstep(0., .8, vTint);
   col = mix(col, uTint * (.55 + .75 * smoothstep(.1, .8, vLum)) + .08, t * .92); al = mix(al, max(al, .8), t);
-  al = min(1., al + vLens * .15 + vHot * .2);
+  al = min(1., al + vLens * .15 + vHot * .2 + vMove * .5);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
 const dustVert = /* glsl */`
@@ -381,6 +394,8 @@ const P = { pulse: 0, charge: 0, boom: 0, glitch: 0, dim: 1 };
 const CAM = { push: 0, kick: 0, shake: 0 };
 // lente del puntatore sulle facce
 const LENS = { f: 0, on: false, pos: new THREE.Vector3(99, 99, 0) };
+const MOVE = { a: 0, b: 0 }; // traslazione punto per punto: Massimo (a), poi Guglielmo (b)
+const DEC = [{ v: 0 }, { v: 0 }]; // scomposizione dei volti tenendo premuto
 const layout = { visH: 1, visW: 1, from: [[0, 0], [0, 0]], side: [[0, 0], [0, 0]], to: [[0, 0], [0, 0]], H0: 1, H1: 1, wide: true };
 
 function visibleAt(z) {
@@ -437,6 +452,8 @@ function computeLayout() {
 // i nomi seguono i volti nella posizione della hero: sotto il viso (su mobile accanto, nel vuoto)
 function placeNames(w, h) {
   const px = (x) => ((x / w + 0.5) * 100).toFixed(2) + '%', py = (y) => ((0.5 - y / h) * 100).toFixed(2) + '%';
+  const hi = $('.hero__hi');
+  if (hi) hi.style.setProperty('--wy', layout.wide ? py(faceOrigin(0, 1, 1)[1] - layout.H1 * 0.86 + h * 0.035) : '49%');
   $$('.hero__name').forEach((el, i) => {
     const [ox, oy] = faceOrigin(i, 1, 1);
     if (layout.wide) {
@@ -521,7 +538,7 @@ function buildScene(imgs) {
     const f = (v) => ({ value: v });
     const u = {
       uTime: f(0), uSize: f(30), uScale: f(1), uReveal: f(0), uDim: f(1), uCut: f(0), uScatter: f(0), uWarp: f(0), uExplode: f(0),
-      uBoom: f(0), uPulse: f(0), uCharge: f(0), uGlitch: f(0), uHov: f(0), uHovY: f(-1), uTintAmt: f(0), uTintR: f(0), uLens: f(0), uLensR: f(1), uFull: f(0),
+      uBoom: f(0), uPulse: f(0), uCharge: f(0), uGlitch: f(0), uHov: f(0), uHovY: f(-1), uTintAmt: f(0), uTintR: f(0), uLens: f(0), uLensR: f(1), uFull: f(0), uMove: f(0), uScale2: f(1), uDirX: f(1), uDecomp: f(0), uOrigin2: f(new THREE.Vector3()),
       uOrigin: f(new THREE.Vector3()), uMouse: f(new THREE.Vector3(99, 99, 0)), uTintO: f(new THREE.Vector2()),
       uHovC: f(new THREE.Vector3(...rgb('#3461ff'))), uTint: f(new THREE.Vector3(...rgb(THEMES.blue.c1))),
     };
@@ -604,6 +621,10 @@ function buildScene(imgs) {
       p.u.uTime.value = t;
       const [ox, oy] = faceOrigin(i);
       p.u.uOrigin.value.set(ox, oy, 0.4);
+      const [tx, ty] = faceOrigin(i, 1, 1);
+      p.u.uOrigin2.value.set(tx, ty, 0.4); p.u.uScale2.value = faceH(1, 1);
+      p.u.uMove.value = i ? MOVE.b : MOVE.a; p.u.uDirX.value = tx >= ox ? 1 : -1;
+      p.u.uDecomp.value = DEC[i].v;
       p.u.uScale.value = faceH();
       p.u.uCut.value = S.center; p.u.uFull.value = S.full;
       p.u.uScatter.value = S.scatter; p.u.uWarp.value = S.warp;
@@ -743,6 +764,7 @@ function showNames(step = 0.06) {
 function revealHero(delay = 0) {
   return gsap.timeline({ delay })
     .add(showNames(), 0.2)
+    .add(() => welcomeIn(false), 0.1)
     .set('.hero__cue', { visibility: 'visible', autoAlpha: 1 }, 0)
     .to('.nav', { autoAlpha: 1, duration: 1, ease: 'power2.out' }, 0)
     .fromTo('.hero__cue p', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 1, ease: 'power3.out' }, 0.9);
@@ -855,6 +877,124 @@ function scan(which, color, amp = 0.7, dur = 1.3) {
 
 const glyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
 
+// la parola impazzisce: simboli a caso, canali di colore sfasati, scatti di lato
+function glitchWord(line, chars, dur) {
+  line.classList.add('is-glitch');
+  const o = { p: 0 }; let last = -1;
+  gsap.to(o, { p: 1, duration: dur, ease: 'none',
+    onUpdate() {
+      const f = Math.floor(o.p * dur * 28); if (f === last) return; last = f;
+      chars.forEach((c) => { c.textContent = Math.random() < 0.3 + o.p * 0.55 ? glyph() : c.dataset.c; });
+      gsap.set(line, { x: (Math.random() - 0.5) * 16 * o.p, skewX: (Math.random() - 0.5) * 12 * o.p });
+    },
+    onComplete() { chars.forEach((c) => { c.textContent = c.dataset.c; }); gsap.set(line, { x: 0, skewX: 0 }); } });
+}
+
+// la parola si frantuma: i pixel delle lettere diventano particelle (nello stesso punto dello schermo) che esplodono
+// appena e poi volano, ognuna su un punto del volto più vicino (sinistra → Massimo, destra → Guglielmo)
+let shard = null;
+const shardVert = /* glsl */`
+uniform float uT, uSize;
+attribute vec3 aA; attribute vec3 aB; attribute vec4 aR; attribute float aSide;
+varying float vA; varying float vHot;
+void main(){
+  float b = smoothstep(0., .12, uT);
+  vec3 dir = normalize(vec3(aR.z - .5, aR.w - .5, .35 + aR.y));
+  float tv = clamp((uT - .12 - aSide * .09 - aR.x * .3) / .48, 0., 1.);
+  float e = tv * tv * (3. - 2. * tv);
+  vec3 p = mix(aA + dir * b * (.06 + aR.y * .4), aB, e);
+  float arc = sin(3.14159 * tv);
+  p.z += arc * (.8 + aR.z * 2.2);
+  p.xy += vec2(sin(tv * 7. + aR.x * 30.), cos(tv * 6. + aR.y * 30.)) * arc * .22;
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = uSize * (1. + (1. - b) * .8 + arc * 1.6) / -mv.z;
+  vA = smoothstep(0., .015, uT) * (1. - smoothstep(.82, 1., tv));
+  vHot = arc;
+}`;
+const shardFrag = /* glsl */`
+uniform vec3 uGlow; varying float vA; varying float vHot;
+void main(){
+  float d = length(gl_PointCoord - .5); if (d > .5) discard;
+  gl_FragColor = vec4(mix(vec3(1., .985, .96), uGlow, vHot * .55), smoothstep(.5, .15, d) * vA);
+}`;
+function shatterWord(chars, dur) {
+  gsap.set(chars, { autoAlpha: 0 });
+  const line = chars[0] && chars[0].closest('.pres__l');
+  if (line) { line.classList.remove('is-glitch'); gsap.set(line, { x: 0, skewX: 0 }); }
+  if (!useGL || !people.length) return;
+  const W = window.innerWidth, H = window.innerHeight;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#fff'; x.textBaseline = 'middle';
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  chars.forEach((c) => {
+    const r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+    x.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    x.fillText(c.dataset.c, r.left, r.top + r.height / 2);
+    x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
+  });
+  x0 = Math.max(0, Math.floor(x0 - 10)); y0 = Math.max(0, Math.floor(y0 - 10));
+  const bw = Math.min(W - x0, Math.ceil(x1 - x0 + 20)), bh = Math.min(H - y0, Math.ceil(y1 - y0 + 20));
+  if (bw < 2 || bh < 2) return;
+  const d = x.getImageData(x0, y0, bw, bh).data;
+  let src = [];
+  for (let yy = 0; yy < bh; yy += 2) for (let xx = 0; xx < bw; xx += 2) if (d[(yy * bw + xx) * 4 + 3] > 120) src.push(x0 + xx, y0 + yy);
+  const max = isMobile ? 2600 : 6000, n0 = src.length / 2;
+  const n = Math.min(max, n0);
+  const v = visibleAt(0.4);
+  const aA = new Float32Array(n * 3), aB = new Float32Array(n * 3), aR = new Float32Array(n * 4), aS = new Float32Array(n);
+  for (let k = 0; k < n; k++) {
+    const j = n0 > max ? (Math.random() * n0) | 0 : k;
+    const sx = src[j * 2], sy = src[j * 2 + 1];
+    const wx = (sx / W - 0.5) * v.w, wy = -(sy / H - 0.5) * v.h;
+    const side = wx < 0 ? 0 : 1;
+    const to = people[side].pts.geometry.attributes.aTo.array;
+    const q = ((Math.random() * (to.length / 3)) | 0) * 3;
+    const [ox, oy] = faceOrigin(side, 0, 1), hs = faceH(0, 1);
+    aA.set([wx, wy, 0.4], k * 3);
+    aB.set([to[q] * hs + ox, to[q + 1] * hs + oy, to[q + 2] * hs + 0.4], k * 3);
+    aR.set([Math.random(), Math.random(), Math.random(), Math.random()], k * 4);
+    aS[k] = side;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(aA.slice(), 3));
+  g.setAttribute('aA', new THREE.BufferAttribute(aA, 3));
+  g.setAttribute('aB', new THREE.BufferAttribute(aB, 3));
+  g.setAttribute('aR', new THREE.BufferAttribute(aR, 4));
+  g.setAttribute('aSide', new THREE.BufferAttribute(aS, 1));
+  const u = { uT: { value: 0 }, uSize: { value: 26 * stage.renderer.getPixelRatio() * Math.sqrt(H / 900) }, uGlow: { value: new THREE.Vector3(...rgb(THEMES[current || 'blue'].glow)) } };
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({ vertexShader: shardVert, fragmentShader: shardFrag, uniforms: u, transparent: true, depthWrite: false }));
+  pts.frustumCulled = false;
+  stage.scene.add(pts);
+  const done = () => { stage.scene.remove(pts); g.dispose(); pts.material.dispose(); shard = null; };
+  shard = gsap.to(u.uT, { value: 1, duration: dur, ease: 'none', onComplete: done });
+  shard.eventCallback('onInterrupt', done);
+}
+
+// "Welcome / Design strategy agency": nasce grande al centro, poi scivola al suo posto nella hero, tra i due nomi
+let welcomeShown = false;
+function welcomeIn(big) {
+  const tl = gsap.timeline();
+  const box = $('.hero__hi');
+  if (welcomeShown || !box) return tl;
+  welcomeShown = true;
+  const hi = $('.js-welcome', box), what = $('.js-what', box);
+  const a = setText(hi, hi.textContent), b = setText(what, what.textContent);
+  tl.set(box, { visibility: 'visible', autoAlpha: 1 });
+  if (big && !reducedMotion) {
+    const r = box.getBoundingClientRect();
+    tl.set(box, { y: window.innerHeight / 2 - (r.top + r.height / 2), scale: isMobile ? 1.6 : 2.3 })
+      .add(riseIn(a.chars, 0.05), 0).add(decode(a.chars, 0.7), 0)
+      .fromTo(b.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.02 }, 0.55)
+      .add(decode(b.chars, 0.9), 0.55)
+      .to(box, { y: 0, scale: 1, duration: 1.1, ease: 'expo.inOut' }, 1.9);
+  } else {
+    tl.add(riseIn(a.chars, 0.04), 0).fromTo(b.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, stagger: 0.015 }, 0.25);
+  }
+  return tl;
+}
+
 function presentation(theme) {
   const skip = $('.js-skip');
   if (skip) {
@@ -942,35 +1082,30 @@ function presentation(theme) {
   tl.add(() => l2.append(caret), t - 0.05);
   t = type(C2, t, true) + READ.hold + 0.3;
 
-  // 4) transizione finissima: dal cursore nasce un filo di luce di 1 px che attraversa lo schermo; le lettere salgono
-  //    appena e si sfocano dal centro verso i lati; il filo si apre in due linee che corrono verso i bordi e si
-  //    spengono mentre i volti tornano alla luce e scivolano al centro
+  // 4) "unforgettable." impazzisce (simboli, canali di colore sfasati, scatti), poi si frantuma in particelle che volano
+  //    nei due volti: la metà sinistra in Massimo, la destra in Guglielmo. I volti si accendono e traslano punto per
+  //    punto, velocissimi: prima Massimo, poi Guglielmo. Al centro nasce "Welcome", che poi si posa nella hero.
   const out = t;
-  const hair = $('.pres__hair');
-  tl.add(() => {
-    const r = caret.getBoundingClientRect();
-    gsap.set(hair, { top: r.top + r.height / 2, '--sx': `${((r.left / window.innerWidth) * 100).toFixed(2)}%`, autoAlpha: 1, scaleX: 0, scaleY: 1, y: 0 });
-    hair.style.transformOrigin = `${((r.left / window.innerWidth) * 100).toFixed(2)}% 50%`;
-  }, out)
-    .to(caret, { autoAlpha: 0, duration: 0.25 }, out + 0.05)
-    .to(hair, { scaleX: 1, duration: 0.9, ease: 'expo.inOut' }, out + 0.02)
-    .to(C2.chars, { yPercent: -18, autoAlpha: 0, filter: 'blur(6px)', duration: 0.7, ease: 'power2.in', stagger: { each: 0.03, from: 'center' } }, out + 0.25)
-    .to(C1.chars, { yPercent: -18, autoAlpha: 0, filter: 'blur(6px)', duration: 0.6, ease: 'power2.in', stagger: { each: 0.025, from: 'center' } }, out + 0.35)
-    .add(() => {
-      // il filo si sdoppia: due linee identiche che si separano verso l'alto e verso il basso
-      const twin = hair.cloneNode(); twin.classList.add('is-twin'); hair.after(twin);
-      const dy = window.innerHeight * 0.5;
-      gsap.to(hair, { y: -dy, autoAlpha: 0, duration: 1.6, ease: 'expo.inOut' });
-      gsap.to(twin, { y: dy, autoAlpha: 0, duration: 1.6, ease: 'expo.inOut', onComplete: () => twin.remove() });
-    }, out + 1.0)
-    .to(P, { dim: 1, duration: 2, ease: 'power2.inOut' }, out + 0.8)
-    .to(S, { center: 1, duration: 2.8, ease: 'power2.inOut' }, out + 0.8)
-    .add(() => scan([0, 1], [1, 1, 1], 0.15, 2), out + 1.4);
-  ev.push({ t: out + 0.02, kind: 'line', pan: 0 });
+  tl.to(caret, { autoAlpha: 0, duration: 0.2 }, out)
+    .to(C1.chars, { yPercent: -30, autoAlpha: 0, filter: 'blur(8px)', duration: 0.45, ease: 'power2.in', stagger: { each: 0.02, from: 'center' } }, out)
+    .add(() => glitchWord(l2, C2.chars, 0.5), out + 0.05)
+    .add(() => shatterWord(C2.chars, 2.3), out + 0.6)
+    .to(P, { dim: 1, duration: 1.2, ease: 'power2.inOut' }, out + 1.1)
+    .to(MOVE, { a: 1, duration: 0.95, ease: 'power1.inOut' }, out + 2.1)
+    .to(MOVE, { b: 1, duration: 0.95, ease: 'power1.inOut' }, out + 2.85)
+    .add(() => { S.center = 1; MOVE.a = 0; MOVE.b = 0; }, out + 3.85)
+    .add(() => { welcomeIn(true); say('Welcome. Design strategy agency.'); }, out + 3.9);
+  for (let k = 0; k < 10; k++) ev.push({ t: out + 0.05 + k * 0.05, kind: 'glitch', pan: (Math.random() - 0.5) * 0.6, r: Math.random() });
+  ev.push({ t: out + 0.6, kind: 'shatter', pan: 0 });
+  ev.push({ t: out + 0.85, kind: 'stream', pan: -0.6, dur: 1.1 });
+  ev.push({ t: out + 1.05, kind: 'stream', pan: 0.6, dur: 1.1 });
+  ev.push({ t: out + 2.1, kind: 'move', pan: -0.7, to: -0.15, dur: 0.95, k: 0 });
+  ev.push({ t: out + 2.85, kind: 'move', pan: 0.7, to: 0.15, dur: 0.95, k: 1 });
+  ev.push({ t: out + 3.9, kind: 'welcome', pan: 0 });
 
   // 5) i nomi, lettera per lettera, ognuno con una fascia di luce sulla sua faccia
   const nA = $('.hero__name--l .js-name').textContent.length, nB = $('.hero__name--r .js-name').textContent.length;
-  const tA = out + 2.9, tB = tA + nA * READ.name + 0.5;
+  const tA = out + 6.3, tB = tA + nA * READ.name + 0.5;
   tl.add(() => { nameIn($('.hero__name--l'), READ.name); scan([0], rgb(glow), 0.3, 1.6); say('Massimo'); }, tA)
     .add(() => { nameIn($('.hero__name--r'), READ.name); scan([1], rgb(glow), 0.3, 1.6); say('Guglielmo'); }, tB);
   for (let k = 0; k < nA; k++) ev.push({ t: tA + k * READ.name + 0.05, kind: 'name', k: k, pan: -0.5 });
@@ -996,7 +1131,9 @@ function skipPresentation() {
   html.classList.add('pres-skipped');
   if (music) music.stop();
   if (presTl) presTl.kill();
-  gsap.to(['.pres', '.pres__hair'], { autoAlpha: 0, duration: 0.5 });
+  gsap.to('.pres', { autoAlpha: 0, duration: 0.5 });
+  gsap.killTweensOf(MOVE); MOVE.a = 0; MOVE.b = 0;
+  if (shard) shard.kill();
   gsap.to(P, { dim: 1, duration: 1.1, ease: 'power2.inOut', overwrite: true });
   gsap.to(S, { center: 1, full: 1, duration: 1.2, ease: 'power2.inOut', overwrite: 'auto' });
   gsap.to(CAM, { push: 0, kick: 0, shake: 0, duration: 0.8, ease: 'power2.out', overwrite: true });
@@ -1040,7 +1177,7 @@ function setupScroll() {
   scrollReady = true;
   if (reducedMotion || !useGL) {
     // movimento ridotto o niente WebGL: nessuna scena pinnata, le frasi del manifesto sono testo in pagina
-    gsap.fromTo(['.hero__cue', '.hero__name'], { autoAlpha: 1 }, { autoAlpha: 0.15, ease: 'none', immediateRender: false,
+    gsap.fromTo(['.hero__cue', '.hero__name', '.hero__hi'], { autoAlpha: 1 }, { autoAlpha: 0.15, ease: 'none', immediateRender: false,
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   } else {
     // hero pinnata: le facce si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
@@ -1056,7 +1193,7 @@ function setupScroll() {
       } } })
       .to(S, { scatter: 1, ease: 'power1.in', duration: 0.4 }, 0)
       // valori di partenza espliciti: quando si crea lo scroll i nomi possono essere ancora nascosti
-      .fromTo(['.hero__cue', '.hero__name'], { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', duration: 0.1, immediateRender: false }, 0)
+      .fromTo(['.hero__cue', '.hero__name', '.hero__hi'], { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', duration: 0.1, immediateRender: false }, 0)
       .to(S, { warp: 1, ease: 'power1.in', duration: 0.4 }, 0.3)
       .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.12 }, 0.62)
       .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.16 }, 0.74)
@@ -1240,83 +1377,73 @@ function setupSections() {
       gsap.set(verbs, { rotationX: -90, yPercent: 40, autoAlpha: 0 });
       gsap.set([oa, ob], { x: 0, y: 0 });
       ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.mf__stage', pinSpacing: false });
-      const tl = gsap.timeline({ scrollTrigger: { trigger: mf, start: 'top 70%', end: 'bottom bottom', scrub: 0.7, invalidateOnRefresh: true } });
-      const marks = []; // inizio di ogni quadro, per i suoni
-      // promessa: le lettere cadono in ordine casuale e si posano
-      marks.push(0);
-      tl.set(F('promise'), { autoAlpha: 1 }, 0)
-        .fromTo('.mf__eye', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0)
-        .fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 30, autoAlpha: 0 }, { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', stagger: 0.035 }, 0.05);
-      orbsTo(tl, 0, wide ? [-0.4, 0.05] : [-0.3, 0.26], wide ? [0.4, 0.05] : [0.3, 0.26], 0.8);
-      let t = 0.05 + letters.length * 0.035 + 1.5;
-      tl.to(prom, { scale: 1.06, yPercent: -10, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, t);
-      // posizionamento: le parole si accendono una per una
-      t += 0.35; marks.push(t);
-      tl.set(F('lead'), { autoAlpha: 1 }, t)
-        .fromTo($('.mf__lead', mf), { yPercent: 12 }, { yPercent: 0, duration: 0.6, ease: 'power2.out' }, t)
-        .to(leadW, { opacity: 1, duration: 0.1, stagger: 0.09, ease: 'none' }, t + 0.2);
-      orbsTo(tl, t, wide ? [-0.44, -0.3] : [-0.34, -0.3], wide ? [0.44, 0.3] : [0.34, 0.3]);
-      t += 0.2 + leadW.length * 0.09 + 0.6;
-      tl.to(F('lead'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
-      // le tre frasi del manifesto (solo se non le ha già scritte la presentazione)
-      if (withLines) {
-        const lines = $$('.mf__lines span', mf);
-        t += 0.35; marks.push(t);
-        tl.set(F('lines'), { autoAlpha: 1 }, t);
-        lines.forEach((l, k) => {
-          tl.fromTo(l, { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out' }, t + k * 0.7);
-          if (k < 2) tl.to(l, { autoAlpha: 0.25, duration: 0.3 }, t + k * 0.7 + 0.6);
-        });
-        orbsTo(tl, t, [-0.42, 0.2], [0.42, -0.2]);
-        t += 2.6;
-        tl.to(F('lines'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
-      }
-      // "pochi secondi di attenzione"
-      t += 0.35; marks.push(t);
-      tl.set(F('world'), { autoAlpha: 1 }, t)
-        .fromTo(worldW, { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: 'power3.out', stagger: 0.04 }, t);
-      orbsTo(tl, t, [-0.12, -0.32], [0.12, -0.32], 0.5);
-      t += 0.5 + worldW.length * 0.04 + 1.1;
-      tl.to(F('world'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
-      // i quattro verbi: uno alla volta, ruotano come pagine; le sfere fanno quello che il verbo dice
-      t += 0.35; marks.push(t);
-      tl.set(F('verbs'), { autoAlpha: 1 }, t)
-        .fromTo('.mf__pre', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4 }, t);
+      // A SCATTI, non in scrub: le frasi sono blocchi. Basta un piccolo scroll (STEP, circa il 2–3% della pagina) per
+      // passare al blocco successivo o tornare al precedente; il cambio è un'animazione a tempo, con un colore appena
+      // diverso (testo e alone di fondo) e un suono di cambio.
+      const lines = $$('.mf__lines span', mf);
+      gsap.set(lines, { autoAlpha: 0, y: 50 });
+      const wash = $('.mf__wash', mf);
+      const steps = [];
+      const P2 = (a, b) => [a, b];
+      steps.push({ f: 'promise', orbs: wide ? P2([-0.4, 0.05], [0.4, 0.05]) : P2([-0.3, 0.26], [0.3, 0.26]),
+        in: () => gsap.fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 30, autoAlpha: 0 },
+          { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', stagger: 0.012, overwrite: true }) });
+      steps.push({ f: 'lead', orbs: wide ? P2([-0.44, -0.3], [0.44, 0.3]) : P2([-0.34, -0.3], [0.34, 0.3]),
+        in: () => gsap.fromTo(leadW, { opacity: 0.16 }, { opacity: 1, duration: 0.12, stagger: 0.035, ease: 'none', overwrite: true }) });
+      if (withLines) lines.forEach((l, k) => steps.push({ f: 'lines', orbs: P2([-0.42, 0.2 - k * 0.2], [0.42, -0.2 + k * 0.2]),
+        in: () => lines.forEach((m, j) => gsap.to(m, { autoAlpha: j === k ? 1 : j < k ? 0.25 : 0, y: j <= k ? 0 : 50, duration: 0.5, ease: 'power3.out', overwrite: true })) }));
+      steps.push({ f: 'world', orbs: P2([-0.12, -0.32], [0.12, -0.32]),
+        in: () => gsap.fromTo(worldW, { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: 'power3.out', stagger: 0.04, overwrite: true }) });
       const vPos = wide
         ? [[[-0.05, 0.3], [0.05, 0.3]], [[-0.42, -0.34], [0.42, 0.34]], [[-0.32, 0.02], [0.32, 0.02]], [[-0.03, -0.3], [0.03, 0.3]]]
         : [[[-0.08, 0.3], [0.08, 0.3]], [[-0.36, -0.32], [0.36, 0.32]], [[-0.38, 0.14], [0.38, 0.14]], [[-0.05, -0.28], [0.05, 0.28]]];
-      verbs.forEach((v, k) => {
-        const at = t + 0.3 + k * 1.1;
-        if (k) marks.push(at);
-        tl.to(v, { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, at);
-        orbsTo(tl, at, vPos[k][0], vPos[k][1], 0.5);
-        if (k < verbs.length - 1) tl.to(v, { rotationX: 90, yPercent: -40, autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, at + 0.85);
-      });
-      t += 0.3 + verbs.length * 1.1 + 0.3;
-      tl.to(F('verbs'), { autoAlpha: 0, y: -40, duration: 0.45, ease: 'power2.in' }, t);
-      // la CTA verso le esperienze, tra le due sfere
-      t += 0.35; marks.push(t);
-      tl.set(F('cta'), { autoAlpha: 1 }, t)
-        .fromTo($('.mf__f--cta .cta', mf), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, t);
-      orbsTo(tl, t, wide ? [-0.2, 0] : [-0.36, -0.1], wide ? [0.2, 0] : [0.36, -0.1], 0.5);
-      tl.to({}, { duration: 1.2 }, t + 0.5);
-      tl.fromTo('.mf__prog i', { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: tl.duration() }, 0);
-      // occhiello e suoni: il quadro corrente decide l'etichetta; a ogni quadro nuovo un soffio, ai verbi una nota
+      verbs.forEach((v, k) => steps.push({ f: 'verbs', orbs: vPos[k], verb: k,
+        in: () => verbs.forEach((x, j) => gsap.to(x, j === k
+          ? { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out', overwrite: true }
+          : { rotationX: j < k ? 90 : -90, yPercent: j < k ? -40 : 40, autoAlpha: 0, duration: 0.4, ease: 'power2.in', overwrite: true })) }));
+      steps.push({ f: 'cta', orbs: wide ? P2([-0.2, 0], [0.2, 0]) : P2([-0.36, -0.1], [0.36, -0.1]),
+        in: () => gsap.fromTo($('.mf__f--cta .cta', mf), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', overwrite: true }) });
+
+      const N = steps.length;
+      const STEP = isMobile ? 55 : 70; // vh di scroll per blocco: circa il 2% della pagina
+      mf.style.height = `calc(${N * STEP}vh + 100svh)`;
       const eye = $('.js-mf-eye', mf), eyeTxt = eye.textContent;
-      let shown = -1;
-      tl.eventCallback('onUpdate', () => {
-        const tt = tl.time();
-        let k = -1;
-        marks.forEach((m, i) => { if (tt >= m) k = i; });
-        if (k === shown) return;
-        const fwd = k > shown;
-        shown = k;
+      // colori dei blocchi: il testo passa tra bianco e tinte chiare del tema, l'alone di fondo cambia colore e posto
+      const tone = (k) => {
+        const th = THEMES[current || 'blue'], ot = THEMES[th.other];
+        const ink = ['#f3f2ee', th.glow, '#fff4e8', '#e9f0ff', th.glow, '#f3f2ee'][k % 6];
+        const halo = [th.c1, th.c2, ot.c1, th.glow, th.c1, ot.c2][k % 6];
+        const pos = [[30, 40], [70, 60], [50, 30], [25, 70], [75, 35], [50, 55]][k % 6];
+        return { ink, halo, pos };
+      };
+      let cur = -1;
+      const go = (k) => {
+        if (k === cur) return;
+        const dir = k > cur ? 1 : -1, prev = cur >= 0 ? steps[cur] : null, st = k >= 0 ? steps[k] : null;
+        cur = k;
+        if (prev && (!st || prev.f !== st.f)) gsap.to(F(prev.f), { autoAlpha: 0, y: dir > 0 ? -40 : 40, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true });
         eye.textContent = k <= 1 ? eyeTxt : 'Manifesto';
-        if (k < 0 || !fwd) return;
-        const verbK = k - (marks.length - 1 - verbs.length);
-        if (k === 0) gsap.delayedCall(0, () => { for (let i = 0; i < 14; i++) gsap.delayedCall(i * 0.05, sfx.letter); });
-        else if (verbK >= 0 && verbK < verbs.length) { sfx.note(4 + verbK * 2, 0.05, 0, current || 'blue'); sfx.whoosh(-0.4, 0.4, 0.05, 0.5); }
-        else sfx.whoosh(-0.6, 0.6, 0.07, 0.8);
+        gsap.to('.mf__prog i', { scaleX: (k + 1) / N, duration: 0.5, ease: 'power3.out', overwrite: true });
+        if (!st) { gsap.to(wash, { autoAlpha: 0, duration: 0.4, overwrite: true }); return; }
+        if (!prev || prev.f !== st.f) {
+          gsap.fromTo(F(st.f), { autoAlpha: 0, y: dir > 0 ? 40 : -40, filter: 'blur(6px)' },
+            { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', delay: prev ? 0.15 : 0, overwrite: true });
+          gsap.delayedCall(prev ? 0.15 : 0, st.in);
+        } else st.in();
+        const c = tone(k);
+        gsap.to(mf, { '--mf-ink': c.ink, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+        gsap.to(wash, { autoAlpha: 1, '--wc': c.halo, '--wx': `${c.pos[0]}%`, '--wy': `${c.pos[1]}%`, duration: 0.9, ease: 'power2.inOut', overwrite: true });
+        orbsTo(gsap.timeline(), 0, st.orbs[0], st.orbs[1], 0.7);
+        sfx.change(k, dir, current || 'blue');
+      };
+      ScrollTrigger.create({ trigger: mf, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          // prima che la sezione arrivi in cima si vede già il primo blocco; poi un blocco ogni STEP vh
+          const into = -mf.getBoundingClientRect().top;
+          const k = into < 0 ? 0 : Math.min(N - 1, Math.floor(into / (window.innerHeight * STEP / 100)));
+          go(k);
+        },
+        onLeaveBack: () => go(-1),
       });
     }
   }
@@ -1673,9 +1800,12 @@ function idleScan() {
 }
 
 /* ------------------------------------------------------------------ */
-/* I due mondi paralleli: click su un volto (o sul nome) nella hero     */
+/* I due mondi paralleli: "click and hold" su un volto (o sul nome)  */
 /* ------------------------------------------------------------------ */
-// Massimo è la mente, il codice, tutto il resto; Guglielmo è la strategia. Il mondo vive in world.js.
+// Passando su un volto esce un cerchio "Click and hold". Tenendo premuto l'anello si carica (1,1 s) e il volto trema;
+// a carica piena il volto si scompone e dal punto premuto escono i ricordi (world.js). Durano finché si tiene premuto:
+// lasciando rientrano nel volto, che si ricompone. Su touch: "Touch and hold" (se il dito scorre, è uno scroll).
+// Da tastiera: tenere premuto Spazio o Invio sul nome.
 let faceImgs = [], worlds = null;
 const heroLive = () => presDone && heroShown && !document.body.classList.contains('world-open') && S.scatter < 0.08 && window.scrollY < window.innerHeight * 0.25;
 // rettangolo a schermo di un volto nella hero (dove stanno davvero le particelle)
@@ -1695,33 +1825,131 @@ function faceAt(x, y) {
   });
   return best;
 }
+const HOLD = { i: -1, p: 0, open: false, tw: null, snd: null, sx: 0, sy: 0, touch: false };
 function setupWorlds() {
-  if (!faceImgs[0] || !faceImgs[1]) return;
+  const ring = $('.hold'), arc = $('.hold__arc', ring), label = $('.js-hold-t', ring);
+  if (!ring) return;
+  const touchUI = window.matchMedia('(hover: none)').matches;
+  label.textContent = touchUI ? 'Touch and hold' : 'Click and hold';
   worlds = createWorlds({
-    gsap, sfx, images: faceImgs, isMobile, reducedMotion,
+    THREE, gsap, sfx, isMobile, reducedMotion, webgl: useGL,
     getTheme: () => ({ key: current || 'blue', ...THEMES[current || 'blue'] }),
-    onOpen: () => { if (lenis) lenis.stop(); if (stage) stage.setActive(false); },
-    onClose: () => { if (lenis) lenis.start(); if (stage) stage.setActive(true); },
+    // quando i ricordi coprono tutto lo schermo la scena dei volti smette di disegnare (si riaccende alla chiusura)
+    onCover: (on) => { if (stage) stage.setActive(!on); },
+    onClose: () => { if (lenis) lenis.start(); },
   });
-  // cursore sul volto: diventa una mano; click: si apre il mondo dal punto toccato
-  window.addEventListener('pointermove', (e) => {
-    document.body.classList.toggle('on-face', e.pointerType !== 'touch' && faceAt(e.clientX, e.clientY) >= 0);
-  }, { passive: true });
-  window.addEventListener('click', (e) => {
-    if (e.target.closest('a, button, input, .nav, .sound')) return;
-    const i = faceAt(e.clientX, e.clientY);
-    if (i >= 0) { document.body.classList.remove('on-face'); worlds.open(i, e.clientX, e.clientY); }
-  });
-  // i nomi sono bottoni: stesso mondo, aperto dal centro del volto
-  $$('.js-world').forEach((btn) => btn.addEventListener('click', () => {
-    const i = Number(btn.dataset.world);
-    let x = window.innerWidth / 2, y = window.innerHeight / 2;
-    if (useGL) { const r = faceRect(i); x = r.cx; y = r.cy; } else { const b = btn.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+  // le immagini si caricano in anticipo, appena la hero è pronta e il browser è libero
+  const iv = setInterval(() => {
+    if (!presDone || !heroShown) return;
+    clearInterval(iv);
+    const go = () => { worlds.preload(0); worlds.preload(1); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1200);
+  }, 400);
+
+  const qx = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' }), qy = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
+  let shown = false;
+  const show = (on) => {
+    if (on === shown) return;
+    shown = on;
+    gsap.to(ring, { scale: on ? 1 : 0.4, autoAlpha: on ? 1 : 0, duration: on ? 0.45 : 0.25, ease: on ? 'back.out(1.8)' : 'power2.in', overwrite: 'auto' });
+  };
+  const setArc = () => { arc.style.strokeDashoffset = String(1 - HOLD.p); };
+
+  function press(i, x, y, touch) {
+    if (HOLD.i >= 0 || !worlds) return;
+    HOLD.i = i; HOLD.open = false; HOLD.sx = x; HOLD.sy = y; HOLD.touch = touch;
+    gsap.set(ring, { x, y }); show(true);
+    ring.classList.add('is-hold');
+    LENS.on = false;
+    worlds.preload(i);
+    HOLD.snd = sfx.holdStart ? sfx.holdStart(current || 'blue') : null;
+    gsap.killTweensOf(HOLD); gsap.killTweensOf(DEC[i]);
+    const dur = reducedMotion ? 0.5 : 1.1;
+    HOLD.tw = gsap.timeline()
+      .to(HOLD, { p: 1, duration: dur * (1 - HOLD.p), ease: 'none', onUpdate: setArc }, 0)
+      .to(DEC[i], { v: 0.3, duration: dur, ease: 'power1.in' }, 0)
+      .add(() => enter(i, x, y));
+  }
+  function enter(i, x, y) {
+    HOLD.open = true;
+    if (HOLD.snd) { HOLD.snd.stop(true); HOLD.snd = null; }
+    show(false); ring.classList.remove('is-hold');
+    document.body.classList.remove('on-face');
+    if (lenis) lenis.stop();
+    gsap.to(DEC[i], { v: 1, duration: reducedMotion ? 0.2 : 0.75, ease: 'power2.in' });
     worlds.open(i, x, y);
-  }));
-  // scorciatoia di test: ?world=0|1 apre il mondo appena la hero è pronta
+  }
+  function release() {
+    if (HOLD.i < 0) return;
+    const i = HOLD.i;
+    HOLD.i = -1;
+    if (HOLD.tw) HOLD.tw.kill();
+    if (HOLD.snd) { HOLD.snd.stop(); HOLD.snd = null; }
+    ring.classList.remove('is-hold');
+    gsap.to(HOLD, { p: 0, duration: 0.35, ease: 'power2.out', onUpdate: setArc });
+    if (HOLD.open) {
+      HOLD.open = false;
+      worlds.close();
+      gsap.to(DEC[i], { v: 0, duration: reducedMotion ? 0.2 : 1.2, ease: 'power3.out', delay: reducedMotion ? 0 : 0.3 });
+    } else {
+      gsap.to(DEC[i], { v: 0, duration: 0.5, ease: 'power2.out' });
+      if (HOLD.touch) show(false);
+    }
+  }
+
+  window.addEventListener('pointermove', (e) => {
+    if (HOLD.i >= 0) {
+      // col dito: se si sposta prima che il mondo si apra, sta scorrendo la pagina
+      if (HOLD.touch && !HOLD.open && Math.hypot(e.clientX - HOLD.sx, e.clientY - HOLD.sy) > 12) release();
+      else if (!HOLD.touch && !HOLD.open) { qx(e.clientX); qy(e.clientY); }
+      return;
+    }
+    if (e.pointerType === 'touch') return;
+    const i = faceAt(e.clientX, e.clientY);
+    qx(e.clientX); qy(e.clientY);
+    show(i >= 0);
+    document.body.classList.toggle('on-face', i >= 0);
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { if (HOLD.i < 0) show(false); });
+  window.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || HOLD.i >= 0) return;
+    const btn = e.target.closest('.js-world');
+    if (!btn && e.target.closest('a, button, input, .nav, .sound')) return;
+    let i = btn ? Number(btn.dataset.world) : faceAt(e.clientX, e.clientY);
+    if (i < 0 || !heroLive()) return;
+    press(i, e.clientX, e.clientY, e.pointerType === 'touch');
+  });
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  window.addEventListener('blur', release);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
+  // tenendo premuto non deve partire il menu del tasto destro né la selezione; a mondo aperto il dito non scorre
+  window.addEventListener('contextmenu', (e) => { if (HOLD.i >= 0 || faceAt(e.clientX, e.clientY) >= 0) e.preventDefault(); });
+  window.addEventListener('touchmove', (e) => { if (HOLD.open) e.preventDefault(); }, { passive: false });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') release(); });
+  // da tastiera, sul nome: Spazio o Invio tenuti premuti
+  $$('.js-world').forEach((btn) => {
+    btn.addEventListener('keydown', (e) => {
+      if ((e.key !== ' ' && e.key !== 'Enter') || e.repeat) { if (e.key === ' ' || e.key === 'Enter') e.preventDefault(); return; }
+      e.preventDefault();
+      if (!heroLive()) return;
+      const i = Number(btn.dataset.world);
+      let x, y;
+      if (useGL) { const r = faceRect(i); x = r.cx; y = r.cy; } else { const b = btn.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top - 40; }
+      press(i, x, y, false);
+    });
+    btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
+    btn.addEventListener('click', (e) => e.preventDefault());
+  });
+  // scorciatoia di test: ?world=0|1 tiene premuto da solo per 4 secondi, appena la hero è pronta
   const q = new URLSearchParams(location.search).get('world');
-  if (q === '0' || q === '1') { const iv = setInterval(() => { if (presDone && heroShown) { clearInterval(iv); setTimeout(() => worlds.open(Number(q)), 600); } }, 200); }
+  if (q === '0' || q === '1') {
+    const iw = setInterval(() => {
+      if (!presDone || !heroShown) return;
+      clearInterval(iw);
+      setTimeout(() => { const i = Number(q), r = useGL ? faceRect(i) : { cx: innerWidth / 2, cy: innerHeight / 2 }; press(i, r.cx, r.cy, false); setTimeout(release, 4500); }, 800);
+    }, 200);
+  }
 }
 
 async function start() {
@@ -1781,7 +2009,7 @@ async function start() {
   document.addEventListener('focusin', (e) => { if (e.target.matches('a, button') && e.target.matches(':focus-visible')) hoverFx(e.target); });
   document.addEventListener('click', (e) => {
     const el = e.target.closest('a, button');
-    if (el && !el.matches('.js-pick, .js-pb, .end__btn, .js-sound')) sfx.click();
+    if (el && !el.matches('.js-pick, .js-pb, .end__btn, .js-sound, .js-world')) sfx.click();
   });
   // ancore morbide con Lenis (freccia, nav, torna su)
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -1803,4 +2031,4 @@ if (auto && THEMES[auto]) {
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
   }, 100);
 }
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE });

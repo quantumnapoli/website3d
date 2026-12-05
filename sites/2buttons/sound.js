@@ -433,15 +433,43 @@ export function presentation(theme, T) {
     else if (e.kind === 'glyph') tic(t, 6500 + e.r * 2500, 0.012, e.pan, 6, 0.006);
     else if (e.kind === 'del') tic(t, 2200 - e.r * 900, 0.03, e.pan, 6);
     else if (e.kind === 'out') tic(t, 5000 + e.r * 3000, 0.014, e.pan, 6, 0.008);
-    else if (e.kind === 'line') {
-      // il filo di luce: una sinusoide pura che sale appena e si apre nello stereo, quasi un respiro
-      { const ft = fit(t, 1.6); if (ft) {
-        const o = ctx.createOscillator(); o.type = 'sine';
-        o.frequency.setValueAtTime(base * 4, ft[0]); o.frequency.exponentialRampToValueAtTime(base * 6, ft[0] + 0.9);
-        const g = ctx.createGain(); env(g, ft[0], 0.25, 0.018, 0.2, 1.1);
-        const pn = panner(0); if (pn.pan) { pn.pan.setValueAtTime(-0.4, ft[0]); pn.pan.linearRampToValueAtTime(0.4, ft[0] + 1.4); }
-        o.connect(g).connect(pn); toBus(pn, 0.8); o.start(ft[0]); o.stop(ft[0] + 1.8); nodes.push(o);
+    else if (e.kind === 'glitch') {
+      // la parola impazzisce: scatti digitali secchi e qualche bip quadro
+      tic(t, 1800 + e.r * 6000, 0.03, e.pan, 3, 0.02);
+      if (e.r > 0.55) ping(t, base * 8 * (1 + e.r), 0.03, 0.008, e.pan, 'square', 0.2);
+    }
+    else if (e.kind === 'shatter') {
+      // si frantuma: un colpo d'aria che si chiude, un corpo grave e sessanta granelli sparsi nello stereo
+      { const ft = fit(t, 1.2); if (ft) {
+        const n = noise(1.4); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
+        bp.frequency.setValueAtTime(5200, ft[0]); bp.frequency.exponentialRampToValueAtTime(380, ft[0] + 1.1);
+        const g = ctx.createGain(); env(g, ft[0], 0.004, 0.09, 0, 1.1);
+        n.connect(bp).connect(g); toBus(g, 0.6); n.start(ft[0]); n.stop(ft[0] + 1.3); nodes.push(n);
       } }
+      ping(t, base, 0.9, 0.06, 0, 'sine', 0.5);
+      for (let k = 0; k < 60; k++) tic(t + Math.pow(Math.random(), 1.6) * 0.9, 2500 + Math.random() * 7000, 0.016 + Math.random() * 0.02, (Math.random() - 0.5) * 1.8, 6, 0.006);
+    }
+    else if (e.kind === 'stream') {
+      // le particelle volano nel volto: granelli che salgono e si stringono verso il suo lato
+      const n = 34;
+      for (let k = 0; k < n; k++) { const u = k / n; tic(t + u * e.dur + Math.random() * 0.03, 3000 + u * 4200, 0.016 * (1 - u * 0.5), e.pan * (0.4 + u * 0.6), 7, 0.005); }
+    }
+    else if (e.kind === 'move') {
+      // traslazione punto per punto: una cascata velocissima di granelli che corre dal lato al centro e una nota che sale
+      const n = 48;
+      for (let k = 0; k < n; k++) { const u = k / n; tic(t + u * e.dur, 2200 + u * 5200 + Math.random() * 400, 0.032 * Math.sin(Math.PI * (u * 0.9 + 0.05)), e.pan + (e.to - e.pan) * u, 6, 0.006); }
+      { const ft = fit(t, e.dur + 0.4); if (ft) {
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(fr(e.k * 2), ft[0]); o.frequency.exponentialRampToValueAtTime(fr(e.k * 2 + 5), ft[0] + e.dur);
+        const g = ctx.createGain(); env(g, ft[0], 0.08, 0.03, e.dur * 0.6, 0.5);
+        const pn = panner(e.pan); if (pn.pan) { pn.pan.setValueAtTime(e.pan, ft[0]); pn.pan.linearRampToValueAtTime(e.to, ft[0] + e.dur); }
+        o.connect(g).connect(pn); toBus(pn, 0.6); o.start(ft[0]); o.stop(ft[0] + e.dur + 0.7); nodes.push(o);
+      } }
+    }
+    else if (e.kind === 'welcome') {
+      ping(t, fr(5), 1.8, 0.04, -0.2, 'sine', 0.8, 0.01);
+      ping(t + 0.12, fr(7), 1.6, 0.03, 0.2, 'sine', 0.8, 0.01);
+      ping(t + 0.24, fr(9), 1.4, 0.02, 0, 'sine', 0.85, 0.01);
     }
     else if (e.kind === 'word') { ping(t, fr(e.k), 0.42, 0.035, e.pan * 0.6, 'sine', 0.55); }
     else if (e.kind === 'name') { ping(t, fr(e.k), 0.6, 0.03, e.pan, 'sine', 0.65); ping(t, fr(e.k) * 2, 0.1, 0.008, e.pan, 'triangle', 0.6); }
@@ -473,29 +501,108 @@ export function presentation(theme, T) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mondi paralleli (world.js)                                          */
+/* Mondi paralleli (world.js): click and hold, ricordi                 */
 /* ------------------------------------------------------------------ */
-// apertura del portale: un soffio che sale, una nota pura che si apre e un granello digitale in cima
-export function worldOpen(theme = 'blue') {
-  if (!ready()) return;
+// carica dell'anello: una nota che sale e granelli sempre più fitti; si spegne se si lascia prima
+export function holdStart(theme = 'blue') {
+  if (!ready()) return { stop() {} };
   const t = ctx.currentTime, f = VOICE[theme].chord[0];
-  hiss(t, 300, 4200, 1.1, 0.05, 0, 1.4, 0.6, 0.4);
-  tone('sine', f, f * 2, t, 1.2, 0.05, 0.7, 0.05);
-  blip(t + 0.9, f * 6, 0.4, 0.02, 0.3, 'sine', 0.8);
-  blip(t + 1.0, f * 9, 0.3, 0.012, -0.3, 'triangle', 0.8);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 1.0);
+  send(g, 0.5);
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 3, t + 1.1);
+  const o2 = ctx.createOscillator(); o2.type = 'triangle';
+  o2.frequency.setValueAtTime(f * 1.5, t); o2.frequency.exponentialRampToValueAtTime(f * 4.5, t + 1.1);
+  const g2 = ctx.createGain(); g2.gain.value = 0.25;
+  o.connect(g); o2.connect(g2).connect(g);
+  o.start(t); o2.start(t);
+  const ticks = [];
+  for (let k = 0; k < 16; k++) {
+    const u = k / 16, tt = t + Math.pow(u, 0.7) * 1.05;
+    const b = ctx.createOscillator(); b.type = 'sine'; b.frequency.value = 3000 + u * 3200;
+    const bg = ctx.createGain(); env(bg, tt, 0.002, 0.25, 0, 0.025);
+    const pn = panner((Math.random() - 0.5) * 0.8);
+    b.connect(bg).connect(pn).connect(g); b.start(tt); b.stop(tt + 0.06); ticks.push(b);
+  }
+  return {
+    // done = la carica è arrivata in fondo: la nota si lascia andare, non viene tagliata
+    stop(done = false) {
+      const n = ctx.currentTime;
+      g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), n);
+      g.gain.exponentialRampToValueAtTime(0.0001, n + (done ? 0.6 : 0.22));
+      if (!done) { o.frequency.cancelScheduledValues(n); o.frequency.setValueAtTime(o.frequency.value, n); o.frequency.exponentialRampToValueAtTime(f * 0.7, n + 0.22); }
+      [o, o2].forEach((x) => x.stop(n + 0.7));
+      ticks.forEach((x) => { try { x.stop(n + 0.01); } catch { /* già fermo */ } });
+    },
+  };
 }
-// ogni fotogramma che lampeggia: un tic appena udibile (più acuto nel mondo del codice)
-let lastShot = 0;
-export function worldShot(mind = true) {
-  if (!ready()) return;
-  const now = performance.now(); if (now - lastShot < 90) return; lastShot = now;
-  const t = ctx.currentTime;
-  hiss(t, mind ? 6200 + Math.random() * 2500 : 2600 + Math.random() * 1500, mind ? 6200 : 2600, 0.012, 0.012, (Math.random() - 0.5) * 1.2, 7, 0.2, 0.0008);
+
+// i ricordi: fruscio di vinile, tre note ovattate che ondeggiano come un nastro vecchio; a ogni immagine uno scratch e,
+// a volte, un frammento di melodia che cala appena. Alla chiusura il nastro rallenta e si ferma.
+export function memOpen(theme = 'blue') {
+  if (!ready()) return { cut() {}, stop() {} };
+  const t = ctx.currentTime, f = VOICE[theme].chord[0];
+  const master = ctx.createGain(); master.gain.setValueAtTime(0.0001, t); master.gain.exponentialRampToValueAtTime(1, t + 0.7);
+  send(master, 0.7);
+  hiss(t, 200, 3200, 0.9, 0.05, 0, 1.2, 0.7, 0.3);
+  // fruscio: crepitii radi su un velo di rumore
+  const len = ctx.sampleRate * 3, cb = ctx.createBuffer(1, len, ctx.sampleRate), d = cb.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() < 0.0009 ? (Math.random() * 2 - 1) * (0.4 + Math.random() * 0.6) : (Math.random() * 2 - 1) * 0.012;
+  const cr = ctx.createBufferSource(); cr.buffer = cb; cr.loop = true;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+  const cg = ctx.createGain(); cg.gain.value = 0.3;
+  cr.connect(hp).connect(cg).connect(master); cr.start(t);
+  // il ricordo: note ovattate con oscillazione del nastro (wow lento e flutter veloce)
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; lp.Q.value = 0.4;
+  lp.connect(master);
+  const oscs = [], lfos = [];
+  [[0.5, 0.05], [0.75, 0.035], [1.2, 0.02]].forEach(([m, peak], k) => {
+    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f * m;
+    const wow = ctx.createOscillator(); wow.frequency.value = 0.45 + k * 0.13; const wg = ctx.createGain(); wg.gain.value = 16;
+    const fl = ctx.createOscillator(); fl.frequency.value = 5.5 + k; const fg = ctx.createGain(); fg.gain.value = 4;
+    wow.connect(wg).connect(o.detune); fl.connect(fg).connect(o.detune);
+    const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(peak, t + 1.2 + k * 0.3);
+    o.connect(og).connect(lp);
+    o.start(t); wow.start(t); fl.start(t);
+    oscs.push(o); lfos.push(wow, fl);
+  });
+  const SCALE = [1, 9 / 8, 6 / 5, 3 / 2, 9 / 5, 2];
+  return {
+    cut() {
+      const n = ctx.currentTime;
+      // scratch: rumore stretto che corre su e giù come un disco tirato con la mano
+      const sn = noise(0.3); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 4;
+      const up = Math.random() < 0.5;
+      bp.frequency.setValueAtTime(up ? 500 : 2600, n);
+      bp.frequency.exponentialRampToValueAtTime(up ? 2800 : 350, n + 0.09);
+      bp.frequency.exponentialRampToValueAtTime(up ? 700 : 1800, n + 0.17);
+      const sg = ctx.createGain(); env(sg, n, 0.004, 0.06, 0.05, 0.12);
+      const pn = panner((Math.random() - 0.5) * 1.2);
+      sn.connect(bp).connect(sg).connect(pn).connect(master); sn.start(n); sn.stop(n + 0.32);
+      if (Math.random() < 0.45) {
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.value = f * 2 * SCALE[(Math.random() * SCALE.length) | 0];
+        o.detune.setValueAtTime(0, n); o.detune.linearRampToValueAtTime(-45, n + 0.7);
+        const g = ctx.createGain(); env(g, n + 0.03, 0.08, 0.035, 0.1, 0.6);
+        o.connect(g).connect(lp); o.start(n); o.stop(n + 0.9);
+      }
+    },
+    stop() {
+      const n = ctx.currentTime;
+      master.gain.cancelScheduledValues(n); master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), n);
+      master.gain.exponentialRampToValueAtTime(0.0001, n + 0.8);
+      oscs.forEach((o) => { o.frequency.setValueAtTime(o.frequency.value, n); o.frequency.exponentialRampToValueAtTime(o.frequency.value * 0.35, n + 0.7); o.stop(n + 0.9); });
+      lfos.forEach((o) => o.stop(n + 0.9)); cr.stop(n + 0.9);
+      hiss(n, 2600, 220, 0.6, 0.035, 0, 1.4, 0.5, 0.02);
+    },
+  };
 }
-// chiusura: la nota scende e si spegne
-export function worldClose() {
+
+// cambio di frase nel manifesto: un fruscio breve nel verso dello scroll e due note pure
+export function change(k = 0, dir = 1, theme = 'blue') {
   if (!ready()) return;
-  const t = ctx.currentTime;
-  hiss(t, 3600, 260, 0.8, 0.04, 0, 1.4, 0.5, 0.02);
-  tone('sine', 660, 220, t, 0.7, 0.035, 0.6, 0.01);
+  const t = ctx.currentTime, f = VOICE[theme].chord[0] * 2 * PENTA[((k % PENTA.length) + PENTA.length) % PENTA.length];
+  hiss(t, dir > 0 ? 1800 : 5200, dir > 0 ? 5200 : 1800, 0.12, 0.03, 0, 3, 0.2);
+  blip(t + 0.02, f, 0.35, 0.035, -0.2, 'sine', 0.55);
+  blip(t + 0.09, f * 1.5, 0.3, 0.022, 0.2, 'sine', 0.6);
 }

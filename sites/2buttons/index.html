@@ -51,9 +51,8 @@
       </button>
     </div>
 
-    <!-- presentazione: le frasi vengono lette lettera per lettera (GSAP), filo di luce della transizione, testo per gli screen reader, "Salta" -->
+    <!-- presentazione: le frasi vengono lette lettera per lettera (GSAP), "unforgettable." si frantuma nei volti, testo per gli screen reader, "Salta" -->
     <div class="pres" aria-hidden="true"><p class="pres__t"><span class="pres__l js-l1"></span><span class="pres__l pres__l--2 js-l2"></span></p></div>
-    <div class="pres__hair" aria-hidden="true"></div>
     <p class="sr-only js-pres-live" aria-live="polite"></p>
     <button class="pres__skip js-skip" hidden>Skip intro <span aria-hidden="true">→</span></button>
   </div>
@@ -82,8 +81,9 @@
           <img src="media/face-a.webp" alt="" width="576" height="800">
           <img src="media/face-b.webp" alt="" width="576" height="800">
         </div>
-        <button type="button" class="hero__name hero__name--l js-world" data-world="0" aria-label="Massimo: enter the mind"><b>01</b> <span class="js-name">Massimo</span> <small>The mind</small></button>
-        <button type="button" class="hero__name hero__name--r js-world" data-world="1" aria-label="Guglielmo: enter the strategy"><b>02</b> <span class="js-name">Guglielmo</span> <small>The strategy</small></button>
+        <button type="button" class="hero__name hero__name--l js-world" data-world="0" aria-label="Massimo, the mind: press and hold to enter his memories"><b>01</b> <span class="js-name">Massimo</span> <small>The mind</small></button>
+        <button type="button" class="hero__name hero__name--r js-world" data-world="1" aria-label="Guglielmo, the strategy: press and hold to enter his memories"><b>02</b> <span class="js-name">Guglielmo</span> <small>The strategy</small></button>
+        <div class="hero__hi"><p class="hero__welcome js-welcome">Welcome</p><p class="hero__what js-what">Design strategy agency</p></div>
         <h1 class="sr-only" id="hero-title">Create something they’ll talk about.</h1>
         <div class="hero__cue" aria-hidden="true">
           <p class="hero__scrollcue"><i></i>Scroll</p>
@@ -94,6 +94,7 @@
     <!-- 02 RACCONTO: subito dopo le due facce, la promessa e il manifesto, un quadro alla volta a tutto schermo -->
     <section class="mf" id="manifesto" aria-labelledby="mf-title">
       <div class="mf__stage" data-orbs="mf">
+        <div class="mf__wash" aria-hidden="true"></div>
         <div class="mf__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         <p class="eyebrow mf__eye"><span>02</span> <span class="js-mf-eye">Immersive digital experience studio</span></p>
         <div class="mf__f mf__f--promise" aria-hidden="true">
@@ -380,15 +381,22 @@
     </footer>
   </main>
 
-  <!-- MONDI PARALLELI: si aprono cliccando un volto (o un nome) nella hero; il disegno è in world.js -->
-  <div class="world" role="dialog" aria-modal="true" aria-label="Parallel world" hidden>
+  <!-- "CLICK AND HOLD": il cerchio che segue il puntatore sopra i volti della hero; l'anello si carica tenendo premuto -->
+  <div class="hold" aria-hidden="true">
+    <span class="hold__disc"></span>
+    <svg viewBox="0 0 100 100"><circle class="hold__track" cx="50" cy="50" r="48" pathLength="1"/><circle class="hold__arc" cx="50" cy="50" r="48" pathLength="1"/></svg>
+    <span class="hold__t js-hold-t">Click and hold</span>
+  </div>
+
+  <!-- MONDI PARALLELI: i ricordi che escono dal volto finché si tiene premuto; il disegno è in world.js -->
+  <div class="world" role="region" aria-live="polite" aria-label="Parallel world" hidden>
     <canvas class="world__cv" aria-hidden="true"></canvas>
     <div class="world__ui">
       <p class="world__k js-world-k">01</p>
       <p class="world__t js-world-t">Massimo</p>
       <p class="world__s js-world-s">The mind.</p>
     </div>
-    <button type="button" class="world__x js-world-x">Back <span aria-hidden="true">Esc</span></button>
+    <p class="world__hint" aria-hidden="true">Release to come back</p>
   </div>
 </body>
 </html>

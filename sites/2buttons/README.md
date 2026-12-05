@@ -10,6 +10,55 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (5 dicembre 2026, notte fonda): ricordi tenendo premuto, "unforgettable" che esplode, manifesto a scatti
+
+> I 2 mondi fanno schifo. Devono essere immagini a parte, con uno scratch di suoni come se fossero dei ricordi, e devono durare fin quando si tiene premuto. Quando vai su uno dei 2 personaggi ti esce un cerchio con la scritta "Click and hold" e un loading quando si clicca. Tutte queste immagini che scorrono, di codici ma anche di design, le puoi prendere dagli screenshot mettendole un po' rovinate, come se fosse un pensiero. Le prendi dal portfolio: il portfolio è questo. https://website3d-indice.netlify.app/ Prendi appunto degli screenshot da questi siti o varie cose. https://website3d-libreria-effetti.netlify.app/#055_liquid_chroma_shader https://website3d-libreria-effetti.netlify.app/ Prendi anche un po' di elementi da qui: posso utilizzare il morph per le immagini. Nel secondo blocco, quando crei i vari testi, fai cambiare leggermente: saranno dei blocchi che scorrono. Quindi, quando scorro e supero il 2% o il 3% di scroll, deve andare alla frase successiva. Puoi cambiare anche un poco il colore in modo da far vedere che è cambiato; ci deve essere un suono di cambiamento. Per quanto riguarda la parte iniziale, alle foto ci deve essere un effetto in cui l'immagine si distrugge con un suono. E poi le foto non si spostano, ma si traslano.
+>
+> Da qui la scritta "unforgettable" deve fare qualche effetto incredibile e le facce si spostano non tutte insieme, ma magari punto per punto. Quindi io direi una specie di traslazione molto veloce, anche con dei suoni. Quindi si sposta "unforgettable" e fa qualcosa di incredibile. Poi prima si sposta Massimo e dopo si sposta Guglielmo. A quel punto, al centro, quando si fa welcome, design strategy agency. E poi metti la possibilità, quando vado su una delle foto, di far uscire un cerchio con click and hold, e fai poi l'effetto: le facce si scompongono ed escono queste immagini incredibili.
+
+Come è stata applicata (supera il filo di luce e i mondi a click della revisione "transizione finissima"):
+
+- **"unforgettable." fa qualcosa di incredibile, poi si distrugge** (`glitchWord()` e `shatterWord()` in `main.js`):
+  "You have to be" sale e si sfoca; "unforgettable." impazzisce per mezzo secondo (glifi rimescolati, scatti laterali,
+  canali rosso e blu sfasati, classe `.pres__l.is-glitch`), poi la parola viene campionata su un canvas e **si frantuma
+  in migliaia di particelle** (fino a 6000 su desktop, 2600 su mobile) che volano a turbine e si posano dentro i due
+  volti. Suoni: scatti digitali secchi (`glitch`), un colpo d'aria che si chiude con sessanta granelli nello stereo
+  (`shatter`), due flussi di granelli verso i volti (`stream`).
+- **Le foto non si spostano, si traslano punto per punto** (uniform `uMove` nello shader dei volti): ogni punto parte
+  con un ritardo che dipende da quanto è lontano dal centro e da un caso suo, vola in avanti in profondità e si posa nel
+  nuovo posto, così il volto attraversa lo schermo come una scia. **Prima Massimo, poi Guglielmo** (0,95 s ciascuno,
+  il secondo parte 0,75 s dopo). Suono: una cascata velocissima di granelli che corre dal lato al centro e una nota che
+  sale (`move`).
+- **"Welcome / Design strategy agency"** al centro: nasce grande in mezzo allo schermo con una decodifica e tre note
+  pure (`welcome`), poi scende al suo posto tra i due volti, sopra "Scroll", dove resta nella hero.
+- **"Click and hold"**: passando sopra un volto il cursore diventa un cerchio con la scritta "Click and hold" ("Touch
+  and hold" sui touch). Tenendo premuto l'anello si carica in 1,1 s con una nota che sale e tic sempre più fitti
+  (`holdStart`), e intanto il volto comincia a tremare e a sfaldarsi. A carica piena **il volto si scompone**
+  (`uDecomp`: i punti esplodono verso lo schermo) e **dal volto escono i ricordi**. Se si lascia prima, l'anello torna
+  indietro e il volto si ricompone. Da tastiera: tenere premuto Spazio o Invio sul nome.
+- **I ricordi** (`world.js`, riscritto): durano **finché si tiene premuto**; lasciando, il volto si ricompone e lo scroll
+  riparte. Sono immagini a parte, **screenshot rovinati come un pensiero** (desaturati, sfocati, neri sollevati,
+  compressione pesante, graffi, polvere, bande sfalsate, grana, vignetta) in `media/mem/`:
+  - **Massimo (`m01–m16`)**: il codice vero del sito (`main.js`, `sound.js`, il motore, `style.css`) alternato ai
+    poster e alle schermate della libreria di effetti (055 liquid chroma shader, 051, 085, 056, 084, 080, 087, 089);
+  - **Guglielmo (`g01–g16`)**: il portfolio (pagina indice e anteprime di Rockburger, FOLD, PLAYFORM, CHROMA, KINETIC,
+    Smash a Moroma, Mando Firenze) e i documenti di strategia e concept della repo (`CONCEPTS.md`, storyboard,
+    collezione Vol. 02, prompt base, concept di 2Buttons).
+  - Sul fondo un'immagine si trasforma nell'altra con un **morph liquido** (rumore che scorre, come l'effetto 055);
+    davanti passano verso l'alto 5 schede (3 su mobile) che escono dal punto premuto. Ogni 0,6–0,9 s un taglio con
+    strappo e aberrazione cromatica. Suono (`memOpen`): fruscio di vinile, tre note ovattate che ondeggiano come un
+    nastro, **uno scratch a ogni immagine** e a volte un frammento di melodia; lasciando, il nastro rallenta e si ferma.
+  - Senza WebGL: le stesse immagini in sequenza (`.world__img`).
+- **Manifesto a scatti** (il secondo blocco): non più in scrub. Le frasi sono blocchi; ogni **70 vh di scroll su
+  desktop e 55 vh su mobile** (circa il 2% della pagina, lunga circa 36 schermi) si passa alla frase successiva, o si
+  torna alla precedente. A ogni cambio il blocco esce e il nuovo entra, il **colore del testo cambia appena**
+  (`--mf-ink`, tra bianco e tinte chiare del tema), un **alone di colore** di fondo cambia tinta e posto (`.mf__wash`),
+  le due sfere si spostano e c'è un **suono di cambio** (fruscio nel verso dello scroll e due note pure, `change`).
+- **Da dove vengono le immagini**: `website3d-indice.netlify.app` e `website3d-libreria-effetti.netlify.app` non sono
+  raggiungibili dal container (proxy), quindi gli screenshot sono stati fatti dai sorgenti di quei due siti nella repo
+  (rami `vm/beautiful-volta-t7q9ht`, cartella `sites/indice`, e `vm/modest-knuth-itf85r`, cartelle `docs/gsap` e
+  poster del catalogo), serviti in locale; le pagine di codice sono rese con Pygments. Rovinatura: Pillow, 1200×750 WebP.
+
 ### Revisione del committente (5 dicembre 2026, sera): tornano i bottoni, facce al centro, testi in inglese
 
 > lavoriamo solo su https://duebuttons.netlify.app
@@ -68,7 +117,7 @@ Come è stata applicata:
 - Al click sul bottone le mezze facce si riempiono subito nei volti interi (2,4 s), ai lati delle scritte; con
   l'esplosione vanno accostate al centro per la hero.
 
-### Revisione del committente (5 dicembre 2026, notte): transizione finissima, effetti più deboli, mondi paralleli
+### Revisione del committente (5 dicembre 2026, notte): transizione finissima, effetti più deboli, mondi paralleli (transizione e mondi superati dalla revisione sopra)
 
 > Non mi piace la transizione dopo "Unforgettable". Prima era estrema, ora non c'è proprio: crea una transizione finissima. Sui due volti puoi fare l'effetto, ma deve essere molto inferiore. Quando clicchi sulla faccia deve accadere qualcosa: si deve aprire una specie di mondo parallelo in cui si vedono immagini velocissime di tutto il codice. Massimo è la mente, il codice, tutto il resto, mentre Guglielmo è la strategia. Quando ci passi sopra col mouse, l'effetto del raggio deve essere più stretto; quando ci clicchi sopra, deve apparire un mondo parallelo stile https://resn.co.nz/
 
@@ -207,8 +256,8 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
      simboli e si fissa);
   2. "online." si cancella da destra e diventa "beautiful.";
   3. tutto si cancella veloce, poi "You have to be / unforgettable.";
-  4. un filo di luce di 1 px nasce dal cursore e attraversa lo schermo, le lettere salgono e si sfocano, il filo si
-     sdoppia verso i bordi; i volti tornano alla luce piena e scivolano **accostati al centro**;
+  4. "unforgettable." impazzisce e si frantuma in particelle che volano dentro i volti; poi i volti si **traslano punto
+     per punto** accostati al centro, prima Massimo e poi Guglielmo; al centro nasce "Welcome / Design strategy agency";
   5. "Massimo" e "Guglielmo" lettera per lettera, ciascuno con una fascia di luce sulla propria faccia.
   - "Skip intro" salta al punto finale.
   - Dove il browser blocca l'audio, il bottone del suono dice "Turn sound on" e il suono parte al primo gesto, dal
@@ -217,12 +266,13 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   (su mobile accanto, nel vuoto), "Scroll" in basso. Nessun trascinamento.
   - Effetti (leggeri): una **lente** stretta che scosta e accende appena le particelle sotto il puntatore; una fascia
     di luce sottile che scende sulle facce ogni 7 secondi; passando su un tasto, una fascia dell'altro colore (`hoverFx()`).
-  - **Click sul volto** (o sul nome): si apre il mondo parallelo di quella persona (`world.js`, vedi la revisione).
+  - **Click and hold sul volto** (o sul nome): un cerchio segue il puntatore, l'anello si carica, il volto si scompone e
+    ne escono i ricordi di quella persona, che restano finché si tiene premuto (`world.js`, vedi la revisione).
 - **Scroll dalla hero** (pinnata): le facce si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
   lampo bianco, e dal lampo rinascono i due bottoni.
 - **I due bottoni ci seguono in tutto il sito**: le sfere blu e rossa raggiungono i punti di ancoraggio (`.oa` blu, `.ob`
   rosso) della zona `[data-orbs]` più vicina al centro dello schermo.
-- **Sezioni** (testi in inglese, scritti minimal): manifesto, "Don’t watch. Step in.", servizi, "Two buttons. One
+- **Sezioni** (testi in inglese, scritti minimal): manifesto (a scatti: una frase ogni 70 vh, 55 su mobile, con colore e suono di cambio), "Don’t watch. Step in.", servizi, "Two buttons. One
   direction.", metodo, portfolio con i dieci siti della repo, contatto ("Let’s start with your idea."). Gli effetti
   GSAP delle sezioni sono quelli della versione precedente (vedi checklist).
 - **Suoni** (`sound.js`, Web Audio sintetizzato, minimal e digitali): ronzio all'hover dei bottoni, tic e nota breve al
@@ -253,9 +303,13 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   zero errori in console.
 - `prefers-reduced-motion`: niente presentazione, i volti interi sono già al centro; nessuna scena pinnata.
 - `?nogl`: forza il fallback senza WebGL (i due volti interi in scala di grigi su gradiente CSS); i mondi si aprono dai nomi.
-- `?world=0` o `?world=1` (con `?pick=…`): apre il mondo di Massimo o di Guglielmo appena la hero è pronta.
-- Mondi verificati il 5 dicembre su desktop e mobile: click e tocco sul volto, click sul nome, Esc e "Back", focus su
-  "Back" all'apertura e di nuovo sull'elemento di partenza alla chiusura, scroll che riparte, zero errori in console.
+- `?world=0` o `?world=1` (con `?pick=…`): tiene premuto il volto di Massimo o di Guglielmo per 4,5 s appena la hero è
+  pronta. Con `?debug` ci sono anche `__faceRect(i)`, `__worlds()`, `__DEC`, `__HOLD`, `__MOVE`.
+- Verificati il 5 dicembre su desktop 1440×900 e mobile 390×844: glitch e frantumazione di "unforgettable.", particelle
+  nei volti, traslazione punto per punto (Massimo e poi Guglielmo), Welcome al centro e poi al suo posto; cerchio "Click
+  and hold" / "Touch and hold", carica, scomposizione, ricordi aperti finché si tiene premuto (mouse e tocco lungo),
+  chiusura al rilascio con volto ricomposto; manifesto a scatti con colore e alone; `?nogl`, reduced motion e "Skip
+  intro"; zero errori in console. Nel container il rendering è software e i tempi della presentazione rallentano.
 
 ## Checklist
 
@@ -278,7 +332,12 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 - URL: https://duebuttons.netlify.app (Netlify `duebuttons`). `2buttons.netlify.app` è già preso da un altro account:
   serve un altro nome o un dominio proprio. `2buttonsnew` non esiste più nella repo; il sito Netlify omonimo va
   cancellato dalla dashboard.
-- Stato: loader, scelta coi due bottoni, presentazione letta con suoni minimal, mondi paralleli sui volti, volti interi in hero e homepage completa (in inglese).
+- Stato: loader, scelta coi due bottoni, presentazione letta con suoni minimal, "unforgettable." che si frantuma nei
+  volti, traslazione punto per punto, "Welcome", click and hold con i ricordi, manifesto a scatti e homepage completa (in inglese).
+- Ricordi, come rigenerarli: `media/mem/` contiene 32 WebP 1200×750 (circa 1,1 MB). Sorgenti: screenshot dei siti
+  indice e libreria effetti serviti in locale dai rami indicati nella revisione, pagine di codice rese con Pygments,
+  documenti Markdown resi a pagina; poi rovinatura con Pillow (desaturazione, sfocatura, neri sollevati, JPEG a qualità
+  22, graffi, polvere, bande sfalsate, grana, vignetta).
 - Volti interi, come rigenerarli: ritaglio della foto scontornata attorno alla testa (centro x della testa, cima dei
   capelli, mento: Massimo 216/4/252, Guglielmo 201/11/246 nelle PNG `persona-*`), altezza = (mento − cima) / 0,62,
   larghezza = altezza × 0,72, cima a −4%; ridimensionato a 576×800 (Lanczos), scala di grigi con autocontrasto e
