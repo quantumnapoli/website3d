@@ -333,6 +333,23 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "2buttonsnew",
+      "name": "2Buttons PLAY",
+      "sector": "agency",
+      "status": "wip",
+      "lab": false,
+      "category": "Agenzia · sito proprio (alternativa flat)",
+      "concept": "Versione alternativa del sito 2Buttons: flat a campiture piene, un sequencer sintetizzato fa da orologio e ogni colpo muove la scena. I due bottoni 3D si premono a tempo, i punti formano i ritratti a mezzatinta di Massimo e Guglielmo, lo scroll monta gli oggetti pezzo per pezzo, cambia colore alla pagina e fa nascere forme che suonano una nota. Nel metodo i due pulsanti accendono metà della musica ciascuno.",
+      "colors": {
+        "bg": "#f1ede2",
+        "fg": "#121217",
+        "accent": "#2443e8"
+      },
+      "netlify": "2buttonsnew",
+      "siteId": "21bc2006-2b3e-44b1-8528-dc61b816967a",
+      "url": "https://2buttonsnew.netlify.app"
     }
   ]
 }
