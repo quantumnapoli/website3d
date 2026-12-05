@@ -10,6 +10,26 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (7 dicembre 2026): video dei siti nel portfolio
+
+> Dovresti inserire dei video per il portfolio, per tutti i siti. Non li hai messi.
+
+Come è stata applicata:
+
+1. **Video nella galleria** (`work.js`): ogni lavoro può avere un video, indicato con `data-video` sull'immagine della
+   card (`<img src="media/work/<nome>.webp" data-video="media/work/<nome>.mp4" …>`). Il video diventa la texture del
+   piano WebGL, quindi tiene tutti gli effetti: sipario ad arco, morph al passaggio del mouse, piega con lo scroll
+   veloce, apertura a tutto schermo nella scheda. Si scarica solo quando la card si avvicina allo schermo e gira solo
+   finché è in vista o aperta; fino al primo fotogramma si vede la copertina. Con movimento ridotto resta la copertina.
+2. **Il video è la registrazione dello scroll del sito vero**, dalla hero al footer (1280×800 ridotto a 960×600, H.264,
+   circa 13 s in loop, senza audio, circa 1,5 MB). Nessun video generato: nel portfolio deve vedersi il lavoro reale.
+3. **Wild Hop ha il suo video** (`media/work/wildhop.mp4`). Gli altri undici siti (Ecohome Specialist, Speaqi Guides,
+   Futura Dischi, Studio Crom Animation, Ileven, Gravity, Stadio Maradona, Anyma, Emanuele Esposito, Testudo Guscio,
+   Immersive Concepts) **non si possono registrare da questo ambiente**: la rete li blocca e il servizio ha rifiutato
+   di nuovo la richiesta di sbloccarli. Appena i domini sono consentiti nelle impostazioni dell'ambiente si registrano
+   con lo stesso procedimento; in alternativa basta mettere un mp4 per sito in `media/work/` (stesso nome della
+   copertina) e aggiungere `data-video` alla sua immagine in `index.html`.
+
 ### Revisione del committente (6 dicembre 2026, notte): categorie singole a mazzo, Portfolio ed Experiment, morph della galleria, tunnel di particelle verso un altro mondo nero
 
 > questa fa ancora cagare, devi farla molt motlo meglio

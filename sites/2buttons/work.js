@@ -142,6 +142,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
     href: $('.pfc', li).href,
   }));
   const N = items.length;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // chiudendo la scheda si torna indietro nella cronologia: il browser non deve rimettere la vecchia posizione
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
@@ -185,7 +186,42 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       u.uImg.value.set(tex.image.width, tex.image.height);
       it.a.classList.add('is-gl'); // da qui l'immagine la disegna il piano: quella della pagina si nasconde
     });
+    // video del lavoro (data-video sull'immagine): la registrazione dello scroll del sito diventa la texture del piano.
+    // Si scarica solo quando la card si avvicina allo schermo e gira solo finché è in vista (o aperta nella scheda);
+    // fino al primo fotogramma resta la copertina. Con movimento ridotto resta la copertina ferma.
+    const src = it.img.dataset.video;
+    if (src && !reduced) {
+      const v = document.createElement('video');
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'none';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      it.video = v; it.vsrc = src;
+      v.addEventListener('loadeddata', () => {
+        const vt = new THREE.VideoTexture(v);
+        vt.minFilter = THREE.LinearFilter; vt.magFilter = THREE.LinearFilter;
+        vt.generateMipmaps = false; vt.colorSpace = THREE.NoColorSpace;
+        it.tex = vt;
+        u.uTex.value = vt;
+        u.uImg.value.set(v.videoWidth, v.videoHeight);
+        it.a.classList.add('is-gl');
+      }, { once: true });
+    }
   });
+  const near = new Set();
+  const syncVideos = () => items.forEach((it) => {
+    if (!it.video) return;
+    const want = near.has(it.k) || it.k === st.open;
+    if (want) {
+      if (!it.video.src) it.video.src = it.vsrc;
+      if (it.video.paused) it.video.play().catch(() => {});
+    } else if (!it.video.paused) it.video.pause();
+  });
+  if (items.some((it) => it.video) && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => { const k = +e.target.dataset.vk; if (e.isIntersecting) near.add(k); else near.delete(k); });
+      syncVideos();
+    }, { rootMargin: '40% 0px' });
+    items.forEach((it) => { if (it.video) { it.media.dataset.vk = it.k; io.observe(it.media); } });
+  }
 
   // ---- stato della pagina: velocità dello scroll, puntatore, lavoro più vicino al centro ----
   const touchUI = window.matchMedia('(hover: none)').matches;
@@ -335,6 +371,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
     const it = items[k];
     if (st.open >= 0 || st.busy || !it || !it.tex) return false;
     st.busy = true; st.open = k; st.hover = -1; st.y = Math.round(window.scrollY);
+    syncVideos();
     lastFocus = document.activeElement;
     wkc && wkc.classList.remove('is-on');
     const lenis = getLenis && getLenis();
@@ -381,6 +418,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       cv.classList.remove('is-top');
       document.body.classList.remove('pv-open');
       st.open = -1; st.busy = false;
+      syncVideos();
       it.u.uPan.value = 0;
       const lenis = getLenis && getLenis();
       if (lenis) lenis.start();
@@ -414,6 +452,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       setTop(b);
       a.u.uProg.value = 0; a.u.uMix.value = 0; a.u.uAlpha.value = 0; a.u.uPan.value = 0;
       st.open = b.k;
+      syncVideos();
       // sotto, la pagina si sposta sul lavoro nuovo: chiudendo si torna lì
       if (lenis) {
         const r = b.media.getBoundingClientRect();
