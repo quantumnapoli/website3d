@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-05T17:53:32.133Z",
         "reason": "Claude: 'enterprise e mission-critical' descrive letteralmente gli ambienti in cui lavora il committente, testo dal suo profilo professionale"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "sites/ileven/index.html"
+        ],
+        "createdAt": "2026-12-05T22:58:18.580Z",
+        "reason": "Claude: unico punto pulsante rimasto è la spia d'allarme del pulsante che simula un guasto (failover), movimento letterale"
       }
     ]
   }

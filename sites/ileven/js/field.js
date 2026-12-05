@@ -12,7 +12,8 @@ attribute vec4 aRnd;
 uniform float uMorph, uTime, uSize, uPR, uScatter, uMotion, uPulse, uChaos, uFade;
 uniform vec3 uPtr; uniform float uPtrR, uPtrF;
 uniform vec3 uHi; uniform float uHiR;
-uniform vec3 uCool, uWarm;
+uniform vec3 uCool, uWarm, uAlert;
+uniform float uVel, uPull, uTwin, uFail, uPromo, uSwap;
 varying vec3 vCol;
 varying float vA;
 void main() {
@@ -28,17 +29,43 @@ void main() {
   float f = (1.0 - smoothstep(0.0, uPtrR, dl)) * uPtrF;
   p.xy += dv / (dl + 1e-3) * f * (0.45 + aRnd.w * 0.55);
   p.z += f * 0.5;
+  float c = mix(aCF, aCT, m);
+
+  // inerzia dello scroll: a velocità alta le particelle restano indietro e il campo si "allunga"
+  p.y += uVel * (aRnd.w - 0.2) * 0.55;
+  p.z += abs(uVel) * (aRnd.z - 0.5) * 0.6;
+
+  // pozzo gravitazionale (tieni premuto nella hero): orbite attorno al puntatore, poi onda d'urto al rilascio
+  float gr = 0.08 + aRnd.x * aRnd.x * 1.15;
+  float gan = aRnd.y * 6.2831853 + uTime * (0.5 + 1.1 / (gr + 0.25));
+  vec3 gt = vec3(uPtr.xy + vec2(cos(gan), sin(gan)) * gr, (aRnd.z - 0.5) * 0.35);
+  float gw = uPull >= 0.0 ? smoothstep(0.0, 1.0, clamp(uPull * 1.6 - aRnd.w * 0.6, 0.0, 1.0)) : uPull * 1.4;
+  p = mix(p, gt, gw);
+  float core = max(uPull, 0.0) * (1.0 - smoothstep(0.0, 0.9, length(p.xy - uPtr.xy)));
+
+  // repliche: flusso dal primario alla replica, e la simulazione di failover
+  float arc = step(0.5, c) * uTwin;
+  float stack = (1.0 - step(0.5, c)) * step(-0.5, c) * uTwin;
+  float prim = stack * step(p.x, 0.0), repl = stack * step(0.0, p.x);
+  float fp = prim * uFail, fl = arc * uFail, pr = repl * uPromo;
+  p.y -= fp * (0.3 + aRnd.y * 1.5);
+  p.x += (aRnd.x - 0.5) * fp * 1.3;
+  p.z += (aRnd.z - 0.5) * fp * 1.8;
+  float dir = mix(1.0, -1.0, uSwap);
+  float flow = smoothstep(0.86, 1.0, fract(p.x * 0.32 * dir - uTime * 0.55 * uMotion)) * arc * (1.0 - uFail);
+
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  float c = mix(aCF, aCT, m);
   vec3 wp = (modelMatrix * vec4(p, 1.0)).xyz;
   float band = fract(dot(wp, vec3(0.16, 0.27, 0.0)) - uTime * 0.11 * uMotion + aRnd.x * 0.03);
   float pulse = smoothstep(0.955, 1.0, band) * uPulse;
   float hi = (1.0 - smoothstep(0.0, uHiR, distance(p, uHi))) * step(0.001, uHiR);
-  vCol = mix(uCool, uWarm, clamp(c, 0.0, 1.0)) * (1.0 + pulse * 0.85 + hi * 1.1);
+  vec3 col = mix(uCool, uWarm, clamp(max(c, pr), 0.0, 1.0));
+  col = mix(col, uAlert, fp);
+  vCol = col * (1.0 + pulse * 0.85 + hi * 1.1 + flow * 1.2 + pr * 0.35 + core * 1.4);
   float dim = mix(0.22, 1.0, smoothstep(-1.0, 0.0, c));
-  vA = dim * (0.62 + 0.38 * aRnd.z) * uFade * (1.0 + clamp(c, 0.0, 1.0) * 0.35);
-  gl_PointSize = uSize * (0.55 + aRnd.w * 0.9) * (1.0 + pulse * 0.7 + hi * 0.6) * uPR * (10.0 / -mv.z);
+  vA = dim * (0.62 + 0.38 * aRnd.z) * uFade * (1.0 + clamp(c, 0.0, 1.0) * 0.35) * (1.0 - fp * 0.5) * (1.0 - fl * 0.85) * (1.0 + abs(uVel) * 0.25);
+  gl_PointSize = uSize * (0.55 + aRnd.w * 0.9) * (1.0 + pulse * 0.7 + hi * 0.6 + flow * 0.5 + pr * 0.3 + core * 0.6) * uPR * (10.0 / -mv.z);
 }`;
 
 const FRAG = /* glsl */`
@@ -127,7 +154,8 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     uChaos: { value: 0 }, uFade: { value: 0 },
     uPtr: { value: new THREE.Vector3(99, 99, 0) }, uPtrR: { value: 0.9 }, uPtrF: { value: 0 },
     uHi: { value: new THREE.Vector3() }, uHiR: { value: 0 },
-    uCool: { value: new THREE.Color('#c7d5e8') }, uWarm: { value: new THREE.Color('#ff7a36') },
+    uCool: { value: new THREE.Color('#c7d5e8') }, uWarm: { value: new THREE.Color('#ff7a36') }, uAlert: { value: new THREE.Color('#ff3d2e') },
+    uVel: { value: 0 }, uPull: { value: 0 }, uTwin: { value: 0 }, uFail: { value: 0 }, uPromo: { value: 0 }, uSwap: { value: 0 },
   };
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, uniforms,
@@ -164,6 +192,9 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     if (v.name === 'path') r.x = lerp(8, -8, state.pathP) * r.sc;
     if (v.name === 'constellation') { r.x = 0; r.y = state.constY; r.cz = 10; }
     if (v.name === 'mark') {
+      // schermi bassi (telefoni piccoli): il segno si riduce e sale, per non coprire il titolo
+      // su telefoni bassi non c'è spazio sopra il testo: il segno sta dietro il titolo, più tenue (vedi main.js)
+      if (mobile && state.markY != null) { r.y = state.markY; r.sc = 0.52; }
       // uscita dalla hero: la camera entra tra le due barre
       const h = ease(state.hero);
       r.cz = lerp(r.cz, mobile ? 3.4 : 3.2, h);
@@ -261,11 +292,18 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       group.worldToLocal(hit);
       uniforms.uPtr.value.copy(hit);
     }
-    uniforms.uPtrF.value = ptr.active * (mobile ? 0.4 : 0.55) * (reduced ? 0.4 : 1) / cur.sc;
+    uniforms.uPtrF.value = ptr.active * (mobile ? 0.4 : 0.55) * (reduced ? 0.4 : 1) / cur.sc * (1 - Math.min(1, Math.abs(state.pull || 0)));
+    // velocità di scroll (già smorzata da main.js), gravità, failover: valori scritti da main.js nello stato
+    uniforms.uVel.value = reduced ? 0 : (state.vel || 0);
+    uniforms.uPull.value = state.pull || 0;
+    uniforms.uTwin.value = Math.max(0, 1 - Math.abs(state.s - 3) * 2.5);
+    uniforms.uFail.value = state.fail || 0;
+    uniforms.uPromo.value = state.promo || 0;
+    uniforms.uSwap.value = state.swap || 0;
     uniforms.uPtrR.value = 0.95 / cur.sc;
 
     // evidenziazione di un nodo (hover su un partner)
-    const hiT = state.hi >= 0 && seg >= 10 ? 0.75 : 0;
+    const hiT = state.hi >= 0 ? (state.hiR || 0.75) : 0;
     uniforms.uHiR.value += (hiT - uniforms.uHiR.value) * 0.12;
     if (state.hi >= 0 && state.hiPos) uniforms.uHi.value.set(state.hiPos[0], state.hiPos[1], 0);
 

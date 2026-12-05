@@ -58,6 +58,10 @@
         <li><a href="#partner">Partner</a></li>
       </ul>
     </nav>
+    <div class="nav__tools">
+      <button class="tool" type="button" data-console-open aria-haspopup="dialog" aria-label="Apri la console SQL (scorciatoia: tasto /)" title="Console SQL · tasto /"><span class="tool__cli" aria-hidden="true">&gt;_</span></button>
+      <button class="tool" type="button" data-sound aria-pressed="false" aria-label="Suono" title="Suono generativo"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+    </div>
     <a class="btn btn--nav" href="#contatti" data-magnetic><span>Contattaci</span></a>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
       <span class="nav__toggle-label">Menu</span><span class="nav__toggle-icon" aria-hidden="true"><i></i><i></i></span>
@@ -101,6 +105,7 @@
         </div>
       </div>
       <div class="hero__foot" aria-hidden="true">
+        <span class="hero__hint" data-pull-hint><i></i>Tieni premuto sul campo</span>
         <span class="hero__cue">Scorri</span>
       </div>
       <img class="hero__fallback" src="media/brand/ileven-logo-negative.png" alt="" width="588" height="214">
@@ -173,6 +178,7 @@
             <p class="area__badge">Competenza diretta</p>
             <h3 class="area__title">Un gemello per ogni sistema critico.</h3>
             <p class="area__text">Architetture che restano in piedi quando qualcosa si rompe: cluster, repliche, standby e procedure di ripristino progettate, provate e documentate prima che servano.</p>
+            <button class="drill__btn" type="button" data-drill aria-describedby="drill-note"><i aria-hidden="true"></i><span>Simula un guasto sul primario</span></button>
             <ul class="area__tech"><li>Oracle RAC</li><li>Data Guard</li><li>GoldenGate</li><li>PostgreSQL + Patroni</li><li>Streaming Replication</li><li>SQL Server clustering</li></ul>
           </article>
           <article class="area" role="tabpanel" id="area-3" aria-labelledby="tab-3">
@@ -202,6 +208,13 @@
         </div>
 
         <div class="services__count" aria-hidden="true"><span data-area-num>01</span><i></i><span>06</span></div>
+        <div class="drill" data-drill-hud>
+          <p class="drill__head"><i aria-hidden="true"></i>Simulazione di failover</p>
+          <ol class="drill__log" data-drill-log role="log" aria-live="polite" aria-label="Registro della simulazione"></ol>
+          <p class="drill__note" id="drill-note">Simulazione illustrativa: tempi e comportamento reali dipendono dall'architettura.</p>
+        </div>
+        <p class="twin-tag" data-twin aria-hidden="true">Primario</p>
+        <p class="twin-tag" data-twin aria-hidden="true">Replica</p>
       </div>
     </section>
 
@@ -379,6 +392,28 @@
     </section>
   </main>
 
+  <div class="console" data-console hidden role="dialog" aria-modal="true" aria-labelledby="console-title">
+    <div class="console__win">
+      <div class="console__bar">
+        <p id="console-title" class="console__title"><span aria-hidden="true">//</span> ileven — console SQL</p>
+        <button class="console__x" type="button" data-console-close aria-label="Chiudi la console">Esc</button>
+      </div>
+      <div class="console__out" data-console-out data-lenis-prevent role="log" aria-live="polite" aria-label="Risultati della console" tabindex="0"></div>
+      <div class="console__chips">
+        <button type="button" data-console-run="help">help</button>
+        <button type="button" data-console-run="select * from servizi;">servizi</button>
+        <button type="button" data-console-run="select * from tecnologie;">tecnologie</button>
+        <button type="button" data-console-run="select * from partner;">partner</button>
+        <button type="button" data-console-run="call failover();">failover</button>
+      </div>
+      <form class="console__form" data-console-form>
+        <label class="console__prompt" for="console-in">ileven=#</label>
+        <input id="console-in" data-console-in type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="console-hint">
+        <p id="console-hint" class="sr-only">Scrivi un comando e premi Invio. Digita help per l'elenco dei comandi.</p>
+      </form>
+    </div>
+  </div>
+
   <footer class="footer">
     <div class="footer__top">
       <p class="footer__claim">Engineering what<br>never stops<em>.</em></p>
@@ -407,6 +442,7 @@
         <a href="#top" class="footer__top-link">Torna su <span aria-hidden="true">↑</span></a>
       </div>
     </div>
+    <p class="footer__cli">Preferisci la riga di comando? <button type="button" data-console-open aria-haspopup="dialog">Apri la console SQL</button> <span aria-hidden="true">oppure premi <kbd>/</kbd></span></p>
     <p class="footer__legal">© <span data-year>2026</span> Ileven S.r.l.s. — Tutti i diritti riservati.</p>
   </footer>
 </body>

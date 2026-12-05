@@ -364,6 +364,27 @@ subentrare: primario e replica, produzione e disaster recovery, sempre allineati
 | 07 | Finale + contatti | pin del finale, contatti che lo coprono | **wordmark ileven //** completo | titolo split, CTA XL, form | taglio obliquo |
 | — | Footer | — | — | "Engineering what never stops." in parallasse, segno al tratto | — |
 
+## Fase 2 — sette momenti "wow" (richiesta del committente: "fai qualcosa di straordinario")
+
+Ogni aggiunta nasce dal concept "Il segno //" e dal mestiere di Ileven, non è un effetto applicato sopra.
+
+| # | Momento | Dove | Cosa succede | Mobile / accessibilità |
+|---|---|---|---|---|
+| 1 | **Simulazione di failover** | 03, area "Alta affidabilità & DR" | Pulsante "Simula un guasto sul primario": il database primario si spegne e cade (particelle rosse), il flusso di replica si interrompe, la replica diventa arancio e viene promossa, il vecchio primario si ricostruisce come replica e il flusso riparte in senso inverso. Etichette Primario/Replica agganciate in 3D sopra le pile, registro con i tempi della simulazione e nota "simulazione illustrativa" | Su mobile lo stato scorre nel pulsante e le etichette stanno sotto le pile; il registro è una regione `aria-live`; senza WebGL il registro funziona lo stesso |
+| 2 | **Console SQL** | tasto `/`, icona `>_` nella nav, link nel footer | Il sito si interroga come un database: `show tables;`, `select * from servizi;`, `select area from servizi where tipo like 'network';`, `select * from partner;`, `call failover();` (porta alla simulazione), `vai metodo`, `contatti`. Storico con ↑/↓, completamento con Tab, `drop table` rifiutato con ironia. I dati sono letti dal DOM della pagina: nessuna informazione duplicata o inventata | Dialog `aria-modal` con focus intrappolato ed Esc; comandi rapidi cliccabili per chi è da telefono; a schermo intero su mobile |
+| 3 | **Pozzo gravitazionale** | hero | Tieni premuto sul campo: il segno collassa in un vortice attorno al puntatore, con un nucleo che si accende; al rilascio un'onda d'urto elastica lo ricompone | Su touch: pressione lunga (280 ms), annullata se il dito scorre; disattivato con `prefers-reduced-motion` |
+| 4 | **Tipografia viva** | titolo della hero | Ogni lettera è un'istanza variabile di Archivo: vicino al puntatore si assottiglia (wght 700→300) e si stringe (wdth 114→75); dopo l'intro un'onda attraversa il titolo come invito | Il titolo resta un `h1` con `aria-label` completo; reagisce anche al tocco; spento in reduced motion |
+| 5 | **Inerzia dello scroll** | ovunque | La velocità di scroll stira il campo (le particelle restano indietro) e inclina i titoli verso l'angolo del logo (fino a ±7°, −26° è l'angolo del segno) | Calcolata dallo `scrollY`, quindi vale anche per lo scroll nativo su touch; spenta in reduced motion |
+| 6 | **Suono generativo** | icona a barre nella nav | Web Audio, nessun file: bordone basso che si apre col racconto, soffio legato alla velocità, note sulle aree e sulle tappe del metodo, allarme e accordo risolto nel failover, colpo sordo al rilascio della gravità | Spento di default, si attiva solo con un clic (`aria-pressed`) |
+| 7 | **Ecosistema reattivo** | 04 | Passando su un'etichetta, il polo corrispondente si illumina nel 3D | Le etichette non coprono più il testo della sezione e hanno un alone che le stacca dalle particelle |
+
+Altro: sui telefoni bassi (viewport sotto 760 px, come Safari con le barre) il segno della hero si sposta dietro il titolo,
+più tenue, invece di coprire l'occhiello.
+
+Verifiche fase 2: `test-sites.mjs --only=ileven` PASS; `perf.mjs` 56.9 fps, p95 33 ms, 0.1% di frame oltre 50 ms
+(invariato rispetto alla fase 1); nessun errore JS con WebGL, senza WebGL e con reduced motion; screenshot desktop
+1440×900 e mobile 390×664 di hero, gravità, onda d'urto, failover (inizio e fine), console, ecosistema.
+
 ## Checklist
 
 - [x] Nessun video (deroga motivata sopra): rendering procedurale in tempo reale
