@@ -47,6 +47,13 @@ L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; t
 > https://anyma-3d-concept.netlify.app/
 > https://emanueleesposito-concept.netlify.app/
 
+> https://testudo-guscio.netlify.app/
+> aggiungi anche questo
+>
+>
+> https://immersive-10-concepts.netlify.app/
+> metti anche questo come immersive concept
+
 Come è stata applicata:
 
 1. **Categorie singole** (sezione `.cx`, "03 What we make"): via il tamburo e l'anello di schermate. Ora sono quattro
@@ -60,13 +67,13 @@ Come è stata applicata:
    un riflesso che lo segue (039); su touch resta dritta. Con movimento ridotto le quattro card sono una griglia ferma.
 2. **Portfolio ed Experiment**: la galleria ha due aree. **Portfolio** (siti online): Ecohome Specialist, Speaqi Guides,
    Futura Dischi, Studio Crom Animation, Ileven. **Experiment** (concept ed esperimenti): Gravity (Zero-G showroom), Wild
-   Hop, Stadio Maradona, Anyma, Emanuele Esposito. I lavori precedenti (FOLD, CHROMA, KINETIC, MODULAR e i sei food)
+   Hop, Stadio Maradona, Anyma, Emanuele Esposito, Testudo Guscio e Immersive Concepts ("immersive concept"). I lavori precedenti (FOLD, CHROMA, KINETIC, MODULAR e i sei food)
    sono stati tolti perché non erano nei due elenchi. Ogni area si apre con il titolo gigante che cade lettera per lettera
    (027) e dietro un **marquee su due righe che scorrono in versi opposti** con lo scroll (024). In fondo "Start a
    project" porta ai contatti.
-   **Immagini**: da questo ambiente era raggiungibile solo wildhop-3d-concept.netlify.app (gli altri nove siti sono
+   **Immagini**: da questo ambiente era raggiungibile solo wildhop-3d-concept.netlify.app (gli altri undici siti sono
    bloccati dalla rete, e la richiesta di sbloccarli è stata rifiutata dal servizio); Wild Hop ha la sua schermata vera,
-   gli altri nove una **copertina generata** (nome, dominio, "Live site" o "Concept" su un campo di linee blu e rosse)
+   gli altri undici una **copertina generata** (nome, dominio, "Live site" o "Concept" su un campo di linee blu e rosse)
    in `media/work/<nome>.webp`: basta sostituire il file con la schermata vera, stesso nome, 1200×750. Testi: solo nome,
    dominio e tipo (nessuna descrizione inventata); per Wild Hop il sottotitolo del sito ("Four beers. No filler.",
    birrificio di fantasia).
