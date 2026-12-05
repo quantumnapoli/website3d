@@ -322,14 +322,17 @@
       "name": "Deborah De Luca",
       "sector": "music",
       "official": "https://deborahdeluca.it/",
-      "status": "dev",
+      "status": "live",
       "category": "DJ & producer · Napoli",
       "concept": "Under Pressure — la materia sente il suono",
       "colors": {
         "bg": "#080808",
         "fg": "#e8e6e0",
         "accent": "#ff3028"
-      }
+      },
+      "netlify": "deborahdeluca-under-pressure",
+      "siteId": "11cfb0f8-be00-466b-a562-c7d332368320",
+      "url": "https://deborahdeluca-under-pressure.netlify.app"
     }
   ]
 }

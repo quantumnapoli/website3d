@@ -377,7 +377,10 @@ Motion system: un solo verbo, la **pressione**. Ingressi = scaleY da schiacciato
 
 ## Stato e note
 
-- Stato: sviluppo completato in locale, non ancora pubblicato su Netlify (nessun progetto Netlify creato).
+- Stato: pubblicato su Netlify, progetto `deborahdeluca-under-pressure` (siteId `11cfb0f8-be00-466b-a562-c7d332368320`), deploy `6b149fb353708d93916bad7b` pronto.
+- URL: https://deborahdeluca-under-pressure.netlify.app
+- Test remoto non eseguito: il dominio è bloccato dal proxy di rete di questo ambiente. Test locale PASS.
+- Nota: esiste un altro progetto Netlify `deborahdeluca-3d-concept` non creato da questa sessione; lasciato intatto su indicazione del committente.
 - **Da fornire dal committente**: foto ufficiali autorizzate (`media/official/portrait.webp`, `portrait-mobile.webp`,
   `live-1.webp`, `live-2.webp` + `available: true` in `js/content.js`), logo ufficiale, handle social ufficiali,
   contatti booking/management, URL dello store, calendario date aggiornato. Il sito ufficiale non era raggiungibile da qui.
