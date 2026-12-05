@@ -279,7 +279,7 @@ a { text-decoration: none; }
 .info { position: relative; min-height: 100svh; padding: 26vh var(--gut) var(--gut); display: grid; align-content: space-between; gap: 60px; }
 .info__claim { margin: 0; font: 400 clamp(56px, 10vw, 170px)/.86 var(--display); text-transform: uppercase; max-width: 11ch; }
 .info__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--bone); }
-.info__grid > div { padding: 22px 24px 8px 0; margin-right: 24px; border-right: 1px solid var(--steel); background: color-mix(in srgb, var(--carbon) 78%, transparent); }
+.info__grid > div { padding: 22px 20px 16px 16px; margin-right: 0; border-right: 1px solid var(--steel); background: color-mix(in srgb, var(--carbon) 78%, transparent); }
 .info__grid > div:last-child { border-right: 0; }
 .info__grid p { margin: 0 0 18px; max-width: 36ch; }
 .info__k { color: var(--steel-ink); }
@@ -353,7 +353,7 @@ a { text-decoration: none; }
   .archive__end { top: 22vh; }
   .info { padding-top: 18vh; }
   .info__grid { grid-template-columns: 1fr; }
-  .info__grid > div { border-right: 0; margin-right: 0; border-bottom: 1px solid var(--steel); padding-bottom: 20px; }
+  .info__grid > div { border-right: 0; border-bottom: 1px solid var(--steel); padding: 20px 16px; }
   .no-webgl .artist__fallback { width: auto; right: var(--gut); }
 }
 
