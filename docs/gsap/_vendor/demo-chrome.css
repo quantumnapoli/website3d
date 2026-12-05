@@ -8,13 +8,17 @@
 	margin: 0;
 	font: 500 13px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 	letter-spacing: 0.01em;
+	padding: 6px 10px;
+	border-radius: 6px;
 	color: #f2f2f2;
-	mix-blend-mode: difference;
+	background: rgba(12, 12, 11, 0.72);
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
 	pointer-events: none;
 }
 .demo-label { top: 18px; }
 .demo-label b { font-weight: 700; margin-right: 8px; font-variant-numeric: tabular-nums; }
-.demo-hint { bottom: 18px; opacity: 0.85; }
+.demo-hint { bottom: 18px; }
 @media (max-width: 600px) {
 	.demo-label, .demo-hint { left: 14px; font-size: 12px; }
 	.demo-label { top: 14px; }
