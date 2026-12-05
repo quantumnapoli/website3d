@@ -1,0 +1,340 @@
+// Ileven — il campo: un unico sistema di particelle (una sola draw call) che lo scroll
+// trasforma da caos a segno, da segno a database, repliche, reticolo… fino al wordmark.
+// Caricato in differita da main.js: la pagina è leggibile prima che il 3D sia pronto.
+import * as THREE from 'three';
+import * as S from './shapes.js';
+
+const VERT = /* glsl */`
+attribute vec3 aTo;
+attribute float aCF;
+attribute float aCT;
+attribute vec4 aRnd;
+uniform float uMorph, uTime, uSize, uPR, uScatter, uMotion, uPulse, uChaos, uFade;
+uniform vec3 uPtr; uniform float uPtrR, uPtrF;
+uniform vec3 uHi; uniform float uHiR;
+uniform vec3 uCool, uWarm, uAlert;
+uniform float uVel, uPull, uTwin, uFail, uPromo, uSwap;
+varying vec3 vCol;
+varying float vA;
+void main() {
+  float d = aRnd.y * 0.42;
+  float m = smoothstep(d, d + 0.58, uMorph);
+  vec3 p = mix(position, aTo, m);
+  float fly = sin(m * 3.14159265);
+  p += (aRnd.xyz - 0.5) * fly * uScatter;
+  float t = uTime * uMotion;
+  p += vec3(sin(p.y * 1.7 + t * 0.6 + aRnd.x * 6.28), sin(p.z * 1.3 + t * 0.5 + aRnd.y * 6.28), sin(p.x * 1.5 + t * 0.7 + aRnd.z * 6.28)) * (0.018 + uChaos * 0.22) * (0.4 + uMotion * 0.6);
+  vec2 dv = p.xy - uPtr.xy;
+  float dl = length(dv);
+  float f = (1.0 - smoothstep(0.0, uPtrR, dl)) * uPtrF;
+  p.xy += dv / (dl + 1e-3) * f * (0.45 + aRnd.w * 0.55);
+  p.z += f * 0.5;
+  float c = mix(aCF, aCT, m);
+
+  // inerzia dello scroll: a velocità alta le particelle restano indietro e il campo si "allunga"
+  p.y += uVel * (aRnd.w - 0.2) * 0.55;
+  p.z += abs(uVel) * (aRnd.z - 0.5) * 0.6;
+
+  // pozzo gravitazionale (tieni premuto nella hero): orbite attorno al puntatore, poi onda d'urto al rilascio
+  float gr = 0.08 + aRnd.x * aRnd.x * 1.15;
+  float gan = aRnd.y * 6.2831853 + uTime * (0.5 + 1.1 / (gr + 0.25));
+  vec3 gt = vec3(uPtr.xy + vec2(cos(gan), sin(gan)) * gr, (aRnd.z - 0.5) * 0.35);
+  float gw = uPull >= 0.0 ? smoothstep(0.0, 1.0, clamp(uPull * 1.6 - aRnd.w * 0.6, 0.0, 1.0)) : uPull * 1.4;
+  p = mix(p, gt, gw);
+  float core = max(uPull, 0.0) * (1.0 - smoothstep(0.0, 0.9, length(p.xy - uPtr.xy)));
+
+  // repliche: flusso dal primario alla replica, e la simulazione di failover
+  float arc = step(0.5, c) * uTwin;
+  float stack = (1.0 - step(0.5, c)) * step(-0.5, c) * uTwin;
+  float prim = stack * step(p.x, 0.0), repl = stack * step(0.0, p.x);
+  float fp = prim * uFail, fl = arc * uFail, pr = repl * uPromo;
+  p.y -= fp * (0.3 + aRnd.y * 1.5);
+  p.x += (aRnd.x - 0.5) * fp * 1.3;
+  p.z += (aRnd.z - 0.5) * fp * 1.8;
+  float dir = mix(1.0, -1.0, uSwap);
+  float flow = smoothstep(0.86, 1.0, fract(p.x * 0.32 * dir - uTime * 0.55 * uMotion)) * arc * (1.0 - uFail);
+
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  vec3 wp = (modelMatrix * vec4(p, 1.0)).xyz;
+  float band = fract(dot(wp, vec3(0.16, 0.27, 0.0)) - uTime * 0.11 * uMotion + aRnd.x * 0.03);
+  float pulse = smoothstep(0.955, 1.0, band) * uPulse;
+  float hi = (1.0 - smoothstep(0.0, uHiR, distance(p, uHi))) * step(0.001, uHiR);
+  vec3 col = mix(uCool, uWarm, clamp(max(c, pr), 0.0, 1.0));
+  col = mix(col, uAlert, fp);
+  vCol = col * (1.0 + pulse * 0.85 + hi * 1.1 + flow * 1.2 + pr * 0.35 + core * 1.4);
+  float dim = mix(0.22, 1.0, smoothstep(-1.0, 0.0, c));
+  vA = dim * (0.62 + 0.38 * aRnd.z) * uFade * (1.0 + clamp(c, 0.0, 1.0) * 0.35) * (1.0 - fp * 0.5) * (1.0 - fl * 0.85) * (1.0 + abs(uVel) * 0.25);
+  gl_PointSize = uSize * (0.55 + aRnd.w * 0.9) * (1.0 + pulse * 0.7 + hi * 0.6 + flow * 0.5 + pr * 0.3 + core * 0.6) * uPR * (10.0 / -mv.z);
+}`;
+
+const FRAG = /* glsl */`
+varying vec3 vCol;
+varying float vA;
+void main() {
+  vec2 q = gl_PointCoord - 0.5;
+  float a = smoothstep(0.5, 0.0, length(q));
+  gl_FragColor = vec4(vCol, a * a * vA);
+}`;
+
+// Inquadrature per forma: posizione del gruppo, rotazione, scala, oscillazione, camera.
+// m = variante mobile (schermo verticale, testo sopra e sotto).
+const VIEWS = [
+  { name: 'chaos', x: 0.6, y: 0, rx: 0, ry: 0, sc: 1, sway: 0.25, cz: 11, chaos: 1, m: { x: 0, y: 0.6, sc: 0.75 } },
+  { name: 'mark', x: 2.55, y: -0.05, rx: 0, ry: -0.32, sc: 1, sway: 0.1, cz: 10, m: { x: 0, y: 1.98, sc: 0.4, ry: -0.2 } },
+  { name: 'data', x: 2.45, y: 0.55, rx: 0.42, ry: 0, sc: 0.86, sway: 0.7, cz: 10, m: { x: 0, y: 0.42, sc: 0.54 } },
+  { name: 'twins', x: 2.4, y: 0.55, rx: 0.3, ry: -0.2, sc: 0.79, sway: 0.35, cz: 10, m: { x: 0, y: 0.55, sc: 0.5 } },
+  { name: 'lattice', x: 2.45, y: 0.55, rx: 0.5, ry: 0.6, sc: 0.84, sway: 0.6, cz: 10, m: { x: 0, y: 0.55, sc: 0.6 } },
+  { name: 'layers', x: 2.4, y: 0.55, rx: 0.55, ry: 0.62, sc: 0.84, sway: 0.3, cz: 10, m: { x: 0, y: 0.55, sc: 0.6 } },
+  { name: 'shield', x: 2.45, y: 0.55, rx: 0.2, ry: 0, sc: 0.86, sway: 0.9, cz: 10, m: { x: 0, y: 0.55, sc: 0.6 } },
+  { name: 'network', x: 2.4, y: 0.55, rx: 0.12, ry: -0.35, sc: 0.82, sway: 0.35, cz: 10, m: { x: 0, y: 0.55, sc: 0.5, ry: -0.2 } },
+  { name: 'hubsApart', x: 0.9, y: -0.15, rx: -0.18, ry: 0, sc: 0.95, sway: 0.18, cz: 10.5, m: { x: 0, y: -0.4, sc: 0.55 } },
+  { name: 'hubsLinked', x: 0.9, y: -0.15, rx: -0.18, ry: 0, sc: 0.95, sway: 0.18, cz: 10, m: { x: 0, y: -0.4, sc: 0.55 } },
+  { name: 'path', x: 0, y: -0.75, rx: 0.16, ry: 0, sc: 1, sway: 0, cz: 9.5, m: { x: 0, y: 0.95, sc: 0.62 } },
+  { name: 'constellation', x: 0, y: 0, rx: 0, ry: 0, sc: 1, sway: 0, cz: 10, m: { x: 0, y: 0, sc: 1 } },
+  { name: 'wordmark', x: 0, y: 1.45, rx: 0, ry: 0, sc: 0.8, sway: 0.06, cz: 10, m: { x: 0, y: 1.75, sc: 0.4 } },
+];
+export const SHAPE_COUNT = VIEWS.length;
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => t * t * (3 - 2 * t);
+
+export async function createField({ canvas, state, mobile, reduced, logoUrl, tier }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
+  const dprMax = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.75);
+  let dpr = dprMax;
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 10);
+
+  // quante particelle: dipende dal dispositivo, poi si adatta agli fps misurati
+  const N = mobile ? 15000 : tier === 'high' ? 46000 : 30000;
+
+  const img = new Image();
+  img.src = logoUrl;
+  await img.decode();
+  const logo = S.sampleLogo(img);
+
+  const R = S.rng(2005);
+  const gens = [
+    () => S.chaos(N, R), () => S.mark(N, R, logo), () => S.data(N, R), () => S.twins(N, R),
+    () => S.lattice(N, R), () => S.layers(N, R), () => S.shield(N, R), () => S.network(N, R),
+    () => S.hubsApart(N, R), () => S.hubsLinked(N, R), () => S.path(N, R),
+    () => S.constellation(N, R, [[-3, 1.5, 0], [3, 1.5, 0], [-3, -1.5, 0], [3, -1.5, 0]]),
+    () => S.wordmark(N, R, logo),
+  ];
+  // le prime due subito (intro), le altre in differita per non bloccare il thread principale
+  const shapes = new Array(gens.length);
+  shapes[0] = gens[0]();
+  shapes[1] = gens[1]();
+  const ensure = (k) => { if (!shapes[k]) shapes[k] = gens[k](); return shapes[k]; };
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 30));
+  let lazyK = 2;
+  const buildNext = () => { if (lazyK < gens.length) { ensure(lazyK++); idle(buildNext); } };
+  idle(buildNext);
+
+  const geo = new THREE.BufferGeometry();
+  const aFrom = new Float32Array(N * 3), aTo = new Float32Array(N * 3);
+  const aCF = new Float32Array(N), aCT = new Float32Array(N), aRnd = new Float32Array(N * 4);
+  for (let i = 0; i < N * 4; i++) aRnd[i] = R();
+  geo.setAttribute('position', new THREE.BufferAttribute(aFrom, 3));
+  geo.setAttribute('aTo', new THREE.BufferAttribute(aTo, 3));
+  geo.setAttribute('aCF', new THREE.BufferAttribute(aCF, 1));
+  geo.setAttribute('aCT', new THREE.BufferAttribute(aCT, 1));
+  geo.setAttribute('aRnd', new THREE.BufferAttribute(aRnd, 4));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 30);
+
+  const uniforms = {
+    uMorph: { value: 0 }, uTime: { value: 0 }, uSize: { value: mobile ? 3.2 : 3.2 }, uPR: { value: dpr },
+    uScatter: { value: 1.4 }, uMotion: { value: reduced ? 0 : 1 }, uPulse: { value: reduced ? 0 : 1 },
+    uChaos: { value: 0 }, uFade: { value: 0 },
+    uPtr: { value: new THREE.Vector3(99, 99, 0) }, uPtrR: { value: 0.9 }, uPtrF: { value: 0 },
+    uHi: { value: new THREE.Vector3() }, uHiR: { value: 0 },
+    uCool: { value: new THREE.Color('#c7d5e8') }, uWarm: { value: new THREE.Color('#ff7a36') }, uAlert: { value: new THREE.Color('#ff3d2e') },
+    uVel: { value: 0 }, uPull: { value: 0 }, uTwin: { value: 0 }, uFail: { value: 0 }, uPromo: { value: 0 }, uSwap: { value: 0 },
+  };
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT, fragmentShader: FRAG, uniforms,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  const group = new THREE.Group();
+  group.add(points);
+  scene.add(group);
+
+  let seg = -1;
+  function setSegment(k) {
+    if (k === seg) return;
+    seg = k;
+    const a = ensure(k), b = ensure(Math.min(k + 1, shapes.length - 1));
+    aFrom.set(a.p); aTo.set(b.p); aCF.set(a.c); aCT.set(b.c);
+    for (const n of ['position', 'aTo', 'aCF', 'aCT']) geo.attributes[n].needsUpdate = true;
+  }
+
+  // costellazione agganciata alle card HTML dei partner
+  function setConstellation(nodes, center) {
+    shapes[11] = S.constellation(N, S.rng(11), nodes, center);
+    if (seg === 10 || seg === 11) { const k = seg; seg = -1; setSegment(k); }
+  }
+
+  // metà dell'altezza visibile sul piano z=0 (unità mondo)
+  const halfH = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+
+  function view(k) {
+    const v = VIEWS[k];
+    const o = mobile ? { ...v, ...v.m } : v;
+    const r = { x: o.x, y: o.y, rx: o.rx ?? v.rx, ry: o.ry ?? v.ry, sc: o.sc, sway: v.sway, cz: v.cz, chaos: v.chaos || 0 };
+    if (v.name === 'path') r.x = lerp(8, -8, state.pathP) * r.sc;
+    if (v.name === 'constellation') { r.x = 0; r.y = state.constY; r.cz = 10; }
+    if (v.name === 'mark') {
+      // schermi bassi (telefoni piccoli): il segno si riduce e sale, per non coprire il titolo
+      // su telefoni bassi non c'è spazio sopra il testo: il segno sta dietro il titolo, più tenue (vedi main.js)
+      if (mobile && state.markY != null) { r.y = state.markY; r.sc = 0.52; }
+      // uscita dalla hero: la camera entra tra le due barre
+      const h = ease(state.hero);
+      r.cz = lerp(r.cz, mobile ? 3.4 : 3.2, h);
+      r.x = lerp(r.x, mobile ? 0 : 0.6, h);
+      r.ry = lerp(r.ry, 0, h);
+    }
+    return r;
+  }
+
+  const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hit = new THREE.Vector3();
+  const ptr = { x: 0, y: 0, sx: 0, sy: 0, active: 0, target: 0 };
+  const onPtr = (e) => {
+    ptr.x = (e.clientX / innerWidth) * 2 - 1;
+    ptr.y = -(e.clientY / innerHeight) * 2 + 1;
+    ptr.target = 1;
+  };
+  window.addEventListener('pointermove', onPtr, { passive: true });
+  window.addEventListener('pointerdown', onPtr, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { ptr.target = 0; });
+  window.addEventListener('touchend', () => { ptr.target = 0; }, { passive: true });
+
+  function resize() {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+
+  // qualità adattiva: se i frame superano il budget riduce prima la densità di pixel, poi le particelle
+  let acc = 0, frames = 0, drawN = N;
+  function adapt(dt) {
+    acc += dt; frames++;
+    if (acc < 1.2) return;
+    const ms = (acc / frames) * 1000;
+    acc = 0; frames = 0;
+    if (ms > (mobile ? 30 : 19)) {
+      if (dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); uniforms.uPR.value = dpr; resize(); }
+      else if (drawN > N * 0.45) { drawN = Math.floor(drawN * 0.8); geo.setDrawRange(0, drawN); }
+    } else if (ms < 13 && dpr < dprMax) {
+      dpr = Math.min(dprMax, dpr + 0.25); renderer.setPixelRatio(dpr); uniforms.uPR.value = dpr; resize();
+    }
+  }
+
+  let active = true, running = !document.hidden;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+
+  const clock = new THREE.Clock();
+  const cur = { x: 0, y: 0, rx: 0, ry: 0, sc: 1, cz: 11 };
+  let first = true;
+  const center = new THREE.Vector3();
+
+  function frame() {
+    if (!running) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    if (!active) return;
+    adapt(dt);
+
+    const s = Math.max(0, Math.min(state.s, SHAPE_COUNT - 1 - 1e-4));
+    const k = Math.floor(s), f = s - k;
+    setSegment(k);
+    uniforms.uMorph.value = f;
+    uniforms.uTime.value = t;
+
+    const A = view(k), B = view(Math.min(k + 1, SHAPE_COUNT - 1));
+    const e = ease(Math.min(1, Math.max(0, (f - 0.1) / 0.8)));
+    const tx = lerp(A.x, B.x, e), ty = lerp(A.y, B.y, e);
+    const trx = lerp(A.rx, B.rx, e), tryy = lerp(A.ry, B.ry, e);
+    const tsc = lerp(A.sc, B.sc, e), tcz = lerp(A.cz, B.cz, e), sway = lerp(A.sway, B.sway, e);
+    uniforms.uChaos.value = lerp(A.chaos, B.chaos, f);
+
+    // inseguimento morbido: la camera non scatta mai, nemmeno con salti di scroll
+    const kk = first ? 1 : 1 - Math.exp(-dt * 6);
+    first = false;
+    cur.x += (tx - cur.x) * kk; cur.y += (ty - cur.y) * kk;
+    cur.rx += (trx - cur.rx) * kk; cur.ry += (tryy - cur.ry) * kk;
+    cur.sc += (tsc - cur.sc) * kk; cur.cz += (tcz - cur.cz) * kk;
+
+    ptr.sx += (ptr.x - ptr.sx) * 0.06; ptr.sy += (ptr.y - ptr.sy) * 0.06;
+    ptr.active += (ptr.target - ptr.active) * 0.05;
+
+    const motion = reduced ? 0 : 1;
+    group.position.set(cur.x, cur.y, 0);
+    group.rotation.set(cur.rx + ptr.sy * 0.12 * motion, cur.ry + Math.sin(t * 0.16) * sway * motion + ptr.sx * 0.22 * motion, 0);
+    group.scale.setScalar(cur.sc);
+    camera.position.set(ptr.sx * 0.35 * motion, ptr.sy * 0.22 * motion, cur.cz);
+    camera.lookAt(0, 0, 0);
+    // dissolvenza dello scatter: in transizione le particelle "volano" un poco
+    uniforms.uScatter.value = mobile ? 1.0 : 1.4;
+
+    // puntatore nello spazio locale del gruppo: le particelle si scostano al passaggio
+    group.updateMatrixWorld();
+    ray.setFromCamera({ x: ptr.x, y: ptr.y }, camera);
+    if (ray.ray.intersectPlane(plane, hit)) {
+      group.worldToLocal(hit);
+      uniforms.uPtr.value.copy(hit);
+    }
+    uniforms.uPtrF.value = ptr.active * (mobile ? 0.4 : 0.55) * (reduced ? 0.4 : 1) / cur.sc * (1 - Math.min(1, Math.abs(state.pull || 0)));
+    // velocità di scroll (già smorzata da main.js), gravità, failover: valori scritti da main.js nello stato
+    uniforms.uVel.value = reduced ? 0 : (state.vel || 0);
+    uniforms.uPull.value = state.pull || 0;
+    uniforms.uTwin.value = Math.max(0, 1 - Math.abs(state.s - 3) * 2.5);
+    uniforms.uFail.value = state.fail || 0;
+    uniforms.uPromo.value = state.promo || 0;
+    uniforms.uSwap.value = state.swap || 0;
+    uniforms.uPtrR.value = 0.95 / cur.sc;
+
+    // evidenziazione di un nodo (hover su un partner)
+    const hiT = state.hi >= 0 ? (state.hiR || 0.75) : 0;
+    uniforms.uHiR.value += (hiT - uniforms.uHiR.value) * 0.12;
+    if (state.hi >= 0 && state.hiPos) uniforms.uHi.value.set(state.hiPos[0], state.hiPos[1], 0);
+
+    uniforms.uFade.value += ((state.visible ?? 1) - uniforms.uFade.value) * 0.06;
+    renderer.render(scene, camera);
+  }
+  window.gsap.ticker.add(frame);
+
+  // proiezione dei poli dell'ecosistema sullo schermo (per le etichette HTML)
+  const tmp = new THREE.Vector3();
+  function project(local) {
+    tmp.set(local[0], local[1], local[2]);
+    points.localToWorld(tmp);
+    tmp.project(camera);
+    return { x: (tmp.x * 0.5 + 0.5) * innerWidth, y: (-tmp.y * 0.5 + 0.5) * innerHeight, z: tmp.z };
+  }
+  // dallo schermo (px) al piano z=0 del mondo, con la camera a riposo (z=10, nessun puntatore)
+  function screenToWorld(px, py) {
+    const hh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 10;
+    return [((px / innerWidth) * 2 - 1) * hh * (innerWidth / innerHeight), -((py / innerHeight) * 2 - 1) * hh, 0];
+  }
+
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.documentElement.classList.add('no-webgl'); });
+  window.addEventListener('pagehide', () => { geo.dispose(); mat.dispose(); renderer.dispose(); });
+
+  return {
+    hubs: S.HUBS,
+    project, screenToWorld, setConstellation, halfH,
+    setActive: (v) => { active = !!v; if (active) clock.getDelta(); },
+    rev: THREE.REVISION,
+    get count() { return drawN; },
+    get dpr() { return dpr; },
+  };
+}
