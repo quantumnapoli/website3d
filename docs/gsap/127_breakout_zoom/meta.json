@@ -1,0 +1,15 @@
+{
+  "id": "127",
+  "slug": "breakout_zoom",
+  "nome": "Breakout Zoom",
+  "titolo": "Oggetto scontornato che sfonda la cornice",
+  "descrizione": "In una sezione fissata una lampada scontornata (ritaglio con trasparenza preparato offline dal fondo beige della foto) sta davanti a un titolo gigante, dentro una scheda stretta con lo stesso fondale; con lo scroll la scheda si apre fino a tutto schermo mentre la lampada cresce più in fretta, ruota e ne sfonda il bordo restando davanti. Adatto a lanci di prodotto e schede oggetto.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Cut-out Breakout Zoom",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "In verticale la scheda è più stretta perché il titolo resti leggibile ai lati, e il messaggio finale va in alto sopra la lampada.",
+  "poster_shot": { "scrollFrac": 0.45, "wait": 1500, "after": 800 }
+}
