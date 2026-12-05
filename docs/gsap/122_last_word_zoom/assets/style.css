@@ -1,0 +1,201 @@
+/* 122 · Last Word Zoom */
+:root {
+	--fondo: #0d0c0b;
+	--testo: #f2ece2;
+	--tenue: #8e877c;
+	--accento: #7fc4bd;
+	--serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Liberation Serif", serif;
+	--sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--pesante: "Inter Display", "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+	--m: clamp(20px, 6vw, 96px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--testo);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+.intro {
+	min-height: 100vh;
+	padding: clamp(110px, 18vh, 200px) var(--m) clamp(60px, 10vh, 110px);
+	display: grid;
+	align-content: end;
+	gap: 22px;
+}
+.intro__eyebrow,
+.scena__occhiello,
+.chiusura__occhiello {
+	margin: 0;
+	font-size: 13px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--accento);
+}
+.intro__titolo {
+	margin: 0;
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: clamp(42px, 6.6vw, 108px);
+	line-height: 0.98;
+	letter-spacing: -0.025em;
+	max-width: 16ch;
+	text-wrap: balance;
+}
+.intro__testo {
+	margin: 0;
+	max-width: 42ch;
+	color: var(--tenue);
+	font-size: clamp(16px, 1.25vw, 19px);
+	text-wrap: pretty;
+}
+.intro__scorri {
+	margin: 18px 0 0;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-size: 13px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.intro__scorri span {
+	width: 1px;
+	height: 44px;
+	background: linear-gradient(var(--accento), transparent);
+	animation: goccia 2.2s ease-in-out infinite;
+	transform-origin: top;
+}
+@keyframes goccia {
+	0% { transform: scaleY(0); }
+	50% { transform: scaleY(1); }
+	100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* scena: foto ferma, velo nero in moltiplica, testo sopra */
+.scena {
+	position: relative;
+	height: 100vh;
+	overflow: hidden;
+	isolation: isolate;
+	background: var(--fondo);
+}
+.scena__foto {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+.scena__foto img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 35%;
+	display: block;
+	transform-origin: 50% 40%;
+}
+.maschera {
+	position: absolute;
+	inset: 0;
+	background: #000;
+	mix-blend-mode: multiply;
+}
+.camera {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	align-content: center;
+	padding: 0 var(--m);
+	transform-origin: 0 0;
+}
+
+.citazione { margin: 0; }
+.citazione__frase { margin: 0; }
+.citazione__frase p {
+	margin: 0;
+	max-width: 19ch;
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: clamp(34px, 5.2vw, 96px);
+	line-height: 1.02;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+.parola { color: var(--testo); opacity: 0.16; }
+.ultima {
+	display: block;
+	width: max-content;
+	margin-top: 0.06em;
+	font-size: 2.5em;
+	line-height: 0.92;
+	font-family: var(--pesante);
+	font-weight: 900;
+	font-style: normal;
+	letter-spacing: -0.05em;
+	color: transparent;
+}
+.citazione__firma {
+	margin-top: clamp(20px, 3.5vh, 36px);
+	font-size: 13px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+/* copia nel velo: invisibile tranne l'ultima parola, bianca (in moltiplica = foto piena) */
+.camera--maschera,
+.camera--maschera .parola,
+.camera--maschera .citazione__firma { color: transparent; }
+.camera--maschera .ultima { color: #fff; }
+
+.scena__velo {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+	background: linear-gradient(to top, rgba(6, 18, 18, 0.55), rgba(6, 18, 18, 0) 45%);
+}
+.scena__fine {
+	position: absolute;
+	left: var(--m);
+	bottom: clamp(70px, 13vh, 130px);
+	pointer-events: none;
+	text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+.scena__fine > * { opacity: 0; }
+.scena__occhiello { color: #e9fbf8; }
+.scena__titolo {
+	margin: 14px 0 0;
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: clamp(40px, 6vw, 96px);
+	line-height: 0.98;
+	letter-spacing: -0.02em;
+	color: #fffaf2;
+}
+
+.chiusura {
+	min-height: 70vh;
+	padding: clamp(80px, 14vh, 160px) var(--m);
+	display: grid;
+	align-content: center;
+	gap: 18px;
+}
+.chiusura__testo {
+	margin: 0;
+	max-width: 32ch;
+	font-family: var(--serif);
+	font-size: clamp(24px, 2.6vw, 40px);
+	line-height: 1.2;
+	text-wrap: pretty;
+}
+
+@media (max-width: 700px) {
+	.scena__fine { bottom: 80px; }
+	.citazione__frase p { font-size: clamp(30px, 8.6vw, 48px); }
+}
+@media (prefers-reduced-motion: reduce) {
+	.intro__scorri span { animation: none; }
+}

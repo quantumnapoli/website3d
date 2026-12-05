@@ -1,0 +1,15 @@
+{
+  "id": "119",
+  "slug": "nested_scroll_zoom",
+  "nome": "Nested Scroll Zoom",
+  "titolo": "Zoom dentro immagini annidate",
+  "descrizione": "Cinque foto una dentro l'altra: ognuna ha una cornice (finestra, cornice dorata, stampa, legno) che mostra la successiva. Lo scroll fa volare la camera dentro ogni apertura attorno al suo punto fisso, senza tagli, finché l'ultima foto riempie lo schermo. Utile per racconti a capitoli o portfolio.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Nested Scroll Zoom",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Su schermo verticale le aperture diventano verticali, più grandi e più vicine al centro; scroll nativo con scrub smorzato.",
+  "poster_shot": { "scrollFrac": 0.19, "wait": 1500, "after": 800 }
+}

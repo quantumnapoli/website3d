@@ -1,0 +1,253 @@
+/* 119 · Nested Scroll Zoom */
+:root {
+	--fondo: #f1ede5;
+	--testo: #1d1b18;
+	--tenue: #6d675d;
+	--accento: #b0472c;
+	--serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Liberation Serif", serif;
+	--sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, "JetBrains Mono", monospace;
+	--m: clamp(20px, 6vw, 96px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--testo);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+.intro {
+	min-height: 100vh;
+	padding: clamp(110px, 18vh, 200px) var(--m) clamp(60px, 10vh, 110px);
+	display: grid;
+	align-content: end;
+	gap: 22px;
+}
+.intro__eyebrow,
+.scena__occhiello,
+.chiusura__occhiello {
+	margin: 0;
+	font-size: 13px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--accento);
+}
+.intro__titolo {
+	margin: 0;
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: clamp(40px, 6.4vw, 104px);
+	line-height: 0.98;
+	letter-spacing: -0.025em;
+	max-width: 17ch;
+	text-wrap: balance;
+}
+.intro__testo {
+	margin: 0;
+	max-width: 44ch;
+	color: var(--tenue);
+	font-size: clamp(16px, 1.25vw, 19px);
+	text-wrap: pretty;
+}
+.intro__scorri {
+	margin: 18px 0 0;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-size: 13px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.intro__scorri span {
+	width: 1px;
+	height: 44px;
+	background: linear-gradient(var(--accento), transparent);
+	animation: goccia 2.2s ease-in-out infinite;
+	transform-origin: top;
+}
+@keyframes goccia {
+	0% { transform: scaleY(0); }
+	50% { transform: scaleY(1); }
+	100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* scena: gli strati sono tutti grandi quanto lo schermo, scalati e spostati dal JS */
+.scena {
+	position: relative;
+	height: 100vh;
+	overflow: hidden;
+	background: #1b1916;
+}
+.strati { position: absolute; inset: 0; z-index: 0; }
+.strato {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	transform-origin: 0 0;
+}
+.strato__foto {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	background: #2a2622;
+}
+.strato__foto img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+/* la cornice sta esattamente sul buco: il bordo è disegnato all'esterno con anelli di box-shadow,
+   l'ombra interna dà profondità all'apertura */
+.cornice {
+	position: absolute;
+	pointer-events: none;
+	--t: 14px;
+}
+.cornice[data-tipo="finestra"] {
+	box-shadow:
+		inset 0 calc(var(--t) * 0.5) calc(var(--t) * 1.2) rgba(0, 0, 0, 0.32),
+		0 0 0 calc(var(--t) * 0.22) #d9d3c7,
+		0 0 0 var(--t) #fbf8f1,
+		0 0 0 calc(var(--t) * 1.12) #cfc8bb,
+		0 calc(var(--t) * 0.9) calc(var(--t) * 2.2) calc(var(--t) * 0.9) rgba(20, 16, 10, 0.32);
+}
+.cornice[data-tipo="finestra"]::after {
+	/* davanzale */
+	content: "";
+	position: absolute;
+	left: calc(var(--t) * -1.7);
+	right: calc(var(--t) * -1.7);
+	top: calc(100% + var(--t));
+	height: calc(var(--t) * 0.9);
+	background: linear-gradient(#fffdf8, #ded7ca);
+	box-shadow: 0 calc(var(--t) * 0.6) calc(var(--t) * 1.2) rgba(20, 16, 10, 0.3);
+}
+.cornice[data-tipo="dorata"] {
+	box-shadow:
+		inset 0 0 calc(var(--t) * 1.2) rgba(40, 24, 4, 0.45),
+		0 0 0 calc(var(--t) * 0.18) #5d4214,
+		0 0 0 calc(var(--t) * 0.42) #e7c873,
+		0 0 0 calc(var(--t) * 0.62) #9c742c,
+		0 0 0 calc(var(--t) * 0.86) #f3dd98,
+		0 0 0 calc(var(--t) * 1.18) #b48a3c,
+		0 0 0 calc(var(--t) * 1.3) #563b10,
+		0 calc(var(--t) * 0.8) calc(var(--t) * 2.4) calc(var(--t) * 1.4) rgba(20, 14, 4, 0.38);
+}
+.cornice[data-tipo="stampa"] {
+	box-shadow:
+		inset 0 0 0 1px rgba(0, 0, 0, 0.25),
+		0 0 0 calc(var(--t) * 1.25) #f7f4ee,
+		0 0 0 calc(var(--t) * 1.45) #151412,
+		0 calc(var(--t) * 0.7) calc(var(--t) * 2) calc(var(--t) * 1.6) rgba(30, 20, 10, 0.3);
+}
+.cornice[data-tipo="legno"] {
+	box-shadow:
+		inset 0 calc(var(--t) * 0.4) calc(var(--t) * 1) rgba(0, 0, 0, 0.4),
+		0 0 0 calc(var(--t) * 0.25) #2b1a10,
+		0 0 0 calc(var(--t) * 0.8) #6e4428,
+		0 0 0 calc(var(--t) * 0.95) #8f5d39,
+		0 0 0 calc(var(--t) * 1.15) #3a2315,
+		0 calc(var(--t) * 0.8) calc(var(--t) * 2.2) calc(var(--t) * 1.2) rgba(10, 30, 60, 0.35);
+}
+
+/* indicatore della foto corrente */
+.hud {
+	position: absolute;
+	right: var(--m);
+	bottom: 22px;
+	z-index: 5;
+	min-width: 220px;
+	padding: 12px 14px 14px;
+	border-radius: 8px;
+	color: #f7f3ec;
+	background: rgba(16, 14, 12, 0.55);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+}
+.hud p { margin: 0; }
+.hud__num {
+	font: 500 12px/1 var(--mono);
+	letter-spacing: 0.08em;
+	opacity: 0.75;
+}
+.hud__nome {
+	margin-top: 6px !important;
+	font-family: var(--serif);
+	font-size: 22px;
+	line-height: 1.1;
+}
+.hud__barra {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+	margin-top: 12px;
+}
+.hud__barra span {
+	height: 2px;
+	background: rgba(255, 255, 255, 0.22);
+	background-image: linear-gradient(#fff, #fff);
+	background-repeat: no-repeat;
+	background-size: 0% 100%;
+}
+
+.scena__fine {
+	position: absolute;
+	left: var(--m);
+	bottom: clamp(80px, 14vh, 140px);
+	z-index: 4;
+	pointer-events: none;
+	text-shadow: 0 2px 30px rgba(30, 10, 2, 0.5);
+}
+.scena__fine > * { opacity: 0; }
+.scena__occhiello { color: #ffe9cf; }
+.scena__titolo {
+	margin: 14px 0 0;
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: clamp(40px, 6vw, 96px);
+	line-height: 0.98;
+	letter-spacing: -0.02em;
+	color: #fff8ee;
+}
+.scena__velo {
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	opacity: 0;
+	pointer-events: none;
+	background: linear-gradient(to top, rgba(30, 10, 4, 0.6), rgba(30, 10, 4, 0) 50%);
+}
+
+.chiusura {
+	min-height: 70vh;
+	padding: clamp(80px, 14vh, 160px) var(--m);
+	display: grid;
+	align-content: center;
+	gap: 18px;
+}
+.chiusura__testo {
+	margin: 0;
+	max-width: 32ch;
+	font-family: var(--serif);
+	font-size: clamp(24px, 2.6vw, 40px);
+	line-height: 1.2;
+	text-wrap: pretty;
+}
+
+@media (max-width: 700px) {
+	.hud { left: 14px; right: 14px; bottom: 58px; min-width: 0; padding: 10px 12px 12px; }
+	.hud__nome { font-size: 19px; }
+	.scena__fine { bottom: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.intro__scorri span { animation: none; }
+}

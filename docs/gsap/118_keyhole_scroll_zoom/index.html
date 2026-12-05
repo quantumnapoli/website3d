@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>118 · Keyhole Scroll Zoom</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>118</b>Keyhole Scroll Zoom</p>
+		<p class="demo-hint">Scorri per entrare dal buco della serratura</p>
+
+		<header class="intro">
+			<p class="intro__eyebrow">Capitolo primo · La soglia</p>
+			<h1 class="intro__titolo">Una porta chiusa,<br><em>e un filo di luce</em><br>che passa dalla serratura.</h1>
+			<p class="intro__testo">Avvicinati. Da qui si vede solo un frammento di quello che c'è dall'altra parte.</p>
+			<p class="intro__scorri" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="scena" aria-label="Porta con serratura: scorrendo si entra nel buco della serratura">
+			<div class="scena__dietro">
+				<img src="assets/img/canyon.webp" alt="Due persone camminano in un canyon di terra rossa sotto il sole" width="1600" height="857" decoding="async">
+			</div>
+
+			<svg class="porta" viewBox="280 40 440 960" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+				<defs>
+					<!-- luce calda sul muro, sopra la porta -->
+					<radialGradient id="luceMuro" cx="500" cy="60" r="760" gradientUnits="userSpaceOnUse">
+						<stop offset="0" stop-color="#3a332b"/>
+						<stop offset="0.55" stop-color="#211d19"/>
+						<stop offset="1" stop-color="#141210"/>
+					</radialGradient>
+					<linearGradient id="vernice" x1="0" y1="0" x2="1" y2="1">
+						<stop offset="0" stop-color="#2b5a51"/>
+						<stop offset="1" stop-color="#173a34"/>
+					</linearGradient>
+					<linearGradient id="ottone" x1="0" y1="0" x2="1" y2="1">
+						<stop offset="0" stop-color="#e3c27f"/>
+						<stop offset="0.5" stop-color="#a77d3c"/>
+						<stop offset="1" stop-color="#5e421c"/>
+					</linearGradient>
+					<radialGradient id="pomello" cx="0.38" cy="0.32" r="0.75">
+						<stop offset="0" stop-color="#fbe7b2"/>
+						<stop offset="0.45" stop-color="#b98d45"/>
+						<stop offset="1" stop-color="#4f3614"/>
+					</radialGradient>
+					<radialGradient id="alone" cx="612" cy="572" r="120" gradientUnits="userSpaceOnUse">
+						<stop offset="0" stop-color="#ffcf8a" stop-opacity="0.55"/>
+						<stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/>
+					</radialGradient>
+					<linearGradient id="lama" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stop-color="#ffcf8a" stop-opacity="0"/>
+						<stop offset="1" stop-color="#ffd59a" stop-opacity="0.9"/>
+					</linearGradient>
+					<linearGradient id="pavimento" x1="0" y1="0" x2="0" y2="1">
+						<stop offset="0" stop-color="#0f0e0c"/>
+						<stop offset="0.04" stop-color="#1d1915"/>
+						<stop offset="1" stop-color="#0b0a09"/>
+					</linearGradient>
+					<radialGradient id="lucePav" cx="0.5" cy="0.5" r="0.5">
+						<stop offset="0" stop-color="#ffcf8a" stop-opacity="0.28"/>
+						<stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/>
+					</radialGradient>
+					<!-- il buco della serratura buca muro, porta e pavimento -->
+					<mask id="buco" maskUnits="userSpaceOnUse" x="-6000" y="-6000" width="14000" height="14000">
+						<rect x="-6000" y="-6000" width="14000" height="14000" fill="#fff"/>
+						<path d="M612 556.5a8 8 0 0 1 4.6 14.5l2.6 15.5h-14.4l2.6-15.5a8 8 0 0 1 4.6-14.5z" fill="#000"/>
+					</mask>
+				</defs>
+
+				<g class="porta__mondo" mask="url(#buco)">
+					<rect x="-6000" y="-6000" width="14000" height="6960" fill="url(#luceMuro)"/>
+					<rect x="-6000" y="960" width="14000" height="6000" fill="url(#pavimento)"/>
+					<rect x="-6000" y="944" width="14000" height="16" fill="#1a1714"/>
+					<ellipse cx="500" cy="962" rx="320" ry="60" fill="url(#lucePav)"/>
+
+					<!-- stipiti in pietra -->
+					<path d="M300 960V62h400v898h-22V82H322v878z" fill="#3b352e"/>
+					<path d="M300 62h400v20H300z" fill="#4a4239"/>
+					<path d="M322 82h356v8H322z" fill="#120f0d" opacity="0.7"/>
+
+					<!-- anta verniciata -->
+					<rect x="330" y="90" width="340" height="866" fill="url(#vernice)"/>
+					<!-- pannello alto (con il titolo dipinto) -->
+					<g class="pannello">
+						<rect x="364" y="124" width="272" height="338" fill="#204a43"/>
+						<path d="M364 462V124h272" fill="none" stroke="#0e2622" stroke-width="5"/>
+						<path d="M364 462h272V124" fill="none" stroke="#3d7468" stroke-width="5"/>
+						<rect x="386" y="146" width="228" height="294" fill="none" stroke="#2f6157" stroke-width="2"/>
+					</g>
+					<!-- pannelli bassi -->
+					<g class="pannello">
+						<rect x="364" y="616" width="124" height="306" fill="#204a43"/>
+						<path d="M364 922V616h124" fill="none" stroke="#0e2622" stroke-width="5"/>
+						<path d="M364 922h124V616" fill="none" stroke="#3d7468" stroke-width="5"/>
+						<rect x="512" y="616" width="124" height="306" fill="#204a43"/>
+						<path d="M512 922V616h124" fill="none" stroke="#0e2622" stroke-width="5"/>
+						<path d="M512 922h124V616" fill="none" stroke="#3d7468" stroke-width="5"/>
+					</g>
+
+					<!-- titolo dipinto a mano sul pannello alto -->
+					<g class="porta__titolo" fill="#e2bd72" text-anchor="middle">
+						<text x="500" y="212" class="t-piccolo">— N.º 14 —</text>
+						<text x="500" y="298" class="t-grande">Oltre</text>
+						<text x="500" y="370" class="t-grande t-corsivo">la soglia</text>
+						<path d="M440 404h120" stroke="#e2bd72" stroke-width="2" opacity="0.8"/>
+						<circle cx="500" cy="404" r="4"/>
+					</g>
+
+					<!-- ombra in basso e filo di luce sotto la porta -->
+					<rect x="330" y="900" width="340" height="56" fill="#000" opacity="0.18"/>
+					<rect x="330" y="952" width="340" height="8" fill="url(#lama)"/>
+
+					<!-- bocchetta in ottone, pomello e cerniere -->
+					<rect x="338" y="180" width="8" height="58" rx="3" fill="url(#ottone)"/>
+					<rect x="338" y="790" width="8" height="58" rx="3" fill="url(#ottone)"/>
+					<ellipse cx="612" cy="574" rx="140" ry="150" fill="url(#alone)"/>
+					<rect x="594" y="482" width="36" height="128" rx="18" fill="url(#ottone)"/>
+					<rect x="597" y="485" width="30" height="122" rx="15" fill="none" stroke="#f3dca2" stroke-opacity="0.35" stroke-width="1.5"/>
+					<circle cx="612" cy="522" r="17" fill="#3a2810" opacity="0.5" transform="translate(2 3)"/>
+					<circle cx="612" cy="522" r="17" fill="url(#pomello)"/>
+					<!-- bordo del buco: spessore della serratura -->
+					<path d="M612 554a10.5 10.5 0 0 1 6.9 18.4l2.8 16.6h-19.4l2.8-16.6A10.5 10.5 0 0 1 612 554z" fill="#2c1e0b"/>
+				</g>
+			</svg>
+
+			<div class="scena__velo" aria-hidden="true"></div>
+			<div class="scena__fine">
+				<p class="scena__occhiello">Dall'altra parte</p>
+				<h2 class="scena__titolo">Il paesaggio<br>era qui da sempre.</h2>
+			</div>
+		</section>
+
+		<footer class="chiusura">
+			<p class="chiusura__occhiello">Fine del passaggio</p>
+			<p class="chiusura__testo">Lo zoom segue il buco della serratura: la porta resta un disegno vettoriale nitido a ogni ingrandimento, la foto dietro è ferma e si avvicina appena.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

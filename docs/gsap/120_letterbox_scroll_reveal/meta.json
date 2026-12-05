@@ -1,0 +1,15 @@
+{
+  "id": "120",
+  "slug": "letterbox_scroll_reveal",
+  "nome": "Letterbox Scroll Reveal",
+  "titolo": "Inquadratura che si apre dalle bande nere",
+  "descrizione": "Una foto a tutta larghezza si apre da una fessura di 2 px fino a tutto schermo, come le bande nere di un film che si ritirano; due righe di titolo gigante cavalcano i bordi del ritaglio e vengono spinte fuori campo, mentre un contatore mostra il rapporto d'aspetto. Ottimo come apertura di una sezione fotografica.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Letterbox Scroll Reveal",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "In verticale la foto riempie l'altezza e il titolo resta su due righe; scroll nativo con scrub smorzato.",
+  "poster_shot": { "scrollFrac": 0.4, "wait": 1500, "after": 800 }
+}

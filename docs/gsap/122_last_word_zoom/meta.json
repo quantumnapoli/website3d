@@ -1,0 +1,15 @@
+{
+  "id": "122",
+  "slug": "last_word_zoom",
+  "nome": "Last Word Zoom",
+  "titolo": "Zoom dentro l'ultima parola",
+  "descrizione": "Una citazione grande si accende parola per parola con lo scroll; l'ultima parola, in un bastoni nerissimo, è una finestra su una foto. Poi la camera vola dentro l'asta della «l» finché la foto riempie lo schermo. La foto resta ferma sotto un velo nero in moltiplica, quindi non si sgrana mai.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Last Word Zoom",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "In verticale la frase va su più righe con corpo ridotto e l'ultima parola resta su una riga sua; scroll nativo con scrub smorzato.",
+  "poster_shot": { "scrollFrac": 0.5, "wait": 1500, "after": 800 }
+}

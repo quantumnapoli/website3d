@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>121 · Arch Window Reveal</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>121</b>Arch Window Reveal</p>
+		<p class="demo-hint">Scorri: le finestre si allargano fino ad aprire la vista</p>
+
+		<header class="intro">
+			<p class="intro__eyebrow">Loggia · lato a valle</p>
+			<h1 class="intro__titolo">Cinque archi<br>e una sola montagna.</h1>
+			<p class="intro__testo">Dietro il muro c'è un unico paesaggio. Scorrendo, le finestre si allargano e i pilastri si assottigliano fino a sparire.</p>
+			<p class="intro__scorri" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="scena" aria-label="Parete con finestre ad arco che si allargano fino a mostrare tutto il paesaggio">
+			<div class="scena__vista">
+				<img src="assets/img/montagne.jpg" alt="Due persone in un prato d'erba secca davanti a montagne sotto un cielo azzurro" width="2000" height="1071" decoding="async">
+			</div>
+
+			<svg class="muro" aria-hidden="true" focusable="false">
+				<defs>
+					<pattern id="intonaco" patternUnits="userSpaceOnUse" width="256" height="256">
+						<image class="intonaco__img" width="256" height="256"/>
+					</pattern>
+					<linearGradient id="luce" x1="0" y1="0" x2="1" y2="0.6">
+						<stop offset="0" stop-color="#fff3e6" stop-opacity="0.28"/>
+						<stop offset="0.55" stop-color="#fff3e6" stop-opacity="0"/>
+						<stop offset="1" stop-color="#5a2c18" stop-opacity="0.22"/>
+					</linearGradient>
+				</defs>
+				<path class="muro__parete" fill="url(#intonaco)" fill-rule="evenodd"/>
+				<path class="muro__luce" fill="url(#luce)" fill-rule="evenodd"/>
+				<g class="muro__dettagli"></g>
+				<g class="muro__scritta">
+					<text class="scritta scritta--luce" text-anchor="middle">VEDUTA SUL VERSANTE</text>
+					<text class="scritta" text-anchor="middle">VEDUTA SUL VERSANTE</text>
+				</g>
+			</svg>
+
+			<div class="scena__velo" aria-hidden="true"></div>
+			<div class="scena__fine">
+				<p class="scena__occhiello">Senza pilastri</p>
+				<h2 class="scena__titolo">Adesso la vista<br>è una sola.</h2>
+			</div>
+		</section>
+
+		<footer class="chiusura">
+			<p class="chiusura__occhiello">Come è fatto</p>
+			<p class="chiusura__testo">Il muro è un unico tracciato SVG con i fori ad arco (regola evenodd), ricalcolato a ogni frame: la foto dietro non si muove, cambia solo quanto muro c'è davanti.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

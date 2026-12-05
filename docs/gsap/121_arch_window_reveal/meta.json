@@ -1,0 +1,15 @@
+{
+  "id": "121",
+  "slug": "arch_window_reveal",
+  "nome": "Arch Window Reveal",
+  "titolo": "Finestre ad arco che aprono la vista",
+  "descrizione": "Una parete d'intonaco con cinque finestre alte ad arco mostra un unico paesaggio continuo dietro; scorrendo le finestre si allargano, i pilastri si assottigliano fino a sparire e gli archi salgono oltre il bordo, finché la vista è piena. Il muro è un solo tracciato SVG evenodd ricalcolato a ogni frame.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Arch Window Reveal",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "svg", "canvas2d"],
+  "mobile": "adattato",
+  "note_mobile": "Sotto i 700 px di larghezza le finestre sono quattro, più strette e slanciate; scroll nativo con scrub smorzato.",
+  "poster_shot": { "scrollFrac": 0.33, "wait": 1500, "after": 800 }
+}

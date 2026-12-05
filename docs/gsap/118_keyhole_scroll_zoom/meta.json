@@ -1,0 +1,15 @@
+{
+  "id": "118",
+  "slug": "keyhole_scroll_zoom",
+  "nome": "Keyhole Scroll Zoom",
+  "titolo": "Zoom nel buco della serratura",
+  "descrizione": "Una porta verniciata con un titolo dipinto sopra: scorrendo la camera vola dentro il buco della serratura (viewBox SVG in scala logaritmica) e si atterra sulla foto che sta dietro, a tutto schermo, con un messaggio di chiusura. Adatto ad aperture di capitolo e ingressi a una sezione.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Keyhole Zoom",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "svg", "css"],
+  "mobile": "ok",
+  "note_mobile": "Su touch resta lo scroll nativo con scrub leggermente smorzato; la porta riempie la larghezza dello schermo in verticale.",
+  "poster_shot": { "scrollFrac": 0.56, "wait": 1500, "after": 800 }
+}

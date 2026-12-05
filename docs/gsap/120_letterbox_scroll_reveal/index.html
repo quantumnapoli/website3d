@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>120 · Letterbox Scroll Reveal</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>120</b>Letterbox Scroll Reveal</p>
+		<p class="demo-hint">Scorri per aprire l'inquadratura</p>
+
+		<header class="intro">
+			<p class="intro__eyebrow">Proiezione privata · rullo uno</p>
+			<h1 class="intro__titolo">Le bande nere si ritirano,<br>la scena si allarga.</h1>
+			<p class="intro__testo">Una fessura sottile come una riga di luce diventa, scorrendo, un'immagine a tutto schermo.</p>
+			<p class="intro__scorri" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="scena" aria-label="Foto che si apre da una fessura sottile fino a tutto schermo">
+			<div class="fessura">
+				<img src="assets/img/vento.jpg" alt="Una donna in abito bianco gioca col vento in un altopiano arido" width="1132" height="796" decoding="async">
+			</div>
+
+			<div class="bordo bordo--su">
+				<p class="bordo__dato"><span>Rapporto</span> <b class="rapporto">—</b></p>
+				<p class="riga riga--su" aria-hidden="true">Aria</p>
+			</div>
+			<div class="bordo bordo--giu">
+				<p class="riga riga--giu" aria-hidden="true">aperta</p>
+				<p class="bordo__dato"><span>Scena</span> <b>07 · esterno giorno</b></p>
+			</div>
+			<h2 class="visually-hidden">Aria aperta</h2>
+
+			<div class="scena__velo" aria-hidden="true"></div>
+			<div class="scena__fine">
+				<p class="scena__occhiello">Ciak</p>
+				<p class="scena__titolo">E adesso il film<br>può cominciare.</p>
+			</div>
+		</section>
+
+		<footer class="chiusura">
+			<p class="chiusura__occhiello">Dietro le quinte</p>
+			<p class="chiusura__testo">La foto è ritagliata con un clip-path che si apre dal centro; le due righe del titolo sono agganciate ai bordi del ritaglio e ne seguono l'apertura fino a uscire dallo schermo.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

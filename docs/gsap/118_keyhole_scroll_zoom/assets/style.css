@@ -1,0 +1,163 @@
+/* 118 · Keyhole Scroll Zoom */
+:root {
+	--fondo: #100f0d;
+	--testo: #efe8da;
+	--tenue: #a39c8f;
+	--oro: #e2bd72;
+	--serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Liberation Serif", serif;
+	--sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--m: clamp(20px, 6vw, 96px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--testo);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* introduzione sopra la scena fissata */
+.intro {
+	min-height: 100vh;
+	padding: clamp(110px, 18vh, 200px) var(--m) clamp(60px, 10vh, 110px);
+	display: grid;
+	align-content: end;
+	gap: 22px;
+}
+.intro__eyebrow,
+.scena__occhiello,
+.chiusura__occhiello {
+	margin: 0;
+	font-size: 13px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--oro);
+}
+.intro__titolo {
+	margin: 0;
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: clamp(40px, 6.6vw, 108px);
+	line-height: 0.98;
+	letter-spacing: -0.02em;
+	max-width: 16ch;
+	text-wrap: balance;
+}
+.intro__titolo em { color: var(--oro); }
+.intro__testo {
+	margin: 0;
+	max-width: 42ch;
+	color: var(--tenue);
+	font-size: clamp(16px, 1.25vw, 19px);
+	text-wrap: pretty;
+}
+.intro__scorri {
+	margin: 18px 0 0;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	font-size: 13px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.intro__scorri span {
+	width: 1px;
+	height: 44px;
+	background: linear-gradient(var(--oro), transparent);
+	animation: goccia 2.2s ease-in-out infinite;
+	transform-origin: top;
+}
+@keyframes goccia {
+	0% { transform: scaleY(0); }
+	50% { transform: scaleY(1); }
+	100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* scena fissata: foto dietro, porta SVG davanti */
+.scena {
+	position: relative;
+	height: 100vh;
+	overflow: hidden;
+	background: #0b0a09;
+}
+.scena__dietro {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+}
+.scena__dietro img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transform-origin: 50% 50%;
+}
+.porta {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+.porta__titolo text { font-family: var(--serif); }
+.porta__titolo .t-grande { font-size: 80px; letter-spacing: -1px; }
+.porta__titolo .t-corsivo { font-style: italic; font-size: 64px; }
+.porta__titolo .t-piccolo { font-family: var(--sans); font-size: 13px; letter-spacing: 4px; }
+
+.scena__velo {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	pointer-events: none;
+	background: linear-gradient(to top, rgba(26, 10, 4, 0.62), rgba(26, 10, 4, 0) 48%);
+}
+.scena__fine {
+	position: absolute;
+	right: var(--m);
+	text-align: right;
+	bottom: clamp(70px, 14vh, 140px);
+	max-width: 760px;
+	pointer-events: none;
+	text-shadow: 0 2px 30px rgba(20, 8, 2, 0.45);
+}
+.scena__fine > * { opacity: 0; }
+.scena__titolo {
+	margin: 14px 0 0;
+	font-family: var(--serif);
+	font-weight: 400;
+	font-size: clamp(40px, 6vw, 96px);
+	line-height: 0.98;
+	letter-spacing: -0.02em;
+	color: #fff8ec;
+}
+.scena__occhiello { color: #fff2d6; }
+
+/* chiusura sotto il pin */
+.chiusura {
+	min-height: 70vh;
+	padding: clamp(80px, 14vh, 160px) var(--m);
+	display: grid;
+	align-content: center;
+	gap: 18px;
+	background: var(--fondo);
+}
+.chiusura__testo {
+	margin: 0;
+	max-width: 30ch;
+	font-family: var(--serif);
+	font-size: clamp(24px, 2.6vw, 40px);
+	line-height: 1.2;
+	text-wrap: pretty;
+}
+
+@media (max-width: 700px) {
+	.scena__fine { left: var(--m); right: auto; text-align: left; bottom: 74px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.intro__scorri span { animation: none; }
+}
