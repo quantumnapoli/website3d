@@ -9,6 +9,7 @@ import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll,
   createStage, splitText, customCursor, noWebGLFallback,
 } from './_shared/engine/core.js';
+import { createMusic } from './music.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -830,19 +831,90 @@ function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
   }
 }
 
-/* ================================================================ BOOT */
+/* ================================================================ MUSICA */
+const music = createMusic();
+const soundBtn = $('.sound');
+function setSound(on) {
+  if (on) music.start(); else music.stop();
+  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.setAttribute('aria-label', on ? 'Disattiva la musica' : 'Attiva la musica');
+}
+soundBtn.addEventListener('click', () => setSound(!music.playing));
+
+/* ================================================================ BOOT
+   Avanzamento reale: font (15%) + primi fotogrammi dell'esplosione (85%).
+   Il contatore non salta mai in avanti: insegue il valore vero con un minimo di durata. */
 {
-  const loader = $('.loader');
-  const bar = $('.loader__bar i');
-  const waits = [document.fonts ? document.fonts.ready : Promise.resolve(), intro.first];
-  let done = 0;
-  waits.forEach((w) => w.finally(() => { done++; bar.style.transform = `scaleX(${done / waits.length})`; }));
-  Promise.race([Promise.allSettled(waits), new Promise((r) => setTimeout(r, 6000))]).then(() => {
+  const loader = $('.ld');
+  const num = $('.ld__num', loader);
+  const stepEl = $('.ld__step', loader);
+  const enter = $('.ld__enter', loader);
+  const NEED = Math.min(intro.list.length, isMobile ? 14 : 24);
+  const STEPS = ['Accendiamo la piastra', 'Tostiamo il bun al carbone', 'Scottiamo la Podolica', 'Fondiamo la provola', 'Pronto'];
+  let fontsOk = false, forced = false;
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { fontsOk = true; });
+  setTimeout(() => { forced = true; }, 9000); // rete lenta: si entra comunque
+  const real = () => (forced ? 1 : (fontsOk ? 0.15 : 0) + 0.85 * Math.min(1, intro.frames.slice(0, NEED).filter(Boolean).length / NEED));
+  const shown = { v: 0 };
+  const t0 = performance.now();
+  let lastStep = -1;
+  const paint = () => {
+    num.textContent = Math.round(shown.v * 100);
+    loader.style.setProperty('--p', shown.v.toFixed(4));
+    const k = Math.min(STEPS.length - 2, Math.floor(shown.v * (STEPS.length - 1)));
+    if (k !== lastStep && shown.v < 1) { lastStep = k; stepEl.textContent = STEPS[k]; }
+  };
+  // ingresso del loader
+  if (!reducedMotion) {
+    gsap.from('.ld__oca', { scale: 0.6, rotate: -30, opacity: 0, duration: 1, ease: 'expo.out' });
+    gsap.from('.ld__top span', { y: -20, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1 });
+    gsap.from('.ld__count', { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out', delay: 0.1 });
+    gsap.to('.ld__oca', { rotate: 6, duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  }
+  const follow = () => {
+    // non prima di 1,6 s per arrivare a 100, e al massimo un piccolo passo per fotogramma
+    const cap = Math.min(1, (performance.now() - t0) / 1600);
+    const target = Math.min(real(), cap);
+    const d = target - shown.v;
+    if (d > 0) shown.v = Math.min(target, shown.v + Math.min(0.012, d * 0.1 + 0.002));
+    if (target >= 1 && shown.v > 0.996) shown.v = 1;
+    paint();
+    if (shown.v < 1) requestAnimationFrame(follow); else ready();
+  };
+  requestAnimationFrame(follow);
+
+  function ready() {
+    stepEl.textContent = STEPS[STEPS.length - 1];
     root.classList.add('is-ready');
     ScrollTrigger.refresh();
-    // il gate nero è già sotto al loader: si toglie il loader e parte l'arrivo
+    enter.hidden = false;
+    if (!reducedMotion) {
+      gsap.timeline()
+        .to(stepEl, { opacity: 0, y: -10, duration: 0.3 })
+        // il 100 scende e lascia il posto alla scelta
+        .to('.ld__count', { yPercent: 110, duration: 0.6, ease: 'power3.in' }, 0)
+        .from('.ld__title', { yPercent: 60, opacity: 0, duration: 0.7, ease: 'expo.out' }, 0.15)
+        .from('.ld__go', { y: 24, scale: 0.8, opacity: 0, duration: 0.6, ease: 'back.out(2)', stagger: 0.08 }, 0.25)
+        .fromTo('.ld__arc', { strokeWidth: 5 }, { strokeWidth: 9, duration: 0.25, yoyo: true, repeat: 1, ease: 'power2.out' }, 0);
+    } else { stepEl.hidden = true; $('.ld__count', loader).hidden = true; }
+    $('.ld__go', enter).focus({ preventScroll: true });
+    // nessuna scelta entro 8 secondi: si entra senza musica (resta il pulsante nella barra)
+    const auto = setTimeout(() => go(false), 8000);
+    $$('.ld__go', enter).forEach((b) => b.addEventListener('click', () => { clearTimeout(auto); go(b.dataset.sound === 'on'); }, { once: true }));
+  }
+
+  let gone = false;
+  function go(withSound) {
+    if (gone) return; gone = true;
+    if (withSound) setSound(true);
+    // il gate nero è già sotto al loader: il contenuto esce e parte l'arrivo
     if (!reducedMotion) root.classList.add('has-gate');
-    gsap.to(loader, { autoAlpha: 0, duration: 0.35, ease: 'power2.out', onComplete: () => loader.remove() });
-    intro.arrive();
-  });
+    const out = () => { loader.remove(); intro.arrive(); };
+    if (reducedMotion) { gsap.to(loader, { autoAlpha: 0, duration: 0.3, onComplete: out }); return; }
+    gsap.timeline({ onComplete: out })
+      .to('.ld__enter, .ld__top', { y: 30, opacity: 0, duration: 0.35, ease: 'power2.in' }, 0)
+      .to('.ld__ring', { scale: 3.2, opacity: 0, duration: 0.7, ease: 'expo.in' }, 0)
+      .to('.ld__oca', { scale: 0.2, rotate: 90, opacity: 0, duration: 0.5, ease: 'back.in(2)' }, 0.1)
+      .to(loader, { autoAlpha: 0, duration: 0.2 }, 0.6);
+  }
 }

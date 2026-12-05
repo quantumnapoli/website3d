@@ -35,6 +35,29 @@ Come è stata letta: icone e card fuse in un'unica sezione menu (card scure con 
 del mouse si allarga e sfonda la card); nel pannello su mobile l'Oca Nera parte da sinistra e occupa quasi tutto lo schermo
 sopra i testi; il pannello demo ha il timbro "Versione demo" sulla foto e la spiegazione nella colonna dei testi.
 
+Terza revisione (testuale):
+
+> Metti un po' di effetti GSAP fighi alle foto sotto. Altro effetto GSAP a tutta la parte di dove siamo, gli orari, sia GSAP comunque che si costruiscono animazioni e così via. E anche sul logo finale, magari un morph se ci passi sopra, anche una transizione, vedi tu.
+
+Come è stata letta: galleria a mazzo che si distribuisce e scorre inclinandosi con la velocità; indirizzo a lettere che cadono,
+telefono e orari che si compongono; logo finale che si condensa da liquido e al passaggio si trasforma nell'oca.
+
+Quarta revisione (testuale):
+
+> metti effetti GSAP anche alle foto della storia. Il logo qui viene tagliato. Quando si apre una scheda del pannello singolo, non si può fare lo scroll da mobile.
+
+Come è stata letta: foto della storia che si sviluppano come istantanee, con parallasse e inclinazione; oca intera
+(`media/brand/oca-cerchio.png`); pannello scorrevole su mobile.
+
+Quinta revisione (testuale):
+
+> Il nome è sbagliato, la C viene tagliata. Inoltre, devi mettere un loading figo, perché non funziona. Infine, ci devi mettere anche un po' di musica.
+
+Come è stata letta: il nome "OCA NERA" dell'hero non è più ritagliato e sta nella fascia tra la barra e il blocco di testo
+(non lo copre più sulle finestre basse); nuovo loader nero con anello giallo intorno all'oca, contatore reale (font e primi
+fotogrammi) e scelta "Entra con la musica" / "Entra senza"; musica lo-fi generata dal browser con la Web Audio API
+(`music.js`, nessun brano di terzi), attivabile e disattivabile dal pulsante "Musica" nella barra.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.
