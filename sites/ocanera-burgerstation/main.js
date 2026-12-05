@@ -385,11 +385,50 @@ const intro = (() => {
       spans.forEach((el, i) => el.classList.toggle('on', i < n));
     },
   });
-  // foto su tre profondità (scroll + puntatore)
-  $$('.storia__ph').forEach((el) => {
+  // foto della crew su tre profondità
+  const phs = $$('.storia__ph');
+  const base = [-4, 5, -2];
+  phs.forEach((el, i) => {
     const d = parseFloat(el.dataset.depth);
+    const img = $('img', el);
+    gsap.set(el, { rotation: base[i] });
+    // parallasse a scroll: più vicina, più veloce
     gsap.fromTo(el, { y: 160 * d }, { y: -220 * d, ease: 'none', scrollTrigger: { trigger: '.storia__pin', start: 'top bottom', end: 'bottom top', scrub: true } });
+    if (reducedMotion) return;
+    // ingresso: la foto si apre come un'istantanea che si sviluppa, ruotando fino al suo angolo
+    gsap.timeline({ scrollTrigger: { trigger: '.storia__pin', start: 'top 75%' } })
+      .fromTo(el, { clipPath: 'inset(50% 50% 50% 50% round 6px)', rotation: base[i] + (i % 2 ? 14 : -14), scale: 0.8 },
+        { clipPath: 'inset(0% 0% 0% 0% round 6px)', rotation: base[i], scale: 1, duration: 1.3, ease: 'expo.out', delay: i * 0.15 })
+      .fromTo(img, { scale: 1.6, filter: 'grayscale(1) contrast(1.3)' }, { scale: 1.08, filter: 'grayscale(0) contrast(1)', duration: 1.8, ease: 'expo.out' }, i * 0.15);
+    // durante la lettura le foto ruotano piano in senso opposto
+    gsap.fromTo(el, { rotation: base[i] }, { rotation: -base[i] * 0.8, ease: 'none', immediateRender: false, scrollTrigger: { trigger: '.storia__pin', start: 'top top', end: '+=160%', scrub: 1 } });
   });
+  // puntatore: livelli che si spostano a profondità diverse (catalogo 002) e foto che si inclina sotto il mouse (039)
+  if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const pin = $('.storia__pin');
+    const movers = phs.map((el) => ({
+      d: parseFloat(el.dataset.depth),
+      x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3' }),
+      ix: gsap.quickTo($('img', el), 'xPercent', { duration: 1, ease: 'power3' }),
+      iy: gsap.quickTo($('img', el), 'yPercent', { duration: 1, ease: 'power3' }),
+    }));
+    pin.addEventListener('pointermove', (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      movers.forEach((m) => { m.x(nx * 70 * m.d); m.ix(-nx * 8); m.iy(-ny * 8); });
+    });
+    phs.forEach((el) => {
+      gsap.set(el, { transformPerspective: 800 });
+      const rx = gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power3' });
+      const ry = gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power3' });
+      el.addEventListener('pointerenter', () => { el.style.zIndex = 3; gsap.to(el, { scale: 1.08, boxShadow: '0 50px 110px rgba(0,0,0,.75)', duration: 0.5, ease: 'power3.out' }); });
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - 0.5) * 18);
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 18);
+      });
+      el.addEventListener('pointerleave', () => { el.style.zIndex = ''; rx(0); ry(0); gsap.to(el, { scale: 1, boxShadow: '0 30px 80px rgba(0,0,0,.6)', duration: 0.6, ease: 'power3.out' }); });
+    });
+  }
   // marquee guidato dallo scroll
   gsap.to('.marquee__track', { xPercent: -50, ease: 'none', scrollTrigger: { trigger: '.storia', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
   gsap.from('.tappe li', { y: 60, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.tappe', start: 'top 85%' } });
