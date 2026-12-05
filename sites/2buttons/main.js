@@ -1378,6 +1378,10 @@ function setupSnap() {
   SNAP.on = true;
   snapBuild();
   ScrollTrigger.addEventListener('refresh', snapBuild);
+  // se l'altezza della pagina cambia senza un refresh (font, immagini, testi divisi), le fermate si ricalcolano:
+  // altrimenti una fermata vecchia può tagliare un testo sul bordo
+  let rb = 0;
+  if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(rb); rb = setTimeout(() => ScrollTrigger.refresh(), 250); }).observe($('main'));
   const inUi = (t) => t && t.closest && t.closest('.mixer, [data-lenis-prevent], .world, input, textarea, select');
   // rotella e trackpad: un gesto, un blocco. L'inerzia del trackpad dopo lo scatto non conta; un nuovo gesto sì
   // (pausa di 200 ms o una spinta più forte), anche mentre la pagina sta ancora andando: si accoda al blocco dopo
@@ -1853,6 +1857,10 @@ function setupSections() {
           const into = -cx.getBoundingClientRect().top;
           go(into < 0 ? 0 : Math.min(n - 1, Math.floor(into / (window.innerHeight * STEPC / 100))));
         } });
+      // il mazzo arriva salendo solo quando la sezione è quasi in cima: alla fine del manifesto non si vede una card
+      // tagliata dal bordo dello schermo
+      gsap.fromTo(deck, { autoAlpha: 0, marginTop: () => window.innerHeight * 0.35 }, { autoAlpha: 1, marginTop: 0, ease: 'power2.out', immediateRender: true,
+        scrollTrigger: { trigger: cx, start: 'top 45%', end: 'top top', scrub: 0.6, invalidateOnRefresh: true } });
       // il titolo della prima card resta nascosto finché la sezione non entra
       gsap.set(parts[0].chars, { autoAlpha: 0 });
       gsap.set(parts[0].words, { opacity: 0.12 });
@@ -1890,8 +1898,10 @@ function setupSections() {
       const lm = $('.pfc__media', cards[cards.length - 1]), ec = $('.pf__end .cta', pf);
       let b = a + pf.offsetHeight - vh;
       if (lm && ec) {
-        const top = absTop(lm), bot = absTop(ec) + ec.offsetHeight;
-        b = Math.min(b, bot - top < vh * 0.88 ? (top + bot) / 2 - vh / 2 : bot - vh + vh * 0.12);
+        // il lavoro prima non deve restare tagliato in alto: la fermata parte almeno sotto la sua fine
+        const top = absTop(lm), bot = absTop(ec) + ec.offsetHeight, pi = lm.closest('.pfi').previousElementSibling;
+        const prev = pi ? absTop(pi) + pi.offsetHeight + 8 : -Infinity;
+        b = bot - top < vh * 0.88 ? Math.max((top + bot) / 2 - vh / 2, prev) : bot - vh + vh * 0.12;
       }
       // da tastiera, anche qui una freccia porta al lavoro dopo (centrato nello schermo)
       const keys = cards.map((c) => { const m = $('.pfc__media', c); return absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2; });
