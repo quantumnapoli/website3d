@@ -1,0 +1,15 @@
+{
+  "id": "117",
+  "slug": "postcard_flip_zoom",
+  "nome": "Postcard Flip Zoom",
+  "titolo": "Cartolina che si scrive, si gira e diventa tutto schermo",
+  "descrizione": "In una sezione fissata il retro di una cartolina (francobollo, timbro, righe dell'indirizzo) si riempie di una nota scritta a mano in SVG, tracciata con stroke-dashoffset al ritmo dello scroll; poi la cartolina si gira in 3D mentre cresce e il lato foto arriva esattamente a tutto schermo. Adatto a racconti di viaggio, inviti e campagne stagionali.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Postcard Flip Zoom",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["svg", "css", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Scroll nativo col dito; in verticale la cartolina è impaginata in verticale e la foto si ritaglia sul formato del telefono.",
+  "poster_shot": { "scrollFrac": 0.52, "wait": 1500, "after": 800 }
+}

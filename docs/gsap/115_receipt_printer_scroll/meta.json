@@ -11,5 +11,5 @@
   "tecnica": ["css", "canvas2d", "gsap", "scrolltrigger", "lenis"],
   "mobile": "ok",
   "note_mobile": "Scroll nativo col dito; la scena si ridimensiona sulla larghezza del telefono.",
-  "poster_shot": { "scrollFrac": 0.5, "wait": 1500, "after": 800 }
+  "poster_shot": { "scrollFrac": 0.56, "wait": 1500, "after": 800 }
 }

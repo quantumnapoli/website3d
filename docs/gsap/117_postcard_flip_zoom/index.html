@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>117 · Postcard Flip Zoom</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>117</b>Postcard Flip Zoom</p>
+		<p class="demo-hint">Scorri · prima si scrive, poi si gira</p>
+
+		<header class="intro">
+			<p class="eyebrow">Demo · SVG e CSS 3D</p>
+			<h1>Saluti da lassù</h1>
+			<p class="lead">Una cartolina vista dal retro. Scorrendo la nota si scrive da sola, poi la cartolina si gira mentre cresce e la foto arriva a tutto schermo.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="pin" aria-label="Cartolina che si scrive e si gira">
+			<div class="stage">
+				<div class="card">
+					<div class="face face--back">
+						<div class="back">
+							<p class="back__head" aria-hidden="true">Cartolina postale</p>
+							<div class="back__msg">
+								<svg class="note" aria-label="Cara Ada, qui il mare è calmo e la luce resta fino a sera. A presto, L." role="img"></svg>
+							</div>
+							<div class="back__addr">
+								<svg class="stamp" viewBox="0 0 100 120" aria-hidden="true"></svg>
+								<svg class="postmark" viewBox="0 0 160 100" aria-hidden="true"></svg>
+								<div class="lines" aria-hidden="true">
+									<span><svg class="note note--addr" aria-label="per Ada" role="img"></svg></span>
+									<span></span><span></span><span></span>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="face face--front">
+						<img src="assets/img/montagna.jpg" alt="Due persone in un prato di erba secca davanti alle montagne, cielo azzurro con nuvole">
+						<p class="front__title" aria-hidden="true">Saluti da lassù</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p class="eyebrow">Fine</p>
+			<h2>La foto diventa la pagina.</h2>
+			<p class="lead">La nota è tracciata con un alfabeto corsivo disegnato a mano in SVG: ogni parola è un unico tratto rivelato con stroke-dashoffset.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

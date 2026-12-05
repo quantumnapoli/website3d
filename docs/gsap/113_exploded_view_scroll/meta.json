@@ -11,5 +11,5 @@
   "tecnica": ["three.js", "gsap", "scrolltrigger", "lenis", "svg"],
   "mobile": "ok",
   "note_mobile": "Scroll nativo col dito; le etichette si stringono ai lati del prodotto.",
-  "poster_shot": { "scrollFrac": 0.62, "wait": 1500, "after": 800 }
+  "poster_shot": { "scrollFrac": 0.7, "wait": 1500, "after": 800 }
 }

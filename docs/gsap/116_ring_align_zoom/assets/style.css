@@ -112,12 +112,12 @@ body {
 	color: var(--ink); visibility: hidden;
 }
 .title__k { margin: 0 0 14px; font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #b2401f; }
-.title__h { margin: 0; font-size: clamp(44px, 7vw, 116px); line-height: 0.92; letter-spacing: -0.045em; font-weight: 700; }
+.title__h { margin: 0; font-size: clamp(44px, 6vw, 100px); line-height: 0.92; letter-spacing: -0.045em; font-weight: 700; }
 .title__h .w { display: inline-block; }
 
 @media (max-width: 700px) {
 	.readout { bottom: 72px; left: 14px; }
-	.title { top: auto; bottom: 70px; transform: none; }
+	.title { top: auto; bottom: 96px; transform: none; }
 	.ring i { height: 9px; width: 2px; margin-left: -1px; }
 }
 @media (prefers-reduced-motion: reduce) {

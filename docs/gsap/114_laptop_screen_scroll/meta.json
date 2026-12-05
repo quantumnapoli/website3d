@@ -11,5 +11,5 @@
   "tecnica": ["css", "gsap", "scrolltrigger", "lenis"],
   "mobile": "ok",
   "note_mobile": "Scroll nativo col dito; in verticale lo schermo si ingrandisce fino a coprire la finestra e il sito è impaginato per la larghezza del telefono.",
-  "poster_shot": { "scrollFrac": 0.3, "wait": 1500, "after": 800 }
+  "poster_shot": { "scrollFrac": 0.4, "wait": 1500, "after": 800 }
 }

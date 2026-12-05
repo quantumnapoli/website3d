@@ -1,0 +1,141 @@
+/* 117 · Postcard Flip Zoom */
+:root {
+	--tavolo: #1c2026;
+	--chiaro: #ecebe6;
+	--tenue: #9ea3a8;
+	--carta: #f3eee2;
+	--carta-ink: #6f675a;
+	--inchiostro: #243c7c;
+	--timbro: rgba(150, 44, 36, 0.62);
+	--sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "DejaVu Serif", serif;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, "JetBrains Mono", monospace;
+	--m: clamp(20px, 5vw, 80px);
+	/* misure del retro (impostate dallo script) */
+	--cw: 720px; --ch: 480px; --bs: 1;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--tavolo);
+	color: var(--chiaro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+.intro, .outro {
+	min-height: 100vh;
+	padding: clamp(110px, 18vh, 200px) var(--m) clamp(60px, 10vh, 120px);
+	display: flex; flex-direction: column; justify-content: flex-end;
+}
+.eyebrow { margin: 0 0 22px; font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tenue); }
+.intro h1, .outro h2 {
+	margin: 0; max-width: 11ch;
+	font-size: clamp(48px, 9vw, 148px); line-height: 0.92; letter-spacing: -0.045em; font-weight: 700;
+}
+.outro h2 { font-size: clamp(40px, 6.4vw, 104px); max-width: 13ch; }
+.lead { margin: 28px 0 0; max-width: 46ch; font-size: clamp(16px, 1.25vw, 19px); color: var(--tenue); text-wrap: pretty; }
+.cue { display: flex; align-items: center; gap: 12px; margin: clamp(40px, 8vh, 80px) 0 0; font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+.cue span { display: block; width: 1px; height: 44px; background: var(--chiaro); transform-origin: top; animation: cue 1.8s cubic-bezier(.7, 0, .2, 1) infinite; }
+@keyframes cue {
+	0% { transform: scaleY(0); }
+	50% { transform: scaleY(1); transform-origin: top; }
+	51% { transform-origin: bottom; }
+	100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ---------- scena ---------- */
+.pin {
+	position: relative; height: 100vh; overflow: hidden;
+	background:
+		radial-gradient(60% 55% at 50% 45%, #2b313a 0%, transparent 100%),
+		var(--tavolo);
+}
+.stage { position: absolute; inset: 0; perspective: 1800px; }
+.card {
+	position: absolute; left: 50%; top: 50%;
+	width: var(--cw); height: var(--ch);
+	transform-style: preserve-3d;
+	will-change: transform;
+}
+.face {
+	position: absolute; inset: 0; overflow: hidden;
+	-webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.face--back {
+	background:
+		radial-gradient(90% 70% at 30% 20%, rgba(255, 255, 255, 0.5), transparent 60%),
+		radial-gradient(70% 60% at 85% 90%, rgba(150, 120, 80, 0.12), transparent 70%),
+		var(--carta);
+	border-radius: 6px;
+	box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45), 0 6px 14px rgba(0, 0, 0, 0.3);
+}
+.face--front { transform: rotateY(180deg); background: #6aa6d8; }
+.face--front img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
+.front__title {
+	position: absolute; left: 6%; bottom: 7%; margin: 0;
+	font: italic 400 clamp(30px, 6vw, 92px)/0.95 var(--serif);
+	letter-spacing: -0.02em; color: #fffdf6;
+	text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* retro: impaginato a dimensione fissa e scalato in blocco */
+.back {
+	position: absolute; left: 50%; top: 50%;
+	width: var(--cw); height: var(--ch);
+	transform: translate(-50%, -50%) scale(var(--bs));
+	padding: calc(var(--ch) * 0.085) calc(var(--cw) * 0.05) calc(var(--ch) * 0.07);
+	display: grid;
+	grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+	grid-template-rows: auto 1fr;
+	column-gap: calc(var(--cw) * 0.05);
+	color: var(--carta-ink);
+}
+.back__head {
+	grid-column: 1 / -1; margin: 0 0 calc(var(--ch) * 0.04);
+	text-align: center;
+	font: 500 calc(var(--cw) * 0.016)/1 var(--mono); letter-spacing: 0.32em; text-transform: uppercase;
+}
+.back__msg { position: relative; display: flex; align-items: center; border-right: 1px solid rgba(111, 103, 90, 0.4); padding-right: calc(var(--cw) * 0.04); }
+.back__addr { position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
+.note { display: block; width: 100%; height: auto; overflow: visible; }
+.note path { fill: none; stroke: var(--inchiostro); stroke-linecap: round; stroke-linejoin: round; }
+
+.stamp {
+	position: absolute; right: 0; top: 0;
+	width: calc(var(--cw) * 0.13); height: auto;
+	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.15));
+	transform: rotate(2deg);
+}
+.postmark {
+	position: absolute; right: calc(var(--cw) * 0.085); top: calc(var(--ch) * 0.07);
+	width: calc(var(--cw) * 0.2); height: auto;
+	transform: rotate(-9deg);
+}
+.lines { display: flex; flex-direction: column; gap: calc(var(--ch) * 0.07); padding-bottom: calc(var(--ch) * 0.02); }
+.lines > span { display: block; height: calc(var(--ch) * 0.06); border-bottom: 1px solid rgba(111, 103, 90, 0.55); position: relative; }
+.note--addr { position: absolute; left: 4%; bottom: 14%; width: 34%; }
+
+/* formato verticale (telefono): stessa cartolina impaginata in altezza */
+.is-portrait .back {
+	grid-template-columns: 1fr;
+	grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr);
+	padding: calc(var(--ch) * 0.05) calc(var(--cw) * 0.07) calc(var(--ch) * 0.05);
+}
+.is-portrait .back__head { font-size: calc(var(--cw) * 0.026); margin-bottom: calc(var(--ch) * 0.03); }
+.is-portrait .back__msg { border-right: 0; border-bottom: 1px solid rgba(111, 103, 90, 0.4); padding: 0 0 calc(var(--ch) * 0.03); align-items: flex-end; }
+.is-portrait .back__addr { padding-top: calc(var(--ch) * 0.03); }
+.is-portrait .stamp { width: calc(var(--cw) * 0.17); top: calc(var(--ch) * 0.03); }
+.is-portrait .back__msg .note { width: auto; height: 100%; max-width: 100%; margin: 0 auto; }
+.is-portrait .lines > span:last-child { display: none; }
+.is-portrait .postmark { width: calc(var(--cw) * 0.28); right: calc(var(--cw) * 0.11); top: calc(var(--ch) * 0.05); }
+.is-portrait .lines { gap: calc(var(--ch) * 0.035); }
+.is-portrait .lines > span { height: calc(var(--ch) * 0.04); }
+.is-portrait .face--front img { object-position: 35% 50%; }
+.is-portrait .front__title { font-size: 44px; bottom: 120px; }
+
+@media (prefers-reduced-motion: reduce) {
+	.cue span { animation: none; }
+}
