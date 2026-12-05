@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>089 · Hover Particle Morph</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>089</b>Hover Particle Morph</p>
+		<p class="demo-hint">Passa sopra una foto · su mobile scorri e tocca</p>
+
+		<canvas class="pm-canvas" aria-hidden="true"></canvas>
+
+		<main class="pm-page">
+			<header class="pm-head">
+				<h1>Ogni foto è fatta di polvere</h1>
+				<p>Trentamila punti per immagine. Al passaggio si staccano, attraversano il quadro e si rimettono in ordine, ma raccontano un'altra storia.</p>
+			</header>
+
+			<section class="pm-grid">
+				<figure class="pm-item p1" data-twin="../_media/6.jpg">
+					<div class="pm-frame"><img src="../_media/1.jpg" alt="Ritratto in luce blu con copricapo dorato che si trasforma in una figura dietro un vetro, in rosso"></div>
+					<figcaption><span>01</span>Blu elettrico <i>→</i> Dietro il vetro</figcaption>
+				</figure>
+				<figure class="pm-item p2" data-twin="../_media/7.jpg">
+					<div class="pm-frame"><img src="../_media/2.jpg" alt="Ritratto di donna con frangia nera che si trasforma in un ritratto a occhi chiusi su fondo blu"></div>
+					<figcaption><span>02</span>Frangia <i>→</i> Occhi chiusi</figcaption>
+				</figure>
+				<figure class="pm-item p3" data-twin="../_media/3.jpg">
+					<div class="pm-frame"><img src="../_media/5.jpg" alt="Ritratto con ombretto verde su fondo rosa che si trasforma in un ritratto con cappello di pelliccia e maglione rosso"></div>
+					<figcaption><span>03</span>Verde acido <i>→</i> Inverno</figcaption>
+				</figure>
+			</section>
+
+			<footer class="pm-foot">
+				<p>I punti non cambiano colore a caso: ognuno va dove l'altra foto ha la sua stessa luminosità.</p>
+			</footer>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

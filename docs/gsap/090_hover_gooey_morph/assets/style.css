@@ -1,0 +1,57 @@
+/* 090 · Hover Gooey Morph */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+	background: #f1f1f0;
+	color: #121212;
+	font: 400 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.gm-page { padding: 0 4vw; }
+
+.gm-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 4vw; align-items: end; padding: 22vh 0 12vh; }
+.gm-head h1 {
+	font-size: clamp(46px, 7vw, 118px);
+	line-height: 0.92;
+	font-weight: 650;
+	letter-spacing: -0.045em;
+	text-wrap: balance;
+}
+.gm-head p { max-width: 38ch; color: #4d4d4b; font-size: 17px; text-wrap: pretty; }
+
+.gm-grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	column-gap: 2vw;
+	row-gap: 12vh;
+	padding-bottom: 14vh;
+}
+.g1 { grid-column: 1 / span 5; }
+.g2 { grid-column: 7 / span 6; margin-top: 18vh; }
+.g3 { grid-column: 2 / span 6; }
+.g4 { grid-column: 9 / span 4; margin-top: 26vh; }
+
+.gm-item { cursor: crosshair; }
+.gm-frame { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: #dcdcda; }
+.g2 .gm-frame, .g3 .gm-frame { aspect-ratio: 4 / 3; }
+.gm-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gm-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+figcaption { display: flex; align-items: baseline; gap: 12px; margin-top: 14px; font-size: 15px; }
+figcaption span { font: 500 12px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #5c5c59; }
+figcaption i { font-style: normal; color: #5c5c59; }
+
+.gm-foot { padding: 6vh 0 26vh; }
+.gm-foot p { max-width: 30ch; font-size: clamp(24px, 2.6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; }
+
+@media (max-width: 760px) {
+	.gm-head { grid-template-columns: 1fr; padding: 16vh 0 8vh; gap: 20px; }
+	.gm-grid { grid-template-columns: 1fr; row-gap: 10vh; }
+	.g1, .g2, .g3, .g4 { grid-column: 1 / -1; margin-top: 0; }
+	.g1, .g4 { width: 82%; }
+	.g4 { margin-left: auto; }
+	.gm-foot { padding-bottom: 30vh; }
+}

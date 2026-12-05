@@ -1,0 +1,72 @@
+/* 089 · Hover Particle Morph */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+	background: #0c0c0b;
+	color: #ecebe6;
+	font: 400 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.pm-canvas {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.pm-page { position: relative; z-index: 1; padding: 0 4vw; }
+
+.pm-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 4vw; align-items: end; padding: 22vh 0 12vh; }
+.pm-head h1 {
+	font-size: clamp(46px, 7vw, 118px);
+	line-height: 0.92;
+	font-weight: 650;
+	letter-spacing: -0.045em;
+	text-wrap: balance;
+}
+.pm-head p { max-width: 36ch; color: #a7a69e; font-size: 17px; text-wrap: pretty; }
+
+.pm-grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	column-gap: 2vw;
+	row-gap: 14vh;
+	padding-bottom: 16vh;
+}
+.p1 { grid-column: 1 / span 7; }
+.p2 { grid-column: 9 / span 4; margin-top: 30vh; }
+.p3 { grid-column: 3 / span 6; }
+
+.pm-item { cursor: crosshair; }
+.pm-frame { position: relative; aspect-ratio: 4 / 3; background: #161615; }
+.p2 .pm-frame { aspect-ratio: 3 / 4; }
+.pm-frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.3s; }
+/* quando WebGL è pronto l'immagine resta nel DOM (alt, fallback) ma la disegna il canvas */
+.gl-ready .pm-frame img { opacity: 0; }
+
+figcaption {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	margin-top: 14px;
+	font-size: 15px;
+	color: #ecebe6;
+}
+figcaption span { font: 500 12px/1 ui-monospace, "SF Mono", Menlo, monospace; color: #a7a69e; }
+figcaption i { font-style: normal; color: #a7a69e; }
+
+.pm-foot { padding: 6vh 0 26vh; }
+.pm-foot p { max-width: 30ch; font-size: clamp(24px, 2.6vw, 40px); line-height: 1.15; letter-spacing: -0.02em; color: #ecebe6; }
+
+@media (max-width: 760px) {
+	.pm-head { grid-template-columns: 1fr; padding: 16vh 0 8vh; gap: 20px; }
+	.pm-grid { grid-template-columns: 1fr; row-gap: 12vh; }
+	.p1, .p2, .p3 { grid-column: 1 / -1; margin-top: 0; }
+	.p2 { width: 78%; margin-left: auto; }
+	.pm-foot { padding-bottom: 30vh; }
+}

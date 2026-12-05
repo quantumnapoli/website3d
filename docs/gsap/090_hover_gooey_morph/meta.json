@@ -1,0 +1,13 @@
+{
+  "id": "090",
+  "slug": "hover_gooey_morph",
+  "nome": "Hover Gooey Morph",
+  "titolo": "Gocce liquide che trasformano la foto",
+  "descrizione": "Passando sopra una foto nascono gocce che seguono il cursore con inerzia, si moltiplicano e si fondono come metaball fino a far affiorare la foto gemella; uscendo si ritirano. Solo SVG (filtro gooey con bordi increspati), senza WebGL: adatto a gallerie con molte foto.",
+  "fonte": "Morphing",
+  "ref": "",
+  "attivazione": ["hover", "scroll", "touch"],
+  "tecnica": ["svg", "gsap", "lenis"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo, con la goccia guida che vaga da sola; il tap lo inverte e sposta la goccia nel punto toccato."
+}

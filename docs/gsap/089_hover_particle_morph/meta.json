@@ -1,0 +1,13 @@
+{
+  "id": "089",
+  "slug": "hover_particle_morph",
+  "nome": "Hover Particle Morph",
+  "titolo": "Foto che si sciolgono in particelle e diventano un'altra",
+  "descrizione": "Ogni foto è una nuvola di circa 30.000 punti: al passaggio del puntatore si staccano partendo dal cursore, volano in un campo di flusso e si ricompongono nella foto gemella. I punti sono accoppiati per luminosità, così la seconda immagine nasce dalla prima. Per gallerie e portfolio con poche foto forti.",
+  "fonte": "Morphing",
+  "ref": "",
+  "attivazione": ["hover", "scroll", "touch"],
+  "tecnica": ["three.js", "shader", "lenis", "gsap"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo (l'onda sale dal basso) e il tap lo inverte; circa 13.000 punti per foto."
+}

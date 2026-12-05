@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>090 · Hover Gooey Morph</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>090</b>Hover Gooey Morph</p>
+		<p class="demo-hint">Passa sopra una foto · su mobile scorri e tocca</p>
+
+		<main class="gm-page">
+			<header class="gm-head">
+				<h1>Le foto cambiano pelle</h1>
+				<p>Sotto ogni ritratto ce n'è un altro. Il cursore apre gocce che si cercano, si fondono e lo fanno affiorare. Solo SVG, niente WebGL: regge una galleria intera.</p>
+			</header>
+
+			<section class="gm-grid">
+				<figure class="gm-item g1" data-twin="../_media/1.jpg" data-twin-alt="Ritratto in luce blu con copricapo dorato">
+					<div class="gm-frame"><img src="../_media/4.jpg" alt="Volto in ombra attraversato da una lama di luce verde"></div>
+					<figcaption><span>01</span>Luce di taglio <i>→</i> Blu elettrico</figcaption>
+				</figure>
+				<figure class="gm-item g2" data-twin="../_media/5.jpg" data-twin-alt="Ritratto con ombretto verde su fondo rosa">
+					<div class="gm-frame"><img src="../_media/3.jpg" alt="Ritratto con cappello di pelliccia e maglione rosso"></div>
+					<figcaption><span>02</span>Inverno <i>→</i> Verde acido</figcaption>
+				</figure>
+				<figure class="gm-item g3" data-twin="../_media/2.jpg" data-twin-alt="Ritratto di donna con frangia nera su fondo azzurro">
+					<div class="gm-frame"><img src="../_media/7.jpg" alt="Ritratto a occhi chiusi su fondo blu"></div>
+					<figcaption><span>03</span>Occhi chiusi <i>→</i> Frangia</figcaption>
+				</figure>
+				<figure class="gm-item g4" data-twin="../_media/7.jpg" data-twin-alt="Ritratto a occhi chiusi su fondo blu">
+					<div class="gm-frame"><img src="../_media/6.jpg" alt="Figura dietro un vetro ondulato, in rosso e arancio"></div>
+					<figcaption><span>04</span>Dietro il vetro <i>→</i> Occhi chiusi</figcaption>
+				</figure>
+			</section>
+
+			<footer class="gm-foot">
+				<p>Un filtro solo per foto: sfocatura, soglia sull'alfa e un po' di rumore sui bordi.</p>
+			</footer>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>
