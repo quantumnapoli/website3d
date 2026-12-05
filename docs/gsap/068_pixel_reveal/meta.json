@@ -1,0 +1,13 @@
+{
+  "id": "068",
+  "slug": "pixel_reveal",
+  "nome": "Pixel Reveal",
+  "titolo": "Immagini che si mettono a fuoco a pixel",
+  "descrizione": "Le foto entrano in vista come blocchi enormi e si affinano a scatti (64, 32, 16, 8, 4 px) fino alla risoluzione piena. Alternativa grafica al classico fade per gallerie e liste progetti.",
+  "fonte": "Locomotive",
+  "ref": "LO2",
+  "attivazione": ["scroll"],
+  "tecnica": ["canvas2d", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Funziona con lo scroll touch; la griglia diventa a una colonna."
+}

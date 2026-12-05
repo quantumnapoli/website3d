@@ -1,0 +1,13 @@
+{
+  "id": "067",
+  "slug": "text_scramble_swap",
+  "nome": "Text Scramble Swap",
+  "titolo": "Testo che cambia rimescolando le lettere",
+  "descrizione": "Una parola del titolo si alterna con altre passando per caratteri casuali che si stabilizzano da sinistra; i link si rimescolano al passaggio. Utile per hero tipografici e menu con un tocco tecnico.",
+  "fonte": "Locomotive",
+  "ref": "LO1",
+  "attivazione": ["loop", "hover", "touch"],
+  "tecnica": ["gsap"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch i link si rimescolano al tap invece che all'hover; la parola del titolo ruota da sola."
+}

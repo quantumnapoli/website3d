@@ -1,0 +1,13 @@
+{
+  "id": "069",
+  "slug": "idle_avatars",
+  "nome": "Idle Avatars",
+  "titolo": "Personaggi 3D del team in idle",
+  "descrizione": "Cinque personaggi 3D procedurali respirano, dondolano e seguono il puntatore con lo sguardo; un click o un tap lancia un'animazione casuale (salto, saluto, giro) e cambia colore. Per pagine team o chi siamo con un tono giocoso.",
+  "fonte": "Locomotive",
+  "ref": "LO3",
+  "attivazione": ["mouse", "click", "touch", "loop"],
+  "tecnica": ["three.js", "gsap"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch il tap anima il personaggio e orienta gli sguardi; i personaggi si dispongono su due file."
+}

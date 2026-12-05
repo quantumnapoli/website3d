@@ -1,0 +1,97 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+	background: #d9d5ca;
+	color: #151513;
+	font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+	overflow: hidden;
+}
+
+.squeeze {
+	height: 100vh;
+	height: 100dvh;
+	display: flex;
+	justify-content: center;
+}
+
+/* Il "foglio" che si stringe: con la finestra o col pulsante di simulazione */
+.squeeze__stage {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	background: #f3f0e8;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 0 5vw;
+	overflow: hidden;
+	box-shadow: 0 0 0 1px #c3beb1;
+}
+
+.squeeze__title {
+	font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+	font-weight: 400;
+	font-size: clamp(56px, 12.5vw, 220px);
+	line-height: 0.9;
+	letter-spacing: -0.03em;
+	white-space: nowrap;
+}
+
+.squeeze__title .l {
+	display: inline-block;
+	will-change: transform;
+}
+
+.squeeze__title .w { display: inline-block; white-space: nowrap; }
+
+.squeeze__body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 24px 40px;
+	margin-top: 7vh;
+}
+
+.squeeze__body p { max-width: 44ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; }
+
+.squeeze__btn {
+	font: 500 14px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	padding: 16px 22px;
+	border: 1px solid #151513;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+	transition: background-color 0.3s, color 0.3s;
+}
+
+.squeeze__btn:hover,
+.squeeze__btn:focus-visible { background: #151513; color: #f3f0e8; }
+.squeeze__btn:disabled { opacity: 0.4; cursor: default; }
+
+/* Fumetto con la battuta */
+.squeeze__bubble {
+	/* Nel flusso, sopra al titolo: occupa sempre il suo spazio, così non copre le lettere */
+	align-self: flex-start;
+	margin-bottom: 4vh;
+	min-height: calc(1.2em + 24px);
+	padding: 12px 18px;
+	background: #151513;
+	color: #f3f0e8;
+	font: 500 clamp(15px, 1.3vw, 19px)/1.2 ui-sans-serif, system-ui, sans-serif;
+	border-radius: 22px 22px 22px 4px;
+	opacity: 0;
+	transform-origin: 0 100%;
+	pointer-events: none;
+	max-width: 100%;
+}
+
+@media (max-width: 700px) {
+	.squeeze__title { white-space: normal; }
+	.squeeze__body { margin-top: 5vh; }
+}

@@ -1,0 +1,65 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+	background: #f3f1eb;
+	color: #141413;
+	font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.strings {
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 10vh 5vw;
+}
+
+.strings__row {
+	position: relative;
+	display: flex;
+	align-items: baseline;
+	gap: 2.4vw;
+	padding-top: 2.6vh;
+	/* Spazio sotto il titolo in cui la corda può oscillare */
+	padding-bottom: 5.2vh;
+}
+
+.strings__num {
+	font: 500 14px/1 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+	color: #5f5d57;
+	min-width: 2.4em;
+}
+
+.strings__row h2 {
+	font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+	font-weight: 400;
+	font-size: clamp(48px, 8vw, 136px);
+	line-height: 0.9;
+	letter-spacing: -0.03em;
+}
+
+/* La corda: SVG largo quanto la riga, alto quanto la zona di oscillazione */
+.strings__line {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	width: 100%;
+	height: 10.4vh;
+	transform: translateY(50%);
+	overflow: visible;
+	pointer-events: none;
+}
+
+.strings__line path {
+	fill: none;
+	stroke: #141413;
+	stroke-width: 1.5;
+	vector-effect: non-scaling-stroke;
+}
+
+@media (max-width: 600px) {
+	.strings__row { padding-bottom: 4vh; }
+	.strings__line { height: 8vh; }
+}

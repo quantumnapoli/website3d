@@ -1,0 +1,13 @@
+{
+  "id": "076",
+  "slug": "resize_easter_egg",
+  "nome": "Resize Easter Egg",
+  "titolo": "La pagina protesta quando la stringi",
+  "descrizione": "Ridimensionando la finestra (o ruotando il telefono) le lettere del titolo si ammassano, tremano e compare una battuta; quando ti fermi si ricompongono con un rimbalzo. Easter egg per siti dal tono giocoso; usa ResizeObserver, quindi reagisce a qualsiasi cambio di larghezza.",
+  "fonte": "Resn",
+  "ref": "RE6",
+  "attivazione": ["resize", "click", "touch"],
+  "tecnica": ["gsap"],
+  "mobile": "adattato",
+  "note_mobile": "Su telefono reagisce alla rotazione e il pulsante «Simula resize» stringe il foglio a mano."
+}

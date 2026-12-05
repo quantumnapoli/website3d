@@ -1,0 +1,13 @@
+{
+  "id": "071",
+  "slug": "bouncing_line",
+  "nome": "Bouncing Line",
+  "titolo": "Linea che vibra come una corda",
+  "descrizione": "La riga sotto ogni titolo si comporta come una corda: il puntatore che la attraversa la afferra e la tira, poi la rilascia e lei vibra con una molla smorzata. Dettaglio tattile per menu, liste e separatori.",
+  "fonte": "Locomotive",
+  "ref": "LO 2019",
+  "attivazione": ["mouse", "touch"],
+  "tecnica": ["svg"],
+  "mobile": "ok",
+  "note_mobile": "Il dito che scorre sulle linee le pizzica anche durante lo scroll (touchmove passivo)."
+}

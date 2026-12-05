@@ -1,0 +1,13 @@
+{
+  "id": "072",
+  "slug": "data_scroll_attributes",
+  "nome": "Data Scroll Attributes",
+  "titolo": "Attributi data-scroll in stile Locomotive",
+  "descrizione": "Mini implementazione didattica degli attributi di Locomotive Scroll v5 su Lenis: parallasse con data-scroll-speed, classe in vista, repeat, offset, variabile CSS --progress ed eventi di ingresso/uscita. Utile per capire e replicare il sistema senza la libreria.",
+  "fonte": "Locomotive",
+  "ref": "Locomotive Scroll v5",
+  "attivazione": ["scroll"],
+  "tecnica": ["lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Funziona con lo scroll touch; le colonne di parallasse restano tre ma più strette."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "075",
+  "slug": "corner_nav",
+  "nome": "Corner Nav",
+  "titolo": "Navigazione dai quattro angoli",
+  "descrizione": "Quattro icone quasi trasparenti negli angoli dello schermo, che ogni tanto pulsano per farsi notare; passandoci sopra o toccandole si apre un pannello che cresce da quell'angolo. Lascia il centro libero per una scena o un titolo.",
+  "fonte": "Resn",
+  "ref": "RE5",
+  "attivazione": ["hover", "click", "touch", "loop"],
+  "tecnica": ["gsap", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch i pannelli si aprono e chiudono al tap; tap fuori per chiudere."
+}

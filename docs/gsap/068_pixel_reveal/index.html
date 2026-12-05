@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>068 · Pixel Reveal</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>068</b>Pixel Reveal</p>
+
+		<main class="pixel">
+			<header class="pixel__intro">
+				<h1>Le immagini arrivano<br>a blocchi, poi si mettono a fuoco.</h1>
+				<p>Ogni foto entra in vista da pixel enormi e si affina in cinque gradini.</p>
+			</header>
+
+			<section class="pixel__grid">
+				<figure class="pixel__item pixel__item--wide">
+					<canvas data-src="../_media/1.jpg" aria-label="Fotografia 1"></canvas>
+					<figcaption><span>01</span> Materia</figcaption>
+				</figure>
+				<figure class="pixel__item">
+					<canvas data-src="../_media/2.jpg" aria-label="Fotografia 2"></canvas>
+					<figcaption><span>02</span> Luce</figcaption>
+				</figure>
+				<figure class="pixel__item pixel__item--offset">
+					<canvas data-src="../_media/3.jpg" aria-label="Fotografia 3"></canvas>
+					<figcaption><span>03</span> Superficie</figcaption>
+				</figure>
+				<figure class="pixel__item pixel__item--wide">
+					<canvas data-src="../_media/4.jpg" aria-label="Fotografia 4"></canvas>
+					<figcaption><span>04</span> Ritmo</figcaption>
+				</figure>
+				<figure class="pixel__item pixel__item--offset">
+					<canvas data-src="../_media/5.jpg" aria-label="Fotografia 5"></canvas>
+					<figcaption><span>05</span> Forma</figcaption>
+				</figure>
+				<figure class="pixel__item">
+					<canvas data-src="../_media/6.jpg" aria-label="Fotografia 6"></canvas>
+					<figcaption><span>06</span> Colore</figcaption>
+				</figure>
+				<figure class="pixel__item pixel__item--wide">
+					<canvas data-src="../_media/7.jpg" aria-label="Fotografia 7"></canvas>
+					<figcaption><span>07</span> Silenzio</figcaption>
+				</figure>
+			</section>
+
+			<footer class="pixel__end">Fine della galleria</footer>
+		</main>
+
+		<p class="demo-hint">Scrolla</p>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

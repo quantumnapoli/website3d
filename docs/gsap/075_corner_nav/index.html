@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>075 · Corner Nav</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>075</b>Corner Nav</p>
+
+		<main class="corners">
+			<div class="corners__center" aria-hidden="true">
+				<div class="corners__orb"><span></span></div>
+				<h1>Quattro angoli,<br>nessun menu.</h1>
+			</div>
+
+			<!-- Un angolo = un'icona + un pannello che entra da lì -->
+			<div class="corner corner--tl" data-corner>
+				<button class="corner__btn" aria-expanded="false" aria-controls="p-lavori" aria-label="Lavori">
+					<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+				</button>
+				<section class="corner__panel" id="p-lavori">
+					<h2>Lavori</h2>
+					<ol class="corner__list">
+						<li><span>Serra</span><small>2026</small></li>
+						<li><span>Fornace</span><small>2025</small></li>
+						<li><span>Notturno</span><small>2025</small></li>
+						<li><span>Marea</span><small>2024</small></li>
+					</ol>
+				</section>
+			</div>
+
+			<div class="corner corner--tr" data-corner>
+				<button class="corner__btn" aria-expanded="false" aria-controls="p-studio" aria-label="Studio">
+					<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg>
+				</button>
+				<section class="corner__panel" id="p-studio">
+					<h2>Studio</h2>
+					<p>Un gruppo piccolo che progetta siti come si progettano oggetti: un materiale alla volta, finché non si può più togliere niente.</p>
+				</section>
+			</div>
+
+			<div class="corner corner--bl" data-corner>
+				<button class="corner__btn" aria-expanded="false" aria-controls="p-contatti" aria-label="Contatti">
+					<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 6l9 7 9-7"/></svg>
+				</button>
+				<section class="corner__panel" id="p-contatti">
+					<h2>Contatti</h2>
+					<p class="corner__big">ciao@studio.example</p>
+					<p>Rispondiamo entro due giorni lavorativi.</p>
+				</section>
+			</div>
+
+			<div class="corner corner--br" data-corner>
+				<button class="corner__btn" aria-expanded="false" aria-controls="p-suono" aria-label="Suono">
+					<svg viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></svg>
+				</button>
+				<section class="corner__panel" id="p-suono">
+					<h2>Suono</h2>
+					<div class="corner__eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+					<button class="corner__toggle" aria-pressed="false">Suono spento</button>
+				</section>
+			</div>
+		</main>
+
+		<p class="demo-hint">Passa sugli angoli · tocca su mobile</p>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

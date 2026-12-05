@@ -1,0 +1,13 @@
+{
+  "id": "070",
+  "slug": "scroll_color_sections",
+  "nome": "Scroll Color Sections",
+  "titolo": "La pagina cambia colore per progetto",
+  "descrizione": "Ogni progetto della lista dichiara la sua palette con data-attributi; quando attraversa il centro dello schermo sfondo, testo e accento della pagina si interpolano verso quei colori. Ideale per liste lavori, menu e collezioni con identità diverse.",
+  "fonte": "Locomotive",
+  "ref": "LO 2019",
+  "attivazione": ["scroll"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Funziona con lo scroll touch; il layout diventa a una colonna."
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>072 · Data Scroll Attributes</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>072</b>Data Scroll Attributes</p>
+
+		<main class="ds">
+			<header class="ds__intro">
+				<h1>Lo scroll<br>si scrive in HTML.</h1>
+				<p>Una mini implementazione didattica degli attributi <code>data-scroll</code> di Locomotive Scroll v5, costruita su Lenis. Ogni blocco mostra l'attributo che lo muove.</p>
+			</header>
+
+			<!-- 1. Parallasse -->
+			<section class="ds__block ds__parallax">
+				<div class="ds__head">
+					<h2>Parallasse</h2>
+					<code>data-scroll-speed</code>
+				</div>
+				<div class="ds__cols">
+					<figure data-scroll data-scroll-speed="-0.6">
+						<img src="../_media/1.jpg" alt="">
+						<figcaption><code>speed="-0.6"</code></figcaption>
+					</figure>
+					<figure data-scroll data-scroll-speed="0">
+						<img src="../_media/2.jpg" alt="">
+						<figcaption><code>speed="0"</code></figcaption>
+					</figure>
+					<figure data-scroll data-scroll-speed="0.9">
+						<img src="../_media/3.jpg" alt="">
+						<figcaption><code>speed="0.9"</code></figcaption>
+					</figure>
+				</div>
+			</section>
+
+			<!-- 2. Classe in vista -->
+			<section class="ds__block">
+				<div class="ds__head">
+					<h2>Classe in vista</h2>
+					<code>data-scroll-class · data-scroll-repeat</code>
+				</div>
+				<div class="ds__inview">
+					<div class="ds__card" data-scroll>
+						<p>Entra una volta e resta.</p>
+						<code>data-scroll</code>
+					</div>
+					<div class="ds__card" data-scroll data-scroll-repeat>
+						<p>Entra ed esce ogni volta.</p>
+						<code>data-scroll-repeat</code>
+					</div>
+					<div class="ds__card ds__card--custom" data-scroll data-scroll-class="is-lit" data-scroll-repeat>
+						<p>Riceve una classe a scelta.</p>
+						<code>data-scroll-class="is-lit"</code>
+					</div>
+				</div>
+			</section>
+
+			<!-- 3. Progresso in CSS -->
+			<section class="ds__block ds__progress" data-scroll data-scroll-css-progress data-scroll-event-progress="progressoDemo">
+				<div class="ds__head">
+					<h2>Progresso in CSS</h2>
+					<code>data-scroll-css-progress → --progress</code>
+				</div>
+				<div class="ds__meter">
+					<div class="ds__bar"><span></span></div>
+					<div class="ds__dial"><span></span></div>
+					<p class="ds__value"><span data-progress-value>0.00</span><small>--progress</small></p>
+				</div>
+			</section>
+
+			<!-- 4. Eventi -->
+			<section class="ds__block">
+				<div class="ds__head">
+					<h2>Eventi</h2>
+					<code>data-scroll-call="contatore"</code>
+				</div>
+				<div class="ds__events">
+					<div class="ds__target" data-scroll data-scroll-call="contatore" data-scroll-repeat>
+						<p>Passa di qui</p>
+					</div>
+					<p class="ds__log">Eventi ricevuti: <b data-count>0</b><br><span data-last>nessuno</span></p>
+				</div>
+			</section>
+
+			<!-- 5. Offset -->
+			<section class="ds__block">
+				<div class="ds__head">
+					<h2>Offset</h2>
+					<code>data-scroll-offset="inizio,fine"</code>
+				</div>
+				<div class="ds__inview ds__offset">
+					<div class="ds__card" data-scroll data-scroll-repeat>
+						<p>Offset 0: si attiva appena spunta.</p>
+						<code>offset="0,0"</code>
+					</div>
+					<div class="ds__card" data-scroll data-scroll-repeat data-scroll-offset="40%,40%">
+						<p>Offset 40%: aspetta di essere ben dentro.</p>
+						<code>offset="40%,40%"</code>
+					</div>
+				</div>
+			</section>
+
+			<footer class="ds__end">Fine</footer>
+		</main>
+
+		<p class="demo-hint">Scrolla</p>
+
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>
