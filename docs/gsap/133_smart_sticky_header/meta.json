@@ -7,9 +7,22 @@
   "fonte": "Rifatti",
   "ref": "",
   "ispirato_a": "Smart Sticky Header",
-  "attivazione": ["scroll", "click", "touch"],
-  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "attivazione": [
+    "scroll",
+    "click",
+    "touch"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis",
+    "css"
+  ],
   "mobile": "adattato",
   "note_mobile": "Su schermi stretti la barra mostra solo logo e bottone Menu (pannello a discesa); l'isola si adatta alla larghezza e un tocco riporta in cima.",
-  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 800 }
+  "poster_shot": {
+    "scrollFrac": 0.18,
+    "wait": 1500,
+    "after": 800
+  }
 }

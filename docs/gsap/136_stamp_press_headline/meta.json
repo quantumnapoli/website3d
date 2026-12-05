@@ -7,9 +7,24 @@
   "fonte": "Rifatti",
   "ref": "",
   "ispirato_a": "Stamp Press Headline",
-  "attivazione": ["scroll", "click", "mouse", "touch"],
-  "tecnica": ["gsap", "scrolltrigger", "lenis", "svg", "css"],
+  "attivazione": [
+    "scroll",
+    "click",
+    "mouse",
+    "touch"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis",
+    "svg",
+    "css"
+  ],
   "mobile": "adattato",
   "note_mobile": "Su touch il timbro riposa sotto al foglio e, al tocco, vola sul punto toccato e preme; il primo colpo parte da solo all'ingresso del foglio.",
-  "poster_shot": { "scrollFrac": 0.5, "wait": 2600, "after": 800 }
+  "poster_shot": {
+    "scrollFrac": 0.28,
+    "wait": 2600,
+    "after": 800
+  }
 }

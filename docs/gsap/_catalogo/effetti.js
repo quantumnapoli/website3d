@@ -2446,5 +2446,775 @@ window.EFFETTI = [
   ],
   "mobile": "ok",
   "poster": "_catalogo/posters/112_vault_hamburger_fullscreen_menu.jpg"
+ },
+ {
+  "cartella": "113_exploded_view_scroll",
+  "descrizione": "Un diffusore modulare in three.js procedurale, fissato a schermo, si separa nei suoi sette strati mentre ruota in vista tre quarti; linee di richiamo SVG si disegnano verso le etichette dei componenti e la velocità dello scroll aggiunge un allungamento che rientra a molla. Utile per schede prodotto e pagine di design industriale.",
+  "ref": "",
+  "note_mobile": "Scroll nativo col dito; le etichette si stringono ai lati del prodotto.",
+  "id": "113",
+  "slug": "exploded_view_scroll",
+  "nome": "Exploded View Scroll",
+  "titolo": "Esploso tecnico guidato dallo scroll",
+  "fonte": "Rifatti",
+  "ispirato_a": "Exploded View Scroll",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "three.js",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "svg"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.7,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/113_exploded_view_scroll.jpg"
+ },
+ {
+  "cartella": "114_laptop_screen_scroll",
+  "descrizione": "Un portatile in CSS 3D, fissato a schermo, apre il coperchio con lo scroll; poi la camera si avvicina finché lo schermo coincide esattamente con la finestra e il sito mostrato diventa la pagina vera, che continua a scorrere senza stacchi. Adatto a presentare un prodotto digitale o un portfolio web.",
+  "ref": "",
+  "note_mobile": "Scroll nativo col dito; in verticale lo schermo si ingrandisce fino a coprire la finestra e il sito è impaginato per la larghezza del telefono.",
+  "id": "114",
+  "slug": "laptop_screen_scroll",
+  "nome": "Laptop Screen Scroll",
+  "titolo": "Il portatile si apre e lo schermo diventa la pagina",
+  "fonte": "Rifatti",
+  "ispirato_a": "Laptop Screen Scroll",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "css",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.4,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/114_laptop_screen_scroll.jpg"
+ },
+ {
+  "cartella": "115_receipt_printer_scroll",
+  "descrizione": "In una sezione fissata una stampante termica in CSS 3D stampa riga per riga lo scontrino di una bottega inventata: la striscia, fatta di segmenti incernierati, si incurva verso chi guarda e sventola con la velocità dello scroll; alla fine si strappa lungo la perforazione e cade sul bancone. Adatto a riepiloghi d'ordine, menu e listini raccontati.",
+  "ref": "",
+  "note_mobile": "Scroll nativo col dito; la scena si ridimensiona sulla larghezza del telefono.",
+  "id": "115",
+  "slug": "receipt_printer_scroll",
+  "nome": "Receipt Printer Scroll",
+  "titolo": "Stampante termica che emette uno scontrino con lo scroll",
+  "fonte": "Rifatti",
+  "ispirato_a": "Receipt Printer Scroll",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "css",
+   "canvas2d",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.56,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/115_receipt_printer_scroll.jpg"
+ },
+ {
+  "cartella": "116_ring_align_zoom",
+  "descrizione": "In una sezione fissata la foto di un prodotto è tagliata in sei anelli concentrici ruotati di angoli diversi: lo scroll li riporta in asse a tacche, come la ghiera di una combinazione, con un clic visivo all'allineamento; poi il cerchio si apre fino a riempire lo schermo con il titolo finale. Adatto a lanci di prodotto con foto su fondo uniforme.",
+  "ref": "",
+  "note_mobile": "Scroll nativo col dito; il quadrante si adatta alla larghezza del telefono.",
+  "id": "116",
+  "slug": "ring_align_zoom",
+  "nome": "Ring Align Zoom",
+  "titolo": "Anelli che si riallineano a scatti e aprono la foto",
+  "fonte": "Rifatti",
+  "ispirato_a": "Ring Align Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "css",
+   "svg",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.33,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/116_ring_align_zoom.jpg"
+ },
+ {
+  "cartella": "117_postcard_flip_zoom",
+  "descrizione": "In una sezione fissata il retro di una cartolina (francobollo, timbro, righe dell'indirizzo) si riempie di una nota scritta a mano in SVG, tracciata con stroke-dashoffset al ritmo dello scroll; poi la cartolina si gira in 3D mentre cresce e il lato foto arriva esattamente a tutto schermo. Adatto a racconti di viaggio, inviti e campagne stagionali.",
+  "ref": "",
+  "note_mobile": "Scroll nativo col dito; in verticale la cartolina è impaginata in verticale e la foto si ritaglia sul formato del telefono.",
+  "id": "117",
+  "slug": "postcard_flip_zoom",
+  "nome": "Postcard Flip Zoom",
+  "titolo": "Cartolina che si scrive, si gira e diventa tutto schermo",
+  "fonte": "Rifatti",
+  "ispirato_a": "Postcard Flip Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "svg",
+   "css",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.52,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/117_postcard_flip_zoom.jpg"
+ },
+ {
+  "cartella": "118_keyhole_scroll_zoom",
+  "descrizione": "Una porta verniciata con un titolo dipinto sopra: scorrendo la camera vola dentro il buco della serratura (viewBox SVG in scala logaritmica) e si atterra sulla foto che sta dietro, a tutto schermo, con un messaggio di chiusura. Adatto ad aperture di capitolo e ingressi a una sezione.",
+  "ref": "",
+  "note_mobile": "Su touch resta lo scroll nativo con scrub leggermente smorzato; la porta riempie la larghezza dello schermo in verticale.",
+  "id": "118",
+  "slug": "keyhole_scroll_zoom",
+  "nome": "Keyhole Scroll Zoom",
+  "titolo": "Zoom nel buco della serratura",
+  "fonte": "Rifatti",
+  "ispirato_a": "Keyhole Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "svg",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.56,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/118_keyhole_scroll_zoom.jpg"
+ },
+ {
+  "cartella": "119_nested_scroll_zoom",
+  "descrizione": "Cinque foto una dentro l'altra: ognuna ha una cornice (finestra, cornice dorata, stampa, legno) che mostra la successiva. Lo scroll fa volare la camera dentro ogni apertura attorno al suo punto fisso, senza tagli, finché l'ultima foto riempie lo schermo. Utile per racconti a capitoli o portfolio.",
+  "ref": "",
+  "note_mobile": "Su schermo verticale le aperture diventano verticali, più grandi e più vicine al centro; scroll nativo con scrub smorzato.",
+  "id": "119",
+  "slug": "nested_scroll_zoom",
+  "nome": "Nested Scroll Zoom",
+  "titolo": "Zoom dentro immagini annidate",
+  "fonte": "Rifatti",
+  "ispirato_a": "Nested Scroll Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.19,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/119_nested_scroll_zoom.jpg"
+ },
+ {
+  "cartella": "120_letterbox_scroll_reveal",
+  "descrizione": "Una foto a tutta larghezza si apre da una fessura di 2 px fino a tutto schermo, come le bande nere di un film che si ritirano; due righe di titolo gigante cavalcano i bordi del ritaglio e vengono spinte fuori campo, mentre un contatore mostra il rapporto d'aspetto. Ottimo come apertura di una sezione fotografica.",
+  "ref": "",
+  "note_mobile": "In verticale la foto riempie l'altezza e il titolo resta su due righe; scroll nativo con scrub smorzato.",
+  "id": "120",
+  "slug": "letterbox_scroll_reveal",
+  "nome": "Letterbox Scroll Reveal",
+  "titolo": "Inquadratura che si apre dalle bande nere",
+  "fonte": "Rifatti",
+  "ispirato_a": "Letterbox Scroll Reveal",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.4,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/120_letterbox_scroll_reveal.jpg"
+ },
+ {
+  "cartella": "121_arch_window_reveal",
+  "descrizione": "Una parete d'intonaco con cinque finestre alte ad arco mostra un unico paesaggio continuo dietro; scorrendo le finestre si allargano, i pilastri si assottigliano fino a sparire e gli archi salgono oltre il bordo, finché la vista è piena. Il muro è un solo tracciato SVG evenodd ricalcolato a ogni frame.",
+  "ref": "",
+  "note_mobile": "Sotto i 700 px di larghezza le finestre sono quattro, più strette e slanciate; scroll nativo con scrub smorzato.",
+  "id": "121",
+  "slug": "arch_window_reveal",
+  "nome": "Arch Window Reveal",
+  "titolo": "Finestre ad arco che aprono la vista",
+  "fonte": "Rifatti",
+  "ispirato_a": "Arch Window Reveal",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "svg",
+   "canvas2d"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.33,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/121_arch_window_reveal.jpg"
+ },
+ {
+  "cartella": "122_last_word_zoom",
+  "descrizione": "Una citazione grande si accende parola per parola con lo scroll; l'ultima parola, in un bastoni nerissimo, è una finestra su una foto. Poi la camera vola dentro l'asta della «l» finché la foto riempie lo schermo. La foto resta ferma sotto un velo nero in moltiplica, quindi non si sgrana mai.",
+  "ref": "",
+  "note_mobile": "In verticale la frase va su più righe con corpo ridotto e l'ultima parola resta su una riga sua; scroll nativo con scrub smorzato.",
+  "id": "122",
+  "slug": "last_word_zoom",
+  "nome": "Last Word Zoom",
+  "titolo": "Zoom dentro l'ultima parola",
+  "fonte": "Rifatti",
+  "ispirato_a": "Last Word Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.3,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/122_last_word_zoom.jpg"
+ },
+ {
+  "cartella": "123_photo_reel_zoom",
+  "descrizione": "In una sezione fissata un riquadro piccolo sfoglia i ritratti come un flipbook, allineati sul volto perché il soggetto resti fermo, mentre si allarga fino a tutto schermo; il fondo attorno cambia tinta a stacchi netti a ogni foto e alla fine compare un messaggio sopra l'ultimo scatto. Adatto a lookbook, casting, portfolio fotografici.",
+  "ref": "",
+  "note_mobile": "Con lo scroll nativo il pin regge; in verticale le foto riempiono lo schermo in cover e il riquadro iniziale resta 3:4.",
+  "id": "123",
+  "slug": "photo_reel_zoom",
+  "nome": "Photo Reel Zoom",
+  "titolo": "Flipbook di ritratti che cresce a tutto schermo",
+  "fonte": "Rifatti",
+  "ispirato_a": "Photo Reel Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.33,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/123_photo_reel_zoom.jpg"
+ },
+ {
+  "cartella": "124_image_tile_assemble",
+  "descrizione": "In una sezione fissata 24 tessere ritagliate da un'unica foto fluttuano sparse attorno a un titolo, ruotate e in profondità; lo scroll le riporta nella loro cella a ondate dal centro verso i bordi, poi le giunture si chiudono in un'immagine a tutto schermo con un messaggio sopra. Adatto ad aperture di capitolo e reveal di una foto chiave.",
+  "ref": "",
+  "note_mobile": "In verticale la griglia diventa 4×6 e l'anello di partenza si allunga in altezza; lo scroll nativo guida il pin.",
+  "id": "124",
+  "slug": "image_tile_assemble",
+  "nome": "Image Tile Assemble",
+  "titolo": "Tessere che ricompongono una foto",
+  "fonte": "Rifatti",
+  "ispirato_a": "Image Tile Assemble",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.39,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/124_image_tile_assemble.jpg"
+ },
+ {
+  "cartella": "125_floor_to_wall_zoom",
+  "descrizione": "Stanza in CSS 3D con pavimento a doghe in prospettiva e una parete con il titolo: una stampa appoggiata a terra, in una sezione fissata, si raddrizza con lo scroll, si solleva passando davanti al titolo e avanza fino a coincidere con lo schermo. Adatto a gallerie, mostre, lanci di una foto o di una campagna.",
+  "ref": "",
+  "note_mobile": "In verticale la stampa ha le proporzioni dello schermo e parte più grande sul pavimento; il titolo della parete si ingrandisce. Lo scroll nativo guida il pin.",
+  "id": "125",
+  "slug": "floor_to_wall_zoom",
+  "nome": "Floor to Wall Zoom",
+  "titolo": "Stampa che si alza dal pavimento fino allo schermo",
+  "fonte": "Rifatti",
+  "ispirato_a": "Floor to Wall Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.42,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/125_floor_to_wall_zoom.jpg"
+ },
+ {
+  "cartella": "126_dolly_zoom_scroll",
+  "descrizione": "Dolly zoom vero in three.js dentro una sezione fissata: la camera arretra lungo un corridoio procedurale di porte e stringe il campo visivo in modo che il ritratto incorniciato in primo piano resti identico, mentre le porte alle sue spalle si avvicinano e si schiacciano; un indicatore mostra distanza e focale. Adatto a momenti di tensione narrativa o a presentare un oggetto contro uno spazio che cambia.",
+  "ref": "",
+  "note_mobile": "In verticale l'altezza inquadrata cresce perché il ritratto stia nella larghezza; lo scroll nativo guida il pin.",
+  "id": "126",
+  "slug": "dolly_zoom_scroll",
+  "nome": "Dolly Zoom Scroll",
+  "titolo": "Effetto vertigine guidato dallo scroll",
+  "fonte": "Rifatti",
+  "ispirato_a": "Dolly Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "three.js",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.6,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/126_dolly_zoom_scroll.jpg"
+ },
+ {
+  "cartella": "127_breakout_zoom",
+  "descrizione": "In una sezione fissata una lampada scontornata (ritaglio con trasparenza preparato offline dal fondo beige della foto) sta davanti a un titolo gigante, dentro una scheda stretta con lo stesso fondale; con lo scroll la scheda si apre fino a tutto schermo mentre la lampada cresce più in fretta, ruota e ne sfonda il bordo restando davanti. Adatto a lanci di prodotto e schede oggetto.",
+  "ref": "",
+  "note_mobile": "In verticale la scheda è più stretta perché il titolo resti leggibile ai lati, e il messaggio finale va in alto sopra la lampada.",
+  "id": "127",
+  "slug": "breakout_zoom",
+  "nome": "Breakout Zoom",
+  "titolo": "Oggetto scontornato che sfonda la cornice",
+  "fonte": "Rifatti",
+  "ispirato_a": "Cut-out Breakout Zoom",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.45,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/127_breakout_zoom.jpg"
+ },
+ {
+  "cartella": "128_rosette_scenes",
+  "descrizione": "Sequenza fissata di scene fotografiche: in ognuna si apre da un forellino centrale un rosone con la sagoma di uno spirografo generato nel codice, che mostra la scena successiva divisa in anelli concentrici rotanti in versi opposti; gli anelli si fermano allineati quando il rosone copre lo schermo. Adatto a racconti per capitoli, lookbook e lanci di collezione.",
+  "ref": "",
+  "note_mobile": "Lo scroll nativo col dito guida lo scrub; in verticale le foto sono ritagliate sul soggetto con un punto focale per scena.",
+  "id": "128",
+  "slug": "rosette_scenes",
+  "nome": "Rosette Scenes",
+  "titolo": "Scene che si aprono in un rosone a spirografo",
+  "fonte": "Rifatti",
+  "ispirato_a": "Pinwheel Scenes",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "svg",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.42,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/128_rosette_scenes.jpg"
+ },
+ {
+  "cartella": "129_liquid_wipe_scenes",
+  "descrizione": "Scene fotografiche a tutto schermo che salgono una sull'altra in una sezione fissata. Il bordo è una fila di punti-molla simulata su canvas: si gonfia con la velocità dello scroll, fa onde agli strattoni, si incava quando si torna indietro e si distende quando la scena si posa (snap). Adatto a diari di viaggio, collezioni e racconti a capitoli.",
+  "ref": "",
+  "note_mobile": "Con lo scroll nativo del dito il bordo reagisce allo stesso modo; in verticale le foto sono ritagliate su un punto focale per scena.",
+  "id": "129",
+  "slug": "liquid_wipe_scenes",
+  "nome": "Liquid Wipe Scenes",
+  "titolo": "Scene che salgono dietro un bordo liquido",
+  "fonte": "Rifatti",
+  "ispirato_a": "Liquid Wipe Scenes",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "canvas2d",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.38,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/129_liquid_wipe_scenes.jpg"
+ },
+ {
+  "cartella": "130_panel_to_panorama",
+  "descrizione": "Sequenza fissata di progetti: ogni foto sale dal basso come un pannello stretto in formato ritratto e si allarga (clip-path) fino al panorama a tutto schermo, coprendo il precedente che si scurisce e si ritrae. Il titolo enorme sale col pannello e le sue due parole si separano verso i margini mentre i bordi si aprono. Adatto ad archivi di progetti e portfolio di architettura o fotografia.",
+  "ref": "",
+  "note_mobile": "Su schermi stretti il pannello è più largo in proporzione e le due parole del titolo vanno su due righe, poi si separano verso i margini opposti.",
+  "id": "130",
+  "slug": "panel_to_panorama",
+  "nome": "Panel to Panorama",
+  "titolo": "Pannelli verticali che diventano panorami",
+  "fonte": "Rifatti",
+  "ispirato_a": "Image Transition Slider",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.2,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/130_panel_to_panorama.jpg"
+ },
+ {
+  "cartella": "131_scroll_hotspot_tour",
+  "descrizione": "Una mappa illustrata generata in SVG attraversata da una camera: lo scroll di una sezione fissata vola e ingrandisce su un punto per capitolo, con marcatore numerato, scheda e percorso che si disegna. Una cronologia numerata a lato è collegata al marcatore attivo da una linea guida e permette di saltare alle tappe. Adatto a itinerari, storie di luoghi, cantieri e timeline geografiche.",
+  "ref": "",
+  "note_mobile": "Su schermi stretti la cronologia diventa una barra di numeri in alto (tappabili) e la scheda scende in basso; la linea guida parte dal numero attivo.",
+  "id": "131",
+  "slug": "scroll_hotspot_tour",
+  "nome": "Scroll Hotspot Tour",
+  "titolo": "Tour a tappe su una mappa guidato dallo scroll",
+  "fonte": "Rifatti",
+  "ispirato_a": "Scroll Hotspot Tour",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "click",
+   "touch"
+  ],
+  "tecnica": [
+   "svg",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.36,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/131_scroll_hotspot_tour.jpg"
+ },
+ {
+  "cartella": "132_image_reveal_kit",
+  "descrizione": "Pagina con otto foto, ognuna con un attributo data-reveal che sceglie la rivelazione legata allo scroll in entrata e in uscita: zoom con ritaglio, otturatore, piega 3D, pixel su canvas, fette, persiane, tessere e iride. Il codice è un registro di funzioni (una per tipo) attivate dall'attributo: per aggiungerne una basta una funzione che restituisce update(p).",
+  "ref": "",
+  "note_mobile": "Su schermi stretti le foto vanno in colonna singola; le rivelazioni seguono lo scroll nativo, ammorbidite con quickTo.",
+  "id": "132",
+  "slug": "image_reveal_kit",
+  "nome": "Image Reveal Kit",
+  "titolo": "Kit di rivelazioni foto allo scroll",
+  "fonte": "Rifatti",
+  "ispirato_a": "Image and Video Reveal Kit",
+  "attivazione": [
+   "scroll",
+   "scrub",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "canvas2d",
+   "css",
+   "svg"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.34,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/132_image_reveal_kit.jpg"
+ },
+ {
+  "cartella": "133_smart_sticky_header",
+  "descrizione": "L'header è trasparente sopra l'hero, diventa una barra compatta smerigliata appena si scorre e, scendendo, si stringe in un'isola scura galleggiante con il nome della sezione corrente e la barra di avanzamento; tornando su si riapre in barra completa. Utile per pagine lunghe a sezioni, landing e cataloghi.",
+  "ref": "",
+  "note_mobile": "Su schermi stretti la barra mostra solo logo e bottone Menu (pannello a discesa); l'isola si adatta alla larghezza e un tocco riporta in cima.",
+  "id": "133",
+  "slug": "smart_sticky_header",
+  "nome": "Smart Sticky Header",
+  "titolo": "Header che cambia forma con lo scroll",
+  "fonte": "Rifatti",
+  "ispirato_a": "Smart Sticky Header",
+  "attivazione": [
+   "scroll",
+   "click",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.18,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/133_smart_sticky_header.jpg"
+ },
+ {
+  "cartella": "134_stained_glass_light",
+  "descrizione": "Una vetrata a piombo generata in SVG (rosone, lancette, tessere triangolari) proietta sulla pagina macchie di luce colorata in blend overlay e screen: con lo scroll la proiezione scivola, si inclina, si allunga e si sfoca come se il sole attraversasse la giornata, mentre testo e schede restano leggibili. Adatta a pagine editoriali, musei, luoghi e racconti di atmosfera.",
+  "ref": "",
+  "note_mobile": "Su schermi stretti la vetrata apre la pagina e la luce si accende quando il testo arriva sotto di lei; la proiezione è più larga e meno inclinata.",
+  "id": "134",
+  "slug": "stained_glass_light",
+  "nome": "Stained Glass Light",
+  "titolo": "Luce colorata di una vetrata sulla pagina",
+  "fonte": "Rifatti",
+  "ispirato_a": "Stained Glass Window Light Effect",
+  "attivazione": [
+   "scroll",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "svg",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.3,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/134_stained_glass_light.jpg"
+ },
+ {
+  "cartella": "135_word_reel_headline",
+  "descrizione": "Un titolo composto da quattro rulli verticali di parole (soggetto, verbo, oggetto, complemento) montati su tamburi CSS 3D: il bottone Gira li fa ruotare con sfocatura di movimento e li ferma da sinistra a destra con un piccolo sovra-allungamento nella tacca; ogni rullo si trascina anche da solo, con inerzia e aggancio alla parola. Adatto a hero giocosi, generatori di slogan e pagine campagna.",
+  "ref": "",
+  "note_mobile": "I rulli si impilano uno per riga; si trascinano col dito in verticale e il bottone Gira funziona al tocco.",
+  "id": "135",
+  "slug": "word_reel_headline",
+  "nome": "Word Reel Headline",
+  "titolo": "Titolo a rulli di parole",
+  "fonte": "Rifatti",
+  "ispirato_a": "Slot Reel Headline",
+  "attivazione": [
+   "click",
+   "drag",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0,
+   "wait": 4200,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/135_word_reel_headline.jpg"
+ },
+ {
+  "cartella": "136_stamp_press_headline",
+  "descrizione": "Un timbro di gomma disegnato in SVG scende con forza sul titolo di un foglio: carica, colpo, gomma che si schiaccia, piccolo affondo della pagina e risalita. L'impronta è HTML vero filtrato da un filtro SVG con turbolenza a seme casuale e maschera di pressione, quindi zone secche e bordi cambiano a ogni colpo. Parte da solo quando il foglio entra nello schermo; click o tap per timbrare altrove. Adatto a badge di stato, conferme, pagine di prezzi o di approvazione.",
+  "ref": "",
+  "note_mobile": "Su touch il timbro riposa sotto al foglio e, al tocco, vola sul punto toccato e preme; il primo colpo parte da solo all'ingresso del foglio.",
+  "id": "136",
+  "slug": "stamp_press_headline",
+  "nome": "Stamp Press Headline",
+  "titolo": "Timbro di gomma che lascia l'impronta",
+  "fonte": "Rifatti",
+  "ispirato_a": "Stamp Press Headline",
+  "attivazione": [
+   "scroll",
+   "click",
+   "mouse",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "svg",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.28,
+   "wait": 2600,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/136_stamp_press_headline.jpg"
+ },
+ {
+  "cartella": "137_inline_image_headline",
+  "descrizione": "In una sezione fissata, un titolo su più righe ospita una piccola foto a pillola al posto di una parola: lo scroll la fa crescere fino a tutto schermo e le parole attorno, testo vero, vengono spinte fuori lungo la riga e verso l'alto e il basso seguendo il bordo della foto; sulla foto piena sale il messaggio. Adatto ad aperture editoriali, pagine di viaggio, lanci di prodotto.",
+  "ref": "",
+  "note_mobile": "Su schermi stretti il titolo va su più righe e le parole vengono spinte secondo la riga in cui cadono; lo scroll nativo guida il pin.",
+  "id": "137",
+  "slug": "inline_image_headline",
+  "nome": "Inline Image Headline",
+  "titolo": "Foto a pillola che cresce dentro al titolo",
+  "fonte": "Rifatti",
+  "ispirato_a": "Inline Image Headline",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.38,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/137_inline_image_headline.jpg"
  }
 ];

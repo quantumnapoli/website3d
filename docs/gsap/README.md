@@ -1,13 +1,15 @@
-# Libreria effetti (113 esempi pronti)
+# Libreria effetti (138 esempi pronti)
 
-Quattro serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
+Cinque serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
 
 - **000–050, serie "MWG"** fornita dal committente, con `assets/medias/`; carica GSAP 3.12.5 da CDN;
 - **051–086**, demo originali ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md`, con librerie locali in `_vendor/`
   (anche three.js) e un `meta.json` per il catalogo;
 - **087–091**, morphing foto al passaggio del puntatore (stesso formato delle 051+);
 - **092–112**, effetti e componenti **gratuiti di [GSAP Vault](https://gsapvault.com)** (licenza MIT), codice originale
-  invariato con `LICENSE.txt` e `meta.json` aggiunti dalla repo; caricano GSAP 3.15 da CDN.
+  invariato con `LICENSE.txt` e `meta.json` aggiunti dalla repo; caricano GSAP 3.15 da CDN;
+- **113–137, "Scroll cinematico"**: effetti rifatti da zero partendo dalle idee in evidenza nella homepage di GSAP Vault
+  (codice, testi e immagini nostri; stesso formato delle 051+, librerie locali in `_vendor/`).
 
 Tutti gli effetti si sfogliano nel **sito catalogo** `docs/gsap/index.html` (vedi sotto).
 
@@ -199,6 +201,43 @@ si usa la versione del motore e si verifica che i metodi usati esistano.
 | 110 | vault_ios_toggle_switch | iOS Toggle Switch | Interruttore stile iOS | click, drag | ✅  |
 | 111 | vault_accordion_sidebar_nav | Collapsible Sidebar Menu | Menu laterale ad accordion | click | ✅  |
 | 112 | vault_hamburger_fullscreen_menu | Fullscreen Hamburger Menu | Menu hamburger a tutto schermo | click | ✅  |
+
+## Demo 113–137: scroll cinematico (rifatti da zero)
+
+Venticinque effetti scritti da zero a partire dalla sola idea degli effetti in evidenza nella homepage di GSAP Vault:
+nessun codice, testo o immagine loro (il loro codice è a pagamento e non è stato consultato). Le foto vengono dalle serie
+MWG e `_media/`, copiate nella cartella di ogni demo. Quasi tutte sono sezioni fissate (pin + scrub) con introduzione e
+chiusura, Lenis sincronizzato col ticker GSAP; 113, 126 e 128 usano three.js.
+
+| # | Cartella | Cosa fa | Idea di partenza | Attivazione | Mobile |
+|---|---|---|---|---|---|
+| 113 | exploded_view_scroll | Esploso tecnico guidato dallo scroll | Exploded View Scroll | scroll, pin, scrub | ✅ Scroll nativo col dito; le etichette si stringono ai lati del prodotto. |
+| 114 | laptop_screen_scroll | Il portatile si apre e lo schermo diventa la pagina | Laptop Screen Scroll | scroll, pin, scrub | ✅ Scroll nativo col dito; in verticale lo schermo si ingrandisce fino a coprire la finestra e il sito è impaginato per la larghezza del telefono. |
+| 115 | receipt_printer_scroll | Stampante termica che emette uno scontrino con lo scroll | Receipt Printer Scroll | scroll, pin, scrub | ✅ Scroll nativo col dito; la scena si ridimensiona sulla larghezza del telefono. |
+| 116 | ring_align_zoom | Anelli che si riallineano a scatti e aprono la foto | Ring Align Zoom | scroll, pin, scrub | ✅ Scroll nativo col dito; il quadrante si adatta alla larghezza del telefono. |
+| 117 | postcard_flip_zoom | Cartolina che si scrive, si gira e diventa tutto schermo | Postcard Flip Zoom | scroll, pin, scrub | ✅ Scroll nativo col dito; in verticale la cartolina è impaginata in verticale e la foto si ritaglia sul formato del telefono. |
+| 118 | keyhole_scroll_zoom | Zoom nel buco della serratura | Keyhole Zoom | scroll, pin, scrub, touch | ✅ Su touch resta lo scroll nativo con scrub leggermente smorzato; la porta riempie la larghezza dello schermo in verticale. |
+| 119 | nested_scroll_zoom | Zoom dentro immagini annidate | Nested Scroll Zoom | scroll, pin, scrub, touch | ⚠️ Su schermo verticale le aperture diventano verticali, più grandi e più vicine al centro; scroll nativo con scrub smorzato. |
+| 120 | letterbox_scroll_reveal | Inquadratura che si apre dalle bande nere | Letterbox Scroll Reveal | scroll, pin, scrub, touch | ✅ In verticale la foto riempie l'altezza e il titolo resta su due righe; scroll nativo con scrub smorzato. |
+| 121 | arch_window_reveal | Finestre ad arco che aprono la vista | Arch Window Reveal | scroll, pin, scrub, touch | ⚠️ Sotto i 700 px di larghezza le finestre sono quattro, più strette e slanciate; scroll nativo con scrub smorzato. |
+| 122 | last_word_zoom | Zoom dentro l'ultima parola | Last Word Zoom | scroll, pin, scrub, touch | ✅ In verticale la frase va su più righe con corpo ridotto e l'ultima parola resta su una riga sua; scroll nativo con scrub smorzato. |
+| 123 | photo_reel_zoom | Flipbook di ritratti che cresce a tutto schermo | Photo Reel Zoom | scroll, pin, scrub | ✅ Con lo scroll nativo il pin regge; in verticale le foto riempiono lo schermo in cover e il riquadro iniziale resta 3:4. |
+| 124 | image_tile_assemble | Tessere che ricompongono una foto | Image Tile Assemble | scroll, pin, scrub | ⚠️ In verticale la griglia diventa 4×6 e l'anello di partenza si allunga in altezza; lo scroll nativo guida il pin. |
+| 125 | floor_to_wall_zoom | Stampa che si alza dal pavimento fino allo schermo | Floor to Wall Zoom | scroll, pin, scrub | ✅ In verticale la stampa ha le proporzioni dello schermo e parte più grande sul pavimento; il titolo della parete si ingrandisce. Lo scroll nativo guida il pin. |
+| 126 | dolly_zoom_scroll | Effetto vertigine guidato dallo scroll | Dolly Zoom | scroll, pin, scrub | ⚠️ In verticale l'altezza inquadrata cresce perché il ritratto stia nella larghezza; lo scroll nativo guida il pin. |
+| 127 | breakout_zoom | Oggetto scontornato che sfonda la cornice | Cut-out Breakout Zoom | scroll, pin, scrub | ⚠️ In verticale la scheda è più stretta perché il titolo resti leggibile ai lati, e il messaggio finale va in alto sopra la lampada. |
+| 128 | rosette_scenes | Scene che si aprono in un rosone a spirografo | Pinwheel Scenes | scroll, pin, scrub, touch | ✅ Lo scroll nativo col dito guida lo scrub; in verticale le foto sono ritagliate sul soggetto con un punto focale per scena. |
+| 129 | liquid_wipe_scenes | Scene che salgono dietro un bordo liquido | Liquid Wipe Scenes | scroll, pin, scrub, touch | ✅ Con lo scroll nativo del dito il bordo reagisce allo stesso modo; in verticale le foto sono ritagliate su un punto focale per scena. |
+| 130 | panel_to_panorama | Pannelli verticali che diventano panorami | Image Transition Slider | scroll, pin, scrub, touch | ✅ Su schermi stretti il pannello è più largo in proporzione e le due parole del titolo vanno su due righe, poi si separano verso i margini opposti. |
+| 131 | scroll_hotspot_tour | Tour a tappe su una mappa guidato dallo scroll | Scroll Hotspot Tour | scroll, pin, scrub, click, touch | ⚠️ Su schermi stretti la cronologia diventa una barra di numeri in alto (tappabili) e la scheda scende in basso; la linea guida parte dal numero attivo. |
+| 132 | image_reveal_kit | Kit di rivelazioni foto allo scroll | Image and Video Reveal Kit | scroll, scrub, touch | ✅ Su schermi stretti le foto vanno in colonna singola; le rivelazioni seguono lo scroll nativo, ammorbidite con quickTo. |
+| 133 | smart_sticky_header | Header che cambia forma con lo scroll | Smart Sticky Header | scroll, click, touch | ⚠️ Su schermi stretti la barra mostra solo logo e bottone Menu (pannello a discesa); l'isola si adatta alla larghezza e un tocco riporta in cima. |
+| 134 | stained_glass_light | Luce colorata di una vetrata sulla pagina | Stained Glass Window Light Effect | scroll, scrub | ⚠️ Su schermi stretti la vetrata apre la pagina e la luce si accende quando il testo arriva sotto di lei; la proiezione è più larga e meno inclinata. |
+| 135 | word_reel_headline | Titolo a rulli di parole | Slot Reel Headline | click, drag, touch | ✅ I rulli si impilano uno per riga; si trascinano col dito in verticale e il bottone Gira funziona al tocco. |
+| 136 | stamp_press_headline | Timbro di gomma che lascia l'impronta | Stamp Press Headline | scroll, click, mouse, touch | ⚠️ Su touch il timbro riposa sotto al foglio e, al tocco, vola sul punto toccato e preme; il primo colpo parte da solo all'ingresso del foglio. |
+| 137 | inline_image_headline | Foto a pillola che cresce dentro al titolo | Inline Image Headline | scroll, pin, scrub | ✅ Su schermi stretti il titolo va su più righe e le parole vengono spinte secondo la riga in cui cadono; lo scroll nativo guida il pin. |
+
+Nel porting: le demo con script classici racchiudono il codice in una funzione (o in un blocco) per i globali corti di `lenis.min.js`.
 
 Nel porting delle demo three.js nel sito: lo stage del motore (`_shared/engine/`) fornisce già renderer e loop,
 quindi si porta la scena/shader, non il setup. Nei file JS classici (non moduli) racchiudi il codice in una

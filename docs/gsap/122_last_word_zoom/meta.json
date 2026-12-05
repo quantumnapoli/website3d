@@ -7,9 +7,23 @@
   "fonte": "Rifatti",
   "ref": "",
   "ispirato_a": "Last Word Zoom",
-  "attivazione": ["scroll", "pin", "scrub", "touch"],
-  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "attivazione": [
+    "scroll",
+    "pin",
+    "scrub",
+    "touch"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis",
+    "css"
+  ],
   "mobile": "ok",
   "note_mobile": "In verticale la frase va su più righe con corpo ridotto e l'ultima parola resta su una riga sua; scroll nativo con scrub smorzato.",
-  "poster_shot": { "scrollFrac": 0.5, "wait": 1500, "after": 800 }
+  "poster_shot": {
+    "scrollFrac": 0.3,
+    "wait": 1500,
+    "after": 800
+  }
 }
