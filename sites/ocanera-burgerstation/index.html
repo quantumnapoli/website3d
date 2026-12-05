@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Oca Nera Burger Station — Due protagonisti, via Cilea</title>
+  <meta name="description" content="L'Oca Nera Burger Station, Via Francesco Cilea 119, Napoli: tredici burger, due protagonisti. Oca Nera e Desmond come non li hai mai visti.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:title" content="Oca Nera Burger Station — Due protagonisti">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="media/brand/oca.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/explode/f000.webp">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="loader"><div class="loader__inner"><img src="media/brand/oca.png" alt="" width="72" height="72"><div class="loader__bar"><i></i></div></div></div>
+
+  <!-- gate d'ingresso: il nero dell'oca si chiude a iride sul giallo -->
+  <div class="gate" aria-hidden="true"><img class="gate__logo" src="media/brand/logo-bianco.png" alt="" width="652" height="316"></div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="nav__logo" href="#intro" aria-label="Oca Nera Burger Station, torna all'inizio"><img src="media/brand/logo-bianco.png" alt="Oca Nera Burger Station" width="652" height="316"></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#intro">Oca Nera</a><a href="#storia">Chi siamo</a><a href="#desmond">Desmond</a><a href="#menu">Menu</a><a href="#ordina">Orari</a>
+    </nav>
+    <a class="btn btn--yellow nav__cta" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <!-- 1 · OCA NERA: arrivo + esplosione a strati (fotogrammi) sopra le piume in WebGL -->
+    <section class="intro" id="intro" aria-label="Oca Nera, il primo protagonista">
+      <div class="intro__stage">
+        <h1 class="intro__word" aria-label="Oca Nera"><span class="intro__line">OCA</span><span class="intro__line">NERA</span></h1>
+        <div class="intro__burger"><canvas class="intro__frames" role="img" aria-label="Il burger Oca Nera che si scompone nei suoi ingredienti"></canvas></div>
+
+        <div class="intro__labels" aria-hidden="true"></div>
+
+        <div class="intro__copy">
+          <p class="kicker">Burger Station · Via Cilea, Vomero</p>
+          <p class="intro__lead">Tredici burger. Il primo porta il nostro nome.</p>
+          <div class="intro__ctas">
+            <a class="btn btn--black" href="#menu">Il menu</a>
+            <a class="btn btn--line" href="tel:08118271898">Chiama<span class="hide-sm"> · 081 1827 1898</span></a>
+          </div>
+        </div>
+        <p class="intro__hint" aria-hidden="true"><span class="intro__mouse"><i></i></span>Scorri e aprilo</p>
+
+        <div class="intro__title" aria-hidden="true">
+          <p class="kicker">Il primo protagonista · 12€</p>
+          <p class="intro__name">Oca Nera,<br>strato<br>per strato.</p>
+        </div>
+        <div class="intro__outro">
+          <p>Bun al carbone vegetale, hamburger di Podolica, parmigiana di melanzane, pesto di basilico, noci, provola.</p>
+        </div>
+        <div class="intro__wipe" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 2 · CHI SIAMO: testo ufficiale che si accende, foto della crew su tre profondità -->
+    <section class="storia" id="storia" aria-labelledby="storia-title">
+      <div class="marquee" aria-hidden="true"><div class="marquee__track"><span>Burger Station</span><span>✦</span><span>Via Cilea</span><span>✦</span><span>Dal 30 aprile 2018</span><span>✦</span><span>Burger Station</span><span>✦</span><span>Via Cilea</span><span>✦</span><span>Dal 30 aprile 2018</span><span>✦</span></div></div>
+      <div class="storia__pin">
+        <figure class="storia__ph storia__ph--a" data-depth="0.25"><img src="media/official/crew-1.webp" alt="La crew di Oca Nera Burger Station con le maglie del locale" loading="lazy" decoding="async" width="1800" height="1201"></figure>
+        <figure class="storia__ph storia__ph--b" data-depth="0.6"><img src="media/official/crew-3.webp" alt="Un burger dell'Oca Nera tenuto in mano, in strada" loading="lazy" decoding="async" width="623" height="893"></figure>
+        <figure class="storia__ph storia__ph--c" data-depth="1"><img src="media/official/crew-2.webp" alt="La crew al bancone con i burger" loading="lazy" decoding="async" width="1800" height="850"></figure>
+        <div class="storia__text">
+          <p class="kicker kicker--yellow" id="storia-title">Chi siamo</p>
+          <p class="storia__para">L'Oca Nera Burger Station è nato il 30 aprile 2018 da una serie di eventi che hanno unito le persone giuste al momento giusto. La sua storia è fatta di passione, coraggio e amicizia: quella di Francesco e Alessandro.</p>
+        </div>
+      </div>
+      <ol class="tappe">
+        <li><span class="tappe__n">01</span><h3>La proposta</h3><p>Franco Morra, all'epoca proprietario de L'Oca Nera Take Away, propone a Francesco di prendere la gestione del locale.</p></li>
+        <li><span class="tappe__n">02</span><h3>Aprile 2018</h3><p>Francesco ne parla con Alessandro, collega e amico di lunga data: insieme diventano proprietari de L'Oca Nera Burger Station in via Cilea.</p></li>
+        <li><span class="tappe__n">03</span><h3>2020/2021</h3><p>Il progetto va oltre le aspettative: apre il secondo Burger Station, in via Carducci.</p></li>
+      </ol>
+    </section>
+
+    <!-- 3 · DESMOND: burger in WebGL, si affetta con lo scroll e si deforma sotto il puntatore -->
+    <section class="desmond" id="desmond" aria-labelledby="desmond-title">
+      <div class="desmond__stage">
+        <img class="desmond__fallback" src="media/burger/desmond.webp" alt="Il burger Desmond" width="975" height="861" loading="lazy" decoding="async">
+        <div class="desmond__head">
+          <p class="kicker kicker--yellow">Il secondo protagonista · 12€</p>
+          <h2 class="desmond__title" id="desmond-title">Desmond</h2>
+        </div>
+        <div class="desmond__labels" aria-hidden="true"></div>
+        <p class="desmond__hint" aria-hidden="true"><span class="hint-desk">Passaci sopra il mouse</span><span class="hint-touch">Scorri col dito sopra</span></p>
+        <div class="desmond__outro">
+          <p class="desmond__ingr">Hamburger di Podolica, provola, bacon croccante, crema di melanzane, maionese al basilico.</p>
+          <a class="btn btn--yellow" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina il Desmond <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="desmond__flash" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 4 · MENU: tutti i burger del sito ufficiale, puliti -->
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <div class="menu__head">
+        <p class="kicker">Il nostro menù</p>
+        <h2 class="menu__title" id="menu-title" data-split>Tredici burger</h2>
+        <div class="filters" role="group" aria-label="Filtra il menu">
+          <button type="button" class="filter is-on" data-filter="tutti" aria-pressed="true">Tutti</button>
+          <button type="button" class="filter" data-filter="burger" aria-pressed="false">Burger</button>
+          <button type="button" class="filter" data-filter="pollo" aria-pressed="false">Pollo</button>
+          <button type="button" class="filter" data-filter="veg" aria-pressed="false">Veg</button>
+        </div>
+      </div>
+      <ul class="menu__grid"></ul>
+      <p class="menu__note">Prezzi e ingredienti dal sito ufficiale. Per allergie e intolleranze chiedi al personale.</p>
+    </section>
+
+    <!-- 5 · ORARI E CONTATTI -->
+    <section class="ordina" id="ordina" aria-labelledby="ordina-title">
+      <div class="wall" aria-hidden="true"><div class="wall__track"><img src="media/official/wall.webp" alt="" width="2218" height="322" loading="lazy"><img src="media/official/wall.webp" alt="" width="2218" height="322" loading="lazy"></div></div>
+      <div class="ordina__grid">
+        <div>
+          <p class="kicker">Dove siamo · Vomero</p>
+          <h2 class="ordina__addr" id="ordina-title"><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Francesco+Cilea+119+80127+Napoli" target="_blank" rel="noopener">Via Francesco<br>Cilea, 119 <span aria-hidden="true">↗</span></a></h2>
+          <p class="ordina__cap">80127 Napoli</p>
+          <a class="ordina__tel" href="tel:08118271898">081 1827 1898</a>
+          <div class="ordina__ctas">
+            <a class="btn btn--black" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina su Glovo <span aria-hidden="true">↗</span></a>
+            <a class="btn btn--line" href="https://www.ubereats.com/it-IT/napoli/food-delivery/loca-nera-burger-station/YCkbEQLgT9isVaMcBy0O4w/" target="_blank" rel="noopener">Uber Eats <span aria-hidden="true">↗</span></a>
+            <a class="btn btn--line" href="https://www.instagram.com/locanera_burgerstation/" target="_blank" rel="noopener">Instagram <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <div class="orari">
+          <p class="kicker">Orari store · via Cilea</p>
+          <table>
+            <caption class="sr-only">Orari di apertura di via Cilea</caption>
+            <tbody>
+              <tr><th scope="row">Lunedì</th><td>12:00 – 15:30</td><td>18:00 – 1:00</td></tr>
+              <tr><th scope="row">Martedì</th><td>12:00 – 15:30</td><td>18:00 – 1:00</td></tr>
+              <tr><th scope="row">Mercoledì</th><td>12:00 – 15:30</td><td>18:00 – 1:00</td></tr>
+              <tr><th scope="row">Giovedì</th><td>12:00 – 15:30</td><td>18:00 – 1:00</td></tr>
+              <tr><th scope="row">Venerdì</th><td>12:00 – 15:30</td><td>18:00 – 1:30</td></tr>
+              <tr><th scope="row">Sabato</th><td>12:00 – 15:30</td><td>18:00 – 2:00</td></tr>
+              <tr><th scope="row">Domenica</th><td>12:00 – 15:30</td><td>18:00 – 1:30</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 · FINALE -->
+    <section class="finale" aria-label="Finale">
+      <img class="finale__logo" src="media/brand/logo-bianco.png" alt="Oca Nera Burger Station" width="652" height="316" loading="lazy">
+      <p class="finale__line">Ci vediamo in via Cilea.</p>
+      <div class="finale__ctas">
+        <a class="btn btn--yellow btn--big" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina su Glovo <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--ghost" href="https://www.ocaneraburgerstation.com/" target="_blank" rel="noopener">Sito ufficiale <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da L'Oca Nera Burger Station. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.ocaneraburgerstation.com/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>
