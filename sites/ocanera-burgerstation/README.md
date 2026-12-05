@@ -77,5 +77,6 @@ Risposte del committente alle domande di chiarimento:
 
 ## Stato e note
 
-- Stato: bozza, non ancora pubblicato su Netlify.
+- Stato: pubblicato.
+- URL: https://ocanera-burgerstation-3d-concept.netlify.app
 - Autovalutazione: arrivo e Desmond sono i punti forti; le piume sono stilizzate (lette bene in movimento, meno da ferme); manca il video, previsto in una fase successiva.

@@ -321,14 +321,17 @@
       "slug": "ocanera-burgerstation",
       "name": "L'Oca Nera Burger Station",
       "sector": "food",
-      "status": "draft",
+      "status": "live",
       "category": "Burger · via Cilea, Napoli",
       "concept": "Due protagonisti — Oca Nera esplode strato per strato, Desmond si affetta in WebGL",
       "colors": {
         "bg": "#fbbc21",
         "fg": "#0b0b0b",
         "accent": "#0b0b0b"
-      }
+      },
+      "netlify": "ocanera-burgerstation-3d-concept",
+      "siteId": "b87178f1-032a-48bc-93e1-68b2f1b95baa",
+      "url": "https://ocanera-burgerstation-3d-concept.netlify.app"
     }
   ]
 }
