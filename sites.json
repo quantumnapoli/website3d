@@ -324,7 +324,7 @@
       "status": "wip",
       "lab": false,
       "category": "Agenzia · sito proprio",
-      "concept": "Loader a mezze facce di particelle; senza bottoni da scegliere il sito entra da solo (blu alla prima visita, poi alternato) in una presentazione a tempo di musica, che parte al primo gesto dove il browser la blocca (tre frasi scritte dalla polvere, carica, esplosione al rallentatore, Massimo e Guglielmo che entrano ruotando coi nomi scritti lettera per lettera). Hero con i soli due busti bianchi, girevoli col trascinamento, attraversati da una fascia dell'altro colore quando si passa su un tasto; subito dopo un racconto pinnato a tutto schermo (promessa, posizionamento, \"pochi secondi di attenzione\", i quattro verbi). I due bottoni seguono tutto il sito: aprono i lavori dagli angoli (con le categorie del wireframe), orbitano attorno a \"Due pulsanti. Una direzione.\", si premono da soli o insieme nel metodo, corrono sul percorso Attract → Act e chiudono col bottone 3D finale. Decine di micro suoni sintetizzati",
+      "concept": "Loader a mezze facce di particelle; dalla barra nascono due sfere-bottone senza scritte: passandoci sopra le facce si tingono del loro colore, al click scivolano verso il centro e parte una presentazione in inglese a tempo di musica (parole generate con GSAP sulla partitura: decodifica, giro, rimbalzo, battiti in Bold, carica ed esplosione al rallentatore in cui le mezze facce si ricompongono nei due volti interi, poi i nomi lettera per lettera). Hero con i volti interi di Massimo e Guglielmo accostati al centro, lente sotto il puntatore e fasce di luce; scrollando la polvere vola contro lo schermo e dal lampo rinascono i due bottoni, che seguono tutto il sito (lavori, metodo, percorso, finale). Font Gatega, decine di micro suoni sintetizzati",
       "colors": {
         "bg": "#060607",
         "fg": "#f3f2ee",
@@ -333,23 +333,6 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
-    },
-    {
-      "slug": "2buttonsnew",
-      "name": "2Buttons PLAY",
-      "sector": "agency",
-      "status": "wip",
-      "lab": false,
-      "category": "Agenzia · sito proprio (alternativa flat)",
-      "concept": "Versione alternativa del sito 2Buttons: flat a campiture piene, un sequencer sintetizzato fa da orologio e ogni colpo muove la scena. I due bottoni 3D si premono a tempo, i punti formano i ritratti a mezzatinta di Massimo e Guglielmo, lo scroll monta gli oggetti pezzo per pezzo, cambia colore alla pagina e fa nascere forme che suonano una nota. Nel metodo i due pulsanti accendono metà della musica ciascuno.",
-      "colors": {
-        "bg": "#ffffff",
-        "fg": "#121217",
-        "accent": "#2443e8"
-      },
-      "netlify": "2buttonsnew",
-      "siteId": "21bc2006-2b3e-44b1-8528-dc61b816967a",
-      "url": "https://2buttonsnew.netlify.app"
     }
   ]
 }

@@ -362,7 +362,7 @@ export function setupToggle(btn) {
     btn.setAttribute('aria-pressed', String(enabled && !waiting));
     btn.classList.toggle('is-on', enabled && !waiting);
     btn.classList.toggle('is-waiting', waiting);
-    btn.querySelector('.js-sound-label').textContent = waiting ? 'Attiva il suono' : enabled ? 'Suono on' : 'Suono off';
+    btn.querySelector('.js-sound-label').textContent = waiting ? 'Turn sound on' : enabled ? 'Sound on' : 'Sound off';
   };
   paint();
   btn.addEventListener('click', () => {

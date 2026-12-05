@@ -1,4 +1,7 @@
-/* 2Buttons — palette provvisoria (da rivedere col committente) */
+/* 2Buttons — palette provvisoria (da rivedere col committente). Font: Gatega (file forniti dal committente) */
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 :root {
   --ink: #060607;
   --paper: #f3f2ee;
@@ -9,8 +12,9 @@
   --red-deep: #5c0a12;
   --accent: var(--paper);
   --accent-deep: #202024;
-  --font: 'Geist', system-ui, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, monospace;
+  --font: 'Gatega', system-ui, sans-serif;
+  /* niente monospazio: anche le etichette sono in Gatega, per restare minimal */
+  --mono: 'Gatega', system-ui, sans-serif;
   --pad: clamp(20px, 3.2vw, 48px);
   --ease: cubic-bezier(.22, 1, .36, 1);
   --cursor: var(--paper);
@@ -19,7 +23,7 @@
 [data-theme='red'] { --accent: var(--red); --accent-deep: var(--red-deep); }
 
 html { background: var(--ink); color: var(--paper); }
-body { font-family: var(--font); font-weight: 400; background: var(--ink); }
+body { font-family: var(--font); font-weight: 400; letter-spacing: .012em; background: var(--ink); }
 body.is-locked { overflow: hidden; height: 100svh; }
 ::selection { background: var(--accent); color: var(--ink); }
 
@@ -30,13 +34,15 @@ body.is-locked { overflow: hidden; height: 100svh; }
 /* ---------- INTRO ---------- */
 .intro { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--pad); }
 .intro__load { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 0; text-align: center; }
-.intro__brand { margin: 0; font: 300 clamp(52px, 7.4vw, 118px)/1 var(--font); letter-spacing: -.035em; color: var(--paper); }
+.intro__brand { margin: 0; font: 300 clamp(56px, 8vw, 128px)/1 var(--font); letter-spacing: -.01em; color: var(--paper); }
 .intro__tag { margin: 18px 0 0; font: 400 clamp(12px, 1.25vw, 18px)/1 var(--font); letter-spacing: .52em; margin-right: -.52em; text-transform: uppercase; color: rgb(243 242 238 / .78); }
 .intro__count { margin: 22px 0 0; font: 400 12px/1 var(--font); letter-spacing: .32em; margin-right: -.32em; text-transform: uppercase; color: rgb(243 242 238 / .7); font-variant-numeric: tabular-nums; }
 .intro__line { position: relative; width: min(440px, 62vw); height: 3px; margin-top: clamp(48px, 8vh, 96px); border-radius: 2px; background: rgb(243 242 238 / .14); }
 .intro__half { position: absolute; top: 0; bottom: 0; width: 50%; border-radius: 2px; background: var(--paper); box-shadow: 0 0 12px rgb(255 255 255 / .55); transform: scaleX(0); }
 .intro__half--l { left: 0; transform-origin: right; }
 .intro__half--r { right: 0; transform-origin: left; }
+/* i due bottoni nascono dalle due metà della barra, al centro: nessuna scritta */
+.intro__choice { position: relative; display: flex; align-items: center; gap: clamp(36px, 9vw, 140px); visibility: hidden; }
 
 
 /* Bottone: base metallica scura + calotta lucida che si abbassa alla pressione */
@@ -77,6 +83,14 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .gl-orbs .intro .tb:focus-visible { outline: 1px solid var(--paper); outline-offset: 10px; }
 
 /* ---------- PRESENTAZIONE ---------- */
+/* le frasi nascono a tempo di musica: una riga in Gatega Regular, la parola chiave in Light grande */
+.pres { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; padding: var(--pad); }
+.pres__t { display: grid; justify-items: center; gap: .1em; margin: 0; text-align: center; color: var(--paper); will-change: transform; }
+.pres__l { display: block; font: 400 clamp(22px, 2.6vw, 40px)/1.1 var(--font); letter-spacing: .02em; perspective: 600px; }
+.pres__l--2 { font: 300 clamp(52px, 9.4vw, 168px)/1 var(--font); letter-spacing: -.005em; }
+.pres__l--2.is-bold { font-weight: 700; }
+.pres .pw { display: inline-block; white-space: nowrap; }
+.pres .pc { display: inline-block; will-change: transform, filter, opacity; }
 .pres__flash { position: fixed; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; opacity: 0; visibility: hidden; pointer-events: none;
   background: radial-gradient(closest-side, #fff, rgb(255 255 255 / .8) 28%, rgb(255 255 255 / 0) 100%); }
 .pres__skip { position: fixed; right: var(--pad); bottom: var(--pad); z-index: 60; display: inline-flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 999px;
@@ -122,17 +136,11 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .hero { position: relative; height: 100svh; }
 .hero__pin { position: relative; height: 100svh; overflow: hidden; }
 .hero__name { text-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 0 18px rgb(0 0 0 / .55); }
-/* busti girevoli: si trascinano in orizzontale, lo scroll verticale resta al browser */
-.can-rotate .hero__pin { cursor: grab; touch-action: pan-y; }
-.can-rotate .hero__pin.is-grab { cursor: grabbing; }
 .hero__cue { position: absolute; left: 0; right: 0; bottom: clamp(24px, 4.6vh, 50px); display: grid; justify-items: center; gap: 18px; visibility: hidden; pointer-events: none;
   font: 500 12px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--paper); text-shadow: 0 0 14px rgb(0 0 0 / .6); }
 .hero__cue p { display: flex; align-items: center; gap: 12px; margin: 0; }
-.hero__drag { padding: 10px 16px; border-radius: 999px; background: rgb(6 6 7 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.hero__drag svg { width: 26px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; animation: sway 2.4s var(--ease) infinite; }
 .hero__scrollcue { flex-direction: column; gap: 12px !important; color: var(--muted); }
 .hero__scrollcue i { display: block; width: 1px; height: 46px; background: linear-gradient(var(--paper), transparent); transform-origin: top; animation: drip 2s var(--ease) infinite; }
-@keyframes sway { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1; } 70% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .switch { --c: var(--red); display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 7px; border-radius: 999px; pointer-events: auto;
   font: 500 13px/1 var(--font); color: var(--paper); background: rgb(243 242 238 / .06); border: 1px solid rgb(243 242 238 / .14);
@@ -145,12 +153,12 @@ body.is-locked { overflow: hidden; height: 100svh; }
   box-shadow: 0 0 16px color-mix(in srgb, var(--c) 70%, transparent); transition: transform .4s var(--ease); }
 .switch:hover .switch__dot { transform: scale(1.12); }
 .hero__fallback { display: none; }
-.hero__name { position: absolute; top: 23%; display: flex; align-items: center; gap: 12px; margin: 0; visibility: hidden;
-  font: 500 13px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--paper); }
-.hero__name b { font-weight: 400; opacity: .7; }
-.hero__name::before { content: ''; width: 34px; height: 1px; background: currentColor; }
-.hero__name--l { left: 37%; }
-.hero__name--r { right: 37%; flex-direction: row-reverse; }
+/* nomi sotto le due facce: la posizione la calcola main.js (computeLayout) da dove stanno le facce */
+.hero__name { position: absolute; left: var(--nx, 30%); top: var(--ny, 80%); display: grid; justify-items: center; gap: 10px; margin: 0; visibility: hidden;
+  transform: translateX(-50%); font: 300 clamp(26px, 2.6vw, 42px)/1 var(--font); letter-spacing: .01em; color: var(--paper); white-space: nowrap; }
+.hero__name--r { --nx: 70%; }
+.hero__name b { order: -1; font: 400 11px/1 var(--font); letter-spacing: .3em; margin-right: -.3em; opacity: .6; }
+.hero__name .pc { display: inline-block; }
 @keyframes nudge { 0%, 100% { transform: translateY(-4px); opacity: .55; } 50% { transform: translateY(6px); opacity: 1; } }
 
 button, a { -webkit-tap-highlight-color: transparent; }
@@ -415,10 +423,9 @@ button.pfcat:focus-visible { outline: 2px solid var(--paper); outline-offset: 3p
 .foot__row a:hover { text-decoration: underline; }
 
 /* ---------- FALLBACK SENZA WEBGL ---------- */
-.no-webgl .hero__fallback { position: absolute; left: 50%; top: 12%; display: flex; width: min(78vw, 120vh); transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
-.no-webgl .hero__fallback img { width: 50%; height: auto; filter: grayscale(1) contrast(1.15) brightness(1.1); mix-blend-mode: screen; opacity: .9; }
-.no-webgl .hero__drag { display: none; }
+/* le due mezze facce del caricamento, accostate al centro; il taglio sul naso sfuma verso l'esterno */
+.no-webgl .hero__fallback { position: absolute; inset: 7.5vh 0 0; display: flex; justify-content: center; gap: 2vw; }
+.no-webgl .hero__fallback img { height: 88%; width: auto; filter: grayscale(1) contrast(1.1); mix-blend-mode: screen; opacity: .9; }
 .no-webgl .hero__pin { background: radial-gradient(70% 80% at 50% 40%, var(--accent-deep), var(--ink) 70%); }
 
 /* ---------- MOBILE ---------- */
@@ -432,10 +439,7 @@ button.pfcat:focus-visible { outline: 2px solid var(--paper); outline-offset: 3p
   .nav .switch { margin-right: 56px; }
   .nav__links a { font-size: 13px; }
   .nav__links a[href="#territori"], .nav__links a[href="#metodo"] { display: none; }
-  .hero__name { top: 51%; font-size: 11px; letter-spacing: .12em; }
-  .hero__name::before { width: 18px; }
-  .hero__name--l { left: var(--pad); }
-  .hero__name--r { right: var(--pad); }
+  .hero__name { font-size: 24px; }
   .mq__row { font-size: 17vw; }
   .svx { height: 420svh; }
   .svx__dots { left: 0; width: 100%; top: 14vh; height: 44vh; }
@@ -501,7 +505,10 @@ button.pfcat:focus-visible { outline: 2px solid var(--paper); outline-offset: 3p
   .sound { padding: 0 11px; }
   .sound__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .sound.is-waiting .sound__label { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
-  .no-webgl .hero__fallback { width: 94vw; top: 14%; }
+  .no-webgl .hero__fallback { gap: 0; align-items: flex-start; }
+  .no-webgl .hero__fallback img { height: 44%; }
+  .no-webgl .hero__fallback img + img { align-self: flex-end; margin-bottom: 12%; }
+  .tb { --s: 104px; }
 }
 
 /* ---------- MOVIMENTO RIDOTTO: niente scene pinnate, tutto il contenuto in pagina ---------- */

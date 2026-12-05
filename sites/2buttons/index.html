@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="it" data-theme="none">
+<html lang="en" data-theme="none">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2Buttons — Immersive Digital Experience Studio</title>
-  <meta name="description" content="2Buttons: due persone, un'agenzia. Scegli il bottone blu o quello rosso e guarda chi entra in scena.">
+  <meta name="description" content="2Buttons, immersive digital experience studio. Two people, one agency: press blue or red and step in.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#060607">
-  <meta property="og:title" content="2Buttons — Crea qualcosa di cui parleranno.">
+  <meta property="og:title" content="2Buttons — Create something they’ll talk about.">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23060607'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="preload" href="media/persona-a.png" as="image">
+  <link rel="preload" href="fonts/Gatega-Light.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Gatega-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="media/loader-a.png" as="image">
+  <link rel="preload" href="media/loader-b.png" as="image">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -24,10 +24,10 @@
 </head>
 <body class="is-locked">
   <canvas id="gl" aria-hidden="true"></canvas>
-  <a class="skip" href="#manifesto">Salta l'introduzione animata</a>
-  <button class="sound js-sound" aria-pressed="true" aria-label="Suono"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Suono on</span></button>
+  <a class="skip" href="#manifesto">Skip the animated intro</a>
+  <button class="sound js-sound" aria-pressed="true" aria-label="Sound"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Sound on</span></button>
 
-  <!-- INTRO: caricamento reale, poi la barra si chiude e parte da sola la presentazione (niente scelta) -->
+  <!-- INTRO: caricamento reale, poi la linea si spezza nei due bottoni (senza scritte). Il click fa partire musica e presentazione -->
   <div class="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
     <div class="intro__load" aria-live="polite">
       <p class="intro__brand" id="intro-title">2Buttons</p>
@@ -36,23 +36,39 @@
       <p class="intro__count">Loading <span class="js-count">0</span>%</p>
     </div>
 
-    <!-- presentazione: lampo dell'esplosione, testo per gli screen reader, "Salta" -->
+    <div class="intro__choice">
+      <button class="tb tb--blue js-pick" data-theme="blue" aria-label="Enter with the blue button">
+        <span class="tb__halo" aria-hidden="true"></span>
+        <span class="tb__ring" aria-hidden="true"></span>
+        <span class="tb__base" aria-hidden="true"></span>
+        <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span></span>
+      </button>
+      <button class="tb tb--red js-pick" data-theme="red" aria-label="Enter with the red button">
+        <span class="tb__halo" aria-hidden="true"></span>
+        <span class="tb__ring" aria-hidden="true"></span>
+        <span class="tb__base" aria-hidden="true"></span>
+        <span class="tb__cap" aria-hidden="true"><span class="tb__spec"></span></span>
+      </button>
+    </div>
+
+    <!-- presentazione: le frasi nascono a tempo di musica (GSAP), lampo dell'esplosione, testo per gli screen reader, "Salta" -->
+    <div class="pres" aria-hidden="true"><p class="pres__t"><span class="pres__l js-l1"></span><span class="pres__l pres__l--2 js-l2"></span></p></div>
     <div class="pres__flash" aria-hidden="true"></div>
     <p class="sr-only js-pres-live" aria-live="polite"></p>
-    <button class="pres__skip js-skip" hidden>Salta la presentazione <span aria-hidden="true">→</span></button>
+    <button class="pres__skip js-skip" hidden>Skip intro <span aria-hidden="true">→</span></button>
   </div>
 
   <header class="nav">
-    <a class="nav__logo" href="#top" aria-label="2Buttons, inizio pagina"><span class="dot dot--blue"></span><span class="dot dot--red"></span><span>2Buttons</span></a>
-    <nav class="nav__links" aria-label="Sezioni">
-      <a href="#esperienze">Esperienze</a>
-      <a href="#territori">Territori</a>
-      <a href="#metodo">Metodo</a>
-      <a href="#contatti">Contatti</a>
+    <a class="nav__logo" href="#top" aria-label="2Buttons, back to top"><span class="dot dot--blue"></span><span class="dot dot--red"></span><span>2Buttons</span></a>
+    <nav class="nav__links" aria-label="Sections">
+      <a href="#esperienze">Work</a>
+      <a href="#territori">Worlds</a>
+      <a href="#metodo">Method</a>
+      <a href="#contatti">Contact</a>
     </nav>
     <button class="switch js-switch">
       <span class="switch__dot" aria-hidden="true"></span>
-      <span class="switch__label js-switch-label">Riapri col rosso</span>
+      <span class="switch__label js-switch-label">Reopen in red</span>
     </button>
   </header>
 
@@ -63,43 +79,42 @@
         <div class="hero__flash" aria-hidden="true"></div>
         <div class="hero__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         <div class="hero__fallback" aria-hidden="true">
-          <img src="media/persona-a.webp" alt="" width="472" height="680">
-          <img src="media/persona-b.webp" alt="" width="448" height="680">
+          <img src="media/face-a.webp" alt="" width="576" height="800">
+          <img src="media/face-b.webp" alt="" width="576" height="800">
         </div>
-        <p class="hero__name hero__name--l"><b>01</b> Massimo</p>
-        <p class="hero__name hero__name--r"><b>02</b> Guglielmo</p>
-        <h1 class="sr-only" id="hero-title">Crea qualcosa di cui parleranno.</h1>
+        <p class="hero__name hero__name--l"><b>01</b> <span class="js-name">Massimo</span></p>
+        <p class="hero__name hero__name--r"><b>02</b> <span class="js-name">Guglielmo</span></p>
+        <h1 class="sr-only" id="hero-title">Create something they’ll talk about.</h1>
         <div class="hero__cue" aria-hidden="true">
-          <p class="hero__drag"><svg viewBox="0 0 24 12"><path d="M7 2 2 6l5 4M17 2l5 4-5 4M2 6h20"/></svg>Trascina per ruotare</p>
-          <p class="hero__scrollcue"><i></i>Scorri</p>
+          <p class="hero__scrollcue"><i></i>Scroll</p>
         </div>
       </div>
     </section>
 
-    <!-- 02 RACCONTO: subito dopo i busti, la promessa e il manifesto, un quadro alla volta a tutto schermo -->
+    <!-- 02 RACCONTO: subito dopo le due facce, la promessa e il manifesto, un quadro alla volta a tutto schermo -->
     <section class="mf" id="manifesto" aria-labelledby="mf-title">
       <div class="mf__stage" data-orbs="mf">
         <div class="mf__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         <p class="eyebrow mf__eye"><span>02</span> <span class="js-mf-eye">Immersive digital experience studio</span></p>
         <div class="mf__f mf__f--promise" aria-hidden="true">
-          <p class="mf__promise">Crea qualcosa di cui <em>parleranno.</em></p>
+          <p class="mf__promise">Create something they’ll <em>talk about.</em></p>
         </div>
         <div class="mf__f mf__f--lead">
-          <p class="mf__lead">Progettiamo siti web ed esperienze digitali immersive che catturano l'attenzione, coinvolgono le persone e trasformano le emozioni in azioni.</p>
+          <p class="mf__lead">We design websites and immersive digital experiences that capture attention, engage people and turn emotions into action.</p>
         </div>
         <div class="mf__f mf__f--lines">
-          <h2 class="mf__lines" id="mf-title"><span>Non basta essere online.</span> <span>Non basta essere belli.</span> <span>Bisogna essere indimenticabili.</span></h2>
+          <h2 class="mf__lines" id="mf-title"><span>It’s not enough to be online.</span> <span>It’s not enough to be beautiful.</span> <span>You have to be unforgettable.</span></h2>
         </div>
-        <p class="sr-only">In un mondo in cui tutti competono per pochi secondi di attenzione, progettiamo esperienze che danno alle persone un motivo per fermarsi, esplorare, ricordare e condividere.</p>
+        <p class="sr-only">In a world where everyone competes for a few seconds of attention, we design experiences that give people a reason to stop, explore, remember and share.</p>
         <div class="mf__f mf__f--world" aria-hidden="true">
-          <p class="mf__world">In un mondo in cui tutti competono per <em>pochi secondi</em> di attenzione,</p>
+          <p class="mf__world">In a world where everyone competes for <em>a few seconds</em> of attention,</p>
         </div>
         <div class="mf__f mf__f--verbs" aria-hidden="true">
-          <p class="mf__pre">progettiamo esperienze che danno alle persone un motivo per</p>
-          <p class="mf__verbs"><span class="mf__v">fermarsi,</span> <span class="mf__v">esplorare,</span> <span class="mf__v">ricordare</span> <span class="mf__v">e condividere.</span></p>
+          <p class="mf__pre">we design experiences that give people a reason to</p>
+          <p class="mf__verbs"><span class="mf__v">stop,</span> <span class="mf__v">explore,</span> <span class="mf__v">remember</span> <span class="mf__v">and share.</span></p>
         </div>
         <div class="mf__f mf__f--cta">
-          <a class="cta cta--big js-cta" href="#esperienze"><span>Scopri cosa possiamo fare</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
+          <a class="cta cta--big js-cta" href="#esperienze"><span>See what we can do</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
         </div>
         <div class="mf__prog" aria-hidden="true"><i></i></div>
       </div>
@@ -109,10 +124,10 @@
     <section class="pf" id="esperienze" aria-labelledby="work-title">
       <div class="pf__stage" data-orbs="pf">
         <header class="pf__head">
-          <p class="eyebrow"><span>03</span> Esperienze</p>
-          <h2 class="pf__title" id="work-title">Non guardare. Entra.</h2>
-          <p class="pf__note">Siti 3D nati nel nostro laboratorio: concept per brand reali e una collezione di brand di fantasia, dichiarati come tali.</p>
-          <ul class="pf__cats" aria-label="Categorie">
+          <p class="eyebrow"><span>03</span> Work</p>
+          <h2 class="pf__title" id="work-title">Don’t watch. Step in.</h2>
+          <p class="pf__note">3D sites from our lab: concepts for real brands and a collection of fictional brands, labelled as such.</p>
+          <ul class="pf__cats" aria-label="Categories">
             <li><button type="button" class="pfcat js-cat" data-cat="product" data-first="0"><svg viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg><span class="pfcat__t">Product concept</span><span class="pfcat__n">04</span></button></li>
             <li><span class="pfcat pfcat--ph"><svg viewBox="0 0 300 180" aria-hidden="true"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg><span class="pfcat__t">Museum concept</span><span class="pfcat__n">Demo placeholder</span></span></li>
             <li><span class="pfcat pfcat--ph"><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg><span class="pfcat__t">Automotive concept</span><span class="pfcat__n">Demo placeholder</span></span></li>
@@ -120,71 +135,71 @@
           </ul>
         </header>
         <div class="pf__cards">
-          <a class="pfc" data-cat="product" href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:0" aria-label="FOLD: apri il sito (fold-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/fold.webp" alt="Anteprima del sito FOLD" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="product" href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:0" aria-label="FOLD: open the site (fold-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/fold.webp" alt="Preview of the FOLD site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="product" href="https://chroma-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:1" aria-label="CHROMA: apri il sito (chroma-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/chroma.webp" alt="Anteprima del sito CHROMA" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="product" href="https://chroma-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:1" aria-label="CHROMA: open the site (chroma-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/chroma.webp" alt="Preview of the CHROMA site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="product" href="https://kinetic-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:2" aria-label="KINETIC: apri il sito (kinetic-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/kinetic.webp" alt="Anteprima del sito KINETIC" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="product" href="https://kinetic-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:2" aria-label="KINETIC: open the site (kinetic-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/kinetic.webp" alt="Preview of the KINETIC site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="product" href="https://modular-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:3" aria-label="MODULAR: apri il sito (modular-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/modular.webp" alt="Anteprima del sito MODULAR" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="product" href="https://modular-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:3" aria-label="MODULAR: open the site (modular-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/modular.webp" alt="Preview of the MODULAR site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="food" href="https://artigian-art-of-taste.netlify.app" target="_blank" rel="noopener" style="--k:4" aria-label="Artigian: apri il sito (artigian-art-of-taste.netlify.app)">
-            <span class="pfc__media"><img src="media/work/artigian.webp" alt="Anteprima del sito Artigian" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="food" href="https://artigian-art-of-taste.netlify.app" target="_blank" rel="noopener" style="--k:4" aria-label="Artigian: open the site (artigian-art-of-taste.netlify.app)">
+            <span class="pfc__media"><img src="media/work/artigian.webp" alt="Preview of the Artigian site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="food" href="https://puok-landing-202606.netlify.app" target="_blank" rel="noopener" style="--k:5" aria-label="PUOK: apri il sito (puok-landing-202606.netlify.app)">
-            <span class="pfc__media"><img src="media/work/puok.webp" alt="Anteprima del sito PUOK" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="food" href="https://puok-landing-202606.netlify.app" target="_blank" rel="noopener" style="--k:5" aria-label="PUOK: open the site (puok-landing-202606.netlify.app)">
+            <span class="pfc__media"><img src="media/work/puok.webp" alt="Preview of the PUOK site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="food" href="https://rockburger-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:6" aria-label="Rock Burger: apri il sito (rockburger-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/rockburger.webp" alt="Anteprima del sito Rock Burger" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="food" href="https://rockburger-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:6" aria-label="Rock Burger: open the site (rockburger-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/rockburger.webp" alt="Preview of the Rock Burger site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="food" href="https://allanticovinaio-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:7" aria-label="All'Antico Vinaio: apri il sito (allanticovinaio-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/allanticovinaio.webp" alt="Anteprima del sito All'Antico Vinaio" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="food" href="https://allanticovinaio-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:7" aria-label="All'Antico Vinaio: open the site (allanticovinaio-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/allanticovinaio.webp" alt="Preview of the All'Antico Vinaio site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="food" href="https://tortorachiaia-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:8" aria-label="Tortora Chiaia: apri il sito (tortorachiaia-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/tortorachiaia.webp" alt="Anteprima del sito Tortora Chiaia" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="food" href="https://tortorachiaia-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:8" aria-label="Tortora Chiaia: open the site (tortorachiaia-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/tortorachiaia.webp" alt="Preview of the Tortora Chiaia site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
-          <a class="pfc" data-cat="food" href="https://smashtag-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:9" aria-label="Smash Tag: apri il sito (smashtag-3d-concept.netlify.app)">
-            <span class="pfc__media"><img src="media/work/smashtag.webp" alt="Anteprima del sito Smash Tag" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <a class="pfc" data-cat="food" href="https://smashtag-3d-concept.netlify.app" target="_blank" rel="noopener" style="--k:9" aria-label="Smash Tag: open the site (smashtag-3d-concept.netlify.app)">
+            <span class="pfc__media"><img src="media/work/smashtag.webp" alt="Preview of the Smash Tag site" width="1200" height="750" loading="lazy" decoding="async"></span>
             <span class="pfc__l pfc__l--t" aria-hidden="true"></span><span class="pfc__l pfc__l--r" aria-hidden="true"></span><span class="pfc__l pfc__l--b" aria-hidden="true"></span><span class="pfc__l pfc__l--l" aria-hidden="true"></span>
             <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
           </a>
         </div>
         <div class="pf__metas">
-          <div class="pfm"><span class="pfm__n">01 / 10</span><h3 class="pfm__name">FOLD</h3><p class="pfm__cat">Packaging e cartotecnica</p><p class="pfm__url">fold-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
-          <div class="pfm"><span class="pfm__n">02 / 10</span><h3 class="pfm__name">CHROMA</h3><p class="pfm__cat">Vernici e finiture</p><p class="pfm__url">chroma-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
-          <div class="pfm"><span class="pfm__n">03 / 10</span><h3 class="pfm__name">KINETIC</h3><p class="pfm__cat">Attrezzature fitness</p><p class="pfm__url">kinetic-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
-          <div class="pfm"><span class="pfm__n">04 / 10</span><h3 class="pfm__name">MODULAR</h3><p class="pfm__cat">Cucine componibili</p><p class="pfm__url">modular-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Brand di fantasia</span></div>
-          <div class="pfm"><span class="pfm__n">05 / 10</span><h3 class="pfm__name">Artigian</h3><p class="pfm__cat">Gastronomia artigianale</p><p class="pfm__url">artigian-art-of-taste.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">06 / 10</span><h3 class="pfm__name">PUOK</h3><p class="pfm__cat">Paninoteca · Napoli</p><p class="pfm__url">puok-landing-202606.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">07 / 10</span><h3 class="pfm__name">Rock Burger</h3><p class="pfm__cat">Burger · Torino, Milano, Biella</p><p class="pfm__url">rockburger-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">08 / 10</span><h3 class="pfm__name">All'Antico Vinaio</h3><p class="pfm__cat">Schiacciateria · Firenze</p><p class="pfm__url">allanticovinaio-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">09 / 10</span><h3 class="pfm__name">Tortora Chiaia</h3><p class="pfm__cat">Burger & Co. · Napoli</p><p class="pfm__url">tortorachiaia-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
-          <div class="pfm"><span class="pfm__n">10 / 10</span><h3 class="pfm__name">Smash Tag</h3><p class="pfm__cat">Smash burger · Roma, Napoli, Cagliari</p><p class="pfm__url">smashtag-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">01 / 10</span><h3 class="pfm__name">FOLD</h3><p class="pfm__cat">Packaging and paper engineering</p><p class="pfm__url">fold-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Fictional brand</span></div>
+          <div class="pfm"><span class="pfm__n">02 / 10</span><h3 class="pfm__name">CHROMA</h3><p class="pfm__cat">Paints and finishes</p><p class="pfm__url">chroma-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Fictional brand</span></div>
+          <div class="pfm"><span class="pfm__n">03 / 10</span><h3 class="pfm__name">KINETIC</h3><p class="pfm__cat">Fitness equipment</p><p class="pfm__url">kinetic-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Fictional brand</span></div>
+          <div class="pfm"><span class="pfm__n">04 / 10</span><h3 class="pfm__name">MODULAR</h3><p class="pfm__cat">Modular kitchens</p><p class="pfm__url">modular-3d-concept.netlify.app</p><span class="pfm__tag">Product concept · Fictional brand</span></div>
+          <div class="pfm"><span class="pfm__n">05 / 10</span><h3 class="pfm__name">Artigian</h3><p class="pfm__cat">Artisan food</p><p class="pfm__url">artigian-art-of-taste.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">06 / 10</span><h3 class="pfm__name">PUOK</h3><p class="pfm__cat">Sandwich shop · Naples</p><p class="pfm__url">puok-landing-202606.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">07 / 10</span><h3 class="pfm__name">Rock Burger</h3><p class="pfm__cat">Burgers · Turin, Milan, Biella</p><p class="pfm__url">rockburger-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">08 / 10</span><h3 class="pfm__name">All'Antico Vinaio</h3><p class="pfm__cat">Schiacciata sandwiches · Florence</p><p class="pfm__url">allanticovinaio-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">09 / 10</span><h3 class="pfm__name">Tortora Chiaia</h3><p class="pfm__cat">Burger & Co. · Naples</p><p class="pfm__url">tortorachiaia-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
+          <div class="pfm"><span class="pfm__n">10 / 10</span><h3 class="pfm__name">Smash Tag</h3><p class="pfm__cat">Smash burgers · Rome, Naples, Cagliari</p><p class="pfm__url">smashtag-3d-concept.netlify.app</p><span class="pfm__tag">Food / beverage concept · Concept 3D</span></div>
         </div>
         <div class="pf__end">
-          <a class="cta cta--big" href="https://website3d-food-concepts.netlify.app" target="_blank" rel="noopener"><span>Esplora le esperienze</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 5v8H5"/></svg></a>
+          <a class="cta cta--big" href="https://website3d-food-concepts.netlify.app" target="_blank" rel="noopener"><span>Explore the experiences</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 5v8H5"/></svg></a>
         </div>
       </div>
     </section>
@@ -193,9 +208,9 @@
     <section class="wd" id="territori" aria-labelledby="wd-title">
       <div class="wd__intro" data-orbs>
         <div class="wd__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
-        <p class="eyebrow js-fade"><span>04</span> Territori</p>
-        <h2 class="wd__h js-rise" id="wd-title">Ogni storia merita il suo mondo.</h2>
-        <p class="wd__p js-fade">Non necessariamente un intero sito web. Anche una singola pagina, un lancio di prodotto o un'installazione digitale possono diventare un'esperienza memorabile.</p>
+        <p class="eyebrow js-fade"><span>04</span> Worlds</p>
+        <h2 class="wd__h js-rise" id="wd-title">Every story deserves its own world.</h2>
+        <p class="wd__p js-fade">Not necessarily a whole website. A single page, a product launch or a digital installation can also become a memorable experience.</p>
       </div>
       <div class="mq" aria-hidden="true">
         <div class="mq__row"><span>Product experiences · Brand experiences · Cultural experiences · Digital activations · </span><span>Product experiences · Brand experiences · Cultural experiences · Digital activations · </span></div>
@@ -204,8 +219,8 @@
       <div class="svx">
         <div class="svx__stage" data-orbs="svx">
           <header class="svx__head">
-            <p class="eyebrow"><span>04</span> Territori</p>
-            <p class="svx__h">Quattro mondi possibili.</p>
+            <p class="eyebrow"><span>04</span> Worlds</p>
+            <p class="svx__h">Four possible worlds.</p>
           </header>
           <canvas class="svx__dots" aria-hidden="true"></canvas>
           <ol class="svx__index" aria-hidden="true">
@@ -216,10 +231,10 @@
           </ol>
           <div class="svx__count" aria-hidden="true"><span class="svx__cur">01</span><span class="svx__tot">/ 04</span></div>
           <div class="svx__items">
-            <article class="svx__item"><h3 class="svx__t">Product experiences</h3><p class="svx__x">Trasformiamo i prodotti in protagonisti di esperienze da esplorare, comprendere e desiderare.</p></article>
-            <article class="svx__item"><h3 class="svx__t">Brand experiences</h3><p class="svx__x">Diamo vita all'identità di un brand attraverso mondi digitali riconoscibili e coinvolgenti.</p></article>
-            <article class="svx__item"><h3 class="svx__t">Cultural experiences</h3><p class="svx__x">Nuovi modi di raccontare luoghi, musei, opere, patrimoni culturali ed esposizioni.</p></article>
-            <article class="svx__item"><h3 class="svx__t">Digital activations</h3><p class="svx__x">Esperienze dedicate a campagne, eventi, lanci e iniziative speciali, progettate per far parlare di sé.</p></article>
+            <article class="svx__item"><h3 class="svx__t">Product experiences</h3><p class="svx__x">We turn products into the stars of experiences to explore, understand and desire.</p></article>
+            <article class="svx__item"><h3 class="svx__t">Brand experiences</h3><p class="svx__x">We bring a brand’s identity to life through recognisable, engaging digital worlds.</p></article>
+            <article class="svx__item"><h3 class="svx__t">Cultural experiences</h3><p class="svx__x">New ways to tell the story of places, museums, artworks, cultural heritage and exhibitions.</p></article>
+            <article class="svx__item"><h3 class="svx__t">Digital activations</h3><p class="svx__x">Experiences for campaigns, events, launches and special initiatives, designed to get people talking.</p></article>
           </div>
           <div class="svx__bar" aria-hidden="true"><i></i><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         </div>
@@ -232,41 +247,41 @@
         <div class="cd__stage" data-orbs>
           <div class="cd__ring" aria-hidden="true"></div>
           <div class="cd__orbit" aria-hidden="true"><div class="cd__spin"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div></div>
-          <p class="cd__kicker"><span>05</span> Metodo</p>
-          <h2 class="cd__word" id="dp-title"><span class="cd__line">Due pulsanti.</span> <span class="cd__line">Una direzione.</span></h2>
+          <p class="cd__kicker"><span>05</span> Method</p>
+          <h2 class="cd__word" id="dp-title"><span class="cd__line">Two buttons.</span> <span class="cd__line">One direction.</span></h2>
         </div>
       </div>
       <div class="dp__cards">
         <article class="dpc dpc--a" data-orbs>
           <p class="dpc__n">Button 01</p>
-          <button type="button" class="pb pb--a js-pb" aria-pressed="false" aria-label="Attiva Button 01, Strategy">
+          <button type="button" class="pb pb--a js-pb" aria-pressed="false" aria-label="Press Button 01, Strategy">
             <span class="pb__base" aria-hidden="true"></span><span class="pb__cap" aria-hidden="true">+</span>
           </button>
           <i class="oa dpc__anchor" aria-hidden="true"></i>
           <h3 class="dpc__h">Strategy.</h3>
-          <p class="dpc__sub">Insieme a te.</p>
-          <p class="dpc__p">Definiamo cosa deve accadere, per chi e perché.</p>
+          <p class="dpc__sub">Together with you.</p>
+          <p class="dpc__p">We define what needs to happen, for whom and why.</p>
           <i class="ob dpc__park" aria-hidden="true"></i>
         </article>
         <article class="dpc dpc--b" data-orbs>
           <p class="dpc__n">Button 02</p>
-          <button type="button" class="pb pb--b js-pb" aria-pressed="false" aria-label="Attiva Button 02, Execution">
+          <button type="button" class="pb pb--b js-pb" aria-pressed="false" aria-label="Press Button 02, Execution">
             <span class="pb__base" aria-hidden="true"></span><span class="pb__cap" aria-hidden="true">▶</span>
           </button>
           <i class="ob dpc__anchor" aria-hidden="true"></i>
           <h3 class="dpc__h">Execution.</h3>
-          <p class="dpc__sub">Lascia fare a noi.</p>
-          <p class="dpc__p">Trasformiamo la strategia in qualcosa che puoi vivere.</p>
+          <p class="dpc__sub">Leave it to us.</p>
+          <p class="dpc__p">We turn strategy into something you can experience.</p>
           <i class="oa dpc__park" aria-hidden="true"></i>
         </article>
-        <p class="dp__hint" aria-live="polite"><span class="js-pb-hint">Premi i due pulsanti, uno alla volta o insieme.</span></p>
+        <p class="dp__hint" aria-live="polite"><span class="js-pb-hint">Press the two buttons, one at a time or together.</span></p>
       </div>
       <div class="dp__join" data-orbs>
         <div class="dp__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
-        <p class="dp__synth js-rise">La strategia decide cosa deve accadere. L'esecuzione lo rende possibile.</p>
+        <p class="dp__synth js-rise">Strategy decides what needs to happen. Execution makes it happen.</p>
         <div class="dp__cols">
-          <p class="js-fade">Uniamo direzione creativa, strategia digitale, design, sviluppo e intelligenza artificiale in un unico processo produttivo.</p>
-          <p class="js-fade">L'intelligenza artificiale amplifica le nostre possibilità. Non sostituisce la nostra visione.</p>
+          <p class="js-fade">We bring creative direction, digital strategy, design, development and artificial intelligence together in a single production process.</p>
+          <p class="js-fade">Artificial intelligence amplifies what we can do. It doesn’t replace our vision.</p>
         </div>
       </div>
     </section>
@@ -274,63 +289,63 @@
     <!-- 06 PERCORSO: dall'effetto wow all'azione -->
     <section class="fx" id="percorso" aria-labelledby="fx-title">
       <div class="fx__intro">
-        <p class="eyebrow js-fade"><span>06</span> Percorso</p>
-        <h2 class="fx__h js-rise" id="fx-title">L'effetto wow è solo l'inizio.</h2>
-        <p class="fx__p js-fade">Un'esperienza digitale non dovrebbe limitarsi a sorprendere. Dovrebbe accompagnare le persone verso qualcosa.</p>
+        <p class="eyebrow js-fade"><span>06</span> Journey</p>
+        <h2 class="fx__h js-rise" id="fx-title">The wow effect is only the beginning.</h2>
+        <p class="fx__p js-fade">A digital experience shouldn’t stop at surprising people. It should lead them somewhere.</p>
       </div>
       <div class="path">
         <div class="path__stage" data-orbs>
           <div class="path__row">
           <div class="path__track" aria-hidden="true"><i class="path__fill"></i><i class="oa path__runner" aria-hidden="true"></i></div>
           <ol class="path__steps">
-            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">01</span><h3>Attract.</h3><p>Catturare l'attenzione.</p></li>
-            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">02</span><h3>Engage.</h3><p>Trasformare la curiosità in coinvolgimento.</p></li>
-            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">03</span><h3>Remember.</h3><p>Lasciare un'impressione duratura.</p></li>
-            <li class="path__step path__step--act"><span class="path__dot" aria-hidden="true"><i class="ob" aria-hidden="true"></i></span><span class="path__n" aria-hidden="true">04</span><h3>Act.</h3><p>Stimolare un'azione.</p></li>
+            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">01</span><h3>Attract.</h3><p>Capture attention.</p></li>
+            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">02</span><h3>Engage.</h3><p>Turn curiosity into engagement.</p></li>
+            <li class="path__step"><span class="path__dot" aria-hidden="true"></span><span class="path__n" aria-hidden="true">03</span><h3>Remember.</h3><p>Leave a lasting impression.</p></li>
+            <li class="path__step path__step--act"><span class="path__dot" aria-hidden="true"><i class="ob" aria-hidden="true"></i></span><span class="path__n" aria-hidden="true">04</span><h3>Act.</h3><p>Prompt an action.</p></li>
           </ol>
           </div>
         </div>
       </div>
-      <p class="sr-only">Scoprire un prodotto. Acquistarlo. Prenotare. Iscriversi. Visitare un luogo. Condividere un'esperienza.</p>
+      <p class="sr-only">Discover a product. Buy it. Book. Sign up. Visit a place. Share an experience.</p>
       <div class="mq mq--acts" aria-hidden="true">
-        <div class="mq__row"><span>Scoprire un prodotto. Acquistarlo. Prenotare. Iscriversi. Visitare un luogo. Condividere un'esperienza. </span><span>Scoprire un prodotto. Acquistarlo. Prenotare. Iscriversi. Visitare un luogo. Condividere un'esperienza. </span></div>
+        <div class="mq__row"><span>Discover a product. Buy it. Book. Sign up. Visit a place. Share an experience. </span><span>Discover a product. Buy it. Book. Sign up. Visit a place. Share an experience. </span></div>
       </div>
-      <p class="fx__promise js-rise">Qualunque sia il tuo obiettivo, progettiamo il percorso per raggiungerlo.</p>
+      <p class="fx__promise js-rise">Whatever your goal, we design the path to reach it.</p>
       <div class="base" data-orbs>
         <div class="base__head">
-          <h3 class="base__h js-rise">Belle esperienze. Solide fondamenta.</h3>
-          <p class="base__p js-fade">Tutto quello che non vedi conta quanto quello che vedi.</p>
+          <h3 class="base__h js-rise">Beautiful experiences. Solid foundations.</h3>
+          <p class="base__p js-fade">Everything you don’t see matters as much as what you do.</p>
           <div class="base__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         </div>
         <ul class="base__list">
-          <li><span aria-hidden="true">01</span>User experience e conversion design</li>
-          <li><span aria-hidden="true">02</span>Performance e ottimizzazione</li>
-          <li><span aria-hidden="true">03</span>Accessibilità</li>
+          <li><span aria-hidden="true">01</span>User experience and conversion design</li>
+          <li><span aria-hidden="true">02</span>Performance and optimisation</li>
+          <li><span aria-hidden="true">03</span>Accessibility</li>
           <li><span aria-hidden="true">04</span>Responsive design</li>
-          <li><span aria-hidden="true">05</span>SEO e indicizzazione</li>
-          <li><span aria-hidden="true">06</span>Analytics e misurazione</li>
-          <li><span aria-hidden="true">07</span>Integrazioni con gli ecosistemi digitali del cliente</li>
+          <li><span aria-hidden="true">05</span>SEO and indexing</li>
+          <li><span aria-hidden="true">06</span>Analytics and measurement</li>
+          <li><span aria-hidden="true">07</span>Integration with the client’s digital ecosystems</li>
         </ul>
       </div>
     </section>
 
     <!-- 07 COLLABORAZIONI -->
     <section class="co" id="collaborazioni" aria-labelledby="co-title">
-      <p class="eyebrow js-fade"><span>07</span> Collaborazioni</p>
-      <h2 class="co__h js-rise" id="co-title">Le grandi idee meritano grandi collaborazioni.</h2>
+      <p class="eyebrow js-fade"><span>07</span> Collaborations</p>
+      <h2 class="co__h js-rise" id="co-title">Great ideas deserve great collaborations.</h2>
       <div class="co__grid" data-orbs>
         <a class="coc coc--a" href="#contatti">
           <i class="oa" aria-hidden="true"></i>
           <span class="coc__ic" aria-hidden="true">◉</span>
           <h3 class="coc__h">For brands</h3>
-          <p class="coc__p">Hai un prodotto, una storia o un progetto che merita di essere vissuto in modo diverso?</p>
+          <p class="coc__p">Do you have a product, a story or a project that deserves to be experienced differently?</p>
           <span class="coc__go" aria-hidden="true">→</span>
         </a>
         <a class="coc coc--b" href="#contatti">
           <i class="ob" aria-hidden="true"></i>
           <span class="coc__ic" aria-hidden="true">◎</span>
           <h3 class="coc__h">For agencies</h3>
-          <p class="coc__p">Estendi le tue possibilità creative e produttive con un partner specializzato in esperienze digitali immersive.</p>
+          <p class="coc__p">Extend your creative and production capabilities with a partner specialised in immersive digital experiences.</p>
           <span class="coc__go" aria-hidden="true">→</span>
         </a>
       </div>
@@ -339,7 +354,7 @@
     <!-- 08 CHIUSURA: il primo pulsante -->
     <section class="end" id="contatti" aria-labelledby="end-title" data-orbs>
       <p class="end__eyebrow js-fade">Every experience starts somewhere.</p>
-      <h2 class="end__h js-rise" id="end-title">Pronto a premere il primo pulsante?</h2>
+      <h2 class="end__h js-rise" id="end-title">Ready to press the first button?</h2>
       <div class="end__press">
         <i class="oa end__oa" aria-hidden="true"></i>
         <!-- CANALE DI CONTATTO DA DEFINIRE: sostituire href con l'indirizzo reale (mailto:, modulo o telefono) -->
@@ -351,7 +366,7 @@
         </a>
         <i class="ob end__ob" aria-hidden="true"></i>
       </div>
-      <a class="cta cta--big end__cta js-contact" id="end-cta" href="#contatti"><span>Iniziamo dalla tua idea.</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
+      <a class="cta cta--big end__cta js-contact" id="end-cta" href="#contatti"><span>Let’s start with your idea.</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></a>
     </section>
 
     <footer class="foot" data-orbs>
@@ -360,7 +375,7 @@
       <p class="foot__pay">Built to be talked about.</p>
       <div class="foot__row">
         <p>Immersive Digital Experience Studio · Massimo &amp; Guglielmo</p>
-        <a href="#top">Torna su ↑</a>
+        <a href="#top">Back to top ↑</a>
       </div>
     </footer>
   </main>
