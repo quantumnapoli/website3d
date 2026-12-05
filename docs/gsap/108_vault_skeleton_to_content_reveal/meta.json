@@ -1,0 +1,18 @@
+{
+  "id": "108",
+  "slug": "vault_skeleton_to_content_reveal",
+  "nome": "Skeleton Loader",
+  "titolo": "Da skeleton a contenuto",
+  "descrizione": "Segnaposto di caricamento che si trasformano nel contenuto vero quando arriva.",
+  "fonte": "GSAP Vault",
+  "ref": "UI element gratuito · MIT",
+  "url": "https://gsapvault.com/ui-elements/skeleton-to-content-reveal",
+  "attivazione": [
+    "loop"
+  ],
+  "tecnica": [
+    "gsap"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

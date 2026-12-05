@@ -1,0 +1,19 @@
+{
+  "id": "111",
+  "slug": "vault_accordion_sidebar_nav",
+  "nome": "Collapsible Sidebar Menu",
+  "titolo": "Menu laterale ad accordion",
+  "descrizione": "Barra di navigazione laterale con gruppi che si espandono e si richiudono.",
+  "fonte": "GSAP Vault",
+  "ref": "UI element gratuito · MIT",
+  "url": "https://gsapvault.com/ui-elements/accordion-sidebar-nav",
+  "attivazione": [
+    "click"
+  ],
+  "tecnica": [
+    "gsap",
+    "svg"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

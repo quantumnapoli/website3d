@@ -1,0 +1,20 @@
+{
+  "id": "099",
+  "slug": "vault_scroll_progress",
+  "nome": "Scroll Progress Indicator",
+  "titolo": "Indicatore di lettura",
+  "descrizione": "Avanzamento della lettura in quattro forme: barra in alto, anello SVG, binario laterale e percentuale.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/scroll-progress",
+  "attivazione": [
+    "scroll"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "svg"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

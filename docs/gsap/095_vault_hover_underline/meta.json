@@ -1,0 +1,19 @@
+{
+  "id": "095",
+  "slug": "vault_hover_underline",
+  "nome": "Hover Underline",
+  "titolo": "Sottolineature all'hover",
+  "descrizione": "Quattro sottolineature per i link: linea che attraversa, evidenziatore, onda disegnata a mano e onda continua.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/hover-underline",
+  "attivazione": [
+    "hover"
+  ],
+  "tecnica": [
+    "gsap",
+    "svg"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "Su touch le sottolineature partono al tap e sulla voce attiva."
+}

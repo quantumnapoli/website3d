@@ -1,0 +1,20 @@
+{
+  "id": "100",
+  "slug": "vault_3d_card_flip",
+  "nome": "3D Card Flip Gallery",
+  "titolo": "Galleria di carte che si girano in 3D",
+  "descrizione": "Carte 3D con prospettiva profonda, luce sui bordi e ombre che si spostano; si girano a hover, focus o tap.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/3d-card-flip",
+  "attivazione": [
+    "hover",
+    "click"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "Su touch la carta si gira al tap."
+}

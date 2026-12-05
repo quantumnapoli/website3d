@@ -1,0 +1,18 @@
+{
+  "id": "101",
+  "slug": "vault_css_scroll_reveal",
+  "nome": "CSS Scroll Reveal",
+  "titolo": "Rivelazioni allo scroll in CSS",
+  "descrizione": "Entrate in dissolvenza, scorrimento e scala con le animazioni CSS legate allo scroll, senza JavaScript.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/css-scroll-reveal",
+  "attivazione": [
+    "scroll"
+  ],
+  "tecnica": [
+    "css"
+  ],
+  "mobile": "ok",
+  "note_mobile": "Solo CSS: nei browser senza animation-timeline il contenuto resta statico e leggibile."
+}

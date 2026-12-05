@@ -1,0 +1,18 @@
+{
+  "id": "103",
+  "slug": "vault_sliding_indicator_tabs",
+  "nome": "Animated Tabs",
+  "titolo": "Tab con indicatore scorrevole",
+  "descrizione": "Schede in cui l'indicatore della scheda attiva scivola e si ridimensiona sotto la voce scelta.",
+  "fonte": "GSAP Vault",
+  "ref": "UI element gratuito · MIT",
+  "url": "https://gsapvault.com/ui-elements/sliding-indicator-tabs",
+  "attivazione": [
+    "click"
+  ],
+  "tecnica": [
+    "gsap"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

@@ -1,0 +1,21 @@
+{
+  "id": "096",
+  "slug": "vault_image_clip_reveal",
+  "nome": "Image Clip Reveal",
+  "titolo": "Rivelazione d'immagine a poligono",
+  "descrizione": "Un'apertura poligonale direzionale si apre mentre la foto si assesta da un leggero Ken Burns e arriva la didascalia.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/image-clip-reveal",
+  "attivazione": [
+    "scroll"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "home": true
+}

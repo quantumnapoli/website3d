@@ -6,18 +6,20 @@
 	// Fonti in ordine di presentazione, con colore e riga di contesto
 	const FONTI = [
 		{ id: 'Morphing', nome: 'Morphing foto', colore: 'var(--f-mo)', riga: 'Foto che si trasformano nella gemella al passaggio del puntatore; su mobile quando passano al centro dello schermo.' },
+		{ id: 'GSAP Vault', nome: 'GSAP Vault · gratuiti', colore: 'var(--f-gv)', riga: 'Effetti e componenti gratuiti di gsapvault.com, codice originale con licenza MIT (LICENSE.txt in ogni cartella).' },
 		{ id: 'MWG', nome: 'Serie MWG', colore: 'var(--f-mwg)', riga: 'Esempi GSAP forniti dal committente: scroll, pin, testo, gallerie.' },
 		{ id: 'Active Theory', nome: 'Active Theory', colore: 'var(--f-at)', riga: 'Ambienti WebGL, particelle, interazioni condivise.' },
 		{ id: 'Immersive Garden', nome: 'Immersive Garden', colore: 'var(--f-ig)', riga: 'Materia, flowmap, velocità dello scroll, transizioni sobrie.' },
 		{ id: 'Locomotive', nome: 'Locomotive', colore: 'var(--f-lo)', riga: 'Tipografia, smooth scroll, attributi data-scroll.' },
 		{ id: 'Resn', nome: 'Resn', colore: 'var(--f-re)', riga: 'Interazioni insolite: tieni premuto, angoli, easter egg.' },
 		{ id: 'Unseen Studio', nome: 'Unseen Studio', colore: 'var(--f-un)', riga: 'Stanze 3D, transizioni a render target, acqua, erba, nebbia.' },
+		{ id: 'GSAP Vault rif', nome: 'GSAP Vault · riferimenti', colore: 'var(--f-gv)', riga: 'Effetti a pagamento di gsapvault.com: nome, descrizione e link alla demo ufficiale. Il codice non è in repo; prima quelli della loro homepage.' },
 	];
 	const ETICHETTE = {
 		scroll: 'scroll', pin: 'pin', scrub: 'scrub', mouse: 'mouse', hover: 'hover', click: 'click', hold: 'tieni premuto',
 		drag: 'drag', wheel: 'rotellina', touch: 'touch', loop: 'loop', resize: 'resize', audio: 'audio',
 		gsap: 'GSAP', scrolltrigger: 'ScrollTrigger', lenis: 'Lenis', observer: 'Observer', 'three.js': 'three.js', shader: 'shader',
-		canvas2d: 'Canvas 2D', svg: 'SVG', css: 'CSS', webaudio: 'Web Audio', inertia: 'Inertia', customease: 'CustomEase',
+		canvas2d: 'Canvas 2D', svg: 'SVG', css: 'CSS', splittext: 'SplitText', flip: 'Flip', webaudio: 'Web Audio', inertia: 'Inertia', customease: 'CustomEase',
 	};
 	const ATT_FILTRI = ['scroll', 'pin', 'mouse', 'hover', 'click', 'hold', 'drag', 'wheel', 'loop'];
 	const TEC_FILTRI = ['three.js', 'shader', 'canvas2d', 'svg', 'lenis'];
@@ -54,7 +56,9 @@
 	}
 
 	// ---------- filtri ----------
-	$('[data-conta="tutti"]').textContent = EFFETTI.length;
+	const DEMO = EFFETTI.filter((e) => !e.esterno);
+	$('[data-conta="tutti"]').textContent = DEMO.length;
+	$('[data-conta="rif"]').textContent = EFFETTI.length - DEMO.length;
 	const navFonti = $('.fonti');
 	const tab = (id, nome, n, colore, riga) => el('button', {
 		class: 'fonte-tab', type: 'button', 'aria-pressed': 'false', 'data-fonte': id ?? '', title: riga || '',
@@ -85,7 +89,7 @@
 		for (const t of stato.tec) if (!e.tecnica?.includes(t)) return false;
 		if (stato.touch && e.mobile !== 'ok') return false;
 		if (stato.q) {
-			const pagliaio = [e.id, e.cartella, e.nome, e.titolo, e.descrizione, e.fonte, e.ref, ...(e.attivazione || []), ...(e.tecnica || [])].join(' ').toLowerCase();
+			const pagliaio = [e.id, e.cartella, e.nome, e.titolo, e.descrizione, e.fonte, e.ref, ...(e.attivazione || []), ...(e.tecnica || []), ...(e.categorie || [])].join(' ').toLowerCase();
 			if (!stato.q.split(/\s+/).every((p) => pagliaio.includes(p))) return false;
 		}
 		return true;
@@ -93,7 +97,32 @@
 
 	// ---------- griglia ----------
 	const griglia = $('#griglia');
+	// scheda di un effetto esterno (GSAP Vault a pagamento): apre la demo ufficiale in una nuova scheda
+	function cardEsterna(e) {
+		const f = fonteDi(e);
+		const media = el('a', { class: 'card-media', href: e.url, target: '_blank', rel: 'noopener', 'aria-label': `Apri ${e.nome} su gsapvault.com (nuova scheda)` });
+		media.append(el('img', { src: e.poster, alt: '', loading: 'lazy', decoding: 'async', width: '920', height: '575', referrerpolicy: 'no-referrer' }));
+		media.append(el('span', { class: 'num', text: e.home ? 'in homepage' : 'GSAP Vault' }), el('span', { class: 'play', text: 'Demo su gsapvault.com ↗' }));
+		const bLink = el('button', { class: 'cartella', type: 'button', title: 'Copia il link della demo', onclick: (ev) => copia(e.url, ev.currentTarget, 'Link copiato') });
+		bLink.innerHTML = ICONA_COPIA;
+		bLink.append(el('span', { 'data-lbl': '', text: e.slug }));
+		const tag = el('div', { class: 'tag' },
+			el('span', { text: (e.categorie || []).join(' · ') }),
+			el('span', { class: 'pagamento', text: 'a pagamento' }),
+		);
+		return el('article', { class: 'card esterna' + (e.home ? ' in-home' : ''), 'data-cartella': e.cartella, style: `--c:${f.colore}` },
+			media,
+			el('div', { class: 'card-corpo' },
+				el('h3', { text: e.titolo }),
+				bLink,
+				el('p', { class: 'titolo', text: `${e.nome}. ${e.descrizione}` }),
+				tag,
+			),
+		);
+	}
+
 	function card(e) {
+		if (e.esterno) return cardEsterna(e);
 		const f = fonteDi(e);
 		const media = el('button', { class: 'card-media', type: 'button', 'aria-label': `Apri la demo ${e.id} ${e.nome}`, onclick: () => apri(e.cartella) });
 		if (e.poster) media.append(el('img', { src: e.poster, alt: '', loading: 'lazy', decoding: 'async', width: '1280', height: '800' }));
@@ -142,7 +171,7 @@
 		document.querySelectorAll('[data-gruppo="tecnica"] .chip').forEach((b) => b.setAttribute('aria-pressed', String(stato.tec.has(b.dataset.k))));
 		$('#solo-touch').setAttribute('aria-pressed', String(stato.touch));
 		const filtrato = stato.fonte || stato.att.size || stato.tec.size || stato.touch || stato.q;
-		$('#esito').textContent = filtrato ? `${visibili.length} di ${EFFETTI.length}` : `${EFFETTI.length} effetti`;
+		$('#esito').textContent = filtrato ? `${visibili.length} di ${EFFETTI.length}` : `${DEMO.length} effetti con demo + ${EFFETTI.length - DEMO.length} riferimenti`;
 		$('#azzera').hidden = !filtrato;
 	}
 
@@ -155,14 +184,17 @@
 
 	function apri(cartella, daHash = false) {
 		const e = EFFETTI.find((x) => x.cartella === cartella);
-		if (!e) return;
+		if (!e || e.esterno) return;
 		corrente = e;
 		const f = fonteDi(e);
 		$('#v-num').textContent = e.id;
 		$('#v-nome').textContent = e.nome;
 		$('#v-cartella').textContent = e.cartella;
 		$('.v-copia-stato').textContent = 'Copia';
-		$('#v-fonte').replaceChildren(el('span', { class: 'punto', style: `--c:${f.colore}` }), document.createTextNode(e.fonte === 'MWG' ? 'Serie MWG' : `Ispirato a ${e.fonte}${e.ref ? ' · ' + e.ref : ''}`));
+		$('#v-fonte').replaceChildren(el('span', { class: 'punto', style: `--c:${f.colore}` }), document.createTextNode(
+			e.fonte === 'MWG' ? 'Serie MWG'
+				: e.fonte === 'GSAP Vault' ? `GSAP Vault · ${e.ref.replace(' gratuito', '')}` : `Ispirato a ${e.fonte}${e.ref ? ' · ' + e.ref : ''}`));
+		if (e.url) $('#v-fonte').append(' · ', el('a', { href: e.url, target: '_blank', rel: 'noopener', text: 'originale ↗' }));
 		$('#v-titolo').textContent = e.titolo || '';
 		$('#v-desc').textContent = e.descrizione && e.descrizione !== e.titolo ? e.descrizione : '';
 		$('#v-att').textContent = (e.attivazione || []).map(et).join(', ') || '—';
@@ -182,7 +214,7 @@
 		document.querySelector(`[data-cartella="${corrente?.cartella}"] .card-media`)?.focus({ preventScroll: true });
 	});
 	const passo = (d) => {
-		const lista = visibili.length ? visibili : EFFETTI;
+		const lista = (visibili.length ? visibili : EFFETTI).filter((x) => !x.esterno);
 		const i = lista.findIndex((x) => x.cartella === corrente?.cartella);
 		const n = lista[(i + d + lista.length) % lista.length];
 		if (n) apri(n.cartella);

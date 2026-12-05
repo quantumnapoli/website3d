@@ -1,0 +1,20 @@
+{
+  "id": "094",
+  "slug": "vault_tailwind_class_playground",
+  "nome": "Tailwind Component Remixer",
+  "titolo": "Rimescolatore di componenti Tailwind",
+  "descrizione": "Genera ricette di componenti Tailwind con illustrazioni SVG, palette coordinate e transizioni di layout GSAP.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/tailwind-class-playground",
+  "attivazione": [
+    "click"
+  ],
+  "tecnica": [
+    "gsap",
+    "flip",
+    "svg"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

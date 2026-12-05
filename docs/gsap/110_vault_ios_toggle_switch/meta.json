@@ -1,0 +1,19 @@
+{
+  "id": "110",
+  "slug": "vault_ios_toggle_switch",
+  "nome": "iOS Toggle Switch",
+  "titolo": "Interruttore stile iOS",
+  "descrizione": "Interruttore on/off con la levetta che scorre e si allunga durante il tocco.",
+  "fonte": "GSAP Vault",
+  "ref": "UI element gratuito · MIT",
+  "url": "https://gsapvault.com/ui-elements/ios-toggle-switch",
+  "attivazione": [
+    "click",
+    "drag"
+  ],
+  "tecnica": [
+    "gsap"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

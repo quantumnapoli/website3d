@@ -1,0 +1,23 @@
+{
+  "id": "097",
+  "slug": "vault_parallax_hero",
+  "nome": "Parallax Hero",
+  "titolo": "Hero in parallasse",
+  "descrizione": "Hero fissato i cui livelli si separano in profondità con un solo ScrollTrigger, con il titolo in mezzo agli strati.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/parallax-hero",
+  "attivazione": [
+    "scroll",
+    "pin",
+    "scrub"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis",
+    "svg"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

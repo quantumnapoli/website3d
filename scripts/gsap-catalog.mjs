@@ -3,7 +3,9 @@
 //
 // Fonti dei dati:
 //   - 000–050: tabella "Catalogo" di docs/gsap/README.md (serie MWG);
-//   - 051+:    docs/gsap/<NNN_slug>/meta.json.
+//   - 051+:    docs/gsap/<NNN_slug>/meta.json (092–112: effetti gratuiti MIT di GSAP Vault, codice originale);
+//   - R001+:   docs/gsap/_catalogo/vault-riferimenti.json, schede di riferimento agli effetti a pagamento di
+//              GSAP Vault (solo nome, descrizione in italiano, anteprima e link: nessun codice in repo).
 //
 // Uso:
 //   node scripts/gsap-catalog.mjs                       # solo dati
@@ -63,11 +65,14 @@ for (const cartella of readdirSync(dir).sort()) {
   if (i >= 0) effetti[i] = { ...effetti[i], ...voce }; else effetti.push(voce);
 }
 effetti.sort((a, b) => a.id.localeCompare(b.id));
+const pRif = join(outDir, 'vault-riferimenti.json');
+const riferimenti = existsSync(pRif) ? JSON.parse(readFileSync(pRif, 'utf8')) : [];
 for (const e of effetti) e.poster = existsSync(join(outDir, 'posters', `${e.cartella}.jpg`)) ? `_catalogo/posters/${e.cartella}.jpg` : '';
 
-writeFileSync(join(outDir, 'effetti.js'),
-  '// Generato da scripts/gsap-catalog.mjs: non modificare a mano.\nwindow.EFFETTI = ' + JSON.stringify(effetti, null, 1) + ';\n');
-console.log(`effetti.js: ${effetti.length} effetti`);
+const scrivi = () => writeFileSync(join(outDir, 'effetti.js'),
+  '// Generato da scripts/gsap-catalog.mjs: non modificare a mano.\nwindow.EFFETTI = ' + JSON.stringify([...effetti, ...riferimenti], null, 1) + ';\n');
+scrivi();
+console.log(`effetti.js: ${effetti.length} effetti con demo + ${riferimenti.length} riferimenti esterni`);
 
 // --- anteprime ---
 if (process.argv.includes('--posters')) {
@@ -88,13 +93,16 @@ if (process.argv.includes('--posters')) {
   const VENDOR = { 'gsap.min.js': 1, 'ScrollTrigger.min.js': 1, 'Observer.min.js': 1, 'CustomEase.min.js': 1, 'InertiaPlugin.min.js': 1, 'lenis.min.js': 1 };
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  // le demo GSAP Vault (092–112) chiedono versioni precise (gsap 3.15, lenis 1.3): restano sul CDN
+  let usaVendor = true;
   await ctx.route(/cdn\.jsdelivr\.net|unpkg\.com/, (route) => {
     const nome = route.request().url().split('/').pop();
-    if (VENDOR[nome]) return route.fulfill({ path: join(dir, '_vendor', nome), contentType: 'text/javascript' });
+    if (usaVendor && VENDOR[nome]) return route.fulfill({ path: join(dir, '_vendor', nome), contentType: 'text/javascript' });
     return route.continue();
   });
   for (const e of effetti) {
     if (solo.length && !solo.includes(e.id)) continue;
+    usaVendor = e.fonte !== 'GSAP Vault';
     const page = await ctx.newPage();
     const errori = [];
     page.on('pageerror', (err) => errori.push(err.message));
@@ -151,6 +159,5 @@ if (process.argv.includes('--posters')) {
   server.close();
   // riscrive i dati con i percorsi delle anteprime appena create
   for (const e of effetti) e.poster = existsSync(join(outDir, 'posters', `${e.cartella}.jpg`)) ? `_catalogo/posters/${e.cartella}.jpg` : '';
-  writeFileSync(join(outDir, 'effetti.js'),
-    '// Generato da scripts/gsap-catalog.mjs: non modificare a mano.\nwindow.EFFETTI = ' + JSON.stringify(effetti, null, 1) + ';\n');
+  scrivi();
 }

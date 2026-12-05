@@ -1,0 +1,18 @@
+{
+  "id": "112",
+  "slug": "vault_hamburger_fullscreen_menu",
+  "nome": "Fullscreen Hamburger Menu",
+  "titolo": "Menu hamburger a tutto schermo",
+  "descrizione": "Icona hamburger che si trasforma in X e apre un menu a pieno schermo con voci a cascata.",
+  "fonte": "GSAP Vault",
+  "ref": "UI element gratuito · MIT",
+  "url": "https://gsapvault.com/ui-elements/hamburger-fullscreen-menu",
+  "attivazione": [
+    "click"
+  ],
+  "tecnica": [
+    "gsap"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

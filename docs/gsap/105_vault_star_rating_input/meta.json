@@ -1,0 +1,20 @@
+{
+  "id": "105",
+  "slug": "vault_star_rating_input",
+  "nome": "Star Rating",
+  "titolo": "Valutazione a stelle",
+  "descrizione": "Campo di voto a stelle con anteprima all'hover e piccola animazione alla scelta.",
+  "fonte": "GSAP Vault",
+  "ref": "UI element gratuito · MIT",
+  "url": "https://gsapvault.com/ui-elements/star-rating-input",
+  "attivazione": [
+    "hover",
+    "click"
+  ],
+  "tecnica": [
+    "gsap",
+    "svg"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

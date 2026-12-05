@@ -1,0 +1,23 @@
+{
+  "id": "093",
+  "slug": "vault_scroll_text_highlight",
+  "nome": "Scroll Text Highlight",
+  "titolo": "Testo che si illumina allo scroll",
+  "descrizione": "Un fronte di lettura arancio-lime solleva la parola attiva; il testo letto diventa bianco, quello da leggere resta tenue.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/scroll-text-highlight",
+  "attivazione": [
+    "scroll",
+    "scrub"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger",
+    "lenis",
+    "splittext"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "home": true
+}

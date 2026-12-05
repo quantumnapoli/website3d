@@ -1,0 +1,21 @@
+{
+  "id": "092",
+  "slug": "vault_spotlight_background",
+  "nome": "Spotlight Background",
+  "titolo": "Sfondo con occhi di bue",
+  "descrizione": "Due riflettori da palco in una sala con foschia entrano dalle quinte, si fermano sul titolo e seguono il cursore.",
+  "fonte": "GSAP Vault",
+  "ref": "effetto gratuito · MIT",
+  "url": "https://gsapvault.com/effects/spotlight-background",
+  "attivazione": [
+    "mouse",
+    "loop"
+  ],
+  "tecnica": [
+    "gsap",
+    "three.js",
+    "shader"
+  ],
+  "mobile": "ok",
+  "note_mobile": "Senza puntatore i riflettori restano sul titolo; senza WebGL resta la versione CSS."
+}

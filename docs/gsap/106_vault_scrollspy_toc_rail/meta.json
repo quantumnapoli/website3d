@@ -1,0 +1,20 @@
+{
+  "id": "106",
+  "slug": "vault_scrollspy_toc_rail",
+  "nome": "Scrollspy Table of Contents",
+  "titolo": "Indice laterale con scrollspy",
+  "descrizione": "Binario laterale con l'indice dei capitoli che evidenzia la sezione in lettura.",
+  "fonte": "GSAP Vault",
+  "ref": "UI element gratuito · MIT",
+  "url": "https://gsapvault.com/ui-elements/scrollspy-toc-rail",
+  "attivazione": [
+    "scroll",
+    "click"
+  ],
+  "tecnica": [
+    "gsap",
+    "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": ""
+}

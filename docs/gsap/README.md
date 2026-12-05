@@ -1,11 +1,15 @@
-# Libreria effetti (92 esempi pronti)
+# Libreria effetti (113 esempi pronti + 177 riferimenti)
 
-Tre serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
+Quattro serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
 
 - **000–050, serie "MWG"** fornita dal committente, con `assets/medias/`; carica GSAP 3.12.5 da CDN;
 - **051–086**, demo originali ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md`, con librerie locali in `_vendor/`
   (anche three.js) e un `meta.json` per il catalogo;
-- **087–091**, morphing foto al passaggio del puntatore (stesso formato delle 051+).
+- **087–091**, morphing foto al passaggio del puntatore (stesso formato delle 051+);
+- **092–112**, effetti e componenti **gratuiti di [GSAP Vault](https://gsapvault.com)** (licenza MIT), codice originale
+  invariato con `LICENSE.txt` e `meta.json` aggiunti dalla repo; caricano GSAP 3.15 da CDN.
+
+In più il catalogo elenca **177 effetti a pagamento di GSAP Vault** come schede di riferimento (R001–R177).
 
 Tutti gli effetti si sfogliano nel **sito catalogo** `docs/gsap/index.html` (vedi sotto).
 
@@ -165,6 +169,47 @@ segue lo scroll (pieno quando la foto è al centro dello schermo) e il tap lo in
 | 089 | hover_particle_morph | Foto che si sciolgono in particelle e diventano un'altra | hover, scroll, touch | three.js, shader, lenis, gsap | ⚠️ Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo (l'onda sale dal basso) e il tap lo inverte; circa 13.000 punti per foto. |
 | 090 | hover_gooey_morph | Gocce liquide che trasformano la foto | hover, scroll, touch | svg, gsap, lenis | ⚠️ Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo, con la goccia guida che vaga da sola; il tap lo inverte e sposta la goccia nel punto toccato. |
 | 091 | hover_ripple_morph | Onda che trasforma la foto nella sua gemella | hover, mouse, scroll, touch | three.js, shader, gsap, scrolltrigger, lenis | ⚠️ Su touch l'onda sale dal basso mentre la foto attraversa il centro dello schermo (legata allo scroll); un tap fa partire un'onda inversa dal punto toccato. |
+
+## Demo 092–112: GSAP Vault gratuiti (MIT)
+
+Scaricati dal sito di GSAP Vault (sezioni *Free Effects* e *Free UI Elements*) e copiati **senza modifiche**:
+ogni cartella ha il `LICENSE.txt` MIT con l'origine, più il `README.md` dell'autore. La licenza MIT permette uso e modifica
+anche commerciale purché si conservi l'avviso di copyright: nel porting in un sito, lascia un commento con l'origine.
+Attenzione: caricano **GSAP 3.15** (le altre serie e il motore usano 3.12.5) e, alcune, Lenis 1.3 o three.js da CDN; nel porting
+si usa la versione del motore e si verifica che i metodi usati esistano.
+
+| # | Cartella | Originale | Cosa fa | Attivazione | Mobile |
+|---|---|---|---|---|---|
+| 092 | vault_spotlight_background | Spotlight Background | Sfondo con occhi di bue | mouse, loop | ✅ Senza puntatore i riflettori restano sul titolo; senza WebGL resta la versione CSS. |
+| 093 | vault_scroll_text_highlight | Scroll Text Highlight | Testo che si illumina allo scroll | scroll, scrub | ✅  |
+| 094 | vault_tailwind_class_playground | Tailwind Component Remixer | Rimescolatore di componenti Tailwind | click | ✅  |
+| 095 | vault_hover_underline | Hover Underline | Sottolineature all'hover | hover | ⚠️ Su touch le sottolineature partono al tap e sulla voce attiva. |
+| 096 | vault_image_clip_reveal | Image Clip Reveal | Rivelazione d'immagine a poligono | scroll | ✅  |
+| 097 | vault_parallax_hero | Parallax Hero | Hero in parallasse | scroll, pin, scrub | ✅  |
+| 098 | vault_typewriter_text | Typewriter Text | Macchina da scrivere | loop | ✅  |
+| 099 | vault_scroll_progress | Scroll Progress Indicator | Indicatore di lettura | scroll | ✅  |
+| 100 | vault_3d_card_flip | 3D Card Flip Gallery | Galleria di carte che si girano in 3D | hover, click | ✅ Su touch la carta si gira al tap. |
+| 101 | vault_css_scroll_reveal | CSS Scroll Reveal | Rivelazioni allo scroll in CSS | scroll | ✅ Solo CSS: nei browser senza animation-timeline il contenuto resta statico e leggibile. |
+| 102 | vault_faq_disclosure_accordion | FAQ Accordion | Accordion FAQ | click | ✅  |
+| 103 | vault_sliding_indicator_tabs | Animated Tabs | Tab con indicatore scorrevole | click | ✅  |
+| 104 | vault_announcement_banner_bar | Announcement Bar | Barra annunci | click, loop | ✅  |
+| 105 | vault_star_rating_input | Star Rating | Valutazione a stelle | hover, click | ✅  |
+| 106 | vault_scrollspy_toc_rail | Scrollspy Table of Contents | Indice laterale con scrollspy | scroll, click | ✅  |
+| 107 | vault_copy_to_clipboard_button | Copy to Clipboard Button | Bottone copia negli appunti | click | ✅  |
+| 108 | vault_skeleton_to_content_reveal | Skeleton Loader | Da skeleton a contenuto | loop | ✅  |
+| 109 | vault_step_progress_indicator | Progress Stepper | Indicatore di avanzamento a passi | click | ✅  |
+| 110 | vault_ios_toggle_switch | iOS Toggle Switch | Interruttore stile iOS | click, drag | ✅  |
+| 111 | vault_accordion_sidebar_nav | Collapsible Sidebar Menu | Menu laterale ad accordion | click | ✅  |
+| 112 | vault_hamburger_fullscreen_menu | Fullscreen Hamburger Menu | Menu hamburger a tutto schermo | click | ✅  |
+
+## Riferimenti GSAP Vault a pagamento (R001–R177)
+
+`_catalogo/vault-riferimenti.json` elenca gli altri effetti di GSAP Vault con nome originale, titolo e descrizione in italiano,
+categorie, link alla demo ufficiale e anteprima (ospitata da gsapvault.com). Nel catalogo sono l'ultima sezione e si aprono
+sul loro sito. I primi 25 (R001–R025) sono quelli in evidenza nella loro homepage (gli altri 2 della homepage sono gratuiti: 093, 096).
+**Il codice non è in repo e non va ricostruito**: è un prodotto a pagamento (licenza standard) e GSAP Vault chiede
+esplicitamente di non ricrearlo. Se un concept ne richiede uno, si acquista la licenza (accesso al Vault) e si usa
+il pacchetto ufficiale dentro il sito del cliente; non si pubblica nel catalogo pubblico di `docs/gsap`.
 
 Nel porting delle demo three.js nel sito: lo stage del motore (`_shared/engine/`) fornisce già renderer e loop,
 quindi si porta la scena/shader, non il setup. Nei file JS classici (non moduli) racchiudi il codice in una
