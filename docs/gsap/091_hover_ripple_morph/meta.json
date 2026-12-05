@@ -1,0 +1,13 @@
+{
+  "id": "091",
+  "slug": "hover_ripple_morph",
+  "nome": "Hover Ripple Morph",
+  "titolo": "Onda che trasforma la foto nella sua gemella",
+  "descrizione": "Entrando su una foto parte un'onda concentrica dal punto del cursore: un anello di rifrazione con aberrazione cromatica e luce sulla cresta che, allargandosi, trasforma l'immagine nella gemella; uscendo l'onda si richiude verso l'ultimo punto. Adatto a gallerie e liste progetti con due scatti per voce (prima/dopo, giorno/notte).",
+  "fonte": "Morphing",
+  "ref": "",
+  "attivazione": ["hover", "mouse", "scroll", "touch"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch l'onda sale dal basso mentre la foto attraversa il centro dello schermo (legata allo scroll); un tap fa partire un'onda inversa dal punto toccato."
+}

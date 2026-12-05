@@ -1,0 +1,95 @@
+/* 091 · Hover Ripple Morph */
+:root {
+	--fondo: #0c0d0f;
+	--testo: #ecebe6;
+	--tenue: #9d9c96;
+	--linea: #24252a;
+	--sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--m: clamp(18px, 4.5vw, 72px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--testo);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* il canvas WebGL sta sopra la pagina ma lascia passare i puntatori alle figure */
+.rm-canvas {
+	position: fixed; inset: 0;
+	width: 100vw; height: 100vh;
+	z-index: 5;
+	pointer-events: none;
+}
+
+.rm-page { padding: 0 var(--m); }
+.rm-head {
+	display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 32px; align-items: end;
+	padding: clamp(110px, 16vh, 180px) 0 clamp(48px, 8vh, 96px);
+}
+.rm-head h1 {
+	margin: 0;
+	font-size: clamp(40px, 6.4vw, 104px);
+	line-height: 0.95;
+	letter-spacing: -0.04em;
+	font-weight: 700;
+	text-wrap: balance;
+}
+.rm-head p { margin: 0; max-width: 40ch; color: var(--tenue); font-size: clamp(16px, 1.2vw, 18px); text-wrap: pretty; }
+
+/* galleria editoriale: formati diversi su una griglia a 12 colonne */
+.rm-grid {
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	column-gap: clamp(14px, 2vw, 28px);
+	row-gap: clamp(56px, 9vh, 120px);
+}
+.rm-item { margin: 0; cursor: crosshair; }
+.rm-tall { grid-column: 1 / span 5; grid-row: 1 / span 2; }
+.rm-wide { grid-column: 7 / span 6; align-self: start; }
+.rm-square { grid-column: 8 / span 4; align-self: end; }
+.rm-pano { grid-column: 2 / span 11; }
+
+.rm-media { position: relative; overflow: hidden; background: #16171a; border-radius: 2px; }
+.rm-tall .rm-media { aspect-ratio: 3 / 4; }
+.rm-wide .rm-media { aspect-ratio: 3 / 2; }
+.rm-square .rm-media { aspect-ratio: 1 / 1; }
+.rm-pano .rm-media { aspect-ratio: 21 / 9; }
+.rm-media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: opacity .4s; }
+/* con WebGL attivo le <img> restano nel DOM (alt, fallback) ma le disegna il canvas */
+.has-webgl .rm-media img { opacity: 0; }
+
+figcaption {
+	display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: baseline;
+	padding-top: 14px; border-top: 1px solid var(--linea); margin-top: 14px;
+}
+.rm-num { font: 500 13px/1 var(--mono); color: var(--tenue); }
+.rm-names {
+	position: relative; display: block; height: 1.25em; overflow: hidden;
+	font-size: clamp(18px, 1.6vw, 24px); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em;
+}
+.rm-names span { display: block; transition: transform .7s cubic-bezier(.7, 0, .2, 1); }
+.rm-item.is-b .rm-names span { transform: translateY(-100%); }
+.rm-meta { font-size: 14px; color: var(--tenue); white-space: nowrap; }
+
+.rm-foot { padding: clamp(80px, 14vh, 160px) 0 120px; color: var(--tenue); }
+.rm-foot p { margin: 0; font-size: 15px; }
+
+@media (max-width: 860px) {
+	.rm-head { grid-template-columns: 1fr; gap: 20px; padding-top: 96px; }
+	.rm-grid { grid-template-columns: 1fr; row-gap: 56px; }
+	.rm-tall, .rm-wide, .rm-square, .rm-pano { grid-column: 1; grid-row: auto; }
+	.rm-tall .rm-media { aspect-ratio: 4 / 5; }
+	.rm-square { width: 82%; justify-self: end; }
+	.rm-pano .rm-media { aspect-ratio: 16 / 10; }
+	.rm-meta { display: none; }
+	figcaption { grid-template-columns: auto 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.rm-names span { transition-duration: .01ms; }
+}

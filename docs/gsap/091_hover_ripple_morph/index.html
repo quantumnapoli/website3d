@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>091 · Hover Ripple Morph</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>091</b>Hover Ripple Morph</p>
+		<p class="demo-hint">Passa sopra una foto · su mobile scorri e tocca</p>
+
+		<canvas class="rm-canvas" aria-hidden="true"></canvas>
+
+		<main class="rm-page">
+			<header class="rm-head">
+				<h1>Ogni foto ha<br>una gemella sotto la superficie</h1>
+				<p>Un'onda parte dal punto in cui entri e, mentre si allarga, cambia la pelle dell'immagine. Esci e l'onda si richiude dove hai lasciato la foto.</p>
+			</header>
+
+			<section class="rm-grid" aria-label="Galleria">
+				<figure class="rm-item rm-tall" data-a="../_media/1.jpg" data-b="../_media/6.jpg">
+					<div class="rm-media"><img src="../_media/1.jpg" alt="Ritratto in luce cobalto"></div>
+					<figcaption><span class="rm-num">01</span><span class="rm-names"><span>Cobalto</span><span>Brace</span></span><span class="rm-meta">Ritratto · verticale</span></figcaption>
+				</figure>
+				<figure class="rm-item rm-wide" data-a="../_media/2.jpg" data-b="../_media/4.jpg">
+					<div class="rm-media"><img src="../_media/2.jpg" alt="Ritratto su fondo azzurro"></div>
+					<figcaption><span class="rm-num">02</span><span class="rm-names"><span>Cielo basso</span><span>Ombra verde</span></span><span class="rm-meta">Editoriale · orizzontale</span></figcaption>
+				</figure>
+				<figure class="rm-item rm-square" data-a="../_media/5.jpg" data-b="../_media/7.jpg">
+					<div class="rm-media"><img src="../_media/5.jpg" alt="Ritratto su fondo rosa"></div>
+					<figcaption><span class="rm-num">03</span><span class="rm-names"><span>Rosa</span><span>Notte blu</span></span><span class="rm-meta">Moda · quadrata</span></figcaption>
+				</figure>
+				<figure class="rm-item rm-pano" data-a="../_media/3.jpg" data-b="../_media/1.jpg">
+					<div class="rm-media"><img src="../_media/3.jpg" alt="Ritratto con maglione rosso"></div>
+					<figcaption><span class="rm-num">04</span><span class="rm-names"><span>Rosso inverno</span><span>Indaco</span></span><span class="rm-meta">Campagna · panoramica</span></figcaption>
+				</figure>
+			</section>
+
+			<footer class="rm-foot"><p>Quattro coppie, un'onda per ciascuna.</p></footer>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>
