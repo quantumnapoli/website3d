@@ -1,0 +1,97 @@
+/* 137 · Inline Image Headline */
+:root {
+	--carta: #efe9df;
+	--inchiostro: #191612;
+	--tenue: #6d655a;
+	--sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--carta);
+	color: var(--inchiostro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+
+.intro {
+	min-height: 78vh;
+	display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+	padding: 100px 24px 60px;
+}
+.kicker { margin: 0 0 20px; font: 500 13px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
+.intro h2 { margin: 0; font: 600 clamp(32px, 3.6vw, 56px)/1.04 var(--sans); letter-spacing: -0.035em; text-wrap: balance; }
+.scroll { margin: 40px 0 0; font: 500 13px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--tenue); }
+.scroll::after { content: ""; display: block; width: 1px; height: 44px; margin: 12px auto 0; background: currentColor; opacity: 0.5; }
+
+/* ------------------------------------------------------------ sezione fissata */
+.stage {
+	position: relative;
+	height: 100vh; height: 100svh;
+	overflow: hidden;
+	display: grid; place-items: center;
+	padding: 0 clamp(16px, 4vw, 64px);
+}
+.hl {
+	margin: 0;
+	max-width: 16em;
+	font: 700 clamp(44px, 7.4vw, 128px)/1.02 var(--sans);
+	letter-spacing: -0.045em;
+	text-align: center;
+	text-wrap: balance;
+}
+.hl .w { display: inline-block; will-change: transform; }
+.br-m { display: none; }
+.pill {
+	display: inline-block;
+	width: 1.9em; height: 0.8em;
+	margin: 0 0.06em;
+	border-radius: 999px;
+	vertical-align: -0.04em;
+	background: #c9bba6; /* si vede solo se la foto non è ancora caricata */
+}
+
+/* la foto vera: parte esattamente sopra la pillola e cresce fino a riempire lo schermo */
+.media {
+	position: absolute; left: 0; top: 0; z-index: 2;
+	margin: 0;
+	overflow: hidden;
+	border-radius: 999px;
+	background: #b9653a;
+	will-change: left, top, width, height, border-radius;
+}
+.media img { display: block; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+.media::after { /* velo che sale con il messaggio */
+	content: ""; position: absolute; inset: 0;
+	background: linear-gradient(180deg, rgba(10, 8, 6, 0.1) 30%, rgba(10, 8, 6, 0.6) 100%);
+	opacity: var(--velo, 0);
+}
+
+.msg {
+	position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(56px, 10vh, 110px);
+	padding: 0 clamp(20px, 5vw, 80px);
+	color: #fff8ee;
+	pointer-events: none;
+}
+.msg__line { margin: 0; overflow: hidden; font: 700 clamp(40px, 6.6vw, 112px)/1 var(--sans); letter-spacing: -0.045em; }
+.msg__line span, .msg__cap span { display: inline-block; }
+.msg__cap { margin: 22px 0 0; overflow: hidden; font: 500 14px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 248, 238, 0.85); }
+
+.outro {
+	min-height: 70vh;
+	display: grid; place-items: center;
+	padding: 100px 24px 140px; text-align: center;
+}
+.outro p { margin: 0; max-width: 34ch; font: 500 clamp(22px, 2vw, 30px)/1.3 var(--sans); letter-spacing: -0.02em; color: var(--tenue); text-wrap: balance; }
+
+@media (max-width: 600px) {
+	.br-d { display: none; }
+	.br-m { display: inline; }
+	.hl { font-size: clamp(38px, 11.4vw, 52px); line-height: 1.04; }
+	.msg { bottom: 92px; }
+	.msg__cap { font-size: 12px; }
+}

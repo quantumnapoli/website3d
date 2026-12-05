@@ -244,7 +244,7 @@
 	// zoom e punto dello schermo su cui centrare la tappa (lasciando liberi cronologia e scheda)
 	// panoramica: l'isola intera nello spazio lasciato libero dalla cronologia
 	const SIDE = 300;
-	const overviewZoom = () => (mobile ? W / (MW * 0.7) : Math.min((W - SIDE) / (MW * 0.84), H / (MH * 0.86)));
+	const overviewZoom = () => (mobile ? W / (MW * 0.86) : Math.min((W - SIDE) / (MW * 0.84), H / (MH * 0.86)));
 	const overviewFocus = () => (mobile ? [W / 2, H * 0.47] : [SIDE + (W - SIDE) / 2, H / 2]);
 	const stopZoom = () => (mobile ? 0.95 : Math.max(W / MW, H / MH) * 2.3);
 	const focus = () => (mobile ? [W * 0.5, H * 0.38] : [W * 0.58, H * 0.42]);

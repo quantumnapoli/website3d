@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>116 · Ring Align Zoom</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>116</b>Ring Align Zoom</p>
+		<p class="demo-hint">Scorri · gli anelli scattano a tacche fino al clic</p>
+
+		<header class="intro">
+			<p class="eyebrow">Demo · combinazione</p>
+			<h1>Gira la ghiera</h1>
+			<p class="lead">La foto di una lampada tagliata in sei anelli, ognuno fuori posto. Scorrendo tornano in asse uno dopo l'altro, a scatti, come una serratura a combinazione.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="pin" aria-label="Foto divisa in anelli che si riallineano">
+			<div class="full" aria-hidden="true">
+				<img class="full__img" src="assets/img/lampada.png" alt="">
+			</div>
+			<div class="dial">
+				<svg class="bezel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+				<div class="rings" role="img" aria-label="Lampada da tavolo arancione con paralume a lamelle su fondo chiaro"></div>
+				<span class="flash" aria-hidden="true"></span>
+			</div>
+			<div class="readout" aria-hidden="true">
+				<p class="readout__k">Combinazione</p>
+				<p class="readout__v"></p>
+			</div>
+			<div class="title">
+				<p class="title__k">Allineata</p>
+				<h2 class="title__h">Ogni anello<br>al suo posto.</h2>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p class="eyebrow">Fine</p>
+			<h2>Un clic, poi tutto lo schermo.</h2>
+			<p class="lead">Foto di prodotto su fondo uniforme: il fondo della foto diventa il fondo della pagina quando il cerchio si apre.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

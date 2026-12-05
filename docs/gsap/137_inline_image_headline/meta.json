@@ -1,0 +1,15 @@
+{
+  "id": "137",
+  "slug": "inline_image_headline",
+  "nome": "Inline Image Headline",
+  "titolo": "Foto a pillola che cresce dentro al titolo",
+  "descrizione": "In una sezione fissata, un titolo su più righe ospita una piccola foto a pillola al posto di una parola: lo scroll la fa crescere fino a tutto schermo e le parole attorno, testo vero, vengono spinte fuori lungo la riga e verso l'alto e il basso seguendo il bordo della foto; sulla foto piena sale il messaggio. Adatto ad aperture editoriali, pagine di viaggio, lanci di prodotto.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Inline Image Headline",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Su schermi stretti il titolo va su più righe e le parole vengono spinte secondo la riga in cui cadono; lo scroll nativo guida il pin.",
+  "poster_shot": { "scrollFrac": 0.38, "wait": 1500, "after": 800 }
+}

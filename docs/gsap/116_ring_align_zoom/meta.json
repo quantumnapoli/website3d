@@ -1,0 +1,15 @@
+{
+  "id": "116",
+  "slug": "ring_align_zoom",
+  "nome": "Ring Align Zoom",
+  "titolo": "Anelli che si riallineano a scatti e aprono la foto",
+  "descrizione": "In una sezione fissata la foto di un prodotto è tagliata in sei anelli concentrici ruotati di angoli diversi: lo scroll li riporta in asse a tacche, come la ghiera di una combinazione, con un clic visivo all'allineamento; poi il cerchio si apre fino a riempire lo schermo con il titolo finale. Adatto a lanci di prodotto con foto su fondo uniforme.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Ring Align Zoom",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["css", "svg", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Scroll nativo col dito; il quadrante si adatta alla larghezza del telefono.",
+  "poster_shot": { "scrollFrac": 0.33, "wait": 1500, "after": 800 }
+}

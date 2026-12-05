@@ -49,7 +49,7 @@ const DENTE = 7;    // altezza dei denti della perforazione
 // posa finale sul bancone (unità della scena, relative alla fessura)
 // (su schermi stretti si adagia più in profondità, per restare nell'inquadratura)
 const POSA_LARGA = { x: -170, y: 129, z: 300, ry: -64, rx: 90 };
-const POSA_STRETTA = { x: -120, y: 129, z: 560, ry: -30, rx: 90 };
+const POSA_STRETTA = { x: -95, y: 129, z: 470, ry: -40, rx: 90 };
 let POSA = POSA_LARGA;
 
 function disegnaScontrino() {
@@ -154,6 +154,8 @@ const nRiga = document.querySelector('.side__riga');
 document.querySelector('.side__tot').textContent = String(RIGHE.length).padStart(2, '0');
 
 let scala = 1;
+let stretto = false;
+let oyBase = 0;
 function resize() {
 	const W = pin.clientWidth, H = pin.clientHeight;
 	scala = Math.min(W / 560, H / 1000);
@@ -161,6 +163,8 @@ function resize() {
 	POSA = W > 760 ? POSA_LARGA : POSA_STRETTA;
 	// la scena è più bassa del centro: c'è spazio sopra per la carta
 	const oy = H * 0.5 + 40 * scala;
+	stretto = W <= 760;
+	oyBase = oy;
 	world.style.top = oy + 'px';
 	// vista leggermente di tre quarti: la curva della carta si legge di profilo
 	world.style.transform = `scale(${scala.toFixed(4)}) rotateY(-24deg)`;
@@ -194,6 +198,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 const eIn = gsap.parseEase('power2.in');
 const eOut = gsap.parseEase('power2.out');
+const eAvanti = gsap.parseEase('power4.out');
 const eIO = gsap.parseEase('power2.inOut');
 const D2R = Math.PI / 180;
 
@@ -243,9 +248,9 @@ function frame(time, dt) {
 	// radice della catena: alla fessura, poi segue lo strappo e la caduta
 	const sx = lerp(0, POSA.x, eOut(tCad));
 	const sy = lerp(0, POSA.y, eIn(tCad)) - Math.sin(Math.PI * tStrappo) * 10 * (1 - tCad);
-	const sz = lerp(-24, POSA.z, eOut(tCad));
+	const sz = lerp(-24, POSA.z, eAvanti(tCad)); // prima si stacca in avanti, poi si adagia
 	const ry = lerp(0, POSA.ry, eIO(tCad));
-	const rx = lerp(0, POSA.rx, eIO(tCad));
+	const rx = lerp(0, POSA.rx, eIn(tCad));
 	paper.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, ${sz.toFixed(2)}px) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
 
 	// ombra sul bancone sotto lo scontrino caduto
@@ -254,11 +259,17 @@ function frame(time, dt) {
 	// nel piano del bancone: x locale = x mondo + 1400, y locale = z mondo + 700
 	landing.style.transform = `translate(${(1400 + POSA.x).toFixed(1)}px, ${(700 + POSA.z).toFixed(1)}px) rotate(${(-POSA.ry).toFixed(1)}deg) translate(-150px, ${-LTOT}px)`;
 
+	// su schermi stretti la camera arretra un poco mentre lo scontrino cade
+	if (stretto) {
+		const z = eIO(tCad);
+		world.style.transform = `translateY(${(-70 * scala * z).toFixed(1)}px) scale(${(scala * (1 - 0.16 * z)).toFixed(4)}) rotateY(-24deg)`;
+	}
+
 	// LED che lampeggia mentre stampa, testo laterale
 	led.style.opacity = stampa ? (Math.sin(tempo * 30) > 0 ? 1 : 0.35) : 1;
 	const righe = Math.min(RIGHE.length, Math.round((L / LTOT) * RIGHE.length));
 	nRiga.textContent = String(righe).padStart(2, '0');
-	const testo = tCad > 0.5 ? 'Sul bancone' : tStrappo > 0 ? 'Strappo' : L >= LTOT ? 'Stampa finita' : L > 0 ? 'Stampa in corso' : 'Pronta';
+	const testo = tCad > 0.92 ? 'Sul bancone' : tCad > 0.05 ? 'In caduta' : tStrappo > 0 ? 'Strappo' : L >= LTOT ? 'Stampa finita' : L > 0 ? 'Stampa in corso' : 'Pronta';
 	if (stato.textContent !== testo) stato.textContent = testo;
 }
 gsap.ticker.add(frame);

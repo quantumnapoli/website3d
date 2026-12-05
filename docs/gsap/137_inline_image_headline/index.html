@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>137 · Inline Image Headline</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>137</b>Inline Image Headline</p>
+		<p class="demo-hint">Scorri: la foto nel titolo si allarga e spinge via le parole</p>
+
+		<header class="intro">
+			<p class="kicker">Titolo con immagine in linea</p>
+			<h2>Una foto grande<br>quanto una parola.</h2>
+			<p class="scroll">Scorri</p>
+		</header>
+
+		<section class="pin">
+			<div class="stage">
+				<!-- le parole vengono avvolte in <span class="w"> da script.js; la pillola tiene il posto della foto -->
+				<h1 class="hl">Si parte con poco:<br class="br-d"><br class="br-m"> una <span class="pill" aria-hidden="true"></span> strada,<br class="br-m"> due zaini<br class="br-d"> e nessuna fretta di arrivare.</h1>
+
+				<figure class="media">
+					<img src="assets/img/deserto.jpg" alt="Due persone camminano su una distesa di terra rossa sotto un cielo azzurro" width="1600" height="857">
+				</figure>
+
+				<div class="msg" aria-hidden="true">
+					<p class="msg__line"><span>Il resto</span></p>
+					<p class="msg__line"><span>lo scrive la strada.</span></p>
+					<p class="msg__cap"><span>Un titolo, una parola, un paesaggio intero</span></p>
+				</div>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p>Le parole intorno alla foto restano testo vero: si selezionano, si traducono e si leggono anche senza animazione.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>
