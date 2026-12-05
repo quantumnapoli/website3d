@@ -188,43 +188,33 @@
          blocco di scroll la card nuova sale dal fondo ruotando appena e si posa sopra; quelle prima arretrano in pila -->
     <section class="cx" id="categorie" aria-labelledby="cx-title">
       <div class="cx__stage" data-orbs>
+        <canvas class="cx__gl" aria-hidden="true"></canvas>
         <div class="cx__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         <p class="eyebrow cx__eye"><span>03</span> <span>What we make</span></p>
         <h2 class="sr-only" id="cx-title">What we make</h2>
-        <ol class="cx__deck">
-          <li class="cx__card" data-cat="product" style="--i:0">
-            <div class="cx__in">
-              <span class="cx__num" aria-hidden="true">01 / 04</span>
-              <h3 class="cx__name"><span class="cx__ln">Product</span> <span class="cx__ln">experiences</span></h3>
-              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg>
-              <p class="cx__txt">We turn products into the protagonists of experiences to explore, understand and desire.</p>
-            </div>
+        <ol class="cx__list">
+          <li class="cx__item" data-cat="product">
+            <span class="cx__num" aria-hidden="true">01 / 04</span>
+            <h3 class="cx__name">Product experiences</h3>
+            <p class="cx__txt">We turn products into the protagonists of experiences to explore, understand and desire.</p>
           </li>
-          <li class="cx__card" data-cat="brand" style="--i:1">
-            <div class="cx__in">
-              <span class="cx__num" aria-hidden="true">02 / 04</span>
-              <h3 class="cx__name"><span class="cx__ln">Brand</span> <span class="cx__ln">experiences</span></h3>
-              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg>
-              <p class="cx__txt">We bring a brand’s identity to life through recognisable, engaging digital worlds.</p>
-            </div>
+          <li class="cx__item" data-cat="brand">
+            <span class="cx__num" aria-hidden="true">02 / 04</span>
+            <h3 class="cx__name">Brand experiences</h3>
+            <p class="cx__txt">We bring a brand’s identity to life through recognisable, engaging digital worlds.</p>
           </li>
-          <li class="cx__card" data-cat="cultural" style="--i:2">
-            <div class="cx__in">
-              <span class="cx__num" aria-hidden="true">03 / 04</span>
-              <h3 class="cx__name"><span class="cx__ln">Cultural</span> <span class="cx__ln">experiences</span></h3>
-              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o ic-f"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg>
-              <p class="cx__txt">New ways to tell the story of places, museums, works of art, cultural heritage and exhibitions.</p>
-            </div>
+          <li class="cx__item" data-cat="cultural">
+            <span class="cx__num" aria-hidden="true">03 / 04</span>
+            <h3 class="cx__name">Cultural experiences</h3>
+            <p class="cx__txt">New ways to tell the story of places, museums, works of art, cultural heritage and exhibitions.</p>
           </li>
-          <li class="cx__card" data-cat="digital" style="--i:3">
-            <div class="cx__in">
-              <span class="cx__num" aria-hidden="true">04 / 04</span>
-              <h3 class="cx__name"><span class="cx__ln">Digital</span> <span class="cx__ln">activations</span></h3>
-              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o ic-f"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg>
-              <p class="cx__txt">Experiences built for campaigns, events, launches and special initiatives, designed to get people talking.</p>
-            </div>
+          <li class="cx__item" data-cat="digital">
+            <span class="cx__num" aria-hidden="true">04 / 04</span>
+            <h3 class="cx__name">Digital activations</h3>
+            <p class="cx__txt">Experiences built for campaigns, events, launches and special initiatives, designed to get people talking.</p>
           </li>
         </ol>
+        <p class="cx__hint" aria-hidden="true"><span class="cx__hint-f">Press and hold the glass</span><span class="cx__hint-t">Touch and hold the glass</span></p>
         <div class="cx__prog" aria-hidden="true"><i></i></div>
       </div>
     </section>

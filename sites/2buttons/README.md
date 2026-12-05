@@ -10,6 +10,26 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (7 dicembre 2026, sera): categorie come vetro liquido
+
+> Le card delle categorie vanno cambiate, deve esserci qualcoda di compattmente fuori di testa, non card stupide
+
+Come è stata applicata:
+
+1. **Via le card** (sezione `.cx`, "03 What we make", nuovo modulo `glass.js`). La scena è pinnata a tutto schermo, una
+   categoria per blocco di scroll come prima. Al centro c'è un **oggetto di vetro liquido in 3D** (un unico shader in
+   raymarching); dietro, il **nome della categoria in caratteri giganti**, che attraverso il vetro si vede piegato e
+   scomposto nei tre colori, mentre i bordi del vetro riflettono il blu e il rosso dei due bottoni.
+2. **Una forma per categoria**: Product è una bottiglia, Brand un anello che ondeggia con una gemma che gira dentro,
+   Cultural un arco da museo su un gradino, Digital un cubo di 27 pixel che pulsano. Passando da una categoria
+   all'altra **la forma si scioglie nella successiva** con uno schizzo liquido e il nome **si dissolve a rumore** nel
+   nuovo; il testo cola e ondeggia con lo schizzo e con lo scroll veloce.
+3. **Interazione**: il vetro ruota verso il puntatore; **tenendo premuto** (mouse o dito fermo: "Press and hold the
+   glass" / "Touch and hold the glass") si gonfia, ribolle e gira più veloce, con il suono di pressione del sito.
+4. In HTML restano numero (rimescolato, 046) e frase della categoria (si accende parola per parola, 006); il nome resta
+   nella pagina per lo screen reader. **Su telefono** i nomi corrono in verticale sotto la barra in alto e il vetro è
+   più piccolo. **Senza WebGL o con movimento ridotto** le categorie sono un elenco di nomi grandi con la loro frase.
+
 ### Revisione del committente (7 dicembre 2026): video dei siti nel portfolio
 
 > Dovresti inserire dei video per il portfolio, per tutti i siti. Non li hai messi.
@@ -30,7 +50,7 @@ Come è stata applicata:
    con lo stesso procedimento; in alternativa basta mettere un mp4 per sito in `media/work/` (stesso nome della
    copertina) e aggiungere `data-video` alla sua immagine in `index.html`.
 
-### Revisione del committente (6 dicembre 2026, notte): categorie singole a mazzo, Portfolio ed Experiment, morph della galleria, tunnel di particelle verso un altro mondo nero
+### Revisione del committente (6 dicembre 2026, notte): categorie singole a mazzo, Portfolio ed Experiment, morph della galleria, tunnel di particelle verso un altro mondo nero (categorie a mazzo di card superate dalla revisione del 7 dicembre, sera)
 
 > questa fa ancora cagare, devi farla molt motlo meglio
 

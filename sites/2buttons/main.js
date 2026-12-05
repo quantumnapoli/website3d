@@ -14,6 +14,7 @@ import { createMusic } from './music.js';
 import { setupMixer } from './mixer.js';
 import { createWork } from './work.js';
 import { createTunnel } from './tunnel.js';
+import { createGlass } from './glass.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Reopen in red' },
@@ -1776,113 +1777,71 @@ function setupSections() {
     });
   }
 
-  // 03 CATEGORIE — un blocco a sé, una categoria alla volta (richiesta del committente: "le categorie devono essere
-  // singole", font grandi, sotto il testo di cosa fanno). Pinnato, a scatti come il manifesto: un blocco di scroll per
-  // categoria. Effetto del catalogo: 018 stacked_cards_parallax, rifatto a scatti. La card nuova sale dal fondo e ruota
-  // appena a metà corsa (verso a caso) per posarsi dritta sopra le altre; quelle prima arretrano in pila: si alzano di
-  // poco, vanno indietro in profondità, s'inclinano all'indietro e si scuriscono. Sulla card che arriva il titolo cade lettera per
-  // lettera in ordine casuale (027), il disegno si traccia linea per linea e il testo si accende parola per parola (006).
-  // La card davanti s'inclina seguendo il puntatore (039) con un riflesso che lo segue; su touch resta dritta.
+  // 03 CATEGORIE — vetro liquido (glass.js; richiesta del committente: "qualcosa di completamente fuori di testa, non
+  // card stupide"). Pinnato, a scatti come il manifesto: un blocco di scroll per categoria. Al centro un oggetto di
+  // vetro in 3D che cambia forma per ogni categoria (bottiglia, anello con gemma, arco, cubo di pixel) sciogliendosi
+  // nella successiva; dietro, il nome gigante che si vede piegato e scomposto nei colori attraverso il vetro e che si
+  // dissolve a rumore nel nome nuovo. Il puntatore ruota il vetro; tenendo premuto (mouse o dito) si gonfia e ribolle;
+  // lo scroll veloce lo fa ondeggiare e cola il testo. In HTML: numero rimescolato (046) e frase che si accende parola
+  // per parola (006). Senza WebGL o con movimento ridotto le categorie sono un elenco di nomi grandi.
   const cx = $('.cx');
   if (cx) {
-    const cards = $$('.cx__card', cx), stage = $('.cx__stage', cx), deck = $('.cx__deck', cx);
-    if (!reducedMotion) {
-      cx.classList.add('is-pinned');
-      // titoli e testi divisi per l'animazione (aria-label sul titolo, così lo screen reader legge la frase intera)
-      const parts = cards.map((c) => {
-        const h = $('.cx__name', c);
-        h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
-        const chars = $$('.cx__ln', h).flatMap((ln) => { const r = setText(ln, ln.textContent); r.words.forEach((w) => w.el.setAttribute('aria-hidden', 'true')); return r.chars; });
-        const words = splitWords($('.cx__txt', c));
-        const lines = $$('.cx__svg *', c).filter((e) => typeof e.getTotalLength === 'function');
-        lines.forEach((e) => { const L = Math.ceil(e.getTotalLength()) + 2; e.style.setProperty('--L', L); });
-        return { chars, words, lines, rot: 0 };
-      });
-      const n = cards.length;
+    const items = $$('.cx__item', cx), stage = $('.cx__stage', cx), n = items.length;
+    const glass = !reducedMotion && useGL ? createGlass({ cv: $('.cx__gl', cx), isMobile,
+      names: items.map((it) => { const w = $('.cx__name', it).textContent.trim().split(/\s+/); return [w[0], w.slice(1).join(' ')]; }),
+      getColors: () => { const th = THEMES[current || 'blue']; return [th.c1, THEMES[th.other].c1]; } }) : null;
+    if (glass) {
+      cx.classList.add('is-gl');
+      const words = items.map((it) => splitWords($('.cx__txt', it)));
+      const nums = items.map((it) => $('.cx__num', it));
       const STEPC = isMobile ? 55 : 70;
       cx.style.height = `calc(${n * STEPC}vh + 100svh)`;
-      ScrollTrigger.create({ trigger: cx, start: 'top top', end: 'bottom bottom', pin: '.cx__stage', pinSpacing: false });
-      snapAdd(() => { const t = absTop(cx), sp = window.innerHeight * STEPC / 100; return cards.map((_, k) => t + k * sp + sp * 0.05); });
-      // posizione di ogni card rispetto a quella davanti (d = quante card ci sono sopra; negativa = ancora sotto)
-      const vh = () => window.innerHeight;
-      const place = (c, d) => d < 0
-        ? { y: vh() * 1.05, z: 0, rotationX: 0, '--dim': 0 }
-        : { y: -d * (isMobile ? 22 : 32), z: -d * 120, rotationX: -d * 3, '--dim': Math.min(0.75, d * 0.3) };
-      cards.forEach((c, i) => { c.style.zIndex = 10 + i; gsap.set(c, place(c, i === 0 ? 0 : -1)); });
-      // una card che arriva: titolo, disegno, testo
-      const reveal = (k, delay) => {
-        const p = parts[k];
-        gsap.fromTo(p.chars, { yPercent: -140, rotation: () => gsap.utils.random(-35, 35), autoAlpha: 0 },
-          { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.035, from: 'random' }, delay, overwrite: true });
-        gsap.fromTo(p.lines, { strokeDasharray: (i, e) => `${e.style.getPropertyValue('--L')}`, strokeDashoffset: (i, e) => +e.style.getPropertyValue('--L'), fillOpacity: 0 },
-          { strokeDashoffset: 0, fillOpacity: 1, duration: 1.4, ease: 'power2.inOut', stagger: 0.08, delay: delay + 0.1, overwrite: true,
-            onComplete: () => p.lines.forEach((e) => { e.style.strokeDasharray = ''; e.style.strokeDashoffset = ''; }) });
-        gsap.fromTo(p.words, { opacity: 0.12 }, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.045, delay: delay + 0.35, overwrite: true });
-      };
+      ScrollTrigger.create({ trigger: cx, start: 'top top', end: 'bottom bottom', pin: stage, pinSpacing: false });
+      snapAdd(() => { const t = absTop(cx), sp = window.innerHeight * STEPC / 100; return items.map((_, k) => t + k * sp + sp * 0.05); });
+      gsap.ticker.add(glass.frame);
+      ScrollTrigger.create({ trigger: cx, start: 'top bottom', end: 'bottom top', onToggle: (s) => glass.active(s.isActive),
+        onUpdate: (s) => glass.velocity((lenis ? lenis.velocity : s.getVelocity() / 60) / 40) });
+      // entrando, il vetro cresce dal nulla mentre la sezione sale
+      gsap.fromTo(glass.u.uGrow, { value: 0 }, { value: 1, ease: 'power2.out', immediateRender: true,
+        scrollTrigger: { trigger: cx, start: 'top 85%', end: 'top 5%', scrub: 0.8 } });
       const oa = $('.cx__orbs .oa', cx), ob = $('.cx__orbs .ob', cx);
       const orbPos = window.innerWidth > 760
         ? [[[-0.44, -0.3], [0.44, 0.32]], [[-0.46, 0.3], [0.45, -0.3]], [[-0.45, 0.04], [0.46, -0.06]], [[-0.4, -0.34], [0.42, 0.34]]]
-        : [[[-0.36, -0.36], [0.36, -0.36]], [[-0.38, 0.38], [0.38, 0.38]], [[-0.34, -0.37], [0.34, -0.37]], [[-0.38, 0.38], [0.38, 0.38]]];
+        : [[[-0.36, -0.36], [0.36, -0.36]], [[-0.38, 0.3], [0.38, 0.3]], [[-0.34, -0.37], [0.34, -0.37]], [[-0.38, 0.3], [0.38, 0.3]]];
       let cur = -1;
       const go = (k) => {
         if (k === cur || k < 0) return;
-        const prev = cur, dir = k > prev ? 1 : -1, first = prev < 0;
+        const prev = cur, first = prev < 0;
         cur = k;
-        cards.forEach((c, i) => {
-          const d = k - i;
-          if (first) return;
-          if (d === 0 && dir > 0) {
-            // sale dal fondo; a metà corsa ruota appena (verso a caso) e si raddrizza posandosi (018)
-            const r = gsap.utils.random(5, 9) * (Math.random() < 0.5 ? -1 : 1);
-            gsap.timeline({ overwrite: true })
-              .to(c, { y: 0, z: 0, rotationX: 0, '--dim': 0, duration: 1.15, ease: 'expo.out' }, 0)
-              .fromTo(c, { rotation: 0 }, { rotation: r, duration: 0.4, ease: 'power3.out' }, 0)
-              .to(c, { rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 0.4);
-          } else if (d < 0 && i === prev) {
-            // tornando indietro, la card davanti ricade sul fondo ruotando
-            gsap.to(c, { y: vh() * 1.05, rotation: gsap.utils.random(-8, 8), duration: 0.9, ease: 'power3.in', overwrite: true,
-              onComplete: () => gsap.set(c, { rotation: 0 }) });
-          } else {
-            gsap.to(c, { ...place(c, d), rotation: 0, duration: 1, ease: 'power3.out', overwrite: true, delay: d > 0 ? 0.05 : 0 });
-          }
-        });
-        reveal(k, first ? 0 : dir > 0 ? 0.3 : 0.5);
+        items.forEach((it, i) => it.classList.toggle('is-on', i === k));
+        if (!first) glass.go(k, gsap);
+        scramble([nums[k]], 0.7, first ? 0 : 0.2);
+        gsap.fromTo(words[k], { opacity: 0.1 }, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.04, delay: first ? 0.1 : 0.45, overwrite: true });
         gsap.to($('.cx__prog i', cx), { scaleX: (k + 1) / n, duration: 0.6, ease: 'power3.out', overwrite: true });
         gsap.to(oa, { x: () => orbPos[k][0][0] * window.innerWidth, y: () => orbPos[k][0][1] * window.innerHeight, duration: 1, ease: 'power3.inOut', overwrite: 'auto' });
         gsap.to(ob, { x: () => orbPos[k][1][0] * window.innerWidth, y: () => orbPos[k][1][1] * window.innerHeight, duration: 1, ease: 'power3.inOut', overwrite: 'auto' });
-        if (!first) sfx.change(k, dir, current || 'blue');
+        if (!first) sfx.change(k, k > prev ? 1 : -1, current || 'blue');
       };
       ScrollTrigger.create({ trigger: cx, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
         onUpdate: () => {
           const into = -cx.getBoundingClientRect().top;
           go(into < 0 ? 0 : Math.min(n - 1, Math.floor(into / (window.innerHeight * STEPC / 100))));
         } });
-      // il mazzo arriva salendo solo quando la sezione è quasi in cima: alla fine del manifesto non si vede una card
-      // tagliata dal bordo dello schermo
-      gsap.fromTo(deck, { autoAlpha: 0, marginTop: () => window.innerHeight * 0.35 }, { autoAlpha: 1, marginTop: 0, ease: 'power2.out', immediateRender: true,
-        scrollTrigger: { trigger: cx, start: 'top 45%', end: 'top top', scrub: 0.6, invalidateOnRefresh: true } });
-      // il titolo della prima card resta nascosto finché la sezione non entra
-      gsap.set(parts[0].chars, { autoAlpha: 0 });
-      gsap.set(parts[0].words, { opacity: 0.12 });
-      // inclinazione della card davanti col puntatore (039), con un riflesso che segue il puntatore
-      if (window.matchMedia('(pointer: fine)').matches) {
-        const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
-        cx.addEventListener('pointermove', (e) => {
-          const r = deck.getBoundingClientRect();
-          tilt.tx = gsap.utils.clamp(-0.6, 0.6, (e.clientX - r.left) / r.width - 0.5); tilt.ty = gsap.utils.clamp(-0.6, 0.6, (e.clientY - r.top) / r.height - 0.5);
-        });
-        cx.addEventListener('pointerleave', () => { tilt.tx = 0; tilt.ty = 0; });
-        let inView = false;
-        ScrollTrigger.create({ trigger: cx, start: 'top bottom', end: 'bottom top', onToggle: (self) => { inView = self.isActive; } });
-        gsap.ticker.add((time, dms) => {
-          if (!inView) return;
-          const f = Math.min(1, dms / 1000 * 5);
-          tilt.x += (tilt.tx - tilt.x) * f; tilt.y += (tilt.ty - tilt.y) * f;
-          deck.style.transform = `rotateY(${tilt.x * 7}deg) rotateX(${-tilt.y * 5}deg)`;
-          const c = cards[Math.max(0, cur)];
-          c.style.setProperty('--gx', `${(tilt.x + 0.5) * 100}%`); c.style.setProperty('--gy', `${(tilt.y + 0.5) * 100}%`);
-        });
-      }
+      // puntatore: il vetro ruota verso di lui; tenendo premuto si gonfia e ribolle (su touch: dito fermo sul vetro)
+      const cv = $('.cx__gl', cx);
+      cx.addEventListener('pointermove', (e) => glass.pointer((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2));
+      cx.addEventListener('pointerleave', () => glass.pointer(0, 0));
+      let pressed = false;
+      const press = (v) => {
+        if (v === pressed) return;
+        pressed = v;
+        cx.classList.toggle('is-press', v);
+        gsap.to(glass.u.uPress, { value: v ? 1 : 0, duration: v ? 0.9 : 1.6, ease: v ? 'power2.out' : 'elastic.out(1, 0.35)', overwrite: true });
+        if (v) { if (sfx.press) sfx.press(current || 'blue'); } else if (sfx.release) sfx.release(current || 'blue');
+      };
+      cv.addEventListener('pointerdown', () => press(true));
+      ['pointerup', 'pointercancel', 'blur'].forEach((ev) => window.addEventListener(ev, () => press(false)));
+      cv.addEventListener('contextmenu', (e) => e.preventDefault());
     } else snapEl(cx, 0.06);
   }
 
