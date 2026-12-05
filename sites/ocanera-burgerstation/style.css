@@ -219,8 +219,7 @@ html:not(.has-gate) .gate { display: none; }
 
 /* -------------------------------------------------------------- TIMER DEMO */
 .demo-timer { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 240px); padding: 10px 16px 10px 14px; border-radius: 999px; background: var(--black); color: var(--white); box-shadow: 0 12px 30px rgba(0,0,0,.3); font: 700 12px/1.25 var(--text); letter-spacing: .04em; }
-.demo-timer__dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff4b3a; box-shadow: 0 0 0 0 rgba(255,75,58,.6); animation: live 1.6s ease-out infinite; }
-@keyframes live { to { box-shadow: 0 0 0 10px rgba(255,75,58,0); } }
+.demo-timer__dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff4b3a; }
 .demo-timer__count { flex: none; padding: 6px 10px; border-radius: 999px; background: var(--yellow); color: var(--black); font: 800 13px/1 var(--text); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .intro__copy, .intro__hint { bottom: calc(clamp(22px, 5vh, 52px) + 58px); }
 
@@ -256,7 +255,7 @@ html:not(.has-gate) .gate { display: none; }
   .filter { padding: 0 14px; font-size: 12px; }
   .intro__copy { bottom: 86px; }
   .intro__outro { bottom: 92px; }
-  .demo-timer { left: 10px; bottom: 10px; max-width: calc(100vw - 20px); gap: 10px; padding: 8px 10px 8px 12px; font-size: 11px; }
+  .demo-timer { left: 10px; bottom: 10px; max-width: calc(100vw - 20px); gap: 10px; padding: 8px 10px 8px 12px; font-size: 12px; }
   .demo-timer__count { font-size: 12px; }
   .panel__inner { grid-template-columns: 1fr; grid-template-rows: auto auto; align-items: start; gap: 6px; padding: 76px var(--gutter) 70px; overflow-y: auto; }
   .panel__view { order: -1; height: 52dvh; }
@@ -278,5 +277,5 @@ html:not(.has-gate) .gate { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wall__track, .loader__inner img, .intro__mouse i, .demo-timer__dot { animation: none; }
+  .wall__track, .loader__inner img, .intro__mouse i { animation: none; }
 }
