@@ -1,0 +1,13 @@
+{
+  "id": "054",
+  "slug": "scroll_camera_path",
+  "nome": "Scroll Camera Path",
+  "titolo": "Camera su un percorso guidato dallo scroll",
+  "descrizione": "Un paesaggio 3D procedurale attraversato da una camera che corre su una curva Catmull-Rom: lo scroll decide quanto avanzare, lo sguardo anticipa la svolta e i capitoli di testo compaiono a tappe. È la base di ogni racconto in prima persona.",
+  "fonte": "Active Theory",
+  "ref": "AT4",
+  "attivazione": ["scroll", "scrub"],
+  "tecnica": ["three.js", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Funziona con lo scroll touch; su schermi verticali il campo visivo si allarga."
+}

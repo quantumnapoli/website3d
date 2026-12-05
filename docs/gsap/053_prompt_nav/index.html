@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>053 · Prompt Nav</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>053</b>Prompt Nav</p>
+		<p class="demo-hint">Tocca una richiesta o scrivi "video", "giocoso", "3d"…</p>
+
+		<main class="layout">
+			<aside class="guide" aria-label="Guida ai progetti">
+				<p class="guide__kicker">Guida</p>
+				<h1 class="guide__title">Chiedi cosa<br>vuoi vedere</h1>
+
+				<div class="guide__answer" aria-live="polite">
+					<p class="guide__bubble"><span class="guide__typed">Ciao. Posso filtrare i progetti per te: prova una richiesta qui sotto.</span><span class="guide__caret" aria-hidden="true"></span></p>
+				</div>
+
+				<div class="chips" role="list">
+					<button class="chip" type="button" data-q="giocoso">Mostrami qualcosa di giocoso</button>
+					<button class="chip" type="button" data-q="3d">Solo 3D</button>
+					<button class="chip" type="button" data-q="recenti">Progetti recenti</button>
+					<button class="chip" type="button" data-q="tutto">Tutto</button>
+				</div>
+
+				<form class="ask" autocomplete="off">
+					<label class="ask__label" for="ask-input">Scrivi una richiesta</label>
+					<input class="ask__input" id="ask-input" type="text" placeholder="Es. tipografia, video, 2026…">
+					<button class="ask__send" type="submit" aria-label="Invia">→</button>
+				</form>
+			</aside>
+
+			<section class="grid" aria-label="Progetti">
+				<article class="card" data-tags="giocoso 3d interattivo" data-year="2026">
+					<img src="../_media/1.jpg" alt="">
+					<h2>Giardino d'inverno</h2><p>3D interattivo · 2026</p>
+				</article>
+				<article class="card" data-tags="video editoriale" data-year="2025">
+					<img src="../_media/2.jpg" alt="">
+					<h2>Diario in movimento</h2><p>Video · 2025</p>
+				</article>
+				<article class="card" data-tags="tipografia editoriale" data-year="2024">
+					<img src="../_media/3.jpg" alt="">
+					<h2>Caratteri mobili</h2><p>Tipografia · 2024</p>
+				</article>
+				<article class="card" data-tags="giocoso gioco interattivo" data-year="2026">
+					<img src="../_media/4.jpg" alt="">
+					<h2>Gioco di specchi</h2><p>Gioco web · 2026</p>
+				</article>
+				<article class="card" data-tags="3d video" data-year="2025">
+					<img src="../_media/5.jpg" alt="">
+					<h2>Volume</h2><p>3D e video · 2025</p>
+				</article>
+				<article class="card" data-tags="tipografia giocoso" data-year="2023">
+					<img src="../_media/6.jpg" alt="">
+					<h2>Alfabeto elastico</h2><p>Tipografia · 2023</p>
+				</article>
+				<article class="card" data-tags="3d editoriale" data-year="2024">
+					<img src="../_media/7.jpg" alt="">
+					<h2>Sala macchine</h2><p>3D · 2024</p>
+				</article>
+				<p class="grid__empty" hidden>Nessun progetto per questa richiesta. Prova con "tutto".</p>
+			</section>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

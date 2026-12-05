@@ -1,0 +1,13 @@
+{
+  "id": "057",
+  "slug": "video_color_sync",
+  "nome": "Video Color Sync",
+  "titolo": "La pagina prende il colore del video",
+  "descrizione": "Il colore medio di ogni fotogramma, campionato su una canvas 8×8, guida sfondo, alone e colore del testo con un leggero ritardo: la pagina diventa la stanza in cui si proietta il video. Funziona con qualsiasi <video> dello stesso dominio.",
+  "fonte": "Active Theory",
+  "ref": "AT V4",
+  "attivazione": ["loop", "click", "touch"],
+  "tecnica": ["canvas2d", "css"],
+  "mobile": "ok",
+  "note_mobile": "Nessuna interazione necessaria; il tocco sul video passa alla scena successiva."
+}

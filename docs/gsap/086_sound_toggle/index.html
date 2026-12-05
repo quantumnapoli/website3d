@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>086 · Sound Toggle</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>086</b>Sound Toggle</p>
+		<p class="demo-hint">Tocca l'interruttore per attivare il suono</p>
+
+		<main class="stage">
+			<p class="stage__kicker">Paesaggio sonoro</p>
+			<h1 class="stage__title">Il silenzio<br>è la scelta iniziale</h1>
+			<p class="stage__text">L'audio parte solo quando lo chiedi, entra in dissolvenza e la pagina ricorda la tua scelta.</p>
+
+			<button class="sound" type="button" aria-pressed="false" aria-label="Attiva il suono">
+				<span class="sound__bars" aria-hidden="true">
+					<span class="sound__bar"></span><span class="sound__bar"></span><span class="sound__bar"></span><span class="sound__bar"></span><span class="sound__bar"></span>
+				</span>
+				<span class="sound__label">Suono spento</span>
+			</button>
+		</main>
+
+		<button class="corner-sound" type="button" aria-hidden="true" tabindex="-1">
+			<span class="sound__bars sound__bars--mini">
+				<span class="sound__bar"></span><span class="sound__bar"></span><span class="sound__bar"></span><span class="sound__bar"></span>
+			</span>
+		</button>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

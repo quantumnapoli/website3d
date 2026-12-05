@@ -1,0 +1,13 @@
+{
+  "id": "055",
+  "slug": "liquid_chroma_shader",
+  "nome": "Liquid Chroma Shader",
+  "titolo": "Superficie liquida iridescente",
+  "descrizione": "Shader a tutto schermo con domain warping e palette iridescente, come una pellicola d'olio: il puntatore tira e torce il liquido con inerzia, da fermo continua a scorrere. Ottimo sfondo per un hero tipografico.",
+  "fonte": "Active Theory",
+  "ref": "AT5",
+  "attivazione": ["mouse", "touch", "loop"],
+  "tecnica": ["three.js", "shader"],
+  "mobile": "ok",
+  "note_mobile": "Il dito trascina il liquido; senza input il punto d'attrazione vaga da solo. Densità dei pixel limitata a 1.5."
+}

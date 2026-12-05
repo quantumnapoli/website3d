@@ -1,0 +1,13 @@
+{
+  "id": "053",
+  "slug": "prompt_nav",
+  "nome": "Prompt Nav",
+  "titolo": "Navigazione a conversazione",
+  "descrizione": "Una guida a chat senza AI: richieste suggerite o testo libero diventano un filtro per parole chiave, la risposta si scrive da sola, la griglia si riordina con FLIP e la pagina scorre al primo risultato. Si può collegare a un vero modello linguistico.",
+  "fonte": "Active Theory",
+  "ref": "AT3",
+  "attivazione": ["click", "touch"],
+  "tecnica": ["gsap", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Chip e campo di testo funzionano al tocco; su mobile la griglia è sotto la guida e la pagina scorre fino al risultato."
+}

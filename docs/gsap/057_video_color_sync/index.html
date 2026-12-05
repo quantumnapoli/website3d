@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>057 · Video Color Sync</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>057</b>Video Color Sync</p>
+		<p class="demo-hint">Guarda il colore della pagina · tocca il video per cambiare scena</p>
+
+		<main class="room">
+			<div class="screen">
+				<span class="screen__glow" aria-hidden="true"></span>
+				<canvas class="screen__video" aria-label="Video dimostrativo"></canvas>
+			</div>
+
+			<div class="caption">
+				<p class="caption__kicker">Colore medio del fotogramma</p>
+				<p class="caption__title">La stanza prende<br>il colore del film</p>
+				<p class="caption__swatch"><span class="swatch" aria-hidden="true"></span><span class="hex">#000000</span></p>
+			</div>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

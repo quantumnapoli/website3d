@@ -1,0 +1,13 @@
+{
+  "id": "056",
+  "slug": "particle_morph",
+  "nome": "Particle Morph",
+  "titolo": "Particelle che cambiano forma",
+  "descrizione": "Trentamila particelle sulla GPU che passano da sfera a toro, onda e parola seguendo lo scroll, con una turbolenza che si gonfia a metà di ogni passaggio. Ogni forma può essere un prodotto, un logo o una parola.",
+  "fonte": "Active Theory",
+  "ref": "AT6",
+  "attivazione": ["scroll", "scrub", "loop"],
+  "tecnica": ["three.js", "shader", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Su schermi piccoli le particelle scendono a circa 18.000 e la camera si allontana; la rotazione col mouse diventa autorotazione."
+}

@@ -1,0 +1,47 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07070a; overflow: hidden; }
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #f4f1ea; }
+
+.stage { position: fixed; inset: 0; touch-action: none; }
+.stage__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.stage__copy {
+	position: absolute;
+	left: clamp(20px, 6vw, 96px);
+	bottom: clamp(64px, 12vh, 140px);
+	pointer-events: none;
+}
+.stage__kicker {
+	margin: 0 0 14px;
+	font-size: 13px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #a9a6b8;
+}
+.stage__title {
+	margin: 0;
+	font-size: clamp(44px, 8.4vw, 132px);
+	line-height: 0.92;
+	font-weight: 600;
+	letter-spacing: -0.035em;
+	color: #f4f1ea;
+}
+
+.tags { position: absolute; inset: 0; pointer-events: none; }
+.tag {
+	position: absolute;
+	left: 0;
+	top: 0;
+	padding: 5px 10px 6px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	color: #0b0b10;
+	background: rgba(244, 241, 234, 0.92);
+	will-change: transform;
+	opacity: 0;
+	transition: opacity 0.4s ease;
+}
+.tag--you { background: #ffd166; }
+.tag.is-on { opacity: 1; }

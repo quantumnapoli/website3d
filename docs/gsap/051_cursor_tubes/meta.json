@@ -1,0 +1,13 @@
+{
+  "id": "051",
+  "slug": "cursor_tubes",
+  "nome": "Cursor Tubes",
+  "titolo": "Tubi che seguono il cursore",
+  "descrizione": "Tubi luminosi in WebGL che disegnano la scia del puntatore, affiancati da due ospiti simulati che si muovono da soli. Utile per un hero che sembri vivo e abitato da più persone.",
+  "fonte": "Active Theory",
+  "ref": "AT1",
+  "attivazione": ["mouse", "touch", "loop"],
+  "tecnica": ["three.js", "shader"],
+  "mobile": "ok",
+  "note_mobile": "Su touch il tubo segue il dito; senza input segue un percorso automatico."
+}

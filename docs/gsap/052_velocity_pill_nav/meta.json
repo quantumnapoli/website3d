@@ -1,0 +1,13 @@
+{
+  "id": "052",
+  "slug": "velocity_pill_nav",
+  "nome": "Velocity Pill Nav",
+  "titolo": "Menu a pillola che sente la velocità",
+  "descrizione": "Una navigazione minimale a pillola che si allunga, si schiaccia e si inclina in base alla velocità dello scroll, poi torna a riposo con un rimbalzo elastico. Dà vita a un elemento fisso senza disturbare la lettura.",
+  "fonte": "Active Theory",
+  "ref": "AT2",
+  "attivazione": ["scroll", "wheel", "touch"],
+  "tecnica": ["gsap", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Lenis legge anche lo scroll touch nativo: la pillola reagisce allo stesso modo."
+}
