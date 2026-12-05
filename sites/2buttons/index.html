@@ -184,6 +184,40 @@
       </div>
     </section>
 
+    <!-- 03 CATEGORIE: un blocco a sé, pinnato. I quattro nomi stanno su un tamburo 3D che ruota di uno scatto a ogni
+         blocco di scroll; dietro, il disegno della categoria si traccia linea per linea -->
+    <section class="cx" id="categorie" aria-labelledby="cx-title">
+      <div class="cx__stage" data-orbs>
+        <div class="cx__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
+        <p class="eyebrow cx__eye"><span>03</span> <span class="js-cx-eye">Categories</span></p>
+        <h2 class="sr-only" id="cx-title">Categories</h2>
+        <ul class="sr-only">
+          <li>Product concept: 04 projects</li>
+          <li>Museum concept: Demo placeholder</li>
+          <li>Automotive concept: Demo placeholder</li>
+          <li>Food / beverage concept: 06 projects</li>
+        </ul>
+        <div class="cx__art" aria-hidden="true">
+          <svg class="cx__svg" viewBox="0 0 300 180" data-k="0"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg>
+          <svg class="cx__svg" viewBox="0 0 300 180" data-k="1"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg>
+          <svg class="cx__svg" viewBox="0 0 300 180" data-k="2"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg>
+          <svg class="cx__svg" viewBox="0 0 300 180" data-k="3"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg>
+        </div>
+        <ol class="cx__drum" aria-hidden="true">
+          <li class="cx__face" data-cat="product" data-n="04 projects" data-first="0" style="--i:0"><span class="cx__name">Product</span><span class="cx__kind">concept</span></li>
+          <li class="cx__face" data-cat="museum" data-n="Demo placeholder" style="--i:1"><span class="cx__name">Museum</span><span class="cx__kind">concept</span></li>
+          <li class="cx__face" data-cat="automotive" data-n="Demo placeholder" style="--i:2"><span class="cx__name">Automotive</span><span class="cx__kind">concept</span></li>
+          <li class="cx__face" data-cat="food" data-n="06 projects" data-first="4" style="--i:3"><span class="cx__name">Food / beverage</span><span class="cx__kind">concept</span></li>
+        </ol>
+        <div class="cx__info">
+          <span class="cx__n js-cx-n" aria-hidden="true">01 / 04</span>
+          <span class="cx__c js-cx-c" aria-hidden="true">04 projects</span>
+          <button type="button" class="cta cx__go js-cx-go"><span>See the projects</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></button>
+        </div>
+        <div class="cx__prog" aria-hidden="true"><i></i></div>
+      </div>
+    </section>
+
     <!-- 03 ESPERIENZE: galleria a scroll continuo; le immagini sono piani WebGL (work.js) che si aprono a tutto schermo -->
     <section class="pf" id="esperienze" aria-labelledby="work-title">
       <div class="pf__stage">
@@ -192,12 +226,6 @@
           <p class="eyebrow"><span>03</span> Work</p>
           <h2 class="pf__title" id="work-title">Don’t watch. Step in.</h2>
           <p class="pf__note">3D sites from our lab: concepts for real brands and a collection of fictional brands, labelled as such.</p>
-          <ul class="pf__cats" aria-label="Categories">
-            <li><button type="button" class="pfcat js-cat" data-cat="product" data-first="0"><svg viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg><span class="pfcat__t">Product concept</span><span class="pfcat__n">04</span></button></li>
-            <li><span class="pfcat pfcat--ph"><svg viewBox="0 0 300 180" aria-hidden="true"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg><span class="pfcat__t">Museum concept</span><span class="pfcat__n">Demo placeholder</span></span></li>
-            <li><span class="pfcat pfcat--ph"><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg><span class="pfcat__t">Automotive concept</span><span class="pfcat__n">Demo placeholder</span></span></li>
-            <li><button type="button" class="pfcat js-cat" data-cat="food" data-first="4"><svg viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg><span class="pfcat__t">Food / beverage concept</span><span class="pfcat__n">06</span></button></li>
-          </ul>
         </header>
         <ol class="pf__list">
           <li class="pfi" data-cat="product" style="--k:0">

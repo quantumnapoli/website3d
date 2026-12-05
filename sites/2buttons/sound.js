@@ -327,6 +327,16 @@ export function click() {
   tone('sine', 210, 90, t, 0.12, 0.12, 0.1);
   hiss(t, 5000, 5000, 0.02, 0.05, 0, 0.8, 0.1);
 }
+// glitch dei volti a riposo: tre o quattro schegge digitali brevissime, appena udibili
+export function glitch(p = 0) {
+  if (!ready()) return;
+  const t = ctx.currentTime, n = 3 + ((Math.random() * 2) | 0);
+  for (let k = 0; k < n; k++) {
+    const tk = t + k * (0.03 + Math.random() * 0.05), f = 1800 + Math.random() * 5000;
+    hiss(tk, f, f * (0.6 + Math.random() * 0.8), 0.025 + Math.random() * 0.03, 0.028, p + (Math.random() - 0.5) * 0.5, 6, 0.15);
+    if (Math.random() < 0.5) blip(tk, 2800 + Math.random() * 3000, 0.02, 0.01, p, 'square', 0.1);
+  }
+}
 // soffio che attraversa lo stereo (cambi di quadro, territori, card)
 export function whoosh(p0 = -0.6, p1 = 0.6, peak = 0.09, dur = 0.7) {
   if (!ready()) return;

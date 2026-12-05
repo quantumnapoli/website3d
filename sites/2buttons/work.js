@@ -1,7 +1,8 @@
 // 2Buttons — galleria dei lavori a scroll continuo.
-// Ogni immagine è un piano WebGL incollato al suo riquadro nella pagina: si apre dai due angoli (il blu in alto a
-// sinistra, il rosso in basso a destra, come i due bottoni), si piega con la velocità dello scroll, ha una lente
-// liquida sotto il puntatore e un leggero parallasse. Al click il piano si apre a tutto schermo partendo dal punto
+// Ogni immagine è un piano WebGL incollato al suo riquadro nella pagina, con gli effetti delle gallerie di Locomotive e
+// Immersive Garden: si scopre dall'alto come un sipario con il bordo ad arco mentre sale nello schermo (dentro,
+// l'immagine parte ingrandita e si posa), s'inclina, s'inarca e si allunga con la velocità dello scroll, ha un
+// parallasse interno e una goccia che increspa l'immagine sotto il puntatore. Al click il piano si apre a tutto schermo partendo dal punto
 // toccato (ogni vertice parte un poco dopo, in base alla distanza: si "srotola") e diventa la scheda del progetto;
 // da lì si passa al lavoro precedente o successivo con una dissolvenza a rumore e un bordo blu e rosso.
 import * as THREE from 'three';
@@ -31,8 +32,12 @@ void main() {
   vec2 dir = px - c;
   float L = length(dir) + 1e-3;
   px += dir / L * sin(L * 0.016 - uProg * 8.) * w * 16.;
-  // scroll: il piano si piega come un foglio, il centro resta un poco indietro
-  px.y += sin(uv.x * 3.14159265) * uVel * (1. - p);
+  // scroll (come nelle gallerie di Locomotive e Immersive Garden): il piano s'inclina nel verso della corsa, si inarca
+  // come un telo (i bordi restano indietro) e si allunga un poco in verticale; fermo torna dritto
+  float fr = 1. - p;
+  px.y += (uv.x - .5) * uVel * .55 * fr;
+  px.y -= (1. - sin(uv.x * 3.14159265)) * uVel * .5 * fr;
+  px.y += (1. - uv.y - .5) * abs(uVel) * .35 * fr;
   vWave = w; vP = p;
   gl_Position = vec4(px.x / uRes.x * 2. - 1., 1. - px.y / uRes.y * 2., 0., 1.);
 }`;
@@ -63,22 +68,24 @@ vec3 tex3(sampler2D t, vec2 uv, vec2 sh) {
 }
 void main() {
   vec2 uv = vUv;
-  // si apre dai due angoli: blu in alto a sinistra, rosso in basso a destra; il bordo di rumore si tinge
-  float dA = distance(uv, vec2(0., 1.)), dB = distance(uv, vec2(1., 0.));
-  float n = fbm(uv * 5. + uTime * .04) * .26;
-  float edge = uReveal * 1.42 - min(dA, dB) - n; // a 1 anche gli angoli lontani sono pieni
-  float a = smoothstep(0., .012, edge);
-  float band = (1. - smoothstep(0., .1, edge)) * a;
-  vec3 tint = dA < dB ? uA : uB;
+  // si scopre dall'alto come un sipario, con il bordo ad arco (il centro scende prima) e appena ondulato;
+  // dentro, l'immagine parte ingrandita e si posa mentre si scopre
+  float rv = clamp(uReveal, 0., 1.);
+  float re = rv * rv * (3. - 2. * rv);
+  float arc = sin(uv.x * 3.14159265) * .16 * (1. - re) + sin(uv.x * 9. + uTime * 1.3) * .012 * (1. - re);
+  float edge = re * 1.2 - (1. - uv.y) + arc;
+  float a = smoothstep(0., .006, edge);
+  float band = 0.;
+  vec3 tint = uA;
 
-  // lente liquida sotto il puntatore (solo con il piano nella pagina)
+  // sotto il puntatore una goccia: increspature che si allargano dal puntatore, l'immagine si avvicina un poco
   vec2 asp = vec2(uPlane.x / uPlane.y, 1.);
   vec2 dm = uv - uMouse;
   float dl = length(dm * asp);
-  float lens = uHover * (1. - smoothstep(0., .32, dl)) * (1. - vP);
-  vec2 u1 = uv - dm * lens * .14 + normalize(dm + 1e-4) * sin(dl * 46. - uTime * 5.) * lens * .004;
+  float lens = uHover * (1. - smoothstep(0., .45, dl)) * (1. - vP);
+  vec2 u1 = uv + normalize(dm + 1e-4) * sin(dl * 34. - uTime * 4.) * lens * .006 - dm * lens * .05;
 
-  float zoom = mix(1.1 + .05 * uHover, 1.02, vP);
+  float zoom = mix(mix(1.3, 1.06, re) + .06 * uHover, 1.02, vP);
   vec2 off = vec2(uPan, clamp(uPar, -1., 1.));
   vec2 sh = vec2(0., clamp(uVel, -50., 50.) * .00045) + (uv - uClick) * vWave * .025;
 
@@ -211,8 +218,8 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       const u = it.u;
       u.uFrom.value.set(r.left, r.top, r.width, r.height);
       u.uTo.value.set(tx, ty, tw, th);
-      // apertura legata alla posizione: il riquadro si apre mentre sale dal fondo dello schermo, e si richiude scendendo
-      const goal = clamp((vh - r.top) / (vh * 0.5), 0, 1);
+      // apertura legata alla posizione: il sipario si alza mentre il riquadro sale dal fondo dello schermo, e si richiude scendendo
+      const goal = clamp((vh - r.top) / (vh * 0.85), 0, 1);
       it.rev += (goal - it.rev) * 0.14;
       if (st.open < 0 || it.k !== st.open) u.uReveal.value = it.rev;
       else u.uReveal.value = 1;

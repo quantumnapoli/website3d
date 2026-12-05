@@ -10,7 +10,66 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
-### Revisione del committente (6 dicembre 2026): lavori a scroll continuo con transizioni WebGL, scheda "About" sotto i nomi
+### Revisione del committente (6 dicembre 2026, sera): traslazione a nastro di luce, volti nitidi e glitch, "Click and hold" più discreto, testi del manifesto, blocco delle categorie, galleria come Locomotive / Immersive Garden
+
+> 1= fa ancora cagare la transizione colorata... falla mondiale 2) Quando si ferma, le foto perdono definizione: devono essere ben definite. Dopodiché, ogni cinque o sette secondi, deve passare un effetto glitch casuale che le scompone. 3Il tasto deve uscire più piccolo e deve fare un effetto di deformazione, magari con una specie di morph sulle facce. Quando esce al click and hold, deve essere molto meno visibile, quasi trasparente; con il nero lo farei quasi trasparente ed è tutto più piccolo. 4) Quando scrolli dalla Hero in giù, a quel punto devono partire tutta una serie di effetti GSAP fatti bene per i testi. Sempre a blocchi, ma non ci deve essere mai uno spazio vuoto: nel senso che ci può essere, ma se rilascio uno spazio vuoto si deve poi andare a posizionare nel blocco precedente. non devono mai rimanere le scritte a metà 5) Devi creare un blocco solo delle categorie. L'ho fatto in maniera mondiale, con degli effetti che non si sono mai visti. Poi si va sulla galleria del portfolio, ma questi effetti non vanno bene, quindi le immagini devono scorrere con uno degli effetti presi da Locomotive o da https://immersive-g.com/ Vedi quali di queste sono state fatte, perché non avevo lanciato il comando.
+
+(Con due screenshot: la hero con i volti sfocati e il cerchio "Click and hold" grande; il manifesto "Create something
+they'll talk about." con una banda scura in alto.)
+
+Come è stata applicata (nessuno dei cinque punti era stato fatto: il comando precedente non era partito):
+
+1. **Traslazione dei volti** (fine presentazione): niente più fasce arcobaleno. Il volto si versa in un **nastro di
+   luce**: parte prima il lato rivolto alla meta (con macchie morbide, non una riga), in volo ogni punto stringe verso
+   il centro del volto e il volto **gira su se stesso come una moneta** (un giro intero) mentre fa un piccolo arco verso
+   lo schermo; i punti sono luce bianca con il colore del bottone scelto ai bordi e scintille dell'altro colore (rosse
+   sul blu, blu sul rosso); arrivando lampeggiano di bianco e tornano come prima. Prima Massimo, poi Guglielmo.
+2. **Volti nitidi a riposo**: il tremolio continuo dei punti (che li sfocava) è quasi azzerato, i punti hanno il bordo
+   netto e sui desktop alti sono di più (da 72.000 fino a 150.000 per volto, in proporzione all'altezza dello schermo) e
+   un poco più piccoli. **Glitch ogni 5–7 secondi** (a caso), solo con la hero ferma: per mezzo secondo uno o tutti e
+   due i volti si scompongono a scatti in una di tre forme (fasce che saltano di lato, blocchi che saltano, fasce che si
+   staccano verso lo schermo), con i punti spostati nei due colori dei bottoni, e un suono di schegge digitali appena
+   udibile. Non parte durante "Click and hold", nei ricordi, nel mixer o fuori dalla hero.
+3. **"Click and hold"**: il cerchio è più piccolo (84 px invece di 128), quasi trasparente (nero al 14%, niente sfocatura
+   dietro), con un bordo sottile e una scritta più piccola; il disco **cambia forma di continuo** (morph del contorno),
+   più veloce mentre si tiene premuto. Sul volto, tenendo premuto, il morph diventa un **gorgo**: attorno al dito i punti
+   si avvitano e vengono risucchiati verso il centro, sempre di più mentre l'anello si carica, finché il volto si
+   scompone ed entra nei ricordi.
+4. **Dopo la hero**:
+   - **Effetti GSAP sui testi del manifesto**: la promessa cade lettera per lettera in 3D e "talk about." si
+     **rimescola** prima di comporsi (046); il paragrafo emerge parola per parola ruotando e uscendo dal blur; le tre
+     frasi salgono **lettera per lettera** dalla loro riga; "a few seconds" scorre come un contatore; i verbi ruotano in
+     3D più morbidi; l'occhiello si rimescola quando cambia. Il paragrafo era celeste su blu (poco leggibile): ora tutti
+     i testi del manifesto sono bianchi o quasi.
+   - **Banda scura**: era il bagliore di fondo del manifesto tagliato netto al bordo superiore della sezione, visibile
+     mentre la sezione sale dalla hero. Ora il bagliore sfuma verso l'alto e non fa più la riga.
+   - **Rilascio su uno spazio vuoto**: se lo scroll si ferma tra due blocchi (barra laterale, ancore, inerzia), la pagina
+     torna al **blocco precedente** (se si stava risalendo, al blocco da cui si è partiti).
+   - **Mai scritte a metà**: ho fotografato tutte le fermate, desktop e telefono, e corretto quelle che tagliavano un
+     testo sul bordo: il blocco "Strategy decides…" (il suggerimento dei bottoni restava in cima), la promessa "Whatever
+     your goal…" con la fascia di azioni (ora centrate insieme, il blocco sotto resta fuori), le due card dei bottoni su
+     telefono (ora una fermata per card), l'inizio del percorso su telefono, la fine della galleria (l'ultima immagine
+     tagliata in alto: ora ultimo lavoro e CTA stanno insieme al centro).
+5. **Blocco delle categorie** (nuova sezione `.cx`, tra il manifesto e la galleria): pinnato, a scatti come il
+   manifesto, una fermata per categoria. I quattro nomi (Product, Museum, Automotive, Food / beverage) stanno su un
+   **tamburo 3D** che ruota di uno scatto: il nome che arriva davanti si compone lettera per lettera (le lettere si
+   stirano nel verso della corsa e si posano), gli altri restano sopra e sotto solo di contorno; dietro, a tutto
+   schermo, **il disegno della categoria si traccia linea per linea** mentre il precedente si cancella, e ruota piano
+   seguendo il mouse; contatore e stato ("04 projects", "Demo placeholder") si rimescolano, le due sfere cambiano posto,
+   suona il cambio. "See the projects" porta al primo lavoro della categoria. Le categorie non sono più nella testata
+   della galleria. Con movimento ridotto è un elenco fermo.
+   **Galleria in stile Locomotive / Immersive Garden** (`work.js`): tolta l'apertura dai due angoli colorati e la lente
+   liquida. Ora ogni immagine **si scopre dall'alto come un sipario con il bordo ad arco** mentre sale nello schermo
+   (dentro parte ingrandita e si posa), con lo scroll **s'inclina, s'inarca e si allunga** nel verso della corsa (e si
+   raddrizza da ferma), ha un parallasse interno e sotto il puntatore una **goccia** che increspa l'immagine e la
+   avvicina un poco. Apertura a tutto schermo, scheda del progetto e passaggio al successivo restano come prima.
+   I due siti di riferimento (immersive-g.com e locomotive.ca) non erano raggiungibili da questo ambiente (bloccati
+   dalla rete): gli effetti sono quelli tipici delle loro gallerie, rifatti a memoria, non copiati.
+
+Nota: le righe sottili che si vedono a volte sopra tutta la pagina sono il mood "hard" del mixer (effetto scanline
+voluto); con gli altri mood non ci sono.
+
+### Revisione del committente (6 dicembre 2026): lavori a scroll continuo con transizioni WebGL, scheda "About" sotto i nomi (effetti della galleria e categorie superati dalla revisione sopra)
 
 > Puoi iniziare a fare transizioni WebGL fatte veramente benissimo per i singoli progetti. I singoli progetti non si devono aprire più come prima, uno alla volta, ma ci deve essere uno scroll continuo.
 >

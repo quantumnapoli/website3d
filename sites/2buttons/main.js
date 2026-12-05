@@ -26,7 +26,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 const html = document.documentElement;
 let useGL = webglAvailable() && !new URLSearchParams(location.search).has('nogl');
-const N = isMobile ? 26000 : 72000; // particelle per persona
+// particelle per persona: i volti crescono con l'altezza dello schermo, i punti crescono con loro (stessa densità)
+const N = isMobile ? 30000 : Math.round(Math.min(150000, Math.max(72000, 72000 * Math.pow(window.innerHeight / 900, 1.7))));
+const PT = Math.pow(72000 / N, 0.3); // punti un poco più piccoli quando sono di più
 
 /* ------------------------------------------------------------------ */
 /* Caricamento con progresso reale                                     */
@@ -196,35 +198,43 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 // (verso l'orecchio: positiva per Massimo, negativa per Guglielmo)
 const faceVert = /* glsl */`
 uniform float uTime, uSize, uScale, uReveal, uDim, uCut, uScatter, uWarp, uExplode, uBoom, uPulse, uCharge, uGlitch;
-uniform float uHov, uHovY, uTintAmt, uTintR, uLens, uLensR, uFull, uMove, uScale2, uDirX, uDecomp;
-uniform vec3 uOrigin, uOrigin2, uMouse; uniform vec2 uTintO, uMVel;
+uniform float uHov, uHovY, uTintAmt, uTintR, uLens, uLensR, uFull, uMove, uScale2, uDirX, uDecomp, uGl, uGlS, uGlT, uHoldK;
+uniform vec3 uOrigin, uOrigin2, uMouse, uCtr; uniform vec2 uTintO, uMVel;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec3 aTo; attribute vec3 aLE2;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
-varying float vMC; varying float vMH;
+varying float vMC; varying float vMH; varying float vArr; varying float vGl;
 void main(){
   // ricostruzione: ogni punto della mezza faccia raggiunge il suo posto nel volto intero (a ondate casuali)
   float fm = clamp(uFull * 1.5 - aRnd.z * .5, 0., 1.); fm = fm * fm * (3. - 2. * fm);
   vec3 bp = mix(position, aTo, fm);
   vec3 le = mix(aLE, aLE2, fm);
-  // traslazione punto per punto (fine presentazione): ogni punto parte per conto suo, prima quelli sul lato verso cui
-  // il volto va. Poco prima di partire si colora (ciano, viola, magenta, oro), vola al suo posto avvitandosi in un
-  // tubo a spirale che si stacca verso lo schermo, si posa e poi torna bianco. uMove va da 0 a 1,6: fino a 1 i punti
-  // viaggiano, da 1 a 1,6 si spegne il colore.
-  float sw = clamp(.5 - uDirX * bp.x / .75, 0., 1.);
-  float mr = (uMove * 1.55 - (sw * .72 + aRnd.x * .28)) / .55;
+  // traslazione (fine presentazione): il volto si versa in un nastro di luce che fa un arco nello spazio e si riversa al
+  // suo posto. Parte prima il lato verso la meta (con macchie morbide, non una riga); in volo ogni punto stringe verso
+  // l'asse del nastro e il nastro ruota su se stesso, così il volto si assottiglia, si avvita e si riapre all'arrivo. I
+  // punti sono luce bianca col colore del bottone scelto ai bordi (qualche scintilla dell'altro); arrivando lampeggiano.
+  float side = clamp(.5 - uDirX * bp.x / .75, 0., 1.);
+  float field = sin(bp.x * 7.3 + uDirX * 1.7) * sin(bp.y * 5.9 - 1.3) * .5 + .5;
+  float ord = side * .72 + field * .14 + aRnd.x * .14;
+  float mr = (uMove * 1.55 - ord) / .55;
   float mvL = clamp(mr, 0., 1.);
   float me = mvL * mvL * (3. - 2. * mvL);
-  vec3 p = mix(bp * uScale + uOrigin, bp * uScale2 + uOrigin2, me);
   float fly = sin(3.14159 * mvL);
-  float ang = aRnd.w * 6.2832 + mvL * 9.4248 * uDirX;
-  float rad = fly * (.05 + aRnd.y * .16) * uScale;
-  p.y += sin(ang) * rad + fly * (aRnd.z - .5) * .3 * uScale;
-  p.z += cos(ang) * rad * 1.4 + fly * (.15 + aRnd.y * .4);
+  // il nastro: il volto si stringe attorno al suo centro (fino al 40%) e fa un giro intero come una moneta
+  float tw = 6.28318 * me * uDirX;
+  vec3 lb = (bp - uCtr) * (1. - fly * .6);
+  lb.xz = mat2(cos(tw), sin(tw), -sin(tw), cos(tw)) * lb.xz;
+  lb += uCtr;
+  vec3 p = mix(lb * uScale + uOrigin, lb * uScale2 + uOrigin2, me);
+  // l'arco: sale e si avvicina allo schermo, uguale per tutti i punti (è questo a farne un nastro e non una nuvola)
+  p.y += fly * .1 * uScale;
+  p.z += fly * 1.1;
+  // un filo di dispersione, che cresce verso la coda
+  p.xy += (aRnd.zw - .5) * fly * (.03 + .1 * (1. - mvL)) * uScale;
   vMove = fly;
-  vMC = uMove > 0. ? smoothstep(-.45, -.05, mr) * (1. - smoothstep(1.15, 2.1, mr)) : 0.;
-  // fasce di colore continue che scorrono sul volto (non coriandoli): dipendono dalla posizione e dal volo
-  vMH = fract(-bp.y * .55 + bp.x * uDirX * .35 + mvL * .45 + uTime * .12 + aRnd.x * .04);
-  p += aDir * .0025 * sin(uTime * 1.4 + aRnd.w * 40.) * uScale;
+  vMC = uMove > 0. ? smoothstep(-.2, .03, mr) * (1. - smoothstep(1.02, 1.6, mr)) : 0.;
+  vArr = uMove > 0. ? exp(-pow((mr - 1.03) / .08, 2.)) : 0.;
+  vMH = aRnd.x;
+  p += aDir * .0004 * sin(uTime * 1.1 + aRnd.w * 40.) * uScale;
   // comparsa durante il caricamento
   float rv = smoothstep(aRnd.x * .82, aRnd.x * .82 + .18, uReveal);
   p += aDir * vec3(1.6, 1.2, 1.) * (1. - rv) * (1. + aRnd.y);
@@ -234,6 +244,21 @@ void main(){
   float band = floor(-bp.y * 26.);
   float gr = fract(sin(band * 91.7 + floor(uTime * 16.) * 7.3) * 43758.5453);
   p.x += step(.7, gr) * (gr - .85) * uGlitch * .45 * uScale;
+  // glitch a riposo (ogni 5-7 s, main.js): il volto si scompone per un attimo e si ricompone. Tre forme: fasce che
+  // scattano di lato, blocchi che saltano, fasce che si staccano verso lo schermo
+  vGl = 0.;
+  if (uGl > .001) {
+    float gb = floor(-bp.y * (12. + uGlS * 28.));
+    float r1 = fract(sin(gb * 78.23 + uGlS * 311.7) * 43758.5453);
+    vec2 blk = floor(bp.xy * vec2(5. + uGlS * 4., 8. + uGlS * 6.));
+    float r2 = fract(sin(dot(blk, vec2(12.9898, 78.233)) + uGlS * 91.3) * 43758.5453);
+    vec3 g = vec3(0.);
+    if (uGlT < .5) g.x = step(.5, r1) * (r1 - .5) * 1.4 * (r1 > .8 ? -1. : 1.);
+    else if (uGlT < 1.5) g.xy = step(.55, r2) * (vec2(fract(r2 * 7.31), fract(r2 * 3.17)) - .5) * .42;
+    else { g.x = step(.6, r1) * (r1 - .6) * .9; g.z = step(.55, r2) * (.6 + r2 * 2.2); g.y = step(.85, r1) * .03; }
+    p += g * uGl * uScale;
+    vGl = uGl * step(.001, length(g));
+  }
   // carica: le particelle tremano sempre più forte
   p += aDir * uCharge * uCharge * .05 * sin(uTime * 70. + aRnd.w * 90.) * uScale;
   // esplosione della presentazione (resta quasi tutta nello schermo, così il rallentatore si vede)
@@ -272,6 +297,19 @@ void main(){
   p.xy += nd * ln * uLensR * .08 * (.4 + aRnd.y);
   p.z += ln * .2;
   vLens = max(ln, mf * (.35 + .25 * rip));
+  // "click and hold": mentre l'anello si carica, attorno al dito il volto si avvita in un gorgo che si allarga e
+  // risucchia i punti verso il centro (il morph diventa un buco in cui si entra nei ricordi)
+  if (uHoldK > .001) {
+    vec2 hm = p.xy - uMouse.xy; float hl = length(hm);
+    float hr = uLensR * (2.2 + uHoldK * 4.);
+    float hf = uHoldK * pow(1. - smoothstep(0., hr, hl), 1.3);
+    float ha = hf * (2.4 + uHoldK * 3.) + sin(uTime * 3. + hl * 9.) * hf * .25;
+    float hc = cos(ha), hs = sin(ha);
+    hm = vec2(hm.x * hc - hm.y * hs, hm.x * hs + hm.y * hc) * (1. - hf * .55);
+    p.xy = uMouse.xy + hm;
+    p.z += hf * (.3 + aRnd.y * .8);
+    vLens = max(vLens, hf * .8);
+  }
   // salto nell'iperspazio (scroll dalla hero)
   float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
   p.xy *= 1. + w * 1.3;
@@ -279,7 +317,7 @@ void main(){
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .25) * (1. + vMove * .4) / -mv.z;
+  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + vArr * .8) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .25) * (1. + vMove * .4) / -mv.z;
   gl_PointSize = min(ps, 90.);
   vLum = le.x; vHot = uCharge;
   // il taglio sul naso, quando le facce stanno in mezzo allo schermo, sfuma nel buio
@@ -288,18 +326,13 @@ void main(){
 }`;
 
 const faceFrag = /* glsl */`
-uniform vec3 uHovC, uTint;
+uniform vec3 uHovC, uTint, uMC1, uMC2;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
-varying float vMC; varying float vMH;
-// colori della traslazione: ciano, viola, magenta, oro (leggibili sia sul blu sia sul rosso)
-vec3 moveCol(float h){
-  vec3 a = vec3(0., .86, 1.), b = vec3(.5, .3, 1.), c = vec3(1., .2, .72), d = vec3(1., .72, .12);
-  h *= 4.;
-  return h < 1. ? mix(a, b, h) : h < 2. ? mix(b, c, h - 1.) : h < 3. ? mix(c, d, h - 2.) : mix(d, a, h - 3.);
-}
+varying float vMC; varying float vMH; varying float vArr; varying float vGl;
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
-  float a = smoothstep(.5, .25, d);
+  // bordo netto: il volto resta definito anche fermo
+  float a = smoothstep(.5, .36, d);
   // tutto bianco: il chiaroscuro lo fa solo la densità dei punti
   vec3 col = vec3(1., .985, .96);
   float al = .48 + .42 * smoothstep(.1, .8, vLum);
@@ -307,8 +340,15 @@ void main(){
   col = mix(col, uHovC, h); al = max(al, h);
   float t = smoothstep(0., .8, vTint);
   col = mix(col, uTint * (.55 + .75 * smoothstep(.1, .8, vLum)) + .08, t * .92); al = mix(al, max(al, .8), t);
-  col = mix(col, moveCol(vMH) * (1. + vMove * .25), vMC); al = max(al, vMC * .85);
-  al = min(1., al + vLens * .15 + vHot * .2 + vMove * .5);
+  // traslazione: luce del bottone scelto (una scintilla su sette dell'altro), più chiara al centro del volo; all'arrivo un
+  // lampo bianco
+  vec3 mc = mix(uMC1, uMC2, step(.82, vMH));
+  vec3 fc = mix(vec3(1., .99, .97), mc * 1.2, .25 + .55 * smoothstep(.2, .5, d) + (vMH > .82 ? .5 : 0.));
+  col = mix(col, fc, vMC); al = max(al, vMC * .9);
+  col = mix(col, vec3(1.), vArr * .7); al = max(al, vArr);
+  // glitch: i punti spostati prendono i colori dei due bottoni, come canali sfasati
+  col = mix(col, mix(uMC1, uMC2, step(.5, vMH)) * 1.3, vGl * .85); al = max(al, vGl);
+  al = min(1., al + vLens * .15 + vHot * .2 + vMove * .35);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
 const dustVert = /* glsl */`
@@ -435,6 +475,8 @@ const LENS = { f: 0, on: false, pos: new THREE.Vector3(99, 99, 0) };
 const bgm = createMusic({ sfx, isMobile });
 let mixer = null;
 const BEAT = { v: 0, avg: 0 };
+const HK = [0, 0]; // carica del "click and hold" per volto (vortice sotto il dito)
+let holdRef = null;
 const MOVE = { a: 0, b: 0 }; // traslazione punto per punto: Massimo (a), poi Guglielmo (b)
 const DEC = [{ v: 0 }, { v: 0 }]; // scomposizione dei volti tenendo premuto
 const layout = { visH: 1, visW: 1, from: [[0, 0], [0, 0]], side: [[0, 0], [0, 0]], to: [[0, 0], [0, 0]], H0: 1, H1: 1, wide: true };
@@ -481,7 +523,7 @@ function computeLayout() {
     layout.to = [[-w * 0.14, top], [w * 0.14, top - layout.H1 * 0.92 - h * 0.035]];
   }
   people.forEach((p) => {
-    p.u.uSize.value = (wide ? 32 : 24) * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
+    p.u.uSize.value = (wide ? 32 : 24) * PT * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
     p.u.uLensR.value = h * 0.045;
   });
   placeNames(w, h);
@@ -571,6 +613,10 @@ function buildScene(imgs) {
       pos[i * 3 + 1] = ld.pos[i * 3 + 1];
       pos[i * 3 + 2] = ld.pos[i * 3 + 2] * 0.5;
     }
+    // centro del volto (per la rotazione della traslazione)
+    const ctr = [0, 0, 0];
+    for (let i = 0; i < N; i++) { ctr[0] += pos[i * 3]; ctr[1] += pos[i * 3 + 1]; }
+    ctr[0] /= N; ctr[1] /= N;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('aLE', new THREE.BufferAttribute(ld.le, 3));
@@ -581,9 +627,10 @@ function buildScene(imgs) {
     const f = (v) => ({ value: v });
     const u = {
       uTime: f(0), uSize: f(30), uScale: f(1), uReveal: f(0), uDim: f(1), uCut: f(0), uScatter: f(0), uWarp: f(0), uExplode: f(0),
-      uBoom: f(0), uPulse: f(0), uCharge: f(0), uGlitch: f(0), uHov: f(0), uHovY: f(-1), uTintAmt: f(0), uTintR: f(0), uLens: f(0), uLensR: f(1), uFull: f(0), uMove: f(0), uScale2: f(1), uDirX: f(1), uDecomp: f(0), uOrigin2: f(new THREE.Vector3()),
+      uBoom: f(0), uPulse: f(0), uCharge: f(0), uGlitch: f(0), uHov: f(0), uHovY: f(-1), uTintAmt: f(0), uTintR: f(0), uLens: f(0), uLensR: f(1), uFull: f(0), uMove: f(0), uScale2: f(1), uDirX: f(1), uDecomp: f(0), uGl: f(0), uGlS: f(0), uGlT: f(0), uHoldK: f(0), uCtr: f(new THREE.Vector3(...ctr)), uOrigin2: f(new THREE.Vector3()),
       uOrigin: f(new THREE.Vector3()), uMouse: f(new THREE.Vector3(99, 99, 0)), uMVel: f(new THREE.Vector2()), uTintO: f(new THREE.Vector2()),
       uHovC: f(new THREE.Vector3(...rgb('#3461ff'))), uTint: f(new THREE.Vector3(...rgb(THEMES.blue.c1))),
+      uMC1: f(new THREE.Vector3(...rgb('#6f93ff'))), uMC2: f(new THREE.Vector3(...rgb('#ff5a66'))),
     };
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
       vertexShader: faceVert, fragmentShader: faceFrag, uniforms: u, transparent: true, depthWrite: false, blending: THREE.NormalBlending,
@@ -677,11 +724,16 @@ function buildScene(imgs) {
       p.u.uOrigin2.value.set(tx, ty, 0.4); p.u.uScale2.value = faceH(1, 1);
       p.u.uMove.value = i ? MOVE.b : MOVE.a; p.u.uDirX.value = tx >= ox ? 1 : -1;
       p.u.uDecomp.value = DEC[i].v;
+      HK[i] += ((holdRef && holdRef.i === i && !holdRef.open ? holdRef.p : 0) - HK[i]) * (1 - Math.exp(-dt * 8));
+      p.u.uHoldK.value = reducedMotion ? 0 : HK[i];
       p.u.uScale.value = faceH();
       p.u.uCut.value = S.center; p.u.uFull.value = S.full;
       p.u.uScatter.value = S.scatter; p.u.uWarp.value = S.warp;
       p.u.uPulse.value = P.pulse + BEAT.v; p.u.uCharge.value = P.charge; p.u.uBoom.value = P.boom; p.u.uGlitch.value = P.glitch; p.u.uDim.value = P.dim;
       p.u.uLens.value = LENS.f;
+      const th = THEMES[current || 'blue'];
+      p.u.uMC1.value.set(...rgb(th.glow === '#8fa8ff' ? '#6f93ff' : '#ff6f78'));
+      p.u.uMC2.value.set(...rgb(THEMES[th.other].c1));
       // scia del morph: il ritardo tra il puntatore e la lente segue il verso del movimento
       const mvx = LENS.pos.x - p.u.uMouse.value.x, mvy = LENS.pos.y - p.u.uMouse.value.y;
       const ml = Math.hypot(mvx, mvy), mm = p.u.uLensR.value * 1.5, mk = ml > mm ? mm / ml : 1;
@@ -1246,8 +1298,13 @@ const zoneAt = (y) => SNAP.zlist.find((z) => y >= z.a - 3 && y <= z.b + 3);
 const absTop = (el) => el.getBoundingClientRect().top + window.scrollY;
 // blocco statico: fermata sul suo inizio (con un po' d'aria sopra); se è più alto dello schermo, altre fermate
 // finché non se ne vede la fine
+// con off = 'c' il blocco, se ci sta, si ferma al centro dello schermo: così i testi dei blocchi vicini restano fuori
+// o entrano interi, mai tagliati dal bordo
 const snapEl = (el, off = 0) => el && snapAdd(() => {
-  const vh = window.innerHeight, t = absTop(el) - off * vh, h = el.offsetHeight + off * vh;
+  const vh = window.innerHeight;
+  if (off === 'c' && el.offsetHeight < vh * 0.92) return [absTop(el) + el.offsetHeight / 2 - vh / 2];
+  if (off === 'c') off = 0.06;
+  const t = absTop(el) - off * vh, h = el.offsetHeight + off * vh;
   const r = [t];
   if (h > vh * 1.08) {
     for (let y = t + vh * 0.85; y < t + h - vh; y += vh * 0.85) r.push(y);
@@ -1298,7 +1355,7 @@ function snapGo(dir) {
 }
 // la prima fermata da quel punto in giù (ancore del menu: si arriva sempre su un testo)
 const snapAt = (top) => { if (!SNAP.list.length) snapBuild(); return SNAP.list.find((v) => v >= top - 4) ?? SNAP.list[SNAP.list.length - 1]; };
-// rete di sicurezza: a scroll fermo, mai tra due blocchi
+// rete di sicurezza: a scroll fermo, mai tra due blocchi (e mai con le scritte a metà)
 function snapSettle() {
   if (!snapActive() || SNAP.busy || !SNAP.list.length) return;
   const y = window.scrollY, L = SNAP.list;
@@ -1306,8 +1363,9 @@ function snapSettle() {
   if (L.some((v) => Math.abs(v - y) <= 3)) { SNAP.last = L.find((v) => Math.abs(v - y) <= 3); return; }
   const b = L.find((v) => v > y), a = [...L].reverse().find((v) => v < y);
   if (a === undefined || b === undefined) { snapTo(a ?? b); return; }
-  const f = (y - a) / (b - a);
-  snapTo(y >= SNAP.last ? (f > 0.03 ? b : a) : (1 - f > 0.03 ? a : b));
+  // fermo su uno spazio vuoto (rilascio della barra, ancora, inerzia): si torna al blocco precedente, quello già
+  // letto; se si stava risalendo, al blocco da cui si è partiti (richiesta del committente)
+  snapTo(SNAP.last === b && y < b ? b : a);
 }
 function setupSnap() {
   if (SNAP.on || !lenis) return;
@@ -1411,6 +1469,31 @@ function setupScroll() {
 /* Sezioni 02–08 del brief                                             */
 /* ------------------------------------------------------------------ */
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// testo che si rimescola prima di comporsi (046 letter_shuffle_reveal): ogni foglia mostra caratteri a caso che si
+// fermano uno dopo l'altro, da sinistra, sul testo vero
+const SCR = '#%&*+=?!/<>0123456789ABCDEFGHKMNPRSTUVXYZ';
+function scramble(leaves, dur = 0.7, delay = 0) {
+  leaves = leaves.filter(Boolean);
+  leaves.forEach((el) => { if (el.dataset.t === undefined) el.dataset.t = el.textContent; if (el._scr) el._scr.kill(); });
+  if (reducedMotion) { leaves.forEach((el) => { el.textContent = el.dataset.t; }); return null; }
+  const total = leaves.reduce((n, el) => n + el.dataset.t.length, 0) || 1;
+  const o = { p: 0 };
+  const tw = gsap.to(o, { p: 1, duration: dur, delay, ease: 'power1.inOut', onUpdate: () => {
+    let at = 0;
+    leaves.forEach((el) => {
+      const t = el.dataset.t;
+      let out = '';
+      for (let i = 0; i < t.length; i++, at++) {
+        const done = o.p * 1.15 > (at + 1) / total;
+        out += done || t[i] === ' ' ? t[i] : SCR[(Math.random() * SCR.length) | 0];
+      }
+      el.textContent = out;
+    });
+  }, onComplete: () => leaves.forEach((el) => { el.textContent = el.dataset.t; }) });
+  leaves.forEach((el) => { el._scr = tw; });
+  return tw;
+}
+
 function splitWords(el, cls = 'w') {
   // le parole dentro <em> restano in <em> (colore d'accento)
   const toks = [];
@@ -1585,26 +1668,45 @@ function setupSections() {
       // A SCATTI, non in scrub: le frasi sono blocchi. Basta un piccolo scroll (STEP, circa il 2–3% della pagina) per
       // passare al blocco successivo o tornare al precedente; il cambio è un'animazione a tempo, con un colore appena
       // diverso (testo e alone di fondo) e un suono di cambio.
-      const lines = $$('.mf__lines span', mf);
+      const linesH = $('.mf__lines', mf);
+      linesH.setAttribute('aria-label', linesH.textContent.trim().replace(/\s+/g, ' '));
+      const lines = $$('.mf__lines > span', mf);
+      // ogni frase in lettere dentro una maschera (le parole non si spezzano a capo)
+      const lineChars = lines.map((l) => {
+        l.setAttribute('aria-hidden', 'true');
+        l.innerHTML = l.textContent.split(' ').map((w) => `<span class="pw">${[...w].map((c) => `<span class="lc"><span>${c}</span></span>`).join('')}</span>`).join(' ');
+        return $$('.lc > span', l);
+      });
       gsap.set(lines, { autoAlpha: 0, y: 50 });
       const wash = $('.mf__wash', mf);
       const steps = [];
       const P2 = (a, b) => [a, b];
       steps.push({ f: 'promise', orbs: wide ? P2([-0.4, 0.05], [0.4, 0.05]) : P2([-0.3, 0.26], [0.3, 0.26]),
-        in: () => gsap.fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 30, autoAlpha: 0 },
-          { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out', stagger: 0.012, overwrite: true }) });
+        in: () => {
+          gsap.fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 40, rotationX: -80, autoAlpha: 0 },
+            { yPercent: 0, rotation: 0, rotationX: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.014, overwrite: true });
+          scramble(letters.filter((l) => l.closest('em')), 0.8, 0.35);
+        } });
       steps.push({ f: 'lead', orbs: wide ? P2([-0.44, -0.3], [0.44, 0.3]) : P2([-0.34, -0.3], [0.34, 0.3]),
-        in: () => gsap.fromTo(leadW, { opacity: 0.16 }, { opacity: 1, duration: 0.12, stagger: 0.035, ease: 'none', overwrite: true }) });
+        in: () => gsap.fromTo(leadW, { opacity: 0, yPercent: 90, rotationX: -75, filter: 'blur(8px)' },
+          { opacity: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out', stagger: 0.028, overwrite: true,
+            onComplete: () => gsap.set(leadW, { clearProps: 'filter' }) }) });
       if (withLines) lines.forEach((l, k) => steps.push({ f: 'lines', orbs: P2([-0.42, 0.2 - k * 0.2], [0.42, -0.2 + k * 0.2]),
-        in: () => lines.forEach((m, j) => gsap.to(m, { autoAlpha: j === k ? 1 : j < k ? 0.25 : 0, y: j <= k ? 0 : 50, duration: 0.5, ease: 'power3.out', overwrite: true })) }));
+        in: () => {
+          lines.forEach((m, j) => gsap.to(m, { autoAlpha: j === k ? 1 : j < k ? 0.25 : 0, y: j <= k ? 0 : 50, duration: 0.5, ease: 'power3.out', overwrite: true }));
+          gsap.fromTo(lineChars[k], { yPercent: 115, rotation: 12 }, { yPercent: 0, rotation: 0, duration: 0.75, ease: 'expo.out', stagger: 0.016, overwrite: true });
+        } }));
       steps.push({ f: 'world', orbs: P2([-0.12, -0.32], [0.12, -0.32]),
-        in: () => gsap.fromTo(worldW, { yPercent: 110 }, { yPercent: 0, duration: 0.5, ease: 'power3.out', stagger: 0.04, overwrite: true }) });
+        in: () => {
+          gsap.fromTo(worldW, { yPercent: 110, rotation: 6 }, { yPercent: 0, rotation: 0, duration: 0.8, ease: 'expo.out', stagger: 0.045, overwrite: true });
+          scramble($$('.mf__world em', mf), 0.9, 0.3);
+        } });
       const vPos = wide
         ? [[[-0.05, 0.3], [0.05, 0.3]], [[-0.42, -0.34], [0.42, 0.34]], [[-0.32, 0.02], [0.32, 0.02]], [[-0.03, -0.3], [0.03, 0.3]]]
         : [[[-0.08, 0.3], [0.08, 0.3]], [[-0.36, -0.32], [0.36, 0.32]], [[-0.38, 0.14], [0.38, 0.14]], [[-0.05, -0.28], [0.05, 0.28]]];
       verbs.forEach((v, k) => steps.push({ f: 'verbs', orbs: vPos[k], verb: k,
         in: () => verbs.forEach((x, j) => gsap.to(x, j === k
-          ? { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out', overwrite: true }
+          ? { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.65, ease: 'expo.out', overwrite: true }
           : { rotationX: j < k ? 90 : -90, yPercent: j < k ? -40 : 40, autoAlpha: 0, duration: 0.4, ease: 'power2.in', overwrite: true })) }));
       steps.push({ f: 'cta', orbs: wide ? P2([-0.2, 0], [0.2, 0]) : P2([-0.36, -0.1], [0.36, -0.1]),
         in: () => gsap.fromTo($('.mf__f--cta .cta', mf), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', overwrite: true }) });
@@ -1617,7 +1719,7 @@ function setupSections() {
       // colori dei blocchi: il testo passa tra bianco e tinte chiare del tema, l'alone di fondo cambia colore e posto
       const tone = (k) => {
         const th = THEMES[current || 'blue'], ot = THEMES[th.other];
-        const ink = ['#f3f2ee', th.glow, '#fff4e8', '#e9f0ff', th.glow, '#f3f2ee'][k % 6];
+        const ink = ['#f3f2ee', '#ffffff', '#fff4e8', '#eef3ff', '#ffffff', '#f3f2ee'][k % 6];
         const halo = [th.c1, th.c2, ot.c1, th.glow, th.c1, ot.c2][k % 6];
         const pos = [[30, 40], [70, 60], [50, 30], [25, 70], [75, 35], [50, 55]][k % 6];
         return { ink, halo, pos };
@@ -1628,7 +1730,8 @@ function setupSections() {
         const dir = k > cur ? 1 : -1, prev = cur >= 0 ? steps[cur] : null, st = k >= 0 ? steps[k] : null;
         cur = k;
         if (prev && (!st || prev.f !== st.f)) gsap.to(F(prev.f), { autoAlpha: 0, y: dir > 0 ? -40 : 40, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true });
-        eye.textContent = k <= 1 ? eyeTxt : 'Manifesto';
+        const eyeNew = k <= 1 ? eyeTxt : 'Manifesto';
+        if (eye.dataset.t !== eyeNew) { eye.dataset.t = eyeNew; scramble([eye], 0.5); }
         gsap.to('.mf__prog i', { scaleX: (k + 1) / N, duration: 0.5, ease: 'power3.out', overwrite: true });
         if (!st) { gsap.to(wash, { autoAlpha: 0, duration: 0.4, overwrite: true }); return; }
         if (!prev || prev.f !== st.f) {
@@ -1663,6 +1766,113 @@ function setupSections() {
     });
   }
 
+  // 03 CATEGORIE — un blocco a sé (richiesta del committente). Pinnato, a scatti come il manifesto: un blocco di scroll
+  // per categoria. I quattro nomi stanno su un tamburo 3D che ruota di uno scatto: il nome che arriva davanti si compone
+  // lettera per lettera (le lettere si allungano e si posano), gli altri restano in controluce, solo il contorno, sopra
+  // e sotto. Dietro, a tutto schermo, il disegno della categoria si traccia linea per linea mentre il precedente si
+  // cancella, e ruota piano seguendo il puntatore. Il contatore si rimescola, le due sfere cambiano posto.
+  const cx = $('.cx');
+  if (cx) {
+    const faces = $$('.cx__face', cx), arts = $$('.cx__svg', cx), drum = $('.cx__drum', cx);
+    const nEl = $('.js-cx-n', cx), cEl = $('.js-cx-c', cx), goBtn = $('.js-cx-go', cx);
+    let cxCur = 0;
+    const firstCard = (k) => { const f = faces[k] && faces[k].dataset.first; return f === undefined ? null : $$('.pfc')[+f]; };
+    const setInfo = (k) => {
+      nEl.textContent = `${String(k + 1).padStart(2, '0')} / ${String(faces.length).padStart(2, '0')}`;
+      cEl.textContent = faces[k].dataset.n;
+      goBtn.hidden = !firstCard(k);
+    };
+    setInfo(0);
+    goBtn.addEventListener('click', () => {
+      const c = firstCard(cxCur);
+      if (!c) return;
+      const m = $('.pfc__media', c), y = absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2;
+      if (lenis) lenis.scrollTo(y, { duration: 1.8, force: true }); else window.scrollTo(0, y);
+    });
+    if (!reducedMotion) {
+      cx.classList.add('is-pinned');
+      // lettere dei nomi dentro una maschera
+      const chars = faces.map((f) => {
+        const n = $('.cx__name', f);
+        n.innerHTML = [...n.textContent].map((c) => (c === ' ' ? ' ' : `<span class="cc"><span>${c}</span></span>`)).join('');
+        return $$('.cc > span', n);
+      });
+      // tratti del disegno: ogni linea con lunghezza 1, così si traccia con stroke-dashoffset
+      const strokes = arts.map((svg) => {
+        const els = $$('path, circle, ellipse, rect', svg);
+        els.forEach((e) => { e.setAttribute('pathLength', '1'); e.style.strokeDasharray = '1'; e.style.strokeDashoffset = '1'; });
+        return els;
+      });
+      gsap.set(arts, { autoAlpha: 0 });
+      const oa = $('.cx__orbs .oa', cx), ob = $('.cx__orbs .ob', cx);
+      const orbPos = window.innerWidth > 760
+        ? [[[-0.36, -0.2], [0.36, 0.2]], [[-0.3, 0.26], [0.3, -0.26]], [[-0.42, 0.02], [0.42, 0.02]], [[-0.18, -0.3], [0.18, 0.3]]]
+        : [[[-0.34, -0.24], [0.34, -0.24]], [[-0.36, 0.22], [0.36, 0.22]], [[-0.3, -0.28], [0.3, -0.28]], [[-0.38, 0.18], [0.38, 0.18]]];
+      const R = () => parseFloat(getComputedStyle($('.cx__name', faces[0])).fontSize) * 2.05;
+      gsap.set($('.cx__art', cx), { xPercent: -50, yPercent: -50 }); // centrato con GSAP (che azzera translate)
+      gsap.set(drum, { z: () => -R(), rotationX: 0 });
+      const STEPC = isMobile ? 55 : 70;
+      cx.style.height = `calc(${faces.length * STEPC}vh + 100svh)`;
+      ScrollTrigger.create({ trigger: cx, start: 'top top', end: 'bottom bottom', pin: '.cx__stage', pinSpacing: false });
+      snapAdd(() => { const t = absTop(cx), sp = window.innerHeight * STEPC / 100; return faces.map((_, k) => t + k * sp + sp * 0.05); });
+      let cur = -1;
+      const go = (k) => {
+        if (k === cur) return;
+        const dir = k > cur ? 1 : -1, prev = cur;
+        cur = k; cxCur = Math.max(0, k);
+        if (k < 0) return;
+        // il tamburo ruota di uno scatto (36° per nome); le lettere si stirano nel verso della corsa e si posano
+        gsap.to(drum, { rotationX: k * 36, duration: prev < 0 ? 0 : 1.05, ease: 'expo.inOut', overwrite: 'auto' });
+        faces.forEach((f, j) => {
+          const d = Math.abs(j - k);
+          f.classList.toggle('is-on', j === k);
+          f.classList.toggle('is-off', j !== k);
+          gsap.to(f, { autoAlpha: d === 0 ? 1 : d === 1 ? 0.55 : 0.18, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+        });
+        gsap.fromTo(chars[k], { yPercent: dir * 110, scaleY: 1.8, rotationX: dir * -70 },
+          { yPercent: 0, scaleY: 1, rotationX: 0, duration: 1.1, ease: 'expo.out', stagger: { each: 0.03, from: 'center' }, delay: prev < 0 ? 0 : 0.25, overwrite: true });
+        // il disegno: il vecchio si cancella, il nuovo si traccia a tratti
+        if (prev >= 0 && arts[prev]) {
+          gsap.to(strokes[prev], { strokeDashoffset: -1, duration: 0.6, ease: 'power2.in', stagger: 0.03, overwrite: true });
+          gsap.to(arts[prev], { autoAlpha: 0, duration: 0.4, delay: 0.5, overwrite: 'auto' });
+        }
+        gsap.set(arts[k], { autoAlpha: 1, rotation: dir * -8, scale: 0.92 });
+        gsap.to(arts[k], { rotation: 0, scale: 1, duration: 1.6, ease: 'expo.out', overwrite: 'auto' });
+        gsap.fromTo(strokes[k], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power3.inOut', stagger: 0.07, delay: 0.2, overwrite: true });
+        // contatore e stato che si rimescolano
+        setInfo(k);
+        nEl.dataset.t = nEl.textContent; cEl.dataset.t = cEl.textContent;
+        scramble([nEl, cEl], 0.6, 0.15);
+        gsap.fromTo(goBtn, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: 0.5, ease: 'power3.out', overwrite: true });
+        gsap.to('.cx__prog i', { scaleX: (k + 1) / faces.length, duration: 0.6, ease: 'power3.out', overwrite: true });
+        gsap.to(oa, { x: () => orbPos[k][0][0] * window.innerWidth, y: () => orbPos[k][0][1] * window.innerHeight, duration: 0.9, ease: 'power3.inOut', overwrite: 'auto' });
+        gsap.to(ob, { x: () => orbPos[k][1][0] * window.innerWidth, y: () => orbPos[k][1][1] * window.innerHeight, duration: 0.9, ease: 'power3.inOut', overwrite: 'auto' });
+        if (prev >= 0) sfx.change(k, dir, current || 'blue');
+      };
+      gsap.set(faces, { autoAlpha: 0 });
+      ScrollTrigger.create({ trigger: cx, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
+        onUpdate: () => {
+          const into = -cx.getBoundingClientRect().top;
+          go(into < 0 ? 0 : Math.min(faces.length - 1, Math.floor(into / (window.innerHeight * STEPC / 100))));
+        } });
+      // il disegno e il tamburo seguono appena il puntatore
+      if (window.matchMedia('(pointer: fine)').matches) {
+        const ax = gsap.quickTo($('.cx__art', cx), 'rotationY', { duration: 1.2, ease: 'power3.out' });
+        const ay = gsap.quickTo($('.cx__art', cx), 'rotationX', { duration: 1.2, ease: 'power3.out' });
+        const dy = gsap.quickTo(drum, 'rotationY', { duration: 1.2, ease: 'power3.out' });
+        cx.addEventListener('pointermove', (e) => {
+          const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+          ax(nx * 18); ay(-ny * 12); dy(nx * 10);
+        });
+      }
+    } else {
+      // movimento ridotto: un elenco fermo, ogni categoria con il suo stato; il bottone porta ai primi lavori
+      faces.forEach((f) => { $('.cx__kind', f).textContent = `concept · ${f.dataset.n}`; });
+      nEl.hidden = true; cEl.hidden = true;
+      snapEl(cx, 0.06);
+    }
+  }
+
   // 03 ESPERIENZE — galleria a scroll continuo (richiesta del committente: niente più un lavoro alla volta).
   // Qui lo scroll a blocchi si sospende: si scorre libero dal titolo della sezione alla sua CTA. Le immagini sono piani
   // WebGL (work.js) che si aprono dai due angoli e, al click, diventano la scheda del progetto a tutto schermo.
@@ -1670,7 +1880,14 @@ function setupSections() {
   if (pf) {
     const cards = $$('.pfc', pf), cats = $$('.js-cat', pf);
     snapZone(() => {
-      const a = absTop(pf), b = a + pf.offsetHeight - window.innerHeight;
+      const vh = window.innerHeight, a = absTop(pf);
+      // l'uscita: l'ultimo lavoro e la CTA insieme, al centro (se ci stanno); mai un'immagine tagliata dal bordo
+      const lm = $('.pfc__media', cards[cards.length - 1]), ec = $('.pf__end .cta', pf);
+      let b = a + pf.offsetHeight - vh;
+      if (lm && ec) {
+        const top = absTop(lm), bot = absTop(ec) + ec.offsetHeight;
+        b = Math.min(b, bot - top < vh * 0.88 ? (top + bot) / 2 - vh / 2 : bot - vh + vh * 0.12);
+      }
       // da tastiera, anche qui una freccia porta al lavoro dopo (centrato nello schermo)
       const keys = cards.map((c) => { const m = $('.pfc__media', c); return absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2; });
       return { a, b, keys };
@@ -1775,8 +1992,14 @@ function setupSections() {
     }
   }
   // i due pulsanti del metodo: si attivano da soli o insieme; insieme compongono la frase di sintesi
-  snapEl($('.dp__cards'), 0.1);
-  snapEl($('.dp__join'), 0.1);
+  // le due card: affiancate, una fermata; su telefono sono una sotto l'altra e ognuna ha la sua fermata, al centro
+  const dpCards = $('.dp__cards');
+  if (dpCards) snapAdd(() => {
+    const vh = window.innerHeight;
+    if (window.innerWidth > 760) return [absTop(dpCards) - vh * 0.1];
+    return $$('.dpc', dpCards).map((c) => absTop(c) + c.offsetHeight / 2 - vh / 2);
+  });
+  snapEl($('.dp__join')); // dal suo bordo: il suggerimento dei bottoni, sopra, resta fuori
   const pbs = $$('.js-pb'), pbHint = $('.js-pb-hint');
   if (pbs.length && pbHint) {
     const SYN = ['Strategy decides what needs to happen.', 'Execution makes it happen.'];
@@ -1848,8 +2071,16 @@ function setupSections() {
   }
 
   // 08 CHIUSURA — il bottone si abbassa davvero quando lo premi (come quelli dell'inizio) e suona
-  snapEl($('.fx__promise'), 0.2);
-  snapEl($('.fx .base'), 0.1);
+  // la promessa con la fascia di azioni che scorre sopra: insieme, al centro dello schermo (il blocco sotto resta fuori)
+  snapAdd(() => {
+    const m = $('.fx .mq--acts'), pr = $('.fx__promise');
+    if (!m || !pr) return [];
+    const a = absTop(m), b = absTop(pr) + pr.offsetHeight - parseFloat(getComputedStyle(pr).paddingBottom);
+    const y = (a + b) / 2 - window.innerHeight / 2;
+    // su telefono l'ultimo passo del percorso, sopra, resterebbe tagliato in cima: la fascia sale vicino al bordo
+    return [window.innerWidth > 760 ? y : Math.max(y, a - window.innerHeight * 0.1)];
+  });
+  snapEl($('.fx .base'), 'c');
   snapEl($('.co'));
   snapEl($('.end'));
   $$('.end__btn').forEach((b) => {
@@ -1974,12 +2205,28 @@ function hoverFx(el) {
 }
 
 // nella hero, ogni tanto, una fascia di luce scende sulle due facce (se nessuno sta toccando i tasti)
+// a riposo, ogni 5-7 secondi, un glitch casuale scompone i volti per mezzo secondo (richiesta del committente)
+function faceGlitch() {
+  const who = Math.random() < 0.55 ? [0, 1] : [Math.random() < 0.5 ? 0 : 1];
+  const type = Math.floor(Math.random() * 3);
+  const G = { v: 0 };
+  const apply = () => who.forEach((i) => { const u = people[i].u; u.uGl.value = G.v; u.uGlT.value = type; });
+  const seed = () => who.forEach((i) => { people[i].u.uGlS.value = Math.random(); });
+  const tl = gsap.timeline({ onUpdate: apply, onComplete: () => { G.v = 0; apply(); } });
+  // scatti: pieno, quasi niente, pieno con un'altra forma, metà, pieno, poi si ricompone
+  [[0, 1], [0.07, 0.15], [0.12, 0.95], [0.2, 0.5], [0.27, 1], [0.36, 0.3]].forEach(([t, v]) => tl.add(() => { seed(); G.v = v; apply(); }, t));
+  tl.to(G, { v: 0, duration: 0.22, ease: 'power2.in' }, 0.42);
+  sfx.glitch(who.length > 1 ? 0 : who[0] ? 0.5 : -0.5);
+}
 function idleScan() {
   if (!useGL || reducedMotion) return;
-  setInterval(() => {
-    if (!heroShown || !presDone || S.scatter > 0.05 || performance.now() - hovAt < 3000 || document.hidden) return;
-    scan([0, 1], rgb(THEMES[current || 'blue'].glow), 0.18, 1.8);
-  }, 7000);
+  const next = () => setTimeout(() => {
+    const calm = heroShown && presDone && S.scatter < 0.05 && HOLD.i < 0 && !document.hidden && window.scrollY < window.innerHeight * 0.2
+      && !document.body.classList.contains('world-open') && !(mixer && mixer.isOpen());
+    if (calm) faceGlitch();
+    next();
+  }, 5000 + Math.random() * 2000);
+  next();
 }
 
 /* ------------------------------------------------------------------ */
@@ -2009,6 +2256,7 @@ function faceAt(x, y) {
   return best;
 }
 const HOLD = { i: -1, p: 0, open: false, tw: null, snd: null, sx: 0, sy: 0, touch: false };
+holdRef = HOLD;
 function setupWorlds() {
   const ring = $('.hold'), arc = $('.hold__arc', ring), label = $('.js-hold-t', ring);
   if (!ring) return;
@@ -2263,4 +2511,4 @@ if (auto && THEMES[auto]) {
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
   }, 100);
 }
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE, __bgm: bgm, __mixer: () => mixer, __SNAP: SNAP, __snapGo: snapGo, __lenis: lenis, __work: () => work });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __glitch: faceGlitch, __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE, __bgm: bgm, __mixer: () => mixer, __SNAP: SNAP, __snapGo: snapGo, __lenis: lenis, __work: () => work });
