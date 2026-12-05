@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>115 · Receipt Printer Scroll</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>115</b>Receipt Printer Scroll</p>
+		<p class="demo-hint">Scorri · scorri veloce e la carta sventola</p>
+
+		<header class="intro">
+			<p class="eyebrow">Demo · CSS 3D</p>
+			<h1>Una riga alla volta</h1>
+			<p class="lead">Una stampante termica sul bancone di una bottega inventata. Scorrendo stampa lo scontrino, la carta si piega verso di te e alla fine si strappa e cade.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="pin" aria-label="Stampante che emette uno scontrino di esempio">
+			<div class="stage">
+				<div class="world">
+					<div class="counter" aria-hidden="true">
+						<div class="counter__shadow"></div>
+						<div class="counter__landing"></div>
+					</div>
+					<div class="printer" aria-hidden="true">
+						<div class="pf pf--top"><span class="slot"></span><span class="cover"></span></div>
+						<div class="pf pf--front">
+							<span class="led"></span>
+							<span class="btn"></span>
+							<span class="grill"></span>
+						</div>
+						<div class="pf pf--left"></div>
+						<div class="pf pf--right"></div>
+					</div>
+					<div class="paper" aria-hidden="true"></div>
+					<div class="tearbar" aria-hidden="true"></div>
+				</div>
+			</div>
+			<aside class="side">
+				<p class="side__k">Bottega Esempio · cassa 1</p>
+				<p class="side__t"><span class="side__state">Stampa in corso</span></p>
+				<p class="side__n"><span class="side__riga">00</span> / <span class="side__tot">00</span> righe</p>
+			</aside>
+			<!-- versione leggibile dello scontrino per chi usa un lettore di schermo -->
+			<pre class="sr-only scontrino-testo"></pre>
+		</section>
+
+		<footer class="outro">
+			<p class="eyebrow">Fine</p>
+			<h2>Strappato e consegnato.</h2>
+			<p class="lead">Bottega, articoli e prezzi sono di esempio: lo scontrino non è un documento fiscale.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

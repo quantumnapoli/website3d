@@ -1,0 +1,15 @@
+{
+  "id": "133",
+  "slug": "smart_sticky_header",
+  "nome": "Smart Sticky Header",
+  "titolo": "Header che cambia forma con lo scroll",
+  "descrizione": "L'header è trasparente sopra l'hero, diventa una barra compatta smerigliata appena si scorre e, scendendo, si stringe in un'isola scura galleggiante con il nome della sezione corrente e la barra di avanzamento; tornando su si riapre in barra completa. Utile per pagine lunghe a sezioni, landing e cataloghi.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Smart Sticky Header",
+  "attivazione": ["scroll", "click", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Su schermi stretti la barra mostra solo logo e bottone Menu (pannello a discesa); l'isola si adatta alla larghezza e un tocco riporta in cima.",
+  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 800 }
+}

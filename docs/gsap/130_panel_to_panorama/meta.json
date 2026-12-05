@@ -1,0 +1,15 @@
+{
+  "id": "130",
+  "slug": "panel_to_panorama",
+  "nome": "Panel to Panorama",
+  "titolo": "Pannelli verticali che diventano panorami",
+  "descrizione": "Sequenza fissata di progetti: ogni foto sale dal basso come un pannello stretto in formato ritratto e si allarga (clip-path) fino al panorama a tutto schermo, coprendo il precedente che si scurisce e si ritrae. Il titolo enorme sale col pannello e le sue due parole si separano verso i margini mentre i bordi si aprono. Adatto ad archivi di progetti e portfolio di architettura o fotografia.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Image Transition Slider",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Su schermi stretti il pannello è più largo in proporzione e le due parole del titolo vanno su due righe, poi si separano verso i margini opposti.",
+  "poster_shot": { "scrollFrac": 0.2, "wait": 1500, "after": 800 }
+}

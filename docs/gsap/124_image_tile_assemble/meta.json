@@ -1,0 +1,15 @@
+{
+  "id": "124",
+  "slug": "image_tile_assemble",
+  "nome": "Image Tile Assemble",
+  "titolo": "Tessere che ricompongono una foto",
+  "descrizione": "In una sezione fissata 24 tessere ritagliate da un'unica foto fluttuano sparse attorno a un titolo, ruotate e in profondità; lo scroll le riporta nella loro cella a ondate dal centro verso i bordi, poi le giunture si chiudono in un'immagine a tutto schermo con un messaggio sopra. Adatto ad aperture di capitolo e reveal di una foto chiave.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Image Tile Assemble",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "In verticale la griglia diventa 4×6 e l'anello di partenza si allunga in altezza; lo scroll nativo guida il pin.",
+  "poster_shot": { "scrollFrac": 0.39, "wait": 1500, "after": 800 }
+}

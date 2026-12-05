@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>132 · Image Reveal Kit</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>132</b>Image Reveal Kit</p>
+		<p class="demo-hint">Scorri avanti e indietro</p>
+
+		<header class="rk-intro">
+			<p class="rk-kicker">Kit · 8 rivelazioni</p>
+			<h1>Otto modi di far<br>entrare una foto</h1>
+			<div class="rk-intro__side">
+				<p>Ogni immagine sceglie la sua rivelazione con un attributo. Entra mentre scorri giù, esce allo stesso modo quando lascia lo schermo, e torna indietro se risali.</p>
+				<code>&lt;figure data-reveal="iride"&gt;</code>
+			</div>
+		</header>
+
+		<main class="rk-list">
+			<figure class="rk-item rk-wide rk-a" data-reveal="zoom-clip">
+				<div class="rk-frame"><img src="assets/img/montagne.jpg" alt="Due persone nell'erba alta davanti alle montagne"></div>
+				<figcaption><span class="rk-n">01</span><span class="rk-name">Zoom con ritaglio</span><code>zoom-clip</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+			<figure class="rk-item rk-tall rk-b" data-reveal="otturatore">
+				<div class="rk-frame"><img src="../_media/2.jpg" alt="Ritratto su fondo azzurro"></div>
+				<figcaption><span class="rk-n">02</span><span class="rk-name">Otturatore</span><code>otturatore</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+			<figure class="rk-item rk-wide rk-c" data-reveal="piega-3d">
+				<div class="rk-frame"><img src="assets/img/telo.jpg" alt="Donna con un telo bianco mosso dal vento"></div>
+				<figcaption><span class="rk-n">03</span><span class="rk-name">Piega 3D</span><code>piega-3d</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+			<figure class="rk-item rk-tall rk-d" data-reveal="pixel">
+				<div class="rk-frame"><img src="../_media/5.jpg" alt="Ritratto su fondo rosa"></div>
+				<figcaption><span class="rk-n">04</span><span class="rk-name">Pixel</span><code>pixel</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+			<figure class="rk-item rk-wide rk-e" data-reveal="fette">
+				<div class="rk-frame"><img src="assets/img/cielo.jpg" alt="Donna a occhi chiusi sotto un cielo azzurro"></div>
+				<figcaption><span class="rk-n">05</span><span class="rk-name">Fette</span><code>fette</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+			<figure class="rk-item rk-tall rk-f" data-reveal="persiane">
+				<div class="rk-frame"><img src="../_media/3.jpg" alt="Ritratto con maglione rosso"></div>
+				<figcaption><span class="rk-n">06</span><span class="rk-name">Persiane</span><code>persiane</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+			<figure class="rk-item rk-sq rk-g" data-reveal="tessere">
+				<div class="rk-frame"><img src="assets/img/mano.jpg" alt="Figura con un fiore davanti al viso e un guanto arancione, in una cornice blu su fondo verde"></div>
+				<figcaption><span class="rk-n">07</span><span class="rk-name">Tessere</span><code>tessere</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+			<figure class="rk-item rk-tall rk-h" data-reveal="iride">
+				<div class="rk-frame"><img src="../_media/7.jpg" alt="Ritratto a occhi chiusi su fondo blu"></div>
+				<figcaption><span class="rk-n">08</span><span class="rk-name">Iride</span><code>iride</code><span class="rk-meter"><i></i></span></figcaption>
+			</figure>
+		</main>
+
+		<footer class="rk-outro">
+			<h2>Un attributo, una funzione</h2>
+			<p>Per aggiungere una foto basta un <code>data-reveal</code>; per una rivelazione nuova, una funzione in più nel registro.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

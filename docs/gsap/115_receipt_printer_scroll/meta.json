@@ -1,0 +1,15 @@
+{
+  "id": "115",
+  "slug": "receipt_printer_scroll",
+  "nome": "Receipt Printer Scroll",
+  "titolo": "Stampante termica che emette uno scontrino con lo scroll",
+  "descrizione": "In una sezione fissata una stampante termica in CSS 3D stampa riga per riga lo scontrino di una bottega inventata: la striscia, fatta di segmenti incernierati, si incurva verso chi guarda e sventola con la velocità dello scroll; alla fine si strappa lungo la perforazione e cade sul bancone. Adatto a riepiloghi d'ordine, menu e listini raccontati.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Receipt Printer Scroll",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["css", "canvas2d", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Scroll nativo col dito; la scena si ridimensiona sulla larghezza del telefono.",
+  "poster_shot": { "scrollFrac": 0.5, "wait": 1500, "after": 800 }
+}

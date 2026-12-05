@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>126 · Dolly Zoom Scroll</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>126</b>Dolly Zoom Scroll</p>
+		<p class="demo-hint">Scorri</p>
+
+		<header class="intro">
+			<p class="intro__eyebrow">Effetto vertigine · carrello indietro, obiettivo stretto</p>
+			<h1 class="intro__title">Il ritratto<br>resta fermo.</h1>
+			<div class="intro__foot">
+				<p class="intro__text">Scorrendo la camera arretra lungo il corridoio e nello stesso tempo stringe l'obiettivo: il soggetto in primo piano mantiene la stessa grandezza, mentre le porte alle sue spalle si avvicinano e si schiacciano una sull'altra.</p>
+				<p class="intro__scroll" aria-hidden="true">Scorri <span>↓</span></p>
+			</div>
+		</header>
+
+		<section class="vertigo" aria-label="Corridoio con un ritratto in primo piano ripreso con l'effetto vertigine">
+			<div class="vertigo__pin">
+				<canvas class="vertigo__canvas" aria-hidden="true"></canvas>
+				<div class="vertigo__grana" aria-hidden="true"></div>
+				<div class="vertigo__velo" aria-hidden="true"></div>
+				<div class="hud" aria-hidden="true">
+					<p class="hud__riga"><span class="hud__lab">Distanza</span><span class="hud__val hud__dist">2,6 m</span></p>
+					<p class="hud__riga"><span class="hud__lab">Focale</span><span class="hud__val hud__foc">21 mm</span></p>
+					<div class="hud__barra"><span></span></div>
+				</div>
+				<div class="vertigo__fine">
+					<p class="vertigo__fine-kicker">Stessa inquadratura, altro spazio</p>
+					<h2 class="vertigo__fine-titolo">Lei non si è mossa.<br>Il corridoio sì.</h2>
+				</div>
+			</div>
+		</section>
+
+		<section class="outro">
+			<p class="outro__kicker">Come funziona</p>
+			<p class="outro__text">La camera arretra da 2,6 a 26 metri e il campo visivo si stringe in modo che l'altezza inquadrata sul piano del ritratto resti costante: tan(fov/2) · distanza non cambia. Tutto ciò che sta dietro cambia scala, il soggetto no.</p>
+		</section>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

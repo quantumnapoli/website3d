@@ -1,0 +1,15 @@
+{
+  "id": "126",
+  "slug": "dolly_zoom_scroll",
+  "nome": "Dolly Zoom Scroll",
+  "titolo": "Effetto vertigine guidato dallo scroll",
+  "descrizione": "Dolly zoom vero in three.js dentro una sezione fissata: la camera arretra lungo un corridoio procedurale di porte e stringe il campo visivo in modo che il ritratto incorniciato in primo piano resti identico, mentre le porte alle sue spalle si avvicinano e si schiacciano; un indicatore mostra distanza e focale. Adatto a momenti di tensione narrativa o a presentare un oggetto contro uno spazio che cambia.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Dolly Zoom",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["three.js", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "adattato",
+  "note_mobile": "In verticale l'altezza inquadrata cresce perché il ritratto stia nella larghezza; lo scroll nativo guida il pin.",
+  "poster_shot": { "scrollFrac": 0.6, "wait": 1500, "after": 800 }
+}

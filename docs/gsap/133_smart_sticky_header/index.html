@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>133 · Smart Sticky Header</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>133</b>Smart Sticky Header</p>
+		<p class="demo-hint">Scorri giù e poi torna su · guarda l'header</p>
+
+		<!-- Header dimostrativo: tre forme (trasparente, barra smerigliata, isola) -->
+		<header class="hdr" data-state="top">
+			<div class="hdr__shell" aria-hidden="true">
+				<span class="hdr__glass"></span>
+				<span class="hdr__ink"></span>
+			</div>
+
+			<div class="hdr__full">
+				<a class="hdr__logo" href="#intro" data-go="#intro"><span class="hdr__mark" aria-hidden="true"></span>Penombra</a>
+				<nav class="hdr__nav" aria-label="Sezioni">
+					<a href="#collezione" data-go="#collezione">Collezione</a>
+					<a href="#materiali" data-go="#materiali">Materiali</a>
+					<a href="#processo" data-go="#processo">Processo</a>
+					<a href="#atelier" data-go="#atelier">Atelier</a>
+					<a href="#contatti" data-go="#contatti">Contatti</a>
+				</nav>
+				<a class="hdr__cta" href="#contatti" data-go="#contatti">Visita il laboratorio</a>
+				<button class="hdr__menu" type="button" aria-expanded="false" aria-controls="hdr-panel">Menu</button>
+			</div>
+
+			<div class="hdr__panel" id="hdr-panel" hidden>
+				<a href="#collezione" data-go="#collezione">Collezione</a>
+				<a href="#materiali" data-go="#materiali">Materiali</a>
+				<a href="#processo" data-go="#processo">Processo</a>
+				<a href="#atelier" data-go="#atelier">Atelier</a>
+				<a href="#contatti" data-go="#contatti">Contatti</a>
+			</div>
+
+			<button class="hdr__island" type="button" aria-label="Torna all'inizio della pagina" tabindex="-1">
+				<span class="isl__mark" aria-hidden="true"></span>
+				<span class="isl__name" aria-live="polite"><span>Introduzione</span></span>
+				<span class="isl__pct">0%</span>
+				<span class="isl__bar" aria-hidden="true"><i></i></span>
+			</button>
+		</header>
+
+		<main>
+			<section class="sec hero" id="intro" data-name="Introduzione">
+				<div class="hero__text">
+					<p class="kicker">Laboratorio di lampade da tavolo</p>
+					<h1>Luce piccola,<br>fatta per restare accesa.</h1>
+					<p class="lead">Disegniamo e costruiamo a mano lampade da tavolo in serie corte: vetro, metallo verniciato e carta, montati uno per uno sullo stesso banco.</p>
+				</div>
+				<figure class="hero__img">
+					<img src="assets/img/lampada-rossa.webp" alt="Lampada da tavolo rossa con paralume a cupola" width="716" height="616">
+				</figure>
+			</section>
+
+			<section class="sec coll" id="collezione" data-name="Collezione">
+				<header class="sec__head">
+					<p class="sec__num">01</p>
+					<h2>Collezione</h2>
+					<p>Sei modelli, tutti in prova sul banco in questo momento. I nomi vengono dal laboratorio, non dal catalogo.</p>
+				</header>
+				<ul class="coll__grid">
+					<li><figure><img src="assets/img/lampada-fungo.webp" alt="Lampada arancione a fungo" loading="lazy"><figcaption><b>Fungo</b><span>Vetro laccato</span></figcaption></figure></li>
+					<li><figure><img src="assets/img/lampada-ambra.webp" alt="Lampada con doppio paralume ambra" loading="lazy"><figcaption><b>Ambra</b><span>Vetro soffiato</span></figcaption></figure></li>
+					<li><figure><img src="assets/img/lampada-blu.webp" alt="Lampada blu orientabile" loading="lazy"><figcaption><b>Notturno</b><span>Acciaio verniciato</span></figcaption></figure></li>
+					<li><figure><img src="assets/img/lampada-verde.webp" alt="Lampada verde a stelo sottile" loading="lazy"><figcaption><b>Stelo</b><span>Metallo e cavo tessile</span></figcaption></figure></li>
+					<li><figure><img src="assets/img/lampada-carta.webp" alt="Lampada di carta a forma di bozzolo" loading="lazy"><figcaption><b>Bozzolo</b><span>Carta e bambù</span></figcaption></figure></li>
+					<li><figure><img src="assets/img/lampada-sfera.webp" alt="Lampada sferica arancione" loading="lazy"><figcaption><b>Eclissi</b><span>Alluminio tornito</span></figcaption></figure></li>
+				</ul>
+			</section>
+
+			<section class="sec mat" id="materiali" data-name="Materiali">
+				<header class="sec__head">
+					<p class="sec__num">02</p>
+					<h2>Materiali</h2>
+					<p>Pochi, scelti per come trattengono e lasciano andare la luce.</p>
+				</header>
+				<div class="mat__body">
+					<figure class="mat__img"><img src="assets/img/lampada-cielo.webp" alt="Lampada con paralume azzurro e base verde" loading="lazy"></figure>
+					<dl class="mat__list">
+						<div><dt>Vetro soffiato</dt><dd>Spessore irregolare, quindi una luce che non è mai uguale da un lato all'altro.</dd></div>
+						<div><dt>Acciaio verniciato a polvere</dt><dd>Colori pieni e opachi che non riflettono la lampadina negli occhi.</dd></div>
+						<div><dt>Carta di gelso</dt><dd>Filtra la luce come una tenda: il bozzolo si accende tutto, senza un punto caldo.</dd></div>
+						<div><dt>Cavo in tessuto</dt><dd>Lungo due metri, perché il tavolo raramente è vicino alla presa.</dd></div>
+					</dl>
+				</div>
+			</section>
+
+			<section class="sec proc" id="processo" data-name="Processo">
+				<header class="sec__head">
+					<p class="sec__num">03</p>
+					<h2>Processo</h2>
+					<p>Quattro passaggi, nello stesso ordine per ogni pezzo.</p>
+				</header>
+				<ol class="proc__steps">
+					<li><span>01</span><h3>Disegno</h3><p>Il profilo nasce a matita in scala reale, poi diventa una dima in compensato.</p></li>
+					<li><span>02</span><h3>Forma</h3><p>Il vetro viene soffiato nella dima, il metallo tornito sullo stesso profilo.</p></li>
+					<li><span>03</span><h3>Colore</h3><p>Verniciatura in tre mani sottili, con una giornata di riposo fra una e l'altra.</p></li>
+					<li><span>04</span><h3>Prova</h3><p>Ogni lampada resta accesa una notte intera sul banco prima di essere imballata.</p></li>
+				</ol>
+			</section>
+
+			<section class="sec atelier" id="atelier" data-name="Atelier">
+				<header class="sec__head">
+					<p class="sec__num">04</p>
+					<h2>Atelier</h2>
+				</header>
+				<div class="atelier__body">
+					<blockquote>Lavoriamo in una stanza con una sola finestra. Le lampade le proviamo di sera, quando servono davvero.</blockquote>
+					<figure><img src="assets/img/lampada-fungo.webp" alt="Lampada a fungo arancione sul banco" loading="lazy"></figure>
+				</div>
+			</section>
+
+			<section class="sec contatti" id="contatti" data-name="Contatti">
+				<header class="sec__head">
+					<p class="sec__num">05</p>
+					<h2>Contatti</h2>
+				</header>
+				<div class="contatti__body">
+					<p class="contatti__big">Il laboratorio è aperto su appuntamento.</p>
+					<p>Questa pagina è un esempio: nomi, testi e modelli sono dimostrativi.</p>
+				</div>
+			</section>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

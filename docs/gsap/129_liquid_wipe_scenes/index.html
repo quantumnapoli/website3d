@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>129 · Liquid Wipe Scenes</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>129</b>Liquid Wipe Scenes</p>
+		<p class="demo-hint">Scorri piano, poi di scatto, poi torna indietro</p>
+
+		<header class="lw-intro">
+			<p class="lw-kicker">Cinque scene · un bordo d'acqua</p>
+			<h1>Le scene salgono<br>come una marea</h1>
+			<div class="lw-intro__foot">
+				<p>Il bordo di ogni scena è una fila di punti legati da molle. Si gonfia con la velocità dello scroll, fa onde se scorri di scatto, si incava quando torni indietro e si distende quando la scena si posa.</p>
+				<p class="lw-scroll" aria-hidden="true">Scorri <span>↓</span></p>
+			</div>
+		</header>
+
+		<section class="lw-pin" aria-label="Sequenza di scene">
+			<canvas class="lw-canvas" aria-hidden="true"></canvas>
+			<ol class="lw-scenes">
+				<li data-src="assets/img/terra.jpg" data-fx="0.45" data-tone="#f4ede4"><img src="assets/img/terra.jpg" alt="Due figure su un terreno di argilla rossa"><h2>Argilla</h2><p>Primo giorno · la cava al mattino</p></li>
+				<li data-src="assets/img/cielo.jpg" data-fx="0.5" data-tone="#ffffff"><img src="assets/img/cielo.jpg" alt="Donna a occhi chiusi sotto un cielo azzurro"><h2>Azzurro</h2><p>Secondo giorno · solo cielo</p></li>
+				<li data-src="assets/img/sabbia.jpg" data-fx="0.5" data-tone="#f6efe6"><img src="assets/img/sabbia.jpg" alt="Donna con un velo verde petrolio e occhiali da sole nel deserto"><h2>Velo</h2><p>Terzo giorno · sabbia e ottanio</p></li>
+				<li data-src="assets/img/altopiano.jpg" data-fx="0.34" data-tone="#ffffff"><img src="assets/img/altopiano.jpg" alt="Due persone nell'erba alta davanti alle montagne"><h2>Altopiano</h2><p>Quarto giorno · erba secca</p></li>
+				<li data-src="assets/img/vento.jpg" data-fx="0.48" data-tone="#ffffff"><img src="assets/img/vento.jpg" alt="Donna con un telo bianco mosso dal vento su una collina"><h2>Vento</h2><p>Ultimo giorno · il telo si alza</p></li>
+			</ol>
+			<p class="lw-speed" aria-hidden="true"><span>velocità</span><i><b></b></i></p>
+		</section>
+
+		<footer class="lw-outro">
+			<h2>L'acqua si è calmata</h2>
+			<p>Risali la pagina: il bordo si incava e le scene tornano giù una dopo l'altra.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

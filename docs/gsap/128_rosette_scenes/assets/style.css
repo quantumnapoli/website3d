@@ -1,0 +1,94 @@
+/* 128 · Rosette Scenes */
+:root {
+	--fondo: #0e0d0b;
+	--testo: #f1ece2;
+	--tenue: #a9a397;
+	--accento: #e9c98f;
+	--sans: "Inter Display", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--serif: "Bitstream Charter", Charter, "Iowan Old Style", Georgia, serif;
+	--m: clamp(20px, 5vw, 80px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--testo);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* ---------- introduzione ---------- */
+.rs-intro {
+	min-height: 100svh;
+	padding: clamp(110px, 18vh, 200px) var(--m) 80px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+	grid-template-rows: auto 1fr auto;
+	column-gap: 48px;
+	align-items: end;
+	position: relative;
+}
+.rs-kicker {
+	grid-column: 1 / -1; margin: 0 0 28px;
+	font: 500 13px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accento);
+}
+.rs-intro h1 {
+	margin: 0; align-self: start;
+	font: 400 clamp(46px, 8.4vw, 136px)/0.92 var(--serif);
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+.rs-lead { margin: 0; align-self: start; color: var(--tenue); font-size: clamp(16px, 1.25vw, 19px); max-width: 38ch; text-wrap: pretty; }
+.rs-scroll {
+	grid-column: 1 / -1; margin: 64px 0 0; display: flex; align-items: center; gap: 14px;
+	font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--tenue);
+}
+.rs-scroll span { width: 1px; height: 56px; background: linear-gradient(var(--accento), transparent); animation: rs-goccia 2.2s ease-in-out infinite; transform-origin: top; }
+@keyframes rs-goccia { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ---------- sezione fissata ---------- */
+.rs-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: #000; }
+.rs-canvas, .rs-trace { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rs-trace { pointer-events: none; overflow: visible; }
+.rs-trace path { fill: none; stroke: #f6ead2; stroke-width: 0.9; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+
+/* le foto restano nel DOM per alt e fallback; con WebGL attivo non si vedono */
+.rs-scenes { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
+.rs-scenes li { position: absolute; inset: 0; }
+.rs-scenes li:not(:first-child) { visibility: hidden; }
+.rs-scenes img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rs-scenes h2, .rs-scenes p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.has-webgl .rs-scenes { visibility: hidden; }
+
+.rs-hud {
+	position: absolute; inset: auto 0 0 0;
+	padding: 0 var(--m) clamp(64px, 11vh, 110px);
+	display: flex; align-items: flex-end; justify-content: space-between; gap: 32px;
+	pointer-events: none;
+	background: linear-gradient(transparent, rgba(8, 7, 5, 0.55));
+}
+.rs-count {
+	margin: 0; display: flex; align-items: center; gap: 12px;
+	font: 500 14px/1 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0.06em; color: var(--testo);
+	order: 2;
+}
+.rs-count i { width: 56px; height: 1px; background: rgba(241, 236, 226, 0.45); }
+.rs-caption { max-width: 34rem; }
+.rs-title {
+	margin: 0; font: 400 clamp(44px, 7vw, 112px)/0.95 var(--serif); letter-spacing: -0.03em;
+	text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+.rs-text { margin: 14px 0 0; font-size: clamp(15px, 1.15vw, 18px); color: rgba(241, 236, 226, 0.86); max-width: 34ch; }
+
+/* ---------- chiusura ---------- */
+.rs-outro { min-height: 80svh; padding: clamp(90px, 16vh, 180px) var(--m); display: grid; align-content: center; gap: 18px; }
+.rs-outro h2 { margin: 0; font: 400 clamp(40px, 6vw, 96px)/1 var(--serif); letter-spacing: -0.03em; }
+.rs-outro p { margin: 0; color: var(--tenue); max-width: 44ch; font-size: clamp(16px, 1.2vw, 19px); }
+
+@media (max-width: 760px) {
+	.rs-intro { grid-template-columns: 1fr; row-gap: 28px; padding-top: 96px; }
+	.rs-hud { flex-direction: column; align-items: flex-start; gap: 18px; padding-bottom: 76px; }
+	.rs-count { order: 0; }
+}

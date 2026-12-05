@@ -1,0 +1,85 @@
+/* 132 · Image Reveal Kit */
+:root {
+	--fondo: #ebe8e1;
+	--testo: #171614;
+	--tenue: #6f6b63;
+	--linea: rgba(23, 22, 20, 0.16);
+	--accento: #d2452a;
+	--sans: "Inter Display", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--m: clamp(18px, 4.5vw, 72px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--testo);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+code { font: 500 0.82em/1 var(--mono); }
+
+.rk-intro {
+	min-height: 92svh;
+	padding: clamp(110px, 18vh, 190px) var(--m) clamp(56px, 9vh, 96px);
+	display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); column-gap: 48px; align-content: space-between;
+}
+.rk-kicker { grid-column: 1 / -1; margin: 0 0 22px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accento); }
+.rk-intro h1 { margin: 0; font-weight: 600; font-size: clamp(48px, 8.6vw, 140px); line-height: 0.9; letter-spacing: -0.055em; }
+.rk-intro__side { align-self: end; display: grid; gap: 18px; justify-items: start; }
+.rk-intro__side p { margin: 0; color: var(--tenue); font-size: clamp(16px, 1.2vw, 18px); text-wrap: pretty; }
+.rk-intro__side code { padding: 9px 12px; border-radius: 4px; background: var(--testo); color: var(--fondo); font-size: 13px; }
+
+/* ---------- elenco editoriale ---------- */
+.rk-list {
+	padding: 0 var(--m);
+	display: grid;
+	grid-template-columns: repeat(12, minmax(0, 1fr));
+	column-gap: clamp(14px, 2vw, 28px);
+	row-gap: clamp(90px, 16vh, 180px);
+}
+.rk-item { margin: 0; }
+.rk-a { grid-column: 1 / span 7; }
+.rk-b { grid-column: 9 / span 4; margin-top: 22vh; }
+.rk-c { grid-column: 3 / span 9; }
+.rk-d { grid-column: 1 / span 4; }
+.rk-e { grid-column: 6 / span 7; align-self: end; }
+.rk-f { grid-column: 2 / span 4; }
+.rk-g { grid-column: 7 / span 5; margin-top: 18vh; }
+.rk-h { grid-column: 4 / span 5; }
+
+.rk-frame { position: relative; overflow: hidden; background: #dcd7cd; }
+.rk-wide .rk-frame { aspect-ratio: 3 / 2; }
+.rk-tall .rk-frame { aspect-ratio: 3 / 4; }
+.rk-sq .rk-frame { aspect-ratio: 1 / 1; }
+.rk-frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* le parti costruite dalle funzioni di rivelazione */
+.rk-part { position: absolute; overflow: hidden; }
+.rk-part img { position: absolute; object-fit: cover; display: block; max-width: none; }
+.rk-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+figcaption {
+	display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 14px; row-gap: 10px;
+	margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linea);
+}
+.rk-n { font: 500 13px/1 var(--mono); color: var(--tenue); }
+.rk-name { font-size: clamp(18px, 1.5vw, 22px); font-weight: 600; letter-spacing: -0.01em; }
+figcaption code { padding: 5px 8px; border-radius: 3px; border: 1px solid var(--linea); color: var(--tenue); font-size: 12px; }
+.rk-meter { grid-column: 1 / -1; height: 2px; background: var(--linea); position: relative; overflow: hidden; }
+.rk-meter i { position: absolute; inset: 0; background: var(--testo); transform-origin: left; transform: scaleX(0); }
+
+.rk-outro { min-height: 80svh; padding: clamp(110px, 18vh, 200px) var(--m); display: grid; align-content: center; gap: 18px; }
+.rk-outro h2 { margin: 0; font-weight: 600; font-size: clamp(40px, 6.4vw, 104px); line-height: 0.95; letter-spacing: -0.05em; }
+.rk-outro p { margin: 0; color: var(--tenue); font-size: clamp(16px, 1.2vw, 19px); max-width: 48ch; }
+
+@media (max-width: 760px) {
+	.rk-intro { grid-template-columns: 1fr; row-gap: 28px; align-content: start; }
+	.rk-intro__side { margin-top: auto; }
+	.rk-list { row-gap: 84px; }
+	.rk-item { grid-column: 1 / -1 !important; margin-top: 0 !important; }
+	.rk-tall, .rk-sq { width: 84%; }
+	.rk-b, .rk-f, .rk-h { justify-self: end; }
+}

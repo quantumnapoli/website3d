@@ -1,0 +1,15 @@
+{
+  "id": "134",
+  "slug": "stained_glass_light",
+  "nome": "Stained Glass Light",
+  "titolo": "Luce colorata di una vetrata sulla pagina",
+  "descrizione": "Una vetrata a piombo generata in SVG (rosone, lancette, tessere triangolari) proietta sulla pagina macchie di luce colorata in blend overlay e screen: con lo scroll la proiezione scivola, si inclina, si allunga e si sfoca come se il sole attraversasse la giornata, mentre testo e schede restano leggibili. Adatta a pagine editoriali, musei, luoghi e racconti di atmosfera.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Stained Glass Window Light Effect",
+  "attivazione": ["scroll", "scrub"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "svg", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Su schermi stretti la vetrata apre la pagina e la luce si accende quando il testo arriva sotto di lei; la proiezione è più larga e meno inclinata.",
+  "poster_shot": { "scrollFrac": 0.3, "wait": 1500, "after": 800 }
+}

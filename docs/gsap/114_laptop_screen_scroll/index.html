@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>114 · Laptop Screen Scroll</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>114</b>Laptop Screen Scroll</p>
+		<p class="demo-hint">Scorri · lo schermo diventa la pagina</p>
+
+		<header class="intro">
+			<p class="eyebrow">Demo · CSS 3D</p>
+			<h1>Entra nello schermo</h1>
+			<p class="lead">Un portatile chiuso sul tavolo. Scorrendo si apre, la camera si avvicina e il sito che mostra diventa la pagina in cui continui a scorrere.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="pin" aria-label="Portatile che si apre e mostra un sito">
+			<div class="stage">
+				<div class="cam">
+					<div class="laptop">
+						<div class="shadow" aria-hidden="true"></div>
+						<div class="base" aria-hidden="true">
+							<div class="deck">
+								<div class="deck__vent"></div>
+								<div class="deck__row">
+									<div class="grille"></div>
+									<div class="keys"></div>
+									<div class="grille"></div>
+								</div>
+								<div class="trackpad"></div>
+								<div class="deck__notch"></div>
+							</div>
+							<div class="edge edge--front"></div>
+							<div class="edge edge--left"></div>
+							<div class="edge edge--right"></div>
+						</div>
+						<div class="lid">
+							<div class="lid__back" aria-hidden="true"></div>
+							<div class="lid__edge" aria-hidden="true"></div>
+							<div class="lid__front">
+								<div class="screen">
+									<!-- primo schermo del sito dimostrativo: alla fine dello zoom coincide con la finestra -->
+									<div class="site site--hero">
+										<nav class="nav">
+											<span class="nav__logo">Fornace</span>
+											<span class="nav__links"><span>Laboratorio</span><span>Pezzi</span><span>Corsi</span><span>Contatti</span></span>
+										</nav>
+										<div class="hero">
+											<div class="hero__text">
+												<p class="kicker">Ceramiche a mano · sito dimostrativo</p>
+												<h2>Terra, fuoco e pazienza.</h2>
+												<p class="hero__sub">Un piccolo laboratorio immaginario: ciotole, brocche e vasi torniti uno alla volta e cotti a legna.</p>
+											</div>
+											<div class="hero__art" aria-hidden="true">
+												<span class="vaso vaso--alto"></span>
+												<span class="vaso vaso--tondo"></span>
+												<span class="vaso vaso--ciotola"></span>
+												<span class="piano"></span>
+											</div>
+										</div>
+									</div>
+									<div class="screen__off" aria-hidden="true"></div>
+									<div class="screen__glare" aria-hidden="true"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- il resto del sito: continua sotto lo schermo senza stacchi -->
+		<main class="site site--rest">
+			<section class="blocco">
+				<p class="kicker">01 · Il laboratorio</p>
+				<h3>Ogni pezzo passa per sette mani prima di arrivare sul tavolo.</h3>
+				<p class="testo">Impasto, tornio, rifinitura, prima cottura, smalto, seconda cottura, controllo. Le parole qui sono segnaposto: il sito serve a mostrare che lo schermo del portatile è diventato la pagina.</p>
+			</section>
+			<section class="blocco">
+				<p class="kicker">02 · Pezzi di esempio</p>
+				<ul class="pezzi">
+					<li><span class="pezzo pezzo--a" aria-hidden="true"></span><b>Ciotola bassa</b><span>gres, smalto cenere</span></li>
+					<li><span class="pezzo pezzo--b" aria-hidden="true"></span><b>Brocca</b><span>terracotta, ingobbio bianco</span></li>
+					<li><span class="pezzo pezzo--c" aria-hidden="true"></span><b>Vaso alto</b><span>gres, smalto ferro</span></li>
+				</ul>
+			</section>
+			<footer class="chiusura">
+				<p class="kicker">Fine della demo</p>
+				<p class="chiusura__t">Torna su: lo schermo si richiude in senso inverso.</p>
+			</footer>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

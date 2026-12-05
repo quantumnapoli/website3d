@@ -1,0 +1,15 @@
+{
+  "id": "131",
+  "slug": "scroll_hotspot_tour",
+  "nome": "Scroll Hotspot Tour",
+  "titolo": "Tour a tappe su una mappa guidato dallo scroll",
+  "descrizione": "Una mappa illustrata generata in SVG attraversata da una camera: lo scroll di una sezione fissata vola e ingrandisce su un punto per capitolo, con marcatore numerato, scheda e percorso che si disegna. Una cronologia numerata a lato è collegata al marcatore attivo da una linea guida e permette di saltare alle tappe. Adatto a itinerari, storie di luoghi, cantieri e timeline geografiche.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Scroll Hotspot Tour",
+  "attivazione": ["scroll", "pin", "scrub", "click", "touch"],
+  "tecnica": ["svg", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "adattato",
+  "note_mobile": "Su schermi stretti la cronologia diventa una barra di numeri in alto (tappabili) e la scheda scende in basso; la linea guida parte dal numero attivo.",
+  "poster_shot": { "scrollFrac": 0.36, "wait": 1500, "after": 800 }
+}

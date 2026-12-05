@@ -1,0 +1,15 @@
+{
+  "id": "135",
+  "slug": "word_reel_headline",
+  "nome": "Word Reel Headline",
+  "titolo": "Titolo a rulli di parole",
+  "descrizione": "Un titolo composto da quattro rulli verticali di parole (soggetto, verbo, oggetto, complemento) montati su tamburi CSS 3D: il bottone Gira li fa ruotare con sfocatura di movimento e li ferma da sinistra a destra con un piccolo sovra-allungamento nella tacca; ogni rullo si trascina anche da solo, con inerzia e aggancio alla parola. Adatto a hero giocosi, generatori di slogan e pagine campagna.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Slot Reel Headline",
+  "attivazione": ["click", "drag", "touch"],
+  "tecnica": ["gsap", "css"],
+  "mobile": "ok",
+  "note_mobile": "I rulli si impilano uno per riga; si trascinano col dito in verticale e il bottone Gira funziona al tocco.",
+  "poster_shot": { "scrollFrac": 0, "wait": 1500, "after": 800 }
+}

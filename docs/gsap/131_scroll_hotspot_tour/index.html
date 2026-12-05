@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>131 · Scroll Hotspot Tour</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>131</b>Scroll Hotspot Tour</p>
+		<p class="demo-hint">Scorri · tocca una tappa per saltarci</p>
+
+		<header class="ht-intro">
+			<p class="ht-kicker">Itinerario a piedi · una giornata</p>
+			<h1>L'isola in sei tappe</h1>
+			<p class="ht-lead">Una sola mappa disegnata, una camera che la attraversa. Ogni capitolo vola su un punto, lo segna con un numero e lo collega alla sua riga nella cronologia.</p>
+			<p class="ht-scroll" aria-hidden="true">Scorri per partire</p>
+		</header>
+
+		<section class="ht-pin" aria-label="Mappa dell'itinerario">
+			<svg class="ht-map" role="img" aria-label="Mappa illustrata di un'isola immaginaria con il percorso delle sei tappe" preserveAspectRatio="none"></svg>
+			<div class="ht-markers" aria-hidden="true"></div>
+			<svg class="ht-leader" aria-hidden="true"><path></path><circle r="3.5"></circle></svg>
+
+			<nav class="ht-timeline" aria-label="Cronologia delle tappe">
+				<p class="ht-timeline__head">Isola di Ponente</p>
+				<ol></ol>
+			</nav>
+
+			<article class="ht-card" aria-live="polite">
+				<p class="ht-card__top"><span class="ht-card__n">01</span><span class="ht-card__time">ore 08:10</span><span class="ht-card__km">km 0,0</span></p>
+				<h2 class="ht-card__title">Il molo</h2>
+				<p class="ht-card__text"></p>
+			</article>
+
+			<div class="ht-compass" aria-hidden="true">
+				<svg viewBox="-30 -30 60 60"><circle r="26" fill="none" stroke="currentColor" stroke-width="1"></circle><path d="M0 -24 L5 0 L0 24 L-5 0 Z" fill="none" stroke="currentColor" stroke-width="1"></path><path d="M0 -24 L5 0 L-5 0 Z" fill="currentColor"></path><text y="-31" text-anchor="middle">N</text></svg>
+			</div>
+		</section>
+
+		<footer class="ht-outro">
+			<h2>Ritorno in barca</h2>
+			<p>La mappa, i luoghi e gli orari di questa pagina sono inventati.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "id": "132",
+  "slug": "image_reveal_kit",
+  "nome": "Image Reveal Kit",
+  "titolo": "Kit di rivelazioni foto allo scroll",
+  "descrizione": "Pagina con otto foto, ognuna con un attributo data-reveal che sceglie la rivelazione legata allo scroll in entrata e in uscita: zoom con ritaglio, otturatore, piega 3D, pixel su canvas, fette, persiane, tessere e iride. Il codice è un registro di funzioni (una per tipo) attivate dall'attributo: per aggiungerne una basta una funzione che restituisce update(p).",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Image and Video Reveal Kit",
+  "attivazione": ["scroll", "scrub", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "canvas2d", "css", "svg"],
+  "mobile": "ok",
+  "note_mobile": "Su schermi stretti le foto vanno in colonna singola; le rivelazioni seguono lo scroll nativo, ammorbidite con quickTo.",
+  "poster_shot": { "scrollFrac": 0.34, "wait": 1500, "after": 800 }
+}

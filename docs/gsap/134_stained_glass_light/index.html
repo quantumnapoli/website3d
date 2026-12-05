@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>134 · Stained Glass Light</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>134</b>Stained Glass Light</p>
+		<p class="demo-hint">Scorri: la luce della vetrata segue il sole</p>
+
+		<div class="page">
+			<!-- parete con la vetrata (generata in script.js) -->
+			<aside class="wall">
+				<div class="wall__inner">
+					<div class="window" aria-label="Vetrata a piombo con rosone e due lancette" role="img"></div>
+					<p class="clock"><span class="clock__label">Ora del sole</span><span class="clock__time">09:00</span></p>
+				</div>
+			</aside>
+
+			<!-- pagina che riceve la luce -->
+			<main class="floor">
+				<header class="intro">
+					<p class="kicker">Esercizio di luce · una giornata in una pagina</p>
+					<h1>La vetrata<br>tiene il tempo.</h1>
+					<p class="lead">Dalla finestra a piombo entra una luce a tessere. Mentre scorri, il sole attraversa il cielo: le macchie colorate scivolano sul testo, si allungano e diventano più morbide verso sera.</p>
+				</header>
+
+				<section class="hours" aria-label="Le ore della luce">
+					<article class="card">
+						<p class="card__time">09:00</p>
+						<h2>Mattino</h2>
+						<p>Il sole è basso e di lato: le tessere si proiettano nitide, con i piombi ancora leggibili come linee sottili.</p>
+					</article>
+					<article class="card">
+						<p class="card__time">12:30</p>
+						<h2>Mezzogiorno</h2>
+						<p>La luce scende quasi a piombo: la macchia si accorcia, i colori sono pieni e caldi al centro.</p>
+					</article>
+					<article class="card">
+						<p class="card__time">16:00</p>
+						<h2>Pomeriggio</h2>
+						<p>La proiezione si inclina e si stira sul pavimento; i bordi delle tessere cominciano a fondersi.</p>
+					</article>
+					<article class="card">
+						<p class="card__time">19:00</p>
+						<h2>Tramonto</h2>
+						<p>Resta un alone lungo e ambrato: la forma della finestra si indovina appena, il colore invece rimane.</p>
+					</article>
+				</section>
+
+				<section class="glass" aria-label="I vetri">
+					<h2>Quattro vetri, un solo piombo</h2>
+					<ul class="swatches">
+						<li><i style="--c:#2a56c6"></i><b>Cobalto</b><span>Ai margini, raffredda la luce del mattino.</span></li>
+						<li><i style="--c:#c4283a"></i><b>Rubino</b><span>Sparso, fa da punto caldo nella macchia.</span></li>
+						<li><i style="--c:#f2b93b"></i><b>Ambra</b><span>Al centro, è il colore che resta fino a sera.</span></li>
+						<li><i style="--c:#2b9a62"></i><b>Smeraldo</b><span>Nel rosone, tiene insieme il disegno.</span></li>
+					</ul>
+				</section>
+
+				<section class="outro">
+					<p>La pagina resta leggibile in ogni momento: la luce si somma al fondo in modalità <em>overlay</em>, che schiarisce la pietra ma lascia scuro l'inchiostro.</p>
+				</section>
+			</main>
+		</div>
+
+		<!-- la luce proiettata: livello fisso sopra la pagina, che non intercetta il puntatore -->
+		<div class="light light--overlay" aria-hidden="true">
+			<div class="light__patch">
+				<div class="light__layer light__layer--sharp"></div>
+				<div class="light__layer light__layer--soft"></div>
+			</div>
+			<div class="light__warm"></div>
+		</div>
+		<div class="light light--screen" aria-hidden="true">
+			<div class="light__patch">
+				<div class="light__layer light__layer--glow"></div>
+			</div>
+		</div>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

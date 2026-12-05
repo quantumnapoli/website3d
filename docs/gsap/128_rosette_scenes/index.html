@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>128 · Rosette Scenes</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>128</b>Rosette Scenes</p>
+		<p class="demo-hint">Scorri avanti e indietro</p>
+
+		<header class="rs-intro">
+			<p class="rs-kicker">Cinque scene, un solo foro</p>
+			<h1>Ogni scena si apre<br>da un forellino</h1>
+			<p class="rs-lead">Al centro dell'immagine nasce un rosone tracciato come uno spirografo. Gli anelli girano in versi opposti e si fermano allineati quando la scena seguente ha riempito lo schermo.</p>
+			<p class="rs-scroll" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="rs-pin" aria-label="Sequenza di scene">
+			<canvas class="rs-canvas" aria-hidden="true"></canvas>
+			<svg class="rs-trace" aria-hidden="true" viewBox="-1 -1 2 2" preserveAspectRatio="xMidYMid meet"><g><path></path></g></svg>
+
+			<!-- testo alternativo e fallback: le stesse foto restano nel DOM -->
+			<ol class="rs-scenes">
+				<li data-src="assets/img/canyon.jpg" data-fx="0.42"><img src="assets/img/canyon.jpg" alt="Due figure su un terreno di argilla rossa"><h2>Terra rossa</h2><p>Argilla, polvere e ombre corte a mezzogiorno.</p></li>
+				<li data-src="assets/img/montagne.jpg" data-fx="0.36"><img src="assets/img/montagne.jpg" alt="Due persone nell'erba alta con le montagne alle spalle"><h2>Quota mille</h2><p>Erba secca, aria fina e la catena in controluce.</p></li>
+				<li data-src="assets/img/muro.jpg" data-fx="0.5"><img src="assets/img/muro.jpg" alt="Figura in nero davanti a un muro color sabbia"><h2>Muro di sabbia</h2><p>Una sola parete, un cielo intero sopra.</p></li>
+				<li data-src="assets/img/velo.jpg" data-fx="0.5"><img src="assets/img/velo.jpg" alt="Donna con un telo bianco mosso dal vento"><h2>Vento bianco</h2><p>Il telo tira, la collina resta ferma.</p></li>
+				<li data-src="assets/img/dune.jpg" data-fx="0.52"><img src="assets/img/dune.jpg" alt="Due persone abbracciate tra cumuli di sabbia grigia"><h2>Dune grigie</h2><p>L'ultima scena si chiude dove era cominciata: al centro.</p></li>
+			</ol>
+
+			<div class="rs-hud">
+				<p class="rs-count"><span class="rs-cur">01</span><i></i><span class="rs-tot">05</span></p>
+				<div class="rs-caption" aria-live="polite">
+					<h2 class="rs-title">Terra rossa</h2>
+					<p class="rs-text">Argilla, polvere e ombre corte a mezzogiorno.</p>
+				</div>
+			</div>
+		</section>
+
+		<footer class="rs-outro">
+			<h2>Fine della sequenza</h2>
+			<p>Torna su: i rosoni si richiudono nel loro forellino, anello dopo anello.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

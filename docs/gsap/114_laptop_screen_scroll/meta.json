@@ -1,0 +1,15 @@
+{
+  "id": "114",
+  "slug": "laptop_screen_scroll",
+  "nome": "Laptop Screen Scroll",
+  "titolo": "Il portatile si apre e lo schermo diventa la pagina",
+  "descrizione": "Un portatile in CSS 3D, fissato a schermo, apre il coperchio con lo scroll; poi la camera si avvicina finché lo schermo coincide esattamente con la finestra e il sito mostrato diventa la pagina vera, che continua a scorrere senza stacchi. Adatto a presentare un prodotto digitale o un portfolio web.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Laptop Screen Scroll",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["css", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Scroll nativo col dito; in verticale lo schermo si ingrandisce fino a coprire la finestra e il sito è impaginato per la larghezza del telefono.",
+  "poster_shot": { "scrollFrac": 0.3, "wait": 1500, "after": 800 }
+}

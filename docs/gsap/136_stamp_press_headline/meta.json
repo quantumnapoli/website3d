@@ -1,0 +1,15 @@
+{
+  "id": "136",
+  "slug": "stamp_press_headline",
+  "nome": "Stamp Press Headline",
+  "titolo": "Timbro di gomma che lascia l'impronta",
+  "descrizione": "Un timbro di gomma disegnato in SVG scende con forza sul titolo di un foglio: carica, colpo, gomma che si schiaccia, piccolo affondo della pagina e risalita. L'impronta è HTML vero filtrato da un filtro SVG con turbolenza a seme casuale e maschera di pressione, quindi zone secche e bordi cambiano a ogni colpo. Parte da solo quando il foglio entra nello schermo; click o tap per timbrare altrove. Adatto a badge di stato, conferme, pagine di prezzi o di approvazione.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Stamp Press Headline",
+  "attivazione": ["scroll", "click", "mouse", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "svg", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch il timbro riposa sotto al foglio e, al tocco, vola sul punto toccato e preme; il primo colpo parte da solo all'ingresso del foglio.",
+  "poster_shot": { "scrollFrac": 0.5, "wait": 2600, "after": 800 }
+}

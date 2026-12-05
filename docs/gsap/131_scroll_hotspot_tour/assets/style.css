@@ -1,0 +1,139 @@
+/* 131 · Scroll Hotspot Tour */
+:root {
+	--carta: #f1eadb;
+	--inchiostro: #2d2a24;
+	--tenue: #786f60;
+	--accento: #c4532d;
+	--mare: #c3d6d5;
+	--sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--serif: "Bitstream Charter", Charter, "Iowan Old Style", Georgia, serif;
+	--m: clamp(16px, 3vw, 44px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--carta);
+	color: var(--inchiostro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+.ht-intro {
+	min-height: 100svh;
+	padding: clamp(110px, 18vh, 190px) var(--m) 64px;
+	display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); column-gap: 48px; align-content: space-between;
+}
+.ht-kicker { grid-column: 1 / -1; margin: 0 0 22px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accento); }
+.ht-intro h1 { margin: 0; font: 400 clamp(52px, 9vw, 150px)/0.9 var(--serif); letter-spacing: -0.04em; text-wrap: balance; }
+.ht-lead { margin: 0; align-self: end; color: var(--tenue); font-size: clamp(16px, 1.2vw, 18px); max-width: 38ch; text-wrap: pretty; }
+.ht-scroll { grid-column: 1 / -1; margin: 72px 0 0; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.ht-scroll::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 12px; border-radius: 50%; background: var(--accento); vertical-align: 0; }
+
+/* ---------- sezione fissata ---------- */
+.ht-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--mare); }
+.ht-map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ht-map text { font-family: var(--serif); font-style: italic; fill: #6d634f; letter-spacing: 0.06em; }
+.ht-map .sea-label { fill: #6d8c8c; letter-spacing: 0.4em; }
+.ht-markers { position: absolute; inset: 0; pointer-events: none; }
+.ht-leader { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ht-leader path { fill: none; stroke: var(--accento); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.ht-leader circle { fill: var(--accento); }
+
+.ht-marker {
+	position: absolute; left: 0; top: 0;
+	width: 34px; height: 34px; margin: -17px 0 0 -17px;
+	display: grid; place-items: center;
+	border-radius: 50%;
+	background: var(--carta); color: var(--inchiostro);
+	border: 1.5px solid var(--inchiostro);
+	font: 600 13px/1 var(--sans); font-variant-numeric: tabular-nums;
+	box-shadow: 0 6px 16px rgba(45, 42, 36, 0.18);
+	transition: background 0.3s, color 0.3s, border-color 0.3s;
+	will-change: transform;
+}
+.ht-marker::after {
+	content: ""; position: absolute; inset: -9px; border-radius: 50%;
+	border: 1.5px solid var(--accento); opacity: 0; transform: scale(0.6);
+}
+.ht-marker.is-on { background: var(--accento); color: #fff; border-color: var(--accento); }
+.ht-marker.is-on::after { animation: ht-onda 1.8s ease-out infinite; }
+.ht-marker.is-done { background: var(--inchiostro); color: var(--carta); }
+@keyframes ht-onda { 0% { opacity: 0.9; transform: scale(0.6); } 100% { opacity: 0; transform: scale(1.7); } }
+
+/* cronologia laterale */
+.ht-timeline {
+	position: absolute; left: var(--m); top: 50%; transform: translateY(-50%);
+	width: 250px; padding: 22px 22px 14px;
+	background: rgba(241, 234, 219, 0.94);
+	border: 1px solid rgba(45, 42, 36, 0.14);
+	border-radius: 4px;
+	box-shadow: 0 18px 40px rgba(45, 42, 36, 0.12);
+}
+.ht-timeline__head { margin: 0 0 14px; font: italic 400 20px/1.1 var(--serif); }
+.ht-timeline ol { list-style: none; margin: 0; padding: 0; position: relative; }
+.ht-timeline ol::before { content: ""; position: absolute; left: 12px; top: 14px; bottom: 14px; width: 1px; background: rgba(45, 42, 36, 0.2); }
+.ht-timeline .ht-fill { position: absolute; left: 12px; top: 14px; width: 1px; height: 0; background: var(--accento); }
+.ht-timeline li { position: relative; }
+.ht-timeline button {
+	all: unset; box-sizing: border-box; cursor: pointer;
+	display: grid; grid-template-columns: 26px 1fr; column-gap: 12px; align-items: center;
+	width: 100%; padding: 7px 0; min-height: 44px;
+}
+.ht-timeline button:focus-visible { outline: 2px solid var(--accento); outline-offset: 2px; }
+.ht-dot {
+	width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center;
+	background: var(--carta); border: 1px solid rgba(45, 42, 36, 0.35);
+	font: 600 11px/1 var(--sans); font-variant-numeric: tabular-nums; position: relative; z-index: 1;
+	transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.ht-tl-text { display: grid; line-height: 1.25; }
+.ht-tl-text b { font-weight: 600; font-size: 14px; }
+.ht-tl-text small { font-size: 12px; color: var(--tenue); }
+.ht-timeline li.is-done .ht-dot { background: var(--inchiostro); color: var(--carta); border-color: var(--inchiostro); }
+.ht-timeline li.is-on .ht-dot { background: var(--accento); color: #fff; border-color: var(--accento); }
+.ht-timeline li:not(.is-on):not(.is-done) .ht-tl-text { opacity: 0.66; }
+
+/* scheda della tappa */
+.ht-card {
+	position: absolute; right: var(--m); bottom: clamp(60px, 9vh, 90px);
+	width: min(380px, 34vw); padding: 24px 26px 26px;
+	background: var(--carta);
+	border-radius: 4px;
+	box-shadow: 0 24px 60px rgba(45, 42, 36, 0.22);
+}
+.ht-card__top { margin: 0 0 14px; display: flex; gap: 14px; font-size: 13px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.ht-card__n { color: var(--accento); font-weight: 600; }
+.ht-card__km { margin-left: auto; }
+.ht-card__title { margin: 0 0 10px; font: 400 clamp(30px, 2.8vw, 42px)/1 var(--serif); letter-spacing: -0.02em; }
+.ht-card__text { margin: 0; color: #4a4439; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+
+.ht-compass { position: absolute; right: var(--m); top: clamp(20px, 4vh, 36px); width: 58px; color: var(--inchiostro); }
+.ht-compass text { font: 600 9px var(--sans); fill: currentColor; }
+.ht-compass svg { overflow: visible; display: block; }
+
+.ht-outro { min-height: 80svh; padding: clamp(90px, 16vh, 180px) var(--m); display: grid; align-content: center; gap: 16px; }
+.ht-outro h2 { margin: 0; font: 400 clamp(42px, 6.6vw, 108px)/0.95 var(--serif); letter-spacing: -0.035em; }
+.ht-outro p { margin: 0; color: var(--tenue); font-size: clamp(16px, 1.2vw, 19px); }
+
+@media (max-width: 760px) {
+	.ht-intro { grid-template-columns: 1fr; row-gap: 26px; align-content: start; }
+	.ht-scroll { margin-top: auto; }
+	/* cronologia orizzontale in alto, scheda in basso */
+	.ht-timeline {
+		left: 12px; right: 12px; top: 56px; transform: none; width: auto;
+		padding: 8px 10px; border-radius: 999px;
+	}
+	.ht-timeline__head { display: none; }
+	.ht-timeline ol { display: flex; justify-content: space-between; }
+	.ht-timeline ol::before { left: 22px; right: 22px; top: 50%; bottom: auto; width: auto; height: 1px; }
+	.ht-timeline .ht-fill { left: 22px; top: 50%; height: 1px; width: 0; }
+	.ht-timeline button { display: grid; place-items: center; grid-template-columns: 1fr; min-height: 44px; width: 44px; padding: 0; }
+	.ht-tl-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+	.ht-dot { width: 30px; height: 30px; font-size: 12px; }
+	.ht-card { left: 12px; right: 12px; width: auto; bottom: 62px; padding: 18px 20px 20px; }
+	.ht-card__title { font-size: 30px; }
+	.ht-card__text { font-size: 14px; }
+	.ht-compass { display: none; }
+}

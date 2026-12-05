@@ -1,0 +1,15 @@
+{
+  "id": "129",
+  "slug": "liquid_wipe_scenes",
+  "nome": "Liquid Wipe Scenes",
+  "titolo": "Scene che salgono dietro un bordo liquido",
+  "descrizione": "Scene fotografiche a tutto schermo che salgono una sull'altra in una sezione fissata. Il bordo è una fila di punti-molla simulata su canvas: si gonfia con la velocità dello scroll, fa onde agli strattoni, si incava quando si torna indietro e si distende quando la scena si posa (snap). Adatto a diari di viaggio, collezioni e racconti a capitoli.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Liquid Wipe Scenes",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["canvas2d", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Con lo scroll nativo del dito il bordo reagisce allo stesso modo; in verticale le foto sono ritagliate su un punto focale per scena.",
+  "poster_shot": { "scrollFrac": 0.38, "wait": 1500, "after": 800 }
+}

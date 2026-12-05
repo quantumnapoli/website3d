@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>135 · Word Reel Headline</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>135</b>Word Reel Headline</p>
+		<p class="demo-hint">Premi «Gira» · oppure trascina un rullo su e giù</p>
+
+		<main class="stage">
+			<p class="kicker">Titoli a rulli · una frase nuova a ogni giro</p>
+
+			<!-- i rulli vengono riempiti da script.js con le liste qui sotto -->
+			<h1 class="headline" aria-describedby="frase">
+				<span class="row">
+					<span class="reel" data-ruolo="Soggetto" data-parole="Il vento|Il mare|Un gatto|Il treno|Il fiume|Un pianista|Il sole|Un bambino"></span>
+					<span class="reel" data-ruolo="Verbo" data-parole="disegna|racconta|cerca|raccoglie|insegue|sogna|colleziona|conta"></span>
+				</span>
+				<span class="row">
+					<span class="reel" data-ruolo="Oggetto" data-parole="storie|nuvole|parole|conchiglie|lettere|colori|stelle|sentieri"></span>
+					<span class="reel" data-ruolo="Complemento" data-parole="di notte|in silenzio|sotto la pioggia|senza fretta|all'alba|da sempre|lungo la riva|a occhi chiusi"></span><span class="dot" aria-hidden="true">.</span>
+				</span>
+			</h1>
+
+			<div class="controls">
+				<button class="spin" type="button">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					Gira
+				</button>
+				<p class="note"><span class="note__n">8 × 8 × 8 × 8</span> = 4.096 frasi possibili. Ogni rullo si trascina anche da solo.</p>
+			</div>
+
+			<p class="sr" id="frase" aria-live="polite"></p>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

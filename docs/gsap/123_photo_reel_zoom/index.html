@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>123 · Photo Reel Zoom</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>123</b>Photo Reel Zoom</p>
+		<p class="demo-hint">Scorri</p>
+
+		<header class="intro">
+			<p class="intro__eyebrow">Sequenza ritratti · 14 fotogrammi</p>
+			<h1 class="intro__title">Un riquadro,<br><em>tutti i volti</em></h1>
+			<p class="intro__text">Scorrendo, il riquadro sfoglia gli scatti come un flipbook e intanto si allarga fino a riempire lo schermo. Il colore attorno cambia a ogni fotogramma.</p>
+			<p class="intro__scroll" aria-hidden="true">Scorri <span>↓</span></p>
+		</header>
+
+		<section class="reel" aria-label="Sequenza di ritratti">
+			<div class="reel__pin">
+				<div class="reel__meta reel__meta--top">
+					<span class="reel__num"><span class="reel__cur">01</span><span class="reel__tot">/ 14</span></span>
+					<span class="reel__lab">Fotogramma</span>
+				</div>
+				<div class="reel__meta reel__meta--bottom">
+					<span class="reel__lab">Tinta</span>
+					<span class="reel__name">Bosco</span>
+				</div>
+
+				<div class="reel__frame">
+					<div class="reel__stack">
+						<img src="../_media/1.jpg" alt="Ritratto su fondo blu cobalto" data-fx="0.53" data-fy="0.27" data-fh="0.20">
+						<img src="../_media/2.jpg" alt="Ritratto su fondo celeste" data-fx="0.43" data-fy="0.33" data-fh="0.27">
+						<img src="../_media/3.jpg" alt="Ritratto con cappello di lana bianca" data-fx="0.505" data-fy="0.45" data-fh="0.31">
+						<img src="../_media/4.jpg" alt="Ritratto in controluce su fondo scuro" data-fx="0.45" data-fy="0.36" data-fh="0.29">
+						<img src="../_media/5.jpg" alt="Ritratto su fondo rosa" data-fx="0.50" data-fy="0.28" data-fh="0.25">
+						<img src="../_media/6.jpg" alt="Ritratto dietro una lastra trasparente su fondo arancio" data-fx="0.49" data-fy="0.27" data-fh="0.19">
+						<img src="../_media/7.jpg" alt="Ritratto su fondo blu acciaio" data-fx="0.46" data-fy="0.32" data-fh="0.31">
+					</div>
+					<div class="reel__shade" aria-hidden="true"></div>
+				</div>
+
+				<div class="reel__end">
+					<p class="reel__end-kicker">Fine del rullino</p>
+					<h2 class="reel__end-title">Il soggetto resta,<br>il mondo attorno cambia.</h2>
+				</div>
+			</div>
+		</section>
+
+		<section class="outro">
+			<p class="outro__kicker">Come funziona</p>
+			<p class="outro__text">Gli scatti sono impilati e allineati sul volto, così il soggetto resta quasi fermo mentre la foto cambia. Il riquadro è una maschera che si allarga con lo scroll; il fondo segue la tinta di ogni fotogramma, senza sfumature.</p>
+		</section>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

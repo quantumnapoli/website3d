@@ -1,0 +1,15 @@
+{
+  "id": "125",
+  "slug": "floor_to_wall_zoom",
+  "nome": "Floor to Wall Zoom",
+  "titolo": "Stampa che si alza dal pavimento fino allo schermo",
+  "descrizione": "Stanza in CSS 3D con pavimento a doghe in prospettiva e una parete con il titolo: una stampa appoggiata a terra, in una sezione fissata, si raddrizza con lo scroll, si solleva passando davanti al titolo e avanza fino a coincidere con lo schermo. Adatto a gallerie, mostre, lanci di una foto o di una campagna.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Floor to Wall Zoom",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "In verticale la stampa ha le proporzioni dello schermo e parte più grande sul pavimento; il titolo della parete si ingrandisce. Lo scroll nativo guida il pin.",
+  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 800 }
+}

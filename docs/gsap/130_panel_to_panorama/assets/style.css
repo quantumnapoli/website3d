@@ -1,0 +1,99 @@
+/* 130 · Panel to Panorama */
+:root {
+	--fondo: #121110;
+	--testo: #f3f0ea;
+	--tenue: #a19c93;
+	--sans: "Inter Display", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--m: clamp(20px, 4vw, 64px);
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--testo);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+.pp-intro {
+	min-height: 100svh;
+	padding: clamp(110px, 18vh, 190px) var(--m) 64px;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+	align-content: space-between;
+	column-gap: 48px;
+}
+.pp-kicker { grid-column: 1 / -1; margin: 0 0 24px; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--tenue); }
+.pp-intro h1 {
+	margin: 0;
+	font-weight: 700;
+	font-size: clamp(46px, 8.6vw, 140px);
+	line-height: 0.9;
+	letter-spacing: -0.055em;
+	text-transform: uppercase;
+}
+.pp-lead { margin: 0; align-self: end; color: var(--tenue); max-width: 38ch; font-size: clamp(16px, 1.2vw, 18px); text-wrap: pretty; }
+.pp-scroll { grid-column: 1 / -1; margin: 72px 0 0; font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase; }
+.pp-scroll::after { content: ""; display: inline-block; width: 64px; height: 1px; margin-left: 14px; vertical-align: middle; background: var(--testo); }
+
+/* ---------- sezione fissata ---------- */
+.pp-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--fondo); }
+.pp-panel { position: absolute; inset: 0; margin: 0; will-change: transform; }
+.pp-media {
+	position: absolute; inset: 0; overflow: hidden;
+	will-change: clip-path;
+}
+.pp-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; will-change: transform; }
+.pp-media::before {
+	content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+	background: linear-gradient(180deg, rgba(10, 9, 8, 0.12), rgba(10, 9, 8, 0.28) 45%, rgba(10, 9, 8, 0.12) 62%, rgba(10, 9, 8, 0.5));
+}
+.pp-shade { z-index: 2; position: absolute; inset: 0; background: #0b0a09; opacity: 0; }
+
+.pp-title {
+	position: absolute; left: 0; top: 0;
+	margin: 0;
+	font-weight: 800;
+	font-size: clamp(64px, 15vw, 260px);
+	line-height: 0.82;
+	letter-spacing: -0.06em;
+	text-transform: uppercase;
+	color: #fff;
+	pointer-events: none;
+}
+.pp-title span { position: absolute; left: 0; top: 0; white-space: nowrap; text-shadow: 0 6px 60px rgba(0, 0, 0, 0.25); }
+
+.pp-meta {
+	position: absolute; left: var(--m); right: var(--m); bottom: clamp(64px, 10vh, 96px);
+	margin: 0;
+	display: grid; grid-template-columns: 4rem 1fr auto; gap: 24px;
+	padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.5);
+	font-size: 15px; color: #fff;
+	text-shadow: 0 1px 14px rgba(0, 0, 0, 0.35);
+}
+.pp-meta span:first-child { font-variant-numeric: tabular-nums; }
+
+.pp-index {
+	position: absolute; right: var(--m); top: clamp(22px, 4vh, 36px);
+	list-style: none; margin: 0; padding: 0;
+	display: flex; gap: 14px;
+	font-size: 13px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, 0.5);
+	z-index: 20;
+}
+.pp-index li { transition: color 0.3s; }
+.pp-index li.is-on { color: #fff; }
+
+.pp-outro { min-height: 80svh; padding: clamp(90px, 16vh, 180px) var(--m); display: grid; align-content: center; gap: 18px; }
+.pp-outro h2 { margin: 0; font-weight: 700; font-size: clamp(40px, 6.4vw, 104px); line-height: 0.92; letter-spacing: -0.05em; text-transform: uppercase; }
+.pp-outro p { margin: 0; color: var(--tenue); font-size: clamp(16px, 1.2vw, 19px); }
+
+@media (max-width: 760px) {
+	.pp-intro { grid-template-columns: 1fr; row-gap: 26px; align-content: start; }
+	.pp-scroll { margin-top: auto; }
+	.pp-title { font-size: clamp(56px, 20vw, 120px); }
+	.pp-meta { grid-template-columns: 2.4rem 1fr; row-gap: 4px; bottom: 70px; font-size: 14px; }
+	.pp-meta span:last-child { grid-column: 2; color: rgba(255, 255, 255, 0.8); }
+	.pp-index { top: 60px; left: auto; }
+}

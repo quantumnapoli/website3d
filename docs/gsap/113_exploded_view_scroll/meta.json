@@ -1,0 +1,15 @@
+{
+  "id": "113",
+  "slug": "exploded_view_scroll",
+  "nome": "Exploded View Scroll",
+  "titolo": "Esploso tecnico guidato dallo scroll",
+  "descrizione": "Un diffusore modulare in three.js procedurale, fissato a schermo, si separa nei suoi sette strati mentre ruota in vista tre quarti; linee di richiamo SVG si disegnano verso le etichette dei componenti e la velocità dello scroll aggiunge un allungamento che rientra a molla. Utile per schede prodotto e pagine di design industriale.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Exploded View Scroll",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["three.js", "gsap", "scrolltrigger", "lenis", "svg"],
+  "mobile": "ok",
+  "note_mobile": "Scroll nativo col dito; le etichette si stringono ai lati del prodotto.",
+  "poster_shot": { "scrollFrac": 0.62, "wait": 1500, "after": 800 }
+}

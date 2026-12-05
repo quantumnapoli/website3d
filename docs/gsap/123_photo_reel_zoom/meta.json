@@ -1,0 +1,15 @@
+{
+  "id": "123",
+  "slug": "photo_reel_zoom",
+  "nome": "Photo Reel Zoom",
+  "titolo": "Flipbook di ritratti che cresce a tutto schermo",
+  "descrizione": "In una sezione fissata un riquadro piccolo sfoglia i ritratti come un flipbook, allineati sul volto perché il soggetto resti fermo, mentre si allarga fino a tutto schermo; il fondo attorno cambia tinta a stacchi netti a ogni foto e alla fine compare un messaggio sopra l'ultimo scatto. Adatto a lookbook, casting, portfolio fotografici.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Photo Reel Zoom",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Con lo scroll nativo il pin regge; in verticale le foto riempiono lo schermo in cover e il riquadro iniziale resta 3:4.",
+  "poster_shot": { "scrollFrac": 0.33, "wait": 1500, "after": 800 }
+}

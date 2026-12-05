@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>113 · Exploded View Scroll</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>113</b>Exploded View Scroll</p>
+		<p class="demo-hint">Scorri · più veloce scorri, più gli strati si allungano</p>
+
+		<header class="intro">
+			<p class="eyebrow">Tavola tecnica · modello dimostrativo</p>
+			<h1>Dentro il cilindro</h1>
+			<p class="lead">Un diffusore sonoro inventato, fatto di sette strati. Scorrendo si apre in un esploso: ogni pezzo si stacca, si gira di tre quarti e dice il proprio nome.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="pin" aria-label="Esploso del diffusore">
+			<div class="sheet" aria-hidden="true"></div>
+			<canvas class="stage" aria-label="Diffusore modulare in 3D che si separa nei suoi componenti"></canvas>
+			<svg class="leaders" aria-hidden="true"></svg>
+			<ol class="labels"></ol>
+			<div class="titleblock">
+				<p class="titleblock__k">Tav. 01</p>
+				<p class="titleblock__v">Diffusore modulare · vista assonometrica</p>
+				<p class="titleblock__s"><span class="titleblock__pct">000</span> % esploso</p>
+			</div>
+			<div class="caption">
+				<p class="caption__k">Fine sequenza</p>
+				<p class="caption__t">Sette strati, nessuna vite in vista.</p>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p class="eyebrow">Dopo l'esploso</p>
+			<h2>Ogni strato si sfila e si sostituisce da solo.</h2>
+			<p class="lead">Il prodotto, i nomi dei componenti e le misure sono di fantasia: servono solo a mostrare la tecnica.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

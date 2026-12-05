@@ -1,0 +1,15 @@
+{
+  "id": "128",
+  "slug": "rosette_scenes",
+  "nome": "Rosette Scenes",
+  "titolo": "Scene che si aprono in un rosone a spirografo",
+  "descrizione": "Sequenza fissata di scene fotografiche: in ognuna si apre da un forellino centrale un rosone con la sagoma di uno spirografo generato nel codice, che mostra la scena successiva divisa in anelli concentrici rotanti in versi opposti; gli anelli si fermano allineati quando il rosone copre lo schermo. Adatto a racconti per capitoli, lookbook e lanci di collezione.",
+  "fonte": "Rifatti",
+  "ref": "",
+  "ispirato_a": "Pinwheel Scenes",
+  "attivazione": ["scroll", "pin", "scrub", "touch"],
+  "tecnica": ["three.js", "shader", "svg", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Lo scroll nativo col dito guida lo scrub; in verticale le foto sono ritagliate sul soggetto con un punto focale per scena.",
+  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 800 }
+}
