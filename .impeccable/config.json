@@ -47,6 +47,69 @@
         ],
         "createdAt": "2026-12-01T16:20:28.341Z",
         "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "files": [
+          "sites/2buttons/**"
+        ],
+        "createdAt": "2026-12-05T07:39:26.471Z",
+        "reason": "Font del sito originale duebuttons (continuità di brand)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "files": [
+          "sites/2buttons/**"
+        ],
+        "createdAt": "2026-12-05T07:39:26.478Z",
+        "reason": "Famiglia mono abbinata al Geist del brand originale"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "files": [
+          "sites/2buttons/**"
+        ],
+        "createdAt": "2026-12-05T07:39:26.484Z",
+        "reason": "Corsivo d'accento su singole parole, registro editoriale documentato in FASE C"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "sites/2buttons/**"
+        ],
+        "createdAt": "2026-12-05T07:39:26.489Z",
+        "reason": "Titoli in Geist sans; il corsivo serif è solo su una parola (parleranno, indimenticabili)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/2buttons/**"
+        ],
+        "createdAt": "2026-12-05T07:39:26.495Z",
+        "reason": "Falso positivo: le righe dell'indice hanno 22px di padding; lo stage del Metodo è un canvas decorativo con le coordinate a 12px dal bordo"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/2buttons/**"
+        ],
+        "createdAt": "2026-12-05T07:39:26.501Z",
+        "reason": "Falso positivo: i titoli prendono le dimensioni dalle classi (t-mega, t-xl, t-l), non dai tag"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "sites/2buttons/**"
+        ],
+        "createdAt": "2026-12-05T07:39:26.507Z",
+        "reason": "Numerazione 00-10 del funnel richiesta dal prompt: sistema di orientamento, uguale in tutte le sezioni"
       }
     ]
   }

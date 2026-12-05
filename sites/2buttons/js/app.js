@@ -1217,7 +1217,6 @@ function setupContact() {
 /* ------------------------------------------------------------------ */
 async function start() {
   setupScroll();
-  setupNav();
   setupMode();
   setupSound();
   setupCursor();
@@ -1269,6 +1268,8 @@ async function start() {
   setupMethod();
   setupPath();
   setupEnd();
+  // la voce attiva della nav si calcola dopo i pin: le posizioni includono lo spazio delle sezioni pinnate
+  setupNav();
   if (!gate) {
     heroEntrance({ fromGate: false });
     if (location.hash && $(location.hash)) requestAnimationFrame(() => { ST.refresh(); scrollToEl(location.hash, { immediate: true }); });
