@@ -1,9 +1,10 @@
-// Oca Nera Burger Station — "Due protagonisti"
+// Oca Nera Burger Station — "Strato per strato"
 // 1. Oca Nera: arrivo con gate a iride, atterraggio con onda d'urto e piume nere in WebGL,
 //    poi esplosione a strati (fotogrammi del sito Locanera) guidata dallo scroll.
-// 2. Desmond: burger in WebGL con shader proprio, affettato strato per strato dallo scroll
-//    e deformato da mouse (o dito) con onda liquida, separazione RGB e luce di taglio.
-// Gli altri undici burger restano in una lista pulita.
+// 2. Lineup: i tredici burger come icone; ognuno apre un pannello. L'Oca Nera rigioca
+//    l'esplosione (trascinabile), gli altri sono in versione demo con animazione da generare.
+// 3. Menu: card che al passaggio del mouse si allagano di giallo e fanno uscire il burger.
+// Timer in basso a sinistra: la demo resta online fino al 12 dicembre.
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll,
   createStage, splitText, customCursor, noWebGLFallback,
@@ -16,13 +17,12 @@ const range = (p, a, b) => clamp01((p - a) / (b - a));
 const easeIO = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
 const root = document.documentElement;
 const GL = webglAvailable();
-const YELLOW = new THREE.Color('#fbbc21');
 
 /* ================================================================ DATI MENU
    Dal sito ufficiale ocaneraburgerstation.com (dicembre 2026): nomi, prezzi, ingredienti, categorie. */
 const MENU = [
   { id: 'oca-nera', name: 'Oca Nera', price: 12, cat: ['burger'], star: '#intro', ingr: 'Bun al carbone vegetale, hamburger di Podolica, parmigiana di melanzane, pesto di basilico, noci, provola' },
-  { id: 'desmond', name: 'Desmond', price: 12, cat: ['burger'], star: '#desmond', ingr: 'Hamburger di Podolica, provola, bacon croccante, crema di melanzane, maionese al basilico' },
+  { id: 'desmond', name: 'Desmond', price: 12, cat: ['burger'], ingr: 'Hamburger di Podolica, provola, bacon croccante, crema di melanzane, maionese al basilico' },
   { id: 'jordan', name: 'Jordan', price: 12, cat: ['burger'], ingr: 'Hamburger, bacon, cheddar, pulled pork con fonduta di cheddar e patate' },
   { id: 'donkey', name: 'Donkey', price: 11, cat: ['burger'], ingr: 'Hamburger di Podolica, bacon, cipolla caramellata, cheddar americano' },
   { id: 'darby', name: 'Darby', price: 12, cat: ['burger'], ingr: 'Hamburger di Podolica, provola, pomodoro, granella di speck, schiacciatina di patate alle erbe, maionese alla rucola' },
@@ -46,10 +46,6 @@ const OCA_LAYERS = [
   { y: 0.73, side: 'right', n: '06', t: 'Hamburger di Podolica' },
   { y: 0.89, side: 'left', n: '07', t: 'Bun al carbone' },
 ];
-
-/* Tagli del Desmond (y della texture dal basso) e nome dello strato, dal basso verso l'alto. */
-const DES_CUTS = [0, 0.15, 0.27, 0.355, 0.5, 0.565, 1];
-const DES_BANDS = [null, 'Crema di melanzane', 'Hamburger di Podolica', 'Provola e bacon croccante', 'Maionese al basilico', null];
 
 /* ================================================================ BASE */
 const lenis = smoothScroll();
@@ -92,15 +88,6 @@ if (GL) {
 const visibleH = () => 2 * stage.camera.position.z * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2));
 const visibleW = () => visibleH() * stage.camera.aspect;
 
-// puntatore anche sul touch: il dito che scorre muove l'onda del Desmond
-const touch = { x: 0, y: 0, active: 0 };
-window.addEventListener('touchmove', (e) => {
-  const t = e.touches[0]; if (!t) return;
-  touch.x = (t.clientX / innerWidth) * 2 - 1;
-  touch.y = -(t.clientY / innerHeight) * 2 + 1;
-  touch.active = 1;
-}, { passive: true });
-
 /* ---------------------------------------------------------------- texture procedurali */
 function featherTexture() {
   // piuma nera: vessillo asimmetrico e curvo, piumino alla base, qualche spaccatura tra le barbe
@@ -127,24 +114,8 @@ function featherTexture() {
   g.stroke();
   return new THREE.CanvasTexture(c);
 }
-function seedTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const g = c.getContext('2d');
-  const gr = g.createRadialGradient(28, 26, 2, 32, 32, 22);
-  gr.addColorStop(0, '#fff8e6'); gr.addColorStop(0.7, '#e8cf9a'); gr.addColorStop(1, 'rgba(200,160,90,0)');
-  g.fillStyle = gr; g.beginPath(); g.ellipse(32, 32, 12, 22, 0, 0, Math.PI * 2); g.fill();
-  return new THREE.CanvasTexture(c);
-}
-function glowTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 256;
-  const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, 'rgba(251,188,33,1)'); gr.addColorStop(0.45, 'rgba(251,188,33,.35)'); gr.addColorStop(1, 'rgba(251,188,33,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(c);
-}
-
 /* ---------------------------------------------------------------- particelle con rotazione propria
-   Piume (Oca Nera) e semi di sesamo (Desmond): esplodono dal centro, cadono lente, ruotano,
+   Piume nere dell'Oca Nera: esplodono dal centro, cadono lente, ruotano,
    vengono spinte via dal puntatore. Tutto nel vertex shader, nessun attributo aggiornato da JS. */
 function flurry({ count, tex, color, size, spread, fall = 0.14, origin = [0, -0.3, 0] }) {
   const g = new THREE.BufferGeometry();
@@ -318,7 +289,8 @@ const intro = (() => {
     const sh = range(p, 0.56, 0.66);
     if (idx !== current || Math.abs(sh - shift) > 0.002) { current = idx; shift = sh; paint(); }
     const heroOut = range(p, 0.02, 0.14);
-    gsap.set('.intro__word', { opacity: 1 - heroOut * 0.92, scale: ui.word + heroOut * 0.18 });
+    const labOn = range(p, 0.56, 0.66);
+    gsap.set('.intro__word', { opacity: (1 - heroOut * 0.92) * (1 - labOn), scale: ui.word + heroOut * 0.18 });
     gsap.set(['.intro__copy', '.intro__hint'], { opacity: ui.copy * (1 - heroOut), y: heroOut * 40 + (1 - ui.copy) * 30, visibility: ui.copy > 0.01 ? 'visible' : 'hidden' });
     const wide = innerWidth > 760;
     const titleIn = range(p, 0.18, 0.28) * (1 - (wide ? range(p, 0.5, 0.58) : range(p, 0.34, 0.42)));
@@ -326,9 +298,13 @@ const intro = (() => {
     placeLabels(range(p, 0.6, 0.76));
     const outro = range(p, 0.78, 0.86);
     gsap.set('.intro__outro', { opacity: outro * (1 - range(p, 0.92, 0.95)), y: (1 - outro) * 20 });
-    // chiusura: il nero dell'oca si apre dal centro del panino e porta alla storia
-    const wipe = range(p, 0.9, 1);
-    $('.intro__wipe').style.clipPath = `circle(${(wipe * wipe * 150).toFixed(2)}% at 50% 55%)`;
+    // chiusura: superata la soglia il nero dell'oca si apre tutto da solo (non resta mai a metà)
+    const wipeOn = p > 0.93;
+    if (wipeOn !== wipe.on) {
+      wipe.on = wipeOn;
+      gsap.to(wipe, { v: wipeOn ? 1 : 0, duration: wipeOn ? 0.85 : 0.55, ease: 'expo.inOut', overwrite: true,
+        onUpdate: () => { wipeEl.style.clipPath = `circle(${(wipe.v * 150).toFixed(2)}% at 50% 55%)`; } });
+    }
 
     tilt.x += (tilt.tx - tilt.x) * 0.06; tilt.y += (tilt.ty - tilt.y) * 0.06;
     burger.style.transform = burgerBase + ` perspective(1400px) rotateY(${tilt.x * 7}deg) rotateX(${-tilt.y * 5}deg) translate3d(${tilt.x * 16}px, ${tilt.y * 10}px, 0)`;
@@ -337,6 +313,8 @@ const intro = (() => {
       const u = feathers.material.uniforms;
       u.uTime.value = t;
       u.uSwirl.value = easeIO(range(p, 0.1, 0.7)) * 1.2;
+      // con le etichette in scena le piume si diradano: le scritte devono leggersi
+      u.uOpacity.value = fOp.v * (1 - 0.82 * labOn);
       const ptr = stage.pointer;
       u.uPointer.value.set(ptr.sx * visibleW() / 2, ptr.sy * visibleH() / 2);
       feathers.visible = p < 0.99;
@@ -344,11 +322,15 @@ const intro = (() => {
   }
   let burgerBase = '';
   const ui = { copy: 1, word: 1 };
+  const fOp = { v: 0 };
+  const wipe = { v: 0, on: false };
+  const wipeEl = $('.intro__wipe');
 
   // ---- arrivo: gate a iride, caduta, impatto
   function arrive() {
     if (reducedMotion) {
-      if (feathers) { feathers.material.uniforms.uBurst.value = 1; feathers.material.uniforms.uOpacity.value = 0.9; }
+      if (feathers) feathers.material.uniforms.uBurst.value = 1;
+      fOp.v = 0.9;
       return;
     }
     root.classList.add('has-gate');
@@ -378,13 +360,13 @@ const intro = (() => {
     if (!feathers) return;
     const u = feathers.material.uniforms;
     gsap.fromTo(u.uBurst, { value: 0 }, { value: 1, duration: 2.6, ease: 'expo.out' });
-    gsap.fromTo(u.uOpacity, { value: 0 }, { value: 0.92, duration: 0.25 });
+    gsap.fromTo(fOp, { v: 0 }, { v: 0.92, duration: 0.25 });
     ring.material.opacity = 0.55;
     gsap.fromTo(ring.scale, { x: 0.2, y: 0.2 }, { x: 9, y: 9, duration: 1.3, ease: 'expo.out' });
     gsap.to(ring.material, { opacity: 0, duration: 1.1, ease: 'power2.in' });
   }
 
-  return { update, arrive, first, st, setGroup: (v) => { if (feathers) { feathers.visible = v; ring.visible = v; } } };
+  return { update, arrive, first, st, frames, list, setGroup: (v) => { if (feathers) { feathers.visible = v; ring.visible = v; } } };
 })();
 
 /* ================================================================ 2 · STORIA */
@@ -411,211 +393,9 @@ const intro = (() => {
   // marquee guidato dallo scroll
   gsap.to('.marquee__track', { xPercent: -50, ease: 'none', scrollTrigger: { trigger: '.storia', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
   gsap.from('.tappe li', { y: 60, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.tappe', start: 'top 85%' } });
-  // fondo della pagina: nero da qui in poi (sotto la scena del Desmond)
+  // fondo della pagina: nero da qui in poi (sotto la lineup)
   ScrollTrigger.create({ trigger: '#storia', start: 'top 60%', end: 'max', toggleClass: { targets: document.body, className: 'is-dark' } });
 }
-
-/* ================================================================ 3 · DESMOND */
-const desmond = (() => {
-  if (!stage) return null;
-  const group = new THREE.Group();
-  stage.scene.add(group);
-  const PW = 1.5, PH = 2.1; // piano più grande dell'immagine: spazio per gli strati che si allontanano
-  const ASPECT = 975 / 861;
-
-  const tex = new THREE.TextureLoader().load('media/burger/desmond.webp', () => { ready = true; });
-  tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 4;
-  let ready = false;
-
-  const uniforms = {
-    uTex: { value: tex }, uTime: { value: 0 }, uSplit: { value: 0 }, uIn: { value: 0 }, uFlash: { value: 0 },
-    uMouse: { value: new THREE.Vector2(-5, -5) }, uVel: { value: new THREE.Vector2() }, uHover: { value: 0 },
-    uLight: { value: new THREE.Vector2(0.6, 0.8) }, uCuts: { value: DES_CUTS }, uGap: { value: 0.11 },
-    uPlane: { value: new THREE.Vector2(PW, PH) }, uYellow: { value: YELLOW },
-  };
-  const mat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms,
-    vertexShader: /* glsl */`
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: /* glsl */`
-      uniform sampler2D uTex; uniform float uTime, uSplit, uIn, uFlash, uHover, uGap;
-      uniform vec2 uMouse, uVel, uLight, uPlane; uniform float uCuts[7]; uniform vec3 uYellow;
-      varying vec2 vUv;
-      void main() {
-        vec2 p = vec2((vUv.x - 0.5) * uPlane.x + 0.5, (vUv.y - 0.5) * uPlane.y + 0.5);
-        // in quale strato cade il frammento, con gli strati allontanati da uSplit
-        float band = -1.0; vec2 uv = vec2(0.0); float lo = 0.0; float hi = 1.0;
-        for (int i = 0; i < 6; i++) {
-          float fi = float(i);
-          float off = (fi - 2.5) * uGap * uSplit;
-          float ox = sin(fi * 2.3 + 0.7) * 0.06 * uSplit;
-          float y = p.y - off;
-          if (y >= uCuts[i] && y < uCuts[i + 1]) { band = fi; uv = vec2(p.x - ox, y); lo = uCuts[i]; hi = uCuts[i + 1]; }
-        }
-        if (band < 0.0) discard;
-        // ingresso: il burger si rivela dal basso con un bordo dentellato
-        float edge = uIn * 1.25 - 0.12 + sin(uv.x * 38.0 + uTime * 3.0) * 0.015;
-        if (uv.y > edge) discard;
-        // onda liquida attorno al puntatore + spinta della velocità
-        vec2 d = uv - uMouse;
-        float dist = length(d * vec2(1.0, 0.88));
-        float fall = exp(-dist * dist * 16.0) * uHover;
-        uv += normalize(d + 1e-5) * sin(dist * 46.0 - uTime * 8.0) * 0.014 * fall;
-        uv -= uVel * 0.08 * fall;
-        // ogni strato, quando si stacca, ondeggia appena (sospeso)
-        uv.x += sin(uTime * 1.6 + band * 1.3) * 0.006 * uSplit;
-        if (uv.x < 0.0 || uv.x > 1.0) discard;
-        // separazione RGB legata al movimento
-        vec2 sh = uVel * 0.03 * fall + vec2(0.004, 0.0) * uFlash;
-        vec4 c = texture2D(uTex, uv);
-        c.r = texture2D(uTex, uv + sh).r;
-        c.b = texture2D(uTex, uv - sh).b;
-        // luce di contorno gialla dal lato del puntatore
-        float e = 0.008;
-        vec2 g = vec2(texture2D(uTex, uv + vec2(e, 0.0)).a - texture2D(uTex, uv - vec2(e, 0.0)).a,
-                      texture2D(uTex, uv + vec2(0.0, e)).a - texture2D(uTex, uv - vec2(0.0, e)).a);
-        float rim = clamp(dot(-g, normalize(uLight)) * 1.3, 0.0, 1.0);
-        c.rgb += uYellow * rim * 0.85;
-        // facce del taglio: una lama di luce sui bordi degli strati staccati
-        float cut = min(uv.y - lo, hi - uv.y);
-        float blade = (1.0 - smoothstep(0.0, 0.01, cut)) * uSplit * step(0.001, lo + (1.0 - hi));
-        c.rgb = mix(c.rgb, uYellow * 1.15, blade * 0.75 * c.a);
-        c.rgb += uFlash * 0.55;
-        gl_FragColor = vec4(c.rgb, c.a * smoothstep(0.0, 0.15, uIn));
-      }`,
-  });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
-  group.add(mesh);
-
-  // alone giallo dietro al burger che segue il puntatore
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-  glow.position.z = -1.5; group.add(glow);
-
-  // semi di sesamo che volano attorno
-  const seeds = flurry({ count: isMobile ? 60 : 150, tex: seedTexture(), color: '#f2dfb4', size: isMobile ? 0.7 : 0.85, spread: [12, 8, 4], fall: 0.1, origin: [0, 0, 0] });
-  group.add(seeds);
-
-  // etichette degli strati
-  const box = $('.desmond__labels');
-  const labs = DES_BANDS.map((t, i) => {
-    if (!t) return null;
-    const el = document.createElement('div');
-    el.className = 'lab';
-    el.innerHTML = `<span class="lab__rule"></span><span><span class="lab__n">0${DES_BANDS.slice(0, i + 1).filter(Boolean).length}</span><span class="lab__t">${t}</span></span>`;
-    box.appendChild(el);
-    return { el, i };
-  }).filter(Boolean);
-
-  let W = 1, H = 1, baseX = 0, baseY = 0;
-  function layout() {
-    const vh = visibleH(), vw = visibleW();
-    const mobile = innerWidth < 760;
-    H = Math.min(vh * (mobile ? 0.3 : 0.44), (vw * (mobile ? 0.56 : 0.46)) / ASPECT);
-    W = H * ASPECT;
-    baseX = mobile ? -vw * 0.19 : 0;
-    baseY = mobile ? -vh * 0.04 : -vh * 0.06;
-    mesh.scale.set(W * PW, H * PH, 1);
-    glow.scale.set(W * 2.6, W * 2.6, 1);
-  }
-  layout();
-  stage.onResize(layout);
-
-  const state = { p: 0 };
-  const st = ScrollTrigger.create({ trigger: '#desmond', start: 'top top', end: 'bottom bottom', onUpdate: (s) => { state.p = s.progress; } });
-  const enter = ScrollTrigger.create({ trigger: '#desmond', start: 'top 70%', end: 'bottom top' });
-
-  const ray = new THREE.Raycaster();
-  const ndc = new THREE.Vector2();
-  const mouseUv = new THREE.Vector2(-5, -5), lastUv = new THREE.Vector2(-5, -5), vel = new THREE.Vector2();
-  let slammed = false, autoT = 0;
-  const v3 = new THREE.Vector3();
-
-  function update(t, dt) {
-    const p = state.p;
-    // ingresso dal basso mentre la sezione arriva, poi strati che si staccano
-    const inP = enter.isActive ? clamp01((enter.progress) * 6) : (enter.progress >= 1 ? 1 : 0);
-    uniforms.uIn.value = Math.max(inP, range(p, 0, 0.12));
-    const split = easeIO(range(p, 0.16, 0.5)) * (1 - easeIO(range(p, 0.74, 0.86)));
-    uniforms.uSplit.value = split;
-    uniforms.uTime.value = t;
-    // ricomposizione: colpo secco con lampo giallo
-    if (p > 0.86 && !slammed) {
-      slammed = true;
-      gsap.fromTo(uniforms.uFlash, { value: 1 }, { value: 0, duration: 0.7, ease: 'power2.out' });
-      gsap.fromTo('.desmond__flash', { opacity: 0.55 }, { opacity: 0, duration: 0.6, ease: 'power2.out' });
-      gsap.fromTo(group.scale, { x: 1.12, y: 0.9 }, { x: 1, y: 1, duration: 0.9, ease: 'elastic.out(1, 0.35)' });
-      gsap.fromTo(seeds.material.uniforms.uBurst, { value: 0.2 }, { value: 1, duration: 1.6, ease: 'expo.out' });
-    }
-    if (p < 0.8) slammed = false;
-
-    // movimento della camera: leggero dolly e orbita col puntatore
-    const ptr = stage.pointer;
-    group.position.x = baseX + ptr.sx * 0.12;
-    group.position.y = baseY + Math.sin(t * 0.8) * 0.04 + ptr.sy * 0.08;
-    mesh.rotation.z = Math.sin(t * 0.5) * 0.015 + ptr.sx * -0.03;
-    group.rotation.y = ptr.sx * 0.12;
-    group.rotation.x = -ptr.sy * 0.08;
-
-    // puntatore → coordinate della texture (mouse, oppure dito che scorre)
-    const usingTouch = touch.active > 0.01;
-    ndc.set(usingTouch ? touch.x : ptr.x, usingTouch ? touch.y : ptr.y);
-    ray.setFromCamera(ndc, stage.camera);
-    const hit = ray.intersectObject(mesh)[0];
-    let hover = 0;
-    if (hit && hit.uv) {
-      mouseUv.set((hit.uv.x - 0.5) * PW + 0.5, (hit.uv.y - 0.5) * PH + 0.5);
-      hover = 1;
-    } else if (matchMedia('(hover: none)').matches) {
-      // senza puntatore: un'onda gira da sola attorno al burger
-      autoT += dt;
-      mouseUv.set(0.5 + Math.cos(autoT * 0.9) * 0.32, 0.45 + Math.sin(autoT * 1.3) * 0.25);
-      hover = 0.6;
-    }
-    vel.subVectors(mouseUv, lastUv).clampLength(0, 0.08);
-    lastUv.copy(mouseUv);
-    uniforms.uVel.value.lerp(vel.multiplyScalar(1 / Math.max(dt, 0.008) * 0.016), 0.2);
-    uniforms.uMouse.value.copy(mouseUv);
-    uniforms.uHover.value += (hover - uniforms.uHover.value) * 0.08;
-    uniforms.uLight.value.set(ptr.sx + 0.3, ptr.sy + 0.7);
-    touch.active *= 0.96;
-
-    glow.position.x = ptr.sx * 0.9;
-    glow.position.y = ptr.sy * 0.6;
-    glow.material.opacity = uniforms.uIn.value * (0.55 + 0.25 * Math.sin(t * 1.4));
-
-    const su = seeds.material.uniforms;
-    su.uTime.value = t;
-    su.uOpacity.value = uniforms.uIn.value * 0.9;
-    su.uSwirl.value = split * 0.6;
-    if (su.uBurst.value === 0 && uniforms.uIn.value > 0.5) gsap.to(su.uBurst, { value: 1, duration: 2.2, ease: 'expo.out' });
-    su.uPointer.value.set(ptr.sx * visibleW() / 2 - group.position.x, ptr.sy * visibleH() / 2 - group.position.y);
-
-    // etichette agganciate al centro di ogni strato, a destra del burger
-    const labOn = range(p, 0.3, 0.42) * (1 - range(p, 0.72, 0.8));
-    group.updateMatrixWorld();
-    labs.forEach(({ el, i }, k) => {
-      const mid = (DES_CUTS[i] + DES_CUTS[i + 1]) / 2 + (i - 2.5) * uniforms.uGap.value * split;
-      const ox = Math.sin(i * 2.3 + 0.7) * 0.06 * split;
-      v3.set((0.5 + ox + 0.02) / PW, (mid - 0.5) / PH, 0);
-      mesh.localToWorld(v3);
-      v3.project(stage.camera);
-      const x = (v3.x * 0.5 + 0.5) * innerWidth, y = (-v3.y * 0.5 + 0.5) * innerHeight;
-      const local = clamp01((labOn - k * 0.08) / 0.6);
-      el.style.left = `${x + 6}px`; el.style.top = `${y}px`;
-      el.style.maxWidth = `${innerWidth - x - 14}px`;
-      el.style.opacity = local;
-      el.style.transform = `translateY(-50%) translateX(${(1 - local) * 24}px)`;
-    });
-
-    const outro = range(p, 0.88, 0.96);
-    gsap.set('.desmond__outro', { opacity: outro, y: (1 - outro) * 24, pointerEvents: outro > 0.5 ? 'auto' : 'none' });
-    gsap.set('.desmond__hint', { opacity: uniforms.uIn.value * (1 - range(p, 0.82, 0.88)) });
-    gsap.set('.desmond__title', { x: innerWidth > 760 ? -p * 60 : 0 });
-  }
-
-  return { update, group, ready: () => ready, st, enter };
-})();
 
 /* ================================================================ RENDER LOOP: scena attiva */
 if (stage) {
@@ -624,52 +404,239 @@ if (stage) {
     const y = scrollY;
     const introEnd = intro.st.end;
     const inIntro = y < introEnd - innerHeight * 0.2;
-    const inDes = desmond && desmond.enter.isActive;
     intro.setGroup(inIntro);
-    if (desmond) desmond.group.visible = !!inDes;
-    stage.setActive(inIntro || inDes);
-    canvas.style.visibility = inIntro || inDes ? 'visible' : 'hidden';
-    if (inIntro) intro.update(t);
-    if (inDes) desmond.update(t, dt);
+    stage.setActive(inIntro);
+    canvas.style.visibility = inIntro ? 'visible' : 'hidden';
+    // la scena DOM dell'intro (wipe compreso) si aggiorna finché è a schermo, anche a WebGL spento
+    if (y < introEnd + innerHeight) intro.update(t);
   });
 } else {
   gsap.ticker.add(() => intro.update(performance.now() / 1000));
+}
+
+/* ================================================================ 2 · PANNELLO BURGER
+   Si apre a cerchio dal punto cliccato. Oca Nera: rigioca l'esplosione a strati con le etichette,
+   poi si può trascinare per richiuderla e riaprirla. Gli altri: versione demo, animazione da generare. */
+const panel = (() => {
+  const dlg = $('.panel');
+  const view = $('.panel__view');
+  const canvas = $('.panel__frames');
+  const ctx = canvas.getContext('2d');
+  const photo = $('.panel__photo');
+  const labBox = $('.panel__labels');
+  const replay = $('.panel__replay');
+  const { frames, list } = intro;
+  const N = list.length;
+  const rect = { x: 0, y: 0, w: 0, h: 0 };
+  const play = { f: 0 };
+  let current = null, origin = '50% 50%', tl = null, opener = null;
+
+  const labs = OCA_LAYERS.map((l) => {
+    const el = document.createElement('div');
+    el.className = 'lab lab--chip';
+    el.innerHTML = `<span class="lab__rule"></span><span class="lab__t"><span class="lab__n">${l.n}</span>${l.t}</span>`;
+    labBox.appendChild(el);
+    return { ...l, el };
+  });
+
+  function draw() {
+    const i = Math.max(0, Math.min(N - 1, Math.round(play.f)));
+    let img = frames[i];
+    if (!img) for (let k = i; k >= 0; k--) if (frames[k]) { img = frames[k]; break; }
+    const w = view.clientWidth, h = view.clientHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    if (!img) return;
+    const scale = Math.min(h * 0.98 / img.naturalHeight, w * 1.15 / img.naturalWidth);
+    const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+    rect.x = (w - dw) / 2; rect.y = (h - dh) / 2; rect.w = dw; rect.h = dh;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, rect.x, rect.y, dw, dh);
+    // etichette: entrano quando gli strati sono separati
+    const on = range(play.f / (N - 1), 0.72, 1);
+    const narrow = w < 560;
+    labs.forEach((l, k) => {
+      const left = !narrow && l.side === 'left';
+      l.el.classList.toggle('lab--left', left);
+      const edge = left ? rect.x + 0.31 * rect.w : rect.x + 0.665 * rect.w;
+      l.el.style.top = `${rect.y + l.y * rect.h}px`;
+      if (left) { l.el.style.left = 'auto'; l.el.style.right = `${w - edge}px`; }
+      else { l.el.style.right = 'auto'; l.el.style.left = `${narrow ? rect.x + 0.6 * rect.w : edge}px`; }
+      const local = clamp01((on - k * 0.06) / 0.5);
+      l.el.style.opacity = local;
+      l.el.style.transform = `translateY(-50%) translateX(${(1 - local) * (left ? -20 : 20)}px)`;
+    });
+  }
+
+  function runOca() {
+    tl?.kill();
+    play.f = 0; draw();
+    if (reducedMotion) { play.f = N - 1; draw(); return; }
+    tl = gsap.timeline()
+      .fromTo(canvas, { scale: 0.7, yPercent: -40, rotate: -10, opacity: 0 }, { scale: 1, yPercent: 0, rotate: 0, opacity: 1, duration: 0.6, ease: 'power4.in' }, 0.15)
+      .to(canvas, { keyframes: { scaleX: [1, 1.08, 1], scaleY: [1, 0.88, 1] }, duration: 0.6, ease: 'elastic.out(1, 0.4)' }, 0.75)
+      .to(play, { f: N - 1, duration: 2.2, ease: 'power2.inOut', onUpdate: draw }, 1.05);
+  }
+  function runDemo() {
+    tl?.kill();
+    if (reducedMotion) return;
+    tl = gsap.timeline()
+      .fromTo(photo, { scale: 0.5, yPercent: -60, rotate: -14, opacity: 0 }, { scale: 1, yPercent: 0, rotate: 0, opacity: 1, duration: 0.65, ease: 'power4.in' }, 0.15)
+      .to(photo, { keyframes: { scaleX: [1, 1.1, 1], scaleY: [1, 0.86, 1] }, duration: 0.7, ease: 'elastic.out(1, 0.35)' }, 0.8)
+      .fromTo('.panel__demo', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' }, 0.95);
+  }
+
+  // trascinamento: l'Oca Nera si richiude e si riapre sotto il dito o il mouse
+  let drag = null;
+  view.addEventListener('pointerdown', (e) => {
+    if (current?.id !== 'oca-nera') return;
+    tl?.kill();
+    drag = { x: e.clientX, f: play.f };
+    view.setPointerCapture(e.pointerId);
+    dlg.classList.add('is-drag');
+  });
+  view.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    play.f = Math.max(0, Math.min(N - 1, drag.f + ((e.clientX - drag.x) / view.clientWidth) * N * 1.6));
+    draw();
+  });
+  const endDrag = () => { drag = null; dlg.classList.remove('is-drag'); };
+  view.addEventListener('pointerup', endDrag);
+  view.addEventListener('pointercancel', endDrag);
+  addEventListener('resize', () => { if (dlg.open && current?.id === 'oca-nera') draw(); });
+
+  function fill(b) {
+    const oca = b.id === 'oca-nera';
+    dlg.classList.toggle('is-oca', oca);
+    $('.panel__kicker').textContent = oca ? `Il protagonista · ${b.price}€` : `Versione demo · ${b.price}€${b.tag ? ` · ${b.tag}` : ''}`;
+    $('.panel__name').textContent = b.name;
+    $('.panel__ingr').textContent = `${b.ingr}.`;
+    $('.panel__hint').textContent = oca ? (matchMedia('(hover: none)').matches ? 'Trascina col dito per richiuderlo' : 'Trascinalo per richiuderlo e riaprirlo') : '';
+    replay.hidden = !oca;
+    photo.src = `media/burger/${b.id}.webp`;
+    photo.alt = `Il burger ${b.name}`;
+  }
+
+  function open(id, x, y, from) {
+    const b = MENU.find((m) => m.id === id);
+    if (!b) return;
+    current = b; opener = from || null;
+    $('.cursor')?.classList.remove('is-card');
+    fill(b);
+    origin = `${x ?? innerWidth / 2}px ${y ?? innerHeight / 2}px`;
+    dlg.showModal();
+    lenis?.stop();
+    root.classList.add('panel-open');
+    if (b.id === 'oca-nera') { play.f = 0; requestAnimationFrame(() => { draw(); runOca(); }); }
+    else runDemo();
+    if (!reducedMotion) {
+      gsap.fromTo(dlg, { clipPath: `circle(0px at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: 0.9, ease: 'expo.inOut' });
+      gsap.fromTo('.panel__info > *', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'expo.out', delay: 0.35 });
+    }
+  }
+  function close() {
+    const done = () => { tl?.kill(); dlg.close(); lenis?.start(); root.classList.remove('panel-open'); opener?.focus({ preventScroll: true }); };
+    if (reducedMotion) return done();
+    gsap.to(dlg, { clipPath: `circle(0px at ${origin})`, duration: 0.6, ease: 'expo.inOut', onComplete: done });
+  }
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  $('.panel__close').addEventListener('click', close);
+  replay.addEventListener('click', runOca);
+  // clic sullo sfondo del pannello (fuori da info e burger) non chiude: il pannello è a tutto schermo
+
+  // ogni elemento con data-open apre il pannello dal punto cliccato
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-open]');
+    if (!t) return;
+    e.preventDefault();
+    const r = t.getBoundingClientRect();
+    const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    open(t.dataset.open, x, y, t.matches('button, a') ? t : t.querySelector('button'));
+  });
+  return { open, close };
+})();
+
+/* ================================================================ 3 · LINEUP: le icone dei tredici */
+{
+  const row = $('.lineup__row');
+  row.innerHTML = MENU.map((b, i) => `
+    <li class="pick${i === 0 ? ' pick--star' : ''}">
+      <button type="button" class="pick__btn" data-open="${b.id}">
+        <span class="pick__icon"><img src="media/burger/${b.id}.webp" alt="" loading="lazy" decoding="async"></span>
+        <span class="pick__name">${b.name}</span>
+        <span class="pick__state">${i === 0 ? 'Si apre' : 'Demo'}</span>
+      </button>
+    </li>`).join('');
+  const picks = $$('.pick', row);
+  gsap.from(picks, { y: 80, scale: 0.6, opacity: 0, duration: 0.9, stagger: { each: 0.05, from: 'start' }, ease: 'back.out(1.8)', scrollTrigger: { trigger: row, start: 'top 85%' } });
+  const t = $('.lineup__title');
+  gsap.from(splitText(t, 'chars'), { yPercent: 110, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.03, scrollTrigger: { trigger: t, start: 'top 85%' } });
+  // l'icona dell'Oca Nera respira finché non la apri
+  if (!reducedMotion) gsap.to('.pick--star .pick__icon', { scale: 1.06, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
 }
 
 /* ================================================================ 4 · MENU */
 {
   const grid = $('.menu__grid');
   grid.innerHTML = MENU.map((b) => `
-    <li class="card" data-cat="${b.cat.join(' ')}">
+    <li class="card" data-cat="${b.cat.join(' ')}" data-open="${b.id}">
+      <span class="card__blob" aria-hidden="true"></span>
       <figure class="card__img"><img src="media/burger/${b.id}.webp" alt="Il burger ${b.name}" loading="lazy" decoding="async"></figure>
       <div class="card__row"><h3 class="card__name">${b.name}</h3><span class="card__price">${b.price}€</span></div>
       <p class="card__ingr">${b.ingr}</p>
       ${b.tag || b.star ? `<div class="card__tags">${b.star ? '<span class="tag tag--star">Protagonista</span>' : ''}${b.tag ? `<span class="tag">${b.tag}</span>` : ''}</div>` : ''}
-      ${b.star ? `<a class="card__jump" href="${b.star}">Guardalo aprirsi ↑</a>` : ''}
+      <button type="button" class="card__open">Guardalo aprirsi <span aria-hidden="true">↗</span></button>
     </li>`).join('');
-  // i link interni del menu passano da Lenis
-  $$('.card__jump').forEach((a) => a.addEventListener('click', (e) => {
-    const target = $(a.getAttribute('href'));
-    if (lenis && target) { e.preventDefault(); lenis.scrollTo(target); }
-  }));
 
   const cards = $$('.card', grid);
+  // il giallo si allaga dal punto in cui entra il mouse; il cursore diventa un disco "Apri"
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  cards.forEach((c) => {
+    const setXY = (e) => {
+      const r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', `${e.clientX - r.left + 18}px`);
+      c.style.setProperty('--my', `${e.clientY - r.top + 18}px`);
+    };
+    c.addEventListener('pointerenter', (e) => { setXY(e); if (fine) $('.cursor')?.classList.add('is-card'); });
+    c.addEventListener('pointerleave', (e) => { setXY(e); $('.cursor')?.classList.remove('is-card'); });
+  });
+
   ScrollTrigger.batch(cards, {
     start: 'top 90%', once: true,
-    onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, rotate: 1.5, duration: 0.9, stagger: 0.07, ease: 'power3.out', overwrite: true }),
+    onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', overwrite: true, clearProps: 'transform' }),
   });
   $$('.filter').forEach((btn) => btn.addEventListener('click', () => {
     const f = btn.dataset.filter;
     $$('.filter').forEach((b) => { b.classList.toggle('is-on', b === btn); b.setAttribute('aria-pressed', b === btn); });
     const show = cards.filter((c) => f === 'tutti' || c.dataset.cat.split(' ').includes(f));
     cards.forEach((c) => { c.hidden = !show.includes(c); });
-    gsap.fromTo(show, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, ease: 'power3.out' });
+    gsap.fromTo(show, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, ease: 'power3.out', clearProps: 'transform' });
     ScrollTrigger.refresh();
   }));
   // titolo del menu a lettere
   const title = $('.menu__title');
   const pieces = splitText(title, 'chars');
   gsap.from(pieces, { yPercent: 110, opacity: 0, rotate: 6, duration: 1, ease: 'expo.out', stagger: 0.025, scrollTrigger: { trigger: title, start: 'top 85%' } });
+}
+
+/* ================================================================ TIMER DELLA DEMO (fino al 12 dicembre, ora di Roma) */
+{
+  const END = new Date('2026-12-12T23:59:59+01:00').getTime();
+  const out = $('.demo-timer__count');
+  const pad = (n) => String(n).padStart(2, '0');
+  const tick = () => {
+    const ms = END - Date.now();
+    if (ms <= 0) { out.textContent = 'Demo scaduta'; return; }
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    out.textContent = `${d}g ${pad(h)}:${pad(m)}:${pad(s % 60)}`;
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  };
+  tick();
 }
 
 /* ================================================================ 5 · ORARI: oggi evidenziato */

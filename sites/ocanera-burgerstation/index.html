@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Oca Nera Burger Station — Due protagonisti, via Cilea</title>
-  <meta name="description" content="L'Oca Nera Burger Station, Via Francesco Cilea 119, Napoli: tredici burger, due protagonisti. Oca Nera e Desmond come non li hai mai visti.">
+  <title>Oca Nera Burger Station — Strato per strato, via Cilea</title>
+  <meta name="description" content="L'Oca Nera Burger Station, Via Francesco Cilea 119, Napoli: tredici burger. L'Oca Nera, strato per strato, come non l'hai mai vista.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b0b0b">
-  <meta property="og:title" content="Oca Nera Burger Station — Due protagonisti">
+  <meta property="og:title" content="Oca Nera Burger Station — Strato per strato">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="media/brand/oca.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,7 +33,7 @@
   <header class="nav">
     <a class="nav__logo" href="#intro" aria-label="Oca Nera Burger Station, torna all'inizio"><img src="media/brand/logo-bianco.png" alt="Oca Nera Burger Station" width="652" height="316"></a>
     <nav class="nav__links" aria-label="Sezioni">
-      <a href="#intro">Oca Nera</a><a href="#storia">Chi siamo</a><a href="#desmond">Desmond</a><a href="#menu">Menu</a><a href="#ordina">Orari</a>
+      <a href="#intro">Oca Nera</a><a href="#storia">Chi siamo</a><a href="#lineup">Aprili</a><a href="#menu">Menu</a><a href="#ordina">Orari</a>
     </nav>
     <a class="btn btn--yellow nav__cta" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina <span aria-hidden="true">↗</span></a>
   </header>
@@ -87,22 +87,14 @@
       </ol>
     </section>
 
-    <!-- 3 · DESMOND: burger in WebGL, si affetta con lo scroll e si deforma sotto il puntatore -->
-    <section class="desmond" id="desmond" aria-labelledby="desmond-title">
-      <div class="desmond__stage">
-        <img class="desmond__fallback" src="media/burger/desmond.webp" alt="Il burger Desmond" width="975" height="861" loading="lazy" decoding="async">
-        <div class="desmond__head">
-          <p class="kicker kicker--yellow">Il secondo protagonista · 12€</p>
-          <h2 class="desmond__title" id="desmond-title">Desmond</h2>
-        </div>
-        <div class="desmond__labels" aria-hidden="true"></div>
-        <p class="desmond__hint" aria-hidden="true"><span class="hint-desk">Passaci sopra il mouse</span><span class="hint-touch">Scorri col dito sopra</span></p>
-        <div class="desmond__outro">
-          <p class="desmond__ingr">Hamburger di Podolica, provola, bacon croccante, crema di melanzane, maionese al basilico.</p>
-          <a class="btn btn--yellow" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina il Desmond <span aria-hidden="true">↗</span></a>
-        </div>
-        <div class="desmond__flash" aria-hidden="true"></div>
+    <!-- 3 · LINEUP: i tredici burger in icona, ognuno apre il suo pannello -->
+    <section class="lineup" id="lineup" aria-labelledby="lineup-title">
+      <div class="lineup__head">
+        <p class="kicker kicker--yellow">Tredici burger · aprili tu</p>
+        <h2 class="lineup__title" id="lineup-title">Scegline uno.</h2>
+        <p class="lineup__lead">L'Oca Nera si apre strato per strato. Gli altri dodici sono in versione demo: la loro animazione è da generare.</p>
       </div>
+      <ul class="lineup__row"></ul>
     </section>
 
     <!-- 4 · MENU: tutti i burger del sito ufficiale, puliti -->
@@ -164,6 +156,38 @@
       </div>
     </section>
   </main>
+
+  <!-- pannello del burger: si apre dalle icone e dalle card -->
+  <dialog class="panel" aria-labelledby="panel-name">
+    <div class="panel__inner">
+      <div class="panel__info">
+        <p class="kicker panel__kicker"></p>
+        <h2 class="panel__name" id="panel-name"></h2>
+        <p class="panel__ingr"></p>
+        <div class="panel__ctas">
+          <button type="button" class="btn btn--line panel__replay">Rivedilo <span aria-hidden="true">↺</span></button>
+          <a class="btn btn--black" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina su Glovo <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="panel__hint"></p>
+      </div>
+      <div class="panel__view">
+        <canvas class="panel__frames" role="img" aria-label="Il burger Oca Nera che si scompone nei suoi ingredienti"></canvas>
+        <img class="panel__photo" src="media/burger/oca-nera.webp" alt="" decoding="async">
+        <div class="panel__labels" aria-hidden="true"></div>
+        <div class="panel__demo">
+          <span class="panel__badge">Versione demo</span>
+          <p>Animazione da generare. In questa demo l'apertura strato per strato è attiva solo sull'Oca Nera.</p>
+        </div>
+      </div>
+      <button type="button" class="panel__close">Chiudi <span aria-hidden="true">✕</span></button>
+    </div>
+  </dialog>
+
+  <aside class="demo-timer" aria-label="Scadenza della demo">
+    <span class="demo-timer__dot" aria-hidden="true"></span>
+    <span class="demo-timer__txt">Questa DEMO sarà online solo fino al 12 dicembre</span>
+    <span class="demo-timer__count" role="timer">—</span>
+  </aside>
 
   <footer class="concept-note">
     Concept dimostrativo indipendente, non affiliato né approvato da L'Oca Nera Burger Station. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://www.ocaneraburgerstation.com/" target="_blank" rel="noopener">Sito ufficiale</a>
