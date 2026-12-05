@@ -454,7 +454,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .base__list span { font: 400 12px/1 var(--mono); letter-spacing: 0; opacity: .65; }
 
 /* 07 Collaborazioni */
-.co { padding: 18vh var(--pad) 8vh; }
+.co { padding: 18vh var(--pad) 8vh; overflow-x: clip; } /* il ventaglio delle card non deve allargare la pagina su telefono */
 .co__h { max-width: 15ch; margin: 0 0 8vh; font: 400 clamp(22px, 3.19vw, 59px)/.97 var(--font); letter-spacing: 0; text-wrap: balance; }
 .co__grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2vw, 32px); }
 .coc { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 52svh; padding: clamp(28px, 3.4vw, 56px);

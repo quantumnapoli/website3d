@@ -94,6 +94,11 @@ Come è stata applicata:
 5. **Più sotto**: le due card delle collaborazioni si aprono **a ventaglio** entrando in vista (043, a scrub) e col
    mouse s'inclinano in 3D con un riflesso (039).
 
+6. **Correzione su telefono**: le card delle collaborazioni, aperte a ventaglio, sporgevano a destra e allargavano la
+   pagina (477 px invece di 390): il telefono rimpiccioliva tutto e le fermate dello scroll finivano fuori posto (alla fine
+   del manifesto si vedeva una card tagliata al posto di "See what we can do"). Ora la sezione taglia ciò che sporge e
+   tutte le fermate su mobile sono state ricontrollate una per una.
+
 Nota: la sezione "04 Worlds" ha già le stesse quattro categorie (con le forme di particelle): ora che le categorie sono
 un blocco a sé, le due sezioni si ripetono. Da decidere con il committente se tenerle entrambe.
 
