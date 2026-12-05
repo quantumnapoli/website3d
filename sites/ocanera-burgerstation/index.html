@@ -33,7 +33,7 @@
   <header class="nav">
     <a class="nav__logo" href="#intro" aria-label="Oca Nera Burger Station, torna all'inizio"><img src="media/brand/logo-bianco.png" alt="Oca Nera Burger Station" width="652" height="316"></a>
     <nav class="nav__links" aria-label="Sezioni">
-      <a href="#intro">Oca Nera</a><a href="#storia">Chi siamo</a><a href="#lineup">Aprili</a><a href="#menu">Menu</a><a href="#ordina">Orari</a>
+      <a href="#intro">Oca Nera</a><a href="#storia">Chi siamo</a><a href="#menu">Menu</a><a href="#ordina">Orari</a>
     </nav>
     <a class="btn btn--yellow nav__cta" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina <span aria-hidden="true">↗</span></a>
   </header>
@@ -87,21 +87,12 @@
       </ol>
     </section>
 
-    <!-- 3 · LINEUP: i tredici burger in icona, ognuno apre il suo pannello -->
-    <section class="lineup" id="lineup" aria-labelledby="lineup-title">
-      <div class="lineup__head">
-        <p class="kicker kicker--yellow">Tredici burger · aprili tu</p>
-        <h2 class="lineup__title" id="lineup-title">Scegline uno.</h2>
-        <p class="lineup__lead">L'Oca Nera si apre strato per strato. Gli altri dodici sono in versione demo: la loro animazione è da generare.</p>
-      </div>
-      <ul class="lineup__row"></ul>
-    </section>
-
-    <!-- 4 · MENU: tutti i burger del sito ufficiale, puliti -->
+    <!-- 3 · MENU: i tredici burger del sito ufficiale; ognuno apre il suo pannello -->
     <section class="menu" id="menu" aria-labelledby="menu-title">
       <div class="menu__head">
-        <p class="kicker">Il nostro menù</p>
-        <h2 class="menu__title" id="menu-title" data-split>Tredici burger</h2>
+        <p class="kicker kicker--yellow">Il menù · tredici burger</p>
+        <h2 class="menu__title" id="menu-title">Scegline uno.</h2>
+        <p class="menu__lead">L'Oca Nera si apre strato per strato. Gli altri dodici sono in versione demo: la loro animazione è da generare.</p>
         <div class="filters" role="group" aria-label="Filtra il menu">
           <button type="button" class="filter is-on" data-filter="tutti" aria-pressed="true">Tutti</button>
           <button type="button" class="filter" data-filter="burger" aria-pressed="false">Burger</button>
@@ -113,7 +104,7 @@
       <p class="menu__note">Prezzi e ingredienti dal sito ufficiale. Per allergie e intolleranze chiedi al personale.</p>
     </section>
 
-    <!-- 5 · ORARI E CONTATTI -->
+    <!-- 4 · ORARI E CONTATTI -->
     <section class="ordina" id="ordina" aria-labelledby="ordina-title">
       <div class="wall" aria-hidden="true"><div class="wall__track"><img src="media/official/wall.webp" alt="" width="2218" height="322" loading="lazy"><img src="media/official/wall.webp" alt="" width="2218" height="322" loading="lazy"></div></div>
       <div class="ordina__grid">
@@ -146,7 +137,7 @@
       </div>
     </section>
 
-    <!-- 6 · FINALE -->
+    <!-- 5 · FINALE -->
     <section class="finale" aria-label="Finale">
       <img class="finale__logo" src="media/brand/logo-bianco.png" alt="Oca Nera Burger Station" width="652" height="316" loading="lazy">
       <p class="finale__line">Ci vediamo in via Cilea.</p>
@@ -164,6 +155,7 @@
         <p class="kicker panel__kicker"></p>
         <h2 class="panel__name" id="panel-name"></h2>
         <p class="panel__ingr"></p>
+        <p class="panel__note"><strong>Versione demo.</strong> L'animazione strato per strato di questo burger è da generare: in questa demo è attiva solo sull'Oca Nera.</p>
         <div class="panel__ctas">
           <button type="button" class="btn btn--line panel__replay">Rivedilo <span aria-hidden="true">↺</span></button>
           <a class="btn btn--black" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina su Glovo <span aria-hidden="true">↗</span></a>
@@ -172,11 +164,10 @@
       </div>
       <div class="panel__view">
         <canvas class="panel__frames" role="img" aria-label="Il burger Oca Nera che si scompone nei suoi ingredienti"></canvas>
-        <img class="panel__photo" src="media/burger/oca-nera.webp" alt="" decoding="async">
         <div class="panel__labels" aria-hidden="true"></div>
-        <div class="panel__demo">
-          <span class="panel__badge">Versione demo</span>
-          <p>Animazione da generare. In questa demo l'apertura strato per strato è attiva solo sull'Oca Nera.</p>
+        <div class="panel__shot">
+          <img class="panel__photo" src="media/burger/oca-nera.webp" alt="" decoding="async">
+          <span class="panel__stamp" aria-hidden="true">Versione<br>demo</span>
         </div>
       </div>
       <button type="button" class="panel__close">Chiudi <span aria-hidden="true">✕</span></button>

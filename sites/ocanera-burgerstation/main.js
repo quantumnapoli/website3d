@@ -1,9 +1,9 @@
 // Oca Nera Burger Station — "Strato per strato"
 // 1. Oca Nera: arrivo con gate a iride, atterraggio con onda d'urto e piume nere in WebGL,
 //    poi esplosione a strati (fotogrammi del sito Locanera) guidata dallo scroll.
-// 2. Lineup: i tredici burger come icone; ognuno apre un pannello. L'Oca Nera rigioca
-//    l'esplosione (trascinabile), gli altri sono in versione demo con animazione da generare.
-// 3. Menu: card che al passaggio del mouse si allagano di giallo e fanno uscire il burger.
+// 2. Menu: i tredici burger in card con il disco giallo; al passaggio del mouse il disco si allarga
+//    e sfonda la card. Ogni card apre un pannello: l'Oca Nera rigioca l'esplosione (trascinabile),
+//    gli altri sono in versione demo con animazione da generare.
 // Timer in basso a sinistra: la demo resta online fino al 12 dicembre.
 import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, smoothScroll,
@@ -393,7 +393,7 @@ const intro = (() => {
   // marquee guidato dallo scroll
   gsap.to('.marquee__track', { xPercent: -50, ease: 'none', scrollTrigger: { trigger: '.storia', start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
   gsap.from('.tappe li', { y: 60, opacity: 0, duration: 1, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.tappe', start: 'top 85%' } });
-  // fondo della pagina: nero da qui in poi (sotto la lineup)
+  // fondo della pagina: nero da qui in poi (sotto il menu)
   ScrollTrigger.create({ trigger: '#storia', start: 'top 60%', end: 'max', toggleClass: { targets: document.body, className: 'is-dark' } });
 }
 
@@ -451,21 +451,24 @@ const panel = (() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     if (!img) return;
-    const scale = Math.min(h * 0.98 / img.naturalHeight, w * 1.15 / img.naturalWidth);
+    const narrow = w < 560;
+    // stretto: il burger (35% centrale del fotogramma) occupa il 60% della larghezza, attaccato a sinistra
+    const scale = narrow
+      ? Math.min((w * 0.6) / (0.355 * img.naturalWidth), h * 0.98 / img.naturalHeight)
+      : Math.min(h * 0.98 / img.naturalHeight, w * 1.15 / img.naturalWidth);
     const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
-    rect.x = (w - dw) / 2; rect.y = (h - dh) / 2; rect.w = dw; rect.h = dh;
+    rect.x = narrow ? 2 - 0.31 * dw : (w - dw) / 2; rect.y = (h - dh) / 2; rect.w = dw; rect.h = dh;
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, rect.x, rect.y, dw, dh);
     // etichette: entrano quando gli strati sono separati
     const on = range(play.f / (N - 1), 0.72, 1);
-    const narrow = w < 560;
     labs.forEach((l, k) => {
       const left = !narrow && l.side === 'left';
       l.el.classList.toggle('lab--left', left);
       const edge = left ? rect.x + 0.31 * rect.w : rect.x + 0.665 * rect.w;
       l.el.style.top = `${rect.y + l.y * rect.h}px`;
       if (left) { l.el.style.left = 'auto'; l.el.style.right = `${w - edge}px`; }
-      else { l.el.style.right = 'auto'; l.el.style.left = `${narrow ? rect.x + 0.6 * rect.w : edge}px`; }
+      else { l.el.style.right = 'auto'; l.el.style.left = `${edge}px`; l.el.style.maxWidth = narrow ? `${w - edge - 4}px` : ''; }
       const local = clamp01((on - k * 0.06) / 0.5);
       l.el.style.opacity = local;
       l.el.style.transform = `translateY(-50%) translateX(${(1 - local) * (left ? -20 : 20)}px)`;
@@ -487,7 +490,7 @@ const panel = (() => {
     tl = gsap.timeline()
       .fromTo(photo, { scale: 0.5, yPercent: -60, rotate: -14, opacity: 0 }, { scale: 1, yPercent: 0, rotate: 0, opacity: 1, duration: 0.65, ease: 'power4.in' }, 0.15)
       .to(photo, { keyframes: { scaleX: [1, 1.1, 1], scaleY: [1, 0.86, 1] }, duration: 0.7, ease: 'elastic.out(1, 0.35)' }, 0.8)
-      .fromTo('.panel__demo', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out' }, 0.95);
+      .fromTo('.panel__stamp', { scale: 2.4, rotate: -30, opacity: 0 }, { scale: 1, rotate: 12, opacity: 1, duration: 0.5, ease: 'back.out(2.4)' }, 1.0);
   }
 
   // trascinamento: l'Oca Nera si richiude e si riapre sotto il dito o il mouse
@@ -560,35 +563,16 @@ const panel = (() => {
   return { open, close };
 })();
 
-/* ================================================================ 3 · LINEUP: le icone dei tredici */
-{
-  const row = $('.lineup__row');
-  row.innerHTML = MENU.map((b, i) => `
-    <li class="pick${i === 0 ? ' pick--star' : ''}">
-      <button type="button" class="pick__btn" data-open="${b.id}">
-        <span class="pick__icon"><img src="media/burger/${b.id}.webp" alt="" loading="lazy" decoding="async"></span>
-        <span class="pick__name">${b.name}</span>
-        <span class="pick__state">${i === 0 ? 'Si apre' : 'Demo'}</span>
-      </button>
-    </li>`).join('');
-  const picks = $$('.pick', row);
-  gsap.from(picks, { y: 80, scale: 0.6, opacity: 0, duration: 0.9, stagger: { each: 0.05, from: 'start' }, ease: 'back.out(1.8)', scrollTrigger: { trigger: row, start: 'top 85%' } });
-  const t = $('.lineup__title');
-  gsap.from(splitText(t, 'chars'), { yPercent: 110, opacity: 0, duration: 1, ease: 'expo.out', stagger: 0.03, scrollTrigger: { trigger: t, start: 'top 85%' } });
-  // l'icona dell'Oca Nera respira finché non la apri
-  if (!reducedMotion) gsap.to('.pick--star .pick__icon', { scale: 1.06, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-}
-
-/* ================================================================ 4 · MENU */
+/* ================================================================ 3 · MENU */
 {
   const grid = $('.menu__grid');
-  grid.innerHTML = MENU.map((b) => `
-    <li class="card" data-cat="${b.cat.join(' ')}" data-open="${b.id}">
+  grid.innerHTML = MENU.map((b, i) => `
+    <li class="card${i === 0 ? ' card--star' : ''}" data-cat="${b.cat.join(' ')}" data-open="${b.id}">
       <span class="card__blob" aria-hidden="true"></span>
-      <figure class="card__img"><img src="media/burger/${b.id}.webp" alt="Il burger ${b.name}" loading="lazy" decoding="async"></figure>
+      <figure class="card__img"><span class="card__disc" aria-hidden="true"></span><img src="media/burger/${b.id}.webp" alt="Il burger ${b.name}" loading="lazy" decoding="async"></figure>
       <div class="card__row"><h3 class="card__name">${b.name}</h3><span class="card__price">${b.price}€</span></div>
+      <div class="card__tags"><span class="tag ${i === 0 ? 'tag--star' : 'tag--demo'}">${i === 0 ? 'Si apre' : 'Demo'}</span>${b.tag ? `<span class="tag">${b.tag}</span>` : ''}</div>
       <p class="card__ingr">${b.ingr}</p>
-      ${b.tag || b.star ? `<div class="card__tags">${b.star ? '<span class="tag tag--star">Protagonista</span>' : ''}${b.tag ? `<span class="tag">${b.tag}</span>` : ''}</div>` : ''}
       <button type="button" class="card__open">Guardalo aprirsi <span aria-hidden="true">↗</span></button>
     </li>`).join('');
 
@@ -596,10 +580,12 @@ const panel = (() => {
   // il giallo si allaga dal punto in cui entra il mouse; il cursore diventa un disco "Apri"
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   cards.forEach((c) => {
-    const setXY = (e) => {
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', `${e.clientX - r.left + 18}px`);
-      c.style.setProperty('--my', `${e.clientY - r.top + 18}px`);
+    // il blob parte esattamente dal disco giallo: sembra il disco che cresce e sfonda la card
+    const setXY = () => {
+      const r = c.getBoundingClientRect(), d = $('.card__disc', c).getBoundingClientRect();
+      c.style.setProperty('--mx', `${d.left - r.left + d.width / 2 + 18}px`);
+      c.style.setProperty('--my', `${d.top - r.top + d.height / 2 + 18}px`);
+      c.style.setProperty('--r0', `${d.width / 2}px`);
     };
     c.addEventListener('pointerenter', (e) => { setXY(e); if (fine) $('.cursor')?.classList.add('is-card'); });
     c.addEventListener('pointerleave', (e) => { setXY(e); $('.cursor')?.classList.remove('is-card'); });
@@ -607,7 +593,7 @@ const panel = (() => {
 
   ScrollTrigger.batch(cards, {
     start: 'top 90%', once: true,
-    onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', overwrite: true, clearProps: 'transform' }),
+    onEnter: (els) => gsap.from(els, { y: 80, scale: 0.86, opacity: 0, duration: 0.9, stagger: 0.07, ease: 'back.out(1.6)', overwrite: true, clearProps: 'transform' }),
   });
   $$('.filter').forEach((btn) => btn.addEventListener('click', () => {
     const f = btn.dataset.filter;
@@ -617,6 +603,8 @@ const panel = (() => {
     gsap.fromTo(show, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.04, ease: 'power3.out', clearProps: 'transform' });
     ScrollTrigger.refresh();
   }));
+  // il disco dell'Oca Nera respira: è l'unico che si apre
+  if (!reducedMotion) gsap.to('.card--star .card__disc', { scale: 1.06, duration: 0.9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
   // titolo del menu a lettere
   const title = $('.menu__title');
   const pieces = splitText(title, 'chars');

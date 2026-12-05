@@ -27,6 +27,14 @@ Revisione del committente dopo il primo deploy (testuale):
 Come è stata letta: niente Desmond affettato; al suo posto le icone dei tredici burger. L'Oca Nera riapre in un pannello
 l'esplosione dell'intro (stessi fotogrammi), gli altri aprono il pannello "Versione demo · animazione da generare".
 
+Seconda revisione (testuale):
+
+> Vabbè, l'hai fatto, ma hai duplicato con i blocchi. Sono carini tutti e due. fai un mix e lanciane uno, poi da mobile Il banner lo fai più grande a sinistra, così allarghi— diciamo, lo fai full screen tra banner e scritte. Mentre invece quello non pagante, cioè quello demo, devi metterlo meglio.
+
+Come è stata letta: icone e card fuse in un'unica sezione menu (card scure con il disco giallo dell'icona, che al passaggio
+del mouse si allarga e sfonda la card); nel pannello su mobile l'Oca Nera parte da sinistra e occupa quasi tutto lo schermo
+sopra i testi; il pannello demo ha il timbro "Versione demo" sulla foto e la spiegazione nella colonna dei testi.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.
@@ -44,8 +52,8 @@ l'esplosione dell'intro (stessi fotogrammi), gli altri aprono il pannello "Versi
 - **Idea portante**: "Strato per strato". Tredici burger, uno solo già animato: l'Oca Nera, che porta il nome del locale. Gli altri sono pronti per la loro animazione (versione demo).
 - **Prodotto eroe**: Oca Nera, con arrivo cinematico (gate nero con logo, iris, caduta, impatto con shockwave e piume nere in WebGL) e poi esplosione strato per strato allo scroll (frame di Locanera su canvas 2D) con le etichette a pillola degli ingredienti ufficiali; mentre le etichette sono in scena piume e titolo si ritirano.
 - **Uscita dall'intro**: superata la soglia il cerchio nero si apre tutto da solo (a tempo, non legato allo scroll).
-- **Lineup**: le tredici icone dei burger. Ognuna apre un pannello a cerchio dal punto cliccato. Oca Nera: rigioca l'esplosione, trascinabile per richiuderla e riaprirla. Altri: foto con "Versione demo · animazione da generare".
-- **Menu**: al passaggio del mouse il giallo si allaga dal punto d'ingresso e sfora la card, il burger esce, il nome cresce, il resto sparisce; resta la CTA "Guardalo aprirsi" che apre il pannello. Il cursore diventa un disco "Apri". Su touch la card si tocca e apre il pannello.
+- **Menu ("Scegline uno.")**: tredici card scure, ognuna con il burger su un disco giallo (l'Oca Nera con anello e tag "Si apre", gli altri "Demo"). Al passaggio del mouse il disco si allarga e sfonda la card, il burger esce, il nome cresce, il resto sparisce; resta la CTA "Guardalo aprirsi". Il cursore diventa un disco "Apri". Su touch si tocca la card.
+- **Pannello**: si apre a cerchio dal punto cliccato. Oca Nera: rigioca l'esplosione, trascinabile per richiuderla e riaprirla (su mobile il burger parte da sinistra e riempie lo schermo sopra i testi). Altri: foto con timbro "Versione demo" e nota "animazione da generare" accanto ai testi.
 - **Timer**: in basso a sinistra, "Questa DEMO sarà online solo fino al 12 dicembre", con conto alla rovescia fino al 12/12/2026 23:59 (ora di Roma).
 - **Particelle**: piume nere (ShaderMaterial con burst, caduta, vortice e repulsione dal puntatore).
 - **Palette e font**: giallo `#fbbc21`, nero `#0b0b0b`, crema `#fff6e2`; Anton + Archivo.
@@ -66,8 +74,7 @@ l'esplosione dell'intro (stessi fotogrammi), gli altri aprono il pannello "Versi
 | 1 | Arrivo | 0 (automatico) | burger che cade, impatto, piume, shockwave | OCA / NERA a lettere | gate → iris |
 | 2 | Oca Nera esplosa | intro 560vh, pinned | 145 frame scrubbati, tilt, etichette | titolo e ingredienti | wipe circolare |
 | 3 | Storia | pin +160% | parallasse foto su 3 piani | parole evidenziate | passaggio al nero |
-| 4 | Lineup | libero | icone che entrano a molla, pannello a cerchio | "Scegline uno." a lettere | apertura a cerchio dal clic |
-| 5 | Menu | libero | allagamento giallo, burger che esce | nome che cresce | pannello |
+| 4 | Menu "Scegline uno." | libero | card a molla, disco giallo che sfonda la card, burger che esce | titolo a lettere, nome che cresce | pannello a cerchio dal clic |
 | 6 | Ordina | libero | marquee parete | orari con oggi evidenziato | — |
 | 7 | Finale | libero | — | "Ci vediamo in via Cilea." | — |
 
