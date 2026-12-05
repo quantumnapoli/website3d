@@ -1,0 +1,5 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: #e9e5dc; }
+.rd { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+.rd:active { cursor: grabbing; }
+.rd-canvas { display: block; width: 100%; height: 100%; }

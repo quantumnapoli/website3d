@@ -1,0 +1,13 @@
+{
+  "id": "078",
+  "slug": "hold_veil_reveal",
+  "nome": "Hold Veil Reveal",
+  "titolo": "Velo che si apre tenendo premuto",
+  "descrizione": "Tenendo premuto, un velo dal bordo irregolare parte dal punto toccato e si allarga stirando l'immagine di sopra e rivelando quella di sotto; al rilascio si richiude, tenendo fino in fondo l'immagine cambia. Contenuto nascosto sotto contenuto, alternativa touch all'hover.",
+  "fonte": "Resn",
+  "ref": "RE8",
+  "attivazione": ["hold", "touch"],
+  "tecnica": ["three.js", "shader"],
+  "mobile": "ok",
+  "note_mobile": "Pensato per il dito: il centro del velo segue il tocco, menu contestuale disattivato."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "077",
+  "slug": "glitch_transition",
+  "nome": "Glitch Transition",
+  "titolo": "Transizione glitch tra immagini",
+  "descrizione": "Slider in cui il cambio immagine dura ~0,6 s e passa per uno shader glitch: fasce che scivolano, blocchi che saltano e cambiano immagine a caso, separazione RGB, scanline e rumore; il titolo trema e cambia a metà. Per gallerie e cambi di sezione dal tono tecnico o irriverente.",
+  "fonte": "Resn",
+  "ref": "RE7",
+  "attivazione": ["click", "touch", "drag"],
+  "tecnica": ["three.js", "shader", "gsap"],
+  "mobile": "ok",
+  "note_mobile": "Tap per avanzare, swipe orizzontale avanti/indietro, bottoni grandi. Con ?p=0.5 nell'URL la transizione resta ferma a metà (anteprima)."
+}

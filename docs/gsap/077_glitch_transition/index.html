@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>077 · Glitch Transition</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>077</b>Glitch Transition</p>
+		<p class="demo-hint">Clicca o tocca · frecce · swipe</p>
+
+		<main class="gt">
+			<canvas class="gt-canvas" aria-hidden="true"></canvas>
+
+			<div class="gt-caption">
+				<p class="gt-count"><span class="gt-index">01</span> / <span class="gt-total">07</span></p>
+				<h1 class="gt-title">Segnale</h1>
+			</div>
+
+			<nav class="gt-nav" aria-label="Navigazione immagini">
+				<button class="gt-btn gt-prev" type="button" aria-label="Immagine precedente">←</button>
+				<button class="gt-btn gt-next" type="button" aria-label="Immagine successiva">→</button>
+			</nav>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

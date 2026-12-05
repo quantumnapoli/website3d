@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>073 · Hold to Enter</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>073</b>Hold to Enter</p>
+		<p class="demo-hint">Tieni premuto sul cristallo · anche col dito</p>
+
+		<main class="hte">
+			<canvas class="hte-canvas" aria-hidden="true"></canvas>
+
+			<div class="hte-gate">
+				<svg class="hte-ring" viewBox="0 0 120 120" aria-hidden="true">
+					<circle class="hte-ring-track" cx="60" cy="60" r="54" />
+					<circle class="hte-ring-fill" cx="60" cy="60" r="54" />
+				</svg>
+				<p class="hte-call">Tieni premuto<br>per entrare</p>
+				<p class="hte-percent" aria-live="polite">0%</p>
+			</div>
+
+			<div class="hte-room" hidden>
+				<p class="hte-room-kicker">Esperienza</p>
+				<h1 class="hte-room-title">—</h1>
+				<button class="hte-back" type="button">Torna indietro</button>
+			</div>
+
+			<div class="hte-flash" aria-hidden="true"></div>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

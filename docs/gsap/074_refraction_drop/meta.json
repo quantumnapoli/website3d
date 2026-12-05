@@ -1,0 +1,13 @@
+{
+  "id": "074",
+  "slug": "refraction_drop",
+  "nome": "Refraction Drop",
+  "titolo": "Goccia nera che rifrange",
+  "descrizione": "Goccia sfaccettata in vetro scuro che piega e scompone in RGB la tipografia dietro di sé, con fresnel e riflesso netto; ruota, respira e pulsa alla pressione. Oggetto eroe per hero e intro.",
+  "fonte": "Resn",
+  "ref": "RE2",
+  "attivazione": ["mouse", "click", "touch", "loop"],
+  "tecnica": ["three.js", "shader", "canvas2d"],
+  "mobile": "ok",
+  "note_mobile": "Il dito orienta la goccia e il tocco la fa pulsare; dimensione adattata agli schermi stretti."
+}

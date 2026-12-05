@@ -1,0 +1,13 @@
+{
+  "id": "073",
+  "slug": "hold_to_enter",
+  "nome": "Hold to Enter",
+  "titolo": "Tieni premuto per entrare",
+  "descrizione": "Tenendo premuto, un anello si carica e il cristallo 3D vibra e si contrae; a carica piena implode e si entra in una mini scena casuale. Ingresso giocoso per loader, intro o easter egg.",
+  "fonte": "Resn",
+  "ref": "RE1/RE3",
+  "attivazione": ["hold", "touch"],
+  "tecnica": ["three.js", "shader", "gsap", "svg"],
+  "mobile": "ok",
+  "note_mobile": "Il tieni premuto funziona col dito; menu contestuale e selezione del testo sono disattivati."
+}

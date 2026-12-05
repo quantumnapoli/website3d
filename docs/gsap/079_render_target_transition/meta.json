@@ -1,0 +1,13 @@
+{
+  "id": "079",
+  "slug": "render_target_transition",
+  "nome": "Render Target Transition",
+  "titolo": "Transizione tra stanze 3D via render target",
+  "descrizione": "Due stanze 3D (scene separate) renderizzate su due render target con la stessa camera, che intanto avanza e rolla; un pass a tutto schermo le fonde con maschera di rumore, distorsione sul fronte e RGB shift. Per passare tra pagine o capitoli come spostamenti fisici tra ambienti.",
+  "fonte": "Unseen Studio",
+  "ref": "UN1/UN2",
+  "attivazione": ["click", "wheel", "drag", "touch"],
+  "tecnica": ["three.js", "shader", "gsap"],
+  "mobile": "ok",
+  "note_mobile": "Swipe verticale o bottoni; campo visivo più ampio sugli schermi stretti. Con ?p=0.5 nell'URL la transizione resta ferma a metà (anteprima)."
+}
