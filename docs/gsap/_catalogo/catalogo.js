@@ -5,6 +5,7 @@
 
 	// Fonti in ordine di presentazione, con colore e riga di contesto
 	const FONTI = [
+		{ id: 'Morphing', nome: 'Morphing foto', colore: 'var(--f-mo)', riga: 'Foto che si trasformano nella gemella al passaggio del puntatore; su mobile quando passano al centro dello schermo.' },
 		{ id: 'MWG', nome: 'Serie MWG', colore: 'var(--f-mwg)', riga: 'Esempi GSAP forniti dal committente: scroll, pin, testo, gallerie.' },
 		{ id: 'Active Theory', nome: 'Active Theory', colore: 'var(--f-at)', riga: 'Ambienti WebGL, particelle, interazioni condivise.' },
 		{ id: 'Immersive Garden', nome: 'Immersive Garden', colore: 'var(--f-ig)', riga: 'Materia, flowmap, velocità dello scroll, transizioni sobrie.' },
@@ -21,7 +22,7 @@
 	const ATT_FILTRI = ['scroll', 'pin', 'mouse', 'hover', 'click', 'hold', 'drag', 'wheel', 'loop'];
 	const TEC_FILTRI = ['three.js', 'shader', 'canvas2d', 'svg', 'lenis'];
 	// una demo può citare più fonti («A · B»): conta la prima
-	const fonteDi = (e) => FONTI.find((f) => f.id === String(e.fonte).split(' · ')[0]) || FONTI[0];
+	const fonteDi = (e) => FONTI.find((f) => f.id === String(e.fonte).split(' · ')[0]) || FONTI.find((f) => f.id === 'MWG');
 	const et = (k) => ETICHETTE[k] || k;
 
 	const stato = { fonte: null, att: new Set(), tec: new Set(), touch: false, q: '' };
