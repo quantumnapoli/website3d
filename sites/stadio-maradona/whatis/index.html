@@ -60,7 +60,8 @@
     .drop .l { display: inline-block; will-change: transform; }
     .hero-lead { max-width: 30ch; margin: clamp(14px, 3vh, 28px) 0 0; font: 600 clamp(19px, 2.2vw, 30px)/1.2 var(--text); }
     .nums { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(28px, 5vh, 56px); border-top: 2px solid var(--deep); }
-    .nums div { padding: 18px 16px 26px 0; }
+    .nums div { padding: 18px 16px 30px 0; }
+    .s-hero { padding-bottom: 8px; }
     .nums div + div { padding-left: 16px; border-left: 2px solid var(--deep); }
     .nums b { display: block; font: 400 clamp(36px, 5vw, 76px)/.9 var(--display); font-variant-numeric: tabular-nums; }
     .nums span { display: block; margin-top: 8px; font: 600 14px/1.3 var(--text); }
@@ -87,7 +88,7 @@
     .tc { flex: none; display: flex; flex-direction: column; gap: 14px; width: clamp(270px, 26vw, 360px); min-height: clamp(330px, 50vh, 440px); padding: 26px; border-radius: 22px; background: var(--bg); border: 1px solid var(--line); will-change: transform; }
     .tc:nth-child(3n+2) { background: var(--accent); color: var(--deep); border-color: transparent; }
     .tc:nth-child(5n+4) { background: var(--mark); color: #1a1400; border-color: transparent; }
-    .tc__n { font: 500 13px/1 var(--mono); letter-spacing: .14em; opacity: .7; }
+    .tc__n { font: 500 13px/1 var(--mono); letter-spacing: .04em; opacity: .75; }
     .tc h3 { font-size: clamp(38px, 3.6vw, 54px); }
     .tc p { font-size: 16px; line-height: 1.5; }
     .tc .files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
@@ -250,7 +251,7 @@
     <section class="s-tech" data-step="Tecnologie">
       <div class="tech-pin">
         <div class="tech-head">
-          <div><p class="k">03 · Nel browser</p><h2 class="sec-title">Le tecnologie</h2></div>
+          <div><h2 class="sec-title">Le tecnologie</h2></div>
           <p>HTML, CSS e JavaScript statici, senza framework e senza build. Le librerie sono dentro la cartella del sito.</p>
         </div>
         <div class="track" id="track">
@@ -270,7 +271,7 @@
 
     <!-- 04 · MODELLI AI -->
     <section class="s-ai" data-step="Modelli AI">
-      <div class="ai-head"><p class="k">04 · Contenuti generati</p><h2 class="sec-title">I modelli AI</h2></div>
+      <div class="ai-head"><h2 class="sec-title">I modelli AI</h2></div>
       <div class="panels">
       <div class="panel"><div class="panel__in">
         <div><span class="tag">Busti 3D</span><h3>Higgsfield · Meshy 7</h3></div>
@@ -311,7 +312,7 @@
     <!-- 05 · DATI E CODICE -->
     <section class="s-data" data-step="Dati e codice">
       <div class="marq-pin">
-        <div class="marq-head"><p class="k">05 · Niente di inventato</p></div>
+        <div class="marq-head"><h2 class="sec-title">Niente di inventato</h2></div>
         <div class="marq marq--a" aria-hidden="true"><p>sscnapoli.it<i>·</i>OpenStreetMap<i>·</i>Wikipedia<i>·</i>il sole di Napoli<i>·</i>sscnapoli.it<i>·</i>OpenStreetMap<i>·</i>Wikipedia<i>·</i>il sole di Napoli<i>·</i></p></div>
         <div class="marq marq--b" aria-hidden="true"><p>54.726 posti<i>·</i>105 × 68<i>·</i>28 piloni<i>·</i>1959<i>·</i>54.726 posti<i>·</i>105 × 68<i>·</i>28 piloni<i>·</i>1959<i>·</i></p></div>
         <div class="sources">
@@ -322,7 +323,7 @@
         </div>
       </div>
       <div class="code">
-        <div><p class="k">Il codice</p><h2 class="sec-title">Undici moduli</h2><p>Ogni modulo fa una cosa. Il cuore è l'esploratore, poi il gioco dei rigori e il quartiere.</p>
+        <div><h2 class="sec-title">Undici moduli</h2><p>Ogni modulo fa una cosa. Il cuore è l'esploratore, poi il gioco dei rigori e il quartiere.</p>
           <div class="weights"><span><b>676 KB</b> Three.js</span><span><b>924 KB</b> foto della rosa</span><span><b>264 KB</b> quartiere</span><span><b>8,4 MB</b> busti 3D, dopo</span><span><b>1,3 MB</b> voci</span></div>
         </div>
         <ul class="bars" id="bars" aria-label="Righe di codice per file">
@@ -344,7 +345,7 @@
     <!-- 06 · FUNZIONI, PUBBLICAZIONE, LIMITI -->
     <section class="s-fan" data-step="Funzioni">
       <div class="fan-pin">
-        <div class="fan-head"><p class="k">06 · Cosa si può fare</p><h2 class="sec-title">Le funzioni</h2><p>Dodici carte, tutte su desktop e telefono. Passa o tocca una carta per leggerla.</p></div>
+        <div class="fan-head"><h2 class="sec-title">Le funzioni</h2><p>Dodici carte, tutte su desktop e telefono. Passa o tocca una carta per leggerla.</p></div>
         <div class="deck" id="deck">
           <div class="fc"><em>Il posto</em><b>Vista dal posto</b><span>Settore, anello, fila e posto: ti siedi e guardi il campo da lì.</span></div>
           <div class="fc"><em>Il posto</em><b>In piedi</b><span>Gli occhi passano da 1,18 a 1,62 m.</span></div>
@@ -362,7 +363,7 @@
       </div>
 
       <div class="pub">
-        <p class="k">Pubblicazione e controlli</p><h2 class="sec-title">Dal codice al link</h2>
+        <h2 class="sec-title">Dal codice al link</h2>
         <div class="pub-grid">
           <div class="pc"><h3>Netlify</h3><p>Ospita il sito statico. Le librerie hanno una cache di un anno: chi torna non le riscarica.</p></div>
           <div class="pc"><h3>GitHub</h3><p>Lo storico di ogni modifica, con un messaggio che spiega cosa è cambiato e perché.</p></div>
@@ -380,7 +381,7 @@
 
       <div class="limits">
         <div class="wrap">
-          <p class="k">Detto chiaramente</p><h2 class="sec-title">I limiti</h2>
+          <h2 class="sec-title">I limiti</h2>
           <ul class="lim">
             <li><b>Non ufficiale</b>Progetto dimostrativo indipendente, non affiliato al Comune di Napoli né alla SSC Napoli.</li>
             <li><b>Posti indicativi</b>File e numerazione sono ricostruiti: non corrispondono ai biglietti.</li>
