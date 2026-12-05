@@ -1,14 +1,55 @@
 // 2Buttons — suoni sintetizzati con Web Audio: nessun file da scaricare.
 // La musica prova a partire da sola. Quasi tutti i browser però sbloccano l'audio solo dopo un gesto
 // (click, tap, tasto): in quel caso parte al primo gesto, e la presentazione riprende dal punto in cui è arrivata.
-// Catena: sorgenti → bus asciutto + riverbero generato → compressore → uscita.
-// Il bottone .js-sound accende e spegne tutto (scelta ricordata).
+// Catena: sorgenti → bus asciutto + riverbero generato → carattere (soft, hard, rock) → compressore → uscita.
+// La musica (music.js) usa la stessa uscita, così l'interruttore generale spegne tutto.
+// Il bottone .js-sound apre il mixer (mixer.js); l'accensione generale sta lì (scelta ricordata).
 
 const AC = window.AudioContext || window.webkitAudioContext;
 const KEY = '2buttons-sound';
-let ctx = null, out = null, dry = null, wet = null;
+let ctx = null, out = null, dry = null, wet = null, fx = null;
 let enabled = (() => { try { return localStorage.getItem(KEY) !== 'off'; } catch { return true; } })();
 const hums = {};
+
+/* ---------- carattere dei suoni: soft, hard, rock ---------- */
+// soft: le forme d'onda originali, tonde, con molto riverbero
+// hard: onde quadre, quantizzazione digitale, stanza secca
+// rock: onde a dente di sega, saturazione calda, cassa da chitarra
+const MOODS = ['soft', 'hard', 'rock'];
+let mood = (() => { try { const m = localStorage.getItem('2buttons-mood'); return MOODS.includes(m) ? m : 'soft'; } catch { return 'soft'; } })();
+const WAVE = { soft: {}, hard: { sine: 'square', triangle: 'square' }, rock: { sine: 'sawtooth', triangle: 'sawtooth', square: 'sawtooth' } };
+const TYPE = typeof OscillatorNode !== 'undefined' ? Object.getOwnPropertyDescriptor(OscillatorNode.prototype, 'type') : null;
+// ogni oscillatore dei suoni passa da qui: la forma d'onda richiesta si traduce nel carattere scelto
+function osc() {
+  const o = ctx.createOscillator();
+  if (TYPE) Object.defineProperty(o, 'type', { get() { return TYPE.get.call(o); }, set(v) { TYPE.set.call(o, WAVE[mood][v] || v); } });
+  return o;
+}
+function shape(m) {
+  const n = 1024, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    c[i] = m === 'hard' ? Math.round(x * 7) / 7 : m === 'rock' ? Math.tanh(x * 4) : x;
+  }
+  return c;
+}
+function applyMood() {
+  if (!fx) return;
+  const t = ctx.currentTime;
+  fx.ws.curve = shape(mood);
+  fx.lp.frequency.setTargetAtTime(mood === 'rock' ? 3400 : 18000, t, 0.05);
+  fx.hp.frequency.setTargetAtTime(mood === 'hard' ? 160 : mood === 'rock' ? 90 : 20, t, 0.05);
+  fx.trim.gain.setTargetAtTime(mood === 'hard' ? 0.55 : mood === 'rock' ? 0.6 : 1, t, 0.05);
+  wet.gain.setTargetAtTime(mood === 'hard' ? 0.14 : mood === 'rock' ? 0.3 : 0.42, t, 0.05);
+}
+export const moods = () => MOODS;
+export const getMood = () => mood;
+export function setMood(m) {
+  if (!MOODS.includes(m)) return;
+  mood = m;
+  try { localStorage.setItem('2buttons-mood', m); } catch { /* storage non disponibile */ }
+  applyMood();
+}
 
 // riverbero: risposta all'impulso generata (rumore stereo che decade)
 function impulse(seconds = 2.8, decay = 2.6) {
@@ -30,7 +71,12 @@ function init() {
   dry = ctx.createGain(); dry.gain.value = 1;
   const verb = ctx.createConvolver(); verb.buffer = impulse();
   wet = ctx.createGain(); wet.gain.value = 0.42;
-  dry.connect(comp); wet.connect(verb).connect(comp); comp.connect(out).connect(ctx.destination);
+  fx = { inp: ctx.createGain(), ws: ctx.createWaveShaper(), lp: ctx.createBiquadFilter(), hp: ctx.createBiquadFilter(), trim: ctx.createGain() };
+  fx.lp.type = 'lowpass'; fx.hp.type = 'highpass'; fx.ws.oversample = '2x';
+  dry.connect(fx.inp); wet.connect(verb).connect(fx.inp);
+  fx.inp.connect(fx.ws).connect(fx.hp).connect(fx.lp).connect(fx.trim).connect(comp);
+  comp.connect(out).connect(ctx.destination);
+  applyMood();
   ctx.onstatechange = () => { flush(); paintBtn(); };
 }
 
@@ -56,6 +102,12 @@ export function unlock() {
   else flush();
 }
 const ready = () => ctx && ctx.state === 'running' && enabled;
+// per la musica: il contesto audio e l'uscita generale (dopo l'interruttore)
+export function bus() { init(); return ctx && out ? { ctx, out } : null; }
+export const isOn = () => enabled;
+export const isRunning = () => !!(ctx && ctx.state === 'running');
+const powerCbs = new Set();
+export function onPower(cb) { powerCbs.add(cb); }
 
 // collega un nodo al bus asciutto e al riverbero
 function send(node, wetAmt = 0.5) {
@@ -81,7 +133,7 @@ function env(g, t, a, peak, hold, rel) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + a + hold + rel);
 }
 function tone(type, f0, f1, t, dur, peak, wetAmt = 0.4, a = 0.005) {
-  const o = ctx.createOscillator(); o.type = type;
+  const o = osc(); o.type = type;
   o.frequency.setValueAtTime(f0, t);
   if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
   const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
@@ -103,11 +155,11 @@ export function humStart(theme) {
   const v = VOICE[theme], t = ctx.currentTime;
   const g = ctx.createGain(); g.gain.value = 0.0001;
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; lp.Q.value = 6;
-  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.7;
+  const lfo = osc(); lfo.frequency.value = 0.7;
   const lfoG = ctx.createGain(); lfoG.gain.value = 380;
   lfo.connect(lfoG).connect(lp.frequency);
   const oscs = [[v.root, 'sawtooth', 0], [v.root * 1.5, 'triangle', 4], [v.root * 2, 'sine', -3]].map(([f, type, det]) => {
-    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det;
+    const o = osc(); o.type = type; o.frequency.value = f; o.detune.value = det;
     o.connect(lp); o.start(t); return o;
   });
   lfo.start(t);
@@ -148,7 +200,7 @@ export function release(theme) {
 // accordo che si apre quando i volti sono composti
 function pad(theme, t, dur = 4.5, peak = 0.045) {
   VOICE[theme].chord.forEach((f, i) => {
-    const o = ctx.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 1.5) * 4;
+    const o = osc(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 1.5) * 4;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(peak, t + 1.2 + i * 0.12);
@@ -218,7 +270,7 @@ export function open() {
     // le due voci si separano: il blu scende, il rosso sale
     const pan = (v) => { const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null; if (pn) pn.pan.value = v; return pn; };
     [[VOICE.blue.chord[1], VOICE.blue.chord[0], -0.6], [VOICE.red.chord[1], VOICE.red.chord[3], 0.6]].forEach(([f0, f1, pv], i) => {
-      const o = ctx.createOscillator(); o.type = 'triangle';
+      const o = osc(); o.type = 'triangle';
       o.frequency.setValueAtTime(f0, t + 0.35); o.frequency.exponentialRampToValueAtTime(f1, t + 1.6);
       const og = ctx.createGain(); env(og, t + 0.35 + i * 0.06, 0.08, 0.07, 0.5, 1.6);
       const pn = pan(pv);
@@ -244,7 +296,7 @@ function panner(p) {
   const n = ctx.createStereoPanner(); n.pan.value = Math.max(-1, Math.min(1, p)); return n;
 }
 function blip(t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.45) {
-  const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+  const o = osc(); o.type = type; o.frequency.value = f;
   const g = ctx.createGain(); env(g, t, 0.002, peak, 0, dur);
   const pn = panner(p); o.connect(g).connect(pn); send(pn, wetAmt);
   o.start(t); o.stop(t + dur + 0.05);
@@ -345,7 +397,7 @@ export function stretch(k = 0) {
   const t = ctx.currentTime;
   const f = 330 * PENTA[k % 6];
   [[f, f * 0.75, -0.6], [f * 1.5, f * 2, 0.6]].forEach(([a, b, p]) => {
-    const o = ctx.createOscillator(); o.type = 'triangle';
+    const o = osc(); o.type = 'triangle';
     o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + 0.45);
     const g = ctx.createGain(); env(g, t, 0.01, 0.035, 0.1, 0.6);
     const pn = panner(p); o.connect(g).connect(pn); send(pn, 0.6); o.start(t); o.stop(t + 0.8);
@@ -354,28 +406,34 @@ export function stretch(k = 0) {
 }
 
 /* ---------- interruttore ---------- */
-export function setupToggle(btn) {
+// btn: il bottone in alto (apre il mixer con onOpen); power: il tasto di accensione dentro il mixer
+export function setEnabled(v) {
+  enabled = v;
+  try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* storage non disponibile */ }
+  unlock();
+  if (out) out.gain.setTargetAtTime(enabled ? 0.9 : 0, ctx.currentTime, 0.08);
+  if (!enabled) Object.keys(hums).forEach(humStop);
+  else flush();
+  paintBtn();
+  powerCbs.forEach((f) => f(enabled));
+  tick();
+}
+export function setupToggle(btn, { onOpen } = {}) {
   if (!btn || !AC) { if (btn) btn.hidden = true; return; }
   // "Attiva il suono": acceso nelle preferenze ma ancora bloccato dal browser
   const paint = paintBtn = () => {
     const waiting = enabled && !(ctx && ctx.state === 'running');
-    btn.setAttribute('aria-pressed', String(enabled && !waiting));
+    if (!onOpen) btn.setAttribute('aria-pressed', String(enabled && !waiting));
     btn.classList.toggle('is-on', enabled && !waiting);
     btn.classList.toggle('is-waiting', waiting);
     btn.querySelector('.js-sound-label').textContent = waiting ? 'Turn sound on' : enabled ? 'Sound on' : 'Sound off';
   };
   paint();
   btn.addEventListener('click', () => {
-    // se aspettava il primo gesto, il click accende e basta
-    if (enabled && !(ctx && ctx.state === 'running')) { unlock(); return; }
-    enabled = !enabled;
-    try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* storage non disponibile */ }
-    unlock();
-    if (out) out.gain.setTargetAtTime(enabled ? 0.9 : 0, ctx.currentTime, 0.08);
-    if (!enabled) Object.keys(hums).forEach(humStop);
-    else flush();
-    paint();
-    tick();
+    // se aspettava il primo gesto, il click accende (e apre il mixer, se c'è)
+    if (enabled && !(ctx && ctx.state === 'running')) { unlock(); if (onOpen) onOpen(); return; }
+    if (onOpen) { unlock(); onOpen(); return; }
+    setEnabled(!enabled);
   });
   // il primo gesto in qualsiasi punto sblocca l'audio
   const evs = ['pointerdown', 'keydown', 'touchend', 'click'];
@@ -411,7 +469,7 @@ export function presentation(theme, T) {
   // nota pura breve (o lunga), con la sua posizione nello stereo
   const ping = (t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.5, a = 0.002) => {
     { const ft = fit(t, dur); if (!ft) return; [t, dur] = ft; }
-    const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
+    const o = osc(); o.type = type; o.frequency.value = f;
     const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
     const pn = panner(p); o.connect(g).connect(pn); toBus(pn, wetAmt); o.start(t); o.stop(t + a + dur + 0.05); nodes.push(o);
   };
@@ -459,7 +517,7 @@ export function presentation(theme, T) {
       const n = 48;
       for (let k = 0; k < n; k++) { const u = k / n; tic(t + u * e.dur, 2200 + u * 5200 + Math.random() * 400, 0.032 * Math.sin(Math.PI * (u * 0.9 + 0.05)), e.pan + (e.to - e.pan) * u, 6, 0.006); }
       { const ft = fit(t, e.dur + 0.4); if (ft) {
-        const o = ctx.createOscillator(); o.type = 'sine';
+        const o = osc(); o.type = 'sine';
         o.frequency.setValueAtTime(fr(e.k * 2), ft[0]); o.frequency.exponentialRampToValueAtTime(fr(e.k * 2 + 5), ft[0] + e.dur);
         const g = ctx.createGain(); env(g, ft[0], 0.08, 0.03, e.dur * 0.6, 0.5);
         const pn = panner(e.pan); if (pn.pan) { pn.pan.setValueAtTime(e.pan, ft[0]); pn.pan.linearRampToValueAtTime(e.to, ft[0] + e.dur); }
@@ -509,9 +567,9 @@ export function holdStart(theme = 'blue') {
   const t = ctx.currentTime, f = VOICE[theme].chord[0];
   const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 1.0);
   send(g, 0.5);
-  const o = ctx.createOscillator(); o.type = 'sine';
+  const o = osc(); o.type = 'sine';
   o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 3, t + 1.1);
-  const o2 = ctx.createOscillator(); o2.type = 'triangle';
+  const o2 = osc(); o2.type = 'triangle';
   o2.frequency.setValueAtTime(f * 1.5, t); o2.frequency.exponentialRampToValueAtTime(f * 4.5, t + 1.1);
   const g2 = ctx.createGain(); g2.gain.value = 0.25;
   o.connect(g); o2.connect(g2).connect(g);
@@ -519,7 +577,7 @@ export function holdStart(theme = 'blue') {
   const ticks = [];
   for (let k = 0; k < 16; k++) {
     const u = k / 16, tt = t + Math.pow(u, 0.7) * 1.05;
-    const b = ctx.createOscillator(); b.type = 'sine'; b.frequency.value = 3000 + u * 3200;
+    const b = osc(); b.type = 'sine'; b.frequency.value = 3000 + u * 3200;
     const bg = ctx.createGain(); env(bg, tt, 0.002, 0.25, 0, 0.025);
     const pn = panner((Math.random() - 0.5) * 0.8);
     b.connect(bg).connect(pn).connect(g); b.start(tt); b.stop(tt + 0.06); ticks.push(b);
@@ -539,7 +597,7 @@ export function holdStart(theme = 'blue') {
 
 // i ricordi: fruscio di vinile, tre note ovattate che ondeggiano come un nastro vecchio; a ogni immagine uno scratch e,
 // a volte, un frammento di melodia che cala appena. Alla chiusura il nastro rallenta e si ferma.
-export function memOpen(theme = 'blue') {
+export function memOpen(theme = 'blue', withMusic = false) {
   if (!ready()) return { cut() {}, stop() {} };
   const t = ctx.currentTime, f = VOICE[theme].chord[0];
   const master = ctx.createGain(); master.gain.setValueAtTime(0.0001, t); master.gain.exponentialRampToValueAtTime(1, t + 0.7);
@@ -556,10 +614,10 @@ export function memOpen(theme = 'blue') {
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300; lp.Q.value = 0.4;
   lp.connect(master);
   const oscs = [], lfos = [];
-  [[0.5, 0.05], [0.75, 0.035], [1.2, 0.02]].forEach(([m, peak], k) => {
-    const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f * m;
-    const wow = ctx.createOscillator(); wow.frequency.value = 0.45 + k * 0.13; const wg = ctx.createGain(); wg.gain.value = 16;
-    const fl = ctx.createOscillator(); fl.frequency.value = 5.5 + k; const fg = ctx.createGain(); fg.gain.value = 4;
+  (withMusic ? [] : [[0.5, 0.05], [0.75, 0.035], [1.2, 0.02]]).forEach(([m, peak], k) => {
+    const o = osc(); o.type = 'triangle'; o.frequency.value = f * m;
+    const wow = osc(); wow.frequency.value = 0.45 + k * 0.13; const wg = ctx.createGain(); wg.gain.value = 16;
+    const fl = osc(); fl.frequency.value = 5.5 + k; const fg = ctx.createGain(); fg.gain.value = 4;
     wow.connect(wg).connect(o.detune); fl.connect(fg).connect(o.detune);
     const og = ctx.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(peak, t + 1.2 + k * 0.3);
     o.connect(og).connect(lp);
@@ -579,8 +637,8 @@ export function memOpen(theme = 'blue') {
       const sg = ctx.createGain(); env(sg, n, 0.004, 0.06, 0.05, 0.12);
       const pn = panner((Math.random() - 0.5) * 1.2);
       sn.connect(bp).connect(sg).connect(pn).connect(master); sn.start(n); sn.stop(n + 0.32);
-      if (Math.random() < 0.45) {
-        const o = ctx.createOscillator(); o.type = 'sine';
+      if (!withMusic && Math.random() < 0.45) {
+        const o = osc(); o.type = 'sine';
         o.frequency.value = f * 2 * SCALE[(Math.random() * SCALE.length) | 0];
         o.detune.setValueAtTime(0, n); o.detune.linearRampToValueAtTime(-45, n + 0.7);
         const g = ctx.createGain(); env(g, n + 0.03, 0.08, 0.035, 0.1, 0.6);

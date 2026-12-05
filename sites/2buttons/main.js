@@ -10,6 +10,8 @@ import {
 } from './_shared/engine/core.js';
 import * as sfx from './sound.js';
 import { createWorlds } from './world.js';
+import { createMusic } from './music.js';
+import { setupMixer } from './mixer.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Reopen in red' },
@@ -394,6 +396,10 @@ const P = { pulse: 0, charge: 0, boom: 0, glitch: 0, dim: 1 };
 const CAM = { push: 0, kick: 0, shake: 0 };
 // lente del puntatore sulle facce
 const LENS = { f: 0, on: false, pos: new THREE.Vector3(99, 99, 0) };
+// la musica di fondo (music.js) e il suo mixer (mixer.js); BEAT: i bassi della base fanno respirare i volti
+const bgm = createMusic({ sfx, isMobile });
+let mixer = null;
+const BEAT = { v: 0 };
 const MOVE = { a: 0, b: 0 }; // traslazione punto per punto: Massimo (a), poi Guglielmo (b)
 const DEC = [{ v: 0 }, { v: 0 }]; // scomposizione dei volti tenendo premuto
 const layout = { visH: 1, visW: 1, from: [[0, 0], [0, 0]], side: [[0, 0], [0, 0]], to: [[0, 0], [0, 0]], H0: 1, H1: 1, wide: true };
@@ -611,6 +617,9 @@ function buildScene(imgs) {
       o.u.uRadius.value = (r.width / 2 / window.innerWidth) * layout.visW * 0.9;
       o.u.uSize.value = (isMobile ? 26 : 30) * stage.renderer.getPixelRatio();
     }
+    // i volti respirano sui bassi della base (solo dopo l'intro e senza riduzione del movimento)
+    const beatGoal = presDone && !reducedMotion ? Math.max(0, bgm.energy() - 0.4) * 0.9 : 0;
+    BEAT.v += (beatGoal - BEAT.v) * (beatGoal > BEAT.v ? 0.6 : 0.12);
     // camera: avvicinamento + colpo + tremolio (a riposo torna esattamente in 0, 0, 10)
     const sh = CAM.shake * 0.08;
     stage.camera.position.set(sh * (Math.sin(t * 53.1) + Math.sin(t * 31.7)) * 0.5, sh * (Math.sin(t * 47.3 + 1) + Math.sin(t * 29.1)) * 0.5, 10 - CAM.push - CAM.kick);
@@ -628,7 +637,7 @@ function buildScene(imgs) {
       p.u.uScale.value = faceH();
       p.u.uCut.value = S.center; p.u.uFull.value = S.full;
       p.u.uScatter.value = S.scatter; p.u.uWarp.value = S.warp;
-      p.u.uPulse.value = P.pulse; p.u.uCharge.value = P.charge; p.u.uBoom.value = P.boom; p.u.uGlitch.value = P.glitch; p.u.uDim.value = P.dim;
+      p.u.uPulse.value = P.pulse + BEAT.v; p.u.uCharge.value = P.charge; p.u.uBoom.value = P.boom; p.u.uGlitch.value = P.glitch; p.u.uDim.value = P.dim;
       p.u.uLens.value = LENS.f;
       p.u.uMouse.value.lerp(LENS.pos, 1 - Math.exp(-dt * 12));
     });
@@ -781,6 +790,8 @@ function unlock() {
   if (lenis) lenis.start();
   ScrollTrigger.refresh();
   setupScroll();
+  // finita l'intro (che resta senza musica) parte piano la base scelta l'ultima volta
+  bgm.autostart();
 }
 
 /* ---- hover sui due bottoni: le facce si tingono del loro colore ---- */
@@ -1832,7 +1843,7 @@ function setupWorlds() {
   const touchUI = window.matchMedia('(hover: none)').matches;
   label.textContent = touchUI ? 'Touch and hold' : 'Click and hold';
   worlds = createWorlds({
-    THREE, gsap, sfx, isMobile, reducedMotion, webgl: useGL,
+    THREE, gsap, sfx, isMobile, reducedMotion, webgl: useGL, music: bgm,
     getTheme: () => ({ key: current || 'blue', ...THEMES[current || 'blue'] }),
     // quando i ricordi coprono tutto lo schermo la scena dei volti smette di disegnare (si riaccende alla chiusura)
     onCover: (on) => { if (stage) stage.setActive(!on); },
@@ -1905,7 +1916,7 @@ function setupWorlds() {
       return;
     }
     if (e.pointerType === 'touch') return;
-    const i = faceAt(e.clientX, e.clientY);
+    const i = mixer && mixer.isOpen() ? -1 : faceAt(e.clientX, e.clientY);
     qx(e.clientX); qy(e.clientY);
     show(i >= 0);
     document.body.classList.toggle('on-face', i >= 0);
@@ -1914,7 +1925,7 @@ function setupWorlds() {
   window.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || HOLD.i >= 0) return;
     const btn = e.target.closest('.js-world');
-    if (!btn && e.target.closest('a, button, input, .nav, .sound')) return;
+    if (!btn && e.target.closest('a, button, input, .nav, .sound, .mixer')) return;
     let i = btn ? Number(btn.dataset.world) : faceAt(e.clientX, e.clientY);
     if (i < 0 || !heroLive()) return;
     press(i, e.clientX, e.clientY, e.pointerType === 'touch');
@@ -1959,7 +1970,8 @@ async function start() {
   window.scrollTo(0, 0);
   if (!useGL) noWebGLFallback();
 
-  sfx.setupToggle($('.js-sound'));
+  mixer = setupMixer({ gsap, sfx, music: bgm, btn: $('.js-sound'), reducedMotion, isMobile });
+  sfx.setupToggle($('.js-sound'), { onOpen: () => mixer && mixer.toggle() });
   sfx.tryAutoplay();
   const la = loadImage('media/loader-a.png');
   const lb = loadImage('media/loader-b.png');
@@ -2009,7 +2021,7 @@ async function start() {
   document.addEventListener('focusin', (e) => { if (e.target.matches('a, button') && e.target.matches(':focus-visible')) hoverFx(e.target); });
   document.addEventListener('click', (e) => {
     const el = e.target.closest('a, button');
-    if (el && !el.matches('.js-pick, .js-pb, .end__btn, .js-sound, .js-world')) sfx.click();
+    if (el && !el.matches('.js-pick, .js-pb, .end__btn, .js-sound, .js-world, .mixer__opt')) sfx.click();
   });
   // ancore morbide con Lenis (freccia, nav, torna su)
   $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -2031,4 +2043,4 @@ if (auto && THEMES[auto]) {
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
   }, 100);
 }
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE, __bgm: bgm, __mixer: () => mixer });

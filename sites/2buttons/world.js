@@ -84,14 +84,14 @@ void main(){
   gl_FragColor = vec4(col, uAlpha * e * mk * uFade);
 }`;
 
-export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getTheme, onCover, onClose, webgl = true }) {
+export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getTheme, onCover, onClose, webgl = true, music = null }) {
   const $ = (s, r = document) => r.querySelector(s);
   const root = $('.world'), cv = $('.world__cv'), ui = $('.world__ui');
   let W = 0, H = 0, dpr = 1;
   let renderer = null, scene, cam, bg, cards = [];
   const tex = [[], []], ready = [new Set(), new Set()];
-  let open = -1, closing = false, raf = 0, last = 0, T = 0, snd = null, covered = false;
-  const st = { open: 0, emerge: 0, glitch: 0, mix: 0, cx: 0, cy: 0, mx: 0.5, my: 0.5, pmx: 0.5, pmy: 0.5 };
+  let open = -1, closing = false, raf = 0, last = 0, T = 0, snd = null, covered = false, deck = null;
+  const st = { open: 0, emerge: 0, glitch: 0, mix: 0, punch: 0, cx: 0, cy: 0, mx: 0.5, my: 0.5, pmx: 0.5, pmy: 0.5 };
   let cur = 0, nxt = 1, nextCut = 0, morphing = false;
   const fallback = !webgl;
 
@@ -169,24 +169,33 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     c.born = T;
   }
 
-  function cut() {
-    // nuova immagine: il fronte liquido scioglie quella attuale nella successiva, con uno strappo e uno scratch
+  function cut(beat = 0, scratch = true) {
+    // nuova immagine: il fronte liquido scioglie quella attuale nella successiva, con uno strappo e uno scratch.
+    // Con la musica il taglio cade sul battito e il morph dura meno del battito
     nxt = pick(open, cur);
     const u = bg.material.uniforms;
     u.uB.value = tex[open][nxt];
     morphing = true;
-    gsap.fromTo(st, { mix: 0 }, { mix: 1, duration: reducedMotion ? 0.8 : 0.42, ease: 'power2.inOut', onComplete: () => {
+    gsap.killTweensOf(st, 'mix');
+    gsap.fromTo(st, { mix: 0 }, { mix: 1, duration: reducedMotion ? 0.8 : beat ? Math.min(0.42, beat * 0.75) : 0.42, ease: 'power2.inOut', onComplete: () => {
       cur = nxt; u.uA.value = tex[open][cur]; st.mix = 0; morphing = false;
     } });
     if (!reducedMotion) gsap.fromTo(st, { glitch: 1 }, { glitch: 0, duration: 0.35, ease: 'power2.out' });
-    if (snd) snd.cut();
+    if (beat && !reducedMotion) gsap.fromTo(st, { punch: scratch ? 1 : 0.55 }, { punch: 0, duration: beat * 0.9, ease: 'power3.out' });
+    if (snd && scratch) snd.cut();
+  }
+  // un battito del deck dei ricordi: un taglio per battito, lo scratch sul primo di ogni battuta
+  function onBeat(k, beatDur) {
+    if (open < 0 || closing || fallback || T < 0.5 || ready[open].size < 2) return;
+    if (morphing && beatDur < 0.45 && k % 2) return;
+    cut(beatDur, k % 4 === 0);
   }
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; T += dt;
     st.pmx += (st.mx - st.pmx) * (1 - Math.exp(-dt * 3)); st.pmy += (st.my - st.pmy) * (1 - Math.exp(-dt * 3));
-    if (!closing && T >= nextCut && ready[open].size > 1) { nextCut = T + (reducedMotion ? 2.2 : 0.62 + Math.random() * 0.3); cut(); }
+    if ((!deck || reducedMotion) && !closing && T >= nextCut && ready[open].size > 1) { nextCut = T + (reducedMotion ? 2.2 : 0.62 + Math.random() * 0.3); cut(); }
     const tint = hex(getTheme().c1);
     const setCommon = (u) => {
       u.uTime.value = T; u.uOpen.value = st.open; u.uGlitch.value = st.glitch; u.uDpr.value = dpr;
@@ -195,7 +204,7 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     const bu = bg.material.uniforms;
     setCommon(bu);
     bu.uMix.value = st.mix;
-    bu.uZoom.value = 1.04 + ((T * 0.03) % 0.12);
+    bu.uZoom.value = 1.04 + ((T * 0.03) % 0.12) - st.punch * 0.035;
     bg.position.set((st.pmx - 0.5) * -16, (st.pmy - 0.5) * 12, 0);
     const e = st.emerge;
     cards.forEach((c, k) => {
@@ -208,7 +217,7 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
       const px = c.x + (st.pmx - 0.5) * -60 * (0.3 + c.d), py = c.y + (st.pmy - 0.5) * 40 * (0.3 + c.d);
       const fx = st.cx - W / 2, fy = H / 2 - st.cy;
       c.m.position.set(fx + (px - fx) * e, fy + (py - fy) * e, 0);
-      const sc = 0.15 + 0.85 * e;
+      const sc = (0.15 + 0.85 * e) * (1 + st.punch * 0.04 * c.d);
       c.m.scale.set(c.w * sc, h * sc, 1);
       const age = T - c.born;
       u.uAlpha.value = Math.min(1, age / 0.25) * (0.72 + c.d * 0.28);
@@ -239,7 +248,11 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     root.setAttribute('aria-label', `${w.name}: ${w.line}`);
     root.hidden = false;
     document.body.classList.add('world-open');
-    snd = sfx.memOpen ? sfx.memOpen(getTheme().key) : null;
+    // la musica dei ricordi: Massimo rock, Guglielmo house (music.js); se il suono è spento non parte niente.
+    // Con la musica restano fruscio e scratch dei ricordi, senza le loro note (non stonano col pezzo)
+    deck = music ? music.memory(i, reducedMotion ? null : onBeat) : null;
+    if (deck && !deck.bpm) deck = null;
+    snd = sfx.memOpen ? sfx.memOpen(getTheme().key, !!deck) : null;
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('resize', resize);
     gsap.fromTo(ui.children, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.07, delay: reducedMotion ? 0 : 0.7, overwrite: true });
@@ -264,6 +277,7 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     if (open < 0 || closing) return;
     closing = true;
     if (snd) { snd.stop(); snd = null; }
+    if (deck) { deck.stop(); deck = null; }
     if (covered && onCover) onCover(false);
     gsap.to(ui.children, { autoAlpha: 0, duration: 0.25, overwrite: true });
     const end = () => {

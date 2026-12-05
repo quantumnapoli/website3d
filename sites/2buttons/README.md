@@ -10,6 +10,41 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (6 dicembre 2026): la musica diventa un mixer, tre mood, rock e house nei ricordi
+
+> Allora, dobbiamo gestire anche tutta la musica in maniera spettacolare: inizia a pensare a un'area audio che si apre e diventa un vero mixer. Puoi decidere e definire una serie di audio da scegliere come sottofondo o come base; ne mettiamo magari 6 o 7, e scegliamo anche dei suoni con tre tipologie: soft, hard o rock.
+>
+> Secondo me in seguito possiamo cambiare addirittura il mood del sito, cosa che possiamo immaginare da subito. Quindi, quando clicchi il bottone su Massimo, le immagini che escono sono con una musica rock, mentre quelle di Guglielmo sono con una musica house.
+
+Come è stata applicata:
+
+- **Il bottone del suono si apre nel mixer** (`mixer.js`): il bottone in alto a destra si allarga fino a diventare un
+  banco (clip-path dal bottone al pannello), con lo spettro e la forma d'onda dal vivo, i 16 passi del sequencer
+  (la cassa segnata, il passo corrente acceso), le basi a sinistra e i canali a destra. Su mobile è a tutto schermo.
+  Si chiude con la X, con Esc o toccando fuori. Le quattro barre del bottone, quando suona, seguono i canali veri.
+- **Sette basi originali, sintetizzate** (`music.js`, nessun file audio): ognuna è descritta da tempo, accordi,
+  pattern a 16 passi e arrangiamento a blocchi di 4 battute, e la suona un sequencer con pianificazione in anticipo.
+  - Soft: **Drift** (ambient, 72 BPM), **Paper Rooms** (lo-fi, 80), **Neon Line** (synthwave, 100);
+  - Hard: **Night Shift** (deep house, 122), **Pulse** (techno, 128);
+  - Rock: **Static** (garage rock, 140), **Slow Burn** (stoner rock, 92).
+  - La melodia è generata da un motivo che si ripete ogni 4 battute (sui tempi forti usa le note dell'accordo).
+  - La base parte piano **dopo l'intro** (la presentazione resta senza musica, come chiesto nelle revisioni
+    precedenti); la scelta, il volume e l'accensione sono ricordati nel browser.
+- **Un mixer vero**: cinque canali (Drums, Bass, Keys, Lead, Texture) con **fader motorizzati** (a ogni cambio di
+  base i cappucci corrono alla loro posizione), misuratori con picco, Mute e Solo; il Master con volume e le
+  manopole **Filter** (a sinistra chiude gli acuti, a destra i bassi, come un filtro DJ), **Echo** (eco a tempo) e
+  **Space** (riverbero). Fader e manopole sono slider accessibili da tastiera (frecce, Pagina su/giù, Home/Fine) e
+  il doppio click li riporta al valore di partenza.
+- **Tre mood: Soft, Hard, Rock** ("Sound mood" nel mixer). Cambiano **il carattere di tutti i suoni del sito**
+  (`sound.js`): soft lascia le onde tonde e molto riverbero; hard le fa quadre, quantizzate e secche; rock a dente di
+  sega, saturate e con una cassa da chitarra. Come primo passo verso il **mood del sito** cambiano anche un poco
+  l'aspetto (`html[data-mood]`): hard aggiunge linee di scansione e un velo freddo, rock una vignetta calda e la grana.
+- **I ricordi hanno la loro musica**: tenendo premuto Massimo parte **Static** (rock), tenendo premuto Guglielmo
+  **Night Shift** (house), già nel pieno del pezzo e con un crash d'ingresso. Le immagini **cambiano a tempo**: un
+  taglio per battito, con un piccolo colpo di zoom, e lo scratch sul primo battito di ogni battuta. Intanto la base
+  si abbassa; lasciando, il pezzo dei ricordi si ferma come un nastro e la base risale.
+- **I volti respirano con la musica**: nella hero i bassi della base spingono appena le particelle dei volti.
+
 ### Revisione del committente (5 dicembre 2026, notte fonda): ricordi tenendo premuto, "unforgettable" che esplode, manifesto a scatti
 
 > I 2 mondi fanno schifo. Devono essere immagini a parte, con uno scratch di suoni come se fossero dei ricordi, e devono durare fin quando si tiene premuto. Quando vai su uno dei 2 personaggi ti esce un cerchio con la scritta "Click and hold" e un loading quando si clicca. Tutte queste immagini che scorrono, di codici ma anche di design, le puoi prendere dagli screenshot mettendole un po' rovinate, come se fosse un pensiero. Le prendi dal portfolio: il portfolio è questo. https://website3d-indice.netlify.app/ Prendi appunto degli screenshot da questi siti o varie cose. https://website3d-libreria-effetti.netlify.app/#055_liquid_chroma_shader https://website3d-libreria-effetti.netlify.app/ Prendi anche un po' di elementi da qui: posso utilizzare il morph per le immagini. Nel secondo blocco, quando crei i vari testi, fai cambiare leggermente: saranno dei blocchi che scorrono. Quindi, quando scorro e supero il 2% o il 3% di scroll, deve andare alla frase successiva. Puoi cambiare anche un poco il colore in modo da far vedere che è cambiato; ci deve essere un suono di cambiamento. Per quanto riguarda la parte iniziale, alle foto ci deve essere un effetto in cui l'immagine si distrugge con un suono. E poi le foto non si spostano, ma si traslano.
@@ -275,6 +310,9 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 - **Sezioni** (testi in inglese, scritti minimal): manifesto (a scatti: una frase ogni 70 vh, 55 su mobile, con colore e suono di cambio), "Don’t watch. Step in.", servizi, "Two buttons. One
   direction.", metodo, portfolio con i dieci siti della repo, contatto ("Let’s start with your idea."). Gli effetti
   GSAP delle sezioni sono quelli della versione precedente (vedi checklist).
+- **Musica e mixer** (`music.js`, `mixer.js`): sette basi sintetizzate (soft, hard, rock) che partono dopo l'intro;
+  il bottone del suono si apre in un mixer con fader motorizzati, mute, solo, filtro, eco, spazio e i tre mood dei
+  suoni. Nei ricordi: rock per Massimo, house per Guglielmo, con le immagini che cambiano a tempo.
 - **Suoni** (`sound.js`, Web Audio sintetizzato, minimal e digitali): ronzio all'hover dei bottoni, tic e nota breve al
   click; nella presentazione un tic per lettera, una nota pura per parola e tre voci in levare che si compongono, poi
   due note pure in chiusura; tick sulla nav; interruttore on/off ricordato in `localStorage`.
@@ -303,6 +341,11 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   zero errori in console.
 - `prefers-reduced-motion`: niente presentazione, i volti interi sono già al centro; nessuna scena pinnata.
 - `?nogl`: forza il fallback senza WebGL (i due volti interi in scala di grigi su gradiente CSS); i mondi si aprono dai nomi.
+- Mixer verificato il 6 dicembre su desktop 1440×900 e mobile 390×844: apertura dal bottone e chiusura (X, Esc,
+  tocco fuori, focus che torna al bottone), cambio di base con fader motorizzati, mute, solo, filtro trascinato, fader
+  da tastiera, mood soft/hard/rock (suoni e aspetto), accensione e spegnimento, ricordi di Guglielmo con la house a
+  tempo; zero errori in console. Livelli misurati su tutte e sette le basi: ogni canale suona, picco del master sotto 0,9.
+  Con `?debug` ci sono `__bgm` (motore) e `__mixer()`.
 - `?world=0` o `?world=1` (con `?pick=…`): tiene premuto il volto di Massimo o di Guglielmo per 4,5 s appena la hero è
   pronta. Con `?debug` ci sono anche `__faceRect(i)`, `__worlds()`, `__DEC`, `__HOLD`, `__MOVE`.
 - Verificati il 5 dicembre su desktop 1440×900 e mobile 390×844: glitch e frantumazione di "unforgettable.", particelle
@@ -333,7 +376,8 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   serve un altro nome o un dominio proprio. `2buttonsnew` non esiste più nella repo; il sito Netlify omonimo va
   cancellato dalla dashboard.
 - Stato: loader, scelta coi due bottoni, presentazione letta con suoni minimal, "unforgettable." che si frantuma nei
-  volti, traslazione punto per punto, "Welcome", click and hold con i ricordi, manifesto a scatti e homepage completa (in inglese).
+  volti, traslazione punto per punto, "Welcome", click and hold con i ricordi (rock e house), mixer con sette basi e tre
+  mood, manifesto a scatti e homepage completa (in inglese).
 - Ricordi, come rigenerarli: `media/mem/` contiene 32 WebP 1200×750 (circa 1,1 MB). Sorgenti: screenshot dei siti
   indice e libreria effetti serviti in locale dai rami indicati nella revisione, pagine di codice rese con Pygments,
   documenti Markdown resi a pagina; poi rovinatura con Pillow (desaturazione, sfocatura, neri sollevati, JPEG a qualità
