@@ -309,6 +309,11 @@ Idee che richiedono un backend (non fatte, niente dati inventati):
 
 ### Pagina "Com'è fatto" (`whatis/`, dicembre 2026)
 
+Rifatta in sei sezioni con effetti GSAP riscritti dal catalogo `docs/gsap`: 027 lettere che cadono (apertura), 006
+frasi che si scambiano parola per parola (manifesto, fissato), 001 binario orizzontale di carte che ondeggiano
+(tecnologie), 018 pannelli impilati (modelli AI), 024 nastri opposti e barre che crescono (dati e codice), 003/043
+ventaglio di dodici carte che si sollevano al passaggio o al tocco (funzioni), poi pubblicazione, limiti e finale.
+Barra di avanzamento e tappa corrente in alto. Con "riduci movimento" la pagina resta statica e completa.
 Pagina statica interna al sito, raggiungibile dal menu ("Com'è fatto") e da `/whatis/`: percorso dell'utente,
 architettura (fonti → file → motore → browser), tecnologie con i file dove stanno, modelli generativi (Higgsfield/Meshy 7
 per i busti, ElevenLabs per le voci, ffmpeg per il montaggio), fonti dei dati, moduli del codice con le righe, funzioni,
