@@ -831,6 +831,36 @@ function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
   }
 }
 
+/* ================================================================ LINK
+   Testo che rotola su link e pulsanti; nella barra un punto giallo segue la voce sotto il mouse. */
+if (!reducedMotion) {
+  $$('.nav__links a, .btn, .concept-note a, .sound__txt').forEach((el) => {
+    const t = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!t) return;
+    const txt = t.textContent.trim();
+    const roll = document.createElement('span');
+    roll.className = 'roll';
+    roll.innerHTML = `<span data-t="${txt}">${txt}</span>`;
+    // gli spazi attorno al testo restano fuori, così la distanza dalla freccia non cambia
+    const lead = /^\s/.test(t.textContent) ? ' ' : '', tail = /\s$/.test(t.textContent) ? ' ' : '';
+    t.replaceWith(...[lead, roll, tail].filter(Boolean));
+  });
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const links = $('.nav__links');
+    const ind = document.createElement('i');
+    ind.className = 'nav__ind'; ind.setAttribute('aria-hidden', 'true');
+    links.append(ind);
+    const xTo = gsap.quickTo(ind, 'x', { duration: 0.45, ease: 'power3' });
+    $$('a', links).forEach((a) => a.addEventListener('pointerenter', () => {
+      const x = a.offsetLeft + a.offsetWidth / 2;
+      if (gsap.getProperty(ind, 'opacity') < 0.1) gsap.set(ind, { x });
+      xTo(x);
+      gsap.to(ind, { opacity: 1, scale: 1, duration: 0.3, overwrite: 'auto' });
+    }));
+    links.addEventListener('pointerleave', () => gsap.to(ind, { opacity: 0, scale: 0.3, duration: 0.3, overwrite: 'auto' }));
+  }
+}
+
 /* ================================================================ MUSICA */
 const music = createMusic();
 const soundBtn = $('.sound');

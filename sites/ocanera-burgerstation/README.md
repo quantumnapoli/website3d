@@ -58,6 +58,14 @@ Come è stata letta: il nome "OCA NERA" dell'hero non è più ritagliato e sta n
 fotogrammi) e scelta "Entra con la musica" / "Entra senza"; musica lo-fi generata dal browser con la Web Audio API
 (`music.js`, nessun brano di terzi), attivabile e disattivabile dal pulsante "Musica" nella barra.
 
+Sesta revisione (testuale):
+
+> Metti anche un po' di effetti quando vai sui vari link. Sopra la luce accesa, quando vai sul nome che si ingrandisce, devi spostare anche il prezzo e devi ingrandire anche quello, perché altrimenti viene rotto.
+
+Come è stata letta: nella card al passaggio del mouse nome e prezzo crescono insieme (il prezzo si inclina e non viene più
+coperto); su link e pulsanti il testo rotola (la parola sale e arriva la copia da sotto), nella barra un punto giallo segue
+la voce sotto il mouse, le frecce dei pulsanti scattano in diagonale, il telefono ridisegna la sua sottolineatura.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.
