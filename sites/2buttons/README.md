@@ -68,6 +68,31 @@ Come è stata applicata:
 - Al click sul bottone le mezze facce si riempiono subito nei volti interi (2,4 s), ai lati delle scritte; con
   l'esplosione vanno accostate al centro per la hero.
 
+### Revisione del committente (5 dicembre 2026, notte): transizione finissima, effetti più deboli, mondi paralleli
+
+> Non mi piace la transizione dopo "Unforgettable". Prima era estrema, ora non c'è proprio: crea una transizione finissima. Sui due volti puoi fare l'effetto, ma deve essere molto inferiore. Quando clicchi sulla faccia deve accadere qualcosa: si deve aprire una specie di mondo parallelo in cui si vedono immagini velocissime di tutto il codice. Massimo è la mente, il codice, tutto il resto, mentre Guglielmo è la strategia. Quando ci passi sopra col mouse, l'effetto del raggio deve essere più stretto; quando ci clicchi sopra, deve apparire un mondo parallelo stile https://resn.co.nz/
+
+Come è stata applicata:
+
+- **Transizione dopo "unforgettable."**: dal cursore nasce un filo di luce di 1 px che attraversa lo schermo; le lettere
+  salgono appena e si sfocano dal centro di ogni riga verso i lati; il filo si sdoppia in due linee che corrono verso
+  l'alto e verso il basso e si spengono, mentre i volti tornano alla luce e scivolano al centro. Suono: una sola
+  sinusoide pura che sale appena e attraversa lo stereo (evento `line` in `sound.js`).
+- **Effetti sui volti molto più deboli**: lente del puntatore con raggio più che dimezzato (`uLensR` da h × 0,1 a
+  h × 0,045) e spostamento, ingrandimento e luce dei punti ridotti a circa un terzo; fascia di luce larga meno della metà
+  (0,085 → 0,035) e con meno rilievo; fasce sui tasti, fascia ogni 7 s e fasce dei nomi a circa metà intensità.
+- **Mondi paralleli** (`world.js`): nella hero il cursore sul volto diventa una mano; al click (o tocco) il mondo si apre
+  come un portale dal punto toccato, con bordo vivo e un anello del colore del tema. Anche i nomi sono bottoni
+  ("01 Massimo · The mind", "02 Guglielmo · The strategy") e aprono lo stesso mondo. Si chiude con "Back" o Esc.
+  - **Massimo, la mente e il codice**: il codice vero di questo sito (`main.js`, `world.js`, `sound.js`, `style.css`,
+    motore condiviso) scorre in colonne a profondità diverse; ogni 60–140 ms lampeggia un "fotogramma" di codice con nome
+    del file e numero di riga; al centro il suo volto scritto con i caratteri del codice, ridisegnato a scatti.
+  - **Guglielmo, la strategia**: griglia da progetto che scorre; fotogrammi velocissimi di schemi (grafi di nodi,
+    il percorso Attract → Engage → Remember → Act, bersagli, matrici 2×2, barre, parole prese dai testi del sito);
+    al centro il suo volto scritto con segni da schema.
+  - Suoni: apertura (soffio che sale e nota che si apre), un tic appena udibile per alcuni fotogrammi, chiusura.
+  - Mentre il mondo è aperto lo scroll e il render della scena Three.js sono fermi.
+
 ### Revisione del committente (5 dicembre 2026, notte): niente musica, suoni minimal che leggono
 
 > Poi non va bene quella musica, come viene fatta. Ci deve essere qualcosa che viene letto: suoni singoli, suoni in levare che si compongono. È come se fosse qualcosa di digitale, niente musica a tempo che poi si schiaccia ed esplode. È molto pacchiano, non va bene. Ci serve qualcosa di super minimal.
@@ -182,15 +207,17 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
      simboli e si fissa);
   2. "online." si cancella da destra e diventa "beautiful.";
   3. tutto si cancella veloce, poi "You have to be / unforgettable.";
-  4. le lettere si spengono in ordine sparso, i volti tornano alla luce piena e scivolano **accostati al centro**;
+  4. un filo di luce di 1 px nasce dal cursore e attraversa lo schermo, le lettere salgono e si sfocano, il filo si
+     sdoppia verso i bordi; i volti tornano alla luce piena e scivolano **accostati al centro**;
   5. "Massimo" e "Guglielmo" lettera per lettera, ciascuno con una fascia di luce sulla propria faccia.
   - "Skip intro" salta al punto finale.
   - Dove il browser blocca l'audio, il bottone del suono dice "Turn sound on" e il suono parte al primo gesto, dal
     punto giusto (`fit()` in `sound.js`).
 - **Hero**: i due volti interi affiancati al centro (su mobile in diagonale), i nomi "01 Massimo" e "02 Guglielmo" sotto
   (su mobile accanto, nel vuoto), "Scroll" in basso. Nessun trascinamento.
-  - Effetti: una **lente** che gonfia e illumina le particelle sotto il puntatore; una fascia di luce che scende sulle facce
-    ogni 7 secondi; passando su un tasto, una fascia dell'altro colore attraversa le facce (`hoverFx()`).
+  - Effetti (leggeri): una **lente** stretta che scosta e accende appena le particelle sotto il puntatore; una fascia
+    di luce sottile che scende sulle facce ogni 7 secondi; passando su un tasto, una fascia dell'altro colore (`hoverFx()`).
+  - **Click sul volto** (o sul nome): si apre il mondo parallelo di quella persona (`world.js`, vedi la revisione).
 - **Scroll dalla hero** (pinnata): le facce si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
   lampo bianco, e dal lampo rinascono i due bottoni.
 - **I due bottoni ci seguono in tutto il sito**: le sfere blu e rossa raggiungono i punti di ancoraggio (`.oa` blu, `.ob`
@@ -225,7 +252,10 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   presentazione completa, volti interi in hero, lente, fascia sui link, scroll e ritorno in cima (i nomi ricompaiono),
   zero errori in console.
 - `prefers-reduced-motion`: niente presentazione, i volti interi sono già al centro; nessuna scena pinnata.
-- `?nogl`: forza il fallback senza WebGL (i due volti interi in scala di grigi su gradiente CSS).
+- `?nogl`: forza il fallback senza WebGL (i due volti interi in scala di grigi su gradiente CSS); i mondi si aprono dai nomi.
+- `?world=0` o `?world=1` (con `?pick=…`): apre il mondo di Massimo o di Guglielmo appena la hero è pronta.
+- Mondi verificati il 5 dicembre su desktop e mobile: click e tocco sul volto, click sul nome, Esc e "Back", focus su
+  "Back" all'apertura e di nuovo sull'elemento di partenza alla chiusura, scroll che riparte, zero errori in console.
 
 ## Checklist
 
@@ -248,7 +278,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 - URL: https://duebuttons.netlify.app (Netlify `duebuttons`). `2buttons.netlify.app` è già preso da un altro account:
   serve un altro nome o un dominio proprio. `2buttonsnew` non esiste più nella repo; il sito Netlify omonimo va
   cancellato dalla dashboard.
-- Stato: loader, scelta coi due bottoni, presentazione letta con suoni minimal, volti interi in hero e homepage completa (in inglese).
+- Stato: loader, scelta coi due bottoni, presentazione letta con suoni minimal, mondi paralleli sui volti, volti interi in hero e homepage completa (in inglese).
 - Volti interi, come rigenerarli: ritaglio della foto scontornata attorno alla testa (centro x della testa, cima dei
   capelli, mento: Massimo 216/4/252, Guglielmo 201/11/246 nelle PNG `persona-*`), altezza = (mento − cima) / 0,62,
   larghezza = altezza × 0,72, cima a −4%; ridimensionato a 576×800 (Lanczos), scala di grigi con autocontrasto e

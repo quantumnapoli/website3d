@@ -94,8 +94,9 @@ body.is-locked { overflow: hidden; height: 100svh; }
 @keyframes caret { 50% { opacity: 0; } }
 .pres .pw { display: inline-block; white-space: nowrap; }
 .pres .pc { display: inline-block; will-change: transform, filter, opacity; }
-.pres__flash { position: fixed; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; opacity: 0; visibility: hidden; pointer-events: none;
-  background: radial-gradient(closest-side, #fff, rgb(255 255 255 / .8) 28%, rgb(255 255 255 / 0) 100%); }
+/* transizione dopo "unforgettable.": un filo di luce di 1 px che nasce dal cursore e attraversa lo schermo */
+.pres__hair { position: fixed; left: 0; right: 0; top: 50%; height: 1px; margin-top: -.5px; pointer-events: none; opacity: 0; visibility: hidden;
+  background: linear-gradient(90deg, rgb(243 242 238 / 0), rgb(243 242 238 / .85) var(--sx, 50%), rgb(243 242 238 / 0)); transform: scaleX(0); will-change: transform, opacity; }
 .pres__skip { position: fixed; right: var(--pad); bottom: var(--pad); z-index: 60; display: inline-flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 999px;
   border: 1px solid rgb(243 242 238 / .3); background: rgb(6 6 7 / .35); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   font: 400 13px/1 var(--mono); letter-spacing: 0; color: var(--paper); visibility: hidden; transition: background .3s, border-color .3s; }
@@ -157,8 +158,31 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .switch:hover .switch__dot { transform: scale(1.12); }
 .hero__fallback { display: none; }
 /* nomi sotto le due facce: la posizione la calcola main.js (computeLayout) da dove stanno le facce */
-.hero__name { position: absolute; left: var(--nx, 30%); top: var(--ny, 80%); display: grid; justify-items: center; gap: 10px; margin: 0; visibility: hidden;
-  transform: translateX(-50%); font: 300 clamp(14px, 1.43vw, 23px)/1 var(--font); letter-spacing: 0; color: var(--paper); white-space: nowrap; }
+.hero__name { position: absolute; left: var(--nx, 30%); top: var(--ny, 80%); display: grid; justify-items: center; gap: 10px; margin: 0; padding: 8px 12px; visibility: hidden;
+  transform: translateX(-50%); font: 300 clamp(14px, 1.43vw, 23px)/1 var(--font); letter-spacing: 0; color: var(--paper); white-space: nowrap;
+  background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.hero__name small { font: 400 12px/1 var(--font); letter-spacing: 0; opacity: .6; transition: opacity .3s; }
+.hero__name:hover small, .hero__name:focus-visible small { opacity: 1; }
+.hero__name:focus-visible { outline: 1px solid rgb(243 242 238 / .7); outline-offset: 2px; }
+body.on-face, body.on-face * { cursor: pointer; }
+
+/* mondi paralleli (world.js): un canvas a tutto schermo che si apre come un portale */
+.world { position: fixed; inset: 0; z-index: 80; color: var(--paper); }
+.world[hidden] { display: none; }
+.world__cv { position: absolute; inset: 0; display: block; }
+.world__ui { position: absolute; left: var(--pad); bottom: var(--pad); display: grid; gap: 8px; max-width: min(520px, 70vw); pointer-events: none;
+  text-shadow: 0 1px 2px rgb(0 0 0 / .6), 0 0 18px rgb(0 0 0 / .7); }
+.world__ui p { margin: 0; }
+.world__k { font: 400 12px/1 var(--font); letter-spacing: 0; opacity: .6; }
+.world__t { font: 300 clamp(29px, 3.3vw, 54px)/1 var(--font); letter-spacing: 0; }
+.world__s { font: 400 clamp(14px, 1.1vw, 17px)/1.35 var(--font); letter-spacing: 0; opacity: .85; }
+.world__x { position: absolute; right: var(--pad); bottom: var(--pad); display: inline-flex; gap: 10px; align-items: center; padding: 12px 18px; border-radius: 999px;
+  border: 1px solid rgb(243 242 238 / .35); background: rgb(6 6 7 / .55); color: var(--paper); font: 400 14px/1 var(--font); letter-spacing: 0; cursor: pointer;
+  transition: background .3s, border-color .3s; }
+.world__x span { font-size: 12px; opacity: .55; }
+.world__x:hover { background: rgb(6 6 7 / .8); border-color: rgb(243 242 238 / .7); }
+.world__x:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+@media (max-width: 700px) { .world__x span { display: none; } .world__ui { bottom: calc(var(--pad) + 64px); } }
 .hero__name--r { --nx: 70%; }
 .hero__name b { order: -1; font: 400 11px/1 var(--font); letter-spacing: 0; opacity: .6; }
 .hero__name .pc { display: inline-block; }

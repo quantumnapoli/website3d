@@ -51,9 +51,9 @@
       </button>
     </div>
 
-    <!-- presentazione: le frasi nascono a tempo di musica (GSAP), lampo dell'esplosione, testo per gli screen reader, "Salta" -->
+    <!-- presentazione: le frasi vengono lette lettera per lettera (GSAP), filo di luce della transizione, testo per gli screen reader, "Salta" -->
     <div class="pres" aria-hidden="true"><p class="pres__t"><span class="pres__l js-l1"></span><span class="pres__l pres__l--2 js-l2"></span></p></div>
-    <div class="pres__flash" aria-hidden="true"></div>
+    <div class="pres__hair" aria-hidden="true"></div>
     <p class="sr-only js-pres-live" aria-live="polite"></p>
     <button class="pres__skip js-skip" hidden>Skip intro <span aria-hidden="true">→</span></button>
   </div>
@@ -82,8 +82,8 @@
           <img src="media/face-a.webp" alt="" width="576" height="800">
           <img src="media/face-b.webp" alt="" width="576" height="800">
         </div>
-        <p class="hero__name hero__name--l"><b>01</b> <span class="js-name">Massimo</span></p>
-        <p class="hero__name hero__name--r"><b>02</b> <span class="js-name">Guglielmo</span></p>
+        <button type="button" class="hero__name hero__name--l js-world" data-world="0" aria-label="Massimo: enter the mind"><b>01</b> <span class="js-name">Massimo</span> <small>The mind</small></button>
+        <button type="button" class="hero__name hero__name--r js-world" data-world="1" aria-label="Guglielmo: enter the strategy"><b>02</b> <span class="js-name">Guglielmo</span> <small>The strategy</small></button>
         <h1 class="sr-only" id="hero-title">Create something they’ll talk about.</h1>
         <div class="hero__cue" aria-hidden="true">
           <p class="hero__scrollcue"><i></i>Scroll</p>
@@ -379,5 +379,16 @@
       </div>
     </footer>
   </main>
+
+  <!-- MONDI PARALLELI: si aprono cliccando un volto (o un nome) nella hero; il disegno è in world.js -->
+  <div class="world" role="dialog" aria-modal="true" aria-label="Parallel world" hidden>
+    <canvas class="world__cv" aria-hidden="true"></canvas>
+    <div class="world__ui">
+      <p class="world__k js-world-k">01</p>
+      <p class="world__t js-world-t">Massimo</p>
+      <p class="world__s js-world-s">The mind.</p>
+    </div>
+    <button type="button" class="world__x js-world-x">Back <span aria-hidden="true">Esc</span></button>
+  </div>
 </body>
 </html>

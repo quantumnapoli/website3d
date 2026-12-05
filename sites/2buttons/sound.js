@@ -433,6 +433,16 @@ export function presentation(theme, T) {
     else if (e.kind === 'glyph') tic(t, 6500 + e.r * 2500, 0.012, e.pan, 6, 0.006);
     else if (e.kind === 'del') tic(t, 2200 - e.r * 900, 0.03, e.pan, 6);
     else if (e.kind === 'out') tic(t, 5000 + e.r * 3000, 0.014, e.pan, 6, 0.008);
+    else if (e.kind === 'line') {
+      // il filo di luce: una sinusoide pura che sale appena e si apre nello stereo, quasi un respiro
+      { const ft = fit(t, 1.6); if (ft) {
+        const o = ctx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(base * 4, ft[0]); o.frequency.exponentialRampToValueAtTime(base * 6, ft[0] + 0.9);
+        const g = ctx.createGain(); env(g, ft[0], 0.25, 0.018, 0.2, 1.1);
+        const pn = panner(0); if (pn.pan) { pn.pan.setValueAtTime(-0.4, ft[0]); pn.pan.linearRampToValueAtTime(0.4, ft[0] + 1.4); }
+        o.connect(g).connect(pn); toBus(pn, 0.8); o.start(ft[0]); o.stop(ft[0] + 1.8); nodes.push(o);
+      } }
+    }
     else if (e.kind === 'word') { ping(t, fr(e.k), 0.42, 0.035, e.pan * 0.6, 'sine', 0.55); }
     else if (e.kind === 'name') { ping(t, fr(e.k), 0.6, 0.03, e.pan, 'sine', 0.65); ping(t, fr(e.k) * 2, 0.1, 0.008, e.pan, 'triangle', 0.6); }
   });
@@ -460,4 +470,32 @@ export function presentation(theme, T) {
       setTimeout(() => { nodes.forEach((n) => { try { n.stop(); } catch { /* già fermo */ } }); bus.disconnect(); }, 600);
     },
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Mondi paralleli (world.js)                                          */
+/* ------------------------------------------------------------------ */
+// apertura del portale: un soffio che sale, una nota pura che si apre e un granello digitale in cima
+export function worldOpen(theme = 'blue') {
+  if (!ready()) return;
+  const t = ctx.currentTime, f = VOICE[theme].chord[0];
+  hiss(t, 300, 4200, 1.1, 0.05, 0, 1.4, 0.6, 0.4);
+  tone('sine', f, f * 2, t, 1.2, 0.05, 0.7, 0.05);
+  blip(t + 0.9, f * 6, 0.4, 0.02, 0.3, 'sine', 0.8);
+  blip(t + 1.0, f * 9, 0.3, 0.012, -0.3, 'triangle', 0.8);
+}
+// ogni fotogramma che lampeggia: un tic appena udibile (più acuto nel mondo del codice)
+let lastShot = 0;
+export function worldShot(mind = true) {
+  if (!ready()) return;
+  const now = performance.now(); if (now - lastShot < 90) return; lastShot = now;
+  const t = ctx.currentTime;
+  hiss(t, mind ? 6200 + Math.random() * 2500 : 2600 + Math.random() * 1500, mind ? 6200 : 2600, 0.012, 0.012, (Math.random() - 0.5) * 1.2, 7, 0.2, 0.0008);
+}
+// chiusura: la nota scende e si spegne
+export function worldClose() {
+  if (!ready()) return;
+  const t = ctx.currentTime;
+  hiss(t, 3600, 260, 0.8, 0.04, 0, 1.4, 0.5, 0.02);
+  tone('sine', 660, 220, t, 0.7, 0.035, 0.6, 0.01);
 }

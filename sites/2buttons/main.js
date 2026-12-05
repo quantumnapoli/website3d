@@ -9,6 +9,7 @@ import {
   THREE, gsap, ScrollTrigger, reducedMotion, isMobile, webglAvailable, createStage, smoothScroll, customCursor, noWebGLFallback,
 } from './_shared/engine/core.js';
 import * as sfx from './sound.js';
+import { createWorlds } from './world.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Reopen in red' },
@@ -214,9 +215,9 @@ void main(){
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
   // passaggio sui tasti: una fascia scende sul volto, i punti che tocca si staccano un poco e si accendono
-  float hb = exp(-pow((-bp.y - uHovY) / .085, 2.)) * uHov;
-  p += (aDir * (.01 + aRnd.y * .045) + vec3(0., 0., .02 + aRnd.z * .04)) * hb * uScale;
-  p.x += sin(bp.y * 70. + uTime * 34.) * .0022 * uHov * uScale;
+  float hb = exp(-pow((-bp.y - uHovY) / .035, 2.)) * uHov;
+  p += (aDir * (.004 + aRnd.y * .016) + vec3(0., 0., .008 + aRnd.z * .014)) * hb * uScale;
+  p.x += sin(bp.y * 70. + uTime * 34.) * .0008 * uHov * uScale;
   vHov = hb;
   // hover sui due bottoni dell'ingresso: un'ondata del loro colore parte dal bottone e attraversa le facce
   float td = distance(p.xy, uTintO);
@@ -226,8 +227,8 @@ void main(){
   // lente del puntatore: attorno al mouse (o al dito) i punti si scostano e si accendono
   vec2 dm = p.xy - uMouse.xy; float dl = length(dm);
   float ln = uLens * (1. - smoothstep(0., uLensR, dl));
-  p.xy += dm / max(dl, 1e-3) * ln * uLensR * .35 * (.4 + aRnd.y);
-  p.z += ln * .5;
+  p.xy += dm / max(dl, 1e-3) * ln * uLensR * .08 * (.4 + aRnd.y);
+  p.z += ln * .2;
   vLens = ln;
   // salto nell'iperspazio (scroll dalla hero)
   float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
@@ -236,7 +237,7 @@ void main(){
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .6) / -mv.z;
+  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .25) / -mv.z;
   gl_PointSize = min(ps, 90.);
   vLum = le.x; vHot = uCharge;
   // il taglio sul naso, quando le facce stanno in mezzo allo schermo, sfuma nel buio
@@ -257,7 +258,7 @@ void main(){
   col = mix(col, uHovC, h); al = max(al, h);
   float t = smoothstep(0., .8, vTint);
   col = mix(col, uTint * (.55 + .75 * smoothstep(.1, .8, vLum)) + .08, t * .92); al = mix(al, max(al, .8), t);
-  al = min(1., al + vLens * .35 + vHot * .2);
+  al = min(1., al + vLens * .15 + vHot * .2);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
 const dustVert = /* glsl */`
@@ -424,7 +425,7 @@ function computeLayout() {
   }
   people.forEach((p) => {
     p.u.uSize.value = (wide ? 32 : 24) * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
-    p.u.uLensR.value = h * 0.1;
+    p.u.uLensR.value = h * 0.045;
   });
   placeNames(w, h);
   if (bg) {
@@ -728,7 +729,7 @@ function nameIn(el, step = 0.17) {
   const { chars } = setText(span, span.textContent);
   return gsap.timeline()
     .set(el, { visibility: 'visible', autoAlpha: 1 })
-    .fromTo($('b', el), { autoAlpha: 0, y: 8 }, { autoAlpha: 0.6, y: 0, duration: 0.8, ease: 'power3.out' }, 0)
+    .fromTo([...el.querySelectorAll('b, small')], { autoAlpha: 0, y: 8 }, { autoAlpha: 0.6, y: 0, duration: 0.8, ease: 'power3.out' }, 0)
     .fromTo(chars, { yPercent: 110, autoAlpha: 0, filter: 'blur(8px)' }, { yPercent: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: step }, 0)
     .add(decode(chars, chars.length * step + 0.3), 0);
 }
@@ -941,24 +942,37 @@ function presentation(theme) {
   tl.add(() => l2.append(caret), t - 0.05);
   t = type(C2, t, true) + READ.hold + 0.3;
 
-  // 4) le lettere si spengono in ordine sparso, ognuna con un ultimo simbolo; i volti scivolano al centro
+  // 4) transizione finissima: dal cursore nasce un filo di luce di 1 px che attraversa lo schermo; le lettere salgono
+  //    appena e si sfocano dal centro verso i lati; il filo si apre in due linee che corrono verso i bordi e si
+  //    spengono mentre i volti tornano alla luce e scivolano al centro
   const out = t;
-  const all = [...C1.chars, ...C2.chars];
-  all.forEach((c) => {
-    const tc = out + Math.random() * 0.9;
-    tl.add(() => { c.textContent = glyph(); gsap.to(c, { autoAlpha: 0, duration: 0.18, delay: 0.05 }); }, tc);
-    ev.push({ t: tc, kind: 'out', pan: 0, r: Math.random() });
-  });
-  tl.to(caret, { autoAlpha: 0, duration: 0.3 }, out)
-    .to(P, { dim: 1, duration: 2, ease: 'power2.inOut' }, out + 0.3)
-    .to(S, { center: 1, duration: 2.8, ease: 'power2.inOut' }, out + 0.3)
-    .add(() => scan([0, 1], [1, 1, 1], 0.35, 2), out + 1.2);
+  const hair = $('.pres__hair');
+  tl.add(() => {
+    const r = caret.getBoundingClientRect();
+    gsap.set(hair, { top: r.top + r.height / 2, '--sx': `${((r.left / window.innerWidth) * 100).toFixed(2)}%`, autoAlpha: 1, scaleX: 0, scaleY: 1, y: 0 });
+    hair.style.transformOrigin = `${((r.left / window.innerWidth) * 100).toFixed(2)}% 50%`;
+  }, out)
+    .to(caret, { autoAlpha: 0, duration: 0.25 }, out + 0.05)
+    .to(hair, { scaleX: 1, duration: 0.9, ease: 'expo.inOut' }, out + 0.02)
+    .to(C2.chars, { yPercent: -18, autoAlpha: 0, filter: 'blur(6px)', duration: 0.7, ease: 'power2.in', stagger: { each: 0.03, from: 'center' } }, out + 0.25)
+    .to(C1.chars, { yPercent: -18, autoAlpha: 0, filter: 'blur(6px)', duration: 0.6, ease: 'power2.in', stagger: { each: 0.025, from: 'center' } }, out + 0.35)
+    .add(() => {
+      // il filo si sdoppia: due linee identiche che si separano verso l'alto e verso il basso
+      const twin = hair.cloneNode(); twin.classList.add('is-twin'); hair.after(twin);
+      const dy = window.innerHeight * 0.5;
+      gsap.to(hair, { y: -dy, autoAlpha: 0, duration: 1.6, ease: 'expo.inOut' });
+      gsap.to(twin, { y: dy, autoAlpha: 0, duration: 1.6, ease: 'expo.inOut', onComplete: () => twin.remove() });
+    }, out + 1.0)
+    .to(P, { dim: 1, duration: 2, ease: 'power2.inOut' }, out + 0.8)
+    .to(S, { center: 1, duration: 2.8, ease: 'power2.inOut' }, out + 0.8)
+    .add(() => scan([0, 1], [1, 1, 1], 0.15, 2), out + 1.4);
+  ev.push({ t: out + 0.02, kind: 'line', pan: 0 });
 
   // 5) i nomi, lettera per lettera, ognuno con una fascia di luce sulla sua faccia
   const nA = $('.hero__name--l .js-name').textContent.length, nB = $('.hero__name--r .js-name').textContent.length;
   const tA = out + 2.9, tB = tA + nA * READ.name + 0.5;
-  tl.add(() => { nameIn($('.hero__name--l'), READ.name); scan([0], rgb(glow), 0.6, 1.6); say('Massimo'); }, tA)
-    .add(() => { nameIn($('.hero__name--r'), READ.name); scan([1], rgb(glow), 0.6, 1.6); say('Guglielmo'); }, tB);
+  tl.add(() => { nameIn($('.hero__name--l'), READ.name); scan([0], rgb(glow), 0.3, 1.6); say('Massimo'); }, tA)
+    .add(() => { nameIn($('.hero__name--r'), READ.name); scan([1], rgb(glow), 0.3, 1.6); say('Guglielmo'); }, tB);
   for (let k = 0; k < nA; k++) ev.push({ t: tA + k * READ.name + 0.05, kind: 'name', k: k, pan: -0.5 });
   for (let k = 0; k < nB; k++) ev.push({ t: tB + k * READ.name + 0.05, kind: 'name', k: k + 2, pan: 0.5 });
 
@@ -982,7 +996,7 @@ function skipPresentation() {
   html.classList.add('pres-skipped');
   if (music) music.stop();
   if (presTl) presTl.kill();
-  gsap.to('.pres', { autoAlpha: 0, duration: 0.5 });
+  gsap.to(['.pres', '.pres__hair'], { autoAlpha: 0, duration: 0.5 });
   gsap.to(P, { dim: 1, duration: 1.1, ease: 'power2.inOut', overwrite: true });
   gsap.to(S, { center: 1, full: 1, duration: 1.2, ease: 'power2.inOut', overwrite: 'auto' });
   gsap.to(CAM, { push: 0, kick: 0, shake: 0, duration: 0.8, ease: 'power2.out', overwrite: true });
@@ -1632,7 +1646,7 @@ function hoverFx(el) {
   // facce: solo quando si vedono (hero); la più vicina al tasto reagisce di più
   if (heroShown && S.scatter < 0.35) {
     people.forEach((p, i) => {
-      const amp = 0.5 + 0.5 * (i === 0 ? 1 - fx : fx);
+      const amp = 0.22 + 0.22 * (i === 0 ? 1 - fx : fx);
       p.u.uHovC.value.set(...pop);
       gsap.fromTo(p.u.uHovY, { value: -0.15 }, { value: 1.15, duration: 1.25, ease: 'power1.inOut', delay: i === (fx < 0.5 ? 1 : 0) ? 0.08 : 0, overwrite: true });
       gsap.timeline().to(p.u.uHov, { value: amp, duration: 0.14, ease: 'power2.out', overwrite: true }).to(p.u.uHov, { value: 0, duration: 1, ease: 'power2.in' }, 0.45);
@@ -1654,8 +1668,60 @@ function idleScan() {
   if (!useGL || reducedMotion) return;
   setInterval(() => {
     if (!heroShown || !presDone || S.scatter > 0.05 || performance.now() - hovAt < 3000 || document.hidden) return;
-    scan([0, 1], rgb(THEMES[current || 'blue'].glow), 0.4, 1.8);
+    scan([0, 1], rgb(THEMES[current || 'blue'].glow), 0.18, 1.8);
   }, 7000);
+}
+
+/* ------------------------------------------------------------------ */
+/* I due mondi paralleli: click su un volto (o sul nome) nella hero     */
+/* ------------------------------------------------------------------ */
+// Massimo è la mente, il codice, tutto il resto; Guglielmo è la strategia. Il mondo vive in world.js.
+let faceImgs = [], worlds = null;
+const heroLive = () => presDone && heroShown && !document.body.classList.contains('world-open') && S.scatter < 0.08 && window.scrollY < window.innerHeight * 0.25;
+// rettangolo a schermo di un volto nella hero (dove stanno davvero le particelle)
+function faceRect(i) {
+  const { w, h } = visibleAt(0.4), [ox, oy] = faceOrigin(i, 1, 1), H = layout.H1, fw = H * (people[i]?.fAspect || 0.72);
+  const sx = (x) => (x / w + 0.5) * window.innerWidth, sy = (y) => (0.5 - y / h) * window.innerHeight;
+  return { l: sx(ox - fw * 0.36), r: sx(ox + fw * 0.36), t: sy(oy - H * 0.04), b: sy(oy - H * 0.8), cx: sx(ox), cy: sy(oy - H * 0.42) };
+}
+function faceAt(x, y) {
+  if (!useGL || !heroLive()) return -1;
+  let best = -1, bd = Infinity;
+  [0, 1].forEach((i) => {
+    const r = faceRect(i);
+    if (x < r.l || x > r.r || y < r.t || y > r.b) return;
+    const d = Math.hypot(x - r.cx, y - r.cy);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+function setupWorlds() {
+  if (!faceImgs[0] || !faceImgs[1]) return;
+  worlds = createWorlds({
+    gsap, sfx, images: faceImgs, isMobile, reducedMotion,
+    getTheme: () => ({ key: current || 'blue', ...THEMES[current || 'blue'] }),
+    onOpen: () => { if (lenis) lenis.stop(); if (stage) stage.setActive(false); },
+    onClose: () => { if (lenis) lenis.start(); if (stage) stage.setActive(true); },
+  });
+  // cursore sul volto: diventa una mano; click: si apre il mondo dal punto toccato
+  window.addEventListener('pointermove', (e) => {
+    document.body.classList.toggle('on-face', e.pointerType !== 'touch' && faceAt(e.clientX, e.clientY) >= 0);
+  }, { passive: true });
+  window.addEventListener('click', (e) => {
+    if (e.target.closest('a, button, input, .nav, .sound')) return;
+    const i = faceAt(e.clientX, e.clientY);
+    if (i >= 0) { document.body.classList.remove('on-face'); worlds.open(i, e.clientX, e.clientY); }
+  });
+  // i nomi sono bottoni: stesso mondo, aperto dal centro del volto
+  $$('.js-world').forEach((btn) => btn.addEventListener('click', () => {
+    const i = Number(btn.dataset.world);
+    let x = window.innerWidth / 2, y = window.innerHeight / 2;
+    if (useGL) { const r = faceRect(i); x = r.cx; y = r.cy; } else { const b = btn.getBoundingClientRect(); x = b.left + b.width / 2; y = b.top; }
+    worlds.open(i, x, y);
+  }));
+  // scorciatoia di test: ?world=0|1 apre il mondo appena la hero è pronta
+  const q = new URLSearchParams(location.search).get('world');
+  if (q === '0' || q === '1') { const iv = setInterval(() => { if (presDone && heroShown) { clearInterval(iv); setTimeout(() => worlds.open(Number(q)), 600); } }, 200); }
 }
 
 async function start() {
@@ -1691,6 +1757,7 @@ async function start() {
   gsap.ticker.add(counter);
 
   const [ia, ib, ifa, ifb] = await Promise.all([la, lb, fa, fb, fonts]);
+  faceImgs = [ifa, ifb];
   if (useGL && ia && ib && ifa && ifb) {
     try { buildScene({ la: ia, lb: ib, fa: ifa, fb: ifb }); } catch (e) { console.warn(e); useGL = false; noWebGLFallback(); }
   } else if (useGL) { useGL = false; noWebGLFallback(); }
@@ -1701,6 +1768,7 @@ async function start() {
   gsap.ticker.remove(counter);
   intro();
   idleScan();
+  setupWorlds();
   $('.js-switch').addEventListener('click', reopen);
   let hovered = null;
   document.addEventListener('pointerover', (e) => {
@@ -1735,4 +1803,4 @@ if (auto && THEMES[auto]) {
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
   }, 100);
 }
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect });
