@@ -322,42 +322,51 @@
       "name": "Cavo Paradiso",
       "sector": "nightlife",
       "official": "https://www.cavoparadiso.gr/",
-      "status": "wip",
+      "status": "live",
       "category": "Club open air · Mykonos, Grecia",
-      "concept": "Sulla roccia sopra l'Egeo — dal mare al dancefloor, dal tramonto all'alba",
+      "concept": "Sulla roccia sopra l'Egeo — una notte intera, dal tramonto all'alba",
       "colors": {
         "bg": "#05070a",
         "fg": "#f4efe4",
         "accent": "#c3a65a"
-      }
+      },
+      "netlify": "cavoparadiso-3d-concept",
+      "siteId": "1f0d5ff6-e0e7-4b22-b2c0-4f872ca27960",
+      "url": "https://cavoparadiso-3d-concept.netlify.app"
     },
     {
       "slug": "dc10",
       "name": "DC-10",
       "sector": "nightlife",
       "official": "https://dc10ibiza.com/en/",
-      "status": "wip",
+      "status": "live",
       "category": "Club underground · Ibiza",
-      "concept": "Grattare la pancia dell'uccello di latta — gli aerei che atterrano sopra la terrazza",
+      "concept": "Sotto la pancia dell'aereo — lo scroll è l'atterraggio sopra la terrazza",
       "colors": {
         "bg": "#050505",
         "fg": "#f2f0ec",
         "accent": "#ff0300"
-      }
+      },
+      "netlify": "dc10-3d-concept",
+      "siteId": "510c2b51-3e32-4f35-b8b1-1347553075b3",
+      "url": "https://dc10-3d-concept.netlify.app"
     },
     {
       "slug": "papaya",
       "name": "Papaya",
       "sector": "nightlife",
       "official": "https://papaya.com.hr/",
-      "status": "wip",
+      "status": "live",
       "category": "Beach club · Zrće, Novalja, Croazia",
-      "concept": "Dalla spiaggia di Zrće al palco ad arco — dal sole del pomeriggio alla notte",
+      "concept": "Da mezzogiorno all'alba — la giornata di Zrće, dal sole ai coriandoli",
       "colors": {
         "bg": "#0a0614",
         "fg": "#fff8ef",
         "accent": "#b62686"
-      }
+      },
+      "netlify": "papaya-3d-concept",
+      "siteId": "da48acec-c773-4ff5-9ea2-ae9c543d70e5",
+      "url": "https://papaya-3d-concept.netlify.app"
     }
   ]
 }

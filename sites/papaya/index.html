@@ -2,72 +2,218 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{BRAND}} — {{CONCEPT_TITLE}}</title>
-  <meta name="description" content="{{META_DESCRIPTION}}">
+  <meta name="w3d-music" content="media/music.mp3" data-loop="19.364">
+  <script type="module" src="_shared/engine/audio.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Papaya · Zrće Beach — Da mezzogiorno all'alba · Concept 3D</title>
+  <meta name="description" content="Concept 3D per Papaya, il beach club di Zrće Beach a Novalja, isola di Pag: la giornata intera dal sole del pomeriggio all'alba dietro il palco ad arco.">
   <meta name="robots" content="noindex">
-  <meta property="og:title" content="{{BRAND}} — {{CONCEPT_TITLE}}">
+  <meta name="theme-color" content="#b62686">
+  <meta property="og:title" content="Papaya · Zrće Beach — Da mezzogiorno all'alba">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23c8102e'/></svg>">
+  <link rel="icon" href="media/brand/favicon.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
-  <!-- plugin extra solo se un effetto di docs/gsap li usa:
-  <script src="_shared/vendor/gsap-plugins/Observer.min.js" defer></script> -->
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader"><div class="loader__inner"><span>{{BRAND}}</span><div class="loader__bar"><i></i></div></div></div>
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <img class="loader__logo" src="media/brand/papaya-logo.png" alt="" width="756" height="180">
+      <div class="loader__bar"><i></i></div>
+      <span class="loader__hint">Zrće Beach · Novalja</span>
+    </div>
+  </div>
+
+  <!-- Video hero (piano sequenza MAGI-2) sotto al canvas: la papaya e i coriandoli 3D ci volano sopra -->
+  <div class="hero-media" aria-hidden="true">
+    <video class="bg-video" id="heroVideo" src="media/hero.mp4" data-mobile="media/hero-mobile.mp4" data-poster-mobile="media/hero-mobile-poster.jpg" poster="media/hero-poster.jpg" muted playsinline preload="auto"></video>
+    <div class="hero-media__shade"></div>
+  </div>
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <header class="nav">
-    <a class="nav__logo" href="#top">{{BRAND}}</a>
-    <nav class="nav__links"><a href="#story">Storia</a><a href="#product">Prodotto</a><a href="#visit">Scopri</a></nav>
+    <a class="nav__logo" href="#top" aria-label="Papaya, torna all'inizio"><img class="nav__logo-w" src="media/brand/papaya-logo.png" alt="Papaya" width="756" height="180"><img class="nav__logo-m" src="media/brand/papaya-logo-mag.png" alt="" width="756" height="180"></a>
+    <nav class="nav__links" aria-label="Sezioni">
+      <a href="#giornata">La giornata</a><a href="#notte">La notte</a><a href="#isola">L'isola</a><a href="#esperienze">Esperienze</a>
+    </nav>
+    <a class="nav__cta btn-magnet" href="https://papaya.com.hr/events" target="_blank" rel="noopener"><span>Calendario</span> ↗</a>
   </header>
 
   <main id="top">
-    <!-- 1. HERO: video Higgsfield in scrubbing + oggetto 3D -->
+    <!-- 1. HERO: dal mare di Zrće al palco ad arco (scrub del video) -->
     <section class="hero" id="hero">
-      <div class="hero__media"><video class="bg-video" src="media/hero.mp4" poster="media/hero-poster.jpg" muted playsinline preload="auto"></video></div>
-      <div class="hero__copy">
-        <p class="kicker" data-reveal>{{KICKER}}</p>
-        <h1 class="hero__title" data-split>{{HERO_TITLE}}</h1>
+      <div class="hero__stick">
+        <div class="hero__copy">
+          <p class="kicker hero__kicker">Zrće Beach — Novalja — Isola di Pag — Croazia</p>
+          <h1 class="hero__title" aria-label="Da mezzogiorno all'alba">
+            <span class="hero__line"><span class="hero__word">Da</span> <span class="hero__word hero__word--pop">mezzogiorno</span></span>
+            <span class="hero__line"><span class="hero__word">all'alba.</span></span>
+          </h1>
+          <p class="hero__lede">Il beach club di Zrće dove la festa parte col sole e finisce sotto l'arco del palco, tra coriandoli e fiamme.</p>
+        </div>
+        <a class="rank-badge" href="#classifica" aria-label="Numero 29 nella DJ Mag Top 100 Clubs 2026">
+          <b>#29</b><span>DJ Mag<br>Top 100 Clubs</span>
+        </a>
+        <div class="hero__cue" aria-hidden="true"><span>Scrolla: si parte dal mare</span><i></i></div>
+        <div class="hero__facts" aria-label="Due feste al giorno">
+          <p class="kicker">Due feste al giorno</p>
+          <div class="hero__fact"><b>15–20</b><span>After beach</span></div>
+          <div class="hero__fact"><b>22–06</b><span>Notte</span></div>
+        </div>
       </div>
     </section>
 
-    <!-- 2. CAPITOLI: sezione pinnata, la scena 3D cambia stato a ogni capitolo -->
-    <section class="chapters" id="story">
-      <div class="chapters__pin">
-        <article class="chapter"><span>01</span><h2>{{CH1_TITLE}}</h2><p>{{CH1_TEXT}}</p></article>
-        <article class="chapter"><span>02</span><h2>{{CH2_TITLE}}</h2><p>{{CH2_TEXT}}</p></article>
-        <article class="chapter"><span>03</span><h2>{{CH3_TITLE}}</h2><p>{{CH3_TEXT}}</p></article>
+    <!-- 2. LA GIORNATA: sezione pinnata, la scena 3D cambia luce e colore a ogni capitolo -->
+    <section class="day" id="giornata" aria-label="La giornata">
+      <div class="day__clock" aria-hidden="true"><span class="day__clock-txt">12:00</span></div>
+      <ol class="day__rail" aria-hidden="true">
+        <li class="is-on"><i></i>Mezzogiorno</li><li><i></i>Tramonto</li><li><i></i>Notte</li><li><i></i>Alba</li>
+      </ol>
+      <div class="day__chapters">
+        <article class="chapter is-on" data-ch="0">
+          <p class="chapter__eyebrow"><span>01</span> Mezzogiorno</p>
+          <h2 class="chapter__title">Il sole picchia.<br>La cassa pure.</h2>
+          <p class="chapter__text">Ciottoli bollenti, mare trasparente a due passi, la folla già sotto il palco. Dalle 15 alle 20 è l'after beach: la festa che comincia con la crema solare.</p>
+        </article>
+        <article class="chapter" data-ch="1">
+          <p class="chapter__eyebrow"><span>02</span> Tramonto</p>
+          <h2 class="chapter__title">Il cielo cambia colore.<br>Il ritmo no.</h2>
+          <p class="chapter__text">Il sole scende sull'Adriatico e dipinge tutto d'arancio. Non è una pausa: è solo il cambio di luce prima del secondo tempo.</p>
+        </article>
+        <article class="chapter" data-ch="2">
+          <p class="chapter__eyebrow"><span>03</span> Notte</p>
+          <h2 class="chapter__title">Si accende<br>l'arco.</h2>
+          <p class="chapter__text">Dalle 22 alle 6 la Main Arena gira sotto il palco open-shell: fasci di luce, coriandoli, fiamme. I coriandoli si mettono in fila attorno all'arco.</p>
+        </article>
+        <article class="chapter" data-ch="3">
+          <p class="chapter__eyebrow"><span>04</span> Alba</p>
+          <h2 class="chapter__title">Il sole torna<br>da dietro il palco.</h2>
+          <p class="chapter__text">Dall'area VIP rialzata, racconta il club, si vede l'alba sorgere proprio dietro lo stage. È l'ultimo drop della giornata.</p>
+        </article>
+      </div>
+      <p class="day__hint" aria-hidden="true"><span class="only-fine">Muovi il mouse</span><span class="only-touch">Tocca lo schermo</span>: i coriandoli ti seguono</p>
+    </section>
+
+    <!-- 3. LA NOTTE: seconda clip MAGI-2 in scrub, si apre da un oblò -->
+    <section class="night" id="notte">
+      <div class="night__stick">
+        <div class="night__iris">
+          <video class="bg-video" id="nightVideo" src="media/notte.mp4" data-mobile="media/notte-mobile.mp4" data-poster-mobile="media/notte-mobile-poster.jpg" poster="media/notte-poster.jpg" muted playsinline preload="metadata"></video>
+          <div class="night__shade"></div>
+        </div>
+        <div class="night__copy">
+          <p class="kicker">22:00 → 06:00</p>
+          <h2 class="night__title"><span>La notte</span> <span>sotto l'arco</span></h2>
+        </div>
+        <ul class="night__facts">
+          <li><b>Open-shell</b><span>Il main stage ridisegnato nel giugno 2014: struttura a conchiglia aperta, nuova produzione di luci e suono.</span></li>
+          <li><b>~4500</b><span>La capienza indicata dal club, su circa 32.000 piedi quadrati affacciati sul mare.</span></li>
+          <li><b>Fino alle 6</b><span>Le serate notturne vanno dalle 22 alle 6, spesso con DJ di fama mondiale.</span></li>
+        </ul>
       </div>
     </section>
 
-    <!-- 3. PRODOTTO: immagini Higgsfield con parallax -->
-    <section class="product" id="product">
-      <h2 data-split="words">{{PRODUCT_TITLE}}</h2>
-      <div class="product__grid">
-        <figure data-reveal><div class="frame"><img src="media/product-1.jpg" alt="{{ALT1}}" data-parallax="8"></div><figcaption>{{CAP1}}</figcaption></figure>
-        <figure data-reveal><div class="frame"><img src="media/product-2.jpg" alt="{{ALT2}}" data-parallax="8"></div><figcaption>{{CAP2}}</figcaption></figure>
+    <!-- 4. CLASSIFICA + LINE-UP STORICA -->
+    <section class="rank" id="classifica">
+      <div class="rank__head">
+        <p class="kicker">DJ Mag Top 100 Clubs</p>
+        <h2 class="rank__num" aria-label="Numero 29 nel 2026"><span class="rank__hash">#</span><span class="rank__digits">29</span></h2>
+        <p class="rank__sub">Il piazzamento 2026, dal badge ufficiale sul sito del club. Da più di dieci anni Papaya entra nella classifica mondiale dei club.</p>
+      </div>
+      <div class="rank__chart" role="img" aria-label="Posizioni di Papaya nella DJ Mag Top 100 Clubs: 2013 venticinquesimo, 2014 ventitreesimo, 2015 ventesimo, 2016 undicesimo, 2017 nono, 2018 sesto, 2022 decimo, 2026 ventinovesimo">
+        <div class="bar" style="--r:25"><b>#25</b><i></i><span>2013</span></div>
+        <div class="bar" style="--r:23"><b>#23</b><i></i><span>2014</span></div>
+        <div class="bar" style="--r:20"><b>#20</b><i></i><span>2015</span></div>
+        <div class="bar" style="--r:11"><b>#11</b><i></i><span>2016</span></div>
+        <div class="bar" style="--r:9"><b>#9</b><i></i><span>2017</span></div>
+        <div class="bar bar--top" style="--r:6"><b>#6</b><i></i><span>2018</span></div>
+        <div class="bar" style="--r:10"><b>#10</b><i></i><span>2022</span></div>
+        <div class="bar bar--now" style="--r:29"><b>#29</b><i></i><span>2026</span></div>
+      </div>
+      <div class="marquee" aria-label="Festival e artisti passati da Papaya">
+        <p class="kicker marquee__label">Sono passati da qui</p>
+        <div class="marquee__row" data-dir="-1"><div class="marquee__track">
+          <span>Hideout</span><em>✦</em><span>Sonus</span><em>✦</em><span>Barrakud</span><em>✦</em><span>Fresh Island</span><em>✦</em><span>Big Beach Spring Break</span><em>✦</em>
+        </div></div>
+        <div class="marquee__row marquee__row--alt" data-dir="1"><div class="marquee__track">
+          <span>Tiësto</span><em>✦</em><span>Armin van Buuren</span><em>✦</em><span>Hardwell</span><em>✦</em><span>Paul Kalkbrenner</span><em>✦</em><span>Carl Cox</span><em>✦</em><span>Solomun</span><em>✦</em><span>Jamie Jones</span><em>✦</em><span>Calvin Harris</span><em>✦</em>
+        </div></div>
       </div>
     </section>
 
-    <!-- 4. CHIUSURA -->
-    <section class="outro" id="visit">
-      <h2 data-split="words">{{OUTRO_TITLE}}</h2>
-      <a class="btn" href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale ↗</a>
+    <!-- 5. L'ISOLA: Novalja, Pag, il mare (parallax a più piani con foto ufficiali) -->
+    <section class="island" id="isola">
+      <div class="island__intro">
+        <p class="kicker">L'isola</p>
+        <h2 class="island__title" data-split="words">Pag. Novalja. Zrće.</h2>
+        <p class="island__lede">Una spiaggia di ciottoli sull'isola di Pag, vicino a Novalja, con il mare Adriatico così limpido che dal drone sembra finto.</p>
+      </div>
+      <div class="island__collage">
+        <figure class="ph ph--a" data-depth="0.6"><div class="ph__in"><img src="media/official/zrce-aerial.webp" alt="Vista aerea della spiaggia di Zrće con i club sulla riva e il mare turchese" loading="lazy" decoding="async" width="1140" height="600"></div><figcaption>Zrće Beach dall'alto</figcaption></figure>
+        <figure class="ph ph--b" data-depth="1.3"><div class="ph__in"><img src="media/official/pag-isola.webp" alt="Isolotto verde in mezzo al mare turchese vicino a Novalja" loading="lazy" decoding="async" width="1050" height="1400"></div><figcaption>Il mare intorno a Novalja</figcaption></figure>
+        <figure class="ph ph--c" data-depth="0.9"><div class="ph__in"><img src="media/official/spiaggia-pag.webp" alt="Rocce chiare e spiaggia di ciottoli sull'isola di Pag" loading="lazy" decoding="async" width="1400" height="933"></div><figcaption>Pietra chiara, acqua trasparente</figcaption></figure>
+        <figure class="ph ph--d" data-depth="1.7"><div class="ph__in"><img src="media/official/tramonto.webp" alt="Tramonto arancione sul mare dell'isola di Pag" loading="lazy" decoding="async" width="1400" height="933"></div><figcaption>Tramonto sull'Adriatico</figcaption></figure>
+      </div>
+      <ul class="island__facts">
+        <li><b>Velebit</b><span>Dal club la vista va sull'Adriatico e sul massiccio del Velebit.</span></li>
+        <li><b>~85 km</b><span>Zara è l'aeroporto più vicino a Novalja.</span></li>
+        <li><b>Prizna – Žigljen</b><span>D'estate il traghetto collega l'isola alla terraferma, giorno e notte.</span></li>
+      </ul>
+    </section>
+
+    <!-- 6. ESPERIENZE: schede verso il sito ufficiale -->
+    <section class="exp" id="esperienze">
+      <div class="exp__head">
+        <p class="kicker">Esperienze</p>
+        <h2 class="exp__title" data-split="words">Scegli come vivere la giornata.</h2>
+      </div>
+      <div class="exp__grid">
+        <a class="card card--m" href="https://papaya.com.hr/events" target="_blank" rel="noopener" data-tilt>
+          <span class="card__n">01</span><h3>Calendario</h3><p>Le serate e i festival in programma, aggiornati dal club.</p><span class="card__go">Apri ↗</span>
+        </a>
+        <a class="card card--y" href="https://papaya.com.hr/vip" target="_blank" rel="noopener" data-tilt>
+          <span class="card__n">02</span><h3>VIP</h3><p>Tavolo in posizione rialzata, vista sul palco e sull'alba.</p><span class="card__go">Apri ↗</span>
+        </a>
+        <a class="card card--b" href="https://zrceboozecruise.com/" target="_blank" rel="noopener" data-tilt>
+          <span class="card__n">03</span><h3>Boat Party</h3><p>La festa prende il largo: il party in barca indicato dal club.</p><span class="card__go">Apri ↗</span>
+        </a>
+        <a class="card card--g" href="https://www.papayatravel.eu/" target="_blank" rel="noopener" data-tilt>
+          <span class="card__n">04</span><h3>Accommodation</h3><p>Dove dormire a Novalja, tra un after beach e l'altro.</p><span class="card__go">Apri ↗</span>
+        </a>
+        <a class="card card--w" href="https://papaya.com.hr/shop" target="_blank" rel="noopener" data-tilt>
+          <span class="card__n">05</span><h3>Shop</h3><p>Lo shop ufficiale di Papaya.</p><span class="card__go">Apri ↗</span>
+        </a>
+        <a class="card card--k" href="https://papaya.com.hr/galleries" target="_blank" rel="noopener" data-tilt>
+          <span class="card__n">06</span><h3>Galleries</h3><p>Le foto delle serate: ritrovati nella folla.</p><span class="card__go">Apri ↗</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 7. FINALE: i coriandoli 3D compongono la stella del logo -->
+    <section class="finale" id="finale">
+      <div class="finale__in">
+        <p class="kicker">Ci vediamo a Zrće</p>
+        <h2 class="finale__title"><span>La prossima</span> <span>alba è tua.</span></h2>
+        <div class="finale__ctas">
+          <a class="btn btn--big btn-magnet" href="https://papaya.com.hr/events" target="_blank" rel="noopener"><span>Calendario e biglietti</span> ↗</a>
+          <a class="btn btn--ghost btn-magnet" href="https://papaya.com.hr/vip" target="_blank" rel="noopener"><span>Area VIP</span> ↗</a>
+        </div>
+        <p class="finale__links"><a href="https://papaya.com.hr/galleries" target="_blank" rel="noopener">Gallerie</a> · <a href="https://papaya.com.hr/videos" target="_blank" rel="noopener">Video</a> · <a href="https://papaya.com.hr/about/traveling-to-novalja" target="_blank" rel="noopener">Come arrivare</a></p>
+        <address class="finale__addr">Zrće Beach · Slatinska cesta 93 · 53291 Novalja · Croazia</address>
+      </div>
     </section>
   </main>
 
   <footer class="concept-note">
-    Concept dimostrativo indipendente, non affiliato né approvato da {{BRAND}}. Marchi e nomi appartengono ai rispettivi titolari. · <a href="{{OFFICIAL_URL}}" target="_blank" rel="noopener">Sito ufficiale</a>
+    Concept dimostrativo indipendente, non affiliato né approvato da Papaya. Marchi e nomi appartengono ai rispettivi titolari. · <a href="https://papaya.com.hr/" target="_blank" rel="noopener">Sito ufficiale</a>
   </footer>
 </body>
 </html>

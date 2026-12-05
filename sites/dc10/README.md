@@ -95,3 +95,5 @@ Video di scrub ricodificati all-intra con `scripts/encode-scrub.sh` (1280 px des
 - Stato: concept completo, non pubblicato (niente deploy né `sites.json`, come da brief).
 - Nota test: per lo scrub dei video in locale serve un server con richieste Range (`http-server`, `serve`); `python -m http.server` non le supporta e il video resta al primo fotogramma.
 - Autovalutazione: vedi il report finale del coordinatore.
+
+- Online: https://dc10-3d-concept.netlify.app (test remoto PASS, 05/12/2026)

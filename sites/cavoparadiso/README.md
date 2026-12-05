@@ -119,3 +119,5 @@ a 1024 px / 20 fps per stare sotto i 4 MB). Versioni mobile a 720 px.
 - Test: `scripts/test-sites.mjs` PASS (0 errori, 0 404). Perf (`scripts/perf.mjs`, SwiftShader): desktop 35,7 fps, p95 66,7 ms,
   seek medio 25 ms; mobile 53,8 fps, p95 33,3 ms, seek 9,4 ms (riferimento rockburger desktop: 12,6 fps, p95 233 ms).
 - Autovalutazione: vedi report finale dell'agente.
+
+- Online: https://cavoparadiso-3d-concept.netlify.app (test remoto PASS, 05/12/2026)

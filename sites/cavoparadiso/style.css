@@ -64,12 +64,12 @@ em { font-style: italic; font-weight: 200; color: var(--gold-2); }
 .hero__media { position: absolute; inset: 0; z-index: 1; background: #1a0f06 url(media/hero-poster.jpg) center / cover; will-change: clip-path; }
 .hero__media video { object-position: 60% 50%; }
 .hero__shade { position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: radial-gradient(120% 80% at 30% 40%, rgba(0,0,0,0) 30%, rgba(0,0,0,.5) 100%), linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,0) 48%), linear-gradient(to right, rgba(0,0,0,.32), rgba(0,0,0,0) 55%); }
+  background: radial-gradient(120% 80% at 30% 40%, rgba(0,0,0,0) 30%, rgba(0,0,0,.5) 100%), linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,0) 58%), linear-gradient(to right, rgba(0,0,0,.5), rgba(0,0,0,0) 62%); }
 .hero__intro, .hero__cap { position: absolute; z-index: 4; }
 .hero__intro { left: var(--pad); right: var(--pad); bottom: clamp(40px, 9vh, 110px); }
 .hero__kicker { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; color: var(--paper); }
 .hero__kicker i { width: 28px; height: 1px; background: var(--gold); }
-.hero__title { margin: 0; font-weight: 300; font-size: clamp(56px, 11.2vw, 196px); line-height: .9; letter-spacing: -.035em; color: var(--paper); text-shadow: 0 2px 30px rgba(0,0,0,.45), 0 0 2px rgba(0,0,0,.25); }
+.hero__title { margin: 0; font-weight: 400; font-size: clamp(56px, 11.2vw, 196px); line-height: .9; letter-spacing: -.035em; color: var(--paper); text-shadow: 0 2px 30px rgba(0,0,0,.45), 0 0 2px rgba(0,0,0,.25); }
 .hero__line { display: block; overflow: hidden; padding-bottom: .06em; }
 .hero__line > span { display: inline-block; }
 .hero__line--it > span { font-style: italic; color: var(--gold-2); padding-left: .55em; }
