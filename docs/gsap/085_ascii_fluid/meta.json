@@ -1,0 +1,13 @@
+{
+  "id": "085",
+  "slug": "ascii_fluid",
+  "nome": "ASCII Fluid",
+  "titolo": "Fluido in caratteri ASCII",
+  "descrizione": "Simulazione di fluido stable-fluids su una griglia piccola in JavaScript, disegnata con caratteri ASCII: la densità sceglie il carattere della rampa, la velocità scalda il colore. Il puntatore agita il fluido; da fermo un emettitore lo tiene vivo. Per sezioni tech, retrospettive, sfondi tipografici.",
+  "fonte": "Unseen Studio",
+  "ref": "Unseen 2025 Wrapped",
+  "attivazione": ["mouse", "touch", "drag", "loop"],
+  "tecnica": ["canvas2d"],
+  "mobile": "adattato",
+  "note_mobile": "Sul telefono si agita il fluido trascinando il dito; griglia più piccola (circa 43 × 56 celle)."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "081",
+  "slug": "ripple_reflection",
+  "nome": "Ripple Reflection",
+  "titolo": "Riflesso d'acqua che si increspa",
+  "descrizione": "Specchio d'acqua con riflesso planare scritto a mano (scena specchiata su render target) deformato da una simulazione di onde su GPU mossa dal puntatore. Per hero contemplativi, prodotti da far \"galleggiare\", atmosfere calme.",
+  "fonte": "Unseen Studio",
+  "ref": "UN4",
+  "attivazione": ["mouse", "click", "touch", "loop"],
+  "tecnica": ["three.js", "shader"],
+  "mobile": "ok",
+  "note_mobile": "Il dito crea la scia e il tocco un'onda più forte; da fermo cadono gocce automatiche."
+}

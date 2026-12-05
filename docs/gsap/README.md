@@ -1,7 +1,12 @@
-# Libreria effetti GSAP (51 esempi pronti)
+# Libreria effetti (87 esempi pronti)
 
-Effetti di riferimento forniti dal committente (serie "MWG"), uno per cartella: `index.html` + `assets/style.css`
-+ `assets/script.js` + `assets/medias/`. Ogni cartella si apre da sola nel browser (carica GSAP 3.12.5 da CDN).
+Due serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
+
+- **000–050, serie "MWG"** fornita dal committente, con `assets/medias/`; carica GSAP 3.12.5 da CDN;
+- **051–086**, demo originali ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md`, con librerie locali in `_vendor/`
+  (anche three.js) e un `meta.json` per il catalogo.
+
+Tutti gli effetti si sfogliano nel **sito catalogo** `docs/gsap/index.html` (vedi sotto).
 
 **Sono riferimenti, non componenti da linkare**: si studiano qui e si riscrivono dentro il sito
 (`sites/<slug>/main.js` e `style.css`), con i media del brand. Nessun sito deve puntare a `docs/gsap/`.
@@ -11,7 +16,25 @@ Prima di scegliere, si apre l'esempio in locale per vederlo dal vivo:
 python3 -m http.server 8080 -d docs/gsap   # poi http://localhost:8080/<cartella>/
 ```
 
-## Catalogo
+## Sito catalogo
+
+`docs/gsap/index.html` è il **catalogo vivo** di tutti gli effetti: anteprima, nome della cartella (copiabile),
+attivazione, tecnica, compatibilità touch e demo dal vivo in un visore con vista desktop/mobile.
+Si filtra per fonte, per attivazione (scroll, mouse, hold…) e per tecnica (three.js, shader…).
+
+```bash
+python3 -m http.server 8080 -d docs/gsap   # poi http://localhost:8080/ (link diretto: /#051_cursor_tubes)
+```
+
+La cartella `docs/gsap/` è pubblicabile da sola (es. Netlify con publish dir `docs/gsap`): nessun build step.
+I dati del catalogo (`_catalogo/effetti.js`) e le anteprime (`_catalogo/posters/`) si rigenerano con:
+
+```bash
+node scripts/gsap-catalog.mjs                                         # solo dati
+NODE_PATH=$(npm root -g) node scripts/gsap-catalog.mjs --posters 051,052   # dati + anteprime (tutte se senza elenco)
+```
+
+## Catalogo serie MWG (000–050)
 
 Legenda della colonna **Attivazione**: `scroll` = ScrollTrigger, `pin` = sezione bloccata, `scrub` = legato allo scroll,
 `mouse` = movimento del puntatore, `hover` = passaggio sopra, `drag` = trascinamento, `wheel` = rotellina,
@@ -74,6 +97,60 @@ es. versione a scroll o autoplay) · le note indicano cosa cambiare.
 | 050 | infinite_zoom_gallery | Galleria a zoom infinito | observer, loop | Observer | ✅ (wheel+touch) |
 
 Le descrizioni sono sintetiche: guarda sempre l'esempio dal vivo prima di sceglierlo.
+
+## Demo 051–086: effetti ispirati ai 5 studi di riferimento
+
+Demo originali che riproducono il **metodo** degli effetti analizzati in `docs/RIFERIMENTI-STUDI.md`
+(Active Theory, Immersive Garden, Locomotive, Resn, Unseen Studio): nessun asset o codice dei loro siti.
+La colonna **Rif.** è il codice dell'effetto in quel documento. A differenza della serie MWG:
+
+- librerie **locali** in `_vendor/` (GSAP 3.12.5 + plugin, Lenis 1.1.18, three.js r170 via importmap), niente CDN;
+- immagini condivise in `_media/`; cornice comune (etichetta e suggerimento) in `_vendor/demo-chrome.css`;
+- ogni cartella ha un `meta.json` (titolo, descrizione, fonte, attivazione, tecnica, note mobile) letto dal catalogo;
+- tutte gestiscono il touch: ⚠️ qui significa che la demo contiene già la variante touch descritta.
+
+| # | Effetto | Cosa fa | Fonte · Rif. | Attivazione | Tecnica | Mobile |
+|---|---|---|---|---|---|---|
+| 051 | cursor_tubes | Tubi che seguono il cursore | Active Theory · AT1 | mouse, touch, loop | three.js, shader | ✅ Su touch il tubo segue il dito; senza input segue un percorso automatico. |
+| 052 | velocity_pill_nav | Menu a pillola che sente la velocità | Active Theory · AT2 | scroll, wheel, touch | gsap, lenis, css | ✅ Lenis legge anche lo scroll touch nativo: la pillola reagisce allo stesso modo. |
+| 053 | prompt_nav | Navigazione a conversazione | Active Theory · AT3 | click, touch | gsap, lenis, css | ✅ Chip e campo di testo funzionano al tocco; su mobile la griglia è sotto la guida e la pagina scorre fino al risultato. |
+| 054 | scroll_camera_path | Camera su un percorso guidato dallo scroll | Active Theory · AT4 | scroll, scrub | three.js, scrolltrigger, lenis | ✅ Funziona con lo scroll touch; su schermi verticali il campo visivo si allarga. |
+| 055 | liquid_chroma_shader | Superficie liquida iridescente | Active Theory · AT5 | mouse, touch, loop | three.js, shader | ✅ Il dito trascina il liquido; senza input il punto d'attrazione vaga da solo. Densità dei pixel limitata a 1.5. |
+| 056 | particle_morph | Particelle che cambiano forma | Active Theory · AT6 | scroll, scrub, loop | three.js, shader, scrolltrigger, lenis | ✅ Su schermi piccoli le particelle scendono a circa 18.000 e la camera si allontana; la rotazione col mouse diventa autorotazione. |
+| 057 | video_color_sync | La pagina prende il colore del video | Active Theory · AT V4 | loop, click, touch | canvas2d, css | ✅ Nessuna interazione necessaria; il tocco sul video passa alla scena successiva. |
+| 058 | flowmap_relief | Bassorilievo rivelato dalla scia | Immersive Garden · IG1 | mouse, touch, scroll, loop | three.js, shader, lenis, gsap | ✅ Il dito disegna la scia come il mouse; senza interazione lo sweep automatico mantiene vivo il rilievo. |
+| 059 | rapid_scroll_dots | Modalità scroll veloce | Immersive Garden · IG6 | scroll, wheel, touch | canvas2d, lenis, gsap | ✅ Uno swipe deciso del pollice supera la soglia come la rotella; la velocità è misurata sulla posizione di scroll, quindi vale anche per lo scroll nativo. |
+| 060 | velocity_bend_planes | Immagini che si piegano con la velocità | Immersive Garden · IG7 | scroll, hover, touch | three.js, shader, lenis, gsap | ⚠️ La curvatura funziona con lo scroll a dito; l'hover diventa un tap che mostra lo stato per un secondo con l'etichetta nel punto toccato. |
+| 061 | mask_loader | Loader con logo a maschera | Immersive Garden · IG4 | loop, click | gsap, svg, lenis | ✅ Identico su mobile; numero e puntini si riposizionano per non coprire il logo. |
+| 062 | trio_dot_cursor | Cursore a tre punti con etichette | Immersive Garden · IG11 | mouse, hover, touch | gsap, css | ⚠️ Su touch il cursore resta nascosto e il cursore di sistema non viene toccato; ogni tap disegna un'onda breve nel punto toccato, chiara o scura secondo il fondo. |
+| 063 | roman_numeral_menu | Menu con numeri romani in rilievo | Immersive Garden · IG12 | click, mouse, hover, touch | css, gsap | ⚠️ Senza mouse i numeri oscillano lentamente da soli; il tap su una voce la evidenzia e fa girare il suo numero. |
+| 064 | link_micro_interactions | Micro-interazioni di link e bottoni | Immersive Garden · IG16 | hover, touch | css | ⚠️ Il tap attiva la stessa animazione per circa un secondo; da tastiera lo stato si accende con il focus visibile. |
+| 065 | page_crossfade | Transizione di pagina a dissolvenza incrociata | Immersive Garden · IG13 | click | gsap | ✅ Identica su mobile; la pagina uscente resta ferma alla posizione di scroll mentre la nuova parte dall'alto. |
+| 066 | scroll_tilt_object | Oggetto prezioso che si inclina con lo scroll | Immersive Garden · IG9 | scroll, loop | three.js, lenis, gsap | ✅ Su mobile l'oggetto resta centrato in alto e più lontano dalla camera, i testi scorrono sotto con un fondo leggibile. |
+| 067 | text_scramble_swap | Testo che cambia rimescolando le lettere | Locomotive · LO1 | loop, hover, touch | gsap | ⚠️ Su touch i link si rimescolano al tap invece che all'hover; la parola del titolo ruota da sola. |
+| 068 | pixel_reveal | Immagini che si mettono a fuoco a pixel | Locomotive · LO2 | scroll | canvas2d, gsap, scrolltrigger, lenis | ✅ Funziona con lo scroll touch; la griglia diventa a una colonna. |
+| 069 | idle_avatars | Personaggi 3D del team in idle | Locomotive · LO3 | mouse, click, touch, loop | three.js, gsap | ⚠️ Su touch il tap anima il personaggio e orienta gli sguardi; i personaggi si dispongono su due file. |
+| 070 | scroll_color_sections | La pagina cambia colore per progetto | Locomotive · LO 2019 | scroll | gsap, scrolltrigger, lenis, css | ✅ Funziona con lo scroll touch; il layout diventa a una colonna. |
+| 071 | bouncing_line | Linea che vibra come una corda | Locomotive · LO 2019 | mouse, touch | svg | ✅ Il dito che scorre sulle linee le pizzica anche durante lo scroll (touchmove passivo). |
+| 072 | data_scroll_attributes | Attributi data-scroll in stile Locomotive | Locomotive · Locomotive Scroll v5 | scroll | lenis, css | ✅ Funziona con lo scroll touch; le colonne di parallasse restano tre ma più strette. |
+| 073 | hold_to_enter | Tieni premuto per entrare | Resn · RE1/RE3 | hold, touch | three.js, shader, gsap, svg | ✅ Il tieni premuto funziona col dito; menu contestuale e selezione del testo sono disattivati. |
+| 074 | refraction_drop | Goccia nera che rifrange | Resn · RE2 | mouse, click, touch, loop | three.js, shader, canvas2d | ✅ Il dito orienta la goccia e il tocco la fa pulsare; dimensione adattata agli schermi stretti. |
+| 075 | corner_nav | Navigazione dai quattro angoli | Resn · RE5 | hover, click, touch, loop | gsap, css | ⚠️ Su touch i pannelli si aprono e chiudono al tap; tap fuori per chiudere. |
+| 076 | resize_easter_egg | La pagina protesta quando la stringi | Resn · RE6 | resize, click, touch | gsap | ⚠️ Su telefono reagisce alla rotazione e il pulsante «Simula resize» stringe il foglio a mano. |
+| 077 | glitch_transition | Transizione glitch tra immagini | Resn · RE7 | click, touch, drag | three.js, shader, gsap | ✅ Tap per avanzare, swipe orizzontale avanti/indietro, bottoni grandi. Con ?p=0.5 nell'URL la transizione resta ferma a metà (anteprima). |
+| 078 | hold_veil_reveal | Velo che si apre tenendo premuto | Resn · RE8 | hold, touch | three.js, shader | ✅ Pensato per il dito: il centro del velo segue il tocco, menu contestuale disattivato. |
+| 079 | render_target_transition | Transizione tra stanze 3D via render target | Unseen Studio · UN1/UN2 | click, wheel, drag, touch | three.js, shader, gsap | ✅ Swipe verticale o bottoni; campo visivo più ampio sugli schermi stretti. Con ?p=0.5 nell'URL la transizione resta ferma a metà (anteprima). |
+| 080 | underwater_dive | Tuffo sotto la superficie | Unseen Studio · UN3 | scroll, scrub, click | three.js, shader, gsap, scrolltrigger, lenis | ✅ Scroll nativo col dito; il bottone «Tuffati» fa tutta la discesa in automatico. |
+| 081 | ripple_reflection | Riflesso d'acqua che si increspa | Unseen Studio · UN4 | mouse, click, touch, loop | three.js, shader | ✅ Il dito crea la scia e il tocco un'onda più forte; da fermo cadono gocce automatiche. |
+| 082 | wind_grass | Prato al vento | Unseen Studio · UN5 | mouse, touch, loop | three.js, shader | ⚠️ Su touch l'erba si schiaccia sotto il dito mentre lo si trascina; meno fili (26.000) per mantenere la fluidità. |
+| 083 | fog_tunnel_scroll | Tunnel di progetti nella nebbia | Unseen Studio · UN6 | wheel, drag, touch, loop | three.js, gsap | ✅ Si trascina col dito in verticale; da fermo il tunnel avanza piano da solo. |
+| 084 | wireframe_globe_cursor | Globo wireframe e cursore a pixel 3D | Unseen Studio · UN8 | mouse, drag, touch, loop | three.js, shader | ⚠️ Il dito trascina il globo e il cursore 3D lo segue; quando si stacca il dito il cursore torna a girare attorno al globo. |
+| 085 | ascii_fluid | Fluido in caratteri ASCII | Unseen Studio · Unseen 2025 Wrapped | mouse, touch, drag, loop | canvas2d | ⚠️ Sul telefono si agita il fluido trascinando il dito; griglia più piccola (circa 43 × 56 celle). |
+| 086 | sound_toggle | Interruttore audio, muto di default | Immersive Garden · Unseen Studio · IG17 · UN13 | click, touch, audio | webaudio, gsap, css | ✅ Su iOS e Android l'audio parte solo dopo il tocco, come previsto; l'interruttore ha un'area di tocco ampia. |
+
+Nel porting delle demo three.js nel sito: lo stage del motore (`_shared/engine/`) fornisce già renderer e loop,
+quindi si porta la scena/shader, non il setup. Nei file JS classici (non moduli) racchiudi il codice in una
+funzione: `lenis.min.js` dichiara globali con nomi corti (`W`, `z`…) e un `let W` di primo livello va in conflitto.
 
 ## Come portare un effetto in un sito
 

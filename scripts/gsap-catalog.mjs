@@ -31,6 +31,7 @@ for (const riga of readme.split('\n')) {
   const m = riga.match(/^\|\s*(\d{3})\s*\|\s*([a-z0-9_]+)\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|/);
   if (!m) continue;
   const [, id, slug, cosa, att, plugin, mob] = m;
+  if (+id > 50) continue; // dalla 051 i dati vengono dai meta.json
   const cartella = `${id}_${slug}`;
   if (!existsSync(join(dir, cartella))) continue;
   const attivazione = [...new Set(att.split(',').map((a) => ATT[a.trim()]).filter(Boolean))];
@@ -121,10 +122,11 @@ if (process.argv.includes('--posters')) {
         await page.waitForTimeout(250);
       }
       if (p.scroll) { await page.mouse.wheel(0, p.scroll); await page.waitForTimeout(1200); }
-      if (p.hold) { await page.mouse.move(640, 400); await page.mouse.down(); await page.waitForTimeout(p.hold); }
+      const hold = p.hold ?? (e.attivazione.includes('hold') ? 1100 : 0);
+      if (hold) { await page.mouse.move(640, 400); await page.mouse.down(); await page.waitForTimeout(hold); }
       await page.waitForTimeout(p.after ?? 600);
       await page.screenshot({ path: join(outDir, 'posters', `${e.cartella}.jpg`), type: 'jpeg', quality: 72 });
-      if (p.hold) await page.mouse.up();
+      if (hold) await page.mouse.up();
       console.log('poster', e.cartella, errori.length ? 'ERRORI: ' + errori.join(' | ').slice(0, 200) : 'ok');
     } catch (err) {
       console.log('poster', e.cartella, 'FALLITO', err.message.slice(0, 160));

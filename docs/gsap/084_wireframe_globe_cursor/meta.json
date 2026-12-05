@@ -1,0 +1,13 @@
+{
+  "id": "084",
+  "slug": "wireframe_globe_cursor",
+  "nome": "Wireframe Globe Cursor",
+  "titolo": "Globo wireframe e cursore a pixel 3D",
+  "descrizione": "Globo in wireframe (paralleli, meridiani, punti) da trascinare con inerzia, con un cursore a freccia \"anni '90\" ricostruito in voxel 3D che segue il puntatore nello spazio; i punti vicini al cursore si accendono. Per pagine mondo, mappe di sedi o sezioni esplorative in stile retro.",
+  "fonte": "Unseen Studio",
+  "ref": "UN8",
+  "attivazione": ["mouse", "drag", "touch", "loop"],
+  "tecnica": ["three.js", "shader"],
+  "mobile": "adattato",
+  "note_mobile": "Il dito trascina il globo e il cursore 3D lo segue; quando si stacca il dito il cursore torna a girare attorno al globo."
+}

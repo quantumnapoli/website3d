@@ -1,0 +1,13 @@
+{
+  "id": "082",
+  "slug": "wind_grass",
+  "nome": "Wind Grass",
+  "titolo": "Prato al vento",
+  "descrizione": "Decine di migliaia di fili d'erba in un solo InstancedMesh, piegati nel vertex shader da raffiche di rumore che scorre; il puntatore schiaccia e apre l'erba vicina. Per hero naturali, prodotti agricoli, outdoor, ospitalità.",
+  "fonte": "Unseen Studio",
+  "ref": "UN5",
+  "attivazione": ["mouse", "touch", "loop"],
+  "tecnica": ["three.js", "shader"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch l'erba si schiaccia sotto il dito mentre lo si trascina; meno fili (26.000) per mantenere la fluidità."
+}

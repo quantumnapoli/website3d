@@ -4,10 +4,18 @@
   "nome": "Sound Toggle",
   "titolo": "Interruttore audio, muto di default",
   "descrizione": "Interruttore con barre che, a suono acceso, leggono il segnale reale. Il primo clic avvia un ambient sintetizzato con Web Audio (nessun file) in dissolvenza e la scelta resta salvata. È il modo corretto di aggiungere audio a un sito immersivo.",
-  "fonte": "Immersive Garden · Unseen Studio",
+  "fonte": "Immersive Garden",
   "ref": "IG17 · UN13",
-  "attivazione": ["click", "touch", "audio"],
-  "tecnica": ["webaudio", "gsap", "css"],
+  "attivazione": [
+    "click",
+    "touch",
+    "audio"
+  ],
+  "tecnica": [
+    "webaudio",
+    "gsap",
+    "css"
+  ],
   "mobile": "ok",
   "note_mobile": "Su iOS e Android l'audio parte solo dopo il tocco, come previsto; l'interruttore ha un'area di tocco ampia."
 }

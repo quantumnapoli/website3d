@@ -1081,7 +1081,7 @@ window.EFFETTI = [
    "shader"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/051_cursor_tubes.jpg"
  },
  {
   "cartella": "052_velocity_pill_nav",
@@ -1104,7 +1104,7 @@ window.EFFETTI = [
    "css"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/052_velocity_pill_nav.jpg"
  },
  {
   "cartella": "053_prompt_nav",
@@ -1126,7 +1126,7 @@ window.EFFETTI = [
    "css"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/053_prompt_nav.jpg"
  },
  {
   "cartella": "054_scroll_camera_path",
@@ -1148,7 +1148,7 @@ window.EFFETTI = [
    "lenis"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/054_scroll_camera_path.jpg"
  },
  {
   "cartella": "055_liquid_chroma_shader",
@@ -1170,7 +1170,53 @@ window.EFFETTI = [
    "shader"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/055_liquid_chroma_shader.jpg"
+ },
+ {
+  "cartella": "056_particle_morph",
+  "descrizione": "Trentamila particelle sulla GPU che passano da sfera a toro, onda e parola seguendo lo scroll, con una turbolenza che si gonfia a metà di ogni passaggio. Ogni forma può essere un prodotto, un logo o una parola.",
+  "ref": "AT6",
+  "note_mobile": "Su schermi piccoli le particelle scendono a circa 18.000 e la camera si allontana; la rotazione col mouse diventa autorotazione.",
+  "id": "056",
+  "slug": "particle_morph",
+  "nome": "Particle Morph",
+  "titolo": "Particelle che cambiano forma",
+  "fonte": "Active Theory",
+  "attivazione": [
+   "scroll",
+   "scrub",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/056_particle_morph.jpg"
+ },
+ {
+  "cartella": "057_video_color_sync",
+  "descrizione": "Il colore medio di ogni fotogramma, campionato su una canvas 8×8, guida sfondo, alone e colore del testo con un leggero ritardo: la pagina diventa la stanza in cui si proietta il video. Funziona con qualsiasi <video> dello stesso dominio.",
+  "ref": "AT V4",
+  "note_mobile": "Nessuna interazione necessaria; il tocco sul video passa alla scena successiva.",
+  "id": "057",
+  "slug": "video_color_sync",
+  "nome": "Video Color Sync",
+  "titolo": "La pagina prende il colore del video",
+  "fonte": "Active Theory",
+  "attivazione": [
+   "loop",
+   "click",
+   "touch"
+  ],
+  "tecnica": [
+   "canvas2d",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/057_video_color_sync.jpg"
  },
  {
   "cartella": "058_flowmap_relief",
@@ -1195,7 +1241,7 @@ window.EFFETTI = [
    "gsap"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/058_flowmap_relief.jpg"
  },
  {
   "cartella": "059_rapid_scroll_dots",
@@ -1218,7 +1264,7 @@ window.EFFETTI = [
    "gsap"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/059_rapid_scroll_dots.jpg"
  },
  {
   "cartella": "060_velocity_bend_planes",
@@ -1242,7 +1288,135 @@ window.EFFETTI = [
    "gsap"
   ],
   "mobile": "adattato",
-  "poster": ""
+  "poster": "_catalogo/posters/060_velocity_bend_planes.jpg"
+ },
+ {
+  "cartella": "061_mask_loader",
+  "descrizione": "Pannello di caricamento a tutto schermo: il logo si riempie dietro una maschera che segue la percentuale, il numero grande ha una barra sottile che cresce, poi entrano cinque puntini in sequenza e il pannello svanisce rivelando la pagina. Lo scroll resta bloccato fino alla fine.",
+  "ref": "IG4",
+  "note_mobile": "Identico su mobile; numero e puntini si riposizionano per non coprire il logo.",
+  "id": "061",
+  "slug": "mask_loader",
+  "nome": "Mask Loader",
+  "titolo": "Loader con logo a maschera",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "loop",
+   "click"
+  ],
+  "tecnica": [
+   "gsap",
+   "svg",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/061_mask_loader.jpg"
+ },
+ {
+  "cartella": "062_trio_dot_cursor",
+  "descrizione": "Un punto segue il puntatore senza ritardo e due lo inseguono con morbidezze diverse; i punti si invertono da soli sui fondi scuri (mix-blend-mode) e sugli elementi interattivi compare un'etichetta contestuale (data-cursor) che cambia colore secondo la sezione.",
+  "ref": "IG11",
+  "note_mobile": "Su touch il cursore resta nascosto e il cursore di sistema non viene toccato; ogni tap disegna un'onda breve nel punto toccato, chiara o scura secondo il fondo.",
+  "id": "062",
+  "slug": "trio_dot_cursor",
+  "nome": "Trio Dot Cursor",
+  "titolo": "Cursore a tre punti con etichette",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "mouse",
+   "hover",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster": "_catalogo/posters/062_trio_dot_cursor.jpg"
+ },
+ {
+  "cartella": "063_roman_numeral_menu",
+  "descrizione": "Menu a tutto schermo che si apre come una tendina (clip-path, cubic-bezier(.77,0,.175,1)); ogni voce ha un numero romano estruso con 16 strati CSS 3D che ruota verso il puntatore e gira di più sulla voce attiva. Per indici di sezione con carattere.",
+  "ref": "IG12",
+  "note_mobile": "Senza mouse i numeri oscillano lentamente da soli; il tap su una voce la evidenzia e fa girare il suo numero.",
+  "id": "063",
+  "slug": "roman_numeral_menu",
+  "nome": "Roman Numeral Menu",
+  "titolo": "Menu con numeri romani in rilievo",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "click",
+   "mouse",
+   "hover",
+   "touch"
+  ],
+  "tecnica": [
+   "css",
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "poster": "_catalogo/posters/063_roman_numeral_menu.jpg"
+ },
+ {
+  "cartella": "064_link_micro_interactions",
+  "descrizione": "Sei micro-interazioni coerenti: sottolineatura che si ritrae a destra e rientra da sinistra, bottone che sfuma a 0.6 con testo che scorre, icona in dissolvenza incrociata bianco/nero, freccia che esce e rientra, riempimento dal basso e freccia diagonale per i link esterni.",
+  "ref": "IG16",
+  "note_mobile": "Il tap attiva la stessa animazione per circa un secondo; da tastiera lo stato si accende con il focus visibile.",
+  "id": "064",
+  "slug": "link_micro_interactions",
+  "nome": "Link Micro Interactions",
+  "titolo": "Micro-interazioni di link e bottoni",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "hover",
+   "touch"
+  ],
+  "tecnica": [
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster": "_catalogo/posters/064_link_micro_interactions.jpg"
+ },
+ {
+  "cartella": "065_page_crossfade",
+  "descrizione": "Mini SPA a tre pagine: al click la nuova pagina entra sopra la vecchia con una dissolvenza incrociata di 0,7 s, una leggera traslazione e scala, e i contenuti in sequenza; l'indirizzo cambia con pushState e il tasto Indietro rifà la transizione.",
+  "ref": "IG13",
+  "note_mobile": "Identica su mobile; la pagina uscente resta ferma alla posizione di scroll mentre la nuova parte dall'alto.",
+  "id": "065",
+  "slug": "page_crossfade",
+  "nome": "Page Crossfade",
+  "titolo": "Transizione di pagina a dissolvenza incrociata",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "click"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/065_page_crossfade.jpg"
+ },
+ {
+  "cartella": "066_scroll_tilt_object",
+  "descrizione": "Un anello con pietra procedurale (trasmissione, dispersione, iridescenza, ambiente da studio generato in codice) si inclina in avanti seguendo lo scroll e ruota lento da fermo, spostandosi sul lato libero dello schermo a ogni sezione. Per prodotti eroe in pagine editoriali.",
+  "ref": "IG9",
+  "note_mobile": "Su mobile l'oggetto resta centrato in alto e più lontano dalla camera, i testi scorrono sotto con un fondo leggibile.",
+  "id": "066",
+  "slug": "scroll_tilt_object",
+  "nome": "Scroll Tilt Object",
+  "titolo": "Oggetto prezioso che si inclina con lo scroll",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "scroll",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "lenis",
+   "gsap"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/066_scroll_tilt_object.jpg"
  },
  {
   "cartella": "067_text_scramble_swap",
@@ -1285,7 +1459,7 @@ window.EFFETTI = [
    "lenis"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/068_pixel_reveal.jpg"
  },
  {
   "cartella": "069_idle_avatars",
@@ -1308,7 +1482,7 @@ window.EFFETTI = [
    "gsap"
   ],
   "mobile": "adattato",
-  "poster": ""
+  "poster": "_catalogo/posters/069_idle_avatars.jpg"
  },
  {
   "cartella": "070_scroll_color_sections",
@@ -1330,7 +1504,7 @@ window.EFFETTI = [
    "css"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/070_scroll_color_sections.jpg"
  },
  {
   "cartella": "071_bouncing_line",
@@ -1350,7 +1524,7 @@ window.EFFETTI = [
    "svg"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/071_bouncing_line.jpg"
  },
  {
   "cartella": "072_data_scroll_attributes",
@@ -1370,7 +1544,7 @@ window.EFFETTI = [
    "css"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/072_data_scroll_attributes.jpg"
  },
  {
   "cartella": "073_hold_to_enter",
@@ -1393,7 +1567,7 @@ window.EFFETTI = [
    "svg"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/073_hold_to_enter.jpg"
  },
  {
   "cartella": "074_refraction_drop",
@@ -1417,7 +1591,7 @@ window.EFFETTI = [
    "canvas2d"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/074_refraction_drop.jpg"
  },
  {
   "cartella": "075_corner_nav",
@@ -1440,7 +1614,7 @@ window.EFFETTI = [
    "css"
   ],
   "mobile": "adattato",
-  "poster": ""
+  "poster": "_catalogo/posters/075_corner_nav.jpg"
  },
  {
   "cartella": "076_resize_easter_egg",
@@ -1461,7 +1635,75 @@ window.EFFETTI = [
    "gsap"
   ],
   "mobile": "adattato",
-  "poster": ""
+  "poster": "_catalogo/posters/076_resize_easter_egg.jpg"
+ },
+ {
+  "cartella": "077_glitch_transition",
+  "descrizione": "Slider in cui il cambio immagine dura ~0,6 s e passa per uno shader glitch: fasce che scivolano, blocchi che saltano e cambiano immagine a caso, separazione RGB, scanline e rumore; il titolo trema e cambia a metà. Per gallerie e cambi di sezione dal tono tecnico o irriverente.",
+  "ref": "RE7",
+  "note_mobile": "Tap per avanzare, swipe orizzontale avanti/indietro, bottoni grandi. Con ?p=0.5 nell'URL la transizione resta ferma a metà (anteprima).",
+  "id": "077",
+  "slug": "glitch_transition",
+  "nome": "Glitch Transition",
+  "titolo": "Transizione glitch tra immagini",
+  "fonte": "Resn",
+  "attivazione": [
+   "click",
+   "touch",
+   "drag"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/077_glitch_transition.jpg"
+ },
+ {
+  "cartella": "078_hold_veil_reveal",
+  "descrizione": "Tenendo premuto, un velo dal bordo irregolare parte dal punto toccato e si allarga stirando l'immagine di sopra e rivelando quella di sotto; al rilascio si richiude, tenendo fino in fondo l'immagine cambia. Contenuto nascosto sotto contenuto, alternativa touch all'hover.",
+  "ref": "RE8",
+  "note_mobile": "Pensato per il dito: il centro del velo segue il tocco, menu contestuale disattivato.",
+  "id": "078",
+  "slug": "hold_veil_reveal",
+  "nome": "Hold Veil Reveal",
+  "titolo": "Velo che si apre tenendo premuto",
+  "fonte": "Resn",
+  "attivazione": [
+   "hold",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/078_hold_veil_reveal.jpg"
+ },
+ {
+  "cartella": "079_render_target_transition",
+  "descrizione": "Due stanze 3D (scene separate) renderizzate su due render target con la stessa camera, che intanto avanza e rolla; un pass a tutto schermo le fonde con maschera di rumore, distorsione sul fronte e RGB shift. Per passare tra pagine o capitoli come spostamenti fisici tra ambienti.",
+  "ref": "UN1/UN2",
+  "note_mobile": "Swipe verticale o bottoni; campo visivo più ampio sugli schermi stretti. Con ?p=0.5 nell'URL la transizione resta ferma a metà (anteprima).",
+  "id": "079",
+  "slug": "render_target_transition",
+  "nome": "Render Target Transition",
+  "titolo": "Transizione tra stanze 3D via render target",
+  "fonte": "Unseen Studio",
+  "attivazione": [
+   "click",
+   "wheel",
+   "drag",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/079_render_target_transition.jpg"
  },
  {
   "cartella": "080_underwater_dive",
@@ -1486,7 +1728,7 @@ window.EFFETTI = [
    "lenis"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/080_underwater_dive.jpg"
  },
  {
   "cartella": "081_ripple_reflection",
@@ -1509,7 +1751,7 @@ window.EFFETTI = [
    "shader"
   ],
   "mobile": "ok",
-  "poster": ""
+  "poster": "_catalogo/posters/081_ripple_reflection.jpg"
  },
  {
   "cartella": "082_wind_grass",
@@ -1531,6 +1773,97 @@ window.EFFETTI = [
    "shader"
   ],
   "mobile": "adattato",
-  "poster": ""
+  "poster": "_catalogo/posters/082_wind_grass.jpg"
+ },
+ {
+  "cartella": "083_fog_tunnel_scroll",
+  "descrizione": "Le card dei progetti, disposte a spirale lungo un tunnel immerso nella nebbia, avanzano sull'asse Z con rotellina, trascinamento o frecce, in loop infinito e su un percorso che curva. In sovrimpressione il titolo del progetto più vicino. Versione WebGL delle gallerie in profondità 012/042.",
+  "ref": "UN6",
+  "note_mobile": "Si trascina col dito in verticale; da fermo il tunnel avanza piano da solo.",
+  "id": "083",
+  "slug": "fog_tunnel_scroll",
+  "nome": "Fog Tunnel Scroll",
+  "titolo": "Tunnel di progetti nella nebbia",
+  "fonte": "Unseen Studio",
+  "attivazione": [
+   "wheel",
+   "drag",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "gsap"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/083_fog_tunnel_scroll.jpg"
+ },
+ {
+  "cartella": "084_wireframe_globe_cursor",
+  "descrizione": "Globo in wireframe (paralleli, meridiani, punti) da trascinare con inerzia, con un cursore a freccia \"anni '90\" ricostruito in voxel 3D che segue il puntatore nello spazio; i punti vicini al cursore si accendono. Per pagine mondo, mappe di sedi o sezioni esplorative in stile retro.",
+  "ref": "UN8",
+  "note_mobile": "Il dito trascina il globo e il cursore 3D lo segue; quando si stacca il dito il cursore torna a girare attorno al globo.",
+  "id": "084",
+  "slug": "wireframe_globe_cursor",
+  "nome": "Wireframe Globe Cursor",
+  "titolo": "Globo wireframe e cursore a pixel 3D",
+  "fonte": "Unseen Studio",
+  "attivazione": [
+   "mouse",
+   "drag",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader"
+  ],
+  "mobile": "adattato",
+  "poster": "_catalogo/posters/084_wireframe_globe_cursor.jpg"
+ },
+ {
+  "cartella": "085_ascii_fluid",
+  "descrizione": "Simulazione di fluido stable-fluids su una griglia piccola in JavaScript, disegnata con caratteri ASCII: la densità sceglie il carattere della rampa, la velocità scalda il colore. Il puntatore agita il fluido; da fermo un emettitore lo tiene vivo. Per sezioni tech, retrospettive, sfondi tipografici.",
+  "ref": "Unseen 2025 Wrapped",
+  "note_mobile": "Sul telefono si agita il fluido trascinando il dito; griglia più piccola (circa 43 × 56 celle).",
+  "id": "085",
+  "slug": "ascii_fluid",
+  "nome": "ASCII Fluid",
+  "titolo": "Fluido in caratteri ASCII",
+  "fonte": "Unseen Studio",
+  "attivazione": [
+   "mouse",
+   "touch",
+   "drag",
+   "loop"
+  ],
+  "tecnica": [
+   "canvas2d"
+  ],
+  "mobile": "adattato",
+  "poster": "_catalogo/posters/085_ascii_fluid.jpg"
+ },
+ {
+  "cartella": "086_sound_toggle",
+  "descrizione": "Interruttore con barre che, a suono acceso, leggono il segnale reale. Il primo clic avvia un ambient sintetizzato con Web Audio (nessun file) in dissolvenza e la scelta resta salvata. È il modo corretto di aggiungere audio a un sito immersivo.",
+  "ref": "IG17 · UN13",
+  "note_mobile": "Su iOS e Android l'audio parte solo dopo il tocco, come previsto; l'interruttore ha un'area di tocco ampia.",
+  "id": "086",
+  "slug": "sound_toggle",
+  "nome": "Sound Toggle",
+  "titolo": "Interruttore audio, muto di default",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "click",
+   "touch",
+   "audio"
+  ],
+  "tecnica": [
+   "webaudio",
+   "gsap",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster": "_catalogo/posters/086_sound_toggle.jpg"
  }
 ];

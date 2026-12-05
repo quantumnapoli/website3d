@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>084 · Wireframe Globe Cursor</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>084</b>Wireframe Globe Cursor</p>
+		<p class="demo-hint">Trascina per ruotare il globo · il cursore è un oggetto 3D</p>
+
+		<div class="grid" aria-hidden="true"></div>
+		<canvas class="stage" aria-label="Globo in wireframe trascinabile con un cursore a pixel ricostruito in 3D"></canvas>
+
+		<header class="head">
+			<h1>Mondo<br><span>/ 360°</span></h1>
+		</header>
+		<p class="readout" aria-live="off">
+			<span>LAT <b class="lat">+00.0</b></span>
+			<span>LON <b class="lon">+000.0</b></span>
+			<span>VEL <b class="vel">0.00</b></span>
+		</p>
+		<p class="invite">Trascina per esplorare il mondo</p>
+
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

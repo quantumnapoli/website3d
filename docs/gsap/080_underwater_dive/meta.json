@@ -1,0 +1,13 @@
+{
+  "id": "080",
+  "slug": "underwater_dive",
+  "nome": "Underwater Dive",
+  "titolo": "Tuffo sotto la superficie",
+  "descrizione": "Con lo scroll la camera scende e attraversa una superficie d'acqua animata: sopra cielo e riflessi, sotto nebbia blu, caustiche sul fondale, raggi di luce e particelle. Ideale per un cambio di capitolo \"fisico\" tra due mondi.",
+  "fonte": "Unseen Studio",
+  "ref": "UN3",
+  "attivazione": ["scroll", "scrub", "click"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Scroll nativo col dito; il bottone «Tuffati» fa tutta la discesa in automatico."
+}

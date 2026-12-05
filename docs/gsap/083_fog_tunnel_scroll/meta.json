@@ -1,0 +1,13 @@
+{
+  "id": "083",
+  "slug": "fog_tunnel_scroll",
+  "nome": "Fog Tunnel Scroll",
+  "titolo": "Tunnel di progetti nella nebbia",
+  "descrizione": "Le card dei progetti, disposte a spirale lungo un tunnel immerso nella nebbia, avanzano sull'asse Z con rotellina, trascinamento o frecce, in loop infinito e su un percorso che curva. In sovrimpressione il titolo del progetto più vicino. Versione WebGL delle gallerie in profondità 012/042.",
+  "fonte": "Unseen Studio",
+  "ref": "UN6",
+  "attivazione": ["wheel", "drag", "touch", "loop"],
+  "tecnica": ["three.js", "gsap"],
+  "mobile": "ok",
+  "note_mobile": "Si trascina col dito in verticale; da fermo il tunnel avanza piano da solo."
+}

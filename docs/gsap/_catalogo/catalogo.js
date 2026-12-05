@@ -20,7 +20,8 @@
 	};
 	const ATT_FILTRI = ['scroll', 'pin', 'mouse', 'hover', 'click', 'hold', 'drag', 'wheel', 'loop'];
 	const TEC_FILTRI = ['three.js', 'shader', 'canvas2d', 'svg', 'lenis'];
-	const fonteDi = (e) => FONTI.find((f) => f.id === e.fonte) || FONTI[0];
+	// una demo può citare più fonti («A · B»): conta la prima
+	const fonteDi = (e) => FONTI.find((f) => f.id === String(e.fonte).split(' · ')[0]) || FONTI[0];
 	const et = (k) => ETICHETTE[k] || k;
 
 	const stato = { fonte: null, att: new Set(), tec: new Set(), touch: false, q: '' };
@@ -60,7 +61,7 @@
 	}, colore ? el('span', { class: 'punto', style: `--c:${colore}` }) : null, el('b', { text: nome }), el('small', { text: String(n) }));
 	navFonti.append(tab(null, 'Tutti', EFFETTI.length));
 	for (const f of FONTI) {
-		const n = EFFETTI.filter((e) => e.fonte === f.id).length;
+		const n = EFFETTI.filter((e) => fonteDi(e).id === f.id).length;
 		if (n) navFonti.append(tab(f.id, f.nome, n, f.colore, f.riga));
 	}
 	const chip = (gruppo, k) => el('button', {
@@ -78,7 +79,7 @@
 	});
 
 	const passa = (e) => {
-		if (stato.fonte && e.fonte !== stato.fonte) return false;
+		if (stato.fonte && fonteDi(e).id !== stato.fonte) return false;
 		for (const a of stato.att) if (!e.attivazione?.includes(a)) return false;
 		for (const t of stato.tec) if (!e.tecnica?.includes(t)) return false;
 		if (stato.touch && e.mobile !== 'ok') return false;
@@ -120,9 +121,9 @@
 		visibili = EFFETTI.filter(passa);
 		griglia.replaceChildren();
 		for (const f of FONTI) {
-			const gruppo = visibili.filter((e) => e.fonte === f.id);
+			const gruppo = visibili.filter((e) => fonteDi(e).id === f.id);
 			if (!gruppo.length) continue;
-			const tot = EFFETTI.filter((e) => e.fonte === f.id).length;
+			const tot = EFFETTI.filter((e) => fonteDi(e).id === f.id).length;
 			griglia.append(el('section', { class: 'sezione', 'aria-labelledby': 's-' + f.id.replace(/\W/g, '') },
 				el('div', { class: 'sezione-testa' },
 					el('span', { class: 'punto', style: `--c:${f.colore}` }),

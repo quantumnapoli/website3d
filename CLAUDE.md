@@ -27,7 +27,9 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `shared/engine/`: motore condiviso (stage Three.js, smooth scroll Lenis, reveal, scrub video, loader). Fonte unica.
 - `shared/vendor/`: Three.js, GSAP, ScrollTrigger, Lenis.
 - `shared/vendor/gsap-plugins/`: plugin GSAP extra (Observer, CustomEase, InertiaPlugin), senza CDN.
-- `docs/gsap/`: **51 effetti GSAP pronti** forniti dal committente, con catalogo e guida al porting in `docs/gsap/README.md`.
+- `docs/gsap/`: **libreria di 87 effetti** con catalogo e guida al porting in `docs/gsap/README.md`: 000–050 serie MWG
+  fornita dal committente (GSAP), 051–086 demo ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md` (GSAP, Lenis, three.js, shader).
+  Il **sito catalogo** `docs/gsap/index.html` li mostra tutti con nome, anteprima e demo dal vivo (`scripts/gsap-catalog.mjs` lo aggiorna).
   Sono riferimenti: si scelgono in base al concept e si riscrivono nel `main.js` del sito, mai linkati.
 - `sites/<slug>/_shared/`: copia generata di `shared/`, non modificarla a mano.
 - `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
@@ -64,7 +66,7 @@ la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@lat
 - Video sempre in **piano sequenza**: un'unica ripresa continua, niente tagli né dissolvenze tra una scena e l'altra.
   Li genera il subagente `regista-video` (`.claude/agents/regista-video.md`); ogni clip passa `scripts/check-video.sh`.
 - Ogni sito si verifica su **desktop e mobile**, con attenzione alla fluidità dello scroll (scrub video e 3D).
-- Effetti GSAP: prima di inventarne uno, cerca nel catalogo `docs/gsap/README.md`; per gli effetti solo mouse/hover/wheel
+- Effetti: prima di inventarne uno, cerca nel catalogo `docs/gsap/README.md` (o nel sito `docs/gsap/index.html`); per gli effetti solo mouse/hover/wheel
   prevedi la variante touch.
 - La call to action non è obbligatoria: la decide il concept nel README del progetto. Se c'è, segue `docs/BRIEF.md` §12.2.
 - Nessun dato del brand inventato (prodotti, prezzi, premi, indirizzi, slogan): solo informazioni verificabili o fornite.

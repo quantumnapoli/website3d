@@ -3,6 +3,9 @@
 Analisi del 5 dicembre 2026 dei siti di Active Theory, Immersive Garden, Locomotive, Resn e Unseen Studio.
 Serve a scegliere gli effetti per i concept dei siti della repo: **si studia il metodo, non si copia il sito**.
 
+**Demo pronte:** la maggior parte di questi effetti è riprodotta in `docs/gsap/051–086` (codice originale, tabella in
+`docs/gsap/README.md`, colonna «Rif.» = codici qui sotto) e si sfoglia nel sito catalogo `docs/gsap/index.html`.
+
 ## Come leggere questo documento
 
 - **Limite della fonte.** La rete del container non apre questi domini, né i siti degli studi né Awwwards, CommArts o Codrops.
