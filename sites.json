@@ -316,6 +316,20 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "deborahdeluca",
+      "name": "Deborah De Luca",
+      "sector": "music",
+      "official": "https://deborahdeluca.it/",
+      "status": "dev",
+      "category": "DJ & producer · Napoli",
+      "concept": "Under Pressure — la materia sente il suono",
+      "colors": {
+        "bg": "#080808",
+        "fg": "#e8e6e0",
+        "accent": "#ff3028"
+      }
     }
   ]
 }

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Deborah De Luca — Under Pressure</title>
+  <meta name="description" content="Under Pressure: un'esperienza interattiva sulla musica di Deborah De Luca. La materia reagisce alla pressione, al suono, al gesto.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#080808">
+  <meta property="og:title" content="Deborah De Luca — Under Pressure">
+  <meta property="og:description" content="You don't see the sound. You feel it.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23080808'/><rect x='40' y='10' width='14' height='14' fill='%23ff3028'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Salta al contenuto</a>
+
+  <div class="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__word">UNDER PRESSURE</span>
+      <div class="loader__bar"><i></i></div>
+      <span class="loader__pct mono">000</span>
+    </div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="bar">
+    <a class="bar__id" href="#experience" aria-label="Deborah De Luca, inizio">DDL<span class="bar__full"> — Deborah De Luca</span></a>
+    <span class="bar__chapter mono" aria-live="polite"><b>00</b> Experience</span>
+    <div class="bar__actions">
+      <a class="bar__tickets" href="#tour">Tickets</a>
+      <button class="bar__sound" type="button" aria-pressed="false"><span class="bar__sound-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="bar__sound-label">Sound off</span></button>
+      <button class="bar__menu" type="button" aria-expanded="false" aria-controls="menu"><span>Menu</span></button>
+    </div>
+  </header>
+
+  <nav class="menu" id="menu" aria-label="Navigazione principale" hidden>
+    <ol class="menu__list">
+      <li><a href="#experience" data-n="00">Experience</a></li>
+      <li><a href="#artist" data-n="02">Artist</a></li>
+      <li><a href="#music" data-n="03">Music</a></li>
+      <li><a href="#tour" data-n="04">Tour</a></li>
+      <li><a href="#archive" data-n="06">Live Archive</a></li>
+      <li><a href="#solamente" data-n="05">Solamente</a></li>
+      <li><a href="#signature" data-n="PS">Signature</a></li>
+    </ol>
+    <div class="menu__side">
+      <div>
+        <p class="mono menu__k">Merchandise</p>
+        <a href="https://deborahdeluca.it/" target="_blank" rel="noopener">Store ufficiale ↗</a>
+      </div>
+      <div>
+        <p class="mono menu__k">Booking &amp; Management</p>
+        <a href="#info">Contatti ufficiali</a>
+      </div>
+      <div>
+        <p class="mono menu__k">Piattaforme</p>
+        <ul class="menu__platforms" data-platforms></ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="content">
+    <!-- 00 · THE PRESSURE SURFACE -->
+    <section class="hero" id="experience" data-chapter="00" data-title="Experience">
+      <h1 class="hero__title"><span>Deborah</span> <span>De Luca</span></h1>
+      <p class="hero__kicker mono">Under Pressure <span class="red-dot" aria-hidden="true"></span></p>
+      <p class="hero__claim">You don’t see the sound.<br>You feel it.</p>
+      <p class="hero__coords mono" aria-hidden="true"><span data-coord-x>0.00</span> / <span data-coord-z>0.00</span> — <span data-pressure-val>P 000</span></p>
+      <button class="press" type="button" aria-describedby="press-help">
+        <span class="press__label">Press to feel</span>
+        <span class="press__meter" aria-hidden="true"><i></i></span>
+        <span class="press__help mono" id="press-help">Tieni premuto. Rilascia per l’onda.</span>
+      </button>
+      <p class="hero__scroll mono" aria-hidden="true">Scroll ↓</p>
+    </section>
+
+    <!-- 01 · PRESSURE -->
+    <section class="ch ch--pressure" id="pressure" data-chapter="01" data-title="Pressure">
+      <div class="ch__pin">
+        <p class="ch__num mono">01 — Pressure</p>
+        <div class="pressure__lines">
+          <p class="pl" data-step="0">La materia<br>reagisce.</p>
+          <p class="pl" data-step="1">Ogni gesto è<br>una pressione.</p>
+          <p class="pl" data-step="2">Ogni pressione,<br><em>un’onda.</em></p>
+        </div>
+        <div class="gauge mono" aria-hidden="true">
+          <span>Tensione</span><span class="gauge__track"><i></i></span><span class="gauge__val">000</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 · IDENTITY -->
+    <section class="ch ch--artist" id="artist" data-chapter="02" data-title="Identity">
+      <div class="ch__pin">
+        <p class="ch__num mono">02 — Identity</p>
+        <figure class="artist__fallback">
+          <canvas class="artist__plate" aria-hidden="true"></canvas>
+          <figcaption class="mono" data-photo-credit>Scampia, Napoli — 40°53′59″N 14°14′19″E</figcaption>
+        </figure>
+        <ol class="bio" data-bio></ol>
+        <ul class="facts" data-facts></ul>
+      </div>
+    </section>
+
+    <!-- 03 · FREQUENCIES -->
+    <section class="ch ch--music" id="music" data-chapter="03" data-title="Frequencies">
+      <div class="ch__pin">
+        <p class="ch__num mono">03 — Frequencies</p>
+        <div class="rel" aria-live="polite">
+          <p class="rel__kind mono"><span data-rel-kind>Album</span> · <span data-rel-year>2025</span> · <span data-rel-label>Solamente</span></p>
+          <h2 class="rel__title"><span class="rel__mask"><span data-rel-title>Hard Pop</span></span><span class="rel__sub" data-rel-sub></span></h2>
+          <p class="rel__note" data-rel-note></p>
+          <a class="rel__link" data-rel-link href="#" target="_blank" rel="noopener"></a>
+        </div>
+        <dl class="params mono" aria-label="Comportamento della materia per questa release">
+          <div><dt>Densità</dt><dd><i data-par="density"></i></dd></div>
+          <div><dt>Impulso</dt><dd><i data-par="pulse"></i></dd></div>
+          <div><dt>Frequenza</dt><dd><i data-par="freq"></i></dd></div>
+          <div><dt>Texture</dt><dd data-par-mode>punte</dd></div>
+        </dl>
+        <ol class="rel-index mono" data-rel-index aria-label="Archivio release"></ol>
+      </div>
+    </section>
+
+    <!-- 04 · THE MOVEMENT -->
+    <section class="ch ch--tour" id="tour" data-chapter="04" data-title="The Movement">
+      <div class="tour__map" aria-hidden="true">
+        <svg class="map" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid slice" data-map></svg>
+      </div>
+      <div class="tour__head">
+        <p class="ch__num mono">04 — The Movement</p>
+        <h2 class="tour__title">Da Napoli,<br>ovunque.</h2>
+        <div class="tour__tools">
+          <button type="button" class="toggle mono" aria-pressed="false" data-compact>Elenco compatto</button>
+        </div>
+      </div>
+      <ol class="dates" data-dates></ol>
+      <div class="tour__more">
+        <p class="mono">Calendario completo e biglietti, aggiornati alla fonte:</p>
+        <ul data-tour-sources></ul>
+      </div>
+      <aside class="peek" aria-hidden="true">
+        <div class="peek__img"><canvas></canvas></div>
+        <p class="peek__txt mono"></p>
+      </aside>
+    </section>
+
+    <!-- 05 · SOLAMENTE -->
+    <section class="paper" id="solamente" data-chapter="05" data-title="Solamente">
+      <div class="paper__wipe" aria-hidden="true"></div>
+      <div class="paper__inner">
+        <header class="mast">
+          <p class="mono mast__issue">05 — Etichetta · Napoli · dal 2013</p>
+          <h2 class="mast__title" aria-label="Solamente"><span>SOLA</span><span>MENTE</span></h2>
+        </header>
+        <div class="paper__grid">
+          <p class="paper__lead">L’etichetta fondata da Deborah De Luca a Napoli. Da qui escono i suoi album, i suoi singoli, le collaborazioni.</p>
+          <ol class="cat" data-cat></ol>
+          <div class="paper__albums" data-paper-albums></div>
+        </div>
+        <div class="ticker" aria-hidden="true"><div class="ticker__row" data-ticker></div></div>
+      </div>
+    </section>
+
+    <!-- PRESSURE SIGNATURE -->
+    <section class="sig" id="signature" data-chapter="PS" data-title="Signature">
+      <div class="sig__intro">
+        <p class="ch__num mono">Pressure Signature</p>
+        <h2 class="sig__title">Lascia la tua<br>pressione.</h2>
+        <p class="sig__text">Premi, trascina, insisti. Per sei secondi la superficie registra intensità, durata e percorso del tuo gesto, e li trasforma in un poster che esiste una volta sola.</p>
+        <p class="sig__status mono" aria-live="polite">Pronto. Premi sulla superficie per iniziare.</p>
+        <div class="sig__actions" hidden>
+          <button type="button" class="btn" data-sig="save">Salva PNG</button>
+          <button type="button" class="btn btn--ghost" data-sig="share">Condividi</button>
+          <button type="button" class="btn btn--ghost" data-sig="again">Rifai</button>
+        </div>
+      </div>
+      <div class="sig__stage" tabindex="0" role="application" aria-label="Superficie di registrazione. Tieni premuto e trascina, oppure usa Spazio e le frecce.">
+        <canvas class="sig__live"></canvas>
+        <canvas class="sig__poster" role="img" aria-label="Poster generativo"></canvas>
+        <span class="sig__hint mono" aria-hidden="true">Premi qui</span>
+        <span class="sig__timer" aria-hidden="true"><i></i></span>
+      </div>
+    </section>
+
+    <!-- 06 · AFTER THE SOUND -->
+    <section class="ch ch--archive" id="archive" data-chapter="06" data-title="After the Sound">
+      <div class="ch__pin">
+        <div class="archive__media">
+          <video class="archive__video" muted playsinline preload="metadata" poster="media/matter-poster.jpg" aria-hidden="true"></video>
+        </div>
+        <p class="ch__num mono">06 — After the Sound</p>
+        <ol class="reels" data-reels></ol>
+        <p class="archive__end">Il suono finisce.<br>La materia resta.</p>
+      </div>
+    </section>
+
+    <!-- RITORNO ALLA MATERIA + informazioni -->
+    <section class="info" id="info" data-chapter="—" data-title="Contatti">
+      <p class="info__claim">You don’t see the sound.<br>You feel it.</p>
+      <div class="info__grid">
+        <div>
+          <p class="mono info__k">Booking &amp; Management</p>
+          <p>I contatti ufficiali per booking, management e stampa sono pubblicati sul sito dell’artista.</p>
+          <a class="btn" href="https://deborahdeluca.it/" target="_blank" rel="noopener">deborahdeluca.it ↗</a>
+        </div>
+        <div>
+          <p class="mono info__k">Merchandise</p>
+          <p>Lo store ufficiale è raggiungibile dal sito dell’artista.</p>
+          <a class="btn btn--ghost" href="https://deborahdeluca.it/" target="_blank" rel="noopener">Store ufficiale ↗</a>
+        </div>
+        <div>
+          <p class="mono info__k">Musica &amp; piattaforme</p>
+          <ul class="info__platforms" data-platforms></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da Deborah De Luca. Marchi e nomi appartengono ai rispettivi titolari.
+    Audio: traccia originale sintetizzata nel browser. · <a href="https://deborahdeluca.it/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>
