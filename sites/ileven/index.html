@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add('js')</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ileven — Consulenza tecnologica per sistemi che non si fermano</title>
+  <meta name="description" content="Ileven è una società di consulenza tecnologica di Napoli: database Oracle, SQL Server, PostgreSQL, MySQL e MongoDB, alta affidabilità e disaster recovery, infrastrutture gestite e software. Con un network di quattro partner specializzati.">
+  <link rel="canonical" href="https://www.ileven.net/">
+  <meta name="theme-color" content="#060a12">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Ileven">
+  <meta property="og:title" content="Ileven — Sistemi che non si fermano">
+  <meta property="og:description" content="Consulenza tecnologica per dati, infrastrutture e software mission-critical. Dal 2005, da Napoli.">
+  <meta property="og:image" content="https://www.ileven.net/media/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23060a12'/><path d='M22 52 38 12h9L31 52z M36 52 52 12h9L45 52z' fill='%23e95a1a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,300..800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Ileven S.r.l.s.",
+    "alternateName": "Ileven",
+    "url": "https://www.ileven.net/",
+    "logo": "https://www.ileven.net/wp-content/uploads/2021/01/ileven_logo.png",
+    "email": "info@ileven.net",
+    "foundingDate": "2005",
+    "address": { "@type": "PostalAddress", "addressLocality": "Napoli", "addressCountry": "IT" },
+    "knowsAbout": ["Database administration", "Oracle", "Microsoft SQL Server", "PostgreSQL", "MySQL", "MariaDB", "MongoDB", "High availability", "Disaster recovery", "IT infrastructure", "Managed services", "Software development"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Vai al contenuto</a>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav" data-nav>
+    <a class="nav__logo" href="#top" aria-label="Ileven, torna all'inizio">
+      <img class="nav__logo-dark" src="media/brand/ileven-logo-negative.png" alt="" width="588" height="214">
+      <img class="nav__logo-light" src="media/brand/ileven-logo.png" alt="" width="588" height="214">
+    </a>
+    <nav class="nav__links" aria-label="Principale">
+      <ul>
+        <li><a href="#chi-siamo">Chi siamo</a></li>
+        <li><a href="#servizi">Cosa facciamo</a></li>
+        <li><a href="#ecosistema">Ecosistema</a></li>
+        <li><a href="#metodo">Metodo</a></li>
+        <li><a href="#partner">Partner</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn--nav" href="#contatti" data-magnetic><span>Contattaci</span></a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+      <span class="nav__toggle-label">Menu</span><span class="nav__toggle-icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </header>
+
+  <div class="menu" id="menu" hidden data-menu>
+    <nav aria-label="Menu mobile">
+      <ol>
+        <li><a href="#chi-siamo"><span>02</span>Chi siamo</a></li>
+        <li><a href="#servizi"><span>03</span>Cosa facciamo</a></li>
+        <li><a href="#ecosistema"><span>04</span>Ecosistema</a></li>
+        <li><a href="#metodo"><span>05</span>Metodo</a></li>
+        <li><a href="#partner"><span>06</span>Partner</a></li>
+        <li><a href="#contatti"><span>07</span>Contatti</a></li>
+      </ol>
+    </nav>
+    <p class="menu__mail"><a href="mailto:info@ileven.net">info@ileven.net</a></p>
+  </div>
+
+  <div class="chapter" aria-hidden="true">
+    <span class="chapter__num" data-ch-num>01</span>
+    <span class="chapter__bar"><i data-ch-progress></i></span>
+    <span class="chapter__name" data-ch-name>Prima impressione</span>
+  </div>
+
+  <main id="main">
+    <!-- 01 — HERO -->
+    <section id="top" class="hero" data-chapter="01" data-name="Prima impressione">
+      <div class="hero__inner">
+        <p class="eyebrow"><span class="eyebrow__mark" aria-hidden="true"></span>Consulenza tecnologica · Napoli, dal 2005</p>
+        <h1 class="hero__title">
+          <span class="ln"><span>Sistemi</span></span>
+          <span class="ln"><span>che non si</span></span>
+          <span class="ln"><span>fermano<em>.</em></span></span>
+        </h1>
+        <p class="hero__lede">Progettiamo, gestiamo e facciamo evolvere i sistemi su cui un'azienda non può permettersi di fermarsi: database, infrastrutture, piattaforme applicative.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="#contatti" data-magnetic><span>Parliamo del tuo progetto</span></a>
+          <a class="btn btn--ghost" href="#servizi"><span>Cosa facciamo</span></a>
+        </div>
+      </div>
+      <div class="hero__foot" aria-hidden="true">
+        <span class="hero__cue">Scorri</span>
+      </div>
+      <img class="hero__fallback" src="media/brand/ileven-logo-negative.png" alt="" width="588" height="214">
+    </section>
+
+    <!-- 02 — CHI SIAMO -->
+    <section id="chi-siamo" class="about" data-chapter="02" data-name="Chi siamo" data-light>
+      <div class="about__inner">
+        <p class="label">02 — Chi siamo</p>
+        <h2 class="about__title" data-split>Trasformiamo la complessità in sistemi che funzionano. Poi li teniamo in piedi.</h2>
+
+        <div class="about__grid">
+          <figure class="about__sign">
+            <svg viewBox="0 0 240 200" aria-hidden="true" data-parallax="-0.12">
+              <path class="s1" d="M20 196 112 4h46L66 196z"/>
+              <path class="s2" d="M96 196 188 4h46l-92 192z"/>
+            </svg>
+            <figcaption>
+              <strong>Due linee parallele.</strong>
+              Il nostro segno è anche il nostro metodo: ogni sistema critico ha un gemello pronto a subentrare.
+              Primario e replica, produzione e disaster recovery, sempre allineati.
+            </figcaption>
+          </figure>
+          <div class="about__text" data-parallax="0.06">
+            <p class="about__lead">Ileven è una società di consulenza tecnologica. Affianchiamo aziende e system integrator nella gestione dei sistemi che reggono il loro lavoro: database, infrastrutture, applicazioni.</p>
+            <p>Lavoriamo come chi sta in prima linea: conoscenza profonda delle piattaforme, procedure documentate, risposte nei tempi concordati. Quando un progetto richiede competenze che vanno oltre le nostre, attiviamo un network di partner specializzati, mantenendo un unico interlocutore.</p>
+            <p>Analizzare il problema è la fase più complessa. È anche quella da cui partiamo, sempre.</p>
+          </div>
+        </div>
+
+        <ol class="timeline">
+          <li><b>2005</b><span>Ileven nasce a Napoli come studio di web design e sviluppo di siti.</span></li>
+          <li><b>2011</b><span>Si apre ai servizi di hosting, alla programmazione di sistemi e all'assistenza server.</span></li>
+          <li><b>Oggi</b><span>Ileven S.r.l.s.: consulenza su database, infrastrutture e software in ambienti enterprise e mission-critical.</span></li>
+        </ol>
+
+        <dl class="facts">
+          <div><dt>5</dt><dd>piattaforme database, relazionali e NoSQL: Oracle, SQL Server, PostgreSQL, MySQL / MariaDB, MongoDB</dd></div>
+          <div><dt>25<sup>+</sup></dt><dd>anni di esperienza IT di chi guida i progetti, in ambienti enterprise e mission-critical</dd></div>
+          <div><dt>4</dt><dd>partner tecnologici in un unico network, per coprire ciò che va oltre le nostre competenze dirette</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 03 — COSA FACCIAMO -->
+    <section id="servizi" class="services" data-chapter="03" data-name="Cosa facciamo">
+      <div class="services__pin">
+        <div class="services__head">
+          <p class="label">03 — Cosa facciamo</p>
+          <h2>Sei aree. <br>Un obiettivo: sistemi che reggono.</h2>
+        </div>
+
+        <div class="services__tabs" role="tablist" aria-label="Aree di competenza" data-tabs>
+          <button role="tab" id="tab-1" aria-controls="area-1" aria-selected="true"><span>01</span>Data &amp; Database</button>
+          <button role="tab" id="tab-2" aria-controls="area-2" aria-selected="false" tabindex="-1"><span>02</span>Alta affidabilità &amp; DR</button>
+          <button role="tab" id="tab-3" aria-controls="area-3" aria-selected="false" tabindex="-1"><span>03</span>Infrastrutture &amp; Managed Services</button>
+          <button role="tab" id="tab-4" aria-controls="area-4" aria-selected="false" tabindex="-1"><span>04</span>Software &amp; Piattaforme</button>
+          <button role="tab" id="tab-5" aria-controls="area-5" aria-selected="false" tabindex="-1"><span>05</span>Cybersecurity</button>
+          <button role="tab" id="tab-6" aria-controls="area-6" aria-selected="false" tabindex="-1"><span>06</span>Cloud, Data &amp; AI</button>
+        </div>
+
+        <div class="services__panels">
+          <article class="area" role="tabpanel" id="area-1" aria-labelledby="tab-1">
+            <p class="area__badge">Competenza diretta</p>
+            <h3 class="area__title">Il dato è il sistema.</h3>
+            <p class="area__text">Amministrazione, progettazione e ottimizzazione di database relazionali e NoSQL in ambienti enterprise: installazioni, migrazioni e upgrade, tuning delle performance, piani di backup e manutenzione.</p>
+            <ul class="area__tech"><li>Oracle 9i → 23ai</li><li>SQL Server 2005 → 2022</li><li>PostgreSQL</li><li>MySQL / MariaDB</li><li>MongoDB</li></ul>
+          </article>
+          <article class="area" role="tabpanel" id="area-2" aria-labelledby="tab-2">
+            <p class="area__badge">Competenza diretta</p>
+            <h3 class="area__title">Un gemello per ogni sistema critico.</h3>
+            <p class="area__text">Architetture che restano in piedi quando qualcosa si rompe: cluster, repliche, standby e procedure di ripristino progettate, provate e documentate prima che servano.</p>
+            <ul class="area__tech"><li>Oracle RAC</li><li>Data Guard</li><li>GoldenGate</li><li>PostgreSQL + Patroni</li><li>Streaming Replication</li><li>SQL Server clustering</li></ul>
+          </article>
+          <article class="area" role="tabpanel" id="area-3" aria-labelledby="tab-3">
+            <p class="area__badge">Competenza diretta</p>
+            <h3 class="area__title">Operatività senza sorprese.</h3>
+            <p class="area__text">Gestione end-to-end di infrastrutture eterogenee, monitoraggio e incident management nel rispetto di SLA stringenti. Hosting e server gestiti con <a href="https://ileven.cloud" target="_blank" rel="noopener">ileven.cloud</a>.</p>
+            <ul class="area__tech"><li>Linux RHEL · Debian · SUSE</li><li>Windows Server</li><li>AIX</li><li>Solaris</li><li>ServiceNow</li><li>Remedy BMC</li><li>GLPI</li></ul>
+          </article>
+          <article class="area" role="tabpanel" id="area-4" aria-labelledby="tab-4">
+            <p class="area__badge">Diretta + network</p>
+            <h3 class="area__title">Applicazioni costruite per reggere il traffico.</h3>
+            <p class="area__text">Sviluppo applicativo e piattaforme web ad alto traffico, integrazione tra sistemi, business intelligence, modernizzazione del software esistente. Con il network: system integration enterprise, Java, mainframe.</p>
+            <ul class="area__tech"><li>PHP · Laravel</li><li>WordPress</li><li>Magento</li><li>Redis</li><li>Elasticsearch</li><li>Business intelligence</li></ul>
+          </article>
+          <article class="area" role="tabpanel" id="area-5" aria-labelledby="tab-5">
+            <p class="area__badge">Tramite network</p>
+            <h3 class="area__title">Sicurezza progettata, non aggiunta.</h3>
+            <p class="area__text">Strategie di sicurezza, gestione delle vulnerabilità, protezione di infrastrutture e dati, con le divisioni specializzate dei partner. Ileven ne cura l'integrazione con database, backup e sistemi esistenti.</p>
+            <ul class="area__tech"><li>Cyber security strategy</li><li>Vulnerability management</li><li>Monitoraggio</li><li>Data security</li><li>Backup &amp; recovery</li></ul>
+          </article>
+          <article class="area" role="tabpanel" id="area-6" aria-labelledby="tab-6">
+            <p class="area__badge">Tramite network</p>
+            <h3 class="area__title">Dal dato al valore.</h3>
+            <p class="area__text">Migrazione al cloud, DevOps, automazione dei processi, analytics e intelligenza artificiale: competenze che Ileven attiva con il network per portare i sistemi di dati verso nuovi modelli.</p>
+            <ul class="area__tech"><li>Cloud migration</li><li>FinOps</li><li>DevOps</li><li>Hyperautomation</li><li>Advanced analytics</li><li>AI &amp; machine learning</li></ul>
+          </article>
+        </div>
+
+        <div class="services__count" aria-hidden="true"><span data-area-num>01</span><i></i><span>06</span></div>
+      </div>
+    </section>
+
+    <!-- 04 — ECOSISTEMA -->
+    <section id="ecosistema" class="eco" data-chapter="04" data-name="Ecosistema">
+      <div class="eco__pin">
+        <div class="eco__head">
+          <p class="label">04 — Ecosistema tecnologico</p>
+          <h2 data-split>I problemi non arrivano divisi per reparto.</h2>
+          <p class="eco__text">Un'applicazione lenta è spesso un problema di dati. Una migrazione cloud è anche una questione di sicurezza. Per questo lavoriamo sull'insieme.</p>
+        </div>
+        <ul class="eco__hubs" data-hubs>
+          <li><b>Infrastrutture</b><span>server, sistemi operativi, ambienti ibridi</span></li>
+          <li><b>Dati</b><span>database, repliche, backup, performance</span></li>
+          <li><b>Applicazioni</b><span>software, piattaforme web, integrazioni</span></li>
+          <li><b>Sicurezza</b><span>protezione, continuità, governance</span></li>
+          <li><b>Innovazione</b><span>cloud, automazione, analytics, AI</span></li>
+        </ul>
+        <p class="eco__claim" data-eco-claim>Cinque competenze.<br><em>Un sistema.</em></p>
+      </div>
+    </section>
+
+    <!-- 05 — METODO -->
+    <section id="metodo" class="method" data-chapter="05" data-name="Il metodo">
+      <div class="method__pin">
+        <div class="method__head">
+          <p class="label">05 — Il metodo</p>
+          <h2>Dal problema al sistema, in cinque passaggi.</h2>
+        </div>
+        <ol class="method__track" data-track>
+          <li class="step">
+            <span class="step__n">01</span>
+            <h3>Analyze</h3>
+            <p class="step__it">Analisi</p>
+            <p>Partiamo dai sistemi reali: carichi, colli di bottiglia, rischi, vincoli. Prima di proporre una soluzione, capiamo il problema.</p>
+          </li>
+          <li class="step">
+            <span class="step__n">02</span>
+            <h3>Design</h3>
+            <p class="step__it">Progetto</p>
+            <p>Architetture proporzionate all'obiettivo: alta affidabilità dove serve, semplicità ovunque sia possibile. Tra più percorsi, il più solido.</p>
+          </li>
+          <li class="step">
+            <span class="step__n">03</span>
+            <h3>Build</h3>
+            <p class="step__it">Realizzazione</p>
+            <p>Installazioni, migrazioni, sviluppo. Ogni passaggio pianificato, documentato e reversibile.</p>
+          </li>
+          <li class="step">
+            <span class="step__n">04</span>
+            <h3>Secure</h3>
+            <p class="step__it">Messa in sicurezza</p>
+            <p>Backup verificati, repliche, piani di disaster recovery, controlli di sicurezza. La continuità si prova prima che serva.</p>
+          </li>
+          <li class="step">
+            <span class="step__n">05</span>
+            <h3>Evolve</h3>
+            <p class="step__it">Evoluzione</p>
+            <p>Monitoraggio, tuning, aggiornamenti, supporto in SLA. Un sistema non si consegna: si accompagna nel tempo.</p>
+          </li>
+        </ol>
+        <div class="method__bar" aria-hidden="true"><i data-method-bar></i></div>
+      </div>
+    </section>
+
+    <!-- 06 — PARTNER -->
+    <section id="partner" class="partners" data-chapter="06" data-name="Stronger together">
+      <div class="partners__pin">
+        <div class="partners__head">
+          <p class="label">06 — Stronger together</p>
+          <h2>Un network di specialisti. Un unico interlocutore.</h2>
+        </div>
+        <div class="partners__grid">
+          <article class="partner" data-node="0">
+            <img class="partner__logo" src="media/partners/keypartner.svg" alt="Key Partner" width="562" height="50" loading="lazy" decoding="async">
+            <p class="partner__line">Soluzioni e servizi cross-industry per l'evoluzione digitale delle imprese.</p>
+            <p class="partner__tags">Consulting · Digital Applications · Cyber Security · Cloud Migration · Advanced Analytics</p>
+            <a class="partner__link" href="https://www.keypartner.com/" target="_blank" rel="noopener">keypartner.com<span class="sr-only"> (si apre in una nuova scheda)</span></a>
+          </article>
+          <article class="partner" data-node="1">
+            <img class="partner__logo partner__logo--tall" src="media/partners/investech.png" alt="Investech" width="289" height="89" loading="lazy" decoding="async">
+            <p class="partner__line">Consulenza IT, cybersecurity e innovazione al servizio della crescita.</p>
+            <p class="partner__tags">Cybersecurity · Cloud &amp; DevOps · SAP · System Administration · AI &amp; ML · BI &amp; Big Data</p>
+            <a class="partner__link" href="https://www.investech.it/" target="_blank" rel="noopener">investech.it<span class="sr-only"> (si apre in una nuova scheda)</span></a>
+          </article>
+          <div class="partners__core" aria-hidden="true">
+            <svg viewBox="0 0 240 200"><path d="M20 196 112 4h46L66 196z"/><path d="M96 196 188 4h46l-92 192z"/></svg>
+          </div>
+          <article class="partner" data-node="2">
+            <img class="partner__logo partner__logo--mark" src="media/partners/newsoft.svg" alt="Newsoft" width="140" height="109" loading="lazy" decoding="async">
+            <p class="partner__line">System integration per Finanza, Industria e Pubblica Amministrazione, da oltre vent'anni.</p>
+            <p class="partner__tags">Consulenza IT · IT Transformation · Factory di sviluppo · Java · Mainframe IBM</p>
+            <a class="partner__link" href="https://www.newsoftitalia.com/" target="_blank" rel="noopener">newsoftitalia.com<span class="sr-only"> (si apre in una nuova scheda)</span></a>
+          </article>
+          <article class="partner" data-node="3">
+            <img class="partner__logo" src="media/partners/hoverture.png" alt="Hoverture" width="640" height="131" loading="lazy" decoding="async">
+            <p class="partner__line">Dalla piattaforma al dato, dal cloud ai processi aziendali: ecosistemi digitali connessi.</p>
+            <p class="partner__tags">AI, Data &amp; Automation · Software &amp; Integration · Cloud, Security &amp; Operations · Odoo</p>
+            <a class="partner__link" href="https://hoverture.com/it/" target="_blank" rel="noopener">hoverture.com<span class="sr-only"> (si apre in una nuova scheda)</span></a>
+          </article>
+        </div>
+        <p class="partners__note">Le competenze dei partner sono accessibili attraverso il network Ileven e restano dei rispettivi titolari. Marchi e loghi appartengono alle singole aziende.</p>
+      </div>
+    </section>
+
+    <!-- 07 — FINALE -->
+    <section id="prossimo" class="finale" data-chapter="07" data-name="Let's build what's next">
+      <div class="finale__inner">
+        <p class="label">07 — Let's build what's next</p>
+        <h2 class="finale__title" data-split>Costruiamo quello che viene dopo.</h2>
+        <p class="finale__text">Raccontaci il sistema che vuoi far crescere, o quello che non può più permettersi di fermarsi.</p>
+        <a class="btn btn--primary btn--xl" href="#contatti" data-magnetic><span>Scrivici</span></a>
+      </div>
+    </section>
+
+    <section id="contatti" class="contact" data-chapter="07" data-name="Contatti" aria-labelledby="contact-title">
+      <div class="contact__inner">
+        <div class="contact__intro">
+          <p class="label">Contatti</p>
+          <h2 id="contact-title">Parliamo del tuo progetto.</h2>
+          <p>Descrivici il contesto: piattaforme, obiettivi, tempi. Ti ricontattiamo per capire insieme da dove partire.</p>
+          <dl class="contact__data">
+            <div><dt>Email</dt><dd><a href="mailto:info@ileven.net">info@ileven.net</a></dd></div>
+            <div><dt>Sede</dt><dd>Napoli, Italia</dd></div>
+            <div><dt>Cloud</dt><dd><a href="https://ileven.cloud" target="_blank" rel="noopener">ileven.cloud</a></dd></div>
+          </dl>
+        </div>
+
+        <form class="form" name="contatti" method="POST" action="/grazie.html" data-netlify="true" netlify-honeypot="azienda-web" novalidate data-form>
+          <input type="hidden" name="form-name" value="contatti">
+          <p class="form__hp" aria-hidden="true"><label>Non compilare <input name="azienda-web" tabindex="-1" autocomplete="off"></label></p>
+          <div class="field">
+            <label for="f-nome">Nome e cognome <span aria-hidden="true">*</span></label>
+            <input id="f-nome" name="nome" type="text" autocomplete="name" required aria-describedby="e-nome">
+            <p class="field__err" id="e-nome" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-azienda">Azienda</label>
+            <input id="f-azienda" name="azienda" type="text" autocomplete="organization">
+          </div>
+          <div class="field">
+            <label for="f-email">Email di lavoro <span aria-hidden="true">*</span></label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+            <p class="field__err" id="e-email" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="f-area">Area di interesse</label>
+            <select id="f-area" name="area">
+              <option value="">Seleziona</option>
+              <option>Data &amp; Database</option>
+              <option>Alta affidabilità &amp; Disaster Recovery</option>
+              <option>Infrastrutture &amp; Managed Services</option>
+              <option>Software &amp; Piattaforme</option>
+              <option>Cybersecurity</option>
+              <option>Cloud, Data &amp; AI</option>
+              <option>Altro</option>
+            </select>
+          </div>
+          <div class="field field--wide">
+            <label for="f-msg">Di cosa hai bisogno? <span aria-hidden="true">*</span></label>
+            <textarea id="f-msg" name="messaggio" rows="5" required minlength="20" aria-describedby="e-msg"></textarea>
+            <p class="field__err" id="e-msg" aria-live="polite"></p>
+          </div>
+          <div class="field field--wide field--check">
+            <input id="f-privacy" name="privacy" type="checkbox" value="si" required aria-describedby="e-privacy">
+            <label for="f-privacy">Acconsento al trattamento dei miei dati personali al solo scopo di ricevere una risposta a questa richiesta.</label>
+            <p class="field__err" id="e-privacy" aria-live="polite"></p>
+          </div>
+          <div class="form__foot field--wide">
+            <button class="btn btn--primary" type="submit" data-magnetic><span>Invia la richiesta</span></button>
+            <p class="form__status" role="status" aria-live="polite" data-form-status></p>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__top">
+      <p class="footer__claim">Engineering what<br>never stops<em>.</em></p>
+      <svg class="footer__mark" viewBox="0 0 240 200" aria-hidden="true"><path d="M20 196 112 4h46L66 196z"/><path d="M96 196 188 4h46l-92 192z"/></svg>
+    </div>
+    <div class="footer__cols">
+      <div>
+        <h2 class="footer__h">Ileven S.r.l.s.</h2>
+        <p>Consulenza tecnologica<br>Napoli, Italia</p>
+      </div>
+      <div>
+        <h2 class="footer__h">Contatti</h2>
+        <p><a href="mailto:info@ileven.net">info@ileven.net</a><br><a href="https://ileven.cloud" target="_blank" rel="noopener">ileven.cloud</a></p>
+      </div>
+      <nav aria-label="Piè di pagina">
+        <h2 class="footer__h">Sezioni</h2>
+        <ul>
+          <li><a href="#chi-siamo">Chi siamo</a></li>
+          <li><a href="#servizi">Cosa facciamo</a></li>
+          <li><a href="#ecosistema">Ecosistema</a></li>
+          <li><a href="#metodo">Metodo</a></li>
+          <li><a href="#partner">Partner</a></li>
+        </ul>
+      </nav>
+      <div class="footer__up">
+        <a href="#top" class="footer__top-link">Torna su <span aria-hidden="true">↑</span></a>
+      </div>
+    </div>
+    <p class="footer__legal">© <span data-year>2026</span> Ileven S.r.l.s. — Tutti i diritti riservati.</p>
+  </footer>
+</body>
+</html>
