@@ -10,7 +10,87 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
-### Revisione del committente (6 dicembre 2026, sera): traslazione a nastro di luce, volti nitidi e glitch, "Click and hold" più discreto, testi del manifesto, blocco delle categorie, galleria come Locomotive / Immersive Garden
+### Revisione del committente (6 dicembre 2026, notte): categorie singole a mazzo, Portfolio ed Experiment, morph della galleria, tunnel di particelle verso un altro mondo nero
+
+> questa fa ancora cagare, devi farla molt motlo meglio
+
+(Con uno screenshot del blocco delle categorie: tema rosso, "Product" con "Museum" di contorno sotto e il disegno dietro.)
+
+> Qui invece devi utilizzare un morph che, quando passi col mouse, muove tutta la foto. Il bordo non si deve deformare. Poi, se scrolli veloce, si devo piegarare
+> Allora, ora più o meno siamo a buon punto. Prendi la cartella Docs GISAP e metti un po' di roba figa che può fare la differenza qui, sia qui che più sotto.
+> Appena finisci il portfolio, devi cambiare: come se entrassi in un altro mondo. Quindi cambia, fallo diventare Nero di sfondo, fai qualsiasi cosa per non far sembrare che è sempre solo uno scroll. Quindi entri, inventa qualcosa che, come se fosse un 3D, entri in un altro mondo: una specie di tunnel in 3D fatto, non lo so, con le particelle, vedi tu
+
+(Con uno screenshot della card FOLD della galleria.)
+
+> Allora, le categorie devono essere singole e devono essere così: falle fighe, metti font grandi, e dove metti poi il testo è quello che devono fare. Trova uno degli effetti GSAP che fa la differenza all'interno di questo contesto.
+>
+> Dopodiché fai il portfolio. Quindi fai due aree:
+> 1. Portfolio
+> 2. Experiment
+>
+> Dividiamo quelli che già sono online e quelli che sono esperimenti, concept e così via.
+
+(Con uno screenshot di riferimento: quattro card scure "Product experiences", "Brand experiences", "Cultural experiences",
+"Digital activations", ognuna con un disegno al tratto e una frase in italiano.)
+
+> Portflio
+> https://www.ecohomespecialist.it/
+> https://guides.speaqi.com/
+> https://futuradischi.it/
+> https://www.studiocromanimation.com/
+> https://ileven.it
+>
+> concept
+> https://gravity-zero-g-showroom.netlify.app/
+> https://wildhop-3d-concept.netlify.app/
+> https://stadio-maradona-3d-concept.netlify.app/
+> https://anyma-3d-concept.netlify.app/
+> https://emanueleesposito-concept.netlify.app/
+
+Come è stata applicata:
+
+1. **Categorie singole** (sezione `.cx`, "03 What we make"): via il tamburo e l'anello di schermate. Ora sono quattro
+   **card scure singole**, come nel riferimento: Product experiences, Brand experiences, Cultural experiences, Digital
+   activations, ognuna con titolo enorme, il disegno al tratto e sotto la frase di cosa fanno (le frasi del riferimento,
+   tradotte in inglese come il resto del sito). Pinnata, una card per blocco di scroll. Effetto del catalogo:
+   **018 stacked_cards_parallax** rifatto a scatti: la card nuova sale dal fondo, a metà corsa ruota appena (verso a caso)
+   e si posa dritta sopra le altre, che arretrano in pila (salgono di poco, vanno indietro in profondità, si scuriscono).
+   Sulla card che arriva il titolo **cade lettera per lettera in ordine casuale** (027), il disegno si **traccia linea per
+   linea** e la frase **si accende parola per parola** (006). Col mouse la card davanti s'inclina verso il puntatore con
+   un riflesso che lo segue (039); su touch resta dritta. Con movimento ridotto le quattro card sono una griglia ferma.
+2. **Portfolio ed Experiment**: la galleria ha due aree. **Portfolio** (siti online): Ecohome Specialist, Speaqi Guides,
+   Futura Dischi, Studio Crom Animation, Ileven. **Experiment** (concept ed esperimenti): Gravity (Zero-G showroom), Wild
+   Hop, Stadio Maradona, Anyma, Emanuele Esposito. I lavori precedenti (FOLD, CHROMA, KINETIC, MODULAR e i sei food)
+   sono stati tolti perché non erano nei due elenchi. Ogni area si apre con il titolo gigante che cade lettera per lettera
+   (027) e dietro un **marquee su due righe che scorrono in versi opposti** con lo scroll (024). In fondo "Start a
+   project" porta ai contatti.
+   **Immagini**: da questo ambiente era raggiungibile solo wildhop-3d-concept.netlify.app (gli altri nove siti sono
+   bloccati dalla rete, e la richiesta di sbloccarli è stata rifiutata dal servizio); Wild Hop ha la sua schermata vera,
+   gli altri nove una **copertina generata** (nome, dominio, "Live site" o "Concept" su un campo di linee blu e rosse)
+   in `media/work/<nome>.webp`: basta sostituire il file con la schermata vera, stesso nome, 1200×750. Testi: solo nome,
+   dominio e tipo (nessuna descrizione inventata); per Wild Hop il sottotitolo del sito ("Four beers. No filler.",
+   birrificio di fantasia).
+3. **Morph della galleria** (`work.js`): tolta la goccia. Al passaggio del mouse **si muove tutta la foto dentro il
+   riquadro**, il bordo resta dritto (la geometria non cambia, si sposta solo l'immagine): segue il puntatore, il
+   movimento la trascina come un liquido (di più vicino al puntatore) e un campo di rumore lento la fa respirare; è
+   ingrandita quanto basta perché non si veda mai il fondo. Su touch la card al centro fa lo stesso da sola, piano,
+   mentre si scorre. **Con lo scroll veloce il piano si piega** come un foglio: la curva cresce più che in proporzione
+   alla velocità (lenti appena inclinati, veloci curvi), da fermo torna dritto.
+4. **Un altro mondo dopo il portfolio** (nuova sezione `.tn` e `tunnel.js`): finita la galleria si apre un **portale
+   rotondo** nero che cresce fino a riempire lo schermo; dentro, un **tunnel 3D di particelle** (Three.js, 46.000 punti,
+   16.000 su telefono): anelli di punti che si avvitano nel blu e nel rosso dei due bottoni, bianchi da vicino, polvere
+   in mezzo. Lo scroll fa volare la camera in avanti (più si corre più i punti si allungano e si schiariscono, la camera
+   segue il mouse). Due frasi: "Step through." si rimescola (046) e si dissolve verso lo schermo, "Another world." piove
+   lettera per lettera (049); in fondo le pareti esplodono verso fuori, un lampo bianco e si esce sul nero. **Da lì in
+   giù lo sfondo della pagina è nero** (lo sfondo WebGL si spegne mentre si entra nel tunnel e resta spento; risalendo
+   torna il colore). Due fermate a scatti: imbocco e "Another world.", poi la sezione dopo.
+5. **Più sotto**: le due card delle collaborazioni si aprono **a ventaglio** entrando in vista (043, a scrub) e col
+   mouse s'inclinano in 3D con un riflesso (039).
+
+Nota: la sezione "04 Worlds" ha già le stesse quattro categorie (con le forme di particelle): ora che le categorie sono
+un blocco a sé, le due sezioni si ripetono. Da decidere con il committente se tenerle entrambe.
+
+### Revisione del committente (6 dicembre 2026, sera): traslazione a nastro di luce, volti nitidi e glitch, "Click and hold" più discreto, testi del manifesto, blocco delle categorie, galleria come Locomotive / Immersive Garden (categorie, goccia della galleria e lavori superati dalla revisione sopra)
 
 > 1= fa ancora cagare la transizione colorata... falla mondiale 2) Quando si ferma, le foto perdono definizione: devono essere ben definite. Dopodiché, ogni cinque o sette secondi, deve passare un effetto glitch casuale che le scompone. 3Il tasto deve uscire più piccolo e deve fare un effetto di deformazione, magari con una specie di morph sulle facce. Quando esce al click and hold, deve essere molto meno visibile, quasi trasparente; con il nero lo farei quasi trasparente ed è tutto più piccolo. 4) Quando scrolli dalla Hero in giù, a quel punto devono partire tutta una serie di effetti GSAP fatti bene per i testi. Sempre a blocchi, ma non ci deve essere mai uno spazio vuoto: nel senso che ci può essere, ma se rilascio uno spazio vuoto si deve poi andare a posizionare nel blocco precedente. non devono mai rimanere le scritte a metà 5) Devi creare un blocco solo delle categorie. L'ho fatto in maniera mondiale, con degli effetti che non si sono mai visti. Poi si va sulla galleria del portfolio, ma questi effetti non vanno bene, quindi le immagini devono scorrere con uno degli effetti presi da Locomotive o da https://immersive-g.com/ Vedi quali di queste sono state fatte, perché non avevo lanciato il comando.
 

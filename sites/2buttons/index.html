@@ -184,36 +184,47 @@
       </div>
     </section>
 
-    <!-- 03 CATEGORIE: un blocco a sé, pinnato. I quattro nomi stanno su un tamburo 3D che ruota di uno scatto a ogni
-         blocco di scroll; dietro, il disegno della categoria si traccia linea per linea -->
+    <!-- 03 CATEGORIE: un blocco a sé, pinnato. Quattro card singole a mazzo (effetto 018 del catalogo GSAP): a ogni
+         blocco di scroll la card nuova sale dal fondo ruotando appena e si posa sopra; quelle prima arretrano in pila -->
     <section class="cx" id="categorie" aria-labelledby="cx-title">
       <div class="cx__stage" data-orbs>
         <div class="cx__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
-        <p class="eyebrow cx__eye"><span>03</span> <span class="js-cx-eye">Categories</span></p>
-        <h2 class="sr-only" id="cx-title">Categories</h2>
-        <ul class="sr-only">
-          <li>Product concept: 04 projects</li>
-          <li>Museum concept: Demo placeholder</li>
-          <li>Automotive concept: Demo placeholder</li>
-          <li>Food / beverage concept: 06 projects</li>
-        </ul>
-        <div class="cx__art" aria-hidden="true">
-          <svg class="cx__svg" viewBox="0 0 300 180" data-k="0"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg>
-          <svg class="cx__svg" viewBox="0 0 300 180" data-k="1"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg>
-          <svg class="cx__svg" viewBox="0 0 300 180" data-k="2"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg>
-          <svg class="cx__svg" viewBox="0 0 300 180" data-k="3"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg>
-        </div>
-        <ol class="cx__drum" aria-hidden="true">
-          <li class="cx__face" data-cat="product" data-n="04 projects" data-first="0" style="--i:0"><span class="cx__name">Product</span><span class="cx__kind">concept</span></li>
-          <li class="cx__face" data-cat="museum" data-n="Demo placeholder" style="--i:1"><span class="cx__name">Museum</span><span class="cx__kind">concept</span></li>
-          <li class="cx__face" data-cat="automotive" data-n="Demo placeholder" style="--i:2"><span class="cx__name">Automotive</span><span class="cx__kind">concept</span></li>
-          <li class="cx__face" data-cat="food" data-n="06 projects" data-first="4" style="--i:3"><span class="cx__name">Food / beverage</span><span class="cx__kind">concept</span></li>
+        <p class="eyebrow cx__eye"><span>03</span> <span>What we make</span></p>
+        <h2 class="sr-only" id="cx-title">What we make</h2>
+        <ol class="cx__deck">
+          <li class="cx__card" data-cat="product" style="--i:0">
+            <div class="cx__in">
+              <span class="cx__num" aria-hidden="true">01 / 04</span>
+              <h3 class="cx__name"><span class="cx__ln">Product</span> <span class="cx__ln">experiences</span></h3>
+              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><circle cx="150" cy="93" r="63" class="ic-g"/><ellipse cx="153" cy="151" rx="60" ry="12" class="ic-s"/><g transform="rotate(-16 150 90)"><rect x="117" y="51" width="66" height="95" rx="14" class="ic-o"/><rect x="130" y="30" width="40" height="30" rx="4" class="ic-o"/><path d="M130 94H170M130 101H162" class="ic-d"/></g></svg>
+              <p class="cx__txt">We turn products into the protagonists of experiences to explore, understand and desire.</p>
+            </div>
+          </li>
+          <li class="cx__card" data-cat="brand" style="--i:1">
+            <div class="cx__in">
+              <span class="cx__num" aria-hidden="true">02 / 04</span>
+              <h3 class="cx__name"><span class="cx__ln">Brand</span> <span class="cx__ln">experiences</span></h3>
+              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="69" class="ic-g"/><path d="M-65 0L0 -65L65 0L0 65Z" class="ic-o"/><path d="M-34 0L0 -34L34 0L0 34Z" class="ic-s"/><circle r="15" class="ic-d"/></g></svg>
+              <p class="cx__txt">We bring a brand’s identity to life through recognisable, engaging digital worlds.</p>
+            </div>
+          </li>
+          <li class="cx__card" data-cat="cultural" style="--i:2">
+            <div class="cx__in">
+              <span class="cx__num" aria-hidden="true">03 / 04</span>
+              <h3 class="cx__name"><span class="cx__ln">Cultural</span> <span class="cx__ln">experiences</span></h3>
+              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><path d="M36 155L111 112H189L264 155M36 25L111 68H189L264 25M36 25V155M264 25V155M111 68V112M189 68V112" class="ic-g"/><rect x="123" y="76" width="54" height="29" class="ic-o ic-f"/><path d="M70 45L70 136M230 45L230 136" class="ic-d"/></svg>
+              <p class="cx__txt">New ways to tell the story of places, museums, works of art, cultural heritage and exhibitions.</p>
+            </div>
+          </li>
+          <li class="cx__card" data-cat="digital" style="--i:3">
+            <div class="cx__in">
+              <span class="cx__num" aria-hidden="true">04 / 04</span>
+              <h3 class="cx__name"><span class="cx__ln">Digital</span> <span class="cx__ln">activations</span></h3>
+              <svg class="cx__svg" viewBox="0 0 300 180" aria-hidden="true"><g transform="translate(150 90)"><circle r="63" class="ic-g"/><circle r="43" class="ic-o ic-f"/><circle r="25" class="ic-d"/><path d="M-86 0H86M0 -78V78M-57 -57L57 57M-57 57L57 -57" class="ic-g"/></g></svg>
+              <p class="cx__txt">Experiences built for campaigns, events, launches and special initiatives, designed to get people talking.</p>
+            </div>
+          </li>
         </ol>
-        <div class="cx__info">
-          <span class="cx__n js-cx-n" aria-hidden="true">01 / 04</span>
-          <span class="cx__c js-cx-c" aria-hidden="true">04 projects</span>
-          <button type="button" class="cta cx__go js-cx-go"><span>See the projects</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></button>
-        </div>
         <div class="cx__prog" aria-hidden="true"><i></i></div>
       </div>
     </section>
@@ -221,157 +232,186 @@
     <!-- 03 ESPERIENZE: galleria a scroll continuo; le immagini sono piani WebGL (work.js) che si aprono a tutto schermo -->
     <section class="pf" id="esperienze" aria-labelledby="work-title">
       <div class="pf__stage">
+        <!-- area 1: i siti online per i clienti -->
         <header class="pf__head" data-orbs>
           <div class="pf__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
-          <p class="eyebrow"><span>03</span> Work</p>
-          <h2 class="pf__title" id="work-title">Don’t watch. Step in.</h2>
-          <p class="pf__note">3D sites from our lab: concepts for real brands and a collection of fictional brands, labelled as such.</p>
+          <div class="pf__mq" aria-hidden="true">
+            <p class="pf__mqr"><span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i></p>
+            <p class="pf__mqr pf__mqr--o"><span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i> <span>Portfolio</span><i>✦</i></p>
+          </div>
+          <p class="eyebrow"><span>03</span> Work · Portfolio</p>
+          <h2 class="pf__title" id="work-title">Portfolio</h2>
+          <p class="pf__note">Sites we designed and built that are online today.</p>
         </header>
-        <ol class="pf__list">
-          <li class="pfi" data-cat="product" style="--k:0">
-            <a class="pfc" data-orbs="pf" data-k="0" data-cat="product" href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="FOLD: open the project (fold-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/fold.webp" alt="Preview of the FOLD site" width="1200" height="750" loading="lazy" decoding="async"></span>
+        <ol class="pf__list" aria-label="Portfolio">
+          <li class="pfi" data-cat="portfolio" style="--k:0">
+            <a class="pfc" data-orbs="pf" data-k="0" data-cat="portfolio" href="https://www.ecohomespecialist.it/" target="_blank" rel="noopener" aria-label="Ecohome Specialist: open the site (ecohomespecialist.it)">
+              <span class="pfc__media"><img src="media/work/ecohome.webp" alt="Cover of Ecohome Specialist (ecohomespecialist.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">01 / 10</span>
-              <h3 class="pfm__name">FOLD</h3>
-              <p class="pfm__cat">Packaging and paper engineering</p>
-              <p class="pfm__line">From flat to extraordinary: a sheet of paper that folds into a universe.</p>
-              <p class="pfm__url">fold-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Product concept · Fictional brand</span>
+              <span class="pfm__n">01 / 05</span>
+              <h3 class="pfm__name">Ecohome Specialist</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">ecohomespecialist.it</p>
+              <span class="pfm__tag">Portfolio · Online</span>
             </div>
           </li>
-          <li class="pfi" data-cat="product" style="--k:1">
-            <a class="pfc" data-orbs="pf" data-k="1" data-cat="product" href="https://chroma-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="CHROMA: open the project (chroma-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/chroma.webp" alt="Preview of the CHROMA site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="portfolio" style="--k:1">
+            <a class="pfc" data-orbs="pf" data-k="1" data-cat="portfolio" href="https://guides.speaqi.com/" target="_blank" rel="noopener" aria-label="Speaqi Guides: open the site (guides.speaqi.com)">
+              <span class="pfc__media"><img src="media/work/speaqi.webp" alt="Cover of Speaqi Guides (guides.speaqi.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">02 / 10</span>
-              <h3 class="pfm__name">CHROMA</h3>
-              <p class="pfm__cat">Paints and finishes</p>
-              <p class="pfm__line">Color changes everything: rooms crossed by fronts of color.</p>
-              <p class="pfm__url">chroma-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Product concept · Fictional brand</span>
+              <span class="pfm__n">02 / 05</span>
+              <h3 class="pfm__name">Speaqi Guides</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">guides.speaqi.com</p>
+              <span class="pfm__tag">Portfolio · Online</span>
             </div>
           </li>
-          <li class="pfi" data-cat="product" style="--k:2">
-            <a class="pfc" data-orbs="pf" data-k="2" data-cat="product" href="https://kinetic-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="KINETIC: open the project (kinetic-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/kinetic.webp" alt="Preview of the KINETIC site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="portfolio" style="--k:2">
+            <a class="pfc" data-orbs="pf" data-k="2" data-cat="portfolio" href="https://futuradischi.it/" target="_blank" rel="noopener" aria-label="Futura Dischi: open the site (futuradischi.it)">
+              <span class="pfc__media"><img src="media/work/futuradischi.webp" alt="Cover of Futura Dischi (futuradischi.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">03 / 10</span>
-              <h3 class="pfm__name">KINETIC</h3>
-              <p class="pfm__cat">Fitness equipment</p>
-              <p class="pfm__line">A typographic landing: animated letters, pills and hand-drawn strokes.</p>
-              <p class="pfm__url">kinetic-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Product concept · Fictional brand</span>
+              <span class="pfm__n">03 / 05</span>
+              <h3 class="pfm__name">Futura Dischi</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">futuradischi.it</p>
+              <span class="pfm__tag">Portfolio · Online</span>
             </div>
           </li>
-          <li class="pfi" data-cat="product" style="--k:3">
-            <a class="pfc" data-orbs="pf" data-k="3" data-cat="product" href="https://modular-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="MODULAR: open the project (modular-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/modular.webp" alt="Preview of the MODULAR site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="portfolio" style="--k:3">
+            <a class="pfc" data-orbs="pf" data-k="3" data-cat="portfolio" href="https://www.studiocromanimation.com/" target="_blank" rel="noopener" aria-label="Studio Crom Animation: open the site (studiocromanimation.com)">
+              <span class="pfc__media"><img src="media/work/studiocrom.webp" alt="Cover of Studio Crom Animation (studiocromanimation.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">04 / 10</span>
-              <h3 class="pfm__name">MODULAR</h3>
-              <p class="pfm__cat">Modular kitchens</p>
-              <p class="pfm__line">Space that adapts to you: a kitchen born in empty space.</p>
-              <p class="pfm__url">modular-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Product concept · Fictional brand</span>
+              <span class="pfm__n">04 / 05</span>
+              <h3 class="pfm__name">Studio Crom Animation</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">studiocromanimation.com</p>
+              <span class="pfm__tag">Portfolio · Online</span>
             </div>
           </li>
-          <li class="pfi" data-cat="food" style="--k:4">
-            <a class="pfc" data-orbs="pf" data-k="4" data-cat="food" href="https://artigian-art-of-taste.netlify.app" target="_blank" rel="noopener" aria-label="Artigian: open the project (artigian-art-of-taste.netlify.app)">
-              <span class="pfc__media"><img src="media/work/artigian.webp" alt="Preview of the Artigian site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="portfolio" style="--k:4">
+            <a class="pfc" data-orbs="pf" data-k="4" data-cat="portfolio" href="https://ileven.it" target="_blank" rel="noopener" aria-label="Ileven: open the site (ileven.it)">
+              <span class="pfc__media"><img src="media/work/ileven.webp" alt="Cover of Ileven (ileven.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">05 / 10</span>
-              <h3 class="pfm__name">Artigian</h3>
-              <p class="pfm__cat">Artisan food</p>
-              <p class="pfm__line">The Art of Taste: from frozen to extraordinary.</p>
-              <p class="pfm__url">artigian-art-of-taste.netlify.app</p>
-              <span class="pfm__tag">Food / beverage concept · Concept 3D</span>
+              <span class="pfm__n">05 / 05</span>
+              <h3 class="pfm__name">Ileven</h3>
+              <p class="pfm__cat">Live site</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">ileven.it</p>
+              <span class="pfm__tag">Portfolio · Online</span>
             </div>
           </li>
-          <li class="pfi" data-cat="food" style="--k:5">
-            <a class="pfc" data-orbs="pf" data-k="5" data-cat="food" href="https://puok-landing-202606.netlify.app" target="_blank" rel="noopener" aria-label="PUOK: open the project (puok-landing-202606.netlify.app)">
-              <span class="pfc__media"><img src="media/work/puok.webp" alt="Preview of the PUOK site" width="1200" height="750" loading="lazy" decoding="async"></span>
+        </ol>
+        <!-- area 2: esperimenti, concept, demo -->
+        <header class="pf__head pf__head--x" id="experiment">
+          <div class="pf__mq" aria-hidden="true">
+            <p class="pf__mqr"><span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i></p>
+            <p class="pf__mqr pf__mqr--o"><span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i> <span>Experiment</span><i>✦</i></p>
+          </div>
+          <p class="eyebrow"><span>03</span> Work · Experiment</p>
+          <h2 class="pf__title" id="exp-title">Experiment</h2>
+          <p class="pf__note">Concepts, demos and experiments from our lab: brands imagined or reimagined in 3D, labelled as such.</p>
+        </header>
+        <ol class="pf__list" aria-label="Experiment">
+          <li class="pfi" data-cat="experiment" style="--k:5">
+            <a class="pfc" data-orbs="pf" data-k="5" data-cat="experiment" href="https://gravity-zero-g-showroom.netlify.app/" target="_blank" rel="noopener" aria-label="Gravity: open the project (gravity-zero-g-showroom.netlify.app)">
+              <span class="pfc__media"><img src="media/work/gravity.webp" alt="Cover of Gravity (gravity-zero-g-showroom.netlify.app)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">06 / 10</span>
-              <h3 class="pfm__name">PUOK</h3>
-              <p class="pfm__cat">Sandwich shop · Naples</p>
-              <p class="pfm__line">An orange Big Bang: the Cosmic Trilogy.</p>
-              <p class="pfm__url">puok-landing-202606.netlify.app</p>
-              <span class="pfm__tag">Food / beverage concept · Concept 3D</span>
+              <span class="pfm__n">01 / 05</span>
+              <h3 class="pfm__name">Gravity</h3>
+              <p class="pfm__cat">Zero-G showroom</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">gravity-zero-g-showroom.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
             </div>
           </li>
-          <li class="pfi" data-cat="food" style="--k:6">
-            <a class="pfc" data-orbs="pf" data-k="6" data-cat="food" href="https://rockburger-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="Rock Burger: open the project (rockburger-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/rockburger.webp" alt="Preview of the Rock Burger site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="experiment" style="--k:6">
+            <a class="pfc" data-orbs="pf" data-k="6" data-cat="experiment" href="https://wildhop-3d-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Wild Hop: open the project (wildhop-3d-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/wildhop.webp" alt="Preview of the Wild Hop site" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">07 / 10</span>
-              <h3 class="pfm__name">Rock Burger</h3>
-              <p class="pfm__cat">Burgers · Turin, Milan, Biella</p>
-              <p class="pfm__line">Live on Stage: the burger is the rock star.</p>
-              <p class="pfm__url">rockburger-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Food / beverage concept · Concept 3D</span>
+              <span class="pfm__n">02 / 05</span>
+              <h3 class="pfm__name">Wild Hop</h3>
+              <p class="pfm__cat">Craft brewery · Fictional brand</p>
+              <p class="pfm__line">Four beers. No filler.</p>
+              <p class="pfm__url">wildhop-3d-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
             </div>
           </li>
-          <li class="pfi" data-cat="food" style="--k:7">
-            <a class="pfc" data-orbs="pf" data-k="7" data-cat="food" href="https://allanticovinaio-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="All'Antico Vinaio: open the project (allanticovinaio-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/allanticovinaio.webp" alt="Preview of the All'Antico Vinaio site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="experiment" style="--k:7">
+            <a class="pfc" data-orbs="pf" data-k="7" data-cat="experiment" href="https://stadio-maradona-3d-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Stadio Maradona: open the project (stadio-maradona-3d-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/maradona.webp" alt="Cover of Stadio Maradona (stadio-maradona-3d-concept.netlify.app)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">08 / 10</span>
-              <h3 class="pfm__name">All'Antico Vinaio</h3>
-              <p class="pfm__cat">Schiacciata sandwiches · Florence</p>
-              <p class="pfm__line">La Schiacciata: a low flight over the crust, then the cut reveals the layers.</p>
-              <p class="pfm__url">allanticovinaio-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Food / beverage concept · Concept 3D</span>
+              <span class="pfm__n">03 / 05</span>
+              <h3 class="pfm__name">Stadio Maradona</h3>
+              <p class="pfm__cat">Stadium · Naples</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">stadio-maradona-3d-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
             </div>
           </li>
-          <li class="pfi" data-cat="food" style="--k:8">
-            <a class="pfc" data-orbs="pf" data-k="8" data-cat="food" href="https://tortorachiaia-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="Tortora Chiaia: open the project (tortorachiaia-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/tortorachiaia.webp" alt="Preview of the Tortora Chiaia site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="experiment" style="--k:8">
+            <a class="pfc" data-orbs="pf" data-k="8" data-cat="experiment" href="https://anyma-3d-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Anyma: open the project (anyma-3d-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/anyma.webp" alt="Cover of Anyma (anyma-3d-concept.netlify.app)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">09 / 10</span>
-              <h3 class="pfm__name">Tortora Chiaia</h3>
-              <p class="pfm__cat">Burger & Co. · Naples</p>
-              <p class="pfm__line">Burgy Timez: a mixtape, side A Chiaia, side B Nazionale.</p>
-              <p class="pfm__url">tortorachiaia-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Food / beverage concept · Concept 3D</span>
+              <span class="pfm__n">04 / 05</span>
+              <h3 class="pfm__name">Anyma</h3>
+              <p class="pfm__cat">3D concept</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">anyma-3d-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
             </div>
           </li>
-          <li class="pfi" data-cat="food" style="--k:9">
-            <a class="pfc" data-orbs="pf" data-k="9" data-cat="food" href="https://smashtag-3d-concept.netlify.app" target="_blank" rel="noopener" aria-label="Smash Tag: open the project (smashtag-3d-concept.netlify.app)">
-              <span class="pfc__media"><img src="media/work/smashtag.webp" alt="Preview of the Smash Tag site" width="1200" height="750" loading="lazy" decoding="async"></span>
+          <li class="pfi" data-cat="experiment" style="--k:9">
+            <a class="pfc" data-orbs="pf" data-k="9" data-cat="experiment" href="https://emanueleesposito-concept.netlify.app/" target="_blank" rel="noopener" aria-label="Emanuele Esposito: open the project (emanueleesposito-concept.netlify.app)">
+              <span class="pfc__media"><img src="media/work/esposito.webp" alt="Cover of Emanuele Esposito (emanueleesposito-concept.netlify.app)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
-              <span class="pfm__n">10 / 10</span>
-              <h3 class="pfm__name">Smash Tag</h3>
-              <p class="pfm__cat">Smash burgers · Rome, Naples, Cagliari</p>
-              <p class="pfm__line">Since 1920s: the smash burger on film, from sepia to neon.</p>
-              <p class="pfm__url">smashtag-3d-concept.netlify.app</p>
-              <span class="pfm__tag">Food / beverage concept · Concept 3D</span>
+              <span class="pfm__n">05 / 05</span>
+              <h3 class="pfm__name">Emanuele Esposito</h3>
+              <p class="pfm__cat">Concept</p>
+              <p class="pfm__line"></p>
+              <p class="pfm__url">emanueleesposito-concept.netlify.app</p>
+              <span class="pfm__tag">Experiment · Concept</span>
             </div>
           </li>
         </ol>
         <div class="pf__end">
-          <a class="cta cta--big" href="https://website3d-food-concepts.netlify.app" target="_blank" rel="noopener"><span>Explore the experiences</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 5v8H5"/></svg></a>
+          <a class="cta cta--big" href="#contatti"><span>Start a project</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
         </div>
+      </div>
+    </section>
+
+    <!-- PASSAGGIO: dopo i lavori si entra in un altro mondo. Un tunnel 3D di particelle (tunnel.js) che si apre come un
+         portale; in fondo si esce sul nero, e da qui in giù lo sfondo resta nero -->
+    <section class="tn" id="altro-mondo" aria-label="Another world">
+      <div class="tn__stage">
+        <canvas class="tn__cv" aria-hidden="true"></canvas>
+        <div class="tn__flash" aria-hidden="true"></div>
+        <p class="tn__t tn__t--a">Step through.</p>
+        <p class="tn__t tn__t--b">Another world.</p>
+        <p class="tn__hint" aria-hidden="true">Keep scrolling</p>
       </div>
     </section>
 

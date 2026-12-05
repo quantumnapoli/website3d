@@ -2,7 +2,8 @@
 // Ogni immagine è un piano WebGL incollato al suo riquadro nella pagina, con gli effetti delle gallerie di Locomotive e
 // Immersive Garden: si scopre dall'alto come un sipario con il bordo ad arco mentre sale nello schermo (dentro,
 // l'immagine parte ingrandita e si posa), s'inclina, s'inarca e si allunga con la velocità dello scroll, ha un
-// parallasse interno e una goccia che increspa l'immagine sotto il puntatore. Al click il piano si apre a tutto schermo partendo dal punto
+// parallasse interno; al passaggio del mouse tutta la foto si muove dentro il riquadro
+// (morph liquido che segue il puntatore) senza che il bordo si deformi, e con lo scroll veloce il piano si piega. Al click il piano si apre a tutto schermo partendo dal punto
 // toccato (ogni vertice parte un poco dopo, in base alla distanza: si "srotola") e diventa la scheda del progetto;
 // da lì si passa al lavoro precedente o successivo con una dissolvenza a rumore e un bordo blu e rosso.
 import * as THREE from 'three';
@@ -34,10 +35,14 @@ void main() {
   px += dir / L * sin(L * 0.016 - uProg * 8.) * w * 16.;
   // scroll (come nelle gallerie di Locomotive e Immersive Garden): il piano s'inclina nel verso della corsa, si inarca
   // come un telo (i bordi restano indietro) e si allunga un poco in verticale; fermo torna dritto
+  // più si corre, più si piega (crescita non lineare): a scroll veloce il piano si curva come un foglio
   float fr = 1. - p;
-  px.y += (uv.x - .5) * uVel * .55 * fr;
-  px.y -= (1. - sin(uv.x * 3.14159265)) * uVel * .5 * fr;
-  px.y += (1. - uv.y - .5) * abs(uVel) * .35 * fr;
+  float bv = uVel * (1. + abs(uVel) * .022);
+  float arch = 1. - sin(uv.x * 3.14159265);
+  px.y += (uv.x - .5) * bv * .5 * fr;
+  px.y -= arch * bv * .85 * fr;
+  px.y += (1. - uv.y - .5) * abs(bv) * .3 * fr;
+  px.x += (uv.x - .5) * -abs(bv) * .25 * (1. - arch * .5) * fr;
   vWave = w; vP = p;
   gl_Position = vec4(px.x / uRes.x * 2. - 1., 1. - px.y / uRes.y * 2., 0., 1.);
 }`;
@@ -46,6 +51,7 @@ const FRAG = /* glsl */`
 uniform sampler2D uTex, uTex2;
 uniform vec2 uImg, uImg2, uPlane, uMouse, uClick;
 uniform float uReveal, uMix, uMixDir, uHover, uVel, uTime, uPar, uPan, uAlpha, uRad;
+uniform vec2 uMV;
 uniform vec3 uA, uB;
 varying vec2 vUv;
 varying float vWave, vP;
@@ -64,6 +70,7 @@ vec2 cover(vec2 uv, vec2 img, float zoom, vec2 off) {
   return (uv - .5) * s + .5 + off * (1. - s) * .5;
 }
 vec3 tex3(sampler2D t, vec2 uv, vec2 sh) {
+  uv = clamp(uv, .001, .999);
   return vec3(texture2D(t, uv + sh).r, texture2D(t, uv).g, texture2D(t, uv - sh).b);
 }
 void main() {
@@ -78,14 +85,20 @@ void main() {
   float band = 0.;
   vec3 tint = uA;
 
-  // sotto il puntatore una goccia: increspature che si allargano dal puntatore, l'immagine si avvicina un poco
+  // morph al passaggio del mouse: si muove TUTTA la foto dentro il riquadro, il bordo resta dritto (la geometria non
+  // cambia). L'immagine segue il puntatore, il movimento la trascina come un liquido (più vicino al puntatore, di più)
+  // e un campo di rumore lento la fa respirare; ingrandita quanto basta perché non si veda mai il fondo.
   vec2 asp = vec2(uPlane.x / uPlane.y, 1.);
   vec2 dm = uv - uMouse;
   float dl = length(dm * asp);
-  float lens = uHover * (1. - smoothstep(0., .45, dl)) * (1. - vP);
-  vec2 u1 = uv + normalize(dm + 1e-4) * sin(dl * 34. - uTime * 4.) * lens * .006 - dm * lens * .05;
+  float hv = uHover * (1. - vP);
+  float infl = exp(-dl * dl * 5.);
+  vec2 pan = (uMouse - .5) * hv * .07;
+  vec2 drag = -clamp(uMV, vec2(-3.), vec2(3.)) * (.05 + .09 * infl) * hv;
+  vec2 flow = (vec2(fbm(uv * 2.2 + vec2(uTime * .22, 0.)), fbm(uv * 2.2 + vec2(7.3, -uTime * .19))) - .5) * hv * .07;
+  vec2 u1 = uv + pan + drag + flow;
 
-  float zoom = mix(mix(1.3, 1.06, re) + .06 * uHover, 1.02, vP);
+  float zoom = mix(mix(1.3, 1.06, re) + .16 * uHover, 1.02, vP);
   vec2 off = vec2(uPan, clamp(uPar, -1., 1.));
   vec2 sh = vec2(0., clamp(uVel, -50., 50.) * .00045) + (uv - uClick) * vWave * .025;
 
@@ -152,7 +165,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
     const u = {
       uTex: { value: blank }, uTex2: { value: blank }, uImg: { value: new THREE.Vector2(16, 10) }, uImg2: { value: new THREE.Vector2(16, 10) },
       uFrom: { value: new THREE.Vector4() }, uTo: { value: new THREE.Vector4() }, uRes: { value: res },
-      uPlane: { value: new THREE.Vector2(1, 1) }, uClick: { value: new THREE.Vector2(0.5, 0.5) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uPlane: { value: new THREE.Vector2(1, 1) }, uClick: { value: new THREE.Vector2(0.5, 0.5) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) }, uMV: { value: new THREE.Vector2(0, 0) },
       uProg: { value: 0 }, uVel: { value: 0 }, uReveal: { value: 0 }, uMix: { value: 0 }, uMixDir: { value: 1 }, uHover: { value: 0 },
       uTime: { value: 0 }, uPar: { value: 0 }, uPan: { value: 0 }, uAlpha: { value: 1 }, uRad: { value: 6 },
       uA: { value: blue }, uB: { value: red },
@@ -175,6 +188,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
   });
 
   // ---- stato della pagina: velocità dello scroll, puntatore, lavoro più vicino al centro ----
+  const touchUI = window.matchMedia('(hover: none)').matches;
   const st = { y: 0, guard: 0, vel: 0, hover: -1, mx: 0, my: 0, active: -1, open: -1, busy: false, on: false, drawn: false, t0: performance.now() };
   const toRect = () => {
     const w = window.innerWidth, h = window.innerHeight;
@@ -199,6 +213,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
 
   function frame() {
     const now = performance.now(), time = (now - st.t0) / 1000;
+    const dtw = Math.min(0.05, (now - (st.last || now)) / 1000) || 0.016; st.last = now;
     const vh = window.innerHeight;
     const rr = root.getBoundingClientRect();
     const inView = rr.top < vh && rr.bottom > 0;
@@ -223,10 +238,20 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       it.rev += (goal - it.rev) * 0.14;
       if (st.open < 0 || it.k !== st.open) u.uReveal.value = it.rev;
       else u.uReveal.value = 1;
-      const hovGoal = st.hover === it.k ? 1 : 0;
+      const hovGoal = st.hover === it.k ? 1 : touchUI && it.k === st.active ? 0.6 : 0;
       it.hov += (hovGoal - it.hov) * 0.1;
       u.uHover.value = it.hov;
-      if (st.hover === it.k) u.uMouse.value.set((st.mx - r.left) / r.width, 1 - (st.my - r.top) / r.height);
+      // puntatore smorzato e sua velocità (in unità del riquadro al secondo) per il morph; su touch, la card al centro
+      // si muove da sola con un percorso lento mentre si scorre (variante senza mouse)
+      let mxT, myT;
+      if (st.hover === it.k) { mxT = (st.mx - r.left) / r.width; myT = 1 - (st.my - r.top) / r.height; }
+      else if (touchUI && it.k === st.active) { mxT = 0.5 + Math.sin(time * 0.7) * 0.3; myT = 0.5 + Math.cos(time * 0.53) * 0.25 + clamp(st.vel * 0.006, -0.3, 0.3); }
+      if (mxT !== undefined) {
+        const pmx = u.uMouse.value.x, pmy = u.uMouse.value.y, k = 1 - Math.exp(-dtw * 9);
+        u.uMouse.value.set(pmx + (mxT - pmx) * k, pmy + (myT - pmy) * k);
+        const vx = (u.uMouse.value.x - pmx) / Math.max(dtw, 1e-3), vy = (u.uMouse.value.y - pmy) / Math.max(dtw, 1e-3);
+        u.uMV.value.set(u.uMV.value.x + (vx - u.uMV.value.x) * 0.25, u.uMV.value.y + (vy - u.uMV.value.y) * 0.25);
+      } else u.uMV.value.multiplyScalar(0.9);
       u.uPar.value = ((r.top + r.height / 2) - vh / 2) / vh * 1.6;
       u.uVel.value = st.vel * 0.55;
       u.uTime.value = time;

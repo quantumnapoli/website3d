@@ -13,6 +13,7 @@ import { createWorlds } from './world.js';
 import { createMusic } from './music.js';
 import { setupMixer } from './mixer.js';
 import { createWork } from './work.js';
+import { createTunnel } from './tunnel.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Reopen in red' },
@@ -374,7 +375,7 @@ void main(){ float d = length(gl_PointCoord - .5); if (d > .5) discard;
   gl_FragColor = vec4(uTint, smoothstep(.5, 0., d) * vA * uOpacity); }`;
 
 const bgFrag = /* glsl */`
-uniform vec3 uA1, uA2, uB1, uB2; uniform float uBFill, uRad, uAspect, uTime, uRing; uniform vec2 uWave, uFocus, uRes, uShockC; uniform vec4 uShock;
+uniform vec3 uA1, uA2, uB1, uB2; uniform float uBFill, uRad, uAspect, uTime, uRing, uVoid; uniform vec2 uWave, uFocus, uRes, uShockC; uniform vec4 uShock;
 varying vec2 vUv;
 ${NOISE}
 vec3 grad(vec3 c1, vec3 c2, vec2 uv){
@@ -404,6 +405,8 @@ void main(){
   col += uA1 * (smoothstep(uShock.x, 0., sd) * uShock.y + smoothstep(uShock.z, 0., sd) * uShock.w) * .12;
   col *= 1. - smoothstep(.55, 1.25, length((uv - .5) * vec2(uAspect * .8, 1.)));
   col += (hash(uv * uRes + fract(uTime) * 100.) - .5) * .03;
+  // dopo il tunnel: l'altro mondo è nero
+  col *= 1. - uVoid * .985;
   gl_FragColor = vec4(col, 1.);
 }`;
 
@@ -463,6 +466,8 @@ const dustLayers = [];
 const people = []; // le due mezze facce: 0 Massimo (sinistra), 1 Guglielmo (destra)
 const orbs = {};
 // center: 0 = facce sui bordi dello schermo (caricamento), 1 = accostate al centro (hero)
+// quanto la pagina è già "nell'altro mondo" (0 sopra il tunnel, 1 dopo): lo sfondo si spegne fino al nero
+const VOID = { k: 0 };
 const S = { attract: new THREE.Vector3(), pull: 0, dustTint: rgb('#f3f2ee'), scatter: 0, warp: 0, follow: false, orbShow: 0, center: 0, full: 0 };
 // full: 0 = mezze facce del caricamento, 1 = volti interi ricostruiti (hero)
 // presentazione: stato condiviso dalle due facce
@@ -558,7 +563,7 @@ function buildScene(imgs) {
     fragmentShader: bgFrag, depthTest: false, depthWrite: false,
     uniforms: {
       uA1: { value: new THREE.Vector3() }, uA2: { value: new THREE.Vector3() }, uB1: { value: new THREE.Vector3() }, uB2: { value: new THREE.Vector3() },
-      uBFill: { value: 0 }, uRad: { value: 0 }, uRing: { value: 0 }, uAspect: { value: 1 }, uTime: { value: 0 },
+      uBFill: { value: 0 }, uRad: { value: 0 }, uRing: { value: 0 }, uAspect: { value: 1 }, uTime: { value: 0 }, uVoid: { value: 0 },
       uWave: { value: new THREE.Vector2(0.5, 0.5) }, uFocus: { value: new THREE.Vector2(0.5, 0.5) }, uRes: { value: new THREE.Vector2(1, 1) },
       uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uShockC: { value: new THREE.Vector2(0.5, 0.5) },
     },
@@ -690,6 +695,7 @@ function buildScene(imgs) {
 
   stage.onFrame((t, dt) => {
     bg.material.uniforms.uTime.value = t;
+    bg.material.uniforms.uVoid.value = VOID.k;
     dustLayers.forEach((l) => {
       const m = l.material.uniforms;
       m.uTime.value = t; m.uPull.value = S.pull; m.uAttract.value.copy(S.attract);
@@ -1766,111 +1772,110 @@ function setupSections() {
     });
   }
 
-  // 03 CATEGORIE — un blocco a sé (richiesta del committente). Pinnato, a scatti come il manifesto: un blocco di scroll
-  // per categoria. I quattro nomi stanno su un tamburo 3D che ruota di uno scatto: il nome che arriva davanti si compone
-  // lettera per lettera (le lettere si allungano e si posano), gli altri restano in controluce, solo il contorno, sopra
-  // e sotto. Dietro, a tutto schermo, il disegno della categoria si traccia linea per linea mentre il precedente si
-  // cancella, e ruota piano seguendo il puntatore. Il contatore si rimescola, le due sfere cambiano posto.
+  // 03 CATEGORIE — un blocco a sé, una categoria alla volta (richiesta del committente: "le categorie devono essere
+  // singole", font grandi, sotto il testo di cosa fanno). Pinnato, a scatti come il manifesto: un blocco di scroll per
+  // categoria. Effetto del catalogo: 018 stacked_cards_parallax, rifatto a scatti. La card nuova sale dal fondo e ruota
+  // appena a metà corsa (verso a caso) per posarsi dritta sopra le altre; quelle prima arretrano in pila: si alzano di
+  // poco, vanno indietro in profondità, s'inclinano all'indietro e si scuriscono. Sulla card che arriva il titolo cade lettera per
+  // lettera in ordine casuale (027), il disegno si traccia linea per linea e il testo si accende parola per parola (006).
+  // La card davanti s'inclina seguendo il puntatore (039) con un riflesso che lo segue; su touch resta dritta.
   const cx = $('.cx');
   if (cx) {
-    const faces = $$('.cx__face', cx), arts = $$('.cx__svg', cx), drum = $('.cx__drum', cx);
-    const nEl = $('.js-cx-n', cx), cEl = $('.js-cx-c', cx), goBtn = $('.js-cx-go', cx);
-    let cxCur = 0;
-    const firstCard = (k) => { const f = faces[k] && faces[k].dataset.first; return f === undefined ? null : $$('.pfc')[+f]; };
-    const setInfo = (k) => {
-      nEl.textContent = `${String(k + 1).padStart(2, '0')} / ${String(faces.length).padStart(2, '0')}`;
-      cEl.textContent = faces[k].dataset.n;
-      goBtn.hidden = !firstCard(k);
-    };
-    setInfo(0);
-    goBtn.addEventListener('click', () => {
-      const c = firstCard(cxCur);
-      if (!c) return;
-      const m = $('.pfc__media', c), y = absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2;
-      if (lenis) lenis.scrollTo(y, { duration: 1.8, force: true }); else window.scrollTo(0, y);
-    });
+    const cards = $$('.cx__card', cx), stage = $('.cx__stage', cx), deck = $('.cx__deck', cx);
     if (!reducedMotion) {
       cx.classList.add('is-pinned');
-      // lettere dei nomi dentro una maschera
-      const chars = faces.map((f) => {
-        const n = $('.cx__name', f);
-        n.innerHTML = [...n.textContent].map((c) => (c === ' ' ? ' ' : `<span class="cc"><span>${c}</span></span>`)).join('');
-        return $$('.cc > span', n);
+      // titoli e testi divisi per l'animazione (aria-label sul titolo, così lo screen reader legge la frase intera)
+      const parts = cards.map((c) => {
+        const h = $('.cx__name', c);
+        h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+        const chars = $$('.cx__ln', h).flatMap((ln) => { const r = setText(ln, ln.textContent); r.words.forEach((w) => w.el.setAttribute('aria-hidden', 'true')); return r.chars; });
+        const words = splitWords($('.cx__txt', c));
+        const lines = $$('.cx__svg *', c).filter((e) => typeof e.getTotalLength === 'function');
+        lines.forEach((e) => { const L = Math.ceil(e.getTotalLength()) + 2; e.style.setProperty('--L', L); });
+        return { chars, words, lines, rot: 0 };
       });
-      // tratti del disegno: ogni linea con lunghezza 1, così si traccia con stroke-dashoffset
-      const strokes = arts.map((svg) => {
-        const els = $$('path, circle, ellipse, rect', svg);
-        els.forEach((e) => { e.setAttribute('pathLength', '1'); e.style.strokeDasharray = '1'; e.style.strokeDashoffset = '1'; });
-        return els;
-      });
-      gsap.set(arts, { autoAlpha: 0 });
+      const n = cards.length;
+      const STEPC = isMobile ? 55 : 70;
+      cx.style.height = `calc(${n * STEPC}vh + 100svh)`;
+      ScrollTrigger.create({ trigger: cx, start: 'top top', end: 'bottom bottom', pin: '.cx__stage', pinSpacing: false });
+      snapAdd(() => { const t = absTop(cx), sp = window.innerHeight * STEPC / 100; return cards.map((_, k) => t + k * sp + sp * 0.05); });
+      // posizione di ogni card rispetto a quella davanti (d = quante card ci sono sopra; negativa = ancora sotto)
+      const vh = () => window.innerHeight;
+      const place = (c, d) => d < 0
+        ? { y: vh() * 1.05, z: 0, rotationX: 0, '--dim': 0 }
+        : { y: -d * (isMobile ? 22 : 32), z: -d * 120, rotationX: -d * 3, '--dim': Math.min(0.75, d * 0.3) };
+      cards.forEach((c, i) => { c.style.zIndex = 10 + i; gsap.set(c, place(c, i === 0 ? 0 : -1)); });
+      // una card che arriva: titolo, disegno, testo
+      const reveal = (k, delay) => {
+        const p = parts[k];
+        gsap.fromTo(p.chars, { yPercent: -140, rotation: () => gsap.utils.random(-35, 35), autoAlpha: 0 },
+          { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 0.9, ease: 'back.out(1.6)', stagger: { each: 0.035, from: 'random' }, delay, overwrite: true });
+        gsap.fromTo(p.lines, { strokeDasharray: (i, e) => `${e.style.getPropertyValue('--L')}`, strokeDashoffset: (i, e) => +e.style.getPropertyValue('--L'), fillOpacity: 0 },
+          { strokeDashoffset: 0, fillOpacity: 1, duration: 1.4, ease: 'power2.inOut', stagger: 0.08, delay: delay + 0.1, overwrite: true,
+            onComplete: () => p.lines.forEach((e) => { e.style.strokeDasharray = ''; e.style.strokeDashoffset = ''; }) });
+        gsap.fromTo(p.words, { opacity: 0.12 }, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.045, delay: delay + 0.35, overwrite: true });
+      };
       const oa = $('.cx__orbs .oa', cx), ob = $('.cx__orbs .ob', cx);
       const orbPos = window.innerWidth > 760
-        ? [[[-0.36, -0.2], [0.36, 0.2]], [[-0.3, 0.26], [0.3, -0.26]], [[-0.42, 0.02], [0.42, 0.02]], [[-0.18, -0.3], [0.18, 0.3]]]
-        : [[[-0.34, -0.24], [0.34, -0.24]], [[-0.36, 0.22], [0.36, 0.22]], [[-0.3, -0.28], [0.3, -0.28]], [[-0.38, 0.18], [0.38, 0.18]]];
-      const R = () => parseFloat(getComputedStyle($('.cx__name', faces[0])).fontSize) * 2.05;
-      gsap.set($('.cx__art', cx), { xPercent: -50, yPercent: -50 }); // centrato con GSAP (che azzera translate)
-      gsap.set(drum, { z: () => -R(), rotationX: 0 });
-      const STEPC = isMobile ? 55 : 70;
-      cx.style.height = `calc(${faces.length * STEPC}vh + 100svh)`;
-      ScrollTrigger.create({ trigger: cx, start: 'top top', end: 'bottom bottom', pin: '.cx__stage', pinSpacing: false });
-      snapAdd(() => { const t = absTop(cx), sp = window.innerHeight * STEPC / 100; return faces.map((_, k) => t + k * sp + sp * 0.05); });
+        ? [[[-0.44, -0.3], [0.44, 0.32]], [[-0.46, 0.3], [0.45, -0.3]], [[-0.45, 0.04], [0.46, -0.06]], [[-0.4, -0.34], [0.42, 0.34]]]
+        : [[[-0.36, -0.36], [0.36, -0.36]], [[-0.38, 0.38], [0.38, 0.38]], [[-0.34, -0.37], [0.34, -0.37]], [[-0.38, 0.38], [0.38, 0.38]]];
       let cur = -1;
       const go = (k) => {
-        if (k === cur) return;
-        const dir = k > cur ? 1 : -1, prev = cur;
-        cur = k; cxCur = Math.max(0, k);
-        if (k < 0) return;
-        // il tamburo ruota di uno scatto (36° per nome); le lettere si stirano nel verso della corsa e si posano
-        gsap.to(drum, { rotationX: k * 36, duration: prev < 0 ? 0 : 1.05, ease: 'expo.inOut', overwrite: 'auto' });
-        faces.forEach((f, j) => {
-          const d = Math.abs(j - k);
-          f.classList.toggle('is-on', j === k);
-          f.classList.toggle('is-off', j !== k);
-          gsap.to(f, { autoAlpha: d === 0 ? 1 : d === 1 ? 0.55 : 0.18, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
+        if (k === cur || k < 0) return;
+        const prev = cur, dir = k > prev ? 1 : -1, first = prev < 0;
+        cur = k;
+        cards.forEach((c, i) => {
+          const d = k - i;
+          if (first) return;
+          if (d === 0 && dir > 0) {
+            // sale dal fondo; a metà corsa ruota appena (verso a caso) e si raddrizza posandosi (018)
+            const r = gsap.utils.random(5, 9) * (Math.random() < 0.5 ? -1 : 1);
+            gsap.timeline({ overwrite: true })
+              .to(c, { y: 0, z: 0, rotationX: 0, '--dim': 0, duration: 1.15, ease: 'expo.out' }, 0)
+              .fromTo(c, { rotation: 0 }, { rotation: r, duration: 0.4, ease: 'power3.out' }, 0)
+              .to(c, { rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.55)' }, 0.4);
+          } else if (d < 0 && i === prev) {
+            // tornando indietro, la card davanti ricade sul fondo ruotando
+            gsap.to(c, { y: vh() * 1.05, rotation: gsap.utils.random(-8, 8), duration: 0.9, ease: 'power3.in', overwrite: true,
+              onComplete: () => gsap.set(c, { rotation: 0 }) });
+          } else {
+            gsap.to(c, { ...place(c, d), rotation: 0, duration: 1, ease: 'power3.out', overwrite: true, delay: d > 0 ? 0.05 : 0 });
+          }
         });
-        gsap.fromTo(chars[k], { yPercent: dir * 110, scaleY: 1.8, rotationX: dir * -70 },
-          { yPercent: 0, scaleY: 1, rotationX: 0, duration: 1.1, ease: 'expo.out', stagger: { each: 0.03, from: 'center' }, delay: prev < 0 ? 0 : 0.25, overwrite: true });
-        // il disegno: il vecchio si cancella, il nuovo si traccia a tratti
-        if (prev >= 0 && arts[prev]) {
-          gsap.to(strokes[prev], { strokeDashoffset: -1, duration: 0.6, ease: 'power2.in', stagger: 0.03, overwrite: true });
-          gsap.to(arts[prev], { autoAlpha: 0, duration: 0.4, delay: 0.5, overwrite: 'auto' });
-        }
-        gsap.set(arts[k], { autoAlpha: 1, rotation: dir * -8, scale: 0.92 });
-        gsap.to(arts[k], { rotation: 0, scale: 1, duration: 1.6, ease: 'expo.out', overwrite: 'auto' });
-        gsap.fromTo(strokes[k], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: 'power3.inOut', stagger: 0.07, delay: 0.2, overwrite: true });
-        // contatore e stato che si rimescolano
-        setInfo(k);
-        nEl.dataset.t = nEl.textContent; cEl.dataset.t = cEl.textContent;
-        scramble([nEl, cEl], 0.6, 0.15);
-        gsap.fromTo(goBtn, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: 0.5, ease: 'power3.out', overwrite: true });
-        gsap.to('.cx__prog i', { scaleX: (k + 1) / faces.length, duration: 0.6, ease: 'power3.out', overwrite: true });
-        gsap.to(oa, { x: () => orbPos[k][0][0] * window.innerWidth, y: () => orbPos[k][0][1] * window.innerHeight, duration: 0.9, ease: 'power3.inOut', overwrite: 'auto' });
-        gsap.to(ob, { x: () => orbPos[k][1][0] * window.innerWidth, y: () => orbPos[k][1][1] * window.innerHeight, duration: 0.9, ease: 'power3.inOut', overwrite: 'auto' });
-        if (prev >= 0) sfx.change(k, dir, current || 'blue');
+        reveal(k, first ? 0 : dir > 0 ? 0.3 : 0.5);
+        gsap.to($('.cx__prog i', cx), { scaleX: (k + 1) / n, duration: 0.6, ease: 'power3.out', overwrite: true });
+        gsap.to(oa, { x: () => orbPos[k][0][0] * window.innerWidth, y: () => orbPos[k][0][1] * window.innerHeight, duration: 1, ease: 'power3.inOut', overwrite: 'auto' });
+        gsap.to(ob, { x: () => orbPos[k][1][0] * window.innerWidth, y: () => orbPos[k][1][1] * window.innerHeight, duration: 1, ease: 'power3.inOut', overwrite: 'auto' });
+        if (!first) sfx.change(k, dir, current || 'blue');
       };
-      gsap.set(faces, { autoAlpha: 0 });
       ScrollTrigger.create({ trigger: cx, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
         onUpdate: () => {
           const into = -cx.getBoundingClientRect().top;
-          go(into < 0 ? 0 : Math.min(faces.length - 1, Math.floor(into / (window.innerHeight * STEPC / 100))));
+          go(into < 0 ? 0 : Math.min(n - 1, Math.floor(into / (window.innerHeight * STEPC / 100))));
         } });
-      // il disegno e il tamburo seguono appena il puntatore
+      // il titolo della prima card resta nascosto finché la sezione non entra
+      gsap.set(parts[0].chars, { autoAlpha: 0 });
+      gsap.set(parts[0].words, { opacity: 0.12 });
+      // inclinazione della card davanti col puntatore (039), con un riflesso che segue il puntatore
       if (window.matchMedia('(pointer: fine)').matches) {
-        const ax = gsap.quickTo($('.cx__art', cx), 'rotationY', { duration: 1.2, ease: 'power3.out' });
-        const ay = gsap.quickTo($('.cx__art', cx), 'rotationX', { duration: 1.2, ease: 'power3.out' });
-        const dy = gsap.quickTo(drum, 'rotationY', { duration: 1.2, ease: 'power3.out' });
+        const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
         cx.addEventListener('pointermove', (e) => {
-          const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
-          ax(nx * 18); ay(-ny * 12); dy(nx * 10);
+          const r = deck.getBoundingClientRect();
+          tilt.tx = gsap.utils.clamp(-0.6, 0.6, (e.clientX - r.left) / r.width - 0.5); tilt.ty = gsap.utils.clamp(-0.6, 0.6, (e.clientY - r.top) / r.height - 0.5);
+        });
+        cx.addEventListener('pointerleave', () => { tilt.tx = 0; tilt.ty = 0; });
+        let inView = false;
+        ScrollTrigger.create({ trigger: cx, start: 'top bottom', end: 'bottom top', onToggle: (self) => { inView = self.isActive; } });
+        gsap.ticker.add((time, dms) => {
+          if (!inView) return;
+          const f = Math.min(1, dms / 1000 * 5);
+          tilt.x += (tilt.tx - tilt.x) * f; tilt.y += (tilt.ty - tilt.y) * f;
+          deck.style.transform = `rotateY(${tilt.x * 7}deg) rotateX(${-tilt.y * 5}deg)`;
+          const c = cards[Math.max(0, cur)];
+          c.style.setProperty('--gx', `${(tilt.x + 0.5) * 100}%`); c.style.setProperty('--gy', `${(tilt.y + 0.5) * 100}%`);
         });
       }
-    } else {
-      // movimento ridotto: un elenco fermo, ogni categoria con il suo stato; il bottone porta ai primi lavori
-      faces.forEach((f) => { $('.cx__kind', f).textContent = `concept · ${f.dataset.n}`; });
-      nEl.hidden = true; cEl.hidden = true;
-      snapEl(cx, 0.06);
-    }
+    } else snapEl(cx, 0.06);
   }
 
   // 03 ESPERIENZE — galleria a scroll continuo (richiesta del committente: niente più un lavoro alla volta).
@@ -1893,6 +1898,22 @@ function setupSections() {
       return { a, b, keys };
     });
     if (!reducedMotion) {
+      // testata di ogni area: marquee gigante su due righe che scorrono in versi opposti con lo scroll (024) e titolo
+      // che cade lettera per lettera in ordine casuale (027)
+      $$('.pf__head', pf).forEach((h) => {
+        const [r1, r2] = $$('.pf__mqr', h);
+        const st = { trigger: h, start: 'top bottom', end: 'bottom top', scrub: 0.6 };
+        if (r1) gsap.fromTo(r1, { xPercent: 4 }, { xPercent: -34, ease: 'none', scrollTrigger: st });
+        if (r2) gsap.fromTo(r2, { xPercent: -38 }, { xPercent: 0, ease: 'none', scrollTrigger: { ...st } });
+        const t = $('.pf__title', h);
+        t.setAttribute('aria-label', t.textContent);
+        const { chars, words } = setText(t, t.textContent);
+        words.forEach((w) => w.el.setAttribute('aria-hidden', 'true'));
+        gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 70%', toggleActions: 'play none none reverse' } })
+          .fromTo(chars, { yPercent: -130, rotation: () => gsap.utils.random(-40, 40), autoAlpha: 0 },
+            { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 1, ease: 'back.out(1.7)', stagger: { each: 0.05, from: 'random' } }, 0)
+          .fromTo([$('.eyebrow', h), $('.pf__note', h)], { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1 }, 0.3);
+      });
       $$('.pfm', pf).forEach((m) => {
         const name = $('.pfm__name', m);
         const { chars } = setText(name, name.textContent);
@@ -1914,6 +1935,47 @@ function setupSections() {
       const y = absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2;
       if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo(0, y);
     }));
+  }
+
+  // PASSAGGIO NELL'ALTRO MONDO — dopo i lavori (richiesta del committente: "come se entrassi in un altro mondo… nero…
+  // un tunnel in 3D con le particelle"). La sezione si apre come un portale rotondo che cresce dalla fine della galleria;
+  // pinnata, lo scroll fa volare la camera dentro il tunnel (tunnel.js). Due frasi: "Step through." si rimescola (046)
+  // e si dissolve, "Another world." piove lettera per lettera (049); in fondo le pareti esplodono, lampo bianco, nero.
+  // Da qui lo sfondo della pagina resta nero (VOID). Fermate a scatti: imbocco e metà; l'uscita è la sezione dopo.
+  const tn = $('.tn');
+  if (tn) {
+    ScrollTrigger.create({ trigger: tn, start: 'top 30%', end: 'top -40%', scrub: true, onUpdate: (s) => { VOID.k = s.progress; } });
+    if (useGL && !reducedMotion) {
+      tn.classList.add('is-on');
+      const tunnel = createTunnel({ cv: $('.tn__cv', tn), isMobile,
+        getColors: () => { const th = THEMES[current || 'blue']; return [th.c1, THEMES[th.other].c1]; } });
+      gsap.ticker.add(tunnel.frame);
+      ScrollTrigger.create({ trigger: tn, start: 'top bottom', end: 'bottom top', onToggle: (s) => tunnel.active(s.isActive) });
+      ScrollTrigger.create({ trigger: tn, start: 'top top', end: 'bottom bottom', pin: '.tn__stage', pinSpacing: false,
+        onUpdate: (s) => tunnel.set(s.progress, lenis ? lenis.velocity : s.getVelocity() / 60) });
+      gsap.fromTo($('.tn__stage', tn), { clipPath: 'circle(6% at 50% 50%)' }, { clipPath: 'circle(76% at 50% 50%)', ease: 'power1.in',
+        scrollTrigger: { trigger: tn, start: 'top bottom', end: 'top top', scrub: true } });
+      const ta = $('.tn__t--a', tn), tb = $('.tn__t--b', tn);
+      [ta, tb].forEach((t) => t.setAttribute('aria-label', t.textContent));
+      const A = setText(ta, ta.textContent), B = setText(tb, tb.textContent);
+      [...A.words, ...B.words].forEach((w) => w.el.setAttribute('aria-hidden', 'true'));
+      A.chars.forEach((c) => { c.dataset.t = c.textContent; });
+      gsap.set([...A.chars, ...B.chars], { autoAlpha: 0 });
+      // la prima frase: entra rimescolata quando il portale è aperto, si allontana sfocandosi col volo
+      ScrollTrigger.create({ trigger: tn, start: 'top 20%', end: 'bottom top',
+        onEnter: () => { gsap.to(A.chars, { autoAlpha: 1, duration: 0.3, stagger: 0.03, overwrite: true }); scramble(A.chars, 0.9, 0); },
+        onLeaveBack: () => gsap.to(A.chars, { autoAlpha: 0, duration: 0.3, overwrite: true }) });
+      const tl = gsap.timeline({ scrollTrigger: { trigger: tn, start: 'top top', end: 'bottom bottom', scrub: 0.8 } });
+      tl.to(ta, { scale: 2.4, filter: 'blur(14px)', autoAlpha: 0, ease: 'power2.in', duration: 0.16 }, 0.06)
+        // la seconda frase piove lettera per lettera dall'alto (049) a metà del volo, poi si apre verso lo schermo
+        .fromTo(B.chars, { autoAlpha: 0, yPercent: () => gsap.utils.random(-420, -160), rotation: () => gsap.utils.random(-30, 30) },
+          { autoAlpha: 1, yPercent: 0, rotation: 0, ease: 'power3.out', duration: 0.12, stagger: { each: 0.008, from: 'random' } }, 0.25)
+        .to(tb, { scale: 3, autoAlpha: 0, filter: 'blur(18px)', ease: 'power2.in', duration: 0.16 }, 0.7)
+        .fromTo($('.tn__flash', tn), { opacity: 0 }, { opacity: 1, ease: 'power2.in', duration: 0.08 }, 0.86)
+        .to($('.tn__flash', tn), { opacity: 0, ease: 'power2.out', duration: 0.06 }, 0.94)
+        .fromTo($('.tn__hint', tn), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.05 }, 0.05);
+      snapAdd(() => { const t = absTop(tn), H = tn.offsetHeight - window.innerHeight; return [t, t + H * 0.52]; });
+    } else snapEl(tn, 0.1);
   }
 
   // 04 TERRITORI — scena pinnata: titoli che ruotano in 3D (031), indice e contatore,
@@ -2068,6 +2130,27 @@ function setupSections() {
         onEnter: () => $$('.base__list li').forEach((li, k) => gsap.delayedCall(k * 0.07, () => sfx.note(k, 0.025, -0.5 + (k % 2), current || 'blue'))) } });
     $$('.coc').forEach((c, i) => gsap.from(c, { y: 70, autoAlpha: 0, duration: 1.1, ease: 'power3.out', delay: i * 0.12,
       scrollTrigger: { trigger: '.co__grid', start: 'top 82%' } }));
+  }
+
+  // 07 COLLABORAZIONI — nell'altro mondo: le due card si aprono a ventaglio entrando in vista (043, a scrub) e, col
+  // mouse, s'inclinano in 3D verso il puntatore con un riflesso che lo segue (039); su touch restano dritte.
+  const co = $('.co');
+  if (co && !reducedMotion) {
+    const cc = $$('.coc', co);
+    gsap.fromTo(cc, { rotation: (i) => (i ? 14 : -14), xPercent: (i) => (i ? -38 : 38), yPercent: 34, transformOrigin: '50% 120%' },
+      { rotation: 0, xPercent: 0, yPercent: 0, ease: 'power2.out', scrollTrigger: { trigger: $('.co__grid', co), start: 'top 95%', end: 'top 45%', scrub: 0.8 } });
+    if (window.matchMedia('(pointer: fine)').matches) {
+      cc.forEach((c) => {
+        const rx = gsap.quickTo(c, 'rotationX', { duration: 0.6, ease: 'power3.out' }), ry = gsap.quickTo(c, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+        gsap.set(c, { transformPerspective: 900 });
+        c.addEventListener('pointermove', (e) => {
+          const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+          ry((x - 0.5) * 12); rx((0.5 - y) * 10);
+          c.style.setProperty('--gx', `${x * 100}%`); c.style.setProperty('--gy', `${y * 100}%`);
+        });
+        c.addEventListener('pointerleave', () => { rx(0); ry(0); });
+      });
+    }
   }
 
   // 08 CHIUSURA — il bottone si abbassa davvero quando lo premi (come quelli dell'inizio) e suona
