@@ -6,7 +6,6 @@
   "descrizione": "Carte 3D con prospettiva profonda, luce sui bordi e ombre che si spostano; si girano a hover, focus o tap.",
   "fonte": "GSAP Vault",
   "ref": "effetto gratuito · MIT",
-  "url": "https://gsapvault.com/effects/3d-card-flip",
   "attivazione": [
     "hover",
     "click"

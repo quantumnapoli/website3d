@@ -6,7 +6,6 @@
   "descrizione": "Scrive una riga carattere per carattere, la tiene, la cancella accelerando e passa alla frase successiva.",
   "fonte": "GSAP Vault",
   "ref": "effetto gratuito · MIT",
-  "url": "https://gsapvault.com/effects/typewriter-text",
   "attivazione": [
     "loop"
   ],

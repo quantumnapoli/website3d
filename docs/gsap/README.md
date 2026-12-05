@@ -1,4 +1,4 @@
-# Libreria effetti (113 esempi pronti + 177 riferimenti)
+# Libreria effetti (113 esempi pronti)
 
 Quattro serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
 
@@ -8,8 +8,6 @@ Quattro serie, un effetto per cartella (`index.html` + `assets/style.css` + `ass
 - **087–091**, morphing foto al passaggio del puntatore (stesso formato delle 051+);
 - **092–112**, effetti e componenti **gratuiti di [GSAP Vault](https://gsapvault.com)** (licenza MIT), codice originale
   invariato con `LICENSE.txt` e `meta.json` aggiunti dalla repo; caricano GSAP 3.15 da CDN.
-
-In più il catalogo elenca **177 effetti a pagamento di GSAP Vault** come schede di riferimento (R001–R177).
 
 Tutti gli effetti si sfogliano nel **sito catalogo** `docs/gsap/index.html` (vedi sotto).
 
@@ -201,15 +199,6 @@ si usa la versione del motore e si verifica che i metodi usati esistano.
 | 110 | vault_ios_toggle_switch | iOS Toggle Switch | Interruttore stile iOS | click, drag | ✅  |
 | 111 | vault_accordion_sidebar_nav | Collapsible Sidebar Menu | Menu laterale ad accordion | click | ✅  |
 | 112 | vault_hamburger_fullscreen_menu | Fullscreen Hamburger Menu | Menu hamburger a tutto schermo | click | ✅  |
-
-## Riferimenti GSAP Vault a pagamento (R001–R177)
-
-`_catalogo/vault-riferimenti.json` elenca gli altri effetti di GSAP Vault con nome originale, titolo e descrizione in italiano,
-categorie, link alla demo ufficiale e anteprima (ospitata da gsapvault.com). Nel catalogo sono l'ultima sezione e si aprono
-sul loro sito. I primi 25 (R001–R025) sono quelli in evidenza nella loro homepage (gli altri 2 della homepage sono gratuiti: 093, 096).
-**Il codice non è in repo e non va ricostruito**: è un prodotto a pagamento (licenza standard) e GSAP Vault chiede
-esplicitamente di non ricrearlo. Se un concept ne richiede uno, si acquista la licenza (accesso al Vault) e si usa
-il pacchetto ufficiale dentro il sito del cliente; non si pubblica nel catalogo pubblico di `docs/gsap`.
 
 Nel porting delle demo three.js nel sito: lo stage del motore (`_shared/engine/`) fornisce già renderer e loop,
 quindi si porta la scena/shader, non il setup. Nei file JS classici (non moduli) racchiudi il codice in una

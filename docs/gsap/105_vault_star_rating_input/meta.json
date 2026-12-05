@@ -6,7 +6,6 @@
   "descrizione": "Campo di voto a stelle con anteprima all'hover e piccola animazione alla scelta.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/star-rating-input",
   "attivazione": [
     "hover",
     "click"

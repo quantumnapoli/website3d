@@ -6,7 +6,6 @@
   "descrizione": "Interruttore on/off con la levetta che scorre e si allunga durante il tocco.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/ios-toggle-switch",
   "attivazione": [
     "click",
     "drag"

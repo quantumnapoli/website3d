@@ -4,8 +4,6 @@
 // Fonti dei dati:
 //   - 000–050: tabella "Catalogo" di docs/gsap/README.md (serie MWG);
 //   - 051+:    docs/gsap/<NNN_slug>/meta.json (092–112: effetti gratuiti MIT di GSAP Vault, codice originale);
-//   - R001+:   docs/gsap/_catalogo/vault-riferimenti.json, schede di riferimento agli effetti a pagamento di
-//              GSAP Vault (solo nome, descrizione in italiano, anteprima e link: nessun codice in repo).
 //
 // Uso:
 //   node scripts/gsap-catalog.mjs                       # solo dati
@@ -65,14 +63,12 @@ for (const cartella of readdirSync(dir).sort()) {
   if (i >= 0) effetti[i] = { ...effetti[i], ...voce }; else effetti.push(voce);
 }
 effetti.sort((a, b) => a.id.localeCompare(b.id));
-const pRif = join(outDir, 'vault-riferimenti.json');
-const riferimenti = existsSync(pRif) ? JSON.parse(readFileSync(pRif, 'utf8')) : [];
 for (const e of effetti) e.poster = existsSync(join(outDir, 'posters', `${e.cartella}.jpg`)) ? `_catalogo/posters/${e.cartella}.jpg` : '';
 
 const scrivi = () => writeFileSync(join(outDir, 'effetti.js'),
-  '// Generato da scripts/gsap-catalog.mjs: non modificare a mano.\nwindow.EFFETTI = ' + JSON.stringify([...effetti, ...riferimenti], null, 1) + ';\n');
+  '// Generato da scripts/gsap-catalog.mjs: non modificare a mano.\nwindow.EFFETTI = ' + JSON.stringify(effetti, null, 1) + ';\n');
 scrivi();
-console.log(`effetti.js: ${effetti.length} effetti con demo + ${riferimenti.length} riferimenti esterni`);
+console.log(`effetti.js: ${effetti.length} effetti`);
 
 // --- anteprime ---
 if (process.argv.includes('--posters')) {

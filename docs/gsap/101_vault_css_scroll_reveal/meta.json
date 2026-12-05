@@ -6,7 +6,6 @@
   "descrizione": "Entrate in dissolvenza, scorrimento e scala con le animazioni CSS legate allo scroll, senza JavaScript.",
   "fonte": "GSAP Vault",
   "ref": "effetto gratuito · MIT",
-  "url": "https://gsapvault.com/effects/css-scroll-reveal",
   "attivazione": [
     "scroll"
   ],

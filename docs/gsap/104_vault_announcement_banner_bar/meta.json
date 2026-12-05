@@ -6,7 +6,6 @@
   "descrizione": "Banner di avviso in cima alla pagina che entra, ruota i messaggi e si chiude.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/announcement-banner-bar",
   "attivazione": [
     "click",
     "loop"

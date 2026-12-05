@@ -6,7 +6,6 @@
   "descrizione": "Un fronte di lettura arancio-lime solleva la parola attiva; il testo letto diventa bianco, quello da leggere resta tenue.",
   "fonte": "GSAP Vault",
   "ref": "effetto gratuito · MIT",
-  "url": "https://gsapvault.com/effects/scroll-text-highlight",
   "attivazione": [
     "scroll",
     "scrub"

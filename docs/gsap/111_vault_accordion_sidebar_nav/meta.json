@@ -6,7 +6,6 @@
   "descrizione": "Barra di navigazione laterale con gruppi che si espandono e si richiudono.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/accordion-sidebar-nav",
   "attivazione": [
     "click"
   ],

@@ -6,7 +6,6 @@
   "descrizione": "Bottone che copia il testo e conferma con un cambio d'icona animato.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/copy-to-clipboard-button",
   "attivazione": [
     "click"
   ],

@@ -158,11 +158,7 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .tag span { white-space: nowrap; }
 .tag .touch { color: var(--testo); }
 .tag .adatta { color: #e3b46a; }
-.tag .pagamento { color: #e3b46a; }
-/* schede esterne (GSAP Vault a pagamento): anteprima ospitata da loro, link in nuova scheda */
-.card.in-home .card-media .num { background: var(--c); color: var(--fondo); }
 .v-fonte { flex-wrap: wrap; line-height: 1.4; }
-.v-fonte a { color: var(--testo); text-underline-offset: 3px; white-space: nowrap; }
 
 .vuota { padding: 80px 0; text-align: center; color: var(--tenue); }
 

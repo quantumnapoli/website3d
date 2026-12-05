@@ -6,7 +6,6 @@
   "descrizione": "Domande frequenti che si aprono e chiudono con un'animazione morbida dell'altezza e dell'icona.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/faq-disclosure-accordion",
   "attivazione": [
     "click"
   ],

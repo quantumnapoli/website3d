@@ -6,7 +6,6 @@
   "descrizione": "Percorso a tappe per moduli e procedure, con la linea che si riempie a ogni passo.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/step-progress-indicator",
   "attivazione": [
     "click"
   ],

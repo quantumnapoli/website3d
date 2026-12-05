@@ -6,7 +6,6 @@
   "descrizione": "Genera ricette di componenti Tailwind con illustrazioni SVG, palette coordinate e transizioni di layout GSAP.",
   "fonte": "GSAP Vault",
   "ref": "effetto gratuito · MIT",
-  "url": "https://gsapvault.com/effects/tailwind-class-playground",
   "attivazione": [
     "click"
   ],

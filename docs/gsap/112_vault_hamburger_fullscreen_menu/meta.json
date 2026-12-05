@@ -6,7 +6,6 @@
   "descrizione": "Icona hamburger che si trasforma in X e apre un menu a pieno schermo con voci a cascata.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/hamburger-fullscreen-menu",
   "attivazione": [
     "click"
   ],

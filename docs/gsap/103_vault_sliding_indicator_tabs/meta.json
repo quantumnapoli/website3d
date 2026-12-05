@@ -6,7 +6,6 @@
   "descrizione": "Schede in cui l'indicatore della scheda attiva scivola e si ridimensiona sotto la voce scelta.",
   "fonte": "GSAP Vault",
   "ref": "UI element gratuito · MIT",
-  "url": "https://gsapvault.com/ui-elements/sliding-indicator-tabs",
   "attivazione": [
     "click"
   ],
