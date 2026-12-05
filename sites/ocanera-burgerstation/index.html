@@ -106,11 +106,22 @@
 
     <!-- 4 · ORARI E CONTATTI -->
     <section class="ordina" id="ordina" aria-labelledby="ordina-title">
-      <div class="wall" aria-hidden="true"><div class="wall__track"><img src="media/official/wall.webp" alt="" width="2218" height="322" loading="lazy"><img src="media/official/wall.webp" alt="" width="2218" height="322" loading="lazy"></div></div>
+      <!-- le sette foto ufficiali: arrivano come un mazzo di carte, poi scorrono con lo scroll -->
+      <div class="gallery" aria-label="Dal bancone di via Cilea">
+        <div class="gallery__track">
+          <figure class="tile"><img src="media/official/wall-1.webp" alt="Burger con pollo, bacon e salsa" width="310" height="310" loading="lazy" decoding="async"></figure>
+          <figure class="tile"><img src="media/official/wall-2.webp" alt="Burger con bacon e cipolla" width="310" height="310" loading="lazy" decoding="async"></figure>
+          <figure class="tile"><img src="media/official/wall-3.webp" alt="Patatine con bacon e cheddar nella vaschetta Oca Nera" width="310" height="310" loading="lazy" decoding="async"></figure>
+          <figure class="tile"><img src="media/official/wall-4.webp" alt="Burger di pollo croccante con insalata" width="310" height="310" loading="lazy" decoding="async"></figure>
+          <figure class="tile"><img src="media/official/wall-5.webp" alt="Patatine con pulled pork e salsa barbecue" width="310" height="310" loading="lazy" decoding="async"></figure>
+          <figure class="tile"><img src="media/official/wall-6.webp" alt="Burger con cheddar, bacon e cipolla" width="310" height="310" loading="lazy" decoding="async"></figure>
+          <figure class="tile"><img src="media/official/wall-7.webp" alt="Burger con uovo e friarielli" width="310" height="310" loading="lazy" decoding="async"></figure>
+        </div>
+      </div>
       <div class="ordina__grid">
         <div>
-          <p class="kicker">Dove siamo · Vomero</p>
-          <h2 class="ordina__addr" id="ordina-title"><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Francesco+Cilea+119+80127+Napoli" target="_blank" rel="noopener">Via Francesco<br>Cilea, 119 <span aria-hidden="true">↗</span></a></h2>
+          <p class="kicker" data-scramble>Dove siamo · Vomero</p>
+          <h2 class="ordina__addr" id="ordina-title"><a href="https://www.google.com/maps/search/?api=1&amp;query=Via+Francesco+Cilea+119+80127+Napoli" target="_blank" rel="noopener"><span class="addr__l">Via Francesco</span> <span class="addr__l">Cilea, 119</span> <span class="addr__arrow" aria-hidden="true">↗</span></a></h2>
           <p class="ordina__cap">80127 Napoli</p>
           <a class="ordina__tel" href="tel:08118271898">081 1827 1898</a>
           <div class="ordina__ctas">
@@ -120,7 +131,7 @@
           </div>
         </div>
         <div class="orari">
-          <p class="kicker">Orari store · via Cilea</p>
+          <p class="kicker" data-scramble>Orari store · via Cilea</p>
           <table>
             <caption class="sr-only">Orari di apertura di via Cilea</caption>
             <tbody>
@@ -139,7 +150,19 @@
 
     <!-- 5 · FINALE -->
     <section class="finale" aria-label="Finale">
-      <img class="finale__logo" src="media/brand/logo-bianco.png" alt="Oca Nera Burger Station" width="652" height="316" loading="lazy">
+      <!-- logo: si condensa da liquido entrando; al passaggio del mouse (o al tocco) si trasforma nell'oca -->
+      <svg class="sr-only" aria-hidden="true" focusable="false">
+        <filter id="liquid" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="7" result="n"></feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+      </svg>
+      <button type="button" class="finale__mark" aria-label="Oca Nera Burger Station: passa sopra o tocca per trasformare il logo">
+        <span class="finale__morph">
+          <img class="finale__logo" src="media/brand/logo-bianco.png" alt="" width="652" height="316" loading="lazy">
+          <img class="finale__oca" src="media/brand/oca.png" alt="" width="512" height="507" loading="lazy">
+        </span>
+      </button>
       <p class="finale__line">Ci vediamo in via Cilea.</p>
       <div class="finale__ctas">
         <a class="btn btn--yellow btn--big" href="https://glovoapp.com/it/en/naples/loca-nera-burger-station-nap/" target="_blank" rel="noopener">Ordina su Glovo <span aria-hidden="true">↗</span></a>

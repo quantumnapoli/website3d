@@ -178,28 +178,45 @@ html:not(.has-gate) .gate { display: none; }
 
 /* -------------------------------------------------------------- 4 · ORDINA */
 .ordina { position: relative; background: var(--yellow); color: var(--black); padding-bottom: clamp(80px, 10vw, 140px); overflow: hidden; }
-.wall { overflow: hidden; border-bottom: 3px solid var(--black); }
-.wall__track { display: flex; width: max-content; animation: wall 60s linear infinite; }
-.wall__track img { height: clamp(110px, 14vw, 200px); width: auto; max-width: none; }
-@keyframes wall { to { transform: translateX(-50%); } }
+/* galleria: mazzo che si distribuisce, poi scorrimento con lo scroll e inclinazione dalla velocità */
+.gallery { position: relative; overflow: hidden; padding: clamp(70px, 9vw, 130px) 0 clamp(30px, 4vw, 60px); border-bottom: 3px solid var(--black); }
+.gallery__track { display: flex; gap: clamp(14px, 2vw, 28px); width: max-content; padding: 0 var(--gutter); will-change: transform; }
+.tile { position: relative; flex: none; width: clamp(200px, 21vw, 310px); aspect-ratio: 1; margin: 0; border-radius: 20px; overflow: hidden; background: var(--black); box-shadow: 0 0 0 3px var(--black), 0 24px 50px rgba(60,40,0,.3); transition: opacity .4s, filter .4s; }
+.tile:nth-child(odd) { margin-top: 34px; }
+.tile img { width: 100%; height: 100%; object-fit: cover; scale: 1.25; will-change: transform; transition: scale .8s cubic-bezier(.2,.8,.2,1); }
+@media (hover: hover) and (pointer: fine) {
+  .gallery__track:has(.tile:hover) .tile:not(:hover) { opacity: .45; filter: grayscale(.6); }
+  .tile:hover img { scale: 1.45; }
+}
 .ordina__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(40px, 6vw, 100px); padding: clamp(60px, 8vw, 120px) var(--gutter) 0; max-width: 1480px; margin: 0 auto; }
 .ordina__addr { margin: 18px 0 0; font: 400 clamp(52px, 7.6vw, 128px)/.88 var(--display); text-transform: uppercase; }
 .ordina__addr a { text-decoration: none; }
-.ordina__addr a:hover span { display: inline-block; transform: translate(4px, -4px); }
+.addr__l { display: block; }
+.addr__l .w { padding-top: .1em; margin-top: -.1em; }
+.addr__arrow { display: inline-block; font-size: .5em; vertical-align: top; transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+.ordina__addr a:hover .addr__arrow { transform: translate(8px, -8px) rotate(8deg); }
 .ordina__cap { margin: 14px 0 0; font: 800 14px/1 var(--text); letter-spacing: .24em; text-transform: uppercase; }
-.ordina__tel { display: inline-block; margin-top: 30px; font: 400 clamp(36px, 4vw, 62px)/1 var(--display); text-decoration: none; border-bottom: 4px solid var(--black); }
+.ordina__tel { position: relative; display: inline-block; margin-top: 30px; font: 400 clamp(36px, 4vw, 62px)/1 var(--display); text-decoration: none; font-variant-numeric: tabular-nums; }
+.ordina__tel::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 4px; background: var(--black); transform-origin: left; transform: scaleX(var(--u, 1)); }
 .ordina__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
 .orari table { width: 100%; margin-top: 18px; border-collapse: collapse; font-size: 17px; }
-.orari th, .orari td { padding: 13px 0; border-top: 2px solid var(--black); text-align: left; font-variant-numeric: tabular-nums; }
+/* le righe della tabella si disegnano da sinistra (--l), poi entrano i testi */
+.orari th, .orari td { padding: 13px 0; text-align: left; font-variant-numeric: tabular-nums; background: linear-gradient(var(--black), var(--black)) 0 0 / var(--l, 100%) 2px no-repeat; }
 .orari th { font: 800 15px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; }
-.orari td { text-align: right; font-weight: 600; }
-.orari tr.is-today th, .orari tr.is-today td { background: var(--black); color: var(--yellow); }
+.orari td { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 10px; }
+.orari tr.is-today th, .orari tr.is-today td { background: linear-gradient(var(--black), var(--black)) 0 0 / var(--hl, 100%) 100% no-repeat; color: var(--yellow); transition: color .3s; }
+.orari tr.is-today th::after { content: 'oggi'; margin-left: 10px; padding: 3px 7px; border-radius: 999px; background: var(--yellow); color: var(--black); font-size: 10px; letter-spacing: .16em; vertical-align: 2px; }
 .orari tr.is-today th { padding-left: 12px; }
 .orari tr.is-today td:last-child { padding-right: 12px; }
 
 /* -------------------------------------------------------------- 6 · FINALE */
 .finale { position: relative; background: var(--black); color: var(--white); min-height: 90svh; display: grid; place-items: center; align-content: center; gap: 26px; padding: 120px var(--gutter); text-align: center; }
-.finale__logo { width: min(78vw, 720px); height: auto; }
+.finale__mark { display: block; padding: 10px; perspective: 900px; cursor: pointer; }
+.finale__morph { position: relative; display: grid; place-items: center; filter: url(#liquid); will-change: transform; }
+.finale__logo, .finale__oca { grid-area: 1 / 1; height: auto; }
+.finale__logo { width: min(78vw, 720px); }
+.finale__oca { width: min(42vw, 340px); filter: invert(1); opacity: 0; }
+.finale__line .c { display: inline-block; }
 .finale__line { margin: 0; font: 400 clamp(30px, 4vw, 60px)/1 var(--display); text-transform: uppercase; color: var(--yellow); }
 .finale__ctas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .concept-note { background: var(--black); color: rgba(255,255,255,.75); opacity: 1; }
@@ -258,9 +275,13 @@ html:not(.has-gate) .gate { display: none; }
   .intro__labels .lab__t, .lab--chip .lab__t { padding: 5px 9px 4px; font-size: 13px; }
   .lab--chip .lab__n, .intro__labels .lab__n { display: none; }
   .card__img { width: 62%; }
+  .tile { width: 58vw; }
+  .orari table { font-size: 15px; }
+  .orari th { font-size: 13px; letter-spacing: .06em; }
+  .tile:nth-child(odd) { margin-top: 22px; }
   .btn { padding: 0 18px; font-size: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wall__track, .loader__inner img, .intro__mouse i { animation: none; }
+  .loader__inner img, .intro__mouse i { animation: none; }
 }

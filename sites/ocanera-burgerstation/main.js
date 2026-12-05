@@ -627,14 +627,168 @@ const panel = (() => {
   tick();
 }
 
-/* ================================================================ 5 · ORARI: oggi evidenziato */
+/* ================================================================ 4 · DOVE SIAMO, ORARI, FINALE */
+// testo che si mescola prima di comporsi (catalogo 046, letter_shuffle_reveal)
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+const DIGITS = '0123456789';
+function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
+  const final = el.dataset.final ?? (el.dataset.final = el.textContent);
+  if (!el.hasAttribute('aria-label') && el.tagName !== 'TD' && el.tagName !== 'TH') el.setAttribute('aria-label', final);
+  const o = { p: 0 };
+  return gsap.to(o, {
+    p: 1, duration, delay, ease: 'none',
+    onUpdate: () => {
+      const n = Math.floor(o.p * final.length);
+      el.textContent = [...final].map((ch, i) => (i < n || !/[A-Za-zÀ-ú0-9]/.test(ch) ? ch : set[(Math.random() * set.length) | 0])).join('');
+    },
+    onComplete: () => { el.textContent = final; },
+  });
+}
+
+// le sette foto: mazzo che si distribuisce (catalogo 037/043), poi scorrono con lo scroll inclinandosi con la velocità
+{
+  const gal = $('.gallery');
+  const track = $('.gallery__track');
+  const tiles = $$('.tile', track);
+  const tilt = [-3, 2, -2, 3, -1, 2, -3];
+  if (reducedMotion) {
+    gsap.set(tiles, { rotate: (i) => tilt[i] });
+  } else {
+    gsap.set(tiles, { autoAlpha: 0 });
+    ScrollTrigger.create({
+      trigger: gal, start: 'top 82%', once: true,
+      onEnter: () => {
+        const g = gal.getBoundingClientRect();
+        const cx = g.left + g.width / 2, cy = g.top + g.height / 2;
+        gsap.fromTo(tiles, {
+          autoAlpha: 1,
+          x: (i, t) => { const r = t.getBoundingClientRect(); return cx - (r.left + r.width / 2); },
+          y: (i, t) => { const r = t.getBoundingClientRect(); return cy - (r.top + r.height / 2) + 40; },
+          rotate: (i) => (i - 3) * 9, scale: 0.72,
+        }, {
+          x: 0, y: 0, rotate: (i) => tilt[i], scale: 1, duration: 1.4, ease: 'expo.out', stagger: { each: 0.07, from: 'center' },
+        });
+      },
+    });
+    const skewTo = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3' });
+    const settle = gsap.delayedCall(0.14, () => skewTo(0)).pause();
+    gsap.fromTo(track, { x: () => innerWidth * 0.12 }, {
+      x: () => -(track.scrollWidth - innerWidth * 0.88), ease: 'none',
+      scrollTrigger: {
+        trigger: gal, start: 'top bottom', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true,
+        onUpdate: (self) => { skewTo(gsap.utils.clamp(-9, 9, self.getVelocity() / -280)); settle.restart(true); },
+      },
+    });
+    // dentro ogni foto l'immagine scorre al contrario: profondità
+    $$('.tile img').forEach((img) => gsap.fromTo(img, { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: { trigger: gal, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    // inclinazione 3D sotto il mouse (catalogo 039); su touch resta il movimento a scroll
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      tiles.forEach((t) => {
+        const rx = gsap.quickTo(t, 'rotationX', { duration: 0.5, ease: 'power3' });
+        const ry = gsap.quickTo(t, 'rotationY', { duration: 0.5, ease: 'power3' });
+        gsap.set(t, { transformPerspective: 700 });
+        t.addEventListener('pointermove', (e) => {
+          const r = t.getBoundingClientRect();
+          ry(((e.clientX - r.left) / r.width - 0.5) * 22);
+          rx(-((e.clientY - r.top) / r.height - 0.5) * 22);
+        });
+        t.addEventListener('pointerleave', () => { rx(0); ry(0); });
+      });
+    }
+  }
+}
+
+// dove siamo: lettere dell'indirizzo che cadono in ordine casuale (catalogo 027), telefono che si compone
+{
+  const link = $('.ordina__addr a');
+  link.setAttribute('aria-label', 'Via Francesco Cilea, 119: apri in Google Maps');
+  const chars = $$('.addr__l', link).flatMap((l) => splitText(l, 'chars'));
+  const tel = $('.ordina__tel');
+  tel.setAttribute('aria-label', 'Chiama 081 1827 1898');
+  if (!reducedMotion) {
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.ordina__grid', start: 'top 78%' } });
+    tl.add(scramble($('.ordina [data-scramble]'), { duration: 0.8 }), 0)
+      .from(chars, { yPercent: -130, rotate: () => gsap.utils.random(-25, 25), opacity: 0, duration: 1, ease: 'bounce.out', stagger: { each: 0.035, from: 'random' } }, 0.1)
+      .from('.addr__arrow', { scale: 0, rotate: -90, duration: 0.6, ease: 'back.out(3)' }, 0.9)
+      .from('.ordina__cap', { y: 20, opacity: 0, duration: 0.6, ease: 'power3.out' }, 1)
+      .add(scramble(tel, { duration: 1, set: DIGITS }), 1.05)
+      .fromTo(tel, { '--u': 0 }, { '--u': 1, duration: 0.8, ease: 'expo.inOut' }, 1.2)
+      .from('.ordina__ctas .btn', { y: 40, scale: 0.7, opacity: 0, duration: 0.7, ease: 'back.out(2)', stagger: 0.08 }, 1.3);
+  }
+}
+
+// orari: la tabella si costruisce riga per riga; la riga di oggi si accende per ultima
 {
   const rows = $$('.orari tbody tr');
   const day = (new Date().getDay() + 6) % 7; // lunedì = 0
   rows[day]?.classList.add('is-today');
-  gsap.from('.ordina__addr', { yPercent: 30, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.ordina__addr', start: 'top 85%' } });
-  gsap.from(rows, { x: 30, opacity: 0, duration: 0.7, stagger: 0.05, ease: 'power3.out', scrollTrigger: { trigger: '.orari', start: 'top 80%' } });
-  gsap.from('.finale__logo', { scale: 0.7, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.finale', start: 'top 70%' } });
+  if (!reducedMotion) {
+    const cells = rows.map((r) => [...r.children]);
+    gsap.set(rows, { '--l': '0%' });
+    gsap.set(cells.flat(), { opacity: 0 });
+    if (rows[day]) gsap.set(rows[day], { '--hl': '0%' });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.orari', start: 'top 78%' } });
+    tl.add(scramble($('.orari [data-scramble]'), { duration: 0.8 }), 0)
+      .to(rows, { '--l': '100%', duration: 0.7, ease: 'power2.inOut', stagger: 0.07 }, 0.1);
+    cells.forEach((cs, i) => cs.forEach((c, k) => {
+      tl.set(c, { opacity: 1 }, 0.35 + i * 0.07 + k * 0.08);
+      tl.add(scramble(c, { duration: 0.55, set: k ? DIGITS : GLYPHS }), 0.35 + i * 0.07 + k * 0.08);
+    }));
+    if (rows[day]) tl.to(rows[day], { '--hl': '100%', duration: 0.7, ease: 'expo.inOut' }, '>-0.1');
+  }
+}
+
+// finale: il logo si condensa da liquido; al passaggio del mouse (o al tocco) si trasforma nell'oca
+{
+  const mark = $('.finale__mark');
+  const morph = $('.finale__morph');
+  const logo = $('.finale__logo');
+  const oca = $('.finale__oca');
+  const disp = $('#liquid feDisplacementMap');
+  const turb = $('#liquid feTurbulence');
+  const liquid = { s: 0, f: 0 };
+  const applyL = () => {
+    disp.setAttribute('scale', liquid.s.toFixed(1));
+    turb.setAttribute('baseFrequency', `${(0.012 + liquid.f * 0.012).toFixed(4)} ${(0.03 + liquid.f * 0.03).toFixed(4)}`);
+  };
+  const line = $('.finale__line');
+  const lineChars = splitText(line, 'chars');
+
+  if (!reducedMotion) {
+    gsap.timeline({ scrollTrigger: { trigger: '.finale', start: 'top 65%' } })
+      .fromTo(liquid, { s: 220, f: 1 }, { s: 0, f: 0, duration: 2, ease: 'expo.out', onUpdate: applyL }, 0)
+      .fromTo(logo, { opacity: 0, scale: 1.3 }, { opacity: 1, scale: 1, duration: 1.5, ease: 'expo.out' }, 0)
+      .from(lineChars, { yPercent: 110, opacity: 0, duration: 0.8, ease: 'back.out(2)', stagger: 0.03 }, 0.6)
+      .from('.finale__ctas .btn', { y: 30, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1 }, 1);
+
+    const tl = gsap.timeline({ paused: true })
+      .to(liquid, { s: 110, f: 0.7, duration: 0.35, ease: 'power2.in', onUpdate: applyL }, 0)
+      .fromTo(logo, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0.65, duration: 0.35, ease: 'power2.in' }, 0.08)
+      .fromTo(oca, { opacity: 0, scale: 0.35, rotate: -40 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.7, ease: 'back.out(1.8)' }, 0.3)
+      .to(liquid, { s: 0, f: 0, duration: 0.7, ease: 'expo.out', onUpdate: applyL }, 0.36);
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const toggle = () => (tl.progress() > 0.5 && !tl.reversed() ? tl.reverse() : tl.play());
+    if (fine) {
+      mark.addEventListener('pointerenter', () => tl.play());
+      mark.addEventListener('pointerleave', () => tl.reverse());
+      const rx = gsap.quickTo(morph, 'rotationX', { duration: 0.6, ease: 'power3' });
+      const ry = gsap.quickTo(morph, 'rotationY', { duration: 0.6, ease: 'power3' });
+      mark.addEventListener('pointermove', (e) => {
+        const r = mark.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - 0.5) * 24);
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 24);
+      });
+      mark.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    } else {
+      // touch: si trasforma da solo ogni tanto mentre è a schermo, e al tocco
+      const loop = gsap.delayedCall(3.2, function again() { toggle(); loop.restart(true); }).pause();
+      ScrollTrigger.create({ trigger: '.finale', start: 'top 60%', end: 'bottom top', onToggle: (s) => (s.isActive ? loop.restart(true) : loop.pause()) });
+      mark.addEventListener('click', () => { toggle(); loop.restart(true); });
+    }
+    mark.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    // lettere che saltano al passaggio (catalogo 041)
+    line.addEventListener('pointerenter', () => gsap.fromTo(lineChars, { yPercent: 0 }, { yPercent: -28, duration: 0.18, ease: 'power2.out', yoyo: true, repeat: 1, stagger: 0.025, overwrite: true }));
+  }
 }
 
 /* ================================================================ BOOT */
