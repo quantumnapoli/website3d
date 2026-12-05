@@ -47,6 +47,33 @@
         ],
         "createdAt": "2026-12-01T16:20:28.341Z",
         "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "sites/ocanera-burgerstation/index.html"
+        ],
+        "createdAt": "2026-12-05T15:52:02.829Z",
+        "reason": "Falsi positivi: testo giallo su nero e bianco su sezioni nere colorate via JS/classe is-dark; il detector non vede lo sfondo reale"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "sites/ocanera-burgerstation/index.html"
+        ],
+        "createdAt": "2026-12-05T15:52:02.832Z",
+        "reason": "Logo del gate a opacity 0 solo all'avvio: GSAP lo porta a 1 durante l'arrivo"
+      },
+      {
+        "rule": "all-caps-body",
+        "value": "*",
+        "files": [
+          "sites/ocanera-burgerstation/index.html"
+        ],
+        "createdAt": "2026-12-05T15:52:02.835Z",
+        "reason": "Frase-manifesto in display Anton 32-74px accesa parola per parola allo scroll: trattamento titolo, non corpo testo"
       }
     ]
   }
