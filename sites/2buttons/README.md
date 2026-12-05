@@ -225,6 +225,8 @@ Test eseguiti in locale con Chromium headless + SwiftShader (GPU software: valor
 | Senza WebGL | pulsanti in CSS fisico, ritratti fotografici, contenuti completi |
 | Tastiera | Tab: Precision → Instinct → "Entra senza scegliere"; il resto della pagina è `inert` durante il cancello; dopo la scelta il fuoco va al titolo |
 | Modulo | campi vuoti → messaggi accanto ai campi e fuoco sul primo errore; invio → POST reale `form-name=contatto` con profilo e modalità |
+| Online (`test-sites.mjs --remote`) | PASS su https://2buttons-final.netlify.app |
+| Netlify Forms | form `contatto` rilevato con tutti i campi e honeypot; invio di prova ricevuto nel pannello e poi cancellato |
 | Indietro del browser | ritorna alla sezione precedente (hash + `popstate`) senza riaprire il cancello |
 
 Problemi trovati e corretti durante la QA: cappello dei pulsanti invisibile (profili Lathe invertiti, normali verso

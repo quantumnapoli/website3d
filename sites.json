@@ -323,7 +323,7 @@
       "sector": "studio",
       "netlify": "2buttons-final",
       "url": "https://2buttons-final.netlify.app",
-      "status": "wip",
+      "status": "live",
       "lab": false,
       "category": "Immersive Digital Experience Studio",
       "concept": "Due pulsanti, una decisione: particelle, pulsanti fisici e due modalità (Precision e Instinct)",
@@ -331,7 +331,8 @@
         "bg": "#080808",
         "fg": "#f2f1ed",
         "accent": "#244bff"
-      }
+      },
+      "siteId": "643b6861-09d0-4190-ab6a-4b3bf44243cf"
     }
   ]
 }
