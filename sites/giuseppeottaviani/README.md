@@ -132,5 +132,5 @@ in `raw/giuseppeottaviani/arena/`.
 
 ## Stato e note
 
-- Stato: in produzione (concept, `noindex`)
+- Stato: **online** su https://giuseppeottaviani-3d-concept.netlify.app (Netlify, site id `419f8d60-ece6-4c7d-b2fd-0aec3e761c4e`; concept, `noindex`). Verificato dopo il deploy con `test-sites.mjs --remote` (desktop e mobile, zero errori) e screenshot.
 - Da fare prima del pitch: logo e foto stampa dal management; riaprire le fonti di `FACTS.md`.
