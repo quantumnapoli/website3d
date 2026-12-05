@@ -62,12 +62,16 @@ function impulse(seconds = 2.8, decay = 2.6) {
   return buf;
 }
 
+// volume generale: sul telefono gli altoparlanti sono vicini all'orecchio e i suoni arrivavano troppo forti
+const TOUCH = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+const LEVEL = TOUCH ? 0.4 : 0.9;
+
 function init() {
   if (ctx || !AC) return;
   ctx = new AC();
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = 0.004; comp.release.value = 0.25;
-  out = ctx.createGain(); out.gain.value = enabled ? 0.9 : 0;
+  out = ctx.createGain(); out.gain.value = enabled ? LEVEL : 0;
   dry = ctx.createGain(); dry.gain.value = 1;
   const verb = ctx.createConvolver(); verb.buffer = impulse();
   wet = ctx.createGain(); wet.gain.value = 0.42;
@@ -411,7 +415,7 @@ export function setEnabled(v) {
   enabled = v;
   try { localStorage.setItem(KEY, enabled ? 'on' : 'off'); } catch { /* storage non disponibile */ }
   unlock();
-  if (out) out.gain.setTargetAtTime(enabled ? 0.9 : 0, ctx.currentTime, 0.08);
+  if (out) out.gain.setTargetAtTime(enabled ? LEVEL : 0, ctx.currentTime, 0.08);
   if (!enabled) Object.keys(hums).forEach(humStop);
   else flush();
   paintBtn();

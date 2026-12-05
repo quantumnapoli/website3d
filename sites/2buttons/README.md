@@ -10,6 +10,39 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (6 dicembre 2026): scroll a blocchi, morph sui volti, suoni più bassi su mobile, Guglielmo
+
+> Allora, sul mobile i suoni si sentono troppo forti. Ma la cosa fondamentale è che dopo la Hero dobbiamo fare alcune cose. Allora, andiamo in ordine. Nella Hero le immagini? Se ci passi con il mouse o con il dito da mobile, si devono, devono avere un, un piccolo morphing. Se clicco e tengo premuto, va benissimo come appena. Dopodiché, se scrollo, devi creare proprio dei blocchi. Quindi, appena scrolli, il blocco successivo ti deve dare il primo testo. Non si può fermare lo scroll a, a uno spazio vuoto. Mai, mai. Quindi tutti i blocchi con i testi, se scrollo, se si ferma al, se supera un minimo il 3% di quel, di quel blocco, deve andare al, al blocco successivo. Se riscrollo, va al blocco precedente. Vai lì da solo, eh. Dopodiché devi sistemare il taglio della foto di Guglielmo da mobile.
+
+Come è stata applicata:
+
+- **Suoni più bassi su mobile**: sui dispositivi a tocco (`hover: none` e `pointer: coarse`) il volume generale scende
+  da 0,9 a 0,4 (`LEVEL` in `sound.js`). Vale per tutti i suoni e per la musica del mixer, che passa dallo stesso bus.
+- **Morph sui volti al passaggio** (shader dei volti, al posto della sola lente): attorno al mouse, o al dito, il volto
+  si deforma come un liquido. I punti girano in un piccolo vortice, si increspano in onde che si allargano e sono
+  trascinati nel verso del movimento (uniform `uMVel`, il ritardo tra puntatore e lente); quando il puntatore se ne va
+  tornano al loro posto. Col dito il morph segue il tocco anche mentre l'anello del "Touch and hold" si carica e si
+  spegne solo quando il ricordo si apre. Il click and hold non è cambiato.
+- **Scroll a blocchi in tutto il sito** (`SNAP` in `main.js`): ogni sezione dichiara le sue fermate, cioè i punti in cui
+  un testo è fermo e leggibile (le frasi del manifesto, ogni scheda del portfolio, ogni territorio, la parola composta
+  di "Two buttons", le schede del metodo, ogni tappa del percorso, le collaborazioni, il contatto, il fondo).
+  - Rotella e trackpad: **un gesto, un blocco**; l'inerzia del trackpad non fa saltare altri blocchi, uno scatto nuovo
+    sì (anche mentre la pagina sta ancora andando: si accoda). Dito: basta trascinare il **3% dello schermo** e la
+    pagina va da sola al blocco successivo; nel verso opposto torna al precedente. Tastiera: frecce, Pagina su/giù,
+    spazio, Inizio e Fine.
+  - Dalla hero il primo gesto porta al **primo testo** (il salto nell'iperspazio si vede durante il viaggio).
+  - **Mai su uno spazio vuoto**: se lo scroll si ferma tra due blocchi (barra laterale, ripristino della pagina), dopo
+    un attimo va da solo al blocco più vicino nel verso del movimento appena superato il 3% del tratto. Le voci del
+    menu arrivano sul primo blocco con il testo della sezione.
+  - Spento durante la presentazione, nel mixer aperto e nei ricordi. Con `prefers-reduced-motion` lo scroll resta
+    quello normale del browser (nessuna animazione automatica).
+- **Guglielmo su mobile**: capelli e barba scuri lasciavano la testa tagliata su una linea dritta e piatta in alto. Il
+  campionamento ora tiene un minimo di punti sui capelli (`hairFloor`) e fa sfumare il colletto bianco verso il basso
+  (`bodyFade`), così la sagoma è intera; su mobile il volto scende un poco e non tocca più "Design strategy agency".
+- **Nitidezza con la musica** (difetto trovato nella verifica): con la base accesa i volti restavano sempre sfocati,
+  perché l'energia dei bassi è quasi costante. Ora spinge le particelle solo sul colpo (l'energia sopra la sua media
+  lenta) e con un massimo basso: i volti restano nitidi.
+
 ### Revisione del committente (6 dicembre 2026): traslazione più lenta e colorata, "Welcome to 2Buttons"
 
 > Allora, la traslazione deve essere più lenta e molto più figa: o fai un cambio colore dei pallini che poi ritornano a essere bianchi.
@@ -318,12 +351,15 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
     punto giusto (`fit()` in `sound.js`).
 - **Hero**: i due volti interi affiancati al centro (su mobile in diagonale), i nomi "01 Massimo" e "02 Guglielmo" sotto
   (su mobile accanto, nel vuoto), "Scroll" in basso. Nessun trascinamento.
-  - Effetti (leggeri): una **lente** stretta che scosta e accende appena le particelle sotto il puntatore; una fascia
+  - Effetti (leggeri): un **morph liquido** sotto il puntatore o il dito (piccolo vortice e onde, poi i punti tornano
+    al loro posto) con al centro una lente stretta che scosta e accende appena le particelle; una fascia
     di luce sottile che scende sulle facce ogni 7 secondi; passando su un tasto, una fascia dell'altro colore (`hoverFx()`).
   - **Click and hold sul volto** (o sul nome): un cerchio segue il puntatore, l'anello si carica, il volto si scompone e
     ne escono i ricordi di quella persona, che restano finché si tiene premuto (`world.js`, vedi la revisione).
 - **Scroll dalla hero** (pinnata): le facce si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
   lampo bianco, e dal lampo rinascono i due bottoni.
+- **Scroll a blocchi**: dopo la hero la pagina va da sola di blocco in blocco (un gesto o il 3% di trascinamento),
+  avanti e indietro, e non si ferma mai tra due testi (vedi la revisione).
 - **I due bottoni ci seguono in tutto il sito**: le sfere blu e rossa raggiungono i punti di ancoraggio (`.oa` blu, `.ob`
   rosso) della zona `[data-orbs]` più vicina al centro dello schermo.
 - **Sezioni** (testi in inglese, scritti minimal): manifesto (a scatti: una frase ogni 70 vh, 55 su mobile, con colore e suono di cambio), "Don’t watch. Step in.", servizi, "Two buttons. One
@@ -365,6 +401,11 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   da tastiera, mood soft/hard/rock (suoni e aspetto), accensione e spegnimento, ricordi di Guglielmo con la house a
   tempo; zero errori in console. Livelli misurati su tutte e sette le basi: ogni canale suona, picco del master sotto 0,9.
   Con `?debug` ci sono `__bgm` (motore) e `__mixer()`.
+- Scroll a blocchi verificato il 6 dicembre: desktop 1440×900 con la rotella, 40 fermate su 40 esatte, ognuna con un
+  testo (contact sheet); mobile 390×844 con swipe di 60 px, 42 su 42; swipe all'indietro, frecce, Pagina su, Inizio,
+  menu "Contact", fermata a metà e al 2% di un tratto, inerzia del trackpad (un blocco), tre scatti distinti (tre
+  blocchi); "Touch and hold" sul volto ancora valido; reduced motion e senza WebGL senza errori. Con `?debug` ci sono
+  `__SNAP` (fermate in `__SNAP.list`) e `__snapGo(1)`.
 - `?world=0` o `?world=1` (con `?pick=…`): tiene premuto il volto di Massimo o di Guglielmo per 4,5 s appena la hero è
   pronta. Con `?debug` ci sono anche `__faceRect(i)`, `__worlds()`, `__DEC`, `__HOLD`, `__MOVE`.
 - Verificati il 5 dicembre su desktop 1440×900 e mobile 390×844: glitch e frantumazione di "unforgettable.", particelle
@@ -395,8 +436,8 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   serve un altro nome o un dominio proprio. `2buttonsnew` non esiste più nella repo; il sito Netlify omonimo va
   cancellato dalla dashboard.
 - Stato: loader, scelta coi due bottoni, presentazione letta con suoni minimal, "unforgettable." che si frantuma nei
-  volti, traslazione punto per punto, "Welcome", click and hold con i ricordi (rock e house), mixer con sette basi e tre
-  mood, manifesto a scatti e homepage completa (in inglese).
+  volti, traslazione punto per punto, "Welcome", morph al passaggio, click and hold con i ricordi (rock e house), mixer
+  con sette basi e tre mood, scroll a blocchi in tutto il sito e homepage completa (in inglese).
 - Ricordi, come rigenerarli: `media/mem/` contiene 32 WebP 1200×750 (circa 1,1 MB). Sorgenti: screenshot dei siti
   indice e libreria effetti serviti in locale dai rami indicati nella revisione, pagine di codice rese con Pygments,
   documenti Markdown resi a pagina; poi rovinatura con Pillow (desaturazione, sfocatura, neri sollevati, JPEG a qualità

@@ -53,6 +53,7 @@ function track(promises) {
 // Coordinate normalizzate: altezza del ritaglio = 1, x centrata, y = 0 in alto.
 const HEAD_V = 0.4; // il mento cade al 40% dell'altezza (mezzo busto a braccia conserte)
 
+const smoothstepJ = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 function samplePersona(img, n, opt = {}) {
   // Punteggiato a diffusione d'errore: la luce del volto diventa densità di punti
   // (come un'incisione), invece di punti a caso tinti più o meno chiari. Si legge molto meglio.
@@ -116,13 +117,18 @@ function samplePersona(img, n, opt = {}) {
   let sum = 0;
   for (let y = 0; y < H; y++) {
     const wy = y < faceY * 1.08 ? 1.15 : 0.85;
+    const yv = y / H;
+    // capelli scuri: un minimo di punti anche dove la foto è nera, così la sagoma della testa non si taglia
+    const hf = opt.hairFloor ? opt.hairFloor[0] * (1 - smoothstepJ(opt.hairFloor[1], opt.hairFloor[2], yv)) : 0;
+    // corpo che sfuma verso il basso: niente bordo netto del ritaglio sul colletto
+    const bf = opt.bodyFade ? 1 - smoothstepJ(opt.bodyFade[0], opt.bodyFade[1], yv) * opt.bodyFade[2] : 1;
     for (let x = 0; x < W; x++) {
       const k = y * W + x;
       if (alpha[k] < 0.3) continue;
       // inchiostro: dove la foto è scura i punti si addensano (incisione nera su fondo colorato)
       const tt = opt.invert ? 1 - tone[k] : tone[k];
-      const fl = opt.floor ?? 0.04;
-      let v = alpha[k] * (fl + (1 - fl) * Math.pow(tt, opt.gamma ?? 1.45)) * wy;
+      const fl = Math.max(opt.floor ?? 0.04, hf);
+      let v = alpha[k] * (fl + (1 - fl) * Math.pow(tt, opt.gamma ?? 1.45)) * wy * bf;
       // contorno della figura più marcato, così la sagoma si legge anche dove la foto è chiara
       if (opt.outline && (A(x + 3 * UP, y) < 0.5 || A(x - 3 * UP, y) < 0.5 || A(x, y + 3 * UP) < 0.5 || A(x, y - 3 * UP) < 0.5)) v += 0.55;
       dens[k] = v; sum += v;
@@ -190,7 +196,7 @@ float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
 const faceVert = /* glsl */`
 uniform float uTime, uSize, uScale, uReveal, uDim, uCut, uScatter, uWarp, uExplode, uBoom, uPulse, uCharge, uGlitch;
 uniform float uHov, uHovY, uTintAmt, uTintR, uLens, uLensR, uFull, uMove, uScale2, uDirX, uDecomp;
-uniform vec3 uOrigin, uOrigin2, uMouse; uniform vec2 uTintO;
+uniform vec3 uOrigin, uOrigin2, uMouse; uniform vec2 uTintO, uMVel;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec3 aTo; attribute vec3 aLE2;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
 varying float vMC; varying float vMH;
@@ -248,12 +254,23 @@ void main(){
   float tn = uTintAmt * (1. - smoothstep(uTintR - 2.2, uTintR, td));
   p += aDir * tn * (.006 + aRnd.y * .02) * (1. + sin(uTime * 5. + aRnd.w * 30.)) * uScale;
   vTint = tn;
-  // lente del puntatore: attorno al mouse (o al dito) i punti si scostano e si accendono
+  // morph al passaggio del mouse (o del dito): attorno al puntatore il volto si deforma come un liquido. I punti girano
+  // in un piccolo vortice, si increspano in onde che si allargano e sono trascinati nel verso del movimento; quando il
+  // puntatore se ne va tornano al loro posto. Al centro resta la lente: i punti si scostano e si accendono.
   vec2 dm = p.xy - uMouse.xy; float dl = length(dm);
+  vec2 nd = dm / max(dl, 1e-3);
+  float lr = uLensR * 3.;
+  float mf = uLens * pow(1. - smoothstep(0., lr, dl), 1.4);
+  float sa = mf * (.7 + .25 * sin(uTime * 1.6 + aRnd.w * 1.5));
+  float cs = cos(sa), sn = sin(sa);
+  vec2 rd = vec2(dm.x * cs - dm.y * sn, dm.x * sn + dm.y * cs);
+  float rip = sin(dl / lr * 15. - uTime * 6.5) * mf;
+  p.xy = uMouse.xy + rd + nd * rip * lr * .045 + uMVel * mf * .6;
+  p.z += rip * .05 + mf * .1;
   float ln = uLens * (1. - smoothstep(0., uLensR, dl));
-  p.xy += dm / max(dl, 1e-3) * ln * uLensR * .08 * (.4 + aRnd.y);
+  p.xy += nd * ln * uLensR * .08 * (.4 + aRnd.y);
   p.z += ln * .2;
-  vLens = ln;
+  vLens = max(ln, mf * (.35 + .25 * rip));
   // salto nell'iperspazio (scroll dalla hero)
   float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
   p.xy *= 1. + w * 1.3;
@@ -416,7 +433,7 @@ const LENS = { f: 0, on: false, pos: new THREE.Vector3(99, 99, 0) };
 // la musica di fondo (music.js) e il suo mixer (mixer.js); BEAT: i bassi della base fanno respirare i volti
 const bgm = createMusic({ sfx, isMobile });
 let mixer = null;
-const BEAT = { v: 0 };
+const BEAT = { v: 0, avg: 0 };
 const MOVE = { a: 0, b: 0 }; // traslazione punto per punto: Massimo (a), poi Guglielmo (b)
 const DEC = [{ v: 0 }, { v: 0 }]; // scomposizione dei volti tenendo premuto
 const layout = { visH: 1, visW: 1, from: [[0, 0], [0, 0]], side: [[0, 0], [0, 0]], to: [[0, 0], [0, 0]], H0: 1, H1: 1, wide: true };
@@ -459,7 +476,8 @@ function computeLayout() {
     layout.from = [[-w / 2, h / 2 - h * 0.03], [w / 2, -h / 2 + layout.H0]];
     layout.side = [[-w * 0.3, h / 2 - h * 0.02], [w * 0.3, -h / 2 + layout.H1 * 1.02]];
     const top = h / 2 - h * 0.08;
-    layout.to = [[-w * 0.14, top], [w * 0.14, top - layout.H1 * 0.92]];
+    // Guglielmo un poco più in basso: la testa non tocca "Design strategy agency"
+    layout.to = [[-w * 0.14, top], [w * 0.14, top - layout.H1 * 0.92 - h * 0.035]];
   }
   people.forEach((p) => {
     p.u.uSize.value = (wide ? 32 : 24) * stage.renderer.getPixelRatio() * Math.sqrt(window.innerHeight / 900);
@@ -535,7 +553,10 @@ function buildScene(imgs) {
     const ld = samplePersona(limg, N, { up: 1, headV: 0.8, lumMask: true, gamma: 1.9, detail: 1.1 });
     // volto intero (foto vera, stessa inquadratura): stesso numero di punti, abbinati per altezza
     // così nella ricostruzione ogni punto si muove soprattutto di lato
-    const fd = samplePersona(fimg, N, { up: 1, headV: 0.66, gamma: 2.3, detail: 1.4, floor: 0 });
+    // Guglielmo ha capelli e barba scuri: la soglia minima sulla testa ne tiene la sagoma, e il colletto bianco sfuma
+    const fd = samplePersona(fimg, N, idx
+      ? { up: 1, headV: 0.66, gamma: 2.1, detail: 1.4, floor: 0, hairFloor: [0.16, 0.44, 0.6], bodyFade: [0.62, 0.92, 0.85] }
+      : { up: 1, headV: 0.66, gamma: 2.3, detail: 1.4, floor: 0 });
     const byY = (arr) => Array.from({ length: N }, (_, i) => i).sort((a, b) => arr[b * 3 + 1] - arr[a * 3 + 1]);
     const oL = byY(ld.pos), oF = byY(fd.pos);
     const to = new Float32Array(N * 3), le2 = new Float32Array(N * 3);
@@ -562,7 +583,7 @@ function buildScene(imgs) {
     const u = {
       uTime: f(0), uSize: f(30), uScale: f(1), uReveal: f(0), uDim: f(1), uCut: f(0), uScatter: f(0), uWarp: f(0), uExplode: f(0),
       uBoom: f(0), uPulse: f(0), uCharge: f(0), uGlitch: f(0), uHov: f(0), uHovY: f(-1), uTintAmt: f(0), uTintR: f(0), uLens: f(0), uLensR: f(1), uFull: f(0), uMove: f(0), uScale2: f(1), uDirX: f(1), uDecomp: f(0), uOrigin2: f(new THREE.Vector3()),
-      uOrigin: f(new THREE.Vector3()), uMouse: f(new THREE.Vector3(99, 99, 0)), uTintO: f(new THREE.Vector2()),
+      uOrigin: f(new THREE.Vector3()), uMouse: f(new THREE.Vector3(99, 99, 0)), uMVel: f(new THREE.Vector2()), uTintO: f(new THREE.Vector2()),
       uHovC: f(new THREE.Vector3(...rgb('#3461ff'))), uTint: f(new THREE.Vector3(...rgb(THEMES.blue.c1))),
     };
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
@@ -617,6 +638,9 @@ function buildScene(imgs) {
   document.addEventListener('pointerleave', off);
   window.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') off(); }, { passive: true });
   window.addEventListener('pointercancel', off, { passive: true });
+  // col dito il browser può prendersi il gesto (pointercancel): il morph segue comunque il tocco finché il dito è giù
+  window.addEventListener('touchmove', (e) => { if (e.touches[0]) setPtr(e.touches[0]); }, { passive: true });
+  window.addEventListener('touchend', off, { passive: true });
 
   stage.onFrame((t, dt) => {
     bg.material.uniforms.uTime.value = t;
@@ -635,8 +659,11 @@ function buildScene(imgs) {
       o.u.uSize.value = (isMobile ? 26 : 30) * stage.renderer.getPixelRatio();
     }
     // i volti respirano sui bassi della base (solo dopo l'intro e senza riduzione del movimento)
-    const beatGoal = presDone && !reducedMotion ? Math.max(0, bgm.energy() - 0.4) * 0.9 : 0;
-    BEAT.v += (beatGoal - BEAT.v) * (beatGoal > BEAT.v ? 0.6 : 0.12);
+    // solo il colpo (l'energia dei bassi sopra la sua media lenta), mai un livello costante: i volti restano nitidi
+    const en = presDone && !reducedMotion ? bgm.energy() : 0;
+    BEAT.avg += (en - BEAT.avg) * 0.05;
+    const beatGoal = Math.min(0.16, Math.max(0, en - BEAT.avg - 0.025) * 2.2);
+    BEAT.v += (beatGoal - BEAT.v) * (beatGoal > BEAT.v ? 0.6 : 0.15);
     // camera: avvicinamento + colpo + tremolio (a riposo torna esattamente in 0, 0, 10)
     const sh = CAM.shake * 0.08;
     stage.camera.position.set(sh * (Math.sin(t * 53.1) + Math.sin(t * 31.7)) * 0.5, sh * (Math.sin(t * 47.3 + 1) + Math.sin(t * 29.1)) * 0.5, 10 - CAM.push - CAM.kick);
@@ -656,7 +683,11 @@ function buildScene(imgs) {
       p.u.uScatter.value = S.scatter; p.u.uWarp.value = S.warp;
       p.u.uPulse.value = P.pulse + BEAT.v; p.u.uCharge.value = P.charge; p.u.uBoom.value = P.boom; p.u.uGlitch.value = P.glitch; p.u.uDim.value = P.dim;
       p.u.uLens.value = LENS.f;
-      p.u.uMouse.value.lerp(LENS.pos, 1 - Math.exp(-dt * 12));
+      // scia del morph: il ritardo tra il puntatore e la lente segue il verso del movimento
+      const mvx = LENS.pos.x - p.u.uMouse.value.x, mvy = LENS.pos.y - p.u.uMouse.value.y;
+      const ml = Math.hypot(mvx, mvy), mm = p.u.uLensR.value * 1.5, mk = ml > mm ? mm / ml : 1;
+      p.u.uMVel.value.set(mvx * mk, mvy * mk);
+      p.u.uMouse.value.lerp(LENS.pos, 1 - Math.exp(-dt * 8));
     });
   });
 }
@@ -1200,6 +1231,131 @@ function reopen() {
     .to(people.map((p) => p.u.uExplode), { value: 0.05, duration: 0.45, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.25);
 }
 
+/* ------------------------------------------------------------------ */
+/* Scroll a blocchi                                                    */
+/* ------------------------------------------------------------------ */
+// Dopo la hero la pagina è una serie di blocchi, ognuno con il suo testo. Basta un piccolo scroll (rotella, dito,
+// frecce) per andare da solo al blocco successivo; nel verso opposto torna al precedente. La pagina non si ferma
+// mai su uno spazio vuoto: se lo scroll si ferma tra due blocchi (barra laterale, ancore), va a quello più vicino
+// nel verso del movimento appena superato il 3% del tratto.
+// Le fermate le dichiarano le sezioni (snapAdd): funzioni che restituiscono posizioni in px, ricalcolate a ogni
+// refresh di ScrollTrigger.
+const SNAP = { getters: [], list: [], on: false, busy: false, target: 0, last: 0, acc: 0, lastWheel: 0, lastMag: 0, tail: 0, ty: null, tx: 0, fired: false, idle: 0 };
+const snapAdd = (fn) => SNAP.getters.push(fn);
+const absTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+// blocco statico: fermata sul suo inizio (con un po' d'aria sopra); se è più alto dello schermo, altre fermate
+// finché non se ne vede la fine
+const snapEl = (el, off = 0) => el && snapAdd(() => {
+  const vh = window.innerHeight, t = absTop(el) - off * vh, h = el.offsetHeight + off * vh;
+  const r = [t];
+  if (h > vh * 1.08) {
+    for (let y = t + vh * 0.85; y < t + h - vh; y += vh * 0.85) r.push(y);
+    if (t + h - vh - r[r.length - 1] > vh * 0.3) r.push(t + h - vh); // la fine, se non è quasi già in vista
+  }
+  return r;
+});
+// scena pinnata con timeline in scrub: fermate sui tempi in cui il testo è fermo e leggibile
+const snapTl = (tl, times) => snapAdd(() => {
+  const st = tl.scrollTrigger, d = tl.duration();
+  return st ? times().map((t) => st.start + (t / d) * (st.end - st.start)) : [];
+});
+function snapBuild() {
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const all = [0, max];
+  SNAP.getters.forEach((g) => { try { all.push(...g()); } catch { /* sezione non pronta */ } });
+  const s = all.map((y) => Math.round(Math.min(max, Math.max(0, y)))).sort((a, b) => a - b);
+  SNAP.list = s.filter((y, k) => !k || y - s[k - 1] > 12);
+}
+const snapFree = () => SNAP.on && lenis && !lenis.isStopped && !document.body.classList.contains('is-locked')
+  && !document.body.classList.contains('world-open') && !(mixer && mixer.isOpen());
+const snapActive = () => snapFree() && HOLD.i < 0;
+function snapTo(y) {
+  // se la pagina sta già andando (scatti in fila) si riparte senza accelerazione, così il moto resta continuo
+  const chained = SNAP.busy;
+  SNAP.busy = true; SNAP.target = y;
+  const dist = Math.abs(y - window.scrollY) / window.innerHeight;
+  // tratti lunghi (il salto dalla hero) più lenti, i blocchi vicini rapidi
+  const duration = Math.min(2.4, 0.8 + dist * 0.3);
+  const easing = chained ? (t) => 1 - Math.pow(1 - t, 3) : (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  lenis.scrollTo(y, { duration, easing, lerp: 0, lock: true, force: true,
+    onComplete: () => { clearTimeout(SNAP.dog); SNAP.busy = false; SNAP.last = y; SNAP.tail = performance.now() + 1500; } });
+  // sicurezza: se l'animazione non si chiude (uno scroll nativo del browser che la contrasta), si arriva comunque
+  clearTimeout(SNAP.dog);
+  SNAP.dog = setTimeout(() => {
+    if (!SNAP.busy || SNAP.target !== y) return;
+    lenis.scrollTo(y, { immediate: true, force: true });
+    SNAP.busy = false; SNAP.last = y;
+  }, duration * 1000 + 600);
+}
+function snapGo(dir) {
+  if (!SNAP.list.length) snapBuild();
+  const from = SNAP.busy ? SNAP.target : window.scrollY;
+  const y = dir > 0 ? SNAP.list.find((v) => v > from + 4) : [...SNAP.list].reverse().find((v) => v < from - 4);
+  if (y !== undefined) snapTo(y);
+}
+// la prima fermata da quel punto in giù (ancore del menu: si arriva sempre su un testo)
+const snapAt = (top) => { if (!SNAP.list.length) snapBuild(); return SNAP.list.find((v) => v >= top - 4) ?? SNAP.list[SNAP.list.length - 1]; };
+// rete di sicurezza: a scroll fermo, mai tra due blocchi
+function snapSettle() {
+  if (!snapActive() || SNAP.busy || !SNAP.list.length) return;
+  const y = window.scrollY, L = SNAP.list;
+  if (L.some((v) => Math.abs(v - y) <= 3)) { SNAP.last = L.find((v) => Math.abs(v - y) <= 3); return; }
+  const b = L.find((v) => v > y), a = [...L].reverse().find((v) => v < y);
+  if (a === undefined || b === undefined) { snapTo(a ?? b); return; }
+  const f = (y - a) / (b - a);
+  snapTo(y >= SNAP.last ? (f > 0.03 ? b : a) : (1 - f > 0.03 ? a : b));
+}
+function setupSnap() {
+  if (SNAP.on || !lenis) return;
+  SNAP.on = true;
+  snapBuild();
+  ScrollTrigger.addEventListener('refresh', snapBuild);
+  const inUi = (t) => t && t.closest && t.closest('.mixer, [data-lenis-prevent], .world, input, textarea, select');
+  // rotella e trackpad: un gesto, un blocco. L'inerzia del trackpad dopo lo scatto non conta; un nuovo gesto sì
+  // (pausa di 200 ms o una spinta più forte), anche mentre la pagina sta ancora andando: si accoda al blocco dopo
+  window.addEventListener('wheel', (e) => {
+    if (!snapActive() || inUi(e.target) || e.ctrlKey) return;
+    e.preventDefault(); e.stopPropagation();
+    const now = performance.now(), gap = now - SNAP.lastWheel;
+    SNAP.lastWheel = now;
+    const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+    const mag = Math.abs(d), fresh = gap > 200 || mag > SNAP.lastMag * 1.6 + 4;
+    SNAP.lastMag = mag;
+    if (!fresh && (SNAP.busy || now < SNAP.tail)) { SNAP.acc = 0; return; }
+    if (gap > 200) SNAP.acc = 0;
+    SNAP.acc += d;
+    if (Math.abs(SNAP.acc) >= 24) { snapGo(Math.sign(SNAP.acc)); SNAP.acc = 0; SNAP.tail = performance.now() + 1500; SNAP.lastMag = Infinity; }
+  }, { passive: false, capture: true });
+  // dito: basta trascinare il 3% dello schermo; il blocco parte subito, senza aspettare che il dito si alzi
+  window.addEventListener('touchstart', (e) => {
+    // sul volto il dito può essere l'inizio di un "tieni premuto": se si sposta, il tieni premuto si annulla e scorre
+    SNAP.ty = !snapFree() || inUi(e.target) || e.touches.length > 1 ? null : e.touches[0].clientY;
+    if (SNAP.ty !== null) { SNAP.tx = e.touches[0].clientX; SNAP.fired = false; }
+  }, { passive: true, capture: true });
+  window.addEventListener('touchmove', (e) => {
+    if (SNAP.ty === null || !snapActive()) return;
+    const dy = SNAP.ty - e.touches[0].clientY, dx = SNAP.tx - e.touches[0].clientX;
+    if (Math.abs(dy) < Math.abs(dx) * 0.8) return;
+    if (e.cancelable) e.preventDefault();
+    if (!SNAP.fired && Math.abs(dy) > window.innerHeight * 0.03) { SNAP.fired = true; snapGo(Math.sign(dy)); }
+  }, { passive: false, capture: true });
+  // tastiera: frecce, Pagina su/giù, spazio, Inizio/Fine
+  window.addEventListener('keydown', (e) => {
+    if (!snapActive() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const t = e.target;
+    if (inUi(t) || (t.closest && t.closest('[role="slider"], [contenteditable]'))) return;
+    const k = e.key;
+    if (k === ' ' && t.closest && t.closest('a, button')) return;
+    let dir = 0;
+    if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) dir = 1;
+    else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) dir = -1;
+    else if (k === 'Home' || k === 'End') { e.preventDefault(); snapTo(k === 'Home' ? 0 : SNAP.list[SNAP.list.length - 1]); return; }
+    if (!dir) return;
+    e.preventDefault(); snapGo(dir);
+  });
+  lenis.on('scroll', () => { clearTimeout(SNAP.idle); SNAP.idle = setTimeout(snapSettle, 220); });
+}
+
 let scrollReady = false;
 function setupScroll() {
   if (scrollReady) return;
@@ -1230,6 +1386,7 @@ function setupScroll() {
   }
   setupSections();
   ScrollTrigger.refresh();
+  setupSnap();
 }
 /* ------------------------------------------------------------------ */
 /* Sezioni 02–08 del brief                                             */
@@ -1436,6 +1593,7 @@ function setupSections() {
       const N = steps.length;
       const STEP = isMobile ? 55 : 70; // vh di scroll per blocco: circa il 2% della pagina
       mf.style.height = `calc(${N * STEP}vh + 100svh)`;
+      snapAdd(() => { const t = absTop(mf), sp = window.innerHeight * STEP / 100; return steps.map((_, k) => t + k * sp + sp * 0.05); });
       const eye = $('.js-mf-eye', mf), eyeTxt = eye.textContent;
       // colori dei blocchi: il testo passa tra bianco e tinte chiare del tema, l'alone di fondo cambia colore e posto
       const tone = (k) => {
@@ -1538,12 +1696,13 @@ function setupSections() {
     const endAt = 0.2 + n * 2;
     tl.fromTo('.pf__end', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5 }, endAt)
       .to({}, { duration: 0.8 });
+    snapTl(tl, () => [...starts.map((s) => s + 1.15), endAt + 0.75]);
     // categorie del wireframe: si accende quella della card aperta; un click porta alla prima card della categoria
     const cats = $$('.js-cat', pf);
     cats.forEach((b) => b.addEventListener('click', () => {
       const st = tl.scrollTrigger;
-      const y = st.start + ((starts[+b.dataset.first] + 1.05) / tl.duration()) * (st.end - st.start);
-      if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo(0, y);
+      const y = st.start + ((starts[+b.dataset.first] + 1.15) / tl.duration()) * (st.end - st.start);
+      if (SNAP.on) snapTo(Math.round(y)); else if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo(0, y);
     }));
     // quale card stanno aprendo i bottoni (dopo l'ultima tornano sulla prima, poi seguono il footer)
     let lastA = -1;
@@ -1560,6 +1719,7 @@ function setupSections() {
 
   // 04 TERRITORI — scena pinnata: titoli che ruotano in 3D (031), indice e contatore,
   // e una nuvola di particelle che prende una forma diversa per ogni territorio
+  snapEl($('.wd__intro'), 0.08);
   const svx = $('.svx');
   if (svx && !reducedMotion) {
     const titles = $$('.svx__t', svx), texts = $$('.svx__x', svx), items = $$('.svx__index li', svx);
@@ -1586,9 +1746,11 @@ function setupSections() {
       .from(titles[0], { rotationX: -90, yPercent: 40, autoAlpha: 0, duration: 0.4 }, 0)
       .from(texts[0], { autoAlpha: 0, y: 24, duration: 0.4 }, 0.1)
       .to({}, { duration: 0.5 });
+    const svxStops = [0.75];
     titles.forEach((t, i) => {
       if (!titles[i + 1]) return;
       const at = tl.duration();
+      svxStops.push(at + 1.2);
       tl.to(t, { rotationX: 90, yPercent: -40, autoAlpha: 0, duration: 0.5, ease: 'power2.in' }, at)
         .to(texts[i], { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power2.in' }, at)
         .to(state, { m: i + 1, duration: 0.9, ease: 'power2.inOut' }, at)
@@ -1596,6 +1758,7 @@ function setupSections() {
         .to(texts[i + 1], { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.55)
         .to({}, { duration: 0.6 });
     });
+    snapTl(tl, () => svxStops);
     const bst = { trigger: svx, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true };
     gsap.to('.svx__bar i', { scaleX: 1, ease: 'none', scrollTrigger: bst });
     // il blu resta all'inizio della barra, il rosso ne segue la punta
@@ -1615,7 +1778,8 @@ function setupSections() {
     });
     if (!reducedMotion) {
       const letters = shuffle($$('.cd__l > span', word));
-      ScrollTrigger.create({ trigger: cd, start: 'top top', end: 'bottom bottom', pin: '.cd__stage', pinSpacing: false });
+      const cdPin = ScrollTrigger.create({ trigger: cd, start: 'top top', end: 'bottom bottom', pin: '.cd__stage', pinSpacing: false });
+      snapAdd(() => [cdPin.start + (cdPin.end - cdPin.start) * 0.72]);
       const dist = (cd.offsetHeight - window.innerHeight) * 0.6 / letters.length;
       letters.forEach((l, i) => {
         gsap.from(l, { yPercent: 112, ease: 'power4.inOut', duration: 0.8,
@@ -1629,6 +1793,8 @@ function setupSections() {
     }
   }
   // i due pulsanti del metodo: si attivano da soli o insieme; insieme compongono la frase di sintesi
+  snapEl($('.dp__cards'), 0.1);
+  snapEl($('.dp__join'), 0.1);
   const pbs = $$('.js-pb'), pbHint = $('.js-pb-hint');
   if (pbs.length && pbHint) {
     const SYN = ['Strategy decides what needs to happen.', 'Execution makes it happen.'];
@@ -1653,6 +1819,7 @@ function setupSections() {
   }
 
   // 06 PERCORSO — pinnato: la linea si disegna, il blu corre da una tappa all'altra fino al rosso di "Act"
+  snapEl($('.fx__intro'), 0.06);
   const path = $('.path');
   if (path) {
     const steps = $$('.path__step', path), dotsEl = $$('.path__dot', path);
@@ -1684,8 +1851,9 @@ function setupSections() {
     fit();
     ScrollTrigger.addEventListener('refresh', fit);
     if (!reducedMotion) {
-      ScrollTrigger.create({ trigger: path, start: 'top top', end: 'bottom bottom', pin: '.path__stage', pinSpacing: false,
+      const pathPin = ScrollTrigger.create({ trigger: path, start: 'top top', end: 'bottom bottom', pin: '.path__stage', pinSpacing: false,
         onUpdate: (self) => set(clamp01((self.progress - 0.08) / 0.8)) });
+      snapAdd(() => steps.map((_, k) => pathPin.start + (pathPin.end - pathPin.start) * (0.1 + 0.8 * k / Math.max(1, steps.length - 1))));
     }
   }
   // fondamenta e collaborazioni: le voci entrano una dopo l'altra
@@ -1698,6 +1866,10 @@ function setupSections() {
   }
 
   // 08 CHIUSURA — il bottone si abbassa davvero quando lo premi (come quelli dell'inizio) e suona
+  snapEl($('.fx__promise'), 0.2);
+  snapEl($('.fx .base'), 0.1);
+  snapEl($('.co'));
+  snapEl($('.end'));
   $$('.end__btn').forEach((b) => {
     b.addEventListener('pointerdown', () => { sfx.unlock(); sfx.press(current || 'blue'); b.classList.add('is-pressed'); });
     const up = () => b.classList.remove('is-pressed');
@@ -1889,7 +2061,6 @@ function setupWorlds() {
     HOLD.i = i; HOLD.open = false; HOLD.sx = x; HOLD.sy = y; HOLD.touch = touch;
     gsap.set(ring, { x, y }); show(true);
     ring.classList.add('is-hold');
-    LENS.on = false;
     worlds.preload(i);
     HOLD.snd = sfx.holdStart ? sfx.holdStart(current || 'blue') : null;
     gsap.killTweensOf(HOLD); gsap.killTweensOf(DEC[i]);
@@ -1901,6 +2072,7 @@ function setupWorlds() {
   }
   function enter(i, x, y) {
     HOLD.open = true;
+    LENS.on = false; // il morph sotto il dito resta vivo mentre l'anello si carica, si spegne quando il ricordo si apre
     if (HOLD.snd) { HOLD.snd.stop(true); HOLD.snd = null; }
     show(false); ring.classList.remove('is-hold');
     document.body.classList.remove('on-face');
@@ -2047,7 +2219,8 @@ async function start() {
     const target = id === '#top' ? 0 : $(id);
     if (target === null || !lenis || document.body.classList.contains('is-locked')) return;
     e.preventDefault();
-    lenis.scrollTo(target, { duration: 1.6 });
+    if (SNAP.on) snapTo(target === 0 ? 0 : snapAt(absTop(target)));
+    else lenis.scrollTo(target, { duration: 1.6 });
   }));
 }
 
@@ -2061,4 +2234,4 @@ if (auto && THEMES[auto]) {
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
   }, 100);
 }
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE, __bgm: bgm, __mixer: () => mixer });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE, __bgm: bgm, __mixer: () => mixer, __SNAP: SNAP, __snapGo: snapGo, __lenis: lenis });
