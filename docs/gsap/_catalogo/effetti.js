@@ -1,0 +1,1536 @@
+// Generato da scripts/gsap-catalog.mjs: non modificare a mano.
+window.EFFETTI = [
+ {
+  "id": "000",
+  "slug": "inertia_grid",
+  "cartella": "000_inertia_grid",
+  "nome": "Inertia Grid",
+  "titolo": "Griglia di immagini che reagiscono al passaggio del mouse con spinta inerziale",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse",
+   "hover"
+  ],
+  "tecnica": [
+   "gsap",
+   "inertia"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/000_inertia_grid.jpg"
+ },
+ {
+  "id": "001",
+  "slug": "card_stack",
+  "cartella": "001_card_stack",
+  "nome": "Card Stack",
+  "titolo": "Card impilate che si sovrappongono una sull'altra durante lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/001_card_stack.jpg"
+ },
+ {
+  "id": "002",
+  "slug": "mouse_move_parallax",
+  "cartella": "002_mouse_move_parallax",
+  "nome": "Mouse Move Parallax",
+  "titolo": "Livelli di immagini in parallasse col movimento del mouse",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/002_mouse_move_parallax.jpg"
+ },
+ {
+  "id": "003",
+  "slug": "fan_scroll",
+  "cartella": "003_fan_scroll",
+  "nome": "Fan Scroll",
+  "titolo": "Elementi che si aprono a ventaglio con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/003_fan_scroll.jpg"
+ },
+ {
+  "id": "004",
+  "slug": "word_reveal",
+  "cartella": "004_word_reveal",
+  "nome": "Word Reveal",
+  "titolo": "Paragrafo che si rivela parola per parola nella sezione pinnata",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/004_word_reveal.jpg"
+ },
+ {
+  "id": "005",
+  "slug": "staggered_word_reveal",
+  "cartella": "005_staggered_word_reveal",
+  "nome": "Staggered Word Reveal",
+  "titolo": "Reveal delle parole con sfasamento (stagger)",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/005_staggered_word_reveal.jpg"
+ },
+ {
+  "id": "006",
+  "slug": "paragraph_highlight",
+  "cartella": "006_paragraph_highlight",
+  "nome": "Paragraph Highlight",
+  "titolo": "Testo che si \"accende\" progressivamente con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/006_paragraph_highlight.jpg"
+ },
+ {
+  "id": "007",
+  "slug": "rotating_circle_scroll",
+  "cartella": "007_rotating_circle_scroll",
+  "nome": "Rotating Circle Scroll",
+  "titolo": "Immagini disposte su un cerchio che ruota con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/007_rotating_circle_scroll.jpg"
+ },
+ {
+  "id": "008",
+  "slug": "draggable_carousel",
+  "cartella": "008_draggable_carousel",
+  "nome": "Draggable Carousel",
+  "titolo": "Carosello infinito trascinabile",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "drag",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap",
+   "observer"
+  ],
+  "mobile": "ok",
+  "note_mobile": "pointer+touch",
+  "poster": "_catalogo/posters/008_draggable_carousel.jpg"
+ },
+ {
+  "id": "009",
+  "slug": "sentence_reveal",
+  "cartella": "009_sentence_reveal",
+  "nome": "Sentence Reveal",
+  "titolo": "Reveal di frasi intere in sequenza",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/009_sentence_reveal.jpg"
+ },
+ {
+  "id": "010",
+  "slug": "horizontal_text_scroll",
+  "cartella": "010_horizontal_text_scroll",
+  "nome": "Horizontal Text Scroll",
+  "titolo": "Testo gigante che scorre in orizzontale mentre si scrolla in verticale",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/010_horizontal_text_scroll.jpg"
+ },
+ {
+  "id": "011",
+  "slug": "horizontal_scroll",
+  "cartella": "011_horizontal_scroll",
+  "nome": "Horizontal Scroll",
+  "titolo": "Sezione a scorrimento orizzontale pinnata",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/011_horizontal_scroll.jpg"
+ },
+ {
+  "id": "012",
+  "slug": "infinite_z_scroll",
+  "cartella": "012_infinite_z_scroll",
+  "nome": "Infinite Z Scroll",
+  "titolo": "Galleria infinita in profondità (asse Z)",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/012_infinite_z_scroll.jpg"
+ },
+ {
+  "id": "013",
+  "slug": "infinite_marquee",
+  "cartella": "013_infinite_marquee",
+  "nome": "Infinite Marquee",
+  "titolo": "Marquee infinito",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "loop"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/013_infinite_marquee.jpg"
+ },
+ {
+  "id": "014",
+  "slug": "scroll_image_trail",
+  "cartella": "014_scroll_image_trail",
+  "nome": "Scroll Image Trail",
+  "titolo": "Scia di immagini generata dalla rotellina",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "wheel"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "solo wheel",
+  "poster": "_catalogo/posters/014_scroll_image_trail.jpg"
+ },
+ {
+  "id": "015",
+  "slug": "word_float_up",
+  "cartella": "015_word_float_up",
+  "nome": "Word Float Up",
+  "titolo": "Parole che salgono fluttuando con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/015_word_float_up.jpg"
+ },
+ {
+  "id": "016",
+  "slug": "circular_carousel_scroll",
+  "cartella": "016_circular_carousel_scroll",
+  "nome": "Circular Carousel Scroll",
+  "titolo": "Carosello circolare guidato dallo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/016_circular_carousel_scroll.jpg"
+ },
+ {
+  "id": "017",
+  "slug": "mouse_follow_3d_grid",
+  "cartella": "017_mouse_follow_3d_grid",
+  "nome": "Mouse Follow 3D Grid",
+  "titolo": "Griglia 3D che si inclina seguendo il mouse",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/017_mouse_follow_3d_grid.jpg"
+ },
+ {
+  "id": "018",
+  "slug": "stacked_cards_parallax",
+  "cartella": "018_stacked_cards_parallax",
+  "nome": "Stacked Cards Parallax",
+  "titolo": "Card impilate con parallasse e ease personalizzata",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "customease"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/018_stacked_cards_parallax.jpg"
+ },
+ {
+  "id": "019",
+  "slug": "elastic_scroll_list",
+  "cartella": "019_elastic_scroll_list",
+  "nome": "Elastic Scroll List",
+  "titolo": "Lista con risposta elastica alla velocità di scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "drag",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap",
+   "observer"
+  ],
+  "mobile": "ok",
+  "note_mobile": "wheel+touch",
+  "poster": "_catalogo/posters/019_elastic_scroll_list.jpg"
+ },
+ {
+  "id": "020",
+  "slug": "mouse_trail_images",
+  "cartella": "020_mouse_trail_images",
+  "nome": "Mouse Trail Images",
+  "titolo": "Scia di immagini che segue il mouse",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/020_mouse_trail_images.jpg"
+ },
+ {
+  "id": "021",
+  "slug": "mouse_trail_images_simple",
+  "cartella": "021_mouse_trail_images_simple",
+  "nome": "Mouse Trail Images Simple",
+  "titolo": "Versione semplificata della scia di immagini",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/021_mouse_trail_images_simple.jpg"
+ },
+ {
+  "id": "022",
+  "slug": "text_disappear_scroll",
+  "cartella": "022_text_disappear_scroll",
+  "nome": "Text Disappear Scroll",
+  "titolo": "Testo che si dissolve/scompare con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/022_text_disappear_scroll.jpg"
+ },
+ {
+  "id": "023",
+  "slug": "wheel_gallery",
+  "cartella": "023_wheel_gallery",
+  "nome": "Wheel Gallery",
+  "titolo": "Galleria a ruota guidata dalla rotellina",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "wheel"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "solo wheel",
+  "poster": "_catalogo/posters/023_wheel_gallery.jpg"
+ },
+ {
+  "id": "024",
+  "slug": "opposing_marquee",
+  "cartella": "024_opposing_marquee",
+  "nome": "Opposing Marquee",
+  "titolo": "Marquee su righe in direzioni opposte, legati allo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/024_opposing_marquee.jpg"
+ },
+ {
+  "id": "025",
+  "slug": "portion_hover_reveal",
+  "cartella": "025_portion_hover_reveal",
+  "nome": "Portion Hover Reveal",
+  "titolo": "Immagine rivelata a porzioni al passaggio del mouse",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse",
+   "hover"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/025_portion_hover_reveal.jpg"
+ },
+ {
+  "id": "026",
+  "slug": "infinite_grid_scroll",
+  "cartella": "026_infinite_grid_scroll",
+  "nome": "Infinite Grid Scroll",
+  "titolo": "Griglia infinita navigabile in tutte le direzioni",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "drag"
+  ],
+  "tecnica": [
+   "gsap",
+   "observer"
+  ],
+  "mobile": "ok",
+  "note_mobile": "wheel+touch+pointer",
+  "poster": "_catalogo/posters/026_infinite_grid_scroll.jpg"
+ },
+ {
+  "id": "027",
+  "slug": "random_letter_drop",
+  "cartella": "027_random_letter_drop",
+  "nome": "Random Letter Drop",
+  "titolo": "Lettere che cadono in ordine casuale",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/027_random_letter_drop.jpg"
+ },
+ {
+  "id": "028",
+  "slug": "draggable_carousel_rotate",
+  "cartella": "028_draggable_carousel_rotate",
+  "nome": "Draggable Carousel Rotate",
+  "titolo": "Carosello trascinabile con rotazione",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "drag"
+  ],
+  "tecnica": [
+   "gsap",
+   "observer"
+  ],
+  "mobile": "ok",
+  "note_mobile": "pointer+touch",
+  "poster": "_catalogo/posters/028_draggable_carousel_rotate.jpg"
+ },
+ {
+  "id": "029",
+  "slug": "word_scatter_scroll",
+  "cartella": "029_word_scatter_scroll",
+  "nome": "Word Scatter Scroll",
+  "titolo": "Parole che si disperdono/ricompongono con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/029_word_scatter_scroll.jpg"
+ },
+ {
+  "id": "030",
+  "slug": "list_item_media_reveal",
+  "cartella": "030_list_item_media_reveal",
+  "nome": "List Item Media Reveal",
+  "titolo": "Lista: al passaggio su una voce compare la sua immagine",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse",
+   "hover"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/030_list_item_media_reveal.jpg"
+ },
+ {
+  "id": "031",
+  "slug": "3d_slide_scroll",
+  "cartella": "031_3d_slide_scroll",
+  "nome": "3D Slide Scroll",
+  "titolo": "Slide con rotazione 3D durante lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/031_3d_slide_scroll.jpg"
+ },
+ {
+  "id": "032",
+  "slug": "svg_text_path_scroll",
+  "cartella": "032_svg_text_path_scroll",
+  "nome": "SVG Text Path Scroll",
+  "titolo": "Testo che scorre lungo un tracciato SVG",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/032_svg_text_path_scroll.jpg"
+ },
+ {
+  "id": "033",
+  "slug": "horizontal_scatter_scroll",
+  "cartella": "033_horizontal_scatter_scroll",
+  "nome": "Horizontal Scatter Scroll",
+  "titolo": "Scorrimento orizzontale con elementi sparsi a profondità diverse",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/033_horizontal_scatter_scroll.jpg"
+ },
+ {
+  "id": "034",
+  "slug": "multi_column_scroll",
+  "cartella": "034_multi_column_scroll",
+  "nome": "Multi Column Scroll",
+  "titolo": "Colonne che scorrono a velocità/direzioni diverse",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "wheel"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "solo wheel",
+  "poster": "_catalogo/posters/034_multi_column_scroll.jpg"
+ },
+ {
+  "id": "035",
+  "slug": "accordion_media_reveal",
+  "cartella": "035_accordion_media_reveal",
+  "nome": "Accordion Media Reveal",
+  "titolo": "Accordion con immagini che si aprono al passaggio",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "hover"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/035_accordion_media_reveal.jpg"
+ },
+ {
+  "id": "036",
+  "slug": "word_hover_image_trail",
+  "cartella": "036_word_hover_image_trail",
+  "nome": "Word Hover Image Trail",
+  "titolo": "Passando su una parola parte una scia di immagini",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "hover"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/036_word_hover_image_trail.jpg"
+ },
+ {
+  "id": "037",
+  "slug": "card_deck_reveal",
+  "cartella": "037_card_deck_reveal",
+  "nome": "Card Deck Reveal",
+  "titolo": "Mazzo di card che si distribuisce con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/037_card_deck_reveal.jpg"
+ },
+ {
+  "id": "038",
+  "slug": "horizontal_gallery_sync",
+  "cartella": "038_horizontal_gallery_sync",
+  "nome": "Horizontal Gallery Sync",
+  "titolo": "Galleria orizzontale sincronizzata con un indicatore",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "anima `width`: vedi sotto",
+  "poster": "_catalogo/posters/038_horizontal_gallery_sync.jpg"
+ },
+ {
+  "id": "039",
+  "slug": "3d_card_mouse_follow",
+  "cartella": "039_3d_card_mouse_follow",
+  "nome": "3D Card Mouse Follow",
+  "titolo": "Card che si inclina in 3D seguendo il mouse",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/039_3d_card_mouse_follow.jpg"
+ },
+ {
+  "id": "040",
+  "slug": "dual_rotating_circles",
+  "cartella": "040_dual_rotating_circles",
+  "nome": "Dual Rotating Circles",
+  "titolo": "Due cerchi di immagini che ruotano in senso opposto",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/040_dual_rotating_circles.jpg"
+ },
+ {
+  "id": "041",
+  "slug": "letter_hover_stagger",
+  "cartella": "041_letter_hover_stagger",
+  "nome": "Letter Hover Stagger",
+  "titolo": "Lettere che si animano in sequenza al passaggio",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "hover"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/041_letter_hover_stagger.jpg"
+ },
+ {
+  "id": "042",
+  "slug": "z_scroll_gallery",
+  "cartella": "042_z_scroll_gallery",
+  "nome": "Z Scroll Gallery",
+  "titolo": "Galleria che avanza in profondità (Z) con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/042_z_scroll_gallery.jpg"
+ },
+ {
+  "id": "043",
+  "slug": "fan_card_scroll",
+  "cartella": "043_fan_card_scroll",
+  "nome": "Fan Card Scroll",
+  "titolo": "Card a ventaglio che si aprono entrando in vista",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/043_fan_card_scroll.jpg"
+ },
+ {
+  "id": "044",
+  "slug": "spotlight_reveal",
+  "cartella": "044_spotlight_reveal",
+  "nome": "Spotlight Reveal",
+  "titolo": "Riflettore che segue il mouse e rivela l'immagine sotto",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/044_spotlight_reveal.jpg"
+ },
+ {
+  "id": "045",
+  "slug": "3d_slide_transition",
+  "cartella": "045_3d_slide_transition",
+  "nome": "3D Slide Transition",
+  "titolo": "Transizione 3D tra slide",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "mouse",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/045_3d_slide_transition.jpg"
+ },
+ {
+  "id": "046",
+  "slug": "letter_shuffle_reveal",
+  "cartella": "046_letter_shuffle_reveal",
+  "nome": "Letter Shuffle Reveal",
+  "titolo": "Lettere che si mescolano prima di comporre la parola",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/046_letter_shuffle_reveal.jpg"
+ },
+ {
+  "id": "047",
+  "slug": "horizontal_infinite_loop",
+  "cartella": "047_horizontal_infinite_loop",
+  "nome": "Horizontal Infinite Loop",
+  "titolo": "Loop orizzontale infinito legato allo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/047_horizontal_infinite_loop.jpg"
+ },
+ {
+  "id": "048",
+  "slug": "360_media_rotation",
+  "cartella": "048_360_media_rotation",
+  "nome": "360° Media Rotation",
+  "titolo": "Rotazione a 360° di un set di immagini con lo scroll",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/048_360_media_rotation.jpg"
+ },
+ {
+  "id": "049",
+  "slug": "letter_rain",
+  "cartella": "049_letter_rain",
+  "nome": "Letter Rain",
+  "titolo": "Pioggia di lettere",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger"
+  ],
+  "mobile": "ok",
+  "note_mobile": "",
+  "poster": "_catalogo/posters/049_letter_rain.jpg"
+ },
+ {
+  "id": "050",
+  "slug": "infinite_zoom_gallery",
+  "cartella": "050_infinite_zoom_gallery",
+  "nome": "Infinite Zoom Gallery",
+  "titolo": "Galleria a zoom infinito",
+  "descrizione": "",
+  "fonte": "MWG",
+  "ref": "",
+  "attivazione": [
+   "drag",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap",
+   "observer"
+  ],
+  "mobile": "ok",
+  "note_mobile": "wheel+touch",
+  "poster": "_catalogo/posters/050_infinite_zoom_gallery.jpg"
+ },
+ {
+  "cartella": "051_cursor_tubes",
+  "descrizione": "Tubi luminosi in WebGL che disegnano la scia del puntatore, affiancati da due ospiti simulati che si muovono da soli. Utile per un hero che sembri vivo e abitato da più persone.",
+  "ref": "AT1",
+  "note_mobile": "Su touch il tubo segue il dito; senza input segue un percorso automatico.",
+  "id": "051",
+  "slug": "cursor_tubes",
+  "nome": "Cursor Tubes",
+  "titolo": "Tubi che seguono il cursore",
+  "fonte": "Active Theory",
+  "attivazione": [
+   "mouse",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "052_velocity_pill_nav",
+  "descrizione": "Una navigazione minimale a pillola che si allunga, si schiaccia e si inclina in base alla velocità dello scroll, poi torna a riposo con un rimbalzo elastico. Dà vita a un elemento fisso senza disturbare la lettura.",
+  "ref": "AT2",
+  "note_mobile": "Lenis legge anche lo scroll touch nativo: la pillola reagisce allo stesso modo.",
+  "id": "052",
+  "slug": "velocity_pill_nav",
+  "nome": "Velocity Pill Nav",
+  "titolo": "Menu a pillola che sente la velocità",
+  "fonte": "Active Theory",
+  "attivazione": [
+   "scroll",
+   "wheel",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "053_prompt_nav",
+  "descrizione": "Una guida a chat senza AI: richieste suggerite o testo libero diventano un filtro per parole chiave, la risposta si scrive da sola, la griglia si riordina con FLIP e la pagina scorre al primo risultato. Si può collegare a un vero modello linguistico.",
+  "ref": "AT3",
+  "note_mobile": "Chip e campo di testo funzionano al tocco; su mobile la griglia è sotto la guida e la pagina scorre fino al risultato.",
+  "id": "053",
+  "slug": "prompt_nav",
+  "nome": "Prompt Nav",
+  "titolo": "Navigazione a conversazione",
+  "fonte": "Active Theory",
+  "attivazione": [
+   "click",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "054_scroll_camera_path",
+  "descrizione": "Un paesaggio 3D procedurale attraversato da una camera che corre su una curva Catmull-Rom: lo scroll decide quanto avanzare, lo sguardo anticipa la svolta e i capitoli di testo compaiono a tappe. È la base di ogni racconto in prima persona.",
+  "ref": "AT4",
+  "note_mobile": "Funziona con lo scroll touch; su schermi verticali il campo visivo si allarga.",
+  "id": "054",
+  "slug": "scroll_camera_path",
+  "nome": "Scroll Camera Path",
+  "titolo": "Camera su un percorso guidato dallo scroll",
+  "fonte": "Active Theory",
+  "attivazione": [
+   "scroll",
+   "scrub"
+  ],
+  "tecnica": [
+   "three.js",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "055_liquid_chroma_shader",
+  "descrizione": "Shader a tutto schermo con domain warping e palette iridescente, come una pellicola d'olio: il puntatore tira e torce il liquido con inerzia, da fermo continua a scorrere. Ottimo sfondo per un hero tipografico.",
+  "ref": "AT5",
+  "note_mobile": "Il dito trascina il liquido; senza input il punto d'attrazione vaga da solo. Densità dei pixel limitata a 1.5.",
+  "id": "055",
+  "slug": "liquid_chroma_shader",
+  "nome": "Liquid Chroma Shader",
+  "titolo": "Superficie liquida iridescente",
+  "fonte": "Active Theory",
+  "attivazione": [
+   "mouse",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "058_flowmap_relief",
+  "descrizione": "Un pannello in gesso procedurale (foglie, corolle, anelli) emerge e si tinge di riflessi iridescenti dove passa il puntatore, grazie a una flowmap GPU che svanisce piano; da fermo parte uno sweep automatico e lo scroll fa scorrere il pannello. Adatto a hero materici e tattili.",
+  "ref": "IG1",
+  "note_mobile": "Il dito disegna la scia come il mouse; senza interazione lo sweep automatico mantiene vivo il rilievo.",
+  "id": "058",
+  "slug": "flowmap_relief",
+  "nome": "Flowmap Relief",
+  "titolo": "Bassorilievo rivelato dalla scia",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "mouse",
+   "touch",
+   "scroll",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "lenis",
+   "gsap"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "059_rapid_scroll_dots",
+  "descrizione": "Oltre una soglia di velocità di scroll i testi svaniscono e compare una scia di 120 puntini grigi trascinata dalla velocità; quando rallenti l'interfaccia rientra in 1 secondo. Ideale per archivi lunghi e liste di progetti.",
+  "ref": "IG6",
+  "note_mobile": "Uno swipe deciso del pollice supera la soglia come la rotella; la velocità è misurata sulla posizione di scroll, quindi vale anche per lo scroll nativo.",
+  "id": "059",
+  "slug": "rapid_scroll_dots",
+  "nome": "Rapid Scroll Dots",
+  "titolo": "Modalità scroll veloce",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "scroll",
+   "wheel",
+   "touch"
+  ],
+  "tecnica": [
+   "canvas2d",
+   "lenis",
+   "gsap"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "060_velocity_bend_planes",
+  "descrizione": "Le immagini della griglia diventano piani WebGL agganciati ai loro slot nel DOM e si curvano in base alla velocità di scroll; all'hover rientrano, si scuriscono, prendono un bordo e il cursore mostra \"Apri progetto\". Per liste di progetti e portfolio.",
+  "ref": "IG7",
+  "note_mobile": "La curvatura funziona con lo scroll a dito; l'hover diventa un tap che mostra lo stato per un secondo con l'etichetta nel punto toccato.",
+  "id": "060",
+  "slug": "velocity_bend_planes",
+  "nome": "Velocity Bend Planes",
+  "titolo": "Immagini che si piegano con la velocità",
+  "fonte": "Immersive Garden",
+  "attivazione": [
+   "scroll",
+   "hover",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "lenis",
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "poster": ""
+ },
+ {
+  "cartella": "067_text_scramble_swap",
+  "descrizione": "Una parola del titolo si alterna con altre passando per caratteri casuali che si stabilizzano da sinistra; i link si rimescolano al passaggio. Utile per hero tipografici e menu con un tocco tecnico.",
+  "ref": "LO1",
+  "note_mobile": "Su touch i link si rimescolano al tap invece che all'hover; la parola del titolo ruota da sola.",
+  "id": "067",
+  "slug": "text_scramble_swap",
+  "nome": "Text Scramble Swap",
+  "titolo": "Testo che cambia rimescolando le lettere",
+  "fonte": "Locomotive",
+  "attivazione": [
+   "loop",
+   "hover",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "poster": "_catalogo/posters/067_text_scramble_swap.jpg"
+ },
+ {
+  "cartella": "068_pixel_reveal",
+  "descrizione": "Le foto entrano in vista come blocchi enormi e si affinano a scatti (64, 32, 16, 8, 4 px) fino alla risoluzione piena. Alternativa grafica al classico fade per gallerie e liste progetti.",
+  "ref": "LO2",
+  "note_mobile": "Funziona con lo scroll touch; la griglia diventa a una colonna.",
+  "id": "068",
+  "slug": "pixel_reveal",
+  "nome": "Pixel Reveal",
+  "titolo": "Immagini che si mettono a fuoco a pixel",
+  "fonte": "Locomotive",
+  "attivazione": [
+   "scroll"
+  ],
+  "tecnica": [
+   "canvas2d",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "069_idle_avatars",
+  "descrizione": "Cinque personaggi 3D procedurali respirano, dondolano e seguono il puntatore con lo sguardo; un click o un tap lancia un'animazione casuale (salto, saluto, giro) e cambia colore. Per pagine team o chi siamo con un tono giocoso.",
+  "ref": "LO3",
+  "note_mobile": "Su touch il tap anima il personaggio e orienta gli sguardi; i personaggi si dispongono su due file.",
+  "id": "069",
+  "slug": "idle_avatars",
+  "nome": "Idle Avatars",
+  "titolo": "Personaggi 3D del team in idle",
+  "fonte": "Locomotive",
+  "attivazione": [
+   "mouse",
+   "click",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "poster": ""
+ },
+ {
+  "cartella": "070_scroll_color_sections",
+  "descrizione": "Ogni progetto della lista dichiara la sua palette con data-attributi; quando attraversa il centro dello schermo sfondo, testo e accento della pagina si interpolano verso quei colori. Ideale per liste lavori, menu e collezioni con identità diverse.",
+  "ref": "LO 2019",
+  "note_mobile": "Funziona con lo scroll touch; il layout diventa a una colonna.",
+  "id": "070",
+  "slug": "scroll_color_sections",
+  "nome": "Scroll Color Sections",
+  "titolo": "La pagina cambia colore per progetto",
+  "fonte": "Locomotive",
+  "attivazione": [
+   "scroll"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "071_bouncing_line",
+  "descrizione": "La riga sotto ogni titolo si comporta come una corda: il puntatore che la attraversa la afferra e la tira, poi la rilascia e lei vibra con una molla smorzata. Dettaglio tattile per menu, liste e separatori.",
+  "ref": "LO 2019",
+  "note_mobile": "Il dito che scorre sulle linee le pizzica anche durante lo scroll (touchmove passivo).",
+  "id": "071",
+  "slug": "bouncing_line",
+  "nome": "Bouncing Line",
+  "titolo": "Linea che vibra come una corda",
+  "fonte": "Locomotive",
+  "attivazione": [
+   "mouse",
+   "touch"
+  ],
+  "tecnica": [
+   "svg"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "072_data_scroll_attributes",
+  "descrizione": "Mini implementazione didattica degli attributi di Locomotive Scroll v5 su Lenis: parallasse con data-scroll-speed, classe in vista, repeat, offset, variabile CSS --progress ed eventi di ingresso/uscita. Utile per capire e replicare il sistema senza la libreria.",
+  "ref": "Locomotive Scroll v5",
+  "note_mobile": "Funziona con lo scroll touch; le colonne di parallasse restano tre ma più strette.",
+  "id": "072",
+  "slug": "data_scroll_attributes",
+  "nome": "Data Scroll Attributes",
+  "titolo": "Attributi data-scroll in stile Locomotive",
+  "fonte": "Locomotive",
+  "attivazione": [
+   "scroll"
+  ],
+  "tecnica": [
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "073_hold_to_enter",
+  "descrizione": "Tenendo premuto, un anello si carica e il cristallo 3D vibra e si contrae; a carica piena implode e si entra in una mini scena casuale. Ingresso giocoso per loader, intro o easter egg.",
+  "ref": "RE1/RE3",
+  "note_mobile": "Il tieni premuto funziona col dito; menu contestuale e selezione del testo sono disattivati.",
+  "id": "073",
+  "slug": "hold_to_enter",
+  "nome": "Hold to Enter",
+  "titolo": "Tieni premuto per entrare",
+  "fonte": "Resn",
+  "attivazione": [
+   "hold",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "svg"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "074_refraction_drop",
+  "descrizione": "Goccia sfaccettata in vetro scuro che piega e scompone in RGB la tipografia dietro di sé, con fresnel e riflesso netto; ruota, respira e pulsa alla pressione. Oggetto eroe per hero e intro.",
+  "ref": "RE2",
+  "note_mobile": "Il dito orienta la goccia e il tocco la fa pulsare; dimensione adattata agli schermi stretti.",
+  "id": "074",
+  "slug": "refraction_drop",
+  "nome": "Refraction Drop",
+  "titolo": "Goccia nera che rifrange",
+  "fonte": "Resn",
+  "attivazione": [
+   "mouse",
+   "click",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "canvas2d"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "075_corner_nav",
+  "descrizione": "Quattro icone quasi trasparenti negli angoli dello schermo, che ogni tanto pulsano per farsi notare; passandoci sopra o toccandole si apre un pannello che cresce da quell'angolo. Lascia il centro libero per una scena o un titolo.",
+  "ref": "RE5",
+  "note_mobile": "Su touch i pannelli si aprono e chiudono al tap; tap fuori per chiudere.",
+  "id": "075",
+  "slug": "corner_nav",
+  "nome": "Corner Nav",
+  "titolo": "Navigazione dai quattro angoli",
+  "fonte": "Resn",
+  "attivazione": [
+   "hover",
+   "click",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster": ""
+ },
+ {
+  "cartella": "076_resize_easter_egg",
+  "descrizione": "Ridimensionando la finestra (o ruotando il telefono) le lettere del titolo si ammassano, tremano e compare una battuta; quando ti fermi si ricompongono con un rimbalzo. Easter egg per siti dal tono giocoso; usa ResizeObserver, quindi reagisce a qualsiasi cambio di larghezza.",
+  "ref": "RE6",
+  "note_mobile": "Su telefono reagisce alla rotazione e il pulsante «Simula resize» stringe il foglio a mano.",
+  "id": "076",
+  "slug": "resize_easter_egg",
+  "nome": "Resize Easter Egg",
+  "titolo": "La pagina protesta quando la stringi",
+  "fonte": "Resn",
+  "attivazione": [
+   "resize",
+   "click",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "poster": ""
+ },
+ {
+  "cartella": "080_underwater_dive",
+  "descrizione": "Con lo scroll la camera scende e attraversa una superficie d'acqua animata: sopra cielo e riflessi, sotto nebbia blu, caustiche sul fondale, raggi di luce e particelle. Ideale per un cambio di capitolo \"fisico\" tra due mondi.",
+  "ref": "UN3",
+  "note_mobile": "Scroll nativo col dito; il bottone «Tuffati» fa tutta la discesa in automatico.",
+  "id": "080",
+  "slug": "underwater_dive",
+  "nome": "Underwater Dive",
+  "titolo": "Tuffo sotto la superficie",
+  "fonte": "Unseen Studio",
+  "attivazione": [
+   "scroll",
+   "scrub",
+   "click"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "081_ripple_reflection",
+  "descrizione": "Specchio d'acqua con riflesso planare scritto a mano (scena specchiata su render target) deformato da una simulazione di onde su GPU mossa dal puntatore. Per hero contemplativi, prodotti da far \"galleggiare\", atmosfere calme.",
+  "ref": "UN4",
+  "note_mobile": "Il dito crea la scia e il tocco un'onda più forte; da fermo cadono gocce automatiche.",
+  "id": "081",
+  "slug": "ripple_reflection",
+  "nome": "Ripple Reflection",
+  "titolo": "Riflesso d'acqua che si increspa",
+  "fonte": "Unseen Studio",
+  "attivazione": [
+   "mouse",
+   "click",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader"
+  ],
+  "mobile": "ok",
+  "poster": ""
+ },
+ {
+  "cartella": "082_wind_grass",
+  "descrizione": "Decine di migliaia di fili d'erba in un solo InstancedMesh, piegati nel vertex shader da raffiche di rumore che scorre; il puntatore schiaccia e apre l'erba vicina. Per hero naturali, prodotti agricoli, outdoor, ospitalità.",
+  "ref": "UN5",
+  "note_mobile": "Su touch l'erba si schiaccia sotto il dito mentre lo si trascina; meno fili (26.000) per mantenere la fluidità.",
+  "id": "082",
+  "slug": "wind_grass",
+  "nome": "Wind Grass",
+  "titolo": "Prato al vento",
+  "fonte": "Unseen Studio",
+  "attivazione": [
+   "mouse",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader"
+  ],
+  "mobile": "adattato",
+  "poster": ""
+ }
+];

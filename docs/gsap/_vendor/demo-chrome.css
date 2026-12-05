@@ -1,0 +1,22 @@
+/* Cornice comune delle demo 051+ (etichetta in alto e suggerimento in basso).
+   Ogni demo la include prima del proprio assets/style.css. */
+.demo-label,
+.demo-hint {
+	position: fixed;
+	z-index: 1000;
+	left: 20px;
+	margin: 0;
+	font: 500 13px/1.3 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	letter-spacing: 0.01em;
+	color: #f2f2f2;
+	mix-blend-mode: difference;
+	pointer-events: none;
+}
+.demo-label { top: 18px; }
+.demo-label b { font-weight: 700; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.demo-hint { bottom: 18px; opacity: 0.85; }
+@media (max-width: 600px) {
+	.demo-label, .demo-hint { left: 14px; font-size: 12px; }
+	.demo-label { top: 14px; }
+	.demo-hint { bottom: 14px; }
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Libreria effetti · website3d</title>
+	<meta name="description" content="Catalogo vivo degli effetti di motion e 3D della repo website3d: nome, anteprima, attivazione e demo di ciascuno.">
+	<link rel="stylesheet" href="_catalogo/catalogo.css">
+</head>
+<body>
+	<a class="skip" href="#griglia">Vai agli effetti</a>
+
+	<header class="testata">
+		<p class="occhiello">website3d · docs/gsap</p>
+		<h1>Libreria effetti</h1>
+		<p class="intro">
+			<span data-conta="tutti">—</span> effetti pronti, ognuno con la sua demo dal vivo. Il nome della cartella è
+			il nome dell'effetto: copialo e usalo nei prompt, nei README dei siti e nello storyboard.
+		</p>
+		<nav class="fonti" aria-label="Filtra per fonte" data-gruppo="fonte"></nav>
+	</header>
+
+	<div class="barra" role="search">
+		<label class="cerca">
+			<span class="sr">Cerca un effetto</span>
+			<svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+			<input id="cerca" type="search" placeholder="Cerca per nome, numero o descrizione" autocomplete="off">
+		</label>
+		<div class="filtri">
+			<div class="chips" data-gruppo="attivazione" aria-label="Filtra per attivazione"></div>
+			<div class="chips" data-gruppo="tecnica" aria-label="Filtra per tecnica"></div>
+			<button class="chip interruttore" id="solo-touch" type="button" aria-pressed="false">Pronti per touch</button>
+		</div>
+		<p class="esito" aria-live="polite"><span id="esito">—</span><button type="button" id="azzera" hidden>Azzera filtri</button></p>
+	</div>
+
+	<main id="griglia" class="sezioni"></main>
+
+	<footer class="piede">
+		<div>
+			<h2>Come si usa un effetto</h2>
+			<ol>
+				<li>Scegli l'effetto qui e annota il nome della cartella nello storyboard del sito.</li>
+				<li>Apri <code>docs/gsap/&lt;cartella&gt;/assets/script.js</code> e riscrivi la logica nel <code>main.js</code> del sito: mai link diretti a <code>docs/gsap</code>.</li>
+				<li>Per gli effetti segnati «variante touch» prevedi l'alternativa mobile (tap, drag o autoplay).</li>
+				<li>La guida completa al porting è in <code>docs/gsap/README.md</code>; le fonti degli effetti 051+ sono in <code>docs/RIFERIMENTI-STUDI.md</code>.</li>
+			</ol>
+		</div>
+		<p class="nota">Le serie: MWG = 51 esempi forniti dal committente. Le altre = demo originali ispirate al metodo di cinque studi; nessun asset o codice dei loro siti.</p>
+	</footer>
+
+	<dialog class="visore" id="visore" aria-labelledby="v-nome">
+		<div class="v-testa">
+			<div class="v-titolo">
+				<span class="v-num" id="v-num"></span>
+				<h2 id="v-nome"></h2>
+				<button class="v-copia" id="v-copia" type="button" title="Copia il nome della cartella"><code id="v-cartella"></code><span class="v-copia-stato" aria-live="polite">Copia</span></button>
+			</div>
+			<div class="v-azioni">
+				<div class="seg" role="group" aria-label="Dimensione anteprima">
+					<button type="button" data-vista="desktop" aria-pressed="true">Desktop</button>
+					<button type="button" data-vista="mobile" aria-pressed="false">Mobile</button>
+				</div>
+				<a class="v-btn" id="v-apri" target="_blank" rel="noopener">Apri da sola ↗</a>
+				<button class="v-btn icona" id="v-prec" type="button" aria-label="Effetto precedente">←</button>
+				<button class="v-btn icona" id="v-succ" type="button" aria-label="Effetto successivo">→</button>
+				<button class="v-btn icona" id="v-chiudi" type="button" aria-label="Chiudi">✕</button>
+			</div>
+		</div>
+		<div class="v-corpo">
+			<div class="v-palco" id="v-palco"><iframe id="v-frame" title="Demo dell'effetto" allow="autoplay; fullscreen"></iframe></div>
+			<aside class="v-info">
+				<p class="v-fonte" id="v-fonte"></p>
+				<p class="v-desc" id="v-titolo"></p>
+				<p class="v-desc secondaria" id="v-desc"></p>
+				<dl>
+					<dt>Attivazione</dt><dd id="v-att"></dd>
+					<dt>Tecnica</dt><dd id="v-tec"></dd>
+					<dt>Mobile</dt><dd id="v-mob"></dd>
+				</dl>
+			</aside>
+		</div>
+	</dialog>
+
+	<script src="_catalogo/effetti.js"></script>
+	<script src="_catalogo/catalogo.js"></script>
+</body>
+</html>
