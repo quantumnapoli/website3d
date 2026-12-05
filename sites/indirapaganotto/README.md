@@ -142,7 +142,7 @@ fotogramma non coincide pixel per pixel con il keyframe; la clip è singola, non
 
 ## Stato e note
 
-- Stato: prima versione completa (concept, `noindex`)
+- Stato: **online** su https://indirapaganotto-3d-concept.netlify.app (Netlify, site id `17038f55-9d4b-4dbf-b681-1bad236051fc`; concept, `noindex`). Verificato dopo il deploy con `test-sites.mjs --remote` (desktop e mobile, zero errori) e screenshot.
 - Non usata la citazione dell'album della riga 10 dello storyboard: non è in `FACTS.md`.
 - Testi solo da `FACTS.md`; scelte nelle righe incerte: Pooley senza luogo del warm-up, Guns & Horses senza anno, padre "a Goa" senza decennio.
 - Da fare prima del pitch: logo e materiali dal management; riaprire le fonti di `FACTS.md`; decidere con l'artista se

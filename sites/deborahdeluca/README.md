@@ -153,5 +153,5 @@ sta nel livello `.bg` fisso), etichette orarie mantenute perché sono l'orologio
 
 ## Stato e note
 
-- Stato: completo (concept, `noindex`), test PASS desktop e mobile
+- Stato: **online** su https://deborahdeluca-3d-concept.netlify.app (Netlify, site id `26c6552e-c08c-4679-a211-4fb2115c1362`; concept, `noindex`). Verificato dopo il deploy con `test-sites.mjs --remote` (desktop e mobile, zero errori) e screenshot.
 - Da fare prima del pitch: foto stampa autorizzata al posto di quella Commons; logo; riaprire le fonti di `FACTS.md`.
