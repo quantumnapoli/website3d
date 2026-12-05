@@ -376,6 +376,8 @@ em { font-style: italic; }
 /* ---------- cursore ---------- */
 .a-cursor { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; width: 0; height: 0; opacity: 0; transition: opacity .4s; }
 .a-cursor.is-live { opacity: 1; }
+/* durante il loading c'è il cursore di sistema (base.css): niente cursore disegnato sopra, per non avere due cursori */
+html:has(.a-loader) .a-cursor { opacity: 0 !important; }
 .a-cursor__ring { position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; border: 1px solid var(--honey); transition: transform .5s var(--ease-dream), background-color .4s; }
 .a-cursor__dot { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--honey); }
 .a-cursor__label { position: absolute; left: 26px; top: -7px; white-space: nowrap; font: 600 10px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--honey); opacity: 0; transition: opacity .4s; }

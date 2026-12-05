@@ -42,6 +42,12 @@ main, header, footer { position: relative; z-index: 1; }
 
 /* ---------------------------------------------------------------- esperienza: ingresso con musica e pulsante audio (experience.js) */
 /* I colori seguono il sito: --xp-fg (testo), --xp-bg (fondo pulsanti), --xp-accent. */
+/* Durante il loading resta sempre il cursore di sistema: i cursori disegnati dei siti (cursor: none + elemento che
+   segue il mouse) stanno sotto il loader o partono dopo l'ingresso, e i pulsanti "Entra" resterebbero senza puntatore. */
+.loader, .loader *, .a-loader, .a-loader * { cursor: auto !important; }
+.loader :is(button, a), .loader :is(button, a) *, .a-loader :is(button, a), .a-loader :is(button, a) *,
+[data-enter], [data-enter] * { cursor: pointer !important; }
+.loader button:disabled, .loader button:disabled *, .a-loader button:disabled, .a-loader button:disabled * { cursor: default !important; }
 .loader__enter { display: grid; gap: 12px; justify-items: center; margin-top: 28px; }
 .loader__btn {
   display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 26px;
