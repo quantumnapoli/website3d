@@ -47,6 +47,24 @@
         ],
         "createdAt": "2026-12-01T16:20:28.341Z",
         "reason": "prompt del committente: palette con 'Bianco carta' (FOLD) e 'Bianco caldo' (CHROMA)"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "sites/ileven/index.html"
+        ],
+        "createdAt": "2026-12-05T17:53:32.123Z",
+        "reason": "Claude: .nav__logo-light è la variante del logo per le sezioni chiare, opacity 0 finché la nav passa su fondo carta (.is-light), non è un asset sepolto"
+      },
+      {
+        "rule": "marketing-buzzword",
+        "value": "*",
+        "files": [
+          "sites/ileven/index.html"
+        ],
+        "createdAt": "2026-12-05T17:53:32.133Z",
+        "reason": "Claude: 'enterprise e mission-critical' descrive letteralmente gli ambienti in cui lavora il committente, testo dal suo profilo professionale"
       }
     ]
   }

@@ -55,7 +55,7 @@ void main() {
 const VIEWS = [
   { name: 'chaos', x: 0.6, y: 0, rx: 0, ry: 0, sc: 1, sway: 0.25, cz: 11, chaos: 1, m: { x: 0, y: 0.6, sc: 0.75 } },
   { name: 'mark', x: 2.55, y: -0.05, rx: 0, ry: -0.32, sc: 1, sway: 0.1, cz: 10, m: { x: 0, y: 1.98, sc: 0.4, ry: -0.2 } },
-  { name: 'data', x: 2.45, y: 0.55, rx: 0.42, ry: 0, sc: 0.86, sway: 0.7, cz: 10, m: { x: 0, y: 0.55, sc: 0.62 } },
+  { name: 'data', x: 2.45, y: 0.55, rx: 0.42, ry: 0, sc: 0.86, sway: 0.7, cz: 10, m: { x: 0, y: 0.42, sc: 0.54 } },
   { name: 'twins', x: 2.4, y: 0.55, rx: 0.3, ry: -0.2, sc: 0.79, sway: 0.35, cz: 10, m: { x: 0, y: 0.55, sc: 0.5 } },
   { name: 'lattice', x: 2.45, y: 0.55, rx: 0.5, ry: 0.6, sc: 0.84, sway: 0.6, cz: 10, m: { x: 0, y: 0.55, sc: 0.6 } },
   { name: 'layers', x: 2.4, y: 0.55, rx: 0.55, ry: 0.62, sc: 0.84, sway: 0.3, cz: 10, m: { x: 0, y: 0.55, sc: 0.6 } },
