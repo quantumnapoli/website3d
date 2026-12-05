@@ -333,6 +333,7 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     hubs: S.HUBS,
     project, screenToWorld, setConstellation, halfH,
     setActive: (v) => { active = !!v; if (active) clock.getDelta(); },
+    rev: THREE.REVISION,
     get count() { return drawN; },
     get dpr() { return dpr; },
   };

@@ -2,7 +2,16 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <script>document.documentElement.classList.add('js')</script>
+  <script>(function (d) {
+    d.classList.add('js');
+    // avvio di sistema: solo alla prima visita della sessione e mai con movimento ridotto
+    try {
+      if (!sessionStorage.getItem('ileven-boot') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        d.classList.add('booting');
+        setTimeout(function () { d.classList.remove('booting'); }, 6000);
+      }
+    } catch (e) {}
+  })(document.documentElement)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ileven — Consulenza tecnologica per sistemi che non si fermano</title>
   <meta name="description" content="Ileven è una società di consulenza tecnologica di Napoli: database Oracle, SQL Server, PostgreSQL, MySQL e MongoDB, alta affidabilità e disaster recovery, infrastrutture gestite e software. Con un network di quattro partner specializzati.">
@@ -41,6 +50,15 @@
   </script>
 </head>
 <body>
+  <div class="boot" aria-hidden="true" data-boot>
+    <div class="boot__panel boot__panel--a"></div>
+    <div class="boot__panel boot__panel--b"></div>
+    <div class="boot__core">
+      <svg class="boot__mark" viewBox="0 0 240 200"><path d="M20 196 112 4h46L66 196z"/><path d="M96 196 188 4h46l-92 192z"/></svg>
+      <pre class="boot__log" data-boot-log></pre>
+      <p class="boot__pct"><span data-boot-pct>0</span><small>%</small></p>
+    </div>
+  </div>
   <a class="skip" href="#main">Vai al contenuto</a>
   <canvas id="gl" aria-hidden="true"></canvas>
 
@@ -84,7 +102,7 @@
 
   <div class="chapter" aria-hidden="true">
     <span class="chapter__num" data-ch-num>01</span>
-    <span class="chapter__bar"><i data-ch-progress></i></span>
+    <span class="chapter__bar"><i data-ch-progress></i><i class="chapter__replica" data-ch-replica></i></span>
     <span class="chapter__name" data-ch-name>Prima impressione</span>
   </div>
 
@@ -342,6 +360,11 @@
             <div><dt>Cloud</dt><dd><a href="https://ileven.cloud" target="_blank" rel="noopener">ileven.cloud</a></dd></div>
           </dl>
         </div>
+
+        <figure class="tx" aria-hidden="true">
+          <figcaption class="tx__cap"><i></i>La tua richiesta, mentre la scrivi</figcaption>
+          <pre class="tx__code" data-tx></pre>
+        </figure>
 
         <form class="form" name="contatti" method="POST" action="/grazie.html" data-netlify="true" netlify-honeypot="azienda-web" novalidate data-form>
           <input type="hidden" name="form-name" value="contatti">

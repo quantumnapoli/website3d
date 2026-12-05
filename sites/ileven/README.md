@@ -385,6 +385,25 @@ Verifiche fase 2: `test-sites.mjs --only=ileven` PASS; `perf.mjs` 56.9 fps, p95 
 (invariato rispetto alla fase 1); nessun errore JS con WebGL, senza WebGL e con reduced motion; screenshot desktop
 1440×900 e mobile 390×664 di hero, gravità, onda d'urto, failover (inizio e fine), console, ecosistema.
 
+## Fase 3 — secondo giro di momenti "wow" ("secondo giro, scegli tu")
+
+Il filo è il mestiere del DBA: avvio, transazioni, repliche, scorciatoie da terminale.
+
+| # | Momento | Dove | Cosa succede | Mobile / accessibilità |
+|---|---|---|---|---|
+| 1 | **Avvio di sistema** | prima visita della sessione | Il sito si presenta come un server che si avvia: un registro con i tempi **reali** (ms dalla navigazione) dei passaggi che il browser sta compiendo (font, documento, three.js con la sua revisione, numero di particelle) e una percentuale; poi due pannelli si separano lungo l'angolo del segno (−26°) e parte l'intro della hero | Solo una volta per sessione (`sessionStorage`), mai con reduced motion; durata minima 1,1 s, uscita forzata a 4 s (6 s anche senza JS) |
+| 2 | **Il modulo come transazione** | 07, contatti | Mentre si scrive, accanto al modulo prende forma `BEGIN; INSERT INTO richieste (…) VALUES (…)`, con apici raddoppiati come in SQL e il conteggio dei caratteri. Con un campo non valido compare `ERRORE 23514: vincolo violato` + `ROLLBACK`; all'invio `COMMIT` e "1 riga inserita" | Il riquadro è `aria-hidden` (duplica il modulo); niente esce dal browser prima dell'invio; su mobile sta sotto il modulo |
+| 3 | **Tutto ha una replica** | cursore e barra dei capitoli | Il cursore ha un gemello che lo segue in ritardo, la barra di avanzamento ha una seconda linea che la insegue come una replica asincrona. Durante la simulazione di failover il cursore primario diventa rosso e la replica, promossa, si accende d'arancio | Il cursore replica solo con puntatore fine; la barra replica in reduced motion segue senza ritardo |
+| 4 | **Gravità nel finale** | 07, "Costruiamo quello che viene dopo" | Il pozzo gravitazionale vale anche sul segno del finale: tenendo premuto collassa in una sfera, al rilascio l'onda d'urto | Pressione lunga su touch; spento in reduced motion |
+| 5 | **Scorciatoie da sysadmin** | tastiera | `1`–`7` saltano ai capitoli, `S` accende il suono, `/` apre la console. Si spengono e riaccendono dalla console: `scorciatoie off` / `scorciatoie on` (salvato in `localStorage`) | Mai attive mentre si scrive in un campo, con modificatori o con la console aperta; disattivabili (WCAG 2.1.4) |
+| 6 | **Vibrazione** | telefoni Android | Allarme, promozione e risoluzione del failover, presa e rilascio della gravità, cambio di area hanno un impulso tattile | Solo dopo un'interazione dell'utente e dove `navigator.vibrate` esiste |
+| 7 | **Testi che si decodificano** | registri, indicatore dei capitoli | Le righe del boot, del registro di failover e il nome del capitolo in basso arrivano "decodificati" da glifi tecnici | Testo finale immediato in reduced motion |
+
+Verifiche fase 3: `test-sites.mjs --only=ileven` PASS; `perf.mjs` 58.1 fps, p95 16.8 ms, 0.2% di frame oltre 50 ms;
+nessun errore JS con WebGL, senza WebGL (il boot lo dichiara: "3D non disponibile: versione statica") e con reduced
+motion (niente boot); screenshot desktop 1440×900 e mobile iPhone 13 di boot, separazione dei pannelli, transazione in
+errore, cursore replica, gravità nel finale; scorciatoie verificate anche spente.
+
 ## Checklist
 
 - [x] Nessun video (deroga motivata sopra): rendering procedurale in tempo reale

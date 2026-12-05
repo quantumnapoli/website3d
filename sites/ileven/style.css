@@ -135,8 +135,10 @@ em { font-style: normal; color: var(--orange); }
 /* indicatore di capitolo */
 .chapter { position: fixed; left: var(--pad); bottom: 28px; z-index: 40; display: flex; align-items: center; gap: 14px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); pointer-events: none; transition: color .4s, opacity .4s; }
 .chapter__num { color: var(--orange); }
-.chapter__bar { position: relative; width: 64px; height: 1px; background: var(--line); overflow: hidden; }
-.chapter__bar i { position: absolute; inset: 0; background: currentColor; transform: scaleX(0); transform-origin: left; }
+.chapter__bar { position: relative; width: 64px; height: 4px; overflow: hidden; background: linear-gradient(var(--line), var(--line)) top / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) bottom / 100% 1px no-repeat; }
+.chapter__bar i { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; }
+/* la replica della barra: segue il primario con un ritardo, come una replica asincrona */
+.chapter__bar .chapter__replica { top: auto; bottom: 0; background: #7f93b0; }
 .is-light .chapter { color: var(--paper-mute); }
 .is-light .chapter__bar { background: rgba(11, 22, 38, 0.15); }
 
@@ -424,6 +426,45 @@ em { font-style: normal; color: var(--orange); }
 .footer__cli button:hover { color: var(--orange-hi); }
 kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 6px; font: 500 0.8125rem var(--f-mono); color: var(--fg); border: 1px solid var(--line); }
 
+/* ---------- avvio di sistema (prima visita della sessione) ---------- */
+.boot { display: none; }
+.booting .boot { display: block; position: fixed; inset: 0; z-index: 300; pointer-events: auto; }
+.booting { overflow: hidden; }
+.boot__panel { position: absolute; inset: 0; background: var(--ink); will-change: transform; }
+/* il taglio segue l'inclinazione del segno: 26° dalla verticale, passando per il centro */
+.boot__panel--a { clip-path: polygon(0 0, calc(50% + 24.4vh + 1px) 0, calc(50% - 24.4vh + 1px) 100%, 0 100%); }
+.boot__panel--b { clip-path: polygon(calc(50% + 24.4vh) 0, 100% 0, 100% 100%, calc(50% - 24.4vh) 100%); }
+.boot__core { position: absolute; inset: 0; display: grid; place-content: center; justify-items: start; gap: 22px; padding: var(--pad); }
+.boot__mark { width: 56px; height: auto; }
+.boot__mark path { fill: none; stroke: var(--orange); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.boot__log { min-height: 9.5em; width: min(520px, 84vw); margin: 0; font: 400 0.8125rem/1.6 var(--f-mono); color: #93a0b3; white-space: pre-wrap; }
+.boot__log b { font-weight: 400; color: var(--fg); }
+.boot__pct { font: 500 clamp(3rem, 7vw, 5.5rem)/1 var(--f-display); font-stretch: 118%; letter-spacing: -0.04em; color: var(--fg); font-variant-numeric: tabular-nums; }
+.boot__pct small { font-size: 0.4em; color: var(--orange); margin-left: 4px; }
+
+/* ---------- tutto ha un gemello: il cursore replica ---------- */
+.cursor--replica { z-index: 119; }
+.cursor--replica i { background: #9fb2cc; opacity: 0.55; }
+.has-cursor .cursor--replica { opacity: 1; }
+/* durante la simulazione di failover anche il cursore "cade" e la sua replica prende il posto */
+.drill-fail .cursor:not(.cursor--replica) i { opacity: 0.2; background: var(--alert); }
+.drill-promo .cursor--replica i { background: var(--orange); opacity: 1; }
+
+/* ---------- contatti: la richiesta come transazione ---------- */
+.tx { grid-column: 1; grid-row: 2; align-self: end; margin: 0; padding: 18px 20px; border: 1px solid var(--line); background: rgba(6, 10, 18, 0.5); max-width: 30rem; }
+.tx__cap { display: flex; align-items: center; gap: 10px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+.tx__cap i { width: 7px; height: 7px; border-radius: 50%; background: var(--mute); transition: background-color .3s; }
+.tx.is-live .tx__cap i { background: #3ddc84; }
+.tx.is-err .tx__cap i { background: var(--alert); }
+.tx.is-ok .tx__cap i { background: #3ddc84; }
+.tx__code { margin: 14px 0 0; font: 400 0.8125rem/1.6 var(--f-mono); color: #93a0b3; white-space: pre-wrap; word-break: break-word; }
+.tx__code .k { color: var(--orange-hi); }
+.tx__code .s { color: var(--fg); }
+.tx__code .c { color: #7f93b0; }
+.tx__code .e { color: #ff8a80; }
+.tx__code .ok { color: #3ddc84; }
+.contact__inner > .form { grid-column: 2; grid-row: 1 / span 2; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) {
   .nav__links ul { gap: 20px; }
@@ -526,6 +567,9 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
   .console__form input { font-size: 1rem; }
   .hero__hint { font-size: 0.6875rem; }
   .footer__cli span { display: none; }
+  .tx { grid-column: 1; grid-row: auto; order: 3; max-width: none; }
+  .contact__inner > .form { grid-column: 1; grid-row: auto; }
+  .boot__log { font-size: 0.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

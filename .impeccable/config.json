@@ -74,6 +74,15 @@
         ],
         "createdAt": "2026-12-05T22:58:18.580Z",
         "reason": "Claude: unico punto pulsante rimasto è la spia d'allarme del pulsante che simula un guasto (failover), movimento letterale"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "files": [
+          "sites/ileven/index.html"
+        ],
+        "createdAt": "2026-12-05T23:09:31.680Z",
+        "reason": "Geist Mono è il carattere secondario dei registri tecnici (boot, console, transazione); il primario è Archivo variabile"
       }
     ]
   }

@@ -31,10 +31,72 @@ const state = { s: 0, intro: 0, hero: 0, pathP: 0, constY: 0, hi: -1, hiPos: nul
 const updateS = () => { state.s = state.intro + T.reduce((a, b) => a + b, 0); };
 window.__ileven = state; // ispezione nei test
 
+/* ---------------- avvio di sistema ---------------- */
+// Alla prima visita della sessione la pagina si presenta come un sistema che si avvia: il registro riporta
+// i tempi reali (ms dall'inizio della navigazione) dei passaggi che il browser sta davvero compiendo.
+const booting = root.classList.contains('booting');
+const boot = { el: $('[data-boot]'), log: $('[data-boot-log]'), pct: $('[data-boot-pct]'), p: 0, done: false, t0: performance.now() };
+let bootResolve;
+const bootDone = booting ? new Promise((r) => { bootResolve = r; }) : Promise.resolve();
+function bootLine(text) {
+  if (!booting || boot.done) return;
+  const ms = String(Math.round(performance.now())).padStart(5, '\u2007');
+  const line = document.createElement('span');
+  line.innerHTML = `[${ms} ms] `;
+  const b = document.createElement('b');
+  b.textContent = text;
+  line.append(b, '\n');
+  boot.log.appendChild(line);
+  decode(b, text, 0.35);
+}
+function bootProgress(v) {
+  if (!booting) return;
+  gsap.to(boot, { p: Math.max(boot.p, v), duration: 0.45, ease: 'power2.out', onUpdate: () => { boot.pct.textContent = String(Math.round(boot.p)); } });
+}
+function finishBoot() {
+  if (!booting || boot.done) return;
+  const wait = Math.max(0, 1100 - (performance.now() - boot.t0));
+  setTimeout(() => {
+    if (boot.done) return;
+    bootLine('sistema pronto.');
+    boot.done = true;
+    try { sessionStorage.setItem('ileven-boot', '1'); } catch (e) { /* navigazione privata */ }
+    gsap.to(boot, { p: 100, duration: 0.35, onUpdate: () => { boot.pct.textContent = String(Math.round(boot.p)); } });
+    gsap.timeline({ delay: 0.45, onComplete: () => { root.classList.remove('booting'); if (lenis) lenis.start(); ScrollTrigger.refresh(); } })
+      .to('.boot__core', { autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in' })
+      .add(() => bootResolve(), 0.25)
+      .to('.boot__panel--a', { xPercent: -105, duration: 1.15, ease: 'expo.inOut' }, 0.2)
+      .to('.boot__panel--b', { xPercent: 105, duration: 1.15, ease: 'expo.inOut' }, 0.2);
+  }, wait);
+}
+
+/* ---------------- testo che si decodifica (registri, indicatore dei capitoli) ---------------- */
+const GLYPHS = '01/\\<>#=+*_';
+function decode(el, text, dur = 0.5) {
+  if (reduced || !el) { if (el) el.textContent = text; return; }
+  const o = { p: 0 };
+  gsap.killTweensOf(el._dec || {});
+  el._dec = o;
+  gsap.to(o, {
+    p: 1, duration: dur, ease: 'none',
+    onUpdate: () => {
+      const n = Math.floor(o.p * text.length);
+      let s = text.slice(0, n);
+      for (let i = n; i < text.length; i++) s += text[i] === ' ' ? ' ' : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      el.textContent = s;
+    },
+    onComplete: () => { el.textContent = text; },
+  });
+}
+
+/* ---------------- vibrazione (dove il dispositivo la supporta) ---------------- */
+const buzz = (pattern) => { try { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(pattern); } catch (e) { /* non supportata */ } };
+
 /* ---------------- smooth scroll ---------------- */
 let lenis = null;
 if (!reduced && window.Lenis) {
   lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true });
+  if (booting) lenis.stop();
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -74,7 +136,9 @@ $$('[data-split]').forEach((el) => {
 /* ---------------- intro hero ---------------- */
 const heroLines = $$('.hero__title .ln > span');
 if (!reduced) {
-  gsap.timeline({ defaults: { ease: 'expo.out' } })
+  const heroIntro = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: booting });
+  if (booting) bootDone.then(() => heroIntro.play());
+  heroIntro
     .from('.eyebrow', { y: 16, autoAlpha: 0, duration: 1 }, 0.15)
     .from(heroLines, { yPercent: 115, duration: 1.4, stagger: 0.09 }, 0.2)
     .from('.hero__lede', { y: 24, autoAlpha: 0, duration: 1.2 }, 0.65)
@@ -168,6 +232,7 @@ function logLine(stamp, text, cls = '') {
   sp.textContent = text;
   li.append(tm, sp);
   drillLog.appendChild(li);
+  decode(sp, text, 0.4);
 }
 function resetDrill() {
   if (!hud) return;
@@ -175,6 +240,7 @@ function resetDrill() {
   drillBtn.removeAttribute('aria-disabled');
   if (drillLabel) drillLabel.textContent = drillIdle;
   hud.classList.remove('is-on', 'is-ok');
+  root.classList.remove('drill-fail', 'drill-promo');
   if (state.fail || state.promo || state.swap) gsap.to(state, { fail: 0, promo: 0, swap: 0, duration: reduced ? 0 : 0.6, ease: 'power2.out', overwrite: true });
   setTags(['Primario', 'is-primary'], ['Replica', '']);
 }
@@ -191,16 +257,17 @@ function runDrill() {
   const t0 = performance.now();
   const stamp = () => `+${((performance.now() - t0) / 1000).toFixed(1)}s`;
   drillTl = gsap.timeline({ onComplete: () => { drillTl = null; drillBtn.removeAttribute('aria-disabled'); gsap.delayedCall(2.5, () => { if (!drillTl && drillLabel) drillLabel.textContent = 'Ripeti la simulazione'; }); } })
-    .add(() => { logLine(stamp(), 'Il primario non risponde.', 'is-alert'); setTags(['Non raggiungibile', 'is-down'], ['Replica', '']); sound.alarm(); }, 0)
+    .add(() => { logLine(stamp(), 'Il primario non risponde.', 'is-alert'); setTags(['Non raggiungibile', 'is-down'], ['Replica', '']); sound.alarm(); buzz([70, 50, 70]); root.classList.add('drill-fail'); }, 0)
     .to(state, { fail: 1, duration: d(0.9), ease: 'power2.in' }, 0)
     .add(() => logLine(stamp(), 'Failover avviato sulla replica.'), 0.9)
     .to(state, { promo: 1, duration: d(0.8), ease: 'power2.out' }, 1.3)
-    .add(() => { logLine(stamp(), 'Replica promossa a primario.', 'is-ok'); setTags(['Non raggiungibile', 'is-down'], ['Primario', 'is-primary']); sound.promote(); }, 1.5)
+    .add(() => { logLine(stamp(), 'Replica promossa a primario.', 'is-ok'); setTags(['Non raggiungibile', 'is-down'], ['Primario', 'is-primary']); sound.promote(); buzz(25); root.classList.add('drill-promo'); }, 1.5)
     .add(() => logLine(stamp(), 'Le applicazioni si ricollegano al nuovo primario.'), 2.3)
     .set(state, { swap: 1 }, 3.4)
     .to(state, { fail: 0, duration: d(1.6), ease: 'power3.inOut' }, 3.4)
-    .add(() => { logLine(stamp(), 'Ex primario ricostruito come replica.'); setTags(['Sincronizzazione', 'is-sync'], ['Primario', 'is-primary']); }, 3.6)
-    .add(() => { logLine(stamp(), 'Replica allineata: ruoli invertiti, servizio attivo.', 'is-ok'); setTags(['Replica', ''], ['Primario', 'is-primary']); hud.classList.add('is-ok'); sound.resolved(); }, 5.2);
+    .add(() => { logLine(stamp(), 'Ex primario ricostruito come replica.'); setTags(['Sincronizzazione', 'is-sync'], ['Primario', 'is-primary']); root.classList.remove('drill-fail'); }, 3.6)
+    .add(() => { logLine(stamp(), 'Replica allineata: ruoli invertiti, servizio attivo.', 'is-ok'); setTags(['Replica', ''], ['Primario', 'is-primary']); hud.classList.add('is-ok'); sound.resolved(); buzz([15, 40, 15]); }, 5.2)
+    .add(() => root.classList.remove('drill-promo'), 7.2);
 }
 if (drillBtn) {
   drillBtn.addEventListener('click', () => { if (drillBtn.getAttribute('aria-disabled') !== 'true') runDrill(); });
@@ -220,7 +287,7 @@ function showArea(i, { instant = false } = {}) {
   activeArea = i;
   tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i ? 'true' : 'false'); t.tabIndex = k === i ? 0 : -1; });
   if (areaNum) areaNum.textContent = String(i + 1).padStart(2, '0');
-  if (activeArea >= 0 && prev) sound.step(i);
+  if (activeArea >= 0 && prev) { sound.step(i); buzz(6); }
   if (i !== 1) resetDrill();
   const next = areas[i];
   if (prev && prev !== next) {
@@ -377,12 +444,15 @@ $$('[data-chapter]').forEach((sec) => {
     onToggle: (self) => {
       if (!self.isActive) return;
       chNum.textContent = sec.dataset.chapter;
-      chName.textContent = sec.dataset.name;
+      if (chName.textContent !== sec.dataset.name || chName._dec) decode(chName, sec.dataset.name, 0.45);
       navLinks.forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === `#${sec.id}` ? 'true' : 'false'));
     },
   });
 });
-ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => gsap.set(chBar, { scaleX: self.progress }) });
+// la barra di avanzamento ha una replica: la segue con un ritardo, come una replica asincrona
+const chReplica = $('[data-ch-replica]');
+const replicaTo = reduced ? (v) => gsap.set(chReplica, { scaleX: v }) : gsap.quickTo(chReplica, 'scaleX', { duration: 1.4, ease: 'power2.out' });
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { gsap.set(chBar, { scaleX: self.progress }); replicaTo(self.progress); } });
 const nav = $('[data-nav]');
 ScrollTrigger.create({ start: 40, end: 'max', toggleClass: { targets: nav, className: 'is-solid' } });
 
@@ -430,7 +500,15 @@ if (finePointer && !reduced) {
   document.body.appendChild(cur);
   const cx = gsap.quickTo(cur, 'x', { duration: 0.28, ease: 'power3' });
   const cy = gsap.quickTo(cur, 'y', { duration: 0.28, ease: 'power3' });
-  window.addEventListener('pointermove', (e) => { cx(e.clientX); cy(e.clientY); root.classList.add('has-cursor'); }, { passive: true });
+  // il cursore ha un gemello: una replica che lo segue con un ritardo
+  const rep = document.createElement('div');
+  rep.className = 'cursor cursor--replica';
+  rep.setAttribute('aria-hidden', 'true');
+  rep.innerHTML = '<i></i>';
+  document.body.appendChild(rep);
+  const rx = gsap.quickTo(rep, 'x', { duration: 0.9, ease: 'power2' });
+  const ry = gsap.quickTo(rep, 'y', { duration: 0.9, ease: 'power2' });
+  window.addEventListener('pointermove', (e) => { cx(e.clientX); cy(e.clientY); rx(e.clientX); ry(e.clientY); root.classList.add('has-cursor'); }, { passive: true });
   document.addEventListener('pointerleave', () => root.classList.remove('has-cursor'));
   document.addEventListener('pointerover', (e) => { cur.classList.toggle('is-hover', !!e.target.closest('a, button, [role="tab"], input, select, textarea, label')); });
 }
@@ -512,7 +590,8 @@ if (!reduced) {
   hero.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') tp.on = 0; });
   window.addEventListener('resize', () => { centers = []; });
   // dopo l'intro un'onda attraversa il titolo: l'invito a provarlo
-  window.addEventListener('load', () => {
+  const afterLoad = new Promise((r) => (document.readyState === 'complete' ? r() : window.addEventListener('load', r, { once: true })));
+  Promise.all([afterLoad, bootDone]).then(() => {
     gsap.delayedCall(2.2, () => {
       if (state.hero > 0.03 || tp.on) return;
       measureChars();
@@ -521,7 +600,7 @@ if (!reduced) {
       typeLive = true;
       gsap.to(tp, { x: r.right + RAD, duration: 1.8, ease: 'power1.inOut', onComplete: () => { tp.on = 0; } });
     });
-  }, { once: true });
+  });
 }
 
 /* ---------------- hero su telefoni bassi: il segno dietro il titolo ---------------- */
@@ -539,13 +618,17 @@ document.fonts && document.fonts.ready.then(placeMark);
 // tieni premuto sul campo: le particelle del segno orbitano attorno al puntatore; al rilascio, onda d'urto
 const pullHint = $('[data-pull-hint]');
 let pullTween = null, holdT = 0, holdStart = null, pullUsed = false;
-const canPull = () => !!field && !reduced && state.hero < 0.04 && state.s > 0.85 && state.s < 1.15;
+// la gravità vale sul segno della hero e sul wordmark del finale
+const inHero = () => state.hero < 0.04 && state.s > 0.85 && state.s < 1.15;
+const inFinale = () => state.s > 11.9 && !covered.contact;
+const canPull = () => !!field && !reduced && (inHero() || inFinale());
 function startPull() {
   if (!canPull()) return;
   root.classList.add('is-pulling');
   if (pullTween) pullTween.kill();
   pullTween = gsap.to(state, { pull: 1, duration: 1.4, ease: 'power2.in', onUpdate: () => sound.pull(state.pull) });
   cursorLabel('rilascia');
+  buzz(10);
   if (!pullUsed) { pullUsed = true; pullHint && pullHint.classList.add('is-done'); }
 }
 function endPull() {
@@ -555,23 +638,29 @@ function endPull() {
   if (pullTween) pullTween.kill();
   const k = state.pull;
   sound.release();
+  buzz(40);
   pullTween = gsap.to(state, { pull: 0, duration: 1.9, ease: `elastic.out(${(1 + k * 0.6).toFixed(2)}, 0.3)` });
   cursorLabel('');
 }
-hero.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || e.target.closest('a, button')) return;
-  if (e.pointerType === 'touch') { holdStart = [e.clientX, e.clientY]; holdT = setTimeout(startPull, 280); }
-  else startPull();
+[hero, $('#prossimo')].forEach((zone) => {
+  const isHero = zone === hero;
+  zone.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0 || e.target.closest('a, button')) return;
+    if (e.pointerType === 'touch') { holdStart = [e.clientX, e.clientY]; holdT = setTimeout(startPull, 280); }
+    else startPull();
+  });
+  zone.addEventListener('pointermove', (e) => {
+    if (holdStart && Math.hypot(e.clientX - holdStart[0], e.clientY - holdStart[1]) > 10) { clearTimeout(holdT); holdStart = null; }
+    if (!finePointer || root.classList.contains('is-pulling')) return;
+    const free = canPull() && !e.target.closest(isHero ? 'a, button, .hero__inner' : 'a, button, .finale__inner');
+    cursorLabel(free && (!isHero || !pullUsed) ? 'tieni premuto' : '');
+  }, { passive: true });
+  zone.addEventListener('pointerleave', () => { if (!root.classList.contains('is-pulling')) cursorLabel(''); });
+  zone.addEventListener('contextmenu', (e) => { if (root.classList.contains('is-pulling') || holdStart) e.preventDefault(); });
 });
-hero.addEventListener('pointermove', (e) => {
-  if (holdStart && Math.hypot(e.clientX - holdStart[0], e.clientY - holdStart[1]) > 10) { clearTimeout(holdT); holdStart = null; }
-  if (finePointer && !root.classList.contains('is-pulling')) cursorLabel(!pullUsed && canPull() && !e.target.closest('a, button, .hero__inner') ? 'tieni premuto' : '');
-}, { passive: true });
-hero.addEventListener('pointerleave', () => { if (!root.classList.contains('is-pulling')) cursorLabel(''); });
 window.addEventListener('pointerup', endPull);
 window.addEventListener('pointercancel', endPull);
 window.addEventListener('blur', endPull);
-hero.addEventListener('contextmenu', (e) => { if (root.classList.contains('is-pulling') || holdStart) e.preventDefault(); });
 
 /* ---------------- ecosistema: i poli si accendono al passaggio ---------------- */
 hubEls.forEach((el, i) => {
@@ -611,8 +700,11 @@ function placeTwins() {
 }
 
 /* ---------------- console SQL ---------------- */
+const keysOn = () => { try { return localStorage.getItem('ileven-keys') !== 'off'; } catch (e) { return true; } };
 const sqlConsole = createConsole({
   sound,
+  keysOn,
+  setKeys: (on) => { try { localStorage.setItem('ileven-keys', on ? 'on' : 'off'); } catch (e) { /* niente storage */ } },
   goTo: (id, focus) => goTo(id, focus),
   onFailover: () => {
     tabs[1].click();
@@ -622,6 +714,17 @@ const sqlConsole = createConsole({
   onClose: () => { if (lenis) lenis.start(); },
 });
 $$('[data-console-open]').forEach((b) => b.addEventListener('click', () => { closeMenu(); sqlConsole.open(b); }));
+
+/* ---------------- scorciatoie da tastiera (disattivabili dalla console: "scorciatoie off") ---------------- */
+// 1–7 portano ai capitoli, S accende o spegne il suono, / apre la console
+const CHAPTERS = ['#top', '#chi-siamo', '#servizi', '#ecosistema', '#metodo', '#partner', '#prossimo'];
+document.addEventListener('keydown', (e) => {
+  if (!keysOn() || e.ctrlKey || e.metaKey || e.altKey || sqlConsole.isOpen || (menu && !menu.hidden)) return;
+  const a = document.activeElement;
+  if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return;
+  if (/^[1-7]$/.test(e.key)) { e.preventDefault(); goTo(CHAPTERS[+e.key - 1], false); }
+  else if (e.key === 's' || e.key === 'S') { const b = $('[data-sound]'); if (b) b.click(); }
+});
 
 /* ---------------- suono generativo (spento di default) ---------------- */
 $$('[data-sound]').forEach((b) => b.addEventListener('click', async () => {
@@ -648,6 +751,51 @@ function check(el) {
   if (err) err.textContent = msg;
   return !msg;
 }
+/* ---------------- il modulo come transazione SQL ---------------- */
+// Accanto al modulo, la richiesta prende forma come un INSERT dentro una transazione: COMMIT all'invio,
+// ROLLBACK se un vincolo non è rispettato. Niente esce dal browser finché non si invia.
+const tx = $('[data-tx]');
+const txBox = tx && tx.closest('.tx');
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const sqlStr = (v, max = 28) => {
+  v = String(v || '').replace(/\s+/g, ' ').trim();
+  if (!v) return '<span class="c">NULL</span>';
+  const cut = v.length > max ? v.slice(0, max) + '…' : v;
+  return `<span class="s">'${esc(cut.replace(/'/g, "''"))}'</span>`;
+};
+let txTail = '';
+function renderTx(tail = txTail) {
+  if (!tx) return;
+  txTail = tail;
+  const d = new FormData(form);
+  const msg = String(d.get('messaggio') || '').trim();
+  const area = form.elements.area.selectedIndex > 0 ? d.get('area') : '';
+  tx.innerHTML = [
+    '<span class="k">BEGIN</span>;',
+    '<span class="k">INSERT INTO</span> richieste',
+    '  (nome, azienda, email, area, messaggio)',
+    '<span class="k">VALUES</span> (',
+    `  ${sqlStr(d.get('nome'))},`,
+    `  ${sqlStr(d.get('azienda'))},`,
+    `  ${sqlStr(d.get('email'))},`,
+    `  ${sqlStr(area)},`,
+    `  ${sqlStr(msg, 34)}  <span class="c">-- ${msg.length} caratteri</span>`,
+    ');',
+    txTail,
+  ].filter(Boolean).join('\n');
+}
+function txState(cls, tail) {
+  if (!txBox) return;
+  txBox.classList.remove('is-live', 'is-err', 'is-ok');
+  if (cls) txBox.classList.add(cls);
+  renderTx(tail);
+}
+if (tx) {
+  renderTx('<span class="c">-- in attesa dei dati…</span>');
+  form.addEventListener('input', () => txState('is-live', '<span class="c">-- transazione aperta</span>'));
+  form.addEventListener('change', () => txState('is-live', '<span class="c">-- transazione aperta</span>'));
+}
+
 Object.keys(rules).forEach((n) => {
   const el = form.elements[n];
   el.addEventListener('blur', () => { if (el.value || el.type === 'checkbox') check(el); });
@@ -657,18 +805,27 @@ Object.keys(rules).forEach((n) => {
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const invalid = Object.keys(rules).map((n) => form.elements[n]).filter((el) => !check(el));
-  if (invalid.length) { invalid[0].focus(); status.textContent = 'Controlla i campi evidenziati.'; return; }
+  if (invalid.length) {
+    invalid[0].focus();
+    status.textContent = 'Controlla i campi evidenziati.';
+    txState('is-err', `<span class="e">-- ERRORE 23514: vincolo violato su "${invalid[0].name}"</span>\n<span class="k">ROLLBACK</span>;`);
+    return;
+  }
   form.classList.add('is-sending');
   status.textContent = 'Invio in corso…';
+  txState('is-live', '<span class="k">COMMIT</span>;  <span class="c">-- invio in corso…</span>');
   try {
     const body = new URLSearchParams(new FormData(form)).toString();
     const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
     if (!res.ok) throw new Error(String(res.status));
+    const snapshot = tx ? tx.innerHTML.replace(/\n<span class="k">COMMIT<\/span>.*$/s, '') : '';
     form.reset();
+    if (tx) { tx.innerHTML = snapshot + '\n<span class="k">COMMIT</span>;\n<span class="ok">-- 1 riga inserita. Ti rispondiamo noi.</span>'; txBox.classList.remove('is-live', 'is-err'); txBox.classList.add('is-ok'); }
     status.textContent = 'Grazie, richiesta inviata. Ti ricontatteremo all\'indirizzo che hai indicato.';
   } catch (err) {
     const d = new FormData(form);
     const mail = `mailto:info@ileven.net?subject=${encodeURIComponent('Richiesta dal sito — ' + (d.get('area') || 'contatto'))}&body=${encodeURIComponent(`${d.get('messaggio')}\n\n${d.get('nome')}${d.get('azienda') ? ' — ' + d.get('azienda') : ''}\n${d.get('email')}`)}`;
+    txState('is-err', '<span class="e">-- ERRORE: connessione non riuscita</span>\n<span class="k">ROLLBACK</span>;  <span class="c">-- scrivi a info@ileven.net</span>');
     status.innerHTML = `Invio non riuscito. Puoi scriverci direttamente a <a href="${mail}">info@ileven.net</a>.`;
   } finally {
     form.classList.remove('is-sending');
@@ -693,20 +850,29 @@ async function loadField() {
   const mem = navigator.deviceMemory || 8;
   const tier = mobile ? 'low' : cores <= 4 || mem <= 4 ? 'mid' : 'high';
   try {
-    const { createField } = await import('./js/field.js');
+    const mod = await import('./js/field.js');
+    const { createField } = mod;
+    bootLine('motore 3D: modulo importato');
+    bootProgress(70);
     field = await createField({ canvas: $('#gl'), state, mobile, reduced, logoUrl: 'media/brand/ileven-logo.png', tier });
     root.classList.add('is-field');
     syncActive();
     computeNodes();
     ScrollTrigger.addEventListener('refresh', computeNodes);
     ScrollTrigger.addEventListener('refresh', measureHubs);
-    startIntro();
+    bootLine(`motore 3D: three.js r${field.rev} · ${field.count.toLocaleString('it-IT')} particelle, una draw call`);
+    bootLine('segno: campionato dal logo ufficiale');
+    bootProgress(95);
+    finishBoot();
+    bootDone.then(startIntro);
     gsap.ticker.add(placeHubs);
     gsap.ticker.add(placeTwins);
   } catch (err) {
     console.warn('WebGL non disponibile, versione statica', err);
     root.classList.add('no-webgl');
     state.intro = 1;
+    bootLine('3D non disponibile: versione statica');
+    finishBoot();
   }
 }
 
@@ -748,12 +914,21 @@ function placeHubs() {
   }
 }
 
+bootLine('ileven // avvio del sistema');
+bootProgress(12);
+if (document.fonts) document.fonts.ready.then(() => { bootLine('tipografia: Archivo variabile, Geist Mono · ok'); bootProgress(35); });
+const onLoaded = () => { bootLine('documento caricato · ok'); bootProgress(55); };
+if (document.readyState === 'complete') onLoaded(); else window.addEventListener('load', onLoaded, { once: true });
+if (booting) setTimeout(finishBoot, 4000); // il sito non resta mai fermo sul boot
 if (webgl) {
   const go = () => loadField();
   if (document.readyState === 'complete') requestAnimationFrame(go);
   else window.addEventListener('load', () => requestAnimationFrame(go), { once: true });
 } else {
   state.intro = 1;
+  bootLine('3D non disponibile: versione statica');
+  window.addEventListener('load', finishBoot, { once: true });
+  if (document.readyState === 'complete') finishBoot();
 }
 
 window.addEventListener('load', () => ScrollTrigger.refresh());

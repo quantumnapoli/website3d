@@ -67,12 +67,13 @@ const HELP = `Comandi disponibili:
   call failover();                    simula un guasto sul primario
   vai <sezione>                       servizi, ecosistema, metodo, partner, contatti
   contatti                            apre il modulo di contatto
+  scorciatoie on | off                tasti 1–7 (capitoli), S (suono), / (console)
   clear  ·  exit`;
 
 const SECTIONS = { home: '#top', 'chi-siamo': '#chi-siamo', chi: '#chi-siamo', servizi: '#servizi', ecosistema: '#ecosistema', metodo: '#metodo', partner: '#partner', prossimo: '#prossimo', contatti: '#contatti' };
-const COMPLETIONS = ['help', 'show tables;', 'select * from servizi;', 'select * from tecnologie;', 'select * from partner;', 'select * from metodo;', 'select * from storia;', 'select * from contatti;', 'call failover();', 'select version();', 'select now();', 'vai servizi', 'vai ecosistema', 'vai metodo', 'vai partner', 'vai contatti', 'contatti', 'clear', 'exit'];
+const COMPLETIONS = ['help', 'show tables;', 'select * from servizi;', 'select * from tecnologie;', 'select * from partner;', 'select * from metodo;', 'select * from storia;', 'select * from contatti;', 'call failover();', 'select version();', 'select now();', 'vai servizi', 'vai ecosistema', 'vai metodo', 'vai partner', 'vai contatti', 'contatti', 'scorciatoie off', 'scorciatoie on', 'clear', 'exit'];
 
-export function createConsole({ onFailover, goTo, onOpen, onClose, sound }) {
+export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn = () => true, setKeys = () => {} }) {
   const dlg = $('[data-console]');
   const out = $('[data-console-out]', dlg);
   const input = $('[data-console-in]', dlg);
@@ -107,6 +108,13 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound }) {
     }
     if (q === 'call failover()' || q === 'failover') { print('Avvio della simulazione nella sezione "Alta affidabilità & DR"…', 'is-ok'); setTimeout(() => { close(); onFailover(); }, 500); return; }
     if (q === 'contatti') { print('Apro il modulo di contatto…', 'is-ok'); setTimeout(() => { close(); goTo('#contatti', true); }, 400); return; }
+    const keys = q.match(/^scorciatoie(?: (on|off))?$/);
+    if (keys) {
+      if (keys[1]) setKeys(keys[1] === 'on');
+      return print(keysOn()
+        ? 'Scorciatoie attive: 1–7 capitoli, S suono, / console. Per spegnerle: scorciatoie off'
+        : 'Scorciatoie spente. La console resta raggiungibile dal pulsante >_ nella barra. Per riaccenderle: scorciatoie on', 'is-ok');
+    }
     const go = q.match(/^(vai|goto|cd) (.+)$/);
     if (go) {
       const id = SECTIONS[go[2].replace(/^#/, '')];
@@ -183,7 +191,7 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound }) {
   });
   // scorciatoia: "/" apre la console quando non si sta scrivendo altrove
   document.addEventListener('keydown', (e) => {
-    if (e.key !== '/' || !dlg.hidden) return;
+    if (e.key !== '/' || !dlg.hidden || !keysOn() || e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (document.activeElement && document.activeElement.tagName) || '';
     if (/INPUT|TEXTAREA|SELECT/.test(tag) || document.activeElement.isContentEditable) return;
     e.preventDefault(); open();
