@@ -74,6 +74,15 @@ Come è stata letta: su touch il testo che rotola, la freccia e la sottolineatur
 si schiacciano quando li premi; nel menu la card che passa al centro dello schermo si accende come al passaggio del mouse
 (disco che sfonda la card, burger che sale, nome e prezzo che crescono).
 
+Ottava revisione (testuale):
+
+> metti gli effetti GSAP anche al pannello su mobile
+
+Come è stata letta: all'apertura il nome entra lettera per lettera, gli ingredienti uno alla volta (da sfocati a nitidi),
+la nota e i pulsanti rimbalzano, "Chiudi" entra ruotando; nella demo la foto galleggia, col dito si trascina e si inclina
+in 3D tornando con un rimbalzo, il timbro "Versione demo" gira al tocco; scorrendo il pannello su mobile il burger resta
+indietro, si rimpicciolisce e sfuma mentre i testi gli salgono sopra.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.

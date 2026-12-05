@@ -530,12 +530,18 @@ const panel = (() => {
     tl = gsap.timeline()
       .fromTo(photo, { scale: 0.5, yPercent: -60, rotate: -14, opacity: 0 }, { scale: 1, yPercent: 0, rotate: 0, opacity: 1, duration: 0.65, ease: 'power4.in' }, 0.15)
       .to(photo, { keyframes: { scaleX: [1, 1.1, 1], scaleY: [1, 0.86, 1] }, duration: 0.7, ease: 'elastic.out(1, 0.35)' }, 0.8)
-      .fromTo('.panel__stamp', { scale: 2.4, rotate: -30, opacity: 0 }, { scale: 1, rotate: 12, opacity: 1, duration: 0.5, ease: 'back.out(2.4)' }, 1.0);
+      .fromTo('.panel__stamp', { scale: 2.4, rotate: -30, opacity: 0 }, { scale: 1, rotate: 12, opacity: 1, duration: 0.5, ease: 'back.out(2.4)' }, 1.0)
+      .to(photo, { y: -14, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 1.5);
   }
 
   // trascinamento: l'Oca Nera si richiude e si riapre sotto il dito o il mouse
   let drag = null;
+  const tiltX = gsap.quickTo(photo, 'x', { duration: 0.35, ease: 'power3' });
+  const tiltR = gsap.quickTo(photo, 'rotationY', { duration: 0.35, ease: 'power3' });
+  let tilt = null;
+  gsap.set(photo, { transformPerspective: 900 });
   view.addEventListener('pointerdown', (e) => {
+    if (current?.id !== 'oca-nera' && !reducedMotion) { tilt = { x: e.clientX }; return; }
     if (current?.id !== 'oca-nera') return;
     tl?.kill();
     drag = { x: e.clientX, f: play.f };
@@ -543,21 +549,38 @@ const panel = (() => {
     dlg.classList.add('is-drag');
   });
   view.addEventListener('pointermove', (e) => {
+    if (tilt) { const dx = e.clientX - tilt.x; tiltX(dx * 0.45); tiltR(gsap.utils.clamp(-35, 35, dx * 0.18)); return; }
     if (!drag) return;
     play.f = Math.max(0, Math.min(N - 1, drag.f + ((e.clientX - drag.x) / view.clientWidth) * N * 1.6));
     draw();
   });
-  const endDrag = () => { drag = null; dlg.classList.remove('is-drag'); };
+  const endDrag = () => {
+    if (tilt) { tilt = null; gsap.to(photo, { x: 0, rotationY: 0, duration: 1.1, ease: 'elastic.out(1, 0.35)', overwrite: 'auto' }); }
+    drag = null; dlg.classList.remove('is-drag');
+  };
+  // il timbro "Versione demo" gira su se stesso al tocco
+  $('.panel__stamp').addEventListener('pointerdown', () => { if (!reducedMotion) gsap.fromTo('.panel__stamp', { rotate: 12 }, { rotate: 372, duration: 0.8, ease: 'back.out(1.6)', overwrite: true }); });
   view.addEventListener('pointerup', endDrag);
   view.addEventListener('pointercancel', endDrag);
   addEventListener('resize', () => { if (dlg.open && current?.id === 'oca-nera') draw(); });
+
+  const inner = $('.panel__inner');
+  const narrowMQ = matchMedia('(max-width: 760px)');
+  function scrolled() {
+    if (reducedMotion || !narrowMQ.matches) { gsap.set(view, { clearProps: 'y,scale,opacity' }); return; }
+    const y = inner.scrollTop, p = clamp01(y / (view.offsetHeight || 1));
+    gsap.set(view, { y: y * 0.35, scale: 1 - p * 0.16, opacity: 1 - p * 0.7, transformOrigin: '50% 100%' });
+  }
+  inner.addEventListener('scroll', scrolled, { passive: true });
 
   function fill(b) {
     const oca = b.id === 'oca-nera';
     dlg.classList.toggle('is-oca', oca);
     $('.panel__kicker').textContent = oca ? `Il protagonista · ${b.price}€` : `Versione demo · ${b.price}€${b.tag ? ` · ${b.tag}` : ''}`;
-    $('.panel__name').textContent = b.name;
-    $('.panel__ingr').textContent = `${b.ingr}.`;
+    const nameEl = $('.panel__name');
+    nameEl.setAttribute('aria-label', b.name);
+    nameEl.innerHTML = b.name.split(' ').map((w) => `<span class="pw" aria-hidden="true">${[...w].map((c) => `<span class="pc">${c}</span>`).join('')}</span>`).join(' ');
+    $('.panel__ingr').innerHTML = b.ingr.split(', ').map((p) => `<span class="pi">${p}</span>`).join(', ') + '.';
     $('.panel__hint').textContent = oca ? (matchMedia('(hover: none)').matches ? 'Trascina col dito per richiuderlo' : 'Trascinalo per richiuderlo e riaprirlo') : '';
     replay.hidden = !oca;
     photo.src = `media/burger/${b.id}.webp`;
@@ -578,7 +601,15 @@ const panel = (() => {
     else runDemo();
     if (!reducedMotion) {
       gsap.fromTo(dlg, { clipPath: `circle(0px at ${origin})` }, { clipPath: `circle(150% at ${origin})`, duration: 0.9, ease: 'expo.inOut' });
-      gsap.fromTo('.panel__info > *', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'expo.out', delay: 0.35 });
+      inner.scrollTop = 0; scrolled();
+      gsap.timeline({ delay: 0.3, defaults: { ease: 'expo.out' } })
+        .fromTo('.panel__kicker', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7 }, 0)
+        .fromTo('.panel__name .pc', { yPercent: 110, rotate: 12, opacity: 0 }, { yPercent: 0, rotate: 0, opacity: 1, duration: 0.8, stagger: 0.035, ease: 'back.out(1.8)' }, 0.05)
+        .fromTo('.panel__ingr .pi', { y: 18, opacity: 0, filter: 'blur(6px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6, stagger: 0.07 }, 0.3)
+        .fromTo('.panel__note', { y: 30, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: 0.7 }, 0.5)
+        .fromTo('.panel__ctas .btn', { y: 30, scale: 0.7, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.7, stagger: 0.08, ease: 'back.out(2)' }, 0.55)
+        .fromTo('.panel__hint', { opacity: 0 }, { opacity: 1, duration: 0.6 }, 0.8)
+        .fromTo('.panel__close', { scale: 0, rotate: -120 }, { scale: 1, rotate: 0, duration: 0.7, ease: 'back.out(2)' }, 0.2);
     }
   }
   function close() {
@@ -597,7 +628,9 @@ const panel = (() => {
     if (!t) return;
     e.preventDefault();
     const r = t.getBoundingClientRect();
-    const x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    // il cerchio parte dal punto toccato, mai fuori dallo schermo
+    const x = gsap.utils.clamp(0, innerWidth, e.clientX || r.left + r.width / 2);
+    const y = gsap.utils.clamp(0, innerHeight, e.clientY || r.top + r.height / 2);
     open(t.dataset.open, x, y, t.matches('button, a') ? t : t.querySelector('button'));
   });
   return { open, close };
