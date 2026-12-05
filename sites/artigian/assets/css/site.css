@@ -651,7 +651,12 @@ a.contact-card:hover { border-color: var(--red); }
 
 /* =================================================== reduced motion / no js */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  /* Niente animazioni né transizioni: le azzeriamo del tutto invece di accorciarle a .01ms.
+     Con transition-duration, transition-property resta "all" su ogni elemento, compresi i .pin-spacer
+     creati da ScrollTrigger: quando ScrollTrigger imposta il padding dello spacer e misura subito il
+     layout legge ancora il valore vecchio, e tutti i trigger dopo una sezione pinnata partono in anticipo
+     della durata del pin (pin sovrapposti, stati legati allo scroll sbagliati). */
+  *, *::before, *::after { animation: none !important; transition: none !important; }
   .hero, .crunch, .kitchen, .finale, .signature { height: auto; }
   .hero__stage, .crunch__stage, .kitchen__stage, .finale__stage, .signature__pin { position: relative; height: 100vh; }
   .crunch__frame { clip-path: none; }

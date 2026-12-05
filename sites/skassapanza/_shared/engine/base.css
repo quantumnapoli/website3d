@@ -37,5 +37,10 @@ main, header, footer { position: relative; z-index: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  /* Niente animazioni né transizioni: le azzeriamo del tutto invece di accorciarle a .01ms.
+     Con transition-duration, transition-property resta "all" su ogni elemento, compresi i .pin-spacer
+     creati da ScrollTrigger: quando ScrollTrigger imposta il padding dello spacer e misura subito il
+     layout legge ancora il valore vecchio, e tutti i trigger dopo una sezione pinnata partono in anticipo
+     della durata del pin (pin sovrapposti, stati legati allo scroll sbagliati). */
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
