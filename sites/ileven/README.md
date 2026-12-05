@@ -385,8 +385,9 @@ subentrare: primario e replica, produzione e disaster recovery, sempre allineati
 
 ## Stato e note
 
-- **Stato**: completo, da pubblicare. Non ancora su Netlify (serve un nuovo progetto Netlify: Netlify Forms si attiva da solo
-  grazie a `data-netlify="true"`).
+- **Stato**: pubblicato su https://ileven.netlify.app (progetto Netlify `ileven`, siteId `b7348cc1-779d-49a0-8306-f45760a49d0f`).
+  Netlify Forms attivo: il form `contatti` è registrato con honeypot. Test remoto (`test-sites.mjs --remote`): PASS.
+  Dominio www.ileven.net non ancora collegato: canonical e og:image puntano già lì.
 - **Prestazioni** (`scripts/perf.mjs`, GPU software): 56 fps medi, 1.6% di frame > 33 ms, 0% > 50 ms, 1 long task da 58 ms.
 - **Da completare con il committente**:
   - P.IVA, ragione sociale completa e sede legale di Ileven S.r.l.s. nel footer (obbligatori per legge, non trovati online:

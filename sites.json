@@ -322,7 +322,7 @@
       "name": "Ileven",
       "sector": "tech",
       "official": "https://www.ileven.net/",
-      "status": "dev",
+      "status": "live",
       "category": "Consulenza tecnologica · Napoli",
       "concept": "Il segno // — un campo di particelle che trasforma la complessità in sistema",
       "colors": {
@@ -330,7 +330,9 @@
         "fg": "#eef1f5",
         "accent": "#e95a1a"
       },
-      "lab": false
+      "lab": false,
+      "netlify": "ileven",
+      "siteId": "b7348cc1-779d-49a0-8306-f45760a49d0f"
     }
   ]
 }
