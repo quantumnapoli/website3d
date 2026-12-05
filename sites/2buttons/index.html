@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="it" data-mode="blue" class="is-gate">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>2Buttons — Immersive Digital Experience Studio</title>
+  <meta name="description" content="Progettiamo siti web ed esperienze digitali immersive che catturano l'attenzione, coinvolgono le persone e trasformano le emozioni in azioni.">
+  <meta name="theme-color" content="#080808">
+  <link rel="canonical" href="https://2buttons-final.netlify.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="2Buttons">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:url" content="https://2buttons-final.netlify.app/">
+  <meta property="og:title" content="2Buttons — Crea qualcosa di cui parleranno.">
+  <meta property="og:description" content="Immersive Digital Experience Studio. Siti web ed esperienze digitali immersive che trasformano le emozioni in azioni.">
+  <meta property="og:image" content="https://2buttons-final.netlify.app/media/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Due pulsanti fisici, uno blu e uno rosso, su fondo nero: il simbolo di 2Buttons.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23080808'/><circle cx='21' cy='32' r='9' fill='%23244BFF'/><circle cx='43' cy='32' r='9' fill='%23FF3038'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="media/half-guglielmo.webp" as="image">
+  <link rel="preload" href="media/half-massimo.webp" as="image">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <link rel="modulepreload" href="js/app.js">
+  <script>
+    // stato iniziale prima del primo paint: modalità ricordata, ingresso già fatto in questa sessione, link diretto
+    (function () {
+      var d = document.documentElement, m = null, s = null;
+      try { m = localStorage.getItem('2b-mode'); s = sessionStorage.getItem('2b-entered'); } catch (e) {}
+      if (m === 'red' || m === 'blue') d.dataset.mode = m;
+      var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (s || (location.hash && location.hash.length > 1)) d.classList.remove('is-gate');
+      if (rm) d.classList.add('rm');
+      d.classList.add('js');
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://2buttons-final.netlify.app/#org",
+        "name": "2Buttons",
+        "alternateName": "2Buttons — Immersive Digital Experience Studio",
+        "url": "https://2buttons-final.netlify.app/",
+        "slogan": "Built to be talked about.",
+        "description": "Progettiamo siti web ed esperienze digitali immersive che catturano l'attenzione, coinvolgono le persone e trasformano le emozioni in azioni.",
+        "founder": [{ "@type": "Person", "name": "Massimo" }, { "@type": "Person", "name": "Guglielmo" }],
+        "knowsAbout": ["Esperienze digitali immersive", "Siti web 3D", "WebGL", "User experience", "Conversion design"]
+      },
+      { "@type": "WebSite", "@id": "https://2buttons-final.netlify.app/#site", "url": "https://2buttons-final.netlify.app/", "name": "2Buttons", "inLanguage": "it-IT", "publisher": { "@id": "https://2buttons-final.netlify.app/#org" } }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Salta al contenuto</a>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- 00 + 01: nascita dell'esperienza e scelta del pulsante -->
+  <div class="gate" id="gate" aria-label="Ingresso">
+    <div class="gate__curtain" aria-hidden="true"></div>
+
+    <div class="intro" aria-hidden="true">
+      <div class="intro__dots"><i class="dot dot--b"></i><i class="dot dot--r"></i></div>
+      <p class="intro__mark"><span class="intro__word">2Buttons</span></p>
+    </div>
+    <p class="intro__status mono" role="status" aria-live="polite">
+      <span class="js-status">Experience initializing</span>
+      <span class="intro__pct"><span class="js-pct">000</span>%</span>
+    </p>
+
+    <section class="choose" aria-labelledby="choose-title">
+      <p class="choose__corner choose__corner--tl mono" aria-hidden="true">01 — Choose your button</p>
+      <p class="choose__corner choose__corner--tr mono" aria-hidden="true">Puoi cambiare in ogni momento</p>
+      <h2 class="choose__title" id="choose-title">
+        <span class="choose__line choose__line--a"><span>Two buttons.</span></span>
+        <span class="choose__line choose__line--b"><span>One decision.</span></span>
+      </h2>
+      <p class="choose__micro">Two ways to experience the same vision.</p>
+
+      <div class="choose__pair">
+        <div class="pick pick--blue">
+          <button class="pbtn pbtn--blue js-pick" type="button" data-pick="blue" aria-describedby="pick-blue-d">
+            <span class="pbtn__body" aria-hidden="true"><span class="pbtn__cap"></span></span>
+            <span class="sr-only">Entra in modalità Precision, blu</span>
+          </button>
+          <p class="pick__label" id="pick-blue-d"><span class="mono">Blue</span> <b>Precision</b> <span class="pick__more">Controllata, geometrica, razionale.</span></p>
+        </div>
+        <div class="pick pick--red">
+          <button class="pbtn pbtn--red js-pick" type="button" data-pick="red" aria-describedby="pick-red-d">
+            <span class="pbtn__body" aria-hidden="true"><span class="pbtn__cap"></span></span>
+            <span class="sr-only">Entra in modalità Instinct, rossa</span>
+          </button>
+          <p class="pick__label" id="pick-red-d"><span class="mono">Red</span> <b>Instinct</b> <span class="pick__more">Organica, cinematografica, espressiva.</span></p>
+        </div>
+      </div>
+      <a class="choose__direct mono js-enter-direct" href="#top">Entra senza scegliere</a>
+    </section>
+
+    <button class="skip-intro mono js-skip-intro" type="button">Salta l'intro</button>
+    <div class="gate__wipe" aria-hidden="true"></div>
+  </div>
+
+  <header class="nav" id="nav">
+    <a class="nav__logo js-nav" href="#top" aria-label="2Buttons, torna all'inizio"><i class="nav__d nav__d--b"></i><i class="nav__d nav__d--r"></i><span>2Buttons</span></a>
+    <nav class="nav__menu" id="menu" aria-label="Principale">
+      <a class="js-nav" href="#esperienze"><span>Esperienze</span></a>
+      <a class="js-nav" href="#territori"><span>Territori</span></a>
+      <a class="js-nav" href="#metodo"><span>Metodo</span></a>
+      <a class="js-nav" href="#contatti"><span>Contatti</span></a>
+    </nav>
+    <div class="nav__tools">
+      <button class="mode-switch js-mode" type="button" aria-label="Cambia modalità">
+        <span class="mode-switch__track" aria-hidden="true"><i></i></span>
+        <span class="mode-switch__t mono"><span class="js-mode-label">Precision</span></span>
+      </button>
+      <button class="sound mono js-sound" type="button" aria-pressed="false"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="js-sound-label">Audio off</span></button>
+      <button class="nav__burger mono js-burger" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    </div>
+  </header>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__t mono"></span></div>
+
+  <main id="main" tabindex="-1">
+
+    <!-- 02 HERO -->
+    <section class="hero" id="top" aria-labelledby="hero-title" data-stage="hero">
+      <p class="hero__meta mono"><span>02</span> Immersive Digital Experience Studio</p>
+      <h1 class="hero__title" id="hero-title">
+        <span class="hero__l hero__l--1"><span>Crea qualcosa</span></span>
+        <span class="hero__l hero__l--2"><span>di cui <em class="serif">parleranno.</em></span></span>
+      </h1>
+      <figure class="hero__p hero__p--m js-portrait" data-who="m">
+        <img src="media/massimo.webp" width="477" height="680" alt="Massimo, co-fondatore di 2Buttons, ritratto in bianco e nero" fetchpriority="high" decoding="async">
+        <figcaption class="mono"><span>01</span> Massimo</figcaption>
+      </figure>
+      <figure class="hero__p hero__p--g js-portrait" data-who="g">
+        <img src="media/guglielmo.webp" width="448" height="680" alt="Guglielmo, co-fondatore di 2Buttons, ritratto in bianco e nero" fetchpriority="high" decoding="async">
+        <figcaption class="mono"><span>02</span> Guglielmo</figcaption>
+      </figure>
+      <div class="hero__foot">
+        <p class="hero__lead">Progettiamo siti web ed esperienze digitali immersive che catturano l'attenzione, coinvolgono le persone e trasformano le emozioni in azioni.</p>
+        <a class="cta js-cta" href="#esperienze" data-cursor="Explore"><span class="cta__t">Esplora le esperienze</span><span class="cta__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 2v12M3 9l5 5 5-5"/></svg></span></a>
+      </div>
+      <p class="hero__hint mono" aria-hidden="true"><span class="hint-desk">Muovi il cursore sui volti</span><span class="hint-touch">Tocca i volti</span> · Scorri</p>
+    </section>
+
+    <!-- 03 MANIFESTO -->
+    <section class="manifesto" id="manifesto" aria-labelledby="mf-title" data-tone="light">
+      <div class="manifesto__pin">
+        <p class="sec-n mono"><span>03</span> Manifesto</p>
+        <h2 class="manifesto__t" id="mf-title">
+          <span class="mf-line mf-line--1"><span>Non basta essere online.</span></span>
+          <span class="mf-line mf-line--2"><span>Non basta essere belli.</span></span>
+          <span class="mf-line mf-line--3"><span>Bisogna essere <em class="serif">indimenticabili.</em></span></span>
+        </h2>
+      </div>
+      <div class="manifesto__after">
+        <p class="manifesto__p">In un mondo in cui tutti competono per pochi secondi di attenzione, progettiamo esperienze che danno alle persone un motivo per <strong>fermarsi, esplorare, ricordare e condividere.</strong></p>
+        <a class="link-r js-nav" href="#esperienze">Scopri cosa possiamo fare</a>
+      </div>
+    </section>
+
+    <!-- 04 ESPERIENZE -->
+    <section class="work" id="esperienze" aria-labelledby="work-title">
+      <header class="work__head">
+        <p class="sec-n mono"><span>04</span> Esperienze</p>
+        <h2 class="work__title" id="work-title">Non guardare. <em class="serif">Entra.</em></h2>
+        <p class="work__intro">Siti 3D nati nel nostro laboratorio: concept per brand reali e una collezione di brand di fantasia, dichiarati come tali.</p>
+        <div class="work__views" role="group" aria-label="Vista del portfolio">
+          <button class="view-btn mono is-on js-view" type="button" data-view="featured" aria-pressed="true">Featured</button>
+          <button class="view-btn mono js-view" type="button" data-view="index" aria-pressed="false">Index</button>
+        </div>
+      </header>
+
+      <div class="feat" aria-roledescription="carosello" aria-label="Esperienza in primo piano">
+        <div class="feat__media js-feat-media" data-cursor="Enter">
+          <img class="feat__img js-feat-img" src="media/work/fold.webp" width="1200" height="750" alt="Anteprima del sito FOLD" decoding="async" loading="lazy">
+          <video class="feat__vid js-feat-vid" muted playsinline loop preload="none" aria-hidden="true"></video>
+          <div class="feat__fx" aria-hidden="true"></div>
+        </div>
+        <div class="feat__info" aria-live="polite">
+          <p class="feat__n mono"><span class="js-feat-n">01</span> / <span class="js-feat-total">10</span></p>
+          <h3 class="feat__name js-feat-name">FOLD</h3>
+          <dl class="feat__meta">
+            <div><dt class="mono">Settore</dt><dd class="js-feat-sector">Packaging e cartotecnica</dd></div>
+            <div><dt class="mono">Esperienza</dt><dd class="js-feat-type">Product concept</dd></div>
+            <div><dt class="mono">Natura</dt><dd class="js-feat-kind">Brand di fantasia</dd></div>
+          </dl>
+          <p class="feat__concept js-feat-concept">From flat to extraordinary — un foglio che si piega in un universo.</p>
+          <div class="feat__actions">
+            <a class="cta cta--demo js-demo" href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener" data-cursor="Enter"><span class="cta__t">Apri la demo</span><span class="cta__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 12L12 4M6 4h6v6"/></svg></span></a>
+            <span class="feat__url mono js-feat-url">fold-3d-concept.netlify.app</span>
+          </div>
+          <div class="feat__nav">
+            <button class="arrow js-prev" type="button" aria-label="Progetto precedente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button class="arrow js-next" type="button" aria-label="Progetto successivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="index" id="index">
+        <ol class="index__list js-index" aria-label="Indice delle esperienze">
+          <li class="index__row" style="--pc:#ff8a52" data-i="0">
+            <button class="index__a" type="button" aria-label="FOLD: Packaging e cartotecnica. Mostra in primo piano">
+              <span class="index__n mono">01</span>
+              <span class="index__name">FOLD</span>
+              <span class="index__sec">Packaging e cartotecnica</span>
+              <span class="index__kind mono">Brand di fantasia</span>
+              <img class="index__thumb" src="media/work/fold.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://fold-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="fold">Demo ↗<span class="sr-only"> di FOLD, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#e98a74" data-i="1">
+            <button class="index__a" type="button" aria-label="CHROMA: Vernici e finiture. Mostra in primo piano">
+              <span class="index__n mono">02</span>
+              <span class="index__name">CHROMA</span>
+              <span class="index__sec">Vernici e finiture</span>
+              <span class="index__kind mono">Brand di fantasia</span>
+              <img class="index__thumb" src="media/work/chroma.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://chroma-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="chroma">Demo ↗<span class="sr-only"> di CHROMA, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#ff8c5e" data-i="2">
+            <button class="index__a" type="button" aria-label="KINETIC: Attrezzature fitness. Mostra in primo piano">
+              <span class="index__n mono">03</span>
+              <span class="index__name">KINETIC</span>
+              <span class="index__sec">Attrezzature fitness</span>
+              <span class="index__kind mono">Brand di fantasia</span>
+              <img class="index__thumb" src="media/work/kinetic.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://kinetic-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="kinetic">Demo ↗<span class="sr-only"> di KINETIC, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#b9c08f" data-i="3">
+            <button class="index__a" type="button" aria-label="MODULAR: Cucine componibili. Mostra in primo piano">
+              <span class="index__n mono">04</span>
+              <span class="index__name">MODULAR</span>
+              <span class="index__sec">Cucine componibili</span>
+              <span class="index__kind mono">Brand di fantasia</span>
+              <img class="index__thumb" src="media/work/modular.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://modular-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="modular">Demo ↗<span class="sr-only"> di MODULAR, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#ff6168" data-i="4">
+            <button class="index__a" type="button" aria-label="Artigian: Gastronomia artigianale. Mostra in primo piano">
+              <span class="index__n mono">05</span>
+              <span class="index__name">Artigian</span>
+              <span class="index__sec">Gastronomia artigianale</span>
+              <span class="index__kind mono">Concept per brand reale</span>
+              <img class="index__thumb" src="media/work/artigian.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://artigian-art-of-taste.netlify.app" target="_blank" rel="noopener" data-demo="artigian">Demo ↗<span class="sr-only"> di Artigian, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#ff9a4d" data-i="5">
+            <button class="index__a" type="button" aria-label="PUOK: Paninoteca · Napoli. Mostra in primo piano">
+              <span class="index__n mono">06</span>
+              <span class="index__name">PUOK</span>
+              <span class="index__sec">Paninoteca · Napoli</span>
+              <span class="index__kind mono">Concept per brand reale</span>
+              <img class="index__thumb" src="media/work/puok.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://puok-landing-202606.netlify.app" target="_blank" rel="noopener" data-demo="puok">Demo ↗<span class="sr-only"> di PUOK, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#ff5a62" data-i="6">
+            <button class="index__a" type="button" aria-label="Rock Burger: Burger · Torino, Milano, Biella. Mostra in primo piano">
+              <span class="index__n mono">07</span>
+              <span class="index__name">Rock Burger</span>
+              <span class="index__sec">Burger · Torino, Milano, Biella</span>
+              <span class="index__kind mono">Concept per brand reale</span>
+              <img class="index__thumb" src="media/work/rockburger.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://rockburger-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="rockburger">Demo ↗<span class="sr-only"> di Rock Burger, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#e0b57d" data-i="7">
+            <button class="index__a" type="button" aria-label="All'Antico Vinaio: Schiacciateria · Firenze. Mostra in primo piano">
+              <span class="index__n mono">08</span>
+              <span class="index__name">All'Antico Vinaio</span>
+              <span class="index__sec">Schiacciateria · Firenze</span>
+              <span class="index__kind mono">Concept per brand reale</span>
+              <img class="index__thumb" src="media/work/allanticovinaio.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://allanticovinaio-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="allanticovinaio">Demo ↗<span class="sr-only"> di All'Antico Vinaio, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#62BDAA" data-i="8">
+            <button class="index__a" type="button" aria-label="Tortora Chiaia: Burger & Co. · Napoli. Mostra in primo piano">
+              <span class="index__n mono">09</span>
+              <span class="index__name">Tortora Chiaia</span>
+              <span class="index__sec">Burger & Co. · Napoli</span>
+              <span class="index__kind mono">Concept per brand reale</span>
+              <img class="index__thumb" src="media/work/tortorachiaia.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://tortorachiaia-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="tortorachiaia">Demo ↗<span class="sr-only"> di Tortora Chiaia, si apre in una nuova scheda</span></a>
+          </li>
+          <li class="index__row" style="--pc:#fbce2a" data-i="9">
+            <button class="index__a" type="button" aria-label="Smash Tag: Smash burger · Roma, Napoli, Cagliari. Mostra in primo piano">
+              <span class="index__n mono">10</span>
+              <span class="index__name">Smash Tag</span>
+              <span class="index__sec">Smash burger · Roma, Napoli, Cagliari</span>
+              <span class="index__kind mono">Concept per brand reale</span>
+              <img class="index__thumb" src="media/work/smashtag.webp" alt="" width="64" height="40" loading="lazy" decoding="async">
+              <span class="index__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+            </button>
+            <a class="index__open mono" href="https://smashtag-3d-concept.netlify.app" target="_blank" rel="noopener" data-demo="smashtag">Demo ↗<span class="sr-only"> di Smash Tag, si apre in una nuova scheda</span></a>
+          </li>
+        </ol>
+        <div class="index__peek" aria-hidden="true"></div>
+      </div>
+
+      <p class="work__more"><a class="cta cta--line" href="https://website3d-food-concepts.netlify.app" target="_blank" rel="noopener"><span class="cta__t">Esplora le esperienze del laboratorio</span><span class="cta__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 12L12 4M6 4h6v6"/></svg></span></a></p>
+    </section>
+
+    <!-- 05 TERRITORI -->
+    <section class="terr" id="territori" aria-labelledby="terr-title">
+      <div class="terr__pin">
+        <header class="terr__head">
+          <p class="sec-n mono"><span>05</span> Territori</p>
+          <h2 class="terr__title" id="terr-title">Ogni storia merita il suo <em class="serif">mondo.</em></h2>
+          <p class="terr__intro">Non necessariamente un intero sito web. Anche una singola pagina, un lancio di prodotto o un'installazione digitale possono diventare un'esperienza memorabile.</p>
+        </header>
+        <div class="terr__stage js-terr-stage" aria-hidden="true"></div>
+        <ol class="terr__tabs" aria-label="Territori">
+          <li><button class="terr__tab mono js-terr-tab" type="button" data-i="0"><span>01</span> Product</button></li>
+          <li><button class="terr__tab mono js-terr-tab" type="button" data-i="1"><span>02</span> Brand</button></li>
+          <li><button class="terr__tab mono js-terr-tab" type="button" data-i="2"><span>03</span> Cultural</button></li>
+          <li><button class="terr__tab mono js-terr-tab" type="button" data-i="3"><span>04</span> Digital</button></li>
+        </ol>
+        <div class="terr__items">
+          <article class="terr__item terr__item--0" data-i="0"><p class="terr__k mono">01 / 04 — Materia, oggetti, macrotexture</p><h3>Product experiences</h3><p>Trasformiamo i prodotti in protagonisti di esperienze da esplorare, comprendere e desiderare.</p></article>
+          <article class="terr__item terr__item--1" data-i="1"><p class="terr__k mono">02 / 04 — Tipografia, identità, sistemi</p><h3>Brand experiences</h3><p>Diamo vita all'identità di un brand attraverso mondi digitali riconoscibili e coinvolgenti.</p></article>
+          <article class="terr__item terr__item--2" data-i="2"><p class="terr__k mono">03 / 04 — Spazio, profondità, patrimonio</p><h3>Cultural experiences</h3><p>Nuovi modi di raccontare luoghi, musei, opere, patrimoni culturali ed esposizioni.</p></article>
+          <article class="terr__item terr__item--3" data-i="3"><p class="terr__k mono">04 / 04 — Energia, partecipazione, eventi</p><h3>Digital activations</h3><p>Esperienze dedicate a campagne, eventi, lanci e iniziative speciali, progettate per far parlare di sé.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 METODO -->
+    <section class="method" id="metodo" aria-labelledby="method-title">
+      <header class="method__head">
+        <p class="sec-n mono"><span>06</span> Metodo</p>
+        <h2 class="method__title" id="method-title">Due pulsanti. <span>Una direzione.</span></h2>
+      </header>
+      <div class="method__board">
+        <div class="method__stage js-method-stage" aria-hidden="true"><span class="method__coords mono js-coords">x 000 · y 000</span></div>
+        <div class="method__col method__col--s">
+          <button class="key key--blue js-method" type="button" data-k="strategy" aria-pressed="false" aria-describedby="m-s-d">
+            <span class="key__body" aria-hidden="true"><span class="key__cap"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></span>
+            <span class="sr-only">Button 01, Strategy</span>
+          </button>
+          <div class="method__txt" id="m-s-d">
+            <p class="mono">Button 01</p>
+            <h3>Strategy. <em class="serif">Insieme a te.</em></h3>
+            <p>Definiamo cosa deve accadere, per chi e perché.</p>
+          </div>
+        </div>
+        <div class="method__col method__col--e">
+          <button class="key key--red js-method" type="button" data-k="execution" aria-pressed="false" aria-describedby="m-e-d">
+            <span class="key__body" aria-hidden="true"><span class="key__cap"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span></span>
+            <span class="sr-only">Button 02, Execution</span>
+          </button>
+          <div class="method__txt" id="m-e-d">
+            <p class="mono">Button 02</p>
+            <h3>Execution. <em class="serif">Lascia fare a noi.</em></h3>
+            <p>Trasformiamo la strategia in qualcosa che puoi vivere.</p>
+          </div>
+        </div>
+      </div>
+      <p class="method__state mono" aria-live="polite"><span class="js-method-state">Premi i due pulsanti, uno alla volta o insieme.</span></p>
+      <div class="method__body">
+        <p class="method__claim">La strategia decide cosa deve accadere. L'esecuzione lo rende possibile.</p>
+        <p>Uniamo direzione creativa, strategia digitale, design, sviluppo e intelligenza artificiale in un unico processo produttivo.</p>
+        <p class="method__ai">L'intelligenza artificiale amplifica le nostre possibilità. Non sostituisce la nostra visione.</p>
+      </div>
+    </section>
+
+    <!-- 07 PERCORSO -->
+    <section class="path" id="percorso" aria-labelledby="path-title">
+      <div class="path__pin">
+        <header class="path__head">
+          <p class="sec-n mono"><span>07</span> Percorso</p>
+          <h2 class="path__title" id="path-title">L'effetto wow è solo l'inizio.</h2>
+          <p class="path__intro">Un'esperienza digitale non dovrebbe limitarsi a sorprendere. Dovrebbe accompagnare le persone verso qualcosa.</p>
+        </header>
+        <div class="path__stage js-path-stage" aria-hidden="true"></div>
+        <ol class="path__steps">
+          <li class="path__step" data-i="0"><span class="mono">01</span><h3>Attract.</h3><p>Catturare l'attenzione.</p></li>
+          <li class="path__step" data-i="1"><span class="mono">02</span><h3>Engage.</h3><p>Trasformare la curiosità in coinvolgimento.</p></li>
+          <li class="path__step" data-i="2"><span class="mono">03</span><h3>Remember.</h3><p>Lasciare un'impressione duratura.</p></li>
+          <li class="path__step" data-i="3"><span class="mono">04</span><h3>Act.</h3><p>Stimolare un'azione.</p></li>
+        </ol>
+        <a class="path__act js-path-act js-nav" href="#contatti" data-cursor="Enter"><span>Passa all'azione</span></a>
+        <div class="path__rail" aria-hidden="true"><i class="js-path-rail"></i></div>
+      </div>
+      <div class="path__out">
+        <p class="path__outcomes"><span>Scoprire un prodotto.</span> <span>Acquistarlo.</span> <span>Prenotare.</span> <span>Iscriversi.</span> <span>Visitare un luogo.</span> <span>Condividere un'esperienza.</span></p>
+        <p class="path__goal">Qualunque sia il tuo obiettivo, progettiamo il percorso per raggiungerlo.</p>
+      </div>
+    </section>
+
+    <!-- 08 FONDAMENTA -->
+    <section class="base" id="fondamenta" aria-labelledby="base-title" data-tone="light">
+      <header class="base__head">
+        <p class="sec-n mono"><span>08</span> Fondamenta</p>
+        <h2 class="base__title" id="base-title">Belle esperienze.<br><span>Solide fondamenta.</span></h2>
+        <p class="base__intro">Tutto quello che non vedi conta quanto quello che vedi. Questa pagina lo misura mentre la leggi.</p>
+      </header>
+      <ol class="base__list">
+        <li><span class="mono base__n">01</span><h3>User experience e conversion design</h3><p class="base__proof mono">Il contatto è raggiungibile da ogni sezione in <b>1 clic</b>.</p></li>
+        <li><span class="mono base__n">02</span><h3>Performance e ottimizzazione</h3><p class="base__proof mono">LCP di questa visita: <b class="js-m-lcp">in misura…</b> · CLS: <b class="js-m-cls">—</b></p></li>
+        <li><span class="mono base__n">03</span><h3>Accessibilità</h3><p class="base__proof mono">Premi <kbd>Tab</kbd>: ogni elemento ha un focus visibile. Movimento ridotto: <b class="js-m-rm">—</b></p></li>
+        <li><span class="mono base__n">04</span><h3>Responsive design</h3><p class="base__proof mono">Layout attuale: <b class="js-m-vp">—</b></p></li>
+        <li><span class="mono base__n">05</span><h3>SEO e indicizzazione</h3><p class="base__proof mono">Dati strutturati su questa pagina: <b class="js-m-ld">—</b></p></li>
+        <li><span class="mono base__n">06</span><h3>Analytics e misurazione</h3><p class="base__proof mono">Eventi registrati in questa sessione: <b class="js-m-ev">0</b> · nessun invio a terzi senza consenso</p></li>
+        <li><span class="mono base__n">07</span><h3>Integrazioni con gli ecosistemi digitali del cliente</h3><p class="base__proof mono">Il modulo di contatto qui sotto è collegato e funzionante.</p></li>
+      </ol>
+    </section>
+
+    <!-- 09 COLLABORAZIONI -->
+    <section class="collab" id="collaborazioni" aria-labelledby="collab-title">
+      <header class="collab__head">
+        <p class="sec-n mono"><span>09</span> Collaborazioni</p>
+        <h2 class="collab__title" id="collab-title">Le grandi idee meritano grandi collaborazioni.</h2>
+      </header>
+      <div class="doors">
+        <a class="door door--brand js-door" href="#contatti" data-profile="brand" data-cursor="Enter">
+          <span class="door__face">
+            <span class="door__k mono">Door 01</span>
+            <span class="door__t">For brands</span>
+            <span class="door__p">Hai un prodotto, una storia o un progetto che merita di essere vissuto in modo diverso?</span>
+            <span class="door__go mono">Scrivici come brand <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+          </span>
+        </a>
+        <a class="door door--agency js-door" href="#contatti" data-profile="agenzia" data-cursor="Enter">
+          <span class="door__face">
+            <span class="door__k mono">Door 02</span>
+            <span class="door__t">For agencies</span>
+            <span class="door__p">Estendi le tue possibilità creative e produttive con un partner specializzato in esperienze digitali immersive.</span>
+            <span class="door__go mono">Scrivici come agenzia <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span>
+          </span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 10 FINALE E CONTATTO -->
+    <section class="end" id="contatti" aria-labelledby="end-title">
+      <div class="end__stage">
+        <p class="sec-n mono"><span>10</span> Contatti</p>
+        <h2 class="end__title" id="end-title"><span>Every experience</span> <span>starts somewhere.</span></h2>
+        <p class="end__q">Pronto a premere il primo pulsante?</p>
+        <div class="end__key-wrap">
+          <button class="key key--one js-start" type="button" aria-controls="contact-form">
+            <span class="key__body" aria-hidden="true"><span class="key__cap"></span></span>
+            <span class="sr-only">Iniziamo dalla tua idea: vai al modulo di contatto</span>
+          </button>
+        </div>
+        <a class="cta cta--big js-start" href="#contact-form"><span class="cta__t">Iniziamo dalla tua idea.</span><span class="cta__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></a>
+      </div>
+
+      <form class="contact" id="contact-form" name="contatto" method="POST" action="/grazie.html" data-netlify="true" netlify-honeypot="bot-field" aria-labelledby="contact-title" novalidate>
+        <input type="hidden" name="form-name" value="contatto">
+        <input type="hidden" name="modalita" value="">
+        <p class="contact__hp" hidden><label>Non compilare <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+        <h3 class="contact__title" id="contact-title">Raccontaci la tua idea</h3>
+        <fieldset class="contact__who">
+          <legend class="mono">Chi sei</legend>
+          <label class="seg"><input type="radio" name="profilo" value="brand" checked><span>Brand / azienda</span></label>
+          <label class="seg"><input type="radio" name="profilo" value="agenzia"><span>Agenzia</span></label>
+          <label class="seg"><input type="radio" name="profilo" value="altro"><span>Altro</span></label>
+        </fieldset>
+        <div class="field">
+          <label for="f-nome">Nome e cognome</label>
+          <input id="f-nome" name="nome" type="text" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field field--wide">
+          <label for="f-msg">L'idea, in poche righe</label>
+          <textarea id="f-msg" name="messaggio" rows="4" required></textarea>
+        </div>
+        <label class="consent"><input type="checkbox" name="consenso" value="si" required><span>Acconsento all'uso di questi dati solo per essere ricontattato su questa richiesta.</span></label>
+        <div class="contact__send">
+          <button class="cta cta--send" type="submit"><span class="cta__t">Invia la richiesta</span><span class="cta__i" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8h12M9 3l5 5-5 5"/></svg></span></button>
+          <p class="contact__msg mono" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__brand"><i class="nav__d nav__d--b"></i><i class="nav__d nav__d--r"></i> 2Buttons <span class="serif">Built to be talked about.</span></p>
+    <p class="foot__meta mono">Immersive Digital Experience Studio · Massimo &amp; Guglielmo</p>
+    <a class="foot__top mono js-nav" href="#top">Torna su ↑</a>
+  </footer>
+
+  <noscript><style>.gate{display:none!important}html.is-gate body{overflow:auto}</style></noscript>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/gsap-plugins/CustomEase.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

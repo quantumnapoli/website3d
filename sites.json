@@ -316,6 +316,22 @@
         "fg": "#f2f2f0",
         "accent": "#ff5a1f"
       }
+    },
+    {
+      "slug": "2buttons",
+      "name": "2Buttons",
+      "sector": "studio",
+      "netlify": "2buttons-final",
+      "url": "https://2buttons-final.netlify.app",
+      "status": "wip",
+      "lab": false,
+      "category": "Immersive Digital Experience Studio",
+      "concept": "Due pulsanti, una decisione: particelle, pulsanti fisici e due modalità (Precision e Instinct)",
+      "colors": {
+        "bg": "#080808",
+        "fg": "#f2f1ed",
+        "accent": "#244bff"
+      }
     }
   ]
 }
