@@ -26,7 +26,9 @@ Si filtra per fonte, per attivazione (scroll, mouse, hold…) e per tecnica (thr
 python3 -m http.server 8080 -d docs/gsap   # poi http://localhost:8080/ (link diretto: /#051_cursor_tubes)
 ```
 
-La cartella `docs/gsap/` è pubblicabile da sola (es. Netlify con publish dir `docs/gsap`): nessun build step.
+Online: **https://website3d-libreria-effetti.netlify.app** (progetto Netlify `website3d-libreria-effetti`,
+siteId `c5339983-a4b6-463c-8175-1bd96d3f7719`). La cartella `docs/gsap/` si pubblica da sola (`netlify.toml` con
+`publish = "."`, nessun build step): per aggiornarla si rilancia il deploy dalla cartella `docs/gsap/` come in `docs/BRIEF.md` §7.
 I dati del catalogo (`_catalogo/effetti.js`) e le anteprime (`_catalogo/posters/`) si rigenerano con:
 
 ```bash

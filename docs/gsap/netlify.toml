@@ -1,0 +1,14 @@
+# Pubblicazione del sito catalogo della libreria effetti (docs/gsap): file statici, nessun build.
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/_vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/_catalogo/posters/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
