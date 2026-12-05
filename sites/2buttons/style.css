@@ -171,7 +171,7 @@ body.on-face, body.on-face * { cursor: none; }
   text-align: center; pointer-events: none; visibility: hidden; transform-origin: 50% 30%;
   text-shadow: 0 1px 2px rgb(0 0 0 / .45), 0 0 18px rgb(0 0 0 / .55); }
 .hero__hi p { margin: 0; letter-spacing: 0; color: var(--paper); }
-.hero__welcome { font: 300 clamp(26px, 2.5vw, 44px)/1 var(--font); }
+.hero__welcome { font: 300 clamp(24px, 2vw, 36px)/1 var(--font); white-space: nowrap; }
 .hero__what { font: 400 clamp(12px, .9vw, 14px)/1 var(--font); opacity: .72; }
 .hero__welcome .pc, .hero__what .pc { display: inline-block; }
 

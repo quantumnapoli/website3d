@@ -10,6 +10,24 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (6 dicembre 2026): traslazione più lenta e colorata, "Welcome to 2Buttons"
+
+> Allora, la traslazione deve essere più lenta e molto più figa: o fai un cambio colore dei pallini che poi ritornano a essere bianchi.
+>
+> Dopodiché, welcome to the button. Design strategy agency.
+
+Come è stata applicata:
+
+- **Traslazione più lenta**: ogni volto impiega circa 2 s a spostarsi (prima 0,95 s) e Guglielmo parte 1,25 s dopo
+  Massimo, così i due voli si accavallano appena. Ogni punto vola più a lungo.
+- **Più spettacolare**: poco prima di partire i punti **si colorano** a fasce continue che scorrono sul volto (ciano,
+  viola, magenta, oro: si leggono sia sul blu sia sul rosso), volano **avvitandosi in un tubo a spirale** che si
+  stacca verso lo schermo, si posano e poi **tornano bianchi** (uniform `uMove` da 0 a 1,6: fino a 1 il volo, poi lo
+  spegnimento del colore). Il suono della traslazione dura quanto il volo.
+- **"Welcome to 2Buttons" / "Design strategy agency"**: nasce al centro subito dopo la traslazione e poi si posa
+  nella hero. "the button" del messaggio dettato è stato letto come il nome del brand, 2Buttons. La scritta è un po'
+  più piccola (in riga tra i due nomi) e su mobile parte meno ingrandita, per stare nello schermo.
+
 ### Revisione del committente (6 dicembre 2026): la musica diventa un mixer, tre mood, rock e house nei ricordi
 
 > Allora, dobbiamo gestire anche tutta la musica in maniera spettacolare: inizia a pensare a un'area audio che si apre e diventa un vero mixer. Puoi decidere e definire una serie di audio da scegliere come sottofondo o come base; ne mettiamo magari 6 o 7, e scegliamo anche dei suoni con tre tipologie: soft, hard o rock.
@@ -292,7 +310,8 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   2. "online." si cancella da destra e diventa "beautiful.";
   3. tutto si cancella veloce, poi "You have to be / unforgettable.";
   4. "unforgettable." impazzisce e si frantuma in particelle che volano dentro i volti; poi i volti si **traslano punto
-     per punto** accostati al centro, prima Massimo e poi Guglielmo; al centro nasce "Welcome / Design strategy agency";
+     per punto** accostati al centro, colorandosi e avvitandosi, prima Massimo e poi Guglielmo, e tornano bianchi; al
+     centro nasce "Welcome to 2Buttons / Design strategy agency";
   5. "Massimo" e "Guglielmo" lettera per lettera, ciascuno con una fascia di luce sulla propria faccia.
   - "Skip intro" salta al punto finale.
   - Dove il browser blocca l'audio, il bottone del suono dice "Turn sound on" e il suono parte al primo gesto, dal

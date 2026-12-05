@@ -193,21 +193,30 @@ uniform float uHov, uHovY, uTintAmt, uTintR, uLens, uLensR, uFull, uMove, uScale
 uniform vec3 uOrigin, uOrigin2, uMouse; uniform vec2 uTintO;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec3 aTo; attribute vec3 aLE2;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
+varying float vMC; varying float vMH;
 void main(){
   // ricostruzione: ogni punto della mezza faccia raggiunge il suo posto nel volto intero (a ondate casuali)
   float fm = clamp(uFull * 1.5 - aRnd.z * .5, 0., 1.); fm = fm * fm * (3. - 2. * fm);
   vec3 bp = mix(position, aTo, fm);
   vec3 le = mix(aLE, aLE2, fm);
   // traslazione punto per punto (fine presentazione): ogni punto parte per conto suo, prima quelli sul lato verso cui
-  // il volto va, e vola velocissimo al suo posto nella nuova posizione; a metà strada si stacca verso lo schermo
+  // il volto va. Poco prima di partire si colora (ciano, viola, magenta, oro), vola al suo posto avvitandosi in un
+  // tubo a spirale che si stacca verso lo schermo, si posa e poi torna bianco. uMove va da 0 a 1,6: fino a 1 i punti
+  // viaggiano, da 1 a 1,6 si spegne il colore.
   float sw = clamp(.5 - uDirX * bp.x / .75, 0., 1.);
-  float mvL = clamp((uMove * 1.4 - (sw * .72 + aRnd.x * .28)) / .4, 0., 1.);
+  float mr = (uMove * 1.55 - (sw * .72 + aRnd.x * .28)) / .55;
+  float mvL = clamp(mr, 0., 1.);
   float me = mvL * mvL * (3. - 2. * mvL);
   vec3 p = mix(bp * uScale + uOrigin, bp * uScale2 + uOrigin2, me);
   float fly = sin(3.14159 * mvL);
-  p.z += fly * (.3 + aRnd.y * 1.1);
-  p.y += fly * (aRnd.z - .5) * .18 * uScale;
+  float ang = aRnd.w * 6.2832 + mvL * 9.4248 * uDirX;
+  float rad = fly * (.05 + aRnd.y * .16) * uScale;
+  p.y += sin(ang) * rad + fly * (aRnd.z - .5) * .3 * uScale;
+  p.z += cos(ang) * rad * 1.4 + fly * (.15 + aRnd.y * .4);
   vMove = fly;
+  vMC = uMove > 0. ? smoothstep(-.45, -.05, mr) * (1. - smoothstep(1.15, 2.1, mr)) : 0.;
+  // fasce di colore continue che scorrono sul volto (non coriandoli): dipendono dalla posizione e dal volo
+  vMH = fract(-bp.y * .55 + bp.x * uDirX * .35 + mvL * .45 + uTime * .12 + aRnd.x * .04);
   p += aDir * .0025 * sin(uTime * 1.4 + aRnd.w * 40.) * uScale;
   // comparsa durante il caricamento
   float rv = smoothstep(aRnd.x * .82, aRnd.x * .82 + .18, uReveal);
@@ -252,7 +261,7 @@ void main(){
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .25) * (1. + vMove * .9) / -mv.z;
+  float ps = uSize * .62 * (.62 + aRnd.w * .2) * (1. + le.y * .25) * (1. + uBoom * .6) * (1. + uCharge * .5) * (1. + w * 2.5) * (1. + ln * .25) * (1. + vMove * .4) / -mv.z;
   gl_PointSize = min(ps, 90.);
   vLum = le.x; vHot = uCharge;
   // il taglio sul naso, quando le facce stanno in mezzo allo schermo, sfuma nel buio
@@ -263,6 +272,13 @@ void main(){
 const faceFrag = /* glsl */`
 uniform vec3 uHovC, uTint;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
+varying float vMC; varying float vMH;
+// colori della traslazione: ciano, viola, magenta, oro (leggibili sia sul blu sia sul rosso)
+vec3 moveCol(float h){
+  vec3 a = vec3(0., .86, 1.), b = vec3(.5, .3, 1.), c = vec3(1., .2, .72), d = vec3(1., .72, .12);
+  h *= 4.;
+  return h < 1. ? mix(a, b, h) : h < 2. ? mix(b, c, h - 1.) : h < 3. ? mix(c, d, h - 2.) : mix(d, a, h - 3.);
+}
 void main(){
   float d = length(gl_PointCoord - .5); if (d > .5) discard;
   float a = smoothstep(.5, .25, d);
@@ -273,6 +289,7 @@ void main(){
   col = mix(col, uHovC, h); al = max(al, h);
   float t = smoothstep(0., .8, vTint);
   col = mix(col, uTint * (.55 + .75 * smoothstep(.1, .8, vLum)) + .08, t * .92); al = mix(al, max(al, .8), t);
+  col = mix(col, moveCol(vMH) * (1. + vMove * .25), vMC); al = max(al, vMC * .85);
   al = min(1., al + vLens * .15 + vHot * .2 + vMove * .5);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
@@ -995,7 +1012,7 @@ function welcomeIn(big) {
   tl.set(box, { visibility: 'visible', autoAlpha: 1 });
   if (big && !reducedMotion) {
     const r = box.getBoundingClientRect();
-    tl.set(box, { y: window.innerHeight / 2 - (r.top + r.height / 2), scale: isMobile ? 1.6 : 2.3 })
+    tl.set(box, { y: window.innerHeight / 2 - (r.top + r.height / 2), scale: isMobile ? 1.3 : 2.3 })
       .add(riseIn(a.chars, 0.05), 0).add(decode(a.chars, 0.7), 0)
       .fromTo(b.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, stagger: 0.02 }, 0.55)
       .add(decode(b.chars, 0.9), 0.55)
@@ -1095,28 +1112,29 @@ function presentation(theme) {
 
   // 4) "unforgettable." impazzisce (simboli, canali di colore sfasati, scatti), poi si frantuma in particelle che volano
   //    nei due volti: la metà sinistra in Massimo, la destra in Guglielmo. I volti si accendono e traslano punto per
-  //    punto, velocissimi: prima Massimo, poi Guglielmo. Al centro nasce "Welcome", che poi si posa nella hero.
+  //    punto, avvitandosi e cambiando colore: prima Massimo, poi Guglielmo; posati, tornano bianchi. Al centro nasce
+  //    "Welcome to 2Buttons", che poi si posa nella hero.
   const out = t;
   tl.to(caret, { autoAlpha: 0, duration: 0.2 }, out)
     .to(C1.chars, { yPercent: -30, autoAlpha: 0, filter: 'blur(8px)', duration: 0.45, ease: 'power2.in', stagger: { each: 0.02, from: 'center' } }, out)
     .add(() => glitchWord(l2, C2.chars, 0.5), out + 0.05)
     .add(() => shatterWord(C2.chars, 2.3), out + 0.6)
     .to(P, { dim: 1, duration: 1.2, ease: 'power2.inOut' }, out + 1.1)
-    .to(MOVE, { a: 1, duration: 0.95, ease: 'power1.inOut' }, out + 2.1)
-    .to(MOVE, { b: 1, duration: 0.95, ease: 'power1.inOut' }, out + 2.85)
-    .add(() => { S.center = 1; MOVE.a = 0; MOVE.b = 0; }, out + 3.85)
-    .add(() => { welcomeIn(true); say('Welcome. Design strategy agency.'); }, out + 3.9);
+    .to(MOVE, { a: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 2.1)
+    .to(MOVE, { b: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 3.35)
+    .add(() => { S.center = 1; MOVE.a = 0; MOVE.b = 0; }, out + 6.7)
+    .add(() => { welcomeIn(true); say('Welcome to 2Buttons. Design strategy agency.'); }, out + 5.6);
   for (let k = 0; k < 10; k++) ev.push({ t: out + 0.05 + k * 0.05, kind: 'glitch', pan: (Math.random() - 0.5) * 0.6, r: Math.random() });
   ev.push({ t: out + 0.6, kind: 'shatter', pan: 0 });
   ev.push({ t: out + 0.85, kind: 'stream', pan: -0.6, dur: 1.1 });
   ev.push({ t: out + 1.05, kind: 'stream', pan: 0.6, dur: 1.1 });
-  ev.push({ t: out + 2.1, kind: 'move', pan: -0.7, to: -0.15, dur: 0.95, k: 0 });
-  ev.push({ t: out + 2.85, kind: 'move', pan: 0.7, to: 0.15, dur: 0.95, k: 1 });
-  ev.push({ t: out + 3.9, kind: 'welcome', pan: 0 });
+  ev.push({ t: out + 2.25, kind: 'move', pan: -0.7, to: -0.15, dur: 2.0, k: 0 });
+  ev.push({ t: out + 3.5, kind: 'move', pan: 0.7, to: 0.15, dur: 2.0, k: 1 });
+  ev.push({ t: out + 5.6, kind: 'welcome', pan: 0 });
 
   // 5) i nomi, lettera per lettera, ognuno con una fascia di luce sulla sua faccia
   const nA = $('.hero__name--l .js-name').textContent.length, nB = $('.hero__name--r .js-name').textContent.length;
-  const tA = out + 6.3, tB = tA + nA * READ.name + 0.5;
+  const tA = out + 8.2, tB = tA + nA * READ.name + 0.5;
   tl.add(() => { nameIn($('.hero__name--l'), READ.name); scan([0], rgb(glow), 0.3, 1.6); say('Massimo'); }, tA)
     .add(() => { nameIn($('.hero__name--r'), READ.name); scan([1], rgb(glow), 0.3, 1.6); say('Guglielmo'); }, tB);
   for (let k = 0; k < nA; k++) ev.push({ t: tA + k * READ.name + 0.05, kind: 'name', k: k, pan: -0.5 });
