@@ -11,5 +11,5 @@
   "tecnica": ["gsap", "css"],
   "mobile": "ok",
   "note_mobile": "I rulli si impilano uno per riga; si trascinano col dito in verticale e il bottone Gira funziona al tocco.",
-  "poster_shot": { "scrollFrac": 0, "wait": 1500, "after": 800 }
+  "poster_shot": { "scrollFrac": 0, "wait": 4200, "after": 800 }
 }
