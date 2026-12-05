@@ -88,7 +88,10 @@ body.is-locked { overflow: hidden; height: 100svh; }
 .pres__t { display: grid; justify-items: center; gap: .1em; margin: 0; text-align: center; color: var(--paper); will-change: transform; }
 .pres__l { display: block; font: 400 clamp(14px, 1.43vw, 22px)/1.1 var(--font); letter-spacing: 0; perspective: 600px; }
 .pres__l--2 { font: 300 clamp(29px, 5.17vw, 92px)/1 var(--font); letter-spacing: 0; }
-.pres__l--2.is-bold { font-weight: 700; }
+/* cursore della lettura: una linea sottile che lampeggia */
+.pres__caret { position: relative; display: inline-block; width: 0; height: .86em; vertical-align: -.06em; }
+.pres__caret::after { content: ''; position: absolute; left: .06em; top: 0; bottom: 0; width: max(1px, .045em); background: currentColor; animation: caret 1.05s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
 .pres .pw { display: inline-block; white-space: nowrap; }
 .pres .pc { display: inline-block; will-change: transform, filter, opacity; }
 .pres__flash { position: fixed; left: 50%; top: 50%; width: 120vmax; height: 120vmax; margin: -60vmax 0 0 -60vmax; border-radius: 50%; opacity: 0; visibility: hidden; pointer-events: none;

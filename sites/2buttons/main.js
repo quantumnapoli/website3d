@@ -772,7 +772,7 @@ function untintFaces(dur = 0.9) {
   if (useGL) gsap.to(people.map((p) => p.u.uTintAmt), { value: 0, duration: dur, ease: 'power2.inOut', overwrite: true });
 }
 
-// al click: la sfera premuta esplode, l'altra si disperde, l'onda di colore parte dal bottone, la musica comincia
+// al click: la sfera premuta esplode, l'altra si disperde, l'onda di colore parte dal bottone, comincia la lettura
 function choose(theme, btn) {
   if (busy) return;
   busy = true;
@@ -780,7 +780,6 @@ function choose(theme, btn) {
   document.body.classList.remove('on-orb');
   sfx.unlock();
   sfx.humStop('blue'); sfx.humStop('red');
-  if (reducedMotion) playEntrance(theme, 0.25); else sfx.dissolve();
   const th = THEMES[theme];
   const r = btn.getBoundingClientRect();
   const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -826,41 +825,22 @@ function choose(theme, btn) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Presentazione: le frasi nascono a tempo di musica (120 BPM)         */
+/* Presentazione: le frasi vengono lette da una macchina               */
 /* ------------------------------------------------------------------ */
-// tempi in secondi dall'inizio (gli stessi della partitura in sound.js): tre frasi, quattro battiti, carica,
-// esplosione al rallentatore, i due nomi, la hero
-const PRES = {
-  form1: [0.4, 2.6], swap2: [4.5, 5.6], swap3: [8.5, 9.6], pulses: [10, 10.5, 11, 11.5], charge: [12, 14], boom: 14.5,
-  slow: 14.85, form: 15.6, nameA: 17.6, swapB: 19.5, nameB: 21.4, final: 23.3, end: 25.5,
-};
+// Lettera per lettera, con un cursore sottile: ogni lettera passa per due simboli e si fissa, con un tic digitale;
+// ogni parola completa ha la sua nota. Le parole si cancellano e si riscrivono, niente esplosioni.
+// I tempi si calcolano qui e arrivano a sound.js come elenco di eventi, così testo e suono restano allineati.
+const READ = { key: 0.055, big: 0.075, gap: 0.12, del: 0.035, wipe: 0.018, hold: 1.3, name: 0.11 };
 // i testi della presentazione (dal brief, in inglese): riga piccola in Regular, riga grande in Light
 const COPY = {
   a: ['It’s not enough', 'to be online.'],
   b: 'beautiful.',
   c: ['You have to be', 'unforgettable.'],
 };
-// quando entra ogni parola (secondi): servono alla partitura per il tic di ogni parola
-const BEATS = {
-  w1: [0.5, 0.78, 1.06, 1.5, 1.8, 2.15],
-  w2: [4.85],
-  w3: [8.75, 8.87, 8.99, 9.11, 9.25],
-  nameA: 16.3, nameB: 19.6, step: 0.17,
-};
 let presTl = null, music = null, presDone = false, heroShown = false;
 const say = (txt) => { const el = $('.js-pres-live'); if (el) el.textContent = txt; };
 function showHero() { if (heroShown) return; heroShown = true; revealHero(); }
 
-// onda d'urto sullo sfondo (due anelli che si alternano) e piccolo colpo di camera
-let shockSlot = 0;
-function shock(amp = 1, dur = 1.2) {
-  const u = bg.material.uniforms.uShock.value, k = shockSlot++ % 2, o = { r: 0.02, a: amp };
-  gsap.to(o, { r: 1.5, a: 0, duration: dur, ease: 'power2.out', onUpdate: () => { if (k) { u.z = o.r; u.w = o.a; } else { u.x = o.r; u.y = o.a; } } });
-}
-function camKick(push = 0.3, shake = 0.3) {
-  gsap.timeline().to(CAM, { kick: push, duration: 0.07, ease: 'power2.out' }).to(CAM, { kick: 0, duration: 0.8, ease: 'power3.out' });
-  if (shake) gsap.fromTo(CAM, { shake }, { shake: 0, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
-}
 // una fascia di luce scende su una faccia (o su tutte e due)
 function scan(which, color, amp = 0.7, dur = 1.3) {
   if (!useGL) return;
@@ -872,132 +852,128 @@ function scan(which, color, amp = 0.7, dur = 1.3) {
   });
 }
 
+const glyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
+
 function presentation(theme) {
-  const T = PRES, B = BEATS;
   const skip = $('.js-skip');
-  const nL = $('.hero__name--l .js-name').textContent.length, nR = $('.hero__name--r .js-name').textContent.length;
-  const score = {
-    ...T, words1: B.w1, words2: B.w2, words3: B.w3,
-    letA: Array.from({ length: nL }, (_, k) => B.nameA + k * B.step + 0.1),
-    letB: Array.from({ length: nR }, (_, k) => B.nameB + k * B.step + 0.1),
-  };
-  music = sfx.presentation(theme, score);
-  if (music.idle) sfx.onReady(() => {
-    if (presDone || !presTl || !music.idle) return;
-    music = sfx.presentation(theme, { ...score, from: presTl.time() });
-  });
   if (skip) {
     gsap.fromTo(skip, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.8 });
     skip.hidden = false;
     skip.addEventListener('click', skipPresentation, { once: true });
     skip.focus({ preventScroll: true });
   }
-  const box = $('.pres__t'), l1 = $('.js-l1'), l2 = $('.js-l2');
+  const l1 = $('.js-l1'), l2 = $('.js-l2');
   const glow = THEMES[theme].glow;
-  const A1 = setText(l1, COPY.a[0]), A2 = setText(l2, COPY.a[1]);
-  gsap.set([...A1.chars, ...A2.chars], { autoAlpha: 0 });
-  const tl = presTl = gsap.timeline();
-  // le facce si abbassano di luce mentre si legge
-  tl.to(P, { dim: 0.32, duration: 1.4, ease: 'power2.inOut' }, 0.2);
+  const tl = presTl = gsap.timeline({ paused: true });
+  const ev = []; // eventi per il suono: { t, kind, pan, r, k, big }
+  let wordK = 0;
+  const caret = document.createElement('i');
+  caret.className = 'pres__caret'; caret.setAttribute('aria-hidden', 'true');
 
-  // 1) prima frase: una parola per colpo; la riga grande si stringe mentre entra (lettere che si avvicinano)
-  tl.add(() => say(`${COPY.a[0]} ${COPY.a[1]}`), T.form1[0]);
-  [...A1.words, ...A2.words].forEach((w, k) => {
-    tl.add(riseIn(w.chars), B.w1[k]);
-    if (k >= 3) tl.add(decode(w.chars, 0.45), B.w1[k]);
-  });
-  tl.fromTo(l2, { letterSpacing: '.12em' }, { letterSpacing: '0em', duration: 1.4, ease: 'expo.out' }, B.w1[3])
-    .fromTo(box, { scale: 1.05 }, { scale: 1, duration: 0.6, ease: 'power3.out', immediateRender: false }, T.form1[1])
-    .add(() => { shock(0.7); camKick(0.25, 0.15); scan([0, 1], rgb(glow), 0.5); }, T.form1[1] - 0.25)
-    // camera che si avvicina piano mentre si legge
-    .fromTo(CAM, { push: 0 }, { push: 0.55, duration: T.charge[0] - T.form1[1], ease: 'none' }, T.form1[1]);
+  // testo preparato fuori dalla pagina (le lettere esistono già, così la timeline le conosce tutte)
+  const prep = (text) => { const holder = document.createElement('span'); const r = setText(holder, text); r.holder = holder; gsap.set(r.chars, { autoAlpha: 0 }); return r; };
+  const put = (line, r) => { line.replaceChildren(...r.holder.childNodes); };
+  // posizione nello stereo: la riga grande è larga, la piccola stretta
+  const panAt = (k, n, big) => ((k + 0.5) / n * 2 - 1) * (big ? 0.55 : 0.25);
 
-  // 2) seconda frase: cambia solo l'ultima parola (vecchia che vola via, nuova che si decodifica)
-  const oldW = A2.words[A2.words.length - 1];
-  let nw = null;
-  tl.add(() => say(`${COPY.a[0]} to be ${COPY.b}`), T.swap2[0])
-    .add(riseOut(oldW.chars), T.swap2[0])
-    .add(() => {
-      oldW.el.textContent = '';
-      nw = [...COPY.b].map((c) => { const s = document.createElement('span'); s.className = 'pc'; s.textContent = c; s.dataset.c = c; oldW.el.append(s); return s; });
-      riseIn(nw, 0.04); decode(nw, 0.7);
-    }, B.w2[0])
-    .fromTo(box, { scale: 1.05 }, { scale: 1, duration: 0.6, ease: 'power3.out', immediateRender: false }, T.swap2[0] + 0.5)
-    .add(() => { shock(0.75); camKick(0.3, 0.2); }, T.swap2[0] + 0.5);
-
-  // 3) terza frase: la riga piccola gira parola per parola, "unforgettable." cade lettera per lettera
-  let C1 = null, C2 = null;
-  tl.add(() => say(`${COPY.c[0]} ${COPY.c[1]}`), T.swap3[0])
-    .add(() => gsap.to($$('.pc', l1), { rotationX: -90, autoAlpha: 0, y: -10, duration: 0.3, ease: 'power2.in', stagger: 0.015 }), T.swap3[0])
-    .add(() => gsap.to($$('.pc', l2), { yPercent: 60, autoAlpha: 0, filter: 'blur(12px)', duration: 0.35, ease: 'power2.in', stagger: 0.012 }), T.swap3[0] + 0.1)
-    .add(() => {
-      C1 = setText(l1, COPY.c[0]);
-      C1.words.forEach((w, k) => gsap.fromTo(w.chars, { rotationX: 90, autoAlpha: 0, transformOrigin: '50% 50% -12px' },
-        { rotationX: 0, autoAlpha: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.02, delay: B.w3[k] - B.w3[0] }));
-    }, B.w3[0])
-    .add(() => {
-      C2 = setText(l2, COPY.c[1]);
-      gsap.set(l2, { letterSpacing: '0em' });
-      gsap.fromTo(C2.chars, { yPercent: -160, autoAlpha: 0, rotation: () => gsap.utils.random(-25, 25) },
-        { yPercent: 0, autoAlpha: 1, rotation: 0, duration: 0.7, ease: 'bounce.out', stagger: 0.035 });
-    }, B.w3[4] - 0.15)
-    .add(() => { shock(1); camKick(0.4, 0.3); }, T.swap3[0] + 0.5);
-
-  // quattro battiti: la scritta pulsa, la parola chiave passa da Light a Bold e si accende del colore scelto,
-  // le facce si gonfiano e hanno un glitch
-  T.pulses.forEach((s, k) => {
-    tl.add(() => { l2.classList.toggle('is-bold', k % 2 === 0); }, s)
-      .fromTo(box, { scale: 1.08 + k * 0.02 }, { scale: 1, duration: 0.42, ease: 'power3.out', immediateRender: false }, s)
-      .fromTo(l2, { color: glow }, { color: '#f3f2ee', duration: 0.45, ease: 'power2.out', immediateRender: false }, s)
-      .to(P, { pulse: 1 + k * 0.25, glitch: 1, duration: 0.05, ease: 'power2.out' }, s)
-      .to(P, { pulse: 0, glitch: 0, duration: 0.42, ease: 'power3.out' }, s + 0.05)
-      .add(() => { shock(0.6 + k * 0.15, 0.9); camKick(0.18 + k * 0.08, 0.15 + k * 0.1); }, s);
-  });
-
-  // carica: la scritta si schiaccia in una linea luminosa che trema (come la barra del caricamento),
-  // le facce vibrano, la camera si avvicina, un attimo di silenzio, poi esplode
-  const cd = T.charge[1] - T.charge[0];
-  const shake = { v: 0 };
-  tl.to(box, { scaleY: 0.05, scaleX: 1.12, duration: cd, ease: 'power1.in' }, T.charge[0])
-    .to(shake, { v: 1, duration: cd, ease: 'power2.in', onUpdate: () => gsap.set(box, { x: (Math.random() - 0.5) * 18 * shake.v, y: (Math.random() - 0.5) * 6 * shake.v }) }, T.charge[0])
-    .to(box, { textShadow: '0 0 18px #fff, 0 0 42px #fff', duration: cd, ease: 'power2.in' }, T.charge[0])
-    .to(P, { charge: 1, dim: 0.6, duration: cd, ease: 'power2.in' }, T.charge[0])
-    .to(CAM, { push: 1.7, shake: 0.7, duration: cd, ease: 'power2.in' }, T.charge[0])
-    .to('.pres__flash', { autoAlpha: 0.25, scale: 0.6, duration: cd, ease: 'power2.in' }, T.charge[0])
-    .set('.pres__flash', { autoAlpha: 0 }, T.charge[1])
-    .set(CAM, { shake: 0 }, T.charge[1])
-    .set(box, { autoAlpha: 0 }, T.charge[1] + 0.1)
-    .set(P, { charge: 0, dim: 1 }, T.boom)
-    // ESPLOSIONE: le lettere schizzano ovunque e poi fluttuano al rallentatore, come le particelle
-    .add(() => {
-      gsap.set(box, { scaleX: 1, scaleY: 1, x: 0, y: 0, autoAlpha: 1, textShadow: 'none' });
-      const all = $$('.pc', box);
-      gsap.fromTo(all, { autoAlpha: 1 }, {
-        x: () => gsap.utils.random(-0.5, 0.5) * window.innerWidth, y: () => gsap.utils.random(-0.45, 0.45) * window.innerHeight,
-        rotation: () => gsap.utils.random(-220, 220), scale: () => gsap.utils.random(0.4, 2.4), filter: 'blur(4px)',
-        autoAlpha: 0, duration: 2.8, ease: 'expo.out',
+  // scrive una riga: restituisce l'istante in cui ha finito
+  const type = (r, t, big) => {
+    const rate = big ? READ.big : READ.key, n = r.chars.length;
+    let k = 0;
+    r.words.forEach((w, wi) => {
+      if (wi) t += READ.gap;
+      w.chars.forEach((c, ci) => {
+        const pan = panAt(k, n, big);
+        tl.add(() => {
+          gsap.set(c, { autoAlpha: 1 }); c.textContent = glyph(); c.after(caret);
+          gsap.delayedCall(0.035, () => { if (c.textContent !== c.dataset.c) c.textContent = glyph(); });
+          gsap.delayedCall(0.07, () => { c.textContent = c.dataset.c; });
+        }, t);
+        ev.push({ t, kind: 'key', pan, r: Math.random(), big });
+        ev.push({ t: t + 0.035, kind: 'glyph', pan, r: Math.random() });
+        if (ci === w.chars.length - 1) ev.push({ t: t + 0.08, kind: 'word', k: wordK++, pan });
+        t += rate; k++;
       });
-    }, T.boom)
-    .to(P, { boom: 1, duration: 0.3, ease: 'expo.out' }, T.boom)
-    .to(P, { boom: 1.16, duration: T.form - T.slow + 0.4, ease: 'sine.out' }, T.slow)
-    .to(CAM, { push: -0.9, duration: 0.3, ease: 'expo.out' }, T.boom)
-    .to(CAM, { push: 0, duration: 2.6, ease: 'power2.inOut' }, T.slow)
-    .fromTo(CAM, { shake: 1.8 }, { shake: 0, duration: 1.7, ease: 'power2.out', immediateRender: false }, T.boom)
-    .add(() => { shock(1.7, 1.5); }, T.boom)
-    .add(() => { shock(1.1, 2.2); }, T.boom + 0.14)
-    .fromTo('.pres__flash', { autoAlpha: 1, scale: 0.3 }, { autoAlpha: 0, scale: 2.6, duration: 1.1, ease: 'power2.out', immediateRender: false }, T.boom)
-    // 4) dall'esplosione i due volti si ricompongono accostati al centro
-    .to(S, { center: 1, duration: T.form - T.boom + 2, ease: 'power2.inOut' }, T.boom + 0.2)
-    .to(P, { boom: 0, duration: 2.3, ease: 'power3.inOut' }, T.form)
-    // 5) i nomi: una lettera per pizzicato, una fascia di luce sulla faccia di chi viene nominato
-    .add(() => { nameIn($('.hero__name--l'), B.step); scan([0], rgb(glow), 0.7, 1.6); }, B.nameA)
-    .add(() => { say('Massimo'); shock(0.5, 1.1); }, T.nameA)
-    .add(() => { nameIn($('.hero__name--r'), B.step); scan([1], rgb(glow), 0.7, 1.6); }, B.nameB)
-    .add(() => { say('Guglielmo'); shock(0.5, 1.1); }, T.nameB)
-    // 6) tutti e due: la hero
-    .add(() => { shock(0.9, 1.8); camKick(0.2, 0); scan([0, 1], [1, 1, 1], 0.45, 1.6); }, T.final + 0.4)
-    .add(showHero, T.final + 0.6)
-    .add(() => finishPresentation(false), T.end);
+    });
+    return t;
+  };
+  // cancella lettere da destra a sinistra (il cursore torna indietro)
+  const erase = (chars, t, rate = READ.del) => {
+    [...chars].reverse().forEach((c, k) => {
+      tl.add(() => { gsap.set(c, { autoAlpha: 0 }); c.before(caret); }, t);
+      ev.push({ t, kind: 'del', pan: 0, r: k / chars.length });
+      t += rate;
+    });
+    return t;
+  };
+
+  const A1 = prep(COPY.a[0]), A2 = prep(COPY.a[1]), Bw = prep(COPY.b), C1 = prep(COPY.c[0]), C2 = prep(COPY.c[1]);
+  put(l1, A1); put(l2, A2);
+  gsap.set(l2, { clearProps: 'letterSpacing' });
+  l1.append(caret);
+  gsap.set(caret, { autoAlpha: 0 });
+
+  // le facce si abbassano di luce mentre si legge
+  tl.to(P, { dim: 0.32, duration: 1.4, ease: 'power2.inOut' }, 0.2)
+    .to(caret, { autoAlpha: 1, duration: 0.2 }, 0.35);
+
+  // 1) "It’s not enough / to be online."
+  let t = 0.7;
+  const L0 = t;
+  tl.add(() => say(`${COPY.a[0]} ${COPY.a[1]}`), t);
+  t = type(A1, t, false) + 0.25;
+  tl.add(() => l2.append(caret), t - 0.05);
+  t = type(A2, t, true) + READ.hold;
+
+  // 2) "online." si cancella e diventa "beautiful."
+  const oldW = A2.words[A2.words.length - 1];
+  t = erase(oldW.chars, t) + 0.25;
+  const L1 = t;
+  tl.add(() => { oldW.el.replaceWith(Bw.words[0].el); say(`${COPY.a[0]} to be ${COPY.b}`); }, t - 0.01);
+  t = type(Bw, t, true) + READ.hold;
+
+  // 3) via tutto, veloce; poi "You have to be / unforgettable."
+  t = erase([...A2.chars.slice(0, -oldW.chars.length), ...Bw.chars], t, READ.wipe);
+  t = erase(A1.chars, t, READ.wipe) + 0.35;
+  const L2 = t;
+  tl.add(() => { put(l1, C1); put(l2, C2); l1.append(caret); say(`${COPY.c[0]} ${COPY.c[1]}`); }, t - 0.01);
+  t = type(C1, t, false) + 0.25;
+  tl.add(() => l2.append(caret), t - 0.05);
+  t = type(C2, t, true) + READ.hold + 0.3;
+
+  // 4) le lettere si spengono in ordine sparso, ognuna con un ultimo simbolo; i volti scivolano al centro
+  const out = t;
+  const all = [...C1.chars, ...C2.chars];
+  all.forEach((c) => {
+    const tc = out + Math.random() * 0.9;
+    tl.add(() => { c.textContent = glyph(); gsap.to(c, { autoAlpha: 0, duration: 0.18, delay: 0.05 }); }, tc);
+    ev.push({ t: tc, kind: 'out', pan: 0, r: Math.random() });
+  });
+  tl.to(caret, { autoAlpha: 0, duration: 0.3 }, out)
+    .to(P, { dim: 1, duration: 2, ease: 'power2.inOut' }, out + 0.3)
+    .to(S, { center: 1, duration: 2.8, ease: 'power2.inOut' }, out + 0.3)
+    .add(() => scan([0, 1], [1, 1, 1], 0.35, 2), out + 1.2);
+
+  // 5) i nomi, lettera per lettera, ognuno con una fascia di luce sulla sua faccia
+  const nA = $('.hero__name--l .js-name').textContent.length, nB = $('.hero__name--r .js-name').textContent.length;
+  const tA = out + 2.9, tB = tA + nA * READ.name + 0.5;
+  tl.add(() => { nameIn($('.hero__name--l'), READ.name); scan([0], rgb(glow), 0.6, 1.6); say('Massimo'); }, tA)
+    .add(() => { nameIn($('.hero__name--r'), READ.name); scan([1], rgb(glow), 0.6, 1.6); say('Guglielmo'); }, tB);
+  for (let k = 0; k < nA; k++) ev.push({ t: tA + k * READ.name + 0.05, kind: 'name', k: k, pan: -0.5 });
+  for (let k = 0; k < nB; k++) ev.push({ t: tB + k * READ.name + 0.05, kind: 'name', k: k + 2, pan: 0.5 });
+
+  // 6) la hero
+  const final = tB + nB * READ.name + 0.6;
+  tl.add(showHero, final + 0.2)
+    .add(() => finishPresentation(false), final + 1.6);
+
+  const score = { events: ev, layers: [[L0, final], [L1, out + 1.5], [L2, out]], final };
+  music = sfx.presentation(theme, score);
+  if (music.idle) sfx.onReady(() => {
+    if (presDone || !presTl || !music.idle) return;
+    music = sfx.presentation(theme, { ...score, from: presTl.time() });
+  });
+  tl.play();
 }
 
 // "Salta": le facce vanno subito al centro, la musica sfuma, le tre frasi restano leggibili più in basso
@@ -1007,10 +983,9 @@ function skipPresentation() {
   if (music) music.stop();
   if (presTl) presTl.kill();
   gsap.to('.pres', { autoAlpha: 0, duration: 0.5 });
-  gsap.to(P, { pulse: 0, charge: 0, boom: 0, glitch: 0, dim: 1, duration: 1.1, ease: 'power2.inOut', overwrite: true });
+  gsap.to(P, { dim: 1, duration: 1.1, ease: 'power2.inOut', overwrite: true });
   gsap.to(S, { center: 1, full: 1, duration: 1.2, ease: 'power2.inOut', overwrite: 'auto' });
   gsap.to(CAM, { push: 0, kick: 0, shake: 0, duration: 0.8, ease: 'power2.out', overwrite: true });
-  gsap.set('.pres__flash', { autoAlpha: 0 });
   gsap.delayedCall(0.5, showHero);
   gsap.delayedCall(1.15, () => finishPresentation(true));
 }
@@ -1022,12 +997,6 @@ function finishPresentation() {
   showHero();
   busy = false;
   unlock();
-}
-
-// suono dell'ingresso (solo col movimento ridotto: altrimenti c'è la musica della presentazione)
-function playEntrance(theme, delay) {
-  if (theme === 'blue') sfx.waveIn(delay, 2.8);
-  else sfx.burst(delay, 3.2);
 }
 
 // "Reopen in red/blue": le facce restano bianche, cambia il colore dello sfondo

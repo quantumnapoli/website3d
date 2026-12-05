@@ -324,7 +324,7 @@
       "status": "wip",
       "lab": false,
       "category": "Agenzia · sito proprio",
-      "concept": "Loader a mezze facce di particelle; dalla barra nascono due sfere-bottone senza scritte: passandoci sopra le facce si tingono del loro colore, al click scivolano verso il centro e parte una presentazione in inglese a tempo di musica (parole generate con GSAP sulla partitura: decodifica, giro, rimbalzo, battiti in Bold, carica ed esplosione al rallentatore in cui le mezze facce si ricompongono nei due volti interi, poi i nomi lettera per lettera). Hero con i volti interi di Massimo e Guglielmo accostati al centro, lente sotto il puntatore e fasce di luce; scrollando la polvere vola contro lo schermo e dal lampo rinascono i due bottoni, che seguono tutto il sito (lavori, metodo, percorso, finale). Font Gatega, decine di micro suoni sintetizzati",
+      "concept": "Loader a mezze facce di particelle; dalla barra nascono due sfere-bottone senza scritte: passandoci sopra le facce si tingono del loro colore, al click si riempiono nei due volti interi e parte una presentazione in inglese letta lettera per lettera, con un cursore sottile e suoni minimal (un tic digitale per lettera, una nota pura per parola, tre voci in levare che si compongono); poi le lettere si spengono, i volti scivolano al centro e i nomi si scrivono lettera per lettera. Hero con i volti interi di Massimo e Guglielmo accostati al centro, lente sotto il puntatore e fasce di luce; scrollando la polvere vola contro lo schermo e dal lampo rinascono i due bottoni, che seguono tutto il sito (lavori, metodo, percorso, finale). Font Gatega, decine di micro suoni sintetizzati",
       "colors": {
         "bg": "#060607",
         "fg": "#f3f2ee",

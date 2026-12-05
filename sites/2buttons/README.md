@@ -38,7 +38,7 @@ Come è stata applicata:
   spalle, non mezzo busto), su richiesta successiva del committente: "Le immagini devono essere ricostruite per intero;
   i volti devono essere ricostruiti." (Con la revisione successiva il riempimento avviene già al click.)
 - Font **Gatega** (file del committente): Light per il nome e i titoli, Regular per i testi, Bold per gli accenti.
-- Presentazione riscritta: le parole nascono **a tempo con la musica** (timeline GSAP sugli stessi tempi della partitura
+- Presentazione riscritta (poi rifatta senza musica, vedi sotto): le parole nascono **a tempo con la musica** (timeline GSAP sugli stessi tempi della partitura
   in `sound.js`).
 - Tutto il sito è in **inglese** (`lang="en"`).
 
@@ -68,6 +68,23 @@ Come è stata applicata:
 - Al click sul bottone le mezze facce si riempiono subito nei volti interi (2,4 s), ai lati delle scritte; con
   l'esplosione vanno accostate al centro per la hero.
 
+### Revisione del committente (5 dicembre 2026, notte): niente musica, suoni minimal che leggono
+
+> Poi non va bene quella musica, come viene fatta. Ci deve essere qualcosa che viene letto: suoni singoli, suoni in levare che si compongono. È come se fosse qualcosa di digitale, niente musica a tempo che poi si schiaccia ed esplode. È molto pacchiano, non va bene. Ci serve qualcosa di super minimal.
+
+Come è stata applicata:
+
+- Tolti cassa, hi-hat, clap, basso, accordi, salita, carica, esplosione e detriti sonori.
+- Le frasi vengono **lette**: lettera per lettera con un cursore sottile, ogni lettera passa per due simboli e si fissa
+  con un tic digitale; ogni parola completa ha una nota pura (scala minore senza sesta, sale frase dopo frase).
+  Le parole si cancellano e si riscrivono ("online." → "beautiful.").
+- Sotto, **tre voci in levare** che entrano una alla volta (ogni 1, 1,5 e 2 s: si incastrano senza ripetersi uguali)
+  e poi escono in ordine inverso. In chiusura due note pure.
+- Tolti anche gli effetti visivi legati alla musica: battiti in Bold, schiacciamento, tremolio, lampo, esplosione delle
+  lettere e delle facce, onde d'urto, colpi di camera. Alla fine le lettere si spengono in ordine sparso e i volti
+  scivolano al centro.
+- Anche il click sul bottone ora è un tic e una nota breve (niente colpo sordo, niente soffio).
+
 ### Brief homepage (v1.0, 4 dicembre 2026)
 
 Il brief della homepage è salvato testuale in `BRIEF-HOMEPAGE.md` e **prevale** sui testi precedenti: struttura in
@@ -92,7 +109,7 @@ Il brief della homepage è salvato testuale in `BRIEF-HOMEPAGE.md` e **prevale**
 Il wireframe del committente ("Two Buttons — Homepage wireframe · 01", 04.12.2026) è stato seguito per categorie, icone dei
 territori, carte del metodo, colonne e glifi; non è copiato nella cartella del sito perché verrebbe pubblicato.
 
-**Presentazione** (circa 25 s, musica sintetizzata a 120 BPM in `sound.js` → `presentation()`, tempi in `PRES` in `main.js`):
+**Presentazione** (storico della v1.0, sostituita: vedi "Concept"; circa 25 s, musica sintetizzata a 120 BPM):
 le mezze facce si sciolgono e scrivono "Non basta essere online." **da sinistra a destra** → cambia solo la parola: "Non basta
 essere belli." → "Bisogna essere indimenticabili." pulsa su quattro battiti (onda d'urto sullo sfondo e colpo di camera a ogni
 battito), si schiaccia in una linea che trema mentre la camera si avvicina e la musica sale, un attimo di silenzio, poi esplode
@@ -159,17 +176,16 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   **si riempiono nei volti interi** (`S.full` da 0 a 1: ogni punto ha il suo posto nel volto intero, attributo `aTo`,
   abbinato per altezza) e scivolano un poco verso il centro (`S.center` a 0,3). Posizioni in `layout.from` (bordi),
   `layout.side` (ai lati delle scritte) e `layout.to` (hero).
-- **Presentazione a tempo di musica** (`presentation()` in `main.js`, tempi `PRES` uguali a quelli della partitura in
-  `sound.js`, 120 BPM):
-  1. "It’s not enough / to be online." — parole che salgono una per nota, la riga grande si decodifica da glifi a caso;
-  2. "online." vola via, entra "beautiful.";
-  3. "You have to be / unforgettable." — la prima riga si gira parola per parola, "unforgettable." cade e rimbalza;
-  4. quattro battiti: il testo passa in Bold, pulsa e le facce sussultano con un glitch;
-  5. carica: il testo si schiaccia e vibra, la camera avanza, poi un lampo;
-  6. esplosione al rallentatore delle lettere e dei volti, che si ricompongono **accostati al centro**;
-  7. "Massimo" e "Guglielmo" lettera per lettera, ciascuno con una fascia di luce sulla propria faccia.
+- **Presentazione: le frasi vengono lette** (circa 19 s; `presentation()` in `main.js`, ritmo in `READ`; i tempi di ogni
+  lettera e parola passano a `sound.js` come elenco di eventi, così testo e suono restano allineati):
+  1. "It’s not enough / to be online." scritto lettera per lettera con un cursore sottile (ogni lettera passa per due
+     simboli e si fissa);
+  2. "online." si cancella da destra e diventa "beautiful.";
+  3. tutto si cancella veloce, poi "You have to be / unforgettable.";
+  4. le lettere si spengono in ordine sparso, i volti tornano alla luce piena e scivolano **accostati al centro**;
+  5. "Massimo" e "Guglielmo" lettera per lettera, ciascuno con una fascia di luce sulla propria faccia.
   - "Skip intro" salta al punto finale.
-  - Dove il browser blocca l'audio, il bottone del suono dice "Turn sound on" e la musica parte al primo gesto, dal
+  - Dove il browser blocca l'audio, il bottone del suono dice "Turn sound on" e il suono parte al primo gesto, dal
     punto giusto (`fit()` in `sound.js`).
 - **Hero**: i due volti interi affiancati al centro (su mobile in diagonale), i nomi "01 Massimo" e "02 Guglielmo" sotto
   (su mobile accanto, nel vuoto), "Scroll" in basso. Nessun trascinamento.
@@ -182,8 +198,9 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 - **Sezioni** (testi in inglese, scritti minimal): manifesto, "Don’t watch. Step in.", servizi, "Two buttons. One
   direction.", metodo, portfolio con i dieci siti della repo, contatto ("Let’s start with your idea."). Gli effetti
   GSAP delle sezioni sono quelli della versione precedente (vedi checklist).
-- **Suoni** (`sound.js`, Web Audio sintetizzato): ronzio all'hover dei bottoni, click, partitura della presentazione, tick
-  sulla nav, interruttore on/off ricordato in `localStorage`.
+- **Suoni** (`sound.js`, Web Audio sintetizzato, minimal e digitali): ronzio all'hover dei bottoni, tic e nota breve al
+  click; nella presentazione un tic per lettera, una nota pura per parola e tre voci in levare che si compongono, poi
+  due note pure in chiusura; tick sulla nav; interruttore on/off ricordato in `localStorage`.
 - **Palette provvisoria**: nero `#060607`, carta `#f3f2ee`, blu `#3461ff` / `#0a1f6e`, rosso `#ff3b47` / `#5c0a12`
   (variabili in `style.css` e oggetto `THEMES` in `main.js`).
 - **Font**: Gatega (300, 400, 700), self-hosted in `fonts/`.
@@ -213,7 +230,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 ## Checklist
 
 - [ ] Video scroll-driven: rimandato (vedi deroghe)
-- [x] Scena Three.js narrativa (le due persone di particelle), presentazione a tempo di musica
+- [x] Scena Three.js narrativa (le due persone di particelle), presentazione letta lettera per lettera con suoni minimal
 - [x] Parallax multilivello: polvere su 3 piani di profondità + ritratto + testo
 - [x] Morphing: dalle mezze facce ai volti interi (nell'esplosione) e dai volti alla polvere
 - [x] Transizioni non banali: onda di gradiente dal bottone, esplosione al cambio persona
@@ -231,7 +248,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 - URL: https://duebuttons.netlify.app (Netlify `duebuttons`). `2buttons.netlify.app` è già preso da un altro account:
   serve un altro nome o un dominio proprio. `2buttonsnew` non esiste più nella repo; il sito Netlify omonimo va
   cancellato dalla dashboard.
-- Stato: loader, scelta coi due bottoni, presentazione a tempo di musica, volti interi in hero e homepage completa (in inglese).
+- Stato: loader, scelta coi due bottoni, presentazione letta con suoni minimal, volti interi in hero e homepage completa (in inglese).
 - Volti interi, come rigenerarli: ritaglio della foto scontornata attorno alla testa (centro x della testa, cima dei
   capelli, mento: Massimo 216/4/252, Guglielmo 201/11/246 nelle PNG `persona-*`), altezza = (mento − cima) / 0,62,
   larghezza = altezza × 0,72, cima a −4%; ridimensionato a 576×800 (Lanczos), scala di grigi con autocontrasto e

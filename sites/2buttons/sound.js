@@ -129,14 +129,14 @@ export function humStop(theme) {
   h.oscs.forEach((o) => o.stop(t + 0.55));
 }
 
-// pressione: colpo sordo che si comprime + click
+// pressione: un tic digitale e una nota breve, pura (niente colpi)
 export function press(theme) {
   if (!ready()) return;
   const t = ctx.currentTime;
-  tone('sine', theme === 'blue' ? 150 : 175, 48, t, 0.28, 0.55, 0.15);
-  const n = noise(0.05); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500;
-  const g = ctx.createGain(); env(g, t, 0.001, 0.25, 0, 0.04);
-  n.connect(hp).connect(g); send(g, 0.2); n.start(t); n.stop(t + 0.08);
+  const n = noise(0.05); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 5; bp.frequency.value = 4200;
+  const g = ctx.createGain(); env(g, t, 0.0008, 0.09, 0, 0.012);
+  n.connect(bp).connect(g); send(g, 0.15); n.start(t); n.stop(t + 0.06);
+  tone('sine', VOICE[theme].chord[0] * 2, VOICE[theme].chord[0] * 2, t + 0.01, 0.35, 0.05, 0.6, 0.002);
 }
 // rilascio senza click: piccolo rimbalzo verso l'alto
 export function release(theme) {
@@ -383,195 +383,76 @@ export function setupToggle(btn) {
   evs.forEach((ev) => window.addEventListener(ev, first, true));
 }
 
-/* ---------- colonna sonora della presentazione ---------- */
-// 120 BPM (un battito = 0,5 s). I tempi arrivano da main.js (oggetto PRES), così musica e particelle restano allineate.
-// Tutto passa da un bus dedicato che "Salta" può spegnere di colpo.
+/* ---------- suono della presentazione: lettura digitale ---------- */
+// Niente musica a tempo: solo suoni singoli che accompagnano la lettura.
+// - ogni lettera che compare: un tic digitale brevissimo (rumore filtrato), nello stereo dove sta la lettera
+// - ogni parola completa: una nota pura, presa da una scala, che sale frase dopo frase
+// - sotto, tre voci in levare che entrano una alla volta e si compongono (ogni 1, 1,5 e 2 s: si incastrano e non
+//   tornano mai uguali), poi escono in ordine inverso
+// - in chiusura due note pure che si aprono
+// Gli eventi arrivano da main.js (T.events: tempi, tipo, posizione), così suono e testo restano allineati.
+// Tutto passa da un bus dedicato che "Skip intro" spegne di colpo.
 export function presentation(theme, T) {
   if (!ready()) return { idle: true, stop() {} };
   const v = VOICE[theme];
-  // T.from: secondi di presentazione già passati (audio sbloccato in ritardo). I suoni brevi già passati si saltano,
-  // quelli lunghi (tappeti, salite) partono a metà
+  // T.from: secondi già passati (audio sbloccato in ritardo): i suoni già passati si saltano, quelli lunghi si accorciano
   const now = ctx.currentTime;
   const t0 = now + 0.05 - (T.from || 0);
-  // fit: null se il suono è già finito (o è breve e già passato); se è lungo e già iniziato parte adesso, accorciato
-  // (Web Audio non accetta tempi negativi: il contesto appena creato ha currentTime ≈ 0)
   const fit = (t, dur) => (t + dur < now + 0.05 || (t < now - 0.02 && dur < 1) ? null : t < now ? [now, t + dur - now] : [t, dur]);
   const bus = ctx.createGain(); bus.gain.value = 1;
-  const bDry = ctx.createGain(); bDry.gain.value = 1;
-  const bWet = ctx.createGain(); bWet.gain.value = 1;
+  const bDry = ctx.createGain(); const bWet = ctx.createGain();
   bus.connect(bDry).connect(dry); bus.connect(bWet).connect(wet);
   const at = (s) => t0 + s;
   const nodes = [];
-  // sorgente con inviluppo, collegata al bus (wetAmt = quanto va nel riverbero)
   const toBus = (node, wetAmt = 0.3) => {
     const d = ctx.createGain(); d.gain.value = 1 - wetAmt * 0.5; node.connect(d).connect(bDry);
     const w = ctx.createGain(); w.gain.value = wetAmt; node.connect(w).connect(bWet);
   };
-  const osc = (type, f0, f1, t, dur, peak, wetAmt = 0.2, a = 0.004) => {
-    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
-    const o = ctx.createOscillator(); o.type = type;
-    o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
-    o.connect(g); toBus(g, wetAmt); o.start(t); o.stop(t + a + dur + 0.05); nodes.push(o);
-  };
-  const nz = (type, f0, f1, t, dur, peak, wetAmt = 0.2, q = 1, a = 0.002) => {
-    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
-    const n = noise(dur + 0.1); const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t); if (f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
-    n.connect(f).connect(g); toBus(g, wetAmt); n.start(t); n.stop(t + dur + 0.15); nodes.push(n);
-  };
-  const kick = (t, amp = 0.8) => { osc('sine', 160, 42, t, 0.32, amp, 0.05); nz('highpass', 3000, 3000, t, 0.02, amp * 0.18, 0); };
-  const hat = (t, amp = 0.06) => nz('highpass', 8000, 8000, t, 0.05, amp, 0.1);
-  const clap = (t, amp = 0.3) => { nz('bandpass', 1500, 1100, t, 0.16, amp, 0.45, 1.2); nz('bandpass', 1500, 1100, t + 0.012, 0.14, amp * 0.7, 0.45, 1.2); };
-  const bass = (t, f, dur, amp = 0.16) => {
-    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
-    const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
-    lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(180, t + dur);
-    const g = ctx.createGain(); env(g, t, 0.01, amp, dur * 0.4, dur * 0.6);
-    o.connect(lp).connect(g); toBus(g, 0.1); o.start(t); o.stop(t + dur + 0.1); nodes.push(o);
-  };
-  const chord = (t, dur, peak = 0.04, mul = 1) => { const ft = fit(t, dur); if (!ft) return; [t, dur] = ft; v.chord.forEach((f, i) => {
-    const o = ctx.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f * mul; o.detune.value = (i - 1.5) * 5;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + Math.min(1.2, dur * 0.3)); g.gain.setValueAtTime(peak, t + dur * 0.7);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); toBus(g, 0.8); o.start(t); o.stop(t + dur + 0.1); nodes.push(o);
-  }); };
-  // colpo che accompagna l'arrivo di una frase
-  const hit = (t, big) => {
-    kick(t, big ? 1 : 0.8);
-    nz('highpass', 5000, 1500, t, big ? 1.8 : 0.9, big ? 0.2 : 0.1, 0.7);
-    osc('sine', v.bright, v.bright, t, 1.4, 0.06, 0.9);
-    osc('sine', v.bright * 1.5, v.bright * 1.5, t + 0.05, 1.1, 0.03, 0.9);
-    if (big) osc('sine', 70, 34, t, 1.4, 0.6, 0.1);
-  };
-  // micro suoni: tutti passano dal bus, con la loro posizione nello stereo
-  const pn = (p) => panner(p);
-  const blipB = (t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.5) => {
-    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
+  // nota pura breve (o lunga), con la sua posizione nello stereo
+  const ping = (t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.5, a = 0.002) => {
+    { const ft = fit(t, dur); if (!ft) return; [t, dur] = ft; }
     const o = ctx.createOscillator(); o.type = type; o.frequency.value = f;
-    const g = ctx.createGain(); env(g, t, 0.002, peak, 0, dur);
-    const pp = pn(p); o.connect(g).connect(pp); toBus(pp, wetAmt); o.start(t); o.stop(t + dur + 0.05); nodes.push(o);
+    const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
+    const pn = panner(p); o.connect(g).connect(pn); toBus(pn, wetAmt); o.start(t); o.stop(t + a + dur + 0.05); nodes.push(o);
   };
-  const clickB = (t, f, dur, peak, p = 0, q = 2) => {
-    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
+  // tic digitale: un granello di rumore filtrato
+  const tic = (t, f, peak, p = 0, q = 4, dur = 0.012) => {
+    { const ft = fit(t, dur); if (!ft) return; [t, dur] = ft; }
     const n = noise(dur + 0.05); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.value = f;
-    const g = ctx.createGain(); env(g, t, 0.001, peak, 0, dur);
-    const pp = pn(p); n.connect(bp).connect(g).connect(pp); toBus(pp, 0.35); n.start(t); n.stop(t + dur + 0.08); nodes.push(n);
+    const g = ctx.createGain(); env(g, t, 0.0008, peak, 0, dur);
+    const pn = panner(p); n.connect(bp).connect(g).connect(pn); toBus(pn, 0.15); n.start(t); n.stop(t + dur + 0.06); nodes.push(n);
   };
-  const whooshB = (t, dur, p0, p1, peak, f0 = 300, f1 = 3000) => {
-    { const f = fit(t, dur); if (!f) return; [t, dur] = f; }
-    const n = noise(dur + 0.1); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
-    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6); bp.frequency.exponentialRampToValueAtTime(f0 * 2, t + dur);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.55); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    const pp = pn(p0); if (pp.pan) pp.pan.linearRampToValueAtTime(p1, t + dur);
-    n.connect(bp).connect(g).connect(pp); toBus(pp, 0.55); n.start(t); n.stop(t + dur + 0.1); nodes.push(n);
-  };
-  const scale = (k) => v.chord[0] * 4 * PENTA[k % PENTA.length];
-  // polvere che scrive: una pioggia di scintille che attraversa lo stereo da sinistra a destra
-  const sparkle = (t0, t1, n, p0 = -0.8, p1 = 0.8, amp = 1) => {
-    for (let k = 0; k < n; k++) {
-      const f = k / n, t = t0 + (t1 - t0) * f + (Math.random() - 0.5) * 0.05;
-      blipB(t, scale((Math.random() * 7) | 0) * (Math.random() < 0.3 ? 2 : 1), 0.05 + Math.random() * 0.12, (0.008 + Math.random() * 0.012) * amp, p0 + (p1 - p0) * f, 'sine', 0.6);
-    }
-  };
-  // ogni parola che si posa: un tic intonato e un clic di carta
-  const words = (ts, k0 = 0, p0 = -0.6, p1 = 0.6) => ts.forEach((t, k) => {
-    const p = ts.length > 1 ? p0 + (p1 - p0) * k / (ts.length - 1) : 0;
-    blipB(at(t), scale(k0 + k * 2), 0.18, 0.05, p, 'triangle', 0.5);
-    clickB(at(t), 4200, 0.02, 0.06, p);
+  const base = v.chord[0];
+  // scala minore senza la sesta: suona sospesa, digitale, mai "canzone"
+  const SC = [1, 9 / 8, 6 / 5, 3 / 2, 9 / 5];
+  const fr = (k) => base * 2 * SC[k % SC.length] * 2 ** Math.floor(k / SC.length);
+
+  (T.events || []).forEach((e) => {
+    const t = at(e.t);
+    if (e.kind === 'key') tic(t, 3200 + e.r * 3600, e.big ? 0.05 : 0.035, e.pan, 5);
+    else if (e.kind === 'glyph') tic(t, 6500 + e.r * 2500, 0.012, e.pan, 6, 0.006);
+    else if (e.kind === 'del') tic(t, 2200 - e.r * 900, 0.03, e.pan, 6);
+    else if (e.kind === 'out') tic(t, 5000 + e.r * 3000, 0.014, e.pan, 6, 0.008);
+    else if (e.kind === 'word') { ping(t, fr(e.k), 0.42, 0.035, e.pan * 0.6, 'sine', 0.55); }
+    else if (e.kind === 'name') { ping(t, fr(e.k), 0.6, 0.03, e.pan, 'sine', 0.65); ping(t, fr(e.k) * 2, 0.1, 0.008, e.pan, 'triangle', 0.6); }
   });
-  // lettere dei nomi: pizzicati che salgono
-  const plucks = (ts, p, k0) => ts.forEach((t, k) => {
-    blipB(at(t), scale(k0 + k), 0.35, 0.045, p, 'triangle', 0.55);
-    blipB(at(t), scale(k0 + k) * 2, 0.12, 0.015, p, 'sine', 0.55);
-  });
-  // crepitio elettrico mentre la frase si carica (sempre più fitto)
-  const crackle = (t0, t1, n) => {
-    for (let k = 0; k < n; k++) {
-      const t = t0 + (t1 - t0) * Math.sqrt(Math.random());
-      clickB(t, 1800 + Math.random() * 5000, 0.006 + Math.random() * 0.014, 0.04 + 0.1 * (t - t0) / (t1 - t0), (Math.random() - 0.5) * 1.6, 3);
-    }
+
+  // le tre voci in levare (mezzo passo dopo la griglia di 0,5 s): entrano una alla volta, escono al contrario
+  const L = T.layers || [];
+  const layer = (span, every, fn) => {
+    if (!span) return;
+    let k = 0;
+    for (let s = span[0]; s < span[1]; s += every, k++) fn(at(Math.round(s * 2) / 2 + 0.25), k);
   };
-  // detriti dopo l'esplosione: schegge di vetro che ricadono e si spengono
-  const debris = (t0, dur, n) => {
-    for (let k = 0; k < n; k++) {
-      const r = Math.random(), t = t0 + dur * r * r, fade = 1 - r * 0.85;
-      if (Math.random() < 0.6) blipB(t, 2200 + Math.random() * 5200, 0.03 + Math.random() * 0.08, 0.02 * fade, (Math.random() - 0.5) * 1.8, 'sine', 0.7);
-      else clickB(t, 3000 + Math.random() * 4000, 0.01, 0.05 * fade, (Math.random() - 0.5) * 1.8, 4);
-    }
-  };
-  const B = 0.5;
-  // 1) prima frase: tappeto e cassa a metà tempo
-  chord(at(0), T.charge[0] + 0.2, 0.035);
-  for (let s = T.form1[0]; s < T.swap2[0]; s += B * 2) kick(at(s), 0.55);
-  hit(at(T.form1[1]), false);
-  // 2) seconda frase: cassa in quattro, hi-hat in levare, basso
-  for (let s = T.swap2[0]; s < T.swap3[0]; s += B) { kick(at(s), 0.7); hat(at(s + B / 2)); }
-  for (let s = T.swap2[0]; s < T.charge[0]; s += B * 4) bass(at(s), v.root / 2, B * 3.6);
-  hit(at(T.swap2[0] + 0.5), false);
-  // 3) terza frase: si apre tutto, poi quattro battiti pieni (le pulsazioni della scritta)
-  for (let s = T.swap3[0]; s < T.pulses[0]; s += B) { kick(at(s), 0.8); hat(at(s + B / 2), 0.08); hat(at(s + B / 4), 0.03); if (Math.round(s / B) % 2) clap(at(s)); }
-  hit(at(T.swap3[0] + 0.5), true);
-  T.pulses.forEach((s) => { kick(at(s), 1); clap(at(s), 0.38); osc('sine', v.root, v.root, at(s), 0.4, 0.12, 0.3); });
-  // carica: la cassa accelera, il rumore sale, poi silenzio
-  const [c0, c1] = T.charge;
-  for (let s = c0; s < c1 - 0.01; s += (s < (c0 + c1) / 2 ? B / 2 : B / 4)) kick(at(s), 0.45 + 0.5 * (s - c0) / (c1 - c0));
-  nz('bandpass', 300, 7000, at(c0), c1 - c0, 0.3, 0.5, 2.2, c1 - c0 - 0.05);
-  {
-    const o = ctx.createOscillator(); o.type = 'sawtooth';
-    o.frequency.setValueAtTime(v.root, at(c0)); o.frequency.exponentialRampToValueAtTime(v.root * 8, at(c1));
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at(c0)); g.gain.exponentialRampToValueAtTime(0.05, at(c1) - 0.02);
-    g.gain.linearRampToValueAtTime(0, at(c1));
-    o.connect(g); toBus(g, 0.4); o.start(at(c0)); o.stop(at(c1) + 0.05); nodes.push(o);
+  layer(L[0], 1, (t, k) => ping(t, base * 2, 0.09, 0.022, -0.35, 'sine', 0.7));
+  layer(L[1], 1.5, (t, k) => ping(t, base * 3, 0.07, 0.016, 0.4, 'sine', 0.75));
+  layer(L[2], 2, (t, k) => { ping(t, base, 0.22, 0.03, 0, 'triangle', 0.3); tic(t + 0.25, 7500, 0.012, k % 2 ? 0.6 : -0.6, 6, 0.006); });
+
+  // chiusura: due note pure che si aprono, nient'altro
+  if (T.final != null) {
+    ping(at(T.final), base * 2, 2.6, 0.035, -0.25, 'sine', 0.85, 0.04);
+    ping(at(T.final + 0.14), base * 3, 2.4, 0.025, 0.25, 'sine', 0.85, 0.04);
   }
-  // 4) esplosione
-  const tb = at(T.boom);
-  nz('lowpass', 9000, 120, tb, 2.4, 0.75, 0.6);
-  osc('sine', 95, 24, tb, 2.2, 0.85, 0.2);
-  osc('sine', v.bright * 2, v.bright, tb, 2.5, 0.05, 1);
-  // 5) presentazioni: tappeto lungo, battito lento, campanelle sui nomi
-  chord(at(T.boom + 0.6), T.end - T.boom + 1.5, 0.03, 0.5);
-  for (let s = T.boom + 2; s < T.end; s += B * 2) kick(at(s), 0.28);
-  const bell = (t, mul) => [1, 1.5, 2, 3].forEach((m, i) => osc('sine', v.chord[0] * mul * m, v.chord[0] * mul * m, t + i * 0.12, 1.6, 0.04 / (i * 0.5 + 1), 0.9));
-  bell(at(T.nameA), 2);
-  bell(at(T.nameB), 2.5);
-  // micro suoni legati a ciò che si vede
-  const f1 = T.form1;
-  sparkle(at(f1[0] + 0.25), at(f1[1]), 46);
-  whooshB(at(f1[0]), f1[1] - f1[0], -0.8, 0.8, 0.07);
-  words(T.words1 || [], 0);
-  [[T.swap2, T.words2, 2], [T.swap3, T.words3, 4]].forEach(([sw, ws, k0]) => {
-    whooshB(at(sw[0] - 0.1), sw[1] - sw[0] + 0.3, -0.7, 0.7, 0.08, 250, 3400);
-    sparkle(at(sw[0] + 0.1), at(sw[1]), 22, -0.5, 0.7);
-    words(ws || [], k0);
-  });
-  T.pulses.forEach((s, k) => { blipB(at(s), scale(4 + k * 2), 0.5, 0.05, 0, 'sine', 0.8); clickB(at(s + 0.02), 6000, 0.03, 0.05, (k % 2 ? 0.5 : -0.5)); });
-  crackle(at(c0), at(c1), 90);
-  {
-    // ronzio elettrico della carica
-    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(55, at(c0)); o.frequency.exponentialRampToValueAtTime(110, at(c1));
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900;
-    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, at(c0)); g.gain.exponentialRampToValueAtTime(0.03, at(c1) - 0.05); g.gain.linearRampToValueAtTime(0, at(c1));
-    o.connect(lp).connect(g); toBus(g, 0.2); o.start(at(c0)); o.stop(at(c1) + 0.05); nodes.push(o);
-  }
-  // l'esplosione al rallentatore: un tonfo che scende, poi un respiro basso mentre la polvere fluttua
-  debris(tb + 0.05, 2.6, 80);
-  osc('sine', 62, 28, at(T.slow), 1.6, 0.3, 0.3, 0.05);
-  nz('lowpass', 900, 140, at(T.slow), T.form - T.slow + 0.6, 0.12, 0.8, 0.7, 0.3);
-  // i busti entrano ruotando: un soffio per ciascuno
-  whooshB(at(T.form), 1.6, -0.9, -0.3, 0.09, 200, 1800);
-  whooshB(at(T.swapB + 0.4), 1.6, 0.9, 0.3, 0.09, 200, 1800);
-  sparkle(at(T.form + 0.2), at(T.form + 1.6), 26, -0.7, -0.2, 0.8);
-  plucks(T.letA || [], 0.55, 0);
-  sparkle(at(T.swapB), at(T.swapB + 1.4), 24, 0.6, -0.2, 0.8);
-  plucks(T.letB || [], -0.55, 2);
-  sparkle(at(T.final), at(T.final + 1.4), 30, -0.4, 0.4, 0.9);
-  // 6) finale: accordo pieno quando arriva la hero
-  chord(at(T.final), 5, 0.05);
-  osc('sine', v.bright, v.bright, at(T.final), 2, 0.07, 0.9);
   return {
     stop() {
       const t = ctx.currentTime;
