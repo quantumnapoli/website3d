@@ -1,8 +1,9 @@
-# Libreria effetti (87 esempi pronti)
+# Libreria effetti (92 esempi pronti)
 
 Due serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
 
 - **000–050, serie "MWG"** fornita dal committente, con `assets/medias/`; carica GSAP 3.12.5 da CDN;
+- **087–091**, morphing foto al passaggio del puntatore (stesso formato delle 051+);
 - **051–086**, demo originali ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md`, con librerie locali in `_vendor/`
   (anche three.js) e un `meta.json` per il catalogo.
 
@@ -149,6 +150,21 @@ La colonna **Rif.** è il codice dell'effetto in quel documento. A differenza de
 | 084 | wireframe_globe_cursor | Globo wireframe e cursore a pixel 3D | Unseen Studio · UN8 | mouse, drag, touch, loop | three.js, shader | ⚠️ Il dito trascina il globo e il cursore 3D lo segue; quando si stacca il dito il cursore torna a girare attorno al globo. |
 | 085 | ascii_fluid | Fluido in caratteri ASCII | Unseen Studio · Unseen 2025 Wrapped | mouse, touch, drag, loop | canvas2d | ⚠️ Sul telefono si agita il fluido trascinando il dito; griglia più piccola (circa 43 × 56 celle). |
 | 086 | sound_toggle | Interruttore audio, muto di default | Immersive Garden · Unseen Studio · IG17 · UN13 | click, touch, audio | webaudio, gsap, css | ✅ Su iOS e Android l'audio parte solo dopo il tocco, come previsto; l'interruttore ha un'area di tocco ampia. |
+
+## Demo 087–091: morphing foto
+
+Cinque modi diversi di trasformare una foto nella sua "gemella" al passaggio del puntatore. Su touch il morphing
+segue lo scroll (pieno quando la foto è al centro dello schermo) e il tap lo inverte. Stesse regole delle 051+
+(librerie in `_vendor/`, `meta.json`, cornice comune). Per la galleria di un sito: 090 è la più leggera (solo SVG),
+087/091 le più "cinematiche", 089 la più spettacolare ma anche la più pesante.
+
+| # | Effetto | Cosa fa | Attivazione | Tecnica | Mobile |
+|---|---|---|---|---|---|
+| 087 | hover_liquid_morph | Foto che si scioglie nella sua gemella | hover, mouse, scroll, touch | three.js, shader, gsap, lenis | ⚠️ Su touch il morphing segue lo scroll e si completa quando la foto è al centro dello schermo; il tap lo inverte partendo dal punto toccato. |
+| 088 | hover_rubber_morph | Foto di gomma che cambia forma | hover, mouse, scroll, touch | three.js, shader, gsap, lenis | ⚠️ Su touch il morphing segue lo scroll e si completa quando la foto è al centro; il tap preme la superficie nel punto toccato e inverte il morphing. |
+| 089 | hover_particle_morph | Foto che si sciolgono in particelle e diventano un'altra | hover, scroll, touch | three.js, shader, lenis, gsap | ⚠️ Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo (l'onda sale dal basso) e il tap lo inverte; circa 13.000 punti per foto. |
+| 090 | hover_gooey_morph | Gocce liquide che trasformano la foto | hover, scroll, touch | svg, gsap, lenis | ⚠️ Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo, con la goccia guida che vaga da sola; il tap lo inverte e sposta la goccia nel punto toccato. |
+| 091 | hover_ripple_morph | Onda che trasforma la foto nella sua gemella | hover, mouse, scroll, touch | three.js, shader, gsap, scrolltrigger, lenis | ⚠️ Su touch l'onda sale dal basso mentre la foto attraversa il centro dello schermo (legata allo scroll); un tap fa partire un'onda inversa dal punto toccato. |
 
 Nel porting delle demo three.js nel sito: lo stage del motore (`_shared/engine/`) fornisce già renderer e loop,
 quindi si porta la scena/shader, non il setup. Nei file JS classici (non moduli) racchiudi il codice in una

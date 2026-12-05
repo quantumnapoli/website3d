@@ -1,0 +1,28 @@
+{
+  "id": "088",
+  "slug": "hover_rubber_morph",
+  "nome": "Hover Rubber Morph",
+  "titolo": "Foto di gomma che cambia forma",
+  "descrizione": "Il cursore preme la foto come gomma (rigonfiamento e luce sulle pendenze); intanto la cornice perde gli spigoli e diventa una forma organica ondulata e l'immagine passa alla gemella lungo le pieghe. All'uscita torna piatta con una molla elastica. Per gallerie giocose, prodotti morbidi, moda.",
+  "fonte": "Morphing",
+  "ref": "",
+  "attivazione": [
+    "hover",
+    "mouse",
+    "scroll",
+    "touch"
+  ],
+  "tecnica": [
+    "three.js",
+    "shader",
+    "gsap",
+    "lenis"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "Su touch il morphing segue lo scroll e si completa quando la foto è al centro; il tap preme la superficie nel punto toccato e inverte il morphing.",
+  "poster_shot": {
+    "wait": 2200,
+    "after": 500,
+    "scrollFrac": 0
+  }
+}

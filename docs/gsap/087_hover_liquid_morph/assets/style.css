@@ -1,0 +1,50 @@
+/* 087 · Hover Liquid Morph */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+	background: #0d0d0c;
+	color: #ecebe6;
+	font: 400 16px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.lm-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; }
+.lm-page { position: relative; z-index: 2; padding: 0 4vw; }
+
+.lm-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: 4vw; padding: 26vh 0 12vh; }
+.lm-head h1 {
+	font-size: clamp(46px, 7.4vw, 128px);
+	line-height: 0.92;
+	font-weight: 700;
+	letter-spacing: -0.045em;
+}
+.lm-head p { max-width: 34ch; color: #a9a8a0; font-size: clamp(16px, 1.2vw, 19px); }
+
+.lm-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 2vw; row-gap: 14vh; }
+.lm-item.a { grid-column: 1 / span 7; }
+.lm-item.b { grid-column: 9 / span 4; margin-top: 30vh; }
+.lm-item.c { grid-column: 3 / span 8; }
+
+.lm-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #1a1a18; cursor: crosshair; }
+.lm-item.b .lm-frame { aspect-ratio: 3 / 4; }
+.lm-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .4s; }
+.gl-ready .lm-frame { background: transparent; }
+.gl-ready .lm-frame img { opacity: 0; }
+
+figcaption { display: flex; align-items: baseline; gap: 14px; margin-top: 16px; font-size: clamp(18px, 1.4vw, 22px); letter-spacing: -0.01em; }
+figcaption span { font: 500 13px/1 ui-monospace, Menlo, Consolas, monospace; color: #a9a8a0; }
+figcaption em { margin-left: auto; font-style: normal; font-size: 14px; color: #a9a8a0; }
+
+.lm-foot { padding: 28vh 0 22vh; }
+.lm-foot p { max-width: 44ch; font-size: clamp(20px, 2vw, 30px); line-height: 1.25; letter-spacing: -0.015em; color: #d6d5ce; }
+
+@media (max-width: 760px) {
+	.lm-head { grid-template-columns: 1fr; padding: 20vh 0 36vh; gap: 20px; }
+	.lm-grid { grid-template-columns: 1fr; row-gap: 10vh; }
+	.lm-item.a, .lm-item.b, .lm-item.c { grid-column: 1; margin-top: 0; }
+	.lm-item.b .lm-frame { aspect-ratio: 4 / 5; }
+	figcaption em { display: none; }
+	.lm-foot { padding: 18vh 0 16vh; }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "087",
+  "slug": "hover_liquid_morph",
+  "nome": "Hover Liquid Morph",
+  "titolo": "Foto che si scioglie nella sua gemella",
+  "descrizione": "Passando sopra la foto, un fronte liquido nasce dal punto d'ingresso e si allarga: entrambe le immagini vengono deformate da un rumore che scorre (la prima spinta avanti, la seconda che arriva da dietro) con aberrazione cromatica sul fronte. Per gallerie di ritratti, prima/dopo, varianti di prodotto.",
+  "fonte": "Morphing",
+  "ref": "",
+  "attivazione": [
+    "hover",
+    "mouse",
+    "scroll",
+    "touch"
+  ],
+  "tecnica": [
+    "three.js",
+    "shader",
+    "gsap",
+    "lenis"
+  ],
+  "mobile": "adattato",
+  "note_mobile": "Su touch il morphing segue lo scroll e si completa quando la foto è al centro dello schermo; il tap lo inverte partendo dal punto toccato.",
+  "poster_shot": {
+    "wait": 2200,
+    "after": 500,
+    "scrollFrac": 0
+  }
+}

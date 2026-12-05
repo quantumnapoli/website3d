@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>087 · Hover Liquid Morph</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>087</b>Hover Liquid Morph</p>
+		<p class="demo-hint">Passa sopra una foto · su mobile scorri e tocca</p>
+
+		<canvas class="lm-canvas" aria-hidden="true"></canvas>
+
+		<main class="lm-page">
+			<header class="lm-head">
+				<h1>Ogni ritratto<br>ha una gemella.</h1>
+				<p>Tre coppie di foto. Avvicinati e la prima si scioglie nella seconda, partendo dal punto in cui entri.</p>
+			</header>
+
+			<section class="lm-grid">
+				<figure class="lm-item a" data-b="../_media/5.jpg">
+					<div class="lm-frame"><img src="../_media/3.jpg" alt="Ritratto con cappello di pelliccia e maglione rosso"></div>
+					<figcaption><span>01</span> Mano sul viso <em>pelliccia → neon</em></figcaption>
+				</figure>
+				<figure class="lm-item b" data-b="../_media/1.jpg">
+					<div class="lm-frame"><img src="../_media/7.jpg" alt="Ritratto a occhi chiusi su fondo azzurro"></div>
+					<figcaption><span>02</span> Fondo blu <em>quiete → gesto</em></figcaption>
+				</figure>
+				<figure class="lm-item c" data-b="../_media/6.jpg">
+					<div class="lm-frame"><img src="../_media/4.jpg" alt="Ritratto in penombra con luce gialla sul volto"></div>
+					<figcaption><span>03</span> Luce calda <em>penombra → riflesso</em></figcaption>
+				</figure>
+			</section>
+
+			<footer class="lm-foot">
+				<p>Il fronte del morphing nasce dal cursore e si allarga deformando entrambe le immagini: la prima viene spinta avanti, la seconda arriva da dietro.</p>
+			</footer>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

@@ -6,8 +6,22 @@
   "descrizione": "Ogni foto è una nuvola di circa 30.000 punti: al passaggio del puntatore si staccano partendo dal cursore, volano in un campo di flusso e si ricompongono nella foto gemella. I punti sono accoppiati per luminosità, così la seconda immagine nasce dalla prima. Per gallerie e portfolio con poche foto forti.",
   "fonte": "Morphing",
   "ref": "",
-  "attivazione": ["hover", "scroll", "touch"],
-  "tecnica": ["three.js", "shader", "lenis", "gsap"],
+  "attivazione": [
+    "hover",
+    "scroll",
+    "touch"
+  ],
+  "tecnica": [
+    "three.js",
+    "shader",
+    "lenis",
+    "gsap"
+  ],
   "mobile": "adattato",
-  "note_mobile": "Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo (l'onda sale dal basso) e il tap lo inverte; circa 13.000 punti per foto."
+  "note_mobile": "Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo (l'onda sale dal basso) e il tap lo inverte; circa 13.000 punti per foto.",
+  "poster_shot": {
+    "wait": 2200,
+    "after": 500,
+    "scrollFrac": 0
+  }
 }

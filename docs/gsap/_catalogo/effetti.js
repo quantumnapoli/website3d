@@ -1865,5 +1865,153 @@ window.EFFETTI = [
   ],
   "mobile": "ok",
   "poster": "_catalogo/posters/086_sound_toggle.jpg"
+ },
+ {
+  "cartella": "087_hover_liquid_morph",
+  "descrizione": "Passando sopra la foto, un fronte liquido nasce dal punto d'ingresso e si allarga: entrambe le immagini vengono deformate da un rumore che scorre (la prima spinta avanti, la seconda che arriva da dietro) con aberrazione cromatica sul fronte. Per gallerie di ritratti, prima/dopo, varianti di prodotto.",
+  "ref": "",
+  "note_mobile": "Su touch il morphing segue lo scroll e si completa quando la foto è al centro dello schermo; il tap lo inverte partendo dal punto toccato.",
+  "id": "087",
+  "slug": "hover_liquid_morph",
+  "nome": "Hover Liquid Morph",
+  "titolo": "Foto che si scioglie nella sua gemella",
+  "fonte": "Morphing",
+  "attivazione": [
+   "hover",
+   "mouse",
+   "scroll",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "wait": 2200,
+   "after": 500,
+   "scrollFrac": 0
+  },
+  "poster": "_catalogo/posters/087_hover_liquid_morph.jpg"
+ },
+ {
+  "cartella": "088_hover_rubber_morph",
+  "descrizione": "Il cursore preme la foto come gomma (rigonfiamento e luce sulle pendenze); intanto la cornice perde gli spigoli e diventa una forma organica ondulata e l'immagine passa alla gemella lungo le pieghe. All'uscita torna piatta con una molla elastica. Per gallerie giocose, prodotti morbidi, moda.",
+  "ref": "",
+  "note_mobile": "Su touch il morphing segue lo scroll e si completa quando la foto è al centro; il tap preme la superficie nel punto toccato e inverte il morphing.",
+  "id": "088",
+  "slug": "hover_rubber_morph",
+  "nome": "Hover Rubber Morph",
+  "titolo": "Foto di gomma che cambia forma",
+  "fonte": "Morphing",
+  "attivazione": [
+   "hover",
+   "mouse",
+   "scroll",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "wait": 2200,
+   "after": 500,
+   "scrollFrac": 0
+  },
+  "poster": "_catalogo/posters/088_hover_rubber_morph.jpg"
+ },
+ {
+  "cartella": "089_hover_particle_morph",
+  "descrizione": "Ogni foto è una nuvola di circa 30.000 punti: al passaggio del puntatore si staccano partendo dal cursore, volano in un campo di flusso e si ricompongono nella foto gemella. I punti sono accoppiati per luminosità, così la seconda immagine nasce dalla prima. Per gallerie e portfolio con poche foto forti.",
+  "ref": "",
+  "note_mobile": "Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo (l'onda sale dal basso) e il tap lo inverte; circa 13.000 punti per foto.",
+  "id": "089",
+  "slug": "hover_particle_morph",
+  "nome": "Hover Particle Morph",
+  "titolo": "Foto che si sciolgono in particelle e diventano un'altra",
+  "fonte": "Morphing",
+  "attivazione": [
+   "hover",
+   "scroll",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "lenis",
+   "gsap"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "wait": 2200,
+   "after": 500,
+   "scrollFrac": 0
+  },
+  "poster": "_catalogo/posters/089_hover_particle_morph.jpg"
+ },
+ {
+  "cartella": "090_hover_gooey_morph",
+  "descrizione": "Passando sopra una foto nascono gocce che seguono il cursore con inerzia, si moltiplicano e si fondono come metaball fino a far affiorare la foto gemella; uscendo si ritirano. Solo SVG (filtro gooey con bordi increspati), senza WebGL: adatto a gallerie con molte foto.",
+  "ref": "",
+  "note_mobile": "Su touch il morphing segue lo scroll mentre la foto attraversa il centro dello schermo, con la goccia guida che vaga da sola; il tap lo inverte e sposta la goccia nel punto toccato.",
+  "id": "090",
+  "slug": "hover_gooey_morph",
+  "nome": "Hover Gooey Morph",
+  "titolo": "Gocce liquide che trasformano la foto",
+  "fonte": "Morphing",
+  "attivazione": [
+   "hover",
+   "scroll",
+   "touch"
+  ],
+  "tecnica": [
+   "svg",
+   "gsap",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "wait": 2200,
+   "after": 500,
+   "scrollFrac": 0
+  },
+  "poster": "_catalogo/posters/090_hover_gooey_morph.jpg"
+ },
+ {
+  "cartella": "091_hover_ripple_morph",
+  "descrizione": "Entrando su una foto parte un'onda concentrica dal punto del cursore: un anello di rifrazione con aberrazione cromatica e luce sulla cresta che, allargandosi, trasforma l'immagine nella gemella; uscendo l'onda si richiude verso l'ultimo punto. Adatto a gallerie e liste progetti con due scatti per voce (prima/dopo, giorno/notte).",
+  "ref": "",
+  "note_mobile": "Su touch l'onda sale dal basso mentre la foto attraversa il centro dello schermo (legata allo scroll); un tap fa partire un'onda inversa dal punto toccato.",
+  "id": "091",
+  "slug": "hover_ripple_morph",
+  "nome": "Hover Ripple Morph",
+  "titolo": "Onda che trasforma la foto nella sua gemella",
+  "fonte": "Morphing",
+  "attivazione": [
+   "hover",
+   "mouse",
+   "scroll",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "wait": 2200,
+   "after": 500,
+   "scrollFrac": 0
+  },
+  "poster": "_catalogo/posters/091_hover_ripple_morph.jpg"
  }
 ];

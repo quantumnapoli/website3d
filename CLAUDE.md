@@ -27,8 +27,9 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `shared/engine/`: motore condiviso (stage Three.js, smooth scroll Lenis, reveal, scrub video, loader). Fonte unica.
 - `shared/vendor/`: Three.js, GSAP, ScrollTrigger, Lenis.
 - `shared/vendor/gsap-plugins/`: plugin GSAP extra (Observer, CustomEase, InertiaPlugin), senza CDN.
-- `docs/gsap/`: **libreria di 87 effetti** con catalogo e guida al porting in `docs/gsap/README.md`: 000–050 serie MWG
-  fornita dal committente (GSAP), 051–086 demo ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md` (GSAP, Lenis, three.js, shader).
+- `docs/gsap/`: **libreria di 92 effetti** con catalogo e guida al porting in `docs/gsap/README.md`: 000–050 serie MWG
+  fornita dal committente (GSAP), 051–086 demo ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md` (GSAP, Lenis, three.js, shader),
+  087–091 morphing foto al passaggio del puntatore.
   Il **sito catalogo** `docs/gsap/index.html` li mostra tutti con nome, anteprima e demo dal vivo (`scripts/gsap-catalog.mjs` lo aggiorna).
   Sono riferimenti: si scelgono in base al concept e si riscrivono nel `main.js` del sito, mai linkati.
 - `sites/<slug>/_shared/`: copia generata di `shared/`, non modificarla a mano.

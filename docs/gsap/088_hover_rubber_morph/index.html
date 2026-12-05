@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>088 · Hover Rubber Morph</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>088</b>Hover Rubber Morph</p>
+		<p class="demo-hint">Passa sopra una foto e muoviti · su mobile scorri e tocca</p>
+
+		<canvas class="rm-canvas" aria-hidden="true"></canvas>
+
+		<main class="rm-page">
+			<header class="rm-head">
+				<h1>Foto di gomma.</h1>
+				<p class="rm-lead">Il cursore preme la superficie, la cornice perde gli spigoli e l'immagine cambia lungo le pieghe. Esci e torna al suo posto con un rimbalzo.</p>
+			</header>
+
+			<section class="rm-row">
+				<figure class="rm-item" data-b="../_media/5.jpg">
+					<div class="rm-frame"><img src="../_media/2.jpg" alt="Ritratto con frangia nera su fondo azzurro"></div>
+					<figcaption><span>I</span>Gesto</figcaption>
+				</figure>
+				<figure class="rm-item" data-b="../_media/7.jpg">
+					<div class="rm-frame"><img src="../_media/1.jpg" alt="Ritratto con copricapo dorato in luce blu"></div>
+					<figcaption><span>II</span>Blu</figcaption>
+				</figure>
+				<figure class="rm-item" data-b="../_media/3.jpg">
+					<div class="rm-frame"><img src="../_media/6.jpg" alt="Figura in rosso dietro una lastra trasparente"></div>
+					<figcaption><span>III</span>Rosso</figcaption>
+				</figure>
+			</section>
+
+			<footer class="rm-foot">
+				<p>Superficie suddivisa in migliaia di vertici, cornice disegnata da una SDF e dissolvenza guidata dalle pieghe.</p>
+			</footer>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

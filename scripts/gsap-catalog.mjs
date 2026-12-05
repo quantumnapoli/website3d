@@ -104,6 +104,20 @@ if (process.argv.includes('--posters')) {
       await page.waitForTimeout(p.wait ?? 1500);
       // un po' di vita: il puntatore attraversa lo schermo (molti effetti reagiscono al mouse)
       for (let k = 0; k <= 12; k++) await page.mouse.move(380 + k * 45, 330 + Math.sin(k / 2) * 90);
+      // morphing al passaggio: il puntatore si ferma al centro della prima foto della pagina
+      if (e.fonte === 'Morphing') {
+        const r = await page.evaluate(() => {
+          // la foto più grande visibile nello schermo
+          let best = null, area = 0;
+          for (const i of document.querySelectorAll('img')) {
+            const b = i.getBoundingClientRect();
+            const w = Math.min(b.right, innerWidth) - Math.max(b.left, 0), h = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0);
+            if (w > 0 && h > 0 && w * h > area) { area = w * h; best = { x: Math.max(b.left, 0) + w / 2, y: Math.max(b.top, 0) + h / 2 }; }
+          }
+          return best;
+        });
+        if (r) { await page.mouse.move(r.x - 120, r.y - 80); await page.mouse.move(r.x, r.y, { steps: 8 }); }
+      }
       // effetti legati allo scroll: si scende fino a una frazione della pagina (default 45%), a colpi di rotellina
       // così anche Lenis e i pin di ScrollTrigger seguono come con un utente vero
       const aScroll = e.attivazione.some((a) => ['scroll', 'pin', 'scrub'].includes(a));
