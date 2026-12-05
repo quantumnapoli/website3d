@@ -307,6 +307,14 @@ Idee che richiedono un backend (non fatte, niente dati inventati):
   presentazione; ronzio del drone che si spegne anche ad audio spento; coro delle torce non più coperto dall'ola;
   tooltip di passaggio non più letto dagli screen reader a ogni movimento; pop-up esclusivi con `aria-expanded`.
 
+### Pagina "Com'è fatto" (`whatis/`, dicembre 2026)
+
+Pagina statica interna al sito, raggiungibile dal menu ("Com'è fatto") e da `/whatis/`: percorso dell'utente,
+architettura (fonti → file → motore → browser), tecnologie con i file dove stanno, modelli generativi (Higgsfield/Meshy 7
+per i busti, ElevenLabs per le voci, ffmpeg per il montaggio), fonti dei dati, moduli del codice con le righe, funzioni,
+pubblicazione e verifiche, limiti dichiarati. Stesso carattere e colori del sito, nessuna libreria esterna; se cambia
+il codice vanno aggiornati a mano i numeri (righe per file, pesi).
+
 ### Barra ordinata su mobile e ricerca a tutta pagina (dicembre 2026)
 
 - **Mobile**: in alto restano solo Vista d'insieme, In campo, Rosa, la lente e "…" (Sposta, In fila, Tifosi, In piedi,

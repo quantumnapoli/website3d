@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Com'è fatto — Casa Azzurra</title>
+  <meta name="description" content="Com'è fatto Casa Azzurra: tecnologie, modelli AI, dati, file del codice, verifiche e pubblicazione del sito 3D dello Stadio Diego Armando Maradona.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#37b6ea">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><ellipse cx='32' cy='32' rx='28' ry='20' fill='none' stroke='%2337b6ea' stroke-width='6'/></svg>">
+  <link rel="preload" href="../fonts/be-napoli-regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400..700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <style>
+    /* BE NAPOLI: carattere proprietario di SSC Napoli (© 2024 S.S.C. Napoli S.p.A., Peterman Studio), lo stesso del sito */
+    @font-face { font-family: 'beNapoli'; src: url('../fonts/be-napoli-regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+    /* pagina sempre scura come il sito: stessi colori della notte di partita */
+    :root {
+      --bg: #070b14; --bg2: #0c1424; --ink: #eef3f8; --muted: #b3c0cf; --line: rgba(238, 243, 248, .14);
+      --accent: #37b6ea; --mark: #ffd23f; --deep: #04121c;
+      --display: 'beNapoli', 'Work Sans', system-ui, sans-serif;
+      --text: 'Work Sans', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --pad: clamp(16px, 5vw, 72px);
+      --max: 1180px;
+      color-scheme: dark;
+    }
+    :root[data-theme="light"], :root[data-theme="dark"] { color-scheme: dark; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #070b14; } }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    a { color: inherit; }
+    ::selection { background: var(--accent); color: var(--deep); }
+    :focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; border-radius: 4px; }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+    .k { margin: 0 0 14px; font: 500 13px/1.3 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--accent); }
+    h1, h2, h3 { font-family: var(--display); font-weight: 400; text-transform: uppercase; margin: 0; line-height: .9; }
+    h2 { font-size: clamp(44px, 7vw, 104px); text-wrap: balance; }
+    h3 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1; }
+    p { margin: 0; }
+    code { font: 500 .86em/1 var(--mono); padding: .18em .42em; border-radius: 6px; background: rgba(238, 243, 248, .08); white-space: nowrap; }
+
+    /* barra in alto */
+    .top { position: sticky; top: 0; z-index: 10; background: rgba(7, 11, 20, .86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
+    .logo { font: 400 22px/1 var(--display); text-transform: uppercase; text-decoration: none; letter-spacing: .02em; }
+    .logo b { color: var(--accent); font-weight: 400; }
+    .toc { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .toc::-webkit-scrollbar { display: none; }
+    .toc a { flex: none; padding: 8px 12px; border-radius: 99px; font: 600 14px/1 var(--text); text-decoration: none; color: var(--muted); transition: color .2s, background .2s; }
+    .toc a:hover, .toc a.is-on { color: var(--ink); background: rgba(238, 243, 248, .08); }
+    .back { flex: none; padding: 10px 16px; border-radius: 99px; background: var(--accent); color: var(--deep); font: 600 14px/1 var(--text); text-decoration: none; }
+    .back:hover { background: var(--ink); }
+
+    /* apertura: lo stesso azzurro piatto dell'ouverture del sito */
+    .hero { background: var(--accent); color: var(--deep); padding: clamp(56px, 10vh, 120px) 0 0; overflow: hidden; }
+    .hero h1 { font-size: clamp(64px, 15vw, 236px); line-height: .82; letter-spacing: -.01em; }
+    .hero h1 span { display: block; }
+    .hero .k { color: var(--deep); }
+    .hero__lead { max-width: 40ch; margin-top: clamp(20px, 3vh, 36px); font: 600 clamp(19px, 2vw, 26px)/1.3 var(--text); }
+    .nums { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(40px, 7vh, 80px); border-top: 2px solid var(--deep); }
+    .nums div { padding: 22px 18px 28px 0; }
+    .nums div + div { padding-left: 18px; border-left: 2px solid var(--deep); }
+    .nums b { display: block; font: 400 clamp(40px, 5.4vw, 80px)/.9 var(--display); font-variant-numeric: tabular-nums; }
+    .nums span { display: block; margin-top: 10px; font: 600 15px/1.3 var(--text); }
+
+    section { padding: clamp(72px, 12vh, 140px) 0; border-bottom: 1px solid var(--line); }
+    .head { display: grid; grid-template-columns: 1fr minmax(0, 40ch); gap: 24px 6vw; align-items: end; margin-bottom: clamp(36px, 6vh, 64px); }
+    .head p { color: var(--muted); font-size: 18px; }
+
+    /* percorso dell'utente */
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; counter-reset: s; }
+    .steps li { list-style: none; position: relative; padding: 26px 22px 30px; background: var(--bg2); }
+    .steps li:first-child { border-radius: 18px 0 0 18px; }
+    .steps li:last-child { border-radius: 0 18px 18px 0; }
+    .steps li::before { counter-increment: s; content: '0' counter(s); display: block; margin-bottom: 26px; font: 400 56px/.8 var(--display); color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+    .steps h3 { margin-bottom: 12px; }
+    .steps p { color: var(--muted); font-size: 16px; }
+    .steps ol { padding: 0; margin: 0; }
+
+    /* schema: dalle fonti allo schermo */
+    .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; align-items: stretch; gap: 0; }
+    .flow__c { padding: 20px; border-radius: 16px; background: var(--bg2); border: 1px solid var(--line); }
+    .flow__c h3 { font-size: 24px; margin-bottom: 12px; color: var(--accent); }
+    .flow__c ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 15px; }
+    .flow__c--end { background: var(--accent); color: var(--deep); border-color: transparent; }
+    .flow__c--end h3 { color: var(--deep); }
+    .flow__a { display: grid; place-items: center; width: 34px; color: var(--mark); }
+    .flow__a svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* schede delle tecnologie */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 18px; background: var(--bg2); border: 1px solid var(--line); }
+    .card__t { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .card__v { font: 500 12px/1 var(--mono); letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+    .card p { color: var(--muted); font-size: 16px; }
+    .card p strong { color: var(--ink); font-weight: 600; }
+    .where { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
+    .where code { font-size: 12.5px; color: var(--accent); background: rgba(55, 182, 234, .1); }
+    .card--wide { grid-column: span 2; }
+    .card--yellow { background: var(--mark); color: #1a1400; border-color: transparent; }
+    .card--yellow p { color: #2b2200; }
+    .card--yellow p strong { color: #1a1400; }
+    .card--yellow code { background: rgba(26, 20, 0, .1); color: #1a1400; }
+    .card--yellow .card__v { color: #4a3c00; }
+
+    /* modelli generativi: tre blocchi grandi */
+    .ai { display: grid; gap: 14px; }
+    .ai__row { display: grid; grid-template-columns: minmax(200px, .8fr) 2fr; gap: 24px 5vw; padding: 30px; border-radius: 20px; background: var(--bg2); border: 1px solid var(--line); }
+    .ai__name { display: flex; flex-direction: column; gap: 10px; }
+    .ai__name b { font: 400 clamp(34px, 4vw, 52px)/.9 var(--display); text-transform: uppercase; }
+    .ai__name span { font: 500 13px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mark); }
+    .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 28px; margin: 0; }
+    .facts div { border-top: 1px solid var(--line); padding-top: 10px; }
+    .facts dt { font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .facts dd { margin: 4px 0 0; font-size: 16px; }
+    .note { margin-top: 18px; padding: 14px 16px; border-left: 3px solid var(--mark); background: rgba(255, 210, 63, .06); color: var(--ink); font-size: 15px; border-radius: 0 10px 10px 0; }
+
+    /* file del codice: barre orizzontali con le righe di ogni file */
+    .bars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .bars li { display: grid; grid-template-columns: 130px 1fr 64px; align-items: center; gap: 16px; }
+    .bars code { justify-self: start; }
+    .bars i { display: block; height: 14px; border-radius: 4px; background: var(--accent); width: calc(var(--n) / 2549 * 100%); transform-origin: 0 50%; }
+    .bars small { font: 500 13px/1 var(--mono); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+    .bars em { grid-column: 2 / -1; margin-top: -6px; font-style: normal; font-size: 14px; color: var(--muted); }
+    .split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px 6vw; align-items: start; }
+
+    /* tabelle dei dati */
+    .tbl { width: 100%; border-collapse: collapse; font-size: 16px; }
+    .tbl th { text-align: left; font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); padding: 0 16px 12px 0; border-bottom: 1px solid var(--line); }
+    .tbl td { padding: 16px 16px 16px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .tbl td:first-child { font-weight: 600; white-space: nowrap; }
+    .tbl td:last-child { color: var(--muted); }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 99px; font: 500 12px/1.2 var(--mono); letter-spacing: .06em; }
+    .tag--v { background: rgba(55, 182, 234, .16); color: var(--accent); }
+    .tag--s { background: rgba(255, 210, 63, .14); color: var(--mark); }
+
+    /* funzioni */
+    .feats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; border-radius: 18px; overflow: hidden; }
+    .feat { padding: 22px 20px 24px; background: var(--bg2); }
+    .feat b { display: block; margin-bottom: 6px; font: 600 17px/1.25 var(--text); }
+    .feat span { display: block; font-size: 15px; color: var(--muted); line-height: 1.5; }
+    .feat__g { grid-column: 1 / -1; padding: 16px 20px 10px; background: var(--bg); font: 500 13px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--mark); }
+
+    /* verifiche */
+    .checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
+    .checks li { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .checks li::before { content: ''; grid-row: span 2; width: 10px; height: 10px; margin-top: 7px; border-radius: 50%; background: var(--accent); }
+    .checks code { justify-self: start; }
+    .checks span { color: var(--muted); font-size: 15px; }
+
+    /* limiti dichiarati */
+    .limits { background: var(--mark); color: #1a1400; border-bottom: 0; }
+    .limits .k { color: #1a1400; }
+    .limits .head p { color: #2b2200; }
+    .lim { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .lim li { padding: 22px 22px 26px; background: rgba(26, 20, 0, .07); font-size: 16px; }
+    .lim b { display: block; margin-bottom: 6px; font: 400 26px/1 var(--display); text-transform: uppercase; }
+
+    footer { padding: 48px 0 64px; color: var(--muted); font-size: 15px; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; }
+    footer a { color: var(--ink); }
+
+    /* comparsa allo scroll (non con "riduci movimento", non senza JS) */
+    .js .rv { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2, .8, .2, 1), transform .8s cubic-bezier(.2, .8, .2, 1); }
+    .js .rv.is-in { opacity: 1; transform: none; }
+    .js .bars i { transform: scaleX(0); transition: transform 1.1s cubic-bezier(.2, .8, .2, 1); }
+    .js .bars.is-in i { transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .rv, .js .bars i { opacity: 1; transform: none; transition: none; }
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .feats { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .steps li, .steps li:first-child, .steps li:last-child { border-radius: 0; }
+      .flow { grid-template-columns: 1fr; }
+      .flow__a { width: auto; height: 34px; }
+      .flow__a svg { transform: rotate(90deg); }
+      .split { grid-template-columns: 1fr; }
+      .lim { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 680px) {
+      body { font-size: 16px; }
+      .toc { display: none; }
+      .head { grid-template-columns: 1fr; }
+      .nums { grid-template-columns: 1fr 1fr; }
+      .nums div:nth-child(3) { padding-left: 0; border-left: 0; }
+      .nums div:nth-child(n+3) { border-top: 2px solid var(--deep); }
+      .grid, .feats, .steps, .lim, .checks { grid-template-columns: 1fr; }
+      .card--wide { grid-column: auto; }
+      .ai__row { grid-template-columns: 1fr; padding: 22px; }
+      .facts { grid-template-columns: 1fr; }
+      .bars li { grid-template-columns: 96px 1fr 48px; gap: 10px; }
+      .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; }
+      .tbl thead { display: none; }
+      .tbl tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+      .tbl td { padding: 2px 0; border: 0; white-space: normal !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="../">Casa <b>Azzurra</b></a>
+      <nav class="toc" aria-label="Sezioni">
+        <a href="#percorso">Percorso</a>
+        <a href="#architettura">Architettura</a>
+        <a href="#stack">Tecnologie</a>
+        <a href="#ai">Modelli AI</a>
+        <a href="#dati">Dati</a>
+        <a href="#codice">Codice</a>
+        <a href="#funzioni">Funzioni</a>
+        <a href="#pubblicazione">Pubblicazione</a>
+      </nav>
+      <a class="back" href="../">Torna allo stadio</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="wrap">
+        <p class="k">Dietro le quinte</p>
+        <h1><span>Com'è</span><span>fatto</span></h1>
+        <p class="hero__lead">Uno stadio intero costruito in codice, che gira nel browser del telefono. Niente server, niente database, niente video: solo geometria, dati verificati e qualche modello generativo dove serviva.</p>
+        <div class="nums">
+          <div><b>54.726</b><span>seggiolini disegnati, uno per uno</span></div>
+          <div><b>27</b><span>giocatori della rosa, con dati ufficiali</span></div>
+          <div><b>979</b><span>edifici di Fuorigrotta da OpenStreetMap</span></div>
+          <div><b>0</b><span>server: è un sito statico</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERCORSO -->
+    <section id="percorso">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">01 · L'esperienza</p><h2>Quattro tempi</h2></div>
+          <p>Il sito è pensato come una serata allo stadio: prima l'attesa, poi l'ingresso, poi il posto, infine il gioco.</p>
+        </div>
+        <ol class="steps rv">
+          <li><h3>Caricamento</h3><p>L'anello dello stadio si disegna con il progresso e i 28 piloni si accendono, mentre il contatore arriva a 54.726 posti.</p></li>
+          <li><h3>Ouverture</h3><p>Tre quadri piatti: Napoli, cosa sta per succedere, il tempio. Poi un'iride si apre sullo stadio 3D.</p></li>
+          <li><h3>Racconto</h3><p>Scorrendo, la camera gira attorno allo stadio: 1959, 1990, oggi. Un percorso in basso dice dove sei.</p></li>
+          <li><h3>Esploratore</h3><p>Scegli un posto e ti siedi, incontri la rosa in campo, tiri i rigori, presenti la squadra, crei il tuo pass.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ARCHITETTURA -->
+    <section id="architettura">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">02 · Architettura</p><h2>Dalle fonti allo schermo</h2></div>
+          <p>Tutto quello che si vede nasce da dati letti a monte e trasformati in geometria dal browser, al momento.</p>
+        </div>
+        <div class="flow rv">
+          <div class="flow__c"><h3>Fonti</h3><ul><li>sscnapoli.it</li><li>OpenStreetMap</li><li>Wikipedia e articoli</li><li>Higgsfield, ElevenLabs</li></ul></div>
+          <div class="flow__a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+          <div class="flow__c"><h3>File</h3><ul><li><code>data.js</code> misure</li><li><code>rosa.json</code> rosa</li><li><code>city.json</code> quartiere</li><li><code>.glb</code> e <code>.mp3</code></li></ul></div>
+          <div class="flow__a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+          <div class="flow__c"><h3>Motore</h3><ul><li>Three.js (WebGL)</li><li>Shader GLSL</li><li>GSAP e Lenis</li><li>Web Audio</li></ul></div>
+          <div class="flow__a" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>
+          <div class="flow__c flow__c--end"><h3>Browser</h3><ul><li>Desktop e telefono</li><li>Nessuna installazione</li><li>Nessun dato inviato</li><li>Stato salvato nel link</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECNOLOGIE -->
+    <section id="stack">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">03 · Nel browser</p><h2>Le tecnologie</h2></div>
+          <p>HTML, CSS e JavaScript statici, senza framework e senza fase di build. Le librerie sono copiate nella cartella del sito, quindi non dipende da CDN.</p>
+        </div>
+        <div class="grid">
+          <article class="card card--wide rv">
+            <div class="card__t"><h3>Three.js</h3><span class="card__v">r170 · WebGL</span></div>
+            <p><strong>Tutta la scena 3D.</strong> Lo stadio non è un modello importato: pianta a superellisse, gradoni, settori, copertura su 28 piloni e pista sono calcolati in codice dalle misure di <code>data.js</code>. Ci sono anche il quartiere, i tifosi, le figurine, i busti e il gioco dei rigori.</p>
+            <div class="where"><code>stadium.js</code><code>main.js</code><code>city.js</code><code>players.js</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>Instancing</h3><span class="card__v">InstancedMesh</span></div>
+            <p><strong>Migliaia di oggetti, poche chiamate.</strong> Seggiolini, tifosi, edifici, auto e panchine sono disegnati in blocco: è ciò che tiene fluido il telefono.</p>
+            <div class="where"><code>main.js</code><code>fans.js</code><code>city.js</code><code>benches.js</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>Shader GLSL</h3><span class="card__v">GPU</span></div>
+            <p><strong>Effetti calcolati dalla scheda grafica:</strong> i seggiolini che si accendono a onda, le finestre la sera, i cartoncini della coreografia, le luci.</p>
+            <div class="where"><code>show.js</code><code>city.js</code><code>fans.js</code><code>penalty.js</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>GSAP</h3><span class="card__v">3.12 · ScrollTrigger</span></div>
+            <p><strong>Tutte le animazioni:</strong> ouverture, testi lettera per lettera, camera legata allo scroll, voli di camera, presentazione della squadra.</p>
+            <div class="where"><code>main.js</code><code>lineup.js</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>Lenis</h3><span class="card__v">1.1</span></div>
+            <p><strong>Scroll morbido</strong> nella parte di racconto; si ferma durante l'ouverture e lascia il posto ai controlli nell'esploratore.</p>
+            <div class="where"><code>_shared/engine</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>Canvas 2D</h3><span class="card__v">2D</span></div>
+            <p><strong>Grafica disegnata al volo:</strong> le figurine, le pedane con lo stemma, i maxischermi, il pass del tifoso e la figurina da condividere (1080×1350).</p>
+            <div class="where"><code>players.js</code><code>heroes.js</code><code>main.js</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>Web Audio</h3><span class="card__v">API</span></div>
+            <p><strong>Lo stadio che suona:</strong> brusio e cori sintetizzati, tamburo, boato al gol, la voce dello speaker con la folla che si abbassa mentre parla.</p>
+            <div class="where"><code>show.js</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>GLTFLoader</h3><span class="card__v">.glb</span></div>
+            <p><strong>I busti 3D</strong> si scaricano solo quando entri nello stadio, così non rallentano l'apertura della pagina.</p>
+            <div class="where"><code>heroes.js</code><code>media/3d</code></div>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>CSS</h3><span class="card__v">mask · clip-path</span></div>
+            <p><strong>Interfaccia e transizioni piatte:</strong> l'iride del caricamento, i tre quadri dell'ouverture, pannelli, scheda giocatore, ricerca a tutta pagina.</p>
+            <div class="where"><code>style.css</code></div>
+          </article>
+          <article class="card card--wide card--yellow rv">
+            <div class="card__t"><h3>API del browser</h3><span class="card__v">native</span></div>
+            <p><strong>Funzioni del telefono, senza app:</strong> condivisione nativa del pass e della figurina, copia del link, vibrazione al tiro, record ai rigori e formazione salvati solo sul dispositivo, e uno stato completo dentro l'indirizzo (<code>#g=</code> giocatore, <code>#xi=</code> formazione, <code>#pos=</code> schieramento, <code>#sfida=</code> sfida ai rigori).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODELLI AI -->
+    <section id="ai">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">04 · Contenuti generati</p><h2>I modelli AI</h2></div>
+          <p>Usati solo dove un'immagine o una voce non si potevano costruire in codice. Ogni file generato sta nella cartella <code>media/</code>.</p>
+        </div>
+        <div class="ai">
+          <div class="ai__row rv">
+            <div class="ai__name"><span>Busti 3D</span><b>Higgsfield · Meshy 7</b></div>
+            <div>
+              <dl class="facts">
+                <div><dt>Cosa</dt><dd>De Bruyne e McTominay a mezzo busto, sulla "pedana del campione"</dd></div>
+                <div><dt>Da cosa</dt><dd>La foto ufficiale del giocatore, a 1920 px</dd></div>
+                <div><dt>Qualità</dt><dd>Modalità ultra, circa 100.000 triangoli, materiali PBR</dd></div>
+                <div><dt>Costo</dt><dd>44 crediti a giocatore</dd></div>
+                <div><dt>Peso</dt><dd>Da circa 11 MB a 4 MB dopo la compressione</dd></div>
+                <div><dt>Dove</dt><dd><code>media/3d/*.glb</code></dd></div>
+              </dl>
+              <p class="note">Da una sola foto frontale, il retro del giocatore lo inventa il modello: girando attorno al busto la schiena non è quella vera.</p>
+            </div>
+          </div>
+          <div class="ai__row rv">
+            <div class="ai__name"><span>Voci</span><b>ElevenLabs</b></div>
+            <div>
+              <dl class="facts">
+                <div><dt>Cosa</dt><dd>Lo speaker che annuncia i 27 giocatori e il coro della curva che risponde col cognome</dd></div>
+                <div><dt>Voce</dt><dd>"Marco", italiana</dd></div>
+                <div><dt>Frasi</dt><dd>Benvenuto, panchina, "Forza Napoli sempre!", "Gol!", "Che parata!"</dd></div>
+                <div><dt>Dove</dt><dd><code>media/audio/</code></dd></div>
+              </dl>
+            </div>
+          </div>
+          <div class="ai__row rv">
+            <div class="ai__name"><span>Montaggio audio</span><b>ffmpeg</b></div>
+            <div>
+              <dl class="facts">
+                <div><dt>Cosa</dt><dd>Pause, eco da impianto di stadio, coro ottenuto moltiplicando e sfasando la stessa voce</dd></div>
+                <div><dt>Risultato</dt><dd>Un solo file con tutte le clip e una mappa dei tempi, per caricare una volta sola</dd></div>
+                <div><dt>Dove</dt><dd><code>formazione.mp3</code> + <code>formazione.json</code></dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <p class="note rv">Nessun video in questo sito, per scelta: un video generato inventerebbe tribune, colori e scritte, e non si potrebbe legare a un posto preciso. Il protagonista è il modello 3D in tempo reale.</p>
+      </div>
+    </section>
+
+    <!-- DATI -->
+    <section id="dati">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">05 · Dati</p><h2>Niente di inventato</h2></div>
+          <p>Ogni numero dello stadio porta un'etichetta: <span class="tag tag--v">V</span> verificato su fonte pubblica, <span class="tag tag--s">S</span> stima di ricostruzione, da correggere se arrivano misure ufficiali.</p>
+        </div>
+        <table class="tbl rv">
+          <thead><tr><th>Fonte</th><th>Cosa dà al sito</th><th>Dove finisce</th></tr></thead>
+          <tbody>
+            <tr><td>sscnapoli.it</td><td>Rosa, foto, date di nascita, nazionalità, statistiche della stagione, stemma e carattere BE NAPOLI</td><td><code>rosa.json</code> <code>media/rosa/</code> <code>fonts/</code></td></tr>
+            <tr><td>OpenStreetMap</td><td>979 edifici, strade, binari, verde e luoghi di un'area di circa 2,2 × 2,2 km attorno allo stadio (licenza ODbL)</td><td><code>media/city.json</code></td></tr>
+            <tr><td>Wikipedia e articoli</td><td>Capienza per settore e anello, misure del campo, anni, copertura del 1990, pista azzurra del 2019</td><td><code>data.js</code></td></tr>
+            <tr><td>Calcolo astronomico</td><td>Posizione reale del sole per data e ora a Napoli, per luce e ombre</td><td><code>city.js</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CODICE -->
+    <section id="codice">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">06 · Il codice</p><h2>Undici moduli</h2></div>
+          <p>Ogni modulo fa una cosa. Le righe danno l'idea di dove sta la complessità: il cuore è l'esploratore, poi il gioco dei rigori e il quartiere.</p>
+        </div>
+        <div class="split">
+          <ul class="bars rv" aria-label="Righe di codice per file">
+            <li><code>main.js</code><i style="--n:2549"></i><small>2.549</small><em>regia: racconto, esploratore, scheda, pass</em></li>
+            <li><code>penalty.js</code><i style="--n:817"></i><small>817</small><em>lotteria dei rigori, replay</em></li>
+            <li><code>city.js</code><i style="--n:613"></i><small>613</small><em>Fuorigrotta, traffico, sole</em></li>
+            <li><code>show.js</code><i style="--n:415"></i><small>415</small><em>coreografia, luci, suono</em></li>
+            <li><code>stadium.js</code><i style="--n:273"></i><small>273</small><em>pianta, settori, gradoni</em></li>
+            <li><code>lineup.js</code><i style="--n:250"></i><small>250</small><em>formazione e presentazione</em></li>
+            <li><code>heroes.js</code><i style="--n:191"></i><small>191</small><em>busti 3D e pedane</em></li>
+            <li><code>players.js</code><i style="--n:179"></i><small>179</small><em>figurine della rosa</em></li>
+            <li><code>controls.js</code><i style="--n:159"></i><small>159</small><em>mouse, touch, tastiera</em></li>
+            <li><code>fans.js</code><i style="--n:139"></i><small>139</small><em>tifosi sugli spalti</em></li>
+            <li><code>benches.js</code><i style="--n:116"></i><small>116</small><em>panchine</em></li>
+          </ul>
+          <div class="rv">
+            <table class="tbl">
+              <thead><tr><th>Peso</th><th>Cosa</th></tr></thead>
+              <tbody>
+                <tr><td>676 KB</td><td>Three.js</td></tr>
+                <tr><td>924 KB</td><td>27 foto della rosa (WebP)</td></tr>
+                <tr><td>264 KB</td><td>Quartiere da OpenStreetMap</td></tr>
+                <tr><td>8,4 MB</td><td>Due busti 3D, caricati dopo</td></tr>
+                <tr><td>1,3 MB</td><td>Voci di tutta la rosa</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUNZIONI -->
+    <section id="funzioni">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">07 · Cosa si può fare</p><h2>Le funzioni</h2></div>
+          <p>Tutte disponibili su desktop e telefono, con mouse, dito o tastiera.</p>
+        </div>
+        <div class="feats rv">
+          <p class="feat__g">Il posto</p>
+          <div class="feat"><b>Vista dal posto</b><span>Settore, anello, fila e posto: ti siedi e guardi il campo da lì.</span></div>
+          <div class="feat"><b>In piedi</b><span>Gli occhi passano da 1,18 a 1,62 m.</span></div>
+          <div class="feat"><b>Ora del giorno</b><span>Il sole nella posizione reale per l'ora scelta.</span></div>
+          <div class="feat"><b>Volo</b><span>Un drone sorvola lo stadio e Fuorigrotta.</span></div>
+          <p class="feat__g">La squadra</p>
+          <div class="feat"><b>Rosa in campo</b><span>27 figurine a metà campo e due busti 3D.</span></div>
+          <div class="feat"><b>Scheda giocatore</b><span>Dati ufficiali, posizione in rosa, confronto tra compagni.</span></div>
+          <div class="feat"><b>Cerca e Sposta</b><span>Trova un giocatore, spostalo sul prato, salva lo schieramento nel link.</span></div>
+          <div class="feat"><b>Formazione</b><span>Modulo, titolari e panchina, poi lo speaker la presenta.</span></div>
+          <p class="feat__g">La curva</p>
+          <div class="feat"><b>Coreografia</b><span>Scrivi un testo: la Curva B alza i cartoncini.</span></div>
+          <div class="feat"><b>Torce</b><span>Lo stadio accende le luci dei telefoni.</span></div>
+          <div class="feat"><b>Rigori</b><span>Tiri e pari, con replay, e sfidi un amico via link.</span></div>
+          <div class="feat"><b>Pass del tifoso</b><span>Un'immagine da condividere con posto, formazione e record.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PUBBLICAZIONE -->
+    <section id="pubblicazione">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">08 · Pubblicazione e controlli</p><h2>Dal codice al link</h2></div>
+          <p>Ogni modifica passa da verifiche automatiche nel browser, su desktop e su telefono, con screenshot da guardare prima di pubblicare.</p>
+        </div>
+        <div class="grid">
+          <article class="card rv">
+            <div class="card__t"><h3>Netlify</h3><span class="card__v">hosting</span></div>
+            <p><strong>Ospita il sito statico.</strong> Le librerie hanno una cache di un anno: chi torna non le riscarica.</p>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>GitHub</h3><span class="card__v">versioni</span></div>
+            <p><strong>Storico di ogni modifica,</strong> con un messaggio che spiega cosa è cambiato e perché.</p>
+          </article>
+          <article class="card rv">
+            <div class="card__t"><h3>Claude Code</h3><span class="card__v">sviluppo</span></div>
+            <p><strong>Ha scritto il codice, generato i contenuti e lanciato le verifiche,</strong> su richiesta del committente.</p>
+          </article>
+        </div>
+        <div class="head rv" style="margin: clamp(48px, 8vh, 80px) 0 20px">
+          <div><h3>Verifiche con Playwright</h3></div>
+          <p>Un vero Chromium apre il sito, clicca, trascina e fotografa. Se qualcosa non torna, la verifica fallisce.</p>
+        </div>
+        <ul class="checks rv">
+          <li><code>check-ouverture</code><span>i tre quadri, il salto, l'invito a scorrere, il percorso</span></li>
+          <li><code>check-seats</code><span>posti, file e settori del modello</span></li>
+          <li><code>check-city</code><span>quartiere, ora del giorno, spettacolo</span></li>
+          <li><code>check-lineup</code><span>formazione, presentazione, link condivisi</span></li>
+          <li><code>check-move</code><span>etichette, modalità Sposta, scheda giocatore</span></li>
+          <li><code>check-extra</code><span>ricerca, confronto, swipe, pass con lo schieramento</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- LIMITI -->
+    <section class="limits">
+      <div class="wrap">
+        <div class="head rv">
+          <div><p class="k">09 · Detto chiaramente</p><h2>I limiti</h2></div>
+          <p>Quello che il sito non è, scritto anche dentro il sito.</p>
+        </div>
+        <ul class="lim rv">
+          <li><b>Non ufficiale</b>Progetto dimostrativo indipendente, non affiliato al Comune di Napoli né alla SSC Napoli.</li>
+          <li><b>Posti indicativi</b>File e numerazione sono ricostruiti: non corrispondono ai biglietti.</li>
+          <li><b>Diritti</b>Foto, stemma, carattere e sponsor sono della SSC Napoli: per un uso pubblico serve il loro permesso.</li>
+          <li><b>Edifici stimati</b>OpenStreetMap quasi mai riporta le altezze: quelle del quartiere sono stimate.</li>
+          <li><b>Busti da una foto</b>Il retro dei due busti è inventato dal modello generativo.</li>
+          <li><b>Formazione d'esempio</b>Quella proposta non è ufficiale, e il sito lo scrive.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Casa Azzurra · progetto dimostrativo, dicembre 2026</p>
+      <p>Quartiere: dati © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL · <a href="../">Torna allo stadio</a></p>
+    </div>
+  </footer>
+
+  <script>
+    // comparsa allo scroll e voce attiva nell'indice; senza JS o con "riduci movimento" tutto resta visibile
+    (() => {
+      const io = 'IntersectionObserver' in window;
+      if (!io) return;
+      document.documentElement.classList.add('js');
+      const els = document.querySelectorAll('.rv, .bars');
+      const ob = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); ob.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+      els.forEach((el) => ob.observe(el));
+      const links = [...document.querySelectorAll('.toc a')];
+      const secs = links.map((a) => document.querySelector(a.getAttribute('href')));
+      const on = new IntersectionObserver((es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const i = secs.indexOf(e.target);
+        links.forEach((a, k) => { a.classList.toggle('is-on', k === i); if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      }), { rootMargin: '-40% 0px -55% 0px' });
+      secs.forEach((s) => s && on.observe(s));
+    })();
+  </script>
+</body>
+</html>

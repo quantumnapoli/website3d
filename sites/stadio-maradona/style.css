@@ -114,7 +114,9 @@ body { background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--text)
 
 @media (max-width: 760px) {
   .nav { padding: 14px 16px; }
-  .nav__links a:not(.nav__cta) { display: none; }
+  .nav__links a:not(.nav__cta):not(.nav__how) { display: none; }
+  .nav__links .nav__how { padding: 10px 12px; font-size: 13px; }
+  .is-exploring .nav__links .nav__how { display: none; }
   .beat { padding: 96px 16px 64px; }
   .beat--right { text-align: left; align-items: flex-start; margin-left: 0; }
   .scroll-hint { position: static; margin-top: 22px; align-self: flex-start; }
@@ -572,3 +574,4 @@ html.is-ouv { overflow: hidden; }
 .sheet__find { margin-left: auto; }
 /* la ricerca a tutta pagina copre anche la testata */
 body:has(#findpop:not([hidden])) .nav { visibility: hidden; }
+@media (max-width: 380px) { .nav__logo { font-size: 20px; } .nav__links .nav__how { padding: 10px 9px; } }
