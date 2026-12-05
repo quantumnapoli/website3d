@@ -629,6 +629,13 @@ const panel = (() => {
     };
     c.addEventListener('pointerenter', (e) => { setXY(e); if (fine) $('.cursor')?.classList.add('is-card'); });
     c.addEventListener('pointerleave', (e) => { setXY(e); $('.cursor')?.classList.remove('is-card'); });
+    // touch: la card che passa al centro dello schermo si accende come al passaggio del mouse
+    if (!fine && !reducedMotion) {
+      ScrollTrigger.create({
+        trigger: c, start: 'center 64%', end: 'center 36%',
+        onToggle: (s) => { if (s.isActive) setXY(); c.classList.toggle('is-lit', s.isActive); },
+      });
+    }
   });
 
   ScrollTrigger.batch(cards, {
@@ -859,6 +866,15 @@ if (!reducedMotion) {
     }));
     links.addEventListener('pointerleave', () => gsap.to(ind, { opacity: 0, scale: 0.3, duration: 0.3, overwrite: 'auto' }));
   }
+  // touch: l'effetto del passaggio del mouse parte al tocco e si richiude da solo
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse') return;
+    const el = e.target.closest('a, button');
+    if (!el) return;
+    el.classList.add('is-tap');
+    clearTimeout(el._tap);
+    el._tap = setTimeout(() => el.classList.remove('is-tap'), 750);
+  }, { passive: true });
 }
 
 /* ================================================================ MUSICA */

@@ -66,6 +66,14 @@ Come è stata letta: nella card al passaggio del mouse nome e prezzo crescono in
 coperto); su link e pulsanti il testo rotola (la parola sale e arriva la copia da sotto), nella barra un punto giallo segue
 la voce sotto il mouse, le frecce dei pulsanti scattano in diagonale, il telefono ridisegna la sua sottolineatura.
 
+Settima revisione (testuale):
+
+> metti gli effetti anche su mobile
+
+Come è stata letta: su touch il testo che rotola, la freccia e la sottolineatura del telefono partono al tocco; i pulsanti
+si schiacciano quando li premi; nel menu la card che passa al centro dello schermo si accende come al passaggio del mouse
+(disco che sfonda la card, burger che sale, nome e prezzo che crescono).
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.
