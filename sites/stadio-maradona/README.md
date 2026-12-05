@@ -307,6 +307,16 @@ Idee che richiedono un backend (non fatte, niente dati inventati):
   presentazione; ronzio del drone che si spegne anche ad audio spento; coro delle torce non più coperto dall'ola;
   tooltip di passaggio non più letto dagli screen reader a ogni movimento; pop-up esclusivi con `aria-expanded`.
 
+### Barra ordinata su mobile e ricerca a tutta pagina (dicembre 2026)
+
+- **Mobile**: in alto restano solo Vista d'insieme, In campo, Rosa, la lente e "…" (Sposta, In fila, Tifosi, In piedi,
+  Ora). La colonna dello spettacolo è chiusa dietro un pulsante giallo; restano in vista solo le voci accese, per
+  poterle spegnere. Durante i rigori la barra sparisce.
+- **Ricerca**: la lente è un'icona senza pillola; la ricerca si apre a tutta pagina con foto, numero e ruolo. Dalla
+  scheda la lente riapre la ricerca con l'ultima parola già selezionata. Chi ha il busto 3D si apre sul busto.
+- **Credito OpenStreetMap** in fondo allo schermo anche su mobile (prima era in alto).
+- **Rigori**: il riquadro finale entra dopo la scritta grande, non più sovrapposto.
+
 ### Ouverture: presentazione prima dello stadio (dicembre 2026)
 
 Finito il caricamento non compare più lo stadio: parte una presentazione piatta in tre quadri (circa 12 secondi).

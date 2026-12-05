@@ -145,12 +145,15 @@
         <button type="button" class="chip" id="b-overview" data-hover>Vista d'insieme</button>
         <button type="button" class="chip" id="b-field" data-hover>In campo</button>
         <button type="button" class="chip" id="b-squad" data-hover aria-pressed="true">Rosa</button>
-        <button type="button" class="chip" id="b-find" data-hover aria-expanded="false" aria-controls="findpop" aria-keyshortcuts="/">Cerca</button>
-        <button type="button" class="chip" id="b-move" data-hover aria-pressed="false">Sposta</button>
-        <button type="button" class="chip" id="b-line" data-hover hidden>In fila</button>
-        <button type="button" class="chip" id="b-fans" data-hover aria-pressed="true">Tifosi</button>
-        <button type="button" class="chip" id="b-stand" data-hover aria-pressed="false">In piedi</button>
-        <button type="button" class="chip" id="b-time" data-hover aria-expanded="false" aria-controls="timepop">Ora</button>
+        <button type="button" class="chip chip--icon" id="b-find" data-hover aria-label="Cerca un giocatore" aria-expanded="false" aria-controls="findpop" aria-keyshortcuts="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+        <button type="button" class="chip chip--icon chip--more" id="b-more" aria-label="Altre opzioni" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        <button type="button" class="chip chip--x" id="b-move" data-hover aria-pressed="false">Sposta</button>
+        <button type="button" class="chip chip--x" id="b-line" data-hover hidden>In fila</button>
+        <button type="button" class="chip chip--x" id="b-fans" data-hover aria-pressed="true">Tifosi</button>
+        <button type="button" class="chip chip--x" id="b-stand" data-hover aria-pressed="false">In piedi</button>
+        <button type="button" class="chip chip--x" id="b-time" data-hover aria-expanded="false" aria-controls="timepop">Ora</button>
       </div>
       <div class="pop pop--time" id="timepop" hidden>
         <p class="pop__k">Ora a Napoli <output id="t-out">21:00</output></p>
@@ -165,6 +168,8 @@
         <p class="pop__note" id="t-sun">Il sole è calcolato per la data di oggi.</p>
       </div>
       <nav class="dock" id="dock" aria-label="Spettacolo">
+        <button type="button" class="dock__b dock__toggle" id="dock-toggle" aria-expanded="false" aria-label="Spettacolo e giochi">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7z"/><path class="b" d="M6 6l12 12M18 6L6 18"/></svg><span>Spettacolo</span></button>
         <button type="button" class="dock__b" id="x-drone" aria-pressed="false" data-hover>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5M16 7h5M5.5 7v2M18.5 7v2M8 12h8l-1.5 4h-5z"/><circle cx="12" cy="10" r="1.6"/></svg><span>Volo</span></button>
         <button type="button" class="dock__b" id="x-choreo" aria-pressed="false" aria-expanded="false" aria-controls="choreopop" data-hover>
@@ -183,8 +188,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg><span>Foto</span></button>
       </nav>
       <div class="pop pop--find" id="findpop" role="dialog" aria-label="Cerca un giocatore" hidden>
-        <label class="pop__k" for="f-q">Cerca un giocatore</label>
-        <input type="search" class="find__q" id="f-q" placeholder="Nome o numero" autocomplete="off" spellcheck="false">
+        <div class="find__top">
+          <label class="find__t" for="f-q">Cerca un giocatore</label>
+          <button type="button" class="sheet__x" id="f-close" aria-label="Chiudi la ricerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+        <input type="search" class="find__q" id="f-q" placeholder="Nome o numero" autocomplete="off" spellcheck="false" enterkeyhint="search">
         <div class="find__dep" id="f-dep" role="group" aria-label="Reparto">
           <button type="button" class="mini mini--on" data-dep="" aria-pressed="true">Tutti</button>
           <button type="button" class="mini" data-dep="POR" aria-pressed="false">Portieri</button>
@@ -240,6 +248,8 @@
         <div class="sheet__body">
           <div class="sheet__top">
             <p class="sheet__k" id="sh-k">Scheda giocatore</p>
+            <button type="button" class="sheet__x sheet__find" id="sh-find" aria-label="Cerca un altro giocatore" data-hover>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
             <button type="button" class="sheet__x" id="sh-close" aria-label="Chiudi la scheda" data-hover>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           </div>

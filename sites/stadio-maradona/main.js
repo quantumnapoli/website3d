@@ -1599,7 +1599,7 @@ function build(roster, cityData) {
     const q = norm(fQ.value.trim());
     const list = squad.list.filter((p) => (!dep || p.ruolo === dep) && (!q || String(p.numero) === q || norm(`${p.nome || ''} ${p.cognome}`).includes(q)));
     fList.innerHTML = list.length
-      ? list.map((p) => `<li><button type="button" data-n="${p.numero}"><b>${p.numero}</b><span>${[p.nome, p.cognome].filter(Boolean).join(' ')}</span><small>${ROLE[p.ruolo]}</small></button></li>`).join('')
+      ? list.map((p) => `<li><button type="button" data-n="${p.numero}"><img src="media/rosa/${p.slug}.webp" alt="" loading="lazy" width="44" height="44"><b>${p.numero}</b><span>${[p.nome, p.cognome].filter(Boolean).join(' ')}</span><small>${ROLE[p.ruolo]}</small></button></li>`).join('')
       : '<li class="find__none">Nessun giocatore con questo nome o numero.</li>';
   }
   function setDep(d) {
@@ -1614,8 +1614,22 @@ function build(roster, cityData) {
     closePops();
     findPop.hidden = false; findBtn.setAttribute('aria-expanded', 'true');
     renderFind();
-    try { fQ.focus({ preventScroll: true }); } catch { /* niente */ }
+    try { fQ.focus({ preventScroll: true }); fQ.select(); } catch { /* niente */ }
   }
+  $('#f-close').addEventListener('click', () => { closePops(); findBtn.focus(); });
+  // dalla scheda si torna alla ricerca con l'ultima parola cercata già pronta
+  $('#sh-find').addEventListener('click', () => { closeSheet(); openFind(); });
+  /* ---------- barra su mobile: "…" apre le opzioni secondarie, la stella apre la colonna dello spettacolo ---------- */
+  const tbEl = $('#toolbar'), moreBtn = $('#b-more'), dockEl = $('#dock'), dockTg = $('#dock-toggle');
+  moreBtn.addEventListener('click', () => { const on = tbEl.classList.toggle('is-more'); moreBtn.setAttribute('aria-expanded', String(on)); });
+  dockEl.addEventListener('click', (e) => {
+    const b = e.target.closest('.dock__b'); if (!b) return;
+    const on = b === dockTg ? !dockEl.classList.contains('is-open') : false;
+    dockEl.classList.toggle('is-open', on); dockTg.setAttribute('aria-expanded', String(on));
+    if (b !== dockTg) { tbEl.classList.remove('is-more'); moreBtn.setAttribute('aria-expanded', 'false'); }
+  });
+  // la colonna parte sotto la barra, qualunque sia la sua altezza (una o due righe)
+  if (window.ResizeObserver) new ResizeObserver(() => document.body.style.setProperty('--tb-h', `${tbEl.offsetHeight}px`)).observe(tbEl);
   findBtn.addEventListener('click', () => { if (findPop.hidden) openFind(); else closePops(); });
   fQ.addEventListener('input', renderFind);
   fQ.addEventListener('keydown', (e) => {
@@ -1633,7 +1647,9 @@ function build(roster, cityData) {
     if (!pl) return;
     closePops();
     squad.group.visible = true; press(squadBtn, true);
-    openSheet(pl);
+    // chi ha il busto 3D si apre lì: prima la ricerca portava alla figurina e il giocatore sembrava doppio
+    const bust = heroes.items.find((it) => it.loaded && it.player.numero === pl.numero);
+    if (bust) { focusHero(bust); openSheet(pl, { fly: false }); } else openSheet(pl);
   });
   // "/" apre la ricerca; Esc la chiude
   window.addEventListener('keydown', (e) => {

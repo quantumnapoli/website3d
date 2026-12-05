@@ -348,7 +348,6 @@ html.no-webgl .pre { display: none; }
   .compass__dial .e { transform: translate(-50%, -50%) translateX(15px); }
   .compass__dial .s { transform: translate(-50%, -50%) translateY(15px); }
   .compass__dial .w { transform: translate(-50%, -50%) translateX(-15px); }
-  .osm-credit { right: auto; left: 16px; bottom: auto; top: 48px; font-size: 11px; }
   .cine__bar { height: 9vh; }
 }
 @media (max-width: 720px) {
@@ -431,19 +430,22 @@ body.has-sheet .panel { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .sheet.is-in, .sheet.is-in .sheet__photo, .sheet.is-in .sheet__big { animation: none; } }
 
 /* ---------- cerca giocatore e filtro per reparto ---------- */
-.pop--find { z-index: 8; top: 136px; width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 170px); display: flex; flex-direction: column; }
+.pop--find { position: fixed; inset: 0; z-index: 60; width: auto; max-height: none; display: flex; flex-direction: column; padding: max(18px, env(safe-area-inset-top)) max(16px, calc((100vw - 980px) / 2)) 0; border: 0; border-radius: 0; background: rgba(7, 11, 20, .97); backdrop-filter: none; box-shadow: none; }
+.find__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.find__t { font: 400 clamp(28px, 4vw, 48px)/1 var(--display); text-transform: uppercase; }
+.find__list img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; background: rgba(238, 243, 248, .08); }
 .pop--find[hidden] { display: none; }
-.find__q { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); font: 600 16px/1.2 var(--text); }
+.find__q { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); font: 600 16px/1.2 var(--text); }
 .find__q:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 .find__dep { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
 .find__dep .mini[aria-pressed="true"] { background: var(--mark); color: #06121f; border-color: var(--mark); }
-.find__list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
-.find__list button { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 8px 6px; border-radius: 10px; text-align: left; color: var(--ink); transition: background .2s; }
+.find__list { list-style: none; margin: 0; padding: 0 0 24px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); align-content: start; gap: 2px 14px; }
+.find__list button { display: grid; grid-template-columns: 44px 34px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 8px 6px; border-radius: 10px; text-align: left; color: var(--ink); transition: background .2s; }
 .find__list button:hover, .find__list button:focus-visible { background: rgba(238, 243, 248, .1); outline: none; }
 .find__list b { font: 400 24px/1 var(--display); color: var(--accent); text-align: center; }
 .find__list span { font: 600 15px/1.2 var(--text); }
 .find__list small { font: 500 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.find__none { padding: 10px 6px; font-size: 14px; color: var(--muted); }
+.find__none { grid-column: 1 / -1; padding: 10px 6px; font-size: 14px; color: var(--muted); }
 
 /* ---------- scheda: posizione in rosa, confronto, condivisione ---------- */
 .sheet__kpi i { display: block; margin-top: 3px; font: 600 11px/1.2 var(--text); font-style: normal; color: var(--mark); }
@@ -478,7 +480,6 @@ body.has-sheet .panel { opacity: 0; pointer-events: none; }
 .coach__ok:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
 .is-cinema .coach, .is-kicking .coach, body.has-sheet .coach { display: none; }
 @media (max-width: 760px) {
-  .pop--find { top: 160px; left: 8px; right: 62px; width: auto; max-height: calc(100vh - 180px); }
   .coach { bottom: 72px; }
   .sheet__cmp span { display: none; }
 }
@@ -538,3 +539,36 @@ html.is-ouv { overflow: hidden; }
   .ouv__s { padding: 72px 20px; }
   .ouv__meta { gap: 8px 14px; font-size: 12px; letter-spacing: .14em; }
 }
+
+/* barra più ordinata: la ricerca è solo un'icona; su mobile le opzioni secondarie stanno dietro "…" e la colonna
+   dello spettacolo si apre da un solo pulsante (restano in vista le voci accese, per poterle spegnere) */
+.chip--icon { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; background: none; border-color: transparent; backdrop-filter: none; filter: drop-shadow(0 1px 6px rgba(7, 11, 20, .9)); }
+.chip--icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.chip--icon:hover { background: rgba(238, 243, 248, .14); color: var(--ink); }
+.chip--more svg { fill: currentColor; stroke: none; }
+.chip--more, .dock__toggle { display: none; }
+.dock__toggle .b { display: none; }
+.pk__end { animation: pk-end .45s 2.1s both; }
+@keyframes pk-end { from { opacity: 0; transform: translate(-50%, -46%); } }
+@media (max-width: 760px) {
+  .toolbar { top: 60px; gap: 6px; align-items: center; }
+  .toolbar .chip:not(.chip--icon) { padding: 10px 12px; font-size: 13px; }
+  .chip--more { display: inline-grid; }
+  .chip--more[aria-expanded="true"] { background: var(--ink); color: var(--bg); }
+  .toolbar:not(.is-more) .chip--x { display: none; }
+  .is-kicking .toolbar { opacity: 0; pointer-events: none; }
+  .dock { top: calc(68px + var(--tb-h, 40px)); }
+  .dock__toggle { display: grid; background: var(--mark); color: #1a1400; border-color: transparent; }
+  .dock:not(.is-open) .dock__b:not(.dock__toggle):not([aria-pressed="true"]) { display: none; }
+  .dock.is-open .dock__toggle { background: var(--ink); color: var(--bg); }
+  .dock.is-open .dock__toggle .a { display: none; }
+  .dock.is-open .dock__toggle .b { display: block; }
+  .dock.is-open .dock__b span { display: block; opacity: 1; transform: translate(0, -50%); font-size: 12px; padding: 6px 9px; }
+  .pop--time { top: calc(68px + var(--tb-h, 40px)); right: 62px; }
+  .panel { bottom: 40px; }
+  .osm-credit { left: 8px; right: 8px; bottom: 4px; text-align: center; font-size: 11px; line-height: 1.3; }
+  .find__list { grid-template-columns: 1fr; }
+}
+.sheet__find { margin-left: auto; }
+/* la ricerca a tutta pagina copre anche la testata */
+body:has(#findpop:not([hidden])) .nav { visibility: hidden; }
