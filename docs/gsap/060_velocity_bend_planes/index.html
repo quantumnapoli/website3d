@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>060 · Velocity Bend Planes</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>060</b>Velocity Bend Planes</p>
+		<p class="demo-hint">Scrolla veloce: le immagini si piegano · passa sopra o tocca un progetto</p>
+
+		<canvas class="bend-canvas" aria-hidden="true"></canvas>
+		<div class="bend-cursor" aria-hidden="true"><span>Apri progetto</span></div>
+
+		<main class="bend-page">
+			<header class="bend-head">
+				<h1>Progetti selezionati</h1>
+				<p>Sette lavori, 2021–2026</p>
+			</header>
+
+			<ul class="bend-grid">
+				<li class="bend-item i1"><a href="#" class="bend-link"><figure><img src="../_media/1.jpg" alt="Ritratto in luce fredda"></figure><span class="bend-title">Luce fredda</span><span class="bend-meta">Fotografia · 2026</span></a></li>
+				<li class="bend-item i2"><a href="#" class="bend-link"><figure><img src="../_media/2.jpg" alt="Composizione con tessuti"></figure><span class="bend-title">Tessuti sospesi</span><span class="bend-meta">Installazione · 2025</span></a></li>
+				<li class="bend-item i3"><a href="#" class="bend-link"><figure><img src="../_media/3.jpg" alt="Dettaglio di materiali"></figure><span class="bend-title">Materia</span><span class="bend-meta">Campagna · 2025</span></a></li>
+				<li class="bend-item i4"><a href="#" class="bend-link"><figure><img src="../_media/4.jpg" alt="Scena in studio"></figure><span class="bend-title">Studio aperto</span><span class="bend-meta">Film · 2024</span></a></li>
+				<li class="bend-item i5"><a href="#" class="bend-link"><figure><img src="../_media/5.jpg" alt="Gesto della mano"></figure><span class="bend-title">Gesti</span><span class="bend-meta">Editoriale · 2023</span></a></li>
+				<li class="bend-item i6"><a href="#" class="bend-link"><figure><img src="../_media/6.jpg" alt="Colori saturi"></figure><span class="bend-title">Rosso vetro</span><span class="bend-meta">Identità · 2022</span></a></li>
+				<li class="bend-item i7"><a href="#" class="bend-link"><figure><img src="../_media/7.jpg" alt="Ritratto su fondo blu"></figure><span class="bend-title">Blu profondo</span><span class="bend-meta">Ritratto · 2021</span></a></li>
+			</ul>
+
+			<footer class="bend-foot"><p>Fine della lista</p></footer>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

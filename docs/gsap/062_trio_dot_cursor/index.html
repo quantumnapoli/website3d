@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>062 · Trio Dot Cursor</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>062</b>Trio Dot Cursor</p>
+		<p class="demo-hint">Muovi il mouse sulle schede e sulle sezioni scure · su mobile tocca</p>
+
+		<div class="trio" aria-hidden="true">
+			<i class="trio-dot d1"></i><i class="trio-dot d2"></i><i class="trio-dot d3"></i>
+			<span class="trio-label"><span class="trio-label-text"></span></span>
+		</div>
+
+		<main>
+			<section class="sec sec-light" data-theme="light">
+				<p class="kicker">Cursore · tre punti</p>
+				<h1>Un punto ti segue,<br>due ti inseguono</h1>
+				<p class="lead">Il primo punto è incollato al puntatore, gli altri due arrivano in ritardo con morbidezze diverse. Sopra gli elementi interattivi compare un'etichetta che dice cosa succede al click.</p>
+			</section>
+
+			<section class="sec sec-light cards" data-theme="light">
+				<a class="card" href="#" data-cursor="Apri"><img src="../_media/2.jpg" alt=""><span>Tessuti sospesi</span></a>
+				<a class="card" href="#" data-cursor="Apri"><img src="../_media/5.jpg" alt=""><span>Gesti</span></a>
+				<a class="card" href="#" data-cursor="Guarda il film"><img src="../_media/6.jpg" alt=""><span>Rosso vetro</span></a>
+			</section>
+
+			<section class="sec sec-dark" data-theme="dark">
+				<p class="kicker">Fondo scuro</p>
+				<h2>Qui il cursore si inverte</h2>
+				<a class="big-link" href="#" data-cursor="Scrivici">ciao@studio.example</a>
+			</section>
+
+			<section class="sec sec-light" data-theme="light">
+				<h2>E torna scuro sul chiaro</h2>
+				<button class="pill" type="button" data-cursor="Ascolta">Attiva il suono</button>
+			</section>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

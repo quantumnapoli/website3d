@@ -1,0 +1,13 @@
+{
+  "id": "064",
+  "slug": "link_micro_interactions",
+  "nome": "Link Micro Interactions",
+  "titolo": "Micro-interazioni di link e bottoni",
+  "descrizione": "Sei micro-interazioni coerenti: sottolineatura che si ritrae a destra e rientra da sinistra, bottone che sfuma a 0.6 con testo che scorre, icona in dissolvenza incrociata bianco/nero, freccia che esce e rientra, riempimento dal basso e freccia diagonale per i link esterni.",
+  "fonte": "Immersive Garden",
+  "ref": "IG16",
+  "attivazione": ["hover", "touch"],
+  "tecnica": ["css"],
+  "mobile": "adattato",
+  "note_mobile": "Il tap attiva la stessa animazione per circa un secondo; da tastiera lo stato si accende con il focus visibile."
+}

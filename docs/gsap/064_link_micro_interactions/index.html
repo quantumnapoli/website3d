@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>064 · Link Micro Interactions</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>064</b>Link Micro Interactions</p>
+		<p class="demo-hint">Passa sopra ogni elemento · da tastiera usa Tab · su mobile tocca</p>
+
+		<main class="wrap">
+			<header class="intro">
+				<h1>Sei piccoli gesti<br>per link e bottoni</h1>
+				<p>Si muovono solo con transform e opacity, più qualche cambio di colore. Due curve per tutto: cubic-bezier(.165,.84,.44,1) per il movimento, cubic-bezier(.445,.05,.55,.95) per colore e opacità.</p>
+			</header>
+
+			<ul class="specimens">
+				<li class="spec">
+					<span class="spec-n">01 · Sottolineatura</span>
+					<a href="#" class="mi u-link">Leggi il manifesto</a>
+					<span class="spec-note">Si ritrae verso destra e rientra da sinistra</span>
+				</li>
+				<li class="spec">
+					<span class="spec-n">02 · Bottone</span>
+					<button type="button" class="mi b-roll"><span class="roll"><span>Prenota una visita</span><span aria-hidden="true">Prenota una visita</span></span></button>
+					<span class="spec-note">Sfuma a 0.6 mentre il testo scorre in alto</span>
+				</li>
+				<li class="spec spec-dark">
+					<span class="spec-n">03 · Icona</span>
+					<button type="button" class="mi i-cross" aria-label="Tutti i progetti">
+						<svg class="ic ic-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg>
+						<svg class="ic ic-b" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor"/></svg>
+					</button>
+					<span class="spec-note">Dissolvenza incrociata bianco / nero</span>
+				</li>
+				<li class="spec">
+					<span class="spec-n">04 · Freccia</span>
+					<a href="#" class="mi a-arrow">Tutti i lavori <span class="arrow" aria-hidden="true"><i>→</i><i>→</i></span></a>
+					<span class="spec-note">La freccia esce a destra e rientra da sinistra</span>
+				</li>
+				<li class="spec">
+					<span class="spec-n">05 · Riempimento</span>
+					<a href="#" class="mi f-fill"><span>Scrivici</span></a>
+					<span class="spec-note">Il fondo sale dal basso, il testo si inverte</span>
+				</li>
+				<li class="spec spec-dark">
+					<span class="spec-n">06 · Link esterno</span>
+					<a href="#" class="mi x-diag">Instagram <span class="diag" aria-hidden="true"><i>↗</i><i>↗</i></span></a>
+					<span class="spec-note">Freccia diagonale che esce in alto a destra</span>
+				</li>
+			</ul>
+		</main>
+
+		<script src="assets/script.js"></script>
+	</body>
+</html>

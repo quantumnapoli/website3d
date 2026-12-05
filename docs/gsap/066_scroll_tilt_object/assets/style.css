@@ -1,0 +1,49 @@
+/* 066 · Scroll Tilt Object */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+	background: #EDEBE7;
+	color: #0b0b0b;
+	font: 400 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.gem-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+.gem-page { position: relative; z-index: 2; }
+.gem-sec {
+	min-height: 100vh;
+	padding: 0 6vw;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	max-width: 42vw;
+}
+.gem-right { margin-left: auto; }
+.gem-sec:first-child { max-width: 52vw; }
+
+.kicker { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #6a6760; margin-bottom: 20px; }
+h1, h2 {
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	font-weight: 400;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+h1 { font-size: clamp(44px, 6.6vw, 112px); line-height: 0.96; }
+h2 { font-size: clamp(30px, 3.4vw, 56px); line-height: 1.04; }
+.lead { margin-top: 24px; max-width: 28em; color: #3b3935; }
+
+@media (max-width: 760px) {
+	.gem-sec, .gem-sec:first-child {
+		max-width: none;
+		padding: 0 22px;
+		justify-content: flex-end;
+		padding-bottom: 12vh;
+	}
+	.gem-sec h2, .gem-sec .lead {
+		background: rgba(237, 235, 231, 0.82);
+		box-shadow: 0 0 0 10px rgba(237, 235, 231, 0.82);
+	}
+}

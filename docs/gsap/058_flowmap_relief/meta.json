@@ -1,0 +1,13 @@
+{
+  "id": "058",
+  "slug": "flowmap_relief",
+  "nome": "Flowmap Relief",
+  "titolo": "Bassorilievo rivelato dalla scia",
+  "descrizione": "Un pannello in gesso procedurale (foglie, corolle, anelli) emerge e si tinge di riflessi iridescenti dove passa il puntatore, grazie a una flowmap GPU che svanisce piano; da fermo parte uno sweep automatico e lo scroll fa scorrere il pannello. Adatto a hero materici e tattili.",
+  "fonte": "Immersive Garden",
+  "ref": "IG1",
+  "attivazione": ["mouse", "touch", "scroll", "loop"],
+  "tecnica": ["three.js", "shader", "lenis", "gsap"],
+  "mobile": "ok",
+  "note_mobile": "Il dito disegna la scia come il mouse; senza interazione lo sweep automatico mantiene vivo il rilievo."
+}

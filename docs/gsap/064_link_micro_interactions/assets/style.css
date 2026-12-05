@@ -1,0 +1,164 @@
+/* 064 · Link Micro Interactions
+   Gli stati attivi stanno tutti su .is-on (impostata da JS su hover, focus da tastiera e tap):
+   così mouse, tastiera e touch condividono la stessa animazione. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+	--move: cubic-bezier(.165,.84,.44,1);
+	--fade: cubic-bezier(.445,.05,.55,.95);
+	--ink: #030303;
+	--paper: #E8E8E8;
+}
+
+body {
+	background: var(--paper);
+	color: var(--ink);
+	font: 400 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.wrap { padding: 16vh 6vw 12vh; }
+.intro { display: grid; grid-template-columns: 1.3fr 1fr; gap: 5vw; align-items: end; margin-bottom: 9vh; }
+.intro h1 {
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	font-weight: 400;
+	font-size: clamp(42px, 6vw, 100px);
+	line-height: 0.98;
+	letter-spacing: -0.02em;
+}
+.intro p { color: #444; max-width: 30em; }
+
+.specimens {
+	list-style: none;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1px;
+	background: #cfcfcf;
+	border: 1px solid #cfcfcf;
+}
+.spec {
+	position: relative;
+	min-height: 300px;
+	padding: 26px;
+	background: var(--paper);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: flex-start;
+}
+.spec-dark { background: var(--ink); color: var(--paper); }
+.spec-n { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
+.spec-note { font-size: 13px; opacity: 0.6; }
+
+.mi { color: inherit; text-decoration: none; font: inherit; cursor: pointer; outline: none; }
+.mi:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+
+/* 01 · sottolineatura: ::before si ritrae verso destra, ::after rientra da sinistra */
+.u-link {
+	position: relative;
+	font-family: "Iowan Old Style", Palatino, Georgia, serif;
+	font-size: 30px;
+	padding-bottom: 4px;
+}
+.u-link::before, .u-link::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 1px;
+	background: currentColor;
+}
+.u-link::before { transform-origin: right; transition: transform 0.45s var(--move) 0.25s; }
+.u-link::after { transform-origin: left; transform: scaleX(0); transition: transform 0.45s var(--move); }
+.u-link.is-on::before { transform: scaleX(0); transition-delay: 0s; }
+.u-link.is-on::after { transform: scaleX(1); transition-delay: 0.3s; }
+
+/* 02 · bottone: opacità 0.6 e testo che scorre */
+.b-roll {
+	padding: 16px 26px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	background: transparent;
+	font-size: 16px;
+	transition: opacity 0.35s var(--fade);
+}
+.b-roll .roll { display: block; height: 1.5em; overflow: hidden; }
+.b-roll .roll span { display: block; transition: transform 0.55s var(--move); }
+.b-roll.is-on { opacity: 0.6; }
+.b-roll.is-on .roll span { transform: translateY(-100%); }
+
+/* 03 · icona in dissolvenza incrociata dentro un cerchio che si inverte */
+.i-cross {
+	position: relative;
+	width: 72px;
+	height: 72px;
+	border-radius: 50%;
+	border: 1px solid var(--paper);
+	background: transparent;
+	color: var(--paper);
+}
+.i-cross::before {
+	content: "";
+	position: absolute;
+	inset: -1px;
+	border-radius: 50%;
+	background: var(--paper);
+	transform: scale(0);
+	transition: transform 0.5s var(--move);
+}
+.i-cross .ic { position: absolute; left: 50%; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; transition: opacity 0.4s var(--fade), transform 0.5s var(--move); }
+.i-cross .ic-b { color: var(--ink); opacity: 0; transform: rotate(-45deg) scale(0.6); }
+.i-cross.is-on::before { transform: scale(1); }
+.i-cross.is-on .ic-a { opacity: 0; transform: rotate(45deg) scale(0.6); }
+.i-cross.is-on .ic-b { opacity: 1; transform: none; }
+
+/* 04 · freccia che esce e rientra */
+.a-arrow { display: inline-flex; align-items: center; gap: 12px; font-size: 22px; }
+.arrow, .diag { position: relative; display: inline-block; width: 1.1em; height: 1.2em; overflow: hidden; }
+.arrow i, .diag i { position: absolute; left: 0; top: 0; font-style: normal; line-height: 1.2; transition: transform 0.5s var(--move); }
+.arrow i:last-child { transform: translateX(-120%); }
+.a-arrow.is-on .arrow i:first-child { transform: translateX(120%); }
+.a-arrow.is-on .arrow i:last-child { transform: translateX(0); transition-delay: 0.08s; }
+
+/* 05 · riempimento dal basso */
+.f-fill {
+	position: relative;
+	overflow: hidden;
+	display: inline-block;
+	padding: 18px 34px;
+	border: 1px solid var(--ink);
+	border-radius: 999px;
+	font-size: 18px;
+}
+.f-fill::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--ink);
+	transform: translateY(101%);
+	border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+	transition: transform 0.55s var(--move), border-radius 0.55s var(--move);
+}
+.f-fill span { position: relative; transition: color 0.35s var(--fade); }
+.f-fill.is-on::before { transform: none; border-radius: 0; }
+.f-fill.is-on span { color: var(--paper); }
+
+/* 06 · link esterno con freccia diagonale */
+.x-diag { display: inline-flex; align-items: center; gap: 10px; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 30px; }
+.diag i:last-child { transform: translate(-110%, 110%); }
+.x-diag.is-on .diag i:first-child { transform: translate(110%, -110%); }
+.x-diag.is-on .diag i:last-child { transform: none; transition-delay: 0.08s; }
+
+@media (max-width: 900px) {
+	.specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.intro { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+	.wrap { padding: 14vh 18px 10vh; }
+	.specimens { grid-template-columns: 1fr; }
+	.spec { min-height: 210px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	*, *::before, *::after { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+}

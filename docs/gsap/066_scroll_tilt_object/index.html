@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>066 · Scroll Tilt Object</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>066</b>Scroll Tilt Object</p>
+		<p class="demo-hint">Scrolla: l'oggetto si inclina · fermati: ruota da solo</p>
+
+		<canvas class="gem-canvas" aria-hidden="true"></canvas>
+
+		<main class="gem-page">
+			<section class="gem-sec">
+				<p class="kicker">Collezione · Pietra I</p>
+				<h1>Un oggetto prezioso<br>che segue lo scroll</h1>
+			</section>
+			<section class="gem-sec gem-right">
+				<p class="kicker">Inclinazione</p>
+				<h2>Scendendo la pietra si piega in avanti e mostra la corona</h2>
+				<p class="lead">La rotazione sull'asse orizzontale è legata alla posizione di scroll; quella verticale continua lenta anche da fermi.</p>
+			</section>
+			<section class="gem-sec">
+				<p class="kicker">Materiale</p>
+				<h2>Trasmissione, iridescenza e un ambiente da studio fatto in codice</h2>
+				<p class="lead">Nessuna immagine HDR: le luci riflesse nella pietra sono pannelli luminosi di una piccola scena generata al caricamento.</p>
+			</section>
+			<section class="gem-sec gem-right gem-last">
+				<p class="kicker">Fine</p>
+				<h2>Torna su e guarda la pietra rialzarsi</h2>
+			</section>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

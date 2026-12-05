@@ -1,0 +1,13 @@
+{
+  "id": "063",
+  "slug": "roman_numeral_menu",
+  "nome": "Roman Numeral Menu",
+  "titolo": "Menu con numeri romani in rilievo",
+  "descrizione": "Menu a tutto schermo che si apre come una tendina (clip-path, cubic-bezier(.77,0,.175,1)); ogni voce ha un numero romano estruso con 16 strati CSS 3D che ruota verso il puntatore e gira di più sulla voce attiva. Per indici di sezione con carattere.",
+  "fonte": "Immersive Garden",
+  "ref": "IG12",
+  "attivazione": ["click", "mouse", "hover", "touch"],
+  "tecnica": ["css", "gsap"],
+  "mobile": "adattato",
+  "note_mobile": "Senza mouse i numeri oscillano lentamente da soli; il tap su una voce la evidenzia e fa girare il suo numero."
+}

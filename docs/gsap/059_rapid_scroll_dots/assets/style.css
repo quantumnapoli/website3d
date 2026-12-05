@@ -1,0 +1,74 @@
+/* 059 · Rapid Scroll Dots */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+
+body {
+	background: #EFEEEA;
+	color: #111;
+	font: 400 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+.rapid-dots {
+	position: fixed;
+	inset: 0;
+	width: 100vw;
+	height: 100vh;
+	pointer-events: none;
+	z-index: 5;
+}
+
+.rapid-ui { position: relative; z-index: 1; will-change: opacity; }
+
+.rapid-hero {
+	min-height: 100vh;
+	padding: 22vh 6vw 10vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	max-width: 1280px;
+}
+.rapid-kicker {
+	font-size: 13px;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #6b6a66;
+	margin-bottom: 22px;
+}
+h1, h2 {
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	font-weight: 400;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+h1 { font-size: clamp(46px, 7vw, 120px); line-height: 0.98; }
+.rapid-lead { max-width: 34em; margin-top: 30px; font-size: 19px; color: #3c3b38; }
+
+.rapid-entry {
+	display: grid;
+	grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.1fr);
+	gap: 4vw;
+	align-items: start;
+	padding: 9vh 6vw;
+	border-top: 1px solid #d5d3cd;
+}
+.rapid-num { font-variant-numeric: tabular-nums; color: #6b6a66; padding-top: 10px; }
+.rapid-entry h2 { font-size: clamp(32px, 3.6vw, 60px); line-height: 1; margin-bottom: 20px; }
+.rapid-entry p { max-width: 30em; color: #3c3b38; }
+.rapid-entry img {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	display: block;
+	filter: grayscale(0.15);
+}
+
+@media (max-width: 760px) {
+	.rapid-hero { padding: 18vh 22px 8vh; }
+	.rapid-entry {
+		grid-template-columns: 1fr;
+		gap: 18px;
+		padding: 8vh 22px;
+	}
+}

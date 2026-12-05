@@ -1,0 +1,13 @@
+{
+  "id": "060",
+  "slug": "velocity_bend_planes",
+  "nome": "Velocity Bend Planes",
+  "titolo": "Immagini che si piegano con la velocità",
+  "descrizione": "Le immagini della griglia diventano piani WebGL agganciati ai loro slot nel DOM e si curvano in base alla velocità di scroll; all'hover rientrano, si scuriscono, prendono un bordo e il cursore mostra \"Apri progetto\". Per liste di progetti e portfolio.",
+  "fonte": "Immersive Garden",
+  "ref": "IG7",
+  "attivazione": ["scroll", "hover", "touch"],
+  "tecnica": ["three.js", "shader", "lenis", "gsap"],
+  "mobile": "adattato",
+  "note_mobile": "La curvatura funziona con lo scroll a dito; l'hover diventa un tap che mostra lo stato per un secondo con l'etichetta nel punto toccato."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "065",
+  "slug": "page_crossfade",
+  "nome": "Page Crossfade",
+  "titolo": "Transizione di pagina a dissolvenza incrociata",
+  "descrizione": "Mini SPA a tre pagine: al click la nuova pagina entra sopra la vecchia con una dissolvenza incrociata di 0,7 s, una leggera traslazione e scala, e i contenuti in sequenza; l'indirizzo cambia con pushState e il tasto Indietro rifà la transizione.",
+  "fonte": "Immersive Garden",
+  "ref": "IG13",
+  "attivazione": ["click"],
+  "tecnica": ["gsap"],
+  "mobile": "ok",
+  "note_mobile": "Identica su mobile; la pagina uscente resta ferma alla posizione di scroll mentre la nuova parte dall'alto."
+}

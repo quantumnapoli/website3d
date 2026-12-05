@@ -1,0 +1,13 @@
+{
+  "id": "061",
+  "slug": "mask_loader",
+  "nome": "Mask Loader",
+  "titolo": "Loader con logo a maschera",
+  "descrizione": "Pannello di caricamento a tutto schermo: il logo si riempie dietro una maschera che segue la percentuale, il numero grande ha una barra sottile che cresce, poi entrano cinque puntini in sequenza e il pannello svanisce rivelando la pagina. Lo scroll resta bloccato fino alla fine.",
+  "fonte": "Immersive Garden",
+  "ref": "IG4",
+  "attivazione": ["loop", "click"],
+  "tecnica": ["gsap", "svg", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Identico su mobile; numero e puntini si riposizionano per non coprire il logo."
+}

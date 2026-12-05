@@ -1,0 +1,13 @@
+{
+  "id": "066",
+  "slug": "scroll_tilt_object",
+  "nome": "Scroll Tilt Object",
+  "titolo": "Oggetto prezioso che si inclina con lo scroll",
+  "descrizione": "Un anello con pietra procedurale (trasmissione, dispersione, iridescenza, ambiente da studio generato in codice) si inclina in avanti seguendo lo scroll e ruota lento da fermo, spostandosi sul lato libero dello schermo a ogni sezione. Per prodotti eroe in pagine editoriali.",
+  "fonte": "Immersive Garden",
+  "ref": "IG9",
+  "attivazione": ["scroll", "loop"],
+  "tecnica": ["three.js", "lenis", "gsap"],
+  "mobile": "ok",
+  "note_mobile": "Su mobile l'oggetto resta centrato in alto e più lontano dalla camera, i testi scorrono sotto con un fondo leggibile."
+}

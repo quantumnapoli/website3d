@@ -1,0 +1,13 @@
+{
+  "id": "059",
+  "slug": "rapid_scroll_dots",
+  "nome": "Rapid Scroll Dots",
+  "titolo": "Modalità scroll veloce",
+  "descrizione": "Oltre una soglia di velocità di scroll i testi svaniscono e compare una scia di 120 puntini grigi trascinata dalla velocità; quando rallenti l'interfaccia rientra in 1 secondo. Ideale per archivi lunghi e liste di progetti.",
+  "fonte": "Immersive Garden",
+  "ref": "IG6",
+  "attivazione": ["scroll", "wheel", "touch"],
+  "tecnica": ["canvas2d", "lenis", "gsap"],
+  "mobile": "ok",
+  "note_mobile": "Uno swipe deciso del pollice supera la soglia come la rotella; la velocità è misurata sulla posizione di scroll, quindi vale anche per lo scroll nativo."
+}

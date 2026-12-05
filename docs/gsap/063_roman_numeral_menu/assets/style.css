@@ -1,0 +1,119 @@
+/* 063 · Roman Numeral Menu */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+	background: #E8E8E8;
+	color: #030303;
+	font: 400 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+.serif, h1, .numeral, .menu-name {
+	font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	font-weight: 400;
+}
+
+.page { min-height: 100vh; padding: 0 6vw; display: flex; flex-direction: column; justify-content: center; }
+.page-kicker { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #555; margin-bottom: 22px; }
+h1 { font-size: clamp(46px, 7.4vw, 128px); line-height: 0.96; letter-spacing: -0.02em; }
+.page-lead { max-width: 32em; margin-top: 30px; font-size: 19px; color: #333; }
+
+/* ---------- Bottone ---------- */
+.menu-toggle {
+	position: fixed;
+	top: 14px;
+	right: 18px;
+	z-index: 30;
+	padding: 10px 18px;
+	border: 1px solid currentColor;
+	border-radius: 999px;
+	background: transparent;
+	color: #030303;
+	font: 500 14px/1 ui-sans-serif, system-ui, sans-serif;
+	cursor: pointer;
+	transition: color 0.4s cubic-bezier(.77,0,.175,1);
+}
+.menu-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.menu-toggle-close { display: none; }
+.is-open .menu-toggle { color: #E8E8E8; }
+.is-open .menu-toggle-open { display: none; }
+.is-open .menu-toggle-close { display: inline; }
+
+/* ---------- Menu ---------- */
+.menu {
+	position: fixed;
+	inset: 0;
+	z-index: 20;
+	background: #030303;
+	color: #E8E8E8;
+	display: flex;
+	align-items: center;
+	padding: 0 6vw;
+	clip-path: inset(0 0 100% 0);
+	visibility: hidden;
+	perspective: 900px;
+}
+.menu-list { list-style: none; width: 100%; }
+.menu-list li { border-top: 1px solid #222; }
+.menu-list li:last-child { border-bottom: 1px solid #222; }
+
+.menu-item {
+	display: grid;
+	grid-template-columns: minmax(110px, 13vw) 1fr;
+	align-items: center;
+	gap: 3vw;
+	padding: 1.4vh 0;
+	color: inherit;
+	text-decoration: none;
+	outline: none;
+}
+.menu-item:focus-visible .menu-name { text-decoration: underline; text-underline-offset: 8px; text-decoration-thickness: 1px; }
+
+.menu-name {
+	font-size: clamp(36px, 6.2vw, 104px);
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+	display: inline-block;
+	transition: transform 0.6s cubic-bezier(.77,0,.175,1), opacity 0.6s cubic-bezier(.77,0,.175,1);
+}
+.menu-list:hover .menu-name { opacity: 0.35; }
+.menu-list .menu-item:hover .menu-name,
+.menu-list .menu-item.is-active .menu-name { opacity: 1; transform: translateX(1.2vw); }
+
+/* numerale estruso: N copie sovrapposte, ognuna spostata in Z */
+.numeral {
+	position: relative;
+	display: block;
+	height: clamp(54px, 8vw, 120px);
+	font-size: clamp(50px, 7.4vw, 112px);
+	line-height: 1;
+	transform-style: preserve-3d;
+	will-change: transform;
+}
+.numeral .layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	white-space: nowrap;
+	backface-visibility: visible;
+}
+
+@media (max-width: 760px) {
+	.menu { padding: 0 22px; }
+	.menu-item { grid-template-columns: 92px 1fr; gap: 14px; padding: 1.2vh 0; }
+	.page { padding: 0 22px; }
+}
+
+/* apertura e chiusura: tendina dall'alto, righe in sequenza */
+.menu { transition: clip-path 0.9s cubic-bezier(.77,0,.175,1), visibility 0s linear 0.9s; }
+.is-open .menu { clip-path: inset(0 0 0% 0); visibility: visible; transition: clip-path 0.9s cubic-bezier(.77,0,.175,1), visibility 0s; }
+.menu-list li { opacity: 0; transform: translateY(46px); transition: opacity 0.5s cubic-bezier(.77,0,.175,1), transform 0.7s cubic-bezier(.77,0,.175,1); }
+.is-open .menu-list li { opacity: 1; transform: none; }
+.is-open .menu-list li:nth-child(1) { transition-delay: 0.35s; }
+.is-open .menu-list li:nth-child(2) { transition-delay: 0.42s; }
+.is-open .menu-list li:nth-child(3) { transition-delay: 0.49s; }
+.is-open .menu-list li:nth-child(4) { transition-delay: 0.56s; }
+.is-open .menu-list li:nth-child(5) { transition-delay: 0.63s; }
+
+@media (prefers-reduced-motion: reduce) {
+	.menu, .is-open .menu, .menu-list li { transition-duration: 0.01s; transition-delay: 0s !important; }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "062",
+  "slug": "trio_dot_cursor",
+  "nome": "Trio Dot Cursor",
+  "titolo": "Cursore a tre punti con etichette",
+  "descrizione": "Un punto segue il puntatore senza ritardo e due lo inseguono con morbidezze diverse; i punti si invertono da soli sui fondi scuri (mix-blend-mode) e sugli elementi interattivi compare un'etichetta contestuale (data-cursor) che cambia colore secondo la sezione.",
+  "fonte": "Immersive Garden",
+  "ref": "IG11",
+  "attivazione": ["mouse", "hover", "touch"],
+  "tecnica": ["gsap", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch il cursore resta nascosto e il cursore di sistema non viene toccato; ogni tap disegna un'onda breve nel punto toccato, chiara o scura secondo il fondo."
+}
