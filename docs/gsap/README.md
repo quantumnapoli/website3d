@@ -1,11 +1,11 @@
 # Libreria effetti (92 esempi pronti)
 
-Due serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
+Tre serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
 
 - **000–050, serie "MWG"** fornita dal committente, con `assets/medias/`; carica GSAP 3.12.5 da CDN;
-- **087–091**, morphing foto al passaggio del puntatore (stesso formato delle 051+);
 - **051–086**, demo originali ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md`, con librerie locali in `_vendor/`
-  (anche three.js) e un `meta.json` per il catalogo.
+  (anche three.js) e un `meta.json` per il catalogo;
+- **087–091**, morphing foto al passaggio del puntatore (stesso formato delle 051+).
 
 Tutti gli effetti si sfogliano nel **sito catalogo** `docs/gsap/index.html` (vedi sotto).
 
