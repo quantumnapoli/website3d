@@ -18,7 +18,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 if (RM) root.classList.add('rm');
 
 /* ---------- colori: gli stessi di style.css ---------- */
-const PAL = { paper: '#f1ede2', ink: '#121217', blue: '#2443e8', red: '#ff3b47', yellow: '#ffc93c', sky: '#5a76ff' };
+const PAL = { paper: '#ffffff', ink: '#121217', blue: '#2443e8', red: '#ff3b47', yellow: '#ffc93c', sky: '#5a76ff' };
 const TONES = {
   paper: { bg: 'paper', fg: 'ink', a: 'blue', b: 'red', c: 'yellow' },
   blue: { bg: 'blue', fg: 'paper', a: 'red', b: 'yellow', c: 'ink' },

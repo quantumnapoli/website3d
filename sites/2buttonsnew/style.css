@@ -1,7 +1,7 @@
 /* 2Buttons PLAY — stile flat: campiture piene, nessuna sfumatura, nessuna ombra sfumata.
    Il colore della pagina (data-tone sul body) cambia a blocchi con lo scroll; i testi usano --fg sul --bg corrente. */
 :root {
-  --paper: #f1ede2; --ink: #121217; --blue: #2443e8; --red: #ff3b47; --yellow: #ffc93c;
+  --paper: #ffffff; --ink: #121217; --blue: #2443e8; --red: #ff3b47; --yellow: #ffc93c;
   --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --pad: clamp(20px, 4.4vw, 72px);

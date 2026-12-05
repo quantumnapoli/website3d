@@ -51,7 +51,7 @@ Allora, se dovessi stravolgere completamente questo sito, prendi pure le informa
   - pulsante **Auto**: la pagina scorre da sola, un viewport ogni due battute (si ferma appena si tocca lo scroll).
 - **Metodo**: i due bottoni 3D si premono davvero. "01 Strategy" accende ritmo e basso, "02 Execution" accordi e tema:
   da soli sottolineano la loro metà della frase di sintesi, insieme la frase intera e la musica completa.
-- **Palette e font**: carta `#f1ede2`, inchiostro `#121217`, blu `#2443e8`, rosso `#ff3b47`, giallo `#ffc93c`.
+- **Palette e font**: bianco `#ffffff`, inchiostro `#121217`, blu `#2443e8`, rosso `#ff3b47`, giallo `#ffc93c`.
   Archivo (variabile in larghezza, dal condensato all'esteso) e DM Mono.
 - **Call to action**: sì, quelle del brief. "Scopri cosa possiamo fare" → manifesto; "Esplora le esperienze" → raccolta
   dei siti; "Iniziamo dalla tua idea." → `#contatti`.

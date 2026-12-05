@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "sites/2buttonsnew/index.html"
+        ],
+        "createdAt": "2026-12-05T05:50:04.436Z",
+        "reason": "Brief del committente (sites/2buttons/BRIEF-HOMEPAGE.md): eyebrow obbligatori sopra H1 e titolo di chiusura, etichette BUTTON 01/02 sopra Strategy/Execution"
+      },
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "sites/2buttonsnew/index.html"
+        ],
+        "createdAt": "2026-12-05T05:50:04.444Z",
+        "reason": "Brief del committente (sites/2buttons/BRIEF-HOMEPAGE.md): eyebrow obbligatori sopra H1 e titolo di chiusura, etichette BUTTON 01/02 sopra Strategy/Execution"
       }
     ]
   }
