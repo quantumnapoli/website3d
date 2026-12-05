@@ -10,6 +10,49 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (6 dicembre 2026): lavori a scroll continuo con transizioni WebGL, scheda "About" sotto i nomi
+
+> Puoi iniziare a fare transizioni WebGL fatte veramente benissimo per i singoli progetti. I singoli progetti non si devono aprire più come prima, uno alla volta, ma ci deve essere uno scroll continuo.
+>
+> Un'altra cosa che si può aggiungere è che sotto ognuno di noi puoi mettere un piccolo tastino. Un piccolo tastino che permette di aprire la scheda dove ci sono le tre, quattro righe, le due righe di cui parlavi, sia per Massimo che per Guglielmo. Dopodiché inizia a fare questo, poi vediamo.
+
+Come è stata applicata:
+
+- **Lavori a scroll continuo** (sezione 03, `.pf`): tolta la scena pinnata che apriva un lavoro alla volta. Ora è una
+  galleria che si scorre libera: dieci riquadri grandi alternati a sinistra e a destra (uno sotto l'altro su mobile),
+  accanto a ciascuno numero, nome (lettere che salgono), settore, una riga sul concept (presa dai titoli dei concept in
+  `sites.json`), indirizzo ed etichetta "Concept 3D" o "Brand di fantasia". Le due sfere seguono il lavoro più vicino
+  al centro e la categoria del wireframe si accende da sola. Nello scroll a blocchi la galleria è una **zona libera**:
+  si entra a blocchi (sul titolo "Don't watch. Step in."), dentro si scorre di continuo, all'uscita si torna a blocchi
+  in tutte e due le direzioni. Da tastiera le frecce portano da un lavoro al successivo.
+- **Immagini in WebGL** (`work.js`, un secondo canvas `.wk__gl`): ogni immagine è un piano incollato al suo riquadro.
+  - Si apre **dai due angoli**, il blu in alto a sinistra e il rosso in basso a destra (i due bottoni), con un bordo di
+    rumore che si tinge dei due colori; scorrendo indietro si richiude.
+  - Si **piega con la velocità dello scroll** (il centro resta indietro), con un filo di separazione dei colori e un
+    leggero parallasse dentro il riquadro.
+  - Sotto il puntatore una **lente liquida** e il colore pieno; il cerchio "Open" segue il mouse.
+- **Transizione al progetto**: al click il piano si apre a tutto schermo **partendo dal punto toccato**: ogni vertice
+  parte un poco dopo in base alla distanza, con un'onda che si allarga e la separazione dei colori, mentre gli altri
+  lavori si spengono. Diventa la scheda del progetto (`.pv`): nome grande lettera per lettera, settore, concept,
+  etichetta, "Visit the site" (apre il sito in una nuova scheda), Close. A tutto schermo l'immagine scorre piano da un
+  lato all'altro, così su telefono (dove occupa la parte alta) se ne vede tutta la larghezza.
+  - Dalla scheda si passa al lavoro **precedente o successivo** (frecce, rotella o swipe: un gesto, un lavoro) con una
+    dissolvenza a rumore che attraversa lo schermo con un bordo blu e rosso; sotto, la pagina si sposta sul lavoro nuovo.
+  - Si chiude con Close, Esc o il tasto Indietro del browser o del telefono: il piano torna nel suo riquadro.
+  - Con Ctrl o Cmd il click resta il link vero al sito. Con `prefers-reduced-motion` o senza WebGL la galleria è fatta di
+    immagini normali e il click apre il sito.
+- **Tastino "About" sotto ognuno di voi** (hero): un piccolo bottone del suo colore (blu per Massimo, rosso per
+  Guglielmo) con un "+" che compare dopo il nome. Apre la scheda (sopra il tastino su desktop, a tutta larghezza su
+  telefono) con numero e ruolo, nome e due righe, più "Hold the face to enter the memories". Si chiude con la X, Esc,
+  un tocco fuori o scorrendo; un'onda di luce passa sul volto.
+  - **Testi provvisori, da confermare o sostituire**: "The mind. The code. Everything else." e "The strategy." vengono dal
+    sito; le seconde righe ("Creative direction, code and effects: ideas become something you can touch, scroll and
+    play." e "Projects, concepts and storyboards: every experience starts with a reason to exist and a plan.") sono
+    scritte da me a partire dai ruoli già in pagina. Basta sostituirle in `index.html` (`#bio-0`, `#bio-1`).
+- **Apostrofo** (difetto trovato nella verifica): in Gatega l'apostrofo è un puntino quasi invisibile ("Don t watch").
+  Solo gli apostrofi ora li disegna un font di sistema (`@font-face` con `unicode-range` in `style.css`), il resto resta
+  Gatega. Vale per tutto il sito.
+
 ### Revisione del committente (6 dicembre 2026): scroll a blocchi, morph sui volti, suoni più bassi su mobile, Guglielmo
 
 > Allora, sul mobile i suoni si sentono troppo forti. Ma la cosa fondamentale è che dopo la Hero dobbiamo fare alcune cose. Allora, andiamo in ordine. Nella Hero le immagini? Se ci passi con il mouse o con il dito da mobile, si devono, devono avere un, un piccolo morphing. Se clicco e tengo premuto, va benissimo come appena. Dopodiché, se scrollo, devi creare proprio dei blocchi. Quindi, appena scrolli, il blocco successivo ti deve dare il primo testo. Non si può fermare lo scroll a, a uno spazio vuoto. Mai, mai. Quindi tutti i blocchi con i testi, se scrollo, se si ferma al, se supera un minimo il 3% di quel, di quel blocco, deve andare al, al blocco successivo. Se riscrollo, va al blocco precedente. Vai lì da solo, eh. Dopodiché devi sistemare il taglio della foto di Guglielmo da mobile.
@@ -253,7 +296,8 @@ Il brief della homepage è salvato testuale in `BRIEF-HOMEPAGE.md` e **prevale**
 > **Nota (revisione del 5 dicembre, sera):** la tabella sotto descrive com'era stata realizzata la v1.0. Da allora i
 > busti girevoli sono diventati i due volti interi fermi (niente "Trascina per ruotare"), e tutti i testi, titoli e CTA
 > sono in inglese (per esempio "Ready to press the first button?", "Let’s start with your idea."). Struttura ed effetti
-> delle sezioni restano quelli descritti.
+> delle sezioni restano quelli descritti, tranne la 03: dal 6 dicembre è una galleria a scroll continuo in WebGL (vedi la
+> revisione in cima).
 
 | # | Sezione | Come è realizzata |
 |---|---|---|
@@ -359,7 +403,11 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
 - **Scroll dalla hero** (pinnata): le facce si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
   lampo bianco, e dal lampo rinascono i due bottoni.
 - **Scroll a blocchi**: dopo la hero la pagina va da sola di blocco in blocco (un gesto o il 3% di trascinamento),
-  avanti e indietro, e non si ferma mai tra due testi (vedi la revisione).
+  avanti e indietro, e non si ferma mai tra due testi (vedi la revisione). Fa eccezione la galleria dei lavori, che si
+  scorre di continuo.
+- **Lavori**: galleria a scroll continuo con le immagini in WebGL (`work.js`); al click il lavoro si apre a tutto schermo
+  nella sua scheda, da cui si passa al precedente o al successivo (vedi la revisione).
+- **Chi siamo**: sotto ogni nome un tastino "About" apre una scheda con due righe (testi provvisori).
 - **I due bottoni ci seguono in tutto il sito**: le sfere blu e rossa raggiungono i punti di ancoraggio (`.oa` blu, `.ob`
   rosso) della zona `[data-orbs]` più vicina al centro dello schermo.
 - **Sezioni** (testi in inglese, scritti minimal): manifesto (a scatti: una frase ogni 70 vh, 55 su mobile, con colore e suono di cambio), "Don’t watch. Step in.", servizi, "Two buttons. One
@@ -406,6 +454,12 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   menu "Contact", fermata a metà e al 2% di un tratto, inerzia del trackpad (un blocco), tre scatti distinti (tre
   blocchi); "Touch and hold" sul volto ancora valido; reduced motion e senza WebGL senza errori. Con `?debug` ci sono
   `__SNAP` (fermate in `__SNAP.list`) e `__snapGo(1)`.
+- Lavori e scheda "About" verificati il 6 dicembre su desktop 1440×900 e mobile 390×844: arrivo a blocchi sul titolo,
+  scroll continuo (rotella e swipe), uscita a blocchi in basso e in alto, frecce da tastiera, hover con lente, apertura
+  dal punto cliccato, successivo con dissolvenza, chiusura con Esc e Close (la pagina resta sul lavoro aperto anche
+  dopo il "Indietro" della cronologia); schede "About" con click, tocco fuori, Esc e focus; reduced motion e senza
+  WebGL (immagini normali, scheda "About" valida) senza errori. Con `?debug` c'è `__work()` (`open(k)`, `close()`,
+  `active()`) e la zona libera è in `__SNAP.zlist`.
 - `?world=0` o `?world=1` (con `?pick=…`): tiene premuto il volto di Massimo o di Guglielmo per 4,5 s appena la hero è
   pronta. Con `?debug` ci sono anche `__faceRect(i)`, `__worlds()`, `__DEC`, `__HOLD`, `__MOVE`.
 - Verificati il 5 dicembre su desktop 1440×900 e mobile 390×844: glitch e frantumazione di "unforgettable.", particelle
@@ -447,4 +501,4 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   larghezza = altezza × 0,72, cima a −4%; ridimensionato a 576×800 (Lanczos), scala di grigi con autocontrasto e
   maschera di nitidezza, vignetta ellittica nella luce (centro 0,5/0,36, raggi 0,52/0,62) e sfumatura del 32% in basso.
 - Da confermare: il canale di contatto, la palette definitiva, i lavori veri da mettere in portfolio, "2Buttons" o
-  "Two Buttons" come nome.
+  "Two Buttons" come nome, i testi delle schede "About" di Massimo e Guglielmo.

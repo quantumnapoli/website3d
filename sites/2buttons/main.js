@@ -12,6 +12,7 @@ import * as sfx from './sound.js';
 import { createWorlds } from './world.js';
 import { createMusic } from './music.js';
 import { setupMixer } from './mixer.js';
+import { createWork } from './work.js';
 
 const THEMES = {
   blue: { mode: 0, c1: '#4f7dff', c2: '#1f43c9', glow: '#8fa8ff', other: 'red', switch: 'Reopen in red' },
@@ -497,13 +498,11 @@ function placeNames(w, h) {
   if (hi) hi.style.setProperty('--wy', layout.wide ? py(faceOrigin(0, 1, 1)[1] - layout.H1 * 0.86 + h * 0.035) : '49%');
   $$('.hero__name').forEach((el, i) => {
     const [ox, oy] = faceOrigin(i, 1, 1);
-    if (layout.wide) {
-      el.style.setProperty('--nx', px(ox));
-      el.style.setProperty('--ny', py(oy - layout.H1 * 0.86));
-    } else {
-      el.style.setProperty('--nx', px(i === 0 ? w * 0.3 : -w * 0.3));
-      el.style.setProperty('--ny', py(oy - layout.H1 * 0.62));
-    }
+    // il tastino "About" e la sua scheda stanno sotto il nome: stesse coordinate
+    const els = [el, $(`.js-bio[data-who="${i}"]`), $(`#bio-${i}`)].filter(Boolean);
+    const nx = layout.wide ? px(ox) : px(i === 0 ? w * 0.3 : -w * 0.3);
+    const ny = layout.wide ? py(oy - layout.H1 * 0.86) : py(oy - layout.H1 * 0.62);
+    els.forEach((e) => { e.style.setProperty('--nx', nx); e.style.setProperty('--ny', ny); });
   });
 }
 
@@ -697,12 +696,7 @@ function buildScene(imgs) {
 // ogni zona con [data-orbs] ha due punti di ancoraggio (.oa per il blu, .ob per il rosso):
 // le sfere raggiungono quelli della zona più vicina al centro dello schermo, con un leggero ritardo
 let anchors = [];
-const pfState = { active: 0 };
 function anchorPair(el) {
-  if (el.dataset.orbs === 'pf') {
-    const c = $$('.pfc', el)[pfState.active];
-    return c ? [$('.oa', c), $('.ob', c)] : [null, null];
-  }
   return [$('.oa', el), $('.ob', el)];
 }
 const orbPos = { blue: new THREE.Vector3(), red: new THREE.Vector3() };
@@ -805,8 +799,10 @@ function nameIn(el, step = 0.17) {
   el.dataset.shown = '1';
   const span = $('.js-name', el);
   const { chars } = setText(span, span.textContent);
+  const bio = $(`.js-bio[data-who="${el.dataset.world}"]`);
   return gsap.timeline()
     .set(el, { visibility: 'visible', autoAlpha: 1 })
+    .fromTo(bio, { autoAlpha: 0, y: 8, scale: 0.6, xPercent: -50 }, { autoAlpha: 1, y: 0, scale: 1, xPercent: -50, duration: 0.9, ease: 'back.out(2)' }, chars.length * step + 0.2)
     .fromTo([...el.querySelectorAll('b, small')], { autoAlpha: 0, y: 8 }, { autoAlpha: 0.6, y: 0, duration: 0.8, ease: 'power3.out' }, 0)
     .fromTo(chars, { yPercent: 110, autoAlpha: 0, filter: 'blur(8px)' }, { yPercent: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: step }, 0)
     .add(decode(chars, chars.length * step + 0.3), 0);
@@ -1240,8 +1236,13 @@ function reopen() {
 // nel verso del movimento appena superato il 3% del tratto.
 // Le fermate le dichiarano le sezioni (snapAdd): funzioni che restituiscono posizioni in px, ricalcolate a ogni
 // refresh di ScrollTrigger.
-const SNAP = { getters: [], list: [], on: false, busy: false, target: 0, last: 0, acc: 0, lastWheel: 0, lastMag: 0, tail: 0, ty: null, tx: 0, fired: false, idle: 0 };
+const SNAP = { getters: [], zones: [], zlist: [], list: [], on: false, busy: false, target: 0, last: 0, acc: 0, lastWheel: 0, lastMag: 0, tail: 0, ty: null, tx: 0, fired: false, idle: 0 };
 const snapAdd = (fn) => SNAP.getters.push(fn);
+// zona di scroll libero (la galleria dei lavori): le sue due estremità sono fermate, in mezzo si scorre di continuo
+const snapZone = (fn) => { SNAP.zones.push(fn); snapAdd(() => { const z = fn(); return [z.a, z.b]; }); };
+// vero se, partendo da y nella direzione dir, si resta dentro una zona libera
+const inZone = (y, dir) => SNAP.zlist.some((z) => (dir > 0 ? y >= z.a - 3 && y < z.b - 3 : y > z.a + 3 && y <= z.b + 3));
+const zoneAt = (y) => SNAP.zlist.find((z) => y >= z.a - 3 && y <= z.b + 3);
 const absTop = (el) => el.getBoundingClientRect().top + window.scrollY;
 // blocco statico: fermata sul suo inizio (con un po' d'aria sopra); se è più alto dello schermo, altre fermate
 // finché non se ne vede la fine
@@ -1265,9 +1266,11 @@ function snapBuild() {
   SNAP.getters.forEach((g) => { try { all.push(...g()); } catch { /* sezione non pronta */ } });
   const s = all.map((y) => Math.round(Math.min(max, Math.max(0, y)))).sort((a, b) => a - b);
   SNAP.list = s.filter((y, k) => !k || y - s[k - 1] > 12);
+  SNAP.zlist = [];
+  SNAP.zones.forEach((g) => { try { const z = g(); if (z.b > z.a) SNAP.zlist.push({ a: Math.round(z.a), b: Math.round(z.b), keys: (z.keys || []).map(Math.round) }); } catch { /* sezione non pronta */ } });
 }
 const snapFree = () => SNAP.on && lenis && !lenis.isStopped && !document.body.classList.contains('is-locked')
-  && !document.body.classList.contains('world-open') && !(mixer && mixer.isOpen());
+  && !document.body.classList.contains('world-open') && !document.body.classList.contains('pv-open') && !(mixer && mixer.isOpen());
 const snapActive = () => snapFree() && HOLD.i < 0;
 function snapTo(y) {
   // se la pagina sta già andando (scatti in fila) si riparte senza accelerazione, così il moto resta continuo
@@ -1299,6 +1302,7 @@ const snapAt = (top) => { if (!SNAP.list.length) snapBuild(); return SNAP.list.f
 function snapSettle() {
   if (!snapActive() || SNAP.busy || !SNAP.list.length) return;
   const y = window.scrollY, L = SNAP.list;
+  if (zoneAt(y)) { SNAP.last = y; return; }
   if (L.some((v) => Math.abs(v - y) <= 3)) { SNAP.last = L.find((v) => Math.abs(v - y) <= 3); return; }
   const b = L.find((v) => v > y), a = [...L].reverse().find((v) => v < y);
   if (a === undefined || b === undefined) { snapTo(a ?? b); return; }
@@ -1315,13 +1319,16 @@ function setupSnap() {
   // (pausa di 200 ms o una spinta più forte), anche mentre la pagina sta ancora andando: si accoda al blocco dopo
   window.addEventListener('wheel', (e) => {
     if (!snapActive() || inUi(e.target) || e.ctrlKey) return;
-    e.preventDefault(); e.stopPropagation();
     const now = performance.now(), gap = now - SNAP.lastWheel;
     SNAP.lastWheel = now;
     const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
     const mag = Math.abs(d), fresh = gap > 200 || mag > SNAP.lastMag * 1.6 + 4;
     SNAP.lastMag = mag;
-    if (!fresh && (SNAP.busy || now < SNAP.tail)) { SNAP.acc = 0; return; }
+    const stale = !fresh && (SNAP.busy || now < SNAP.tail);
+    // nella galleria si scorre libero (ci pensa Lenis); l'inerzia di uno scatto appena fatto resta però ferma
+    if (!stale && !SNAP.busy && d && inZone(window.scrollY, Math.sign(d))) { SNAP.acc = 0; SNAP.last = window.scrollY; return; }
+    e.preventDefault(); e.stopPropagation();
+    if (stale) { SNAP.acc = 0; return; }
     if (gap > 200) SNAP.acc = 0;
     SNAP.acc += d;
     if (Math.abs(SNAP.acc) >= 24) { snapGo(Math.sign(SNAP.acc)); SNAP.acc = 0; SNAP.tail = performance.now() + 1500; SNAP.lastMag = Infinity; }
@@ -1336,6 +1343,8 @@ function setupSnap() {
     if (SNAP.ty === null || !snapActive()) return;
     const dy = SNAP.ty - e.touches[0].clientY, dx = SNAP.tx - e.touches[0].clientX;
     if (Math.abs(dy) < Math.abs(dx) * 0.8) return;
+    // nella galleria scorre il browser; appena si esce dalla zona riparte il blocco (contando da lì il 3%)
+    if (!SNAP.busy && dy && inZone(window.scrollY, Math.sign(dy))) { SNAP.ty = e.touches[0].clientY; SNAP.last = window.scrollY; return; }
     if (e.cancelable) e.preventDefault();
     if (!SNAP.fired && Math.abs(dy) > window.innerHeight * 0.03) { SNAP.fired = true; snapGo(Math.sign(dy)); }
   }, { passive: false, capture: true });
@@ -1351,18 +1360,27 @@ function setupSnap() {
     else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) dir = -1;
     else if (k === 'Home' || k === 'End') { e.preventDefault(); snapTo(k === 'Home' ? 0 : SNAP.list[SNAP.list.length - 1]); return; }
     if (!dir) return;
-    e.preventDefault(); snapGo(dir);
+    e.preventDefault();
+    // nella galleria: un lavoro alla volta, poi le estremità della zona
+    const z = !SNAP.busy && inZone(window.scrollY, dir) && zoneAt(window.scrollY);
+    if (z) {
+      const y = window.scrollY, pts = [z.a, ...z.keys, z.b].sort((p, q) => p - q);
+      const to = dir > 0 ? pts.find((v) => v > y + 4) : [...pts].reverse().find((v) => v < y - 4);
+      if (to !== undefined) { lenis.scrollTo(to, { duration: 1.1 }); return; }
+    }
+    snapGo(dir);
   });
   lenis.on('scroll', () => { clearTimeout(SNAP.idle); SNAP.idle = setTimeout(snapSettle, 220); });
 }
 
 let scrollReady = false;
+let work = null; // galleria dei lavori (work.js)
 function setupScroll() {
   if (scrollReady) return;
   scrollReady = true;
   if (reducedMotion || !useGL) {
     // movimento ridotto o niente WebGL: nessuna scena pinnata, le frasi del manifesto sono testo in pagina
-    gsap.fromTo(['.hero__cue', '.hero__name', '.hero__hi'], { autoAlpha: 1 }, { autoAlpha: 0.15, ease: 'none', immediateRender: false,
+    gsap.fromTo(['.hero__cue', '.hero__name', '.hero__hi', '.hero__bio'], { autoAlpha: 1 }, { autoAlpha: 0.15, ease: 'none', immediateRender: false,
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   } else {
     // hero pinnata: le facce si disintegrano, la polvere vola contro lo schermo (salto nell'iperspazio),
@@ -1375,10 +1393,11 @@ function setupScroll() {
         if (p > 0.3 && !warpSnd && self.direction > 0) { warpSnd = true; sfx.warp(); }
         if (p > 0.6 && !flashSnd && self.direction > 0) { flashSnd = true; sfx.flash(current || 'blue'); }
         if (p < 0.2) { warpSnd = false; flashSnd = false; }
+        if (p > 0.02) bioClose();
       } } })
       .to(S, { scatter: 1, ease: 'power1.in', duration: 0.4 }, 0)
       // valori di partenza espliciti: quando si crea lo scroll i nomi possono essere ancora nascosti
-      .fromTo(['.hero__cue', '.hero__name', '.hero__hi'], { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', duration: 0.1, immediateRender: false }, 0)
+      .fromTo(['.hero__cue', '.hero__name', '.hero__hi', '.hero__bio'], { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', duration: 0.1, immediateRender: false }, 0)
       .to(S, { warp: 1, ease: 'power1.in', duration: 0.4 }, 0.3)
       .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.12 }, 0.62)
       .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.16 }, 0.74)
@@ -1644,77 +1663,40 @@ function setupSections() {
     });
   }
 
-  // 03 ESPERIENZE — i due bottoni partono uniti al centro, si separano verso due angoli opposti e tra loro si apre
-  // il rettangolo (il contorno si disegna dagli angoli, poi compare il sito). Finito, il lavoro si rimpicciolisce
-  // e va a posarsi in una fila in basso: alla fine ci sono tutti e dieci.
+  // 03 ESPERIENZE — galleria a scroll continuo (richiesta del committente: niente più un lavoro alla volta).
+  // Qui lo scroll a blocchi si sospende: si scorre libero dal titolo della sezione alla sua CTA. Le immagini sono piani
+  // WebGL (work.js) che si aprono dai due angoli e, al click, diventano la scheda del progetto a tutto schermo.
   const pf = $('.pf');
-  if (pf && reducedMotion) {
-    // movimento ridotto: griglia statica, ogni scheda porta con sé nome e settore
-    const metas = $$('.pfm', pf);
-    const cards = $$('.pfc', pf);
-    cards.forEach((card, k) => { if (metas[k]) card.appendChild(metas[k]); });
-    $$('.js-cat', pf).forEach((b) => b.addEventListener('click', () => {
-      const c = cards[+b.dataset.first];
-      if (lenis) lenis.scrollTo(c, { offset: -90 }); else c.scrollIntoView();
-      c.focus({ preventScroll: true });
-    }));
-  } else if (pf) {
-    const cards = $$('.pfc', pf), metas = $$('.pfm', pf), n = cards.length;
-    // posto nella fila in basso, rispetto al centro della card
-    const slot = (k) => () => {
-      const cw = cards[0].offsetWidth, vw = window.innerWidth, vh = window.innerHeight;
-      const sw = Math.min(vw * (isMobile ? 0.084 : 0.062), vh * 0.1), gap = sw * 0.16;
-      const total = n * sw + (n - 1) * gap;
-      const cx = (vw - total) / 2 + k * (sw + gap) + sw / 2;
-      const cyCard = vh * (isMobile ? 0.4 : 0.46), cy = vh * (isMobile ? 0.9 : 0.89);
-      return { x: cx - vw / 2, y: cy - cyCard, s: sw / cw };
-    };
-    gsap.set(cards, { xPercent: -50, yPercent: -50, scale: 0.02, autoAlpha: 0 });
-    gsap.set($$('.pfc__l', pf), { scale: 0 });
-    gsap.set($$('.pfc__media', pf), { autoAlpha: 0 });
-    ScrollTrigger.create({ trigger: pf, start: 'top top', end: 'bottom bottom', pin: '.pf__stage', pinSpacing: false });
-    const tl = gsap.timeline({ scrollTrigger: { trigger: pf, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
-    const starts = [];
-    tl.fromTo('.pf__head', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 0);
-    cards.forEach((c, k) => {
-      const at = 0.2 + k * 2;
-      starts.push(at);
-      const lines = $$('.pfc__l', c);
-      const sl = slot(k);
-      tl.set(c, { autoAlpha: 1 }, at)
-        // i due bottoni tirano gli angoli: la card si apre dal centro
-        .to(c, { scale: 1, duration: 0.9, ease: 'power3.inOut' }, at)
-        .to(lines, { scale: 1, duration: 0.5, ease: 'power2.out', stagger: 0.05 }, at + 0.45)
-        .to($('.pfc__media', c), { autoAlpha: 1, duration: 0.4 }, at + 0.7)
-        .fromTo(metas[k], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out' }, at + 0.7)
-        .to({}, { duration: 0.6 }, at + 1.1)
-        .to(metas[k], { autoAlpha: 0, y: -20, duration: 0.3 }, at + 1.6)
-        .to(lines, { scale: 0, duration: 0.3 }, at + 1.6)
-        // il lavoro va nella fila in basso
-        .to(c, { x: () => sl().x, y: () => sl().y, scale: () => sl().s, duration: 0.8, ease: 'power3.inOut' }, at + 1.65);
+  if (pf) {
+    const cards = $$('.pfc', pf), cats = $$('.js-cat', pf);
+    snapZone(() => {
+      const a = absTop(pf), b = a + pf.offsetHeight - window.innerHeight;
+      // da tastiera, anche qui una freccia porta al lavoro dopo (centrato nello schermo)
+      const keys = cards.map((c) => { const m = $('.pfc__media', c); return absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2; });
+      return { a, b, keys };
     });
-    const endAt = 0.2 + n * 2;
-    tl.fromTo('.pf__end', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5 }, endAt)
-      .to({}, { duration: 0.8 });
-    snapTl(tl, () => [...starts.map((s) => s + 1.15), endAt + 0.75]);
-    // categorie del wireframe: si accende quella della card aperta; un click porta alla prima card della categoria
-    const cats = $$('.js-cat', pf);
+    if (!reducedMotion) {
+      $$('.pfm', pf).forEach((m) => {
+        const name = $('.pfm__name', m);
+        const { chars } = setText(name, name.textContent);
+        gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 88%', toggleActions: 'play none none reverse' } })
+          .fromTo(chars, { yPercent: 110, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.025 }, 0)
+          .fromTo([...m.children].filter((x) => x !== name), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, 0.1);
+      });
+    }
+    if (useGL && !reducedMotion) {
+      work = createWork({ gsap, sfx, isMobile, getLenis: () => lenis,
+        onActive: (k, prev) => {
+          cats.forEach((b) => b.classList.toggle('is-on', k >= 0 && b.dataset.cat === cards[k].dataset.cat));
+          if (k >= 0 && prev >= 0) sfx.stretch(k);
+        } });
+    }
+    // categorie del wireframe: un click porta al primo lavoro della categoria, al centro dello schermo
     cats.forEach((b) => b.addEventListener('click', () => {
-      const st = tl.scrollTrigger;
-      const y = st.start + ((starts[+b.dataset.first] + 1.15) / tl.duration()) * (st.end - st.start);
-      if (SNAP.on) snapTo(Math.round(y)); else if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo(0, y);
+      const m = $('.pfc__media', cards[+b.dataset.first]);
+      const y = absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2;
+      if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo(0, y);
     }));
-    // quale card stanno aprendo i bottoni (dopo l'ultima tornano sulla prima, poi seguono il footer)
-    let lastA = -1;
-    tl.eventCallback('onUpdate', () => {
-      const t = tl.time();
-      let a = 0;
-      starts.forEach((st, k) => { if (t >= st - 0.12) a = k; });
-      pfState.active = a;
-      cards.forEach((c, k) => { c.style.pointerEvents = (k === a && t < endAt) || t >= endAt ? 'auto' : 'none'; });
-      cats.forEach((b) => b.classList.toggle('is-on', t < endAt && b.dataset.cat === cards[a].dataset.cat));
-      if (a !== lastA) { if (lastA >= 0 && t < endAt) sfx.stretch(a); lastA = a; }
-    });
   }
 
   // 04 TERRITORI — scena pinnata: titoli che ruotano in 3D (031), indice e contatore,
@@ -2106,7 +2088,7 @@ function setupWorlds() {
       return;
     }
     if (e.pointerType === 'touch') return;
-    const i = mixer && mixer.isOpen() ? -1 : faceAt(e.clientX, e.clientY);
+    const i = (mixer && mixer.isOpen()) || e.target.closest('.hero__bio, .bio') ? -1 : faceAt(e.clientX, e.clientY);
     qx(e.clientX); qy(e.clientY);
     show(i >= 0);
     document.body.classList.toggle('on-face', i >= 0);
@@ -2151,6 +2133,52 @@ function setupWorlds() {
       setTimeout(() => { const i = Number(q), r = useGL ? faceRect(i) : { cx: innerWidth / 2, cy: innerHeight / 2 }; press(i, r.cx, r.cy, false); setTimeout(release, 4500); }, 800);
     }, 200);
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Chi siamo: il tastino sotto ogni nome apre la sua scheda             */
+/* ------------------------------------------------------------------ */
+let bioOpen = -1;
+function bioClose(focusBack = false) {
+  if (bioOpen < 0) return;
+  const i = bioOpen, card = $(`#bio-${i}`), btn = $(`.js-bio[data-who="${i}"]`);
+  bioOpen = -1;
+  btn.setAttribute('aria-expanded', 'false');
+  btn.classList.remove('is-on');
+  sfx.chime(i ? 'red' : 'blue', false);
+  gsap.to(card, { autoAlpha: 0, y: 10, scale: 0.96, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true,
+    onComplete: () => { card.hidden = true; } });
+  if (focusBack) btn.focus({ preventScroll: true });
+}
+function bioToggle(i) {
+  if (bioOpen === i) { bioClose(); return; }
+  bioClose();
+  const card = $(`#bio-${i}`), btn = $(`.js-bio[data-who="${i}"]`);
+  bioOpen = i;
+  card.hidden = false;
+  btn.setAttribute('aria-expanded', 'true');
+  btn.classList.add('is-on');
+  sfx.chime(i ? 'red' : 'blue', true);
+  // desktop: sopra il tastino, centrata; telefono: a tutta larghezza, sotto il tastino di Massimo e sopra quello di Guglielmo
+  const narrow = window.matchMedia('(max-width: 760px)').matches;
+  gsap.set(card, { xPercent: narrow ? 0 : -50, yPercent: narrow && i === 0 ? 0 : -100 });
+  const lines = [...card.children].filter((c) => !c.matches('.bio__x'));
+  gsap.timeline()
+    .fromTo(card, { autoAlpha: 0, y: 14, scale: 0.94, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: reducedMotion ? 0.01 : 0.6, ease: 'expo.out', overwrite: true }, 0)
+    .fromTo(lines, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: reducedMotion ? 0.01 : 0.6, ease: 'power3.out', stagger: 0.06 }, 0.08);
+  // una piccola onda di luce sul volto della persona
+  if (useGL && heroShown) scan([i], rgb(THEMES[i ? 'red' : 'blue'].glow), 0.25, 1.2);
+  gsap.delayedCall(0.05, () => $('.js-bio-x', card).focus({ preventScroll: true }));
+}
+function setupBios() {
+  gsap.set('.hero__bio', { xPercent: -50 });
+  $$('.js-bio').forEach((b) => b.addEventListener('click', () => bioToggle(Number(b.dataset.who))));
+  $$('.js-bio-x').forEach((x) => x.addEventListener('click', () => bioClose(true)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bioOpen >= 0) bioClose(true); });
+  // tocco o click fuori dalla scheda: si chiude
+  document.addEventListener('pointerdown', (e) => {
+    if (bioOpen >= 0 && !e.target.closest('.bio, .js-bio')) bioClose();
+  }, { capture: true });
 }
 
 async function start() {
@@ -2199,6 +2227,7 @@ async function start() {
   intro();
   idleScan();
   setupWorlds();
+  setupBios();
   $('.js-switch').addEventListener('click', reopen);
   let hovered = null;
   document.addEventListener('pointerover', (e) => {
@@ -2234,4 +2263,4 @@ if (auto && THEMES[auto]) {
     if (btn && $('.intro__choice')?.style.visibility === 'visible' && gsap.getProperty(btn, 'scale') > 0.9) { clearInterval(iv); btn.click(); }
   }, 100);
 }
-if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE, __bgm: bgm, __mixer: () => mixer, __SNAP: SNAP, __snapGo: snapGo, __lenis: lenis });
+if (new URLSearchParams(location.search).has('debug')) Object.assign(window, { __people: people, __S: S, __P: P, __worlds: () => worlds, __faceRect: faceRect, __DEC: DEC, __HOLD: HOLD, __MOVE: MOVE, __bgm: bgm, __mixer: () => mixer, __SNAP: SNAP, __snapGo: snapGo, __lenis: lenis, __work: () => work });

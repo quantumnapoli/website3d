@@ -1,0 +1,462 @@
+// 2Buttons — galleria dei lavori a scroll continuo.
+// Ogni immagine è un piano WebGL incollato al suo riquadro nella pagina: si apre dai due angoli (il blu in alto a
+// sinistra, il rosso in basso a destra, come i due bottoni), si piega con la velocità dello scroll, ha una lente
+// liquida sotto il puntatore e un leggero parallasse. Al click il piano si apre a tutto schermo partendo dal punto
+// toccato (ogni vertice parte un poco dopo, in base alla distanza: si "srotola") e diventa la scheda del progetto;
+// da lì si passa al lavoro precedente o successivo con una dissolvenza a rumore e un bordo blu e rosso.
+import * as THREE from 'three';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const hexRGB = (h) => { const n = parseInt(h.slice(1), 16); return new THREE.Vector3((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
+
+const VERT = /* glsl */`
+uniform vec4 uFrom, uTo;
+uniform vec2 uRes, uClick;
+uniform float uProg, uVel;
+varying vec2 vUv;
+varying float vWave, vP;
+void main() {
+  vUv = uv;
+  // ogni vertice parte in ritardo in base alla distanza dal punto toccato: il piano si srotola da lì
+  float d = distance(uv, uClick);
+  float p = clamp(uProg * 1.55 - d * 0.42, 0., 1.);
+  p = p * p * (3. - 2. * p);
+  vec4 r = mix(uFrom, uTo, p);
+  vec2 px = r.xy + vec2(uv.x, 1. - uv.y) * r.zw;
+  // un'onda che si allarga dal punto toccato mentre si apre
+  float w = sin(3.14159265 * p);
+  vec2 c = r.xy + vec2(uClick.x, 1. - uClick.y) * r.zw;
+  vec2 dir = px - c;
+  float L = length(dir) + 1e-3;
+  px += dir / L * sin(L * 0.016 - uProg * 8.) * w * 16.;
+  // scroll: il piano si piega come un foglio, il centro resta un poco indietro
+  px.y += sin(uv.x * 3.14159265) * uVel * (1. - p);
+  vWave = w; vP = p;
+  gl_Position = vec4(px.x / uRes.x * 2. - 1., 1. - px.y / uRes.y * 2., 0., 1.);
+}`;
+
+const FRAG = /* glsl */`
+uniform sampler2D uTex, uTex2;
+uniform vec2 uImg, uImg2, uPlane, uMouse, uClick;
+uniform float uReveal, uMix, uMixDir, uHover, uVel, uTime, uPar, uPan, uAlpha, uRad;
+uniform vec3 uA, uB;
+varying vec2 vUv;
+varying float vWave, vP;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y);
+}
+float fbm(vec2 p) { return noise(p) * .6 + noise(p * 2.1) * .3 + noise(p * 4.3) * .1; }
+// "cover" come object-fit, con zoom e spostamento entro il margine che resta fuori
+vec2 cover(vec2 uv, vec2 img, float zoom, vec2 off) {
+  float pr = uPlane.x / uPlane.y, ir = img.x / img.y;
+  vec2 s = pr > ir ? vec2(1., ir / pr) : vec2(pr / ir, 1.);
+  s /= zoom;
+  return (uv - .5) * s + .5 + off * (1. - s) * .5;
+}
+vec3 tex3(sampler2D t, vec2 uv, vec2 sh) {
+  return vec3(texture2D(t, uv + sh).r, texture2D(t, uv).g, texture2D(t, uv - sh).b);
+}
+void main() {
+  vec2 uv = vUv;
+  // si apre dai due angoli: blu in alto a sinistra, rosso in basso a destra; il bordo di rumore si tinge
+  float dA = distance(uv, vec2(0., 1.)), dB = distance(uv, vec2(1., 0.));
+  float n = fbm(uv * 5. + uTime * .04) * .26;
+  float edge = uReveal * 1.42 - min(dA, dB) - n; // a 1 anche gli angoli lontani sono pieni
+  float a = smoothstep(0., .012, edge);
+  float band = (1. - smoothstep(0., .1, edge)) * a;
+  vec3 tint = dA < dB ? uA : uB;
+
+  // lente liquida sotto il puntatore (solo con il piano nella pagina)
+  vec2 asp = vec2(uPlane.x / uPlane.y, 1.);
+  vec2 dm = uv - uMouse;
+  float dl = length(dm * asp);
+  float lens = uHover * (1. - smoothstep(0., .32, dl)) * (1. - vP);
+  vec2 u1 = uv - dm * lens * .14 + normalize(dm + 1e-4) * sin(dl * 46. - uTime * 5.) * lens * .004;
+
+  float zoom = mix(1.1 + .05 * uHover, 1.02, vP);
+  vec2 off = vec2(uPan, clamp(uPar, -1., 1.));
+  vec2 sh = vec2(0., clamp(uVel, -50., 50.) * .00045) + (uv - uClick) * vWave * .025;
+
+  // passaggio al lavoro accanto: la scena attuale scivola e si spegne, la nuova entra da un bordo di rumore
+  float t = uMixDir > 0. ? 1. - uv.x : uv.x;
+  float nm = fbm(uv * vec2(3., 6.) + 3.7) * .34;
+  float e2 = uMix * 1.42 - t - nm;
+  float k = smoothstep(0., .015, e2);
+  float band2 = (1. - smoothstep(0., .12, e2)) * k * step(.001, uMix) * step(uMix, .999);
+  vec2 slide = vec2(uMixDir * uMix * .08, 0.);
+  vec3 c1 = tex3(uTex, cover(u1 + slide, uImg, zoom + uMix * .12, off), sh + vec2(uMix * .01, 0.));
+  c1 *= 1. - uMix * .55;
+  vec3 col = c1;
+  if (uMix > .001) {
+    vec2 slide2 = vec2(-uMixDir * (1. - uMix) * .1, 0.);
+    vec3 c2 = tex3(uTex2, cover(uv + slide2, uImg2, 1.02 + (1. - uMix) * .14, off), vec2((1. - uMix) * .012, 0.));
+    col = mix(col, c2, k);
+    col += band2 * mix(uA, uB, uv.y) * 1.4;
+  }
+  // un filo di colore in meno a riposo, pieno sotto il puntatore e a tutto schermo
+  float g = dot(col, vec3(.299, .587, .114));
+  col = mix(vec3(g), col, .82 + .18 * max(uHover, vP));
+  col += band * tint * 1.5;
+  col = mix(col, tint, band * .35);
+  // angoli arrotondati come i riquadri della pagina
+  vec2 q = abs(uv - .5) * uPlane - (uPlane * .5 - uRad);
+  float sd = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRad; // negativa dentro: piena anche con raggio zero
+  a *= 1. - smoothstep(-1., 1., sd);
+  gl_FragColor = vec4(col, a * uAlpha);
+}`;
+
+export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
+  const root = $('.pf');
+  const cv = $('.wk__gl');
+  const pv = $('.pv');
+  if (!root || !cv || !pv) return null;
+  const items = $$('.pfi', root).map((li, k) => ({
+    k, li, a: $('.pfc', li), media: $('.pfc__media', li), img: $('img', li),
+    name: $('.pfm__name', li).textContent, n: $('.pfm__n', li).textContent,
+    cat: $('.pfm__cat', li).textContent, line: $('.pfm__line', li).textContent, tag: $('.pfm__tag', li).textContent,
+    href: $('.pfc', li).href,
+  }));
+  const N = items.length;
+  // chiudendo la scheda si torna indietro nella cronologia: il browser non deve rimettere la vecchia posizione
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
+  } catch (e) { return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.75));
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace; // i colori delle immagini passano così come sono
+  renderer.setClearColor(0x000000, 0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.Camera(); // i vertici sono già in coordinate dello schermo
+  const geo = new THREE.PlaneGeometry(1, 1, isMobile ? 32 : 48, isMobile ? 22 : 32);
+  const res = new THREE.Vector2(window.innerWidth, window.innerHeight);
+  const blue = hexRGB('#4f7dff'), red = hexRGB('#ff525c');
+  const blank = new THREE.DataTexture(new Uint8Array([10, 10, 12, 255]), 1, 1);
+  blank.needsUpdate = true;
+  const loader = new THREE.TextureLoader();
+
+  items.forEach((it) => {
+    const u = {
+      uTex: { value: blank }, uTex2: { value: blank }, uImg: { value: new THREE.Vector2(16, 10) }, uImg2: { value: new THREE.Vector2(16, 10) },
+      uFrom: { value: new THREE.Vector4() }, uTo: { value: new THREE.Vector4() }, uRes: { value: res },
+      uPlane: { value: new THREE.Vector2(1, 1) }, uClick: { value: new THREE.Vector2(0.5, 0.5) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+      uProg: { value: 0 }, uVel: { value: 0 }, uReveal: { value: 0 }, uMix: { value: 0 }, uMixDir: { value: 1 }, uHover: { value: 0 },
+      uTime: { value: 0 }, uPar: { value: 0 }, uPan: { value: 0 }, uAlpha: { value: 1 }, uRad: { value: 6 },
+      uA: { value: blue }, uB: { value: red },
+    };
+    const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    scene.add(mesh);
+    Object.assign(it, { u, mesh, tex: null, rev: 0, hov: 0, rect: null });
+    loader.load(it.img.currentSrc || it.img.src, (tex) => {
+      tex.minFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.colorSpace = THREE.NoColorSpace;
+      it.tex = tex;
+      u.uTex.value = tex;
+      u.uImg.value.set(tex.image.width, tex.image.height);
+      it.a.classList.add('is-gl'); // da qui l'immagine la disegna il piano: quella della pagina si nasconde
+    });
+  });
+
+  // ---- stato della pagina: velocità dello scroll, puntatore, lavoro più vicino al centro ----
+  const st = { y: 0, guard: 0, vel: 0, hover: -1, mx: 0, my: 0, active: -1, open: -1, busy: false, on: false, drawn: false, t0: performance.now() };
+  const toRect = () => {
+    const w = window.innerWidth, h = window.innerHeight;
+    // su telefono l'immagine aperta occupa la parte alta, sotto restano i testi
+    return w <= 760 ? [0, 0, w, Math.round(h * 0.56)] : [0, 0, w, h];
+  };
+
+  const wkc = $('.wkc');
+  const qx = wkc ? gsap.quickTo(wkc, 'x', { duration: 0.35, ease: 'power3.out' }) : null;
+  const qy = wkc ? gsap.quickTo(wkc, 'y', { duration: 0.35, ease: 'power3.out' }) : null;
+  window.addEventListener('pointermove', (e) => {
+    st.mx = e.clientX; st.my = e.clientY;
+    if (e.pointerType === 'touch') return;
+    const c = st.open < 0 && e.target.closest ? e.target.closest('.pfc') : null;
+    st.hover = c ? Number(c.dataset.k) : -1;
+    if (wkc) {
+      wkc.classList.toggle('is-on', !!c);
+      qx(e.clientX); qy(e.clientY);
+    }
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { st.hover = -1; wkc && wkc.classList.remove('is-on'); });
+
+  function frame() {
+    const now = performance.now(), time = (now - st.t0) / 1000;
+    const vh = window.innerHeight;
+    const rr = root.getBoundingClientRect();
+    const inView = rr.top < vh && rr.bottom > 0;
+    if (!inView && st.open < 0 && !st.busy) {
+      if (st.drawn) { renderer.clear(); st.drawn = false; }
+      st.active = -1;
+      return;
+    }
+    const lenis = getLenis && getLenis();
+    const v = lenis && st.open < 0 ? lenis.velocity || 0 : 0;
+    st.vel += (clamp(v, -70, 70) - st.vel) * 0.12;
+    let best = -1, bd = Infinity;
+    const [tx, ty, tw, th] = toRect();
+    for (const it of items) {
+      const r = it.media.getBoundingClientRect();
+      it.rect = r;
+      const u = it.u;
+      u.uFrom.value.set(r.left, r.top, r.width, r.height);
+      u.uTo.value.set(tx, ty, tw, th);
+      // apertura legata alla posizione: il riquadro si apre mentre sale dal fondo dello schermo, e si richiude scendendo
+      const goal = clamp((vh - r.top) / (vh * 0.5), 0, 1);
+      it.rev += (goal - it.rev) * 0.14;
+      if (st.open < 0 || it.k !== st.open) u.uReveal.value = it.rev;
+      else u.uReveal.value = 1;
+      const hovGoal = st.hover === it.k ? 1 : 0;
+      it.hov += (hovGoal - it.hov) * 0.1;
+      u.uHover.value = it.hov;
+      if (st.hover === it.k) u.uMouse.value.set((st.mx - r.left) / r.width, 1 - (st.my - r.top) / r.height);
+      u.uPar.value = ((r.top + r.height / 2) - vh / 2) / vh * 1.6;
+      u.uVel.value = st.vel * 0.55;
+      u.uTime.value = time;
+      // misura del piano per la copertura e gli angoli: quella del riquadro, poi quella dello schermo
+      const p = u.uProg.value, e = p * p * (3 - 2 * p);
+      u.uPlane.value.set(r.width + (tw - r.width) * e, r.height + (th - r.height) * e);
+      u.uRad.value = 6 * (1 - e);
+      const vis = r.bottom > -60 && r.top < vh + 60;
+      it.mesh.visible = !!it.tex && (vis || it.k === st.open || p > 0.001) && u.uAlpha.value > 0.002;
+      const d = Math.abs(r.top + r.height / 2 - vh / 2);
+      if (vis && d < bd) { bd = d; best = it.k; }
+    }
+    if (best !== st.active && st.open < 0) {
+      const prev = st.active;
+      st.active = best;
+      if (onActive) onActive(best, prev);
+    }
+    renderer.render(scene, camera);
+    st.drawn = true;
+  }
+  gsap.ticker.add(frame);
+
+  window.addEventListener('resize', () => {
+    res.set(window.innerWidth, window.innerHeight);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+  });
+  renderer.setSize(window.innerWidth, window.innerHeight, false);
+
+  // ---- scheda del progetto ----
+  const el = {
+    n: $('.js-pv-n', pv), name: $('.js-pv-name', pv), cat: $('.js-pv-cat', pv), line: $('.js-pv-line', pv), tag: $('.js-pv-tag', pv),
+    visit: $('.js-pv-visit', pv), idx: $('.js-pv-idx', pv), close: $('.js-pv-close', pv), prev: $('.js-pv-prev', pv), next: $('.js-pv-next', pv),
+    shade: $('.pv__shade', pv), hint: $('.pv__hint', pv), info: $('.pv__info', pv), nav: $('.pv__nav', pv),
+  };
+  const two = (v) => String(v + 1).padStart(2, '0');
+  function fill(it) {
+    el.n.textContent = it.n;
+    el.name.textContent = '';
+    el.name.setAttribute('aria-label', it.name);
+    [...it.name].forEach((ch) => {
+      const s = document.createElement('span');
+      s.className = 'pv__ch';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = ch === ' ' ? ' ' : ch;
+      el.name.appendChild(s);
+    });
+    el.cat.textContent = it.cat;
+    el.line.textContent = it.line;
+    el.tag.textContent = it.tag;
+    el.visit.href = it.href;
+    el.visit.setAttribute('aria-label', `Visit the ${it.name} site (opens in a new tab)`);
+    el.idx.textContent = `${two(it.k)} / ${String(N).padStart(2, '0')}`;
+  }
+  const textIn = (delay = 0) => gsap.timeline({ delay })
+    .fromTo($$('.pv__ch', el.name), { yPercent: 110, rotate: 6 }, { yPercent: 0, rotate: 0, duration: 1.1, ease: 'expo.out', stagger: 0.035 }, 0)
+    .fromTo([el.n, el.cat, el.line, el.tag, el.visit], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, 0.15);
+  const textOut = () => gsap.timeline()
+    .to($$('.pv__ch', el.name), { yPercent: -110, duration: 0.45, ease: 'power3.in', stagger: 0.015 }, 0)
+    .to([el.n, el.cat, el.line, el.tag, el.visit], { autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in', stagger: 0.03 }, 0);
+
+  let panTw = null, lastFocus = null, fromHistory = false;
+  function setTop(it) {
+    items.forEach((o) => { o.mesh.renderOrder = o === it ? 10 : 0; });
+  }
+  function startPan(it) {
+    if (panTw) panTw.kill();
+    it.u.uPan.value = 0;
+    // a tutto schermo l'immagine scorre piano da un lato all'altro: su telefono se ne vede tutta la larghezza
+    panTw = gsap.timeline({ repeat: -1, yoyo: true }).to(it.u.uPan, { value: -1, duration: 7, ease: 'sine.inOut' }).to(it.u.uPan, { value: 1, duration: 14, ease: 'sine.inOut' });
+  }
+
+  function holdY() {
+    if (performance.now() > st.guard || Math.abs(window.scrollY - st.y) <= 1) return;
+    const lenis = getLenis && getLenis();
+    if (lenis) lenis.scrollTo(st.y, { immediate: true, force: true });
+    window.scrollTo(0, st.y);
+  }
+  window.addEventListener('scroll', holdY, { passive: true });
+
+  function open(k, cx, cy) {
+    const it = items[k];
+    if (st.open >= 0 || st.busy || !it || !it.tex) return false;
+    st.busy = true; st.open = k; st.hover = -1; st.y = Math.round(window.scrollY);
+    lastFocus = document.activeElement;
+    wkc && wkc.classList.remove('is-on');
+    const lenis = getLenis && getLenis();
+    if (lenis) lenis.stop();
+    document.body.classList.add('pv-open');
+    cv.classList.add('is-top');
+    setTop(it);
+    const r = it.media.getBoundingClientRect();
+    const ux = cx === undefined ? 0.5 : clamp((cx - r.left) / r.width, 0, 1);
+    const uy = cy === undefined ? 0.5 : clamp(1 - (cy - r.top) / r.height, 0, 1);
+    it.u.uClick.value.set(ux, uy);
+    fill(it);
+    pv.hidden = false;
+    gsap.set([el.n, el.cat, el.line, el.tag, el.visit], { autoAlpha: 0 });
+    gsap.set($$('.pv__ch', el.name), { yPercent: 110 });
+    gsap.set([el.close, el.nav, el.hint], { autoAlpha: 0 });
+    sfx && sfx.whoosh(-0.5, 0.5, 0.1, 1.3);
+    sfx && sfx.open && sfx.open();
+    items.forEach((o) => { if (o !== it) gsap.to(o.u.uAlpha, { value: 0, duration: 0.6, ease: 'power2.out', overwrite: true }); });
+    gsap.to(root, { '--pf-dim': 1, duration: 0.6, ease: 'power2.out' });
+    gsap.timeline({ onComplete: () => { st.busy = false; } })
+      .to(it.u.uProg, { value: 1, duration: 1.7, ease: 'power3.inOut' }, 0)
+      .to(el.shade, { autoAlpha: 1, duration: 0.9, ease: 'power2.out' }, 0.8)
+      .add(textIn(), 1.05)
+      .to([el.close, el.nav, el.hint], { autoAlpha: 1, duration: 0.7, ease: 'power2.out', stagger: 0.08 }, 1.25)
+      .add(() => startPan(it), 1.7);
+    gsap.delayedCall(0.05, () => el.close.focus({ preventScroll: true }));
+    if (!fromHistory) history.pushState({ pv: k }, '');
+    fromHistory = false;
+    return true;
+  }
+
+  function close(viaHistory = false) {
+    if (st.open < 0 || st.busy) return;
+    const it = items[st.open];
+    st.busy = true;
+    st.guard = performance.now() + 900;
+    holdY();
+    if (panTw) { panTw.kill(); panTw = null; }
+    sfx && sfx.whoosh(0.5, -0.5, 0.08, 1.1);
+    // si richiude al centro del riquadro se si è arrivati scorrendo tra i lavori
+    const tl = gsap.timeline({ onComplete: () => {
+      pv.hidden = true;
+      cv.classList.remove('is-top');
+      document.body.classList.remove('pv-open');
+      st.open = -1; st.busy = false;
+      it.u.uPan.value = 0;
+      const lenis = getLenis && getLenis();
+      if (lenis) lenis.start();
+      (it.a || lastFocus) && (it.a || lastFocus).focus({ preventScroll: true });
+    } });
+    tl.add(textOut(), 0)
+      .to([el.close, el.nav, el.hint, el.shade], { autoAlpha: 0, duration: 0.45, ease: 'power2.in' }, 0)
+      .to(it.u.uPan, { value: 0, duration: 0.8, ease: 'power2.inOut' }, 0)
+      .to(it.u.uProg, { value: 0, duration: 1.35, ease: 'power3.inOut' }, 0.3)
+      .add(() => items.forEach((o) => { if (o !== it) gsap.to(o.u.uAlpha, { value: 1, duration: 0.8, ease: 'power2.out', overwrite: true }); }), 1.0)
+      .to(root, { '--pf-dim': 0, duration: 0.8, ease: 'power2.out' }, 1.0);
+    if (!viaHistory && history.state && history.state.pv !== undefined) { ignorePop = true; history.back(); }
+  }
+
+  function go(dir) {
+    if (st.open < 0 || st.busy) return;
+    const a = items[st.open], b = items[(st.open + dir + N) % N];
+    if (!b.tex) return;
+    st.busy = true;
+    if (panTw) { panTw.kill(); panTw = null; }
+    sfx && sfx.stretch && sfx.stretch(b.k);
+    sfx && sfx.whoosh(dir > 0 ? 0.6 : -0.6, dir > 0 ? -0.6 : 0.6, 0.07, 0.9);
+    a.u.uTex2.value = b.tex;
+    a.u.uImg2.value.copy(b.u.uImg.value);
+    a.u.uMixDir.value = dir;
+    a.u.uMix.value = 0;
+    const lenis = getLenis && getLenis();
+    gsap.timeline({ onComplete: () => {
+      // il piano del nuovo lavoro prende il posto di quello attuale, già aperto
+      b.u.uProg.value = 1; b.u.uAlpha.value = 1; b.u.uClick.value.set(0.5, 0.5); b.u.uPan.value = a.u.uPan.value;
+      setTop(b);
+      a.u.uProg.value = 0; a.u.uMix.value = 0; a.u.uAlpha.value = 0; a.u.uPan.value = 0;
+      st.open = b.k;
+      // sotto, la pagina si sposta sul lavoro nuovo: chiudendo si torna lì
+      if (lenis) {
+        const r = b.media.getBoundingClientRect();
+        const y = Math.round(window.scrollY + r.top + r.height / 2 - window.innerHeight / 2);
+        lenis.scrollTo(y, { immediate: true, force: true });
+        window.scrollTo(0, y);
+        st.y = y;
+      }
+      history.replaceState({ pv: b.k }, '');
+      st.busy = false;
+      startPan(b);
+    } })
+      .add(textOut(), 0)
+      .to(a.u.uPan, { value: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+      .to(a.u.uMix, { value: 1, duration: 1.25, ease: 'power3.inOut' }, 0.1)
+      .add(() => fill(b), 0.55)
+      .add(() => { textIn(); }, 0.62);
+  }
+
+  // comandi della scheda: chiudi, precedente, successivo; rotella o dito: un gesto, un lavoro; Esc e frecce
+  el.close.addEventListener('click', () => close());
+  el.prev.addEventListener('click', () => go(-1));
+  el.next.addEventListener('click', () => go(1));
+  let ignorePop = false;
+  window.addEventListener('popstate', () => {
+    st.guard = Math.max(st.guard, performance.now() + 900);
+    holdY();
+    if (ignorePop) { ignorePop = false; return; }
+    if (st.open >= 0) close(true);
+  });
+  let wAcc = 0, wLast = 0, wLock = 0;
+  pv.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now - wLast > 220) wAcc = 0;
+    wLast = now;
+    if (now < wLock || st.busy) return;
+    wAcc += e.deltaY + e.deltaX;
+    if (Math.abs(wAcc) > 30) { go(Math.sign(wAcc)); wAcc = 0; wLock = now + 1400; }
+  }, { passive: false });
+  let tx0 = null, ty0 = 0;
+  pv.addEventListener('touchstart', (e) => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; }, { passive: true });
+  pv.addEventListener('touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  pv.addEventListener('touchend', (e) => {
+    if (tx0 === null) return;
+    const t = e.changedTouches[0], dx = tx0 - t.clientX, dy = ty0 - t.clientY;
+    tx0 = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return;
+    go(Math.sign(Math.abs(dx) > Math.abs(dy) ? dx : dy));
+  });
+  window.addEventListener('keydown', (e) => {
+    if (st.open < 0) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); go(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); go(-1); }
+    else if (e.key === 'Tab') {
+      // il focus resta dentro la scheda
+      const f = $$('button, a', pv).filter((x) => x.offsetParent !== null);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  // click sul lavoro: invece di uscire dal sito, il lavoro si apre qui (con Ctrl o Cmd resta il link vero)
+  items.forEach((it) => it.a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0 || !it.tex) return;
+    e.preventDefault();
+    const kb = e.detail === 0; // da tastiera: si apre dal centro
+    open(it.k, kb ? undefined : e.clientX, kb ? undefined : e.clientY);
+  }));
+
+  return {
+    isOpen: () => st.open >= 0,
+    active: () => st.active,
+    open, close,
+  };
+}
