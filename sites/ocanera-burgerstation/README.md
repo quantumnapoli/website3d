@@ -109,6 +109,16 @@ dito, con scatto sulla foto più vicina, suggerimento "Scorri · tocca per ingra
 su desktop resta lo scorrimento a scroll. Un tocco o un clic su una foto la apre a schermo intero (viewer con frecce, swipe
 orizzontale, tasti freccia, Esc, tocco sullo sfondo per chiudere, contatore 1/7 e didascalia).
 
+Dodicesima revisione (testuale):
+
+> metti anche effetti GSAP al viewer delle foto
+
+Come è stata letta: il viewer si apre dalla miniatura toccata (posizione, misura e inclinazione) e vi ritorna alla chiusura;
+la foto segue il dito mentre si trascina (di lato cambia foto, verso il basso chiude con dissolvenza); il cambio foto fa
+uscire quella attuale ruotando ed entrare la nuova sfocata e in bianco e nero che si "sviluppa"; la didascalia si ricompone
+mescolando le lettere, il contatore rotola, il puntino attivo si allunga e la foto ha un lento zoom; con il mouse la cornice
+si inclina in 3D con un riflesso che segue il puntatore.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.

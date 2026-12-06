@@ -255,10 +255,15 @@ a.is-tap .roll > span, button.is-tap .roll > span { transform: translateY(calc(-
 .gallery--native .gallery__hint { display: flex; position: sticky; left: var(--gutter); width: max-content; }
 
 /* viewer: foto a tutto schermo su fondo nero, si cambia col dito o con le frecce */
-.lightbox { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(8,8,8,.96); color: var(--white); overflow: hidden; touch-action: pan-y; }
+.lightbox { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(8,8,8,.96); color: var(--white); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
 .lightbox::backdrop { background: transparent; }
 .lightbox__fig { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; align-content: center; gap: 18px; padding: 80px 16px 90px; pointer-events: none; }
-.lightbox__img { width: min(92vw, 640px); max-height: 66dvh; object-fit: contain; border-radius: 18px; box-shadow: 0 0 0 3px var(--yellow), 0 40px 90px rgba(0,0,0,.6); background: var(--black); will-change: transform; }
+.lightbox__frame { position: relative; width: min(92vw, 640px, 66dvh); aspect-ratio: 1; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 3px var(--yellow), 0 40px 90px rgba(0,0,0,.6); background: var(--black); will-change: transform; }
+.lightbox__img { display: block; width: 100%; height: 100%; object-fit: cover; will-change: transform; }
+/* riflesso che segue il mouse sulla cornice */
+.lightbox__frame::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--sx, 30%) var(--sy, 20%), rgba(255,255,255,.3), transparent 55%); mix-blend-mode: soft-light; }
+.lightbox__dots { position: absolute; left: 0; right: 0; bottom: 62px; display: flex; justify-content: center; align-items: center; gap: 6px; pointer-events: none; }
+.lightbox__dots i { display: block; width: 8px; height: 8px; border-radius: 4px; background: var(--yellow); opacity: .4; }
 .lightbox__cap { max-width: min(92vw, 560px); text-align: center; font: 700 15px/1.35 var(--text); color: rgba(255,255,255,.78); }
 .lightbox__close { position: absolute; top: 14px; right: var(--gutter); z-index: 2; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 999px; background: var(--yellow); color: var(--black); font: 800 13px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; }
 .lightbox__nav { position: absolute; top: 50%; z-index: 2; translate: 0 -50%; width: 56px; height: 56px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); background: rgba(8,8,8,.5); color: var(--white); font: 400 24px/1 var(--text); display: grid; place-items: center; transition: background-color .3s, color .3s, border-color .3s; }
@@ -375,7 +380,8 @@ html.lightbox-open { overflow: hidden; }
   .lightbox__nav { top: auto; bottom: 14px; translate: 0; width: 52px; height: 52px; }
   .lightbox__nav--prev { left: var(--gutter); }
   .lightbox__nav--next { right: var(--gutter); }
-  .lightbox__img { max-height: 60dvh; }
+  .lightbox__frame { width: min(92vw, 60dvh); }
+  .lightbox__dots { bottom: 74px; }
   .orari table { font-size: 15px; }
   .orari th { font-size: 13px; letter-spacing: .06em; }
   .tile:nth-child(odd) { margin-top: 22px; }

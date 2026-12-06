@@ -891,39 +891,89 @@ function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
   }
 }
 
-// viewer: un tocco (o clic, o Invio) apre la foto a tutto schermo; si cambia col dito, le frecce o la tastiera
+// viewer: un tocco (o clic, o Invio) apre la foto dal punto in cui sta, a tutto schermo.
+// Si cambia col dito (la foto segue il dito), con le frecce o con la tastiera; trascinandola in basso si chiude.
 {
   const dlg = $('.lightbox');
+  const frame = $('.lightbox__frame', dlg);
   const img = $('.lightbox__img', dlg);
   const cap = $('.lightbox__cap', dlg);
   const count = $('.lightbox__count', dlg);
+  const dotsBox = $('.lightbox__dots', dlg);
   const tiles = $$('.tile');
-  let i = 0, opener = null, busy = false;
-  const show = (n, dir = 0) => {
+  const dots = tiles.map(() => dotsBox.appendChild(document.createElement('i')));
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let i = 0, busy = false, kb = null;
+
+  const setContent = (n) => {
     i = (n + tiles.length) % tiles.length;
     const src = $('img', tiles[i]);
-    const set = () => { img.src = src.currentSrc || src.src; img.alt = src.alt; cap.textContent = src.alt; count.textContent = `${i + 1} / ${tiles.length}`; };
-    if (!dir || reducedMotion) { set(); return; }
-    if (busy) return; busy = true;
-    gsap.to(img, { x: -dir * 80, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: () => {
-      set();
-      gsap.fromTo(img, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'expo.out', onComplete: () => { busy = false; } });
-    } });
+    img.src = src.currentSrc || src.src; img.alt = src.alt;
+    cap.textContent = src.alt; delete cap.dataset.final; cap.removeAttribute('aria-label');
+    count.textContent = `${i + 1} / ${tiles.length}`;
   };
+  // il puntino attivo si allunga; le didascalie si ricompongono mescolando le lettere
+  const paintDots = (instant) => dots.forEach((d, k) => gsap.to(d, { width: k === i ? 28 : 8, opacity: k === i ? 1 : 0.4, duration: instant ? 0 : 0.5, ease: 'expo.out', overwrite: true }));
+  const capIn = () => { if (!reducedMotion) scramble(cap, { duration: 0.7 }); };
+  const slowZoom = () => { kb?.kill(); if (!reducedMotion) kb = gsap.to(img, { scale: 1.1, duration: 9, ease: 'sine.out' }); };
+
+  // cambio foto: quella attuale esce ruotando, la nuova entra dal lato opposto, sgranata e in bianco e nero, poi si "sviluppa"
+  function go(dir) {
+    if (busy) return;
+    if (reducedMotion) { setContent(i + dir); paintDots(true); return; }
+    busy = true; kb?.kill();
+    gsap.timeline({ onComplete: () => { busy = false; gsap.set(frame, { clearProps: 'filter' }); slowZoom(); } })
+      .to(frame, { x: -dir * innerWidth * 0.4, rotate: -dir * 12, scale: 0.86, opacity: 0, duration: 0.32, ease: 'power3.in' })
+      .add(() => { setContent(i + dir); paintDots(); capIn(); })
+      .fromTo(frame, { x: dir * innerWidth * 0.4, rotate: dir * 12, scale: 0.86, opacity: 0 }, { x: 0, rotate: 0, scale: 1, opacity: 1, duration: 0.75, ease: 'expo.out' })
+      .fromTo(img, { scale: 1.45, filter: 'grayscale(1) contrast(1.4) blur(6px)' }, { scale: 1, filter: 'grayscale(0) contrast(1) blur(0px)', duration: 1.1, ease: 'expo.out' }, '<')
+      .fromTo(count, { yPercent: dir * 120, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, ease: 'back.out(2)' }, '<0.1');
+  }
+
+  // apertura: la cornice parte dalla miniatura (posizione, misura e inclinazione) e si allarga
   function open(n, from) {
-    opener = from; show(n);
+    setContent(n); paintDots(true);
     dlg.showModal(); lenis?.stop(); root.classList.add('lightbox-open');
-    if (!reducedMotion) {
-      gsap.fromTo(dlg, { opacity: 0 }, { opacity: 1, duration: 0.3 });
-      gsap.fromTo(img, { scale: 0.7, rotate: -4, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
-      gsap.from('.lightbox__close, .lightbox__nav, .lightbox__count', { y: 20, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out', delay: 0.15 });
+    if (reducedMotion) return;
+    busy = true;
+    const t = tiles[n].getBoundingClientRect(), f = frame.getBoundingClientRect();
+    gsap.fromTo(dlg, { opacity: 0 }, { opacity: 1, duration: 0.35 });
+    gsap.timeline({ onComplete: () => { busy = false; slowZoom(); } })
+      .fromTo(frame, {
+        x: t.left + t.width / 2 - (f.left + f.width / 2), y: t.top + t.height / 2 - (f.top + f.height / 2),
+        scale: t.width / f.width, rotate: gsap.getProperty(tiles[n], 'rotation') || 0,
+      }, { x: 0, y: 0, scale: 1, rotate: 0, duration: 0.85, ease: 'expo.out' })
+      .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 0.85, ease: 'expo.out' }, 0)
+      .add(capIn, 0.35)
+      .from('.lightbox__close, .lightbox__nav, .lightbox__count', { y: 24, opacity: 0, scale: 0.8, duration: 0.55, stagger: 0.06, ease: 'back.out(2)' }, 0.3)
+      .from(dots, { scaleX: 0, opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power3.out' }, 0.45);
+  }
+
+  // chiusura: la cornice torna alla miniatura (se è ancora a schermo), altrimenti si dissolve rimpicciolendo
+  function close() {
+    if (busy && !reducedMotion) return;
+    const done = () => {
+      dlg.close(); lenis?.start(); root.classList.remove('lightbox-open');
+      gsap.set([dlg, frame, img, '.lightbox__close', '.lightbox__nav', '.lightbox__count', '.lightbox__dots', '.lightbox__cap'], { clearProps: 'all' });
+      gsap.set(frame, { transformPerspective: 1100 }); busy = false;
+      tiles[i].focus({ preventScroll: true });
+    };
+    if (reducedMotion) return done();
+    busy = true; kb?.kill();
+    const t = tiles[i].getBoundingClientRect(), f = frame.getBoundingClientRect();
+    const seen = t.bottom > 0 && t.top < innerHeight && t.right > 0 && t.left < innerWidth;
+    gsap.to('.lightbox__close, .lightbox__nav, .lightbox__count, .lightbox__dots, .lightbox__cap', { opacity: 0, duration: 0.2 });
+    if (seen) {
+      gsap.timeline({ onComplete: done })
+        .to(frame, { x: `+=${t.left + t.width / 2 - (f.left + f.width / 2)}`, y: `+=${t.top + t.height / 2 - (f.top + f.height / 2)}`, scale: gsap.getProperty(frame, 'scale') * (t.width / f.width), rotate: gsap.getProperty(tiles[i], 'rotation') || 0, rotationX: 0, rotationY: 0, duration: 0.6, ease: 'expo.inOut' }, 0)
+        .to(dlg, { opacity: 0, duration: 0.35, ease: 'power2.in' }, 0.25);
+    } else {
+      gsap.timeline({ onComplete: done })
+        .to(frame, { scale: 0.7, opacity: 0, duration: 0.35, ease: 'power3.in' }, 0)
+        .to(dlg, { opacity: 0, duration: 0.3 }, 0.1);
     }
   }
-  function close() {
-    const done = () => { dlg.close(); lenis?.start(); root.classList.remove('lightbox-open'); opener?.focus({ preventScroll: true }); };
-    if (reducedMotion) return done();
-    gsap.to(dlg, { opacity: 0, duration: 0.25, onComplete: done });
-  }
+
   tiles.forEach((t, n) => {
     t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-label', `Ingrandisci: ${$('img', t).alt}`);
     // un trascinamento della galleria non deve aprire la foto: conta solo un tocco quasi fermo
@@ -933,19 +983,64 @@ function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
     t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(n, t); } });
   });
   $('.lightbox__close', dlg).addEventListener('click', close);
-  $('.lightbox__nav--prev', dlg).addEventListener('click', () => show(i - 1, -1));
-  $('.lightbox__nav--next', dlg).addEventListener('click', () => show(i + 1, 1));
+  $('.lightbox__nav--prev', dlg).addEventListener('click', () => go(-1));
+  $('.lightbox__nav--next', dlg).addEventListener('click', () => go(1));
   dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
-  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1, -1); if (e.key === 'ArrowRight') show(i + 1, 1); });
-  // un tocco sullo sfondo chiude; uno swipe orizzontale cambia foto
-  let sw = null;
-  dlg.addEventListener('pointerdown', (e) => { sw = { x: e.clientX, y: e.clientY, t: e.target }; });
-  dlg.addEventListener('pointerup', (e) => {
-    if (!sw) return;
-    const dx = e.clientX - sw.x, dy = e.clientY - sw.y, hit = sw.t; sw = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) show(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-    else if (Math.hypot(dx, dy) < 10 && !hit.closest('button')) close();
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1); });
+
+  // mouse: la cornice si inclina in 3D verso il puntatore e il riflesso la segue
+  gsap.set(frame, { transformPerspective: 1100 });
+  const rx = gsap.quickTo(frame, 'rotationX', { duration: 0.6, ease: 'power3' });
+  const ry = gsap.quickTo(frame, 'rotationY', { duration: 0.6, ease: 'power3' });
+  const tiltReset = () => { rx(0); ry(0); };
+
+  // dito o mouse trascinato: la foto segue il gesto. Di lato cambia foto, in basso chiude, un tocco fuori la chiude.
+  let drag = null;
+  dlg.addEventListener('pointerdown', (e) => {
+    if (busy || e.target.closest('button')) { drag = null; return; }
+    drag = { x: e.clientX, y: e.clientY, axis: null };
+    tiltReset();
   });
+  dlg.addEventListener('pointermove', (e) => {
+    if (!drag) {
+      if (fine && !reducedMotion && e.pointerType === 'mouse' && !busy) {
+        const r = frame.getBoundingClientRect();
+        const nx = (e.clientX - (r.left + r.width / 2)) / innerWidth, ny = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+        ry(gsap.utils.clamp(-14, 14, nx * 30)); rx(gsap.utils.clamp(-10, 10, -ny * 22));
+        frame.style.setProperty('--sx', `${gsap.utils.clamp(0, 100, ((e.clientX - r.left) / r.width) * 100)}%`);
+        frame.style.setProperty('--sy', `${gsap.utils.clamp(0, 100, ((e.clientY - r.top) / r.height) * 100)}%`);
+      }
+      return;
+    }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.axis && Math.hypot(dx, dy) > 8) { drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; kb?.kill(); }
+    if (drag.axis === 'x') gsap.set(frame, { x: dx, rotate: dx * 0.05, scale: 1 - Math.min(Math.abs(dx) / 1400, 0.1) });
+    else if (drag.axis === 'y') {
+      const y = dy > 0 ? dy : dy * 0.25;
+      gsap.set(frame, { y, scale: 1 - Math.min(Math.abs(y) / 900, 0.25) });
+      gsap.set(dlg, { opacity: 1 - Math.min(Math.abs(y) / 520, 0.7) });
+    }
+  });
+  const spring = () => {
+    gsap.to(frame, { x: 0, y: 0, rotate: 0, scale: 1, duration: 0.8, ease: 'elastic.out(1, 0.5)', overwrite: 'auto' });
+    gsap.to(dlg, { opacity: 1, duration: 0.3 });
+    slowZoom();
+  };
+  dlg.addEventListener('pointerup', (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (d.axis === 'x') { if (Math.abs(dx) > 70) go(dx < 0 ? 1 : -1); else spring(); }
+    else if (d.axis === 'y') { if (dy > 110) close(); else spring(); }
+    else {
+      // tocco senza movimento: fuori dalla foto chiude
+      const r = frame.getBoundingClientRect();
+      const inside = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+      if (!inside) close();
+    }
+  });
+  dlg.addEventListener('pointercancel', () => { if (drag) { drag = null; spring(); } });
+  dlg.addEventListener('pointerleave', tiltReset);
 }
 
 // dove siamo: lettere dell'indirizzo che cadono in ordine casuale (catalogo 027), telefono che si compone
