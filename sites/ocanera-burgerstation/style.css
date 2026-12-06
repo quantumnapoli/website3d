@@ -284,7 +284,12 @@ a.is-tap .roll > span, button.is-tap .roll > span { transform: translateY(calc(-
 
 /* -------------------------------------------------------------- TIMER DEMO */
 .demo-timer { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 240px); padding: 10px 16px 10px 14px; border-radius: 999px; background: var(--black); color: var(--white); box-shadow: 0 12px 30px rgba(0,0,0,.3); font: 700 12px/1.25 var(--text); letter-spacing: .04em; }
-.demo-timer__dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff4b3a; }
+.demo-timer__dot { position: relative; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ff4b3a; }
+.demo-timer__wave { position: absolute; inset: 0; border-radius: 50%; background: #ff4b3a; pointer-events: none; }
+.demo-timer { transform-origin: 20px 50%; cursor: default; }
+.demo-timer__count { display: inline-flex; perspective: 200px; }
+.dt__slot { position: relative; display: inline-grid; overflow: hidden; padding: .14em 0; margin: -.14em 0; }
+.dt__slot > span { grid-area: 1 / 1; display: block; white-space: pre; backface-visibility: hidden; }
 .demo-timer__count { flex: none; padding: 6px 10px; border-radius: 999px; background: var(--yellow); color: var(--black); font: 800 13px/1 var(--text); font-variant-numeric: tabular-nums; letter-spacing: .06em; }
 .intro__copy, .intro__hint { bottom: calc(clamp(22px, 5vh, 52px) + 58px); }
 /* il nome occupa la fascia tra la barra e il blocco di testo, senza coprirlo */

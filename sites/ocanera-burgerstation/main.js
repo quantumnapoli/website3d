@@ -694,17 +694,74 @@ const panel = (() => {
 /* ================================================================ TIMER DELLA DEMO (fino al 12 dicembre, ora di Roma) */
 {
   const END = new Date('2026-12-12T23:59:59+01:00').getTime();
+  const box = $('.demo-timer');
   const out = $('.demo-timer__count');
+  const txt = $('.demo-timer__txt');
+  const dot = $('.demo-timer__dot');
   const pad = (n) => String(n).padStart(2, '0');
+  // contatore a cifre che rotolano: ogni carattere ha la sua casella, la cifra nuova entra da sotto
+  const slots = [];
+  function render(str) {
+    out.setAttribute('aria-label', str);
+    if (reducedMotion || slots.length !== str.length) {
+      out.innerHTML = '';
+      slots.length = 0;
+      [...str].forEach((ch) => {
+        const slot = document.createElement('span');
+        slot.className = 'dt__slot'; slot.setAttribute('aria-hidden', 'true');
+        slot.innerHTML = `<span>${ch}</span>`;
+        out.append(slot); slots.push({ slot, ch });
+      });
+      return;
+    }
+    [...str].forEach((ch, i) => {
+      const s = slots[i];
+      if (s.ch === ch) return;
+      s.ch = ch;
+      const old = s.slot.firstElementChild;
+      const neu = document.createElement('span'); neu.textContent = ch;
+      s.slot.append(neu);
+      gsap.fromTo(neu, { yPercent: 100, rotateX: -80, opacity: 0 }, { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.5, ease: 'back.out(2)' });
+      gsap.to(old, { yPercent: -100, rotateX: 80, opacity: 0, duration: 0.4, ease: 'power2.in', onComplete: () => old.remove() });
+    });
+  }
   const tick = () => {
     const ms = END - Date.now();
-    if (ms <= 0) { out.textContent = 'Demo scaduta'; return; }
+    if (ms <= 0) { out.textContent = 'Demo scaduta'; out.removeAttribute('aria-label'); return; }
     const s = Math.floor(ms / 1000);
     const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-    out.textContent = `${d}g ${pad(h)}:${pad(m)}:${pad(s % 60)}`;
+    render(`${d}g ${pad(h)}:${pad(m)}:${pad(s % 60)}`);
+    // allo scoccare di ogni minuto la pillola gialla fa un piccolo salto
+    if (!reducedMotion && s % 60 === 0) gsap.fromTo(out, { scale: 1 }, { keyframes: { scale: [1, 1.18, 0.94, 1] }, duration: 0.6, ease: 'power2.out' });
     setTimeout(tick, 1000 - (Date.now() % 1000));
   };
   tick();
+
+  if (!reducedMotion) {
+    // il puntino rosso batte come una spia di registrazione, con un'onda che si allarga
+    const wave = document.createElement('i'); wave.className = 'demo-timer__wave'; dot.append(wave);
+    gsap.fromTo(wave, { scale: 1, opacity: 0.7 }, { scale: 3.2, opacity: 0, duration: 1.4, ease: 'power2.out', repeat: -1 });
+    gsap.to(dot, { scale: 0.7, duration: 0.7, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    // ingresso dopo il loader: la pillola si allunga dal puntino, il testo si compone, le cifre cadono al loro posto
+    gsap.set(box, { autoAlpha: 0 });
+    const enter = () => {
+      const tl = gsap.timeline({ delay: 2.6 });
+      tl.set(box, { autoAlpha: 1 })
+        .fromTo(box, { clipPath: 'inset(0 calc(100% - 40px) 0 0 round 999px)', y: 40 }, { clipPath: 'inset(0 0% 0 0 round 999px)', y: 0, duration: 1, ease: 'expo.out', clearProps: 'clipPath' })
+        .add(scramble(txt, { duration: 1.1 }), 0.25)
+        .from($$('.dt__slot > span', out), { yPercent: -120, opacity: 0, duration: 0.6, ease: 'bounce.out', stagger: 0.04 }, 0.45);
+    };
+    document.addEventListener('oca:entrata', enter, { once: true });
+    // passaggio del mouse o tocco: tic-tac, la pillola oscilla e il testo si rimescola
+    const wiggle = () => {
+      if (gsap.isTweening(box)) return;
+      gsap.fromTo(box, { rotate: 0 }, { keyframes: { rotate: [0, -4, 3.5, -2.5, 1.5, 0] }, duration: 0.7, ease: 'none' });
+      gsap.fromTo(out, { scale: 1 }, { keyframes: { scale: [1, 1.15, 1] }, duration: 0.5, ease: 'power2.out' });
+      scramble(txt, { duration: 0.6 });
+    };
+    box.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') wiggle(); });
+    box.addEventListener('pointerdown', wiggle);
+  }
 }
 
 /* ================================================================ 4 · DOVE SIAMO, ORARI, FINALE */
@@ -988,7 +1045,7 @@ soundBtn.addEventListener('click', () => setSound(!music.playing));
     if (withSound) setSound(true);
     // il gate nero è già sotto al loader: il contenuto esce e parte l'arrivo
     if (!reducedMotion) root.classList.add('has-gate');
-    const out = () => { loader.remove(); intro.arrive(); };
+    const out = () => { loader.remove(); intro.arrive(); document.dispatchEvent(new Event('oca:entrata')); };
     if (reducedMotion) { gsap.to(loader, { autoAlpha: 0, duration: 0.3, onComplete: out }); return; }
     gsap.timeline({ onComplete: out })
       .to('.ld__enter, .ld__top', { y: 30, opacity: 0, duration: 0.35, ease: 'power2.in' }, 0)

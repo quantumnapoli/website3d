@@ -83,6 +83,15 @@ la nota e i pulsanti rimbalzano, "Chiudi" entra ruotando; nella demo la foto gal
 in 3D tornando con un rimbalzo, il timbro "Versione demo" gira al tocco; scorrendo il pannello su mobile il burger resta
 indietro, si rimpicciolisce e sfuma mentre i testi gli salgono sopra.
 
+Nona revisione (testuale):
+
+> metti effetti GSAP anche al timer della demo
+
+Come è stata letta: dopo il loader la pillola del timer si allunga dal puntino rosso e il testo si compone mescolando le
+lettere; le cifre del conto alla rovescia rotolano una per una quando cambiano; il puntino batte con un'onda che si
+allarga; a ogni minuto il contatore fa un salto; al passaggio del mouse o al tocco la pillola oscilla (tic-tac) e il testo
+si rimescola.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.
