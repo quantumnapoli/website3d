@@ -160,12 +160,8 @@ guide('M-320 -320L320 320M320 -320L-320 320', 0.06, 0.12, 'bp-guide--dot');
 guide(`M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0`, 0.1, 0.18, 'bp-guide--ref');
 guide('M-9 0H9M0 -9V9', 0.02, 0.06);
 {
-	const t = el('text', { x: R + 12, y: -R - 12, class: 'bp-guide-text' }, guides);
-	t.textContent = 'A';
-	t.style.opacity = 0;
-	drawables.push({ node: t, a: 0.03, b: 0.08, type: 'fade' });
 	const t2 = el('text', { x: 14, y: -14, class: 'bp-guide-text' }, guides);
-	t2.textContent = 'O';
+	t2.textContent = 'C';
 	t2.style.opacity = 0;
 	drawables.push({ node: t2, a: 0.03, b: 0.08, type: 'fade' });
 }
@@ -178,9 +174,9 @@ guide('M-9 0H9M0 -9V9', 0.02, 0.06);
 	drawables.push({ node: g, a: 0.3, b: 0.38, type: 'fade' });
 	el('path', { class: 'bp-dim', d: `M${-R} ${R + 14}V${y + 16}M${R} ${R + 14}V${y + 16}M${-R} ${y}H${R}` }, g);
 	el('path', { class: 'bp-dim', d: `M${-R + 16} ${y - 7}L${-R} ${y}L${-R + 16} ${y + 7}M${R - 16} ${y - 7}L${R} ${y}L${R - 16} ${y + 7}` }, g);
-	const t = el('text', { x: -46, y: y - 14, class: 'bp-dim-text' }, g);
+	const t = el('text', { x: 0, y: y - 14, class: 'bp-dim-text', 'text-anchor': 'middle' }, g);
 	t.textContent = 'Ø 120';
-	const u = el('text', { x: 46, y: y - 14, class: 'bp-dim-unit' }, g);
+	const u = el('tspan', { class: 'bp-dim-unit', dx: 8 }, t);
 	u.textContent = 'mm';
 }
 // riquadro con la formula
@@ -198,28 +194,29 @@ guide('M-9 0H9M0 -9V9', 0.02, 0.06);
 // ---------- schizzi a matita ----------
 // raggio con freccia e "r"
 {
-	const a = (-38 * Math.PI) / 180;
+	const a = (142 * Math.PI) / 180;
 	const ex = Math.cos(a) * (R - 4), ey = Math.sin(a) * (R - 4);
 	pencil(wobble([[0, 0], [ex, ey]], 1.6), 0.12, 0.2);
-	pencil(arrowHead(ex, ey, -38), 0.19, 0.21);
-	note('r', ex * 0.48 + 8, ey * 0.48 - 10, 0.18, 0.22);
+	pencil(arrowHead(ex, ey, 142), 0.19, 0.21);
+	note('r', ex * 0.5 - 6, ey * 0.5 - 14, 0.18, 0.22);
 }
 // arco di compasso fuori dal cerchio, con tacche alle estremità
 pencil(wobble(arcPts(R + 58, 196, 292), 1.8), 0.14, 0.26, 'bp-pencil bp-pencil--soft');
 pencil(wobble([[...arcPts(R + 46, 196, 196, 0, 0, 1)[0]], [...arcPts(R + 72, 196, 196, 0, 0, 1)[0]]], 0.8), 0.25, 0.27);
 pencil(wobble([[...arcPts(R + 46, 292, 292, 0, 0, 1)[0]], [...arcPts(R + 72, 292, 292, 0, 0, 1)[0]]], 0.8), 0.26, 0.28);
-note('quattro archi uguali', -R - 160, -R - 52, 0.26, 0.32, 'bp-note', sketch, -14);
+note('4 archi uguali', -480, -30, 0.26, 0.32);
 // tangente nell'ancora di destra, con angolo retto
 pencil(wobble([[R, -150], [R, 150]], 1.4), 0.2, 0.28, 'bp-pencil bp-pencil--soft');
 pencil(wobble([[R - 22, 0], [R - 22, -22], [R, -22]], 0.6), 0.27, 0.3);
 note('tangente', R + 16, 118, 0.27, 0.32);
 // diagonale: dove l'angolo si scioglie
-pencil(wobble([[0, 0], [R + 6, R + 6]], 1.4), 0.32, 0.4, 'bp-pencil bp-pencil--soft');
+pencil(wobble([[0, 0], [R + 6, -R - 6]], 1.4), 0.32, 0.4, 'bp-pencil bp-pencil--soft');
 {
 	const m = R * 0.7071;
-	pencil(wobble(arcPts(18, 0, 360, m, m, 18), 0.8), 0.38, 0.42);
-	pencil(wobble([[m + 22, m + 18], [m + 70, m + 86], [m + 120, m + 92]], 1.2), 0.4, 0.44);
-	note('nessuno spigolo', m + 128, m + 100, 0.42, 0.46);
+	pencil(wobble(arcPts(18, 0, 360, m, -m, 18), 0.8), 0.38, 0.42);
+	pencil(wobble([[m + 16, -m - 20], [m + 44, -m - 70], [m + 70, -m - 92]], 1.2), 0.4, 0.44);
+	const t = note('nessuno spigolo', 478, -m - 104, 0.42, 0.46);
+	t.setAttribute('text-anchor', 'end');
 }
 // piccolo profilo del piatto (sezione) in basso a sinistra
 {

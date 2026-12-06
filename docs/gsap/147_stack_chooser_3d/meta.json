@@ -1,0 +1,15 @@
+{
+  "id": "147",
+  "slug": "stack_chooser_3d",
+  "nome": "Stack Chooser 3D",
+  "titolo": "Configuratore con pila 3D",
+  "descrizione": "Quando la scena entra nello schermo un piatto in gres costruito al tornio cade dietro un titolo enorme e si posa con un rimbalzo; tre pillole aggiungono o tolgono piatti dalla pila, che ondeggia con una molla, mentre anelli luminosi additivi pulsano sullo sfondo e si accendono a ogni atterraggio. Sotto, una tabella di confronto evidenzia la colonna scelta. Utile per scegliere taglie, formati o quantità.",
+  "fonte": "Oryzo",
+  "ref": "O14",
+  "ispirato_a": "Scegli il tuo modello",
+  "attivazione": ["scroll", "click", "touch"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Pillole e intestazioni della tabella si toccano col dito (aree da 44 px); senza interazione parte da sola la sequenza 1 → 2 → 3. Il piatto occupa più larghezza e la pila sale dentro il titolo.",
+  "poster_shot": { "scrollFrac": 0.22, "wait": 1500, "after": 3200 }
+}

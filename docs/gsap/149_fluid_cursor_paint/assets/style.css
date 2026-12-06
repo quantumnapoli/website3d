@@ -1,0 +1,81 @@
+/* 149 · Fluid Cursor Paint */
+:root {
+	--crema: #f3ebdd;
+	--blu: #2c4352;
+	--sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: #4f7a92;
+	color: var(--crema);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+}
+.tela {
+	position: fixed;
+	inset: 0;
+	touch-action: none;   /* il dito dipinge invece di scorrere */
+	cursor: crosshair;
+}
+.tela__canvas {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+}
+/* testo e foto restano nel DOM per gli screen reader, fuori dalla vista */
+.tela__testo {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* selettore dell'intensità */
+.intensita {
+	position: absolute;
+	z-index: 10;
+	right: 20px;
+	bottom: 18px;
+	display: flex;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 999px;
+	background: rgba(12, 18, 22, 0.55);
+	-webkit-backdrop-filter: blur(10px);
+	backdrop-filter: blur(10px);
+	cursor: default;
+}
+.intensita button {
+	appearance: none;
+	border: 0;
+	margin: 0;
+	padding: 9px 16px;
+	min-height: 36px;
+	border-radius: 999px;
+	font: 500 13px/1 var(--sans);
+	letter-spacing: 0.01em;
+	color: rgba(243, 235, 221, 0.78);
+	background: transparent;
+	cursor: pointer;
+	transition: background-color 0.25s ease, color 0.25s ease;
+}
+.intensita button:hover { color: var(--crema); }
+.intensita button[aria-checked="true"] { background: var(--crema); color: var(--blu); }
+.intensita button:focus-visible { outline: 2px solid var(--crema); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+	.intensita { bottom: 54px; right: 12px; }
+	.intensita button { padding: 8px 12px; font-size: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.intensita button { transition: none; }
+}

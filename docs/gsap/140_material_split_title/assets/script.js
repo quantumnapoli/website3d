@@ -143,7 +143,7 @@ if (renderer) {
 	riempi.position.set(6, -2, 4);
 	scena.add(riempi);
 	// la luce della parola illumina le pareti della frattura
-	luceFessura = new THREE.PointLight('#ffb35c', 0, 2.2, 1.4);
+	luceFessura = new THREE.PointLight('#ffb35c', 0, 1.6, 1.4);
 	luceFessura.position.set(0, 0, -0.42);
 	scena.add(luceFessura);
 
@@ -192,7 +192,7 @@ function costruisciCampo() {
 	const ctxN = cNorm.getContext('2d');
 	const imgN = ctxN.createImageData(w, h);
 	const N = imgN.data;
-	const forza = AMP * 1.6;
+	const forza = AMP * 1.6 / Math.max(1, FREQ);
 	for (let j = 0; j < h; j++) {
 		for (let i = 0; i < w; i++) {
 			const l = dati[j * w + Math.max(0, i - 1)], r = dati[j * w + Math.min(w - 1, i + 1)];
@@ -295,7 +295,7 @@ function dimensiona() {
 	visH = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 	visW = visH * camera.aspect;
 	// la grana della corteccia segue la larghezza visibile, così su telefono non diventa enorme
-	FREQ = 10 / Math.max(visW, 6.2);
+	FREQ = 10 / Math.max(visW, 8);
 	camera.updateProjectionMatrix();
 	if (!renderer) return;
 	renderer.setSize(w, h, false);
@@ -430,7 +430,7 @@ function aggiorna() {
 	alto.rotation.set(-0.2 * apre - 0.02 * filo, 0, 0.05 * apre);
 	basso.rotation.set(0.17 * apre + 0.02 * filo, 0, -0.035 * apre);
 	canvas.style.visibility = p < 0.41 ? 'visible' : 'hidden';
-	if (luceFessura) luceFessura.intensity = (filo * 10 + apre * 18) * (1 - sstep(0.3, 0.4, p));
+	if (luceFessura) luceFessura.intensity = (filo * 4 + apre * 20) * (1 - sstep(0.3, 0.4, p));
 	// bagliore dietro la fessura: si vede solo attraverso la crepa
 	bagliore.style.opacity = (filo * (1 - sstep(0.2, 0.36, p))).toFixed(3);
 	sporco = true;
@@ -464,6 +464,7 @@ function aggiorna() {
 		if (i === 1) tracciati.forEach(({ p: path, L }, j) => {
 			const dj = tratto(j / tracciati.length * 0.6, j / tracciati.length * 0.6 + 0.4, d);
 			path.style.strokeDashoffset = (L * (1 - dj)).toFixed(1);
+			path.style.opacity = dj > 0.002 ? 1 : 0;   // niente puntino del tratto arrotondato prima di partire
 		});
 		if (i === 2) pillole.forEach((pl, j) => {
 			const dj = gsap.parseEase('back.out(2.2)')(tratto(j * 0.13, j * 0.13 + 0.35, d));

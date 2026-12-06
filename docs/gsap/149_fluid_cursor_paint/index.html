@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>149 · Fluid Cursor Paint</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>149</b>Fluid Cursor Paint</p>
+		<p class="demo-hint">Muovi il mouse · trascina il dito</p>
+
+		<main class="tela">
+			<canvas class="tela__canvas" aria-hidden="true"></canvas>
+
+			<!-- la composizione è disegnata nel canvas: qui lo stesso contenuto per chi non vede l'immagine -->
+			<div class="tela__testo">
+				<p>Studio di luce · tela 07</p>
+				<h1>Il gesto lascia una scia.</h1>
+				<p>Il puntatore deposita velocità in una texture fuori schermo: la scia si spegne piano, il rumore la arriccia e l'immagine si piega dove passa.</p>
+				<img src="../_media/7.jpg" alt="Ritratto di una donna con gli occhi chiusi e la mano sul collo, su un fondo blu polvere" width="648" height="868">
+			</div>
+
+			<div class="intensita" role="radiogroup" aria-label="Intensità del pennello">
+				<button type="button" role="radio" aria-checked="false" data-livello="0">Lieve</button>
+				<button type="button" role="radio" aria-checked="true" data-livello="1">Media</button>
+				<button type="button" role="radio" aria-checked="false" data-livello="2">Forte</button>
+			</div>
+		</main>
+
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

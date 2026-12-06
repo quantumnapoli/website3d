@@ -77,9 +77,20 @@ body {
 	min-height: 620px;
 	overflow: hidden;
 }
+/* sfumature in alto e in basso: la scena si fonde con la pagina */
+.scena::before, .scena::after {
+	content: "";
+	position: absolute; left: 0; right: 0;
+	height: 18vh;
+	pointer-events: none;
+	z-index: 0;
+}
+.scena::before { top: 0; background: linear-gradient(180deg, var(--notte), rgba(22, 16, 13, 0)); }
+.scena::after { bottom: 0; background: linear-gradient(0deg, var(--notte), rgba(22, 16, 13, 0)); }
 .scena__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .scena__k {
 	position: absolute; left: 0; right: 0; top: clamp(70px, 11vh, 110px);
+	z-index: 1;
 	margin: 0;
 	text-align: center;
 	font: 500 12px/1 var(--mono);
@@ -89,7 +100,8 @@ body {
 }
 /* titolo enorme: sta sopra il canvas, così il piatto gli passa dietro */
 .scena__titolo {
-	position: absolute; left: 0; right: 0; top: 15vh;
+	position: absolute; left: 0; right: 0; top: 17vh;
+	z-index: 1;
 	margin: 0;
 	text-align: center;
 	font: 800 min(25vw, 38vh)/0.86 var(--sans);
@@ -103,6 +115,7 @@ body {
 
 .scelta {
 	position: absolute; left: 0; right: 0; bottom: clamp(28px, 7vh, 72px);
+	z-index: 2;
 	display: flex; flex-direction: column; align-items: center; gap: 14px;
 }
 .pillole {
@@ -177,6 +190,7 @@ body {
 	transition: color 0.35s, opacity 0.35s;
 }
 .tabella thead th { border-top: 0; padding-top: 0; }
+.tabella thead th:first-child { width: 24%; }
 .tabella tbody th { color: var(--tenue); font: 500 12px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; padding-top: 21px; }
 .tabella td { color: rgba(241, 230, 214, 0.5); }
 .tabella td.is-on { color: var(--crema); }
@@ -211,7 +225,7 @@ body {
 .confronto__nota { margin: 26px 0 0; font-size: 13px; color: var(--tenue); }
 
 @media (max-width: 700px) {
-	.scena__titolo { top: 17vh; font-size: 29vw; }
+	.scena__titolo { top: 24vh; font-size: 29vw; }
 	.pillola { padding: 14px 16px; font-size: 14px; }
 	.tabella th, .tabella td { padding: 14px 8px; font-size: 13px; }
 	.tabella tbody th { font-size: 10px; letter-spacing: 0.06em; padding-top: 16px; }

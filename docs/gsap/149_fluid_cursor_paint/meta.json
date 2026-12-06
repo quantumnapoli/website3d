@@ -1,0 +1,15 @@
+{
+  "id": "149",
+  "slug": "fluid_cursor_paint",
+  "nome": "Fluid Cursor Paint",
+  "titolo": "Pennello fluido sotto il cursore",
+  "descrizione": "Il puntatore dipinge velocità in una texture fuori schermo a bassa risoluzione (ping-pong in mezza precisione) che si dissolve piano e viene arricciata da un rumore a ricciolo; nel passaggio finale la scia piega l'immagine e separa rosso, verde e blu dove il gesto è più veloce. Tre intensità e una lemniscata automatica quando nessuno tocca. Adatto come firma visiva su una copertina con foto e tipografia.",
+  "fonte": "Oryzo",
+  "ref": "T2",
+  "ispirato_a": "Pennello fluido sotto il cursore",
+  "attivazione": ["mouse", "touch", "loop"],
+  "tecnica": ["three.js", "shader", "canvas2d"],
+  "mobile": "ok",
+  "note_mobile": "Il dito dipinge come il mouse (la pagina non scorre sotto il dito); in verticale la foto sta in alto e il testo sotto. Senza tocchi riparte la traiettoria automatica.",
+  "poster_shot": { "scrollFrac": 0, "wait": 1500, "after": 1800 }
+}

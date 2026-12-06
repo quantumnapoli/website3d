@@ -11,5 +11,5 @@
   "tecnica": ["three.js", "canvas2d", "svg", "gsap", "scrolltrigger", "lenis"],
   "mobile": "adattato",
   "note_mobile": "Lo scroll nativo guida la scena; la grana della corteccia si adatta alla larghezza e le tre schede si impilano una sopra l'altra invece di stare affiancate.",
-  "poster_shot": { "scrollFrac": 0.3, "wait": 1500, "after": 900 }
+  "poster_shot": { "scrollFrac": 0.32, "wait": 1500, "after": 900 }
 }
