@@ -6,6 +6,7 @@
 	// Fonti in ordine di presentazione, con colore e riga di contesto
 	const FONTI = [
 		{ id: 'Morphing', nome: 'Morphing foto', colore: 'var(--f-mo)', riga: 'Foto che si trasformano nella gemella al passaggio del puntatore; su mobile quando passano al centro dello schermo.' },
+		{ id: 'Oryzo', nome: 'Prodotto in scena', colore: 'var(--f-or)', riga: 'Rifatti da zero dagli effetti di un sito vetrina di prodotto (analisi in docs/RIFERIMENTI-ORYZO.md): codice, testi e immagini nostri.' },
 		{ id: 'Rifatti', nome: 'Scroll cinematico', colore: 'var(--f-ri)', riga: 'Rifatti da zero partendo dagli effetti in evidenza nella homepage di GSAP Vault: codice, testi e immagini nostri.' },
 		{ id: 'GSAP Vault', nome: 'GSAP Vault', colore: 'var(--f-gv)', riga: 'Effetti e componenti gratuiti di GSAP Vault con licenza MIT: codice nella libreria, demo dal vivo qui (LICENSE.txt in ogni cartella).' },
 		{ id: 'MWG', nome: 'Serie MWG', colore: 'var(--f-mwg)', riga: 'Esempi GSAP forniti dal committente: scroll, pin, testo, gallerie.' },
@@ -167,7 +168,8 @@
 		$('#v-fonte').replaceChildren(el('span', { class: 'punto', style: `--c:${f.colore}` }), document.createTextNode(
 			e.fonte === 'MWG' ? 'Serie MWG'
 				: e.fonte === 'GSAP Vault' ? `GSAP Vault · ${e.ref.replace(' gratuito', '')}`
-				: e.fonte === 'Rifatti' ? `Rifatto da zero · idea: ${e.ispirato_a || e.nome}` : `Ispirato a ${e.fonte}${e.ref ? ' · ' + e.ref : ''}`));
+				: e.fonte === 'Rifatti' ? `Rifatto da zero · idea: ${e.ispirato_a || e.nome}`
+				: e.fonte === 'Oryzo' ? `Rifatto da zero · ${e.ref} · ${e.ispirato_a || e.nome}` : `Ispirato a ${e.fonte}${e.ref ? ' · ' + e.ref : ''}`));
 		$('#v-titolo').textContent = e.titolo || '';
 		$('#v-desc').textContent = e.descrizione && e.descrizione !== e.titolo ? e.descrizione : '';
 		$('#v-att').textContent = (e.attivazione || []).map(et).join(', ') || '—';
