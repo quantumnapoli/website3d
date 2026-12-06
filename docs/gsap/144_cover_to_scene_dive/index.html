@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>144 · Cover To Scene Dive</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>144</b>Cover To Scene Dive</p>
+		<p class="demo-hint">Scorri · la copertina diventa la stanza</p>
+
+		<header class="intro">
+			<p class="eyebrow">Numero quattordici · edicola</p>
+			<h1>Entra nella copertina</h1>
+			<p class="lead">Una rivista inventata, una foto di scrivania al mattino. Scorrendo la grafica si stacca a strati, i bordi della pagina spariscono e la foto si rivela per quello che è: una stanza in cui si può camminare.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="dive" aria-label="Copertina che diventa una scena 3D">
+			<div class="dive__fondo" aria-hidden="true"></div>
+			<canvas class="dive__scena" aria-label="Scrivania con tazza fumante, libri e una stampa appesa, in 3D"></canvas>
+			<div class="dive__grana" aria-hidden="true"></div>
+
+			<!-- la grafica della copertina: ogni livello ha una profondità diversa per la parallasse -->
+			<div class="cover" aria-hidden="true">
+				<div class="cover__ombra"></div>
+				<div class="strato strato--testata" data-z="1.0">
+					<p class="testata__riga"><span>N° 14</span><span>Oggetti, case, mattine</span><span>Inverno</span></p>
+					<p class="testata">Forma</p>
+				</div>
+				<div class="strato strato--strillo" data-z="0.55">
+					<p class="strillo__k">Dossier</p>
+					<p class="strillo">La scrivania<br><em>lenta</em></p>
+				</div>
+				<div class="strato strato--colonna" data-z="0.75">
+					<p><b>Ceramica</b>Tre botteghe, un solo smalto</p>
+					<p><b>Luce</b>Abitare la mattina d'inverno</p>
+					<p><b>Carta</b>Quaderni che durano un anno</p>
+				</div>
+				<div class="strato strato--codice" data-z="0.4">
+					<svg class="barre" viewBox="0 0 120 52" preserveAspectRatio="none"></svg>
+					<p class="barre__n">9 771234 567014</p>
+				</div>
+				<div class="strato strato--bollo" data-z="1.25" data-r="-12">
+					<p>Speciale<br><b>casa</b></p>
+				</div>
+			</div>
+
+			<div class="dive__velo" aria-hidden="true"></div>
+			<div class="dive__fine">
+				<p class="dive__k">Dentro la foto</p>
+				<p class="dive__t">Il caffè è ancora caldo.</p>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p class="eyebrow">Fine dell'immersione</p>
+			<h2>Nessuno stacco: la stessa inquadratura, prima carta e poi spazio.</h2>
+			<p class="lead">La rivista, la testata e gli articoli sono di fantasia. La stanza è costruita in three.js con geometrie e texture disegnate nel codice; la stampa alla parete è una delle illustrazioni della libreria.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

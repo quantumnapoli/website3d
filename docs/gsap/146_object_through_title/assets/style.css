@@ -1,0 +1,144 @@
+/* 146 · Object Through Title */
+:root {
+	--fondo: #e9ebe0;          /* lo stesso fondale della foto finale */
+	--inchiostro: #2b1f18;
+	--tenue: #6c675c;
+	--arancio: #c4440f;
+	--linea: rgba(43, 31, 24, 0.55);
+	--sans: "Inter Display", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--mono: ui-monospace, "SF Mono", Menlo, Consolas, "JetBrains Mono", monospace;
+	--m: clamp(20px, 5vw, 80px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--fondo);
+	color: var(--inchiostro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+.sr-only {
+	position: absolute; width: 1px; height: 1px; overflow: hidden;
+	clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* introduzione e chiusura */
+.intro, .outro {
+	min-height: 100vh;
+	padding: clamp(110px, 18vh, 200px) var(--m) clamp(60px, 10vh, 120px);
+	display: flex; flex-direction: column; justify-content: flex-end;
+}
+.eyebrow {
+	margin: 0 0 22px;
+	font: 500 12px/1 var(--mono);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.intro h1, .outro h2 {
+	margin: 0;
+	max-width: 12ch;
+	font: 800 clamp(48px, 9vw, 148px)/0.9 var(--sans);
+	letter-spacing: -0.05em;
+}
+.outro h2 { max-width: 20ch; font-size: clamp(32px, 4.8vw, 76px); line-height: 0.98; letter-spacing: -0.04em; }
+.lead {
+	margin: 28px 0 0;
+	max-width: 48ch;
+	font-size: clamp(16px, 1.25vw, 19px);
+	color: var(--tenue);
+	text-wrap: pretty;
+}
+.cue {
+	display: flex; align-items: center; gap: 12px;
+	margin: clamp(40px, 8vh, 80px) 0 0;
+	font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+}
+.cue span {
+	display: block; width: 1px; height: 44px; background: var(--inchiostro);
+	transform-origin: top; animation: cue 1.8s cubic-bezier(.7, 0, .2, 1) infinite;
+}
+@keyframes cue {
+	0% { transform: scaleY(0); }
+	50% { transform: scaleY(1); transform-origin: top; }
+	51% { transform-origin: bottom; }
+	100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* sezione fissata */
+.through {
+	position: relative;
+	height: 100vh;
+	overflow: hidden;
+	background: var(--fondo);
+}
+.through__scena { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* la foto finale: sta dentro la cornice, i bordi sfumano nel fondale identico */
+.foto {
+	position: absolute; left: 0; top: 0;
+	margin: 0;
+	opacity: 0;
+	pointer-events: none;
+	will-change: opacity, transform;
+}
+.foto img {
+	position: absolute; left: 0; top: 0;
+	display: block;
+	-webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+	mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+}
+
+.cornice {
+	position: absolute; inset: 0;
+	width: 100%; height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+.cornice__r {
+	fill: none;
+	stroke: var(--inchiostro);
+	stroke-width: 1.25;
+	stroke-dasharray: 7 6;
+	vector-effect: non-scaling-stroke;
+	opacity: 0;
+}
+.cornice__k {
+	position: absolute; left: 0; top: 0;
+	margin: 0;
+	font: 500 11px/1 var(--mono);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--inchiostro);
+	opacity: 0;
+	white-space: nowrap;
+}
+
+.through__tag {
+	position: absolute;
+	right: var(--m); top: 24px;
+	margin: 0;
+	font: 500 11px/1 var(--mono);
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--tenue);
+}
+.through__fine {
+	position: absolute;
+	left: calc(var(--m) + 8px); bottom: clamp(70px, 12vh, 120px);
+	max-width: min(520px, 80vw);
+	opacity: 0;
+}
+.through__k { margin: 0 0 12px; font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--arancio); }
+.through__t { margin: 0; font: 800 clamp(30px, 3.6vw, 56px)/0.98 var(--sans); letter-spacing: -0.045em; }
+
+@media (max-width: 700px) {
+	.through__tag { display: none; }
+	.through__fine { bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.cue span { animation: none; }
+}

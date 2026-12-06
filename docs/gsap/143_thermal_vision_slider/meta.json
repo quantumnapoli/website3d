@@ -1,0 +1,15 @@
+{
+  "id": "143",
+  "slug": "thermal_vision_slider",
+  "nome": "Thermal Vision Slider",
+  "titolo": "Cursore tra vista normale e visione termica",
+  "descrizione": "Una scena three.js (tazza di caffè, piattino, lattiera fredda su un tavolo di legno) viene disegnata due volte: con la luce e con una mappa di calore propria di ogni oggetto, poi rimappata su una rampa termica con grana e righe da sensore. Un cursore trascinabile divide le due viste; lo scroll fa passare il tempo e il caffè si raffredda. Utile per raccontare calore, isolamento e temperatura (caffè, materassi, cucine, edilizia).",
+  "fonte": "Oryzo",
+  "ref": "O6",
+  "ispirato_a": "Visione termica con cursore",
+  "attivazione": ["scroll", "pin", "drag", "touch"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "ok",
+  "note_mobile": "Il cursore si trascina col dito in orizzontale su tutta la scena (lo scroll verticale resta libero); in verticale la camera si allontana per tenere in quadro tazza e lattiera.",
+  "poster_shot": { "scrollFrac": 0.3, "wait": 2500, "after": 1200 }
+}

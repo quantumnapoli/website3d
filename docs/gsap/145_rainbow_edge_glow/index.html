@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>145 · Rainbow Edge Glow</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>145</b>Rainbow Edge Glow</p>
+		<p class="demo-hint">Scorri · poi premi «Chiedi» o tocca lo schermo</p>
+
+		<header class="eg-intro">
+			<p class="eg-kicker">Esercizio di luce · un assistente in vetrina</p>
+			<h1>Quando risponde,<br>il bordo si accende.</h1>
+			<p class="eg-lead">Un alone tenue corre lungo i margini dello schermo, come il respiro di chi sta per parlare. Fai una domanda: un'onda di luce percorre il perimetro e la risposta arriva parola per parola.</p>
+			<p class="eg-scroll" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="eg-stage" aria-label="Domande sull'oggetto">
+			<div class="eg-sticky">
+				<figure class="eg-object">
+					<div class="eg-photo">
+						<img src="assets/img/lampada.jpg" alt="Lampada da tavolo con paralume in carta a forma di uovo su tre piedini sottili" width="730" height="852">
+					</div>
+					<figcaption><span>N. 01</span>Lampada da tavolo in carta</figcaption>
+				</figure>
+
+				<div class="eg-chat">
+					<p class="eg-asked"><span class="eg-asked__dot" aria-hidden="true"></span><span class="eg-asked__text">Fai una domanda sulla lampada</span></p>
+					<p class="eg-answer" aria-hidden="true"><span class="eg-answer__text"></span><span class="eg-caret"></span></p>
+					<p class="eg-sr" aria-live="polite"></p>
+
+					<div class="eg-chips" role="group" aria-label="Domande suggerite">
+						<button type="button" class="eg-chip" data-q="0">Che luce fa, la sera?</button>
+						<button type="button" class="eg-chip" data-q="1">Dove sta meglio?</button>
+						<button type="button" class="eg-chip" data-q="2">Come si pulisce?</button>
+					</div>
+					<button type="button" class="eg-ask">
+						<span class="eg-ask__spark" aria-hidden="true"></span>Chiedi
+					</button>
+				</div>
+			</div>
+		</section>
+
+		<footer class="eg-outro">
+			<h2>La luce resta ai margini.</h2>
+			<p>L'alone vive solo sul perimetro e si somma allo schermo in modo additivo: il contenuto al centro non viene mai coperto. Uscendo dalla sezione si spegne, piano.</p>
+		</footer>
+
+		<canvas class="eg-glow" aria-hidden="true"></canvas>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

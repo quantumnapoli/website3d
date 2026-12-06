@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>139 · Powers Of Ten Zoom</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>139</b>Powers Of Ten Zoom</p>
+		<p class="demo-hint">Scorri</p>
+
+		<header class="intro">
+			<p class="intro__eyebrow">Una discesa sola · cinque ordini di grandezza</p>
+			<h1 class="intro__title">Dentro una<br>fetta di pane.</h1>
+			<div class="intro__foot">
+				<p class="intro__text">Dal tagliere al singolo granulo di amido senza un taglio di montaggio. Ogni scala è disegnata nel codice e lascia il posto alla successiva solo quando il dettaglio ha riempito lo schermo.</p>
+				<p class="intro__scroll" aria-hidden="true">Scorri <span>↓</span></p>
+			</div>
+		</header>
+
+		<section class="zoom" aria-label="Zoom continuo dentro una fetta di pane, dal tavolo al microscopio">
+			<div class="zoom__pin">
+				<canvas class="zoom__canvas" aria-hidden="true"></canvas>
+				<div class="zoom__grana" aria-hidden="true"></div>
+
+				<!-- testi dei cinque livelli -->
+				<ol class="livelli">
+					<li class="livello">
+						<p class="livello__num">01 · Il tavolo</p>
+						<h2 class="livello__titolo">Una fetta,<br>un tagliere.</h2>
+						<p class="livello__testo">Pane a pasta acida tagliato spesso. Da qui si scende senza staccare l'occhio.</p>
+					</li>
+					<li class="livello livello--chiaro">
+						<p class="livello__num">02 · La crosta</p>
+						<h2 class="livello__titolo">Il bordo<br>che ha visto il forno.</h2>
+						<p class="livello__testo">Zuccheri e proteine scuriscono col calore e la superficie si spacca mentre il pane si asciuga.</p>
+					</li>
+					<li class="livello livello--chiaro">
+						<p class="livello__num">03 · La mollica</p>
+						<h2 class="livello__titolo">Bolle<br>fermate dal calore.</h2>
+						<p class="livello__testo">Gli alveoli sono il gas della lievitazione rimasto chiuso quando la pasta si è rappresa.</p>
+					</li>
+					<li class="livello livello--chiaro">
+						<p class="livello__num">04 · Al microscopio</p>
+						<h2 class="livello__titolo">Una parete<br>di mollica.</h2>
+						<p class="livello__testo">Una rete di glutine tiene insieme i granuli di amido, colorati di viola dallo iodio.</p>
+					</li>
+					<li class="livello livello--notte">
+						<p class="livello__num">05 · Un granulo</p>
+						<h2 class="livello__titolo">La croce<br>della luce polarizzata.</h2>
+						<p class="livello__testo">Tra due filtri polarizzatori un granulo di amido mostra una croce scura: è l'ordine dei suoi anelli di crescita.</p>
+					</li>
+				</ol>
+
+				<!-- scheda tecnica del livello in bianco e nero -->
+				<aside class="scheda" aria-label="Scheda della mollica">
+					<p class="scheda__kicker">Scheda · mollica</p>
+					<dl class="scheda__righe">
+						<div><dt>Campo inquadrato</dt><dd class="scheda__campo">2,4 mm</dd></div>
+						<div><dt>Alveoli nel campione</dt><dd class="scheda__conta">—</dd></div>
+					</dl>
+					<p class="scheda__graf-tit">Diametro degli alveoli</p>
+					<svg class="scheda__graf" viewBox="0 0 240 92" aria-hidden="true"></svg>
+					<p class="scheda__assi"><span>0,1 mm</span><span>1 mm</span><span>5 mm</span></p>
+					<p class="scheda__nota">Conteggio sul campione di 4 × 4 cm disegnato in questa pagina.</p>
+				</aside>
+
+				<!-- righello logaritmico della scala -->
+				<div class="righello" aria-hidden="true">
+					<p class="righello__val">42 cm</p>
+					<div class="righello__asta">
+						<span class="righello__cursore"></span>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="outro">
+			<p class="outro__kicker">Come funziona</p>
+			<p class="outro__text">Il campo inquadrato segue 420 mm · 10<sup>−z</sup>: lo scroll muove z in modo lineare, quindi ogni rotellata ingrandisce dello stesso fattore. Le cinque scale sono un unico mondo disegnato in uno shader e passano di mano quando il dettaglio successivo copre lo schermo.</p>
+		</section>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

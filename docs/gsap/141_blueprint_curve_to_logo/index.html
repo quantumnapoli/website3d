@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>141 · Blueprint Curve To Logo</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>141</b>Blueprint Curve To Logo</p>
+		<p class="demo-hint">Scorri avanti e indietro</p>
+
+		<header class="bp-intro">
+			<p class="bp-kicker">Disegno tecnico · dal quadrato al marchio</p>
+			<h1>Una curva,<br>zero spigoli.</h1>
+			<p class="bp-lead">Un quadrato dagli angoli morbidi diventa un cerchio esatto accorciando otto maniglie. Poi il cerchio si sdoppia, diventa le due O di un marchio e finisce inciso sul fondo di un piatto.</p>
+			<p class="bp-scroll" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="bp-pin" aria-label="Dal quadrato al cerchio, poi al marchio">
+			<div class="bp-copy">
+				<p class="bp-step"><span class="bp-step__n">01</span><i></i><span>04</span></p>
+				<div class="bp-text" aria-live="polite">
+					<h2 class="bp-title">Quattro ancore</h2>
+					<p class="bp-body">Un quadrato con gli angoli addolciti: quattro punti a metà dei lati e otto maniglie lunghe quanto il raggio.</p>
+				</div>
+				<dl class="bp-read">
+					<div>
+						<dt>Maniglie</dt>
+						<dd><span class="bp-k">1,000</span><small>× raggio</small></dd>
+					</div>
+					<div>
+						<dt>Scarto dal cerchio</dt>
+						<dd><span class="bp-dev">23,7</span><small>%</small></dd>
+					</div>
+				</dl>
+			</div>
+
+			<div class="bp-board">
+				<svg class="bp-svg" viewBox="-500 -500 1000 1000" role="img" aria-label="Tavola tecnica: una curva con punti di controllo passa da quadrato arrotondato a cerchio e diventa il marchio OTTO inciso nel piede di un piatto">
+					<defs>
+						<pattern id="bp-grid-s" width="25" height="25" patternUnits="userSpaceOnUse" x="-500" y="-500">
+							<path d="M25 0H0V25" fill="none" stroke="rgba(240,226,204,0.07)" stroke-width="1"/>
+						</pattern>
+						<pattern id="bp-grid-l" width="125" height="125" patternUnits="userSpaceOnUse" x="-500" y="-500">
+							<rect width="125" height="125" fill="url(#bp-grid-s)"/>
+							<path d="M125 0H0V125" fill="none" stroke="rgba(240,226,204,0.13)" stroke-width="1"/>
+						</pattern>
+						<radialGradient id="bp-grid-fade">
+							<stop offset="0.35" stop-color="#fff"/>
+							<stop offset="1" stop-color="#000"/>
+						</radialGradient>
+						<mask id="bp-grid-mask" maskUnits="userSpaceOnUse" x="-700" y="-700" width="1400" height="1400">
+							<rect x="-700" y="-700" width="1400" height="1400" fill="url(#bp-grid-fade)"/>
+						</mask>
+						<!-- piatto visto da sotto -->
+						<radialGradient id="bp-glaze" cx="0.42" cy="0.38" r="0.7">
+							<stop offset="0" stop-color="#3a3029"/>
+							<stop offset="0.6" stop-color="#2a221c"/>
+							<stop offset="0.93" stop-color="#211b16"/>
+							<stop offset="0.975" stop-color="#4a3d33"/>
+							<stop offset="1" stop-color="#1a1511"/>
+						</radialGradient>
+						<radialGradient id="bp-shadow">
+							<stop offset="0.82" stop-color="rgba(0,0,0,0.55)"/>
+							<stop offset="1" stop-color="rgba(0,0,0,0)"/>
+						</radialGradient>
+						<linearGradient id="bp-foot" x1="0" y1="0" x2="1" y2="1">
+							<stop offset="0" stop-color="#8a7260"/>
+							<stop offset="0.5" stop-color="#6b5646"/>
+							<stop offset="1" stop-color="#4d3e33"/>
+						</linearGradient>
+						<radialGradient id="bp-clay" cx="0.4" cy="0.36" r="0.75">
+							<stop offset="0" stop-color="#7a6453"/>
+							<stop offset="1" stop-color="#5a4839"/>
+						</radialGradient>
+					</defs>
+
+					<g class="bp-world">
+						<g class="bp-plate" opacity="0">
+							<circle cx="40" cy="60" r="1560" fill="url(#bp-shadow)"/>
+							<circle r="1500" fill="url(#bp-glaze)"/>
+							<g class="bp-rings" fill="none" stroke="rgba(255,236,214,0.05)" stroke-width="3"></g>
+							<circle r="700" fill="none" stroke="url(#bp-foot)" stroke-width="84"/>
+							<circle r="742" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="3"/>
+							<circle r="658" fill="none" stroke="rgba(255,238,220,0.2)" stroke-width="3"/>
+							<circle r="656" fill="url(#bp-clay)"/>
+							<g class="bp-throw" fill="none" stroke="rgba(30,20,12,0.12)" stroke-width="2.5"></g>
+						</g>
+
+						<rect class="bp-grid" x="-700" y="-700" width="1400" height="1400" fill="url(#bp-grid-l)" mask="url(#bp-grid-mask)"/>
+						<g class="bp-guides"></g>
+						<g class="bp-sketch"></g>
+
+						<!-- marchio: le due O sono la curva stessa (e la sua copia), le T arrivano dopo -->
+						<use class="bp-logo-hi" href="#bp-logo" opacity="0"/>
+						<use class="bp-logo-lo" href="#bp-logo" opacity="0"/>
+						<g class="bp-logo-wrap">
+							<g id="bp-logo">
+								<path class="bp-curve bp-curve--a" pathLength="1"/>
+								<path class="bp-curve bp-curve--b"/>
+								<path class="bp-letter bp-letter--1"/>
+								<path class="bp-letter bp-letter--2"/>
+							</g>
+						</g>
+						<g class="bp-handles"></g>
+					</g>
+				</svg>
+			</div>
+		</section>
+
+		<footer class="bp-outro">
+			<h2>Il segno resta nella materia.</h2>
+			<p>Tutta la tavola è una sola curva di Bézier in quattro tratti: cambiando un unico numero, la lunghezza delle maniglie, il quadrato diventa cerchio. Lo stesso tracciato, duplicato, è il marchio.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

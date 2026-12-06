@@ -1,0 +1,15 @@
+{
+  "id": "144",
+  "slug": "cover_to_scene_dive",
+  "nome": "Cover To Scene Dive",
+  "titolo": "Copertina di rivista che diventa una scena 3D",
+  "descrizione": "In una sezione fissata la foto di copertina è già una scena three.js vista attraverso un ritaglio grande quanto la pagina: con lo scroll il ritaglio si apre a tutto schermo, testata, sommari, bollo e codice a barre si staccano a strati con parallasse e sfumano, e la camera continua ad avanzare sulla scrivania fino alla tazza fumante, senza stacchi. Utile per passare da un'immagine editoriale a un mondo esplorabile.",
+  "fonte": "Oryzo",
+  "ref": "O5",
+  "ispirato_a": "Copertina di rivista che diventa scena",
+  "attivazione": ["scroll", "pin", "scrub", "mouse"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis", "css", "svg"],
+  "mobile": "ok",
+  "note_mobile": "Scroll nativo col dito; la copertina occupa quasi tutta la larghezza, un sommario in meno e a fine corsa la tazza sale per lasciare spazio alla didascalia. La parallasse del mouse su touch è disattivata.",
+  "poster_shot": { "scrollFrac": 0.2, "wait": 1500, "after": 800 }
+}

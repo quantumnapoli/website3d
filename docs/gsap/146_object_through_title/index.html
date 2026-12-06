@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>146 · Object Through Title</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>146</b>Object Through Title</p>
+		<p class="demo-hint">Scorri · col mouse la lampada gira</p>
+
+		<header class="intro">
+			<p class="eyebrow">Titolo e oggetto nello stesso spazio</p>
+			<h1>Attraverso le lettere</h1>
+			<p class="lead">Un titolo enorme fatto di lettere sospese a profondità diverse. Scorrendo, una lampada arriva da lontano, gira su sé stessa e passa in mezzo alle parole: davanti ad alcune, dietro ad altre. Poi la sua cornice si allarga e diventa la foto.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="through" aria-label="Lampada 3D che attraversa il titolo">
+			<h2 class="sr-only">Luce morbida</h2>
+			<canvas class="through__scena" aria-label="Lampada da tavolo arancione in 3D tra le lettere del titolo"></canvas>
+			<figure class="foto" aria-hidden="true">
+				<img src="assets/img/lampada.jpg" alt="" width="1120" height="712">
+			</figure>
+			<svg class="cornice" aria-hidden="true">
+				<rect class="cornice__r" x="0" y="0" width="10" height="10"></rect>
+			</svg>
+			<p class="cornice__k" aria-hidden="true">Fig. 01</p>
+			<p class="through__tag">Tavola 02 · modello e foto</p>
+			<div class="through__fine">
+				<p class="through__k">Dal modello alla foto</p>
+				<p class="through__t">La stessa forma, fotografata.</p>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p class="eyebrow">Dopo il passaggio</p>
+			<h2>La cornice dell'oggetto è già l'inquadratura della sezione successiva.</h2>
+			<p class="lead">Le lettere sono piani three.js con texture disegnate in canvas, ognuna a una profondità propria: il buffer di profondità decide da solo chi sta davanti. La lampada è costruita al tornio nel codice; la foto finale viene dalla libreria.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

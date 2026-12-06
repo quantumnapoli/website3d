@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>140 · Material Split Title</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>140</b>Material Split Title</p>
+		<p class="demo-hint">Scorri</p>
+
+		<header class="intro">
+			<p class="intro__eyebrow">Apertura di capitolo · corteccia, luce, foglie</p>
+			<h1 class="intro__title">La corteccia<br>si apre.</h1>
+			<div class="intro__foot">
+				<p class="intro__text">Una superficie di corteccia in rilievo vero riempie lo schermo e si fende lungo una crepa. Dentro c'è una parola che brilla al buio; poi si accende la luce, e sul muro restano le ombre delle foglie.</p>
+				<p class="intro__scroll" aria-hidden="true">Scorri <span>↓</span></p>
+			</div>
+		</header>
+
+		<section class="spacca" aria-label="Corteccia che si spacca e rivela il titolo del capitolo">
+			<div class="spacca__pin">
+				<div class="spacca__muro" aria-hidden="true"></div>
+				<div class="spacca__bagliore" aria-hidden="true"></div>
+				<div class="spacca__titolo">
+					<p class="spacca__kicker">Capitolo 02</p>
+					<h2 class="spacca__parola">Materia</h2>
+				</div>
+				<canvas class="spacca__gobo" aria-hidden="true"></canvas>
+				<canvas class="spacca__canvas" aria-hidden="true"></canvas>
+				<div class="spacca__lampo" aria-hidden="true"></div>
+
+				<div class="schede">
+					<article class="scheda scheda--verde">
+						<p class="scheda__num">01</p>
+						<div class="scheda__disegno scheda__disegno--cifra" aria-hidden="true"><span>2</span></div>
+						<h3 class="scheda__titolo">Due cortecce in una</h3>
+						<p class="scheda__testo">Quella interna è viva e porta la linfa elaborata dalle foglie; quella esterna è fatta di cellule morte e fa da scudo.</p>
+					</article>
+					<article class="scheda scheda--crema">
+						<p class="scheda__num">02</p>
+						<div class="scheda__disegno" aria-hidden="true">
+							<svg class="anelli" viewBox="-100 -100 200 200"></svg>
+						</div>
+						<h3 class="scheda__titolo">Un anello per stagione</h3>
+						<p class="scheda__testo">Nei climi temperati il tronco aggiunge un anello all'anno: legno chiaro in primavera, più fitto e scuro d'estate.</p>
+					</article>
+					<article class="scheda scheda--sabbia">
+						<p class="scheda__num">03</p>
+						<div class="scheda__disegno scheda__disegno--pila" aria-hidden="true">
+							<span class="pillola">Sughero</span>
+							<span class="pillola">Fibre</span>
+							<span class="pillola">Lignina</span>
+							<span class="pillola">Suberina</span>
+							<span class="pillola">Tannini</span>
+						</div>
+						<h3 class="scheda__titolo">Di cosa è fatta</h3>
+						<p class="scheda__testo">Sughero e fibre tenuti insieme da lignina e suberina; i tannini la difendono da funghi e insetti.</p>
+					</article>
+				</div>
+			</div>
+		</section>
+
+		<section class="outro">
+			<p class="outro__kicker">Come funziona</p>
+			<p class="outro__text">La corteccia è una mesh three.js spostata in altezza da un campo di rumore calcolato una volta sola, con mappa delle normali ricavata dallo stesso campo. Le due metà seguono la crepa esatta e hanno lo spessore della frattura. La parola, il muro e le ombre delle foglie sono livelli DOM sotto il canvas trasparente.</p>
+		</section>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

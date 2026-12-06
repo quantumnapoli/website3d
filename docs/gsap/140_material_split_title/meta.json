@@ -1,0 +1,15 @@
+{
+  "id": "140",
+  "slug": "material_split_title",
+  "nome": "Material Split Title",
+  "titolo": "La corteccia si spacca e accende il titolo",
+  "descrizione": "Apertura di capitolo in pin: una corteccia three.js con rilievo vero (spostamento dei vertici e mappa delle normali dallo stesso campo di rumore) si fende lungo una crepa irregolare; nella fessura brilla una parola gigante su nero, poi si accende la luce, il muro diventa crema e restano ombre di foglie che ondeggiano. Alla fine tre schede salgono a coprire la parola, ognuna con un piccolo disegno animato. Adatto ad aprire una sezione con il materiale del brand.",
+  "fonte": "Oryzo",
+  "ref": "O10",
+  "ispirato_a": "La corteccia si spacca e accende il titolo",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["three.js", "canvas2d", "svg", "gsap", "scrolltrigger", "lenis"],
+  "mobile": "adattato",
+  "note_mobile": "Lo scroll nativo guida la scena; la grana della corteccia si adatta alla larghezza e le tre schede si impilano una sopra l'altra invece di stare affiancate.",
+  "poster_shot": { "scrollFrac": 0.3, "wait": 1500, "after": 900 }
+}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>147 · Stack Chooser 3D</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>147</b>Stack Chooser 3D</p>
+		<p class="demo-hint">Scorri · poi scegli 1, 2 o 3 piatti</p>
+
+		<header class="intro">
+			<p class="eyebrow">Configuratore minimo</p>
+			<h1>Quanti ne servono?</h1>
+			<p class="lead">Una scelta da tre opzioni, mostrata invece che scritta. Il piatto cade dietro il titolo e si posa con un piccolo rimbalzo; ogni pillola aggiunge o toglie un pezzo dalla pila, e la tabella sotto segue la scelta.</p>
+			<p class="cue" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="chooser" aria-labelledby="titolo-pila">
+			<div class="scena">
+				<canvas class="scena__canvas" aria-hidden="true"></canvas>
+				<p class="scena__k">Piatti fondi in gres · impilabili</p>
+				<h2 class="scena__titolo" id="titolo-pila"><span>Impila</span></h2>
+				<div class="scelta">
+					<div class="pillole" role="radiogroup" aria-label="Quanti piatti">
+						<span class="pillole__luce" aria-hidden="true"></span>
+						<button type="button" class="pillola" role="radio" aria-checked="true" data-n="1">1 piatto</button>
+						<button type="button" class="pillola" role="radio" aria-checked="false" data-n="2">2 piatti</button>
+						<button type="button" class="pillola" role="radio" aria-checked="false" data-n="3">3 piatti</button>
+					</div>
+					<p class="scelta__stato" aria-live="polite">Uno · pila alta 4 cm</p>
+				</div>
+			</div>
+
+			<div class="confronto">
+				<table class="tabella">
+					<caption>Le tre pile a confronto</caption>
+					<thead>
+						<tr>
+							<th scope="col"><span class="sr-only">Caratteristica</span></th>
+							<th scope="col" data-n="1"><button type="button" data-n="1"><b>1</b>Uno</button></th>
+							<th scope="col" data-n="2"><button type="button" data-n="2"><b>2</b>Coppia</button></th>
+							<th scope="col" data-n="3"><button type="button" data-n="3"><b>3</b>Tris</button></th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr><th scope="row">Pezzi</th><td data-n="1">1</td><td data-n="2">2</td><td data-n="3">3</td></tr>
+						<tr><th scope="row">Altezza della pila</th><td data-n="1">4 cm</td><td data-n="2">6,5 cm</td><td data-n="3">9 cm</td></tr>
+						<tr><th scope="row">Smalti</th><td data-n="1">Terracotta</td><td data-n="2">Terracotta, sabbia</td><td data-n="3">Terracotta, sabbia, salvia</td></tr>
+						<tr><th scope="row">Pensata per</th><td data-n="1">Un piatto unico</td><td data-n="2">Una cena a due</td><td data-n="3">Una tavola piccola</td></tr>
+					</tbody>
+				</table>
+				<span class="tabella__luce" aria-hidden="true"></span>
+				<p class="confronto__nota">Prodotto e misure sono inventati: servono solo a mostrare il configuratore.</p>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p class="eyebrow">Dopo la scelta</p>
+			<h2>Tre opzioni, una sola scena: il prodotto risponde prima della tabella.</h2>
+			<p class="lead">I piatti sono costruiti al tornio in three.js; la caduta usa gravità e rimbalzo, la pila ondeggia con una molla. Gli anelli sullo sfondo sono uno shader additivo che pulsa piano.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

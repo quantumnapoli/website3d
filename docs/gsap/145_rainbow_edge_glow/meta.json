@@ -1,0 +1,15 @@
+{
+  "id": "145",
+  "slug": "rainbow_edge_glow",
+  "nome": "Rainbow Edge Glow",
+  "titolo": "Alone iridescente che pulsa lungo i bordi dello schermo",
+  "descrizione": "Uno shader a tutto schermo accende un alone pastello sul perimetro della finestra (distanza dal rettangolo arrotondato, colori che ruotano lungo il bordo, intensità che respira) sommato in modalità screen: a ogni domanda un'onda di luce parte dal basso e percorre il bordo mentre la risposta si scrive parola per parola. Adatto a momenti «magici» o tecnologici: assistenti, configuratori, annunci.",
+  "fonte": "Oryzo",
+  "ref": "O2",
+  "ispirato_a": "Mano 3D con bordo arcobaleno",
+  "attivazione": ["scroll", "click", "touch", "loop"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "ok",
+  "note_mobile": "Su touch le domande si scelgono con un tocco e un tocco libero sulla scena fa partire l'onda; l'alone segue gli angoli arrotondati del telefono.",
+  "poster_shot": { "scrollFrac": 0.5, "wait": 1500, "after": 2600 }
+}

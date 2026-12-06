@@ -1,0 +1,15 @@
+{
+  "id": "146",
+  "slug": "object_through_title",
+  "nome": "Object Through Title",
+  "titolo": "Oggetto 3D che attraversa il titolo",
+  "descrizione": "Un titolo enorme su due righe è fatto di lettere three.js a profondità diverse ma compensate, così si legge sempre come testo piatto; con lo scroll una lampada costruita al tornio arriva da lontano girando e passa fra le righe, davanti ad alcune lettere e dietro ad altre. Poi un riquadro tratteggiato la circonda, si allarga fino a tutto schermo e diventa la cornice della foto della stessa lampada, che prende il posto del modello. Adatto a hero tipografici di prodotto.",
+  "fonte": "Oryzo",
+  "ref": "O3",
+  "ispirato_a": "Il prodotto attraversa il titolo",
+  "attivazione": ["scroll", "pin", "scrub", "mouse", "touch"],
+  "tecnica": ["three.js", "gsap", "scrolltrigger", "lenis", "canvas2d", "svg"],
+  "mobile": "adattato",
+  "note_mobile": "Su touch la lampada oscilla da sola al posto della parallasse del mouse; il titolo si adatta alla larghezza e le righe si aprono meno, così la lampada passa comunque fra le lettere.",
+  "poster_shot": { "scrollFrac": 0.44, "wait": 1500, "after": 800 }
+}

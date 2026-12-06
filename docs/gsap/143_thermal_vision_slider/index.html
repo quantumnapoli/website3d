@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>143 · Thermal Vision Slider</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>143</b>Thermal Vision Slider</p>
+		<p class="demo-hint">Scorri · trascina il cursore (anche col dito)</p>
+
+		<header class="tv-intro">
+			<p class="tv-kicker">Esercizio di luce · visione termica</p>
+			<h1>Il caffè,<br>visto dal calore.</h1>
+			<p class="tv-lead">La stessa scena, due letture. A sinistra la luce, a destra la temperatura: un cursore le divide. Scorrendo passa il tempo, la tazza si raffredda e il calore si ritira dal bordo verso il centro.</p>
+			<p class="tv-scroll" aria-hidden="true"><span></span>Scorri</p>
+		</header>
+
+		<section class="tv-pin" aria-label="Tazza di caffè in luce normale e in visione termica">
+			<canvas class="tv-canvas" aria-hidden="true"></canvas>
+			<p class="tv-fallback">Questa demo usa WebGL: qui non è disponibile.</p>
+
+			<!-- marcatori di temperatura agganciati agli oggetti 3D -->
+			<div class="tv-spot tv-spot--cup" aria-hidden="true"><i></i><span>84 °C</span></div>
+			<div class="tv-spot tv-spot--jug" aria-hidden="true"><i></i><span>7 °C</span></div>
+
+			<!-- cursore di confronto -->
+			<div class="tv-split" role="slider" tabindex="0" aria-label="Confine tra vista normale e vista termica" aria-valuemin="0" aria-valuemax="100" aria-valuenow="56">
+				<span class="tv-split__line"></span>
+				<span class="tv-split__tag tv-split__tag--l">Luce</span>
+				<span class="tv-split__tag tv-split__tag--r">Calore</span>
+				<span class="tv-split__knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 3 12l6 6M15 6l6 6-6 6"/></svg></span>
+			</div>
+
+			<!-- legenda della rampa termica -->
+			<div class="tv-legend" aria-hidden="true">
+				<span class="tv-legend__bar"></span>
+				<ol>
+					<li style="--h: 1">90°</li>
+					<li style="--h: 0.75">70°</li>
+					<li style="--h: 0.5">50°</li>
+					<li style="--h: 0.25">30°</li>
+					<li style="--h: 0">10°</li>
+				</ol>
+			</div>
+
+			<div class="tv-hud">
+				<p class="tv-hud__label">Minuti dal versamento</p>
+				<p class="tv-hud__time"><span class="tv-min">00</span><small>min</small></p>
+				<dl class="tv-hud__read">
+					<div><dt>Caffè</dt><dd class="tv-t-cup">84 °C</dd></div>
+					<div><dt>Latte</dt><dd class="tv-t-jug">7 °C</dd></div>
+					<div><dt>Stanza</dt><dd>21 °C</dd></div>
+				</dl>
+				<p class="tv-hud__note">Valori simulati con una legge di raffreddamento esponenziale.</p>
+			</div>
+		</section>
+
+		<footer class="tv-outro">
+			<h2>Il calore lascia traccia.</h2>
+			<p>La vista termica non è un filtro di colore: la scena viene disegnata due volte, una con la luce e una con una mappa di temperatura per ogni oggetto, poi la seconda è rimappata su una rampa dal blu al bianco, con grana e righe leggere da sensore.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script type="importmap">{"imports":{"three":"../_vendor/three.module.min.js"}}</script>
+		<script type="module" src="assets/script.js"></script>
+	</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "id": "139",
+  "slug": "powers_of_ten_zoom",
+  "nome": "Powers Of Ten Zoom",
+  "titolo": "Discesa continua dal tavolo al microscopio",
+  "descrizione": "Zoom esponenziale guidato dallo scroll dentro una fetta di pane disegnata in uno shader: tagliere, crosta in macro, mollica in bianco e nero con scheda dati, parete di mollica al microscopio e un granulo di amido in luce polarizzata. Ogni scala lascia il posto alla successiva quando il dettaglio riempie lo schermo; un righello logaritmico segue il campo inquadrato. Adatto a raccontare un materiale entrando nella materia senza tagli.",
+  "fonte": "Oryzo",
+  "ref": "O9",
+  "ispirato_a": "Zoom fino al microscopio",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["three.js", "shader", "gsap", "scrolltrigger", "lenis", "svg"],
+  "mobile": "adattato",
+  "note_mobile": "Lo scroll nativo col dito guida lo zoom; in verticale il campo si misura sul lato corto, la scheda sale in alto e il righello si stringe sul bordo destro.",
+  "poster_shot": { "scrollFrac": 0.69, "wait": 1500, "after": 900 }
+}
