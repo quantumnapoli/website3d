@@ -819,6 +819,10 @@ function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
   const track = $('.gallery__track');
   const tiles = $$('.tile', track);
   const tilt = [-3, 2, -2, 3, -1, 2, -3];
+  // col dito (o con movimento ridotto) niente scorrimento pilotato dallo scroll verticale: la galleria si trascina
+  const fineGal = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const native = !fineGal || reducedMotion;
+  gal.classList.toggle('gallery--native', native);
   if (reducedMotion) {
     gsap.set(tiles, { rotate: (i) => tilt[i] });
   } else {
@@ -838,17 +842,38 @@ function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
         });
       },
     });
-    const skewTo = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3' });
-    const settle = gsap.delayedCall(0.14, () => skewTo(0)).pause();
-    gsap.fromTo(track, { x: () => innerWidth * 0.12 }, {
-      x: () => -(track.scrollWidth - innerWidth * 0.88), ease: 'none',
-      scrollTrigger: {
-        trigger: gal, start: 'top bottom', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true,
-        onUpdate: (self) => { skewTo(gsap.utils.clamp(-9, 9, self.getVelocity() / -280)); settle.restart(true); },
-      },
-    });
-    // dentro ogni foto l'immagine scorre al contrario: profondità
-    $$('.tile img').forEach((img) => gsap.fromTo(img, { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: { trigger: gal, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    if (!native) {
+      const skewTo = gsap.quickTo(track, 'skewX', { duration: 0.5, ease: 'power3' });
+      const settle = gsap.delayedCall(0.14, () => skewTo(0)).pause();
+      gsap.fromTo(track, { x: () => innerWidth * 0.12 }, {
+        x: () => -(track.scrollWidth - innerWidth * 0.88), ease: 'none',
+        scrollTrigger: {
+          trigger: gal, start: 'top bottom', end: 'bottom top', scrub: 0.8, invalidateOnRefresh: true,
+          onUpdate: (self) => { skewTo(gsap.utils.clamp(-9, 9, self.getVelocity() / -280)); settle.restart(true); },
+        },
+      });
+    } else {
+      // mentre si trascina, le foto si inclinano un po' con la velocità del dito
+      let last = gal.scrollLeft, lastT = performance.now();
+      const tiltTo = tiles.map((t) => gsap.quickTo(t, 'rotation', { duration: 0.5, ease: 'power3' }));
+      const rest = gsap.delayedCall(0.12, () => tiles.forEach((t, i) => tiltTo[i](tilt[i]))).pause();
+      gal.addEventListener('scroll', () => {
+        const now = performance.now(), v = (gal.scrollLeft - last) / Math.max(1, now - lastT);
+        last = gal.scrollLeft; lastT = now;
+        tiles.forEach((t, i) => tiltTo[i](tilt[i] + gsap.utils.clamp(-6, 6, v * 3)));
+        rest.restart(true);
+      }, { passive: true });
+    }
+    // dentro ogni foto l'immagine scorre al contrario: profondità (a scroll verticale, o a trascinamento se nativa)
+    if (!native) $$('.tile img').forEach((img) => gsap.fromTo(img, { xPercent: -9 }, { xPercent: 9, ease: 'none', scrollTrigger: { trigger: gal, start: 'top bottom', end: 'bottom top', scrub: true } }));
+    else {
+      const imgs = $$('.tile img');
+      const move = () => {
+        const mid = innerWidth / 2;
+        imgs.forEach((img) => { const r = img.parentElement.getBoundingClientRect(); gsap.set(img, { xPercent: gsap.utils.clamp(-9, 9, ((r.left + r.width / 2 - mid) / innerWidth) * -18) }); });
+      };
+      gal.addEventListener('scroll', move, { passive: true }); move();
+    }
     // inclinazione 3D sotto il mouse (catalogo 039); su touch resta il movimento a scroll
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       tiles.forEach((t) => {
@@ -864,6 +889,63 @@ function scramble(el, { duration = 0.9, set = GLYPHS, delay = 0 } = {}) {
       });
     }
   }
+}
+
+// viewer: un tocco (o clic, o Invio) apre la foto a tutto schermo; si cambia col dito, le frecce o la tastiera
+{
+  const dlg = $('.lightbox');
+  const img = $('.lightbox__img', dlg);
+  const cap = $('.lightbox__cap', dlg);
+  const count = $('.lightbox__count', dlg);
+  const tiles = $$('.tile');
+  let i = 0, opener = null, busy = false;
+  const show = (n, dir = 0) => {
+    i = (n + tiles.length) % tiles.length;
+    const src = $('img', tiles[i]);
+    const set = () => { img.src = src.currentSrc || src.src; img.alt = src.alt; cap.textContent = src.alt; count.textContent = `${i + 1} / ${tiles.length}`; };
+    if (!dir || reducedMotion) { set(); return; }
+    if (busy) return; busy = true;
+    gsap.to(img, { x: -dir * 80, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: () => {
+      set();
+      gsap.fromTo(img, { x: dir * 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: 'expo.out', onComplete: () => { busy = false; } });
+    } });
+  };
+  function open(n, from) {
+    opener = from; show(n);
+    dlg.showModal(); lenis?.stop(); root.classList.add('lightbox-open');
+    if (!reducedMotion) {
+      gsap.fromTo(dlg, { opacity: 0 }, { opacity: 1, duration: 0.3 });
+      gsap.fromTo(img, { scale: 0.7, rotate: -4, opacity: 0 }, { scale: 1, rotate: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
+      gsap.from('.lightbox__close, .lightbox__nav, .lightbox__count', { y: 20, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power3.out', delay: 0.15 });
+    }
+  }
+  function close() {
+    const done = () => { dlg.close(); lenis?.start(); root.classList.remove('lightbox-open'); opener?.focus({ preventScroll: true }); };
+    if (reducedMotion) return done();
+    gsap.to(dlg, { opacity: 0, duration: 0.25, onComplete: done });
+  }
+  tiles.forEach((t, n) => {
+    t.tabIndex = 0; t.setAttribute('role', 'button'); t.setAttribute('aria-label', `Ingrandisci: ${$('img', t).alt}`);
+    // un trascinamento della galleria non deve aprire la foto: conta solo un tocco quasi fermo
+    let down = null;
+    t.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    t.addEventListener('click', (e) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) return; open(n, t); });
+    t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(n, t); } });
+  });
+  $('.lightbox__close', dlg).addEventListener('click', close);
+  $('.lightbox__nav--prev', dlg).addEventListener('click', () => show(i - 1, -1));
+  $('.lightbox__nav--next', dlg).addEventListener('click', () => show(i + 1, 1));
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(i - 1, -1); if (e.key === 'ArrowRight') show(i + 1, 1); });
+  // un tocco sullo sfondo chiude; uno swipe orizzontale cambia foto
+  let sw = null;
+  dlg.addEventListener('pointerdown', (e) => { sw = { x: e.clientX, y: e.clientY, t: e.target }; });
+  dlg.addEventListener('pointerup', (e) => {
+    if (!sw) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y, hit = sw.t; sw = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) show(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    else if (Math.hypot(dx, dy) < 10 && !hit.closest('button')) close();
+  });
 }
 
 // dove siamo: lettere dell'indirizzo che cadono in ordine casuale (catalogo 027), telefono che si compone

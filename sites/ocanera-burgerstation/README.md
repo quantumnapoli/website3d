@@ -100,6 +100,15 @@ Come è stata letta: nei pannelli demo la foto non compare mai nitida; viene rid
 5 a 30 blocchi in larghezza e resta a 30), è sbiadita (scala di grigi, poco contrasto, semitrasparente) e sopra ha un
 grande timbro "DEMO" inclinato.
 
+Undicesima revisione (testuale):
+
+> Allora, le foto vanno sotto nello scroll; da mobile praticamente non riesci a vederle tutte. Fai in modo che si possano scrollare con il dito. Magari, se clicchi, si aprono pure.
+
+Come è stata letta: su touch (e con movimento ridotto) la galleria non è più pilotata dallo scroll verticale ma si trascina col
+dito, con scatto sulla foto più vicina, suggerimento "Scorri · tocca per ingrandire" e foto che si inclinano con la velocità;
+su desktop resta lo scorrimento a scroll. Un tocco o un clic su una foto la apre a schermo intero (viewer con frecce, swipe
+orizzontale, tasti freccia, Esc, tocco sullo sfondo per chiudere, contatore 1/7 e didascalia).
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.
