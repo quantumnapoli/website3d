@@ -14,6 +14,7 @@ uniform vec3 uPtr; uniform float uPtrR, uPtrF;
 uniform vec3 uHi; uniform float uHiR;
 uniform vec3 uCool, uWarm, uAlert;
 uniform float uVel, uPull, uTwin, uFail, uPromo, uSwap;
+uniform float uGate, uGateZ, uGateX, uGateA;
 varying vec3 vCol;
 varying float vA;
 void main() {
@@ -55,6 +56,19 @@ void main() {
   float flow = smoothstep(0.86, 1.0, fract(p.x * 0.32 * dir - uTime * 0.55 * uMotion)) * arc * (1.0 - uFail);
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
+
+  // varco //: tra un capitolo e l'altro le particelle si radunano nelle due barre del segno (26° dalla verticale),
+  // che arrivano da lontano e lasciano passare la camera nello spazio tra l'una e l'altra. Coordinate di vista.
+  float vg = 0.0;
+  if (uGate > 0.001) {
+    vg = smoothstep(0.0, 1.0, clamp(uGate * 1.7 - aRnd.w * 0.7, 0.0, 1.0));
+    float bar = step(0.5, aRnd.x) * 2.0 - 1.0;
+    float al = fract(aRnd.y + uTime * 0.05 * uMotion) * 2.0 - 1.0; // il dato scorre lungo le barre
+    float ac = (aRnd.z - 0.5) * 0.74 + bar * 0.62;
+    vec2 g = vec2(0.4384, 0.8988) * al * 1.9 + vec2(0.8988, -0.4384) * ac;
+    float gz = -mix(26.0, 0.9, pow(uGateZ, 0.6)) + (aRnd.x - 0.5) * 0.3;
+    mv.xyz = mix(mv.xyz, vec3(g.x + uGateX * (1.0 - uGateZ), g.y, gz), vg);
+  }
   gl_Position = projectionMatrix * mv;
   vec3 wp = (modelMatrix * vec4(p, 1.0)).xyz;
   float band = fract(dot(wp, vec3(0.16, 0.27, 0.0)) - uTime * 0.11 * uMotion + aRnd.x * 0.03);
@@ -62,10 +76,15 @@ void main() {
   float hi = (1.0 - smoothstep(0.0, uHiR, distance(p, uHi))) * step(0.001, uHiR);
   vec3 col = mix(uCool, uWarm, clamp(max(c, pr), 0.0, 1.0));
   col = mix(col, uAlert, fp);
+  col = mix(col, uWarm, vg * 0.55);
   vCol = col * (1.0 + pulse * 0.85 + hi * 1.1 + flow * 1.2 + pr * 0.35 + core * 1.4);
   float dim = mix(0.22, 1.0, smoothstep(-1.0, 0.0, c));
   vA = dim * (0.62 + 0.38 * aRnd.z) * uFade * (1.0 + clamp(c, 0.0, 1.0) * 0.35) * (1.0 - fp * 0.5) * (1.0 - fl * 0.85) * (1.0 + abs(uVel) * 0.25);
-  gl_PointSize = uSize * (0.55 + aRnd.w * 0.9) * (1.0 + pulse * 0.7 + hi * 0.6 + flow * 0.5 + pr * 0.3 + core * 0.6) * uPR * (10.0 / -mv.z);
+  // nel varco: più luce da lontano, dissolvenza quando le barre sfiorano la camera
+  float dz = -mv.z;
+  vA *= mix(1.0, smoothstep(0.9, 3.6, dz) * (1.0 + clamp((dz - 8.0) / 12.0, 0.0, 1.0) * 0.8) * uGateA, vg);
+  gl_PointSize = uSize * (0.55 + aRnd.w * 0.9) * (1.0 + pulse * 0.7 + hi * 0.6 + flow * 0.5 + pr * 0.3 + core * 0.6) * uPR * (10.0 / max(dz, 1.6))
+    * mix(1.0, 1.0 + clamp((dz - 6.0) / 10.0, 0.0, 1.4), vg);
 }`;
 
 const FRAG = /* glsl */`
@@ -156,6 +175,7 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     uHi: { value: new THREE.Vector3() }, uHiR: { value: 0 },
     uCool: { value: new THREE.Color('#c7d5e8') }, uWarm: { value: new THREE.Color('#ff7a36') }, uAlert: { value: new THREE.Color('#ff3d2e') },
     uVel: { value: 0 }, uPull: { value: 0 }, uTwin: { value: 0 }, uFail: { value: 0 }, uPromo: { value: 0 }, uSwap: { value: 0 },
+    uGate: { value: 0 }, uGateZ: { value: 0 }, uGateX: { value: mobile ? 0 : 4.4 }, uGateA: { value: mobile ? 0.32 : 1 },
   };
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, uniforms,
@@ -335,6 +355,9 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     uniforms.uFail.value = state.fail || 0;
     uniforms.uPromo.value = state.promo || 0;
     uniforms.uSwap.value = state.swap || 0;
+    uniforms.uGate.value = reduced ? 0 : (state.gate || 0);
+    uniforms.uGateZ.value = state.gateZ || 0;
+    if (!mobile && state.gate > 0) uniforms.uGateX.value = state.gateX;
     uniforms.uPtrR.value = 0.95 / cur.sc;
 
     // evidenziazione di un nodo (hover su un partner)

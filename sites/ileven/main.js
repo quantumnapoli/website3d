@@ -27,9 +27,23 @@ if (!webgl) root.classList.add('no-webgl');
 
 // stato condiviso con il campo 3D
 const T = new Array(11).fill(0); // contributi delle transizioni tra forme
-const state = { s: 0, intro: 0, hero: 0, pathP: 0, constY: 0, hi: -1, hiPos: null, hiR: 0.75, visible: 1, vel: 0, pull: 0, fail: 0, promo: 0, swap: 0 };
-const updateS = () => { state.s = state.intro + T.reduce((a, b) => a + b, 0); };
+const state = { s: 0, intro: 0, hero: 0, pathP: 0, constY: 0, hi: -1, hiPos: null, hiR: 0.75, visible: 1, vel: 0, pull: 0, fail: 0, promo: 0, swap: 0, gate: 0, gateZ: 0, gateX: 0 };
+// varco //: in ogni passaggio tra due capitoli (non tra le aree dei servizi) il campo attraversa il segno.
+// gate = quante particelle stanno nel varco (sale e scende col passaggio), gateZ = quanto è vicino alla camera.
+const GATES = [0, 6, 8, 9, 10];
+// dove compare il varco (unità di vista, x a destra): lontano dal testo che sta uscendo in quel passaggio
+const GATE_X = { 0: 4.4, 6: 0.6, 8: 4.4, 9: 4.4, 10: 4.4 };
+const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const updateS = () => {
+  state.s = state.intro + T.reduce((a, b) => a + b, 0);
+  let g = 0, z = 0, x = 0;
+  for (const j of GATES) { const b = sstep(0.06, 0.36, T[j]) * (1 - sstep(0.6, 0.94, T[j])); if (b > g) { g = b; z = T[j]; x = GATE_X[j]; } }
+  state.gate = g; state.gateZ = z; state.gateX = x;
+  // le etichette dei poli non restano sospese sopra il varco
+  if (hubsWrap) hubsWrap.style.opacity = g > 0.01 ? (1 - g).toFixed(3) : '';
+};
 window.__ileven = state; // ispezione nei test
+const hubsWrap = document.querySelector('[data-hubs]');
 
 /* ---------------- avvio di sistema ---------------- */
 // Alla prima visita della sessione la pagina si presenta come un sistema che si avvia: il registro riporta
@@ -165,6 +179,14 @@ if (!reduced) {
   gsap.fromTo('.footer__mark', { rotate: -12, y: 60 }, { rotate: 0, y: 0, ease: 'none', scrollTrigger: { trigger: '.footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 }
 
+/* ---------------- occhielli dei capitoli: arrivano decodificati ---------------- */
+if (!reduced) {
+  $$('#main .label').forEach((el) => {
+    const text = el.textContent;
+    ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => decode(el, text, 0.7) });
+  });
+}
+
 /* ---------------- parallasse multilivello ---------------- */
 if (!reduced) {
   $$('[data-parallax]').forEach((el) => {
@@ -196,6 +218,15 @@ function slantCut(el) {
   el.style.setProperty('--cut', `${Math.min(window.innerHeight * 0.24, window.innerWidth * 0.2)}px`);
 }
 slantCut(about);
+// e se ne va con un taglio parallelo: il bordo basso si inclina come il segno mentre la carta esce
+if (!reduced) {
+  const cb = { p: 0 };
+  gsap.to(cb, {
+    p: 1, ease: 'none',
+    scrollTrigger: { trigger: about, start: 'bottom bottom', end: 'bottom 25%', scrub: true },
+    onUpdate: () => { about.style.setProperty('--cutb', `${cb.p * Math.min(window.innerHeight * 0.34, window.innerWidth * 0.26)}px`); },
+  });
+}
 ScrollTrigger.create({ trigger: about, start: () => `top ${$('.nav').offsetHeight / 2}`, end: () => `bottom ${$('.nav').offsetHeight / 2}`, toggleClass: { targets: root, className: 'is-light' } });
 
 // il canvas si spegne quando una sezione opaca copre tutto lo schermo
@@ -380,6 +411,7 @@ if (webgl) {
 const partners = $('#partner');
 const pPin = $('.partners__pin');
 const cards = $$('.partner', partners);
+const pGrid = $('.partners__grid');
 const HH = Math.tan((17.5 * Math.PI) / 180) * 10; // metà altezza visibile sul piano z=0
 ScrollTrigger.create({
   trigger: partners, start: 'top bottom', end: 'top top',
@@ -388,16 +420,18 @@ ScrollTrigger.create({
 let nodes = null;
 function computeNodes() {
   if (!field || mobile) return;
+  // misure dal layout (offset), non dai rettangoli a schermo: le card possono essere a metà della distribuzione
   const top = pPin.getBoundingClientRect().top;
-  const core = $('.partners__core').getBoundingClientRect();
-  const cx = core.left + core.width / 2, cy = core.top - top + core.height / 2;
+  const gr = pGrid.getBoundingClientRect();
+  const coreEl = $('.partners__core');
+  const cx = gr.left + coreEl.offsetLeft + coreEl.offsetWidth / 2, cy = gr.top - top + coreEl.offsetTop + coreEl.offsetHeight / 2;
   nodes = cards.map((c) => {
-    const r = c.getBoundingClientRect();
-    const logo = c.querySelector('.partner__logo').getBoundingClientRect();
-    const left = r.left + r.width / 2 < cx;
+    const l = gr.left + c.offsetLeft, r = l + c.offsetWidth;
+    const logo = c.querySelector('.partner__logo');
+    const left = (l + r) / 2 < cx;
     // il nodo sta sul lato interno della card, all'altezza del logo: il flusso parte dal marchio
-    const x = left ? r.right + 26 : r.left - 26;
-    const y = logo.top + logo.height / 2 - top;
+    const x = left ? r + 26 : l - 26;
+    const y = gr.top - top + c.offsetTop + logo.offsetTop + logo.offsetHeight / 2;
     return field.screenToWorld(x, y);
   });
   field.setConstellation(nodes, field.screenToWorld(cx, cy));
@@ -422,7 +456,20 @@ cards.forEach((c, k) => {
   c.addEventListener('focusin', on); c.addEventListener('focusout', off);
 });
 if (!reduced) {
-  gsap.from(cards, { y: 40, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: partners, start: 'top 55%', once: true } });
+  if (webgl && !mobile) {
+    // le card escono dal centro del network, impilate come un mazzo, e scorrono al loro posto lungo i raggi
+    const core = $('.partners__core');
+    const dx = (c) => core.offsetLeft + core.offsetWidth / 2 - (c.offsetLeft + c.offsetWidth / 2);
+    const dy = (c) => core.offsetTop + core.offsetHeight / 2 - (c.offsetTop + c.offsetHeight / 2);
+    const deal = gsap.timeline({ scrollTrigger: { trigger: partners, start: 'top 70%', end: () => `+=${window.innerHeight * 0.95}`, scrub: 0.8, invalidateOnRefresh: true } });
+    cards.forEach((c, k) => {
+      deal.fromTo(c, { x: () => dx(c), y: () => dy(c), rotate: [-8, 6, 5, -7][k], scale: 0.62 },
+        { x: 0, y: 0, rotate: 0, scale: 1, duration: 1, ease: 'power3.inOut' }, 0.12 * (3 - k));
+      deal.fromTo(c, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.25, ease: 'none' }, 0.12 * (3 - k));
+    });
+  } else {
+    gsap.from(cards, { y: 40, autoAlpha: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1, scrollTrigger: { trigger: partners, start: 'top 55%', once: true } });
+  }
   gsap.from('.partners__note', { autoAlpha: 0, duration: 1, scrollTrigger: { trigger: partners, start: 'top 40%', once: true } });
 }
 

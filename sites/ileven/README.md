@@ -460,6 +460,22 @@ senza errori JS; `test-sites.mjs` PASS; `perf.mjs` ~52 fps, allineato alla versi
     pubblicare il contenitore. Guida: https://support.getterms.io/article/42-how-to-set-up-google-consent-mode-with-get-terms
     Finché non è fatto, il tag GA4 del contenitore parte senza segnale di consenso.
 
+## Fase 6 — passaggi tra i capitoli (richiesta: "qualcosa che faccia dire wow quando si scorre tra un blocco e l'altro")
+
+Prima ogni capitolo saliva e il campo cambiava forma dietro, sempre allo stesso modo. Ora il passaggio è un evento,
+e il filo è ancora il segno //.
+
+| # | Momento | Dove | Cosa succede | Mobile / accessibilità |
+|---|---|---|---|---|
+| 1 | **Varco //** | ogni cambio di capitolo (Chi siamo→Servizi, Servizi→Ecosistema, Ecosistema→Metodo, Metodo→Partner, Partner→Finale) | Le particelle lasciano la forma e si radunano nelle due barre del logo (26°), piccole e lontane; le barre vengono incontro, il "dato" scorre lungo di esse, la camera passa nello spazio tra l'una e l'altra e dall'altra parte il campo si ricompone nella forma del capitolo nuovo. Il varco compare lontano dal testo che sta uscendo; le etichette dei poli dell'ecosistema sfumano mentre passa. Calcolato nello shader in coordinate di vista, nessuna geometria aggiunta | Su mobile molto più tenue (il testo occupa tutta la larghezza); spento con reduced motion e senza WebGL |
+| 2 | **La carta esce in diagonale** | fine di "Chi siamo" | Il bordo basso della carta si inclina parallelo al taglio d'ingresso mentre esce, e sotto compare il varco | Spento con reduced motion |
+| 3 | **Mazzo dei partner** | 06, desktop | Le quattro card escono dal centro del network impilate e ruotate e scorrono al loro posto lungo i raggi della costellazione, legate allo scroll. I nodi della costellazione sono misurati sul layout, non sullo schermo, quindi restano giusti anche a metà del movimento | Su mobile resta l'ingresso semplice; spento con reduced motion |
+| 4 | **Occhielli decodificati** | etichette "03 — Cosa facciamo"… | Arrivano decodificati da glifi tecnici, come l'indicatore dei capitoli | Testo finale immediato con reduced motion |
+
+Verifiche fase 6: fotogrammi di ogni passaggio a 1440×900 e su iPhone 13; schede (servizi, ecosistema, link diretto,
+Indietro, console, reduced motion, senza WebGL) senza errori; `perf.mjs` 54.7 fps, p95 33 ms, 0.1% di frame oltre 50 ms;
+`test-sites.mjs` senza errori della pagina (gli unici errori sono gli invii a Google Analytics, bloccati dalla rete del sandbox).
+
 ## Checklist
 
 - [x] Nessun video (deroga motivata sopra): rendering procedurale in tempo reale
