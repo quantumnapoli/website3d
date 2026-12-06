@@ -10,6 +10,34 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (9 dicembre 2026): glitch orizzontali, testo "About", hold senza rotazione — branch `2buttons-minimal`
+
+> la tranitione dalla prima a llla secodnda non deve più avvenire con il particellare colorato ma solo con dei glithc di linee orizzontali, che cancellano dal rpimo e si formano nella secondo aposizione, poi anche i glitch di dopo devono essere solo orizzontali, mai quandratoni
+>
+> la scheda che si apre cosi da schifo, se premi deve aprirsi solo un testo in sovrimpressione figo, molto grande che spiega chi siamo
+>
+> 3 l'effetto sulla faccia è troppo, devi diminuirlo
+> 4) quando si click and hold non devi ruotare, non va bene fai altro effetto che non deforma la faccai
+
+Come è stata applicata:
+
+1. **Transizione a linee orizzontali.** Dalla posizione dell'intro (volti ai lati delle frasi) alla hero i volti non
+   volano più in un nastro di particelle colorate: ogni volto si cancella a linee orizzontali sottili, che scattano di
+   lato e sfarfallano in ordine sparso, e si ricompone linea per linea nella seconda posizione. Tutto in bianco.
+2. **Glitch a riposo solo orizzontali.** Tolti i blocchi quadrati: le tre forme del glitch ogni 5-7 s sono fasce
+   larghe, linee sottili con scatti lunghi, fasce alterne a destra e a sinistra; spostamenti più contenuti e quasi
+   senza colore.
+3. **"About Massimo / Guglielmo": testo in sovrimpressione.** Al posto della scheda, un velo scuro su tutto lo schermo
+   e il testo grande (stesse frasi della scheda, ancora provvisorie): la frase guida in corpo enorme, la descrizione
+   sotto, il nome nel colore della persona. Le parole salgono una dopo l'altra da sotto una riga invisibile; si chiude
+   con "Close", Esc o un tocco ovunque, e le parole escono verso l'alto.
+4. **Effetto del mouse sulla faccia ridotto.** Il morph sotto il puntatore (gorgo, onde, trascinamento, lente) è circa
+   un terzo di prima e più piccolo; anche la rotazione del busto verso il mouse è più contenuta.
+5. **Click and hold senza rotazione.** Tenendo premuto il volto resta fermo: niente gorgo, niente tremito, il busto
+   smette di seguire il mouse e il morph si spegne. La carica è una luce del colore della persona che sale dal mento
+   alla fronte, con una linea bianca orizzontale sul fronte. A carica piena il volto si cancella a linee orizzontali che
+   scattano di lato (stesso linguaggio della transizione) e si aprono i ricordi.
+
 ### Revisione del committente (8 dicembre 2026, notte): particelle e maschera grande — branch `2buttons-minimal`
 
 > Quello che hai fatto va bene fino a un certo punto. Dal caricamento in poi, quando si avvicinano, non so perché hai cambiato e li hai fatti pixellati. Non dovevano essere pixellati, dovevano rimanere particellari come erano. Inoltre, quando scrolli, l'immagine è troppo piccola.Assolutamente no, le due immagini dovevano andare in un rettangolo, più o meno al 70% della pagina. E le due immagini dovevano andare a filo.

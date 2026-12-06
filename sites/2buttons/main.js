@@ -205,7 +205,7 @@ uniform float uVox, uGrid, uPx, uFade;
 uniform vec3 uOrigin, uOrigin2, uMouse, uCtr; uniform vec2 uTintO, uMVel, uRot;
 attribute vec4 aRnd; attribute vec3 aLE; attribute vec3 aDir; attribute vec3 aTo; attribute vec3 aLE2;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
-varying float vMC; varying float vMH; varying float vArr; varying float vGl;
+varying float vMC; varying float vMH; varying float vArr; varying float vGl; varying float vHy;
 void main(){
   // ricostruzione: ogni punto della mezza faccia raggiunge il suo posto nel volto intero (a ondate casuali)
   float fm = clamp(uFull * 1.5 - aRnd.z * .5, 0., 1.); fm = fm * fm * (3. - 2. * fm);
@@ -221,31 +221,25 @@ void main(){
     r.yz = vec2(r.y * cx + r.z * sx, -r.y * sx + r.z * cx);
     bp = mix(bp, rc + r, fm);
   }
-  // traslazione (fine presentazione): il volto si versa in un nastro di luce che fa un arco nello spazio e si riversa al
-  // suo posto. Parte prima il lato verso la meta (con macchie morbide, non una riga); in volo ogni punto stringe verso
-  // l'asse del nastro e il nastro ruota su se stesso, così il volto si assottiglia, si avvita e si riapre all'arrivo. I
-  // punti sono luce bianca col colore del bottone scelto ai bordi (qualche scintilla dell'altro); arrivando lampeggiano.
-  float side = clamp(.5 - uDirX * bp.x / .75, 0., 1.);
-  float field = sin(bp.x * 7.3 + uDirX * 1.7) * sin(bp.y * 5.9 - 1.3) * .5 + .5;
-  float ord = side * .72 + field * .14 + aRnd.x * .14;
+  // traslazione (fine presentazione). Revisione: niente nastro di particelle colorate. Il volto si cancella a linee
+  // orizzontali dalla prima posizione e si ricompone, linea per linea, nella seconda: le linee partono in ordine sparso,
+  // scattano di lato e sfarfallano come un segnale disturbato, poi si posano al loro posto
+  float lnB = floor(-bp.y * 70.);
+  float lr1 = fract(sin(lnB * 127.1 + 3.7) * 43758.5453);
+  float ord = lr1 * .85 + aRnd.x * .15;
   float mr = (uMove * 1.55 - ord) / .55;
   float mvL = clamp(mr, 0., 1.);
-  float me = mvL * mvL * (3. - 2. * mvL);
-  float fly = sin(3.14159 * mvL);
-  // il nastro: il volto si stringe attorno al suo centro (fino al 40%) e fa un giro intero come una moneta
-  float tw = 6.28318 * me * uDirX;
-  vec3 lb = (bp - uCtr) * (1. - fly * .6);
-  lb.xz = mat2(cos(tw), sin(tw), -sin(tw), cos(tw)) * lb.xz;
-  lb += uCtr;
-  vec3 p = mix(lb * uScale + uOrigin, lb * uScale2 + uOrigin2, me);
-  // l'arco: sale e si avvicina allo schermo, uguale per tutti i punti (è questo a farne un nastro e non una nuvola)
-  p.y += fly * .1 * uScale;
-  p.z += fly * 1.1;
-  // un filo di dispersione, che cresce verso la coda
-  p.xy += (aRnd.zw - .5) * fly * (.03 + .1 * (1. - mvL)) * uScale;
-  vMove = fly;
-  vMC = uMove > 0. ? smoothstep(-.2, .03, mr) * (1. - smoothstep(1.02, 1.6, mr)) : 0.;
-  vArr = uMove > 0. ? exp(-pow((mr - 1.03) / .08, 2.)) : 0.;
+  float jt = fract(sin(lnB * 311.7 + floor(uTime * 24.) * 17.3) * 43758.5453);
+  float lsh = (lr1 - .5) * 2. * .32 + (jt - .5) * .1;
+  vec3 p;
+  if (mvL < .5) { float g = smoothstep(0., .5, mvL); p = bp * uScale + uOrigin; p.x += lsh * g * g * uScale; }
+  else { float g = 1. - smoothstep(.5, 1., mvL); p = bp * uScale2 + uOrigin2; p.x -= lsh * g * g * uScale2; }
+  float mA = 1.;
+  if (uMove > 0.) {
+    mA = mvL < .5 ? 1. - smoothstep(.3, .5, mvL) : smoothstep(.5, .7, mvL);
+    mA *= mix(1., step(.35, jt), step(.03, mvL) * (1. - step(.97, mvL)));
+  }
+  vMove = 0.; vMC = 0.; vArr = 0.;
   vMH = aRnd.x;
   p += aDir * .0004 * sin(uTime * 1.1 + aRnd.w * 40.) * uScale;
   // comparsa durante il caricamento
@@ -257,18 +251,18 @@ void main(){
   float band = floor(-bp.y * 26.);
   float gr = fract(sin(band * 91.7 + floor(uTime * 16.) * 7.3) * 43758.5453);
   p.x += step(.7, gr) * (gr - .85) * uGlitch * .45 * uScale;
-  // glitch a riposo (ogni 5-7 s, main.js): il volto si scompone per un attimo e si ricompone. Tre forme: fasce che
-  // scattano di lato, blocchi che saltano, fasce che si staccano verso lo schermo
+  // glitch a riposo (ogni 5-7 s, main.js): il volto si scompone per un attimo e si ricompone. Solo linee orizzontali
+  // (revisione: mai blocchi). Tre forme: fasce larghe che scattano di lato, poche linee sottili con scatti lunghi,
+  // fasce alterne a destra e a sinistra
   vGl = 0.;
   if (uGl > .001) {
-    float gb = floor(-bp.y * (12. + uGlS * 28.));
+    float gb = floor(-bp.y * (14. + uGlS * 50.));
     float r1 = fract(sin(gb * 78.23 + uGlS * 311.7) * 43758.5453);
-    vec2 blk = floor(bp.xy * vec2(5. + uGlS * 4., 8. + uGlS * 6.));
-    float r2 = fract(sin(dot(blk, vec2(12.9898, 78.233)) + uGlS * 91.3) * 43758.5453);
+    float r3 = fract(sin(gb * 12.97 + uGlS * 57.1) * 43758.5453);
     vec3 g = vec3(0.);
-    if (uGlT < .5) g.x = step(.5, r1) * (r1 - .5) * 1.4 * (r1 > .8 ? -1. : 1.);
-    else if (uGlT < 1.5) g.xy = step(.55, r2) * (vec2(fract(r2 * 7.31), fract(r2 * 3.17)) - .5) * .42;
-    else { g.x = step(.6, r1) * (r1 - .6) * .9; g.z = step(.55, r2) * (.6 + r2 * 2.2); g.y = step(.85, r1) * .03; }
+    if (uGlT < .5) g.x = step(.5, r1) * (r1 - .5) * .8 * (r1 > .8 ? -1. : 1.);
+    else if (uGlT < 1.5) g.x = step(.72, r1) * (r3 - .5) * .6;
+    else g.x = step(.6, r1) * (r1 - .6) * .7 * (r3 > .5 ? 1. : -1.);
     p += g * uGl * uScale;
     vGl = uGl * step(.001, length(g));
   }
@@ -279,10 +273,11 @@ void main(){
   // riapertura col colore opposto, dispersione con lo scroll
   p += aDir * uExplode * (1.5 + aRnd.y * 5.) + vec3(0., uExplode * uExplode * 1.5, 0.);
   p += (aDir * vec3(2.4, 1., 2.4) + vec3(0., 3. + aRnd.z * 4., 0.)) * uScatter * (.3 + aRnd.x);
-  // "click and hold": il volto prima trema, poi si scompone verso lo schermo e lascia uscire i ricordi
-  p += aDir * sin(uTime * 46. + aRnd.w * 60.) * .006 * uScale * smoothstep(0., .25, uDecomp) * (1. - uDecomp);
+  // "click and hold" a carica piena: il volto si cancella a linee orizzontali che scattano di lato (nessun tremito,
+  // nessuna rotazione) e lascia uscire i ricordi
   float dk = smoothstep(.3, 1., uDecomp);
-  p += (aDir * vec3(1.6, 1.2, 1.) * (.2 + aRnd.y * 1.6) * uScale + vec3(0., 0., 2. + aRnd.z * 7.)) * dk * dk;
+  float dl1 = fract(sin(floor(-bp.y * 70.) * 57.3 + 1.1) * 43758.5453);
+  p.x += (dl1 - .5) * 2.4 * dk * dk * uScale;
   // passaggio sui tasti: una fascia scende sul volto, i punti che tocca si staccano un poco e si accendono
   float hb = exp(-pow((-bp.y - uHovY) / .035, 2.)) * uHov;
   p += (aDir * (.004 + aRnd.y * .016) + vec3(0., 0., .008 + aRnd.z * .014)) * hb * uScale;
@@ -298,31 +293,21 @@ void main(){
   // puntatore se ne va tornano al loro posto. Al centro resta la lente: i punti si scostano e si accendono.
   vec2 dm = p.xy - uMouse.xy; float dl = length(dm);
   vec2 nd = dm / max(dl, 1e-3);
-  float lr = uLensR * 3.;
+  float lr = uLensR * 2.2;
   float mf = uLens * pow(1. - smoothstep(0., lr, dl), 1.4);
-  float sa = mf * (.7 + .25 * sin(uTime * 1.6 + aRnd.w * 1.5));
+  float sa = mf * (.16 + .06 * sin(uTime * 1.6 + aRnd.w * 1.5));
   float cs = cos(sa), sn = sin(sa);
   vec2 rd = vec2(dm.x * cs - dm.y * sn, dm.x * sn + dm.y * cs);
   float rip = sin(dl / lr * 15. - uTime * 6.5) * mf;
-  p.xy = uMouse.xy + rd + nd * rip * lr * .045 + uMVel * mf * .6;
-  p.z += rip * .05 + mf * .1;
+  p.xy = uMouse.xy + rd + nd * rip * lr * .015 + uMVel * mf * .2;
+  p.z += rip * .015 + mf * .04;
   float ln = uLens * (1. - smoothstep(0., uLensR, dl));
-  p.xy += nd * ln * uLensR * .08 * (.4 + aRnd.y);
-  p.z += ln * .2;
-  vLens = max(ln, mf * (.35 + .25 * rip));
-  // "click and hold": mentre l'anello si carica, attorno al dito il volto si avvita in un gorgo che si allarga e
-  // risucchia i punti verso il centro (il morph diventa un buco in cui si entra nei ricordi)
-  if (uHoldK > .001) {
-    vec2 hm = p.xy - uMouse.xy; float hl = length(hm);
-    float hr = uLensR * (2.2 + uHoldK * 4.);
-    float hf = uHoldK * pow(1. - smoothstep(0., hr, hl), 1.3);
-    float ha = hf * (2.4 + uHoldK * 3.) + sin(uTime * 3. + hl * 9.) * hf * .25;
-    float hc = cos(ha), hs = sin(ha);
-    hm = vec2(hm.x * hc - hm.y * hs, hm.x * hs + hm.y * hc) * (1. - hf * .55);
-    p.xy = uMouse.xy + hm;
-    p.z += hf * (.3 + aRnd.y * .8);
-    vLens = max(vLens, hf * .8);
-  }
+  p.xy += nd * ln * uLensR * .035 * (.4 + aRnd.y);
+  p.z += ln * .08;
+  vLens = max(ln, mf * (.35 + .25 * rip)) * .6;
+  // "click and hold": mentre l'anello si carica il volto resta fermo
+  // (revisione: niente gorgo né rotazione; la carica è una luce che sale sul volto, nel frammento)
+  vHy = -bp.y;
   // salto nell'iperspazio (scroll dalla hero)
   float w = clamp(uWarp * 1.4 - aRnd.y * .4, 0., 1.); w = w * w * w;
   p.xy *= 1. + w * 1.3;
@@ -338,13 +323,13 @@ void main(){
   vLum = le.x; vHot = uCharge;
   // il taglio sul naso, quando le facce stanno in mezzo allo schermo, sfuma nel buio
   float cut = mix(1., smoothstep(0., .035, abs(position.x)), uCut * (1. - fm));
-  vAlpha = .82 * uFade * mix(1., .3, uVox * fm) * rv * uDim * cut * (1. - smoothstep(.55, 1., uDecomp) * .95) * (1. - uExplode) * (1. - uScatter * .8) * (1. - uBoom * .3) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
+  vAlpha = .82 * uFade * mA * mix(1., .3, uVox * fm) * rv * uDim * cut * (1. - smoothstep(.55, 1., uDecomp) * .95) * (1. - uExplode) * (1. - uScatter * .8) * (1. - uBoom * .3) * (1. - smoothstep(.8, 1., w)) * step(mv.z, -.4);
 }`;
 
 const faceFrag = /* glsl */`
-uniform vec3 uHovC, uTint, uMC1, uMC2, uAcc; uniform float uVox, uClipOn, uClipR; uniform vec4 uClip;
+uniform vec3 uHovC, uTint, uMC1, uMC2, uAcc; uniform float uVox, uClipOn, uClipR, uHoldK; uniform vec4 uClip;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
-varying float vMC; varying float vMH; varying float vArr; varying float vGl;
+varying float vMC; varying float vMH; varying float vArr; varying float vGl; varying float vHy;
 void main(){
   // la maschera della coreografia ritaglia il volto (rettangolo arrotondato, pixel del canvas)
   if (uClipOn > .5) {
@@ -371,7 +356,16 @@ void main(){
   col = mix(col, fc, vMC); al = max(al, vMC * .9);
   col = mix(col, vec3(1.), vArr * .7); al = max(al, vArr);
   // glitch: i punti spostati prendono i colori dei due bottoni, come canali sfasati
-  col = mix(col, mix(uMC1, uMC2, step(.5, vMH)) * 1.3, vGl * .85); al = max(al, vGl);
+  col = mix(col, mix(uMC1, uMC2, step(.5, vMH)) * 1.3, vGl * .2); al = max(al, vGl);
+  // "click and hold": il colore della persona sale dal mento alla fronte come una carica, con una linea di luce
+  // orizzontale sul fronte; il volto non si deforma
+  if (uHoldK > .001) {
+    float fr = 1.02 - uHoldK * 1.08;
+    float fil = smoothstep(fr - .012, fr + .012, vHy);
+    float lnF = exp(-pow((vHy - fr) / .007, 2.)) * smoothstep(0., .08, uHoldK);
+    col = mix(col, uAcc * (.35 + 1.05 * smoothstep(.1, .8, vLum)), fil * .62);
+    col = mix(col, vec3(1.), lnF); al = max(al, lnF);
+  }
   al = min(1., al + vLens * .15 + vHot * .2 + vMove * .35);
   gl_FragColor = vec4(col, a * al * vAlpha);
 }`;
@@ -893,7 +887,7 @@ function buildScene(imgs) {
     const sh = CAM.shake * 0.08;
     stage.camera.position.set(sh * (Math.sin(t * 53.1) + Math.sin(t * 31.7)) * 0.5, sh * (Math.sin(t * 47.3 + 1) + Math.sin(t * 29.1)) * 0.5, 10 - CAM.push - CAM.kick);
     // lente: viva sul caricamento, sui bottoni e nella hero; spenta durante la presentazione e oltre la hero
-    const lensGoal = LENS.on && !reducedMotion && !(presTl && !presDone) && S.scatter < 0.15 ? 1 : 0;
+    const lensGoal = LENS.on && !reducedMotion && !(presTl && !presDone) && S.scatter < 0.15 && HOLD.i < 0 ? 1 : 0;
     LENS.f += (lensGoal - LENS.f) * (1 - Math.exp(-dt * 5));
     const pxu = stage.renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)));
     if (WM.u) frameWordmark(t, pxu);
@@ -916,10 +910,11 @@ function buildScene(imgs) {
       p.u.uVox.value = VOX.v; p.u.uGrid.value = layout.grid || 1 / 110; p.u.uPx.value = pxu;
       // il busto guarda il puntatore (o il dito); senza puntatore ondeggia piano da solo
       const fcx = ox, fcy = oy - fp.H * 0.44;
-      const yawT = reducedMotion ? 0 : LENS.on ? clamp01((LENS.pos.x - fcx) / (layout.w || 1) + 0.5) * 1.1 - 0.55 : Math.sin(t * 0.35 + i * 1.7) * 0.22;
-      const pitT = reducedMotion ? 0 : LENS.on ? clamp01((LENS.pos.y - fcy) / (layout.h || 1) + 0.5) * 0.6 - 0.3 : Math.sin(t * 0.27 + i) * 0.06;
+      const yawT = reducedMotion ? 0 : LENS.on ? clamp01((LENS.pos.x - fcx) / (layout.w || 1) + 0.5) * 0.76 - 0.38 : Math.sin(t * 0.35 + i * 1.7) * 0.16;
+      const pitT = reducedMotion ? 0 : LENS.on ? clamp01((LENS.pos.y - fcy) / (layout.h || 1) + 0.5) * 0.36 - 0.18 : Math.sin(t * 0.27 + i) * 0.05;
       const rk = 1 - Math.exp(-dt * 3.2);
-      ROT[i].x += (yawT * TURN.v - ROT[i].x) * rk; ROT[i].y += (pitT * TURN.v - ROT[i].y) * rk;
+      // tenendo premuto il busto resta fermo dov'è (nessuna rotazione durante la carica né nei ricordi)
+      if (HOLD.i < 0) { ROT[i].x += (yawT * TURN.v - ROT[i].x) * rk; ROT[i].y += (pitT * TURN.v - ROT[i].y) * rk; }
       p.u.uRot.value.set(ROT[i].x, ROT[i].y);
       const [tx, ty] = faceOrigin(i, 1, 1);
       p.u.uOrigin2.value.set(tx, ty, 0.4); p.u.uScale2.value = faceH(1, 1);
@@ -2587,7 +2582,7 @@ function setupWorlds() {
   }
   function enter(i, x, y) {
     HOLD.open = true;
-    LENS.on = false; // il morph sotto il dito resta vivo mentre l'anello si carica, si spegne quando il ricordo si apre
+    LENS.on = false; // il ricordo si apre: il morph sotto il puntatore si spegne
     if (HOLD.snd) { HOLD.snd.stop(true); HOLD.snd = null; }
     show(false); ring.classList.remove('is-hold');
     document.body.classList.remove('on-face');
@@ -2679,8 +2674,10 @@ function bioClose(focusBack = false) {
   btn.setAttribute('aria-expanded', 'false');
   btn.classList.remove('is-on');
   sfx.chime(i ? 'red' : 'blue', false);
-  gsap.to(card, { autoAlpha: 0, y: 10, scale: 0.96, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true,
+  gsap.to($$('.bw > span', card), { yPercent: -110, duration: 0.4, ease: 'power2.in', stagger: 0.008, overwrite: true });
+  gsap.to(card, { autoAlpha: 0, duration: 0.45, delay: 0.15, ease: 'power2.in', overwrite: true,
     onComplete: () => { card.hidden = true; } });
+  if (lenis && presDone && !document.body.classList.contains('world-open')) lenis.start();
   if (focusBack) btn.focus({ preventScroll: true });
 }
 function bioToggle(i) {
@@ -2692,26 +2689,35 @@ function bioToggle(i) {
   btn.setAttribute('aria-expanded', 'true');
   btn.classList.add('is-on');
   sfx.chime(i ? 'red' : 'blue', true);
-  // desktop: sopra il tastino, centrata; telefono: a tutta larghezza, sotto il tastino di Massimo e sopra quello di Guglielmo
-  const narrow = window.matchMedia('(max-width: 760px)').matches;
-  // (revisione minimal: i nomi sono affiancati, sul telefono entrambe le schede si aprono verso l'alto, sopra i volti)
-  gsap.set(card, { xPercent: narrow ? 0 : -50, yPercent: -100 });
-  const lines = [...card.children].filter((c) => !c.matches('.bio__x'));
+  // revisione: niente scheda. Un testo grande in sovrimpressione su tutto lo schermo: il velo scuro sfuma, le parole
+  // salgono da sotto una riga invisibile una dopo l'altra, i dettagli arrivano per ultimi
+  if (lenis) lenis.stop();
+  const words = $$('.bw > span', card), small = $$('.bio__k, .bio__hint, .bio__x', card);
+  const q = reducedMotion ? 0.01 : 1;
   gsap.timeline()
-    .fromTo(card, { autoAlpha: 0, y: 14, scale: 0.94, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: reducedMotion ? 0.01 : 0.6, ease: 'expo.out', overwrite: true }, 0)
-    .fromTo(lines, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: reducedMotion ? 0.01 : 0.6, ease: 'power3.out', stagger: 0.06 }, 0.08);
+    .fromTo(card, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.45 * q, ease: 'power2.out', overwrite: true }, 0)
+    .fromTo(words, { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.9 * q, ease: 'expo.out', stagger: 0.028 * q }, 0.12 * q)
+    .fromTo(small, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6 * q, ease: 'power3.out', stagger: 0.08 * q }, 0.5 * q);
   // una piccola onda di luce sul volto della persona
   if (useGL && heroShown) scan([i], rgb(THEMES[i ? 'red' : 'blue'].glow), 0.25, 1.2);
   gsap.delayedCall(0.05, () => $('.js-bio-x', card).focus({ preventScroll: true }));
 }
 function setupBios() {
   gsap.set('.hero__bio', { xPercent: -50 });
+  // il testo in sovrimpressione sta fuori dalla hero pinnata (position: fixed su tutto lo schermo); ogni parola in una
+  // maschera per farla salire da sotto la riga
+  $$('.bio').forEach((card) => {
+    document.body.append(card);
+    $$('.bio__t, .bio__p', card).forEach((el) => {
+      el.innerHTML = el.textContent.trim().split(/\s+/).map((w) => `<span class="bw"><span>${w}</span></span>`).join(' ');
+    });
+  });
   $$('.js-bio').forEach((b) => b.addEventListener('click', () => bioToggle(Number(b.dataset.who))));
   $$('.js-bio-x').forEach((x) => x.addEventListener('click', () => bioClose(true)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bioOpen >= 0) bioClose(true); });
   // tocco o click fuori dalla scheda: si chiude
   document.addEventListener('pointerdown', (e) => {
-    if (bioOpen >= 0 && !e.target.closest('.bio, .js-bio')) bioClose();
+    if (bioOpen >= 0 && !e.target.closest('.js-bio')) bioClose();
   }, { capture: true });
 }
 
