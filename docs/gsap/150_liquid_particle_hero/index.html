@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+		<title>150 · Liquid Particle Hero</title>
+		<meta name="theme-color" content="#ebe9e5">
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>150</b>Liquid Particle Hero</p>
+		<p class="demo-hint">Passa il mouse sulla scultura · trascina il dito su mobile</p>
+
+		<header class="nav">
+			<a class="nav__brand" href="#">Velo<sup>®</sup></a>
+			<nav class="nav__links" aria-label="Sezioni">
+				<a href="#lavori">Lavori</a>
+				<a href="#studio">Studio</a>
+				<a href="#metodo">Metodo</a>
+				<a href="#contatti">Contatti</a>
+			</nav>
+			<a class="nav__cta" href="#contatti">Scrivici</a>
+		</header>
+
+		<main>
+			<section class="hero" aria-labelledby="hero-titolo">
+				<p class="hero__parola" aria-hidden="true">materia</p>
+
+				<div class="hero__scena" id="scena">
+					<!-- Fallback e testo alternativo: resta visibile se WebGL2 non c'è -->
+					<img class="hero__img" id="scultura" src="assets/img/scultura.webp" alt="Scultura astratta: nastri di metallo chiaro e fili di seta che si avvolgono in un anello e si sciolgono in sabbia ai due lati" decoding="async">
+					<canvas class="hero__canvas" id="tela" aria-hidden="true"></canvas>
+				</div>
+
+				<p class="hero__invito" aria-hidden="true"><span></span>Passa sulla forma</p>
+
+				<div class="hero__testo">
+					<div class="hero__sx">
+						<p class="occhiello"><span></span>Studio indipendente · oggetti e spazi</p>
+						<h1 id="hero-titolo">Materia che<br><em>si muove.</em></h1>
+					</div>
+					<div class="hero__dx">
+						<p>Diamo forma a oggetti, marchi e spazi: disegno preciso, materiali veri e tutto il tempo che serve ai dettagli.</p>
+						<div class="hero__azioni">
+							<a class="btn btn--pieno" href="#contatti">Inizia un progetto <span aria-hidden="true">→</span></a>
+							<a class="btn btn--linea" href="#lavori">Vedi i lavori <span aria-hidden="true">→</span></a>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<section class="seguito" id="lavori" aria-labelledby="seguito-titolo">
+				<p class="occhiello"><span></span>Come funziona l'effetto</p>
+				<h2 id="seguito-titolo">Una foto ferma, centomila granelli pronti a partire.</h2>
+				<div class="seguito__colonne">
+					<div>
+						<h3>01 · La foto</h3>
+						<p>A riposo vedi l'immagine vera, nitida. Sotto ogni suo pixel c'è un granello che ne conosce colore e posizione.</p>
+					</div>
+					<div>
+						<h3>02 · La scia</h3>
+						<p>Il cursore lascia una scia liquida che si allarga e si spegne piano: dove passa, la foto si scioglie e i granelli vengono soffiati e fatti girare.</p>
+					</div>
+					<div>
+						<h3>03 · Il ritorno</h3>
+						<p>Ogni granello è legato a casa sua da una molla morbida: quando la scia si calma, la forma si ricompone da sola.</p>
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="piede" id="contatti">
+			<p>Velo · studio di fantasia per la libreria effetti</p>
+		</footer>
+
+		<script src="assets/script.js"></script>
+	</body>
+</html>

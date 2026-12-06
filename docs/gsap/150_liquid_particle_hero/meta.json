@@ -1,0 +1,15 @@
+{
+  "id": "150",
+  "slug": "liquid_particle_hero",
+  "nome": "Liquid Particle Hero",
+  "titolo": "Scultura che si scioglie in granelli al passaggio del cursore",
+  "descrizione": "Hero con una foto di prodotto su fondo uniforme: a riposo si vede la foto vera, dove passa il cursore si scioglie in centinaia di migliaia di granelli simulati sulla GPU, soffiati e fatti girare da una scia liquida, che poi tornano a casa con una molla morbida. All'apertura i granelli si raccolgono nella forma. Basta cambiare la foto (fondo piatto) per usarla con qualunque prodotto.",
+  "fonte": "Su richiesta",
+  "ref": "",
+  "ispirato_a": "hero a particelle liquide di un sito studio indicato dal committente",
+  "attivazione": ["mouse", "touch", "loop"],
+  "tecnica": ["shader"],
+  "mobile": "adattato",
+  "note_mobile": "Col dito si trascina in orizzontale (lo scroll verticale resta libero); finché nessuno tocca, un giro dimostrativo attraversa la scultura ogni pochi secondi.",
+  "poster_shot": { "scrollFrac": 0, "wait": 4200, "after": 250 }
+}

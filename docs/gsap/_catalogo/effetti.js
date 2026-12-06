@@ -3216,5 +3216,414 @@ window.EFFETTI = [
    "after": 800
   },
   "poster": "_catalogo/posters/137_inline_image_headline.jpg"
+ },
+ {
+  "cartella": "138_wearable_frame_gallery",
+  "descrizione": "In una sezione fissata una cornice tratteggiata resta al centro e dieci foto le scorrono dietro con un indice continuo guidato da una molla: arrivano ruotate e ingrandite, si raddrizzano al centro e ripartono storte. Ai lati due strisce di miniature (già viste e prossime) entrano ed escono di mezzo schermo; una foto è un piccolo video su canvas che gira solo al centro, una ha una barra tipo chat che la sostituisce con la sua variante, una mostra un avviso che sale dal basso. Adatto a cataloghi di prodotto in uso, lookbook, collezioni.",
+  "ref": "O4",
+  "note_mobile": "Cornice più alta e una sola striscia di miniature sotto, centrata sulla foto corrente; lo scroll nativo guida il pin e «Invia» funziona al tocco.",
+  "id": "138",
+  "slug": "wearable_frame_gallery",
+  "nome": "Wearable Frame Gallery",
+  "titolo": "Galleria che scorre dietro una cornice ferma",
+  "fonte": "Oryzo",
+  "ispirato_a": "Galleria «indossabile»",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "click",
+   "touch"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "canvas2d",
+   "css",
+   "svg"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.42,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/138_wearable_frame_gallery.jpg"
+ },
+ {
+  "cartella": "139_powers_of_ten_zoom",
+  "descrizione": "Zoom esponenziale guidato dallo scroll dentro una fetta di pane disegnata in uno shader: tagliere, crosta in macro, mollica in bianco e nero con scheda dati, parete di mollica al microscopio e un granulo di amido in luce polarizzata. Ogni scala lascia il posto alla successiva quando il dettaglio riempie lo schermo; un righello logaritmico segue il campo inquadrato. Adatto a raccontare un materiale entrando nella materia senza tagli.",
+  "ref": "O9",
+  "note_mobile": "Lo scroll nativo col dito guida lo zoom; in verticale il campo si misura sul lato corto, la scheda sale in alto e il righello si stringe sul bordo destro.",
+  "id": "139",
+  "slug": "powers_of_ten_zoom",
+  "nome": "Powers Of Ten Zoom",
+  "titolo": "Discesa continua dal tavolo al microscopio",
+  "fonte": "Oryzo",
+  "ispirato_a": "Zoom fino al microscopio",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "svg"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.69,
+   "wait": 1500,
+   "after": 900
+  },
+  "poster": "_catalogo/posters/139_powers_of_ten_zoom.jpg"
+ },
+ {
+  "cartella": "140_material_split_title",
+  "descrizione": "Apertura di capitolo in pin: una corteccia three.js con rilievo vero (spostamento dei vertici e mappa delle normali dallo stesso campo di rumore) si fende lungo una crepa irregolare; nella fessura brilla una parola gigante su nero, poi si accende la luce, il muro diventa crema e restano ombre di foglie che ondeggiano. Alla fine tre schede salgono a coprire la parola, ognuna con un piccolo disegno animato. Adatto ad aprire una sezione con il materiale del brand.",
+  "ref": "O10",
+  "note_mobile": "Lo scroll nativo guida la scena; la grana della corteccia si adatta alla larghezza e le tre schede si impilano una sopra l'altra invece di stare affiancate.",
+  "id": "140",
+  "slug": "material_split_title",
+  "nome": "Material Split Title",
+  "titolo": "La corteccia si spacca e accende il titolo",
+  "fonte": "Oryzo",
+  "ispirato_a": "La corteccia si spacca e accende il titolo",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "three.js",
+   "canvas2d",
+   "svg",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.32,
+   "wait": 1500,
+   "after": 900
+  },
+  "poster": "_catalogo/posters/140_material_split_title.jpg"
+ },
+ {
+  "cartella": "141_blueprint_curve_to_logo",
+  "descrizione": "In una sezione fissata una curva di Bézier con ancore e maniglie passa allo scroll da quadrato arrotondato a cerchio (k da 1 a 0,5523, con lo scarto dal cerchio calcolato dal vivo) mentre si tracciano guide, quota, formula e schizzi a matita; poi il cerchio si sdoppia nelle due O del marchio e la tavola si allontana finché il marchio resta inciso nel piede di un piatto. Adatto ad artigiani, design di prodotto e ingegneria.",
+  "ref": "O7",
+  "note_mobile": "Su schermi stretti il testo della fase sta in alto e la tavola sotto, a tutta larghezza; lo scroll nativo col dito guida la sequenza.",
+  "id": "141",
+  "slug": "blueprint_curve_to_logo",
+  "nome": "Blueprint Curve To Logo",
+  "titolo": "Dal quadrato al cerchio, poi al marchio inciso",
+  "fonte": "Oryzo",
+  "ispirato_a": "Dal quadrato al cerchio, poi al logo",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "svg",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.4,
+   "wait": 1500,
+   "after": 1200
+  },
+  "poster": "_catalogo/posters/141_blueprint_curve_to_logo.jpg"
+ },
+ {
+  "cartella": "142_unclip_panel_strip",
+  "descrizione": "In una sezione fissata una striscia di cinque pannelli fotografici entra ritagliata in una finestra stretta (clip-path) e si apre fino a tutta larghezza, poi scorre in orizzontale con lo scroll. Dentro ogni pannello la foto va più piano e il titolo enorme più veloce, tanto da uscire dal bordo e passare sopra il pannello accanto; etichetta in alto e barra di avanzamento a segmenti. Adatto a sezioni «luoghi», «ambienti», casi d'uso.",
+  "ref": "O13",
+  "note_mobile": "Un pannello per schermo: lo scroll verticale nativo diventa orizzontale e uno snap morbido (nel verso dello scroll) aggancia ogni pannello.",
+  "id": "142",
+  "slug": "unclip_panel_strip",
+  "nome": "Unclip Panel Strip",
+  "titolo": "Striscia di pannelli che si apre e scorre di lato",
+  "fonte": "Oryzo",
+  "ispirato_a": "Striscia orizzontale di pannelli",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub"
+  ],
+  "tecnica": [
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.36,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/142_unclip_panel_strip.jpg"
+ },
+ {
+  "cartella": "143_thermal_vision_slider",
+  "descrizione": "Una scena three.js (tazza di caffè, piattino, lattiera fredda su un tavolo di legno) viene disegnata due volte: con la luce e con una mappa di calore propria di ogni oggetto, poi rimappata su una rampa termica con grana e righe da sensore. Un cursore trascinabile divide le due viste; lo scroll fa passare il tempo e il caffè si raffredda. Utile per raccontare calore, isolamento e temperatura (caffè, materassi, cucine, edilizia).",
+  "ref": "O6",
+  "note_mobile": "Il cursore si trascina col dito in orizzontale su tutta la scena (lo scroll verticale resta libero); in verticale la camera si allontana per tenere in quadro tazza e lattiera.",
+  "id": "143",
+  "slug": "thermal_vision_slider",
+  "nome": "Thermal Vision Slider",
+  "titolo": "Cursore tra vista normale e visione termica",
+  "fonte": "Oryzo",
+  "ispirato_a": "Visione termica con cursore",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "drag",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.3,
+   "wait": 2500,
+   "after": 1200
+  },
+  "poster": "_catalogo/posters/143_thermal_vision_slider.jpg"
+ },
+ {
+  "cartella": "144_cover_to_scene_dive",
+  "descrizione": "In una sezione fissata la foto di copertina è già una scena three.js vista attraverso un ritaglio grande quanto la pagina: con lo scroll il ritaglio si apre a tutto schermo, testata, sommari, bollo e codice a barre si staccano a strati con parallasse e sfumano, e la camera continua ad avanzare sulla scrivania fino alla tazza fumante, senza stacchi. Utile per passare da un'immagine editoriale a un mondo esplorabile.",
+  "ref": "O5",
+  "note_mobile": "Scroll nativo col dito; la copertina occupa quasi tutta la larghezza, un sommario in meno e a fine corsa la tazza sale per lasciare spazio alla didascalia. La parallasse del mouse su touch è disattivata.",
+  "id": "144",
+  "slug": "cover_to_scene_dive",
+  "nome": "Cover To Scene Dive",
+  "titolo": "Copertina di rivista che diventa una scena 3D",
+  "fonte": "Oryzo",
+  "ispirato_a": "Copertina di rivista che diventa scena",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "mouse"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css",
+   "svg"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.2,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/144_cover_to_scene_dive.jpg"
+ },
+ {
+  "cartella": "145_rainbow_edge_glow",
+  "descrizione": "Uno shader a tutto schermo accende un alone pastello sul perimetro della finestra (distanza dal rettangolo arrotondato, colori che ruotano lungo il bordo, intensità che respira) sommato in modalità screen: a ogni domanda un'onda di luce parte dal basso e percorre il bordo mentre la risposta si scrive parola per parola. Adatto a momenti «magici» o tecnologici: assistenti, configuratori, annunci.",
+  "ref": "O2",
+  "note_mobile": "Su touch le domande si scelgono con un tocco e un tocco libero sulla scena fa partire l'onda; l'alone segue gli angoli arrotondati del telefono.",
+  "id": "145",
+  "slug": "rainbow_edge_glow",
+  "nome": "Rainbow Edge Glow",
+  "titolo": "Alone iridescente che pulsa lungo i bordi dello schermo",
+  "fonte": "Oryzo",
+  "ispirato_a": "Mano 3D con bordo arcobaleno",
+  "attivazione": [
+   "scroll",
+   "click",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.5,
+   "wait": 1500,
+   "after": 2600
+  },
+  "poster": "_catalogo/posters/145_rainbow_edge_glow.jpg"
+ },
+ {
+  "cartella": "146_object_through_title",
+  "descrizione": "Un titolo enorme su due righe è fatto di lettere three.js a profondità diverse ma compensate, così si legge sempre come testo piatto; con lo scroll una lampada costruita al tornio arriva da lontano girando e passa fra le righe, davanti ad alcune lettere e dietro ad altre. Poi un riquadro tratteggiato la circonda, si allarga fino a tutto schermo e diventa la cornice della foto della stessa lampada, che prende il posto del modello. Adatto a hero tipografici di prodotto.",
+  "ref": "O3",
+  "note_mobile": "Su touch la lampada oscilla da sola al posto della parallasse del mouse; il titolo si adatta alla larghezza e le righe si aprono meno, così la lampada passa comunque fra le lettere.",
+  "id": "146",
+  "slug": "object_through_title",
+  "nome": "Object Through Title",
+  "titolo": "Oggetto 3D che attraversa il titolo",
+  "fonte": "Oryzo",
+  "ispirato_a": "Il prodotto attraversa il titolo",
+  "attivazione": [
+   "scroll",
+   "pin",
+   "scrub",
+   "mouse",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "canvas2d",
+   "svg"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0.44,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/146_object_through_title.jpg"
+ },
+ {
+  "cartella": "147_stack_chooser_3d",
+  "descrizione": "Quando la scena entra nello schermo un piatto in gres costruito al tornio cade dietro un titolo enorme e si posa con un rimbalzo; tre pillole aggiungono o tolgono piatti dalla pila, che ondeggia con una molla, mentre anelli luminosi additivi pulsano sullo sfondo e si accendono a ogni atterraggio. Sotto, una tabella di confronto evidenzia la colonna scelta. Utile per scegliere taglie, formati o quantità.",
+  "ref": "O14",
+  "note_mobile": "Pillole e intestazioni della tabella si toccano col dito (aree da 44 px); senza interazione parte da sola la sequenza 1 → 2 → 3. Il piatto occupa più larghezza e la pila sale dentro il titolo.",
+  "id": "147",
+  "slug": "stack_chooser_3d",
+  "nome": "Stack Chooser 3D",
+  "titolo": "Configuratore con pila 3D",
+  "fonte": "Oryzo",
+  "ispirato_a": "Scegli il tuo modello",
+  "attivazione": [
+   "scroll",
+   "click",
+   "touch"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "gsap",
+   "scrolltrigger",
+   "lenis",
+   "css"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0.22,
+   "wait": 1500,
+   "after": 3200
+  },
+  "poster": "_catalogo/posters/147_stack_chooser_3d.jpg"
+ },
+ {
+  "cartella": "148_letter_flip_hover",
+  "descrizione": "Pagina-indice editoriale con voci grandi e pulsanti: ogni etichetta è divisa in caratteri e ogni carattere ha una copia di sé subito sotto, dentro una maschera. Al passaggio tutte le lettere salgono di un'altezza con un leggero rimbalzo e ritardo progressivo che parte dal lato da cui arriva il mouse; in uscita tornano giù, e l'anteprima a lato cambia foto. Adatto a menu, indici, pulsanti e link di qualunque sito.",
+  "ref": "T1",
+  "note_mobile": "Al tocco la voce fa il giro partendo dalla lettera sotto il dito e resta evidenziata con la sua nota; i pulsanti fanno il giro completo su e giù. All'apertura un autoplay fa girare alcune voci finché non si interagisce.",
+  "id": "148",
+  "slug": "letter_flip_hover",
+  "nome": "Letter Flip Hover",
+  "titolo": "Lettere che girano al passaggio",
+  "fonte": "Oryzo",
+  "ispirato_a": "Lettere che girano al passaggio",
+  "attivazione": [
+   "hover",
+   "mouse",
+   "click",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "gsap",
+   "css",
+   "svg"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0,
+   "wait": 1500,
+   "after": 800
+  },
+  "poster": "_catalogo/posters/148_letter_flip_hover.jpg"
+ },
+ {
+  "cartella": "149_fluid_cursor_paint",
+  "descrizione": "Il puntatore dipinge velocità in una texture fuori schermo a bassa risoluzione (ping-pong in mezza precisione) che si dissolve piano e viene arricciata da un rumore a ricciolo; nel passaggio finale la scia piega l'immagine e separa rosso, verde e blu dove il gesto è più veloce. Tre intensità e una lemniscata automatica quando nessuno tocca. Adatto come firma visiva su una copertina con foto e tipografia.",
+  "ref": "T2",
+  "note_mobile": "Il dito dipinge come il mouse (la pagina non scorre sotto il dito); in verticale la foto sta in alto e il testo sotto. Senza tocchi riparte la traiettoria automatica.",
+  "id": "149",
+  "slug": "fluid_cursor_paint",
+  "nome": "Fluid Cursor Paint",
+  "titolo": "Pennello fluido sotto il cursore",
+  "fonte": "Oryzo",
+  "ispirato_a": "Pennello fluido sotto il cursore",
+  "attivazione": [
+   "mouse",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "three.js",
+   "shader",
+   "canvas2d"
+  ],
+  "mobile": "ok",
+  "poster_shot": {
+   "scrollFrac": 0,
+   "wait": 1500,
+   "after": 1800
+  },
+  "poster": "_catalogo/posters/149_fluid_cursor_paint.jpg"
+ },
+ {
+  "cartella": "150_liquid_particle_hero",
+  "descrizione": "Hero con una foto di prodotto su fondo uniforme: a riposo si vede la foto vera, dove passa il cursore si scioglie in centinaia di migliaia di granelli simulati sulla GPU, soffiati e fatti girare da una scia liquida, che poi tornano a casa con una molla morbida. All'apertura i granelli si raccolgono nella forma. Basta cambiare la foto (fondo piatto) per usarla con qualunque prodotto.",
+  "ref": "",
+  "note_mobile": "Col dito si trascina in orizzontale (lo scroll verticale resta libero); finché nessuno tocca, un giro dimostrativo attraversa la scultura ogni pochi secondi.",
+  "id": "150",
+  "slug": "liquid_particle_hero",
+  "nome": "Liquid Particle Hero",
+  "titolo": "Scultura che si scioglie in granelli al passaggio del cursore",
+  "fonte": "Su richiesta",
+  "ispirato_a": "hero a particelle liquide di un sito studio indicato dal committente",
+  "attivazione": [
+   "mouse",
+   "touch",
+   "loop"
+  ],
+  "tecnica": [
+   "shader"
+  ],
+  "mobile": "adattato",
+  "poster_shot": {
+   "scrollFrac": 0,
+   "wait": 4200,
+   "after": 250
+  },
+  "poster": "_catalogo/posters/150_liquid_particle_hero.jpg"
  }
 ];

@@ -1,6 +1,6 @@
-# Libreria effetti (138 esempi pronti)
+# Libreria effetti (151 esempi pronti)
 
-Cinque serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
+Sette serie, un effetto per cartella (`index.html` + `assets/style.css` + `assets/script.js`):
 
 - **000–050, serie "MWG"** fornita dal committente, con `assets/medias/`; carica GSAP 3.12.5 da CDN;
 - **051–086**, demo originali ispirate ai 5 studi di `docs/RIFERIMENTI-STUDI.md`, con librerie locali in `_vendor/`
@@ -10,6 +10,9 @@ Cinque serie, un effetto per cartella (`index.html` + `assets/style.css` + `asse
   invariato con `LICENSE.txt` e `meta.json` aggiunti dalla repo; caricano GSAP 3.15 da CDN;
 - **113–137, "Scroll cinematico"**: effetti rifatti da zero partendo dalle idee in evidenza nella homepage di GSAP Vault
   (codice, testi e immagini nostri; stesso formato delle 051+, librerie locali in `_vendor/`).
+- **138–149, "Prodotto in scena"**: effetti rifatti da zero dall'analisi di un sito vetrina di prodotto
+  (`docs/RIFERIMENTI-ORYZO.md`; stesso formato delle 051+);
+- **150, "Su richiesta"**: effetti rifatti da zero su indicazione del committente (stesso formato delle 051+).
 
 Tutti gli effetti si sfogliano nel **sito catalogo** `docs/gsap/index.html` (vedi sotto).
 
@@ -242,6 +245,37 @@ Nel porting: le demo con script classici racchiudono il codice in una funzione (
 Nel porting delle demo three.js nel sito: lo stage del motore (`_shared/engine/`) fornisce già renderer e loop,
 quindi si porta la scena/shader, non il setup. Nei file JS classici (non moduli) racchiudi il codice in una
 funzione: `lenis.min.js` dichiara globali con nomi corti (`W`, `z`…) e un `let W` di primo livello va in conflitto.
+
+## Demo 138–149: prodotto in scena (rifatti da zero)
+
+Dodici effetti scritti da zero dall'analisi di un sito vetrina di prodotto in `docs/RIFERIMENTI-ORYZO.md` (colonna «Rif.»):
+solo la descrizione della meccanica, nessun codice, testo, modello o immagine del sito. Prodotti e marchi sono di fantasia
+(lampade, ceramiche, pane, carta); le foto vengono dalle serie MWG e `_media/`, copiate nella cartella di ogni demo.
+
+| # | Cartella | Cosa fa | Rif. · effetto | Attivazione | Mobile |
+|---|---|---|---|---|---|
+| 138 | wearable_frame_gallery | Galleria che scorre dietro una cornice ferma | O4 · Galleria «indossabile» | scroll, pin, click, touch | ⚠️ Cornice più alta e una sola striscia di miniature sotto, centrata sulla foto corrente; lo scroll nativo guida il pin e «Invia» funziona al tocco. |
+| 139 | powers_of_ten_zoom | Discesa continua dal tavolo al microscopio | O9 · Zoom fino al microscopio | scroll, pin, scrub | ⚠️ Lo scroll nativo col dito guida lo zoom; in verticale il campo si misura sul lato corto, la scheda sale in alto e il righello si stringe sul bordo destro. |
+| 140 | material_split_title | La corteccia si spacca e accende il titolo | O10 · La corteccia si spacca e accende il titolo | scroll, pin, scrub | ⚠️ Lo scroll nativo guida la scena; la grana della corteccia si adatta alla larghezza e le tre schede si impilano una sopra l'altra invece di stare affiancate. |
+| 141 | blueprint_curve_to_logo | Dal quadrato al cerchio, poi al marchio inciso | O7 · Dal quadrato al cerchio, poi al logo | scroll, pin, scrub | ⚠️ Su schermi stretti il testo della fase sta in alto e la tavola sotto, a tutta larghezza; lo scroll nativo col dito guida la sequenza. |
+| 142 | unclip_panel_strip | Striscia di pannelli che si apre e scorre di lato | O13 · Striscia orizzontale di pannelli | scroll, pin, scrub | ⚠️ Un pannello per schermo: lo scroll verticale nativo diventa orizzontale e uno snap morbido (nel verso dello scroll) aggancia ogni pannello. |
+| 143 | thermal_vision_slider | Cursore tra vista normale e visione termica | O6 · Visione termica con cursore | scroll, pin, drag, touch | ✅ Il cursore si trascina col dito in orizzontale su tutta la scena (lo scroll verticale resta libero); in verticale la camera si allontana per tenere in quadro tazza e lattiera. |
+| 144 | cover_to_scene_dive | Copertina di rivista che diventa una scena 3D | O5 · Copertina di rivista che diventa scena | scroll, pin, scrub, mouse | ✅ Scroll nativo col dito; la copertina occupa quasi tutta la larghezza, un sommario in meno e a fine corsa la tazza sale per lasciare spazio alla didascalia. La parallasse del mouse su touch è disattivata. |
+| 145 | rainbow_edge_glow | Alone iridescente che pulsa lungo i bordi dello schermo | O2 · Mano 3D con bordo arcobaleno | scroll, click, touch, loop | ✅ Su touch le domande si scelgono con un tocco e un tocco libero sulla scena fa partire l'onda; l'alone segue gli angoli arrotondati del telefono. |
+| 146 | object_through_title | Oggetto 3D che attraversa il titolo | O3 · Il prodotto attraversa il titolo | scroll, pin, scrub, mouse, touch | ⚠️ Su touch la lampada oscilla da sola al posto della parallasse del mouse; il titolo si adatta alla larghezza e le righe si aprono meno, così la lampada passa comunque fra le lettere. |
+| 147 | stack_chooser_3d | Configuratore con pila 3D | O14 · Scegli il tuo modello | scroll, click, touch | ✅ Pillole e intestazioni della tabella si toccano col dito (aree da 44 px); senza interazione parte da sola la sequenza 1 → 2 → 3. Il piatto occupa più larghezza e la pila sale dentro il titolo. |
+| 148 | letter_flip_hover | Lettere che girano al passaggio | T1 · Lettere che girano al passaggio | hover, mouse, click, touch, loop | ⚠️ Al tocco la voce fa il giro partendo dalla lettera sotto il dito e resta evidenziata con la sua nota; i pulsanti fanno il giro completo su e giù. All'apertura un autoplay fa girare alcune voci finché non si interagisce. |
+| 149 | fluid_cursor_paint | Pennello fluido sotto il cursore | T2 · Pennello fluido sotto il cursore | mouse, touch, loop | ✅ Il dito dipinge come il mouse (la pagina non scorre sotto il dito); in verticale la foto sta in alto e il testo sotto. Senza tocchi riparte la traiettoria automatica. |
+
+## Demo 150: su richiesta
+
+Effetti rifatti da zero su indicazione del committente a partire da un sito di riferimento: codice nostro, immagine
+generata con Higgsfield. Per usarlo in un sito basta sostituire la foto con quella del prodotto **su fondo piatto e uniforme**
+(il fondo viene riconosciuto dagli angoli e scontornato).
+
+| # | Cartella | Cosa fa | Riferimento | Attivazione | Mobile |
+|---|---|---|---|---|---|
+| 150 | liquid_particle_hero | Scultura che si scioglie in granelli al passaggio del cursore | — · hero a particelle liquide di un sito studio indicato dal committente | mouse, touch, loop | ⚠️ Col dito si trascina in orizzontale (lo scroll verticale resta libero); finché nessuno tocca, un giro dimostrativo attraversa la scultura ogni pochi secondi. |
 
 ## Come portare un effetto in un sito
 
