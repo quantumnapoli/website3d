@@ -10,6 +10,25 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (8 dicembre 2026): i progetti veri nella galleria
+
+> continuo a non vedere i progetti, vedo solo Wild Hop
+
+Come è stata applicata:
+
+1. I sorgenti di cinque concept sono sui branch di questa repo; estratti e serviti in locale, ne è stato **registrato
+   lo scroll vero** come per Wild Hop: **Gravity** (`gravity3d`, Zero-G Showroom), **Immersive Concepts**
+   (`immersive10`), **Anyma**, **Emanuele Esposito** e **Stadio Maradona** (`stadio-maradona`; scena molto pesante
+   per il browser di prova: il video copre l'ingresso nello stadio e la sezione 1959, circa 7 s in loop).
+2. Per questi sei lavori la **copertina generata è stata sostituita** con un fotogramma vero del sito (la hero,
+   `media/work/<nome>.webp`) e il video gira nella card (`data-video`). Verificato nel browser: tutti e sei i video
+   si caricano e girano, nessun errore.
+3. **Restano con la copertina generata** i sei lavori di cui qui non c'è né il sorgente né l'accesso di rete:
+   Testudo Guscio (è su Netlify, ma il sorgente non è nella repo) e i cinque siti online del Portfolio (Ecohome
+   Specialist, Speaqi Guides, Futura Dischi, Studio Crom Animation, Ileven: la cartella `ileven` sui branch è un
+   rifacimento, non il sito online). Si registrano appena i loro domini sono consentiti nelle impostazioni
+   dell'ambiente, oppure con un mp4 per sito fornito dal committente.
+
 ### Revisione del committente (7 dicembre 2026, sera): categorie come vetro liquido
 
 > Le card delle categorie vanno cambiate, deve esserci qualcoda di compattmente fuori di testa, non card stupide
