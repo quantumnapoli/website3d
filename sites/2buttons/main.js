@@ -1008,8 +1008,8 @@ function wave(th, x, y, prev) {
 function updateCopy(theme) {
   const th = THEMES[theme];
   html.dataset.theme = theme;
-  $('.js-switch-label').textContent = th.switch;
-  $('.js-switch').setAttribute('aria-label', `${th.switch}: the background changes colour`);
+  $('.js-switch-label').textContent = T(th.switch);
+  $('.js-switch').setAttribute('aria-label', `${T(th.switch)}${T(': the background changes colour')}`);
 }
 
 /* ---- testo che nasce: lettere in <span>, effetti GSAP ---- */
@@ -1157,11 +1157,13 @@ function choose(theme, btn) {
 // ogni parola completa ha la sua nota. Le parole si cancellano e si riscrivono, niente esplosioni.
 // I tempi si calcolano qui e arrivano a sound.js come elenco di eventi, così testo e suono restano allineati.
 const READ = { key: 0.055, big: 0.075, gap: 0.12, del: 0.035, wipe: 0.018, hold: 1.3, name: 0.11 };
+// lingue (i18n.js): traduce una frase inglese se la pagina è in italiano
+const T = (s) => (window.I18N ? window.I18N.t(s) : s);
 // i testi della presentazione (dal brief, in inglese): riga piccola in Regular, riga grande in Light
 const COPY = {
-  a: ['It’s not enough', 'to be online.'],
-  b: 'beautiful.',
-  c: ['You have to be', 'unforgettable.'],
+  a: [T('It’s not enough'), T('to be online.')],
+  b: T('beautiful.'),
+  c: [T('You have to be'), T('unforgettable.')],
 };
 let presTl = null, music = null, presDone = false, heroShown = false;
 const say = (txt) => { const el = $('.js-pres-live'); if (el) el.textContent = txt; };
@@ -1373,7 +1375,7 @@ function presentation(theme) {
   const oldW = A2.words[A2.words.length - 1];
   t = erase(oldW.chars, t) + 0.25;
   const L1 = t;
-  tl.add(() => { oldW.el.replaceWith(Bw.words[0].el); say(`${COPY.a[0]} to be ${COPY.b}`); }, t - 0.01);
+  tl.add(() => { oldW.el.replaceWith(Bw.words[0].el); say(`${COPY.a[0]} ${COPY.a[1].replace(/\S+$/, COPY.b)}`); }, t - 0.01);
   t = type(Bw, t, true) + READ.hold;
 
   // 3) via tutto, veloce; poi "You have to be / unforgettable."
@@ -1398,7 +1400,7 @@ function presentation(theme) {
     .to(MOVE, { a: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 2.1)
     .to(MOVE, { b: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 3.35)
     .add(() => { S.center = 1; MOVE.a = 0; MOVE.b = 0; }, out + 6.7)
-    .add(() => { wordmarkIn(); say('2Buttons. Design strategy agency.'); }, out + 5.6);
+    .add(() => { wordmarkIn(); say(T('2Buttons. Design strategy agency.')); }, out + 5.6);
   for (let k = 0; k < 10; k++) ev.push({ t: out + 0.05 + k * 0.05, kind: 'glitch', pan: (Math.random() - 0.5) * 0.6, r: Math.random() });
   ev.push({ t: out + 0.6, kind: 'shatter', pan: 0 });
   ev.push({ t: out + 0.85, kind: 'stream', pan: -0.6, dur: 1.1 });
@@ -2257,7 +2259,7 @@ function setupSections() {
   snapEl($('.dp__join')); // dal suo bordo: il suggerimento dei bottoni, sopra, resta fuori
   const pbs = $$('.js-pb'), pbHint = $('.js-pb-hint');
   if (pbs.length && pbHint) {
-    const SYN = ['Strategy decides what needs to happen.', 'Execution makes it happen.'];
+    const SYN = [T('Strategy decides what needs to happen.'), T('Execution makes it happen.')];
     const HINT0 = pbHint.textContent;
     pbs.forEach((b, i) => b.addEventListener('click', () => {
       const on = b.getAttribute('aria-pressed') !== 'true';
@@ -2541,7 +2543,7 @@ function setupWorlds() {
   const ring = $('.hold'), arc = $('.hold__arc', ring), label = $('.js-hold-t', ring);
   if (!ring) return;
   const touchUI = window.matchMedia('(hover: none)').matches;
-  label.textContent = touchUI ? 'Touch and hold' : 'Click and hold';
+  label.textContent = T(touchUI ? 'Touch and hold' : 'Click and hold');
   worlds = createWorlds({
     THREE, gsap, sfx, isMobile, reducedMotion, webgl: useGL, music: bgm,
     getTheme: () => ({ key: current || 'blue', ...THEMES[current || 'blue'] }),

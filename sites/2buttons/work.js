@@ -130,6 +130,8 @@ void main() {
   gl_FragColor = vec4(col, a * uAlpha);
 }`;
 
+// lingue (i18n.js): traduce una frase inglese se la pagina è in italiano
+const T = (s) => (window.I18N ? window.I18N.t(s) : s);
 export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
   const root = $('.pf');
   const cv = $('.wk__gl');
@@ -338,7 +340,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
     el.line.textContent = it.line;
     el.tag.textContent = it.tag;
     el.visit.href = it.href;
-    el.visit.setAttribute('aria-label', `Visit the ${it.name} site (opens in a new tab)`);
+    el.visit.setAttribute('aria-label', T(`Visit the ${it.name} site (opens in a new tab)`));
     el.idx.textContent = `${two(it.k)} / ${String(N).padStart(2, '0')}`;
   }
   const textIn = (delay = 0) => gsap.timeline({ delay })

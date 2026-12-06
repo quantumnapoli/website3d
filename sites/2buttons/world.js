@@ -8,9 +8,11 @@
 
 const SETS = ['m', 'g'].map((p) => Array.from({ length: 16 }, (_, k) => `media/mem/${p}${String(k + 1).padStart(2, '0')}.webp`));
 const IMG_ASPECT = 1200 / 750;
+// lingue (i18n.js): traduce una frase inglese se la pagina è in italiano
+const T = (s) => (window.I18N ? window.I18N.t(s) : s);
 const WORLDS = [
-  { k: '01', name: 'Massimo', line: 'The mind. The code. Everything else.' },
-  { k: '02', name: 'Guglielmo', line: 'The strategy.' },
+  { k: '01', name: 'Massimo', line: T('The mind. The code. Everything else.') },
+  { k: '02', name: 'Guglielmo', line: T('The strategy.') },
 ];
 
 const GLSL_COMMON = /* glsl */`

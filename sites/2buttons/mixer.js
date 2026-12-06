@@ -4,6 +4,9 @@
 // suoni di tutto il sito (soft, hard, rock), che cambia anche un poco il suo aspetto (html[data-mood]).
 // Tutto accessibile da tastiera: fader e manopole sono slider ARIA (frecce, Pagina su/giù, Home/Fine).
 
+// lingue (i18n.js): traduce una frase inglese se la pagina è in italiano
+const T = (s) => (window.I18N ? window.I18N.t(s) : s);
+const tr = (en, it) => (window.I18N ? window.I18N.tr(en, it) : en);
 const MOOD_TEXT = {
   soft: 'Round, airy sounds. The site breathes.',
   hard: 'Dry and precise. A smaller room.',
@@ -95,9 +98,9 @@ export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMob
   const fx = document.createElement('div');
   fx.className = 'mixer__fx';
   const KNOBS = [
-    { k: 'filter', n: 'Filter', min: -1, max: 1, def: 0, text: (v) => (Math.abs(v) < 0.02 ? 'Open' : v < 0 ? `Low-pass ${Math.round(-v * 100)}%` : `High-pass ${Math.round(v * 100)}%`) },
-    { k: 'echo', n: 'Echo', min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
-    { k: 'space', n: 'Space', min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
+    { k: 'filter', n: T('Filter'), min: -1, max: 1, def: 0, text: (v) => (Math.abs(v) < 0.02 ? tr('Open', 'Aperto') : v < 0 ? `${tr('Low-pass', 'Passa-basso')} ${Math.round(-v * 100)}%` : `${tr('High-pass', 'Passa-alto')} ${Math.round(v * 100)}%`) },
+    { k: 'echo', n: T('Echo'), min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
+    { k: 'space', n: T('Space'), min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
   ];
   const knobs = KNOBS.map((o) => {
     const el = document.createElement('div');
@@ -116,9 +119,9 @@ export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMob
     s.className = `strip${master ? ' strip--master' : ''}`;
     s.dataset.ch = id;
     s.innerHTML = `${master ? '<div class="strip__btns strip__btns--empty" aria-hidden="true"></div>' : `<div class="strip__btns">
-        <button type="button" class="strip__b strip__b--m" aria-pressed="false" aria-label="Mute ${name}">M</button>
+        <button type="button" class="strip__b strip__b--m" aria-pressed="false" aria-label="${tr('Mute', 'Muto')} ${name}">M</button>
         <button type="button" class="strip__b strip__b--s" aria-pressed="false" aria-label="Solo ${name}">S</button></div>`}
-      <div class="fader" role="slider" tabindex="0" aria-label="${name} level" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100">
+      <div class="fader" role="slider" tabindex="0" aria-label="${tr(`${name} level`, `Livello ${name}`)}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100">
         <span class="fader__ticks" aria-hidden="true"></span>
         <span class="fader__track" aria-hidden="true"><i></i></span>
         <span class="fader__vu" aria-hidden="true"><i></i><b></b></span>
@@ -172,7 +175,7 @@ export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMob
     sfx.setMood(m);
     document.documentElement.dataset.mood = m;
     $$('.mixer__opt', seg).forEach((b) => { const on = b.dataset.mood === m; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    moodT.textContent = MOOD_TEXT[m];
+    moodT.textContent = T(MOOD_TEXT[m]);
     if (user) { sfx.click(); setTimeout(() => sfx.note(4, 0.05, 0, document.documentElement.dataset.theme || 'blue'), 90); }
     if (onMood) onMood(m, user);
   };
@@ -210,12 +213,12 @@ export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMob
       b.classList.toggle('is-play', on && st.playing);
     });
     nameEl.textContent = t.name;
-    metaEl.textContent = `${t.genre} · ${t.bpm} BPM${st.playing ? '' : ' · stopped'}`;
+    metaEl.textContent = `${t.genre} · ${t.bpm} BPM${st.playing ? '' : ` · ${T('stopped')}`}`;
     playBtn.setAttribute('aria-pressed', String(st.playing));
-    playT.textContent = st.playing ? 'Stop' : 'Play';
+    playT.textContent = T(st.playing ? 'Stop' : 'Play');
     root.classList.toggle('is-playing', st.playing);
     power.setAttribute('aria-pressed', String(sfx.isOn()));
-    power.textContent = sfx.isOn() ? 'Sound on' : 'Sound off';
+    power.textContent = T(sfx.isOn() ? 'Sound on' : 'Sound off');
     root.classList.toggle('is-mute', !sfx.isOn());
     paintButtons();
     paintSteps();

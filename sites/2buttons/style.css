@@ -640,7 +640,7 @@ body.pv-open .nav, body.pv-open .hold { visibility: hidden !important; }
 .bio__x { position: absolute; right: var(--pad); top: clamp(22px, 4vh, 40px); display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 6px 0 16px;
   border: 1px solid rgb(243 242 238 / .2); border-radius: 999px; background: none; color: var(--paper); cursor: pointer;
   font: 400 12px/1 var(--mono); letter-spacing: 0; text-transform: uppercase; }
-.bio__x::before { content: 'Close'; }
+.bio__x::before { content: attr(aria-label); }
 .bio__x:hover { border-color: rgb(243 242 238 / .5); }
 .bio__x:focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
 .bio__x span { position: relative; width: 32px; height: 32px; }
@@ -666,6 +666,9 @@ body.pv-open .nav, body.pv-open .hold { visibility: hidden !important; }
 .foot__row p { margin: 0; }
 .foot__row a { color: var(--paper); text-decoration: none; }
 .foot__row a:hover { text-decoration: underline; }
+.foot__lang { color: var(--muted); }
+.foot__lang a { color: var(--muted); }
+.foot__lang a[aria-current] { color: var(--paper); }
 
 /* ---------- FALLBACK SENZA WEBGL ---------- */
 /* le due mezze facce del caricamento, accostate al centro; il taglio sul naso sfuma verso l'esterno */

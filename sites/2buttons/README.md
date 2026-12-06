@@ -10,6 +10,26 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (9 dicembre 2026): italiano e inglese — branch `2buttons-minimal`
+
+> fallo in italiano ed aggiungi l'inglese  (dai browser non italiani)
+
+Come è stata applicata:
+
+1. **Due lingue, scelte dal browser.** `i18n.js` guarda la prima lingua del browser: italiano se è `it`, inglese per
+   tutti gli altri. Si può forzare con `?lang=it` / `?lang=en` o con i link **IT · EN** in fondo alla pagina (la scelta
+   resta salvata nel browser). `<html lang>` segue la lingua.
+2. **Testi italiani dal brief.** Le frasi italiane sono quelle di `BRIEF-HOMEPAGE.md` (hero, manifesto, mondi, metodo,
+   percorso, collaborazioni, chiusura); come nel brief restano in inglese label e payoff: Immersive Digital Experience
+   Studio, Product/Brand/Cultural experiences, Digital activations, Button 01 Strategy / Button 02 Execution,
+   Attract… Act, For brands / For agencies, Every experience starts somewhere, Built to be talked about, Portfolio ed
+   Experiment. Il resto (barra, presentazione, schede, "Tieni premuto", portfolio, ricordi, mixer, etichette per gli
+   screen reader) è tradotto. Nomi propri, domini, nomi dei brani e lo slogan del concept Wild Hop restano com'erano.
+3. **Come funziona.** L'HTML resta in inglese; con l'italiano `i18n.js` (script classico in fondo al body, quindi
+   prima dei moduli che dividono i testi in lettere e parole) sostituisce testi e attributi cercando la frase inglese
+   nel suo dizionario; le frasi scritte dai moduli (presentazione, interruttore blu/rosso, mixer, ricordi, suono)
+   passano da `window.I18N.t()`. Il carattere Gatega ha tutte le lettere accentate.
+
 ### Revisione del committente (9 dicembre 2026): glitch orizzontali, testo "About", hold senza rotazione — branch `2buttons-minimal`
 
 > la tranitione dalla prima a llla secodnda non deve più avvenire con il particellare colorato ma solo con dei glithc di linee orizzontali, che cancellano dal rpimo e si formano nella secondo aposizione, poi anche i glitch di dopo devono essere solo orizzontali, mai quandratoni
