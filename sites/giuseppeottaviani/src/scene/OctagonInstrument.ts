@@ -77,9 +77,9 @@ export class OctagonInstrument {
     this.body.scale.setScalar(stageScale);
     this.group.rotation.x = s.tiltX;
 
-    const ledLevel = clamp(s.led * (0.85 + 0.15 * Math.sin(s.time * 1.13)) + s.resonance * 0.5, 0, 1.6);
-    this.materials.led.color.setScalar(0.3 + ledLevel * 2.6); // HDR: only emitters reach the bloom threshold
-    this.materials.glow.opacity = 0.12 + 0.42 * ledLevel * s.assembly;
+    const ledLevel = clamp(s.led * (0.85 + 0.15 * Math.sin(s.time * 1.13)) + s.resonance * 0.22, 0, 1.2);
+    this.materials.led.color.setScalar(0.3 + ledLevel * 1.7); // HDR: only emitters reach the bloom threshold
+    this.materials.glow.opacity = 0.06 + 0.22 * ledLevel * s.assembly;
 
     for (const seg of this.segments) {
       const k = seg.index;
@@ -95,7 +95,7 @@ export class OctagonInstrument {
       m.position.set(0, -0.6 * pull - open * 0.1, radial);
       m.rotation.x = -open * 0.32;
       m.visible = a > 0.02 && open < 0.97;
-      seg.screen.emissiveIntensity = 0.25 + 0.5 * ledLevel;
+      seg.screen.emissiveIntensity = 0.2 + 0.35 * ledLevel;
     }
 
     const ringVis = clamp(s.assembly * 1.4 - 0.2) * (1 - s.explode);

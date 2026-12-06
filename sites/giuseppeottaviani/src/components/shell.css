@@ -3,9 +3,10 @@
 .ld__top { display: flex; justify-content: space-between; align-items: center; }
 .ld__top img { width: clamp(118px, 11vw, 172px); height: auto; }
 .ld__center { position: relative; display: grid; place-items: center; }
-.ld__oct { position: absolute; width: min(62vh, 78vw); aspect-ratio: 1; overflow: visible; }
+.ld__center { --oct: min(62vh, 78vw, 760px); }
+.ld__oct { position: absolute; width: var(--oct); aspect-ratio: 1; overflow: visible; }
 .ld__seg { fill: none; stroke: var(--porcelain); stroke-width: 0.35; stroke-linecap: round; opacity: 0.16; transition: opacity 0.5s var(--ease-expo); vector-effect: non-scaling-stroke; stroke-width: 1px; }
-.ld__num { font: 430 clamp(96px, 21vw, 300px)/0.8 var(--f-display); letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
+.ld__num { font: 430 calc(var(--oct) * 0.37)/0.8 var(--f-display); letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
 .ld__bottom { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; text-align: center; }
 .ld__gate { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .ld__gate[hidden] { display: none; }

@@ -59,8 +59,8 @@ export const KEYS: Key[] = [
   k(6.5, { explode: 0.6, map: 0.5, studio: 0, cam: [0, 14, 9], target: [0, 0, 0], frameX: 0.14, led: 0.5 }),
   k(7, { explode: 1, map: 1, studio: 0, cam: [0, 21, 1.2], target: [0, 0, -0.4], frameX: 0.16, led: 0.4, assembly: 0.9 }),
   // 08 INFINITY — everything collapses into the original frequency
-  k(7.6, { assembly: 0.15, explode: 0.1, freq: 0.8, split: 0.6, cam: [0, 3.6, 10.5], target: [0, 0.4, 0], frameX: 0, led: 0.2 }),
-  k(8, { assembly: 0, freq: 1, split: 0, cam: [0, 2.2, 11], target: [0, 0.5, 0], frameX: 0, led: 0.1 }),
+  k(7.6, { assembly: 0.15, explode: 0.1, freq: 0.8, split: 0.6, cam: [0, 3.6, 10.5], target: [0, 0.4, 0], frameX: 0, frameY: -0.1, led: 0.2 }),
+  k(8, { assembly: 0, freq: 1, split: 0, cam: [0, 2.2, 11], target: [0, 0.5, 0], frameX: 0, frameY: -0.17, led: 0.1 }),
 ];
 
 const NUM_KEYS: (keyof WorldState)[] = ['assembly', 'explode', 'tiltX', 'stage', 'led', 'freq', 'split', 'gallery', 'map', 'studio', 'heroPhoto', 'matchCut', 'fov', 'frameX', 'frameY'];

@@ -30,7 +30,7 @@ export function createSegmentMaterials(glowTex: THREE.Texture): SegmentMaterials
   return {
     alu: new THREE.MeshStandardMaterial({ color: 0x55585e, metalness: 1, roughness: 0.36 }),
     carbon: new THREE.MeshStandardMaterial({ color: 0x101113, metalness: 0.6, roughness: 0.42 }),
-    keyWhite: new THREE.MeshStandardMaterial({ color: 0xe8e7e2, metalness: 0, roughness: 0.3 }),
+    keyWhite: new THREE.MeshStandardMaterial({ color: 0xbfbeb9, metalness: 0, roughness: 0.34 }),
     keyBlack: new THREE.MeshStandardMaterial({ color: 0x0b0c0e, metalness: 0.2, roughness: 0.36 }),
     knob: new THREE.MeshStandardMaterial({ color: 0x2b2d31, metalness: 0.85, roughness: 0.28 }),
     glass: new THREE.MeshStandardMaterial({ color: 0x050607, metalness: 0.4, roughness: 0.08, emissive: 0xffffff, emissiveIntensity: 0, emissiveMap: null }),

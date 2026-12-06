@@ -10,6 +10,8 @@ import { audio } from '@/audio/AudioEngine';
 
 const OCT = '50,0 70.71,0 100,29.29 100,70.71 70.71,100 29.29,100 0,70.71 0,29.29 29.29,0';
 // unit octagon centred on 50,50 (radius 1) for the iris hole
+// the eight sides, clockwise from the top one
+const SIDES = (() => { const v = OCT.split(' ').slice(1); return v.map((_, i) => `${v[(i + 7) % 8]} ${v[i]}`); })();
 const HOLE = Array.from({ length: 8 }, (_, k) => {
   const a = Math.PI / 8 + (k * Math.PI) / 4;
   return `${(50 + Math.sin(a)).toFixed(3)},${(50 + Math.cos(a)).toFixed(3)}`;
@@ -230,9 +232,7 @@ export function Shell() {
           </div>
           <div className="ld__center">
             <svg className="ld__oct ld__in" viewBox="-4 -4 108 108" aria-hidden>
-              {OCT.split(' ').slice(0, 8).map((pt, i, arr) => (
-                <polyline key={i} className="ld__seg" points={`${pt} ${OCT.split(' ')[i + 1] ?? arr[0]}`} />
-              ))}
+              {SIDES.map((pts, i) => <polyline key={i} className="ld__seg" points={pts} />)}
             </svg>
             <p className="ld__num ld__in" aria-hidden>000</p>
           </div>

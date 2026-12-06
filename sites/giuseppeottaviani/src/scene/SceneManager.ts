@@ -279,7 +279,7 @@ export class SceneManager {
 
     // resonance: audio level when sound is on
     const lv = audio?.levels(8);
-    this.resonance = damp(this.resonance, lv?.rms ? Math.min(1, lv.rms * 2.4) : 0, 10, dt);
+    this.resonance = damp(this.resonance, lv?.rms ? Math.min(1, Math.pow(Math.min(1, lv.rms * 1.8), 1.5)) : 0, 10, dt);
     const beat = audio?.beat() ?? this.time * 2;
     const kick = audio?.playing ? Math.pow(1 - (beat % 1), 4) * Math.min(1, (lv?.bands[0] ?? 0) * 1.6) : 0;
 
@@ -321,9 +321,9 @@ export class SceneManager {
 
     // light follows the pointer a little and breathes with the kick
     const ps = this.cam.pointerSmoothed;
-    this.key.intensity = 3.2 * lightIntro * (1 + kick * 0.25);
+    this.key.intensity = 2.9 * lightIntro * (1 + kick * 0.1);
     this.key.position.set(-6 + ps.x * 0.6, 12, 6 - ps.y * 0.6);
-    this.rim.intensity = 1.1 * lightIntro + this.resonance * 0.8;
+    this.rim.intensity = 1.1 * lightIntro + this.resonance * 0.3;
     this.floor.visible = s.tiltX < 0.2 && s.gallery < 0.5;
 
     if (this.controls) {
@@ -349,11 +349,11 @@ export class SceneManager {
       const u = this.post.final.uniforms;
       // crossing the threshold: the lens stretches
       const cross = this.opts.mode === 'experience' ? Math.exp(-Math.pow((p - 2.78) / 0.09, 2)) : 0;
-      u.uCA.value = this.opts.reducedMotion ? 0 : Math.min(0.03, this.speed * 0.01 + cross * 0.03 + this.flash * 0.012);
+      u.uCA.value = this.opts.reducedMotion ? 0 : Math.min(0.03, this.speed * 0.004 + cross * 0.03 + this.flash * 0.012);
       u.uZoom.value = this.opts.reducedMotion ? 0 : cross * 0.22 + this.speed * 0.02;
       u.uFlash.value = this.flash * 0.9 + cross * 0.25;
       u.uTime.value = this.time;
-      this.post.bloom.strength = 0.42 + this.resonance * 0.28 + cross * 0.7 + s.stage * 0.12;
+      this.post.bloom.strength = 0.4 + this.resonance * 0.1 + cross * 0.7 + s.stage * 0.1;
       this.post.composer.render(dt);
     } else {
       this.renderer.render(this.scene, this.cam.camera);

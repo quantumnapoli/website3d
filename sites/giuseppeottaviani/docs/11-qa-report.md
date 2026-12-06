@@ -48,3 +48,15 @@ Prove in Chromium senza GPU (SwiftShader), build statica servita in locale.
 | Peso | home 257 kB JS al primo carico (GSAP + plugin, Lenis); three.js sempre a parte |
 
 Non verificato: fluidità reale (qui ~5–10 fotogrammi al secondo in software, con bloom), resa dello zoom dentro la «O» su telefoni lenti, audio su Safari iOS. Il QualityManager spegne la post-produzione se la media scende sotto 48 fps.
+
+## Correzioni del 6/12/2026 (dopo le schermate del cliente)
+| Problema | Correzione |
+|---|---|
+| Loader: il «100» usciva dall'ottagono sugli schermi bassi e mancava mezzo lato in alto | il numero è dimensionato sull'ottagono (`--oct`); gli otto lati sono disegnati tutti |
+| Capitolo 02: il ritratto copriva la citazione | ritratto e citazione affiancati nel flusso del testo, non più sovrapposti |
+| Strumento sovraesposto (alone bianco) con l'audio acceso | luci, LED e bloom legati al suono ridotti; tasti meno chiari |
+| Capitolo 08: la linea della frequenza passava sui contatti | la scena è inquadrata più in alto |
+| Schermi bassi (fino a 1280×620): pulsanti sopra la barra in basso in Music, Creation, World | regole dedicate sotto i 700 px di altezza |
+| Aberrazione cromatica visibile durante lo scroll | ridotta; resta piena solo nell'attraversamento del portale |
+
+Provato a 1920×1080, 1440×900, 1440×716, 1280×620, 1024×768 e 390×844: nessun errore, nessuna sovrapposizione fra testi, immagini e barra.

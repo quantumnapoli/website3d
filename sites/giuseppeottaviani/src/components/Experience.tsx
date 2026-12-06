@@ -191,7 +191,7 @@ export function Experience() {
         .fromTo(one('.ch-instrument__coord'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 1.7)
         .to(one('.ch-instrument__coord'), { scrambleText: { text: 'Plan view · R 3.90 · 8 × 45.000°', chars: '0123456789·°×', speed: 0.6 }, duration: 0.2 * D }, 1.7)
         .fromTo(one('.ch-instrument .bignum'), { yPercent: 30 }, { yPercent: -30, duration: 0.85 }, 1.46)
-        .to(q('.ch-instrument__text > *, .ch-instrument__photo, .ch-instrument__coord'), { x: -90, autoAlpha: 0, duration: 0.14 * D, stagger: 0.012, ease: 'power2.in' }, 2.06);
+        .to(q('.ch-instrument__text > *, .ch-instrument__coord'), { x: -90, autoAlpha: 0, duration: 0.14 * D, stagger: 0.012, ease: 'power2.in' }, 2.06);
 
       // 03 PORTAL — the word assembles, then the camera goes through its "O"
       show(3, 2.26, 2.88);
@@ -488,15 +488,17 @@ export function Experience() {
               <p className="mono fade"><span className="ch-n">02</span> / 08</p>
               <h2 id="ch2" className="persp">The Instrument</h2>
               <p className="lead fade">Eight keyboards, eight sides, one performer in the centre.</p>
-              <blockquote className="quote fade">
-                <p>“{QUOTE_NOT_A_DJ.text}”</p>
-                <cite className="mono-s dim">{QUOTE_NOT_A_DJ.source}</cite>
-              </blockquote>
+              <div className="ch-instrument__who">
+                <figure className="ch-instrument__photo oct">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/assets/official/portrait-horizons-studio.webp" alt="Giuseppe Ottaviani in his studio" width={720} height={720} />
+                </figure>
+                <blockquote className="quote fade">
+                  <p>“{QUOTE_NOT_A_DJ.text}”</p>
+                  <cite className="mono-s dim">{QUOTE_NOT_A_DJ.source}</cite>
+                </blockquote>
+              </div>
             </div>
-            <figure className="ch-instrument__photo oct">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/official/portrait-horizons-studio.webp" alt="Giuseppe Ottaviani in his studio" width={720} height={720} />
-            </figure>
             <p className="ch-instrument__coord mono dim" aria-hidden>Plan view · R 3.90 · 8 × 45.000°</p>
           </div>
         </section>
@@ -543,7 +545,7 @@ export function Experience() {
               <p className="ch-music__title" key={rel.id}>{rel.title}</p>
               <p className="ch-music__artist">{rel.artist}</p>
               {rel.note && <p className="ch-music__note">“{rel.note}” <span className="mono-s dim">{rel.noteSource}</span></p>}
-              <a className="btn" href={rel.href} target="_blank" rel="noreferrer" data-cursor="Listen">Listen <span className="arrow" aria-hidden>↗</span></a>
+              <a className="btn" href={rel.href} target="_blank" rel="noreferrer">Listen <span className="arrow" aria-hidden>↗</span></a>
             </div>
             <div className="ch-music__nav">
               <button className="mono" onClick={() => api.current.goRelease(active - 1)} disabled={active === 0} aria-label="Previous release">← Prev</button>

@@ -57,12 +57,14 @@
 .ch-origin__axis { position: absolute; left: 50%; top: calc(var(--header-h) + 4vh); transform: translateX(-50%); white-space: nowrap; display: flex; gap: clamp(14px, 3vw, 44px); }
 
 /* 02 INSTRUMENT */
-.ch-instrument__text { position: relative; max-width: min(560px, 38vw); margin-top: 4vh; }
+.ch-instrument__text { position: relative; max-width: min(600px, 40vw); margin-top: 4vh; }
+.ch-instrument__who { display: flex; align-items: center; gap: 24px; margin-top: clamp(20px, 4vh, 36px); }
 .ch-instrument__text h2 { margin-top: 16px; }
-.quote { margin: 34px 0 0; padding-left: 20px; border-left: 1px solid var(--line); max-width: 46ch; }
+.quote { margin: 0; padding-left: 20px; border-left: 1px solid var(--line); max-width: 46ch; }
 .quote p { font-size: 15px; line-height: 1.6; color: rgba(241,240,236,0.86); }
 .quote cite { display: block; margin-top: 12px; font-style: normal; }
-.ch-instrument__photo { position: absolute; left: var(--margin); bottom: 120px; width: clamp(140px, 13vw, 220px); aspect-ratio: 1; margin: 0; }
+.ch-instrument__photo { flex: 0 0 clamp(96px, min(9.5vw, 17vh), 160px); aspect-ratio: 1; margin: 0; }
+@media (max-height: 640px) { .ch-instrument__photo { display: none; } .chapter h2 { font-size: clamp(38px, 9vh, 72px); } }
 .ch-instrument__photo img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); }
 .ch-instrument__coord { position: absolute; right: var(--margin); top: calc(var(--header-h) + 3vh); }
 
@@ -187,6 +189,32 @@
 .sound__bars span { width: 2px; height: 12px; background: var(--porcelain); transform-origin: bottom; transform: scaleY(0.12); }
 .sound[aria-pressed='true'] .mono { color: var(--porcelain); }
 .sound[aria-pressed='false'] .mono { color: var(--titanium); }
+
+
+/* ——— short screens (laptops with the browser chrome, landscape tablets): nothing may touch the bottom bar ——— */
+@media (max-height: 700px) and (min-width: 720px) {
+  .layer { padding-top: calc(var(--header-h) + 1vh); padding-bottom: 92px; }
+  .ch-music { --cw: clamp(170px, min(22vw, 33svh), 320px); }
+  .carousel, .mq { top: 40%; }
+  .ch-music__nav { top: calc(40% + var(--cw) / 2 + 8px); }
+  .ch-music__info { top: calc(40% + var(--cw) / 2 + 46px); gap: 3px; }
+  .ch-music__artist { display: none; }
+  .ch-music__title { font-size: clamp(22px, 2.2vw, 30px); }
+  .ch-music__info .btn { height: 38px; margin-top: 6px; }
+  .ch-studio__panel { padding: 16px 20px 14px; }
+  .ch-studio__panel h2 { font-size: clamp(28px, 2.8vw, 40px); margin: 6px 0 6px; }
+  .ch-studio__panel > .small { display: none; }
+  .studio-panel { margin-top: 10px; }
+  .ch-studio__actions { margin-top: 12px; }
+  .ch-studio__actions .btn { height: 42px; }
+  .ch-world__text h2 { font-size: clamp(30px, 3vw, 44px); }
+  .count b { font-size: clamp(28px, 2.8vw, 40px); }
+  .tourlist li:nth-child(n+3) { display: none; }
+  .ch-origin__text { bottom: 120px; }
+  .ch-perf__caption { bottom: 100px; }
+  .contacts { gap: 12px var(--gutter); }
+  .ch-inf__back { margin-top: 18px; }
+}
 
 /* ——— tablet ——— */
 @media (max-width: 1023px) {
