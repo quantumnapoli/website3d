@@ -16,7 +16,7 @@ const hexRGB = (h) => { const n = parseInt(h.slice(1), 16); return new THREE.Vec
 const VERT = /* glsl */`
 uniform vec4 uFrom, uTo;
 uniform vec2 uRes, uClick;
-uniform float uProg, uVel;
+uniform float uProg, uVel, uKey;
 varying vec2 vUv;
 varying float vWave, vP;
 void main() {
@@ -43,6 +43,9 @@ void main() {
   px.y -= arch * bv * .85 * fr;
   px.y += (1. - uv.y - .5) * abs(bv) * .3 * fr;
   px.x += (uv.x - .5) * -abs(bv) * .25 * (1. - arch * .5) * fr;
+  // spazio 3D: il piano è girato verso la direzione di marcia, il lato lontano è più basso (trapezio prospettico)
+  float cyk = r.y + r.w * .5;
+  px.y = cyk + (px.y - cyk) * (1. - uKey * (1. - uv.x) * fr);
   vWave = w; vP = p;
   gl_Position = vec4(px.x / uRes.x * 2. - 1., 1. - px.y / uRes.y * 2., 0., 1.);
 }`;
@@ -50,7 +53,7 @@ void main() {
 const FRAG = /* glsl */`
 uniform sampler2D uTex, uTex2;
 uniform vec2 uImg, uImg2, uPlane, uMouse, uClick;
-uniform float uReveal, uMix, uMixDir, uHover, uVel, uTime, uPar, uPan, uAlpha, uRad;
+uniform float uReveal, uMix, uMixDir, uHover, uVel, uTime, uPar, uPan, uAlpha, uRad, uDepth, uFade;
 uniform vec2 uMV;
 uniform vec3 uA, uB;
 varying vec2 vUv;
@@ -127,10 +130,13 @@ void main() {
   vec2 q = abs(uv - .5) * uPlane - (uPlane * .5 - uRad);
   float sd = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRad; // negativa dentro: piena anche con raggio zero
   a *= 1. - smoothstep(-1., 1., sd);
-  gl_FragColor = vec4(col, a * uAlpha);
+  // lontano nello spazio: più scuro e meno saturo, come visto attraverso la polvere
+  float dp = uDepth * (1. - vP);
+  col = mix(col, vec3(dot(col, vec3(.299, .587, .114))) * .55, dp * .6) * (1. - dp * .35);
+  gl_FragColor = vec4(col, a * uAlpha * mix(uFade, 1., vP));
 }`;
 
-export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
+export function createWork({ gsap, sfx, getLenis, isMobile, onActive, space } = {}) {
   const root = $('.pf');
   const cv = $('.wk__gl');
   const pv = $('.pv');
@@ -139,7 +145,8 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
     k, li, a: $('.pfc', li), media: $('.pfc__media', li), img: $('img', li),
     name: $('.pfm__name', li).textContent, n: $('.pfm__n', li).textContent,
     cat: $('.pfm__cat', li).textContent, line: $('.pfm__line', li).textContent, tag: $('.pfm__tag', li).textContent,
-    href: $('.pfc', li).href,
+    href: $('.pfc', li).href, url: ($('.pfm__url', li) || {}).textContent || '',
+    area: li.dataset.cat === 'portfolio' ? 'Portfolio' : 'Experiment',
   }));
   const N = items.length;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -168,7 +175,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       uFrom: { value: new THREE.Vector4() }, uTo: { value: new THREE.Vector4() }, uRes: { value: res },
       uPlane: { value: new THREE.Vector2(1, 1) }, uClick: { value: new THREE.Vector2(0.5, 0.5) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) }, uMV: { value: new THREE.Vector2(0, 0) },
       uProg: { value: 0 }, uVel: { value: 0 }, uReveal: { value: 0 }, uMix: { value: 0 }, uMixDir: { value: 1 }, uHover: { value: 0 },
-      uTime: { value: 0 }, uPar: { value: 0 }, uPan: { value: 0 }, uAlpha: { value: 1 }, uRad: { value: 6 },
+      uTime: { value: 0 }, uPar: { value: 0 }, uPan: { value: 0 }, uAlpha: { value: 1 }, uRad: { value: 6 }, uKey: { value: 0 }, uDepth: { value: 0 }, uFade: { value: 1 },
       uA: { value: blue }, uB: { value: red },
     };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false });
@@ -209,13 +216,13 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
   const near = new Set();
   const syncVideos = () => items.forEach((it) => {
     if (!it.video) return;
-    const want = near.has(it.k) || it.k === st.open;
+    const want = (space ? Math.abs(it.d ?? 9) < 1.5 : near.has(it.k)) || it.k === st.open;
     if (want) {
       if (!it.video.src) it.video.src = it.vsrc;
       if (it.video.paused) it.video.play().catch(() => {});
     } else if (!it.video.paused) it.video.pause();
   });
-  if (items.some((it) => it.video) && 'IntersectionObserver' in window) {
+  if (!space && items.some((it) => it.video) && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => { const k = +e.target.dataset.vk; if (e.isIntersecting) near.add(k); else near.delete(k); });
       syncVideos();
@@ -247,6 +254,71 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
   }, { passive: true });
   document.addEventListener('pointerleave', () => { st.hover = -1; wkc && wkc.classList.remove('is-on'); });
 
+  // ---- spazio 3D (revisione del committente): niente scroll verticale. I lavori sono in fila nella profondità, lungo
+  // una retta che arriva da lontano a sinistra e passa accanto alla camera a destra. Lo scroll fa avanzare il viaggio:
+  // ogni lavoro nasce piccolo dal punto di fuga, cresce, si ferma un momento a fuoco, poi esce verso destra ingrandendosi.
+  // La posizione si scrive come transform sul riquadro della pagina: il piano WebGL lo segue, e click, focus e apertura
+  // a tutto schermo continuano a funzionare come prima.
+  const hud = space ? {
+    area: $('.js-pfh-area', root), n: $('.js-pfh-n', root), name: $('.js-pfh-name', root), cat: $('.js-pfh-cat', root), url: $('.js-pfh-url', root),
+    bar: $('.js-pfh-bar', root), info: $('.pfh__info', root), end: $('.pf__end', root), k: -2,
+  } : null;
+  const two2 = (v) => String(v).padStart(2, '0');
+  function hudSet(k) {
+    if (!hud || hud.k === k) return;
+    hud.k = k;
+    const it = items[k];
+    if (!it) return;
+    gsap.timeline({ overwrite: true })
+      .to(hud.info, { autoAlpha: 0, x: 14, duration: 0.18, ease: 'power2.in' })
+      .add(() => {
+        hud.n.textContent = `${two2(k + 1)} / ${two2(N)}`;
+        hud.name.textContent = it.name;
+        hud.cat.textContent = [it.cat, it.line].filter(Boolean).join(' · ');
+        hud.url.textContent = it.url;
+        hud.area.textContent = it.area;
+      })
+      .fromTo(hud.info, { autoAlpha: 0, x: -14 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'power3.out' });
+  }
+  function layout3d(vw, vh) {
+    const p = space.get();
+    const mob = vw <= 760;
+    const W = mob ? vw * 0.8 : Math.min(vw * 0.5, vh * 0.58 * 1.6), H = W / 1.6;
+    const cx = vw * (mob ? 0.5 : 0.57), cy = vh * (mob ? 0.42 : 0.5);   // dove sta il lavoro a fuoco
+    const vx = vw * (mob ? 0.14 : 0.17), vy = vh * (mob ? 0.2 : 0.34);   // punto di fuga, lontano a sinistra
+    const DZ = mob ? 0.95 : 1.1;
+    for (const it of items) {
+      // sosta: vicino al fuoco il viaggio rallenta, tra un lavoro e l'altro accelera
+      let d = it.k - p;
+      d -= 0.72 * Math.sin(2 * Math.PI * d) / (2 * Math.PI);
+      it.d = d;
+      const s = 1 / Math.max(0.2, 1 + d * DZ);
+      // la fila non è dritta: ogni lavoro lontano sta un poco sopra o sotto, come corpi sospesi
+      const oy = (it.k % 2 ? 1 : -1) * vh * 0.2 * clamp(d, 0, 1.4);
+      const ox = -vw * (mob ? 0.1 : 0.2) * clamp(d, 0, 1.5);
+      const x = vx + (cx - vx + ox) * s, y = vy + (cy - vy + oy) * s;
+      const fade = d >= 0 ? clamp(1 - (d - 3.1) / 1.1, 0, 1) : clamp(1 + d / 0.36, 0, 1);
+      it.fade = fade;
+      const on = fade > 0.01 || it.k === st.open;
+      it.li.style.visibility = on ? 'visible' : 'hidden';
+      it.li.style.width = `${W}px`;
+      it.li.style.transform = `translate3d(${(x - W * s / 2).toFixed(1)}px, ${(y - H * s / 2).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+      it.li.style.zIndex = String(Math.round(60 - d * 10));
+      it.li.style.pointerEvents = Math.abs(d) < 0.45 ? 'auto' : 'none';
+      it.u.uKey.value = (mob ? 0.05 : 0.09) + clamp(-d, 0, 0.6) * 0.3;
+      it.u.uDepth.value = clamp(d / 2.6, 0, 1);
+      it.u.uFade.value = fade;
+      if (st.open < 0) it.mesh.renderOrder = 5 - d;
+    }
+    if (hud) {
+      hud.bar.style.transform = `scaleX(${clamp((p + 0.5) / N, 0, 1).toFixed(4)})`;
+      if (hud.end) { const e = clamp((p - (N - 1)) / 0.35, 0, 1); hud.end.style.opacity = e.toFixed(3); hud.end.style.pointerEvents = e > 0.5 ? 'auto' : 'none'; }
+      hudSet(clamp(Math.round(p), 0, N - 1));
+    }
+    const kk = Math.round(p);
+    if (kk !== st.vk) { st.vk = kk; syncVideos(); }
+  }
+
   function frame() {
     const now = performance.now(), time = (now - st.t0) / 1000;
     const dtw = Math.min(0.05, (now - (st.last || now)) / 1000) || 0.016; st.last = now;
@@ -263,6 +335,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
     st.vel += (clamp(v, -70, 70) - st.vel) * 0.12;
     let best = -1, bd = Infinity;
     const [tx, ty, tw, th] = toRect();
+    if (space) layout3d(window.innerWidth, vh);
     for (const it of items) {
       const r = it.media.getBoundingClientRect();
       it.rect = r;
@@ -272,7 +345,8 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       // apertura legata alla posizione: il sipario si alza mentre il riquadro sale dal fondo dello schermo, e si richiude scendendo
       const goal = clamp((vh - r.top) / (vh * 0.85), 0, 1);
       it.rev += (goal - it.rev) * 0.14;
-      if (st.open < 0 || it.k !== st.open) u.uReveal.value = it.rev;
+      if (space) u.uReveal.value = 1;
+      else if (st.open < 0 || it.k !== st.open) u.uReveal.value = it.rev;
       else u.uReveal.value = 1;
       const hovGoal = st.hover === it.k ? 1 : touchUI && it.k === st.active ? 0.6 : 0;
       it.hov += (hovGoal - it.hov) * 0.1;
@@ -288,16 +362,16 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
         const vx = (u.uMouse.value.x - pmx) / Math.max(dtw, 1e-3), vy = (u.uMouse.value.y - pmy) / Math.max(dtw, 1e-3);
         u.uMV.value.set(u.uMV.value.x + (vx - u.uMV.value.x) * 0.25, u.uMV.value.y + (vy - u.uMV.value.y) * 0.25);
       } else u.uMV.value.multiplyScalar(0.9);
-      u.uPar.value = ((r.top + r.height / 2) - vh / 2) / vh * 1.6;
-      u.uVel.value = st.vel * 0.55;
+      u.uPar.value = space ? clamp(it.d, -1, 1) * 0.5 : ((r.top + r.height / 2) - vh / 2) / vh * 1.6;
+      u.uVel.value = st.vel * (space ? 0.14 : 0.55);
       u.uTime.value = time;
       // misura del piano per la copertura e gli angoli: quella del riquadro, poi quella dello schermo
       const p = u.uProg.value, e = p * p * (3 - 2 * p);
       u.uPlane.value.set(r.width + (tw - r.width) * e, r.height + (th - r.height) * e);
       u.uRad.value = 6 * (1 - e);
-      const vis = r.bottom > -60 && r.top < vh + 60;
+      const vis = space ? it.fade > 0.01 : r.bottom > -60 && r.top < vh + 60;
       it.mesh.visible = !!it.tex && (vis || it.k === st.open || p > 0.001) && u.uAlpha.value > 0.002;
-      const d = Math.abs(r.top + r.height / 2 - vh / 2);
+      const d = space ? Math.abs(it.d) : Math.abs(r.top + r.height / 2 - vh / 2);
       if (vis && d < bd) { bd = d; best = it.k; }
     }
     if (best !== st.active && st.open < 0) {
@@ -456,7 +530,7 @@ export function createWork({ gsap, sfx, getLenis, isMobile, onActive } = {}) {
       // sotto, la pagina si sposta sul lavoro nuovo: chiudendo si torna lì
       if (lenis) {
         const r = b.media.getBoundingClientRect();
-        const y = Math.round(window.scrollY + r.top + r.height / 2 - window.innerHeight / 2);
+        const y = space ? Math.round(space.yOf(b.k)) : Math.round(window.scrollY + r.top + r.height / 2 - window.innerHeight / 2);
         lenis.scrollTo(y, { immediate: true, force: true });
         window.scrollTo(0, y);
         st.y = y;

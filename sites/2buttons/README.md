@@ -10,6 +10,54 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (6 dicembre 2026, mattina): suoni, glitch, About, doppia lingua, portfolio nello spazio 3D, font
+
+> Dobbiamo cambiare i suoni. Fanno veramente schifo. Sia all'inizio, quando c'è la macchina da scrivere, dovrebbero essere molto più sincronizzati.
+>
+> Inoltre non mi piace il glitch sulle immagini: deve essere molto meno invasivo. Inoltre, quando clicchi sui nomi sotto, deve avvenire qualcosa di incredibile. Cioè, non si può avere un pop-up così semplice.
+>
+> Il sito deve essere in doppia lingua: dall'Italia leggono l'italiano, dall'estero leggono in inglese.
+>
+> Mi piace la transizione dopo aver premuto il bottone all'inizio. Possiamo fare qualcosa di incredibile? Figo. Minimal.
+>
+> Il portfolio così fa cagare, dobbiamo aggiungere tutti i siti e creare le immagini. Lo scrolling deve essere molto più lento, così da poter vedere tutti i siti. Ancora non mi piace il font: dobbiamo capire, deve essere più minimal. I testi devono essere piccoli.
+>
+> Secondo me, quando arriva al portfolio, tutto il sistema si deve trasformare in un 3D: le immagini potrebbero viaggiare verso destra, come se fosse una specie di spazio, non uno scroll normale in verticale. Non va bene.
+
+Come è stata applicata:
+
+1. **Suoni della presentazione** (`sound.js`, `presentation()` in `main.js`): prima i suoni venivano programmati tutti
+   in anticipo sull'orologio audio, mentre il testo seguiva i fotogrammi; se i fotogrammi rallentavano, il suono
+   scappava avanti. Ora **ogni tasto suona dalla stessa chiamata che fa comparire la lettera** (`music.fire()`), quindi
+   non possono sfasarsi. Il tasto è uno scatto meccanico con un corpo grave (`keyAt()`), ogni volta un poco diverso, e il
+   ritmo di scrittura non è più regolare. Via i tic acuti, le note per parola e le tre voci in levare: sotto c'è un
+   tappeto caldo che si apre quando la parola si frantuma e si posa sul "Welcome". Anche i micro suoni del sito (hover,
+   click, tick, lettere, note) sono più bassi e morbidi; nel carattere "soft" gli acuti sono chiusi a 6,5 kHz e il volume
+   generale è più basso.
+2. **Glitch dei volti**: un volto solo alla volta, un terzo dell'ampiezza, due scatti in 0,4 s, ogni 9-15 s, senza suono.
+3. **About** (`bioToggle()` in `main.js`): niente pop-up. Il volto scelto viaggia verso il suo lato e cresce (`AB`),
+   l'altro si scompone in polvere, il fondo prende il colore della persona con l'onda di luce che parte dal tastino, il
+   nome gigante di contorno sale da sotto e le righe si scrivono a macchina con il suono dei tasti. Si chiude con
+   "Close", Esc o un click fuori. Senza WebGL restano testi e nome gigante sopra le foto abbassate.
+4. **Doppia lingua** (`i18n.js`, `geo.js`, `geo-it.js`, `netlify.toml`): l'HTML resta in inglese, `i18n.js` ha il
+   dizionario italiano e sostituisce i testi della pagina, compresi quelli scritti dopo dal JS. Il Paese arriva da
+   Netlify senza funzioni né servizi esterni: chi si collega dall'Italia riceve `geo-it.js` al posto di `geo.js`
+   (regola con `conditions = {Country = ["IT"]}`). In locale decide il fuso orario. Nella barra c'è il tastino
+   **IT / EN** (scelta ricordata); `?lang=it` o `?lang=en` forzano la lingua. Il mixer resta in inglese.
+5. **Portfolio nello spazio 3D** (`work.js`, `layout3d()`; `html.pf3d`): la sezione è pinnata e non scorre più in
+   verticale. I lavori sono in fila nella profondità: nascono piccoli dal punto di fuga a sinistra, crescono, si fermano
+   un momento a fuoco e escono verso destra ingrandendosi. I piani sono girati in prospettiva, quelli lontani sono più
+   scuri. Lo scroll è più lento (78% dello schermo per lavoro, 62% su telefono) e rallenta vicino a ogni lavoro. I dati
+   del lavoro a fuoco stanno in un angolo, in piccolo (`.pfh`). Apertura a tutto schermo, video e scheda come prima.
+   Con movimento ridotto o senza WebGL resta l'elenco verticale.
+6. **Immagini e video veri per tutti e dodici**: registrati dal sito vero anche Ecohome Specialist, Speaqi Guides,
+   Futura Dischi, Studio Crom Animation, Ileven e Testudo Guscio (domini aggiunti all'ambiente). `ileven.it` mostra la
+   pagina segnaposto dell'hosting: il lavoro punta a **www.ileven.net**, che è il sito online. Da confermare.
+7. **Font**: Geist per i testi e Geist Mono per le etichette (self-hosted, licenza OFL), titoli ridotti del 20%.
+   Per confrontare: `?font=hanken`, `?font=instrument`, `?font=gatega` (il font di prima). Da scegliere col committente.
+8. **Transizione dopo il bottone**: piace, quindi non è stata toccata. La stessa onda di luce ora apre anche la scena
+   About. Resta da capire col committente se vuole una versione ancora più spinta.
+
 ### Revisione del committente (8 dicembre 2026): i progetti veri nella galleria
 
 > continuo a non vedere i progetti, vedo solo Wild Hop

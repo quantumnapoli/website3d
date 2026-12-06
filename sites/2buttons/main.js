@@ -485,6 +485,7 @@ const HK = [0, 0]; // carica del "click and hold" per volto (vortice sotto il di
 let holdRef = null;
 const MOVE = { a: 0, b: 0 }; // traslazione punto per punto: Massimo (a), poi Guglielmo (b)
 const DEC = [{ v: 0 }, { v: 0 }]; // scomposizione dei volti tenendo premuto
+const AB = [{ x: 0, y: 0, s: 1 }, { x: 0, y: 0, s: 1 }]; // spostamento e scala di ogni volto nella scena "About"
 const layout = { visH: 1, visW: 1, from: [[0, 0], [0, 0]], side: [[0, 0], [0, 0]], to: [[0, 0], [0, 0]], H0: 1, H1: 1, wide: true };
 
 function visibleAt(z) {
@@ -725,7 +726,7 @@ function buildScene(imgs) {
     LENS.f += (lensGoal - LENS.f) * (1 - Math.exp(-dt * 5));
     people.forEach((p, i) => {
       p.u.uTime.value = t;
-      const [ox, oy] = faceOrigin(i);
+      const [ox0, oy0] = faceOrigin(i), ox = ox0 + AB[i].x, oy = oy0 + AB[i].y;
       p.u.uOrigin.value.set(ox, oy, 0.4);
       const [tx, ty] = faceOrigin(i, 1, 1);
       p.u.uOrigin2.value.set(tx, ty, 0.4); p.u.uScale2.value = faceH(1, 1);
@@ -733,7 +734,7 @@ function buildScene(imgs) {
       p.u.uDecomp.value = DEC[i].v;
       HK[i] += ((holdRef && holdRef.i === i && !holdRef.open ? holdRef.p : 0) - HK[i]) * (1 - Math.exp(-dt * 8));
       p.u.uHoldK.value = reducedMotion ? 0 : HK[i];
-      p.u.uScale.value = faceH();
+      p.u.uScale.value = faceH() * AB[i].s;
       p.u.uCut.value = S.center; p.u.uFull.value = S.full;
       p.u.uScatter.value = S.scatter; p.u.uWarp.value = S.warp;
       p.u.uPulse.value = P.pulse + BEAT.v; p.u.uCharge.value = P.charge; p.u.uBoom.value = P.boom; p.u.uGlitch.value = P.glitch; p.u.uDim.value = P.dim;
@@ -819,8 +820,8 @@ function wave(th, x, y, prev) {
 function updateCopy(theme) {
   const th = THEMES[theme];
   html.dataset.theme = theme;
-  $('.js-switch-label').textContent = th.switch;
-  $('.js-switch').setAttribute('aria-label', `${th.switch}: the background changes colour`);
+  $('.js-switch-label').textContent = tr(th.switch);
+  $('.js-switch').setAttribute('aria-label', `${tr(th.switch)}: ${tr('the background changes colour')}`);
 }
 
 /* ---- testo che nasce: lettere in <span>, effetti GSAP ---- */
@@ -969,10 +970,12 @@ function choose(theme, btn) {
 // I tempi si calcolano qui e arrivano a sound.js come elenco di eventi, così testo e suono restano allineati.
 const READ = { key: 0.055, big: 0.075, gap: 0.12, del: 0.035, wipe: 0.018, hold: 1.3, name: 0.11 };
 // i testi della presentazione (dal brief, in inglese): riga piccola in Regular, riga grande in Light
+const tr = window.tr || ((s) => s); // i18n.js: in italiano restituisce la traduzione
 const COPY = {
-  a: ['It’s not enough', 'to be online.'],
-  b: 'beautiful.',
-  c: ['You have to be', 'unforgettable.'],
+  a: [tr('It’s not enough'), tr('to be online.')],
+  b: tr('beautiful.'),
+  c: [tr('You have to be'), tr('unforgettable.')],
+  ab: tr('It’s not enough to be beautiful.'),
 };
 let presTl = null, music = null, presDone = false, heroShown = false;
 const say = (txt) => { const el = $('.js-pres-live'); if (el) el.textContent = txt; };
@@ -1120,8 +1123,9 @@ function presentation(theme) {
   const l1 = $('.js-l1'), l2 = $('.js-l2');
   const glow = THEMES[theme].glow;
   const tl = presTl = gsap.timeline({ paused: true });
-  const ev = []; // eventi per il suono: { t, kind, pan, r, k, big }
-  let wordK = 0;
+  // suono: ogni evento parte dalla timeline nello stesso fotogramma dell'immagine (nessuna programmazione in anticipo)
+  const cue = (e) => tl.add(() => { if (music && music.fire) music.fire(e); }, e.t);
+  const ev = { push: cue };
   const caret = document.createElement('i');
   caret.className = 'pres__caret'; caret.setAttribute('aria-hidden', 'true');
 
@@ -1139,25 +1143,24 @@ function presentation(theme) {
       if (wi) t += READ.gap;
       w.chars.forEach((c, ci) => {
         const pan = panAt(k, n, big);
+        // la lettera compare e il tasto suona nella stessa chiamata: sempre insieme
         tl.add(() => {
-          gsap.set(c, { autoAlpha: 1 }); c.textContent = glyph(); c.after(caret);
-          gsap.delayedCall(0.035, () => { if (c.textContent !== c.dataset.c) c.textContent = glyph(); });
-          gsap.delayedCall(0.07, () => { c.textContent = c.dataset.c; });
+          gsap.set(c, { autoAlpha: 1 }); c.textContent = c.dataset.c; c.after(caret);
+          if (music && music.fire) music.fire({ kind: 'key', pan, big });
         }, t);
-        ev.push({ t, kind: 'key', pan, r: Math.random(), big });
-        ev.push({ t: t + 0.035, kind: 'glyph', pan, r: Math.random() });
-        if (ci === w.chars.length - 1) ev.push({ t: t + 0.08, kind: 'word', k: wordK++, pan });
-        t += rate; k++;
+        // ritmo di chi scrive davvero: mai due tasti alla stessa distanza
+        t += rate * (0.72 + Math.random() * 0.6); k++;
       });
     });
     return t;
   };
   // cancella lettere da destra a sinistra (il cursore torna indietro)
   const erase = (chars, t, rate = READ.del) => {
-    [...chars].reverse().forEach((c, k) => {
-      tl.add(() => { gsap.set(c, { autoAlpha: 0 }); c.before(caret); }, t);
-      ev.push({ t, kind: 'del', pan: 0, r: k / chars.length });
-      t += rate;
+    const fast = rate < 0.03;
+    if (fast) cue({ t, kind: 'wipe', dur: chars.length * rate + 0.15 });
+    [...chars].reverse().forEach((c) => {
+      tl.add(() => { gsap.set(c, { autoAlpha: 0 }); c.before(caret); if (!fast && music && music.fire) music.fire({ kind: 'del', pan: 0 }); }, t);
+      t += fast ? rate : rate * (0.8 + Math.random() * 0.4);
     });
     return t;
   };
@@ -1184,7 +1187,7 @@ function presentation(theme) {
   const oldW = A2.words[A2.words.length - 1];
   t = erase(oldW.chars, t) + 0.25;
   const L1 = t;
-  tl.add(() => { oldW.el.replaceWith(Bw.words[0].el); say(`${COPY.a[0]} to be ${COPY.b}`); }, t - 0.01);
+  tl.add(() => { oldW.el.replaceWith(Bw.words[0].el); say(COPY.ab); }, t - 0.01);
   t = type(Bw, t, true) + READ.hold;
 
   // 3) via tutto, veloce; poi "You have to be / unforgettable."
@@ -1209,7 +1212,7 @@ function presentation(theme) {
     .to(MOVE, { a: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 2.1)
     .to(MOVE, { b: 1.6, duration: 3.3, ease: 'sine.inOut' }, out + 3.35)
     .add(() => { S.center = 1; MOVE.a = 0; MOVE.b = 0; }, out + 6.7)
-    .add(() => { welcomeIn(true); say('Welcome to 2Buttons. Design strategy agency.'); }, out + 5.6);
+    .add(() => { welcomeIn(true); say(tr('Welcome to 2Buttons. Design strategy agency.')); }, out + 5.6);
   for (let k = 0; k < 10; k++) ev.push({ t: out + 0.05 + k * 0.05, kind: 'glitch', pan: (Math.random() - 0.5) * 0.6, r: Math.random() });
   ev.push({ t: out + 0.6, kind: 'shatter', pan: 0 });
   ev.push({ t: out + 0.85, kind: 'stream', pan: -0.6, dur: 1.1 });
@@ -1223,19 +1226,19 @@ function presentation(theme) {
   const tA = out + 8.2, tB = tA + nA * READ.name + 0.5;
   tl.add(() => { nameIn($('.hero__name--l'), READ.name); scan([0], rgb(glow), 0.3, 1.6); say('Massimo'); }, tA)
     .add(() => { nameIn($('.hero__name--r'), READ.name); scan([1], rgb(glow), 0.3, 1.6); say('Guglielmo'); }, tB);
-  for (let k = 0; k < nA; k++) ev.push({ t: tA + k * READ.name + 0.05, kind: 'name', k: k, pan: -0.5 });
-  for (let k = 0; k < nB; k++) ev.push({ t: tB + k * READ.name + 0.05, kind: 'name', k: k + 2, pan: 0.5 });
+  cue({ t: tA + nA * READ.name + 0.1, kind: 'nameEnd', k: 0, pan: -0.4 });
+  cue({ t: tB + nB * READ.name + 0.1, kind: 'nameEnd', k: 1, pan: 0.4 });
 
   // 6) la hero
   const final = tB + nB * READ.name + 0.6;
   tl.add(showHero, final + 0.2)
     .add(() => finishPresentation(false), final + 1.6);
 
-  const score = { events: ev, layers: [[L0, final], [L1, out + 1.5], [L2, out]], final };
-  music = sfx.presentation(theme, score);
+  cue({ t: final, kind: 'final' });
+  music = sfx.presentation(theme);
   if (music.idle) sfx.onReady(() => {
     if (presDone || !presTl || !music.idle) return;
-    music = sfx.presentation(theme, { ...score, from: presTl.time() });
+    music = sfx.presentation(theme);
   });
   tl.play();
 }
@@ -1851,48 +1854,65 @@ function setupSections() {
   const pf = $('.pf');
   if (pf) {
     const cards = $$('.pfc', pf), cats = $$('.js-cat', pf);
-    snapZone(() => {
-      const vh = window.innerHeight, a = absTop(pf);
-      // l'uscita: l'ultimo lavoro e la CTA insieme, al centro (se ci stanno); mai un'immagine tagliata dal bordo
-      const lm = $('.pfc__media', cards[cards.length - 1]), ec = $('.pf__end .cta', pf);
-      let b = a + pf.offsetHeight - vh;
-      if (lm && ec) {
-        // il lavoro prima non deve restare tagliato in alto: la fermata parte almeno sotto la sua fine
-        const top = absTop(lm), bot = absTop(ec) + ec.offsetHeight, pi = lm.closest('.pfi').previousElementSibling;
-        const prev = pi ? absTop(pi) + pi.offsetHeight + 8 : -Infinity;
-        b = bot - top < vh * 0.88 ? Math.max((top + bot) / 2 - vh / 2, prev) : bot - vh + vh * 0.12;
+    // spazio 3D (revisione del committente): con WebGL la sezione è pinnata e lo scroll fa viaggiare i lavori nella
+    // profondità, da sinistra verso destra (work.js). Lo scroll è più lento: tre quarti di schermo per ogni lavoro.
+    const pf3d = useGL && !reducedMotion;
+    const P3 = { p: -1, st: null, step: 1 };
+    const LEAD = 0.9, TAIL = 0.55;
+    if (pf3d) {
+      html.classList.add('pf3d');
+      const span = cards.length - 1 + LEAD + TAIL;
+      const step = () => Math.round(window.innerHeight * (isMobile ? 0.62 : 0.78));
+      P3.st = ScrollTrigger.create({ trigger: pf, start: 'top top', end: () => `+=${Math.round(span * step())}`, pin: $('.pf__stage', pf), invalidateOnRefresh: true,
+        onRefresh: () => { P3.step = step(); },
+        onUpdate: (self) => { P3.p = -LEAD + self.progress * span; } });
+      P3.step = step();
+      P3.yOf = (k) => P3.st.start + (k + LEAD) * P3.step;
+      snapZone(() => ({ a: P3.st.start, b: P3.st.end, keys: cards.map((c, k) => P3.yOf(k)) }));
+    } else {
+      snapZone(() => {
+        const vh = window.innerHeight, a = absTop(pf);
+        // l'uscita: l'ultimo lavoro e la CTA insieme, al centro (se ci stanno); mai un'immagine tagliata dal bordo
+        const lm = $('.pfc__media', cards[cards.length - 1]), ec = $('.pf__end .cta', pf);
+        let b = a + pf.offsetHeight - vh;
+        if (lm && ec) {
+          // il lavoro prima non deve restare tagliato in alto: la fermata parte almeno sotto la sua fine
+          const top = absTop(lm), bot = absTop(ec) + ec.offsetHeight, pi = lm.closest('.pfi').previousElementSibling;
+          const prev = pi ? absTop(pi) + pi.offsetHeight + 8 : -Infinity;
+          b = bot - top < vh * 0.88 ? Math.max((top + bot) / 2 - vh / 2, prev) : bot - vh + vh * 0.12;
+        }
+        // da tastiera, anche qui una freccia porta al lavoro dopo (centrato nello schermo)
+        const keys = cards.map((c) => { const m = $('.pfc__media', c); return absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2; });
+        return { a, b, keys };
+      });
+      if (!reducedMotion) {
+        // testata di ogni area: marquee gigante su due righe che scorrono in versi opposti con lo scroll (024) e titolo
+        // che cade lettera per lettera in ordine casuale (027)
+        $$('.pf__head', pf).forEach((h) => {
+          const [r1, r2] = $$('.pf__mqr', h);
+          const st = { trigger: h, start: 'top bottom', end: 'bottom top', scrub: 0.6 };
+          if (r1) gsap.fromTo(r1, { xPercent: 4 }, { xPercent: -34, ease: 'none', scrollTrigger: st });
+          if (r2) gsap.fromTo(r2, { xPercent: -38 }, { xPercent: 0, ease: 'none', scrollTrigger: { ...st } });
+          const t = $('.pf__title', h);
+          t.setAttribute('aria-label', t.textContent);
+          const { chars, words } = setText(t, t.textContent);
+          words.forEach((w) => w.el.setAttribute('aria-hidden', 'true'));
+          gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 70%', toggleActions: 'play none none reverse' } })
+            .fromTo(chars, { yPercent: -130, rotation: () => gsap.utils.random(-40, 40), autoAlpha: 0 },
+              { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 1, ease: 'back.out(1.7)', stagger: { each: 0.05, from: 'random' } }, 0)
+            .fromTo([$('.eyebrow', h), $('.pf__note', h)], { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1 }, 0.3);
+        });
+        $$('.pfm', pf).forEach((m) => {
+          const name = $('.pfm__name', m);
+          const { chars } = setText(name, name.textContent);
+          gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 88%', toggleActions: 'play none none reverse' } })
+            .fromTo(chars, { yPercent: 110, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.025 }, 0)
+            .fromTo([...m.children].filter((x) => x !== name), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, 0.1);
+        });
       }
-      // da tastiera, anche qui una freccia porta al lavoro dopo (centrato nello schermo)
-      const keys = cards.map((c) => { const m = $('.pfc__media', c); return absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2; });
-      return { a, b, keys };
-    });
-    if (!reducedMotion) {
-      // testata di ogni area: marquee gigante su due righe che scorrono in versi opposti con lo scroll (024) e titolo
-      // che cade lettera per lettera in ordine casuale (027)
-      $$('.pf__head', pf).forEach((h) => {
-        const [r1, r2] = $$('.pf__mqr', h);
-        const st = { trigger: h, start: 'top bottom', end: 'bottom top', scrub: 0.6 };
-        if (r1) gsap.fromTo(r1, { xPercent: 4 }, { xPercent: -34, ease: 'none', scrollTrigger: st });
-        if (r2) gsap.fromTo(r2, { xPercent: -38 }, { xPercent: 0, ease: 'none', scrollTrigger: { ...st } });
-        const t = $('.pf__title', h);
-        t.setAttribute('aria-label', t.textContent);
-        const { chars, words } = setText(t, t.textContent);
-        words.forEach((w) => w.el.setAttribute('aria-hidden', 'true'));
-        gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 70%', toggleActions: 'play none none reverse' } })
-          .fromTo(chars, { yPercent: -130, rotation: () => gsap.utils.random(-40, 40), autoAlpha: 0 },
-            { yPercent: 0, rotation: 0, autoAlpha: 1, duration: 1, ease: 'back.out(1.7)', stagger: { each: 0.05, from: 'random' } }, 0)
-          .fromTo([$('.eyebrow', h), $('.pf__note', h)], { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1 }, 0.3);
-      });
-      $$('.pfm', pf).forEach((m) => {
-        const name = $('.pfm__name', m);
-        const { chars } = setText(name, name.textContent);
-        gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 88%', toggleActions: 'play none none reverse' } })
-          .fromTo(chars, { yPercent: 110, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.025 }, 0)
-          .fromTo([...m.children].filter((x) => x !== name), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, 0.1);
-      });
     }
     if (useGL && !reducedMotion) {
-      work = createWork({ gsap, sfx, isMobile, getLenis: () => lenis,
+      work = createWork({ gsap, sfx, isMobile, getLenis: () => lenis, space: pf3d ? { get: () => P3.p, yOf: (k) => P3.yOf(k) } : null,
         onActive: (k, prev) => {
           cats.forEach((b) => b.classList.toggle('is-on', k >= 0 && b.dataset.cat === cards[k].dataset.cat));
           if (k >= 0 && prev >= 0) sfx.stretch(k);
@@ -1901,7 +1921,7 @@ function setupSections() {
     // categorie del wireframe: un click porta al primo lavoro della categoria, al centro dello schermo
     cats.forEach((b) => b.addEventListener('click', () => {
       const m = $('.pfc__media', cards[+b.dataset.first]);
-      const y = absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2;
+      const y = pf3d ? P3.yOf(+b.dataset.first) : absTop(m) + m.offsetHeight / 2 - window.innerHeight / 2;
       if (lenis) lenis.scrollTo(y, { duration: 1.6 }); else window.scrollTo(0, y);
     }));
   }
@@ -2259,25 +2279,25 @@ function hoverFx(el) {
 // nella hero, ogni tanto, una fascia di luce scende sulle due facce (se nessuno sta toccando i tasti)
 // a riposo, ogni 5-7 secondi, un glitch casuale scompone i volti per mezzo secondo (richiesta del committente)
 function faceGlitch() {
-  const who = Math.random() < 0.55 ? [0, 1] : [Math.random() < 0.5 ? 0 : 1];
+  // molto più discreto (revisione del committente): un volto solo, un terzo dell'ampiezza, due scatti, senza suono
+  const who = [Math.random() < 0.5 ? 0 : 1];
   const type = Math.floor(Math.random() * 3);
   const G = { v: 0 };
   const apply = () => who.forEach((i) => { const u = people[i].u; u.uGl.value = G.v; u.uGlT.value = type; });
   const seed = () => who.forEach((i) => { people[i].u.uGlS.value = Math.random(); });
   const tl = gsap.timeline({ onUpdate: apply, onComplete: () => { G.v = 0; apply(); } });
   // scatti: pieno, quasi niente, pieno con un'altra forma, metà, pieno, poi si ricompone
-  [[0, 1], [0.07, 0.15], [0.12, 0.95], [0.2, 0.5], [0.27, 1], [0.36, 0.3]].forEach(([t, v]) => tl.add(() => { seed(); G.v = v; apply(); }, t));
-  tl.to(G, { v: 0, duration: 0.22, ease: 'power2.in' }, 0.42);
-  sfx.glitch(who.length > 1 ? 0 : who[0] ? 0.5 : -0.5);
+  [[0, 0.3], [0.07, 0.06], [0.13, 0.22]].forEach(([t, v]) => tl.add(() => { seed(); G.v = v; apply(); }, t));
+  tl.to(G, { v: 0, duration: 0.2, ease: 'power2.in' }, 0.2);
 }
 function idleScan() {
   if (!useGL || reducedMotion) return;
   const next = () => setTimeout(() => {
     const calm = heroShown && presDone && S.scatter < 0.05 && HOLD.i < 0 && !document.hidden && window.scrollY < window.innerHeight * 0.2
-      && !document.body.classList.contains('world-open') && !(mixer && mixer.isOpen());
+      && !document.body.classList.contains('world-open') && !document.body.classList.contains('about-open') && !(mixer && mixer.isOpen());
     if (calm) faceGlitch();
     next();
-  }, 5000 + Math.random() * 2000);
+  }, 9000 + Math.random() * 6000);
   next();
 }
 
@@ -2289,7 +2309,7 @@ function idleScan() {
 // lasciando rientrano nel volto, che si ricompone. Su touch: "Touch and hold" (se il dito scorre, è uno scroll).
 // Da tastiera: tenere premuto Spazio o Invio sul nome.
 let faceImgs = [], worlds = null;
-const heroLive = () => presDone && heroShown && !document.body.classList.contains('world-open') && S.scatter < 0.08 && window.scrollY < window.innerHeight * 0.25;
+const heroLive = () => presDone && heroShown && !document.body.classList.contains('about-open') && !document.body.classList.contains('world-open') && S.scatter < 0.08 && window.scrollY < window.innerHeight * 0.25;
 // rettangolo a schermo di un volto nella hero (dove stanno davvero le particelle)
 function faceRect(i) {
   const { w, h } = visibleAt(0.4), [ox, oy] = faceOrigin(i, 1, 1), H = layout.H1, fw = H * (people[i]?.fAspect || 0.72);
@@ -2438,37 +2458,76 @@ function setupWorlds() {
 /* ------------------------------------------------------------------ */
 /* Chi siamo: il tastino sotto ogni nome apre la sua scheda             */
 /* ------------------------------------------------------------------ */
-let bioOpen = -1;
+// Niente più pop-up (revisione del committente): la scheda è una scena. Il volto scelto viaggia verso il suo lato e
+// cresce, l'altro si scompone in polvere, il fondo prende il colore della persona con un'onda che parte dal tastino;
+// il nome gigante sale da sotto lo schermo e le righe si scrivono a macchina, un tasto per lettera.
+let bioOpen = -1, bioTl = null, bioPrev = null;
+function bioTarget(i) {
+  const { w, h } = visibleAt(0.4), [ox, oy] = faceOrigin(i, 1, 1), H = layout.H1;
+  if (layout.wide) { const s = Math.min(1.5, (h * 1.12) / H); return { x: (i ? 1 : -1) * w * 0.2 - ox, y: h / 2 - h * 0.02 - oy, s }; }
+  const s = Math.min(1.25, (h * 0.5) / H);
+  return { x: -ox, y: h / 2 - h * 0.1 - oy, s };
+}
 function bioClose(focusBack = false) {
   if (bioOpen < 0) return;
-  const i = bioOpen, card = $(`#bio-${i}`), btn = $(`.js-bio[data-who="${i}"]`);
+  const i = bioOpen, j = 1 - i, card = $(`#bio-${i}`), btn = $(`.js-bio[data-who="${i}"]`);
   bioOpen = -1;
   btn.setAttribute('aria-expanded', 'false');
-  btn.classList.remove('is-on');
-  sfx.chime(i ? 'red' : 'blue', false);
-  gsap.to(card, { autoAlpha: 0, y: 10, scale: 0.96, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true,
-    onComplete: () => { card.hidden = true; } });
+  if (bioTl) bioTl.kill();
+  sfx.whoosh(i ? 0.5 : -0.5, 0, 0.07, 1);
+  const d = reducedMotion ? 0.01 : 1;
+  gsap.to(card, { autoAlpha: 0, duration: 0.4 * d, ease: 'power2.in', overwrite: true, onComplete: () => { card.hidden = true; } });
+  gsap.to(AB[i], { x: 0, y: 0, s: 1, duration: 1.3 * d, ease: 'expo.inOut', overwrite: true });
+  gsap.to(DEC[j], { v: 0, duration: 1.2 * d, ease: 'power3.out', delay: 0.25 * d, overwrite: true });
+  if (bg && bioPrev && bioPrev !== (i ? 'red' : 'blue')) wave(THEMES[bioPrev], window.innerWidth / 2, window.innerHeight / 2, THEMES[i ? 'red' : 'blue']);
+  gsap.to('.hero__name, .hero__bio, .hero__hi', { autoAlpha: 1, duration: 0.7 * d, delay: 0.7 * d, ease: 'power2.out', overwrite: true });
+  gsap.delayedCall(0.9 * d, () => { document.body.classList.remove('about-open'); if (lenis && bioOpen < 0) lenis.start(); });
   if (focusBack) btn.focus({ preventScroll: true });
 }
 function bioToggle(i) {
   if (bioOpen === i) { bioClose(); return; }
-  bioClose();
-  const card = $(`#bio-${i}`), btn = $(`.js-bio[data-who="${i}"]`);
+  if (bioOpen >= 0 || document.body.classList.contains('about-open')) return;
+  const j = 1 - i, card = $(`#bio-${i}`), btn = $(`.js-bio[data-who="${i}"]`), theme = i ? 'red' : 'blue';
   bioOpen = i;
   card.hidden = false;
   btn.setAttribute('aria-expanded', 'true');
-  btn.classList.add('is-on');
-  sfx.chime(i ? 'red' : 'blue', true);
-  // desktop: sopra il tastino, centrata; telefono: a tutta larghezza, sotto il tastino di Massimo e sopra quello di Guglielmo
-  const narrow = window.matchMedia('(max-width: 760px)').matches;
-  gsap.set(card, { xPercent: narrow ? 0 : -50, yPercent: narrow && i === 0 ? 0 : -100 });
-  const lines = [...card.children].filter((c) => !c.matches('.bio__x'));
-  gsap.timeline()
-    .fromTo(card, { autoAlpha: 0, y: 14, scale: 0.94, filter: 'blur(8px)' }, { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', duration: reducedMotion ? 0.01 : 0.6, ease: 'expo.out', overwrite: true }, 0)
-    .fromTo(lines, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: reducedMotion ? 0.01 : 0.6, ease: 'power3.out', stagger: 0.06 }, 0.08);
-  // una piccola onda di luce sul volto della persona
-  if (useGL && heroShown) scan([i], rgb(THEMES[i ? 'red' : 'blue'].glow), 0.25, 1.2);
-  gsap.delayedCall(0.05, () => $('.js-bio-x', card).focus({ preventScroll: true }));
+  document.body.classList.add('about-open');
+  if (lenis) lenis.stop();
+  const big = $('.bio__big', card), title = $('.bio__t', card), k = $('.bio__k', card), ps = $$('.bio__p', card), x = $('.bio__x', card);
+  const prep = (el) => { if (!el.dataset.src) el.dataset.src = el.textContent; return setText(el, el.dataset.src); };
+  title.setAttribute('aria-label', title.dataset.src || title.textContent);
+  const bigC = prep(big).chars, titC = prep(title).chars;
+  const lines = ps.map((p) => { p.setAttribute('aria-label', p.dataset.src || p.textContent); const r = prep(p); r.words.forEach((w) => w.el.setAttribute('aria-hidden', 'true')); return r.chars; });
+  const d = reducedMotion ? 0.01 : 1, tg = useGL ? bioTarget(i) : null, r = btn.getBoundingClientRect();
+  sfx.press(theme); sfx.whoosh(0, i ? 0.6 : -0.6, 0.09, 1.2);
+  // il fondo prende il colore della persona, da dove si è premuto
+  bioPrev = current;
+  if (bg && current && current !== theme) wave(THEMES[theme], r.left + r.width / 2, r.top + r.height / 2, THEMES[current]);
+  gsap.to('.hero__name, .hero__bio, .hero__hi', { autoAlpha: 0, duration: 0.35 * d, ease: 'power2.in', overwrite: true });
+  gsap.set(card, { autoAlpha: 1 });
+  gsap.set([...lines.flat()], { autoAlpha: 0 });
+  const tl = bioTl = gsap.timeline();
+  if (useGL) {
+    tl.to(DEC[j], { v: 1, duration: 0.9 * d, ease: 'power2.in', overwrite: true }, 0)
+      .to(AB[i], { x: tg.x, y: tg.y, s: tg.s, duration: 1.5 * d, ease: 'expo.inOut', overwrite: true }, 0.1 * d)
+      .add(() => scan([i], rgb(THEMES[theme].glow), 0.5, 1.4), 0.9 * d);
+  }
+  tl.fromTo(bigC, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1.4 * d, ease: 'expo.out', stagger: { each: 0.05 * d, from: i ? 'end' : 'start' } }, 0.45 * d)
+    .fromTo(big, { xPercent: i ? -6 : 6 }, { xPercent: 0, duration: 2.4 * d, ease: 'power3.out' }, 0.45 * d)
+    .fromTo(k, { autoAlpha: 0, '--ln': 0 }, { autoAlpha: 1, '--ln': 1, duration: 0.8 * d, ease: 'power3.out' }, 0.9 * d)
+    .fromTo(titC, { yPercent: 110, autoAlpha: 0, filter: 'blur(8px)' }, { yPercent: 0, autoAlpha: 1, filter: 'blur(0px)', duration: 0.9 * d, ease: 'expo.out', stagger: 0.04 * d }, 1.0 * d)
+    .fromTo(x, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6 * d, ease: 'power3.out' }, 1.3 * d);
+  // le righe a macchina: lettera e tasto nella stessa chiamata
+  let t = 1.45 * d;
+  lines.forEach((chars) => {
+    chars.forEach((c, n) => {
+      tl.add(() => { gsap.set(c, { autoAlpha: 1 }); chars.forEach((o) => o.classList.remove('is-cur')); c.classList.add('is-cur'); if (!reducedMotion && n % 2 === 0) sfx.letter(); }, t);
+      t += reducedMotion ? 0 : 0.022 * (0.7 + Math.random() * 0.6);
+    });
+    tl.add(() => chars.forEach((o) => o.classList.remove('is-cur')), t + 0.25 * d);
+    t += 0.3 * d;
+  });
+  gsap.delayedCall(0.05, () => x.focus({ preventScroll: true }));
 }
 function setupBios() {
   gsap.set('.hero__bio', { xPercent: -50 });
@@ -2477,8 +2536,10 @@ function setupBios() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bioOpen >= 0) bioClose(true); });
   // tocco o click fuori dalla scheda: si chiude
   document.addEventListener('pointerdown', (e) => {
-    if (bioOpen >= 0 && !e.target.closest('.bio, .js-bio')) bioClose();
+    if (bioOpen >= 0 && !e.target.closest('.bio__body, .bio__x, .js-bio, .sound, .mixer')) bioClose();
   }, { capture: true });
+  // Tab: il focus resta sul tasto di chiusura
+  document.addEventListener('keydown', (e) => { if (e.key === 'Tab' && bioOpen >= 0) { e.preventDefault(); $(`#bio-${bioOpen} .bio__x`).focus(); } });
 }
 
 async function start() {
@@ -2495,7 +2556,7 @@ async function start() {
   const lb = loadImage('media/loader-b.png');
   const fa = loadImage('media/face-a.png');
   const fb = loadImage('media/face-b.png');
-  const fonts = document.fonts ? Promise.all([document.fonts.load('300 1em Gatega'), document.fonts.load('400 1em Gatega'), document.fonts.load('700 1em Gatega')]).then(() => document.fonts.ready) : Promise.resolve();
+  const fonts = document.fonts ? Promise.all([document.fonts.load('300 1em Geist'), document.fonts.load('400 1em Geist'), document.fonts.load('600 1em Geist')]).then(() => document.fonts.ready) : Promise.resolve();
   // fase 1: avanzamento reale dei file (fino al 50%); fase 2: le mezze facce si compongono (50 → 100%, almeno 2,2 s)
   track([la, lb, fa, fb, fonts]);
   const PH1 = 0.5;

@@ -10,8 +10,7 @@
   <meta property="og:title" content="2Buttons — Create something they’ll talk about.">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23060607'/><circle cx='21' cy='32' r='10' fill='%233461ff'/><circle cx='43' cy='32' r='10' fill='%23ff3b47'/></svg>">
-  <link rel="preload" href="fonts/Gatega-Light.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/Gatega-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="media/loader-a.png" as="image">
   <link rel="preload" href="media/loader-b.png" as="image">
   <link rel="stylesheet" href="_shared/engine/base.css">
@@ -20,6 +19,8 @@
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script src="geo.js"></script>
+  <script src="i18n.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body class="is-locked">
@@ -130,21 +131,25 @@
         <!-- chi siamo: il tastino sotto ogni nome apre la sua scheda (testi provvisori, da confermare col committente) -->
         <button type="button" class="hero__bio js-bio" data-who="0" aria-expanded="false" aria-controls="bio-0"><span class="hero__bio-i" aria-hidden="true"></span><span>About Massimo</span></button>
         <button type="button" class="hero__bio js-bio" data-who="1" aria-expanded="false" aria-controls="bio-1"><span class="hero__bio-i" aria-hidden="true"></span><span>About Guglielmo</span></button>
-        <div class="bio" id="bio-0" role="dialog" aria-labelledby="bio-0-t" hidden>
-          <button type="button" class="bio__x js-bio-x" aria-label="Close"><span aria-hidden="true"></span></button>
-          <p class="bio__k">01 · The mind</p>
-          <h2 class="bio__t" id="bio-0-t">Massimo</h2>
-          <p class="bio__p">The mind. The code. Everything else.</p>
-          <p class="bio__p">Creative direction, code and effects: ideas become something you can touch, scroll and play.</p>
-          <p class="bio__hint">Hold the face to enter the memories.</p>
+        <div class="bio" id="bio-0" role="dialog" aria-modal="true" aria-labelledby="bio-0-t" data-who="0" hidden>
+          <p class="bio__big" aria-hidden="true">Massimo</p>
+          <div class="bio__body">
+            <p class="bio__k"><b>01</b> <span>The mind</span></p>
+            <h2 class="bio__t" id="bio-0-t">Massimo</h2>
+            <p class="bio__p bio__p--lead">The mind. The code. Everything else.</p>
+            <p class="bio__p">Creative direction, code and effects: ideas become something you can touch, scroll and play.</p>
+          </div>
+          <button type="button" class="bio__x js-bio-x"><span class="bio__x-i" aria-hidden="true"></span><span>Close</span></button>
         </div>
-        <div class="bio" id="bio-1" role="dialog" aria-labelledby="bio-1-t" hidden>
-          <button type="button" class="bio__x js-bio-x" aria-label="Close"><span aria-hidden="true"></span></button>
-          <p class="bio__k">02 · The strategy</p>
-          <h2 class="bio__t" id="bio-1-t">Guglielmo</h2>
-          <p class="bio__p">The strategy.</p>
-          <p class="bio__p">Projects, concepts and storyboards: every experience starts with a reason to exist and a plan.</p>
-          <p class="bio__hint">Hold the face to enter the memories.</p>
+        <div class="bio" id="bio-1" role="dialog" aria-modal="true" aria-labelledby="bio-1-t" data-who="1" hidden>
+          <p class="bio__big" aria-hidden="true">Guglielmo</p>
+          <div class="bio__body">
+            <p class="bio__k"><b>02</b> <span>The strategy</span></p>
+            <h2 class="bio__t" id="bio-1-t">Guglielmo</h2>
+            <p class="bio__p bio__p--lead">The strategy.</p>
+            <p class="bio__p">Projects, concepts and storyboards: every experience starts with a reason to exist and a plan.</p>
+          </div>
+          <button type="button" class="bio__x js-bio-x"><span class="bio__x-i" aria-hidden="true"></span><span>Close</span></button>
         </div>
         <div class="hero__hi"><p class="hero__welcome js-welcome">Welcome to 2Buttons</p><p class="hero__what js-what">Design strategy agency</p></div>
         <h1 class="sr-only" id="hero-title">Create something they’ll talk about.</h1>
@@ -222,6 +227,18 @@
     <!-- 03 ESPERIENZE: galleria a scroll continuo; le immagini sono piani WebGL (work.js) che si aprono a tutto schermo -->
     <section class="pf" id="esperienze" aria-labelledby="work-title">
       <div class="pf__stage">
+        <!-- spazio 3D: i dati del lavoro a fuoco stanno fermi in un angolo (work.js li aggiorna), testi piccoli -->
+        <div class="pfh" aria-hidden="true">
+          <p class="pfh__area"><span>03</span> <b class="js-pfh-area">Portfolio</b></p>
+          <div class="pfh__info">
+            <span class="pfh__n js-pfh-n"></span>
+            <p class="pfh__name js-pfh-name"></p>
+            <p class="pfh__cat js-pfh-cat"></p>
+            <p class="pfh__url js-pfh-url"></p>
+          </div>
+          <p class="pfh__hint">Scroll to travel</p>
+          <div class="pfh__bar"><i class="js-pfh-bar"></i></div>
+        </div>
         <!-- area 1: i siti online per i clienti -->
         <header class="pf__head" data-orbs>
           <div class="pf__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
@@ -236,7 +253,7 @@
         <ol class="pf__list" aria-label="Portfolio">
           <li class="pfi" data-cat="portfolio" style="--k:0">
             <a class="pfc" data-orbs="pf" data-k="0" data-cat="portfolio" href="https://www.ecohomespecialist.it/" target="_blank" rel="noopener" aria-label="Ecohome Specialist: open the site (ecohomespecialist.it)">
-              <span class="pfc__media"><img src="media/work/ecohome.webp" alt="Cover of Ecohome Specialist (ecohomespecialist.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <span class="pfc__media"><img src="media/work/ecohome.webp" data-video="media/work/ecohome.mp4" alt="Cover of Ecohome Specialist (ecohomespecialist.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
@@ -250,7 +267,7 @@
           </li>
           <li class="pfi" data-cat="portfolio" style="--k:1">
             <a class="pfc" data-orbs="pf" data-k="1" data-cat="portfolio" href="https://guides.speaqi.com/" target="_blank" rel="noopener" aria-label="Speaqi Guides: open the site (guides.speaqi.com)">
-              <span class="pfc__media"><img src="media/work/speaqi.webp" alt="Cover of Speaqi Guides (guides.speaqi.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <span class="pfc__media"><img src="media/work/speaqi.webp" data-video="media/work/speaqi.mp4" alt="Cover of Speaqi Guides (guides.speaqi.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
@@ -264,7 +281,7 @@
           </li>
           <li class="pfi" data-cat="portfolio" style="--k:2">
             <a class="pfc" data-orbs="pf" data-k="2" data-cat="portfolio" href="https://futuradischi.it/" target="_blank" rel="noopener" aria-label="Futura Dischi: open the site (futuradischi.it)">
-              <span class="pfc__media"><img src="media/work/futuradischi.webp" alt="Cover of Futura Dischi (futuradischi.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <span class="pfc__media"><img src="media/work/futuradischi.webp" data-video="media/work/futuradischi.mp4" alt="Cover of Futura Dischi (futuradischi.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
@@ -278,7 +295,7 @@
           </li>
           <li class="pfi" data-cat="portfolio" style="--k:3">
             <a class="pfc" data-orbs="pf" data-k="3" data-cat="portfolio" href="https://www.studiocromanimation.com/" target="_blank" rel="noopener" aria-label="Studio Crom Animation: open the site (studiocromanimation.com)">
-              <span class="pfc__media"><img src="media/work/studiocrom.webp" alt="Cover of Studio Crom Animation (studiocromanimation.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <span class="pfc__media"><img src="media/work/studiocrom.webp" data-video="media/work/studiocrom.mp4" alt="Cover of Studio Crom Animation (studiocromanimation.com)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
@@ -291,8 +308,8 @@
             </div>
           </li>
           <li class="pfi" data-cat="portfolio" style="--k:4">
-            <a class="pfc" data-orbs="pf" data-k="4" data-cat="portfolio" href="https://ileven.it" target="_blank" rel="noopener" aria-label="Ileven: open the site (ileven.it)">
-              <span class="pfc__media"><img src="media/work/ileven.webp" alt="Cover of Ileven (ileven.it)" width="1200" height="750" loading="lazy" decoding="async"></span>
+            <a class="pfc" data-orbs="pf" data-k="4" data-cat="portfolio" href="https://www.ileven.net/" target="_blank" rel="noopener" aria-label="Ileven: open the site (ileven.net)">
+              <span class="pfc__media"><img src="media/work/ileven.webp" data-video="media/work/ileven.mp4" alt="Cover of Ileven (ileven.net)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">
@@ -300,7 +317,7 @@
               <h3 class="pfm__name">Ileven</h3>
               <p class="pfm__cat">Live site</p>
               <p class="pfm__line"></p>
-              <p class="pfm__url">ileven.it</p>
+              <p class="pfm__url">ileven.net</p>
               <span class="pfm__tag">Portfolio · Online</span>
             </div>
           </li>
@@ -388,7 +405,7 @@
           </li>
           <li class="pfi" data-cat="experiment" style="--k:10">
             <a class="pfc" data-orbs="pf" data-k="10" data-cat="experiment" href="https://testudo-guscio.netlify.app/" target="_blank" rel="noopener" aria-label="Testudo Guscio: open the project (testudo-guscio.netlify.app)">
-              <span class="pfc__media"><img src="media/work/testudo.webp" alt="Cover of Testudo Guscio (testudo-guscio.netlify.app)" width="1200" height="750" loading="lazy" decoding="async"></span>
+              <span class="pfc__media"><img src="media/work/testudo.webp" data-video="media/work/testudo.mp4" alt="Cover of Testudo Guscio (testudo-guscio.netlify.app)" width="1200" height="750" loading="lazy" decoding="async"></span>
               <i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i>
             </a>
             <div class="pfm">

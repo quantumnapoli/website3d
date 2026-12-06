@@ -11,3 +11,17 @@
   for = "/*.mp4"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Lingua: dall'Italia il sito è in italiano, dall'estero in inglese. Chi si collega dall'Italia riceve geo-it.js
+# al posto di geo.js (i18n.js legge window.__GEO). Il file non va in cache condivisa.
+[[redirects]]
+  from = "/geo.js"
+  to = "/geo-it.js"
+  status = 200
+  force = true
+  conditions = {Country = ["IT"]}
+
+[[headers]]
+  for = "/geo.js"
+  [headers.values]
+    Cache-Control = "private, no-store"

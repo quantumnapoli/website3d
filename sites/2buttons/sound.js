@@ -37,7 +37,7 @@ function applyMood() {
   if (!fx) return;
   const t = ctx.currentTime;
   fx.ws.curve = shape(mood);
-  fx.lp.frequency.setTargetAtTime(mood === 'rock' ? 3400 : 18000, t, 0.05);
+  fx.lp.frequency.setTargetAtTime(mood === 'rock' ? 3400 : mood === 'hard' ? 12000 : 6500, t, 0.05);
   fx.hp.frequency.setTargetAtTime(mood === 'hard' ? 160 : mood === 'rock' ? 90 : 20, t, 0.05);
   fx.trim.gain.setTargetAtTime(mood === 'hard' ? 0.55 : mood === 'rock' ? 0.6 : 1, t, 0.05);
   wet.gain.setTargetAtTime(mood === 'hard' ? 0.14 : mood === 'rock' ? 0.3 : 0.42, t, 0.05);
@@ -64,7 +64,7 @@ function impulse(seconds = 2.8, decay = 2.6) {
 
 // volume generale: sul telefono gli altoparlanti sono vicini all'orecchio e i suoni arrivavano troppo forti
 const TOUCH = typeof matchMedia === 'function' && matchMedia('(hover: none) and (pointer: coarse)').matches;
-const LEVEL = TOUCH ? 0.4 : 0.9;
+const LEVEL = TOUCH ? 0.36 : 0.78;
 
 function init() {
   if (ctx || !AC) return;
@@ -288,7 +288,7 @@ export function open() {
 // tick leggero per microinterazioni (link, bottoni secondari)
 export function tick() {
   if (!ready()) return;
-  tone('sine', 2200, 1800, ctx.currentTime, 0.05, 0.04, 0.3);
+  keyAt({ d: dry, w: wet }, ctx.currentTime, { gain: 0.45, pitch: 1.3, soft: true });
 }
 
 /* ---------- micro suoni del sito ---------- */
@@ -317,25 +317,19 @@ export function hover() {
   if (!ready()) return;
   const now = performance.now(); if (now - lastHover < 45) return; lastHover = now;
   const t = ctx.currentTime;
-  blip(t, 2600 + Math.random() * 500, 0.04, 0.016, (Math.random() - 0.5) * 0.4, 'sine', 0.3);
+  keyAt({ d: dry, w: wet }, t, { p: (Math.random() - 0.5) * 0.4, gain: 0.22, pitch: 1.6, soft: true });
 }
 // click su link e bottoni: tocco morbido + scatto
 export function click() {
   if (!ready()) return;
   const t = ctx.currentTime;
-  blip(t, 880, 0.08, 0.05, 0, 'triangle', 0.3);
-  tone('sine', 210, 90, t, 0.12, 0.12, 0.1);
-  hiss(t, 5000, 5000, 0.02, 0.05, 0, 0.8, 0.1);
+  keyAt({ d: dry, w: wet }, t, { gain: 1, pitch: 0.8 });
+  tone('sine', 150, 70, t, 0.14, 0.09, 0.1);
 }
 // glitch dei volti a riposo: tre o quattro schegge digitali brevissime, appena udibili
 export function glitch(p = 0) {
   if (!ready()) return;
-  const t = ctx.currentTime, n = 3 + ((Math.random() * 2) | 0);
-  for (let k = 0; k < n; k++) {
-    const tk = t + k * (0.03 + Math.random() * 0.05), f = 1800 + Math.random() * 5000;
-    hiss(tk, f, f * (0.6 + Math.random() * 0.8), 0.025 + Math.random() * 0.03, 0.028, p + (Math.random() - 0.5) * 0.5, 6, 0.15);
-    if (Math.random() < 0.5) blip(tk, 2800 + Math.random() * 3000, 0.02, 0.01, p, 'square', 0.1);
-  }
+  keyAt({ d: dry, w: wet }, ctx.currentTime, { p, gain: 0.14, pitch: 1.8, soft: true });
 }
 // soffio che attraversa lo stereo (cambi di quadro, territori, card)
 export function whoosh(p0 = -0.6, p1 = 0.6, peak = 0.09, dur = 0.7) {
@@ -352,14 +346,14 @@ export function note(k = 0, peak = 0.04, p = 0, theme = 'blue') {
   if (!ready()) return;
   const f = VOICE[theme].chord[0] * 2 * PENTA[((k % PENTA.length) + PENTA.length) % PENTA.length];
   const t = ctx.currentTime;
-  blip(t, f, 0.5, peak, p, 'sine', 0.7);
-  blip(t, f * 2, 0.25, peak * 0.3, p, 'triangle', 0.7);
+  blip(t, f / 2, 0.7, peak * 0.8, p, 'sine', 0.7);
+  blip(t, f, 0.3, peak * 0.18, p, 'sine', 0.7);
 }
 // lettera che cade al suo posto
 export function letter() {
   if (!ready()) return;
   const t = ctx.currentTime;
-  blip(t, 1800 + Math.random() * 1600, 0.03, 0.02, (Math.random() - 0.5) * 0.8, 'triangle', 0.25);
+  keyAt({ d: dry, w: wet }, t, { p: (Math.random() - 0.5) * 0.8, gain: 0.5, pitch: 1.1 });
 }
 // rotazione dei busti: granelli che seguono la velocità della mano
 export function grain(who, speed) {
@@ -455,121 +449,105 @@ export function setupToggle(btn, { onOpen } = {}) {
   evs.forEach((ev) => window.addEventListener(ev, first, true));
 }
 
-/* ---------- suono della presentazione: lettura digitale ---------- */
-// Niente musica a tempo: solo suoni singoli che accompagnano la lettura.
-// - ogni lettera che compare: un tic digitale brevissimo (rumore filtrato), nello stereo dove sta la lettera
-// - ogni parola completa: una nota pura, presa da una scala, che sale frase dopo frase
-// - sotto, tre voci in levare che entrano una alla volta e si compongono (ogni 1, 1,5 e 2 s: si incastrano e non
-//   tornano mai uguali), poi escono in ordine inverso
-// - in chiusura due note pure che si aprono
-// Gli eventi arrivano da main.js (T.events: tempi, tipo, posizione), così suono e testo restano allineati.
+/* ---------- presentazione: macchina da scrivere e tappeto ---------- */
+// Nessun suono è programmato in anticipo: ogni suono parte dalla stessa chiamata che fa comparire la lettera
+// (fire(), dalla timeline di main.js), quindi testo e suono non possono più sfasarsi, nemmeno se i fotogrammi rallentano.
+// - tasto: scatto meccanico (rumore brevissimo) + corpo grave che si smorza, ogni volta un poco diverso
+// - cancellazione: lo stesso tasto, più leggero e più chiuso
+// - sotto, un tappeto caldo e fermo (fondamentale e quinta, filtrate) che sale piano, si apre quando la parola
+//   si frantuma e si posa sul "Welcome"
 // Tutto passa da un bus dedicato che "Skip intro" spegne di colpo.
-export function presentation(theme, T) {
-  if (!ready()) return { idle: true, stop() {} };
-  const v = VOICE[theme];
-  // T.from: secondi già passati (audio sbloccato in ritardo): i suoni già passati si saltano, quelli lunghi si accorciano
-  const now = ctx.currentTime;
-  const t0 = now + 0.05 - (T.from || 0);
-  const fit = (t, dur) => (t + dur < now + 0.05 || (t < now - 0.02 && dur < 1) ? null : t < now ? [now, t + dur - now] : [t, dur]);
-  const bus = ctx.createGain(); bus.gain.value = 1;
-  const bDry = ctx.createGain(); const bWet = ctx.createGain();
-  bus.connect(bDry).connect(dry); bus.connect(bWet).connect(wet);
-  const at = (s) => t0 + s;
+function keyAt(bus, t, { p = 0, gain = 1, pitch = 1, soft = false } = {}) {
+  const v = 0.86 + Math.random() * 0.28, f = (soft ? 250 : 190) * pitch * (0.9 + Math.random() * 0.22);
+  const pn = panner(p);
+  // scatto: rumore di 5 ms tra 1,4 e 5 kHz
+  const n = noise(0.03); const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = soft ? 1100 : 1500;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = soft ? 3200 : 5200;
+  const gn = ctx.createGain(); env(gn, t, 0.0006, (soft ? 0.028 : 0.05) * gain * v, 0, 0.007);
+  n.connect(hp).connect(lp).connect(gn).connect(pn); n.start(t); n.stop(t + 0.04);
+  // corpo: il tasto che tocca il fondo
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.58, t + 0.05);
+  const go = ctx.createGain(); env(go, t, 0.001, (soft ? 0.03 : 0.075) * gain * v, 0, soft ? 0.035 : 0.055);
+  o.connect(go).connect(pn); o.start(t); o.stop(t + 0.09);
+  // legno: una risonanza corta che dà materia allo scatto
+  const w = ctx.createOscillator(); w.type = 'triangle'; w.frequency.value = f * 4.1;
+  const gw = ctx.createGain(); env(gw, t, 0.0008, 0.012 * gain * v, 0, 0.014);
+  w.connect(gw).connect(pn); w.start(t); w.stop(t + 0.03);
+  pn.connect(bus.d); const g = ctx.createGain(); g.gain.value = 0.1; pn.connect(g).connect(bus.w);
+}
+export function presentation(theme) {
+  if (!ready()) return { idle: true, fire() {}, stop() {} };
+  const v = VOICE[theme], base = v.chord[0] / 2;
+  const main = ctx.createGain(); main.gain.value = 1;
+  const d = ctx.createGain(), w = ctx.createGain();
+  main.connect(d).connect(dry); w.connect(wet);
+  // ingressi del bus: asciutto e riverbero
+  const inD = ctx.createGain(), inW = ctx.createGain(); inD.connect(main); inW.connect(w);
+  const bus = { d: inD, w: inW };
   const nodes = [];
-  const toBus = (node, wetAmt = 0.3) => {
-    const d = ctx.createGain(); d.gain.value = 1 - wetAmt * 0.5; node.connect(d).connect(bDry);
-    const w = ctx.createGain(); w.gain.value = wetAmt; node.connect(w).connect(bWet);
-  };
-  // nota pura breve (o lunga), con la sua posizione nello stereo
-  const ping = (t, f, dur, peak, p = 0, type = 'sine', wetAmt = 0.5, a = 0.002) => {
-    { const ft = fit(t, dur); if (!ft) return; [t, dur] = ft; }
-    const o = osc(); o.type = type; o.frequency.value = f;
-    const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
-    const pn = panner(p); o.connect(g).connect(pn); toBus(pn, wetAmt); o.start(t); o.stop(t + a + dur + 0.05); nodes.push(o);
-  };
-  // tic digitale: un granello di rumore filtrato
-  const tic = (t, f, peak, p = 0, q = 4, dur = 0.012) => {
-    { const ft = fit(t, dur); if (!ft) return; [t, dur] = ft; }
-    const n = noise(dur + 0.05); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.value = f;
-    const g = ctx.createGain(); env(g, t, 0.0008, peak, 0, dur);
-    const pn = panner(p); n.connect(bp).connect(g).connect(pn); toBus(pn, 0.15); n.start(t); n.stop(t + dur + 0.06); nodes.push(n);
-  };
-  const base = v.chord[0];
-  // scala minore senza la sesta: suona sospesa, digitale, mai "canzone"
-  const SC = [1, 9 / 8, 6 / 5, 3 / 2, 9 / 5];
-  const fr = (k) => base * 2 * SC[k % SC.length] * 2 ** Math.floor(k / SC.length);
-
-  (T.events || []).forEach((e) => {
-    const t = at(e.t);
-    if (e.kind === 'key') tic(t, 3200 + e.r * 3600, e.big ? 0.05 : 0.035, e.pan, 5);
-    else if (e.kind === 'glyph') tic(t, 6500 + e.r * 2500, 0.012, e.pan, 6, 0.006);
-    else if (e.kind === 'del') tic(t, 2200 - e.r * 900, 0.03, e.pan, 6);
-    else if (e.kind === 'out') tic(t, 5000 + e.r * 3000, 0.014, e.pan, 6, 0.008);
-    else if (e.kind === 'glitch') {
-      // la parola impazzisce: scatti digitali secchi e qualche bip quadro
-      tic(t, 1800 + e.r * 6000, 0.03, e.pan, 3, 0.02);
-      if (e.r > 0.55) ping(t, base * 8 * (1 + e.r), 0.03, 0.008, e.pan, 'square', 0.2);
-    }
-    else if (e.kind === 'shatter') {
-      // si frantuma: un colpo d'aria che si chiude, un corpo grave e sessanta granelli sparsi nello stereo
-      { const ft = fit(t, 1.2); if (ft) {
-        const n = noise(1.4); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8;
-        bp.frequency.setValueAtTime(5200, ft[0]); bp.frequency.exponentialRampToValueAtTime(380, ft[0] + 1.1);
-        const g = ctx.createGain(); env(g, ft[0], 0.004, 0.09, 0, 1.1);
-        n.connect(bp).connect(g); toBus(g, 0.6); n.start(ft[0]); n.stop(ft[0] + 1.3); nodes.push(n);
-      } }
-      ping(t, base, 0.9, 0.06, 0, 'sine', 0.5);
-      for (let k = 0; k < 60; k++) tic(t + Math.pow(Math.random(), 1.6) * 0.9, 2500 + Math.random() * 7000, 0.016 + Math.random() * 0.02, (Math.random() - 0.5) * 1.8, 6, 0.006);
-    }
-    else if (e.kind === 'stream') {
-      // le particelle volano nel volto: granelli che salgono e si stringono verso il suo lato
-      const n = 34;
-      for (let k = 0; k < n; k++) { const u = k / n; tic(t + u * e.dur + Math.random() * 0.03, 3000 + u * 4200, 0.016 * (1 - u * 0.5), e.pan * (0.4 + u * 0.6), 7, 0.005); }
-    }
-    else if (e.kind === 'move') {
-      // traslazione punto per punto: una cascata velocissima di granelli che corre dal lato al centro e una nota che sale
-      const n = 48;
-      for (let k = 0; k < n; k++) { const u = k / n; tic(t + u * e.dur, 2200 + u * 5200 + Math.random() * 400, 0.032 * Math.sin(Math.PI * (u * 0.9 + 0.05)), e.pan + (e.to - e.pan) * u, 6, 0.006); }
-      { const ft = fit(t, e.dur + 0.4); if (ft) {
-        const o = osc(); o.type = 'sine';
-        o.frequency.setValueAtTime(fr(e.k * 2), ft[0]); o.frequency.exponentialRampToValueAtTime(fr(e.k * 2 + 5), ft[0] + e.dur);
-        const g = ctx.createGain(); env(g, ft[0], 0.08, 0.03, e.dur * 0.6, 0.5);
-        const pn = panner(e.pan); if (pn.pan) { pn.pan.setValueAtTime(e.pan, ft[0]); pn.pan.linearRampToValueAtTime(e.to, ft[0] + e.dur); }
-        o.connect(g).connect(pn); toBus(pn, 0.6); o.start(ft[0]); o.stop(ft[0] + e.dur + 0.7); nodes.push(o);
-      } }
-    }
-    else if (e.kind === 'welcome') {
-      ping(t, fr(5), 1.8, 0.04, -0.2, 'sine', 0.8, 0.01);
-      ping(t + 0.12, fr(7), 1.6, 0.03, 0.2, 'sine', 0.8, 0.01);
-      ping(t + 0.24, fr(9), 1.4, 0.02, 0, 'sine', 0.85, 0.01);
-    }
-    else if (e.kind === 'word') { ping(t, fr(e.k), 0.42, 0.035, e.pan * 0.6, 'sine', 0.55); }
-    else if (e.kind === 'name') { ping(t, fr(e.k), 0.6, 0.03, e.pan, 'sine', 0.65); ping(t, fr(e.k) * 2, 0.1, 0.008, e.pan, 'triangle', 0.6); }
+  // tappeto: due sinusoidi appena scordate sulla fondamentale e una quinta, dietro un filtro che si apre
+  const t0 = ctx.currentTime;
+  const bed = ctx.createGain(); bed.gain.setValueAtTime(0.0001, t0); bed.gain.exponentialRampToValueAtTime(0.05, t0 + 4);
+  const blp = ctx.createBiquadFilter(); blp.type = 'lowpass'; blp.frequency.value = 320; blp.Q.value = 0.4;
+  [[base, -4, 1], [base, 5, 1], [base * 1.5, 0, 0.5], [base * 2, 3, 0.28]].forEach(([f, det, g]) => {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.detune.value = det;
+    const gg = ctx.createGain(); gg.gain.value = g; o.connect(gg).connect(blp); o.start(t0); nodes.push(o);
   });
-
-  // le tre voci in levare (mezzo passo dopo la griglia di 0,5 s): entrano una alla volta, escono al contrario
-  const L = T.layers || [];
-  const layer = (span, every, fn) => {
-    if (!span) return;
-    let k = 0;
-    for (let s = span[0]; s < span[1]; s += every, k++) fn(at(Math.round(s * 2) / 2 + 0.25), k);
+  blp.connect(bed); bed.connect(inD); const bw = ctx.createGain(); bw.gain.value = 0.5; bed.connect(bw).connect(inW);
+  // soffio morbido che attraversa lo stereo
+  const air = (t, dur, peak, p0, p1, f0 = 300, f1 = 1400) => {
+    const n = noise(dur + 0.2); const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
+    bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.6); bp.frequency.exponentialRampToValueAtTime(f0 * 1.3, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const pn = panner(p0); if (pn.pan) pn.pan.linearRampToValueAtTime(p1, t + dur);
+    n.connect(bp).connect(g).connect(pn); pn.connect(inD); const gw = ctx.createGain(); gw.gain.value = 0.6; pn.connect(gw).connect(inW);
+    n.start(t); n.stop(t + dur + 0.2); nodes.push(n);
   };
-  layer(L[0], 1, (t, k) => ping(t, base * 2, 0.09, 0.022, -0.35, 'sine', 0.7));
-  layer(L[1], 1.5, (t, k) => ping(t, base * 3, 0.07, 0.016, 0.4, 'sine', 0.75));
-  layer(L[2], 2, (t, k) => { ping(t, base, 0.22, 0.03, 0, 'triangle', 0.3); tic(t + 0.25, 7500, 0.012, k % 2 ? 0.6 : -0.6, 6, 0.006); });
-
-  // chiusura: due note pure che si aprono, nient'altro
-  if (T.final != null) {
-    ping(at(T.final), base * 2, 2.6, 0.035, -0.25, 'sine', 0.85, 0.04);
-    ping(at(T.final + 0.14), base * 3, 2.4, 0.025, 0.25, 'sine', 0.85, 0.04);
+  // nota calda con attacco lento
+  const warm = (t, f, dur, peak, p = 0, a = 0.12) => {
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    const g = ctx.createGain(); env(g, t, a, peak, 0, dur);
+    const pn = panner(p); o.connect(g).connect(pn); pn.connect(inD); const gw = ctx.createGain(); gw.gain.value = 0.8; pn.connect(gw).connect(inW);
+    o.start(t); o.stop(t + a + dur + 0.1); nodes.push(o);
+  };
+  let stopped = false;
+  function fire(e) {
+    if (stopped || !ready()) return;
+    const t = ctx.currentTime + 0.004;
+    if (e.kind === 'key') keyAt(bus, t, { p: e.pan, gain: e.big ? 1.15 : 0.9, pitch: e.big ? 0.9 : 1.05 });
+    else if (e.kind === 'del') keyAt(bus, t, { p: e.pan, gain: 0.8, pitch: 1.25, soft: true });
+    else if (e.kind === 'wipe') air(t, e.dur || 0.5, 0.03, 0.4, -0.4, 900, 380);
+    else if (e.kind === 'name') keyAt(bus, t, { p: e.pan, gain: 0.85, pitch: 1.1 });
+    else if (e.kind === 'nameEnd') warm(t, base * 4 * (e.k ? 1.5 : 1.25), 1.6, 0.022, e.pan, 0.05);
+    else if (e.kind === 'glitch') keyAt(bus, t, { p: e.pan, gain: 0.5, pitch: 0.7 + e.r * 1.6, soft: true });
+    else if (e.kind === 'shatter') {
+      // si frantuma: un colpo grave e morbido, un soffio che si chiude, il tappeto si apre
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(92, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.7);
+      const g = ctx.createGain(); env(g, t, 0.004, 0.2, 0, 0.9); o.connect(g).connect(inD); o.start(t); o.stop(t + 1.1); nodes.push(o);
+      air(t, 1.3, 0.06, 0, 0, 2400, 300);
+      for (let k = 0; k < 18; k++) keyAt(bus, t + Math.pow(Math.random(), 1.5) * 0.8, { p: (Math.random() - 0.5) * 1.6, gain: 0.3, pitch: 1.2 + Math.random() * 1.2, soft: true });
+      blp.frequency.cancelScheduledValues(t); blp.frequency.setValueAtTime(blp.frequency.value, t); blp.frequency.exponentialRampToValueAtTime(900, t + 3.5);
+      bed.gain.cancelScheduledValues(t); bed.gain.setValueAtTime(Math.max(0.0001, bed.gain.value), t); bed.gain.exponentialRampToValueAtTime(0.085, t + 3);
+    }
+    else if (e.kind === 'stream') air(t, e.dur, 0.035, e.pan * 0.3, e.pan, 500, 1800);
+    else if (e.kind === 'move') { air(t, e.dur, 0.04, e.pan, e.to, 260, 1100); warm(t, base * 2 * (e.k ? 1.5 : 1), e.dur, 0.03, e.pan * 0.6, e.dur * 0.5); }
+    else if (e.kind === 'welcome') {
+      // accordo aperto e caldo: fondamentale, quinta, nona
+      warm(t, base * 2, 3.2, 0.05, -0.2, 0.25); warm(t + 0.05, base * 3, 3, 0.035, 0.2, 0.3); warm(t + 0.1, base * 4.5, 2.6, 0.02, 0, 0.35);
+    }
+    else if (e.kind === 'final') {
+      bed.gain.cancelScheduledValues(t); bed.gain.setValueAtTime(Math.max(0.0001, bed.gain.value), t); bed.gain.exponentialRampToValueAtTime(0.0001, t + 3.5);
+      setTimeout(() => stop(), 4200);
+    }
   }
-  return {
-    stop() {
-      const t = ctx.currentTime;
-      bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value, t); bus.gain.linearRampToValueAtTime(0, t + 0.4);
-      setTimeout(() => { nodes.forEach((n) => { try { n.stop(); } catch { /* già fermo */ } }); bus.disconnect(); }, 600);
-    },
-  };
+  function stop() {
+    if (stopped) return; stopped = true;
+    const t = ctx.currentTime;
+    [main, w].forEach((g) => { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.4); });
+    setTimeout(() => { nodes.forEach((n) => { try { n.stop(); } catch { /* già fermo */ } }); main.disconnect(); w.disconnect(); }, 600);
+  }
+  return { fire, stop };
 }
 
 /* ------------------------------------------------------------------ */
