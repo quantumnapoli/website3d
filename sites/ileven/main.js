@@ -654,7 +654,7 @@ gsap.ticker.add((time, dt) => {
 });
 
 /* ---------------- hero: lettere che reagiscono al puntatore ---------------- */
-// ogni lettera del titolo è un'istanza variabile di Geist: vicino al puntatore si assottiglia
+// ogni lettera del titolo è un'istanza variabile di Host Grotesk: vicino al puntatore si assottiglia
 const heroTitle = $('.hero__title');
 const chars = [];
 heroTitle.setAttribute('aria-label', heroTitle.textContent.replace(/\s+/g, ' ').trim());
@@ -1280,7 +1280,7 @@ function placeHubs() {
 
 bootLine('ileven // avvio del sistema');
 bootProgress(12);
-if (document.fonts) document.fonts.ready.then(() => { bootLine('tipografia: Geist variabile, Geist Mono · ok'); bootProgress(35); });
+if (document.fonts) document.fonts.ready.then(() => { bootLine('tipografia: Host Grotesk variabile, Geist Mono · ok'); bootProgress(35); });
 const onLoaded = () => { bootLine('documento caricato · ok'); bootProgress(55); };
 if (document.readyState === 'complete') onLoaded(); else window.addEventListener('load', onLoaded, { once: true });
 if (booting) setTimeout(finishBoot, 4000); // il sito non resta mai fermo sul boot

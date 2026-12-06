@@ -18,7 +18,7 @@
   --paper-ink: #0b1626;
   --paper-mute: #4f5c70;
 
-  --f-display: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-display: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --f-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --pad: clamp(20px, 4.2vw, 72px);
