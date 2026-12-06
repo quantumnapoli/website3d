@@ -1,0 +1,37 @@
+/* ============ loader + gate ============ */
+.ld { position: fixed; inset: 0; z-index: 90; background: var(--obsidian); display: grid; grid-template-rows: auto 1fr auto; padding: 28px var(--margin) 36px; }
+.ld__top { display: flex; justify-content: space-between; align-items: center; }
+.ld__top img { width: clamp(118px, 11vw, 172px); height: auto; }
+.ld__center { position: relative; display: grid; place-items: center; }
+.ld__oct { position: absolute; width: min(62vh, 78vw); aspect-ratio: 1; overflow: visible; }
+.ld__seg { fill: none; stroke: var(--porcelain); stroke-width: 0.35; stroke-linecap: round; opacity: 0.16; transition: opacity 0.5s var(--ease-expo); vector-effect: non-scaling-stroke; stroke-width: 1px; }
+.ld__num { font: 430 clamp(96px, 21vw, 300px)/0.8 var(--f-display); letter-spacing: -0.07em; font-variant-numeric: tabular-nums; }
+.ld__bottom { min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; text-align: center; }
+.ld__gate { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.ld__gate[hidden] { display: none; }
+.ld__gate .btn { min-width: min(340px, 80vw); justify-content: space-between; }
+.ld__gate p { max-width: 46ch; }
+
+/* ============ iris: octagonal curtain between pages ============ */
+.iris { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 80; display: none; pointer-events: none; }
+.iris__ring { opacity: 0.5; }
+
+/* ============ cursor ============ */
+.cursor, .cursor__dotwrap { position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; }
+.cursor { width: 0; height: 0; opacity: 0; transition: opacity 0.3s; mix-blend-mode: difference; }
+.cursor.is-on { opacity: 1; }
+.cursor__ring { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; overflow: visible; transition: transform 0.5s var(--ease-expo); }
+.cursor__ring polygon { fill: none; stroke: #fff; stroke-width: 1.2px; vector-effect: non-scaling-stroke; transition: fill 0.3s; }
+.cursor.is-hover .cursor__ring { transform: scale(1.9) rotate(22.5deg); }
+.cursor.has-label .cursor__ring { transform: scale(3.1) rotate(22.5deg); }
+.cursor.has-label .cursor__ring polygon { fill: #fff; }
+.cursor.is-down .cursor__ring { transform: scale(0.8); }
+.cursor__label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); color: #000; white-space: nowrap; opacity: 0; transition: opacity 0.2s; font-weight: 600; }
+.cursor.has-label .cursor__label { opacity: 1; }
+.cursor__dot { position: absolute; left: -2px; top: -2px; width: 4px; height: 4px; background: var(--porcelain); display: none; }
+html.has-cursor .cursor__dot { display: block; }
+html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor label { cursor: none; }
+@media (hover: none), (pointer: coarse) { .cursor, .cursor__dotwrap { display: none; } }
+
+/* ============ split text helpers ============ */
+.sp-mask { overflow: hidden; display: inline-block; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
