@@ -92,6 +92,14 @@ lettere; le cifre del conto alla rovescia rotolano una per una quando cambiano; 
 allarga; a ogni minuto il contatore fa un salto; al passaggio del mouse o al tocco la pillola oscilla (tic-tac) e il testo
 si rimescola.
 
+Decima revisione (testuale):
+
+> No, quando apri la versione demo di un panino, la foto si deve vedere sbiadita , pixellata e Deve essere così e sopra c'è la scritta demo.
+
+Come è stata letta: nei pannelli demo la foto non compare mai nitida; viene ridotta a blocchi nel browser (si "carica" da
+5 a 30 blocchi in larghezza e resta a 30), è sbiadita (scala di grigi, poco contrasto, semitrasparente) e sopra ha un
+grande timbro "DEMO" inclinato.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.

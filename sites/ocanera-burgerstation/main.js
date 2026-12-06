@@ -528,9 +528,11 @@ const panel = (() => {
     tl?.kill();
     if (reducedMotion) return;
     tl = gsap.timeline()
-      .fromTo(photo, { scale: 0.5, yPercent: -60, rotate: -14, opacity: 0 }, { scale: 1, yPercent: 0, rotate: 0, opacity: 1, duration: 0.65, ease: 'power4.in' }, 0.15)
+      .fromTo(photo, { scale: 0.5, yPercent: -60, rotate: -14, opacity: 0 }, { scale: 1, yPercent: 0, rotate: 0, opacity: 0.5, duration: 0.65, ease: 'power4.in' }, 0.15)
+      // la foto "si carica" a blocchi sempre più fini, ma resta pixellata: è solo una demo
+      .add(() => pixSteps(current.id), 0.15)
       .to(photo, { keyframes: { scaleX: [1, 1.1, 1], scaleY: [1, 0.86, 1] }, duration: 0.7, ease: 'elastic.out(1, 0.35)' }, 0.8)
-      .fromTo('.panel__stamp', { scale: 2.4, rotate: -30, opacity: 0 }, { scale: 1, rotate: 12, opacity: 1, duration: 0.5, ease: 'back.out(2.4)' }, 1.0)
+      .fromTo('.panel__stamp', { scale: 2.6, rotate: -30, opacity: 0 }, { scale: 1, rotate: -10, opacity: 1, duration: 0.5, ease: 'back.out(2.4)' }, 1.0)
       .to(photo, { y: -14, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 }, 1.5);
   }
 
@@ -559,7 +561,7 @@ const panel = (() => {
     drag = null; dlg.classList.remove('is-drag');
   };
   // il timbro "Versione demo" gira su se stesso al tocco
-  $('.panel__stamp').addEventListener('pointerdown', () => { if (!reducedMotion) gsap.fromTo('.panel__stamp', { rotate: 12 }, { rotate: 372, duration: 0.8, ease: 'back.out(1.6)', overwrite: true }); });
+  $('.panel__stamp').addEventListener('pointerdown', () => { if (!reducedMotion) gsap.fromTo('.panel__stamp', { rotate: -10 }, { rotate: 350, duration: 0.8, ease: 'back.out(1.6)', overwrite: true }); });
   view.addEventListener('pointerup', endDrag);
   view.addEventListener('pointercancel', endDrag);
   addEventListener('resize', () => { if (dlg.open && current?.id === 'oca-nera') draw(); });
@@ -573,6 +575,33 @@ const panel = (() => {
   }
   inner.addEventListener('scroll', scrolled, { passive: true });
 
+  // pixellatura: la foto viene ridotta a pochi blocchi e ingrandita senza smussature
+  const PIX = [5, 9, 15, 22, 30]; // blocchi in larghezza, l'ultimo è quello che resta
+  const pixCache = new Map();
+  const loadSrc = (id) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `media/burger/${id}.webp`; });
+  function pixelate(im, cells) {
+    const W = 640, H = Math.round(W * im.naturalHeight / im.naturalWidth);
+    const rows = Math.max(1, Math.round(cells * H / W));
+    const small = document.createElement('canvas'); small.width = cells; small.height = rows;
+    small.getContext('2d').drawImage(im, 0, 0, cells, rows);
+    const big = document.createElement('canvas'); big.width = W; big.height = H;
+    const g = big.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(small, 0, 0, W, H);
+    return big.toDataURL('image/png');
+  }
+  let pixRun = 0;
+  async function pixSteps(id, last = false) {
+    const run = ++pixRun;
+    if (!pixCache.has(id)) {
+      const im = await loadSrc(id);
+      if (!im) return;
+      pixCache.set(id, PIX.map((c) => pixelate(im, c)));
+    }
+    const urls = pixCache.get(id);
+    if (last) { if (run === pixRun) photo.src = urls[urls.length - 1]; return; }
+    urls.forEach((u, i) => setTimeout(() => { if (run === pixRun) photo.src = u; }, i * 170));
+  }
+
   function fill(b) {
     const oca = b.id === 'oca-nera';
     dlg.classList.toggle('is-oca', oca);
@@ -583,8 +612,10 @@ const panel = (() => {
     $('.panel__ingr').innerHTML = b.ingr.split(', ').map((p) => `<span class="pi">${p}</span>`).join(', ') + '.';
     $('.panel__hint').textContent = oca ? (matchMedia('(hover: none)').matches ? 'Trascina col dito per richiuderlo' : 'Trascinalo per richiuderlo e riaprirlo') : '';
     replay.hidden = !oca;
-    photo.src = `media/burger/${b.id}.webp`;
-    photo.alt = `Il burger ${b.name}`;
+    photo.alt = `Il burger ${b.name} (anteprima demo)`;
+    // si parte da un'immagine vuota: la foto vera non compare mai nitida
+    photo.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    if (!oca && reducedMotion) pixSteps(b.id, true);
   }
 
   function open(id, x, y, from) {
