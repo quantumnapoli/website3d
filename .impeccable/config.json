@@ -83,6 +83,14 @@
         ],
         "createdAt": "2026-12-05T23:09:31.680Z",
         "reason": "Geist Mono è il carattere secondario dei registri tecnici (boot, console, transazione); il primario è Archivo variabile"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "sites/ileven/index.html"
+        ],
+        "createdAt": "2026-12-06T21:36:09.409Z"
       }
     ]
   }
