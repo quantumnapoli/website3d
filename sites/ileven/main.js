@@ -208,14 +208,15 @@ const syncActive = () => { if (field) field.setActive(!(covered.about || covered
 
 /* ---------------- 00 prologo: piano sequenza legato allo scroll ---------------- */
 // Il video (Higgsfield MAGI-2, un'unica ripresa) parte da un pavimento che si spacca, fa emergere l'infrastruttura,
-// entra nel server e attraversa il suo mondo fino al nucleo, dove le particelle compongono il segno //. Alla fine il
-// segno vettoriale (ricalcato sull'ultimo fotogramma) si posa su quello del video, la camera passa tra le due barre e
-// dall'altra parte c'è il campo di particelle: prima sparso, poi il segno visto da vicino, che arretra fino alla hero.
+// entra nel server e attraversa il suo mondo fino al nucleo, dove le particelle compongono il segno //. Nessuno zoom:
+// alla fine il segno di particelle è già esattamente sotto quello del video, il video si dissolve lungo una linea
+// parallela alle barre e resta il segno di particelle, che poi scivola nella sua posizione della hero.
+// Durante il volo, cinque frasi (testi del sito) entrano e escono con lo scroll.
 let pro = $('[data-prologue]');
 if (pro && reduced) { pro.parentNode.removeChild(pro); pro = null; }
 let proST = null, syncPro = () => {};
 if (pro) {
-  const vid = $('[data-prologue-video]'), stage = $('[data-prologue-stage]'), pMark = $('[data-prologue-mark]');
+  const vid = $('[data-prologue-video]'), burn = $('[data-prologue-burn]');
   const cues = $$('[data-prologue-cue]');
   // schermo verticale: taglio 3:4 dal centro del master (720x960), più nitido della versione 16:9 ridotta,
   // perché in verticale del 16:9 si vedrebbe solo la fascia centrale
@@ -225,19 +226,16 @@ if (pro) {
   // riquadro del segno nell'ultimo fotogramma (1920x1080: x 702..1224, y 232..789), in frazioni (x0, y0, x1, y1);
   // nel taglio verticale (crop 810x1080 da x 555) x' = (x - 555) / 810
   const BOX = tall ? [0.1815, 0.2148, 0.8259, 0.7306] : [0.3656, 0.2148, 0.6375, 0.7306];
-  // il punto in cui passa la camera: a metà dello spazio tra le due barre, in frazioni del riquadro
-  const GAP = [0.523, 0.5];
-  let fit = 1;
+  const SYM_K = 1.06;
+  const sym = { x: 0, y: 0, w: 0, h: 0 };
   const layout = () => {
     const ar = vid.videoWidth ? vid.videoWidth / vid.videoHeight : 16 / 9;
     const W = window.innerWidth, H = pro.offsetHeight;
     const dw = Math.max(W, H * ar), dh = dw / ar, offX = (W - dw) / 2, offY = (H - dh) / 2;
     const x0 = offX + BOX[0] * dw, y0 = offY + BOX[1] * dh, x1 = offX + BOX[2] * dw, y1 = offY + BOX[3] * dh;
-    Object.assign(pMark.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` });
-    stage.style.transformOrigin = `${x0 + GAP[0] * (x1 - x0)}px ${y0 + GAP[1] * (y1 - y0)}px`;
-    // se il varco è più alto dello schermo, alla fine la camera arretra quanto serve a vederlo intero.
-    // In larghezza no (telefoni): arretrare scoprirebbe i bordi del fotogramma; gli spigoli esterni restano fuori
-    fit = Math.min(1, (H * 0.62) / (y1 - y0));
+    // riquadro del segno sullo schermo: il segno di particelle si adatta qui dentro (state.fit, vedi field.js);
+    // SYM_K compensa il margine che il campo aggiunge all'ingombro della forma
+    Object.assign(sym, { x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: (x1 - x0) * SYM_K, h: (y1 - y0) * SYM_K });
   };
   layout();
   vid.addEventListener('loadedmetadata', layout);
@@ -252,24 +250,50 @@ if (pro) {
     if (Math.abs(vid.currentTime - t) > 1 / 48) vid.currentTime = t;
   });
 
+  // frasi: parole che salgono da sotto la riga ed escono verso l'alto, legate allo scroll (timeline GSAP in scrub);
+  // la prima entra da sola all'apertura, a tempo
+  const lines = $$('.prologue__line', pro);
+  const lineTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  lines.forEach((ln) => {
+    const words = splitWords(ln);
+    // il nome, nella prima frase, in arancio
+    if (ln.hasAttribute('data-accent')) words[words.length - 1].classList.add('is-accent');
+    const tIn = +ln.dataset.in, tOut = +ln.dataset.out;
+    if (tIn >= 0) lineTl.fromTo(words, { yPercent: 115, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.035, stagger: 0.006, ease: 'power3.out' }, tIn);
+    lineTl.fromTo(words, { yPercent: 0, rotate: 0, autoAlpha: 1 }, { yPercent: -115, rotate: -3, autoAlpha: 0, duration: 0.03, stagger: 0.004, ease: 'power2.in', immediateRender: false }, tOut);
+  });
+  lineTl.set({}, {}, 1);
+  const first = lines[0] && $$('.w > span', lines[0]);
+  if (first && first.length) {
+    gsap.set(first, { yPercent: 115 });
+    bootDone.then(() => gsap.to(first, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.09, delay: 0.25 }));
+  }
+
+  // il segno di particelle sotto quello del video: frontale, fermo, stesse dimensioni
+  const proFit = { src: 'pro', ks: [1], x: 0, y: 0, w: 1, h: 1, flat: true, mix: 1, grow: 10 }; // grow alto: la dimensione la decide solo il riquadro del segno
   syncPro = (p) => {
     const sm = (a, b) => sstep(a, b, p);
     sound.prologue(p);
     tWant = clamp01(p / 0.74);
     for (const c of cues) c.style.opacity = (1 - sm(0.01, 0.05)).toFixed(3);
-    // il segno vettoriale si posa su quello del video quando è fermo (da 14,0 s su 14,24: p ≈ 0,727)
-    pMark.style.opacity = sm(0.725, 0.75).toFixed(3);
-    // zoom esponenziale: velocità percepita costante, il volo prosegue senza fermarsi dentro il segno
-    const z = clamp01((p - 0.745) / 0.135);
-    const sc = (1 + (fit - 1) * sm(0.62, 0.74)) * Math.pow(12, z);
-    stage.style.transform = `scale(${sc.toFixed(4)})`;
-    pro.style.opacity = (1 - sm(0.85, 0.93)).toFixed(3);
-    pro.style.visibility = p > 0.995 ? 'hidden' : '';
-    root.classList.toggle('in-prologue', p < 0.9);
-    covered.prologue = p < 0.8;
+    lineTl.progress(clamp01(p));
+    // dissolvenza in particelle: una linea a −26° attraversa il segno da sinistra a destra
+    const b = sm(0.755, 0.87);
+    const edge = -12 + b * 130;
+    pro.style.webkitMaskImage = pro.style.maskImage = b > 0 ? `linear-gradient(116deg, transparent ${edge.toFixed(2)}%, #000 ${(edge + 9).toFixed(2)}%)` : '';
+    burn.style.setProperty('--burn', `${(edge + 4.5).toFixed(2)}%`);
+    burn.style.opacity = (sm(0.755, 0.77) * (1 - sm(0.85, 0.87))).toFixed(3);
+    pro.style.visibility = p > 0.875 ? 'hidden' : '';
+    root.classList.toggle('in-prologue', p < 0.87);
+    // il campo si accende appena il video arriva al segno: le particelle sono già lì sotto, in forma
+    covered.prologue = p < 0.735;
     syncActive();
-    state.intro = sm(0.84, 0.95);
-    state.pro = 1 - sm(0.9, 1);
+    state.intro = 1;
+    state.pro = 0;
+    // poi il segno di particelle scivola dalla posizione del video a quella della hero
+    Object.assign(proFit, sym, { mix: 1 - sm(0.87, 1) });
+    if (proFit.mix > 0) state.fit = proFit;
+    else if (state.fit === proFit) state.fit = null;
     updateS();
   };
   proST = ScrollTrigger.create({

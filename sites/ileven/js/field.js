@@ -217,13 +217,15 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     const rots = sway ? [ry - sway, ry, ry + sway] : [ry];
     for (const a of rots) {
       m4.makeRotationFromEuler(eul.set(rx, a, 0));
-      for (let i = 0; i < N; i += 6) {
+      // passo 7, non 6: in alcune forme il pulviscolo occupa esattamente un indice su sei
+      for (let i = 0; i < N; i += 7) {
         if (s.c[i] < -0.5) continue;
         v3.set(s.p[i * 3], s.p[i * 3 + 1], s.p[i * 3 + 2]).applyMatrix4(m4);
         const g = 10 / Math.max(4, 10 - v3.z); // prospettiva: ciò che è più vicino appare più grande
         xs.push(v3.x * g); ys.push(v3.y * g); sx += v3.x * g; sy += v3.y * g; n++;
       }
     }
+    if (!n) return { cx: 0, cy: 0, hx: 3, hy: 3 };
     const cx = sx / n, cy = sy / n;
     const q = (arr, c) => { const d = arr.map((v) => Math.abs(v - c)).sort((a, b) => a - b); return d[Math.floor(d.length * 0.985)] || 3; };
     return (ext[k] = { cx, cy, hx: q(xs, cx) * 1.06, hy: q(ys, cy) * 1.06 });
@@ -246,16 +248,22 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       r.x = lerp(r.x, mobile ? 0 : 0.6, h);
       r.ry = lerp(r.ry, 0, h);
     }
-    // riquadro libero indicato da main.js (px): la forma ci sta dentro, senza mai finire sotto il testo
+    // riquadro libero indicato da main.js (px): la forma ci sta dentro, senza mai finire sotto il testo.
+    // fit.mix (0..1) miscela tra la posizione propria e il riquadro; fit.flat mette la forma di fronte, ferma
+    // (serve al prologo: il segno di particelle si sovrappone esattamente a quello del video)
     const fit = state.fit;
     if (fit && fit.ks.includes(k)) {
+      const mix = fit.mix ?? 1;
+      const rx0 = r.rx, ry0 = r.ry;
+      if (fit.flat) { r.rx = 0; r.ry = 0; }
       const th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * r.cz;
       const ppw = innerHeight / 2 / th;
-      const E = extent(k, r.rx, r.ry, Math.min(0.5, r.sway * 0.6));
-      r.sc = Math.min(r.sc * (fit.grow || 1), fit.w / 2 / (E.hx * ppw), fit.h / 2 / (E.hy * ppw));
+      const E = extent(k, r.rx, r.ry, fit.flat ? 0 : Math.min(0.5, r.sway * 0.6));
+      const fsc = Math.min(r.sc * (fit.grow || 1), fit.w / 2 / (E.hx * ppw), fit.h / 2 / (E.hy * ppw));
       const wx = ((fit.x / innerWidth) * 2 - 1) * th * (innerWidth / innerHeight);
       const wy = -((fit.y / innerHeight) * 2 - 1) * th;
-      r.x = wx - E.cx * r.sc; r.y = wy - E.cy * r.sc;
+      r.x = lerp(r.x, wx - E.cx * fsc, mix); r.y = lerp(r.y, wy - E.cy * fsc, mix); r.sc = lerp(r.sc, fsc, mix);
+      if (fit.flat) { r.rx = lerp(rx0, 0, mix); r.ry = lerp(ry0, 0, mix); }
     }
     return r;
   }
@@ -322,8 +330,10 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     const tsc = lerp(A.sc, B.sc, e), tcz = lerp(A.cz, B.cz, e), sway = lerp(A.sway, B.sway, e);
     uniforms.uChaos.value = lerp(A.chaos, B.chaos, f);
 
+    // segno frontale e fermo (prologo): niente oscillazione né parallasse del puntatore, e nessun ritardo
+    const calm = state.fit && state.fit.flat ? (state.fit.mix ?? 1) : 0;
     // inseguimento morbido: la camera non scatta mai, nemmeno con salti di scroll
-    const kk = first ? 1 : 1 - Math.exp(-dt * 6);
+    const kk = first || calm >= 1 ? 1 : 1 - Math.exp(-dt * 6);
     first = false;
     cur.x += (tx - cur.x) * kk; cur.y += (ty - cur.y) * kk;
     cur.rx += (trx - cur.rx) * kk; cur.ry += (tryy - cur.ry) * kk;
@@ -332,7 +342,7 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     ptr.sx += (ptr.x - ptr.sx) * 0.06; ptr.sy += (ptr.y - ptr.sy) * 0.06;
     ptr.active += (ptr.target - ptr.active) * 0.05;
 
-    const motion = reduced ? 0 : 1;
+    const motion = reduced ? 0 : 1 - calm;
     group.position.set(cur.x, cur.y, 0);
     group.rotation.set(cur.rx + ptr.sy * 0.12 * motion, cur.ry + Math.sin(t * 0.16) * sway * motion + ptr.sx * 0.22 * motion, 0);
     group.scale.setScalar(cur.sc);

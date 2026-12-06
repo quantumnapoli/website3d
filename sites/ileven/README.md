@@ -579,6 +579,26 @@ il corridoio dei server fino al nucleo, dove le particelle compongono il segno /
 - Verifiche: prologo su desktop 1440×900 e iPhone 13 a 0 / 30 / 55 / 72 / 74,5 / 77 / 80 / 86 / 112%; il video arriva a
   14,20 s, il segno combacia, la hero parte; nessun errore JS.
 
+## Fase 10 — dal video al segno di particelle, senza zoom; frasi nel prologo (richiesta: "il video deve trasformarsi nel logo particellare, non deve fare zoom… metti delle frasi mentre scrolla, we are ileven")
+
+- **Niente più zoom.** Il segno vettoriale e la camera che entrava tra le barre sono stati tolti. Quando il segno del video è
+  fermo, il campo di particelle compone il segno **esattamente sopra** quello del video: stessa posizione, stessa dimensione,
+  di fronte e immobile (`state.fit` con `flat` e `mix` in `js/field.js`). Il riquadro del segno è misurato
+  sull'ultimo fotogramma (desktop e taglio verticale).
+- **Trasformazione.** Il video si dissolve lungo una linea parallela alle barre (−26°, maschera CSS sul prologo) con una
+  scia di luce arancio che la percorre: dove passa, il segno pieno del video lascia il posto a quello di particelle.
+  Poi il segno di particelle scivola nella sua posizione della hero (`mix` da 1 a 0) e riprende a respirare.
+- **Frasi GSAP** (in basso a sinistra, parola per parola dal basso, legate allo scroll): "We are **Ileven**." entra
+  all'avvio, poi "Engineering what never stops.", "Trasformiamo la complessità in sistemi che funzionano.",
+  "Dal problema al sistema.", "Let's build what's next." (testi già presenti nel sito, più "We are Ileven" del committente).
+  Le frasi escono prima dell'arrivo al segno, così il passaggio resta pulito.
+- Corretto un difetto latente: il calcolo dell'ingombro di una forma campionava una particella su sei, e nel segno
+  quelle sono tutte pulviscolo. Ne usciva un centro non numerico e il campo restava vuoto. Ora il passo è 7, con una
+  protezione per il caso vuoto.
+- Verifiche su desktop 1440×900 e iPhone 13 a 0 / 15 / 20 / 37 / 53 / 66 / 74,5 / 79 / 81 / 84 / 90 / 95 / 112%:
+  sovrapposizione video/particelle controllata a trasparenza, nessun errore JS (`test-sites`: solo richieste esterne
+  bloccate dalla sandbox).
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

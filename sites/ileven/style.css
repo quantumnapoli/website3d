@@ -166,8 +166,13 @@ em { font-style: normal; color: var(--orange); }
 .js .prologue { display: block; position: relative; z-index: 3; height: 100vh; height: 100lvh; background: var(--ink); overflow: hidden; }
 .prologue__stage { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
 .prologue__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
-.prologue__mark { position: absolute; left: 0; top: 0; width: 0; height: 0; max-width: none; opacity: 0; overflow: visible; }
-.prologue__mark path { fill: #f66d01; } /* il colore del segno nell'ultimo fotogramma del video: il cambio non si vede */
+/* il video si dissolve in particelle lungo una linea parallela alle barre del segno (−26°): qui il bordo che brucia */
+.prologue__burn { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: linear-gradient(116deg, transparent calc(var(--burn, 0%) - 7%), rgba(246, 109, 1, 0.55) calc(var(--burn, 0%) - 1%), rgba(255, 214, 170, 0.9) var(--burn, 0%), rgba(246, 109, 1, 0.4) calc(var(--burn, 0%) + 2%), transparent calc(var(--burn, 0%) + 6%)); }
+/* frasi del prologo: arrivano e se ne vanno con lo scroll */
+.prologue__lines { position: absolute; left: var(--pad); right: var(--pad); bottom: 18vh; pointer-events: none; }
+.prologue__line { position: absolute; left: 0; bottom: 0; max-width: 15ch; font-size: clamp(2.2rem, 4.6vw, 5.2rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1; color: var(--fg); text-shadow: 0 2px 40px rgba(4, 7, 13, 0.75); }
+.prologue__line .is-accent { color: var(--orange-hi); }
 .prologue__cue { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); }
 .prologue__cue::after { content: ''; width: 1px; height: 36px; background: linear-gradient(var(--orange), transparent); animation: cue 2.2s var(--ease-io) infinite; transform-origin: top; }
 .prologue__skip { position: absolute; right: var(--pad); bottom: 30px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; padding: 10px 0; }
@@ -510,6 +515,8 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
   .hero { justify-content: flex-end; padding-bottom: 96px; }
   .hero__inner { max-width: none; }
   .hero__title { font-size: clamp(2.2rem, 10vw, 3.6rem); margin: 20px 0 20px; }
+  .prologue__lines { bottom: 22vh; }
+  .prologue__line { font-size: clamp(2rem, 9.4vw, 2.8rem); max-width: 12ch; }
   .hero__lede { font-size: 1rem; }
   .hero__cta { margin-top: 28px; }
   .hero__foot { bottom: 24px; gap: 16px; }
