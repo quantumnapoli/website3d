@@ -62,6 +62,7 @@ function bootLine(text) {
   line.append(b, '\n');
   boot.log.appendChild(line);
   decode(b, text, 0.35);
+  sound.bootLine(boot.log.children.length);
 }
 function bootProgress(v) {
   if (!booting) return;
@@ -74,6 +75,7 @@ function finishBoot() {
     if (boot.done) return;
     bootLine('sistema pronto.');
     boot.done = true;
+    sound.bootDone();
     try { sessionStorage.setItem('ileven-boot', '1'); } catch (e) { /* navigazione privata */ }
     gsap.to(boot, { p: 100, duration: 0.35, onUpdate: () => { boot.pct.textContent = String(Math.round(boot.p)); } });
     gsap.timeline({ delay: 0.45, onComplete: () => { root.classList.remove('booting'); if (lenis) lenis.start(); ScrollTrigger.refresh(); } })
@@ -122,7 +124,9 @@ function goTo(id, focusForm = id === '#contatti') {
   closeMenu();
   // le sezioni pinnate sono dentro un pin-spacer: si punta allo spacer
   const target = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el;
-  scrollToY(target.getBoundingClientRect().top + window.scrollY);
+  const top = target.getBoundingClientRect().top;
+  if (Math.abs(top) > 40) sound.whoosh(top > 0);
+  scrollToY(top + window.scrollY);
   if (focusForm) setTimeout(() => $('#f-nome').focus({ preventScroll: true }), reduced ? 50 : 1300);
   return true;
 }
@@ -248,6 +252,7 @@ if (pro) {
 
   syncPro = (p) => {
     const sm = (a, b) => sstep(a, b, p);
+    sound.prologue(p);
     tWant = clamp01(p / 0.74);
     for (const c of cues) c.style.opacity = (1 - sm(0.01, 0.05)).toFixed(3);
     // il segno si posa mentre il volo arriva sul varco (nell'ultimo mezzo secondo il varco quasi non cresce)
@@ -566,6 +571,7 @@ $$('[data-chapter]').forEach((sec) => {
     trigger: sec, start: 'top 55%', end: 'bottom 55%',
     onToggle: (self) => {
       if (!self.isActive) return;
+      if (chNum.textContent !== sec.dataset.chapter) sound.chapter(parseInt(sec.dataset.chapter, 10) - 1);
       chNum.textContent = sec.dataset.chapter;
       if (chName.textContent !== sec.dataset.name || chName._dec) decode(chName, sec.dataset.name, 0.45);
       navLinks.forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === `#${sec.id}` ? 'true' : 'false'));
@@ -583,6 +589,7 @@ ScrollTrigger.create({ start: 40, end: 'max', toggleClass: { targets: nav, class
 const menu = $('[data-menu]'), toggle = $('[data-menu-toggle]');
 function openMenu() {
   menu.hidden = false; toggle.setAttribute('aria-expanded', 'true'); root.classList.add('menu-open');
+  sound.menu(true);
   if (lenis) lenis.stop();
   if (!reduced) gsap.from($$('li', menu), { y: 30, autoAlpha: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 });
   $('a', menu).focus();
@@ -590,6 +597,7 @@ function openMenu() {
 function closeMenu() {
   if (!menu || menu.hidden) return;
   menu.hidden = true; toggle.setAttribute('aria-expanded', 'false'); root.classList.remove('menu-open');
+  sound.menu(false);
   if (lenis) lenis.start();
 }
 toggle.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()));
@@ -634,6 +642,48 @@ if (finePointer && !reduced) {
   window.addEventListener('pointermove', (e) => { cx(e.clientX); cy(e.clientY); rx(e.clientX); ry(e.clientY); root.classList.add('has-cursor'); }, { passive: true });
   document.addEventListener('pointerleave', () => root.classList.remove('has-cursor'));
   document.addEventListener('pointerover', (e) => { cur.classList.toggle('is-hover', !!e.target.closest('a, button, [role="tab"], input, select, textarea, label')); });
+}
+
+/* ---------------- microinterazioni: molle (Motion) e risposte al tocco (GSAP) ---------------- */
+// Motion (ex Framer Motion, versione per JS semplice) dà le molle fisiche agli elementi piccoli: pulsanti degli
+// strumenti, comandi della console, frecce delle schede, link. GSAP resta il motore di scroll e racconto, e qui
+// gestisce la pressione dei pulsanti grandi (che GSAP già sposta con l'effetto magnetico) e i dettagli di testo.
+// Ognuno anima elementi suoi: le due librerie non scrivono mai la stessa trasformazione.
+const Motion = window.Motion;
+if (!reduced) {
+  if (Motion && Motion.animate) {
+    const springy = { type: 'spring', stiffness: 520, damping: 18, mass: 0.6 };
+    const settle = { type: 'spring', stiffness: 380, damping: 14, mass: 0.7 };
+    const springs = (sel, lift, pressK) => $$(sel).forEach((el) => {
+      if (finePointer) Motion.hover(el, () => { Motion.animate(el, lift, springy); return () => Motion.animate(el, { y: 0, x: 0, scale: 1 }, settle); });
+      Motion.press(el, () => { Motion.animate(el, { scale: pressK }, { duration: 0.08 }); return () => Motion.animate(el, { scale: 1 }, settle); });
+    });
+    springs('.tool, .nav__toggle', { scale: 1.12 }, 0.86);
+    springs('.sheet__btn', { y: -2 }, 0.9);
+    springs('.console__chips button', { y: -3 }, 0.92);
+    springs('.partner__link, .footer__cols a', { x: 4 }, 0.95);
+    springs('.services__tabs [role="tab"] span, .area__more i', { x: 3, scale: 1.15 }, 0.9);
+    springs('.prologue__sound, .prologue__skip, .footer__cli button', { y: -2 }, 0.94);
+  }
+  // pulsanti grandi: si schiacciano alla pressione e tornano con un rimbalzo
+  $$('.btn, .drill__btn').forEach((el) => {
+    const up = () => gsap.to(el, { scale: 1, duration: 0.7, ease: 'elastic.out(1, 0.35)', overwrite: 'auto' });
+    el.addEventListener('pointerdown', () => gsap.to(el, { scale: 0.94, duration: 0.12, ease: 'power2.out', overwrite: 'auto' }));
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointerleave', up);
+    el.addEventListener('pointercancel', up);
+  });
+  // indicatore dei capitoli: il numero nuovo entra dal basso
+  const chNumEl = $('[data-ch-num]');
+  if (chNumEl) new MutationObserver(() => gsap.fromTo(chNumEl, { yPercent: 70, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.55, ease: 'expo.out', overwrite: true }))
+    .observe(chNumEl, { childList: true, characterData: true, subtree: true });
+  // modulo: l'etichetta del campo attivo scivola in avanti
+  $$('.field').forEach((f) => {
+    const lab = $('label', f), inp = $('input:not([type="checkbox"]), textarea, select', f);
+    if (!lab || !inp) return;
+    inp.addEventListener('focus', () => gsap.to(lab, { x: 8, color: '#ff7a3d', duration: 0.45, ease: 'expo.out' }));
+    inp.addEventListener('blur', () => gsap.to(lab, { x: 0, clearProps: 'color', duration: 0.5, ease: 'expo.out' }));
+  });
 }
 
 /* ---------------- inerzia dello scroll: campo e titoli ---------------- */
@@ -959,7 +1009,7 @@ function openSheet(id, { opener = null, push = true } = {}) {
   const h2 = d.querySelector('h2');
   h2.tabIndex = -1;
   h2.focus({ preventScroll: true });
-  sound.tick();
+  sound.sheet(true);
   buzz(8);
   if (!reduced) {
     const o = { p: 0 };
@@ -980,6 +1030,7 @@ function closeSheet({ fromHistory = false, after = null } = {}) {
   // la pagina riappare solo quando il pannello è uscito, così i testi della scheda e della pagina non si sovrappongono
   if (state.fit && state.fit.src === 'sheet') state.fit = null;
   if (state.hiSheet) { state.hi = -1; state.hiSheet = false; }
+  sound.sheet(false);
   const done = () => {
     sheetDlg.close();
     root.classList.remove('sheet-open');
@@ -1059,12 +1110,23 @@ document.addEventListener('keydown', (e) => {
   else if (e.key === 's' || e.key === 'S') { const b = $('[data-sound]'); if (b) b.click(); }
 });
 
-/* ---------------- suono generativo (spento di default) ---------------- */
-$$('[data-sound]').forEach((b) => b.addEventListener('click', async () => {
-  const on = await sound.toggle();
+/* ---------------- suono generativo ---------------- */
+// attivo per scelta predefinita: parte al primo gesto della visita (i browser non permettono di più);
+// il pulsante con l'equalizzatore lo spegne e la scelta resta salvata
+sound.arm();
+sound.onChange((on) => {
   $$('[data-sound]').forEach((x) => x.setAttribute('aria-pressed', on ? 'true' : 'false'));
-}));
-$$('a, button, [role="tab"]').forEach((el) => el.addEventListener('pointerenter', () => sound.tick()));
+  $$('[data-sound-label]').forEach((x) => { x.textContent = on ? 'Suono attivo' : 'Attiva il suono'; });
+});
+$$('[data-sound]').forEach((b) => b.addEventListener('click', () => sound.toggle()));
+// un segnale per ogni elemento interattivo: al passaggio del mouse e alla pressione (anche al tocco)
+const HOT = 'a[href], button, [role="tab"], select, label[for], .eco__hubs li';
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.target.closest(HOT);
+  if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) sound.tick();
+});
+document.addEventListener('pointerdown', (e) => { if (e.target.closest(HOT)) sound.press(); });
 
 /* ---------------- form di contatto (Netlify Forms) ---------------- */
 const form = $('[data-form]');
@@ -1129,6 +1191,9 @@ if (tx) {
   form.addEventListener('change', () => txState('is-live', '<span class="c">-- transazione aperta</span>'));
 }
 
+// il modulo suona piano: un tocco alla messa a fuoco, la battitura, la casella del consenso
+form.addEventListener('focusin', (e) => { if (e.target.matches('input, textarea, select')) sound.focus(); });
+form.addEventListener('keydown', (e) => { if (e.target.matches('input:not([type="checkbox"]), textarea') && (e.key.length === 1 || e.key === 'Backspace')) sound.type(); });
 Object.keys(rules).forEach((n) => {
   const el = form.elements[n];
   el.addEventListener('blur', () => { if (el.value || el.type === 'checkbox') check(el); });
@@ -1140,6 +1205,7 @@ form.addEventListener('submit', async (e) => {
   const invalid = Object.keys(rules).map((n) => form.elements[n]).filter((el) => !check(el));
   if (invalid.length) {
     invalid[0].focus();
+    sound.rollback();
     status.textContent = 'Controlla i campi evidenziati.';
     txState('is-err', `<span class="e">-- ERRORE 23514: vincolo violato su "${invalid[0].name}"</span>\n<span class="k">ROLLBACK</span>;`);
     return;
@@ -1155,10 +1221,12 @@ form.addEventListener('submit', async (e) => {
     form.reset();
     if (tx) { tx.innerHTML = snapshot + '\n<span class="k">COMMIT</span>;\n<span class="ok">-- 1 riga inserita. Ti rispondiamo noi.</span>'; txBox.classList.remove('is-live', 'is-err'); txBox.classList.add('is-ok'); }
     status.textContent = 'Grazie, richiesta inviata. Ti ricontatteremo all\'indirizzo che hai indicato.';
+    sound.commit();
   } catch (err) {
     const d = new FormData(form);
     const mail = `mailto:info@ileven.net?subject=${encodeURIComponent('Richiesta dal sito — ' + (d.get('area') || 'contatto'))}&body=${encodeURIComponent(`${d.get('messaggio')}\n\n${d.get('nome')}${d.get('azienda') ? ' — ' + d.get('azienda') : ''}\n${d.get('email')}`)}`;
     txState('is-err', '<span class="e">-- ERRORE: connessione non riuscita</span>\n<span class="k">ROLLBACK</span>;  <span class="c">-- scrivi a info@ileven.net</span>');
+    sound.rollback();
     status.innerHTML = `Invio non riuscito. Puoi scriverci direttamente a <a href="${mail}">info@ileven.net</a>.`;
   } finally {
     form.classList.remove('is-sending');

@@ -375,7 +375,7 @@ Ogni aggiunta nasce dal concept "Il segno //" e dal mestiere di Ileven, non è u
 | 3 | **Pozzo gravitazionale** | hero | Tieni premuto sul campo: il segno collassa in un vortice attorno al puntatore, con un nucleo che si accende; al rilascio un'onda d'urto elastica lo ricompone | Su touch: pressione lunga (280 ms), annullata se il dito scorre; disattivato con `prefers-reduced-motion` |
 | 4 | **Tipografia viva** | titolo della hero | Ogni lettera è un'istanza variabile di Host Grotesk: vicino al puntatore si assottiglia (wght 500→300); dopo l'intro un'onda attraversa il titolo come invito | Il titolo resta un `h1` con `aria-label` completo; reagisce anche al tocco; spento in reduced motion |
 | 5 | **Inerzia dello scroll** | ovunque | La velocità di scroll stira il campo (le particelle restano indietro) e inclina i titoli verso l'angolo del logo (fino a ±7°, −26° è l'angolo del segno) | Calcolata dallo `scrollY`, quindi vale anche per lo scroll nativo su touch; spenta in reduced motion |
-| 6 | **Suono generativo** | icona a barre nella nav | Web Audio, nessun file: bordone basso che si apre col racconto, soffio legato alla velocità, note sulle aree e sulle tappe del metodo, allarme e accordo risolto nel failover, colpo sordo al rilascio della gravità | Spento di default, si attiva solo con un clic (`aria-pressed`) |
+| 6 | **Suono generativo** | icona a barre nella nav | Web Audio, nessun file: bordone basso che si apre col racconto, soffio legato alla velocità, note sulle aree e sulle tappe del metodo, allarme e accordo risolto nel failover, colpo sordo al rilascio della gravità | Dalla fase 8 attivo per scelta predefinita, parte al primo gesto; si spegne dall'icona (`aria-pressed`), scelta salvata |
 | 7 | **Ecosistema reattivo** | 04 | Passando su un'etichetta, il polo corrispondente si illumina nel 3D | Le etichette non coprono più il testo della sezione e hanno un alone che le stacca dalle particelle |
 
 Altro: sui telefoni bassi (viewport sotto 760 px, come Safari con le barre) il segno della hero si sposta dietro il titolo,
@@ -517,6 +517,45 @@ resta sempre al centro). Il master a 2560×1440 è in `raw/ileven/` (fuori dal r
 Verifiche fase 7: fotogrammi del prologo a 0 / 20 / 45 / 73 / 76 / 80 / 86 / 90 / 112 % a 1440×900 e su iPhone 13 (il segno
 combacia con le feritoie in entrambi i tagli); `test-sites.mjs` senza errori della pagina (solo gli invii esterni bloccati
 dal sandbox); `perf.mjs` 52.6 fps, p95 33.4 ms, 0.2% di frame oltre 50 ms, seek medio 11.5 ms.
+
+## Fase 8 — suoni ovunque, microinterazioni, Motion (richiesta: "aggiungi piccoli suoni su tutto il sito… GSAP per le microinterazioni… installa framer motion")
+
+**Suono** (`js/sound.js`, Web Audio, nessun file audio). Tutto è intonato sulla tonalità del bordone: i segnali sono
+note della pentatonica di La, con una piccola sala di riverbero generata via codice.
+
+| Dove | Suono |
+|---|---|
+| Ogni link, pulsante, scheda, campo | tic al passaggio del mouse (solo puntatore fine), clic secco alla pressione (anche al tocco) |
+| Avvio di sistema | una nota per ogni riga del registro, accordo e folata all'apertura dei pannelli |
+| Prologo | vento del volo legato alla velocità di scroll, tono che sale con il racconto, colpo sordo quando il // si posa sul varco, pioggia di note quando diventa particelle |
+| Capitoli | una campana per capitolo (una nota diversa per ognuno) al cambio di capitolo |
+| Navigazione | folata verso l'alto o il basso sui salti di sezione; arpeggio di apertura e chiusura del menu mobile |
+| Console SQL | accensione e spegnimento, un clic meccanico per ogni tasto (mai due uguali), invio, flusso di dati lungo quanto il risultato, errore basso, completamento con Tab, storico, `clear` |
+| Schede di approfondimento | folata e tono all'apertura e alla chiusura, nota per scheda nello scorrimento |
+| Modulo di contatto | tocco alla messa a fuoco, battitura leggera, `COMMIT` come accordo ascendente, `ROLLBACK` discendente |
+| Già presenti | bordone, soffio dello scroll, aree e metodo, failover, pozzo gravitazionale |
+
+Attivazione: il suono è **attivo per scelta predefinita** ma i browser lo lasciano partire solo dopo un gesto (clic,
+tocco, tasto; la rotella non conta). Al primo gesto parte con un accordo di accensione. Nel prologo c'è un invito
+"Attiva il suono" in basso a sinistra; l'icona a barre nella nav e il tasto `S` lo spengono, e la scelta resta salvata
+(`localStorage`, chiave `ileven-sound`). Ogni segnale ha un intervallo minimo, così hover veloci o tasti tenuti premuti
+non diventano rumore.
+
+**Microinterazioni.**
+- GSAP: i pulsanti grandi si schiacciano alla pressione e tornano con un rimbalzo elastico (si sommano all'effetto
+  magnetico); il numero del capitolo entra dal basso; l'etichetta del campo attivo del modulo scivola in avanti e si
+  accende d'arancio; ogni riga della console entra da sinistra.
+- **Motion** (ex Framer Motion, v15.0.1, versione per JavaScript semplice, licenza MIT) in `shared/vendor/motion.min.js`:
+  molle fisiche al passaggio e alla pressione su strumenti della nav, comandi rapidi della console, pulsanti delle schede,
+  link dei partner e del footer, numeri delle aree, frecce "Approfondisci", pulsanti del prologo. La pressione funziona
+  anche al tocco.
+- Le due librerie non animano mai lo stesso elemento: GSAP resta il motore di scroll e racconto, Motion lavora solo sugli
+  elementi piccoli. Tutto è spento con `prefers-reduced-motion`.
+
+Verifiche: nessun errore JS su desktop e iPhone 13; prima del gesto nessuna voce audio creata, dopo il clic su "Attiva il
+suono" il motore parte e il pulsante segna `aria-pressed="true"`; prologo, hover, console (`show tables;`, `drop table`)
+e spegnimento producono i rispettivi segnali; la preferenza spenta resta salvata; molla di Motion verificata sui comandi
+della console (spostamento di 3 px al passaggio).
 
 ## Checklist
 

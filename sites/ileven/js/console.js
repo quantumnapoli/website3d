@@ -87,6 +87,13 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
     pre.textContent = text;
     out.appendChild(pre);
     out.scrollTop = out.scrollHeight;
+    // ogni riga entra come se arrivasse dal server
+    if (window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) window.gsap.from(pre, { x: -10, autoAlpha: 0, duration: 0.4, ease: 'expo.out' });
+    // ogni riga stampata ha la sua voce: comando, errore, oppure un flusso di dati lungo quanto il risultato
+    if (!sound) return;
+    if (cls === 'is-cmd') sound.enter();
+    else if (cls === 'is-err') sound.error();
+    else sound.output(text.split('\n').length);
   };
 
   function run(raw) {
@@ -98,13 +105,12 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
     const T = tables();
 
     if (q === 'help' || q === '\\?' || q === '?') return print(HELP);
-    if (q === 'clear' || q === 'cls') { out.innerHTML = ''; return; }
+    if (q === 'clear' || q === 'cls') { out.innerHTML = ''; sound && sound.clear(); return; }
     if (q === 'exit' || q === 'quit' || q === '\\q') return close();
     if (q === 'show tables' || q === '\\dt') return print(render({ cols: ['tabella', 'righe'], rows: Object.entries(T).map(([k, v]) => [k, String(v.rows.length)]) }));
     if (q === 'select version()') return print('Ileven · dal 2005 · Napoli\nmotore: Three.js + GSAP, nessun dato personale raccolto da questa console');
     if (q === 'select now()') return print(new Date().toLocaleString('it-IT', { timeZone: 'Europe/Rome', dateStyle: 'full', timeStyle: 'medium' }) + ' (Europe/Rome)');
     if (/^(drop|delete|truncate|update|insert|alter|create|grant)\b/.test(q)) {
-      sound && sound.alarm();
       return print('ERRORE 42501: permesso negato. Questa console è in sola lettura.\nE in ogni caso: i backup esistono, ma non serve metterli alla prova.', 'is-err');
     }
     if (q === 'call failover()' || q === 'failover') { print('Avvio della simulazione nella sezione "Alta affidabilità & DR"…', 'is-ok'); setTimeout(() => { close(); onFailover(); }, 500); return; }
@@ -147,7 +153,6 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
         if (idx.some((i) => i < 0)) return print(`ERRORE 42703: colonna sconosciuta. Colonne: ${cols.join(', ')}`, 'is-err');
         cols = pick; rows = rows.map((r) => idx.map((i) => r[i]));
       }
-      sound && sound.tick();
       return print(render({ cols, rows }));
     }
     print(`ERRORE: comando non riconosciuto "${cmd}". Digita help.`, 'is-err');
@@ -162,6 +167,7 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
       print('Ileven SQL console · sola lettura\nConnesso a ileven.net. Digita help, oppure scegli un comando qui sotto.', 'is-ok');
     }
     onOpen && onOpen();
+    sound && sound.consoleOpen();
     input.focus();
   }
   function close() {
@@ -170,18 +176,21 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
     dlg.hidden = true;
     document.documentElement.classList.remove('console-open');
     onClose && onClose();
+    sound && sound.consoleClose();
     if (opener && opener.focus) opener.focus({ preventScroll: true });
   }
 
   form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; run(v); });
   input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); hIdx = Math.min(history.length - 1, hIdx + 1); input.value = history[hIdx]; }
-    else if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.max(-1, hIdx - 1); input.value = hIdx < 0 ? '' : history[hIdx]; }
+    if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); hIdx = Math.min(history.length - 1, hIdx + 1); input.value = history[hIdx]; sound && sound.history(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.max(-1, hIdx - 1); input.value = hIdx < 0 ? '' : history[hIdx]; sound && sound.history(); }
     else if (e.key === 'Tab' && input.value.trim()) {
       const v = input.value.toLowerCase();
       const hit = COMPLETIONS.find((c) => c.startsWith(v) && c !== v);
-      if (hit) { e.preventDefault(); input.value = hit; }
+      if (hit) { e.preventDefault(); input.value = hit; sound && sound.complete(); }
     }
+    // tastiera meccanica: un clic per ogni carattere, cancellazione compresa
+    else if (sound && !e.ctrlKey && !e.metaKey && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete')) sound.key();
   });
   $$('[data-console-run]', dlg).forEach((b) => b.addEventListener('click', () => { run(b.dataset.consoleRun); input.focus(); }));
   $$('[data-console-close]', dlg).forEach((b) => b.addEventListener('click', close));

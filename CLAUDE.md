@@ -25,7 +25,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 ## Struttura
 
 - `shared/engine/`: motore condiviso (stage Three.js, smooth scroll Lenis, reveal, scrub video, loader). Fonte unica.
-- `shared/vendor/`: Three.js, GSAP, ScrollTrigger, Lenis.
+- `shared/vendor/`: Three.js, GSAP, ScrollTrigger, Lenis, Motion (ex Framer Motion, build UMD per JS semplice: `window.Motion`).
 - `shared/vendor/gsap-plugins/`: plugin GSAP extra (Observer, CustomEase, InertiaPlugin), senza CDN.
 - `docs/gsap/`: **51 effetti GSAP pronti** forniti dal committente, con catalogo e guida al porting in `docs/gsap/README.md`.
   Sono riferimenti: si scelgono in base al concept e si riscrivono nel `main.js` del sito, mai linkati.

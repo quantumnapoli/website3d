@@ -172,6 +172,12 @@ em { font-style: normal; color: var(--orange); }
 .prologue__cue::after { content: ''; width: 1px; height: 36px; background: linear-gradient(var(--orange), transparent); animation: cue 2.2s var(--ease-io) infinite; transform-origin: top; }
 .prologue__skip { position: absolute; right: var(--pad); bottom: 30px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; padding: 10px 0; }
 .prologue__skip:hover { color: var(--fg); }
+.prologue__sound { position: absolute; left: var(--pad); bottom: 30px; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); transition: color .3s; }
+.prologue__sound:hover, .prologue__sound[aria-pressed='true'] { color: var(--fg); }
+.prologue__sound[aria-pressed='true'] .eq i { background: var(--orange); animation: eq 1.1s var(--ease-io) infinite alternate; }
+.prologue__sound[aria-pressed='true'] .eq i:nth-child(2) { animation-delay: -.35s; }
+.prologue__sound[aria-pressed='true'] .eq i:nth-child(3) { animation-delay: -.7s; }
+.prologue__sound[aria-pressed='true'] .eq i:nth-child(4) { animation-delay: -.2s; }
 .in-prologue .chapter { opacity: 0; }
 
 /* ---------- 02 chi siamo (carta) ---------- */
