@@ -607,6 +607,8 @@ $$('[data-chapter]').forEach((sec) => {
     },
   });
 });
+// nel piè di pagina l'indicatore di capitolo si ritira: starebbe sopra la riga del copyright
+ScrollTrigger.create({ trigger: '.footer__legal', start: 'top bottom', onToggle: (self) => root.classList.toggle('at-foot', self.isActive) });
 // la barra di avanzamento ha una replica: la segue con un ritardo, come una replica asincrona
 const chReplica = $('[data-ch-replica]');
 const replicaTo = reduced ? (v) => gsap.set(chReplica, { scaleX: v }) : gsap.quickTo(chReplica, 'scaleX', { duration: 1.4, ease: 'power2.out' });

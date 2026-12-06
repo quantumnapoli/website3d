@@ -183,7 +183,7 @@ em { font-style: normal; color: var(--orange); }
 .prologue__sound[aria-pressed='true'] .eq i:nth-child(2) { animation-delay: -.35s; }
 .prologue__sound[aria-pressed='true'] .eq i:nth-child(3) { animation-delay: -.7s; }
 .prologue__sound[aria-pressed='true'] .eq i:nth-child(4) { animation-delay: -.2s; }
-.in-prologue .chapter { opacity: 0; }
+.in-prologue .chapter, .at-foot .chapter { opacity: 0; }
 
 /* ---------- 02 chi siamo (carta) ---------- */
 .about {
@@ -356,7 +356,7 @@ em { font-style: normal; color: var(--orange); }
 .footer__cols a { display: inline-block; padding: 6px 0; text-decoration: none; transition: color .3s; }
 .footer__cols a:hover { color: var(--orange); }
 .footer__up { display: flex; justify-content: flex-end; align-items: flex-start; }
-.footer__legal { margin-top: 64px; font: 400 0.75rem var(--f-mono); color: var(--mute); }
+.footer__legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 32px; margin-top: 64px; font: 400 0.75rem var(--f-mono); color: var(--mute); }
 .footer__legal a { color: var(--fg); text-decoration-color: var(--orange); text-underline-offset: 3px; }
 
 /* ---------- cursore: una barra obliqua, come il segno ---------- */
