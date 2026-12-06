@@ -342,10 +342,16 @@ void main(){
 }`;
 
 const faceFrag = /* glsl */`
-uniform vec3 uHovC, uTint, uMC1, uMC2, uAcc; uniform float uVox;
+uniform vec3 uHovC, uTint, uMC1, uMC2, uAcc; uniform float uVox, uClipOn, uClipR; uniform vec4 uClip;
 varying float vLum; varying float vAlpha; varying float vHov; varying float vTint; varying float vLens; varying float vHot; varying float vMove;
 varying float vMC; varying float vMH; varying float vArr; varying float vGl;
 void main(){
+  // la maschera della coreografia ritaglia il volto (rettangolo arrotondato, pixel del canvas)
+  if (uClipOn > .5) {
+    vec2 cc = (uClip.xy + uClip.zw) * .5, hs = (uClip.zw - uClip.xy) * .5;
+    vec2 q = abs(gl_FragCoord.xy - cc) - hs + uClipR;
+    if (length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uClipR > 0.) discard;
+  }
   vec2 pc = gl_PointCoord - .5;
   // cerchi nell'intro, quadrati (voxel) nella hero
   float d = mix(length(pc), max(abs(pc.x), abs(pc.y)), uVox); if (d > .5) discard;
@@ -502,8 +508,12 @@ let holdRef = null;
 const MOVE = { a: 0, b: 0 }; // traslazione punto per punto: Massimo (a), poi Guglielmo (b)
 const DEC = [{ v: 0 }, { v: 0 }]; // scomposizione dei volti tenendo premuto
 // REVISIONE MINIMAL (branch 2buttons-minimal)
-// VOX: da punti tondi (intro) a voxel quadrati su griglia 3D (hero e dopo)
+// VOX: voxel quadrati su griglia 3D. Il committente vuole i volti a particelle come prima: resta a 0
 const VOX = { v: 0 };
+// TURN: quanto il busto ruota verso il puntatore (0 nell'intro, 1 dalla hero in poi)
+const TURN = { v: 0 };
+// CLIP: la maschera taglia davvero i volti (rettangolo arrotondato in pixel del canvas)
+let maskEl = null;
 // CH: coreografia allo scroll dopo la hero. 0 hero, 1 maschera piccola al centro, 2 Massimo grande a sinistra con la
 // sua scheda a destra, 3 Guglielmo grande a destra con la scheda a sinistra; poi il resto del sito
 const CH = { k: 0 };
@@ -557,9 +567,10 @@ function computeLayout() {
     const top = layout.H1 * 0.56 - h * 0.012;
     layout.to = [[-w * 0.235, top], [w * 0.235, top]];
   }
-  // la maschera piccola (tappa 1 della coreografia), in px; la stessa misura la usa il CSS
-  const mw = layout.wide ? Math.min(420, Math.max(300, window.innerWidth * 0.27)) : Math.min(300, window.innerWidth * 0.74);
-  layout.mask = { w: mw, h: mw * (layout.wide ? 0.8 : 0.9) };
+  // la maschera (tappa 1 della coreografia): un rettangolo di circa il 70% della pagina, in px; la stessa misura la
+  // usa il CSS
+  const vw = window.innerWidth, vh = window.innerHeight;
+  layout.mask = layout.wide ? { w: vw * 0.7, h: Math.min(vh * 0.7, vw * 0.7 * 0.66) } : { w: vw * 0.88, h: Math.min(vh * 0.5, vw * 0.88 * 1.02) };
   html.style.setProperty('--mw', `${Math.round(layout.mask.w)}px`);
   html.style.setProperty('--mh', `${Math.round(layout.mask.h)}px`);
   layout.grid = 1 / (wide ? 112 : 84);
@@ -592,10 +603,11 @@ function chorKey(n, i) {
   const w = layout.w, h = layout.h, fa = people[i]?.fAspect || 0.72, sgn = i ? 1 : -1;
   if (n <= 0) { const [x, y] = faceOrigin(i, 1, 1); return [x, y, layout.H1, 1]; }
   if (n === 1) {
-    // dentro la maschera piccola al centro: i due volti accostati, un poco sovrapposti
+    // dentro la maschera: i due volti affiancati a filo, ognuno occupa metà del rettangolo; la testa parte poco sotto
+    // il bordo in alto e il busto lo taglia il bordo in basso (CLIP)
     const k = h / window.innerHeight, cw = layout.mask.w * k, ch = layout.mask.h * k;
-    const H = Math.min(ch * 0.84, (cw * 0.52) / fa);
-    return [sgn * H * fa * 0.42, ch / 2 - ch * 0.07, H, 1];
+    const H = Math.max(ch * 1.02, (cw * 0.5) / fa);
+    return [sgn * cw * (layout.wide ? 0.17 : 0.25), ch / 2 - ch * 0.035, H, 1];
   }
   const me = n - 2 === i; // tappa 2: Massimo; tappa 3: Guglielmo
   if (layout.wide) {
@@ -703,7 +715,7 @@ let wmShown = false;
 function wordmarkIn(delay = 0) {
   if (wmShown) return;
   wmShown = true;
-  gsap.to(VOX, { v: 1, duration: reducedMotion ? 0.01 : 1.6, ease: 'power2.inOut', delay });
+  gsap.to(TURN, { v: 1, duration: reducedMotion ? 0.01 : 1.6, ease: 'power2.inOut', delay });
   gsap.to(WM, { reveal: 1, duration: reducedMotion ? 0.01 : 2.4, ease: 'power2.out', delay: delay + 0.2 });
   const mk = $('.hero__mark');
   if (mk) gsap.fromTo(mk, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2, delay });
@@ -794,6 +806,7 @@ function buildScene(imgs) {
       uMC1: f(new THREE.Vector3(...rgb('#6f93ff'))), uMC2: f(new THREE.Vector3(...rgb('#ff5a66'))),
       // revisione minimal: voxel, rotazione verso il puntatore, dissolvenza per volto, colore della persona nelle ombre
       uVox: f(0), uGrid: f(1 / 110), uPx: f(800), uFade: f(1), uRot: f(new THREE.Vector2()),
+      uClipOn: f(0), uClipR: f(0), uClip: f(new THREE.Vector4(0, 0, 1e5, 1e5)),
       uAcc: f(new THREE.Vector3(...rgb(idx ? '#ff4d58' : '#4f7dff'))),
     };
     const pts = new THREE.Points(g, new THREE.ShaderMaterial({
@@ -884,7 +897,16 @@ function buildScene(imgs) {
     LENS.f += (lensGoal - LENS.f) * (1 - Math.exp(-dt * 5));
     const pxu = stage.renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)));
     if (WM.u) frameWordmark(t, pxu);
+    const clipW = CH.k <= 0.001 || CH.k >= 1.6 ? 0 : CH.k <= 1 ? 1 : Math.max(0, (1.6 - CH.k) / 0.6);
+    let clipR = null;
+    if (clipW > 0 && html.classList.contains('is-chor') && (maskEl ||= $('.hero__mask'))) {
+      const r = maskEl.getBoundingClientRect(), cvs = stage.renderer.domElement, s = cvs.height / (cvs.clientHeight || 1);
+      const pad = (1 - clipW) * (1 - clipW) * cvs.height * 1.5;
+      clipR = [r.left * s - pad, cvs.height - r.bottom * s - pad, r.right * s + pad, cvs.height - r.top * s + pad, 26 * s];
+    }
     people.forEach((p, i) => {
+      p.u.uClipOn.value = clipR ? 1 : 0;
+      if (clipR) { p.u.uClip.value.set(clipR[0], clipR[1], clipR[2], clipR[3]); p.u.uClipR.value = clipR[4]; }
       p.u.uTime.value = t;
       const fp = facePlace(i);
       FACE[i] = fp;
@@ -897,7 +919,7 @@ function buildScene(imgs) {
       const yawT = reducedMotion ? 0 : LENS.on ? clamp01((LENS.pos.x - fcx) / (layout.w || 1) + 0.5) * 1.1 - 0.55 : Math.sin(t * 0.35 + i * 1.7) * 0.22;
       const pitT = reducedMotion ? 0 : LENS.on ? clamp01((LENS.pos.y - fcy) / (layout.h || 1) + 0.5) * 0.6 - 0.3 : Math.sin(t * 0.27 + i) * 0.06;
       const rk = 1 - Math.exp(-dt * 3.2);
-      ROT[i].x += (yawT * VOX.v - ROT[i].x) * rk; ROT[i].y += (pitT * VOX.v - ROT[i].y) * rk;
+      ROT[i].x += (yawT * TURN.v - ROT[i].x) * rk; ROT[i].y += (pitT * TURN.v - ROT[i].y) * rk;
       p.u.uRot.value.set(ROT[i].x, ROT[i].y);
       const [tx, ty] = faceOrigin(i, 1, 1);
       p.u.uOrigin2.value.set(tx, ty, 0.4); p.u.uScale2.value = faceH(1, 1);

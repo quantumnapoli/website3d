@@ -10,6 +10,21 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (8 dicembre 2026, notte): particelle e maschera grande — branch `2buttons-minimal`
+
+> Quello che hai fatto va bene fino a un certo punto. Dal caricamento in poi, quando si avvicinano, non so perché hai cambiato e li hai fatti pixellati. Non dovevano essere pixellati, dovevano rimanere particellari come erano. Inoltre, quando scrolli, l'immagine è troppo piccola.Assolutamente no, le due immagini dovevano andare in un rettangolo, più o meno al 70% della pagina. E le due immagini dovevano andare a filo.
+
+Come è stata applicata:
+
+1. **Volti di nuovo a particelle.** Tolti i voxel quadrati: dalla hero in poi i volti restano fatti di punti tondi come
+   nell'intro. La rotazione verso il mouse resta (ha un suo peso, `TURN`, separato dai voxel che restano spenti).
+2. **Maschera al 70% della pagina.** Allo scroll la pagina si stringe in un rettangolo di circa il 70% della larghezza
+   e dell'altezza (su telefono l'88% della larghezza). I due volti stanno **affiancati a filo**, uno contro l'altro, e
+   riempiono il rettangolo: la testa parte poco sotto il bordo in alto e il busto è **tagliato dal bordo** del
+   rettangolo (ritaglio vero nello shader, con gli angoli arrotondati della maschera). Uscendo dalla tappa il ritaglio si
+   allarga piano, così Massimo arriva a sinistra senza tagli.
+3. Le schede attorno (nomi, Wild Hop, Gravity, "Click and hold", categorie) stanno a cavallo dei bordi del rettangolo.
+
 ### Revisione del committente (8 dicembre 2026, sera): versione minimal — branch `2buttons-minimal`
 
 > https://point-bust-template-v1.21st.app/

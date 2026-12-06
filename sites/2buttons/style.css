@@ -954,12 +954,12 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
 .hc--toast b { color: var(--paper); }
 .hc--f { font: 400 12px/1 var(--mono); color: var(--muted); border-radius: 999px; }
 /* posizioni attorno alla maschera (translate è separato dal transform che anima GSAP) */
-.hc--a { right: calc(50% + var(--mw) / 2 + 30px); top: calc(50% - var(--mh) * .34); }
-.hc--b { left: calc(50% + var(--mw) / 2 + 30px); top: calc(50% - var(--mh) * .1); }
-.hc--c { right: calc(50% + var(--mw) / 2 + 64px); top: calc(50% + var(--mh) * .02); }
-.hc--d { left: calc(50% + var(--mw) / 2 + 56px); top: calc(50% + var(--mh) * .16); }
-.hc--e { left: calc(50% + var(--mw) * .12); bottom: calc(50% + var(--mh) / 2 + 26px); }
-.hc--f { left: 0; right: 0; width: max-content; margin: 0 auto; top: calc(50% + var(--mh) / 2 + 26px); }
+.hc--a { right: calc(50% + var(--mw) / 2 - 70px); top: calc(50% - var(--mh) * .3); }
+.hc--b { left: calc(50% + var(--mw) / 2 - 70px); top: calc(50% - var(--mh) * .12); }
+.hc--c { right: calc(50% + var(--mw) / 2 - 56px); top: calc(50% + var(--mh) * .08); }
+.hc--d { left: calc(50% + var(--mw) / 2 - 56px); top: calc(50% + var(--mh) * .16); }
+.hc--e { left: calc(50% + var(--mw) * .14); bottom: calc(50% + var(--mh) / 2 - 24px); }
+.hc--f { left: 0; right: 0; width: max-content; margin: 0 auto; top: calc(50% + var(--mh) / 2 - 20px); }
 
 /* le schede di Massimo e Guglielmo */
 .is-chor .hp { display: grid; position: absolute; top: 50%; translate: 0 -50%; z-index: 3; width: min(460px, 34vw); gap: 18px; visibility: hidden; }
@@ -991,6 +991,7 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
   .hc--b { left: auto; right: var(--pad); top: auto; bottom: calc(50% + var(--mh) / 2 + 22px); }
   .hc--e { left: var(--pad); right: var(--pad); bottom: auto; top: calc(50% + var(--mh) / 2 + 22px); width: max-content; max-width: none; margin: 0 auto; }
   .hc--f { top: calc(50% + var(--mh) / 2 + 92px); }
+  .hc--a { bottom: calc(50% + var(--mh) / 2 + 70px); }
   .is-chor .hp { top: 56%; translate: none; left: var(--pad); right: var(--pad); width: auto; gap: 12px; }
   .hp__t { font-size: clamp(40px, 12vw, 56px); }
   .hp__p { font-size: 14px; }
