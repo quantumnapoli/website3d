@@ -38,6 +38,7 @@ Precedenza in caso di conflitto: README del progetto > PROMPT-BASE > BRIEF.
 - `.claude/agents/regista-video.md`: subagente che genera e verifica i video (MAGI-2, piano sequenza).
 - `scripts/check-video.sh`: rileva tagli e dissolvenze in un video e crea il contact sheet da controllare.
 - `sites/portfolio/`: homepage che raccoglie i siti (legge `sites.json`).
+- `docs/RIFERIMENTI-ORYZO.md`: analisi degli effetti di oryzo.ai (Lusion) con la meccanica di ognuno e i 12 da rifare per la libreria.
 - `docs/CONCEPTS.md`: concept della prima collezione (11 brand di burger/panini). Per i nuovi progetti il concept sta nel loro README.
 - `docs/COLLECTION-VOL2.md`: **Immersive Collection Vol. 02** (FOLD, CHROMA, PLAYFORM, MODULAR, KINETIC): prompt testuale, deroghe
   alle regole generali (niente video né foto, brand di fantasia), motore condiviso.
