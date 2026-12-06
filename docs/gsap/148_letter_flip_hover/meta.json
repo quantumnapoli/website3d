@@ -1,0 +1,15 @@
+{
+  "id": "148",
+  "slug": "letter_flip_hover",
+  "nome": "Letter Flip Hover",
+  "titolo": "Lettere che girano al passaggio",
+  "descrizione": "Pagina-indice editoriale con voci grandi e pulsanti: ogni etichetta è divisa in caratteri e ogni carattere ha una copia di sé subito sotto, dentro una maschera. Al passaggio tutte le lettere salgono di un'altezza con un leggero rimbalzo e ritardo progressivo che parte dal lato da cui arriva il mouse; in uscita tornano giù, e l'anteprima a lato cambia foto. Adatto a menu, indici, pulsanti e link di qualunque sito.",
+  "fonte": "Oryzo",
+  "ref": "T1",
+  "ispirato_a": "Lettere che girano al passaggio",
+  "attivazione": ["hover", "mouse", "click", "touch", "loop"],
+  "tecnica": ["gsap", "css", "svg"],
+  "mobile": "adattato",
+  "note_mobile": "Al tocco la voce fa il giro partendo dalla lettera sotto il dito e resta evidenziata con la sua nota; i pulsanti fanno il giro completo su e giù. All'apertura un autoplay fa girare alcune voci finché non si interagisce.",
+  "poster_shot": { "scrollFrac": 0, "wait": 1500, "after": 800 }
+}

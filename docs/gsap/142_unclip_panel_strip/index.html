@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>142 · Unclip Panel Strip</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>142</b>Unclip Panel Strip</p>
+		<p class="demo-hint">Scorri: la striscia si apre e scorre di lato</p>
+
+		<header class="intro">
+			<p class="kicker">Cinque luoghi</p>
+			<h1>Dove la luce<br>cambia passo.</h1>
+			<p class="intro__lead">Una striscia di pannelli che si apre e scorre di lato: le foto vanno piano, i titoli corrono.</p>
+			<p class="scroll">Scorri</p>
+		</header>
+
+		<section class="strip" aria-label="Cinque luoghi">
+			<div class="strip__stage">
+				<div class="strip__clip">
+					<div class="strip__track">
+						<article class="panel" data-pos="50% 50%" data-pos-m="46% 50%">
+							<div class="panel__media"><img src="assets/img/terra.jpg" alt="Due persone camminano su un terreno rosso di cava" width="1500" height="804"></div>
+							<p class="panel__tag"><span>01</span>Polvere rossa</p>
+							<h2 class="panel__title"><span>Terra</span></h2>
+							<p class="panel__note">Il suolo scalda la luce dal basso: tutto vira all'arancio.</p>
+						</article>
+						<article class="panel" data-pos="50% 50%" data-pos-m="60% 50%">
+							<div class="panel__media"><img src="assets/img/quota.jpg" alt="Un ragazzo e una ragazza in un prato di montagna sotto un cielo azzurro" width="1800" height="964"></div>
+							<p class="panel__tag"><span>02</span>Prati alti</p>
+							<h2 class="panel__title"><span>Quota</span></h2>
+							<p class="panel__note">Aria sottile, ombre nette, cielo che fa da fondale.</p>
+						</article>
+						<article class="panel" data-pos="50% 40%" data-pos-m="50% 40%">
+							<div class="panel__media"><img src="assets/img/sabbia.jpg" alt="Due persone abbracciate davanti a un cumulo di sabbia" width="1136" height="660"></div>
+							<p class="panel__tag"><span>03</span>Cava di sabbia</p>
+							<h2 class="panel__title"><span>Sabbia</span></h2>
+							<p class="panel__note">Una luce piatta e morbida che non lascia spigoli.</p>
+						</article>
+						<article class="panel" data-pos="50% 50%" data-pos-m="57% 50%">
+							<div class="panel__media"><img src="assets/img/vento.jpg" alt="Una donna con un lungo cappotto in posa davanti a un muro, con il cielo nuvoloso" width="1136" height="660"></div>
+							<p class="panel__tag"><span>04</span>Muro al vento</p>
+							<h2 class="panel__title"><span>Vento</span></h2>
+							<p class="panel__note">Le nuvole passano veloci: ogni scatto ha un cielo diverso.</p>
+						</article>
+						<article class="panel" data-pos="50% 50%" data-pos-m="46% 50%">
+							<div class="panel__media"><img src="assets/img/sole.jpg" alt="Ritratto di una donna con un foulard azzurro e occhiali da sole" width="1136" height="660"></div>
+							<p class="panel__tag"><span>05</span>Ombra corta</p>
+							<h2 class="panel__title"><span>Sole</span></h2>
+							<p class="panel__note">A mezzogiorno basta un foulard per fare ombra.</p>
+						</article>
+					</div>
+				</div>
+
+				<div class="bar" aria-hidden="true">
+					<p class="bar__label"><span class="bar__n">01</span><span class="bar__tot">/ 05</span></p>
+					<div class="bar__segs"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+				</div>
+			</div>
+		</section>
+
+		<footer class="outro">
+			<p class="kicker">Fine della striscia</p>
+			<p class="outro__txt">Foto lente, titoli veloci: due velocità bastano a dare profondità a una fila di immagini piatte.</p>
+		</footer>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="../_vendor/ScrollTrigger.min.js"></script>
+		<script src="../_vendor/lenis.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

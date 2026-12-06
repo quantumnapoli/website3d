@@ -1,0 +1,148 @@
+/* 142 · Unclip Panel Strip */
+:root {
+	--carta: #efe8dc;
+	--inchiostro: #1b1814;
+	--tenue: #756c5f;
+	--chiaro: #fff8ee;
+	--sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+	--serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Charter, "Bitstream Charter", Georgia, serif;
+	--mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+	/* larghezza di un pannello e spazio tra i pannelli */
+	--pw: 72vw;
+	--gap: 14px;
+}
+* { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body {
+	margin: 0;
+	background: var(--carta);
+	color: var(--inchiostro);
+	font: 400 16px/1.5 var(--sans);
+	-webkit-font-smoothing: antialiased;
+	overflow-x: hidden;
+}
+
+.kicker { margin: 0 0 22px; font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tenue); }
+
+/* ------------------------------------------------------------ introduzione */
+.intro {
+	min-height: 92vh; min-height: 92svh;
+	display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+	padding: 110px 24px 70px;
+}
+.intro h1 { margin: 0; font: 400 clamp(46px, 7vw, 112px)/0.98 var(--serif); letter-spacing: -0.03em; }
+.intro__lead { margin: 28px 0 0; max-width: 36ch; font-size: 17px; color: var(--tenue); text-wrap: balance; }
+.scroll { margin: 46px 0 0; font: 500 12px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--tenue); }
+.scroll::after { content: ""; display: block; width: 1px; height: 46px; margin: 14px auto 0; background: currentColor; opacity: 0.5; }
+
+/* ------------------------------------------------------------ sezione fissata */
+.strip__stage {
+	position: relative;
+	height: 100vh; height: 100svh;
+	overflow: hidden;
+}
+/* il ritaglio: parte come una finestra stretta al centro e si apre fino a tutta larghezza */
+.strip__clip {
+	position: absolute; inset: 0;
+	clip-path: inset(14% 26% 14% 26% round 18px);
+	will-change: clip-path;
+}
+.strip__track {
+	position: absolute; left: 0; top: 0; height: 100%;
+	display: flex; gap: var(--gap);
+	padding-left: calc((100vw - var(--pw)) / 2);
+	will-change: transform;
+}
+.panel { position: relative; flex: none; width: var(--pw); height: 100%; margin: 0; }
+.panel__media {
+	position: absolute; inset: 0; z-index: 1;
+	overflow: hidden;
+	background: #3a3028;
+}
+.panel__media img {
+	position: absolute; top: 0; left: -22%;
+	width: 144%; height: 100%;
+	object-fit: cover; display: block;
+	will-change: transform;
+}
+.panel__media::after { /* velo in basso per leggere titolo e note */
+	content: ""; position: absolute; inset: 0;
+	background: linear-gradient(180deg, rgba(20, 14, 8, 0.28) 0%, rgba(20, 14, 8, 0) 22%, rgba(20, 14, 8, 0) 52%, rgba(20, 14, 8, 0.5) 100%);
+}
+
+/* i titoli stanno sopra a tutti i pannelli (z-index 2 nello stesso contesto della striscia), così escono dal bordo
+   e si sovrappongono al pannello accanto senza essere tagliati */
+.panel__title {
+	position: absolute; z-index: 2; left: 3.5%; bottom: 7%;
+	margin: 0;
+	font: 400 clamp(110px, 15.5vw, 290px)/0.8 var(--serif);
+	letter-spacing: -0.045em;
+	color: var(--chiaro);
+	text-shadow: 0 2px 40px rgba(25, 15, 5, 0.28);
+	white-space: nowrap;
+	pointer-events: none;
+	will-change: transform;
+}
+.panel__title span { display: inline-block; }
+.panel__tag {
+	position: absolute; z-index: 2; left: 28px; top: 26px;
+	margin: 0;
+	display: inline-flex; align-items: center; gap: 10px;
+	padding: 7px 12px 7px 7px;
+	border-radius: 999px;
+	background: rgba(255, 248, 238, 0.9);
+	color: var(--inchiostro);
+	font: 500 13px/1 var(--sans);
+}
+.panel__tag span {
+	display: inline-grid; place-items: center;
+	width: 24px; height: 24px; border-radius: 50%;
+	background: var(--inchiostro); color: var(--chiaro);
+	font: 600 11px/1 var(--mono);
+}
+.panel__note {
+	position: absolute; z-index: 2; right: 28px; bottom: 30px;
+	margin: 0; max-width: 24ch;
+	font: 400 15px/1.4 var(--sans);
+	color: rgba(255, 248, 238, 0.92);
+	text-align: right;
+	text-wrap: balance;
+}
+
+/* barra di avanzamento a segmenti */
+.bar {
+	position: absolute; z-index: 5; left: 50%; bottom: 22px;
+	transform: translateX(-50%);
+	display: flex; align-items: center; gap: 14px;
+	padding: 10px 16px;
+	border-radius: 999px;
+	background: rgba(27, 24, 20, 0.62);
+	-webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+	color: var(--chiaro);
+}
+.bar__label { margin: 0; white-space: nowrap; font: 500 12px/1 var(--mono); letter-spacing: 0.06em; display: flex; gap: 6px; }
+.bar__tot { opacity: 0.55; }
+.bar__segs { display: flex; gap: 5px; }
+.bar__segs i { position: relative; display: block; width: 34px; height: 2px; background: rgba(255, 248, 238, 0.25); overflow: hidden; }
+.bar__segs b { position: absolute; inset: 0; background: var(--chiaro); transform-origin: 0 50%; transform: scaleX(0); }
+
+/* ------------------------------------------------------------ chiusura */
+.outro {
+	min-height: 80vh;
+	display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+	padding: 120px 24px 150px;
+}
+.outro__txt { margin: 0; max-width: 30ch; font: 400 clamp(24px, 2.6vw, 38px)/1.25 var(--serif); letter-spacing: -0.01em; text-wrap: balance; }
+
+/* ------------------------------------------------------------ mobile: un pannello per schermo */
+@media (max-width: 700px) {
+	:root { --pw: 100vw; --gap: 8px; }
+	.strip__clip { clip-path: inset(18% 12% 18% 12% round 16px); }
+	.panel__media img { left: -15%; width: 130%; }
+	.panel__title { left: 6%; bottom: 168px; font-size: 29vw; }
+	.panel__tag { left: 16px; top: 64px; font-size: 12px; }
+	.panel__note { left: 7%; right: auto; bottom: 118px; text-align: left; font-size: 14px; max-width: 28ch; }
+	.bar { bottom: 58px; padding: 8px 12px; gap: 10px; }
+	.bar__segs i { width: 22px; }
+}

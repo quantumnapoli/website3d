@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>148 · Letter Flip Hover</title>
+		<link rel="stylesheet" href="../_vendor/demo-chrome.css">
+		<link rel="stylesheet" href="assets/style.css">
+	</head>
+	<body>
+		<p class="demo-label"><b>148</b>Letter Flip Hover</p>
+		<p class="demo-hint">Passa sulle voci entrando da destra o da sinistra · tocca su mobile</p>
+
+		<header class="top">
+			<a class="logo" href="#" aria-label="NUDO, pagina iniziale">
+				<svg viewBox="0 0 120 28" aria-hidden="true"><text x="0" y="22">NUDO</text></svg>
+			</a>
+			<nav class="top__nav" aria-label="Servizio">
+				<a href="#" class="chip"><span class="lf">Negozio</span></a>
+				<a href="#" class="chip"><span class="lf">Accedi</span></a>
+			</nav>
+		</header>
+
+		<main class="menu">
+			<p class="menu__kicker">Indice · luci da tavolo, fatte a mano</p>
+
+			<!-- ogni voce: numero, etichetta divisa in lettere da script.js (aria-label sul contenitore), nota a destra -->
+			<ul class="list">
+				<li><a href="#" class="item" data-img="collezione"><span class="item__n">01</span><span class="item__t lf">Collezione</span><span class="item__d">Lampade da tavolo, da terra, da parete</span><i class="item__a" aria-hidden="true"></i></a></li>
+				<li><a href="#" class="item" data-img="materiali"><span class="item__n">02</span><span class="item__t lf">Materiali</span><span class="item__d">Vetro soffiato, ottone, ceramica</span><i class="item__a" aria-hidden="true"></i></a></li>
+				<li><a href="#" class="item" data-img="laboratorio"><span class="item__n">03</span><span class="item__t lf">Laboratorio</span><span class="item__d">Come nasce un paralume</span><i class="item__a" aria-hidden="true"></i></a></li>
+				<li><a href="#" class="item" data-img="progetti"><span class="item__n">04</span><span class="item__t lf">Progetti</span><span class="item__d">Luce per case, negozi, alberghi</span><i class="item__a" aria-hidden="true"></i></a></li>
+				<li><a href="#" class="item" data-img="diario"><span class="item__n">05</span><span class="item__t lf">Diario</span><span class="item__d">Appunti dal banco di lavoro</span><i class="item__a" aria-hidden="true"></i></a></li>
+				<li><a href="#" class="item" data-img="visite"><span class="item__n">06</span><span class="item__t lf">Visite</span><span class="item__d">Lo studio, su appuntamento</span><i class="item__a" aria-hidden="true"></i></a></li>
+				<li><a href="#" class="item" data-img="contatti"><span class="item__n">07</span><span class="item__t lf">Contatti</span><span class="item__d">Scrivici, rispondiamo noi</span><i class="item__a" aria-hidden="true"></i></a></li>
+			</ul>
+
+			<figure class="preview" aria-hidden="true">
+				<div class="preview__stack"></div>
+				<figcaption class="preview__cap"><span class="preview__n">01</span><span class="preview__t">Collezione</span></figcaption>
+			</figure>
+
+			<div class="actions">
+				<a href="#" class="btn btn--pieno"><span class="lf">Prenota una visita</span></a>
+				<a href="#" class="btn btn--linea"><span class="lf">Scarica il catalogo</span></a>
+				<a href="#" class="btn btn--testo"><span class="lf">Scrivici</span></a>
+			</div>
+		</main>
+
+		<script src="../_vendor/gsap.min.js"></script>
+		<script src="assets/script.js"></script>
+	</body>
+</html>

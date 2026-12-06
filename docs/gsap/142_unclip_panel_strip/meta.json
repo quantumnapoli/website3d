@@ -1,0 +1,15 @@
+{
+  "id": "142",
+  "slug": "unclip_panel_strip",
+  "nome": "Unclip Panel Strip",
+  "titolo": "Striscia di pannelli che si apre e scorre di lato",
+  "descrizione": "In una sezione fissata una striscia di cinque pannelli fotografici entra ritagliata in una finestra stretta (clip-path) e si apre fino a tutta larghezza, poi scorre in orizzontale con lo scroll. Dentro ogni pannello la foto va più piano e il titolo enorme più veloce, tanto da uscire dal bordo e passare sopra il pannello accanto; etichetta in alto e barra di avanzamento a segmenti. Adatto a sezioni «luoghi», «ambienti», casi d'uso.",
+  "fonte": "Oryzo",
+  "ref": "O13",
+  "ispirato_a": "Striscia orizzontale di pannelli",
+  "attivazione": ["scroll", "pin", "scrub"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "css"],
+  "mobile": "adattato",
+  "note_mobile": "Un pannello per schermo: lo scroll verticale nativo diventa orizzontale e uno snap morbido (nel verso dello scroll) aggancia ogni pannello.",
+  "poster_shot": { "scrollFrac": 0.36, "wait": 1500, "after": 800 }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "138",
+  "slug": "wearable_frame_gallery",
+  "nome": "Wearable Frame Gallery",
+  "titolo": "Galleria che scorre dietro una cornice ferma",
+  "descrizione": "In una sezione fissata una cornice tratteggiata resta al centro e dieci foto le scorrono dietro con un indice continuo guidato da una molla: arrivano ruotate e ingrandite, si raddrizzano al centro e ripartono storte. Ai lati due strisce di miniature (già viste e prossime) entrano ed escono di mezzo schermo; una foto è un piccolo video su canvas che gira solo al centro, una ha una barra tipo chat che la sostituisce con la sua variante, una mostra un avviso che sale dal basso. Adatto a cataloghi di prodotto in uso, lookbook, collezioni.",
+  "fonte": "Oryzo",
+  "ref": "O4",
+  "ispirato_a": "Galleria «indossabile»",
+  "attivazione": ["scroll", "pin", "click", "touch"],
+  "tecnica": ["gsap", "scrolltrigger", "lenis", "canvas2d", "css", "svg"],
+  "mobile": "adattato",
+  "note_mobile": "Cornice più alta e una sola striscia di miniature sotto, centrata sulla foto corrente; lo scroll nativo guida il pin e «Invia» funziona al tocco.",
+  "poster_shot": { "scrollFrac": 0.42, "wait": 1500, "after": 800 }
+}
