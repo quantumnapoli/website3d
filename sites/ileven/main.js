@@ -167,8 +167,8 @@ if (!reduced) {
     .from(heroLines, { yPercent: 115, duration: 1.4, stagger: 0.09 }, 0.2)
     .from('.hero__lede', { y: 24, autoAlpha: 0, duration: 1.2 }, 0.65)
     .from('.hero__cta > *', { y: 20, autoAlpha: 0, duration: 1, stagger: 0.08 }, 0.8)
-    .from('.hero__foot', { autoAlpha: 0, duration: 1.2 }, 1.1)
-    .from('.nav', { y: -20, autoAlpha: 0, duration: 1 }, 0.4);
+    .from('.hero__foot', { autoAlpha: 0, duration: 1.2 }, 1.1);
+  if (!withPro) heroIntro.from('.nav', { y: -20, autoAlpha: 0, duration: 1 }, 0.4);
 }
 
 /* ---------------- reveal generici ---------------- */
@@ -244,12 +244,18 @@ if (pro) {
   vid.addEventListener('loadedmetadata', layout);
   window.addEventListener('resize', layout);
 
-  // seek al massimo uno per frame, mai in coda a un seek in corso
-  let tWant = 0;
+  // seek al massimo uno per frame, mai in coda a un seek in corso.
+  // Fermi in cima ("We are Ileven") il video respira: va avanti e indietro sui primi fotogrammi, dove la crepa
+  // si accende, così si capisce subito che sotto c'è qualcosa che si muove. Appena parte lo scroll si spegne.
+  let tWant = 0, idle = 0;
+  const IDLE_AMP = 0.75, IDLE_T = 3.2; // secondi di video percorsi, durata di un andata e ritorno
+  const idleOn = { v: 0 };
+  if (!reduced) bootDone.then(() => gsap.to(idleOn, { v: 1, duration: 1.2, ease: 'power2.out' }));
   vid.pause();
-  gsap.ticker.add(() => {
+  gsap.ticker.add((time) => {
     if (!vid.duration || vid.seeking || vid.readyState < 1) return;
-    const t = Math.min(vid.duration - 0.04, tWant * vid.duration);
+    const wob = (0.5 - 0.5 * Math.cos((time * Math.PI * 2) / IDLE_T)) * IDLE_AMP * idle * idleOn.v;
+    const t = Math.min(vid.duration - 0.04, tWant * vid.duration + wob);
     if (Math.abs(vid.currentTime - t) > 1 / 48) vid.currentTime = t;
   });
 
@@ -272,12 +278,30 @@ if (pro) {
     bootDone.then(() => gsap.to(first, { yPercent: 0, duration: 1.3, ease: 'expo.out', stagger: 0.09, delay: 0.25 }));
   }
 
+  const navEl = $('.nav');
+  let navOut = null, navReady = false;
+  const navAway = (out) => {
+    if (out === navOut) return;
+    navOut = out;
+    if (!navReady) return; // prima della fine del caricamento si registra solo lo stato voluto
+    gsap.to(navEl, { yPercent: out ? -110 : 0, autoAlpha: out ? 0 : 1, duration: reduced ? 0 : out ? 0.45 : 0.8, ease: out ? 'power2.in' : 'expo.out', overwrite: 'auto' });
+  };
+  // all'apertura la barra entra dall'alto, insieme alla prima frase
+  gsap.set(navEl, { autoAlpha: 0, yPercent: -40 });
+  bootDone.then(() => {
+    navReady = true;
+    gsap.to(navEl, { autoAlpha: navOut ? 0 : 1, yPercent: navOut ? -110 : 0, duration: reduced ? 0 : 1, ease: 'expo.out', delay: reduced ? 0 : 0.4, overwrite: 'auto' });
+  });
+
   // il segno di particelle sotto quello del video: frontale, fermo, stesse dimensioni
   const proFit = { src: 'pro', ks: [1], x: 0, y: 0, w: 1, h: 1, flat: true, mix: 1, grow: 10 }; // grow alto: la dimensione la decide solo il riquadro del segno
   syncPro = (p) => {
     const sm = (a, b) => sstep(a, b, p);
     sound.prologue(p);
     tWant = clamp01(p / 0.74);
+    idle = 1 - sm(0.002, 0.03);
+    // la barra di navigazione si ritira appena parte lo scroll e torna quando arriva il segno (o in cima)
+    navAway(p > 0.012 && p < 0.86);
     for (const c of cues) c.style.opacity = (1 - sm(0.01, 0.05)).toFixed(3);
     lineTl.progress(clamp01(p));
     // dissolvenza in particelle: una linea a −26° attraversa il segno da sinistra a destra

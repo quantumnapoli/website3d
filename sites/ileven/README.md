@@ -613,6 +613,18 @@ Nel piè di pagina, sulla riga del copyright: a destra su desktop, sotto su mobi
 (nuova scheda). Nella stessa occasione l'indicatore di capitolo fisso in basso a sinistra si ritira quando entra la riga
 del copyright (classe `at-foot`), perché prima ci finiva sopra.
 
+### Prologo: video che respira in cima, barra che si ritira (richiesta: "quando arrivi a We are Ileven il video va avanti e indietro per qualche frame… quando parte lo scroll l'header deve sparire fino al logo o finché non si torna su")
+
+- **Video in attesa.** Fermi in cima, il video va avanti e indietro sui primi 0,75 s (la crepa che si accende d'arancio),
+  un andata e ritorno ogni 3,2 s: si capisce subito che sotto c'è qualcosa che si muove. Parte a fine caricamento,
+  si spegne dolcemente nei primi passi di scroll e riprende se si torna in cima. Spento con `prefers-reduced-motion`.
+- **Barra di navigazione.** Visibile in cima insieme a "We are Ileven", si ritira verso l'alto appena parte lo scroll
+  (oltre l'1,2% del prologo) e torna quando arriva il segno (86%), nella hero e se si risale fino in cima. Prima era
+  nascosta per tutto il prologo e compariva solo con la hero.
+- Verifiche desktop 1440×900 e iPhone 13: posizione del video campionata in cima (0,74 → 0,01 → 0,07 s, oscilla),
+  barra visibile in cima / nascosta al 20% / visibile al 90% e nella hero / nascosta risalendo al 40% / visibile in
+  cima; nessun errore JS.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale
