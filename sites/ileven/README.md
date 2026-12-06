@@ -1,0 +1,484 @@
+# Ileven — Il segno "//": sistemi che non si fermano
+
+Sito istituzionale di **Ileven S.r.l.s.** (consulenza tecnologica, Napoli). A differenza degli altri progetti della repo
+non è un concept dimostrativo per un brand terzo: è il nuovo sito della società del committente.
+
+## Prompt del progetto
+
+> MASTER PROMPT — ILEVEN
+> The Next Dimension of Technology Consulting
+>
+> 1. Missione
+> Progetta e sviluppa un sito web completamente nuovo per Ileven, società di consulenza tecnologica specializzata nell'innovazione, nelle infrastrutture IT e nella trasformazione digitale delle imprese.
+> Il risultato non deve essere un semplice sito corporate, ma un'esperienza digitale immersiva, contemporanea, sofisticata e tecnologicamente sorprendente.
+> L'obiettivo è realizzare un sito di livello Awwwards, capace di competere visivamente con i migliori studi digitali e le più innovative società tecnologiche internazionali.
+> Il sito stesso deve rappresentare una dimostrazione delle competenze tecnologiche dell'azienda.
+>
+> 2. Analisi preliminare
+> Prima di iniziare,
+>
+> * Logo ufficiale: https://www.ileven.net/wp-content/uploads/2021/01/ileven_logo.png
+>
+> Analizza inoltre i siti delle quattro aziende partner:
+>
+> * Key Partner — http://keypartner.com/
+> * Investech — https://www.investech.it/
+> * Newsoft — https://www.newsoftitalia.com/
+> * Hoverture — https://hoverture.com/it/
+>
+> Studia il loro posizionamento, i servizi, le competenze tecnologiche, i settori di riferimento e le soluzioni offerte.
+> Utilizza queste informazioni per costruire un'offerta commerciale coerente per Ileven, valorizzando l'ecosistema di competenze e collaborazioni.
+> Non replicare il design dei partner e non inventare certificazioni, clienti, numeri aziendali o competenze non verificabili. Distingui le competenze dirette di Ileven da quelle accessibili attraverso il suo network.
+>
+> 3. Direzione creativa
+> Agisci come un team composto da:
+>
+> * Executive Creative Director.
+> * Senior Digital Art Director.
+> * UX/UI Designer specializzato in esperienze immersive.
+> * Creative Developer specializzato in GSAP.
+> * Three.js e WebGL Developer.
+> * Senior Full-Stack Developer.
+> * Motion Designer.
+> * B2B Technology Copywriter.
+>
+> Definisci autonomamente una direzione artistica originale, costruita intorno all'identità di Ileven.
+> Il sito deve comunicare:
+>
+> * Innovazione.
+> * Competenza tecnologica.
+> * Affidabilità.
+> * Connessione tra sistemi.
+> * Capacità di gestire la complessità.
+> * Evoluzione continua.
+> * Visione strategica.
+>
+> Crea un linguaggio visivo proprietario, possibilmente ispirato alla geometria del logo, al concetto di connessione, all'elaborazione dei dati o alla trasformazione della complessità in soluzioni.
+> Evita qualsiasi estetica da template tecnologico generico.
+> Non utilizzare robot umanoidi, cervelli digitali, fotografie stock di persone davanti ai computer, piogge di codice, circuiti luminosi banali o elementi futuristici privi di significato.
+> Il design deve essere estremamente pulito, editoriale, premium e riconoscibile.
+>
+> 4. Hero section — L'effetto WOW
+> La hero section deve essere il momento più memorabile dell'intero sito.
+> Progetta un'esperienza a schermo intero con un elemento visivo centrale, dinamico, tridimensionale e interattivo.
+> Non limitarti a inserire un video di sfondo o una semplice animazione decorativa.
+> Crea un vero sistema visivo che possa evolversi attraverso lo scroll, reagire ai movimenti del cursore e trasformarsi durante la navigazione.
+> Puoi esplorare liberamente:
+>
+> * Sistemi particellari tridimensionali.
+> * Architetture digitali generative.
+> * Strutture geometriche dinamiche.
+> * Flussi di dati che assumono forme riconoscibili.
+> * Morphing tra oggetti e configurazioni.
+> * Ambienti tridimensionali procedurali.
+> * Deformazioni attraverso shader personalizzati.
+> * Sistemi di connessioni intelligenti.
+> * Trasformazioni ispirate al logo Ileven.
+>
+> Scegli un concept dominante e sviluppalo in maniera impeccabile, evitando di sovrapporre effetti differenti senza una logica narrativa.
+> La hero deve avere una forte componente tipografica, una headline memorabile, una breve descrizione e una CTA elegante.
+> Possibili direzioni di copy, da utilizzare come ispirazione:
+> Complexity. Simplified.
+> Technology beyond boundaries.
+> Engineering what's next.
+> We connect. We transform. We evolve.
+> Elabora autonomamente il payoff definitivo, coerentemente con il posizionamento aziendale.
+>
+> 5. Scroll experience
+> Costruisci l'intera homepage come un racconto visivo continuo.
+> Non voglio una successione di sezioni indipendenti con animazioni standard in entrata.
+> Voglio che lo scroll accompagni l'utente attraverso un'evoluzione dell'esperienza, con elementi che si trasformano, cambiano prospettiva, si scompongono e si ricompongono.
+> Utilizza GSAP e ScrollTrigger come fondamento dell'intero sistema di animazione.
+> Implementa, dove opportuno:
+>
+> * Scroll-driven storytelling.
+> * Scroll scrubbing.
+> * Pinned sections.
+> * Transizioni cinematografiche.
+> * Morphing geometrico.
+> * Animazioni tipografiche avanzate.
+> * Text masking e clipping.
+> * Parallax multilivello.
+> * Movimenti di camera tridimensionali.
+> * Transizioni fluide tra ambienti e sezioni.
+> * Microinterazioni contestuali.
+> * Magnetic buttons.
+> * Animazioni sincronizzate tra contenuto HTML e scene WebGL.
+>
+> Le animazioni devono avere una direzione narrativa precisa, non essere semplicemente decorative.
+> Ogni transizione deve sembrare parte di un unico sistema progettato su misura.
+>
+> 6. Architettura della homepage
+> Definisci autonomamente la struttura definitiva, utilizzando come riferimento il seguente percorso narrativo.
+> 01 — Hero / The first impression
+> Una presentazione immersiva dell'identità Ileven.
+> 02 — Who we are
+> Presentazione sintetica della società, del suo approccio consulenziale e della capacità di accompagnare le aziende nell'evoluzione tecnologica.
+> Utilizza una composizione editoriale, con grandi elementi tipografici e animazioni integrate.
+> 03 — What we do
+> Presentazione delle principali aree di competenza attraverso un'esperienza interattiva, evitando la classica griglia di card con icone.
+> Valuta un sistema tridimensionale, una composizione modulare dinamica oppure un ambiente che cambia configurazione in funzione del servizio selezionato.
+> 04 — Technology ecosystem
+> Rappresentazione dell'interconnessione tra infrastrutture, dati, applicazioni, sicurezza e innovazione.
+> Questa sezione deve far comprendere visivamente come competenze differenti possano convergere in un unico ecosistema tecnologico.
+> 05 — Our approach
+> Racconta il metodo di lavoro attraverso un percorso dinamico:
+>
+> * Analyze.
+> * Design.
+> * Build.
+> * Secure.
+> * Evolve.
+>
+> Adatta il metodo alle informazioni effettivamente disponibili sull'azienda.
+> 06 — Stronger together
+> Presenta l'ecosistema dei quattro partner:
+>
+> * Key Partner.
+> * Investech.
+> * Newsoft.
+> * Hoverture.
+>
+> Recupera i loghi ufficiali e costruisci una sezione elegante, autorevole e visivamente integrata nel racconto.
+> Non utilizzare un semplice carosello di loghi. Valuta una rappresentazione dinamica del network, mantenendo comunque la riconoscibilità dei singoli marchi.
+> 07 — Let's build what's next
+> Chiusura ad alto impatto visivo, con una CTA commerciale chiara e un sistema di contatto essenziale.
+> Anche il footer deve essere progettato come parte integrante dell'esperienza.
+>
+> 7. Aree di competenza
+> Organizza l'offerta commerciale in macroaree, verificandone la coerenza con le competenze effettive di Ileven e dei suoi partner.
+> Possibili aree:
+>
+> * Data & Database Management: architetture dati, database administration, migrazione, ottimizzazione e performance.
+> * Cloud & Infrastructure: infrastrutture cloud, ambienti ibridi, modernizzazione e scalabilità.
+> * DevOps & Automation: CI/CD, containerizzazione, orchestrazione e automazione dei processi.
+> * Cybersecurity: protezione delle infrastrutture, sicurezza applicativa, governance e gestione dei rischi.
+> * Software Engineering: sviluppo applicativo, integrazione di sistemi e modernizzazione software.
+> * Data & Artificial Intelligence: valorizzazione dei dati, analytics, automazione intelligente e soluzioni AI.
+> * Digital Transformation: consulenza strategica, evoluzione tecnologica e ottimizzazione dei processi.
+> * IT Consulting & Managed Services: supporto specialistico, gestione operativa e competenze tecnologiche.
+>
+> Non trasformare il sito in un catalogo infinito di tecnologie.
+> Raggruppa i servizi in maniera strategica, comprensibile anche a CEO, CIO, CTO e decision maker aziendali.
+>
+> 8. Design system
+> Costruisci un design system proprietario partendo dal logo ufficiale.
+> Definisci:
+>
+> * Palette cromatica.
+> * Tipografia primaria e secondaria.
+> * Gerarchia tipografica.
+> * Griglia e spaziature.
+> * Linguaggio geometrico.
+> * Componenti interattivi.
+> * Sistema di animazioni.
+> * Materiali e illuminazione 3D.
+> * Stati di interazione.
+> * Transizioni tra pagine.
+> * Comportamenti responsive.
+>
+> Privilegia grandi titoli, ampi spazi, composizioni asimmetriche controllate e contrasti visivi sofisticati.
+> Non abusare di gradienti, glow, glassmorphism, bordi arrotondati e card.
+> Il risultato deve sembrare progettato da un art director, non generato automaticamente da un'intelligenza artificiale.
+>
+> 9. Stack tecnologico
+> Utilizza le tecnologie più appropriate per raggiungere il massimo livello qualitativo:
+>
+> * Next.js.
+> * React.
+> * TypeScript.
+> * GSAP.
+> * ScrollTrigger.
+> * Three.js.
+> * React Three Fiber, se utile.
+> * WebGL.
+> * GLSL custom shaders, dove necessario.
+> * Lenis o un sistema equivalente di smooth scrolling, se compatibile con accessibilità e performance.
+>
+> GSAP deve essere il cuore del sistema di animazione.
+> Three.js e WebGL devono essere utilizzati quando producono un reale valore visivo o narrativo.
+> Privilegia animazioni procedurali e rendering in tempo reale rispetto a video preregistrati, quando tecnicamente opportuno.
+> Non introdurre dipendenze inutili o tecnologie ridondanti.
+>
+> 10. Mobile experience
+> Non realizzare semplicemente una versione ridotta del sito desktop.
+> Progetta un'esperienza mobile dedicata, mantenendo la stessa identità visiva e lo stesso impatto emozionale.
+> Adatta:
+>
+> * Complessità delle scene tridimensionali.
+> * Densità delle particelle.
+> * Movimenti di camera.
+> * Interazioni touch.
+> * Comportamento dello scroll.
+> * Dimensioni tipografiche.
+> * Tempi delle animazioni.
+>
+> Il sito deve risultare fluido, leggibile e utilizzabile anche su dispositivi non particolarmente potenti.
+>
+> 11. Performance, accessibilità e qualità
+> L'esperienza deve essere spettacolare, ma deve funzionare come un vero sito aziendale.
+> Prevedi:
+>
+> * Caricamento progressivo degli asset.
+> * Lazy loading delle scene 3D.
+> * Adattamento dinamico della qualità del rendering.
+> * Ottimizzazione di texture e geometrie.
+> * Fallback per dispositivi senza WebGL.
+> * Supporto a prefers-reduced-motion.
+> * Accessibilità WCAG 2.2 AA.
+> * SEO tecnica e contenuti semanticamente strutturati.
+> * Core Web Vitals ottimizzati.
+> * Form di contatto funzionante e validato.
+> * Assenza di errori JavaScript.
+> * Corretta gestione del ciclo di vita delle animazioni e delle risorse GPU.
+>
+> Non sacrificare leggibilità, navigabilità o conversione per ottenere un effetto spettacolare.
+>
+> 12. Processo creativo e operativo
+> Prima di implementare il sito:
+>
+> 1. Analizza l'azienda e i partner.
+> 2. Elabora tre concept creativi radicalmente differenti.
+> 3. Valutali per originalità, coerenza, impatto visivo, fattibilità e performance.
+> 4. Seleziona autonomamente il concept più forte.
+> 5. Definisci la direzione artistica.
+> 6. Progetta la hero e lo storyboard delle animazioni.
+> 7. Definisci l'architettura dei contenuti.
+> 8. Sviluppa l'esperienza completa.
+> 9. Esegui test desktop e mobile.
+> 10. Analizza criticamente il risultato e migliora tutte le sezioni che non raggiungono lo standard qualitativo richiesto.
+>
+> Non fermarti alla progettazione, alla descrizione del concept o alla generazione di un mockup.
+> Realizza concretamente il sito completo e funzionante.
+>
+> 13. Criteri finali di accettazione
+> Il progetto non può considerarsi concluso se:
+>
+> * Sembra un template corporate.
+> * La hero non produce un impatto immediato.
+> * Le animazioni sono prevedibili.
+> * Le sezioni sembrano scollegate.
+> * Il 3D è puramente decorativo.
+> * La versione mobile è mediocre.
+> * Il posizionamento aziendale non è comprensibile.
+> * Il sito è spettacolare ma commercialmente inefficace.
+>
+> Hai piena libertà creativa per superare le indicazioni di questo brief, purché il risultato sia coerente con l'identità aziendale.
+> Non cercare di realizzare semplicemente un bel sito.
+> Crea un'esperienza digitale che faccia percepire Ileven come una società tecnologica proiettata nel futuro.
+> Un sito che un potenziale cliente, dopo averlo visitato, difficilmente possa dimenticare.
+
+## Come questo prompt si concilia con le regole della repo
+
+Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF. Dove il prompt contraddice le regole generali vince il prompt.
+
+| Regola generale | Decisione per Ileven | Motivo |
+|---|---|---|
+| Video Higgsfield MAGI-2 obbligatorio | **Nessun video**: tutto il visivo è rendering in tempo reale (particelle + GLSL) | §9: "Privilegia animazioni procedurali e rendering in tempo reale rispetto a video preregistrati"; §4: "Non limitarti a inserire un video di sfondo" |
+| Next.js, React, TypeScript (§9 del prompt) | **HTML/CSS/JS statici** con moduli ES, Three.js r170, GSAP + ScrollTrigger, Lenis, GLSL | La repo non ha build step (CLAUDE.md); §9 chiede di non introdurre dipendenze inutili. React avrebbe aggiunto peso senza valore visivo: l'intera scena è una sola draw call guidata da GSAP |
+| Nessun form, nessun dato raccolto (BRIEF §2) | **Form di contatto reale** con Netlify Forms, validazione e fallback mailto | §11: "Form di contatto funzionante e validato" |
+| `noindex` e concept-note (BRIEF §2) | **Indicizzabile**, canonical su `https://www.ileven.net/`, JSON-LD `Organization`, nessuna concept-note | È il sito reale della società; §11 chiede SEO tecnica |
+| CTA verso il sito ufficiale | CTA verso il form di contatto | È il sito ufficiale |
+
+## Analisi (fonti lette il 05/12/2026)
+
+**Ileven** — ileven.net (pagine home, chi siamo, contattaci) + profilo fornito dal committente.
+- Dal sito: nasce nel 2005 come agenzia di web design; dal 2011 hosting, servizi web, programmazione di sistemi e
+  assistenza server; dal 2014 "Ileven di Morgante Vincenzo". Sede in Napoli, email info@ileven.net, hosting su ileven.cloud.
+  "Analizzare il problema è la fase più complessa che affrontiamo" (ripreso nel copy).
+- Dal committente (oggi Ileven S.r.l.s.): DBA multipiattaforma Oracle 9i→23ai, SQL Server 2005→2022, MySQL/MariaDB,
+  PostgreSQL, MongoDB; alta affidabilità e DR (Oracle RAC + Data Guard, GoldenGate, PostgreSQL Patroni + Streaming Replication,
+  clustering SQL Server); incident management in SLA (ServiceNow, Remedy BMC, GLPI); Linux RHEL/Debian/SUSE, Windows Server,
+  AIX, Solaris; NoSQL (MongoDB, Redis, Elasticsearch), BI, piattaforme web ad alto traffico; PHP, WordPress, Magento, Laravel.
+  Oltre 25 anni di esperienza IT del fondatore. I grandi clienti del profilo (Enel, A2A, Regione Campania…) sono esperienze
+  personali come consulente tramite system integrator: **non** sono citati come clienti Ileven.
+
+**Key Partner** — keypartner.com. "Where Competence is Key — Soluzioni e servizi cross-industry per l'evoluzione digitale delle
+imprese". Divisioni Consulting, Digital, Cyber, Defence & Security; soluzioni Consulting, Digital Applications, Cyber Security,
+Interoperability, Advanced Analytics, Hyperautomation, Cloud Migration; FinOps. Sedi Roma, Milano, Termoli. PMI innovativa.
+
+**Investech** — investech.it. "Innovazione al servizio della crescita". Investech S.p.A.: consulenza IT, Cybersecurity, Cloud
+Computing & DevOps, Mobile & Web Development, SAP, System Administration, AI & ML, BI & Big Data, UX/UI. "Più di 15 anni di
+esperienza nel settore IT". Investech Academy.
+
+**Newsoft** — newsoftitalia.com. NewSoft s.r.l., Casoria (NA). "Con oltre vent'anni di esperienza in System Integration,
+offriamo soluzioni innovative per mercati in crescita come Finanza, Industria e Pubblica Amministrazione." Consulenza IT,
+IT Transformation e Project Management, factory di sviluppo, Mainframe IBM / AS400, Java, Angular, app mobile.
+
+**Hoverture** — hoverture.com/it. "Dalla strategia al marketing. Dalla piattaforma al dato. Dal cloud ai processi aziendali."
+Expertise: Customer Experience & Digital Marketing, AI Data & Automation, Software Development & Integration, Cloud Security &
+Operations, Odoo. Partner tecnologici tra cui Oracle, MongoDB, Azure, Google Cloud. Gruppo Symphonie Partners.
+
+**Offerta risultante** (sei aree, con la distinzione richiesta dal prompt):
+
+| Area | Fonte | Etichetta nel sito |
+|---|---|---|
+| Data & Database | Ileven | Competenza diretta |
+| Alta affidabilità & DR | Ileven | Competenza diretta |
+| Infrastrutture & Managed Services | Ileven (+ ileven.cloud) | Competenza diretta |
+| Software & Piattaforme | Ileven + Newsoft/Investech/Hoverture | Diretta + network |
+| Cybersecurity | Key Partner, Investech, Hoverture | Tramite network |
+| Cloud, Data & AI | Key Partner, Investech, Hoverture | Tramite network |
+
+## Tre concept valutati
+
+| | A. **Il segno //** | B. Architettura dei dati | C. Campo tipografico |
+|---|---|---|---|
+| Idea | Le due barre parallele del logo diventano un campo di particelle che lo scroll ricompone in ogni configurazione del racconto (database, repliche, reticolo, rete, percorso, costellazione, wordmark) | Un edificio procedurale di lastre e corridoi: la camera attraversa "stanze" (dati, rete, sicurezza) | Solo tipografia in shader: titoli che si scompongono in glifi e si ricompongono |
+| Legame col brand | Fortissimo: "11" / "//", due linee = primario e replica, l'alta affidabilità è il mestiere di Ileven | Medio (generico "tech architecture") | Debole col logo |
+| Originalità | Alta: il logo è il materiale di ogni scena | Media | Alta ma fredda |
+| Impatto / leggibilità | Alto, con il testo sempre in HTML | Alto, ma testo difficile sopra ambienti pieni | Medio |
+| Performance | Ottima: una geometria, una draw call, morph in GPU | Pesante (geometrie, ombre) | Buona |
+| **Voto** | **9** | 6.5 | 6 |
+
+Scelto **A**. Payoff: **"Sistemi che non si fermano."** (hero) — firma in chiusura **"Engineering what never stops."**
+Il segno ha anche una lettura di mestiere, scritta nel sito: *"Due linee parallele. Ogni sistema critico ha un gemello pronto a
+subentrare: primario e replica, produzione e disaster recovery, sempre allineati."*
+
+## Design system
+
+- **Palette** (dal logo): inchiostro `#060a12`, navy `#02294a`, arancio `#e95a1a` (hover `#ff7a3d`), testo `#eef1f5`,
+  secondario `#93a0b3` (6.9:1 sul fondo), carta `#eceff3` con testo `#0b1626` per il capitolo "Chi siamo".
+- **Tipografia**: Archivo variabile (asse `wdth` 100→118: espanso nei titoli, normale nel testo) + Geist Mono per etichette,
+  numeri e dati tecnici. Titoli 0.9–0.98 di interlinea, tracking negativo.
+- **Geometria**: l'inclinazione delle barre del logo (26° dalla verticale) è l'unico angolo del sistema: pulsanti a
+  parallelogramma, tagli obliqui di sezione (clip-path animato), cursore a barra, marker delle tab e della timeline.
+- **Griglia**: margini `clamp(20px, 4.2vw, 72px)`, composizioni asimmetriche (colonna testo 34% / scena 66% nei servizi).
+- **Materiali e luce 3D**: particelle additive su fondo scuro, due temperature (luce fredda `#c7d5e8`, arancio `#ff7a36`),
+  pulviscolo tenue per la profondità, impulsi di luce che scorrono lungo le forme (il "dato" che passa).
+- **Stati**: hover magnetico sui CTA, riempimento del parallelogramma, sottolineature che entrano da sinistra, focus arancio
+  2px con offset su tutto, `aria-current` nella nav, campi del form con bordo arancio / errore corallo.
+- **Transizioni tra ambienti**: la hero resta ferma e la carta di "Chi siamo" la copre con un taglio obliquo mentre la camera
+  entra tra le due barre; lo stesso taglio porta dal finale ai contatti.
+
+## Storyboard
+
+| # | Sezione | Scroll | Campo 3D (stato `s`) | Tipografia / HTML | Transizione |
+|---|---|---|---|---|---|
+| 01 | Hero | pin senza spazio, 100vh | caos → **segno //** (intro 2.6 s), pointer che apre varchi, impulsi | titolo a righe mascherate, CTA magnetici | camera che entra tra le barre (dolly 10→3.2) |
+| 02 | Chi siamo | carta chiara sopra il canvas (3D spento) | — | titolo split word, parallasse a 3 piani (segno, testo, griglia), timeline 2005/2011/oggi, 3 dati | taglio obliquo che si raddrizza |
+| 03 | Cosa facciamo | pin 5×100vh, tab cliccabili | database → repliche → reticolo → strati → perimetro → rete neurale | pannello che cambia con l'area, badge diretta/network | morph con stagger e "volo" delle particelle |
+| 04 | Ecosistema | pin 160vh | cinque poli separati → connessi con raggi verso il centro | etichette HTML agganciate alla proiezione 3D dei poli, claim finale | convergenza |
+| 05 | Metodo | pin 320vh, scorrimento orizzontale | percorso con 5 anelli; la camera viaggia lungo la curva | tappe Analyze→Evolve allineate ai nodi proiettati | traveling laterale |
+| 06 | Partner | pin 90vh (desktop) | costellazione calcolata sulle card HTML: un nodo per logo, flussi verso il segno al centro; hover = nodo illuminato | 4 card con logo ufficiale, posizionamento, aree, link | il campo segue la sezione mentre entra |
+| 07 | Finale + contatti | pin del finale, contatti che lo coprono | **wordmark ileven //** completo | titolo split, CTA XL, form | taglio obliquo |
+| — | Footer | — | — | "Engineering what never stops." in parallasse, segno al tratto | — |
+
+## Fase 2 — sette momenti "wow" (richiesta del committente: "fai qualcosa di straordinario")
+
+Ogni aggiunta nasce dal concept "Il segno //" e dal mestiere di Ileven, non è un effetto applicato sopra.
+
+| # | Momento | Dove | Cosa succede | Mobile / accessibilità |
+|---|---|---|---|---|
+| 1 | **Simulazione di failover** | 03, area "Alta affidabilità & DR" | Pulsante "Simula un guasto sul primario": il database primario si spegne e cade (particelle rosse), il flusso di replica si interrompe, la replica diventa arancio e viene promossa, il vecchio primario si ricostruisce come replica e il flusso riparte in senso inverso. Etichette Primario/Replica agganciate in 3D sopra le pile, registro con i tempi della simulazione e nota "simulazione illustrativa" | Su mobile lo stato scorre nel pulsante e le etichette stanno sotto le pile; il registro è una regione `aria-live`; senza WebGL il registro funziona lo stesso |
+| 2 | **Console SQL** | tasto `/`, icona `>_` nella nav, link nel footer | Il sito si interroga come un database: `show tables;`, `select * from servizi;`, `select area from servizi where tipo like 'network';`, `select * from partner;`, `call failover();` (porta alla simulazione), `vai metodo`, `contatti`. Storico con ↑/↓, completamento con Tab, `drop table` rifiutato con ironia. I dati sono letti dal DOM della pagina: nessuna informazione duplicata o inventata | Dialog `aria-modal` con focus intrappolato ed Esc; comandi rapidi cliccabili per chi è da telefono; a schermo intero su mobile |
+| 3 | **Pozzo gravitazionale** | hero | Tieni premuto sul campo: il segno collassa in un vortice attorno al puntatore, con un nucleo che si accende; al rilascio un'onda d'urto elastica lo ricompone | Su touch: pressione lunga (280 ms), annullata se il dito scorre; disattivato con `prefers-reduced-motion` |
+| 4 | **Tipografia viva** | titolo della hero | Ogni lettera è un'istanza variabile di Archivo: vicino al puntatore si assottiglia (wght 700→300) e si stringe (wdth 114→75); dopo l'intro un'onda attraversa il titolo come invito | Il titolo resta un `h1` con `aria-label` completo; reagisce anche al tocco; spento in reduced motion |
+| 5 | **Inerzia dello scroll** | ovunque | La velocità di scroll stira il campo (le particelle restano indietro) e inclina i titoli verso l'angolo del logo (fino a ±7°, −26° è l'angolo del segno) | Calcolata dallo `scrollY`, quindi vale anche per lo scroll nativo su touch; spenta in reduced motion |
+| 6 | **Suono generativo** | icona a barre nella nav | Web Audio, nessun file: bordone basso che si apre col racconto, soffio legato alla velocità, note sulle aree e sulle tappe del metodo, allarme e accordo risolto nel failover, colpo sordo al rilascio della gravità | Spento di default, si attiva solo con un clic (`aria-pressed`) |
+| 7 | **Ecosistema reattivo** | 04 | Passando su un'etichetta, il polo corrispondente si illumina nel 3D | Le etichette non coprono più il testo della sezione e hanno un alone che le stacca dalle particelle |
+
+Altro: sui telefoni bassi (viewport sotto 760 px, come Safari con le barre) il segno della hero si sposta dietro il titolo,
+più tenue, invece di coprire l'occhiello.
+
+Verifiche fase 2: `test-sites.mjs --only=ileven` PASS; `perf.mjs` 56.9 fps, p95 33 ms, 0.1% di frame oltre 50 ms
+(invariato rispetto alla fase 1); nessun errore JS con WebGL, senza WebGL e con reduced motion; screenshot desktop
+1440×900 e mobile 390×664 di hero, gravità, onda d'urto, failover (inizio e fine), console, ecosistema.
+
+## Fase 3 — secondo giro di momenti "wow" ("secondo giro, scegli tu")
+
+Il filo è il mestiere del DBA: avvio, transazioni, repliche, scorciatoie da terminale.
+
+| # | Momento | Dove | Cosa succede | Mobile / accessibilità |
+|---|---|---|---|---|
+| 1 | **Avvio di sistema** | prima visita della sessione | Il sito si presenta come un server che si avvia: un registro con i tempi **reali** (ms dalla navigazione) dei passaggi che il browser sta compiendo (font, documento, three.js con la sua revisione, numero di particelle) e una percentuale; poi due pannelli si separano lungo l'angolo del segno (−26°) e parte l'intro della hero | Solo una volta per sessione (`sessionStorage`), mai con reduced motion; durata minima 1,1 s, uscita forzata a 4 s (6 s anche senza JS) |
+| 2 | **Il modulo come transazione** | 07, contatti | Mentre si scrive, accanto al modulo prende forma `BEGIN; INSERT INTO richieste (…) VALUES (…)`, con apici raddoppiati come in SQL e il conteggio dei caratteri. Con un campo non valido compare `ERRORE 23514: vincolo violato` + `ROLLBACK`; all'invio `COMMIT` e "1 riga inserita" | Il riquadro è `aria-hidden` (duplica il modulo); niente esce dal browser prima dell'invio; su mobile sta sotto il modulo |
+| 3 | **Tutto ha una replica** | cursore e barra dei capitoli | Il cursore ha un gemello che lo segue in ritardo, la barra di avanzamento ha una seconda linea che la insegue come una replica asincrona. Durante la simulazione di failover il cursore primario diventa rosso e la replica, promossa, si accende d'arancio | Il cursore replica solo con puntatore fine; la barra replica in reduced motion segue senza ritardo |
+| 4 | **Gravità nel finale** | 07, "Costruiamo quello che viene dopo" | Il pozzo gravitazionale vale anche sul segno del finale: tenendo premuto collassa in una sfera, al rilascio l'onda d'urto | Pressione lunga su touch; spento in reduced motion |
+| 5 | **Scorciatoie da sysadmin** | tastiera | `1`–`7` saltano ai capitoli, `S` accende il suono, `/` apre la console. Si spengono e riaccendono dalla console: `scorciatoie off` / `scorciatoie on` (salvato in `localStorage`) | Mai attive mentre si scrive in un campo, con modificatori o con la console aperta; disattivabili (WCAG 2.1.4) |
+| 6 | **Vibrazione** | telefoni Android | Allarme, promozione e risoluzione del failover, presa e rilascio della gravità, cambio di area hanno un impulso tattile | Solo dopo un'interazione dell'utente e dove `navigator.vibrate` esiste |
+| 7 | **Testi che si decodificano** | registri, indicatore dei capitoli | Le righe del boot, del registro di failover e il nome del capitolo in basso arrivano "decodificati" da glifi tecnici | Testo finale immediato in reduced motion |
+
+Verifiche fase 3: `test-sites.mjs --only=ileven` PASS; `perf.mjs` 58.1 fps, p95 16.8 ms, 0.2% di frame oltre 50 ms;
+nessun errore JS con WebGL, senza WebGL (il boot lo dichiara: "3D non disponibile: versione statica") e con reduced
+motion (niente boot); screenshot desktop 1440×900 e mobile iPhone 13 di boot, separazione dei pannelli, transazione in
+errore, cursore replica, gravità nel finale; scorciatoie verificate anche spente.
+
+## Fase 4 — leggibilità del 3D e schede di approfondimento (richiesta del committente)
+
+Richiesta: *"i testi si sovrappongono ai particellari"* e *"devi trovare il modo di aprire delle schede che approfondiscono
+quello detto in queste aree"*.
+
+**Niente più testo sotto le particelle.**
+- Servizi (desktop): la forma 3D non ha più posizione e scala fisse. `main.js` misura il riquadro libero tra il contatore
+  in alto, il titolo della sezione a sinistra e il pannello dell'area attiva; `field.js` (`state.fit`) adatta posizione e scala
+  usando l'ingombro reale della forma sullo schermo (rotazione, oscillazione e prospettiva comprese). Le misure si prendono a
+  refresh e cambio di area, non a ogni fotogramma.
+- Ecosistema: le etichette dei poli si posano **fuori** dalla sfera proiettata (a destra, sinistra, sopra o sotto, in
+  quest'ordine di preferenza verso l'esterno del pentagono) e scartano le posizioni che toccano altre sfere o il titolo.
+  Su mobile il pentagono sta tra il paragrafo e il fondo dello schermo.
+
+**Undici schede**: le sei aree di "Cosa facciamo" (link "Approfondisci" accanto al badge) e i cinque poli dell'ecosistema
+(le etichette sono link). Ogni scheda di area ha: quando serve, cosa facciamo / il ruolo di Ileven, il network con i partner
+(link ai siti), piattaforme, chi se ne occupa, CTA "Parliamo di …" che chiude la scheda e apre il modulo con l'area già
+selezionata. Le schede dei poli spiegano dove il polo tocca gli altri e rimandano alle aree che se ne occupano.
+Contenuti presi solo dall'analisi qui sopra (profilo del committente, ileven.net, siti dei partner): nessun cliente,
+numero o certificazione aggiunti.
+
+- La scheda entra da destra con un taglio obliquo; la pagina si dissolve e il campo 3D si sposta nello spazio libero a
+  sinistra (il polo della scheda resta acceso). Su mobile la scheda è a schermo intero.
+- `<dialog>` modale: focus sul titolo, Esc, clic fuori, frecce ← → tra le schede dello stesso gruppo.
+- Ogni scheda ha un indirizzo (`#scheda-alta-affidabilita`…): si può condividere, e il tasto Indietro la chiude.
+- Console: `scheda 01`…`06`, `scheda dati`, `scheda sicurezza`.
+- Senza JS le schede sono una sezione normale in fondo alla pagina (HTML statico, indicizzabile).
+
+Verifiche fase 4: screenshot a 1440×900, 1512×800 (laptop con barre del browser), 1920×1000 e iPhone 13 di tutte le aree
+e dell'ecosistema, schede aperte da servizi ed ecosistema; link diretto, Indietro, console, reduced motion e senza WebGL
+senza errori JS; `test-sites.mjs` PASS; `perf.mjs` ~52 fps, allineato alla versione precedente misurata nello stesso momento.
+
+## Checklist
+
+- [x] Nessun video (deroga motivata sopra): rendering procedurale in tempo reale
+- [x] Scena Three.js narrativa con camera movement (dolly nella hero, traveling nel metodo, parallasse col puntatore)
+- [x] Parallax multilivello (≥ 3 piani in "Chi siamo", camera + gruppo + HTML nelle altre sezioni)
+- [x] Morphing (13 configurazioni dello stesso campo, shader con stagger per particella)
+- [x] Transizioni non banali (tagli obliqui animati, zoom-through nel segno, convergenza, traveling)
+- [x] Reveal tipografici (righe mascherate, split per parole, parallasse tipografica nel footer)
+- [x] Sezioni pinned (hero, servizi, ecosistema, metodo, partner, finale)
+- [x] Illuminazione dinamica e profondità (impulsi, evidenziazione dei nodi, pulviscolo)
+- [x] Effetti particellari (46k desktop / 30k mid / 15k mobile, una draw call)
+- [x] Microinterazioni (cursore a barra obliqua, CTA magnetici, particelle che si scostano al puntatore e al tocco, hover partner)
+- [x] Fallback senza WebGL (logo statico, ecosistema e metodo in elenco) verificato
+- [x] `prefers-reduced-motion`: niente Lenis, intro immediata, niente drift né impulsi, niente transizioni CSS — verificato
+- [x] Caricamento: HTML e testo subito, Three.js importato dopo `load`, forme generate in idle, qualità adattiva (DPR poi densità)
+- [x] Form validato (errori inline con `aria-invalid`, focus sul primo errore, fallback mailto se l'invio fallisce)
+- [x] Zero errori JavaScript (`scripts/test-sites.mjs --only=ileven`: PASS)
+- [x] Screenshot desktop 1440×900 e mobile 390×844 controllati a ogni sezione
+
+## Stato e note
+
+- **Stato**: pubblicato su https://ileven.netlify.app (progetto Netlify `ileven`, siteId `b7348cc1-779d-49a0-8306-f45760a49d0f`).
+  Netlify Forms attivo: il form `contatti` è registrato con honeypot. Test remoto (`test-sites.mjs --remote`): PASS.
+  Dominio www.ileven.net non ancora collegato: canonical e og:image puntano già lì.
+- **Prestazioni** (`scripts/perf.mjs`, GPU software): 56 fps medi, 1.6% di frame > 33 ms, 0% > 50 ms, 1 long task da 58 ms.
+- **Da completare con il committente**:
+  - P.IVA, ragione sociale completa e sede legale di Ileven S.r.l.s. nel footer (obbligatori per legge, non trovati online:
+    il vecchio sito riporta la P.IVA della ditta individuale).
+  - Informativa privacy e cookie policy (il form chiede il consenso ma manca la pagina dell'informativa).
+  - Conferma dei testi dei partner e del loro uso dei loghi.
+  - Profili social (LinkedIn) da aggiungere a footer e JSON-LD, se esistono.
+- **Loghi**: Ileven dal file ufficiale (versione negativa ottenuta ricolorando il navy in bianco, senza ridisegnare);
+  Key Partner SVG bianco, Newsoft SVG bianco, Hoverture PNG negativo, Investech PNG: tutti dai rispettivi siti.
+
+### Autovalutazione
+
+| Criterio | Voto | Nota |
+|---|---|---|
+| Impatto visivo | 9 | la hero si forma dal caos in 2.6 s; il segno del logo è riconoscibile subito |
+| Originalità | 9 | il logo è il materiale di tutte le scene, non un decoro |
+| Fedeltà al brand | 9 | palette e geometria dal logo; nessun dato inventato |
+| Animazioni | 9 | un solo sistema, transizioni legate alla narrazione |
+| Storytelling | 9 | caos → segno → competenze → sistema → metodo → network → firma |
+| Fluidità | 9 | una draw call, morph in GPU, qualità adattiva |
+| Mobile | 8.5 | stessa regia con densità e inquadrature dedicate; i servizi su schermi bassi nascondono i tag tecnologici |
+| Efficacia commerciale | 9 | posizionamento chiaro in hero, CTA sempre visibile, form a 4 campi obbligatori |
