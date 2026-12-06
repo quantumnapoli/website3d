@@ -112,7 +112,8 @@ function goTo(id, focusForm = id === '#contatti') {
   if (focusForm) setTimeout(() => $('#f-nome').focus({ preventScroll: true }), reduced ? 50 : 1300);
   return true;
 }
-$$('a[href^="#"]').forEach((a) => {
+// i link delle schede di approfondimento hanno un comportamento proprio (vedi più sotto)
+$$('a[href^="#"]:not([data-sheet-open]):not([data-sheet-link]):not([data-sheet-cta])').forEach((a) => {
   a.addEventListener('click', (e) => { if (goTo(a.getAttribute('href'))) e.preventDefault(); });
 });
 
@@ -337,8 +338,9 @@ const hubEls = $$('[data-hubs] li');
 const claim = $('[data-eco-claim]');
 let ecoP = 0, ecoOn = false;
 ScrollTrigger.create({ trigger: eco, start: 'top bottom', end: 'top top', onUpdate: (self) => { T[6] = self.progress; updateS(); } });
+let ecoPinST = null;
 if (webgl) {
-  ScrollTrigger.create({
+  ecoPinST = ScrollTrigger.create({
     trigger: eco, start: 'top top', end: () => `+=${window.innerHeight * 1.6}`, pin: '.eco__pin', pinSpacing: true, refreshPriority: 8, anticipatePin: 1,
     onUpdate: (self) => { ecoP = self.progress; T[7] = clamp01((ecoP - 0.18) / 0.5); updateS(); },
   });
@@ -677,6 +679,48 @@ hubEls.forEach((el, i) => {
 });
 ScrollTrigger.create({ trigger: eco, start: 'top bottom', end: 'bottom top', onLeave: () => { state.hi = -1; }, onLeaveBack: () => { state.hi = -1; } });
 
+/* ---------------- servizi: il 3D sta nello spazio libero sopra il testo dell'area ---------------- */
+// Su schermi larghi e bassi la forma, a dimensione fissa, finiva sotto titolo e paragrafo: qui si misura il riquadro
+// libero tra il contatore in alto e il pannello attivo, e il campo vi adatta posizione e scala (vedi field.js, state.fit).
+const sPanels = $('.services__panels'), sCount = $('.services__count'), sHeadTitle = $('.services__head h2');
+// le misure si prendono una volta (relative al pin) e si aggiornano a refresh, resize e cambio di area:
+// nel ciclo di disegno resta solo la posizione del pin, ricavata dallo scroll senza leggere il layout
+let fitRel = null;
+function measureFit() {
+  if (mobile || activeArea < 0) { fitRel = null; return; }
+  const pin = sPin.getBoundingClientRect();
+  const a = areas[activeArea];
+  const pr = sPanels.getBoundingClientRect(), cr = sCount.getBoundingClientRect(), hr = sHeadTitle.getBoundingClientRect();
+  // a sinistra il limite è il titolo della sezione, non il pannello: le forme larghe usano tutto lo spazio libero
+  const left = Math.min(pr.left - 48, hr.right + 56), right = window.innerWidth - Math.min(72, Math.max(20, window.innerWidth * 0.042));
+  const top = cr.bottom - pin.top + 18, bottom = pr.bottom - pin.top - a.offsetHeight - 30;
+  fitRel = { x: (left + right) / 2, y: (top + bottom) / 2, w: right - left, h: Math.max(140, bottom - top) };
+}
+function fitServices() {
+  if (sheetOpen()) return;
+  const own = state.fit && state.fit.src === 'serv';
+  if (mobile || !field || state.s < 1.3 || state.s > 8.7 || activeArea < 0) { if (own) state.fit = null; return; }
+  if (!fitRel || fitRel.area !== activeArea) { measureFit(); if (!fitRel) return; fitRel.area = activeArea; }
+  const y = window.scrollY, st = servicesST.start, en = servicesST.end;
+  const pinTop = y < st ? st - y : y > en ? en - y : 0;
+  state.fit = { src: 'serv', ks: [2, 3, 4, 5, 6, 7], x: fitRel.x, y: fitRel.y + pinTop, w: fitRel.w, h: fitRel.h };
+}
+ScrollTrigger.addEventListener('refresh', () => { fitRel = null; });
+
+// su mobile l'ecosistema sta tra il testo della sezione e il fondo dello schermo, senza coprire il paragrafo
+let ecoRel = null;
+function fitEcoMobile() {
+  if (!mobile || sheetOpen()) return;
+  const own = state.fit && state.fit.src === 'eco';
+  if (!field || !ecoPinST || state.s < 7.3 || state.s > 9.7) { if (own) state.fit = null; return; }
+  if (ecoRel == null) ecoRel = ecoHead.getBoundingClientRect().bottom - $('.eco__pin').getBoundingClientRect().top;
+  const y = window.scrollY, st = ecoPinST.start, en = ecoPinST.end;
+  const pinTop = y < st ? st - y : y > en ? en - y : 0;
+  const top = ecoRel + pinTop + 34, bottom = window.innerHeight - 70;
+  state.fit = { src: 'eco', ks: [8, 9], x: window.innerWidth / 2, y: (top + bottom) / 2, w: window.innerWidth - 70, h: Math.max(160, bottom - top) };
+}
+ScrollTrigger.addEventListener('refresh', () => { ecoRel = null; });
+
 /* ---------------- etichette primario / replica sopra le due pile ---------------- */
 const sPin = $('.services__pin');
 let twinVis = false;
@@ -712,14 +756,177 @@ const sqlConsole = createConsole({
   },
   onOpen: () => { if (lenis) lenis.stop(); },
   onClose: () => { if (lenis) lenis.start(); },
+  openSheet: (name) => openSheetByName(name),
 });
 $$('[data-console-open]').forEach((b) => b.addEventListener('click', () => { closeMenu(); sqlConsole.open(b); }));
+
+/* ---------------- schede di approfondimento ---------------- */
+// Ogni area di servizio e ogni polo dell'ecosistema ha una scheda. Le schede sono HTML statico in fondo alla pagina
+// (leggibili anche senza JS); qui si spostano dentro una finestra modale che entra da destra con il taglio a −26°.
+// Su desktop la pagina si dissolve e il campo 3D si sposta nello spazio libero a sinistra della scheda.
+const sheetDlg = $('[data-sheet]');
+const sheetPanel = $('[data-sheet-panel]');
+const sheetBody = $('[data-sheet-body]');
+const sheetCrumb = $('[data-sheet-crumb]');
+const sheetPrev = $('[data-sheet-prev]'), sheetNext = $('[data-sheet-next]');
+const dossierHome = $('.dossiers');
+const dossiers = $$('.dossier');
+const GROUP_LABEL = { servizi: 'Cosa facciamo', ecosistema: 'Ecosistema' };
+let sheetCur = null, sheetOpener = null, sheetPushed = false, sheetBusy = false, sheetAfter = null;
+const sheetOpen = () => !!(sheetDlg && sheetDlg.open);
+const sheetGroup = (d) => dossiers.filter((x) => x.dataset.group === d.dataset.group);
+
+function sheetFit() {
+  if (!sheetCur || mobile || !field) { if (state.fit && state.fit.src === 'sheet') state.fit = null; return; }
+  const right = sheetPanel.getBoundingClientRect().left;
+  if (right < 320) { state.fit = null; return; }
+  const ks = sheetCur.dataset.group === 'servizi' ? [2, 3, 4, 5, 6, 7] : [8, 9];
+  state.fit = { src: 'sheet', ks, x: right / 2, y: window.innerHeight / 2, w: right - 96, h: window.innerHeight - 220, grow: 1.1 };
+}
+function sheetClip(p) {
+  const xb = 115 - 115 * p;
+  sheetPanel.style.clipPath = `polygon(${(xb - 14).toFixed(2)}% 0%, 100% 0%, 100% 100%, ${xb.toFixed(2)}% 100%)`;
+}
+function sheetIn(d, delay = 0.15) {
+  if (reduced) return;
+  gsap.fromTo(d.children, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06, delay, overwrite: true });
+}
+function mountSheet(d) {
+  if (sheetCur && sheetCur !== d) { gsap.set(sheetCur.children, { clearProps: 'all' }); dossierHome.appendChild(sheetCur); }
+  sheetBody.appendChild(d);
+  sheetCur = d;
+  const g = sheetGroup(d), i = g.indexOf(d);
+  sheetCrumb.innerHTML = `${GROUP_LABEL[d.dataset.group]} · <b>${String(i + 1).padStart(2, '0')}</b> / ${String(g.length).padStart(2, '0')}`;
+  sheetPrev.disabled = i === 0;
+  sheetNext.disabled = i === g.length - 1;
+  sheetDlg.removeAttribute('aria-label');
+  sheetDlg.setAttribute('aria-labelledby', d.getAttribute('aria-labelledby'));
+  sheetPanel.scrollTop = 0;
+  // polo dell'ecosistema: si accende nel 3D finché la scheda è aperta
+  if (d.dataset.group === 'ecosistema' && field) {
+    const h = field.hubs[+d.dataset.k], sc = 1.18 + (1 - 1.18) * T[7];
+    state.hi = +d.dataset.k; state.hiPos = [h[0] * sc, h[1] * sc, h[2] * sc]; state.hiR = 1.15; state.hiSheet = true;
+  } else if (state.hiSheet) { state.hi = -1; state.hiSheet = false; }
+  sheetFit();
+  if (decode && !reduced) decode(sheetCrumb.querySelector('b'), String(i + 1).padStart(2, '0'), 0.3);
+}
+function openSheet(id, { opener = null, push = true } = {}) {
+  const d = document.getElementById(id);
+  if (!sheetDlg || !d || !d.classList.contains('dossier')) return false;
+  if (sheetOpen()) {
+    if (d === sheetCur) return true;
+    const prev = sheetCur;
+    if (push) history.replaceState({ sheet: id }, '', '#' + id);
+    const swap = () => { mountSheet(d); sheetIn(d, 0); sheetCur.querySelector('h2').focus({ preventScroll: true }); };
+    if (reduced || !prev) swap();
+    else gsap.to(prev.children, { opacity: 0, y: -14, duration: 0.22, stagger: 0.02, ease: 'power2.in', overwrite: true, onComplete: swap });
+    sound.step(+d.dataset.k);
+    return true;
+  }
+  sheetOpener = opener || document.activeElement;
+  closeMenu();
+  if (sqlConsole.isOpen) sqlConsole.close();
+  mountSheet(d);
+  sheetDlg.showModal();
+  sheetFit();
+  root.classList.add('sheet-open');
+  if (lenis) lenis.stop();
+  sheetPushed = push;
+  if (push) history.pushState({ sheet: id }, '', '#' + id);
+  const h2 = d.querySelector('h2');
+  h2.tabIndex = -1;
+  h2.focus({ preventScroll: true });
+  sound.tick();
+  buzz(8);
+  if (!reduced) {
+    const o = { p: 0 };
+    sheetClip(0);
+    gsap.to(o, { p: 1, duration: 0.95, ease: 'expo.out', onUpdate: () => sheetClip(o.p), onComplete: () => { sheetPanel.style.clipPath = ''; } });
+    gsap.fromTo(sheetPanel, { '--edge': 0 }, { '--edge': 1, duration: 1.1, ease: 'expo.out', delay: 0.25 });
+    sheetIn(d);
+  }
+  return true;
+}
+function closeSheet({ fromHistory = false, after = null } = {}) {
+  if (!sheetOpen() || sheetBusy) return;
+  if (after) sheetAfter = after;
+  // aperta con un nuovo stato nella cronologia: si torna indietro, e la chiusura arriva da popstate
+  if (!fromHistory && sheetPushed && history.state && history.state.sheet) { history.back(); return; }
+  sheetBusy = true;
+  root.classList.remove('sheet-open');
+  const done = () => {
+    sheetDlg.close();
+    sheetBusy = false;
+    sheetPanel.style.clipPath = '';
+    if (sheetCur) { gsap.set(sheetCur.children, { clearProps: 'all' }); dossierHome.appendChild(sheetCur); sheetCur = null; }
+    if (state.fit && state.fit.src === 'sheet') state.fit = null;
+    if (state.hiSheet) { state.hi = -1; state.hiSheet = false; }
+    if (!sheetPushed && /^#scheda-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    if (lenis) lenis.start();
+    const cb = sheetAfter; sheetAfter = null;
+    if (cb) cb();
+    else if (sheetOpener && sheetOpener.focus && document.contains(sheetOpener)) sheetOpener.focus({ preventScroll: true });
+  };
+  if (reduced) { done(); return; }
+  const o = { p: 1 };
+  gsap.to(o, { p: 0, duration: 0.55, ease: 'expo.in', onUpdate: () => sheetClip(o.p), onComplete: done });
+}
+function stepSheet(dir) {
+  if (!sheetCur) return;
+  const g = sheetGroup(sheetCur), n = g[g.indexOf(sheetCur) + dir];
+  if (n) openSheet(n.id);
+}
+function openSheetByName(name) {
+  const q = name.toLowerCase().trim();
+  const num = q.match(/^0?([1-6])$/);
+  const d = num ? dossiers.filter((x) => x.dataset.group === 'servizi')[+num[1] - 1]
+    : dossiers.find((x) => x.id.includes(q.replace(/[^a-z0-9]+/g, '-'))) || dossiers.find((x) => x.textContent.toLowerCase().includes(q));
+  return d ? openSheet(d.id) : false;
+}
+if (sheetDlg) {
+  $$('[data-sheet-open]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); openSheet(a.getAttribute('href').slice(1), { opener: a }); }));
+  sheetPrev.addEventListener('click', () => stepSheet(-1));
+  sheetNext.addEventListener('click', () => stepSheet(1));
+  $('[data-sheet-close]').addEventListener('click', () => closeSheet());
+  sheetDlg.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+  // clic fuori dal pannello (sul campo 3D) chiude
+  sheetDlg.addEventListener('click', (e) => { if (e.target === sheetDlg) closeSheet(); });
+  sheetDlg.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); stepSheet(e.key === 'ArrowLeft' ? -1 : 1); }
+  });
+  sheetBody.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-sheet-link]');
+    if (link) { e.preventDefault(); openSheet(link.getAttribute('href').slice(1)); return; }
+    const cta = e.target.closest('[data-sheet-cta]');
+    if (cta) {
+      e.preventDefault();
+      const area = cta.dataset.sheetCta;
+      closeSheet({ after: () => {
+        const sel = form.elements.area;
+        const opt = area && [...sel.options].find((o) => o.text === area);
+        if (opt) { sel.value = opt.value || opt.text; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        goTo('#contatti', true);
+      } });
+      return;
+    }
+    if (e.target.closest('[data-sheet-drill]')) closeSheet({ after: () => { tabs[1].click(); setTimeout(runDrill, reduced ? 100 : 1500); } });
+  });
+  window.addEventListener('popstate', () => {
+    const id = location.hash.slice(1);
+    const d = id && document.getElementById(id);
+    if (d && d.classList.contains('dossier')) openSheet(id, { push: false });
+    else if (sheetOpen()) closeSheet({ fromHistory: true });
+  });
+  window.addEventListener('resize', () => { if (sheetOpen()) sheetFit(); });
+  // link diretto a una scheda (es. ileven.net/#scheda-alta-affidabilita)
+  if (/^#scheda-/.test(location.hash)) bootDone.then(() => setTimeout(() => openSheet(location.hash.slice(1), { push: false }), 300));
+}
 
 /* ---------------- scorciatoie da tastiera (disattivabili dalla console: "scorciatoie off") ---------------- */
 // 1–7 portano ai capitoli, S accende o spegne il suono, / apre la console
 const CHAPTERS = ['#top', '#chi-siamo', '#servizi', '#ecosistema', '#metodo', '#partner', '#prossimo'];
 document.addEventListener('keydown', (e) => {
-  if (!keysOn() || e.ctrlKey || e.metaKey || e.altKey || sqlConsole.isOpen || (menu && !menu.hidden)) return;
+  if (!keysOn() || e.ctrlKey || e.metaKey || e.altKey || sqlConsole.isOpen || sheetOpen() || (menu && !menu.hidden)) return;
   const a = document.activeElement;
   if (a && (/INPUT|TEXTAREA|SELECT/.test(a.tagName) || a.isContentEditable)) return;
   if (/^[1-7]$/.test(e.key)) { e.preventDefault(); goTo(CHAPTERS[+e.key - 1], false); }
@@ -866,6 +1073,8 @@ async function loadField() {
     finishBoot();
     bootDone.then(startIntro);
     gsap.ticker.add(placeHubs);
+    gsap.ticker.add(fitServices);
+    gsap.ticker.add(fitEcoMobile);
     gsap.ticker.add(placeTwins);
   } catch (err) {
     console.warn('WebGL non disponibile, versione statica', err);
@@ -878,7 +1087,7 @@ async function loadField() {
 
 // etichette dei poli dell'ecosistema, agganciate alla proiezione 3D
 let hubSize = [], edge = 16, headBottom = 0;
-const ecoText = $('.eco__text');
+const ecoText = $('.eco__text'), ecoHead = $('.eco__head');
 function measureHubs() {
   hubSize = hubEls.map((el) => [el.offsetWidth, el.offsetHeight]);
   edge = Math.max(20, Math.min(72, window.innerWidth * 0.042));
@@ -890,21 +1099,49 @@ function placeHubs() {
   if (!hubSize.length) measureHubs();
   const f = T[7];
   const appear = clamp01((ecoP - 0.02) / 0.15);
-  const headRect = ecoText ? ecoText.getBoundingClientRect() : null;
+  const headRect = !mobile && ecoHead ? ecoHead.getBoundingClientRect() : null;
+  const W = window.innerWidth, H = window.innerHeight;
+  const topLimit = Math.max(headBottom, 84), bottomLimit = H - 64;
+  const sc = 1.18 + (1 - 1.18) * f;
+  // sfere dei poli proiettate sullo schermo: centro e raggio in px (con margine per l'alone)
+  const circles = field.hubs.map((h, i) => {
+    const rad = (0.42 + (0.3 - 0.42) * f) * (state.hi === i ? 1.3 : 1) + 0.12;
+    const c = field.project([h[0] * sc, h[1] * sc, 0]);
+    const q = field.project([h[0] * sc + rad, h[1] * sc, 0]);
+    return { x: c.x, y: c.y, r: Math.hypot(q.x - c.x, q.y - c.y) };
+  });
+  const hitsCircle = (x, y, w, hh) => circles.some((c) => {
+    const nx = Math.max(x, Math.min(c.x, x + w)), ny = Math.max(y, Math.min(c.y, y + hh));
+    return Math.hypot(nx - c.x, ny - c.y) < c.r;
+  });
+  const hitsHead = (x, y, w, hh) => headRect && x < headRect.right + 12 && x + w > headRect.left && y < headRect.bottom + 8 && y + hh > headRect.top - 8;
   field.hubs.forEach((h, i) => {
-    const len = Math.hypot(h[0], h[1]);
-    const ux = h[0] / len, uy = h[1] / len;
-    const sc = 1.18 + (1 - 1.18) * f;
-    const off = mobile ? 0.78 : 0.7;
-    const p = field.project([h[0] * sc + ux * off, h[1] * sc + uy * off, 0]);
     const el = hubEls[i];
-    const w = hubSize[i][0], hgt = hubSize[i][1];
-    // le etichette restano dentro lo schermo e sotto il titolo della sezione
-    let x = Math.max(edge + w / 2, Math.min(window.innerWidth - edge - w / 2, p.x));
-    const y = Math.max(headBottom, p.y - hgt / 2);
-    // su desktop un'etichetta non copre mai il testo della sezione: scivola a destra del paragrafo
-    if (!mobile && headRect && y < headRect.bottom && y + hgt > headRect.top && x - w / 2 < headRect.right + 12) x = headRect.right + 12 + w / 2;
-    el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    const w = hubSize[i][0], hh = hubSize[i][1];
+    const c = circles[i], gap = mobile ? 8 : 14;
+    const len = Math.hypot(h[0], h[1]), ux = h[0] / len, uy = h[1] / len;
+    const at = {
+      r: [c.x + c.r + gap, c.y - hh / 2, 'is-l'],
+      l: [c.x - c.r - gap - w, c.y - hh / 2, 'is-r'],
+      t: [c.x - w / 2, c.y - c.r - gap - hh, 'is-c'],
+      b: [c.x - w / 2, c.y + c.r + gap, 'is-c'],
+    };
+    // lato preferito: verso l'esterno del pentagono; poi gli altri, finché uno non tocca né sfere né testo
+    const first = Math.abs(ux) > 0.7 ? (ux > 0 ? 'r' : 'l') : (uy > 0 ? 't' : 'b');
+    const order = [first, ...['t', 'b', 'r', 'l'].filter((k) => k !== first)];
+    let pick = null;
+    for (const k of order) {
+      const [x, y] = at[k];
+      if (x < 12 || x + w > W - 12 || y < topLimit || y + hh > bottomLimit) continue;
+      if (hitsCircle(x, y, w, hh) || hitsHead(x, y, w, hh)) continue;
+      pick = at[k]; break;
+    }
+    if (!pick) {
+      const [x, y, cls] = at[first];
+      pick = [Math.max(12, Math.min(W - 12 - w, x)), Math.max(topLimit, Math.min(bottomLimit - hh, y)), cls];
+    }
+    if (el._side !== pick[2]) { el.classList.remove('is-l', 'is-r', 'is-c'); el.classList.add(pick[2]); el._side = pick[2]; }
+    el.style.transform = `translate3d(${pick[0].toFixed(1)}px, ${pick[1].toFixed(1)}px, 0)`;
     el.style.opacity = String(appear);
   });
   if (!reduced) {

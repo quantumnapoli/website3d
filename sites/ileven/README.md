@@ -404,6 +404,38 @@ nessun errore JS con WebGL, senza WebGL (il boot lo dichiara: "3D non disponibil
 motion (niente boot); screenshot desktop 1440×900 e mobile iPhone 13 di boot, separazione dei pannelli, transazione in
 errore, cursore replica, gravità nel finale; scorciatoie verificate anche spente.
 
+## Fase 4 — leggibilità del 3D e schede di approfondimento (richiesta del committente)
+
+Richiesta: *"i testi si sovrappongono ai particellari"* e *"devi trovare il modo di aprire delle schede che approfondiscono
+quello detto in queste aree"*.
+
+**Niente più testo sotto le particelle.**
+- Servizi (desktop): la forma 3D non ha più posizione e scala fisse. `main.js` misura il riquadro libero tra il contatore
+  in alto, il titolo della sezione a sinistra e il pannello dell'area attiva; `field.js` (`state.fit`) adatta posizione e scala
+  usando l'ingombro reale della forma sullo schermo (rotazione, oscillazione e prospettiva comprese). Le misure si prendono a
+  refresh e cambio di area, non a ogni fotogramma.
+- Ecosistema: le etichette dei poli si posano **fuori** dalla sfera proiettata (a destra, sinistra, sopra o sotto, in
+  quest'ordine di preferenza verso l'esterno del pentagono) e scartano le posizioni che toccano altre sfere o il titolo.
+  Su mobile il pentagono sta tra il paragrafo e il fondo dello schermo.
+
+**Undici schede**: le sei aree di "Cosa facciamo" (link "Approfondisci" accanto al badge) e i cinque poli dell'ecosistema
+(le etichette sono link). Ogni scheda di area ha: quando serve, cosa facciamo / il ruolo di Ileven, il network con i partner
+(link ai siti), piattaforme, chi se ne occupa, CTA "Parliamo di …" che chiude la scheda e apre il modulo con l'area già
+selezionata. Le schede dei poli spiegano dove il polo tocca gli altri e rimandano alle aree che se ne occupano.
+Contenuti presi solo dall'analisi qui sopra (profilo del committente, ileven.net, siti dei partner): nessun cliente,
+numero o certificazione aggiunti.
+
+- La scheda entra da destra con un taglio obliquo; la pagina si dissolve e il campo 3D si sposta nello spazio libero a
+  sinistra (il polo della scheda resta acceso). Su mobile la scheda è a schermo intero.
+- `<dialog>` modale: focus sul titolo, Esc, clic fuori, frecce ← → tra le schede dello stesso gruppo.
+- Ogni scheda ha un indirizzo (`#scheda-alta-affidabilita`…): si può condividere, e il tasto Indietro la chiude.
+- Console: `scheda 01`…`06`, `scheda dati`, `scheda sicurezza`.
+- Senza JS le schede sono una sezione normale in fondo alla pagina (HTML statico, indicizzabile).
+
+Verifiche fase 4: screenshot a 1440×900, 1512×800 (laptop con barre del browser), 1920×1000 e iPhone 13 di tutte le aree
+e dell'ecosistema, schede aperte da servizi ed ecosistema; link diretto, Indietro, console, reduced motion e senza WebGL
+senza errori JS; `test-sites.mjs` PASS; `perf.mjs` ~52 fps, allineato alla versione precedente misurata nello stesso momento.
+
 ## Checklist
 
 - [x] Nessun video (deroga motivata sopra): rendering procedurale in tempo reale

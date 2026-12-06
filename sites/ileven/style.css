@@ -221,7 +221,7 @@ em { font-style: normal; color: var(--orange); }
 .eco__head { position: relative; z-index: 2; max-width: 30rem; }
 .eco__head h2 { margin-top: 20px; font-size: clamp(2rem, 3.6vw, 3.8rem); }
 .eco__text { margin-top: 22px; color: #c3ccd8; max-width: 26rem; }
-.eco__hubs li { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; display: grid; gap: 4px; width: 200px; margin: 0 0 0 -100px; text-align: center; will-change: transform; }
+.eco__hubs li { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; width: max-content; max-width: 210px; margin: 0; text-align: center; will-change: transform; }
 .eco__hubs b { font-size: 1.0625rem; font-weight: 650; font-stretch: 108%; }
 .eco__hubs li { text-shadow: 0 0 6px var(--ink), 0 0 14px var(--ink), 0 0 24px var(--ink); transition: color .3s; }
 .eco__hubs li:hover b { color: var(--orange-hi); }
@@ -520,9 +520,9 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
 
   .eco__head h2 { font-size: clamp(1.6rem, 7vw, 2.4rem); margin-top: 12px; }
   .eco__text { font-size: 0.9375rem; margin-top: 12px; }
-  .eco__hubs li { width: 130px; margin-left: -65px; }
+  .eco__hubs li { max-width: 130px; }
   .eco__hubs b { font-size: 0.9375rem; }
-  .eco__hubs span { display: none; }
+  .eco__hubs span:not(.sr-only) { display: none; }
   .eco__claim { left: var(--pad); right: var(--pad); bottom: 40px; text-align: left; font-size: clamp(1.6rem, 7.4vw, 2.4rem); }
 
   .method__head h2 { font-size: clamp(1.6rem, 7vw, 2.4rem); margin-top: 12px; }
@@ -583,3 +583,100 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
 .thanks { min-height: 100vh; display: grid; align-content: center; justify-items: start; gap: 28px; padding: var(--pad); max-width: 60rem; }
 .thanks__logo { width: 140px; height: auto; margin-bottom: 24px; }
 .thanks h1 { font-size: clamp(2rem, 5vw, 4.2rem); font-weight: 680; font-stretch: 114%; letter-spacing: -0.03em; line-height: 1; }
+
+/* ---------------- schede di approfondimento ---------------- */
+.area__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.area__more { position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); text-decoration: none; }
+.area__more i { position: relative; width: 26px; height: 1px; background: currentColor; transition: width .4s var(--ease-out); }
+.area__more i::after { content: ''; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border: solid currentColor; border-width: 1px 1px 0 0; transform: rotate(45deg); }
+.area__more:hover { color: var(--orange-hi); }
+.area__more:hover i { width: 40px; }
+
+.eco__hubs a { display: grid; gap: 4px; color: inherit; text-decoration: none; }
+.eco__hubs b { display: inline-flex; align-items: baseline; justify-content: inherit; gap: 8px; }
+.eco__hubs b i { font: 500 0.875rem/1 var(--f-mono); font-style: normal; color: var(--orange); transition: transform .4s var(--ease-out); }
+.eco__hubs a:hover b, .eco__hubs a:focus-visible b { color: var(--orange-hi); }
+.eco__hubs a:hover b i { transform: rotate(90deg); }
+.eco__hubs li.is-l { text-align: left; }
+.eco__hubs li.is-r { text-align: right; }
+.eco__hubs li.is-l b { justify-content: flex-start; }
+.eco__hubs li.is-r b { justify-content: flex-end; }
+.eco__hubs li.is-c b { justify-content: center; }
+
+/* senza JS le schede sono una sezione normale della pagina */
+.dossiers { position: relative; z-index: 2; padding: 96px var(--pad); background: var(--ink); display: grid; gap: 96px; }
+.js .dossiers { display: none; }
+
+.sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: var(--fg); overflow: hidden; }
+.sheet::backdrop { background: transparent; }
+.sheet__panel { position: absolute; top: 0; right: 0; bottom: 0; width: min(820px, 64vw); overflow-y: auto; overscroll-behavior: contain; background: #070c16; border-left: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: rgba(238, 241, 245, 0.2) transparent; }
+.sheet__panel::before { content: ''; position: fixed; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--orange); transform: scaleY(var(--edge, 0)); transform-origin: top; pointer-events: none; }
+.sheet__bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(24px, 4vw, 56px); background: rgba(7, 12, 22, 0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.sheet__crumb { font: 500 0.75rem/1.4 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+.sheet__crumb b { color: var(--fg); font-weight: 500; }
+.sheet__nav { display: flex; align-items: center; gap: 6px; }
+.sheet__btn { min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); font: 500 0.8125rem/1 var(--f-mono); color: var(--fg); transition: border-color .3s, color .3s; }
+.sheet__btn:hover { border-color: var(--fg); }
+.sheet__btn:disabled { opacity: 0.35; pointer-events: none; }
+.sheet__close { display: inline-flex; align-items: center; gap: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.75rem; }
+.sheet__close span { font-size: 1.125rem; }
+.sheet__body { padding: clamp(32px, 5vw, 64px) clamp(24px, 4vw, 56px) 72px; }
+
+.dossier { display: grid; gap: 44px; }
+.dossier__head { display: grid; gap: 22px; }
+.dossier__n { font: 500 0.875rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); }
+.dossier__head h2 { font-size: clamp(2.1rem, 3.6vw, 3.6rem); font-weight: 680; font-stretch: 112%; letter-spacing: -0.03em; line-height: 0.98; max-width: 16ch; }
+.dossier__lede { max-width: 40rem; font-size: clamp(1.05rem, 1.25vw, 1.2rem); line-height: 1.6; color: #c3ccd8; }
+.dossier__spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: 1px solid var(--line); }
+.dossier__spec div { padding: 16px 18px; }
+.dossier__spec div + div { border-left: 1px solid var(--line); }
+.dossier__spec dt { font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+.dossier__spec dd { margin: 10px 0 0; font-weight: 600; }
+.dossier__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.dossier h3 { margin-bottom: 16px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
+.dossier__list { display: grid; gap: 12px; }
+.dossier__list li { position: relative; padding-left: 22px; line-height: 1.5; color: #d5dce6; }
+.dossier__list li::before { content: ''; position: absolute; left: 2px; top: 0.35em; width: 3px; height: 0.85em; background: var(--mute); transform: skewX(-26deg); }
+.dossier__list--do li::before { background: var(--orange); }
+.dossier__list--links b { color: var(--fg); font-weight: 650; }
+.dossier__tech { display: flex; flex-wrap: wrap; gap: 8px; }
+.dossier__tech li { padding: 8px 12px; border: 1px solid var(--line); font: 500 0.8125rem/1.3 var(--f-mono); color: #c3ccd8; }
+.dossier__net { display: grid; border-top: 1px solid var(--line); }
+.dossier__net li { display: grid; grid-template-columns: 9rem 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.dossier__net a { color: var(--fg); font-weight: 650; text-decoration-color: var(--orange); text-underline-offset: 4px; }
+.dossier__net span { color: #c3ccd8; line-height: 1.5; }
+.dossier__row p { max-width: 40rem; line-height: 1.6; color: #d5dce6; }
+.dossier__row p a { color: var(--fg); text-decoration-color: var(--orange); text-underline-offset: 3px; }
+.dossier__areas { display: grid; border-top: 1px solid var(--line); }
+.dossier__areas a { display: flex; align-items: center; gap: 18px; min-height: 60px; border-bottom: 1px solid var(--line); color: var(--fg); font-size: 1.0625rem; font-weight: 600; text-decoration: none; transition: color .3s, padding .4s var(--ease-out); }
+.dossier__areas a span { font: 500 0.75rem var(--f-mono); color: var(--orange); }
+.dossier__areas a i { margin-left: auto; font-style: normal; color: var(--mute); }
+.dossier__areas a:hover { color: var(--orange-hi); padding-left: 8px; }
+.dossier__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; padding-top: 8px; }
+.dossier__sql { flex-basis: 100%; font: 400 0.8125rem/1.5 var(--f-mono); color: #7f93b0; }
+
+/* a scheda aperta la pagina si dissolve; resta il campo 3D, che si sposta a sinistra della scheda */
+#main, .nav, .chapter, .footer { transition: opacity .6s var(--ease-out); }
+.sheet-open #main, .sheet-open .nav, .sheet-open .chapter, .sheet-open .footer { opacity: 0; }
+.sheet-open .cursor--replica { opacity: 0; }
+
+@media (max-width: 900px) {
+  .area__more { min-height: 40px; gap: 8px; letter-spacing: 0.08em; white-space: nowrap; }
+  .area__more i { width: 18px; }
+  .area__top .area__badge { letter-spacing: 0.08em; white-space: nowrap; }
+  .sheet__panel { width: 100%; border-left: 0; }
+  .sheet__panel::before { display: none; }
+  .sheet__bar { padding: 10px 16px; }
+  .sheet__crumb { font-size: 0.6875rem; }
+  .sheet__close { padding: 0 10px; }
+  .sheet__close { font-size: 0; gap: 0; }
+  .sheet__close span { font-size: 1.375rem; }
+  .sheet__body { padding: 32px 20px 56px; }
+  .dossier { gap: 34px; }
+  .dossier__cols { grid-template-columns: 1fr; gap: 34px; }
+  .dossier__spec { grid-template-columns: 1fr; }
+  .dossier__spec div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .dossier__spec div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 16px; }
+  .dossier__spec dd { margin: 0; text-align: right; }
+  .dossier__net li { grid-template-columns: 1fr; gap: 6px; }
+}

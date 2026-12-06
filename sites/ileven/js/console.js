@@ -66,14 +66,15 @@ const HELP = `Comandi disponibili:
   select * from contatti;             come raggiungerci
   call failover();                    simula un guasto sul primario
   vai <sezione>                       servizi, ecosistema, metodo, partner, contatti
+  scheda <area>                       apre una scheda: 01…06, dati, sicurezza…
   contatti                            apre il modulo di contatto
   scorciatoie on | off                tasti 1–7 (capitoli), S (suono), / (console)
   clear  ·  exit`;
 
 const SECTIONS = { home: '#top', 'chi-siamo': '#chi-siamo', chi: '#chi-siamo', servizi: '#servizi', ecosistema: '#ecosistema', metodo: '#metodo', partner: '#partner', prossimo: '#prossimo', contatti: '#contatti' };
-const COMPLETIONS = ['help', 'show tables;', 'select * from servizi;', 'select * from tecnologie;', 'select * from partner;', 'select * from metodo;', 'select * from storia;', 'select * from contatti;', 'call failover();', 'select version();', 'select now();', 'vai servizi', 'vai ecosistema', 'vai metodo', 'vai partner', 'vai contatti', 'contatti', 'scorciatoie off', 'scorciatoie on', 'clear', 'exit'];
+const COMPLETIONS = ['help', 'show tables;', 'select * from servizi;', 'select * from tecnologie;', 'select * from partner;', 'select * from metodo;', 'select * from storia;', 'select * from contatti;', 'call failover();', 'select version();', 'select now();', 'vai servizi', 'vai ecosistema', 'vai metodo', 'vai partner', 'vai contatti', 'scheda 01', 'scheda dati', 'contatti', 'scorciatoie off', 'scorciatoie on', 'clear', 'exit'];
 
-export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn = () => true, setKeys = () => {} }) {
+export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn = () => true, setKeys = () => {}, openSheet = () => false }) {
   const dlg = $('[data-console]');
   const out = $('[data-console-out]', dlg);
   const input = $('[data-console-in]', dlg);
@@ -108,6 +109,12 @@ export function createConsole({ onFailover, goTo, onOpen, onClose, sound, keysOn
     }
     if (q === 'call failover()' || q === 'failover') { print('Avvio della simulazione nella sezione "Alta affidabilità & DR"…', 'is-ok'); setTimeout(() => { close(); onFailover(); }, 500); return; }
     if (q === 'contatti') { print('Apro il modulo di contatto…', 'is-ok'); setTimeout(() => { close(); goTo('#contatti', true); }, 400); return; }
+    const sh = q.match(/^(scheda|apri) (.+)$/);
+    if (sh) {
+      const name = sh[2].replace(/^['"]|['"]$/g, '');
+      setTimeout(() => { if (!openSheet(name)) print(`Nessuna scheda per "${name}". Prova: scheda 01…06, scheda dati, scheda sicurezza`, 'is-err'); }, 250);
+      return print(`Apro la scheda "${name}"…`, 'is-ok');
+    }
     const keys = q.match(/^scorciatoie(?: (on|off))?$/);
     if (keys) {
       if (keys[1]) setKeys(keys[1] === 'on');

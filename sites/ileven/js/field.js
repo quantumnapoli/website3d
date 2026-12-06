@@ -185,6 +185,30 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
   // metà dell'altezza visibile sul piano z=0 (unità mondo)
   const halfH = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
 
+  // ingombro di ogni forma sullo schermo (pulviscolo escluso), con la rotazione della sua inquadratura e
+  // l'oscillazione massima: serve a farla stare in un riquadro dello schermo senza mai finire sotto il testo
+  const ext = [];
+  const eul = new THREE.Euler(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3();
+  function extent(k, rx, ry, sway) {
+    if (ext[k]) return ext[k];
+    const s = ensure(k);
+    const xs = [], ys = [];
+    let sx = 0, sy = 0, n = 0;
+    const rots = sway ? [ry - sway, ry, ry + sway] : [ry];
+    for (const a of rots) {
+      m4.makeRotationFromEuler(eul.set(rx, a, 0));
+      for (let i = 0; i < N; i += 6) {
+        if (s.c[i] < -0.5) continue;
+        v3.set(s.p[i * 3], s.p[i * 3 + 1], s.p[i * 3 + 2]).applyMatrix4(m4);
+        const g = 10 / Math.max(4, 10 - v3.z); // prospettiva: ciò che è più vicino appare più grande
+        xs.push(v3.x * g); ys.push(v3.y * g); sx += v3.x * g; sy += v3.y * g; n++;
+      }
+    }
+    const cx = sx / n, cy = sy / n;
+    const q = (arr, c) => { const d = arr.map((v) => Math.abs(v - c)).sort((a, b) => a - b); return d[Math.floor(d.length * 0.985)] || 3; };
+    return (ext[k] = { cx, cy, hx: q(xs, cx) * 1.06, hy: q(ys, cy) * 1.06 });
+  }
+
   function view(k) {
     const v = VIEWS[k];
     const o = mobile ? { ...v, ...v.m } : v;
@@ -200,6 +224,17 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       r.cz = lerp(r.cz, mobile ? 3.4 : 3.2, h);
       r.x = lerp(r.x, mobile ? 0 : 0.6, h);
       r.ry = lerp(r.ry, 0, h);
+    }
+    // riquadro libero indicato da main.js (px): la forma ci sta dentro, senza mai finire sotto il testo
+    const fit = state.fit;
+    if (fit && fit.ks.includes(k)) {
+      const th = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * r.cz;
+      const ppw = innerHeight / 2 / th;
+      const E = extent(k, r.rx, r.ry, Math.min(0.5, r.sway * 0.6));
+      r.sc = Math.min(r.sc * (fit.grow || 1), fit.w / 2 / (E.hx * ppw), fit.h / 2 / (E.hy * ppw));
+      const wx = ((fit.x / innerWidth) * 2 - 1) * th * (innerWidth / innerHeight);
+      const wy = -((fit.y / innerHeight) * 2 - 1) * th;
+      r.x = wx - E.cx * r.sc; r.y = wy - E.cy * r.sc;
     }
     return r;
   }
