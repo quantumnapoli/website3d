@@ -207,9 +207,10 @@ let field = null;
 const syncActive = () => { if (field) field.setActive(!(covered.about || covered.contact || covered.prologue)); };
 
 /* ---------------- 00 prologo: piano sequenza legato allo scroll ---------------- */
-// Il video (MiniMax H3, un'unica ripresa) va dalla complessità alla scultura con il varco //. Alla fine il segno
-// vero, vettoriale, si posa sul varco, la camera ci passa attraverso e dall'altra parte c'è il campo di particelle:
-// prima sparso, poi il segno visto da vicino, che si allontana fino alla posizione della hero.
+// Il video (Higgsfield MAGI-2, un'unica ripresa) parte da un pavimento che si spacca, fa emergere l'infrastruttura,
+// entra nel server e attraversa il suo mondo fino al nucleo, dove le particelle compongono il segno //. Alla fine il
+// segno vettoriale (ricalcato sull'ultimo fotogramma) si posa su quello del video, la camera passa tra le due barre e
+// dall'altra parte c'è il campo di particelle: prima sparso, poi il segno visto da vicino, che arretra fino alla hero.
 let pro = $('[data-prologue]');
 if (pro && reduced) { pro.parentNode.removeChild(pro); pro = null; }
 let proST = null, syncPro = () => {};
@@ -221,9 +222,11 @@ if (pro) {
   const tall = window.innerWidth < window.innerHeight;
   vid.poster = tall ? vid.dataset.posterM : vid.dataset.poster;
   vid.src = tall ? vid.dataset.srcM : vid.dataset.src;
-  // riquadro del varco nell'ultimo fotogramma, in frazioni del fotogramma (x0, y0, x1, y1);
-  // nel taglio verticale x' = (x * 2560 - 740) / 1080
-  const BOX = tall ? [0.0615, 0.218, 0.9859, 0.773] : [0.315, 0.218, 0.705, 0.773];
+  // riquadro del segno nell'ultimo fotogramma (1920x1080: x 702..1224, y 232..789), in frazioni (x0, y0, x1, y1);
+  // nel taglio verticale (crop 810x1080 da x 555) x' = (x - 555) / 810
+  const BOX = tall ? [0.1815, 0.2148, 0.8259, 0.7306] : [0.3656, 0.2148, 0.6375, 0.7306];
+  // il punto in cui passa la camera: a metà dello spazio tra le due barre, in frazioni del riquadro
+  const GAP = [0.523, 0.5];
   let fit = 1;
   const layout = () => {
     const ar = vid.videoWidth ? vid.videoWidth / vid.videoHeight : 16 / 9;
@@ -231,8 +234,7 @@ if (pro) {
     const dw = Math.max(W, H * ar), dh = dw / ar, offX = (W - dw) / 2, offY = (H - dh) / 2;
     const x0 = offX + BOX[0] * dw, y0 = offY + BOX[1] * dh, x1 = offX + BOX[2] * dw, y1 = offY + BOX[3] * dh;
     Object.assign(pMark.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` });
-    // il centro del riquadro è lo spazio tra le due barre: lì passa la camera
-    stage.style.transformOrigin = `${(x0 + x1) / 2}px ${(y0 + y1) / 2}px`;
+    stage.style.transformOrigin = `${x0 + GAP[0] * (x1 - x0)}px ${y0 + GAP[1] * (y1 - y0)}px`;
     // se il varco è più alto dello schermo, alla fine la camera arretra quanto serve a vederlo intero.
     // In larghezza no (telefoni): arretrare scoprirebbe i bordi del fotogramma; gli spigoli esterni restano fuori
     fit = Math.min(1, (H * 0.62) / (y1 - y0));
@@ -255,8 +257,8 @@ if (pro) {
     sound.prologue(p);
     tWant = clamp01(p / 0.74);
     for (const c of cues) c.style.opacity = (1 - sm(0.01, 0.05)).toFixed(3);
-    // il segno si posa mentre il volo arriva sul varco (nell'ultimo mezzo secondo il varco quasi non cresce)
-    pMark.style.opacity = sm(0.71, 0.75).toFixed(3);
+    // il segno vettoriale si posa su quello del video quando è fermo (da 14,0 s su 14,24: p ≈ 0,727)
+    pMark.style.opacity = sm(0.725, 0.75).toFixed(3);
     // zoom esponenziale: velocità percepita costante, il volo prosegue senza fermarsi dentro il segno
     const z = clamp01((p - 0.745) / 0.135);
     const sc = (1 + (fit - 1) * sm(0.62, 0.74)) * Math.pow(12, z);

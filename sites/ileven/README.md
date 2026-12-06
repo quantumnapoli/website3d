@@ -274,7 +274,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF. Dove il promp
 
 | Regola generale | Decisione per Ileven | Motivo |
 |---|---|---|
-| Video Higgsfield MAGI-2 obbligatorio | **Un solo video**, il prologo (MiniMax H3, chiesto dal committente in fase 7); tutto il resto è rendering in tempo reale (particelle + GLSL) | §9: "Privilegia animazioni procedurali e rendering in tempo reale rispetto a video preregistrati"; §4: "Non limitarti a inserire un video di sfondo". Il prologo non è uno sfondo: è legato allo scroll e passa il testimone al campo di particelle |
+| Video Higgsfield MAGI-2 obbligatorio | **Un solo video**, il prologo (dalla fase 9 Higgsfield **MAGI-2**, generato dal committente con il suo storyboard); tutto il resto è rendering in tempo reale (particelle + GLSL) | §9: "Privilegia animazioni procedurali e rendering in tempo reale rispetto a video preregistrati"; §4: "Non limitarti a inserire un video di sfondo". Il prologo non è uno sfondo: è legato allo scroll e passa il testimone al campo di particelle |
 | Next.js, React, TypeScript (§9 del prompt) | **HTML/CSS/JS statici** con moduli ES, Three.js r170, GSAP + ScrollTrigger, Lenis, GLSL | La repo non ha build step (CLAUDE.md); §9 chiede di non introdurre dipendenze inutili. React avrebbe aggiunto peso senza valore visivo: l'intera scena è una sola draw call guidata da GSAP |
 | Nessun form, nessun dato raccolto (BRIEF §2) | **Form di contatto reale** con Netlify Forms, validazione e fallback mailto | §11: "Form di contatto funzionante e validato" |
 | `noindex` e concept-note (BRIEF §2) | **Indicizzabile**, canonical su `https://www.ileven.net/`, JSON-LD `Organization`, nessuna concept-note | È il sito reale della società; §11 chiede SEO tecnica |
@@ -556,6 +556,28 @@ Verifiche: nessun errore JS su desktop e iPhone 13; prima del gesto nessuna voce
 suono" il motore parte e il pulsante segna `aria-pressed="true"`; prologo, hover, console (`show tables;`, `drop table`)
 e spegnimento producono i rispettivi segnali; la preferenza spenta resta salvata; molla di Motion verificata sui comandi
 della console (spostamento di 3 px al passaggio).
+
+## Fase 9 — prologo MAGI-2 (richiesta: "sostituisci il video con l'ultimo fatto con magi 2")
+
+Il prologo ora usa l'ultimo video MAGI-2 dell'account Higgsfield del committente (job `3f587bbe-f1d3-4d66-b806-99bd66e9c63c`,
+15,12 s, 1920×1080, 25 fps, generato dal committente da uno storyboard di 16 riquadri): il pavimento si spacca, emerge
+l'infrastruttura (server, piattaforma, nuvola), la camera entra nel server, attraversa database, cloud, sicurezza, reti e
+il corridoio dei server fino al nucleo, dove le particelle compongono il segno // arancio su fondo navy.
+
+- `check-video.sh`: nessun taglio. I due punti segnalati sono stati controllati fotogramma per fotogramma: a 9,44 s la
+  camera attraversa una scia di luce arancio ed esce nel corridoio (stessa ripresa, nessuno stacco); a 13,2 s lo sfondo
+  si spegne attorno al segno come chiesto dal prompt ("the surrounding infrastructure gradually disappears"), mentre
+  camera e segno proseguono senza interruzioni. Nessun testo nel video.
+- Il video è tagliato a 14,24 s: da 14,2 s l'immagine è identica fino alla fine, e un fermo immagine allo scroll non serve.
+- Codifica come prima (tutti fotogrammi chiave, niente audio, faststart): `prologo.mp4` 1280×720 crf 28 (6,3 MB),
+  `prologo-m.mp4` taglio 3:4 dal centro (crop 810×1080 da x 555) a 720×960 crf 33 (3,0 MB). Il master è in
+  `raw/ileven/magi-raw.mp4` (fuori dal repository).
+- Il segno vettoriale del passaggio ora è **ricalcato sull'ultimo fotogramma** (contorni del segno arancio, due poligoni
+  da sei vertici con le punte a freccia del logo vero), non più i due parallelogrammi semplificati: si posa esattamente
+  su quello del video (verificato a sovrapposizione), con lo stesso colore (#f66d01). Entra quando il segno del video è
+  fermo (da 14,0 s: sovrapposizione 99,5% con l'ultimo fotogramma). La camera passa a metà dello spazio tra le barre.
+- Verifiche: prologo su desktop 1440×900 e iPhone 13 a 0 / 30 / 55 / 72 / 74,5 / 77 / 80 / 86 / 112%; il video arriva a
+  14,20 s, il segno combacia, la hero parte; nessun errore JS.
 
 ## Checklist
 
