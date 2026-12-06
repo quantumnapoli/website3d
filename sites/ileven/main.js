@@ -250,9 +250,11 @@ if (pro) {
     const sm = (a, b) => sstep(a, b, p);
     tWant = clamp01(p / 0.74);
     for (const c of cues) c.style.opacity = (1 - sm(0.01, 0.05)).toFixed(3);
-    pMark.style.opacity = sm(0.7, 0.78).toFixed(3);
-    const z = sm(0.78, 0.9);
-    const sc = (1 + (fit - 1) * sm(0.62, 0.74)) * (1 + Math.pow(z, 2.4) * 11);
+    // il segno si posa mentre il volo arriva sul varco (nell'ultimo mezzo secondo il varco quasi non cresce)
+    pMark.style.opacity = sm(0.71, 0.75).toFixed(3);
+    // zoom esponenziale: velocità percepita costante, il volo prosegue senza fermarsi dentro il segno
+    const z = clamp01((p - 0.745) / 0.135);
+    const sc = (1 + (fit - 1) * sm(0.62, 0.74)) * Math.pow(12, z);
     stage.style.transform = `scale(${sc.toFixed(4)})`;
     pro.style.opacity = (1 - sm(0.85, 0.93)).toFixed(3);
     pro.style.visibility = p > 0.995 ? 'hidden' : '';

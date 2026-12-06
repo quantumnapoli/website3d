@@ -478,33 +478,45 @@ Indietro, console, reduced motion, senza WebGL) senza errori; `perf.mjs` 54.7 fp
 
 ## Fase 7 — prologo video (richiesta: "il video all'inizio del sito, parte con lo scroll, alla fine il logo diventa tutto lo spazio, poi si trasforma in particellare e parte il sito")
 
-Prima della hero c'è un prologo fissato allo schermo: lo scroll fa scorrere un video in piano sequenza in cui migliaia
-di componenti sospesi in una sala scura si montano in una scultura attraversata dal varco //. Sull'ultimo fotogramma il
-segno vettoriale si posa sulle due feritoie, la camera passa nello spazio tra le barre (il segno riempie lo schermo),
-e dall'altra parte c'è il campo di particelle: prima sparso, poi il segno visto da vicino, che arretra fino alla hero.
+Prima della hero c'è un prologo fissato allo schermo: lo scroll guida un volo in piano sequenza, sempre in avanti e senza
+mai fermarsi, attraverso sette mondi (richiesta del committente dopo il primo montaggio: "15 secondi sempre in movimento,
+6 o 7 mondi, piano sequenza"). Ogni mondo sta dentro un dettaglio del precedente e la camera ci entra senza stacco:
 
-Il logo non è nel video (regola della repo: niente testo né loghi nei video generati): nel video c'è solo la sua
-forma architettonica; il segno vero è l'SVG sovrapposto, calibrato sull'ultimo fotogramma (`BOX` in `main.js`).
+1. **Città del codice**: grattacieli che si costruiscono piano per piano con righe di luce disposte come un sorgente
+   (rientri e blocchi, nessun carattere leggibile: regola della repo sul testo nei video); la camera entra in una finestra.
+2. **Database**: sale infinite di righe e colonne di luce; la camera segue una riga fino a una fibra.
+3. **Rete**: fasci di fibre ottiche con impulsi arancioni, che si aprono verso l'alto.
+4. **Cloud**: piattaforme di titanio collegate sopra un mare di nuvole; una è un chip.
+5. **Silicio**: canyon di circuiti e torri di vetro in macro, la corrente corre sulle piste.
+6. **Sicurezza**: anelli concentrici di vetro e grafite che si aprono uno dopo l'altro.
+7. **Nucleo**: i flussi di dati convergono sul varco // e la camera ci vola contro.
+
+Sull'ultimo fotogramma il segno vettoriale si posa sulle due feritoie mentre il volo arriva; poi la camera passa nello
+spazio tra le barre con uno zoom esponenziale (velocità percepita costante, il movimento non si ferma), il segno riempie
+lo schermo e dall'altra parte c'è il campo di particelle: prima sparso, poi il segno visto da vicino, che arretra fino
+alla hero. Il logo non è nel video: c'è solo la sua forma architettonica; il segno vero è l'SVG sovrapposto, calibrato
+sull'ultimo fotogramma (`BOX` in `main.js`).
 
 | Clip | Scena | Prompt | Durata | Crediti | Esito `check-video.sh` | File |
 |---|---|---|---|---|---|---|
-| Fotogramma iniziale | Sala scura, componenti sospesi a varie profondità | MiniMax H3 Image, 2K, dal fotogramma finale | — | 3 | — | (solo riferimento) |
-| Fotogramma finale | Scultura frontale con le due feritoie inclinate di 26°, luce interna | MiniMax H3 Image, 2K, guida con la forma del segno | — | 3 | — | (solo riferimento) |
-| Prologo, tentativo 1 | "ENGINEERING THE INVISIBLE", scaletta a tempi (0–3 s, 3–6 s…) | MiniMax H3, 2K, 15 s, inizio/fine dai due fotogrammi | 15 s | 30 | **3 tagli** (3 s, 5,5 s, 10,9 s): scartato | — |
-| Prologo, tentativo 2 | Stesso mondo e palette, un unico movimento di camera descritto senza tempi, tagli e inserti vietati | MiniMax H3, 2K, 15 s, stessi fotogrammi | 15 s | 30 | **piano sequenza OK** | `media/video/prologo.mp4`, `prologo-m.mp4` |
+| Fotogrammi A (inizio, fine) | Sala con componenti sospesi; scultura frontale con il varco // | MiniMax H3 Image, 2K | — | 6 | — | (solo riferimento) |
+| Prologo A, tentativo 1 | "ENGINEERING THE INVISIBLE", scaletta a tempi | MiniMax H3, 2K, 15 s | 15 s | 30 | **3 tagli**: scartato | — |
+| Prologo A, tentativo 2 | Montaggio della scultura davanti a una camera quasi ferma | MiniMax H3, 2K, 15 s | 15 s | 30 | piano sequenza OK, **scartato dal committente** (troppo statico) | — |
+| Fotogrammi B (inizio, fine) | Viale tra grattacieli di righe di luce-codice; varco // ravvicinato con flussi convergenti | MiniMax H3 Image, 2K (la fine con riferimento alla scultura A) | — | 6 | — | (solo riferimento) |
+| Prologo B | Volo FPV continuo in 7 mondi, ogni mondo dentro un dettaglio del precedente, mai fermo | MiniMax H3, 2K, 15 s, inizio/fine dai fotogrammi B | 15 s | 30 | **piano sequenza OK** (passaggi controllati anche a fotogrammi alterni) | `media/video/prologo.mp4`, `prologo-m.mp4` |
 
 Codifica per lo scrub (stessi parametri di `scripts/encode-scrub.sh`: all-intra, 24 fps, nessun B-frame, senza audio):
-`prologo.mp4` 1280×720 crf 30 (6,1 MB) per schermi orizzontali; `prologo-m.mp4` taglio 3:4 dal centro del master,
-720×960 crf 35 (3,1 MB) per schermi verticali, dove del 16:9 si vedrebbe solo la fascia centrale. Il master a 2560×1440
-è in `raw/ileven/` (fuori dal repo). Poster: primo fotogramma di ciascuna versione.
+`prologo.mp4` 1280×720 crf 30 (7,0 MB) per schermi orizzontali; `prologo-m.mp4` taglio 3:4 dal centro del master,
+720×960 crf 35 (3,2 MB) per schermi verticali, dove del 16:9 si vedrebbe solo la fascia centrale (il percorso del volo
+resta sempre al centro). Il master a 2560×1440 è in `raw/ileven/` (fuori dal repo). Poster: primo fotogramma di ciascuna versione.
 
 - Il "Scorri" e il link "Salta l'intro" (porta alla hero) spariscono al primo scroll.
 - Con reduced motion il prologo viene rimosso e il sito parte dalla hero; il video si scarica solo con JavaScript.
-- Seek al massimo uno per frame e mai in coda a un seek in corso.
+- Seek al massimo uno per frame e mai in coda a un seek in corso. Circa mezzo schermo di scroll per mondo.
 
-Verifiche fase 7: fotogrammi del prologo a 0 / 40 / 74 / 80 / 86 / 90 / 112 % a 1440×900 e su iPhone 13 (il segno combacia
-con le feritoie in entrambi i tagli); `test-sites.mjs` senza errori della pagina (solo gli invii esterni bloccati dal
-sandbox); `perf.mjs` 50.3 fps, p95 33.4 ms, 0.4% di frame oltre 50 ms, seek medio 12.9 ms.
+Verifiche fase 7: fotogrammi del prologo a 0 / 20 / 45 / 73 / 76 / 80 / 86 / 90 / 112 % a 1440×900 e su iPhone 13 (il segno
+combacia con le feritoie in entrambi i tagli); `test-sites.mjs` senza errori della pagina (solo gli invii esterni bloccati
+dal sandbox); `perf.mjs` 52.6 fps, p95 33.4 ms, 0.2% di frame oltre 50 ms, seek medio 11.5 ms.
 
 ## Checklist
 
