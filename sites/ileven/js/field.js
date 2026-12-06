@@ -240,7 +240,8 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       // su telefoni bassi non c'è spazio sopra il testo: il segno sta dietro il titolo, più tenue (vedi main.js)
       if (mobile && state.markY != null) { r.y = state.markY; r.sc = 0.52; }
       // uscita dalla hero: la camera entra tra le due barre
-      const h = ease(state.hero);
+      // anche alla fine del prologo la camera è tra le due barre (state.pro), poi arretra
+      const h = ease(Math.max(state.hero, state.pro || 0));
       r.cz = lerp(r.cz, mobile ? 3.4 : 3.2, h);
       r.x = lerp(r.x, mobile ? 0 : 0.6, h);
       r.ry = lerp(r.ry, 0, h);

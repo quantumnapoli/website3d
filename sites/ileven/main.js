@@ -27,7 +27,7 @@ if (!webgl) root.classList.add('no-webgl');
 
 // stato condiviso con il campo 3D
 const T = new Array(11).fill(0); // contributi delle transizioni tra forme
-const state = { s: 0, intro: 0, hero: 0, pathP: 0, constY: 0, hi: -1, hiPos: null, hiR: 0.75, visible: 1, vel: 0, pull: 0, fail: 0, promo: 0, swap: 0, gate: 0, gateZ: 0, gateX: 0 };
+const state = { s: 0, intro: 0, hero: 0, pathP: 0, constY: 0, hi: -1, hiPos: null, hiR: 0.75, visible: 1, vel: 0, pull: 0, fail: 0, promo: 0, swap: 0, gate: 0, gateZ: 0, gateX: 0, pro: 0 };
 // varco //: in ogni passaggio tra due capitoli (non tra le aree dei servizi) il campo attraversa il segno.
 // gate = quante particelle stanno nel varco (sale e scende col passaggio), gateZ = quanto è vicino alla camera.
 const GATES = [0, 6, 8, 9, 10];
@@ -151,8 +151,10 @@ $$('[data-split]').forEach((el) => {
 /* ---------------- intro hero ---------------- */
 const heroLines = $$('.hero__title .ln > span');
 if (!reduced) {
-  const heroIntro = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: booting });
-  if (booting) bootDone.then(() => heroIntro.play());
+  const withPro = !!document.querySelector('[data-prologue]');
+  const heroIntro = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: booting || withPro });
+  if (withPro) ScrollTrigger.create({ trigger: '#top', start: 'top 75%', once: true, onEnter: () => bootDone.then(() => heroIntro.play()) });
+  else if (booting) bootDone.then(() => heroIntro.play());
   heroIntro
     .from('.eyebrow', { y: 16, autoAlpha: 0, duration: 1 }, 0.15)
     .from(heroLines, { yPercent: 115, duration: 1.4, stagger: 0.09 }, 0.2)
@@ -195,6 +197,75 @@ if (!reduced) {
   });
 }
 
+// il canvas si spegne quando una sezione opaca copre tutto lo schermo
+const covered = { about: false, contact: false, prologue: false };
+let field = null;
+const syncActive = () => { if (field) field.setActive(!(covered.about || covered.contact || covered.prologue)); };
+
+/* ---------------- 00 prologo: piano sequenza legato allo scroll ---------------- */
+// Il video (MiniMax H3, un'unica ripresa) va dalla complessità alla scultura con il varco //. Alla fine il segno
+// vero, vettoriale, si posa sul varco, la camera ci passa attraverso e dall'altra parte c'è il campo di particelle:
+// prima sparso, poi il segno visto da vicino, che si allontana fino alla posizione della hero.
+let pro = $('[data-prologue]');
+if (pro && reduced) { pro.parentNode.removeChild(pro); pro = null; }
+let proST = null, syncPro = () => {};
+if (pro) {
+  const vid = $('[data-prologue-video]'), stage = $('[data-prologue-stage]'), pMark = $('[data-prologue-mark]');
+  const cues = $$('[data-prologue-cue]');
+  vid.src = mobile ? vid.dataset.srcM : vid.dataset.src;
+  // riquadro del varco nell'ultimo fotogramma, in frazioni del fotogramma (x0, y0, x1, y1)
+  const BOX = [0.336, 0.228, 0.703, 0.727];
+  let fit = 1;
+  const layout = () => {
+    const ar = vid.videoWidth ? vid.videoWidth / vid.videoHeight : 16 / 9;
+    const W = window.innerWidth, H = pro.offsetHeight;
+    const dw = Math.max(W, H * ar), dh = dw / ar, offX = (W - dw) / 2, offY = (H - dh) / 2;
+    const x0 = offX + BOX[0] * dw, y0 = offY + BOX[1] * dh, x1 = offX + BOX[2] * dw, y1 = offY + BOX[3] * dh;
+    Object.assign(pMark.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` });
+    // il centro del riquadro è lo spazio tra le due barre: lì passa la camera
+    stage.style.transformOrigin = `${(x0 + x1) / 2}px ${(y0 + y1) / 2}px`;
+    // se il varco è più alto dello schermo, alla fine la camera arretra quanto serve a vederlo intero.
+    // In larghezza no (telefoni): arretrare scoprirebbe i bordi del fotogramma; gli spigoli esterni restano fuori
+    fit = Math.min(1, (H * 0.62) / (y1 - y0));
+  };
+  layout();
+  vid.addEventListener('loadedmetadata', layout);
+  window.addEventListener('resize', layout);
+
+  // seek al massimo uno per frame, mai in coda a un seek in corso
+  let tWant = 0;
+  vid.pause();
+  gsap.ticker.add(() => {
+    if (!vid.duration || vid.seeking || vid.readyState < 1) return;
+    const t = Math.min(vid.duration - 0.04, tWant * vid.duration);
+    if (Math.abs(vid.currentTime - t) > 1 / 48) vid.currentTime = t;
+  });
+
+  syncPro = (p) => {
+    const sm = (a, b) => sstep(a, b, p);
+    tWant = clamp01(p / 0.74);
+    for (const c of cues) c.style.opacity = (1 - sm(0.01, 0.05)).toFixed(3);
+    pMark.style.opacity = sm(0.7, 0.78).toFixed(3);
+    const z = sm(0.78, 0.9);
+    const sc = (1 + (fit - 1) * sm(0.62, 0.74)) * (1 + Math.pow(z, 2.4) * 11);
+    stage.style.transform = `scale(${sc.toFixed(4)})`;
+    pro.style.opacity = (1 - sm(0.85, 0.93)).toFixed(3);
+    pro.style.visibility = p > 0.995 ? 'hidden' : '';
+    root.classList.toggle('in-prologue', p < 0.9);
+    covered.prologue = p < 0.8;
+    syncActive();
+    state.intro = sm(0.84, 0.95);
+    state.pro = 1 - sm(0.9, 1);
+    updateS();
+  };
+  proST = ScrollTrigger.create({
+    trigger: pro, start: 'top top', end: () => `+=${window.innerHeight * (mobile ? 3.6 : 4.4)}`,
+    pin: true, pinSpacing: true, refreshPriority: 11, anticipatePin: 1,
+    onUpdate: (self) => syncPro(self.progress),
+    onRefresh: (self) => { layout(); syncPro(self.progress); },
+  });
+}
+
 /* ---------------- 01 hero: la camera entra tra le due barre ---------------- */
 const hero = $('#top');
 ScrollTrigger.create({
@@ -229,10 +300,6 @@ if (!reduced) {
 }
 ScrollTrigger.create({ trigger: about, start: () => `top ${$('.nav').offsetHeight / 2}`, end: () => `bottom ${$('.nav').offsetHeight / 2}`, toggleClass: { targets: root, className: 'is-light' } });
 
-// il canvas si spegne quando una sezione opaca copre tutto lo schermo
-const covered = { about: false, contact: false };
-let field = null;
-const syncActive = () => { if (field) field.setActive(!(covered.about || covered.contact)); };
 ScrollTrigger.create({ trigger: about, start: 'top top', end: 'bottom bottom', onToggle: (self) => { covered.about = self.isActive; syncActive(); } });
 
 /* ---------------- simulazione di failover (area 02, forma "repliche") ---------------- */
@@ -655,12 +722,14 @@ if (!reduced) {
 /* ---------------- hero su telefoni bassi: il segno dietro il titolo ---------------- */
 function placeMark() {
   if (!mobile || window.innerHeight >= 760) { state.markY = null; return; }
+  // misurato rispetto alla hero, non al documento: sopra la hero c'è il prologo
   const r = heroTitle.getBoundingClientRect();
-  const cy = r.top + window.scrollY + r.height / 2;
+  const cy = r.top - hero.getBoundingClientRect().top + r.height / 2;
   state.markY = -((cy / window.innerHeight) * 2 - 1) * Math.tan((17.5 * Math.PI) / 180) * 10;
 }
 placeMark();
 window.addEventListener('resize', placeMark);
+ScrollTrigger.addEventListener('refresh', placeMark);
 document.fonts && document.fonts.ready.then(placeMark);
 
 /* ---------------- hero: pozzo gravitazionale ---------------- */
@@ -1121,7 +1190,8 @@ async function loadField() {
     bootLine('segno: campionato dal logo ufficiale');
     bootProgress(95);
     finishBoot();
-    bootDone.then(startIntro);
+    // con il prologo l'intro del campo è legata allo scroll (syncPro), non al tempo
+    if (proST) syncPro(proST.progress); else bootDone.then(startIntro);
     gsap.ticker.add(placeHubs);
     gsap.ticker.add(fitServices);
     gsap.ticker.add(fitEcoMobile);
