@@ -6,8 +6,8 @@
 
 const MOOD_TEXT = {
   soft: 'Round, airy sounds. The site breathes.',
-  hard: 'Square, dry, digital. Sharper edges.',
-  rock: 'Driven and warm, a little loud.',
+  hard: 'Dry and precise. A smaller room.',
+  rock: 'Warm and a little worn, like tape.',
 };
 
 export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMobile = false, onMood }) {

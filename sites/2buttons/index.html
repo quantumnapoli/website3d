@@ -146,7 +146,39 @@
           <p class="bio__p">Projects, concepts and storyboards: every experience starts with a reason to exist and a plan.</p>
           <p class="bio__hint">Hold the face to enter the memories.</p>
         </div>
-        <div class="hero__hi"><p class="hero__welcome js-welcome">Welcome to 2Buttons</p><p class="hero__what js-what">Design strategy agency</p></div>
+        <!-- REVISIONE MINIMAL: niente "Welcome" davanti ai volti. La scritta 2BUTTONS a punti sta dietro (WebGL, main.js);
+             senza WebGL la sostituisce questo testo -->
+        <p class="hero__mark" aria-hidden="true">2Buttons</p>
+
+        <!-- coreografia allo scroll: la maschera piccola con le schede attorno, poi un volto alla volta con la sua scheda -->
+        <div class="hero__mask" aria-hidden="true">
+          <span class="hero__mask-k">2Buttons</span>
+          <span class="hero__mask-b">Two people, one agency</span>
+        </div>
+        <div class="hero__chips" aria-hidden="true">
+          <p class="hc hc--a"><i class="hc__dot" style="--c: var(--blue)"></i><b>01</b> Massimo <span>The mind</span></p>
+          <p class="hc hc--b"><i class="hc__dot" style="--c: var(--red)"></i><b>02</b> Guglielmo <span>The strategy</span></p>
+          <p class="hc hc--c hc--work"><img src="media/work/wildhop.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"><span><b>Wild Hop</b> Experiment</span></p>
+          <p class="hc hc--d hc--work"><img src="media/work/gravity.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"><span><b>Gravity</b> Experiment</span></p>
+          <p class="hc hc--e hc--toast"><i class="hc__ring"></i><span><b class="hc__hold-f">Click and hold a face</b><b class="hc__hold-t">Touch and hold a face</b> to enter the memories</span></p>
+          <p class="hc hc--f">Product · Brand · Cultural · Digital</p>
+        </div>
+        <article class="hp hp--m" aria-labelledby="hp-0-t">
+          <p class="hp__k"><i class="hc__dot" style="--c: var(--blue)"></i>01 · The mind</p>
+          <h2 class="hp__t" id="hp-0-t">Massimo</h2>
+          <p class="hp__p hp__p--lead">The mind. The code. Everything else.</p>
+          <p class="hp__p">Creative direction, code and effects: ideas become something you can touch, scroll and play.</p>
+          <p class="hp__tags"><span>Creative direction</span><span>Code</span><span>Effects</span></p>
+          <button type="button" class="hp__hold js-world" data-world="0" aria-label="Massimo: press and hold to enter his memories"><i class="hc__ring" aria-hidden="true"></i><span class="hc__hold-f">Click and hold to enter his memories</span><span class="hc__hold-t">Touch and hold to enter his memories</span></button>
+        </article>
+        <article class="hp hp--g" aria-labelledby="hp-1-t">
+          <p class="hp__k"><i class="hc__dot" style="--c: var(--red)"></i>02 · The strategy</p>
+          <h2 class="hp__t" id="hp-1-t">Guglielmo</h2>
+          <p class="hp__p hp__p--lead">The strategy.</p>
+          <p class="hp__p">Projects, concepts and storyboards: every experience starts with a reason to exist and a plan.</p>
+          <p class="hp__tags"><span>Projects</span><span>Concepts</span><span>Storyboards</span></p>
+          <button type="button" class="hp__hold js-world" data-world="1" aria-label="Guglielmo: press and hold to enter his memories"><i class="hc__ring" aria-hidden="true"></i><span class="hc__hold-f">Click and hold to enter his memories</span><span class="hc__hold-t">Touch and hold to enter his memories</span></button>
+        </article>
         <h1 class="sr-only" id="hero-title">Create something they’ll talk about.</h1>
         <div class="hero__cue" aria-hidden="true">
           <p class="hero__scrollcue"><i></i>Scroll</p>

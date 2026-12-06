@@ -10,6 +10,53 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (8 dicembre 2026, sera): versione minimal — branch `2buttons-minimal`
+
+> https://point-bust-template-v1.21st.app/
+>
+> Analizza questo sito e prendi alcune delle cose che ci sono all'interno come nostro riferimento.
+> Qui addirittura il 3D è stato fatto e segue il mouse. Dovremmo fare una cosa simile: copiare questa prima parte.
+>
+> Dopodiché, quando si scrolla, prima va a sinistra con delle informazioni a destra. Questo sempre lasciando il tasto della memoria.
+>
+> Prima di tutto, le foto da sinistra vanno a crearsi praticamente al centro, con button al dietro, non welcome davanti né brutto. Una volta che scrollo, copiano lo stesso sistema: diventa prima una maschera piccola.
+>
+> Dopo continuo con il sito.
+>
+> Secondo me dobbiamo essere molto minimal, quindi provo a mantenere il colore nero di sfondo; rosso o blu sono solo gli inserti. Cerco di capire come fare. Per questa cosa crea un nuovo branch, perché voglio vedere anche questo: magari creiamo un progetto nuovo di Netlify per vedere com'è venuto. Oppure me lo fai in locale, senza che lo metti online.
+>
+> Inoltre devi cambiare tutti i suoni, perché quei suoni sono veramente orribili.
+
+Come è stata applicata (solo sul branch `2buttons-minimal`, pubblicato su un progetto Netlify separato; il sito
+`duebuttons` resta com'era):
+
+1. **Sfondo nero ovunque.** Il gradiente colorato dello sfondo WebGL è ridotto a un alone appena percepibile, così
+   anche la presentazione e il manifesto stanno sul nero; l'alone del manifesto e la polvere sono più deboli. Blu e
+   rosso restano solo negli inserti: i bottoni, i pallini, le sfere, la luce vicino al puntatore.
+2. **Hero come il riferimento.** Alla fine dell'intro i volti di Massimo e Guglielmo si compongono al centro e i
+   punti si posano su una **griglia 3D di voxel quadrati** (ombre appena tinte: blu Massimo, rosso Guglielmo). Ogni
+   busto **ruota verso il mouse** (sul telefono segue il dito, altrimenti ondeggia piano). Dietro i volti c'è la
+   scritta **2BUTTONS a matrice di punti** (Gatega Bold campionata su griglia, pannello a LED; vicino al puntatore i
+   punti si accendono del colore scelto). **"Welcome to 2Buttons / Design strategy agency" non c'è più**. Sul
+   telefono i volti sono affiancati e la scritta sta sopra le teste.
+3. **Allo scroll, a tappe** (con le fermate dello scroll a blocchi):
+   - la pagina **si stringe in una maschera piccola** al centro, con i due volti dentro, e attorno galleggiano schede
+     con contenuti veri: i due nomi, due lavori del portfolio (Wild Hop, Gravity), "Click/Touch and hold a face to
+     enter the memories", le quattro categorie;
+   - **Massimo grande a sinistra, la sua scheda a destra** (testi della scheda "About": provvisori come lì);
+   - **Guglielmo grande a destra, la scheda a sinistra**;
+   - poi il resto del sito come prima (le facce si disintegrano, nascono i due bottoni, manifesto).
+   **Il tasto della memoria resta**: nella hero (volti e nomi) e nelle due tappe (volto e bottone "Click and hold
+   to enter his memories" nella scheda). Verificato: tenendo premuto il bottone nella scheda i ricordi si aprono e
+   si richiudono.
+4. **Nav** con i link in una pillola che galleggia (come nel riferimento).
+5. **Tutti i suoni rifatti** (`sound.js`, stessa interfaccia): due soli ingredienti morbidi, una voce tipo campana
+   di vetro lontana (sinusoide con un armonico leggero, attacco tondo, nella scala pentatonica di Re: blu dal Re,
+   rosso dal La) e un respiro d'aria filtrato sotto i 2–3 kHz, su un riverbero scuro. Spariti onde quadre e a dente
+   di sega, colpi gravi, fruscii e tic acuti; i caratteri del mixer (Soft, Hard, Rock) restano ma sono varianti
+   morbide (ariosa, asciutta, calda da nastro). Le basi musicali del mixer (`music.js`) non sono cambiate.
+6. Senza WebGL la scritta è un testo grande e tenue dietro le foto; con movimento ridotto niente scena pinnata.
+
 ### Revisione del committente (8 dicembre 2026): i progetti veri nella galleria
 
 > continuo a non vedere i progetti, vedo solo Wild Hop
