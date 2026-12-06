@@ -599,6 +599,14 @@ il corridoio dei server fino al nucleo, dove le particelle compongono il segno /
   sovrapposizione video/particelle controllata a trasparenza, nessun errore JS (`test-sites`: solo richieste esterne
   bloccate dalla sandbox).
 
+### Correzione — forma 3D delle schede (segnalazione: "quando cambi le schede, non si cambia l'immagine")
+
+Il campo 3D seguiva solo la posizione di scroll: con le frecce della scheda cambiava il testo ma restava la forma
+dell'area da cui la scheda era stata aperta. Ora ogni scheda dei servizi porta il campo sulla forma della propria area
+(`sheetS` in `main.js`, area k = forma 2 + k), con una trasformazione di 1,1 s a ogni cambio; alla chiusura il campo
+torna alla forma della posizione di scroll. Le schede dell'ecosistema non cambiano forma (si accende il polo, come prima).
+Verificato su desktop: Database → Alta affidabilità → Infrastrutture → Software, indietro e chiusura; nessun errore JS.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

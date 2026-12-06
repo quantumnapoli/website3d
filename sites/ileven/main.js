@@ -34,8 +34,11 @@ const GATES = [0, 6, 8, 9, 10];
 // dove compare il varco (unità di vista, x a destra): lontano dal testo che sta uscendo in quel passaggio
 const GATE_X = { 0: 4.4, 6: 0.6, 8: 4.4, 9: 4.4, 10: 4.4 };
 const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+// forma imposta da una scheda aperta: on (0..1) miscela tra la forma dello scroll e quella della scheda (v)
+const sheetS = { on: 0, v: 0 };
 const updateS = () => {
-  state.s = state.intro + T.reduce((a, b) => a + b, 0);
+  const s0 = state.intro + T.reduce((a, b) => a + b, 0);
+  state.s = s0 + (sheetS.v - s0) * sheetS.on;
   let g = 0, z = 0, x = 0;
   for (const j of GATES) { const b = sstep(0.06, 0.36, T[j]) * (1 - sstep(0.6, 0.94, T[j])); if (b > g) { g = b; z = T[j]; x = GATE_X[j]; } }
   state.gate = g; state.gateZ = z; state.gateX = x;
@@ -990,7 +993,20 @@ function sheetIn(d, delay = 0.15) {
   if (reduced) return;
   gsap.fromTo(d.children, { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06, delay, overwrite: true });
 }
+// le schede dei servizi portano il campo sulla forma della loro area (area k = forma 2 + k), anche quando si
+// passa da una scheda all'altra con le frecce; alla chiusura il campo torna alla forma della posizione di scroll
+function sheetShape(d) {
+  const svc = !!d && d.dataset.group === 'servizi';
+  if (svc) {
+    const v = 2 + +d.dataset.k;
+    if (sheetS.on < 0.01) sheetS.v = v; // all'apertura parte già dalla forma giusta (di solito coincide con lo scroll)
+    gsap.to(sheetS, { v, on: 1, duration: reduced ? 0 : 1.1, ease: 'power3.inOut', overwrite: true, onUpdate: updateS });
+  } else {
+    gsap.to(sheetS, { on: 0, duration: reduced ? 0 : 0.9, ease: 'power3.inOut', overwrite: true, onUpdate: updateS });
+  }
+}
 function mountSheet(d) {
+  sheetShape(d);
   if (sheetCur && sheetCur !== d) { gsap.set(sheetCur.children, { clearProps: 'all' }); dossierHome.appendChild(sheetCur); }
   sheetBody.appendChild(d);
   sheetCur = d;
@@ -1056,6 +1072,7 @@ function closeSheet({ fromHistory = false, after = null } = {}) {
   // la pagina riappare solo quando il pannello è uscito, così i testi della scheda e della pagina non si sovrappongono
   if (state.fit && state.fit.src === 'sheet') state.fit = null;
   if (state.hiSheet) { state.hi = -1; state.hiSheet = false; }
+  sheetShape(null);
   sound.sheet(false);
   const done = () => {
     sheetDlg.close();
