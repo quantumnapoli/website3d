@@ -614,7 +614,7 @@ const panel = (() => {
     replay.hidden = !oca;
     photo.alt = `Il burger ${b.name} (anteprima demo)`;
     // si parte da un'immagine vuota: la foto vera non compare mai nitida
-    photo.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    photo.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     if (!oca && reducedMotion) pixSteps(b.id, true);
   }
 
