@@ -274,7 +274,7 @@ Precedenza (CLAUDE.md): README del progetto > PROMPT-BASE > BRIEF. Dove il promp
 
 | Regola generale | Decisione per Ileven | Motivo |
 |---|---|---|
-| Video Higgsfield MAGI-2 obbligatorio | **Nessun video**: tutto il visivo è rendering in tempo reale (particelle + GLSL) | §9: "Privilegia animazioni procedurali e rendering in tempo reale rispetto a video preregistrati"; §4: "Non limitarti a inserire un video di sfondo" |
+| Video Higgsfield MAGI-2 obbligatorio | **Un solo video**, il prologo (MiniMax H3, chiesto dal committente in fase 7); tutto il resto è rendering in tempo reale (particelle + GLSL) | §9: "Privilegia animazioni procedurali e rendering in tempo reale rispetto a video preregistrati"; §4: "Non limitarti a inserire un video di sfondo". Il prologo non è uno sfondo: è legato allo scroll e passa il testimone al campo di particelle |
 | Next.js, React, TypeScript (§9 del prompt) | **HTML/CSS/JS statici** con moduli ES, Three.js r170, GSAP + ScrollTrigger, Lenis, GLSL | La repo non ha build step (CLAUDE.md); §9 chiede di non introdurre dipendenze inutili. React avrebbe aggiunto peso senza valore visivo: l'intera scena è una sola draw call guidata da GSAP |
 | Nessun form, nessun dato raccolto (BRIEF §2) | **Form di contatto reale** con Netlify Forms, validazione e fallback mailto | §11: "Form di contatto funzionante e validato" |
 | `noindex` e concept-note (BRIEF §2) | **Indicizzabile**, canonical su `https://www.ileven.net/`, JSON-LD `Organization`, nessuna concept-note | È il sito reale della società; §11 chiede SEO tecnica |
@@ -476,9 +476,39 @@ Verifiche fase 6: fotogrammi di ogni passaggio a 1440×900 e su iPhone 13; sched
 Indietro, console, reduced motion, senza WebGL) senza errori; `perf.mjs` 54.7 fps, p95 33 ms, 0.1% di frame oltre 50 ms;
 `test-sites.mjs` senza errori della pagina (gli unici errori sono gli invii a Google Analytics, bloccati dalla rete del sandbox).
 
+## Fase 7 — prologo video (richiesta: "il video all'inizio del sito, parte con lo scroll, alla fine il logo diventa tutto lo spazio, poi si trasforma in particellare e parte il sito")
+
+Prima della hero c'è un prologo fissato allo schermo: lo scroll fa scorrere un video in piano sequenza in cui migliaia
+di componenti sospesi in una sala scura si montano in una scultura attraversata dal varco //. Sull'ultimo fotogramma il
+segno vettoriale si posa sulle due feritoie, la camera passa nello spazio tra le barre (il segno riempie lo schermo),
+e dall'altra parte c'è il campo di particelle: prima sparso, poi il segno visto da vicino, che arretra fino alla hero.
+
+Il logo non è nel video (regola della repo: niente testo né loghi nei video generati): nel video c'è solo la sua
+forma architettonica; il segno vero è l'SVG sovrapposto, calibrato sull'ultimo fotogramma (`BOX` in `main.js`).
+
+| Clip | Scena | Prompt | Durata | Crediti | Esito `check-video.sh` | File |
+|---|---|---|---|---|---|---|
+| Fotogramma iniziale | Sala scura, componenti sospesi a varie profondità | MiniMax H3 Image, 2K, dal fotogramma finale | — | 3 | — | (solo riferimento) |
+| Fotogramma finale | Scultura frontale con le due feritoie inclinate di 26°, luce interna | MiniMax H3 Image, 2K, guida con la forma del segno | — | 3 | — | (solo riferimento) |
+| Prologo, tentativo 1 | "ENGINEERING THE INVISIBLE", scaletta a tempi (0–3 s, 3–6 s…) | MiniMax H3, 2K, 15 s, inizio/fine dai due fotogrammi | 15 s | 30 | **3 tagli** (3 s, 5,5 s, 10,9 s): scartato | — |
+| Prologo, tentativo 2 | Stesso mondo e palette, un unico movimento di camera descritto senza tempi, tagli e inserti vietati | MiniMax H3, 2K, 15 s, stessi fotogrammi | 15 s | 30 | **piano sequenza OK** | `media/video/prologo.mp4`, `prologo-m.mp4` |
+
+Codifica per lo scrub (stessi parametri di `scripts/encode-scrub.sh`: all-intra, 24 fps, nessun B-frame, senza audio):
+`prologo.mp4` 1280×720 crf 30 (6,1 MB) per schermi orizzontali; `prologo-m.mp4` taglio 3:4 dal centro del master,
+720×960 crf 35 (3,1 MB) per schermi verticali, dove del 16:9 si vedrebbe solo la fascia centrale. Il master a 2560×1440
+è in `raw/ileven/` (fuori dal repo). Poster: primo fotogramma di ciascuna versione.
+
+- Il "Scorri" e il link "Salta l'intro" (porta alla hero) spariscono al primo scroll.
+- Con reduced motion il prologo viene rimosso e il sito parte dalla hero; il video si scarica solo con JavaScript.
+- Seek al massimo uno per frame e mai in coda a un seek in corso.
+
+Verifiche fase 7: fotogrammi del prologo a 0 / 40 / 74 / 80 / 86 / 90 / 112 % a 1440×900 e su iPhone 13 (il segno combacia
+con le feritoie in entrambi i tagli); `test-sites.mjs` senza errori della pagina (solo gli invii esterni bloccati dal
+sandbox); `perf.mjs` 50.3 fps, p95 33.4 ms, 0.4% di frame oltre 50 ms, seek medio 12.9 ms.
+
 ## Checklist
 
-- [x] Nessun video (deroga motivata sopra): rendering procedurale in tempo reale
+- [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale
 - [x] Scena Three.js narrativa con camera movement (dolly nella hero, traveling nel metodo, parallasse col puntatore)
 - [x] Parallax multilivello (≥ 3 piani in "Chi siamo", camera + gruppo + HTML nelle altre sezioni)
 - [x] Morphing (13 configurazioni dello stesso campo, shader con stagger per particella)

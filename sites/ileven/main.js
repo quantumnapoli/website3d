@@ -212,9 +212,14 @@ let proST = null, syncPro = () => {};
 if (pro) {
   const vid = $('[data-prologue-video]'), stage = $('[data-prologue-stage]'), pMark = $('[data-prologue-mark]');
   const cues = $$('[data-prologue-cue]');
-  vid.src = mobile ? vid.dataset.srcM : vid.dataset.src;
-  // riquadro del varco nell'ultimo fotogramma, in frazioni del fotogramma (x0, y0, x1, y1)
-  const BOX = [0.336, 0.228, 0.703, 0.727];
+  // schermo verticale: taglio 3:4 dal centro del master (720x960), più nitido della versione 16:9 ridotta,
+  // perché in verticale del 16:9 si vedrebbe solo la fascia centrale
+  const tall = window.innerWidth < window.innerHeight;
+  vid.poster = tall ? vid.dataset.posterM : vid.dataset.poster;
+  vid.src = tall ? vid.dataset.srcM : vid.dataset.src;
+  // riquadro del varco nell'ultimo fotogramma, in frazioni del fotogramma (x0, y0, x1, y1);
+  // nel taglio verticale x' = (x * 2560 - 740) / 1080
+  const BOX = tall ? [0.0615, 0.218, 0.9859, 0.773] : [0.315, 0.218, 0.705, 0.773];
   let fit = 1;
   const layout = () => {
     const ar = vid.videoWidth ? vid.videoWidth / vid.videoHeight : 16 / 9;

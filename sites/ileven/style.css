@@ -167,7 +167,7 @@ em { font-style: normal; color: var(--orange); }
 .js .prologue { display: block; position: relative; z-index: 3; height: 100vh; height: 100lvh; background: var(--ink); overflow: hidden; }
 .prologue__stage { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
 .prologue__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
-.prologue__mark { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; overflow: visible; }
+.prologue__mark { position: absolute; left: 0; top: 0; width: 0; height: 0; max-width: none; opacity: 0; overflow: visible; }
 .prologue__mark path { fill: var(--orange); }
 .prologue__cue { position: absolute; left: 50%; bottom: 32px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg); }
 .prologue__cue::after { content: ''; width: 1px; height: 36px; background: linear-gradient(var(--orange), transparent); animation: cue 2.2s var(--ease-io) infinite; transform-origin: top; }
