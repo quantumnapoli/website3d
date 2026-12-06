@@ -449,7 +449,16 @@ senza errori JS; `test-sites.mjs` PASS; `perf.mjs` ~52 fps, allineato alla versi
   carica e pubblica un tag GA4, da verificare in GTM Anteprima.
 - **GetTerms**: progetto creato con il credito AppSumo per `https://www.ileven.it` (Ileven S.r.l.s., IT). Blocker e
   widget sono nel `<head>` prima di ogni altro script; nel footer il link alla cookie policy ospitata da GetTerms.
-  Il banner è in inglese (lo snippet fornito è `en-us`). Il canonical del sito resta `www.ileven.net`.
+  Il canonical del sito resta `www.ileven.net`.
+- **Configurazione GetTerms** (scelte del committente: banner in italiano con i colori del sito, regole UE, Consent Mode):
+  - banner a scheda in basso a destra; fondo `#0a111d`, testo `#eef1f5`, link `#ff7a3d`, pulsante principale `#e95a1a` con
+    testo `#060a12` (lo stesso abbinamento dei pulsanti del sito); testi del banner e del pannello preferenze in italiano
+    (nomi e descrizioni delle categorie di cookie restano in inglese: non sono tra i testi modificabili via strumenti);
+  - regione GDPR: consenso preventivo (opt-in), blocco script e iframe, "Rifiuta tutto", preferenze modificabili dopo la chiusura;
+  - Google Consent Mode v2 attivo in GetTerms. **Da completare in GTM** (lo fa il titolare del contenitore): aggiungere il
+    GetTerms Tag Template dalla galleria community, creare il tag sul trigger "Consent Initialization - All Pages",
+    pubblicare il contenitore. Guida: https://support.getterms.io/article/42-how-to-set-up-google-consent-mode-with-get-terms
+    Finché non è fatto, il tag GA4 del contenitore parte senza segnale di consenso.
 
 ## Checklist
 
