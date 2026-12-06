@@ -654,7 +654,7 @@ gsap.ticker.add((time, dt) => {
 });
 
 /* ---------------- hero: lettere che reagiscono al puntatore ---------------- */
-// ogni lettera del titolo è un'istanza variabile di Archivo: vicino al puntatore si assottiglia e si stringe
+// ogni lettera del titolo è un'istanza variabile di Geist: vicino al puntatore si assottiglia
 const heroTitle = $('.hero__title');
 const chars = [];
 heroTitle.setAttribute('aria-label', heroTitle.textContent.replace(/\s+/g, ' ').trim());
@@ -695,7 +695,7 @@ function heroType() {
     const k = Math.round(cv[i] * 100);
     if (k !== cLast[i]) {
       cLast[i] = k;
-      chars[i].style.fontVariationSettings = k ? `'wght' ${700 - k * 4}, 'wdth' ${(114 - k * 0.39).toFixed(1)}` : '';
+      chars[i].style.fontVariationSettings = k ? `'wght' ${500 - k * 2}` : '';
     }
   }
   if (!any && !tp.on) typeLive = false;
@@ -1280,7 +1280,7 @@ function placeHubs() {
 
 bootLine('ileven // avvio del sistema');
 bootProgress(12);
-if (document.fonts) document.fonts.ready.then(() => { bootLine('tipografia: Archivo variabile, Geist Mono · ok'); bootProgress(35); });
+if (document.fonts) document.fonts.ready.then(() => { bootLine('tipografia: Geist variabile, Geist Mono · ok'); bootProgress(35); });
 const onLoaded = () => { bootLine('documento caricato · ok'); bootProgress(55); };
 if (document.readyState === 'complete') onLoaded(); else window.addEventListener('load', onLoaded, { once: true });
 if (booting) setTimeout(finishBoot, 4000); // il sito non resta mai fermo sul boot
