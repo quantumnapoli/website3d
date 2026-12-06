@@ -436,6 +436,21 @@ Verifiche fase 4: screenshot a 1440×900, 1512×800 (laptop con barre del browse
 e dell'ecosistema, schede aperte da servizi ed ecosistema; link diretto, Indietro, console, reduced motion e senza WebGL
 senza errori JS; `test-sites.mjs` PASS; `perf.mjs` ~52 fps, allineato alla versione precedente misurata nello stesso momento.
 
+## Fase 5 — chiusura delle schede, Google Tag Manager, GetTerms (richiesta del committente)
+
+> "quando clicchi per tornare indietro si sovrappongono le scritte … poi aggiungi questo [snippet GTM] … e poi aggiungi
+> anche getterms creando un nuovo progetto con credito appsumo"
+
+- **Chiusura delle schede**: la pagina resta nascosta finché il pannello non è uscito (la classe `sheet-open` si toglie
+  alla fine dell'animazione) e poi riappare in dissolvenza; il campo smette subito di inseguire la scheda.
+  `!important` sull'opacità perché l'intro di GSAP lascia un'opacità in linea sulla nav.
+- **Google Tag Manager** `GTM-5NMJSS85`: snippet copiato testuale dal committente in `index.html` e `grazie.html`.
+  Non è lo snippet standard del contenitore GTM (manca il push `gtm.start` e l'iframe `noscript`): il contenitore si
+  carica e pubblica un tag GA4, da verificare in GTM Anteprima.
+- **GetTerms**: progetto creato con il credito AppSumo per `https://www.ileven.it` (Ileven S.r.l.s., IT). Blocker e
+  widget sono nel `<head>` prima di ogni altro script; nel footer il link alla cookie policy ospitata da GetTerms.
+  Il banner è in inglese (lo snippet fornito è `en-us`). Il canonical del sito resta `www.ileven.net`.
+
 ## Checklist
 
 - [x] Nessun video (deroga motivata sopra): rendering procedurale in tempo reale

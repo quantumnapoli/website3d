@@ -697,7 +697,7 @@ function measureFit() {
   fitRel = { x: (left + right) / 2, y: (top + bottom) / 2, w: right - left, h: Math.max(140, bottom - top) };
 }
 function fitServices() {
-  if (sheetOpen()) return;
+  if (sheetOpen() && !sheetBusy) return;
   const own = state.fit && state.fit.src === 'serv';
   if (mobile || !field || state.s < 1.3 || state.s > 8.7 || activeArea < 0) { if (own) state.fit = null; return; }
   if (!fitRel || fitRel.area !== activeArea) { measureFit(); if (!fitRel) return; fitRel.area = activeArea; }
@@ -710,7 +710,7 @@ ScrollTrigger.addEventListener('refresh', () => { fitRel = null; });
 // su mobile l'ecosistema sta tra il testo della sezione e il fondo dello schermo, senza coprire il paragrafo
 let ecoRel = null;
 function fitEcoMobile() {
-  if (!mobile || sheetOpen()) return;
+  if (!mobile || (sheetOpen() && !sheetBusy)) return;
   const own = state.fit && state.fit.src === 'eco';
   if (!field || !ecoPinST || state.s < 7.3 || state.s > 9.7) { if (own) state.fit = null; return; }
   if (ecoRel == null) ecoRel = ecoHead.getBoundingClientRect().bottom - $('.eco__pin').getBoundingClientRect().top;
@@ -853,14 +853,16 @@ function closeSheet({ fromHistory = false, after = null } = {}) {
   // aperta con un nuovo stato nella cronologia: si torna indietro, e la chiusura arriva da popstate
   if (!fromHistory && sheetPushed && history.state && history.state.sheet) { history.back(); return; }
   sheetBusy = true;
-  root.classList.remove('sheet-open');
+  // il campo 3D lascia subito l'inquadratura della scheda e torna a quella della sezione, mentre il pannello esce;
+  // la pagina riappare solo quando il pannello è uscito, così i testi della scheda e della pagina non si sovrappongono
+  if (state.fit && state.fit.src === 'sheet') state.fit = null;
+  if (state.hiSheet) { state.hi = -1; state.hiSheet = false; }
   const done = () => {
     sheetDlg.close();
+    root.classList.remove('sheet-open');
     sheetBusy = false;
     sheetPanel.style.clipPath = '';
     if (sheetCur) { gsap.set(sheetCur.children, { clearProps: 'all' }); dossierHome.appendChild(sheetCur); sheetCur = null; }
-    if (state.fit && state.fit.src === 'sheet') state.fit = null;
-    if (state.hiSheet) { state.hi = -1; state.hiSheet = false; }
     if (!sheetPushed && /^#scheda-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     if (lenis) lenis.start();
     const cb = sheetAfter; sheetAfter = null;
@@ -869,7 +871,8 @@ function closeSheet({ fromHistory = false, after = null } = {}) {
   };
   if (reduced) { done(); return; }
   const o = { p: 1 };
-  gsap.to(o, { p: 0, duration: 0.55, ease: 'expo.in', onUpdate: () => sheetClip(o.p), onComplete: done });
+  if (sheetCur) gsap.to(sheetCur.children, { opacity: 0, x: 24, duration: 0.3, stagger: 0.02, ease: 'power2.in', overwrite: true });
+  gsap.to(o, { p: 0, duration: 0.6, ease: 'expo.in', onUpdate: () => sheetClip(o.p), onComplete: done });
 }
 function stepSheet(dir) {
   if (!sheetCur) return;

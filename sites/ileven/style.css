@@ -334,6 +334,7 @@ em { font-style: normal; color: var(--orange); }
 .footer__cols a:hover { color: var(--orange); }
 .footer__up { display: flex; justify-content: flex-end; align-items: flex-start; }
 .footer__legal { margin-top: 64px; font: 400 0.75rem var(--f-mono); color: var(--mute); }
+.footer__legal a { color: var(--fg); text-decoration-color: var(--orange); text-underline-offset: 3px; }
 
 /* ---------- cursore: una barra obliqua, come il segno ---------- */
 .cursor { position: fixed; left: 0; top: 0; z-index: 120; width: 6px; height: 22px; margin: -11px 0 0 -3px; pointer-events: none; transform-origin: center; opacity: 0; transition: opacity .3s; }
@@ -656,8 +657,10 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
 .dossier__sql { flex-basis: 100%; font: 400 0.8125rem/1.5 var(--f-mono); color: #7f93b0; }
 
 /* a scheda aperta la pagina si dissolve; resta il campo 3D, che si sposta a sinistra della scheda */
-#main, .nav, .chapter, .footer { transition: opacity .6s var(--ease-out); }
-.sheet-open #main, .sheet-open .nav, .sheet-open .chapter, .sheet-open .footer { opacity: 0; }
+#main, .nav, .chapter, .footer { transition: opacity .7s var(--ease-out); }
+.sheet-open #main, .sheet-open .nav, .sheet-open .chapter, .sheet-open .footer { transition-duration: .35s; }
+/* !important: l'intro di GSAP lascia un'opacità in linea sulla nav */
+.sheet-open #main, .sheet-open .nav, .sheet-open .chapter, .sheet-open .footer { opacity: 0 !important; }
 .sheet-open .cursor--replica { opacity: 0; }
 
 @media (max-width: 900px) {
