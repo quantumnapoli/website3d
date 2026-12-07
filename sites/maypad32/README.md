@@ -111,8 +111,8 @@ Nota mobile: in ritaglio verticale 9:16 centrato la prima metà mostra tutta la 
 
 ## Stato e note
 
-- Stato: in sviluppo (non pubblicato su Netlify: manca un progetto Netlify dedicato)
-- URL: —
+- Stato: online (Netlify `maypad32-3d-concept`, test remoto `scripts/test-sites.mjs --remote`: PASS)
+- URL: https://maypad32-3d-concept.netlify.app
 - Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 8 (pochi contenuti ufficiali: il sito del brand è
   in gran parte testo segnaposto), animazioni 9, qualità media 8, fluidità scroll 8, mobile 8, prestazioni 8, storytelling 9,
   complessiva 9.
