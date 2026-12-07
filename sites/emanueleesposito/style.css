@@ -442,9 +442,11 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .concept-note { background: var(--ink); color: var(--gray-paper); opacity: 1; font-family: var(--f-m); }
 
 /* ================= PLAYER ================= */
-.player { position: fixed; inset: 0; z-index: 150; color: var(--ink); }
+/* i colori del player vengono dalla copertina del disco sul piatto (--pl-bg fondo, --pl-fg testo, ≥ 4.5:1) */
+.player { --pl-bg: var(--red); --pl-fg: var(--ink); position: fixed; inset: 0; z-index: 150; color: var(--pl-fg); }
 .player[hidden] { display: none; }
-.player__bg { position: absolute; inset: 0; background: var(--red); }
+.player__bg { position: absolute; inset: 0; background: var(--pl-bg); }
+.player__wash { position: absolute; inset: 0; clip-path: circle(0% at 50% 50%); pointer-events: none; }
 .player__inner { position: absolute; inset: 0; display: grid; grid-template-rows: auto 1fr; padding: 20px var(--pad) var(--pad); overflow: auto; overscroll-behavior: contain; }
 .player__top { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; }
 .player__now b { font-weight: 800; }
@@ -453,31 +455,33 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .player__close i { position: relative; width: 30px; height: 30px; border: 1px solid currentColor; border-radius: 50%; transition: transform .45s var(--ease), background .3s; }
 .player__close i::before, .player__close i::after { content: ""; position: absolute; left: 8px; right: 8px; top: 14px; height: 1px; background: currentColor; transform: rotate(45deg); }
 .player__close i::after { transform: rotate(-45deg); }
-.player__close:hover i { transform: rotate(90deg); background: var(--ink); color: var(--red); }
+.player__close:hover i { transform: rotate(90deg); background: var(--pl-fg); color: var(--pl-bg); }
 .player__deck { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 5vw; align-items: center; }
 .player__disc { position: relative; width: min(66vh, 40vw); aspect-ratio: 1; justify-self: center; }
 .player__ring { position: absolute; inset: -4%; width: 108%; height: 108%; transform: rotate(-90deg); overflow: visible; }
-.player__ring circle { fill: none; stroke: rgba(5,2,3,.3); stroke-width: .5; }
-.player__ring .player__ring-p { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 307.9; stroke-dashoffset: 307.9; }
-.player__vinyl { position: absolute; inset: 0; border-radius: 50%; background: var(--ink);
+.player__ring circle { fill: none; stroke: color-mix(in srgb, var(--pl-fg) 30%, transparent); stroke-width: .5; }
+.player__ring .player__ring-p { stroke: var(--pl-fg); stroke-width: 1.4; stroke-dasharray: 307.9; stroke-dashoffset: 307.9; }
+.player__slot { position: absolute; inset: 0; }
+.player__vinyl { position: absolute; inset: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--pl-fg) 22%, transparent);
   background-image: repeating-radial-gradient(circle at center, rgba(231,228,224,.07) 0 1px, transparent 1px 5px); }
 .player__cover { position: absolute; inset: 30%; width: 40%; height: 40%; border-radius: 50%; object-fit: cover; }
-.player__hole { position: absolute; left: 50%; top: 50%; width: 3%; height: 3%; margin: -1.5% 0 0 -1.5%; border-radius: 50%; background: var(--red); }
-.player__arm { position: absolute; right: -2%; top: -4%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: var(--ink); border: 3px solid var(--red); }
-.player__arm i { position: absolute; left: 50%; top: 50%; width: 3px; height: 420%; margin-left: -1.5px; background: var(--ink); transform-origin: top center; transform: rotate(8deg); }
-.player__arm i::after { content: ""; position: absolute; left: -7px; bottom: -4px; width: 17px; height: 26px; background: var(--ink); border-radius: 2px; }
+.player__hole { position: absolute; left: 50%; top: 50%; width: 3%; height: 3%; margin: -1.5% 0 0 -1.5%; border-radius: 50%; background: var(--pl-bg); }
+.player__arm { position: absolute; right: -2%; top: -4%; width: 10%; aspect-ratio: 1; border-radius: 50%; background: var(--pl-fg); border: 3px solid var(--pl-bg); }
+.player__arm i { position: absolute; left: 50%; top: 50%; width: 3px; height: 420%; margin-left: -1.5px; background: var(--pl-fg); transform-origin: top center; transform: rotate(8deg); }
+.player__arm i::after { content: ""; position: absolute; left: -7px; bottom: -4px; width: 17px; height: 26px; background: var(--pl-fg); border-radius: 2px; }
 .player__info { max-width: 640px; }
 .player__title { margin: 0 0 16px; font: 900 clamp(52px, 7.6vw, 150px)/.84 var(--f-d); font-stretch: 50%; text-transform: uppercase; }
 .player__title .c { display: inline-block; }
 .player__sub { margin: 0 0 28px; font: 400 13px/1.5 var(--f-m); min-height: 1.5em; }
-.player__embed { position: relative; min-height: 152px; border-radius: 12px; background: rgba(5,2,3,.14); }
+.player__embed { position: relative; min-height: 152px; border-radius: 12px; background: color-mix(in srgb, var(--pl-fg) 14%, transparent); }
 .player__embed iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
 .player__eq { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin: 22px 0 18px; }
-.player__eq i { flex: 1; height: 100%; background: var(--ink); transform-origin: bottom; transform: scaleY(.08); }
+.player__eq i { flex: 1; height: 100%; background: var(--pl-fg); transform-origin: bottom; transform: scaleY(.08); }
 .player__nav { display: flex; flex-wrap: wrap; gap: 12px; }
-.player__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 1px solid var(--ink); border-radius: 999px;
+.player__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 1px solid var(--pl-fg); border-radius: 999px;
   font: 700 12px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase; transition: background .3s, color .3s; }
-.player__btn:hover, .player__btn:focus-visible { background: var(--ink); color: var(--red); }
+.player__btn:hover, .player__btn:focus-visible { background: var(--pl-fg); color: var(--pl-bg); }
+.player__now b { display: inline-block; }
 html.player-open { overflow: hidden; }
 
 /* ================= MOBILE ================= */

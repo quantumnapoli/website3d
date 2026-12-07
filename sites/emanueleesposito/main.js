@@ -731,15 +731,24 @@ if (finePointer) elasticType(giant.flat(), { base: 50, max: 78, radius: 150, isO
 
 /* ---------------- PLAYER: Spotify dentro la pagina ---------------- */
 // regola del progetto: la musica si ascolta qui (embed ufficiale + iFrame API), mai rimandando a Spotify
-const ARTIST = { id: '0dnLkdyWw9XCNQhGln0HZU', title: 'Emanuele Esposito', sub: 'Discografia completa · player Spotify integrato', cover: 'media/covers/artist.webp' };
+const ARTIST = { id: '0dnLkdyWw9XCNQhGln0HZU', title: 'Emanuele Esposito', sub: 'Discografia completa · player Spotify integrato', cover: 'media/covers/artist.webp', bg: '#e52b23', fg: 'ink' };
+// colori del player: il colore predominante della copertina (calcolato una volta sui file, in tracks-data)
+// e il testo, nero o carta, scelto perché resti leggibile (≥ 4.5:1)
+const INK = '#050203';
+const PAPER = '#e7e4e0';
+const curTrack = () => (pMode === 'artist' ? ARTIST : TRACKS[pIdx]);
+const tone = (t) => ({ bg: t.bg || '#e62b20', fg: t.fg === 'paper' ? PAPER : INK });
 const player = $('.player');
 const pBg = $('.player__bg');
 const pTitle = $('.player__title');
 const pSub = $('.player__sub');
 const pN = $('.player__n');
+const pTot = $('.player__tot');
 const pNow = $('.player__now');
 const pCover = $('.player__cover');
 const pVinyl = $('.player__vinyl');
+const pSlot = $('.player__slot');
+const pWash = $('.player__wash');
 const pArm = $('.player__arm i');
 const pRing = $('.player__ring-p');
 const pEmbed = $('.player__embed');
@@ -835,7 +844,7 @@ function fill() {
   pCover.src = t.cover;
   pNow.firstChild.textContent = pMode === 'artist' ? 'Discografia · ' : 'Ora sul piatto · ';
   pN.textContent = pMode === 'artist' ? 'Spotify' : String(pIdx + 1).padStart(2, '0');
-  pN.nextSibling.textContent = pMode === 'artist' ? '' : ' / ' + TRACKS.length;
+  pTot.textContent = pMode === 'artist' ? '' : ' / ' + TRACKS.length;
   tlRows.forEach((r, i) => $('a', r).classList.toggle('is-playing', pMode === 'track' && i === pIdx));
   pRing.style.strokeDashoffset = '307.9';
   return chars;
@@ -857,6 +866,13 @@ function openPlayer(mode, idx, origin) {
   pOpen = true;
   pLastFocus = document.activeElement;
   // contenuti pronti ma nascosti prima che il pannello si apra: niente titolo che compare da solo
+  killSwap();
+  const c = tone(curTrack());
+  gsap.set(player, { '--pl-bg': c.bg, '--pl-fg': c.fg });
+  gsap.set(pSlot, { clearProps: 'all' });
+  gsap.set(pWash, { clipPath: 'circle(0px at 50% 50%)' });
+  gsap.set(pArm, { rotation: 8 });
+  gsap.set([pN, pSub, pCover], { clearProps: 'transform,opacity,visibility' });
   const chars = fill();
   gsap.set('.player__deck', { autoAlpha: 1 });
   gsap.set(deckParts, { autoAlpha: 0 });
@@ -878,14 +894,59 @@ function openPlayer(mode, idx, origin) {
     .fromTo(['.player__top', '.player__sub', '.player__embed', '.player__eq', '.player__nav'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6 * d, stagger: 0.06 * d, ease: 'power3.out' }, 'in');
   $('.player__close').focus({ preventScroll: true });
 }
-// cambio brano a player aperto: titolo e copertina girano, l'embed resta e carica il brano nuovo
-function changeTrack() {
-  const chars = fill();
-  play();
-  if (reduced) return;
-  gsap.fromTo(chars, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7, stagger: 0.02, ease: 'expo.out' });
-  gsap.fromTo(pCover, { rotation: -120, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.9, ease: 'expo.out' });
-  gsap.fromTo(pSub, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
+// cambio brano a player aperto: si alza il braccio, il disco esce dal piatto girando e ne entra un altro;
+// il colore della nuova copertina si allarga dal centro del piatto, il titolo esce lettera per lettera
+// e quello nuovo entra schiacciato dal basso. L'embed resta e carica il brano nuovo.
+let swapTl = null;
+let swapIn = null;
+function killSwap(finish = true) {
+  // un cambio ancora in corso arriva subito alla fine, così il successivo parte da uno stato pulito;
+  // alla chiusura del player invece si ferma e basta (niente brano ricaricato a player chiuso)
+  if (swapTl) { if (finish) swapTl.progress(1); swapTl.kill(); swapTl = null; }
+  if (swapIn) { if (finish) swapIn.progress(1); swapIn.kill(); swapIn = null; }
+}
+function changeTrack(dir = 1) {
+  killSwap();
+  if (reduced) {
+    const c = tone(curTrack());
+    gsap.set(player, { '--pl-bg': c.bg, '--pl-fg': c.fg });
+    fill(); play();
+    return;
+  }
+  const from = dir > 0 ? 'start' : 'end';
+  const old = $$('.c', pTitle);
+  const r = $('.player__disc').getBoundingClientRect();
+  const at = `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px`;
+  const far = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight));
+  swapTl = gsap.timeline();
+  swapTl
+    // via il disco vecchio
+    .to(pArm, { rotation: -16, duration: 0.32, ease: 'power2.out', overwrite: true }, 0)
+    .to(old, { yPercent: -115, rotation: () => gsap.utils.random(-12, 12), autoAlpha: 0, duration: 0.36, stagger: { each: 0.012, from }, ease: 'power3.in' }, 0)
+    .to([pSub, pN], { yPercent: -100, autoAlpha: 0, duration: 0.3, ease: 'power2.in' }, 0)
+    .call(() => snd.fx('scratch', 0.3, 0.12), null, 0.12)
+    .to(pSlot, { xPercent: -135, rotation: -150 * dir, scale: 0.86, autoAlpha: 0, duration: 0.55, ease: 'power3.in' }, 0.12)
+    // il colore della copertina nuova si allarga dal centro del piatto
+    .call(() => { gsap.set(pWash, { backgroundColor: tone(curTrack()).bg, clipPath: `circle(0px at ${at})` }); }, null, 0.4)
+    .to(pWash, { clipPath: `circle(${far}px at ${at})`, duration: 0.95, ease: 'expo.inOut' }, 0.4)
+    .call(() => {
+      const c = tone(curTrack());
+      gsap.to(player, { '--pl-fg': c.fg, duration: 0.45, ease: 'power1.inOut' });
+    }, null, 0.72)
+    // dentro il disco nuovo
+    .call(() => {
+      const chars = fill();
+      play();
+      swapIn = gsap.timeline();
+      swapIn
+        .fromTo(pSlot, { xPercent: -135, rotation: -260 * dir, scale: 0.86, autoAlpha: 0 }, { xPercent: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 1.05, ease: 'expo.out' }, 0)
+        .fromTo(pCover, { scale: 0.55 }, { scale: 1, duration: 0.9, ease: 'expo.out' }, 0.1)
+        .fromTo(chars, { yPercent: 115, scaleY: 1.9, autoAlpha: 0, transformOrigin: '50% 100%' }, { yPercent: 0, scaleY: 1, autoAlpha: 1, duration: 0.95, stagger: { each: 0.028, from }, ease: 'expo.out' }, 0.12)
+        .fromTo([pN, pSub], { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6, stagger: 0.08, ease: 'expo.out' }, 0.3)
+        .call(() => snd.fx('needle'), null, 0.62)
+        .to(pArm, { rotation: 8, duration: 0.5, ease: 'power3.out' }, 0.62);
+    }, null, 0.68)
+    .call(() => { gsap.set(player, { '--pl-bg': tone(curTrack()).bg }); gsap.set(pWash, { clipPath: 'circle(0px at 50% 50%)' }); }, null, 1.36);
 }
 function closePlayer() {
   if (!pOpen) return;
@@ -893,6 +954,7 @@ function closePlayer() {
   pSession++;          // qualunque risposta di Spotify in arrivo viene scartata
   clearEmbed();        // musica ferma subito, anche se il player era appena stato aperto
   if (pTl) pTl.kill();
+  killSwap(false);
   snd.fx('needle'); snd.duck(false);
   tlRows.forEach((r) => $('a', r).classList.remove('is-playing'));
   const target = pOrigin && document.body.contains(pOrigin) ? rectInset(pOrigin) : 'inset(50% 0% 50% 0%)';
@@ -919,8 +981,7 @@ $$('.player__btn').forEach((b) => b.addEventListener('click', () => {
   const step = +b.dataset.step;
   if (pMode === 'artist') { pMode = 'track'; pIdx = step > 0 ? 0 : TRACKS.length - 1; } else pIdx = (pIdx + step + TRACKS.length) % TRACKS.length;
   pOrigin = $(`a[data-track="${pIdx}"]`);
-  snd.fx('scratch', 0.3, 0.12);
-  changeTrack();
+  changeTrack(step);
 }));
 document.addEventListener('keydown', (e) => {
   if (!pOpen) return;

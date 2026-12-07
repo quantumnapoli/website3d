@@ -37,6 +37,10 @@ videoclip ufficiali, podcast).
 
 ("manuale esplicativo" è la dettatura di "Emanuele Esposito".)
 
+### Revisione 6 del committente (testuale, con screenshot del player su Raqs Sharqi)
+
+> Quando cambi il disco, dovresti mettere come sfondo il colore di riferimento del disco. Quindi quello più vicino al colore predominante. Inoltre, ci puoi fare un'animazione un po' più carina rispetto al testo. Magari, se faccio successivo, togli il disco e ne rimetti un altro.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -124,6 +128,11 @@ al sito esterno.** In pratica:
 - **Player integrato** (revisione: "aprirlo direttamente nella pagina in maniera figa"): clic su un brano → un pannello rosso
   si apre dalla riga cliccata fino a tutto schermo; vinile con la copertina come etichetta che gira, braccio che si posa,
   anello di avanzamento legato a `playback_update`, embed Spotify, precedente/successivo, Esc per chiudere.
+  Revisione 6: il fondo del player è il colore predominante della copertina sul piatto (campi `bg`/`fg` in `tracks-data`,
+  calcolati con `scripts/cover-colors.py`, testo nero o carta sempre ≥ 4.6:1). Con precedente/successivo il braccio si alza,
+  il disco esce dal piatto girando, il colore della copertina nuova si allarga a cerchio dal centro del piatto, entra il
+  disco nuovo e il titolo vecchio vola via lettera per lettera mentre il nuovo sale schiacciato dal basso; poi la puntina
+  si riposa. Clic ripetuti chiudono subito il cambio in corso; chiudendo a metà non riparte nessun brano.
 - **Loader che genera l'hero** (revisione 3): migliaia di punti girano come i solchi di un vinile; mentre la pagina carica
   si staccano dal basso verso l'alto e stampano il ritratto a mezzatinta nel punto esatto della foto dell'hero
   (minimo 2,6 s perché la stampa si veda). Al 100% si sceglie l'audio: "Metti la puntina" (musica + effetti), "Solo effetti" o "Senza audio".
@@ -201,5 +210,6 @@ al sito esterno.** In pratica:
   Emanuele che nell'hero cresce con lo scroll (ancorato al viso) prima di essere coperto dalla persiana.
 - Revisione 5: fruscio della puntina molto più basso (anche nell'effetto "puntina" del player), click e suoni d'area,
   modalità "solo effetti" nel loader e nel menu audio della nav.
+- Revisione 6: player con il colore della copertina e cambio disco animato (vedi Concept → Player integrato).
 - Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
   rimozione della `concept-note` se il sito diventa quello ufficiale.
