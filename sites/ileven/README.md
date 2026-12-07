@@ -705,6 +705,18 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
 - Verifiche desktop 1440×900 e iPhone 13 con audio bloccato simulato: porta in alto, sequenza nero → immagine →
   frase e barra, suono attivo dopo "Entra"; nessun errore JS.
 
+### iPhone: animazione tutta nera (segnalazione del committente)
+
+- Safari su iPhone non mostra i fotogrammi di un video che non è mai stato avviato: lo scrub (che cerca l'istante giusto
+  a ogni fotogramma) lasciava lo schermo nero. Ora, sui dispositivi touch, il video viene sbloccato con un `play()`
+  subito fermato al tocco su "Entra", all'uscita dal caricamento e al primo tocco sulla pagina; poi lo scrub funziona.
+- Rete di sicurezza del caricamento rifatta: lo script in testa chiude il caricamento dopo 6 s se main.js non parte;
+  quando parte, main.js la sostituisce con una sua (7 s) che si ferma solo quando compare la porta "Entra". All'uscita
+  un timer indipendente da GSAP toglie comunque il velo nero (`closeBoot()`), anche se l'animazione non arrivasse in
+  fondo: il velo nero non può più restare sopra il sito.
+- Verifica in Chromium con iPhone 13 emulato e audio bloccato: la porta resta finché non si tocca, dopo "Entra" il
+  video respira e lo scroll lo comanda; nessun errore JS. Safari vero non è disponibile qui: va riprovato su iPhone.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

@@ -52,8 +52,9 @@ const hubsWrap = document.querySelector('[data-hubs]');
 // Alla prima visita della sessione la pagina si presenta come un sistema che si avvia: il registro riporta
 // i tempi reali (ms dall'inizio della navigazione) dei passaggi che il browser sta davvero compiendo.
 const booting = root.classList.contains('booting');
-// main.js è partito: la sicurezza dello script in testa (che chiude il caricamento dopo 6 s) non serve più
-if (booting) clearTimeout(window.__bootSafety);
+// main.js è partito: la sicurezza dello script in testa (6 s dall'apertura) lascia il posto a una sua, contata da qui,
+// che chiude il caricamento per intero (velo nero compreso) se né la porta né l'uscita arrivassero entro 7 s
+if (booting) { clearTimeout(window.__bootSafety); window.__bootSafety = setTimeout(() => closeBoot(), 7000); }
 const boot = { el: $('[data-boot]'), log: $('[data-boot-log]'), pct: $('[data-boot-pct]'), p: 0, done: false, t0: performance.now() };
 let bootResolve;
 const bootDone = booting ? new Promise((r) => { bootResolve = r; }) : Promise.resolve();
@@ -92,8 +93,21 @@ function finishBoot() {
 }
 // uscita dal caricamento: i testi se ne vanno, resta il nero, e dal nero sfuma l'immagine (il primo fotogramma del
 // prologo). Solo quando l'immagine c'è parte il racconto: prima frase, video che respira, barra di navigazione
+let bootClosed = false;
+function closeBoot() {
+  if (bootClosed) return;
+  bootClosed = true;
+  root.classList.remove('booting');
+  boot.el.setAttribute('aria-hidden', 'true');
+  bootResolve();
+  if (lenis) lenis.start();
+  ScrollTrigger.refresh();
+}
 function exitBoot(delay = 0) {
-  gsap.timeline({ delay, onComplete: () => { root.classList.remove('booting'); boot.el.setAttribute('aria-hidden', 'true'); if (lenis) lenis.start(); ScrollTrigger.refresh(); } })
+  clearTimeout(window.__bootSafety);
+  // rete di sicurezza: il velo nero se ne va comunque, anche se il browser non portasse a termine l'animazione
+  setTimeout(closeBoot, (delay + 2.8) * 1000);
+  gsap.timeline({ delay, onComplete: closeBoot })
     .to('.boot__core', { autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in' })
     .to('.boot__panel', { backgroundColor: '#000', duration: 0.35, ease: 'none' }, 0)
     .to(boot.el, { autoAlpha: 0, duration: 1.6, ease: 'power2.inOut' }, 0.55)
@@ -101,6 +115,8 @@ function exitBoot(delay = 0) {
 }
 function bootGate() {
   const gate = $('[data-boot-enter]'), go = $('[data-boot-go]'), skip = $('[data-boot-mute]');
+  // la porta aspetta il visitatore: la rete di sicurezza del caricamento non deve toglierla (riparte in exitBoot)
+  clearTimeout(window.__bootSafety);
   boot.el.removeAttribute('aria-hidden');
   // il registro resta com'è, con il 100%: i pulsanti si aggiungono sotto (il blocco sta nella parte alta dello
   // schermo fin dall'inizio, lontano dal banner dei cookie che compare in basso)
@@ -284,6 +300,19 @@ if (pro) {
   const idleOn = { v: 0 };
   if (!reduced) bootDone.then(() => gsap.to(idleOn, { v: 1, duration: 1.2, ease: 'power2.out' }));
   vid.pause();
+  // Safari su iPhone non mostra i fotogrammi di un video mai avviato: cercare un istante (lo scrub) lascia nero.
+  // Un play() subito fermato, dentro un gesto o appena possibile, lo sblocca; poi lo scrub funziona
+  let unlocked = false;
+  const unlock = () => {
+    if (unlocked) return;
+    const pr = vid.play();
+    if (pr && pr.then) pr.then(() => { unlocked = true; vid.pause(); }, () => {});
+    else { unlocked = true; vid.pause(); }
+  };
+  if (matchMedia('(pointer: coarse)').matches) {
+    bootDone.then(unlock);
+    ['touchend', 'pointerdown', 'click'].forEach((ev) => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+  }
   gsap.ticker.add((time) => {
     if (!vid.duration || vid.seeking || vid.readyState < 1) return;
     const wob = (0.5 - 0.5 * Math.cos((time * Math.PI * 2) / IDLE_T)) * IDLE_AMP * idle * idleOn.v;
