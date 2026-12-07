@@ -94,7 +94,9 @@ Nota mobile: in ritaglio verticale 9:16 centrato la prima metà mostra tutta la 
 - [x] Illuminazione dinamica e profondità: luce rim che cambia colore a ogni vista, luce dello schermo, ombra di contatto
 - [x] Effetti particellari: pixel quadrati nei colori della scheda
 - [x] Microinterazioni: cursore custom, inchiostro che segue puntatore e dito, blob dell'Anatomia, hover su pill e icone, console che segue il puntatore
-- [ ] 60 FPS desktop verificati su hardware reale (misurato solo su GPU software, vedi sotto); fluidità mobile verificata in emulazione; fallback senza WebGL (foto della scheda)
+- [ ] 60 FPS desktop verificati su hardware reale (misurato solo su GPU software); fluidità mobile verificata in emulazione; fallback senza WebGL (foto della scheda)
+      `scripts/perf.mjs` (GPU software, valori pessimistici): prima 10,5 fps e 804 long task; dopo il disegno limitato al riquadro
+      dei blob (scissor) e la densità 1,25× degli strati liquidi, 26,8 fps, p95 66,6 ms, 266 long task, seek medio 21 ms.
 - [x] Caricamento ottimizzato e pesi entro i limiti: sito 3,3 MB (video 2,5 MB all-intra)
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
 - [x] Screenshot desktop (1440×900) e mobile (390×844) controllati

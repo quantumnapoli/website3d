@@ -267,14 +267,15 @@ export function initMolten({ skipLoader = false } = {}) {
   const begin = () => { if (alive && t0 < 0) { t0 = now(); startResolve(); } };
 
   // ---- loader ----
-  const lg = !skip && lc ? makeGl(lc, LOADER_FRAG) : null;
+  const lg = !skip && lc ? makeGl(lc, LOADER_FRAG) : null;  // disegnato solo per i primi 2,8 s
   if ((skip || !lg) && loaderEl) loaderEl.style.display = 'none';
 
   // ---- renderer dell'inchiostro ----
   const inkGl = inkC ? makeGl(inkC, INK_FRAG) : null;
   const worksGl = worksC ? makeGl(worksC, INK_FRAG) : null;
   const footGl = footC ? makeGl(footC, INK_FRAG) : null;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  // gli strati liquidi sono bordi morbidi: bastano 1,25× (1× su mobile)
+  const dpr = Math.min(window.devicePixelRatio || 1, window.matchMedia('(max-width: 760px)').matches ? 1 : 1.25);
 
   const sizeCanvas = (c, box) => {
     if (!c || !box) return { w: 1, h: 1 };
@@ -403,13 +404,38 @@ export function initMolten({ skipLoader = false } = {}) {
   let chainInit = false;
 
   const pts = new Float32Array(64 * 3);
-  const draw = (g, blobs, mode, ink, t) => {
+  // Lo shader somma fino a 64 metaball per pixel: si disegna solo dentro il riquadro dei blob
+  // (raggio d'influenza 2r) intersecato con la parte visibile del canvas. Il resto resta pulito.
+  const draw = (g, blobs, mode, ink, t, box) => {
     if (!g) return;
     const { gl } = g;
-    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+    const cw = gl.canvas.width, ch = gl.canvas.height;
+    gl.viewport(0, 0, cw, ch);
+    gl.disable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     const n = Math.min(64, blobs.length);
+    if (!n) return;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (let i = 0; i < n; i++) {
+      const b = blobs[i], m = b.r * 2 + (mode === 1 ? 34 : 2);
+      if (b.x - m < x0) x0 = b.x - m;
+      if (b.x + m > x1) x1 = b.x + m;
+      if (b.y - m < y0) y0 = b.y - m;
+      if (b.y + m > y1) y1 = b.y + m;
+    }
+    if (box) {
+      const r = box.getBoundingClientRect();
+      y0 = Math.max(y0, -r.top);
+      y1 = Math.min(y1, window.innerHeight - r.top);
+    }
+    x0 = Math.max(0, Math.floor(x0 * dpr));
+    x1 = Math.min(cw, Math.ceil(x1 * dpr));
+    y0 = Math.max(0, Math.floor(y0 * dpr));
+    y1 = Math.min(ch, Math.ceil(y1 * dpr));
+    if (x1 <= x0 || y1 <= y0) return;
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(x0, ch - y1, x1 - x0, y1 - y0);
     pts.fill(0);
     for (let i = 0; i < n; i++) {
       pts[i * 3] = blobs[i].x;
@@ -513,7 +539,7 @@ export function initMolten({ skipLoader = false } = {}) {
         if (k <= 0) { heroTrail.splice(i, 1); continue; }
         blobs.push({ x: b.x, y: b.y + (1 - k) * 18 * unit, r: b.r * Math.sqrt(k) });
       }
-      draw(inkGl, blobs.slice(-64), 0, [0.035, 0.035, 0.06], tn);
+      draw(inkGl, blobs.slice(-64), 0, [0.035, 0.035, 0.06], tn, hero);
     }
 
     // showreel: il pannello cresce da card a pieno schermo
@@ -562,7 +588,7 @@ export function initMolten({ skipLoader = false } = {}) {
         const a2 = tw * (0.9 + j * 0.5) + j * 2.4;
         blobs.push({ x: head.x + Math.cos(a2) * base * 0.75, y: head.y + Math.sin(a2) * base * 0.6, r: base * (0.42 - j * 0.08) });
       }
-      draw(worksGl, blobs, 1, [0, 0, 0], tn);
+      draw(worksGl, blobs, 1, [0, 0, 0], tn, worksSec);
     }
 
     // finale: inchiostro magenta sotto il puntatore, più la colata del blob che arriva dall'alto
@@ -611,7 +637,7 @@ export function initMolten({ skipLoader = false } = {}) {
         if (k <= 0) { footTrail.splice(i, 1); continue; }
         if (footTrail.length - i <= room) blobs.push({ x: b.x, y: b.y + (1 - k) * 22, r: b.r * Math.sqrt(k) });
       }
-      draw(footGl, blobs.slice(0, 64), 0, [1.0, 0.24, 0.95], tn);
+      draw(footGl, blobs.slice(0, 64), 0, [1.0, 0.24, 0.95], tn, foot);
     }
   };
   gsap.ticker.add(frame);
