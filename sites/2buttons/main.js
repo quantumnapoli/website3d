@@ -2250,7 +2250,9 @@ function setupSections() {
       const oa = $('.cx__orbs .oa', cx), ob = $('.cx__orbs .ob', cx);
       const orbPos = window.innerWidth > 760
         ? [[[-0.44, -0.3], [0.44, 0.32]], [[-0.46, 0.3], [0.45, -0.3]], [[-0.45, 0.04], [0.46, -0.06]], [[-0.4, -0.34], [0.42, 0.34]]]
-        : [[[-0.36, -0.36], [0.36, -0.36]], [[-0.38, 0.3], [0.38, 0.3]], [[-0.34, -0.37], [0.34, -0.37]], [[-0.38, 0.3], [0.38, 0.3]]];
+        // sul telefono le due sfere stanno ferme in alto a destra, accanto all'occhiello: con gli spostamenti di prima
+        // finivano fuori schermo e lo attraversavano solo durante il cambio di categoria
+        : Array.from({ length: 4 }, () => [[0, -0.05], [0, -0.05]]);
       // il nome gigante ora è HTML sopra lo sfondo (stessa misura e posizione del testo che il vetro rifrange): così
       // cambia lettera per lettera. Revisione del committente: "quasi non si nota il passaggio … cambio lettera per
       // lettera". La lettera vecchia si ribalta via in alto, la nuova arriva ribaltandosi dal basso, passa per simboli

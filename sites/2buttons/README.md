@@ -47,7 +47,10 @@ Come è stata applicata:
    come prima. Segue anche un poco il puntatore. Il suggerimento in basso a destra ora dice "Trascina il vetro ·
    tienilo premuto per scioglierlo".
 5. Corretto un difetto: il cerchio "Tieni premuto" della hero poteva comparire sopra il manifesto se il mouse passava
-   dove stavano i volti; ora compare solo finché il manifesto non è sullo schermo.
+   dove stavano i volti; ora compare solo finché il manifesto non è sullo schermo, e si spegne anche scorrendo senza
+   muovere il mouse.
+6. Sul telefono le due sfere-bottone delle categorie stanno ferme in alto a destra accanto all'occhiello (prima
+   restavano fuori schermo e lo attraversavano solo durante il cambio).
 
 ### Revisione del committente (10 dicembre 2026, sera): Strategy / Execution rifatti — branch `2buttons-minimal`
 

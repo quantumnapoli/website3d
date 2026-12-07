@@ -1125,3 +1125,6 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
 .cx__bn .pc { display: inline-block; transform-origin: 50% 50% -0.35em; backface-visibility: hidden; }
 .cx.is-gl .cx__txt .w { display: inline-block; }
 .cx.is-gl.is-drag .cx__gl { cursor: grabbing; }
+
+/* categorie, telefono: le due sfere ferme accanto all'occhiello, più piccole */
+@media (max-width: 760px) { .cx__orbs { --orb: 40px; } .cx__orbs .oa { right: calc(var(--pad) + 52px); } }
