@@ -10,6 +10,23 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (11 dicembre 2026, sera): il logo resta in Gatega, titoli stretti — branch `2buttons-minimal`
+
+> Molto meglio, ma togli i bottoni: il titolo rimane con il vecchio font, perché è un logo. Poi tutti i titoli devono avere letter spacing molto più stretto
+
+Come è stata applicata:
+
+1. **Il nome 2Buttons è il logo e torna in Gatega** (file del committente): nel loader, nel menu in alto, nella
+   scritta a punti 2BUTTONS dietro i volti, nella scheda della maschera, nel grande 2Buttons in fondo alla pagina e
+   nella versione senza WebGL. Il resto del sito resta in Fustat. "Togli i bottoni" è stato letto come "tranne
+   2Buttons" (il nome del logo): nessun bottone dell'interfaccia è stato tolto.
+2. **Titoli con spaziatura molto più stretta**: tutti i titoli in Fustat hanno `letter-spacing: -0.05em`
+   (variabile `--track-title` in `style.css`): nomi e schede dei volti, manifesto (promessa, frase rossa, le quattro
+   parole, "Scopri cosa possiamo fare"), categorie (anche il nome disegnato dentro il vetro, che segue la stessa
+   spaziatura), Portfolio, titoli dei lavori, Attraversa / Un altro mondo, Due pulsanti, Strategy / Execution e la
+   frase di sintesi, percorso, Belle esperienze, collaborazioni, chiusura. I testi correnti e le etichette restano
+   con la spaziatura normale.
+
 ### Revisione del committente (11 dicembre 2026): Fustat come font di base — branch `2buttons-minimal`
 
 > Allora, metti fustat come font di base per i testi e titoli
@@ -692,7 +709,7 @@ Come è stata applicata:
 - Busti e trascinamento 3D tolti. In hero ci sono i due **volti interi** con l'inquadratura del caricamento (testa e
   spalle, non mezzo busto), su richiesta successiva del committente: "Le immagini devono essere ricostruite per intero;
   i volti devono essere ricostruiti." (Con la revisione successiva il riempimento avviene già al click.)
-- Font **Fustat** (Google Fonts, OFL; dall'11 dicembre 2026, prima Gatega del committente): Light per il nome e i titoli, Regular per i testi, Bold per gli accenti.
+- Font **Fustat** (Google Fonts, OFL; dall'11 dicembre 2026, prima Gatega del committente): Light per il nome e i titoli, Regular per i testi, Bold per gli accenti; titoli a -0.05em. Il logo 2Buttons resta in **Gatega**.
 - Presentazione riscritta (poi rifatta senza musica, vedi sotto): le parole nascono **a tempo con la musica** (timeline GSAP sugli stessi tempi della partitura
   in `sound.js`).
 - Tutto il sito è in **inglese** (`lang="en"`).
@@ -898,7 +915,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   due note pure in chiusura; tick sulla nav; interruttore on/off ricordato in `localStorage`.
 - **Palette provvisoria**: nero `#060607`, carta `#f3f2ee`, blu `#3461ff` / `#0a1f6e`, rosso `#ff3b47` / `#5c0a12`
   (variabili in `style.css` e oggetto `THEMES` in `main.js`).
-- **Font**: Fustat variabile (200–800, usati 300, 400, 700), self-hosted in `fonts/` (prima Gatega).
+- **Font**: Fustat variabile (200–800, usati 300, 400, 700) per testi e titoli, Gatega (300, 400, 700) solo per il logo 2Buttons; entrambi self-hosted in `fonts/`.
 - **Call to action**: no, per ora.
 
 ## Deroghe alle regole generali
