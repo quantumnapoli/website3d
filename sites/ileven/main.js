@@ -52,6 +52,8 @@ const hubsWrap = document.querySelector('[data-hubs]');
 // Alla prima visita della sessione la pagina si presenta come un sistema che si avvia: il registro riporta
 // i tempi reali (ms dall'inizio della navigazione) dei passaggi che il browser sta davvero compiendo.
 const booting = root.classList.contains('booting');
+// main.js è partito: la sicurezza dello script in testa (che chiude il caricamento dopo 6 s) non serve più
+if (booting) clearTimeout(window.__bootSafety);
 const boot = { el: $('[data-boot]'), log: $('[data-boot-log]'), pct: $('[data-boot-pct]'), p: 0, done: false, t0: performance.now() };
 let bootResolve;
 const bootDone = booting ? new Promise((r) => { bootResolve = r; }) : Promise.resolve();
@@ -81,12 +83,37 @@ function finishBoot() {
     sound.bootDone();
     try { sessionStorage.setItem('ileven-boot', '1'); } catch (e) { /* navigazione privata */ }
     gsap.to(boot, { p: 100, duration: 0.35, onUpdate: () => { boot.pct.textContent = String(Math.round(boot.p)); } });
-    gsap.timeline({ delay: 0.45, onComplete: () => { root.classList.remove('booting'); if (lenis) lenis.start(); ScrollTrigger.refresh(); } })
-      .to('.boot__core', { autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in' })
-      .add(() => bootResolve(), 0.25)
-      .to('.boot__panel--a', { xPercent: -105, duration: 1.15, ease: 'expo.inOut' }, 0.2)
-      .to('.boot__panel--b', { xPercent: 105, duration: 1.15, ease: 'expo.inOut' }, 0.2);
+    // il sito parte con il suono: se il browser l'ha già lasciato partire si entra subito, altrimenti serve un
+    // gesto, e il caricamento finisce con "Entra" (i test automatici entrano subito, senza porta)
+    if (sound.waiting && !navigator.webdriver) bootGate();
+    else exitBoot(0.45);
   }, wait);
+}
+function exitBoot(delay = 0) {
+  gsap.timeline({ delay, onComplete: () => { root.classList.remove('booting'); boot.el.setAttribute('aria-hidden', 'true'); if (lenis) lenis.start(); ScrollTrigger.refresh(); } })
+    .to('.boot__core', { autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in' })
+    .add(() => bootResolve(), 0.25)
+    .to('.boot__panel--a', { xPercent: -105, duration: 1.15, ease: 'expo.inOut' }, 0.2)
+    .to('.boot__panel--b', { xPercent: 105, duration: 1.15, ease: 'expo.inOut' }, 0.2);
+}
+function bootGate() {
+  const gate = $('[data-boot-enter]'), go = $('[data-boot-go]'), skip = $('[data-boot-mute]');
+  boot.el.removeAttribute('aria-hidden');
+  gate.hidden = false;
+  gsap.fromTo(gate.children, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'expo.out', stagger: 0.08, delay: 0.3 });
+  go.focus({ preventScroll: true });
+  let left = false;
+  const enter = (withSound) => {
+    if (left) return;
+    left = true;
+    if (!withSound) sound.mute();
+    gsap.to(gate, { autoAlpha: 0, duration: 0.3, ease: 'power2.in' });
+    exitBoot(0.15);
+  };
+  go.addEventListener('click', () => enter(true));
+  skip.addEventListener('click', () => enter(false));
+  // un clic in un punto qualsiasi del caricamento vale come "Entra" (il gesto ha già acceso il suono)
+  boot.el.addEventListener('click', (e) => { if (!e.target.closest('[data-boot-enter]')) enter(true); });
 }
 
 /* ---------------- testo che si decodifica (registri, indicatore dei capitoli) ---------------- */
@@ -898,7 +925,6 @@ hubEls.forEach((el, i) => {
     if (!field) return;
     const h = field.hubs[i], sc = 1.18 + (1 - 1.18) * T[7];
     state.hi = i; state.hiPos = [h[0] * sc, h[1] * sc, h[2] * sc]; state.hiR = 1.15;
-    sound.tick();
   };
   const off = () => { if (state.hi === i) state.hi = -1; };
   el.addEventListener('pointerenter', on);
@@ -1180,20 +1206,40 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------------- suono generativo ---------------- */
-// attivo per scelta predefinita: parte al primo gesto della visita (i browser non permettono di più);
-// il pulsante con l'equalizzatore lo spegne e la scelta resta salvata
+// attivo per scelta predefinita: prova a partire già al caricamento, altrimenti al primo gesto (alla prima visita
+// il gesto è "Entra", alla fine del caricamento); il pulsante con l'equalizzatore lo spegne e la scelta resta salvata
 sound.arm();
 sound.onChange((on) => {
   $$('[data-sound]').forEach((x) => x.setAttribute('aria-pressed', on ? 'true' : 'false'));
   $$('[data-sound-label]').forEach((x) => { x.textContent = on ? 'Suono attivo' : 'Attiva il suono'; });
 });
 $$('[data-sound]').forEach((b) => b.addEventListener('click', () => sound.toggle()));
-// un segnale per ogni elemento interattivo: al passaggio del mouse e alla pressione (anche al tocco)
-const HOT = 'a[href], button, [role="tab"], select, label[for], .eco__hubs li';
+// un segnale per ogni elemento interattivo: al passaggio del mouse e alla pressione (anche al tocco).
+// I punti principali hanno ognuno un timbro proprio (vedi HOVER in js/sound.js); tutto il resto un tic leggero
+const HOT = 'a[href], button, [role="tab"], select, label[for], .eco__hubs li, .partner, .method__track .step';
+const navA = $$('.nav__links a'), tabEls = $$('[role="tab"]'), stepEls = $$('.method__track .step');
+function hoverVoice(el) {
+  if (el.closest('.nav__logo')) return ['logo'];
+  if (navA.includes(el)) return ['nav', navA.indexOf(el)];
+  if (tabEls.includes(el)) return ['tab', tabEls.indexOf(el)];
+  const hub = el.closest('[data-hubs] li');
+  if (hub) return ['hub', hubEls.indexOf(hub)];
+  if (el.matches('.btn--primary, .btn--nav')) return ['cta'];
+  if (el.matches('.btn--ghost')) return ['cta2'];
+  if (el.matches('.area__more, .drill__btn')) return ['more'];
+  if (el.matches('[data-console-open]')) return ['cli'];
+  const pt = el.closest('.partner');
+  if (pt) return ['partner', +pt.dataset.node || 0];
+  const st = el.closest('.method__track .step');
+  if (st) return ['step', stepEls.indexOf(st)];
+  return ['tick'];
+}
 document.addEventListener('pointerover', (e) => {
   if (e.pointerType !== 'mouse') return;
   const el = e.target.closest(HOT);
-  if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) sound.tick();
+  if (!el || (e.relatedTarget && el.contains(e.relatedTarget))) return;
+  const [kind, i] = hoverVoice(el);
+  sound.hover(kind, i);
 });
 document.addEventListener('pointerdown', (e) => { if (e.target.closest(HOT)) sound.press(); });
 

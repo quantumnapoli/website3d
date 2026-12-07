@@ -655,6 +655,41 @@ Tutto in `js/sound.js`, Web Audio generato via codice, agganciato al **tempo del
   analizzato: lo scratch esce di circa 12 dB sopra il silenzio, nella banda dei 1,3 kHz in avanti e dei 700 Hz
   all'indietro; schianto e tappe nei punti previsti, picco massimo −13 dBFS; nessun errore JS.
 
+### Si parte con il suono; suoni diversi sui punti principali (richiesta: "suoni diversi sull'hover dei punti principali, devi partire con il suono attivato")
+
+**Avvio con il suono.** I browser non lasciano suonare una pagina prima di un gesto del visitatore (clic, tocco, tasto;
+lo scroll non conta). Per partire comunque con il suono:
+- il motore prova ad avviarsi **già al caricamento**: dove il browser lo consente (per esempio Chrome su un sito già
+  frequentato) il suono c'è da subito, senza nulla da cliccare;
+- se il browser lo blocca, alla prima visita della sessione il caricamento si chiude con **"Entra — con il suono"**
+  (più "Entra senza suono", che spegne e salva la scelta). Quel clic accende il suono e apre il sito: lo scratch della
+  crepa e tutto il prologo si sentono dall'inizio. Anche un clic in un punto qualsiasi della schermata vale "Entra";
+- dalla seconda pagina della sessione il caricamento non c'è più: il suono riparte al primo gesto;
+- i test automatici (`navigator.webdriver`) entrano senza porta. Lo script in testa che chiude il caricamento dopo
+  6 s per sicurezza viene annullato appena `main.js` parte (`window.__bootSafety`), così la porta resta finché serve.
+
+**Hover dei punti principali** (`HOVER` in `js/sound.js`, scelta in `hoverVoice()` di `main.js`), tutti nella
+pentatonica di La, molto leggeri:
+
+| Punto | Timbro |
+|---|---|
+| Logo | le due barre del segno: due note che salgono |
+| Voci della nav | marimba morbida, una nota per voce (passando da sinistra a destra si suona una scala) |
+| Pulsanti d'azione (Contattaci, Parliamo del tuo progetto, Invia…) | accensione calda: quinta che si apre e un riflesso in alto |
+| Pulsanti secondari | la stessa accensione, breve e a una voce |
+| Console `>_` | due bip digitali |
+| Aree dei servizi | campanelle di vetro, una nota per area |
+| "Approfondisci", simulazione failover | un'onda che sale |
+| Poli dell'ecosistema | sfere gravi e risonanti, una nota per polo |
+| Partner | tocco di legno, una nota per partner |
+| Tappe del metodo | pizzico che sale di tappa in tappa |
+| Tutto il resto (link del footer, campi…) | il tic leggero di prima |
+
+Verifiche: porta d'ingresso provata simulando un browser che blocca l'audio (compare a fine caricamento; dopo "Entra" il
+caricamento si chiude e il pulsante del suono segna attivo), e con l'audio consentito (nessuna porta, suono attivo da
+subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (nav 440/494/554/659/740 Hz, aree
+554/659/740, poli 110/123/139/165/185…); `test-sites` senza errori della pagina.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

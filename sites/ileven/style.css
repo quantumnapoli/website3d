@@ -465,6 +465,11 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
 .boot__log b { font-weight: 400; color: var(--fg); }
 .boot__pct { font: 300 clamp(2.4rem, 5vw, 4rem)/1 var(--f-display); letter-spacing: -0.05em; color: var(--fg); font-variant-numeric: tabular-nums; }
 .boot__pct small { font-size: 0.4em; color: var(--orange); margin-left: 4px; }
+.boot__enter { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 6px; }
+.boot__enter[hidden] { display: none; }
+.boot__go small { margin-left: 12px; font: 400 0.6875rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+.boot__mute { padding: 10px 0; font: 400 0.75rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #93a0b3; text-decoration: underline; text-decoration-color: rgba(147, 160, 179, 0.4); text-underline-offset: 4px; transition: color .3s; }
+.boot__mute:hover { color: var(--fg); }
 
 /* ---------- tutto ha un gemello: il cursore replica ---------- */
 .cursor--replica { z-index: 119; }

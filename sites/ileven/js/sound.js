@@ -2,8 +2,9 @@
 // Tutto è sintetizzato e intonato sulla stessa tonalità del bordone (La): i segnali dell'interfaccia sono note di una
 // scala pentatonica di La, così ogni clic, ogni capitolo e ogni comando della console suonano come parte della stessa musica.
 //
-// Il suono è attivo per scelta predefinita, ma i browser lo lasciano partire solo dopo un gesto (clic, tocco, tasto):
-// al primo gesto il motore si avvia. Il pulsante con l'equalizzatore lo spegne, e la scelta resta salvata.
+// Il suono è attivo per scelta predefinita: il motore prova ad avviarsi già al caricamento (dove il browser lo consente)
+// e altrimenti parte al primo gesto (clic, tocco, tasto). Alla prima visita il caricamento finisce con "Entra", così
+// quel gesto c'è sempre. Il pulsante con l'equalizzatore lo spegne, e la scelta resta salvata.
 
 const KEY = 'ileven-sound';
 // La pentatonico maggiore, dal La3 al Mi6
@@ -44,6 +45,8 @@ function init() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return false;
   ctx = new AC();
+  // il contesto può nascere sospeso (nessun gesto ancora): parte da solo appena il browser lo lascia andare
+  ctx.onstatechange = () => { if (ctx.state === 'running' && pref) begin(); };
   NOISE = noiseBuffer(2);
   master = ctx.createGain();
   master.gain.value = 0;
@@ -162,10 +165,18 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const note = (k) => SCALE[((k % SCALE.length) + SCALE.length) % SCALE.length];
 
 // ---------- avvio ----------
-async function start() {
+// avvio senza attese: se il browser blocca l'audio, resume() resta in sospeso e il motore parte (begin) quando
+// il contesto passa a "running", cioè al primo gesto
+function start() {
   if (!ctx && !init()) return false;
-  if (ctx.state === 'suspended') { try { await ctx.resume(); } catch (e) { return false; } }
-  if (running) return true;
+  if (ctx.state !== 'running') {
+    try { const r = ctx.resume(); if (r && r.then) r.then(() => { if (ctx.state === 'running' && pref) begin(); }, () => {}); } catch (e) { /* niente */ }
+  }
+  if (ctx.state === 'running') begin();
+  return running;
+}
+function begin() {
+  if (running || !pref) return;
   running = true;
   const t = ctx.currentTime;
   master.gain.cancelScheduledValues(t);
@@ -186,7 +197,10 @@ function stop() {
 }
 // il primo gesto della visita avvia il suono, se il visitatore non l'ha spento in passato
 function arm() {
-  const go = () => {
+  if (pref) start(); // dove il browser lo consente, il suono c'è già dal caricamento
+  const go = (e) => {
+    // "Entra senza suono": quel gesto non deve accendere nulla
+    if (e && e.target && e.target.closest && e.target.closest('[data-sound-skip]')) return;
     armedAt = performance.now();
     ['pointerdown', 'keydown', 'touchend'].forEach((ev) => window.removeEventListener(ev, go, true));
     if (pref) start();
@@ -248,9 +262,55 @@ const VOICE = {
 };
 let crackAcc = 0;
 
+const HOVER = {
+  // logo: le due barre del segno, due note che salgono
+  logo() { tone(note(7), { dur: 0.12, vol: 0.026, type: 'triangle', send: 0.3 }); tone(note(9), { dur: 0.2, vol: 0.024, type: 'triangle', at: 0.06, send: 0.35 }); },
+  // voci della nav: marimba morbida, una nota per voce, da sinistra a destra anche nello stereo
+  nav(i) {
+    const f = note(5 + i), pan = -0.35 + i * 0.175;
+    tone(f, { dur: 0.24, vol: 0.026, type: 'triangle', pan, send: 0.25, attack: 0.002 });
+    tone(f * 4, { dur: 0.05, vol: 0.006, pan, send: 0.1, attack: 0.001 });
+  },
+  // pulsanti d'azione principali: un'accensione calda (quinta che si apre) con un riflesso in alto
+  cta() {
+    tone(note(0), { dur: 0.7, vol: 0.028, attack: 0.06, send: 0.4 });
+    tone(note(3) * 1.0, { dur: 0.7, vol: 0.02, attack: 0.08, send: 0.4 });
+    bell(note(12), { vol: 0.008, dur: 0.9, at: 0.05 });
+  },
+  // pulsanti secondari: la stessa accensione, più breve e a una sola voce
+  cta2() { tone(note(3), { dur: 0.4, vol: 0.024, attack: 0.04, send: 0.3 }); },
+  // aree dei servizi: campanelle di vetro, una per area
+  tab(i) { bell(note(7 + i), { vol: 0.017, dur: 0.85, pan: -0.3 + i * 0.12 }); },
+  // "Approfondisci": un'onda che sale, come una porta che si apre
+  more() { tone(note(6), { dur: 0.18, vol: 0.022, glide: 1.5, send: 0.25 }); hiss({ dur: 0.16, vol: 0.01, f0: 1800, f1: 5200, q: 1.2, send: 0.2 }); },
+  // poli dell'ecosistema: sfere gravi e risonanti, ognuna con la sua nota
+  hub(i) {
+    const f = note(i) / 2, pan = [-0.5, 0.5, -0.25, 0.25, 0][i % 5];
+    tone(f, { dur: 1.1, vol: 0.05, attack: 0.03, glide: 1.006, pan, send: 0.55 });
+    tone(f * 3, { dur: 0.5, vol: 0.01, attack: 0.02, pan, send: 0.5 });
+  },
+  // console: due bip digitali
+  cli() { tone(note(10), { dur: 0.035, vol: 0.016, type: 'square', send: 0.05 }); tone(note(12), { dur: 0.05, vol: 0.014, type: 'square', at: 0.055, send: 0.08 }); },
+  // partner: un tocco di legno, una nota per partner
+  partner(i) {
+    tone(note(2 + i) * 2, { dur: 0.08, vol: 0.026, attack: 0.001, send: 0.25 });
+    grain({ f: 1900, q: 3, vol: 0.016, dur: 0.012, send: 0.1 });
+  },
+  // tappe del metodo: pizzico morbido che sale di tappa in tappa
+  step(i) { tone(note(4 + i), { dur: 0.32, vol: 0.02, type: 'triangle', pan: -0.4 + i * 0.2, send: 0.4, attack: 0.003 }); },
+};
+
 export const sound = {
   get on() { return running && pref; },
+  // suono voluto ma ancora fermo: serve un gesto
+  get waiting() { return pref && !running; },
   arm,
+  // scelta esplicita di entrare senza suono (salvata, come dal pulsante)
+  mute() {
+    pref = false;
+    try { localStorage.setItem(KEY, 'off'); } catch (e) { /* niente storage */ }
+    stop(); emit();
+  },
   onChange(f) { listeners.add(f); f(running && pref); },
   async toggle() {
     // suono scelto ma non ancora partito (nessun gesto finora): il clic lo avvia e basta
@@ -273,6 +333,13 @@ export const sound = {
 
   // ---------- interfaccia ----------
   tick() { if (gate('tick', 45)) tone(1318.51 * rnd(0.985, 1.015), { dur: 0.05, vol: 0.03, glide: 0.75, send: 0.05 }); },
+  // passaggio del mouse sui punti principali: ogni famiglia ha un timbro suo, e dentro la famiglia ogni elemento
+  // una nota diversa della scala (passando sulla nav si suona una piccola melodia)
+  hover(kind, i = 0) {
+    if (!HOVER[kind]) return this.tick();
+    if (!gate('hover', 40) || !gate('hover-' + kind + i, 140)) return;
+    HOVER[kind](i);
+  },
   press() {
     if (!gate('press', 40)) return;
     hiss({ dur: 0.025, vol: 0.05, f0: 4200, q: 2 });
