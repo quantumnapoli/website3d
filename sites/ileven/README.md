@@ -625,6 +625,36 @@ del copyright (classe `at-foot`), perché prima ci finiva sopra.
   barra visibile in cima / nascosta al 20% / visibile al 90% e nella hero / nascosta risalendo al 40% / visibile in
   cima; nessun errore JS.
 
+### Suoni del prologo: lo scratch della crepa e le tappe del viaggio (richiesta: "all'inizio una specie di scratch quando si rompe il muro, poi suoni leggeri sui vari punti, fatti bene")
+
+Tutto in `js/sound.js`, Web Audio generato via codice, agganciato al **tempo del video** (`sound.prologue(p, vt)`):
+
+- **Scratch della crepa** (0,15–1,85 s di video): un graffio di pietra continuo, rumore stretto e risonante, il cui volume
+  segue la velocità dello scroll; in avanti è più acuto, all'indietro più grave, come uno scratch vero. Sopra, granelli
+  di 3–30 ms (scricchiolii alti e frammenti gravi), sparsi nello stereo, quanti più si scorre veloce.
+- **Il pavimento si spacca** (1,88 s): colpo sordo a 46 Hz, schianto filtrato che si chiude, 26 detriti che ricadono
+  sempre più radi e più gravi.
+- **Tappe**, molto leggere e solo andando avanti (mai dopo un salto come "Salta l'intro"):
+
+| Video | Scena | Suono |
+|---|---|---|
+| 2,45 s | l'infrastruttura emerge | rombo basso che si apre |
+| 3,15–4,35 s | i nodi si accendono | quattro note pizzicate, alternate a sinistra e a destra |
+| 5,0 s | la nuvola si collega | due note d'aria |
+| 6,25 s | la camera entra nel server | soffio delle ventole |
+| 7,25 s | tra i cavi | ronzio elettrico breve e due scintille |
+| 8,6 s | database e cloud di vetro | tintinnio cristallino |
+| 9,4 s | la scia di luce | folata che sale |
+| 10,1 s | il corridoio | due battiti bassi in fondo |
+| 11,25 s | il fascio del nucleo | scintillio che sale |
+| 12,4 s | il segno si compone | colpo sordo e accordo (prima arrivava più tardi) |
+| p 77,5% | il segno diventa particelle | pioggia di note (sincronizzata con la dissolvenza) |
+
+- Il vento del volo è stato abbassato di un terzo, perché le tappe si sentano senza alzare il volume.
+- Verifica: audio del sito registrato durante uno scroll reale (avanti sulla crepa, indietro, poi tutto il prologo) e
+  analizzato: lo scratch esce di circa 12 dB sopra il silenzio, nella banda dei 1,3 kHz in avanti e dei 700 Hz
+  all'indietro; schianto e tappe nei punti previsti, picco massimo −13 dBFS; nessun errore JS.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

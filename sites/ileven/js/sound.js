@@ -87,6 +87,12 @@ function init() {
   riserG = ctx.createGain(); riserG.gain.value = 0;
   riser = [0, 7].map((det) => { const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 55; o.detune.value = det; o.connect(riserF); o.start(); return o; });
   riserF.connect(riserG).connect(master);
+  // graffio della crepa: rumore stretto e risonante, volume e altezza seguono lo scroll (avanti più acuto, indietro più grave)
+  scratchF = ctx.createBiquadFilter(); scratchF.type = 'bandpass'; scratchF.frequency.value = 900; scratchF.Q.value = 3.2;
+  const sh = ctx.createBiquadFilter(); sh.type = 'highshelf'; sh.frequency.value = 2500; sh.gain.value = -6;
+  scratchG = ctx.createGain(); scratchG.gain.value = 0;
+  loopNoise().connect(scratchF).connect(sh).connect(scratchG);
+  out(scratchG, 0, 0.18);
   return true;
 }
 
@@ -140,6 +146,18 @@ function hiss({ dur = 0.05, vol = 0.05, f0 = 3000, f1 = f0, q = 1, type = 'bandp
   src.connect(f).connect(g); out(g, pan, send);
   src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.05);
 }
+// granello: pochi millisecondi di rumore filtrato, la materia di crepe, detriti, scintille
+function grain({ at = 0, f = 3000, q = 2, vol = 0.03, dur = 0.006, pan = 0, send = 0.12, type = 'bandpass' } = {}) {
+  const t = ctx.currentTime + at;
+  const src = ctx.createBufferSource(); src.buffer = NOISE;
+  const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.0012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(fl).connect(g); out(g, pan, send);
+  src.start(t, Math.random() * 1.8); src.stop(t + dur + 0.02);
+}
 const rnd = (a, b) => a + Math.random() * (b - a);
 const note = (k) => SCALE[((k % SCALE.length) + SCALE.length) % SCALE.length];
 
@@ -176,7 +194,59 @@ function arm() {
   ['pointerdown', 'keydown', 'touchend'].forEach((ev) => window.addEventListener(ev, go, true));
 }
 
-let proP = 0, proT = 0, proV = 0, landed = false, burst = false;
+let proP = 0, proT = 0, proV = 0, proVt = -1, landed = false, burst = false, scratchF = null, scratchG = null;
+
+// tappe del viaggio nel video (secondi): ognuna ha un suono leggero, solo andando avanti
+const CUES = [
+  [1.88, 'rompe'], [2.45, 'sale'], [3.15, 'nodo'], [3.55, 'nodo'], [3.95, 'nodo'], [4.35, 'nodo'], [5.0, 'nuvola'],
+  [6.25, 'entra'], [7.25, 'cavi'], [8.6, 'vetro'], [9.4, 'scia'], [10.1, 'corridoio'], [11.25, 'fascio'],
+];
+let nodeK = 0;
+const VOICE = {
+  // il pavimento si spacca: colpo sordo, schianto, detriti che ricadono
+  rompe() {
+    tone(46, { dur: 1.3, vol: 0.22, glide: 0.62, attack: 0.003, send: 0.45 });
+    hiss({ dur: 0.55, vol: 0.1, f0: 2600, f1: 260, q: 0.5, type: 'lowpass', send: 0.35 });
+    for (let i = 0; i < 26; i++) {
+      const a = 0.04 + Math.pow(i / 26, 1.6) * 1.1;
+      grain({ at: a + rnd(0, 0.03), f: rnd(700, 2600) * (1 - i / 60), q: rnd(1.5, 4), vol: rnd(0.012, 0.04) * (1 - i / 34), dur: rnd(0.005, 0.016), pan: rnd(-0.7, 0.7), send: 0.25 });
+    }
+  },
+  // l'infrastruttura emerge: rombo basso che si apre
+  sale() {
+    hiss({ dur: 1.4, vol: 0.045, f0: 110, f1: 520, q: 0.7, type: 'lowpass', send: 0.3 });
+    tone(73.42, { dur: 1.6, vol: 0.05, glide: 1.5, attack: 0.5, send: 0.4 });
+  },
+  // i nodi attorno alla piattaforma si accendono uno alla volta: note pizzicate, a destra e a sinistra
+  nodo() {
+    const k = nodeK++ % 4;
+    tone(note(7 + [0, 2, 1, 3][k]), { dur: 0.32, vol: 0.022, type: 'triangle', pan: k % 2 ? 0.55 : -0.55, send: 0.45, attack: 0.003 });
+  },
+  // la nuvola si collega: due note d'aria
+  nuvola() { [9, 11].forEach((k, i) => bell(note(k), { vol: 0.02, dur: 1.6, at: i * 0.12, pan: 0.2 })); },
+  // la camera entra nel server: soffio delle ventole
+  entra() {
+    hiss({ dur: 0.8, vol: 0.05, f0: 380, f1: 2200, q: 1.2, send: 0.25 });
+    tone(110, { dur: 0.9, vol: 0.03, type: 'triangle', glide: 1.12, attack: 0.15, send: 0.2 });
+  },
+  // tra i cavi: un ronzio elettrico breve, con due scintille
+  cavi() {
+    tone(240, { dur: 0.5, vol: 0.016, type: 'sawtooth', glide: 1.04, attack: 0.08, send: 0.15 });
+    [0.06, 0.21].forEach((a) => grain({ at: a, f: rnd(4200, 6500), q: 6, vol: 0.022, dur: 0.01, pan: rnd(-0.5, 0.5) }));
+  },
+  // database e cloud di vetro: tintinnio cristallino
+  vetro() { [10, 13, 12].forEach((k, i) => bell(note(k) * 2, { vol: 0.011, dur: 1.1, at: i * 0.07, pan: (i - 1) * 0.5 })); },
+  // la scia di luce: folata che sale
+  scia() { hiss({ dur: 0.55, vol: 0.05, f0: 700, f1: 6500, q: 0.9, send: 0.35 }); },
+  // il corridoio dei server: due battiti bassi in fondo
+  corridoio() { [0, 0.42].forEach((a) => tone(62, { dur: 0.5, vol: 0.06, at: a, glide: 0.8, attack: 0.01, send: 0.5 })); },
+  // il fascio del nucleo: scintillio che sale
+  fascio() {
+    for (let i = 0; i < 12; i++) tone(note(6 + i) * 2, { dur: 0.22, vol: 0.006 + i * 0.0006, at: i * 0.07 + rnd(0, 0.02), pan: rnd(-0.4, 0.4), send: 0.7 });
+    hiss({ dur: 1.1, vol: 0.022, f0: 2500, f1: 8000, q: 0.6, send: 0.5 });
+  },
+};
+let crackAcc = 0;
 
 export const sound = {
   get on() { return running && pref; },
@@ -289,28 +359,47 @@ export const sound = {
   },
 
   // ---------- prologo: il volo, l'atterraggio sul segno, le particelle ----------
-  prologue(p) {
-    if (!running) return;
+  prologue(p, vt = Math.min(1, p / 0.74) * 14.2) {
+    if (!running) { proVt = vt; return; }
     const now = performance.now(), t = ctx.currentTime;
     const dt = Math.max(16, now - proT); proT = now;
     const v = Math.min(1, Math.abs(p - proP) / dt * 900);
     proV += (v - proV) * 0.35;
     const back = p < proP; proP = p;
     const fly = p < 0.76 ? proV : 0;
-    flight.gain.setTargetAtTime(fly * 0.09, t, 0.12);
+    flight.gain.setTargetAtTime(fly * 0.065, t, 0.12);
     flightF.frequency.setTargetAtTime(300 + p * 1800 + proV * 900, t, 0.15);
     riserG.gain.setTargetAtTime(p < 0.74 ? 0.018 + fly * 0.03 : 0, t, 0.2);
     riser.forEach((o) => o.frequency.setTargetAtTime(55 * Math.pow(2, Math.min(1, p / 0.74) * 1.5), t, 0.2));
     riserF.frequency.setTargetAtTime(220 + p * 1600, t, 0.2);
-    // il segno si posa sul varco: colpo sordo e risonanza
-    if (!landed && p > 0.72 && !back) {
+    // la crepa che si apre (0,15–1,85 s di video): scricchiolio di pietra, legato a quanto si scorre, in
+    // entrambe le direzioni come uno scratch; granelli alti e qualche frammento più grave
+    const dv = proVt < 0 ? 0 : vt - proVt;
+    const inCrack = Math.abs(dv) < 2 && Math.max(vt, proVt) > 0.15 && Math.min(vt, proVt) < 1.85;
+    const spd = inCrack ? Math.min(1, Math.abs(dv) / (dt / 1000) / 1.1) : 0;
+    scratchG.gain.setTargetAtTime(spd * 0.11, t, spd ? 0.025 : 0.06);
+    scratchF.frequency.setTargetAtTime((dv >= 0 ? 760 : 430) * (1 + spd * 0.9), t, 0.03);
+    if (inCrack) {
+      crackAcc += Math.min(14, Math.abs(dv) * 120);
+      while (crackAcc >= 1) {
+        crackAcc -= 1;
+        const lowG = Math.random() < 0.25;
+        grain({ at: rnd(0, 0.03), f: lowG ? rnd(250, 600) : rnd(1800, 5200), q: lowG ? 1.2 : rnd(2, 5), vol: lowG ? rnd(0.04, 0.075) : rnd(0.018, 0.05), dur: lowG ? rnd(0.012, 0.03) : rnd(0.003, 0.009), pan: rnd(-0.5, 0.5), send: 0.15 });
+      }
+    }
+    // tappe del viaggio: si suonano solo attraversandole in avanti, e mai dopo un salto (es. "Salta l'intro")
+    if (dv > 0 && dv < 2.5) for (const [c, name] of CUES) if (proVt < c && vt >= c && gate('cue-' + c, 400)) VOICE[name]();
+    if (vt < 3) nodeK = 0;
+    proVt = vt;
+    // il segno si compone nel video: colpo sordo e risonanza
+    if (!landed && vt > 12.4 && !back) {
       landed = true;
       tone(55, { dur: 1.4, vol: 0.2, glide: 0.5, attack: 0.004, send: 0.5 });
       hiss({ dur: 0.6, vol: 0.06, f0: 1800, f1: 200, q: 0.6, send: 0.4 });
       [0, 4, 7].forEach((k, i) => bell(note(k), { vol: 0.03, dur: 2.6, at: 0.05 + i * 0.04 }));
     }
     // il segno esplode in particelle: pioggia di note alte
-    if (!burst && p > 0.8 && !back) {
+    if (!burst && p > 0.775 && !back) {
       burst = true;
       for (let i = 0; i < 16; i++) tone(note(8 + ((Math.random() * 6) | 0)) * 2, { dur: 0.25, vol: 0.015, at: i * 0.035 + Math.random() * 0.03, pan: rnd(-0.8, 0.8), send: 0.7 });
       hiss({ dur: 1.4, vol: 0.04, f0: 5000, f1: 9000, q: 0.5, send: 0.5 });

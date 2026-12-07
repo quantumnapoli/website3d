@@ -297,8 +297,8 @@ if (pro) {
   const proFit = { src: 'pro', ks: [1], x: 0, y: 0, w: 1, h: 1, flat: true, mix: 1, grow: 10 }; // grow alto: la dimensione la decide solo il riquadro del segno
   syncPro = (p) => {
     const sm = (a, b) => sstep(a, b, p);
-    sound.prologue(p);
     tWant = clamp01(p / 0.74);
+    sound.prologue(p, tWant * (vid.duration || 14.24));
     idle = 1 - sm(0.002, 0.03);
     // la barra di navigazione si ritira appena parte lo scroll e torna quando arriva il segno (o in cima)
     navAway(p > 0.012 && p < 0.86);
