@@ -17,7 +17,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 // il suono vive in sound.js (Web Audio, tutto sintetizzato); qui solo i richiami alle animazioni
-const snd = window.eeSound || { on: false, fx() {}, scene() {}, speed() {}, build() {}, duck() {}, grain() {}, enable() {}, beat: () => 0 };
+const snd = window.eeSound || { on: false, music: false, fx() {}, scene() {}, speed() {}, build() {}, duck() {}, grain() {}, setMode() {}, wanted: () => 'all', beat: () => 0 };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* ---------------- smooth scroll ---------------- */
@@ -106,7 +106,7 @@ ScrollTrigger.create({ onUpdate: (s) => { vel = Math.min(1, Math.abs(s.getVeloci
 gsap.ticker.add((time) => {
   pulse = Math.max(vel, pulse * 0.94);
   vel *= 0.9;
-  kick = reduced ? 0 : snd.on ? snd.beat() : Math.pow(Math.max(0, Math.sin(time * Math.PI * 4.13)), 8);
+  kick = reduced ? 0 : snd.music ? snd.beat() : Math.pow(Math.max(0, Math.sin(time * Math.PI * 4.13)), 8);
   snd.speed(pulse);
 });
 
@@ -1135,23 +1135,24 @@ function ready() {
   loaderState.textContent = 'Lato A pronto';
   // nei browser automatizzati dei test si entra da soli e in silenzio (?gate forza la scelta)
   const force = new URLSearchParams(location.search).has('gate');
-  if (navigator.webdriver && !force) { enter(false); return; }
+  if (navigator.webdriver && !force) { enter('off'); return; }
   gate.hidden = false;
   gsap.fromTo(gate.children, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.1, ease: 'expo.out' });
-  $('.gate__go', gate).focus({ preventScroll: true });
+  // il fuoco va sulla scelta fatta l'ultima volta (musica + effetti la prima volta)
+  ($(`[data-mode="${snd.wanted()}"]`, gate) || $('.gate__go', gate)).focus({ preventScroll: true });
   gate.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('[data-mode]');
     if (!b) return;
-    enter(!b.hasAttribute('data-mute'));
+    enter(b.dataset.mode);
   });
 }
 
 let entered = false;
-function enter(withAudio) {
+function enter(mode) {
   if (entered) return;
   entered = true;
-  snd.enable(withAudio); // dentro il gesto: il browser sblocca l'audio solo qui
-  if (withAudio) gsap.delayedCall(0.12, () => snd.fx('needle'));
+  snd.setMode(mode); // dentro il gesto: il browser sblocca l'audio solo qui
+  if (mode !== 'off') gsap.delayedCall(0.12, () => snd.fx('needle'));
   window.scrollTo(0, 0);
   ScrollTrigger.refresh();
   const done = () => { loader.remove(); if (loaderFx) loaderFx.stop(); if (lenis) lenis.start(); heroReady = true; };

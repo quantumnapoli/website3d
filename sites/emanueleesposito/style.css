@@ -81,6 +81,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   text-decoration: underline; text-decoration-color: rgba(231,228,224,.4); text-underline-offset: 6px;
 }
 .gate__mute:hover { text-decoration-color: var(--red); }
+.gate__alt { display: flex; gap: 30px; }
 @keyframes eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
 
 /* ---------- audio nella nav ---------- */
@@ -95,7 +96,27 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .snd.is-on .snd__bars i { animation: eq 1s var(--ease) infinite; background: var(--red); }
 body.is-red .snd.is-on .snd__bars i { background: var(--ink); }
 .snd.is-on .snd__bars i:nth-child(2) { animation-delay: -.3s; } .snd.is-on .snd__bars i:nth-child(3) { animation-delay: -.6s; } .snd.is-on .snd__bars i:nth-child(4) { animation-delay: -.15s; }
+/* solo effetti: le barre restano ferme, a gradini */
+.snd.is-fx .snd__bars i { background: var(--red); height: 40%; }
+.snd.is-fx .snd__bars i:nth-child(2) { height: 75%; } .snd.is-fx .snd__bars i:nth-child(3) { height: 55%; } .snd.is-fx .snd__bars i:nth-child(4) { height: 90%; }
+body.is-red .snd.is-fx .snd__bars i { background: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .gate__icon i, .snd.is-on .snd__bars i { animation: none; height: 70%; } }
+/* menu delle modalità */
+.snd-wrap { position: relative; }
+.snd__menu {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 5; display: flex; flex-direction: column; padding: 6px;
+  border: 1px solid rgba(231,228,224,.22); border-radius: 22px; background: var(--ink); color: var(--paper);
+  box-shadow: 0 18px 40px -18px rgba(0,0,0,.6);
+}
+.snd__menu[hidden] { display: none; }
+.snd__menu button {
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 16px; background: none; color: inherit;
+  cursor: pointer; text-align: left; white-space: nowrap; font: 700 12px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase;
+  transition: background .3s var(--ease);
+}
+.snd__menu button:hover, .snd__menu button:focus-visible { background: rgba(231,228,224,.1); outline: none; }
+.snd__dot { width: 10px; height: 10px; flex: none; border: 1px solid currentColor; border-radius: 50%; }
+.snd__menu [aria-pressed="true"] .snd__dot { border-color: var(--red); background: var(--red); }
 
 /* ---------- griglia di filetti ---------- */
 .grid-lines { position: fixed; inset: 0; z-index: 0; display: flex; justify-content: space-between; padding: 0 var(--pad); pointer-events: none; }
@@ -463,7 +484,8 @@ html.player-open { overflow: hidden; }
 @media (max-width: 860px) {
   .loader__gate { left: var(--pad); right: var(--pad); top: 84px; bottom: auto; align-items: stretch; }
   .gate__go { padding: 16px 22px 16px 20px; }
-  .gate__mute { align-self: flex-start; }
+  .gate__alt { align-self: flex-start; }
+  .snd__menu { position: fixed; top: 70px; right: var(--pad); }
   .snd { padding: 0; width: 44px; justify-content: center; }
   .snd__txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   body { font-size: 16px; }

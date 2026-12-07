@@ -29,6 +29,14 @@ videoclip ufficiali, podcast).
 >
 > All'inizio molto bella l'immagine che hai fatto puntinata. Quando scrolli, non si deve fare più piccolo, Emanuele, ma si deve fare più grande. E poi dopo viene coperto.
 
+### Revisione 5 del committente (testuale)
+
+> Allora, manca ancora alcune cose sul manuale esplicativo. La musica ha troppo la puntina, si sente troppo. Poi devi mettere un po' di suoni, quindi click, cose del genere, quando si vanno sulle varie aree.
+>
+> E in più devi dare la possibilità di lasciare solo i suoni, magari se non voglio la musica di sfondo, di mettere solo i suoni.
+
+("manuale esplicativo" è la dettatura di "Emanuele Esposito".)
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -118,18 +126,23 @@ al sito esterno.** In pratica:
   anello di avanzamento legato a `playback_update`, embed Spotify, precedente/successivo, Esc per chiudere.
 - **Loader che genera l'hero** (revisione 3): migliaia di punti girano come i solchi di un vinile; mentre la pagina carica
   si staccano dal basso verso l'alto e stampano il ritratto a mezzatinta nel punto esatto della foto dell'hero
-  (minimo 2,6 s perché la stampa si veda). Al 100%: "Metti la puntina" (entra con l'audio) o "Entra senza audio".
+  (minimo 2,6 s perché la stampa si veda). Al 100% si sceglie l'audio: "Metti la puntina" (musica + effetti), "Solo effetti" o "Senza audio".
   Entrando, il fondo del loader diventa trasparente, i punti si dissolvono nella foto vera e sale il titolo.
   Nei browser automatizzati dei test si entra da soli e in silenzio (`?gate` forza la scelta).
 - **Suono** (revisione 3, `sound.js`, tutto sintetizzato):
-  - fruscio del vinile sempre sotto; groove house a 122 bpm (cassa, clap, charleston, basso, accordi La min / Fa / Sol / Mi min con eco);
+  - fruscio del vinile appena percettibile sotto il groove (revisione 5: −15 dB e schiocchi più rari); groove house a 122 bpm (cassa, clap, charleston, basso, accordi La min / Fa / Sol / Mi min con eco);
   - filtro "da DJ": sul Lato A il groove arriva ovattato (il club sentito dallo studio), il taglio verso il Lato B lo apre;
     la velocità dello scroll apre il filtro; le animazioni (spettro, punti rossi) battono sulla cassa vera;
   - tagli: salita di tensione legata allo scroll, poi strappo (stereo nella direzione del taglio) e drop; scratch al cambio di lato;
   - tracklist: ogni riga suona una nota della pentatonica di La minore; studio e numeri: colpi sul disco e sul contatore;
     bio: soffio al cambio di paragrafo; ritratto a particelle: granelli che seguono la velocità del puntatore;
   - player: il disco del sito rallenta (backspin), si posa la puntina e il sottofondo tace finché suona Spotify;
-  - pulsante "Audio on/off" nella nav (scelta ricordata), audio sospeso quando la scheda è nascosta.
+  - interfaccia (revisione 5): click da tasto di mixer su tutto ciò che si preme (anche al tocco) e, con il mouse, un suono
+    per ogni area al passaggio: tic sui link, nota per ogni clip del mondo, colpo sulle cifre, cursore che scorre sui canali
+    dello studio, colpo e soffio sul video del club, scratch sui dischi, colpo morbido sulle foto, tic leggero sui testi;
+  - tre modalità (revisione 5): **musica + effetti**, **solo effetti** (niente groove né fruscio, restano tutti gli effetti
+    e le animazioni battono sul tempo simulato) e **silenzio**; si scelgono all'ingresso o dal menu del pulsante audio
+    nella nav (scelta ricordata), audio sospeso quando la scheda è nascosta.
 - **Call to action**: sì. Nav "Booking ↗" (komi, form contatti) sempre visibile; dopo la tracklist "Tutta la discografia ▶"
   (player integrato); finale con "Contatti e booking" + "Prossime date" (Bandsintown) + social.
 
@@ -186,5 +199,7 @@ al sito esterno.** In pratica:
 - Revisione 4: groove più basso (−4,7 dB), foto ritoccate, player con entrata e uscita in un'unica sequenza e musica che
   non parte più dopo una chiusura immediata (ogni chiusura distrugge l'embed e scarta le risposte di Spotify in arrivo),
   Emanuele che nell'hero cresce con lo scroll (ancorato al viso) prima di essere coperto dalla persiana.
+- Revisione 5: fruscio della puntina molto più basso (anche nell'effetto "puntina" del player), click e suoni d'area,
+  modalità "solo effetti" nel loader e nel menu audio della nav.
 - Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
   rimozione della `concept-note` se il sito diventa quello ufficiale.

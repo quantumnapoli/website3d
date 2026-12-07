@@ -33,12 +33,15 @@
     <div class="loader__count" aria-hidden="true"><span class="loader__num">000</span></div>
     <div class="loader__line" aria-hidden="true"><i></i></div>
     <div class="loader__gate" hidden>
-      <button class="gate__go" type="button">
+      <button class="gate__go" type="button" data-mode="all">
         <span class="gate__icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="gate__label">Metti la puntina</span>
-        <span class="gate__hint">Entra con l’audio</span>
+        <span class="gate__hint">Entra con musica ed effetti</span>
       </button>
-      <button class="gate__mute" type="button" data-mute>Entra senza audio</button>
+      <div class="gate__alt">
+        <button class="gate__mute" type="button" data-mode="fx">Solo effetti</button>
+        <button class="gate__mute" type="button" data-mode="off">Senza audio</button>
+      </div>
     </div>
   </div>
 
@@ -55,9 +58,16 @@
       <span class="nav__b">Lato B</span>
     </div>
     <div class="nav__end">
-      <button class="snd" type="button" aria-pressed="false" aria-label="Accendi l’audio">
-        <span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__txt">Audio off</span>
-      </button>
+      <div class="snd-wrap">
+        <button class="snd" type="button" aria-expanded="false" aria-controls="snd-menu" aria-label="Audio: audio off. Cambia modalità">
+          <span class="snd__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd__txt">Audio off</span>
+        </button>
+        <div class="snd__menu" id="snd-menu" role="group" aria-label="Modalità audio" hidden>
+          <button type="button" data-mode="all" aria-pressed="false"><span class="snd__dot" aria-hidden="true"></span>Musica + effetti</button>
+          <button type="button" data-mode="fx" aria-pressed="false"><span class="snd__dot" aria-hidden="true"></span>Solo effetti</button>
+          <button type="button" data-mode="off" aria-pressed="false"><span class="snd__dot" aria-hidden="true"></span>Silenzio</button>
+        </div>
+      </div>
       <a class="btn btn--nav" href="https://emanueleesposito.komi.io/" target="_blank" rel="noopener" data-magnetic>
         <span>Booking</span><span class="btn__arrow" aria-hidden="true">↗</span>
       </a>

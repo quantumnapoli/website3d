@@ -7,23 +7,31 @@
 //    sul Lato A (studio) arriva ovattato, "il club sentito dal muro", sul Lato B (club) si apre del tutto;
 //    la velocità dello scroll apre il filtro;
 //  - effetti legati alle animazioni: salita di tensione e strappo nei tagli, scratch al cambio di lato,
-//    puntina, note della tracklist, granelli del ritratto a particelle, tic sui link.
-// API: window.eeSound.{enable(on), toggle(), fx(nome, ...), scene('A'|'B'), speed(0..1), build(0..1), duck(on), grain(0..1), beat()}
+//    puntina, note della tracklist, granelli del ritratto a particelle;
+//  - effetti d'interfaccia: click su tutto ciò che si preme, e un suono proprio per ogni area al passaggio del mouse
+//    (link, clip del mondo, cifre, canali del mixer, video del club, dischi, foto).
+// Tre modalità, scelte all'ingresso o dal pulsante audio nella nav:
+//  'all' = musica + effetti, 'fx' = solo effetti (niente groove né fruscio), 'off' = silenzio.
+// API: window.eeSound.{mode, on, music, setMode(m), enable(on), toggle(), fx(nome, ...), scene('A'|'B'), speed(0..1),
+//      build(0..1), duck(on), grain(0..1), beat()}
 (function () {
   const KEY = 'ee-audio';
   const AC = window.AudioContext || window.webkitAudioContext;
   const noop = () => {};
-  const api = { on: false, enable: noop, toggle: noop, fx: noop, scene: noop, speed: noop, build: noop, duck: noop, grain: noop, beat: () => 0 };
+  const api = { mode: 'off', on: false, music: false, setMode: noop, enable: noop, toggle: noop, fx: noop, scene: noop, speed: noop, build: noop, duck: noop, grain: noop, beat: () => 0, wanted: () => 'all' };
   window.eeSound = api;
   if (!AC) return;
 
-  const readPref = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
+  const MODES = ['all', 'fx', 'off'];
+  // 'on' è il valore salvato dalla versione a due stati: vale come musica + effetti
+  const readPref = () => { try { const v = localStorage.getItem(KEY); return v === 'on' ? 'all' : MODES.includes(v) ? v : null; } catch (_) { return null; } };
   const writePref = (v) => { try { localStorage.setItem(KEY, v); } catch (_) { /* storage non disponibile */ } };
 
   let ctx = null;
   let master, sfx, grooveIn, hp, lp, grooveOut, crackleGain, riserGain, riserBp, grainGain, stabDelay, fxDelay;
   let noise = null, crackle = null, rip = null;
   let timer = 0, nextTime = 0, step = 0;
+  let mode = 'off', lastMode = 'all';
   let scene = 'A', spd = 0, ducked = false, grainT = 0;
   const kicks = [];
 
@@ -51,10 +59,10 @@
     // fruscio del vinile: soffio leggero con schiocchi sparsi
     crackle = ctx.createBuffer(1, sr * 4, sr);
     d = crackle.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.018;
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.01;
     for (let i = 0; i < d.length; i++) {
-      if (Math.random() > 0.0009) continue;
-      const len = 6 + Math.random() * 60, a = (Math.random() < 0.12 ? 0.9 : 0.35) * (0.4 + Math.random() * 0.6);
+      if (Math.random() > 0.0004) continue;
+      const len = 6 + Math.random() * 40, a = (Math.random() < 0.08 ? 0.45 : 0.16) * (0.4 + Math.random() * 0.6);
       const s = Math.random() < 0.5 ? 1 : -1;
       for (let k = 0; k < len && i + k < d.length; k++) d[i + k] += s * a * Math.exp(-k / (len * 0.25)) * (Math.random() * 0.6 + 0.4);
     }
@@ -102,7 +110,7 @@
 
     // fruscio
     const cs = ctx.createBufferSource(); cs.buffer = crackle; cs.loop = true;
-    const cf = ctx.createBiquadFilter(); cf.type = 'highpass'; cf.frequency.value = 700;
+    const cf = ctx.createBiquadFilter(); cf.type = 'highpass'; cf.frequency.value = 1400;
     crackleGain = ctx.createGain(); crackleGain.gain.value = 0;
     cs.connect(cf); cf.connect(crackleGain); crackleGain.connect(master); cs.start();
 
@@ -192,6 +200,7 @@
   function tick() {
     if (!ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime;
+    if (mode !== 'all') nextTime = now + 0.08; // senza musica il sequencer resta fermo e riparte pulito
     while (nextTime < now + 0.14) {
       play(step, nextTime + (step % 2 ? SWING : 0));
       nextTime += S16; step++;
@@ -212,6 +221,42 @@
       const g = ctx.createGain(); env(g, t, 0.001, level, 0.06);
       chain(o, g, sfx); o.start(t); o.stop(t + 0.09);
     },
+    // click: il tasto di un mixer, pressione e rilascio
+    click(level = 0.07) {
+      const t = ctx.currentTime;
+      [[0, 1], [0.042, 0.45]].forEach(([d, k]) => {
+        const o = ctx.createOscillator(); o.type = 'square';
+        o.frequency.setValueAtTime(d ? 2300 : 1700, t + d); o.frequency.exponentialRampToValueAtTime(d ? 1400 : 700, t + d + 0.012);
+        const g = ctx.createGain(); env(g, t + d, 0.0006, level * 0.35 * k, 0.014);
+        chain(o, filt('bandpass', 2400, 1.2), g, sfx); o.start(t + d); o.stop(t + d + 0.03);
+        const n = src(noise, t + d), gn = ctx.createGain(); env(gn, t + d, 0.0005, level * k, 0.008);
+        chain(n, filt('highpass', 3500), gn, sfx); n.stop(t + d + 0.02);
+      });
+    },
+    // blip: le clip del mondo, una nota per clip (pentatonica un'ottava sotto)
+    blip(i = 0) {
+      const t = ctx.currentTime, f = PENTA[((i % PENTA.length) + PENTA.length) % PENTA.length] / 2;
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.03);
+      const g = ctx.createGain(); env(g, t, 0.002, 0.05, 0.22);
+      chain(o, g, sfx); g.connect(fxDelay); o.start(t); o.stop(t + 0.3);
+    },
+    // slide: il cursore di un canale del mixer che scorre
+    slide(up = true) {
+      const t = ctx.currentTime, n = src(noise, t), f = filt('bandpass', 1200, 3);
+      f.frequency.setValueAtTime(up ? 900 : 2600, t); f.frequency.exponentialRampToValueAtTime(up ? 2600 : 900, t + 0.13);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      chain(n, f, g, sfx); n.stop(t + 0.17);
+      FX.click(0.025);
+    },
+    // pop: le foto scontornate, un colpo morbido
+    pop(level = 0.06) {
+      const t = ctx.currentTime, o = ctx.createOscillator(); o.type = 'sine';
+      o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(190, t + 0.07);
+      const g = ctx.createGain(); env(g, t, 0.002, level, 0.09);
+      chain(o, g, sfx); o.start(t); o.stop(t + 0.12);
+    },
+    // hover: tic sottile per i blocchi di testo e le etichette
+    hover() { FX.tick(0.014); },
     note(i = 0) {
       const t = ctx.currentTime, f = PENTA[((i % PENTA.length) + PENTA.length) % PENTA.length];
       const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
@@ -275,11 +320,11 @@
     needle() {
       const t = ctx.currentTime, o = ctx.createOscillator(); o.type = 'sine';
       o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.2);
-      const g = ctx.createGain(); env(g, t, 0.002, 0.32, 0.24);
+      const g = ctx.createGain(); env(g, t, 0.002, 0.24, 0.22);
       chain(o, g, sfx); o.start(t); o.stop(t + 0.3);
       const c = src(crackle, t), gc = ctx.createGain();
-      gc.gain.setValueAtTime(0.0001, t); gc.gain.exponentialRampToValueAtTime(0.7, t + 0.01); gc.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-      chain(c, filt('highpass', 900), gc, sfx); c.stop(t + 1);
+      gc.gain.setValueAtTime(0.0001, t); gc.gain.exponentialRampToValueAtTime(0.2, t + 0.01); gc.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      chain(c, filt('highpass', 1600), gc, sfx); c.stop(t + 0.6);
     },
     // il disco che rallenta quando si apre il player
     backspin(len = 0.7) {
@@ -299,6 +344,7 @@
       nextTime = ctx.currentTime + 0.08; step = 0;
       timer = window.setInterval(tick, 25);
     }
+    if (mode !== 'all') step = 0; // la musica, quando torna, riparte dalla prima battuta
     const t = ctx.currentTime;
     master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0.85, t + 0.25);
     levels(1.4);
@@ -307,34 +353,44 @@
     if (!ctx) return;
     const t = ctx.currentTime;
     master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + 0.5);
-    window.setTimeout(() => { if (!api.on) { window.clearInterval(timer); timer = 0; ctx.suspend().catch(noop); } }, 600);
+    window.setTimeout(() => { if (mode === 'off') { window.clearInterval(timer); timer = 0; ctx.suspend().catch(noop); } }, 600);
   }
   function levels(time = 0.6) {
     if (!ctx) return;
     const t = ctx.currentTime;
-    const g = ducked ? 0 : 0.36, c = ducked ? 0 : scene === 'A' ? 0.55 : 0.32;
+    // il fruscio del vinile resta appena percettibile sotto il groove, e sparisce in "solo effetti"
+    const quiet = ducked || mode !== 'all';
+    const g = quiet ? 0 : 0.36, c = quiet ? 0 : scene === 'A' ? 0.1 : 0.05;
     grooveOut.gain.setTargetAtTime(g, t, time / 3);
     crackleGain.gain.setTargetAtTime(c, t, time / 3);
   }
 
-  // ---------- pulsante nella nav ----------
+  // ---------- pulsante nella nav e menu delle modalità ----------
+  const LABEL = { all: 'Musica + effetti', fx: 'Solo effetti', off: 'Audio off' };
   const btn = document.querySelector('.snd');
+  const menu = document.querySelector('.snd__menu');
   function paint() {
-    if (!btn) return;
-    btn.classList.toggle('is-on', api.on);
-    btn.setAttribute('aria-pressed', String(api.on));
-    btn.setAttribute('aria-label', api.on ? 'Spegni l’audio' : 'Accendi l’audio');
-    const txt = btn.querySelector('.snd__txt');
-    if (txt) txt.textContent = api.on ? 'Audio on' : 'Audio off';
+    if (btn) {
+      btn.classList.toggle('is-on', mode === 'all');
+      btn.classList.toggle('is-fx', mode === 'fx');
+      btn.setAttribute('aria-label', `Audio: ${LABEL[mode].toLowerCase()}. Cambia modalità`);
+      const txt = btn.querySelector('.snd__txt');
+      if (txt) txt.textContent = mode === 'all' ? 'Audio on' : mode === 'fx' ? 'Solo effetti' : 'Audio off';
+    }
+    if (menu) menu.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   }
 
-  api.enable = (on) => {
-    api.on = !!on;
-    writePref(api.on ? 'on' : 'off');
-    if (api.on) start(); else stop();
+  api.setMode = (m) => {
+    if (!MODES.includes(m)) m = 'all';
+    mode = m;
+    if (m !== 'off') lastMode = m;
+    api.mode = m; api.on = m !== 'off'; api.music = m === 'all';
+    writePref(m);
+    if (m === 'off') stop(); else { start(); levels(m === 'all' ? 1.4 : 0.4); }
     paint();
   };
-  api.toggle = () => api.enable(!api.on);
+  api.enable = (on) => api.setMode(on ? (readPref() === 'fx' ? 'fx' : 'all') : 'off');
+  api.toggle = () => api.setMode(mode === 'off' ? lastMode : 'off');
   api.fx = (name, ...a) => { if (!api.on || !ctx || ctx.state !== 'running' || !FX[name]) return; try { FX[name](...a); } catch (_) { /* l'audio non è critico */ } };
   api.scene = (s) => { if (s === scene) return; scene = s; levels(0.9); };
   api.speed = (v) => { spd = Math.max(spd, v); };
@@ -349,28 +405,67 @@
   api.grain = (v) => { if (!ctx || !api.on) return; grainT = performance.now(); grainGain.gain.setTargetAtTime(Math.min(1, v) * 0.11, ctx.currentTime, 0.04); };
   // inviluppo dell'ultima cassa suonata: le animazioni battono a tempo con il groove
   api.beat = () => {
-    if (!ctx || !api.on || ducked) return 0;
+    if (!ctx || mode !== 'all' || ducked) return 0;
     const now = ctx.currentTime;
     for (let i = kicks.length - 1; i >= 0; i--) if (kicks[i] <= now) return Math.exp(-(now - kicks[i]) * 9);
     return 0;
   };
-  api.wanted = () => readPref() !== 'off';
+  api.wanted = () => readPref() || 'all';
 
-  if (btn) {
-    btn.addEventListener('click', () => api.toggle());
+  if (btn && menu) {
+    const open = (v) => {
+      menu.hidden = !v;
+      btn.setAttribute('aria-expanded', String(v));
+      if (v) (menu.querySelector('[aria-pressed="true"]') || menu.querySelector('button')).focus({ preventScroll: true });
+    };
+    btn.addEventListener('click', () => open(menu.hidden));
+    menu.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mode]');
+      if (!b) return;
+      api.setMode(b.dataset.mode);
+      open(false); btn.focus({ preventScroll: true });
+    });
+    document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('.snd-wrap')) open(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus({ preventScroll: true }); } });
     paint();
   }
 
-  // tic sui link e i pulsanti (solo con il mouse); le righe della tracklist suonano note proprie
+  // click: su tutto ciò che si preme, anche al tocco (le righe della tracklist e il player hanno già i loro suoni)
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    const el = e.target.closest && e.target.closest('a, button, .clip, .strip, .label-disc, .portrait');
+    if (!el || el.closest('.tl__row, .loader')) return;
+    api.fx('click', el.matches('a, button') ? 0.07 : 0.045);
+  });
+
+  // passaggio del mouse: ogni area ha il suo suono (solo con il mouse: al tocco basta il click)
+  const AREAS = [
+    ['.tl__row, .snd', null], // la tracklist suona note proprie, il pulsante audio tace
+    ['a, button', () => api.fx('tick')],
+    ['.clip', (el) => api.fx('blip', [...el.parentNode.children].indexOf(el))],
+    ['.num', (el) => api.fx('knock', 0.09, 80 + [...el.parentNode.querySelectorAll('.num')].indexOf(el) * 18)],
+    ['.strip', (el) => api.fx('slide', [...el.parentNode.children].indexOf(el) % 2 === 0)],
+    ['.club__frame', () => { api.fx('knock', 0.1, 70); api.fx('swish', 0.3, 0.035); }],
+    ['.label-disc, .player__disc', () => api.fx('scratch', 0.2, 0.07)],
+    ['.bio__cuts, .studio__cuts, .hero__figure', () => api.fx('pop')],
+    ['.bio__p, .club__cap, .studio__text, .booking__text, .num__cap, h2', () => api.fx('hover')],
+  ];
+  const SEL = AREAS.map((a) => a[0]).join(', ');
   if (window.matchMedia('(pointer: fine)').matches) {
     let last = 0;
     document.addEventListener('pointerover', (e) => {
-      const el = e.target.closest && e.target.closest('a, button');
-      if (!el || el.contains(e.relatedTarget) || el.closest('.tl__row, .snd')) return;
+      if (!api.on || !e.target.closest) return;
+      const el = e.target.closest(SEL);
+      if (!el || el.contains(e.relatedTarget) || el.closest('.tl__row')) return;
+      const area = AREAS.find((a) => el.matches(a[0]));
+      if (!area || !area[1]) return;
       const now = performance.now();
-      if (now - last < 80) return;
+      if (now - last < 70) return;
       last = now;
-      api.fx('tick');
+      area[1](el);
     });
   }
+
+  // ripristino della preferenza salvata: il contesto audio parte solo al primo gesto (regola dei browser)
+  paint();
 })();
