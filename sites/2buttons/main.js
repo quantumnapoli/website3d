@@ -1826,7 +1826,7 @@ function splitWords(el, cls = 'w') {
 // mantenere lo stile particellare"). Al posto del fondo pieno, migliaia di punti su una griglia mossa: blu, rosso, quasi
 // spenti (l'area nera) o metà e metà. Al cambio d'area ogni punto cambia colore per conto suo con un piccolo salto,
 // in un'onda che sale (o scende, risalendo); i punti respirano e si scostano dal puntatore.
-function fieldDots(canvas) {
+function fieldDots(canvas, opts = {}) {
   const ctx = canvas.getContext('2d');
   const COL = {
     blue: [THEMES.blue.c1, THEMES.blue.c2, THEMES.blue.glow],
@@ -1839,7 +1839,14 @@ function fieldDots(canvas) {
   // sotto i punti una velatura leggera del colore (mai un fondo pieno): sfuma dall'area vecchia alla nuova
   const tint = { from: -1, to: -1, t0: 0 };
   const drawTint = (a, k) => {
-    if (a < 0 || a === 2 || k <= 0) return;
+    if (a < 0 || k <= 0) return;
+    if (opts.tint) {
+      ctx.globalAlpha = 0.2 * k;
+      opts.tint(a, W).forEach(([x, w, c]) => { ctx.fillStyle = c; ctx.fillRect(x, 0, w, H); });
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (a === 2) return;
     const th = current || 'blue', ot = THEMES[th].other;
     ctx.globalAlpha = 0.2 * k;
     if (a === 3) {
@@ -1850,7 +1857,7 @@ function fieldDots(canvas) {
   };
   const mouse = { x: -1e4, y: -1e4 };
   // colore d'arrivo di un punto: 0 blu, 1 rosso, 2 spento
-  const target = (a, x) => {
+  const target = opts.target ? (a, x) => opts.target(a, x, W) : (a, x) => {
     const th = current || 'blue', ot = THEMES[th].other;
     if (a === 0) return KEYS.indexOf(th);
     if (a === 1) return KEYS.indexOf(ot);
@@ -2424,35 +2431,69 @@ function setupSections() {
   }
   // i due pulsanti del metodo: si attivano da soli o insieme; insieme compongono la frase di sintesi
   // le due card: affiancate, una fermata; su telefono sono una sotto l'altra e ognuna ha la sua fermata, al centro
-  const dpCards = $('.dp__cards');
-  if (dpCards) snapAdd(() => {
-    const vh = window.innerHeight;
-    if (window.innerWidth > 760) return [absTop(dpCards) - vh * 0.1];
-    return $$('.dpc', dpCards).map((c) => absTop(c) + c.offsetHeight / 2 - vh / 2);
-  });
-  snapEl($('.dp__join')); // dal suo bordo: il suggerimento dei bottoni, sopra, resta fuori
-  const pbs = $$('.js-pb'), pbHint = $('.js-pb-hint');
-  if (pbs.length && pbHint) {
-    const SYN = [T('Strategy decides what needs to happen.'), T('Execution makes it happen.')];
-    const HINT0 = pbHint.textContent;
-    pbs.forEach((b, i) => b.addEventListener('click', () => {
-      const on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(on));
-      b.closest('.dpc').classList.toggle('is-on', on);
-      const st = pbs.map((x) => x.getAttribute('aria-pressed') === 'true');
-      const both = st[0] && st[1];
-      $('.dp').classList.toggle('is-both', both);
-      pbHint.textContent = both ? SYN.join(' ') : st[0] ? SYN[0] : st[1] ? SYN[1] : HINT0;
-      sfx.unlock(); sfx.press(i ? 'red' : 'blue'); sfx.chime(i ? 'red' : 'blue', on);
-      if (both) sfx.merge();
-      if (!reducedMotion) gsap.fromTo(pbHint, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power3.out' });
-    }));
+  // STRATEGY / EXECUTION — revisione del committente ("questa roba fa cagare": card e bottoni lucidi). Pinnata, a
+  // scatti come il manifesto, sul campo di particelle: 1) Button 01 Strategy, metà sinistra blu e la sfera blu grande;
+  // 2) Button 02 Execution, metà destra rossa e la sfera rossa grande; 3) i due insieme: il campo è blu e rosso, le
+  // sfere si toccano al centro e arriva la frase di sintesi. Una parola sola alla volta: il blocco vecchio esce prima.
+  const dpx = $('.dpx');
+  if (dpx && !reducedMotion) {
+    dpx.classList.add('is-pinned');
+    const wideD = () => window.innerWidth > 760;
+    const dCv = Object.assign(document.createElement('canvas'), { className: 'mf__dots' });
+    $('.dpx__field', dpx).append(dCv);
+    const dDots = fieldDots(dCv, {
+      // 0 blu, 1 rosso, 2 spento; su telefono ogni passo riempie tutto lo schermo
+      target: (a, x, W) => (a === 2 ? (x < W / 2 ? 0 : 1) : W <= 760 ? a : a === 0 ? (x < W / 2 ? 0 : 2) : (x >= W / 2 ? 1 : 2)),
+      tint: (a, W) => (a === 2 ? [[0, W / 2, THEMES.blue.c2], [W / 2, W / 2, THEMES.red.c2]]
+        : W <= 760 ? [[0, W, a ? THEMES.red.c2 : THEMES.blue.c2]]
+          : a === 0 ? [[0, W / 2, THEMES.blue.c2]] : [[W / 2, W / 2, THEMES.red.c2]]),
+    });
+    const blocks = [$('.dpx__b--a', dpx), $('.dpx__b--b', dpx), $('.dpx__syn', dpx)];
+    const parts = (el) => [...el.children];
+    const oa = $('.dpx__o.oa', dpx), ob = $('.dpx__o.ob', dpx), num = $('.js-dpx-n', dpx);
+    // posizione (frazioni dello schermo) e diametro delle due sfere a ogni passo
+    const ORB = () => (wideD()
+      ? [[[0.17, 0.3, 170], [0.75, 0.5, 30]], [[0.25, 0.5, 30], [0.67, 0.3, 170]], [[0.455, 0.27, 110], [0.545, 0.27, 110]]]
+      : [[[0.5, 0.27, 130], [0.88, 0.14, 26]], [[0.12, 0.14, 26], [0.5, 0.27, 130]], [[0.36, 0.25, 96], [0.64, 0.25, 96]]]);
+    const orbTo = (el, [fx, fy, d]) => gsap.to(el, { left: `${fx * 100}%`, top: `${fy * 100}%`, width: d, marginLeft: -d / 2, marginTop: -d / 2,
+      duration: 0.9, ease: 'power3.inOut', overwrite: true });
+    gsap.set(blocks, { autoAlpha: 0 });
+    ScrollTrigger.create({ trigger: dpx, start: 'top top', end: 'bottom bottom', pin: '.dpx__stage', pinSpacing: false });
+    ScrollTrigger.create({ trigger: dpx, start: 'top bottom', end: 'bottom top', onToggle: (self) => dDots.run(self.isActive) });
+    const N = 3, STEP = isMobile ? 55 : 70;
+    dpx.style.height = `calc(${N * STEP}vh + 100svh)`;
+    snapAdd(() => { const t = absTop(dpx), sp = window.innerHeight * STEP / 100; return [0, 1, 2].map((k) => t + k * sp + sp * 0.05); });
+    let cur = -1;
+    const go = (k) => {
+      if (k === cur) return;
+      const dir = k > cur ? 1 : -1, prev = cur;
+      cur = k;
+      if (prev >= 0) {
+        gsap.to(parts(blocks[prev]), { autoAlpha: 0, y: dir > 0 ? -30 : 30, duration: 0.3, ease: 'power2.in', stagger: 0.03, overwrite: true });
+        gsap.to(blocks[prev], { autoAlpha: 0, duration: 0.01, delay: 0.42, overwrite: true });
+      }
+      if (k < 0) return;
+      const el = blocks[k], d = prev >= 0 ? 0.36 : 0;
+      gsap.set(el, { autoAlpha: 1, delay: d });
+      gsap.fromTo(parts(el), { autoAlpha: 0, y: dir > 0 ? 50 : -50, rotationX: dir > 0 ? -60 : 60, filter: 'blur(8px)' },
+        { autoAlpha: 1, y: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: 0.07, delay: d, overwrite: true,
+          onComplete: () => gsap.set(parts(el), { clearProps: 'filter' }) });
+      num.textContent = String(k + 1).padStart(2, '0');
+      dDots.paint(k, dir);
+      const pos = ORB()[k];
+      orbTo(oa, pos[0]); orbTo(ob, pos[1]);
+      sfx.change(k + 3, dir, k === 1 ? 'red' : 'blue');
+    };
+    ScrollTrigger.create({ trigger: dpx, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
+      onUpdate: () => {
+        const into = -dpx.getBoundingClientRect().top;
+        go(into < 0 ? 0 : Math.min(N - 1, Math.floor(into / (window.innerHeight * STEP / 100))));
+      },
+      onLeaveBack: () => go(-1),
+    });
+    window.addEventListener('resize', () => { if (cur >= 0) { const pos = ORB()[cur]; orbTo(oa, pos[0]); orbTo(ob, pos[1]); } });
   }
-  // le due carte salgono sfalsate
-  if (!reducedMotion) {
-    $$('.dpc').forEach((c, i) => gsap.from(c, { y: 80, autoAlpha: 0, duration: 1.2, ease: 'power3.out', delay: i * 0.12,
-      scrollTrigger: { trigger: '.dp__cards', start: 'top 80%' } }));
-  }
+  snapEl($('.dp__join'));
 
   // 06 PERCORSO — pinnato: la linea si disegna, il blu corre da una tappa all'altra fino al rosso di "Act"
   snapEl($('.fx__intro'), 0.06);

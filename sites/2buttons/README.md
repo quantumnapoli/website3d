@@ -10,6 +10,26 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (10 dicembre 2026, sera): Strategy / Execution rifatti — branch `2buttons-minimal`
+
+> questa roba fa cagare
+
+(Con uno screenshot delle due card "Button 01 Strategy" e "Button 02 Execution" con i bottoni lucidi blu e rosso e la
+scritta "Premi i due pulsanti, uno alla volta o insieme".)
+
+Come è stata applicata:
+
+1. **Tolte le card e i bottoni lucidi** (e la frase "Premi i due pulsanti…"). Al loro posto una scena pinnata nello
+   stile del manifesto, sul campo di particelle (`fieldDots`, ora configurabile), a tre passi, uno per scroll:
+   - **Button 01 · Strategy.** La metà sinistra si accende di particelle blu, la sfera blu del sito diventa grande in
+     alto a sinistra, la rossa resta piccola e spenta; sotto "Strategy." grande, "Insieme a te." e la frase del brief.
+   - **Button 02 · Execution.** Lo stesso a destra, in rosso.
+   - **Insieme.** Il campo è blu e rosso, le due sfere si toccano al centro e arriva la frase di sintesi del brief
+     ("La strategia decide cosa deve accadere. / L'esecuzione lo rende possibile.", in blu chiaro e rosso chiaro).
+   Il blocco vecchio esce prima che entri il nuovo; il contatore in basso va da 01/03 a 03/03.
+2. **Telefono:** ogni passo riempie tutto lo schermo (blu, poi rosso, poi metà e metà) e il testo sta in basso.
+3. I due paragrafi su direzione creativa e intelligenza artificiale restano subito dopo, come testo semplice.
+
 ### Revisione del committente (10 dicembre 2026): Mondi nascosti, parole senza sovrapporsi, barra con i bottoni, aree a particelle — branch `2buttons-minimal`
 
 > Inoltre c'è tutta questa parte che è ormai duplicata, perché ce l'abbiamo anche sopra. Quindi, toglila o nascondila: vediamo se ci serve per altro.
