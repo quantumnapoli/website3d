@@ -101,7 +101,7 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
 
 ## Stato e note
 
-- Stato: wip, non pubblicato.
+- Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
 - Peso: circa 14 MB, quasi tutto video dei concept (`media/work/*.mp4`), caricati solo all'arrivo nell'area Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, selectCat,
   flipCard, setMood, showWork, showLab, runCode, screenOf).

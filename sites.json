@@ -346,7 +346,10 @@
         "bg": "#08080a",
         "fg": "#f3f2ee",
         "accent": "#ff3b47"
-      }
+      },
+      "netlify": "2buttons-loft",
+      "siteId": "1acca8ed-acf8-449b-901e-d232cb924318",
+      "url": "https://2buttons-loft.netlify.app"
     }
   ]
 }
