@@ -1,5 +1,5 @@
 // Azioni di verifica per 2Buttons — The Loft: navigazione con pin, click 3D, tastiera, menu, Esc,
-// e le interazioni di ogni area (bottoni del mood, carte del metodo, schermo del portfolio, cabinato, ologramma).
+// e le interazioni di ogni area (bottoni del mood, biliardo del metodo, portfolio, cabinato con tuffo nello schermo, flipper, ologramma).
 export default async function (page, shot, ok) {
   const active = () => page.evaluate(() => window.__loft.STOPS[window.__loft.nav.active]?.id || null);
   const wait = (ms) => page.waitForTimeout(ms);
@@ -28,16 +28,21 @@ export default async function (page, shot, ok) {
   ok('il bottone blu del logo cambia il mood della stanza', mood === 'blue', mood);
   await shot('mood-blu');
 
-  // tastiera: freccia giù → il metodo; click 3D su una carta
+  // tastiera: freccia giù → il metodo; click 3D su una palla: tiro in buca
   await page.keyboard.press('ArrowDown');
   await wait(3200);
   ok('freccia giù porta all’area successiva', (await active()) === 'method', await active());
-  await click3D(['method', 'cards', 0]);
-  await wait(1400);
-  ok('click 3D gira la carta', await page.evaluate(() => window.__loft.state.flipped[0]));
-  await page.click('.js-flip-all');
-  await wait(1800);
-  await shot('carte');
+  await click3D(['method', 'balls', 0]);
+  await wait(3200);
+  ok('click 3D sulla palla: il tiro la manda in buca', await page.evaluate(() => window.__loft.state.potted[0] && !window.__loft.zones.method.balls[0].visible));
+  await shot('biliardo-tiro');
+  await page.click('.js-play-all');
+  await wait(9000);
+  ok('Play all four: tutte le palle in buca', await page.evaluate(() => window.__loft.state.potted.every(Boolean)));
+  await page.click('.js-rerack');
+  await wait(1500);
+  ok('Rack them again rimette le palle', await page.evaluate(() => window.__loft.state.potted.every((v) => !v) && window.__loft.zones.method.balls.every((b) => b.visible)));
+  await shot('biliardo');
 
   // portfolio: schermo e avanti
   await page.keyboard.press('ArrowDown');
@@ -56,6 +61,33 @@ export default async function (page, shot, ok) {
   const ln = await page.evaluate(() => document.querySelector('.js-lab-num').textContent);
   ok('cabinato: il pulsante blu passa all’esperimento successivo', (await active()) === 'lab' && ln === '02 / 07', ln);
   await shot('cabinato');
+
+  // flipper: click 3D, le alette scattano
+  await click3D(['lab', 'pinPick']);
+  await wait(2150);
+  const fr = await page.evaluate(() => window.__loft.zones.lab.pinball.userData.flippers.map((f) => f.rotation.y.toFixed(2)));
+  ok('il flipper gioca quando lo clicchi', true, fr.join(','));
+
+  // click sullo schermo del cabinato: la camera entra e parte l'esperimento
+  await wait(1200);
+  await click3D(['lab', 'crt']);
+  await wait(900);
+  await shot('tuffo-schermo');
+  await wait(1600);
+  const pl = await page.evaluate(() => ({ open: !document.getElementById('play').hidden, src: document.querySelector('.js-play-frame').src, name: document.querySelector('.js-play-name').textContent }));
+  ok('click sullo schermo: si entra nel gioco e parte l’esperimento', pl.open && pl.src.includes('netlify.app'), `${pl.name} ${pl.src}`);
+  ok('il fuoco va alla barra del gioco', await page.evaluate(() => document.activeElement?.classList.contains('js-play-exit')));
+  await shot('esperimento');
+  await page.click('.js-play-next');
+  await wait(600);
+  const pn = await page.evaluate(() => document.querySelector('.js-play-num').textContent);
+  ok('dentro il gioco: Next passa all’esperimento successivo', pn === '03 / 07', pn);
+  await page.keyboard.press('Escape');
+  await wait(1800);
+  const back = await page.evaluate(() => ({ hidden: document.getElementById('play').hidden, src: document.querySelector('.js-play-frame').src, dive: window.__loft.dive.on }));
+  ok('Esc esce dal gioco e la camera torna al cabinato', back.hidden && back.src === 'about:blank' && !back.dive && (await active()) === 'lab', JSON.stringify(back));
+  await shot('uscita-gioco');
+
 
   // menu → What we make, poi click 3D sull'anello
   await page.click('.js-menu');

@@ -8,17 +8,17 @@ import { fontsReady } from './_shared/engine/immersive/typography.js';
 import { buildLoft, COLORS } from './loft.js';
 import { createHolo } from './holo.js';
 import { codeScreen, previewScreen, workScreen, crtScreen } from './screens.js';
-import { createLens } from './post.js';
+import { createPipeline } from './post.js';
 
 /* ---------------- dati ---------------- */
 const STOPS = [
-  { id: 'intro', label: 'The loft', pos: [9.2, 10.4, 18.6], look: [0, 0.55, -0.6], fov: 30, panel: 0 },
-  { id: 'mind', label: 'The mind', pos: [-4.55, 2.55, 3.55], look: [-7.55, 1.12, 1.4], fov: 38, panel: 1 },
-  { id: 'make', label: 'What we make', pos: [-2.7, 2.25, 0.35], look: [-6.0, 1.65, -4.6], fov: 40, panel: 1 },
-  { id: 'strategy', label: 'The strategy', pos: [2.55, 2.05, 2.05], look: [-0.5, 1.7, -3.95], fov: 38, panel: 1 },
-  { id: 'method', label: 'The method', pos: [0.5, 3.35, 5.6], look: [0.5, 0.8, 2.15], fov: 40, panel: 1 },
-  { id: 'work', label: 'Portfolio', pos: [6.0, 2.0, 1.7], look: [6.1, 1.98, -5.3], fov: 34, panel: 1 },
-  { id: 'lab', label: 'Experiments', pos: null, look: null, fov: 34, panel: 1 },
+  { id: 'intro', label: 'The loft', pos: [4.2, 10.8, 19.5], look: [0.2, 0.9, -0.6], fov: 30, panel: 0 },
+  { id: 'mind', label: 'The mind', pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
+  { id: 'make', label: 'What we make', pos: [-2.9, 2.35, -0.1], look: [-5.35, 1.8, -4.9], fov: 42, panel: 1 },
+  { id: 'strategy', label: 'The strategy', pos: [2.9, 2.15, 1.7], look: [-0.05, 1.5, -4.3], fov: 40, panel: 1 },
+  { id: 'method', label: 'The method', pos: [1.0, 3.9, 6.6], look: [0.05, 0.55, 1.6], fov: 40, panel: 1 },
+  { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1 },
+  { id: 'lab', label: 'Experiments', pos: null, look: null, fov: 44, panel: 1 },
   { id: 'end', label: 'Talk about', pos: [-10.2, 12.6, 14.2], look: [0.6, 0.2, -0.9], fov: 30, panel: 0 },
 ];
 const N = STOPS.length;
@@ -96,17 +96,29 @@ async function start() {
 
   await fontsReady(['300 120px Gatega', '400 40px Gatega', '700 220px Gatega']);
   progress(0.1);
-  const stage = createStage({ fov: 30, near: 0.1, far: 120, clearColor: 0x08080a, clearAlpha: 1, exposure: 1.05 });
-  stage.setActive(false); // il render lo fa la lente fisheye
+  const stage = createStage({ fov: 30, near: 0.1, far: 120, clearColor: 0xdcdbe4, clearAlpha: 1, exposure: 1.0, toneMapping: THREE.NeutralToneMapping, dprMax: 1.5 });
+  stage.setActive(false); // il render lo fa la catena di post-processing
   const { renderer, scene, camera } = stage;
-  const dpr = adaptiveDPR(stage);
+  // senza GPU (rendering software) si parte leggeri; ?q=high|mid|low forza un livello
+  {
+    const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    const forced = new URLSearchParams(location.search).get('q');
+    if (['high', 'mid', 'low'].includes(forced)) quality.tier = forced;
+    else if (/swiftshader|llvmpipe|software|basic render/i.test(name)) quality.tier = 'low';
+    else if (quality.tier === 'low') quality.tier = 'mid'; // telefoni: la qualità adattiva scala da sola se serve
+    quality.shadows = quality.tier !== 'low';
+  }
+  renderer.shadowMap.enabled = quality.shadows !== false;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  const dpr = adaptiveDPR(stage, { min: 0.5 });
   void dpr;
-  const lens = createLens(renderer, { samples: quality.tier === 'high' ? 4 : 2 });
-  scene.background = new THREE.Color('#08080a');
   progress(0.2);
 
   const loft = await buildLoft({ stage, quality, isMobile, progress: (v) => progress(0.2 + v * 0.65) });
   const Z = loft.zones;
+  const lens = createPipeline(renderer, scene, camera, { tier: quality.tier });
+  window.__loftStats = loft.stats;
 
   // ologramma sopra il plinto
   const holo = createHolo({ count: Math.round(4200 * quality.particles) + 600 });
@@ -125,16 +137,16 @@ async function start() {
   Z.lab.crt.material = crt.material;
   progress(0.9);
 
-  // posa della camera per il cabinato, ricavata dalla sua posizione
+  // posa della camera per il cabinato, ricavata dalla sua posizione (il flipper resta a destra)
   {
     const a = Z.lab.arcade.position, f = Z.lab.fwd;
-    STOPS[IDX.lab].pos = [a.x + f.x * 2.45 - 0.25, 1.75, a.z + f.z * 2.45 + 0.35];
-    STOPS[IDX.lab].look = [a.x + f.x * 0.1, 1.25, a.z + f.z * 0.1];
+    STOPS[IDX.lab].pos = [a.x + f.x * 3.7, 2.15, a.z + 1.45];
+    STOPS[IDX.lab].look = [a.x + f.x * 0.15, 1.45, a.z + 0.5];
   }
 
   /* ---------------- pose della camera, adattate allo schermo ---------------- */
   const poses = STOPS.map(() => ({ pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 30 }));
-  const fitPts = [[-8, 0, -5.5], [8, 0, -5.5], [-8, 4.3, -5.5], [8, 4.3, -5.5], [-8, -0.35, 3.5], [8, -0.35, 3.5], [-6, -0.35, 5.5], [6, -0.35, 5.5], [-8, 4.3, 3.5]].map((p) => new THREE.Vector3(...p));
+  const fitPts = [[-8.3, 0, -5.8], [8.3, 0, -5.8], [-8.3, 4.2, -5.8], [8.3, 4.2, -5.8], [-8.3, -0.6, 3.5], [8.3, -0.6, 3.5], [-6, -0.6, 5.6], [6, -0.6, 5.6], [-8.3, 4.2, 3.5], [8.3, 4.2, 3.5]].map((p) => new THREE.Vector3(...p));
   const probe = new THREE.PerspectiveCamera();
   function computePoses() {
     const W = innerWidth, H = innerHeight, aspect = W / H;
@@ -307,7 +319,9 @@ async function start() {
 
   window.addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
+    if (state.playing || dive.on) { if (e.key === 'Escape') closePlay(); return; }
     const at = nav.active >= 0 ? nav.active : Math.round(nav.s);
+    if (e.key === 'Enter' && at === IDX.lab && !(e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); openPlay(state.lab); return; }
     if (e.key === 'Escape') { if (!menu.hidden) { openMenu(false); menuBtn.focus(); } else if (at !== 0) go(0); return; }
     const isBtn = e.target.closest && e.target.closest('button, a');
     if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !isBtn)) { e.preventDefault(); go(at + 1); }
@@ -383,28 +397,31 @@ async function start() {
   });
 
   /* ---------------- interazioni delle aree ---------------- */
-  const state = { cat: 0, catAuto: 0, work: 0, lab: 0, lampOn: true, mood: 'red', flipped: [false, false, false, false] };
+  const state = { cat: 0, catAuto: 0, work: 0, lab: 0, lampOn: true, mood: 'red', potted: [false, false, false, false], playing: false };
 
   function pick(o) {
     const zid = proxyOf.get(o);
     if (zid) { go(IDX[zid]); return; }
     const id = STOPS[nav.active]?.id;
     if (id === 'mind') runCode();
-    else if (id === 'make') { const i = Z.make.items.indexOf(o); if (i >= 0) selectCat(i); }
+    else if (id === 'make') { const i = Z.make.items.indexOf(o.userData.item); if (i >= 0) selectCat(i); }
     else if (id === 'strategy') {
-      if (o === Z.strategy.lamp) toggleLamp();
+      if (o === Z.strategy.lamp.userData.bulb) toggleLamp();
       else if (o.userData.mood) setMood(o.userData.mood, o);
-    } else if (id === 'method') { const i = Z.method.cards.indexOf(o); if (i >= 0) flipCard(i); }
-    else if (id === 'work') showWork(state.work + 1);
-    else if (id === 'lab') {
-      if (o === Z.lab.buttons[0]) { press(o); showLab(state.lab - 1); }
-      else { if (o === Z.lab.buttons[1]) press(o); showLab(state.lab + 1); }
+    } else if (id === 'method') {
+      if (o === Z.method.cueBall) playAll();
+      else if (o.userData.ball) pot(o.userData.ball.userData.step);
+    } else if (id === 'lab') {
+      if (o === Z.lab.buttons[0]) { arcadeBtn(0); showLab(state.lab - 1); }
+      else if (o === Z.lab.buttons[1]) { arcadeBtn(1); showLab(state.lab + 1); }
+      else if (o === Z.lab.pinPick) pinballPlay();
+      else openPlay(state.lab);
     }
   }
-  function press(obj, depth = 0.025) {
+  function press(obj, depth = 0.025, axis = 'y') {
     if (reducedMotion) return;
-    const axis = obj.parent === Z.strategy.buttons[0].parent ? 'z' : 'y';
     const base = obj.userData.base ?? (obj.userData.base = obj.position[axis]);
+    gsap.killTweensOf(obj.position);
     gsap.fromTo(obj.position, { [axis]: base - depth }, { [axis]: base, duration: 0.5, ease: 'elastic.out(1, 0.4)' });
   }
 
@@ -433,7 +450,8 @@ async function start() {
     }
     Z.make.items.forEach((it, k) => {
       const on = k === i;
-      gsap.to(it.position, { y: it.userData.home.y + (on ? 0.09 : 0), z: it.userData.home.z + (on ? 0.06 : 0), duration: 0.8, ease: 'expo.out' });
+      gsap.to(it.position, { y: it.userData.home.y + (on ? 0.12 : 0), duration: 0.8, ease: 'expo.out' });
+      gsap.to(it.rotation, { y: on ? Math.PI * 2 : 0, duration: on && !reducedMotion ? 1.4 : 0.01, ease: 'expo.out' });
     });
   }
   catTabs.forEach((b, k) => {
@@ -448,30 +466,107 @@ async function start() {
     loft.setMood(m);
     $$('.js-mood').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mood === m)));
     const btn = obj || Z.strategy.buttons[m === 'red' ? 0 : 1];
-    press(btn, 0.05);
+    press(btn, 0.05, 'z');
     Z.strategy.buttons.forEach((b) => gsap.to(b.userData.mat, { emissiveIntensity: b.userData.mood === m ? 0.9 : 0.15, duration: 0.6 }));
   }
   $$('.js-mood').forEach((b) => b.addEventListener('click', () => setMood(b.dataset.mood)));
   function toggleLamp() {
     state.lampOn = !state.lampOn;
-    gsap.to(loft.lights.globeLight, { intensity: state.lampOn ? 2.6 : 0, duration: 0.4 });
-    Z.strategy.lamp.children[1].material = state.lampOn ? loft.M.bulb : loft.M.white;
+    gsap.to(loft.lights.globeLight, { intensity: state.lampOn ? 1.4 : 0, duration: 0.4 });
+    Z.strategy.lamp.userData.bulb.material = state.lampOn ? loft.M.bulb : loft.M.bulbOff;
   }
 
-  // 04 il metodo: le carte si girano
+  // 04 il metodo: quattro palle, quattro passi. Ogni passo è un tiro in buca
   const stepEls = $$('.js-step');
-  function flipCard(i, v = !state.flipped[i]) {
-    state.flipped[i] = v;
-    const c = Z.method.cards[i], h = c.userData.home;
+  const M4 = Z.method;
+  const BR = M4.cueBall.geometry.boundingSphere?.radius || 0.038;
+  const v3 = () => new THREE.Vector3();
+  let shotQueue = Promise.resolve();
+  const rollTo = (ball, to, dur, ease = 'power2.out') => {
+    const from = ball.position.clone();
+    const d = to.clone().sub(from); d.y = 0;
+    const len = d.length();
+    const axis = new THREE.Vector3(d.z, 0, -d.x).normalize();
+    const q0 = ball.quaternion.clone(), st = { k: 0 };
+    return gsap.to(st, { k: 1, duration: dur, ease, onUpdate: () => {
+      ball.position.lerpVectors(from, to, st.k);
+      if (len > 1e-4) ball.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, (len * st.k) / BR));
+    } });
+  };
+  function markStep(i, v) {
     stepEls[i]?.classList.toggle('is-on', v);
     stepEls[i]?.setAttribute('aria-pressed', String(v));
-    const d = reducedMotion ? 0.01 : 0.9;
-    gsap.to(c.rotation, { x: v ? -Math.PI / 2 + 0.62 : h.rot.x, duration: d, ease: 'expo.inOut' });
-    gsap.to(c.position, { y: v ? h.pos.y + 0.17 : h.pos.y, z: v ? h.pos.z - 0.06 : h.pos.z, duration: d, ease: 'expo.inOut' });
-    if (!reducedMotion) gsap.fromTo(c.position, { x: h.pos.x }, { x: h.pos.x, duration: d });
   }
-  stepEls.forEach((b, i) => b.addEventListener('click', () => flipCard(i)));
-  $('.js-flip-all')?.addEventListener('click', () => { const all = state.flipped.every(Boolean); state.flipped.forEach((_, i) => setTimeout(() => flipCard(i, !all), reducedMotion ? 0 : i * 140)); });
+  function shoot(i) {
+    return new Promise((res) => {
+      const ball = M4.balls[i], cb = M4.cueBall, stick = M4.cue;
+      // buca più vicina e punto di contatto
+      const pk = M4.pockets.reduce((a, p) => (p.distanceTo(ball.position) < a.distanceTo(ball.position) ? p : a));
+      const dir = v3().subVectors(pk, ball.position).setY(0).normalize();
+      const ghost = ball.position.clone().addScaledVector(dir, -BR * 2);
+      const aim = v3().subVectors(ghost, cb.position).setY(0);
+      const aimN = aim.clone().normalize();
+      const sink = pk.clone(); sink.y = ball.position.y;
+      markStep(i, true);
+      state.potted[i] = true;
+      if (reducedMotion) {
+        ball.visible = false; cb.position.copy(ghost); res(); return;
+      }
+      // la stecca si allinea dietro la bianca, carica e colpisce
+      const theta = Math.atan2(aimN.z, -aimN.x);
+      const at = (gap) => cb.position.clone().addScaledVector(aimN, -gap).setY(cb.position.y + 0.012);
+      const tl = gsap.timeline({ onComplete: res });
+      tl.to(stick.position, { x: at(0.2).x, y: at(0.2).y, z: at(0.2).z, duration: 0.55, ease: 'power2.inOut' }, 0)
+        .to(stick.rotation, { x: 0, y: theta, z: 0.09, duration: 0.55, ease: 'power2.inOut' }, 0)
+        .to(stick.position, { x: at(0.32).x, z: at(0.32).z, duration: 0.35, ease: 'sine.inOut' })
+        .to(stick.position, { x: at(0.012).x, z: at(0.012).z, duration: 0.09, ease: 'power3.in' })
+        .add(() => {
+          const t1 = Math.max(0.18, aim.length() * 0.55);
+          rollTo(cb, ghost, t1, 'power1.out');
+          setTimeout(() => {
+            // la bianca si ferma poco oltre, la colorata va in buca
+            const after = ghost.clone().addScaledVector(new THREE.Vector3(-dir.z, 0, dir.x), BR * (Math.random() < 0.5 ? 1.5 : -1.5));
+            rollTo(cb, after, 0.5, 'power3.out');
+            const tr = rollTo(ball, sink, Math.max(0.25, ball.position.distanceTo(sink) * 0.7), 'power1.in');
+            tr.eventCallback('onComplete', () => {
+              gsap.to(ball.position, { y: ball.position.y - 0.09, duration: 0.25, ease: 'power2.in', onComplete: () => { ball.visible = false; } });
+            });
+          }, t1 * 1000);
+        })
+        .to(stick.position, { x: at(0.5).x, z: at(0.5).z, y: at(0.5).y + 0.05, duration: 0.6, ease: 'power2.out' }, '+=0.15')
+        .to({}, { duration: 0.6 });
+    });
+  }
+  function pot(i) {
+    if (state.potted[i]) { respot(i); return; }
+    shotQueue = shotQueue.then(() => (state.potted[i] ? null : shoot(i)));
+  }
+  function respot(i) {
+    const b = M4.balls[i];
+    state.potted[i] = false; markStep(i, false);
+    gsap.killTweensOf(b.position);
+    b.visible = true;
+    b.position.copy(b.userData.home).setY(b.userData.home.y + (reducedMotion ? 0 : 0.25));
+    b.quaternion.copy(b.userData.homeQ);
+    if (!reducedMotion) gsap.to(b.position, { y: b.userData.home.y, duration: 0.7, ease: 'bounce.out' });
+  }
+  function playAll() {
+    for (let i = 0; i < 4; i++) if (!state.potted[i]) pot(i);
+  }
+  function rerack() {
+    shotQueue = Promise.resolve();
+    M4.balls.forEach((b, i) => { if (state.potted[i] || !b.position.equals(b.userData.home)) respot(i); });
+    const cb = M4.cueBall, h = M4.cue.userData.home;
+    gsap.killTweensOf(cb.position);
+    if (reducedMotion) cb.position.copy(cb.userData.home); else rollTo(cb, cb.userData.home, 0.8, 'power2.inOut');
+    gsap.to(M4.cue.position, { x: h.pos.x, y: h.pos.y, z: h.pos.z, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut' });
+    gsap.to(M4.cue.rotation, { x: h.rot.x, y: h.rot.y, z: h.rot.z, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut' });
+  }
+  stepEls.forEach((b, i) => {
+    b.addEventListener('click', () => pot(i));
+  });
+  $('.js-play-all')?.addEventListener('click', playAll);
+  $('.js-rerack')?.addEventListener('click', rerack);
 
   // 05 portfolio e 06 esperimenti
   function fillItem(prefix, list, i) {
@@ -494,8 +589,148 @@ async function start() {
   }
   $('.js-work-prev')?.addEventListener('click', () => showWork(state.work - 1));
   $('.js-work-next')?.addEventListener('click', () => showWork(state.work + 1));
-  $('.js-lab-prev')?.addEventListener('click', () => { press(Z.lab.buttons[0]); showLab(state.lab - 1); });
-  $('.js-lab-next')?.addEventListener('click', () => { press(Z.lab.buttons[1]); showLab(state.lab + 1); });
+  function arcadeBtn(k) {
+    press(Z.lab.caps[k], 0.012);
+    if (reducedMotion) return;
+    gsap.killTweensOf(Z.lab.stick.rotation);
+    gsap.fromTo(Z.lab.stick.rotation, { z: k ? -0.38 : 0.38 }, { z: 0, duration: 0.7, ease: 'elastic.out(1, 0.35)' });
+  }
+  $('.js-lab-prev')?.addEventListener('click', () => { arcadeBtn(0); showLab(state.lab - 1); });
+  $('.js-lab-next')?.addEventListener('click', () => { arcadeBtn(1); showLab(state.lab + 1); });
+
+  // il flipper: le alette scattano, la pallina sale e i bumper si accendono
+  const PB = Z.lab.pinball.userData;
+  const bumperMat = PB.bumpers[0]?.children[1]?.material;
+  const backMat = PB.backbox.material;
+  let pinBusy = false;
+  function pinballPlay() {
+    if (pinBusy) return;
+    pinBusy = true;
+    const ball = PB.ball, h = ball.userData.home || (ball.userData.home = ball.position.clone());
+    const L = PB.L;
+    const tl = gsap.timeline({ onComplete: () => { pinBusy = false; } });
+    if (reducedMotion) { gsap.fromTo(backMat, { emissiveIntensity: 3 }, { emissiveIntensity: 1.3, duration: 0.6 }); pinBusy = false; return; }
+    tl.to(PB.plunger.position, { z: PB.plunger.position.z + 0.05, duration: 0.35, ease: 'power1.in' })
+      .to(PB.plunger.position, { z: PB.plunger.position.z, duration: 0.12, ease: 'back.out(3)' })
+      .to(ball.position, { z: -L / 2 + 0.12, duration: 0.45, ease: 'power2.out' }, '<')
+      .to(ball.position, { x: -0.12, z: -L / 2 + 0.32, duration: 0.35, ease: 'sine.inOut' })
+      .to(ball.position, { x: 0.09, z: -L / 2 + 0.42, duration: 0.25, ease: 'sine.inOut' })
+      .to(ball.position, { x: -0.02, z: L / 2 - 0.24, duration: 0.7, ease: 'power2.in' })
+      .to(ball.position, { x: 0.25 * 0 + h.x, z: h.z, duration: 0.01 }, '+=0.35');
+    // bumper e alzata lampeggiano
+    if (bumperMat) tl.to(bumperMat, { emissiveIntensity: 7, duration: 0.06, repeat: 5, yoyo: true }, 0.6);
+    tl.to(backMat, { emissiveIntensity: 3.2, duration: 0.08, repeat: 7, yoyo: true }, 0.6);
+    PB.flippers.forEach((f) => {
+      const r = f.userData.rest;
+      tl.to(f.rotation, { y: -r * 0.7, duration: 0.07, ease: 'power3.out' }, 2.0)
+        .to(f.rotation, { y: r, duration: 0.22, ease: 'power2.in' }, 2.12);
+    });
+  }
+
+  // tuffo nello schermo del cabinato e avvio dell'esperimento
+  const playEl = $('#play');
+  const playFrame = $('.js-play-frame'), playVideo = $('.js-play-video'), playFlash = $('.js-play-flash');
+  const dive = { on: false, st: { e: 0 }, from: null, to: null, tween: null };
+  let rendering = true;
+  function crtPose() {
+    const bz = Z.lab.bezel;
+    bz.updateWorldMatrix(true, false);
+    const c = new THREE.Vector3().setFromMatrixPosition(bz.matrixWorld);
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(bz.matrixWorld);
+    return { c, n };
+  }
+  function fillPlay(i) {
+    const it = LAB[i];
+    $('.js-play-num').textContent = `${pad(i + 1)} / ${pad(LAB.length)}`;
+    $('.js-play-name').textContent = it.name;
+    const open = $('.js-play-open');
+    open.href = it.url; open.setAttribute('aria-label', `Open ${it.name} in a new tab`);
+    playEl.classList.remove('is-live');
+    $('.js-play-boot-t').textContent = `Loading ${it.name}`;
+    if (it.video) { playVideo.src = it.video; playVideo.play().catch(() => {}); } else { playVideo.removeAttribute('src'); playVideo.poster = it.cover; }
+    playFrame.onload = () => { if (playFrame.src.startsWith(it.url)) setTimeout(() => playEl.classList.add('is-live'), 350); };
+    playFrame.src = it.url;
+  }
+  function showOverlay(i) {
+    playEl.hidden = false;
+    state.playing = true;
+    root.classList.add('is-playing');
+    fillPlay(i);
+    rendering = false;
+    if (lenis) lenis.stop();
+    if (!reducedMotion) {
+      gsap.fromTo('.play__screen', { scale: 1.08, filter: 'brightness(2.2) contrast(1.3)' }, { scale: 1, filter: 'brightness(1) contrast(1)', duration: 0.9, ease: 'expo.out', clearProps: 'filter,transform' });
+      gsap.fromTo(playFlash, { opacity: 1 }, { opacity: 0, duration: 0.7, ease: 'power2.out' });
+    }
+    $('.js-play-exit').focus();
+  }
+  function openPlay(i = state.lab) {
+    if (state.playing || dive.on) return;
+    stopTour();
+    state.lab = (i + LAB.length) % LAB.length;
+    if (nav.active !== IDX.lab) {
+      // prima la camera arriva al cabinato, poi si tuffa
+      go(IDX.lab);
+      const wait = () => { if (nav.active === IDX.lab && !nav.flight && !nav.auto) openPlay(state.lab); else setTimeout(wait, 120); };
+      setTimeout(wait, 300);
+      return;
+    }
+    if (!labLoaded) { labLoaded = true; showLab(state.lab); }
+    const U = lens.uniforms;
+    if (reducedMotion) {
+      U.uFadeColor.value.set('#000'); gsap.to(U.uFade, { value: 1, duration: 0.25, onComplete: () => { showOverlay(state.lab); U.uFade.value = 0; } });
+      return;
+    }
+    const { c, n } = crtPose();
+    dive.on = true;
+    dive.from = { pos: camera.position.clone(), look: cur.look.clone(), fov: cur.fov };
+    dive.mid = { pos: c.clone().addScaledVector(n, 0.75), look: c.clone(), fov: 34 };
+    dive.to = { pos: c.clone().addScaledVector(n, 0.02), look: c.clone().addScaledVector(n, -1), fov: 22 };
+    dive.st.e = 0;
+    if (lenis) lenis.stop();
+    U.uFadeColor.value.set('#ffffff');
+    dive.tween = gsap.timeline({ onComplete: () => { showOverlay(state.lab); } })
+      .to(dive.st, { e: 1, duration: 1.7, ease: 'power3.inOut' })
+      .to(U.uWarp, { value: 1, duration: 0.6, ease: 'power2.in' }, 1.1)
+      .to(U.uFade, { value: 1, duration: 0.22, ease: 'power2.in' }, 1.5);
+  }
+  function closePlay() {
+    if (!state.playing) return;
+    state.playing = false;
+    root.classList.remove('is-playing');
+    playFrame.onload = null;
+    playFrame.src = 'about:blank';
+    playVideo.pause();
+    playEl.hidden = true;
+    rendering = true;
+    const U = lens.uniforms;
+    const back = () => { dive.on = false; nav.s = nav.sTarget = IDX.lab; if (lenis) { lenis.scrollTo(yOf(IDX.lab), { immediate: true, force: true }); lenis.start(); } $('.js-play')?.focus(); };
+    if (reducedMotion || !dive.from) { U.uFade.value = 0; U.uWarp.value = 0; back(); return; }
+    U.uFadeColor.value.set('#000000');
+    gsap.timeline({ onComplete: back })
+      .fromTo(U.uFade, { value: 1 }, { value: 0, duration: 0.5, ease: 'power2.out' }, 0)
+      .fromTo(U.uWarp, { value: 1 }, { value: 0, duration: 0.9, ease: 'power2.out' }, 0)
+      .to(dive.st, { e: 0, duration: 1.3, ease: 'power3.inOut' }, 0);
+  }
+  function playStep(d) {
+    state.lab = (state.lab + d + LAB.length) % LAB.length;
+    fillItem('lab', LAB, state.lab);
+    crt.show(LAB[state.lab], gsap);
+    if (!reducedMotion) gsap.fromTo(playFlash, { opacity: 0.85 }, { opacity: 0, duration: 0.45 });
+    fillPlay(state.lab);
+  }
+  $('.js-play')?.addEventListener('click', () => openPlay(state.lab));
+  $('.js-play-exit')?.addEventListener('click', closePlay);
+  $('.js-play-prev')?.addEventListener('click', () => playStep(-1));
+  $('.js-play-next')?.addEventListener('click', () => playStep(1));
+  playEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePlay(); return; }
+    if (e.key === 'Tab') { // il fuoco resta nella barra del gioco
+      const f = $$('.play__hud button, .play__hud a', playEl), first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
 
   let workLoaded = false, labLoaded = false;
   function enterZone(id) {
@@ -543,9 +778,43 @@ async function start() {
   /* ---------------- ciclo per frame ---------------- */
   const tmpV = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
   let screensAcc = 0, catTimer = 0;
+  // qualità adattiva: se i frame restano lenti si spengono, uno alla volta, gli effetti più costosi
+  const fx = { level: 0, ema: 16, last: performance.now(), since: performance.now() + 2500 };
+  const shadowsOn = renderer.shadowMap.enabled;
+  if (shadowsOn) renderer.shadowMap.autoUpdate = false;
+  let shadowTick = 0;
+  const DEGRADE = [
+    () => { if (lens.gtao) lens.gtao.enabled = false; },
+    () => { if (loft.reflector) loft.reflector.uniforms.uReflStrength.value = 0; },
+    () => { lens.bloom.enabled = false; },
+    () => { for (const r of [lens.composer.renderTarget1, lens.composer.renderTarget2]) { r.samples = 0; r.dispose(); } },
+    () => { fx.frozenShadows = true; }, // le ombre restano quelle già calcolate
+  ];
+  function adapt() {
+    const now = performance.now(), ms = now - fx.last;
+    fx.last = now;
+    if (!document.hidden && ms < 5000) fx.ema += (ms - fx.ema) * 0.2;
+    if (now > fx.since && fx.ema > 48 && fx.level < DEGRADE.length) {
+      DEGRADE[fx.level++]();
+      fx.since = now + 1200; fx.ema = 30;
+      document.documentElement.dataset.fx = String(fx.level);
+    }
+  }
+  exp.fx = fx;
+
   stage.onFrame((t, dt, pointer) => {
+    if (!rendering) return; // dentro l'esperimento il loft non si disegna
+    adapt();
     // posizione lungo il percorso
-    if (!nav.flight) {
+    if (dive.on) {
+      // tuffo: prima davanti allo schermo, poi dentro
+      const e = dive.st.e, k1 = smooth(clamp(e / 0.55, 0, 1)), k2 = smooth(clamp((e - 0.55) / 0.45, 0, 1));
+      cur.pos.lerpVectors(dive.from.pos, dive.mid.pos, k1).lerp(dive.to.pos, k2);
+      cur.look.lerpVectors(dive.from.look, dive.mid.look, k1).lerp(dive.to.look, k2);
+      cur.fov = dive.from.fov + (dive.mid.fov - dive.from.fov) * k1 + (dive.to.fov - dive.mid.fov) * k2;
+      cur.travel = Math.sin(e * Math.PI) * 0.6;
+      if (nav.active !== -1) setActive(-1); // il pannello si chiude mentre si entra nello schermo
+    } else if (!nav.flight) {
       const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 9);
       nav.s += (nav.sTarget - nav.s) * k;
       if (Math.abs(nav.sTarget - nav.s) < 1e-4) nav.s = nav.sTarget;
@@ -567,18 +836,19 @@ async function start() {
     camera.position.copy(cur.pos);
     camera.lookAt(cur.look);
     right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
-    const amp = (0.18 + ov * 0.9) * (isMobile ? 0.4 : 1);
+    const amp = (0.18 + ov * 0.9) * (isMobile ? 0.4 : 1) * (dive.on ? 1 - dive.st.e : 1);
     camera.position.addScaledVector(right, pointer.sx * amp).addScaledVector(up, pointer.sy * amp * 0.5);
     camera.lookAt(cur.look);
     camera.fov = cur.fov;
     // spazio per il pannello: a destra su desktop, in basso su telefono
     const W = innerWidth, H = innerHeight;
-    if (W >= 900) camera.setViewOffset(W, H, cur.panel * Math.min(260, W * 0.17), 0, W, H);
-    else camera.setViewOffset(W, H, 0, cur.panel * H * (W > H ? 0.08 : 0.2), W, H);
+    const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1);
+    if (W >= 900) camera.setViewOffset(W, H, po * Math.min(260, W * 0.17), 0, W, H);
+    else camera.setViewOffset(W, H, 0, po * H * (W > H ? 0.08 : 0.2), W, H);
     camera.updateProjectionMatrix();
 
     // lente: più forte durante i voli
-    lens.uniforms.uK.value = 0.07 + ov * 0.05 + cur.travel * (reducedMotion ? 0 : 0.2);
+    lens.uniforms.uK.value = 0.05 + ov * 0.04 + cur.travel * (reducedMotion ? 0 : 0.2);
     lens.uniforms.uCA.value = 0.0018 + cur.travel * 0.006;
     lens.uniforms.uTime.value = t;
 
@@ -631,7 +901,10 @@ async function start() {
       if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && menu.hidden) setHover(hit(e.clientX, e.clientY)); else setHover(null);
     }
 
-    lens.render(scene, camera);
+    // ombre: la stanza è quasi ferma, si ricalcolano un frame su tre (su uno di dieci se la qualità è scesa)
+    if (shadowsOn && !fx.frozenShadows && ++shadowTick >= (fx.level >= 2 ? 10 : 3)) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
+    if (loft.reflector && fx.level < 2) loft.reflector.update(scene, camera, [loft.floor]);
+    lens.render(dt);
   });
 
   /* ---------------- partenza ---------------- */
@@ -672,7 +945,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, jump, nav, STOPS, state, selectCat, flipCard, setMood, showWork, showLab, runCode, zones: Z, screenOf };
+  window.__loft = { go, jump, nav, STOPS, state, selectCat, pot, playAll, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens };
   readyResolve();
 }
 

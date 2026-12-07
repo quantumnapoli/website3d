@@ -6,7 +6,7 @@
   <title>2Buttons — The Loft</title>
   <meta name="description" content="Walk into the 2Buttons studio: a 3D loft where every corner is a page. Massimo’s code, Guglielmo’s strategy, what we make, our method, portfolio and experiments.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#08080a">
+  <meta name="theme-color" content="#dcdbe4">
   <meta property="og:title" content="2Buttons — The Loft">
   <meta property="og:description" content="Create something they’ll talk about. Walk into the studio.">
   <meta property="og:image" content="media/thumb.jpg">
@@ -15,7 +15,7 @@
   <link rel="preload" href="fonts/Gatega-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
@@ -136,7 +136,7 @@
       </div>
     </section>
 
-    <!-- 04 IL METODO: quattro carte sul tavolo -->
+    <!-- 04 IL METODO: quattro palle sul biliardo -->
     <section class="stop" data-stop="method" aria-labelledby="t-method">
       <div class="panel__card" data-ui>
         <p class="kicker" data-in>04 · The method</p>
@@ -147,7 +147,8 @@
           <li><button type="button" class="steps__b js-step" aria-pressed="false"><span>03</span><b>Remember.</b> Leave a lasting impression.</button></li>
           <li><button type="button" class="steps__b js-step" aria-pressed="false"><span>04</span><b>Act.</b> Prompt an action.</button></li>
         </ol>
-        <div class="panel__acts" data-in><button type="button" class="btn btn--accent js-flip-all">Turn all the cards</button></div>
+        <p class="panel__note" data-in>Click a numbered ball on the table: one shot, one move.</p>
+        <div class="panel__acts" data-in><button type="button" class="btn btn--accent js-play-all">Play all four</button><button type="button" class="btn btn--ghost js-rerack">Rack them again</button></div>
         <div class="panel__nav" data-in><button type="button" class="arrow arrow--prev js-prev" aria-label="Previous area: The strategy">Prev</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next area: Portfolio">Next</button></div>
       </div>
     </section>
@@ -189,7 +190,8 @@
           <span class="pager__n js-lab-num" aria-live="polite">01 / 07</span>
           <button type="button" class="arrow arrow--blue js-lab-next" aria-label="Next experiment">Next</button>
         </div>
-        <p class="panel__note" data-in>The red and blue arcade buttons work too.</p>
+        <div class="panel__acts" data-in><button type="button" class="btn btn--dark js-play">Press start <span class="btn__k">Enter</span></button></div>
+        <p class="panel__note" data-in>Click the arcade screen to jump inside and play the experiment. The red and blue buttons on the cabinet change game, the pinball plays too.</p>
         <ol class="sr-list js-lab-list" aria-label="All experiments"></ol>
         <div class="panel__nav" data-in><button type="button" class="arrow arrow--prev js-prev" aria-label="Previous area: Portfolio">Prev</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next: the end">Next</button></div>
       </div>
@@ -205,6 +207,26 @@
       </div>
     </section>
   </main>
+
+  <!-- dentro il cabinato: l'esperimento parte a tutto schermo -->
+  <div class="play" id="play" role="dialog" aria-modal="true" aria-labelledby="play-t" hidden>
+    <div class="play__screen">
+      <video class="play__video js-play-video" muted playsinline loop preload="none" aria-hidden="true"></video>
+      <iframe class="play__frame js-play-frame" title="Experiment" allow="autoplay; fullscreen; accelerometer; gyroscope; xr-spatial-tracking" allowfullscreen></iframe>
+      <div class="play__boot js-play-boot" aria-hidden="true"><small>2Buttons arcade</small><span class="js-play-boot-t">Loading</span><b>Press start</b></div>
+      <i class="play__scan" aria-hidden="true"></i>
+      <i class="play__flash js-play-flash" aria-hidden="true"></i>
+    </div>
+    <div class="play__hud">
+      <p class="play__t" id="play-t"><span class="js-play-num">01 / 07</span> <b class="js-play-name">Gravity</b></p>
+      <div class="play__acts">
+        <button type="button" class="play__b play__b--red js-play-prev" aria-label="Previous experiment">Prev</button>
+        <button type="button" class="play__b play__b--blue js-play-next" aria-label="Next experiment">Next</button>
+        <a class="play__b js-play-open" href="#" target="_blank" rel="noopener">Open <span aria-hidden="true">↗</span></a>
+        <button type="button" class="play__b play__b--exit js-play-exit">Exit <kbd>Esc</kbd></button>
+      </div>
+    </div>
+  </div>
 
   <div class="foot" data-ui aria-hidden="true">
     <div class="dots"><i class="js-dot is-on"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i></div>

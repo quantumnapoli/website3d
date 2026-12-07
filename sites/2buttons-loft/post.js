@@ -1,61 +1,102 @@
-// Lente fisheye in post-processing: la scena si disegna in un render target HDR, poi un unico passaggio
-// a schermo intero applica distorsione a barilotto, aberrazione cromatica ai bordi, vignetta, grana,
-// tone mapping e conversione sRGB. La distorsione cresce durante i voli della camera.
+// Catena di render del loft:
+// 1. scena in un render target HDR con MSAA
+// 2. GTAO: occlusione ambientale negli angoli e sotto gli oggetti (è la "pasta" del look clay)
+// 3. bloom sui neon, sui LED della pedana e sulle lampade (solo ciò che supera la soglia HDR)
+// 4. lente fisheye: barilotto, aberrazione cromatica ai bordi, vignetta, grana, tone mapping e sRGB.
+//    La distorsione cresce durante i voli e quando si entra nello schermo del cabinato.
 import * as THREE from 'three';
+import { EffectComposer } from './vendor/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
+import { GTAOPass } from './vendor/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 
-export function createLens(renderer, { samples = 4 } = {}) {
+const LensShader = {
+  name: 'LoftLens',
+  uniforms: {
+    tDiffuse: { value: null }, uK: { value: 0.1 }, uAspect: { value: 1 }, uCA: { value: 0.0025 },
+    uVig: { value: 0.22 }, uVigColor: { value: new THREE.Color('#4a4658') }, uTime: { value: 0 }, uFade: { value: 0 }, uFadeColor: { value: new THREE.Color('#000000') },
+    uWarp: { value: 0 },
+  },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse; uniform float uK; uniform float uAspect; uniform float uCA; uniform float uVig; uniform vec3 uVigColor;
+    uniform float uTime; uniform float uFade; uniform vec3 uFadeColor; uniform float uWarp;
+    varying vec2 vUv;
+    vec2 lens(vec2 uv, float k){
+      vec2 p = (uv - 0.5) * vec2(uAspect, 1.0);
+      float r2 = dot(p, p) / (0.25 * (uAspect * uAspect + 1.0)); // 1 sull'angolo
+      p *= (1.0 - k) + k * r2;                                     // barilotto: centro ingrandito, angoli fermi
+      return p / vec2(uAspect, 1.0) + 0.5;
+    }
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main(){
+      vec2 c = vUv - 0.5;
+      float r = length(c * vec2(uAspect, 1.0));
+      float ca = uCA * (0.4 + r * 2.0) + uWarp * 0.02;
+      // tuffo nello schermo: il centro si gonfia come il vetro di un tubo catodico
+      vec2 uv = vUv;
+      if (uWarp > 0.0) { vec2 q = uv - 0.5; uv = 0.5 + q * (1.0 - uWarp * 0.55 * (1.0 - dot(q, q) * 2.0)); }
+      vec3 col;
+      col.r = texture2D(tDiffuse, lens(uv, uK + ca)).r;
+      col.g = texture2D(tDiffuse, lens(uv, uK)).g;
+      col.b = texture2D(tDiffuse, lens(uv, uK - ca)).b;
+      float v = smoothstep(0.42, 1.1, r);
+      col = mix(col, col * uVigColor * 1.4, uVig * v);
+      col += (h(vUv * 1000.0 + uTime) - 0.5) * 0.01;
+      col = mix(col, uFadeColor, uFade);
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
+
+export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) {
   const size = new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
-  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples, colorSpace: THREE.LinearSRGBColorSpace });
-  const scene = new THREE.Scene();
-  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      tScene: { value: rt.texture }, uK: { value: 0.1 }, uAspect: { value: 1 }, uCA: { value: 0.0025 },
-      uVig: { value: 0.35 }, uTime: { value: 0 }, uFade: { value: 0 },
-    },
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: /* glsl */`
-      uniform sampler2D tScene; uniform float uK; uniform float uAspect; uniform float uCA; uniform float uVig; uniform float uTime; uniform float uFade;
-      varying vec2 vUv;
-      vec2 lens(vec2 uv, float k){
-        vec2 p = (uv - 0.5) * vec2(uAspect, 1.0);
-        float r2 = dot(p, p) / (0.25 * (uAspect * uAspect + 1.0)); // 1 sull'angolo
-        p *= (1.0 - k) + k * r2;                                     // barilotto: centro ingrandito, angoli fermi
-        return p / vec2(uAspect, 1.0) + 0.5;
-      }
-      float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      void main(){
-        vec2 c = vUv - 0.5;
-        float r = length(c * vec2(uAspect, 1.0));
-        float ca = uCA * (0.4 + r * 2.0);
-        vec3 col;
-        col.r = texture2D(tScene, lens(vUv, uK + ca)).r;
-        col.g = texture2D(tScene, lens(vUv, uK)).g;
-        col.b = texture2D(tScene, lens(vUv, uK - ca)).b;
-        col *= 1.0 - uVig * smoothstep(0.35, 1.05, r);
-        col += (h(vUv * 1000.0 + uTime) - 0.5) * 0.012;
-        col = mix(col, vec3(0.0), uFade);
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`,
-    depthTest: false, depthWrite: false,
-  });
-  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
-  quad.frustumCulled = false;
-  scene.add(quad);
+  const samples = tier === 'high' ? 4 : tier === 'mid' ? 2 : 0;
+  const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples });
+  const composer = new EffectComposer(renderer, rt);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(innerWidth, innerHeight);
 
+  composer.addPass(new RenderPass(scene, camera));
+
+  // occlusione ambientale: risoluzione ridotta (più morbida e più leggera), sfumata dal denoise
+  let gtao = null;
+  if (tier !== 'low') {
+    const scaleAO = tier === 'high' ? 0.75 : 0.5;
+    gtao = new GTAOPass(scene, camera, Math.round(size.x * scaleAO), Math.round(size.y * scaleAO));
+    const setSize0 = gtao.setSize.bind(gtao);
+    gtao.setSize = (w, h) => setSize0(Math.round(w * scaleAO), Math.round(h * scaleAO));
+    gtao.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 1.2, scale: 1.15, samples: tier === 'high' ? 16 : 10, distanceFallOff: 1, screenSpaceRadius: false });
+    gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 7, radiusExponent: 1, rings: 2, samples: tier === 'high' ? 16 : 8 });
+    gtao.blendIntensity = 1.0;
+    composer.addPass(gtao);
+  }
+
+  // bagliore: solo l'HDR sopra soglia (neon, LED, lampadine)
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), tier === 'low' ? 0.4 : 0.5, 0.45, 2.1);
+  composer.addPass(bloom);
+
+  const lens = new ShaderPass(LensShader);
+  lens.material.toneMapped = true;
+  composer.addPass(lens);
+
+  let lastDpr = renderer.getPixelRatio(), lastW = innerWidth, lastH = innerHeight;
   return {
-    uniforms: mat.uniforms,
-    render(sceneToDraw, camera) {
+    composer, gtao, bloom,
+    uniforms: lens.uniforms,
+    render(dt) {
+      const dpr = renderer.getPixelRatio();
+      if (dpr !== lastDpr || lastW !== innerWidth || lastH !== innerHeight) {
+        lastDpr = dpr; lastW = innerWidth; lastH = innerHeight;
+        composer.setPixelRatio(dpr);
+        composer.setSize(innerWidth, innerHeight);
+      }
       renderer.getDrawingBufferSize(size);
-      if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);
-      mat.uniforms.uAspect.value = size.x / size.y;
-      renderer.setRenderTarget(rt);
-      renderer.render(sceneToDraw, camera);
-      renderer.setRenderTarget(null);
-      renderer.render(scene, cam);
+      lens.uniforms.uAspect.value = size.x / size.y;
+      composer.render(dt);
     },
   };
 }

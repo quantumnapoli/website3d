@@ -34,6 +34,32 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
   (Product experiences, Brand experiences, Cultural experiences, Digital activations), i testi delle sezioni e i link dei lavori, tutti
   ripresi dal sito `sites/2buttons/`. Nessun servizio, cliente, indirizzo o contatto inventato.
 
+## Seconda richiesta (testuale)
+
+> Perfetto, ma siamo ancora a livelli molto basic: rispetto a quello che ti ho dato io non hai rispettato proprio il clay 3D. Fallo come ti ho mandato io, aumenta il numero di triangoli, utilizza tutte le tecnologie possibili, devi migliorare tantissimo. Devi migliorare i dettagli sul videogioco. Mi piace che hai messo gli esperimenti all'interno, ma se clicco nel videogioco deve entrare dentro e deve partire poi l'esperimento. Migliora ancora, migliora tantissimo.
+
+Da qui la versione 2 (clay):
+
+- **Resa clay come il riferimento**: fondo chiaro lilla, plastico ad alta chiave, bordi della sezione bianchi e spessi,
+  pavimento scuro lucido che riflette, ombre morbide e occlusione ambientale, oggetti tutti arrotondati.
+- **Tecnologie**: occlusione ambientale GTAO a risoluzione ridotta con denoise; ombre VSM 4096 morbide; riflesso del
+  pavimento con camera specchiata, piano di taglio obliquo e mipmap per la sfocatura; bloom solo sull'HDR sopra soglia
+  (neon, LED, lampadine); RectAreaLight della finestra, spot sul logo, luci puntiformi; ambiente PMREM; MSAA su render
+  target half-float; tone mapping Neutral; lente finale (barilotto, aberrazione, vignetta, grana, curvatura CRT).
+- **Geometria**: kit clay in codice (`clay.js`): box arrotondati, torniti, estrusioni con smusso, tubi; logo e insegna
+  in `TextGeometry` estrusa e neon come tubi lungo i contorni dei glifi; foglie in `InstancedMesh`; le parti statiche
+  vengono unite per materiale (`bake`) per tenere bassi i draw call con molti più triangoli.
+- **Arcade molto più dettagliato** (`models/arcade.js`): fianchi sagomati con T-molding, marquee retroilluminato,
+  griglia altoparlanti, pannello comandi inclinato con joystick e pulsanti concavi, CRT curvo con vetro, gettoniera
+  illuminata; accanto un flipper completo (campo di gioco, bumper, alette, lanciapalla, alzata luminosa).
+- **Entrare nel videogioco**: clic sullo schermo del cabinato (o "Press start", o Invio nell'area) → la camera vola
+  davanti al CRT e ci entra, lo schermo si curva e lampeggia, e parte l'esperimento vero a tutto schermo (il sito del
+  concept in un iframe, con la registrazione dello scroll mentre carica). Prev/Next cambiano gioco, "Open ↗" lo apre
+  in una scheda, Esc o "Exit" riportano la camera fuori dallo schermo.
+- **The method diventa il biliardo** del riferimento: quattro palle numerate = Attract, Engage, Remember, Act. Clic su
+  una palla (o sul passo nel pannello): la stecca si allinea, colpisce la bianca e la palla va in buca. "Play all four"
+  e "Rack them again".
+
 ## Concept
 
 - **Idea portante**: lo studio è il sito. Si entra dall'alto, si vede tutto il loft come un diorama; ogni area è una
@@ -49,7 +75,7 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
   cambiano il mood di tutta la stanza: LED della pedana, luce d'ambiente, neon, ologramma.
 - **Personaggi**: Massimo alla scrivania e Guglielmo in poltrona sono figure stilizzate in stile designer toy, in
   codice, senza volto: non sono ritratti.
-- **Palette e font**: nero `#08080a`, carta `#f3f2ee`, rosso `#ff3b47`, blu `#3461ff`; Gatega.
+- **Palette e font**: fondo `#dcdbe4`, inchiostro `#131317`, carta `#f3f2ee`, rosso `#ff3b47`, blu `#3461ff`; Gatega.
 - **Call to action**: no. Il canale di contatto dello studio non è ancora definito; il finale chiude con il claim e
   due pulsanti per ripartire.
 
@@ -61,9 +87,9 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
 | 1 | The mind (Massimo) | scrivania con due monitor | "Run the code": il monitor scrive il codice vero della stanza (`loft.js`), l'altro anima un'anteprima; clic su monitor e tastiera |
 | 2 | What we make | scaffali con i 4 oggetti iridescenti | tab o clic sugli oggetti: l'oggetto si alza e un ologramma di particelle si trasforma nella sua forma (bottiglia, anello, arco, cubo di pixel) |
 | 3 | The strategy (Guglielmo) | salotto, tappeto rosso | due pulsanti Strategy / Execution = i due mood; clic sulla lampada per accenderla e spegnerla |
-| 4 | The method | tavolo con 4 carte coperte | clic su una carta per girarla (Attract, Engage, Remember, Act); "Turn all the cards" |
+| 4 | The method | biliardo con 4 palle numerate | clic su una palla o su un passo: tiro in buca (Attract, Engage, Remember, Act); "Play all four", "Rack them again" |
 | 5 | Portfolio | set video con cornice al neon blu | il maxischermo mostra i 5 siti online con dissolvenza a rumore; frecce, link al sito |
-| 6 | Experiments | cabinato arcade | il CRT riproduce la registrazione dello scroll dei concept; i bottoni rosso e blu del cabinato sfogliano |
+| 6 | Experiments | cabinato arcade e flipper | il CRT riproduce la registrazione dei concept; bottoni rosso e blu e joystick sfogliano; clic sullo schermo: la camera entra e parte l'esperimento a tutto schermo; il flipper gioca |
 | 7 | Fine | il loft dall'alto, dall'altro lato | claim, "Back to the loft" / "Start again from the mind" |
 
 ## Deroghe alle regole generali
@@ -104,6 +130,7 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
 - Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
 - Peso: circa 14 MB, quasi tutto video dei concept (`media/work/*.mp4`), caricati solo all'arrivo nell'area Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, selectCat,
-  flipCard, setMood, showWork, showLab, runCode, screenOf).
+  pot, playAll, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
+- Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
 - Idee successive: suoni (lo studio ne usa nel sito principale), canale di contatto quando definito, portfolio
   ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).
