@@ -10,6 +10,39 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (9 dicembre 2026, sera): un blocco per scroll, quattro aree di colore, barra del menu — branch `2buttons-minimal`
+
+> Allora, diciamo che va bene. Ora quello che dobbiamo aggiustare è dopo Guglielmo da solo: tutti i vari scroll devono essere unici, perché se scrollo troppo veloce l'esperienza utente è molto brutta. Quindi si devono ridurre i testi e creare solo quattro aree che cambiano colore in cui ci sono.
+> Creiamo qualcosa di cui parleranno. Poi un altro blocco, che però è troppo lungo quello che hai fatto. E poi ancora di più, creiamo esperienze con le quattro parole che devono scorrere in maniera visibile.
+> Non ci può essere uno scroll che, se vado troppo veloce, mi fa vedere più parole contemporaneamente. Ogni scroll, pure se è velocissimo, deve farne vedere solo una.
+> Aggiungi anche una specie di barra del menu, in modo da poterci andare anche con un tasto.
+
+Come è stata applicata:
+
+1. **Manifesto in quattro aree di colore** (`index.html`, `main.js`, `style.css`). Dopo Guglielmo il manifesto ha solo
+   sette fermate in quattro aree; ogni area entra con un sipario di colore dal basso (dall'alto se si risale):
+   - area 1, **blu**: "Crea qualcosa di cui parleranno.";
+   - area 2, **rosso**: un blocco solo e corto, "Siti ed esperienze digitali immersive che trasformano le emozioni in
+     azioni." (accorciato dal testo del brief, nessuna frase nuova);
+   - area 3, **nero**: "Esperienze che danno alle persone un motivo per" e sotto, enormi, le quattro parole
+     **fermarsi. / esplorare. / ricordare. / condividere.**, una per scroll: la nuova sale dal basso dentro una
+     maschera mentre la vecchia esce in alto (al contrario se si risale), con il contatore 01/04;
+   - area 4, **blu e rosso**: il tasto "Scopri cosa possiamo fare", che porta ai lavori.
+   Tolti i blocchi lunghi di prima (le righe del manifesto e i mondi). Per gli screen reader la frase con i quattro
+   verbi è anche scritta per intero.
+2. **Un gesto, un blocco, a qualsiasi velocità** (`main.js`, scroll a blocchi). Mentre la pagina va al blocco successivo
+   ogni altro scroll è ignorato (niente coda); arrivati, la rotella o l'inerzia del trackpad che continuano non contano:
+   serve un gesto nuovo (una pausa di 300 ms o una spinta molto più forte). Lo stesso per dito, frecce e tasti.
+   Verificato con raffiche di rotella di 2,2 secondi: ogni raffica avanza di un solo blocco. La galleria dei lavori
+   resta, come deciso prima, una zona a scorrimento libero.
+3. **Barra del menu** (`setupDock` in `main.js`). Su desktop una barra verticale a destra: frecce per il blocco
+   precedente e successivo e un tasto per sezione (Inizio, Manifesto, Cosa possiamo creare, Lavori, Mondi, Metodo,
+   Percorso, Contatti), con il nome al passaggio e la sezione attuale evidenziata. Sul telefono la barra entra
+   nell'intestazione al posto dei link: un tasto con numero e nome della sezione apre l'elenco a tendina (in basso
+   avrebbe coperto il "Tocca e tieni premuto" e i titoli dei lavori). I salti lunghi (menu, ancore, Inizio/Fine)
+   passano dietro un velo nero: lo schermo si copre, si arriva e si scopre, così non si vedono di passaggio i blocchi
+   in mezzo. Etichette in italiano e inglese come il resto del sito.
+
 ### Revisione del committente (9 dicembre 2026): italiano e inglese — branch `2buttons-minimal`
 
 > fallo in italiano ed aggiungi l'inglese  (dai browser non italiani)

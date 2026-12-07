@@ -1486,7 +1486,7 @@ function reopen() {
 // nel verso del movimento appena superato il 3% del tratto.
 // Le fermate le dichiarano le sezioni (snapAdd): funzioni che restituiscono posizioni in px, ricalcolate a ogni
 // refresh di ScrollTrigger.
-const SNAP = { getters: [], zones: [], zlist: [], list: [], on: false, busy: false, target: 0, last: 0, acc: 0, lastWheel: 0, lastMag: 0, tail: 0, ty: null, tx: 0, fired: false, idle: 0 };
+const SNAP = { getters: [], zones: [], zlist: [], list: [], on: false, busy: false, target: 0, last: 0, acc: 0, lastWheel: 0, lastMag: 0, tail: 0, calm: 0, ty: null, tx: 0, fired: false, idle: 0 };
 const snapAdd = (fn) => SNAP.getters.push(fn);
 // zona di scroll libero (la galleria dei lavori): le sue due estremità sono fermate, in mezzo si scorre di continuo
 const snapZone = (fn) => { SNAP.zones.push(fn); snapAdd(() => { const z = fn(); return [z.a, z.b]; }); };
@@ -1536,7 +1536,7 @@ function snapTo(y) {
   const duration = Math.min(2.4, 0.8 + dist * 0.3);
   const easing = chained ? (t) => 1 - Math.pow(1 - t, 3) : (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   lenis.scrollTo(y, { duration, easing, lerp: 0, lock: true, force: true,
-    onComplete: () => { clearTimeout(SNAP.dog); SNAP.busy = false; SNAP.last = y; SNAP.tail = performance.now() + 1500; } });
+    onComplete: () => { clearTimeout(SNAP.dog); SNAP.busy = false; SNAP.last = y; SNAP.tail = performance.now() + 1500; SNAP.calm = performance.now() + 300; } });
   // sicurezza: se l'animazione non si chiude (uno scroll nativo del browser che la contrasta), si arriva comunque
   clearTimeout(SNAP.dog);
   SNAP.dog = setTimeout(() => {
@@ -1547,9 +1547,25 @@ function snapTo(y) {
 }
 function snapGo(dir) {
   if (!SNAP.list.length) snapBuild();
-  const from = SNAP.busy ? SNAP.target : window.scrollY;
+  if (SNAP.busy) return; // mai due blocchi in fila: uno alla volta
+  const from = window.scrollY;
   const y = dir > 0 ? SNAP.list.find((v) => v > from + 4) : [...SNAP.list].reverse().find((v) => v < from - 4);
   if (y !== undefined) snapTo(y);
+}
+// salto lungo (menu, ancore, Inizio/Fine): se la meta è a più di un blocco, lo schermo si copre col velo, si arriva
+// di colpo e si scopre; così non si attraversano i blocchi di mezzo (nessuna parola o scena vista di passaggio)
+function jumpTo(y) {
+  if (!SNAP.list.length) snapBuild();
+  if (SNAP.busy || !lenis) return;
+  const L = SNAP.list, i0 = L.findIndex((v) => Math.abs(v - window.scrollY) <= 4), i1 = L.findIndex((v) => Math.abs(v - y) <= 4);
+  if (reducedMotion || (i0 >= 0 && i1 >= 0 && Math.abs(i1 - i0) <= 1) || Math.abs(y - window.scrollY) < 4) { snapTo(y); return; }
+  SNAP.busy = true; SNAP.target = y;
+  const veil = $('.veil');
+  gsap.timeline()
+    .to(veil, { autoAlpha: 1, duration: 0.3, ease: 'power2.in' })
+    .add(() => { lenis.scrollTo(y, { immediate: true, force: true }); ScrollTrigger.update(); })
+    .to(veil, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, '+=0.35')
+    .add(() => { SNAP.busy = false; SNAP.last = y; SNAP.tail = performance.now() + 900; SNAP.calm = performance.now() + 300; }, '-=0.2');
 }
 // la prima fermata da quel punto in giù (ancore del menu: si arriva sempre su un testo)
 const snapAt = (top) => { if (!SNAP.list.length) snapBuild(); return SNAP.list.find((v) => v >= top - 4) ?? SNAP.list[SNAP.list.length - 1]; };
@@ -1575,21 +1591,22 @@ function setupSnap() {
   let rb = 0;
   if (window.ResizeObserver) new ResizeObserver(() => { clearTimeout(rb); rb = setTimeout(() => ScrollTrigger.refresh(), 250); }).observe($('main'));
   const inUi = (t) => t && t.closest && t.closest('.mixer, [data-lenis-prevent], .world, input, textarea, select');
-  // rotella e trackpad: un gesto, un blocco. L'inerzia del trackpad dopo lo scatto non conta; un nuovo gesto sì
-  // (pausa di 200 ms o una spinta più forte), anche mentre la pagina sta ancora andando: si accoda al blocco dopo
+  // rotella e trackpad: un gesto, un blocco. Revisione del committente: anche con uno scroll velocissimo si vede un
+  // solo blocco alla volta. Mentre la pagina va, ogni altro scroll è ignorato (niente code); arrivati, l'inerzia del
+  // trackpad non conta, serve un gesto nuovo (pausa di 300 ms o una spinta molto più forte)
   window.addEventListener('wheel', (e) => {
     if (!snapActive() || inUi(e.target) || e.ctrlKey) return;
     const now = performance.now(), gap = now - SNAP.lastWheel;
     SNAP.lastWheel = now;
     const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-    const mag = Math.abs(d), fresh = gap > 200 || mag > SNAP.lastMag * 1.6 + 4;
+    const mag = Math.abs(d), fresh = gap > 300 || mag > SNAP.lastMag * 2 + 8;
     SNAP.lastMag = mag;
-    const stale = !fresh && (SNAP.busy || now < SNAP.tail);
+    const stale = SNAP.busy || now < SNAP.calm || (!fresh && now < SNAP.tail);
     // nella galleria si scorre libero (ci pensa Lenis); l'inerzia di uno scatto appena fatto resta però ferma
     if (!stale && !SNAP.busy && d && inZone(window.scrollY, Math.sign(d))) { SNAP.acc = 0; SNAP.last = window.scrollY; return; }
-    e.preventDefault(); e.stopPropagation();
+    e.preventDefault(); e.stopImmediatePropagation();
     if (stale) { SNAP.acc = 0; return; }
-    if (gap > 200) SNAP.acc = 0;
+    if (gap > 300) SNAP.acc = 0;
     SNAP.acc += d;
     if (Math.abs(SNAP.acc) >= 24) { snapGo(Math.sign(SNAP.acc)); SNAP.acc = 0; SNAP.tail = performance.now() + 1500; SNAP.lastMag = Infinity; }
   }, { passive: false, capture: true });
@@ -1606,7 +1623,7 @@ function setupSnap() {
     // nella galleria scorre il browser; appena si esce dalla zona riparte il blocco (contando da lì il 3%)
     if (!SNAP.busy && dy && inZone(window.scrollY, Math.sign(dy))) { SNAP.ty = e.touches[0].clientY; SNAP.last = window.scrollY; return; }
     if (e.cancelable) e.preventDefault();
-    if (!SNAP.fired && Math.abs(dy) > window.innerHeight * 0.03) { SNAP.fired = true; snapGo(Math.sign(dy)); }
+    if (!SNAP.fired && !SNAP.busy && Math.abs(dy) > window.innerHeight * 0.03) { SNAP.fired = true; snapGo(Math.sign(dy)); }
   }, { passive: false, capture: true });
   // tastiera: frecce, Pagina su/giù, spazio, Inizio/Fine
   window.addEventListener('keydown', (e) => {
@@ -1618,9 +1635,10 @@ function setupSnap() {
     let dir = 0;
     if (k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) dir = 1;
     else if (k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) dir = -1;
-    else if (k === 'Home' || k === 'End') { e.preventDefault(); snapTo(k === 'Home' ? 0 : SNAP.list[SNAP.list.length - 1]); return; }
+    else if (k === 'Home' || k === 'End') { e.preventDefault(); jumpTo(k === 'Home' ? 0 : SNAP.list[SNAP.list.length - 1]); return; }
     if (!dir) return;
     e.preventDefault();
+    if (SNAP.busy) return; // un tasto alla volta
     // nella galleria: un lavoro alla volta, poi le estremità della zona
     const z = !SNAP.busy && inZone(window.scrollY, dir) && zoneAt(window.scrollY);
     if (z) {
@@ -1631,6 +1649,64 @@ function setupSnap() {
     snapGo(dir);
   });
   lenis.on('scroll', () => { clearTimeout(SNAP.idle); SNAP.idle = setTimeout(snapSettle, 220); });
+}
+
+/* ---- barra del menu: le sezioni a portata di un tasto (revisione del committente) ----
+   Desktop: una barra verticale a destra, un tasto per sezione (il numero; il nome compare accanto a quello attivo e al
+   passaggio) e le frecce per il blocco prima e dopo. Telefono: una pillola in basso a destra con le frecce e il nome
+   della sezione; toccando il nome si apre l'elenco. */
+function setupDock() {
+  if ($('.dock')) return;
+  const S2 = [['#top', 'Home'], ['#manifesto', 'Manifesto'], ['#categorie', 'What we make'], ['#esperienze', 'Work'],
+    ['#territori', 'Worlds'], ['#metodo', 'Method'], ['#percorso', 'Journey'], ['#contatti', 'Contact']]
+    .map(([id, name]) => ({ id, name: T(name), el: id === '#top' ? null : $(id) })).filter((s) => s.id === '#top' || s.el);
+  const dock = document.createElement('nav');
+  dock.className = 'dock';
+  dock.setAttribute('aria-label', T('Page sections'));
+  const arrow = (dir) => `<button type="button" class="dock__arr" data-dir="${dir}" aria-label="${T(dir > 0 ? 'Next' : 'Previous')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${dir > 0 ? 'M8 2v12M3 9l5 5 5-5' : 'M8 14V2M3 7l5-5 5 5'}"/></svg></button>`;
+  dock.innerHTML = `${arrow(-1)}
+    <button type="button" class="dock__now" aria-expanded="false"><b class="js-dock-n">01</b><span class="js-dock-t">${S2[0].name}</span></button>
+    <ol class="dock__list">${S2.map((s, k) => `<li><a class="dock__a" href="${s.id}" data-k="${k}"><b>${String(k + 1).padStart(2, '0')}</b><span>${s.name}</span></a></li>`).join('')}</ol>
+    ${arrow(1)}`;
+  // desktop: barra a destra; telefono: dentro l'intestazione, al posto dei link
+  const nav = $('.nav'), mqDock = window.matchMedia('(max-width: 760px)');
+  const placeDock = () => {
+    if (mqDock.matches && nav) { nav.insertBefore(dock, $('.nav__links', nav)); nav.classList.add('has-dock'); }
+    else { document.body.append(dock); if (nav) nav.classList.remove('has-dock'); }
+  };
+  placeDock();
+  mqDock.addEventListener('change', placeDock);
+  const links = $$('.dock__a', dock), nowB = $('.dock__now', dock);
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const s = S2[Number(a.dataset.k)];
+    dock.classList.remove('is-open'); nowB.setAttribute('aria-expanded', 'false');
+    if (!lenis || document.body.classList.contains('is-locked')) return;
+    if (SNAP.on) jumpTo(s.el ? snapAt(absTop(s.el)) : 0); else lenis.scrollTo(s.el || 0, { duration: 1.4 });
+  }));
+  $$('.dock__arr', dock).forEach((b) => b.addEventListener('click', () => {
+    if (!SNAP.on || !snapActive()) return;
+    snapGo(Number(b.dataset.dir));
+  }));
+  nowB.addEventListener('click', () => {
+    const on = !dock.classList.contains('is-open');
+    dock.classList.toggle('is-open', on); nowB.setAttribute('aria-expanded', String(on));
+  });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.dock')) { dock.classList.remove('is-open'); nowB.setAttribute('aria-expanded', 'false'); } });
+  let active = -1;
+  const update = () => {
+    const y = window.scrollY + window.innerHeight * 0.5;
+    let k = 0;
+    S2.forEach((s, j) => { if (s.el && absTop(s.el) <= y) k = j; });
+    if (k === active) return;
+    active = k;
+    links.forEach((a, j) => { if (j === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    $('.js-dock-n', dock).textContent = String(k + 1).padStart(2, '0');
+    $('.js-dock-t', dock).textContent = S2[k].name;
+  };
+  if (lenis) lenis.on('scroll', update); else window.addEventListener('scroll', update, { passive: true });
+  update();
+  gsap.fromTo(dock, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8, ease: 'power3.out', delay: 0.4 });
 }
 
 let scrollReady = false;
@@ -1701,6 +1777,7 @@ function setupScroll() {
   setupSections();
   ScrollTrigger.refresh();
   setupSnap();
+  setupDock();
 }
 /* ------------------------------------------------------------------ */
 /* Sezioni 02–08 del brief                                             */
@@ -1889,7 +1966,6 @@ function setupSections() {
       });
       walk(prom);
       const letters = $$('.pl > span', prom);
-      const worldW = splitWords($('.mf__world', mf), 'rw');
       const verbs = $$('.mf__v', mf);
       const F = (k) => $(`.mf__f--${k}`, mf);
       const oa = $('.mf__orbs .oa', mf), ob = $('.mf__orbs .ob', mf);
@@ -1899,68 +1975,63 @@ function setupSections() {
         .to(ob, { x: () => bx * window.innerWidth, y: () => by * window.innerHeight, duration: dur, ease: 'power2.inOut' }, at);
       const wide = window.innerWidth > 760;
       gsap.set($$('.mf__f', mf), { autoAlpha: 0 });
-      gsap.set(verbs, { rotationX: -90, yPercent: 40, autoAlpha: 0 });
+      gsap.set(verbs, { yPercent: 105, autoAlpha: 0 });
       gsap.set([oa, ob], { x: 0, y: 0 });
       ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.mf__stage', pinSpacing: false });
-      // A SCATTI, non in scrub: le frasi sono blocchi. Basta un piccolo scroll (STEP, circa il 2–3% della pagina) per
-      // passare al blocco successivo o tornare al precedente; il cambio è un'animazione a tempo, con un colore appena
-      // diverso (testo e alone di fondo) e un suono di cambio.
-      const linesH = $('.mf__lines', mf);
-      linesH.setAttribute('aria-label', linesH.textContent.trim().replace(/\s+/g, ' '));
-      const lines = $$('.mf__lines > span', mf);
-      // ogni frase in lettere dentro una maschera (le parole non si spezzano a capo)
-      const lineChars = lines.map((l) => {
-        l.setAttribute('aria-hidden', 'true');
-        l.innerHTML = l.textContent.split(' ').map((w) => `<span class="pw">${[...w].map((c) => `<span class="lc"><span>${c}</span></span>`).join('')}</span>`).join(' ');
-        return $$('.lc > span', l);
-      });
-      gsap.set(lines, { autoAlpha: 0, y: 50 });
-      const wash = $('.mf__wash', mf);
+      // A SCATTI, non in scrub. Revisione del committente: quattro aree, ognuna col suo colore a tutto schermo
+      // (tema, l'altro colore, nero, i due colori dei bottoni affiancati); il colore nuovo sale come una tenda
+      // nel verso dello scroll. Uno scroll = un blocco (il blocco degli scatti è in setupSnap).
+      const fields = $('.mf__fields', mf), vn = $('.js-vn', mf);
       const steps = [];
       const P2 = (a, b) => [a, b];
-      steps.push({ f: 'promise', orbs: wide ? P2([-0.4, 0.05], [0.4, 0.05]) : P2([-0.3, 0.26], [0.3, 0.26]),
+      steps.push({ f: 'promise', area: 0, orbs: wide ? P2([-0.4, 0.05], [0.4, 0.05]) : P2([-0.3, 0.26], [0.3, 0.26]),
         in: () => {
           gsap.fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 40, rotationX: -80, autoAlpha: 0 },
             { yPercent: 0, rotation: 0, rotationX: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.014, overwrite: true });
           scramble(letters.filter((l) => l.closest('em')), 0.8, 0.35);
         } });
-      steps.push({ f: 'lead', orbs: wide ? P2([-0.44, -0.3], [0.44, 0.3]) : P2([-0.34, -0.3], [0.34, 0.3]),
+      steps.push({ f: 'lead', area: 1, orbs: wide ? P2([-0.44, -0.3], [0.44, 0.3]) : P2([-0.34, -0.3], [0.34, 0.3]),
         in: () => gsap.fromTo(leadW, { opacity: 0, yPercent: 90, rotationX: -75, filter: 'blur(8px)' },
-          { opacity: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.9, ease: 'expo.out', stagger: 0.028, overwrite: true,
+          { opacity: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: 0.03, overwrite: true,
             onComplete: () => gsap.set(leadW, { clearProps: 'filter' }) }) });
-      if (withLines) lines.forEach((l, k) => steps.push({ f: 'lines', orbs: P2([-0.42, 0.2 - k * 0.2], [0.42, -0.2 + k * 0.2]),
-        in: () => {
-          lines.forEach((m, j) => gsap.to(m, { autoAlpha: j === k ? 1 : j < k ? 0.25 : 0, y: j <= k ? 0 : 50, duration: 0.5, ease: 'power3.out', overwrite: true }));
-          gsap.fromTo(lineChars[k], { yPercent: 115, rotation: 12 }, { yPercent: 0, rotation: 0, duration: 0.75, ease: 'expo.out', stagger: 0.016, overwrite: true });
-        } }));
-      steps.push({ f: 'world', orbs: P2([-0.12, -0.32], [0.12, -0.32]),
-        in: () => {
-          gsap.fromTo(worldW, { yPercent: 110, rotation: 6 }, { yPercent: 0, rotation: 0, duration: 0.8, ease: 'expo.out', stagger: 0.045, overwrite: true });
-          scramble($$('.mf__world em', mf), 0.9, 0.3);
-        } });
+      // le quattro parole: una sola alla volta, in una riga a maschera. La nuova sale da sotto (o scende, tornando
+      // indietro) e spinge fuori la vecchia: lo scorrimento si vede, ma la parola leggibile è sempre una
       const vPos = wide
-        ? [[[-0.05, 0.3], [0.05, 0.3]], [[-0.42, -0.34], [0.42, 0.34]], [[-0.32, 0.02], [0.32, 0.02]], [[-0.03, -0.3], [0.03, 0.3]]]
-        : [[[-0.08, 0.3], [0.08, 0.3]], [[-0.36, -0.32], [0.36, 0.32]], [[-0.38, 0.14], [0.38, 0.14]], [[-0.05, -0.28], [0.05, 0.28]]];
-      verbs.forEach((v, k) => steps.push({ f: 'verbs', orbs: vPos[k], verb: k,
-        in: () => verbs.forEach((x, j) => gsap.to(x, j === k
-          ? { rotationX: 0, yPercent: 0, autoAlpha: 1, duration: 0.65, ease: 'expo.out', overwrite: true }
-          : { rotationX: j < k ? 90 : -90, yPercent: j < k ? -40 : 40, autoAlpha: 0, duration: 0.4, ease: 'power2.in', overwrite: true })) }));
-      steps.push({ f: 'cta', orbs: wide ? P2([-0.2, 0], [0.2, 0]) : P2([-0.36, -0.1], [0.36, -0.1]),
+        ? [[[-0.36, -0.3], [0.36, 0.3]], [[-0.4, 0.28], [0.4, -0.28]], [[-0.3, -0.34], [0.3, 0.34]], [[-0.42, 0.1], [0.42, -0.1]]]
+        : [[[-0.34, -0.3], [0.34, 0.32]], [[-0.36, 0.3], [0.36, -0.3]], [[-0.3, -0.32], [0.3, 0.32]], [[-0.38, 0.28], [0.38, -0.28]]];
+      verbs.forEach((v, k) => steps.push({ f: 'verbs', area: 2, orbs: vPos[k], verb: k,
+        in: (dir = 1) => {
+          vn.textContent = String(k + 1).padStart(2, '0');
+          verbs.forEach((x, j) => {
+            if (j === k) gsap.fromTo(x, { yPercent: dir > 0 ? 105 : -105, autoAlpha: 1 }, { yPercent: 0, duration: 0.75, ease: 'expo.out', overwrite: true });
+            else if (gsap.getProperty(x, 'autoAlpha') > 0) gsap.to(x, { yPercent: dir > 0 ? -105 : 105, duration: 0.45, ease: 'power3.in', overwrite: true, onComplete: () => gsap.set(x, { autoAlpha: 0 }) });
+          });
+        } }));
+      steps.push({ f: 'cta', area: 3, orbs: wide ? P2([-0.25, 0], [0.25, 0]) : P2([-0.25, -0.16], [0.25, -0.16]),
         in: () => gsap.fromTo($('.mf__f--cta .cta', mf), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', overwrite: true }) });
-
+      // i colori delle quattro aree
+      const areaBg = (a) => {
+        const th = THEMES[current || 'blue'], ot = THEMES[th.other];
+        return [th.c2, ot.c2, '#060607', `linear-gradient(90deg, ${THEMES.blue.c2} 50%, ${THEMES.red.c2} 50%)`][a];
+      };
+      let areaNow = -1;
+      const paintArea = (a, dir) => {
+        if (a === areaNow) return;
+        areaNow = a;
+        mf.dataset.area = a;
+        const el = document.createElement('div');
+        el.className = 'mf__field';
+        el.style.background = areaBg(a);
+        fields.append(el);
+        gsap.fromTo(el, { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' },
+          { clipPath: 'inset(0% 0% 0% 0%)', duration: reducedMotion ? 0.01 : 0.7, ease: 'power3.inOut',
+            onComplete: () => { while (fields.firstChild && fields.firstChild !== el) fields.firstChild.remove(); } });
+      };
       const N = steps.length;
       const STEP = isMobile ? 55 : 70; // vh di scroll per blocco: circa il 2% della pagina
       mf.style.height = `calc(${N * STEP}vh + 100svh)`;
       snapAdd(() => { const t = absTop(mf), sp = window.innerHeight * STEP / 100; return steps.map((_, k) => t + k * sp + sp * 0.05); });
       const eye = $('.js-mf-eye', mf), eyeTxt = eye.textContent;
-      // colori dei blocchi: il testo passa tra bianco e tinte chiare del tema, l'alone di fondo cambia colore e posto
-      const tone = (k) => {
-        const th = THEMES[current || 'blue'], ot = THEMES[th.other];
-        const ink = ['#f3f2ee', '#ffffff', '#fff4e8', '#eef3ff', '#ffffff', '#f3f2ee'][k % 6];
-        const halo = [th.c1, th.c2, ot.c1, th.glow, th.c1, ot.c2][k % 6];
-        const pos = [[30, 40], [70, 60], [50, 30], [25, 70], [75, 35], [50, 55]][k % 6];
-        return { ink, halo, pos };
-      };
       let cur = -1;
       const go = (k) => {
         if (k === cur) return;
@@ -1970,15 +2041,14 @@ function setupSections() {
         const eyeNew = k <= 1 ? eyeTxt : 'Manifesto';
         if (eye.dataset.t !== eyeNew) { eye.dataset.t = eyeNew; scramble([eye], 0.5); }
         gsap.to('.mf__prog i', { scaleX: (k + 1) / N, duration: 0.5, ease: 'power3.out', overwrite: true });
-        if (!st) { gsap.to(wash, { autoAlpha: 0, duration: 0.4, overwrite: true }); return; }
+        if (!st) { gsap.to(fields, { autoAlpha: 0, duration: 0.4, overwrite: true }); areaNow = -1; return; }
         if (!prev || prev.f !== st.f) {
           gsap.fromTo(F(st.f), { autoAlpha: 0, y: dir > 0 ? 40 : -40, filter: 'blur(6px)' },
             { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.55, ease: 'power3.out', delay: prev ? 0.15 : 0, overwrite: true });
-          gsap.delayedCall(prev ? 0.15 : 0, st.in);
-        } else st.in();
-        const c = tone(k);
-        gsap.to(mf, { '--mf-ink': c.ink, duration: 0.6, ease: 'power2.out', overwrite: 'auto' });
-        gsap.to(wash, { autoAlpha: 1, '--wc': c.halo, '--wx': `${c.pos[0]}%`, '--wy': `${c.pos[1]}%`, duration: 0.9, ease: 'power2.inOut', overwrite: true });
+          gsap.delayedCall(prev ? 0.15 : 0, st.in, [dir]);
+        } else st.in(dir);
+        gsap.to(fields, { autoAlpha: 1, duration: 0.3, overwrite: true });
+        paintArea(st.area, dir);
         orbsTo(gsap.timeline(), 0, st.orbs[0], st.orbs[1], 0.7);
         sfx.change(k, dir, current || 'blue');
       };
@@ -2790,7 +2860,7 @@ async function start() {
     const target = id === '#top' ? 0 : $(id);
     if (target === null || !lenis || document.body.classList.contains('is-locked')) return;
     e.preventDefault();
-    if (SNAP.on) snapTo(target === 0 ? 0 : snapAt(absTop(target)));
+    if (SNAP.on) jumpTo(target === 0 ? 0 : snapAt(absTop(target)));
     else lenis.scrollTo(target, { duration: 1.6 });
   }));
 }

@@ -119,6 +119,20 @@
     'remember': 'ricordare',
     'and share.': 'e condividere.',
     'See what we can do': 'Scopri cosa possiamo fare',
+    'Websites and immersive digital experiences that turn emotions into action.':
+      'Siti ed esperienze digitali immersive che trasformano le emozioni in azioni.',
+    'Experiences that give people a reason to stop, explore, remember and share.':
+      'Esperienze che danno alle persone un motivo per fermarsi, esplorare, ricordare e condividere.',
+    'Experiences that give people a reason to': 'Esperienze che danno alle persone un motivo per',
+    'stop.': 'fermarsi.',
+    'explore.': 'esplorare.',
+    'remember.': 'ricordare.',
+    'share.': 'condividere.',
+    // barra del menu
+    'Page sections': 'Sezioni della pagina',
+    'Home': 'Inizio',
+    'Next': 'Successivo',
+    'Previous': 'Precedente',
     // 03 cosa facciamo e lavori
     'What we make': 'Cosa possiamo creare',
     'We turn products into the protagonists of experiences to explore, understand and desire.':

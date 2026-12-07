@@ -25,6 +25,8 @@
 <body class="is-locked">
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="moodfx" aria-hidden="true"></div>
+  <!-- velo per i salti lunghi (menu, ancore): si copre, si arriva, si scopre; mai attraversare i blocchi di mezzo -->
+  <div class="veil" aria-hidden="true"></div>
   <a class="skip" href="#manifesto">Skip the animated intro</a>
   <button class="sound js-sound" aria-expanded="false" aria-controls="mixer" aria-label="Sound: open the mixer"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Sound on</span></button>
 
@@ -186,28 +188,25 @@
       </div>
     </section>
 
-    <!-- 02 RACCONTO: subito dopo le due facce, la promessa e il manifesto, un quadro alla volta a tutto schermo -->
+    <!-- 02 RACCONTO (revisione): quattro aree a tutto schermo, ognuna col suo colore, testi brevi. Uno scroll = un
+         blocco, anche veloce. 0 la promessa, 1 il posizionamento breve, 2 le quattro parole (una per scroll), 3 la CTA -->
     <section class="mf" id="manifesto" aria-labelledby="mf-title">
       <div class="mf__stage" data-orbs="mf">
-        <div class="mf__wash" aria-hidden="true"></div>
+        <div class="mf__fields" aria-hidden="true"></div>
         <div class="mf__orbs" aria-hidden="true"><i class="oa" aria-hidden="true"></i><i class="ob" aria-hidden="true"></i></div>
         <p class="eyebrow mf__eye"><span>02</span> <span class="js-mf-eye">Immersive digital experience studio</span></p>
+        <h2 class="sr-only" id="mf-title">Create something they’ll talk about.</h2>
         <div class="mf__f mf__f--promise" aria-hidden="true">
           <p class="mf__promise">Create something they’ll <em>talk about.</em></p>
         </div>
         <div class="mf__f mf__f--lead">
-          <p class="mf__lead">We design websites and immersive digital experiences that capture attention, engage people and turn emotions into action.</p>
+          <p class="mf__lead">Websites and immersive digital experiences that turn emotions into action.</p>
         </div>
-        <div class="mf__f mf__f--lines">
-          <h2 class="mf__lines" id="mf-title"><span>It’s not enough to be online.</span> <span>It’s not enough to be beautiful.</span> <span>You have to be unforgettable.</span></h2>
-        </div>
-        <p class="sr-only">In a world where everyone competes for a few seconds of attention, we design experiences that give people a reason to stop, explore, remember and share.</p>
-        <div class="mf__f mf__f--world" aria-hidden="true">
-          <p class="mf__world">In a world where everyone competes for <em>a few seconds</em> of attention,</p>
-        </div>
+        <p class="sr-only">Experiences that give people a reason to stop, explore, remember and share.</p>
         <div class="mf__f mf__f--verbs" aria-hidden="true">
-          <p class="mf__pre">we design experiences that give people a reason to</p>
-          <p class="mf__verbs"><span class="mf__v">stop,</span> <span class="mf__v">explore,</span> <span class="mf__v">remember</span> <span class="mf__v">and share.</span></p>
+          <p class="mf__pre">Experiences that give people a reason to</p>
+          <p class="mf__verbs"><span class="mf__v">stop.</span><span class="mf__v">explore.</span><span class="mf__v">remember.</span><span class="mf__v">share.</span></p>
+          <p class="mf__vn"><span class="js-vn">01</span> / 04</p>
         </div>
         <div class="mf__f mf__f--cta">
           <a class="cta cta--big js-cta" href="#esperienze"><span>See what we can do</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M3 9l5 5 5-5"/></svg></a>
