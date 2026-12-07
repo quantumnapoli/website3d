@@ -1011,13 +1011,16 @@ async function start() {
   // accensione del CRT: una riga bianca che si apre in verticale, poi il quadro
   function powerOn() {
     playEl.hidden = false;
+    // la barra resta focalizzabile: entra in opacità, la visibilità torna subito (lo spegnimento la nasconde)
+    gsap.killTweensOf('.play__hud');
+    gsap.set('.play__hud', { visibility: 'visible', opacity: reducedMotion ? 1 : 0, y: reducedMotion ? 0 : 18 });
     placePlay();
     if (reducedMotion) return;
     gsap.fromTo(playScreen, { scaleY: 0.006, scaleX: 0.6, filter: 'brightness(4)' }, { scaleX: 1, duration: 0.18, ease: 'power2.out' });
     gsap.to(playScreen, { scaleY: 1, duration: 0.42, delay: 0.16, ease: 'expo.out' });
     gsap.to(playScreen, { filter: 'brightness(1)', duration: 0.9, delay: 0.2, ease: 'power2.out', clearProps: 'filter,transform' });
     gsap.fromTo(playFlash, { opacity: 1 }, { opacity: 0, duration: 0.9, delay: 0.15, ease: 'power2.out' });
-    gsap.fromTo('.play__hud', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.5, ease: 'expo.out' });
+    gsap.to('.play__hud', { opacity: 1, y: 0, duration: 0.6, delay: 0.5, ease: 'expo.out' });
   }
   function openPlay(i = state.lab) {
     if (state.playing || arcCam.k > 0.01) return;
@@ -1040,7 +1043,7 @@ async function start() {
       lsfx.boot(); powerOn();
       arcAmb.stop(); arcAmb = lsfx.arcadeAmbience() || NOOP_AMB;
       crt.pause();
-      $('.js-play-exit').focus({ preventScroll: true });
+      requestAnimationFrame(() => { if (state.playing) $('.js-play-exit').focus({ preventScroll: true }); });
     } });
   }
   function closePlay() {
@@ -1650,7 +1653,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, exitPin, cuePlayerRoot: cuePlayer.root, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, cuePlayerRoot: cuePlayer.root, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 
