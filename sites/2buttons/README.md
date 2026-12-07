@@ -10,6 +10,24 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (9 dicembre 2026, notte): via Testudo Guscio, perché i siti online non hanno il video — branch `2buttons-minimal`
+
+> Devi togliere Testudo guscio tra gli esperimenti e mi devi dire perché non si vede nessuno dei video dei siti fatti.
+
+Come è stata applicata:
+
+1. **Testudo Guscio tolto** dagli Experiment (card, copertina `media/work/testudo.webp`); gli esperimenti ora sono
+   sei e i contatori vanno da 01/06 a 06/06.
+2. **Perché i siti fatti non hanno il video.** I sei esperimenti hanno la registrazione dello scroll perché i loro
+   sorgenti sono sui branch di questa repo: li si è serviti in locale e registrati (verificato di nuovo: i sei video si
+   caricano e girano). I cinque siti del Portfolio (Ecohome Specialist, Speaqi Guides, Futura Dischi, Studio Crom
+   Animation, Ileven) sono online ma qui non c'è né il sorgente né l'accesso di rete ai loro domini: la rete
+   dell'ambiente cloud li blocca, quindi non si possono aprire per registrarli e restano con la copertina ferma. Si
+   risolve in due modi: consentire i domini `www.ecohomespecialist.it`, `ecohomespecialist.it`, `guides.speaqi.com`,
+   `futuradischi.it`, `www.studiocromanimation.com`, `studiocromanimation.com`, `ileven.it`, `www.ileven.it` nelle
+   impostazioni di rete dell'ambiente, oppure ricevere un mp4 per sito (registrazione dello scroll, orizzontale,
+   10–20 s); il codice è già pronto (`data-video` sull'immagine della card).
+
 ### Revisione del committente (9 dicembre 2026, sera): un blocco per scroll, quattro aree di colore, barra del menu — branch `2buttons-minimal`
 
 > Allora, diciamo che va bene. Ora quello che dobbiamo aggiustare è dopo Guglielmo da solo: tutti i vari scroll devono essere unici, perché se scrollo troppo veloce l'esperienza utente è molto brutta. Quindi si devono ridurre i testi e creare solo quattro aree che cambiano colore in cui ci sono.
