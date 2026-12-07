@@ -131,8 +131,10 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
   function setMode(m) { st.mode = m; st.t = 0; }
 
   // want: 'table' | 'seat'. aiming: è chino sulla stecca (guida accesa, carica o colpo)
-  function update(dt, want, aiming, t = 0) {
+  // hurry: lo si aspetta per tirare, allunga il passo
+  function update(dt, want, aiming, t = 0, hurry = false) {
     dt = Math.min(dt, 0.1);
+    if (hurry && st.mode !== 'table' && st.mode !== 'seat') dt *= 1.6;
     const free = !pool.stickBusy();
     st.t += dt; st.moved = 0;
     let lean = 0, look = 0;
@@ -245,5 +247,7 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
     setMode('seat');
   }
 
-  return { root, st, update, atTable: () => st.mode === 'table', seated: () => st.mode === 'seat' };
+  // al suo posto di tiro: solo allora la stecca va sulla bianca
+  const inPlace = () => st.mode === 'table' && d2(st.pos, standFor().p) < 0.45;
+  return { root, st, update, atTable: () => st.mode === 'table', seated: () => st.mode === 'seat', inPlace };
 }

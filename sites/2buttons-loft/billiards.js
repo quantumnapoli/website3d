@@ -208,10 +208,13 @@ export function createBilliards({ gsap, zone, reducedMotion = false, audio = () 
   function showGuide(on) {
     const v = on && ready();
     guide.visible = v;
-    // durante il colpo la stecca è della sua animazione: toglierla qui fermerebbe il tiro prima dell'impatto
-    if (st.cooling) return;
-    stickTo(v);
     if (v) drawGuide();
+  }
+  // la stecca va dietro la bianca solo quando chi gioca è al suo posto (lo decide main.js): altrimenti resta in mano.
+  // Durante il colpo è della sua animazione: toglierla qui fermerebbe il tiro prima dell'impatto
+  function holdStick(on) {
+    if (st.cooling) return;
+    stickTo(on && ready());
   }
 
   /* ---------- tiro ---------- */
@@ -429,5 +432,5 @@ export function createBilliards({ gsap, zone, reducedMotion = false, audio = () 
   const isIn = (step) => { const b = balls.find((x) => x.step === step); return !!b && !b.on; };
   const cueWorld = (v = new THREE.Vector3()) => v.set(C.x + cue.x, C.y, C.z + cue.z);
 
-  return { st, balls, cue, guide, stickBusy, ready, setAim, aimAt, aimBall, showGuide, shoot, rerack, update, isIn, cueWorld, feltY, bounds: { x: C.x, z: C.z, hw, hd } };
+  return { st, balls, cue, guide, stickBusy, holdStick, ready, setAim, aimAt, aimBall, showGuide, shoot, rerack, update, isIn, cueWorld, feltY, bounds: { x: C.x, z: C.z, hw, hd } };
 }

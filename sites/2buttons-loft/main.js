@@ -32,7 +32,7 @@ const STOPS = [
   { id: 'mind', label: 'The mind', pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
   { id: 'make', label: 'What we make', pos: [-2.9, 2.35, -0.1], look: [-5.35, 1.8, -4.9], fov: 42, panel: 1 },
   { id: 'strategy', label: 'The strategy', pos: [2.9, 2.15, 1.7], look: [-0.35, 1.5, -4.3], fov: 40, panel: 1, m: { pos: [0.9, 2.6, 4.3], fov: 52 } },
-  { id: 'method', label: 'The method', pos: [0.75, 3.35, 5.45], look: [0.2, 0.62, 1.72], fov: 40, panel: 1 },
+  { id: 'method', label: 'The method', pos: [0.75, 3.35, 5.45], look: [0.2, 0.62, 1.72], fov: 40, panel: 1, m: { pos: [0.56, 4.5, 7.02], look: [-0.22, 0.62, 1.72], fov: 62 } },
   { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1, m: { pos: [4.75, 2.6, 2.35], fov: 62 } },
   { id: 'lab', label: 'Experiments', pos: null, look: null, fov: 44, panel: 1 },
   { id: 'bar', label: 'The bar', pos: [2.45, 4.05, 7.75], look: [4.75, 1.2, 3.25], fov: 40, panel: 1 },
@@ -240,6 +240,7 @@ async function start() {
       } else if (aspect < 1 && s.m) {
         // telefono in verticale, posa dedicata: indietreggiando la camera finirebbe dietro il bar
         P.pos.set(...s.m.pos); P.fov = s.m.fov;
+        if (s.m.look) P.look.set(...s.m.look);
       } else if (aspect < 1) {
         // telefono in verticale: un passo indietro e obiettivo più ampio, il pannello occupa il basso
         const dir = P.pos.clone().sub(P.look);
@@ -523,12 +524,12 @@ async function start() {
   const tip = $('.tip');
   const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
   function tipText(o) {
-    if (o.userData.person) return pcards.st.open === o.userData.person ? 'Put the photos away' : `Meet ${o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo'}`;
-    if (o.userData.barman) return 'Order a drink';
     const zid = proxyOf.get(o);
     if (zid) return `Go to ${STOPS[IDX[zid]].label}`;
     const z = zoneOf.get(o);
     if (z !== STOPS[nav.active]?.id && !near(o)) return `Go to ${STOPS[IDX[z]].label}`;
+    if (o.userData.person) return pcards.st.open === o.userData.person ? 'Put the photos away' : `Meet ${o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo'}`;
+    if (o.userData.barman) return 'Order a drink';
     if (holdOf.has(o)) return '';
     if (z === 'mind') return 'Run the code';
     if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || 'What we make';
@@ -690,8 +691,6 @@ async function start() {
   const state = { cat: 0, catAuto: 0, work: 0, lab: 0, lampOn: true, mood: 'red', potted: [false, false, false, false], playing: false };
 
   function pick(o) {
-    if (o.userData.person) { lsfx.pick3D(); meet(o.userData.person); return; }
-    if (o.userData.barman) { lsfx.pick3D(); greet(); return; }
     const zid = proxyOf.get(o);
     if (zid) { lsfx.pick3D(); go(IDX[zid]); return; }
     const id = zoneOf.get(o);
@@ -699,6 +698,9 @@ async function start() {
     lsfx.pick3D();
     // lontano dall'area: prima ci si vola; vicino (o già lì): l'oggetto risponde subito
     if (id !== STOPS[nav.active]?.id && !near(o)) { go(IDX[id]); return; }
+    // le persone: da vicino si incontrano (le foto vere, il saluto del barman)
+    if (o.userData.person) { meet(o.userData.person); return; }
+    if (o.userData.barman) { greet(); return; }
     bump(visualOf(o), 0.94); setTimeout(() => bump(visualOf(o), hovered === o ? 1.05 : 1), 120);
     loadZone(id);
     if (holdOf.has(o)) focusScreen(o);
@@ -841,7 +843,16 @@ async function start() {
     if (pool.isIn(i)) { say(`${STEPS[i][0]} already potted.`); return; }
     if (pool.aimBall(i)) { pool.showGuide(true); say(`Aiming at ball ${i + 1}. Set the power and shoot.`); }
   }));
-  $('.js-shoot')?.addEventListener('click', () => { if (!pool.shoot((Number(powerEl?.value) || 50) / 100)) say('Wait for the balls to stop.'); });
+  // il tiro lo fa Guglielmo: se non è ancora al suo posto (sta arrivando, o deve girare attorno al tavolo) il colpo
+  // resta in coda e parte appena si è chinato sulla stecca. La stecca non va mai da sola sulla bianca
+  let shotQ = null;
+  function fire(pw) {
+    if (!pool.ready()) return false;
+    if (gu.inPlace() && gu.st.k > 0.6) return pool.shoot(pw);
+    shotQ = pw;
+    return true;
+  }
+  $('.js-shoot')?.addEventListener('click', () => { if (!fire((Number(powerEl?.value) || 50) / 100)) say('Wait for the balls to stop.'); });
   $('.js-rerack')?.addEventListener('click', rerack);
   // mira con il puntatore: punto del panno sotto il dito
   const feltPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -pool.feltY);
@@ -882,7 +893,7 @@ async function start() {
     holdRing?.classList.remove('is-hold'); ringShow(false);
     setTimeout(() => { if (!aim.on && hold.i < 0 && holdLabel) holdLabel.textContent = touchUI ? 'Touch and hold' : 'Click and hold'; }, 300);
     if (cancel) return;
-    if (aim.pw > 0.03) { if (pool.shoot(aim.pw)) learned('orbit'); }
+    if (aim.pw > 0.03) { if (fire(aim.pw)) learned('orbit'); }
     else say('Aimed. Now hold to charge and let go to shoot.');
   }
 
@@ -1773,9 +1784,14 @@ async function start() {
       // Guglielmo va al tavolo quando si entra nel metodo (o si mira) e ci resta finché non si passa a un'altra area:
       // nessuna dipendenza dalla distanza della camera, quindi niente andirivieni
       const dest = nav.flight ? nav.flight.to : nav.active;
-      if (dest === IDX.method || aim.on || pool.st.cooling) guWant = 'table';
+      if (shotQ !== null && (dest !== IDX.method || !pool.ready())) shotQ = null;
+      if (dest === IDX.method || aim.on || pool.st.cooling || shotQ !== null) guWant = 'table';
       else if (dest >= 0 && !pool.st.moving) guWant = 'seat';
-      gu.update(dt, guWant, gu.atTable() && (aim.on || pool.st.cooling || (guideOn && pool.ready())), t);
+      const waited = aim.on || shotQ !== null;
+      gu.update(dt, guWant, gu.atTable() && (waited || pool.st.cooling || (guideOn && pool.ready())), t, waited);
+      // la stecca sulla bianca solo con lui al suo posto; il colpo in coda parte quando si è chinato
+      pool.holdStick((guideOn || shotQ !== null) && gu.inPlace());
+      if (shotQ !== null && gu.inPlace() && gu.st.k > 0.6) { const pw = shotQ; shotQ = null; pool.shoot(pw); }
     }
     // la guida di mira si accende quando lui è al tavolo con la stecca
     const want = atTable() && pool.ready() && (gu.atTable() || aim.on);

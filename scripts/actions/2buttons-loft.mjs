@@ -58,12 +58,17 @@ export default async function (page, shot, ok) {
   // il tiro: si preme dove deve andare la bianca, si tiene premuto per caricare, si lascia per tirare
   const tip = await page.evaluate(() => { const L = window.__loft, P = L.pool, c = P.cue.mesh.position; const v = c.clone(); v.x += P.st.aim.x * 0.3; v.z += P.st.aim.z * 0.3; const o = { getWorldPosition: (t) => t.copy(v) }; return L.screenOf(o); });
   await page.mouse.move(tip[0], tip[1]); await page.mouse.down();
-  await wait(2200);
+  await wait(700);
+  // la stecca non parte mai da sola: finché Guglielmo non è al suo posto resta in mano a lui
+  const early = await page.evaluate(() => { const L = window.__loft; return { stick: L.pool.stickBusy(), inPlace: L.gu.inPlace(), hasCue: L.gu.st.hasCue }; });
+  ok('la stecca non va da sola sul tavolo: resta in mano a Guglielmo finché non è al tiro', !early.stick || early.inPlace, JSON.stringify(early));
+  await page.waitForFunction(() => window.__loft.gu.inPlace() && window.__loft.gu.st.k > 0.6, null, { timeout: 120000 }).catch(() => {});
+  await wait(800);
   const pulled = await page.evaluate(() => ({ pull: window.__loft.pool.st.pull, cls: document.documentElement.classList.contains('is-aiming'), guglielmo: window.__loft.gu.st.mode !== 'seat', ring: document.querySelector('.hold')?.textContent.trim() }));
   await shot('biliardo-carica');
   await page.mouse.up();
   ok('tenere premuto sul panno carica il tiro e Guglielmo si alza per prendere la stecca', pulled.pull > 0.15 && pulled.cls && pulled.guglielmo, JSON.stringify(pulled));
-  await page.waitForFunction(() => window.__loft.pool.st.moving, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => window.__loft.pool.st.shot === 1, null, { timeout: 60000 }).catch(() => {});
   ok('al rilascio la stecca colpisce e la bianca parte', await page.evaluate(() => window.__loft.pool.st.shot === 1 && (window.__loft.pool.st.moving || window.__loft.pool.ready())));
   await poolRest();
   await shot('biliardo-tiro');
@@ -73,8 +78,10 @@ export default async function (page, shot, ok) {
     // come un giocatore: a ogni tiro la palla successiva tra quelle rimaste (una palla incastrata non blocca il giro)
     const i = await page.evaluate((k) => { const left = window.__loft.state.potted.map((v, j) => (v ? -1 : j)).filter((j) => j >= 0); return left[k % left.length]; }, k);
     await page.click(`.js-step >> nth=${i}`); await wait(300);
+    const before = await page.evaluate(() => window.__loft.pool.st.shot);
     await page.click('.js-shoot');
-    await page.waitForFunction(() => window.__loft.pool.st.moving, null, { timeout: 15000 }).catch(() => {});
+    // il tiro aspetta che Guglielmo abbia fatto il giro del tavolo e si sia piegato sulla stecca
+    await page.waitForFunction((n) => window.__loft.pool.st.shot > n, before, { timeout: 120000 }).catch(() => {});
     await poolRest(); await wait(400);
   }
   const pt = await page.evaluate(() => window.__loft.state.potted);
