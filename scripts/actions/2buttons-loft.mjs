@@ -9,11 +9,20 @@ export default async function (page, shot, ok) {
     await wait(extra);
   };
   const click3D = async (path, dy = 0) => {
-    const xy = await page.evaluate(([path, dy]) => {
+    const at = () => page.evaluate(([path, dy]) => {
       let o = window.__loft.zones;
       for (const k of path) o = o[k];
       return window.__loft.screenOf(o, dy);
     }, [path, dy]);
+    // si clicca solo a camera ferma (dopo un volo o un avvicinamento il punto si sposta)
+    // (col rendering software va a circa un frame al secondo: servono due letture ferme a 1,2 s di distanza)
+    let xy = await at(), still = 0;
+    for (let i = 0; i < 40 && still < 2; i++) {
+      await wait(1200);
+      const nx = await at();
+      still = Math.hypot(nx[0] - xy[0], nx[1] - xy[1]) < 1.5 ? still + 1 : 0;
+      xy = nx;
+    }
     await page.mouse.click(xy[0], xy[1]);
     return xy;
   };
