@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>2Buttons — The Loft</title>
-  <meta name="description" content="Walk into the 2Buttons studio: a 3D loft where every corner is a page. Massimo’s code, Guglielmo’s strategy, what we make, our method, portfolio and experiments.">
+  <meta name="description" content="Walk into the 2Buttons studio: a 3D loft where every corner is a page. Massimo’s code, Guglielmo’s strategy, what we make, our method on a real pool table, portfolio, experiments and a bar where we talk about your project.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#dcdbe4">
   <meta property="og:title" content="2Buttons — The Loft">
@@ -44,6 +44,7 @@
         <button type="button" class="mood__b mood__b--red js-mood" data-mood="red" aria-pressed="true"><span class="sr-only">Red mood</span></button>
         <button type="button" class="mood__b mood__b--blue js-mood" data-mood="blue" aria-pressed="false"><span class="sr-only">Blue mood</span></button>
       </div>
+      <button type="button" class="bar__menu sound js-sound" aria-expanded="false" aria-controls="mixer" aria-label="Sound: open the mixer"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Sound</span></button>
       <button type="button" class="bar__menu bar__walk js-walk" aria-pressed="false" aria-label="Walk inside the loft"><i aria-hidden="true"></i><span>Walk</span></button>
       <button type="button" class="bar__menu bar__tour" data-demo aria-pressed="false" aria-label="Guided tour of all the areas"><i aria-hidden="true"></i><span>Tour</span></button>
       <button type="button" class="bar__menu js-menu" aria-expanded="false" aria-controls="menu">Areas</button>
@@ -59,7 +60,8 @@
       <li><button type="button" data-go="method"><b>04</b> The method</button></li>
       <li><button type="button" data-go="work"><b>05</b> Portfolio</button></li>
       <li><button type="button" data-go="lab"><b>06</b> Experiments</button></li>
-      <li><button type="button" data-go="end"><b>07</b> Talk about</button></li>
+      <li><button type="button" data-go="bar"><b>07</b> The bar</button></li>
+      <li><button type="button" data-go="end"><b>08</b> Talk about</button></li>
     </ol>
   </nav>
 
@@ -71,6 +73,7 @@
     <button type="button" class="pin" data-go="method" aria-label="04 The method"><span class="pin__n" aria-hidden="true">04</span><span class="pin__l" aria-hidden="true">The method</span></button>
     <button type="button" class="pin" data-go="work" aria-label="05 Portfolio"><span class="pin__n" aria-hidden="true">05</span><span class="pin__l" aria-hidden="true">Portfolio</span></button>
     <button type="button" class="pin" data-go="lab" aria-label="06 Experiments"><span class="pin__n" aria-hidden="true">06</span><span class="pin__l" aria-hidden="true">Experiments</span></button>
+    <button type="button" class="pin" data-go="bar" aria-label="07 The bar"><span class="pin__n" aria-hidden="true">07</span><span class="pin__l" aria-hidden="true">The bar</span></button>
   </div>
 
   <p class="sr-only js-live" aria-live="polite"></p>
@@ -93,9 +96,10 @@
         <h2 class="panel__t" id="t-mind" data-in>Massimo</h2>
         <p class="panel__lead" data-in data-copy>The mind. The code. Everything else.</p>
         <p class="panel__p" data-in data-copy>Creative direction, code and effects: ideas become something you can touch, scroll and play.</p>
-        <p class="panel__note" data-in>On the screen: the real code of this loft, typing itself. Click the monitors or the keyboard.</p>
+        <p class="panel__note" data-in>On the screen: the real code of this loft, typing itself. Click a monitor to get closer, press and hold it to step into Massimo’s memories.</p>
         <div class="panel__acts" data-in>
           <button type="button" class="btn btn--accent js-run">Run the code</button>
+          <button type="button" class="btn btn--ghost btn--hold js-mem" data-world="0" aria-label="Massimo’s memories: press and hold"><i aria-hidden="true"></i>Hold for memories</button>
         </div>
         <div class="panel__nav" data-in><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next area: What we make">Next</button></div>
       </div>
@@ -133,7 +137,8 @@
           <button type="button" class="duo__b duo__b--red js-mood" data-mood="red" aria-pressed="true"><i aria-hidden="true"></i><b>Strategy.</b> Together with you. We define what needs to happen, for whom and why.</button>
           <button type="button" class="duo__b duo__b--blue js-mood" data-mood="blue" aria-pressed="false"><i aria-hidden="true"></i><b>Execution.</b> Leave it to us. We turn strategy into something you can experience.</button>
         </div>
-        <p class="panel__note" data-in>Press the two buttons on the wall. The lamp on the table switches too.</p>
+        <p class="panel__note" data-in>Press the two buttons on the wall, the lamp switches too. Press and hold the storyboard screen to step into Guglielmo’s memories.</p>
+        <div class="panel__acts" data-in><button type="button" class="btn btn--ghost btn--hold js-mem" data-world="1" aria-label="Guglielmo’s memories: press and hold"><i aria-hidden="true"></i>Hold for memories</button></div>
         <div class="panel__nav" data-in><button type="button" class="arrow arrow--prev js-prev" aria-label="Previous area: What we make">Prev</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next area: The method">Next</button></div>
       </div>
     </section>
@@ -143,14 +148,19 @@
       <div class="panel__card" data-ui>
         <p class="kicker" data-in>04 · The method</p>
         <h2 class="panel__t" id="t-method" data-in>Four moves.</h2>
+        <p class="panel__note panel__note--lead" data-in>Your shot. Press on the table, pull back and let go: the further you pull, the harder you hit. Pot balls 1 to 4 to unlock the four moves.</p>
         <ol class="steps" data-in>
-          <li><button type="button" class="steps__b js-step" aria-pressed="false"><span>01</span><b>Attract.</b> Capture attention.</button></li>
-          <li><button type="button" class="steps__b js-step" aria-pressed="false"><span>02</span><b>Engage.</b> Turn curiosity into engagement.</button></li>
-          <li><button type="button" class="steps__b js-step" aria-pressed="false"><span>03</span><b>Remember.</b> Leave a lasting impression.</button></li>
-          <li><button type="button" class="steps__b js-step" aria-pressed="false"><span>04</span><b>Act.</b> Prompt an action.</button></li>
+          <li><button type="button" class="steps__b js-step" aria-pressed="false" aria-label="Aim at ball 1, Attract"><span>01</span><b>Attract.</b> Capture attention.</button></li>
+          <li><button type="button" class="steps__b js-step" aria-pressed="false" aria-label="Aim at ball 2, Engage"><span>02</span><b>Engage.</b> Turn curiosity into engagement.</button></li>
+          <li><button type="button" class="steps__b js-step" aria-pressed="false" aria-label="Aim at ball 3, Remember"><span>03</span><b>Remember.</b> Leave a lasting impression.</button></li>
+          <li><button type="button" class="steps__b js-step" aria-pressed="false" aria-label="Aim at ball 4, Act"><span>04</span><b>Act.</b> Prompt an action.</button></li>
         </ol>
-        <p class="panel__note" data-in>Click a numbered ball on the table: one shot, one move.</p>
-        <div class="panel__acts" data-in><button type="button" class="btn btn--accent js-play-all">Play all four</button><button type="button" class="btn btn--ghost js-rerack">Rack them again</button></div>
+        <p class="pool__msg js-pool-msg" data-in aria-live="polite">Tap a move to aim at its ball.</p>
+        <div class="pool__shot" data-in>
+          <label class="pool__power"><span>Power</span><input type="range" class="js-power" min="5" max="100" value="45" aria-label="Shot power"></label>
+          <button type="button" class="btn btn--accent js-shoot">Shoot</button>
+          <button type="button" class="btn btn--ghost js-rerack">Rack again</button>
+        </div>
         <div class="panel__nav" data-in><button type="button" class="arrow arrow--prev js-prev" aria-label="Previous area: The strategy">Prev</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next area: Portfolio">Next</button></div>
       </div>
     </section>
@@ -195,17 +205,55 @@
         <div class="panel__acts" data-in><button type="button" class="btn btn--dark js-play">Press start <span class="btn__k">Enter</span></button></div>
         <p class="panel__note" data-in>Click the arcade screen to jump inside and play the experiment. The red and blue buttons on the cabinet change game, the pinball plays too.</p>
         <ol class="sr-list js-lab-list" aria-label="All experiments"></ol>
-        <div class="panel__nav" data-in><button type="button" class="arrow arrow--prev js-prev" aria-label="Previous area: Portfolio">Prev</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next: the end">Next</button></div>
+        <div class="panel__nav" data-in><button type="button" class="arrow arrow--prev js-prev" aria-label="Previous area: Portfolio">Prev</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next area: The bar">Next</button></div>
       </div>
     </section>
 
-    <!-- 07 FINALE -->
+    <!-- 07 IL BAR: un cocktail e due righe sul progetto (è il contatto) -->
+    <section class="stop stop--bar" data-stop="bar" aria-labelledby="t-bar">
+      <div class="panel__card" data-ui>
+        <p class="kicker" data-in>07 · The bar</p>
+        <h2 class="panel__t" id="t-bar" data-in>Let’s grab a cocktail.</h2>
+        <p class="panel__lead" data-in data-copy>And talk about your project.</p>
+        <p class="panel__label" id="drinks-l" data-in>Pick one, we’ll mix it on the counter</p>
+        <div class="drinks" role="radiogroup" aria-labelledby="drinks-l" data-in>
+          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="true"><i style="--c:#b3141d" aria-hidden="true"></i>Negroni</button>
+          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#cfe6df" aria-hidden="true"></i>Gin &amp; Tonic</button>
+          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#eee6bf" aria-hidden="true"></i>Daiquiri</button>
+          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#dfe59c" aria-hidden="true"></i>Margarita</button>
+          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#a8561a" aria-hidden="true"></i>Old Fashioned</button>
+          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#2a140b" aria-hidden="true"></i>Espresso Martini</button>
+        </div>
+        <p class="drinks__recipe js-recipe" data-in>Gin, red vermouth, bitter. Stirred, over ice, orange peel.</p>
+        <form class="order js-order" name="cocktail" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-in>
+          <input type="hidden" name="form-name" value="cocktail">
+          <p class="sr-only"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <input type="hidden" name="drink" class="js-drink-field" value="Negroni">
+          <p class="order__t js-order-t" aria-live="polite">Pick a drink and it’s on the counter.</p>
+          <div class="order__row">
+            <label class="field"><span>Your name</span><input name="name" required autocomplete="name"></label>
+            <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="email" inputmode="email"></label>
+          </div>
+          <label class="field"><span>What are we toasting to?</span>
+            <select name="project">
+              <option>Product experience</option><option>Brand experience</option><option>Cultural experience</option><option>Digital activation</option><option>Not sure yet</option>
+            </select>
+          </label>
+          <label class="field"><span>Your idea, in a line or two</span><textarea name="message" rows="2"></textarea></label>
+          <div class="order__go"><button type="submit" class="btn btn--accent">Book the cocktail</button><p class="order__msg js-order-msg" aria-live="polite"></p></div>
+        </form>
+        <p class="panel__note" data-in>Click the bottles or the counter to mix another. The DJ console next door opens the mixer.</p>
+        <div class="panel__nav" data-in><button type="button" class="arrow arrow--prev js-prev" aria-label="Previous area: Experiments">Prev</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button><button type="button" class="arrow js-next" aria-label="Next: the end">Next</button></div>
+      </div>
+    </section>
+
+    <!-- 08 FINALE -->
     <section class="stop stop--end" data-stop="end" aria-labelledby="t-end">
       <div class="end">
         <p class="kicker" data-in>Massimo &amp; Guglielmo · 2Buttons</p>
         <h2 class="end__t" id="t-end" data-in>Create something they’ll <em>talk about.</em></h2>
         <p class="end__p" data-in data-copy>It’s not enough to be online. It’s not enough to be beautiful. You have to be unforgettable.</p>
-        <div class="panel__acts" data-in data-ui><button type="button" class="btn btn--accent" data-go="intro">Back to the loft</button><button type="button" class="btn btn--ghost" data-go="mind">Start again from the mind</button></div>
+        <div class="panel__acts" data-in data-ui><button type="button" class="btn btn--accent" data-go="bar">Let’s grab a cocktail</button><button type="button" class="btn btn--ghost" data-go="intro">Back to the loft</button></div>
       </div>
     </section>
   </main>
@@ -230,8 +278,64 @@
     </div>
   </div>
 
+  <!-- MIXER (mixer.js, music.js, sound.js: gli stessi del sito 2Buttons, con alti e bassi sul master) -->
+  <section class="mixer" id="mixer" aria-label="Audio mixer" hidden data-ui>
+    <div class="mixer__in">
+      <header class="mixer__head">
+        <p class="mixer__title">Mixer</p>
+        <p class="mixer__now" aria-live="polite"><span class="mixer__dot" aria-hidden="true"></span><b class="js-mx-name">Drift</b> <span class="js-mx-meta">Ambient · 72 BPM</span></p>
+        <div class="mixer__acts">
+          <button type="button" class="mixer__power js-mx-power" aria-pressed="true">Sound on</button>
+          <button type="button" class="mixer__x js-mx-close" aria-label="Close the mixer"><span aria-hidden="true"></span></button>
+        </div>
+      </header>
+      <div class="mixer__scope" aria-hidden="true">
+        <canvas class="js-mx-scope"></canvas>
+        <ol class="mixer__steps js-mx-steps"></ol>
+      </div>
+      <div class="mixer__body">
+        <div class="mixer__bases">
+          <div class="mixer__row">
+            <p class="mixer__label" id="mx-bases">Bases</p>
+            <button type="button" class="mixer__play js-mx-play" aria-pressed="false"><span class="mixer__play-i" aria-hidden="true"></span><span class="js-mx-play-t">Play</span></button>
+          </div>
+          <ol class="mixer__list js-mx-bases" aria-labelledby="mx-bases"></ol>
+        </div>
+        <div class="mixer__desk">
+          <p class="mixer__label">Highs, lows, filter, echo, space · Channels</p>
+          <div class="mixer__strips js-mx-strips"></div>
+        </div>
+      </div>
+      <footer class="mixer__foot">
+        <div class="mixer__mood">
+          <p class="mixer__label" id="mx-mood">Sound mood</p>
+          <div class="mixer__seg js-mx-mood" role="radiogroup" aria-labelledby="mx-mood"></div>
+          <p class="mixer__hint js-mx-mood-t"></p>
+        </div>
+        <p class="mixer__mem">Hold Massimo’s screen: rock. Hold Guglielmo’s storyboard: house.</p>
+      </footer>
+    </div>
+  </section>
+
+  <!-- cerchio "Click and hold" sugli schermi di Massimo e Guglielmo -->
+  <div class="hold" aria-hidden="true">
+    <span class="hold__disc"></span>
+    <svg viewBox="0 0 100 100"><circle class="hold__track" cx="50" cy="50" r="48" pathLength="1"/><circle class="hold__arc" cx="50" cy="50" r="48" pathLength="1"/></svg>
+    <span class="hold__t js-hold-t">Click and hold</span>
+  </div>
+  <!-- i ricordi (world.js): finché si tiene premuto -->
+  <div class="world" role="region" aria-live="polite" aria-label="Memories" hidden>
+    <canvas class="world__cv" aria-hidden="true"></canvas>
+    <div class="world__ui">
+      <p class="world__k js-world-k">01</p>
+      <p class="world__t js-world-t">Massimo</p>
+      <p class="world__s js-world-s">The mind.</p>
+    </div>
+    <p class="world__hint" aria-hidden="true">Release to come back</p>
+  </div>
+
   <div class="foot" data-ui aria-hidden="true">
-    <div class="dots"><i class="js-dot is-on"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i></div>
+    <div class="dots"><i class="js-dot is-on"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i></div>
   </div>
 
   <ul class="hint js-hint" aria-label="Camera controls"></ul>

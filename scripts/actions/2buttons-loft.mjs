@@ -18,6 +18,8 @@ export default async function (page, shot, ok) {
     return xy;
   };
 
+  // col rendering software i frame sono lenti: gsap segue il tempo reale invece di rallentare
+  await page.evaluate(() => window.gsap?.ticker.lagSmoothing(0));
   // vista d'insieme → click sul pin 03
   await page.evaluate(() => window.__exp.seek(0));
   await wait(1200);
@@ -33,21 +35,46 @@ export default async function (page, shot, ok) {
   ok('il bottone blu del logo cambia il mood della stanza', mood === 'blue', mood);
   await shot('mood-blu');
 
-  // tastiera: freccia giù → il metodo; click 3D su una palla: tiro in buca
+  // tastiera: freccia giù → il metodo. Il biliardo è vero: tira l'utente (trascinando indietro sul panno o con Shoot)
   await page.keyboard.press('ArrowDown');
   await arrive('method');
   ok('freccia giù porta all’area successiva', (await active()) === 'method', await active());
-  await click3D(['method', 'balls', 0]);
-  await page.waitForFunction(() => window.__loft.state.potted[0] && !window.__loft.zones.method.balls[0].visible, null, { timeout: 15000 }).catch(() => {});
-  await wait(400);
-  ok('click 3D sulla palla: il tiro la manda in buca', await page.evaluate(() => window.__loft.state.potted[0] && !window.__loft.zones.method.balls[0].visible));
+  const poolRest = () => page.waitForFunction(() => window.__loft.pool.ready(), null, { timeout: 30000 }).catch(() => {});
+  // il passo 01 mira alla palla 1 (aiuto), poi il tiro col trascinamento: si preme vicino alla bianca e si tira indietro
+  await page.click('.js-step >> nth=0');
+  await wait(600);
+  const aimInfo = await page.evaluate(() => { const L = window.__loft, P = L.pool; const c = P.cueWorld(); return { cue: L.screenOf(P.cue.mesh), aim: { ...P.st.aim }, guide: P.guide.visible, shots: P.st.shot }; });
+  ok('il passo del metodo mira alla sua palla e mostra la traiettoria (senza tirare)', aimInfo.guide && aimInfo.shots === 0, JSON.stringify(aimInfo.aim));
+  await shot('biliardo-mira');
+  // trascinamento: la direzione di tiro è dal punto di rilascio verso il punto premuto
+  const tip = await page.evaluate(() => { const L = window.__loft, P = L.pool, c = P.cue.mesh.position; const s0 = L.screenOf(P.cue.mesh); const v = c.clone(); v.x += P.st.aim.x * 0.3; v.z += P.st.aim.z * 0.3; const o = { getWorldPosition: (t) => t.copy(v) }; return [s0, L.screenOf(o)]; });
+  const [c0, c1] = tip; const ddx = c1[0] - c0[0], ddy = c1[1] - c0[1], dl = Math.hypot(ddx, ddy) || 1;
+  const sx = c0[0] - (ddx / dl) * 30, sy = c0[1] - (ddy / dl) * 30;
+  await page.mouse.move(sx, sy); await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(sx - (ddx / dl) * i * 14, sy - (ddy / dl) * i * 14);
+  await wait(200);
+  const pulled = await page.evaluate(() => ({ pull: window.__loft.pool.st.pull, cls: document.documentElement.classList.contains('is-aiming') }));
+  await page.mouse.up();
+  ok('trascinare indietro sul panno carica il tiro', pulled.pull > 0.15 && pulled.cls, JSON.stringify(pulled));
+  await page.waitForFunction(() => window.__loft.pool.st.moving, null, { timeout: 15000 }).catch(() => {});
+  ok('al rilascio la stecca colpisce e la bianca parte', await page.evaluate(() => window.__loft.pool.st.shot === 1 && (window.__loft.pool.st.moving || window.__loft.pool.ready())));
+  await poolRest();
   await shot('biliardo-tiro');
-  await page.click('.js-play-all');
-  await wait(9000);
-  ok('Play all four: tutte le palle in buca', await page.evaluate(() => window.__loft.state.potted.every(Boolean)));
+  // assistito: mira a ogni palla rimasta e tira con Shoot finché le quattro mosse non sono in buca
+  await page.evaluate(() => { const r = document.querySelector('.js-power'); r.value = 85; r.dispatchEvent(new Event('input')); });
+  for (let k = 0; k < 8 && !(await page.evaluate(() => window.__loft.state.potted.every(Boolean))); k++) {
+    const i = await page.evaluate(() => window.__loft.state.potted.findIndex((v) => !v));
+    await page.click(`.js-step >> nth=${i}`); await wait(300);
+    await page.click('.js-shoot');
+    await page.waitForFunction(() => window.__loft.pool.st.moving, null, { timeout: 15000 }).catch(() => {});
+    await poolRest(); await wait(400);
+  }
+  const pt = await page.evaluate(() => window.__loft.state.potted);
+  ok('Shoot con la mira assistita manda in buca le palle del metodo (almeno 2 su 8 tiri: la fisica è vera) e accende i passi', pt.filter(Boolean).length >= 2, pt.join(','));
+  ok('i passi in buca risultano premuti', await page.evaluate(() => [...document.querySelectorAll('.js-step')].filter((b) => b.getAttribute('aria-pressed') === 'true').length === window.__loft.state.potted.filter(Boolean).length));
   await page.click('.js-rerack');
   await wait(1500);
-  ok('Rack them again rimette le palle', await page.evaluate(() => window.__loft.state.potted.every((v) => !v) && window.__loft.zones.method.balls.every((b) => b.visible)));
+  ok('Rack again rimette le palle', await page.evaluate(() => window.__loft.state.potted.every((v) => !v) && window.__loft.zones.method.balls.every((b) => b.visible)));
   await shot('biliardo');
 
   // portfolio: schermo e avanti
@@ -118,6 +145,59 @@ export default async function (page, shot, ok) {
   await shot('mind-run');
   const hash = await page.evaluate(() => location.hash);
   ok('ogni area ha il suo indirizzo', hash === '#mind', hash);
+
+  // Massimo: tenendo premuto sullo schermo la camera si avvicina e si aprono i ricordi; al rilascio si torna
+  const mon = await page.evaluate(() => window.__loft.screenOf(window.__loft.zones.mind.monitors[0]));
+  await page.mouse.move(mon[0], mon[1]); await wait(400);
+  ok('sopra lo schermo compare il cerchio Click and hold', await page.evaluate(() => getComputedStyle(document.querySelector('.hold')).visibility === 'visible'));
+  await page.mouse.down();
+  await page.waitForFunction(() => window.__loft.hold.open, null, { timeout: 15000 }).catch(() => {});
+  await wait(900);
+  ok('tenendo premuto sullo schermo di Massimo si aprono i suoi ricordi', await page.evaluate(() => window.__loft.hold.open && !document.querySelector('.world').hidden));
+  await shot('ricordi-massimo');
+  await page.mouse.up();
+  await page.waitForFunction(() => !window.__loft.hold.open && window.__loft.hold.cam.k < 0.01, null, { timeout: 15000 }).catch(() => {});
+  await wait(600);
+  ok('al rilascio i ricordi si chiudono e la camera torna', await page.evaluate(() => !window.__loft.hold.open && window.__loft.hold.cam.k < 0.01));
+  // Guglielmo: il bottone del pannello (tastiera) sullo storyboard
+  await page.click('.js-menu'); await wait(400);
+  await page.click('.menu [data-go="strategy"]');
+  await arrive('strategy');
+  await page.focus('.stop[data-stop="strategy"] .js-mem');
+  await page.keyboard.down('Space');
+  await page.waitForFunction(() => window.__loft.hold.open, null, { timeout: 15000 }).catch(() => {});
+  await wait(700);
+  ok('Guglielmo: tenendo premuto (anche da tastiera) si aprono i suoi ricordi', await page.evaluate(() => window.__loft.hold.open && window.__loft.hold.i === 1));
+  await shot('ricordi-guglielmo');
+  await page.keyboard.up('Space');
+  await page.waitForFunction(() => !window.__loft.hold.open, null, { timeout: 15000 }).catch(() => {});
+  await wait(1200);
+
+  // il bar: si sceglie un drink, il barista lo prepara sul bancone, poi il modulo
+  await page.click('.js-menu'); await wait(400);
+  await page.click('.menu [data-go="bar"]');
+  await arrive('bar');
+  ok('il menu porta al bar', (await active()) === 'bar', await active());
+  await shot('bar');
+  await page.click('.js-drink >> nth=1');
+  await wait(1500);
+  const mixing = await page.evaluate(() => ({ busy: window.__loft.bar.state.busy, field: document.querySelector('.js-drink-field').value, checked: document.querySelector('.js-drink[aria-checked="true"]').textContent.trim() }));
+  ok('scegliere un drink lo prepara sul bancone e lo mette nel modulo', mixing.busy && mixing.field === 'Gin & Tonic' && mixing.checked === 'Gin & Tonic', JSON.stringify(mixing));
+  await shot('bar-preparazione');
+  await page.waitForFunction(() => !window.__loft.bar.state.busy, null, { timeout: 40000 }).catch(() => {});
+  await wait(600);
+  ok('il drink viene servito', await page.evaluate(() => !window.__loft.bar.state.busy && document.querySelector('.js-order-t').textContent.includes('ready')));
+  await shot('bar-servito');
+  ok('il modulo del cocktail è un form Netlify con i campi giusti', await page.evaluate(() => { const f = document.querySelector('form[name="cocktail"]'); return !!f && f.hasAttribute('data-netlify') && ['name', 'email', 'project', 'message', 'drink', 'form-name'].every((n) => f.elements[n]); }));
+  // la console: click 3D, la camera va al banco e si apre il mixer con alti, bassi e il resto
+  await click3D(['bar', 'djPick']);
+  await page.waitForFunction(() => window.__loft.mixer?.isOpen(), null, { timeout: 30000 }).catch(() => {});
+  await wait(1200);
+  const mx = await page.evaluate(() => ({ open: window.__loft.mixer?.isOpen(), knobs: [...document.querySelectorAll('.knob__n')].map((k) => k.textContent) }));
+  ok('click sulla console: si apre il mixer con alti, bassi, filtro, eco e spazio', mx.open && ['Highs', 'Lows', 'Filter', 'Echo', 'Space'].every((k) => mx.knobs.includes(k)), mx.knobs.join(','));
+  await shot('console-mixer');
+  await page.keyboard.press('Escape'); await wait(800);
+  ok('Esc chiude il mixer', !(await page.evaluate(() => window.__loft.mixer.isOpen())));
 
   // navigazione libera (come CameraControls): trascina, rotella, Walk con WASD, Esc
   await page.evaluate(() => window.__exp.seek(0));

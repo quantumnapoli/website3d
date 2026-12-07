@@ -84,6 +84,44 @@ Da qui la versione 2 (clay):
   vista d'insieme. Lo scroll della pagina non c'è più (solo nel fallback senza WebGL).
 - **Font**: Fustat (Google Fonts, OFL, self-hosted in `fonts/`) per il testo; Gatega resta per titoli, logo e menu.
 
+## Quarta richiesta (testuale)
+
+> Ho visto la parte del biliardo. Mi piace molto, ma ovviamente deve essere molto più realistica, quindi non può tirare
+> da solo. I movimenti devono essere più fluidi. Inoltre, all'interno dell'ufficio devi creare un'area bar fighissima,
+> molto bella. E metti anche una console, dove facciamo tutta la parte che abbiamo fatto per l'altro sito e la mettiamo
+> sulla console. tipo il mixer. Quando premi sul mixer, si crea direttamente l'area di tutte le cose che puoi muovere:
+> gli alti, i bassi e tutte le altre regolazioni. Per quanto riguarda il bar, devi creare la possibilità di avere una
+> serie di gin room su questo spazio e inventarci qualcosa con i cocktail. Quindi, magari quello può essere il
+> "contattaci": prendiamoci un cocktail insieme e ne discutiamo. Altra cosa: quando clicco sullo schermo del computer
+> (per massimo), se faccio o tengo premuto mi si avvicina allo schermo ed esce tutta l'animazione che avevamo fatto
+> sull'altro quando faccio click and hold. per guglielmo idem, vedi tu dove metterlo
+
+- **Biliardo vero** (`billiards.js`): tira l'utente. Si preme sul panno e si trascina indietro come una fionda (più si
+  tira, più forte è il colpo; su desktop la stecca segue il puntatore), oppure potenza + "Shoot" nel pannello. I passi
+  01–04 mirano alla loro palla (solo aiuto: non tirano mai) e una traiettoria tratteggiata mostra bianca, palla colpita
+  e punto d'impatto. Fisica a passo fisso 240 Hz: rotolamento con attrito, urti elastici fra palle con istante di
+  contatto esatto (urto continuo, l'angolo della palla colpita è quello vero), sponde con le bocche delle buche e le
+  punte delle sponde, palle che scivolano nella buca, bianca in buca che torna sul suo punto. 14 palle (le 4 del
+  metodo più 10 numerate), rotazione di rotolamento reale, suoni sintetizzati di stecca, urti, sponde e buca.
+- **Il bar** (nuova area 07): bancone a isola in marmo con fronte scanalato del colore del mood, parete retroilluminata
+  in onice con mensole di vetro e una parete di bottiglie (gin, vodka, rum, tequila, whisky, vermouth, bitter, liquore
+  al caffè, triple sec), insegna al neon "Let’s talk.", sgabelli, attrezzi (shaker, mixing glass, jigger, frutta).
+  Sei classici (Negroni, Gin & Tonic, Daiquiri, Margarita, Old Fashioned, Espresso Martini) preparati sul bancone:
+  le bottiglie volano e versano, shaker / mescolato / costruito nel bicchiere, il liquido sale nel bicchiere giusto,
+  ghiaccio e guarnizione, poi il drink scivola verso di te. Clic su una bottiglia: il prossimo classico che la usa.
+- **Contatto = un cocktail insieme**: sotto il drink scelto, un modulo Netlify Forms (`cocktail`: nome, email, tipo di
+  progetto, idea, drink scelto) con honeypot. Nessun indirizzo email inventato: le richieste arrivano nel pannello
+  Netlify del sito.
+- **La console DJ** accanto al bar (piatti, mixer, LED, cassa): un clic porta la camera al banco e apre lo stesso mixer
+  del sito 2Buttons (`mixer.js`, `music.js`, `sound.js` copiati), con in più **Highs** e **Lows** (shelving EQ sul
+  master). La musica parte da sola; piatti, fader, manopole, LED e woofer 3D seguono il mixer. Il pulsante "Sound"
+  nella barra apre lo stesso mixer da ovunque.
+- **Click and hold**: sopra i monitor di Massimo e lo storyboard di Guglielmo (schermo su cavalletto accanto alla sua
+  poltrona, che fa scorrere le sue schermate) compare il cerchio "Click and hold". Un clic avvicina la camera allo
+  schermo; tenendo premuto la camera ci entra mentre l'anello si carica, e si aprono i ricordi a tutto schermo
+  (`world.js` del sito 2Buttons, con le stesse immagini e la stessa musica); al rilascio si torna. Da tastiera e touch:
+  i pulsanti "Hold for memories" nei pannelli.
+
 ## Concept
 
 - **Idea portante**: lo studio è il sito. Si entra dall'alto, si vede tutto il loft come un diorama; ogni area è una
@@ -101,21 +139,22 @@ Da qui la versione 2 (clay):
   codice, senza volto: non sono ritratti.
 - **Palette e font**: fondo `#dcdbe4`, inchiostro `#131317`, carta `#f3f2ee`, rosso `#ff3b47`, blu `#3461ff`; Gatega per i
   titoli, Fustat per il testo.
-- **Call to action**: no. Il canale di contatto dello studio non è ancora definito; il finale chiude con il claim e
-  due pulsanti per ripartire.
+- **Call to action**: il bar. "Let’s grab a cocktail": si sceglie un drink, lo si vede preparare, e si lasciano due righe
+  sul progetto (Netlify Forms). Il finale rimanda al bar.
 
-## Storyboard (8 tappe)
+## Storyboard (9 tappe)
 
 | # | Tappa | Area nel loft | Interazioni |
 |---|---|---|---|
 | 0 | Intro | tutto il loft dall'alto | pin numerati, marcatori a terra, hover sulle aree |
-| 1 | The mind (Massimo) | scrivania con due monitor | "Run the code": il monitor scrive il codice vero della stanza (`loft.js`), l'altro anima un'anteprima; clic su monitor e tastiera |
+| 1 | The mind (Massimo) | scrivania con due monitor | "Run the code": il monitor scrive il codice vero della stanza (`loft.js`), l'altro anima un'anteprima; clic e click-and-hold sui monitor (ricordi) |
 | 2 | What we make | scaffali con i 4 oggetti iridescenti | tab o clic sugli oggetti: l'oggetto si alza e un ologramma di particelle si trasforma nella sua forma (bottiglia, anello, arco, cubo di pixel) |
-| 3 | The strategy (Guglielmo) | salotto, tappeto rosso | due pulsanti Strategy / Execution = i due mood; clic sulla lampada per accenderla e spegnerla |
-| 4 | The method | biliardo con 4 palle numerate | clic su una palla o su un passo: tiro in buca (Attract, Engage, Remember, Act); "Play all four", "Rack them again" |
+| 3 | The strategy (Guglielmo) | salotto, tappeto rosso, storyboard su cavalletto | due pulsanti Strategy / Execution = i due mood; lampada; click-and-hold sullo storyboard (ricordi) |
+| 4 | The method | biliardo vero, 14 palle | si tira trascinando indietro sul panno o con potenza + Shoot; i passi mirano alla loro palla; ogni palla 1–4 in buca accende il suo passo (Attract, Engage, Remember, Act); "Rack again" |
 | 5 | Portfolio | set video con cornice al neon blu | il maxischermo mostra i 5 siti online con dissolvenza a rumore; frecce, link al sito |
 | 6 | Experiments | cabinato arcade e flipper | il CRT riproduce la registrazione dei concept; bottoni rosso e blu e joystick sfogliano; clic sullo schermo: la camera entra e parte l'esperimento a tutto schermo; il flipper gioca |
-| 7 | Fine | il loft dall'alto, dall'altro lato | claim, "Back to the loft" / "Start again from the mind" |
+| 7 | The bar | bancone a isola, parete di bottiglie, console DJ | sei cocktail preparati sul bancone, modulo "Book the cocktail", console → mixer con alti e bassi |
+| 8 | Fine | il loft dall'alto, dall'altro lato | claim, "Let’s grab a cocktail" / "Back to the loft" |
 
 ## Deroghe alle regole generali
 
@@ -143,12 +182,21 @@ Da qui la versione 2 (clay):
 
 ## Verifiche
 
-- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 28 controlli verdi
-  (demo, camera reversibile, pin, bottone blu del logo, tiro in buca con clic 3D sulla palla, "Play all four",
-  "Rack them again", portfolio, bottone blu del cabinato, flipper, clic sullo schermo dell'arcade → tuffo e
-  esperimento a tutto schermo, fuoco nella barra del gioco, Next dentro il gioco, Esc che riporta la camera fuori,
-  menu, ologramma, Esc, clic su un'area, hash `#mind`, trascinamento che ruota, rotella che avvicina, Walk con WASD,
-  Esc che esce da Walk; nessun errore desktop; reduced motion mobile; fallback).
+- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 41 controlli
+  (demo, camera reversibile, pin, bottone blu del logo; biliardo: il passo mira senza tirare, trascinare indietro
+  carica il tiro, al rilascio la stecca colpisce, Shoot con mira assistita manda in buca, passi premuti, "Rack again";
+  portfolio, bottone blu del cabinato, flipper, clic sullo schermo dell'arcade → tuffo e esperimento a tutto schermo,
+  fuoco nella barra del gioco, Next dentro il gioco, Esc che riporta la camera fuori, menu, ologramma, Esc, clic su
+  un'area, hash `#mind`; click and hold: cerchio sopra lo schermo, ricordi di Massimo col mouse, chiusura al rilascio,
+  ricordi di Guglielmo da tastiera; bar: drink preparato sul bancone e scritto nel modulo, drink servito, form Netlify
+  con i campi giusti; console: clic 3D → mixer con Highs, Lows, Filter, Echo, Space, Esc lo chiude; trascinamento che
+  ruota, rotella che avvicina, Walk con WASD, Esc che esce da Walk; nessun errore desktop; reduced motion mobile;
+  fallback).
+- Nota sul test "demo play avanza": è il primo del giro e misura l'avanzamento dopo 2,5 s; col rendering software i
+  primi frame compilano gli shader per secondi e GSAP rallenta (lag smoothing), quindi nel giro completo a volte legge
+  p = 0. Da solo passa (p ≈ 0.11). Su GPU vera non succede.
+- I clic 3D misurano la durata con il timestamp degli eventi, non con l'ora di elaborazione: un frame lento tra
+  pressione e rilascio non trasforma più un clic in una pressione lunga.
 - `scripts/test-sites.mjs --only=2buttons-loft`: PASS. `scripts/shots-p.mjs` desktop e mobile: nessun errore.
 - Fotogrammi intermedi del tuffo nello schermo controllati uno per uno (avvicinamento, CRT a tutto schermo, pixel).
 - Nei browser senza GPU (rendering software, come i test headless) il sito parte in qualità bassa; `?q=high` forza la
@@ -171,7 +219,7 @@ Da qui la versione 2 (clay):
 - Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
 - Peso: circa 14 MB, quasi tutto video dei concept (`media/work/*.mp4`), caricati solo all'arrivo nell'area Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
-  pot, playAll, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
+  pool, rerack, bar, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
-- Idee successive: suoni (lo studio ne usa nel sito principale), canale di contatto quando definito, portfolio
-  ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).
+- Suoni: musica e mixer del sito 2Buttons; suoni del biliardo sintetizzati in `billiards.js`.
+- Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).

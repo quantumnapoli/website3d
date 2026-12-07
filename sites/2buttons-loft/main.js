@@ -2,6 +2,8 @@
 // Navigazione libera come nell'esempio pmndrs (CameraControls): trascina per ruotare, rotella/pinch per avvicinarti,
 // tasto destro o due dita per spostarti, doppio clic per andare in un punto, WASD o "Walk" per camminare dentro il loft.
 // Click su un'area (o sul suo segnaposto, o dal menu) → la camera vola lì e partono le interazioni dell'area.
+// Il biliardo si gioca davvero, il bar prepara cocktail (ed è il contatto), la console apre il mixer vero,
+// e tenendo premuto lo schermo di Massimo (o lo storyboard di Guglielmo) escono i loro ricordi.
 import * as THREE from 'three';
 import { gsap, ScrollTrigger, createStage, smoothScroll, webglAvailable, noWebGLFallback, reducedMotion, isMobile } from './_shared/engine/core.js';
 import { quality, adaptiveDPR } from './_shared/engine/immersive/perf.js';
@@ -11,16 +13,24 @@ import { createHolo } from './holo.js';
 import { codeScreen, previewScreen, workScreen, crtScreen } from './screens.js';
 import { createPipeline } from './post.js';
 import { createRig } from './controls.js';
+import { createBilliards } from './billiards.js';
+import { createBar, DRINKS } from './cocktail.js';
+import { INGREDIENTS } from './models/bar.js';
+import * as sfx from './sound.js';
+import { createMusic } from './music.js';
+import { setupMixer } from './mixer.js';
+import { createWorlds } from './world.js';
 
 /* ---------------- dati ---------------- */
 const STOPS = [
   { id: 'intro', label: 'The loft', pos: [4.2, 10.8, 19.5], look: [0.2, 0.9, -0.6], fov: 30, panel: 0 },
   { id: 'mind', label: 'The mind', pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
   { id: 'make', label: 'What we make', pos: [-2.9, 2.35, -0.1], look: [-5.35, 1.8, -4.9], fov: 42, panel: 1 },
-  { id: 'strategy', label: 'The strategy', pos: [2.9, 2.15, 1.7], look: [-0.05, 1.5, -4.3], fov: 40, panel: 1 },
-  { id: 'method', label: 'The method', pos: [1.0, 3.9, 6.6], look: [0.05, 0.55, 1.6], fov: 40, panel: 1 },
-  { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1 },
+  { id: 'strategy', label: 'The strategy', pos: [2.9, 2.15, 1.7], look: [-0.35, 1.5, -4.3], fov: 40, panel: 1, m: { pos: [0.9, 2.6, 4.3], fov: 52 } },
+  { id: 'method', label: 'The method', pos: [0.75, 3.35, 5.45], look: [0.2, 0.62, 1.72], fov: 40, panel: 1 },
+  { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1, m: { pos: [4.75, 2.6, 2.35], fov: 62 } },
   { id: 'lab', label: 'Experiments', pos: null, look: null, fov: 44, panel: 1 },
+  { id: 'bar', label: 'The bar', pos: [2.45, 4.05, 7.75], look: [4.75, 1.2, 3.25], fov: 40, panel: 1 },
   { id: 'end', label: 'Talk about', pos: [-10.2, 12.6, 14.2], look: [0.6, 0.2, -0.9], fov: 30, panel: 0 },
 ];
 const N = STOPS.length;
@@ -71,8 +81,14 @@ let readyResolve;
 const exp = { ready: new Promise((r) => { readyResolve = r; }), timeline: { beats: STOPS.map((s, i) => ({ id: s.id, start: i / (N - 1), end: i / (N - 1) })) }, seek: () => {} };
 window.__exp = exp;
 
+// la musica sintetizzata e il suo mixer (gli stessi del sito 2Buttons): si aprono dal bottone Sound o dalla console
+const bgm = createMusic({ sfx, isMobile });
+let mixer = null;
+
 async function start() {
   fillLists();
+  mixer = setupMixer({ gsap, sfx, music: bgm, btn: $('.js-sound'), reducedMotion, isMobile });
+  sfx.setupToggle($('.js-sound'), { onOpen: () => mixer && mixer.toggle() });
   const loader = $('.loader');
   const bar = $('.loader__bar i');
   const pct = $('[data-loader-pct]');
@@ -183,6 +199,9 @@ async function start() {
         }
         if (aspect > 1.9) k *= 0.96;
         P.pos.copy(P.look).addScaledVector(dir, base * k);
+      } else if (aspect < 1 && s.m) {
+        // telefono in verticale, posa dedicata: indietreggiando la camera finirebbe dietro il bar
+        P.pos.set(...s.m.pos); P.fov = s.m.fov;
       } else if (aspect < 1) {
         // telefono in verticale: un passo indietro e obiettivo più ampio, il pannello occupa il basso
         const dir = P.pos.clone().sub(P.look);
@@ -194,7 +213,7 @@ async function start() {
   computePoses();
 
   const tmpA = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 30 };
-  const cur = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 30, travel: 0, panel: 0 };
+  const cur = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 30, travel: 0, panel: 0, mx: 0 };
   function blend(A, B, e, out, liftK = 0.16) {
     const d = A.pos.distanceTo(B.pos);
     out.pos.lerpVectors(A.pos, B.pos, e);
@@ -234,6 +253,17 @@ async function start() {
     setActive(i);
   }
   const go = (i) => fly(i);
+  // volo verso una posa libera (la console, uno schermo): all'arrivo i controlli ripartono da lì
+  function flyTo(P, then) {
+    if (rig.st.walk) setWalk(false);
+    if (nav.flight) nav.flight.tween.kill();
+    setActive(-1);
+    const from = { pos: cur.pos.clone(), look: cur.look.clone(), fov: cur.fov, s: nav.s };
+    const done = () => { nav.flight = null; rig.setPose(P.pos, P.look, P.fov, true); rig.update(0); rig.apply(cur.pos, cur.look); cur.fov = rig.cur.fov; if (then) then(); };
+    if (reducedMotion) { done(); return; }
+    const st = { e: 0 };
+    nav.flight = { from, to: -1, pose: P, st, tween: gsap.to(st, { e: 1, duration: clamp(1.0 + from.pos.distanceTo(P.pos) * 0.06, 1.1, 2.0), ease: 'power3.inOut', onComplete: done }) };
+  }
   // un gesto durante un volo lo ferma dove si trova: la camera è di nuovo tua
   function interrupt() {
     if (!nav.flight) return;
@@ -339,6 +369,7 @@ async function start() {
   window.addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
     if (state.playing || dive.on) { if (e.key === 'Escape') closePlay(); return; }
+    if ((mixer && mixer.isOpen()) || (e.target.closest && e.target.closest('.mixer, form'))) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const at = atIdx();
     const isBtn = e.target.closest && e.target.closest('button, a');
@@ -415,20 +446,21 @@ async function start() {
     if (overview() && (nav.active < 0 || !STOPS[nav.active].panel)) { const z = hitIn(proxies, cx, cy); if (z) return z.o; }
     return null;
   }
-  const isUI = (el) => !!(el && el.closest && el.closest('a, button, input, [data-ui], .stop.is-on .panel__card, .play'));
+  const isUI = (el) => !!(el && el.closest && el.closest('a, button, input, select, textarea, label, [data-ui], .stop.is-on .panel__card, .play, .mixer'));
 
   // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
   const tip = $('.tip');
-  const visualOf = (o) => o.userData.item || o.userData.ball || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) ? null : o);
+  const visualOf = (o) => o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
   function tipText(o) {
     const zid = proxyOf.get(o);
     if (zid) return `Go to ${STOPS[IDX[zid]].label}`;
     const z = zoneOf.get(o);
     if (z !== STOPS[nav.active]?.id && !near(o)) return `Go to ${STOPS[IDX[z]].label}`;
+    if (holdOf.has(o)) return '';
     if (z === 'mind') return 'Run the code';
     if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || 'What we make';
     if (z === 'strategy') return o === Z.strategy.lamp.userData.bulb ? 'Switch the lamp' : o.userData.mood === 'blue' ? 'Blue mood' : 'Red mood';
-    if (z === 'method') return o === Z.method.cueBall ? 'Play all four' : `Pot ${STEPS[o.userData.ball.userData.step][0].replace('.', '')}`;
+    if (z === 'bar') return o === Z.bar.djPick ? 'Open the mixer' : o.userData.bottle ? INGREDIENTS[o.userData.bottle.userData.key].name : `Mix a ${DRINKS[state.drink].name}`;
     if (z === 'work') return 'Next project';
     if (z === 'lab') return o === Z.lab.buttons[0] ? 'Previous experiment' : o === Z.lab.buttons[1] ? 'Next experiment' : o === Z.lab.pinPick ? 'Play pinball' : `Play ${LAB[state.lab].name}`;
     return '';
@@ -466,6 +498,22 @@ async function start() {
   };
   window.addEventListener('pointermove', (e) => {
     lastMove = e;
+    if (hold.i >= 0) {
+      // col dito: se si sposta prima che i ricordi si aprano, è un gesto della camera
+      if (hold.touch && !hold.open && Math.hypot(e.clientX - hold.sx, e.clientY - hold.sy) > 12) holdRelease(true);
+      else if (!hold.touch && !hold.open) ringTo(e.clientX, e.clientY);
+      return;
+    }
+    if (aim.on && e.pointerId === aim.id) {
+      // tira indietro: la direzione è opposta al trascinamento, la potenza cresce con la distanza
+      if (!rayAt(e.clientX, e.clientY).ray.intersectPlane(feltPlane, feltPt)) return;
+      const dx = aim.ax - feltPt.x, dz = aim.az - feltPt.z, len = Math.hypot(dx, dz);
+      aim.len = len;
+      aim.pw = clamp((len - 0.03) / 0.55, 0, 1);
+      if (len > 0.03) pool.setAim(dx, dz, aim.pw, { pull: aim.pw });
+      if (tip) { tip.textContent = len > 0.03 ? `Power ${Math.round(aim.pw * 100)}%` : 'Pull back'; tip.classList.add('is-on'); tip.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`; }
+      return;
+    }
     if (!ptrs.has(e.pointerId)) return;
     const p = ptrs.get(e.pointerId);
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
@@ -491,13 +539,34 @@ async function start() {
     }
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
-    if (isUI(e.target) || state.playing || dive.on || !menu.hidden) return;
+    if (isUI(e.target) || state.playing || dive.on || !menu.hidden || (mixer && mixer.isOpen()) || hold.i >= 0) return;
+    if (!ptrs.size && (e.button === 0 || e.pointerType !== 'mouse')) {
+      // 1) gli schermi da tenere premuti
+      const o = hit(e.clientX, e.clientY);
+      if (o && holdOf.has(o) && canHold(o)) { stopTour(); holdPress(holdOf.get(o), o, e.clientX, e.clientY, e.pointerType === 'touch'); return; }
+      // 2) il biliardo: si preme sul panno e si tira indietro
+      if (atTable() && pool.ready() && !e.shiftKey) {
+        const f = feltAt(e.clientX, e.clientY);
+        if (f) { stopTour(); interrupt(); aim.on = true; aim.id = e.pointerId; aim.ax = f.x; aim.az = f.z; aim.pw = 0; aim.len = 0; setHover(null); pool.showGuide(true); guideOn = true; root.classList.add('is-aiming'); return; }
+      }
+    }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 1) {
-      drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, live: false, mode: e.button === 2 || e.button === 1 || e.shiftKey ? 'pan' : 'orbit', two: null };
+      drag = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, live: false, mode: e.button === 2 || e.button === 1 || e.shiftKey ? 'pan' : 'orbit', two: null };
     } else if (drag) { drag.two = twoInfo(); drag.moved = 99; }
   }, { passive: true });
   const endPtr = (e) => {
+    if (hold.i >= 0) { holdRelease(e.type === 'pointercancel'); return; }
+    if (aim.on && e.pointerId === aim.id) {
+      aim.on = false;
+      root.classList.remove('is-aiming');
+      if (tip) tip.classList.remove('is-on');
+      if (e.type !== 'pointercancel') {
+        if (aim.pw > 0.02) { if (pool.shoot(aim.pw)) learned('orbit'); }
+        else if (rayAt(e.clientX, e.clientY).ray.intersectPlane(feltPlane, feltPt)) pool.aimAt(feltPt.x, feltPt.z); // un tocco: mira lì
+      }
+      return;
+    }
     if (!ptrs.has(e.pointerId)) return;
     ptrs.delete(e.pointerId);
     if (ptrs.size === 1 && drag) { drag.two = null; const [p] = ptrs.values(); void p; return; }
@@ -505,7 +574,7 @@ async function start() {
     const d = drag; drag = null;
     root.classList.remove('is-dragging');
     if (!d || e.type === 'pointercancel' || isUI(e.target)) return;
-    if (d.live || d.moved > 6 || performance.now() - d.t > 600 || nav.flight) return;
+    if (d.live || d.moved > 6 || e.timeStamp - d.t > 600 || nav.flight) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     // tocco singolo = clic; due tocchi ravvicinati su touch = "vai lì"
     const now = performance.now();
@@ -518,11 +587,11 @@ async function start() {
   window.addEventListener('pointercancel', endPtr);
   // il canvas lascia passare gli eventi: li riceve la pagina, tranne quelli sopra l'interfaccia
   window.addEventListener('contextmenu', (e) => { if (!isUI(e.target)) e.preventDefault(); });
-  window.addEventListener('dblclick', (e) => { if (!isUI(e.target) && !state.playing) goThere(e.clientX, e.clientY); });
+  window.addEventListener('dblclick', (e) => { if (!isUI(e.target) && !state.playing && !atTable() && !(mixer && mixer.isOpen())) goThere(e.clientX, e.clientY); });
   // rotella: avvicina verso il punto sotto il cursore (in Walk cammina avanti)
   window.addEventListener('wheel', (e) => {
     // sopra pannelli e menu la rotella li fa scorrere; altrove (anche sopra pin e barra) muove la camera
-    if ((e.target.closest && e.target.closest('.stop.is-on .panel__card, .menu, .play')) || state.playing || dive.on) return;
+    if ((e.target.closest && e.target.closest('.stop.is-on .panel__card, .menu, .play, .mixer')) || state.playing || dive.on || (mixer && mixer.isOpen()) || hold.i >= 0) return;
     e.preventDefault();
     interrupt();
     const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
@@ -566,14 +635,16 @@ async function start() {
     if (id !== STOPS[nav.active]?.id && !near(o)) { go(IDX[id]); return; }
     bump(visualOf(o), 0.94); setTimeout(() => bump(visualOf(o), hovered === o ? 1.05 : 1), 120);
     loadZone(id);
-    if (id === 'mind') runCode();
+    if (holdOf.has(o)) focusScreen(o);
+    else if (id === 'mind') runCode();
     else if (id === 'make') { const i = Z.make.items.indexOf(o.userData.item); if (i >= 0) selectCat(i); }
     else if (id === 'strategy') {
       if (o === Z.strategy.lamp.userData.bulb) toggleLamp();
       else if (o.userData.mood) setMood(o.userData.mood, o);
-    } else if (id === 'method') {
-      if (o === Z.method.cueBall) playAll();
-      else if (o.userData.ball) pot(o.userData.ball.userData.step);
+    } else if (id === 'bar') {
+      if (o === Z.bar.djPick) openConsole();
+      else if (o.userData.bottle) drinkWith(o.userData.bottle.userData.key);
+      else pickDrink(state.drink);
     } else if (id === 'work') showWork(state.work + 1);
     else if (id === 'lab') {
       if (o === Z.lab.buttons[0]) { arcadeBtn(0); showLab(state.lab - 1); }
@@ -641,97 +712,61 @@ async function start() {
     Z.strategy.lamp.userData.bulb.material = state.lampOn ? loft.M.bulb : loft.M.bulbOff;
   }
 
-  // 04 il metodo: quattro palle, quattro passi. Ogni passo è un tiro in buca
+  // 04 il metodo: un biliardo vero. Tira l'utente (trascinando indietro sul panno, o con potenza e "Shoot");
+  // ogni palla del metodo (1…4) che va in buca accende il suo passo
   const stepEls = $$('.js-step');
-  const M4 = Z.method;
-  const BR = M4.cueBall.geometry.boundingSphere?.radius || 0.038;
-  const v3 = () => new THREE.Vector3();
-  let shotQueue = Promise.resolve();
-  const rollTo = (ball, to, dur, ease = 'power2.out') => {
-    const from = ball.position.clone();
-    const d = to.clone().sub(from); d.y = 0;
-    const len = d.length();
-    const axis = new THREE.Vector3(d.z, 0, -d.x).normalize();
-    const q0 = ball.quaternion.clone(), st = { k: 0 };
-    return gsap.to(st, { k: 1, duration: dur, ease, onUpdate: () => {
-      ball.position.lerpVectors(from, to, st.k);
-      if (len > 1e-4) ball.quaternion.copy(q0).premultiply(new THREE.Quaternion().setFromAxisAngle(axis, (len * st.k) / BR));
-    } });
-  };
+  const powerEl = $('.js-power');
+  const poolMsg = $('.js-pool-msg');
   function markStep(i, v) {
     stepEls[i]?.classList.toggle('is-on', v);
     stepEls[i]?.setAttribute('aria-pressed', String(v));
   }
-  function shoot(i) {
-    return new Promise((res) => {
-      const ball = M4.balls[i], cb = M4.cueBall, stick = M4.cue;
-      // buca più vicina e punto di contatto
-      const pk = M4.pockets.reduce((a, p) => (p.distanceTo(ball.position) < a.distanceTo(ball.position) ? p : a));
-      const dir = v3().subVectors(pk, ball.position).setY(0).normalize();
-      const ghost = ball.position.clone().addScaledVector(dir, -BR * 2);
-      const aim = v3().subVectors(ghost, cb.position).setY(0);
-      const aimN = aim.clone().normalize();
-      const sink = pk.clone(); sink.y = ball.position.y;
-      markStep(i, true);
-      state.potted[i] = true;
-      if (reducedMotion) {
-        ball.visible = false; cb.position.copy(ghost); res(); return;
-      }
-      // la stecca si allinea dietro la bianca, carica e colpisce
-      const theta = Math.atan2(aimN.z, -aimN.x);
-      const at = (gap) => cb.position.clone().addScaledVector(aimN, -gap).setY(cb.position.y + 0.012);
-      const tl = gsap.timeline({ onComplete: res });
-      tl.to(stick.position, { x: at(0.2).x, y: at(0.2).y, z: at(0.2).z, duration: 0.55, ease: 'power2.inOut' }, 0)
-        .to(stick.rotation, { x: 0, y: theta, z: 0.09, duration: 0.55, ease: 'power2.inOut' }, 0)
-        .to(stick.position, { x: at(0.32).x, z: at(0.32).z, duration: 0.35, ease: 'sine.inOut' })
-        .to(stick.position, { x: at(0.012).x, z: at(0.012).z, duration: 0.09, ease: 'power3.in' })
-        .add(() => {
-          const t1 = Math.max(0.18, aim.length() * 0.55);
-          rollTo(cb, ghost, t1, 'power1.out');
-          setTimeout(() => {
-            // la bianca si ferma poco oltre, la colorata va in buca
-            const after = ghost.clone().addScaledVector(new THREE.Vector3(-dir.z, 0, dir.x), BR * (Math.random() < 0.5 ? 1.5 : -1.5));
-            rollTo(cb, after, 0.5, 'power3.out');
-            const tr = rollTo(ball, sink, Math.max(0.25, ball.position.distanceTo(sink) * 0.7), 'power1.in');
-            tr.eventCallback('onComplete', () => {
-              gsap.to(ball.position, { y: ball.position.y - 0.09, duration: 0.25, ease: 'power2.in', onComplete: () => { ball.visible = false; } });
-            });
-          }, t1 * 1000);
-        })
-        .to(stick.position, { x: at(0.5).x, z: at(0.5).z, y: at(0.5).y + 0.05, duration: 0.6, ease: 'power2.out' }, '+=0.15')
-        .to({}, { duration: 0.6 });
-    });
-  }
-  function pot(i) {
-    if (state.potted[i]) { respot(i); return; }
-    shotQueue = shotQueue.then(() => (state.potted[i] ? null : shoot(i)));
-  }
-  function respot(i) {
-    const b = M4.balls[i];
-    state.potted[i] = false; markStep(i, false);
-    gsap.killTweensOf(b.position);
-    b.visible = true;
-    b.position.copy(b.userData.home).setY(b.userData.home.y + (reducedMotion ? 0 : 0.25));
-    b.quaternion.copy(b.userData.homeQ);
-    if (!reducedMotion) gsap.to(b.position, { y: b.userData.home.y, duration: 0.7, ease: 'bounce.out' });
-  }
-  function playAll() {
-    for (let i = 0; i < 4; i++) if (!state.potted[i]) pot(i);
-  }
-  function rerack() {
-    shotQueue = Promise.resolve();
-    M4.balls.forEach((b, i) => { if (state.potted[i] || !b.position.equals(b.userData.home)) respot(i); });
-    const cb = M4.cueBall, h = M4.cue.userData.home;
-    gsap.killTweensOf(cb.position);
-    if (reducedMotion) cb.position.copy(cb.userData.home); else rollTo(cb, cb.userData.home, 0.8, 'power2.inOut');
-    gsap.to(M4.cue.position, { x: h.pos.x, y: h.pos.y, z: h.pos.z, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut' });
-    gsap.to(M4.cue.rotation, { x: h.rot.x, y: h.rot.y, z: h.rot.z, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut' });
-  }
-  stepEls.forEach((b, i) => {
-    b.addEventListener('click', () => pot(i));
+  const say = (t) => { if (poolMsg) poolMsg.textContent = t; };
+  // la barra della potenza si colora fino al cursore
+  const paintPower = () => powerEl?.style.setProperty('--p', `${((powerEl.value - powerEl.min) / (powerEl.max - powerEl.min)) * 100}%`);
+  powerEl?.addEventListener('input', paintPower); paintPower();
+  const pool = createBilliards({
+    gsap, zone: Z.method, reducedMotion,
+    audio: () => (sfx.isOn() && sfx.isRunning() ? sfx.bus() : null),
+    onPot: (b) => {
+      if (b.step < 0) return;
+      state.potted[b.step] = true; markStep(b.step, true);
+      const [k, v] = STEPS[b.step];
+      say(`${k} ${v}`);
+      live.textContent = `Ball ${b.step + 1} potted: ${k} ${v}`;
+    },
+    onScratch: () => say('Scratch: the white ball is back on its spot.'),
+    onRest: (r) => {
+      const n = state.potted.filter(Boolean).length;
+      if (n === 4) say('All four moves. That’s the method.');
+      else if (!r.potted.length && !r.scratch) say(n ? `${n} of 4. Keep going.` : 'Close. Aim for a numbered ball: 1, 2, 3 or 4.');
+    },
   });
-  $('.js-play-all')?.addEventListener('click', playAll);
+  function rerack() {
+    pool.rerack();
+    state.potted = [false, false, false, false];
+    stepEls.forEach((_, i) => markStep(i, false));
+    say('Fresh rack. Pull back on the table to shoot.');
+  }
+  // i passi del pannello mirano alla loro palla (il tiro resta tuo)
+  stepEls.forEach((b, i) => b.addEventListener('click', () => {
+    if (pool.isIn(i)) { say(`${STEPS[i][0]} already potted.`); return; }
+    if (pool.aimBall(i)) { pool.showGuide(true); say(`Aiming at ball ${i + 1}. Set the power and shoot.`); }
+  }));
+  $('.js-shoot')?.addEventListener('click', () => { if (!pool.shoot((Number(powerEl?.value) || 50) / 100)) say('Wait for the balls to stop.'); });
   $('.js-rerack')?.addEventListener('click', rerack);
+  // mira con il puntatore: punto del panno sotto il dito
+  const feltPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -pool.feltY);
+  const feltPt = new THREE.Vector3();
+  function feltAt(cx, cy) {
+    if (!rayAt(cx, cy).ray.intersectPlane(feltPlane, feltPt)) return null;
+    const bd = pool.bounds;
+    if (Math.abs(feltPt.x - bd.x) > bd.hw + 0.22 || Math.abs(feltPt.z - bd.z) > bd.hd + 0.22) return null;
+    return feltPt;
+  }
+  // il tavolo risponde quando sei lì: nell'area del metodo o vicino, senza volare né camminare
+  const atTable = () => !nav.flight && !dive.on && !rig.st.walk && !hold.cam.k && (nav.active === IDX.method || (camera.position.distanceTo(Z.method.anchor) < 6.2 && rig.cur.r < 7.5));
+  const aim = { on: false, id: -1, ax: 0, az: 0, pw: 0, len: 0 };
 
   // 05 portfolio e 06 esperimenti
   function fillItem(prefix, list, i) {
@@ -893,9 +928,242 @@ async function start() {
     }
   });
 
+  // 07 il bar: sei classici preparati sul bancone; poi due righe e ci si vede per un cocktail
+  const barCtl = createBar({ gsap, bar: Z.bar.bar, B: Z.bar.B, M: loft.M, reducedMotion, renderer, onServed: served });
+  // mentre il barista prepara, la camera scivola verso il bancone (il pannello resta aperto); torna al primo gesto
+  // o qualche secondo dopo il servizio
+  const barCam = { k: 0, want: 0, until: Infinity, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 38 };
+  Z.bar.bar.updateWorldMatrix(true, false);
+  Z.bar.bar.localToWorld(barCam.pos.set(-0.8, 2.0, 2.15));
+  Z.bar.bar.localToWorld(barCam.look.set(-0.05, 1.12, 0.22));
+  const barCamOff = (e) => { if (barCam.want && !isUI(e.target)) barCam.want = 0; };
+  ['wheel', 'pointerdown'].forEach((ev) => window.addEventListener(ev, barCamOff, { passive: true, capture: true }));
+  const drinkBtns = $$('.js-drink');
+  const recipeEl = $('.js-recipe'), drinkField = $('.js-drink-field'), orderEl = $('.js-order'), orderT = $('.js-order-t'), orderMsg = $('.js-order-msg');
+  state.drink = 0;
+  function paintDrink(i) {
+    drinkBtns.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+    if (recipeEl) recipeEl.textContent = DRINKS[i].recipe;
+    if (drinkField) drinkField.value = DRINKS[i].name;
+  }
+  function pickDrink(i) {
+    i = (i + DRINKS.length) % DRINKS.length;
+    state.drink = i;
+    paintDrink(i);
+    if (barCtl.state.busy) barCtl.state.tl?.progress(1);
+    barCtl.make(DRINKS[i].id);
+    if (!reducedMotion && nav.active === IDX.bar && !nav.flight) { barCam.want = 1; barCam.until = Infinity; }
+    if (orderT) orderT.textContent = `Mixing ${/^[AEIOU]/.test(DRINKS[i].name) ? "an" : "a"} ${DRINKS[i].name}…`;
+    orderEl?.classList.remove('is-ready');
+    if (tip && hovered) tip.textContent = tipText(hovered);
+  }
+  // una bottiglia: il prossimo classico che la usa
+  function drinkWith(key) {
+    for (let k = 1; k <= DRINKS.length; k++) { const i = (state.drink + k) % DRINKS.length; if (DRINKS[i].parts.some(([x]) => x === key)) { pickDrink(i); return; } }
+    pickDrink(state.drink);
+  }
+  function served(d) {
+    barCam.until = performance.now() / 1000 + 3.2;
+    if (orderT) orderT.textContent = `Your ${d.name} is ready. Now, the idea.`;
+    orderEl?.classList.add('is-ready');
+    live.textContent = `${d.name} served.`;
+  }
+  drinkBtns.forEach((b, k) => {
+    b.addEventListener('click', () => pickDrink(k));
+    b.addEventListener('keydown', (e) => {
+      const dd = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      if (!dd) return;
+      e.preventDefault(); e.stopPropagation();
+      const n = (k + dd + DRINKS.length) % DRINKS.length; pickDrink(n); drinkBtns[n].focus();
+    });
+  });
+  paintDrink(0);
+  // il modulo va a Netlify Forms (nessun indirizzo inventato: le richieste arrivano nel pannello del sito)
+  orderEl?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(orderEl);
+    if (fd.get('bot-field')) return;
+    const btn = $('button[type="submit"]', orderEl);
+    btn.disabled = true; orderMsg.textContent = 'Sending…'; orderMsg.dataset.state = '';
+    try {
+      const r = await fetch(orderEl.getAttribute('action') || '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fd).toString() });
+      if (!r.ok) throw new Error(String(r.status));
+      orderMsg.dataset.state = 'ok';
+      orderMsg.textContent = `Cheers, ${String(fd.get('name') || '').split(' ')[0] || 'friend'}. Your ${fd.get('drink') || 'cocktail'} order is in: we’ll write back to set the date.`;
+      orderEl.classList.add('is-sent');
+    } catch {
+      orderMsg.dataset.state = 'err';
+      orderMsg.textContent = 'It didn’t go through. Please try again in a moment.';
+    } finally { btn.disabled = false; }
+  });
+
+  // la console: la camera scende sui piatti e si apre il mixer vero
+  function openConsole() {
+    const dj = Z.bar.dj;
+    dj.updateWorldMatrix(true, false);
+    const look = dj.localToWorld(new THREE.Vector3(0.1, 0.95, 0));
+    const pos = dj.localToWorld(new THREE.Vector3(-0.35, 2.35, 2.75));
+    sfx.unlock();
+    // si apre la console: la musica parte, così piatti, fader e LED si muovono subito
+    if (sfx.isOn() && !bgm.state().playing) bgm.play();
+    flyTo({ pos, look, fov: 42 }, () => { if (mixer && !mixer.isOpen()) mixer.open(); });
+  }
+  // la console segue il mixer: piatti che girano, fader, manopole, LED, woofer
+  const DJ = Z.bar.dj.userData;
+  const djCh = ['drums', 'bass', 'harm', 'lead'];
+  const ledOn = [new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#f2cf5b'), new THREE.Color('#f2cf5b'), new THREE.Color('#ff3b47')].map((c) => c.multiplyScalar(2.2));
+  const ledOff = new THREE.Color('#1c1d22');
+  const djLvl = [0, 0, 0, 0];
+  let djSpin = 0, djEnergy = 0;
+  function updateConsole(dt) {
+    const st = bgm.state();
+    const play = st.playing && sfx.isOn();
+    djSpin += dt * (play ? 3.49 : 0);
+    DJ.jogs.forEach((j, k) => { j.rotation.y = -djSpin * (k ? 1.013 : 1); });
+    const D = bgm.desk;
+    DJ.faders.forEach((f, k) => { const z = 0.12 - D.fader[djCh[k]] * 0.12; f.position.z += (z - f.position.z) * Math.min(1, dt * 14); });
+    DJ.knobs.high.forEach((k) => { k.rotation.y = -D.high * 2.3; });
+    DJ.knobs.low.forEach((k) => { k.rotation.y = -D.low * 2.3; });
+    DJ.knobs.filter.forEach((k) => { k.rotation.y = -D.filter * 2.3; });
+    for (let c = 0; c < 4; c++) {
+      const l = play ? bgm.level(djCh[c]) : 0;
+      djLvl[c] += (l - djLvl[c]) * (l > djLvl[c] ? 0.6 : 0.15);
+      const lit = Math.round(djLvl[c] * 8);
+      for (let k = 0; k < 8; k++) DJ.leds.setColorAt(c * 8 + k, k < lit ? ledOn[k] : ledOff);
+    }
+    DJ.leds.instanceColor.needsUpdate = true;
+    const en = play ? bgm.energy() : 0;
+    djEnergy += (en - djEnergy) * Math.min(1, dt * 18);
+    DJ.cone.position.z = djEnergy * 0.025;
+  }
+
+  /* ---------------- click and hold sugli schermi: i ricordi di Massimo e Guglielmo ---------------- */
+  // Come nel sito 2Buttons: premendo uno schermo di Massimo (o lo storyboard di Guglielmo) l'anello si carica (1,1 s)
+  // e intanto la camera si avvicina allo schermo; a carica piena dal punto premuto escono i ricordi (world.js), con la
+  // loro musica (Massimo rock, Guglielmo house), finché si tiene premuto. Un clic breve avvicina la camera e basta.
+  const THEMES = { red: { c1: '#ff525c' }, blue: { c1: '#4f7dff' } };
+  const holdRing = $('.hold'), holdArc = $('.hold__arc', holdRing), holdLabel = $('.js-hold-t', holdRing);
+  if (holdLabel) holdLabel.textContent = touchUI ? 'Touch and hold' : 'Click and hold';
+  const hold = { i: -1, p: 0, open: false, tw: null, snd: null, sx: 0, sy: 0, touch: false, obj: null, t0: 0, cam: { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 40 } };
+  let covered = false;
+  const worlds = createWorlds({
+    THREE, gsap, sfx, isMobile, reducedMotion, webgl: true, music: bgm,
+    getTheme: () => ({ key: state.mood, ...THEMES[state.mood] }),
+    onCover: (on) => { covered = on; }, // a ricordi aperti il loft smette di disegnare
+    onClose: () => {},
+  });
+  const holdOf = new Map([[Z.mind.monitors[0], 0], [Z.mind.monitors[1], 0], [Z.strategy.board, 1]]);
+  const holdZone = ['mind', 'strategy'];
+  const canHold = (o) => !rig.st.walk && !nav.flight && (STOPS[nav.active]?.id === holdZone[holdOf.get(o)] || (camera.position.distanceTo(o.getWorldPosition(tmpN)) < 7.2 && rig.cur.r < 7.5));
+  // davanti allo schermo, alla distanza giusta per riempire la vista
+  function screenPose(o) {
+    o.updateWorldMatrix(true, false);
+    const c = o.getWorldPosition(new THREE.Vector3());
+    const n = new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
+    const dist = holdOf.get(o) ? 1.15 : 0.78;
+    return { pos: c.clone().addScaledVector(n, dist).add(new THREE.Vector3(0, 0.04, 0)), look: c, fov: 40 };
+  }
+  let ringOn = false;
+  const ringShow = (on) => {
+    if (on === ringOn || !holdRing) return;
+    ringOn = on;
+    gsap.to(holdRing, { scale: on ? 1 : 0.4, autoAlpha: on ? 1 : 0, duration: on ? 0.45 : 0.25, ease: on ? 'back.out(1.8)' : 'power2.in', overwrite: 'auto' });
+  };
+  const rqx = holdRing ? gsap.quickTo(holdRing, 'x', { duration: 0.35, ease: 'power3' }) : () => {};
+  const rqy = holdRing ? gsap.quickTo(holdRing, 'y', { duration: 0.35, ease: 'power3' }) : () => {};
+  const ringTo = (x, y) => { rqx(x); rqy(y); };
+  const memBtns = $$('.js-mem');
+  const setArc = () => { if (holdArc) holdArc.style.strokeDashoffset = String(1 - hold.p); memBtns.forEach((b) => b.style.setProperty('--k', Number(b.dataset.world) === hold.i ? hold.p.toFixed(3) : '0')); };
+  function holdPress(i, o, x, y, touch) {
+    if (hold.i >= 0) return;
+    interrupt();
+    hold.i = i; hold.obj = o; hold.open = false; hold.sx = x; hold.sy = y; hold.touch = touch; hold.t0 = performance.now();
+    const P = screenPose(o);
+    hold.cam.pos.copy(P.pos); hold.cam.look.copy(P.look); hold.cam.fov = P.fov;
+    gsap.set(holdRing, { x, y }); ringOn = false; ringShow(true);
+    holdRing.classList.add('is-hold');
+    setHover(null);
+    worlds.preload(i);
+    sfx.unlock();
+    hold.snd = sfx.holdStart ? sfx.holdStart(state.mood) : null;
+    const dur = reducedMotion ? 0.5 : 1.1;
+    gsap.killTweensOf(hold); gsap.killTweensOf(hold.cam);
+    hold.tw = gsap.timeline()
+      .to(hold, { p: 1, duration: dur * (1 - hold.p), ease: 'none', onUpdate: setArc }, 0)
+      .to(hold.cam, { k: 1, duration: dur, ease: 'power2.inOut' }, 0)
+      .add(() => holdEnter(i, x, y));
+  }
+  function holdEnter(i, x, y) {
+    hold.open = true; hold.tw = null;
+    if (hold.snd) { hold.snd.stop(true); hold.snd = null; }
+    ringShow(false); holdRing.classList.remove('is-hold');
+    if (i === 0) runCode();
+    worlds.open(i, x, y);
+  }
+  function holdRelease(cancel = false) {
+    if (hold.i < 0) return;
+    const quick = !cancel && !hold.open && performance.now() - hold.t0 < 350;
+    const o = hold.obj;
+    hold.i = -1; hold.obj = null;
+    if (hold.tw) { hold.tw.kill(); hold.tw = null; }
+    if (hold.snd) { hold.snd.stop(); hold.snd = null; }
+    holdRing.classList.remove('is-hold');
+    gsap.to(hold, { p: 0, duration: 0.35, ease: 'power2.out', onUpdate: setArc });
+    if (hold.open) { hold.open = false; worlds.close(); }
+    if (hold.touch || cancel) ringShow(false);
+    if (quick && o) { focusScreen(o); return; }
+    gsap.to(hold.cam, { k: 0, duration: reducedMotion ? 0.2 : 1.0, ease: 'power2.inOut', overwrite: true });
+  }
+  // clic breve su uno schermo: la camera si ferma davanti e i controlli ripartono da lì
+  function focusScreen(o) {
+    const P = screenPose(o);
+    hold.cam.pos.copy(P.pos); hold.cam.look.copy(P.look); hold.cam.fov = P.fov;
+    if (holdOf.get(o) === 0) runCode();
+    loadZone(holdZone[holdOf.get(o)]);
+    gsap.to(hold.cam, { k: 1, duration: reducedMotion ? 0.01 : 1.0, ease: 'power2.inOut', overwrite: true, onComplete: () => {
+      rig.setPose(P.pos, P.look, P.fov, true); rig.update(0); rig.apply(cur.pos, cur.look); cur.fov = rig.cur.fov; hold.cam.k = 0;
+    } });
+  }
+  window.addEventListener('blur', () => holdRelease(true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) holdRelease(true); });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') holdRelease(true); });
+  window.addEventListener('touchmove', (e) => { if (hold.open) e.preventDefault(); }, { passive: false });
+  // da tastiera (e con un dito sul pannello): i bottoni "Hold" dei pannelli
+  $$('.js-mem').forEach((btn) => {
+    const i = Number(btn.dataset.world);
+    const o = i ? Z.strategy.board : Z.mind.monitors[0];
+    const center = () => { const [x, y] = screenOf(o); return [clamp(x, 40, innerWidth - 40), clamp(y, 40, innerHeight - 40)]; };
+    btn.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (e.repeat || hold.i >= 0) return;
+      const [x, y] = center(); holdPress(i, o, x, y, false);
+    });
+    btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); holdRelease(); } });
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); const [x, y] = center(); holdPress(i, o, x, y, e.pointerType === 'touch'); });
+    btn.addEventListener('click', (e) => e.preventDefault());
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // lo storyboard di Guglielmo: le sue schermate (le stesse dei ricordi), una ogni pochi secondi
+  const boardMat = new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false });
+  Z.strategy.board.material = boardMat;
+  const board = { tex: [], i: 0, t: 0, loaded: false };
+  function loadBoard() {
+    if (board.loaded) return;
+    board.loaded = true;
+    const L = new THREE.TextureLoader();
+    for (let k = 1; k <= 16; k++) {
+      const t = L.load(`media/mem/g${pad(k)}.webp`, () => { if (!boardMat.map) { boardMat.map = t; boardMat.needsUpdate = true; } });
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      board.tex.push(t);
+    }
+  }
+
   let workLoaded = false, labLoaded = false;
   // i contenuti pesanti (copertine, video del cabinato) si caricano la prima volta che ci si avvicina
   function loadZone(id) {
+    if (id === 'strategy') loadBoard();
     if (id === 'work' && !workLoaded) { workLoaded = true; showWork(0); ws.preload(WORK.slice(1).map((w) => w.cover)); }
     if (id === 'lab' && !labLoaded) { labLoaded = true; showLab(0); }
   }
@@ -960,7 +1228,7 @@ async function start() {
     const ud = k('KeyR') - k('KeyF');
     if (ud && !walk) rig.dolly(Math.exp(-ud * dt * 1.6));
   }
-  let screensAcc = 0, catTimer = 0;
+  let screensAcc = 0, catTimer = 0, guideOn = false;
   // qualità adattiva: se i frame restano lenti si spengono, uno alla volta, gli effetti più costosi
   const fx = { level: 0, ema: 16, last: performance.now(), since: performance.now() + 2500 };
   const shadowsOn = renderer.shadowMap.enabled;
@@ -985,7 +1253,7 @@ async function start() {
   exp.fx = fx;
 
   stage.onFrame((t, dt, pointer) => {
-    if (!rendering) return; // dentro l'esperimento il loft non si disegna
+    if (!rendering || covered) return; // dentro l'esperimento (o sotto i ricordi) il loft non si disegna
     adapt();
     // posa della camera: tuffo nello schermo, volo verso un'area, oppure i controlli liberi
     if (dive.on) {
@@ -998,9 +1266,9 @@ async function start() {
       if (nav.active !== -1) setActive(-1); // il pannello si chiude mentre si entra nello schermo
     } else if (nav.flight) {
       const F = nav.flight;
-      blend(F.from, poses[F.to], F.st.e, cur, 0.28);
-      nav.s = F.from.s + (F.to - F.from.s) * F.st.e;
-      cur.panel += ((F.st.e > 0.7 ? STOPS[F.to].panel : 0) - cur.panel) * Math.min(1, dt * 6);
+      blend(F.from, F.pose || poses[F.to], F.st.e, cur, F.pose ? 0.12 : 0.28);
+      if (F.to >= 0) nav.s = F.from.s + (F.to - F.from.s) * F.st.e;
+      cur.panel += ((F.to >= 0 && F.st.e > 0.7 ? STOPS[F.to].panel : 0) - cur.panel) * Math.min(1, dt * 6);
       if (nav.active !== -1) setActive(-1);
     } else {
       steer(dt);
@@ -1011,13 +1279,21 @@ async function start() {
       // ci si allontana dall'area: il pannello si chiude e la navigazione resta libera
       if (nav.active >= 0) {
         const P = poses[nav.active], r0 = P.pos.distanceTo(P.look);
-        const far = rig.goal.target.distanceTo(P.look) > Math.max(1.4, r0 * 0.3) || rig.goal.r > r0 * 2.2 || rig.goal.r < r0 * 0.35 || rig.st.walk;
+        const far = rig.goal.target.distanceTo(P.look) > Math.max(1.4, r0 * 0.3) || rig.goal.r > r0 * 2.2 || rig.goal.r < Math.min(r0 * 0.35, 0.5) || rig.st.walk;
         if (far) setActive(-1);
       } else if (!rig.st.walk && rig.goal.r > poses[0].pos.distanceTo(poses[0].look) * 0.8 && rig.goal.target.distanceTo(poses[0].look) < 4) {
         nav.s = 0; setActive(0); // allontanandosi si torna alla vista d'insieme
       }
       cur.panel += ((nav.active >= 0 ? STOPS[nav.active].panel : 0) - cur.panel) * Math.min(1, dt * 5);
     }
+
+    // tenendo premuto uno schermo la camera gli si avvicina (e torna indietro lasciando)
+    const hk = hold.cam.k;
+    if (hk > 0.0001) { const e = hk; cur.pos.lerp(hold.cam.pos, e); cur.look.lerp(hold.cam.look, e); cur.fov += (hold.cam.fov - cur.fov) * e; }
+    // al bar, durante la preparazione del drink
+    if (barCam.want && (performance.now() / 1000 > barCam.until || nav.active !== IDX.bar || nav.flight)) barCam.want = 0;
+    barCam.k += (barCam.want - barCam.k) * Math.min(1, dt * (barCam.want ? 1.5 : 2.2));
+    if (barCam.k > 0.0001) { const e = smooth(Math.min(1, barCam.k)); cur.pos.lerp(barCam.pos, e); cur.look.lerp(barCam.look, e); cur.fov += (barCam.fov - cur.fov) * e; }
 
     // posa sulla camera, con una lieve oscillazione casuale come nell'esempio pmndrs
     const ov = 1 - cur.panel;
@@ -1031,8 +1307,10 @@ async function start() {
     camera.fov = cur.fov;
     // spazio per il pannello: a destra su desktop, in basso su telefono
     const W = innerWidth, H = innerHeight;
-    const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1);
-    if (W >= 900) camera.setViewOffset(W, H, po * Math.min(260, W * 0.17), 0, W, H);
+    const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1) * (1 - hk);
+    // col mixer aperto la console resta visibile a sinistra del banco
+    cur.mx += ((mixer && mixer.isOpen() ? 1 : 0) - cur.mx) * Math.min(1, dt * 4);
+    if (W >= 900) camera.setViewOffset(W, H, Math.max(po * Math.min(260, W * 0.17), cur.mx * W * 0.3), 0, W, H);
     else camera.setViewOffset(W, H, 0, po * H * (W > H ? 0.08 : 0.2), W, H);
     camera.updateProjectionMatrix();
 
@@ -1063,6 +1341,18 @@ async function start() {
       screensAcc = 0;
     }
     ws.update(t, workLoaded ? 1 : 0);
+    // biliardo, bar e console
+    pool.update(dt);
+    const want = atTable() && pool.ready();
+    if (want !== guideOn && !aim.on) { guideOn = want; pool.showGuide(want); }
+    const nearBar = camera.position.distanceTo(Z.bar.anchor) < 9 || rig.cur.r > 8;
+    if (nearBar) updateConsole(dt);
+    // lo storyboard cambia schermata ogni pochi secondi
+    if (!board.loaded && camera.position.distanceTo(Z.strategy.anchor) < 9) loadBoard();
+    if (board.loaded) {
+      board.t += dt;
+      if (board.t > 3.2) { board.t = 0; board.i = (board.i + 1) % board.tex.length; const tx = board.tex[board.i]; if (tx.image) { boardMat.map = tx; boardMat.needsUpdate = true; } }
+    }
     crt.update(t, labLoaded ? 1 : 0);
 
     // marcatori a terra e pin: solo nella vista d'insieme
@@ -1093,8 +1383,21 @@ async function start() {
     // hover sugli oggetti 3D (solo mouse)
     if (lastMove) {
       const e = lastMove; lastMove = null;
-      if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && !dive.on && !(drag && drag.live) && menu.hidden) setHover(hit(e.clientX, e.clientY)); else setHover(null);
-      if (tip && hovered) tip.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`;
+      let felt = null;
+      if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && !dive.on && !(drag && drag.live) && menu.hidden && hold.i < 0 && !aim.on && !(mixer && mixer.isOpen())) {
+        const o = hit(e.clientX, e.clientY);
+        setHover(o);
+        // sopra uno schermo di Massimo o di Guglielmo: il cerchio "Click and hold"
+        const onScreen = !!(o && holdOf.has(o) && canHold(o));
+        ringShow(onScreen);
+        if (onScreen) ringTo(e.clientX, e.clientY);
+        // sopra il panno: la stecca segue il puntatore
+        if (!o && atTable() && pool.ready()) { felt = feltAt(e.clientX, e.clientY); if (felt) pool.aimAt(felt.x, felt.z); }
+      } else if (hold.i < 0 && !aim.on) { setHover(null); ringShow(false); }
+      root.classList.toggle('is-aiming', !!felt || aim.on);
+      if (felt && tip && !hovered) { tip.textContent = 'Press and pull back to shoot'; tip.classList.add('is-on'); }
+      else if (!hovered && !aim.on && tip) tip.classList.remove('is-on');
+      if (tip && (hovered || felt)) tip.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`;
     }
 
     // ombre: la stanza è quasi ferma, si ricalcolano un frame su tre (su uno di dieci se la qualità è scesa)
@@ -1139,7 +1442,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pot, playAll, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens };
+  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

@@ -11,7 +11,8 @@ import { DETAIL, rbox, lathe, rcyl, rrect, extrude, tube, sph, cyl, torus, mk, g
 import * as F from './models/furniture.js';
 import { person, animatePerson } from './models/people.js';
 import { arcadeCabinet, pinball, arcadeMaterials } from './models/arcade.js';
-import { poolTable, rack, cue, ballMaterial, BALL_R, TABLE } from './models/pool.js';
+import { poolTable, cue, ballMaterial, BALL_R } from './models/pool.js';
+import { buildBar, djConsole, barMaterials } from './models/bar.js';
 import { createReflector } from './reflect.js';
 
 export const COLORS = { red: '#ff3b47', blue: '#3461ff', paper: '#f3f2ee', ink: '#060607', bg: '#dcdbe4' };
@@ -435,9 +436,18 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     guglielmo.position.set(C[0] - 0.98, 0.56, C[1] - 0.12); guglielmo.rotation.y = 0.62; g.add(guglielmo);
     const globeLight = new THREE.PointLight('#ffe2b8', 1.4, 2.6, 1.8); globeLight.position.set(C[0] - 0.08, 0.75, C[1] + 0.22); scene.add(globeLight);
     lights.globeLight = globeLight;
+    // lo schermo degli storyboard di Guglielmo, su un cavalletto accanto alla sua poltrona
+    const easel = group(g, [-1.62, 0, -2.95], [0, 0.77, 0]);
+    for (const sx of [-1, 1]) mk(rbox(0.035, 1.72, 0.035, 0.012, 2), M.black, { parent: easel, pos: [sx * 0.38, 0.86, 0.02], rot: [0.1, 0, sx * -0.06] });
+    mk(rbox(0.035, 1.6, 0.035, 0.012, 2), M.black, { parent: easel, pos: [0, 0.78, -0.22], rot: [-0.28, 0, 0] });
+    mk(rbox(0.86, 0.035, 0.08, 0.012, 2), M.black, { parent: easel, pos: [0, 0.92, 0.06] });
+    const sbFrame = group(easel, [0, 1.3, 0.05], [-0.1, 0, 0]);
+    mk(rbox(1.04, 0.66, 0.045, 0.02, 4), M.black, { parent: sbFrame });
+    const sbScreen = mk(new THREE.PlaneGeometry(0.98, 0.6125), M.screenOff, { parent: sbFrame, pos: [0, 0, 0.0235], cast: false, dynamic: true });
+    sbFrame.userData.dynamic = true;
     const proxy = proxyBox(4.2, 2.6, 2.8, [C[0], 1.3, C[1]]);
     g.add(proxy);
-    zones.strategy = { group: g, anchor: new THREE.Vector3(C[0], 1.9, C[1]), proxy, lamp, person: guglielmo, buttons: [btnRed, btnBlue], picks: [btnRed, btnBlue, lamp.userData.bulb] };
+    zones.strategy = { group: g, anchor: new THREE.Vector3(C[0], 1.9, C[1]), proxy, lamp, person: guglielmo, buttons: [btnRed, btnBlue], board: sbScreen, picks: [btnRed, btnBlue, lamp.userData.bulb, sbScreen] };
   }
   progress(0.6);
 
@@ -451,7 +461,16 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const ballMats = new Map();
     const bm = (n) => { if (!ballMats.has(n)) ballMats.set(n, ballMaterial(n)); return ballMats.get(n); };
     const yB = table.userData.surfaceY + 0.025;
-    const rk = rack(bm); rk.position.set(T0[0] + 0.55, yB, T0[1] - 0.18); rk.userData.dynamic = true; g.add(rk);
+    // il triangolo: dieci palle vere (5…14), si muovono come le altre
+    const rackBalls = [];
+    {
+      const r = BALL_R; let k = 5;
+      for (let row = 0; row < 4; row++) for (let i = 0; i <= row; i++) {
+        const b = mk(sph(r, 36, 26), bm(k), { parent: g, pos: [T0[0] + 0.55 + row * r * 1.75, yB, T0[1] - 0.18 + (i - row / 2) * r * 2.02], rot: [Math.random() * 6, Math.random() * 6, 0], dynamic: true });
+        b.userData.n = k++;
+        rackBalls.push(b);
+      }
+    }
     // le quattro palle del metodo e la bianca
     const ballGeo = sph(BALL_R, 40, 30);
     const spots = [[-0.55, -0.3], [-0.15, 0.32], [0.2, -0.38], [-0.75, 0.25]];
@@ -465,12 +484,11 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const stick = cue(M); stick.position.set(T0[0] - 1.6, yB + 0.06, T0[1] + 0.55); stick.rotation.y = 0.35; stick.rotation.z = 0.06; g.add(stick);
     stick.userData.home = { pos: stick.position.clone(), rot: stick.rotation.clone() };
     // sgabelli ai lati
-    for (const [x, z] of [[T0[0] + 2.1, T0[1] + 0.9], [T0[0] - 2.1, T0[1] - 0.9]]) { const s = F.stool(M); s.position.set(x, 0.025, z); g.add(s); }
+    for (const [x, z] of [[T0[0] + 2.05, T0[1] - 0.6], [T0[0] - 2.1, T0[1] - 0.9]]) { const s = F.stool(M); s.position.set(x, 0.025, z); g.add(s); }
     const pockets = table.userData.pockets.map((p) => p.clone().add(new THREE.Vector3(T0[0], 0.025, T0[1])));
     const proxy = proxyBox(3.0, 1.2, 1.9, [T0[0], 0.6, T0[1]]);
     g.add(proxy);
-    const ballProxies = balls.map((b) => { const p = proxyBox(0.16, 0.16, 0.16, [0, 0, 0]); b.add(p); p.userData.ball = b; return p; });
-    zones.method = { group: g, anchor: new THREE.Vector3(T0[0], 1.5, T0[1]), proxy, balls, cueBall, cue: stick, pockets, surfaceY: yB, center: new THREE.Vector3(T0[0], yB, T0[1]), picks: [...ballProxies, cueBall] };
+    zones.method = { group: g, anchor: new THREE.Vector3(T0[0], 1.5, T0[1]), proxy, balls, rackBalls, cueBall, cue: stick, pockets, surfaceY: yB, center: new THREE.Vector3(T0[0], yB, T0[1]), picks: [] };
   }
   progress(0.7);
 
@@ -538,6 +556,37 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const pinPick = proxyBox(0.75, 0.6, 1.4, [0, 0.95, 0]); pb.add(pinPick);
     zones.lab = { group: g, anchor: new THREE.Vector3(7.0, 2.25, 0.35), proxy, crt: ud.crt, crtGlass: ud.glass, bezel: ud.bezel, arcade: ar, fwd, buttons: [ud.prev, ud.next], caps: [ud.prevCap, ud.nextCap], stick: ud.stick, marquee: ud.marquee, neon, neonMat, pinball: pb, pinPick, picks: [ud.prev, ud.next, ud.crt, pinPick] };
   }
+  progress(0.85);
+
+  /* ---- 07 THE BAR: bancone a isola, parete delle bottiglie, console DJ ---- */
+  {
+    const B = barMaterials();
+    const g = group(root);
+    const bar = buildBar(M, B);
+    bar.position.set(4.4, 0, 3.3);
+    g.add(bar);
+    const bu = bar.userData;
+    // insegna al neon sopra la parete delle bottiglie
+    const sign = neonText(fontLight, ['Let’s talk.'], 0.26, B.ledWarm, { r: 0.008 });
+    sign.position.set(0, 2.9, -0.62);
+    bar.add(sign);
+    // luce dell'onice sulle bottiglie e sul bancone, più una calda dall'alto
+    const onyxLight = new THREE.RectAreaLight('#ffc27a', quality.tier === 'low' ? 1.5 : 3.2, 2.9, 1.5);
+    onyxLight.position.set(4.4, 1.72, 2.52); onyxLight.lookAt(4.4, 1.5, 6);
+    scene.add(onyxLight);
+    const barLight = new THREE.PointLight('#ffd2a0', 2.4, 4.2, 1.6); barLight.position.set(4.4, 2.5, 4.1); scene.add(barLight);
+    lights.bar = barLight;
+    // console DJ accanto, con la cassa verso la parete
+    const dj = djConsole(M, B);
+    dj.position.set(6.72, 0, 2.95);
+    g.add(dj);
+    const djPick = proxyBox(1.3, 0.3, 0.7, [0, 1.0, 0.02]); dj.add(djPick);
+    const glassPick = proxyBox(2.6, 0.5, 0.5, [0, 1.3, 0.62]); bar.add(glassPick);
+    const heroPicks = Object.values(bu.heroes).map((h) => { const p = proxyBox(0.1, 0.36, 0.1, [0, 0.18, 0]); h.add(p); p.userData.bottle = h; return p; });
+    const proxy = proxyBox(4.6, 2.8, 2.6, [5.0, 1.4, 3.4]);
+    g.add(proxy);
+    zones.bar = { group: g, anchor: new THREE.Vector3(4.6, 2.9, 3.0), proxy, bar, dj, djPick, glassPick, heroPicks, B, ledMood: B.ledMood, picks: [djPick, glassPick, ...heroPicks] };
+  }
   progress(0.88);
 
   /* ---------- polvere nella luce della finestra ---------- */
@@ -577,7 +626,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     ctx.beginPath(); ctx.arc(w / 2, w / 2, w * 0.46, 0, Math.PI * 2); ctx.stroke();
   });
   const markers = {};
-  const markAt = { mind: [-6.4, 1.6, 2.2, 0.03], make: [-4.75, -3.65, 1.3, 0.03], strategy: [0.25, -3.0, 3.6, 0.04], method: [0.2, 1.75, 3.4, 0.04], work: [5.65, -3.6, 2.6, 0.2], lab: [6.4, 0.35, 2.0, 0.03] };
+  const markAt = { mind: [-6.4, 1.6, 2.2, 0.03], make: [-4.75, -3.65, 1.3, 0.03], strategy: [0.25, -3.0, 3.6, 0.04], method: [0.2, 1.75, 3.4, 0.04], work: [5.65, -3.6, 2.6, 0.2], lab: [6.4, 0.35, 2.0, 0.03], bar: [4.9, 4.3, 2.4, 0.03] };
   Object.entries(markAt).forEach(([k, [x, z, s, y]]) => {
     const m = mk(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: markTex, color: COLORS.paper, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), { pos: [x, y, z], rot: [-Math.PI / 2, 0, 0], parent: root, cast: false, receive: false, dynamic: true });
     m.userData.noAO = true;
@@ -607,6 +656,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     lights.moodLight.color.copy(moodColor);
     zones.make.ringMat.color.copy(moodColor).multiplyScalar(3);
     zones.lab.neonMat.color.copy(moodColor).lerp(white, 0.7).multiplyScalar(4.2);
+    zones.bar.ledMood.color.copy(moodColor).multiplyScalar(4);
     dustMat.uniforms.uTime.value = t;
     wobble.value = t;
     dustMat.uniforms.uPx.value = renderer.getPixelRatio();
