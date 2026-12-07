@@ -15,11 +15,15 @@ import { createPipeline } from './post.js';
 import { createRig } from './controls.js';
 import { createBilliards } from './billiards.js';
 import { createBar, DRINKS } from './cocktail.js';
+import { createBarman } from './barman.js';
 import { INGREDIENTS } from './models/bar.js';
 import * as sfx from './sound.js';
+import * as lsfx from './loftsfx.js';
 import { createMusic } from './music.js';
 import { setupMixer } from './mixer.js';
 import { createWorlds } from './world.js';
+import { createPinball } from './pinball.js';
+import { createCuePlayer } from './cueplayer.js';
 
 /* ---------------- dati ---------------- */
 const STOPS = [
@@ -90,13 +94,43 @@ async function start() {
   mixer = setupMixer({ gsap, sfx, music: bgm, btn: $('.js-sound'), reducedMotion, isMobile });
   sfx.setupToggle($('.js-sound'), { onOpen: () => mixer && mixer.toggle() });
   const loader = $('.loader');
-  const bar = $('.loader__bar i');
   const pct = $('[data-loader-pct]');
-  const progress = (v) => { if (bar) bar.style.transform = `scaleX(${v})`; if (pct) pct.textContent = pad(Math.round(v * 100)); };
+  const lbs = $$('.lb');
+  const tagEl = $('.js-loader-tag');
+  // i due bottoni del logo si riempiono col caricamento; sotto, cosa si sta accendendo nello studio
+  const TAGS = [[0, 'Opening the studio'], [0.2, 'Switching on the lamps'], [0.42, 'Racking the balls'], [0.6, 'Planting the park'], [0.75, 'Chilling the gin'], [0.88, 'Booting the arcade']];
+  const progress = (v) => {
+    lbs.forEach((b) => b.style.setProperty('--p', v.toFixed(3)));
+    if (pct) pct.textContent = pad(Math.round(v * 100));
+    if (tagEl) { const t = TAGS.filter(([k]) => v >= k).pop()[1]; if (tagEl.textContent !== t) tagEl.textContent = t; }
+  };
   const reveal = () => {
     root.classList.add('is-ready');
     if (loader) gsap.to(loader, { autoAlpha: 0, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut', delay: 0.15, onComplete: () => loader.remove() });
   };
+  // la porta: a caricamento finito si entra con un gesto (con o senza suono). Il gesto sblocca l'audio del browser,
+  // così da subito suona tutto. Nei test automatici (webdriver) si entra da soli, in silenzio.
+  const enterGate = () => new Promise((resolve) => {
+    const wrap = $('.js-enter-wrap');
+    if (!loader || !wrap || navigator.webdriver || new URLSearchParams(location.search).has('enter')) { reveal(); resolve(); return; }
+    loader.classList.add('is-loaded');
+    wrap.hidden = false;
+    $('.js-enter', wrap).focus();
+    $$('.js-enter', wrap).forEach((b) => b.addEventListener('click', () => {
+      const on = b.dataset.sound === 'on';
+      if (on !== sfx.isOn()) sfx.setEnabled(on); else sfx.unlock();
+      setTimeout(() => { lsfx.success(); }, 60);
+      // entrando col suono parte la musica del loft (si regola e si spegne dal mixer)
+      if (on) setTimeout(() => { if (sfx.isOn() && !bgm.state().playing) bgm.play(); }, 1400);
+      root.classList.add('is-ready');
+      if (reducedMotion) { loader.remove(); resolve(); return; }
+      // i due bottoni si gonfiano e la porta si apre in un cerchio dal bottone premuto
+      const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      gsap.to(lbs, { scale: 1.25, duration: 0.5, ease: 'back.out(3)', stagger: 0.06 });
+      gsap.fromTo(loader, { clipPath: `circle(150% at ${cx}px ${cy}px)` }, { clipPath: `circle(0% at ${cx}px ${cy}px)`, duration: 1.1, ease: 'expo.inOut', delay: 0.25, onComplete: () => loader.remove() });
+      setTimeout(resolve, 450);
+    }, { once: true }));
+  });
 
   const track = $('.track');
   if (!webglAvailable()) {
@@ -235,7 +269,8 @@ async function start() {
     if (rig.st.walk) setWalk(false);
     if (nav.flight) nav.flight.tween.kill();
     const from = { pos: cur.pos.clone(), look: cur.look.clone(), fov: cur.fov, s: nav.s };
-    const done = () => { nav.flight = null; land(i); if (then) then(); };
+    const done = () => { nav.flight = null; land(i); lsfx.land(i); if (then) then(); };
+    lsfx.fly(i);
     if (reducedMotion) {
       gsap.to(lens.uniforms.uFade, { value: 1, duration: 0.18, onComplete: () => { done(); gsap.to(lens.uniforms.uFade, { value: 0, duration: 0.25 }); } });
       return;
@@ -258,6 +293,7 @@ async function start() {
     if (rig.st.walk) setWalk(false);
     if (nav.flight) nav.flight.tween.kill();
     setActive(-1);
+    lsfx.fly();
     const from = { pos: cur.pos.clone(), look: cur.look.clone(), fov: cur.fov, s: nav.s };
     const done = () => { nav.flight = null; rig.setPose(P.pos, P.look, P.fov, true); rig.update(0); rig.apply(cur.pos, cur.look); cur.fov = rig.cur.fov; if (then) then(); };
     if (reducedMotion) { done(); return; }
@@ -353,12 +389,38 @@ async function start() {
   const menu = $('.menu');
   const menuBtn = $('.js-menu');
   const openMenu = (v) => {
+    if (v === menu.hidden) lsfx.menu(v);
     menu.hidden = !v; menuBtn.setAttribute('aria-expanded', String(v));
     if (v) { gsap.fromTo($$('.menu li', menu), { autoAlpha: 0, x: 18 }, { autoAlpha: 1, x: 0, stagger: 0.035, duration: 0.5, ease: 'expo.out' }); $('.menu button', menu)?.focus(); }
   };
   menuBtn.addEventListener('click', () => openMenu(menu.hidden));
   $$('[data-go]').forEach((b) => b.addEventListener('click', () => { const i = IDX[b.dataset.go]; if (i === undefined) return; openMenu(false); go(i); }));
   const atIdx = () => (nav.active >= 0 ? nav.active : Math.round(nav.s));
+  // suoni dell'interfaccia, per delega: passaggio e clic su ogni bottone, link, scheda e pin; cursori e campi
+  {
+    const SEL = 'button, a[href], [role="radio"], [role="tab"], select, .pin, input[type="range"], .js-mem';
+    let overEl = null;
+    document.addEventListener('pointerover', (e) => {
+      const el = e.target.closest ? e.target.closest(SEL) : null;
+      if (el && el !== overEl && e.pointerType === 'mouse' && !el.disabled) lsfx.uiHover();
+      overEl = el;
+    }, { passive: true });
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest ? e.target.closest(SEL) : null;
+      if (!el || el.matches('.js-menu, .js-enter, input[type="range"], .js-mem') || el.dataset.sfx === 'off') return;
+      lsfx.uiClick(el.matches('[type="submit"], .btn--primary, .js-play, .js-shoot'));
+    }, true);
+    let lastRange = 0;
+    document.addEventListener('input', (e) => {
+      if (!e.target.matches('input[type="range"]')) return;
+      const now = performance.now(); if (now - lastRange < 40) return; lastRange = now;
+      lsfx.score(Math.round(e.target.value / 10));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.target.matches && e.target.matches('input:not([type="range"]), textarea') && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter')) lsfx.type();
+      else if (e.key === 'Tab') lsfx.uiHover();
+    });
+  }
   $$('.js-prev').forEach((b) => b.addEventListener('click', () => go(atIdx() - 1)));
   $$('.js-next').forEach((b) => b.addEventListener('click', () => go(atIdx() + 1)));
 
@@ -475,7 +537,7 @@ async function start() {
     if (hovered) bump(visualOf(hovered), 1);
     hovered = o;
     root.classList.toggle('is-picking', !!o);
-    if (o) bump(visualOf(o), o.userData.ball ? 1.12 : 1.05);
+    if (o) { bump(visualOf(o), o.userData.ball ? 1.12 : 1.05); lsfx.hover3D(); }
     const zid = o && (proxyOf.get(o) || zoneOf.get(o));
     pins.forEach((p) => p.el.classList.toggle('is-hover', p.id === zid));
     if (tip) { tip.textContent = o ? tipText(o) : ''; tip.classList.toggle('is-on', !!o); }
@@ -505,13 +567,11 @@ async function start() {
       return;
     }
     if (aim.on && e.pointerId === aim.id) {
-      // tira indietro: la direzione è opposta al trascinamento, la potenza cresce con la distanza
+      // mentre carica si può ancora correggere la mira: la bianca va verso il punto indicato
+      ringTo(e.clientX, e.clientY);
       if (!rayAt(e.clientX, e.clientY).ray.intersectPlane(feltPlane, feltPt)) return;
-      const dx = aim.ax - feltPt.x, dz = aim.az - feltPt.z, len = Math.hypot(dx, dz);
-      aim.len = len;
-      aim.pw = clamp((len - 0.03) / 0.55, 0, 1);
-      if (len > 0.03) pool.setAim(dx, dz, aim.pw, { pull: aim.pw });
-      if (tip) { tip.textContent = len > 0.03 ? `Power ${Math.round(aim.pw * 100)}%` : 'Pull back'; tip.classList.add('is-on'); tip.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`; }
+      const c = pool.cueWorld(tmpN), dx = feltPt.x - c.x, dz = feltPt.z - c.z;
+      if (Math.hypot(dx, dz) > 0.04) pool.setAim(dx, dz, aim.pw, { pull: aim.pw });
       return;
     }
     if (!ptrs.has(e.pointerId)) return;
@@ -539,7 +599,7 @@ async function start() {
     }
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
-    if (isUI(e.target) || state.playing || dive.on || !menu.hidden || (mixer && mixer.isOpen()) || hold.i >= 0) return;
+    if (isUI(e.target) || state.playing || pin.st.active || dive.on || !menu.hidden || (mixer && mixer.isOpen()) || hold.i >= 0) return;
     if (!ptrs.size && (e.button === 0 || e.pointerType !== 'mouse')) {
       // 1) gli schermi da tenere premuti
       const o = hit(e.clientX, e.clientY);
@@ -547,7 +607,7 @@ async function start() {
       // 2) il biliardo: si preme sul panno e si tira indietro
       if (atTable() && pool.ready() && !e.shiftKey) {
         const f = feltAt(e.clientX, e.clientY);
-        if (f) { stopTour(); interrupt(); aim.on = true; aim.id = e.pointerId; aim.ax = f.x; aim.az = f.z; aim.pw = 0; aim.len = 0; setHover(null); pool.showGuide(true); guideOn = true; root.classList.add('is-aiming'); return; }
+        if (f) { stopTour(); interrupt(); aimStart(e, f); return; }
       }
     }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -557,16 +617,7 @@ async function start() {
   }, { passive: true });
   const endPtr = (e) => {
     if (hold.i >= 0) { holdRelease(e.type === 'pointercancel'); return; }
-    if (aim.on && e.pointerId === aim.id) {
-      aim.on = false;
-      root.classList.remove('is-aiming');
-      if (tip) tip.classList.remove('is-on');
-      if (e.type !== 'pointercancel') {
-        if (aim.pw > 0.02) { if (pool.shoot(aim.pw)) learned('orbit'); }
-        else if (rayAt(e.clientX, e.clientY).ray.intersectPlane(feltPlane, feltPt)) pool.aimAt(feltPt.x, feltPt.z); // un tocco: mira lì
-      }
-      return;
-    }
+    if (aim.on && e.pointerId === aim.id) { aimEnd(e.type === 'pointercancel'); return; }
     if (!ptrs.has(e.pointerId)) return;
     ptrs.delete(e.pointerId);
     if (ptrs.size === 1 && drag) { drag.two = null; const [p] = ptrs.values(); void p; return; }
@@ -591,7 +642,7 @@ async function start() {
   // rotella: avvicina verso il punto sotto il cursore (in Walk cammina avanti)
   window.addEventListener('wheel', (e) => {
     // sopra pannelli e menu la rotella li fa scorrere; altrove (anche sopra pin e barra) muove la camera
-    if ((e.target.closest && e.target.closest('.stop.is-on .panel__card, .menu, .play, .mixer')) || state.playing || dive.on || (mixer && mixer.isOpen()) || hold.i >= 0) return;
+    if ((e.target.closest && e.target.closest('.stop.is-on .panel__card, .menu, .play, .mixer')) || state.playing || pin.st.active || dive.on || (mixer && mixer.isOpen()) || hold.i >= 0) return;
     e.preventDefault();
     interrupt();
     const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
@@ -628,9 +679,10 @@ async function start() {
 
   function pick(o) {
     const zid = proxyOf.get(o);
-    if (zid) { go(IDX[zid]); return; }
+    if (zid) { lsfx.pick3D(); go(IDX[zid]); return; }
     const id = zoneOf.get(o);
     if (!id) return;
+    lsfx.pick3D();
     // lontano dall'area: prima ci si vola; vicino (o già lì): l'oggetto risponde subito
     if (id !== STOPS[nav.active]?.id && !near(o)) { go(IDX[id]); return; }
     bump(visualOf(o), 0.94); setTimeout(() => bump(visualOf(o), hovered === o ? 1.05 : 1), 120);
@@ -664,6 +716,7 @@ async function start() {
   // 01 la mente
   function runCode() {
     code.run(); preview.run();
+    lsfx.typing(1.4);
     $('.js-run')?.classList.add('is-run');
     setTimeout(() => $('.js-run')?.classList.remove('is-run'), 700);
   }
@@ -703,11 +756,13 @@ async function start() {
     $$('.js-mood').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mood === m)));
     const btn = obj || Z.strategy.buttons[m === 'red' ? 0 : 1];
     press(btn, 0.05, 'z');
+    sfx.chime(m, true);
     Z.strategy.buttons.forEach((b) => gsap.to(b.userData.mat, { emissiveIntensity: b.userData.mood === m ? 0.9 : 0.15, duration: 0.6 }));
   }
   $$('.js-mood').forEach((b) => b.addEventListener('click', () => setMood(b.dataset.mood)));
   function toggleLamp() {
     state.lampOn = !state.lampOn;
+    lsfx.lamp(state.lampOn);
     gsap.to(loft.lights.globeLight, { intensity: state.lampOn ? 1.4 : 0, duration: 0.4 });
     Z.strategy.lamp.userData.bulb.material = state.lampOn ? loft.M.bulb : loft.M.bulbOff;
   }
@@ -731,22 +786,25 @@ async function start() {
     onPot: (b) => {
       if (b.step < 0) return;
       state.potted[b.step] = true; markStep(b.step, true);
+      lsfx.cheer();
       const [k, v] = STEPS[b.step];
       say(`${k} ${v}`);
       live.textContent = `Ball ${b.step + 1} potted: ${k} ${v}`;
     },
     onScratch: () => say('Scratch: the white ball is back on its spot.'),
+    onShot: (p) => lsfx.cue(p),
     onRest: (r) => {
       const n = state.potted.filter(Boolean).length;
       if (n === 4) say('All four moves. That’s the method.');
       else if (!r.potted.length && !r.scratch) say(n ? `${n} of 4. Keep going.` : 'Close. Aim for a numbered ball: 1, 2, 3 or 4.');
     },
   });
+  const cuePlayer = createCuePlayer({ M: loft.M, parent: scene, pool, stick: Z.method.cue, gsap, reducedMotion });
   function rerack() {
     pool.rerack();
     state.potted = [false, false, false, false];
     stepEls.forEach((_, i) => markStep(i, false));
-    say('Fresh rack. Pull back on the table to shoot.');
+    say('Fresh rack. Point, hold, release.');
   }
   // i passi del pannello mirano alla loro palla (il tiro resta tuo)
   stepEls.forEach((b, i) => b.addEventListener('click', () => {
@@ -766,7 +824,37 @@ async function start() {
   }
   // il tavolo risponde quando sei lì: nell'area del metodo o vicino, senza volare né camminare
   const atTable = () => !nav.flight && !dive.on && !rig.st.walk && !hold.cam.k && (nav.active === IDX.method || (camera.position.distanceTo(Z.method.anchor) < 6.2 && rig.cur.r < 7.5));
-  const aim = { on: false, id: -1, ax: 0, az: 0, pw: 0, len: 0 };
+  const aim = { on: false, id: -1, ax: 0, az: 0, pw: 0, len: 0, t0: 0 };
+  // il tiro, in tre gesti: punta dove deve andare la bianca, tieni premuto (la stecca arretra, il cerchio si riempie),
+  // lascia. Un tocco breve mira soltanto. Lo stesso cerchio dei ricordi fa da misuratore della potenza
+  function aimStart(e, f) {
+    aim.on = true; aim.id = e.pointerId; aim.pw = 0; aim.t0 = performance.now();
+    pool.aimAt(f.x, f.z);
+    setHover(null); pool.showGuide(true); guideOn = true; root.classList.add('is-aiming');
+    if (tip) tip.classList.remove('is-on');
+    if (holdRing) {
+      holdLabel.textContent = 'Release to shoot';
+      gsap.set(holdRing, { x: e.clientX, y: e.clientY }); ringOn = false; ringShow(true); holdRing.classList.add('is-hold');
+      if (holdArc) holdArc.style.strokeDashoffset = '1';
+    }
+    lsfx.chalk();
+  }
+  function aimCharge() {
+    if (!aim.on) return;
+    aim.pw = clamp((performance.now() - aim.t0 - 160) / 1250, 0, 1);
+    pool.setAim(pool.st.aim.x, pool.st.aim.z, aim.pw, { pull: aim.pw });
+    if (holdArc) holdArc.style.strokeDashoffset = String(1 - aim.pw);
+    if (holdLabel && aim.pw > 0) holdLabel.textContent = `${Math.round(aim.pw * 100)}%`;
+  }
+  function aimEnd(cancel) {
+    aim.on = false;
+    root.classList.remove('is-aiming');
+    holdRing?.classList.remove('is-hold'); ringShow(false);
+    setTimeout(() => { if (!aim.on && hold.i < 0 && holdLabel) holdLabel.textContent = touchUI ? 'Touch and hold' : 'Click and hold'; }, 300);
+    if (cancel) return;
+    if (aim.pw > 0.03) { if (pool.shoot(aim.pw)) learned('orbit'); }
+    else say('Aimed. Now hold to charge and let go to shoot.');
+  }
 
   // 05 portfolio e 06 esperimenti
   function fillItem(prefix, list, i) {
@@ -798,46 +886,107 @@ async function start() {
   $('.js-lab-prev')?.addEventListener('click', () => { arcadeBtn(0); showLab(state.lab - 1); });
   $('.js-lab-next')?.addEventListener('click', () => { arcadeBtn(1); showLab(state.lab + 1); });
 
-  // il flipper: le alette scattano, la pallina sale e i bumper si accendono
-  const PB = Z.lab.pinball.userData;
-  const bumperMat = PB.bumpers[0]?.children[1]?.material;
-  const backMat = PB.backbox.material;
-  let pinBusy = false;
+  // il flipper: si gioca davvero (pinball.js). Clic sul flipper: la camera va al posto del giocatore
+  const pin = createPinball({ pb: Z.lab.pinball, M: loft.M, gsap, sfx: lsfx, reducedMotion });
+  const pinCam = { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 46 };
+  const pinHud = $('.js-pinhud'), pinPad = $('.js-pinpad');
   function pinballPlay() {
-    if (pinBusy) return;
-    pinBusy = true;
-    const ball = PB.ball, h = ball.userData.home || (ball.userData.home = ball.position.clone());
-    const L = PB.L;
-    const tl = gsap.timeline({ onComplete: () => { pinBusy = false; } });
-    if (reducedMotion) { gsap.fromTo(backMat, { emissiveIntensity: 3 }, { emissiveIntensity: 1.3, duration: 0.6 }); pinBusy = false; return; }
-    tl.to(PB.plunger.position, { z: PB.plunger.position.z + 0.05, duration: 0.35, ease: 'power1.in' })
-      .to(PB.plunger.position, { z: PB.plunger.position.z, duration: 0.12, ease: 'back.out(3)' })
-      .to(ball.position, { z: -L / 2 + 0.12, duration: 0.45, ease: 'power2.out' }, '<')
-      .to(ball.position, { x: -0.12, z: -L / 2 + 0.32, duration: 0.35, ease: 'sine.inOut' })
-      .to(ball.position, { x: 0.09, z: -L / 2 + 0.42, duration: 0.25, ease: 'sine.inOut' })
-      .to(ball.position, { x: -0.02, z: L / 2 - 0.24, duration: 0.7, ease: 'power2.in' })
-      .to(ball.position, { x: 0.25 * 0 + h.x, z: h.z, duration: 0.01 }, '+=0.35');
-    // bumper e alzata lampeggiano
-    if (bumperMat) tl.to(bumperMat, { emissiveIntensity: 7, duration: 0.06, repeat: 5, yoyo: true }, 0.6);
-    tl.to(backMat, { emissiveIntensity: 3.2, duration: 0.08, repeat: 7, yoyo: true }, 0.6);
-    PB.flippers.forEach((f) => {
-      const r = f.userData.rest;
-      tl.to(f.rotation, { y: -r * 0.7, duration: 0.07, ease: 'power3.out' }, 2.0)
-        .to(f.rotation, { y: r, duration: 0.22, ease: 'power2.in' }, 2.12);
+    if (pin.st.active || state.playing) return;
+    stopTour();
+    if (nav.active !== IDX.lab) { fly(IDX.lab, pinballPlay); return; }
+    const P = pin.playerPose();
+    pinCam.pos.copy(P.pos); pinCam.look.copy(P.look); pinCam.fov = P.fov;
+    pin.setActive(true);
+    lsfx.coin();
+    root.classList.add('is-pin');
+    if (pinHud) pinHud.hidden = false;
+    if (pinPad) pinPad.hidden = false;
+    gsap.to(pinCam, { k: 1, duration: reducedMotion ? 0.01 : 1.2, ease: 'power3.inOut', overwrite: true });
+    pinHud?.querySelector('.js-pin-exit')?.focus({ preventScroll: true });
+  }
+  function exitPin() {
+    if (!pin.st.active) return;
+    pin.setActive(false);
+    root.classList.remove('is-pin');
+    if (pinHud) pinHud.hidden = true;
+    if (pinPad) pinPad.hidden = true;
+    gsap.to(pinCam, { k: 0, duration: reducedMotion ? 0.01 : 1.0, ease: 'power3.inOut', overwrite: true, onComplete: () => land(IDX.lab) });
+  }
+  $('.js-pin-exit')?.addEventListener('click', exitPin);
+  window.addEventListener('resize', () => { if (!pin.st.active) return; const P = pin.playerPose(); pinCam.pos.copy(P.pos); pinCam.look.copy(P.look); pinCam.fov = P.fov; });
+  // tastiera: alette con frecce, Z/M o Shift; lanciapalla con Spazio, Invio o freccia giù
+  const PIN_L = { ArrowLeft: 1, KeyZ: 1, ShiftLeft: 1, KeyA: 1 }, PIN_R = { ArrowRight: 1, KeyM: 1, ShiftRight: 1, Slash: 1, KeyL: 1 }, PIN_P = { Space: 1, Enter: 1, ArrowDown: 1 };
+  function pinKey(e, down) {
+    if (!pin.st.active) return false;
+    if (e.key === 'Escape') { if (down) exitPin(); e.preventDefault(); return true; }
+    if (down && e.target.closest && e.target.closest('.js-pin-exit') && (e.code === 'Enter' || e.code === 'Space')) return false;
+    if (PIN_L[e.code]) { pin.setFlipper(-1, down); e.preventDefault(); return true; }
+    if (PIN_R[e.code]) { pin.setFlipper(1, down); e.preventDefault(); return true; }
+    if (PIN_P[e.code]) { if (!e.repeat) pin.plunge(down); e.preventDefault(); return true; }
+    return true;
+  }
+  window.addEventListener('keydown', (e) => { if (pinKey(e, true)) e.stopImmediatePropagation(); }, true);
+  window.addEventListener('keyup', (e) => { if (pinKey(e, false)) e.stopImmediatePropagation(); }, true);
+  // dita e mouse: metà sinistra e metà destra dello schermo sono le due alette; con la pallina nel lanciapalla
+  // si tiene premuto per caricare e si lascia per tirare
+  if (pinPad) {
+    const held = new Map();
+    pinPad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      pinPad.setPointerCapture?.(e.pointerId);
+      const what = pin.st.inLane && pin.st.playing && !pin.st.lost ? 'p' : e.clientX < innerWidth / 2 ? 'l' : 'r';
+      held.set(e.pointerId, what);
+      if (what === 'p') pin.plunge(true); else pin.setFlipper(what === 'l' ? -1 : 1, true);
+      if (!pin.st.playing) pin.plunge(true);
     });
+    const up = (e) => {
+      const what = held.get(e.pointerId); if (!what) return;
+      held.delete(e.pointerId);
+      if (what === 'p') pin.plunge(false); else pin.setFlipper(what === 'l' ? -1 : 1, false);
+    };
+    pinPad.addEventListener('pointerup', up); pinPad.addEventListener('pointercancel', up);
+    pinPad.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
-  // tuffo nello schermo del cabinato e avvio dell'esperimento
+  // il cabinato: l'esperimento si accende DENTRO il suo schermo. La camera si ferma davanti al cabinato con lo schermo
+  // all'80% della vista; il sito gira in un iframe allineato al vetro del CRT, il loft resta visibile tutto intorno
   const playEl = $('#play');
+  const playScreen = $('.play__screen', playEl);
   const playFrame = $('.js-play-frame'), playVideo = $('.js-play-video'), playFlash = $('.js-play-flash');
-  const dive = { on: false, st: { e: 0 }, from: null, to: null, tween: null };
+  const dive = { on: false, st: { e: 0 }, from: null, to: null, tween: null }; // compatibilità: il tuffo non c'è più
   let rendering = true;
+  const arcCam = { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 34 };
+  const NOOP_AMB = { set() {}, stop() {} };
+  let arcAmb = NOOP_AMB, playSkip = 0;
   function crtPose() {
     const bz = Z.lab.bezel;
     bz.updateWorldMatrix(true, false);
     const c = new THREE.Vector3().setFromMatrixPosition(bz.matrixWorld);
     const n = new THREE.Vector3(0, 0, 1).transformDirection(bz.matrixWorld);
     return { c, n };
+  }
+  // davanti al CRT (0,50 x 0,38 m): l'80% della vista sul lato che arriva prima al bordo; sul telefono un po' di più
+  function arcadePose() {
+    const { c, n } = crtPose();
+    const fov = 34, th = Math.tan(THREE.MathUtils.degToRad(fov / 2)), asp = innerWidth / innerHeight;
+    const fill = innerWidth < 700 ? 0.92 : 0.78;
+    const d = Math.max(0.38 / (fill * 2 * th), 0.5 / (fill * 2 * th * asp));
+    // di fronte al vetro, centrato: sopra resta la barra del sito, sotto quella del gioco
+    return { pos: c.clone().addScaledVector(n, d), look: c.clone(), fov };
+  }
+  // l'iframe segue i quattro angoli del vetro proiettati sullo schermo (con la stessa distorsione della lente)
+  const crtCorners = [[-0.25, 0.19], [0.25, 0.19], [0.25, -0.19], [-0.25, -0.19]].map(([x, y]) => new THREE.Vector3(x, y, 0.006));
+  const pv = new THREE.Vector3();
+  function placePlay() {
+    if (!state.playing) return;
+    const bz = Z.lab.bezel; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of crtCorners) {
+      pv.copy(p).applyMatrix4(bz.matrixWorld).project(camera);
+      const [u, v] = sceneToScreen(pv.x * 0.5 + 0.5, pv.y * 0.5 + 0.5);
+      const x = u * innerWidth, y = (1 - v) * innerHeight;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    playScreen.style.cssText = `left:${x0.toFixed(1)}px;top:${y0.toFixed(1)}px;width:${(x1 - x0).toFixed(1)}px;height:${(y1 - y0).toFixed(1)}px`;
   }
   function fillPlay(i) {
     const it = LAB[i];
@@ -848,68 +997,76 @@ async function start() {
     playEl.classList.remove('is-live');
     $('.js-play-boot-t').textContent = `Loading ${it.name}`;
     if (it.video) { playVideo.src = it.video; playVideo.play().catch(() => {}); } else { playVideo.removeAttribute('src'); playVideo.poster = it.cover; }
-    playFrame.onload = () => { if (playFrame.src.startsWith(it.url)) setTimeout(() => playEl.classList.add('is-live'), 350); };
+    playFrame.onload = () => { if (playFrame.src.startsWith(it.url)) setTimeout(() => { playEl.classList.add('is-live'); lsfx.success(); }, 350); };
     playFrame.src = it.url;
   }
-  function showOverlay(i) {
+  // il marquee lampeggia come quando si infila il gettone
+  function marqueeFlash(n = 6) {
+    const m = Z.lab.marquee?.material;
+    if (!m || reducedMotion || m.emissiveIntensity === undefined) return;
+    const base = m.userData.base ?? (m.userData.base = m.emissiveIntensity);
+    gsap.killTweensOf(m);
+    gsap.fromTo(m, { emissiveIntensity: base * 3 }, { emissiveIntensity: base, duration: 0.09, repeat: n, yoyo: true, onComplete: () => { m.emissiveIntensity = base; } });
+  }
+  // accensione del CRT: una riga bianca che si apre in verticale, poi il quadro
+  function powerOn() {
     playEl.hidden = false;
-    state.playing = true;
-    root.classList.add('is-playing');
-    fillPlay(i);
-    rendering = false;
-    if (!reducedMotion) {
-      gsap.fromTo('.play__screen', { scale: 1.08, filter: 'brightness(2.2) contrast(1.3)' }, { scale: 1, filter: 'brightness(1) contrast(1)', duration: 0.9, ease: 'expo.out', clearProps: 'filter,transform' });
-      gsap.fromTo(playFlash, { opacity: 1 }, { opacity: 0, duration: 0.7, ease: 'power2.out' });
-    }
-    $('.js-play-exit').focus();
+    placePlay();
+    if (reducedMotion) return;
+    gsap.fromTo(playScreen, { scaleY: 0.006, scaleX: 0.6, filter: 'brightness(4)' }, { scaleX: 1, duration: 0.18, ease: 'power2.out' });
+    gsap.to(playScreen, { scaleY: 1, duration: 0.42, delay: 0.16, ease: 'expo.out' });
+    gsap.to(playScreen, { filter: 'brightness(1)', duration: 0.9, delay: 0.2, ease: 'power2.out', clearProps: 'filter,transform' });
+    gsap.fromTo(playFlash, { opacity: 1 }, { opacity: 0, duration: 0.9, delay: 0.15, ease: 'power2.out' });
+    gsap.fromTo('.play__hud', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.5, ease: 'expo.out' });
   }
   function openPlay(i = state.lab) {
-    if (state.playing || dive.on) return;
+    if (state.playing || arcCam.k > 0.01) return;
     stopTour();
     state.lab = (i + LAB.length) % LAB.length;
     if (nav.active !== IDX.lab) {
-      // prima la camera arriva al cabinato, poi si tuffa
+      // prima la camera arriva al cabinato, poi si avvicina allo schermo
       fly(IDX.lab, () => openPlay(state.lab));
       return;
     }
     if (!labLoaded) { labLoaded = true; showLab(state.lab); }
-    const U = lens.uniforms;
-    if (reducedMotion) {
-      U.uFadeColor.value.set('#000'); gsap.to(U.uFade, { value: 1, duration: 0.25, onComplete: () => { showOverlay(state.lab); U.uFade.value = 0; } });
-      return;
-    }
-    const { c, n } = crtPose();
-    dive.on = true;
-    dive.from = { pos: camera.position.clone(), look: cur.look.clone(), fov: cur.fov };
-    dive.mid = { pos: c.clone().addScaledVector(n, 0.75), look: c.clone(), fov: 34 };
-    dive.to = { pos: c.clone().addScaledVector(n, 0.02), look: c.clone().addScaledVector(n, -1), fov: 22 };
-    dive.st.e = 0;
-    U.uFadeColor.value.set('#ffffff');
-    dive.tween = gsap.timeline({ onComplete: () => { showOverlay(state.lab); } })
-      .to(dive.st, { e: 1, duration: 1.7, ease: 'power3.inOut' })
-      .to(U.uWarp, { value: 1, duration: 0.6, ease: 'power2.in' }, 1.1)
-      .to(U.uFade, { value: 1, duration: 0.22, ease: 'power2.in' }, 1.5);
+    const P = arcadePose();
+    arcCam.pos.copy(P.pos); arcCam.look.copy(P.look); arcCam.fov = P.fov;
+    state.playing = true;
+    root.classList.add('is-playing');
+    lsfx.coin(); marqueeFlash(8);
+    fillPlay(state.lab);
+    gsap.to(arcCam, { k: 1, duration: reducedMotion ? 0.01 : 1.25, ease: 'power3.inOut', overwrite: true, onComplete: () => {
+      if (!state.playing) return;
+      lsfx.boot(); powerOn();
+      arcAmb.stop(); arcAmb = lsfx.arcadeAmbience() || NOOP_AMB;
+      crt.pause();
+      $('.js-play-exit').focus({ preventScroll: true });
+    } });
   }
   function closePlay() {
     if (!state.playing) return;
     state.playing = false;
-    root.classList.remove('is-playing');
-    playFrame.onload = null;
-    playFrame.src = 'about:blank';
-    playVideo.pause();
-    playEl.hidden = true;
-    rendering = true;
-    const U = lens.uniforms;
-    const back = () => { dive.on = false; land(IDX.lab); $('.js-play')?.focus(); };
-    if (reducedMotion || !dive.from) { U.uFade.value = 0; U.uWarp.value = 0; back(); return; }
-    U.uFadeColor.value.set('#000000');
-    gsap.timeline({ onComplete: back })
-      .fromTo(U.uFade, { value: 1 }, { value: 0, duration: 0.5, ease: 'power2.out' }, 0)
-      .fromTo(U.uWarp, { value: 1 }, { value: 0, duration: 0.9, ease: 'power2.out' }, 0)
-      .to(dive.st, { e: 0, duration: 1.3, ease: 'power3.inOut' }, 0);
+    arcAmb.stop(); arcAmb = NOOP_AMB;
+    lsfx.powerDown();
+    const done = () => {
+      playEl.hidden = true;
+      playFrame.onload = null; playFrame.src = 'about:blank'; playVideo.pause();
+      root.classList.remove('is-playing');
+      crt.resume();
+      gsap.to(arcCam, { k: 0, duration: reducedMotion ? 0.01 : 1.0, ease: 'power3.inOut', overwrite: true, onComplete: () => land(IDX.lab) });
+      $('.js-play')?.focus({ preventScroll: true });
+    };
+    if (reducedMotion || playEl.hidden) { done(); return; }
+    // spegnimento: il quadro si schiaccia in una riga, poi in un punto
+    gsap.timeline({ onComplete: done })
+      .to('.play__hud', { autoAlpha: 0, y: 18, duration: 0.25 }, 0)
+      .to(playScreen, { scaleY: 0.006, filter: 'brightness(3)', duration: 0.22, ease: 'power3.in' }, 0)
+      .to(playScreen, { scaleX: 0, duration: 0.18, ease: 'power2.in' }, 0.22);
   }
   function playStep(d) {
     state.lab = (state.lab + d + LAB.length) % LAB.length;
+    arcadeBtn(d > 0 ? 1 : 0);
+    lsfx.arcadeStep(d); marqueeFlash(3);
     fillItem('lab', LAB, state.lab);
     crt.show(LAB[state.lab], gsap);
     if (!reducedMotion) gsap.fromTo(playFlash, { opacity: 0.85 }, { opacity: 0, duration: 0.45 });
@@ -920,16 +1077,16 @@ async function start() {
   $('.js-play-prev')?.addEventListener('click', () => playStep(-1));
   $('.js-play-next')?.addEventListener('click', () => playStep(1));
   playEl?.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePlay(); return; }
-    if (e.key === 'Tab') { // il fuoco resta nella barra del gioco
-      const f = $$('.play__hud button, .play__hud a', playEl), first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePlay(); }
+  });
+  window.addEventListener('resize', () => {
+    if (!state.playing) return;
+    const P = arcadePose(); arcCam.pos.copy(P.pos); arcCam.look.copy(P.look); arcCam.fov = P.fov;
   });
 
-  // 07 il bar: sei classici preparati sul bancone; poi due righe e ci si vede per un cocktail
-  const barCtl = createBar({ gsap, bar: Z.bar.bar, B: Z.bar.B, M: loft.M, reducedMotion, renderer, onServed: served });
+  // 07 il bar: quattro classici preparati dal barman; poi due righe e ci si vede per un cocktail
+  const barCtl = createBar({ gsap, bar: Z.bar.bar, B: Z.bar.B, M: loft.M, reducedMotion, renderer, onServed: served, sfx: lsfx });
+  const barman = createBarman({ M: loft.M, bar: Z.bar.bar, hands: barCtl.state.hands, reducedMotion });
   // mentre il barista prepara, la camera scivola verso il bancone (il pannello resta aperto); torna al primo gesto
   // o qualche secondo dopo il servizio
   const barCam = { k: 0, want: 0, until: Infinity, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 38 };
@@ -967,6 +1124,7 @@ async function start() {
     if (orderT) orderT.textContent = `Your ${d.name} is ready. Now, the idea.`;
     orderEl?.classList.add('is-ready');
     live.textContent = `${d.name} served.`;
+    setTimeout(() => lsfx.cheers(), 250);
   }
   drinkBtns.forEach((b, k) => {
     b.addEventListener('click', () => pickDrink(k));
@@ -1046,22 +1204,47 @@ async function start() {
   if (holdLabel) holdLabel.textContent = touchUI ? 'Touch and hold' : 'Click and hold';
   const hold = { i: -1, p: 0, open: false, tw: null, snd: null, sx: 0, sy: 0, touch: false, obj: null, t0: 0, cam: { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 40 } };
   let covered = false;
+  // i ricordi si disegnano DENTRO lo schermo premuto (una texture col renderer del loft): niente finestre sopra il sito,
+  // il loft resta visibile tutto intorno allo schermo
+  const memScr = { obj: null, map: null };
   const worlds = createWorlds({
-    THREE, gsap, sfx, isMobile, reducedMotion, webgl: true, music: bgm,
+    THREE, gsap, sfx, isMobile, reducedMotion, webgl: true, music: bgm, renderer,
     getTheme: () => ({ key: state.mood, ...THEMES[state.mood] }),
-    onCover: (on) => { covered = on; }, // a ricordi aperti il loft smette di disegnare
-    onClose: () => {},
+    onCover: () => {},
+    onClose: () => {
+      // a ricordi chiusi lo schermo torna a mostrare il codice (o lo storyboard)
+      if (memScr.obj) { const m = memScr.obj.material; m.map = memScr.map; m.needsUpdate = true; memScr.obj = null; }
+    },
   });
   const holdOf = new Map([[Z.mind.monitors[0], 0], [Z.mind.monitors[1], 0], [Z.strategy.board, 1]]);
   const holdZone = ['mind', 'strategy'];
   const canHold = (o) => !rig.st.walk && !nav.flight && (STOPS[nav.active]?.id === holdZone[holdOf.get(o)] || (camera.position.distanceTo(o.getWorldPosition(tmpN)) < 7.2 && rig.cur.r < 7.5));
-  // davanti allo schermo, alla distanza giusta per riempire la vista
-  function screenPose(o) {
+  // davanti allo schermo, alla distanza giusta perché occupi circa l'80% della vista (non tutto: il loft resta intorno)
+  const scrSize = (o) => { const p = o.geometry.parameters, s = o.getWorldScale(new THREE.Vector3()); return [p.width * s.x, p.height * s.y]; };
+  function screenPose(o, fill = 0.8) {
     o.updateWorldMatrix(true, false);
     const c = o.getWorldPosition(new THREE.Vector3());
     const n = new THREE.Vector3(0, 0, 1).transformDirection(o.matrixWorld);
-    const dist = holdOf.get(o) ? 1.15 : 0.78;
-    return { pos: c.clone().addScaledVector(n, dist).add(new THREE.Vector3(0, 0.04, 0)), look: c, fov: 40 };
+    const fov = 40, th = Math.tan(THREE.MathUtils.degToRad(fov / 2)), asp = innerWidth / innerHeight;
+    const [w, h] = scrSize(o);
+    // l'80% sul lato che arriva prima al bordo (in verticale su desktop, in orizzontale sul telefono)
+    const dist = Math.max(h / (fill * 2 * th), w / (fill * 2 * th * asp));
+    return { pos: c.clone().addScaledVector(n, dist), look: c, fov };
+  }
+  // "modalità schermo": il pannello si fa da parte e resta un solo bottone per tornare indietro
+  const scr = { on: false, at: new THREE.Vector3(), zone: 'mind' }, scrBack = $('.js-scrback');
+  function screenMode(on, P, zone) {
+    if (on) { scr.at.copy(P.pos); scr.zone = zone; }
+    if (on === scr.on) return;
+    scr.on = on;
+    document.body.classList.toggle('is-screen', on);
+    if (scrBack) scrBack.hidden = !on;
+  }
+  scrBack?.addEventListener('click', () => { screenMode(false); go(IDX[scr.zone]); });
+  // il punto premuto, in coordinate dello schermo (0..1): da lì si aprono i ricordi
+  function screenUV(o, x, y) {
+    const h = rayAt(x, y).intersectObject(o, false)[0];
+    return h && h.uv ? [h.uv.x, h.uv.y] : [0.5, 0.5];
   }
   let ringOn = false;
   const ringShow = (on) => {
@@ -1080,6 +1263,7 @@ async function start() {
     hold.i = i; hold.obj = o; hold.open = false; hold.sx = x; hold.sy = y; hold.touch = touch; hold.t0 = performance.now();
     const P = screenPose(o);
     hold.cam.pos.copy(P.pos); hold.cam.look.copy(P.look); hold.cam.fov = P.fov;
+    screenMode(true, P, holdZone[i]);
     gsap.set(holdRing, { x, y }); ringOn = false; ringShow(true);
     holdRing.classList.add('is-hold');
     setHover(null);
@@ -1098,7 +1282,11 @@ async function start() {
     if (hold.snd) { hold.snd.stop(true); hold.snd = null; }
     ringShow(false); holdRing.classList.remove('is-hold');
     if (i === 0) runCode();
-    worlds.open(i, x, y);
+    lsfx.screenOn();
+    const o = hold.obj, [u, v] = screenUV(o, x, y), [w, h] = scrSize(o);
+    const m = o.material;
+    worlds.open(i, x, y, { base: m.map || null, aspect: w / h, u, v });
+    if (worlds.texture) { memScr.obj = o; memScr.map = m.map; m.map = worlds.texture; m.needsUpdate = true; }
   }
   function holdRelease(cancel = false) {
     if (hold.i < 0) return;
@@ -1112,12 +1300,14 @@ async function start() {
     if (hold.open) { hold.open = false; worlds.close(); }
     if (hold.touch || cancel) ringShow(false);
     if (quick && o) { focusScreen(o); return; }
+    if (!scr.focus) screenMode(false);
     gsap.to(hold.cam, { k: 0, duration: reducedMotion ? 0.2 : 1.0, ease: 'power2.inOut', overwrite: true });
   }
   // clic breve su uno schermo: la camera si ferma davanti e i controlli ripartono da lì
   function focusScreen(o) {
     const P = screenPose(o);
     hold.cam.pos.copy(P.pos); hold.cam.look.copy(P.look); hold.cam.fov = P.fov;
+    screenMode(true, P, holdZone[holdOf.get(o)]); scr.focus = true;
     if (holdOf.get(o) === 0) runCode();
     loadZone(holdZone[holdOf.get(o)]);
     gsap.to(hold.cam, { k: 1, duration: reducedMotion ? 0.01 : 1.0, ease: 'power2.inOut', overwrite: true, onComplete: () => {
@@ -1253,7 +1443,9 @@ async function start() {
   exp.fx = fx;
 
   stage.onFrame((t, dt, pointer) => {
-    if (!rendering || covered) return; // dentro l'esperimento (o sotto i ricordi) il loft non si disegna
+    if (!rendering || covered) return;
+    // mentre si gioca la camera è ferma: il loft intorno si ridisegna a un quarto della frequenza, il resto va al gioco
+    if (state.playing && arcCam.k > 0.999 && (++playSkip % 4)) return;
     adapt();
     // posa della camera: tuffo nello schermo, volo verso un'area, oppure i controlli liberi
     if (dive.on) {
@@ -1284,12 +1476,16 @@ async function start() {
       } else if (!rig.st.walk && rig.goal.r > poses[0].pos.distanceTo(poses[0].look) * 0.8 && rig.goal.target.distanceTo(poses[0].look) < 4) {
         nav.s = 0; setActive(0); // allontanandosi si torna alla vista d'insieme
       }
-      cur.panel += ((nav.active >= 0 ? STOPS[nav.active].panel : 0) - cur.panel) * Math.min(1, dt * 5);
+      cur.panel += ((nav.active >= 0 && !scr.on ? STOPS[nav.active].panel : 0) - cur.panel) * Math.min(1, dt * 5);
     }
 
     // tenendo premuto uno schermo la camera gli si avvicina (e torna indietro lasciando)
     const hk = hold.cam.k;
     if (hk > 0.0001) { const e = hk; cur.pos.lerp(hold.cam.pos, e); cur.look.lerp(hold.cam.look, e); cur.fov += (hold.cam.fov - cur.fov) * e; }
+    // al flipper, dal posto del giocatore
+    if (pinCam.k > 0.0001) { const e = pinCam.k; cur.pos.lerp(pinCam.pos, e); cur.look.lerp(pinCam.look, e); cur.fov += (pinCam.fov - cur.fov) * e; }
+    // davanti al cabinato mentre si gioca
+    if (arcCam.k > 0.0001) { const e = arcCam.k; cur.pos.lerp(arcCam.pos, e); cur.look.lerp(arcCam.look, e); cur.fov += (arcCam.fov - cur.fov) * e; }
     // al bar, durante la preparazione del drink
     if (barCam.want && (performance.now() / 1000 > barCam.until || nav.active !== IDX.bar || nav.flight)) barCam.want = 0;
     barCam.k += (barCam.want - barCam.k) * Math.min(1, dt * (barCam.want ? 1.5 : 2.2));
@@ -1307,7 +1503,7 @@ async function start() {
     camera.fov = cur.fov;
     // spazio per il pannello: a destra su desktop, in basso su telefono
     const W = innerWidth, H = innerHeight;
-    const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1) * (1 - hk);
+    const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1) * (1 - hk) * (1 - arcCam.k) * (1 - pinCam.k);
     // col mixer aperto la console resta visibile a sinistra del banco
     cur.mx += ((mixer && mixer.isOpen() ? 1 : 0) - cur.mx) * Math.min(1, dt * 4);
     if (W >= 900) camera.setViewOffset(W, H, Math.max(po * Math.min(260, W * 0.17), cur.mx * W * 0.3), 0, W, H);
@@ -1319,6 +1515,7 @@ async function start() {
     lens.uniforms.uK.value = 0.05 + ov * 0.04 + walkK * 0.1 + cur.travel * (reducedMotion ? 0 : 0.2);
     lens.uniforms.uCA.value = 0.0005 + walkK * 0.0008 + cur.travel * 0.006; // da fermi quasi nessuna frangia di colore
     lens.uniforms.uTime.value = t;
+    if (state.playing) { camera.updateMatrixWorld(); placePlay(); }
 
     // scena
     loft.update(t, dt);
@@ -1341,12 +1538,22 @@ async function start() {
       screensAcc = 0;
     }
     ws.update(t, workLoaded ? 1 : 0);
+    if (memScr.obj) worlds.step(dt);
+    if (labNear || pin.st.active) pin.update(dt);
+    // ci si allontana dallo schermo (orbita, volo, camminata): il pannello torna
+    if (scr.on && hold.i < 0 && hold.cam.k < 0.01 && camera.position.distanceTo(scr.at) > 0.4) { scr.focus = false; screenMode(false); }
     // biliardo, bar e console
+    aimCharge();
     pool.update(dt);
+    {
+      const present = atTable() || aim.on || pool.st.cooling;
+      cuePlayer.update(dt, present, present && (aim.on || pool.st.cooling || (guideOn && pool.ready())));
+      Z.strategy.person.visible = !cuePlayer.root.visible; // Guglielmo è al biliardo: la poltrona resta vuota
+    }
     const want = atTable() && pool.ready();
     if (want !== guideOn && !aim.on) { guideOn = want; pool.showGuide(want); }
     const nearBar = camera.position.distanceTo(Z.bar.anchor) < 9 || rig.cur.r > 8;
-    if (nearBar) updateConsole(dt);
+    if (nearBar) { updateConsole(dt); barman.update(dt, camera); }
     // lo storyboard cambia schermata ogni pochi secondi
     if (!board.loaded && camera.position.distanceTo(Z.strategy.anchor) < 9) loadBoard();
     if (board.loaded) {
@@ -1395,7 +1602,7 @@ async function start() {
         if (!o && atTable() && pool.ready()) { felt = feltAt(e.clientX, e.clientY); if (felt) pool.aimAt(felt.x, felt.z); }
       } else if (hold.i < 0 && !aim.on) { setHover(null); ringShow(false); }
       root.classList.toggle('is-aiming', !!felt || aim.on);
-      if (felt && tip && !hovered) { tip.textContent = 'Press and pull back to shoot'; tip.classList.add('is-on'); }
+      if (felt && tip && !hovered) { tip.textContent = 'Hold to charge, release to shoot'; tip.classList.add('is-on'); }
       else if (!hovered && !aim.on && tip) tip.classList.remove('is-on');
       if (tip && (hovered || felt)) tip.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`;
     }
@@ -1416,7 +1623,8 @@ async function start() {
   hint();
   progress(1);
   renderer.compile(scene, camera);
-  reveal();
+  if (!startI && !reducedMotion) { setActive(-1); nav.s = 0; }
+  await enterGate();
   // l'intro: dall'alto la camera scende sul plastico
   if (!startI && !reducedMotion) {
     setActive(-1);
@@ -1442,7 +1650,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, exitPin, cuePlayerRoot: cuePlayer.root, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

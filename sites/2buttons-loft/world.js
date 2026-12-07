@@ -69,6 +69,9 @@ void main(){
   float rim; float mk = reveal(q, rim);
   col = mix(col, vec3(1.), rim * .9);
   gl_FragColor = vec4(col, max(mk, rim) * uFade);
+  #ifdef LINEAR_OUT
+  gl_FragColor.rgb = pow(max(gl_FragColor.rgb, 0.), vec3(2.2));
+  #endif
 }`;
 
 // immagini che scorrono in primo piano
@@ -82,13 +85,30 @@ void main(){
   float e = smoothstep(0., .015, vUv.x) * smoothstep(0., .015, 1. - vUv.x) * smoothstep(0., .025, vUv.y) * smoothstep(0., .025, 1. - vUv.y);
   float rim; float mk = reveal(q, rim);
   gl_FragColor = vec4(col, uAlpha * e * mk * uFade);
+  #ifdef LINEAR_OUT
+  gl_FragColor.rgb = pow(max(gl_FragColor.rgb, 0.), vec3(2.2));
+  #endif
 }`;
 
-export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getTheme, onCover, onClose, webgl = true, music = null }) {
+// sotto i ricordi, dentro lo schermo: quello che lo schermo mostrava prima (il codice, lo storyboard)
+const BASE_FRAG = /* glsl */`
+uniform sampler2D uBase; uniform float uGlitch, uTime;
+varying vec2 vUv;
+void main(){
+  vec2 uv = vUv;
+  uv.x += (fract(sin(floor(uv.y * 40.) * 91.7 + floor(uTime * 12.)) * 4375.85) - .5) * uGlitch * .03;
+  gl_FragColor = vec4(texture2D(uBase, uv).rgb, 1.);
+}`;
+
+// Con "renderer" (quello del loft) i ricordi non aprono più una finestra a tutto schermo: si disegnano in una texture
+// (target) che il loft mette sullo schermo premuto. Senza, resta il comportamento originale a tutto schermo.
+export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getTheme, onCover, onClose, webgl = true, music = null, renderer: shared = null }) {
   const $ = (s, r = document) => r.querySelector(s);
   const root = $('.world'), cv = $('.world__cv'), ui = $('.world__ui');
   let W = 0, H = 0, dpr = 1;
-  let renderer = null, scene, cam, bg, cards = [];
+  let renderer = null, scene, cam, bg, cards = [], target = null, base = null;
+  const inScreen = !!shared;
+  const defines = inScreen ? { LINEAR_OUT: 1 } : {};
   const tex = [[], []], ready = [new Set(), new Set()];
   let open = -1, closing = false, raf = 0, last = 0, T = 0, snd = null, covered = false, deck = null;
   const st = { open: 0, emerge: 0, glitch: 0, mix: 0, punch: 0, cx: 0, cy: 0, mx: 0.5, my: 0.5, pmx: 0.5, pmy: 0.5 };
@@ -123,12 +143,22 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
   }
   function init() {
     if (renderer || fallback) return;
-    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
-    renderer.setClearColor(0x000000, 0);
+    if (inScreen) {
+      renderer = shared;
+      target = new THREE.WebGLRenderTarget(1280, 800, { type: THREE.HalfFloatType, depthBuffer: false });
+    } else {
+      renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance' });
+      renderer.setClearColor(0x000000, 0);
+    }
     scene = new THREE.Scene();
+    if (inScreen) {
+      base = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: BASE_FRAG, depthTest: false, depthWrite: false, uniforms: { uBase: { value: null }, uGlitch: { value: 0 }, uTime: { value: 0 } } }));
+      base.renderOrder = -1;
+      scene.add(base);
+    }
     cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10);
     bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
-      vertexShader: VERT, fragmentShader: BG_FRAG, transparent: true, depthTest: false, depthWrite: false,
+      vertexShader: VERT, fragmentShader: BG_FRAG, transparent: true, depthTest: false, depthWrite: false, defines,
       uniforms: { ...uniformsCommon(), uA: { value: null }, uB: { value: null }, uMix: { value: 0 }, uZoom: { value: 1 }, uS: { value: new THREE.Vector2(1, 1) } },
     }));
     bg.renderOrder = 0;
@@ -136,7 +166,7 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     const n = isMobile ? 3 : 5;
     for (let k = 0; k < n; k++) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
-        vertexShader: VERT, fragmentShader: CARD_FRAG, transparent: true, depthTest: false, depthWrite: false,
+        vertexShader: VERT, fragmentShader: CARD_FRAG, transparent: true, depthTest: false, depthWrite: false, defines,
         uniforms: { ...uniformsCommon(), uT: { value: null }, uAlpha: { value: 0 } },
       }));
       m.renderOrder = 1 + k;
@@ -146,12 +176,16 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     resize();
   }
   function resize() {
-    W = window.innerWidth; H = window.innerHeight;
-    if (fallback || !renderer) return;
-    dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.75);
-    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    if (inScreen) { if (!target) return; W = target.width; H = target.height; dpr = 1; }
+    else {
+      W = window.innerWidth; H = window.innerHeight;
+      if (fallback || !renderer) return;
+      dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 1.75);
+      renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    }
     cam.left = -W / 2; cam.right = W / 2; cam.top = H / 2; cam.bottom = -H / 2; cam.updateProjectionMatrix();
     bg.scale.set(W, H, 1);
+    if (base) base.scale.set(W, H, 1);
     const as = W / H;
     bg.material.uniforms.uS.value.set(as > IMG_ASPECT ? 1 : as / IMG_ASPECT, as > IMG_ASPECT ? IMG_ASPECT / as : 1);
   }
@@ -193,7 +227,12 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now; T += dt;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+    draw(dt);
+  }
+  const prevClear = new THREE.Color();
+  function draw(dt) {
+    T += dt;
     st.pmx += (st.mx - st.pmx) * (1 - Math.exp(-dt * 3)); st.pmy += (st.my - st.pmy) * (1 - Math.exp(-dt * 3));
     if ((!deck || reducedMotion) && !closing && T >= nextCut && ready[open].size > 1) { nextCut = T + (reducedMotion ? 2.2 : 0.62 + Math.random() * 0.3); cut(); }
     const tint = hex(getTheme().c1);
@@ -222,7 +261,14 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
       const age = T - c.born;
       u.uAlpha.value = Math.min(1, age / 0.25) * (0.72 + c.d * 0.28);
     });
+    if (base) { base.material.uniforms.uGlitch.value = st.glitch; base.material.uniforms.uTime.value = T; }
+    if (!inScreen) { renderer.render(scene, cam); return; }
+    // dentro lo schermo: si disegna nel target col renderer del loft, poi si rimette tutto com'era
+    const prevT = renderer.getRenderTarget(), prevA = renderer.getClearAlpha(), prevAuto = renderer.autoClear;
+    renderer.getClearColor(prevClear);
+    renderer.setRenderTarget(target); renderer.setClearColor(0x000000, 1); renderer.autoClear = true;
     renderer.render(scene, cam);
+    renderer.setRenderTarget(prevT); renderer.setClearColor(prevClear, prevA); renderer.autoClear = prevAuto;
   }
 
   /* ---------- fallback senza WebGL: le immagini in sequenza, in scala di grigi ---------- */
@@ -234,20 +280,29 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     show(); fbTimer = setInterval(show, reducedMotion ? 2200 : 700);
   }
 
-  const onMove = (e) => { st.mx = e.clientX / W; st.my = e.clientY / H; };
+  const onMove = (e) => { st.mx = e.clientX / window.innerWidth; st.my = e.clientY / window.innerHeight; };
 
-  function openWorld(i, x, y) {
+  // opts (dentro lo schermo): { base: texture dello schermo, aspect: larghezza/altezza, u, v: punto premuto sullo schermo }
+  function openWorld(i, x, y, opts = {}) {
     if (open >= 0) return;
     open = i; closing = false; covered = false;
     preload(i);
+    if (inScreen) {
+      const a = opts.aspect || 1.6, w = 1280, h = Math.round(w / a);
+      if (target.width !== w || target.height !== h) target.setSize(w, h);
+      base.material.uniforms.uBase.value = opts.base || null;
+      base.visible = !!opts.base;
+      x = (opts.u ?? 0.5) * w; y = (1 - (opts.v ?? 0.5)) * h;
+    }
     resize();
     const w = WORLDS[i];
     $('.js-world-k', root).textContent = w.k;
     $('.js-world-t', root).textContent = w.name;
     $('.js-world-s', root).textContent = w.line;
     root.setAttribute('aria-label', `${w.name}: ${w.line}`);
-    root.hidden = false;
-    document.body.classList.add('world-open');
+    // dentro lo schermo resta solo la didascalia, piccola e senza sfondo: niente finestra sopra il sito
+    root.classList.toggle('world--screen', inScreen);
+    root.hidden = false; document.body.classList.add('world-open');
     // la musica dei ricordi: Massimo rock, Guglielmo house (music.js); se il suono è spento non parte niente.
     // Con la musica restano fruscio e scratch dei ricordi, senza le loro note (non stonano col pezzo)
     deck = music ? music.memory(i, reducedMotion ? null : onBeat) : null;
@@ -270,7 +325,8 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     gsap.fromTo(st, { open: 0 }, { open: 1, duration: reducedMotion ? 0.2 : 1.15, ease: 'expo.inOut', onComplete: () => { covered = true; onCover && onCover(true); } });
     gsap.fromTo(st, { emerge: 0 }, { emerge: 1, duration: reducedMotion ? 0.2 : 1.3, ease: 'expo.out', delay: reducedMotion ? 0 : 0.15 });
     gsap.fromTo(st, { glitch: 1 }, { glitch: 0.15, duration: 1.2 });
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+    cancelAnimationFrame(raf);
+    if (!inScreen) raf = requestAnimationFrame(frame);
   }
 
   function close() {
@@ -282,7 +338,8 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     gsap.to(ui.children, { autoAlpha: 0, duration: 0.25, overwrite: true });
     const end = () => {
       cancelAnimationFrame(raf); clearInterval(fbTimer);
-      root.hidden = true; closing = false;
+      root.hidden = true;
+      closing = false;
       document.body.classList.remove('world-open');
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('resize', resize);
@@ -297,5 +354,10 @@ export function createWorlds({ THREE, gsap, sfx, isMobile, reducedMotion, getThe
     gsap.fromTo(st, { glitch: 0.8 }, { glitch: 0, duration: 0.6 });
   }
 
-  return { preload, open: openWorld, close, isOpen: () => open >= 0 };
+  return {
+    preload, open: openWorld, close, isOpen: () => open >= 0,
+    // dentro lo schermo: il loft chiama step a ogni frame finché i ricordi sono aperti (o si stanno chiudendo)
+    step: (dt) => { if (open >= 0 && renderer && !fallback) draw(Math.min(0.05, dt)); },
+    get texture() { return target ? target.texture : null; },
+  };
 }

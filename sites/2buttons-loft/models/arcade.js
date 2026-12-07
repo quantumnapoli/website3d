@@ -19,6 +19,9 @@ function pixelText(ctx, text, x, y, px, color) {
     '0': '01110100011001110101110011000101110', '3': '11110000010000101110000010000111110', '4': '00010001100101010010111110001000010',
     '5': '11111100001111000001000011000101110', '6': '00110010001000011110100011000101110', '7': '11111000010001000100010000100001000',
     '8': '01110100011000101110100011000101110', '9': '01110100011000101111000010001001100', ' ': '00000000000000000000000000000000000',
+    F: '11111100001000011110100001000010000', K: '10001100101010011000101001001010001', V: '10001100011000110001100010101000100',
+    W: '10001100011000110101101011010101010', Z: '11111000010001000100010001000011111', J: '00111000100001000010000101001001100',
+    Q: '01110100011000110001101011001001101', ':': '00000001000000000000001000000000000', '+': '00000001000010011111001000010000000',
     '/': '00001000100010001000100010000000000', '·': '00000000000000000100000000000000000', '-': '00000000000000011111000000000000000', '!': '00100001000010000100001000000000100',
   };
   ctx.fillStyle = color;
@@ -230,7 +233,9 @@ export function pinball(M) {
   // cassa inclinata
   const body = group(g, [0, (yF + yB) / 2 - 0.16, 0], [slope, 0, 0]);
   mk(rbox(Wd, 0.32, L, 0.03, 5), M.red, { parent: body });
-  mk(rbox(Wd + 0.02, 0.03, L + 0.02, 0.012, 3), M.black, { parent: body, pos: [0, 0.155, 0] });
+  // bordo nero attorno al campo (una cornice: il campo deve restare scoperto)
+  for (const sx of [-1, 1]) mk(rbox(0.04, 0.03, L + 0.02, 0.012, 3), M.black, { parent: body, pos: [sx * (Wd / 2 - 0.01), 0.155, 0] });
+  for (const sz of [-1, 1]) mk(rbox(Wd + 0.02, 0.03, 0.04, 0.012, 3), M.black, { parent: body, pos: [0, 0.155, sz * (L / 2 - 0.01)] });
   // fulmine sui fianchi
   for (const sx of [-1, 1]) {
     const b = new THREE.Shape();
@@ -243,33 +248,7 @@ export function pinball(M) {
   const pf = group(body, [0, 0.16, 0]);
   mk(new THREE.PlaneGeometry(Wd - 0.08, L - 0.08), M.playfield, { parent: pf, rot: [-Math.PI / 2, 0, 0], pos: [0, 0.002, 0], cast: false });
   for (const sx of [-1, 1]) mk(rbox(0.03, 0.05, L - 0.04, 0.012, 3), M.chrome, { parent: pf, pos: [sx * (Wd / 2 - 0.025), 0.02, 0] });
-  // bumper
-  const bumpers = [];
-  for (const [x, z] of [[-0.1, -0.28], [0.1, -0.28], [0, -0.14]]) {
-    const b = group(pf, [x, 0, z]);
-    mk(rcyl(0.05, 0.03, 0.008, 28), M.white, { parent: b });
-    mk(cyl(0.035, 0.035, 0.03, 24), M.bumperLit, { parent: b, pos: [0, 0.04, 0], cast: false, dynamic: true });
-    mk(rcyl(0.055, 0.016, 0.008, 28), M.red, { parent: b, pos: [0, 0.055, 0] });
-    bumpers.push(b);
-  }
-  // alette (flipper) e fionde
-  const flippers = [];
-  for (const sx of [-1, 1]) {
-    const s = new THREE.Shape();
-    s.absarc(0, 0, 0.02, Math.PI / 2, Math.PI * 1.5, false); s.lineTo(0.11, -0.008); s.absarc(0.11, 0, 0.008, -Math.PI / 2, Math.PI / 2, false); s.closePath();
-    const fg = extrude(s, 0.022, { bevel: 0.004, bevelSeg: 2, curveSeg: 12 }); fg.rotateX(-Math.PI / 2);
-    const piv = group(pf, [sx * 0.11, 0.02, L / 2 - 0.2]);
-    const f = mk(fg, M.white, { parent: piv, rot: [0, sx > 0 ? Math.PI : 0, 0] });
-    mk(cyl(0.006, 0.006, 0.024, 10), M.red, { parent: piv, pos: [0, 0.004, 0] });
-    piv.rotation.y = sx * 0.45;
-    piv.userData = { side: sx, rest: sx * 0.45, dynamic: true };
-    flippers.push(piv);
-    void f;
-    const sl = new THREE.Shape(); sl.moveTo(0, 0); sl.lineTo(0, 0.14); sl.lineTo(sx * 0.07, 0.02); sl.closePath();
-    const sg = extrude(sl, 0.03, { bevel: 0.006, bevelSeg: 2, curveSeg: 2 }); sg.rotateX(-Math.PI / 2);
-    mk(sg, M.white, { parent: pf, pos: [sx * 0.2, 0.02, L / 2 - 0.3] });
-  }
-  const ball = mk(sph(0.0135, 24, 18), M.chrome, { parent: pf, pos: [0.245, 0.016, L / 2 - 0.2], dynamic: true });
+  // bumper, alette, fionde, bersagli e pallina li costruisce pinball.js, insieme alla fisica che li usa
   // lanciapalla e barra di chiusura
   const plunger = group(body, [Wd / 2 - 0.06, 0.06, L / 2 + 0.01]);
   mk(cyl(0.006, 0.006, 0.08, 10), M.chrome, { parent: plunger, pos: [0, 0, 0.04], rot: [Math.PI / 2, 0, 0] });
@@ -292,7 +271,7 @@ export function pinball(M) {
   const art = mk(new THREE.PlaneGeometry(Wd - 0.1, 0.48), M.backbox, { parent: bb, pos: [0, 0.41, 0.103], cast: false, dynamic: true });
   mk(rbox(Wd + 0.02, 0.03, 0.22, 0.012, 3), M.chrome, { parent: bb, pos: [0, 0.73, -0.01] });
 
-  g.userData = { flippers, ball, bumpers, backbox: art, plunger, L, Wd, pf };
+  g.userData = { flippers: [], ball: null, bumpers: [], backbox: art, backGroup: bb, plunger, L, Wd, pf, glass };
   return g;
 }
 

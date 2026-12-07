@@ -678,3 +678,10 @@ export function change(k = 0, dir = 1, theme = 'blue') {
   blip(t + 0.02, f, 0.35, 0.035, -0.2, 'sine', 0.55);
   blip(t + 0.09, f * 1.5, 0.3, 0.022, 0.2, 'sine', 0.6);
 }
+
+/* ---------- primitive per i suoni del loft (loftsfx.js) ---------- */
+// restituisce gli strumenti di sintesi solo quando l'audio è acceso e sbloccato
+export function kit() {
+  if (!ready()) return null;
+  return { ctx, t: ctx.currentTime, osc, send, noise, env, tone, blip, hiss, panner, out };
+}

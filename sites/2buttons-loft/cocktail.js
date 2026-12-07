@@ -1,6 +1,6 @@
-// I cocktail del bar: sei classici, preparati davvero sul bancone.
-// Le bottiglie di servizio si alzano dalla parete, volano sopra lo shaker (o il mixing glass, o il bicchiere),
-// si inclinano e versano: il getto è un cilindro sottile del colore del liquido. Poi si agita o si mescola,
+// I cocktail del bar: quattro classici, preparati davvero sul bancone dal barman.
+// Il barman si gira, prende la bottiglia dalla parete, la porta sopra lo shaker (o il mixing glass, o il bicchiere),
+// la inclina e versa: il getto è un cilindro sottile del colore del liquido. Poi si agita o si mescola,
 // si versa nel bicchiere giusto (tumbler, highball, coppa), entra la guarnizione e il bicchiere scivola verso
 // il cliente. Le ricette sono quelle classiche: niente dati inventati sullo studio.
 import * as THREE from 'three';
@@ -10,16 +10,19 @@ export const DRINKS = [
   { id: 'negroni', name: 'Negroni', glass: 'rocks', method: 'stir', color: '#b3141d', ice: 1, garnish: 'orange', parts: [['gin', 1], ['vermouth', 1], ['bitter', 1]], recipe: 'Gin, red vermouth, bitter. Stirred, over ice, orange peel.' },
   { id: 'gintonic', name: 'Gin & Tonic', glass: 'highball', method: 'build', color: '#e6f1ee', ice: 3, garnish: 'lime', parts: [['gin', 1], ['tonic', 2.5]], recipe: 'Gin and tonic water, lots of ice, a wheel of lime.' },
   { id: 'daiquiri', name: 'Daiquiri', glass: 'coupe', method: 'shake', color: '#eee6bf', ice: 0, garnish: 'lime', parts: [['rum', 2], ['lime', 1], ['syrup', 0.75]], recipe: 'White rum, lime juice, sugar syrup. Shaken hard, served up.' },
-  { id: 'margarita', name: 'Margarita', glass: 'coupe', method: 'shake', color: '#e3e8a8', ice: 0, garnish: 'lime', parts: [['tequila', 2], ['triple', 1], ['lime', 1]], recipe: 'Tequila, triple sec, lime juice. Shaken, served up.' },
   { id: 'oldfashioned', name: 'Old Fashioned', glass: 'rocks', method: 'stir', color: '#a8561a', ice: 1, garnish: 'orange', parts: [['whisky', 2], ['syrup', 0.3], ['bitters', 0.15]], recipe: 'Whisky, a little sugar, bitters. Stirred, one big cube, orange peel.' },
-  { id: 'espresso', name: 'Espresso Martini', glass: 'coupe', method: 'shake', color: '#2a140b', foam: '#c79a6e', ice: 0, garnish: 'beans', parts: [['vodka', 2], ['coffee', 1], ['espresso', 1]], recipe: 'Vodka, coffee liqueur, a fresh espresso. Shaken until it foams.' },
 ];
 
-export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, onServed }) {
+const NOSFX = new Proxy({}, { get: () => () => {} });
+export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, onServed, sfx = NOSFX }) {
   const ud = bar.userData;
   const counter = ud.counter, tools = ud.tools;
   renderer.localClippingEnabled = true;
-  const state = { busy: false, drink: null, glass: null, tl: null };
+  // mani del barman: cosa tiene (oggetto e punto di presa nel suo sistema); le legge barman.js a ogni frame
+  const hands = { R: null, L: null, look: null };
+  const state = { busy: false, drink: null, glass: null, tl: null, hands };
+  const grab = (side, o, x = 0, y = 0, z = 0) => { hands[side] = o ? { o, p: new THREE.Vector3(x, y, z) } : null; };
+  const drop = (side, o) => { if (hands[side] && (!o || hands[side].o === o)) hands[side] = null; };
   const tmp = new THREE.Vector3();
 
   // getto: cilindro sottile, dal collo della bottiglia al bicchiere
@@ -105,12 +108,12 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
   const wallOf = (o) => o.parent;
   // posizione nel sistema del gruppo "tools" di un punto dato in un altro gruppo
   const toTools = (obj, v) => tools.worldToLocal(obj.getWorldPosition(v));
-  function pourFrom(tl, key, amount, into, intoTop, at) {
+  function pourFrom(tl, key, amount, into, intoTop, at, side = 'R') {
     const hero = ud.heroes[key];
     const small = ud.small[key];
     const obj = hero || small;
     if (!obj) return at;
-    const color = (INGREDIENTS[key] && INGREDIENTS[key].liquid) || { tonic: '#e9f4f2', syrup: '#f3e6c4', lime: '#d8ea8a', espresso: '#2a140b', bitters: '#4a1a10' }[key] || '#ffffff';
+    const color = (INGREDIENTS[key] && INGREDIENTS[key].liquid) || { tonic: '#e9f4f2', syrup: '#f3e6c4', lime: '#d8ea8a', bitters: '#4a1a10' }[key] || '#ffffff';
     const parent = wallOf(obj);
     const home = obj.userData.home.clone();
     const dur = 0.45 + Math.min(1, amount) * 0.5;
@@ -120,20 +123,28 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     const above = into.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(-Math.sin(2) * L, intoTop + 0.07 - Math.cos(2) * L, 0));
     parent.worldToLocal(above);
     const lift = home.clone(); lift.y += 0.22; lift.z += 0.12;
-    const t0 = at;
-    tl.to(obj.position, { x: lift.x, y: lift.y, z: lift.z, duration: 0.35, ease: 'power2.out' }, t0)
+    // il barman allunga la mano (0,3 s) prima che la bottiglia si muova
+    const g = 0.3, t0 = at + g;
+    const gripY = hero ? 0.12 : (obj.userData.neck || 0.1) * 0.5;
+    tl.add(() => { grab(side, obj, 0, gripY, 0); hands.look = obj; }, at)
+      .add(() => sfx.bottleUp(), t0)
+      .to(obj.position, { x: lift.x, y: lift.y, z: lift.z, duration: 0.35, ease: 'power2.out' }, t0)
       .to(obj.position, { x: above.x, y: above.y, z: above.z, duration: 0.55, ease: 'power2.inOut' }, t0 + 0.32)
+      .add(() => { hands.look = into; }, t0 + 0.5)
       .to(obj.rotation, { z: -2.0, duration: 0.3, ease: 'power2.inOut' }, t0 + 0.8)
       .add(() => {
         // il getto parte dal collo inclinato
         const neck = obj.localToWorld(new THREE.Vector3(0, obj.userData.neck || 0.12, 0));
         const top = into.localToWorld(new THREE.Vector3(0, intoTop * 0.6, 0));
         showStream(tools.worldToLocal(neck), tools.worldToLocal(top), color);
+        sfx.pour(dur);
       }, t0 + 1.1)
       .add(() => { stream.visible = false; }, t0 + 1.1 + dur)
       .to(obj.rotation, { z: 0, duration: 0.3, ease: 'power2.inOut' }, t0 + 1.05 + dur)
       .to(obj.position, { x: lift.x, y: lift.y, z: lift.z, duration: 0.5, ease: 'power2.inOut' }, t0 + 1.3 + dur)
-      .to(obj.position, { x: home.x, y: home.y, z: home.z, duration: 0.4, ease: 'power2.in' }, t0 + 1.75 + dur);
+      .add(() => drop(side, obj), t0 + 1.55 + dur)
+      .to(obj.position, { x: home.x, y: home.y, z: home.z, duration: 0.4, ease: 'power2.in' }, t0 + 1.75 + dur)
+      .add(() => sfx.clink((obj.position.x) * 0.3), t0 + 2.12 + dur);
     return t0 + 1.05 + dur * 0.85;
   }
 
@@ -151,7 +162,8 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     state.glass = gl;
     setLevel(gl, 0);
     state.busy = true;
-    const done = () => { state.busy = false; state.tl = null; if (onServed) onServed(d); };
+    hands.R = hands.L = null; hands.look = gl;
+    const done = () => { state.busy = false; state.tl = null; hands.R = hands.L = null; hands.look = null; if (onServed) onServed(d); };
     if (reducedMotion) {
       setLevel(gl, 0.82); gl.userData.ice.forEach((c) => { c.visible = true; }); gl.userData.garnish.visible = true;
       gl.position.set(ud.serve.x, ud.topY, ud.serve.z);
@@ -160,8 +172,11 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     }
     const tl = gsap.timeline({ onComplete: done });
     state.tl = tl;
-    tl.fromTo(gl.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 1, y: 1, z: 1, duration: 0.45, ease: 'back.out(2)' }, 0);
-    gl.userData.ice.forEach((c, i) => tl.add(() => { c.visible = true; }, 0.35 + i * 0.12).from(c.position, { y: c.position.y + 0.18, duration: 0.35, ease: 'bounce.out' }, 0.35 + i * 0.12));
+    // il bicchiere: il barman lo posa sul bancone, poi il ghiaccio
+    tl.add(() => { grab('L', gl, 0, 0.05, 0); sfx.glassDown(); }, 0)
+      .fromTo(gl.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 1, y: 1, z: 1, duration: 0.45, ease: 'back.out(2)' }, 0)
+      .add(() => drop('L', gl), 0.5);
+    gl.userData.ice.forEach((c, i) => tl.add(() => { c.visible = true; sfx.ice(1); }, 0.35 + i * 0.12).from(c.position, { y: c.position.y + 0.18, duration: 0.35, ease: 'bounce.out' }, 0.35 + i * 0.12));
     const vessel = d.method === 'shake' ? ud.shaker : d.method === 'stir' ? ud.mixGlass : gl;
     const vTop = d.method === 'shake' ? 0.17 : d.method === 'stir' ? 0.15 : GLASSES[d.glass].top;
     let t = 0.5;
@@ -169,6 +184,9 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     let poured = 0;
     // il tappo dello shaker si toglie
     if (d.method === 'shake') tl.to(ud.shaker.userData.cap.position, { x: 0.12, y: 0.0, duration: 0.4, ease: 'power2.inOut' }, 0.2);
+    // la mano sinistra tiene fermo il recipiente mentre la destra versa
+    const vGrip = d.method === 'shake' ? 0.07 : d.method === 'stir' ? 0.07 : 0.05;
+    tl.add(() => grab('L', vessel, 0, vGrip, 0), 0.55);
     for (const [key, amount] of d.parts) {
       const end = pourFrom(tl, key, amount / 2, vessel, vTop, t);
       if (vessel === gl) { poured += amount; const k = (poured / total) * 0.82; tl.to(gl.userData, { level: k, duration: 0.45 + Math.min(1, amount / 2) * 0.5, ease: 'none', onUpdate: () => setLevel(gl, gl.userData.level) }, end - 0.3); }
@@ -177,7 +195,10 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     // agitare o mescolare
     if (d.method === 'shake') {
       const s = ud.shaker, cap = s.userData.cap;
-      tl.to(cap.position, { x: 0, y: 0.175, duration: 0.35, ease: 'power2.inOut' }, t)
+      tl.add(() => { grab('R', s, 0, 0.24, 0); grab('L', s, 0, 0.05, 0); hands.look = null; }, t)
+        .to(cap.position, { x: 0, y: 0.175, duration: 0.35, ease: 'power2.inOut' }, t)
+        .add(() => sfx.ice(3), t + 0.25)
+        .add(() => sfx.shake(1.3), t + 0.65)
         .to(s.position, { y: '+=0.28', duration: 0.35, ease: 'power2.out' }, t + 0.3)
         .to(s.rotation, { z: 0.35, duration: 0.09, repeat: 13, yoyo: true, ease: 'sine.inOut' }, t + 0.65)
         .to(s.position, { x: '+=0.05', duration: 0.09, repeat: 13, yoyo: true, ease: 'sine.inOut' }, t + 0.65)
@@ -187,39 +208,48 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
       const over = overFor(gl, GLASSES[d.glass].top, 0.27, 2.1);
       s.parent.worldToLocal(over);
       const home = s.userData.home || (s.userData.home = s.position.clone().setY(0));
-      tl.to(cap.position, { x: 0.1, duration: 0.25 }, t)
+      tl.add(() => { drop('L', s); grab('R', s, 0, 0.09, 0); hands.look = gl; }, t)
+        .to(cap.position, { x: 0.1, duration: 0.25 }, t)
         .to(s.position, { x: over.x, y: over.y, z: over.z, duration: 0.5, ease: 'power2.inOut' }, t)
         .to(s.rotation, { z: -2.1, duration: 0.3, ease: 'power2.inOut' }, t + 0.5)
-        .add(() => { const neck = s.localToWorld(new THREE.Vector3(0, 0.27, 0)); const top = gl.localToWorld(new THREE.Vector3(0, GLASSES[d.glass].top * 0.7, 0)); showStream(tools.worldToLocal(neck), tools.worldToLocal(top), d.color); }, t + 0.72)
+        .add(() => { const neck = s.localToWorld(new THREE.Vector3(0, 0.27, 0)); const top = gl.localToWorld(new THREE.Vector3(0, GLASSES[d.glass].top * 0.7, 0)); showStream(tools.worldToLocal(neck), tools.worldToLocal(top), d.color); sfx.pour(0.9); }, t + 0.72)
         .to(gl.userData, { level: 0.86, duration: 0.9, ease: 'power1.out', onUpdate: () => setLevel(gl, gl.userData.level) }, t + 0.75)
         .add(() => { stream.visible = false; }, t + 1.65)
         .to(s.rotation, { z: 0, duration: 0.3 }, t + 1.65)
         .to(s.position, { x: home.x, y: 0, z: home.z, duration: 0.5, ease: 'power2.inOut' }, t + 1.8)
+        .add(() => drop('R', s), t + 2.1)
+        .add(() => sfx.clink(-0.3), t + 2.28)
         .to(cap.position, { x: 0, y: 0.175, duration: 0.3 }, t + 2.25);
       t += 2.0;
     } else if (d.method === 'stir') {
       const mg = ud.mixGlass, sp = mg.userData.spoon;
-      tl.to(sp.rotation, { y: '+=' + Math.PI * 8, duration: 1.6, ease: 'sine.inOut' }, t)
+      tl.add(() => { grab('R', sp, 0, 0.12, 0); grab('L', mg, 0, 0.06, 0); hands.look = mg; sfx.stir(1.6); }, t)
+        .to(sp.rotation, { y: '+=' + Math.PI * 8, duration: 1.6, ease: 'sine.inOut' }, t)
         .to(sp.position, { x: -0.015, duration: 0.2, repeat: 7, yoyo: true, ease: 'sine.inOut' }, t);
       t += 1.7;
       const over = gl.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(-0.149, GLASSES[d.glass].top + 0.11, 0));
       mg.parent.worldToLocal(over);
       const home = mg.userData.home || (mg.userData.home = mg.position.clone());
-      tl.to(mg.position, { x: over.x, y: over.y, z: over.z, duration: 0.5, ease: 'power2.inOut' }, t)
+      tl.add(() => { drop('L', mg); grab('R', mg, 0, 0.08, 0); hands.look = gl; }, t)
+        .to(mg.position, { x: over.x, y: over.y, z: over.z, duration: 0.5, ease: 'power2.inOut' }, t)
         .to(mg.rotation, { z: -1.6, duration: 0.3, ease: 'power2.inOut' }, t + 0.5)
-        .add(() => { const lip = mg.localToWorld(new THREE.Vector3(0.05, 0.15, 0)); const top = gl.localToWorld(new THREE.Vector3(0, GLASSES[d.glass].top * 0.7, 0)); showStream(tools.worldToLocal(lip), tools.worldToLocal(top), d.color); }, t + 0.7)
+        .add(() => { const lip = mg.localToWorld(new THREE.Vector3(0.05, 0.15, 0)); const top = gl.localToWorld(new THREE.Vector3(0, GLASSES[d.glass].top * 0.7, 0)); showStream(tools.worldToLocal(lip), tools.worldToLocal(top), d.color); sfx.pour(0.8); }, t + 0.7)
         .to(gl.userData, { level: 0.8, duration: 0.8, ease: 'power1.out', onUpdate: () => setLevel(gl, gl.userData.level) }, t + 0.72)
         .add(() => { stream.visible = false; }, t + 1.55)
         .to(mg.rotation, { z: 0, duration: 0.3 }, t + 1.55)
-        .to(mg.position, { x: home.x, y: home.y, z: home.z, duration: 0.5, ease: 'power2.inOut' }, t + 1.7);
+        .to(mg.position, { x: home.x, y: home.y, z: home.z, duration: 0.5, ease: 'power2.inOut' }, t + 1.7)
+        .add(() => drop('R', mg), t + 2.1);
       t += 1.9;
     }
     // guarnizione e servizio
     const gar = gl.userData.garnish;
-    tl.add(() => { gar.visible = true; }, t)
+    tl.add(() => { drop('L'); grab('R', gl, 0, GLASSES[d.glass].top + 0.03, 0); hands.look = gl; }, t - 0.3)
+      .add(() => { gar.visible = true; sfx.garnish(); }, t)
       .from(gar.position, { y: gar.position.y + 0.15, duration: 0.45, ease: 'bounce.out' }, t)
       .to(gl.position, { x: ud.serve.x, z: ud.serve.z, duration: 0.8, ease: 'power3.inOut' }, t + 0.4)
-      .to(gl.rotation, { y: Math.PI * 0.5, duration: 0.8, ease: 'power3.inOut' }, t + 0.4);
+      .add(() => { grab('R', gl, 0, 0.05, -0.04); sfx.slide(0.8); hands.look = 'guest'; }, t + 0.4)
+      .to(gl.rotation, { y: Math.PI * 0.5, duration: 0.8, ease: 'power3.inOut' }, t + 0.4)
+      .add(() => { drop('R'); sfx.glassDown(); }, t + 1.2);
     return d;
   }
 

@@ -122,6 +122,58 @@ Da qui la versione 2 (clay):
   (`world.js` del sito 2Buttons, con le stesse immagini e la stessa musica); al rilascio si torna. Da tastiera e touch:
   i pulsanti "Hold for memories" nei pannelli.
 
+## Quinta richiesta (testuale)
+
+> Allora, una cosa che devi fare è mettere i suoni; devi metterli assolutamente ovunque: tasti, tastini e cose del
+> genere. Dopodiché il run code deve aprirsi dentro il monitor, che deve essere all'80% in modo che si veda, senza
+> diventare full screen, sia per Massimo che per Guiglielmo. Inoltre, devi eliminare completamente tutte queste finestre
+> che si aprono, che sono modali e bruttissime. La stessa cosa per gli esperimenti: devi arrivare e rimanere all'80% nel
+> videogioco. Quindi devi lasciare tutto intorno, riempirlo di suoni e fare tutta una serie di cose che vadano a creare
+> l'effetto wow. Aggiungi il loading iniziale. Il flipper fa veramente cagare: o lo fai reale, mettendo proprio tutti i
+> suoni e i tasti, rendendolo un flipper reale, oppure lo togli. Però potremmo farlo diventare veramente fatto bene. Il
+> biliardo, idem: devi aggiungere i suoni e inventarti qualcosa, non può essere solo un biliardo messo lì. Riusciamo a
+> mettere uno dei personaggi, o tutti e due, a utilizzare la stecca?E poi è molto difficile capire come si tira nel
+> biliardo. Anche il bar è molto dozzinale. O lo facciamo bellissimo, mettendo meno bottiglie e selezionandone alcune
+> per fare pochi cocktail? Metti veramente quelle che si vedono, ma in pochissime quantità. Devi mettere un barman e
+> farlo quasi reale.
+
+> Tutto attorno, poi, al posto invece del vuoto bianco metti un giardino. Poi tutta quest'area va bene così, ma a quel
+> punto metti un logo 2Buttons, che poi ti passo in seguito, anche come se fosse un'insegna. Il giardino deve riempire
+> tutto intorno. Mettici magari delle panchine, come se questo posto fosse in un parco. Non dobbiamo mai vedere il
+> vuoto intorno. Bene.
+
+- **Loading iniziale**: i due bottoni rosso e blu che si riempiono, percentuale vera del caricamento, poi la scelta
+  "Enter with sound" / "Enter quietly" (l'audio del browser parte solo dopo un gesto).
+- **Suoni ovunque** (`loftsfx.js`, tutto sintetizzato con Web Audio sul bus di `sound.js`, nessun file da scaricare):
+  hover e clic di ogni bottone, menu, voli della camera e atterraggio, hover e clic sugli oggetti 3D, lampada,
+  tastiera di Massimo durante "Run the code", accensione e spegnimento degli schermi, gettone, avvio, pulsanti e
+  ambiente dell'arcade, flipper completo (alette, bumper, slingshot, bersagli, lanciapalla, rotolamento, drain,
+  replay), biliardo (gesso, stecca, urti, sponde, buca, applauso), bar (bottiglie, versate, ghiaccio, shaker,
+  cucchiaino, bicchiere sul marmo, scivolata, brindisi).
+- **Niente più modali**: i ricordi di Massimo e di Guglielmo si aprono **dentro** il loro schermo (render target sul
+  monitor e sullo storyboard), con la camera che si ferma quando lo schermo occupa circa l'80% della vista; resta solo
+  una didascalia e "Step back". Anche "Run the code" porta la camera sul monitor all'80%.
+- **Esperimenti all'80%**: la camera si mette dritta davanti al cabinato e il gioco gira nell'iframe allineato al CRT a
+  ogni frame (78% della vista su desktop, 92% su telefono); il loft resta tutto intorno. Accensione con la riga del
+  tubo catodico che si apre, spegnimento che si richiude, marquee che lampeggia, gettone e jingle.
+- **Flipper vero** (`pinball.js`): fisica 2D sul piano di gioco con sottopassi, alette con velocità di superficie,
+  lanciapalla da caricare, 3 bumper, 2 slingshot, 3 bersagli a caduta e 2 fissi, corsie in alto con moltiplicatore,
+  ball save, 3 palle, record salvato, display a punti nell'alzata. Si gioca da tastiera (frecce, Z/M, Shift, Spazio) o
+  toccando le due metà dello schermo; Esc o "Exit" per uscire.
+- **Biliardo più chiaro**: si preme sul panno **dove deve andare la bianca**, si tiene premuto mentre l'anello si carica
+  (percentuale) e si lascia per tirare. A tirare è **Guglielmo** (`cueplayer.js`): lascia la poltrona, si mette dietro
+  la bianca, si china sul tavolo con la mano del ponte sul panno e l'altra sulla stecca (IK a due ossa, `ik.js`).
+- **Bar curato**: quattro cocktail (Negroni, Gin & Tonic, Daiquiri, Old Fashioned) e si vedono **solo** le cinque
+  bottiglie che servono (gin, vermouth rosso, bitter, rum bianco, whisky): una per spirito in vetrina sulla mensola
+  centrale, una di servizio sul piano; sopra e sotto pochi bicchieri e un vaso di limoni. Il **barman** (`barman.js`:
+  camicia bianca, gilet e grembiule scuri, papillon, capelli brizzolati e baffi) si gira, prende le bottiglie dalla
+  parete e versa, tiene fermo il mixing glass e mescola, agita lo shaker a due mani, guarnisce e fa scivolare il
+  bicchiere verso di te; a riposo passa il panno sul marmo e guarda chi arriva.
+- **Parco intorno al loft** (`park.js`): piazza in pietra, prato fino all'orizzonte con colline, vialetti in ghiaia,
+  alberi mossi dal vento, siepi, aiuole nei colori dei due bottoni, panchine rivolte verso il loft, lampioni, cielo con
+  nuvole e nebbia di distanza: da nessuna inquadratura si vede il vuoto. Insegna 2Buttons su due montanti dietro la
+  parete di fondo, con un logo segnaposto in attesa del file del committente (`LOGO_URL` in `park.js`).
+
 ## Concept
 
 - **Idea portante**: lo studio è il sito. Si entra dall'alto, si vede tutto il loft come un diorama; ogni area è una
@@ -150,10 +202,10 @@ Da qui la versione 2 (clay):
 | 1 | The mind (Massimo) | scrivania con due monitor | "Run the code": il monitor scrive il codice vero della stanza (`loft.js`), l'altro anima un'anteprima; clic e click-and-hold sui monitor (ricordi) |
 | 2 | What we make | scaffali con i 4 oggetti iridescenti | tab o clic sugli oggetti: l'oggetto si alza e un ologramma di particelle si trasforma nella sua forma (bottiglia, anello, arco, cubo di pixel) |
 | 3 | The strategy (Guglielmo) | salotto, tappeto rosso, storyboard su cavalletto | due pulsanti Strategy / Execution = i due mood; lampada; click-and-hold sullo storyboard (ricordi) |
-| 4 | The method | biliardo vero, 14 palle | si tira trascinando indietro sul panno o con potenza + Shoot; i passi mirano alla loro palla; ogni palla 1–4 in buca accende il suo passo (Attract, Engage, Remember, Act); "Rack again" |
+| 4 | The method | biliardo vero, 14 palle, Guglielmo con la stecca | si preme dove deve andare la bianca, si tiene premuto per caricare e si lascia (o potenza + Shoot); i passi mirano alla loro palla; ogni palla 1–4 in buca accende il suo passo (Attract, Engage, Remember, Act); "Rack again" |
 | 5 | Portfolio | set video con cornice al neon blu | il maxischermo mostra i 5 siti online con dissolvenza a rumore; frecce, link al sito |
-| 6 | Experiments | cabinato arcade e flipper | il CRT riproduce la registrazione dei concept; bottoni rosso e blu e joystick sfogliano; clic sullo schermo: la camera entra e parte l'esperimento a tutto schermo; il flipper gioca |
-| 7 | The bar | bancone a isola, parete di bottiglie, console DJ | sei cocktail preparati sul bancone, modulo "Book the cocktail", console → mixer con alti e bassi |
+| 6 | Experiments | cabinato arcade e flipper | il CRT riproduce la registrazione dei concept; bottoni rosso e blu e joystick sfogliano; clic sullo schermo: la camera si ferma davanti al cabinato e l'esperimento gira nel CRT all'80%; clic sul flipper: si gioca davvero |
+| 7 | The bar | bancone a isola, vetrina con 5 bottiglie, barman, console DJ | quattro cocktail preparati dal barman, modulo "Book the cocktail", console → mixer con alti e bassi |
 | 8 | Fine | il loft dall'alto, dall'altro lato | claim, "Let’s grab a cocktail" / "Back to the loft" |
 
 ## Deroghe alle regole generali
@@ -222,7 +274,9 @@ Da qui la versione 2 (clay):
 - Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
 - Peso: circa 14 MB, quasi tutto video dei concept (`media/work/*.mp4`), caricati solo all'arrivo nell'area Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
-  pool, rerack, bar, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
+  pool, rerack, bar, barman, pickDrink, pin, pinCam, exitPin, cuePlayerRoot, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
-- Suoni: musica e mixer del sito 2Buttons; suoni del biliardo sintetizzati in `billiards.js`.
+- Suoni: musica e mixer del sito 2Buttons; effetti sintetizzati in `loftsfx.js` (interfaccia, aree, arcade, flipper,
+  biliardo, bar).
+- In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`).
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).

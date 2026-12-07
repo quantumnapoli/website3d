@@ -14,6 +14,7 @@ import { arcadeCabinet, pinball, arcadeMaterials } from './models/arcade.js';
 import { poolTable, cue, ballMaterial, BALL_R } from './models/pool.js';
 import { buildBar, djConsole, barMaterials } from './models/bar.js';
 import { createReflector } from './reflect.js';
+import { buildPark, PARK } from './park.js';
 
 export const COLORS = { red: '#ff3b47', blue: '#3461ff', paper: '#f3f2ee', ink: '#060607', bg: '#dcdbe4' };
 
@@ -220,17 +221,18 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   if (quality.tier !== 'low') { reflector = createReflector(renderer, { planeY: -0.049, scale: quality.tier === 'high' ? 0.5 : 0.35 }); reflector.patch(floorMat, { strength: 0.6, blur: 2.4 }); }
   // striscia LED lungo il bordo inferiore della pedana
   const ledPts = OUTLINE.map(([x, z]) => {
-    const l = Math.hypot(x, z); const k = (l + 0.06) / l; return new THREE.Vector3(x * k, -0.36, z * k);
+    const l = Math.hypot(x, z); const k = (l + 0.06) / l; return new THREE.Vector3(x * k, PARK.plaza + 0.05, z * k);
   });
   const ledCurve = new THREE.CatmullRomCurve3(ledPts, true, 'catmullrom', 0);
   const ledMat = M.led;
   mk(new THREE.TubeGeometry(ledCurve, 240, 0.035, 10, true), ledMat, { parent: root, cast: false, receive: false, dynamic: true });
   // bagliore sul fondale e ombra della pedana
   const glowMat = new THREE.MeshBasicMaterial({ map: glowTexture(), color: COLORS.red, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const glow = mk(new THREE.PlaneGeometry(22, 16), glowMat, { parent: root, pos: [0, -0.79, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false, dynamic: true });
+  const glow = mk(new THREE.PlaneGeometry(22, 16), glowMat, { parent: root, pos: [0, PARK.plaza + 0.006, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false, dynamic: true });
   glow.userData.noAO = true;
-  const ground = mk(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ color: '#3b3850', opacity: 0.22 }), { parent: root, pos: [0, -0.8, 0], rot: [-Math.PI / 2, 0, 0], cast: false, dynamic: true });
-  ground.userData.noAO = true;
+  glowMat.opacity = 0.55;
+  // intorno: il parco (piazza, prato, alberi, panchine, lampioni, cielo, insegna)
+  const park = buildPark({ scene, root, M, quality, outline: OUTLINE });
   progress(0.12);
 
   /* ---------- pareti: guscio bianco spesso, doghe, pannelli rossi, finestra ---------- */
@@ -279,7 +281,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   // finestra industriale: telaio in acciaio scuro a griglia, cielo chiaro
   const win = group(root, [wallLX - 0.02, 2.15, -2.9], [0, Math.PI / 2, 0]);
   const winW = 4.0, winH = 3.2;
-  mk(new THREE.PlaneGeometry(winW + 0.4, winH + 0.4), new THREE.MeshBasicMaterial({ map: skylineTexture(), toneMapped: false, color: new THREE.Color(1.15, 1.15, 1.2) }), { parent: win, pos: [0, 0, -0.25], cast: false, receive: false });
+  // dalla finestra si vede il parco vero (niente più fondale dipinto)
+  void skylineTexture;
   const fr = new THREE.Shape(); rrect(winW + 0.06, winH + 0.06, 0.04, fr);
   fr.holes.push(rrect(winW - 0.12, winH - 0.12, 0.02, new THREE.Path()));
   mk(extrude(fr, 0.1, { bevel: 0.015, bevelSeg: 3, curveSeg: 6 }), M.black, { parent: win, pos: [0, 0, 0.02] });
@@ -438,7 +441,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     lights.globeLight = globeLight;
     // lo schermo degli storyboard di Guglielmo, su un cavalletto accanto alla sua poltrona
     const easel = group(g, [-1.62, 0, -2.95], [0, 0.77, 0]);
-    for (const sx of [-1, 1]) mk(rbox(0.035, 1.72, 0.035, 0.012, 2), M.black, { parent: easel, pos: [sx * 0.38, 0.86, 0.02], rot: [0.1, 0, sx * -0.06] });
+    for (const sx of [-1, 1]) mk(rbox(0.035, 1.72, 0.035, 0.012, 2), M.black, { parent: easel, pos: [sx * 0.38, 0.86, -0.08], rot: [0.06, 0, sx * -0.06] });
     mk(rbox(0.035, 1.6, 0.035, 0.012, 2), M.black, { parent: easel, pos: [0, 0.78, -0.22], rot: [-0.28, 0, 0] });
     mk(rbox(0.86, 0.035, 0.08, 0.012, 2), M.black, { parent: easel, pos: [0, 0.92, 0.06] });
     const sbFrame = group(easel, [0, 1.3, 0.05], [-0.1, 0, 0]);
@@ -660,10 +663,11 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     dustMat.uniforms.uTime.value = t;
     wobble.value = t;
     dustMat.uniforms.uPx.value = renderer.getPixelRatio();
+    park.update(t);
     animatePerson(zones.mind.person, t, 0);
     animatePerson(zones.strategy.person, t, 2.1);
   };
 
   progress(1);
-  return { root, zones, markers, update, setMood, moodColor, lights, M, envMap, reflector, floor, stats };
+  return { root, zones, markers, update, setMood, moodColor, lights, M, envMap, reflector, floor, stats, park };
 }

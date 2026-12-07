@@ -1,5 +1,5 @@
 // Azioni di verifica per 2Buttons — The Loft: navigazione con pin, click 3D, tastiera, menu, Esc,
-// e le interazioni di ogni area (bottoni del mood, biliardo del metodo, portfolio, cabinato con tuffo nello schermo, flipper, ologramma).
+// e le interazioni di ogni area (bottoni del mood, biliardo del metodo, portfolio, cabinato con tuffo nello schermo, flipper giocabile, barman, ologramma).
 export default async function (page, shot, ok) {
   const active = () => page.evaluate(() => window.__loft.STOPS[window.__loft.nav.active]?.id || null);
   const wait = (ms) => page.waitForTimeout(ms);
@@ -55,16 +55,14 @@ export default async function (page, shot, ok) {
   const aimInfo = await page.evaluate(() => { const L = window.__loft, P = L.pool; const c = P.cueWorld(); return { cue: L.screenOf(P.cue.mesh), aim: { ...P.st.aim }, guide: P.guide.visible, shots: P.st.shot }; });
   ok('il passo del metodo mira alla sua palla e mostra la traiettoria (senza tirare)', aimInfo.guide && aimInfo.shots === 0, JSON.stringify(aimInfo.aim));
   await shot('biliardo-mira');
-  // trascinamento: la direzione di tiro è dal punto di rilascio verso il punto premuto
-  const tip = await page.evaluate(() => { const L = window.__loft, P = L.pool, c = P.cue.mesh.position; const s0 = L.screenOf(P.cue.mesh); const v = c.clone(); v.x += P.st.aim.x * 0.3; v.z += P.st.aim.z * 0.3; const o = { getWorldPosition: (t) => t.copy(v) }; return [s0, L.screenOf(o)]; });
-  const [c0, c1] = tip; const ddx = c1[0] - c0[0], ddy = c1[1] - c0[1], dl = Math.hypot(ddx, ddy) || 1;
-  const sx = c0[0] - (ddx / dl) * 30, sy = c0[1] - (ddy / dl) * 30;
-  await page.mouse.move(sx, sy); await page.mouse.down();
-  for (let i = 1; i <= 12; i++) await page.mouse.move(sx - (ddx / dl) * i * 14, sy - (ddy / dl) * i * 14);
-  await wait(200);
-  const pulled = await page.evaluate(() => ({ pull: window.__loft.pool.st.pull, cls: document.documentElement.classList.contains('is-aiming') }));
+  // il tiro: si preme dove deve andare la bianca, si tiene premuto per caricare, si lascia per tirare
+  const tip = await page.evaluate(() => { const L = window.__loft, P = L.pool, c = P.cue.mesh.position; const v = c.clone(); v.x += P.st.aim.x * 0.3; v.z += P.st.aim.z * 0.3; const o = { getWorldPosition: (t) => t.copy(v) }; return L.screenOf(o); });
+  await page.mouse.move(tip[0], tip[1]); await page.mouse.down();
+  await wait(2200);
+  const pulled = await page.evaluate(() => ({ pull: window.__loft.pool.st.pull, cls: document.documentElement.classList.contains('is-aiming'), guglielmo: window.__loft.cuePlayerRoot.visible, ring: document.querySelector('.hold')?.textContent.trim() }));
+  await shot('biliardo-carica');
   await page.mouse.up();
-  ok('trascinare indietro sul panno carica il tiro', pulled.pull > 0.15 && pulled.cls, JSON.stringify(pulled));
+  ok('tenere premuto sul panno carica il tiro e Guglielmo prende la stecca', pulled.pull > 0.15 && pulled.cls && pulled.guglielmo, JSON.stringify(pulled));
   await page.waitForFunction(() => window.__loft.pool.st.moving, null, { timeout: 15000 }).catch(() => {});
   ok('al rilascio la stecca colpisce e la bianca parte', await page.evaluate(() => window.__loft.pool.st.shot === 1 && (window.__loft.pool.st.moving || window.__loft.pool.ready())));
   await poolRest();
@@ -105,11 +103,22 @@ export default async function (page, shot, ok) {
   ok('cabinato: il pulsante blu passa all’esperimento successivo', (await active()) === 'lab' && ln === '02 / 07', ln);
   await shot('cabinato');
 
-  // flipper: click 3D, le alette scattano
+  // flipper: click 3D, la camera si mette davanti al flipper e si gioca da tastiera
   await click3D(['lab', 'pinPick']);
-  await wait(2150);
-  const fr = await page.evaluate(() => window.__loft.zones.lab.pinball.userData.flippers.map((f) => f.rotation.y.toFixed(2)));
-  ok('il flipper gioca quando lo clicchi', true, fr.join(','));
+  await page.waitForFunction(() => window.__loft.pin.st.active && window.__loft.pinCam.k > 0.95, null, { timeout: 20000 }).catch(() => {});
+  await wait(600);
+  const pin0 = await page.evaluate(() => ({ active: window.__loft.pin.st.active, hud: !document.querySelector('.js-pinhud').hidden, cls: document.documentElement.classList.contains('is-pin') }));
+  ok('click sul flipper: si gioca davanti al flipper, con i comandi a vista', pin0.active && pin0.hud && pin0.cls, JSON.stringify(pin0));
+  await page.keyboard.down('Space'); await wait(1200); await page.keyboard.up('Space');
+  await wait(1500);
+  await page.keyboard.down('ArrowLeft'); await page.keyboard.down('ArrowRight'); await wait(500);
+  const pin1 = await page.evaluate(() => { const P = window.__loft.pin; return { playing: P.st.playing, launched: P.st.launchedAt > 0 || !P.st.inLane, flips: P.flips.map((f) => +f.a.toFixed(2)) }; });
+  await shot('flipper');
+  await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowRight');
+  ok('Spazio lancia la pallina, le frecce alzano le alette', pin1.playing && pin1.flips.every((a) => a < 0.2), JSON.stringify(pin1));
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.__loft.pin.st.active && window.__loft.pinCam.k < 0.05, null, { timeout: 15000 }).catch(() => {});
+  ok('Esc lascia il flipper e la camera torna al cabinato', await page.evaluate(() => !window.__loft.pin.st.active && document.querySelector('.js-pinhud').hidden));
 
   // click sullo schermo del cabinato: la camera entra e parte l'esperimento
   await wait(1200);
@@ -193,6 +202,7 @@ export default async function (page, shot, ok) {
   await wait(1500);
   const mixing = await page.evaluate(() => ({ busy: window.__loft.bar.state.busy, field: document.querySelector('.js-drink-field').value, checked: document.querySelector('.js-drink[aria-checked="true"]').textContent.trim() }));
   ok('scegliere un drink lo prepara sul bancone e lo mette nel modulo', mixing.busy && mixing.field === 'Gin & Tonic' && mixing.checked === 'Gin & Tonic', JSON.stringify(mixing));
+  ok('il menu ha quattro cocktail e il barman li prepara con le sue mani', await page.evaluate(() => document.querySelectorAll('.js-drink').length === 4 && window.__loft.barman.root.visible && !!(window.__loft.bar.state.hands.R || window.__loft.bar.state.hands.L)));
   await shot('bar-preparazione');
   await page.waitForFunction(() => !window.__loft.bar.state.busy, null, { timeout: 40000 }).catch(() => {});
   await wait(600);

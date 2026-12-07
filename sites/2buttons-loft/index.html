@@ -23,12 +23,16 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <div class="loader" aria-hidden="true">
+  <div class="loader" role="dialog" aria-modal="true" aria-labelledby="loader-t">
     <div class="loader__inner">
-      <p class="loader__brand"><i class="dot dot--red"></i><i class="dot dot--blue"></i> 2Buttons</p>
-      <p class="loader__tag">Opening the studio</p>
-      <div class="loader__bar"><i></i></div>
+      <div class="loader__btns" aria-hidden="true"><span class="lb lb--red"><i></i></span><span class="lb lb--blue"><i></i></span></div>
+      <p class="loader__brand" id="loader-t">2Buttons <span>The Loft</span></p>
+      <p class="loader__tag js-loader-tag" aria-live="polite">Opening the studio</p>
       <p class="loader__pct"><span data-loader-pct>00</span></p>
+      <div class="loader__enter js-enter-wrap" hidden>
+        <button type="button" class="enter enter--red js-enter" data-sound="on"><i aria-hidden="true"></i>Enter with sound</button>
+        <button type="button" class="enter enter--blue js-enter" data-sound="off"><i aria-hidden="true"></i>Enter quietly</button>
+      </div>
     </div>
   </div>
 
@@ -148,7 +152,7 @@
       <div class="panel__card" data-ui>
         <p class="kicker" data-in>04 · The method</p>
         <h2 class="panel__t" id="t-method" data-in>Four moves.</h2>
-        <p class="panel__note panel__note--lead" data-in>Your shot. Press on the table, pull back and let go: the further you pull, the harder you hit. Pot balls 1 to 4 to unlock the four moves.</p>
+        <p class="panel__note panel__note--lead" data-in>Guglielmo takes the cue, you call the shot. Point where the white ball should go, hold to charge, let go to shoot. Pot balls 1 to 4 to unlock the four moves.</p>
         <ol class="steps" data-in>
           <li><button type="button" class="steps__b js-step" aria-pressed="false" aria-label="Aim at ball 1, Attract"><span>01</span><b>Attract.</b> Capture attention.</button></li>
           <li><button type="button" class="steps__b js-step" aria-pressed="false" aria-label="Aim at ball 2, Engage"><span>02</span><b>Engage.</b> Turn curiosity into engagement.</button></li>
@@ -220,9 +224,7 @@
           <button type="button" role="radio" class="drinks__b js-drink" aria-checked="true"><i style="--c:#b3141d" aria-hidden="true"></i>Negroni</button>
           <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#cfe6df" aria-hidden="true"></i>Gin &amp; Tonic</button>
           <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#eee6bf" aria-hidden="true"></i>Daiquiri</button>
-          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#dfe59c" aria-hidden="true"></i>Margarita</button>
           <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#a8561a" aria-hidden="true"></i>Old Fashioned</button>
-          <button type="button" role="radio" class="drinks__b js-drink" aria-checked="false" tabindex="-1"><i style="--c:#2a140b" aria-hidden="true"></i>Espresso Martini</button>
         </div>
         <p class="drinks__recipe js-recipe" data-in>Gin, red vermouth, bitter. Stirred, over ice, orange peel.</p>
         <form class="order js-order" name="cocktail" method="POST" action="/" data-netlify="true" netlify-honeypot="bot-field" data-in>
@@ -259,7 +261,8 @@
   </main>
 
   <!-- dentro il cabinato: l'esperimento parte a tutto schermo -->
-  <div class="play" id="play" role="dialog" aria-modal="true" aria-labelledby="play-t" hidden>
+  <!-- l'esperimento acceso dentro lo schermo del cabinato: nessuna finestra sopra il loft -->
+  <div class="play" id="play" role="region" aria-labelledby="play-t" hidden>
     <div class="play__screen">
       <video class="play__video js-play-video" muted playsinline loop preload="none" aria-hidden="true"></video>
       <iframe class="play__frame js-play-frame" title="Experiment" allow="autoplay; fullscreen; accelerometer; gyroscope; xr-spatial-tracking" allowfullscreen></iframe>
@@ -276,6 +279,14 @@
         <button type="button" class="play__b play__b--exit js-play-exit">Exit <kbd>Esc</kbd></button>
       </div>
     </div>
+  </div>
+
+  <!-- flipper: metà sinistra e destra dello schermo sono le alette, sotto i comandi da tastiera e l'uscita -->
+  <div class="pinpad js-pinpad" aria-hidden="true" hidden><i class="pinpad__l"></i><i class="pinpad__r"></i></div>
+  <div class="pinhud js-pinhud" role="region" aria-label="Pinball" hidden>
+    <p class="pinhud__k pinhud__k--keys"><kbd>←</kbd><kbd>→</kbd> flippers <span>·</span> hold <kbd>Space</kbd> to launch</p>
+    <p class="pinhud__k pinhud__k--touch">Tap left or right for the flippers <span>·</span> hold to launch</p>
+    <button type="button" class="play__b play__b--exit js-pin-exit">Exit <kbd>Esc</kbd></button>
   </div>
 
   <!-- MIXER (mixer.js, music.js, sound.js: gli stessi del sito 2Buttons, con alti e bassi sul master) -->
@@ -323,6 +334,8 @@
     <svg viewBox="0 0 100 100"><circle class="hold__track" cx="50" cy="50" r="48" pathLength="1"/><circle class="hold__arc" cx="50" cy="50" r="48" pathLength="1"/></svg>
     <span class="hold__t js-hold-t">Click and hold</span>
   </div>
+  <!-- davanti a uno schermo: un solo bottone per tornare alla vista dell'area -->
+  <button type="button" class="btn btn--ghost scrback js-scrback" hidden>Step back</button>
   <!-- i ricordi (world.js): finché si tiene premuto -->
   <div class="world" role="region" aria-live="polite" aria-label="Memories" hidden>
     <canvas class="world__cv" aria-hidden="true"></canvas>
