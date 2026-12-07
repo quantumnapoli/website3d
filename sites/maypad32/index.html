@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAYPAD32 — Harness the Power of RISC-V</title>
+  <meta name="description" content="MAYPAD32, la console LCD di MAY Srl made for PRG32: retro gaming e coding con ESP32 e RISC-V. Concept dimostrativo.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#1747c4">
+  <meta property="og:title" content="MAYPAD32 — Harness the Power of RISC-V">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%231747c4'/><g fill='%23ff3df2'><circle cx='12' cy='12' r='3.2'/><circle cx='6' cy='6' r='2.6'/><circle cx='18' cy='6' r='2.6'/><circle cx='6' cy='18' r='2.6'/><circle cx='18' cy='18' r='2.6'/></g></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="_shared/engine/base.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <!-- console 3D (Three.js): vive nell'hero e nella sezione delle viste -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <div class="mit-root" id="top">
+    <!-- 1. HERO: loader LCD, wordmark, inchiostro liquido che fa cromo le lettere -->
+    <header class="mit-hero" id="hero">
+      <div class="mit-loader" aria-hidden="true"><canvas></canvas></div>
+
+      <nav class="mit-nav" aria-label="Principale">
+        <a class="mit-x" href="#top" aria-label="MAYPAD32, inizio pagina">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="12" r="3.2"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></g></svg>
+        </a>
+        <span class="mit-logo"><img src="media/brand/logo-maypad32.webp" alt="MAYpad32" width="1400" height="211"></span>
+        <div class="mit-pills">
+          <a class="mit-pill" href="#viste">Viste</a>
+          <a class="mit-pill" href="#anatomia">Anatomia</a>
+          <a class="mit-pill mit-pill--go" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">Start now <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+
+      <div class="mit-head">
+        <h1 class="mit-mark" aria-label="MAYpad32">
+          <span class="mit-name" aria-hidden="true">MAY</span><span class="mit-script" aria-hidden="true">pad32</span>
+        </h1>
+        <p class="mit-tag">Harness the Power of RISC-V<br><span>La console LCD da giocare e da programmare · made for PRG32</span></p>
+      </div>
+
+      <canvas class="mit-inkc" aria-hidden="true"></canvas>
+      <!-- segnaposto: qui fluttua la console 3D (e la foto della scheda se WebGL manca) -->
+      <div class="mit-gadget" aria-hidden="true"><img src="media/official/pcb-prg32-1024.webp" alt="" width="1024" height="436"></div>
+
+      <div class="mit-cue" aria-hidden="true">
+        <svg width="40" height="70" viewBox="0 0 40 70"><line x1="20" y1="0" x2="20" y2="44" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/><path d="M20 44 C34 48 38 60 28 66 C22 70 12 69 8 63 C3 55 9 47 20 44 Z" fill="currentColor"/></svg>
+        Scorri
+      </div>
+    </header>
+
+    <main>
+      <!-- 2. SHOWREEL: il pannello si apre a tutto schermo, il video segue lo scroll -->
+      <section class="mit-reel" id="reel" aria-label="Showreel">
+        <div class="mit-reel-pin">
+          <div class="mit-reel-card">
+            <video class="mit-reel-video" src="media/reel.mp4" poster="media/reel-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+            <img class="mit-reel-still" src="media/official/pcb-prg32.webp" alt="La scheda PRG32 blu con display, joystick e pulsanti A, B, C, D" width="1600" height="682">
+            <div class="mit-reel-cap">
+              <small>Made for PRG32</small>
+              <b>Retro gaming<br>&amp; coding.</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MANIFESTO: il bordo blu si gonfia con lo scroll, le righe salgono -->
+      <section class="mit-about" id="manifesto" aria-label="Manifesto">
+        <svg class="mit-about-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 C25,15 75,15 100,100 L100,101 L0,101 Z"/></svg>
+        <div class="mit-about-body">
+          <p class="mit-kicker">Unlock a new era of possibilities</p>
+          <p class="mit-manifesto">
+            <span><i data-line>Da tenere in mano,</i></span>
+            <span><i data-line>da riscrivere.</i></span>
+            <span><i data-line>ESP32 e RISC-V dentro</i></span>
+            <span><i data-line>un design LCD tutto suo.</i></span>
+          </p>
+        </div>
+      </section>
+
+      <!-- 4. VISTE: sezione pinnata, la console ruota nelle viste della tavola tecnica -->
+      <section class="views" id="viste" aria-label="Le viste della console">
+        <div class="views-pin">
+          <div class="views-grid-bg" aria-hidden="true"></div>
+          <div class="views-copy">
+            <p class="views-count"><b>01</b> / 05</p>
+            <ol class="views-steps">
+              <li class="is-on"><h2>Fronte</h2><p>Schermo 2,4″ ILI9341 al centro, joystick digitale a sinistra, A e B a destra, due speaker in basso.</p></li>
+              <li><h2>Lato</h2><p>Circa 20 mm di spessore: sta in tasca e in mano come le portatili degli anni Novanta.</p></li>
+              <li><h2>Retro</h2><p>Quattro viti agli angoli e un pannello liscio al centro.</p></li>
+              <li><h2>Alto</h2><p>Tasti dorsali L e R, e al centro la USB-C per alimentazione e ricarica.</p></li>
+              <li><h2>Dentro</h2><p>Il guscio si fa trasparente: sotto c'è la scheda PRG32, retro gaming &amp; coding.</p></li>
+            </ol>
+          </div>
+          <div class="views-stage" aria-hidden="true">
+            <div class="views-box">
+              <span class="dim dim--w"><i></i><em>145 mm</em><i></i></span>
+              <span class="dim dim--h"><i></i><em>70 mm</em><i></i></span>
+              <span class="dim dim--d"><em>~20 mm</em></span>
+            </div>
+          </div>
+          <div class="views-bar" aria-hidden="true"><i></i></div>
+        </div>
+      </section>
+
+      <!-- 5. ANATOMIA: il blob liquido scopre le tessere colorate -->
+      <section class="mit-works" id="anatomia" aria-label="Anatomia della console">
+        <canvas class="mit-works-c" aria-hidden="true"></canvas>
+        <header class="mit-works-head">
+          <p class="mit-kicker">Anatomia</p>
+          <h2 data-split="words">Nove pezzi, una console.</h2>
+        </header>
+        <ul class="mit-grid">
+          <li class="mit-card" data-card data-tile="#e8321e" data-ink="#f5b700" data-label="Display">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="26" width="92" height="68" rx="6"/><rect x="24" y="35" width="72" height="50" rx="1"/><path d="M30 77h6M40 77h6M50 77h6M30 71h6M40 71h6M30 65h6" class="px"/></svg>
+            <div class="mit-meta"><span>Display</span><span>2,4″ ILI9341</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#6a00ff" data-ink="#ff3df2" data-label="Joystick">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="26"/><circle cx="60" cy="60" r="18"/><circle cx="60" cy="60" r="9"/><path d="M60 14l7 10H53zM60 106l7-10H53zM14 60l10-7v14zM106 60l-10-7v14z" class="fill"/></svg>
+            <div class="mit-meta"><span>Joystick</span><span>5D Rocket digitale</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#0b0b10" data-ink="#1747c4" data-label="A · B">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="78" cy="44" r="18"/><circle cx="44" cy="74" r="18"/><text x="78" y="51" text-anchor="middle">A</text><text x="44" y="81" text-anchor="middle">B</text></svg>
+            <div class="mit-meta"><span>Pulsanti</span><span>A · B azione</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#d1009e" data-ink="#23d3ff" data-label="L · R">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="50" width="100" height="40" rx="14"/><rect x="18" y="38" width="22" height="12" rx="3"/><rect x="80" y="38" width="22" height="12" rx="3"/><text x="29" y="33" text-anchor="middle">L</text><text x="91" y="33" text-anchor="middle">R</text></svg>
+            <div class="mit-meta"><span>Dorsali</span><span>L · R</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#0a1a5c" data-ink="#ff3df2" data-label="Speaker">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><g class="fill"><circle cx="36" cy="46" r="4"/><circle cx="50" cy="46" r="4"/><circle cx="64" cy="46" r="4"/><circle cx="78" cy="46" r="4"/><circle cx="29" cy="60" r="4"/><circle cx="43" cy="60" r="4"/><circle cx="57" cy="60" r="4"/><circle cx="71" cy="60" r="4"/><circle cx="85" cy="60" r="4"/><circle cx="36" cy="74" r="4"/><circle cx="50" cy="74" r="4"/><circle cx="64" cy="74" r="4"/><circle cx="78" cy="74" r="4"/></g></svg>
+            <div class="mit-meta"><span>Speaker</span><span>2 × in basso</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#e85d00" data-ink="#0b0b10" data-label="USB-C">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="50" width="52" height="20" rx="10"/><rect x="44" y="57" width="32" height="6" rx="3" class="fill"/><path d="M60 50V24M52 30l8-8 8 8"/></svg>
+            <div class="mit-meta"><span>USB-C</span><span>Alimentazione · ricarica</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#1747c4" data-ink="#e4e4e4" data-label="145×70">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="42" width="88" height="44" rx="14"/><path d="M16 30h88M16 26v8M104 26v8M112 42v44M108 42h8M108 86h8"/></svg>
+            <div class="mit-meta"><span>Formato</span><span>145 × 70 mm</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#7a7a86" data-ink="#0b0b10" data-label="20 mm">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="48" y="20" width="24" height="80" rx="9"/><path d="M72 52h8v16h-8" class="fill"/><path d="M48 108h24M48 104v8M72 104v8"/></svg>
+            <div class="mit-meta"><span>Spessore</span><span>~20 mm</span></div>
+          </li>
+          <li class="mit-card" data-card data-tile="#00806f" data-ink="#f5b700" data-label="RISC-V">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="36" y="36" width="48" height="48" rx="4"/><path d="M46 36v-10M56 36v-10M66 36v-10M76 36v-10M46 84v10M56 84v10M66 84v10M76 84v10M36 46h-10M36 56h-10M36 66h-10M36 76h-10M84 46h10M84 56h10M84 66h10M84 76h10"/><text x="60" y="67" text-anchor="middle">R</text></svg>
+            <div class="mit-meta"><span>Cuore</span><span>ESP32 · RISC-V</span></div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- 6. FINALE: firma gigante, inchiostro magenta che segue il puntatore -->
+    <footer class="mit-foot" id="start">
+      <canvas class="mit-foot-c" aria-hidden="true"></canvas>
+      <p class="mit-foot-kicker">Unlock a new era of possibilities</p>
+      <h2 class="mit-sign"><a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener"><b>Start now</b><span class="sr-only"> sul sito ufficiale MAYPAD32</span></a></h2>
+      <div class="mit-foot-row">
+        <a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">madaboutyou.it/maypad32 ↗</a>
+        <span>Retro gaming · Coding · RISC-V</span>
+        <span>MAY Srl · Napoli</span>
+      </div>
+    </footer>
+  </div>
+
+  <footer class="concept-note">
+    Concept dimostrativo indipendente, non affiliato né approvato da MAY Srl / MAYPAD32. Marchi e nomi appartengono ai rispettivi titolari.
+    Effetti liquidi derivati dal template Molten Ink di Kedhareswer Naidu (licenza MIT). · <a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">Sito ufficiale</a>
+  </footer>
+</body>
+</html>

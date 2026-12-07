@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "sites/maypad32/style.css"
+        ],
+        "createdAt": "2026-12-07T09:31:07.495Z",
+        "reason": "brand: la parola pad32 riprende il gradiente viola-magenta del logo ufficiale MAYpad32"
       }
     ]
   }

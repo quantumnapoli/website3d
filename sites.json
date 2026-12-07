@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "maypad32",
+      "name": "MAYPAD32",
+      "sector": "electronics",
+      "official": "https://madaboutyou.it/maypad32/",
+      "status": "wip",
+      "category": "Console LCD · MAY Srl, Napoli",
+      "concept": "Molten Pad — il template Molten Ink riletto come una console: loader LCD che si accende pixel dopo pixel, inchiostro liquido che fa cromo il wordmark MAYpad32, console 3D che ruota nelle viste della tavola e si fa vetro sulla scheda PRG32",
+      "colors": {
+        "bg": "#1747c4",
+        "fg": "#e4e4e4",
+        "accent": "#ff3df2"
+      }
     }
   ]
 }
