@@ -602,6 +602,9 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .pinhud__k--touch { display: none; }
 @media (hover: none) { .pinhud__k--keys { display: none; } .pinhud__k--touch { display: block; white-space: normal; font-size: 13px; } }
 .is-pin .panel__card, .is-pin .foot { opacity: 0; pointer-events: none !important; }
+.is-pin .stop::before, .is-playing .stop::before { opacity: 0; }
+.stop::before { transition: opacity .5s var(--ease); }
+@media (max-width: 899px) { .pinhud:has(.js-claim:not([hidden])) .pinhud__k { display: none; } .pinhud:has(.js-claim:not([hidden])) { padding-left: 8px; } }
 @media (min-width: 900px) { .pinhud { left: 24px; translate: none; } }
 
 /* =====================================================================
@@ -633,7 +636,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .stop.is-on [data-anchor] { opacity: 1; scale: 1; transition-delay: calc(.4s + var(--i, 0) * .07s); }
 [data-anchor].is-off { visibility: hidden; }
 [data-anchor]::before { content: ''; position: absolute; left: var(--lx, 0px); top: var(--ly, 0px); width: var(--len, 0px); height: 1.5px; margin-top: -.75px; background: var(--fg); opacity: .5; transform-origin: 0 50%; rotate: var(--ang, 0rad); pointer-events: none; }
-[data-anchor]::after { content: ''; position: absolute; left: var(--dx, 0px); top: var(--dy, 0px); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(255 255 255 / .78), 0 2px 8px rgb(0 0 0 / .3); pointer-events: none; transition: background .5s; }
+[data-anchor]::after { content: ''; position: absolute; left: var(--dx, 0px); top: var(--dy, 0px); width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgb(255 255 255 / .78), 0 2px 8px rgb(0 0 0 / .3); pointer-events: none; transition: background .5s; animation: dot 2.4s var(--ease) infinite; animation-delay: calc(var(--i, 0) * .3s); }
+@keyframes dot { 50% { box-shadow: 0 0 0 7px rgb(255 255 255 / .42), 0 2px 8px rgb(0 0 0 / .3); } }
 [data-anchor].is-docked::before, [data-anchor].is-docked::after { display: none; }
 .co { width: max-content; max-width: 250px; padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(14px) saturate(1.2); font-size: 14px; line-height: 1.4; }
 .co__t { margin: 0 0 10px; color: var(--muted); }
@@ -680,6 +684,14 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .slip__x::before, .slip__x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 1.5px; background: var(--fg); translate: -50% -50%; rotate: 45deg; }
 .slip__x::after { rotate: -45deg; }
 .slip__x:hover { background: rgb(19 19 23 / .08); }
+
+/* flipper: il traguardo del premio (barra che si riempie fino alla consulenza gratuita) */
+.pinhud__goal { display: grid; gap: 5px; margin: 0; min-width: 190px; font: 600 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: rgb(255 255 255 / .82); white-space: nowrap; }
+.pinhud__goal i { display: block; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .2); overflow: hidden; }
+.pinhud__goal b { display: block; height: 100%; width: 100%; border-radius: 2px; background: #ffd24a; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .35s var(--ease); }
+.pinhud__goal.is-won { color: #ffd24a; }
+.pinhud:has(.js-claim:not([hidden])) .pinhud__goal { display: none; }
+@media (max-width: 899px) { .pinhud__goal { min-width: 0; flex: 1 1 auto; font-size: 11px; } .pinhud:has(.pinhud__goal) .pinhud__k--touch { display: none; } }
 
 /* flipper: il biglietto premio */
 .ticket { position: fixed; z-index: 45; left: 50%; top: 50%; width: min(420px, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto; display: grid; gap: 12px; padding: 26px 24px 20px; border-radius: 20px; background: #131317; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / .5), inset 0 0 0 1.5px rgb(255 255 255 / .12); translate: -50% -50%; animation: ticket-in .7s var(--ease) both; }
@@ -728,9 +740,10 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   .hud .panel__p { font-size: 15px; margin-bottom: 6px; }
   .hud .panel__note { font-size: 13px; margin-top: 6px; }
   [data-anchor] { position: static; translate: none; }
-  .tray { display: flex; align-items: stretch; gap: 8px; margin: 0 -14px; padding: 2px 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 14px; scrollbar-width: none; }
+  .tray { display: flex; align-items: stretch; gap: 8px; margin: 0 -14px; padding: 2px 14px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
   .tray::-webkit-scrollbar { display: none; }
-  .tray > *, .tray .tabs > *, .tray .duo > *, .tray .steps > * { flex: 0 0 auto; scroll-snap-align: start; }
+  .tray.is-more { mask-image: linear-gradient(to right, #000 calc(100% - 44px), #0000); }
+  .tray > *, .tray .tabs > *, .tray .duo > *, .tray .steps > * { flex: 0 0 auto; }
   .tray > .co { width: min(78vw, 320px); }
   .tray > :only-child { flex: 1 1 100%; width: auto; }
   .tray .tabs, .tray .duo, .tray .steps { display: contents; }
@@ -759,6 +772,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   .dock:has(.btn--accent, .js-play):not(.dock--pool) [data-go='intro'] { display: none; }
   .dock--pool .pool__shot .btn { flex: none; }
   .dock--pool .pool__power { min-width: 0; }
+  .dock--pool .pool__power span { display: none; }
+  .stop[data-stop='method'] .panel__card.hud { padding-bottom: calc(132px + env(safe-area-inset-bottom)); }
   .dock--pool { flex-wrap: wrap; border-radius: 24px; }
   .dock--pool .pool__shot { order: -1; flex: 1 1 100%; padding: 2px 6px; }
   .dock--pool .pool__power { flex: 1 1 auto; width: auto; }
@@ -774,7 +789,7 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 }
 @media (prefers-reduced-motion: reduce) {
   .stop [data-anchor], .slip { transition: none; }
-  .ticket, .co--bubble.is-pop, .dock .btn.is-ready, .play__b--prize { animation: none; }
+  .ticket, .co--bubble.is-pop, .dock .btn.is-ready, .play__b--prize, [data-anchor]::after { animation: none; }
 }
 .no-webgl [data-anchor] { position: static; translate: none; opacity: 1; scale: 1; }
 .no-webgl [data-anchor]::before, .no-webgl [data-anchor]::after { display: none; }

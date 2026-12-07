@@ -543,7 +543,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const sb = F.softbox(M); sb.position.set(7.35, 0.18, -2.9); sb.rotation.y = -2.5; g.add(sb);
     const dk = F.desk(M, { w: 1.3, d: 0.62 }); dk.position.set(7.4, 0.18, -4.25); dk.rotation.y = -Math.PI / 2; g.add(dk);
     const mo = F.monitor(M, { w: 0.6, h: 0.36 }); mo.position.set(7.55, 0.94, -4.25); mo.rotation.y = -Math.PI / 2; g.add(mo);
-    mo.userData.screen.material = new THREE.MeshBasicMaterial({ map: canvasTex(256, 160, (ctx, w, h) => { const gg = ctx.createLinearGradient(0, 0, w, h); gg.addColorStop(0, '#203a8a'); gg.addColorStop(1, '#e05a3a'); ctx.fillStyle = gg; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#111'; ctx.fillRect(0, h * 0.72, w, h * 0.28); for (let i = 0; i < 9; i++) { ctx.fillStyle = ['#ff3b47', '#3461ff', '#f2c230'][i % 3]; ctx.fillRect(10 + i * 26, h * 0.76, 20, 8 + (i % 4) * 5); } }), toneMapped: false });
+    // lo schermo è acceso dalla sigla animata (screens.js identScreen): il materiale lo mette main.js
+    mo.userData.dynamic = true;
     const ch = F.officeChair(M); ch.position.set(6.75, 0.18, -4.2); ch.rotation.y = Math.PI / 2 - 0.3; g.add(ch);
     const kb = F.keyboard(M); kb.position.set(7.2, 0.94, -4.25); kb.rotation.y = -Math.PI / 2; g.add(kb);
     // faretti sul set
@@ -552,7 +553,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     for (const x of [-0.8, 0.8]) { const sp = F.trackSpot(M); sp.position.set(x, -0.03, 0); sp.rotation.y = Math.PI; rail2.add(sp); }
     const proxy = proxyBox(4.4, 3.3, 3.0, [5.7, 1.65, -4.0]);
     g.add(proxy);
-    zones.work = { group: g, anchor: new THREE.Vector3(5.65, 3.4, -4.6), proxy, screen, screenFrame, picks: [screen] };
+    zones.work = { group: g, anchor: new THREE.Vector3(5.65, 3.4, -4.6), proxy, screen, screenFrame, editMonitor: mo.userData.screen, picks: [screen] };
   }
   progress(0.8);
 

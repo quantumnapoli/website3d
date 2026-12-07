@@ -10,7 +10,7 @@ import { quality, adaptiveDPR } from './_shared/engine/immersive/perf.js';
 import { fontsReady } from './_shared/engine/immersive/typography.js';
 import { buildLoft, COLORS } from './loft.js';
 import { createHolo } from './holo.js';
-import { codeScreen, previewScreen, workScreen, crtScreen } from './screens.js';
+import { codeScreen, previewScreen, workScreen, crtScreen, identScreen } from './screens.js';
 import { createPipeline } from './post.js';
 import { createRig } from './controls.js';
 import { createBilliards } from './billiards.js';
@@ -22,7 +22,7 @@ import * as lsfx from './loftsfx.js';
 import { createMusic } from './music.js';
 import { setupMixer } from './mixer.js';
 import { createWorlds } from './world.js';
-import { createPinball } from './pinball.js';
+import { createPinball, PRIZE } from './pinball.js';
 import { createGuglielmo } from './guglielmo.js';
 import { createPeopleCards } from './peoplecards.js';
 
@@ -49,11 +49,11 @@ const CATS = [
 ];
 const STEPS = [['Attract.', 'Capture attention.'], ['Engage.', 'Turn curiosity into engagement.'], ['Remember.', 'Leave a lasting impression.'], ['Act.', 'Prompt an action.']];
 const WORK = [
-  { name: 'Ecohome Specialist', kind: 'Live site', url: 'https://www.ecohomespecialist.it/', domain: 'ecohomespecialist.it', cover: 'media/work/ecohome.webp' },
-  { name: 'Speaqi Guides', kind: 'Live site', url: 'https://guides.speaqi.com/', domain: 'guides.speaqi.com', cover: 'media/work/speaqi.webp' },
-  { name: 'Futura Dischi', kind: 'Live site', url: 'https://futuradischi.it/', domain: 'futuradischi.it', cover: 'media/work/futuradischi.webp' },
-  { name: 'Studio Crom Animation', kind: 'Live site', url: 'https://www.studiocromanimation.com/', domain: 'studiocromanimation.com', cover: 'media/work/studiocrom.webp' },
-  { name: 'Ileven', kind: 'Live site', url: 'https://ileven.it', domain: 'ileven.it', cover: 'media/work/ileven.webp' },
+  { name: 'Ecohome Specialist', kind: 'Live site', url: 'https://www.ecohomespecialist.it/', domain: 'ecohomespecialist.it', cover: 'media/work/ecohome.webp', video: 'media/work/ecohome.mp4' },
+  { name: 'Speaqi Guides', kind: 'Live site', url: 'https://guides.speaqi.com/', domain: 'guides.speaqi.com', cover: 'media/work/speaqi.webp', video: 'media/work/speaqi.mp4' },
+  { name: 'Futura Dischi', kind: 'Live site', url: 'https://futuradischi.it/', domain: 'futuradischi.it', cover: 'media/work/futuradischi.webp', video: 'media/work/futuradischi.mp4' },
+  { name: 'Studio Crom Animation', kind: 'Live site', url: 'https://www.studiocromanimation.com/', domain: 'studiocromanimation.com', cover: 'media/work/studiocrom.webp', video: 'media/work/studiocrom.mp4' },
+  { name: 'Ileven', kind: 'Live site', url: 'https://ileven.it', domain: 'ileven.it', cover: 'media/work/ileven.webp', video: 'media/work/ileven.mp4' },
 ];
 const LAB = [
   { name: 'Gravity', kind: 'Zero-G showroom', url: 'https://gravity-zero-g-showroom.netlify.app/', domain: 'gravity-zero-g-showroom.netlify.app', cover: 'media/work/gravity.webp', video: 'media/work/gravity.mp4' },
@@ -199,6 +199,9 @@ async function start() {
   Z.mind.monitors[1].material = scrMat(preview.texture);
   const ws = workScreen(renderer);
   Z.work.screen.material = ws.material;
+  // il monitor della scrivania di montaggio: la sigla 2Buttons in loop
+  const ident = identScreen();
+  Z.work.editMonitor.material = new THREE.MeshBasicMaterial({ map: ident.texture, toneMapped: false });
   const crt = crtScreen();
   Z.lab.crt.material = crt.material;
   progress(0.9);
@@ -356,6 +359,7 @@ async function start() {
     if (i >= 0) {
       if (panels[i]) showPanel(panels[i]);
       enterZone(STOPS[i].id);
+      requestAnimationFrame(() => traysMore());
       const s = STOPS[i];
       label.textContent = i === 0 ? '2Buttons · The loft' : `${pad(i)} / ${pad(N - 2)} · ${s.label}`;
       if (i === N - 1) label.textContent = s.label;
@@ -435,6 +439,8 @@ async function start() {
     if (state.playing || dive.on) { if (e.key === 'Escape') closePlay(); return; }
     if ((mixer && mixer.isOpen()) || (e.target.closest && e.target.closest('.mixer, form'))) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    // 1-7: dritti a un'area, 0: vista d'insieme
+    if (/^Digit[0-7]$/.test(e.code) && !pin.st.active) { e.preventDefault(); stopTour(); go(Number(e.code.slice(5))); return; }
     const at = atIdx();
     const isBtn = e.target.closest && e.target.closest('button, a');
     if (MOVE[e.code] || (rig.st.walk && WALK_ARROWS[e.code])) {
@@ -892,7 +898,7 @@ async function start() {
   function showWork(i) {
     state.work = (i + WORK.length) % WORK.length;
     fillItem('work', WORK, state.work);
-    ws.show(WORK[state.work].cover, gsap);
+    ws.show(WORK[state.work], gsap);
   }
   function showLab(i) {
     state.lab = (i + LAB.length) % LAB.length;
@@ -940,6 +946,16 @@ async function start() {
       if (claimBtn) claimBtn.hidden = false;
       tk.timer = setTimeout(openTicket, reducedMotion ? 300 : 1600);
     } else if (ev === 'over' && pin.st.prize && !tk.sent) tk.timer = setTimeout(openTicket, 1200);
+  }
+  const goalEl = $('.js-pin-goal'), goalT = $('.js-pin-goal-t'), goalB = $('.js-pin-goal-b');
+  let goalShown = -1;
+  function paintGoal() {
+    if (!goalEl) return;
+    const sc = Math.round(pin.st.score), won = pin.st.prize || tk.sent;
+    if (sc === goalShown) return; goalShown = sc;
+    goalB.style.setProperty('--p', String(Math.min(1, sc / PRIZE)));
+    goalEl.classList.toggle('is-won', !!won);
+    goalT.textContent = tk.sent ? 'Consultation booked' : won ? 'Free consultation won' : `${fmtPts(Math.max(0, PRIZE - sc))} to a free consultation`;
   }
   claimBtn?.addEventListener('click', openTicket);
   $('.js-ticket-x')?.addEventListener('click', closeTicket);
@@ -1592,11 +1608,17 @@ async function start() {
       st.setProperty('--dx', px(ax - ex)); st.setProperty('--dy', px(ay - ey));
     }
   }
+  // telefono: la fila dei richiami sfuma a destra finché resta qualcosa da scorrere
+  const trays = $$('.tray');
+  const trayMore = (el) => el.classList.toggle('is-more', el.scrollWidth - el.clientWidth - el.scrollLeft > 12);
+  trays.forEach((el) => el.addEventListener('scroll', () => trayMore(el), { passive: true }));
+  const traysMore = () => trays.forEach(trayMore);
+  window.addEventListener('resize', traysMore);
   $$('.js-meet').forEach((b) => b.addEventListener('click', () => meet(b.dataset.person)));
   $('.js-pinplay')?.addEventListener('click', () => pinballPlay());
 
   const roll = { x: 0, v: 0, to: 0, next: 0 };
-  let walkK = 0, labNear = false, ovS = 1;
+  let walkK = 0, labNear = false, ovS = 1, wsTick = 0;
   // tasti tenuti premuti: si cammina (in Walk) o si sposta il centro della vista
   function steer(dt) {
     if (!keys.size) return;
@@ -1734,8 +1756,12 @@ async function start() {
       screensAcc = 0;
     }
     ws.update(t, workLoaded ? 1 : 0);
+    wsTick++;
+    if ((wsTick & 1) === 0 && camera.position.distanceTo(Z.work.anchor) < 11) ident.update(t);
+    if (workLoaded && (wsTick & 31) === 0) ws.play(camera.position.distanceTo(Z.work.anchor) < 9);
     if (memScr.obj) worlds.step(dt);
     if ((labNear || pin.st.active) && !tk.open) pin.update(dt);
+    if (pin.st.active) paintGoal();
     // ci si allontana dallo schermo (orbita, volo, camminata): il pannello torna
     if (scr.on && hold.i < 0 && hold.cam.k < 0.01 && camera.position.distanceTo(scr.at) > 0.4) { scr.focus = false; screenMode(false); }
     // biliardo, bar e console

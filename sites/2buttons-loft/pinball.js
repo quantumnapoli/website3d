@@ -471,5 +471,5 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
     return { pos, look, fov };
   }
   dmd('2BUTTONS');
-  return { update, setFlipper, plunge, start, setActive, playerPose, st, ball, flips, get inLane() { return st.inLane; } };
+  return { update, setFlipper, plunge, start, setActive, playerPose, st, ball, flips, award: add, get inLane() { return st.inLane; } };
 }

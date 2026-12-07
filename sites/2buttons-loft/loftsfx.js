@@ -4,20 +4,40 @@
 import { kit } from './sound.js';
 
 const K = () => kit();
+// livello generale dei suoni del loft (il compressore del bus di sound.js tiene a bada i picchi)
+const G = 1.75;
 // oscillatore "fisico": non segue il carattere soft/hard/rock dei suoni dell'interfaccia
 function raw(k, type, f) { const o = k.ctx.createOscillator(); o.type = type; o.frequency.value = f; return o; }
 function ping(k, t, f, dur, peak, p = 0, wet = 0.35, type = 'sine') {
-  const o = raw(k, type, f); const g = k.ctx.createGain(); k.env(g, t, 0.001, peak, 0, dur);
+  const o = raw(k, type, f); const g = k.ctx.createGain(); k.env(g, t, 0.001, peak * G, 0, dur);
   const pn = k.panner(p); o.connect(g).connect(pn); k.send(pn, wet); o.start(t); o.stop(t + dur + 0.05);
 }
 function thud(k, t, f0, f1, dur, peak, wet = 0.15) {
   const o = raw(k, 'sine', f0); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  const g = k.ctx.createGain(); k.env(g, t, 0.002, peak, 0, dur); o.connect(g); k.send(g, wet); o.start(t); o.stop(t + dur + 0.05);
+  const g = k.ctx.createGain(); k.env(g, t, 0.002, peak * G, 0, dur); o.connect(g); k.send(g, wet); o.start(t); o.stop(t + dur + 0.05);
 }
 function burst(k, t, f, q, dur, peak, p = 0, wet = 0.2, type = 'bandpass') {
   const n = k.noise(dur + 0.05); const f1 = k.ctx.createBiquadFilter(); f1.type = type; f1.frequency.value = f; f1.Q.value = q;
-  const g = k.ctx.createGain(); k.env(g, t, 0.001, peak, 0, dur); const pn = k.panner(p);
+  const g = k.ctx.createGain(); k.env(g, t, 0.001, peak * G, 0, dur); const pn = k.panner(p);
   n.connect(f1).connect(g).connect(pn); k.send(pn, wet); n.start(t); n.stop(t + dur + 0.08);
+}
+// campana di metallo (campanelli del flipper, campanello del bancone): parziali di una barra, la più acuta muore prima
+function bell(k, t, f, dur = 0.8, peak = 0.06, p = 0, wet = 0.5) {
+  [[1, 1], [2.76, 0.5], [5.4, 0.25], [8.93, 0.1]].forEach(([m, a], i) => ping(k, t, f * m, dur / (1 + i * 0.9), peak * a, p, wet));
+  burst(k, t, Math.min(9000, f * 3), 1.2, 0.012, peak * 0.5, p, wet * 0.5);
+}
+// colpo metallico (bersagli, sponde): due oscillatori in modulazione di frequenza, breve
+function clank(k, t, f, dur = 0.12, peak = 0.06, p = 0, wet = 0.3) {
+  const c = raw(k, 'sine', f), m = raw(k, 'sine', f * 1.41), mg = k.ctx.createGain(); mg.gain.setValueAtTime(f * 2.4, t); mg.gain.exponentialRampToValueAtTime(f * 0.1, t + dur);
+  const g = k.ctx.createGain(); k.env(g, t, 0.001, peak * G, 0, dur); const pn = k.panner(p);
+  m.connect(mg).connect(c.frequency); c.connect(g).connect(pn); k.send(pn, wet); c.start(t); m.start(t); c.stop(t + dur + 0.05); m.stop(t + dur + 0.05);
+}
+// nota che scivola (elastici, scarico, laser dei respingenti): onda quadra o a dente di sega dentro un passa-basso
+function zap(k, t, f0, f1, dur, peak, type = 'square', p = 0, wet = 0.3) {
+  const o = raw(k, type, f0); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  const lp = k.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.max(f0, f1) * 3;
+  const g = k.ctx.createGain(); k.env(g, t, 0.002, peak * G, 0, dur); const pn = k.panner(p);
+  o.connect(lp).connect(g).connect(pn); k.send(pn, wet); o.start(t); o.stop(t + dur + 0.05);
 }
 // vetro: parziali inarmoniche che decadono in fretta
 function glass(k, t, f = 3200, peak = 0.05, p = 0) {
@@ -29,7 +49,7 @@ function loop(k, { f = 300, q = 0.7, type = 'lowpass', wet = 0.2, gain = 0 } = {
   const g = k.ctx.createGain(); g.gain.value = gain;
   n.connect(fl).connect(g); k.send(g, wet); n.start();
   return {
-    set(v, ff) { const t = k.ctx.currentTime; g.gain.setTargetAtTime(Math.max(0, v), t, 0.04); if (ff) fl.frequency.setTargetAtTime(ff, t, 0.05); },
+    set(v, ff) { const t = k.ctx.currentTime; g.gain.setTargetAtTime(Math.max(0, v) * G, t, 0.04); if (ff) fl.frequency.setTargetAtTime(ff, t, 0.05); },
     stop(rel = 0.15) { const t = k.ctx.currentTime; g.gain.setTargetAtTime(0, t, rel / 3); n.stop(t + rel + 0.2); },
   };
 }
@@ -87,6 +107,28 @@ export function land(i = 0) {
   ping(k, k.t, f, 0.9, 0.03, 0, 0.75); ping(k, k.t + 0.06, f * 1.5, 0.7, 0.018, 0.2, 0.75); ping(k, k.t + 0.12, f * 2, 0.6, 0.012, -0.2, 0.8);
 }
 export function lamp(on) { const k = K(); if (!k) return; burst(k, k.t, 2500, 2, 0.015, 0.06); thud(k, k.t, 140, 70, 0.06, 0.08); if (on) k.hiss(k.t + 0.02, 8000, 6000, 0.15, 0.008, 0, 1, 0.2); }
+
+// passi di Guglielmo sul pavimento (uno ogni appoggio, mai due nello stesso istante)
+let lastStep = 0;
+export function step() {
+  const k = K(); if (!k) return; const now = performance.now(); if (now - lastStep < 160) return; lastStep = now;
+  thud(k, k.t, 110 + Math.random() * 30, 55, 0.08, 0.06, 0.2);
+  burst(k, k.t, 700 + Math.random() * 400, 0.8, 0.045, 0.022, (Math.random() - 0.5) * 0.4, 0.25);
+}
+// le foto escono: otturatore e fruscio della carta
+export function photo() {
+  const k = K(); if (!k) return;
+  burst(k, k.t, 4600, 1.2, 0.02, 0.09); thud(k, k.t, 210, 100, 0.04, 0.07);
+  burst(k, k.t + 0.075, 3000, 1.6, 0.03, 0.07);
+  k.hiss(k.t + 0.12, 1800, 5200, 0.22, 0.04 * G, -0.3, 1, 0.3);
+  k.hiss(k.t + 0.24, 1800, 5200, 0.22, 0.04 * G, 0.3, 1, 0.3);
+  ping(k, k.t + 0.3, 1568, 0.5, 0.02, 0, 0.7);
+}
+export function close3D() {
+  const k = K(); if (!k) return;
+  k.hiss(k.t, 2800, 700, 0.2, 0.03 * G, 0, 1, 0.3);
+  ping(k, k.t + 0.02, 587.33, 0.14, 0.02, 0, 0.4, 'triangle');
+}
 
 /* ---------------- tastiera e schermi ---------------- */
 function key(k, t, v = 1) {
@@ -152,39 +194,70 @@ export function arcadeAmbience() {
 }
 
 /* ---------------- flipper ---------------- */
-export function flipperUp(p = 0) { const k = K(); if (!k) return; thud(k, k.t, 110, 55, 0.07, 0.14); burst(k, k.t, 2600, 2, 0.02, 0.08, p); burst(k, k.t + 0.01, 900, 3, 0.03, 0.05, p); }
-export function flipperDown(p = 0) { const k = K(); if (!k) return; burst(k, k.t, 1400, 2, 0.02, 0.035, p); thud(k, k.t, 90, 60, 0.04, 0.05); }
+// alette: lo schiocco della bobina (colpo basso, scatto, ronzio breve)
+export function flipperUp(p = 0) {
+  const k = K(); if (!k) return;
+  thud(k, k.t, 150, 46, 0.09, 0.2);
+  burst(k, k.t, 2800, 1.6, 0.018, 0.12, p); burst(k, k.t + 0.008, 950, 3, 0.035, 0.08, p);
+  zap(k, k.t, 64, 58, 0.07, 0.03, 'square', p, 0.1);
+}
+export function flipperDown(p = 0) { const k = K(); if (!k) return; burst(k, k.t, 1500, 2, 0.022, 0.05, p); thud(k, k.t, 95, 58, 0.05, 0.07); }
+// respingenti: botto, scatto e la sua campana (tre note che girano)
 export function bumper(p = 0, n = 0) {
   const k = K(); if (!k) return;
-  thud(k, k.t, 190, 80, 0.08, 0.16);
-  burst(k, k.t, 1800, 1.5, 0.03, 0.08, p);
-  const f = [1046.5, 1174.7, 1318.5][n % 3];
-  ping(k, k.t + 0.01, f, 0.35, 0.04, p, 0.5); ping(k, k.t + 0.01, f * 2.01, 0.2, 0.015, p, 0.5);
+  thud(k, k.t, 210, 68, 0.1, 0.22);
+  burst(k, k.t, 2000, 1.2, 0.035, 0.12, p);
+  bell(k, k.t + 0.006, [987.77, 1174.66, 1318.51][n % 3], 0.7, 0.07, p, 0.5);
+  zap(k, k.t, 1400, 500, 0.08, 0.02, 'square', p, 0.3);
 }
-export function sling(p = 0) { const k = K(); if (!k) return; thud(k, k.t, 150, 60, 0.06, 0.12); burst(k, k.t, 3200, 1.2, 0.03, 0.07, p); }
-export function target(p = 0) { const k = K(); if (!k) return; burst(k, k.t, 2200, 4, 0.03, 0.08, p); ping(k, k.t, 1975.5, 0.25, 0.03, p, 0.4); }
-export function rail(v = 0.5, p = 0) { const k = K(); if (!k) return; burst(k, k.t, 3500, 3, 0.02, 0.05 * Math.min(1, v), p); }
+// elastici: calcio secco e una nota che cade
+export function sling(p = 0) { const k = K(); if (!k) return; thud(k, k.t, 175, 55, 0.07, 0.17); burst(k, k.t, 3400, 1, 0.03, 0.11, p); zap(k, k.t, 880, 240, 0.09, 0.03, 'square', p); }
+// bersagli e corsie: colpo di metallo e campanello
+export function target(p = 0) { const k = K(); if (!k) return; clank(k, k.t, 1400, 0.12, 0.07, p); bell(k, k.t + 0.02, 1567.98, 0.5, 0.045, p, 0.5); }
+export function rail(v = 0.5, p = 0) { const k = K(); if (!k) return; const a = Math.min(1, v); burst(k, k.t, 3600, 3, 0.02, 0.07 * a, p); clank(k, k.t, 2600, 0.05, 0.02 * a, p, 0.2); }
+// lanciapalla: la molla che si carica (più tirata, più acuta)
 export function plunger() {
   const k = K(); if (!k) return NOOP;
   const l = loop(k, { f: 500, q: 5, type: 'bandpass', wet: 0.15 });
-  return { set(v) { l.set(0.02 + v * 0.04, 400 + v * 1600); }, stop: () => l.stop(0.05) };
+  return { set(v) { l.set(0.03 + v * 0.06, 400 + v * 1700); }, stop: () => l.stop(0.05) };
 }
 export function launch(v = 1) {
   const k = K(); if (!k) return;
-  thud(k, k.t, 160, 50, 0.12, 0.18 * (0.5 + v * 0.5));
-  burst(k, k.t, 2000, 1, 0.05, 0.08);
+  thud(k, k.t, 175, 45, 0.14, 0.24 * (0.5 + v * 0.5));
+  burst(k, k.t, 2200, 1, 0.05, 0.1);
+  // la molla che vibra
   const o = raw(k, 'sine', 260); const lfo = raw(k, 'sine', 32); const lg = k.ctx.createGain(); lg.gain.value = 60; lfo.connect(lg).connect(o.frequency);
-  const g = k.ctx.createGain(); k.env(g, k.t, 0.003, 0.05, 0, 0.35); o.connect(g); k.send(g, 0.3); o.start(); lfo.start(); o.stop(k.t + 0.4); lfo.stop(k.t + 0.4);
+  const g = k.ctx.createGain(); k.env(g, k.t, 0.003, 0.06 * G, 0, 0.4); o.connect(g); k.send(g, 0.3); o.start(); lfo.start(); o.stop(k.t + 0.45); lfo.stop(k.t + 0.45);
+  // la pallina che sale nella corsia
+  k.hiss(k.t + 0.03, 500, 2800, 0.4, 0.035 * G * (0.5 + v * 0.5), 0.5, 1, 0.3);
 }
 export function drain() {
   const k = K(); if (!k) return;
   const o = raw(k, 'sawtooth', 440); o.frequency.setValueAtTime(440, k.t); o.frequency.exponentialRampToValueAtTime(70, k.t + 0.9);
   const lp = k.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, k.t); lp.frequency.exponentialRampToValueAtTime(300, k.t + 0.9);
-  const g = k.ctx.createGain(); k.env(g, k.t, 0.01, 0.05, 0.1, 0.8); o.connect(lp).connect(g); k.send(g, 0.4); o.start(); o.stop(k.t + 1.1);
+  const g = k.ctx.createGain(); k.env(g, k.t, 0.01, 0.06 * G, 0.1, 0.8); o.connect(lp).connect(g); k.send(g, 0.4); o.start(); o.stop(k.t + 1.1);
+  thud(k, k.t + 0.86, 95, 38, 0.3, 0.2);
 }
-export function score(n = 0) { const k = K(); if (!k) return; ping(k, k.t, 1568 + (n % 4) * 196, 0.18, 0.025, 0, 0.4, 'square'); }
-export function replay() { const k = K(); if (!k) return; thud(k, k.t, 90, 40, 0.3, 0.3); [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => ping(k, k.t + 0.15 + i * 0.06, f, 0.3, 0.03, 0, 0.5, 'square')); }
-export function roll() { const k = K(); if (!k) return NOOP; const l = loop(k, { f: 320, q: 0.8, wet: 0.08 }); return { set(v) { l.set(Math.min(0.06, v * 0.03), 200 + v * 260); }, stop: () => l.stop() }; }
+// punti: i campanelli del contatore elettromeccanico, quattro note a rotazione
+export function score(n = 0) { const k = K(); if (!k) return; bell(k, k.t, [1318.51, 1567.98, 1760, 2093][n % 4], 0.3, 0.028, 0, 0.4); }
+// il "knocker": il colpo secco dentro il mobile, poi la scala
+function knock(k, t) { thud(k, t, 120, 38, 0.09, 0.4); burst(k, t, 1300, 1, 0.03, 0.2); }
+export function replay() {
+  const k = K(); if (!k) return;
+  knock(k, k.t);
+  [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => { ping(k, k.t + 0.15 + i * 0.06, f, 0.3, 0.035, 0, 0.5, 'square'); bell(k, k.t + 0.15 + i * 0.06, f * 2, 0.3, 0.02, (i - 2.5) * 0.2, 0.5); });
+}
+// il premio: due colpi di knocker, fanfara e pioggia di campanelli
+export function prize() {
+  const k = K(); if (!k) return;
+  knock(k, k.t); knock(k, k.t + 0.16);
+  const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+  notes.forEach((f, i) => { ping(k, k.t + 0.34 + i * 0.1, f, 0.22, 0.045, 0, 0.5, 'square'); ping(k, k.t + 0.34 + i * 0.1, f / 2, 0.22, 0.03, 0, 0.4, 'triangle'); });
+  const end = k.t + 0.34 + notes.length * 0.1;
+  [1046.5, 1318.5, 1568].forEach((f, i) => { ping(k, end, f, 1.3, 0.04, (i - 1) * 0.5, 0.8, 'square'); ping(k, end, f / 2, 1.3, 0.03, 0, 0.6, 'triangle'); });
+  for (let i = 0; i < 14; i++) bell(k, end + 0.05 + i * 0.07 + Math.random() * 0.03, 2093 + Math.random() * 2400, 0.4, 0.02, (Math.random() - 0.5) * 1.4, 0.8);
+}
+export function roll() { const k = K(); if (!k) return NOOP; const l = loop(k, { f: 320, q: 0.8, wet: 0.08 }); return { set(v) { l.set(Math.min(0.09, v * 0.045), 190 + v * 380); }, stop: () => l.stop() }; }
 
 /* ---------------- biliardo ---------------- */
 export function cue(v = 0.5) {
@@ -194,29 +267,49 @@ export function cue(v = 0.5) {
   thud(k, k.t, 240, 110, 0.06, 0.08 * (0.4 + v));
 }
 export function chalk() { const k = K(); if (!k) return; for (let i = 0; i < 4; i++) burst(k, k.t + i * 0.06, 5000, 1, 0.04, 0.02, 0, 0.1, 'highpass'); }
-export function cheer() { const k = K(); if (!k) return; [783.99, 987.77, 1174.66].forEach((f, i) => ping(k, k.t + i * 0.05, f, 0.6, 0.025, (i - 1) * 0.4, 0.7)); }
+export function cheer() { const k = K(); if (!k) return; [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => { ping(k, k.t + i * 0.06, f, 0.7, 0.03, (i - 1.5) * 0.35, 0.7); bell(k, k.t + i * 0.06, f * 2, 0.5, 0.012, (i - 1.5) * 0.35, 0.8); }); }
 
 /* ---------------- bar ---------------- */
-export function clink(p = 0) { const k = K(); if (!k) return; glass(k, k.t, 2900 + Math.random() * 900, 0.04, p); }
-export function bottleUp() { const k = K(); if (!k) return; glass(k, k.t, 1900, 0.03); burst(k, k.t, 700, 1, 0.05, 0.02); }
+export function clink(p = 0) { const k = K(); if (!k) return; glass(k, k.t, 2900 + Math.random() * 900, 0.06, p); }
+// la bottiglia lascia la mensola: vetro pieno (grave) e un piccolo colpo
+export function bottleUp() { const k = K(); if (!k) return; glass(k, k.t, 1500, 0.045); thud(k, k.t, 170, 90, 0.05, 0.05); burst(k, k.t, 700, 1, 0.06, 0.03); }
+// versata: lo scroscio, il gorgoglio della bottiglia (glu-glu che sale di tono mentre si svuota) e le bolle
 export function pour(dur = 1) {
   const k = K(); if (!k) return;
   const t = k.t;
   const n = k.noise(dur + 0.2); const bp = k.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
-  bp.frequency.setValueAtTime(520, t); bp.frequency.linearRampToValueAtTime(900, t + dur);
-  const g = k.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + 0.08); g.gain.setValueAtTime(0.06, t + dur - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  // gorgoglio: il volume pulsa come le bolle
-  const lfo = raw(k, 'sine', 14); const lg = k.ctx.createGain(); lg.gain.value = 0.025; lfo.connect(lg).connect(g.gain);
+  bp.frequency.setValueAtTime(520, t); bp.frequency.linearRampToValueAtTime(950, t + dur);
+  const g = k.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.075 * G, t + 0.08); g.gain.setValueAtTime(0.075 * G, t + dur - 0.1); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const lfo = raw(k, 'sine', 14); const lg = k.ctx.createGain(); lg.gain.value = 0.03 * G; lfo.connect(lg).connect(g.gain);
   n.connect(bp).connect(g); k.send(g, 0.35); n.start(t); lfo.start(t); n.stop(t + dur + 0.1); lfo.stop(t + dur + 0.1);
-  for (let i = 0; i < dur * 7; i++) ping(k, t + Math.random() * dur, 500 + Math.random() * 700, 0.04, 0.008, (Math.random() - 0.5) * 0.4, 0.2);
+  for (let x = 0.06, i = 0; x < dur - 0.08; x += 0.15 + Math.random() * 0.05, i++) thud(k, t + x, 210 + i * 14 + Math.random() * 30, 150 + i * 10, 0.07, 0.05, 0.25);
+  for (let i = 0; i < dur * 9; i++) ping(k, t + Math.random() * dur, 500 + Math.random() * 900, 0.04, 0.01, (Math.random() - 0.5) * 0.4, 0.2);
 }
-export function ice(n = 1) { const k = K(); if (!k) return; for (let i = 0; i < n; i++) glass(k, k.t + i * 0.12 + Math.random() * 0.04, 3600 + Math.random() * 1400, 0.035, (Math.random() - 0.5) * 0.5); }
+// ghiaccio nel bicchiere: il cubetto batte sul fondo e il vetro risponde
+export function ice(n = 1) {
+  const k = K(); if (!k) return;
+  for (let i = 0; i < n; i++) { const t = k.t + i * 0.12 + Math.random() * 0.04, p = (Math.random() - 0.5) * 0.5; glass(k, t, 3600 + Math.random() * 1400, 0.05, p); burst(k, t, 1800, 2, 0.02, 0.04, p); }
+}
 export function shake(dur = 1.3) {
   const k = K(); if (!k) return;
-  for (let t = 0; t < dur; t += 0.09) { burst(k, k.t + t, 3200 + Math.random() * 1500, 1.4, 0.05, 0.05, Math.sin(t * 20) * 0.3, 0.15); burst(k, k.t + t + 0.03, 900, 1, 0.04, 0.025, 0, 0.1); }
+  for (let t = 0; t < dur; t += 0.09) { burst(k, k.t + t, 3200 + Math.random() * 1500, 1.4, 0.05, 0.07, Math.sin(t * 20) * 0.3, 0.15); burst(k, k.t + t + 0.03, 900, 1, 0.04, 0.035, 0, 0.1); }
 }
-export function stir(dur = 1.5) { const k = K(); if (!k) return; for (let t = 0; t < dur; t += 0.2 + Math.random() * 0.1) glass(k, k.t + t, 4200 + Math.random() * 600, 0.012); }
-export function glassDown() { const k = K(); if (!k) return; thud(k, k.t, 180, 90, 0.06, 0.08); glass(k, k.t, 2400, 0.025); }
-export function slide(dur = 0.8) { const k = K(); if (!k) return; k.hiss(k.t, 900, 2400, dur, 0.025, 0, 0.8, 0.2, 0.1); }
-export function cheers() { const k = K(); if (!k) return; glass(k, k.t, 3100, 0.06, -0.3); glass(k, k.t + 0.03, 3550, 0.05, 0.3); }
-export function garnish() { const k = K(); if (!k) return; thud(k, k.t, 400, 200, 0.05, 0.04); }
+// si gira il cocktail: il cucchiaio tintinna sul vetro a ogni giro, il ghiaccio fruscia in tondo
+export function stir(dur = 1.5) {
+  const k = K(); if (!k) return;
+  for (let t = 0; t < dur; t += 0.16 + Math.random() * 0.07) { const p = Math.sin(t * 9) * 0.35; glass(k, k.t + t, 4000 + Math.random() * 900, 0.03, p); if (Math.random() < 0.45) burst(k, k.t + t + 0.05, 2600, 3, 0.02, 0.02, -p); }
+  k.hiss(k.t, 1300, 1900, dur, 0.016 * G, 0, 1.6, 0.3, 0.15);
+}
+export function glassDown() { const k = K(); if (!k) return; thud(k, k.t, 190, 85, 0.07, 0.12); glass(k, k.t, 2400, 0.04); }
+export function slide(dur = 0.8) { const k = K(); if (!k) return; k.hiss(k.t, 900, 2400, dur, 0.035 * G, 0, 0.8, 0.2, 0.1); }
+export function cheers() { const k = K(); if (!k) return; glass(k, k.t, 3100, 0.09, -0.3); glass(k, k.t + 0.03, 3550, 0.075, 0.3); ping(k, k.t + 0.05, 6200, 0.9, 0.008, 0, 0.9); }
+export function garnish() { const k = K(); if (!k) return; thud(k, k.t, 400, 200, 0.05, 0.05); burst(k, k.t, 5200, 1, 0.03, 0.02, 0, 0.2, 'highpass'); }
+// il campanello del bancone: il barman accoglie
+export { counterBell as bell };
+function counterBell() { const k = K(); if (!k) return; burst(k, k.t, 1500, 2, 0.015, 0.05); bell(k, k.t + 0.005, 2093, 1.6, 0.09, 0.1, 0.7); }
+// il conto esce: la stampantina che batte le righe e lo strappo della carta
+export function paper() {
+  const k = K(); if (!k) return;
+  for (let i = 0; i < 9; i++) burst(k, k.t + i * 0.045, 2200 + Math.random() * 900, 2.2, 0.028, 0.035, 0.3, 0.15);
+  k.hiss(k.t + 0.44, 1500, 6000, 0.16, 0.05 * G, 0.3, 1, 0.25);
+}

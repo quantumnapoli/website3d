@@ -8,7 +8,7 @@ import { GLASSES, glassGeo, glassTrim, liquidGeo, innerR, INGREDIENTS } from './
 
 export const DRINKS = [
   { id: 'negroni', name: 'Negroni', glass: 'rocks', method: 'stir', color: '#b3141d', ice: 1, garnish: 'orange', parts: [['gin', 1], ['vermouth', 1], ['bitter', 1]], recipe: 'Gin, red vermouth, bitter. Stirred, over ice, orange peel.' },
-  { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#f0641e', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['bitter', 2], ['soda', 1]], recipe: 'Prosecco, bitter, a splash of soda. Built over ice, a slice of orange.' },
+  { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#ff5a0a', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['bitter', 2], ['soda', 1]], recipe: 'Prosecco, bitter, a splash of soda. Built over ice, a slice of orange.' },
   { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', parts: [['gin', 1], ['tonic', 2.5]], recipe: 'Gin and tonic water, lots of ice, a wheel of lime.' },
 ];
 
@@ -48,7 +48,7 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     g.add(shell);
     glassTrim(kind, B, g);
     const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-    const liqMat = new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.12, emissive: d.color, emissiveIntensity: 0.12, side: THREE.DoubleSide, clippingPlanes: [plane], transparent: d.id === 'gintonic', opacity: d.id === 'gintonic' ? 0.72 : 1 });
+    const liqMat = new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.12, emissive: d.color, emissiveIntensity: 0.3, side: THREE.DoubleSide, clippingPlanes: [plane], transparent: d.id === 'gintonic', opacity: d.id === 'gintonic' ? 0.72 : 1 });
     const liq = new THREE.Mesh(liquidGeo(kind), liqMat);
     liq.renderOrder = 3;
     g.add(liq);

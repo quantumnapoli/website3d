@@ -98,7 +98,7 @@ export function previewScreen() {
   return { texture: tex, update(t, dt) { boost = Math.max(0, boost - dt * 0.8); draw(t); }, run() { boost = 1; } };
 }
 
-/* ---------- schermo del set: copertina vera del sito, con una lenta carrellata ---------- */
+/* ---------- schermo del set: prima la copertina vera del sito, poi il video dello stesso sito che scorre ---------- */
 export function workScreen(renderer) {
   const loader = new THREE.TextureLoader();
   const cache = new Map();
@@ -113,10 +113,11 @@ export function workScreen(renderer) {
         vec2 uv = (vUv - 0.5) * (0.94 + 0.03 * sin(uTime * 0.25)) + 0.5;
         // passaggio a rumore tra un lavoro e il successivo
         float n = h(floor(vUv * vec2(64.0, 40.0)));
-        float m = smoothstep(n - 0.08, n + 0.08, uMix);
+        float mx = uMix * 1.18 - 0.09;            // a fine corsa ogni tessera è passata del tutto
+        float m = smoothstep(n - 0.08, n + 0.08, mx);
         vec3 a = texture2D(uA, uv).rgb, b = texture2D(uB, uv).rgb;
         vec3 c = mix(a, b, m);
-        float edge = smoothstep(0.1, 0.0, abs(n - uMix)) * (1.0 - step(0.999, uMix));
+        float edge = smoothstep(0.1, 0.0, abs(n - mx)) * (1.0 - step(0.999, uMix)) * step(0.001, uMix);
         c += edge * vec3(0.9);
         c *= 0.92 + 0.08 * sin(vUv.y * 900.0);
         gl_FragColor = vec4(c * uOn, 1.0);
@@ -129,21 +130,39 @@ export function workScreen(renderer) {
     if (!cache.has(url)) cache.set(url, new Promise((res) => loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); res(t); }, undefined, () => res(black))));
     return cache.get(url);
   };
+  // un solo elemento video, riusato da un lavoro all'altro: parte quando la copertina è già sullo schermo
+  const video = document.createElement('video');
+  video.muted = true; video.loop = true; video.playsInline = true; video.preload = 'none';
+  video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+  const vtex = new THREE.VideoTexture(video); vtex.colorSpace = THREE.SRGBColorSpace;
   const st = { mix: 1 };
-  let token = 0;
+  let token = 0, last = black, want = false;
   return {
     material: mat,
-    async show(url, gsap) {
+    video,
+    async show(item, gsap) {
       const my = ++token;
+      const url = typeof item === 'string' ? item : item.cover;
       const t = await get(url);
       if (my !== token) return;
-      mat.uniforms.uA.value = mat.uniforms.uB.value === black ? t : mat.uniforms.uB.value;
-      mat.uniforms.uB.value = t;
+      // si esce sempre da un'immagine ferma (la copertina di prima), mai dal video che sta per cambiare
+      mat.uniforms.uA.value = last === black ? t : last;
+      mat.uniforms.uB.value = t; last = t;
+      video.pause(); want = false;
+      if (item.video) {
+        video.src = item.video;
+        const go = () => { video.removeEventListener('playing', go); if (my !== token) return; mat.uniforms.uB.value = vtex; };
+        video.addEventListener('playing', go);
+        want = true;
+        video.play().catch(() => { /* autoplay negato: resta la copertina */ });
+      }
       st.mix = 0; mat.uniforms.uMix.value = 0;
       gsap.killTweensOf(st);
       gsap.to(st, { mix: 1, duration: 0.9, ease: 'power2.inOut', onUpdate: () => { mat.uniforms.uMix.value = st.mix; } });
     },
     preload(urls) { urls.forEach(get); },
+    // lontano dal set il video si ferma, tornando riparte
+    play(on) { if (!want) return; if (on && video.paused) video.play().catch(() => {}); else if (!on && !video.paused) video.pause(); },
     update(t, on) { mat.uniforms.uTime.value = t; mat.uniforms.uOn.value += (on - mat.uniforms.uOn.value) * 0.08; },
   };
 }
@@ -201,4 +220,59 @@ export function crtScreen() {
     resume() { if (video.src && video.paused) video.play().catch(() => {}); },
     update(t, on) { mat.uniforms.uTime.value = t; mat.uniforms.uOn.value += (on - mat.uniforms.uOn.value) * 0.08; },
   };
+}
+
+/* ---------- monitor della scrivania di montaggio (set video e podcast): la sigla 2Buttons che gira in loop ---------- */
+// i due bottoni cadono e si premono, il nome si scrive, sotto scorre la forma d'onda della registrazione
+export function identScreen() {
+  const W = 600, H = 360;
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const ctx = cv.getContext('2d'); ctx.scale(2, 2);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
+  const LOOP = 7;
+  const ease = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const bounce = (x) => { x = Math.min(1, Math.max(0, x)); return 1 - Math.abs(Math.cos(x * Math.PI * 2.5)) * Math.pow(1 - x, 2.2); };
+  const hash = (n) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+  function draw(t) {
+    const u = t % LOOP;
+    ctx.fillStyle = '#0c0d12'; ctx.fillRect(0, 0, W, H);
+    // i due bottoni: cadono uno dopo l'altro, poi si premono a turno
+    const cy = 138, R = 44;
+    [[W / 2 - 58, COLORS.red, 0.1], [W / 2 + 58, COLORS.blue, 0.4]].forEach(([x, col, d], i) => {
+      const k = bounce((u - d) / 1.1);
+      const out = 1 - ease((u - (LOOP - 0.6)) / 0.5);
+      const press = Math.max(0, Math.sin((u - 2.6 - i * 0.55) * 5.2)) * (u > 2.6 + i * 0.55 && u < 3.2 + i * 0.55 ? 1 : 0);
+      const y = -80 + (cy + 80) * k;
+      const r = R * (1 - press * 0.12) * out;
+      if (r <= 0.5) return;
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x, cy + R + 10, r * 0.9 * k, 6 * k, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.36, r * 0.34, r * 0.2, -0.5, 0, 7); ctx.fill();
+      if (press > 0.05) { ctx.strokeStyle = col; ctx.globalAlpha = 1 - press; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r + 8 + press * 26, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+    });
+    // il nome si scrive da sinistra
+    const name = '2Buttons';
+    const n = Math.floor(ease((u - 1.3) / 1.1) * name.length + 0.001);
+    const fade = 1 - ease((u - (LOOP - 0.6)) / 0.5);
+    ctx.font = `400 62px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    const full = ctx.measureText(name).width;
+    ctx.textAlign = 'left'; ctx.fillStyle = `rgba(255,255,255,${fade})`;
+    ctx.fillText(name.slice(0, n), W / 2 - full / 2, 258);
+    if (n < name.length && u > 1.3 && Math.floor(u * 6) % 2) ctx.fillRect(W / 2 - full / 2 + ctx.measureText(name.slice(0, n)).width + 4, 212, 3, 48);
+    // forma d'onda della registrazione e puntino REC
+    const bars = 64, bw = (W - 80) / bars;
+    for (let i = 0; i < bars; i++) {
+      const a = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.2 + i * 0.5) * Math.sin(t * 1.3 + i * 0.17)) * (0.5 + 0.5 * hash(i + Math.floor(t * 7)));
+      const hgt = 4 + a * 30;
+      ctx.fillStyle = i % 2 ? 'rgba(74,118,255,.9)' : 'rgba(255,255,255,.75)';
+      ctx.fillRect(40 + i * bw, 316 - hgt / 2, bw - 2.5, hgt);
+    }
+    if (Math.floor(t * 1.6) % 2) { ctx.fillStyle = COLORS.red; ctx.beginPath(); ctx.arc(34, 30, 7, 0, 7); ctx.fill(); }
+    const s = Math.floor(t) % 3600;
+    ctx.font = '600 16px ui-monospace, Menlo, monospace'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.textAlign = 'left';
+    ctx.fillText(`REC  ${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`, 50, 36);
+    tex.needsUpdate = true;
+  }
+  draw(3.4);
+  return { texture: tex, update(t) { draw(t); } };
 }
