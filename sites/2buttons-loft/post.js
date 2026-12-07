@@ -43,7 +43,7 @@ const LensShader = {
       col.b = texture2D(tDiffuse, lens(uv, uK - ca)).b;
       float v = smoothstep(0.42, 1.1, r);
       col = mix(col, col * uVigColor * 1.4, uVig * v);
-      col += (h(vUv * 1000.0 + uTime) - 0.5) * 0.01;
+      col += (h(vUv * 1000.0 + uTime) - 0.5) * 0.004;
       col = mix(col, uFadeColor, uFade);
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
@@ -54,10 +54,12 @@ const LensShader = {
 export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) {
   const size = new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
-  const samples = tier === 'high' ? 4 : tier === 'mid' ? 2 : 0;
+  const samples = tier === 'low' ? 0 : 4;
+  // la lente ingrandisce il centro di circa il 10%: si disegna un po' più grande perché il centro resti nitido
+  const SS = tier === 'low' ? 1 : 1.15;
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples });
   const composer = new EffectComposer(renderer, rt);
-  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setPixelRatio(renderer.getPixelRatio() * SS);
   composer.setSize(innerWidth, innerHeight);
 
   composer.addPass(new RenderPass(scene, camera));
@@ -65,7 +67,7 @@ export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) 
   // occlusione ambientale: risoluzione ridotta (più morbida e più leggera), sfumata dal denoise
   let gtao = null;
   if (tier !== 'low') {
-    const scaleAO = tier === 'high' ? 0.75 : 0.5;
+    const scaleAO = tier === 'high' ? 1 : 0.6;
     gtao = new GTAOPass(scene, camera, Math.round(size.x * scaleAO), Math.round(size.y * scaleAO));
     const setSize0 = gtao.setSize.bind(gtao);
     gtao.setSize = (w, h) => setSize0(Math.round(w * scaleAO), Math.round(h * scaleAO));
@@ -91,7 +93,7 @@ export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) 
       const dpr = renderer.getPixelRatio();
       if (dpr !== lastDpr || lastW !== innerWidth || lastH !== innerHeight) {
         lastDpr = dpr; lastW = innerWidth; lastH = innerHeight;
-        composer.setPixelRatio(dpr);
+        composer.setPixelRatio(dpr * SS);
         composer.setSize(innerWidth, innerHeight);
       }
       renderer.getDrawingBufferSize(size);

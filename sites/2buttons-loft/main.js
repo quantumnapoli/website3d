@@ -108,18 +108,31 @@ async function start() {
     const forced = new URLSearchParams(location.search).get('q');
     if (['high', 'mid', 'low'].includes(forced)) quality.tier = forced;
     else if (/swiftshader|llvmpipe|software|basic render/i.test(name)) quality.tier = 'low';
-    else if (quality.tier === 'low') quality.tier = 'mid'; // telefoni: la qualità adattiva scala da sola se serve
+    else quality.tier = isMobile ? 'mid' : 'high'; // con una GPU vera si parte dalla qualità piena: prima la definizione
     quality.shadows = quality.tier !== 'low';
   }
   renderer.shadowMap.enabled = quality.shadows !== false;
   renderer.shadowMap.type = THREE.VSMShadowMap;
-  const dpr = adaptiveDPR(stage, { min: 0.5 });
+  // densità di pixel: nativa (fino a 2× sui Retina). Scende solo sotto i 30 fps e mai sotto 1.5× su Retina:
+  // il loft deve restare nitido, anche a costo di qualche fotogramma
+  const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = quality.tier === 'low'
+    ? adaptiveDPR(stage, { min: 0.5, max: 1 })
+    : adaptiveDPR(stage, { min: Math.min(nativeDpr, nativeDpr >= 2 ? 1.5 : 1), max: nativeDpr, targetMs: 33 });
   void dpr;
   progress(0.2);
 
   const loft = await buildLoft({ stage, quality, isMobile, progress: (v) => progress(0.2 + v * 0.65) });
   const Z = loft.zones;
   const lens = createPipeline(renderer, scene, camera, { tier: quality.tier });
+  // filtro anisotropico al massimo su tutte le texture: pavimento e pareti restano definiti anche di sbieco
+  {
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    scene.traverse((o) => {
+      const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+      for (const m of mats) for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'emissiveMap', 'aoMap']) if (m[k] && m[k].anisotropy < maxAniso) { m[k].anisotropy = maxAniso; m[k].needsUpdate = true; }
+    });
+  }
   window.__loftStats = loft.stats;
 
   // ologramma sopra il plinto
@@ -956,8 +969,7 @@ async function start() {
   const DEGRADE = [
     () => { if (lens.gtao) lens.gtao.enabled = false; },
     () => { if (loft.reflector) loft.reflector.uniforms.uReflStrength.value = 0; },
-    () => { lens.bloom.enabled = false; },
-    () => { for (const r of [lens.composer.renderTarget1, lens.composer.renderTarget2]) { r.samples = 0; r.dispose(); } },
+    () => { lens.bloom.enabled = false; }, // l'antialiasing invece resta sempre acceso
     () => { fx.frozenShadows = true; }, // le ombre restano quelle già calcolate
   ];
   function adapt() {
@@ -1027,7 +1039,7 @@ async function start() {
     // lente: fisheye più marcato camminando e durante i voli
     walkK += ((rig.st.walk ? 1 : 0) - walkK) * Math.min(1, dt * 4);
     lens.uniforms.uK.value = 0.05 + ov * 0.04 + walkK * 0.1 + cur.travel * (reducedMotion ? 0 : 0.2);
-    lens.uniforms.uCA.value = 0.0018 + cur.travel * 0.006;
+    lens.uniforms.uCA.value = 0.0005 + walkK * 0.0008 + cur.travel * 0.006; // da fermi quasi nessuna frangia di colore
     lens.uniforms.uTime.value = t;
 
     // scena

@@ -154,6 +154,12 @@ Da qui la versione 2 (clay):
 - Nei browser senza GPU (rendering software, come i test headless) il sito parte in qualità bassa; `?q=high` forza la
   qualità piena (usato per la miniatura). Su GPU vere la qualità adattiva spegne per gradi AO, riflesso, bloom, MSAA
   e aggiornamento delle ombre solo se i frame restano lenti.
+- **Definizione prima della fluidità** (richiesta del committente: "non fa niente se è pesante, deve essere ben
+  definito"): con una GPU vera si parte sempre in qualità piena; densità di pixel nativa fino a 2× sui Retina, che scende
+  solo sotto i 30 fps e mai sotto 1.5×; antialiasing MSAA 4× sempre acceso (la qualità adattiva non lo spegne più);
+  il render è il 15% più grande dello schermo per compensare l'ingrandimento della lente al centro; AO a piena
+  risoluzione; filtro anisotropico al massimo su tutte le texture; monitor in canvas a doppia risoluzione; grana e
+  frange di colore ridotte da fermi.
 - GTAOPass (copia locale in `vendor/addons/`) è modificato: esclude sfondo, bagliori e vetri dal G-buffer.
 
 ## Stato e note

@@ -8,9 +8,10 @@ const FONT = '"Gatega", system-ui, sans-serif';
 /* ---------- monitor 1: il codice di questo sito che si scrive da solo ---------- */
 export async function codeScreen() {
   const W = 640, H = 384;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d');
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  // canvas al doppio della risoluzione: il testo del codice resta leggibile anche da vicino
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const ctx = cv.getContext('2d'); ctx.scale(2, 2);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
   let src = '';
   try { src = await (await fetch('loft.js')).text(); } catch { src = '// two buttons\nexport const studio = { mind: "code", strategy: "plan" };\n'; }
   const lines = src.split('\n').filter((l) => l.trim().length).map((l) => l.replace(/\t/g, '  ').slice(0, 64));
@@ -63,9 +64,9 @@ export async function codeScreen() {
 /* ---------- monitor 2: anteprima con un cubo di pixel in wireframe e la timeline ---------- */
 export function previewScreen() {
   const W = 640, H = 384;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d');
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
+  const ctx = cv.getContext('2d'); ctx.scale(2, 2);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 16;
   let boost = 0;
   const verts = [];
   for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) verts.push([x, y, z]);
