@@ -477,7 +477,8 @@ export function initMolten({ skipLoader = false } = {}) {
 
     // loader
     if (lg && loaderEl) {
-      if (t < LOADER_END + 0.05) {
+      if (t0 < 0) { /* il boot copre ancora tutto: il loader aspetta senza disegnare */ }
+      else if (t < LOADER_END + 0.05) {
         const g = lg.gl;
         g.viewport(0, 0, g.canvas.width, g.canvas.height);
         g.uniform2f(lg.u('uRes'), g.canvas.width, g.canvas.height);

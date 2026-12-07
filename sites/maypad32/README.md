@@ -1,4 +1,4 @@
-# MAYPAD32 — Molten Pad
+# MAYPAD32 — The Game
 
 > Valgono sempre anche `docs/PROMPT-BASE.md` (livello di qualità) e `docs/BRIEF.md` (regole operative).
 
@@ -6,6 +6,13 @@
 
 > Rifacendo da questo template di Molten, aggiornalo con questo nuovo.
 > se serve prendi informazioni da qui https://madaboutyou.it/maypad32/
+
+Seconda richiesta (v2, testuale):
+
+> Ora l'hai fatto. Va bene, però fai riferimento a tutti gli elementi GSAP che abbiamo messo all'interno della cartella
+> e miglioralo drasticamente. Deve avere un effetto wow: crea un loading giocoso, come se fosse proprio un videogioco.
+> Questo sito deve diventare una specie di videogioco dove all'interno si vendono questi prodotti. Il prodotto che ti
+> ho mandato è quello vero e proprio, poi c'è un case: crea tutto quello che puoi con un effetto wow.
 
 Materiali allegati dal committente:
 - `molten-ink-template-v3_1.zip` (template React/Vite "Molten Ink" di Kedhareswer Naidu, licenza MIT), copia in `raw/maypad32/molten-template/`;
@@ -35,21 +42,52 @@ Materiali allegati dal committente:
 
 ## Concept
 
-- **Idea portante**: il template Molten Ink (loader a punti, wordmark enorme con parola scritta a mano, inchiostro
-  liquido che diventa cromo sulle lettere, showreel che si apre, manifesto sotto un bordo curvo, griglia con blob
-  liquido, footer con firma) riletto come una console: il loader è lo schermo LCD che si accende pixel dopo pixel,
-  il "giallo caldo" diventa il blu della scheda, l'inchiostro nero scorre sul wordmark MAYpad32.
-- **Prodotto eroe**: la console MAYPAD32 in Three.js procedurale (guscio grigio dalla tavola del committente),
-  con la vera scheda PRG32 dentro.
-- **Processo raccontato dallo scroll**: accensione → la console fluttua → showreel → le viste della tavola tecnica
-  (fronte, lato, retro, alto) con le quote → il guscio diventa trasparente e mostra la scheda → anatomia dei componenti → start now.
-- **Particelle**: pixel quadrati nei colori della scheda (blu, rosso, giallo, magenta).
-- **Morphing / trasformazione**: il guscio grigio si fa vetro (raggi X) e rivela la scheda blu; i punti del loader
-  si fondono in strisce e allagano lo schermo.
-- **Palette e font**: blu scheda `#1747c4`, nero `#0b0b10`, grigio logo `#e4e4e4`, gradiente logo `#6a00ff → #ff00ff`,
-  rosso supporto display `#e8321e`, giallo joystick `#f5b700`. Font: Orbitron (il sito ufficiale lo usa; vicino al
-  Microgramma del logo, commerciale) + Chakra Petch per i testi.
-- **Call to action**: sì, una sola: "Start now" (testo del pulsante ufficiale) → sito ufficiale, in nav e nel finale.
+- **Idea portante (v2)**: il sito è un videogioco in cui si comprano i due oggetti del brand. Si parte da un boot giocabile,
+  si sceglie "Nuova partita" nel menu del titolo, si attraversa una mappa dei livelli, si sbloccano gli oggetti della
+  scheda, la console parla in un dialogo da RPG, si monta il case, si apre l'inventario, si sceglie l'oggetto nello shop
+  e si chiude con CONTINUE? 9…0 → GAME OVER → "Start now". Sotto resta il motore liquido del template Molten Ink (v1).
+- **I due prodotti** (indicazione del committente): **la scheda** PRG32, il prodotto vero e proprio (foto del committente),
+  e **il case** grigio della tavola tecnica. Nel livello 1 la scheda è in 3D da sola; nel livello 2 le due metà del case
+  si chiudono attorno a lei e le quattro viti si avvitano.
+- **Strato di gioco** (`game.js`): HUD fisso con punteggio, chip raccolti (32 in tutto: 12 sulla mappa, 20 nascosti nei
+  livelli), livello corrente, suono 8 bit sintetizzato (Web Audio, nessun file; spento finché non c'è un gesto) e Shop;
+  messaggi a comparsa (Livello Start, Level clear, Case equipaggiato, Perfect 32); codice Konami (↑↑↓↓←→←→ B A).
+- **Boot giocabile**: mini platform su canvas in pixel art (la console come personaggio, bug da saltare, chip da
+  raccogliere, città di chip in parallasse). La barra segue il caricamento reale (font, texture 3D, video, load);
+  a 100% PRESS START. Chi non tocca niente vede la demo (il personaggio salta da solo) e la partita parte da sola dopo
+  4,5 s. "Salta intro" sempre visibile; con `prefers-reduced-motion` o `?skip` il boot non compare. All'uscita lo schermo
+  si spegne come un tubo catodico (riga, poi punto) e dal punto si riaccende l'LCD del loader Molten.
+- **Shop**: due carte (la scheda, il case), nessun prezzo inventato: "Prezzo e disponibilità: sul sito ufficiale",
+  il pulsante "Acquista" porta a madaboutyou.it/maypad32. L'immagine del case è un render del modello 3D del sito
+  (`raw/maypad32/_render.html`, sfondo trasparente) in `media/shop/case-maypad32.webp`.
+- **Particelle**: pixel quadrati nei colori della scheda; chip che ruotano a scatti; coriandoli del trucco Konami.
+- **Morphing / trasformazione**: il case che si chiude sulla scheda (piani di taglio sullo stesso solido); il boot che
+  collassa in un punto e diventa l'LCD che si accende.
+- **Palette e font**: come v1 (blu scheda, nero, grigio logo, magenta/viola del logo, rosso, giallo) + ciano per l'HUD.
+  Font: Orbitron (titoli), Chakra Petch (testi), **Press Start 2P** per HUD, etichette e scritte di gioco.
+- **Call to action**: "Start now" (nell'HUD e nel finale) e "Acquista" nelle carte dello shop, tutte verso il sito ufficiale.
+
+## Effetti GSAP dal catalogo `docs/gsap/`
+
+Riscritti in `main.js` / `game.js` (niente link agli esempi, niente Lenis duplicato, selettori del sito):
+
+| # | Effetto | Dove | Variante touch |
+|---|---|---|---|
+| 024 | opposing_marquee | INSERT COIN: due righe in direzioni opposte, con lo scroll la seconda sostituisce la prima | nativo |
+| 013 | infinite_marquee | gli stessi marquee accelerano con la velocità dello scroll (al posto della rotellina) | velocità di ScrollTrigger |
+| 011 | horizontal_scroll | WORLD MAP: la mappa scorre in orizzontale, le lettere arrivano da posizioni casuali con rimbalzo elastico (containerAnimation) | nativo |
+| 046 | letter_shuffle_reveal | titoli "La scheda", "Il case", "Shop": lettere in ordine casuale | nativo |
+| 017 | mouse_follow_3d_grid | pavimento synthwave del livello 1 che si inclina col puntatore | segue lo scroll |
+| 006 | paragraph_highlight | dialogo della console: paragrafi parola per parola, il successivo sostituisce il precedente | nativo |
+| 000 | inertia_grid | icone dell'inventario spinte con InertiaPlugin al passaggio | il tocco dà una spinta |
+| 043 | fan_card_scroll | carte dello shop che arrivano a ventaglio con rimbalzo elastico | in colonna, ventaglio ridotto |
+| 039 | 3d_card_mouse_follow | carte dello shop inclinate in 3D dal puntatore, immagine in parallasse | fluttuano da sole |
+| 027 | random_letter_drop | GAME OVER: lettere che cadono in ordine casuale | nativo |
+| 041 | letter_hover_stagger | voci del menu del titolo: le lettere scorrono a onda dalla lettera toccata | onda al tocco |
+
+Non usati, con motivo: gli effetti a galleria di immagini (014, 020, 021, 023, 030, 036, 050…) chiedono molte foto e il
+brand ne ha due; quelli solo rotellina (034) non hanno un equivalente touch sensato; gli altri pinnati a carte (001, 018,
+037, 042) avrebbero duplicato il ruolo di shop e inventario.
 
 ## Video
 
@@ -69,17 +107,22 @@ Materiali allegati dal committente:
 Crediti totali: 29,5 (budget 60). Nessuna clip rigenerata. Originale 1080p in `raw/maypad32/gen/reel-v1.mp4`.
 Nota mobile: in ritaglio verticale 9:16 centrato la prima metà mostra tutta la console, la seconda metà (dolly-in) solo lo schermo.
 
-## Storyboard
+## Storyboard (v2)
 
-| # | Scena | Scroll | 3D / video | Tipografia | Transizione |
+| # | Scena (HUD "World") | Scroll | 3D / video | Gioco | Effetti |
 |---|---|---|---|---|---|
-| 0 | Loader | — | shader: schermo nero, 5 punti a X, griglia di pixel che si fonde in strisce e allaga di blu | — | il loader sfuma sull'hero |
-| 1 | Hero | 0-100svh | console 3D fluttuante, inchiostro nero metaball che segue il puntatore e fa cromo le lettere | MAY + "pad32" che si scrive | — |
-| 2 | Showreel | pin 200svh | video MAGI-2 scrubbato | "Retro gaming & coding" | il pannello si apre da card a pieno schermo (clip-path) |
-| 3 | Manifesto | — | — | righe che salgono | bordo curvo che si gonfia con lo scroll |
-| 4 | Viste | pin | la console ruota nelle viste della tavola; il guscio diventa vetro e mostra la scheda; pixel particellari | quote 145 / 70 / ~20 mm | — |
-| 5 | Anatomia | — | blob liquido che scopre le tessere colorate | nome componente sulla tessera | — |
-| 6 | Start now | — | inchiostro magenta che segue il puntatore e cola dal blob | firma gigante | — |
+| 0 | Boot | overlay | canvas 2D pixel art | platform: salti, chip, bug, demo; PRESS START | spegnimento CRT → LCD Molten |
+| 1 | Title | 100svh | console 3D fluttuante, inchiostro sul wordmark | menu: Nuova partita, Shop, Sito ufficiale (↑↓ + Invio) | 041, Molten |
+| 2 | Insert coin | sticky 170svh | — | 2 chip | 024, 013 |
+| 3 | Mappa | sticky, lunga quanto lo scroll orizzontale | — | il personaggio cammina, raccoglie 12 chip, accende i livelli (+250) | 011 |
+| 4 | Intro | sticky 200svh | video MAGI-2 scrubbato, bande cinema | "Cutscene 01", Salta | Molten (pannello che si apre) |
+| 5 | 1-1 La scheda | sticky 480svh | la scheda 3D entra capovolta e si presenta sul sole synthwave; joystick che gira, pulsanti premuti, schermo che lampeggia | 5 oggetti da sbloccare (+100), Level clear (+1000) | 046, 017 |
+| 6 | 1-2 Dialogo | sticky 330svh | — | box da RPG con ritratto in pixel | 006, bordo Molten |
+| 7 | 2-1 Il case | sticky 620svh | montaggio: metà dietro, scheda, metà davanti, viti che girano; poi fronte, lato, retro, alto con quote | Case equipaggiato (+1000) | 046 |
+| 8 | 2-2 Inventario | — | blob liquido sulle tessere | 9 oggetti | 000, Molten |
+| 9 | Shop | — | carte con render 3D e foto | selezione ◀ ▶ / frecce, Acquista → sito ufficiale | 043, 039, 046 |
+| 10 | Game over | sticky 280svh | — | CONTINUE? 9…0, GAME OVER, punteggio finale | 027 |
+| 11 | Insert coin | — | inchiostro magenta | Start now | Molten |
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
@@ -93,11 +136,13 @@ Nota mobile: in ritaglio verticale 9:16 centrato la prima metà mostra tutta la 
 - [x] Almeno una sezione pinned: showreel (sticky) e Viste (ScrollTrigger in scrub)
 - [x] Illuminazione dinamica e profondità: luce rim che cambia colore a ogni vista, luce dello schermo, ombra di contatto
 - [x] Effetti particellari: pixel quadrati nei colori della scheda
-- [x] Microinterazioni: cursore custom, inchiostro che segue puntatore e dito, blob dell'Anatomia, hover su pill e icone, console che segue il puntatore
+- [x] Microinterazioni: cursore custom, inchiostro che segue puntatore e dito, blob dell'Anatomia, console che segue il puntatore;
+      v2: boot giocabile, chip da raccogliere, suoni 8 bit, menu a tastiera, carte 3D dello shop, codice Konami
 - [ ] 60 FPS desktop verificati su hardware reale (misurato solo su GPU software); fluidità mobile verificata in emulazione; fallback senza WebGL (foto della scheda)
       `scripts/perf.mjs` (GPU software, valori pessimistici): prima 10,5 fps e 804 long task; dopo il disegno limitato al riquadro
       dei blob (scissor) e la densità 1,25× degli strati liquidi, 26,8 fps, p95 66,6 ms, 266 long task, seek medio 21 ms.
-- [x] Caricamento ottimizzato e pesi entro i limiti: sito 3,3 MB (video 2,5 MB all-intra)
+      v2 (con boot, HUD e livelli in più): 29,4 fps, p95 83 ms, 335 long task (stessa GPU software).
+- [x] Caricamento ottimizzato e pesi entro i limiti: sito 3,4 MB (video 2,5 MB all-intra); il boot mostra il caricamento reale
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs`: PASS)
 - [x] Screenshot desktop (1440×900) e mobile (390×844) controllati
 
@@ -113,6 +158,6 @@ Nota mobile: in ritaglio verticale 9:16 centrato la prima metà mostra tutta la 
 
 - Stato: online (Netlify `maypad32-3d-concept`, test remoto `scripts/test-sites.mjs --remote`: PASS)
 - URL: https://maypad32-3d-concept.netlify.app
-- Autovalutazione (1-10): impatto visivo 9, originalità 9, fedeltà al brand 8 (pochi contenuti ufficiali: il sito del brand è
-  in gran parte testo segnaposto), animazioni 9, qualità media 8, fluidità scroll 8, mobile 8, prestazioni 8, storytelling 9,
-  complessiva 9.
+- Autovalutazione v2 (1-10): impatto visivo 9, originalità 10 (il sito è un gioco: boot giocabile, mappa, livelli, shop,
+  game over), fedeltà al brand 8 (contenuti ufficiali scarsi; nessun prezzo inventato), animazioni 9, qualità media 8,
+  fluidità scroll 8, mobile 8, prestazioni 8, storytelling 9, complessiva 9.

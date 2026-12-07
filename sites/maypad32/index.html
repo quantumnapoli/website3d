@@ -3,45 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MAYPAD32 — Harness the Power of RISC-V</title>
-  <meta name="description" content="MAYPAD32, la console LCD di MAY Srl made for PRG32: retro gaming e coding con ESP32 e RISC-V. Concept dimostrativo.">
+  <title>MAYPAD32 — The Game · Harness the Power of RISC-V</title>
+  <meta name="description" content="MAYPAD32 come un videogioco: la scheda PRG32 e il suo case grigio, livello dopo livello. Retro gaming e coding con ESP32 e RISC-V. Concept dimostrativo.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1747c4">
-  <meta property="og:title" content="MAYPAD32 — Harness the Power of RISC-V">
+  <meta name="theme-color" content="#050507">
+  <meta property="og:title" content="MAYPAD32 — The Game">
   <meta property="og:image" content="media/thumb.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%231747c4'/><g fill='%23ff3df2'><circle cx='12' cy='12' r='3.2'/><circle cx='6' cy='6' r='2.6'/><circle cx='18' cy='6' r='2.6'/><circle cx='6' cy='18' r='2.6'/><circle cx='18' cy='18' r='2.6'/></g></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
   <script src="_shared/vendor/gsap.min.js" defer></script>
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/gsap-plugins/InertiaPlugin.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- console 3D (Three.js): vive nell'hero e nella sezione delle viste -->
+  <!-- BOOT: il caricamento è un mini-gioco. Si salta coi bug, si raccolgono chip; a 100% compare PRESS START -->
+  <div class="boot" id="boot" role="dialog" aria-modal="true" aria-labelledby="boot-title">
+    <div class="boot-crt">
+      <canvas class="boot-c" aria-hidden="true"></canvas>
+      <div class="boot-ui">
+        <p class="boot-brand">MAY Srl · Naples - Italy</p>
+        <h2 class="boot-title" id="boot-title">MAYPAD<b>32</b></h2>
+        <p class="boot-sub">The Game</p>
+        <div class="boot-load" aria-live="polite">
+          <div class="boot-bar" aria-hidden="true"><i></i></div>
+          <p class="boot-pct">Caricamento <b>0</b>%</p>
+        </div>
+        <button class="boot-start" type="button" disabled>Press start</button>
+        <p class="boot-help"><span class="k">Spazio</span> o <span class="k">tap</span> per saltare i bug · raccogli i chip</p>
+        <p class="boot-score" aria-hidden="true">Chip <b>0</b> · <span class="boot-mode">Demo</span></p>
+      </div>
+      <button class="boot-skip" type="button">Salta intro ▸▸</button>
+    </div>
+  </div>
+
+  <!-- HUD: punteggio, chip raccolti, livello corrente, suono, shop -->
+  <header class="hud" aria-label="Barra di gioco">
+    <a class="hud-home" href="#top" aria-label="MAYPAD32, schermata iniziale"><img src="media/brand/logo-maypad32.webp" alt="" width="1400" height="211"></a>
+    <div class="hud-stats" aria-hidden="true">
+      <p><small>Score</small><b data-score>000000</b></p>
+      <p class="hud-chips"><small>Chip</small><b><i class="chip-ico"></i><span data-chips>00</span><em>/32</em></b></p>
+      <p class="hud-world"><small>World</small><b data-world>Title</b></p>
+    </div>
+    <div class="hud-right">
+      <button class="hud-snd" type="button" aria-pressed="false" aria-label="Effetti sonori"><span class="hud-snd-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="hud-snd-t">Off</span></button>
+      <a class="hud-btn" href="#shop">Shop</a>
+      <a class="hud-btn hud-btn--go" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">Start now <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <div class="toasts" aria-live="polite"></div>
+
+  <!-- console 3D (Three.js): titolo, livello 1 (la scheda), livello 2 (il case) -->
   <canvas id="gl" aria-hidden="true"></canvas>
 
   <div class="mit-root" id="top">
-    <!-- 1. HERO: loader LCD, wordmark, inchiostro liquido che fa cromo le lettere -->
-    <header class="mit-hero" id="hero">
+    <!-- TITLE SCREEN: LCD che si accende, wordmark con l'inchiostro, console che fluttua, menu di gioco -->
+    <header class="mit-hero" id="hero" data-world="Title">
       <div class="mit-loader" aria-hidden="true"><canvas></canvas></div>
-
-      <nav class="mit-nav" aria-label="Principale">
-        <a class="mit-x" href="#top" aria-label="MAYPAD32, inizio pagina">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="12" r="3.2"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></g></svg>
-        </a>
-        <span class="mit-logo"><img src="media/brand/logo-maypad32.webp" alt="MAYpad32" width="1400" height="211"></span>
-        <div class="mit-pills">
-          <a class="mit-pill" href="#viste">Viste</a>
-          <a class="mit-pill" href="#anatomia">Anatomia</a>
-          <a class="mit-pill mit-pill--go" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">Start now <span aria-hidden="true">↗</span></a>
-        </div>
-      </nav>
-
       <div class="mit-head">
         <h1 class="mit-mark" aria-label="MAYpad32">
           <span class="mit-name" aria-hidden="true">MAY</span><span class="mit-script" aria-hidden="true">pad32</span>
@@ -49,58 +73,139 @@
         <p class="mit-tag">Harness the Power of RISC-V</p>
         <p class="mit-sub">La console LCD da giocare e da programmare · made for PRG32</p>
       </div>
-
       <canvas class="mit-inkc" aria-hidden="true"></canvas>
-      <!-- segnaposto: qui fluttua la console 3D (e la foto della scheda se WebGL manca) -->
       <div class="mit-gadget" aria-hidden="true"></div>
-
-      <div class="mit-cue" aria-hidden="true">
-        <svg width="40" height="70" viewBox="0 0 40 70"><line x1="20" y1="0" x2="20" y2="44" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/><path d="M20 44 C34 48 38 60 28 66 C22 70 12 69 8 63 C3 55 9 47 20 44 Z" fill="currentColor"/></svg>
-        Scorri
-      </div>
+      <nav class="mit-cue title-menu" aria-label="Menu di gioco">
+        <ul>
+          <li><a href="#mappa" data-menu><span class="tm-cur" aria-hidden="true">▶</span><span class="tm-t" data-hover-text>Nuova partita</span></a></li>
+          <li><a href="#shop" data-menu><span class="tm-cur" aria-hidden="true">▶</span><span class="tm-t" data-hover-text>Shop</span></a></li>
+          <li><a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener" data-menu><span class="tm-cur" aria-hidden="true">▶</span><span class="tm-t" data-hover-text>Sito ufficiale ↗</span></a></li>
+        </ul>
+        <p class="tm-hint" aria-hidden="true"><span class="blink">▼</span> scorri per giocare</p>
+      </nav>
+      <button class="chip" type="button" data-chip style="--x:88%;--y:22%" aria-label="Raccogli un chip"></button>
+      <button class="chip" type="button" data-chip style="--x:95%;--y:78%" aria-label="Raccogli un chip"></button>
     </header>
 
     <main>
-      <!-- 2. SHOWREEL: il pannello si apre a tutto schermo, il video segue lo scroll -->
-      <section class="mit-reel" id="reel" aria-label="Showreel">
+      <!-- INSERT COIN: due marquee in direzioni opposte (effetto 024) -->
+      <section class="ticker" id="ticker" data-world="Title" aria-label="Insert coin">
+        <div class="ticker-pin">
+          <div class="ticker-rows" aria-hidden="true">
+            <div class="ticker-row ticker-row--1"><p><span>Insert coin</span><i>✦</i><span>Retro gaming &amp; coding</span><i>✦</i><span>Harness the power of RISC-V</span><i>✦</i><span>Insert coin</span><i>✦</i><span>Retro gaming &amp; coding</span><i>✦</i><span>Harness the power of RISC-V</span><i>✦</i></p></div>
+            <div class="ticker-row ticker-row--2"><p><span>Press start</span><i>✦</i><span>Made for PRG32</span><i>✦</i><span>ESP32 inside</span><i>✦</i><span>Press start</span><i>✦</i><span>Made for PRG32</span><i>✦</i><span>ESP32 inside</span><i>✦</i></p></div>
+          </div>
+          <p class="sr-only">Insert coin: retro gaming e coding, made for PRG32, con ESP32 e RISC-V.</p>
+          <button class="chip" type="button" data-chip style="--x:18%;--y:78%" aria-label="Raccogli un chip"></button>
+          <button class="chip" type="button" data-chip style="--x:80%;--y:20%" aria-label="Raccogli un chip"></button>
+        </div>
+      </section>
+
+      <!-- WORLD MAP: la mappa scorre in orizzontale, il personaggio cammina e raccoglie i chip (effetto 011) -->
+      <section class="map" id="mappa" data-world="Mappa" aria-label="Mappa dei livelli">
+        <div class="map-pin">
+          <div class="map-sky" aria-hidden="true"><i class="map-stars"></i><i class="map-hills"></i></div>
+          <div class="map-track">
+            <p class="map-big" aria-hidden="true">World map ✦ MAYPAD32 ✦ Level select</p>
+            <svg class="map-path" aria-hidden="true"><path/></svg>
+            <ol class="map-nodes">
+              <li class="map-node" data-at="0.16"><a href="#reel"><b>Intro</b><span>Il filmato</span></a></li>
+              <li class="map-node" data-at="0.34"><a href="#scheda"><b>1-1</b><span>La scheda</span></a></li>
+              <li class="map-node" data-at="0.52"><a href="#case"><b>2-1</b><span>Il case</span></a></li>
+              <li class="map-node" data-at="0.70"><a href="#inventario"><b>2-2</b><span>Inventario</span></a></li>
+              <li class="map-node map-node--shop" data-at="0.88"><a href="#shop"><b>Shop</b><span>Scegli l'oggetto</span></a></li>
+            </ol>
+            <div class="map-chips" aria-hidden="true"></div>
+          </div>
+          <div class="map-walker" aria-hidden="true"><i data-sprite="pad"></i></div>
+          <p class="map-hint"><span class="blink">▸</span> Scorri per camminare</p>
+        </div>
+      </section>
+
+      <!-- CUTSCENE: lo showreel, il video segue lo scroll -->
+      <section class="mit-reel" id="reel" data-world="Intro" aria-label="Cutscene: showreel">
         <div class="mit-reel-pin">
           <div class="mit-reel-card">
             <video class="mit-reel-video" src="media/reel.mp4" poster="media/reel-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
             <img class="mit-reel-still" src="media/official/pcb-prg32.webp" alt="La scheda PRG32 blu con display, joystick e pulsanti A, B, C, D" width="1600" height="682">
+            <i class="cine cine--t" aria-hidden="true"></i><i class="cine cine--b" aria-hidden="true"></i>
+            <p class="cine-tag" aria-hidden="true"><span class="rec"></span>Cutscene 01</p>
+            <a class="cine-skip" href="#scheda">Salta ▸▸</a>
             <div class="mit-reel-cap">
               <small>Made for PRG32</small>
               <b>Retro gaming<br>&amp; coding.</b>
             </div>
+            <button class="chip" type="button" data-chip style="--x:86%;--y:30%" aria-label="Raccogli un chip"></button>
+            <button class="chip" type="button" data-chip style="--x:70%;--y:70%" aria-label="Raccogli un chip"></button>
           </div>
         </div>
       </section>
 
-      <!-- 3. MANIFESTO: il bordo blu si gonfia con lo scroll, le righe salgono -->
-      <section class="mit-about" id="manifesto" aria-label="Manifesto">
-        <svg class="mit-about-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 C25,15 75,15 100,100 L100,101 L0,101 Z"/></svg>
-        <div class="mit-about-body">
-          <p class="mit-kicker">Unlock a new era of possibilities</p>
-          <p class="mit-manifesto">
-            <span><i data-line>Da tenere in mano,</i></span>
-            <span><i data-line>da riscrivere.</i></span>
-            <span><i data-line>ESP32 e RISC-V dentro</i></span>
-            <span><i data-line>un design LCD tutto suo.</i></span>
-          </p>
+      <!-- LIVELLO 1-1: LA SCHEDA. La PRG32 in 3D, gli oggetti si sbloccano con lo scroll -->
+      <section class="lv lv1" id="scheda" data-world="1-1" aria-labelledby="lv1-title">
+        <div class="lv-pin">
+          <div class="lv-grid" aria-hidden="true"><i></i></div>
+          <header class="lv-head">
+            <p class="lv-kicker">Livello 1-1 · <span>Oggetto 01</span></p>
+            <h2 class="lv-title" id="lv1-title" data-shuffle>La scheda</h2>
+            <p class="lv-copy">Il prodotto vero e proprio: display, joystick e quattro pulsanti su un circuito blu, made for PRG32.</p>
+          </header>
+          <div class="lv-stage" aria-hidden="true"><div class="lv-box lv1-box"></div></div>
+          <ol class="lv-quest" aria-label="Oggetti da sbloccare">
+            <li data-spot="display"><i></i><b>Display</b><span>2,4″ ILI9341, sul supporto rosso</span></li>
+            <li data-spot="joystick"><i></i><b>Joystick</b><span>a sinistra, con le quattro frecce</span></li>
+            <li data-spot="buttons"><i></i><b>A · B · C · D</b><span>quattro pulsanti a destra</span></li>
+            <li data-spot="logo"><i></i><b>Made for PRG32</b><span>retro gaming &amp; coding</span></li>
+            <li data-spot="mini"><i></i><b>Due tastini</b><span>sotto lo schermo</span></li>
+          </ol>
+          <div class="spots" aria-hidden="true">
+            <p class="spot" data-spot="display"><b>Display</b><em>+100</em></p>
+            <p class="spot" data-spot="joystick"><b>Joystick</b><em>+100</em></p>
+            <p class="spot" data-spot="buttons"><b>A·B·C·D</b><em>+100</em></p>
+            <p class="spot" data-spot="logo"><b>PRG32</b><em>+100</em></p>
+            <p class="spot" data-spot="mini"><b>Tastini</b><em>+100</em></p>
+          </div>
+          <div class="lv-bar" aria-hidden="true"><i></i></div>
+          <button class="chip" type="button" data-chip style="--x:58%;--y:16%" aria-label="Raccogli un chip"></button>
+          <button class="chip" type="button" data-chip style="--x:92%;--y:84%" aria-label="Raccogli un chip"></button>
+          <button class="chip" type="button" data-chip style="--x:90%;--y:58%" aria-label="Raccogli un chip"></button>
         </div>
       </section>
 
-      <!-- 4. VISTE: sezione pinnata, la console ruota nelle viste della tavola tecnica -->
-      <section class="views" id="viste" aria-label="Le viste della console">
+      <!-- DIALOGO: la console parla, le parole si accendono con lo scroll (effetto 006) -->
+      <section class="mit-about dialog" id="dialogo" data-world="1-2" aria-label="Dialogo">
+        <svg class="mit-about-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 C25,15 75,15 100,100 L100,101 L0,101 Z"/></svg>
+        <div class="dialog-pin">
+          <p class="dialog-kicker">Unlock a new era of possibilities</p>
+          <div class="dialog-box">
+            <div class="dialog-face" aria-hidden="true"><i data-sprite="pad"></i></div>
+            <p class="dialog-name">MAYPAD32</p>
+            <div class="dialog-text">
+              <p class="dialog-p">Ciao, giocatore. La scheda ce l'hai: da tenere in mano e da riscrivere.</p>
+              <p class="dialog-p">Dentro ci sono ESP32 e RISC-V. Ci giochi, e la programmi.</p>
+              <p class="dialog-p">Ora le serve un guscio. Scorri: si monta il case.</p>
+            </div>
+            <span class="dialog-next blink" aria-hidden="true">▼</span>
+          </div>
+          <button class="chip" type="button" data-chip style="--x:80%;--y:64%" aria-label="Raccogli un chip"></button>
+          <button class="chip" type="button" data-chip style="--x:90%;--y:40%" aria-label="Raccogli un chip"></button>
+        </div>
+      </section>
+
+      <!-- LIVELLO 2-1: IL CASE. Il guscio si chiude sulla scheda, poi le viste della tavola tecnica -->
+      <section class="views lv2" id="case" data-world="2-1" aria-labelledby="lv2-title">
         <div class="views-pin">
           <div class="views-grid-bg" aria-hidden="true"></div>
           <div class="views-copy">
+            <p class="lv-kicker">Livello 2-1 · <span>Oggetto 02</span></p>
+            <h2 class="lv-title" id="lv2-title" data-shuffle>Il case</h2>
             <p class="views-count"><b>01</b> / 05</p>
             <ol class="views-steps">
-              <li class="is-on"><h2>Fronte</h2><p>Schermo 2,4″ ILI9341 al centro, joystick digitale a sinistra, A e B a destra, due speaker in basso.</p></li>
-              <li><h2>Lato</h2><p>Circa 20 mm di spessore: sta in tasca e in mano come le portatili degli anni Novanta.</p></li>
-              <li><h2>Retro</h2><p>Quattro viti agli angoli e un pannello liscio al centro.</p></li>
-              <li><h2>Alto</h2><p>Tasti dorsali L e R, e al centro la USB-C per alimentazione e ricarica.</p></li>
-              <li><h2>Dentro</h2><p>Il guscio si fa trasparente: sotto c'è la scheda PRG32, retro gaming &amp; coding.</p></li>
+              <li class="is-on"><h3>Montaggio</h3><p>Il guscio grigio si chiude attorno alla scheda: metà dietro, metà davanti, quattro viti.</p></li>
+              <li><h3>Fronte</h3><p>Schermo 2,4″ ILI9341 al centro, joystick digitale a sinistra, A e B a destra, due speaker in basso.</p></li>
+              <li><h3>Lato</h3><p>Circa 20 mm di spessore: sta in mano come le portatili degli anni Novanta.</p></li>
+              <li><h3>Retro</h3><p>Quattro viti agli angoli e un pannello liscio al centro.</p></li>
+              <li><h3>Alto</h3><p>Tasti dorsali L e R, e al centro la USB-C per alimentazione e ricarica.</p></li>
             </ol>
           </div>
           <div class="views-stage" aria-hidden="true">
@@ -111,14 +216,17 @@
             </div>
           </div>
           <div class="views-bar" aria-hidden="true"><i></i></div>
+          <button class="chip" type="button" data-chip style="--x:52%;--y:12%" aria-label="Raccogli un chip"></button>
+          <button class="chip" type="button" data-chip style="--x:94%;--y:66%" aria-label="Raccogli un chip"></button>
+          <button class="chip" type="button" data-chip style="--x:30%;--y:90%" aria-label="Raccogli un chip"></button>
         </div>
       </section>
 
-      <!-- 5. ANATOMIA: il blob liquido scopre le tessere colorate -->
-      <section class="mit-works" id="anatomia" aria-label="Anatomia della console">
+      <!-- LIVELLO 2-2: INVENTARIO. Il blob liquido scopre le tessere, le icone rimbalzano (effetto 000) -->
+      <section class="mit-works" id="inventario" data-world="2-2" aria-label="Inventario">
         <canvas class="mit-works-c" aria-hidden="true"></canvas>
         <header class="mit-works-head">
-          <p class="mit-kicker">Anatomia</p>
+          <p class="mit-kicker">Livello 2-2 · Inventario <span class="inv-count">9 / 9 oggetti</span></p>
           <h2 data-split="words">Nove pezzi, una console.</h2>
         </header>
         <ul class="mit-grid">
@@ -159,17 +267,77 @@
             <div class="mit-meta"><span>Cuore</span><span>ESP32 · RISC-V</span></div>
           </li>
         </ul>
+        <button class="chip" type="button" data-chip style="--x:96%;--y:5%" aria-label="Raccogli un chip"></button>
+        <button class="chip" type="button" data-chip style="--x:50%;--y:52%" aria-label="Raccogli un chip"></button>
+        <button class="chip" type="button" data-chip style="--x:4%;--y:96%" aria-label="Raccogli un chip"></button>
+      </section>
+
+      <!-- SHOP: SELECT YOUR ITEM. Carte a ventaglio (effetto 043) che si inclinano in 3D (effetto 039) -->
+      <section class="shop" id="shop" data-world="Shop" aria-labelledby="shop-title">
+        <div class="shop-bg" aria-hidden="true"></div>
+        <header class="shop-head">
+          <p class="lv-kicker">Select your item · <span>2 oggetti</span></p>
+          <h2 class="lv-title" id="shop-title" data-shuffle>Shop</h2>
+          <p class="shop-lead">Due oggetti nel negozio: la scheda e il case. Si comprano sul sito ufficiale.</p>
+        </header>
+        <div class="shop-cards" role="list">
+          <article class="item" role="listitem" data-item="0">
+            <div class="item-tilt">
+              <p class="item-slot"><span>P1</span> Oggetto 01</p>
+              <div class="item-media"><img src="media/official/pcb-prg32-1024.webp" alt="La scheda PRG32: circuito blu con display su supporto rosso, joystick a sinistra e pulsanti A, B, C, D a destra" width="1024" height="436" loading="lazy"></div>
+              <h3 class="item-name">La scheda</h3>
+              <p class="item-sub">Made for PRG32 · retro gaming &amp; coding</p>
+              <ul class="item-stats">
+                <li><span>Display</span><b>2,4″ ILI9341</b></li>
+                <li><span>Comandi</span><b>Joystick · A · B · C · D</b></li>
+                <li><span>Cuore</span><b>ESP32 · RISC-V</b></li>
+              </ul>
+              <p class="item-price">Prezzo e disponibilità: sul sito ufficiale</p>
+              <a class="item-buy" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">▶ Acquista<span class="sr-only"> la scheda sul sito ufficiale</span></a>
+            </div>
+          </article>
+          <article class="item" role="listitem" data-item="1">
+            <div class="item-tilt">
+              <p class="item-slot"><span>P1</span> Oggetto 02</p>
+              <div class="item-media"><img src="media/shop/case-maypad32.webp" alt="Il case grigio MAYPAD32: schermo al centro, joystick a sinistra, pulsanti A e B a destra, due griglie per gli speaker" width="1200" height="750" loading="lazy"></div>
+              <h3 class="item-name">Il case</h3>
+              <p class="item-sub">Il guscio grigio MAYPAD32</p>
+              <ul class="item-stats">
+                <li><span>Formato</span><b>145 × 70 × ~20 mm</b></li>
+                <li><span>Sopra</span><b>Dorsali L · R · USB-C</b></li>
+                <li><span>Sotto</span><b>2 speaker · 4 viti</b></li>
+              </ul>
+              <p class="item-price">Prezzo e disponibilità: sul sito ufficiale</p>
+              <a class="item-buy" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">▶ Acquista<span class="sr-only"> il case sul sito ufficiale</span></a>
+            </div>
+          </article>
+        </div>
+        <div class="shop-pick" aria-hidden="true"><button type="button" data-pick="-1">◀</button><span>Scegli con le frecce · Invio per comprare</span><button type="button" data-pick="1">▶</button></div>
+        <p class="shop-note">I chip raccolti valgono solo per la gloria: nessuno sconto, giuriamo.</p>
+        <button class="chip" type="button" data-chip style="--x:8%;--y:20%" aria-label="Raccogli un chip"></button>
+        <button class="chip" type="button" data-chip style="--x:94%;--y:92%" aria-label="Raccogli un chip"></button>
+      </section>
+
+      <!-- CONTINUE? Il conto alla rovescia segue lo scroll, poi le lettere di GAME OVER cadono (effetto 027) -->
+      <section class="over" id="continue" data-world="Game over" aria-label="Continue">
+        <div class="over-pin">
+          <p class="over-q">Continue?</p>
+          <p class="over-n" aria-hidden="true"><b>9</b></p>
+          <h2 class="over-go" aria-label="Game over"><span aria-hidden="true">Game</span> <span aria-hidden="true">over</span></h2>
+          <p class="over-score">Score <b data-score>000000</b> · Chip <b><span data-chips>00</span>/32</b></p>
+          <button class="chip" type="button" data-chip style="--x:86%;--y:18%" aria-label="Raccogli un chip"></button>
+        </div>
       </section>
     </main>
 
-    <!-- 6. FINALE: firma gigante, inchiostro magenta che segue il puntatore -->
-    <footer class="mit-foot" id="start">
+    <!-- FINALE: Start now gigante, inchiostro magenta che segue il puntatore -->
+    <footer class="mit-foot" id="start" data-world="Insert coin">
       <canvas class="mit-foot-c" aria-hidden="true"></canvas>
-      <p class="mit-foot-kicker">Unlock a new era of possibilities</p>
+      <p class="mit-foot-kicker"><span class="blink">●</span> Insert coin to continue</p>
       <h2 class="mit-sign"><a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener"><b>Start now</b><span class="sr-only"> sul sito ufficiale MAYPAD32</span></a></h2>
       <div class="mit-foot-row">
         <a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">madaboutyou.it/maypad32 ↗</a>
-        <span>Retro gaming · Coding · RISC-V</span>
+        <span class="konami" title="Prova la combinazione sulla tastiera">↑ ↑ ↓ ↓ ← → ← → <b>B A</b></span>
         <span>MAY Srl · Napoli</span>
       </div>
     </footer>

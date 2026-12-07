@@ -1,11 +1,33 @@
-// MAYPAD32 — la console in Three.js procedurale, dalle quote della tavola tecnica del committente.
-// Unità: 1 = 10 mm. Guscio 14,5 × 7 × 2. Dentro c'è la vera scheda PRG32 (foto ufficiale scontornata).
+// MAYPAD32 — i due "oggetti" del gioco in Three.js procedurale.
+// 1. LA SCHEDA: la vera PRG32 (foto ufficiale scontornata come faccia superiore) con spessore e componenti in rilievo:
+//    joystick, display sul supporto rosso, pulsanti A·B·C·D, i due tastini sotto lo schermo.
+// 2. IL CASE: il guscio grigio dalle quote della tavola tecnica del committente, diviso in due metà (fronte e retro)
+//    con due piani di taglio, così nel livello 2 si chiude attorno alla scheda e le viti si avvitano.
+// Unità: 1 = 10 mm. Guscio 14,5 × 7 × 2.
 import { THREE, loadTexture } from './_shared/engine/core.js';
 
 export const W = 14.5;
 export const H = 7.0;
 export const D = 2.0;
 const FRONT = D / 2;
+
+// scheda: 1600 × 682 px nella foto → 13,4 × 5,71 unità
+export const PCB_W = 13.4;
+export const PCB_H = PCB_W / 2.346;
+const PCB_T = 0.16;
+const TOP = PCB_T / 2;
+// coordinate dalla foto (px su 1024 × 436) → unità scheda
+const px = (x) => (x / 1024 - 0.5) * PCB_W;
+const py = (y) => (0.5 - y / 436) * PCB_H;
+
+/** Punti notevoli della scheda (coordinate locali), usati per le etichette "oggetto sbloccato" del livello 1. */
+export const PCB_SPOTS = {
+  display: [px(518), py(182), 0.62],
+  joystick: [px(95), py(215), 0.95],
+  buttons: [px(925), py(225), 0.55],
+  logo: [px(125), py(92), TOP + 0.02],
+  mini: [px(655), py(358), 0.3],
+};
 
 function roundedRect(w, h, r) {
   const s = new THREE.Shape();
@@ -43,10 +65,42 @@ function shellShape(w, h, r) {
   return s;
 }
 
-function letterTexture(ch) {
+/** Contorno della scheda PRG32: angoli arrotondati e l'incavo largo sul lato basso (tra le due file di fori). */
+function pcbShape() {
+  const w = PCB_W * 0.994, h = PCB_H * 0.99;
+  const x0 = -w / 2, y0 = -h / 2, r = 0.5;
+  const n1 = px(212), n2 = px(812), nd = 0.42, nr = 0.22;
+  const s = new THREE.Shape();
+  s.moveTo(x0 + r, y0);
+  s.lineTo(n1 - nr, y0);
+  s.quadraticCurveTo(n1, y0, n1, y0 + nr);
+  s.lineTo(n1, y0 + nd - nr);
+  s.quadraticCurveTo(n1, y0 + nd, n1 + nr, y0 + nd);
+  s.lineTo(n2 - nr, y0 + nd);
+  s.quadraticCurveTo(n2, y0 + nd, n2, y0 + nd - nr);
+  s.lineTo(n2, y0 + nr);
+  s.quadraticCurveTo(n2, y0, n2 + nr, y0);
+  s.lineTo(-x0 - r, y0);
+  s.quadraticCurveTo(-x0, y0, -x0, y0 + r);
+  s.lineTo(-x0, -y0 - r);
+  s.quadraticCurveTo(-x0, -y0, -x0 - r, -y0);
+  s.lineTo(x0 + r, -y0);
+  s.quadraticCurveTo(x0, -y0, x0, -y0 - r);
+  s.lineTo(x0, y0 + r);
+  s.quadraticCurveTo(x0, y0, x0 + r, y0);
+  return s;
+}
+
+function canvasTex(size, draw) {
   const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const x = c.getContext('2d');
+  c.width = c.height = size;
+  draw(c.getContext('2d'), size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const letterTexture = (ch) => canvasTex(128, (x) => {
   x.fillStyle = '#141416';
   x.fillRect(0, 0, 128, 128);
   x.fillStyle = '#3a3b40';
@@ -54,10 +108,20 @@ function letterTexture(ch) {
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(ch, 64, 70);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+});
+
+// cappuccio del joystick della scheda: anelli concentrici grigi
+const ringsTexture = () => canvasTex(128, (x) => {
+  x.fillStyle = '#8d8e92';
+  x.fillRect(0, 0, 128, 128);
+  for (let r = 60; r > 4; r -= 9) {
+    x.beginPath();
+    x.arc(64, 64, r, 0, Math.PI * 2);
+    x.strokeStyle = r % 2 ? '#6f7074' : '#a9aaae';
+    x.lineWidth = 4;
+    x.stroke();
+  }
+});
 
 function shadowTexture() {
   const c = document.createElement('canvas');
@@ -73,67 +137,163 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+/** Le facce interne del guscio tagliato (viste da dentro) escono più scure: sembra davvero un guscio cavo. */
+function darkenBackFaces(mat, k = 0.42) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>\n if (!gl_FrontFacing) gl_FragColor.rgb *= ${k.toFixed(2)};`);
+  };
+  return mat;
+}
+
+/** LA SCHEDA PRG32 in 3D. */
+function buildPcb({ mobile }) {
+  const g = new THREE.Group();
+  const seg = mobile ? 24 : 40;
+
+  // spessore: estrusione del contorno, bordo blu scuro con il rame che si vede sul taglio
+  const body = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(pcbShape(), { depth: PCB_T, bevelEnabled: false, curveSegments: mobile ? 6 : 10 }),
+    [new THREE.MeshStandardMaterial({ color: 0x0d2a86, roughness: 0.55 }), new THREE.MeshStandardMaterial({ color: 0x18307a, roughness: 0.4, metalness: 0.2 })],
+  );
+  body.position.z = -TOP;
+  g.add(body);
+
+  // faccia superiore: la foto ufficiale (lo scontorno fa da forma esatta)
+  const topMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.05, alphaTest: 0.5, transparent: false });
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(PCB_W, PCB_H), topMat);
+  top.position.z = TOP + 0.002;
+  g.add(top);
+
+  // supporto rosso del display e vetro con lo schermo PRG32 acceso
+  const red = new THREE.Mesh(new THREE.BoxGeometry(px(791) - px(222), py(22) - py(343), 0.06), new THREE.MeshStandardMaterial({ color: 0xd8301c, roughness: 0.5 }));
+  red.position.set((px(222) + px(791)) / 2, (py(22) + py(343)) / 2, TOP + 0.24);
+  g.add(red);
+  const posts = new THREE.CylinderGeometry(0.12, 0.12, 0.24, 10);
+  posts.rotateX(Math.PI / 2);
+  [[240, 42], [772, 42], [240, 322], [772, 322]].forEach(([x, y]) => {
+    const m = new THREE.Mesh(posts, new THREE.MeshStandardMaterial({ color: 0xb8a25a, roughness: 0.4, metalness: 0.6 }));
+    m.position.set(px(x), py(y), TOP + 0.12);
+    g.add(m);
+  });
+  const lcdW = px(746) - px(288), lcdH = py(30) - py(336);
+  const lcdC = [(px(288) + px(746)) / 2, (py(30) + py(336)) / 2];
+  const lcdBox = new THREE.Mesh(new THREE.BoxGeometry(lcdW + 0.12, lcdH + 0.12, 0.2), new THREE.MeshStandardMaterial({ color: 0xd9dbe0, roughness: 0.35, metalness: 0.5 }));
+  lcdBox.position.set(lcdC[0], lcdC[1], TOP + 0.37);
+  g.add(lcdBox);
+  const screenMat = new THREE.MeshBasicMaterial({ color: 0x111122, toneMapped: false });
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(lcdW, lcdH), screenMat);
+  screen.position.set(lcdC[0], lcdC[1], TOP + 0.475);
+  g.add(screen);
+
+  // joystick: modulo bianco/oro, cappuccio grigio ad anelli
+  const jx = px(95), jy = py(215);
+  const jBase = new THREE.Mesh(new THREE.BoxGeometry(1.55, 1.55, 0.36), new THREE.MeshStandardMaterial({ color: 0xece9df, roughness: 0.6 }));
+  jBase.position.set(jx + 0.18, jy, TOP + 0.18);
+  g.add(jBase);
+  const jGold = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, 0.3), new THREE.MeshStandardMaterial({ color: 0xe0a722, roughness: 0.4, metalness: 0.3 }));
+  jGold.position.set(jx + 0.98, jy, TOP + 0.16);
+  g.add(jGold);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.3, 16), new THREE.MeshStandardMaterial({ color: 0x5c5d62 }));
+  stem.rotation.x = Math.PI / 2;
+  stem.position.set(jx, jy, TOP + 0.5);
+  g.add(stem);
+  const capMats = [new THREE.MeshStandardMaterial({ color: 0x7d7e83, roughness: 0.7 }), new THREE.MeshStandardMaterial({ map: ringsTexture(), roughness: 0.75 }), new THREE.MeshStandardMaterial({ color: 0x7d7e83 })];
+  const jCap = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.86, 0.32, seg), capMats);
+  jCap.rotation.x = Math.PI / 2;
+  jCap.position.set(jx, jy, TOP + 0.78);
+  g.add(jCap);
+
+  // pulsanti tattili A·B·C·D: base metallica quadrata e cappuccio nero
+  const tactBase = new THREE.BoxGeometry(0.98, 0.98, 0.3);
+  const tactCap = new THREE.CylinderGeometry(0.33, 0.35, 0.26, 24);
+  tactCap.rotateX(Math.PI / 2);
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x2a2b30, roughness: 0.5, metalness: 0.4 });
+  const capMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.35 });
+  const tacts = [];
+  [[970, 140], [880, 185], [970, 262], [880, 305]].forEach(([x, y]) => {
+    const b = new THREE.Mesh(tactBase, baseMat);
+    b.position.set(px(x), py(y), TOP + 0.15);
+    const c = new THREE.Mesh(tactCap, capMat);
+    c.position.set(px(x), py(y), TOP + 0.42);
+    g.add(b, c);
+    tacts.push(c);
+  });
+  // i due tastini sotto lo schermo
+  const mini = new THREE.CylinderGeometry(0.16, 0.16, 0.16, 16);
+  mini.rotateX(Math.PI / 2);
+  [608, 703].forEach((x) => {
+    const m = new THREE.Mesh(mini, capMat);
+    m.position.set(px(x), py(358), TOP + 0.08);
+    g.add(m);
+  });
+
+  return { group: g, topMat, screenMat, tacts, jCap };
+}
+
 /**
- * Costruisce la console. Ritorna:
- * - group: da posizionare/ruotare;
- * - setXray(k): 0 guscio pieno → 1 guscio di vetro con la scheda in vista (il morphing);
- * - ready: promessa delle texture (schermo PRG32, scheda).
+ * Costruisce scheda e case. Ritorna:
+ * - group: tutto l'oggetto (da posizionare/ruotare);
+ * - pcb, front, back, screws: le parti, per il montaggio del livello 2;
+ * - setAssembly(k): 0 esploso (le due metà lontane, le viti fuori) → 1 console chiusa;
+ * - showCase(v), showPcb(v): visibilità delle parti;
+ * - updateClip(): da chiamare dopo aver mosso il gruppo (i piani di taglio sono in coordinate mondo);
+ * - ready: promessa delle texture.
  */
 export function buildConsole({ mobile = false } = {}) {
   const group = new THREE.Group();
-  const fadeMats = [];   // materiali che svaniscono nei raggi X
-  const track = (m) => { m.userData.baseOpacity = m.opacity; fadeMats.push(m); return m; };
+  const front = new THREE.Group();
+  const back = new THREE.Group();
+  const screws = new THREE.Group();
+  const pcb = buildPcb({ mobile });
+  pcb.group.position.z = -0.25;
+  group.add(pcb.group, back, front, screws);
 
-  // guscio
+  // guscio: un solo solido estruso, tagliato a metà da due piani (davanti tiene z ≥ 0, dietro z ≤ 0)
   const bevel = 0.42;
   const shellGeo = new THREE.ExtrudeGeometry(shellShape(W - bevel * 2, H - bevel * 2, 1.15), {
     depth: D - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: mobile ? 5 : 8, curveSegments: mobile ? 18 : 32,
   });
   shellGeo.translate(0, 0, -(D - bevel * 2) / 2);
   shellGeo.computeVertexNormals();
-  const shellMat = track(new THREE.MeshPhysicalMaterial({ color: 0xc6c7cb, roughness: 0.62, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color(0xffffff), transparent: true }));
-  const shell = new THREE.Mesh(shellGeo, shellMat);
-  shell.renderOrder = 2;
-  group.add(shell);
+  const planeF = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const planeB = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+  const shellOpts = { color: 0xc6c7cb, roughness: 0.62, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.5, sheen: 0.3, sheenColor: new THREE.Color(0xffffff), side: THREE.DoubleSide };
+  const shellF = new THREE.Mesh(shellGeo, darkenBackFaces(new THREE.MeshPhysicalMaterial({ ...shellOpts, clippingPlanes: [planeF] })));
+  const shellB = new THREE.Mesh(shellGeo, darkenBackFaces(new THREE.MeshPhysicalMaterial({ ...shellOpts, clippingPlanes: [planeB] })));
+  front.add(shellF);
+  back.add(shellB);
 
-  // contorni a raggi X (compaiono quando il guscio si fa vetro)
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(shellGeo, 28), new THREE.LineBasicMaterial({ color: 0xff3df2, transparent: true, opacity: 0, depthWrite: false }));
-  edges.renderOrder = 3;
-  group.add(edges);
-
-  const dark = track(new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.35, metalness: 0.1, transparent: true }));
-  const rubber = track(new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.78, transparent: true }));
-  const silver = track(new THREE.MeshStandardMaterial({ color: 0xa6a8ae, roughness: 0.32, metalness: 0.75, transparent: true }));
-  const greyDark = track(new THREE.MeshStandardMaterial({ color: 0x6b6d73, roughness: 0.6, transparent: true }));
-  const hole = track(new THREE.MeshStandardMaterial({ color: 0x2b2c31, roughness: 0.9, transparent: true }));
+  const dark = new THREE.MeshStandardMaterial({ color: 0x111114, roughness: 0.35, metalness: 0.1 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.78 });
+  const silver = new THREE.MeshStandardMaterial({ color: 0xa6a8ae, roughness: 0.32, metalness: 0.75 });
+  const greyDark = new THREE.MeshStandardMaterial({ color: 0x6b6d73, roughness: 0.6 });
+  const hole = new THREE.MeshStandardMaterial({ color: 0x2b2c31, roughness: 0.9 });
 
   // cornice dello schermo e schermo
   const bezel = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(7.5, 4.9, 0.28), { depth: 0.06, bevelEnabled: false, curveSegments: 6 }), dark);
   bezel.position.set(0, 0.5, FRONT - 0.03);
-  group.add(bezel);
-  const screenMat = track(new THREE.MeshBasicMaterial({ color: 0x222233, toneMapped: false, transparent: true }));
+  front.add(bezel);
+  const screenMat = new THREE.MeshBasicMaterial({ color: 0x222233, toneMapped: false });
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.1), screenMat);
   screen.position.set(0, 0.5, FRONT + 0.04);
-  group.add(screen);
-  // un velo lucido sopra lo schermo
-  const glassMat = track(new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.05, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.18 }));
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.1), glassMat);
+  front.add(screen);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.1), new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.05, metalness: 0, clearcoat: 1, transparent: true, opacity: 0.18 }));
   glass.position.set(0, 0.5, FRONT + 0.05);
-  group.add(glass);
+  front.add(glass);
 
-  // joystick: anello, cappuccio concavo, frecce
+  // joystick del case: anello, cappuccio concavo, frecce
   const jx = -5.47, jy = 0.58;
   const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.22, 0.14, 48), silver);
   ring.rotation.x = Math.PI / 2;
   ring.position.set(jx, jy, FRONT + 0.05);
-  group.add(ring);
+  front.add(ring);
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.96, 0.62, 40), rubber);
   cap.rotation.x = Math.PI / 2;
   cap.position.set(jx, jy, FRONT + 0.36);
-  group.add(cap);
+  front.add(cap);
   const lip = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.12, 12, 40), rubber);
   lip.position.set(jx, jy, FRONT + 0.67);
-  group.add(lip);
+  front.add(lip);
   const tri = new THREE.Shape();
   tri.moveTo(0, 0.26); tri.lineTo(0.26, -0.14); tri.lineTo(-0.26, -0.14); tri.lineTo(0, 0.26);
   const triGeo = new THREE.ExtrudeGeometry(tri, { depth: 0.05, bevelEnabled: false });
@@ -142,7 +302,7 @@ export function buildConsole({ mobile = false } = {}) {
     const a = (i * Math.PI) / 2;
     m.position.set(jx + Math.sin(a) * 1.6, jy + Math.cos(a) * 1.6, FRONT - 0.01);
     m.rotation.z = -a;
-    group.add(m);
+    front.add(m);
   }
 
   // pulsanti A e B
@@ -151,11 +311,10 @@ export function buildConsole({ mobile = false } = {}) {
     const b = new THREE.Mesh(btnGeo, dark);
     b.rotation.x = Math.PI / 2;
     b.position.set(x, y, FRONT + 0.15);
-    group.add(b);
-    const topMat = track(new THREE.MeshStandardMaterial({ map: letterTexture(ch), roughness: 0.4, transparent: true }));
-    const top = new THREE.Mesh(new THREE.CircleGeometry(0.6, 40), topMat);
+    front.add(b);
+    const top = new THREE.Mesh(new THREE.CircleGeometry(0.6, 40), new THREE.MeshStandardMaterial({ map: letterTexture(ch), roughness: 0.4 }));
     top.position.set(x, y, FRONT + 0.325);
-    group.add(top);
+    front.add(top);
   });
 
   // speaker: due griglie di fori
@@ -174,69 +333,100 @@ export function buildConsole({ mobile = false } = {}) {
       }
     });
   });
-  group.add(holes);
+  front.add(holes);
 
-  // lato alto: tasti dorsali L/R e USB-C
+  // lato alto: tasti dorsali L/R e USB-C (montati sulla metà frontale)
   const shoulderGeo = new THREE.ExtrudeGeometry(roundedRect(1.7, 0.9, 0.22), { depth: 0.36, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3 });
   shoulderGeo.rotateX(-Math.PI / 2);
   [-5.4, 5.4].forEach((x) => {
     const s = new THREE.Mesh(shoulderGeo, rubber);
     s.position.set(x, H / 2 - 0.12, 0.05);
-    group.add(s);
+    front.add(s);
   });
   const usbGeo = new THREE.ExtrudeGeometry(roundedRect(1.0, 0.34, 0.16), { depth: 0.04, bevelEnabled: false });
   usbGeo.rotateX(-Math.PI / 2);
   const usb = new THREE.Mesh(usbGeo, dark);
   usb.position.set(0, H / 2 + 0.005, 0.02);
-  group.add(usb);
+  front.add(usb);
 
-  // retro: quattro viti e pannello
-  const screwGeo = new THREE.CylinderGeometry(0.2, 0.2, 0.05, 24);
-  screwGeo.rotateX(Math.PI / 2);
-  [[-6.25, 2.55], [6.25, 2.55], [-6.25, -2.55], [6.25, -2.55]].forEach(([x, y]) => {
-    const s = new THREE.Mesh(screwGeo, dark);
-    s.position.set(x, y, -FRONT - 0.005);
-    group.add(s);
-  });
-  const panelMat = track(new THREE.MeshPhysicalMaterial({ color: 0xbcbdc1, roughness: 0.5, clearcoat: 0.2, transparent: true }));
-  const panelGeo = new THREE.ExtrudeGeometry(roundedRect(6.5, 4.2, 0.35), { depth: 0.05, bevelEnabled: false, curveSegments: 6 });
-  const panel = new THREE.Mesh(panelGeo, panelMat);
+  // retro: pannello e quattro viti (con l'intaglio a croce, così si vede che girano)
+  const panel = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(roundedRect(6.5, 4.2, 0.35), { depth: 0.05, bevelEnabled: false, curveSegments: 6 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xbcbdc1, roughness: 0.5, clearcoat: 0.2 }),
+  );
   panel.position.set(0, 0.1, -FRONT - 0.03);
-  group.add(panel);
-
-  // dentro: la scheda PRG32 (foto ufficiale) — visibile solo nei raggi X
-  const pcbMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
-  const pcb = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 13.4 / 2.346), pcbMat);
-  pcb.position.set(0, -0.05, 0.05);
-  pcb.renderOrder = 1;
-  group.add(pcb);
+  back.add(panel);
+  const screwHead = new THREE.CylinderGeometry(0.2, 0.2, 0.06, 24);
+  screwHead.rotateX(Math.PI / 2);
+  const slot = new THREE.BoxGeometry(0.3, 0.06, 0.02);
+  const slotMat = new THREE.MeshBasicMaterial({ color: 0x3c3d42 });
+  const screwShaft = new THREE.CylinderGeometry(0.08, 0.05, 1.1, 10);
+  screwShaft.rotateX(Math.PI / 2);
+  const SCREWS = [[-6.25, 2.55], [6.25, 2.55], [-6.25, -2.55], [6.25, -2.55]];
+  SCREWS.forEach(([x, y]) => {
+    const s = new THREE.Group();
+    const head = new THREE.Mesh(screwHead, silver);
+    const sl1 = new THREE.Mesh(slot, slotMat);
+    const sl2 = new THREE.Mesh(slot, slotMat);
+    sl1.position.z = sl2.position.z = -0.035;
+    sl2.rotation.z = Math.PI / 2;
+    const shaft = new THREE.Mesh(screwShaft, silver);
+    shaft.position.z = 0.55;
+    s.add(head, sl1, sl2, shaft);
+    s.userData.home = new THREE.Vector3(x, y, -FRONT - 0.03);
+    s.position.copy(s.userData.home);
+    screws.add(s);
+  });
 
   // ombra di contatto (non ruota con la console: la si aggiunge al contenitore esterno)
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.35, W * 0.42), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.9 }));
   shadow.renderOrder = 0;
 
   const ready = Promise.all([
-    loadTexture('media/official/screen-prg32.webp').then((t) => { if (t) { screenMat.map = t; screenMat.color.set(0xffffff); screenMat.needsUpdate = true; } }),
-    loadTexture(mobile ? 'media/official/pcb-prg32-1024.webp' : 'media/official/pcb-prg32.webp').then((t) => { if (t) { pcbMat.map = t; pcbMat.needsUpdate = true; } }),
+    loadTexture('media/official/screen-prg32.webp').then((t) => {
+      if (!t) return;
+      [screenMat, pcb.screenMat].forEach((m) => { m.map = t; m.color.set(0xffffff); m.needsUpdate = true; });
+    }),
+    loadTexture(mobile ? 'media/official/pcb-prg32-1024.webp' : 'media/official/pcb-prg32.webp').then((t) => {
+      if (!t) return;
+      t.anisotropy = 4;
+      pcb.topMat.map = t;
+      pcb.topMat.needsUpdate = true;
+    }),
   ]);
 
-  let xr = -1;
-  function setXray(k) {
-    if (Math.abs(k - xr) < 0.002) return;
-    xr = k;
-    shellMat.opacity = 1 - 0.8 * k;
-    shellMat.depthWrite = k < 0.02;
-    fadeMats.forEach((m) => {
-      if (m === shellMat) return;
-      m.opacity = m.userData.baseOpacity * (1 - k * 0.85);
-      m.depthWrite = k < 0.02;
+  // montaggio: 0 = esploso, 1 = chiuso
+  let asm = -1;
+  function setAssembly(k) {
+    if (Math.abs(k - asm) < 0.0005) return;
+    asm = k;
+    // le metà arrivano con un piccolo ritardo l'una sull'altra; le viti per ultime, girando
+    const kb = Math.min(1, k * 1.35);
+    const kf = Math.max(0, Math.min(1, (k - 0.1) * 1.35));
+    const ks = Math.max(0, Math.min(1, (k - 0.55) / 0.45));
+    back.position.set(0, -0.4 * (1 - kb), -5.2 * (1 - kb) ** 1.6);
+    back.rotation.x = 0.25 * (1 - kb);
+    front.position.set(0, 0.6 * (1 - kf), 4.6 * (1 - kf) ** 1.6);
+    front.rotation.x = -0.3 * (1 - kf);
+    screws.children.forEach((s, i) => {
+      const d = (1 - ks) * (4.5 + i * 0.4);
+      s.position.set(s.userData.home.x * (1 + 0.12 * (1 - ks)), s.userData.home.y * (1 + 0.12 * (1 - ks)), s.userData.home.z - d);
+      s.rotation.z = (1 - ks) * Math.PI * 6;
     });
-    edges.material.opacity = Math.min(1, k * 1.4) * 0.9;
-    pcbMat.opacity = Math.min(1, k * 1.25);
-    pcb.visible = k > 0.001;
-    edges.visible = k > 0.001;
   }
-  setXray(0);
+  setAssembly(1);
 
-  return { group, shadow, setXray, ready, screen };
+  const showCase = (v) => { front.visible = v; back.visible = v; screws.visible = v; };
+  const showPcb = (v) => { pcb.group.visible = v; };
+  showPcb(false);
+
+  // piani di taglio in coordinate mondo: seguono le due metà
+  const localF = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const localB = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+  function updateClip() {
+    planeF.copy(localF).applyMatrix4(front.matrixWorld);
+    planeB.copy(localB).applyMatrix4(back.matrixWorld);
+  }
+
+  return { group, shadow, pcb, front, back, screws, setAssembly, showCase, showPcb, updateClip, ready, screen };
 }
