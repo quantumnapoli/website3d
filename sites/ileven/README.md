@@ -692,9 +692,12 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
 
 ### Porta d'ingresso staccata dal banner dei cookie; dal nero all'immagine (richiesta del committente)
 
-- Quando compaiono "Entra — con il suono" e "Senza suono", il registro di caricamento sfuma via e il blocco (segno,
-  100%, pulsanti) sale nella parte alta dello schermo (`.boot.is-gate`, da 96 px a 24vh dall'alto), con i due pulsanti
-  sulla stessa riga anche su telefono: il banner dei cookie, che compare in basso, non li tocca più.
+- Il registro di caricamento **resta tutto**, con il 100%: "Entra — con il suono" e "Senza suono" si aggiungono sotto,
+  sulla stessa riga anche su telefono. Il blocco sta nella parte alta dello schermo fin dall'inizio (su telefono è più
+  compatto), così i pulsanti restano a metà schermo e il banner dei cookie, che compare in basso, non li tocca.
+- Il pulsante d'ingresso ha l'**inclinazione delle barre del logo** (30°, misurata sul logo ufficiale); anche il segno
+  del caricamento è stato portato a 30° (prima era una versione semplificata a 25,6°), così segno, pulsante e logo
+  hanno la stessa inclinazione.
 - Uscita dal caricamento: niente più pannelli che si aprono. I testi se ne vanno, lo schermo diventa nero e dal nero
   sfuma l'immagine (1,6 s, primo fotogramma del prologo); solo a immagine piena parte il racconto: "We are Ileven",
   il video che respira e la barra di navigazione. Vale anche quando la porta non serve (audio già consentito).

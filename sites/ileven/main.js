@@ -102,14 +102,11 @@ function exitBoot(delay = 0) {
 function bootGate() {
   const gate = $('[data-boot-enter]'), go = $('[data-boot-go]'), skip = $('[data-boot-mute]');
   boot.el.removeAttribute('aria-hidden');
-  // il registro lascia il posto ai pulsanti, e il blocco sale nella parte alta dello schermo: lontano dal banner
-  // dei cookie, che compare in basso
-  const core = $('.boot__core');
-  gsap.timeline()
-    .to(core, { autoAlpha: 0, duration: 0.3, ease: 'power2.in', delay: 0.35 })
-    .add(() => { boot.el.classList.add('is-gate'); gate.hidden = false; go.focus({ preventScroll: true }); })
-    .fromTo(core, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' })
-    .fromTo(gate.children, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'expo.out', stagger: 0.08 }, '<0.1');
+  // il registro resta com'è, con il 100%: i pulsanti si aggiungono sotto (il blocco sta nella parte alta dello
+  // schermo fin dall'inizio, lontano dal banner dei cookie che compare in basso)
+  gate.hidden = false;
+  go.focus({ preventScroll: true });
+  gsap.fromTo(gate.children, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'expo.out', stagger: 0.08, delay: 0.35 });
   let left = false;
   const enter = (withSound) => {
     if (left) return;

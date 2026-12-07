@@ -458,17 +458,18 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
 /* il taglio segue l'inclinazione del segno: 26° dalla verticale, passando per il centro */
 .boot__panel--a { clip-path: polygon(0 0, calc(50% + 24.4vh + 1px) 0, calc(50% - 24.4vh + 1px) 100%, 0 100%); }
 .boot__panel--b { clip-path: polygon(calc(50% + 24.4vh) 0, 100% 0, 100% 100%, calc(50% - 24.4vh) 100%); }
-.boot__core { position: absolute; inset: 0; display: grid; place-content: center; justify-items: start; gap: 22px; padding: var(--pad); }
-.boot__mark { width: 56px; height: auto; }
+.boot__core { position: absolute; inset: 0; display: grid; place-content: start center; justify-items: start; gap: 22px; padding: var(--pad); padding-top: clamp(64px, 13vh, 150px); }
+/* barre a 30° come nel logo vero (nav, video): la stessa inclinazione del pulsante d'ingresso */
+.boot__mark { width: 65px; height: auto; }
 .boot__mark path { fill: none; stroke: var(--orange); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .boot__log { min-height: 9.5em; width: min(520px, 84vw); margin: 0; font: 400 0.8125rem/1.6 var(--f-mono); color: #93a0b3; white-space: pre-wrap; }
 .boot__log b { font-weight: 400; color: var(--fg); }
 .boot__pct { font: 300 clamp(2.4rem, 5vw, 4rem)/1 var(--f-display); letter-spacing: -0.05em; color: var(--fg); font-variant-numeric: tabular-nums; }
 .boot__pct small { font-size: 0.4em; color: var(--orange); margin-left: 4px; }
 .boot__enter { display: flex; flex-wrap: nowrap; align-items: center; gap: 24px; margin-top: 6px; }
-/* con i pulsanti il blocco sta nella parte alta: il banner dei cookie compare in basso e non deve toccarli */
-.boot.is-gate .boot__core { place-content: start center; padding-top: clamp(96px, 24vh, 240px); }
-.boot.is-gate .boot__log { display: none; }
+/* il pulsante d'ingresso ha l'inclinazione delle barre del logo (30°) */
+.boot__go::before { transform: skewX(-30deg); }
+.boot__go:hover::before { transform: skewX(-30deg) scaleX(1.04); }
 .boot__enter[hidden] { display: none; }
 .boot__go small { margin-left: 12px; font: 400 0.6875rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
 .boot__mute { padding: 10px 0; font: 400 0.75rem var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #93a0b3; text-decoration: underline; text-decoration-color: rgba(147, 160, 179, 0.4); text-underline-offset: 4px; transition: color .3s; }
@@ -603,7 +604,11 @@ kbd { display: inline-grid; place-items: center; min-width: 1.7em; padding: 2px 
   .footer__cli span { display: none; }
   .tx { grid-column: 1; grid-row: auto; order: 3; max-width: none; }
   .contact__inner > .form { grid-column: 1; grid-row: auto; }
-  .boot__log { font-size: 0.75rem; }
+  /* su telefono il blocco è compatto: i pulsanti d'ingresso restano a metà schermo, sopra il banner dei cookie */
+  .boot__core { gap: 14px; padding-top: 52px; }
+  .boot__mark { width: 52px; }
+  .boot__log { min-height: 0; font-size: 0.6875rem; line-height: 1.5; }
+  .boot__pct { font-size: 2.2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
