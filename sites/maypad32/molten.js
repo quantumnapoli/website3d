@@ -344,7 +344,7 @@ export function initMolten({ skipLoader = false } = {}) {
   // La console fluttua sopra il wordmark di proposito, ma mai sopra la tagline:
   // quando le due condividono lo spazio orizzontale scende sotto la tagline, e si rimpicciolisce se serve.
   const placeGadget = () => {
-    const tag = hero.querySelector('.mit-tag');
+    const tag = hero.querySelector('.mit-sub') || hero.querySelector('.mit-tag');
     const cue = hero.querySelector('.mit-cue');
     if (!gadget || !tag) return;
     gadget.style.top = '';

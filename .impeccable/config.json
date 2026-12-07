@@ -65,6 +65,42 @@
         ],
         "createdAt": "2026-12-07T09:31:07.495Z",
         "reason": "brand: la parola pad32 riprende il gradiente viola-magenta del logo ufficiale MAYpad32"
+      },
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "sites/maypad32/index.html"
+        ],
+        "createdAt": "2026-12-07T09:44:28.889Z",
+        "reason": "brand: pad32 riprende il gradiente del logo ufficiale MAYpad32"
+      },
+      {
+        "rule": "marketing-buzzword",
+        "value": "*",
+        "files": [
+          "sites/maypad32/index.html"
+        ],
+        "createdAt": "2026-12-07T09:44:28.897Z",
+        "reason": "brand: 'Harness the Power of RISC-V' è il claim ufficiale verbatim di madaboutyou.it/maypad32 (BRIEF §2: testi del brand fedeli)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/maypad32/index.html"
+        ],
+        "createdAt": "2026-12-07T09:44:28.904Z",
+        "reason": "falso positivo verificato negli screenshot: media a tutto pannello nello showreel, celle della griglia con padding 8%, barra di avanzamento della sezione pinnata"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/maypad32/index.html"
+        ],
+        "createdAt": "2026-12-07T09:44:28.913Z",
+        "reason": "falso positivo: misura h1/h2 dal contenitore a 16px, ma wordmark e titoli sono span/clamp fino a 230px (verificato negli screenshot)"
       }
     ]
   }
