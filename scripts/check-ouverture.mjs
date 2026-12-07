@@ -82,7 +82,7 @@ for (const vp of VPS) {
   ok(`${tag} percorso: tappa 1959 attiva dopo l'invito`, await page.evaluate(() => document.querySelector('#trail a:nth-child(2)').classList.contains('is-on')), `scrollY ${await page.evaluate(() => Math.round(scrollY))}`);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: join(out, `${vp.name}-6-capitolo.png`) });
-  await page.evaluate(() => document.querySelector('#trail a:last-child').click());
+  await page.evaluate(() => document.querySelector('#trail a:last-of-type').click());
   await page.waitForFunction(() => document.body.classList.contains('is-exploring'), null, { timeout: 60000, polling: 500 }).catch(() => {});
   ok(`${tag} percorso: "Il tuo posto" apre l'esploratore`, await page.evaluate(() => document.body.classList.contains('is-exploring')));
   ok(`${tag} nessun errore`, errors.length === 0, errors.slice(0, 3).join(' | '));

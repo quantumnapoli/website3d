@@ -361,6 +361,20 @@ una scelta chiara all'ingresso nell'esploratore.
   "Prima voglio guardarmi intorno". Su desktop resta un pulsante "Cosa vuoi fare?" per riaprirlo. Non compare con i link
   diretti né con `?ouv=0` / `?nocoach`.
 
+### Dieci migliorie di UI e UX prima della presentazione (dicembre 2026)
+
+1. **Etichette dei settori** nascoste durante il racconto su telefono: finivano sopra "Benvenuti nella" e sui testi.
+2. **Viste da lontano più larghe in verticale**: nei capitoli e sulla vista aerea lo stadio entra intero nello schermo stretto.
+3. **Testi dei capitoli su telefono**: fondo più pieno dietro al testo, lo stadio passa proprio lì dietro.
+4. **Audio nel racconto**: pulsante fisso in basso a destra (acceso/spento) dall'arrivo fino all'esploratore, dove c'è già "Suono".
+5. **Tappa successiva**: freccia azzurra accanto al percorso, per chi non scorre.
+6. **Tastiera**: freccia destra/sinistra e Pag giù/su passano da una tappa all'altra (utile anche per presentare).
+7. **"Cosa fare?" su telefono**: il pulsante per riaprire la scelta ora c'è anche lì, in alto a sinistra.
+8. **Strumento scelto in evidenza**: dopo la scelta un alone giallo pulsa due volte sul pannello aperto.
+9. **Scelta da tastiera**: Tab e frecce girano solo tra le quattro voci, Esc chiude.
+10. **Fluidità**: i materiali della sagoma del 1959 sono compilati con la scena (niente scatto al primo scroll) e la
+    scelta non sfoca più il 3D dietro di sé (la sfocatura su un canvas vivo pesa sulle schede deboli).
+
 ### Ouverture: presentazione prima dello stadio (dicembre 2026)
 
 Finito il caricamento non compare più lo stadio: parte una presentazione piatta in tre quadri (circa 12 secondi).

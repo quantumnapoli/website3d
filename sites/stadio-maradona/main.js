@@ -444,6 +444,14 @@ function build(roster, cityData) {
   const ghostLine = new THREE.LineBasicMaterial({ color: '#9adfff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
   const parts90 = [];
   add1990.traverse((o) => { if (o.isMesh || o.isLine || o.isPoints) parts90.push({ o, mat: o.material, cast: o.castShadow }); });
+  // compilati con il resto della scena: il primo scroll verso il 1959 non si inceppa
+  {
+    const tiny = new THREE.BoxGeometry(0.01, 0.01, 0.01);
+    const warm = new THREE.Group();
+    warm.add(new THREE.Mesh(tiny, ghostMesh), new THREE.InstancedMesh(tiny, ghostMesh, 1), new THREE.LineSegments(tiny, ghostLine));
+    warm.position.y = -30; warm.traverse((o) => { o.frustumCulled = false; });
+    scene.add(warm);
+  }
   let ghostOn = false;
   function setGhost(on) {
     if (on === ghostOn) return; ghostOn = on;
@@ -1220,6 +1228,9 @@ function build(roster, cityData) {
   sound.onChange((v) => press(soundBtn, v));
   // l'atmosfera parte al primo tocco o clic sulla pagina (non sul pulsante del suono, che decide da sé)
   sound.armAuto(soundBtn);
+  const snd = $('#snd');
+  snd.addEventListener('click', () => sound.toggle());
+  sound.onChange((v) => snd.setAttribute('aria-pressed', String(v)));
 
   // foto: scatto della vista corrente con la firma del progetto
   $('#x-photo').addEventListener('click', () => {
@@ -1849,10 +1860,13 @@ function build(roster, cityData) {
     const sec = $('#posti');
     if (lenis && lenis.scrollTo) lenis.scrollTo(sec, { duration: 0.8 }); else sec.scrollIntoView();
     setTimeout(() => {
-      if (what === 'seat') { panel.classList.add('is-open'); bChange.setAttribute('aria-expanded', 'true'); bChange.textContent = 'Chiudi'; $('#f-sector').focus({ preventScroll: true }); }
-      else if (what === 'xi') { if (xiPop.hidden) xiBtn.click(); }
-      else if (what === 'choreo') { if (choreoPop.hidden && !choreo.on) choreoBtn.click(); }
+      let spot = null;
+      if (what === 'seat') { panel.classList.add('is-open'); bChange.setAttribute('aria-expanded', 'true'); bChange.textContent = 'Chiudi'; $('#f-sector').focus({ preventScroll: true }); spot = panel; }
+      else if (what === 'xi') { if (xiPop.hidden) xiBtn.click(); spot = xiPop; }
+      else if (what === 'choreo') { if (choreoPop.hidden && !choreo.on) choreoBtn.click(); spot = choreoPop; }
       else if (coachHook) coachHook('rosa');
+      // un alone giallo per due secondi: si vede subito dove si è aperto lo strumento scelto
+      if (spot) { spot.classList.remove('is-spot'); void spot.offsetWidth; spot.classList.add('is-spot'); setTimeout(() => spot.classList.remove('is-spot'), 2600); }
     }, 850);
   }
   choose.addEventListener('click', (e) => {
@@ -1860,7 +1874,15 @@ function build(roster, cityData) {
     if (b) doChoose(b.dataset.do);
     else if (e.target === choose) doChoose('free');
   });
-  choose.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); doChoose('free'); } });
+  choose.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.stopPropagation(); doChoose('free'); return; }
+    // Tab gira solo tra le scelte; le frecce passano da una all'altra
+    const items = [...choose.querySelectorAll('[data-do]')], i = items.indexOf(document.activeElement);
+    const step = e.key === 'Tab' ? (e.shiftKey ? -1 : 1) : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault(); e.stopPropagation();
+    items[(i + step + items.length) % items.length].focus({ preventScroll: true });
+  });
   chooseAgain.addEventListener('click', openChoose);
   chooseHook = () => {
     if (chooseSeen) { chooseAgain.hidden = false; return false; }
@@ -1886,7 +1908,9 @@ function build(roster, cityData) {
       // a metà volo la camera sale più in verticale: entra dall'apertura della copertura, non dal tetto
       const dip = Math.sin(Math.PI * Math.min(1, m)) * 0.55;
       const ph = L(cam.phi, AER.phi) - dip - arrive.k * 0.75, th = L(cam.theta, AER.theta) - arrive.k * 1.6;
-      const rad = L(cam.radius, AER.radius) + arrive.k * 460, ty = L(cam.ty, AER.ty);
+      const rad0 = L(cam.radius, AER.radius), ty = L(cam.ty, AER.ty);
+      // in verticale le viste da lontano arretrano, così lo stadio entra intero nello schermo stretto
+      const rad = rad0 * (camera.aspect < 1 ? 1 + 0.45 * smooth(110, 260, rad0) : 1) + arrive.k * 460;
       const sp = Math.sin(ph);
       camera.position.set(rad * sp * Math.cos(th), rad * Math.cos(ph) + ty, rad * sp * Math.sin(th));
       camera.lookAt(0, ty, 0);
@@ -1898,7 +1922,7 @@ function build(roster, cityData) {
     halo.scale.setScalar(1 + (Math.sin(t * 3) * 0.5 + 0.5) * 0.6);
     // marcatore leggibile anche da lontano
     marker.scale.setScalar(THREE.MathUtils.clamp(camera.position.distanceTo(marker.position) / 40, 1, 6));
-    labels.children.forEach((s) => { s.material.opacity = mode === 'orbit' || mode === 'intro' ? Math.min(1, Math.max(0, (camera.position.length() - 210) / 80)) : 0; });
+    labels.children.forEach((s) => { s.material.opacity = mode === 'orbit' || (mode === 'intro' && camera.aspect >= 1) ? Math.min(1, Math.max(0, (camera.position.length() - 210) / 80)) : 0; });
     dust.rotation.y = t * 0.004;
   });
 
@@ -2523,7 +2547,20 @@ function playOuverture() {
   const hint = document.getElementById('scroll-hint');
   if (hint) hint.addEventListener('click', (e) => { e.preventDefault(); go('#capitolo-1'); });
   const links = [...document.querySelectorAll('#trail a')];
-  const mark = (i) => links.forEach((a, k) => { a.classList.toggle('is-on', k === i); a.classList.toggle('is-done', k < i); if (k === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+  let cur = 0;
+  const next = document.getElementById('trail-next');
+  const mark = (i) => { cur = i; links.forEach((a, k) => { a.classList.toggle('is-on', k === i); a.classList.toggle('is-done', k < i); if (k === i) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); }); };
+  // tappa successiva o precedente: con il pulsante accanto al percorso oppure con le frecce della tastiera
+  const hop = (d) => { const i = Math.max(0, Math.min(links.length - 1, cur + d)); if (i !== cur) go(links[i].getAttribute('href')); };
+  if (next) next.addEventListener('click', () => hop(1));
+  addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' || e.key === 'PageDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'PageUp' ? -1 : 0;
+    if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
+    const cl = document.documentElement.classList, t = e.target;
+    if (cl.contains('is-ouv') || document.getElementById('pre') || document.body.classList.contains('is-exploring')) return;
+    if (t && t.closest && t.closest('input, select, textarea, [role="dialog"]')) return;
+    e.preventDefault(); hop(d);
+  });
   links.forEach((a, i) => {
     a.addEventListener('click', (e) => { e.preventDefault(); go(a.getAttribute('href')); });
     const el = document.querySelector(a.getAttribute('href'));

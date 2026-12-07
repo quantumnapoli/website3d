@@ -252,6 +252,7 @@ export function createSound() {
     if (autoArmed) return; autoArmed = true;
     const go = (e) => {
       if (skipEl && e.target && skipEl.contains(e.target)) return;
+      if (e.target && e.target.closest && e.target.closest('[data-soundbtn]')) return; // decide il pulsante
       // "Entra senza audio": il gesto non accende niente e vale come scelta di chi guarda
       if (e.target && e.target.closest && e.target.closest('[data-nosound]')) {
         ['pointerdown', 'keydown', 'touchend'].forEach((ev) => removeEventListener(ev, go, true));

@@ -94,7 +94,10 @@
     <a href="#capitolo-2"><i></i><span>1990</span></a>
     <a href="#capitolo-3"><i></i><span>Oggi</span></a>
     <a href="#posti"><i></i><span>Il tuo posto</span></a>
+    <button type="button" class="trail__next" id="trail-next" aria-label="Tappa successiva" aria-keyshortcuts="ArrowRight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </nav>
+  <!-- audio sempre a portata di mano durante il racconto (nell'esploratore c'è il pulsante Suono) -->
+  <button type="button" class="snd" id="snd" data-soundbtn aria-pressed="false" aria-label="Audio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg></button>
 
   <main id="top">
     <!-- INTRO: lo scroll è la gru che porta la camera dentro la conca -->
@@ -311,7 +314,7 @@
           <button type="button" class="choose__free" data-do="free">Prima voglio guardarmi intorno</button>
         </div>
       </div>
-      <button type="button" class="chip choose-again" id="choose-again" hidden>Cosa vuoi fare?</button>
+      <button type="button" class="chip choose-again" id="choose-again" hidden><span class="l">Cosa vuoi fare?</span><span class="s">Cosa fare?</span></button>
       <div class="coach" id="coach" role="status" hidden><p id="coach-t"></p><button type="button" class="coach__ok" id="coach-ok" data-hover>Ok</button></div>
       <div class="plabel" id="plabel" aria-hidden="true">
         <div class="plabel__in"><span class="plabel__num"></span><span class="plabel__txt"><span class="plabel__first"></span><span class="plabel__last"></span><span class="plabel__role"></span></span></div>

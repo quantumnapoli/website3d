@@ -605,7 +605,7 @@ body:has(#findpop:not([hidden])) .nav { visibility: hidden; }
 @media (max-width: 380px) { .nav__logo { font-size: 20px; } .nav__links .nav__how { padding: 10px 9px; } }
 
 /* "Cosa vuoi fare?": all'ingresso nell'esploratore ci si ferma e si sceglie */
-.choose { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(4, 8, 16, .62); backdrop-filter: blur(6px); }
+.choose { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(4, 8, 16, .8); }
 .choose[hidden] { display: none; }
 .choose__box { width: min(980px, 100%); }
 .choose__t { margin: 0 0 22px; font: 400 clamp(44px, 7vw, 104px)/.9 var(--display); text-transform: uppercase; text-align: center; }
@@ -640,3 +640,32 @@ body:has(#findpop:not([hidden])) .nav { visibility: hidden; }
 .era.is-on::after { animation: grain .5s steps(3) infinite; }
 @keyframes grain { 33% { transform: translate(-2%, 1%); } 66% { transform: translate(1%, -2%); } }
 @media (prefers-reduced-motion: reduce) { .era::after { animation: none; } }
+
+/* tappa successiva accanto al percorso (anche frecce della tastiera) */
+.trail__next { display: grid; place-items: center; width: 36px; height: 36px; margin-left: 2px; border: 0; border-radius: 50%; background: var(--accent); color: #04121c; cursor: pointer; transition: transform .25s, background .25s; }
+.trail__next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.trail__next:hover { background: var(--ink); transform: translateX(3px); }
+.trail__next:focus-visible, .snd:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+/* audio durante il racconto */
+.snd { position: fixed; right: var(--pad); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 15; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: rgba(7, 11, 20, .62); backdrop-filter: blur(8px); color: var(--ink); cursor: pointer; transition: opacity .4s, background .25s, color .25s; }
+.snd svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.snd .on, .snd[aria-pressed="true"] .off { display: none; }
+.snd[aria-pressed="true"] .on { display: block; }
+.snd[aria-pressed="true"] { background: var(--accent); color: #04121c; border-color: transparent; }
+.snd:hover { background: var(--ink); color: var(--bg); }
+.is-exploring .snd, .no-webgl .snd { opacity: 0; pointer-events: none; }
+/* lo strumento scelto in "Cosa vuoi fare?" si fa notare per due secondi */
+.is-spot { animation: spot 1.2s ease-out 2; }
+@keyframes spot { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 63, .85); } 100% { box-shadow: 0 0 0 26px rgba(255, 210, 63, 0); } }
+.choose-again .s { display: none; }
+@media (max-width: 760px) {
+  /* "Cosa fare?" anche su telefono: in alto a sinistra, accanto alla barra */
+  .choose-again { display: block; left: 12px; top: 60px; bottom: auto; transform: none; padding: 10px 12px; font-size: 13px; }
+  .choose-again[hidden], .is-cinema .choose-again, .is-kicking .choose-again, body.has-sheet .choose-again, .is-seated .choose-again { display: none; }
+  .choose-again .l { display: none; }
+  .choose-again .s { display: inline; }
+  /* testi dei capitoli: fondo più pieno, sul telefono lo stadio passa proprio dietro */
+  .beat--fact::before { inset: 0 -12%; background: radial-gradient(closest-side, rgba(7, 11, 20, .7), rgba(7, 11, 20, .3) 70%, transparent); }
+  .snd { bottom: max(10px, env(safe-area-inset-bottom)); right: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .is-spot { animation: none; outline: 3px solid var(--mark); } .trail__next { transition: none; } }
