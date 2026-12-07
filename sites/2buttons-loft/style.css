@@ -201,7 +201,7 @@ body { font: 400 16px/1.5 var(--font); background: var(--stage); word-spacing: .
 .play__video { object-fit: cover; filter: saturate(1.1); }
 .play__frame { opacity: 0; transition: opacity .6s ease; }
 .play.is-live .play__frame { opacity: 1; }
-.play__boot { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center; font: 700 clamp(18px, 2.2vw, 30px)/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: radial-gradient(70% 70% at 50% 50%, rgb(0 0 0 / .35), rgb(0 0 0 / .75)); pointer-events: none; transition: opacity .5s; }
+.play__boot { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; padding: 24px; text-align: center; font: 700 clamp(18px, 2.2vw, 30px)/1.2 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #fff; background: radial-gradient(70% 70% at 50% 50%, rgb(0 0 0 / .35), rgb(0 0 0 / .75)); pointer-events: none; transition: opacity .5s; }
 .play__boot small { font-size: .55em; letter-spacing: .2em; color: rgb(255 255 255 / .7); }
 .play__boot b { color: var(--red); }
 .play.is-live .play__boot { opacity: 0; }
@@ -218,7 +218,7 @@ body { font: 400 16px/1.5 var(--font); background: var(--stage); word-spacing: .
 .play__b--red { border-color: var(--red); }
 .play__b--red:hover { background: var(--red); color: #131317; }
 .play__b--blue { border-color: var(--blue); }
-.play__b--blue:hover { background: var(--blue); }
+.play__b--blue:hover { background: #2347e0; }
 .play__b--exit { background: #f3f2ee; color: #131317; border-color: #f3f2ee; }
 .play__b--exit:hover { background: #fff; }
 .play__b kbd { font: inherit; opacity: .6; }
