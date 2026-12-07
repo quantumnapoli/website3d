@@ -208,7 +208,55 @@ Da qui la versione 2 (clay):
 Con tre schermate allegate: Massimo alla scrivania con le mani a vuoto lontane dalla tastiera, il barman con il
 mixing glass quasi invisibile, la scrivania del podcast con il monitor.
 
-_(risposta in lavorazione: vedi sotto quando compilata)_
+Cosa è cambiato:
+
+- **Guglielmo non scompare più**: prima c'erano due figure (una in poltrona, una al biliardo) che si scambiavano con
+  un fondu. Ora è una sola (`guglielmo.js`): si alza dalla poltrona, va alla rastrelliera, prende la stecca, cammina
+  fino al tavolo girandogli intorno, tira, poi rimette la stecca e torna a sedersi.
+- **La stecca non resta mai sul tavolo**: sta nella rastrelliera accanto al salotto o in mano a Guglielmo.
+- **Massimo**: tastiera e sedia avvicinate, mani sui tasti con cinematica inversa (`ik.js`), dita che battono.
+- **Visi rifatti** (`models/people.js`, `buildHead`): cranio ovale, mento, naso, sopracciglia, capelli e barba per
+  ciascuno (Massimo: capelli corti e barba di tre giorni; Guglielmo: capelli all'indietro, barba piena e baffi).
+  Restano pupazzi stilizzati: la somiglianza vera la danno le foto.
+- **Clic sulla persona → la persona vera** (`peoplecards.js`): sopra la testa escono due stampe, il ritratto a colori
+  e quello in bianco e nero (`media/people/`, le stesse foto del sito 2Buttons), con nome e riga del sito. Vale per
+  Massimo e per Guglielmo, anche dall'etichetta "Meet …".
+- **Sedie da ufficio rifatte** (`models/furniture.js`): schienale curvo, seduta imbottita, base a cinque razze con ruote.
+- **Niente più pannelli**: le schede laterali sono sparite. Ogni area ha una didascalia in basso a sinistra, i
+  comandi stanno **sugli oggetti** come richiami con il filo (codice e ricordi sui monitor, categorie sugli oggetti
+  delle mensole, Strategy ed Execution sui due bottoni veri, le quattro mosse sulle palle, il sito accanto allo
+  schermo) e le azioni in una barra in basso. Sul telefono i richiami diventano una fila che scorre.
+- **Bar**: il barman si clicca e all'arrivo saluta con la mano: "Welcome to 2Buttons. What can I get you?" in un
+  fumetto con **Negroni, Spritz, Gin Tonic**. Bicchieri con bordo e fondo ben visibili, calice per lo Spritz,
+  bottiglia di prosecco e soda; i cocktail costruiti nel bicchiere vengono girati con il cucchiaio. Il modulo di
+  contatto è il conto: esce solo con "Talk about your project".
+- **Flipper**: partiva male perché il fuoco finiva sul pulsante Exit (lo Spazio chiudeva il gioco) e la prima
+  pressione serviva solo ad avviare. Ora Spazio (o tenere premuto sul telefono) lancia subito. A **3 000 punti** si
+  vince la consulenza gratuita: esce il biglietto con email e telefono (Netlify Forms, modulo `consultation`); in
+  basso una barra mostra quanto manca.
+- **Portfolio con i video**: i cinque siti online sono stati registrati mentre scorrono (`media/work/*.mp4`, 12 s
+  l'uno) e girano sul maxischermo del set; lontano dal set il video si ferma.
+- **Monitor del podcast**: sulla scrivania di montaggio gira in loop la sigla 2Buttons (i due bottoni che cadono e si
+  premono, il nome che si scrive, la forma d'onda della registrazione).
+- **Suoni**: riscritti in sintesi più piena (`loftsfx.js`): bobine, campane e knocker del flipper, fanfara del premio,
+  glu-glu della versata, ghiaccio, cucchiaio che gira nel bicchiere, campanello del bancone, stampantina del conto,
+  passi di Guglielmo, scatto delle foto. Campioni registrati veri richiedono crediti a pagamento: non usati senza
+  il via del committente.
+
+Le dieci migliorie della ricognizione (oltre alle richieste):
+
+| # | Ambito | Miglioria |
+|---|---|---|
+| 1 | UI | Richiami ancorati agli oggetti con filo e punto che pulsa, al posto delle schede |
+| 2 | UI | Barra delle azioni in basso, una per area, con l'azione principale in evidenza |
+| 3 | UI | Sul telefono: fila di richiami che scorre, con sfumatura finché c'è altro da vedere |
+| 4 | UX | Tasti 1–7 per saltare a un'area, 0 per la vista d'insieme |
+| 5 | UX | Flipper: traguardo del premio sempre in vista ("… to a free consultation") |
+| 6 | UX | Esc chiude prima ciò che è aperto (foto, conto, biglietto), poi esce |
+| 7 | UX | Il video del portfolio e il flipper si fermano quando non si guardano |
+| 8 | Grafica | Vetro leggibile: bordo, fondo e tinta su bicchieri e mixing glass |
+| 9 | Grafica | Dissolvenza del maxischermo senza tessere residue a fine passaggio |
+| 10 | Grafica | Schermi vivi: sigla animata sul monitor di montaggio, foto stampate sopra le persone |
 
 ## Concept
 
@@ -223,8 +271,8 @@ _(risposta in lavorazione: vedi sotto quando compilata)_
 - **Tour**: il pulsante "Tour" fa da guida automatica tra le aree; si ferma al primo gesto.
 - **Due bottoni**: il rosso e il blu (sul logo 3D a parete, nella barra in alto, nei pulsanti dell'area Strategy)
   cambiano il mood di tutta la stanza: LED della pedana, luce d'ambiente, neon, ologramma.
-- **Personaggi**: Massimo alla scrivania e Guglielmo in poltrona sono figure stilizzate in stile designer toy, in
-  codice, senza volto: non sono ritratti.
+- **Personaggi**: Massimo alla scrivania e Guglielmo (in poltrona o al biliardo) sono figure stilizzate in stile
+  designer toy, in codice, con visi semplici. Cliccandoli escono le loro foto vere.
 - **Palette e font**: fondo `#dcdbe4`, inchiostro `#131317`, carta `#f3f2ee`, rosso `#ff3b47`, blu `#3461ff`; Gatega per i
   titoli, Fustat per il testo.
 - **Call to action**: il bar. "Let’s grab a cocktail": si sceglie un drink, lo si vede preparare, e si lasciano due righe
@@ -235,13 +283,13 @@ _(risposta in lavorazione: vedi sotto quando compilata)_
 | # | Tappa | Area nel loft | Interazioni |
 |---|---|---|---|
 | 0 | Intro | tutto il loft dall'alto | pin numerati, marcatori a terra, hover sulle aree |
-| 1 | The mind (Massimo) | scrivania con due monitor | "Run the code": il monitor scrive il codice vero della stanza (`loft.js`), l'altro anima un'anteprima; clic e click-and-hold sui monitor (ricordi) |
+| 1 | The mind (Massimo) | scrivania con due monitor | "Run the code": il monitor scrive il codice vero della stanza (`loft.js`), l'altro anima un'anteprima; clic e click-and-hold sui monitor (ricordi); clic su Massimo: le sue foto |
 | 2 | What we make | scaffali con i 4 oggetti iridescenti | tab o clic sugli oggetti: l'oggetto si alza e un ologramma di particelle si trasforma nella sua forma (bottiglia, anello, arco, cubo di pixel) |
-| 3 | The strategy (Guglielmo) | salotto, tappeto rosso, storyboard su cavalletto | due pulsanti Strategy / Execution = i due mood; lampada; click-and-hold sullo storyboard (ricordi) |
+| 3 | The strategy (Guglielmo) | salotto, tappeto rosso, storyboard su cavalletto, rastrelliera della stecca | due pulsanti Strategy / Execution = i due mood; lampada; click-and-hold sullo storyboard (ricordi); clic su Guglielmo: le sue foto |
 | 4 | The method | biliardo vero, 14 palle, Guglielmo con la stecca | si preme dove deve andare la bianca, si tiene premuto per caricare e si lascia (o potenza + Shoot); i passi mirano alla loro palla; ogni palla 1–4 in buca accende il suo passo (Attract, Engage, Remember, Act); "Rack again" |
-| 5 | Portfolio | set video con cornice al neon blu | il maxischermo mostra i 5 siti online con dissolvenza a rumore; frecce, link al sito |
+| 5 | Portfolio | set video con cornice al neon blu, scrivania di montaggio | il maxischermo mostra i 5 siti online in video (registrazione dello scroll) con dissolvenza a rumore; frecce, link al sito; sigla 2Buttons sul monitor di montaggio |
 | 6 | Experiments | cabinato arcade e flipper | il CRT riproduce la registrazione dei concept; bottoni rosso e blu e joystick sfogliano; clic sullo schermo: la camera si ferma davanti al cabinato e l'esperimento gira nel CRT all'80%; clic sul flipper: si gioca davvero |
-| 7 | The bar | bancone a isola, vetrina con 5 bottiglie, barman, console DJ | quattro cocktail preparati dal barman, modulo "Book the cocktail", console → mixer con alti e bassi |
+| 7 | The bar | bancone a isola, vetrina con le bottiglie, barman, console DJ | il barman accoglie ("Welcome to 2Buttons. What can I get you?"): Negroni, Spritz o Gin Tonic preparati sul bancone; "Talk about your project" fa uscire il conto (modulo "Book the cocktail"); console → mixer con alti e bassi |
 | 8 | Fine | il loft dall'alto, dall'altro lato | claim, "Let’s grab a cocktail" / "Back to the loft" |
 
 ## Deroghe alle regole generali
@@ -310,11 +358,13 @@ _(risposta in lavorazione: vedi sotto quando compilata)_
 ## Stato e note
 
 - Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
-- Peso: circa 14 MB, quasi tutto video dei concept (`media/work/*.mp4`), caricati solo all'arrivo nell'area Experiments.
+- Peso: circa 25 MB, quasi tutto video (`media/work/*.mp4`: concept e siti del portfolio), caricati uno alla volta solo
+  all'arrivo nelle aree Portfolio ed Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
-  pool, rerack, bar, barman, pickDrink, pin, pinCam, exitPin, cuePlayerRoot, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
+  pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
-- Suoni: musica e mixer del sito 2Buttons; effetti sintetizzati in `loftsfx.js` (interfaccia, aree, arcade, flipper,
-  biliardo, bar).
+- Suoni: musica e mixer del sito 2Buttons; effetti sintetizzati in `loftsfx.js` (interfaccia, aree, persone, arcade,
+  flipper, biliardo, bar). Nessun file audio: per campioni registrati serve il via del committente (crediti a pagamento).
+- Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
 - In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`).
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).

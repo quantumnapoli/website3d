@@ -59,10 +59,10 @@ export default async function (page, shot, ok) {
   const tip = await page.evaluate(() => { const L = window.__loft, P = L.pool, c = P.cue.mesh.position; const v = c.clone(); v.x += P.st.aim.x * 0.3; v.z += P.st.aim.z * 0.3; const o = { getWorldPosition: (t) => t.copy(v) }; return L.screenOf(o); });
   await page.mouse.move(tip[0], tip[1]); await page.mouse.down();
   await wait(2200);
-  const pulled = await page.evaluate(() => ({ pull: window.__loft.pool.st.pull, cls: document.documentElement.classList.contains('is-aiming'), guglielmo: window.__loft.cuePlayerRoot.visible, ring: document.querySelector('.hold')?.textContent.trim() }));
+  const pulled = await page.evaluate(() => ({ pull: window.__loft.pool.st.pull, cls: document.documentElement.classList.contains('is-aiming'), guglielmo: window.__loft.gu.st.mode !== 'seat', ring: document.querySelector('.hold')?.textContent.trim() }));
   await shot('biliardo-carica');
   await page.mouse.up();
-  ok('tenere premuto sul panno carica il tiro e Guglielmo prende la stecca', pulled.pull > 0.15 && pulled.cls && pulled.guglielmo, JSON.stringify(pulled));
+  ok('tenere premuto sul panno carica il tiro e Guglielmo si alza per prendere la stecca', pulled.pull > 0.15 && pulled.cls && pulled.guglielmo, JSON.stringify(pulled));
   await page.waitForFunction(() => window.__loft.pool.st.moving, null, { timeout: 15000 }).catch(() => {});
   ok('al rilascio la stecca colpisce e la bianca parte', await page.evaluate(() => window.__loft.pool.st.shot === 1 && (window.__loft.pool.st.moving || window.__loft.pool.ready())));
   await poolRest();
@@ -116,6 +116,17 @@ export default async function (page, shot, ok) {
   await shot('flipper');
   await page.keyboard.up('ArrowLeft'); await page.keyboard.up('ArrowRight');
   ok('Spazio lancia la pallina, le frecce alzano le alette', pin1.playing && pin1.flips.every((a) => a < 0.2), JSON.stringify(pin1));
+  ok('il fuoco non è sul pulsante Exit (Spazio non chiude il gioco)', await page.evaluate(() => !document.activeElement?.classList.contains('js-pin-exit')));
+  // il premio: superati i punti esce il biglietto della consulenza gratuita (email e telefono, Netlify Forms)
+  await page.evaluate(() => { window.__loft.pin.award(3000); });
+  await page.waitForFunction(() => window.__loft.tk.open, null, { timeout: 15000 }).catch(() => {});
+  await wait(500);
+  const tkt = await page.evaluate(() => { const f = document.querySelector('form[name="consultation"]'); return { open: window.__loft.tk.open, shown: !f.hidden, netlify: f.hasAttribute('data-netlify'), fields: ['email', 'phone', 'score', 'form-name'].every((n) => f.elements[n]), focus: document.activeElement?.name, claim: !document.querySelector('.js-claim').hidden }; });
+  ok('flipper: al punteggio premio si apre il biglietto con email e telefono', tkt.open && tkt.shown && tkt.netlify && tkt.fields && tkt.focus === 'email' && tkt.claim, JSON.stringify(tkt));
+  await shot('flipper-premio');
+  await page.keyboard.press('Escape');
+  await wait(600);
+  ok('Esc chiude il biglietto e si continua a giocare', await page.evaluate(() => !window.__loft.tk.open && window.__loft.pin.st.active));
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !window.__loft.pin.st.active && window.__loft.pinCam.k < 0.05, null, { timeout: 15000 }).catch(() => {});
   ok('Esc lascia il flipper e la camera torna al cabinato', await page.evaluate(() => !window.__loft.pin.st.active && document.querySelector('.js-pinhud').hidden));
@@ -178,6 +189,15 @@ export default async function (page, shot, ok) {
   await page.waitForFunction(() => !window.__loft.hold.open && window.__loft.hold.cam.k < 0.01, null, { timeout: 15000 }).catch(() => {});
   await wait(600);
   ok('al rilascio i ricordi si chiudono e la camera torna', await page.evaluate(() => !window.__loft.hold.open && window.__loft.hold.cam.k < 0.01));
+  // clic su Massimo: sopra la testa escono le sue foto vere; un altro clic le rimette via
+  await click3D(['mind', 'personPick']);
+  await page.waitForFunction(() => window.__loft.pcards.st.open === 'massimo' && !window.__loft.nav.flight, null, { timeout: 20000 }).catch(() => {});
+  await wait(1500);
+  ok('clic su Massimo: escono le sue foto', await page.evaluate(() => window.__loft.pcards.st.open === 'massimo'));
+  await shot('foto-massimo');
+  await page.keyboard.press('Escape');
+  await wait(800);
+  ok('Esc rimette via le foto', await page.evaluate(() => !window.__loft.pcards.isOpen()));
   // Guglielmo: il bottone del pannello (tastiera) sullo storyboard
   await page.click('.js-menu'); await wait(400);
   await page.click('.menu [data-go="strategy"]');
@@ -201,13 +221,27 @@ export default async function (page, shot, ok) {
   await page.click('.js-drink >> nth=1');
   await wait(1500);
   const mixing = await page.evaluate(() => ({ busy: window.__loft.bar.state.busy, field: document.querySelector('.js-drink-field').value, checked: document.querySelector('.js-drink[aria-checked="true"]').textContent.trim() }));
-  ok('scegliere un drink lo prepara sul bancone e lo mette nel modulo', mixing.busy && mixing.field === 'Gin & Tonic' && mixing.checked === 'Gin & Tonic', JSON.stringify(mixing));
-  ok('il menu ha quattro cocktail e il barman li prepara con le sue mani', await page.evaluate(() => document.querySelectorAll('.js-drink').length === 4 && window.__loft.barman.root.visible && !!(window.__loft.bar.state.hands.R || window.__loft.bar.state.hands.L)));
+  ok('scegliere un drink lo prepara sul bancone e lo mette nel modulo', mixing.busy && mixing.field === 'Spritz' && mixing.checked === 'Spritz', JSON.stringify(mixing));
+  ok('il menu ha Negroni, Spritz e Gin Tonic e il barman li prepara con le sue mani', await page.evaluate(() => [...document.querySelectorAll('.js-drink')].map((b) => b.textContent.trim()).join('|') === 'Negroni|Spritz|Gin Tonic' && window.__loft.barman.root.visible && !!(window.__loft.bar.state.hands.R || window.__loft.bar.state.hands.L)));
   await shot('bar-preparazione');
   await page.waitForFunction(() => !window.__loft.bar.state.busy, null, { timeout: 40000 }).catch(() => {});
   await wait(600);
   ok('il drink viene servito', await page.evaluate(() => !window.__loft.bar.state.busy && document.querySelector('.js-order-t').textContent.includes('ready')));
   await shot('bar-servito');
+  // clic sul barman: saluta e chiede cosa servire
+  const bm = await page.evaluate(() => window.__loft.screenOf(window.__loft.barman.root, 0.45));
+  await page.mouse.click(bm[0], bm[1]);
+  await wait(1200);
+  const hi = await page.evaluate(() => ({ t: document.querySelector('.js-order-t').textContent, greet: window.__loft.barman.st.greet }));
+  ok('clic sul barman: “Welcome to 2Buttons. What can I get you?”', hi.t === 'Welcome to 2Buttons. What can I get you?', JSON.stringify(hi));
+  // il conto (modulo di contatto) esce solo quando lo si chiede
+  ok('il modulo resta nascosto finché non lo si chiede', await page.evaluate(() => !document.querySelector('.js-order').classList.contains('is-open')));
+  await page.click('.stop[data-stop="bar"] .js-slip');
+  await wait(900);
+  ok('“Talk about your project” fa uscire il conto con il drink scelto', await page.evaluate(() => document.querySelector('.js-order').classList.contains('is-open') && document.querySelector('.js-slip-drink').textContent === 'Spritz'));
+  await shot('bar-conto');
+  await page.click('.js-slip-x');
+  await wait(700);
   ok('il modulo del cocktail è un form Netlify con i campi giusti', await page.evaluate(() => { const f = document.querySelector('form[name="cocktail"]'); return !!f && f.hasAttribute('data-netlify') && ['name', 'email', 'project', 'message', 'drink', 'form-name'].every((n) => f.elements[n]); }));
   // la console: click 3D, la camera va al banco e si apre il mixer con alti, bassi e il resto
   await click3D(['bar', 'djPick']);

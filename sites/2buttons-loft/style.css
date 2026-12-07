@@ -691,7 +691,7 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .pinhud__goal b { display: block; height: 100%; width: 100%; border-radius: 2px; background: #ffd24a; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: transform .35s var(--ease); }
 .pinhud__goal.is-won { color: #ffd24a; }
 .pinhud:has(.js-claim:not([hidden])) .pinhud__goal { display: none; }
-@media (max-width: 899px) { .pinhud__goal { min-width: 0; flex: 1 1 auto; font-size: 11px; } .pinhud:has(.pinhud__goal) .pinhud__k--touch { display: none; } }
+@media (max-width: 899px) { .pinhud { flex-wrap: wrap; row-gap: 6px; border-radius: 26px; padding-top: 10px; } .pinhud__goal { min-width: 0; flex: 1 1 0; font-size: 11px; } .pinhud .pinhud__k--touch { flex: 1 1 100%; text-align: center; font-size: 12px; opacity: .8; } }
 
 /* flipper: il biglietto premio */
 .ticket { position: fixed; z-index: 45; left: 50%; top: 50%; width: min(420px, calc(100vw - 24px)); max-height: calc(100svh - 24px); overflow: auto; display: grid; gap: 12px; padding: 26px 24px 20px; border-radius: 20px; background: #131317; color: #fff; box-shadow: 0 30px 80px rgb(0 0 0 / .5), inset 0 0 0 1.5px rgb(255 255 255 / .12); translate: -50% -50%; animation: ticket-in .7s var(--ease) both; }
