@@ -1093,9 +1093,16 @@ async function start() {
   // mentre il barista prepara, la camera scivola verso il bancone (il pannello resta aperto); torna al primo gesto
   // o qualche secondo dopo il servizio
   const barCam = { k: 0, want: 0, until: Infinity, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 38 };
-  Z.bar.bar.updateWorldMatrix(true, false);
-  Z.bar.bar.localToWorld(barCam.pos.set(-0.8, 2.0, 2.15));
-  Z.bar.bar.localToWorld(barCam.look.set(-0.05, 1.12, 0.22));
+  // in verticale la camera arretra e si apre: barman, shaker e bicchiere devono stare tutti nella metà libera
+  function barPose() {
+    const tall = innerWidth / innerHeight < 0.8;
+    Z.bar.bar.updateWorldMatrix(true, false);
+    Z.bar.bar.localToWorld(barCam.pos.set(tall ? -0.4 : -0.8, tall ? 2.35 : 2.0, tall ? 3.5 : 2.15));
+    Z.bar.bar.localToWorld(barCam.look.set(tall ? -0.25 : -0.05, tall ? 1.18 : 1.12, tall ? 0.25 : 0.22));
+    barCam.fov = tall ? 46 : 38;
+  }
+  barPose();
+  window.addEventListener('resize', barPose);
   const barCamOff = (e) => { if (barCam.want && !isUI(e.target)) barCam.want = 0; };
   ['wheel', 'pointerdown'].forEach((ev) => window.addEventListener(ev, barCamOff, { passive: true, capture: true }));
   const drinkBtns = $$('.js-drink');

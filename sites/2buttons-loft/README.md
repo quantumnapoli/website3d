@@ -234,16 +234,18 @@ Da qui la versione 2 (clay):
 
 ## Verifiche
 
-- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 41 controlli (ultimo giro: 40 verdi, 1 tiro sfortunato al biliardo)
-  (demo, camera reversibile, pin, bottone blu del logo; biliardo: il passo mira senza tirare, trascinare indietro
-  carica il tiro, al rilascio la stecca colpisce, Shoot con mira assistita manda in buca, passi premuti, "Rack again";
-  portfolio, bottone blu del cabinato, flipper, clic sullo schermo dell'arcade → tuffo e esperimento a tutto schermo,
-  fuoco nella barra del gioco, Next dentro il gioco, Esc che riporta la camera fuori, menu, ologramma, Esc, clic su
-  un'area, hash `#mind`; click and hold: cerchio sopra lo schermo, ricordi di Massimo col mouse, chiusura al rilascio,
-  ricordi di Guglielmo da tastiera; bar: drink preparato sul bancone e scritto nel modulo, drink servito, form Netlify
-  con i campi giusti; console: clic 3D → mixer con Highs, Lows, Filter, Echo, Space, Esc lo chiude; trascinamento che
-  ruota, rotella che avvicina, Walk con WASD, Esc che esce da Walk; nessun errore desktop; reduced motion mobile;
-  fallback).
+- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 44 controlli (ultimo giro:
+  43 verdi; resta rosso solo "demo play avanza", vedi nota sotto)
+  (demo, camera reversibile, pin, bottone blu del logo; biliardo: il passo mira senza tirare, tenere premuto sul panno
+  carica il tiro e Guglielmo prende la stecca, al rilascio la stecca colpisce, Shoot con mira assistita manda in buca,
+  passi premuti, "Rack again"; portfolio, bottone blu del cabinato; flipper: clic 3D → si gioca davanti al flipper con i
+  comandi a vista, Spazio lancia, le frecce alzano le alette, Esc esce; clic sullo schermo dell'arcade → esperimento
+  nel CRT, fuoco nella barra del gioco, Next dentro il gioco, Esc che riporta la camera fuori, menu, ologramma, Esc,
+  clic su un'area, hash `#mind`; click and hold: cerchio sopra lo schermo, ricordi di Massimo col mouse, chiusura al
+  rilascio, ricordi di Guglielmo da tastiera; bar: drink preparato e scritto nel modulo, quattro cocktail e barman con le
+  mani sugli attrezzi, drink servito, form Netlify con i campi giusti; console: clic 3D → mixer con Highs, Lows,
+  Filter, Echo, Space, Esc lo chiude; trascinamento che ruota, rotella che avvicina, Walk con WASD, Esc che esce da
+  Walk; nessun errore desktop; reduced motion mobile; fallback).
 - Nota sul test "demo play avanza": è il primo del giro e misura l'avanzamento dopo 2,5 s; col rendering software i
   primi frame compilano gli shader per secondi e GSAP rallenta (lag smoothing), quindi nel giro completo a volte legge
   p = 0. Da solo passa (p ≈ 0.11). Su GPU vera non succede.
