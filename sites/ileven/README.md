@@ -690,6 +690,18 @@ caricamento si chiude e il pulsante del suono segna attivo), e con l'audio conse
 subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (nav 440/494/554/659/740 Hz, aree
 554/659/740, poli 110/123/139/165/185…); `test-sites` senza errori della pagina.
 
+### Porta d'ingresso staccata dal banner dei cookie; dal nero all'immagine (richiesta del committente)
+
+- Quando compaiono "Entra — con il suono" e "Senza suono", il registro di caricamento sfuma via e il blocco (segno,
+  100%, pulsanti) sale nella parte alta dello schermo (`.boot.is-gate`, da 96 px a 24vh dall'alto), con i due pulsanti
+  sulla stessa riga anche su telefono: il banner dei cookie, che compare in basso, non li tocca più.
+- Uscita dal caricamento: niente più pannelli che si aprono. I testi se ne vanno, lo schermo diventa nero e dal nero
+  sfuma l'immagine (1,6 s, primo fotogramma del prologo); solo a immagine piena parte il racconto: "We are Ileven",
+  il video che respira e la barra di navigazione. Vale anche quando la porta non serve (audio già consentito).
+- Corretto il contatore, che a volte si fermava al 95%: un avanzamento precedente lo riscriveva dopo il 100.
+- Verifiche desktop 1440×900 e iPhone 13 con audio bloccato simulato: porta in alto, sequenza nero → immagine →
+  frase e barra, suono attivo dopo "Entra"; nessun errore JS.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

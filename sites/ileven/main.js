@@ -82,6 +82,7 @@ function finishBoot() {
     boot.done = true;
     sound.bootDone();
     try { sessionStorage.setItem('ileven-boot', '1'); } catch (e) { /* navigazione privata */ }
+    gsap.killTweensOf(boot); // gli avanzamenti precedenti non riscrivono il numero dopo il 100
     gsap.to(boot, { p: 100, duration: 0.35, onUpdate: () => { boot.pct.textContent = String(Math.round(boot.p)); } });
     // il sito parte con il suono: se il browser l'ha già lasciato partire si entra subito, altrimenti serve un
     // gesto, e il caricamento finisce con "Entra" (i test automatici entrano subito, senza porta)
@@ -89,19 +90,26 @@ function finishBoot() {
     else exitBoot(0.45);
   }, wait);
 }
+// uscita dal caricamento: i testi se ne vanno, resta il nero, e dal nero sfuma l'immagine (il primo fotogramma del
+// prologo). Solo quando l'immagine c'è parte il racconto: prima frase, video che respira, barra di navigazione
 function exitBoot(delay = 0) {
   gsap.timeline({ delay, onComplete: () => { root.classList.remove('booting'); boot.el.setAttribute('aria-hidden', 'true'); if (lenis) lenis.start(); ScrollTrigger.refresh(); } })
     .to('.boot__core', { autoAlpha: 0, y: -12, duration: 0.35, ease: 'power2.in' })
-    .add(() => bootResolve(), 0.25)
-    .to('.boot__panel--a', { xPercent: -105, duration: 1.15, ease: 'expo.inOut' }, 0.2)
-    .to('.boot__panel--b', { xPercent: 105, duration: 1.15, ease: 'expo.inOut' }, 0.2);
+    .to('.boot__panel', { backgroundColor: '#000', duration: 0.35, ease: 'none' }, 0)
+    .to(boot.el, { autoAlpha: 0, duration: 1.6, ease: 'power2.inOut' }, 0.55)
+    .add(() => bootResolve(), 1.75);
 }
 function bootGate() {
   const gate = $('[data-boot-enter]'), go = $('[data-boot-go]'), skip = $('[data-boot-mute]');
   boot.el.removeAttribute('aria-hidden');
-  gate.hidden = false;
-  gsap.fromTo(gate.children, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'expo.out', stagger: 0.08, delay: 0.3 });
-  go.focus({ preventScroll: true });
+  // il registro lascia il posto ai pulsanti, e il blocco sale nella parte alta dello schermo: lontano dal banner
+  // dei cookie, che compare in basso
+  const core = $('.boot__core');
+  gsap.timeline()
+    .to(core, { autoAlpha: 0, duration: 0.3, ease: 'power2.in', delay: 0.35 })
+    .add(() => { boot.el.classList.add('is-gate'); gate.hidden = false; go.focus({ preventScroll: true }); })
+    .fromTo(core, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' })
+    .fromTo(gate.children, { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: 'expo.out', stagger: 0.08 }, '<0.1');
   let left = false;
   const enter = (withSound) => {
     if (left) return;
