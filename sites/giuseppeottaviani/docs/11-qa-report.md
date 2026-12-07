@@ -60,3 +60,14 @@ Non verificato: fluidità reale (qui ~5–10 fotogrammi al secondo in software, 
 | Aberrazione cromatica visibile durante lo scroll | ridotta; resta piena solo nell'attraversamento del portale |
 
 Provato a 1920×1080, 1440×900, 1440×716, 1280×620, 1024×768 e 390×844: nessun errore, nessuna sovrapposizione fra testi, immagini e barra.
+
+## Versione 3 (7/12/2026): transizioni e pagine interne
+| Prova | Esito |
+|---|---|
+| Transizione a tassellatura da link del menu, della testata e del logo | ✓ desktop 1440×800 e telefono 390×844 |
+| Uscita dal loader con lo stesso piano | ✓ |
+| Indietro del browser | ✓ la pagina torna completa |
+| Titolo «Next dates» della pagina Tour (restava tagliato) | ✓ arriva a fine animazione in caricamento diretto, dopo una transizione e tornando indietro |
+| Pagine interne: sigillo, righe, fotografie a ottagono, card, nastro, avanzamento | ✓ Tour, Live, OTTAGON, Discography |
+| Home dopo una transizione (scena ricreata, scroll) | ✓ |
+| `prefers-reduced-motion` | ✓ nessun errore, nessun velo rimasto a schermo |

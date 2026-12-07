@@ -43,11 +43,33 @@ Il cliente ha giudicato la prima versione «una buona base, ma senza animazioni,
 - Ora è un **carosello a fuoco**: un'uscita per fermata (`p = 3 + k/9`), 640 svh di corsa. Quando lo scroll si ferma, la pagina **si aggancia** all'uscita più vicina dopo 220 ms.
 - Ogni cosa è cliccabile: la copertina al centro e «Listen» aprono il link ufficiale; le copertine ai lati portano a quell'uscita; «Prev / Next», frecce della tastiera e swipe (GSAP Observer) fanno lo stesso.
 
-## Transizioni fra pagine, cursore, suoni d'interfaccia
-- Ogni link interno: il diaframma ottagonale si chiude, cambia pagina, si riapre (`Shell.tsx`).
-- Pagine interne (`PageMotion.tsx`): titolo lettera per lettera, etichette che si disegnano, righe e card a gruppi (ScrollTrigger.batch), immagini che si scoprono e scorrono nel loro riquadro, citazioni che si accendono parola per parola, la pianta dell'ottagono che ruota di un lato (45°) con lo scroll.
+## Transizioni fra pagine (versione 3, 7/12/2026)
+Il cliente ha chiesto transizioni «più wow», con la pagina riempita da ottagoni e una forma meno semplice del diaframma unico.
+- **Tassellatura 4.8.8** (`src/lib/veil.ts`, un canvas, guidato da GSAP): ottagoni e i quadratini fra loro, cioè la stessa geometria della pianta dello strumento.
+- **Chiusura** (0,85 s): le tessere crescono ruotando di un lato (45°) a partire dal punto cliccato; il contorno chiaro corre davanti al riempimento, come un disegno che diventa materia.
+- **A piano chiuso**: tre ottagoni concentrici si disegnano e ruotano, con numero e nome della pagina di arrivo («04 / 10 · Live Projects»). Restano almeno mezzo secondo, per essere letti.
+- **Apertura** (1,05 s): le tessere si ritirano dal centro verso i bordi. Lo stesso piano apre anche l'uscita dal loader.
+- Avanti/indietro del browser: il piano si chiude di colpo e si riapre. Con «riduci movimento»: cambio immediato.
+
+## Pagine interne (`PageMotion.tsx`)
+| Elemento | Effetto GSAP |
+|---|---|
+| Titolo | lettere che si alzano in profondità (SplitText + rotateX), maschera per riga |
+| Sigillo accanto al titolo | tre ottagoni che si disegnano (DrawSVG) con il numero della pagina; poi ruotano in versi opposti con lo scroll e seguono il mouse |
+| Meta ed etichette di sezione | testo che si compone (ScrambleText), filetto che si disegna |
+| Fotografie e video | si aprono attraverso un ottagono che ruota di un lato mentre cresce (clip-path), immagine che scorre nel riquadro |
+| Righe (tour, timeline, dati) | il filetto si disegna da sinistra, le celle seguono |
+| Copertine e card | arrivano in profondità a gruppi, poi si inclinano in 3D sotto il puntatore |
+| Citazioni | si accendono parola per parola con lo scroll |
+| Nastro prima del footer | il nome della pagina, velocità e inclinazione legate allo scroll |
+| Avanzamento | ottagono fisso in basso a destra che si chiude lato per lato con la lettura; clic = torna su |
+| Pulsanti | magnetici; gli indirizzi email ondeggiano al passaggio |
+
+Regola tecnica: gli ingressi «una volta sola» partono da un callback (`onView`) o da `ScrollTrigger.batch`, e i selettori dei gruppi usano il figlio diretto (`.callout > div > *`). Un selettore largo prendeva anche le lettere create da SplitText e ne fermava l'animazione a metà (titolo «Next dates» tagliato, segnalato dal cliente).
+
+## Cursore e suoni d'interfaccia
 - Cursore: anello ottagonale che si allarga sui link e porta un'etichetta («Listen», «Enter», «Open»). Solo con mouse.
-- Suoni: passaggio, clic, interruttori, cambio capitolo (nota della scala del brano), apertura del menu. Suonano solo con l'audio acceso.
+- Suoni: passaggio, clic, interruttori, cambio capitolo (nota della scala del brano), apertura del menu, cambio pagina. Suonano solo con l'audio acceso.
 - Con «riduci movimento»: niente Lenis, niente ingressi, stati che cambiano senza viaggio; il loader resta.
 
 ## Studio (regole delle 8 componenti)

@@ -7,16 +7,12 @@ import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import { bus } from '@/lib/bus';
 import { initScroll, scrollToY, startScroll, stopScroll } from '@/lib/scroll';
 import { audio } from '@/audio/AudioEngine';
+import { Veil } from '@/lib/veil';
+import { MENU } from '@/data/content';
 
 const OCT = '50,0 70.71,0 100,29.29 100,70.71 70.71,100 29.29,100 0,70.71 0,29.29 29.29,0';
-// unit octagon centred on 50,50 (radius 1) for the iris hole
 // the eight sides, clockwise from the top one
 const SIDES = (() => { const v = OCT.split(' ').slice(1); return v.map((_, i) => `${v[(i + 7) % 8]} ${v[i]}`); })();
-const HOLE = Array.from({ length: 8 }, (_, k) => {
-  const a = Math.PI / 8 + (k * Math.PI) / 4;
-  return `${(50 + Math.sin(a)).toFixed(3)},${(50 + Math.cos(a)).toFixed(3)}`;
-}).join(' ');
-
 const STATUS: Record<string, string> = {
   fonts: 'Setting the type',
   logo: 'Official mark',
@@ -34,7 +30,10 @@ export function Shell() {
   const router = useRouter();
   const path = usePathname();
   const loader = useRef<HTMLDivElement>(null);
-  const iris = useRef<SVGSVGElement>(null);
+  const veilCanvas = useRef<HTMLCanvasElement>(null);
+  const veilLabel = useRef<HTMLDivElement>(null);
+  const veil = useRef<Veil | null>(null);
+  const coveredAt = useRef(0);
   const cursor = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   const [gone, setGone] = useState(false);
@@ -47,8 +46,9 @@ export function Shell() {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     initScroll(reduced);
     stopScroll(); // released when the visitor enters
+    if (veilCanvas.current) veil.current = new Veil(veilCanvas.current, reduced);
     const nopeek = window.setTimeout(() => window.scrollTo(0, 0), 0);
-    return () => clearTimeout(nopeek);
+    return () => { clearTimeout(nopeek); veil.current?.dispose(); veil.current = null; };
   }, []);
 
   // ——— loader: real progress from registered tasks
@@ -109,18 +109,35 @@ export function Shell() {
       audio.sfx.whoosh(1.3, true);
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const hole = iris.current!.querySelector('.iris__hole');
-    const ring = iris.current!.querySelector('.iris__ring');
-    gsap.set(iris.current, { display: 'block' });
-    gsap.set([hole, ring], { scale: 0, svgOrigin: '50 50' });
-    const tl = gsap.timeline({ onComplete: () => { setGone(true); gsap.set(iris.current, { display: 'none' }); } });
-    tl.to(el.querySelectorAll('.ld__in'), { autoAlpha: 0, y: -24, duration: reduced ? 0.01 : 0.45, stagger: 0.03, ease: 'power3.in' })
-      .set(el, { background: 'transparent' })
-      .add(() => { startScroll(); bus.enter(); }, reduced ? 0.02 : '+=0.02')
-      .to([hole, ring], { scale: 90, duration: reduced ? 0.01 : 1.5, ease: 'expo.inOut' }, '<');
+    gsap.timeline()
+      .to(el.querySelectorAll('.ld__in'), { autoAlpha: 0, y: -24, duration: reduced ? 0.01 : 0.45, stagger: 0.03, ease: 'power3.in' })
+      .add(() => {
+        // the tiled plane takes the place of the loader, then opens from the centre
+        veil.current?.set();
+        setGone(true);
+        startScroll();
+        bus.enter();
+        veil.current?.uncover();
+      }, reduced ? 0.02 : '+=0.02');
   };
 
-  // ——— page transitions: iris closes, route changes, iris opens
+  // ——— page transitions: the plane closes tile by tile from the click, the route changes, it opens from the centre
+  const showLabel = (href: string) => {
+    const box = veilLabel.current;
+    if (!box) return;
+    const clean = (p: string) => p.replace(/\/$/, '') || '/';
+    const item = MENU.find((m) => clean(m.href) === clean(href));
+    box.querySelector('.veil__n span')!.textContent = item ? `${item.n} / 10` : '';
+    box.querySelector('.veil__t span')!.textContent = item?.label ?? '';
+    gsap.set(box, { autoAlpha: 1 });
+    gsap.fromTo(box.querySelectorAll('p > span'), { yPercent: 115 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07, delay: 0.42 });
+  };
+  const hideLabel = () => {
+    const box = veilLabel.current;
+    if (!box) return;
+    gsap.to(box.querySelectorAll('p > span'), { yPercent: -115, duration: 0.4, ease: 'power3.in', stagger: 0.04, onComplete: () => { gsap.set(box, { autoAlpha: 0 }); } });
+  };
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -134,36 +151,36 @@ export function Shell() {
       if (navigating.current) return;
       navigating.current = true;
       audio?.sfx.sweep(false);
-      const hole = iris.current!.querySelector('.iris__hole');
-      const ring = iris.current!.querySelector('.iris__ring');
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      gsap.set(iris.current, { display: 'block' });
-      gsap.fromTo([hole, ring], { scale: 90, svgOrigin: '50 50' }, {
-        scale: 0, duration: reduced ? 0.01 : 0.7, ease: 'expo.inOut',
-        onComplete: () => router.push(url.pathname + url.search + url.hash),
-      });
+      audio?.sfx.whoosh(0.8, true);
+      stopScroll();
+      const go = () => { coveredAt.current = performance.now(); router.push(url.pathname + url.search + url.hash); };
+      if (!veil.current) return go();
+      showLabel(url.pathname);
+      veil.current.cover(e.clientX / window.innerWidth, e.clientY / window.innerHeight).then(go);
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
   useEffect(() => {
     if (path === firstPath.current && !navigating.current) return;
     firstPath.current = '';
     scrollToY(0, { immediate: true });
-    const hole = iris.current?.querySelector('.iris__hole');
-    const ring = iris.current?.querySelector('.iris__ring');
-    if (!hole) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const v = veil.current;
+    if (!v) { navigating.current = false; return; }
+    if (!v.active) v.set(); // back / forward: no click, the plane closes at once
+    // leave the name of the page on screen long enough to be read
+    const hold = Math.max(160, 560 - (performance.now() - coveredAt.current));
     const t = window.setTimeout(() => {
       ScrollTrigger.refresh();
       audio?.sfx.sweep(true);
+      audio?.sfx.impact(0.35);
+      hideLabel();
+      if (bus.entered) startScroll();
       bus.emit('page');
-      gsap.to([hole, ring], {
-        scale: 90, duration: reduced ? 0.01 : 1.1, ease: 'expo.inOut', svgOrigin: '50 50',
-        onComplete: () => { gsap.set(iris.current, { display: 'none' }); navigating.current = false; },
-      });
-    }, 140);
+      v.uncover().then(() => { navigating.current = false; });
+    }, hold);
     return () => clearTimeout(t);
   }, [path]);
 
@@ -246,16 +263,11 @@ export function Shell() {
           </div>
         </div>
       )}
-      <svg ref={iris} className="iris" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden>
-        <defs>
-          <mask id="iris-mask">
-            <rect width="100" height="100" fill="#fff" />
-            <polygon className="iris__hole" points={HOLE} fill="#000" />
-          </mask>
-        </defs>
-        <rect width="100" height="100" fill="#08090B" mask="url(#iris-mask)" />
-        <polygon className="iris__ring" points={HOLE} fill="none" stroke="#F1F0EC" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-      </svg>
+      <canvas ref={veilCanvas} className="veil" aria-hidden />
+      <div ref={veilLabel} className="veil__label" aria-hidden>
+        <p className="veil__n mono"><span /></p>
+        <p className="veil__t"><span /></p>
+      </div>
       <div ref={cursor} className="cursor" aria-hidden>
         <svg className="cursor__ring" viewBox="0 0 100 100"><polygon points={OCT} /></svg>
         <span className="cursor__label mono-s" />
