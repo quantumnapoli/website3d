@@ -85,9 +85,10 @@ Tutti i parametri sono in `data.js`: si correggono lì, senza toccare il codice.
 
 - **Idea portante**: il modello 3D è il biglietto. Prima scegli, poi ti siedi e guardi.
 - **Prodotto eroe**: lo stadio, ricostruito in codice: gradoni, 54.772 seggiolini istanziati, copertura, pista e campo regolamentari.
-- **Processo raccontato dallo scroll**: la camera parte dall'alto al tramonto e scende nella conca. Nella battuta 1959
-  la copertura e il terzo anello si sollevano fuori campo e i seggiolini scompaiono. Nel 1990 la copertura ridiscende e
-  si accendono i fari. Nel 2019 i seggiolini tornano con un'onda di colore. Lo scroll finisce nell'esploratore.
+- **Processo raccontato dallo scroll**: dopo l'arrivo la camera è dentro lo stadio; scorrendo si torna indietro nel
+  tempo. 1959: bianco e nero d'archivio, solo gradinate in cemento, copertura e terzo anello come sagoma trasparente.
+  1990: la copertura e il terzo anello scendono al loro posto, colori spenti, seggiolini grigi. Oggi: colori pieni, i
+  seggiolini del 2019 si colorano a onda, teloni, maxischermi e scritta NAPOLI. Lo scroll finisce nell'esploratore.
 - **Particelle**: pulviscolo nei fasci dei fari (solo di sera), stelle.
 - **Morphing / trasformazione**: comparsa e scomparsa dei seggiolini con un'onda che gira attorno allo stadio (shader per istanza); costruzione del 1990.
 - **Palette e font**: notte di partita (#070b14), azzurro dei seggiolini (#37b6ea), giallo segnaposto (#ffd23f). Archivo (larghezze 62–125), JetBrains Mono.
@@ -329,6 +330,36 @@ il codice vanno aggiornati a mano i numeri (righe per file, pesi).
   scheda la lente riapre la ricerca con l'ultima parola già selezionata. Chi ha il busto 3D si apre sul busto.
 - **Credito OpenStreetMap** in fondo allo schermo anche su mobile (prima era in alto).
 - **Rigori**: il riquadro finale entra dopo la scritta grande, non più sovrapposto.
+
+### Ingresso con il suono, arrivo nello stadio, epoche e "Cosa vuoi fare?" (dicembre 2026)
+
+Richiesta: entrare con un suono, ouverture che racconti cosa si fa dentro lo stadio, poi lo stadio con "Benvenuti
+nella Casa Azzurra", volo dentro, pausa con "Continua a scrollare", un capitolo 1959 che non mostri lo stadio di oggi e
+una scelta chiara all'ingresso nell'esploratore.
+
+- **Tasto d'ingresso**: a fine caricamento compare "Entra nello stadio" (con l'audio) e "Entra senza audio". Il browser
+  accende l'audio solo dopo un gesto: il tasto è quel gesto. Con l'audio l'ouverture ha i suoi effetti (soffi tra i
+  quadri, un colpo di grancassa per lettera di "Napoli", tre colpi sul tempio) e la folla si sente ovattata finché lo
+  stadio non compare, poi si apre di colpo (`show.js`: `muffle`, `whoosh`, `hit`, `tick`). "Senza audio" porta il
+  segno `data-nosound`: il primo gesto non accende l'atmosfera.
+- **Secondo quadro, "Qui dentro tocca a te"**: quattro scene piatte animate, una per azione: i seggiolini si accendono a onda
+  e il tuo diventa giallo (posto), undici pallini passano dalla fila al 4-3-3 (formazione), i cartoncini si alzano e
+  scrivono una N (coreografia), il portiere va da una parte e la palla dall'altra (rigore). L'ouverture dura 12,7 s;
+  "Salta l'intro" ed Esc saltano senza eseguire i suoni saltati.
+- **Arrivo**: la camera scende a spirale fino alla vista aerea, entra "Benvenuti nella / Casa Azzurra", poi vola dentro
+  la conca passando dall'apertura della copertura e si ferma sopra le prime file della tribuna. A quel punto entrano il
+  testo e "Continua a scrollare"; dopo un secondo e mezzo la pagina scorre da sola di un terzo di schermo e torna su,
+  così si vede che lo scroll muove la camera (se chi guarda tocca o scorre, resta dove l'ha portata lui). Chi scorre
+  durante il volo lo chiude in meno di un secondo.
+- **Epoche** (guidate dallo scroll, reversibili): vedi "Processo raccontato dallo scroll" sopra. La grana e la vignetta
+  del 1959 sono un livello CSS (`.era`), il viraggio è un filtro CSS sul canvas; la sagoma trasparente è un materiale
+  sostitutivo per terzo anello e copertura. Ricostruzione visiva [S]: la storia è quella dei testi (1959 Cocchia, 1990
+  terzo anello e copertura, 2019 seggiolini nuovi, 2020 scritta), il dettaglio dei seggiolini di prima del 2019 non è
+  documentato qui e sono resi grigi.
+- **"Cosa vuoi fare?"**: alla prima entrata nell'esploratore la pagina si ferma e propone Scegli un posto (apre il
+  selettore), Fai la formazione (apre la formazione del giorno), Crea la coreografia (apre la scritta della curva) o
+  "Prima voglio guardarmi intorno". Su desktop resta un pulsante "Cosa vuoi fare?" per riaprirlo. Non compare con i link
+  diretti né con `?ouv=0` / `?nocoach`.
 
 ### Ouverture: presentazione prima dello stadio (dicembre 2026)
 

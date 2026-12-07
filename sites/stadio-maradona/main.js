@@ -54,21 +54,29 @@ customCursor();
 autoReveal();
 
 /* ---------- testi animati: il titolo entra a fine caricamento, ogni blocco entra ed esce con lo scroll ---------- */
+// "Benvenuti nella Casa Azzurra" entra sulla vista aerea; testo e invito a continuare arrivano quando la camera
+// si è fermata dentro lo stadio
 const heroIntro = (() => {
-  const title = $('.hero__title'), sub = $('.hero__sub'), hint = $('.scroll-hint');
-  const chars = splitText(title, 'chars'), words = splitText(sub, 'words');
+  const kick = $('#hero-k'), title = $('.hero__title'), sub = $('.hero__sub'), hint = $('.scroll-hint');
+  const kw = splitText(kick, 'words'), chars = splitText(title, 'chars'), words = splitText(sub, 'words');
   if (reducedMotion) return null;
   // stato iniziale nascosto dietro al preloader
+  gsap.set(kw, { yPercent: 110, opacity: 0 });
   gsap.set(chars, { yPercent: 118, rotate: 7, scaleY: 1.35, transformOrigin: '50% 100%', filter: 'blur(6px)' });
   gsap.set(words, { yPercent: 70, opacity: 0 });
-  gsap.set(hint, { opacity: 0 });
-  return gsap.timeline({ paused: true })
-    .to(chars, { yPercent: 0, rotate: 0, scaleY: 1, duration: 1.25, ease: 'expo.out', stagger: { each: 0.05, from: 'start' } })
-    .to(chars, { filter: 'blur(0px)', duration: 0.7, ease: 'power2.out', stagger: 0.05, clearProps: 'filter' }, 0.1)
-    .to(words, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.022 }, 0.6)
-    .to(hint, { opacity: 1, duration: 0.6 }, '-=0.35');
+  gsap.set(hint, { opacity: 0, y: 16 });
+  return {
+    title: gsap.timeline({ paused: true })
+      .to(kw, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.08 })
+      .to(chars, { yPercent: 0, rotate: 0, scaleY: 1, duration: 1.25, ease: 'expo.out', stagger: { each: 0.05, from: 'start' } }, 0.25)
+      .to(chars, { filter: 'blur(0px)', duration: 0.7, ease: 'power2.out', stagger: 0.05, clearProps: 'filter' }, 0.35),
+    rest: gsap.timeline({ paused: true })
+      .to(words, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'power3.out', stagger: 0.022 })
+      .to(hint, { opacity: 1, y: 0, duration: 0.6, ease: 'back.out(2)' }, 0.5),
+  };
 })();
-const playHero = () => heroIntro && !heroIntro.isActive() && heroIntro.progress() === 0 && heroIntro.play();
+const playHero = () => heroIntro && heroIntro.title.progress() === 0 && heroIntro.title.play();
+const playRest = () => heroIntro && heroIntro.rest.progress() === 0 && heroIntro.rest.play();
 // il blocco del titolo sale e sfuma mentre si scorre verso la prima battuta
 if (!reducedMotion) {
   gsap.fromTo('.beat--hero', { y: 0, opacity: 1 }, { y: -90, opacity: 0, ease: 'none', immediateRender: false,
@@ -242,6 +250,7 @@ function build(roster, cityData) {
   tarp.receiveShadow = hiQ;
   add1990.add(tarp);
   const roofParts = roof(curve, hiQ);
+  roofParts.lampMat = roofParts.lamps.material; // resta quello vero anche quando la copertura è "in progetto"
   add1990.add(roofParts.group);
 
   /* ---------- seggiolini ---------- */
@@ -357,7 +366,7 @@ function build(roster, cityData) {
     // flash: i riflettori si accendono di colpo all'arrivo, poi tornano alla luce dell'ora
     const flood = Math.max(look.night * (1 - look.day), look.flash || 0);
     floodA.intensity = floodB.intensity = flood * 1.6;
-    roofParts.lamps.material.color.setScalar(0.25 + flood * 1.75);
+    roofParts.lampMat.color.setScalar(0.25 + flood * 1.75);
     roofParts.glows.material.opacity = flood * 0.75;
     stars.material.opacity = look.night * (1 - look.day) * 0.9;
     dust.material.opacity = flood * 0.55;
@@ -375,37 +384,125 @@ function build(roster, cityData) {
   applyLook();
 
   /* =========================================================== intro allo scroll */
-  const cam = { theta: 0.95, phi: 1.02, radius: 470, ty: 18, shift: isMobile ? 0 : 0.2 };
-  // arrivo dopo il caricamento: la camera scende a spirale dall'alto mentre i seggiolini si accendono a onda
-  // attorno alla conca e i riflettori lampeggiano. Gli shader sono già compilati: si muovono solo camera e uniform.
-  const arrive = { k: reducedMotion ? 0 : 1 };
-  if (!reducedMotion) seats.reveal.value = 0;
+  // posa di riposo dell'intro: dentro lo stadio, sopra le prime file della tribuna, sotto la copertura
+  const cam = { theta: 0.95, phi: 1.25, radius: 74, ty: 5, shift: isMobile ? 0 : 0.1 };
+  // vista aerea su cui compare "Benvenuti nella Casa Azzurra"
+  const AER = { theta: 0.95, phi: 1.02, radius: 470, ty: 18, shift: isMobile ? 0 : 0.2 };
+  // arrivo dopo l'ouverture: la camera scende a spirale fino alla vista aerea (k), resta lì per il titolo e poi
+  // vola dentro la conca passando dall'apertura della copertura (m). Gli shader sono già compilati.
+  const arrive = { k: reducedMotion ? 0 : 1, m: reducedMotion ? 0 : 1, seats: reducedMotion ? 1 : 0 };
+  let arrTl = null, landedOnce = reducedMotion;
+  const landed = () => {
+    if (landedOnce) return; landedOnce = true;
+    playRest();
+    // un piccolo giro di scroll fatto da noi: si vede che scorrendo la camera si muove, poi si torna su
+    setTimeout(() => {
+      if (window.scrollY > 4 || !lenis || !lenis.scrollTo || mode !== 'intro') return;
+      nudging = true;
+      // se chi guarda tocca, scorre o preme un tasto, la pagina resta dove l'ha portata lui
+      let mine = false;
+      const stop = () => { mine = true; };
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, stop, { once: true, capture: true, passive: true }));
+      lenis.scrollTo(Math.round(window.innerHeight * 0.3), { duration: 1.3, easing: (t) => 1 - (1 - t) ** 3,
+        onComplete: () => setTimeout(() => {
+          if (mine) { nudging = false; return; }
+          lenis.scrollTo(0, { duration: 1.1, onComplete: () => { nudging = false; } });
+        }, 250) });
+    }, 1600);
+  };
+  let nudging = false;
   startArrival = () => {
-    if (reducedMotion) return;
-    gsap.timeline()
-      .to(arrive, { k: 0, duration: 4.4, ease: 'power3.out' }, 0)
-      .to(seats.reveal, { value: 1, duration: 3.4, ease: 'sine.inOut' }, 0.2)
+    if (reducedMotion) { playHero(); playRest(); return; }
+    arrTl = gsap.timeline()
+      .to(arrive, { k: 0, duration: 3.6, ease: 'power3.out' }, 0)
+      .to(arrive, { seats: 1, duration: 3.4, ease: 'sine.inOut' }, 0.2)
       .to(look, { flash: 1, duration: 0.25, ease: 'power2.out', onUpdate: applyLook }, 1.5)
-      .to(look, { flash: 0, duration: 2.6, ease: 'sine.inOut', onUpdate: applyLook }, 1.9);
+      .to(look, { flash: 0, duration: 2.6, ease: 'sine.inOut', onUpdate: applyLook }, 1.9)
+      .call(playHero, null, 1.0)
+      // giù nello stadio
+      .to(arrive, { m: 0, duration: 3.6, ease: 'power2.inOut' }, 4.4)
+      .call(() => sound.roar(0.55, 3), null, 6.2)
+      .call(landed, null, 8.0);
+  };
+  // chi scorre durante l'arrivo non aspetta: la camera chiude il volo in meno di un secondo
+  const hurryArrival = () => {
+    if (!arrTl || landedOnce) return;
+    arrTl.kill(); arrTl = null;
+    gsap.to(arrive, { k: 0, m: 0, seats: 1, duration: 0.9, ease: 'power2.out' });
+    playHero(); landedOnce = true; playRest();
   };
   if (!pre || preState.closing) startArrival(); // il caricamento si è già chiuso (tempo scaduto): parte subito
+  Object.defineProperty(window, '__arr', { configurable: true, get: () => arrTl }); // verifiche: timeline dell'arrivo
+
+  /* ---------- epoche: 1959, 1990, oggi ----------
+     1959: bianco e nero d'archivio, solo le gradinate in cemento; terzo anello e copertura restano come sagoma
+     trasparente ("arriveranno"). 1990: la copertura e il terzo anello scendono al loro posto, colori spenti, i
+     seggiolini tornano grigi. Oggi: colori pieni, i seggiolini del 2019 si colorano a onda, teloni, maxischermi e
+     la scritta NAPOLI. Tutto è guidato dallo scroll, quindi tornando su si torna indietro nel tempo. */
+  const era = { sepia: 0, sat: 1, y90: 1, ghost: 0, seats: 1, old: 0, now: 1 };
+  const ghostMesh = new THREE.MeshBasicMaterial({ color: '#9adfff', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const ghostLine = new THREE.LineBasicMaterial({ color: '#9adfff', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const parts90 = [];
+  add1990.traverse((o) => { if (o.isMesh || o.isLine || o.isPoints) parts90.push({ o, mat: o.material, cast: o.castShadow }); });
+  let ghostOn = false;
+  function setGhost(on) {
+    if (on === ghostOn) return; ghostOn = on;
+    for (const p of parts90) {
+      if (p.o.isPoints) { p.o.visible = !on; continue; }
+      p.o.material = on ? (p.o.isLine ? ghostLine : ghostMesh) : p.mat;
+      p.o.castShadow = on ? false : p.cast;
+    }
+  }
+  const gl = renderer.domElement, eraEl = $('#era');
+  let lastFilter = '';
+  function applyEra() {
+    const solid = era.y90 > 0.001;
+    setGhost(!solid);
+    add1990.visible = solid || era.ghost > 0.01;
+    add1990.position.y = solid ? (1 - era.y90) * 46 : 0;
+    ghostMesh.opacity = era.ghost * 0.025; ghostLine.opacity = era.ghost * 0.06;
+    // teloni sul terzo anello e maxischermi sono di oggi
+    tarp.visible = screens.visible = era.now > 0.5;
+    seats.reveal.value = arrive.seats * era.seats;
+    seats.old.value = era.old;
+    seats.letters.value = era.now;
+    const f = era.sepia > 0.002 || era.sat < 0.998 ? `sepia(${era.sepia.toFixed(3)}) saturate(${era.sat.toFixed(3)}) contrast(${(1 + era.sepia * 0.15).toFixed(3)})` : '';
+    if (f !== lastFilter) { gl.style.filter = f; eraEl.style.opacity = String(Math.min(1, era.sepia * 1.15)); eraEl.hidden = !f; eraEl.classList.toggle('is-on', era.sepia > 0.3); lastFilter = f; }
+  }
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'sine.inOut' } });
-  // 0 → 1: hero aereo · 1959 · 1990 · 2019 · esploratore. Lo stadio resta intero: smontare terzo anello e seggiolini
-  // allo scroll dava l'impressione di pezzi che compaiono e spariscono
+  // 0 → 1: dentro lo stadio · 1959 · 1990 · oggi · esploratore
   intro
-    .to(cam, { theta: 2.1, phi: 0.95, radius: 330, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1 }, 0)
-    .to(cam, { theta: 3.5, phi: 1.12, radius: 250, ty: 10, shift: isMobile ? 0 : 0.16, duration: 1 }, 1)
-    .to(look, { night: 1, duration: 1.2 }, 1.2)
-    .to(cam, { theta: 4.35, phi: 1.18, radius: 60, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1 }, 2)
-    .fromTo(squad.state, { appear: 0 }, { appear: 1, duration: 0.9, ease: 'none' }, 2.4)
+    // 1959: vista aerea · 1990: di tre quarti, copertura e terzo anello in vista · poi dentro la conca (la rosa
+    // compare e i seggiolini nuovi si colorano attorno) · oggi: si esce dall'apertura della copertura
+    .to(cam, { theta: 2.1, phi: 0.95, radius: 330, ty: 6, shift: isMobile ? 0 : -0.16, duration: 1.3 }, 0)
+    .to(cam, { theta: 3.5, phi: 1.08, radius: 270, ty: 10, shift: isMobile ? 0 : 0.16, duration: 1.3 }, 1.3)
+    .to(look, { night: 1, duration: 1.2 }, 1.6)
+    .to(cam, { theta: 4.35, phi: 1.18, radius: 60, ty: 6, shift: isMobile ? 0 : -0.16, duration: 0.7 }, 2.6)
+    .fromTo(squad.state, { appear: 0 }, { appear: 1, duration: 0.5, ease: 'none' }, 2.9)
     // uscita dall'apertura centrale della copertura, senza attraversare il tetto
-    .to(cam, { theta: 4.8, phi: 0.42, radius: 100, ty: 4, shift: 0, duration: 0.5, ease: 'sine.in' }, 3)
-    .to(cam, { theta: 5.2, phi: 0.98, radius: 300, ty: 0, shift: isMobile ? 0 : 0.12, duration: 0.5, ease: 'sine.out' }, 3.5);
+    .to(cam, { theta: 4.8, phi: 0.42, radius: 100, ty: 4, shift: 0, duration: 0.35, ease: 'sine.in' }, 3.3)
+    .to(cam, { theta: 5.2, phi: 0.98, radius: 300, ty: 0, shift: isMobile ? 0 : 0.12, duration: 0.35, ease: 'sine.out' }, 3.65)
+    // indietro fino al 1959: i colori sbiadiscono, i seggiolini spariscono a onda, copertura e terzo anello si alzano
+    // e restano come sagoma
+    // (i capitoli cadono a 1,33 · 2,67 · 4 della timeline: un capitolo per schermo dopo il titolo)
+    .to(era, { sepia: 0.9, sat: 0.25, seats: 0, now: 0, duration: 0.55, ease: 'none' }, 0.45)
+    .to(era, { y90: 0, duration: 0.4, ease: 'power2.in' }, 0.5)
+    .to(era, { ghost: 1, duration: 0.15, ease: 'none' }, 0.9)
+    // 1990: la copertura scende al suo posto, arrivano i seggiolini (grigi), colori spenti
+    .to(era, { ghost: 0, duration: 0.1, ease: 'none' }, 1.8)
+    .to(era, { y90: 1, duration: 0.5, ease: 'power2.out' }, 1.85)
+    .to(era, { sepia: 0.18, sat: 0.6, duration: 0.45, ease: 'none' }, 1.9)
+    .set(era, { old: 1 }, 2.0)
+    .to(era, { seats: 1, duration: 0.45, ease: 'none' }, 2.0)
+    // oggi: colori pieni, i seggiolini nuovi si colorano a onda
+    .to(era, { sepia: 0, sat: 1, duration: 0.35, ease: 'none' }, 3.1)
+    .to(era, { old: 0, duration: 0.55, ease: 'none' }, 3.15)
+    .to(era, { now: 1, duration: 0.05, ease: 'none' }, 3.5);
   intro.eventCallback('onUpdate', applyLook);
   const introST = ScrollTrigger.create({
     trigger: '.intro', start: 'top top', end: 'bottom bottom',
     scrub: reducedMotion ? true : 1,
-    onUpdate: (st) => intro.progress(st.progress),
+    onUpdate: (st) => { intro.progress(st.progress); if (st.progress > 0.015 && !nudging) hurryArrival(); },
   });
   applyLook();
 
@@ -421,6 +518,7 @@ function build(roster, cityData) {
   let plTarget = null, plTimer = 0; // etichetta del giocatore (più sotto)
   let sheetPl = null; // giocatore della scheda aperta (più sotto)
   let coachHook = null; // guida al primo accesso (più sotto)
+  let chooseHook = null; // "Cosa vuoi fare?" all'ingresso (più sotto)
 
   const exST = ScrollTrigger.create({
     trigger: '.explorer', start: 'top 55%', end: 'bottom top',
@@ -441,7 +539,7 @@ function build(roster, cityData) {
     mode = 'orbit';
     document.body.classList.add('is-exploring');
     heroes.load();
-    if (coachHook) coachHook('rosa');
+    if (chooseHook && chooseHook()) { /* la guida arriva dopo la scelta */ } else if (coachHook) coachHook('rosa');
     if (selected < 0) selectSeat(seatFromForm());
   }
   function leaveExplorer() {
@@ -458,6 +556,8 @@ function build(roster, cityData) {
     labels.visible = true; marker.visible = selected >= 0;
     document.body.classList.remove('is-exploring', 'is-seated', 'is-cinema', 'is-kicking');
     tip.classList.remove('is-on');
+    chooseAgain.hidden = true;
+    if (!choose.hidden) { choose.hidden = true; if (lenis && lenis.start) lenis.start(); }
   }
 
   const ray = new THREE.Raycaster();
@@ -761,6 +861,7 @@ function build(roster, cityData) {
   scene.add(kick.group);
   if (!camera.parent) scene.add(camera); // i guanti del portiere sono figli della camera
   const sound = createSound();
+  soundApi = sound;
   let nowT = 0, hype = 0;
   const shout = $('#shout');
   function shoutText(text, sub = '') {
@@ -1723,6 +1824,52 @@ function build(roster, cityData) {
   };
   $('#coach-ok').addEventListener('click', hideCoach);
 
+  /* ---------- "Cosa vuoi fare?": all'ingresso nell'esploratore ci si ferma e si sceglie ----------
+     Una volta per visita; poi resta il pulsante per riaprirlo. Non compare con i link diretti (#g=, #xi=…) né
+     nelle verifiche automatiche (?ouv=0, ?nocoach). */
+  const choose = $('#choose'), chooseAgain = $('#choose-again');
+  let chooseSeen = params.get('ouv') === '0' || params.has('nocoach') || location.hash.length > 1;
+  function openChoose() {
+    if (!choose.hidden) return;
+    hideCoach(); closePops(); closePanel();
+    choose.hidden = false; chooseAgain.hidden = true;
+    if (lenis && lenis.stop) lenis.stop();
+    if (!reducedMotion) {
+      gsap.fromTo('.choose__t', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'expo.out' });
+      gsap.fromTo('.opt', { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'power3.out', stagger: 0.09, delay: 0.12 });
+      gsap.fromTo('.choose__free', { opacity: 0 }, { opacity: 1, duration: 0.4, delay: 0.5 });
+    }
+    sound.tick(0.2, 2400);
+    setTimeout(() => choose.querySelector('.opt').focus({ preventScroll: true }), 60);
+  }
+  function doChoose(what) {
+    choose.hidden = true; chooseAgain.hidden = false;
+    if (lenis && lenis.start) lenis.start();
+    // l'esploratore a tutto schermo, poi l'azione scelta
+    const sec = $('#posti');
+    if (lenis && lenis.scrollTo) lenis.scrollTo(sec, { duration: 0.8 }); else sec.scrollIntoView();
+    setTimeout(() => {
+      if (what === 'seat') { panel.classList.add('is-open'); bChange.setAttribute('aria-expanded', 'true'); bChange.textContent = 'Chiudi'; $('#f-sector').focus({ preventScroll: true }); }
+      else if (what === 'xi') { if (xiPop.hidden) xiBtn.click(); }
+      else if (what === 'choreo') { if (choreoPop.hidden && !choreo.on) choreoBtn.click(); }
+      else if (coachHook) coachHook('rosa');
+    }, 850);
+  }
+  choose.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-do]');
+    if (b) doChoose(b.dataset.do);
+    else if (e.target === choose) doChoose('free');
+  });
+  choose.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); doChoose('free'); } });
+  chooseAgain.addEventListener('click', openChoose);
+  chooseHook = () => {
+    if (chooseSeen) { chooseAgain.hidden = false; return false; }
+    chooseSeen = true;
+    setTimeout(() => { if (mode === 'orbit') openChoose(); }, 500);
+    return true;
+  };
+  window.__choose = { open: openChoose, pick: doChoose };
+
   stage.onFrame((t, dt) => {
     if (sheetPl && (!squad.group.visible || (mode !== 'orbit' && mode !== 'seat' && mode !== 'flying'))) closeSheet();
     if (moving && mode !== 'orbit' && mode !== 'seat') setMoving(false);
@@ -1731,14 +1878,19 @@ function build(roster, cityData) {
     heroes.update(t, camera, dt);
     placeBubble();
     placePlabel();
+    applyEra();
     fans.uniforms.uAppear.value = seats.reveal.value;
     fans.update(t, camera, mode === 'seat' && !focused && selected >= 0 && camera.position.y > 3 ? 2.0 : 0); // solo i vicini di posto e la fila davanti: lo stadio resta pieno intorno
     if (mode === 'intro') {
-      const ph = cam.phi - arrive.k * 0.75, th = cam.theta - arrive.k * 1.6, rad = cam.radius + arrive.k * 460;
+      const m = arrive.m, L = (a, b) => a + (b - a) * m;
+      // a metà volo la camera sale più in verticale: entra dall'apertura della copertura, non dal tetto
+      const dip = Math.sin(Math.PI * Math.min(1, m)) * 0.55;
+      const ph = L(cam.phi, AER.phi) - dip - arrive.k * 0.75, th = L(cam.theta, AER.theta) - arrive.k * 1.6;
+      const rad = L(cam.radius, AER.radius) + arrive.k * 460, ty = L(cam.ty, AER.ty);
       const sp = Math.sin(ph);
-      camera.position.set(rad * sp * Math.cos(th), rad * Math.cos(ph) + cam.ty, rad * sp * Math.sin(th));
-      camera.lookAt(0, cam.ty, 0);
-      setShift(cam.shift);
+      camera.position.set(rad * sp * Math.cos(th), rad * Math.cos(ph) + ty, rad * sp * Math.sin(th));
+      camera.lookAt(0, ty, 0);
+      setShift(L(cam.shift, AER.shift));
     } else if (mode === 'game') kick.update(dt);
     else if (mode === 'show') lineup.update(dt);
     else if (mode !== 'flying') controls.update(Math.min(dt, 0.05));
@@ -2003,7 +2155,7 @@ function beams(segs, mat) {
 function seatMesh(model, hiQ) {
   const geo = seatGeometry(!hiQ);
   const n = model.total;
-  const seed = new Float32Array(n);
+  const seed = new Float32Array(n), letter = new Float32Array(n);
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.05 }), n);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
   const col = new THREE.Color();
@@ -2022,35 +2174,36 @@ function seatMesh(model, hiQ) {
     m.compose(p, q, one);
     mesh.setMatrixAt(i, m);
     const b = model.blocks[model.meta[i * 3]];
-    if (letters.has(i)) col.set(S.lettering.color);
-    else {
-      const r = rnd();
-      const list = pal[b.tierId];
-      col.copy(list.find(([, a]) => r <= a)?.[0] ?? list[0][0]);
-    }
+    // la scritta (dal 2020) diventa bianca nello shader: prima di allora quei posti hanno i colori degli altri
+    const r = rnd();
+    const list = pal[b.tierId];
+    col.copy(list.find(([, a]) => r <= a)?.[0] ?? list[0][0]);
+    if (letters.has(i)) letter[i] = 1;
     mesh.setColorAt(i, col);
     // onda di comparsa: gira attorno allo stadio, dal basso verso l'alto
     const ang = (Math.atan2(p.z, p.x) / (Math.PI * 2) + 1) % 1;
     seed[i] = ang * 0.75 + (p.y / 40) * 0.2 + rnd() * 0.05;
   }
   geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 1));
-  const reveal = { value: 1 };
+  geo.setAttribute('aLetter', new THREE.InstancedBufferAttribute(letter, 1));
+  const reveal = { value: 1 }, old = { value: 0 }, lettersOn = { value: 1 };
   mesh.material.onBeforeCompile = (sh) => {
-    sh.uniforms.uReveal = reveal;
-    sh.vertexShader = 'attribute float aSeed;\nuniform float uReveal;\nvarying float vMix;\n' + sh.vertexShader.replace(
+    sh.uniforms.uReveal = reveal; sh.uniforms.uOld = old; sh.uniforms.uLetters = lettersOn;
+    // uOld: seggiolini di prima del 2019 (grigi), si colorano a onda quando scende a zero
+    sh.vertexShader = 'attribute float aSeed;\nattribute float aLetter;\nuniform float uReveal;\nuniform float uOld;\nuniform float uLetters;\nvarying float vMix;\nvarying float vOld;\nvarying float vLet;\n' + sh.vertexShader.replace(
       '#include <begin_vertex>',
-      '#include <begin_vertex>\n float kk = clamp(uReveal * 2.0 - aSeed, 0.0, 1.0); vMix = kk; transformed *= max(kk, 0.001);',
+      '#include <begin_vertex>\n float kk = clamp(uReveal * 2.0 - aSeed, 0.0, 1.0); vMix = kk; transformed *= max(kk, 0.001);\n vOld = clamp(uOld * 2.0 - aSeed, 0.0, 1.0); vLet = aLetter * uLetters;',
     );
-    sh.fragmentShader = 'varying float vMix;\n' + sh.fragmentShader.replace(
+    sh.fragmentShader = 'varying float vMix;\nvarying float vOld;\nvarying float vLet;\n' + sh.fragmentShader.replace(
       '#include <color_fragment>',
-      '#include <color_fragment>\n diffuseColor.rgb = mix(vec3(1.0, 0.85, 0.35), diffuseColor.rgb, smoothstep(0.0, 1.0, vMix));',
+      '#include <color_fragment>\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.888, 0.905, 0.922), vLet);\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.45, 0.48), vOld);\n diffuseColor.rgb = mix(vec3(1.0, 0.85, 0.35), diffuseColor.rgb, smoothstep(0.0, 1.0, vMix));',
     );
   };
   mesh.instanceMatrix.needsUpdate = true;
   mesh.instanceColor.needsUpdate = true;
   mesh.receiveShadow = hiQ;
   mesh.frustumCulled = false;
-  return { mesh, reveal };
+  return { mesh, reveal, old, letters: lettersOn };
 }
 
 /** Scritta di seggiolini bianchi (Distinti, dal 2020) rasterizzata sulla griglia file × posti. */
@@ -2188,6 +2341,7 @@ function sectorLabels(curve, model) {
 const pre = document.getElementById('pre');
 const preState = { done: 0, total: 5, shown: 0, t0: performance.now(), closing: false };
 let startArrival = null;
+let soundApi = null; // l'atmosfera sonora, creata con la scena
 function preBump() { preState.done = Math.min(preState.total, preState.done + 1); }
 if (pre) {
   const fill = document.getElementById('pre-fill'), pct = document.getElementById('pre-pct'), status = document.getElementById('pre-status');
@@ -2216,9 +2370,9 @@ if (pre) {
     pyls.forEach((p) => p.classList.add('is-on'));
     if (reducedMotion) {
       gsap.to(pre, { opacity: 0, duration: 0.01, onComplete: () => pre.remove() });
-      playHero(); return;
+      playHero(); playRest(); return;
     }
-    if (OUVERTURE) { playOuverture(); return; }
+    if (OUVERTURE) { openGate(); return; }
     // uscita: lampo dei riflettori, l'anello si allarga verso la camera e un'iride si apre al centro sulla scena,
     // mentre la camera comincia a scendere. Il titolo entra quando la camera sta atterrando.
     const R = Math.hypot(innerWidth, innerHeight);
@@ -2230,8 +2384,27 @@ if (pre) {
       .to('.pre__stage', { scale: 4.2, opacity: 0, duration: 1.05, ease: 'power3.in' }, 0.3)
       .to('.pre__beam', { opacity: 0, duration: 0.6 }, 0.3)
       .fromTo(pre, { '--hole': '0px' }, { '--hole': `${R}px`, duration: 1.15, ease: 'power2.in' }, 0.4)
-      .call(() => { if (startArrival) startArrival(); }, null, 0.4)
-      .call(playHero, null, 2.1);
+      .call(() => { if (startArrival) startArrival(); else { playHero(); playRest(); } }, null, 0.4);
+  }
+  // fine caricamento: un solo tasto per entrare. Serve al browser per accendere l'audio, e chi non lo vuole
+  // entra senza (il tasto "senza audio" non accende niente, vedi show.js)
+  function openGate() {
+    const gate = document.getElementById('gate');
+    gate.hidden = false;
+    const foot = pre.querySelector('.pre__foot');
+    foot.style.animation = 'none'; // l'animazione CSS d'ingresso terrebbe ferma l'opacità
+    gsap.to(foot, { opacity: 0, y: 14, duration: 0.4, ease: 'power2.in' });
+    gsap.from(gate.children, { opacity: 0, y: 22, duration: 0.6, ease: 'power3.out', stagger: 0.1, delay: 0.15 });
+    let gone = false;
+    const go = () => {
+      if (gone) return; gone = true;
+      gsap.to(gate, { opacity: 0, duration: 0.3, onComplete: () => { gate.hidden = true; } });
+      playOuverture();
+    };
+    document.getElementById('gate-in').addEventListener('click', go);
+    document.getElementById('gate-mute').addEventListener('click', go);
+    document.getElementById('gate-in').focus({ preventScroll: true });
+    window.__gate = go;
   }
 }
 
@@ -2252,8 +2425,12 @@ function playOuverture() {
   gsap.set([A.querySelectorAll('.ouv__c, .c'), B.querySelectorAll('.c'), C.querySelectorAll('.ouv__c')], up);
   gsap.set(q('.ouv__k, .ouv__meta span'), { opacity: 0, y: 14 });
   gsap.set(q('.ouv__dot'), { scale: 0 });
-  gsap.set(q('.ouv__list li'), { opacity: 0, x: -46 });
-  gsap.set(q('.ouv__list b'), { scale: 0 });
+  // quadro 2: le quattro scene partono vuote
+  const acts = q('.act'), sq = q('.act .sq'), me = ouv.querySelector('.sq--me'), pinEl = ouv.querySelector('.act .pin');
+  const dots = q('.act .dot'), cards = q('.act .card'), keeper = ouv.querySelector('.keeper'), ball = ouv.querySelector('.act .ball');
+  gsap.set(acts, { opacity: 0, y: 40 });
+  gsap.set(pinEl, { opacity: 0, y: -14 });
+  gsap.set(cards, { scaleY: 0, transformOrigin: '50% 50%' });
   let done = false;
   const finish = () => {
     if (done) return; done = true;
@@ -2262,50 +2439,78 @@ function playOuverture() {
     window.removeEventListener('keydown', onKey);
     pre.remove();
   };
+  // suoni a tempo con i quadri (solo se l'audio è acceso)
+  const sfx = (fn, ...a) => () => { if (soundApi && soundApi.on) soundApi[fn](...a); };
   const tl = gsap.timeline({ onComplete: finish });
-  // dal caricamento all'azzurro: l'anello lampeggia e un cerchio piatto riempie lo schermo partendo dal campo
-  tl.to('.pre__fill', { stroke: '#ffffff', duration: 0.18 }, 0)
+  tl.call(sfx('muffle', true), null, 0)
+    // dal caricamento all'azzurro: l'anello lampeggia e un cerchio piatto riempie lo schermo partendo dal campo
+    .to('.pre__fill', { stroke: '#ffffff', duration: 0.18 }, 0)
     .to('.pre__foot, .pre__brand', { opacity: 0, duration: 0.3 }, 0.05)
+    .call(sfx('whoosh', 0.9, 0.55), null, 0.1)
     .to('.ouv__flood', { clipPath: `circle(${R}px at 50% 46%)`, duration: 0.95, ease: 'power3.inOut' }, 0.15)
-    // 1 · Napoli
+    // 1 · Napoli: una lettera per colpo di tamburo
     .set(A, { visibility: 'visible' }, 0.7)
     .to(A.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.5 }, 0.8)
-    .to(A.querySelectorAll('.ouv__c'), { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.07 }, 0.8)
-    .to('.ouv__dot', { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 1.55)
+    .to(A.querySelectorAll('.ouv__c'), { yPercent: 0, duration: 1.05, ease: 'expo.out', stagger: 0.09 }, 0.8)
+    .to('.ouv__dot', { scale: 1, duration: 0.5, ease: 'back.out(3)' }, 1.4);
+  for (let i = 0; i < 6; i++) tl.call(sfx('hit', 0.32 + i * 0.04, 70 - i * 2), null, 0.82 + i * 0.09);
+  tl.call(sfx('hit', 0.75, 46), null, 1.42)
     .fromTo('.ouv__big', { x: 0 }, { x: () => -innerWidth * 0.025, duration: 3, ease: 'none' }, 0.8)
     .to(A.querySelectorAll('.c'), { yPercent: 0, duration: 0.7, ease: 'power3.out', stagger: 0.05 }, 1.5)
-    .to(A.querySelectorAll('.ouv__c, .c'), { yPercent: -112, duration: 0.55, ease: 'power3.in', stagger: 0.025 }, 3.5)
+    .to(A.querySelectorAll('.ouv__c, .c'), { yPercent: -112, duration: 0.5, ease: 'power3.in', stagger: 0.022 }, 3.2)
     // passaggio: una fascia bianca attraversa lo schermo
-    .to('.ouv__wipe', { scaleX: 1, duration: 0.5, ease: 'power3.inOut' }, 3.75)
-    .set(A, { visibility: 'hidden' }, 4.25)
-    .set(B, { visibility: 'visible' }, 4.25)
-    .set('.ouv__wipe', { transformOrigin: '100% 50%' }, 4.25)
-    .to('.ouv__wipe', { scaleX: 0, duration: 0.55, ease: 'power3.inOut' }, 4.3)
-    // 2 · cosa sta per succedere
-    .to(B.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.45 }, 4.5)
-    .to(B.querySelectorAll('.c'), { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: 0.07 }, 4.5)
-    .to(B.querySelectorAll('li'), { opacity: 1, x: 0, duration: 0.6, ease: 'power3.out', stagger: 0.28 }, 5.3)
-    .to(B.querySelectorAll('b'), { scale: 1, duration: 0.45, ease: 'back.out(2.5)', stagger: 0.28 }, 5.35)
+    .call(sfx('whoosh', 0.7, 0.45), null, 3.3)
+    .to('.ouv__wipe', { scaleX: 1, duration: 0.5, ease: 'power3.inOut' }, 3.45)
+    .set(A, { visibility: 'hidden' }, 3.95)
+    .set(B, { visibility: 'visible' }, 3.95)
+    .set('.ouv__wipe', { transformOrigin: '100% 50%' }, 3.95)
+    .to('.ouv__wipe', { scaleX: 0, duration: 0.55, ease: 'power3.inOut' }, 4.0)
+    // 2 · cosa succede dentro: quattro scene, ognuna fa vedere la sua azione
+    .to(B.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.45 }, 4.2)
+    .to(B.querySelectorAll('.c'), { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: 0.07 }, 4.2)
+    .to(acts, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.3 }, 4.6);
+  acts.forEach((_, i) => tl.call(sfx('tick', 0.25, 2200 + i * 300), null, 4.62 + i * 0.3));
+  // il posto: i seggiolini si accendono a onda, poi il tuo diventa giallo e cade il segnaposto
+  tl.to(sq, { fill: '#37b6ea', duration: 0.25, stagger: { each: 0.012, from: 'start' } }, 4.9)
+    .to(me, { fill: '#ffd23f', duration: 0.2 }, 5.65)
+    .to(pinEl, { opacity: 1, y: 0, duration: 0.5, ease: 'bounce.out' }, 5.65)
+    .call(sfx('tick', 0.3, 3200), null, 5.7)
+    // la formazione: dalla fila al 4-3-3
+    .to(dots, { attr: { cx: (i, el) => el.dataset.x, cy: (i, el) => el.dataset.y }, duration: 0.8, ease: 'power3.inOut', stagger: 0.05 }, 5.2)
+    // la coreografia: i cartoncini si alzano colonna per colonna e scrivono la N
+    .to(cards, { scaleY: 1, duration: 0.3, ease: 'back.out(2)', stagger: { each: 0.022, grid: [7, 11], from: 'start', axis: 'x' } }, 5.55)
+    .call(sfx('whoosh', 0.6, 0.25), null, 5.55)
+    // il rigore: il portiere va da una parte, la palla dall'altra
+    .to(keeper, { x: -18, rotation: -25, transformOrigin: '50% 100%', duration: 0.45, ease: 'power2.out' }, 6.15)
+    .to(ball, { attr: { cx: 86, cy: 24, r: 3.6 }, duration: 0.42, ease: 'power2.out' }, 6.1)
+    .call(sfx('hit', 0.6, 90), null, 6.1)
+    .call(sfx('roar', 0.5, 1.6), null, 6.5)
+    .to('.act .net', { x: 1.5, y: -1, duration: 0.08, yoyo: true, repeat: 3 }, 6.5)
     // 3 · il tempio: la notte sale dal basso e l'anello dello stadio si disegna
-    .to('.ouv__night', { y: 0, duration: 0.75, ease: 'power3.inOut' }, 8.1)
-    .set(B, { visibility: 'hidden' }, 8.85)
-    .set(C, { visibility: 'visible' }, 8.6)
-    .to('.ouv__bar', { backgroundColor: 'rgba(238,243,248,.16)', duration: 0.3 }, 8.5)
-    .to('.ouv__skip', { backgroundColor: '#eef3f8', color: '#04121c', duration: 0.3 }, 8.5)
-    .to('#ouv-ring', { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut' }, 8.75)
-    .to(C.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.45 }, 9.1)
-    .to(C.querySelectorAll('.ouv__c'), { yPercent: 0, duration: 0.95, ease: 'expo.out', stagger: 0.12 }, 9.15)
-    .to(C.querySelectorAll('.ouv__meta span'), { opacity: 1, y: 0, duration: 0.45, stagger: 0.12 }, 9.9)
-    .to(bar, { scaleX: 1, duration: 12.2, ease: 'none' }, 0)
-    // uscita: sparisce tutto, l'anello si allarga e l'iride si apre sullo stadio vero
-    .addLabel('exit', 12.2)
-    .to(q('.ouv__s, .ouv__skip, .ouv__bar'), { opacity: 0, duration: 0.4, ease: 'power2.in' }, 12.2)
-    .to('.ouv__flood, .pre__stage, .pre__beam', { opacity: 0, duration: 0.01 }, 12.2)
-    .fromTo(pre, { '--hole': '0px' }, { '--hole': `${R}px`, duration: 1.15, ease: 'power2.in' }, 12.5)
-    .call(() => { if (startArrival) startArrival(); }, null, 12.5)
-    .call(playHero, null, 14.2)
+    .call(sfx('whoosh', 0.9, 0.5, false), null, 8.5)
+    .to('.ouv__night', { y: 0, duration: 0.75, ease: 'power3.inOut' }, 8.6)
+    .set(B, { visibility: 'hidden' }, 9.35)
+    .set(C, { visibility: 'visible' }, 9.1)
+    .to('.ouv__bar', { backgroundColor: 'rgba(238,243,248,.16)', duration: 0.3 }, 9.0)
+    .to('.ouv__skip', { backgroundColor: '#eef3f8', color: '#04121c', duration: 0.3 }, 9.0)
+    .to('#ouv-ring', { strokeDashoffset: 0, duration: 1.5, ease: 'power2.inOut' }, 9.25)
+    .to(C.querySelector('.ouv__k'), { opacity: 1, y: 0, duration: 0.45 }, 9.6)
+    .to(C.querySelectorAll('.ouv__c'), { yPercent: 0, duration: 0.95, ease: 'expo.out', stagger: 0.12 }, 9.65)
+    .call(sfx('hit', 0.8, 44), null, 9.66)
+    .call(sfx('hit', 0.6, 50), null, 9.78)
+    .call(sfx('hit', 0.9, 40), null, 9.9)
+    .to(C.querySelectorAll('.ouv__meta span'), { opacity: 1, y: 0, duration: 0.45, stagger: 0.12 }, 10.4)
+    .to(bar, { scaleX: 1, duration: 12.7, ease: 'none' }, 0)
+    // uscita: sparisce tutto, l'anello si allarga e l'iride si apre sullo stadio vero; la folla si sente di colpo
+    .addLabel('exit', 12.7)
+    .to(q('.ouv__s, .ouv__skip, .ouv__bar'), { opacity: 0, duration: 0.4, ease: 'power2.in' }, 12.7)
+    .to('.ouv__flood, .pre__stage, .pre__beam', { opacity: 0, duration: 0.01 }, 12.7)
+    .fromTo(pre, { '--hole': '0px' }, { '--hole': `${R}px`, duration: 1.15, ease: 'power2.in' }, 13.0)
+    .call(sfx('muffle', false, 0.5), null, 13.0)
+    .call(sfx('roar', 0.85, 5), null, 13.05)
+    .call(() => { if (startArrival) startArrival(); else { playHero(); playRest(); } }, null, 13.0)
     .to({}, { duration: 0.1 }, 14.2);
-  const skip = () => { if (tl.time() < tl.labels.exit) tl.seek('exit', false).play(); };
+  const skip = () => { if (tl.time() < tl.labels.exit) tl.seek('exit', true).play(); }; // senza eseguire i suoni saltati
   const onKey = (e) => { if (e.key === 'Escape') skip(); };
   document.getElementById('ouv-skip').addEventListener('click', skip);
   window.addEventListener('keydown', onKey);
@@ -2346,7 +2551,7 @@ if (webglAvailable()) {
 } else {
   noWebGLFallback();
   if (pre) pre.remove();
-  playHero();
+  playHero(); playRest();
   boot([]);
 }
 // lo scroll dentro l'esploratore è gestito dai controlli, non da Lenis

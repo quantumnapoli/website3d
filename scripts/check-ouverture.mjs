@@ -1,4 +1,4 @@
-// Verifica dell'ouverture (Napoli, cosa succede, il tempio), del salto, dell'invito a scorrere e del percorso
+// Verifica del tasto d'ingresso, dell'ouverture (Napoli, cosa succede, il tempio), del salto, dell'invito a scorrere e del percorso
 //
 // Uso: NODE_PATH=$(npm root -g) node scripts/check-ouverture.mjs [--only=desktop|mobile] [--out=dir]
 import { createServer } from 'node:http';
@@ -42,18 +42,24 @@ for (const vp of VPS) {
   // la timeline si ferma appena nasce: in headless il primo controllo arriverebbe ad animazione finita
   await page.addInitScript(() => { let o; Object.defineProperty(window, '__ouv', { configurable: true, get: () => o, set: (v) => { o = v; if (!location.hash) v.pause(); } }); });
   await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  // fine caricamento: il tasto d'ingresso (serve al browser per l'audio)
+  await page.waitForFunction(() => !!window.__gate, null, { timeout: 240000, polling: 500 });
+  ok(`${tag} tasto d'ingresso visibile`, await page.evaluate(() => { const b = document.getElementById('gate-in').getBoundingClientRect(); return !document.getElementById('gate').hidden && b.width > 150 && b.bottom <= innerHeight; }));
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: join(out, `${vp.name}-0-ingresso.png`) });
+  await page.click('#gate-in');
   await page.waitForFunction(() => !!window.__ouv, null, { timeout: 240000, polling: 500 }) /* la timeline GSAP è "thenable": mai restituirla */;
   ok(`${tag} l'ouverture parte dopo il caricamento`, await page.evaluate(() => !document.getElementById('ouv').hidden && document.documentElement.classList.contains('is-ouv')));
   // i tre quadri, fermati a metà: si guarda ogni fotogramma
-  for (const [name, t] of [['1-napoli', 3.0], ['1b-passaggio', 4.2], ['2-cosa-succede', 7.6], ['2b-notte', 8.5], ['3-tempio', 11.8], ['4-iride', 13.2]]) {
-    await page.evaluate((tt) => { window.__ouv.pause(); window.__ouv.seek(tt, false); }, t);
+  for (const [name, t] of [['1-napoli', 2.8], ['1b-passaggio', 3.9], ['2-cosa-succede', 7.6], ['2b-notte', 9.0], ['3-tempio', 12.2], ['4-iride', 13.6]]) {
+    await page.evaluate((tt) => { window.__ouv.pause(); window.__ouv.seek(tt, true); }, t);
     await page.waitForTimeout(400);
     await page.screenshot({ path: join(out, `${vp.name}-${name}.png`) });
   }
   // nessun testo esce dallo schermo
-  for (const [k, t] of [['a', 3.0], ['b', 7.6], ['c', 11.8]]) {
+  for (const [k, t] of [['a', 2.8], ['b', 7.6], ['c', 12.2]]) {
     const r = await page.evaluate(({ k, t }) => {
-      window.__ouv.seek(t, false);
+      window.__ouv.seek(t, true);
       const bad = [...document.querySelectorAll(`.ouv__s--${k} .ouv__k, .ouv__s--${k} .ouv__big, .ouv__s--${k} .ouv__line, .ouv__s--${k} .ouv__h, .ouv__s--${k} li, .ouv__s--${k} .ouv__meta`)]
         .map((e) => { const b = e.getBoundingClientRect(); return { c: e.className, l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), b: Math.round(b.bottom) }; })
         .filter((b) => b.l < 0 || b.r > innerWidth + 1 || b.t < 0 || b.b > innerHeight + 1);

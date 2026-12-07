@@ -163,7 +163,7 @@ export function createLights(model, dot, { hiQ = true } = {}) {
 // tamburo a tempo, ola che passa da un orecchio all'altro, boato, fischio, pallone, cartoncini della coreografia,
 // torce e fumogeni, ronzio del drone, scatto della foto. Il browser lo lascia partire solo dopo un gesto (tocco, clic, tasto).
 export function createSound() {
-  let ctx = null, master, bed, bedF, chantG, roarG, roarF, olaG, olaF, olaPan, droneG, droneO, on = false;
+  let ctx = null, master, fxBus, ouvLP, bed, bedF, chantG, roarG, roarF, olaG, olaF, olaPan, droneG, droneO, on = false;
   let noise = null;
   function noiseBuffer(c, sec = 3) {
     const b = c.createBuffer(2, c.sampleRate * sec, c.sampleRate);
@@ -179,7 +179,11 @@ export function createSound() {
     master = ctx.createGain(); master.gain.value = 0;
     // compressore finale: boati e tamburo non saturano
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
-    master.connect(comp).connect(ctx.destination);
+    // filtro dell'ouverture: la folla si sente ovattata finché lo stadio non compare
+    ouvLP = ctx.createBiquadFilter(); ouvLP.type = 'lowpass'; ouvLP.frequency.value = 18000;
+    master.connect(ouvLP).connect(comp).connect(ctx.destination);
+    // effetti dell'ouverture: non passano dal filtro
+    fxBus = ctx.createGain(); fxBus.gain.value = 0; fxBus.connect(comp);
     noise = noiseBuffer(ctx);
     // brusio di fondo
     bedF = ctx.createBiquadFilter(); bedF.type = 'lowpass'; bedF.frequency.value = 700;
@@ -209,7 +213,7 @@ export function createSound() {
     droneO.connect(dF).connect(am).connect(droneG).connect(master); droneO.start(); trem.start();
   }
   // colpo breve di rumore filtrato: battimano, cartoncino, scoppiettio
-  function burst(when, { gain = 0.25, freq = 1400, q = 0.7, decay = 0.012, len = 0.06, pan = 0 } = {}) {
+  function burst(when, { gain = 0.25, freq = 1400, q = 0.7, decay = 0.012, len = 0.06, pan = 0, bus = null } = {}) {
     const b = ctx.createBuffer(1, Math.max(1, ctx.sampleRate * len), ctx.sampleRate);
     const d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * decay));
@@ -218,7 +222,7 @@ export function createSound() {
     const gN = ctx.createGain(); gN.gain.value = gain;
     let out = s.connect(f).connect(gN);
     if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; out = out.connect(p); }
-    out.connect(master); s.start(when);
+    out.connect(bus || master); s.start(when);
   }
   const clap = (when, gain = 0.25) => burst(when, { gain, pan: (Math.random() - 0.5) * 0.8 });
   // colpo grave: tamburo della curva, calcio al pallone
@@ -237,6 +241,8 @@ export function createSound() {
     if (ctx.state === 'suspended') ctx.resume();
     master.gain.cancelScheduledValues(ctx.currentTime);
     master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.4);
+    fxBus.gain.cancelScheduledValues(ctx.currentTime);
+    fxBus.gain.setTargetAtTime(on ? 0.8 : 0, ctx.currentTime, 0.05);
     notify();
     return on;
   }
@@ -246,6 +252,11 @@ export function createSound() {
     if (autoArmed) return; autoArmed = true;
     const go = (e) => {
       if (skipEl && e.target && skipEl.contains(e.target)) return;
+      // "Entra senza audio": il gesto non accende niente e vale come scelta di chi guarda
+      if (e.target && e.target.closest && e.target.closest('[data-nosound]')) {
+        ['pointerdown', 'keydown', 'touchend'].forEach((ev) => removeEventListener(ev, go, true));
+        userOff = true; return;
+      }
       ['pointerdown', 'keydown', 'touchend'].forEach((e) => removeEventListener(e, go, true));
       if (on || userOff) return;
       setOn(true); intro();
@@ -258,6 +269,39 @@ export function createSound() {
     roarG.gain.setValueAtTime(0, t); roarG.gain.linearRampToValueAtTime(0.75, t + 0.25); roarG.gain.setTargetAtTime(0, t + 0.6, 0.18);
     roarF.frequency.setValueAtTime(420, t); roarF.frequency.linearRampToValueAtTime(950, t + 0.5);
     thump(t + 0.02, { gain: 0.6 }); thump(t + 0.5, { gain: 0.45 });
+  }
+  /* ---------- effetti dell'ouverture ---------- */
+  // folla ovattata (dietro i quadri piatti) oppure aperta (lo stadio è comparso)
+  function muffle(v, tau = 0.6) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    ouvLP.frequency.cancelScheduledValues(t);
+    ouvLP.frequency.setTargetAtTime(v ? 420 : 18000, t, v ? 0.05 : tau);
+  }
+  // soffio filtrato che sale o scende: passaggi tra un quadro e l'altro
+  function whoosh(dur = 0.7, gain = 0.5, up = true) {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime;
+    const s = ctx.createBufferSource(); s.buffer = noise;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(up ? 260 : 2600, t); f.frequency.exponentialRampToValueAtTime(up ? 2600 : 260, t + dur);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(g).connect(fxBus); s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
+  }
+  // colpo di grancassa (lettere, quadri)
+  function hit(gain = 0.55, freq = 58) {
+    if (!ctx || !on) return;
+    const t = ctx.currentTime + 0.01;
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(freq * 2.4, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.07);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g).connect(fxBus); o.start(t); o.stop(t + 0.55);
+  }
+  // scatto secco e chiaro (elementi che compaiono)
+  function tick(gain = 0.22, freq = 2600) {
+    if (!ctx || !on) return;
+    burst(ctx.currentTime + 0.005, { gain, freq, q: 2, decay: 0.006, len: 0.05, pan: (Math.random() - 0.5) * 0.6, bus: fxBus });
   }
   function roar(level = 1, dur = 4) {
     if (!ctx || !on) return;
@@ -408,7 +452,7 @@ export function createSound() {
     }
   }
   return {
-    toggle, armAuto, roar, whistle, kick, net, post, heart, cards, flares, drone, shutter, announce, loadSprite, clip, update,
+    toggle, armAuto, muffle, whoosh, hit, tick, roar, whistle, kick, net, post, heart, cards, flares, drone, shutter, announce, loadSprite, clip, update,
     onChange: (fn) => listeners.add(fn),
     get on() { return on; },
   };
