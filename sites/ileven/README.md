@@ -717,6 +717,15 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
 - Verifica in Chromium con iPhone 13 emulato e audio bloccato: la porta resta finché non si tocca, dopo "Entra" il
   video respira e lo scroll lo comanda; nessun errore JS. Safari vero non è disponibile qui: va riprovato su iPhone.
 
+### iPhone, secondo giro: il video non si disegna
+
+- Lo screenshot da iPhone mostra le frasi e la barra (quindi il JavaScript gira) ma il video nero, senza nemmeno il
+  primo fotogramma. Ora il primo fotogramma sta anche **sotto** il video, come sfondo dello stage, e il video non ha
+  più uno sfondo proprio: dove Safari non disegna il video si vede l'immagine, non il nero.
+- Diagnostica per il telefono: aprendo il sito con `?debug` nell'indirizzo compare in alto un riquadro con lo stato
+  del video (readyState, errore, play() riuscito o rifiutato, tempo), le misure dello schermo e del prologo e gli
+  errori JS (`js/debug.js`, caricato solo con `?debug`). Serve a leggere da uno screenshot cosa fa Safari su iPhone.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

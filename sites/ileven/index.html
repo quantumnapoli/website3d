@@ -22,6 +22,8 @@
         window.__bootSafety = setTimeout(function () { d.classList.remove('booting'); }, 6000);
       }
     } catch (e) {}
+    // diagnostica su telefono: ?debug nell'indirizzo
+    if (/[?&]debug\b/.test(location.search)) document.write('<script src="js/debug.js"><\/script>');
   })(document.documentElement)</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ileven — Consulenza tecnologica per sistemi che non si fermano</title>

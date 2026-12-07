@@ -165,7 +165,8 @@ em { font-style: normal; color: var(--orange); }
 .prologue { display: none; }
 .js .prologue { display: block; position: relative; z-index: 3; height: 100vh; height: 100lvh; background: var(--ink); overflow: hidden; }
 .prologue__stage { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
-.prologue__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--ink); }
+/* senza sfondo proprio: sotto c'è il primo fotogramma (sfondo dello stage), visibile finché il video non disegna */
+.prologue__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: transparent; }
 /* il video si dissolve in particelle lungo una linea parallela alle barre del segno (−26°): qui il bordo che brucia */
 .prologue__burn { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen;
   background: linear-gradient(116deg, transparent calc(var(--burn, 0%) - 7%), rgba(246, 109, 1, 0.55) calc(var(--burn, 0%) - 1%), rgba(255, 214, 170, 0.9) var(--burn, 0%), rgba(246, 109, 1, 0.4) calc(var(--burn, 0%) + 2%), transparent calc(var(--burn, 0%) + 6%)); }

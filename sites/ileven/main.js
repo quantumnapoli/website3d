@@ -274,6 +274,11 @@ if (pro) {
   const tall = window.innerWidth < window.innerHeight;
   vid.poster = tall ? vid.dataset.posterM : vid.dataset.poster;
   vid.src = tall ? vid.dataset.srcM : vid.dataset.src;
+  // il primo fotogramma sta anche sotto il video, come sfondo: dove il browser non disegna ancora il video (Safari su
+  // iPhone prima dello sblocco) si vede l'immagine, mai il nero
+  const stage = $('[data-prologue-stage]');
+  stage.style.background = `#060a12 url("${vid.poster}") center / cover no-repeat`;
+  window.__ileven = { st: () => proST, play: '' }; // per js/debug.js (?debug)
   // riquadro del segno nell'ultimo fotogramma (1920x1080: x 702..1224, y 232..789), in frazioni (x0, y0, x1, y1);
   // nel taglio verticale (crop 810x1080 da x 555) x' = (x - 555) / 810
   const BOX = tall ? [0.1815, 0.2148, 0.8259, 0.7306] : [0.3656, 0.2148, 0.6375, 0.7306];
@@ -306,7 +311,8 @@ if (pro) {
   const unlock = () => {
     if (unlocked) return;
     const pr = vid.play();
-    if (pr && pr.then) pr.then(() => { unlocked = true; vid.pause(); }, () => {});
+    window.__ileven.play = 'in corso';
+    if (pr && pr.then) pr.then(() => { unlocked = true; vid.pause(); window.__ileven.play = 'ok'; }, (e) => { window.__ileven.play = 'rifiutato: ' + e.name; });
     else { unlocked = true; vid.pause(); }
   };
   if (matchMedia('(pointer: coarse)').matches) {
