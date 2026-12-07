@@ -240,7 +240,7 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .bar__walk { display: inline-flex; align-items: center; gap: 9px; }
 .bar__walk[aria-pressed='true'] { background: var(--fg); color: #fff; }
 .bar__walk[aria-pressed='true'] i { background: var(--accent); border-color: var(--accent); }
-.hint { position: fixed; z-index: 6; right: var(--pad); bottom: calc(var(--pad) * .9); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: min(520px, 60vw); margin: 0; padding: 0; list-style: none; pointer-events: none; transition: opacity .6s var(--ease), transform .6s var(--ease); }
+.hint { position: fixed; z-index: 6; right: var(--pad); bottom: calc(var(--pad) * .9); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: min(520px, calc(100vw - min(560px, 92vw) - var(--pad) * 3)); margin: 0; padding: 0; list-style: none; pointer-events: none; transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .hint li { display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px 6px 6px; font-size: 13px; color: var(--fg); background: var(--surface); border-radius: 999px; backdrop-filter: blur(12px); white-space: nowrap; }
 .hint kbd { padding: 3px 7px; font: 600 12px/1 var(--font); color: #fff; background: var(--fg); border-radius: 999px; }
 .is-learned .hint, .is-playing .hint, [data-stop]:not([data-stop='intro']):not([data-stop='']) .hint { opacity: 0; transform: translateY(8px); }
@@ -248,6 +248,11 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .tip { position: fixed; z-index: 8; left: 0; top: 0; margin: 0; padding: 7px 12px; font-size: 13px; font-weight: 600; color: #fff; background: var(--fg); border-radius: 999px; white-space: nowrap; pointer-events: none; opacity: 0; transform: translate3d(-200px, -200px, 0); transition: opacity .2s; }
 .tip.is-on { opacity: 1; }
 @media (hover: none) { .tip { display: none; } }
+
+@media (min-width: 900px) and (max-width: 1279px) {
+  /* il cartello di benvenuto occupa il basso a sinistra: i puntini delle aree tornano quando si entra in un'area */
+  [data-stop='intro'] .foot { opacity: 0; }
+}
 
 /* ---------- telefono ---------- */
 @media (max-width: 899px) {

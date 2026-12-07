@@ -194,7 +194,7 @@ async function start() {
 
   /* ---------------- navigazione: controlli liberi + voli verso le aree ---------------- */
   // il loft: pareti a x = ±8 e z = -5.5, alte 4.2; davanti (z > 3.5) la stanza è aperta come in un plastico
-  const rig = createRig({ bounds: { minX: -7.9, maxX: 7.9, minZ: -5.45, maxZ: 5.4, maxY: 3.6, wallTop: 4.35, wallX: 7.85, wallZ: 5.35, sideEndZ: 3.6 }, maxR: 46 });
+  const rig = createRig({ bounds: { minX: -7.9, maxX: 7.9, minZ: -5.45, maxZ: 5.4, maxY: 3.6, wallTop: 4.35, wallX: 7.85, wallZ: 5.35, sideEndZ: 3.6, thetaMax: 1.05 }, maxR: 46 });
   const nav = { s: 0, active: -1, flight: null };
   rig.st.maxR = Math.max(46, poses[0].pos.distanceTo(poses[0].look) * 1.25, poses[N - 1].pos.distanceTo(poses[N - 1].look) * 1.25);
 

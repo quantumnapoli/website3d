@@ -24,6 +24,13 @@ export function createRig({ bounds, minR = 0.04, maxR = 40, eye = 1.6 }) {
     goal.target.x = clamp(goal.target.x, b.minX + m, b.maxX - m);
     goal.target.z = clamp(goal.target.z, b.minZ + m, b.maxZ - m);
     goal.target.y = st.walk ? st.eye : clamp(goal.target.y, 0, b.maxY);
+    // da fuori il loft si guarda solo dal lato aperto: dietro le pareti si vedrebbe solo il loro retro.
+    // Da vicino (dentro la stanza) il giro è completo: le pareti fanno da collider
+    if (!st.walk) {
+      const s = clamp((goal.r - 5) / 5, 0, 1), lim = Math.PI - (Math.PI - b.thetaMax) * s * s * (3 - 2 * s);
+      const base = Math.round(goal.theta / TAU) * TAU;
+      goal.theta = base + clamp(goal.theta - base, -lim, lim);
+    }
   }
 
   // posa da (posizione, punto guardato)
