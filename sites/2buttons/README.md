@@ -10,6 +10,32 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (10 dicembre 2026): Mondi nascosti, parole senza sovrapporsi, barra con i bottoni, aree a particelle — branch `2buttons-minimal`
+
+> Inoltre c'è tutta questa parte che è ormai duplicata, perché ce l'abbiamo anche sopra. Quindi, toglila o nascondila: vediamo se ci serve per altro.
+> In quest'area, non mi piace che le scritte si sovrappongano: fermarsi, condividere e così via. Sotto potremmo mettere lo scrolling con i bottoni che abbiamo tolto nell'area precedente.
+> Inoltre, non mi piace che lo sfondo sia pieno. Va bene rosso, va bene blu, ma deve mantenere lo stile particellare.
+
+(Con due screenshot: la sezione "04 Mondi · Quattro mondi possibili" con la bottiglia a particelle e la barra con i
+due bottoni in basso; l'area di "fermarsi." nel manifesto.)
+
+Come è stata applicata:
+
+1. **Mondi nascosti, non cancellati.** La sezione `#territori` resta nell'HTML con `hidden` (commento "04 MONDI:
+   nascosta"): niente scena, fermate, link "Mondi" nella barra in alto e nella barra del menu. Per riaccenderla basta
+   togliere `hidden` (e rimettere il link nella nav). Con i Mondi fuori, la numerazione torna in fila senza doppioni:
+   02 Manifesto, 03 Cosa possiamo creare, **04 Lavori** (prima era un secondo 03), 05 Metodo, 06 Percorso,
+   07 Collaborazioni.
+2. **Le parole non si sovrappongono più.** Nel cambio la parola vecchia esce del tutto (0,3 s) e solo dopo sale la
+   nuova: verificato a metà animazione, in nessun istante si vedono due parole.
+3. **La barra con i due bottoni** dei Mondi è ora in fondo al manifesto, al posto della linea di avanzamento: il
+   bottone blu resta all'inizio, il rosso segue la punta e avanza di un tratto a ogni blocco (sette tratti).
+4. **Aree a particelle, niente fondo pieno.** Le quattro aree non sono più riempite di colore: sono un campo di
+   migliaia di punti (blu, rosso, quasi spenti nell'area delle parole, metà blu e metà rosso nell'area del tasto) con
+   sotto solo una velatura leggera del colore. Al cambio d'area ogni punto cambia colore per conto suo con un piccolo
+   salto, in un'onda che sale dal basso (scende, risalendo); i punti respirano e si scostano dal puntatore. Dietro si
+   vedono la polvere e le sfere del sito. Il campo si disegna solo mentre il manifesto è sullo schermo.
+
 ### Revisione del committente (9 dicembre 2026, notte): via Testudo Guscio, perché i siti online non hanno il video — branch `2buttons-minimal`
 
 > Devi togliere Testudo guscio tra gli esperimenti e mi devi dire perché non si vede nessuno dei video dei siti fatti.

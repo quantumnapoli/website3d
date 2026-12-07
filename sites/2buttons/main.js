@@ -1659,7 +1659,7 @@ function setupDock() {
   if ($('.dock')) return;
   const S2 = [['#top', 'Home'], ['#manifesto', 'Manifesto'], ['#categorie', 'What we make'], ['#esperienze', 'Work'],
     ['#territori', 'Worlds'], ['#metodo', 'Method'], ['#percorso', 'Journey'], ['#contatti', 'Contact']]
-    .map(([id, name]) => ({ id, name: T(name), el: id === '#top' ? null : $(id) })).filter((s) => s.id === '#top' || s.el);
+    .map(([id, name]) => ({ id, name: T(name), el: id === '#top' ? null : $(id) })).filter((s) => s.id === '#top' || (s.el && !s.el.hidden));
   const dock = document.createElement('nav');
   dock.className = 'dock';
   dock.setAttribute('aria-label', T('Page sections'));
@@ -1822,6 +1822,120 @@ function splitWords(el, cls = 'w') {
 }
 
 // nuvola di particelle dei territori (canvas 2D): quattro forme in 3D, una per territorio, che si trasformano l'una nell'altra
+// campo di particelle delle aree del manifesto (revisione del committente: "va bene rosso, va bene blu, ma deve
+// mantenere lo stile particellare"). Al posto del fondo pieno, migliaia di punti su una griglia mossa: blu, rosso, quasi
+// spenti (l'area nera) o metà e metà. Al cambio d'area ogni punto cambia colore per conto suo con un piccolo salto,
+// in un'onda che sale (o scende, risalendo); i punti respirano e si scostano dal puntatore.
+function fieldDots(canvas) {
+  const ctx = canvas.getContext('2d');
+  const COL = {
+    blue: [THEMES.blue.c1, THEMES.blue.c2, THEMES.blue.glow],
+    red: [THEMES.red.c1, THEMES.red.c2, THEMES.red.glow],
+    dim: ['rgba(243,242,238,.07)', 'rgba(243,242,238,.13)', 'rgba(243,242,238,.3)'],
+  };
+  const KEYS = ['blue', 'red', 'dim'];
+  const ALPHA = [0.95, 0.9, 0.95];
+  let W = 0, H = 0, dpr = 1, P = [], run = false, raf = 0, area = -1, dirNow = 1;
+  // sotto i punti una velatura leggera del colore (mai un fondo pieno): sfuma dall'area vecchia alla nuova
+  const tint = { from: -1, to: -1, t0: 0 };
+  const drawTint = (a, k) => {
+    if (a < 0 || a === 2 || k <= 0) return;
+    const th = current || 'blue', ot = THEMES[th].other;
+    ctx.globalAlpha = 0.2 * k;
+    if (a === 3) {
+      ctx.fillStyle = THEMES.blue.c2; ctx.fillRect(0, 0, W / 2, H);
+      ctx.fillStyle = THEMES.red.c2; ctx.fillRect(W / 2, 0, W / 2, H);
+    } else { ctx.fillStyle = THEMES[a === 0 ? th : ot].c2; ctx.fillRect(0, 0, W, H); }
+    ctx.globalAlpha = 1;
+  };
+  const mouse = { x: -1e4, y: -1e4 };
+  // colore d'arrivo di un punto: 0 blu, 1 rosso, 2 spento
+  const target = (a, x) => {
+    const th = current || 'blue', ot = THEMES[th].other;
+    if (a === 0) return KEYS.indexOf(th);
+    if (a === 1) return KEYS.indexOf(ot);
+    if (a === 2) return 2;
+    return x < W / 2 ? 0 : 1;
+  };
+  const build = () => {
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (!W || !H) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    const sp = W > 760 ? 7 : 6;
+    P = [];
+    for (let y = sp / 2; y < H; y += sp) {
+      for (let x = sp / 2; x < W; x += sp) {
+        const r = Math.random();
+        // tre gruppi: tanti punti scuri del colore pieno, una parte più chiara, pochi lucenti
+        const g = r < 0.62 ? 0 : r < 0.92 ? 1 : 2;
+        const px = x + (Math.random() - 0.5) * sp * 0.9, py = y + (Math.random() - 0.5) * sp * 0.9;
+        const c = area < 0 ? 2 : target(area, px);
+        P.push({ x: px, y: py, s: (g === 2 ? 1.1 : 1.5) + Math.random() * 1.5, g, ph: Math.random() * 6.283, from: c, to: c, t0: 0 });
+      }
+    }
+  };
+  const lists = Array.from({ length: 9 }, () => []);
+  const frame = (now) => {
+    raf = run ? requestAnimationFrame(frame) : 0;
+    if (!P.length) build();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const tk = Math.min(1, Math.max(0, (now - tint.t0) / 900));
+    drawTint(tint.from, 1 - tk); drawTint(tint.to, tk);
+    lists.forEach((l) => { l.length = 0; });
+    const t = now * 0.001, mx = mouse.x, my = mouse.y, R = 130;
+    for (let i = 0; i < P.length; i++) {
+      const p = P[i];
+      // dopo il suo istante il punto ha il colore nuovo; per 0,45 s fa un piccolo salto (più grande e un po' su)
+      const k = (now - p.t0) / 450;
+      const c = k < 0 ? p.from : p.to;
+      if (c === 2 && p.g === 0 && k > 1) continue; // nell'area nera quasi tutti i punti scompaiono
+      let x = p.x + Math.sin(t * 0.7 + p.ph) * 1.4, y = p.y + Math.cos(t * 0.9 + p.ph * 1.3) * 1.4, s = p.s;
+      if (k >= 0 && k < 1) { const b = Math.sin(k * Math.PI); s *= 1 + b * 1.6; y -= b * 6 * dirNow; }
+      const dx = x - mx, dy = y - my;
+      if (dx > -R && dx < R && dy > -R && dy < R) {
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < R && d > 0.01) { const f = (1 - d / R) ** 2 * 22; x += (dx / d) * f; y += (dy / d) * f; }
+      }
+      lists[c * 3 + p.g].push(x, y, s);
+    }
+    for (let b = 0; b < 9; b++) {
+      const L = lists[b];
+      if (!L.length) continue;
+      const key = KEYS[(b / 3) | 0], g = b % 3;
+      ctx.fillStyle = COL[key][g];
+      ctx.globalAlpha = key === 'dim' ? 1 : ALPHA[g];
+      ctx.beginPath();
+      for (let j = 0; j < L.length; j += 3) ctx.rect(L[j] - L[j + 2] / 2, L[j + 1] - L[j + 2] / 2, L[j + 2], L[j + 2]);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  };
+  window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
+  window.addEventListener('resize', () => { P = []; });
+  return {
+    paint(a, dir = 1) {
+      if (!P.length) build();
+      const now = performance.now(), first = area < 0;
+      area = a; dirNow = dir;
+      tint.from = first ? -1 : tint.to; tint.to = a; tint.t0 = first ? now - 1000 : now;
+      P.forEach((p) => {
+        const nc = target(a, p.x);
+        // il colore che si vede in questo momento diventa la partenza (anche a metà di un'altra onda)
+        p.from = now < p.t0 ? p.from : p.to;
+        p.to = nc;
+        const yy = dir > 0 ? 1 - p.y / H : p.y / H;
+        p.t0 = first ? now - 1000 : now + yy * 620 + Math.random() * 260;
+      });
+    },
+    run(on) {
+      run = on;
+      if (on && !raf) raf = requestAnimationFrame(frame);
+    },
+  };
+}
 function serviceDots(canvas) {
   const ctx = canvas.getContext('2d');
   const n = isMobile ? 1700 : 3400;
@@ -1968,64 +2082,52 @@ function setupSections() {
       const letters = $$('.pl > span', prom);
       const verbs = $$('.mf__v', mf);
       const F = (k) => $(`.mf__f--${k}`, mf);
-      const oa = $('.mf__orbs .oa', mf), ob = $('.mf__orbs .ob', mf);
-      // posizioni delle due sfere rispetto al centro dello schermo (in frazioni di larghezza e altezza)
-      const orbsTo = (tl, at, [ax, ay], [bx, by], dur = 0.6) => tl
-        .to(oa, { x: () => ax * window.innerWidth, y: () => ay * window.innerHeight, duration: dur, ease: 'power2.inOut' }, at)
-        .to(ob, { x: () => bx * window.innerWidth, y: () => by * window.innerHeight, duration: dur, ease: 'power2.inOut' }, at);
       const wide = window.innerWidth > 760;
       gsap.set($$('.mf__f', mf), { autoAlpha: 0 });
       gsap.set(verbs, { yPercent: 105, autoAlpha: 0 });
-      gsap.set([oa, ob], { x: 0, y: 0 });
       ScrollTrigger.create({ trigger: mf, start: 'top top', end: 'bottom bottom', pin: '.mf__stage', pinSpacing: false });
+      ScrollTrigger.create({ trigger: mf, start: 'top bottom', end: 'bottom top', onToggle: (self) => dots.run(self.isActive) });
       // A SCATTI, non in scrub. Revisione del committente: quattro aree, ognuna col suo colore a tutto schermo
       // (tema, l'altro colore, nero, i due colori dei bottoni affiancati); il colore nuovo sale come una tenda
       // nel verso dello scroll. Uno scroll = un blocco (il blocco degli scatti è in setupSnap).
       const fields = $('.mf__fields', mf), vn = $('.js-vn', mf);
+      const dotsCv = document.createElement('canvas');
+      dotsCv.className = 'mf__dots';
+      fields.append(dotsCv);
+      const dots = fieldDots(dotsCv);
+      // la barra con i due bottoni (spostata qui dai Mondi): il blu resta all'inizio, il rosso segue la punta
+      const bar = $('.mf__prog', mf), barOb = $('.ob', bar);
       const steps = [];
-      const P2 = (a, b) => [a, b];
-      steps.push({ f: 'promise', area: 0, orbs: wide ? P2([-0.4, 0.05], [0.4, 0.05]) : P2([-0.3, 0.26], [0.3, 0.26]),
+      steps.push({ f: 'promise', area: 0,
         in: () => {
           gsap.fromTo(shuffle([...letters]), { yPercent: -130, rotation: () => (Math.random() - 0.5) * 40, rotationX: -80, autoAlpha: 0 },
             { yPercent: 0, rotation: 0, rotationX: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', stagger: 0.014, overwrite: true });
           scramble(letters.filter((l) => l.closest('em')), 0.8, 0.35);
         } });
-      steps.push({ f: 'lead', area: 1, orbs: wide ? P2([-0.44, -0.3], [0.44, 0.3]) : P2([-0.34, -0.3], [0.34, 0.3]),
+      steps.push({ f: 'lead', area: 1,
         in: () => gsap.fromTo(leadW, { opacity: 0, yPercent: 90, rotationX: -75, filter: 'blur(8px)' },
           { opacity: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: 0.03, overwrite: true,
             onComplete: () => gsap.set(leadW, { clearProps: 'filter' }) }) });
-      // le quattro parole: una sola alla volta, in una riga a maschera. La nuova sale da sotto (o scende, tornando
-      // indietro) e spinge fuori la vecchia: lo scorrimento si vede, ma la parola leggibile è sempre una
-      const vPos = wide
-        ? [[[-0.36, -0.3], [0.36, 0.3]], [[-0.4, 0.28], [0.4, -0.28]], [[-0.3, -0.34], [0.3, 0.34]], [[-0.42, 0.1], [0.42, -0.1]]]
-        : [[[-0.34, -0.3], [0.34, 0.32]], [[-0.36, 0.3], [0.36, -0.3]], [[-0.3, -0.32], [0.3, 0.32]], [[-0.38, 0.28], [0.38, -0.28]]];
-      verbs.forEach((v, k) => steps.push({ f: 'verbs', area: 2, orbs: vPos[k], verb: k,
+      // le quattro parole: una sola alla volta, in una riga a maschera. Revisione del committente: mai due parole
+      // insieme. Prima la vecchia esce del tutto (in alto, o in basso risalendo), poi la nuova sale da sotto
+      verbs.forEach((v, k) => steps.push({ f: 'verbs', area: 2, verb: k,
         in: (dir = 1) => {
           vn.textContent = String(k + 1).padStart(2, '0');
-          verbs.forEach((x, j) => {
-            if (j === k) gsap.fromTo(x, { yPercent: dir > 0 ? 105 : -105, autoAlpha: 1 }, { yPercent: 0, duration: 0.75, ease: 'expo.out', overwrite: true });
-            else if (gsap.getProperty(x, 'autoAlpha') > 0) gsap.to(x, { yPercent: dir > 0 ? -105 : 105, duration: 0.45, ease: 'power3.in', overwrite: true, onComplete: () => gsap.set(x, { autoAlpha: 0 }) });
-          });
+          const out = verbs.filter((x, j) => j !== k && gsap.getProperty(x, 'autoAlpha') > 0);
+          out.forEach((x) => gsap.to(x, { yPercent: dir > 0 ? -105 : 105, duration: 0.3, ease: 'power3.in', overwrite: true, onComplete: () => gsap.set(x, { autoAlpha: 0 }) }));
+          gsap.fromTo(verbs[k], { yPercent: dir > 0 ? 105 : -105, autoAlpha: 0 },
+            { yPercent: 0, autoAlpha: 1, duration: 0.7, ease: 'expo.out', delay: out.length ? 0.32 : 0, overwrite: true,
+              onStart: () => gsap.set(verbs[k], { autoAlpha: 1 }) });
         } }));
-      steps.push({ f: 'cta', area: 3, orbs: wide ? P2([-0.25, 0], [0.25, 0]) : P2([-0.25, -0.16], [0.25, -0.16]),
+      steps.push({ f: 'cta', area: 3,
         in: () => gsap.fromTo($('.mf__f--cta .cta', mf), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', overwrite: true }) });
-      // i colori delle quattro aree
-      const areaBg = (a) => {
-        const th = THEMES[current || 'blue'], ot = THEMES[th.other];
-        return [th.c2, ot.c2, '#060607', `linear-gradient(90deg, ${THEMES.blue.c2} 50%, ${THEMES.red.c2} 50%)`][a];
-      };
+      // i colori delle quattro aree (tema, l'altro colore, quasi spento, blu e rosso affiancati), fatti di particelle
       let areaNow = -1;
       const paintArea = (a, dir) => {
         if (a === areaNow) return;
         areaNow = a;
         mf.dataset.area = a;
-        const el = document.createElement('div');
-        el.className = 'mf__field';
-        el.style.background = areaBg(a);
-        fields.append(el);
-        gsap.fromTo(el, { clipPath: dir > 0 ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' },
-          { clipPath: 'inset(0% 0% 0% 0%)', duration: reducedMotion ? 0.01 : 0.7, ease: 'power3.inOut',
-            onComplete: () => { while (fields.firstChild && fields.firstChild !== el) fields.firstChild.remove(); } });
+        dots.paint(a, dir);
       };
       const N = steps.length;
       const STEP = isMobile ? 55 : 70; // vh di scroll per blocco: circa il 2% della pagina
@@ -2040,7 +2142,8 @@ function setupSections() {
         if (prev && (!st || prev.f !== st.f)) gsap.to(F(prev.f), { autoAlpha: 0, y: dir > 0 ? -40 : 40, filter: 'blur(6px)', duration: 0.35, ease: 'power2.in', overwrite: true });
         const eyeNew = k <= 1 ? eyeTxt : 'Manifesto';
         if (eye.dataset.t !== eyeNew) { eye.dataset.t = eyeNew; scramble([eye], 0.5); }
-        gsap.to('.mf__prog i', { scaleX: (k + 1) / N, duration: 0.5, ease: 'power3.out', overwrite: true });
+        gsap.to($('.mf__fill', bar), { scaleX: (k + 1) / N, duration: 0.7, ease: 'power3.inOut', overwrite: true });
+        gsap.to(barOb, { x: () => bar.offsetWidth * (k + 1) / N, duration: 0.7, ease: 'power3.inOut', overwrite: true });
         if (!st) { gsap.to(fields, { autoAlpha: 0, duration: 0.4, overwrite: true }); areaNow = -1; return; }
         if (!prev || prev.f !== st.f) {
           gsap.fromTo(F(st.f), { autoAlpha: 0, y: dir > 0 ? 40 : -40, filter: 'blur(6px)' },
@@ -2049,7 +2152,6 @@ function setupSections() {
         } else st.in(dir);
         gsap.to(fields, { autoAlpha: 1, duration: 0.3, overwrite: true });
         paintArea(st.area, dir);
-        orbsTo(gsap.timeline(), 0, st.orbs[0], st.orbs[1], 0.7);
         sfx.change(k, dir, current || 'blue');
       };
       ScrollTrigger.create({ trigger: mf, start: 'top 55%', end: 'bottom bottom', invalidateOnRefresh: true,
@@ -2066,7 +2168,7 @@ function setupSections() {
 
   // marquee legati allo scroll (024): le righe scorrono in versi opposti
   if (!reducedMotion) {
-    $$('.mq__row').forEach((row) => {
+    $$('.mq__row').filter((row) => !row.closest('[hidden]')).forEach((row) => {
       const rev = row.classList.contains('mq__row--r');
       gsap.fromTo(row, { xPercent: rev ? -30 : 0 }, { xPercent: rev ? 0 : -30, ease: 'none',
         scrollTrigger: { trigger: row.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -2245,8 +2347,10 @@ function setupSections() {
 
   // 04 TERRITORI — scena pinnata: titoli che ruotano in 3D (031), indice e contatore,
   // e una nuvola di particelle che prende una forma diversa per ogni territorio
-  snapEl($('.wd__intro'), 0.08);
-  const svx = $('.svx');
+  // la sezione è nascosta (revisione del committente): niente scena né fermate finché resta nascosta
+  const wdOn = !!$('#territori') && !$('#territori').hidden;
+  if (wdOn) snapEl($('.wd__intro'), 0.08);
+  const svx = wdOn ? $('.svx') : null;
   if (svx && !reducedMotion) {
     const titles = $$('.svx__t', svx), texts = $$('.svx__x', svx), items = $$('.svx__index li', svx);
     const cur = $('.svx__cur', svx);

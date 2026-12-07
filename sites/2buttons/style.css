@@ -286,7 +286,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .mf.is-pinned .mf__verbs { display: grid; perspective: 1000px; font-size: clamp(35px, 7.98vw, 150px); line-height: .9; letter-spacing: 0; }
 .mf.is-pinned .mf__v { grid-area: 1 / 1; transform-origin: 50% 50% -.5em; backface-visibility: hidden; white-space: nowrap; }
 .mf.is-pinned .mf__prog { display: block; position: absolute; left: var(--pad); right: var(--pad); bottom: 5vh; height: 2px; background: rgb(243 242 238 / .2); }
-.mf.is-pinned .mf__prog i { position: absolute; inset: 0; background: var(--paper); transform: scaleX(0); transform-origin: left; }
+.mf.is-pinned .mf__prog .mf__fill { position: absolute; inset: 0; background: var(--paper); transform: scaleX(0); transform-origin: left; }
+.mf__prog .oa, .mf__prog .ob { --orb: 30px; left: -15px; top: -15px; }
 
 /* 03 Categorie. Senza WebGL o con movimento ridotto: un elenco di nomi grandi con la loro frase.
    Con WebGL (.is-gl): una scena pinnata a tutto schermo, il vetro liquido e i nomi giganti nel canvas (glass.js);
@@ -1014,7 +1015,8 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
 
 /* REVISIONE: il racconto in quattro aree colorate, uno scroll per blocco */
 .mf__fields { position: absolute; inset: 0; pointer-events: none; }
-.mf__field { position: absolute; inset: 0; }
+.mf__dots { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wd[hidden] { display: none !important; }
 .mf:not(.is-pinned) .mf__fields { display: none; }
 .mf.is-pinned .mf__stage { color: #f3f2ee; }
 .mf__lead { max-width: 20ch; font-size: clamp(24px, 3.6vw, 60px); line-height: 1.04; }
