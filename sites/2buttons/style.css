@@ -1103,3 +1103,25 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
   .dpx__h { font-size: clamp(52px, 15vw, 84px); }
   .dpx.is-pinned .dpx__syn { top: 42%; font-size: clamp(28px, 8.4vw, 42px); }
 }
+
+/* ultima area del manifesto: "Scopri cosa possiamo fare", grande, verso le categorie */
+.mf__go { display: inline-flex; flex-direction: column; align-items: center; gap: 4vh; color: #f3f2ee; text-decoration: none; perspective: 700px; }
+.mf__go-t { font: 400 clamp(44px, 7.4vw, 140px)/.95 var(--font); letter-spacing: 0; text-align: center; text-wrap: balance; max-width: 12ch; }
+.mf__go-t .pw { display: inline-block; white-space: nowrap; }
+.mf__go-t .pc { display: inline-block; transform-origin: 50% 50% -0.3em; }
+.mf__go-a { display: grid; place-items: center; width: clamp(64px, 6vw, 96px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgb(243 242 238 / .5);
+  transition: background .4s var(--ease), border-color .4s var(--ease); }
+.mf__go-a svg { width: 34%; height: 34%; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.mf__go:hover .mf__go-a, .mf__go:focus-visible .mf__go-a { background: #f3f2ee; border-color: #f3f2ee; color: #0a1862; }
+.mf__go:focus-visible { outline: none; }
+.mf__go:focus-visible .mf__go-t { text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: 2px; }
+
+/* categorie: il nome gigante in HTML, lettera per lettera, dietro il vetro */
+.cx__big { position: absolute; inset: 0; z-index: 0; pointer-events: none; perspective: 1100px; }
+.cx__bn { position: absolute; font-family: Gatega, 'Helvetica Neue', Arial, sans-serif; font-weight: 700; letter-spacing: 0; white-space: nowrap;
+  text-align: center; color: #f3f2ee; }
+.cx__bl { display: block; }
+.cx__bn .pw { display: inline-block; }
+.cx__bn .pc { display: inline-block; transform-origin: 50% 50% -0.35em; backface-visibility: hidden; }
+.cx.is-gl .cx__txt .w { display: inline-block; }
+.cx.is-gl.is-drag .cx__gl { cursor: grabbing; }

@@ -10,6 +10,45 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (10 dicembre 2026, notte): fondo blu animato, "Scopri cosa possiamo fare", categorie lettera per lettera — branch `2buttons-minimal`
+
+> ma fa cagare, Crea uno sfondo animato ma leggero: un blu con particelle in movimento, con cui si possa anche interagire, senza esagerare.
+>
+> Inoltre, nell'ultima slide la scritta "Scopri cosa possiamo fare" non va bene.
+>
+> No, la seconda nemmeno va bene. "Scopri cosa possiamo fare" deve portare alle categorie, quindi subito dopo. E le categorie si devono animare. Sono tutte animazioni GSAP che devono essere fatte molto fighe.
+>
+> Inoltre, quando passi da una categoria all'altra, quasi non si nota il passaggio, quindi non va bene. Devi fare un cambio di lettera per lettera e anche l'elemento in 3D che sta sopra si deve poter muovere. Crea qualcosa di straordinario.
+
+(Con due screenshot: l'area blu granulosa di "Crea qualcosa di cui parleranno" e l'ultima area blu/rossa con il tasto a
+pillola "Scopri cosa possiamo fare".)
+
+Come è stata applicata:
+
+1. **Fondo animato leggero** (`fieldDots` in `main.js`, usato dal manifesto e da Strategy/Execution). Via la grana
+   fitta: ora è un gradiente morbido del colore dell'area (blu, rosso, blu notte per le parole) con un paio di
+   centinaia di particelle luminose che vagano su una corrente lenta. Il puntatore le scosta con un piccolo vortice,
+   le collega con fili sottili e porta un alone di luce; anche il centro del gradiente lo segue appena. Al cambio
+   d'area il colore nuovo sale come una tenda e le particelle prendono una spinta. Sul telefono niente interazione col
+   dito (scorre la pagina). Le due sfere-bottone sono disegnate sopra il fondo (sulla barra del manifesto e nella scena
+   Strategy/Execution), fatte di punti che girano con un alone.
+2. **Ultima slide.** Tolti il fondo diviso blu/rosso e il tasto a pillola: "Scopri cosa possiamo fare" è una scritta
+   grande, su fondo blu, le cui lettere salgono girando una dopo l'altra, con sotto un cerchio con la freccia; al
+   passaggio del mouse le lettere fanno un'onda e la freccia rimbalza. **Porta alle categorie** (`#categorie`), la
+   sezione subito dopo (verificato: il clic arriva alla prima categoria).
+3. **Categorie lettera per lettera** (`main.js`, `glass.js`). Il nome gigante ora è HTML, alla stessa misura e nella
+   stessa posizione del testo che il vetro rifrange (il vetro continua a piegarlo e a scomporlo nei colori). Nel
+   cambio ogni lettera del nome vecchio si ribalta via verso l'alto una dopo l'altra; quelle del nuovo arrivano
+   ribaltandosi dal basso, passano per simboli a caso e per il blu e il rosso dei bottoni e si fissano bianche
+   (risalendo, al contrario). La frase della categoria entra parola per parola, girando e mettendosi a fuoco.
+4. **Il vetro si muove.** A ogni cambio fa un giro intero su sé stesso, si stringe e vola di lato per poi tornare al
+   centro con una molla, mentre si scioglie nella forma nuova. Si può **trascinare**: col mouse (o col dito, di lato)
+   gira in tutte le direzioni con l'inerzia e, lasciato, torna di fronte; tenendolo premuto fermo si gonfia e ribolle
+   come prima. Segue anche un poco il puntatore. Il suggerimento in basso a destra ora dice "Trascina il vetro ·
+   tienilo premuto per scioglierlo".
+5. Corretto un difetto: il cerchio "Tieni premuto" della hero poteva comparire sopra il manifesto se il mouse passava
+   dove stavano i volti; ora compare solo finché il manifesto non è sullo schermo.
+
 ### Revisione del committente (10 dicembre 2026, sera): Strategy / Execution rifatti — branch `2buttons-minimal`
 
 > questa roba fa cagare

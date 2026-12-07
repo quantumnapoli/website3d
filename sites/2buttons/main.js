@@ -1822,124 +1822,147 @@ function splitWords(el, cls = 'w') {
 }
 
 // nuvola di particelle dei territori (canvas 2D): quattro forme in 3D, una per territorio, che si trasformano l'una nell'altra
-// campo di particelle delle aree del manifesto (revisione del committente: "va bene rosso, va bene blu, ma deve
-// mantenere lo stile particellare"). Al posto del fondo pieno, migliaia di punti su una griglia mossa: blu, rosso, quasi
-// spenti (l'area nera) o metà e metà. Al cambio d'area ogni punto cambia colore per conto suo con un piccolo salto,
-// in un'onda che sale (o scende, risalendo); i punti respirano e si scostano dal puntatore.
+// fondo delle aree (manifesto, Strategy/Execution). Revisione del committente: "uno sfondo animato ma leggero: un blu
+// con particelle in movimento, con cui si possa anche interagire, senza esagerare". Un gradiente pieno ma morbido del
+// colore dell'area e poche particelle luminose che vagano su una corrente lenta; il puntatore le scosta, le collega con
+// fili sottili e porta con sé un alone di luce. Al cambio d'area il colore nuovo sale come una tenda (scende,
+// risalendo) e le particelle prendono una spinta nel verso dello scroll.
 function fieldDots(canvas, opts = {}) {
   const ctx = canvas.getContext('2d');
-  const COL = {
-    blue: [THEMES.blue.c1, THEMES.blue.c2, THEMES.blue.glow],
-    red: [THEMES.red.c1, THEMES.red.c2, THEMES.red.glow],
-    dim: ['rgba(243,242,238,.07)', 'rgba(243,242,238,.13)', 'rgba(243,242,238,.3)'],
-  };
-  const KEYS = ['blue', 'red', 'dim'];
-  const ALPHA = [0.95, 0.9, 0.95];
-  let W = 0, H = 0, dpr = 1, P = [], run = false, raf = 0, area = -1, dirNow = 1;
-  // sotto i punti una velatura leggera del colore (mai un fondo pieno): sfuma dall'area vecchia alla nuova
-  const tint = { from: -1, to: -1, t0: 0 };
-  const drawTint = (a, k) => {
-    if (a < 0 || k <= 0) return;
-    if (opts.tint) {
-      ctx.globalAlpha = 0.2 * k;
-      opts.tint(a, W).forEach(([x, w, c]) => { ctx.fillStyle = c; ctx.fillRect(x, 0, w, H); });
+  // centro e bordo del gradiente di ogni tinta
+  const TONE = { blue: ['#2c58ea', '#0a1862'], red: ['#d92b3c', '#4a0710'], deep: ['#16285f', '#04081f'] };
+  const bandsOf = opts.bands || ((a, W) => {
+    const th = current || 'blue', ot = THEMES[th].other;
+    return [[0, W, [th, ot, 'deep', th][a]]];
+  });
+  let W = 0, H = 0, dpr = 1, P = [], run = false, raf = 0, last = 0;
+  const tr = { from: null, to: null, t0: 0, dir: 1, a: -1 };
+  // le due sfere-bottone del sito, fatte di punti che girano, disegnate qui sopra il fondo (il fondo pieno coprirebbe
+  // quelle della scena 3D, che sta dietro): seguono i loro segnaposto (.oa blu, .ob rosso) dentro la scena
+  const ORBC = { blue: ['#e4eaff', '#7d9bff', 'rgba(79,125,255,'], red: ['#ffe3e5', '#ff7480', 'rgba(255,82,92,'] };
+  const orbPts = Array.from({ length: 150 }, () => ({ r: Math.sqrt(Math.random()), a: Math.random() * 6.283, s: (Math.random() - 0.5) * 1.6,
+    z: 0.6 + Math.random() * 1.4, w: Math.random() < 0.55 }));
+  const orbState = new Map();
+  const drawOrbs = (t, dt) => {
+    if (!opts.orbs) return;
+    const cr = canvas.getBoundingClientRect();
+    opts.orbs().forEach(([el, key]) => {
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width) return;
+      const tx = r.left + r.width / 2 - cr.left, ty = r.top + r.height / 2 - cr.top, tr0 = r.width / 2;
+      let o = orbState.get(el);
+      if (!o) { o = { x: tx, y: ty, r: tr0 }; orbState.set(el, o); }
+      const kf = 1 - Math.exp(-dt * 9);
+      o.x += (tx - o.x) * kf; o.y += (ty - o.y) * kf; o.r += (tr0 - o.r) * kf;
+      const [c0, c1, glow] = ORBC[key];
+      const g = ctx.createRadialGradient(o.x, o.y, o.r * 0.2, o.x, o.y, o.r * 2.4);
+      g.addColorStop(0, `${glow}.55)`); g.addColorStop(1, `${glow}0)`);
+      ctx.fillStyle = g; ctx.fillRect(o.x - o.r * 2.4, o.y - o.r * 2.4, o.r * 4.8, o.r * 4.8);
+      const ds = Math.max(1, o.r / 22);
+      orbPts.forEach((q) => {
+        const a = q.a + t * q.s, rr = q.r * o.r * (1 + 0.04 * Math.sin(t * 2 + q.a * 3));
+        ctx.fillStyle = q.w ? c0 : c1;
+        ctx.globalAlpha = 0.55 + 0.45 * q.r;
+        const sz = ds * q.z;
+        ctx.fillRect(o.x + Math.cos(a) * rr - sz / 2, o.y + Math.sin(a) * rr * 0.98 - sz / 2, sz, sz);
+      });
       ctx.globalAlpha = 1;
-      return;
-    }
-    if (a === 2) return;
-    const th = current || 'blue', ot = THEMES[th].other;
-    ctx.globalAlpha = 0.2 * k;
-    if (a === 3) {
-      ctx.fillStyle = THEMES.blue.c2; ctx.fillRect(0, 0, W / 2, H);
-      ctx.fillStyle = THEMES.red.c2; ctx.fillRect(W / 2, 0, W / 2, H);
-    } else { ctx.fillStyle = THEMES[a === 0 ? th : ot].c2; ctx.fillRect(0, 0, W, H); }
-    ctx.globalAlpha = 1;
+    });
   };
-  const mouse = { x: -1e4, y: -1e4 };
-  // colore d'arrivo di un punto: 0 blu, 1 rosso, 2 spento
-  const target = opts.target ? (a, x) => opts.target(a, x, W) : (a, x) => {
-    const th = current || 'blue', ot = THEMES[th].other;
-    if (a === 0) return KEYS.indexOf(th);
-    if (a === 1) return KEYS.indexOf(ot);
-    if (a === 2) return 2;
-    return x < W / 2 ? 0 : 1;
-  };
+  const mouse = { x: -1e4, y: -1e4, sx: 0.5, sy: 0.5, on: false };
   const build = () => {
     W = canvas.clientWidth; H = canvas.clientHeight;
     if (!W || !H) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    const sp = W > 760 ? 7 : 6;
-    P = [];
-    for (let y = sp / 2; y < H; y += sp) {
-      for (let x = sp / 2; x < W; x += sp) {
-        const r = Math.random();
-        // tre gruppi: tanti punti scuri del colore pieno, una parte più chiara, pochi lucenti
-        const g = r < 0.62 ? 0 : r < 0.92 ? 1 : 2;
-        const px = x + (Math.random() - 0.5) * sp * 0.9, py = y + (Math.random() - 0.5) * sp * 0.9;
-        const c = area < 0 ? 2 : target(area, px);
-        P.push({ x: px, y: py, s: (g === 2 ? 1.1 : 1.5) + Math.random() * 1.5, g, ph: Math.random() * 6.283, from: c, to: c, t0: 0 });
-      }
-    }
+    const n = Math.round(Math.min(230, Math.max(70, (W * H) / 6500)));
+    P = Array.from({ length: n }, () => {
+      const big = Math.random() < 0.12;
+      return { x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, r: big ? 2 + Math.random() * 1.6 : 0.7 + Math.random() * 1.3,
+        a: 0.3 + Math.random() * 0.6, ph: Math.random() * 6.283, sp: 0.6 + Math.random() * 0.8 };
+    });
+    if (tr.a >= 0) { tr.to = bandsOf(tr.a, W); tr.from = tr.to; }
   };
-  const lists = Array.from({ length: 9 }, () => []);
+  const fillBands = (bands) => bands.forEach(([x, w, key]) => {
+    const [c0, c1] = TONE[key];
+    // il centro del gradiente segue appena il puntatore: la luce si sposta con la mano
+    const gx = x + w * (0.5 + (mouse.sx - 0.5) * 0.18), gy = H * (0.42 + (mouse.sy - 0.5) * 0.12);
+    const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.hypot(w, H) * 0.7);
+    g.addColorStop(0, c0); g.addColorStop(1, c1);
+    ctx.fillStyle = g; ctx.fillRect(x, 0, w, H);
+  });
+  const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
   const frame = (now) => {
     raf = run ? requestAnimationFrame(frame) : 0;
     if (!P.length) build();
+    if (!P.length || !tr.to) return;
+    const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now;
+    const t = now * 0.001;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    const tk = Math.min(1, Math.max(0, (now - tint.t0) / 900));
-    drawTint(tint.from, 1 - tk); drawTint(tint.to, tk);
-    lists.forEach((l) => { l.length = 0; });
-    const t = now * 0.001, mx = mouse.x, my = mouse.y, R = 130;
-    for (let i = 0; i < P.length; i++) {
-      const p = P[i];
-      // dopo il suo istante il punto ha il colore nuovo; per 0,45 s fa un piccolo salto (più grande e un po' su)
-      const k = (now - p.t0) / 450;
-      const c = k < 0 ? p.from : p.to;
-      if (c === 2 && p.g === 0 && k > 1) continue; // nell'area nera quasi tutti i punti scompaiono
-      let x = p.x + Math.sin(t * 0.7 + p.ph) * 1.4, y = p.y + Math.cos(t * 0.9 + p.ph * 1.3) * 1.4, s = p.s;
-      if (k >= 0 && k < 1) { const b = Math.sin(k * Math.PI); s *= 1 + b * 1.6; y -= b * 6 * dirNow; }
-      const dx = x - mx, dy = y - my;
-      if (dx > -R && dx < R && dy > -R && dy < R) {
-        const d = Math.sqrt(dx * dx + dy * dy);
-        if (d < R && d > 0.01) { const f = (1 - d / R) ** 2 * 22; x += (dx / d) * f; y += (dy / d) * f; }
-      }
-      lists[c * 3 + p.g].push(x, y, s);
+    // fondo: l'area vecchia, poi la nuova che sale come una tenda
+    fillBands(tr.from || tr.to);
+    const k = ease(Math.min(1, Math.max(0, (now - tr.t0) / 950)));
+    if (k > 0 && tr.from !== tr.to) {
+      ctx.save(); ctx.beginPath();
+      if (tr.dir > 0) ctx.rect(0, H * (1 - k), W, H * k); else ctx.rect(0, 0, W, H * k);
+      ctx.clip(); fillBands(tr.to); ctx.restore();
+      if (k >= 1) tr.from = tr.to;
     }
-    for (let b = 0; b < 9; b++) {
-      const L = lists[b];
-      if (!L.length) continue;
-      const key = KEYS[(b / 3) | 0], g = b % 3;
-      ctx.fillStyle = COL[key][g];
-      ctx.globalAlpha = key === 'dim' ? 1 : ALPHA[g];
-      ctx.beginPath();
-      for (let j = 0; j < L.length; j += 3) ctx.rect(L[j] - L[j + 2] / 2, L[j + 1] - L[j + 2] / 2, L[j + 2], L[j + 2]);
-      ctx.fill();
+    // alone del puntatore
+    if (mouse.on) {
+      const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 280);
+      g.addColorStop(0, 'rgba(255,255,255,.07)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.fillRect(mouse.x - 280, mouse.y - 280, 560, 560);
+    }
+    // particelle su una corrente lenta (sale piano), scostate dal puntatore
+    const R = 170;
+    ctx.lineWidth = 0.6;
+    for (const p of P) {
+      const ang = Math.sin(p.x * 0.0023 + t * 0.12) * 1.4 + Math.cos(p.y * 0.0029 - t * 0.09) * 1.4 - 1.5708;
+      const sp = (9 + p.r * 5) * p.sp;
+      p.vx += (Math.cos(ang) * sp - p.vx) * dt * 0.9;
+      p.vy += (Math.sin(ang) * sp - p.vy) * dt * 0.9;
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+      if (d2 < R * R) {
+        const d = Math.sqrt(d2) || 1, f = (1 - d / R) ** 2;
+        p.vx += (dx / d * 420 - dy / d * 120) * f * dt;
+        p.vy += (dy / d * 420 + dx / d * 120) * f * dt;
+        // fili sottili verso il puntatore
+        ctx.strokeStyle = `rgba(255,255,255,${(f * 0.5).toFixed(3)})`;
+        ctx.beginPath(); ctx.moveTo(mouse.x, mouse.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < -20) p.x += W + 40; else if (p.x > W + 20) p.x -= W + 40;
+      if (p.y < -20) p.y += H + 40; else if (p.y > H + 20) p.y -= H + 40;
+      const tw = 0.7 + 0.3 * Math.sin(t * 1.6 + p.ph);
+      ctx.fillStyle = '#fff';
+      if (p.r > 1.9) { ctx.globalAlpha = p.a * tw * 0.12; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4, 0, 6.283); ctx.fill(); }
+      ctx.globalAlpha = p.a * tw;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1;
+    drawOrbs(t, dt);
   };
-  window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = true;
+    mouse.sx = e.clientX / window.innerWidth; mouse.sy = e.clientY / window.innerHeight;
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; mouse.on = false; });
   window.addEventListener('resize', () => { P = []; });
   return {
     paint(a, dir = 1) {
       if (!P.length) build();
-      const now = performance.now(), first = area < 0;
-      area = a; dirNow = dir;
-      tint.from = first ? -1 : tint.to; tint.to = a; tint.t0 = first ? now - 1000 : now;
-      P.forEach((p) => {
-        const nc = target(a, p.x);
-        // il colore che si vede in questo momento diventa la partenza (anche a metà di un'altra onda)
-        p.from = now < p.t0 ? p.from : p.to;
-        p.to = nc;
-        const yy = dir > 0 ? 1 - p.y / H : p.y / H;
-        p.t0 = first ? now - 1000 : now + yy * 620 + Math.random() * 260;
-      });
+      const now = performance.now(), first = tr.a < 0;
+      tr.a = a; tr.dir = dir;
+      const nb = bandsOf(a, W);
+      tr.from = first ? nb : tr.to; tr.to = nb; tr.t0 = first ? now - 2000 : now;
+      if (!first) P.forEach((p) => { p.vy -= dir * (60 + Math.random() * 90); });
     },
     run(on) {
       run = on;
-      if (on && !raf) raf = requestAnimationFrame(frame);
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(frame); }
     },
   };
 }
@@ -2098,10 +2121,20 @@ function setupSections() {
       // (tema, l'altro colore, nero, i due colori dei bottoni affiancati); il colore nuovo sale come una tenda
       // nel verso dello scroll. Uno scroll = un blocco (il blocco degli scatti è in setupSnap).
       const fields = $('.mf__fields', mf), vn = $('.js-vn', mf);
+      // ultima area: "Scopri cosa possiamo fare" (porta alle categorie, subito dopo)
+      const goLink = $('.mf__go', mf), goT = $('.mf__go-t', mf), goArrow = $('.mf__go-a', mf);
+      goLink.setAttribute('aria-label', goT.textContent.trim());
+      const goChars = setText(goT, goT.textContent.trim()).chars;
+      goT.setAttribute('aria-hidden', 'true');
+      // al passaggio del mouse le lettere fanno un'onda e la freccia rimbalza
+      goLink.addEventListener('pointerenter', () => {
+        gsap.fromTo(goChars, { y: 0 }, { y: -14, duration: 0.22, ease: 'power2.out', yoyo: true, repeat: 1, stagger: 0.018, overwrite: 'auto' });
+        gsap.fromTo(goArrow, { y: 0 }, { y: 12, duration: 0.25, ease: 'power2.out', yoyo: true, repeat: 3 });
+      });
       const dotsCv = document.createElement('canvas');
       dotsCv.className = 'mf__dots';
       fields.append(dotsCv);
-      const dots = fieldDots(dotsCv);
+      const dots = fieldDots(dotsCv, { orbs: () => [[$('.mf__prog .oa', mf), 'blue'], [$('.mf__prog .ob', mf), 'red']] });
       // la barra con i due bottoni (spostata qui dai Mondi): il blu resta all'inizio, il rosso segue la punta
       const bar = $('.mf__prog', mf), barOb = $('.ob', bar);
       const steps = [];
@@ -2127,7 +2160,12 @@ function setupSections() {
               onStart: () => gsap.set(verbs[k], { autoAlpha: 1 }) });
         } }));
       steps.push({ f: 'cta', area: 3,
-        in: () => gsap.fromTo($('.mf__f--cta .cta', mf), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', overwrite: true }) });
+        in: (dir = 1) => {
+          // le lettere salgono girando su sé stesse una dopo l'altra; poi la freccia entra e continua a indicare giù
+          gsap.fromTo(goChars, { yPercent: dir > 0 ? 120 : -120, rotationX: dir > 0 ? -95 : 95, autoAlpha: 0 },
+            { yPercent: 0, rotationX: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.028, overwrite: true });
+          gsap.fromTo(goArrow, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.8, ease: 'back.out(2)', delay: 0.35, overwrite: true });
+        } });
       // i colori delle quattro aree (tema, l'altro colore, quasi spento, blu e rosso affiancati), fatti di particelle
       let areaNow = -1;
       const paintArea = (a, dir) => {
@@ -2213,15 +2251,56 @@ function setupSections() {
       const orbPos = window.innerWidth > 760
         ? [[[-0.44, -0.3], [0.44, 0.32]], [[-0.46, 0.3], [0.45, -0.3]], [[-0.45, 0.04], [0.46, -0.06]], [[-0.4, -0.34], [0.42, 0.34]]]
         : [[[-0.36, -0.36], [0.36, -0.36]], [[-0.38, 0.3], [0.38, 0.3]], [[-0.34, -0.37], [0.34, -0.37]], [[-0.38, 0.3], [0.38, 0.3]]];
+      // il nome gigante ora è HTML sopra lo sfondo (stessa misura e posizione del testo che il vetro rifrange): così
+      // cambia lettera per lettera. Revisione del committente: "quasi non si nota il passaggio … cambio lettera per
+      // lettera". La lettera vecchia si ribalta via in alto, la nuova arriva ribaltandosi dal basso, passa per simboli
+      // a caso e per il blu o il rosso dei bottoni, poi si fissa bianca.
+      glass.u.uTextOut.value = 0;
+      const big = document.createElement('div');
+      big.className = 'cx__big';
+      big.setAttribute('aria-hidden', 'true');
+      stage.insertBefore(big, $('.cx__gl', cx));
+      const bigNames = glass.names.map((lines) => {
+        const el = document.createElement('div');
+        el.className = 'cx__bn';
+        const chars = [];
+        lines.forEach((l) => { const ln = document.createElement('span'); ln.className = 'cx__bl'; chars.push(...setText(ln, l).chars); el.append(ln); });
+        big.append(el);
+        gsap.set(chars, { autoAlpha: 0 });
+        return { el, chars };
+      });
+      const fitBig = () => {
+        const L = glass.layout();
+        bigNames.forEach((b, k) => {
+          const l = L[k];
+          Object.assign(b.el.style, { left: `${l.cx}px`, top: `${l.cy}px`, fontSize: `${l.fs}px`, lineHeight: `${l.lh}px`,
+            transform: `translate(-50%, -50%)${l.vertical ? ' rotate(-90deg)' : ''}` });
+        });
+      };
+      fitBig();
+      glass.onLayout(fitBig);
+      const TINT = ['#8fa8ff', '#ff9aa1'];
+      const nameOut = (k, dir) => gsap.to(bigNames[k].chars, { yPercent: dir > 0 ? -70 : 70, rotationX: dir > 0 ? 100 : -100, autoAlpha: 0,
+        duration: 0.42, ease: 'power3.in', stagger: { each: 0.022, from: dir > 0 ? 'start' : 'end' }, overwrite: true });
+      const nameIn = (k, dir, delay) => {
+        const ch = bigNames[k].chars;
+        gsap.fromTo(ch, { yPercent: dir > 0 ? 80 : -80, rotationX: dir > 0 ? -110 : 110, autoAlpha: 0, color: (i) => TINT[i % 2] },
+          { yPercent: 0, rotationX: 0, autoAlpha: 1, color: '#f3f2ee', duration: 1, ease: 'expo.out',
+            stagger: { each: 0.035, from: dir > 0 ? 'start' : 'end' }, delay, overwrite: true });
+        gsap.delayedCall(delay, () => decode(ch, 0.9));
+      };
       let cur = -1;
       const go = (k) => {
         if (k === cur || k < 0) return;
-        const prev = cur, first = prev < 0;
+        const prev = cur, first = prev < 0, dir = k > prev ? 1 : -1;
         cur = k;
         items.forEach((it, i) => it.classList.toggle('is-on', i === k));
-        if (!first) glass.go(k, gsap);
+        if (!first) { glass.go(k, gsap, dir); nameOut(prev, dir); }
+        nameIn(k, dir, first ? 0.1 : 0.28);
         scramble([nums[k]], 0.7, first ? 0 : 0.2);
-        gsap.fromTo(words[k], { opacity: 0.1 }, { opacity: 1, duration: 0.5, ease: 'power1.out', stagger: 0.04, delay: first ? 0.1 : 0.45, overwrite: true });
+        gsap.fromTo(words[k], { autoAlpha: 0, yPercent: 80, rotationX: -70, filter: 'blur(6px)' },
+          { autoAlpha: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out', stagger: 0.025, delay: first ? 0.2 : 0.5, overwrite: true,
+            onComplete: () => gsap.set(words[k], { clearProps: 'filter' }) });
         gsap.to($('.cx__prog i', cx), { scaleX: (k + 1) / n, duration: 0.6, ease: 'power3.out', overwrite: true });
         gsap.to(oa, { x: () => orbPos[k][0][0] * window.innerWidth, y: () => orbPos[k][0][1] * window.innerHeight, duration: 1, ease: 'power3.inOut', overwrite: 'auto' });
         gsap.to(ob, { x: () => orbPos[k][1][0] * window.innerWidth, y: () => orbPos[k][1][1] * window.innerHeight, duration: 1, ease: 'power3.inOut', overwrite: 'auto' });
@@ -2232,10 +2311,28 @@ function setupSections() {
           const into = -cx.getBoundingClientRect().top;
           go(into < 0 ? 0 : Math.min(n - 1, Math.floor(into / (window.innerHeight * STEPC / 100))));
         } });
-      // puntatore: il vetro ruota verso di lui; tenendo premuto si gonfia e ribolle (su touch: dito fermo sul vetro)
+      // puntatore: il vetro lo segue un poco e ruota verso di lui. Revisione del committente: "l'elemento in 3D … si
+      // deve poter muovere". Trascinandolo (mouse o dito in orizzontale) gira su sé stesso con l'inerzia e, lasciato,
+      // torna di fronte con una molla; tenendolo premuto fermo si gonfia e ribolle.
       const cv = $('.cx__gl', cx);
       cx.addEventListener('pointermove', (e) => glass.pointer((e.clientX / window.innerWidth - 0.5) * 2, (e.clientY / window.innerHeight - 0.5) * 2));
       cx.addEventListener('pointerleave', () => glass.pointer(0, 0));
+      const drag = { on: false, moved: false, x: 0, y: 0, id: -1 };
+      cv.addEventListener('pointerdown', (e) => {
+        drag.on = true; drag.moved = false; drag.x = e.clientX; drag.y = e.clientY; drag.id = e.pointerId;
+        glass.grab(true);
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!drag.on || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.x = e.clientX; drag.y = e.clientY;
+        if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 2) { drag.moved = true; press(false); cx.classList.add('is-drag'); }
+        if (drag.moved) glass.spin(dx / window.innerWidth * 9, dy / window.innerHeight * 6);
+      });
+      ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, () => {
+        if (!drag.on) return;
+        drag.on = false; cx.classList.remove('is-drag'); glass.grab(false);
+      }));
       let pressed = false;
       const press = (v) => {
         if (v === pressed) return;
@@ -2244,7 +2341,7 @@ function setupSections() {
         gsap.to(glass.u.uPress, { value: v ? 1 : 0, duration: v ? 0.9 : 1.6, ease: v ? 'power2.out' : 'elastic.out(1, 0.35)', overwrite: true });
         if (v) { if (sfx.press) sfx.press(current || 'blue'); } else if (sfx.release) sfx.release(current || 'blue');
       };
-      cv.addEventListener('pointerdown', () => press(true));
+      cv.addEventListener('pointerdown', () => { clearTimeout(drag.hold); drag.hold = setTimeout(() => { if (drag.on && !drag.moved) press(true); }, 160); });
       ['pointerup', 'pointercancel', 'blur'].forEach((ev) => window.addEventListener(ev, () => press(false)));
       cv.addEventListener('contextmenu', (e) => e.preventDefault());
     } else snapEl(cx, 0.06);
@@ -2442,11 +2539,11 @@ function setupSections() {
     const dCv = Object.assign(document.createElement('canvas'), { className: 'mf__dots' });
     $('.dpx__field', dpx).append(dCv);
     const dDots = fieldDots(dCv, {
-      // 0 blu, 1 rosso, 2 spento; su telefono ogni passo riempie tutto lo schermo
-      target: (a, x, W) => (a === 2 ? (x < W / 2 ? 0 : 1) : W <= 760 ? a : a === 0 ? (x < W / 2 ? 0 : 2) : (x >= W / 2 ? 1 : 2)),
-      tint: (a, W) => (a === 2 ? [[0, W / 2, THEMES.blue.c2], [W / 2, W / 2, THEMES.red.c2]]
-        : W <= 760 ? [[0, W, a ? THEMES.red.c2 : THEMES.blue.c2]]
-          : a === 0 ? [[0, W / 2, THEMES.blue.c2]] : [[W / 2, W / 2, THEMES.red.c2]]),
+      orbs: () => [[$('.dpx__o.oa', dpx), 'blue'], [$('.dpx__o.ob', dpx), 'red']],
+      // Strategy: metà sinistra blu; Execution: metà destra rossa; insieme: blu e rosso. Su telefono tutto lo schermo
+      bands: (a, W) => (a === 2 ? [[0, W / 2, 'blue'], [W / 2, W / 2, 'red']]
+        : W <= 760 ? [[0, W, a ? 'red' : 'blue']]
+          : a === 0 ? [[0, W / 2, 'blue'], [W / 2, W / 2, 'deep']] : [[0, W / 2, 'deep'], [W / 2, W / 2, 'red']]),
     });
     const blocks = [$('.dpx__b--a', dpx), $('.dpx__b--b', dpx), $('.dpx__syn', dpx)];
     const parts = (el) => [...el.children];
@@ -2732,7 +2829,10 @@ function idleScan() {
 let faceImgs = [], worlds = null;
 // il tasto della memoria resta vivo nella hero e nelle due tappe con la scheda (Massimo, poi Guglielmo)
 const chorStill = () => CH.k < 0.12 || Math.abs(CH.k - 2) < 0.12 || Math.abs(CH.k - 3) < 0.12;
+// (e mai quando il manifesto è già sullo schermo: lì il cerchio "Tieni premuto" non deve comparire)
+const mfEl = document.querySelector('.mf');
 const heroLive = () => presDone && heroShown && !document.body.classList.contains('world-open') && S.scatter < 0.08
+  && (!mfEl || mfEl.getBoundingClientRect().top > window.innerHeight * 0.5)
   && (useGL ? chorStill() : window.scrollY < window.innerHeight * 0.25);
 // rettangolo a schermo di un volto (dove stanno davvero le particelle in questo momento)
 function faceRect(i) {
@@ -2839,6 +2939,11 @@ function setupWorlds() {
     document.body.classList.toggle('on-face', i >= 0);
   }, { passive: true });
   document.addEventListener('pointerleave', () => { if (HOLD.i < 0) show(false); });
+  // scorrendo senza muovere il mouse il cerchio resterebbe dov'era: fuori dalla hero si spegne
+  window.addEventListener('scroll', () => {
+    if (!shown || HOLD.i >= 0 || heroLive()) return;
+    show(false); document.body.classList.remove('on-face');
+  }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || HOLD.i >= 0) return;
     const btn = e.target.closest('.js-world');

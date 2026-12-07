@@ -151,6 +151,8 @@
       'Esperienze dedicate a campagne, eventi, lanci e iniziative speciali, progettate per far parlare di sé.',
     'Press and hold the glass': 'Tieni premuto il vetro',
     'Touch and hold the glass': 'Tocca e tieni premuto il vetro',
+    'Drag the glass · hold it to melt it': 'Trascina il vetro · tienilo premuto per scioglierlo',
+    'Swipe the glass sideways · hold it to melt it': 'Trascina il vetro di lato · tienilo premuto per scioglierlo',
     'Work · Portfolio': 'Lavori · Portfolio',
     'Work · Experiment': 'Lavori · Experiment',
     'Sites we designed and built that are online today.': 'Siti che abbiamo progettato e realizzato, oggi online.',

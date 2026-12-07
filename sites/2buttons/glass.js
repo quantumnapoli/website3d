@@ -17,7 +17,8 @@ const FRAG = /* glsl */`
 precision highp float;
 varying vec2 vUv;
 uniform vec2 uRes, uMouse;
-uniform float uTime, uMorph, uSplash, uPress, uVel, uMix, uGrow, uScale, uSpin, uOffY;
+uniform float uTime, uMorph, uSplash, uPress, uVel, uMix, uGrow, uScale, uSpin, uOffY, uTextOut;
+uniform vec2 uRot, uPos;
 uniform sampler2D uTA, uTB;
 uniform vec3 uC1, uC2;
 #define STEPS __STEPS__
@@ -73,6 +74,9 @@ float shape(float i, vec3 p) {
 }
 float map(vec3 p) {
   p /= uScale;
+  // rotazione data dal trascinamento e dai giri dei cambi di categoria
+  p.xz *= rot(uRot.x);
+  p.yz *= rot(uRot.y);
   // oscilla restando quasi di fronte: l'anello e l'arco non si vedono mai di taglio
   p.xz *= rot(sin(uSpin) * .75 + uMouse.x * .7);
   p.yz *= rot(-uMouse.y * .5 + sin(uTime * .4) * .08);
@@ -111,6 +115,7 @@ void main() {
   vec2 frag = vUv * uRes;
   vec2 p = (frag - .5 * uRes) / uRes.y;
   p.y -= uOffY; // in verticale il vetro sta al centro dei nomi, sotto la barra in alto
+  p -= uPos; // il vetro si sposta: segue il puntatore e vola nei cambi
   // il testo dietro: con lo schizzo e lo scroll veloce cola e ondeggia
   vec2 uv = vUv;
   float wob = uSplash * .7 + min(abs(uVel), 1.5) * .25;
@@ -118,7 +123,7 @@ void main() {
   uv.y += (noise(vec2(uv.x * 26., uTime * .5)) - .5) * .05 * wob;
   float T = txt(uv);
   vec3 col = vec3(.953, .949, .933);
-  float alpha = T * .96;
+  float alpha = T * .96 * uTextOut; // fuori dal vetro il nome lo disegna l'HTML (lettera per lettera)
 
   vec3 ro = vec3(0., 0., 4.2), rd = normalize(vec3(p, -1.9));
   // fuori dalla sfera che contiene il vetro non si marcia: è quasi tutto lo schermo
@@ -170,6 +175,8 @@ export function createGlass({ cv, isMobile, names, getColors }) {
     t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.colorSpace = THREE.NoColorSpace;
     return { c, t };
   });
+  const lay = [];
+  let onLay = null;
   const draw = () => {
     const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
     const s = Math.min(dpr, 2048 / Math.max(w, h));
@@ -195,13 +202,16 @@ export function createGlass({ cv, isMobile, names, getColors }) {
       lines.forEach((l, i) => g.fillText(l, 0, (i - (lines.length - 1) / 2) * lh));
       g.restore();
       t.needsUpdate = true;
+      lay[k] = { fs: fs / s, lh: lh / s, vertical, cx: w * 0.5, cy: h * (vertical ? 0.45 : 0.43) };
     });
+    if (onLay) onLay();
   };
 
   const u = {
     uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2() }, uTime: { value: 0 },
     uMorph: { value: 0 }, uSplash: { value: 0 }, uPress: { value: 0 }, uVel: { value: 0 }, uMix: { value: 0 },
-    uGrow: { value: 0 }, uScale: { value: 1 }, uSpin: { value: 0 }, uOffY: { value: 0 },
+    uGrow: { value: 0 }, uScale: { value: 1 }, uSpin: { value: 0 }, uOffY: { value: 0 }, uTextOut: { value: 1 },
+    uRot: { value: new THREE.Vector2() }, uPos: { value: new THREE.Vector2() },
     uTA: { value: texs[0].t }, uTB: { value: texs[0].t },
     uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() },
   };
@@ -209,13 +219,15 @@ export function createGlass({ cv, isMobile, names, getColors }) {
     transparent: true, depthTest: false, depthWrite: false });
   scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
 
+  let baseScale = 1;
   const size = () => {
     const w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
     renderer.setSize(w, h, false);
     u.uRes.value.set(w * dpr, h * dpr);
     // il vetro sta nello schermo anche in verticale
     const vert = w / h < 0.8;
-    u.uScale.value = Math.min(1, (w / h) * 1.55) * (vert ? 0.68 : 0.92);
+    baseScale = Math.min(1, (w / h) * 1.55) * (vert ? 0.68 : 0.92);
+    u.uScale.value = baseScale;
     u.uOffY.value = vert ? 0.05 : 0;
     draw();
   };
@@ -225,7 +237,9 @@ export function createGlass({ cv, isMobile, names, getColors }) {
   if (document.fonts) document.fonts.ready.then(draw);
 
   let on = false, cur = 0, mx = 0, my = 0, spin = 0;
-  const st = { vel: 0 };
+  // rotazione libera (trascinamento con inerzia, poi una molla la riporta di fronte), giri dei cambi, volo
+  const st = { vel: 0, rx: 0, ry: 0, vx: 0, vy: 0, grab: false, turn: 0, fly: 0, flyX: 0, pulse: 1 };
+  const wrap = (a) => a - Math.round(a / 6.2832) * 6.2832;
   return {
     frame(time, dms) {
       if (!on) return;
@@ -239,15 +253,38 @@ export function createGlass({ cv, isMobile, names, getColors }) {
       u.uVel.value = st.vel;
       spin += dt * (0.35 + u.uPress.value * 2.2 + Math.min(Math.abs(st.vel), 2) * 1.2);
       u.uSpin.value = spin;
+      if (!st.grab) {
+        st.rx += st.vx * dt; st.ry += st.vy * dt;
+        st.vx *= Math.pow(0.18, dt); st.vy *= Math.pow(0.18, dt);
+        // finita l'inerzia, la molla lo rimette di fronte dalla parte più vicina
+        if (Math.abs(st.vx) < 1.2) st.rx -= wrap(st.rx) * Math.min(1, dt * 2.2);
+        if (Math.abs(st.vy) < 1.2) st.ry -= wrap(st.ry) * Math.min(1, dt * 2.2);
+      }
+      u.uRot.value.set(st.rx + st.turn, st.ry);
+      // segue un poco il puntatore; nei cambi vola di lato e torna
+      const ar = (cv.clientWidth || 1) / (cv.clientHeight || 1);
+      u.uPos.value.set(u.uMouse.value.x * 0.05 * ar + st.flyX, -u.uMouse.value.y * 0.04 - st.fly);
+      u.uScale.value = baseScale * st.pulse;
       renderer.render(scene, cam);
     },
     active(v) { on = v; },
     pointer(x, y) { mx = x; my = y; },
+    // trascinamento: dx, dy in radianti; la velocità serve all'inerzia quando si lascia
+    spin(dx, dy) { st.rx += dx; st.ry += dy; st.vx = st.vx * 0.5 + dx * 30; st.vy = st.vy * 0.5 + dy * 30; },
+    grab(v) { st.grab = v; if (v) { st.vx = 0; st.vy = 0; } },
+    names,
+    layout: () => lay,
+    onLayout(fn) { onLay = fn; },
     velocity(v) { st.vel = Math.max(-2, Math.min(2, v)); },
     u,
     // da una categoria all'altra: la forma si scioglie nella nuova, schizzo liquido, il nome si dissolve a rumore
-    go(k, gsap) {
+    go(k, gsap, dir = 1) {
       if (k === cur) return;
+      // il vetro fa un giro intero su sé stesso, si stringe e vola di lato per poi tornare al centro
+      gsap.to(st, { turn: st.turn + 6.2832 * dir, duration: 1.5, ease: 'expo.inOut', overwrite: 'auto' });
+      gsap.timeline()
+        .to(st, { pulse: 0.72, flyX: 0.12 * dir, fly: 0.06, duration: 0.55, ease: 'power3.in' })
+        .to(st, { pulse: 1, flyX: 0, fly: 0, duration: 1.3, ease: 'elastic.out(1, 0.5)' });
       const from = cur;
       cur = k;
       u.uTA.value = texs[from].t; u.uTB.value = texs[k].t; u.uMix.value = 0;
