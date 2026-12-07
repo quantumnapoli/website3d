@@ -620,7 +620,7 @@ function facePlace(i) {
 }
 
 /* ---- 2BUTTONS a matrice di punti, dietro i volti ---- */
-// La scritta si campiona da un canvas (Gatega Bold) su una griglia: ogni cella accesa è un quadratino grigio, le
+// La scritta si campiona da un canvas (Fustat Bold) su una griglia: ogni cella accesa è un quadratino grigio, le
 // spente un velo appena visibile (pannello a LED). Vicino al puntatore i punti si accendono del colore scelto.
 const WM_Z = -1.6;
 const wmVert = /* glsl */`
@@ -650,16 +650,16 @@ void main(){
   gl_FragColor = vec4(col, vA);
 }`;
 async function buildWordmark(scene) {
-  try { await document.fonts.load('700 200px Gatega'); } catch { /* font di riserva */ }
+  try { await document.fonts.load('700 200px Fustat'); } catch { /* font di riserva */ }
   const C = isMobile || window.innerWidth < 700 ? 66 : 150, S4 = 4;
   const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
   const txt = '2BUTTONS';
-  g.font = '700 200px Gatega';
+  g.font = '700 200px Fustat';
   if ('letterSpacing' in g) g.letterSpacing = '6px';
   const fs = 200 * (C * S4 * 0.985) / g.measureText(txt).width;
   const R = Math.ceil((fs * 0.74) / S4) + 2;
   cv.width = C * S4; cv.height = R * S4;
-  g.font = `700 ${fs}px Gatega`;
+  g.font = `700 ${fs}px Fustat`;
   if ('letterSpacing' in g) g.letterSpacing = `${(6 * fs) / 200}px`;
   g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.textAlign = 'center';
   g.fillText(txt, cv.width / 2, S4 + fs * 0.715);
@@ -3059,7 +3059,7 @@ async function start() {
   const lb = loadImage('media/loader-b.png');
   const fa = loadImage('media/face-a.png');
   const fb = loadImage('media/face-b.png');
-  const fonts = document.fonts ? Promise.all([document.fonts.load('300 1em Gatega'), document.fonts.load('400 1em Gatega'), document.fonts.load('700 1em Gatega')]).then(() => document.fonts.ready) : Promise.resolve();
+  const fonts = document.fonts ? Promise.all([document.fonts.load('300 1em Fustat'), document.fonts.load('400 1em Fustat'), document.fonts.load('700 1em Fustat')]).then(() => document.fonts.ready) : Promise.resolve();
   // fase 1: avanzamento reale dei file (fino al 50%); fase 2: le mezze facce si compongono (50 → 100%, almeno 2,2 s)
   track([la, lb, fa, fb, fonts]);
   const PH1 = 0.5;
