@@ -252,9 +252,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .mf__orbs { position: absolute; inset: 0; pointer-events: none; --orb: 58px; }
 .mf__orbs .oa { right: calc(var(--pad) + 74px); top: 16vh; } .mf__orbs .ob { right: var(--pad); top: 16vh; }
 .mf.is-pinned .mf__orbs .oa, .mf.is-pinned .mf__orbs .ob { left: 50%; right: auto; top: 50%; margin: calc(var(--orb) / -2) 0 0 calc(var(--orb) / -2); }
-.mf__promise { max-width: 11ch; margin: 0; font: 400 clamp(29px, 5.28vw, 101px)/.88 var(--font); letter-spacing: 0; text-wrap: balance; }
+.mf__promise { max-width: 11.2em; margin: 0; font: 400 clamp(29px, 5.28vw, 101px)/.88 var(--font); letter-spacing: 0; text-wrap: balance; }
 .mf__promise em, .mf__world em { font-style: normal; color: transparent; -webkit-text-stroke: max(1.2px, .012em) var(--mf-ink, var(--paper)); }
 .mf__promise .pw { display: inline-block; white-space: nowrap; }
+/* la parte vuota (contorno) va sempre a capo da sola: "Crea qualcosa / di cui parleranno." */
+.mf__promise em { display: block; }
 .mf__promise .pl { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .07em; margin-bottom: -.07em; }
 .mf__promise .pl > span { display: inline-block; }
 .mf__lead { max-width: 22ch; margin: 0; font: 400 clamp(16px, 2.15vw, 38px)/1.06 var(--font); letter-spacing: 0; text-wrap: balance; }

@@ -10,6 +10,24 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (11 dicembre 2026): Fustat come font di base — branch `2buttons-minimal`
+
+> Allora, metti fustat come font di base per i testi e titoli
+
+Come è stata applicata:
+
+1. **Fustat** (Google Fonts, licenza SIL OFL, testo della licenza in `fonts/Fustat-OFL.txt`) è il font di tutto il
+   sito: testi, titoli, etichette, menu, loader. È ospitato nel sito (`fonts/Fustat-latin.woff2` e
+   `fonts/Fustat-latin-ext.woff2`, presi da Fontsource), variabile da 200 a 800, quindi un file solo per tutti i pesi:
+   restano Light per il nome e i titoli, Regular per i testi, Bold per gli accenti.
+2. Anche i testi disegnati su canvas usano Fustat Bold: la scritta 2BUTTONS a matrice di punti nella hero e il nome
+   gigante delle categorie rifratto dal vetro (con il suo doppio in HTML che cambia lettera per lettera).
+3. Via il trucco dell'apostrofo (in Gatega era un puntino quasi invisibile): in Fustat l'apostrofo si legge.
+4. Fustat è più largo di Gatega, quindi due ritocchi di misura: la promessa del manifesto va a capo sempre prima
+   della parte a contorno ("Crea qualcosa / di cui parleranno.", "Create something they'll / talk about."), e il
+   nome delle categorie su desktop occupa l'86% della larghezza invece del 94%, così non tocca più la barra a destra.
+5. I file Gatega restano in `fonts/` ma non sono più usati né precaricati.
+
 ### Revisione del committente (10 dicembre 2026, notte): fondo blu animato, "Scopri cosa possiamo fare", categorie lettera per lettera — branch `2buttons-minimal`
 
 > ma fa cagare, Crea uno sfondo animato ma leggero: un blu con particelle in movimento, con cui si possa anche interagire, senza esagerare.
@@ -674,7 +692,7 @@ Come è stata applicata:
 - Busti e trascinamento 3D tolti. In hero ci sono i due **volti interi** con l'inquadratura del caricamento (testa e
   spalle, non mezzo busto), su richiesta successiva del committente: "Le immagini devono essere ricostruite per intero;
   i volti devono essere ricostruiti." (Con la revisione successiva il riempimento avviene già al click.)
-- Font **Gatega** (file del committente): Light per il nome e i titoli, Regular per i testi, Bold per gli accenti.
+- Font **Fustat** (Google Fonts, OFL; dall'11 dicembre 2026, prima Gatega del committente): Light per il nome e i titoli, Regular per i testi, Bold per gli accenti.
 - Presentazione riscritta (poi rifatta senza musica, vedi sotto): le parole nascono **a tempo con la musica** (timeline GSAP sugli stessi tempi della partitura
   in `sound.js`).
 - Tutto il sito è in **inglese** (`lang="en"`).
@@ -880,7 +898,7 @@ con demo vere o da togliere (`.pfcat--ph` in `index.html`).
   due note pure in chiusura; tick sulla nav; interruttore on/off ricordato in `localStorage`.
 - **Palette provvisoria**: nero `#060607`, carta `#f3f2ee`, blu `#3461ff` / `#0a1f6e`, rosso `#ff3b47` / `#5c0a12`
   (variabili in `style.css` e oggetto `THEMES` in `main.js`).
-- **Font**: Gatega (300, 400, 700), self-hosted in `fonts/`.
+- **Font**: Fustat variabile (200–800, usati 300, 400, 700), self-hosted in `fonts/` (prima Gatega).
 - **Call to action**: no, per ora.
 
 ## Deroghe alle regole generali
