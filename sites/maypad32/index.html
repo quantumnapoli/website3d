@@ -78,6 +78,7 @@
       <nav class="mit-cue title-menu" aria-label="Menu di gioco">
         <ul>
           <li><a href="#mappa" data-menu><span class="tm-cur" aria-hidden="true">▶</span><span class="tm-t" data-hover-text>Nuova partita</span></a></li>
+          <li><a href="#top" data-menu data-replay><span class="tm-cur" aria-hidden="true">▶</span><span class="tm-t" data-hover-text>Rigioca l'intro</span></a></li>
           <li><a href="#shop" data-menu><span class="tm-cur" aria-hidden="true">▶</span><span class="tm-t" data-hover-text>Shop</span></a></li>
           <li><a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener" data-menu><span class="tm-cur" aria-hidden="true">▶</span><span class="tm-t" data-hover-text>Sito ufficiale ↗</span></a></li>
         </ul>
@@ -223,53 +224,31 @@
       </section>
 
       <!-- LIVELLO 2-2: INVENTARIO. Il blob liquido scopre le tessere, le icone rimbalzano (effetto 000) -->
-      <section class="mit-works" id="inventario" data-world="2-2" aria-label="Inventario">
-        <canvas class="mit-works-c" aria-hidden="true"></canvas>
-        <header class="mit-works-head">
-          <p class="mit-kicker">Livello 2-2 · Inventario <span class="inv-count">9 / 9 oggetti</span></p>
-          <h2 data-split="words">Nove pezzi, una console.</h2>
+      <section class="inv" id="inventario" data-world="2-2" aria-labelledby="inv-title">
+        <header class="inv-head">
+          <p class="mit-kicker">Livello 2-2 · Inventario <span class="inv-count"><b>0</b> / 9 raccolti</span></p>
+          <h2 id="inv-title" data-split="words">Nove pezzi, una console.</h2>
+          <p class="inv-lead">Muovili, lanciali, scegline uno: ogni pezzo che prendi entra nell'inventario.</p>
         </header>
-        <ul class="mit-grid">
-          <li class="mit-card" data-card data-tile="#e8321e" data-ink="#f5b700" data-label="Display">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="26" width="92" height="68" rx="6"/><rect x="24" y="35" width="72" height="50" rx="1"/><path d="M30 77h6M40 77h6M50 77h6M30 71h6M40 71h6M30 65h6" class="px"/></svg>
-            <div class="mit-meta"><span>Display</span><span>2,4″ ILI9341</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#6a00ff" data-ink="#ff3df2" data-label="Joystick">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="26"/><circle cx="60" cy="60" r="18"/><circle cx="60" cy="60" r="9"/><path d="M60 14l7 10H53zM60 106l7-10H53zM14 60l10-7v14zM106 60l-10-7v14z" class="fill"/></svg>
-            <div class="mit-meta"><span>Joystick</span><span>5D Rocket digitale</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#0b0b10" data-ink="#1747c4" data-label="A · B">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="78" cy="44" r="18"/><circle cx="44" cy="74" r="18"/><text x="78" y="51" text-anchor="middle">A</text><text x="44" y="81" text-anchor="middle">B</text></svg>
-            <div class="mit-meta"><span>Pulsanti</span><span>A · B azione</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#d1009e" data-ink="#23d3ff" data-label="L · R">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="50" width="100" height="40" rx="14"/><rect x="18" y="38" width="22" height="12" rx="3"/><rect x="80" y="38" width="22" height="12" rx="3"/><text x="29" y="33" text-anchor="middle">L</text><text x="91" y="33" text-anchor="middle">R</text></svg>
-            <div class="mit-meta"><span>Dorsali</span><span>L · R</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#0a1a5c" data-ink="#ff3df2" data-label="Speaker">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><g class="fill"><circle cx="36" cy="46" r="4"/><circle cx="50" cy="46" r="4"/><circle cx="64" cy="46" r="4"/><circle cx="78" cy="46" r="4"/><circle cx="29" cy="60" r="4"/><circle cx="43" cy="60" r="4"/><circle cx="57" cy="60" r="4"/><circle cx="71" cy="60" r="4"/><circle cx="85" cy="60" r="4"/><circle cx="36" cy="74" r="4"/><circle cx="50" cy="74" r="4"/><circle cx="64" cy="74" r="4"/><circle cx="78" cy="74" r="4"/></g></svg>
-            <div class="mit-meta"><span>Speaker</span><span>2 × in basso</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#e85d00" data-ink="#0b0b10" data-label="USB-C">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="50" width="52" height="20" rx="10"/><rect x="44" y="57" width="32" height="6" rx="3" class="fill"/><path d="M60 50V24M52 30l8-8 8 8"/></svg>
-            <div class="mit-meta"><span>USB-C</span><span>Alimentazione · ricarica</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#1747c4" data-ink="#e4e4e4" data-label="145×70">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="42" width="88" height="44" rx="14"/><path d="M16 30h88M16 26v8M104 26v8M112 42v44M108 42h8M108 86h8"/></svg>
-            <div class="mit-meta"><span>Formato</span><span>145 × 70 mm</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#7a7a86" data-ink="#0b0b10" data-label="20 mm">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="48" y="20" width="24" height="80" rx="9"/><path d="M72 52h8v16h-8" class="fill"/><path d="M48 108h24M48 104v8M72 104v8"/></svg>
-            <div class="mit-meta"><span>Spessore</span><span>~20 mm</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#00806f" data-ink="#f5b700" data-label="RISC-V">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="36" y="36" width="48" height="48" rx="4"/><path d="M46 36v-10M56 36v-10M66 36v-10M76 36v-10M46 84v10M56 84v10M66 84v10M76 84v10M36 46h-10M36 56h-10M36 66h-10M36 76h-10M84 46h10M84 56h10M84 66h10M84 76h10"/><text x="60" y="67" text-anchor="middle">R</text></svg>
-            <div class="mit-meta"><span>Cuore</span><span>ESP32 · RISC-V</span></div>
-          </li>
-        </ul>
-        <button class="chip" type="button" data-chip style="--x:96%;--y:5%" aria-label="Raccogli un chip"></button>
-        <button class="chip" type="button" data-chip style="--x:50%;--y:52%" aria-label="Raccogli un chip"></button>
-        <button class="chip" type="button" data-chip style="--x:4%;--y:96%" aria-label="Raccogli un chip"></button>
+        <div class="inv-stage">
+          <canvas class="inv-c" aria-hidden="true"></canvas>
+          <p class="inv-tip" aria-hidden="true"><b></b><span></span></p>
+          <p class="inv-help" aria-hidden="true"><span>+</span><em class="inv-help-m">Trascina per lanciare · clic per raccogliere</em><em class="inv-help-t">Tocca un pezzo per raccoglierlo</em><span>+</span></p>
+          <button class="chip" type="button" data-chip style="--x:96%;--y:7%" aria-label="Raccogli un chip"></button>
+          <button class="chip" type="button" data-chip style="--x:4%;--y:92%" aria-label="Raccogli un chip"></button>
+        </div>
+        <ol class="inv-list" aria-label="I nove pezzi">
+            <li><button type="button" data-piece="display" aria-pressed="false"><i aria-hidden="true">01</i><b>Display</b><span>2,4″ ILI9341</span></button></li>
+            <li><button type="button" data-piece="joystick" aria-pressed="false"><i aria-hidden="true">02</i><b>Joystick</b><span>5D Rocket digitale</span></button></li>
+            <li><button type="button" data-piece="buttons" aria-pressed="false"><i aria-hidden="true">03</i><b>Pulsanti</b><span>A · B azione</span></button></li>
+            <li><button type="button" data-piece="shoulder" aria-pressed="false"><i aria-hidden="true">04</i><b>Dorsali</b><span>L · R</span></button></li>
+            <li><button type="button" data-piece="speaker" aria-pressed="false"><i aria-hidden="true">05</i><b>Speaker</b><span>2 × in basso</span></button></li>
+            <li><button type="button" data-piece="usbc" aria-pressed="false"><i aria-hidden="true">06</i><b>USB-C</b><span>Alimentazione · ricarica</span></button></li>
+            <li><button type="button" data-piece="case" aria-pressed="false"><i aria-hidden="true">07</i><b>Case</b><span>145 × 70 × ~20 mm</span></button></li>
+            <li><button type="button" data-piece="board" aria-pressed="false"><i aria-hidden="true">08</i><b>Scheda</b><span>Made for PRG32</span></button></li>
+            <li><button type="button" data-piece="chip" aria-pressed="false"><i aria-hidden="true">09</i><b>Cuore</b><span>ESP32 · RISC-V</span></button></li>
+        </ol>
+        <button class="chip" type="button" data-chip style="--x:97%;--y:97%" aria-label="Raccogli un chip"></button>
       </section>
 
       <!-- SHOP: SELECT YOUR ITEM. Carte a ventaglio (effetto 043) che si inclinano in 3D (effetto 039) -->
@@ -338,7 +317,7 @@
       <div class="mit-foot-row">
         <a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">madaboutyou.it/maypad32 ↗</a>
         <span class="konami" title="Prova la combinazione sulla tastiera">↑ ↑ ↓ ↓ ← → ← → <b>B A</b></span>
-        <span>MAY Srl · Napoli</span>
+        <span><a href="#top" data-replay>Rigioca l'intro ▸</a>&nbsp; MAY Srl · Napoli</span>
       </div>
     </footer>
   </div>

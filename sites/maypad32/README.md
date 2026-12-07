@@ -55,7 +55,8 @@ Materiali allegati dal committente:
 - **Boot giocabile**: mini platform su canvas in pixel art (la console come personaggio, bug da saltare, chip da
   raccogliere, città di chip in parallasse). La barra segue il caricamento reale (font, texture 3D, video, load);
   a 100% PRESS START. Chi non tocca niente vede la demo (il personaggio salta da solo) e la partita parte da sola dopo
-  4,5 s. "Salta intro" sempre visibile; con `prefers-reduced-motion` o `?skip` il boot non compare. All'uscita lo schermo
+  4,5 s. "Salta intro" sempre visibile; solo `?skip` lo salta (con `prefers-reduced-motion` il boot compare lo stesso: è un gioco che parte
+  da chi guarda). "Rigioca l'intro" nel menu del titolo e nel fondo pagina lo fa ripartire quando si vuole. All'uscita lo schermo
   si spegne come un tubo catodico (riga, poi punto) e dal punto si riaccende l'LCD del loader Molten.
 - **Shop**: due carte (la scheda, il case), nessun prezzo inventato: "Prezzo e disponibilità: sul sito ufficiale",
   il pulsante "Acquista" porta a madaboutyou.it/maypad32. L'immagine del case è un render del modello 3D del sito
@@ -79,7 +80,7 @@ Riscritti in `main.js` / `game.js` (niente link agli esempi, niente Lenis duplic
 | 046 | letter_shuffle_reveal | titoli "La scheda", "Il case", "Shop": lettere in ordine casuale | nativo |
 | 017 | mouse_follow_3d_grid | pavimento synthwave del livello 1 che si inclina col puntatore | segue lo scroll |
 | 006 | paragraph_highlight | dialogo della console: paragrafi parola per parola, il successivo sostituisce il precedente | nativo |
-| 000 | inertia_grid | icone dell'inventario spinte con InertiaPlugin al passaggio | il tocco dà una spinta |
+| 000 | inertia_grid | la voce della legenda dell'inventario riceve una spinta con InertiaPlugin quando il pezzo viene raccolto | uguale (al tocco) |
 | 043 | fan_card_scroll | carte dello shop che arrivano a ventaglio con rimbalzo elastico | in colonna, ventaglio ridotto |
 | 039 | 3d_card_mouse_follow | carte dello shop inclinate in 3D dal puntatore, immagine in parallasse | fluttuano da sole |
 | 027 | random_letter_drop | GAME OVER: lettere che cadono in ordine casuale | nativo |
@@ -119,7 +120,7 @@ Nota mobile: in ritaglio verticale 9:16 centrato la prima metà mostra tutta la 
 | 5 | 1-1 La scheda | sticky 480svh | la scheda 3D entra capovolta e si presenta sul sole synthwave; joystick che gira, pulsanti premuti, schermo che lampeggia | 5 oggetti da sbloccare (+100), Level clear (+1000) | 046, 017 |
 | 6 | 1-2 Dialogo | sticky 330svh | — | box da RPG con ritratto in pixel | 006, bordo Molten |
 | 7 | 2-1 Il case | sticky 620svh | montaggio: metà dietro, scheda, metà davanti, viti che girano; poi fronte, lato, retro, alto con quote | Case equipaggiato (+1000) | 046 |
-| 8 | 2-2 Inventario | — | blob liquido sulle tessere | 9 oggetti | 000, Molten |
+| 8 | 2-2 Inventario | — | i nove pezzi ricostruiti in 3D (display, joystick, pulsanti, dorsali, speaker, USB-C, case, scheda, chip) in un mucchio fisico: il puntatore li spinge, si afferrano e si lanciano, lo scroll li fa sobbalzare; la legenda porta in vetrina le copie di un pezzo | 9 pezzi da raccogliere (+100), inventario completo (+900) | 000 |
 | 9 | Shop | — | carte con render 3D e foto | selezione ◀ ▶ / frecce, Acquista → sito ufficiale | 043, 039, 046 |
 | 10 | Game over | sticky 280svh | — | CONTINUE? 9…0, GAME OVER, punteggio finale | 027 |
 | 11 | Insert coin | — | inchiostro magenta | Start now | Molten |
@@ -161,3 +162,19 @@ Nota mobile: in ritaglio verticale 9:16 centrato la prima metà mostra tutta la 
 - Autovalutazione v2 (1-10): impatto visivo 9, originalità 10 (il sito è un gioco: boot giocabile, mappa, livelli, shop,
   game over), fedeltà al brand 8 (contenuti ufficiali scarsi; nessun prezzo inventato), animazioni 9, qualità media 8,
   fluidità scroll 8, mobile 8, prestazioni 8, storytelling 9, complessiva 9.
+
+## v3 — inventario 3D (richiesta del committente)
+
+> "L'intro non la vedo. Non la vedo e non sono riuscito nemmeno a vederla dopo. Quindi, devi migliorare assolutamente quelle
+> L'area: 9 pezzi, una console. Veramente pessima. Diciamo, qualcosa di più wow. Io mi immaginerei quegli stessi pezzi fatti in 3D,
+> che si possono muovere. Prova a capire questo dettaglio come è fatto Magari applicalo anche ai vari display, ai vari pezzi:
+> ricostruendoli in 3D, fatti fighi, come quello stile lì." (riferimento: l'hero di uno studio 3D, un mucchio di pezzi blu, bianchi
+> e neri che reagiscono al mouse)
+
+- `inventory3d.js`: i nove pezzi modellati in codice (estrusioni, torni, geometrie unite), in tre finiture (blu saturo opaco,
+  bianco gesso, nero lucido) più la foto vera della scheda e lo schermo PRG32 vero. Luce da studio generata in codice (PMREM),
+  ombre morbide. Fisica scritta a mano: corpi rigidi fatti di sfere, attrazione verso un ellissoide della forma del riquadro,
+  urti con attrito e rotazione. Desktop 45 pezzi, mobile 27. Il canvas gira solo quando il riquadro è a schermo.
+- Interazione: il puntatore spinge (o un "fantasma" che vaga quando nessuno lo muove), trascinare afferra e lancia, il clic
+  raccoglie il pezzo e porta le sue copie in vetrina; al tocco su mobile il pezzo riceve una spinta ed entra nell'inventario.
+- L'intro: online c'era ancora la v1. Ora il boot compare anche con "riduci movimento" e si può rigiocare.

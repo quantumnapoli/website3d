@@ -11,12 +11,13 @@ import {
 import { initMolten, T, span, easeOut3, clamp01 } from './molten.js';
 import { buildConsole, W, PCB_W, PCB_SPOTS } from './console3d.js';
 import { initGame } from './game.js';
+import { initInventory } from './inventory3d.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
-const skipBoot = reducedMotion || params.has('skip');
+const skipBoot = params.has('skip');
 if (window.InertiaPlugin) gsap.registerPlugin(window.InertiaPlugin);
 
 const lenis = smoothScroll();
@@ -55,6 +56,23 @@ const afterBoot = ({ chips = 0 } = {}) => {
 let boot = null;
 if (skipBoot) { $('#boot').hidden = true; afterBoot(); }
 else boot = game.runBoot({ onExit: afterBoot });
+
+// "Rigioca l'intro": dal menu del titolo e dal fondo pagina il boot riparte quando si vuole
+const replayBoot = () => {
+  if (!$('#boot').hidden) return;
+  if (lenis) { lenis.scrollTo(0, { immediate: true }); lenis.stop(); } else window.scrollTo(0, 0);
+  html.classList.add('booting');
+  const again = game.runBoot({
+    onExit: ({ chips = 0 } = {}) => {
+      html.classList.remove('booting');
+      if (chips) { game.addScore(chips * 10); setTimeout(() => game.toast(`Bonus boot · ${chips} chip`, 'cyan'), 700); }
+      if (lenis) lenis.start();
+    },
+  });
+  again.setProgress(1);
+};
+$$('[data-replay]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); e.stopImmediatePropagation(); replayBoot(); }));
+
 
 // ================= CUTSCENE: video scrubbato, bande cinema =================
 reelVideo.addEventListener('error', () => reel.classList.add('is-still'), { once: true });
@@ -298,23 +316,54 @@ function poseAt(p, out) {
   return out;
 }
 
-// ================= 000: icone dell'inventario con inerzia =================
+// ================= INVENTARIO 3D: i nove pezzi in un mucchio fisico (stile studio 3D) =================
 {
-  let ox = 0, oy = 0, dx = 0, dy = 0;
-  const inv = $('.mit-works');
-  inv.addEventListener('mousemove', (e) => { dx = e.clientX - ox; dy = e.clientY - oy; ox = e.clientX; oy = e.clientY; });
-  const kick = (svg, vx, vy) => {
-    if (reducedMotion || gsap.isTweening(svg)) return;
-    const tl = gsap.timeline();
-    if (window.InertiaPlugin) tl.to(svg, { inertia: { x: { velocity: vx, end: 0 }, y: { velocity: vy, end: 0 } } });
-    else tl.fromTo(svg, { x: vx * 0.05, y: vy * 0.05 }, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)' });
-    tl.fromTo(svg, { rotate: 0 }, { duration: 0.4, rotate: (Math.random() - 0.5) * 30, yoyo: true, repeat: 1, ease: 'power1.inOut' }, '<');
+  const sec = $('#inventario');
+  const stage = $('.inv-stage', sec);
+  const tip = $('.inv-tip', sec);
+  const countEl = $('.inv-count b', sec);
+  const btns = $$('[data-piece]', sec);
+  const info = Object.fromEntries(btns.map((b) => [b.dataset.piece, { name: $('b', b).textContent, spec: $('span', b).textContent, btn: b }]));
+  const got = new Set();
+  let inv = null;
+  const collect = (id) => {
+    const p = info[id];
+    if (!p) return;
+    game.audio.unlock();
+    if (got.has(id)) { game.audio.fx('select'); return; }
+    got.add(id);
+    p.btn.setAttribute('aria-pressed', 'true');
+    countEl.textContent = String(got.size);
+    game.audio.fx('coin');
+    game.addScore(100);
+    const r = (inv && tip.classList.contains('is-on') ? tip : p.btn).getBoundingClientRect();
+    game.pop(r.left + r.width / 2, r.top, '+100');
+    // effetto 000: la voce della legenda riceve una spinta con inerzia
+    if (window.InertiaPlugin && !reducedMotion) gsap.fromTo(p.btn, { y: -14 }, { inertia: { y: { velocity: 260, end: 0 } } });
+    if (got.size === btns.length) {
+      game.addScore(900);
+      game.audio.fx('clear');
+      game.toast('Inventario completo · +900', 'pink');
+    } else game.toast(`${p.name} raccolto · ${got.size}/9`);
   };
-  $$('.mit-card', inv).forEach((card) => {
-    const svg = $('svg', card);
-    card.addEventListener('mouseenter', () => kick(svg, dx * 30, dy * 30));
-    // variante touch: il tocco dà una spinta verso l'alto
-    card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') { kick(svg, (Math.random() - 0.5) * 600, -700); game.audio.fx('select'); } });
+  if (webglAvailable()) {
+    inv = initInventory({
+      stage, canvas: $('.inv-c', sec), tip, mobile: isMobile, reduced: reducedMotion,
+      onPick: collect,
+      onHover: (id) => {
+        btns.forEach((b) => b.classList.toggle('is-hot', b.dataset.piece === id));
+        if (id) { $('b', tip).textContent = info[id].name; $('span', tip).textContent = info[id].spec; }
+      },
+    });
+    if (lenis) lenis.on('scroll', (e) => inv.kick(e.velocity));
+  }
+  btns.forEach((b) => {
+    const id = b.dataset.piece;
+    b.addEventListener('mouseenter', () => inv && inv.spotlight(id));
+    b.addEventListener('mouseleave', () => inv && inv.spotlight(null));
+    b.addEventListener('focus', () => inv && inv.spotlight(id));
+    b.addEventListener('blur', () => inv && inv.spotlight(null));
+    b.addEventListener('click', () => { collect(id); if (inv) inv.celebrate(id); });
   });
 }
 

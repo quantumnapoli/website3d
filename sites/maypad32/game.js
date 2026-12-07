@@ -114,6 +114,14 @@ function runBoot({ audio, onExit }) {
   const skipBtn = root.querySelector('.boot-skip');
   const scoreEl = root.querySelector('.boot-score b');
   const modeEl = root.querySelector('.boot-mode');
+  // stato iniziale (serve quando l'intro viene rigiocata)
+  root.hidden = false;
+  root.classList.remove('is-playing');
+  gsap.set(crt, { clearProps: 'transform' });
+  startBtn.disabled = true;
+  startBtn.textContent = 'Press start';
+  modeEl.textContent = 'Demo';
+  root.querySelector('.boot-pct').firstChild.textContent = 'Caricamento ';
 
   let W = 320, H = 180, S = 1, ground = 150;
   const resize = () => {

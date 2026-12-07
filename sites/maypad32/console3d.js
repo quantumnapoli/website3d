@@ -66,7 +66,7 @@ function shellShape(w, h, r) {
 }
 
 /** Contorno della scheda PRG32: angoli arrotondati e l'incavo largo sul lato basso (tra le due file di fori). */
-function pcbShape() {
+export function pcbShape() {
   const w = PCB_W * 0.994, h = PCB_H * 0.99;
   const x0 = -w / 2, y0 = -h / 2, r = 0.5;
   const n1 = px(212), n2 = px(812), nd = 0.42, nr = 0.22;

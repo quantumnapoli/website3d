@@ -310,7 +310,7 @@ export function initMolten({ skipLoader = false } = {}) {
     paintText(c.getContext('2d'), sign, foot.getBoundingClientRect(), dpr, sign);
     uploadTex(footGl, c);
   };
-  const cards = Array.from(worksSec.querySelectorAll('[data-card]'));
+  const cards = worksSec ? Array.from(worksSec.querySelectorAll('[data-card]')) : [];
   const paintTiles = () => {
     if (!worksGl) return;
     const c = maskCanvas(worksC);
