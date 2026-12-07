@@ -160,6 +160,10 @@ Da qui la versione 2 (clay):
   il render è il 15% più grande dello schermo per compensare l'ingrandimento della lente al centro; AO a piena
   risoluzione; filtro anisotropico al massimo su tutte le texture; monitor in canvas a doppia risoluzione; grana e
   frange di colore ridotte da fermi.
+- **Pulizia dell'HDR** (`post.js`, prima del bloom): su GPU Apple un singolo pixel NaN/Inf (riflesso speculare oltre il
+  limite dei float a 16 bit) veniva sfocato dal bloom in un grande rettangolo nero. Ora ogni pixel non valido prende
+  la media dei vicini e i valori sono limitati a 24. Verificato iniettando valori non validi in un materiale: senza la
+  pulizia lo schermo diventa nero, con la pulizia resta pulito.
 - GTAOPass (copia locale in `vendor/addons/`) è modificato: esclude sfondo, bagliori e vetri dal G-buffer.
 
 ## Stato e note

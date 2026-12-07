@@ -38,7 +38,8 @@ export default async function (page, shot, ok) {
   await arrive('method');
   ok('freccia giù porta all’area successiva', (await active()) === 'method', await active());
   await click3D(['method', 'balls', 0]);
-  await wait(3200);
+  await page.waitForFunction(() => window.__loft.state.potted[0] && !window.__loft.zones.method.balls[0].visible, null, { timeout: 15000 }).catch(() => {});
+  await wait(400);
   ok('click 3D sulla palla: il tiro la manda in buca', await page.evaluate(() => window.__loft.state.potted[0] && !window.__loft.zones.method.balls[0].visible));
   await shot('biliardo-tiro');
   await page.click('.js-play-all');

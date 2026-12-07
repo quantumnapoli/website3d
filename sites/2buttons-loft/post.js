@@ -41,6 +41,7 @@ const LensShader = {
       col.r = texture2D(tDiffuse, lens(uv, uK + ca)).r;
       col.g = texture2D(tDiffuse, lens(uv, uK)).g;
       col.b = texture2D(tDiffuse, lens(uv, uK - ca)).b;
+      if (!(col.r >= 0.0 && col.g >= 0.0 && col.b >= 0.0 && col.r < 1e4 && col.g < 1e4 && col.b < 1e4)) col = vec3(0.0); // ultima difesa
       float v = smoothstep(0.42, 1.1, r);
       col = mix(col, col * uVigColor * 1.4, uVig * v);
       col += (h(vUv * 1000.0 + uTime) - 0.5) * 0.004;
@@ -48,6 +49,33 @@ const LensShader = {
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
+    }`,
+};
+
+// Pulizia dell'HDR prima del bagliore: su alcune GPU (es. Apple via Metal) un riflesso speculare troppo forte
+// supera il limite dei float a 16 bit (Inf) o un calcolo dà NaN. Il bloom sfoca quel singolo pixel in un grande
+// rettangolo nero. Qui ogni pixel non valido diventa la media dei vicini validi e i valori estremi si limitano.
+// Il controllo è sui bit (esponente tutto a 1), perché isnan() può sparire con le ottimizzazioni del compilatore.
+const SanitizeShader = {
+  name: 'LoftSanitize',
+  uniforms: { tDiffuse: { value: null }, uTexel: { value: new THREE.Vector2(1, 1) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse; uniform vec2 uTexel; varying vec2 vUv;
+    bool bad(float x){ return (floatBitsToUint(x) & 0x7f800000u) == 0x7f800000u; }
+    bool bad3(vec4 c){ return bad(c.r) || bad(c.g) || bad(c.b) || bad(c.a); }
+    void main(){
+      vec4 c = texture2D(tDiffuse, vUv);
+      if (bad3(c)) {
+        vec4 acc = vec4(0.0); float n = 0.0;
+        for (int i = 0; i < 8; i++) {
+          float a = float(i) * 0.7853982;
+          vec4 s = texture2D(tDiffuse, vUv + vec2(cos(a), sin(a)) * uTexel * 2.0);
+          if (!bad3(s)) { acc += s; n += 1.0; }
+        }
+        c = n > 0.0 ? acc / n : vec4(0.0, 0.0, 0.0, 1.0);
+      }
+      gl_FragColor = vec4(clamp(c.rgb, 0.0, 24.0), clamp(c.a, 0.0, 1.0)); // i neon più forti stanno sotto 10
     }`,
 };
 
@@ -77,6 +105,11 @@ export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) 
     composer.addPass(gtao);
   }
 
+  // serve sulle GPU vere; il rendering software (livello low) non produce questi valori
+  const clean = new ShaderPass(SanitizeShader);
+  clean.enabled = tier !== 'low';
+  composer.addPass(clean);
+
   // bagliore: solo l'HDR sopra soglia (neon, LED, lampadine)
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), tier === 'low' ? 0.4 : 0.5, 0.45, 2.1);
   composer.addPass(bloom);
@@ -87,7 +120,7 @@ export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) 
 
   let lastDpr = renderer.getPixelRatio(), lastW = innerWidth, lastH = innerHeight;
   return {
-    composer, gtao, bloom,
+    composer, gtao, bloom, clean,
     uniforms: lens.uniforms,
     render(dt) {
       const dpr = renderer.getPixelRatio();
@@ -98,6 +131,7 @@ export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) 
       }
       renderer.getDrawingBufferSize(size);
       lens.uniforms.uAspect.value = size.x / size.y;
+      clean.uniforms.uTexel.value.set(1 / (size.x * SS), 1 / (size.y * SS));
       composer.render(dt);
     },
   };
