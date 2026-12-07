@@ -84,7 +84,6 @@ export function createBilliards({ gsap, zone, reducedMotion = false, audio = () 
   /* ---------- stato del tiro ---------- */
   const st = { moving: false, aim: { x: 1, z: 0 }, power: 0.5, pull: 0, cooling: false, potted: [], scratch: false, shot: 0 };
   const stick = zone.cue;
-  const stickHome = { pos: stick.position.clone(), rot: stick.rotation.clone() };
   const stickAt = { on: false };
   let shotTl = null;
 
@@ -151,9 +150,10 @@ export function createBilliards({ gsap, zone, reducedMotion = false, audio = () 
     if (on === stickAt.on) return;
     stickAt.on = on;
     if (on) { placeStick(0.06 + st.pull * 0.26); return; }
-    gsap.to(stick.position, { x: stickHome.pos.x, y: stickHome.pos.y, z: stickHome.pos.z, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut', overwrite: true });
-    gsap.to(stick.rotation, { x: stickHome.rot.x, y: stickHome.rot.y, z: stickHome.rot.z, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut', overwrite: true });
+    // a tiro finito la stecca non torna sul panno: la riprende in mano Guglielmo (guglielmo.js)
+    gsap.killTweensOf(stick.position); gsap.killTweensOf(stick.rotation);
   }
+  const stickBusy = () => stickAt.on;
 
   /* ---------- API di mira ---------- */
   const ready = () => !st.moving && !st.cooling && cue.on && !cue.sink;
@@ -429,5 +429,5 @@ export function createBilliards({ gsap, zone, reducedMotion = false, audio = () 
   const isIn = (step) => { const b = balls.find((x) => x.step === step); return !!b && !b.on; };
   const cueWorld = (v = new THREE.Vector3()) => v.set(C.x + cue.x, C.y, C.z + cue.z);
 
-  return { st, balls, cue, guide, ready, setAim, aimAt, aimBall, showGuide, shoot, rerack, update, isIn, cueWorld, feltY, bounds: { x: C.x, z: C.z, hw, hd } };
+  return { st, balls, cue, guide, stickBusy, ready, setAim, aimAt, aimBall, showGuide, shoot, rerack, update, isIn, cueWorld, feltY, bounds: { x: C.x, z: C.z, hw, hd } };
 }

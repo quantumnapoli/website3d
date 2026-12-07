@@ -174,6 +174,42 @@ Da qui la versione 2 (clay):
   nuvole e nebbia di distanza: da nessuna inquadratura si vede il vuoto. Insegna 2Buttons su due montanti dietro la
   parete di fondo, con un logo segnaposto in attesa del file del committente (`LOGO_URL` in `park.js`).
 
+## Sesta richiesta (testuale)
+
+> Molto meglio, ma ci sono ancora delle problematiche. C'è un glitch sulla persona di cui diremo: scompare, ricompare,
+> non si capisce bene.
+>
+> Inoltre, le sedie sono sbagliate: hanno una seduta, ma non sono fatte bene. Infine, compaiono ancora quelle modali che
+> non vanno; si ritrova un sistema diverso, molto più figo, rispetto a quello.Inoltre, nel 3D di Massimo le mani vanno a
+> vuoto. Bisogna quindi migliorare anche il viso, che deve assomigliare a lui. L'obiettivo è cliccare proprio sulla
+> persona e trovare un sistema per renderla reale, magari facendola diventare una persona vera. Anche solo cliccando
+> dovrà apparire lui in una foto o in un video, con mani o due foto, sia di guglielmo  che per Massimo.
+>
+> Inoltre il barman lo farei molto meglio: i bicchieri sono trasparenti e non funzionano. Secondo me, quando si clicca
+> sul barman deve scattare: "Benvenuti in 2buttons, Cosa posso servirle?". Si può scegliere tra un Negroni, uno Spritz e
+> un Gin Tonic."
+>
+> il portfolio deve miglioorare, dobbiamo vmettere i video non capisco perchè non ci riusciamo.
+>
+> Dobbiamo assolutamente migliorare tutti i suoni. Soprattutto nel flipper, che ho visto è molto più carino ma non
+> funziona.
+>
+> Quindi il flipper potrebbe essere un qualcosa per avere una consulenza gratuita: se arrivi a fare dei punti, ti si
+> apre un pop-up in cui mettere l'email e il numero di telefono per essere richiamato. Nel computer dove c'è il podcast,
+> mettici un logo o un video che gira all'interno del monitor.
+>
+> Metti tutto sul possibile, anche nel bar quando fai i cocktail, quando giri il cocktail.
+>
+> Quando giochi a biliardo e tiri, a un certo punto la stecca va a finire sul tavolo. Non la mettere lì.
+>
+> Oltre a tutto questo, farei una ricognizione di tutto quello che è stato fatto e fammi 10 migliorie sia in ambito UI,
+> sia in ambito UX, sia in ambito grafico. Falla direttamente e non chiedere nulla.
+
+Con tre schermate allegate: Massimo alla scrivania con le mani a vuoto lontane dalla tastiera, il barman con il
+mixing glass quasi invisibile, la scrivania del podcast con il monitor.
+
+_(risposta in lavorazione: vedi sotto quando compilata)_
+
 ## Concept
 
 - **Idea portante**: lo studio è il sito. Si entra dall'alto, si vede tutto il loft come un diorama; ogni area è una

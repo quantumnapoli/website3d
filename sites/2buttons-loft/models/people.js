@@ -1,5 +1,6 @@
-// Figure clay dei due soci, stilizzate come designer toy (non ritratti): proporzioni morbide, mani,
-// scarpe, capelli e, per Guglielmo, la barba come nell'immagine di riferimento.
+// Figure clay dei due soci, stilizzate come designer toy ma riconoscibili dalle loro foto: Massimo ha capelli
+// castani corti a spazzola, stempiato, barba corta brizzolata, giacca nera su maglietta bianca; Guglielmo capelli
+// scuri pettinati all'indietro, barba piena e curata, camicia bianca e gilet blu. Proporzioni morbide, mani, scarpe.
 // Ogni figura ha uno scheletro semplice (anche, ginocchia, spalle, gomiti, collo) per le pose e
 // per le piccole animazioni da fermo (respiro, digitare, sguardo).
 import * as THREE from 'three';
@@ -35,10 +36,70 @@ function shoe(parent, M) {
   return g;
 }
 
+// arco di toro centrato in basso (sorriso) o in alto (baffi)
+const arcDown = (R, r, arc) => ({ g: torus(R, r, 8, 24, arc), rz: -(Math.PI / 2 + arc / 2) });
+const arcUp = (R, r, arc) => ({ g: torus(R, r, 8, 24, arc), rz: Math.PI / 2 - arc / 2 });
+
+// La testa: cranio ovale con il mento, naso con il dorso, sopracciglia, sorriso. Capelli e barba sono calotte
+// di sfera inclinate: quella dei capelli ha l'attaccatura alta sulla fronte e bassa sulla nuca, quella della barba
+// sale alle orecchie e scende sotto il naso. Così il profilo segue il cranio, senza blocchi squadrati.
+function buildHead(head, M, hair, look, beard) {
+  const CY = 0.105, SK = [0.9, 1.08, 0.98], R = 0.112;
+  const put = (geo, mat, o) => mk(geo, mat, { parent: head, ...o });
+  put(sph(R, 40, 32), M.skin, { scale: SK, pos: [0, CY, 0] });
+  put(sph(0.072, 28, 20), M.skin, { scale: [1.02, 0.86, 0.94], pos: [0, 0.03, 0.02] }); // mento
+  for (const s of [-1, 1]) put(sph(0.024, 16, 12), M.skin, { scale: [0.5, 1, 0.75], pos: [s * 0.099, 0.095, -0.004] });
+  put(capsule(0.0115, 0.03), M.skin, { pos: [0, 0.1, 0.1], rot: [-0.24, 0, 0] });       // dorso del naso
+  put(sph(0.0185, 16, 12), M.skinDeep, { scale: [0.92, 0.85, 1], pos: [0, 0.08, 0.106] }); // punta
+  const cfg = {
+    massimo: { brow: [0.0052, 0.024, 0.1], smile: 0.66 },
+    guglielmo: { brow: [0.0075, 0.027, 0.2], smile: 0.5 },
+    barman: { brow: [0.0065, 0.026, 0.1], smile: 0.5 },
+  }[look] || { brow: [0.006, 0.026, 0.12], smile: 0.55 };
+  for (const s of [-1, 1]) {
+    put(sph(0.0115, 14, 10), M.eye, { pos: [s * 0.038, 0.121, 0.0915] });
+    put(capsule(cfg.brow[0], cfg.brow[1]), hair, { pos: [s * 0.04, 0.147, 0.0935], rot: [0, 0, Math.PI / 2 - s * cfg.brow[2]] });
+  }
+  // calotte: capelli (dal polo in giù) e barba (dal polo sud in su)
+  const cap = (r, sc, tilt, theta, mat = hair) => put(new THREE.SphereGeometry(r, 44, 26, 0, Math.PI * 2, 0, theta), mat, { pos: [0, CY, 0], rot: [tilt, 0, 0], scale: sc });
+  const chin = (r, sc, tilt, theta, mat) => put(new THREE.SphereGeometry(r, 44, 26, 0, Math.PI * 2, Math.PI - theta, theta), mat, { pos: [0, CY, 0], rot: [tilt, 0, 0], scale: sc });
+  let mouthZ = 0.1;
+  if (look === 'massimo') {
+    // corti a spazzola, attaccatura alta: calotta aderente e un filo di volume davanti
+    cap(0.1155, [0.915, 1.085, 1.0], -0.56, Math.PI * 0.42);
+    put(sph(0.05, 22, 14), hair, { scale: [1.2, 0.42, 0.8], pos: [0, 0.207, 0.036], rot: [0.5, 0, 0] });
+    for (const s of [-1, 1]) put(sph(0.03, 14, 10), hair, { scale: [0.22, 1.2, 0.8], pos: [s * 0.0965, 0.128, 0.018] });
+    // barba corta brizzolata: un velo che segue mascella e mento
+    chin(0.1142, [0.905, 1.08, 0.985], 0.36, Math.PI * 0.5, M.stubble);
+    put(sph(0.0738, 28, 20), M.stubble, { scale: [1.02, 0.86, 0.94], pos: [0, 0.03, 0.0205] });
+    mouthZ = 0.104;
+  } else if (look === 'guglielmo' || look === 'barman') {
+    // pettinati all'indietro con volume, pieni sulla nuca
+    cap(0.119, [0.93, 1.11, 1.03], -0.52, Math.PI * 0.43);
+    put(sph(0.09, 26, 16), hair, { scale: [0.97, 0.5, 1.1], pos: [0, 0.2, -0.03], rot: [-0.25, 0, 0] });
+    put(sph(0.07, 22, 14), hair, { scale: [1.12, 1.0, 0.7], pos: [0, 0.085, -0.072] });
+    if (look === 'guglielmo') {
+      // barba piena e curata, mento allungato
+      chin(0.1185, [0.91, 1.08, 0.99], 0.38, Math.PI * 0.5, hair);
+      put(sph(0.079, 28, 20), hair, { scale: [1.02, 0.9, 0.95], pos: [0, 0.026, 0.022] });
+      mouthZ = 0.109;
+    } else for (const s of [-1, 1]) put(sph(0.03, 14, 10), hair, { scale: [0.22, 1.25, 0.8], pos: [s * 0.0965, 0.125, 0.018] });
+    const m = arcUp(0.03, look === 'guglielmo' ? 0.0085 : 0.0095, Math.PI * 0.62); // baffi
+    put(m.g, hair, { pos: [0, 0.039, mouthZ - 0.003], rot: [0.12, 0, m.rz] });
+  } else {
+    // calotta + ciuffo
+    put(sph(0.118, 36, 24), hair, { scale: [0.95, 0.86, 1.03], pos: [0, 0.14, -0.012] });
+    put(sph(0.06, 22, 14), hair, { scale: [1.35, 0.45, 0.75], pos: [0.01, 0.2, 0.05], rot: [0.35, 0.1, -0.08] });
+    if (beard) { chin(0.1175, [0.91, 1.08, 0.99], 0.38, Math.PI * 0.5, hair); put(sph(0.077, 28, 20), hair, { scale: [1.02, 0.88, 0.95], pos: [0, 0.028, 0.022] }); mouthZ = 0.108; }
+  }
+  const sm = arcDown(0.024, 0.0042, Math.PI * cfg.smile); // sorriso
+  put(sm.g, M.lips, { pos: [0, 0.047 + 0.024, mouthZ], rot: [0.1, 0, sm.rz] });
+}
+
 /**
  * @param {object} o  { outfit: 'jacket'|'vest', hair, beard, pose: 'desk'|'lounge' }
  */
-export function person(M, { outfit = 'jacket', hair = M.hairDark, beard = false, pose = 'desk' } = {}) {
+export function person(M, { outfit = 'jacket', hair = M.hairDark, beard = false, pose = 'desk', look = '' } = {}) {
   const root = new THREE.Group();
   root.userData.dynamic = true;
   const top = outfit === 'vest' ? M.vest : M.jacket;
@@ -58,31 +119,14 @@ export function person(M, { outfit = 'jacket', hair = M.hairDark, beard = false,
     for (let i = 0; i < 4; i++) mk(sph(0.008, 10, 8), M.black, { parent: torso, pos: [0, 0.13 + i * 0.055, 0.118] });
   } else {
     // giacca aperta sulla maglia scura: due revers
-    mk(lathe([[0, 0.22], [0.06, 0.24], [0.08, 0.42], [0.075, 0.5], [0, 0.52]], 24), M.tee, { parent: torso, scale: [1, 1, 0.8], pos: [0, 0, 0.04] });
+    mk(lathe([[0, 0.22], [0.06, 0.24], [0.08, 0.42], [0.075, 0.5], [0, 0.52]], 24), look === 'massimo' ? M.teeWhite : M.tee, { parent: torso, scale: [1, 1, 0.8], pos: [0, 0, 0.04] });
     for (const s of [-1, 1]) mk(rbox(0.05, 0.2, 0.02, 0.008, 3), M.jacketLapel, { parent: torso, pos: [s * 0.075, 0.37, 0.11], rot: [0.05, 0, s * 0.32] });
   }
   // collo e testa
   const neck = group(torso, [0, 0.5, 0]);
   mk(cyl(0.048, 0.055, 0.1, 20), M.skin, { parent: neck, pos: [0, 0.03, 0] });
   const head = group(neck, [0, 0.1, 0.005]);
-  mk(sph(0.112, 40, 32), M.skin, { parent: head, scale: [0.94, 1.08, 1.0], pos: [0, 0.1, 0] });
-  for (const s of [-1, 1]) mk(sph(0.026, 16, 12), M.skin, { parent: head, scale: [0.6, 1, 0.8], pos: [s * 0.104, 0.095, -0.005] });
-  mk(sph(0.02, 16, 12), M.skinDeep, { parent: head, scale: [0.8, 1, 1], pos: [0, 0.085, 0.108] }); // naso
-  for (const s of [-1, 1]) {
-    mk(sph(0.0125, 14, 10), M.eye, { parent: head, pos: [s * 0.04, 0.118, 0.096] });
-    mk(capsule(0.006, 0.026), hair, { parent: head, pos: [s * 0.042, 0.15, 0.098], rot: [0, 0, Math.PI / 2 + s * 0.12] });
-  }
-  mk(torus(0.022, 0.0055, 8, 20, Math.PI * 0.8), M.lips, { parent: head, pos: [0, 0.058, 0.098], rot: [0.25, 0, Math.PI * 1.1] });
-  // capelli: calotta + ciuffo
-  mk(sph(0.118, 36, 24), hair, { parent: head, scale: [0.97, 0.86, 1.03], pos: [0, 0.14, -0.012] }).geometry.translate(0, 0, 0);
-  mk(rbox(0.17, 0.05, 0.08, 0.025, 4), hair, { parent: head, pos: [0.01, 0.2, 0.055], rot: [0.35, 0.1, -0.08] });
-  for (const s of [-1, 1]) mk(rbox(0.03, 0.07, 0.07, 0.014, 3), hair, { parent: head, pos: [s * 0.098, 0.125, 0.0] });
-  if (beard) {
-    mk(sph(0.106, 32, 22, 0), hair, { parent: head, scale: [0.94, 0.62, 0.9], pos: [0, 0.05, 0.02] });
-    mk(torus(0.026, 0.009, 8, 20, Math.PI), hair, { parent: head, pos: [0, 0.068, 0.103], rot: [0.1, 0, Math.PI] }); // baffi
-    // la bocca resta visibile davanti alla barba
-    head.children.forEach((c) => { if (c.material === M.lips) c.position.z = 0.108; });
-  }
+  buildHead(head, M, hair, look, beard);
 
   // braccia (sinistra = +x)
   const arms = {};
@@ -140,7 +184,7 @@ export function applyPose(r, pose) {
 
 // piccole animazioni da fermo
 export function animatePerson(root, t, phase = 0) {
-  const r = root.userData.rig; if (!r || !r.base) return;
+  const r = root.userData.rig; if (!r || !r.base || r.busy) return; // busy: lo muove qualcun altro (guglielmo.js)
   const b = r.base;
   // la testa "vaga" come nell'esempio pmndrs: ogni tanto sceglie un nuovo punto da guardare
   // e ci arriva con una molla smorzata (scatto, piccolo rimbalzo, quiete)
@@ -157,7 +201,7 @@ export function animatePerson(root, t, phase = 0) {
   r.torso.rotation.y = (r.torso.userData.y0 ?? (r.torso.userData.y0 = r.torso.rotation.y)) + w.x * 0.12;
   r.head.rotation.y = b.head.y + w.x;
   r.head.rotation.x = b.head.x + w.y + Math.sin(t * 0.61 + phase) * 0.015;
-  if (r.pose === 'desk') {
+  if (r.pose === 'desk' && !r.ikArms) {
     r.armL.el.rotation.x = b.elL + Math.max(0, Math.sin(t * 13.0)) * 0.05;
     r.armR.el.rotation.x = b.elR + Math.max(0, Math.sin(t * 11.0 + 1.7)) * 0.05;
   }

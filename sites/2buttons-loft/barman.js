@@ -13,7 +13,7 @@ const Z_HOME = 0.02;     // tra il mobile delle bottiglie (z -0,32) e il retro d
 const TOP_Y = 1.06;      // piano in marmo, nel sistema del bar
 
 export function createBarman({ M, bar, hands, reducedMotion = false }) {
-  const root = person(M, { outfit: 'vest', hair: M.hairDark, beard: false, pose: 'lounge' });
+  const root = person(M, { outfit: 'vest', hair: M.hairDark, beard: false, pose: 'lounge', look: 'barman' });
   const r = root.userData.rig;
   // materiali suoi, senza toccare quelli condivisi del rig
   const mat = {
@@ -27,11 +27,6 @@ export function createBarman({ M, bar, hands, reducedMotion = false }) {
   };
   const swap = new Map([[M.vest, mat.vest], [M.pantsNavy, mat.pants], [M.hairDark, mat.hair]]);
   root.traverse((o) => { if (o.isMesh && swap.has(o.material)) o.material = swap.get(o.material); });
-  // capelli pettinati all'indietro: via il ciuffo, resta la calotta un po' più alta
-  r.head.children.filter((c) => c.isMesh && c.material === mat.hair && c.geometry.type !== 'SphereGeometry' && c.position.y > 0.18).forEach((c) => c.removeFromParent());
-  mk(sph(0.1, 24, 16), mat.hair, { parent: r.head, pos: [0, 0.165, -0.03], scale: [1, 0.55, 1.08] });
-  // baffi
-  mk(torus(0.028, 0.01, 8, 20, Math.PI), mat.hair, { parent: r.head, pos: [0, 0.07, 0.104], rot: [0.15, 0, Math.PI] });
   // papillon
   const bow = group(r.torso, [0, 0.49, 0.085]);
   for (const s of [-1, 1]) mk(cyl(0.004, 0.022, 0.04, 4), mat.tie, { parent: bow, pos: [s * 0.022, 0, 0], rot: [0, 0, s * Math.PI / 2] });

@@ -23,7 +23,8 @@ import { createMusic } from './music.js';
 import { setupMixer } from './mixer.js';
 import { createWorlds } from './world.js';
 import { createPinball } from './pinball.js';
-import { createCuePlayer } from './cueplayer.js';
+import { createGuglielmo } from './guglielmo.js';
+import { createPeopleCards } from './peoplecards.js';
 
 /* ---------------- dati ---------------- */
 const STOPS = [
@@ -443,6 +444,7 @@ async function start() {
     }
     if (e.key === 'Enter' && at === IDX.lab && nav.active === IDX.lab && !isBtn) { e.preventDefault(); openPlay(state.lab); return; }
     if (e.key === 'Escape') {
+      if (pcards.isOpen()) { pcards.hide(); return; }
       if (!menu.hidden) { openMenu(false); menuBtn.focus(); } else if (rig.st.walk) setWalk(false); else if (nav.active !== 0) go(0);
       return;
     }
@@ -512,8 +514,9 @@ async function start() {
 
   // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
   const tip = $('.tip');
-  const visualOf = (o) => o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
+  const visualOf = (o) => o.userData.person ? null : o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
   function tipText(o) {
+    if (o.userData.person) return pcards.st.open === o.userData.person ? 'Put the photos away' : `Meet ${o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo'}`;
     const zid = proxyOf.get(o);
     if (zid) return `Go to ${STOPS[IDX[zid]].label}`;
     const z = zoneOf.get(o);
@@ -632,6 +635,7 @@ async function start() {
     if (e.pointerType !== 'mouse' && now - lastTap < 320) { lastTap = 0; goThere(e.clientX, e.clientY); return; }
     lastTap = now;
     const o = hit(e.clientX, e.clientY);
+    if (pcards.isOpen() && !(o && o.userData.person)) pcards.hide(); // un clic altrove ripone le foto
     if (o) pick(o);
   };
   window.addEventListener('pointerup', endPtr);
@@ -678,6 +682,7 @@ async function start() {
   const state = { cat: 0, catAuto: 0, work: 0, lab: 0, lampOn: true, mood: 'red', potted: [false, false, false, false], playing: false };
 
   function pick(o) {
+    if (o.userData.person) { lsfx.pick3D(); meet(o.userData.person); return; }
     const zid = proxyOf.get(o);
     if (zid) { lsfx.pick3D(); go(IDX[zid]); return; }
     const id = zoneOf.get(o);
@@ -799,7 +804,23 @@ async function start() {
       else if (!r.potted.length && !r.scratch) say(n ? `${n} of 4. Keep going.` : 'Close. Aim for a numbered ball: 1, 2, 3 or 4.');
     },
   });
-  const cuePlayer = createCuePlayer({ M: loft.M, parent: scene, pool, stick: Z.method.cue, gsap, reducedMotion });
+  const gu = createGuglielmo({ root: Z.strategy.person, pool, stick: Z.method.cue, stand: Z.method.stand, reducedMotion, onStep: () => lsfx.step?.() });
+  let guWant = 'seat';
+  // clic su una persona: le sue foto vere compaiono accanto alla figura (peoplecards.js)
+  const pcards = createPeopleCards({
+    scene, gsap, reducedMotion,
+    people: {
+      massimo: { root: Z.mind.person, name: 'Massimo', line: 'The mind. The code. Everything else.', color: COLORS.red, photos: ['media/people/massimo.webp', 'media/people/massimo-bw.webp'], view: [0.55, 0, 1], dist: 3.0 },
+      guglielmo: { root: Z.strategy.person, name: 'Guglielmo', line: 'The strategy.', color: COLORS.blue, photos: ['media/people/guglielmo.webp', 'media/people/guglielmo-bw.webp'], dist: 3.2 },
+    },
+    onOpen: () => lsfx.photo?.(),
+    onClose: () => lsfx.close3D?.(),
+  });
+  function meet(id) {
+    if (pcards.st.open === id) { pcards.hide(); return; }
+    pcards.show(id);
+    flyTo(pcards.frame(id, camera));
+  }
   function rerack() {
     pool.rerack();
     state.potted = [false, false, false, false];
@@ -1555,12 +1576,17 @@ async function start() {
     // biliardo, bar e console
     aimCharge();
     pool.update(dt);
+    pcards.update(t, camera);
     {
-      const present = atTable() || aim.on || pool.st.cooling;
-      cuePlayer.update(dt, present, present && (aim.on || pool.st.cooling || (guideOn && pool.ready())));
-      Z.strategy.person.visible = !cuePlayer.root.visible; // Guglielmo è al biliardo: la poltrona resta vuota
+      // Guglielmo va al tavolo quando si entra nel metodo (o si mira) e ci resta finché non si passa a un'altra area:
+      // nessuna dipendenza dalla distanza della camera, quindi niente andirivieni
+      const dest = nav.flight ? nav.flight.to : nav.active;
+      if (dest === IDX.method || aim.on || pool.st.cooling) guWant = 'table';
+      else if (dest >= 0 && !pool.st.moving) guWant = 'seat';
+      gu.update(dt, guWant, gu.atTable() && (aim.on || pool.st.cooling || (guideOn && pool.ready())), t);
     }
-    const want = atTable() && pool.ready();
+    // la guida di mira si accende quando lui è al tavolo con la stecca
+    const want = atTable() && pool.ready() && (gu.atTable() || aim.on);
     if (want !== guideOn && !aim.on) { guideOn = want; pool.showGuide(want); }
     const nearBar = camera.position.distanceTo(Z.bar.anchor) < 9 || rig.cur.r > 8;
     if (nearBar) { updateConsole(dt); barman.update(dt, camera); }
@@ -1660,7 +1686,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, cuePlayerRoot: cuePlayer.root, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { go, pcards, meet, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

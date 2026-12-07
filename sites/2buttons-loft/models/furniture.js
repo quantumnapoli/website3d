@@ -96,27 +96,46 @@ export function deskLamp(M) {
 }
 
 /* ---------------- sedia da ufficio bianca e rossa ---------------- */
+// fascia curva vista dall'alto (lo schienale avvolge chi siede), estrusa in altezza
+function arcBand(R, T, A, h, bevel = 0.02) {
+  const sh = new THREE.Shape();
+  const yc = -R, n = 18;
+  for (let i = 0; i <= n; i++) { const f = -A + (i / n) * 2 * A; const x = Math.sin(f) * R, y = yc + Math.cos(f) * R; if (i) sh.lineTo(x, y); else sh.moveTo(x, y); }
+  for (let i = n; i >= 0; i--) { const f = -A + (i / n) * 2 * A; sh.lineTo(Math.sin(f) * (R - T), yc + Math.cos(f) * (R - T)); }
+  sh.closePath();
+  const g = extrude(sh, h, { bevel, bevelSeg: 4, curveSeg: 4 });
+  g.rotateX(-Math.PI / 2); // la profondità dell'estrusione diventa l'altezza; il dorso guarda -z
+  return g;
+}
 export function officeChair(M) {
   const g = new THREE.Group();
-  // piede a cinque razze con ruote
+  // base a cinque razze che scendono verso le ruote doppie
   for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    const arm = group(g, [0, 0.07, 0], [0, a, 0]);
-    mk(rbox(0.05, 0.035, 0.3, 0.015, 3), M.white, { parent: arm, pos: [0, 0, 0.15] });
-    mk(sph(0.03, 16, 12), M.black, { parent: arm, pos: [0, -0.04, 0.29], scale: [0.7, 1, 1] });
+    const a = (i / 5) * Math.PI * 2 + 0.31;
+    const arm = group(g, [0, 0, 0], [0, a, 0]);
+    mk(rbox(0.046, 0.03, 0.31, 0.013, 3), M.white, { parent: arm, pos: [0, 0.088, 0.165], rot: [0.13, 0, 0] });
+    mk(cyl(0.011, 0.011, 0.045, 10), M.steel, { parent: arm, pos: [0, 0.058, 0.305] });
+    for (const sd of [-1, 1]) mk(cyl(0.029, 0.029, 0.018, 20), M.black, { parent: arm, pos: [sd * 0.014, 0.029, 0.305], rot: [0, 0, Math.PI / 2] });
   }
-  mk(cyl(0.028, 0.028, 0.32, 16), M.chrome, { parent: g, pos: [0, 0.24, 0] });
-  mk(rcyl(0.06, 0.1, 0.03, 24), M.white, { parent: g, pos: [0, 0.06, 0] });
-  // seduta e schienale imbottiti
-  mk(rbox(0.5, 0.08, 0.48, 0.04, 6), M.white, { parent: g, pos: [0, 0.44, 0] });
-  mk(rbox(0.44, 0.05, 0.42, 0.025, 5), M.red, { parent: g, pos: [0, 0.495, 0.01] });
-  mk(rbox(0.06, 0.4, 0.04, 0.02, 4), M.white, { parent: g, pos: [0, 0.62, -0.24] });
-  const back = group(g, [0, 0.86, -0.27], [-0.12, 0, 0]);
-  mk(rbox(0.48, 0.5, 0.07, 0.04, 6), M.white, { parent: back });
-  mk(rbox(0.4, 0.4, 0.03, 0.02, 5), M.red, { parent: back, pos: [0, 0, 0.035] });
-  for (const s of [-1, 1]) {
-    mk(rbox(0.04, 0.2, 0.04, 0.015, 3), M.white, { parent: g, pos: [s * 0.25, 0.56, -0.02] });
-    mk(rbox(0.07, 0.035, 0.26, 0.017, 3), M.black, { parent: g, pos: [s * 0.25, 0.67, 0.0] });
+  mk(rcyl(0.06, 0.05, 0.015, 24), M.white, { parent: g, pos: [0, 0.085, 0] });
+  // pistone a gas: fodero nero e stelo cromato, meccanismo sotto la seduta
+  mk(cyl(0.03, 0.034, 0.15, 18), M.black, { parent: g, pos: [0, 0.2, 0] });
+  mk(cyl(0.02, 0.02, 0.16, 16), M.chrome, { parent: g, pos: [0, 0.33, 0] });
+  mk(rbox(0.2, 0.045, 0.26, 0.02, 3), M.black, { parent: g, pos: [0, 0.412, -0.01] });
+  mk(cyl(0.008, 0.008, 0.16, 8), M.black, { parent: g, pos: [0.16, 0.41, 0.04], rot: [0, 0, Math.PI / 2] }); // leva
+  // seduta: guscio bianco e cuscino rosso con il bordo davanti che scende
+  mk(rbox(0.5, 0.034, 0.5, 0.017, 5), M.white, { parent: g, pos: [0, 0.447, 0] });
+  mk(rbox(0.468, 0.075, 0.468, 0.036, 8), M.red, { parent: g, pos: [0, 0.492, 0.004] });
+  mk(cyl(0.036, 0.036, 0.44, 20), M.red, { parent: g, pos: [0, 0.482, 0.218], rot: [0, 0, Math.PI / 2] });
+  // schienale curvo: guscio bianco, imbottitura rossa, supporto lombare
+  const back = group(g, [0, 0.86, -0.25], [-0.1, 0, 0]);
+  mk(arcBand(0.4, 0.04, 0.6, 0.52, 0.018), M.white, { parent: back });
+  mk(arcBand(0.352, 0.03, 0.5, 0.43, 0.015), M.red, { parent: back, pos: [0, 0.005, 0] });
+  mk(tube([[0, 0.42, -0.08], [0, 0.44, -0.3], [0, 0.6, -0.325], [0, 0.82, -0.3]], 0.022, { seg: 28, radial: 10 }), M.white, { parent: g });
+  // braccioli: montante curvo e poggiabraccio morbido
+  for (const sd of [-1, 1]) {
+    mk(tube([[sd * 0.2, 0.43, -0.02], [sd * 0.29, 0.45, -0.02], [sd * 0.3, 0.56, -0.02], [sd * 0.3, 0.665, -0.02]], 0.015, { seg: 24, radial: 10 }), M.black, { parent: g });
+    mk(rbox(0.068, 0.03, 0.27, 0.014, 4), M.black, { parent: g, pos: [sd * 0.3, 0.682, 0.01] });
   }
   return g;
 }

@@ -10,6 +10,7 @@ import { RectAreaLightUniformsLib } from './vendor/addons/lights/RectAreaLightUn
 import { DETAIL, rbox, lathe, rcyl, rrect, extrude, tube, sph, cyl, torus, mk, group, canvasTex, rng, bake } from './clay.js';
 import * as F from './models/furniture.js';
 import { person, animatePerson } from './models/people.js';
+import { createReach } from './ik.js';
 import { arcadeCabinet, pinball, arcadeMaterials } from './models/arcade.js';
 import { poolTable, cue, ballMaterial, BALL_R } from './models/pool.js';
 import { buildBar, djConsole, barMaterials } from './models/bar.js';
@@ -39,8 +40,8 @@ function makeMaterials() {
     silver: new THREE.MeshStandardMaterial({ color: '#d4d6dc', roughness: 0.22, metalness: 0.95 }),
     keycap: std('#2a2a31', 0.5), bookGrey: std('#8d8b92', 0.55), yellow: std('#f2c230', 0.45),
     skin: std('#e8b592', 0.55), skinDeep: std('#dea381', 0.55), eye: std('#141416', 0.15), lips: std('#a5524c', 0.5),
-    hairDark: std('#2a211c', 0.62), hairGrey: std('#5e5955', 0.62),
-    jacket: std('#1f1f25', 0.62), jacketLapel: std('#18181d', 0.55), tee: std('#2c2c33', 0.7),
+    hairDark: std('#2a211c', 0.62), hairGrey: std('#5e5955', 0.62), hairBrown: std('#4f3d31', 0.66), stubble: std('#a98b78', 0.72),
+    jacket: std('#1f1f25', 0.62), jacketLapel: std('#18181d', 0.55), tee: std('#2c2c33', 0.7), teeWhite: std('#f4f3ef', 0.7),
     vest: std('#262a39', 0.6), shirt: std('#f3f2ee', 0.6), shirtCuff: std('#f3f2ee', 0.6),
     pantsDark: std('#24252d', 0.66), pantsNavy: std('#2a3047', 0.66), sock: std('#1b1b20', 0.7),
     shoe: std('#f6f5f2', 0.42), sole: std('#e3e3e3', 0.6),
@@ -345,13 +346,29 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
       mo.userData.dynamic = true;
       monitors.push(mo.userData.screen);
     }
-    const kb = F.keyboard(M); kb.position.set(-7.12, 0.76, 1.6); kb.rotation.y = Math.PI / 2; kb.userData.dynamic = true; g.add(kb);
+    const kb = F.keyboard(M); kb.position.set(-7.06, 0.76, 1.6); kb.rotation.y = Math.PI / 2; kb.userData.dynamic = true; g.add(kb);
     const lamp = F.deskLamp(M); lamp.position.set(-7.55, 0.76, 0.65); lamp.rotation.y = 0.4; g.add(lamp);
     const mg = F.mug(M); mg.position.set(-7.05, 0.76, 2.45); mg.rotation.y = 2.2; g.add(mg);
     const pc = F.pencilCup(M); pc.position.set(-7.6, 0.76, 2.55); g.add(pc);
-    const ch = F.officeChair(M); ch.position.set(-6.42, 0, 1.6); ch.rotation.y = -Math.PI / 2 + 0.18; g.add(ch);
-    const massimo = person(M, { outfit: 'jacket', hair: M.hairGrey, pose: 'desk' });
-    massimo.position.set(-6.36, 0.6, 1.6); massimo.rotation.y = -Math.PI / 2 + 0.18; g.add(massimo);
+    // la sedia è accostata alla scrivania: le mani arrivano davvero sulla tastiera (IK in main.js)
+    const ch = F.officeChair(M); ch.position.set(-6.68, 0, 1.6); ch.rotation.y = -Math.PI / 2; g.add(ch);
+    const massimo = person(M, { outfit: 'jacket', hair: M.hairBrown, pose: 'desk', look: 'massimo' });
+    massimo.position.set(-6.64, 0.6, 1.6); massimo.rotation.y = -Math.PI / 2; g.add(massimo);
+    // le mani stanno sulla tastiera: IK a due ossa verso i tasti, con il battere delle dita a raffiche
+    const mr = massimo.userData.rig; mr.ikArms = true; mr.torso.rotation.x = 0.13; mr.base.torso = 0.13;
+    const mReach = createReach(mr), keyL = new THREE.Vector3(), keyR = new THREE.Vector3(), poleL = new THREE.Vector3(0.55, -1, -0.35), poleR = new THREE.Vector3(-0.55, -1, -0.35);
+    const typeHands = (t, speed = 1) => {
+      const burst = THREE.MathUtils.smoothstep(Math.sin(t * 0.55) + Math.sin(t * 0.23 + 1.3), -0.9, -0.3); // ogni tanto si ferma a pensare
+      const f = 9.5 * speed;
+      kb.updateWorldMatrix(true, false);
+      keyL.set(-0.1 + Math.sin(t * 1.3) * 0.035, 0.05 + Math.max(0, Math.sin(t * f)) * 0.014 * burst, 0.015 + Math.sin(t * 0.9 + 1) * 0.012);
+      keyR.set(0.1 + Math.sin(t * 1.1 + 2) * 0.04, 0.05 + Math.max(0, Math.sin(t * f * 0.87 + 1.7)) * 0.014 * burst, 0.015 + Math.sin(t * 0.8) * 0.012);
+      kb.localToWorld(keyL); kb.localToWorld(keyR);
+      massimo.updateMatrixWorld(true);
+      mReach(mr.armL, keyL, poleL, 1, -0.25);
+      mReach(mr.armR, keyR, poleR, 1, -0.25);
+    };
+    const massimoPick = proxyBox(0.52, 1.1, 0.6, [0, 0.32, 0.06]); massimoPick.userData.person = 'massimo'; massimo.add(massimoPick);
     // stampa incorniciata sopra la scrivania
     const pr = group(g, [wallLX + 0.08, 2.3, 1.55], [0, Math.PI / 2, 0]);
     mk(rbox(0.9, 1.1, 0.04, 0.015, 3), M.white, { parent: pr });
@@ -361,7 +378,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     lights.desk = deskLight;
     const proxy = proxyBox(1.9, 2.1, 3.0, [-7.0, 1.05, 1.6]);
     g.add(proxy);
-    zones.mind = { group: g, anchor: new THREE.Vector3(-6.9, 2.1, 1.6), proxy, monitors, keyboard: kb, person: massimo, lamp, picks: [monitors[0], monitors[1], kb] };
+    zones.mind = { group: g, anchor: new THREE.Vector3(-6.9, 2.1, 1.6), proxy, monitors, keyboard: kb, person: massimo, personPick: massimoPick, typeHands, typing: 1, lamp, picks: [monitors[0], monitors[1], kb, massimoPick] };
   }
   progress(0.4);
 
@@ -435,8 +452,9 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const bs = F.books(M, { n: 2, seed: 9, stack: true }); bs.position.set(C[0] - 0.2, 0.405, C[1] + 0.42); bs.rotation.y = 0.3; g.add(bs);
     const mg = F.mug(M); mg.position.set(C[0] + 0.22, 0.405, C[1] + 0.4); mg.rotation.y = -0.6; g.add(mg);
     for (const [x, z, s] of [[-1.95, -4.75, 11], [2.55, -4.75, 12]]) { const p = F.plant(M, { h: 1.75, potR: 0.27, potH: 0.62, leaves: 30, seed: s, spread: 1.4 }); p.position.set(x, 0, z); g.add(p); }
-    const guglielmo = person(M, { outfit: 'vest', hair: M.hairDark, beard: true, pose: 'lounge' });
+    const guglielmo = person(M, { outfit: 'vest', hair: M.hairDark, beard: true, pose: 'lounge', look: 'guglielmo' });
     guglielmo.position.set(C[0] - 0.98, 0.56, C[1] - 0.12); guglielmo.rotation.y = 0.62; g.add(guglielmo);
+    const guglielmoPick = proxyBox(0.52, 1.15, 0.62, [0, 0.3, 0.08]); guglielmoPick.userData.person = 'guglielmo'; guglielmo.add(guglielmoPick);
     const globeLight = new THREE.PointLight('#ffe2b8', 1.4, 2.6, 1.8); globeLight.position.set(C[0] - 0.08, 0.75, C[1] + 0.22); scene.add(globeLight);
     lights.globeLight = globeLight;
     // lo schermo degli storyboard di Guglielmo, su un cavalletto accanto alla sua poltrona
@@ -450,7 +468,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     sbFrame.userData.dynamic = true;
     const proxy = proxyBox(4.2, 2.6, 2.8, [C[0], 1.3, C[1]]);
     g.add(proxy);
-    zones.strategy = { group: g, anchor: new THREE.Vector3(C[0], 1.9, C[1]), proxy, lamp, person: guglielmo, buttons: [btnRed, btnBlue], board: sbScreen, picks: [btnRed, btnBlue, lamp.userData.bulb, sbScreen] };
+    zones.strategy = { group: g, anchor: new THREE.Vector3(C[0], 1.9, C[1]), proxy, lamp, person: guglielmo, personPick: guglielmoPick, buttons: [btnRed, btnBlue], board: sbScreen, picks: [btnRed, btnBlue, lamp.userData.bulb, sbScreen, guglielmoPick] };
   }
   progress(0.6);
 
@@ -484,14 +502,20 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     });
     const cueBall = mk(ballGeo, bm(0), { parent: g, pos: [T0[0] - 0.95, yB, T0[1] - 0.05], dynamic: true });
     cueBall.userData.home = cueBall.position.clone();
-    const stick = cue(M); stick.position.set(T0[0] - 1.6, yB + 0.06, T0[1] + 0.55); stick.rotation.y = 0.35; stick.rotation.z = 0.06; g.add(stick);
-    stick.userData.home = { pos: stick.position.clone(), rot: stick.rotation.clone() };
-    // sgabelli ai lati
-    for (const [x, z] of [[T0[0] + 2.05, T0[1] - 0.6], [T0[0] - 2.1, T0[1] - 0.9]]) { const s = F.stool(M); s.position.set(x, 0.025, z); g.add(s); }
+    // la stecca non sta mai sul panno: il suo posto è il portastecche accanto al salotto di Guglielmo (guglielmo.js)
+    const STAND = { x: -1.34, z: -2.3 };
+    const stick = cue(M); stick.position.set(STAND.x, 1.5, STAND.z); stick.rotation.z = -Math.PI / 2; g.add(stick);
+    const cs = group(g, [STAND.x, 0.025, STAND.z]);
+    mk(lathe([[0, 0], [0.17, 0], [0.18, 0.012], [0.17, 0.03], [0.06, 0.045], [0.045, 0.06], [0, 0.06]], 40), M.black, { parent: cs });
+    mk(cyl(0.03, 0.034, 0.05, 24), M.red, { parent: cs, pos: [0, 0.07, 0] });
+    mk(tube([[0, 0.05, -0.1], [0, 0.5, -0.115], [0, 0.86, -0.1], [0, 0.9, -0.06]], 0.011, { seg: 24, radial: 10 }), M.black, { parent: cs });
+    mk(torus(0.03, 0.008, 10, 28), M.red, { parent: cs, pos: [0.012, 0.9, -0.035], rot: [Math.PI / 2, 0, 0] });
+    // sgabelli ai lati, fuori dal giro che Guglielmo fa attorno al tavolo
+    for (const [x, z] of [[T0[0] + 2.62, T0[1] - 0.75], [T0[0] - 2.62, T0[1] - 1.0]]) { const s = F.stool(M); s.position.set(x, 0.025, z); g.add(s); }
     const pockets = table.userData.pockets.map((p) => p.clone().add(new THREE.Vector3(T0[0], 0.025, T0[1])));
     const proxy = proxyBox(3.0, 1.2, 1.9, [T0[0], 0.6, T0[1]]);
     g.add(proxy);
-    zones.method = { group: g, anchor: new THREE.Vector3(T0[0], 1.5, T0[1]), proxy, balls, rackBalls, cueBall, cue: stick, pockets, surfaceY: yB, center: new THREE.Vector3(T0[0], yB, T0[1]), picks: [] };
+    zones.method = { group: g, anchor: new THREE.Vector3(T0[0], 1.5, T0[1]), proxy, balls, rackBalls, cueBall, cue: stick, stand: STAND, pockets, surfaceY: yB, center: new THREE.Vector3(T0[0], yB, T0[1]), picks: [] };
   }
   progress(0.7);
 
@@ -665,6 +689,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     dustMat.uniforms.uPx.value = renderer.getPixelRatio();
     park.update(t);
     animatePerson(zones.mind.person, t, 0);
+    zones.mind.typeHands(t, zones.mind.typing);
     animatePerson(zones.strategy.person, t, 2.1);
   };
 
