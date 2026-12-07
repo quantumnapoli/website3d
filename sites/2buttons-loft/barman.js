@@ -45,7 +45,7 @@ export function createBarman({ M, bar, hands, reducedMotion = false }) {
   cloth.userData.dynamic = true;
 
   const reach = createReach(r);
-  const st = { x: 0, face: 0, kR: 0, kL: 0, t: Math.random() * 10, lean: 0, look: V(), lookOk: false };
+  const st = { x: 0, face: 0, kR: 0, kL: 0, greet: 0, t: Math.random() * 10, lean: 0, look: V(), lookOk: false };
   const tR = V(), tL = V(), lp = V(), w = V(), focus = V();
   const inv = new THREE.Matrix4();
   // punto tenuto (in coordinate del bar)
@@ -73,6 +73,11 @@ export function createBarman({ M, bar, hands, reducedMotion = false }) {
       tR.set(cloth.position.x, TOP_Y + 0.035, cloth.position.z);
       tL.set(st.x + 0.24, TOP_Y + 0.03, 0.34);
       focus.set(st.x, TOP_Y, 0.5);
+    }
+    // saluta: la mano sinistra sale e fa cenno, poi torna sul marmo
+    if (st.greet > 0) {
+      st.greet -= dt;
+      if (!busy) tL.set(st.x + 0.34 + Math.sin(st.t * 13) * 0.07, HIP_Y + 0.74, Z_HOME + 0.2);
     }
     // si sposta lungo il bancone: la mano destra (lato -x) arriva sul lavoro
     // a riposo torna al centro, nello spazio libero tra il jigger e la tonica
@@ -120,5 +125,7 @@ export function createBarman({ M, bar, hands, reducedMotion = false }) {
     r.neck.rotation.set(pitch * 0.4, yaw * 0.6, 0);
     r.head.rotation.set(pitch * 0.6, yaw * 0.4, 0);
   }
-  return { root, update, st, cloth };
+  // il saluto a chi arriva o lo clicca
+  const greet = () => { st.greet = reducedMotion ? 0 : 1.5; };
+  return { root, update, st, cloth, greet };
 }

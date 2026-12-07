@@ -352,6 +352,7 @@ async function start() {
     const prev = nav.active;
     nav.active = i;
     if (prev >= 0 && panels[prev]) hidePanel(panels[prev]);
+    if (prev === IDX.bar) openSlip(false);
     if (i >= 0) {
       if (panels[i]) showPanel(panels[i]);
       enterZone(STOPS[i].id);
@@ -376,8 +377,8 @@ async function start() {
     const items = $$('[data-in]', p);
     gsap.killTweensOf([p, ...items]);
     gsap.set(p, { autoAlpha: 1 });
-    if (reducedMotion) { gsap.set(items, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0 0% 0)' }); return; }
-    gsap.fromTo(items, { autoAlpha: 0, y: 26, clipPath: 'inset(0 0 100% 0)' }, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'expo.out', stagger: 0.06, delay: 0.05 });
+    if (reducedMotion) { gsap.set(items, { autoAlpha: 1, y: 0, clipPath: 'none' }); return; }
+    gsap.fromTo(items, { autoAlpha: 0, y: 26, clipPath: 'inset(0 0 100% 0)' }, { autoAlpha: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.9, ease: 'expo.out', stagger: 0.06, delay: 0.05, onComplete: () => gsap.set(items, { clearProps: 'clipPath' }) });
   }
   function hidePanel(p) {
     p.inert = true; p.setAttribute('aria-hidden', 'true');
@@ -514,9 +515,10 @@ async function start() {
 
   // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
   const tip = $('.tip');
-  const visualOf = (o) => o.userData.person ? null : o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
+  const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
   function tipText(o) {
     if (o.userData.person) return pcards.st.open === o.userData.person ? 'Put the photos away' : `Meet ${o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo'}`;
+    if (o.userData.barman) return 'Order a drink';
     const zid = proxyOf.get(o);
     if (zid) return `Go to ${STOPS[IDX[zid]].label}`;
     const z = zoneOf.get(o);
@@ -683,6 +685,7 @@ async function start() {
 
   function pick(o) {
     if (o.userData.person) { lsfx.pick3D(); meet(o.userData.person); return; }
+    if (o.userData.barman) { lsfx.pick3D(); greet(); return; }
     const zid = proxyOf.get(o);
     if (zid) { lsfx.pick3D(); go(IDX[zid]); return; }
     const id = zoneOf.get(o);
@@ -908,7 +911,60 @@ async function start() {
   $('.js-lab-next')?.addEventListener('click', () => { arcadeBtn(1); showLab(state.lab + 1); });
 
   // il flipper: si gioca davvero (pinball.js). Clic sul flipper: la camera va al posto del giocatore
-  const pin = createPinball({ pb: Z.lab.pinball, M: loft.M, gsap, sfx: lsfx, reducedMotion });
+  // superati i punti del premio esce il biglietto: email e telefono per la consulenza gratuita (Netlify Forms)
+  const ticket = $('.js-ticket'), claimBtn = $('.js-claim'), ticketMsg = $('.js-ticket-msg');
+  const tk = { open: false, sent: false, timer: 0, score: 0 };
+  const fmtPts = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  function openTicket() {
+    clearTimeout(tk.timer);
+    if (!ticket || tk.open || tk.sent || !pin.st.active) return;
+    tk.open = true;
+    pin.setFlipper(-1, false); pin.setFlipper(1, false);
+    tk.score = Math.max(tk.score, pin.st.score);
+    $('.js-ticket-score').value = String(tk.score);
+    $('.js-ticket-pts').textContent = fmtPts(tk.score);
+    ticket.hidden = false;
+    lsfx.prize?.();
+    setTimeout(() => $('input[name="email"]', ticket)?.focus({ preventScroll: true }), 60);
+  }
+  function closeTicket() {
+    clearTimeout(tk.timer);
+    if (!ticket || !tk.open) return;
+    tk.open = false; ticket.hidden = true;
+    document.activeElement?.blur?.();
+  }
+  function pinEvent(ev, score) {
+    if (ev === 'prize') {
+      tk.score = score; live.textContent = 'You won a free consultation.';
+      if (tk.sent) return;
+      if (claimBtn) claimBtn.hidden = false;
+      tk.timer = setTimeout(openTicket, reducedMotion ? 300 : 1600);
+    } else if (ev === 'over' && pin.st.prize && !tk.sent) tk.timer = setTimeout(openTicket, 1200);
+  }
+  claimBtn?.addEventListener('click', openTicket);
+  $('.js-ticket-x')?.addEventListener('click', closeTicket);
+  ticket?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(ticket);
+    if (fd.get('bot-field')) return;
+    const btn = $('button[type="submit"]', ticket);
+    btn.disabled = true; ticketMsg.textContent = 'Sending…'; ticketMsg.dataset.state = '';
+    try {
+      const r = await fetch(ticket.getAttribute('action') || '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fd).toString() });
+      if (!r.ok) throw new Error(String(r.status));
+      tk.sent = true;
+      ticketMsg.dataset.state = 'ok';
+      ticketMsg.textContent = 'Got it. We’ll call you back.';
+      ticket.classList.add('is-sent');
+      if (claimBtn) claimBtn.hidden = true;
+      lsfx.success();
+      $('.js-ticket-x')?.focus({ preventScroll: true });
+    } catch {
+      ticketMsg.dataset.state = 'err';
+      ticketMsg.textContent = 'It didn’t go through. Please try again in a moment.';
+    } finally { btn.disabled = false; }
+  });
+  const pin = createPinball({ pb: Z.lab.pinball, M: loft.M, gsap, sfx: lsfx, reducedMotion, onEvent: pinEvent });
   const pinCam = { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 46 };
   const pinHud = $('.js-pinhud'), pinPad = $('.js-pinpad');
   function pinballPlay() {
@@ -923,10 +979,12 @@ async function start() {
     if (pinHud) pinHud.hidden = false;
     if (pinPad) pinPad.hidden = false;
     gsap.to(pinCam, { k: 1, duration: reducedMotion ? 0.01 : 1.2, ease: 'power3.inOut', overwrite: true });
-    pinHud?.querySelector('.js-pin-exit')?.focus({ preventScroll: true });
+    // il fuoco non va sul pulsante Exit: la barra spaziatrice è il lanciapalla, non deve chiudere il gioco
+    document.activeElement?.blur?.();
   }
   function exitPin() {
     if (!pin.st.active) return;
+    closeTicket();
     pin.setActive(false);
     root.classList.remove('is-pin');
     if (pinHud) pinHud.hidden = true;
@@ -939,8 +997,11 @@ async function start() {
   const PIN_L = { ArrowLeft: 1, KeyZ: 1, ShiftLeft: 1, KeyA: 1 }, PIN_R = { ArrowRight: 1, KeyM: 1, ShiftRight: 1, Slash: 1, KeyL: 1 }, PIN_P = { Space: 1, Enter: 1, ArrowDown: 1 };
   function pinKey(e, down) {
     if (!pin.st.active) return false;
-    if (e.key === 'Escape') { if (down) exitPin(); e.preventDefault(); return true; }
-    if (down && e.target.closest && e.target.closest('.js-pin-exit') && (e.code === 'Enter' || e.code === 'Space')) return false;
+    if (e.key === 'Escape') { if (down) { if (tk.open) closeTicket(); else exitPin(); } e.preventDefault(); return true; }
+    if (e.target.closest && e.target.closest('.js-claim')) return false;
+    if (tk.open && !(e.target.closest && e.target.closest('.ticket'))) { if (e.code !== 'Tab') e.preventDefault(); return e.code !== 'Tab'; }
+    if (e.code === 'Enter' && e.target.closest && e.target.closest('.js-pin-exit, .ticket')) return false; // Invio sul pulsante resta un clic
+    if (e.target.closest && e.target.closest('.ticket')) return false; // nel biglietto si scrive
     if (PIN_L[e.code]) { pin.setFlipper(-1, down); e.preventDefault(); return true; }
     if (PIN_R[e.code]) { pin.setFlipper(1, down); e.preventDefault(); return true; }
     if (PIN_P[e.code]) { if (!e.repeat) pin.plunge(down); e.preventDefault(); return true; }
@@ -954,11 +1015,11 @@ async function start() {
     const held = new Map();
     pinPad.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      if (tk.open) return;
       pinPad.setPointerCapture?.(e.pointerId);
-      const what = pin.st.inLane && pin.st.playing && !pin.st.lost ? 'p' : e.clientX < innerWidth / 2 ? 'l' : 'r';
+      const what = !pin.st.playing || (pin.st.inLane && !pin.st.lost) ? 'p' : e.clientX < innerWidth / 2 ? 'l' : 'r';
       held.set(e.pointerId, what);
       if (what === 'p') pin.plunge(true); else pin.setFlipper(what === 'l' ? -1 : 1, true);
-      if (!pin.st.playing) pin.plunge(true);
     });
     const up = (e) => {
       const what = held.get(e.pointerId); if (!what) return;
@@ -1111,6 +1172,12 @@ async function start() {
   // 07 il bar: quattro classici preparati dal barman; poi due righe e ci si vede per un cocktail
   const barCtl = createBar({ gsap, bar: Z.bar.bar, B: Z.bar.B, M: loft.M, reducedMotion, renderer, onServed: served, sfx: lsfx });
   const barman = createBarman({ M: loft.M, bar: Z.bar.bar, hands: barCtl.state.hands, reducedMotion });
+  // il barman si clicca: saluta e chiede cosa servire
+  const barmanPick = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.62, 4, 10), loft.M.proxy);
+  barmanPick.position.set(0, 0.42, 0); barmanPick.userData.barman = true; barmanPick.userData.noAO = true;
+  barmanPick.castShadow = false; barmanPick.receiveShadow = false;
+  barman.root.add(barmanPick);
+  allPicks.push(barmanPick); zoneOf.set(barmanPick, 'bar');
   // mentre il barista prepara, la camera scivola verso il bancone (il pannello resta aperto); torna al primo gesto
   // o qualche secondo dopo il servizio
   const barCam = { k: 0, want: 0, until: Infinity, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 38 };
@@ -1128,11 +1195,35 @@ async function start() {
   ['wheel', 'pointerdown'].forEach((ev) => window.addEventListener(ev, barCamOff, { passive: true, capture: true }));
   const drinkBtns = $$('.js-drink');
   const recipeEl = $('.js-recipe'), drinkField = $('.js-drink-field'), orderEl = $('.js-order'), orderT = $('.js-order-t'), orderMsg = $('.js-order-msg');
+  const slipBtn = $('.js-slip'), slipDrink = $('.js-slip-drink'), bubble = $('.co--bubble');
+  const WELCOME = orderT ? orderT.textContent : '';
+  // il conto (il modulo di contatto) esce solo quando lo si chiede
+  function openSlip(v) {
+    if (!orderEl || orderEl.classList.contains('is-open') === v) return;
+    orderEl.classList.toggle('is-open', v);
+    slipBtn?.setAttribute('aria-expanded', String(v));
+    slipBtn?.classList.remove('is-ready');
+    if (v) { lsfx.paper?.(); setTimeout(() => $('input[name="name"]', orderEl)?.focus({ preventScroll: true }), reducedMotion ? 0 : 500); }
+    else { lsfx.close3D?.(); if (orderEl.contains(document.activeElement)) slipBtn?.focus({ preventScroll: true }); }
+  }
+  slipBtn?.addEventListener('click', () => openSlip(!orderEl.classList.contains('is-open')));
+  $('.js-slip-x')?.addEventListener('click', () => openSlip(false));
+  orderEl?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); openSlip(false); } });
+  // "Benvenuti in 2Buttons": il barman alza la mano, il fumetto salta, suona il campanello del bancone
+  function greet() {
+    if (nav.active !== IDX.bar) { go(IDX.bar); return; }
+    barman.greet();
+    lsfx.bell?.();
+    if (orderT && !barCtl.state.busy) orderT.textContent = WELCOME;
+    if (bubble) { bubble.classList.remove('is-pop'); void bubble.offsetWidth; bubble.classList.add('is-pop'); }
+    live.textContent = WELCOME;
+  }
   state.drink = 0;
   function paintDrink(i) {
     drinkBtns.forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
     if (recipeEl) recipeEl.textContent = DRINKS[i].recipe;
     if (drinkField) drinkField.value = DRINKS[i].name;
+    if (slipDrink) slipDrink.textContent = DRINKS[i].name;
   }
   function pickDrink(i) {
     i = (i + DRINKS.length) % DRINKS.length;
@@ -1142,7 +1233,7 @@ async function start() {
     barCtl.make(DRINKS[i].id);
     if (!reducedMotion && nav.active === IDX.bar && !nav.flight) { barCam.want = 1; barCam.until = Infinity; }
     if (orderT) orderT.textContent = `Mixing ${/^[AEIOU]/.test(DRINKS[i].name) ? "an" : "a"} ${DRINKS[i].name}…`;
-    orderEl?.classList.remove('is-ready');
+    slipBtn?.classList.remove('is-ready');
     if (tip && hovered) tip.textContent = tipText(hovered);
   }
   // una bottiglia: il prossimo classico che la usa
@@ -1153,7 +1244,7 @@ async function start() {
   function served(d) {
     barCam.until = performance.now() / 1000 + 3.2;
     if (orderT) orderT.textContent = `Your ${d.name} is ready. Now, the idea.`;
-    orderEl?.classList.add('is-ready');
+    if (!orderEl?.classList.contains('is-open')) slipBtn?.classList.add('is-ready');
     live.textContent = `${d.name} served.`;
     setTimeout(() => lsfx.cheers(), 250);
   }
@@ -1391,6 +1482,7 @@ async function start() {
   function enterZone(id) {
     loadZone(id);
     if (id === 'make') selectCat(state.cat);
+    if (id === 'bar') setTimeout(() => { if (nav.active === IDX.bar) greet(); }, reducedMotion ? 0 : 700);
   }
 
   /* ---------------- tour automatico: visita tutte le aree, si ferma al primo gesto ---------------- */
@@ -1430,6 +1522,79 @@ async function start() {
 
   /* ---------------- ciclo per frame ---------------- */
   const tmpV = new THREE.Vector3();
+
+  /* ---------------- HUD: i richiami seguono i loro oggetti ---------------- */
+  // ogni elemento con data-anchor sta accanto a un punto della scena: lo si proietta a ogni frame e si disegna
+  // il filo che lo lega all'oggetto. Su schermi stretti i richiami sono impilati in basso (CSS) e qui non si fa nulla
+  const hudWide = matchMedia('(min-width: 900px)');
+  const aV = new THREE.Vector3();
+  const objAt = (o, x = 0, y = 0, z = 0) => (o ? o.localToWorld(aV.set(x, y, z)) : null);
+  const headAt = (person, up = 0.3) => { const h = person.userData.rig.head; h.updateWorldMatrix(true, false); return aV.set(0, 0.1 + up, 0).applyMatrix4(h.matrixWorld); };
+  const ballAt = (step) => { const b = pool.balls.find((x) => x.step === step); return b && b.on ? b.mesh.getWorldPosition(aV) : null; };
+  const ANCHOR = {
+    'mind.code': () => objAt(Z.mind.monitors[0], 0.27, 0.06, 0), 'mind.preview': () => objAt(Z.mind.monitors[1], -0.27, 0.06, 0),
+    'mind.person': () => headAt(Z.mind.person, 0.16),
+    'make.item0': () => objAt(Z.make.items[0], 0, 0.3, 0), 'make.item1': () => objAt(Z.make.items[1], 0, 0.3, 0),
+    'make.item2': () => objAt(Z.make.items[2], 0, 0.3, 0), 'make.item3': () => objAt(Z.make.items[3], 0, 0.3, 0),
+    'strategy.red': () => objAt(Z.strategy.buttons[0]), 'strategy.blue': () => objAt(Z.strategy.buttons[1]),
+    'strategy.board': () => objAt(Z.strategy.board, -0.3, 0, 0), 'strategy.person': () => headAt(Z.strategy.person, 0.16),
+    'method.ball0': () => ballAt(0), 'method.ball1': () => ballAt(1), 'method.ball2': () => ballAt(2), 'method.ball3': () => ballAt(3),
+    'work.screen': () => objAt(Z.work.screen, 1.1, -0.2, 0), 'lab.screen': () => objAt(Z.lab.bezel, -0.25, 0, 0.05),
+    'lab.pinball': () => objAt(Z.lab.pinball, 0, 1.25, 0), 'bar.barman': () => headAt(barman.root, 0.1),
+  };
+  const anchored = $$('[data-anchor]').map((el) => ({ el, get: ANCHOR[el.dataset.anchor], side: el.dataset.side || 'r', stop: el.closest('.stop')?.dataset.stop, step: el.classList.contains('js-step'), w: 0, h: 0 }));
+  for (const id of new Set(anchored.map((a) => a.stop))) anchored.filter((a) => a.stop === id).forEach((a, i) => a.el.style.setProperty('--i', String(i)));
+  const px = (v) => v.toFixed(1) + 'px';
+  let hudTick = 0;
+  function updateHud() {
+    if (!hudWide.matches || nav.active < 0) return;
+    camera.updateMatrixWorld();
+    const id = STOPS[nav.active].id;
+    const W = innerWidth, H = innerHeight;
+    const list = anchored.filter((a) => a.stop === id && a.get);
+    if (!list.length) return;
+    const measure = hudTick++ % 12 === 0;
+    let docked = 0;
+    const placed = [];
+    for (const a of list) {
+      if (measure || !a.w) { a.w = a.el.offsetWidth; a.h = a.el.offsetHeight; }
+      const p = a.get();
+      let ax = 0, ay = 0, ok = !!p;
+      if (p) {
+        tmpV.copy(p).project(camera);
+        const [u, v] = sceneToScreen((tmpV.x + 1) / 2, (tmpV.y + 1) / 2);
+        ax = u * W; ay = (1 - v) * H;
+        ok = tmpV.z < 1 && ax > -60 && ax < W + 60 && ay > -60 && ay < H + 60;
+      }
+      const st = a.el.style;
+      // una palla imbucata: la sua mossa è sbloccata e va in fila a destra
+      const dock = a.step && !p;
+      a.el.classList.toggle('is-docked', dock);
+      a.el.classList.toggle('is-off', !ok && !dock);
+      if (dock) { st.setProperty('--x', px(W - a.w - 28)); st.setProperty('--y', px(130 + docked++ * (a.h + 10))); continue; }
+      if (!ok) continue;
+      const D = a.side === 't' || a.side === 'b' ? 30 : 58;
+      let ex = a.side === 'r' ? ax + D : a.side === 'l' ? ax - D - a.w : ax - a.w / 2;
+      let ey = a.side === 't' ? ay - D - a.h : a.side === 'b' ? ay + D : ay - a.h / 2 - 14;
+      ex = clamp(ex, 12, W - a.w - 12); ey = clamp(ey, 74, H - a.h - 84);
+      // non si coprono tra loro: chi arriva dopo si sposta sopra (o sotto)
+      for (const q of placed) {
+        if (ex < q.x + q.w + 8 && ex + a.w + 8 > q.x && ey < q.y + q.h + 8 && ey + a.h + 8 > q.y) ey = a.side === 'b' ? q.y + q.h + 8 : q.y - a.h - 8;
+      }
+      ey = clamp(ey, 74, H - a.h - 84);
+      placed.push({ x: ex, y: ey, w: a.w, h: a.h });
+      // il filo parte dal punto del bordo più vicino all'oggetto
+      const bx = clamp(ax, ex, ex + a.w), by = clamp(ay, ey, ey + a.h);
+      st.setProperty('--x', px(ex)); st.setProperty('--y', px(ey));
+      st.setProperty('--lx', px(bx - ex)); st.setProperty('--ly', px(by - ey));
+      st.setProperty('--len', px(Math.max(0, Math.hypot(ax - bx, ay - by) - 6)));
+      st.setProperty('--ang', Math.atan2(ay - by, ax - bx).toFixed(3) + 'rad');
+      st.setProperty('--dx', px(ax - ex)); st.setProperty('--dy', px(ay - ey));
+    }
+  }
+  $$('.js-meet').forEach((b) => b.addEventListener('click', () => meet(b.dataset.person)));
+  $('.js-pinplay')?.addEventListener('click', () => pinballPlay());
+
   const roll = { x: 0, v: 0, to: 0, next: 0 };
   let walkK = 0, labNear = false, ovS = 1;
   // tasti tenuti premuti: si cammina (in Walk) o si sposta il centro della vista
@@ -1537,7 +1702,7 @@ async function start() {
     const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1) * (1 - hk) * (1 - arcCam.k) * (1 - pinCam.k);
     // col mixer aperto la console resta visibile a sinistra del banco
     cur.mx += ((mixer && mixer.isOpen() ? 1 : 0) - cur.mx) * Math.min(1, dt * 4);
-    if (W >= 900) camera.setViewOffset(W, H, Math.max(po * Math.min(260, W * 0.17), cur.mx * W * 0.3), 0, W, H);
+    if (W >= 900) camera.setViewOffset(W, H, cur.mx * W * 0.3, po * H * 0.06, W, H);
     else camera.setViewOffset(W, H, 0, po * H * (W > H ? 0.08 : 0.2), W, H);
     camera.updateProjectionMatrix();
 
@@ -1570,13 +1735,14 @@ async function start() {
     }
     ws.update(t, workLoaded ? 1 : 0);
     if (memScr.obj) worlds.step(dt);
-    if (labNear || pin.st.active) pin.update(dt);
+    if ((labNear || pin.st.active) && !tk.open) pin.update(dt);
     // ci si allontana dallo schermo (orbita, volo, camminata): il pannello torna
     if (scr.on && hold.i < 0 && hold.cam.k < 0.01 && camera.position.distanceTo(scr.at) > 0.4) { scr.focus = false; screenMode(false); }
     // biliardo, bar e console
     aimCharge();
     pool.update(dt);
     pcards.update(t, camera);
+    updateHud();
     {
       // Guglielmo va al tavolo quando si entra nel metodo (o si mira) e ci resta finché non si passa a un'altra area:
       // nessuna dipendenza dalla distanza della camera, quindi niente andirivieni
@@ -1686,7 +1852,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, pcards, meet, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

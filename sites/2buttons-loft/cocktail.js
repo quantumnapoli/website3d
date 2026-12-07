@@ -1,16 +1,15 @@
-// I cocktail del bar: quattro classici, preparati davvero sul bancone dal barman.
+// I cocktail del bar: Negroni, Spritz e Gin Tonic, preparati davvero sul bancone dal barman.
 // Il barman si gira, prende la bottiglia dalla parete, la porta sopra lo shaker (o il mixing glass, o il bicchiere),
 // la inclina e versa: il getto è un cilindro sottile del colore del liquido. Poi si agita o si mescola,
 // si versa nel bicchiere giusto (tumbler, highball, coppa), entra la guarnizione e il bicchiere scivola verso
 // il cliente. Le ricette sono quelle classiche: niente dati inventati sullo studio.
 import * as THREE from 'three';
-import { GLASSES, glassGeo, liquidGeo, innerR, INGREDIENTS } from './models/bar.js';
+import { GLASSES, glassGeo, glassTrim, liquidGeo, innerR, INGREDIENTS } from './models/bar.js';
 
 export const DRINKS = [
   { id: 'negroni', name: 'Negroni', glass: 'rocks', method: 'stir', color: '#b3141d', ice: 1, garnish: 'orange', parts: [['gin', 1], ['vermouth', 1], ['bitter', 1]], recipe: 'Gin, red vermouth, bitter. Stirred, over ice, orange peel.' },
-  { id: 'gintonic', name: 'Gin & Tonic', glass: 'highball', method: 'build', color: '#e6f1ee', ice: 3, garnish: 'lime', parts: [['gin', 1], ['tonic', 2.5]], recipe: 'Gin and tonic water, lots of ice, a wheel of lime.' },
-  { id: 'daiquiri', name: 'Daiquiri', glass: 'coupe', method: 'shake', color: '#eee6bf', ice: 0, garnish: 'lime', parts: [['rum', 2], ['lime', 1], ['syrup', 0.75]], recipe: 'White rum, lime juice, sugar syrup. Shaken hard, served up.' },
-  { id: 'oldfashioned', name: 'Old Fashioned', glass: 'rocks', method: 'stir', color: '#a8561a', ice: 1, garnish: 'orange', parts: [['whisky', 2], ['syrup', 0.3], ['bitters', 0.15]], recipe: 'Whisky, a little sugar, bitters. Stirred, one big cube, orange peel.' },
+  { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#f0641e', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['bitter', 2], ['soda', 1]], recipe: 'Prosecco, bitter, a splash of soda. Built over ice, a slice of orange.' },
+  { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', parts: [['gin', 1], ['tonic', 2.5]], recipe: 'Gin and tonic water, lots of ice, a wheel of lime.' },
 ];
 
 const NOSFX = new Proxy({}, { get: () => () => {} });
@@ -38,7 +37,7 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     stream.scale.set(1, Math.max(0.01, from.y - to.y), 1);
   };
 
-  const drinkGlass = B.glass.clone(); drinkGlass.opacity = 0.22;
+  const drinkGlass = B.glass.clone(); drinkGlass.opacity = 0.34;
   /* ---------- il bicchiere servito ---------- */
   function makeGlass(d) {
     const g = new THREE.Group();
@@ -47,8 +46,9 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     const shell = new THREE.Mesh(glassGeo(kind), drinkGlass);
     shell.renderOrder = 4; shell.castShadow = false;
     g.add(shell);
+    glassTrim(kind, B, g);
     const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-    const liqMat = new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.12, emissive: d.color, emissiveIntensity: 0.12, side: THREE.DoubleSide, clippingPlanes: [plane], transparent: d.id === 'gintonic', opacity: d.id === 'gintonic' ? 0.55 : 1 });
+    const liqMat = new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.12, emissive: d.color, emissiveIntensity: 0.12, side: THREE.DoubleSide, clippingPlanes: [plane], transparent: d.id === 'gintonic', opacity: d.id === 'gintonic' ? 0.72 : 1 });
     const liq = new THREE.Mesh(liquidGeo(kind), liqMat);
     liq.renderOrder = 3;
     g.add(liq);
@@ -58,7 +58,7 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     g.add(cap);
     // ghiaccio
     const ice = [];
-    const iceMat = new THREE.MeshPhysicalMaterial({ color: '#f4fbff', roughness: 0.08, transparent: true, opacity: 0.32, clearcoat: 1, depthWrite: false });
+    const iceMat = new THREE.MeshPhysicalMaterial({ color: '#eaf6ff', roughness: 0.1, transparent: true, opacity: 0.6, clearcoat: 1, depthWrite: false });
     const iceSize = d.ice === 1 ? 0.05 : 0.026;
     for (let i = 0; i < d.ice; i++) {
       const c = new THREE.Mesh(new THREE.BoxGeometry(iceSize, iceSize, iceSize), iceMat);
@@ -69,8 +69,9 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     }
     // guarnizione
     let garnish;
-    if (d.garnish === 'lime') {
-      garnish = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.006, 24), ud.fruitMat.lime);
+    if (d.garnish === 'lime' || d.garnish === 'slice') {
+      const gr = d.garnish === 'lime' ? 0.026 : 0.031;
+      garnish = new THREE.Mesh(new THREE.CylinderGeometry(gr, gr, 0.006, 24), d.garnish === 'lime' ? ud.fruitMat.lime : ud.fruitMat.orange);
       garnish.rotation.set(Math.PI / 2, 0, 0.2);
       garnish.position.set(innerR(kind, G.top) + 0.004, G.top + 0.012, 0);
     } else if (d.garnish === 'orange') {
@@ -113,7 +114,7 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     const small = ud.small[key];
     const obj = hero || small;
     if (!obj) return at;
-    const color = (INGREDIENTS[key] && INGREDIENTS[key].liquid) || { tonic: '#e9f4f2', syrup: '#f3e6c4', lime: '#d8ea8a', bitters: '#4a1a10' }[key] || '#ffffff';
+    const color = (INGREDIENTS[key] && INGREDIENTS[key].liquid) || { tonic: '#e9f4f2', soda: '#eef6f8', lime: '#d8ea8a' }[key] || '#ffffff';
     const parent = wallOf(obj);
     const home = obj.userData.home.clone();
     const dur = 0.45 + Math.min(1, amount) * 0.5;
@@ -240,6 +241,25 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
         .to(mg.position, { x: home.x, y: home.y, z: home.z, duration: 0.5, ease: 'power2.inOut' }, t + 1.7)
         .add(() => drop('R', mg), t + 2.1);
       t += 1.9;
+    }
+    if (d.method === 'build') {
+      const mg = ud.mixGlass, sp = mg.userData.spoon;
+      const sHome = sp.userData.home || (sp.userData.home = sp.position.clone());
+      const G = GLASSES[d.glass];
+      // il bicchiere nel sistema del mixing glass (dove vive il cucchiaio)
+      const at = mg.worldToLocal(gl.getWorldPosition(new THREE.Vector3()));
+      const yIn = at.y + (G.from || 0.012) + 0.165, spin = { a: 0 };
+      tl.add(() => { grab('R', sp, 0, 0.12, 0); grab('L', gl, 0, (G.from || 0) + 0.05, 0); hands.look = gl; }, t)
+        .to(sp.position, { y: sHome.y + 0.26, duration: 0.3, ease: 'power2.out' }, t + 0.25)
+        .to(sp.position, { x: at.x, z: at.z, duration: 0.4, ease: 'power2.inOut' }, t + 0.5)
+        .to(sp.position, { y: yIn, duration: 0.25, ease: 'power2.in' }, t + 0.9)
+        .add(() => { sfx.stir(1.3); sfx.ice(2); }, t + 1.15)
+        .to(spin, { a: Math.PI * 5, duration: 1.3, ease: 'sine.inOut', onUpdate: () => { sp.position.x = at.x + Math.cos(spin.a) * 0.012; sp.position.z = at.z + Math.sin(spin.a) * 0.012; sp.rotation.y = spin.a; } }, t + 1.15)
+        .to(sp.position, { y: sHome.y + 0.26, duration: 0.25, ease: 'power2.out' }, t + 2.5)
+        .to(sp.position, { x: sHome.x, z: sHome.z, duration: 0.4, ease: 'power2.inOut' }, t + 2.75)
+        .to(sp.position, { y: sHome.y, duration: 0.25, ease: 'power2.in' }, t + 3.15)
+        .add(() => { drop('R', sp); sfx.clink(-0.2); }, t + 3.4);
+      t += 3.5;
     }
     // guarnizione e servizio
     const gar = gl.userData.garnish;

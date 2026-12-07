@@ -21,6 +21,8 @@ function arc(cx, cz, r, a0, a1, n = 10) {
   return out;
 }
 
+export const PRIZE = 3000; // punti che sbloccano la consulenza gratuita
+
 export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent = () => {} }) {
   const U = pb.userData, pf = U.pf;
   const lit = (c, on = 0.15) => new THREE.MeshStandardMaterial({ color: 0x1a1a1a, emissive: c, emissiveIntensity: on, roughness: 0.35 });
@@ -196,7 +198,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
   const st = {
     active: false, playing: false, over: false, ball: 1, balls: 3, score: 0, best, mult: 1,
     lanes: [false, false, false], laneIn: [false, false, false], inLane: true, launchedAt: -99, saved: false,
-    pull: 0, pulling: false, still: 0, msg: '', msgUntil: 0, t: 0, lost: false, attract: 0,
+    pull: 0, pulling: false, still: 0, msg: '', msgUntil: 0, t: 0, lost: false, attract: 0, prize: false, idle: 0,
   };
   const ball = { x: LANE_X, z: 0.56, vx: 0, vz: 0 };
   let plSnd = null, rollSnd = null, railT = 0;
@@ -208,7 +210,9 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
   function runTimers() { for (let i = timers.length - 1; i >= 0; i--) if (st.t >= timers[i].at) { const f = timers[i].fn; timers.splice(i, 1); f(); } }
   function say(text, dur = 1.6) { st.msg = text; st.msgUntil = st.t + dur; }
   function add(n, quiet = false) {
+    const before = st.score;
     st.score += n * st.mult;
+    if (before < PRIZE && st.score >= PRIZE) { st.prize = true; say('FREE CONSULT', 2.6); backFlash(8); sfx.cheer && sfx.cheer(); onEvent('prize', st.score); }
     if (!quiet) sfx.score && sfx.score(Math.floor(st.score / 100));
   }
   function lampFlash(mat, hi = 4, lo = mat.emissiveIntensity) {
@@ -272,7 +276,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
   }
   function plunge(on) {
     if (!st.active) return;
-    if (!st.playing) { if (on) start(); return; }
+    if (!st.playing) { if (!on) return; start(); }
     if (on && st.inLane && !st.pulling && Math.abs(ball.vz) < 0.05 && ball.z > 0.5) {
       st.pulling = true; st.pull = 0;
       plSnd = sfx.plunger ? sfx.plunger() : null;
@@ -408,6 +412,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
     st.t += dt;
     runTimers();
     if (st.active) {
+      if (st.playing && st.inLane && !st.pulling && !st.lost && Math.abs(ball.vz) < 0.05 && ball.z > 0.5) { st.idle += dt; if (st.idle > 4.5) { st.idle = 0; ball.vz = -(1.25 + 0.72 * 2.35); ball.vx = 0; st.launchedAt = st.t; sfx.launch && sfx.launch(0.72); } } else st.idle = 0;
       if (st.pulling) { st.pull = Math.min(1, st.pull + dt * 0.9); if (plSnd) plSnd.set(st.pull); U.plunger.position.z = plungerZ + st.pull * 0.05; }
       const sp = Math.hypot(ball.vx, ball.vz);
       const n = Math.min(40, Math.max(6, Math.ceil((sp + FL.speed * FL.len) * dt / 0.0025)));
