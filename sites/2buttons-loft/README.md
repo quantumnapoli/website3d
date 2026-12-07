@@ -182,7 +182,7 @@ Da qui la versione 2 (clay):
 
 ## Verifiche
 
-- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 41 controlli
+- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 41 controlli (ultimo giro: 40 verdi, 1 tiro sfortunato al biliardo)
   (demo, camera reversibile, pin, bottone blu del logo; biliardo: il passo mira senza tirare, trascinare indietro
   carica il tiro, al rilascio la stecca colpisce, Shoot con mira assistita manda in buca, passi premuti, "Rack again";
   portfolio, bottone blu del cabinato, flipper, clic sullo schermo dell'arcade → tuffo e esperimento a tutto schermo,
@@ -195,6 +195,9 @@ Da qui la versione 2 (clay):
 - Nota sul test "demo play avanza": è il primo del giro e misura l'avanzamento dopo 2,5 s; col rendering software i
   primi frame compilano gli shader per secondi e GSAP rallenta (lag smoothing), quindi nel giro completo a volte legge
   p = 0. Da solo passa (p ≈ 0.11). Su GPU vera non succede.
+- Biliardo, fisica vera e niente trucchi: in 6 partite simulate (primo tiro a caso, poi Shoot con mira assistita a
+  rotazione sulle palle rimaste) 5 vanno in buca tutte e quattro, 1 con le palle contro le sponde ne manda in buca una
+  sola in 8 tiri. Il controllo "almeno 2 su 8" può quindi fallire di rado per la disposizione delle palle.
 - I clic 3D misurano la durata con il timestamp degli eventi, non con l'ora di elaborazione: un frame lento tra
   pressione e rilascio non trasforma più un clic in una pressione lunga.
 - `scripts/test-sites.mjs --only=2buttons-loft`: PASS. `scripts/shots-p.mjs` desktop e mobile: nessun errore.

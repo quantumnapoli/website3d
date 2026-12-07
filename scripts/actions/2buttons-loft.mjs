@@ -72,7 +72,8 @@ export default async function (page, shot, ok) {
   // assistito: mira a ogni palla rimasta e tira con Shoot finché le quattro mosse non sono in buca
   await page.evaluate(() => { const r = document.querySelector('.js-power'); r.value = 85; r.dispatchEvent(new Event('input')); });
   for (let k = 0; k < 8 && !(await page.evaluate(() => window.__loft.state.potted.every(Boolean))); k++) {
-    const i = await page.evaluate(() => window.__loft.state.potted.findIndex((v) => !v));
+    // come un giocatore: a ogni tiro la palla successiva tra quelle rimaste (una palla incastrata non blocca il giro)
+    const i = await page.evaluate((k) => { const left = window.__loft.state.potted.map((v, j) => (v ? -1 : j)).filter((j) => j >= 0); return left[k % left.length]; }, k);
     await page.click(`.js-step >> nth=${i}`); await wait(300);
     await page.click('.js-shoot');
     await page.waitForFunction(() => window.__loft.pool.st.moving, null, { timeout: 15000 }).catch(() => {});
