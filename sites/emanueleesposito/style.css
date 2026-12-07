@@ -210,6 +210,18 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .hero__row .c { display: inline-block; }
 .hero__figure { position: absolute; left: 50%; bottom: 0; z-index: 2; margin: 0; width: min(64vh, 44vw); aspect-ratio: 1179 / 1600; transform: translateX(-50%); }
 .hero__img { position: relative; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+/* effetti WebGL dell'hero: il canvas disegna solchi e foto, l'img resta per il loader e come ripiego */
+.hero__gl { position: absolute; max-width: none; pointer-events: none; }
+.hero__figure.is-gl .hero__img { opacity: 0; }
+.hero__figure.is-gl .hero__grooves { display: none; }
+.hero__pin.is-scratch { touch-action: pan-y; cursor: grab; -webkit-user-select: none; user-select: none; }
+.hero__pin.is-holding { cursor: grabbing; }
+.hero__hint { position: absolute; left: 0; right: 0; bottom: calc(var(--pad) + 58px); z-index: 4; display: flex; justify-content: center; pointer-events: none; }
+.hero__hint-in { visibility: hidden; margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(5,2,3,.72); color: var(--paper);
+  font: 700 12px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .2em; text-transform: uppercase; }
+.hero__hint-arr { display: inline-block; color: var(--red-hi); animation: nudge 1.6s var(--ease) infinite; }
+.hero__hint-arr:first-child { animation-direction: reverse; }
+@keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
 .hero__grooves { position: absolute; left: 50%; top: -6%; width: 128%; aspect-ratio: 1; transform: translateX(-50%); z-index: -1; overflow: visible; }
 .hero__grooves circle, .hero__grooves line { fill: none; stroke: rgba(231,228,224,.2); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .hero__grooves line { stroke: var(--red); stroke-width: 2; }

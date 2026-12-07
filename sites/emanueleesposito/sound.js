@@ -12,13 +12,15 @@
 //    (link, clip del mondo, cifre, canali del mixer, video del club, dischi, foto).
 // Tre modalità, scelte all'ingresso o dal pulsante audio nella nav:
 //  'all' = musica + effetti, 'fx' = solo effetti (niente groove né fruscio), 'off' = silenzio.
+// Scratch dell'hero: con la mano sul disco (hold) il groove si ferma come un piatto frenato, una voce di scratch
+// segue la velocità della mano (scrub) e al rilascio il disco riparte (spin-up).
 // API: window.eeSound.{mode, on, music, setMode(m), enable(on), toggle(), fx(nome, ...), scene('A'|'B'), speed(0..1),
-//      build(0..1), duck(on), grain(0..1), beat()}
+//      build(0..1), duck(on), grain(0..1), beat(), hold(on), scrub(v)}
 (function () {
   const KEY = 'ee-audio';
   const AC = window.AudioContext || window.webkitAudioContext;
   const noop = () => {};
-  const api = { mode: 'off', on: false, music: false, setMode: noop, enable: noop, toggle: noop, fx: noop, scene: noop, speed: noop, build: noop, duck: noop, grain: noop, beat: () => 0, wanted: () => 'all' };
+  const api = { mode: 'off', on: false, music: false, hold: noop, scrub: noop, setMode: noop, enable: noop, toggle: noop, fx: noop, scene: noop, speed: noop, build: noop, duck: noop, grain: noop, beat: () => 0, wanted: () => 'all' };
   window.eeSound = api;
   if (!AC) return;
 
@@ -32,7 +34,8 @@
   let noise = null, crackle = null, rip = null;
   let timer = 0, nextTime = 0, step = 0;
   let mode = 'off', lastMode = 'all';
-  let scene = 'A', spd = 0, ducked = false, grainT = 0;
+  let scene = 'A', spd = 0, ducked = false, grainT = 0, held = false;
+  let scrGain, scrBp, scrOsc, scrPan;
   const kicks = [];
 
   // ---------- tempo e armonia ----------
@@ -125,6 +128,17 @@
     const gf = ctx.createBiquadFilter(); gf.type = 'bandpass'; gf.frequency.value = 3800; gf.Q.value = 1.4;
     grainGain = ctx.createGain(); grainGain.gain.value = 0;
     gs.connect(gf); gf.connect(grainGain); grainGain.connect(sfx); gs.start();
+
+    // voce dello scratch: dente di sega + rumore in un passa-banda, sempre accesa a volume zero
+    scrOsc = ctx.createOscillator(); scrOsc.type = 'sawtooth'; scrOsc.frequency.value = 80;
+    const sn = ctx.createBufferSource(); sn.buffer = noise; sn.loop = true;
+    const sng = ctx.createGain(); sng.gain.value = 0.55;
+    scrBp = ctx.createBiquadFilter(); scrBp.type = 'bandpass'; scrBp.frequency.value = 600; scrBp.Q.value = 2.4;
+    scrGain = ctx.createGain(); scrGain.gain.value = 0;
+    scrPan = pan(0);
+    scrOsc.connect(scrBp); sn.connect(sng); sng.connect(scrBp); scrBp.connect(scrGain);
+    if (scrPan) { scrGain.connect(scrPan); scrPan.connect(sfx); } else scrGain.connect(sfx);
+    scrOsc.start(); sn.start();
 
     document.addEventListener('visibilitychange', () => {
       if (!ctx) return;
@@ -327,6 +341,14 @@
       chain(c, filt('highpass', 1600), gc, sfx); c.stop(t + 0.6);
     },
     // il disco che rallenta quando si apre il player
+    // il piatto che riprende velocità dopo lo scratch
+    spinup(len = 0.42) {
+      const t = ctx.currentTime, o = ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(38, t); o.frequency.exponentialRampToValueAtTime(190, t + len);
+      const f = filt('lowpass', 500, 2); f.frequency.setValueAtTime(240, t); f.frequency.exponentialRampToValueAtTime(2600, t + len);
+      const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.06, t + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.08);
+      chain(o, f, g, sfx); o.start(t); o.stop(t + len + 0.1);
+    },
     backspin(len = 0.7) {
       const t = ctx.currentTime, o = ctx.createOscillator(); o.type = 'sawtooth';
       o.frequency.setValueAtTime(320, t); o.frequency.exponentialRampToValueAtTime(30, t + len);
@@ -359,7 +381,7 @@
     if (!ctx) return;
     const t = ctx.currentTime;
     // il fruscio del vinile resta appena percettibile sotto il groove, e sparisce in "solo effetti"
-    const quiet = ducked || mode !== 'all';
+    const quiet = ducked || held || mode !== 'all';
     const g = quiet ? 0 : 0.36, c = quiet ? 0 : scene === 'A' ? 0.1 : 0.05;
     grooveOut.gain.setTargetAtTime(g, t, time / 3);
     crackleGain.gain.setTargetAtTime(c, t, time / 3);
@@ -411,6 +433,24 @@
     return 0;
   };
   api.wanted = () => readPref() || 'all';
+  // mano sul disco dell'hero: il groove si ferma (in fretta, come un piatto frenato); al rilascio riparte
+  api.hold = (on) => {
+    on = !!on;
+    if (on === held) return;
+    held = on;
+    if (!ctx || !api.on) return;
+    levels(on ? 0.12 : 0.5);
+    if (!on) { scrGain.gain.setTargetAtTime(0, ctx.currentTime, 0.03); FX.spinup(); }
+  };
+  // velocità della mano (con segno, ~ -1.5..1.5): volume, altezza e colore dello scratch; il segno sposta lo stereo
+  api.scrub = (v) => {
+    if (!ctx || !api.on || ctx.state !== 'running') return;
+    const t = ctx.currentTime, a = Math.min(1.5, Math.abs(v));
+    scrGain.gain.setTargetAtTime(held ? Math.min(1, a) * 0.17 : 0, t, 0.012);
+    scrOsc.frequency.setTargetAtTime(55 + a * 230, t, 0.012);
+    scrBp.frequency.setTargetAtTime(260 + a * 1500, t, 0.012);
+    if (scrPan) scrPan.pan.setTargetAtTime(Math.max(-0.5, Math.min(0.5, v * 0.4)), t, 0.03);
+  };
 
   if (btn && menu) {
     const open = (v) => {

@@ -20,9 +20,10 @@
   <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
   <script src="_shared/vendor/lenis.min.js" defer></script>
   <script src="sound.js" defer></script>
+  <link rel="modulepreload" href="hero-fx.js">
   <script type="module" src="main.js"></script>
 </head>
-<body data-no-webgl>
+<body>
   <a class="skip" href="#bio">Salta al contenuto</a>
 
   <!-- 0. LOADER: i punti girano come i solchi di un vinile e, mentre la pagina carica, stampano il ritratto
@@ -111,6 +112,8 @@
           <p class="hero__genres">House <i>/</i> Afro <i>/</i> Electronic</p>
           <p class="hero__cue"><span class="hero__cue-line"></span>Scorri, metti la puntina</p>
         </div>
+
+        <div class="hero__hint" aria-hidden="true"><p class="hero__hint-in"><span class="hero__hint-arr">←</span> Trascina il disco <span class="hero__hint-arr">→</span></p></div>
 
         <div class="spectrum" aria-hidden="true"></div>
 

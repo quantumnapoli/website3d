@@ -41,6 +41,12 @@ videoclip ufficiali, podcast).
 
 > Quando cambi il disco, dovresti mettere come sfondo il colore di riferimento del disco. Quindi quello più vicino al colore predominante. Inoltre, ci puoi fare un'animazione un po' più carina rispetto al testo. Magari, se faccio successivo, togli il disco e ne rimetti un altro.
 
+### Revisione 7 del committente (testuale)
+
+> Allora, perfetto. Ora però mi serve un qualcosa di wow: questo sito è molto bello, però ci manca ancora qualche effetto che noi potremmo fare partendo dalla Hero e cercando di capire come dare quel tocco di originalità 2027 a un sito del genere.
+>
+> Dobbiamo innestare due o tre cose che, quando qualcuno lo apre, dice: "Wow!"
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -54,8 +60,10 @@ al sito esterno.** In pratica:
 
 ## Deroghe (decise dal prompt del committente)
 
-- **Niente Three.js / WebGL**: il committente chiede esplicitamente un sito *flat*, "senza il 3D becero".
-  Il `body` dichiara `data-no-webgl`; tutto è DOM + SVG + Canvas 2D + GSAP.
+- **Niente Three.js né oggetti 3D**: il committente chiede esplicitamente un sito *flat*, "senza il 3D becero".
+  Tutto è DOM + SVG + Canvas 2D + GSAP. Unica eccezione (revisione 7, "effetto wow" nell'hero): un solo shader WebGL
+  **piatto** (`hero-fx.js`, un quad, nessuna libreria) che disegna solchi e foto dell'hero; nessun oggetto o camera 3D.
+  Senza WebGL o con "riduci movimento" restano i cerchi SVG e la foto normale (il `body` non dichiara più `data-no-webgl`).
 - **Particelle in Canvas 2D** (richieste nella revisione): solchi del vinile fatti di punti quadrati che si formano
   all'apertura del Lato B, e ritratto a mezzatinta nel booking composto da particelle che si "stampano" con lo scroll
   e si spostano al passaggio del puntatore o del dito.
@@ -152,6 +160,16 @@ al sito esterno.** In pratica:
   - tre modalità (revisione 5): **musica + effetti**, **solo effetti** (niente groove né fruscio, restano tutti gli effetti
     e le animazioni battono sul tempo simulato) e **silenzio**; si scelgono all'ingresso o dal menu del pulsante audio
     nella nav (scelta ricordata), audio sospeso quando la scheda è nascosta.
+- **Hero "wow"** (revisione 7, `hero-fx.js`):
+  1. *il disco si scratcha*: trascinando l'hero (mouse o dito; in verticale la pagina scorre come sempre) la mano va sul
+     vinile: i solchi e il segno rosso seguono la mano, il groove si ferma come un piatto frenato e una voce di scratch
+     segue la velocità del gesto, la foto si spezza in strisce sfasate con i canali RGB separati, il nome si inclina e si
+     allarga; al rilascio il disco riparte (spin-up). All'ingresso il sito fa da solo uno scratch avanti-indietro e poi
+     compare "← Trascina il disco →", che sparisce al primo scratch;
+  2. *la luce sui solchi*: tra gli anelli ci sono microsolchi visibili solo nel riflesso della luce, con l'iridescenza
+     dei vinili; la luce è il puntatore (senza puntatore gira piano da sola); lo scroll fa girare il disco più veloce;
+  3. *il basso si vede*: a ogni cassa (vera con la musica, simulata senza) un'onda parte dal centro del disco e accende i
+     solchi; sulla prima cassa di ogni battuta l'onda deforma anche la foto e fa sobbalzare le lettere del nome.
 - **Call to action**: sì. Nav "Booking ↗" (komi, form contatti) sempre visibile; dopo la tracklist "Tutta la discografia ▶"
   (player integrato); finale con "Contatti e booking" + "Prossime date" (Bandsintown) + social.
 
@@ -211,5 +229,6 @@ al sito esterno.** In pratica:
 - Revisione 5: fruscio della puntina molto più basso (anche nell'effetto "puntina" del player), click e suoni d'area,
   modalità "solo effetti" nel loader e nel menu audio della nav.
 - Revisione 6: player con il colore della copertina e cambio disco animato (vedi Concept → Player integrato).
+- Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
 - Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
   rimozione della `concept-note` se il sito diventa quello ufficiale.

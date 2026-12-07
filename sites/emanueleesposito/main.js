@@ -1,8 +1,11 @@
 // Emanuele Esposito — Lato A / Lato B
-// Sito flat: nessun WebGL. GSAP + ScrollTrigger + Lenis, particelle su canvas 2D.
+// Sito flat: nessun oggetto 3D. GSAP + ScrollTrigger + Lenis, particelle su canvas 2D; nell'hero un solo shader
+// WebGL piatto (hero-fx.js) per lo scratch del disco, la luce sui solchi e l'onda del basso.
 // Si animano transform, opacity, clip-path inset e l'asse wdth del font variabile (Anybody 50–150).
 // Effetti dal catalogo docs/gsap riscritti qui: 006 (paragrafi parola per parola), 046 (lettere mescolate),
 // 011 (scroll orizzontale), 024 (marquee opposti), 030 (copertina sulla voce della lista).
+
+import { heroFx } from './hero-fx.js';
 
 const gsap = window.gsap;
 const ScrollTrigger = window.ScrollTrigger;
@@ -17,7 +20,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 // il suono vive in sound.js (Web Audio, tutto sintetizzato); qui solo i richiami alle animazioni
-const snd = window.eeSound || { on: false, music: false, fx() {}, scene() {}, speed() {}, build() {}, duck() {}, grain() {}, setMode() {}, wanted: () => 'all', beat: () => 0 };
+const snd = window.eeSound || { on: false, music: false, hold() {}, scrub() {}, fx() {}, scene() {}, speed() {}, build() {}, duck() {}, grain() {}, setMode() {}, wanted: () => 'all', beat: () => 0 };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 /* ---------------- smooth scroll ---------------- */
@@ -127,7 +130,7 @@ ScrollTrigger.create({ start: 0, end: 'max', onUpdate: paintTheme, onRefresh: pa
 
 /* ---------------- lettere elastiche (asse wdth) ---------------- */
 // le lettere vicine al puntatore si allargano, la velocità di scroll le "gonfia" tutte: il nome respira col suono
-function elasticType(chars, { base, max, radius, isOn }) {
+function elasticType(chars, { base, max, radius, isOn, extra = () => 0 }) {
   const w = chars.map(() => base);
   let idle = true;
   gsap.ticker.add(() => {
@@ -136,11 +139,12 @@ function elasticType(chars, { base, max, radius, isOn }) {
       return;
     }
     const live = finePointer && performance.now() - ptr.t < 1600;
-    if (!live && pulse < 0.02 && idle) return;
+    const ex = extra();
+    if (!live && pulse < 0.02 && ex < 0.02 && idle) return;
     const rects = live ? chars.map((c) => c.getBoundingClientRect()) : null; // tutte le letture prima delle scritture
     let moving = false;
     chars.forEach((c, i) => {
-      let t = base + (max - base) * 0.55 * pulse;
+      let t = base + (max - base) * (0.55 * pulse + 0.28 * ex);
       if (rects) {
         const r = rects[i];
         const d = Math.hypot(ptr.x - (r.left + r.width / 2), (ptr.y - (r.top + r.height / 2)) * 1.4);
@@ -204,13 +208,32 @@ heroTl
   // Emanuele avanza verso chi guarda: cresce tenendo il viso al suo posto, poi la persiana lo copre
   .fromTo('.hero__figure', { scale: 1 }, { scale: () => (isMobile() ? 1.3 : 1.42), transformOrigin: '50% 22%', ease: 'power1.in', duration: 1.1, immediateRender: false }, 0)
   .to('.hero__grooves', { rotation: 160, ease: 'none', duration: 1.6 }, 0)
-  .to('.hero__meta', { autoAlpha: 0, duration: 0.3 }, 0.35)
+  .to(['.hero__meta', '.hero__hint'], { autoAlpha: 0, duration: 0.3 }, 0.35)
   .to(shutterBars, { scaleX: 1, duration: 0.55, ease: 'power2.inOut', stagger: 0.05 }, 0.9);
 
 let heroOn = true;
 ScrollTrigger.create({ trigger: '#hero', start: 'top bottom', end: () => '+=' + window.innerHeight * 2.3, onToggle: (s) => { heroOn = s.isActive; } });
 let heroReady = false;
-elasticType(rowChars.flat(), { base: 50, max: 112, radius: isMobile() ? 120 : 190, isOn: () => heroOn && heroReady });
+let hfx = null; // effetti WebGL dell'hero, attivi quando la foto è caricata
+elasticType(rowChars.flat(), { base: 50, max: 112, radius: isMobile() ? 120 : 190, isOn: () => heroOn && heroReady, extra: () => (hfx ? hfx.scratch() : 0) });
+// il suggerimento "trascina il disco" compare dopo lo scratch dimostrativo e sparisce al primo scratch vero
+const hint = $('.hero__hint-in');
+let hintShown = false;
+function startHeroFx() {
+  if (reduced || hfx) return;
+  try {
+    hfx = heroFx({
+      figure: $('.hero__figure'), img: heroImg, pin: $('.hero__pin'), rows, chars: rowChars.flat(), snd, isMobile,
+      getKick: () => kick, getPulse: () => pulse, getActive: () => heroOn,
+      onScratch: () => { if (hintShown) gsap.to(hint, { autoAlpha: 0, duration: 0.4 }); hintShown = false; },
+    });
+  } catch (err) { console.warn(err); hfx = null; }
+}
+function heroDemo() {
+  if (!hfx || !heroOn || window.scrollY > 40) return;
+  hfx.demo();
+  gsap.delayedCall(1.3, () => { hintShown = true; gsap.fromTo(hint, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }); });
+}
 
 // spettro: barre guidate da un rumore lento + velocità di scroll
 if (!reduced) {
@@ -1058,7 +1081,7 @@ if (finePointer && !isMobile()) {
     el.addEventListener('pointerleave', () => { mx(0); my(0); });
   });
   // piani di profondità col puntatore: Emanuele, i solchi e i look scontornati si spostano a velocità diverse
-  const fx = gsap.quickTo('.hero__img', 'x', { duration: 1, ease: 'power3' });
+  const fx = gsap.quickTo('.hero__img, .hero__gl', 'x', { duration: 1, ease: 'power3' });
   const gx = gsap.quickTo('.hero__grooves', 'x', { duration: 1.4, ease: 'power3' });
   const bx = gsap.quickTo('.bio__cuts', 'x', { duration: 1.1, ease: 'power3' });
   const rx = gsap.quickTo('.bio__ring', 'x', { duration: 1.5, ease: 'power3' });
@@ -1175,7 +1198,7 @@ const t0 = performance.now();
 const critical = [document.fonts ? document.fonts.ready : Promise.resolve(), waitImg(heroImg)];
 let loaded = 0;
 critical.forEach((p) => p.finally(() => { loaded++; }));
-waitImg(heroImg).then(() => { if (loaderFx && heroImg.naturalWidth) loaderFx.sample(heroImg); });
+waitImg(heroImg).then(() => { if (loaderFx && heroImg.naturalWidth) loaderFx.sample(heroImg); if (heroImg.naturalWidth) startHeroFx(); });
 let isReady = false;
 gsap.ticker.add(function loading() {
   if (!document.body.contains(loader)) { gsap.ticker.remove(loading); return; }
@@ -1216,7 +1239,7 @@ function enter(mode) {
   if (mode !== 'off') gsap.delayedCall(0.12, () => snd.fx('needle'));
   window.scrollTo(0, 0);
   ScrollTrigger.refresh();
-  const done = () => { loader.remove(); if (loaderFx) loaderFx.stop(); if (lenis) lenis.start(); heroReady = true; };
+  const done = () => { loader.remove(); if (loaderFx) loaderFx.stop(); if (lenis) lenis.start(); heroReady = true; gsap.delayedCall(0.5, heroDemo); };
   if (reduced) {
     gsap.set(loader, { autoAlpha: 0 });
     heroIntro().progress(1);
