@@ -16,10 +16,10 @@ F_MONO = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf
 
 # (inizio s, fine s, titolo, sottotitolo)
 TITLES = [
-    (0.8, 4.6, 'Scampia, Napoli', '40°53′59″N  14°14′19″E'),
-    (5.0, 8.8, 'DJ & producer', 'Napoli  →  il mondo'),
-    (9.2, 12.8, 'Solamente Records', 'Etichetta fondata a Napoli nel 2013'),
-    (13.2, 16.2, 'Hard Pop  ·  Hard Pop Vol. 2', 'Album 2024  ·  2025'),
+    (0.9, 4.6, 'Scampia, Napoli', '40°53′59″N  14°14′19″E'),
+    (5.2, 8.9, 'DJ & producer', 'Napoli  →  il mondo'),
+    (9.5, 13.2, 'Solamente Records', 'Etichetta fondata a Napoli nel 2013'),
+    (13.8, 17.4, 'Hard Pop  ·  Hard Pop Vol. 2', 'Album 2024  ·  2025'),
 ]
 logo = Image.open(LOGO).convert('RGBA')
 
@@ -43,14 +43,14 @@ for i, name in enumerate(frames):
         d.rectangle([m, H - m - 92 + dy, m + 10, H - m - 82 + dy], fill=(*RED, al))
         d.text((m, H - m - 70 + dy), ti, font=F_TITLE, fill=(*BONE, al))
         d.text((m, H - m - 26 + dy), sub, font=F_SUB, fill=(*STEEL, al))
-    # logo nel finale, piatto, in alto al centro
-    k = env(t, 16.6, 99, 0.8)
+    # logo nel finale, piatto, in alto a sinistra: il centro resta al sole rosso dietro la DJ
+    k = env(t, 20.0, 99, 0.8)
     if k > 0:
-        lw = int(W * 0.34)
+        lw = int(W * 0.26)
         lg = logo.resize((lw, int(logo.height * lw / logo.width)), Image.LANCZOS)
         a_ = lg.split()[3].point(lambda v: int(v * k))
         lg.putalpha(a_)
-        ov.alpha_composite(lg, ((W - lw) // 2, int(H * 0.09) + int((1 - k) * 10)))
+        ov.alpha_composite(lg, (m, m - 16 + int((1 - k) * 10)))
     d.text((W - m - 300, m - 20), 'PREVIS · NON DEFINITIVO', font=F_MONO, fill=(*STEEL, 200))
     d.text((W - m - 300, m), f'{t:05.2f} s', font=F_MONO, fill=(*STEEL, 200))
     out = Image.alpha_composite(im, ov)
