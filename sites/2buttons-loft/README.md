@@ -118,12 +118,17 @@ Da qui la versione 2 (clay):
 
 ## Verifiche
 
-- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: tutto verde
-  (demo che avanza e si ferma, camera reversibile, 12 azioni del sito tra cui clic 3D su logo, carte, anello,
-  cabinato e area, hash `#mind`; nessun errore desktop; reduced motion mobile; fallback senza WebGL).
-- `scripts/shots-p.mjs` desktop e mobile: nessun errore; tutte le tappe guardate.
-- Su telefono in verticale i pin mostrano solo il numero (sei etichette non stanno nella stanza); i nomi sono nel
-  menu "Areas" e nel pannello di ogni area.
+- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 24 controlli verdi
+  (demo, camera reversibile, pin, bottone blu del logo, tiro in buca con clic 3D sulla palla, "Play all four",
+  "Rack them again", portfolio, bottone blu del cabinato, flipper, clic sullo schermo dell'arcade → tuffo e
+  esperimento a tutto schermo, fuoco nella barra del gioco, Next dentro il gioco, Esc che riporta la camera fuori,
+  menu, ologramma, Esc, clic su un'area, hash `#mind`; nessun errore desktop; reduced motion mobile; fallback).
+- `scripts/test-sites.mjs --only=2buttons-loft`: PASS. `scripts/shots-p.mjs` desktop e mobile: nessun errore.
+- Fotogrammi intermedi del tuffo nello schermo controllati uno per uno (avvicinamento, CRT a tutto schermo, pixel).
+- Nei browser senza GPU (rendering software, come i test headless) il sito parte in qualità bassa; `?q=high` forza la
+  qualità piena (usato per la miniatura). Su GPU vere la qualità adattiva spegne per gradi AO, riflesso, bloom, MSAA
+  e aggiornamento delle ombre solo se i frame restano lenti.
+- GTAOPass (copia locale in `vendor/addons/`) è modificato: esclude sfondo, bagliori e vetri dal G-buffer.
 
 ## Stato e note
 
