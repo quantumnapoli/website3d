@@ -1,6 +1,10 @@
 /* 2Buttons — palette provvisoria (da rivedere col committente). Font: Fustat (Google Fonts, licenza OFL, file in
    fonts/ presi da Fontsource), variabile da 200 a 800: un solo file per tutti i pesi. Revisione del committente:
-   "metti fustat come font di base per i testi e titoli". I file Gatega restano in fonts/ ma non si usano più. */
+   "metti fustat come font di base per i testi e titoli". Il nome 2Buttons invece è un logo e resta in Gatega (file
+   del committente): "il titolo rimane con il vecchio font, perché è un logo". */
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Gatega'; src: url('fonts/Gatega-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Fustat'; src: url('fonts/Fustat-latin.woff2') format('woff2'); font-weight: 200 800; font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Fustat'; src: url('fonts/Fustat-latin-ext.woff2') format('woff2'); font-weight: 200 800; font-display: swap;
@@ -16,6 +20,9 @@
   --accent: var(--paper);
   --accent-deep: #202024;
   --font: 'Fustat', system-ui, sans-serif;
+  --font-logo: 'Gatega', 'Fustat', system-ui, sans-serif;
+  /* spaziatura dei titoli: molto più stretta (revisione del committente) */
+  --track-title: -.05em;
   /* niente monospazio: anche le etichette sono in Fustat, per restare minimal */
   --mono: 'Fustat', system-ui, sans-serif;
   --pad: clamp(20px, 3.2vw, 48px);
@@ -1125,3 +1132,14 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
 
 /* categorie, telefono: le due sfere ferme accanto all'occhiello, più piccole */
 @media (max-width: 760px) { .cx__orbs { --orb: 40px; } .cx__orbs .oa { right: calc(var(--pad) + 52px); } }
+
+/* ------------------------------------------------------------------ */
+/* Revisione del committente: "il titolo rimane con il vecchio font, perché è un logo. Poi tutti i titoli devono
+   avere letter spacing molto più stretto". Il nome 2Buttons (loader, menu, fondo pagina, scheda della maschera e
+   versione senza WebGL) è in Gatega; tutti i titoli in Fustat hanno la spaziatura stretta. */
+.intro__brand, .nav__logo, .hero__mark, .hero__mask-k, .foot__big { font-family: var(--font-logo); }
+.pres__l--2, .hero__name .js-name, .hero__welcome, .hp__t, .world__t,
+.mf__promise, .mf__lead, .mf__lines, .mf__world, .mf__verbs, .mf.is-pinned .mf__verbs, .mf__go-t,
+.cx__name, .cx__bn, .wd__h, .fx__h, .mq__row, .svx__t, .cd__word, .dpc__h, .dp__synth, .dpx__h, .dpx__syn,
+.path__step h3, .fx__promise, .base__h, .co__h, .coc__h, .end__h,
+.pf__title, .pf__mqr, .pfm__name, .tn__t, .pv__name, .bio__p { letter-spacing: var(--track-title); }

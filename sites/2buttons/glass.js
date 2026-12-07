@@ -190,9 +190,12 @@ export function createGlass({ cv, isMobile, names, getColors }) {
       // lato lungo a disposizione per la riga più lunga, lato corto per le due righe
       const along = vertical ? H * 0.62 : W * 0.86, across = vertical ? W * 0.9 : H * 0.62;
       g.font = `700 100px Fustat, 'Helvetica Neue', Arial, sans-serif`;
+      // spaziatura stretta dei titoli (-0.05em), come .cx__bn in style.css
+      if ('letterSpacing' in g) g.letterSpacing = '-5px';
       const wMax = Math.max(...lines.map((l) => g.measureText(l).width));
       const fs = Math.min(100 * along / wMax, across / (lines.length * 0.9));
       g.font = `700 ${fs}px Fustat, 'Helvetica Neue', Arial, sans-serif`;
+      if ('letterSpacing' in g) g.letterSpacing = `${-0.05 * fs}px`;
       g.fillStyle = '#fff';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
