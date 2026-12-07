@@ -50,10 +50,14 @@ Installati a livello di progetto, quindi disponibili a ogni sessione che apre la
 | **img2threejs** | `.claude/skills/img2threejs` | Ricostruire in Three.js procedurale (solo codice) il prodotto eroe partendo da una foto di riferimento. |
 | **playwright-cli** (skill) | `.claude/skills/playwright-cli` | Guidare il browser per verifiche manuali: navigazione, screenshot, snapshot, console. Si affianca a `scripts/test-sites.mjs`. |
 | **awesome-design-md** | `docs/design-md/<brand>/DESIGN.md` | 84 sistemi di design di brand noti (colori, tipografia, componenti): riferimenti di qualità e di metodo, **non** da copiare per il brand del cliente. |
+| **motion-skills** (iart.ai, MIT) | 19 skill in `.claude/skills/`: web `gsap-web`, `60fps-animation`, `accessible-animation`, `micro-interaction`, `page-transition-animation`, `svg-animation`, `lottie-animation`, `glassmorphism`, `ascii-animation`; WebGL `threejs-animation`, `shader-glsl`, `particle-system`; `kinetic-typography`; motion design `animation-principles`, `motion-art-direction`, `shot-composition`, `color-motion`, `logo-animation`, `motion-background` | Mestiere del motion: ScrollTrigger + Lenis, scrub e pin, 60 fps, `prefers-reduced-motion`, shader e particelle Three.js, easing, direzione e composizione delle inquadrature. Ogni skill ha in `scripts/` `seek-shot.sh` (screenshot a `?t=N`), `contact-sheet.sh` e `probe-mp4.sh`. |
 
 Precedenza: queste skill **non** prevalgono sulle regole della repo. In particolare taste-skill dice di usare scene 3D
 e shader "solo su siti tech/gaming": qui vale `docs/PROMPT-BASE.md`, quindi 3D, video scroll-driven e motion restano
 obbligatori in ogni settore. Delle skill si prende la qualità (tipografia, ritmo, contrasto, copy), non i divieti.
+Per le motion-skills: il catalogo `docs/gsap/README.md` resta il primo riferimento per gli effetti GSAP; vendor solo da
+`shared/vendor/` (mai CDN, mai React/Framer Motion: i siti sono HTML statici); i video restano Higgsfield in piano sequenza.
+I pacchetti iart.ai per video (Remotion, After Effects, montaggio, TikTok…) non sono installati di proposito.
 
 In un container nuovo: il motore di impeccable si scarica da solo da GitHub al primo uso (`~/.impeccable/bin`);
 la CLI di playwright-cli va reinstallata con `npm install -g @playwright/cli@latest` (oppure `npx playwright cli`).
