@@ -1,6 +1,7 @@
 // 2Buttons — The Loft. Lo studio come plastico 3D navigabile: ogni area è una pagina del sito.
-// Click su un'area (o sul suo segnaposto) → la camera vola lì e partono le interazioni dell'area.
-// Scroll, frecce e swipe portano all'area successiva o precedente (scroll a blocchi).
+// Navigazione libera come nell'esempio pmndrs (CameraControls): trascina per ruotare, rotella/pinch per avvicinarti,
+// tasto destro o due dita per spostarti, doppio clic per andare in un punto, WASD o "Walk" per camminare dentro il loft.
+// Click su un'area (o sul suo segnaposto, o dal menu) → la camera vola lì e partono le interazioni dell'area.
 import * as THREE from 'three';
 import { gsap, ScrollTrigger, createStage, smoothScroll, webglAvailable, noWebGLFallback, reducedMotion, isMobile } from './_shared/engine/core.js';
 import { quality, adaptiveDPR } from './_shared/engine/immersive/perf.js';
@@ -9,6 +10,7 @@ import { buildLoft, COLORS } from './loft.js';
 import { createHolo } from './holo.js';
 import { codeScreen, previewScreen, workScreen, crtScreen } from './screens.js';
 import { createPipeline } from './post.js';
+import { createRig } from './controls.js';
 
 /* ---------------- dati ---------------- */
 const STOPS = [
@@ -80,21 +82,21 @@ async function start() {
     if (loader) gsap.to(loader, { autoAlpha: 0, duration: reducedMotion ? 0.01 : 0.8, ease: 'power2.inOut', delay: 0.15, onComplete: () => loader.remove() });
   };
 
-  // la pagina scorre su una traccia lunga N schermate: lo scroll è la macchina da presa
   const track = $('.track');
-  track.style.height = `${N * 100}svh`;
-  const lenis = smoothScroll();
-
   if (!webglAvailable()) {
+    // senza WebGL la pagina torna un documento che scorre
+    track.style.height = `${N * 100}svh`;
+    smoothScroll();
     noWebGLFallback();
     ScrollTrigger.create({ trigger: track, start: 'top top', end: 'bottom bottom' });
-    await fontsReady(['400 16px Gatega', '700 16px Gatega']);
+    await fontsReady(['400 16px Gatega', '700 16px Gatega', '400 16px Fustat']);
     progress(1); reveal();
     readyResolve();
     return;
   }
 
-  await fontsReady(['300 120px Gatega', '400 40px Gatega', '700 220px Gatega']);
+  root.classList.add('is-free'); // la pagina non scorre: rotella e dita muovono la camera
+  await fontsReady(['300 120px Gatega', '400 40px Gatega', '700 220px Gatega', '400 16px Fustat', '600 16px Fustat']);
   progress(0.1);
   const stage = createStage({ fov: 30, near: 0.1, far: 120, clearColor: 0xdcdbe4, clearAlpha: 1, exposure: 1.0, toneMapping: THREE.NeutralToneMapping, dprMax: 1.5 });
   stage.setActive(false); // il render lo fa la catena di post-processing
@@ -190,72 +192,72 @@ async function start() {
     return out;
   }
 
-  /* ---------------- stato della navigazione ---------------- */
-  const nav = { s: 0, sTarget: 0, active: -1, flight: null, auto: false, dir: 1, lastS: 0, touching: false };
-  const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - innerHeight);
-  const yOf = (i) => (i / (N - 1)) * maxScroll();
+  /* ---------------- navigazione: controlli liberi + voli verso le aree ---------------- */
+  // il loft: pareti a x = ±8 e z = -5.5, alte 4.2; davanti (z > 3.5) la stanza è aperta come in un plastico
+  const rig = createRig({ bounds: { minX: -7.9, maxX: 7.9, minZ: -5.45, maxZ: 5.4, maxY: 3.6, wallTop: 4.35, wallX: 7.85, wallZ: 5.35, sideEndZ: 3.6 }, maxR: 46 });
+  const nav = { s: 0, active: -1, flight: null };
+  rig.st.maxR = Math.max(46, poses[0].pos.distanceTo(poses[0].look) * 1.25, poses[N - 1].pos.distanceTo(poses[N - 1].look) * 1.25);
 
-  ScrollTrigger.create({
-    trigger: track, start: 'top top', end: 'bottom bottom',
-    onUpdate: (self) => {
-      nav.sTarget = self.progress * (N - 1);
-      if (nav.auto || nav.flight) return;
-      if (Math.abs(nav.sTarget - nav.lastS) > 1e-4) nav.dir = Math.sign(nav.sTarget - nav.lastS);
-      nav.lastS = nav.sTarget;
-      clearTimeout(nav.timer);
-      nav.timer = setTimeout(settle, 150);
-    },
-  });
-  window.addEventListener('touchstart', () => { nav.touching = true; }, { passive: true });
-  window.addEventListener('touchend', () => { nav.touching = false; }, { passive: true });
-
-  function settle() {
-    if (nav.flight || nav.auto) return;
-    if (nav.touching) { nav.timer = setTimeout(settle, 120); return; }
-    const s = nav.sTarget, near = Math.round(s);
-    if (Math.abs(s - near) < 0.004) return;
-    const target = clamp(nav.dir > 0 ? Math.ceil(s - 0.05) : Math.floor(s + 0.05), 0, N - 1);
-    glide(target);
-  }
-
-  function glide(i) {
+  function fly(i, then) {
     i = clamp(i, 0, N - 1);
-    if (!lenis) { window.scrollTo(0, yOf(i)); nav.sTarget = i; return; }
-    nav.auto = true;
-    const dist = Math.abs(i - nav.sTarget);
-    lenis.scrollTo(yOf(i), {
-      duration: 1.15 + dist * 0.35, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), lock: true, force: true,
-      onComplete: () => {
-        nav.auto = false; nav.lastS = nav.sTarget;
-        // l'inerzia del trackpad non deve far saltare all'area dopo
-        lenis.stop(); setTimeout(() => lenis.start(), 420);
-      },
-    });
-  }
-
-  function fly(i) {
-    i = clamp(i, 0, N - 1);
+    if (rig.st.walk) setWalk(false);
     if (nav.flight) nav.flight.tween.kill();
-    const from = { pos: cur.pos.clone(), look: cur.look.clone(), fov: cur.fov };
-    const done = () => {
-      nav.flight = null; nav.s = i; nav.sTarget = i;
-      if (lenis) { lenis.scrollTo(yOf(i), { immediate: true, force: true }); lenis.start(); } else window.scrollTo(0, yOf(i));
-      nav.lastS = i;
-    };
+    const from = { pos: cur.pos.clone(), look: cur.look.clone(), fov: cur.fov, s: nav.s };
+    const done = () => { nav.flight = null; land(i); if (then) then(); };
     if (reducedMotion) {
       gsap.to(lens.uniforms.uFade, { value: 1, duration: 0.18, onComplete: () => { done(); gsap.to(lens.uniforms.uFade, { value: 0, duration: 0.25 }); } });
       return;
     }
-    if (lenis) lenis.stop();
     const st = { e: 0 };
     const d = from.pos.distanceTo(poses[i].pos);
     nav.flight = { from, to: i, st, tween: gsap.to(st, { e: 1, duration: clamp(1.1 + d * 0.06, 1.3, 2.3), ease: 'power3.inOut', onComplete: done }) };
   }
-
-  function go(i) {
-    i = clamp(i, 0, N - 1);
-    const at = nav.flight ? -1 : nav.s;
-    if (at >= 0 && Math.abs(i - at) <= 1.01 && !reducedMotion) glide(i); else fly(i);
+  // arrivo in un'area: i controlli ripartono da quella posa, il pannello si apre
+  function land(i) {
+    nav.s = i;
+    rig.setPose(poses[i].pos, poses[i].look, poses[i].fov, true);
+    rig.update(0); rig.apply(cur.pos, cur.look);
+    cur.fov = rig.cur.fov;
+    setActive(i);
+  }
+  const go = (i) => fly(i);
+  // un gesto durante un volo lo ferma dove si trova: la camera è di nuovo tua
+  function interrupt() {
+    if (!nav.flight) return;
+    nav.flight.tween.kill(); nav.flight = null;
+    rig.setPose(cur.pos, cur.look, cur.fov, true);
+  }
+  // modalità Walk: ad altezza d'occhi, dentro il loft
+  const walkBtn = $('.js-walk');
+  function setWalk(on) {
+    if (on === rig.st.walk) return;
+    interrupt();
+    if (on) {
+      setActive(-1);
+      // si entra dal punto guardato, ma mai fuori dalla stanza
+      const t = rig.goal.target.clone();
+      if (rig.goal.r > 9) t.set(0.4, 0, 2.6);
+      rig.setWalk(true, { from: t });
+    } else {
+      rig.setWalk(false);
+      rig.goal.r = 6.5; rig.goal.phi = 1.05; rig.goal.target.y = 0.9; rig.goal.fov = 40;
+    }
+    root.classList.toggle('is-walk', on);
+    walkBtn?.setAttribute('aria-pressed', String(on));
+    hint();
+  }
+  walkBtn?.addEventListener('click', () => { stopTour(); setWalk(!rig.st.walk); });
+  // suggerimento dei comandi: cambia tra mouse, touch e Walk; sparisce quando li hai provati
+  const hintEl = $('.js-hint');
+  const touchUI = matchMedia('(hover: none)').matches;
+  function hint() {
+    if (!hintEl) return;
+    const walk = rig.st.walk;
+    const rows = touchUI
+      ? (walk ? [['Drag', 'look around'], ['Pinch', 'step'], ['Double tap', 'walk there']] : [['Drag', 'orbit'], ['Pinch', 'zoom'], ['Two fingers', 'pan'], ['Double tap', 'go there']])
+      : (walk ? [['W A S D', 'walk'], ['Drag', 'look around'], ['Double-click', 'walk there'], ['Esc', 'leave']] : [['Drag', 'orbit'], ['Scroll', 'zoom'], ['Right-drag', 'pan'], ['Double-click', 'go there'], ['W A S D', 'move']]);
+    hintEl.innerHTML = rows.map(([k, v]) => `<li><kbd>${k}</kbd> ${v}</li>`).join('');
+    root.classList.remove('is-learned'); learnedSet.clear();
   }
 
   /* ---------------- UI: pannelli, menu, pin ---------------- */
@@ -270,7 +272,6 @@ async function start() {
     const prev = nav.active;
     nav.active = i;
     if (prev >= 0 && panels[prev]) hidePanel(panels[prev]);
-    if (prev >= 0) exitZone(STOPS[prev].id);
     if (i >= 0) {
       if (panels[i]) showPanel(panels[i]);
       enterZone(STOPS[i].id);
@@ -314,16 +315,31 @@ async function start() {
   };
   menuBtn.addEventListener('click', () => openMenu(menu.hidden));
   $$('[data-go]').forEach((b) => b.addEventListener('click', () => { const i = IDX[b.dataset.go]; if (i === undefined) return; openMenu(false); go(i); }));
-  $$('.js-prev').forEach((b) => b.addEventListener('click', () => go((nav.active >= 0 ? nav.active : Math.round(nav.s)) - 1)));
-  $$('.js-next').forEach((b) => b.addEventListener('click', () => go((nav.active >= 0 ? nav.active : Math.round(nav.s)) + 1)));
+  const atIdx = () => (nav.active >= 0 ? nav.active : Math.round(nav.s));
+  $$('.js-prev').forEach((b) => b.addEventListener('click', () => go(atIdx() - 1)));
+  $$('.js-next').forEach((b) => b.addEventListener('click', () => go(atIdx() + 1)));
 
+  // tastiera: frecce/pagine tra le aree; WASD si muove (in Walk anche le frecce); Q/E ruotano; Esc esce
+  const keys = new Set();
+  const MOVE = { KeyW: 1, KeyS: 1, KeyA: 1, KeyD: 1, KeyQ: 1, KeyE: 1, KeyR: 1, KeyF: 1 };
+  const WALK_ARROWS = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
   window.addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
     if (state.playing || dive.on) { if (e.key === 'Escape') closePlay(); return; }
-    const at = nav.active >= 0 ? nav.active : Math.round(nav.s);
-    if (e.key === 'Enter' && at === IDX.lab && !(e.target.closest && e.target.closest('button, a'))) { e.preventDefault(); openPlay(state.lab); return; }
-    if (e.key === 'Escape') { if (!menu.hidden) { openMenu(false); menuBtn.focus(); } else if (at !== 0) go(0); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const at = atIdx();
     const isBtn = e.target.closest && e.target.closest('button, a');
+    if (MOVE[e.code] || (rig.st.walk && WALK_ARROWS[e.code])) {
+      if (isBtn && e.code.startsWith('Arrow')) return;
+      e.preventDefault(); keys.add(e.code); interrupt();
+      learned('move');
+      return;
+    }
+    if (e.key === 'Enter' && at === IDX.lab && nav.active === IDX.lab && !isBtn) { e.preventDefault(); openPlay(state.lab); return; }
+    if (e.key === 'Escape') {
+      if (!menu.hidden) { openMenu(false); menuBtn.focus(); } else if (rig.st.walk) setWalk(false); else if (nav.active !== 0) go(0);
+      return;
+    }
     if (['ArrowDown', 'PageDown'].includes(e.key) || (e.key === ' ' && !isBtn)) { e.preventDefault(); go(at + 1); }
     else if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(at - 1); }
     else if (e.key === 'ArrowRight' && !isBtn) { e.preventDefault(); go(at + 1); }
@@ -331,6 +347,8 @@ async function start() {
     else if (e.key === 'Home') { e.preventDefault(); go(0); }
     else if (e.key === 'End') { e.preventDefault(); go(N - 1); }
   });
+  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('blur', () => keys.clear());
 
   // pin delle aree, agganciati alle ancore 3D (con la stessa distorsione della lente)
   const pins = $$('.pin').map((el) => ({ el, id: el.dataset.go, anchor: Z[el.dataset.go].anchor }));
@@ -351,50 +369,177 @@ async function start() {
     return [x, y];
   }
 
-  /* ---------------- picking ---------------- */
+  /* ---------------- picking e gesti sulla scena ---------------- */
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  let targets = [];
   let hovered = null;
   const proxyOf = new Map(Object.entries(Z).map(([k, z]) => [z.proxy, k]));
-  function updateTargets() {
-    const id = nav.active >= 0 ? STOPS[nav.active].id : null;
-    if (id === 'intro' || id === 'end') targets = Object.values(Z).map((z) => z.proxy);
-    else if (id && Z[id]) targets = Z[id].picks;
-    else targets = [];
-    setHover(null);
-  }
-  function hit(cx, cy) {
-    if (!targets.length) return null;
+  const proxies = [...proxyOf.keys()];
+  // ogni oggetto cliccabile sa a quale area appartiene: nella navigazione libera si clicca ovunque
+  const zoneOf = new Map();
+  for (const [k, z] of Object.entries(Z)) for (const o of z.picks || []) zoneOf.set(o, k);
+  const allPicks = [...zoneOf.keys()];
+  const updateTargets = () => setHover(null);
+  function rayAt(cx, cy) {
     const [u, v] = lensUV(cx / innerWidth, 1 - cy / innerHeight, lensK(), innerWidth / innerHeight);
     ndc.set(u * 2 - 1, v * 2 - 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(targets, true);
+    return ray;
+  }
+  function hitIn(list, cx, cy) {
+    if (!list.length) return null;
+    const hits = rayAt(cx, cy).intersectObjects(list, true);
     if (!hits.length) return null;
     let o = hits[0].object;
-    while (o && !targets.includes(o)) o = o.parent;
-    return o;
+    while (o && !list.includes(o)) o = o.parent;
+    return o ? { o, d: hits[0].distance } : null;
   }
-  const isUI = (el) => !!(el && el.closest && el.closest('a, button, input, [data-ui], .stop.is-on .panel__card'));
+  // le aree intere si cliccano solo da lontano (vista d'insieme), da vicino si cliccano gli oggetti
+  const overview = () => !rig.st.walk && rig.cur.r > 7.5;
+  function hit(cx, cy) {
+    const h = hitIn(allPicks, cx, cy);
+    if (h) return h.o;
+    if (overview() && (nav.active < 0 || !STOPS[nav.active].panel)) { const z = hitIn(proxies, cx, cy); if (z) return z.o; }
+    return null;
+  }
+  const isUI = (el) => !!(el && el.closest && el.closest('a, button, input, [data-ui], .stop.is-on .panel__card, .play'));
+
+  // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
+  const tip = $('.tip');
+  const visualOf = (o) => o.userData.item || o.userData.ball || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) ? null : o);
+  function tipText(o) {
+    const zid = proxyOf.get(o);
+    if (zid) return `Go to ${STOPS[IDX[zid]].label}`;
+    const z = zoneOf.get(o);
+    if (z !== STOPS[nav.active]?.id && !near(o)) return `Go to ${STOPS[IDX[z]].label}`;
+    if (z === 'mind') return 'Run the code';
+    if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || 'What we make';
+    if (z === 'strategy') return o === Z.strategy.lamp.userData.bulb ? 'Switch the lamp' : o.userData.mood === 'blue' ? 'Blue mood' : 'Red mood';
+    if (z === 'method') return o === Z.method.cueBall ? 'Play all four' : `Pot ${STEPS[o.userData.ball.userData.step][0].replace('.', '')}`;
+    if (z === 'work') return 'Next project';
+    if (z === 'lab') return o === Z.lab.buttons[0] ? 'Previous experiment' : o === Z.lab.buttons[1] ? 'Next experiment' : o === Z.lab.pinPick ? 'Play pinball' : `Play ${LAB[state.lab].name}`;
+    return '';
+  }
+  function bump(obj, k) {
+    if (!obj || reducedMotion) return;
+    const s0 = obj.userData.s0 || (obj.userData.s0 = obj.scale.clone());
+    gsap.to(obj.scale, { x: s0.x * k, y: s0.y * k, z: s0.z * k, duration: k > 1 ? 0.35 : 0.5, ease: k > 1 ? 'back.out(3)' : 'elastic.out(1, 0.45)', overwrite: true });
+  }
   function setHover(o) {
     if (o === hovered) return;
+    if (hovered) bump(visualOf(hovered), 1);
     hovered = o;
     root.classList.toggle('is-picking', !!o);
-    const zid = o && proxyOf.get(o);
+    if (o) bump(visualOf(o), o.userData.ball ? 1.12 : 1.05);
+    const zid = o && (proxyOf.get(o) || zoneOf.get(o));
     pins.forEach((p) => p.el.classList.toggle('is-hover', p.id === zid));
+    if (tip) { tip.textContent = o ? tipText(o) : ''; tip.classList.toggle('is-on', !!o); }
   }
-  let lastMove = null;
-  window.addEventListener('pointermove', (e) => { lastMove = e; }, { passive: true });
-  let down = null;
-  window.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, { passive: true });
-  window.addEventListener('pointerup', (e) => {
-    if (!down || isUI(e.target) || nav.flight || !menu.hidden) { down = null; return; }
-    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), quick = performance.now() - down.t < 500;
-    down = null;
-    if (moved > 10 || !quick) return;
+  // un oggetto è "vicino" se la camera gli sta accanto: allora si usa senza volare nell'area
+  const tmpN = new THREE.Vector3();
+  const near = (o) => o.getWorldPosition(tmpN).distanceTo(camera.position) < 4.2;
+
+  // gesti: trascina = ruota, destro / Maiusc / due dita = sposta, rotella / pinch = avvicina, doppio clic = vai lì
+  const ptrs = new Map();
+  let drag = null, lastMove = null, lastTap = 0;
+  const learnedSet = new Set();
+  function learned(k) {
+    learnedSet.add(k);
+    if (learnedSet.has('orbit') && (learnedSet.has('zoom') || learnedSet.has('move'))) root.classList.add('is-learned');
+  }
+  const twoInfo = () => {
+    const [a, b] = [...ptrs.values()];
+    return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+  window.addEventListener('pointermove', (e) => {
+    lastMove = e;
+    if (!ptrs.has(e.pointerId)) return;
+    const p = ptrs.get(e.pointerId);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    p.x = e.clientX; p.y = e.clientY;
+    if (!drag) return;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.moved < 6) return;
+    if (!drag.live) { drag.live = true; interrupt(); setHover(null); root.classList.add('is-dragging'); }
+    if (ptrs.size >= 2) {
+      const t = twoInfo();
+      if (drag.two) {
+        rig.dolly(drag.two.d / Math.max(1, t.d), focusAt(t.x, t.y));
+        rig.pan(t.x - drag.two.x, t.y - drag.two.y);
+      }
+      drag.two = t; learned('zoom');
+      return;
+    }
+    const H = innerHeight;
+    if (drag.mode === 'pan') { rig.pan(dx, dy); learned('move'); }
+    else {
+      const sp = rig.st.walk ? 1.6 : 2.6; // in Walk si guarda attorno più lentamente
+      rig.orbit((dx / H) * sp, (dy / H) * sp); learned('orbit');
+    }
+  }, { passive: true });
+  window.addEventListener('pointerdown', (e) => {
+    if (isUI(e.target) || state.playing || dive.on || !menu.hidden) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 1) {
+      drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, live: false, mode: e.button === 2 || e.button === 1 || e.shiftKey ? 'pan' : 'orbit', two: null };
+    } else if (drag) { drag.two = twoInfo(); drag.moved = 99; }
+  }, { passive: true });
+  const endPtr = (e) => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size === 1 && drag) { drag.two = null; const [p] = ptrs.values(); void p; return; }
+    if (ptrs.size) return;
+    const d = drag; drag = null;
+    root.classList.remove('is-dragging');
+    if (!d || e.type === 'pointercancel' || isUI(e.target)) return;
+    if (d.live || d.moved > 6 || performance.now() - d.t > 600 || nav.flight) return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    // tocco singolo = clic; due tocchi ravvicinati su touch = "vai lì"
+    const now = performance.now();
+    if (e.pointerType !== 'mouse' && now - lastTap < 320) { lastTap = 0; goThere(e.clientX, e.clientY); return; }
+    lastTap = now;
     const o = hit(e.clientX, e.clientY);
     if (o) pick(o);
-  });
+  };
+  window.addEventListener('pointerup', endPtr);
+  window.addEventListener('pointercancel', endPtr);
+  // il canvas lascia passare gli eventi: li riceve la pagina, tranne quelli sopra l'interfaccia
+  window.addEventListener('contextmenu', (e) => { if (!isUI(e.target)) e.preventDefault(); });
+  window.addEventListener('dblclick', (e) => { if (!isUI(e.target) && !state.playing) goThere(e.clientX, e.clientY); });
+  // rotella: avvicina verso il punto sotto il cursore (in Walk cammina avanti)
+  window.addEventListener('wheel', (e) => {
+    // sopra pannelli e menu la rotella li fa scorrere; altrove (anche sopra pin e barra) muove la camera
+    if ((e.target.closest && e.target.closest('.stop.is-on .panel__card, .menu, .play')) || state.playing || dive.on) return;
+    e.preventDefault();
+    interrupt();
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+    if (e.ctrlKey && !rig.st.walk) { rig.dolly(Math.exp(dy * 0.01), focusAt(e.clientX, e.clientY)); learned('zoom'); return; } // pinch del trackpad
+    rig.dolly(Math.exp(clamp(dy, -120, 120) * 0.0016), focusAt(e.clientX, e.clientY));
+    learned('zoom');
+  }, { passive: false });
+  // punto sotto il cursore sul piano che passa per il centro e guarda la camera
+  const plane = new THREE.Plane(), camDir = new THREE.Vector3(), focus = new THREE.Vector3();
+  function focusAt(cx, cy) {
+    camera.getWorldDirection(camDir);
+    plane.setFromNormalAndCoplanarPoint(camDir, rig.goal.target);
+    return rayAt(cx, cy).ray.intersectPlane(plane, focus) ? focus : null;
+  }
+  // doppio clic: la camera va nel punto della stanza sotto il cursore
+  const solid = [];
+  loft.root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material && o.material.colorWrite !== false && !o.userData.noAO) solid.push(o); });
+  const floorPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  function goThere(cx, cy) {
+    if (state.playing || dive.on) return;
+    interrupt();
+    const r = rayAt(cx, cy);
+    const h = r.intersectObjects(solid, false).find((x) => x.object.visible);
+    const p = h ? h.point.clone() : r.ray.intersectPlane(floorPlane, new THREE.Vector3());
+    if (!p) return;
+    if (nav.active >= 0) setActive(-1);
+    p.y = clamp(p.y, 0.6, 2.6);
+    rig.goTo(p);
+    learned('move');
+  }
 
   /* ---------------- interazioni delle aree ---------------- */
   const state = { cat: 0, catAuto: 0, work: 0, lab: 0, lampOn: true, mood: 'red', potted: [false, false, false, false], playing: false };
@@ -402,7 +547,12 @@ async function start() {
   function pick(o) {
     const zid = proxyOf.get(o);
     if (zid) { go(IDX[zid]); return; }
-    const id = STOPS[nav.active]?.id;
+    const id = zoneOf.get(o);
+    if (!id) return;
+    // lontano dall'area: prima ci si vola; vicino (o già lì): l'oggetto risponde subito
+    if (id !== STOPS[nav.active]?.id && !near(o)) { go(IDX[id]); return; }
+    bump(visualOf(o), 0.94); setTimeout(() => bump(visualOf(o), hovered === o ? 1.05 : 1), 120);
+    loadZone(id);
     if (id === 'mind') runCode();
     else if (id === 'make') { const i = Z.make.items.indexOf(o.userData.item); if (i >= 0) selectCat(i); }
     else if (id === 'strategy') {
@@ -411,12 +561,14 @@ async function start() {
     } else if (id === 'method') {
       if (o === Z.method.cueBall) playAll();
       else if (o.userData.ball) pot(o.userData.ball.userData.step);
-    } else if (id === 'lab') {
+    } else if (id === 'work') showWork(state.work + 1);
+    else if (id === 'lab') {
       if (o === Z.lab.buttons[0]) { arcadeBtn(0); showLab(state.lab - 1); }
       else if (o === Z.lab.buttons[1]) { arcadeBtn(1); showLab(state.lab + 1); }
       else if (o === Z.lab.pinPick) pinballPlay();
       else openPlay(state.lab);
     }
+    if (tip && hovered === o) tip.textContent = tipText(o);
   }
   function press(obj, depth = 0.025, axis = 'y') {
     if (reducedMotion) return;
@@ -657,7 +809,6 @@ async function start() {
     root.classList.add('is-playing');
     fillPlay(i);
     rendering = false;
-    if (lenis) lenis.stop();
     if (!reducedMotion) {
       gsap.fromTo('.play__screen', { scale: 1.08, filter: 'brightness(2.2) contrast(1.3)' }, { scale: 1, filter: 'brightness(1) contrast(1)', duration: 0.9, ease: 'expo.out', clearProps: 'filter,transform' });
       gsap.fromTo(playFlash, { opacity: 1 }, { opacity: 0, duration: 0.7, ease: 'power2.out' });
@@ -670,9 +821,7 @@ async function start() {
     state.lab = (i + LAB.length) % LAB.length;
     if (nav.active !== IDX.lab) {
       // prima la camera arriva al cabinato, poi si tuffa
-      go(IDX.lab);
-      const wait = () => { if (nav.active === IDX.lab && !nav.flight && !nav.auto) openPlay(state.lab); else setTimeout(wait, 120); };
-      setTimeout(wait, 300);
+      fly(IDX.lab, () => openPlay(state.lab));
       return;
     }
     if (!labLoaded) { labLoaded = true; showLab(state.lab); }
@@ -687,7 +836,6 @@ async function start() {
     dive.mid = { pos: c.clone().addScaledVector(n, 0.75), look: c.clone(), fov: 34 };
     dive.to = { pos: c.clone().addScaledVector(n, 0.02), look: c.clone().addScaledVector(n, -1), fov: 22 };
     dive.st.e = 0;
-    if (lenis) lenis.stop();
     U.uFadeColor.value.set('#ffffff');
     dive.tween = gsap.timeline({ onComplete: () => { showOverlay(state.lab); } })
       .to(dive.st, { e: 1, duration: 1.7, ease: 'power3.inOut' })
@@ -704,7 +852,7 @@ async function start() {
     playEl.hidden = true;
     rendering = true;
     const U = lens.uniforms;
-    const back = () => { dive.on = false; nav.s = nav.sTarget = IDX.lab; if (lenis) { lenis.scrollTo(yOf(IDX.lab), { immediate: true, force: true }); lenis.start(); } $('.js-play')?.focus(); };
+    const back = () => { dive.on = false; land(IDX.lab); $('.js-play')?.focus(); };
     if (reducedMotion || !dive.from) { U.uFade.value = 0; U.uWarp.value = 0; back(); return; }
     U.uFadeColor.value.set('#000000');
     gsap.timeline({ onComplete: back })
@@ -733,13 +881,14 @@ async function start() {
   });
 
   let workLoaded = false, labLoaded = false;
-  function enterZone(id) {
+  // i contenuti pesanti (copertine, video del cabinato) si caricano la prima volta che ci si avvicina
+  function loadZone(id) {
     if (id === 'work' && !workLoaded) { workLoaded = true; showWork(0); ws.preload(WORK.slice(1).map((w) => w.cover)); }
-    if (id === 'lab') { if (!labLoaded) { labLoaded = true; showLab(0); } else crt.resume(); }
-    if (id === 'make') selectCat(state.cat);
+    if (id === 'lab' && !labLoaded) { labLoaded = true; showLab(0); }
   }
-  function exitZone(id) {
-    if (id === 'lab') crt.pause();
+  function enterZone(id) {
+    loadZone(id);
+    if (id === 'make') selectCat(state.cat);
   }
 
   /* ---------------- tour automatico: visita tutte le aree, si ferma al primo gesto ---------------- */
@@ -747,7 +896,7 @@ async function start() {
   const demo = { playing: false, timer: null };
   function tourStep() {
     if (!demo.playing) return;
-    const at = nav.active >= 0 ? nav.active : Math.round(nav.s);
+    const at = atIdx();
     if (at >= N - 1) { stopTour(); return; }
     go(at + 1);
     demo.timer = setTimeout(tourStep, reducedMotion ? 4200 : 5600);
@@ -757,7 +906,8 @@ async function start() {
     root.classList.add('is-touring');
     demoBtn.setAttribute('aria-pressed', 'true');
     demoBtn.querySelector('span').textContent = 'Stop';
-    const at = nav.active >= 0 ? nav.active : Math.round(nav.s);
+    setWalk(false);
+    const at = atIdx();
     if (at >= N - 1) { go(0); demo.timer = setTimeout(tourStep, 2600); } else tourStep();
   }
   function stopTour() {
@@ -773,10 +923,30 @@ async function start() {
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, userStop, { passive: true, capture: true }));
 
   /* ---------------- ridimensionamento ---------------- */
-  stage.onResize(() => { computePoses(); });
+  const fitMaxR = () => { rig.st.maxR = Math.max(46, poses[0].pos.distanceTo(poses[0].look) * 1.25, poses[N - 1].pos.distanceTo(poses[N - 1].look) * 1.25); };
+  stage.onResize(() => { computePoses(); fitMaxR(); });
 
   /* ---------------- ciclo per frame ---------------- */
-  const tmpV = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
+  const tmpV = new THREE.Vector3();
+  const roll = { x: 0, v: 0, to: 0, next: 0 };
+  let walkK = 0, labNear = false, ovS = 1;
+  // tasti tenuti premuti: si cammina (in Walk) o si sposta il centro della vista
+  function steer(dt) {
+    if (!keys.size) return;
+    const k = (c) => (keys.has(c) ? 1 : 0);
+    const walk = rig.st.walk;
+    const f = k('KeyW') - k('KeyS') + (walk ? k('ArrowUp') - k('ArrowDown') : 0);
+    const sd = k('KeyD') - k('KeyA') + (walk ? k('ArrowRight') - k('ArrowLeft') : 0);
+    const rot = k('KeyE') - k('KeyQ');
+    const speed = walk ? 2.4 : Math.max(1.5, rig.goal.r * 0.45);
+    if (f || sd) {
+      if (nav.active >= 0 && STOPS[nav.active].panel) setActive(-1);
+      rig.walk(f * speed * dt, sd * speed * dt);
+    }
+    if (rot) rig.orbit(rot * dt * 1.4, 0);
+    const ud = k('KeyR') - k('KeyF');
+    if (ud && !walk) rig.dolly(Math.exp(-ud * dt * 1.6));
+  }
   let screensAcc = 0, catTimer = 0;
   // qualità adattiva: se i frame restano lenti si spengono, uno alla volta, gli effetti più costosi
   const fx = { level: 0, ema: 16, last: performance.now(), since: performance.now() + 2500 };
@@ -805,7 +975,7 @@ async function start() {
   stage.onFrame((t, dt, pointer) => {
     if (!rendering) return; // dentro l'esperimento il loft non si disegna
     adapt();
-    // posizione lungo il percorso
+    // posa della camera: tuffo nello schermo, volo verso un'area, oppure i controlli liberi
     if (dive.on) {
       // tuffo: prima davanti allo schermo, poi dentro
       const e = dive.st.e, k1 = smooth(clamp(e / 0.55, 0, 1)), k2 = smooth(clamp((e - 0.55) / 0.45, 0, 1));
@@ -814,31 +984,38 @@ async function start() {
       cur.fov = dive.from.fov + (dive.mid.fov - dive.from.fov) * k1 + (dive.to.fov - dive.mid.fov) * k2;
       cur.travel = Math.sin(e * Math.PI) * 0.6;
       if (nav.active !== -1) setActive(-1); // il pannello si chiude mentre si entra nello schermo
-    } else if (!nav.flight) {
-      const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 9);
-      nav.s += (nav.sTarget - nav.s) * k;
-      if (Math.abs(nav.sTarget - nav.s) < 1e-4) nav.s = nav.sTarget;
-      const i = Math.min(N - 2, Math.floor(nav.s)), f = nav.s - i;
-      blend(poses[i], poses[i + 1], smooth(clamp(f, 0, 1)), cur);
-      cur.panel = STOPS[i].panel + (STOPS[i + 1].panel - STOPS[i].panel) * smooth(clamp(f, 0, 1));
-      const near = Math.round(nav.s);
-      setActive(Math.abs(nav.s - near) < 0.1 && !nav.auto ? near : (nav.auto && Math.abs(nav.s - near) < 0.03 ? near : -1));
-    } else {
+    } else if (nav.flight) {
       const F = nav.flight;
       blend(F.from, poses[F.to], F.st.e, cur, 0.28);
-      const fromPanel = cur.panel;
-      cur.panel = fromPanel + (STOPS[F.to].panel - fromPanel) * Math.min(1, F.st.e * 1.5);
+      nav.s = F.from.s + (F.to - F.from.s) * F.st.e;
+      cur.panel += ((F.st.e > 0.7 ? STOPS[F.to].panel : 0) - cur.panel) * Math.min(1, dt * 6);
       if (nav.active !== -1) setActive(-1);
+    } else {
+      steer(dt);
+      rig.update(reducedMotion ? 1 : dt);
+      rig.apply(cur.pos, cur.look, dt);
+      cur.fov = rig.cur.fov;
+      cur.travel += (0 - cur.travel) * Math.min(1, dt * 5);
+      // ci si allontana dall'area: il pannello si chiude e la navigazione resta libera
+      if (nav.active >= 0) {
+        const P = poses[nav.active], r0 = P.pos.distanceTo(P.look);
+        const far = rig.goal.target.distanceTo(P.look) > Math.max(1.4, r0 * 0.3) || rig.goal.r > r0 * 2.2 || rig.goal.r < r0 * 0.35 || rig.st.walk;
+        if (far) setActive(-1);
+      } else if (!rig.st.walk && rig.goal.r > poses[0].pos.distanceTo(poses[0].look) * 0.8 && rig.goal.target.distanceTo(poses[0].look) < 4) {
+        nav.s = 0; setActive(0); // allontanandosi si torna alla vista d'insieme
+      }
+      cur.panel += ((nav.active >= 0 ? STOPS[nav.active].panel : 0) - cur.panel) * Math.min(1, dt * 5);
     }
 
-    // parallasse del puntatore (più ampia nella vista d'insieme)
+    // posa sulla camera, con una lieve oscillazione casuale come nell'esempio pmndrs
     const ov = 1 - cur.panel;
     camera.position.copy(cur.pos);
     camera.lookAt(cur.look);
-    right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
-    const amp = (0.18 + ov * 0.9) * (isMobile ? 0.4 : 1) * (dive.on ? 1 - dive.st.e : 1);
-    camera.position.addScaledVector(right, pointer.sx * amp).addScaledVector(up, pointer.sy * amp * 0.5);
-    camera.lookAt(cur.look);
+    if (!reducedMotion && !dive.on) {
+      if (t > roll.next) { roll.to = rig.st.walk ? 0 : (Math.random() - 0.5) * 0.03 * ov; roll.next = t + 1.6 + Math.random() * 3.2; }
+      roll.v += ((roll.to - roll.x) * 9 - roll.v * 4.5) * dt; roll.x += roll.v * dt;
+      camera.rotateZ(roll.x);
+    }
     camera.fov = cur.fov;
     // spazio per il pannello: a destra su desktop, in basso su telefono
     const W = innerWidth, H = innerHeight;
@@ -847,14 +1024,15 @@ async function start() {
     else camera.setViewOffset(W, H, 0, po * H * (W > H ? 0.08 : 0.2), W, H);
     camera.updateProjectionMatrix();
 
-    // lente: più forte durante i voli
-    lens.uniforms.uK.value = 0.05 + ov * 0.04 + cur.travel * (reducedMotion ? 0 : 0.2);
+    // lente: fisheye più marcato camminando e durante i voli
+    walkK += ((rig.st.walk ? 1 : 0) - walkK) * Math.min(1, dt * 4);
+    lens.uniforms.uK.value = 0.05 + ov * 0.04 + walkK * 0.1 + cur.travel * (reducedMotion ? 0 : 0.2);
     lens.uniforms.uCA.value = 0.0018 + cur.travel * 0.006;
     lens.uniforms.uTime.value = t;
 
     // scena
     loft.update(t, dt);
-    const atMake = 1 - clamp(Math.abs(nav.s - IDX.make), 0, 1);
+    const atMake = 1 - clamp((camera.position.distanceTo(Z.make.holoAt) - 3) / 4, 0, 1);
     holo.update(t, renderer.getPixelRatio(), loft.moodColor, atMake * 0.6);
     // nella vista d'insieme l'ologramma cambia forma da solo
     catTimer += dt;
@@ -863,7 +1041,11 @@ async function start() {
 
     // schermi (al massimo 20 aggiornamenti al secondo, solo se visibili)
     screensAcc += dt;
-    const mindNear = Math.abs(nav.s - IDX.mind) < 1.2 || nav.s < 0.4 || nav.s > N - 1.4;
+    const mindNear = camera.position.distanceTo(Z.mind.anchor) < 9 || rig.cur.r > 8;
+    // il cabinato si accende quando ci si avvicina, a riposo quando ci si allontana
+    const ln = camera.position.distanceTo(Z.lab.anchor) < 7.5 || nav.active === IDX.lab;
+    if (ln !== labNear) { labNear = ln; if (ln) { loadZone('lab'); crt.resume(); } else crt.pause(); }
+    if (!workLoaded && camera.position.distanceTo(Z.work.anchor) < 7.5) loadZone('work');
     if (screensAcc > 0.05) {
       if (mindNear) { code.update(screensAcc, nav.active === IDX.mind ? 90 : 45); preview.update(t, screensAcc); }
       screensAcc = 0;
@@ -872,11 +1054,12 @@ async function start() {
     crt.update(t, labLoaded ? 1 : 0);
 
     // marcatori a terra e pin: solo nella vista d'insieme
-    const ovS = nav.flight ? 0 : clamp(1 - nav.s * 2.2, 0, 1);
-    const ovM = nav.flight ? 0 : clamp(Math.max(1 - nav.s * 2.2, 1 - (N - 1 - nav.s) * 2.2), 0, 1);
+    const ovT = nav.flight || dive.on || rig.st.walk || (nav.active >= 0 && STOPS[nav.active].panel) ? 0 : clamp((rig.cur.r - 7) / 5, 0, 1);
+    ovS += (ovT - ovS) * Math.min(1, dt * 6);
+    const ovM = ovS;
     pinsWrap.style.opacity = String(ovS);
     pinsWrap.classList.toggle('is-off', ovS < 0.05);
-    const hoverId = hovered && proxyOf.get(hovered);
+    const hoverId = hovered && (proxyOf.get(hovered) || zoneOf.get(hovered));
     for (const [k, m] of Object.entries(loft.markers)) {
       const target = ovM * (k === hoverId ? 0.9 : 0.28 + 0.12 * Math.sin(t * 2 + k.length));
       m.material.opacity += (target - m.material.opacity) * 0.15;
@@ -898,7 +1081,8 @@ async function start() {
     // hover sugli oggetti 3D (solo mouse)
     if (lastMove) {
       const e = lastMove; lastMove = null;
-      if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && menu.hidden) setHover(hit(e.clientX, e.clientY)); else setHover(null);
+      if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && !dive.on && !(drag && drag.live) && menu.hidden) setHover(hit(e.clientX, e.clientY)); else setHover(null);
+      if (tip && hovered) tip.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`;
     }
 
     // ombre: la stanza è quasi ferma, si ricalcolano un frame su tre (su uno di dieci se la qualità è scesa)
@@ -913,27 +1097,25 @@ async function start() {
   holo.morph(0, null, { instant: true });
   const startId = location.hash.slice(1);
   const startI = IDX[startId] ?? 0;
-  if (startI) {
-    nav.s = nav.sTarget = startI;
-    requestAnimationFrame(() => { if (lenis) lenis.scrollTo(yOf(startI), { immediate: true, force: true }); else window.scrollTo(0, yOf(startI)); });
-  } else if (window.scrollY > 0) {
-    window.scrollTo(0, 0);
-  }
+  land(startI);
+  hint();
   progress(1);
   renderer.compile(scene, camera);
   reveal();
   // l'intro: dall'alto la camera scende sul plastico
   if (!startI && !reducedMotion) {
-    const from = { pos: poses[0].pos.clone().add(new THREE.Vector3(-4, 7, 6)), look: poses[0].look.clone(), fov: 26 };
+    setActive(-1);
+    const from = { pos: poses[0].pos.clone().add(new THREE.Vector3(-4, 7, 6)), look: poses[0].look.clone(), fov: 26, s: 0 };
     const st = { e: 0 };
-    nav.flight = { from, to: 0, st, tween: gsap.to(st, { e: 1, duration: 2.6, ease: 'expo.inOut', delay: 0.2, onComplete: () => { nav.flight = null; } }) };
+    nav.flight = { from, to: 0, st, tween: gsap.to(st, { e: 1, duration: 2.6, ease: 'expo.inOut', delay: 0.2, onComplete: () => { nav.flight = null; land(0); } }) };
   }
   // salto istantaneo a un'area (per i test e per i link diretti)
   function jump(i) {
     i = clamp(i, 0, N - 1);
     if (nav.flight) { nav.flight.tween.kill(); nav.flight = null; }
-    nav.s = nav.sTarget = nav.lastS = i;
-    if (lenis) { lenis.scrollTo(yOf(i), { immediate: true, force: true }); lenis.start(); } else window.scrollTo(0, yOf(i));
+    if (rig.st.walk) setWalk(false);
+    land(i);
+    cur.panel = STOPS[i].panel;
   }
   exp.seek = (p) => { stopTour(); jump(Math.round(p * (N - 1))); };
   exp.go = go;
@@ -945,7 +1127,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, jump, nav, STOPS, state, selectCat, pot, playAll, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens };
+  window.__loft = { go, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pot, playAll, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens };
   readyResolve();
 }
 

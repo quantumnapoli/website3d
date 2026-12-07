@@ -154,6 +154,21 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   DETAIL.k = quality.tier === 'low' ? 0.6 : quality.tier === 'mid' ? 0.85 : 1;
   const M = makeMaterials();
   Object.assign(M, arcadeMaterials());
+  // foglie che ondeggiano (come MeshWobbleMaterial dell'esempio pmndrs): la punta si muove più della base,
+  // ogni foglia ha la sua fase ricavata dalla posizione dell'istanza
+  const wobble = { value: 0 };
+  M.leafInst.onBeforeCompile = (sh) => {
+    sh.uniforms.uWob = wobble;
+    sh.vertexShader = 'uniform float uWob;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float wph = 0.0;
+      #ifdef USE_INSTANCING
+        wph = instanceMatrix[3].x * 7.0 + instanceMatrix[3].y * 5.0 + instanceMatrix[3].z * 3.0;
+      #endif
+      float tip = clamp(position.y / 0.36, 0.0, 1.0);
+      transformed.z += sin(uWob * 2.1 + wph) * 0.05 * tip * tip;
+      transformed.x += sin(uWob * 1.7 + wph * 1.3) * 0.025 * tip;`);
+  };
+  M.leafInst.customProgramCacheKey = () => 'leaf-wobble';
   const root = new THREE.Group();
   scene.add(root);
   const zones = {};
@@ -593,6 +608,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     zones.make.ringMat.color.copy(moodColor).multiplyScalar(3);
     zones.lab.neonMat.color.copy(moodColor).lerp(white, 0.7).multiplyScalar(4.2);
     dustMat.uniforms.uTime.value = t;
+    wobble.value = t;
     dustMat.uniforms.uPx.value = renderer.getPixelRatio();
     animatePerson(zones.mind.person, t, 0);
     animatePerson(zones.strategy.person, t, 2.1);

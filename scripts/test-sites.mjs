@@ -102,8 +102,9 @@ for (const s of entries) {
     await page.screenshot({ path: join(outDir, `${s.slug}-${vp.name}-end.png`) });
     if (failed.length) r.errors.push(...failed.map((f) => `[${vp.name}] http ${f}`));
     if (resp?.status() !== 200) r.ok = false;
-    // i siti senza WebGL lo dichiarano con <body data-no-webgl> (es. 3D solo da video CGI)
-    if (s.slug !== 'portfolio' && ((!info.noWebgl && (!info.hasCanvas || !info.webgl)) || !info.gsap || !info.scrollTrigger || info.triggers < 1)) r.ok = false;
+    // i siti senza WebGL lo dichiarano con <body data-no-webgl> (es. 3D solo da video CGI);
+    // quelli navigati senza scroll (camera libera, deroga scritta nel README) con "noScroll": true in sites.json
+    if (s.slug !== 'portfolio' && ((!info.noWebgl && (!info.hasCanvas || !info.webgl)) || !info.gsap || !info.scrollTrigger || (info.triggers < 1 && !s.noScroll))) r.ok = false;
     if (info.images.length) r.errors.push(`[${vp.name}] immagini rotte: ${info.images.join(', ')}`);
     await ctx.close();
   }

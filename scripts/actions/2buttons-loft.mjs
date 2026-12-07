@@ -3,6 +3,11 @@
 export default async function (page, shot, ok) {
   const active = () => page.evaluate(() => window.__loft.STOPS[window.__loft.nav.active]?.id || null);
   const wait = (ms) => page.waitForTimeout(ms);
+  // attende che la camera arrivi nell'area (col rendering software i voli rallentano), poi lascia aprire il pannello
+  const arrive = async (id, extra = 600) => {
+    await page.waitForFunction((id) => { const L = window.__loft; return !L.nav.flight && L.STOPS[L.nav.active]?.id === id; }, id, { timeout: 20000 }).catch(() => {});
+    await wait(extra);
+  };
   const click3D = async (path, dy = 0) => {
     const xy = await page.evaluate(([path, dy]) => {
       let o = window.__loft.zones;
@@ -17,7 +22,7 @@ export default async function (page, shot, ok) {
   await page.evaluate(() => window.__exp.seek(0));
   await wait(1200);
   await page.click('.pin[data-go="strategy"]');
-  await wait(3600);
+  await arrive('strategy');
   ok('il pin porta la camera nell’area', (await active()) === 'strategy', await active());
   await shot('pin-strategy');
 
@@ -30,7 +35,7 @@ export default async function (page, shot, ok) {
 
   // tastiera: freccia giù → il metodo; click 3D su una palla: tiro in buca
   await page.keyboard.press('ArrowDown');
-  await wait(3200);
+  await arrive('method');
   ok('freccia giù porta all’area successiva', (await active()) === 'method', await active());
   await click3D(['method', 'balls', 0]);
   await wait(3200);
@@ -46,7 +51,7 @@ export default async function (page, shot, ok) {
 
   // portfolio: schermo e avanti
   await page.keyboard.press('ArrowDown');
-  await wait(3400);
+  await arrive('work');
   await page.click('.js-work-next');
   await wait(1800);
   const wn = await page.evaluate(() => document.querySelector('.js-work-num').textContent);
@@ -55,7 +60,7 @@ export default async function (page, shot, ok) {
 
   // esperimenti: pulsante blu del cabinato (click 3D)
   await page.keyboard.press('ArrowDown');
-  await wait(3600);
+  await arrive('lab');
   await click3D(['lab', 'buttons', 1]);
   await wait(2200);
   const ln = await page.evaluate(() => document.querySelector('.js-lab-num').textContent);
@@ -93,7 +98,7 @@ export default async function (page, shot, ok) {
   await page.click('.js-menu');
   await wait(500);
   await page.click('.menu [data-go="make"]');
-  await wait(3800);
+  await arrive('make');
   ok('il menu porta all’area scelta', (await active()) === 'make', await active());
   await click3D(['make', 'items', 1], 0.1);
   await wait(2200);
@@ -102,14 +107,44 @@ export default async function (page, shot, ok) {
 
   // Esc torna alla vista d'insieme; click 3D sull'area della scrivania
   await page.keyboard.press('Escape');
-  await wait(3600);
+  await arrive('intro');
   ok('Esc torna alla vista d’insieme', (await active()) === 'intro', await active());
   await click3D(['mind', 'proxy']);
-  await wait(3600);
+  await arrive('mind');
   ok('click 3D su un’area nella vista d’insieme', (await active()) === 'mind', await active());
   await page.click('.js-run');
   await wait(800);
   await shot('mind-run');
   const hash = await page.evaluate(() => location.hash);
   ok('ogni area ha il suo indirizzo', hash === '#mind', hash);
+
+  // navigazione libera (come CameraControls): trascina, rotella, Walk con WASD, Esc
+  await page.evaluate(() => window.__exp.seek(0));
+  await wait(1500);
+  const rs = () => page.evaluate(() => { const r = window.__loft.rig; return { th: r.goal.theta, r: r.goal.r, t: r.goal.target.toArray(), walk: r.st.walk }; });
+  const r0 = await rs();
+  await page.mouse.move(1250, 700); await page.mouse.down();
+  for (let i = 1; i <= 10; i++) await page.mouse.move(1250 - i * 30, 700 - i * 4);
+  await page.mouse.up();
+  await wait(800);
+  const r1 = await rs();
+  ok('trascinare ruota la camera attorno al loft', Math.abs(r1.th - r0.th) > 0.2, `${r0.th.toFixed(2)} → ${r1.th.toFixed(2)}`);
+  await page.mouse.move(720, 450);
+  for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, -120); await wait(60); }
+  await wait(800);
+  const r2 = await rs();
+  ok('la rotella avvicina la camera', r2.r < r1.r * 0.7, `${r1.r.toFixed(1)} → ${r2.r.toFixed(1)}`);
+  await shot('libera-zoom');
+  await page.click('.js-walk');
+  await wait(1200);
+  const w0 = await rs();
+  await page.keyboard.down('KeyW'); await wait(1500); await page.keyboard.up('KeyW');
+  await wait(600);
+  const w1 = await rs();
+  const moved = Math.hypot(w1.t[0] - w0.t[0], w1.t[2] - w0.t[2]);
+  ok('Walk: si cammina dentro il loft con WASD', w0.walk && w1.t[1] > 1.4 && moved > 0.15, `y ${w1.t[1].toFixed(2)}, passo ${moved.toFixed(2)} m`);
+  await shot('walk');
+  await page.keyboard.press('Escape');
+  await wait(800);
+  ok('Esc esce da Walk', !(await rs()).walk);
 }

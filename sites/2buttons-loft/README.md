@@ -29,6 +29,7 @@ pannelli rossi, bordo bianco della sezione) più una grande finestra industriale
 - **Sito ufficiale**: non ancora
 - **Materiali usati** (tutti già presenti in `sites/2buttons/`, copiati qui):
   - `fonts/Gatega-*.woff2` (copyright agnyhasyastudio).
+  - `fonts/Fustat-*.woff2` (Google Fonts, SIL Open Font License), richiesto dal committente per il testo.
   - `media/work/*.webp` e `*.mp4`: copertine e registrazioni dello scroll dei siti nel Portfolio e negli Experiment.
 - **Informazioni verificate**: nome dello studio, i due soci (Massimo, Guglielmo), le quattro categorie
   (Product experiences, Brand experiences, Cultural experiences, Digital activations), i testi delle sezioni e i link dei lavori, tutti
@@ -60,6 +61,29 @@ Da qui la versione 2 (clay):
   una palla (o sul passo nel pannello): la stecca si allinea, colpisce la bianca e la palla va in buca. "Play all four"
   e "Rack them again".
 
+## Terza richiesta (testuale)
+
+> Rispetto al sito iniziale che ti ho mandato hai fatto proprio una cosa super basic. Potevi copiare veramente tutte le
+> interazioni; praticamente non posso muoverlo, non ci posso navigare dentro all'interno dei loft
+
+> cambia il font in fustat (per il body) lascia quello per i titoli
+
+- **Navigazione libera come nel riferimento** (`CameraControls` di drei, riscritto in `controls.js`): trascinare ruota
+  attorno al punto guardato, rotella e pinch avvicinano verso il cursore, tasto destro / Maiusc / due dita spostano,
+  doppio clic (doppio tocco) porta la camera in quel punto, WASD sposta, Q/E ruotano, R/F avvicinano. Tutto smorzato.
+  Le pareti fanno da collider: la camera non le attraversa, si avvicina lungo la stessa linea.
+- **Walk**: pulsante nella barra. La camera scende ad altezza d'occhi dentro il loft, obiettivo grandangolare e fisheye
+  più marcato; WASD o frecce per camminare, trascinare per guardarsi attorno, doppio clic per andare in un punto, Esc
+  per uscire.
+- **Clic ovunque**: ogni oggetto interattivo risponde anche nella navigazione libera; se sei lontano dalla sua area la
+  camera ci vola, se ci sei vicino l'oggetto risponde subito. Al passaggio del mouse l'oggetto rimbalza (come il cubo
+  del riferimento) e un'etichetta dice cosa fa il clic.
+- **Animazioni idle del riferimento**: la testa dei due personaggi vaga con una molla smorzata (come la testa di Sudo),
+  la camera oscilla appena attorno al suo asse, le foglie delle piante ondeggiano (come `MeshWobbleMaterial`).
+- Pannelli: si aprono quando arrivi in un'area e si chiudono quando te ne allontani; allontanandoti del tutto torna la
+  vista d'insieme. Lo scroll della pagina non c'è più (solo nel fallback senza WebGL).
+- **Font**: Fustat (Google Fonts, OFL, self-hosted in `fonts/`) per il testo; Gatega resta per titoli, logo e menu.
+
 ## Concept
 
 - **Idea portante**: lo studio è il sito. Si entra dall'alto, si vede tutto il loft come un diorama; ogni area è una
@@ -67,15 +91,16 @@ Da qui la versione 2 (clay):
 - **Lente**: come il riferimento pmndrs, il render passa per un effetto fisheye (distorsione a barile, aberrazione
   cromatica, vignetta, grana) che aumenta durante i voli. Pin e clic sugli oggetti usano la stessa distorsione
   invertita, quindi restano agganciati al punto giusto.
-- **Navigazione**: scroll, swipe, frecce della tastiera, menu "Areas", pin numerati, clic sulle aree e sui marcatori a
-  terra. Lo scroll è a blocchi: un piccolo gesto porta alla tappa successiva. Un salto tra aree non vicine è un volo
-  diretto ad arco, non un passaggio da tutte le tappe. Ogni area ha il suo indirizzo (`#mind`, `#make`, …).
+- **Navigazione**: libera (orbita, zoom, pan, Walk, vedi sopra) più i percorsi guidati: menu "Areas", pin numerati,
+  clic sulle aree, frecce e PagSu/PagGiù della tastiera, "Prev/Next" nei pannelli. Ogni salto verso un'area è un volo
+  diretto ad arco. Ogni area ha il suo indirizzo (`#mind`, `#make`, …).
 - **Tour**: il pulsante "Tour" fa da guida automatica tra le aree; si ferma al primo gesto.
 - **Due bottoni**: il rosso e il blu (sul logo 3D a parete, nella barra in alto, nei pulsanti dell'area Strategy)
   cambiano il mood di tutta la stanza: LED della pedana, luce d'ambiente, neon, ologramma.
 - **Personaggi**: Massimo alla scrivania e Guglielmo in poltrona sono figure stilizzate in stile designer toy, in
   codice, senza volto: non sono ritratti.
-- **Palette e font**: fondo `#dcdbe4`, inchiostro `#131317`, carta `#f3f2ee`, rosso `#ff3b47`, blu `#3461ff`; Gatega.
+- **Palette e font**: fondo `#dcdbe4`, inchiostro `#131317`, carta `#f3f2ee`, rosso `#ff3b47`, blu `#3461ff`; Gatega per i
+  titoli, Fustat per il testo.
 - **Call to action**: no. Il canale di contatto dello studio non è ancora definito; il finale chiude con il claim e
   due pulsanti per ripartire.
 
@@ -97,32 +122,33 @@ Da qui la versione 2 (clay):
 - **Niente video MAGI-2**: la scena è 3D in tempo reale, navigabile in ogni direzione; un video di sfondo scroll-driven
   la renderebbe un percorso unico e toglierebbe il senso della richiesta ("su ogni area si può cliccare"). Il
   materiale video del sito sono le registrazioni reali dello scroll dei concept, che girano nel CRT dell'arcade.
-- **Niente scroll lineare a sezioni**: lo scroll esiste (8 schermi di traccia, a blocchi), ma la navigazione principale
-  è spaziale.
+- **Niente scroll a sezioni**: su richiesta del committente la navigazione è libera nello spazio, come nel riferimento
+  pmndrs; la rotella avvicina la camera invece di scorrere la pagina. Lo scroll resta solo nel fallback senza WebGL.
 
 ## Checklist (da `docs/PROMPT-BASE.md`)
 
 - [x] ~~Video di background MAGI-2~~ — deroga, vedi sopra; video reali nel CRT
-- [x] Scena Three.js narrativa con camera movement (voli tra le aree, intro dall'alto, parallasse del puntatore)
+- [x] Scena Three.js narrativa con camera movement (controlli liberi, Walk, voli tra le aree, intro dall'alto)
 - [x] Parallax multilivello (stanza, polvere in sospensione, pannelli HTML, pin)
 - [x] Morphing (ologramma tra 4 forme, dissolvenza a rumore tra le copertine)
 - [x] Transizioni non banali (voli ad arco con lente che si accentua, apertura a sipario dei pannelli)
 - [x] Reveal tipografici (pannelli con clip-path a scaglioni)
-- [x] Sezione pinned (tutta l'esperienza è una scena fissa guidata dallo scroll)
+- [x] Sezione pinned (tutta l'esperienza è una scena fissa; al posto dello scroll, i controlli della camera)
 - [x] Illuminazione dinamica (mood rosso/blu, lampade, neon, ombre)
 - [x] Particelle (polvere nei fasci di luce, ologramma)
-- [x] Microinterazioni (hover sugli oggetti 3D e sui pin, tastiera, varianti touch)
+- [x] Microinterazioni (hover con rimbalzo ed etichetta sugli oggetti 3D, pin, tastiera, gesti touch: pinch, due dita, doppio tocco)
 - [x] Fallback senza WebGL (pagina leggibile con tutti i testi e i link) e reduced motion (stacchi invece dei voli)
 - [x] Zero errori in console (`scripts/check-immersive.mjs`, `scripts/shots-p.mjs`)
 - [x] Screenshot desktop e mobile controllati
 
 ## Verifiche
 
-- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 24 controlli verdi
+- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 28 controlli verdi
   (demo, camera reversibile, pin, bottone blu del logo, tiro in buca con clic 3D sulla palla, "Play all four",
   "Rack them again", portfolio, bottone blu del cabinato, flipper, clic sullo schermo dell'arcade → tuffo e
   esperimento a tutto schermo, fuoco nella barra del gioco, Next dentro il gioco, Esc che riporta la camera fuori,
-  menu, ologramma, Esc, clic su un'area, hash `#mind`; nessun errore desktop; reduced motion mobile; fallback).
+  menu, ologramma, Esc, clic su un'area, hash `#mind`, trascinamento che ruota, rotella che avvicina, Walk con WASD,
+  Esc che esce da Walk; nessun errore desktop; reduced motion mobile; fallback).
 - `scripts/test-sites.mjs --only=2buttons-loft`: PASS. `scripts/shots-p.mjs` desktop e mobile: nessun errore.
 - Fotogrammi intermedi del tuffo nello schermo controllati uno per uno (avvicinamento, CRT a tutto schermo, pixel).
 - Nei browser senza GPU (rendering software, come i test headless) il sito parte in qualità bassa; `?q=high` forza la
@@ -134,7 +160,7 @@ Da qui la versione 2 (clay):
 
 - Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
 - Peso: circa 14 MB, quasi tutto video dei concept (`media/work/*.mp4`), caricati solo all'arrivo nell'area Experiments.
-- Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, selectCat,
+- Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
   pot, playAll, rerack, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
 - Idee successive: suoni (lo studio ne usa nel sito principale), canale di contatto quando definito, portfolio

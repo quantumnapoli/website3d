@@ -142,9 +142,21 @@ export function applyPose(r, pose) {
 export function animatePerson(root, t, phase = 0) {
   const r = root.userData.rig; if (!r || !r.base) return;
   const b = r.base;
+  // la testa "vaga" come nell'esempio pmndrs: ogni tanto sceglie un nuovo punto da guardare
+  // e ci arriva con una molla smorzata (scatto, piccolo rimbalzo, quiete)
+  const w = r.wander || (r.wander = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, next: 0, last: t });
+  const dt = Math.min(0.05, Math.max(0, t - w.last)); w.last = t;
+  if (t > w.next) {
+    w.tx = (Math.random() - 0.5) * 0.5; w.ty = (Math.random() - 0.5) * 0.16;
+    w.next = t + (1 + Math.random() * 2) * 0.8;
+  }
+  const K = 120, D = 14; // rigidità e attrito della molla
+  w.vx += ((w.tx - w.x) * K - w.vx * D) * dt; w.x += w.vx * dt;
+  w.vy += ((w.ty - w.y) * K - w.vy * D) * dt; w.y += w.vy * dt;
   r.torso.rotation.x = b.torso + Math.sin(t * 1.4 + phase) * 0.012;
-  r.head.rotation.y = b.head.y + Math.sin(t * 0.37 + phase) * 0.12;
-  r.head.rotation.x = b.head.x + Math.sin(t * 0.61 + phase) * 0.03;
+  r.torso.rotation.y = (r.torso.userData.y0 ?? (r.torso.userData.y0 = r.torso.rotation.y)) + w.x * 0.12;
+  r.head.rotation.y = b.head.y + w.x;
+  r.head.rotation.x = b.head.x + w.y + Math.sin(t * 0.61 + phase) * 0.015;
   if (r.pose === 'desk') {
     r.armL.el.rotation.x = b.elL + Math.max(0, Math.sin(t * 13.0)) * 0.05;
     r.armR.el.rotation.x = b.elR + Math.max(0, Math.sin(t * 11.0 + 1.7)) * 0.05;

@@ -13,6 +13,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='20' cy='32' r='14' fill='%23ff3b47'/><circle cx='44' cy='32' r='14' fill='%233461ff'/></svg>">
   <link rel="preload" href="fonts/Gatega-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/Gatega-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Fustat-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }</script>
@@ -43,6 +44,7 @@
         <button type="button" class="mood__b mood__b--red js-mood" data-mood="red" aria-pressed="true"><span class="sr-only">Red mood</span></button>
         <button type="button" class="mood__b mood__b--blue js-mood" data-mood="blue" aria-pressed="false"><span class="sr-only">Blue mood</span></button>
       </div>
+      <button type="button" class="bar__menu bar__walk js-walk" aria-pressed="false" aria-label="Walk inside the loft"><i aria-hidden="true"></i><span>Walk</span></button>
       <button type="button" class="bar__menu bar__tour" data-demo aria-pressed="false" aria-label="Guided tour of all the areas"><i aria-hidden="true"></i><span>Tour</span></button>
       <button type="button" class="bar__menu js-menu" aria-expanded="false" aria-controls="menu">Areas</button>
     </div>
@@ -80,7 +82,7 @@
         <p class="kicker" data-in>2Buttons · Immersive digital experience studio</p>
         <h1 class="intro__t" id="t-intro" data-in>Welcome to <em>2Buttons</em></h1>
         <p class="intro__p" data-in data-copy>We design websites and immersive digital experiences that capture attention, engage people and turn emotions into action.</p>
-        <p class="intro__hint" data-in><span class="intro__hint-f">Click an area to walk in, or scroll.</span><span class="intro__hint-t">Tap an area to walk in, or swipe.</span></p>
+        <p class="intro__hint" data-in><span class="intro__hint-f">Drag to look around, click an area to step in.</span><span class="intro__hint-t">Drag to look around, tap an area to step in.</span></p>
       </div>
     </section>
 
@@ -232,6 +234,8 @@
     <div class="dots"><i class="js-dot is-on"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i><i class="js-dot"></i></div>
   </div>
 
+  <ul class="hint js-hint" aria-label="Camera controls"></ul>
+  <p class="tip" aria-hidden="true"></p>
   <div class="track" aria-hidden="true"></div>
 
   <noscript><p class="noscript">This studio is a 3D space and needs JavaScript. 2Buttons — Immersive digital experience studio.</p></noscript>

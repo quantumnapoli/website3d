@@ -340,8 +340,9 @@
       "sector": "agency",
       "status": "wip",
       "lab": false,
+      "noScroll": true,
       "category": "Agenzia · sito proprio, versione loft 3D",
-      "concept": "Il sito dello studio come un loft da visitare, in clay 3D come un plastico: pedana bordata di LED, pareti a doghe con pannelli rossi, pavimento lucido che riflette, ombre morbide e occlusione ambientale. Ogni area è una sezione: la si clicca e la telecamera ci vola dentro. Alla scrivania di Massimo il monitor scrive il codice vero della stanza; sugli scaffali quattro oggetti diventano un ologramma di particelle; nel salotto di Guglielmo i due bottoni cambiano il mood rosso o blu del loft; il metodo è un biliardo, quattro palle e quattro tiri in buca; sul set video il maxischermo sfoglia il portfolio; al cabinato arcade si clicca lo schermo, la camera entra nel CRT e parte l'esperimento vero a tutto schermo; accanto il flipper gioca. Scroll a blocchi, voli diretti, tour automatico, qualità adattiva, fallback senza WebGL.",
+      "concept": "Il sito dello studio come un loft da visitare, in clay 3D come un plastico: pedana bordata di LED, pareti a doghe con pannelli rossi, pavimento lucido che riflette, ombre morbide e occlusione ambientale. Ogni area è una sezione: la si clicca e la telecamera ci vola dentro. Alla scrivania di Massimo il monitor scrive il codice vero della stanza; sugli scaffali quattro oggetti diventano un ologramma di particelle; nel salotto di Guglielmo i due bottoni cambiano il mood rosso o blu del loft; il metodo è un biliardo, quattro palle e quattro tiri in buca; sul set video il maxischermo sfoglia il portfolio; al cabinato arcade si clicca lo schermo, la camera entra nel CRT e parte l'esperimento vero a tutto schermo; accanto il flipper gioca. Navigazione libera come un plastico vero: si ruota, si avvicina, si sposta e con Walk si cammina dentro il loft ad altezza d'occhi; voli diretti verso le aree, tour automatico, qualità adattiva, fallback senza WebGL.",
       "colors": {
         "bg": "#08080a",
         "fg": "#f3f2ee",
