@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "2buttons-loft",
+      "name": "2Buttons — The Loft",
+      "sector": "agency",
+      "status": "wip",
+      "lab": false,
+      "category": "Agenzia · sito proprio, versione loft 3D",
+      "concept": "Il sito dello studio come un loft da visitare: tutta la stanza vista dall'alto come un plastico, con lente fisheye, pareti a doghe, pannelli rossi, finestra industriale sullo skyline al tramonto e pedana bordata di LED. Ogni area è una sezione: la si clicca e la telecamera ci vola dentro. Alla scrivania di Massimo il monitor scrive il codice vero della stanza; sugli scaffali quattro oggetti iridescenti diventano un ologramma di particelle; nel salotto di Guglielmo i due bottoni Strategy ed Execution cambiano il mood rosso o blu di tutto il loft; sul tavolo del metodo le carte si girano; sul set video il maxischermo sfoglia il portfolio con dissolvenza a rumore; nel cabinato arcade il CRT riproduce lo scroll dei concept e si sfoglia con i bottoni del cabinato. Scroll a blocchi, voli diretti tra aree lontane, tour automatico, indirizzi per area, tastiera e fallback senza WebGL.",
+      "colors": {
+        "bg": "#08080a",
+        "fg": "#f3f2ee",
+        "accent": "#ff3b47"
+      }
     }
   ]
 }
