@@ -258,6 +258,42 @@ Le dieci migliorie della ricognizione (oltre alle richieste):
 | 9 | Grafica | Dissolvenza del maxischermo senza tessere residue a fine passaggio |
 | 10 | Grafica | Schermi vivi: sigla animata sul monitor di montaggio, foto stampate sopra le persone |
 
+## Settima richiesta (testuale)
+
+> devi sistemare questo
+> poi le foto di massimo e guglielmo sono tropo semplici, inventiamoci qualcosa di più wow
+
+Con una schermata allegata: la gamba di Guglielmo che passa dentro la poltrona.
+
+> Inoltre, il sito deve essere in italiano. Poi facciamo una versione in inglese. L'altra cosa importante: dovresti
+> provare ad allargare tutto lo studio. Dovresti fare una porta per entrare in bagno sul lato sinistro, dove sta
+> Massimo, in fondo al muro, dove ci sono i prodotti. Lì facciamo una porta segreta, e nel bagno ci mettiamo altre cose
+> fighe.
+
+Cosa è cambiato:
+
+- **Poltrona**: il guscio a U era girato al contrario, quindi la parete davanti (alta come i braccioli) tagliava le
+  cosce di chi si siede. Girato di mezzo giro: ora la parte piena fa da schienale (`models/furniture.js`).
+- **Massimo e Guglielmo come ologrammi** (`peoplecards.js`): al clic, accanto alla figura si accende una pedana di
+  luce nel suo colore, sale un cono con particelle e la foto vera scontornata si materializza dal basso, a grandezza
+  naturale, con una linea di scansione. Ogni 6 s il segnale ha un glitch (fette spostate, colori separati) e per un
+  attimo passa al ritratto in bianco e nero; attorno gira una fascia con nome e ruolo; una luce colorata bagna la
+  stanza. Suoni nuovi: accensione, spegnimento, glitch. Esc o un altro clic lo spengono.
+- **Studio più largo**: da 16 a 21 m. Il muro sinistro è andato 3,5 m più in là, il destro 1,5 m; le aree si sono
+  spostate con il loro muro, la finestra è stata ricentrata, il parco e le siepi allargati (`loft.js`, `XL`/`XR`,
+  `ZONE_DX`).
+- **Il bagno segreto** (`bath.js`), in fondo a sinistra, dietro la parete dei prodotti: una libreria nera con libri,
+  cuffie, macchina fotografica e piante. Il libro rosso si inclina, la libreria ruota verso lo studio, il tetto si
+  alza e la parete davanti scende nel pavimento. Dentro: piastrelle blu lucide, pavimento alla veneziana, vasca piena
+  di palline rosse, blu, bianche e gialle (ci si tuffano le mani e saltano), paperella da strizzare, water d'oro con
+  lo sciacquone che fa il vortice, specchio tondo con riflesso vero che si appanna e su cui compare "ciao", neon rosso
+  e blu, portasciugamani d'oro. Esc o "Esci" per tornare.
+- **Italiano di base, inglese con `?lang=en`** (`i18n.js`): l'HTML e le stringhe del codice sono in italiano; il
+  dizionario inglese ha per chiave il testo italiano. Il pulsante IT/EN sta nella barra (desktop) e in fondo al menu
+  delle aree (tutti gli schermi); la scelta resta salvata. Il claim del neon diventa "Crea qualcosa di cui
+  parleranno." (il font 3D non ha lettere accentate). Traduzione nostra del testo del sito 2Buttons, che è in inglese.
+- Barra in alto: l'etichetta dell'area ora sta nel flusso e si accorcia invece di finire sotto i pulsanti.
+
 ## Concept
 
 - **Idea portante**: lo studio è il sito. Si entra dall'alto, si vede tutto il loft come un diorama; ogni area è una
@@ -284,12 +320,12 @@ Le dieci migliorie della ricognizione (oltre alle richieste):
 |---|---|---|---|
 | 0 | Intro | tutto il loft dall'alto | pin numerati, marcatori a terra, hover sulle aree |
 | 1 | The mind (Massimo) | scrivania con due monitor | "Run the code": il monitor scrive il codice vero della stanza (`loft.js`), l'altro anima un'anteprima; clic e click-and-hold sui monitor (ricordi); clic su Massimo: le sue foto |
-| 2 | What we make | scaffali con i 4 oggetti iridescenti | tab o clic sugli oggetti: l'oggetto si alza e un ologramma di particelle si trasforma nella sua forma (bottiglia, anello, arco, cubo di pixel) |
+| 2 | Cosa facciamo | scaffali con i 4 oggetti iridescenti, libreria-porta del bagno | tab o clic sugli oggetti: l'oggetto si alza e un ologramma di particelle si trasforma nella sua forma (bottiglia, anello, arco, cubo di pixel); il libro rosso apre il bagno segreto |
 | 3 | The strategy (Guglielmo) | salotto, tappeto rosso, storyboard su cavalletto, rastrelliera della stecca | due pulsanti Strategy / Execution = i due mood; lampada; click-and-hold sullo storyboard (ricordi); clic su Guglielmo: le sue foto |
 | 4 | The method | biliardo vero, 14 palle, Guglielmo con la stecca | si preme dove deve andare la bianca, si tiene premuto per caricare e si lascia (o potenza + Shoot); i passi mirano alla loro palla; ogni palla 1–4 in buca accende il suo passo (Attract, Engage, Remember, Act); "Rack again" |
 | 5 | Portfolio | set video con cornice al neon blu, scrivania di montaggio | il maxischermo mostra i 5 siti online in video (registrazione dello scroll) con dissolvenza a rumore; frecce, link al sito; sigla 2Buttons sul monitor di montaggio |
 | 6 | Experiments | cabinato arcade e flipper | il CRT riproduce la registrazione dei concept; bottoni rosso e blu e joystick sfogliano; clic sullo schermo: la camera si ferma davanti al cabinato e l'esperimento gira nel CRT all'80%; clic sul flipper: si gioca davvero |
-| 7 | The bar | bancone a isola, vetrina con le bottiglie, barman, console DJ | il barman accoglie ("Welcome to 2Buttons. What can I get you?"): Negroni, Spritz o Gin Tonic preparati sul bancone; "Talk about your project" fa uscire il conto (modulo "Book the cocktail"); console → mixer con alti e bassi |
+| 7 | The bar | bancone a isola, vetrina con le bottiglie, barman, console DJ | il barman accoglie ("Benvenuto da 2Buttons. Cosa ti preparo?"): Negroni, Spritz o Gin Tonic preparati sul bancone; "Talk about your project" fa uscire il conto (modulo "Book the cocktail"); console → mixer con alti e bassi |
 | 8 | Fine | il loft dall'alto, dall'altro lato | claim, "Let’s grab a cocktail" / "Back to the loft" |
 
 ## Deroghe alle regole generali
@@ -368,7 +404,7 @@ Le dieci migliorie della ricognizione (oltre alle richieste):
 - Peso: circa 25 MB, quasi tutto video (`media/work/*.mp4`: concept e siti del portfolio), caricati uno alla volta solo
   all'arrivo nelle aree Portfolio ed Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
-  pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
+  pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, bath, enterBath, exitBath, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
 - Suoni: musica e mixer del sito 2Buttons; effetti sintetizzati in `loftsfx.js` (interfaccia, aree, persone, arcade,
   flipper, biliardo, bar). Nessun file audio: per campioni registrati serve il via del committente (crediti a pagamento).
