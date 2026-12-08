@@ -722,7 +722,7 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 /* la scelta del drink: un blocco dentro la scheda in basso a sinistra, niente fumetto che segue il barman */
 .baro { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .baro__t { margin: 0 0 10px; font: 400 21px/1.2 var(--display); word-spacing: .1em; text-wrap: balance; }
-.baro .drinks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.baro .drinks { display: flex; flex-wrap: wrap; gap: 6px; }
 .baro .drinks__b { padding: 0 10px; gap: 7px; font-size: 14px; white-space: nowrap; }
 .baro .drinks__recipe { min-height: 0; margin-top: 10px; font-size: 13px; }
 

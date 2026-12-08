@@ -424,6 +424,27 @@ Cosa è cambiato:
     `setDeckVol`): per mescolare si avvia il B e si porta il crossfader a destra.
   In basso un pannellino ("Console DJ") con il suggerimento e l'uscita; Esc torna al bar.
 
+## Decima richiesta (testuale)
+
+> aggiungi Hugo Spritz ed altri 3/4 cocktails
+> Inoltre, se quello è lo shaker, non deve essere trasparente. Infatti, quando viene messo un cocktail dentro, non si deve vedere.
+
+(con due screenshot: la vista d'insieme del loft e il barman che versa nel vaso di mescola trasparente)
+
+Cosa è cambiato:
+
+- **Menu a otto cocktail** (`cocktail.js`, `index.html`): Negroni, Spritz, Gin Tonic e i nuovi **Hugo Spritz** (prosecco, sambuco,
+  soda, menta), **Margarita** (shakerato, in coppa, rondella di lime), **Espresso Martini** (shakerato, con la schiuma e tre
+  chicchi) , **Boulevardier** (whisky, vermouth, bitter, mescolato) e **Mojito** (rum, lime, soda, menta). Ricette classiche,
+  nessun dato inventato sullo studio. Le scelte sono chip che vanno a capo nella scheda del bar.
+- **Più bottiglie** (`models/bar.js`): le bottiglie di servizio del barman sono undici (gin, vermouth, bitter, whisky, rum, tequila,
+  triple sec, vodka, liquore al caffè, prosecco, sambuco) e stanno sul mobile della parete, a portata del barman; sulla mensola
+  centrale c'è la stessa vetrina. Cliccando una bottiglia parte il primo drink che la usa.
+- **Shaker e vaso di mescola opachi**: il vaso di mescola era di vetro e si vedeva dentro; ora è un tin in acciaio con bordo in
+  ottone, come lo shaker. Quello che ci si versa non si vede.
+- Menta come nuova guarnizione; il Margarita e l'Espresso Martini usano lo shaker vero (si apre, si versa, si agita, si serve
+  nella coppa).
+
 ## Verifiche
 
 - Ottavo giro: giro completo di `check-immersive` dopo il deploy: 58 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: il clic sul libro apre il tastierino, il codice sbagliato è respinto, 2222 apre libreria e porta WC, Esc richiude. `test-sites` passa.

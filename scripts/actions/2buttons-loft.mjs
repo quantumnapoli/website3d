@@ -230,7 +230,7 @@ export default async function (page, shot, ok) {
   await wait(1500);
   const mixing = await page.evaluate(() => ({ busy: window.__loft.bar.state.busy, field: document.querySelector('.js-drink-field').value, checked: document.querySelector('.js-drink[aria-checked="true"]').textContent.trim() }));
   ok('scegliere un drink lo prepara sul bancone e lo mette nel modulo', mixing.busy && mixing.field === 'Spritz' && mixing.checked === 'Spritz', JSON.stringify(mixing));
-  ok('il menu ha Negroni, Spritz e Gin Tonic e il barman li prepara con le sue mani', await page.evaluate(() => [...document.querySelectorAll('.js-drink')].map((b) => b.textContent.trim()).join('|') === 'Negroni|Spritz|Gin Tonic' && window.__loft.barman.root.visible && !!(window.__loft.bar.state.hands.R || window.__loft.bar.state.hands.L)));
+  ok('il menu ha otto cocktail (Hugo Spritz, Margarita, Espresso Martini, Boulevardier, Mojito…) e il barman li prepara con le sue mani', await page.evaluate(() => [...document.querySelectorAll('.js-drink')].map((b) => b.textContent.trim()).join('|') === 'Negroni|Spritz|Gin Tonic|Hugo Spritz|Margarita|Espresso Martini|Boulevardier|Mojito' && window.__loft.barman.root.visible && !!(window.__loft.bar.state.hands.R || window.__loft.bar.state.hands.L)));
   await shot('bar-preparazione');
   await page.waitForFunction(() => !window.__loft.bar.state.busy, null, { timeout: 40000 }).catch(() => {});
   await wait(600);

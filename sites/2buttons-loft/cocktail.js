@@ -1,4 +1,4 @@
-// I cocktail del bar: Negroni, Spritz e Gin Tonic, preparati davvero sul bancone dal barman.
+// I cocktail del bar: Negroni, Spritz, Gin Tonic, Hugo Spritz, Margarita, Espresso Martini, Boulevardier e Mojito, preparati davvero sul bancone dal barman.
 // Il barman si gira, prende la bottiglia dalla parete, la porta sopra lo shaker (o il mixing glass, o il bicchiere),
 // la inclina e versa: il getto è un cilindro sottile del colore del liquido. Poi si agita o si mescola,
 // si versa nel bicchiere giusto (tumbler, highball, coppa), entra la guarnizione e il bicchiere scivola verso
@@ -10,7 +10,12 @@ import { t as tx } from './i18n.js';
 export const DRINKS = [
   { id: 'negroni', name: 'Negroni', glass: 'rocks', method: 'stir', color: '#b3141d', ice: 1, garnish: 'orange', parts: [['gin', 1], ['vermouth', 1], ['bitter', 1]], recipe: tx('Gin, vermouth rosso, bitter. Mescolato, con ghiaccio e scorza d’arancia.') },
   { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#ff5a0a', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['bitter', 2], ['soda', 1]], recipe: tx('Prosecco, bitter, uno spruzzo di soda. Sul ghiaccio, con una fetta d’arancia.') },
-  { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', parts: [['gin', 1], ['tonic', 2.5]], recipe: tx('Gin e acqua tonica, tanto ghiaccio, una rondella di lime.') },
+  { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', clear: true, parts: [['gin', 1], ['tonic', 2.5]], recipe: tx('Gin e acqua tonica, tanto ghiaccio, una rondella di lime.') },
+  { id: 'hugo', name: 'Hugo Spritz', glass: 'wine', method: 'build', color: '#eee9a6', ice: 3, garnish: 'mint', parts: [['prosecco', 3], ['elder', 1], ['soda', 1]], recipe: tx('Prosecco, sciroppo di sambuco, uno spruzzo di soda. Sul ghiaccio, con menta fresca.') },
+  { id: 'margarita', name: 'Margarita', glass: 'coupe', method: 'shake', color: '#d7e69a', ice: 0, garnish: 'lime', parts: [['tequila', 2], ['triple', 1], ['lime', 1]], recipe: tx('Tequila, triple sec, succo di lime. Shakerato, in coppa, con una rondella di lime.') },
+  { id: 'espresso', name: 'Espresso Martini', glass: 'coupe', method: 'shake', color: '#1c0d06', foam: '#c8a165', ice: 0, garnish: 'beans', parts: [['vodka', 2], ['coffee', 1]], recipe: tx('Vodka e liquore al caffè. Shakerato forte, con la sua schiuma e tre chicchi di caffè.') },
+  { id: 'boulevardier', name: 'Boulevardier', glass: 'rocks', method: 'stir', color: '#8c1d1a', ice: 1, garnish: 'orange', parts: [['whisky', 1], ['vermouth', 1], ['bitter', 1]], recipe: tx('Whisky, vermouth rosso, bitter. Mescolato, con ghiaccio e scorza d’arancia.') },
+  { id: 'mojito', name: 'Mojito', glass: 'highball', method: 'build', color: '#e3f1d2', ice: 4, garnish: 'mint', clear: true, parts: [['rum', 2], ['lime', 1], ['soda', 2]], recipe: tx('Rum bianco, lime, soda e tanta menta. Sul ghiaccio, nel bicchiere alto.') },
 ];
 
 const NOSFX = new Proxy({}, { get: () => () => {} });
@@ -49,11 +54,11 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     g.add(shell);
     glassTrim(kind, B, g);
     const plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-    const liqMat = new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.12, emissive: d.color, emissiveIntensity: 0.3, side: THREE.DoubleSide, clippingPlanes: [plane], transparent: d.id === 'gintonic', opacity: d.id === 'gintonic' ? 0.72 : 1 });
+    const liqMat = new THREE.MeshStandardMaterial({ color: d.color, roughness: 0.12, emissive: d.color, emissiveIntensity: 0.3, side: THREE.DoubleSide, clippingPlanes: [plane], transparent: !!d.clear, opacity: d.clear ? 0.72 : 1 });
     const liq = new THREE.Mesh(liquidGeo(kind), liqMat);
     liq.renderOrder = 3;
     g.add(liq);
-    const capMat = new THREE.MeshStandardMaterial({ color: d.foam || d.color, roughness: d.foam ? 0.7 : 0.08, emissive: d.foam || d.color, emissiveIntensity: d.foam ? 0.02 : 0.1, transparent: d.id === 'gintonic', opacity: d.id === 'gintonic' ? 0.55 : 1 });
+    const capMat = new THREE.MeshStandardMaterial({ color: d.foam || d.color, roughness: d.foam ? 0.7 : 0.08, emissive: d.foam || d.color, emissiveIntensity: d.foam ? 0.02 : 0.1, transparent: !!d.clear, opacity: d.clear ? 0.55 : 1 });
     const cap = new THREE.Mesh(new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2), capMat);
     cap.visible = false;
     g.add(cap);
@@ -78,6 +83,15 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     } else if (d.garnish === 'orange') {
       garnish = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 6, 20, Math.PI * 1.3), ud.fruitMat.orange);
       garnish.position.set(0.01, G.top + 0.002, 0); garnish.rotation.set(Math.PI / 2, 0, 0.4);
+    } else if (d.garnish === 'mint') {
+      // un ciuffo di menta che esce dal bordo: foglie ovali, di verdi diversi
+      garnish = new THREE.Group();
+      const leafMat = [new THREE.MeshStandardMaterial({ color: '#3f9a45', roughness: 0.6 }), new THREE.MeshStandardMaterial({ color: '#5cb85a', roughness: 0.6 })];
+      [[0, 0.02, 0, 0.0, 0.0], [0.016, 0.014, 0.008, -0.7, 0.5], [-0.014, 0.016, -0.008, 0.7, -0.6], [0.004, 0.032, -0.012, 0.25, 2.2], [-0.006, 0.03, 0.012, -0.3, 3.6]].forEach(([x, y, z, rz, ry], i) => {
+        const lf = new THREE.Mesh(new THREE.SphereGeometry(0.014, 12, 8), leafMat[i % 2]);
+        lf.scale.set(0.5, 1.5, 0.12); lf.position.set(x, y, z); lf.rotation.set(0.15, ry, rz); garnish.add(lf);
+      });
+      garnish.position.set(0.01, G.top - 0.006, 0);
     } else {
       garnish = new THREE.Group();
       const bean = new THREE.MeshStandardMaterial({ color: '#2a160b', roughness: 0.35 });

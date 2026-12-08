@@ -18,10 +18,11 @@ export const INGREDIENTS = {
   bitter: { name: 'Bitter', liquid: '#d3141f', label: ['BITTER', 'Aperitivo'], paper: '#f7f2ea', ink: '#c8141f', shape: 'tall' },
   prosecco: { name: 'Prosecco', liquid: '#f1e2a0', clear: true, label: ['PROSECCO', 'Brut'], paper: '#f6f1e2', ink: '#3b3a22', shape: 'wine' },
   coffee: { name: 'Coffee liqueur', liquid: '#2a140a', label: ['CAFÉ', 'Liqueur'], paper: '#2a1a12', ink: '#e8c99a', shape: 'squat' },
+  elder: { name: 'Elderflower', liquid: '#ece6a4', clear: true, label: ['SAMBUCO', 'Fiori'], paper: '#eef3e0', ink: '#4a6a2a', shape: 'slim' },
   triple: { name: 'Triple sec', liquid: '#f6e9c8', clear: true, label: ['TRIPLE SEC', 'Orange'], paper: '#f29a2e', ink: '#2a1408', shape: 'stout' },
 };
-// le quattro bottiglie dei tre cocktail del menu (Negroni, Spritz, Gin Tonic): sono le sole che si vedono
-export const HERO_ORDER = ['gin', 'vermouth', 'bitter', 'prosecco'];
+// le undici bottiglie degli otto cocktail del menu: sono le sole che si vedono
+export const HERO_ORDER = ['gin', 'vermouth', 'bitter', 'whisky', 'rum', 'tequila', 'triple', 'vodka', 'coffee', 'prosecco', 'elder'];
 
 /* ---------------- profili delle bottiglie ---------------- */
 const SHAPES = {
@@ -158,13 +159,13 @@ function shelfDisplay(parent, B, M, shelvesY) {
   const [y0, y1, y2] = shelvesY.map((y) => y + 0.009);
   HERO_ORDER.forEach((key, i) => {
     const b = bottle(key, B, M);
-    b.position.set(-0.78 + i * 0.52, y1, -0.08);
-    b.rotation.y = (i - 1.5) * 0.08;
+    b.position.set(-1.3 + i * 0.26, y1, -0.08);
+    b.rotation.y = (i - 5) * 0.05;
     parent.add(b);
   });
   const glasses = [
     ['wine', y2, [-1.0, -0.85, -0.7]], ['highball', y2, [0.74, 0.86]],
-    ['rocks', y0, [-0.86, -0.74]], ['wine', y0, [0.8]],
+    ['rocks', y0, [-0.86, -0.74]], ['coupe', y0, [0.7, 0.86]],
   ];
   for (const [kind, y, xs] of glasses) for (const x of xs) {
     const m = mk(glassGeo(kind), B.glass, { parent, pos: [x, y, -0.06], cast: false });
@@ -250,7 +251,7 @@ export function buildBar(M, B) {
   const heroes = {};
   HERO_ORDER.forEach((key, i) => {
     const b = bottle(key, B, M);
-    b.position.set(-0.6 + i * 0.4, 0.92, 0.1);
+    b.position.set(-1.05 + i * 0.21, 0.92, 0.1);
     b.userData.home = b.position.clone();
     b.userData.dynamic = true;
     wall.add(b);
@@ -286,8 +287,10 @@ export function buildBar(M, B) {
   mk(lathe([[0, 0], [0.047, 0], [0.04, 0.06], [0.02, 0.085], [0.016, 0.1], [0.018, 0.105], [0, 0.11]], 36), M.chrome, { parent: cap });
   shaker.userData = { tin, cap, dynamic: true };
   const mixGlass = group(tools, [-0.3, 0, -0.12]);
-  mk(lathe([[0, 0], [0.048, 0], [0.05, 0.01], [0.05, 0.15], [0.052, 0.155]], 40), B.glass, { parent: mixGlass, cast: false }).renderOrder = 2;
-  { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.0026, 8, 44).rotateX(Math.PI / 2), B.glassRim); rim.position.y = 0.155; rim.renderOrder = 5; mixGlass.add(rim); const base = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.045, 0.014, 36), B.glassBase); base.position.y = 0.008; base.renderOrder = 2; mixGlass.add(base); }
+  // vaso di mescola in acciaio, opaco: quello che ci si versa dentro non si vede (come lo shaker)
+  mk(lathe([[0, 0], [0.046, 0], [0.05, 0.01], [0.052, 0.15], [0.055, 0.155], [0.054, 0.162], [0, 0.162]], 40), M.steel, { parent: mixGlass });
+  mk(torus(0.0535, 0.0035, 8, 44), B.brass, { parent: mixGlass, pos: [0, 0.158, 0], rot: [Math.PI / 2, 0, 0] });
+  mk(cyl(0.05, 0.05, 0.012, 36), M.black, { parent: mixGlass, pos: [0, 0.006, 0] });
   const spoon = mk(cyl(0.003, 0.003, 0.3, 8), M.silver, { parent: mixGlass, pos: [0.015, 0.16, 0], rot: [0, 0, 0.12] });
   mixGlass.userData = { spoon, dynamic: true };
   const jigger = mk(lathe([[0, 0], [0.018, 0], [0.024, 0.04], [0.008, 0.045], [0.008, 0.05], [0.024, 0.055], [0.018, 0.085], [0, 0.085]], 28), B.brass, { parent: tools, pos: [-0.1, 0, -0.14] });
