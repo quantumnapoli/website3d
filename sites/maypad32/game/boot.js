@@ -183,7 +183,8 @@ export function createBoot({ auto = 5200 } = {}) {
     },
     // con un bersaglio: la foto della scheda vola dove compare la console 3D e ci si dissolve dentro.
     // Senza: CRT che si spegne, la scena si richiude in una riga, poi in un punto
-    exit(target) {
+    // onLand: chiamata quando la foto arriva, per far comparire la console 3D dal lampo
+    exit(target, onLand) {
       clearTimeout(autoT);
       const gsap = window.gsap;
       return new Promise((r) => {
@@ -206,7 +207,9 @@ export function createBoot({ auto = 5200 } = {}) {
           gsap.timeline({ onComplete: () => { fly.remove(); root.remove(); r(); } })
             .to(root, { autoAlpha: 0, duration: 0.5, ease: 'power2.out' }, 0)
             .to(fly, { x: dx, y: dy, scale: k, rotation: -6, duration: 0.85, ease: 'power3.inOut' }, 0.05)
-            .to(fly, { autoAlpha: 0, filter: 'brightness(2.2) saturate(1.4)', duration: 0.3, ease: 'power1.in' }, 0.7);
+            .fromTo(fly, { filter: 'brightness(1) saturate(1)' }, { filter: 'brightness(3.2) saturate(0)', duration: 0.16, ease: 'power2.in', immediateRender: false }, 0.64)   // da 'none' GSAP partirebbe da brightness(0): foto nera
+            .call(() => onLand?.(), null, 0.78)
+            .to(fly, { autoAlpha: 0, scale: k * 1.1, duration: 0.22, ease: 'power2.out' }, 0.8);
           return;
         }
         gsap.timeline({ onComplete: () => { root.remove(); r(); } })

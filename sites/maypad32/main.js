@@ -107,9 +107,15 @@ Promise.race([
   new Promise((r) => setTimeout(r, 14000)),
 ]).then(() => boot.ready());
 
+const intro3d = { v: 0 };   // opacità d'ingresso del canvas 3D
 boot.started.then(async ({ score }) => {
   // la foto vola nella console 3D (solo se il 3D c'è)
-  await boot.exit(pad ? () => $('.title-pad').getBoundingClientRect() : null);
+  // la console 3D resta spenta finché la foto non atterra: niente due console sovrapposte
+  await boot.exit(pad ? () => $('.title-pad').getBoundingClientRect() : null, () => {
+    gsap.to(intro3d, { v: 1, duration: 0.18, ease: 'power1.out' });
+    if (pad && !reducedMotion) gsap.fromTo(pad, { pop: 0.82 }, { pop: 1, duration: 0.7, ease: 'back.out(2.6)' });
+  });
+  if (intro3d.v === 0) intro3d.v = 1;
   html.classList.remove('is-booting');
   html.classList.add('is-played');
   lenis?.start();
@@ -210,8 +216,11 @@ window.addEventListener('keydown', (e) => {
 const glCv = $('#gl');
 const lvl = $('#assembla');
 let lvlActive = false;
-const lvlSt = ScrollTrigger.create({
-  trigger: lvl, start: 'top top', end: 'bottom bottom',
+// lvlSt dà l'avanzamento dell'assemblaggio (finché il pannello è fermo); il 3D però resta acceso
+// anche mentre il pannello esce dallo schermo (all'ingresso a progresso 0 non c'è ancora niente da vedere)
+const lvlSt = ScrollTrigger.create({ trigger: lvl, start: 'top top', end: 'bottom bottom' });
+ScrollTrigger.create({
+  trigger: lvl, start: 'top top', end: 'bottom top',
   onToggle: (s) => { lvlActive = s.isActive; },
 });
 // la console si stacca dal titolo mentre il testo scorre via, poi la camera si tuffa nello schermo
@@ -219,6 +228,15 @@ const lvlSt = ScrollTrigger.create({
 const titleEl = $('#title');
 const DIVE = 0.7;
 const diving = !reducedMotion;
+// la console passa sopra la pagina appena si comincia a scorrere (sempre sopra, mai a metà strada),
+// e il suggerimento dei tasti sotto di lei sparisce prima del sorpasso
+const LIFT_AT = 0.03;
+if (diving) {
+  gsap.to('.pad-hint', {
+    autoAlpha: 0, y: 14, ease: 'none',
+    scrollTrigger: { trigger: '#title', start: 'top top', end: () => `+=${innerHeight * LIFT_AT}`, scrub: true },
+  });
+}
 let glState = '';
 gsap.ticker.add(() => {
   if (!stage) return;
@@ -227,14 +245,14 @@ gsap.ticker.add(() => {
   const titleIn = y < diveEnd;
   const on = titleIn || lvlActive;
   const dv = diving ? clamp01((y - T) / (vh * DIVE)) : 0;
-  const lift = diving && titleIn && y > vh * 0.25;
+  const lift = diving && titleIn && y > vh * LIFT_AT;
   const st = `${on ? 1 : 0}${lift ? 1 : 0}`;
   if (st !== glState) {
     glState = st;
     glCv.style.visibility = on ? 'visible' : 'hidden';
     glCv.classList.toggle('is-lift', lift);
   }
-  glCv.style.opacity = titleIn ? String(1 - smoothstep(0.86, 1, dv)) : '1';
+  glCv.style.opacity = String(intro3d.v * (titleIn ? 1 - smoothstep(0.86, 1, dv) : 1));
   // durante il tuffo la cutscene resta al buio: compare solo quando lo schermo 3D copre tutto
   if (diving) video.style.opacity = String(smoothstep(0.8, 0.97, dv));
   stage.setActive(on);

@@ -25,10 +25,15 @@ Legenda stato: ✅ fatto in v2 · 🆕 fatto in v3 · ⏳ idea per dopo (non imp
 | 1.3 | Prendi la console e girala: trascini e ruota con inerzia, poi torna in posa con una molla | drag mouse/dito | quaternion + velocità angolare smorzata | 🆕 |
 | 1.4 | Inclina il telefono e la console si inclina | giroscopio (permesso iOS al primo tocco) | `deviceorientation` | 🆕 |
 | 1.5 | Neon veri: bloom sullo schermo, sul pavimento e sui riflessi, aberrazione cromatica ai bordi | — | bloom fatto a mano (`game/glow.js`: soglia, blur separabile a ¼ di risoluzione, somma) che intercetta il render della scena senza toccare `_shared`; solo desktop, con qualità adattiva: se la mediana dei primi 90 frame supera 22 ms si spegne | 🆕 |
-| 1.6 | **Tuffo nello schermo**: scrollando la console si stacca dal titolo, si gira di fronte e la camera entra nell'LCD; lo schermo mostra il primo fotogramma della cutscene, che prende il posto della pagina | scroll | il canvas passa sopra la pagina, la scala che copre il viewport è calcolata in prospettiva; poster della cutscene come texture; il video compare e lo scrub parte solo a tuffo finito | 🆕 |
+| 1.6 | **Tuffo nello schermo**: scrollando la console si stacca dal titolo, si gira di fronte e la camera entra nell'LCD; lo schermo mostra il primo fotogramma della cutscene, che prende il posto della pagina | scroll | il canvas passa sopra la pagina dal primo 3% di scroll (v3.2: prima il sorpasso avveniva al 25%, a metà sopra i testi; ora la console è sempre davanti e il suggerimento dei tasti sparisce prima), la scala che copre il viewport è calcolata in prospettiva; poster della cutscene come texture; il video compare e lo scrub parte solo a tuffo finito | 🆕 |
 | 1.7 | Titoli che si "decodificano" come in un terminale (shuffle di glifi) su Mondo 1, loadout, crediti, continue | scroll | effetto 046 letter_shuffle del catalogo, riscritto | 🆕 |
 | 1.8 | Scia di pixel dietro al mirino | mouse | pool di 18 pixel DOM, uno ogni 28 ms | 🆕 |
 | 1.9 | Pavimento synthwave, pixel in profondità, menu ↑↓ | — | shader | ✅ |
+
+
+Correzioni v3.2: all'uscita del boot la foto della scheda non diventa più nera in volo (il `filter` GSAP partiva da
+`none` = brightness 0) e la console 3D resta spenta finché la foto non atterra, poi esce dal lampo con un pop
+(`st.pop`, `back.out`): non si vedono più due console sovrapposte.
 
 ## 2. Cutscene
 
@@ -44,6 +49,10 @@ Legenda stato: ✅ fatto in v2 · 🆕 fatto in v3 · ⏳ idea per dopo (non imp
 | 3.1 | I tre livelli arrivano, camera in orbita, pixel che si radunano all'accensione | scroll | | ✅ |
 | 3.2 | **Etichette olografiche** agganciate ai pezzi veri (ESP32-C6, MAX98357A, altoparlanti 28 mm, ILI9341, joystick, A-B-C-D, L-R) con linea guida, che seguono la rotazione | — | punti 3D proiettati a schermo ogni frame | 🆕 |
 | 3.3 | Gira la console anche qui mentre si assembla | drag | offset sommato all'orbita | 🆕 |
+
+Correzione v3.2: il 3D del Mondo 1 resta acceso finché la sezione è sullo schermo (prima si spegneva appena il pannello
+smetteva di essere fermo, e console ed etichette sparivano a metà scroll); le etichette restano fino all'uscita e non si
+sovrappongono più (se due riquadri si toccano, il secondo scala in verticale).
 
 ## 4. Mondo 2 — Boss
 

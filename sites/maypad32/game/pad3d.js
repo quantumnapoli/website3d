@@ -219,7 +219,7 @@ export async function buildPad(stage, buffer, { onGame, onPress } = {}) {
   }
 
   const st = {
-    hero: 1, lvl: 0, lvlOn: false, god: false, active: true,
+    hero: 1, pop: 1, lvl: 0, lvlOn: false, god: false, active: true,
     float: 0, dive: 0,            // 0..1: la console si stacca dal titolo, poi si tuffa nello schermo
     game,
   };
@@ -394,7 +394,7 @@ export async function buildPad(stage, buffer, { onGame, onPress } = {}) {
       const a = rectParams(fixed, isMobile ? 0.9 : 0.86);
       const fe = smooth(0, 1, fl);
       // durante lo stacco la console va verso il centro e cresce un po'
-      let hx = lerp(a.x, 0, fe), hy = lerp(a.y, 0, fe), hs = a.s * lerp(1, isMobile ? 1.15 : 1.2, fe);
+      let hx = lerp(a.x, 0, fe), hy = lerp(a.y, 0, fe), hs = a.s * lerp(1, isMobile ? 1.15 : 1.2, fe) * st.pop;   // pop: la console che esce dal lampo del boot
       const bob = Math.sin(t * 1.3) * 0.03 * (1 - fe);
       const front = Math.max(fe * 0.55, smooth(0, 0.55, dv));
       spin.rotation.set(
@@ -479,19 +479,31 @@ export async function buildPad(stage, buffer, { onGame, onPress } = {}) {
   function updateTags(p, a) {
     holder.updateMatrixWorld(true);
     const cx = (a.x / wpp()) + innerWidth / 2;
+    const placed = [];   // riquadri già messi in questo frame: due etichette non si coprono mai
     tags.forEach((g, i) => {
-      const vis = p > g.at && p < 0.97 && layers[g.l]?.visible;
+      const vis = p > g.at && layers[g.l]?.visible;   // restano fino all'uscita della sezione
       if (vis !== g.on) { g.on = vis; g.el.classList.toggle('on', vis); }
       if (!vis) return;
       g.anchor.getWorldPosition(v3).project(camera);
       const x = (v3.x + 1) / 2 * innerWidth, y = (1 - v3.y) / 2 * innerHeight;
       let side = x < cx ? -1 : 1;
-      const dx0 = isMobile ? 34 : 70, dy = (i % 2 ? 1 : -1) * (isMobile ? 26 : 44);
+      const dx0 = isMobile ? 34 : 70;
+      let dy = (i % 2 ? 1 : -1) * (isMobile ? 26 : 44);
       // il riquadro resta dentro lo schermo: se esce da un lato si gira dall'altro
       g.w = g.w || g.box.offsetWidth || 160;
       if (side < 0 && x - dx0 - g.w < 8) side = 1;
       else if (side > 0 && x + dx0 + g.w > innerWidth - 8) side = -1;
       const dx = side * dx0;
+      g.h = g.h || g.box.offsetHeight || 44;
+      const left = side < 0 ? x + dx - g.w : x + dx;
+      let top = y + dy - g.h / 2;
+      for (let k = 0; k < 4; k++) {
+        const hit = placed.find((q) => left < q.r + 6 && left + g.w > q.l - 6 && top < q.b + 6 && top + g.h > q.t - 6);
+        if (!hit) break;
+        top = dy > 0 ? hit.b + 6 : hit.t - g.h - 6;
+      }
+      placed.push({ l: left, r: left + g.w, t: top, b: top + g.h });
+      dy = top + g.h / 2 - y;
       g.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       const len = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
       g.line.style.width = `${len.toFixed(1)}px`;

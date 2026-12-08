@@ -108,6 +108,9 @@ L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.
   (carosello con inerzia e aggancio), l'arrivo di ogni carta è una timeline GSAP (lampo, prodotto elastico, raggi, lama di
   luce, nome che si decodifica, prezzo a scatti); sul telefono tutto il loadout sta in una schermata con prezzo e pulsante
   visibili; nella sezione nessuna transizione o keyframe CSS, solo GSAP.
+- **v3.2 · glitch corretti** (segnalati dal committente con tre screenshot): la foto del boot che diventava nera e
+  spariva sopra la console 3D; i testi del titolo che prima stavano sopra la console e poi sotto mentre si scorre;
+  la console e le etichette del Mondo 1 che sparivano prima della fine della sezione.
 - **v3 · finale**: Hall of fame con tre iniziali, i cinque migliori salvati solo nel browser.
 - **v3 · su tutto**: colonna sonora chiptune generata dal vivo (pulsante ♪), bloom e CRT sul 3D (desktop, con qualità
   adattiva), titoli che si decodificano, scia di pixel dietro al mirino.
