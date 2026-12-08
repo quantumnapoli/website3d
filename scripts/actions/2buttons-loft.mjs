@@ -254,15 +254,29 @@ export default async function (page, shot, ok) {
   await page.click('.js-slip-x');
   await wait(700);
   ok('il modulo del cocktail è un form Netlify con i campi giusti', await page.evaluate(() => { const f = document.querySelector('form[name="cocktail"]'); return !!f && f.hasAttribute('data-netlify') && ['name', 'email', 'project', 'message', 'drink', 'form-name'].every((n) => f.elements[n]); }));
-  // la console: click 3D, la camera va al banco e si apre il mixer con alti, bassi e il resto
+  // la console DJ è nel 3D: un clic porta la camera ai dischi che girano; play, crossfader, manopole, fader e cambio disco
+  // si usano sui comandi 3D, senza finestre
   await click3D(['bar', 'djPick']);
-  await page.waitForFunction(() => window.__loft.mixer?.isOpen(), null, { timeout: 30000 }).catch(() => {});
+  await page.waitForFunction(() => window.__loft.djM.on, null, { timeout: 30000 }).catch(() => {});
   await wait(1200);
-  const mx = await page.evaluate(() => ({ open: window.__loft.mixer?.isOpen(), knobs: [...document.querySelectorAll('.knob__n')].map((k) => k.textContent) }));
-  ok('click sulla console: si apre il mixer con alti, bassi, filtro, eco e spazio', mx.open && ['Alti', 'Bassi', 'Filtro', 'Eco', 'Spazio'].every((k) => mx.knobs.includes(k)), mx.knobs.join(','));
-  await shot('console-mixer');
-  await page.keyboard.press('Escape'); await wait(800);
-  ok('Esc chiude il mixer', !(await page.evaluate(() => window.__loft.mixer.isOpen())));
+  ok('click sulla console: la camera va ai dischi, senza finestre', await page.evaluate(() => window.__loft.djM.on && !document.querySelector('.js-djhud').hidden && !document.getElementById('mixer') && window.__loft.bgm.decks()[0].playing));
+  await shot('console-3d');
+  const ctrl = (k, f) => page.evaluate(([k, f]) => { const L = window.__loft; const c = L.zones.bar.djControls.find((o) => o.userData.djc.kind === k && (f === undefined || o.userData.djc.deck === f || o.userData.djc.key === f)); return L.screenOf(c, 0); }, [k, f]);
+  const dj = () => page.evaluate(() => { const L = window.__loft; return { d: L.bgm.decks(), cross: L.bgm.desk.cross, high: L.bgm.desk.high, volA: L.bgm.desk.volA }; });
+  let p = await ctrl('play', 1); await page.mouse.click(p[0], p[1]); await wait(700);
+  ok('Play sul deck B: parte il secondo disco', (await dj()).d[1].playing);
+  p = await ctrl('xfade'); await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move(p[0] + 130, p[1], { steps: 8 }); await page.mouse.up();
+  ok('trascinando il crossfader si mescola dal deck A al deck B', (await dj()).cross > 0.8, String((await dj()).cross));
+  p = await ctrl('knob', 'high'); await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move(p[0], p[1] - 60, { steps: 6 }); await page.mouse.up();
+  ok('una manopola trascinata cambia gli alti del master', (await dj()).high > 0.3, String((await dj()).high));
+  p = await ctrl('fader', 0); await page.mouse.move(p[0], p[1]); await page.mouse.down(); await page.mouse.move(p[0], p[1] + 40, { steps: 6 }); await page.mouse.up();
+  ok('il fader del canale A si abbassa', (await dj()).volA < 0.5, String((await dj()).volA));
+  const before = (await dj()).d[0].track;
+  p = await ctrl('next', 0); await page.mouse.click(p[0], p[1]); await wait(600);
+  ok('il tasto successivo cambia il disco del deck A', (await dj()).d[0].track !== before);
+  await wait(1500); await shot('console-mix');
+  await page.keyboard.press('Escape'); await wait(2500);
+  ok('Esc esce dalla console e torna al bar', await page.evaluate(() => !window.__loft.djM.on && document.querySelector('.js-djhud').hidden));
 
   // navigazione libera (come CameraControls): trascina, rotella, Walk con WASD, Esc
   await page.evaluate(() => window.__exp.seek(0));

@@ -162,7 +162,7 @@ export function createMusic({ sfx, isMobile = false }) {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ on: pref.on, track: pref.track, vol: pref.vol })); } catch { /* niente storage */ } };
 
   let ctx = null, E = null; // E: nodi del master
-  let base = null, mem = null, timer = 0;
+  let base = null, deckB = null, mem = null, timer = 0;
   const listeners = new Set();
   const emit = () => listeners.forEach((f) => f(api.state()));
   // stato del banco (sopravvive al cambio di base): fader, mute, solo, effetti master
@@ -172,6 +172,7 @@ export function createMusic({ sfx, isMobile = false }) {
     solo: Object.fromEntries(CH.map((c) => [c, false])),
     filter: 0, echo: 0.5, space: 0.5, vol: pref.vol,
     low: 0, high: 0, // equalizzatore del master (loft): bassi e alti, -1..1 = -12..+12 dB
+    cross: 0, volA: 0.8, volB: 0.8, // console del loft: crossfader (0 = deck A, 1 = deck B) e fader dei due canali
   };
 
   /* ---------- nodi di servizio ---------- */
@@ -479,8 +480,10 @@ export function createMusic({ sfx, isMobile = false }) {
   function makeDeck(track, { main = false, startBar = 0 } = {}) {
     const d = { track, main, step: startBar * 16, next: 0, out: gain(0), beatCbs: [], stepCbs: [] };
     d.lp = filt('lowpass', 20000, 0.7);
-    d.out.connect(d.lp).connect(E.mix);
-    d.echo = makeEcho(track.bpm); d.echo.ret.connect(E.mix);
+    // d.xf: livello del deck nella console (crossfader e fader di canale); il valore giusto lo mette applyDecks()
+    d.xf = gain(1);
+    d.out.connect(d.lp).connect(d.xf).connect(E.mix);
+    d.echo = makeEcho(track.bpm); d.echo.ret.connect(d.xf);
     d.strips = makeStrips(d.out, d.echo, track);
     d.tex = track.tex ? texture(d.strips.tex.in, track.tex) : null;
     d.lastLead = track.lead ? Math.round((track.lead.lo + track.lead.hi) / 2) : 72;
@@ -578,7 +581,7 @@ export function createMusic({ sfx, isMobile = false }) {
   function loop() {
     if (!ctx) return;
     const horizon = ctx.currentTime + 0.12;
-    [base, mem].forEach((d) => {
+    [base, deckB, mem].forEach((d) => {
       if (!d || d.stopped) return;
       while (d.next < horizon) {
         schedule(d, d.step, d.next);
@@ -632,15 +635,31 @@ export function createMusic({ sfx, isMobile = false }) {
     E.verbRet.gain.setTargetAtTime(desk.space * 1.1, t, k);
     E.lo.gain.setTargetAtTime(desk.low * 12, t, k);
     E.hi.gain.setTargetAtTime(desk.high * 12, t, k);
-    if (base) { base.echo.ret.gain.setTargetAtTime(desk.echo, t, k); base.echo.fb.gain.setTargetAtTime(0.2 + desk.echo * 0.4, t, k); }
+    [base, deckB].forEach((d) => { if (d && !d.stopped) { d.echo.ret.gain.setTargetAtTime(desk.echo, t, k); d.echo.fb.gain.setTargetAtTime(0.2 + desk.echo * 0.4, t, k); } });
     E.vol.gain.setTargetAtTime(pref.on ? desk.vol ** 2 * 1.3 : 0, t, now ? 0.001 : 0.08);
   }
 
+  // console: dissolvenza incrociata a potenza costante e fader di canale. Il riverbero condiviso segue il deck.
+  const faderCurve = (v) => (v <= 0.001 ? 0 : (v / 0.8) ** 2);
+  function applyDecks(now = false) {
+    if (!E) return;
+    const t = ctx.currentTime, k = now ? 0.001 : 0.03;
+    const a = Math.cos(desk.cross * Math.PI / 2), b = Math.sin(desk.cross * Math.PI / 2);
+    [[base, a * faderCurve(desk.volA)], [deckB, b * faderCurve(desk.volB)]].forEach(([d, g]) => {
+      if (!d || d.stopped) return;
+      d.xf.gain.setTargetAtTime(g, t, k);
+      CH.forEach((c) => d.strips[c].vSend.gain.setTargetAtTime(d.track.send[c][1] * g, t, k));
+    });
+  }
+  const deckInfo = (d, id) => ({ track: d && !d.stopped ? d.track.id : id, playing: !!(d && !d.stopped) });
+
   /* ---------- API ---------- */
-  let duck = 1;
+  let duck = 1, deckBId = 'paper';
   const api = {
     TRACKS, CHANNELS, MEMORY, desk,
     state: () => ({ track: pref.track, playing: !!(base && !base.stopped), on: pref.on, ready: !!E }),
+    // la console: due deck (A = la base del loft, B = il secondo giradischi)
+    decks: () => [deckInfo(base, pref.track), deckInfo(deckB, deckBId)],
     onChange(f) { listeners.add(f); return () => listeners.delete(f); },
     ready: () => init(),
     // suona una base (dissolvenza incrociata con quella che c'era)
@@ -651,7 +670,7 @@ export function createMusic({ sfx, isMobile = false }) {
       if (motor) CH.forEach((c) => { desk.fader[c] = tr.lvl[c]; });
       const old = base;
       base = makeDeck(tr, { main: true });
-      applyStrips(base, 0.001); applyMaster();
+      applyStrips(base, 0.001); applyMaster(); applyDecks(true);
       startDeck(base, fade);
       if (duck < 1) { base.out.gain.cancelScheduledValues(ctx.currentTime); base.out.gain.setTargetAtTime(duck, ctx.currentTime + 0.1, 0.2); }
       if (old) stopDeck(old, Math.min(1.2, fade + 0.2));
@@ -663,6 +682,37 @@ export function createMusic({ sfx, isMobile = false }) {
       pref.on = false; save(); emit();
     },
     toggle() { if (base && !base.stopped) api.stop(); else api.play(); },
+    // deck A: ferma solo il piatto, il master resta acceso (il bottone Stop della console)
+    stopA(fade = 0.8) { if (base) { stopDeck(base, fade, true); base = null; emit(); } },
+    // deck B: un altro disco, a livello pieno nel suo canale
+    playB(id, { fade = 0.5 } = {}) {
+      if (!init()) return false;
+      const tr = byId(id); deckBId = tr.id;
+      const old = deckB;
+      deckB = makeDeck(tr);
+      CH.forEach((c) => { deckB.strips[c].fader.gain.value = faderGain(tr.lvl[c]); });
+      applyMaster(); applyDecks(true);
+      startDeck(deckB, fade);
+      if (old) stopDeck(old, Math.min(1, fade + 0.2));
+      emit();
+      return true;
+    },
+    stopB(fade = 0.8) { if (deckB) { stopDeck(deckB, fade, true); deckB = null; emit(); } },
+    setCross(v) { desk.cross = Math.max(0, Math.min(1, v)); applyDecks(); },
+    setDeckVol(i, v) { desk[i ? 'volB' : 'volA'] = Math.max(0, Math.min(1, v)); applyDecks(); },
+    // misura di un deck intero (0..1), per i LED della console
+    deckLevel(i) {
+      const d = i ? deckB : base;
+      if (!d || d.stopped) return 0;
+      let m = 0;
+      CH.forEach((c) => {
+        const s = d.strips[c]; s.an.getFloatTimeDomainData(s.buf);
+        let sum = 0; for (let n = 0; n < s.buf.length; n += 2) sum += s.buf[n] * s.buf[n];
+        m = Math.max(m, Math.sqrt(sum / (s.buf.length / 2)));
+      });
+      return Math.min(1, m * 4.2);
+    },
+    deckBpm: (i) => (i ? (deckB ? deckB.track.bpm : byId(deckBId).bpm) : api.bpm()),
     // dopo l'intro: riparte la base scelta l'ultima volta (lenta, da lontano)
     autostart() { if (pref.on && !base) sfx.onReady(() => { if (!base && pref.on) api.play(pref.track, { fade: 4 }); }); },
     setFader(c, v) { desk.fader[c] = Math.max(0, Math.min(1, v)); applyStrips(base); },
@@ -712,7 +762,7 @@ export function createMusic({ sfx, isMobile = false }) {
     },
     // sound.js spegne o riaccende tutto: niente sequencer a vuoto quando il suono è spento
     power(onNow) {
-      if (!onNow) { if (base) { stopDeck(base, 0.3); base = null; emit(); } }
+      if (!onNow) { if (base) { stopDeck(base, 0.3); base = null; } if (deckB) { stopDeck(deckB, 0.3); deckB = null; } emit(); }
       else if (pref.on && !base) api.play(pref.track, { fade: 1.5, motor: false });
     },
   };

@@ -26,7 +26,7 @@ export const COLORS = { red: '#ff3b47', blue: '#3461ff', paper: '#f3f2ee', ink: 
 export const XL = -11.5, XR = 9.5;
 const OUTLINE = [[XL, -5.5], [XR, -5.5], [XR, 3.5], [XR - 2, 5.5], [XL + 2, 5.5], [XL, 3.5]];
 // di quanto si è spostata ogni area rispetto alla pianta di 16 m (le aree lungo i muri seguono il loro muro)
-export const ZONE_DX = { mind: -3.5, make: -1.0, work: 1.5, lab: 1.5, bar: 1.5 };
+export const ZONE_DX = { mind: -3.5, make: -1.0, work: 1.5, lab: 1.5, bar: -4.2 };
 const WALL_H = 4.2, WALL_T = 0.32;
 
 /* ---------------- materiali ---------------- */
@@ -485,9 +485,9 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   /* ---- 04 THE METHOD: il biliardo su tappeto chiaro ---- */
   {
     const g = group(root);
-    const T0 = [0.2, 1.75];
+    const T0 = [6.0, 3.0]; // il biliardo sta verso l'esterno, a destra; il bar con la console è al centro
     const rugMat = new THREE.MeshStandardMaterial({ map: F.fabricMap('#e8dfd1', 'rgba(255,255,255,0.4)', 8), roughness: 0.97, color: '#ffffff' });
-    const rg = F.rug(rugMat, { w: 4.6, d: 3.2, h: 0.025 }); rg.position.set(T0[0], 0, T0[1]); g.add(rg);
+    const rg = F.rug(rugMat, { w: 4.2, d: 3.0, h: 0.025 }); rg.position.set(T0[0], 0, T0[1]); g.add(rg);
     const table = poolTable(M); table.position.set(T0[0], 0.025, T0[1]); g.add(table);
     const ballMats = new Map();
     const bm = (n) => { if (!ballMats.has(n)) ballMats.set(n, ballMaterial(n)); return ballMats.get(n); };
@@ -618,15 +618,15 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     lights.bar = barLight;
     // console DJ accanto, con la cassa verso la parete
     const dj = djConsole(M, B);
-    dj.position.set(6.72, 0, 2.95);
+    dj.position.set(6.95, 0, 2.95);
     g.add(dj);
-    const djPick = proxyBox(1.3, 0.3, 0.7, [0, 1.0, 0.02]); dj.add(djPick);
+    const djPick = proxyBox(1.9, 0.4, 0.85, [0, 1.0, 0.0]); dj.add(djPick);
     const glassPick = proxyBox(2.6, 0.5, 0.5, [0, 1.3, 0.62]); bar.add(glassPick);
     const heroPicks = Object.values(bu.heroes).map((h) => { const p = proxyBox(0.1, 0.36, 0.1, [0, 0.18, 0]); h.add(p); p.userData.bottle = h; return p; });
-    const proxy = proxyBox(4.6, 2.8, 2.6, [5.0, 1.4, 3.4]);
+    const proxy = proxyBox(5.8, 2.8, 2.6, [5.5, 1.4, 3.4]);
     g.add(proxy);
     g.position.x = ZONE_DX.bar;
-    zones.bar = { group: g, anchor: new THREE.Vector3(4.6 + ZONE_DX.bar, 2.9, 3.0), proxy, bar, dj, djPick, glassPick, heroPicks, B, ledMood: B.ledMood, picks: [djPick, glassPick, ...heroPicks] };
+    zones.bar = { group: g, anchor: new THREE.Vector3(4.6 + ZONE_DX.bar, 2.9, 3.0), proxy, bar, dj, djPick, djControls: dj.userData.controls, glassPick, heroPicks, B, ledMood: B.ledMood, picks: [djPick, glassPick, ...heroPicks] };
   }
   progress(0.88);
 
@@ -670,7 +670,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     ctx.beginPath(); ctx.arc(w / 2, w / 2, w * 0.46, 0, Math.PI * 2); ctx.stroke();
   });
   const markers = {};
-  const markAt = { mind: [-6.4, 1.6, 2.2, 0.03], make: [-4.75, -3.65, 1.3, 0.03], strategy: [0.25, -3.0, 3.6, 0.04], method: [0.2, 1.75, 3.4, 0.04], work: [5.65, -3.6, 2.6, 0.2], lab: [6.4, 0.35, 2.0, 0.03], bar: [4.9, 4.3, 2.4, 0.03] };
+  const markAt = { mind: [-6.4, 1.6, 2.2, 0.03], make: [-4.75, -3.65, 1.3, 0.03], strategy: [0.25, -3.0, 3.6, 0.04], method: [6.0, 3.0, 3.4, 0.04], work: [5.65, -3.6, 2.6, 0.2], lab: [6.4, 0.35, 2.0, 0.03], bar: [4.9, 4.3, 2.4, 0.03] };
   Object.entries(markAt).forEach(([k, [x0, z, s, y]]) => {
     const x = x0 + (ZONE_DX[k] || 0);
     const m = mk(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: markTex, color: COLORS.paper, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), { pos: [x, y, z], rot: [-Math.PI / 2, 0, 0], parent: root, cast: false, receive: false, dynamic: true });

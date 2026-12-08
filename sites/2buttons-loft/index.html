@@ -50,7 +50,7 @@
         <button type="button" class="mood__b mood__b--red js-mood" data-mood="red" aria-pressed="true"><span class="sr-only">Atmosfera rossa</span></button>
         <button type="button" class="mood__b mood__b--blue js-mood" data-mood="blue" aria-pressed="false"><span class="sr-only">Atmosfera blu</span></button>
       </div>
-      <button type="button" class="bar__menu sound js-sound" aria-expanded="false" aria-controls="mixer" aria-label="Suono: apri il mixer"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Suono</span></button>
+      <button type="button" class="bar__menu sound js-sound" aria-label="Suono: attiva o disattiva"><span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__label js-sound-label">Suono</span></button>
       <button type="button" class="bar__menu bar__walk js-walk" aria-pressed="false" aria-label="Cammina dentro il loft"><i aria-hidden="true"></i><span>Cammina</span></button>
       <button type="button" class="bar__menu bar__tour" data-demo aria-pressed="false" aria-label="Tour guidato di tutte le aree"><i aria-hidden="true"></i><span>Tour</span></button>
       <button type="button" class="bar__menu js-menu" aria-expanded="false" aria-controls="menu">Aree</button>
@@ -260,7 +260,7 @@
           <p class="kicker" data-in>07 · Il bar</p>
           <h2 class="panel__t panel__t--cat" id="t-bar" data-in>Beviamoci un cocktail.</h2>
           <p class="panel__lead" data-in data-copy>E parliamo del tuo progetto.</p>
-          <p class="panel__note" data-in>Clicca il barman, le bottiglie o il bancone. La console DJ lì accanto apre il mixer.</p>
+          <p class="panel__note" data-in>Clicca il barman, le bottiglie o il bancone. La console DJ lì accanto è un mixer vero: clicca i dischi.</p>
           <!-- la scelta del drink sta nella scheda, non in un fumetto sul barman: la scena resta libera -->
           <div class="baro" data-in>
             <p class="baro__t js-order-t" aria-live="polite">Benvenuto da 2Buttons. Cosa ti preparo?</p>
@@ -372,44 +372,17 @@
     <p class="ticket__msg js-ticket-msg" aria-live="polite"></p>
   </form>
 
-  <!-- MIXER (mixer.js, music.js, sound.js: gli stessi del sito 2Buttons, con alti e bassi sul master) -->
-  <section class="mixer" id="mixer" aria-label="Mixer audio" hidden data-ui>
-    <div class="mixer__in">
-      <header class="mixer__head">
-        <p class="mixer__title">Mixer</p>
-        <p class="mixer__now" aria-live="polite"><span class="mixer__dot" aria-hidden="true"></span><b class="js-mx-name">Drift</b> <span class="js-mx-meta">Ambient · 72 BPM</span></p>
-        <div class="mixer__acts">
-          <button type="button" class="mixer__power js-mx-power" aria-pressed="true">Suono attivo</button>
-          <button type="button" class="mixer__x js-mx-close" aria-label="Chiudi il mixer"><span aria-hidden="true"></span></button>
-        </div>
-      </header>
-      <div class="mixer__scope" aria-hidden="true">
-        <canvas class="js-mx-scope"></canvas>
-        <ol class="mixer__steps js-mx-steps"></ol>
-      </div>
-      <div class="mixer__body">
-        <div class="mixer__bases">
-          <div class="mixer__row">
-            <p class="mixer__label" id="mx-bases">Basi</p>
-            <button type="button" class="mixer__play js-mx-play" aria-pressed="false"><span class="mixer__play-i" aria-hidden="true"></span><span class="js-mx-play-t">Play</span></button>
-          </div>
-          <ol class="mixer__list js-mx-bases" aria-labelledby="mx-bases"></ol>
-        </div>
-        <div class="mixer__desk">
-          <p class="mixer__label">Alti, bassi, filtro, eco, spazio · Canali</p>
-          <div class="mixer__strips js-mx-strips"></div>
-        </div>
-      </div>
-      <footer class="mixer__foot">
-        <div class="mixer__mood">
-          <p class="mixer__label" id="mx-mood">Atmosfera sonora</p>
-          <div class="mixer__seg js-mx-mood" role="radiogroup" aria-labelledby="mx-mood"></div>
-          <p class="mixer__hint js-mx-mood-t"></p>
-        </div>
-        <p class="mixer__mem">Tieni premuto lo schermo di Massimo: rock. Lo storyboard di Guglielmo: house.</p>
-      </footer>
-    </div>
-  </section>
+  <!-- CONSOLE DJ: il mixer è nel loft, si usa sul 3D; qui solo il suggerimento e l'uscita -->
+  <div class="bathhud djhud js-djhud" role="region" aria-label="Console DJ" hidden data-ui>
+    <p class="bathhud__t"><b>Console DJ</b> <span>Trascina fader e manopole, tocca i piatti e i tasti. Per mixare: avvia il deck B e porta il crossfader a destra.</span></p>
+    <button type="button" class="play__b play__b--exit js-dj-exit">Esci <kbd>Esc</kbd></button>
+  </div>
+
+  <div class="djfocus js-djfocus" role="group" aria-label="Parte della console" hidden data-ui>
+    <button type="button" data-f="0" aria-pressed="false">Deck A</button>
+    <button type="button" data-f="1" aria-pressed="true">Mixer</button>
+    <button type="button" data-f="2" aria-pressed="false">Deck B</button>
+  </div>
 
   <!-- cerchio "Click and hold" sugli schermi di Massimo e Guglielmo -->
   <div class="hold" aria-hidden="true">

@@ -388,6 +388,42 @@ Cosa è cambiato:
   bagno**, bianca con la targa "WC", che si apre verso l'interno. Una volta sbloccata, per tutta la visita il clic sul
   libro apre direttamente. Suoni nuovi: tasti, codice giusto, codice sbagliato.
 
+## Nona richiesta (testuale)
+
+> Un Gin Tonic, uno Spritz, un Negroni o quello che è.
+> Devi migliorare l'interazione quando scegli. La nuvoletta che segue il barman dà fastidio come user experience: non va
+> bene. Devi eliminare o comunque dare la possibilità di avere queste modal che non sovrastano tutto, come questa delle
+> quattro mosse.
+
+Con due schermate: il conto del bar con il suggerimento dei dati salvati del browser, e la scheda "Quattro mosse" del
+biliardo (a sinistra, la scena resta visibile).
+
+> La console mi piace molto, ma in realtà dovrebbe essere troppo nascosta; quindi sposterei il bar con la console al
+> centro, spostando il biliardo più verso l'esterno.
+>
+> Il mixer non deve aprire una finestra, deve funzionare direttamente sul 3D. Quando clicchi, vai direttamente al disco
+> che sta girando: i dischi girano, si possono cambiare e, secondo me, si possono anche miscelare. I tasti devono
+> essere su un mixer vero, all'interno del loft.
+
+Cosa è cambiato:
+
+- **Bar senza fumetto** (`index.html`, `style.css`, `main.js`): il fumetto agganciato alla testa del barman non c'è più.
+  La scelta del drink (Negroni, Spritz, Gin Tonic, con la ricetta e la battuta del barman) è un blocco dentro la scheda
+  in basso a sinistra, come "Quattro mosse". Il conto è una scheda compatta a destra, con lo stesso fondo smerigliato,
+  che non copre più la scena (niente foglio inclinato che attraversa lo schermo).
+- **Bar al centro, biliardo all'esterno** (`loft.js`, `main.js`): il bar con la console sta al centro del loft (`ZONE_DX.bar`),
+  il biliardo si è spostato a destra, vicino al flipper (`T0`); le inquadrature di "Il bar" e "Il metodo" seguono.
+- **Console DJ nel 3D** (`models/bar.js`, `music.js`, `main.js`): niente più finestra del mixer (`mixer.js` è stato
+  tolto; il bottone Suono accende e spegne e basta). Il clic sulla console porta la camera sui giradischi, dove il disco
+  gira già. Due giradischi con disco di vinile (etichetta blu, rossa o oro secondo il carattere della base), braccio che
+  si posa, display con titolo e BPM, e un mixer vero in mezzo. Tutto si usa sul 3D:
+  - tocco su piatto o Play: ferma e riparte il disco; ◀ ▶ cambiano disco;
+  - fader di canale (volume del deck) e crossfader (da A a B, a potenza costante), si trascinano;
+  - quattro manopole del master (alti, bassi, filtro, eco), si trascinano su e giù, doppio clic per azzerarle;
+  - misuratori a LED per deck. Il deck B è un secondo giradischi del motore musicale (`playB`, `stopB`, `setCross`,
+    `setDeckVol`): per mescolare si avvia il B e si porta il crossfader a destra.
+  In basso un pannellino ("Console DJ") con il suggerimento e l'uscita; Esc torna al bar.
+
 ## Verifiche
 
 - Ottavo giro: giro completo di `check-immersive` dopo il deploy: 58 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: il clic sul libro apre il tastierino, il codice sbagliato è respinto, 2222 apre libreria e porta WC, Esc richiude. `test-sites` passa.

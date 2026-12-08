@@ -2,8 +2,8 @@
 // pedana e corrimano in ottone, sgabelli; dietro, la parete delle bottiglie: pannello in onice retroilluminato,
 // mensole in vetro con LED e una vetrina essenziale: solo i cinque spiriti dei quattro cocktail del menu e i loro
 // bicchieri (bottiglie senza marchi). In prima fila le bottiglie "di servizio" che il barman prende per i cocktail.
-// Accanto, la console DJ: due piatti, il mixer con fader e manopole che seguono il mixer vero, misuratori a LED,
-// una cassa con il woofer che pulsa sui bassi.
+// Accanto, la console DJ: due giradischi con il disco che gira, un mixer vero con fader, crossfader e manopole che
+// si trascinano direttamente nel 3D, misuratori a LED, una cassa con il woofer che pulsa sui bassi.
 import * as THREE from 'three';
 import { rbox, lathe, rcyl, cyl, sph, torus, mk, group, canvasTex, rng, merge, at } from '../clay.js';
 
@@ -314,69 +314,191 @@ export function buildBar(M, B) {
 }
 
 /* =========================== la console DJ =========================== */
-// origine: centro del tavolo a terra; il DJ sta a -z, i comandi guardano +z
+// origine: centro del tavolo a terra; il DJ sta a -z, i comandi guardano +z.
+// Due giradischi (piatto con disco, braccio con testina, display, Prev/Play/Next) e al centro un mixer vero: quattro
+// manopole (alti, bassi, filtro, eco del master), due fader di canale con i LED, il crossfader. Tutto si muove
+// dalla musica (main.js) e tutto si tocca: ogni comando ha il suo proxy con userData.djc.
+const MOOD_LABEL = { soft: '#3461ff', hard: '#ff3b47', rock: '#f0c24a' };
+
+function recordTexture(label, text) {
+  return canvasTex(512, 512, (ctx, w) => {
+    ctx.fillStyle = '#0c0c10'; ctx.beginPath(); ctx.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(w / 2, w / 2);
+    for (let r = 96; r < 250; r += 3) { ctx.strokeStyle = `rgba(255,255,255,${0.035 + ((r * 7) % 5) * 0.012})`; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); }
+    // riflesso lucido del vinile: due spicchi chiari opposti
+    if (ctx.createConicGradient) {
+      const g = ctx.createConicGradient(0.6, 0, 0);
+      g.addColorStop(0, 'rgba(255,255,255,0.0)'); g.addColorStop(0.08, 'rgba(255,255,255,0.14)'); g.addColorStop(0.16, 'rgba(255,255,255,0.0)');
+      g.addColorStop(0.5, 'rgba(255,255,255,0.0)'); g.addColorStop(0.58, 'rgba(255,255,255,0.14)'); g.addColorStop(0.66, 'rgba(255,255,255,0.0)'); g.addColorStop(1, 'rgba(255,255,255,0.0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 250, 0, Math.PI * 2); ctx.arc(0, 0, 92, 0, Math.PI * 2, true); ctx.fill('evenodd');
+    }
+    ctx.fillStyle = label; ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,0.78)'; ctx.font = '700 30px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text.toUpperCase().slice(0, 10), 0, -34);
+    ctx.fillRect(-28, 6, 56, 3);
+    ctx.fillStyle = '#f3f2ee'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+  }, { aniso: 4 });
+}
+// glifi dei tasti disegnati con tracciati (nessun carattere speciale da trovare nel font): prev, play, next
+function glyphTexture(kind, fg = '#f3f2ee') {
+  return canvasTex(64, 64, (ctx) => {
+    ctx.fillStyle = fg;
+    const tri = (x, dir) => { ctx.beginPath(); ctx.moveTo(x + dir * 14, 32); ctx.lineTo(x - dir * 10, 18); ctx.lineTo(x - dir * 10, 46); ctx.closePath(); ctx.fill(); };
+    if (kind === 'play') tri(34, 1);
+    else if (kind === 'next') { tri(26, 1); ctx.fillRect(40, 18, 6, 28); }
+    else { tri(38, -1); ctx.fillRect(18, 18, 6, 28); }
+  }, { aniso: 4 });
+}
+// il display di un deck: una canvas che si ridisegna quando cambia il disco
+function makeDisplay(deckName) {
+  const c = document.createElement('canvas'); c.width = 320; c.height = 80;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const draw = (name, sub, on, color) => {
+    ctx.fillStyle = '#05080c'; ctx.fillRect(0, 0, 320, 80);
+    ctx.fillStyle = color; ctx.fillRect(0, 0, 8, 80);
+    ctx.fillStyle = on ? '#9af7c2' : '#5d6672'; ctx.font = '700 22px Fustat, system-ui, sans-serif'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.fillText(deckName, 22, 30);
+    ctx.fillStyle = '#f3f2ee'; ctx.font = '600 30px Fustat, system-ui, sans-serif'; ctx.fillText(name, 62, 38);
+    ctx.fillStyle = '#9aa4b0'; ctx.font = '500 20px Fustat, system-ui, sans-serif'; ctx.fillText(sub, 22, 68);
+    tex.needsUpdate = true;
+  };
+  return { tex, draw };
+}
+
 export function djConsole(M, B) {
   const g = new THREE.Group();
-  const TW = 1.26, TH = 0.92, TD = 0.62;
+  const TW = 1.8, TH = 0.92, TD = 0.74;
   mk(rbox(TW, TH, TD, 0.03, 4), M.black, { parent: g, pos: [0, TH / 2, 0] });
   // fronte a doghe con LED del mood alla base
-  for (let i = 0; i < 14; i++) mk(rbox(0.07, TH - 0.14, 0.02, 0.008, 2), M.blackMatte, { parent: g, pos: [-TW / 2 + 0.07 + i * ((TW - 0.14) / 13), TH / 2 + 0.02, TD / 2 + 0.005] });
+  const nStrip = 18;
+  for (let i = 0; i < nStrip; i++) mk(rbox(0.07, TH - 0.14, 0.02, 0.008, 2), M.blackMatte, { parent: g, pos: [-TW / 2 + 0.07 + i * ((TW - 0.14) / (nStrip - 1)), TH / 2 + 0.02, TD / 2 + 0.005] });
   mk(rbox(TW - 0.06, 0.012, 0.012, 0.004, 2), B.ledMood, { parent: g, pos: [0, 0.06, TD / 2 + 0.012], cast: false, receive: false });
   const top = group(g, [0, TH, 0]);
-  // due lettori con il piatto che gira
-  const jogs = [];
-  for (const sx of [-1, 1]) {
-    const d = group(top, [sx * 0.42, 0, 0.02]);
-    mk(rbox(0.34, 0.05, 0.44, 0.015, 3), M.black, { parent: d, pos: [0, 0.025, 0] });
-    mk(rbox(0.3, 0.004, 0.08, 0.002, 2), M.screenSmall, { parent: d, pos: [0, 0.052, -0.15], cast: false });
-    const ring = mk(torus(0.118, 0.006, 8, 48), B.ledMood, { parent: d, pos: [0, 0.056, 0.03], rot: [Math.PI / 2, 0, 0], cast: false, receive: false });
-    void ring;
-    const jog = mk(rcyl(0.11, 0.018, 0.006, 48), B.platter, { parent: d, pos: [0, 0.05, 0.03] });
-    jog.userData.dynamic = true;
-    jogs.push(jog);
-    for (let k = 0; k < 2; k++) mk(rcyl(0.018, 0.012, 0.004, 20), k ? M.startLit : M.coinLit, { parent: d, pos: [-0.12 + k * 0.05, 0.05, 0.19] });
-    // fader del pitch
-    mk(rbox(0.012, 0.004, 0.16, 0.002, 2), M.wallDark, { parent: d, pos: [0.145, 0.051, 0.05] });
+  const controls = [];
+  const proxyMat = M.proxy;
+  const ctl = (parent, size, pos, djc) => {
+    const p = mk(new THREE.BoxGeometry(...size), proxyMat, { parent, pos, cast: false, receive: false, dynamic: true });
+    p.userData.noAO = true; p.userData.djc = djc; controls.push(p); return p;
+  };
+  const capMat = new THREE.MeshStandardMaterial({ color: '#f3f2ee', roughness: 0.4 });
+  const padMat = new THREE.MeshStandardMaterial({ color: '#2a2a30', roughness: 0.5 });
+
+  /* ---- i due giradischi ---- */
+  const decks = [];
+  for (const [k, sx] of [[0, -1], [1, 1]]) {
+    const d = group(top, [sx * 0.58, 0, 0.0]);
+    mk(rbox(0.58, 0.05, 0.64, 0.015, 3), M.black, { parent: d, pos: [0, 0.025, 0] });
+    // piatto che gira + disco
+    const plat = group(d, [0, 0.05, 0.02]); plat.userData.dynamic = true;
+    mk(rcyl(0.172, 0.018, 0.005, 56), M.silver, { parent: plat, pos: [0, 0, 0] });
+    const recMat = new THREE.MeshStandardMaterial({ map: recordTexture(MOOD_LABEL.soft, '2buttons'), roughness: 0.28, metalness: 0.2 });
+    const rec = new THREE.Mesh(new THREE.CylinderGeometry(0.158, 0.158, 0.005, 64), [new THREE.MeshStandardMaterial({ color: '#0c0c10', roughness: 0.4 }), recMat, new THREE.MeshStandardMaterial({ color: '#0c0c10' })]);
+    rec.position.set(0, 0.0205, 0); rec.castShadow = false; rec.receiveShadow = true; plat.add(rec);
+    mk(cyl(0.005, 0.005, 0.03, 10), M.silver, { parent: plat, pos: [0, 0.035, 0], cast: false });
+    // il disco può mancare: quando non c'è, il piatto resta nudo
+    // braccio con testina: gira attorno al suo perno, in alto a destra (a sinistra per il deck B)
+    const arm = group(d, [-sx * 0.235, 0.07, -0.24]); arm.userData.dynamic = true;
+    mk(cyl(0.028, 0.032, 0.03, 20), M.silver, { parent: d, pos: [-sx * 0.235, 0.065, -0.24], cast: false });
+    mk(cyl(0.016, 0.016, 0.03, 16), M.silver, { parent: arm, pos: [0, 0.012, 0] });
+    mk(cyl(0.004, 0.004, 0.31, 8), M.silver, { parent: arm, pos: [sx * 0.015, 0.02, 0.145], rot: [Math.PI / 2, 0, sx * 0.04] });
+    mk(rbox(0.022, 0.012, 0.05, 0.004, 2), M.black, { parent: arm, pos: [sx * 0.026, 0.02, 0.3] });
+    mk(cyl(0.012, 0.012, 0.045, 12), M.black, { parent: arm, pos: [-sx * 0.002, 0.02, -0.06], rot: [Math.PI / 2, 0, 0] });
+    arm.rotation.y = 0;
+    // display
+    const disp = makeDisplay(k ? 'B' : 'A');
+    mk(new THREE.PlaneGeometry(0.27, 0.0675), new THREE.MeshBasicMaterial({ map: disp.tex, toneMapped: false }), { parent: d, pos: [0.0, 0.0515, -0.285], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false });
+    // comandi: precedente, play/stop, successivo
+    const playMat = new THREE.MeshStandardMaterial({ color: '#2a2a30', emissive: '#000000', roughness: 0.4 });
+    const btn = (x, mat, ch, size) => {
+      const b = mk(rcyl(size, 0.016, 0.004, 24), mat, { parent: d, pos: [x, 0.05, 0.275], dynamic: true });
+      mk(new THREE.PlaneGeometry(size * 1.3, size * 1.3), new THREE.MeshBasicMaterial({ map: glyphTexture(ch), transparent: true, toneMapped: false }), { parent: d, pos: [x, 0.0665, 0.275], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false });
+      return b;
+    };
+    btn(-0.16, padMat, 'prev', 0.032); btn(0, playMat, 'play', 0.04); btn(0.16, padMat, 'next', 0.032);
+    ctl(d, [0.09, 0.05, 0.09], [-0.16, 0.07, 0.275], { kind: 'prev', deck: k, label: 'Disco precedente' });
+    ctl(d, [0.11, 0.05, 0.11], [0, 0.07, 0.275], { kind: 'play', deck: k, label: 'Play / Stop' });
+    ctl(d, [0.09, 0.05, 0.09], [0.16, 0.07, 0.275], { kind: 'next', deck: k, label: 'Disco successivo' });
+    ctl(d, [0.4, 0.06, 0.4], [0, 0.085, 0.02], { kind: 'platter', deck: k, label: 'Piatto: play / stop' });
+    // LED del mood sull'anello del piatto
+    mk(torus(0.178, 0.004, 8, 56), B.ledMood, { parent: d, pos: [0, 0.056, 0.02], rot: [Math.PI / 2, 0, 0], cast: false, receive: false });
+    decks.push({ group: d, plat, rec, recMat, arm, disp, playMat, side: sx });
   }
-  // il mixer al centro
-  const mx = group(top, [0, 0, 0.02]);
-  mk(rbox(0.36, 0.06, 0.44, 0.015, 3), M.wallDark, { parent: mx, pos: [0, 0.03, 0] });
-  const xs = [-0.12, -0.04, 0.04, 0.12];
-  const knobGeo = rcyl(0.011, 0.016, 0.004, 18);
-  const knobs = { high: [], low: [], filter: [] };
-  xs.forEach((x) => {
-    const mkKnob = (z, list) => { const k = mk(knobGeo, M.keycap, { parent: mx, pos: [x, 0.06, z] }); mk(rbox(0.002, 0.004, 0.009, 0.001, 1), M.white, { parent: k, pos: [0, 0.0165, -0.006] }); k.userData.dynamic = true; list.push(k); };
-    mkKnob(-0.17, knobs.high); mkKnob(-0.12, knobs.low); mkKnob(-0.07, knobs.filter);
+
+  /* ---- il mixer al centro ---- */
+  const mx = group(top, [0, 0, 0]);
+  mk(rbox(0.46, 0.06, 0.66, 0.015, 3), M.wallDark, { parent: mx, pos: [0, 0.03, 0] });
+  // serigrafie: nomi dei comandi
+  mk(new THREE.PlaneGeometry(0.44, 0.64), new THREE.MeshBasicMaterial({
+    map: canvasTex(704, 1024, (ctx, w, h) => {
+      ctx.scale(2, 2); w /= 2; h /= 2;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#cfd3da'; ctx.font = '600 17px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      [['HI', -0.15], ['LO', -0.05], ['FILTER', 0.05], ['ECHO', 0.15]].forEach(([t, x]) => ctx.fillText(t, w / 2 + x / 0.44 * w, 62));
+      ctx.fillText('A', w / 2 - 0.07 / 0.44 * w, 120); ctx.fillText('B', w / 2 + 0.07 / 0.44 * w, 120);
+      ctx.font = '600 15px Fustat, system-ui, sans-serif'; ctx.fillText('A', w / 2 - 0.15 / 0.44 * w, 404); ctx.fillText('B', w / 2 + 0.15 / 0.44 * w, 404);
+      ctx.fillText('CROSSFADER', w / 2, 462);
+      ctx.strokeStyle = 'rgba(207,211,218,0.5)'; ctx.lineWidth = 2;
+      for (const x of [-0.07, 0.07]) { const px = w / 2 + x / 0.44 * w; for (let i = 0; i <= 8; i++) { const y = 150 + i * 25; ctx.beginPath(); ctx.moveTo(px + 18, y); ctx.lineTo(px + 26, y); ctx.stroke(); } }
+    }, { aniso: 4 }), transparent: true, toneMapped: false,
+  }), { parent: mx, pos: [0, 0.0615, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false });
+  // manopole del master
+  const knobGeo = rcyl(0.018, 0.02, 0.005, 22);
+  const knobs = {};
+  [['high', -0.15], ['low', -0.05], ['filter', 0.05], ['echo', 0.15]].forEach(([key, x]) => {
+    const kn = mk(knobGeo, M.keycap, { parent: mx, pos: [x, 0.06, -0.2] });
+    mk(rbox(0.003, 0.004, 0.014, 0.001, 1), M.white, { parent: kn, pos: [0, 0.0205, -0.008] });
+    kn.userData.dynamic = true; knobs[key] = kn;
+    ctl(mx, [0.07, 0.06, 0.07], [x, 0.075, -0.2], { kind: 'knob', key, label: { high: 'Alti', low: 'Bassi', filter: 'Filtro', echo: 'Eco' }[key] });
   });
-  // fader di canale: si muovono con quelli del mixer vero
-  const faders = xs.map((x) => {
-    mk(rbox(0.006, 0.003, 0.12, 0.001, 1), M.black, { parent: mx, pos: [x, 0.061, 0.06] });
-    const f = mk(rbox(0.022, 0.016, 0.014, 0.004, 2), M.white, { parent: mx, pos: [x, 0.068, 0.06] });
-    f.userData.dynamic = true;
-    return f;
+  // fader di canale: 1 = in alto (verso il DJ), 0 = in basso
+  const FZ0 = 0.12, FZ1 = -0.1; // z a valore 0 e a valore 1
+  const faders = [];
+  [[0, -0.07], [1, 0.07]].forEach(([k, x]) => {
+    mk(rbox(0.008, 0.003, Math.abs(FZ0 - FZ1) + 0.04, 0.001, 1), M.black, { parent: mx, pos: [x, 0.062, (FZ0 + FZ1) / 2] });
+    const f = mk(rbox(0.032, 0.018, 0.02, 0.005, 2), capMat, { parent: mx, pos: [x, 0.07, FZ0] });
+    mk(rbox(0.026, 0.002, 0.003, 0.0005, 1), M.black, { parent: f, pos: [0, 0.0095, 0] });
+    f.userData.dynamic = true; f.userData.z0 = FZ0; f.userData.z1 = FZ1;
+    faders.push(f);
+    ctl(mx, [0.08, 0.05, 0.3], [x, 0.075, (FZ0 + FZ1) / 2], { kind: 'fader', deck: k, label: k ? 'Volume deck B' : 'Volume deck A', a: new THREE.Vector3(x, 0.07, FZ0), b: new THREE.Vector3(x, 0.07, FZ1) });
   });
-  const xf = mk(rbox(0.014, 0.016, 0.022, 0.004, 2), M.white, { parent: mx, pos: [0, 0.068, 0.18] });
-  mk(rbox(0.14, 0.003, 0.006, 0.001, 1), M.black, { parent: mx, pos: [0, 0.061, 0.18] });
-  // colonne di LED dei misuratori
-  const ledGeo = new THREE.BoxGeometry(0.008, 0.003, 0.006);
-  const leds = new THREE.InstancedMesh(ledGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), 4 * 8);
+  // crossfader
+  const XZ = 0.235, XA = -0.11, XB = 0.11;
+  mk(rbox(Math.abs(XB - XA) + 0.04, 0.003, 0.008, 0.001, 1), M.black, { parent: mx, pos: [0, 0.062, XZ] });
+  const xf = mk(rbox(0.02, 0.018, 0.034, 0.005, 2), capMat, { parent: mx, pos: [0, 0.07, XZ] });
+  mk(rbox(0.003, 0.002, 0.026, 0.0005, 1), M.black, { parent: xf, pos: [0, 0.0095, 0] });
+  xf.userData.dynamic = true; xf.userData.x0 = XA; xf.userData.x1 = XB;
+  ctl(mx, [0.3, 0.05, 0.08], [0, 0.075, XZ], { kind: 'xfade', label: 'Crossfader', a: new THREE.Vector3(XA, 0.07, XZ), b: new THREE.Vector3(XB, 0.07, XZ) });
+  // misuratori a LED: due colonne da 8 accanto ai fader (A a sinistra, B a destra)
+  const ledGeo = new THREE.BoxGeometry(0.012, 0.003, 0.009);
+  const leds = new THREE.InstancedMesh(ledGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), 2 * 8);
   const mtx = new THREE.Matrix4();
   const off = new THREE.Color('#1c1d22');
-  xs.forEach((x, c) => { for (let k = 0; k < 8; k++) { mtx.makeTranslation(x + 0.02, 0.0615, 0.11 - k * 0.012); leds.setMatrixAt(c * 8 + k, mtx); leds.setColorAt(c * 8 + k, off); } });
+  [-0.165, 0.165].forEach((x, c) => { for (let k = 0; k < 8; k++) { mtx.makeTranslation(x, 0.0625, 0.125 - k * 0.032); leds.setMatrixAt(c * 8 + k, mtx); leds.setColorAt(c * 8 + k, off); } });
   leds.castShadow = false; leds.receiveShadow = false;
   mx.add(leds);
-  // cuffie e una cassa alta accanto
-  const spk = group(g, [0.95, 0, -0.05]);
-  mk(rbox(0.38, 1.12, 0.36, 0.03, 4), M.black, { parent: spk, pos: [0, 0.56, 0] });
-  const woofer = group(spk, [0, 0.42, 0.181]);
+
+  // cassa alta accanto, con il woofer che pulsa sui bassi
+  const spk = group(g, [1.22, 0, -0.05]);
+  mk(rbox(0.4, 1.14, 0.38, 0.03, 4), M.black, { parent: spk, pos: [0, 0.57, 0] });
+  const woofer = group(spk, [0, 0.42, 0.191]);
   mk(torus(0.13, 0.014, 10, 40), M.blackMatte, { parent: woofer });
   const cone = mk(lathe([[0, 0.05], [0.04, 0.045], [0.12, 0.0], [0.125, 0.0]], 40), B.cone, { parent: woofer, rot: [Math.PI / 2, 0, 0] });
   cone.userData.dynamic = true;
   mk(sph(0.035, 20, 14), B.rubber, { parent: woofer, pos: [0, 0, 0.03], scale: [1, 1, 0.6] });
-  const tweet = group(spk, [0, 0.86, 0.181]);
+  const tweet = group(spk, [0, 0.86, 0.191]);
   mk(torus(0.06, 0.01, 8, 32), M.blackMatte, { parent: tweet });
   mk(sph(0.03, 16, 12), M.silver, { parent: tweet, scale: [1, 1, 0.5] });
   woofer.userData.dynamic = true;
-  g.userData = { jogs, knobs, faders, xf, leds, woofer, cone, ledCount: 8, top };
+
+  // disco e display di un deck, quando cambia la base
+  const paintDeck = (k, tr, playing) => {
+    const D = decks[k];
+    const col = MOOD_LABEL[tr.mood] || MOOD_LABEL.soft;
+    if (D.recMat.map) D.recMat.map.dispose();
+    D.recMat.map = recordTexture(col, tr.name); D.recMat.needsUpdate = true;
+    D.disp.draw(tr.name, `${tr.genre} · ${tr.bpm} BPM`, playing, col);
+  };
+  g.userData = { decks, controls, knobs, faders, xf, leds, woofer, cone, ledCount: 8, top, mx, paintDeck, size: { TW, TH, TD } };
   return g;
 }
