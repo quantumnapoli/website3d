@@ -691,14 +691,16 @@ Cosa è cambiato:
 | Cocktail | Bottiglie | Altro |
 |---|---|---|
 | Negroni | Gin Mare, Martini Rosso, Campari | arancia |
-| Spritz | Mionetto Prosecco, Aperol | soda, arancia |
+| Spritz | San Martino Prosecco, Aperol | soda, arancia |
 | Gin Tonic | Gin Mare, Fever-Tree Indian Tonic | lime |
-| Hugo Spritz | Mionetto Prosecco, St-Germain | soda, menta |
+| Hugo Spritz | San Martino Prosecco, St-Germain | soda, menta |
 | Margarita | Patrón Silver, Cointreau | lime |
 | Espresso Martini | Absolut Vodka, Kahlúa | espresso, chicchi di caffè |
 | Boulevardier | Jack Daniel's (o un bourbon: Jim Beam), Martini Rosso, Campari | arancia |
 | Jack e Coca | Jack Daniel's, Coca-Cola | lime |
 | Mojito | Bacardí Carta Blanca | lime, zucchero di canna, soda, menta |
+
+(Aggiornata alla ventesima richiesta: il prosecco è il San Martino della foto, non più Mionetto.)
 
 ## Diciottesima richiesta (testuale)
 
@@ -918,7 +920,49 @@ Limiti rimasti: nella vista d'insieme restano ~850 draw call (bar e console DJ s
 ognuno si clicca o si anima); 16 luci attive, due delle quali ad area, pesano su ogni pixel; il video del portfolio si
 ricarica sulla GPU a ogni fotogramma.
 
+## Ventesima richiesta (testuale)
+
+(dieci foto di bottiglie, mandate come file: San Martino Prosecco, Kahlúa, Absolut Vodka, Bacardí Carta Blanca,
+Cointreau, St-Germain, Sabatini 0.0, Moskovskaya, un'immagine con quattro gin italiani affiancati — Sabatini Gin,
+Old Tom Gin Winestillery, Grand Tour, Ginepraio — e Roku Gin. Unica parola scritta, dopo la prima foto:)
+
+> prosecco
+
+Cosa è cambiato:
+- **Sei bottiglie del menu ora vengono dalle foto**, come già Aperol, Campari, Gin Mare, Martini Rosso e Jack
+  Daniel's: prosecco (il San Martino della foto al posto di Mionetto), Kahlúa, Absolut, Bacardí, Cointreau (quadrata)
+  e St-Germain. Sagoma misurata sulla foto, grafica dalla foto srotolata sul cilindro. Le ricette non cambiano.
+- **Sette bottiglie nuove solo in vetrina** (non entrano nelle ricette): Roku Gin (sezione esagonale), Sabatini Gin,
+  Sabatini 0.0, Old Tom Gin Winestillery, Grand Tour, Ginepraio e Moskovskaya. Il gin dei cocktail resta Gin Mare.
+- Restano disegnate in codice solo Patrón Silver, Fever-Tree e Coca-Cola: le loro foto non sono arrivate.
+- **Vetro chiaro.** Dove la foto mostra vetro trasparente la pelle è trasparente e dentro c'è il liquido; le etichette
+  di carta restano opache (zone `solid` nello script). Queste bottiglie si disegnano in due passaggi (prima le parti
+  piene, che scrivono la profondità, poi il velo del vetro): senza, una bottiglia della fila dietro copriva
+  l'etichetta di quella davanti. Vale anche per Aperol, Campari e Gin Mare, che avevano lo stesso difetto.
+- **Peso.** Le pelli nuove sono "a fronte largo" (il fronte occupa l'80% della larghezza, il 70% per le quadrate),
+  quindi bastano texture larghe la metà (512 o 256 px). Ogni pelle ha anche una versione a metà lato (`-s.webp`) che
+  i telefoni caricano al posto di quella piena, comprese le cinque di prima. Tolti i disegni in canvas delle etichette
+  non più usate.
+- **Misure provvisorie**, tipiche del formato, in `PHOTO` (`models/bottles.js`): prosecco 30,5 cm, Kahlúa 25,
+  Absolut 22,5, Bacardí 29,5, Cointreau 23,5, St-Germain 31, Roku 20,5, Sabatini 22, Sabatini 0.0 22, Old Tom 23,5,
+  Grand Tour 22,5, Ginepraio 21, Moskovskaya 30. Si correggono quando arrivano le misure vere.
+- **Limiti delle foto.** Kahlúa è 155×310 px e ha il tappo tagliato dal bordo: il tappo è prolungato ripetendo la
+  zigrinatura nera che si vede, e da vicino l'etichetta è sgranata. Absolut, Moskovskaya, Sabatini 0.0 e St-Germain
+  sono sotto i 600 px di altezza: bene sulle mensole, morbide da molto vicino. I quattro gin vengono da un collage su
+  fondo arancio: il vetro lì è reso bianco, quindi nel 3D è trasparente come per le foto su fondo bianco.
+- `scripts/2buttons-loft/bottle-skins.py` rifà pelli e profili: `SRC=cartella/ python3 scripts/2buttons-loft/bottle-skins.py [chiave]`.
+  Le foto originali non stanno nella repo.
+
 ## Verifiche
+
+- **Ventesima richiesta:** `test-sites` passa. Screenshot guardati uno per uno su desktop (1440×900) e nel profilo telefono
+  (390×844): mensole intere, tre tratti di mensola da vicino, fila sul cappello, bottiglie di servizio sul mobile;
+  nessun errore in console. Spritz ed Espresso Martini preparati con le bottiglie nuove (prosecco, Aperol, vodka,
+  Kahlúa): versata e drink finito, nessun errore. Stessa misura dei frame sul profilo telefono prima e dopo
+  (`perf-mobile.mjs --only=frame`): JavaScript per frame invariato (vista d'insieme 15,8 → 16,1 ms, bar 9,8 → 7,7 ms,
+  dentro lo scarto tra una prova e l'altra), chiamate di disegno invariate. I triangoli della vista bar erano saliti
+  del 3–7% per il doppio passaggio dei vetri chiari: tolto il liquido interno dalle bottiglie in vetrina per
+  compensare (misura non ripetuta dopo questa ultima modifica). Non provato su un telefono vero.
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.
 - Ottavo giro: giro completo di `check-immersive` dopo il deploy: 58 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: il clic sul libro apre il tastierino, il codice sbagliato è respinto, 2222 apre libreria e porta WC, Esc richiude. `test-sites` passa.
@@ -1017,5 +1061,6 @@ ricarica sulla GPU a ogni fotogramma.
 - Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
-- In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`).
+- In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`); le foto di Patrón Silver e
+  Fever-Tree, una foto più grande e intera del Kahlúa, le misure vere delle bottiglie.
 - Idee successive: portfolio ampliabile senza toccare il 3D (gli array `WORK` e `LAB` in `main.js`).
