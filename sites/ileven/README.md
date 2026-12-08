@@ -726,6 +726,28 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   del video (readyState, errore, play() riuscito o rifiutato, tempo), le misure dello schermo e del prologo e gli
   errori JS (`js/debug.js`, caricato solo con `?debug`). Serve a leggere da uno screenshot cosa fa Safari su iPhone.
 
+### Hero: sosta con accensione, richiami sul segno; via il pulsante del suono dal prologo; foro del puntatore (richieste del committente)
+
+- Tolto il pulsante "Suono attivo / Attiva il suono" dal prologo: il suono si gestisce dall'icona nella barra (e dal
+  tasto S), come nel resto del sito.
+- Il foro che il puntatore apre nel segno di particelle è più stretto: raggio da 0,95 a 0,52 e spinta ridotta
+  (0,55 → 0,34; su telefono 0,4 → 0,26). Si vede che il campo reagisce, senza svuotare il segno.
+- Quando si arriva alla hero non sparisce più al primo scroll: la hero **resta ferma per 0,6 schermate** (0,45 su
+  telefono; la sezione "Chi siamo" ha un margine pari, `.js .about` in style.css). Durante la sosta il segno ruota verso
+  chi guarda e si avvicina un poco (`state.markTurn`), e all'arrivo si accende: il campo vibra e le bande di luce
+  corrono più forti, poi si calma (`state.ignite`, legato all'intro della hero). Poi riparte l'uscita di sempre:
+  la camera entra tra le due barre.
+- Tre richiami agganciati a punti veri del segno, come in un disegno tecnico: "01 Database", "02 Infrastrutture",
+  "03 Piattaforme applicative" (le tre cose già dette nella frase sotto il titolo, nessun dato nuovo). Linea sottile
+  dal punto del segno all'etichetta, che segue il segno mentre ruota e sparisce all'uscita. Solo desktop: su telefono
+  lo spazio accanto al segno non c'è e restano rotazione e accensione. I punti sono calcolati sulle particelle
+  del segno (`field.markAnchors()`).
+- Immagine di condivisione (`media/og.jpg`, 1200×630) rifatta in italiano: fotogramma del video (il server con il
+  segno //), logo, "Consulenza tecnologica · Napoli, dal 2005" e "Sistemi che non si fermano." come nella hero.
+  Aggiunti `og:image:width`, `og:image:height` e `og:image:alt`. Nota: `og:image` punta ancora a
+  `https://www.ileven.net/media/og.jpg`, quindi l'anteprima nuova compare solo quando il sito è su quel dominio.
+- Il nome `window.__ileven` è dei test (stato condiviso): la diagnostica `?debug` ora usa `window.__ileDbg`.
+
 ## Checklist
 
 - [x] Un solo video, il prologo in piano sequenza (`check-video.sh`: nessun taglio); il resto è rendering procedurale in tempo reale

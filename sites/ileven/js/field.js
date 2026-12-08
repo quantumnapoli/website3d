@@ -243,6 +243,10 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       if (mobile && state.markY != null) { r.y = state.markY; r.sc = 0.52; }
       // uscita dalla hero: la camera entra tra le due barre
       // anche alla fine del prologo la camera è tra le due barre (state.pro), poi arretra
+      // sosta nella hero (state.markTurn 0..1): il segno ruota verso chi guarda e si avvicina un poco
+      const mt = ease(state.markTurn || 0);
+      r.ry = lerp(r.ry, 0, mt * 0.9);
+      r.cz = lerp(r.cz, r.cz - (mobile ? 0.6 : 1.1), mt);
       const h = ease(Math.max(state.hero, state.pro || 0));
       r.cz = lerp(r.cz, mobile ? 3.4 : 3.2, h);
       r.x = lerp(r.x, mobile ? 0 : 0.6, h);
@@ -328,7 +332,8 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     const tx = lerp(A.x, B.x, e), ty = lerp(A.y, B.y, e);
     const trx = lerp(A.rx, B.rx, e), tryy = lerp(A.ry, B.ry, e);
     const tsc = lerp(A.sc, B.sc, e), tcz = lerp(A.cz, B.cz, e), sway = lerp(A.sway, B.sway, e);
-    uniforms.uChaos.value = lerp(A.chaos, B.chaos, f);
+    uniforms.uChaos.value = lerp(A.chaos, B.chaos, f) + (reduced ? 0 : (state.ignite || 0) * 0.55);
+    uniforms.uPulse.value = reduced ? 0 : 1 + (state.ignite || 0) * 2.4 + (state.markTurn || 0) * 0.6;
 
     // segno frontale e fermo (prologo): niente oscillazione né parallasse del puntatore, e nessun ritardo
     const calm = state.fit && state.fit.flat ? (state.fit.mix ?? 1) : 0;
@@ -358,7 +363,7 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
       group.worldToLocal(hit);
       uniforms.uPtr.value.copy(hit);
     }
-    uniforms.uPtrF.value = ptr.active * (mobile ? 0.4 : 0.55) * (reduced ? 0.4 : 1) / cur.sc * (1 - Math.min(1, Math.abs(state.pull || 0)));
+    uniforms.uPtrF.value = ptr.active * (mobile ? 0.26 : 0.34) * (reduced ? 0.4 : 1) / cur.sc * (1 - Math.min(1, Math.abs(state.pull || 0)));
     // velocità di scroll (già smorzata da main.js), gravità, failover: valori scritti da main.js nello stato
     uniforms.uVel.value = reduced ? 0 : (state.vel || 0);
     uniforms.uPull.value = state.pull || 0;
@@ -369,7 +374,8 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     uniforms.uGate.value = reduced ? 0 : (state.gate || 0);
     uniforms.uGateZ.value = state.gateZ || 0;
     if (!mobile && state.gate > 0) uniforms.uGateX.value = state.gateX;
-    uniforms.uPtrR.value = 0.95 / cur.sc;
+    // il varco aperto dal puntatore: stretto, quanto basta a vedere che il campo reagisce (prima era quasi il doppio)
+    uniforms.uPtrR.value = 0.52 / cur.sc;
 
     // evidenziazione di un nodo (hover su un partner)
     const hiT = state.hi >= 0 ? (state.hiR || 0.75) : 0;
@@ -395,12 +401,30 @@ export async function createField({ canvas, state, mobile, reduced, logoUrl, tie
     return [((px / innerWidth) * 2 - 1) * hh * (innerWidth / innerHeight), -((py / innerHeight) * 2 - 1) * hh, 0];
   }
 
+  // tre punti veri del segno (particelle, non pulviscolo) per i richiami della hero: cima della barra destra,
+  // piede della barra sinistra, fianco esterno della barra sinistra a metà altezza
+  let anchors = null;
+  function markAnchors() {
+    if (anchors) return anchors;
+    const { p, c } = shapes[1];
+    let top = -1e9, bot = 1e9, side = 1e9, iT = 0, iB = 0, iS = 0;
+    for (let i = 0; i < N; i++) {
+      if (c[i] < 0 || Math.abs(p[i * 3 + 2]) > 0.3) continue;
+      const x = p[i * 3], y = p[i * 3 + 1], d = 0.3 * x + y;
+      if (d > top) { top = d; iT = i; }
+      if (d < bot) { bot = d; iB = i; }
+      if (Math.abs(y) < 0.4 && x < side) { side = x; iS = i; }
+    }
+    const pt = (i) => [p[i * 3], p[i * 3 + 1], 0];
+    return (anchors = [pt(iT), pt(iB), pt(iS)]);
+  }
+
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); document.documentElement.classList.add('no-webgl'); });
   window.addEventListener('pagehide', () => { geo.dispose(); mat.dispose(); renderer.dispose(); });
 
   return {
     hubs: S.HUBS,
-    project, screenToWorld, setConstellation, halfH,
+    project, screenToWorld, setConstellation, halfH, markAnchors,
     setActive: (v) => { active = !!v; if (active) clock.getDelta(); },
     rev: THREE.REVISION,
     get count() { return drawN; },

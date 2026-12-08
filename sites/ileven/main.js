@@ -217,6 +217,12 @@ if (!reduced) {
     .from('.hero__cta > *', { y: 20, autoAlpha: 0, duration: 1, stagger: 0.08 }, 0.8)
     .from('.hero__foot', { autoAlpha: 0, duration: 1.2 }, 1.1);
   if (!withPro) heroIntro.from('.nav', { y: -20, autoAlpha: 0, duration: 1 }, 0.4);
+  // all'arrivo il segno si accende: il campo vibra, le bande di luce corrono più forti, poi si calma;
+  // intanto compaiono i richiami (vedi "hero: richiami sul segno")
+  heroIntro
+    .fromTo(state, { ignite: 0 }, { ignite: 1, duration: 0.35, ease: 'power2.out', immediateRender: false }, 0.1)
+    .to(state, { ignite: 0, duration: 2.4, ease: 'power2.inOut' }, 0.45)
+    .add(() => hudShow(), 0.9);
 }
 
 /* ---------------- reveal generici ---------------- */
@@ -278,7 +284,7 @@ if (pro) {
   // iPhone prima dello sblocco) si vede l'immagine, mai il nero
   const stage = $('[data-prologue-stage]');
   stage.style.background = `#060a12 url("${vid.poster}") center / cover no-repeat`;
-  window.__ileven = { st: () => proST, play: '' }; // per js/debug.js (?debug)
+  window.__ileDbg = { st: () => proST, play: '' }; // per js/debug.js (?debug)
   // riquadro del segno nell'ultimo fotogramma (1920x1080: x 702..1224, y 232..789), in frazioni (x0, y0, x1, y1);
   // nel taglio verticale (crop 810x1080 da x 555) x' = (x - 555) / 810
   const BOX = tall ? [0.1815, 0.2148, 0.8259, 0.7306] : [0.3656, 0.2148, 0.6375, 0.7306];
@@ -311,8 +317,8 @@ if (pro) {
   const unlock = () => {
     if (unlocked) return;
     const pr = vid.play();
-    window.__ileven.play = 'in corso';
-    if (pr && pr.then) pr.then(() => { unlocked = true; vid.pause(); window.__ileven.play = 'ok'; }, (e) => { window.__ileven.play = 'rifiutato: ' + e.name; });
+    window.__ileDbg.play = 'in corso';
+    if (pr && pr.then) pr.then(() => { unlocked = true; vid.pause(); window.__ileDbg.play = 'ok'; }, (e) => { window.__ileDbg.play = 'rifiutato: ' + e.name; });
     else { unlocked = true; vid.pause(); }
   };
   if (matchMedia('(pointer: coarse)').matches) {
@@ -400,13 +406,23 @@ if (pro) {
 
 /* ---------------- 01 hero: la camera entra tra le due barre ---------------- */
 const hero = $('#top');
+// sosta: per HOLD schermate la hero resta ferma (la sezione dopo ha un margine pari, vedi .about in style.css);
+// intanto il segno si gira verso chi guarda e compaiono i richiami. Poi l'uscita: la camera entra tra le barre
+const HOLD = mobile ? 0.45 : 0.6;
+const holdPx = () => window.innerHeight * HOLD;
 ScrollTrigger.create({
-  trigger: hero, start: 'top top', end: '+=100%', pin: true, pinSpacing: false, refreshPriority: 10,
-  onUpdate: (self) => { state.hero = self.progress; },
+  trigger: hero, start: 'top top', end: () => `+=${window.innerHeight + holdPx()}`, pin: true, pinSpacing: false, refreshPriority: 10,
+  onUpdate: (self) => {
+    const d = self.progress * (1 + HOLD);
+    state.markTurn = clamp01(d / HOLD);
+    state.hero = clamp01(d - HOLD);
+  },
 });
 if (!reduced) {
-  gsap.to('.hero__inner', { yPercent: -18, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: '+=70%', scrub: true } });
-  gsap.to('.hero__foot', { autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: '+=25%', scrub: true } });
+  gsap.to('.hero__inner', { yPercent: -18, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: () => `top+=${holdPx()} top`, end: '+=70%', scrub: true, invalidateOnRefresh: true } });
+  gsap.to('.hero__foot', { autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: hero, start: () => `top+=${holdPx()} top`, end: '+=25%', scrub: true, invalidateOnRefresh: true } });
+  // durante la sosta il testo sale appena: lo scroll si sente anche se la hero resta
+  gsap.to('.hero__inner', { y: () => -window.innerHeight * 0.05, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: () => `+=${holdPx()}`, scrub: true, invalidateOnRefresh: true } });
 }
 
 /* ---------------- 02 chi siamo: taglio obliquo, carta chiara ---------------- */
@@ -785,7 +801,7 @@ if (!reduced) {
     springs('.console__chips button', { y: -3 }, 0.92);
     springs('.partner__link, .footer__cols a', { x: 4 }, 0.95);
     springs('.services__tabs [role="tab"] span, .area__more i', { x: 3, scale: 1.15 }, 0.9);
-    springs('.prologue__sound, .prologue__skip, .footer__cli button', { y: -2 }, 0.94);
+    springs('.prologue__skip, .footer__cli button', { y: -2 }, 0.94);
   }
   // pulsanti grandi: si schiacciano alla pressione e tornano con un rimbalzo
   $$('.btn, .drill__btn').forEach((el) => {
@@ -894,6 +910,50 @@ if (!reduced) {
       Object.assign(tp, { x: r.left - RAD, y: r.top + r.height / 2, on: 1 });
       typeLive = true;
       gsap.to(tp, { x: r.right + RAD, duration: 1.8, ease: 'power1.inOut', onComplete: () => { tp.on = 0; } });
+    });
+  });
+}
+
+/* ---------------- hero: richiami sul segno ---------------- */
+// tre etichette (database, infrastrutture, piattaforme applicative: la frase sotto il titolo) agganciate a punti
+// veri del segno di particelle. Entrano all'arrivo, seguono il segno mentre si gira e se ne vanno con l'uscita
+const hudMark = $('[data-hud]');
+const hudTags = $$('[data-hud-tag]', hudMark), hudLines = $$('[data-hud-line]', hudMark);
+// direzione dell'etichetta rispetto al punto (px): tutte verso sinistra, nello spazio vuoto accanto al segno
+const HUD_OFF = [[-64, -24], [-80, 46], [-72, 78]];
+const hudIn = { v: 0 };
+let hudOn = false;
+function hudShow() {
+  if (hudOn || reduced || !hudMark) return;
+  hudOn = true;
+  gsap.to(hudIn, { v: 1, duration: 1.4, ease: 'expo.out' });
+  hudTags.forEach((el, i) => decode(el.lastChild, el.lastChild.textContent, 0.6 + i * 0.15));
+}
+if (hudMark && !reduced && !mobile) { // su telefono lo spazio accanto al segno non c'è: restano rotazione e accensione
+  gsap.ticker.add(() => {
+    if (!field || !field.markAnchors || state.s > 1.2 || state.s < 0.8) { hudMark.style.opacity = '0'; return; }
+    // fuori dalla hero o in uscita (camera tra le barre) i richiami spariscono
+    const vis = hudIn.v * (1 - sstep(0, 0.12, state.hero)) * (state.fit ? 1 - (state.fit.mix ?? 1) : 1);
+    hudMark.style.opacity = vis.toFixed(3);
+    if (vis < 0.01) return;
+    const hr = hero.getBoundingClientRect();
+    const A = field.markAnchors();
+    const draw = hudIn.v;
+    A.forEach((a, i) => {
+      const q = field.project(a);
+      const ax = q.x - hr.left, ay = q.y - hr.top;
+      const [ox, oy] = HUD_OFF[i];
+      const ex = ax + ox * draw, ey = ay + oy * draw;
+      const ln = hudLines[i];
+      ln.setAttribute('x1', ax.toFixed(1)); ln.setAttribute('y1', ay.toFixed(1));
+      ln.setAttribute('x2', ex.toFixed(1)); ln.setAttribute('y2', ey.toFixed(1));
+      const el = hudTags[i];
+      const w = el.offsetWidth;
+      // l'etichetta sta oltre la fine della linea, dal lato verso cui punta
+      const tx = Math.max(14, ox < 0 ? ex - w - 10 : ex + 10), ty = Math.max(96, Math.min(hr.height - 80, ey - 6));
+      el.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
+      el.style.setProperty('--ax', `${(ax - tx).toFixed(1)}px`);
+      el.style.setProperty('--ay', `${(ay - ty).toFixed(1)}px`);
     });
   });
 }

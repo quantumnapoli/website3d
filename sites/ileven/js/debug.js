@@ -18,7 +18,7 @@
       box.style.cssText = 'position:fixed;left:6px;right:6px;top:env(safe-area-inset-top,0);z-index:99999;margin:0;padding:8px;background:rgba(0,0,0,.82);color:#9f9;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:none';
       document.body.appendChild(box);
     }
-    var v = document.querySelector('[data-prologue-video]'), p = document.querySelector('[data-prologue]'), I = window.__ileven || {};
+    var v = document.querySelector('[data-prologue-video]'), p = document.querySelector('[data-prologue]'), I = window.__ileDbg || {};
     var vv = window.visualViewport;
     var cue = document.querySelector('.prologue__cue');
     var lines = [
