@@ -2078,6 +2078,49 @@ async function start() {
     const dist = Math.max(h / (fill * 2 * th), w / (fill * 2 * th * asp));
     return { pos: c.clone().addScaledVector(n, dist), look: c, fov };
   }
+  // davanti allo schermo non deve restare niente (la stecca nel suo supporto, una persona che passa):
+  // finché lo si guarda da vicino, ciò che sta tra la camera e lo schermo sparisce, poi ricompare
+  const view = { obj: null, hid: new Set(), t: 0, fr: new THREE.Frustum(), k: Array.from({ length: 8 }, () => new THREE.Vector3()), c: [0, 1, 2, 3].map(() => new THREE.Vector3()), n: new THREE.Vector3() };
+  const viewWhole = () => [Z.method.cue, Z.strategy.person, Z.mind.person].filter(Boolean);
+  // la piramide che va dall'occhio ai quattro angoli dello schermo (fermandosi qualche centimetro prima della cornice):
+  // quello che ci entra copre lo schermo. Le persone e la stecca spariscono intere, il resto solo se è un pezzo piccolo
+  function viewScan(o) {
+    const found = new Set(), [w, h] = [o.geometry.parameters.width, o.geometry.parameters.height], E = camera.position, C = view.c;
+    o.updateWorldMatrix(true, false);
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([x, y], k) => C[k].set(x * w / 2, y * h / 2, 0).applyMatrix4(o.matrixWorld));
+    const n = view.n.set(0, 0, 1).transformDirection(o.matrixWorld), P = view.fr.planes;
+    const mid = C[0].clone().add(C[2]).multiplyScalar(0.5).addScaledVector(n, 0.06);
+    for (let k = 0; k < 4; k++) {
+      P[k].setFromCoplanarPoints(E, C[k], C[(k + 1) % 4]);
+      if (P[k].distanceToPoint(mid) < 0) P[k].negate();
+    }
+    P[4].setFromNormalAndCoplanarPoint(n, mid); P[5].copy(P[4]);
+    const whole = viewWhole(), owner = (m) => { for (let q = m; q; q = q.parent) if (whole.includes(q)) return q; return null; };
+    scene.traverseVisible((m) => {
+      if (!m.isMesh || m === o) return;
+      const g = owner(m);
+      if (g && found.has(g)) return;
+      // il riquadro dell'oggetto, girato come l'oggetto: è fuori se tutti gli otto spigoli stanno oltre uno stesso piano
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      const b = m.geometry.boundingBox, K = view.k;
+      for (let q = 0; q < 8; q++) K[q].set(q & 1 ? b.max.x : b.min.x, q & 2 ? b.max.y : b.min.y, q & 4 ? b.max.z : b.min.z).applyMatrix4(m.matrixWorld);
+      if (!g && K[0].distanceTo(K[7]) > 1.8) return;
+      for (let p = 0; p < 5; p++) { let out = true; for (let q = 0; q < 8 && out; q++) if (P[p].distanceToPoint(K[q]) >= 0) out = false; if (out) return; }
+      found.add(g || m);
+    });
+    return found;
+  }
+  function viewTick(dt) {
+    const near = view.obj && ((hold.i >= 0 && hold.cam.k > 0.55) || (scr.on && camera.position.distanceTo(scr.at) < 0.5));
+    if (!near) { if (view.hid.size) { for (const g of view.hid) g.visible = true; view.hid.clear(); } if (!scr.on && hold.i < 0) view.obj = null; return; }
+    view.t -= dt; if (view.t > 0) return;
+    view.t = 0.3;
+    for (const g of view.hid) g.visible = true;
+    const now = viewScan(view.obj);
+    for (const g of view.hid) if (!now.has(g)) g.visible = true;
+    for (const g of now) g.visible = false;
+    view.hid = now;
+  }
   // "modalità schermo": il pannello si fa da parte e resta un solo bottone per tornare indietro
   const scr = { on: false, at: new THREE.Vector3(), zone: 'mind' }, scrBack = $('.js-scrback');
   function screenMode(on, P, zone) {
@@ -2114,6 +2157,7 @@ async function start() {
     gsap.set(holdRing, { x, y }); ringOn = false; ringShow(true);
     holdRing.classList.add('is-hold');
     setHover(null);
+    view.obj = o; view.t = 0;
     worlds.preload(i);
     sfx.unlock();
     hold.snd = sfx.holdStart ? sfx.holdStart(state.mood) : null;
@@ -2155,6 +2199,7 @@ async function start() {
     const P = screenPose(o);
     hold.cam.pos.copy(P.pos); hold.cam.look.copy(P.look); hold.cam.fov = P.fov;
     screenMode(true, P, holdZone[holdOf.get(o)]); scr.focus = true;
+    view.obj = o; view.t = 0;
     if (holdOf.get(o) === 0) runCode();
     loadZone(holdZone[holdOf.get(o)]);
     gsap.to(hold.cam, { k: 1, duration: reducedMotion ? 0.01 : 1.0, ease: 'power2.inOut', overwrite: true, onComplete: () => {
@@ -2530,6 +2575,7 @@ async function start() {
     // tenendo premuto uno schermo la camera gli si avvicina (e torna indietro lasciando)
     const hk = hold.cam.k;
     if (hk > 0.0001) { const e = hk; cur.pos.lerp(hold.cam.pos, e); cur.look.lerp(hold.cam.look, e); cur.fov += (hold.cam.fov - cur.fov) * e; }
+    viewTick(dt);
     // al flipper, dal posto del giocatore
     if (pinCam.k > 0.0001) { const e = pinCam.k; cur.pos.lerp(pinCam.pos, e); cur.look.lerp(pinCam.look, e); cur.fov += (pinCam.fov - cur.fov) * e; }
     // nel bagno segreto (se intanto si va altrove, si esce)
@@ -2628,9 +2674,10 @@ async function start() {
     if (nearBar) barman.update(dt, camera);
     // Massimo alla console finché la console è aperta (o ha appena cambiato un disco), poi torna alla scrivania
     ms.update(dt, djM.on || nowS() < djM.wantT || djM.anim[0] || djM.anim[1] ? 'console' : wcTrip.massimo.want ? 'wc' : 'desk', massimoHands(), t);
-    // lo storyboard cambia schermata ogni pochi secondi
+    // lo storyboard cambia schermata ogni pochi secondi (in pausa mentre sullo schermo ci sono i ricordi:
+    // altrimenti la schermata successiva prenderebbe il posto dell'animazione e la fermerebbe)
     if (!board.loaded && camera.position.distanceTo(Z.strategy.anchor) < 9) loadBoard();
-    if (board.loaded) {
+    if (board.loaded && memScr.obj !== Z.strategy.board && !(hold.i === 1)) {
       board.t += dt;
       if (board.t > 3.2) { board.t = 0; board.i = (board.i + 1) % board.tex.length; const tx = board.tex[board.i]; if (tx.image) { boardMat.map = tx; boardMat.needsUpdate = true; } }
     }
@@ -2749,7 +2796,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { intro, gsap, hit, pick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { view, intro, gsap, hit, pick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

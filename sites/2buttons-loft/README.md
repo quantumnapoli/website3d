@@ -642,6 +642,20 @@ Cosa è cambiato:
   Guglielmo. I tasti sulla scrivania di Massimo e sul tavolino di Guglielmo restano; ogni tasto si abbassa quando si
   preme quello gemello.
 
+> Quando premo su Guglielmo, il video non va come nell'altro sito. Si blocca.
+
+Cosa è cambiato:
+- **I ricordi di Guglielmo non si fermano più.** Lo storyboard sul cavalletto cambia schermata ogni 3 secondi: mentre
+  si teneva premuto, la schermata successiva prendeva il posto dell'animazione dei ricordi e la congelava. Ora lo
+  storyboard resta in pausa finché sullo schermo ci sono i ricordi (o lo si tiene premuto) e riparte dopo.
+- **Niente davanti allo schermo.** La stecca, ferma nel suo supporto accanto al cavalletto, tagliava in verticale lo
+  schermo inquadrato da vicino. Ora, finché si guarda uno schermo da vicino (tenendo premuto o dopo un clic breve),
+  ciò che sta tra l'occhio e lo schermo sparisce e ricompare quando si torna indietro: le persone e la stecca intere,
+  gli altri oggetti solo se sono pezzi piccoli. Il controllo usa la piramide che va dall'occhio ai quattro angoli dello
+  schermo ed è ripetuto ogni 0,3 s, così vale anche per chi ci passa davanti. Vale anche per i monitor di Massimo.
+- Verificato con screenshot su desktop (800×450) e telefono (390×844): ricordi in movimento per 9 s, stecca nascosta
+  durante la vista e di nuovo al suo posto dopo il rilascio, cornice dello schermo intatta, nessun errore.
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.
@@ -725,7 +739,7 @@ Cosa è cambiato:
 - Peso: circa 25 MB, quasi tutto video (`media/work/*.mp4`: concept e siti del portfolio), caricati uno alla volta solo
   all'arrivo nelle aree Portfolio ed Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (intro: play/skip/seek, go, jump, rig, setWalk, goThere, selectCat,
-  pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, bath, enterBath, exitBath, openConsole, exitConsole, djM, changeRecord, ms, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
+  pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, bath, enterBath, exitBath, openConsole, exitConsole, djM, changeRecord, ms, mixer, bgm, hold, holdPress, holdRelease, view, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
 - Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
