@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "sites/jaked/index.html"
+        ],
+        "createdAt": "2026-12-08T17:44:37.293Z",
+        "reason": "intenzionale: le img del menu sono in crossfade (opacity 0 finché la voce non è attiva) e la card Endurance è nascosta perché lì il WebGL disegna il video; senza WebGL l'immagine torna visibile"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "sites/jaked/index.html"
+        ],
+        "createdAt": "2026-12-08T17:44:37.301Z",
+        "reason": "falso positivo: #icon è un pin a tutto schermo, i figli sono posizionati in assoluto con margini --m e 70px dalle corsie"
       }
     ]
   }
