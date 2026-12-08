@@ -5,11 +5,12 @@
 // il cliente. Le ricette sono quelle classiche: niente dati inventati sullo studio.
 import * as THREE from 'three';
 import { GLASSES, glassGeo, glassTrim, liquidGeo, innerR, INGREDIENTS } from './models/bar.js';
+import { t as tx } from './i18n.js';
 
 export const DRINKS = [
-  { id: 'negroni', name: 'Negroni', glass: 'rocks', method: 'stir', color: '#b3141d', ice: 1, garnish: 'orange', parts: [['gin', 1], ['vermouth', 1], ['bitter', 1]], recipe: 'Gin, red vermouth, bitter. Stirred, over ice, orange peel.' },
-  { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#ff5a0a', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['bitter', 2], ['soda', 1]], recipe: 'Prosecco, bitter, a splash of soda. Built over ice, a slice of orange.' },
-  { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', parts: [['gin', 1], ['tonic', 2.5]], recipe: 'Gin and tonic water, lots of ice, a wheel of lime.' },
+  { id: 'negroni', name: 'Negroni', glass: 'rocks', method: 'stir', color: '#b3141d', ice: 1, garnish: 'orange', parts: [['gin', 1], ['vermouth', 1], ['bitter', 1]], recipe: tx('Gin, vermouth rosso, bitter. Mescolato, con ghiaccio e scorza d’arancia.') },
+  { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#ff5a0a', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['bitter', 2], ['soda', 1]], recipe: tx('Prosecco, bitter, uno spruzzo di soda. Sul ghiaccio, con una fetta d’arancia.') },
+  { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', parts: [['gin', 1], ['tonic', 2.5]], recipe: tx('Gin e acqua tonica, tanto ghiaccio, una rondella di lime.') },
 ];
 
 const NOSFX = new Proxy({}, { get: () => () => {} });

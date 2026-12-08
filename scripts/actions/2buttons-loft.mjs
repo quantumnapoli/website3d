@@ -167,7 +167,7 @@ export default async function (page, shot, ok) {
   ok('il menu porta all’area scelta', (await active()) === 'make', await active());
   await click3D(['make', 'items', 1], 0.1);
   await wait(2200);
-  ok('click 3D sull’oggetto cambia categoria e ologramma', await page.evaluate(() => window.__loft.state.cat === 1 && document.querySelector('.js-cat-name').textContent === 'Brand experiences'));
+  ok('click 3D sull’oggetto cambia categoria e ologramma', await page.evaluate(() => window.__loft.state.cat === 1 && document.querySelector('.js-cat-name').textContent === 'Esperienze di brand'));
   await shot('ologramma-anello');
 
   // Esc torna alla vista d'insieme; click 3D sull'area della scrivania
@@ -234,7 +234,7 @@ export default async function (page, shot, ok) {
   await shot('bar-preparazione');
   await page.waitForFunction(() => !window.__loft.bar.state.busy, null, { timeout: 40000 }).catch(() => {});
   await wait(600);
-  ok('il drink viene servito', await page.evaluate(() => !window.__loft.bar.state.busy && document.querySelector('.js-order-t').textContent.includes('ready')));
+  ok('il drink viene servito', await page.evaluate(() => !window.__loft.bar.state.busy && document.querySelector('.js-order-t').textContent.includes('pronto')));
   await shot('bar-servito');
   // clic sul barman: saluta e chiede cosa servire
   // prima la camera torna dal primo piano sul bicchiere, così il fumetto non copre il barman
@@ -244,12 +244,12 @@ export default async function (page, shot, ok) {
   await page.mouse.click(bm[0], bm[1]);
   await wait(1200);
   const hi = await page.evaluate(() => ({ t: document.querySelector('.js-order-t').textContent, greet: window.__loft.barman.st.greet }));
-  ok('clic sul barman: “Welcome to 2Buttons. What can I get you?”', hi.t === 'Welcome to 2Buttons. What can I get you?', JSON.stringify(hi));
+  ok('clic sul barman: “Benvenuto da 2Buttons. Cosa ti preparo?”', hi.t === 'Benvenuto da 2Buttons. Cosa ti preparo?', JSON.stringify(hi));
   // il conto (modulo di contatto) esce solo quando lo si chiede
   ok('il modulo resta nascosto finché non lo si chiede', await page.evaluate(() => !document.querySelector('.js-order').classList.contains('is-open')));
   await page.click('.stop[data-stop="bar"] .js-slip');
   await wait(900);
-  ok('“Talk about your project” fa uscire il conto con il drink scelto', await page.evaluate(() => document.querySelector('.js-order').classList.contains('is-open') && document.querySelector('.js-slip-drink').textContent === 'Spritz'));
+  ok('“Parliamo del tuo progetto” fa uscire il conto con il drink scelto', await page.evaluate(() => document.querySelector('.js-order').classList.contains('is-open') && document.querySelector('.js-slip-drink').textContent === 'Spritz'));
   await shot('bar-conto');
   await page.click('.js-slip-x');
   await wait(700);
@@ -259,7 +259,7 @@ export default async function (page, shot, ok) {
   await page.waitForFunction(() => window.__loft.mixer?.isOpen(), null, { timeout: 30000 }).catch(() => {});
   await wait(1200);
   const mx = await page.evaluate(() => ({ open: window.__loft.mixer?.isOpen(), knobs: [...document.querySelectorAll('.knob__n')].map((k) => k.textContent) }));
-  ok('click sulla console: si apre il mixer con alti, bassi, filtro, eco e spazio', mx.open && ['Highs', 'Lows', 'Filter', 'Echo', 'Space'].every((k) => mx.knobs.includes(k)), mx.knobs.join(','));
+  ok('click sulla console: si apre il mixer con alti, bassi, filtro, eco e spazio', mx.open && ['Alti', 'Bassi', 'Filtro', 'Eco', 'Spazio'].every((k) => mx.knobs.includes(k)), mx.knobs.join(','));
   await shot('console-mixer');
   await page.keyboard.press('Escape'); await wait(800);
   ok('Esc chiude il mixer', !(await page.evaluate(() => window.__loft.mixer.isOpen())));
@@ -293,4 +293,30 @@ export default async function (page, shot, ok) {
   await page.keyboard.press('Escape');
   await wait(800);
   ok('Esc esce da Walk', !(await rs()).walk);
+
+  // il bagno segreto: il libro rosso della libreria in fondo a "Cosa facciamo" apre la porta
+  await page.evaluate(() => window.__loft.go(2));
+  await arrive('make', 1500);
+  const book = await page.evaluate(() => window.__loft.screenOf(window.__loft.bath.bookPick, 0));
+  await page.mouse.click(book[0], book[1]);
+  await page.waitForFunction(() => window.__loft.bath.st.open, null, { timeout: 60000 }).catch(() => {});
+  const bath = await page.evaluate(() => ({ open: window.__loft.bath.st.open, cls: document.documentElement.classList.contains('is-bath'), hud: !document.querySelector('.js-bathhud').hidden, door: window.__loft.bath.door.rotation.y }));
+  ok('clic sul libro rosso: la libreria si apre ed entri nel bagno segreto', bath.open && bath.cls && bath.hud && Math.abs(bath.door) > 1, JSON.stringify(bath));
+  await page.evaluate(() => { const L = window.__loft; L.bath.poke('duck', window.gsap, { t: L.bathM.t }); L.bath.poke('wc', window.gsap, { t: L.bathM.t }); });
+  await wait(2500);
+  await shot('bagno');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.__loft.bathM.on && !window.__loft.bath.st.busy, null, { timeout: 60000 }).catch(() => {});
+  ok('Esc esce dal bagno e la libreria si richiude', await page.evaluate(() => !window.__loft.bathM.on && !document.documentElement.classList.contains('is-bath') && Math.abs(window.__loft.bath.door.rotation.y) < 0.05));
+  // lingua: italiano di base, inglese con ?lang=en
+  ok('il sito è in italiano', await page.evaluate(() => document.documentElement.lang === 'it' && document.querySelector('.js-menu').textContent.trim() === 'Aree'));
+  const u = new URL(page.url()); u.searchParams.set('lang', 'en');
+  await page.goto(u.toString());
+  await page.waitForFunction(() => window.__loft && document.documentElement.classList.contains('is-ready'), null, { timeout: 120000 }).catch(() => {});
+  const en = await page.evaluate(() => ({ lang: document.documentElement.lang, menu: document.querySelector('.js-menu').textContent.trim(), title: document.title, link: document.querySelector('.bar__lang')?.textContent }));
+  ok('versione inglese con ?lang=en', en.lang === 'en' && en.menu === 'Areas' && en.title.includes('The Loft') && en.link === 'IT', JSON.stringify(en));
+  await shot('inglese');
+  u.searchParams.set('lang', 'it');
+  await page.goto(u.toString());
+  await page.waitForFunction(() => window.__loft && document.documentElement.classList.contains('is-ready'), null, { timeout: 120000 }).catch(() => {});
 }

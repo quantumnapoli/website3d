@@ -1,3 +1,4 @@
+import { t as tx } from './i18n.js';
 // 2Buttons — il mixer: il bottone del suono (e la console del loft) si apre in un banco vero.
 // Nel loft il master ha anche l'equalizzatore: alti e bassi.
 // Sinistra: le sette basi (soft, hard, rock). Destra: cinque canali con fader motorizzati, mute, solo e misuratori,
@@ -6,9 +7,9 @@
 // Tutto accessibile da tastiera: fader e manopole sono slider ARIA (frecce, Pagina su/giù, Home/Fine).
 
 const MOOD_TEXT = {
-  soft: 'Round, airy sounds. The site breathes.',
-  hard: 'Square, dry, digital. Sharper edges.',
-  rock: 'Driven and warm, a little loud.',
+  soft: tx('Suoni rotondi e ariosi. Il sito respira.'),
+  hard: tx('Quadri, secchi, digitali. Spigoli più netti.'),
+  rock: tx('Saturi e caldi, un po’ rumorosi.'),
 };
 
 export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMobile = false, onMood }) {
@@ -97,11 +98,11 @@ export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMob
   fx.className = 'mixer__fx';
   const eqText = (v) => (Math.abs(v) < 0.02 ? '0 dB' : `${v > 0 ? '+' : '−'}${Math.abs(v * 12).toFixed(1)} dB`);
   const KNOBS = [
-    { k: 'high', n: 'Highs', min: -1, max: 1, def: 0, text: eqText },
-    { k: 'low', n: 'Lows', min: -1, max: 1, def: 0, text: eqText },
-    { k: 'filter', n: 'Filter', min: -1, max: 1, def: 0, text: (v) => (Math.abs(v) < 0.02 ? 'Open' : v < 0 ? `Low-pass ${Math.round(-v * 100)}%` : `High-pass ${Math.round(v * 100)}%`) },
-    { k: 'echo', n: 'Echo', min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
-    { k: 'space', n: 'Space', min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
+    { k: 'high', n: tx('Alti'), min: -1, max: 1, def: 0, text: eqText },
+    { k: 'low', n: tx('Bassi'), min: -1, max: 1, def: 0, text: eqText },
+    { k: 'filter', n: tx('Filtro'), min: -1, max: 1, def: 0, text: (v) => (Math.abs(v) < 0.02 ? tx('Aperto') : v < 0 ? tx('Passa-basso {n}%', { n: Math.round(-v * 100) }) : tx('Passa-alto {n}%', { n: Math.round(v * 100) })) },
+    { k: 'echo', n: tx('Eco'), min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
+    { k: 'space', n: tx('Spazio'), min: 0, max: 1, def: 0.5, text: (v) => `${Math.round(v * 100)}%` },
   ];
   const knobs = KNOBS.map((o) => {
     const el = document.createElement('div');
@@ -120,9 +121,9 @@ export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMob
     s.className = `strip${master ? ' strip--master' : ''}`;
     s.dataset.ch = id;
     s.innerHTML = `${master ? '<div class="strip__btns strip__btns--empty" aria-hidden="true"></div>' : `<div class="strip__btns">
-        <button type="button" class="strip__b strip__b--m" aria-pressed="false" aria-label="Mute ${name}">M</button>
-        <button type="button" class="strip__b strip__b--s" aria-pressed="false" aria-label="Solo ${name}">S</button></div>`}
-      <div class="fader" role="slider" tabindex="0" aria-label="${name} level" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100">
+        <button type="button" class="strip__b strip__b--m" aria-pressed="false" aria-label="${tx('Muto {x}', { x: name })}">M</button>
+        <button type="button" class="strip__b strip__b--s" aria-pressed="false" aria-label="${tx('Solo {x}', { x: name })}">S</button></div>`}
+      <div class="fader" role="slider" tabindex="0" aria-label="${tx('Livello {x}', { x: name })}" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100">
         <span class="fader__ticks" aria-hidden="true"></span>
         <span class="fader__track" aria-hidden="true"><i></i></span>
         <span class="fader__vu" aria-hidden="true"><i></i><b></b></span>
@@ -214,12 +215,12 @@ export function setupMixer({ gsap, sfx, music, btn, reducedMotion = false, isMob
       b.classList.toggle('is-play', on && st.playing);
     });
     nameEl.textContent = t.name;
-    metaEl.textContent = `${t.genre} · ${t.bpm} BPM${st.playing ? '' : ' · stopped'}`;
+    metaEl.textContent = `${t.genre} · ${t.bpm} BPM${st.playing ? '' : tx(' · in pausa')}`;
     playBtn.setAttribute('aria-pressed', String(st.playing));
     playT.textContent = st.playing ? 'Stop' : 'Play';
     root.classList.toggle('is-playing', st.playing);
     power.setAttribute('aria-pressed', String(sfx.isOn()));
-    power.textContent = sfx.isOn() ? 'Sound on' : 'Sound off';
+    power.textContent = sfx.isOn() ? tx('Suono attivo') : tx('Suono spento');
     root.classList.toggle('is-mute', !sfx.isOn());
     paintButtons();
     paintSteps();

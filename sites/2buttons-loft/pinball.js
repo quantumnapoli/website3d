@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { rbox, rcyl, cyl, sph, extrude, mk, group, canvasTex, tube } from './clay.js';
 import { pixelText, pixelWidth } from './models/arcade.js';
+import { t as tx } from './i18n.js';
 
 const R = 0.0135;                 // raggio della pallina
 const G = 1.75;                   // gravità lungo il piano (m/s²): un filo più del vero, per un gioco più vivo
@@ -212,7 +213,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
   function add(n, quiet = false) {
     const before = st.score;
     st.score += n * st.mult;
-    if (before < PRIZE && st.score >= PRIZE) { st.prize = true; say('FREE CONSULT', 2.6); backFlash(8); sfx.cheer && sfx.cheer(); onEvent('prize', st.score); }
+    if (before < PRIZE && st.score >= PRIZE) { st.prize = true; say(tx('CONSULENZA'), 2.6); backFlash(8); sfx.cheer && sfx.cheer(); onEvent('prize', st.score); }
     if (!quiet) sfx.score && sfx.score(Math.floor(st.score / 100));
   }
   function lampFlash(mat, hi = 4, lo = mat.emissiveIntensity) {
@@ -251,7 +252,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
   function drained() {
     st.lost = true;
     if (st.t - st.launchedAt < SAVE_T && !st.saved) {
-      say('BALL SAVED', 1.6); sfx.target && sfx.target(0); backFlash(3);
+      say(tx('PALLA SALVA'), 1.6); sfx.target && sfx.target(0); backFlash(3);
       later(0.7, () => { serve(); st.saved = true; });
       return;
     }
@@ -259,7 +260,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
     onEvent('drain');
     if (st.ball >= st.balls) { later(0.9, gameOver); return; }
     st.ball++; st.mult = 1; setMultLamps();
-    later(1.3, () => { serve(); say(`BALL ${st.ball}`, 1.4); });
+    later(1.3, () => { serve(); say(tx('PALLA {n}', { n: st.ball }), 1.4); });
   }
 
   /* ---------------- comandi ---------------- */
@@ -366,7 +367,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
         d.up = false; add(750); sfx.target && sfx.target(pan(d.x));
         if (!reducedMotion) gsap.to(d.mesh.position, { y: Y - 0.02, duration: 0.12 }); else d.mesh.position.y = Y - 0.02;
         d.mat.emissiveIntensity = 0.1;
-        if (drops.every((x) => !x.up)) { add(5000); say('DROP BANK 5 000', 1.8); backFlash(6); sfx.cheer && sfx.cheer(); later(1.2, resetDrops); }
+        if (drops.every((x) => !x.up)) { add(5000); say(tx('BERSAGLI 5 000'), 1.8); backFlash(6); sfx.cheer && sfx.cheer(); later(1.2, resetDrops); }
       }
     });
     stands.forEach((t) => {
@@ -383,7 +384,7 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
         st.lanes[i] = true; setLaneLamps();
         if (st.lanes.every(Boolean)) {
           st.mult = Math.min(5, st.mult + 1); setMultLamps(); add(1000);
-          say(`LANES X${st.mult}`, 1.6); backFlash(4); sfx.cheer && sfx.cheer();
+          say(tx('CORSIE X{n}', { n: st.mult }), 1.6); backFlash(4); sfx.cheer && sfx.cheer();
           later(0.6, () => { st.lanes = [false, false, false]; setLaneLamps(); });
         }
       }
@@ -428,14 +429,14 @@ export function createPinball({ pb, M, gsap, sfx, reducedMotion = false, onEvent
     // display
     if (st.msg && st.t > st.msgUntil) st.msg = '';
     if (st.active && st.playing) {
-      dmd(st.msg || fmt(st.score), st.msg ? fmt(st.score) : `BALL ${st.ball}   X${st.mult}`);
+      dmd(st.msg || fmt(st.score), st.msg ? fmt(st.score) : tx('PALLA {n}   X{x}', { n: st.ball, x: st.mult }));
     } else if (st.active) {
-      dmd(st.msg || (st.over ? fmt(st.score) : 'PRESS START'), st.over ? `BEST ${fmt(st.best)}` : 'HOLD SPACE OR TAP');
+      dmd(st.msg || (st.over ? fmt(st.score) : tx('PREMI START')), st.over ? tx('RECORD {x}', { x: fmt(st.best) }) : tx('TIENI SPAZIO O TOCCA'));
     } else {
       // attesa: il display alterna i messaggi e le luci girano
       attractT += dt;
       const k = Math.floor(attractT / 2.2) % 3;
-      dmd(['2BUTTONS', 'PINBALL', `BEST ${fmt(st.best)}`][k], k === 1 ? 'CLICK TO PLAY' : '');
+      dmd(['2BUTTONS', 'PINBALL', tx('RECORD {x}', { x: fmt(st.best) })][k], k === 1 ? tx('CLICCA E GIOCA') : '');
       if (!reducedMotion) {
         const c = Math.floor(attractT * 6);
         laneLamps.forEach((m, i) => { m.emissiveIntensity = (c % 3) === i ? 2.4 : 0.15; });

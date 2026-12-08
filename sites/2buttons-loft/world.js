@@ -1,3 +1,4 @@
+import { t as tx } from './i18n.js';
 // 2Buttons — i due mondi paralleli: tenendo premuto su un volto della hero, il volto si scompone ed escono i ricordi.
 // Massimo è la mente, il codice, tutto il resto: screenshot veri del codice del sito e della libreria di effetti.
 // Guglielmo è la strategia: l'indice dei progetti, i documenti di concept e storyboard, le schermate dei progetti.
@@ -9,8 +10,8 @@
 const SETS = ['m', 'g'].map((p) => Array.from({ length: 16 }, (_, k) => `media/mem/${p}${String(k + 1).padStart(2, '0')}.webp`));
 const IMG_ASPECT = 1200 / 750;
 const WORLDS = [
-  { k: '01', name: 'Massimo', line: 'The mind. The code. Everything else.' },
-  { k: '02', name: 'Guglielmo', line: 'The strategy.' },
+  { k: '01', name: 'Massimo', line: tx('La mente. Il codice. Tutto il resto.') },
+  { k: '02', name: 'Guglielmo', line: tx('La strategia.') },
 ];
 
 const GLSL_COMMON = /* glsl */`

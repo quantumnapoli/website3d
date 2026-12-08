@@ -1,3 +1,4 @@
+import { t as tx } from './i18n.js';
 // 2Buttons — musica sintetizzata con Web Audio: nessun file da scaricare, sette basi originali e un mixer vero.
 //
 // Ogni base è descritta da pochi dati (tempo, accordi, pattern a 16 passi per battuta, strumenti, arrangiamento)
@@ -12,9 +13,9 @@
 // ricordo è aperto la base si abbassa; lasciando, il deck del ricordo si ferma come un nastro e la base risale.
 
 export const CHANNELS = [
-  { id: 'drums', name: 'Drums' },
-  { id: 'bass', name: 'Bass' },
-  { id: 'harm', name: 'Keys' },
+  { id: 'drums', name: tx('Batteria') },
+  { id: 'bass', name: tx('Basso') },
+  { id: 'harm', name: tx('Tastiere') },
   { id: 'lead', name: 'Lead' },
   { id: 'tex', name: 'Texture' },
 ];

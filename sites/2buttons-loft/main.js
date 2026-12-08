@@ -25,18 +25,22 @@ import { createWorlds } from './world.js';
 import { createPinball, PRIZE } from './pinball.js';
 import { createGuglielmo } from './guglielmo.js';
 import { createPeopleCards } from './peoplecards.js';
+import { t as tx, translateDom } from './i18n.js';
+
+// l'HTML nasce in italiano: in inglese lo si traduce prima di leggere qualsiasi testo dalla pagina
+translateDom();
 
 /* ---------------- dati ---------------- */
 const STOPS = [
-  { id: 'intro', label: 'The loft', pos: [4.2, 10.8, 19.5], look: [0.2, 0.9, -0.6], fov: 30, panel: 0 },
-  { id: 'mind', label: 'The mind', pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
-  { id: 'make', label: 'What we make', pos: [-2.9, 2.35, -0.1], look: [-5.35, 1.8, -4.9], fov: 42, panel: 1 },
-  { id: 'strategy', label: 'The strategy', pos: [2.9, 2.15, 1.7], look: [-0.35, 1.5, -4.3], fov: 40, panel: 1, m: { pos: [0.9, 2.6, 4.3], fov: 52 } },
-  { id: 'method', label: 'The method', pos: [0.75, 3.35, 5.45], look: [0.2, 0.62, 1.72], fov: 40, panel: 1, m: { pos: [0.56, 4.5, 7.02], look: [-0.22, 0.62, 1.72], fov: 62 } },
+  { id: 'intro', label: tx('Il loft'), pos: [4.2, 10.8, 19.5], look: [0.2, 0.9, -0.6], fov: 30, panel: 0 },
+  { id: 'mind', label: tx('La mente'), pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
+  { id: 'make', label: tx('Cosa facciamo'), pos: [-2.9, 2.35, -0.1], look: [-5.35, 1.8, -4.9], fov: 42, panel: 1 },
+  { id: 'strategy', label: tx('La strategia'), pos: [2.9, 2.15, 1.7], look: [-0.35, 1.5, -4.3], fov: 40, panel: 1, m: { pos: [0.9, 2.6, 4.3], fov: 52 } },
+  { id: 'method', label: tx('Il metodo'), pos: [0.75, 3.35, 5.45], look: [0.2, 0.62, 1.72], fov: 40, panel: 1, m: { pos: [0.56, 4.5, 7.02], look: [-0.22, 0.62, 1.72], fov: 62 } },
   { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1, m: { pos: [4.75, 2.6, 2.35], fov: 62 } },
-  { id: 'lab', label: 'Experiments', pos: null, look: null, fov: 44, panel: 1 },
-  { id: 'bar', label: 'The bar', pos: [2.45, 4.05, 7.75], look: [4.75, 1.2, 3.25], fov: 40, panel: 1 },
-  { id: 'end', label: 'Talk about', pos: [-10.2, 12.6, 14.2], look: [0.6, 0.2, -0.9], fov: 30, panel: 0 },
+  { id: 'lab', label: tx('Esperimenti'), pos: null, look: null, fov: 44, panel: 1 },
+  { id: 'bar', label: tx('Il bar'), pos: [2.45, 4.05, 7.75], look: [4.75, 1.2, 3.25], fov: 40, panel: 1 },
+  { id: 'end', label: tx('Parliamone'), pos: [-10.2, 12.6, 14.2], look: [0.6, 0.2, -0.9], fov: 30, panel: 0 },
 ];
 // le aree lungo i muri si sono spostate con il loro muro (loft.js ZONE_DX): le pose della camera le seguono
 for (const s of STOPS) {
@@ -51,27 +55,27 @@ const N = STOPS.length;
 const IDX = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
 
 const CATS = [
-  { key: 'product', name: 'Product experiences', text: 'We turn products into the protagonists of experiences to explore, understand and desire.' },
-  { key: 'brand', name: 'Brand experiences', text: 'We bring a brand’s identity to life through recognisable, engaging digital worlds.' },
-  { key: 'cultural', name: 'Cultural experiences', text: 'New ways to tell the story of places, museums, works of art, cultural heritage and exhibitions.' },
-  { key: 'digital', name: 'Digital activations', text: 'Experiences built for campaigns, events, launches and special initiatives, designed to get people talking.' },
+  { key: 'product', name: tx('Esperienze di prodotto'), text: tx('Trasformiamo i prodotti nei protagonisti di esperienze da esplorare, capire e desiderare.') },
+  { key: 'brand', name: tx('Esperienze di brand'), text: tx('Diamo vita all’identità di un brand con mondi digitali riconoscibili e coinvolgenti.') },
+  { key: 'cultural', name: tx('Esperienze culturali'), text: tx('Nuovi modi di raccontare luoghi, musei, opere d’arte, patrimonio culturale e mostre.') },
+  { key: 'digital', name: tx('Attivazioni digitali'), text: tx('Esperienze costruite per campagne, eventi, lanci e iniziative speciali, pensate per far parlare di sé.') },
 ];
-const STEPS = [['Attract.', 'Capture attention.'], ['Engage.', 'Turn curiosity into engagement.'], ['Remember.', 'Leave a lasting impression.'], ['Act.', 'Prompt an action.']];
+const STEPS = [[tx('Attrarre.'), tx('Catturare l’attenzione.')], [tx('Coinvolgere.'), tx('Trasformare la curiosità in coinvolgimento.')], [tx('Ricordare.'), tx('Lasciare un segno che resta.')], [tx('Agire.'), tx('Spingere all’azione.')]];
 const WORK = [
-  { name: 'Ecohome Specialist', kind: 'Live site', url: 'https://www.ecohomespecialist.it/', domain: 'ecohomespecialist.it', cover: 'media/work/ecohome.webp', video: 'media/work/ecohome.mp4' },
-  { name: 'Speaqi Guides', kind: 'Live site', url: 'https://guides.speaqi.com/', domain: 'guides.speaqi.com', cover: 'media/work/speaqi.webp', video: 'media/work/speaqi.mp4' },
-  { name: 'Futura Dischi', kind: 'Live site', url: 'https://futuradischi.it/', domain: 'futuradischi.it', cover: 'media/work/futuradischi.webp', video: 'media/work/futuradischi.mp4' },
-  { name: 'Studio Crom Animation', kind: 'Live site', url: 'https://www.studiocromanimation.com/', domain: 'studiocromanimation.com', cover: 'media/work/studiocrom.webp', video: 'media/work/studiocrom.mp4' },
-  { name: 'Ileven', kind: 'Live site', url: 'https://ileven.it', domain: 'ileven.it', cover: 'media/work/ileven.webp', video: 'media/work/ileven.mp4' },
+  { name: 'Ecohome Specialist', kind: tx('Sito online'), url: 'https://www.ecohomespecialist.it/', domain: 'ecohomespecialist.it', cover: 'media/work/ecohome.webp', video: 'media/work/ecohome.mp4' },
+  { name: 'Speaqi Guides', kind: tx('Sito online'), url: 'https://guides.speaqi.com/', domain: 'guides.speaqi.com', cover: 'media/work/speaqi.webp', video: 'media/work/speaqi.mp4' },
+  { name: 'Futura Dischi', kind: tx('Sito online'), url: 'https://futuradischi.it/', domain: 'futuradischi.it', cover: 'media/work/futuradischi.webp', video: 'media/work/futuradischi.mp4' },
+  { name: 'Studio Crom Animation', kind: tx('Sito online'), url: 'https://www.studiocromanimation.com/', domain: 'studiocromanimation.com', cover: 'media/work/studiocrom.webp', video: 'media/work/studiocrom.mp4' },
+  { name: 'Ileven', kind: tx('Sito online'), url: 'https://ileven.it', domain: 'ileven.it', cover: 'media/work/ileven.webp', video: 'media/work/ileven.mp4' },
 ];
 const LAB = [
   { name: 'Gravity', kind: 'Zero-G showroom', url: 'https://gravity-zero-g-showroom.netlify.app/', domain: 'gravity-zero-g-showroom.netlify.app', cover: 'media/work/gravity.webp', video: 'media/work/gravity.mp4' },
-  { name: 'Wild Hop', kind: 'Craft brewery · Fictional brand', url: 'https://wildhop-3d-concept.netlify.app/', domain: 'wildhop-3d-concept.netlify.app', cover: 'media/work/wildhop.webp', video: 'media/work/wildhop.mp4' },
-  { name: 'Stadio Maradona', kind: 'Stadium · Naples', url: 'https://stadio-maradona-3d-concept.netlify.app/', domain: 'stadio-maradona-3d-concept.netlify.app', cover: 'media/work/maradona.webp', video: 'media/work/maradona.mp4' },
-  { name: 'Anyma', kind: '3D concept', url: 'https://anyma-3d-concept.netlify.app/', domain: 'anyma-3d-concept.netlify.app', cover: 'media/work/anyma.webp', video: 'media/work/anyma.mp4' },
+  { name: 'Wild Hop', kind: tx('Birrificio artigianale · Brand di fantasia'), url: 'https://wildhop-3d-concept.netlify.app/', domain: 'wildhop-3d-concept.netlify.app', cover: 'media/work/wildhop.webp', video: 'media/work/wildhop.mp4' },
+  { name: 'Stadio Maradona', kind: tx('Stadio · Napoli'), url: 'https://stadio-maradona-3d-concept.netlify.app/', domain: 'stadio-maradona-3d-concept.netlify.app', cover: 'media/work/maradona.webp', video: 'media/work/maradona.mp4' },
+  { name: 'Anyma', kind: tx('Concept 3D'), url: 'https://anyma-3d-concept.netlify.app/', domain: 'anyma-3d-concept.netlify.app', cover: 'media/work/anyma.webp', video: 'media/work/anyma.mp4' },
   { name: 'Emanuele Esposito', kind: 'Concept', url: 'https://emanueleesposito-concept.netlify.app/', domain: 'emanueleesposito-concept.netlify.app', cover: 'media/work/esposito.webp', video: 'media/work/esposito.mp4' },
   { name: 'Testudo Guscio', kind: 'Concept', url: 'https://testudo-guscio.netlify.app/', domain: 'testudo-guscio.netlify.app', cover: 'media/work/testudo.webp' },
-  { name: 'Immersive Concepts', kind: 'Immersive concept', url: 'https://immersive-10-concepts.netlify.app/', domain: 'immersive-10-concepts.netlify.app', cover: 'media/work/immersive.webp', video: 'media/work/immersive.mp4' },
+  { name: 'Immersive Concepts', kind: tx('Concept immersivo'), url: 'https://immersive-10-concepts.netlify.app/', domain: 'immersive-10-concepts.netlify.app', cover: 'media/work/immersive.webp', video: 'media/work/immersive.mp4' },
 ];
 
 /* ---------------- utilità ---------------- */
@@ -108,7 +112,7 @@ async function start() {
   const lbs = $$('.lb');
   const tagEl = $('.js-loader-tag');
   // i due bottoni del logo si riempiono col caricamento; sotto, cosa si sta accendendo nello studio
-  const TAGS = [[0, 'Opening the studio'], [0.2, 'Switching on the lamps'], [0.42, 'Racking the balls'], [0.6, 'Planting the park'], [0.75, 'Chilling the gin'], [0.88, 'Booting the arcade']];
+  const TAGS = [[0, tx('Apriamo lo studio')], [0.2, tx('Accendiamo le lampade')], [0.42, tx('Prepariamo il biliardo')], [0.6, tx('Piantiamo il parco')], [0.75, tx('Mettiamo in fresco il gin')], [0.88, tx('Accendiamo la sala giochi')]];
   const progress = (v) => {
     lbs.forEach((b) => b.style.setProperty('--p', v.toFixed(3)));
     if (pct) pct.textContent = pad(Math.round(v * 100));
@@ -348,8 +352,8 @@ async function start() {
     if (!hintEl) return;
     const walk = rig.st.walk;
     const rows = touchUI
-      ? (walk ? [['Drag', 'look around'], ['Pinch', 'step'], ['Double tap', 'walk there']] : [['Drag', 'orbit'], ['Pinch', 'zoom'], ['Two fingers', 'pan'], ['Double tap', 'go there']])
-      : (walk ? [['W A S D', 'walk'], ['Drag', 'look around'], ['Double-click', 'walk there'], ['Esc', 'leave']] : [['Drag', 'orbit'], ['Scroll', 'zoom'], ['Right-drag', 'pan'], ['Double-click', 'go there'], ['W A S D', 'move']]);
+      ? (walk ? [[tx('Trascina'), tx('guardati intorno')], [tx('Pizzica'), tx('fai un passo')], [tx('Doppio tocco'), tx('cammina lì')]] : [[tx('Trascina'), tx('ruota')], [tx('Pizzica'), 'zoom'], [tx('Due dita'), tx('sposta')], [tx('Doppio tocco'), tx('vai lì')]])
+      : (walk ? [['W A S D', tx('cammina')], [tx('Trascina'), tx('guardati intorno')], [tx('Doppio clic'), tx('cammina lì')], ['Esc', tx('esci')]] : [[tx('Trascina'), tx('ruota')], [tx('Rotellina'), 'zoom'], [tx('Trascina col destro'), tx('sposta')], [tx('Doppio clic'), tx('vai lì')], ['W A S D', tx('muoviti')]]);
     hintEl.innerHTML = rows.map(([k, v]) => `<li><kbd>${k}</kbd> ${v}</li>`).join('');
     root.classList.remove('is-learned'); learnedSet.clear();
   }
@@ -372,7 +376,7 @@ async function start() {
       enterZone(STOPS[i].id);
       requestAnimationFrame(() => traysMore());
       const s = STOPS[i];
-      label.textContent = i === 0 ? '2Buttons · The loft' : `${pad(i)} / ${pad(N - 2)} · ${s.label}`;
+      label.textContent = i === 0 ? tx('2Buttons · Il loft') : `${pad(i)} / ${pad(N - 2)} · ${s.label}`;
       if (i === N - 1) label.textContent = s.label;
       live.textContent = s.label;
       dots.forEach((d, k) => d.classList.toggle('is-on', k === i));
@@ -537,23 +541,23 @@ async function start() {
   // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
   const tip = $('.tip');
   const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
-  const BATH_TIPS = { tub: 'Tuffa le mani nelle palline', duck: 'Strizza la paperella', wc: 'Tira lo sciacquone', mirror: 'Appanna lo specchio' };
+  const BATH_TIPS = { tub: tx('Tuffa le mani nelle palline'), duck: tx('Strizza la paperella'), wc: tx('Tira lo sciacquone'), mirror: tx('Appanna lo specchio') };
   function tipText(o) {
     if (o.userData.bath) return BATH_TIPS[o.userData.bath];
     const zid = proxyOf.get(o);
-    if (zid) return `Go to ${STOPS[IDX[zid]].label}`;
+    if (zid) return tx('Vai a: {x}', { x: STOPS[IDX[zid]].label });
     const z = zoneOf.get(o);
-    if (z !== STOPS[nav.active]?.id && !near(o)) return `Go to ${STOPS[IDX[z]].label}`;
-    if (o.userData.person) return pcards.st.open === o.userData.person ? 'Put the photos away' : `Meet ${o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo'}`;
+    if (z !== STOPS[nav.active]?.id && !near(o)) return tx('Vai a: {x}', { x: STOPS[IDX[z]].label });
+    if (o.userData.person) return pcards.st.open === o.userData.person ? tx('Spegni l’ologramma') : tx('Conosci {x}', { x: o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo' });
     if (o.userData.barman) return 'Order a drink';
-    if (o.userData.bathDoor) return 'Tira il libro rosso';
+    if (o.userData.bathDoor) return tx('Tira il libro rosso');
     if (holdOf.has(o)) return '';
-    if (z === 'mind') return 'Run the code';
-    if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || 'What we make';
-    if (z === 'strategy') return o === Z.strategy.lamp.userData.bulb ? 'Switch the lamp' : o.userData.mood === 'blue' ? 'Blue mood' : 'Red mood';
-    if (z === 'bar') return o === Z.bar.djPick ? 'Open the mixer' : o.userData.bottle ? INGREDIENTS[o.userData.bottle.userData.key].name : `Mix a ${DRINKS[state.drink].name}`;
-    if (z === 'work') return 'Next project';
-    if (z === 'lab') return o === Z.lab.buttons[0] ? 'Previous experiment' : o === Z.lab.buttons[1] ? 'Next experiment' : o === Z.lab.pinPick ? 'Play pinball' : `Play ${LAB[state.lab].name}`;
+    if (z === 'mind') return tx('Esegui il codice');
+    if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || tx('Cosa facciamo');
+    if (z === 'strategy') return o === Z.strategy.lamp.userData.bulb ? tx('Accendi la lampada') : o.userData.mood === 'blue' ? tx('Atmosfera blu') : tx('Atmosfera rossa');
+    if (z === 'bar') return o === Z.bar.djPick ? tx('Apri il mixer') : o.userData.bottle ? INGREDIENTS[o.userData.bottle.userData.key].name : tx('Prepara un {x}', { x: DRINKS[state.drink].name });
+    if (z === 'work') return tx('Progetto successivo');
+    if (z === 'lab') return o === Z.lab.buttons[0] ? tx('Esperimento precedente') : o === Z.lab.buttons[1] ? tx('Esperimento successivo') : o === Z.lab.pinPick ? tx('Gioca a flipper') : tx('Gioca con {x}', { x: LAB[state.lab].name });
     return '';
   }
   function bump(obj, k) {
@@ -824,14 +828,14 @@ async function start() {
       lsfx.cheer();
       const [k, v] = STEPS[b.step];
       say(`${k} ${v}`);
-      live.textContent = `Ball ${b.step + 1} potted: ${k} ${v}`;
+      live.textContent = tx('Palla {n} in buca: {x}', { n: b.step + 1, x: `${k} ${v}` });
     },
-    onScratch: () => say('Scratch: the white ball is back on its spot.'),
+    onScratch: () => say(tx('Bianca in buca: torna al suo posto.')),
     onShot: (p) => lsfx.cue(p),
     onRest: (r) => {
       const n = state.potted.filter(Boolean).length;
-      if (n === 4) say('All four moves. That’s the method.');
-      else if (!r.potted.length && !r.scratch) say(n ? `${n} of 4. Keep going.` : 'Close. Aim for a numbered ball: 1, 2, 3 or 4.');
+      if (n === 4) say(tx('Tutte e quattro le mosse. Questo è il metodo.'));
+      else if (!r.potted.length && !r.scratch) say(n ? tx('{n} su 4. Continua così.', { n }) : tx('Quasi. Mira a una palla numerata: 1, 2, 3 o 4.'));
     },
   });
   const gu = createGuglielmo({ root: Z.strategy.person, pool, stick: Z.method.cue, stand: Z.method.stand, reducedMotion, onStep: () => lsfx.step?.() });
@@ -840,8 +844,8 @@ async function start() {
   const pcards = createPeopleCards({
     scene, gsap, reducedMotion,
     people: {
-      massimo: { root: Z.mind.person, name: 'Massimo', line: 'The mind. The code. Everything else.', color: COLORS.red, photos: ['media/people/massimo.webp', 'media/people/massimo-bw.webp'], view: [0.55, 0, 1], dist: 4.4, side: 1.0, ahead: 0.9 },
-      guglielmo: { root: Z.strategy.person, name: 'Guglielmo', line: 'The strategy.', color: COLORS.blue, photos: ['media/people/guglielmo.webp', 'media/people/guglielmo-bw.webp'], dist: 4.6 },
+      massimo: { root: Z.mind.person, name: 'Massimo', line: tx('La mente. Il codice. Tutto il resto.'), color: COLORS.red, photos: ['media/people/massimo.webp', 'media/people/massimo-bw.webp'], view: [0.55, 0, 1], dist: 4.4, side: 1.0, ahead: 0.9 },
+      guglielmo: { root: Z.strategy.person, name: 'Guglielmo', line: tx('La strategia.'), color: COLORS.blue, photos: ['media/people/guglielmo.webp', 'media/people/guglielmo-bw.webp'], dist: 4.6 },
     },
     onOpen: () => lsfx.holoIn?.(),
     onClose: () => lsfx.holoOut?.(),
@@ -856,12 +860,12 @@ async function start() {
     pool.rerack();
     state.potted = [false, false, false, false];
     stepEls.forEach((_, i) => markStep(i, false));
-    say('Fresh rack. Point, hold, release.');
+    say(tx('Palle rimesse. Mira, tieni premuto, rilascia.'));
   }
   // i passi del pannello mirano alla loro palla (il tiro resta tuo)
   stepEls.forEach((b, i) => b.addEventListener('click', () => {
-    if (pool.isIn(i)) { say(`${STEPS[i][0]} already potted.`); return; }
-    if (pool.aimBall(i)) { pool.showGuide(true); say(`Aiming at ball ${i + 1}. Set the power and shoot.`); }
+    if (pool.isIn(i)) { say(tx('{x} già in buca.', { x: STEPS[i][0] })); return; }
+    if (pool.aimBall(i)) { pool.showGuide(true); say(tx('Mira alla palla {n}. Regola la potenza e tira.', { n: i + 1 })); }
   }));
   // il tiro lo fa Guglielmo: se non è ancora al suo posto (sta arrivando, o deve girare attorno al tavolo) il colpo
   // resta in coda e parte appena si è chinato sulla stecca. La stecca non va mai da sola sulla bianca
@@ -872,7 +876,7 @@ async function start() {
     shotQ = pw;
     return true;
   }
-  $('.js-shoot')?.addEventListener('click', () => { if (!fire((Number(powerEl?.value) || 50) / 100)) say('Wait for the balls to stop.'); });
+  $('.js-shoot')?.addEventListener('click', () => { if (!fire((Number(powerEl?.value) || 50) / 100)) say(tx('Aspetta che le palle si fermino.')); });
   $('.js-rerack')?.addEventListener('click', rerack);
   // mira con il puntatore: punto del panno sotto il dito
   const feltPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -pool.feltY);
@@ -894,7 +898,7 @@ async function start() {
     setHover(null); pool.showGuide(true); guideOn = true; root.classList.add('is-aiming');
     if (tip) tip.classList.remove('is-on');
     if (holdRing) {
-      holdLabel.textContent = 'Release to shoot';
+      holdLabel.textContent = tx('Rilascia per tirare');
       gsap.set(holdRing, { x: e.clientX, y: e.clientY }); ringOn = false; ringShow(true); holdRing.classList.add('is-hold');
       if (holdArc) holdArc.style.strokeDashoffset = '1';
     }
@@ -911,10 +915,10 @@ async function start() {
     aim.on = false;
     root.classList.remove('is-aiming');
     holdRing?.classList.remove('is-hold'); ringShow(false);
-    setTimeout(() => { if (!aim.on && hold.i < 0 && holdLabel) holdLabel.textContent = touchUI ? 'Touch and hold' : 'Click and hold'; }, 300);
+    setTimeout(() => { if (!aim.on && hold.i < 0 && holdLabel) holdLabel.textContent = touchUI ? tx('Tocca e tieni premuto') : tx('Clicca e tieni premuto'); }, 300);
     if (cancel) return;
     if (aim.pw > 0.03) { if (fire(aim.pw)) learned('orbit'); }
-    else say('Aimed. Now hold to charge and let go to shoot.');
+    else say(tx('Mirato. Ora tieni premuto per caricare e rilascia per tirare.'));
   }
 
   // 05 portfolio e 06 esperimenti
@@ -922,7 +926,7 @@ async function start() {
     const w = list[i];
     $(`.js-${prefix}-num`).textContent = `${pad(i + 1)} / ${pad(list.length)}`;
     const name = $(`.js-${prefix}-name`), kind = $(`.js-${prefix}-kind`), link = $(`.js-${prefix}-link`);
-    const set = () => { name.textContent = w.name; kind.textContent = w.kind; link.href = w.url; link.querySelector('span').textContent = w.domain; link.setAttribute('aria-label', `${w.name}: open ${w.domain} in a new tab`); };
+    const set = () => { name.textContent = w.name; kind.textContent = w.kind; link.href = w.url; link.querySelector('span').textContent = w.domain; link.setAttribute('aria-label', tx('{x}: apri {d} in una nuova scheda', { x: w.name, d: w.domain })); };
     if (reducedMotion) set();
     else gsap.to([name, kind], { autoAlpha: 0, y: -8, duration: 0.15, onComplete: () => { set(); gsap.fromTo([name, kind], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.05 }); } });
   }
@@ -972,7 +976,7 @@ async function start() {
   }
   function pinEvent(ev, score) {
     if (ev === 'prize') {
-      tk.score = score; live.textContent = 'You won a free consultation.';
+      tk.score = score; live.textContent = tx('Hai vinto una consulenza gratuita.');
       if (tk.sent) return;
       if (claimBtn) claimBtn.hidden = false;
       tk.timer = setTimeout(openTicket, reducedMotion ? 300 : 1600);
@@ -986,7 +990,7 @@ async function start() {
     if (sc === goalShown) return; goalShown = sc;
     goalB.style.setProperty('--p', String(Math.min(1, sc / PRIZE)));
     goalEl.classList.toggle('is-won', !!won);
-    goalT.textContent = tk.sent ? 'Consultation booked' : won ? 'Free consultation won' : `${fmtPts(Math.max(0, PRIZE - sc))} to a free consultation`;
+    goalT.textContent = tk.sent ? tx('Consulenza prenotata') : won ? tx('Consulenza gratuita vinta') : tx('{x} alla consulenza gratuita', { x: fmtPts(Math.max(0, PRIZE - sc)) });
   }
   claimBtn?.addEventListener('click', openTicket);
   $('.js-ticket-x')?.addEventListener('click', closeTicket);
@@ -995,20 +999,20 @@ async function start() {
     const fd = new FormData(ticket);
     if (fd.get('bot-field')) return;
     const btn = $('button[type="submit"]', ticket);
-    btn.disabled = true; ticketMsg.textContent = 'Sending…'; ticketMsg.dataset.state = '';
+    btn.disabled = true; ticketMsg.textContent = tx('Invio…'); ticketMsg.dataset.state = '';
     try {
       const r = await fetch(ticket.getAttribute('action') || '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fd).toString() });
       if (!r.ok) throw new Error(String(r.status));
       tk.sent = true;
       ticketMsg.dataset.state = 'ok';
-      ticketMsg.textContent = 'Got it. We’ll call you back.';
+      ticketMsg.textContent = tx('Ricevuto. Ti richiamiamo noi.');
       ticket.classList.add('is-sent');
       if (claimBtn) claimBtn.hidden = true;
       lsfx.success();
       $('.js-ticket-x')?.focus({ preventScroll: true });
     } catch {
       ticketMsg.dataset.state = 'err';
-      ticketMsg.textContent = 'It didn’t go through. Please try again in a moment.';
+      ticketMsg.textContent = tx('Non è andato a buon fine. Riprova tra un momento.');
     } finally { btn.disabled = false; }
   });
   const pin = createPinball({ pb: Z.lab.pinball, M: loft.M, gsap, sfx: lsfx, reducedMotion, onEvent: pinEvent });
@@ -1058,7 +1062,7 @@ async function start() {
     if (bathHud) bathHud.hidden = false;
     bath.open(gsap, { sfx: lsfx, reducedMotion });
     gsap.to(bathCam, { k: 1, duration: reducedMotion ? 0.01 : 2.1, delay: reducedMotion ? 0 : 0.6, ease: 'power3.inOut', overwrite: true });
-    live.textContent = 'Il bagno segreto';
+    live.textContent = tx('Il bagno segreto');
   }
   function exitBath() {
     if (!bathM.on) return;
@@ -1160,9 +1164,9 @@ async function start() {
     $('.js-play-num').textContent = `${pad(i + 1)} / ${pad(LAB.length)}`;
     $('.js-play-name').textContent = it.name;
     const open = $('.js-play-open');
-    open.href = it.url; open.setAttribute('aria-label', `Open ${it.name} in a new tab`);
+    open.href = it.url; open.setAttribute('aria-label', tx('Apri {x} in una nuova scheda', { x: it.name }));
     playEl.classList.remove('is-live');
-    $('.js-play-boot-t').textContent = `Loading ${it.name}`;
+    $('.js-play-boot-t').textContent = tx('Carico {x}', { x: it.name });
     if (it.video) { playVideo.src = it.video; playVideo.play().catch(() => {}); } else { playVideo.removeAttribute('src'); playVideo.poster = it.cover; }
     playFrame.onload = () => { if (playFrame.src.startsWith(it.url)) setTimeout(() => { playEl.classList.add('is-live'); lsfx.success(); }, 350); };
     playFrame.src = it.url;
@@ -1317,7 +1321,7 @@ async function start() {
     if (barCtl.state.busy) barCtl.state.tl?.progress(1);
     barCtl.make(DRINKS[i].id);
     if (!reducedMotion && nav.active === IDX.bar && !nav.flight) { barCam.want = 1; barCam.until = Infinity; }
-    if (orderT) orderT.textContent = `Mixing ${/^[AEIOU]/.test(DRINKS[i].name) ? "an" : "a"} ${DRINKS[i].name}…`;
+    if (orderT) orderT.textContent = tx('Preparo un {x}…', { x: DRINKS[i].name });
     slipBtn?.classList.remove('is-ready');
     if (tip && hovered) tip.textContent = tipText(hovered);
   }
@@ -1328,9 +1332,9 @@ async function start() {
   }
   function served(d) {
     barCam.until = performance.now() / 1000 + 3.2;
-    if (orderT) orderT.textContent = `Your ${d.name} is ready. Now, the idea.`;
+    if (orderT) orderT.textContent = tx('Il tuo {x} è pronto. Ora, l’idea.', { x: d.name });
     if (!orderEl?.classList.contains('is-open')) slipBtn?.classList.add('is-ready');
-    live.textContent = `${d.name} served.`;
+    live.textContent = tx('{x} servito.', { x: d.name });
     setTimeout(() => lsfx.cheers(), 250);
   }
   drinkBtns.forEach((b, k) => {
@@ -1349,16 +1353,16 @@ async function start() {
     const fd = new FormData(orderEl);
     if (fd.get('bot-field')) return;
     const btn = $('button[type="submit"]', orderEl);
-    btn.disabled = true; orderMsg.textContent = 'Sending…'; orderMsg.dataset.state = '';
+    btn.disabled = true; orderMsg.textContent = tx('Invio…'); orderMsg.dataset.state = '';
     try {
       const r = await fetch(orderEl.getAttribute('action') || '/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(fd).toString() });
       if (!r.ok) throw new Error(String(r.status));
       orderMsg.dataset.state = 'ok';
-      orderMsg.textContent = `Cheers, ${String(fd.get('name') || '').split(' ')[0] || 'friend'}. Your ${fd.get('drink') || 'cocktail'} order is in: we’ll write back to set the date.`;
+      orderMsg.textContent = tx('Salute, {x}. Il tuo {d} è ordinato: ti scriviamo per fissare la data.', { x: String(fd.get('name') || '').split(' ')[0] || tx('amico'), d: fd.get('drink') || 'cocktail' });
       orderEl.classList.add('is-sent');
     } catch {
       orderMsg.dataset.state = 'err';
-      orderMsg.textContent = 'It didn’t go through. Please try again in a moment.';
+      orderMsg.textContent = tx('Non è andato a buon fine. Riprova tra un momento.');
     } finally { btn.disabled = false; }
   });
 
@@ -1408,7 +1412,7 @@ async function start() {
   // loro musica (Massimo rock, Guglielmo house), finché si tiene premuto. Un clic breve avvicina la camera e basta.
   const THEMES = { red: { c1: '#ff525c' }, blue: { c1: '#4f7dff' } };
   const holdRing = $('.hold'), holdArc = $('.hold__arc', holdRing), holdLabel = $('.js-hold-t', holdRing);
-  if (holdLabel) holdLabel.textContent = touchUI ? 'Touch and hold' : 'Click and hold';
+  if (holdLabel) holdLabel.textContent = touchUI ? tx('Tocca e tieni premuto') : tx('Clicca e tieni premuto');
   const hold = { i: -1, p: 0, open: false, tw: null, snd: null, sx: 0, sy: 0, touch: false, obj: null, t0: 0, cam: { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 40 } };
   let covered = false;
   // i ricordi si disegnano DENTRO lo schermo premuto (una texture col renderer del loft): niente finestre sopra il sito,
@@ -1900,7 +1904,7 @@ async function start() {
       if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && !dive.on && !(drag && drag.live) && menu.hidden && hold.i < 0 && !aim.on && !(mixer && mixer.isOpen())) {
         const o = hit(e.clientX, e.clientY);
         setHover(o);
-        // sopra uno schermo di Massimo o di Guglielmo: il cerchio "Click and hold"
+        // sopra uno schermo di Massimo o di Guglielmo: il cerchio tx('Clicca e tieni premuto')
         const onScreen = !!(o && holdOf.has(o) && canHold(o));
         ringShow(onScreen);
         if (onScreen) ringTo(e.clientX, e.clientY);
@@ -1908,7 +1912,7 @@ async function start() {
         if (!o && atTable() && pool.ready()) { felt = feltAt(e.clientX, e.clientY); if (felt) pool.aimAt(felt.x, felt.z); }
       } else if (hold.i < 0 && !aim.on) { setHover(null); ringShow(false); }
       root.classList.toggle('is-aiming', !!felt || aim.on);
-      if (felt && tip && !hovered) { tip.textContent = 'Hold to charge, release to shoot'; tip.classList.add('is-on'); }
+      if (felt && tip && !hovered) { tip.textContent = tx('Tieni premuto per caricare, rilascia per tirare'); tip.classList.add('is-on'); }
       else if (!hovered && !aim.on && tip) tip.classList.remove('is-on');
       if (tip && (hovered || felt)) tip.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`;
     }

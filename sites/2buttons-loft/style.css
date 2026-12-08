@@ -79,7 +79,8 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .bar > * { pointer-events: auto; }
 .bar__logo { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px 0 14px; font: 400 18px/1 var(--display); color: var(--fg); background: var(--surface); border-radius: 999px; box-shadow: var(--shadow); backdrop-filter: blur(14px); word-spacing: .1em; }
 .bar__logo span { margin-left: 6px; }
-.bar__label { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; padding: 8px 14px; font-size: 14px; color: var(--fg); background: var(--surface); border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; backdrop-filter: blur(14px); }
+/* nel flusso tra logo e pulsanti: se lo spazio non basta si accorcia, non finisce sotto i pulsanti */
+.bar__label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; margin: 0; padding: 8px 14px; font-size: 14px; color: var(--fg); background: var(--surface); border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; backdrop-filter: blur(14px); }
 .bar__right { display: flex; align-items: center; gap: 10px; }
 .bar__menu { min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 15px; background: var(--surface); box-shadow: var(--shadow); backdrop-filter: blur(14px); transition: background .3s, transform .3s var(--ease); }
 .bar__menu:hover, .bar__menu[aria-expanded='true'] { background: #fff; }
@@ -97,6 +98,10 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .menu { position: fixed; z-index: 19; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); padding: 96px var(--pad) var(--pad); background: rgb(249 248 245 / .96); box-shadow: -20px 0 60px rgb(30 28 50 / .16); backdrop-filter: blur(18px); }
 .menu ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .menu button { display: flex; align-items: baseline; gap: 16px; width: 100%; min-height: 52px; padding: 8px 4px; font: 300 clamp(24px, 2.4vw, 32px)/1.1 var(--display); text-align: left; border-bottom: 1px solid var(--line); transition: color .25s, padding .35s var(--ease); word-spacing: .1em; }
+/* lingua: nella barra su desktop, in fondo al menu delle aree su tutti gli schermi */
+.bar__lang { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; padding: 0 14px; font-weight: 600; letter-spacing: .04em; text-decoration: none; color: inherit; }
+.menu__lang { display: flex; align-items: center; gap: 14px; margin: 28px 0 0; font-size: 14px; color: var(--muted); }
+.menu__lang a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 999px; background: var(--fg); color: #fff; font-weight: 600; letter-spacing: .04em; text-decoration: none; }
 .menu button b { font: 400 13px/1 var(--font); color: var(--muted); font-variant-numeric: tabular-nums; }
 .menu button:hover { padding-left: 14px; color: var(--accent-ink); }
 
@@ -283,6 +288,7 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .tip.is-on { opacity: 1; }
 @media (hover: none) { .tip { display: none; } }
 
+@media (max-width: 1099px) { .bar__label { display: none; } }
 @media (min-width: 900px) and (max-width: 1279px) {
   /* il cartello di benvenuto occupa il basso a sinistra: i puntini delle aree tornano quando si entra in un'area */
   [data-stop='intro'] .foot { opacity: 0; }
@@ -296,6 +302,7 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
   .bar__menu { padding: 0 14px; }
   .mood__b { width: 30px; height: 30px; }
   .bar__walk span, .bar__tour span { display: none; }
+  .bar__lang { display: none; }
   .sound__label { display: none; }
   .sound { width: 44px; padding: 0; justify-content: center; }
   .bar__walk, .bar__tour { width: 44px; padding: 0; justify-content: center; }

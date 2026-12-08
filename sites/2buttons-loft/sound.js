@@ -1,3 +1,4 @@
+import { t as tx } from './i18n.js';
 // 2Buttons — suoni sintetizzati con Web Audio: nessun file da scaricare.
 // La musica prova a partire da sola. Quasi tutti i browser però sbloccano l'audio solo dopo un gesto
 // (click, tap, tasto): in quel caso parte al primo gesto, e la presentazione riprende dal punto in cui è arrivata.
@@ -440,7 +441,7 @@ export function setupToggle(btn, { onOpen } = {}) {
     if (!onOpen) btn.setAttribute('aria-pressed', String(enabled && !waiting));
     btn.classList.toggle('is-on', enabled && !waiting);
     btn.classList.toggle('is-waiting', waiting);
-    btn.querySelector('.js-sound-label').textContent = waiting ? 'Turn sound on' : enabled ? 'Sound on' : 'Sound off';
+    btn.querySelector('.js-sound-label').textContent = waiting ? tx('Attiva il suono') : enabled ? tx('Suono attivo') : tx('Suono spento');
   };
   paint();
   btn.addEventListener('click', () => {

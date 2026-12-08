@@ -17,6 +17,7 @@ import { buildBar, djConsole, barMaterials } from './models/bar.js';
 import { createReflector } from './reflect.js';
 import { buildPark, PARK } from './park.js';
 import { buildBath } from './bath.js';
+import { t as tx } from './i18n.js';
 
 export const COLORS = { red: '#ff3b47', blue: '#3461ff', paper: '#f3f2ee', ink: '#060607', bg: '#dcdbe4' };
 
@@ -581,7 +582,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     mk(rbox(3.3, 1.2, 0.04, 0.05, 4), M.black, { parent: board });
     for (const [x, y] of [[-1.5, 0.5], [1.5, 0.5], [-1.5, -0.5], [1.5, -0.5]]) mk(cyl(0.02, 0.02, 0.06, 12), M.chrome, { parent: board, pos: [x, y, 0.02], rot: [Math.PI / 2, 0, 0] });
     const neonMat = M.neonText;
-    const neon = neonText(fontLight, ['Create something', 'they’ll talk about.'], 0.3, neonMat, { r: 0.009 });
+    const neon = neonText(fontLight, [tx('Crea qualcosa'), tx('di cui parleranno.')], 0.3, neonMat, { r: 0.009 });
     neon.position.set(0, 0.2, 0.06);
     board.add(neon);
     const moodLight = new THREE.PointLight(COLORS.red, 2.2, 4, 1.6); moodLight.position.set(6.9 + ZONE_DX.lab, 2.6, 0.4); scene.add(moodLight);
