@@ -955,7 +955,8 @@ Cosa è cambiato:
 
 ## Verifiche
 
-- **Ventesima richiesta:** `test-sites` passa. Screenshot guardati uno per uno su desktop (1440×900) e nel profilo telefono
+- **Ventesima richiesta:** `test-sites` passa; giro completo di `check-immersive`: 75 verdi e 1 rosso, il noto
+  "demo play avanza". Screenshot guardati uno per uno su desktop (1440×900) e nel profilo telefono
   (390×844): mensole intere, tre tratti di mensola da vicino, fila sul cappello, bottiglie di servizio sul mobile;
   nessun errore in console. Spritz ed Espresso Martini preparati con le bottiglie nuove (prosecco, Aperol, vodka,
   Kahlúa): versata e drink finito, nessun errore. Stessa misura dei frame sul profilo telefono prima e dopo
