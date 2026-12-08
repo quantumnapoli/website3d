@@ -122,7 +122,7 @@ p { margin: 0; }
 .px { position: fixed; z-index: 86; width: 8px; height: 8px; pointer-events: none; }
 
 /* bit nascosti */
-.bit { position: absolute; left: var(--x); top: var(--y); z-index: 5; width: 44px; height: 44px; display: grid; place-items: center;
+.bit { position: absolute; left: min(var(--x), calc(100% - 44px)); top: var(--y); z-index: 5; width: 44px; height: 44px; display: grid; place-items: center;
   animation: bit-bob 1.6s steps(4) infinite; }
 .bit::before { content: "1"; display: grid; place-items: center; width: 26px; height: 26px; font: 400 14px/1 var(--f-pix); color: var(--night);
   background: var(--cyan); box-shadow: 0 0 0 3px var(--night), 0 0 0 5px var(--cyan), 0 0 22px var(--cyan); }
@@ -326,10 +326,10 @@ p { margin: 0; }
 .sel { display: flex; justify-content: center; gap: clamp(8px, 1.5vw, 18px); margin: 3.5vh 0 3vh; }
 .sel-tile { position: relative; width: clamp(96px, 13vw, 180px); padding: 10px 10px 12px; display: grid; gap: 8px; justify-items: center; background: var(--ink); border: 3px solid var(--line); }
 .sel-tile img { width: 100%; height: 56px; object-fit: contain; }
-.sel-tile span { font: 400 10px/1 var(--f-pix); color: var(--dim); }
+.sel-tile span { font: 400 11px/1 var(--f-pix); color: var(--dim); }
 .sel-tile b { font: 800 13px/1.1 var(--f-disp); text-transform: uppercase; text-align: center; }
 .sel-tile[aria-checked="true"] { border-color: var(--gold); box-shadow: 0 0 0 3px var(--night), 0 0 30px rgba(255, 210, 63, .45); }
-.sel-tile[aria-checked="true"]::after { content: "P1"; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); padding: 4px 6px; background: var(--gold); color: var(--night); font: 400 10px/1 var(--f-pix); }
+.sel-tile[aria-checked="true"]::after { content: "P1"; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); padding: 4px 6px; background: var(--gold); color: var(--night); font: 400 11px/1 var(--f-pix); }
 .arena { position: relative; display: grid; grid-template-columns: auto minmax(0, 7fr) minmax(280px, 4fr) auto; align-items: center; gap: clamp(12px, 2vw, 32px); max-width: 1320px; margin: 0 auto; }
 .arena-nav { position: relative; z-index: 30; width: 56px; height: 56px; display: grid; place-items: center; font: 400 16px/1 var(--f-pix); color: var(--fg); border: 3px solid var(--fg); background: var(--ink); box-shadow: 4px 4px 0 var(--violet); }
 .arena-nav:hover { background: var(--fg); color: var(--night); }
@@ -363,7 +363,7 @@ p { margin: 0; }
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .85) 45%, rgba(255, 255, 255, .85) 55%, transparent); }
 .card-shade { position: absolute; inset: 0; z-index: 4; pointer-events: none; background: #05051a; opacity: 0; }
 .card-star { font: 700 12px/1 system-ui, sans-serif; }   /* il font pixel non ha la stella */
-.card-badge { justify-self: start; padding: 8px 10px; font: 400 10px/1 var(--f-pix); text-transform: uppercase; background: var(--tc); color: var(--night); }
+.card-badge { justify-self: start; padding: 8px 10px; font: 400 11px/1 var(--f-pix); text-transform: uppercase; background: var(--tc); color: var(--night); }
 .card-art { position: relative; display: grid; place-items: center; min-height: 0; }
 .card-rays { position: absolute; width: 80%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tc) 30%, transparent) 0 8deg, transparent 8deg 22deg);
   mask: radial-gradient(closest-side, #000 40%, transparent); -webkit-mask: radial-gradient(closest-side, #000 40%, transparent); }
@@ -553,15 +553,15 @@ p { margin: 0; }
   .sel { margin: 0; gap: 8px; }
   .sel-tile { flex: 1; width: auto; padding: 6px 4px 7px; gap: 4px; }
   .sel-tile img { height: 30px; }
-  .sel-tile span { font-size: 8px; }
-  .sel-tile b { font-size: 10px; }
-  .sel-tile[aria-checked="true"]::after { top: -12px; padding: 3px 5px; font-size: 8px; }
+  .sel-tile span { font-size: 11px; }
+  .sel-tile b { font-size: 12px; }
+  .sel-tile[aria-checked="true"]::after { top: -14px; padding: 3px 5px; font-size: 11px; }
   .arena { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 12px; align-items: stretch; }
   .deck { height: auto; min-height: 0; }
   .card { width: 76%; }
   .card-in { padding: 14px; box-shadow: 0 0 0 3px var(--night), 0 0 36px color-mix(in srgb, var(--tc) 45%, transparent), 8px 8px 0 3px var(--night); border-width: 3px; }
-  .card-badge { padding: 6px 8px; font-size: 8px; }
-  .card-lv { font-size: 9px; }
+  .card-badge { padding: 6px 8px; font-size: 11px; }
+  .card-lv { font-size: 11px; }
   .card-name { font-size: clamp(18px, 5.6vw, 24px); }
   .card-lines { font-size: 13px; line-height: 1.35; }
   .arena-nav { top: 40%; width: 42px; height: 42px; font-size: 12px; box-shadow: 3px 3px 0 var(--violet); }
@@ -571,11 +571,11 @@ p { margin: 0; }
   .slot { gap: 6px; padding: 6px; font-size: 11px; line-height: 1.15; }
   .slot i { width: 22px; height: 22px; }
   .slot i::before { font-size: 10px; }
-  .coins { gap: 6px; flex-wrap: wrap; }
-  .coins-i { width: 18px; height: 18px; }
-  .bit--shop { left: 2%; top: calc(100% - 48px); }   /* sotto il prezzo, non sopra */
+  .coins { flex-direction: column; align-items: flex-start; gap: 4px; }   /* + IVA sotto la cifra: la riga sta nei 375px */
+  .coins-i { display: none; }
+  .bit--shop { left: calc(100% - 46px); top: 33%; }   /* sul bordo della carta laterale, lontano dal prezzo */
   .coins-n { font-size: 34px; }
-  .coins small { font-size: 9px; }
+  .coins small { font-size: 11px; }
   .insert { gap: 10px; }
   .token { width: 48px; height: 48px; font-size: 15px; }
   .go { min-height: 52px; padding: 6px 14px 6px 6px; gap: 8px; font-size: 12px; }
