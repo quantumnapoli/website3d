@@ -1143,3 +1143,9 @@ html[data-mood='rock'] .moodfx::after { content: ''; position: absolute; inset: 
 .cx__name, .cx__bn, .wd__h, .fx__h, .mq__row, .svx__t, .cd__word, .dpc__h, .dp__synth, .dpx__h, .dpx__syn,
 .path__step h3, .fx__promise, .base__h, .co__h, .coc__h, .end__h,
 .pf__title, .pf__mqr, .pfm__name, .tn__t, .pv__name, .bio__p { letter-spacing: var(--track-title); }
+
+/* revisione del committente (busti agganciati al fondo): una sfumatura scura sale dal bordo inferiore, i busti ci
+   entrano e i nomi ci stanno sopra leggibili */
+.hero__pin::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 38%; z-index: 0; pointer-events: none;
+  background: linear-gradient(to top, rgb(6 6 7 / .92), rgb(6 6 7 / .55) 45%, rgb(6 6 7 / 0)); }
+.hero__name, .hero__bio, .hero__cue { z-index: 3; }

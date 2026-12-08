@@ -10,6 +10,23 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (13 dicembre 2026): busti senza bordo, appoggiati sul fondo — branch `2buttons-minimal`
+
+> Devi togliere il bordo. I due busti devono partire dal basso, quindi si devono agganciare al basso, oppure gli metti una riga dove si appoggiano. Questo logo grande "2 buttons" non va bene; toglilo per un momento.
+
+**Come è stata applicata**
+
+- **Niente bordo.** Il campionamento dei busti (hero, schede e loader) non traccia più il contorno della sagoma e non
+  ingrandisce i punti sul bordo: la figura finisce dove finisce la foto. La giacca nera resta leggibile grazie a una
+  densità minima di punti (`floor`).
+- **Agganciati al basso.** Fra le due strade proposte si è scelta la prima, senza riga: nella hero il taglio dei due busti
+  coincide con il bordo inferiore dello schermo (desktop e telefono), e i busti sono un po' più grandi. Un velo scuro sale
+  dal fondo per tenere leggibili nomi e pulsanti. Anche Massimo e Guglielmo nelle loro schede su desktop poggiano sul fondo.
+- **Nomi.** Su desktop stanno sul petto, sopra il velo scuro; sul telefono, dove i busti lasciano libera la metà alta,
+  nome, ruolo e "Chi è…" stanno sopra le teste.
+- **Logo 2BUTTONS a matrice di punti** dietro i busti: tolto. Il codice resta, basta riattivare la chiamata
+  `buildWordmark(scene)` in `main.js` per farlo tornare.
+
 ### Revisione del committente (12 dicembre 2026, sera): via il blocco della maschera — branch `2buttons-minimal`
 
 > Inoltre, questo blocco qua lo possiamo togliere.

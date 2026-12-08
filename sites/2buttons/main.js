@@ -547,12 +547,15 @@ function computeLayout() {
     layout.H0 = h;
     // busti a braccia conserte (8 dicembre 2026): un po' più bassi, schiena contro schiena con un piccolo varco, e
     // sotto c'è posto per i nomi
-    layout.H1 = Math.min(h * 0.78, (w * 0.42) / fa);
+    // revisione: "i due busti devono partire dal basso, … si devono agganciare al basso": il taglio dei busti sta sul
+    // bordo inferiore dello schermo
+    layout.H1 = Math.min(h * 0.86, (w * 0.42) / fa);
     const d = layout.H1 * fa * 0.5;
     const sx = w / 2 - layout.H1 * fa * 0.4; // intro: volti interi ai lati delle scritte
     layout.from = [[-w / 2, h / 2], [w / 2, h / 2]];
     layout.side = [[-sx, h / 2 - h * 0.06], [sx, h / 2 - h * 0.06]];
-    layout.to = [[-d, h / 2 - h * 0.05], [d, h / 2 - h * 0.05]];
+    const yb = layout.H1 - h / 2 - h * 0.004;
+    layout.to = [[-d, yb], [d, yb]];
   } else {
     // mobile: in diagonale; nella hero i volti interi, uno in alto a sinistra e uno in basso a destra
     layout.H0 = Math.min(h * 0.42, (w * 0.5) / la);
@@ -561,8 +564,8 @@ function computeLayout() {
     layout.side = [[-w * 0.3, h / 2 - h * 0.02], [w * 0.3, -h / 2 + layout.H1 * 1.02]];
     // hero (revisione minimal): i due volti affiancati al centro dello schermo, la scritta 2BUTTONS dietro
     // busti (8 dicembre 2026): affiancati senza sovrapporsi, i nomi subito sotto
-    layout.H1 = Math.min(h * 0.44, (w * 0.49) / fa);
-    const top = layout.H1 * 0.56 - h * 0.012;
+    layout.H1 = Math.min(h * 0.52, (w * 0.58) / fa);
+    const top = layout.H1 - h / 2 - h * 0.004;
     layout.to = [[-w * 0.25, top], [w * 0.25, top]];
   }
   // la maschera (tappa 1 della coreografia): un rettangolo di circa il 70% della pagina, in px; la stessa misura la
@@ -591,7 +594,8 @@ function placeNames(w, h) {
     // il tastino "About" e la sua scheda stanno sotto il nome: stesse coordinate
     const els = [el, $(`.js-bio[data-who="${i}"]`), $(`#bio-${i}`)].filter(Boolean);
     const nx = px(ox);
-    const ny = py(oy - layout.H1 * 1.02);
+    // telefono: i busti poggiano sul fondo e lasciano libera la metà alta, quindi nome e pulsante stanno sopra le teste
+    const ny = layout.wide ? '72%' : '31%';
     els.forEach((e) => { e.style.setProperty('--nx', nx); e.style.setProperty('--ny', ny); });
   });
 }
@@ -609,11 +613,11 @@ function chorKey(n, i) {
   }
   const me = n - 2 === i; // tappa 2: Massimo; tappa 3: Guglielmo
   if (layout.wide) {
-    const H = Math.min(h * 0.9, (w * 0.5) / fa), y = h / 2 - h * 0.05;
+    const H = Math.min(h * 0.92, (w * 0.5) / fa), y = H - h / 2 - h * 0.004;
     return me ? [sgn * w * 0.25, y, H, 1] : [sgn * w * 0.78, y, H * 0.85, 0];
   }
   // telefono: il volto in alto, la scheda sotto
-  const H = Math.min(h * 0.46, (w * 0.92) / fa), y = h / 2 - h * 0.085;
+  const H = Math.min(h * 0.46, (w * 0.92) / fa), y = h / 2 - h * 0.085; // telefono: la scheda sta sotto, il busto resta in alto
   return me ? [0, y, H, 1] : [sgn * w * 0.95, y, H * 0.85, 0];
 }
 function facePlace(i) {
@@ -766,13 +770,15 @@ function buildScene(imgs) {
   // solo il volto". Caricamento e hero usano i due busti a braccia conserte (Guglielmo specchiato): la testa occupa il
   // terzo alto dell'immagine (headV 0.38). Le metà del caricamento hanno il canale alfa (la giacca nera non sparisce).
   [[imgs.la, imgs.fa], [imgs.lb, imgs.fb]].forEach(([limg, fimg], idx) => {
-    const ld = samplePersona(limg, N, { up: 1, headV: 0.38, gamma: 1.9, detail: 1.1, outline: true, bodyFade: [0.8, 1, 0.6] });
+    const ld = samplePersona(limg, N, { up: 1, headV: 0.38, gamma: 1.9, detail: 1.1, floor: 0.05, edge: false }); // niente bordo, come i busti della hero
     // volto intero (foto vera, stessa inquadratura): stesso numero di punti, abbinati per altezza
     // così nella ricostruzione ogni punto si muove soprattutto di lato
     // Guglielmo ha capelli e barba scuri: la soglia minima sulla testa ne tiene la sagoma, e il colletto bianco sfuma
     const fd = samplePersona(fimg, N, idx
-      ? { up: 1, headV: 0.38, gamma: 2.1, detail: 1.4, floor: 0.02, outline: true, hairFloor: [0.16, 0.16, 0.3], bodyFade: [0.8, 1, 0.6] }
-      : { up: 1, headV: 0.38, gamma: 2.3, detail: 1.4, floor: 0.02, outline: true, bodyFade: [0.8, 1, 0.6] });
+      // revisione del committente: "devi togliere il bordo" → niente contorno né punti grossi sulla sagoma; la giacca
+      // nera resta leggibile con un minimo di punti (floor)
+      ? { up: 1, headV: 0.38, gamma: 2.1, detail: 1.4, floor: 0.05, edge: false, hairFloor: [0.16, 0.16, 0.3] }
+      : { up: 1, headV: 0.38, gamma: 2.3, detail: 1.4, floor: 0.05, edge: false });
     const byY = (arr) => Array.from({ length: N }, (_, i) => i).sort((a, b) => arr[b * 3 + 1] - arr[a * 3 + 1]);
     const oL = byY(ld.pos), oF = byY(fd.pos);
     const to = new Float32Array(N * 3), le2 = new Float32Array(N * 3);
@@ -850,7 +856,9 @@ function buildScene(imgs) {
 
   computeLayout();
   stage.onResize(() => { computeLayout(); layoutWordmark(); });
-  buildWordmark(scene);
+  // revisione del committente: "questo logo grande 2 buttons non va bene; toglilo per un momento". Il codice resta:
+  // basta rimettere la chiamata
+  // buildWordmark(scene);
 
   // puntatore in coordinate di scena (sul piano delle facce)
   const setPtr = (e) => {
