@@ -342,7 +342,8 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .tl__row a:hover .tl__fill, .tl__row a:focus-visible .tl__fill, .tl__row a.is-playing .tl__fill { transform: scaleY(1); }
 .tl__row a:hover, .tl__row a:focus-visible, .tl__row a.is-playing { color: var(--paper); }
 .tl__row a:hover .tl__sub, .tl__row a:focus-visible .tl__sub, .tl__row a.is-playing .tl__sub { color: var(--paper); }
-.tl__row a:hover .tl__name { transform: translateX(14px); font-stretch: 84%; }
+/* --wd e' la larghezza massima che il nome raggiunge senza cambiare il numero di righe (calcolata in main.js riga per riga) */
+@media (hover: hover) { .tl__row a:hover .tl__name { transform: translateX(var(--shift, 14px)); font-stretch: var(--wd, 56%); } }
 .tl__row a:hover .tl__go { background: var(--paper); color: var(--red-deep); transform: scale(1.12); }
 .tracks__cta { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; margin-top: 48px; }
 .tl-cover { position: fixed; left: 0; top: 0; z-index: 45; width: 210px; aspect-ratio: 1; margin: -105px 0 0 -105px; pointer-events: none; opacity: 0; transform: scale(.6); }
@@ -489,6 +490,9 @@ body.is-red .xh-dot { border-color: var(--ink); }
 .player__embed iframe { display: block; width: 100%; border: 0; border-radius: 12px; }
 .player__eq { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin: 22px 0 18px; }
 .player__eq i { flex: 1; height: 100%; background: var(--pl-fg); transform-origin: bottom; transform: scaleY(.08); }
+.player__hint { margin: 0 0 14px; font: 400 12px/1.4 var(--f-m); letter-spacing: .02em; opacity: .75; }
+.player__hint-t { display: none; }
+@media (hover: none) { .player__hint-w { display: none; } .player__hint-t { display: inline; } }
 .player__nav { display: flex; flex-wrap: wrap; gap: 12px; }
 .player__btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border: 1px solid var(--pl-fg); border-radius: 999px;
   font: 700 12px/1 var(--f-d); font-stretch: var(--wide); letter-spacing: .16em; text-transform: uppercase; transition: background .3s, color .3s; }

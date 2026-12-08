@@ -409,6 +409,33 @@ gsap.ticker.add(() => {
 
 const TRACKS = JSON.parse($('#tracks-data').textContent);
 
+// all'hover il nome si allarga (wdth 56% -> 84%): per ogni riga si misura fino a dove puo' arrivare senza andare a capo
+// (o, se a riposo e' gia' su piu' righe, senza cambiare il numero di righe); lo scorrimento a destra e' al massimo di 14 px
+const REST_WD = 56;
+function fitTrackNames() {
+  $$('.tl__name').forEach((n) => {
+    const prev = n.style.cssText;
+    n.style.transition = 'none';
+    n.style.transform = 'none';
+    n.style.fontStretch = REST_WD + '%';
+    const restH = n.offsetHeight;
+    const shift = Math.min(14, Math.max(0, n.clientWidth * 0.04));
+    n.style.paddingRight = shift + 'px';
+    let lo = REST_WD;
+    let hi = 84;
+    for (let i = 0; i < 7; i++) {
+      const mid = (lo + hi) / 2;
+      n.style.fontStretch = mid + '%';
+      if (n.offsetHeight <= restH) lo = mid; else hi = mid;
+    }
+    n.style.cssText = prev;
+    n.style.setProperty('--wd', Math.floor(lo) + '%');
+    n.style.setProperty('--shift', shift.toFixed(0) + 'px');
+  });
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(fitTrackNames);
+window.addEventListener('resize', () => { clearTimeout(fitTrackNames.t); fitTrackNames.t = setTimeout(fitTrackNames, 150); });
+
 // copertina che segue il puntatore sulla tracklist (gsap 030): ruota con la velocità del gesto
 if (finePointer) {
   const cover = $('.tl-cover');
@@ -881,7 +908,7 @@ function rectInset(el) {
 }
 let pOrigin = null;
 let pTl = null;
-const deckParts = ['.player__top', '.player__disc', '.player__title', '.player__sub', '.player__embed', '.player__eq', '.player__nav'];
+const deckParts = ['.player__top', '.player__disc', '.player__title', '.player__sub', '.player__embed', '.player__eq', '.player__hint', '.player__nav'];
 function openPlayer(mode, idx, origin) {
   pMode = mode; pIdx = idx || 0; pOrigin = origin;
   if (pOpen) { changeTrack(); return; }
@@ -914,7 +941,7 @@ function openPlayer(mode, idx, origin) {
     .fromTo(pCover, { rotation: -120, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.9 * d, ease: 'expo.out' }, 'in')
     .set('.player__title', { autoAlpha: 1 }, 'in')
     .fromTo(chars, { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.7 * d, stagger: 0.02 * d, ease: 'expo.out' }, 'in')
-    .fromTo(['.player__top', '.player__sub', '.player__embed', '.player__eq', '.player__nav'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6 * d, stagger: 0.06 * d, ease: 'power3.out' }, 'in');
+    .fromTo(['.player__top', '.player__sub', '.player__embed', '.player__eq', '.player__hint', '.player__nav'], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6 * d, stagger: 0.06 * d, ease: 'power3.out' }, 'in');
   $('.player__close').focus({ preventScroll: true });
 }
 // cambio brano a player aperto: si alza il braccio, il disco esce dal piatto girando e ne entra un altro;
@@ -1000,15 +1027,59 @@ tlRows.forEach((row) => {
 });
 $$('[data-artist]').forEach((b) => b.addEventListener('click', () => openPlayer('artist', 0, b)));
 $('.player__close').addEventListener('click', closePlayer);
-$$('.player__btn').forEach((b) => b.addEventListener('click', () => {
-  const step = +b.dataset.step;
+// precedente / successivo: dai pulsanti, ma anche dalla rotella, dal gesto di lato e dalle frecce
+function stepTrack(step) {
+  if (!pOpen) return;
   if (pMode === 'artist') { pMode = 'track'; pIdx = step > 0 ? 0 : TRACKS.length - 1; } else pIdx = (pIdx + step + TRACKS.length) % TRACKS.length;
   pOrigin = $(`a[data-track="${pIdx}"]`);
   changeTrack(step);
-}));
+}
+$$('.player__btn').forEach((b) => b.addEventListener('click', () => stepTrack(+b.dataset.step)));
+// un gesto = un brano: dopo ogni cambio la rotella e il gesto restano fermi per 650 ms
+const pInner = $('.player__inner');
+let stepLock = 0;
+const doStep = (s) => { if (performance.now() < stepLock) return; stepLock = performance.now() + 650; stepTrack(s); };
+let wheelAcc = 0;
+let wheelT = 0;
+let wheelArmed = true; // un gesto di rotella (o l'inerzia del trackpad) cambia un solo brano
+player.addEventListener('wheel', (e) => {
+  if (!pOpen) return;
+  // sopra l'embed di Spotify la rotella resta sua (liste lunghe nella modalita' artista)
+  if (e.target.closest && e.target.closest('iframe, .player__embed')) return;
+  // se il contenuto e' piu' alto dello schermo scorre quello, come prima
+  if (pInner.scrollHeight > pInner.clientHeight + 2) return;
+  e.preventDefault();
+  const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  // le pause si misurano sull'orario dell'input (timeStamp), non su quello in cui la pagina riesce a gestirlo:
+  // un blocco momentaneo durante l'animazione non deve far sembrare "nuovo" un gesto ancora in corso
+  const at = e.timeStamp;
+  if (at - wheelT > 180) { wheelAcc = 0; wheelArmed = true; } // pausa: inizia un nuovo gesto
+  wheelT = at;
+  wheelAcc += d;
+  if (wheelArmed && Math.abs(wheelAcc) > 60 && performance.now() >= stepLock) { wheelArmed = false; doStep(wheelAcc > 0 ? 1 : -1); wheelAcc = 0; }
+}, { passive: false });
+// al tocco si cambia brano trascinando di lato (in verticale il pannello scorre come sempre)
+let swipe = null;
+player.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' || e.target.closest('iframe, .player__embed, button, a')) return;
+  swipe = { x: e.clientX, y: e.clientY, t: performance.now() };
+});
+player.addEventListener('pointerup', (e) => {
+  if (!swipe) return;
+  const dx = e.clientX - swipe.x;
+  const dy = e.clientY - swipe.y;
+  const dt = performance.now() - swipe.t;
+  swipe = null;
+  if (dt < 700 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) doStep(dx < 0 ? 1 : -1);
+});
+player.addEventListener('pointercancel', () => { swipe = null; });
 document.addEventListener('keydown', (e) => {
   if (!pOpen) return;
   if (e.key === 'Escape') { e.preventDefault(); closePlayer(); }
+  if (!(e.target.closest && e.target.closest('iframe'))) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); doStep(1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); doStep(-1); }
+  }
   if (e.key === 'Tab') {
     // il focus resta dentro il player
     const f = $$('button, [href], iframe', player).filter((el) => !el.hidden && el.offsetParent !== null);

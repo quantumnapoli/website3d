@@ -47,6 +47,12 @@ videoclip ufficiali, podcast).
 >
 > Dobbiamo innestare due o tre cose che, quando qualcuno lo apre, dice: "Wow!"
 
+### Revisione 8 del committente (testuale, con due screenshot da telefono: tracklist e player)
+
+> Abbiamo due problemi: quando si va sopra, il font si allarga e va a capo, quindi finisce su due righe. Non mi piace.
+>
+> Mentre invece, quando premi e si apre la canzone, non si possono scrollare le canzoni direttamente dalla modale.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -136,6 +142,9 @@ al sito esterno.** In pratica:
 - **Player integrato** (revisione: "aprirlo direttamente nella pagina in maniera figa"): clic su un brano → un pannello rosso
   si apre dalla riga cliccata fino a tutto schermo; vinile con la copertina come etichetta che gira, braccio che si posa,
   anello di avanzamento legato a `playback_update`, embed Spotify, precedente/successivo, Esc per chiudere.
+  Revisione 8: dal player si cambia brano anche con la rotella (un gesto = un brano; sopra l'embed Spotify e quando il
+  pannello ha contenuto da scorrere la rotella resta di chi la usa), con il gesto di lato al tocco e con le frecce
+  della tastiera; sotto l'embed c'è il suggerimento "Scorri / Trascina di lato per cambiare brano".
   Revisione 6: il fondo del player è il colore predominante della copertina sul piatto (campi `bg`/`fg` in `tracks-data`,
   calcolati con `scripts/cover-colors.py`, testo nero o carta sempre ≥ 4.6:1). Con precedente/successivo il braccio si alza,
   il disco esce dal piatto girando, il colore della copertina nuova si allarga a cerchio dal centro del piatto, entra il
@@ -229,6 +238,9 @@ al sito esterno.** In pratica:
 - Revisione 5: fruscio della puntina molto più basso (anche nell'effetto "puntina" del player), click e suoni d'area,
   modalità "solo effetti" nel loader e nel menu audio della nav.
 - Revisione 6: player con il colore della copertina e cambio disco animato (vedi Concept → Player integrato).
+- Revisione 8: nella tracklist il nome si allarga all'hover solo fin dove resta sullo stesso numero di righe
+  (larghezza misurata riga per riga in `fitTrackNames`, ricalcolata al resize; sul tocco l'hover non allarga più nulla);
+  dal player si cambia brano con rotella, gesto di lato e frecce.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
 - Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
   rimozione della `concept-note` se il sito diventa quello ufficiale.
