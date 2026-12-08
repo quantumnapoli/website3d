@@ -184,7 +184,8 @@ export default async function (page, shot, ok) {
   ok('ogni area ha il suo indirizzo', hash === '#mind', hash);
 
   // Massimo: tenendo premuto sullo schermo la camera si avvicina e si aprono i ricordi; al rilascio si torna
-  const mon = await page.evaluate(() => window.__loft.screenOf(window.__loft.zones.mind.monitors[0]));
+  // il monitor di sinistra (l'anteprima): quello del codice da qui è in parte dietro la testa di Massimo
+  const mon = await page.evaluate(() => window.__loft.screenOf(window.__loft.zones.mind.monitors[1]));
   await page.mouse.move(mon[0], mon[1]); await wait(400);
   ok('sopra lo schermo compare il cerchio Click and hold', await page.evaluate(() => getComputedStyle(document.querySelector('.hold')).visibility === 'visible'));
   await page.mouse.down();
