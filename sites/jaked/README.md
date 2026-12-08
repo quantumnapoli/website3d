@@ -883,8 +883,8 @@ Vedi `STORYBOARD.md` (25 frame, 5 per macroarea) e `ASSETS.md` (asset manifest).
 
 ## Stato e note
 
-- Stato: demo funzionante, in revisione (`sites.json`: `wip`). Non pubblicata.
-- URL: —
+- Stato: demo funzionante, pubblicata su Netlify l'8 dicembre 2026 (`sites.json`: `live`, progetto `jaked-3d-concept`).
+- URL: https://jaked-3d-concept.netlify.app (deploy `ready`; test remoto non eseguibile dal container, che blocca `netlify.app`).
 - Autovalutazione (0–10, severa):
   - Narrazione e transizioni: 8,5. Il viaggio superficie → tessuto → prodotto → mare → persone regge; i match cut sono veri passaggi di scala.
   - Qualità 3D: 7. I modelli procedurali sono credibili come prototipi ma non valgono un GLB fotogrammetrico; le gocce
