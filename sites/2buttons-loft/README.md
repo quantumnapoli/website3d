@@ -445,6 +445,44 @@ Cosa è cambiato:
 - Menta come nuova guarnizione; il Margarita e l'Espresso Martini usano lo shaker vero (si apre, si versa, si agita, si serve
   nella coppa).
 
+## Undicesima richiesta (testuale)
+
+> Troppo spazio vuoto e le tre cose sono troppo vicine. Quindi sposta il bar a sinistra e rendilo più ampio. La console mettila al centro, più ampia e con più cose da modificare. Il mixer deve essere molto più figo: metti un bel po' di cose da cambiare. I tasti sui giradischi sono un po' dozzinali, quindi farei anche un'animazione se si cambia il disco. Direi che quando si gioca a biliardo va Guglielmo, ma quando si cambiano i dischi va Massimo. In realtà anche quando si gioca al videogame, si preme il tasto per andare avanti, ci va Guglielmo. Quindi nell'area davanti ti trovi il biliardo a destra, leggermente un po' più grande. La console al centro, distanziata in modo che non si creino casini. E poi il bar sulla sinistra, distanziato dal massimo e che non va in contrasto con l'ologramma che si apre.
+
+(con lo screenshot della vista d'insieme)
+
+Cosa è cambiato:
+
+- **Fascia davanti ridisegnata** (`loft.js`, `FRONT`): bar a sinistra (x -4,7), console al centro (x 0,5), biliardo a destra
+  (x 6,0). Tra un pezzo e l'altro ci sono almeno 1,5 m di pavimento libero. Il bar parte a circa 3 m dalla scrivania di
+  Massimo e resta fuori dall'ologramma che si apre accanto a lui.
+- **Bar più ampio** (`models/bar.js`): bancone di 3,8 m con cinque sgabelli; la vetrina e le bottiglie si allargano con lui.
+- **Biliardo più grande del 10%** (`models/pool.js`), con tappeto, sgabelli e zona cliccabile in proporzione.
+- **Console nuova, larga 2,9 m più le casse** (`models/bar.js`, `djConsole`). Su ogni deck: piatto con i punti dello
+  stroboscopio e un anello di luce che batte il tempo; display con titolo, genere, BPM, pitch e posizione nella battuta;
+  fader del pitch (±16%); tasti PLAY, CUE e SYNC con la luce; quattro pad di suoni (deck A: horn, scratch, laser, clap;
+  deck B: riser, sirena, rewind, crash); ◀ ▶ e una cassetta di copertine, una per disco. Il mixer: gain, alti, medi,
+  bassi e filtro per ogni canale; master, eco e spazio; quattro effetti a tempo (ECHO e SPACE restano accesi, SWEEP e
+  ROLL durano una o due battute); fader di canale, crossfader e misuratori a 12 LED.
+- **Il suono dietro ai comandi** (`music.js`): ogni deck ha il suo equalizzatore a tre bande, il gain, il filtro e il
+  pitch (cambia davvero il tempo); SYNC aggancia tempo e fase all'altro disco; CUE riporta il disco al primo battere;
+  scratch con la mano sul piatto (il disco si zittisce e si sente lo scratch, più acuto quanto più veloce si gira);
+  campioni sintetizzati per i pad (nessun file audio).
+- **Cambio disco animato**: con ◀ ▶ o cliccando una copertina, il disco si ferma come togliendo la corrente, si alza dal
+  piatto, vola nella sua copertina nella cassetta; il nuovo esce dalla sua, scende sul piatto e parte. Il display
+  mostra LOADING. Dura circa due secondi, a tempo reale (non dipende dalla velocità del telefono).
+- **Si usa tutto sul 3D**: piatto (tocca per play/pausa, gira per lo scratch), tasti e pad si cliccano, manopole, pitch
+  e fader si trascinano (doppio clic su una manopola o sul pitch: torna al centro). Inquadrature: Console, Deck A,
+  Mixer, Deck B (selettore in basso, tasti 1-4); su un telefono in verticale si parte dal mixer. Il clic sulla console
+  la apre da qualunque punto del loft.
+- **Massimo va alla console** (`massimo.js`): quando si apre la console o si cambia un disco si alza dalla scrivania,
+  gira dietro il bar e si mette dietro i piatti. Le mani accompagnano il disco che vola, vanno sul comando che si sta
+  toccando o restano sul mixer; la testa va a tempo. Uscendo dalla console finisce il pezzo e torna a sedersi.
+- **Guglielmo va al cabinato** (`guglielmo.js`): arrivando agli Esperimenti si alza, cammina fino al cabinato e si mette
+  ai comandi sul lato lontano dalla camera (lo schermo resta libero): sinistra sulla leva, destra sui tasti. Quando si
+  cambia esperimento preme davvero ◀ o ▶. Se poi si va al biliardo torna indietro, prende la stecca e va al tavolo.
+
+
 ## Verifiche
 
 - Ottavo giro: giro completo di `check-immersive` dopo il deploy: 58 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: il clic sul libro apre il tastierino, il codice sbagliato è respinto, 2222 apre libreria e porta WC, Esc richiude. `test-sites` passa.
@@ -503,7 +541,7 @@ Cosa è cambiato:
 - Peso: circa 25 MB, quasi tutto video (`media/work/*.mp4`: concept e siti del portfolio), caricati uno alla volta solo
   all'arrivo nelle aree Portfolio ed Experiments.
 - Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
-  pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, bath, enterBath, exitBath, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
+  pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, bath, enterBath, exitBath, openConsole, exitConsole, djM, changeRecord, ms, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
 - Suoni: musica e mixer del sito 2Buttons; effetti sintetizzati in `loftsfx.js` (interfaccia, aree, persone, arcade,
   flipper, biliardo, bar). Nessun file audio: per campioni registrati serve il via del committente (crediti a pagamento).

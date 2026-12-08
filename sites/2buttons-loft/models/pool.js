@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { rbox, lathe, rcyl, rrect, extrude, sph, cyl, torus, mk, group, canvasTex } from '../clay.js';
 
 export const BALL_R = 0.038;
-export const TABLE = { w: 2.3, d: 1.24, h: 0.8 }; // piano di gioco (interno alle sponde)
+export const TABLE = { w: 2.54, d: 1.37, h: 0.8 }; // piano di gioco (interno alle sponde)
 
 const BALL_COLORS = ['#f4f1e8', '#f2c230', '#2a4fd6', '#e0262f', '#5b2a8a', '#f07a1e', '#1f8a3e', '#7a1f24', '#18181c'];
 export function ballTexture(n) {

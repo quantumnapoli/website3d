@@ -2,6 +2,8 @@
 // portastecche, cammina fino al tavolo girandoci attorno, tira, e a fine partita rimette la stecca a posto e torna
 // a sedersi. Niente doppioni che compaiono e scompaiono: lo stesso rig di models/people.js cambia posa.
 // La stecca non resta mai sul panno: o è nel portastecche, o è nelle sue mani.
+// Quando si gioca al cabinato va lui ai comandi: cammina fino al cabinato, una mano sulla leva e l'altra sui tasti,
+// e preme davvero il tasto ◀ o ▶ quando si cambia esperimento.
 import * as THREE from 'three';
 import { createReach } from './ik.js';
 
@@ -12,7 +14,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 const X_AXIS = V(1, 0, 0);
 
-export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, reducedMotion = false, onStep = null }) {
+export function createGuglielmo({ root, pool, stick, stand, arcade = null, floorY = 0.025, reducedMotion = false, onStep = null }) {
   const r = root.userData.rig;
   const parent = root.parent;
   // posa seduta, presa com'è prima che l'IK cambi l'ordine degli angoli dei gomiti
@@ -28,7 +30,9 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
   const cueSpot = V(stand.x + 0.44, floorY + HIP_Y, stand.z - 0.04);                  // dove prende la stecca
   const bd = pool.bounds;
 
-  const st = { mode: 'seat', u: 0, k: 0, t: 0, pos: seat.pos.clone(), face: seat.face, speed: 0, phase: 0, hasCue: false, hold: 0, tDist: 1.4, moved: 0 };
+  const st = { mode: 'seat', u: 0, k: 0, t: 0, pos: seat.pos.clone(), face: seat.face, speed: 0, phase: 0, hasCue: false, hold: 0, tDist: 1.4, moved: 0, wi: 0, kA: 0, press: null };
+  // il percorso fino al cabinato (dal punto in cui si alza) e il posto ai comandi
+  const arcGo = arcade ? [up0, ...arcade.path.map((p) => V(p[0], floorY + HIP_Y, p[1])), V(arcade.spot[0], floorY + HIP_Y, arcade.spot[1])] : [];
   const tgt = V(), tmp = V(), tmp2 = V(), qT = new THREE.Quaternion(), upV = V();
 
   /* ---------- la stecca: nel portastecche o in mano ---------- */
@@ -140,25 +144,26 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
     let lean = 0, look = 0;
     const m = st.mode;
     if (m === 'seat') {
-      if (want === 'table') { r.busy = true; setMode('rise'); }
+      if (want === 'table' || (want === 'arcade' && arcade)) { r.busy = true; setMode('rise'); }
       else { if (free) { stick.position.lerp(standPos, 1 - Math.exp(-dt * 10)); stick.quaternion.slerp(standQ, 1 - Math.exp(-dt * 10)); } return; }
     }
     if (reducedMotion) { // senza animazioni: si passa direttamente da seduto a pronto al tavolo
       if (want === 'table') { st.u = 1; st.hasCue = true; st.pos.copy(standFor().p); st.face = shot.face; setMode('table'); }
+      else if (want === 'arcade' && arcade) { st.u = 1; st.hasCue = false; st.pos.copy(arcGo[arcGo.length - 1]); st.face = arcade.face; setMode('arc'); }
       else { finishSit(); if (free) { stick.position.copy(standPos); stick.quaternion.copy(standQ); } return; }
     }
     if (st.mode === 'rise') {
       st.u = Math.min(1, st.u + dt / 0.55);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u)); st.face = seat.face;
-      if (want === 'seat') setMode('sit'); else if (st.u >= 1) setMode('toCue');
+      if (want === 'seat') setMode('sit'); else if (st.u >= 1) { if (want === 'arcade') { st.wi = 1; setMode('toArc'); } else setMode('toCue'); }
     } else if (st.mode === 'toCue') {
-      if (want === 'seat') setMode('toSeat');
+      if (want !== 'table') setMode('toSeat');
       else if (walk(cueSpot, dt, 2.1, false) < 0.05) setMode('grab');
     } else if (st.mode === 'grab') {
       turn(Math.atan2(stand.x - st.pos.x, stand.z - st.pos.z), dt, 9);
       st.hold = Math.min(1, st.hold + dt / 0.26);
       if (st.t > 0.3) st.hasCue = true;
-      if (st.t > 0.46) setMode(want === 'seat' ? 'drop' : 'toTable');
+      if (st.t > 0.46) setMode(want !== 'table' ? 'drop' : 'toTable');
     } else if (st.mode === 'toTable') {
       if (want === 'seat') setMode('toDrop');
       else if (walk(standFor().p, dt, 2.6) < 0.08) setMode('table');
@@ -171,7 +176,7 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
       st.k += ((settle ? 1 : 0) - st.k) * Math.min(1, dt * (settle ? 6 : 4));
       st.tDist = S.t;
       lean = st.k; look = 1 - st.k;
-      if (want === 'seat' && !aiming && free) setMode('toDrop');
+      if (want !== 'table' && !aiming && free) setMode('toDrop');
     } else if (st.mode === 'toDrop') {
       st.k += (0 - st.k) * Math.min(1, dt * 5);
       if (want === 'table') setMode('toTable');
@@ -183,13 +188,25 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
       if (st.t > 0.62) setMode(want === 'table' ? 'grab' : 'toSeat');
     } else if (st.mode === 'toSeat') {
       if (want === 'table') setMode('toCue');
+      else if (want === 'arcade' && arcade) { st.wi = 1; setMode('toArc'); }
       else if (walk(up0, dt, 1.9, false) < 0.05 && turn(seat.face, dt, 6) < 0.06) setMode('sit');
     } else if (st.mode === 'sit') {
       turn(seat.face, dt, 6);
       st.u = Math.max(0, st.u - dt / 0.6);
       st.pos.lerpVectors(seat.pos, up0, smooth(st.u));
-      if (want === 'table') setMode('rise');
+      if (want === 'table' || (want === 'arcade' && arcade)) setMode('rise');
       else if (st.u <= 0) { finishSit(); return; }
+    } else if (st.mode === 'toArc') {
+      // il percorso in ordine fino ai comandi; se cambia idea torna indietro per la stessa strada
+      if (want !== 'arcade') { st.wi = Math.max(0, st.wi - 1); setMode('fromArc'); }
+      else { const last = st.wi >= arcGo.length - 1; if (walk(arcGo[st.wi], dt, 2.4, false) < (last ? 0.04 : 0.25)) { if (last) setMode('arc'); else st.wi++; } }
+    } else if (st.mode === 'arc') {
+      walk(arcGo[arcGo.length - 1], dt, 1, false);
+      turn(arcade.face, dt, 6);
+      if (want !== 'arcade') { st.wi = arcGo.length - 2; setMode('fromArc'); }
+    } else if (st.mode === 'fromArc') {
+      if (want === 'arcade') { st.wi = Math.min(arcGo.length - 1, st.wi + 1); setMode('toArc'); }
+      else if (walk(arcGo[st.wi], dt, 2.4, false) < (st.wi > 0 ? 0.25 : 0.05)) { if (st.wi > 0) st.wi--; else setMode(want === 'table' ? 'toCue' : 'toSeat'); }
     }
     if (st.mode !== 'table') st.k += (0 - st.k) * Math.min(1, dt * 5);
     lean = st.k;
@@ -212,7 +229,8 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
     const bend = 0.25 + 0.75 * THREE.MathUtils.clamp((st.tDist - 1.0) / 0.9, 0.6, 1);
     r.torso.rotation.set(bend * kL + 0.03 * (1 - kL) + 0.05 * w, Math.sin(ph) * 0.06 * w, 0);
     r.neck.rotation.set(-0.25 * kL, 0, 0);
-    r.head.rotation.set(-0.7 * kL + Math.sin(t * 0.7) * 0.03 * look, Math.sin(t * 0.43) * 0.22 * look * (1 - w), 0);
+    const kA0 = smooth(st.kA);
+    r.head.rotation.set(-0.7 * kL + Math.sin(t * 0.7) * 0.03 * look + 0.22 * kA0, Math.sin(t * 0.43) * 0.22 * look * (1 - w) * (1 - kA0), 0);
     root.updateMatrixWorld(true);
 
     /* ----- stecca e braccia ----- */
@@ -232,14 +250,26 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
     const db = THREE.MathUtils.clamp(st.tDist - 0.82, 0.18, 0.55);
     tgt.set(b.x - aim.x * db, pool.feltY + 0.035, b.z - aim.z * db);
     if (exitDist(b.x, b.z, -aim.x, -aim.z) < db) tgt.y = pool.feltY + 0.075;
-    reach(r.armL, tgt, tmp2.set(1, -0.6, 0.2), kL);
-    r.armL.sh.rotation.x += Math.sin(ph + Math.PI) * 0.4 * w * (1 - kL);
+    // ai comandi del cabinato: sinistra sulla leva, destra sui tasti (e li preme)
+    st.kA += ((st.mode === 'arc' ? 1 : 0) - st.kA) * Math.min(1, dt * 5);
+    const kA = smooth(st.kA);
+    if (kA > 0.01 && arcade) {
+      if (st.press) { st.press.t += dt; if (st.press.t > 0.35) st.press = null; }
+      const pi = st.press ? st.press.i : 1, tap = st.press ? Math.sin(Math.min(1, st.press.t / 0.35) * Math.PI) : 0;
+      const bt = arcade.btn(pi, tmp); bt.y += 0.07 - tap * 0.06 + Math.sin(t * 2.3) * 0.004;
+      reach(r.armR, bt, tmp2.set(-0.6, -0.8, -0.2), kA, 0.3);
+      const sk = arcade.stick(tgt); sk.y += 0.06; sk.x += Math.sin(t * 1.7) * 0.012;
+      reach(r.armL, sk, tmp2.set(0.6, -0.8, -0.2), kA, 0.3);
+    } else {
+      reach(r.armL, tgt, tmp2.set(1, -0.6, 0.2), kL);
+      r.armL.sh.rotation.x += Math.sin(ph + Math.PI) * 0.4 * w * (1 - kL);
+    }
 
     /* ----- alzarsi e sedersi: si sfuma dalla posa seduta ----- */
     if (st.u < 1) { const e = smooth(st.u); joints.forEach((j, i) => { qT.copy(j.quaternion); j.quaternion.slerpQuaternions(seatQ[i], qT, e); }); }
   }
   function finishSit() {
-    st.u = 0; st.k = 0; st.hasCue = false; st.hold = 0; st.speed = 0;
+    st.u = 0; st.k = 0; st.hasCue = false; st.hold = 0; st.speed = 0; st.kA = 0; st.press = null;
     st.pos.copy(seat.pos); st.face = seat.face;
     root.position.copy(seat.pos); root.rotation.set(0, seat.face, 0);
     joints.forEach((j, i) => j.quaternion.copy(seatQ[i]));
@@ -249,5 +279,7 @@ export function createGuglielmo({ root, pool, stick, stand, floorY = 0.025, redu
 
   // al suo posto di tiro: solo allora la stecca va sulla bianca
   const inPlace = () => st.mode === 'table' && d2(st.pos, standFor().p) < 0.45;
-  return { root, st, update, atTable: () => st.mode === 'table', seated: () => st.mode === 'seat', inPlace };
+  // preme il tasto i (0 = ◀, 1 = ▶) se è ai comandi
+  const press = (i) => { if (st.mode === 'arc') st.press = { i, t: 0 }; };
+  return { root, st, update, press, atTable: () => st.mode === 'table', atArcade: () => st.mode === 'arc', seated: () => st.mode === 'seat', inPlace };
 }

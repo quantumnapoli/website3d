@@ -613,6 +613,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 /* bagno segreto e console DJ: via i pannelli dell'area, resta il pannellino in basso */
 .is-bath .panel__card, .is-bath .foot, .is-bath .pins, .is-dj .panel__card, .is-dj .foot, .is-dj .pins { opacity: 0; pointer-events: none !important; }
 .is-bath .stop::before, .is-dj .stop::before { opacity: 0; }
+.is-dj .js-hint { opacity: 0; pointer-events: none; }
+@media (max-width: 899px) { .djhud { width: calc(100vw - 24px); } .djhud .bathhud__t { flex: 1; } }
 .bathhud { position: fixed; left: 50%; bottom: 14px; z-index: 41; translate: -50% 0; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 22px; max-width: calc(100vw - 24px);
   border-radius: 999px; background: rgb(14 14 18 / .78); backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgb(0 0 0 / .35); color: #f3f2ee; animation: bathIn .6s var(--ease) both; }
 .bathhud[hidden] { display: none; }
@@ -623,11 +625,13 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 @media (min-width: 900px) { .bathhud { left: 24px; translate: none; } @keyframes bathIn { from { opacity: 0; translate: 0 12px; } } }
 @media (max-width: 899px) { .bathhud { border-radius: 24px; padding: 10px 8px 10px 18px; } .bathhud__t span { display: block; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .bathhud { animation: none; } }
-/* selettore della parte di console da inquadrare (solo telefono in verticale) */
+/* selettore della parte di console da inquadrare: tutta, deck A, mixer, deck B */
 .djfocus { position: fixed; left: 50%; bottom: 212px; z-index: 41; translate: -50% 0; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(20 20 24 / .86); backdrop-filter: blur(10px); }
 .djfocus[hidden] { display: none; }
 .djfocus button { white-space: nowrap; min-height: 40px; padding: 0 16px; border-radius: 999px; font: 600 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #f3f2ee; }
 .djfocus button[aria-pressed="true"] { background: #f3f2ee; color: #131317; }
+@media (max-width: 420px) { .djfocus button { padding: 0 11px; font-size: 11px; letter-spacing: .06em; } }
+@media (min-width: 900px) { .djfocus { left: auto; right: 24px; bottom: 18px; translate: none; } }
 /* libreria segreta: tastierino a codice */
 .is-code .panel__card, .is-code .foot, .is-code .pins { opacity: 0; pointer-events: none !important; }
 .is-code .stop::before { opacity: 0; }

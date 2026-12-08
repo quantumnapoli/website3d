@@ -173,7 +173,14 @@ export function createMusic({ sfx, isMobile = false }) {
     filter: 0, echo: 0.5, space: 0.5, vol: pref.vol,
     low: 0, high: 0, // equalizzatore del master (loft): bassi e alti, -1..1 = -12..+12 dB
     cross: 0, volA: 0.8, volB: 0.8, // console del loft: crossfader (0 = deck A, 1 = deck B) e fader dei due canali
+    // per ogni deck della console: guadagno, equalizzatore a tre bande, filtro (-1 passa-basso … +1 passa-alto)
+    // e pitch (-1..1 = -16..+16 %). Restano anche quando si cambia disco.
+    decks: [0, 1].map(() => ({ gain: 0, hi: 0, mid: 0, lo: 0, filter: 0, rate: 0 })),
+    fx: { echo: false, wash: false }, // pad degli effetti al centro del mixer (agganciati)
   };
+  const PITCH = 0.16;
+  const rateOf = (d) => (d && d.slot != null ? 1 + desk.decks[d.slot].rate * PITCH : 1);
+  const bpmOf = (d) => d.track.bpm * rateOf(d);
 
   /* ---------- nodi di servizio ---------- */
   const curves = {};
@@ -220,7 +227,10 @@ export function createMusic({ sfx, isMobile = false }) {
     E.an = ctx.createAnalyser(); E.an.fftSize = isMobile ? 512 : 1024; E.an.smoothingTimeConstant = 0.78;
     // equalizzatore a due bande (bassi e alti) prima del filtro DJ
     E.lo = filt('lowshelf', 180, 0.7); E.hi = filt('highshelf', 4200, 0.7);
-    E.mix.connect(E.lo).connect(E.hi).connect(E.lp).connect(E.hp).connect(E.vol).connect(E.lim).connect(E.an).connect(b.out);
+    E.gate = gain(1);
+    E.mix.connect(E.lo).connect(E.hi).connect(E.lp).connect(E.hp).connect(E.gate).connect(E.vol).connect(E.lim).connect(E.an).connect(b.out);
+    // campionatore della console: entra dopo il filtro, sente solo volume e limiter
+    E.samp = gain(0.9); E.samp.connect(E.vol);
     // riverbero (spazio), unico per tutti
     E.verb = ctx.createConvolver(); E.verb.buffer = impulse();
     E.verbIn = gain(1); E.verbRet = gain(0.5);
@@ -477,13 +487,18 @@ export function createMusic({ sfx, isMobile = false }) {
   }
 
   /* ---------- deck: una base che suona ---------- */
-  function makeDeck(track, { main = false, startBar = 0 } = {}) {
-    const d = { track, main, step: startBar * 16, next: 0, out: gain(0), beatCbs: [], stepCbs: [] };
+  function makeDeck(track, { main = false, startBar = 0, slot = null } = {}) {
+    const d = { track, main, slot, step: startBar * 16, next: 0, out: gain(0), beatCbs: [], stepCbs: [] };
     d.lp = filt('lowpass', 20000, 0.7);
+    // canale della console: guadagno → bassi, medi, alti → filtro passa-basso e passa-alto → nastro → mano sul disco
+    d.trim = gain(1);
+    d.eqLo = filt('lowshelf', 120, 0.7); d.eqMid = filt('peaking', 1000, 0.8); d.eqHi = filt('highshelf', 6000, 0.7);
+    d.fLp = filt('lowpass', 20000, 0.8); d.fHp = filt('highpass', 10, 0.8);
+    d.hold = gain(1);
     // d.xf: livello del deck nella console (crossfader e fader di canale); il valore giusto lo mette applyDecks()
     d.xf = gain(1);
-    d.out.connect(d.lp).connect(d.xf).connect(E.mix);
-    d.echo = makeEcho(track.bpm); d.echo.ret.connect(d.xf);
+    d.out.connect(d.trim).connect(d.eqLo).connect(d.eqMid).connect(d.eqHi).connect(d.fLp).connect(d.fHp).connect(d.lp).connect(d.hold).connect(d.xf).connect(E.mix);
+    d.echo = makeEcho(track.bpm * rateOf(d)); d.echo.ret.connect(d.xf);
     d.strips = makeStrips(d.out, d.echo, track);
     d.tex = track.tex ? texture(d.strips.tex.in, track.tex) : null;
     d.lastLead = track.lead ? Math.round((track.lead.lo + track.lead.hi) / 2) : 72;
@@ -504,7 +519,7 @@ export function createMusic({ sfx, isMobile = false }) {
   }
 
   function schedule(d, stepAbs, t) {
-    const tr = d.track, sd = dur16(tr.bpm), s = stepAbs % 16, bar = Math.floor(stepAbs / 16);
+    const tr = d.track, sd = dur16(bpmOf(d)), s = stepAbs % 16, bar = Math.floor(stepAbs / 16);
     const tt = t + (s % 2 ? tr.swing * sd : 0);
     const S = d.strips, verb = E.verbIn;
     const { c: ch, start } = d.chordAt(stepAbs);
@@ -585,7 +600,7 @@ export function createMusic({ sfx, isMobile = false }) {
       if (!d || d.stopped) return;
       while (d.next < horizon) {
         schedule(d, d.step, d.next);
-        d.next += dur16(d.track.bpm); d.step++;
+        d.next += dur16(bpmOf(d)); d.step++;
       }
     });
   }
@@ -632,10 +647,15 @@ export function createMusic({ sfx, isMobile = false }) {
     E.lp.frequency.setTargetAtTime(f < 0 ? 20000 * Math.pow(0.006, -f) : 20000, t, k);
     E.hp.frequency.setTargetAtTime(f > 0 ? 10 * Math.pow(600, f) : 10, t, k);
     E.lp.Q.value = E.hp.Q.value = 0.9 + Math.abs(f) * 5;
-    E.verbRet.gain.setTargetAtTime(desk.space * 1.1, t, k);
+    const space = desk.fx.wash ? 1 : desk.space, echo = desk.fx.echo ? 0.92 : desk.echo;
+    E.verbRet.gain.setTargetAtTime(space * 1.1 + (desk.fx.wash ? 0.6 : 0), t, k);
     E.lo.gain.setTargetAtTime(desk.low * 12, t, k);
     E.hi.gain.setTargetAtTime(desk.high * 12, t, k);
-    [base, deckB].forEach((d) => { if (d && !d.stopped) { d.echo.ret.gain.setTargetAtTime(desk.echo, t, k); d.echo.fb.gain.setTargetAtTime(0.2 + desk.echo * 0.4, t, k); } });
+    [base, deckB].forEach((d) => {
+      if (!d || d.stopped) return;
+      d.echo.ret.gain.setTargetAtTime(echo, t, k); d.echo.fb.gain.setTargetAtTime(0.2 + echo * (desk.fx.echo ? 0.5 : 0.4), t, k);
+      if (desk.fx.echo !== d.echoFx) { d.echoFx = desk.fx.echo; CH.forEach((c) => d.strips[c].eSend.gain.setTargetAtTime(d.track.send[c][0] + (desk.fx.echo ? 0.45 : 0), t, k)); }
+    });
     E.vol.gain.setTargetAtTime(pref.on ? desk.vol ** 2 * 1.3 : 0, t, now ? 0.001 : 0.08);
   }
 
@@ -650,6 +670,20 @@ export function createMusic({ sfx, isMobile = false }) {
       d.xf.gain.setTargetAtTime(g, t, k);
       CH.forEach((c) => d.strips[c].vSend.gain.setTargetAtTime(d.track.send[c][1] * g, t, k));
     });
+  }
+  // equalizzatore, guadagno, filtro e pitch di un deck della console
+  const kill = (v) => (v >= 0 ? v * 9 : v * 26); // a sinistra si spegne la banda (kill), a destra +9 dB
+  function applyDeckEq(k, now = false) {
+    const d = k ? deckB : base;
+    if (!E || !d || d.stopped) return;
+    const P = desk.decks[k], t = ctx.currentTime, q = now ? 0.001 : 0.03;
+    d.trim.gain.setTargetAtTime(10 ** ((P.gain * 9) / 20), t, q);
+    d.eqLo.gain.setTargetAtTime(kill(P.lo), t, q); d.eqMid.gain.setTargetAtTime(kill(P.mid), t, q); d.eqHi.gain.setTargetAtTime(kill(P.hi), t, q);
+    const f = P.filter;
+    d.fLp.frequency.setTargetAtTime(f < 0 ? 20000 * Math.pow(0.008, -f) : 20000, t, q);
+    d.fHp.frequency.setTargetAtTime(f > 0 ? 10 * Math.pow(500, f) : 10, t, q);
+    d.fLp.Q.value = d.fHp.Q.value = 0.8 + Math.abs(f) * 4;
+    d.echo.d.delayTime.setTargetAtTime((60 / bpmOf(d)) * 0.75, t, 0.05);
   }
   const deckInfo = (d, id) => ({ track: d && !d.stopped ? d.track.id : id, playing: !!(d && !d.stopped) });
 
@@ -669,8 +703,8 @@ export function createMusic({ sfx, isMobile = false }) {
       pref.track = tr.id; pref.on = true; save();
       if (motor) CH.forEach((c) => { desk.fader[c] = tr.lvl[c]; });
       const old = base;
-      base = makeDeck(tr, { main: true });
-      applyStrips(base, 0.001); applyMaster(); applyDecks(true);
+      base = makeDeck(tr, { main: true, slot: 0 });
+      applyStrips(base, 0.001); applyMaster(); applyDecks(true); applyDeckEq(0, true);
       startDeck(base, fade);
       if (duck < 1) { base.out.gain.cancelScheduledValues(ctx.currentTime); base.out.gain.setTargetAtTime(duck, ctx.currentTime + 0.1, 0.2); }
       if (old) stopDeck(old, Math.min(1.2, fade + 0.2));
@@ -689,9 +723,9 @@ export function createMusic({ sfx, isMobile = false }) {
       if (!init()) return false;
       const tr = byId(id); deckBId = tr.id;
       const old = deckB;
-      deckB = makeDeck(tr);
+      deckB = makeDeck(tr, { slot: 1 });
       CH.forEach((c) => { deckB.strips[c].fader.gain.value = faderGain(tr.lvl[c]); });
-      applyMaster(); applyDecks(true);
+      applyMaster(); applyDecks(true); applyDeckEq(1, true);
       startDeck(deckB, fade);
       if (old) stopDeck(old, Math.min(1, fade + 0.2));
       emit();
@@ -712,7 +746,118 @@ export function createMusic({ sfx, isMobile = false }) {
       });
       return Math.min(1, m * 4.2);
     },
-    deckBpm: (i) => (i ? (deckB ? deckB.track.bpm : byId(deckBId).bpm) : api.bpm()),
+    deckBpm: (i) => { const d = i ? deckB : base; return d && !d.stopped ? bpmOf(d) : byId(i ? deckBId : pref.track).bpm * (1 + desk.decks[i].rate * PITCH); },
+    PITCH,
+    // un comando del canale di un deck (gain, hi, mid, lo, filter, rate)
+    setDeck(k, key, v) { desk.decks[k][key] = Math.max(-1, Math.min(1, v)); applyDeckEq(k); },
+    // posizione nel pezzo: battuta e passo (per i display)
+    deckPos(i) { const d = i ? deckB : base; return d && !d.stopped ? { bar: Math.floor(d.step / 16), step: d.step % 16 } : null; },
+    // SYNC: il deck k prende il tempo dell'altro (o il doppio, o la metà) e si mette in fase con lui
+    sync(k) {
+      const d = k ? deckB : base, o = k ? base : deckB;
+      if (!E || !d || d.stopped || !o || o.stopped) return false;
+      const target = bpmOf(o);
+      let best = 1, m = 1;
+      for (const mult of [1, 2, 0.5]) { const r = (target * mult) / d.track.bpm; if (Math.abs(r - 1) < Math.abs(best - 1)) { best = r; m = mult; } }
+      desk.decks[k].rate = Math.max(-1, Math.min(1, (best - 1) / PITCH));
+      applyDeckEq(k);
+      d.step = Math.round(o.step * m); d.next = o.next;
+      return true;
+    },
+    // CUE: il disco torna all'inizio, sul primo battere
+    cue(k) { const d = k ? deckB : base; if (!E || !d || d.stopped) return false; d.step = 0; crash(d.strips.drums.in, Math.max(ctx.currentTime, d.next), 0.7, E.verbIn); return true; },
+    // la mano sul disco: il deck si zittisce e si sente lo scratch, più acuto quanto più veloce si muove
+    scratch(k, speed) {
+      const d = k ? deckB : base;
+      if (!init()) return;
+      const t = ctx.currentTime;
+      if (!api._scr) {
+        const n = noiseSrc(true), bp = filt('bandpass', 900, 3), g = gain(0), o = ctx.createOscillator(), og = gain(0);
+        o.type = 'sawtooth'; o.frequency.value = 120;
+        n.connect(bp).connect(g).connect(E.samp); o.connect(og).connect(bp);
+        n.start(); o.start();
+        api._scr = { bp, g, o, og };
+      }
+      const S = api._scr, a = Math.min(1, Math.abs(speed) / 9);
+      S.bp.frequency.setTargetAtTime(380 + a * 3200, t, 0.01);
+      S.o.frequency.setTargetAtTime(70 + a * 420, t, 0.01);
+      S.g.gain.setTargetAtTime(0.5 * a, t, 0.012); S.og.gain.setTargetAtTime(0.35 * a, t, 0.012);
+      if (d && !d.stopped) d.hold.gain.setTargetAtTime(0.06, t, 0.01);
+    },
+    scratchEnd(k) {
+      const d = k ? deckB : base;
+      if (!E) return;
+      const t = ctx.currentTime;
+      if (api._scr) { api._scr.g.gain.setTargetAtTime(0, t, 0.02); api._scr.og.gain.setTargetAtTime(0, t, 0.02); }
+      if (d && !d.stopped) d.hold.gain.setTargetAtTime(1, t, 0.03);
+    },
+    // pad del campionatore: suoni brevi sintetizzati, sopra la musica
+    sample(name) {
+      if (!init()) return false;
+      const t = ctx.currentTime + 0.005, dst = E.samp;
+      const env = (a, pk, hold, rel) => envGain(t, a, pk, hold, rel);
+      const osc = (type, f) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); return o; };
+      if (name === 'horn') {
+        // tromba da stadio: tre colpi di dente di sega in quinta, con la caduta finale
+        [0, 0.16, 0.32].forEach((d, i) => {
+          const len = i === 2 ? 0.6 : 0.12;
+          [0, 7, 12].forEach((iv) => {
+            const o = ctx.createOscillator(); o.type = 'sawtooth'; const f = 440 * 2 ** (iv / 12);
+            o.frequency.setValueAtTime(f, t + d); if (i === 2) o.frequency.exponentialRampToValueAtTime(f * 0.82, t + d + len);
+            const g = envGain(t + d, 0.008, 0.07, len, 0.05), lp = filt('lowpass', 2600, 1);
+            o.connect(lp).connect(g).connect(dst); o.start(t + d); o.stop(t + d + len + 0.1);
+          });
+        });
+      } else if (name === 'laser') {
+        const o = osc('square', 2400); o.frequency.exponentialRampToValueAtTime(90, t + 0.32);
+        const g = env(0.002, 0.16, 0.25, 0.06); o.connect(filt('lowpass', 5000)).connect(g).connect(dst); o.start(t); o.stop(t + 0.4);
+      } else if (name === 'scratch') {
+        // "wikka": due spinte avanti e indietro del disco
+        const n = noiseSrc(true), bp = filt('bandpass', 600, 4), g = ctx.createGain(); g.gain.value = 0;
+        [[0, 0.08, 3200], [0.1, 0.07, 900], [0.19, 0.1, 2800]].forEach(([d, l, f]) => {
+          bp.frequency.setValueAtTime(f * 0.3, t + d); bp.frequency.exponentialRampToValueAtTime(f, t + d + l * 0.5); bp.frequency.exponentialRampToValueAtTime(f * 0.4, t + d + l);
+          g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.6, t + d + 0.01); g.gain.linearRampToValueAtTime(0, t + d + l);
+        });
+        n.connect(bp).connect(g).connect(dst); n.start(t); n.stop(t + 0.4);
+      } else if (name === 'clap') { clap(dst, t, 1.2); clap(dst, t + 0.09, 0.8); }
+      else if (name === 'riser') riser(dst, t, 1.6);
+      else if (name === 'siren') {
+        const o = osc('triangle', 700), lfo = osc('sine', 3.2), lg = gain(260);
+        lfo.connect(lg).connect(o.frequency);
+        const g = env(0.05, 0.12, 1.3, 0.25); o.connect(g).connect(dst); o.start(t); lfo.start(t); o.stop(t + 1.7); lfo.stop(t + 1.7);
+      } else if (name === 'rewind') {
+        const n = noiseSrc(true), bp = filt('bandpass', 4000, 2), g = env(0.02, 0.45, 0.6, 0.1);
+        bp.frequency.setValueAtTime(5000, t); bp.frequency.exponentialRampToValueAtTime(200, t + 0.7);
+        const o = osc('sawtooth', 900); o.frequency.exponentialRampToValueAtTime(60, t + 0.7); const og = env(0.02, 0.12, 0.6, 0.1);
+        n.connect(bp).connect(g).connect(dst); o.connect(filt('lowpass', 1800)).connect(og).connect(dst);
+        n.start(t); o.start(t); n.stop(t + 0.85); o.stop(t + 0.85);
+      } else if (name === 'crash') crash(dst, t, 1.4, E.verbIn);
+      return true;
+    },
+    // pad degli effetti: eco e spazio si agganciano; sweep e roll durano una o due battute del deck che suona
+    fx(name, on) {
+      if (!init()) return false;
+      const t = ctx.currentTime, beat = 60 / (base && !base.stopped ? bpmOf(base) : deckB && !deckB.stopped ? bpmOf(deckB) : 120);
+      if (name === 'echo' || name === 'wash') { desk.fx[name] = on ?? !desk.fx[name]; applyMaster(); return desk.fx[name]; }
+      if (name === 'sweep') {
+        // il passa-alto sale per due battute, poi lascia andare tutto con un crash
+        const L = beat * 8;
+        E.hp.frequency.cancelScheduledValues(t); E.hp.frequency.setValueAtTime(Math.max(10, E.hp.frequency.value), t);
+        E.hp.frequency.exponentialRampToValueAtTime(2200, t + L); E.hp.frequency.setValueAtTime(10, t + L + 0.01);
+        riser(E.samp, t, L); crash(E.samp, t + L, 1.2, E.verbIn);
+        setTimeout(() => applyMaster(), (L + 0.1) * 1000);
+        return L;
+      }
+      if (name === 'roll') {
+        // gate a sedicesimi per una battuta: il pezzo "balbetta" a tempo
+        const s16 = beat / 4, L = beat * 4;
+        E.gate.gain.cancelScheduledValues(t);
+        for (let i = 0; i < 16; i++) { E.gate.gain.setValueAtTime(1, t + i * s16); E.gate.gain.setValueAtTime(0.04, t + i * s16 + s16 * 0.55); }
+        E.gate.gain.setValueAtTime(1, t + L);
+        return L;
+      }
+      return false;
+    },
     // dopo l'intro: riparte la base scelta l'ultima volta (lenta, da lontano)
     autostart() { if (pref.on && !base) sfx.onReady(() => { if (!base && pref.on) api.play(pref.track, { fade: 4 }); }); },
     setFader(c, v) { desk.fader[c] = Math.max(0, Math.min(1, v)); applyStrips(base); },

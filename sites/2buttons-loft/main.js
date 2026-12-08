@@ -23,6 +23,7 @@ import { createMusic } from './music.js';
 import { createWorlds } from './world.js';
 import { createPinball, PRIZE } from './pinball.js';
 import { createGuglielmo } from './guglielmo.js';
+import { createMassimo } from './massimo.js';
 import { createPeopleCards } from './peoplecards.js';
 import { t as tx, translateDom } from './i18n.js';
 
@@ -35,10 +36,10 @@ const STOPS = [
   { id: 'mind', label: tx('La mente'), pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
   { id: 'make', label: tx('Cosa facciamo'), pos: [-2.9, 2.35, -0.1], look: [-5.35, 1.8, -4.9], fov: 42, panel: 1 },
   { id: 'strategy', label: tx('La strategia'), pos: [2.9, 2.15, 1.7], look: [-0.35, 1.5, -4.3], fov: 40, panel: 1, m: { pos: [0.9, 2.6, 4.3], fov: 52 } },
-  { id: 'method', label: tx('Il metodo'), pos: [5.7, 3.35, 6.7], look: [5.15, 0.62, 3.0], fov: 40, panel: 1, m: { pos: [6.36, 4.5, 8.27], look: [5.58, 0.62, 3.0], fov: 62 } },
+  { id: 'method', label: tx('Il metodo'), pos: [5.75, 3.6, 7.0], look: [5.15, 0.62, 3.2], fov: 40, panel: 1, m: { pos: [6.36, 4.8, 8.7], look: [5.58, 0.62, 3.2], fov: 62 } },
   { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1, m: { pos: [4.75, 2.6, 2.35], fov: 62 } },
   { id: 'lab', label: tx('Esperimenti'), pos: null, look: null, fov: 44, panel: 1 },
-  { id: 'bar', label: tx('Il bar'), pos: [0.3, 4.1, 8.7], look: [1.9, 1.2, 3.1], fov: 42, panel: 1, m: { pos: [5.6, 6.0, 13.4], look: [5.6, 0.2, 3.2], fov: 62 } },
+  { id: 'bar', label: tx('Il bar'), pos: [-8.4, 4.1, 8.9], look: [-6.9, 1.2, 3.2], fov: 42, panel: 1, m: { pos: [-4.7, 5.6, 12.4], look: [-4.7, 0.3, 3.4], fov: 62 } },
   { id: 'end', label: tx('Parliamone'), pos: [-10.2, 12.6, 14.2], look: [0.6, 0.2, -0.9], fov: 30, panel: 0 },
 ];
 // le aree lungo i muri si sono spostate con il loro muro (loft.js ZONE_DX): le pose della camera le seguono
@@ -81,6 +82,7 @@ const LAB = [
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth01 = (x) => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
 const smooth = (t) => t * t * (3 - 2 * t);
 const pad = (n) => String(n).padStart(2, '0');
 const root = document.documentElement;
@@ -530,8 +532,8 @@ async function start() {
   function hit(cx, cy) {
     if (bathM.on) { const b = hitIn(bath.picks, cx, cy); return b ? b.o : null; }
     if (djM.on) { const c = hitIn(Z.bar.djControls, cx, cy); if (c) return c.o; }
-    // la console ha la precedenza sul bancone: da certe inquadrature il banco le sta davanti
-    { const d = hitIn([Z.bar.djPick], cx, cy); if (d) return d.o; }
+    // al cabinato i tasti vengono prima di Guglielmo, che ci sta accanto con le mani sui comandi
+    if (nav.active === IDX.lab) { const l = hitIn(Z.lab.buttons, cx, cy); if (l) return l.o; }
     const h = hitIn(allPicks, cx, cy);
     if (h) return h.o;
     if (overview() && (nav.active < 0 || !STOPS[nav.active].panel)) { const z = hitIn(proxies, cx, cy); if (z) return z.o; }
@@ -723,6 +725,7 @@ async function start() {
     if (!id) return;
     lsfx.pick3D();
     // lontano dall'area: prima ci si vola; vicino (o già lì): l'oggetto risponde subito
+    if (o === Z.bar.djPick) { openConsole(); return; }
     if (id !== STOPS[nav.active]?.id && !near(o)) { go(IDX[id]); return; }
     // le persone: da vicino si incontrano (le foto vere, il saluto del barman)
     if (o.userData.person) { meet(o.userData.person); return; }
@@ -842,7 +845,20 @@ async function start() {
       else if (!r.potted.length && !r.scratch) say(n ? tx('{n} su 4. Continua così.', { n }) : tx('Quasi. Mira a una palla numerata: 1, 2, 3 o 4.'));
     },
   });
-  const gu = createGuglielmo({ root: Z.strategy.person, pool, stick: Z.method.cue, stand: Z.method.stand, reducedMotion, onStep: () => lsfx.step?.() });
+  // il cabinato: Guglielmo si mette ai comandi sul lato lontano dalla camera, così lo schermo resta libero
+  const arcadeSpot = (() => {
+    Z.lab.arcade.updateWorldMatrix(true, true);
+    const a = Z.lab.arcade.getWorldPosition(new THREE.Vector3()), f = Z.lab.fwd;
+    const pan = Z.lab.buttons[0].getWorldPosition(new THREE.Vector3()).add(Z.lab.buttons[1].getWorldPosition(new THREE.Vector3())).multiplyScalar(0.5);
+    const spot = [a.x + f.x * 0.62, a.z - 0.42];
+    return {
+      path: [[0.3, -1.7], [a.x + f.x * 3.2, -1.45], [spot[0] - 0.35, spot[1] - 0.35]],
+      spot, face: Math.atan2(pan.x - spot[0], pan.z - spot[1]),
+      btn: (i, out) => Z.lab.buttons[i].getWorldPosition(out),
+      stick: (out) => Z.lab.stick.getWorldPosition(out),
+    };
+  })();
+  const gu = createGuglielmo({ root: Z.strategy.person, pool, stick: Z.method.cue, stand: Z.method.stand, arcade: arcadeSpot, reducedMotion, onStep: () => lsfx.step?.() });
   let guWant = 'seat';
   // clic su una persona: le sue foto vere compaiono accanto alla figura (peoplecards.js)
   const pcards = createPeopleCards({
@@ -947,6 +963,7 @@ async function start() {
   $('.js-work-prev')?.addEventListener('click', () => showWork(state.work - 1));
   $('.js-work-next')?.addEventListener('click', () => showWork(state.work + 1));
   function arcadeBtn(k) {
+    gu.press(k);
     press(Z.lab.caps[k], 0.012);
     if (reducedMotion) return;
     gsap.killTweensOf(Z.lab.stick.rotation);
@@ -1429,51 +1446,69 @@ async function start() {
   });
 
   /* ---------------- la console DJ: il mixer è nel loft, tutto si fa sul 3D ---------------- */
-  // Un clic sulla console porta la camera sui piatti. Poi: tocca il piatto o Play per fermare e far ripartire un disco,
-  // ◀ ▶ cambiano disco, i fader dei canali e il crossfader (trascina) mescolano il deck A e il deck B, le manopole
-  // (trascina su e giù, doppio clic per azzerare) regolano alti, bassi, filtro ed eco del master.
+  // Un clic sulla console (da qualunque punto del loft) porta la camera sui piatti e Massimo arriva alla console.
+  // Ogni deck: piatto (tocca = play/pausa, gira = scratch), PLAY, CUE (torna all'inizio), SYNC (prende il tempo
+  // dell'altro disco), pitch (tempo ±16%), ◀ ▶ e le copertine nella cassetta (cambio disco animato), quattro pad
+  // di suoni. Il mixer: gain, alti, medi, bassi e filtro per canale, master, eco, spazio, quattro effetti a tempo,
+  // fader di canale e crossfader. Manopole e fader si trascinano; doppio clic su una manopola la rimette al centro.
   const DJ = Z.bar.dj.userData;
   const djHud = $('.js-djhud');
-  const djM = { on: false, focus: 1, rate: [0, 0], arm: [0, 0], lvl: [0, 0], energy: 0, drag: null, shown: ['', ''], last: { k: '', t: 0 } };
+  const djM = {
+    on: false, focus: 3, rate: [0, 0], arm: [0, 0], lvl: [0, 0], energy: 0, drag: null, anim: [null, null], dispT: 0,
+    last: { k: '', t: 0 }, flash: [[0, 0, 0, 0], [0, 0, 0, 0]], keyF: [{ cue: 0, play: 0, sync: 0 }, { cue: 0, play: 0, sync: 0 }],
+    synced: [false, false], fxT: { sweep: 0, roll: 0 }, wantT: 0, touch: null, poke: 0,
+  };
   const TRK = (id) => bgm.TRACKS.find((t) => t.id === id) || bgm.TRACKS[0];
+  const nowS = () => performance.now() / 1000;
   function openConsole() {
     if (djM.on) return;
     stopTour();
     sfx.unlock();
     if (!sfx.isOn()) sfx.setEnabled(true);
     if (!bgm.state().playing) bgm.play(bgm.state().track, { fade: 0.4, motor: false });
-    djM.focus = 1;
+    djM.focus = djPortrait() ? 1 : 3;
     flyTo(djFrame(), () => {
       djM.on = true;
       root.classList.add('is-dj');
       if (djHud) djHud.hidden = false;
-      if (djFocus) djFocus.hidden = !djPortrait();
+      if (djFocus) djFocus.hidden = false;
       syncFocusUI();
       live.textContent = tx('Console DJ');
     });
   }
-  // inquadratura della console. In orizzontale entra tutta; su un telefono in verticale la console è più larga dello
-  // schermo, quindi si inquadra un pezzo alla volta: deck A, mixer, deck B (selettore in basso)
+  // inquadrature: tutta la console, deck A, mixer, deck B (selettore in basso). Su un telefono in verticale la console
+  // è più larga dello schermo, quindi si parte dal mixer e si scorre un pezzo alla volta
   const djPortrait = () => innerWidth / innerHeight < 0.85;
   function djFrame() {
-    const dj = Z.bar.dj;
+    const dj = Z.bar.dj, P = djPortrait(), asp = innerWidth / innerHeight;
     dj.updateWorldMatrix(true, false);
-    if (!djPortrait()) {
-      return { pos: dj.localToWorld(new THREE.Vector3(0, 2.0, 1.62)), look: dj.localToWorld(new THREE.Vector3(0, 0.95, 0.04)), fov: 40 };
+    let pos, look, fov;
+    if (djM.focus === 3) {
+      // un po' più bassa: dietro la console si vede Massimo, viso compreso
+      const dist = clamp(1.7 / (Math.tan(THREE.MathUtils.degToRad(20)) * asp), 1.7, 4.2);
+      pos = [0, 0.95 + dist * 0.62, 0.05 + dist * 0.78]; look = [0, 1.0, -0.17]; fov = 40;
+    } else if (djM.focus === 1) {
+      pos = P ? [0, 2.3, 1.15] : [0, 1.78, 0.95]; look = [0, 0.95, 0.06]; fov = P ? 52 : 40;
+    } else {
+      const x = (djM.focus - 1) * DJ.deckX;
+      pos = P ? [x * 1.2, 2.05, 1.05] : [x * 1.08, 1.78, 0.98]; look = [x, 0.95, 0.04]; fov = P ? 50 : 40;
     }
-    const x = (djM.focus - 1) * 0.58, mix = djM.focus === 1;
-    return { pos: dj.localToWorld(new THREE.Vector3(x, mix ? 2.35 : 1.95, mix ? 1.95 : 1.4)), look: dj.localToWorld(new THREE.Vector3(x, 0.95, 0.04)), fov: mix ? 50 : 46 };
+    return { pos: dj.localToWorld(new THREE.Vector3(...pos)), look: dj.localToWorld(new THREE.Vector3(...look)), fov };
   }
   const djFocus = $('.js-djfocus');
   function syncFocusUI() { djFocus?.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.f === djM.focus))); }
+  function setFocus(f) { djM.focus = f; syncFocusUI(); const P = djFrame(); rig.setPose(P.pos, P.look, P.fov); }
   djFocus?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-f]'); if (!b || !djM.on) return;
-    djM.focus = +b.dataset.f; syncFocusUI();
-    const P = djFrame(); rig.setPose(P.pos, P.look, P.fov);
+    setFocus(+b.dataset.f);
   });
+  window.addEventListener('resize', () => { if (djM.on && !nav.flight) { const P = djFrame(); rig.setPose(P.pos, P.look, P.fov, true); } });
   function leaveConsole() {
     if (!djM.on) return;
-    djM.on = false; djM.drag = null;
+    djM.on = false;
+    if (djM.drag?.kind === 'platter') bgm.scratchEnd(djM.drag.k);
+    djM.drag = null;
+    djM.wantT = nowS() + 4; // Massimo finisce il pezzo e poi torna alla scrivania
     root.classList.remove('is-dj');
     if (djHud) djHud.hidden = true;
     if (djFocus) djFocus.hidden = true;
@@ -1481,53 +1516,161 @@ async function start() {
   function exitConsole() { if (!djM.on) return; leaveConsole(); go(IDX.bar); }
   $('.js-dj-exit')?.addEventListener('click', exitConsole);
   window.addEventListener('keydown', (e) => {
-    if (djM.on && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exitConsole(); }
+    if (!djM.on) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exitConsole(); }
+    else if (/^[1-4]$/.test(e.key) && !isUI(e.target)) setFocus([3, 0, 1, 2][+e.key - 1]);
   }, true);
 
-  // valori dei comandi (0..1 per fader e crossfader; le manopole -1..1, l'eco 0..1)
-  const KNOB_RANGE = { high: [-1, 1], low: [-1, 1], filter: [-1, 1], echo: [0, 1] };
-  const KNOB_DEF = { high: 0, low: 0, filter: 0, echo: 0.5 };
-  const norm = (c) => {
+  // valori dei comandi: manopole dei canali -1..1 (0 al centro), master/eco/spazio 0..1, pitch -1..1, fader 0..1
+  const KN = { gain: [-1, 1, 0], hi: [-1, 1, 0], mid: [-1, 1, 0], lo: [-1, 1, 0], filter: [-1, 1, 0], vol: [0, 1, 0.62], echo: [0, 1, 0.5], space: [0, 1, 0.5] };
+  function djVal(c) {
     const D = bgm.desk;
-    if (c.kind === 'knob') { const [lo, hi] = KNOB_RANGE[c.key]; return (D[c.key] - lo) / (hi - lo); }
+    if (c.kind === 'knob') return c.deck != null ? D.decks[c.deck][c.key] : D[c.key];
+    if (c.kind === 'pitch') return D.decks[c.deck].rate;
     return c.kind === 'xfade' ? D.cross : D[c.deck ? 'volB' : 'volA'];
-  };
+  }
+  function norm(c) {
+    const v = djVal(c);
+    if (c.kind === 'knob') { const [lo, hi] = KN[c.key]; return (v - lo) / (hi - lo); }
+    return c.kind === 'pitch' ? (v + 1) / 2 : v;
+  }
   function djSet(c, n) {
     n = clamp(n, 0, 1);
-    if (c.kind === 'knob') { const [lo, hi] = KNOB_RANGE[c.key]; bgm.setFx(c.key, lo + (hi - lo) * n); }
-    else if (c.kind === 'xfade') bgm.setCross(n);
+    if (c.kind === 'knob') {
+      const [lo, hi] = KN[c.key]; let v = lo + (hi - lo) * n;
+      if (lo < 0 && Math.abs(v) < 0.05) v = 0; // scatto al centro
+      if (c.deck != null) bgm.setDeck(c.deck, c.key, v); else bgm.setFx(c.key, v);
+    } else if (c.kind === 'pitch') {
+      let v = n * 2 - 1; if (Math.abs(v) < 0.04) v = 0;
+      bgm.setDeck(c.deck, 'rate', v); djM.synced[c.deck] = false;
+    } else if (c.kind === 'xfade') bgm.setCross(n);
     else bgm.setDeckVol(c.deck, n);
   }
   const deckPlay = (k, id) => (k ? bgm.playB(id, { fade: 0.4 }) : bgm.play(id, { fade: 0.5, motor: false }));
+  const deckStop = (k, f = 0.7) => (k ? bgm.stopB(f) : bgm.stopA(f));
+  const otherTrack = (id) => bgm.TRACKS[(bgm.TRACKS.findIndex((t) => t.id === id) + 1) % bgm.TRACKS.length].id;
   function djToggle(k) {
+    if (djM.anim[k]) return;
     const d = bgm.decks()[k];
-    if (d.playing) { k ? bgm.stopB(0.7) : bgm.stopA(0.7); lsfx.pick3D(); return; }
+    djM.keyF[k].play = 1;
+    if (d.playing) { deckStop(k); lsfx.pick3D(); return; }
     let id = d.track;
     // il deck B parte con un disco diverso da quello del deck A
-    if (k && id === bgm.decks()[0].track) id = bgm.TRACKS[(bgm.TRACKS.findIndex((t) => t.id === id) + 1) % bgm.TRACKS.length].id;
+    if (k && id === bgm.decks()[0].track) id = otherTrack(id);
     deckPlay(k, id); lsfx.pick3D();
   }
-  function djStep(k, dir) {
-    const T = bgm.TRACKS, cur = T.findIndex((t) => t.id === bgm.decks()[k].track);
-    deckPlay(k, T[(cur + dir + T.length) % T.length].id);
+
+  /* cambio disco: il disco si alza dal piatto, torna nella sua copertina nella cassetta, il nuovo esce dalla sua e
+     scende sul piatto. Massimo lo accompagna con la mano. */
+  const crateLocal = (D, id) => {
+    const i = Math.max(0, bgm.TRACKS.findIndex((t) => t.id === id)), n = bgm.TRACKS.length;
+    return new THREE.Vector3(D.side * 0.505, 0, -0.24 + (i / Math.max(1, n - 1)) * 0.48);
+  };
+  const PLAT_Y = 0.0745;
+  function changeRecord(k, id) {
+    const D = DJ.decks[k], cur = bgm.decks()[k];
+    if (djM.anim[k]) return;
+    if (id == null) id = otherTrack(cur.track);
+    if (id === cur.track) { if (!cur.playing) deckPlay(k, id); else { bgm.cue(k); djM.keyF[k].cue = 1; } lsfx.pick3D(); return; }
+    const tr = TRK(id);
+    djM.wantT = nowS() + 9;
     lsfx.pick3D();
+    if (cur.playing) deckStop(k, 0.55); // il disco rallenta e si ferma, come togliendo la corrente
+    if (reducedMotion) { D.recMat.map = (DJ.paintRecord(D.flyMat, tr), D.flyMat.map); D.recMat.needsUpdate = true; deckPlay(k, id); return; }
+    const pl = new THREE.Vector3(D.side * -0.03, PLAT_Y, -0.02), from = crateLocal(D, cur.track), to = crateLocal(D, id);
+    const keys = [
+      { t: 0, p: pl, rx: 0 },
+      { t: 0.32, p: pl.clone().setY(0.22), rx: 0 },
+      { t: 0.8, p: from.clone().setY(0.44), rx: Math.PI / 2 - 0.32 },
+      { t: 1.05, p: from.clone().setY(0.13), rx: Math.PI / 2 - 0.32, swap: true },
+      { t: 1.35, p: to.clone().setY(0.44), rx: Math.PI / 2 - 0.32 },
+      { t: 1.85, p: pl.clone().setY(0.2), rx: 0 },
+      { t: 2.1, p: pl, rx: 0 },
+    ];
+    D.fly.position.copy(pl); D.fly.rotation.set(0, D.plat.rotation.y, 0);
+    D.flyMat.map = D.recMat.map; D.flyMat.needsUpdate = true;
+    D.fly.visible = true; D.rec.visible = false;
+    djM.anim[k] = { t: 0, t0: nowS(), keys, id, tr, swapped: false, from: cur.track };
+    live.textContent = tx('Deck {x}: {y}', { x: k ? 'B' : 'A', y: tr.name });
   }
-  // punta il dito su un comando: i tasti scattano subito; manopole e fader si agganciano per il trascinamento
+  function stepRecord(k) {
+    // a tempo reale: anche su un telefono lento il cambio dura due secondi
+    const A = djM.anim[k], D = DJ.decks[k];
+    A.t = nowS() - A.t0;
+    const K = A.keys;
+    let i = 0; while (i < K.length - 2 && A.t > K[i + 1].t) i++;
+    const a = K[i], b = K[i + 1], u = smooth01((A.t - a.t) / (b.t - a.t));
+    D.fly.position.lerpVectors(a.p, b.p, u);
+    D.fly.rotation.x = a.rx + (b.rx - a.rx) * u;
+    // le copertine: quella del disco tolto si abbassa, quella del nuovo si alza e torna giù
+    const sOld = D.sleeves[bgm.TRACKS.findIndex((t) => t.id === A.from)], sNew = D.sleeves[bgm.TRACKS.findIndex((t) => t.id === A.id)];
+    const bump = (s, t0, t1) => { if (s) s.position.y = 0.012 + 0.07 * Math.max(0, Math.sin(clamp((A.t - t0) / (t1 - t0), 0, 1) * Math.PI)); };
+    bump(sOld, 0.6, 1.15); bump(sNew, 1.0, 1.6);
+    if (!A.swapped && A.t >= 1.05) {
+      A.swapped = true;
+      const old = D.flyMat.map;
+      DJ.paintRecord(D.flyMat, A.tr);
+      D.recMat.map = D.flyMat.map; // sotto il disco che vola, il piatto resta vuoto: il nuovo disco è già "suo"
+      if (old && old !== DJ.decks[1 - k].recMat.map && old !== DJ.decks[1 - k].flyMat.map) old.dispose();
+      D.recMat.needsUpdate = true;
+      lsfx.pick3D();
+    }
+    if (A.t >= K[K.length - 1].t) {
+      D.fly.visible = false; D.rec.visible = true;
+      if (sOld) sOld.position.y = 0.012; if (sNew) sNew.position.y = 0.012;
+      djM.anim[k] = null;
+      deckPlay(k, A.id);
+      djM.rate[k] = 1.2; // il piatto riparte da fermo
+    }
+  }
+
+  function fxPress(key) {
+    if (key === 'echo' || key === 'wash') { bgm.fx(key); return; }
+    const L = bgm.fx(key);
+    if (L) djM.fxT[key] = nowS() + L;
+  }
+  // punta il dito su un comando: i tasti scattano subito; manopole, fader e piatto si agganciano per il trascinamento
   function djDown(e, o) {
-    const c = o.userData.djc;
-    if (c.kind === 'play' || c.kind === 'platter') { djToggle(c.deck); return; }
-    if (c.kind === 'prev') { djStep(c.deck, -1); return; }
-    if (c.kind === 'next') { djStep(c.deck, 1); return; }
-    const key = c.kind + (c.key || c.deck || '');
+    const c = o.userData.djc, k = c.deck;
+    djM.poke = nowS();
+    if (c.kind === 'play') { djToggle(k); return; }
+    if (c.kind === 'cue') {
+      djM.keyF[k].cue = 1;
+      if (!bgm.decks()[k].playing) djToggle(k); else bgm.cue(k);
+      lsfx.pick3D(); return;
+    }
+    if (c.kind === 'sync') {
+      djM.keyF[k].sync = 1;
+      if (bgm.sync(k)) djM.synced[k] = true;
+      else live.textContent = tx('Per il sync servono tutti e due i dischi in play');
+      lsfx.pick3D(); return;
+    }
+    if (c.kind === 'prev' || c.kind === 'next') {
+      const T = bgm.TRACKS, cur = T.findIndex((t) => t.id === bgm.decks()[k].track);
+      changeRecord(k, T[(cur + (c.kind === 'next' ? 1 : -1) + T.length) % T.length].id); return;
+    }
+    if (c.kind === 'sleeve') { changeRecord(k, c.track); return; }
+    if (c.kind === 'pad') { if (bgm.sample(c.name) !== false) djM.flash[k][c.n] = 1; return; }
+    if (c.kind === 'fx') { fxPress(c.key); lsfx.pick3D(); return; }
+    if (c.kind === 'platter') {
+      // il centro del piatto sullo schermo: l'angolo del puntatore attorno al centro gira il disco
+      const p = DJ.decks[k].plat.getWorldPosition(new THREE.Vector3()).project(camera);
+      const cx = (p.x + 1) / 2 * innerWidth, cy = (1 - p.y) / 2 * innerHeight;
+      djM.drag = { id: e.pointerId, kind: 'platter', k, cx, cy, x0: e.clientX, y0: e.clientY, a: Math.atan2(e.clientY - cy, e.clientX - cx), moved: 0, live: false, tMove: nowS(), speed: 0 };
+      return;
+    }
+    const key = c.kind + (c.key || '') + (c.deck ?? '');
     const now = performance.now();
-    if (c.kind === 'knob' && djM.last.k === key && now - djM.last.t < 380) { djSet(c, (KNOB_DEF[c.key] - KNOB_RANGE[c.key][0]) / (KNOB_RANGE[c.key][1] - KNOB_RANGE[c.key][0])); djM.last.k = ''; lsfx.pick3D(); return; }
+    if ((c.kind === 'knob' || c.kind === 'pitch') && djM.last.k === key && now - djM.last.t < 380) {
+      djSet(c, c.kind === 'pitch' ? 0.5 : (KN[c.key][2] - KN[c.key][0]) / (KN[c.key][1] - KN[c.key][0]));
+      djM.last.k = ''; lsfx.pick3D(); return;
+    }
     djM.last.k = key; djM.last.t = now;
-    const n0 = norm(c);
-    const d = { id: e.pointerId, c, n0, x0: e.clientX, y0: e.clientY, ux: 0, uy: -1, len: 160 };
+    const d = { id: e.pointerId, kind: c.kind, c, o, n0: norm(c), x0: e.clientX, y0: e.clientY, ux: 0, uy: -1, len: 160 };
     if (c.a) {
       // l'asse del comando sullo schermo: quanti pixel corrono tra il valore 0 e il valore 1
-      Z.bar.dj.updateWorldMatrix(true, true);
-      const pa = Z.bar.dj.userData.mx.localToWorld(c.a.clone()).project(camera), pb = Z.bar.dj.userData.mx.localToWorld(c.b.clone()).project(camera);
+      o.parent.updateWorldMatrix(true, false);
+      const pa = o.parent.localToWorld(c.a.clone()).project(camera), pb = o.parent.localToWorld(c.b.clone()).project(camera);
       const vx = (pb.x - pa.x) * innerWidth / 2, vy = -(pb.y - pa.y) * innerHeight / 2, L = Math.hypot(vx, vy) || 1;
       d.ux = vx / L; d.uy = vy / L; d.len = Math.max(40, L);
     }
@@ -1537,40 +1680,144 @@ async function start() {
   window.addEventListener('pointermove', (e) => {
     const d = djM.drag;
     if (!d || e.pointerId !== d.id) return;
+    if (d.kind === 'platter') {
+      const a = Math.atan2(e.clientY - d.cy, e.clientX - d.cx);
+      let da = a - d.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+      d.a = a; d.moved = Math.max(d.moved, Math.hypot(e.clientX - d.x0, e.clientY - d.y0));
+      if (!d.live && d.moved > 6) d.live = true;
+      if (d.live) {
+        const t = nowS(), dt = Math.max(0.008, t - d.tMove);
+        DJ.decks[d.k].plat.rotation.y -= da;
+        d.speed = da / dt; d.tMove = t;
+        bgm.scratch(d.k, d.speed);
+      }
+      return;
+    }
     const dx = e.clientX - d.x0, dy = e.clientY - d.y0;
     djSet(d.c, d.n0 + (d.c.kind === 'knob' ? -dy / 170 : (dx * d.ux + dy * d.uy) / d.len));
   });
-  const djUp = (e) => { if (djM.drag && e.pointerId === djM.drag.id) djM.drag = null; };
+  const djUp = (e) => {
+    const d = djM.drag;
+    if (!d || e.pointerId !== d.id) return;
+    if (d.kind === 'platter') { if (d.live) bgm.scratchEnd(d.k); else djToggle(d.k); }
+    djM.drag = null;
+  };
   window.addEventListener('pointerup', djUp); window.addEventListener('pointercancel', djUp);
 
-  const ledOn = [new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#5ff0a0'), new THREE.Color('#f2cf5b'), new THREE.Color('#f2cf5b'), new THREE.Color('#ff3b47')].map((c) => c.multiplyScalar(2.2));
+  // misuratori: 8 verdi, 2 gialli, 2 rossi
+  const ledOn = Array.from({ length: DJ.ledCount }, (_, n) => new THREE.Color(n < 8 ? '#5ff0a0' : n < 10 ? '#f2cf5b' : '#ff3b47').multiplyScalar(2.2));
   const ledOff = new THREE.Color('#1c1d22');
+  const tmpC = new THREE.Color();
+  const lit = (mat, col, k) => mat.color.copy(col).multiplyScalar(k);
   function updateConsole(dt) {
-    const decks = bgm.decks(), D = bgm.desk, live = sfx.isOn();
+    const decks = bgm.decks(), D = bgm.desk, live = sfx.isOn(), t = nowS();
     const ga = Math.cos(D.cross * Math.PI / 2), gb = Math.sin(D.cross * Math.PI / 2);
+    djM.dispT -= dt;
+    const redraw = djM.dispT <= 0; if (redraw) djM.dispT = 0.1;
     decks.forEach((d, k) => {
-      const dd = DJ.decks[k], play = d.playing && live;
-      // il piatto prende velocità e rallenta come un vero giradischi; il braccio scende sul disco
-      djM.rate[k] += ((play ? 3.49 : 0) - djM.rate[k]) * Math.min(1, dt * (play ? 5 : 1.4));
-      dd.plat.rotation.y -= djM.rate[k] * dt;
-      djM.arm[k] += ((play ? dd.side * 0.36 : 0) - djM.arm[k]) * Math.min(1, dt * 3);
+      const dd = DJ.decks[k], play = d.playing && live, A = djM.anim[k];
+      const scr = djM.drag?.kind === 'platter' && djM.drag.k === k && djM.drag.live;
+      if (A) stepRecord(k);
+      // il piatto prende velocità e rallenta come un vero giradischi; il pitch cambia la velocità
+      const r = bgm.deckBpm(k) / TRK(d.track).bpm;
+      djM.rate[k] += ((play && !A ? 3.49 * r : 0) - djM.rate[k]) * Math.min(1, dt * (play ? 5 : 1.6));
+      if (!scr) dd.plat.rotation.y -= djM.rate[k] * dt;
+      else if (t - djM.drag.tMove > 0.06) bgm.scratch(k, 0); // la mano ferma sul disco: silenzio
+      // il braccio scende sul disco quando suona, si alza durante il cambio
+      djM.arm[k] += ((play && !A ? dd.side * 0.36 : 0) - djM.arm[k]) * Math.min(1, dt * 3);
       dd.arm.rotation.y = djM.arm[k];
-      const key = `${d.track}|${play}`;
-      if (djM.shown[k] !== key) { djM.shown[k] = key; DJ.paintDeck(k, TRK(d.track), play); dd.playMat.emissive.set(play ? '#1fe07a' : '#000000'); dd.playMat.emissiveIntensity = play ? 0.9 : 0; }
-      const raw = play ? bgm.deckLevel(k) : 0, g = k ? gb : ga, vol = Math.min(1, (k ? D.volB : D.volA) / 0.8);
-      const l = Math.min(1, raw * g * vol * 1.6);
+      // display
+      if (redraw) {
+        const tr = TRK(A ? A.id : d.track), pos = bgm.deckPos(k);
+        dd.disp.draw({ name: tr.name, genre: tr.genre || '', bpm: bgm.deckBpm(k), pitch: D.decks[k].rate * bgm.PITCH * 100, on: play && !!pos, bar: pos?.bar || 0, step: pos?.step || 0, load: !!A });
+      }
+      // tasti: PLAY verde acceso quando suona, CUE arancio che lampeggia da fermo, SYNC giallo se agganciato
+      const kf = djM.keyF[k];
+      for (const n of ['play', 'cue', 'sync']) kf[n] = Math.max(0, kf[n] - dt * 4);
+      lit(dd.play.led, dd.play.col, play ? 2.2 : 0.25 + kf.play * 2);
+      lit(dd.cue.led, dd.cue.col, (!play && !A ? (Math.sin(t * 6) > 0 ? 1.6 : 0.3) : 0.35) + kf.cue * 2);
+      lit(dd.sync.led, dd.sync.col, (djM.synced[k] && play ? 1.8 : 0.25) + kf.sync * 2);
+      dd.play.k.position.y = 0.008 - kf.play * 0.005; dd.cue.k.position.y = 0.008 - kf.cue * 0.005; dd.sync.k.position.y = 0.008 - kf.sync * 0.005;
+      dd.pads.forEach((p, n) => {
+        const f = djM.flash[k][n] = Math.max(0, djM.flash[k][n] - dt * 3.2);
+        p.mat.emissiveIntensity = 0.18 + f * 2.4;
+        p.k.position.y = 0.006 - Math.min(1, f * 2) * 0.004;
+      });
+      // l'anello attorno al piatto batte il tempo
+      const pos = play ? bgm.deckPos(k) : null;
+      const beat = pos ? 1 - (pos.step % 4) / 4 : 0;
+      lit(dd.ringMat, dd.col, pos ? 0.5 + beat * 1.8 : 0.35);
+      dd.pitch.position.z += (dd.pitch.userData.z0 + (dd.pitch.userData.z1 - dd.pitch.userData.z0) * (D.decks[k].rate + 1) / 2 - dd.pitch.position.z) * Math.min(1, dt * 16);
+      // VU: livello del deck dopo fader e crossfader
+      const raw = play && !A ? bgm.deckLevel(k) : 0, g = k ? gb : ga, vol = Math.min(1, (k ? D.volB : D.volA) / 0.8);
+      const l = Math.min(1, raw * g * vol * 1.6 * (1 + D.decks[k].gain * 0.4));
       djM.lvl[k] += (l - djM.lvl[k]) * (l > djM.lvl[k] ? 0.6 : 0.15);
-      const lit = Math.round(djM.lvl[k] * 8);
-      for (let n = 0; n < 8; n++) DJ.leds.setColorAt(k * 8 + n, n < lit ? ledOn[n] : ledOff);
+      const n = Math.round(djM.lvl[k] * DJ.ledCount);
+      for (let i = 0; i < DJ.ledCount; i++) DJ.leds.setColorAt(k * DJ.ledCount + i, i < n ? ledOn[i] : ledOff);
     });
     DJ.leds.instanceColor.needsUpdate = true;
     // fader, crossfader e manopole seguono i valori veri
     DJ.faders.forEach((f, k) => { const z = f.userData.z0 + (f.userData.z1 - f.userData.z0) * clamp((k ? D.volB : D.volA), 0, 1); f.position.z += (z - f.position.z) * Math.min(1, dt * 16); });
     DJ.xf.position.x += (DJ.xf.userData.x0 + (DJ.xf.userData.x1 - DJ.xf.userData.x0) * D.cross - DJ.xf.position.x) * Math.min(1, dt * 16);
-    DJ.knobs.high.rotation.y = -D.high * 2.3; DJ.knobs.low.rotation.y = -D.low * 2.3; DJ.knobs.filter.rotation.y = -D.filter * 2.3; DJ.knobs.echo.rotation.y = -(D.echo - 0.5) * 4.6;
+    for (const { kn, djc } of DJ.knobs) kn.rotation.y = -(norm(djc) - 0.5) * 4.7;
+    // effetti: ECHO e SPACE restano accesi; SWEEP e ROLL lampeggiano finché durano
+    for (const p of DJ.fxPads) {
+      const on = p.key === 'echo' || p.key === 'wash' ? D.fx[p.key] : t < djM.fxT[p.key];
+      lit(p.led, p.col, on ? (p.key === 'sweep' || p.key === 'roll' ? (Math.sin(t * 14) > 0 ? 2.4 : 0.8) : 2.2) : 0.25);
+    }
     const en = (decks[0].playing || decks[1].playing) && live ? bgm.energy() : 0;
     djM.energy += (en - djM.energy) * Math.min(1, dt * 18);
-    DJ.cone.position.z = djM.energy * 0.025;
+    for (const c of DJ.cones) c.position.z = djM.energy * 0.025;
+  }
+
+  /* ---------------- Massimo alla console ---------------- */
+  // si alza quando si apre la console o si cambia un disco; le mani vanno sul disco che vola, sul comando che si sta
+  // toccando o sul mixer, a tempo
+  const djw = (v) => Z.bar.dj.localToWorld(v);
+  const topY = DJ.size.TH + 0.008 + 0.07;
+  const ms = createMassimo({
+    root: Z.mind.person, reducedMotion, onStep: () => lsfx.step?.(),
+    path: msPath(), spot: (() => { const p = djw(new THREE.Vector3(0, 0, -0.66)); return [p.x, p.z]; })(),
+    face: Z.bar.dj.rotation.y,
+  });
+  function msPath() {
+    // dalla scrivania verso il centro, dietro il bancone del bar, fino al retro della console
+    Z.bar.dj.updateWorldMatrix(true, false);
+    const b = Z.bar.bar.getWorldPosition(new THREE.Vector3()), dj = djw(new THREE.Vector3(0, 0, -0.66));
+    return [[-8.4, 1.25], [b.x - 2.4, 1.25], [b.x + 2.6, 1.3], [dj.x - 1.7, dj.z - 0.1]];
+  }
+  const handA = new THREE.Vector3(), handB = new THREE.Vector3();
+  function massimoHands() {
+    const h = { L: null, R: null, focusX: 0, beat: null };
+    if (!ms.atConsole()) return h;
+    const t = nowS();
+    // le mani "a riposo": sulle manopole del mixer, che si muovono un poco a tempo
+    const pos = bgm.deckPos(0) || bgm.deckPos(1);
+    h.beat = pos ? (pos.step % 4) / 4 : null;
+    const sway = Math.sin(t * 2.1) * 0.02;
+    handA.set(-0.12 + sway, topY + 0.02, -0.12); handB.set(0.12 - sway, topY + 0.02, -0.06);
+    let fx = 0;
+    const d = djM.drag;
+    const busy = [0, 1].find((k) => djM.anim[k]);
+    if (busy != null) {
+      // il disco che vola: la mano dal suo lato lo accompagna
+      const D = DJ.decks[busy];
+      const w = D.fly.getWorldPosition(new THREE.Vector3());
+      Z.bar.dj.worldToLocal(w);
+      (busy ? handB : handA).copy(w); fx = D.side * 0.55;
+    } else if (d && d.o) {
+      const w = d.o.getWorldPosition(new THREE.Vector3()); Z.bar.dj.worldToLocal(w); w.y = topY + 0.03;
+      (w.x > 0 ? handB : handA).copy(w); fx = clamp(w.x, -0.6, 0.6);
+    } else if (d && d.kind === 'platter') {
+      const D = DJ.decks[d.k], w = D.plat.getWorldPosition(new THREE.Vector3()); Z.bar.dj.worldToLocal(w);
+      w.x += D.side * -0.1; w.z -= 0.08; w.y = topY + 0.03; (d.k ? handB : handA).copy(w); fx = D.side * 0.5;
+    }
+    // non oltre la portata delle braccia: dalla sua parte della console
+    for (const v of [handA, handB]) v.z = clamp(v.z, -0.36, 0.12);
+    h.focusX = fx;
+    // Massimo guarda verso la sala: la sua sinistra è il lato +x del mondo
+    h.L = djw(handB.clone()); h.R = djw(handA.clone());
+    return h;
   }
 
   /* ---------------- click and hold sugli schermi: i ricordi di Massimo e Guglielmo ---------------- */
@@ -2022,6 +2269,7 @@ async function start() {
       const dest = nav.flight ? nav.flight.to : nav.active;
       if (shotQ !== null && (dest !== IDX.method || !pool.ready())) shotQ = null;
       if (dest === IDX.method || aim.on || pool.st.cooling || shotQ !== null) guWant = 'table';
+      else if (dest === IDX.lab && !pin.st.active) guWant = 'arcade';
       else if (dest >= 0 && !pool.st.moving) guWant = 'seat';
       const waited = aim.on || shotQ !== null;
       gu.update(dt, guWant, gu.atTable() && (waited || pool.st.cooling || (guideOn && pool.ready())), t, waited);
@@ -2033,7 +2281,11 @@ async function start() {
     const want = atTable() && pool.ready() && (gu.atTable() || aim.on);
     if (want !== guideOn && !aim.on) { guideOn = want; pool.showGuide(want); }
     const nearBar = camera.position.distanceTo(Z.bar.anchor) < 9 || rig.cur.r > 8;
-    if (nearBar) { updateConsole(dt); barman.update(dt, camera); }
+    const nearDj = camera.position.distanceTo(Z.bar.djAnchor) < 9 || rig.cur.r > 8;
+    if (nearDj || djM.on || djM.anim[0] || djM.anim[1]) updateConsole(dt);
+    if (nearBar) barman.update(dt, camera);
+    // Massimo alla console finché la console è aperta (o ha appena cambiato un disco), poi torna alla scrivania
+    ms.update(dt, djM.on || nowS() < djM.wantT || djM.anim[0] || djM.anim[1] ? 'console' : 'desk', massimoHands(), t);
     // lo storyboard cambia schermata ogni pochi secondi
     if (!board.loaded && camera.position.distanceTo(Z.strategy.anchor) < 9) loadBoard();
     if (board.loaded) {
@@ -2130,7 +2382,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { hit, pick, bath, bathM, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { hit, pick, bath, bathM, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

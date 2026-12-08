@@ -260,7 +260,7 @@
           <p class="kicker" data-in>07 · Il bar</p>
           <h2 class="panel__t panel__t--cat" id="t-bar" data-in>Beviamoci un cocktail.</h2>
           <p class="panel__lead" data-in data-copy>E parliamo del tuo progetto.</p>
-          <p class="panel__note" data-in>Clicca il barman, le bottiglie o il bancone. La console DJ lì accanto è un mixer vero: clicca i dischi.</p>
+          <p class="panel__note" data-in>Clicca il barman, le bottiglie o il bancone. La console DJ al centro del loft è un mixer vero: clicca i dischi.</p>
           <!-- la scelta del drink sta nella scheda, non in un fumetto sul barman: la scena resta libera -->
           <div class="baro" data-in>
             <p class="baro__t js-order-t" aria-live="polite">Benvenuto da 2Buttons. Cosa ti preparo?</p>
@@ -377,15 +377,16 @@
     <p class="ticket__msg js-ticket-msg" aria-live="polite"></p>
   </form>
 
-  <!-- CONSOLE DJ: il mixer è nel loft, si usa sul 3D; qui solo il suggerimento e l'uscita -->
+  <!-- CONSOLE DJ: il mixer è nel loft, si usa sul 3D; qui solo il suggerimento, le inquadrature e l'uscita -->
   <div class="bathhud djhud js-djhud" role="region" aria-label="Console DJ" hidden data-ui>
-    <p class="bathhud__t"><b>Console DJ</b> <span>Trascina fader e manopole, tocca i piatti e i tasti. Per mixare: avvia il deck B e porta il crossfader a destra.</span></p>
+    <p class="bathhud__t"><b>Console DJ</b> <span>Trascina fader, pitch e manopole. Tocca pad e copertine, gira il piatto per lo scratch.</span></p>
     <button type="button" class="play__b play__b--exit js-dj-exit">Esci <kbd>Esc</kbd></button>
   </div>
 
   <div class="djfocus js-djfocus" role="group" aria-label="Parte della console" hidden data-ui>
+    <button type="button" data-f="3" aria-pressed="true">Console</button>
     <button type="button" data-f="0" aria-pressed="false">Deck A</button>
-    <button type="button" data-f="1" aria-pressed="true">Mixer</button>
+    <button type="button" data-f="1" aria-pressed="false">Mixer</button>
     <button type="button" data-f="2" aria-pressed="false">Deck B</button>
   </div>
 
