@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-08T17:33:00.121Z",
         "reason": "Claude decision: neon arcade glow is the genre language of the requested videogame site (bits, CRT, HUD); not a generic AI accent"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "sites/maypad32/index.html"
+        ],
+        "createdAt": "2026-12-08T18:05:39.786Z",
+        "reason": "Claude, falso positivo: h2 clamp(38px, 6.4vw, 104px), Continue? fino a 180px e conto alla rovescia fino a 300px contro testo a 18px; gerarchia verificata negli screenshot desktop e mobile"
       }
     ]
   }
