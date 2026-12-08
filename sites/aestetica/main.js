@@ -1,6 +1,7 @@
 // Aestetica — homepage solo GSAP (niente 3D, niente video).
 // Effetti dal catalogo docs/gsap, riscritti qui:
-//   024 opposing_marquee  → muro dei loghi degli espositori nell'hero
+//   hero               → il logo è una finestra sulle foto della fiera: con lo scroll si vola dentro le lettere
+//                         (maschera "a buco" scalata in transform), poi Nails / Make-up / Hair sulle foto
 //   006 paragraph_highlight → manifesto
 //   nuvola di marchi    → espositori: loghi sparsi in profondità che con lo scroll si compongono in griglia
 //   041 letter_hover_stagger → eventi (al tocco: le lettere girano all'ingresso)
@@ -51,20 +52,7 @@
 
   document.querySelectorAll('[data-count-total]').forEach((n) => { n.textContent = exhibitors.length; });
 
-  // ---------- muro dei loghi nell'hero ----------
-  const wall = document.querySelector('.wall');
-  const rows = mobile ? 7 : 5;
-  const pool = wallLogos.length >= 12 ? wallLogos : withLogo.concat(exhibitors.filter((e) => !e.logo)).slice(0, 40);
-  const perRow = Math.max(8, Math.ceil(pool.length / rows));
-  for (let r = 0; r < rows; r++) {
-    const row = el('div', 'wall__row');
-    const inner = el('div', 'wall__inner');
-    const start = (r * perRow) % pool.length;
-    const list = pool.slice(start).concat(pool.slice(0, start)).slice(0, perRow);
-    for (let k = 0; k < 2; k++) list.forEach((e) => inner.append(mark(e, 'wl')));
-    row.append(inner);
-    wall.append(row);
-  }
+  const pool = wallLogos.length >= 12 ? wallLogos : withLogo.concat(exhibitors.filter((e) => !e.logo)).slice(0, 40);   // loghi della fascia finale
 
   // ---------- espositori: nuvola di marchi (costruzione) ----------
   const cloudGrid = document.querySelector('.cloud__grid');
@@ -210,11 +198,8 @@
 
   if (reduced) { document.documentElement.classList.add('is-static'); return; }
 
-  // ---------- 024 · muro dei loghi: loop + spinta della velocità di scroll ----------
-  const loops = [...wall.querySelectorAll('.wall__inner')].map((inner, i) => {
-    const dir = i % 2 ? 1 : -1;
-    return gsap.fromTo(inner, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: 70 + i * 10, ease: 'none', repeat: -1 });
-  });
+  // ---------- fascia finale: loop + spinta della velocità di scroll ----------
+  const loops = [];
   const ctaLoop = gsap.to(ctaRow, { xPercent: -50, duration: 60, ease: 'none', repeat: -1 });
   const boost = { v: 1 };
   const apply = () => { loops.forEach((l) => l.timeScale(boost.v)); ctaLoop.timeScale(boost.v); };
@@ -227,48 +212,99 @@
     },
   });
 
-  // ---------- hero: aloni viola che respirano, anelli, riflesso sul logo, parallasse ----------
+  // ---------- hero: aloni viola che respirano e anelli (dentro il velo con il logo "bucato") ----------
   const vm = Math.max(innerWidth, innerHeight) / 100;
-  gsap.utils.toArray('.glow').forEach((g, i) => {
+  gsap.utils.toArray('.glow').forEach((g) => {
     gsap.to(g, { x: `random(${-9 * vm}, ${9 * vm})`, y: `random(${-6 * vm}, ${6 * vm})`, scale: 'random(0.85, 1.2)', duration: 'random(8, 13)', ease: 'sine.inOut', repeat: -1, yoyo: true, repeatRefresh: true });
   });
   gsap.to('.hero__rings', { rotation: 360, duration: 180, ease: 'none', repeat: -1 });
-  const logoEl = document.querySelector('.hero__logo');
-  gsap.fromTo(logoEl, { backgroundPositionX: '0px' }, { backgroundPositionX: () => `${-2 * logoEl.offsetWidth}px`, duration: 9, ease: 'none', repeat: -1 });
+  const heroEl = document.querySelector('.hero');
+  const shade = document.querySelector('.hero__shade');
+  const media = document.querySelector('.hero__media');
+  const phs = gsap.utils.toArray('.hero__ph');
+  // la foto dentro le lettere respira piano (Ken Burns) e segue il puntatore
+  const kb = gsap.fromTo(phs[0], { scale: 1.12 }, { scale: 1.02, duration: 9, ease: 'sine.inOut', repeat: -1, yoyo: true });
   if (matchMedia('(hover: hover)').matches) {
-    const heroEl = document.querySelector('.hero');
     const mv = { rx: gsap.quickTo('.hero__rings', 'x', { duration: 1.4, ease: 'power3.out' }), ry: gsap.quickTo('.hero__rings', 'y', { duration: 1.4, ease: 'power3.out' }),
-      cx: gsap.quickTo('.hero__copy', 'x', { duration: 1, ease: 'power3.out' }), cy: gsap.quickTo('.hero__copy', 'y', { duration: 1, ease: 'power3.out' }) };
+      mx: gsap.quickTo(phs[0], 'xPercent', { duration: 1.2, ease: 'power3.out' }), my: gsap.quickTo(phs[0], 'yPercent', { duration: 1.2, ease: 'power3.out' }) };
     heroEl.addEventListener('pointermove', (e) => {
       const px = e.clientX / innerWidth - 0.5, py = e.clientY / innerHeight - 0.5;
-      mv.rx(px * -50); mv.ry(py * -36); mv.cx(px * 14); mv.cy(py * 10);
+      mv.rx(px * -50); mv.ry(py * -36); mv.mx(px * -6); mv.my(py * -6);
     });
   }
 
-  // ---------- ingresso: aloni, muro, logo che si rivela, titolo, pulsanti, numeri ----------
+  // punto di zoom: un pixel pieno di una lettera vicino al centro del logo, così si vola "dentro" la lettera
+  let zoomAt = { x: innerWidth / 2, y: innerHeight / 2 };
+  const probe = new Image();
+  probe.src = 'media/brand/aestetica-29.webp';
+  const findZoom = () => {
+    if (!probe.naturalWidth) return;
+    const cw = 350, ch = Math.round((cw * probe.naturalHeight) / probe.naturalWidth);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const g = c.getContext('2d'); g.drawImage(probe, 0, 0, cw, ch);
+    const d = g.getImageData(0, 0, cw, ch).data;
+    const a = (x, y) => (x < 0 || y < 0 || x >= cw || y >= ch ? 0 : d[(y * cw + x) * 4 + 3]);
+    let best = null;
+    for (let y = 2; y < ch - 2; y++) for (let x = 2; x < cw - 2; x++) {
+      if (a(x, y) < 220 || a(x - 2, y) < 220 || a(x + 2, y) < 220 || a(x, y - 2) < 220 || a(x, y + 2) < 220) continue;
+      const dd = (x - cw * 0.5) ** 2 + (y - ch * 0.5) ** 2;
+      if (!best || dd < best.d) best = { x, y, d: dd };
+    }
+    if (!best) return;
+    const hw = document.querySelector('.hero__title').offsetWidth;
+    const k = hw / cw;
+    zoomAt = { x: innerWidth / 2 + (best.x - cw / 2) * k, y: heroEl.querySelector('.hero__pin').offsetHeight / 2 + (best.y - ch / 2) * k };
+    gsap.set(shade, { transformOrigin: `${zoomAt.x}px ${zoomAt.y}px` });
+  };
+  probe.decode ? probe.decode().then(findZoom).catch(() => {}) : (probe.onload = findZoom);
+  addEventListener('resize', findZoom);
+
+  // ---------- ingresso: velo, foto, titolo, pulsanti, numeri ----------
   const tagWords = splitWords(document.querySelector('.hero__tag'));
   const totalEl = document.querySelector('.hero__stats [data-count-total]');
   const cnt = { v: 0 };
   const intro = gsap.timeline({ paused: true, defaults: { ease: 'power4.out' } })
-    .from('.hero__bg', { autoAlpha: 0, scale: 1.25, duration: 2.4, ease: 'expo.out' }, 0)
+    .from(media, { scale: 1.3, duration: 2.4, ease: 'expo.out' }, 0)
     .from('.glow', { scale: 0.4, duration: 2.6, stagger: 0.12, ease: 'expo.out' }, 0)
-    .from('.wall__row', { autoAlpha: 0, duration: 1.6, stagger: 0.1, ease: 'power2.out' }, 0.1)
     .from('.hero__chip', { autoAlpha: 0, y: 18, duration: 0.9 }, 0.3)
-    .fromTo(logoEl, { clipPath: 'inset(0 100% 0 0)', scale: 1.08 }, { clipPath: 'inset(0 0% 0 0)', scale: 1, duration: 1.5, ease: 'expo.inOut' }, 0.35)
-    .from(tagWords, { yPercent: 110, duration: 1, stagger: 0.035 }, 1.0)
-    .from('.hero__ctas .btn', { autoAlpha: 0, y: 22, scale: 0.94, duration: 0.9, stagger: 0.1 }, 1.35)
-    .from('.hero__stats li', { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.1 }, 1.5)
-    .to(cnt, { v: exhibitors.length, duration: 1.6, ease: 'power2.out', onUpdate: () => { totalEl.textContent = Math.round(cnt.v); } }, 1.5)
-    .from('.nav', { autoAlpha: 0, y: -12, duration: 0.8 }, 1.3)
-    .from('.hero__hint', { autoAlpha: 0, duration: 0.8 }, 1.8);
+    .from(tagWords, { yPercent: 110, duration: 1, stagger: 0.035 }, 0.6)
+    .from('.hero__ctas .btn', { autoAlpha: 0, y: 22, scale: 0.94, duration: 0.9, stagger: 0.1 }, 0.95)
+    .from('.hero__stats li', { autoAlpha: 0, y: 24, duration: 0.9, stagger: 0.1 }, 1.1)
+    .to(cnt, { v: exhibitors.length, duration: 1.6, ease: 'power2.out', onUpdate: () => { totalEl.textContent = Math.round(cnt.v); } }, 1.1)
+    .from('.nav', { autoAlpha: 0, y: -12, duration: 0.8 }, 0.9)
+    .from('.hero__hint', { autoAlpha: 0, duration: 0.8 }, 1.5);
   GO.then(() => intro.play());   // parte quando il loading si apre in due
 
-  // uscita dall'hero: il testo sale e svanisce, il muro e gli anelli scorrono più piano
-  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 0.6 } })
-    .to('.hero__copy', { yPercent: -22, autoAlpha: 0, ease: 'none' }, 0)
-    .to('.wall', { yPercent: -18, ease: 'none' }, 0)
-    .to('.hero__veil', { autoAlpha: 0.35, ease: 'none' }, 0)
-    .to('.hero__hint', { autoAlpha: 0, duration: 0.2 }, 0);
+  // ---------- con lo scroll: si vola dentro il logo, poi Nails / Make-up / Hair ----------
+  const wordsEls = gsap.utils.toArray('.hero__words li').map((li) => {
+    const t = li.textContent; li.textContent = '';
+    [...t].forEach((ch) => { const sp = el('span', 'wc', ch); li.append(sp); });
+    return li;
+  });
+  const zoomTo = mobile ? 70 : 48;
+  const htl = gsap.timeline({
+    scrollTrigger: { trigger: heroEl, start: 'top top', end: () => '+=' + innerHeight * (mobile ? 3.4 : 4.2), pin: '.hero__pin', scrub: 0.8, invalidateOnRefresh: true,
+      onToggle: (self) => { if (self.isActive) kb.pause(); else if (self.progress === 0) kb.play(); } },
+    defaults: { ease: 'none' },
+  });
+  htl.to('.hero__copy', { opacity: 0, y: -40, duration: 0.5, ease: 'power2.in' }, 0)
+    .to(['.hero__hint', '.badge'], { opacity: 0, duration: 0.3 }, 0)
+    .to(shade, { scale: zoomTo, duration: 1.6, ease: 'power3.in' }, 0)
+    .to(shade, { opacity: 0, duration: 0.35 }, 1.25)
+    .fromTo(media, { scale: 1.18 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 0)
+    .to('.hero__tint', { opacity: 1, duration: 0.4 }, 1.35);
+  const showWord = (i, at) => {
+    const li = wordsEls[i];
+    htl.set(li, { opacity: 1 }, at)
+      .fromTo(li.children, { yPercent: 70, opacity: 0, filter: 'blur(14px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.45, stagger: 0.03, ease: 'power3.out' }, at);
+    if (i < wordsEls.length - 1) htl.to(li.children, { yPercent: -60, opacity: 0, filter: 'blur(10px)', duration: 0.3, stagger: 0.015, ease: 'power2.in' }, at + 0.8);
+  };
+  showWord(0, 1.55);
+  htl.fromTo(phs[1], { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.5 }, 2.45);
+  showWord(1, 2.85);
+  htl.fromTo(phs[2], { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.5 }, 3.75);
+  showWord(2, 4.15);
+  htl.to({}, { duration: 0.6 }, 4.6);   // pausa sull'ultima parola prima di uscire
 
   // ---------- 006 · manifesto che si accende parola per parola ----------
   const words = splitWords(document.querySelector('[data-highlight]'));
@@ -398,14 +434,6 @@
   const sx = gsap.quickTo(spot, 'x', { duration: 0.8, ease: 'power3.out' }), sy = gsap.quickTo(spot, 'y', { duration: 0.8, ease: 'power3.out' });
   sx(innerWidth / 2); sy(innerHeight / 2);
   hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); sx(e.clientX - r.left); sy(e.clientY - r.top); });
-  // il logo si inclina in 3D verso il puntatore
-  const logo = hero.querySelector('.hero__title');
-  if (logo && fine) {
-    gsap.set(logo, { transformPerspective: 900 });
-    const rx = gsap.quickTo(logo, 'rotationX', { duration: 0.9, ease: 'power3.out' }), ry = gsap.quickTo(logo, 'rotationY', { duration: 0.9, ease: 'power3.out' });
-    hero.addEventListener('pointermove', (e) => { ry((e.clientX / innerWidth - 0.5) * 16); rx((e.clientY / innerHeight - 0.5) * -12); });
-    hero.addEventListener('pointerleave', () => { rx(0); ry(0); });
-  }
   // pulsanti magnetici
   if (fine) document.querySelectorAll('.hero__ctas .btn, .nav__cta, .cloud__cta').forEach((b) => {
     const mx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' }), my = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });

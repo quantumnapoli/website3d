@@ -63,7 +63,7 @@
     const facts = [
       ['Padiglione', e.pad || '—'], ['Stand', e.stand || '—'], ['Sede', "Mostra d'Oltremare, Napoli"],
       years.length ? ['Nel catalogo', years.join(' · ')] : ['Edizione', 'Aestetica 2026'],
-    ].map(([k, v]) => `<div class="sx-fact"><span>${k}</span><strong>${esc(v)}</strong></div>`).join('');
+    ].map(([k, v]) => `<div class="sx-fact"><span>${k}</span><strong${/^\d+$/.test(String(v)) ? ` data-count="${esc(v)}"` : ''}>${esc(v)}</strong></div>`).join('');
 
     const sec = (cls, kicker, title, body) => `<section class="sx-sec ${cls}"><p class="kicker" data-rv>${kicker}</p><h2 data-rv>${title}</h2>${body}</section>`;
 
@@ -71,13 +71,15 @@
 <header class="sx-bar">
   <button class="sx-bar__back" type="button" data-act="close"><span aria-hidden="true">←</span> Espositori</button>
   <span class="sx-bar__sp"></span>
+  <span class="sx-prog" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="sx-prog__bar" cx="22" cy="22" r="19" pathLength="1"/></svg><b>0</b></span>
   <button class="sx-bar__btn" type="button" data-act="share" aria-label="Condividi la scheda">↗</button>
   <button class="sx-bar__btn sx-bar__btn--x" type="button" data-act="close" aria-label="Chiudi la scheda">✕</button>
 </header>
 <section class="sx-hero">
   <span class="sx-hero__glow sx-hero__glow--a"></span><span class="sx-hero__glow sx-hero__glow--b"></span><span class="sx-hero__glow sx-hero__glow--c"></span>
+  <span class="sx-hero__rings" aria-hidden="true"><i></i><i></i><i></i></span><span class="sx-hero__spk" aria-hidden="true"></span>
   <div class="sx-hero__in">
-    <div class="sx-card" data-card>${e.logo ? `<img src="${esc(e.logo)}" alt="Logo ${esc(e.name)}" decoding="async">` : `<span class="sx-card__txt">${esc(e.name)}</span>`}</div>
+    <div class="sx-card" data-card>${e.logo ? `<img src="${esc(e.logo)}" alt="Logo ${esc(e.name)}" decoding="async">` : `<span class="sx-card__txt">${esc(e.name)}</span>`}<span class="sx-card__glare" aria-hidden="true"></span></div>
     <div class="sx-hero__copy">
       <p class="sx-kicker">Aestetica 2026${e.pad ? ` · Padiglione ${esc(e.pad)}` : ''}</p>
       <h1 class="sx-name" aria-label="${esc(e.name)}">${words(e.name)}</h1>
@@ -127,7 +129,7 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
     h.fromTo(q('.sx-bar'), { yPercent: -100 }, { yPercent: 0, duration: 0.7, ease: 'power3.out' }, 0)
       .fromTo(q('.sx-hero__glow'), { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.6, stagger: 0.14, ease: 'power2.out' }, 0)
       .fromTo(q('.sx-kicker'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.05)
-      .fromTo(q('.sx-ch'), { yPercent: 115 }, { yPercent: 0, duration: 0.95, stagger: 0.028, ease: 'power4.out' }, 0.1)
+      .fromTo(q('.sx-ch'), { yPercent: 115, rotate: 8, filter: 'blur(8px)' }, { yPercent: 0, rotate: 0, filter: 'blur(0px)', duration: 0.95, stagger: 0.028, ease: 'power4.out', clearProps: 'filter' }, 0.1)
       .fromTo(q('.sx-pill'), { opacity: 0, y: 16, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.07, ease: 'back.out(1.6)' }, 0.45)
       .fromTo(q('.sx-cta'), { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: 'power3.out' }, 0.6)
       .fromTo(q('.sx-facts'), { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.8);
@@ -182,6 +184,83 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
     // 013 · fascia infinita con i loghi del padiglione
     const reelIn = pageEl.querySelector('.sx-reel__in');
     if (reelIn) gsap.to(reelIn, { xPercent: -50, duration: 70, ease: 'none', repeat: -1 });
+    extraFx(reelIn);
+  }
+
+  // ---------- effetti aggiuntivi della scheda ----------
+  const finePtr = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function extraFx(reelIn) {
+    // anello di avanzamento nella barra (percentuale di lettura)
+    const bar = pageEl.querySelector('.sx-prog__bar'), pct = pageEl.querySelector('.sx-prog b');
+    if (bar) {
+      gsap.set(bar, { strokeDashoffset: 1 });
+      ScrollTrigger.create({ scroller, trigger: pageEl, start: 'top top', end: 'bottom bottom',
+        onUpdate: (s) => { gsap.set(bar, { strokeDashoffset: 1 - s.progress }); pct.textContent = Math.round(s.progress * 100); } });
+    }
+    // anelli concentrici dietro la card
+    gsap.fromTo(q('.sx-hero__rings i'), { scale: 0.35, opacity: 0.7 }, { scale: 1.6, opacity: 0, duration: 4.2, stagger: 1.4, repeat: -1, ease: 'sine.out' });
+    // scintille nella hero
+    const spk = pageEl.querySelector('.sx-hero__spk');
+    if (spk) {
+      for (let i = 0; i < (finePtr ? 22 : 12); i++) {
+        const d = document.createElement('i');
+        spk.append(d);
+        gsap.set(d, { left: `${gsap.utils.random(4, 96)}%`, top: `${gsap.utils.random(8, 92)}%`, scale: gsap.utils.random(0.4, 1.2) });
+        gsap.fromTo(d, { opacity: 0, rotate: 0 }, { opacity: 1, rotate: 90, duration: gsap.utils.random(1.2, 2.4), yoyo: true, repeat: -1, delay: gsap.utils.random(0, 3), ease: 'sine.inOut' });
+      }
+    }
+    // card: inclinazione 3D con riflesso (mouse) o fluttuazione lenta (touch)
+    const card = pageEl.querySelector('[data-card]'), glare = pageEl.querySelector('.sx-card__glare');
+    if (card) {
+      if (finePtr) {
+        const rx = gsap.quickTo(card, 'rotationX', { duration: 0.6, ease: 'power3.out' });
+        const ry = gsap.quickTo(card, 'rotationY', { duration: 0.6, ease: 'power3.out' });
+        gsap.set(card, { transformPerspective: 900 });
+        card.addEventListener('pointermove', (ev) => {
+          const r = card.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+          rx(-y * 14); ry(x * 18);
+          gsap.to(glare, { opacity: 1, '--gx': `${(x + 0.5) * 100}%`, '--gy': `${(y + 0.5) * 100}%`, duration: 0.3 });
+        });
+        card.addEventListener('pointerleave', () => { rx(0); ry(0); gsap.to(glare, { opacity: 0, duration: 0.5 }); });
+      } else {
+        gsap.to(card, { y: -10, rotation: 1.2, duration: 3, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: 1.4 });
+        gsap.fromTo(glare, { opacity: 0, '--gx': '-20%', '--gy': '20%' }, { opacity: 1, '--gx': '120%', '--gy': '80%', duration: 1.6, delay: 1.6, repeat: -1, repeatDelay: 3.5, ease: 'power2.inOut' });
+      }
+    }
+    // numeri che contano fino al valore (stand, padiglione)
+    q('[data-count]').forEach((n) => {
+      const v = +n.dataset.count, o = { v: 0 };
+      gsap.to(o, { v, duration: 1.4, ease: 'power3.out', delay: 0.9, onUpdate: () => { n.textContent = Math.round(o.v); } });
+    });
+    // sezioni che si aprono come carte (clip-path)
+    q('.sx-sec').forEach((s) => {
+      gsap.fromTo(s, { clipPath: 'inset(8% 4% 0% 4% round 36px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none',
+        scrollTrigger: { scroller, trigger: s, start: 'top 95%', end: 'top 45%', scrub: true } });
+    });
+    // titoli di sezione che entrano con una linea di luce
+    q('.sx-sec h2').forEach((h) => {
+      gsap.fromTo(h, { '--ln': 0 }, { '--ln': 1, duration: 1.2, ease: 'power3.inOut', scrollTrigger: { scroller, trigger: h, start: 'top 85%', once: true } });
+    });
+    // carte dei marchi: inclinazione al passaggio
+    if (finePtr) q('.sx-bcard').forEach((c) => {
+      c.addEventListener('pointermove', (ev) => {
+        const r = c.getBoundingClientRect();
+        gsap.to(c, { rotationY: ((ev.clientX - r.left) / r.width - 0.5) * 16, rotationX: -((ev.clientY - r.top) / r.height - 0.5) * 12, y: -6, transformPerspective: 700, duration: 0.4 });
+      });
+      c.addEventListener('pointerleave', () => gsap.to(c, { rotationY: 0, rotationX: 0, y: 0, duration: 0.6, ease: 'power3.out' }));
+    });
+    // CTA magnetiche
+    if (finePtr) q('.sx-cta').forEach((b) => {
+      const mx = gsap.quickTo(b, 'x', { duration: 0.4, ease: 'power3.out' }), my = gsap.quickTo(b, 'y', { duration: 0.4, ease: 'power3.out' });
+      b.addEventListener('pointermove', (ev) => { const r = b.getBoundingClientRect(); mx((ev.clientX - r.left - r.width / 2) * 0.3); my((ev.clientY - r.top - r.height / 2) * 0.4); });
+      b.addEventListener('pointerleave', () => { mx(0); my(0); });
+    });
+    // fascia loghi: si inclina con la velocità dello scroll
+    if (reelIn) {
+      const sk = gsap.quickTo(reelIn.parentNode, 'skewX', { duration: 0.5, ease: 'power3.out' });
+      ScrollTrigger.create({ scroller, trigger: '.sx-reel', start: 'top bottom', end: 'bottom top',
+        onUpdate: (s) => sk(gsap.utils.clamp(-12, 12, s.getVelocity() / -160)) });
+    }
   }
 
   // ---------- montaggio ----------
@@ -328,6 +407,7 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
       c.origin = target;
     }
     const card = pageEl.querySelector('[data-card]');
+    gsap.killTweensOf(card); gsap.set(card, { rotationX: 0, rotationY: 0, rotation: 0, y: 0 });
     const tRect = target ? rectOf(target) : null;
     const cRaw = rectOf(card);
     // se la card è scrollata fuori vista, parte da una posizione centrata

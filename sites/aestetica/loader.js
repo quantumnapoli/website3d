@@ -14,7 +14,7 @@
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   window.scrollTo(0, 0);
 
-  const small = innerWidth < 700;
+  const small = innerWidth <= 760;
   const N = small ? 14 : 26;                      // strisce del logo
   const W = Math.min(820, innerWidth * (small ? 0.86 : 0.7));
   const H = (W * 412) / 1400;                     // proporzioni del logo ufficiale

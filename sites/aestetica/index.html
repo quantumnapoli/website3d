@@ -56,37 +56,48 @@
   </header>
 
   <main id="top">
-    <!-- 1. HERO: gradiente viola animato, il muro dei loghi degli espositori (effetto 024) e il logo con riflesso -->
+    <!-- 1. HERO: il logo è una finestra sulle foto della fiera; con lo scroll si vola dentro le lettere
+         e le foto riempiono lo schermo (Nails, Make-up, Hair). La hero resta pinnata per tutta la sequenza. -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero__bg" aria-hidden="true">
-        <i class="glow glow--a"></i><i class="glow glow--b"></i><i class="glow glow--c"></i><i class="glow glow--d"></i>
-        <svg class="hero__rings" viewBox="0 0 1000 1000"><ellipse cx="500" cy="500" rx="480" ry="300"/><ellipse class="r2" cx="500" cy="500" rx="360" ry="210"/><ellipse cx="500" cy="500" rx="240" ry="130"/></svg>
-      </div>
-      <div class="wall" aria-hidden="true"></div>
-      <div class="hero__veil" aria-hidden="true"></div>
-      <div class="hero__copy">
-        <p class="hero__chip"><span class="hero__live" aria-hidden="true"></span>30ª edizione · 6–8 novembre 2027 · Mostra d'Oltremare, Napoli</p>
-        <h1 class="hero__title" id="hero-title">
-          <span class="sr-only">Aestetica Beauty &amp; Wellness Exhibition</span>
-          <span class="hero__logo" aria-hidden="true"></span>
-        </h1>
-        <p class="hero__tag">Il Salone Mediterraneo dei professionisti della bellezza, del benessere e dell'acconciatura</p>
-        <div class="hero__ctas">
-          <a class="btn btn--grad" href="#espositori">Scopri gli espositori <span aria-hidden="true">→</span></a>
-          <a class="btn btn--glass" href="https://tickets.aestetica.it/webshop/webticket/shop?kassierer=web" target="_blank" rel="noopener">Acquista ticket <span aria-hidden="true">↗</span></a>
+      <div class="hero__pin">
+        <div class="hero__media" aria-hidden="true">
+          <img class="hero__ph" src="media/foto/fiera-1.webp" alt="" width="1600" height="979">
+          <img class="hero__ph" src="media/foto/fiera-2.webp" alt="" width="711" height="1024">
+          <img class="hero__ph" src="media/foto/fiera-3.webp" alt="" width="1287" height="1600">
+          <span class="hero__tint"></span>
         </div>
-        <ul class="hero__stats" aria-label="La fiera in breve">
-          <li><strong data-count-total>0</strong><span>aziende nel catalogo 2026</span></li>
-          <li><strong>3</strong><span>padiglioni</span></li>
-          <li><strong>3</strong><span>giorni di fiera</span></li>
-        </ul>
+        <div class="hero__shade" aria-hidden="true">
+          <i class="glow glow--a"></i><i class="glow glow--b"></i><i class="glow glow--c"></i><i class="glow glow--d"></i>
+          <svg class="hero__rings" viewBox="0 0 1000 1000"><ellipse cx="500" cy="500" rx="480" ry="300"/><ellipse class="r2" cx="500" cy="500" rx="360" ry="210"/><ellipse cx="500" cy="500" rx="240" ry="130"/></svg>
+        </div>
+        <div class="hero__bg" aria-hidden="true"></div>
+        <div class="hero__copy">
+          <div class="hero__top"><p class="hero__chip"><span class="hero__live" aria-hidden="true"></span>30ª edizione · 6–8 novembre 2027 · Mostra d'Oltremare, Napoli</p></div>
+          <h1 class="hero__title" id="hero-title">
+            <span class="sr-only">Aestetica Beauty &amp; Wellness Exhibition</span>
+            <span class="hero__logo" aria-hidden="true"></span>
+          </h1>
+          <div class="hero__bottom">
+            <p class="hero__tag">Il Salone Mediterraneo dei professionisti della bellezza, del benessere e dell'acconciatura</p>
+            <div class="hero__ctas">
+              <a class="btn btn--grad" href="#espositori">Scopri gli espositori <span aria-hidden="true">→</span></a>
+              <a class="btn btn--glass" href="https://tickets.aestetica.it/webshop/webticket/shop?kassierer=web" target="_blank" rel="noopener">Acquista ticket <span aria-hidden="true">↗</span></a>
+            </div>
+            <ul class="hero__stats" aria-label="La fiera in breve">
+              <li><strong data-count-total>0</strong><span>aziende nel catalogo 2026</span></li>
+              <li><strong>3</strong><span>padiglioni</span></li>
+              <li><strong>3</strong><span>giorni di fiera</span></li>
+            </ul>
+          </div>
+        </div>
+        <ol class="hero__words" aria-hidden="true"><li>Nails.</li><li>Make-up.</li><li>Hair.</li></ol>
+        <p class="hero__hint" aria-hidden="true">Scorri ed entra nel logo ↓</p>
+        <a class="badge" href="#ticket" aria-label="Acquista il ticket per Aestetica 2027">
+          <svg class="badge__ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="badge-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+            <text><textPath href="#badge-path" textLength="486" lengthAdjust="spacing">Napoli · Mostra d'Oltremare · 6–8 novembre 2027 ·</textPath></text></svg>
+          <span class="badge__c" aria-hidden="true">Ticket<br>↗</span>
+        </a>
       </div>
-      <p class="hero__hint" aria-hidden="true">Scorri: le aziende dietro il nome ↓</p>
-      <a class="badge" href="#ticket" aria-label="Acquista il ticket per Aestetica 2027">
-        <svg class="badge__ring" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="badge-path" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
-          <text><textPath href="#badge-path" textLength="486" lengthAdjust="spacing">Napoli · Mostra d'Oltremare · 6–8 novembre 2027 ·</textPath></text></svg>
-        <span class="badge__c" aria-hidden="true">Ticket<br>↗</span>
-      </a>
     </section>
 
     <!-- 2. MANIFESTO: paragrafo che si accende con lo scroll (effetto 006) -->

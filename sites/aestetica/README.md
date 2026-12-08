@@ -33,6 +33,9 @@ Richieste successive:
 
 > No, vabbè, continua. Fai tutte le modifiche che bisogna fare. Questa homepage va bene, però non fa la differenza: mi servono FTG, ISAP, transazioni, qualcosa di figo, ma che va bene per una piattaforma del beauty.
 
+> migliora anche la scheda espositore con altri effetti
+> Ma non è svoltato, diciamo, in homepage. Sembra sempre uguale, quindi non saprei.
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -71,8 +74,10 @@ Richieste successive:
   Il `body` dichiara `data-no-webgl`.
 - **Palette e font** (ultima richiesta: viola che spacca): nero violaceo `#0c0618`, bianco, lilla `#f3effc` per le superfici, viola elettrico `#7b2ff7`,
   `#a855f7`, magenta `#d946ef`; l'azzurro Aestetica `#2ea8ff` resta come controcolore nei gradienti. Testo su chiaro `#6226d9` (contrasto AA). Inter Tight per tutto.
-- **Hero**: non più piatta: gradiente viola profondo, quattro "glow" che respirano, anelli orbitali, muro dei loghi velato, logo con riflesso animato,
-  chip dell'edizione, tagline, due CTA (gradiente e vetro), contatori; parallasse col mouse su desktop.
+- **Hero, "il logo è una finestra"**: il viola copre lo schermo e il logo ufficiale è ritagliato nel viola (maschera CSS):
+  dentro le lettere si vedono le foto della fiera in Ken Burns. Scorrendo (sezione pinnata) si entra nel logo: lo zoom punta
+  a una lettera finché le foto riempiono lo schermo, poi passano "Nails.", "Make-up.", "Hair." lettera per lettera mentre le
+  foto cambiano. Il muro dei loghi è stato tolto dall'hero.
 - **Pagine**: solo `index.html`. La scheda dell'espositore è un livello a schermo intero sopra la homepage (`scheda.js`, nessun cambio pagina):
   `index.html?e=<slug>` (slug di aestetica.it) si apre direttamente e il tasto indietro del browser la chiude. `espositore.html` è un semplice reindirizzamento.
 - **Una sola scheda, sempre quella**: qualunque azienda si clicchi (nuvola o catalogo) si apre la scheda completa di **Lakshmi**
@@ -88,8 +93,7 @@ Richieste successive:
 
 | Sezione | Effetto | Note |
 |---|---|---|
-| Hero, muro dei loghi | 024 opposing_marquee | righe alternate in direzioni opposte; la velocità dello scroll accelera i marquee |
-| Hero, logo | reveal a maschera (`clip-path`) | il logo ufficiale si apre da sinistra |
+| Hero | logo come finestra + zoom nella lettera | maschera CSS (`mask-composite`) sul livello viola, `scale` fino a 48× (70× su mobile) con `transform-origin` calcolato sul pixel pieno del logo più vicino al centro; foto in Ken Burns; parole Nails/Make-up/Hair dal fuori fuoco |
 | Manifesto | 006 paragraph_highlight | parole che si accendono nella sezione pinnata |
 | Loading | logo a strisce + apertura in due | strisce in `transform`, riflesso con una variabile CSS, metà ritagliate con `clip-path` che si separano |
 | Espositori | nuvola di marchi | 32 loghi (20 su mobile) sparsi in profondità che con lo scroll, nella sezione pinnata, si compongono in griglia |
@@ -101,7 +105,7 @@ Richieste successive:
 | Hero | glow, anelli, riflesso del logo, parallasse | tutto in `transform`/`opacity`; ingresso a timeline (chip, logo a maschera, tagline a parole, CTA, contatori) |
 | Apertura scheda | FLIP + cerchio viola (`scheda.js`) | il logo vola dalla tessera alla scheda con scala uniforme, ritaglio (`clip-path`) e arco; un cerchio viola esce dal punto del click (scala); nessuna animazione di left/top/width/height |
 | Ritorno alla homepage | stesso percorso inverso | il cerchio si richiude nella tessera, il logo torna al suo posto e la homepage non si muove; se la tessera non è più in vista atterra sulla riga del catalogo, che si illumina |
-| Scheda: contenuto | 024 lettere del nome, 006 storia, 037 marchi, 013 marquee del padiglione | righello degli stand, edizioni 2021-2026, contatti, vCard, condividi, precedente/successivo con scambio animato |
+| Scheda: contenuto | 024 lettere del nome, 006 storia, 037 marchi, 013 marquee del padiglione | righello degli stand, edizioni 2021-2026, contatti, vCard, condividi, condividi e salva contatto |
 | Cursore | su misura (`fx.js`) | punto + anello viola; sui loghi diventa "Apri", sui link esterni "Vai ↗"; solo con mouse |
 | Transizioni tra sezioni | clip-path in scrub (`fx.js`) | nuvola, eventi, sponsor, ticket e chiusura entrano come card arrotondate che si allargano a tutto schermo |
 | Hero e chiusura | brillantini + badge circolare (032) | stelline che si accendono; il badge "Napoli · Mostra d'Oltremare" gira più veloce con lo scroll e porta al ticket |
@@ -110,6 +114,11 @@ Richieste successive:
 | Eventi | fascia viola al passaggio | si aggiunge alle lettere che girano (041) |
 | Titoli | parole che salgono dal fuori fuoco | `blur` solo durante l'ingresso |
 | Chiusura | 013 infinite_marquee | marchi a tutta larghezza dietro la CTA |
+| Scheda: card del logo | 039 3d_card_mouse_follow + riflesso | inclinazione 3D col mouse; su touch fluttua e il riflesso passa da solo |
+| Scheda: hero | anelli che si espandono + brillantini | nome che entra dal fuori fuoco con rotazione |
+| Scheda: barra | anello di lettura | percentuale della scheda letta (`stroke-dashoffset`); la X ruota al passaggio |
+| Scheda: dati e sezioni | contatori, sezioni a card (`clip-path` in scrub), linea sotto i titoli | padiglione e stand contano fino al valore; il pin dello stand pulsa |
+| Scheda: marchi, CTA, fascia | tilt delle carte, CTA magnetiche (solo mouse), fascia loghi inclinata dalla velocità dello scroll | |
 
 Tutti gli effetti funzionano col touch. Con `prefers-reduced-motion` la pagina è statica e completa.
 
