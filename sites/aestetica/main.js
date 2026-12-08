@@ -373,3 +373,45 @@
   // il ritorno da una scheda parte quando la pagina è pronta (layout e trigger calcolati)
   window.addEventListener('load', () => ScrollTrigger.refresh());
 })();
+
+// ---------- interazioni extra della prima pagina ----------
+(() => {
+  const { gsap } = window;
+  if (!gsap || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hero = document.querySelector('.hero');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // barra di avanzamento dello scroll, in scaleX
+  const bar = document.createElement('i'); bar.className = 'scrollbar'; document.body.append(bar);
+  const setBar = gsap.quickSetter(bar, 'scaleX');
+  const upd = () => setBar(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
+  addEventListener('scroll', upd, { passive: true }); upd();
+  if (!hero) return;
+  // luce viola che segue il puntatore (o il dito) nella hero
+  const spot = document.createElement('span'); spot.className = 'hero__spot'; spot.setAttribute('aria-hidden', 'true');
+  hero.querySelector('.hero__bg').append(spot);
+  const sx = gsap.quickTo(spot, 'x', { duration: 0.8, ease: 'power3.out' }), sy = gsap.quickTo(spot, 'y', { duration: 0.8, ease: 'power3.out' });
+  sx(innerWidth / 2); sy(innerHeight / 2);
+  hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); sx(e.clientX - r.left); sy(e.clientY - r.top); });
+  // il logo si inclina in 3D verso il puntatore
+  const logo = hero.querySelector('.hero__title');
+  if (logo && fine) {
+    gsap.set(logo, { transformPerspective: 900 });
+    const rx = gsap.quickTo(logo, 'rotationX', { duration: 0.9, ease: 'power3.out' }), ry = gsap.quickTo(logo, 'rotationY', { duration: 0.9, ease: 'power3.out' });
+    hero.addEventListener('pointermove', (e) => { ry((e.clientX / innerWidth - 0.5) * 16); rx((e.clientY / innerHeight - 0.5) * -12); });
+    hero.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  }
+  // pulsanti magnetici
+  if (fine) document.querySelectorAll('.hero__ctas .btn, .nav__cta, .cloud__cta').forEach((b) => {
+    const mx = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3.out' }), my = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3.out' });
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); mx((e.clientX - r.left - r.width / 2) * 0.35); my((e.clientY - r.top - r.height / 2) * 0.35); });
+    b.addEventListener('pointerleave', () => { mx(0); my(0); });
+  });
+  // al tocco: un'onda viola parte dal dito
+  hero.addEventListener('pointerdown', (e) => {
+    const r = hero.getBoundingClientRect();
+    const w = document.createElement('span'); w.className = 'hero__ripple'; w.setAttribute('aria-hidden', 'true');
+    w.style.left = `${e.clientX - r.left}px`; w.style.top = `${e.clientY - r.top}px`;
+    hero.querySelector('.hero__bg').append(w);
+    gsap.fromTo(w, { scale: 0, opacity: 0.7 }, { scale: 1, opacity: 0, duration: 1.2, ease: 'power3.out', onComplete: () => w.remove() });
+  });
+})();
