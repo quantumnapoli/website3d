@@ -726,6 +726,39 @@ const panel = (() => {
 {
   const END = new Date('2026-12-12T23:59:59+01:00').getTime();
   const box = $('.demo-timer');
+  // schermata "DEMO SCADUTA": si apre da sola allo scadere (anche a pagina già aperta) e non si può chiudere
+  let expired = false;
+  function expire() {
+    if (expired) return; expired = true;
+    const dlg = $('.expired');
+    root.classList.add('is-expired');
+    document.dispatchEvent(new Event('oca:scaduta'));
+    $$('.expired__line', dlg).forEach((l) => {
+      const t = l.textContent;
+      l.innerHTML = [...t].map((c) => `<span class="expired__ch">${c}</span>`).join('');
+    });
+    dlg.addEventListener('cancel', (e) => e.preventDefault());
+    dlg.showModal();
+    lenis?.stop();
+    const copyBtn = $('.expired__copy', dlg);
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(copyBtn.dataset.num); copyBtn.textContent = 'Copiato ✓'; }
+      catch { copyBtn.textContent = copyBtn.dataset.num; }
+      setTimeout(() => { copyBtn.textContent = 'Copia il numero'; }, 2200);
+    });
+    if (reducedMotion) return;
+    gsap.timeline({ defaults: { ease: 'expo.out' } })
+      .from('.expired__kicker', { y: -20, opacity: 0, duration: 0.7 }, 0.1)
+      .from('.expired__ch', { yPercent: 130, rotate: () => gsap.utils.random(-14, 14), opacity: 0, duration: 0.9, stagger: 0.045, ease: 'back.out(1.8)' }, 0.15)
+      .from('.expired__lead', { y: 30, opacity: 0, duration: 0.8 }, 0.7)
+      .from('.expired__ctas .btn', { y: 36, scale: 0.7, opacity: 0, duration: 0.7, stagger: 0.1, ease: 'back.out(2)' }, 0.85)
+      .add(scramble($('.expired__num a', dlg), { duration: 1.1, set: '0123456789' }), 1.0)
+      .from('.expired__num', { opacity: 0, duration: 0.3 }, 1.0);
+    // il puntino rosso pulsa, il titolo "respira" piano
+    gsap.to('.expired__dot', { scale: 1.6, opacity: 0.4, duration: 0.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.expired__line:first-child', { x: 10, duration: 3, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    gsap.to('.expired__line:last-child', { x: -10, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  }
   const out = $('.demo-timer__count');
   const txt = $('.demo-timer__txt');
   const dot = $('.demo-timer__dot');
@@ -758,7 +791,7 @@ const panel = (() => {
   }
   const tick = () => {
     const ms = END - Date.now();
-    if (ms <= 0) { out.textContent = 'Demo scaduta'; out.removeAttribute('aria-label'); return; }
+    if (ms <= 0) { out.textContent = 'Demo scaduta'; out.removeAttribute('aria-label'); txt.textContent = 'Questa DEMO è scaduta'; expire(); return; }
     const s = Math.floor(ms / 1000);
     const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
     render(`${d}g ${pad(h)}:${pad(m)}:${pad(s % 60)}`);
@@ -1184,11 +1217,16 @@ function setSound(on) {
   soundBtn.setAttribute('aria-label', on ? 'Disattiva la musica' : 'Attiva la musica');
 }
 soundBtn.addEventListener('click', () => setSound(!music.playing));
+document.addEventListener('oca:scaduta', () => setSound(false));
 
 /* ================================================================ BOOT
    Avanzamento reale: font (15%) + primi fotogrammi dell'esplosione (85%).
-   Il contatore non salta mai in avanti: insegue il valore vero con un minimo di durata. */
-{
+   Il contatore non salta mai in avanti: insegue il valore vero con un minimo di durata.
+   Se la demo è già scaduta il loader non serve: resta solo la schermata di scadenza. */
+if (root.classList.contains('is-expired')) {
+  $('.ld')?.remove();
+  root.classList.add('is-ready');
+} else {
   const loader = $('.ld');
   const num = $('.ld__num', loader);
   const stepEl = $('.ld__step', loader);

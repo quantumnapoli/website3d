@@ -119,6 +119,17 @@ uscire quella attuale ruotando ed entrare la nuova sfocata e in bianco e nero ch
 mescolando le lettere, il contatore rotola, il puntino attivo si allunga e la foto ha un lento zoom; con il mouse la cornice
 si inclina in 3D con un riflesso che segue il puntatore.
 
+Tredicesima revisione (testuale):
+
+> fai in modo che quando scade il sito risulta "DEMO SCADUTA" E INVIATIAMO A contattare Gianluca al +39 328 396 8317
+
+Come è stata letta: alla scadenza della demo (12 dicembre 2026, 23:59:59 ora di Roma) il sito si sostituisce con una schermata
+a tutto schermo "DEMO SCADUTA", con il rimando a contattare Gianluca: pulsante "Chiama Gianluca" (`tel:+393283968317`),
+"Copia il numero" e il numero ben visibile. Vale sia per chi apre il sito dopo la scadenza (niente loader, schermata subito) sia
+per chi lo ha già aperto quando scade (il timer passa a "Demo scaduta" e compare la schermata). Lo scroll è bloccato, Esc non
+la chiude e la musica si ferma. Il contenuto nascosto non è raggiungibile dall'utente, ma la scadenza è lato client: chi cambia
+l'orologio del dispositivo la aggira.
+
 ## Dati del progetto
 
 - **Brand**: L'Oca Nera Burger Station (sede di via Francesco Cilea, Vomero, Napoli). Solo questa sede: il pub di via Bernini non compare.
