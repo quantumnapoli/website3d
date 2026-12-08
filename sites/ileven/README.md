@@ -744,8 +744,8 @@ subito), desktop e iPhone 13; frequenze di ogni hover registrate nel browser (na
   del segno (`field.markAnchors()`).
 - Immagine di condivisione (`media/og.jpg`, 1200×630) rifatta in italiano: fotogramma del video (il server con il
   segno //), logo, "Consulenza tecnologica · Napoli, dal 2005" e "Sistemi che non si fermano." come nella hero.
-  Aggiunti `og:image:width`, `og:image:height` e `og:image:alt`. Nota: `og:image` punta ancora a
-  `https://www.ileven.net/media/og.jpg`, quindi l'anteprima nuova compare solo quando il sito è su quel dominio.
+  Aggiunti `og:image:width`, `og:image:height` e `og:image:alt`. Il dominio del sito è **ileven.it**: `canonical`, `og:url`, `og:image` e il JSON-LD puntano lì
+  (prima c'era ileven.net; gli indirizzi email info@ileven.net restano, sono quelli dell'azienda).
 - Il nome `window.__ileven` è dei test (stato condiviso): la diagnostica `?debug` ora usa `window.__ileDbg`.
 
 ## Checklist
