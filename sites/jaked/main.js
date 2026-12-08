@@ -141,7 +141,8 @@ const showST = ScrollTrigger.create({
 });
 const showEntryST = ScrollTrigger.create({
   trigger: showSec, start: 'top bottom', end: 'top top', scrub: true,
-  onUpdate(self) { scenes.show && scenes.show.setEntry(1 - self.progress); },
+  // il prodotto si ricompone mentre il costume del J-LAB si sfila (setOut nel ticker): le due dissolvenze si sovrappongono
+  onUpdate(self) { scenes.show && scenes.show.setEntry(1 - ph(self.progress, 0.12, 0.7)); },
 });
 
 // ---------------------------------------------------------------------------
@@ -310,7 +311,10 @@ gsap.ticker.add(() => {
   const y = window.scrollY, H = innerHeight;
   const heroEnd = heroST.end;
   if (scenes.hero) scenes.hero.layer.active = y < heroEnd + 2;
-  if (scenes.jlab) scenes.jlab.setActive((y > heroST.start + (heroEnd - heroST.start) * 0.9) && y < jlabST.end + H * 0.95);
+  if (scenes.jlab) {
+    scenes.jlab.setActive((y > heroST.start + (heroEnd - heroST.start) * 0.9) && y < jlabST.end + H * 0.95);
+    scenes.jlab.setOut(clamp((y - jlabST.end) / (H * 0.5)));
+  }
   if (scenes.show) scenes.show.setActive(y > jlabST.end - H * 0.1 && y < showST.end + H * 0.95);
   // fondale fisso dietro il canvas: colore dell'ambiente e nome monumentale del prodotto
   const sc = y >= heroEnd - H * 0.05 && y < jlabST.end - H * 0.2 ? 'jlab' : (y >= jlabST.end - H * 0.2 && y < showST.end + H * 0.5 ? 'show' : '');

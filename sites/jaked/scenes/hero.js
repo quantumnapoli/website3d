@@ -75,7 +75,9 @@ void main(){
   vec2 g = vUv * vec2(uViewAspect, 1.) * 46.;
   float weave = abs(sin(g.x) * sin(g.y));
   float m = fbm(vUv*4.) * .55 + weave * .45;
-  float alpha = 1. - smoothstep(uReveal - .1, uReveal + .02, m * 1.1);
+  // opaco dove la trama non è ancora sfilata (m sopra la soglia), trasparente dove la soglia è passata:
+  // i buchi si aprono e si allargano con uReveal, senza mai richiudersi
+  float alpha = smoothstep(uReveal - .1, uReveal + .02, m * 1.1);
   alpha = uReveal <= 0. ? 1. : alpha;
   gl_FragColor = vec4(col, alpha);
   #include <colorspace_fragment>
@@ -218,7 +220,7 @@ export function mountHero(gl, { section, chain }) {
     // Fase 4: linee di flusso
     u.uFlow.value = ph(0.64, 0.7) * (1 - ph(0.84, 0.9));
     // Fase 5: match cut verso J-LAB
-    u.uReveal.value = ph(0.93, 1.0) * 1.15;
+    u.uReveal.value = ph(0.9, 1.0) * 1.3;
   }
 
   return {

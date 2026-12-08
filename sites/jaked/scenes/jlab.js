@@ -321,8 +321,8 @@ export function mountJLab(gl, { section, lang }) {
     // E: elasticità
     const e = ph(P, 0.76, 0.9);
     S.stretch = Math.sin(e * Math.PI) * (e < 0.5 ? 1 : 1);
-    // uscita: il costume si sfila in fibre (transizione verso lo showroom)
-    S.unravel = ph(P, 0.975, 1);
+    // uscita: il costume si sfila in fibre dopo la fine del pin, mentre il prodotto dello showroom
+    // si ricompone (setOut, guidato da main.js): una sola dissolvenza incrociata, mai uno schermo vuoto
     setPhase(P < 0.3 ? 0 : P < 0.42 ? 1 : P < 0.6 ? 2 : P < 0.76 ? 3 : 4);
   }
 
@@ -369,6 +369,7 @@ export function mountJLab(gl, { section, lang }) {
   return {
     layer, setProgress, enter, exit, exitBtn, enterBtn, state: S, labelHotspots,
     setActive(v) { layer.active = v; },
+    setOut(v) { S.unravel = v; },
     dispose() { disposeTree(suitScene); disposeTree(weaveScene); gl.remove(layer); },
   };
 }
