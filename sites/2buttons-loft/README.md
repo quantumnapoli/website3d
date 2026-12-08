@@ -810,6 +810,12 @@ Cosa è cambiato:
   bicchiere). Loader fermato a 8, 45, 80 e 100% e schede del film a desktop (1440×900) e telefono (390×844);
   volo del drone a 13 punti del percorso (prato da un punto, parco, pedana, pareti, oggetti, atterraggio identico alla
   vista d'insieme), poi «Salta l'intro». `test-sites`: PASS. `check-immersive`: 73 OK, 1 FAIL (il noto "demo play avanza").
+- **Diciottesima richiesta:** pavimento visto con il riflesso forzato al massimo (vista d'insieme e dall'alto): niente
+  parco nelle piastrelle. Rivista vista dall'ingresso del bagno, da vicino e a metà giro pagina (f = 0,2/0,4/0,6/0,8);
+  coperchio del water aperto, chiuso e riaperto. «Cosa facciamo» a 1280×800 e 390×844: ologramma sul plinto, richiami
+  attorno, scoppio al cambio di forma, puntatore che scosta i punti. Nuovi controlli in `check-immersive`: tocco
+  sull'ologramma (forma e categoria successive), trascinamento lungo (forma ancora successiva, camera ferma), rivista
+  che si avvicina e si sfoglia. `test-sites`: PASS. `check-immersive`: 75 OK, 1 FAIL (il noto "demo play avanza").
 
 ## Stato e note
 

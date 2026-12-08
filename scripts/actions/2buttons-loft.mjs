@@ -167,14 +167,17 @@ export default async function (page, shot, ok) {
   ok('il menu porta all’area scelta', (await active()) === 'make', await active());
   await wait(2500);
   const hp = await page.evaluate(() => window.__loft.screenOf(window.__loft.holoPick, 0));
+  // la categoria di partenza è quella lasciata dal giro automatico della vista d'insieme
+  const c0 = await page.evaluate(() => window.__loft.state.cat);
+  const CAT = ['Esperienze di prodotto', 'Esperienze di brand', 'Esperienze culturali', 'Attivazioni digitali'];
   await page.mouse.click(hp[0], hp[1]);
   await wait(2200);
-  ok('tocco sull’ologramma: cambia forma e categoria', await page.evaluate(() => window.__loft.state.cat === 1 && document.querySelector('.js-cat-name').textContent === 'Esperienze di brand'));
+  ok('tocco sull’ologramma: cambia forma e categoria', await page.evaluate(([c, n]) => window.__loft.state.cat === c && window.__loft.holo.index === c && document.querySelector('.js-cat-name').textContent === n, [(c0 + 1) % 4, CAT[(c0 + 1) % 4]]), `${c0} → ${await page.evaluate(() => window.__loft.state.cat)}`);
   await page.mouse.move(hp[0], hp[1]); await page.mouse.down();
   for (let i = 1; i <= 6; i++) { await page.mouse.move(hp[0] - i * 45, hp[1]); await wait(60); }
   await page.mouse.up();
   await wait(1600);
-  ok('trascinamento lungo sull’ologramma: forma successiva, la camera resta ferma', await page.evaluate(() => window.__loft.state.cat === 2 && window.__loft.nav.active === 2), await page.evaluate(() => window.__loft.state.cat));
+  ok('trascinamento lungo sull’ologramma: forma successiva, la camera resta ferma', await page.evaluate((c) => window.__loft.state.cat === c && window.__loft.nav.active === 2, (c0 + 2) % 4), `${c0} → ${await page.evaluate(() => window.__loft.state.cat)}`);
   await shot('ologramma-anello');
 
   // Esc torna alla vista d'insieme; click 3D sull'area della scrivania
@@ -365,7 +368,12 @@ export default async function (page, shot, ok) {
   await wait(3500);
   await page.evaluate(() => { const L = window.__loft; L.gsap.globalTimeline.getChildren().forEach((t) => t.progress?.(1)); });
   await wait(1200);
-  ok('la rivista si apre sul portfolio', await page.evaluate(() => window.__loft.bath.magSt.on && window.__loft.bath.magSt.open > 0.9));
+  ok('ci si avvicina alla rivista appesa al muro', await page.evaluate(() => window.__loft.bath.magSt.on && window.__loft.bath.magSt.i === -1));
+  await page.evaluate(() => window.__loft.bathMag()); // un tocco: si gira la prima pagina, verso l'alto come un calendario
+  await wait(2500);
+  await page.evaluate(() => { const L = window.__loft; L.gsap.globalTimeline.getChildren().forEach((t) => t.progress?.(1)); });
+  await wait(1200);
+  ok('la rivista si sfoglia: primo progetto del portfolio', await page.evaluate(() => window.__loft.bath.magSt.on && window.__loft.bath.magSt.i === 0 && !window.__loft.bath.magSt.busy));
   await shot('bagno-rivista');
   await page.keyboard.press('Escape'); // il primo Esc ripone la rivista
   await wait(2500);
