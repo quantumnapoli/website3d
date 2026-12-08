@@ -618,8 +618,9 @@ function chorKey(n, i) {
 }
 function facePlace(i) {
   if (CH.k <= 0.0001) { const [x, y] = faceOrigin(i); return { x, y, H: faceH(), a: 1 }; }
-  const k = Math.min(3, CH.k), n = Math.min(2, Math.floor(k)), u = k - n;
-  const A = chorKey(n, i), B = chorKey(n + 1, i);
+  // la tappa 1 (la maschera) non c'è più: tra 0 e 2 si va dritti dalla hero a Massimo
+  const k = Math.min(3, CH.k);
+  const [A, B, u] = k < 2 ? [chorKey(0, i), chorKey(2, i), k / 2] : [chorKey(2, i), chorKey(3, i), k - 2];
   return { x: lerp(A[0], B[0], u), y: lerp(A[1], B[1], u), H: lerp(A[2], B[2], u), a: lerp(A[3], B[3], u) };
 }
 
@@ -898,7 +899,7 @@ function buildScene(imgs) {
     LENS.f += (lensGoal - LENS.f) * (1 - Math.exp(-dt * 5));
     const pxu = stage.renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(stage.camera.fov / 2)));
     if (WM.u) frameWordmark(t, pxu);
-    const clipW = CH.k <= 0.001 || CH.k >= 1.6 ? 0 : CH.k <= 1 ? 1 : Math.max(0, (1.6 - CH.k) / 0.6);
+    const clipW = 0; // niente più maschera (revisione dell'8 dicembre 2026)
     let clipR = null;
     if (clipW > 0 && html.classList.contains('is-chor') && (maskEl ||= $('.hero__mask'))) {
       const r = maskEl.getBoundingClientRect(), cvs = stage.renderer.domElement, s = cvs.height / (cvs.clientHeight || 1);
@@ -1727,59 +1728,50 @@ function setupScroll() {
       scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
   } else {
     // hero pinnata (revisione minimal), a tappe:
-    //  0 → 1  la pagina si stringe in una maschera piccola al centro; i volti ci entrano, attorno le schede vere
-    //  1 → 2  Massimo grande a sinistra, la sua scheda a destra (Guglielmo esce a destra)
+    //  0 → 2  Massimo grande a sinistra, la sua scheda a destra (Guglielmo esce a destra). La tappa 1, la maschera
+    //         piccola con le schede attorno, è stata tolta (revisione del committente, 8 dicembre 2026)
     //  2 → 3  Guglielmo grande a destra, la scheda a sinistra (Massimo esce a sinistra)
     //  3 → …  le facce si disintegrano, la polvere vola contro lo schermo, lampo, nascono i due bottoni del sito
     // Nelle tappe 0, 2 e 3 il tasto della memoria resta attivo (volto e bottone nella scheda).
     html.classList.add('is-chor');
     let warpSnd = false, flashSnd = false, lastStage = 0;
-    const chips = $$('.hc'), mask = $('.hero__mask'), pM = $('.hp--m'), pG = $('.hp--g');
-    gsap.set([mask, ...chips, pM, pG], { autoAlpha: 0 });
-    gsap.set(mask, { xPercent: -50, yPercent: -50 });
+    const pM = $('.hp--m'), pG = $('.hp--g');
+    gsap.set([pM, pG], { autoAlpha: 0 });
     const lines = (el) => [...el.querySelectorAll('.hp__k, .hp__t, .hp__p, .hp__tags, .hp__hold')];
-    const tl = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${isMobile ? 620 : 700}%`, scrub: 0.8, pin: true,
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: () => `+=${isMobile ? 520 : 590}%`, scrub: 0.8, pin: true,
       onUpdate: (self) => {
         const p = self.progress, tt = p * tl.duration();
-        if (tt > 4.95 && !warpSnd && self.direction > 0) { warpSnd = true; sfx.warp(); }
-        if (tt > 6.3 && !flashSnd && self.direction > 0) { flashSnd = true; sfx.flash(current || 'blue'); }
-        if (tt < 4.7) { warpSnd = false; flashSnd = false; }
+        if (tt > 3.85 && !warpSnd && self.direction > 0) { warpSnd = true; sfx.warp(); }
+        if (tt > 5.2 && !flashSnd && self.direction > 0) { flashSnd = true; sfx.flash(current || 'blue'); }
+        if (tt < 3.6) { warpSnd = false; flashSnd = false; }
         // a ogni tappa raggiunta, una nota (nel verso dello scroll)
         const st = Math.round(CH.k);
         if (Math.abs(CH.k - st) < 0.06 && st !== lastStage) { sfx.change(st, st > lastStage ? 1 : -1, current || 'blue'); lastStage = st; }
         if (p > 0.01) bioClose();
       } } });
     const E = 'power2.inOut';
-    // 0 → 1: la maschera
+    // 0 → 2: dalla hero direttamente a Massimo
     tl.fromTo(['.hero__cue', '.hero__name', '.hero__bio'], { autoAlpha: 1 }, { autoAlpha: 0, ease: 'none', duration: 0.25, immediateRender: false }, 0)
       .to(WM, { alpha: 0, ease: 'power1.in', duration: 0.6 }, 0)
-      .to(CH, { k: 1, ease: E, duration: 1 }, 0)
-      .fromTo(mask, { autoAlpha: 0, width: () => window.innerWidth, height: () => window.innerHeight, borderRadius: 0 },
-        { autoAlpha: 1, width: () => layout.mask.w, height: () => layout.mask.h, borderRadius: 26, ease: E, duration: 1, immediateRender: false }, 0)
-      .fromTo(chips, { autoAlpha: 0, y: 40, scale: 0.92, filter: 'blur(8px)' },
-        { autoAlpha: 1, y: 0, scale: 1, filter: 'blur(0px)', ease: 'power2.out', duration: 0.45, stagger: 0.06, immediateRender: false }, 0.45)
-    // 1 → 2: Massimo
-      .to(chips, { autoAlpha: 0, y: -30, filter: 'blur(8px)', ease: 'power2.in', duration: 0.35, stagger: 0.03 }, 1.5)
-      .to(mask, { autoAlpha: 0, scale: 1.3, ease: 'power2.in', duration: 0.45 }, 1.55)
-      .to(CH, { k: 2, ease: E, duration: 1 }, 1.5)
-      .fromTo(pM, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 2.0)
-      .fromTo(lines(pM), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, ease: 'power3.out', duration: 0.45, stagger: 0.05, immediateRender: false }, 2.0)
+      .to(CH, { k: 2, ease: E, duration: 1.2 }, 0.1)
+      .fromTo(pM, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 0.9)
+      .fromTo(lines(pM), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, ease: 'power3.out', duration: 0.45, stagger: 0.05, immediateRender: false }, 0.9)
     // 2 → 3: Guglielmo
-      .to(lines(pM), { autoAlpha: 0, y: -24, ease: 'power2.in', duration: 0.3, stagger: 0.03 }, 3.1)
-      .set(pM, { autoAlpha: 0 }, 3.55)
-      .to(CH, { k: 3, ease: E, duration: 1 }, 3.1)
-      .fromTo(pG, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 3.6)
-      .fromTo(lines(pG), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, ease: 'power3.out', duration: 0.45, stagger: 0.05, immediateRender: false }, 3.6)
+      .to(lines(pM), { autoAlpha: 0, y: -24, ease: 'power2.in', duration: 0.3, stagger: 0.03 }, 2.0)
+      .set(pM, { autoAlpha: 0 }, 2.45)
+      .to(CH, { k: 3, ease: E, duration: 1 }, 2.0)
+      .fromTo(pG, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 2.5)
+      .fromTo(lines(pG), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, ease: 'power3.out', duration: 0.45, stagger: 0.05, immediateRender: false }, 2.5)
     // 3 → il sito
-      .to(lines(pG), { autoAlpha: 0, y: -24, ease: 'power2.in', duration: 0.3, stagger: 0.03 }, 4.7)
-      .set(pG, { autoAlpha: 0 }, 5.1)
-      .to(S, { scatter: 1, ease: 'power1.in', duration: 1 }, 4.8)
-      .to(S, { warp: 1, ease: 'power1.in', duration: 1 }, 5.55)
-      .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.3 }, 6.3)
-      .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.4 }, 6.6)
-      .to(S, { orbShow: 1, ease: 'power2.out', duration: 0.35 }, 6.6);
-    // fermate: la maschera, Massimo, Guglielmo (poi il salto fino al manifesto)
-    snapTl(tl, () => [1.25, 2.8, 4.4]);
+      .to(lines(pG), { autoAlpha: 0, y: -24, ease: 'power2.in', duration: 0.3, stagger: 0.03 }, 3.6)
+      .set(pG, { autoAlpha: 0 }, 4.0)
+      .to(S, { scatter: 1, ease: 'power1.in', duration: 1 }, 3.7)
+      .to(S, { warp: 1, ease: 'power1.in', duration: 1 }, 4.45)
+      .fromTo('.hero__flash', { autoAlpha: 0, scale: 0.2 }, { autoAlpha: 0.95, scale: 1.4, ease: 'power2.in', duration: 0.3 }, 5.2)
+      .to('.hero__flash', { autoAlpha: 0, scale: 2.4, ease: 'power2.out', duration: 0.4 }, 5.5)
+      .to(S, { orbShow: 1, ease: 'power2.out', duration: 0.35 }, 5.5);
+    // fermate: Massimo, Guglielmo (poi il salto fino al manifesto)
+    snapTl(tl, () => [1.7, 3.3]);
   }
   setupSections();
   ScrollTrigger.refresh();
@@ -2885,6 +2877,7 @@ function setupWorlds() {
 
   const qx = gsap.quickTo(ring, 'x', { duration: 0.35, ease: 'power3' }), qy = gsap.quickTo(ring, 'y', { duration: 0.35, ease: 'power3' });
   let shown = false;
+  const lastPt = { x: -1, y: -1 };
   const show = (on) => {
     if (on === shown) return;
     shown = on;
@@ -2942,17 +2935,19 @@ function setupWorlds() {
       return;
     }
     if (e.pointerType === 'touch') return;
+    lastPt.x = e.clientX; lastPt.y = e.clientY;
     const i = (mixer && mixer.isOpen()) || e.target.closest('.hero__bio, .bio, .hp') ? -1 : faceAt(e.clientX, e.clientY);
     qx(e.clientX); qy(e.clientY);
     show(i >= 0);
     document.body.classList.toggle('on-face', i >= 0);
   }, { passive: true });
   document.addEventListener('pointerleave', () => { if (HOLD.i < 0) show(false); });
-  // scorrendo senza muovere il mouse il cerchio resterebbe dov'era: fuori dalla hero si spegne
-  window.addEventListener('scroll', () => {
-    if (!shown || HOLD.i >= 0 || heroLive()) return;
+  // col mouse fermo il cerchio resterebbe dov'era mentre la pagina scorre o i busti si spostano (tappe di Massimo e
+  // Guglielmo): ogni 150 ms si controlla che sotto il puntatore ci sia ancora un volto, altrimenti si spegne
+  setInterval(() => {
+    if (!shown || HOLD.i >= 0 || (heroLive() && faceAt(lastPt.x, lastPt.y) >= 0)) return;
     show(false); document.body.classList.remove('on-face');
-  }, { passive: true });
+  }, 150);
   window.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || HOLD.i >= 0) return;
     const btn = e.target.closest('.js-world');

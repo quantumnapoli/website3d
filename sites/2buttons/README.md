@@ -10,6 +10,25 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (12 dicembre 2026, sera): via il blocco della maschera — branch `2buttons-minimal`
+
+> Inoltre, questo blocco qua lo possiamo togliere.
+
+(Con uno screenshot della tappa dopo la hero: il riquadro "2Buttons · Due persone, un'agenzia" con i due volti dentro
+e attorno le schede Massimo / Guglielmo, Wild Hop, Gravity, "Tieni premuto un volto per entrare nei ricordi" e
+"Product · Brand · Cultural · Digital".)
+
+Come è stata applicata:
+
+1. Tolta la tappa della maschera (markup in `index.html`, tweens in `main.js`): dalla hero, al primo scroll, Massimo
+   cresce a sinistra con la sua scheda mentre Guglielmo esce a destra; poi Guglielmo con la sua scheda; poi le
+   particelle volano verso lo schermo e si entra nel manifesto. Le fermate dello scroll nella hero ora sono due
+   (Massimo, Guglielmo) e la parte pinnata è più corta di conseguenza; il tasto della memoria resta nelle schede.
+2. Corretto un difetto visto nella verifica: col mouse fermo, il cerchio "Tieni premuto" poteva restare acceso dopo
+   che il busto sotto il puntatore se n'era andato. Ora ogni 150 ms si controlla che sotto il puntatore ci sia ancora
+   un volto.
+3. Verificato su desktop e telefono: hero → Massimo → Guglielmo → manifesto, senza errori.
+
 ### Revisione del committente (12 dicembre 2026): i busti delle due foto nel caricamento e nella hero — branch `2buttons-minimal`
 
 > Utilizza le due foto per l'inizio, per il loading. Tagliale, ma in realtà nemmeno tanto. La foto numero due la devi riflettere dall'altro lato. Queste vanno a creare dopo il loading e poi entrano nella home page. Sono queste, non solo il volto.
