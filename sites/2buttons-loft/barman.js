@@ -49,7 +49,22 @@ export function createBarman({ M, bar, hands, reducedMotion = false }) {
   const tR = V(), tL = V(), lp = V(), w = V(), focus = V();
   const inv = new THREE.Matrix4();
   // punto tenuto (in coordinate del bar)
-  const held = (h, out) => { h.o.updateWorldMatrix(true, false); return bar.worldToLocal(h.o.localToWorld(out.copy(h.p))); };
+  // se l'oggetto ha un raggio di presa (shaker, vaso di mescola, bicchieri, bottiglie) il polso si ferma fuori dal
+  // vetro, dal lato della spalla: la mano appoggia sul fianco invece di attraversarlo
+  const GRIP_OFF = 0.075;
+  const sw = V(), gd = V();
+  const held = (h, out, arm) => {
+    h.o.updateWorldMatrix(true, false);
+    h.o.localToWorld(out.copy(h.p));
+    const R = h.o.userData.gripR;
+    if (R && arm) {
+      arm.sh.getWorldPosition(sw);
+      gd.subVectors(sw, out); gd.y = 0;
+      const l = gd.length();
+      if (l > 1e-4) out.addScaledVector(gd, (R + GRIP_OFF) / l);
+    }
+    return bar.worldToLocal(out);
+  };
   const toWorld = (v) => bar.localToWorld(v);
 
   // camera: per guardare l'ospite quando non lavora
@@ -60,8 +75,8 @@ export function createBarman({ M, bar, hands, reducedMotion = false }) {
     const busy = !!(hands.R || hands.L);
     // dove lavora: media dei punti tenuti; a riposo davanti al panno
     let n = 0; focus.set(0, 0, 0);
-    if (hands.R) { held(hands.R, tR); focus.add(tR); n++; }
-    if (hands.L) { held(hands.L, tL); focus.add(tL); n++; }
+    if (hands.R) { held(hands.R, tR, r.armR); focus.add(tR); n++; }
+    if (hands.L) { held(hands.L, tL, r.armL); focus.add(tL); n++; }
     if (n) focus.multiplyScalar(1 / n);
     // a riposo: il panno disegna piccoli cerchi sul marmo
     const wipe = !busy && !reducedMotion;

@@ -9,9 +9,9 @@ import { t as tx } from './i18n.js';
 
 export const DRINKS = [
   { id: 'negroni', name: 'Negroni', glass: 'rocks', method: 'stir', color: '#b3141d', ice: 1, garnish: 'orange', parts: [['gin', 1], ['vermouth', 1], ['bitter', 1]], recipe: tx('Gin, vermouth rosso, bitter. Mescolato, con ghiaccio e scorza d’arancia.') },
-  { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#ff5a0a', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['bitter', 2], ['soda', 1]], recipe: tx('Prosecco, bitter, uno spruzzo di soda. Sul ghiaccio, con una fetta d’arancia.') },
+  { id: 'spritz', name: 'Spritz', glass: 'wine', method: 'build', color: '#ff5a0a', ice: 3, garnish: 'slice', parts: [['prosecco', 3], ['aperol', 2], ['soda', 1]], recipe: tx('Prosecco, Aperol, uno spruzzo di soda. Sul ghiaccio, con una fetta d’arancia.') },
   { id: 'gintonic', name: 'Gin Tonic', glass: 'highball', method: 'build', color: '#d9efe2', ice: 3, garnish: 'lime', clear: true, parts: [['gin', 1], ['tonic', 2.5]], recipe: tx('Gin e acqua tonica, tanto ghiaccio, una rondella di lime.') },
-  { id: 'hugo', name: 'Hugo Spritz', glass: 'wine', method: 'build', color: '#eee9a6', ice: 3, garnish: 'mint', parts: [['prosecco', 3], ['elder', 1], ['soda', 1]], recipe: tx('Prosecco, sciroppo di sambuco, uno spruzzo di soda. Sul ghiaccio, con menta fresca.') },
+  { id: 'hugo', name: 'Hugo Spritz', glass: 'wine', method: 'build', color: '#eee9a6', ice: 3, garnish: 'mint', parts: [['prosecco', 3], ['elder', 1], ['soda', 1]], recipe: tx('Prosecco, liquore ai fiori di sambuco, uno spruzzo di soda. Sul ghiaccio, con menta fresca.') },
   { id: 'margarita', name: 'Margarita', glass: 'coupe', method: 'shake', color: '#d7e69a', ice: 0, garnish: 'lime', parts: [['tequila', 2], ['triple', 1], ['lime', 1]], recipe: tx('Tequila, triple sec, succo di lime. Shakerato, in coppa, con una rondella di lime.') },
   { id: 'espresso', name: 'Espresso Martini', glass: 'coupe', method: 'shake', color: '#1c0d06', foam: '#c8a165', ice: 0, garnish: 'beans', parts: [['vodka', 2], ['coffee', 1]], recipe: tx('Vodka e liquore al caffè. Shakerato forte, con la sua schiuma e tre chicchi di caffè.') },
   { id: 'boulevardier', name: 'Boulevardier', glass: 'rocks', method: 'stir', color: '#8c1d1a', ice: 1, garnish: 'orange', parts: [['whisky', 1], ['vermouth', 1], ['bitter', 1]], recipe: tx('Whisky, vermouth rosso, bitter. Mescolato, con ghiaccio e scorza d’arancia.') },
@@ -100,7 +100,8 @@ export function createBar({ gsap, bar, B, M, reducedMotion = false, renderer, on
     }
     garnish.visible = false;
     g.add(garnish);
-    g.userData = { kind, plane, liq, cap, ice, garnish, level: 0, d };
+    // gripR: raggio del vetro dove lo si tiene (la mano del barman resta fuori)
+    g.userData = { kind, plane, liq, cap, ice, garnish, level: 0, d, gripR: G.p[Math.max(1, G.p.length - 3)][0] };
     return g;
   }
   // livello del liquido: piano di taglio e disco della superficie

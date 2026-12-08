@@ -7,6 +7,7 @@ import { FontLoader } from './vendor/addons/loaders/FontLoader.js';
 import { TextGeometry } from './vendor/addons/geometries/TextGeometry.js';
 import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
 import { RectAreaLightUniformsLib } from './vendor/addons/lights/RectAreaLightUniformsLib.js';
+import { createBuild } from './build.js';
 import { DETAIL, rbox, lathe, rcyl, rrect, extrude, tube, sph, cyl, torus, mk, group, canvasTex, rng, bake } from './clay.js';
 import * as F from './models/furniture.js';
 import { person, animatePerson } from './models/people.js';
@@ -218,7 +219,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   outline.closePath();
   const base = extrude(outline, 0.5, { bevel: 0.05, bevelSeg: 4, curveSeg: 2 });
   base.rotateX(-Math.PI / 2);
-  mk(base, M.black, { parent: root, pos: [0, -0.3, 0] });
+  mk(base, M.black, { parent: root, pos: [0, -0.3, 0] }).userData.build = 'base';
   // pavimento: lastra unica con le piastrelle in texture (bordi netti sullo smusso)
   const ft = floorTextures();
   const floorMat = new THREE.MeshStandardMaterial({ map: ft.map, bumpMap: ft.bump, bumpScale: 1.2, roughness: 0.3, metalness: 0, color: '#ffffff' });
@@ -227,6 +228,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   { const p = floorGeo.attributes.position, uv = floorGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - XL) / (XR - XL), (p.getZ(i) + 5.5) / 11); }
   const floor = mk(floorGeo, floorMat, { parent: root, pos: [0, -0.049, 0], cast: false });
   floor.userData.dynamic = true;
+  floor.userData.build = 'floor';
   let reflector = null;
   // il riflesso del pavimento ridisegna la scena una seconda volta: sul telefono si rinuncia, a favore della fluidità
   if (quality.tier !== 'low' && !isMobile) { reflector = createReflector(renderer, { planeY: -0.049, scale: quality.tier === 'high' ? 0.5 : 0.35 }); reflector.patch(floorMat, { strength: 0.6, blur: 2.4 }); }
@@ -236,11 +238,12 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   });
   const ledCurve = new THREE.CatmullRomCurve3(ledPts, true, 'catmullrom', 0);
   const ledMat = M.led;
-  mk(new THREE.TubeGeometry(ledCurve, 240, 0.035, 10, true), ledMat, { parent: root, cast: false, receive: false, dynamic: true });
+  mk(new THREE.TubeGeometry(ledCurve, 240, 0.035, 10, true), ledMat, { parent: root, cast: false, receive: false, dynamic: true }).userData.build = 'floor';
   // bagliore sul fondale e ombra della pedana
   const glowMat = new THREE.MeshBasicMaterial({ map: glowTexture(), color: COLORS.red, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const glow = mk(new THREE.PlaneGeometry(28, 16), glowMat, { parent: root, pos: [(XL + XR) / 2, PARK.plaza + 0.006, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false, dynamic: true });
   glow.userData.noAO = true;
+  glow.userData.build = 'glow';
   glowMat.opacity = 0.55;
   // intorno: il parco (piazza, prato, alberi, panchine, lampioni, cielo, insegna)
   const park = buildPark({ scene, root, M, quality, outline: OUTLINE });
@@ -250,7 +253,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   const wallZ = -5.5, wallLX = XL, wallRX = XR;
   const WIN = { z: -0.75, w: 2.4 }; // finestra sulla parete di Massimo
   // guscio esterno bianco (con il bordo arrotondato in cima)
-  mk(rbox(XR - XL + WALL_T * 2, WALL_H, WALL_T, 0.12, 6), M.shell, { parent: root, pos: [(XL + XR) / 2, WALL_H / 2 - 0.05, wallZ - WALL_T / 2] });
+  const W = (o) => { o.userData.build = 'wall'; return o; }; // nell'intro le pareti salgono dal pavimento
+  W(mk(rbox(XR - XL + WALL_T * 2, WALL_H, WALL_T, 0.12, 6), M.shell, { parent: root, pos: [(XL + XR) / 2, WALL_H / 2 - 0.05, wallZ - WALL_T / 2] }));
   // parete sinistra con il vano della finestra (z -1.95 … 0.45, y 0.55 … 3.75): più indietro c'è il bagno
   {
     // la forma è in (z, y) con z che va da -5.5-T a 3.5: centro in z = -1.0 - T/2
@@ -260,12 +264,12 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     s.holes.push(rrect(WIN.w, 3.2, 0.06, new THREE.Path(), WIN.z, 2.15));
     const geo = extrude(s, WALL_T, { bevel: 0.1, bevelSeg: 6, curveSeg: 12 });
     geo.rotateY(-Math.PI / 2);
-    mk(geo, M.shell, { parent: root, pos: [wallLX - WALL_T / 2, -0.05, 0] });
+    W(mk(geo, M.shell, { parent: root, pos: [wallLX - WALL_T / 2, -0.05, 0] }));
     const s2 = new THREE.Shape();
     rrect(z1 - z0, WALL_H, 0.12, s2, (z0 + z1) / 2, WALL_H / 2);
     const geo2 = extrude(s2, WALL_T, { bevel: 0.1, bevelSeg: 6, curveSeg: 12 });
     geo2.rotateY(-Math.PI / 2);
-    mk(geo2, M.shell, { parent: root, pos: [wallRX + WALL_T / 2, -0.05, 0] });
+    W(mk(geo2, M.shell, { parent: root, pos: [wallRX + WALL_T / 2, -0.05, 0] }));
   }
   // doghe scure (istanziate) dove non ci sono pannelli
   const slatGeo = rbox(0.075, WALL_H - 0.3, 0.05, 0.022, 3);
@@ -277,21 +281,21 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   const slats = new THREE.InstancedMesh(slatGeo, M.slat, slatSpots.length);
   const mtx = new THREE.Matrix4(), qq = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
   slatSpots.forEach(([x, z, ry], i) => { mtx.compose(new THREE.Vector3(x, (WALL_H - 0.3) / 2 + 0.02, z), qq.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), one); slats.setMatrixAt(i, mtx); });
-  slats.castShadow = true; slats.receiveShadow = true;
+  slats.castShadow = true; slats.receiveShadow = true; W(slats);
   root.add(slats);
   // fondo scuro dietro le doghe
-  for (const [a, b] of backRuns) mk(new THREE.PlaneGeometry(b - a, WALL_H - 0.2), M.wallDark, { parent: root, pos: [(a + b) / 2, WALL_H / 2 - 0.05, wallZ + 0.002], cast: false });
-  mk(new THREE.PlaneGeometry(2.9, WALL_H - 0.2), M.wallDark, { parent: root, pos: [wallRX - 0.002, WALL_H / 2 - 0.05, -4.0], rot: [0, -Math.PI / 2, 0], cast: false });
-  mk(new THREE.PlaneGeometry(3.0, WALL_H - 0.2), M.wallDark, { parent: root, pos: [wallLX + 0.002, WALL_H / 2 - 0.05, 2.0], rot: [0, Math.PI / 2, 0], cast: false });
+  for (const [a, b] of backRuns) W(mk(new THREE.PlaneGeometry(b - a, WALL_H - 0.2), M.wallDark, { parent: root, pos: [(a + b) / 2, WALL_H / 2 - 0.05, wallZ + 0.002], cast: false }));
+  W(mk(new THREE.PlaneGeometry(2.9, WALL_H - 0.2), M.wallDark, { parent: root, pos: [wallRX - 0.002, WALL_H / 2 - 0.05, -4.0], rot: [0, -Math.PI / 2, 0], cast: false }));
+  W(mk(new THREE.PlaneGeometry(3.0, WALL_H - 0.2), M.wallDark, { parent: root, pos: [wallLX + 0.002, WALL_H / 2 - 0.05, 2.0], rot: [0, Math.PI / 2, 0], cast: false }));
   // pannelli rossi (cambiano colore con il mood)
   const panelMat = M.redPanel;
   const redPanels = [[-2.88, wallZ + 0.05, 0, 0.86], [3.0, wallZ + 0.05, 0, 0.86]];
-  for (const [x, z, ry, w] of redPanels) mk(rbox(w, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [x, WALL_H / 2 - 0.05, z], rot: [0, ry, 0] });
-  mk(rbox(6.0, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [wallRX - 0.05, WALL_H / 2 - 0.05, 0.45], rot: [0, Math.PI / 2, 0] });
+  for (const [x, z, ry, w] of redPanels) W(mk(rbox(w, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [x, WALL_H / 2 - 0.05, z], rot: [0, ry, 0] }));
+  W(mk(rbox(6.0, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [wallRX - 0.05, WALL_H / 2 - 0.05, 0.45], rot: [0, Math.PI / 2, 0] }));
   // parete sinistra fra il bagno e la finestra
-  mk(rbox(0.5, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [wallLX + 0.05, WALL_H / 2 - 0.05, -2.08], rot: [0, Math.PI / 2, 0] });
+  W(mk(rbox(0.5, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [wallLX + 0.05, WALL_H / 2 - 0.05, -2.08], rot: [0, Math.PI / 2, 0] }));
   // finestra industriale: telaio in acciaio scuro a griglia, cielo chiaro
-  const win = group(root, [wallLX - 0.02, 2.15, WIN.z], [0, Math.PI / 2, 0]);
+  const win = W(group(root, [wallLX - 0.02, 2.15, WIN.z], [0, Math.PI / 2, 0]));
   const winW = WIN.w, winH = 3.2;
   // dalla finestra si vede il parco vero (niente più fondale dipinto)
   void skylineTexture;
@@ -685,7 +689,10 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   });
 
   /* ---------- unione delle parti statiche ---------- */
-  const stats = bake(root);
+  // l'intro: ogni parte unita ricorda da dove crescere (build.js)
+  const build = createBuild({ XL, XR });
+  const stats = bake(root, build.code);
+  build.tagLoose(root);
   root.userData.bake = stats;
   progress(0.96);
 
@@ -718,5 +725,5 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   };
 
   progress(1);
-  return { root, zones, markers, update, setMood, moodColor, lights, M, envMap, reflector, floor, stats, park, bath };
+  return { root, zones, markers, update, setMood, moodColor, lights, M, envMap, reflector, floor, stats, park, bath, build };
 }

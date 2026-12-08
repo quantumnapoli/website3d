@@ -119,7 +119,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
   });
   // la volta segue la camera (resta sempre dentro il piano lontano della camera)
   const sky = mk(new THREE.SphereGeometry(100, 48, 24), skyMat, { parent: park, cast: false, receive: false, dynamic: true });
-  sky.userData.noAO = true; sky.renderOrder = -10; sky.frustumCulled = false;
+  sky.userData.noAO = true; sky.userData.buildKeep = true; sky.renderOrder = -10; sky.frustumCulled = false;
   sky.onBeforeRender = (r, sc, cam) => { sky.position.copy(cam.position); sky.updateMatrixWorld(); };
 
   /* ---- prato: piano grande con colline basse lontane ---- */
@@ -138,6 +138,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
   const grass = new THREE.MeshStandardMaterial({ map: grassTexture(), roughness: 0.96, color: '#ffffff' });
   const lawn = mk(lawnGeo, grass, { parent: park, pos: [0, G, 0], cast: false, dynamic: true });
   lawn.userData.noAO = true;
+  lawn.userData.build = 'lawn'; // nell'intro il prato si allarga dal centro
 
   /* ---- piazza in pietra attorno alla pedana ---- */
   const off = 2.4;
@@ -147,12 +148,12 @@ export function buildPark({ scene, root, M, quality, outline }) {
   const plazaGeo = new THREE.ShapeGeometry(plazaShape, 4); plazaGeo.rotateX(-Math.PI / 2);
   { const p = plazaGeo.attributes.position, uv = plazaGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 24, p.getZ(i) / 24); }
   const stone = new THREE.MeshStandardMaterial({ map: stoneTexture(), roughness: 0.82, color: '#ffffff' });
-  mk(plazaGeo, stone, { parent: park, pos: [0, PARK.plaza, 0], cast: false });
+  mk(plazaGeo, stone, { parent: park, pos: [0, PARK.plaza, 0], cast: false }).userData.build = 'plaza';
   // cordolo della piazza
   {
     const pts = outline.map(([x, z]) => { const l = Math.hypot(x, z), k = (l + off) / l; return new THREE.Vector3(x * k, PARK.plaza + 0.03, z * k); });
     const curve = new THREE.CatmullRomCurve3(pts, true, 'catmullrom', 0.02);
-    mk(new THREE.TubeGeometry(curve, 160, 0.06, 6, true), M.white, { parent: park, cast: false });
+    mk(new THREE.TubeGeometry(curve, 160, 0.06, 6, true), M.white, { parent: park, cast: false }).userData.build = 'plaza';
   }
 
   /* ---- vialetti in ghiaia: un anello e quattro raggi ---- */
@@ -161,7 +162,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
   const RING = 17.5;
   const ring = new THREE.RingGeometry(RING - 1.1, RING + 1.1, 128, 1); ring.rotateX(-Math.PI / 2);
   { const p = ring.attributes.position, uv = ring.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 30, p.getZ(i) / 30); }
-  mk(ring, gravel, { parent: park, pos: [0, G + 0.012, 0], cast: false });
+  mk(ring, gravel, { parent: park, pos: [0, G + 0.012, 0], cast: false }).userData.build = 'lawn';
   const spokes = [];
   for (const a of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) {
     const len = RING - 9.5;
@@ -169,7 +170,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
     const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 30, p.getZ(i) / 30);
     spokes.push(g);
   }
-  mk(merge(spokes), gravel, { parent: park, pos: [0, G + 0.011, 0], cast: false });
+  mk(merge(spokes), gravel, { parent: park, pos: [0, G + 0.011, 0], cast: false }).userData.build = 'lawn';
 
   /* ---- alberi istanziati ---- */
   const trees = [];
@@ -234,7 +235,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
   // siepi continue su retro e fianchi (il fronte resta aperto verso il prato); un varco sui vialetti
   hedgeAt(-8.6, -9.4, 12.6, 0); hedgeAt(7.6, -9.4, 10.6, 0);
   for (const x of [-14.95, 12.95]) { hedgeAt(x, -5.5, 7.6, Math.PI / 2); hedgeAt(x, 3.6, 5.8, Math.PI / 2); }
-  mk(merge(hedges), hedgeMat, { parent: park });
+  mk(merge(hedges), hedgeMat, { parent: park }).userData.build = 'lawn'; // le siepi crescono col prato
   // fiori: rossi, blu, bianchi e gialli in aiuole tonde
   const flowerColors = ['#ff3b47', '#3461ff', '#ffffff', '#f2c230', '#ff9db8'];
   const beds = [[-13.2, 9.2], [12.2, 9.2], [-16.4, -11.2], [15.2, -10.8], [-6.5, 11.8], [6.5, 11.8]];

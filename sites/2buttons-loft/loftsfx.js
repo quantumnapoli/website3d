@@ -62,6 +62,26 @@ function sm(k, n, { gain = 0.2, p = 0, wet = 0.2, ...o } = {}) {
   return !!playSample(n, pn, { t: k.t, gain: gain * G, ...o });
 }
 
+/* ---------------- intro da film ---------------- */
+// il colpo sul titolo, il ronzio del drone che arriva, il mondo che si monta (campioni ElevenLabs);
+// finché i campioni non sono pronti, un sostituto sintetizzato
+export function braam() {
+  const k = K(); if (!k) return;
+  if (sm(k, 'braam', { gain: 0.5, wet: 0.3, jitter: 0 })) return;
+  thud(k, k.t, 82, 36, 2.2, 0.3, 0.4); burst(k, k.t, 220, 0.7, 1.4, 0.08, 0, 0.5, 'lowpass');
+}
+export function droneLoop() {
+  const k = K(); if (!k) return NOOP;
+  if (hasSample('drone')) {
+    const pn = k.panner(0); k.send(pn, 0.15);
+    const h = playSample('drone', pn, { t: k.t, gain: 0.5 * G, jitter: 0 });
+    if (h) return { set() {}, stop(rel = 0.6) { const t = k.ctx.currentTime; h.gain.gain.setTargetAtTime(0, t, rel / 3); try { h.src.stop(t + rel + 0.4); } catch { /* già fermo */ } } };
+  }
+  const l = loop(k, { f: 180, q: 1.2, wet: 0.1 }); l.set(0.03, 240);
+  return l;
+}
+export function buildUp() { const k = K(); if (!k) return; sm(k, 'build', { gain: 0.42, wet: 0.25, jitter: 0 }); }
+
 /* ---------------- interfaccia ---------------- */
 let lastHover = 0, last3D = 0;
 export function uiHover() {

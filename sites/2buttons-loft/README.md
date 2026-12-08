@@ -594,6 +594,34 @@ Cosa è cambiato:
   scratch già usato dalla console.
 - Il tetto del bagno resta chiuso e il piano di calpestio libero: la pianta si è spostata in fondo, accanto al lavabo.
 
+## Quindicesima richiesta (testuale)
+
+> possiamo creare delle bottiglie realistiche nel bar? Aperol, Campari, Gin Mare, Martini Rosso etc. ? Tutte quelle che servono per fare i cocktail che abbiamo richiesto. Poi magari le duplichi e riempi tutta la sala, così se le vedo da vicino sono veramente fighe. Se vuoi ti mando le etichette, altrimenti le recuperi tu. Allora, una delle ultime cose da fare è una intro del sito che deve spaccare proprio. Il loading, come sta ora, fa veramente cagare: quello che bisogna fare è togliere sicuramente quei pallini tondeggianti. Tutto flat. Inventa un loading fighissimo. Dopodiché ci deve essere una presentazione proprio da film, in cui si prepara l'utente a questo mondo fantastico. Finita questa presentazione, c'è una specie di drone che va da lontano e arriva fino alla. Si deve comporre tutto: da lontano si compone il prato, poi la base e infine fuoriescono i vari elementi che formano l'ufficio. [immagine: shaker] ci sono dei glitch la mano che passanello shaker [immagine: etichetta Jack Daniel's] Allora, aggiungi un po' di bottiglie in aggiunta anche nel bar. Questa è l'etichetta; falla ovviamente quadrata come la bottiglia.
+
+Cosa è cambiato:
+- **Bottiglie di marca** (`models/bottles.js`): sagome per rivoluzione (anche a sezione quadrata o scanalata) ed etichette
+  ridisegnate in canvas, senza immagini esterne: Gin Mare, Martini Rosso, Campari, Aperol, Jack Daniel's (bottiglia
+  quadrata, etichetta nera quadrata come quella inviata, che però portava la filigrana di un archivio fotografico e quindi
+  non è stata usata così com'è), Bacardí Carta Blanca, Patrón Silver, Cointreau, Absolut, Kahlúa, Mionetto Prosecco,
+  St-Germain e Fever-Tree per il tonic. Coprono tutte le ricette del menu (lo Spritz ora usa Prosecco, Aperol e soda).
+  I marchi appartengono ai rispettivi proprietari. Le mensole del bar sono piene: due file per mensola (una su
+  telefono) e una fila sopra la cornice, istanziate per non pesare.
+- **Shaker:** la mano del barman non entra più nel bicchiere; la presa si ferma sul bordo, con il raggio di ogni oggetto.
+- **Loader piatto:** fondo inchiostro, la pianta del loft che si disegna a tratti col caricamento (bagno, bar, console,
+  biliardo), il numero grande in Gatega, due barre rossa e blu in basso; bottoni d'ingresso rettangolari, niente
+  pallini. All'ingresso la barra rossa e poi la blu salgono a coprire lo schermo e il sipario scorre via.
+- **Presentazione da film** (circa 10 s, formato cinema con le bande nere): «2Buttons presenta», «un'esperienza di
+  Massimo Morgante e Guglielmo Bottone», il titolo «Il Loft» scoperto da due barre piatte sul colpo di suono,
+  «Qui ogni cosa si tocca», «Si parte.». «Salta l'intro» o Esc portano subito al loft.
+- **Il drone e il mondo che si compone** (`build.js`): dal nero si apre il cielo vuoto; il drone parte a circa 70 m,
+  basso e di lato, gira attorno e scende sulla vista d'insieme inclinandosi in curva. Intanto il prato si allarga da un
+  punto (con i vialetti e le siepi), spuntano alberi e lampioni, sale la pedana, si stende il pavimento, si alzano le
+  pareti, poi escono gli oggetti dell'ufficio dal centro verso i bordi. Il montaggio vive nel vertex shader di ogni
+  materiale (un solo uniform; a montaggio finito il ramo non si esegue più). Ombre e occlusione entrano alla fine.
+- Suoni nuovi generati con ElevenLabs: colpo del titolo, ronzio del drone, montaggio (`media/sfx/braam|drone|build.mp3`).
+- Nei test automatici l'intro da film parte solo con `?intro`; con il movimento ridotto e con un link diretto a
+  un'area si entra senza.
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.
@@ -666,16 +694,20 @@ Cosa è cambiato:
   Esc che chiude prima la rivista e poi esce, e la simulazione del giro: Massimo va in bagno, Guglielmo lo trova
   occupato, bussa e aspetta, poi entra lui e tornano entrambi a sedersi. `test-sites`: PASS. `check-immersive`:
   73 OK, 1 FAIL (il noto "demo play avanza").
+- **Quindicesima richiesta:** bottiglie viste da lontano, a mensola e da vicino; shaker a fotogrammi (mani fuori dal
+  bicchiere). Loader fermato a 8, 45, 80 e 100% e schede del film a desktop (1440×900) e telefono (390×844);
+  volo del drone a 13 punti del percorso (prato da un punto, parco, pedana, pareti, oggetti, atterraggio identico alla
+  vista d'insieme), poi «Salta l'intro». `test-sites`: PASS. `check-immersive`: 73 OK, 1 FAIL (il noto "demo play avanza").
 
 ## Stato e note
 
 - Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
 - Peso: circa 25 MB, quasi tutto video (`media/work/*.mp4`: concept e siti del portfolio), caricati uno alla volta solo
   all'arrivo nelle aree Portfolio ed Experiments.
-- Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (go, jump, rig, setWalk, goThere, selectCat,
+- Interfaccia di test: `window.__exp` (compatibile con gli script immersive) e `window.__loft` (intro: play/skip/seek, go, jump, rig, setWalk, goThere, selectCat,
   pool, rerack, bar, barman, pickDrink, greet, openSlip, pin, pinCam, exitPin, openTicket, tk, gu, pcards, meet, bath, enterBath, exitBath, openConsole, exitConsole, djM, changeRecord, ms, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo, openPlay, closePlay, pinballPlay, setMood, showWork, showLab, runCode, screenOf).
 - Gli esperimenti si aprono in iframe: se un sito ne vietasse l'incorniciamento, resta "Open ↗" e la registrazione.
-- Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con 24 campioni ElevenLabs in `media/sfx/`
+- Suoni: musica e mixer del sito 2Buttons; effetti in `loftsfx.js`, con i campioni ElevenLabs in `media/sfx/`
   (dodicesima richiesta) e il sintetizzato come ripiego.
 - Moduli Netlify: `cocktail` (bar) e `consultation` (premio del flipper: email, telefono, punteggio).
 - In attesa: il logo 2Buttons definitivo per l'insegna del parco (`LOGO_URL` in `park.js`).

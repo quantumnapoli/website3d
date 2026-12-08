@@ -113,10 +113,10 @@ async function start() {
   const pct = $('[data-loader-pct]');
   const lbs = $$('.lb');
   const tagEl = $('.js-loader-tag');
-  // i due bottoni del logo si riempiono col caricamento; sotto, cosa si sta accendendo nello studio
+  // la pianta del loft si disegna col caricamento, le due barre corrono in basso; in alto, cosa si sta accendendo
   const TAGS = [[0, tx('Apriamo lo studio')], [0.2, tx('Accendiamo le lampade')], [0.42, tx('Prepariamo il biliardo')], [0.6, tx('Piantiamo il parco')], [0.75, tx('Mettiamo in fresco il gin')], [0.88, tx('Accendiamo la sala giochi')]];
   const progress = (v) => {
-    lbs.forEach((b) => b.style.setProperty('--p', v.toFixed(3)));
+    if (loader) loader.style.setProperty('--p', v.toFixed(3));
     if (pct) pct.textContent = pad(Math.round(v * 100));
     if (tagEl) { const t = TAGS.filter(([k]) => v >= k).pop()[1]; if (tagEl.textContent !== t) tagEl.textContent = t; }
   };
@@ -130,6 +130,7 @@ async function start() {
     const wrap = $('.js-enter-wrap');
     if (!loader || !wrap || navigator.webdriver || new URLSearchParams(location.search).has('enter')) { reveal(); resolve(); return; }
     loader.classList.add('is-loaded');
+    if (tagEl) tagEl.textContent = tx('Il loft è pronto');
     wrap.hidden = false;
     $('.js-enter', wrap).focus();
     $$('.js-enter', wrap).forEach((b) => b.addEventListener('click', () => {
@@ -137,14 +138,18 @@ async function start() {
       if (on !== sfx.isOn()) sfx.setEnabled(on); else sfx.unlock();
       setTimeout(() => { lsfx.success(); }, 60);
       // entrando col suono parte la musica del loft (si regola e si spegne dalla console DJ)
-      if (on) setTimeout(() => { if (sfx.isOn() && !bgm.state().playing) bgm.play(); }, 1400);
+      if (on && intro.want) intro.music = true; // con l'intro da film la musica aspetta l'atterraggio
+      else if (on) setTimeout(() => { if (sfx.isOn() && !bgm.state().playing) bgm.play(); }, 1400);
       root.classList.add('is-ready');
       if (reducedMotion) { loader.remove(); resolve(); return; }
-      // i due bottoni si gonfiano e la porta si apre in un cerchio dal bottone premuto
-      const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-      gsap.to(lbs, { scale: 1.25, duration: 0.5, ease: 'back.out(3)', stagger: 0.06 });
-      gsap.fromTo(loader, { clipPath: `circle(150% at ${cx}px ${cy}px)` }, { clipPath: `circle(0% at ${cx}px ${cy}px)`, duration: 1.1, ease: 'expo.inOut', delay: 0.25, onComplete: () => loader.remove() });
-      setTimeout(resolve, 450);
+      // uscita piatta: la barra rossa e poi la blu salgono a coprire tutto, poi il sipario scorre via verso l'alto
+      const red = lbs.find((x) => x.classList.contains('lb--red')), blue = lbs.find((x) => x.classList.contains('lb--blue'));
+      const out = gsap.timeline({ onComplete: () => loader.remove() });
+      out.set(lbs, { transform: 'none', transformOrigin: '50% 100%' })
+        .to(red, { height: '100%', duration: 0.55, ease: 'expo.inOut' }, 0)
+        .to(blue, { bottom: 0, height: '100%', duration: 0.55, ease: 'expo.inOut' }, 0.16)
+        .to(loader, { yPercent: -100, duration: 0.75, ease: 'expo.inOut' }, 0.78);
+      setTimeout(resolve, 760);
     }, { once: true }));
   });
 
@@ -2334,6 +2339,118 @@ async function start() {
     const ud = k('KeyR') - k('KeyF');
     if (ud && !walk) rig.dolly(Math.exp(-ud * dt * 1.6));
   }
+  /* ---------------- intro da film: schede, poi il drone che arriva mentre il mondo si compone ---------------- */
+  const intro = (() => {
+    const build = loft.build, sun = loft.lights.sun;
+    const film = $('.film');
+    const I = { want: false, on: false, F: null, tl: null, bt: null, drone: null, build };
+    const st = { e: 0 }, bst = { t: 0 };
+    // percorso del drone: da ~70 m, basso sull'orizzonte e di lato, gira attorno al plastico e scende sulla vista d'insieme
+    const L0 = new THREE.Vector3(-1, 0.6, -0.5);
+    const sstep = (a, b, x) => smooth01((x - a) / (b - a));
+    const tmp = new THREE.Vector3();
+    function path(e, out) {
+      const P1 = poses[0].pos, L1 = poses[0].look;
+      tmp.subVectors(P1, L1);
+      const r1 = tmp.length(), az1 = Math.atan2(tmp.x, tmp.z), el1 = Math.asin(tmp.y / r1);
+      const k = e * e * e * (e * (e * 6 - 15) + 10); // smootherstep: parte e arriva dolce
+      const r = 70 * Math.pow(r1 / 70, k);
+      const az = az1 - 2.3 * (1 - sstep(0, 1, e));
+      const el = 0.2 + (el1 - 0.2) * k + 0.07 * Math.sin(Math.PI * e);
+      out.look.lerpVectors(L0, L1, sstep(0.25, 1, e));
+      out.pos.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(r).add(out.look);
+      out.fov = 38 + (poses[0].fov - 38) * k;
+      out.travel = 0;
+      out.bank = -0.085 * Math.sin(Math.PI * Math.min(1, e * 1.15));
+      return out;
+    }
+    // prima della compilazione: i materiali imparano a montarsi, il mondo parte vuoto (resta il cielo)
+    I.prepare = () => {
+      build.patch(scene);
+      build.set(0);
+      build.hold(scene);
+      if (sun.castShadow) sun.shadow.intensity = 0;
+      if (lens.gtao) lens.gtao.enabled = false;
+      root.classList.add('is-film');
+      film.hidden = false;
+      setActive(-1);
+      I.F = { from: null, to: 0, st, path, tween: gsap.to(st, { e: 1, duration: 9.6, ease: 'none', paused: true, onComplete: () => I.finish(true) }) };
+      nav.flight = I.F;
+      I.on = true;
+    };
+    // fine del montaggio: ombre e occlusione tornano, l'interfaccia entra
+    I.finish = (landed) => {
+      if (!I.on) return;
+      I.on = false;
+      if (I.tl) I.tl.kill();
+      if (I.bt) I.bt.kill();
+      I.F.tween.kill();
+      build.set(2);
+      build.release();
+      if (I.drone) { I.drone.stop(0.8); I.drone = null; }
+      if (nav.flight === I.F) { nav.flight = null; land(0); }
+      else if (landed) land(0);
+      if (sun.castShadow) gsap.to(sun.shadow, { intensity: 1, duration: 1.2, ease: 'power2.out' });
+      renderer.shadowMap.needsUpdate = true;
+      if (lens.gtao && fx.level === 0) lens.gtao.enabled = true;
+      root.classList.remove('is-film');
+      window.removeEventListener('keydown', onKey, true);
+      gsap.to($$('.film__bar', film), { scaleY: 0, duration: 0.9, ease: 'expo.inOut' });
+      gsap.to(film, { autoAlpha: 0, duration: 0.6, delay: 0.5, onComplete: () => film.remove() });
+      // la musica del loft parte a intro finita (se si è entrati col suono)
+      if (I.music && sfx.isOn() && !bgm.state().playing) setTimeout(() => { if (sfx.isOn() && !bgm.state().playing) bgm.play(); }, 900);
+    };
+    I.skip = () => { if (I.on) I.finish(true); };
+    // per le verifiche: posa del drone e montaggio a un punto preciso
+    I.seek = (e) => { if (I.tl) I.tl.pause(); if (I.bt) I.bt.pause(); I.F.tween.pause(); st.e = e; build.set(e * 1.07); gsap.set('.film__black, .fc', { autoAlpha: 0 }); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); I.skip(); }
+      else if (!(e.key === 'Tab' || ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.js-skip')))) e.stopImmediatePropagation();
+    };
+    $('.js-skip', film).addEventListener('click', () => { lsfx.uiClick(); I.skip(); });
+    I.play = () => {
+      if (!I.on) return;
+      window.addEventListener('keydown', onKey, true);
+      const C = (n) => $(`.fc--${n}`, film);
+      const tl = gsap.timeline();
+      I.tl = tl;
+      const show = (el, at, hold, y = 16) => {
+        tl.fromTo(el, { autoAlpha: 0, y, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out' }, at)
+          .to(el, { autoAlpha: 0, y: -10, filter: 'blur(6px)', duration: 0.45, ease: 'power2.in' }, at + hold);
+      };
+      show(C(1), 0.4, 1.3);
+      show(C(2), 2.3, 1.8);
+      tl.from($$('.sq', film), { scale: 0, duration: 0.5, ease: 'back.out(3)', stagger: 0.12 }, 2.6);
+      // il titolo: due barre piatte attraversano lo schermo e lasciano il nome
+      const t3 = C(3), wr = $('.fc__wipe--r', t3), wb = $('.fc__wipe--b', t3), title = $('.fc__title span', t3), sub = $('.fc__sub', t3);
+      const T = 4.9;
+      tl.set(t3, { autoAlpha: 1, y: 0, filter: 'none' }, T - 0.4)
+        .set(title, { clipPath: 'inset(0 100% 0 0)' }, T - 0.4)
+        .set(sub, { autoAlpha: 0 }, T - 0.4)
+        .fromTo(wr, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.4, ease: 'expo.in' }, T - 0.4)
+        .fromTo(wb, { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.4, ease: 'expo.in' }, T - 0.32)
+        .call(() => lsfx.braam(), null, T)
+        .set(title, { clipPath: 'inset(0 0% 0 0)' }, T + 0.04)
+        .to([wr, wb], { scaleX: 0, transformOrigin: '100% 50%', duration: 0.7, ease: 'expo.out', stagger: 0.06 }, T + 0.04)
+        .fromTo(title, { scale: 1.06 }, { scale: 1, duration: 2.2, ease: 'power2.out' }, T + 0.04)
+        .to(sub, { autoAlpha: 1, duration: 0.6 }, T + 0.6)
+        .to(t3, { autoAlpha: 0, filter: 'blur(8px)', duration: 0.5, ease: 'power2.in' }, T + 2.0);
+      show(C(4), 7.4, 1.6);
+      tl.fromTo(C(5), { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'expo.out' }, 9.5)
+        .to(C(5), { autoAlpha: 0, duration: 0.4 }, 10.2);
+      // il nero si apre sul cielo vuoto: parte il drone, il prato comincia a stendersi
+      const D = 10.2;
+      tl.call(() => {
+        I.F.tween.play();
+        I.drone = lsfx.droneLoop();
+        I.bt = gsap.to(bst, { t: 1.07, duration: 9.3, ease: 'none', onUpdate: () => build.set(bst.t) });
+      }, null, D)
+        .to($('.film__black', film), { autoAlpha: 0, duration: 1.4, ease: 'power2.inOut' }, D)
+        .call(() => lsfx.buildUp(), null, D + 3.2)
+        .to($('.js-skip', film), { autoAlpha: 0, duration: 0.6 }, D + 8.2);
+    };
+    return I;
+  })();
   let screensAcc = 0, catTimer = 0, guideOn = false;
   // qualità adattiva: se i frame restano lenti si spengono, uno alla volta, gli effetti più costosi
   const fx = { level: 0, ema: 16, last: performance.now(), since: performance.now() + 2500 };
@@ -2364,6 +2481,8 @@ async function start() {
     if (state.playing && arcCam.k > 0.999 && (++playSkip % 4)) return;
     adapt();
     // posa della camera: tuffo nello schermo, volo verso un'area, oppure i controlli liberi
+    cur.bank = 0;
+    if (intro.on && nav.flight !== intro.F) intro.finish(false); // qualcosa ha interrotto il volo: il mondo si completa
     if (dive.on) {
       // tuffo: prima davanti allo schermo, poi dentro
       const e = dive.st.e, k1 = smooth(clamp(e / 0.55, 0, 1)), k2 = smooth(clamp((e - 0.55) / 0.45, 0, 1));
@@ -2374,8 +2493,10 @@ async function start() {
       if (nav.active !== -1) setActive(-1); // il pannello si chiude mentre si entra nello schermo
     } else if (nav.flight) {
       const F = nav.flight;
-      blend(F.from, F.pose || poses[F.to], F.st.e, cur, F.pose ? 0.12 : 0.28);
-      if (F.to >= 0) nav.s = F.from.s + (F.to - F.from.s) * F.st.e;
+      if (F.path) F.path(F.st.e, cur);
+      else blend(F.from, F.pose || poses[F.to], F.st.e, cur, F.pose ? 0.12 : 0.28);
+      if (F.path) nav.s = 0;
+      else if (F.to >= 0) nav.s = F.from.s + (F.to - F.from.s) * F.st.e;
       cur.panel += ((F.to >= 0 && F.st.e > 0.7 ? STOPS[F.to].panel : 0) - cur.panel) * Math.min(1, dt * 6);
       if (nav.active !== -1) setActive(-1);
     } else {
@@ -2421,6 +2542,7 @@ async function start() {
     const ov = 1 - cur.panel;
     camera.position.copy(cur.pos);
     camera.lookAt(cur.look);
+    if (cur.bank) camera.rotateZ(cur.bank); // il drone si inclina in curva
     if (!reducedMotion && !dive.on) {
       if (t > roll.next) { roll.to = rig.st.walk ? 0 : (Math.random() - 0.5) * 0.03 * ov; roll.next = t + 1.6 + Math.random() * 3.2; }
       roll.v += ((roll.to - roll.x) * 9 - roll.v * 4.5) * dt; roll.x += roll.v * dt;
@@ -2556,7 +2678,12 @@ async function start() {
     // ombre: la stanza è quasi ferma, si ricalcolano un frame su tre (su uno di dieci se la qualità è scesa)
     if (shadowsOn && !fx.frozenShadows && ++shadowTick >= (fx.level >= 2 ? 10 : lite ? 6 : 3)) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
     // la nebbia del parco comincia sempre oltre il loft: da lontano (telefono, vista d'insieme) il plastico resta nitido
-    if (scene.fog) { const d = camera.position.distanceTo(cur.look); scene.fog.near = Math.max(34, d + 14); scene.fog.far = scene.fog.near + 70; }
+    if (scene.fog) {
+      const d = camera.position.distanceTo(cur.look);
+      // mai oltre il piano lontano della camera (da lontano, nell'intro, il prato sfuma senza un bordo netto)
+      scene.fog.far = Math.min(Math.max(34, d + 14) + 70, camera.far - 2);
+      scene.fog.near = Math.min(Math.max(34, d + 14), scene.fog.far - 40);
+    }
     if (loft.reflector && fx.level < 2) loft.reflector.update(scene, camera, [loft.floor]);
     lens.render(dt);
   });
@@ -2570,6 +2697,10 @@ async function start() {
   land(startI);
   hint();
   progress(1);
+  // l'intro da film: nei test automatici solo con ?intro, mai con il movimento ridotto né con un link diretto a un'area
+  const qs = new URLSearchParams(location.search);
+  intro.want = !startI && !reducedMotion && (!navigator.webdriver || qs.has('intro')) && !qs.has('nointro');
+  if (intro.want) intro.prepare();
   renderer.compile(scene, camera);
   if (!startI && !reducedMotion) { setActive(-1); nav.s = 0; }
   await enterGate();
@@ -2586,8 +2717,9 @@ async function start() {
     };
     window.addEventListener('pointerdown', onDown, { passive: true });
   }
-  // l'intro: dall'alto la camera scende sul plastico
-  if (!startI && !reducedMotion) {
+  if (intro.want) intro.play();
+  // senza l'intro da film (test automatici): dall'alto la camera scende sul plastico
+  else if (!startI && !reducedMotion) {
     setActive(-1);
     const from = { pos: poses[0].pos.clone().add(new THREE.Vector3(-4, 7, 6)), look: poses[0].look.clone(), fov: 26, s: 0 };
     const st = { e: 0 };
@@ -2611,7 +2743,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { gsap, hit, pick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { intro, gsap, hit, pick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

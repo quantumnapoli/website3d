@@ -3,7 +3,8 @@
 // chi li usa ripiega sul suono sintetizzato di prima. Pesano in tutto meno di mezzo megabyte.
 import { bus } from './sound.js';
 
-const NAMES = ['horn', 'scratch', 'laser', 'clap', 'riser', 'siren', 'rewind', 'crash', 'cue', 'pocket', 'flipper', 'bumper',
+// i suoni dell'intro per primi: servono pochi secondi dopo l'ingresso
+const NAMES = ['braam', 'drone', 'build', 'horn', 'scratch', 'laser', 'clap', 'riser', 'siren', 'rewind', 'crash', 'cue', 'pocket', 'flipper', 'bumper',
   'launch', 'pour', 'ice', 'shake', 'stir', 'cheers', 'bell', 'coin', 'creak', 'flush', 'squeak', 'holoIn',
   'occM1', 'occM2', 'occG1', 'occG2', 'knock', 'paper', 'page'];
 const buf = {};

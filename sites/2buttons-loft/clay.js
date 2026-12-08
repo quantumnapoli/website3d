@@ -79,7 +79,7 @@ export function at(geo, pos = [0, 0, 0], rot = [0, 0, 0], scale = [1, 1, 1]) {
 export function merge(geos) {
   const list = geos.map((g) => {
     let x = g.index ? g.toNonIndexed() : g.clone();
-    for (const k of Object.keys(x.attributes)) if (!['position', 'normal', 'uv'].includes(k)) x.deleteAttribute(k);
+    for (const k of Object.keys(x.attributes)) if (!['position', 'normal', 'uv', 'aBuild'].includes(k)) x.deleteAttribute(k);
     if (!x.attributes.normal) x.computeVertexNormals();
     if (!x.attributes.uv) x.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((x.attributes.position.count) * 2), 2));
     x.morphAttributes = {};
@@ -121,7 +121,9 @@ export function rng(seed = 1) { let s = seed >>> 0 || 1; return () => ((s = (s *
 
 /* ---------------- bake: unisce le parti statiche per materiale ---------------- */
 // Le mesh con userData.dynamic (o dentro un gruppo dinamico) restano oggetti a sé: si muovono o si cliccano.
-export function bake(root) {
+// tag(o): facoltativo, per ogni mesh unita restituisce [x, y, z, w] (origine nel sistema di root e codice del
+// montaggio, vedi build.js): finisce nell'attributo aBuild dei vertici, così ogni pezzo resta animabile da solo
+export function bake(root, tag = null) {
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
   const buckets = new Map();
@@ -135,6 +137,11 @@ export function bake(root) {
     if (!buckets.has(key)) buckets.set(key, { mat: o.material, cast: o.castShadow, receive: o.receiveShadow, geos: [] });
     const g = o.geometry.clone();
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+    if (tag) {
+      const v = tag(o, g), n = g.attributes.position.count, a = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) a.set(v, i * 4);
+      g.setAttribute('aBuild', new THREE.BufferAttribute(a, 4));
+    }
     if (o.matrixWorld.determinant() < 0) { // specchiature: rigira i triangoli
       const ng = g.index ? g.toNonIndexed() : g;
       const pos = ng.attributes.position, nor = ng.attributes.normal, uv = ng.attributes.uv;

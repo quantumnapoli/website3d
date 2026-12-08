@@ -26,16 +26,33 @@
 </head>
 <body>
   <div class="loader" role="dialog" aria-modal="true" aria-labelledby="loader-t">
-    <div class="loader__inner">
-      <div class="loader__btns" aria-hidden="true"><span class="lb lb--red"><i></i></span><span class="lb lb--blue"><i></i></span></div>
-      <p class="loader__brand" id="loader-t">2Buttons <span>Il Loft</span></p>
-      <p class="loader__tag js-loader-tag" aria-live="polite">Apriamo lo studio</p>
-      <p class="loader__pct"><span data-loader-pct>00</span></p>
+    <div class="loader__top">
+      <p class="loader__brand" id="loader-t"><b>2Buttons</b> <span>Il Loft</span></p>
+      <p class="loader__tag"><span class="js-loader-tag" aria-live="polite">Apriamo lo studio</span></p>
+    </div>
+    <svg class="loader__plan" viewBox="-128 -68 236 132" aria-hidden="true"><defs><pattern id="lg" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10,0 V10 H0" class="pg"/></pattern></defs><rect x="-128" y="-68" width="236" height="132" fill="url(#lg)"/><path class="pl" pathLength="1" style="--a:0;--b:0.3" d="M-115,-55 L95,-55 L95,35 L75,55 L-95,55 L-115,35 Z"/><path class="pl" pathLength="1" style="--a:0.12;--b:0.36" d="M-113,35 L-113,-53 L93,-53 L93,35"/><path class="pl pl--blue pl--thick" pathLength="1" style="--a:0.3;--b:0.4" d="M-115,-19.5 L-115,4.5"/><path class="pl pl--red pl--thick" pathLength="1" style="--a:0.33;--b:0.45" d="M-32.1,-53 L-25.5,-53 M25.7,-53 L34.3,-53 M93,-25.5 L93,34.5"/><path class="pl" pathLength="1" style="--a:0.3;--b:0.44" d="M-113,-23 L-98.5,-23 M-87.5,-23 L-85,-23 L-85,-53"/><path class="pl pl--thin" pathLength="1" style="--a:0.38;--b:0.5" d="M-98.5,-23 L-98.5,-12 A11,11 0 0 0 -87.5,-23"/><path class="pl" pathLength="1" style="--a:0.42;--b:0.6" d="M-71,28 L-23,28 M-66,36 H-28 V43 H-66 Z"/><path class="pl pl--thin" pathLength="1" style="--a:0.5;--b:0.62" d="M-58.8,48.5 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 M-48.8,48.5 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0 M-38.8,48.5 a1.8,1.8 0 1 0 3.6,0 a1.8,1.8 0 1 0 -3.6,0"/><path class="pl" pathLength="1" style="--a:0.52;--b:0.7" d="M-5,26 H15 V33 H-5 Z M-2.4,29.5 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0 M7.6,29.5 a2.4,2.4 0 1 0 4.8,0 a2.4,2.4 0 1 0 -4.8,0"/><path class="pl" pathLength="1" style="--a:0.55;--b:0.72" d="M-6.5,-30 a9,9 0 1 0 18,0 a9,9 0 1 0 -18,0 M0.8999999999999999,-42.5 a1.6,1.6 0 1 0 3.2,0 a1.6,1.6 0 1 0 -3.2,0 M0.8999999999999999,-17.5 a1.6,1.6 0 1 0 3.2,0 a1.6,1.6 0 1 0 -3.2,0 M-11.6,-30 a1.6,1.6 0 1 0 3.2,0 a1.6,1.6 0 1 0 -3.2,0 M13.4,-30 a1.6,1.6 0 1 0 3.2,0 a1.6,1.6 0 1 0 -3.2,0"/><path class="pl" pathLength="1" style="--a:0.62;--b:0.8" d="M45,24 H75 V40 H45 Z M47,26 H73 V38 H47 Z"/><path class="pl pl--thin" pathLength="1" style="--a:0.72;--b:0.84" d="M45.9,26 a1.1,1.1 0 1 0 2.2,0 a1.1,1.1 0 1 0 -2.2,0 M58.9,25.6 a1.1,1.1 0 1 0 2.2,0 a1.1,1.1 0 1 0 -2.2,0 M71.9,26 a1.1,1.1 0 1 0 2.2,0 a1.1,1.1 0 1 0 -2.2,0 M45.9,38 a1.1,1.1 0 1 0 2.2,0 a1.1,1.1 0 1 0 -2.2,0 M58.9,38.4 a1.1,1.1 0 1 0 2.2,0 a1.1,1.1 0 1 0 -2.2,0 M71.9,38 a1.1,1.1 0 1 0 2.2,0 a1.1,1.1 0 1 0 -2.2,0"/><path class="pl" pathLength="1" style="--a:0.66;--b:0.84" d="M-106,10 H-92 V17 H-106 Z M-66,-42 H-49 V-36 H-66 Z M63,-41 H80 V-34 H63 Z"/><path class="pl pl--red" pathLength="1" style="--a:0.74;--b:0.88" d="M76,0 H84 V8 H76 Z M77.5,2 H82.5"/><path class="pl pl--thin" pathLength="1" style="--a:0.84;--b:1" d="M-115,-61 L95,-61 M-115,-63.5 V-58.5 M95,-63.5 V-58.5"/><path class="pl pl--red pl--thin" pathLength="1" style="--a:0.9;--b:1" d="M-13,-5 H-7 M-10,-8 V-2"/><text class="pt" x="-100" y="-36" style="--a:0.44">BAGNO</text><text class="pt" x="-47" y="33.4" style="--a:0.56">BAR</text><text class="pt" x="5" y="41" style="--a:0.66">CONSOLE</text><text class="pt" x="60" y="47.5" style="--a:0.78">BILIARDO</text></svg>
+    <div class="loader__foot">
+      <p class="loader__pct" aria-hidden="true"><span data-loader-pct>00</span></p>
       <div class="loader__enter js-enter-wrap" hidden>
-        <button type="button" class="enter enter--red js-enter" data-sound="on"><i aria-hidden="true"></i>Entra con il suono</button>
-        <button type="button" class="enter enter--blue js-enter" data-sound="off"><i aria-hidden="true"></i>Entra in silenzio</button>
+        <button type="button" class="enter enter--red js-enter" data-sound="on">Entra con il suono</button>
+        <button type="button" class="enter enter--ghost js-enter" data-sound="off">Entra in silenzio</button>
       </div>
     </div>
+    <span class="lb lb--blue" aria-hidden="true"></span><span class="lb lb--red" aria-hidden="true"></span>
+  </div>
+
+  <!-- l'intro da film: schede su nero in formato cinema, poi il volo del drone mentre il mondo si compone -->
+  <div class="film" hidden>
+    <div class="film__black"></div>
+    <i class="film__bar film__bar--t" aria-hidden="true"></i><i class="film__bar film__bar--b" aria-hidden="true"></i>
+    <div class="film__cards" aria-live="polite">
+      <p class="fc fc--1"><b>2Buttons</b> <span>presenta</span></p>
+      <div class="fc fc--2"><p>un’esperienza di</p><p class="fc__names"><b><i class="sq sq--red" aria-hidden="true"></i>Massimo Morgante</b> <b><i class="sq sq--blue" aria-hidden="true"></i>Guglielmo Bottone</b></p></div>
+      <div class="fc fc--3"><h2 class="fc__title"><span><i>Il</i> Loft</span></h2><p class="fc__sub">Uno studio da esplorare.</p><i class="fc__wipe fc__wipe--r" aria-hidden="true"></i><i class="fc__wipe fc__wipe--b" aria-hidden="true"></i></div>
+      <div class="fc fc--4"><p class="fc__big">Qui ogni cosa si tocca.</p><p>Il bar, il biliardo, i dischi, il flipper.</p></div>
+      <p class="fc fc--5">Si parte.</p>
+    </div>
+    <button type="button" class="film__skip js-skip">Salta l’intro</button>
   </div>
 
   <canvas id="gl" aria-hidden="true"></canvas>
