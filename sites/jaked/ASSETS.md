@@ -67,10 +67,11 @@ sequenza in corso e quella successiva.
 
 | Dato | Dove | Stato |
 |---|---|---|
-| Nomi prodotto, descrizioni, varianti | `data/products.js` | **Provvisorio**: categorie dalla presentazione, nomi e varianti dimostrativi |
-| Prezzi | scheda showroom | **Provvisorio**: "Prezzo su jaked.com", nessun prezzo inventato |
-| Taglie | `data/products.js` | **Provvisorio** |
-| Testi hotspot e J-LAB | `data/products.js`, `index.html` | Solo affermazioni della presentazione; nessun dato scientifico |
+| Gli 8 prodotti dello showroom | `data/products.js` | **Ufficiale** (jaked.com, 8 dicembre 2026): uno per ciascun prodotto della presentazione |
+| Nomi, prezzi di listino, colori, taglie, link | `data/products.js` | **Ufficiale**: dal feed `https://jaked.com/products.json`; da riallineare prima della pubblicazione |
+| Descrizioni e hotspot dei prodotti | `data/products.js` | Sintesi delle descrizioni ufficiali; l'inglese è una nostra traduzione. Il "+25%" dei JKOMP è citato come dato Jaked |
+| Tinte a schermo e ambienti dello showroom | `data/products.js` (`hex`, `env`) | **Regia**: approssimano il nome del colore, non sono codici ufficiali |
+| Testi J-LAB | `index.html` | Solo affermazioni della presentazione; nessun dato scientifico |
 | Bio, risultati, citazioni degli atleti | ICON | **Provvisorio**: "In approvazione Jaked" |
 | Negozi (diretti, affiliati, outlet, corner) | `data/content.js` | Dalla presentazione; indirizzi completi solo dove presenti |
 | Jaked Experience × Nuotopiù | `index.html` | Dalla presentazione |
@@ -80,7 +81,7 @@ sequenza in corso e quella successiva.
 ## Da ricevere da Jaked
 
 1. GLB ufficiali dei prodotti (almeno kneeskin, jammer, occhialini), con materiali e parti separate per l'esploso.
-2. Catalogo con nomi, varianti, taglie e prezzi (o accesso al feed di jaked.com).
+2. Foto prodotto ufficiali degli 8 articoli (`cdn.shopify.com` non è raggiungibile dal container) e conferma della scelta degli articoli.
 3. Ritratti individuali autorizzati e testi approvati degli atleti ICON.
 4. Font istituzionale e versione vettoriale del logo.
 5. Eventuali dati J-LAB pubblicabili (test, materiali) da usare al posto delle visualizzazioni illustrative.

@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { studioEnv, projectTo, isMobile, reducedMotion, disposeTree } from '../lib/gl.js';
 import { buildSuit } from '../models/suit.js';
 import { buildGoggles, buildCap, buildPullBuoy } from '../models/gear.js';
-import { products, textureNames, universes } from '../data/products.js';
+import { products, textureNames, universes, formatPrice, cartItem } from '../data/products.js';
 
 const gsap = window.gsap;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -49,6 +49,7 @@ export function mountShowroom(gl, { section, lang, cart, toast, setTone }) {
     tabs: [...section.querySelectorAll('.universe [data-universe]')],
     claim: section.querySelector('.universe__claim'),
     cat: section.querySelector('.panel__cat'), name: section.querySelector('.panel__name'), desc: section.querySelector('.panel__desc'),
+    price: section.querySelector('.panel__price-v'), link: section.querySelector('.panel__link'),
     sw: section.querySelector('.swatches'), tx: section.querySelector('.textures'), sz: section.querySelector('.sizes'),
     texRow: section.querySelector('.panel__row--tex'),
     add: section.querySelector('.panel__add'), explode: section.querySelector('[data-act="explode"]'), zoom: section.querySelector('[data-act="zoom"]'),
@@ -112,12 +113,13 @@ export function mountShowroom(gl, { section, lang, cart, toast, setTone }) {
       .add(() => {
         ui.cat.textContent = p.cat[L()]; ui.name.textContent = p.name[L()]; ui.desc.textContent = p.desc[L()];
         radio(ui.sw, p.colors.map((c) => ({ key: c.id, c })), S.variant.id, (k) => setVariant(k), (b, it) => {
-          b.className = 'swatch'; b.style.setProperty('--c', it.c.hex); b.setAttribute('aria-label', it.c.name); b.title = it.c.name;
+          b.className = 'swatch'; b.style.setProperty('--c', it.c.hex); b.style.setProperty('--c2', it.c.hex2 || it.c.hex); b.setAttribute('aria-label', it.c.name); b.title = it.c.name;
         });
         radio(ui.tx, p.textures.map((t) => ({ key: t })), S.texture, (k) => setTexture(k), (b, it) => { b.className = 'chip'; b.textContent = textureNames[it.key][L()]; });
         ui.texRow.hidden = p.textures.length < 2;
         S.size = p.sizes.length === 1 ? p.sizes[0] : null;
         radio(ui.sz, p.sizes.map((s) => ({ key: s })), S.size, (k) => { S.size = k; }, (b, it) => { b.className = 'size'; b.textContent = it.key; });
+        ui.price.textContent = formatPrice(p.price, L()); ui.link.href = p.url;
         ui.explode.hidden = !p.explode;
         ui.explode.setAttribute('aria-pressed', 'false');
         renderHotspots();
@@ -158,7 +160,7 @@ export function mountShowroom(gl, { section, lang, cart, toast, setTone }) {
   function getModel(p) {
     if (!cache.has(p.id)) {
       const m = buildModel(p, p.colors[0], p.textures[0]);
-      m.group.userData.scale = p.model === 'goggles' ? 0.95 : p.model === 'cap' ? 1.45 : p.model === 'pullbuoy' ? 1.25 : 1;
+      m.group.userData.scale = p.model === 'goggles' ? 0.95 : p.model === 'cap' ? 1.45 : p.model === 'pullbuoy' ? 1.05 : 1;
       cache.set(p.id, m);
     }
     return cache.get(p.id);
@@ -254,7 +256,7 @@ export function mountShowroom(gl, { section, lang, cart, toast, setTone }) {
       gsap.fromTo(ui.sz, { x: -6 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
       return;
     }
-    cart.add({ id: S.product.id, name: S.product.name[L()], color: S.variant.name, colorHex: S.variant.hex, texture: textureNames[S.texture][L()], size: S.size });
+    cart.add(cartItem(S, L()));
   });
 
   // rotazione a 360° col trascinamento (orizzontale, lo scroll verticale resta libero)

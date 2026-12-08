@@ -1,6 +1,6 @@
 // Showroom senza WebGL: stessi dati e stessa scheda (universo, prodotto, colore, texture, taglia, borsa),
 // con la fotografia ufficiale al posto del modello 3D. L'ambiente cambia comunque colore con la variante.
-import { products, textureNames, universes } from '../data/products.js';
+import { products, textureNames, universes, formatPrice, cartItem } from '../data/products.js';
 
 export function mountStaticShowroom({ section, lang, cart, toast }) {
   const gsap = window.gsap;
@@ -9,6 +9,7 @@ export function mountStaticShowroom({ section, lang, cart, toast }) {
   const ui = {
     giant: document.querySelector('.show__giant-in'), rail: q('.rail'), tabs: [...section.querySelectorAll('.universe [data-universe]')],
     claim: q('.universe__claim'), cat: q('.panel__cat'), name: q('.panel__name'), desc: q('.panel__desc'),
+    price: q('.panel__price-v'), link: q('.panel__link'),
     sw: q('.swatches'), tx: q('.textures'), sz: q('.sizes'), texRow: q('.panel__row--tex'), add: q('.panel__add'),
   };
   const S = { universe: 'racing', product: null, variant: null, texture: null, size: null };
@@ -43,8 +44,9 @@ export function mountStaticShowroom({ section, lang, cart, toast }) {
     S.product = p; S.variant = p.colors[0]; S.texture = p.textures[0]; S.size = p.sizes.length === 1 ? p.sizes[0] : null;
     ui.cat.textContent = p.cat[L()]; ui.name.textContent = p.name[L()]; ui.desc.textContent = p.desc[L()];
     ui.giant.textContent = p.giant;
+    ui.price.textContent = formatPrice(p.price, L()); ui.link.href = p.url;
     radio(ui.sw, p.colors.map((c) => ({ key: c.id, c })), S.variant.id, (k) => { S.variant = p.colors.find((c) => c.id === k); env(S.variant.env); }, (b, it) => {
-      b.className = 'swatch'; b.style.setProperty('--c', it.c.hex); b.setAttribute('aria-label', it.c.name); b.title = it.c.name;
+      b.className = 'swatch'; b.style.setProperty('--c', it.c.hex); b.style.setProperty('--c2', it.c.hex2 || it.c.hex); b.setAttribute('aria-label', it.c.name); b.title = it.c.name;
     });
     radio(ui.tx, p.textures.map((t) => ({ key: t })), S.texture, (k) => { S.texture = k; }, (b, it) => { b.className = 'chip'; b.textContent = textureNames[it.key][L()]; });
     ui.texRow.hidden = p.textures.length < 2;
@@ -62,7 +64,7 @@ export function mountStaticShowroom({ section, lang, cart, toast }) {
   ui.tabs.forEach((t) => t.addEventListener('click', () => setUniverse(t.dataset.universe)));
   ui.add.addEventListener('click', () => {
     if (!S.size) { toast(L() === 'en' ? 'Choose a size first' : 'Scegli prima una taglia'); ui.sz.querySelector('button')?.focus(); return; }
-    cart.add({ id: S.product.id, name: S.product.name[L()], color: S.variant.name, colorHex: S.variant.hex, texture: textureNames[S.texture][L()], size: S.size });
+    cart.add(cartItem(S, L()));
   });
   tabs(); select(products[0].id);
   const noop = () => {};

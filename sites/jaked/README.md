@@ -797,9 +797,12 @@ Inizia ora dalla progettazione dell’intera esperienza e procedi fino alla real
    La migrazione a Next.js + R3F è diretta (ogni scena è già un modulo con `mount/update/unmount`).
 2. **Modelli 3D**: nessun GLB ufficiale disponibile → **prototipi procedurali** (Three.js, solo codice), dichiarati in UI
    ("Modello 3D dimostrativo") e nel manifest `data/manifest.js`. Sostituibili con GLB/Draco/KTX2 senza toccare le scene.
-3. **Prodotti, prezzi, taglie**: il catalogo reale non è raggiungibile dal container. Nomi di categoria generici e
-   **prezzo dichiarato provvisorio** ("Prezzo su jaked.com"); i pulsanti d'acquisto aprono il sito ufficiale. Il carrello è
-   un **carrello dimostrativo** dichiarato come tale (nessun pagamento, nessun dato raccolto).
+3. **Prodotti, prezzi, taglie**: lo showroom mostra **solo gli 8 prodotti della presentazione**, ciascuno abbinato a un
+   articolo reale di jaked.com (feed pubblico `https://jaked.com/products.json`, letto l'8 dicembre 2026): nome, prezzo di
+   listino, colori, taglie e link alla scheda sono quelli del negozio. Il resto del catalogo non entra nella landing.
+   Le tinte a schermo (`hex`) e gli ambienti dello showroom sono scelte di regia. La scelta della texture è tolta dalla
+   scheda, perché gli articoli reali non la offrono come variante. Il carrello è un **carrello dimostrativo** dichiarato
+   come tale (nessun pagamento, nessun dato raccolto); il checkout rimanda a jaked.com.
 4. **Dati tecnici J-LAB**: nessuna percentuale o prestazione. Le annotazioni riportano solo le frasi del PDF; le fasi acqua ed
    elasticità sono etichettate "Visualizzazione illustrativa".
 5. **Atleti ICON**: solo la foto ufficiale di gruppo del PDF (scontornata per livelli). Nessun volto generato. Bio, risultati e
@@ -875,7 +878,8 @@ Vedi `STORYBOARD.md` (25 frame, 5 per macroarea) e `ASSETS.md` (asset manifest).
 - [x] Zero errori in console e zero 404 (`scripts/test-sites.mjs --only=jaked`: PASS desktop e mobile)
 - [x] Screenshot desktop e mobile controllati per ogni fase dei pin, più overlay, configuratore, ENTER THE LAB e fallback
 - [ ] 60 FPS da misurare su GPU reale (il container rende con SwiftShader, senza GPU)
-- [ ] Dati ufficiali: catalogo, prezzi, GLB, ritratti ICON (vedi `ASSETS.md`, sezione "Da ricevere da Jaked")
+- [x] Prodotti dello showroom con nomi, prezzi, colori, taglie e link reali da jaked.com (8 dicembre 2026)
+- [ ] Dati ufficiali ancora mancanti: GLB, ritratti ICON (vedi `ASSETS.md`, sezione "Da ricevere da Jaked")
 
 ## Stato e note
 
@@ -886,8 +890,9 @@ Vedi `STORYBOARD.md` (25 frame, 5 per macroarea) e `ASSETS.md` (asset manifest).
   - Qualità 3D: 7. I modelli procedurali sono credibili come prototipi ma non valgono un GLB fotogrammetrico; le gocce
     a trasmissione vanno verificate su GPU reale.
   - Video: 8. Piano sequenza pulito; hero-a ha poco movimento di camera, compensato con una spinta in WebGL.
-  - UI e commercio: 7,5. Tutti i bottoni funzionano (borsa dimostrativa, store locator con indicazioni, ricerca), ma
-    nomi e prezzi sono provvisori.
+  - UI e commercio: 8. Tutti i bottoni funzionano (borsa con totale indicativo, store locator con indicazioni, ricerca);
+    gli 8 prodotti hanno nomi, prezzi e link reali. Le foto prodotto ufficiali non sono raggiungibili dal container.
   - Mobile: 7,5. Composizioni dedicate; lo showroom su telefono resta denso (scheda + prodotto + rail).
   - Contenuti verificati: 9. Nessun dato inventato; i vuoti sono dichiarati.
-- Prossimi passi: dati da jaked.com (in attesa di autorizzazione), GLB ufficiali, misura FPS su dispositivi reali.
+- Prossimi passi: GLB ufficiali, foto prodotto ufficiali, misura FPS su dispositivi reali, riallineare prezzi e
+  colori a jaked.com prima della pubblicazione (cambiano con le stagioni).

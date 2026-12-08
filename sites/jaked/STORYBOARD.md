@@ -40,7 +40,7 @@ Le cinque aree sono collegate da cinque transizioni diverse, nessuna è una diss
 
 | # | Stato | Frame | Livelli |
 |---|---|---|---|
-| 3.1 | ingresso | Il prodotto si ricompone dalle fibre davanti al nome monumentale; tab Jaked Racing / Jaked Swimming, rail dei prodotti a sinistra, scheda a destra (colore, texture, taglia, prezzo provvisorio, Aggiungi alla borsa, Acquista su jaked.com). | 3D · fondale (`--s-*`) · HTML |
+| 3.1 | ingresso | Il prodotto si ricompone dalle fibre davanti al nome monumentale; tab Jaked Racing / Jaked Swimming, rail dei prodotti a sinistra, scheda a destra (colore, taglia, prezzo di listino reale, Aggiungi alla borsa, link alla scheda su jaked.com). | 3D · fondale (`--s-*`) · HTML |
 | 3.2 | colore | Cambiando colore cambia tutto l'ambiente: fondale, luci, esposizione, nome monumentale, accento dei bottoni e tono dell'header. | 3D luci + CSS variables tweenate da GSAP |
 | 3.3 | universo | Racing → Swimming: ambiente chiaro e luminoso, claim dell'universo, il prodotto ruota via e si dissolve mentre il nuovo entra e si ricompone. | 3D dissolve · GSAP |
 | 3.4 | occhialini | Occhialini da gara: bottone "Vista esplosa" → lenti, guarnizioni e cinturino si separano lungo i loro assi con hotspot. Zoom dettagli. | 3D explode |

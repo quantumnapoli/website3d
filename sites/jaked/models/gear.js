@@ -180,7 +180,8 @@ export function buildPullBuoy(opts = {}) {
   const waist = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.32, 0.4, 4, 4, 4), mW);
   group.add(top, bot, waist);
   group.rotation.set(0.2, -0.5, 0.15);
-  function setVariant({ color = '#1b2a48', accent = '#F36B10' } = {}) { mA.color.set(color); mB.color.set(accent === '#0B1120' ? '#0B1120' : '#F36B10'); if (color === '#F36B10') mB.color.set('#1b2a48'); }
+  // colori reali a due toni (NERO/ROSA, NERO/ARANCIO, NERO/GIALLO): il primo sul lobo alto, il secondo su quello basso
+  function setVariant({ color = '#1b2a48', accent = '#F36B10' } = {}) { mA.color.set(color); mB.color.set(accent); }
   setVariant(opts);
   const anchors = { body: { pos: new THREE.Vector3(0.45, 0.32, 0.25), normal: new THREE.Vector3(0.6, 0.2, 0.8).normalize() } };
   return { group, anchors, setVariant, setDissolve(v) { ds.forEach((u) => { u.uDissolve.value = v; }); }, setDissolveEdge(c) { ds.forEach((u) => u.uEdge.value.set(c)); } };

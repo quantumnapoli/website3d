@@ -1,6 +1,6 @@
 // Interfaccia commerciale e di navigazione: lingua, borsa, ricerca, menu fullscreen, account, suono, toast.
 import { en, it } from '../data/i18n.js';
-import { products } from '../data/products.js';
+import { products, formatPrice } from '../data/products.js';
 import { searchIndex, stores } from '../data/content.js';
 
 const gsap = window.gsap;
@@ -123,16 +123,24 @@ export const cart = {
     $('.bag-btn').setAttribute('aria-label', current === 'en' ? `Bag, ${n} items` : `Borsa, ${n} articoli`);
     const list = $('.bag__list');
     list.innerHTML = '';
+    // nome nella lingua corrente; le righe salvate prima dei dati reali non hanno prezzo né link: si riallineano al catalogo
+    this.items.forEach((it) => { const p = products.find((x) => x.id === it.id); if (p) { it.name = p.name[current]; it.price = p.price; it.url = p.url; } });
     this.items.forEach((it, i) => {
       const li = document.createElement('li');
       li.className = 'bag__item';
-      li.innerHTML = `<span class="bag__sw" style="--c:${it.colorHex}"></span>
-        <span class="bag__info"><strong>${it.name}</strong><span class="mono">${it.color} · ${it.texture} · ${it.size} · ×${it.qty}</span></span>
+      const meta = [it.color, it.texture, it.size, `×${it.qty}`].filter(Boolean).join(' · ');
+      const name = it.url ? `<a href="${it.url}" target="_blank" rel="noopener">${it.name}</a>` : it.name;
+      const price = it.price ? ` · ${formatPrice(it.price * it.qty, current)}` : '';
+      li.innerHTML = `<span class="bag__sw" style="--c:${it.colorHex};--c2:${it.colorHex2 || it.colorHex}"></span>
+        <span class="bag__info"><strong>${name}</strong><span class="mono">${meta}${price}</span></span>
         <button class="bag__rm" type="button">${t('bag.remove')}</button>`;
       li.querySelector('button').addEventListener('click', () => this.remove(i));
       list.appendChild(li);
     });
     $('.bag__empty').hidden = n > 0;
+    const tot = this.items.reduce((a, b) => a + (b.price || 0) * b.qty, 0);
+    $('.bag__total').hidden = n === 0;
+    $('.bag__total-v').textContent = formatPrice(tot, current);
   },
 };
 
