@@ -63,7 +63,7 @@
   cloudList.forEach((e) => {
     const li = el('li');
     const a = el('a', 'cl'); a.href = page(e); a.setAttribute('aria-label', `${e.name}, ${where(e)}`); a.dataset.name = e.name;
-    const box = el('span', 'cl__in'); box.append(img(e.logo, ''));
+    const box = el('span', 'cl__in'); const im = img(e.logo, ''); im.loading = 'eager'; box.append(im);
     a.append(box); li.append(a); cloudGrid.append(li);
   });
 
@@ -371,10 +371,13 @@
   const cloudTl = gsap.timeline({
     scrollTrigger: { trigger: '.cloud', start: 'top top', end: () => '+=' + innerHeight * (mobile ? 1.3 : 1.8), pin: '.cloud__pin', scrub: 1, invalidateOnRefresh: true },
   });
+  // valori casuali estratti UNA volta: con invalidateOnRefresh, valori calcolati al volo cambiavano a ogni refresh
+  // di ScrollTrigger e le tessere saltavano in posizioni nuove proprio entrando nella sezione
+  const seed = cls.map(() => ({ d: rnd(0, 0.015 * cls.length), x: rnd(-0.55, 0.55), y: rnd(-0.55, 0.55), s: rnd(0.35, 1.7), r: rnd(-35, 35), o: rnd(0.15, 0.75) }));
   cloudTl.fromTo(cls, {
-    x: () => rnd(-0.55, 0.55) * innerWidth, y: () => rnd(-0.55, 0.55) * innerHeight,
-    scale: () => rnd(0.35, 1.7), rotation: () => rnd(-35, 35), opacity: () => rnd(0.15, 0.75),
-  }, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, ease: 'power2.inOut', stagger: { each: 0.015, from: 'random' }, duration: 1 }, 0)
+    x: (i) => seed[i].x * innerWidth, y: (i) => seed[i].y * innerHeight,
+    scale: (i) => seed[i].s, rotation: (i) => seed[i].r, opacity: (i) => seed[i].o,
+  }, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, ease: 'power2.inOut', stagger: (i) => seed[i].d, duration: 1 }, 0)
     .fromTo('.cloud__head', { scale: 1.25, y: () => innerHeight * 0.18 }, { scale: 1, y: 0, ease: 'power2.inOut', duration: 1 }, 0)
     .fromTo('.cloud__cta', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out' }, 0.95)
     .to('.cloud__glow--a', { xPercent: 30, yPercent: 20, duration: 1.3, ease: 'none' }, 0)
@@ -444,7 +447,13 @@
 
   // i loghi arrivano in differita e cambiano le altezze: ricalcola i trigger (con debounce)
   let rt;
-  const refreshSoon = () => { clearTimeout(rt); rt = setTimeout(() => ScrollTrigger.refresh(), 150); };
+  // solo se l'altezza della pagina è cambiata davvero: un refresh a metà scroll fa scattare le sezioni pinnate
+  let lastH = document.documentElement.scrollHeight;
+  const refreshSoon = () => { clearTimeout(rt); rt = setTimeout(() => {
+    const h = document.documentElement.scrollHeight;
+    if (h !== lastH) { lastH = h; ScrollTrigger.refresh(); }
+  }, 150); };
+  ScrollTrigger.addEventListener('refresh', () => { lastH = document.documentElement.scrollHeight; });
   document.querySelectorAll('img').forEach((i) => { if (!i.complete) i.addEventListener('load', refreshSoon, { once: true }); });
   document.fonts.ready.then(() => ScrollTrigger.refresh());
   // il ritorno da una scheda parte quando la pagina è pronta (layout e trigger calcolati)

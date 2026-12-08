@@ -14,6 +14,10 @@
   const root = document.querySelector('.sx');
   const scroller = root.querySelector('.sx__scroll');
   const pageEl = root.querySelector('.sx__page');
+  // la scheda è una pagina: stesso header (menu) e stesso footer della homepage
+  const navSrc = document.querySelector('.nav'), footSrc = document.querySelector('.footer');
+  const SITE_NAV = navSrc ? `<header class="nav is-solid sx-nav">${navSrc.innerHTML}<span class="sx-prog" aria-hidden="true"><i></i></span></header>` : '';
+  const SITE_FOOT = footSrc ? footSrc.outerHTML.replace('<footer class="footer">', '<footer class="footer sx-footer">') : '';
   const wash = document.querySelector('.sx-wash');
   const html = document.documentElement;
 
@@ -68,16 +72,16 @@
     const sec = (cls, kicker, title, body) => `<section class="sx-sec ${cls}"><p class="kicker" data-rv>${kicker}</p><h2 data-rv>${title}</h2>${body}</section>`;
 
     return `
-<header class="sx-bar">
-  <button class="sx-bar__back" type="button" data-act="close"><span aria-hidden="true">←</span> Espositori</button>
-  <span class="sx-bar__sp"></span>
-  <span class="sx-prog" aria-hidden="true"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle class="sx-prog__bar" cx="22" cy="22" r="19" pathLength="1"/></svg><b>0</b></span>
-  <button class="sx-bar__btn" type="button" data-act="share" aria-label="Condividi la scheda">↗</button>
-  <button class="sx-bar__btn sx-bar__btn--x" type="button" data-act="close" aria-label="Chiudi la scheda">✕</button>
-</header>
+${SITE_NAV}
 <section class="sx-hero">
   <span class="sx-hero__glow sx-hero__glow--a"></span><span class="sx-hero__glow sx-hero__glow--b"></span><span class="sx-hero__glow sx-hero__glow--c"></span>
   <span class="sx-hero__rings" aria-hidden="true"><i></i><i></i><i></i></span><span class="sx-hero__spk" aria-hidden="true"></span>
+  <div class="sx-bar">
+    <button class="sx-bar__back" type="button" data-act="close"><span aria-hidden="true">←</span> Espositori</button>
+    <span class="sx-bar__sp"></span>
+    <button class="sx-bar__btn" type="button" data-act="share" aria-label="Condividi la scheda">↗</button>
+    <button class="sx-bar__btn sx-bar__btn--x" type="button" data-act="close" aria-label="Chiudi la scheda">✕</button>
+  </div>
   <div class="sx-hero__in">
     <div class="sx-card" data-card>${e.logo ? `<img src="${esc(e.logo)}" alt="Logo ${esc(e.name)}" decoding="async">` : `<span class="sx-card__txt">${esc(e.name)}</span>`}<span class="sx-card__glare" aria-hidden="true"></span></div>
     <div class="sx-hero__copy">
@@ -117,7 +121,7 @@ ${d ? sec('sx-contacts', 'Contatti', 'Parla con loro', `<ul class="sx-clist">
 ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso padiglione"><p class="kicker" data-rv>Stesso padiglione</p>
   <div class="sx-reel__row"><div class="sx-reel__in">${[0, 1].map(() => reel.map((x) => mark(x, 'sx-reel__logo')).join('')).join('')}</div></div></section>` : ''}
 
-<footer class="sx-foot"><p>Dati ripresi da <a href="${esc(e.link)}" target="_blank" rel="noopener">aestetica.it</a>. Homepage dimostrativa non affiliata agli organizzatori di Aestetica.</p></footer>`;
+${SITE_FOOT}`;
   }
 
   // ---------- animazioni di contenuto ----------
@@ -126,7 +130,8 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
   function heroIn(withCard) {
     const h = gsap.timeline();
     const card = pageEl.querySelector('[data-card]');
-    h.fromTo(q('.sx-bar'), { yPercent: -100 }, { yPercent: 0, duration: 0.7, ease: 'power3.out' }, 0)
+    h.fromTo(q('.sx-nav'), { yPercent: -100 }, { yPercent: 0, duration: 0.7, ease: 'power3.out' }, 0)
+      .fromTo(q('.sx-bar'), { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.15)
       .fromTo(q('.sx-hero__glow'), { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.6, stagger: 0.14, ease: 'power2.out' }, 0)
       .fromTo(q('.sx-kicker'), { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.05)
       .fromTo(q('.sx-ch'), { yPercent: 115, rotate: 8, filter: 'blur(8px)' }, { yPercent: 0, rotate: 0, filter: 'blur(0px)', duration: 0.95, stagger: 0.028, ease: 'power4.out', clearProps: 'filter' }, 0.1)
@@ -190,12 +195,11 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
   // ---------- effetti aggiuntivi della scheda ----------
   const finePtr = matchMedia('(hover: hover) and (pointer: fine)').matches;
   function extraFx(reelIn) {
-    // anello di avanzamento nella barra (percentuale di lettura)
-    const bar = pageEl.querySelector('.sx-prog__bar'), pct = pageEl.querySelector('.sx-prog b');
-    if (bar) {
-      gsap.set(bar, { strokeDashoffset: 1 });
-      ScrollTrigger.create({ scroller, trigger: pageEl, start: 'top top', end: 'bottom bottom',
-        onUpdate: (s) => { gsap.set(bar, { strokeDashoffset: 1 - s.progress }); pct.textContent = Math.round(s.progress * 100); } });
+    // linea di lettura sotto il menu
+    const prog = pageEl.querySelector('.sx-prog i');
+    if (prog) {
+      gsap.set(prog, { scaleX: 0 });
+      ScrollTrigger.create({ scroller, trigger: pageEl, start: 'top top', end: 'bottom bottom', onUpdate: (s) => gsap.set(prog, { scaleX: s.progress }) });
     }
     // anelli concentrici dietro la card
     gsap.fromTo(q('.sx-hero__rings i'), { scale: 0.35, opacity: 0.7 }, { scale: 1.6, opacity: 0, duration: 4.2, stagger: 1.4, repeat: -1, ease: 'sine.out' });
@@ -471,6 +475,18 @@ ${reel.length ? `<section class="sx-reel" aria-label="Altre aziende dello stesso
   }
 
   root.addEventListener('click', (ev) => {
+    const hash = ev.target.closest('a[href^="#"]');
+    if (hash && cur) {
+      ev.preventDefault();
+      const id = hash.getAttribute('href');
+      requestClose();
+      // dopo la chiusura animata si scorre alla sezione scelta
+      setTimeout(() => {
+        const t = id === '#top' ? 0 : document.querySelector(id);
+        if (H.lenis) H.lenis.scrollTo(t, { duration: 1.4 }); else if (t) t.scrollIntoView({ behavior: 'smooth' }); else scrollTo(0, 0);
+      }, 1250);
+      return;
+    }
     const b = ev.target.closest('[data-act]');
     if (b) {
       const a = b.dataset.act;

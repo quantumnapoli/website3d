@@ -41,6 +41,9 @@ Richieste successive:
 > Quando si arriva a questa parte ci sono molti glitch: i loghi non sono fluidi e non va bene. Inoltre, pure il tasto caricata fa una sorta di glitch.
 > Non è bello che carichi il logo con il loading e poi tagli in due lo schermo: apri e c'è di nuovo il logo. Ci dobbiamo mettere qualcos'altro, quindi magari prova a capire se fare qualcosa e poi dopo esce il logo.
 
+> Allora, continua a fare quel glitch quando entri nel blocco di tutti i loghi.
+> Ma poi devi fare una modifica: quando entri in una scheda, c'è il menu, quindi è una pagina dove c'è sia l'header che il footer.
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -86,6 +89,8 @@ Richieste successive:
   scalare il livello mascherato faceva ridisegnare Chrome a tasselli tornando su.
 - **Pagine**: solo `index.html`. La scheda dell'espositore è un livello a schermo intero sopra la homepage (`scheda.js`, nessun cambio pagina):
   `index.html?e=<slug>` (slug di aestetica.it) si apre direttamente e il tasto indietro del browser la chiude. `espositore.html` è un semplice reindirizzamento.
+- **La scheda è una pagina**: in alto lo stesso menu della homepage (fisso, con una linea di lettura), sotto la riga "← Espositori",
+  condividi e chiudi; in fondo lo stesso footer. I link del menu chiudono la scheda e portano alla sezione della homepage.
 - **Una sola scheda, sempre quella**: qualunque azienda si clicchi (nuvola o catalogo) si apre la scheda completa di **Lakshmi**
   (`dettagli.js`); le altre sono segnaposto. Durante il volo il logo cliccato sfuma in quello di Lakshmi.
   La versione con tutte le 144 schede è archiviata in `archive/aestetica-schede-complete/` (README con le istruzioni per ripristinarla).
@@ -102,7 +107,7 @@ Richieste successive:
 | Sezione | Effetto | Note |
 |---|---|---|
 | Hero | logo come finestra + zoom nella lettera + video scrubbato | maschera CSS (`mask-composite`) sul livello viola; zoom fino a 48× (70× su mobile) animando `mask-size`/`mask-position` attorno al pixel pieno del logo più vicino al centro; `currentTime` del video ricavato dal tempo della timeline; parole Nails/Make-up/Hair dal fuori fuoco |
-| Nuvola di marchi | resa più fluida | tolto il `clip-path` di sezione sulla nuvola pinnata, titolo su un suo livello, ombre delle tessere più leggere |
+| Nuvola di marchi | resa più fluida | posizioni e ritardi casuali estratti una sola volta (prima un refresh di ScrollTrigger li ricalcolava e le tessere saltavano entrando nella sezione); refresh solo se l'altezza della pagina cambia davvero; loghi della nuvola caricati subito; niente `clip-path` di sezione; ombre più leggere |
 | Cursore | solo `scale` | l'anello non anima più larghezza e altezza; l'etichetta "Apri" esce con 160 ms di ritardo, così non lampeggia quando i loghi scorrono sotto il puntatore |
 | Manifesto | 006 paragraph_highlight | parole che si accendono nella sezione pinnata |
 | Loading | logo a strisce + apertura in due | strisce in `transform`, riflesso con una variabile CSS, metà ritagliate con `clip-path` che si separano |
@@ -126,7 +131,7 @@ Richieste successive:
 | Chiusura | 013 infinite_marquee | marchi a tutta larghezza dietro la CTA |
 | Scheda: card del logo | 039 3d_card_mouse_follow + riflesso | inclinazione 3D col mouse; su touch fluttua e il riflesso passa da solo |
 | Scheda: hero | anelli che si espandono + brillantini | nome che entra dal fuori fuoco con rotazione |
-| Scheda: barra | anello di lettura | percentuale della scheda letta (`stroke-dashoffset`); la X ruota al passaggio |
+| Scheda: menu | linea di lettura | sotto il menu del sito una linea che si riempie con la lettura della scheda; la X ruota al passaggio |
 | Scheda: dati e sezioni | contatori, sezioni a card (`clip-path` in scrub), linea sotto i titoli | padiglione e stand contano fino al valore; il pin dello stand pulsa |
 | Scheda: marchi, CTA, fascia | tilt delle carte, CTA magnetiche (solo mouse), fascia loghi inclinata dalla velocità dello scroll | |
 

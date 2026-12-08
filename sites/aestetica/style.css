@@ -272,7 +272,10 @@ html.sheet-boot body > *:not(.sx):not(.sx-wash):not(.fly):not(script) { visibili
 .sx__page { position: relative; }
 .fly { position: fixed !important; left: 0; top: 0; margin: 0; z-index: 90; transform-origin: 0 0; will-change: transform, clip-path; pointer-events: none; }
 
-.sx-bar { position: sticky; top: 0; z-index: 6; height: 64px; display: flex; align-items: center; gap: 10px; padding: 0 var(--pad); color: #fff; background: rgba(12, 6, 24, .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(201, 168, 255, .18); }
+.nav.sx-nav { position: sticky; top: 0; z-index: 6; }
+.sx-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none; }
+.sx-prog i { position: absolute; inset: 0; background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); }
+.sx-bar { position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto clamp(24px, 5vh, 56px); display: flex; align-items: center; gap: 10px; color: #fff; }
 .sx-bar__back { font: 600 15px var(--sans); color: inherit; background: none; border: 0; cursor: pointer; padding: 10px 6px; display: inline-flex; gap: 8px; align-items: center; }
 .sx-bar__back span { transition: transform .25s; }
 .sx-bar__back:hover span { transform: translateX(-4px); }
@@ -281,7 +284,7 @@ html.sheet-boot body > *:not(.sx):not(.sx-wash):not(.fly):not(script) { visibili
 .sx-bar__btn:hover { background: var(--violet-hi); transform: scale(1.06); }
 .sx-bar__btn--x { margin-left: 6px; }
 
-.sx-hero { position: relative; overflow: hidden; margin-top: -64px; padding: calc(64px + clamp(40px, 9vh, 96px)) var(--pad) clamp(90px, 14vh, 150px); color: #fff; background: radial-gradient(90% 100% at 15% 0%, #43198f 0%, #1d0c47 46%, #0c0618 88%); }
+.sx-hero { position: relative; overflow: hidden; padding: clamp(18px, 3vh, 30px) var(--pad) clamp(90px, 14vh, 150px); color: #fff; background: radial-gradient(90% 100% at 15% 0%, #43198f 0%, #1d0c47 46%, #0c0618 88%); }
 .sx-hero__glow { position: absolute; border-radius: 50%; pointer-events: none; will-change: transform; }
 .sx-hero__glow--a { width: 60vmax; height: 60vmax; left: -20vmax; top: -26vmax; background: radial-gradient(closest-side, rgba(139, 61, 255, .75), transparent); }
 .sx-hero__glow--b { width: 46vmax; height: 46vmax; right: -14vmax; top: -8vmax; background: radial-gradient(closest-side, rgba(217, 70, 239, .5), transparent); }
@@ -365,8 +368,6 @@ html.sheet-boot body > *:not(.sx):not(.sx-wash):not(.fly):not(script) { visibili
 .sx-reel__logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .sx-reel__logo .sx-card__txt { font-size: 15px; white-space: normal; }
 
-.sx-foot { max-width: 1320px; margin: 0 auto; padding: 56px var(--pad) 64px; font-size: 14px; color: var(--muted); }
-.sx-foot p { margin: 0; }
 .sx-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9; padding: 12px 20px; border-radius: 999px; background: var(--ink); color: #fff; font: 600 14px var(--sans); visibility: hidden; }
 
 @media (max-width: 860px) {
@@ -383,7 +384,8 @@ html.sheet-boot body > *:not(.sx):not(.sx-wash):not(.fly):not(script) { visibili
 /* loghi dentro i contenitori: mai oltre il bordo */
 .row__logo, .sx-near__logo, .sx-bcard__logo, .sx-pager__logo, .sx-reel__logo { overflow: hidden; }
 .row__logo img, .sx-near__logo img, .sx-bcard__logo img, .sx-pager__logo img, .sx-reel__logo img { width: 100%; height: 100%; max-height: none; object-fit: contain; }
-.sx-hero { min-height: min(80svh, 760px); display: grid; align-items: center; }
+.sx-hero { min-height: min(80svh, 760px); display: grid; grid-template-rows: auto 1fr; align-items: center; }
+.sx-footer { margin-top: clamp(72px, 10vw, 120px); }
 .sx-hero__in { width: 100%; }
 
 /* ---------- pulsanti dell'hero ---------- */
@@ -544,10 +546,6 @@ html.has-cursor input { cursor: text; }
 .is-static .hero__pin { height: auto; min-height: 100svh; }
 
 /* ---------- scheda: effetti aggiuntivi ---------- */
-.sx-prog { position: relative; width: 42px; height: 42px; display: grid; place-items: center; color: #fff; font: 700 11px var(--sans); font-variant-numeric: tabular-nums; }
-.sx-prog svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.sx-prog circle { fill: none; stroke: rgba(201, 168, 255, .22); stroke-width: 2.5; }
-.sx-prog .sx-prog__bar { stroke: #e7d9ff; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .sx-bar__btn--x:hover { transform: rotate(90deg) scale(1.06); }
 .sx-hero__rings { position: absolute; left: 22%; top: 50%; width: min(70vw, 620px); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; }
 .sx-hero__rings i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(214, 190, 255, .45); opacity: 0; }
@@ -564,7 +562,7 @@ html.has-cursor input { cursor: text; }
 @keyframes sxPing { from { transform: scale(1); opacity: .8; } to { transform: scale(1.5, 1.9); opacity: 0; } }
 .sx-reel__row { will-change: transform; }
 .sx-cta { will-change: transform; }
-@media (max-width: 760px) { .sx-hero__rings { left: 50%; top: 34%; width: 110vw; } .sx-prog { width: 36px; height: 36px; font-size: 10px; } }
+@media (max-width: 760px) { .sx-hero__rings { left: 50%; top: 34%; width: 110vw; } }
 @media (prefers-reduced-motion: reduce) { .sx-ruler__pin b::before { animation: none; } }
 /* i loghi restano interi dentro la loro cornice */
 .sx-near__logo, .sx-bcard__logo, .sx-reel__logo { display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
