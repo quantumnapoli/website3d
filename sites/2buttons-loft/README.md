@@ -318,18 +318,25 @@ Le dieci migliorie della ricognizione (oltre alle richieste):
 
 ## Verifiche
 
-- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 44 controlli (ultimo giro:
-  43 verdi; resta rosso solo "demo play avanza", vedi nota sotto)
-  (demo, camera reversibile, pin, bottone blu del logo; biliardo: il passo mira senza tirare, tenere premuto sul panno
-  carica il tiro e Guglielmo prende la stecca, al rilascio la stecca colpisce, Shoot con mira assistita manda in buca,
-  passi premuti, "Rack again"; portfolio, bottone blu del cabinato; flipper: clic 3D → si gioca davanti al flipper con i
-  comandi a vista, Spazio lancia, le frecce alzano le alette, Esc esce; clic sullo schermo dell'arcade → esperimento
-  nel CRT, fuoco nella barra del gioco, Next dentro il gioco, Esc che riporta la camera fuori, menu, ologramma, Esc,
-  clic su un'area, hash `#mind`; click and hold: cerchio sopra lo schermo, ricordi di Massimo col mouse, chiusura al
-  rilascio, ricordi di Guglielmo da tastiera; bar: drink preparato e scritto nel modulo, quattro cocktail e barman con le
-  mani sugli attrezzi, drink servito, form Netlify con i campi giusti; console: clic 3D → mixer con Highs, Lows,
-  Filter, Echo, Space, Esc lo chiude; trascinamento che ruota, rotella che avvicina, Walk con WASD, Esc che esce da
-  Walk; nessun errore desktop; reduced motion mobile; fallback).
+- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 53 controlli. Ultimo giro
+  completo (sesto giro): 49 verdi e 4 rossi. Uno è il noto "demo play avanza" (nota sotto). Gli altri tre erano del
+  test, non del sito: il cerchio "Click and hold" e i ricordi di Massimo (il test premeva al centro del monitor del
+  codice, che da quella inquadratura sta dietro la testa di Massimo, ora cliccabile) e il clic sul barman (il test
+  cliccava mentre la camera era ancora sul primo piano del bicchiere). Corretto il test, i tre controlli sono stati
+  rifatti da soli e passano; il giro completo non è stato rilanciato dopo queste tre correzioni.
+  Cosa copre: demo, camera reversibile, pin, bottone blu del logo; biliardo: il passo mira senza tirare, la stecca non
+  va mai da sola sul tavolo (resta in mano a Guglielmo finché non è al tiro), tenere premuto carica, al rilascio la
+  stecca colpisce, Shoot con mira assistita manda in buca (4 su 4 nell'ultimo giro), passi premuti, "Rack again";
+  portfolio, bottone blu del cabinato; flipper: clic 3D, comandi a vista, Spazio lancia, le frecce alzano le alette,
+  il fuoco non è su Exit, a 3 000 punti si apre il biglietto con email e telefono (form Netlify), Esc chiude il
+  biglietto e poi il gioco; esperimento nel CRT, Next, Esc; menu, ologramma, clic su un'area dalla vista d'insieme,
+  hash `#mind`; click and hold su Massimo e Guglielmo; clic su Massimo: le sue foto, Esc le rimette via; bar: drink
+  preparato, Negroni / Spritz / Gin Tonic, drink servito, clic sul barman con il saluto, conto nascosto finché non lo
+  si chiede, conto con il drink scelto, form Netlify; mixer; trascinamento, rotella, Walk; nessun errore desktop;
+  reduced motion mobile; fallback.
+- Biliardo, tiro in coda: se si mira o si tira prima che Guglielmo sia al tavolo, il colpo aspetta che lui abbia fatto
+  il giro e si sia piegato sulla stecca (controllato a campioni ogni 1,5 s: la stecca non è mai da sola sulla bianca).
+  Su telefono la tappa del metodo ha un'inquadratura sua che tiene dentro anche il giocatore.
 - Nota sul test "demo play avanza": è il primo del giro e misura l'avanzamento dopo 2,5 s; col rendering software i
   primi frame compilano gli shader per secondi e GSAP rallenta (lag smoothing), quindi nel giro completo a volte legge
   p = 0. Da solo passa (p ≈ 0.11). Su GPU vera non succede.
