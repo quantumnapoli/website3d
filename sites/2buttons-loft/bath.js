@@ -250,9 +250,13 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   const water = mk(new THREE.CircleGeometry(0.15, 40), new THREE.MeshPhysicalMaterial({ color: '#61b3ff', roughness: 0.04, clearcoat: 1, transmission: 0, emissive: '#1d5bd6', emissiveIntensity: 0.25 }), { parent: wc, pos: [0, 0.34, 0.08], rot: [-Math.PI / 2, 0, 0], scale: [1, 1.25, 1], cast: false, dynamic: true });
   mk(rbox(0.44, 0.38, 0.18, 0.04, 4), gold, { parent: wc, pos: [0, 0.66, -0.19] });
   mk(cyl(0.035, 0.035, 0.02, 20), M.white, { parent: wc, pos: [0.15, 0.86, -0.19] }); // il tasto dello sciacquone, di lato: sopra c'è la rivista
-  const wcLid = group(wc, [0, 0.45, -0.1]); wcLid.userData.dynamic = true;
-  mk(cyl(0.19, 0.19, 0.03, 40), gold, { parent: wcLid, pos: [0, 0.015, 0.19], scale: [1, 1, 1.25] });
-  wcLid.rotation.x = -1.72; // aperto
+  // il coperchio: la cerniera sta davanti alla cassetta (prima era dietro e il coperchio aperto finiva per metà
+  // dentro la cassetta, e spariva). Sotto ha la faccia in smalto bianco, che si vede quando è aperto.
+  const LID_OPEN = -1.6;
+  const wcLid = group(wc, [0, 0.45, -0.045]); wcLid.userData.dynamic = true;
+  mk(cyl(0.19, 0.19, 0.03, 40), gold, { parent: wcLid, pos: [0, 0.015, 0.13], scale: [1, 1, 1.25] });
+  mk(cyl(0.155, 0.155, 0.004, 40), M.white, { parent: wcLid, pos: [0, -0.001, 0.13], scale: [1, 1, 1.25], cast: false });
+  wcLid.rotation.x = LID_OPEN; // aperto, appoggiato alla cassetta
   // la scatola del clic arriva sotto il coperchio dello sciacquone: sopra c'è la rivista, che si clicca da sola
   const wcPick = mk(new THREE.BoxGeometry(0.5, 0.8, 0.75), M.proxy, { parent: wc, pos: [0, 0.4, 0], cast: false, receive: false, dynamic: true });
   wcPick.userData.noAO = true; wcPick.userData.bath = 'wc';
@@ -328,95 +332,118 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   const runPick = mk(new THREE.BoxGeometry(RWD + 0.06, 0.04, RUN), M.proxy, { parent: g, pos: [RX, 0.02, RZ - RR - BEND - RUN / 2], cast: false, receive: false, dynamic: true });
   runPick.userData.noAO = true; runPick.userData.bath = 'roll';
 
-  /* ---- la rivista sullo sciacquone: dentro, il portfolio vero ---- */
-  const MW = 0.17, MH = 0.23; // una pagina
-  const mag = group(g); mag.userData.dynamic = true;
-  const magIn = group(mag);
-  const PGW = 512, PGH = Math.round(512 * MH / MW);
-  const pg = { L: liveTex(PGW, PGH), R: liveTex(PGW, PGH), FF: liveTex(PGW, PGH), FB: liveTex(PGW, PGH) };
-  const cover = liveTex(PGW, PGH);
-  const pgMat = (t) => new THREE.MeshBasicMaterial({ map: t, color: '#e9e8e4' });
-  const pageGeo = (side, back = false) => { const q = new THREE.PlaneGeometry(MW, MH); if (back) q.rotateY(Math.PI); q.translate(side * MW / 2, 0, back ? -0.0006 : 0); return q; };
-  // pagina destra (davanti) e retro di copertina (dietro)
-  mk(pageGeo(1), pgMat(pg.R.t), { parent: magIn, cast: false, receive: false, dynamic: true });
-  mk(pageGeo(1, true), new THREE.MeshBasicMaterial({ color: '#1a2a6e' }), { parent: magIn, cast: false, receive: false, dynamic: true });
-  // pagina sinistra: davanti il contenuto, dietro la copertina; chiusa sta sopra la destra
-  const leftP = group(magIn, [0, 0, 0.0025]); leftP.userData.dynamic = true;
-  mk(pageGeo(-1), pgMat(pg.L.t), { parent: leftP, cast: false, receive: false, dynamic: true });
-  mk(pageGeo(-1, true), new THREE.MeshBasicMaterial({ map: cover.t, color: '#f2f2f2' }), { parent: leftP, cast: false, receive: false, dynamic: true });
-  leftP.rotation.y = Math.PI;
-  // la pagina che si gira
-  const flipP = group(magIn, [0, 0, 0.0015]); flipP.userData.dynamic = true; flipP.visible = false;
-  mk(pageGeo(1), pgMat(pg.FF.t), { parent: flipP, cast: false, receive: false, dynamic: true });
-  mk(pageGeo(1, true), pgMat(pg.FB.t), { parent: flipP, cast: false, receive: false, dynamic: true });
-  const magPick = mk(new THREE.BoxGeometry(MW * 2, MH, 0.03), M.proxy, { parent: mag, cast: false, receive: false, dynamic: true });
+  /* ---- la rivista appesa al muro accanto al water, come un calendario: dentro, il portfolio vero ---- */
+  // resta al suo posto: ci si avvicina e ogni tocco solleva la pagina dal basso. La pagina gira attorno alla spirale
+  // in alto, si incurva mentre sale, passa sopra e svanisce; sotto c'è già il progetto dopo. Dopo l'ultimo progetto
+  // torna la copertina.
+  const MW = 0.3, MH = 0.42, NSEG = 18;
+  const MZ = -3.5, MYC = 1.5; // sulla parete sinistra, tra la vasca e il water: si vede appena si entra
+  const mag = group(g, [B.x0 + 0.012, MYC, MZ], [0, Math.PI / 2, 0]); mag.userData.dynamic = true;
+  const top = group(mag, [0, MH / 2, 0]); // la spirale: le pagine pendono da qui
+  const PGW = 600, PGH = Math.round(600 * MH / MW);
+  const pg = { A: liveTex(PGW, PGH), B: liveTex(PGW, PGH) };
+  pg.A.t.anisotropy = 8; pg.B.t.anisotropy = 8;
+  // la pagina: un foglio diviso in strisce orizzontali, così si può incurvare
+  const sheetGeo = () => { const q = new THREE.PlaneGeometry(MW, MH, 1, NSEG); q.translate(0, -MH / 2, 0); return q; };
+  // cartoncino dietro, pagina sotto (la prossima), pagina sopra (quella che si gira), con il retro
+  mk(rbox(MW + 0.024, MH + 0.03, 0.006, 0.004, 2), new THREE.MeshStandardMaterial({ color: '#2a2a33', roughness: 0.85 }), { parent: mag, pos: [0, -0.004, -0.004], cast: false, dynamic: true });
+  const pageMat = (t) => new THREE.MeshStandardMaterial({ map: t, roughness: 0.62, color: '#ffffff' });
+  const under = mk(sheetGeo(), pageMat(pg.B.t), { parent: top, pos: [0, 0, 0.0012], cast: false, dynamic: true });
+  const backTex = canvasTex(256, 360, (ctx, w, h) => {
+    ctx.fillStyle = '#ece9e2'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(20,20,24,0.08)';
+    for (let y = 18; y < h; y += 26) for (let x = 18 + ((y / 26) % 2) * 13; x < w; x += 26) { ctx.beginPath(); ctx.arc(x, y, 2.2, 0, 7); ctx.fill(); }
+  });
+  const flipG = group(top); flipG.userData.dynamic = true;
+  const frontMat = pageMat(pg.A.t), backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.8, side: THREE.BackSide });
+  for (const m of [frontMat, backMat]) { m.transparent = true; m.depthWrite = true; }
+  const geoF = sheetGeo();
+  const sheet = mk(geoF, frontMat, { parent: flipG, pos: [0, 0, 0.0026], cast: false, dynamic: true });
+  const sheetBack = mk(geoF, backMat, { parent: flipG, pos: [0, 0, 0.0026], cast: false, dynamic: true });
+  for (const o of [under, sheet, sheetBack]) o.userData.noAO = true;
+  // la spirale metallica e il chiodo con il cordino
+  const wire = new THREE.MeshStandardMaterial({ color: '#c9ccd6', metalness: 1, roughness: 0.25 });
+  for (let i = 0; i < 13; i++) mk(torus(0.0085, 0.0014, 6, 16), wire, { parent: top, pos: [-MW / 2 + 0.02 + i * (MW - 0.04) / 12, 0.001, 0.002], rot: [0, Math.PI / 2, 0], cast: false });
+  mk(cyl(0.006, 0.006, 0.02, 12), gold, { parent: top, pos: [0, 0.075, -0.002], rot: [Math.PI / 2, 0, 0], cast: false });
+  for (const s of [-1, 1]) {
+    const len = Math.hypot(0.07, 0.075);
+    mk(cyl(0.0012, 0.0012, len, 6), M.black, { parent: top, pos: [s * 0.035, 0.0375, 0.001], rot: [0, 0, s * Math.atan2(0.07, 0.075)], cast: false });
+  }
+  const magPick = mk(new THREE.BoxGeometry(MW + 0.06, MH + 0.12, 0.08), M.proxy, { parent: mag, pos: [0, 0.02, 0.03], cast: false, receive: false, dynamic: true });
   magPick.userData.noAO = true; magPick.userData.bath = 'mag';
-  // a riposo: chiusa, distesa sul coperchio dello sciacquone
-  const magRest = { p: new THREE.Vector3(WCP[0] - 0.19, 0.856, WCP[1] + 0.04), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0.18, 'YXZ')) };
-  mag.position.copy(magRest.p); mag.quaternion.copy(magRest.q);
-  const magSt = { k: 0, open: 0, i: 0, items: [], imgs: [], busy: false, on: false };
-  magIn.position.x = -MW / 2;
-  function drawCover() {
-    const { ctx, w, h } = cover;
-    ctx.fillStyle = '#1a2a6e'; ctx.fillRect(0, 0, w, h);
-    const im = magSt.imgs[0];
-    if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 34, 170, w - 68, h - 330);
-    else { ctx.fillStyle = '#24378a'; ctx.fillRect(34, 170, w - 68, h - 330); }
-    ctx.fillStyle = '#f3f2ee'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '700 104px Gatega, Fustat, sans-serif'; ctx.fillText('2Buttons', 30, 134);
-    ctx.fillStyle = '#e7b85c'; ctx.font = '600 34px Fustat, system-ui, sans-serif'; ctx.fillText('PORTFOLIO', 34, h - 100);
-    ctx.fillStyle = '#f3f2ee'; ctx.font = '400 26px Fustat, system-ui, sans-serif';
-    ctx.fillText(magSt.items.map((x) => x.name).slice(0, 3).join(' · '), 34, h - 60, w - 68);
-    ctx.fillStyle = '#ff3b47'; ctx.beginPath(); ctx.arc(w - 82, 92, 16, 0, 7); ctx.fill();
-    ctx.fillStyle = '#3461ff'; ctx.beginPath(); ctx.arc(w - 44, 92, 16, 0, 7); ctx.fill();
-    cover.t.needsUpdate = true;
+  const magSt = { on: false, i: -1, f: 0, busy: false, items: [], imgs: [], front: pg.A, back: pg.B };
+  // posa del foglio: angolo alla spirale a, incurvato (la parte bassa anticipa) in proporzione a curl
+  const mPos = geoF.attributes.position;
+  function bendSheet(f) {
+    const e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2; // easeInOut
+    const a = -Math.PI * e, curl = 0.55 * Math.sin(Math.PI * f), lift = 0.012 * Math.sin(Math.PI * f);
+    const seg = MH / NSEG;
+    let y = 0, z = 0;
+    for (let r = 0; r <= NSEG; r++) {
+      // le righe della PlaneGeometry vanno dall'alto (r = 0, alla spirale) verso il basso
+      for (const i of [r * 2, r * 2 + 1]) { mPos.setY(i, y); mPos.setZ(i, z + lift * (r / NSEG)); }
+      const th = a * (1 + curl * (r / NSEG));
+      y -= seg * Math.cos(th); z -= seg * Math.sin(th);
+    }
+    mPos.needsUpdate = true;
+    geoF.computeVertexNormals(); geoF.computeBoundingSphere();
+    const fade = f > 0.72 ? 1 - (f - 0.72) / 0.28 : 1;
+    frontMat.opacity = backMat.opacity = fade;
   }
   function coverFit(ctx, im, x, y, w, h) {
     const s = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / s, sh = h / s;
     ctx.drawImage(im, (im.naturalWidth - sw) / 2, 0, sw, sh, x, y, w, h);
   }
-  // pagina sinistra: la copertina del progetto, a tutta pagina con il numero
-  function drawLeft(P, i) {
-    const { ctx, w, h } = P, it = magSt.items[i];
-    ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
-    if (!it) { P.t.needsUpdate = true; return; }
-    const im = magSt.imgs[i];
-    if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 30, 30, w - 60, h - 190);
-    else { ctx.fillStyle = '#dcdbe4'; ctx.fillRect(30, 30, w - 60, h - 190); }
-    ctx.fillStyle = '#141418'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = '700 96px Gatega, Fustat, sans-serif'; ctx.fillText(String(i + 1).padStart(2, '0'), 30, h - 50);
-    ctx.fillStyle = 'rgba(20,20,24,0.5)'; ctx.font = '500 22px Fustat, system-ui, sans-serif';
-    ctx.fillText(`/ ${String(magSt.items.length).padStart(2, '0')}`, 160, h - 56);
-    P.t.needsUpdate = true;
-  }
-  // pagina destra: nome, tipo e indirizzo del progetto
-  function drawRight(P, i) {
-    const { ctx, w, h } = P, it = magSt.items[i];
-    ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
-    if (!it) { P.t.needsUpdate = true; return; }
+  const dots = (ctx, x, y, r) => { ctx.fillStyle = '#ff3b47'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.fillStyle = '#3461ff'; ctx.beginPath(); ctx.arc(x + r * 2.4, y, r, 0, 7); ctx.fill(); };
+  // una pagina: i = -1 la copertina, altrimenti un progetto
+  function drawPage(P, i) {
+    const { ctx, w, h } = P, n = magSt.items.length;
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = '#d4141f'; ctx.font = '600 22px Fustat, system-ui, sans-serif'; ctx.fillText('2BUTTONS · PORTFOLIO', 40, 70);
-    ctx.fillStyle = '#141418'; ctx.font = '700 64px Gatega, Fustat, sans-serif';
-    const lines = wrap(ctx, it.name, w - 80);
-    lines.forEach((l, k) => ctx.fillText(l, 40, 190 + k * 70));
-    let y = 190 + lines.length * 70 + 20;
-    ctx.fillStyle = '#e7b85c'; ctx.fillRect(40, y, 90, 5); y += 60;
-    ctx.fillStyle = '#3c3c46'; ctx.font = '500 30px Fustat, system-ui, sans-serif'; ctx.fillText(it.kind || '', 40, y); y += 50;
-    ctx.fillStyle = '#2347e0'; ctx.font = '600 28px Fustat, system-ui, sans-serif'; ctx.fillText(it.domain || '', 40, y, w - 80);
-    ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 22px Fustat, system-ui, sans-serif';
-    ctx.fillText(i < magSt.items.length - 1 ? 'tocca per girare pagina →' : 'tocca per chiudere', 40, h - 50);
+    if (i < 0) {
+      ctx.fillStyle = '#16245e'; ctx.fillRect(0, 0, w, h);
+      const im = magSt.imgs[0];
+      if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 36, 200, w - 72, h - 400); else { ctx.fillStyle = '#24378a'; ctx.fillRect(36, 200, w - 72, h - 400); }
+      ctx.fillStyle = '#f3f2ee'; ctx.font = '700 118px Gatega, Fustat, sans-serif'; ctx.fillText('2Buttons', 32, 150);
+      dots(ctx, w - 104, 104, 17);
+      ctx.fillStyle = '#e7b85c'; ctx.font = '600 38px Fustat, system-ui, sans-serif'; ctx.fillText(tx('PORTFOLIO'), 38, h - 140);
+      ctx.fillStyle = 'rgba(243,242,238,0.85)'; ctx.font = '400 27px Fustat, system-ui, sans-serif';
+      ctx.fillText(magSt.items.map((x) => x.name).slice(0, 3).join(' · '), 38, h - 96, w - 76);
+      ctx.fillStyle = 'rgba(243,242,238,0.6)'; ctx.font = '500 24px Fustat, system-ui, sans-serif'; ctx.fillText(tx('tocca per sfogliare ↑'), 38, h - 42);
+    } else {
+      const it = magSt.items[i];
+      ctx.fillStyle = '#f6f4ef'; ctx.fillRect(0, 0, w, h);
+      const im = magSt.imgs[i], ih = Math.round(h * 0.5);
+      if (im && im.complete && im.naturalWidth) coverFit(ctx, im, 30, 30, w - 60, ih); else { ctx.fillStyle = '#dcdbe4'; ctx.fillRect(30, 30, w - 60, ih); }
+      let y = ih + 110;
+      ctx.fillStyle = '#141418'; ctx.font = '700 84px Gatega, Fustat, sans-serif'; ctx.fillText(String(i + 1).padStart(2, '0'), 34, y);
+      ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 24px Fustat, system-ui, sans-serif'; ctx.fillText(`/ ${String(n).padStart(2, '0')}`, 150, y - 6);
+      ctx.fillStyle = '#d4141f'; ctx.font = '600 21px Fustat, system-ui, sans-serif'; ctx.textAlign = 'right'; ctx.fillText(tx('2BUTTONS · PORTFOLIO'), w - 34, y - 8); ctx.textAlign = 'left';
+      y += 72;
+      ctx.fillStyle = '#141418'; ctx.font = '700 56px Gatega, Fustat, sans-serif';
+      const lines = wrap(ctx, it.name, w - 68).slice(0, 2);
+      lines.forEach((l, k) => ctx.fillText(l, 34, y + k * 60));
+      y += lines.length * 60 + 4;
+      ctx.fillStyle = '#e7b85c'; ctx.fillRect(34, y, 84, 5); y += 48;
+      ctx.fillStyle = '#3c3c46'; ctx.font = '500 28px Fustat, system-ui, sans-serif'; ctx.fillText(it.kind || '', 34, y, w - 68); y += 42;
+      ctx.fillStyle = '#2347e0'; ctx.font = '600 26px Fustat, system-ui, sans-serif'; ctx.fillText(it.domain || '', 34, y, w - 68);
+      ctx.fillStyle = 'rgba(20,20,24,0.45)'; ctx.font = '500 22px Fustat, system-ui, sans-serif';
+      ctx.fillText(i < n - 1 ? tx('tocca: pagina dopo ↑') : tx('tocca: si torna alla copertina ↑'), 34, h - 36);
+    }
     P.t.needsUpdate = true;
   }
+  const nextOf = (i) => (i + 1 >= magSt.items.length ? -1 : i + 1);
   function setWork(items) {
     magSt.items = items.slice();
     magSt.imgs = items.map((it, i) => {
       const im = new Image();
-      im.onload = () => { if (i === 0) drawCover(); if (i === magSt.i) drawLeft(pg.L, i); };
+      im.onload = () => { if (i === 0 && magSt.i === -1) drawPage(magSt.front, -1); if (i === magSt.i) drawPage(magSt.front, i); if (i === nextOf(magSt.i)) drawPage(magSt.back, i); };
       im.src = it.cover;
       return im;
     });
-    drawCover(); drawLeft(pg.L, 0); drawRight(pg.R, 0);
+    drawPage(magSt.front, magSt.i); drawPage(magSt.back, nextOf(magSt.i));
   }
+  bendSheet(0);
+  magSt.bend = bendSheet; // per le verifiche: posa del foglio a un punto preciso del giro
 
   /* ---- lavabo e specchio al neon sul fondo ---- */
   const SX = -9.75;
@@ -605,12 +632,19 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       });
       pokeDuck(gsap, 0.3);
     } else if (what === 'duck') {
-      // la paperella fa lo scratch: un giro sul posto, avanti e indietro come un disco
-      sfx?.squeak?.(); setTimeout(() => sfx?.duckScratch?.(), 180);
-      pokeDuck(gsap, 0.55, true);
+      // strizzata: la paperella si schiaccia, fa il suo verso e torna su come la gomma
+      sfx?.squeak?.(0.94 + Math.random() * 0.14);
+      squeezeDuck(gsap, reducedMotion);
     }
     else if (what === 'wc') flush(gsap, sfx);
     else if (what === 'mirror') writeMirror(gsap, sfx);
+  }
+  function squeezeDuck(gsap, reducedMotion = false) {
+    gsap.killTweensOf(duck.scale);
+    if (reducedMotion) return;
+    gsap.timeline()
+      .to(duck.scale, { x: 1.2, y: 0.62, z: 1.16, duration: 0.08, ease: 'power2.out' })
+      .to(duck.scale, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'elastic.out(1.2, 0.28)' });
   }
   function pokeDuck(gsap, hgt, scratch = false) {
     gsap.killTweensOf(duck.position); gsap.killTweensOf(duck.rotation);
@@ -630,8 +664,10 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       .to(water.position, { y: 0.31, duration: 0.9, ease: 'power2.in' }, 0.2)
       .to(water.scale, { x: 1, y: 1.25, duration: 1.0, ease: 'power2.out' }, 1.3)
       .to(water.position, { y: 0.34, duration: 1.0, ease: 'power2.out' }, 1.3)
-      .to(wcLid.rotation, { x: 0, duration: 0.35, ease: 'power2.in' }, 1.9)
-      .to(wcLid.rotation, { x: -1.72, duration: 0.6, ease: 'back.out(1.6)' }, 2.8);
+      .to(wcLid.rotation, { x: 0, duration: 0.45, ease: 'power2.in' }, 1.9)
+      .add(() => sfx?.lid?.(), 2.35)
+      // riapertura senza rimbalzo: con la molla il coperchio entrava nella cassetta
+      .to(wcLid.rotation, { x: LID_OPEN, duration: 0.8, ease: 'power3.out' }, 2.9);
   }
   function writeMirror(gsap, sfx) {
     if (st.fogT >= 0) return;
@@ -654,42 +690,40 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     for (let i = 1; i < n; i++) setTimeout(() => sfx?.tissue?.(), i * 900);
     return gsap.to(rollSt, { p: rollSt.out ? 1 : 0.04, duration: reducedMotion ? 0.01 : rollSt.out ? 3.2 : 2.1, ease: rollSt.out ? 'power1.inOut' : 'power2.inOut' });
   }
-  // la rivista: si prende (vola davanti agli occhi), si apre, si sfoglia; dopo l'ultima pagina torna al suo posto
-  function magTake(gsap, { sfx, reducedMotion = false } = {}) {
-    if (magSt.busy || !magSt.items.length) return;
-    magSt.on = true; magSt.busy = true; magSt.i = 0;
-    drawLeft(pg.L, 0); drawRight(pg.R, 0);
-    const q = reducedMotion ? 0.01 : 1;
-    gsap.timeline({ onComplete: () => { magSt.busy = false; } })
-      .to(magSt, { k: 1, duration: 0.9 * q, ease: 'power3.inOut' })
-      .add(() => sfx?.page?.(), '-=0.1')
-      .to(magSt, { open: 1, duration: 0.7 * q, ease: 'power2.inOut' }, '-=0.15');
+  // la rivista: ci si avvicina (main.js sposta la camera), ogni tocco gira la pagina verso l'alto; ci si allontana
+  function magTake(gsap, { sfx } = {}) {
+    if (magSt.on || !magSt.items.length) return;
+    magSt.on = true;
+    sfx?.page?.();
   }
-  function magPut(gsap, { sfx, reducedMotion = false } = {}) {
+  function magPut(gsap, { sfx } = {}) {
     if (!magSt.on) return;
-    magSt.busy = true;
-    const q = reducedMotion ? 0.01 : 1;
-    gsap.killTweensOf(magSt);
-    gsap.timeline({ onComplete: () => { magSt.busy = false; magSt.on = false; flipP.visible = false; } })
-      .add(() => sfx?.page?.())
-      .to(magSt, { open: 0, duration: 0.5 * q, ease: 'power2.inOut' })
-      .to(magSt, { k: 0, duration: 0.8 * q, ease: 'power3.inOut' }, '-=0.1');
+    magSt.on = false;
   }
   function magNext(gsap, o = {}) {
-    if (magSt.busy) return;
-    if (magSt.i >= magSt.items.length - 1) { magPut(gsap, o); return; }
-    const i = magSt.i, j = i + 1;
+    if (magSt.busy || !magSt.items.length) return;
+    const j = nextOf(magSt.i);
     magSt.busy = true;
-    drawRight(pg.FF, i); drawLeft(pg.FB, j); drawRight(pg.R, j);
-    flipP.visible = true; flipP.rotation.y = 0;
+    // sotto c'è già la pagina dopo (disegnata in anticipo); quella sopra si solleva
+    drawPage(magSt.back, j);
     o.sfx?.page?.();
-    gsap.to(flipP.rotation, {
-      y: -Math.PI, duration: o.reducedMotion ? 0.01 : 0.7, ease: 'power2.inOut',
-      onComplete: () => { drawLeft(pg.L, j); flipP.visible = false; magSt.i = j; magSt.busy = false; },
+    const st = { f: 0 };
+    gsap.to(st, {
+      f: 1, duration: o.reducedMotion ? 0.01 : 0.95, ease: 'none',
+      onUpdate: () => bendSheet(st.f),
+      onComplete: () => {
+        // i ruoli si scambiano: la pagina che era sotto diventa quella sopra, distesa
+        const was = magSt.front; magSt.front = magSt.back; magSt.back = was;
+        frontMat.map = magSt.front.t; under.material.map = magSt.back.t;
+        frontMat.needsUpdate = true; under.material.needsUpdate = true;
+        magSt.i = j; bendSheet(0);
+        drawPage(magSt.back, nextOf(j));
+        magSt.busy = false;
+        o.onDone?.(j);
+      },
     });
   }
 
-  const camQ = new THREE.Quaternion(), held = new THREE.Vector3(), fwd = new THREE.Vector3(), heldQ = new THREE.Quaternion(), tiltQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.08, 0, 0));
   function update(t, dt, renderer, camera) {
     // palline in volo
     let moving = false;
@@ -717,22 +751,6 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     }
     // il rotolo gira mentre la carta esce o rientra
     if (rollSt.p !== rollSt.last) { roll.rotation.x -= ((rollSt.p - rollSt.last) * LTOT) / RR; rollSt.last = rollSt.p; placeStrip(); }
-    // la rivista: tra il coperchio dello sciacquone e davanti agli occhi
-    if (magSt.k > 0.0001 && camera) {
-      camera.getWorldQuaternion(camQ);
-      fwd.set(0, 0, -1).applyQuaternion(camQ);
-      const th = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-      const d = Math.max(MH / 0.66 / (2 * th), (2 * MW) / 0.86 / (2 * th * camera.aspect));
-      held.copy(camera.position).addScaledVector(fwd, d);
-      heldQ.copy(camQ).multiply(tiltQ);
-      const e = magSt.k;
-      mag.position.lerpVectors(magRest.p, held, e);
-      mag.position.y += Math.sin(e * Math.PI) * 0.18;
-      mag.quaternion.slerpQuaternions(magRest.q, heldQ, e);
-    } else if (magSt.k <= 0.0001) { mag.position.copy(magRest.p); mag.quaternion.copy(magRest.q); }
-    magIn.position.x = -MW / 2 * (1 - magSt.open);
-    leftP.rotation.y = Math.PI * (1 - magSt.open);
-    magPick.scale.x = 0.5 + 0.5 * magSt.open;
   }
 
   const picks = [tubPick, duckPick, wcPick, mirrorPick, rollPick, runPick, magPick];
@@ -752,6 +770,8 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
       out: { pos: [B.doorX, 1.6, -0.35], yaw: Math.PI, pitch: -0.04 },
       in: { pos: [B.doorX + 0.05, 1.6, -2.95], yaw: Math.PI + 0.66, pitch: -0.2 },
       roll: { pos: [-9.45, 1.55, -2.72], yaw: Math.PI + 0.95, pitch: -1.06, fov: 52 },
+      // davanti alla rivista appesa sopra il water
+      mag: { pos: [B.x0 + 0.84, MYC + 0.02, MZ], yaw: -Math.PI / 2, pitch: -0.02, fov: 46 },
     },
   };
 }

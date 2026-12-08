@@ -293,7 +293,7 @@ export function buildPark({ scene, root, M, quality, outline }) {
   if (LOGO_URL) new THREE.TextureLoader().load(LOGO_URL, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; logoMat.map = t; logoMat.needsUpdate = true; });
 
   return {
-    group: park, sign, logo, benches,
+    group: park, sky, sign, logo, benches,
     update(t) { wind.value = t; skyMat.uniforms.uTime.value = t; },
   };
 }

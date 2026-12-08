@@ -159,15 +159,22 @@ export default async function (page, shot, ok) {
   await shot('uscita-gioco');
 
 
-  // menu → What we make, poi click 3D sull'anello
+  // menu → Cosa facciamo, poi un tocco sull'ologramma (cambia forma) e un trascinamento (gira)
   await page.click('.js-menu');
   await wait(500);
   await page.click('.menu [data-go="make"]');
   await arrive('make');
   ok('il menu porta all’area scelta', (await active()) === 'make', await active());
-  await click3D(['make', 'items', 1], 0.1);
+  await wait(2500);
+  const hp = await page.evaluate(() => window.__loft.screenOf(window.__loft.holoPick, 0));
+  await page.mouse.click(hp[0], hp[1]);
   await wait(2200);
-  ok('click 3D sull’oggetto cambia categoria e ologramma', await page.evaluate(() => window.__loft.state.cat === 1 && document.querySelector('.js-cat-name').textContent === 'Esperienze di brand'));
+  ok('tocco sull’ologramma: cambia forma e categoria', await page.evaluate(() => window.__loft.state.cat === 1 && document.querySelector('.js-cat-name').textContent === 'Esperienze di brand'));
+  await page.mouse.move(hp[0], hp[1]); await page.mouse.down();
+  for (let i = 1; i <= 6; i++) { await page.mouse.move(hp[0] - i * 45, hp[1]); await wait(60); }
+  await page.mouse.up();
+  await wait(1600);
+  ok('trascinamento lungo sull’ologramma: forma successiva, la camera resta ferma', await page.evaluate(() => window.__loft.state.cat === 2 && window.__loft.nav.active === 2), await page.evaluate(() => window.__loft.state.cat));
   await shot('ologramma-anello');
 
   // Esc torna alla vista d'insieme; click 3D sull'area della scrivania
@@ -230,7 +237,7 @@ export default async function (page, shot, ok) {
   await wait(1500);
   const mixing = await page.evaluate(() => ({ busy: window.__loft.bar.state.busy, field: document.querySelector('.js-drink-field').value, checked: document.querySelector('.js-drink[aria-checked="true"]').textContent.trim() }));
   ok('scegliere un drink lo prepara sul bancone e lo mette nel modulo', mixing.busy && mixing.field === 'Spritz' && mixing.checked === 'Spritz', JSON.stringify(mixing));
-  ok('il menu ha otto cocktail (Hugo Spritz, Margarita, Espresso Martini, Boulevardier, Mojito…) e il barman li prepara con le sue mani', await page.evaluate(() => [...document.querySelectorAll('.js-drink')].map((b) => b.textContent.trim()).join('|') === 'Negroni|Spritz|Gin Tonic|Hugo Spritz|Margarita|Espresso Martini|Boulevardier|Mojito' && window.__loft.barman.root.visible && !!(window.__loft.bar.state.hands.R || window.__loft.bar.state.hands.L)));
+  ok('il menu ha nove cocktail (Hugo Spritz, Margarita, Espresso Martini, Boulevardier, Jack e Coca, Mojito…) e il barman li prepara con le sue mani', await page.evaluate(() => [...document.querySelectorAll('.js-drink')].map((b) => b.textContent.trim()).join('|') === 'Negroni|Spritz|Gin Tonic|Hugo Spritz|Margarita|Espresso Martini|Boulevardier|Jack e Coca|Mojito' && window.__loft.barman.root.visible && !!(window.__loft.bar.state.hands.R || window.__loft.bar.state.hands.L)));
   await shot('bar-preparazione');
   await page.waitForFunction(() => !window.__loft.bar.state.busy, null, { timeout: 40000 }).catch(() => {});
   await wait(600);

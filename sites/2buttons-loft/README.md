@@ -700,6 +700,40 @@ Cosa è cambiato:
 | Jack e Coca | Jack Daniel's, Coca-Cola | lime |
 | Mojito | Bacardí Carta Blanca | lime, zucchero di canna, soda, menta |
 
+## Diciottesima richiesta (testuale)
+
+(con gli screenshot del pavimento, della rivista e dell'area «Cosa facciamo»)
+
+> inotre ci sono dei glitch sul pavimento Queste due aree non funzionano bene. La rivista non dovrebbe aprirsi in quel modo volante, non ha molto senso. Facciamo una cosa più curata: la rivista resta attaccata al muro, quindi ti avvicini, si gira in stile calendario e vediamo.
+>
+> La tavoletta del water si apre, ma c'è un glitch e scompare; deve essere fatta meglio. Se strizzi la paperella, deve fare il rumore della paperella.
+>
+> Tutta la parte di prodotto deve essere migliorata. Cliccarci sopra non ha molto senso e non è bello; diamo un nuovo impatto a questa parte.
+> Altra cosa fondamentale: mi piace molto l'intro, ma ci mancano i suoni per tutti i vari, per l'uscita, quindi il nome. Sul loft è molto bello, ma in realtà servirebbe anche per quelli precedenti e successivi.
+
+Cosa è cambiato:
+- **Pavimento.** Il glitch era il parco riflesso nel pavimento lucido (alberi e prato «dentro» le piastrelle). Nel
+  riflesso ora entra solo l'interno del loft e il cielo; il riflesso è quasi nullo guardando dall'alto e resta solo
+  di radente, come su un pavimento vero (`reflect.js`, fresnel più stretto).
+- **Rivista a calendario.** Non vola più: è appesa al muro del bagno con un chiodo e una spirale dorata. Ci si
+  avvicina con un clic (la camera le va davanti), ogni tocco gira la pagina verso l'alto come un calendario da muro,
+  con la carta che si curva mentre passa. Copertina, poi i dodici progetti del portfolio (immagine, numero, nome,
+  tipo e dominio), poi si torna alla copertina e ci si allontana. Un clic fuori dalla rivista o Esc riportano alla
+  stanza.
+- **Tavoletta del water.** Il coperchio aperto finiva dentro la cassetta e spariva: ora ha il perno più avanti, sta
+  in piedi davanti alla cassetta mostrando il lato bianco, si chiude con un colpo prima dello sciacquone e si riapre.
+- **Paperella.** Strizzata si schiaccia e torna su con un rimbalzo, con il verso vero di una paperella di gomma
+  (`media/sfx/duck.mp3`, ElevenLabs).
+- **Cosa facciamo.** Gli oggetti sugli scaffali non si cliccano più: il protagonista è l'ologramma, più grande, che
+  ora poggia sul plinto e si prende in mano. Trascinato gira (e continua a girare per inerzia), lanciato con forza o
+  trascinato a lungo passa alla forma accanto, un tocco cambia forma. Al cambio la luce esplode dal centro e si
+  ricompone, un'onda parte dall'anello del plinto, con un suono proprio per ognuna delle quattro forme. Il puntatore
+  dentro l'ologramma scosta i punti come una mano nella luce. Le quattro categorie stanno attorno all'ologramma
+  (non più sugli oggetti degli scaffali); la camera lo inquadra all'altezza degli occhi, su desktop e telefono.
+- **Suoni dell'intro.** Ogni scheda del film ha il suo ingresso e la sua uscita (non solo il nome del loft): un
+  colpo all'apparire, un fruscio all'uscita, i due «pop» dei bottoni rosso e blu, e un suono di partenza quando il
+  drone parte (`media/sfx/card.mp3`, `cardOut.mp3`, `pop.mp3`, `go.mp3`).
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.

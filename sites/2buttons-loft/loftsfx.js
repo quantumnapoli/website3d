@@ -80,6 +80,12 @@ export function droneLoop() {
   const l = loop(k, { f: 180, q: 1.2, wet: 0.1 }); l.set(0.03, 240);
   return l;
 }
+// le schede del film: una folata che atterra su un colpo basso (entrata), una folata che svanisce (uscita),
+// i due quadratini dei nomi che spuntano, la salita con l'impatto su "Si parte"
+export function card(gain = 0.36) { const k = K(); if (!k) return; sm(k, 'card', { gain, wet: 0.32, jitter: 0.02 }); }
+export function cardOut(gain = 0.26) { const k = K(); if (!k) return; sm(k, 'cardOut', { gain, wet: 0.35, jitter: 0.04 }); }
+export function pop(p = 0, rate = 1) { const k = K(); if (!k) return; if (sm(k, 'pop', { gain: 0.3, p, wet: 0.25, rate, jitter: 0 })) return; ping(k, k.t, 520 * rate, 0.12, 0.05, p, 0.3); }
+export function go() { const k = K(); if (!k) return; sm(k, 'go', { gain: 0.42, wet: 0.3, jitter: 0 }); }
 export function buildUp() { const k = K(); if (!k) return; sm(k, 'build', { gain: 0.42, wet: 0.25, jitter: 0 }); }
 
 /* ---------------- interfaccia ---------------- */
@@ -343,6 +349,8 @@ export function paper() {
 
 /* ---------------- il bagno segreto ---------------- */
 // scatto del meccanismo dietro il libro rosso
+// il coperchio del water che si chiude: un colpo sordo di ceramica
+export function lid() { const k = K(); if (!k) return; thud(k, k.t, 150, 75, 0.12, 0.12, 0.2); clank(k, k.t, 900, 0.05, 0.02); }
 export function latch() { const k = K(); if (!k) return; clank(k, k.t, 1900, 0.06, 0.05); thud(k, k.t + 0.01, 180, 70, 0.08, 0.1); burst(k, k.t + 0.05, 900, 3, 0.03, 0.04); }
 // la libreria che gira sul cardine: cigolio a scatti, sempre più lento, sopra un legno che sfrega
 export function creak() {
@@ -381,9 +389,10 @@ export function codeNo() {
   const k = K(); if (!k) return;
   [0, 0.17].forEach((d) => ping(k, k.t + d, 165, 0.14, 0.06, 0, 0.1, 'sawtooth'));
 }
-// la paperella di gomma
-export function squeak() {
-  const k = K(); if (!k) return; if (sm(k, 'squeak', { gain: 0.24, p: 0.1 })) return;
+// la paperella di gomma, strizzata: il suo verso (più acuto se la stretta è più forte)
+export function squeak(rate = 1) {
+  const k = K(); if (!k) return; if (sm(k, 'duck', { gain: 0.5, p: 0.1, rate, jitter: 0.06 })) return;
+  if (sm(k, 'squeak', { gain: 0.3, p: 0.1, rate })) return;
   zap(k, k.t, 1150, 1900, 0.09, 0.05, 'triangle', 0.1, 0.25);
   zap(k, k.t + 0.09, 1900, 1250, 0.16, 0.045, 'triangle', 0.1, 0.3);
   burst(k, k.t, 2500, 2, 0.2, 0.012, 0.1, 0.2);
@@ -414,7 +423,6 @@ export function occupied(who = 'massimo') {
 }
 export function tissue() { const k = K(); if (!k) return; sm(k, 'paper', { gain: 0.3, wet: 0.1, jitter: 0.06 }) || burst(k, k.t, 3200, 0.8, 0.5, 0.05, 0, 0.1, 'highpass'); }
 export function page() { const k = K(); if (!k) return; sm(k, 'page', { gain: 0.26, wet: 0.1, jitter: 0.05 }) || burst(k, k.t, 2600, 0.8, 0.25, 0.05, 0, 0.1, 'highpass'); }
-export function duckScratch() { const k = K(); if (!k) return; sm(k, 'scratch', { gain: 0.3, wet: 0.2, rate: 1.4, dur: 0.7 }); }
 export function squeakGlass() {
   const k = K(); if (!k) return;
   [0, 0.3, 0.62, 0.95].forEach((d, i) => zap(k, k.t + d, 1700 + i * 140, 2300 + i * 120, 0.18, 0.018, 'sine', 0, 0.3));
@@ -433,6 +441,21 @@ export function holoOut() {
   const k = K(); if (!k) return;
   zap(k, k.t, 600, 70, 0.45, 0.03, 'sawtooth', 0, 0.3);
   k.hiss(k.t, 5000, 500, 0.35, 0.025 * G, 0, 1, 0.3);
+}
+// l'ologramma di "Cosa facciamo" cambia forma: un risucchio, un colpo morbido e una scia di cristallo
+export function holoMorph(n = 0) {
+  const k = K(); if (!k) return;
+  zap(k, k.t, 140, 900, 0.5, 0.03, 'sawtooth', 0, 0.45);
+  k.hiss(k.t, 1200, 6500, 0.55, 0.022 * G, 0, 0.8, 0.5);
+  thud(k, k.t + 0.12, 110, 48, 0.22, 0.09);
+  const base = [523.25, 587.33, 659.25, 783.99][n % 4];
+  [1, 1.5, 2, 3].forEach((m, i) => bell(k, k.t + 0.28 + i * 0.06, base * m, 0.8, 0.014, (i - 1.5) * 0.5, 0.7));
+}
+// la mano afferra la luce: un fruscio elettrico breve
+export function holoGrab() {
+  const k = K(); if (!k) return;
+  k.hiss(k.t, 3000, 5200, 0.18, 0.018 * G, 0, 0.5, 0.2);
+  zap(k, k.t, 420, 760, 0.12, 0.012, 'sine', 0, 0.3);
 }
 // il segnale salta: due scatti digitali
 export function holoGlitch() {

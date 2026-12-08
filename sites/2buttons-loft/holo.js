@@ -57,10 +57,12 @@ export function createHolo({ count = 4000, color = '#ff3b47' } = {}) {
     uniforms: {
       uFrom: { value: 0 }, uTo: { value: 0 }, uT: { value: 1 }, uTime: { value: 0 },
       uColor: { value: new THREE.Color(color) }, uPx: { value: 1 }, uAlpha: { value: 1 }, uHover: { value: 0 },
+      uPtr: { value: new THREE.Vector3(0, -9, 0) }, uPtrK: { value: 0 }, uBurst: { value: 0 },
     },
     vertexShader: /* glsl */`
       attribute vec3 p0; attribute vec3 p1; attribute vec3 p2; attribute vec3 p3; attribute float seed;
       uniform float uFrom; uniform float uTo; uniform float uT; uniform float uTime; uniform float uPx; uniform float uHover;
+      uniform vec3 uPtr; uniform float uPtrK; uniform float uBurst;
       varying float vA; varying float vScan;
       vec3 pick(float i){ return i < 0.5 ? p0 : i < 1.5 ? p1 : i < 2.5 ? p2 : p3; }
       void main(){
@@ -75,11 +77,18 @@ export function createHolo({ count = 4000, color = '#ff3b47' } = {}) {
         // respiro e piccole scosse da ologramma
         p += 0.006 * vec3(sin(uTime * 3.0 + seed * 40.0), cos(uTime * 2.3 + seed * 17.0), sin(uTime * 2.7 + seed * 9.0));
         p *= 1.0 + uHover * 0.06;
+        // il puntatore scosta i punti come una mano dentro la luce
+        vec3 dp = p - uPtr; float dl = length(dp);
+        float push = uPtrK * smoothstep(0.34, 0.0, dl);
+        p += (dp / max(dl, 1e-3)) * push * (0.12 + seed * 0.1);
+        // lo scoppio: al cambio di forma tutto si apre dal centro e poi si ricompone
+        vec3 bd = p - vec3(0.0, 0.45, 0.0);
+        p += normalize(bd + vec3(1e-3)) * uBurst * (0.25 + seed * 0.75);
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = min((1.4 + seed * 1.8) * uPx * (9.0 / -mv.z), 5.0 * uPx);
+        gl_PointSize = min((1.4 + seed * 1.8) * uPx * (9.0 / -mv.z) * (1.0 + uHover * 0.5), 5.0 * uPx);
         vScan = fract(p.y * 9.0 - uTime * 0.8);
-        vA = 0.55 + 0.45 * seed;
+        vA = (0.55 + 0.45 * seed) * (1.0 + uBurst * 0.8 + push * 1.5);
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uColor; uniform float uAlpha; varying float vA; varying float vScan;
@@ -106,14 +115,34 @@ export function createHolo({ count = 4000, color = '#ff3b47' } = {}) {
         gl_FragColor = vec4(uColor * a * 1.5, a);
       }`,
   });
-  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 1.2, 48, 1, true), coneMat);
-  cone.position.y = 0.6 - 0.92;
+  // la base della forma sta appena sopra l'anello del plinto (BASE sotto l'origine): il cono parte da lì
+  const BASE = -0.075;
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.22, 1.2, 48, 1, true), coneMat);
+  cone.position.y = BASE + 0.6;
 
+  // onda d'urto: un anello sottile che parte dal plinto e si allarga quando la forma cambia
+  const waveMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uColor: mat.uniforms.uColor, uA: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */`
+      uniform vec3 uColor; uniform float uA; varying vec2 vUv;
+      void main(){ float a = smoothstep(0.0, 0.5, vUv.y) * smoothstep(1.0, 0.5, vUv.y) * uA; gl_FragColor = vec4(uColor * 2.0 * a, a); }`,
+  });
+  const wave = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.0, 96, 1), waveMat);
+  wave.rotation.x = -Math.PI / 2; wave.position.y = BASE + 0.004; wave.visible = false;
+  wave.userData.noAO = true;
+  // la forma gira su un perno proprio: si trascina, si lancia e rallenta (inerzia)
+  const spin = new THREE.Group();
+  spin.add(points);
   const group = new THREE.Group();
-  group.add(points, cone);
+  group.add(spin, cone, wave);
 
   let current = 0;
   const state = { t: 1 };
+  const rot = { yaw: 0, vel: 0, held: false, last: -1, scale: 1 };
+  const burstS = { v: 0 }, waveS = { r: 0.2, a: 0 };
+  const tmp = new THREE.Vector3();
   return {
     group,
     get index() { return current; },
@@ -128,12 +157,41 @@ export function createHolo({ count = 4000, color = '#ff3b47' } = {}) {
       state.t = 0;
       gsap.to(state, { t: 1, duration: 1.6, ease: 'power2.inOut', onUpdate: () => { mat.uniforms.uT.value = state.t; } });
     },
-    update(t, px, color, hover = 0) {
+    /** Il puntatore nello spazio del mondo (o null): i punti vicini si scostano. */
+    setPointer(world) {
+      if (!world) { mat.uniforms.uPtrK.value += (0 - mat.uniforms.uPtrK.value) * 0.15; return; }
+      points.worldToLocal(tmp.copy(world));
+      mat.uniforms.uPtr.value.lerp(tmp, mat.uniforms.uPtrK.value < 0.05 ? 1 : 0.35);
+      mat.uniforms.uPtrK.value += (1 - mat.uniforms.uPtrK.value) * 0.2;
+    },
+    /** Trascinamento: da (radianti) di rotazione in dt secondi. */
+    drag(da, dt = 1 / 60) {
+      rot.held = true; rot.yaw += da;
+      rot.vel += (da / Math.max(1 / 240, dt) - rot.vel) * 0.45;
+    },
+    release() { rot.held = false; rot.vel = Math.max(-14, Math.min(14, rot.vel)); },
+    get velocity() { return rot.vel; },
+    /** Scoppio di particelle e onda d'urto (al cambio di forma voluto da chi guarda). */
+    burst(gsap) {
+      if (!gsap) return;
+      gsap.killTweensOf(burstS); gsap.killTweensOf(waveS);
+      gsap.timeline().to(burstS, { v: 1, duration: 0.16, ease: 'power2.out' }).to(burstS, { v: 0, duration: 1.3, ease: 'power3.inOut' });
+      wave.visible = true;
+      gsap.fromTo(waveS, { r: 0.25, a: 0.9 }, { r: 2.2, a: 0, duration: 1.1, ease: 'expo.out', onComplete: () => { wave.visible = false; } });
+    },
+    update(t, px, color, hover = 0, active = 0) {
+      const dt = rot.last < 0 ? 0 : Math.min(0.1, t - rot.last); rot.last = t;
       mat.uniforms.uTime.value = t;
       mat.uniforms.uPx.value = px;
       mat.uniforms.uColor.value.copy(color);
       mat.uniforms.uHover.value += (hover - mat.uniforms.uHover.value) * 0.1;
-      group.rotation.y = t * 0.35;
+      mat.uniforms.uBurst.value = burstS.v;
+      // giro lento di base; la spinta della mano si somma e si spegne piano
+      if (!rot.held) { rot.yaw += (0.35 + rot.vel) * dt; rot.vel *= Math.exp(-dt * 1.6); }
+      spin.rotation.y = rot.yaw;
+      rot.scale += (1 + active * 0.3 - rot.scale) * Math.min(1, dt * 3);
+      spin.scale.setScalar(rot.scale);
+      wave.scale.setScalar(waveS.r); waveMat.uniforms.uA.value = waveS.a;
     },
   };
 }

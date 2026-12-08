@@ -342,6 +342,8 @@ body { font: 400 16px/1.55 var(--font); background: var(--stage); }
 .is-free body { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .is-free.is-dragging body { cursor: grabbing; }
 .is-free.is-picking body { cursor: pointer; }
+.is-free.is-picking.is-holo body { cursor: grab; }
+.is-free.is-grabbing body, .is-grabbing body { cursor: grabbing; }
 .is-free .panel__card, .is-free .menu, .is-free .bar { cursor: auto; user-select: text; -webkit-user-select: text; }
 .is-free .panel__card { touch-action: pan-y; overscroll-behavior: contain; }
 .bar__walk i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; transition: background .3s, border-color .3s; }

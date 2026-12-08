@@ -35,7 +35,7 @@ translateDom();
 const STOPS = [
   { id: 'intro', label: tx('Il loft'), pos: [4.2, 10.8, 19.5], look: [0.2, 0.9, -0.6], fov: 30, panel: 0 },
   { id: 'mind', label: tx('La mente'), pos: [-3.3, 2.75, 4.6], look: [-7.0, 1.0, 1.4], fov: 38, panel: 1 },
-  { id: 'make', label: tx('Cosa facciamo'), pos: [-2.9, 2.35, -0.1], look: [-5.35, 1.8, -4.9], fov: 42, panel: 1 },
+  { id: 'make', label: tx('Cosa facciamo'), pos: [-2.75, 2.0, -0.75], look: [-4.95, 1.6, -3.75], fov: 40, panel: 1, m: { pos: [-3.05, 2.2, -0.75], look: [-4.75, 1.72, -3.65], fov: 56 } },
   { id: 'strategy', label: tx('La strategia'), pos: [2.9, 2.15, 1.7], look: [-0.35, 1.5, -4.3], fov: 40, panel: 1, m: { pos: [0.9, 2.6, 4.3], fov: 52 } },
   { id: 'method', label: tx('Il metodo'), pos: [5.75, 3.6, 7.0], look: [5.15, 0.62, 3.2], fov: 40, panel: 1, m: { pos: [6.36, 4.8, 8.7], look: [5.58, 0.62, 3.2], fov: 62 } },
   { id: 'work', label: 'Portfolio', pos: [4.9, 2.35, 2.5], look: [5.75, 1.75, -5.3], fov: 40, panel: 1, m: { pos: [4.75, 2.6, 2.35], fov: 62 } },
@@ -558,6 +558,11 @@ async function start() {
   for (const [k, z] of Object.entries(Z)) for (const o of z.picks || []) zoneOf.set(o, k);
   const allPicks = [...zoneOf.keys()];
   const bath = loft.bath;
+  // l'ologramma di "Cosa facciamo" si afferra: un cilindro invisibile attorno alla luce
+  const holoPick = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.35, 20), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  holoPick.position.y = 0.42; holoPick.userData.noAO = true; holoPick.userData.holo = true;
+  holo.group.add(holoPick);
+  zoneOf.set(holoPick, 'make'); allPicks.push(holoPick);
   zoneOf.set(bath.bookPick, 'make'); allPicks.push(bath.bookPick);
   zoneOf.set(bath.keyPick, 'make'); allPicks.push(bath.keyPick);
   zoneOf.set(bath.signPick, 'make'); allPicks.push(bath.signPick);
@@ -587,8 +592,10 @@ async function start() {
   }
   // le aree intere si cliccano solo da lontano (vista d'insieme), da vicino si cliccano gli oggetti
   const overview = () => !rig.st.walk && rig.cur.r > 7.5;
+  const MAG_OUT = new THREE.Object3D(); MAG_OUT.userData.bath = 'magOut'; // fuori dalla scena: solo un bersaglio per il clic
   function hit(cx, cy) {
-    if (bathM.on) { if (!bathM.ready) return null; if (bath.magSt.on) return bath.magPick; const b = hitIn(bath.picks, cx, cy); return b ? b.o : null; }
+    // davanti alla rivista: sulla rivista si gira pagina, fuori ci si allontana
+    if (bathM.on) { if (!bathM.ready) return null; if (bath.magSt.on) return hitIn([bath.magPick], cx, cy) ? bath.magPick : MAG_OUT; const b = hitIn(bath.picks, cx, cy); return b ? b.o : null; }
     if (djM.on) { const c = hitIn(Z.bar.djControls, cx, cy); if (c) return c.o; }
     // al cabinato i tasti vengono prima di Guglielmo, che ci sta accanto con le mani sui comandi
     if (nav.active === IDX.lab) { const l = hitIn(Z.lab.buttons, cx, cy); if (l) return l.o; }
@@ -602,8 +609,8 @@ async function start() {
   // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
   const tip = $('.tip');
   // l'oggetto che si gonfia al passaggio del puntatore. Il flipper no: è grande e, gonfiandosi, usciva dall'inquadratura
-  const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (proxyOf.has(o) || o === Z.lab.pinPick || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
-  const BATH_TIPS = { tub: tx('Tuffa le mani nelle palline'), duck: tx('Strizza la paperella'), wc: tx('Tira lo sciacquone'), mirror: tx('Appanna lo specchio'), roll: tx('Srotola i crediti'), mag: tx('Sfoglia la rivista') };
+  const visualOf = (o) => o === MAG_OUT || o === holoPick || o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (proxyOf.has(o) || o === Z.lab.pinPick || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
+  const BATH_TIPS = { tub: tx('Tuffa le mani nelle palline'), duck: tx('Strizza la paperella'), wc: tx('Tira lo sciacquone'), mirror: tx('Appanna lo specchio'), roll: tx('Srotola i crediti'), mag: tx('Sfoglia la rivista'), magOut: tx('Torna alla stanza') };
   function tipText(o) {
     if (o.userData.bath === 'mag' && bath.magSt.on) return tx('Gira pagina');
     if (o.userData.bath === 'roll' && bath.rollSt.out) return tx('Riavvolgi i crediti');
@@ -620,7 +627,8 @@ async function start() {
     if (o.userData.bathDoor) return bath.st.occ && bath.st.occ !== 'user' ? tx('Occupato: bussa') : bath.st.unlocked ? tx('Entra nel bagno') : tx('Digita il codice');
     if (holdOf.has(o)) return '';
     if (z === 'mind') return tx('Esegui il codice');
-    if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || tx('Cosa facciamo');
+    if (o === holoPick) return tx('Trascinalo per farlo girare, toccalo per cambiare forma');
+    if (z === 'make') return tx('Cosa facciamo');
     if (z === 'strategy') return o === Z.strategy.lamp.userData.bulb ? tx('Accendi la lampada') : o.userData.mood === 'blue' ? tx('Atmosfera blu') : tx('Atmosfera rossa');
     if (z === 'bar') return o === Z.bar.djPick ? tx('Metti un disco') : o.userData.bottle ? INGREDIENTS[o.userData.bottle.userData.key].name : tx('Prepara un {x}', { x: DRINKS[state.drink].name });
     if (z === 'work') return tx('Progetto successivo');
@@ -637,6 +645,7 @@ async function start() {
     if (hovered) bump(visualOf(hovered), 1);
     hovered = o;
     root.classList.toggle('is-picking', !!o);
+    root.classList.toggle('is-holo', o === holoPick);
     if (o) { bump(visualOf(o), o.userData.ball ? 1.12 : 1.05); lsfx.hover3D(); }
     const zid = o && (proxyOf.get(o) || zoneOf.get(o));
     pins.forEach((p) => p.el.classList.toggle('is-hover', p.id === zid));
@@ -648,7 +657,7 @@ async function start() {
 
   // gesti: trascina = ruota, destro / Maiusc / due dita = sposta, rotella / pinch = avvicina, doppio clic = vai lì
   const ptrs = new Map();
-  let drag = null, lastMove = null, lastTap = 0;
+  let drag = null, lastMove = null, lastTap = 0, ptrNow = null;
   const fling = { on: false, vx: 0, vy: 0, ts: 0 };
   const learnedSet = new Set();
   function learned(k) {
@@ -660,7 +669,7 @@ async function start() {
     return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   };
   window.addEventListener('pointermove', (e) => {
-    lastMove = e;
+    lastMove = e; ptrNow = isUI(e.target) ? null : e;
     if (hold.i >= 0) {
       // col dito: se si sposta prima che i ricordi si aprano, è un gesto della camera
       if (hold.touch && !hold.open && Math.hypot(e.clientX - hold.sx, e.clientY - hold.sy) > 12) holdRelease(true);
@@ -710,6 +719,7 @@ async function start() {
       const o = hit(e.clientX, e.clientY);
       // 0) la console DJ: fader, manopole, tasti e dischi si toccano e si trascinano direttamente nel 3D
       if (o && o.userData.djc && djM.on) { stopTour(); interrupt(); djDown(e, o); return; }
+      if (o === holoPick && (nav.active === IDX.make || near(o))) { stopTour(); interrupt(); holoDown(e); return; }
       if (o && holdOf.has(o) && canHold(o)) { stopTour(); holdPress(holdOf.get(o), o, e.clientX, e.clientY, e.pointerType === 'touch'); return; }
       // 2) il biliardo: si preme sul panno e si tira indietro
       if (atTable() && pool.ready() && !e.shiftKey) {
@@ -795,7 +805,7 @@ async function start() {
     if (o.userData.bath) {
       lsfx.pick3D();
       const w = o.userData.bath;
-      if (w === 'roll') bathRoll(); else if (w === 'mag') bathMag(); else bath.poke(w, gsap, { sfx: lsfx, reducedMotion, t: bathM.t });
+      if (w === 'roll') bathRoll(); else if (w === 'mag') bathMag(); else if (w === 'magOut') magClose(); else bath.poke(w, gsap, { sfx: lsfx, reducedMotion, t: bathM.t });
       return;
     }
     if (o.userData.wcBtn) { lsfx.pick3D(); wcCall(o.userData.wcBtn); return; }
@@ -815,7 +825,7 @@ async function start() {
     loadZone(id);
     if (holdOf.has(o)) focusScreen(o);
     else if (id === 'mind') runCode();
-    else if (id === 'make') { const i = Z.make.items.indexOf(o.userData.item); if (i >= 0) selectCat(i); }
+    else if (id === 'make' && o === holoPick) holoTap();
     else if (id === 'strategy') {
       if (o === Z.strategy.lamp.userData.bulb) toggleLamp();
       else if (o.userData.mood) setMood(o.userData.mood, o);
@@ -855,6 +865,8 @@ async function start() {
     state.cat = i;
     holo.morph(i, gsap, { instant: reducedMotion });
     if (fromAuto) return;
+    if (!reducedMotion) holo.burst(gsap);
+    lsfx.holoMorph?.(i);
     catTabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
     const c = CATS[i];
     const name = $('.js-cat-name'), text = $('.js-cat-text'), num = $('.js-cat-num');
@@ -868,6 +880,38 @@ async function start() {
       gsap.to(it.position, { y: it.userData.home.y + (on ? 0.12 : 0), duration: 0.8, ease: 'expo.out' });
       gsap.to(it.rotation, { y: on ? Math.PI * 2 : 0, duration: on && !reducedMotion ? 1.4 : 0.01, ease: 'expo.out' });
     });
+  }
+  // l'ologramma si prende in mano: trascinato gira e, lanciato con forza, passa alla forma accanto; un tocco la cambia
+  const holoD = { id: -1, x: 0, sx: 0, ts: 0, moved: 0 };
+  function holoTap() { selectCat(state.cat + 1); }
+  function holoDown(e) {
+    holoD.id = e.pointerId; holoD.x = holoD.sx = e.clientX; holoD.ts = e.timeStamp; holoD.moved = 0;
+    root.classList.add('is-grabbing'); setHover(null);
+    lsfx.holoGrab?.();
+    window.addEventListener('pointermove', holoMove);
+    window.addEventListener('pointerup', holoUp);
+    window.addEventListener('pointercancel', holoUp);
+  }
+  function holoMove(e) {
+    if (e.pointerId !== holoD.id) return;
+    const dx = e.clientX - holoD.x, dt = Math.max(1, e.timeStamp - holoD.ts) / 1000;
+    holoD.x = e.clientX; holoD.ts = e.timeStamp; holoD.moved += Math.abs(dx);
+    holo.drag((dx / Math.min(innerWidth, 900)) * Math.PI * 2.2, dt);
+  }
+  function holoUp(e) {
+    if (e.pointerId !== holoD.id) return;
+    holoD.id = -1;
+    if (e.pointerType !== 'mouse') ptrNow = null;
+    window.removeEventListener('pointermove', holoMove);
+    window.removeEventListener('pointerup', holoUp);
+    window.removeEventListener('pointercancel', holoUp);
+    root.classList.remove('is-grabbing');
+    holo.release();
+    if (e.type === 'pointercancel') return;
+    if (holoD.moved < 8) { lsfx.pick3D(); holoTap(); return; }
+    // un lancio deciso o un trascinamento lungo: forma successiva (verso sinistra) o precedente (verso destra)
+    const total = e.clientX - holoD.sx, v = holo.velocity;
+    if (Math.abs(v) > 5 || Math.abs(total) > Math.min(innerWidth, 900) * 0.28) selectCat(state.cat + (total < 0 ? 1 : -1));
   }
   catTabs.forEach((b, k) => {
     b.addEventListener('click', () => selectCat(k));
@@ -1243,8 +1287,17 @@ async function start() {
     bath.rollToggle(gsap, { sfx: lsfx, reducedMotion });
     bathMove(out ? bath.view.roll : bath.view.in, out ? 1.3 : 1.1);
   }
+  // la rivista appesa: il primo tocco avvicina la camera, poi ogni tocco gira la pagina all'insù come un calendario;
+  // tornati alla copertina (o con Esc) la camera torna a guardare la stanza
+  const magView = () => (innerWidth < innerHeight ? { ...bath.view.mag, fov: 64 } : bath.view.mag);
+  function magClose() {
+    if (!bath.magSt.on) return;
+    bath.magPut(gsap, { sfx: lsfx, reducedMotion });
+    if (bathM.on) bathMove(bath.view.in, 1.1);
+  }
   function bathMag() {
-    if (!bath.magSt.on) bath.magTake(gsap, { sfx: lsfx, reducedMotion }); else bath.magNext(gsap, { sfx: lsfx, reducedMotion });
+    if (!bath.magSt.on) { bath.magTake(gsap, { sfx: lsfx, reducedMotion }); bathMove(magView(), 1.2); live.textContent = tx('La rivista: tocca per girare pagina'); return; }
+    bath.magNext(gsap, { sfx: lsfx, reducedMotion, onDone: (j) => { if (j === -1) setTimeout(magClose, 700); } });
   }
   bath.setWork([...WORK, ...LAB]);
 
@@ -1369,7 +1422,7 @@ async function start() {
   // dentro il bagno la tastiera serve solo per uscire
   window.addEventListener('keydown', (e) => {
     if (!bathM.on) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (bath.magSt.on) bath.magPut(gsap, { sfx: lsfx, reducedMotion }); else exitBath(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (bath.magSt.on) magClose(); else exitBath(); return; }
     if (e.target.closest && e.target.closest('button, a, input')) return;
     if (/^Arrow/.test(e.code) && bathM.ready) { e.preventDefault(); e.stopImmediatePropagation(); bathDrag(e.code === 'ArrowLeft' ? 0.06 : e.code === 'ArrowRight' ? -0.06 : 0, e.code === 'ArrowUp' ? -0.04 : e.code === 'ArrowDown' ? 0.04 : 0); return; }
     if (/^(Arrow|Page|Digit|Key[WASDQE])/.test(e.code) || e.key === ' ' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -2307,6 +2360,17 @@ async function start() {
   stage.onResize(() => { computePoses(); fitMaxR(); });
 
   /* ---------------- ciclo per frame ---------------- */
+  // la mano dentro l'ologramma: il puntatore si proietta sul piano verticale che passa per il suo asse
+  const hpPlane = new THREE.Plane(), hpN = new THREE.Vector3(), hpC = new THREE.Vector3(), hpP = new THREE.Vector3();
+  function holoPointer(on) {
+    const ev = ptrNow;
+    if (!on || !ev || ev.pointerType !== 'mouse' && holoD.id < 0 || hold.i >= 0) { holo.setPointer(null); return; }
+    holo.group.localToWorld(hpC.set(0, 0.42, 0));
+    hpN.copy(camera.position).sub(hpC).setY(0).normalize();
+    hpPlane.setFromNormalAndCoplanarPoint(hpN, hpC);
+    if (!rayAt(ev.clientX, ev.clientY).ray.intersectPlane(hpPlane, hpP) || hpP.distanceTo(hpC) > 1.1) { holo.setPointer(null); return; }
+    holo.setPointer(hpP);
+  }
   const tmpV = new THREE.Vector3();
 
   /* ---------------- HUD: i richiami seguono i loro oggetti ---------------- */
@@ -2317,11 +2381,18 @@ async function start() {
   const objAt = (o, x = 0, y = 0, z = 0) => (o ? o.localToWorld(aV.set(x, y, z)) : null);
   const headAt = (person, up = 0.3) => { const h = person.userData.rig.head; h.updateWorldMatrix(true, false); return aV.set(0, 0.1 + up, 0).applyMatrix4(h.matrixWorld); };
   const ballAt = (step) => { const b = pool.balls.find((x) => x.step === step); return b && b.on ? b.mesh.getWorldPosition(aV) : null; };
+  // quattro punti su un arco attorno all'ologramma, nel piano dello schermo
+  const ORB = [[-0.5, 0.42], [0.5, 0.42], [0.5, -0.3], [-0.5, -0.3]];
+  const orbR = new THREE.Vector3(), orbU = new THREE.Vector3();
+  const orbAt = (i) => {
+    const c = holo.group.localToWorld(aV.set(0, 0.6, 0));
+    orbR.setFromMatrixColumn(camera.matrixWorld, 0); orbU.setFromMatrixColumn(camera.matrixWorld, 1);
+    return c.addScaledVector(orbR, ORB[i][0]).addScaledVector(orbU, ORB[i][1]);
+  };
   const ANCHOR = {
     'mind.code': () => objAt(Z.mind.monitors[0], 0.27, 0.06, 0), 'mind.preview': () => objAt(Z.mind.monitors[1], -0.27, 0.06, 0),
     'mind.person': () => headAt(Z.mind.person, 0.16),
-    'make.item0': () => objAt(Z.make.items[0], 0, 0.3, 0), 'make.item1': () => objAt(Z.make.items[1], 0, 0.3, 0),
-    'make.item2': () => objAt(Z.make.items[2], 0, 0.3, 0), 'make.item3': () => objAt(Z.make.items[3], 0, 0.3, 0),
+    'make.orb0': () => orbAt(0), 'make.orb1': () => orbAt(1), 'make.orb2': () => orbAt(2), 'make.orb3': () => orbAt(3),
     'strategy.red': () => objAt(Z.strategy.buttons[0]), 'strategy.blue': () => objAt(Z.strategy.buttons[1]),
     'strategy.board': () => objAt(Z.strategy.board, -0.3, 0, 0), 'strategy.person': () => headAt(Z.strategy.person, 0.16),
     'method.ball0': () => ballAt(0), 'method.ball1': () => ballAt(1), 'method.ball2': () => ballAt(2), 'method.ball3': () => ballAt(3),
@@ -2485,9 +2556,16 @@ async function start() {
         tl.fromTo(el, { autoAlpha: 0, y, filter: 'blur(10px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out' }, at)
           .to(el, { autoAlpha: 0, y: -10, filter: 'blur(6px)', duration: 0.45, ease: 'power2.in' }, at + hold);
       };
+      // ogni scheda ha il suo suono: una folata che atterra su un colpo basso quando entra (il colpo cade ~0,4 s
+      // dopo l'inizio del campione, cioè quando la scheda è a fuoco) e una folata che svanisce quando esce
+      const sfxAt = (fn, at) => tl.call(fn, null, at);
       show(C(1), 0.4, 1.3);
+      sfxAt(() => lsfx.card(0.34), 0.15); sfxAt(() => lsfx.cardOut(), 1.62);
       show(C(2), 2.3, 1.8);
+      sfxAt(() => lsfx.card(0.3), 2.05); sfxAt(() => lsfx.cardOut(), 4.02);
       tl.from($$('.sq', film), { scale: 0, duration: 0.5, ease: 'back.out(3)', stagger: 0.12 }, 2.6);
+      // i due quadratini dei nomi, rosso a sinistra e blu a destra
+      sfxAt(() => lsfx.pop(-0.35, 1), 2.62); sfxAt(() => lsfx.pop(0.35, 1.26), 2.74);
       // il titolo: due barre piatte attraversano lo schermo e lasciano il nome
       const t3 = C(3), wr = $('.fc__wipe--r', t3), wb = $('.fc__wipe--b', t3), title = $('.fc__title span', t3), sub = $('.fc__sub', t3);
       const T = 4.9;
@@ -2502,7 +2580,11 @@ async function start() {
         .fromTo(title, { scale: 1.06 }, { scale: 1, duration: 2.2, ease: 'power2.out' }, T + 0.04)
         .to(sub, { autoAlpha: 1, duration: 0.6 }, T + 0.6)
         .to(t3, { autoAlpha: 0, filter: 'blur(8px)', duration: 0.5, ease: 'power2.in' }, T + 2.0);
+      sfxAt(() => lsfx.cardOut(0.3), T + 1.95);
       show(C(4), 7.4, 1.6);
+      sfxAt(() => lsfx.card(0.3), 7.15);
+      // "Si parte.": la salita parte mentre esce la frase e l'impatto cade sulla parola
+      sfxAt(() => lsfx.go(), 8.95);
       tl.fromTo(C(5), { autoAlpha: 0, scale: 1.12 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: 'expo.out' }, 9.5)
         .to(C(5), { autoAlpha: 0, duration: 0.4 }, 10.2);
       // il nero si apre sul cielo vuoto: parte il drone, il prato comincia a stendersi
@@ -2524,6 +2606,9 @@ async function start() {
   const shadowsOn = renderer.shadowMap.enabled;
   if (shadowsOn) renderer.shadowMap.autoUpdate = false;
   let shadowTick = 0;
+  // nel riflesso del pavimento entra solo l'interno del loft (e il cielo): visti dall'alto, alberi, lampioni e insegna
+  // del parco si specchiavano come quadrati e strisce scure sulle piastrelle
+  const reflHide = [loft.floor, ...loft.park.group.children.filter((c) => c !== loft.park.sky)];
   const DEGRADE = [
     () => { if (lens.gtao) lens.gtao.enabled = false; },
     () => { if (loft.reflector) loft.reflector.uniforms.uReflStrength.value = 0; },
@@ -2635,7 +2720,9 @@ async function start() {
     loft.update(t, dt);
     bathM.t = t; wcTick(dt); bath.update(t, dt, renderer, camera);
     const atMake = 1 - clamp((camera.position.distanceTo(Z.make.holoAt) - 3) / 4, 0, 1);
-    holo.update(t, renderer.getPixelRatio(), loft.moodColor, atMake * 0.6);
+    const makeOn = nav.active === IDX.make && !nav.flight ? 1 : 0;
+    holo.update(t, renderer.getPixelRatio(), loft.moodColor, atMake * 0.6, makeOn);
+    holoPointer(makeOn);
     // nella vista d'insieme l'ologramma cambia forma da solo
     catTimer += dt;
     if (nav.active !== IDX.make && catTimer > 3.8) { catTimer = 0; state.catAuto = (state.catAuto + 1) % 4; selectCat(state.catAuto, { fromAuto: true }); }
@@ -2728,7 +2815,7 @@ async function start() {
     if (lastMove) {
       const e = lastMove; lastMove = null;
       let felt = null;
-      if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && !dive.on && !(drag && drag.live) && menu.hidden && hold.i < 0 && !aim.on && !djM.drag) {
+      if (e.pointerType === 'mouse' && !isUI(e.target) && !nav.flight && !dive.on && !(drag && drag.live) && menu.hidden && hold.i < 0 && !aim.on && !djM.drag && holoD.id < 0) {
         const o = hit(e.clientX, e.clientY);
         setHover(o);
         // sopra uno schermo di Massimo o di Guglielmo: il cerchio tx('Clicca e tieni premuto')
@@ -2753,7 +2840,7 @@ async function start() {
       scene.fog.far = Math.min(Math.max(34, d + 14) + 70, camera.far - 2);
       scene.fog.near = Math.min(Math.max(34, d + 14), scene.fog.far - 40);
     }
-    if (loft.reflector && fx.level < 2) loft.reflector.update(scene, camera, [loft.floor]);
+    if (loft.reflector && fx.level < 2) loft.reflector.update(scene, camera, reflHide);
     lens.render(dt);
   });
 
@@ -2812,7 +2899,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { view, intro, gsap, hit, pick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { view, intro, gsap, hit, pick, holo, holoPick, bath, bathM, bathLook, bathMove, bathRoll, bathMag, wcTrip, wcCall, wcTick, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, exitConsole, djM, djSet, changeRecord, ms, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

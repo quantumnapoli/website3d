@@ -455,7 +455,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const proxy = proxyBox(3.4, 3.1, 2.2, [-5.25, 1.55, -4.5]);
     g.add(proxy);
     g.position.x = ZONE_DX.make;
-    zones.make = { group: g, anchor: new THREE.Vector3(-5.3 + ZONE_DX.make, 3.5, -4.8), proxy, items, picks: items.map((it) => it.userData.proxy), ringMat, holoAt: new THREE.Vector3(-4.75 + ZONE_DX.make, 1.5, -3.65) };
+    zones.make = { group: g, anchor: new THREE.Vector3(-5.3 + ZONE_DX.make, 3.5, -4.8), proxy, items, picks: [], ringMat, holoAt: new THREE.Vector3(-4.75 + ZONE_DX.make, 1.12, -3.65) };
   }
   progress(0.5);
 

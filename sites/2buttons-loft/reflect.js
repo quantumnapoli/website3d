@@ -46,7 +46,8 @@ export function createReflector(renderer, { planeY = 0, scale = 0.5, clipBias = 
             float up = smoothstep(0.9, 0.999, vUp);
             vec3 refl = textureLod(tRefl, ruv, uReflBlur).rgb;
             float ndv = clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0);
-            float fres = 0.3 + 0.7 * pow(1.0 - ndv, 3.0);
+            // come la resina vera: quasi nessun riflesso guardando dall'alto, lucido di taglio
+            float fres = 0.03 + 0.97 * pow(1.0 - ndv, 2.0);
             outgoingLight += refl * uReflStrength * up * fres;
           }
           #include <opaque_fragment>`);
