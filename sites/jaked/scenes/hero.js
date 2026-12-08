@@ -186,8 +186,9 @@ export function mountHero(gl, { section, chain }) {
     },
     update(t, dt, p) {
       u.uTime.value = t; pu.uTime.value = t;
-      const v = chain.current;
-      u.uTex.value = texes[chain.state.index];
+      // la texture segue la clip che ha già un fotogramma (state.shown), non quella appena richiesta
+      const v = chain.videos[chain.state.shown];
+      u.uTex.value = texes[chain.state.shown];
       if (v.videoWidth) u.uTexAspect.value = v.videoWidth / v.videoHeight;
       if (!reducedMotion) {
         u.uMouse.value.set(p.sx * 0.5 + 0.5, p.sy * 0.5 + 0.5);

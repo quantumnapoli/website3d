@@ -18,7 +18,9 @@ export function videoChain(videos, { weights } = {}) {
     v.addEventListener('error', () => { v.dataset.failed = '1'; });
   });
 
-  const state = { p: 0, index: 0, local: 0, target: 0 };
+  // shown: la clip che si vede davvero. Cambia solo quando la nuova ha un fotogramma pronto: mai un nero tra due clip
+  const state = { p: 0, index: 0, local: 0, target: 0, shown: 0 };
+  const hasFrame = (v) => v.readyState >= 2 && !v.seeking;
 
   function locate(p) {
     const w = weights || dur;
@@ -40,9 +42,10 @@ export function videoChain(videos, { weights } = {}) {
     const { i, lp } = locate(p);
     if (i !== state.index) {
       const old = videos[state.index];
-      old.classList.remove('is-on');
-      // la clip lasciata resta sul suo fotogramma di confine: tornando indietro non si vede un salto
-      if (old.readyState >= 1) old.currentTime = i > state.index ? Math.max(0, dur[state.index] - 0.06) : 0;
+      // la clip lasciata va sul suo fotogramma di confine (tornando indietro non si vede un salto),
+      // ma solo se è lontana: un seek in più mentre è ancora sullo schermo produrrebbe un lampo
+      const edge = i > state.index ? Math.max(0, dur[state.index] - 0.06) : 0;
+      if (old.readyState >= 1 && Math.abs(old.currentTime - edge) > 0.5) old.currentTime = edge;
       state.index = i;
       videos[i].classList.add('is-on');
       // la clip successiva si prepara mentre si guarda questa
@@ -54,6 +57,11 @@ export function videoChain(videos, { weights } = {}) {
 
   gsap.ticker.add(() => {
     const v = videos[state.index];
+    // passaggio di consegne: la clip precedente si spegne solo quando la nuova ha il suo fotogramma
+    if (state.shown !== state.index && v && (hasFrame(v) || v.dataset.failed)) {
+      videos.forEach((x, k) => { if (k !== state.index) x.classList.remove('is-on'); });
+      state.shown = state.index;
+    }
     if (!v || v.dataset.failed || v.seeking || v.readyState < 1) return;
     if (Math.abs(v.currentTime - state.target) > 1 / 60) v.currentTime = state.target;
   });

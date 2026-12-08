@@ -63,9 +63,11 @@ const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
 heroTl
   .to('.skin__tag, .skin__cta', { autoAlpha: 0, y: -30, duration: 0.1 }, 0.02)
   .to('.skin__cue', { autoAlpha: 0, duration: 0.05 }, 0)
-  .fromTo('.skin__phase-l > span', { yPercent: 110 }, { yPercent: 0, duration: 0.05, stagger: 0.02 }, 0.66)
-  .to('.skin__phase-l > span', { yPercent: -110, duration: 0.05, stagger: 0.02 }, 0.84)
-  .to('.skip-shop', { autoAlpha: 0, duration: 0.05 }, 0.9);
+  // la frase entra sott'acqua, resta ferma e leggibile, poi esce tutta insieme prima del passaggio al tessuto (0.93)
+  .fromTo('.skin__phase-l > span', { yPercent: 125 }, { yPercent: 0, duration: 0.07, stagger: 0.025, ease: 'power3.out' }, 0.62)
+  .fromTo('.skin__phase', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -36, duration: 0.06, ease: 'power1.in', immediateRender: false }, 0.79)
+  .to('.skip-shop', { autoAlpha: 0, duration: 0.05 }, 0.9)
+  .set({}, {}, 1); // durata esatta 1: le posizioni coincidono con l'avanzamento del pin
 // senza WebGL il titolo HTML fa da solo la separazione in piani
 if (!GL) {
   heroTl.to('.skin__line[data-depth="0.6"]', { xPercent: 20, autoAlpha: 0, duration: 0.3 }, 0)
@@ -148,19 +150,21 @@ const enduSec = $('#endurance');
 const enduChain = videoChain($$('.endu__video'), { weights: [1, 1, 1] });
 const enduTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
 enduTl
-  .fromTo('.endu__t--1 .ln > span', { yPercent: 110 }, { yPercent: 0, stagger: 0.02, duration: 0.06 }, 0.06)
-  .to('.endu__t--1 .ln > span', { yPercent: -110, stagger: 0.02, duration: 0.05 }, 0.27)
+  // i titoli entrano in maschera ed escono interi (dissolvenza + salita), mai a fette
+  .fromTo('.endu__t--1 .ln > span', { yPercent: 125 }, { yPercent: 0, stagger: 0.025, duration: 0.07, ease: 'power3.out' }, 0.04)
+  .fromTo('.endu__t--1', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.05, ease: 'power1.in', immediateRender: false }, 0.27)
   .fromTo('.endu__t--2', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, 0.36)
   .fromTo('.endu__track', { xPercent: 10 }, { xPercent: -45, duration: 0.3 }, 0.34)
   .to('.endu__t--2', { autoAlpha: 0, duration: 0.03 }, 0.62)
-  .fromTo('.endu__t--3 .ln > span', { yPercent: 110 }, { yPercent: 0, stagger: 0.02, duration: 0.06 }, 0.7)
-  .to('.endu__t--3 .ln > span', { yPercent: -110, stagger: 0.02, duration: 0.05 }, 0.86)
+  .fromTo('.endu__t--3 .ln > span', { yPercent: 125 }, { yPercent: 0, stagger: 0.025, duration: 0.07, ease: 'power3.out' }, 0.68)
+  .fromTo('.endu__t--3', { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -50, duration: 0.05, ease: 'power1.in', immediateRender: false }, 0.84)
   .fromTo('.endu__lede', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.08)
   .to('.endu__lede', { autoAlpha: 0, duration: 0.04 }, 0.3)
   .fromTo('.worlds', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.9)
   .fromTo('.worlds__title', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.05 }, 0.9)
   .fromTo('.world', { yPercent: 30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.015, duration: 0.05 }, 0.92)
-  .fromTo('.worlds__quote', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.96);
+  .fromTo('.worlds__quote', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.96)
+  .set({}, {}, 1);
 const chapters = $$('.endu__chapters span');
 const slot = () => $('.world[data-world="endurance"] .world__img');
 let enduP = 0;
@@ -195,19 +199,24 @@ const iconSec = $('#icon');
 const names = $$('.icon__name'), cards = $$('.athlete');
 // ogni riga del nome scorre dentro una maschera
 names.forEach((n) => [...n.children].forEach((sp) => { const w = document.createElement('span'); w.className = 'ln'; sp.replaceWith(w); w.appendChild(sp); }));
-const nameRows = (n) => n.querySelectorAll('.ln > span');
+// copia dei nomi davanti agli atleti: solo il contorno del cognome, così resta leggibile dove le persone lo coprono
+const namesFront = $('.icon__names').cloneNode(true);
+namesFront.classList.add('icon__names--front');
+$('.icon__team').after(namesFront);
+const nameRows = (n) => $$(`.icon__name[data-i="${n.dataset.i}"] .ln > span`);
 const iconTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
 const teamX = isMobile ? [0, -14, 10, -6] : [-14, 8, -6, 14];
 names.forEach((n, i) => {
   const at = i;
   if (i > 0) {
-    iconTl.fromTo(nameRows(n), { yPercent: 105 }, { yPercent: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, at - 0.35);
-    iconTl.fromTo(cards[i], { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.4 }, at - 0.3);
-    iconTl.to('.icon__team', { xPercent: teamX[i], duration: 0.6, ease: 'power1.inOut' }, at - 0.45);
+    // entra solo quando il nome precedente è uscito del tutto: mai due nomi sovrapposti
+    iconTl.fromTo(nameRows(n), { yPercent: 105 }, { yPercent: 0, duration: 0.28, stagger: 0.05, ease: 'power2.out' }, at - 0.14);
+    iconTl.fromTo(cards[i], { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.28, ease: 'power2.out' }, at - 0.12);
+    iconTl.to('.icon__team', { xPercent: teamX[i], duration: 0.55, ease: 'power1.inOut' }, at - 0.4);
   }
   if (i < names.length - 1) {
-    iconTl.to(nameRows(n), { yPercent: -105, duration: 0.35, stagger: 0.06, ease: 'power2.in' }, at + 0.55);
-    iconTl.to(cards[i], { clipPath: 'inset(0 0 100% 0)', duration: 0.35 }, at + 0.6);
+    iconTl.to(nameRows(n), { yPercent: -105, duration: 0.25, stagger: 0.05, ease: 'power2.in' }, at + 0.55);
+    iconTl.to(cards[i], { clipPath: 'inset(0 0 100% 0)', duration: 0.25, ease: 'power2.in' }, at + 0.58);
   }
 });
 iconTl.set({}, {}, names.length - 0.4);
