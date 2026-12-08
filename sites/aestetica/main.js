@@ -233,6 +233,17 @@
     });
   }
 
+  // zoom nel logo: si ingrandisce la sola maschera (dimensione e posizione), non il livello.
+  // Scalare il livello mascherato fino a 48× faceva ridisegnare Chrome a tasselli tornando su.
+  const zoom = { z: 1 };
+  const setZoom = (z) => {
+    if (z <= 1.0001) { shade.style.removeProperty('-webkit-mask-size'); shade.style.removeProperty('mask-size'); shade.style.removeProperty('-webkit-mask-position'); shade.style.removeProperty('mask-position'); return; }
+    const t = document.querySelector('.hero__title'), hw = t.offsetWidth, hh = t.offsetHeight;
+    const ph = shade.offsetHeight, l0 = (shade.offsetWidth - hw) / 2, t0 = (ph - hh) / 2;
+    const size = `${hw * z}px ${hh * z}px, 100% 100%`, pos = `${zoomAt.x - (zoomAt.x - l0) * z}px ${zoomAt.y - (zoomAt.y - t0) * z}px, 0 0`;
+    shade.style.setProperty('-webkit-mask-size', size); shade.style.setProperty('mask-size', size);
+    shade.style.setProperty('-webkit-mask-position', pos); shade.style.setProperty('mask-position', pos);
+  };
   // punto di zoom: un pixel pieno di una lettera vicino al centro del logo, così si vola "dentro" la lettera
   let zoomAt = { x: innerWidth / 2, y: innerHeight / 2 };
   const probe = new Image();
@@ -254,7 +265,7 @@
     const hw = document.querySelector('.hero__title').offsetWidth;
     const k = hw / cw;
     zoomAt = { x: innerWidth / 2 + (best.x - cw / 2) * k, y: heroEl.querySelector('.hero__pin').offsetHeight / 2 + (best.y - ch / 2) * k };
-    gsap.set(shade, { transformOrigin: `${zoomAt.x}px ${zoomAt.y}px` });
+    setZoom(zoom.z);
   };
   probe.decode ? probe.decode().then(findZoom).catch(() => {}) : (probe.onload = findZoom);
   addEventListener('resize', findZoom);
@@ -289,7 +300,8 @@
   });
   htl.to('.hero__copy', { opacity: 0, y: -40, duration: 0.5, ease: 'power2.in' }, 0)
     .to(['.hero__hint', '.badge'], { opacity: 0, duration: 0.3 }, 0)
-    .to(shade, { scale: zoomTo, duration: 1.6, ease: 'power3.in' }, 0)
+    .to(zoom, { z: zoomTo, duration: 1.6, ease: 'power3.in', onUpdate: () => setZoom(zoom.z) }, 0)
+    .to('.hero__shade .glow, .hero__rings', { opacity: 0, duration: 0.6 }, 0.4)
     .to(shade, { opacity: 0, duration: 0.35 }, 1.25)
     .fromTo(media, { scale: 1.18 }, { scale: 1, duration: 1.6, ease: 'power2.out' }, 0)
     .to('.hero__tint', { opacity: 1, duration: 0.4 }, 1.35);

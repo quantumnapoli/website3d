@@ -516,7 +516,7 @@ html.has-cursor input { cursor: text; }
 .hero__ph:nth-child(2) { object-position: 50% 25%; }
 .hero__ph:nth-child(3) { object-position: 50% 30%; }
 .hero__tint { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12, 6, 24, .1) 30%, rgba(12, 6, 24, .75)), linear-gradient(120deg, rgba(98, 38, 217, .35), transparent 60%); opacity: 0; }
-.hero__shade { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(90% 70% at 50% 0%, #3d1688 0%, #1d0c47 40%, #0c0618 78%); will-change: transform, opacity;
+.hero__shade { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(90% 70% at 50% 0%, #3d1688 0%, #1d0c47 40%, #0c0618 78%); will-change: opacity;
   -webkit-mask: url(media/brand/aestetica-29.webp) center / var(--hw) auto no-repeat, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: url(media/brand/aestetica-29.webp) center / var(--hw) auto no-repeat, linear-gradient(#000 0 0); mask-composite: exclude; }
 .hero__bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
