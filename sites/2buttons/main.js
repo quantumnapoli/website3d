@@ -195,7 +195,8 @@ float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); 
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }`;
 
-// LE DUE MEZZE FACCE: le stesse del caricamento, dall'inizio alla hero (niente busti).
+// LE DUE MEZZE FIGURE: le stesse del caricamento, dall'inizio alla hero. Dall'8 dicembre 2026 sono i due busti a
+// braccia conserte delle foto del committente (Guglielmo specchiato), non più solo i volti.
 // position = mezza faccia normalizzata: altezza 1, y da 0 (in alto) a -1, x = 0 sul taglio del naso
 // (verso l'orecchio: positiva per Massimo, negativa per Guglielmo)
 const faceVert = /* glsl */`
@@ -544,12 +545,14 @@ function computeLayout() {
     // caricamento: mezze facce a tutta altezza, il taglio del naso sul bordo dello schermo.
     // hero: volti interi (l'origine è il centro in alto dell'immagine), affiancati al centro con un varco tra le teste
     layout.H0 = h;
-    layout.H1 = Math.min(h * 0.88, (w * 0.47) / fa);
-    const d = layout.H1 * fa * 0.45;
+    // busti a braccia conserte (8 dicembre 2026): un po' più bassi, schiena contro schiena con un piccolo varco, e
+    // sotto c'è posto per i nomi
+    layout.H1 = Math.min(h * 0.78, (w * 0.42) / fa);
+    const d = layout.H1 * fa * 0.5;
     const sx = w / 2 - layout.H1 * fa * 0.4; // intro: volti interi ai lati delle scritte
     layout.from = [[-w / 2, h / 2], [w / 2, h / 2]];
     layout.side = [[-sx, h / 2 - h * 0.06], [sx, h / 2 - h * 0.06]];
-    layout.to = [[-d, h / 2 - h * 0.075], [d, h / 2 - h * 0.075]];
+    layout.to = [[-d, h / 2 - h * 0.05], [d, h / 2 - h * 0.05]];
   } else {
     // mobile: in diagonale; nella hero i volti interi, uno in alto a sinistra e uno in basso a destra
     layout.H0 = Math.min(h * 0.42, (w * 0.5) / la);
@@ -557,9 +560,10 @@ function computeLayout() {
     layout.from = [[-w / 2, h / 2 - h * 0.03], [w / 2, -h / 2 + layout.H0]];
     layout.side = [[-w * 0.3, h / 2 - h * 0.02], [w * 0.3, -h / 2 + layout.H1 * 1.02]];
     // hero (revisione minimal): i due volti affiancati al centro dello schermo, la scritta 2BUTTONS dietro
-    layout.H1 = Math.min(h * 0.46, (w * 0.56) / fa);
+    // busti (8 dicembre 2026): affiancati senza sovrapporsi, i nomi subito sotto
+    layout.H1 = Math.min(h * 0.44, (w * 0.49) / fa);
     const top = layout.H1 * 0.56 - h * 0.012;
-    layout.to = [[-w * 0.235, top], [w * 0.235, top]];
+    layout.to = [[-w * 0.25, top], [w * 0.25, top]];
   }
   // la maschera (tappa 1 della coreografia): un rettangolo di circa il 70% della pagina, in px; la stessa misura la
   // usa il CSS
@@ -587,7 +591,7 @@ function placeNames(w, h) {
     // il tastino "About" e la sua scheda stanno sotto il nome: stesse coordinate
     const els = [el, $(`.js-bio[data-who="${i}"]`), $(`#bio-${i}`)].filter(Boolean);
     const nx = px(ox);
-    const ny = py(oy - layout.H1 * (layout.wide ? 0.86 : 0.9));
+    const ny = py(oy - layout.H1 * 1.02);
     els.forEach((e) => { e.style.setProperty('--nx', nx); e.style.setProperty('--ny', ny); });
   });
 }
@@ -756,15 +760,18 @@ function buildScene(imgs) {
     dustLayers.push(pts);
   });
 
-  // le due mezze facce (punteggiato a diffusione d'errore delle immagini del caricamento)
+  // le due mezze figure (punteggiato a diffusione d'errore delle immagini del caricamento).
+  // Revisione del committente (8 dicembre 2026): "Utilizza le due foto per l'inizio, per il loading … Sono queste, non
+  // solo il volto". Caricamento e hero usano i due busti a braccia conserte (Guglielmo specchiato): la testa occupa il
+  // terzo alto dell'immagine (headV 0.38). Le metà del caricamento hanno il canale alfa (la giacca nera non sparisce).
   [[imgs.la, imgs.fa], [imgs.lb, imgs.fb]].forEach(([limg, fimg], idx) => {
-    const ld = samplePersona(limg, N, { up: 1, headV: 0.8, lumMask: true, gamma: 1.9, detail: 1.1 });
+    const ld = samplePersona(limg, N, { up: 1, headV: 0.38, gamma: 1.9, detail: 1.1, outline: true, bodyFade: [0.8, 1, 0.6] });
     // volto intero (foto vera, stessa inquadratura): stesso numero di punti, abbinati per altezza
     // così nella ricostruzione ogni punto si muove soprattutto di lato
     // Guglielmo ha capelli e barba scuri: la soglia minima sulla testa ne tiene la sagoma, e il colletto bianco sfuma
     const fd = samplePersona(fimg, N, idx
-      ? { up: 1, headV: 0.66, gamma: 2.1, detail: 1.4, floor: 0, hairFloor: [0.16, 0.44, 0.6], bodyFade: [0.62, 0.92, 0.85] }
-      : { up: 1, headV: 0.66, gamma: 2.3, detail: 1.4, floor: 0 });
+      ? { up: 1, headV: 0.38, gamma: 2.1, detail: 1.4, floor: 0.02, outline: true, hairFloor: [0.16, 0.16, 0.3], bodyFade: [0.8, 1, 0.6] }
+      : { up: 1, headV: 0.38, gamma: 2.3, detail: 1.4, floor: 0.02, outline: true, bodyFade: [0.8, 1, 0.6] });
     const byY = (arr) => Array.from({ length: N }, (_, i) => i).sort((a, b) => arr[b * 3 + 1] - arr[a * 3 + 1]);
     const oL = byY(ld.pos), oF = byY(fd.pos);
     const to = new Float32Array(N * 3), le2 = new Float32Array(N * 3);

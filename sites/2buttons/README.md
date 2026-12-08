@@ -10,6 +10,30 @@ Si parte dal nero, scegliendo una palette colori che modificheremo in seguito. I
 
 L'idea è iniziare a realizzare così la intro. Poi ti darò io gli strumenti; trattandosi di un'agenzia, l'idea è poi mettere il "Chi siamo", il portfolio e un po' di effetti. Facciamo bene il loading e la Hero page, la intro con l'effetto particellare di queste due persone che entrano camminando, l'una o l'altra in base a dove è stato cliccato.
 
+### Revisione del committente (12 dicembre 2026): i busti delle due foto nel caricamento e nella hero — branch `2buttons-minimal`
+
+> Utilizza le due foto per l'inizio, per il loading. Tagliale, ma in realtà nemmeno tanto. La foto numero due la devi riflettere dall'altro lato. Queste vanno a creare dopo il loading e poi entrano nella home page. Sono queste, non solo il volto.
+
+(Con due foto scontornate a mezzo busto con le braccia conserte: Massimo in giacca nera e maglia bianca, Guglielmo in
+gilet e camicia bianca.)
+
+Come è stata applicata:
+
+1. **Nuove immagini** (`media/face-a.png`, `face-b.png` e le versioni `.webp` per il caso senza WebGL): i due busti
+   interi, in scala di grigi con lo sfondo trasparente. Taglio leggero: solo un poco in basso, sotto le braccia, e il
+   margine vuoto ai lati. **La foto di Guglielmo è specchiata**, così i due stanno schiena contro schiena. Lo script
+   che le prepara converte, specchia e taglia; le foto originali non sono nella repo.
+2. **Caricamento**: le due metà ai bordi dello schermo (`media/loader-a.png`, `loader-b.png`) sono le metà dei busti,
+   tagliate sulla linea del naso e alte quanto lo schermo: Massimo dal bordo sinistro, Guglielmo dal destro (in diagonale
+   sul telefono). Ora hanno il canale alfa, quindi la giacca nera non sparisce più nel nero e la sagoma ha un contorno.
+3. **Dopo il caricamento** le metà si ricompongono nei busti interi ai lati della presentazione, e poi **entrano nella
+   hero**: i due busti affiancati al centro, la scritta 2BUTTONS a punti dietro, i nomi con il tasto "Chi è" sotto i
+   busti (prima stavano sotto i volti e sarebbero finiti sulle braccia). Il punteggiato pesa di più sul volto, che
+   ora occupa il terzo alto dell'immagine.
+4. Le tappe successive usano gli stessi busti: la maschera con i due affiancati, Massimo grande a sinistra con la sua
+   scheda, Guglielmo a destra. Verificato su desktop e telefono (caricamento, presentazione, hero, tappe), senza
+   errori.
+
 ### Revisione del committente (11 dicembre 2026, sera): il logo resta in Gatega, titoli stretti — branch `2buttons-minimal`
 
 > Molto meglio, ma togli i bottoni: il titolo rimane con il vecchio font, perché è un logo. Poi tutti i titoli devono avere letter spacing molto più stretto
