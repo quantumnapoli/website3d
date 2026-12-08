@@ -73,16 +73,18 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   // parete verso lo studio, con il vano della libreria
   const zA = B.doorZ - B.doorW / 2, zB = B.doorZ + B.doorW / 2;
   const east = [[B.z0, zA, 0, B.h], [zB, B.z1 + B.T / 2, 0, B.h], [zA, zB, B.doorH, B.h]];
-  for (const [a, b, y0, y1] of east) {
-    mk(rbox(B.T, y1 - y0, b - a, 0.03, 3), M.shell, { parent: g, pos: [B.x1, (y0 + y1) / 2, (a + b) / 2] });
-    mk(plane(b - a, y1 - y0, TILE), tileMat, { parent: g, pos: [B.x1 - B.T / 2 - 0.003, (y0 + y1) / 2, (a + b) / 2], rot: [0, -Math.PI / 2, 0], cast: false });
-  }
+  // il tratto tra la libreria e la parete davanti scende insieme a lei: da lì guarda la telecamera
+  const south = group(g, [0, 0, 0]); south.userData.dynamic = true;
+  east.forEach(([a, b, y0, y1], i) => {
+    const par = i === 1 ? south : g;
+    mk(rbox(B.T, y1 - y0, b - a, 0.03, 3), M.shell, { parent: par, pos: [B.x1, (y0 + y1) / 2, (a + b) / 2] });
+    mk(plane(b - a, y1 - y0, TILE), tileMat, { parent: par, pos: [B.x1 - B.T / 2 - 0.003, (y0 + y1) / 2, (a + b) / 2], rot: [0, -Math.PI / 2, 0], cast: false });
+  });
   // stipiti neri attorno alla libreria, dal lato dello studio
   for (const z of [zA - 0.03, zB + 0.03]) mk(rbox(0.06, B.doorH + 0.06, 0.06, 0.015, 2), M.black, { parent: g, pos: [B.x1 + B.T / 2 + 0.02, B.doorH / 2, z] });
   mk(rbox(0.06, 0.06, B.doorW + 0.12, 0.015, 2), M.black, { parent: g, pos: [B.x1 + B.T / 2 + 0.02, B.doorH + 0.03, B.doorZ] });
 
   // parete davanti: scende nel pavimento quando il bagno si apre
-  const south = group(g, [0, 0, 0]); south.userData.dynamic = true;
   mk(rbox(W + B.T / 2, B.h, B.T, 0.03, 3), M.shell, { parent: south, pos: [cx + B.T / 4, B.h / 2, B.z1] });
   mk(plane(W, B.h, TILE), tileMat, { parent: south, pos: [cx, B.h / 2, B.z1 - B.T / 2 - 0.003], rot: [0, Math.PI, 0], cast: false });
 
@@ -283,7 +285,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     const tl = gsap.timeline({ onComplete: () => { st.busy = false; st.open = true; onOpen?.(); } });
     tl.to(red.rotation, { z: -0.42, duration: 0.35 * q, ease: 'back.out(2)', onStart: () => sfx?.latch?.() })
       .add(() => sfx?.creak?.(), '+=0.05')
-      .to(door.rotation, { y: 1.32, duration: 1.6 * q, ease: 'power2.inOut' }, '<')
+      .to(door.rotation, { y: -1.32, duration: 1.6 * q, ease: 'power2.inOut' }, '<')
       .to(light, { intensity: 2.6, duration: 0.8 * q }, '<0.3')
       .to(lid.rotation, { x: -1.5, duration: 1.3 * q, ease: 'power3.inOut', onStart: () => sfx?.rumble?.() }, '<0.2')
       .to(south.position, { y: -B.h * 0.76, duration: 1.2 * q, ease: 'power3.inOut' }, '<');
