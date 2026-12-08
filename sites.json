@@ -333,6 +333,23 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "maypad32",
+      "name": "MAYPAD32",
+      "sector": "electronics",
+      "official": "https://madaboutyou.it/maypad32/",
+      "netlify": "maypad32-3d-concept",
+      "siteId": "4564f219-dd70-4b14-b6df-1f9ef0073a91",
+      "url": "https://maypad32-3d-concept.netlify.app",
+      "status": "live",
+      "category": "Joypad breadboard RISC-V · Napoli",
+      "concept": "Molten Pad — la console LCD fluttua, ruota nelle viste della tavola e mostra la scheda PRG32",
+      "colors": {
+        "bg": "#0b0b10",
+        "fg": "#e4e4e4",
+        "accent": "#ff3df2"
+      }
     }
   ]
 }
