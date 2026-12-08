@@ -344,11 +344,11 @@
       "url": "https://maypad32-3d-concept.netlify.app",
       "status": "live",
       "category": "Joypad breadboard RISC-V · Napoli",
-      "concept": "Molten Pad — la console LCD fluttua, ruota nelle viste della tavola e mostra la scheda PRG32",
+      "concept": "Insert coin — il sito è un videogioco: boot giocabile, la console si assembla in 3D, boss dei fili, missioni con Pong, i bundle come selezione del personaggio, crediti e continue",
       "colors": {
-        "bg": "#0b0b10",
-        "fg": "#e4e4e4",
-        "accent": "#ff3df2"
+        "bg": "#07071a",
+        "fg": "#eef0ff",
+        "accent": "#ff2bd6"
       }
     }
   ]

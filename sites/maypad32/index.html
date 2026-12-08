@@ -2,17 +2,18 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MAYPAD32 — Harness the Power of RISC-V</title>
-  <meta name="description" content="MAYPAD32, la console LCD di MAY Srl made for PRG32: retro gaming e coding con ESP32 e RISC-V. Concept dimostrativo.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MAYpad32 — Insert coin · la breadboard RISC-V a forma di joypad</title>
+  <meta name="description" content="MAYpad32, la breadboard a forma di joypad con ESP32-C6 RISC-V, display 2,8″, audio I2S, joystick e pulsanti già collegati. Concept dimostrativo giocabile.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#1747c4">
-  <meta property="og:title" content="MAYPAD32 — Harness the Power of RISC-V">
+  <meta name="theme-color" content="#07071a">
+  <meta property="og:title" content="MAYpad32 — Insert coin">
   <meta property="og:image" content="media/thumb.jpg">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%231747c4'/><g fill='%23ff3df2'><circle cx='12' cy='12' r='3.2'/><circle cx='6' cy='6' r='2.6'/><circle cx='18' cy='6' r='2.6'/><circle cx='6' cy='18' r='2.6'/><circle cx='18' cy='18' r='2.6'/></g></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%2307071a'/><path fill='%23ff2bd6' d='M3 5h10v6H3z'/><path fill='%2307071a' d='M5 7h2v2H5zM10 7h1v1h-1zM11 8h1v1h-1z'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Press+Start+2P&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/official/bundle-maypad-lcd.webp">
   <link rel="stylesheet" href="_shared/engine/base.css">
   <link rel="stylesheet" href="style.css">
   <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
@@ -22,162 +23,342 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <!-- console 3D (Three.js): vive nell'hero e nella sezione delle viste -->
-  <canvas id="gl" aria-hidden="true"></canvas>
-
-  <div class="mit-root" id="top">
-    <!-- 1. HERO: loader LCD, wordmark, inchiostro liquido che fa cromo le lettere -->
-    <header class="mit-hero" id="hero">
-      <div class="mit-loader" aria-hidden="true"><canvas></canvas></div>
-
-      <nav class="mit-nav" aria-label="Principale">
-        <a class="mit-x" href="#top" aria-label="MAYPAD32, inizio pagina">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="12" r="3.2"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/></g></svg>
-        </a>
-        <span class="mit-logo"><img src="media/brand/logo-maypad32.webp" alt="MAYpad32" width="1400" height="211"></span>
-        <div class="mit-pills">
-          <a class="mit-pill" href="#viste">Viste</a>
-          <a class="mit-pill" href="#anatomia">Anatomia</a>
-          <a class="mit-pill mit-pill--go" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">Start now <span aria-hidden="true">↗</span></a>
-        </div>
-      </nav>
-
-      <div class="mit-head">
-        <h1 class="mit-mark" aria-label="MAYpad32">
-          <span class="mit-name" aria-hidden="true">MAY</span><span class="mit-script" aria-hidden="true">pad32</span>
-        </h1>
-        <p class="mit-tag">Harness the Power of RISC-V</p>
-        <p class="mit-sub">La console LCD da giocare e da programmare · made for PRG32</p>
+  <!-- 0. BOOT: il loader è una partita a Bit catcher sullo schermo della scheda vera, mentre i file si caricano davvero -->
+  <div class="boot" id="boot" role="dialog" aria-modal="true" aria-label="Avvio della console">
+    <div class="boot-crt">
+      <p class="boot-title"><span>MAYpad32</span> · boot</p>
+      <div class="boot-pad">
+        <img class="boot-board" src="media/official/bundle-maypad-lcd.webp" alt="La scheda MAYpad32 con il display LCD" width="1000" height="425">
+        <canvas class="boot-lcd" width="320" height="224" aria-label="Bit catcher: muovi la barra con le frecce, il mouse o il dito e prendi i bit"></canvas>
+        <button class="boot-key boot-key--l" type="button" aria-label="Sinistra" data-dir="-1"></button>
+        <button class="boot-key boot-key--r" type="button" aria-label="Destra" data-dir="1"></button>
+        <button class="boot-key boot-key--a" type="button" aria-label="A: start" data-start></button>
       </div>
+      <div class="boot-meter" aria-hidden="true"><i></i></div>
+      <ol class="boot-log" aria-live="polite">
+        <li data-log="0"><span>ESP32-C6 · RISC-V 32 bit</span><b>····</b></li>
+        <li data-log="1"><span>Display ILI9341 2,8″</span><b>····</b></li>
+        <li data-log="2"><span>Audio I2S MAX98357A</span><b>····</b></li>
+        <li data-log="3"><span>Joystick + 4 pulsanti</span><b>····</b></li>
+        <li data-log="4"><span>Fili da collegare</span><b>····</b></li>
+      </ol>
+      <p class="boot-help"><kbd>←</kbd><kbd>→</kbd> mouse o dito per giocare · <kbd>Invio</kbd> o <kbd>A</kbd> per partire</p>
+      <button class="boot-skip" type="button" data-start>Salta il boot ▸▸</button>
+    </div>
+  </div>
 
-      <canvas class="mit-inkc" aria-hidden="true"></canvas>
-      <!-- segnaposto: qui fluttua la console 3D (e la foto della scheda se WebGL manca) -->
-      <div class="mit-gadget" aria-hidden="true"></div>
+  <!-- console 3D (Three.js): title screen e Mondo 1 -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas class="wipe" aria-hidden="true"></canvas>
+  <div class="scan" aria-hidden="true"></div>
 
-      <div class="mit-cue" aria-hidden="true">
-        <svg width="40" height="70" viewBox="0 0 40 70"><line x1="20" y1="0" x2="20" y2="44" stroke="currentColor" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/><path d="M20 44 C34 48 38 60 28 66 C22 70 12 69 8 63 C3 55 9 47 20 44 Z" fill="currentColor"/></svg>
-        Scorri
+  <!-- HUD fisso -->
+  <div class="hud" id="hud">
+    <a class="hud-home" href="#top" aria-label="MAYpad32, torna al title screen">
+      <img src="media/brand/logo-maypad32.webp" alt="MAYpad32" width="1600" height="217">
+    </a>
+    <dl class="hud-stats">
+      <div><dt>1UP</dt><dd data-hud="score">000000</dd></div>
+      <div class="hud-hi"><dt>HI</dt><dd data-hud="hi">000000</dd></div>
+      <div class="hud-world"><dt>Mondo</dt><dd data-hud="world">0-0 Titolo</dd></div>
+      <div class="hud-lives"><dt class="sr-only">Vite</dt><dd data-hud="lives" aria-label="3 vite">♥♥♥</dd></div>
+      <div><dt>Bit</dt><dd data-hud="bits">0/8</dd></div>
+    </dl>
+    <button class="hud-sfx" type="button" aria-pressed="false" aria-label="Effetti sonori">
+      <svg viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges"><path d="M2 6h3l4-3v10l-4-3H2z"/><path class="on" d="M11 5h1v1h-1zM12 6h1v4h-1zM11 10h1v1h-1z"/><path class="off" d="M11 6h1v1h-1zM13 6h1v1h-1zM12 7h1v2h-1zM11 9h1v1h-1zM13 9h1v1h-1z"/></svg>
+    </button>
+    <a class="hud-cta" href="#loadout"><span class="hud-cta-x">Scegli il&nbsp;</span>bundle <span class="hud-cta-arr" aria-hidden="true">▸</span></a>
+    <div class="hud-xp" aria-hidden="true"><i></i></div>
+  </div>
+  <div class="toasts" aria-live="polite"></div>
+
+  <div class="root" id="top">
+    <!-- 1. TITLE SCREEN -->
+    <header class="title" id="title">
+      <div class="title-copy">
+        <p class="kicker">ESP32-C6 · RISC-V development board</p>
+        <h1 class="title-logo">
+          <img src="media/brand/logo-maypad32.webp" alt="MAYpad32" width="1600" height="217">
+        </h1>
+        <p class="title-claim" data-split="words">La breadboard a forma di joypad per i maker.</p>
+        <nav class="menu" aria-label="Menu di gioco">
+          <a href="#cutscene" class="is-sel"><i aria-hidden="true">▶</i>Nuova partita</a>
+          <a href="#loadout"><i aria-hidden="true">▶</i>Scegli il bundle</a>
+          <a href="#missioni"><i aria-hidden="true">▶</i>Missioni</a>
+          <a href="#crediti"><i aria-hidden="true">▶</i>Crediti</a>
+        </nav>
+      </div>
+      <div class="title-pad" aria-hidden="true">
+        <img class="title-fallback" src="media/official/maypad-render.webp" alt="" width="1400" height="596">
+      </div>
+      <ul class="stats" aria-label="La scheda in quattro numeri">
+        <li><b data-count="32">32</b><span>bit RISC-V<br>ESP32-C6</span></li>
+        <li><b>2,8″</b><span>display<br>SPI TFT</span></li>
+        <li><b data-count="4">4</b><span>pulsanti azione<br>+ joystick</span></li>
+        <li><b data-count="0">0</b><span>fili<br>da collegare</span></li>
+      </ul>
+      <button class="bit" type="button" style="--x:46%;--y:22%" aria-label="Bit nascosto"></button>
+      <p class="press" aria-hidden="true">Press start <span>· scorri</span></p>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>ESP32-C6 RISC-V</span><i>◆</i><span>LCD 2,8″</span><i>◆</i><span>Audio I2S</span><i>◆</i><span>Joystick + pulsanti</span><i>◆</i><span>Zero fili</span><i>◆</i><span>Gaming</span><i>◆</i><span>Telecomando per robot e droni</span><i>◆</i><span>Compatibile PRG32</span><i>◆</i><span>Made in Naples</span><i>◆</i>
+          <span>ESP32-C6 RISC-V</span><i>◆</i><span>LCD 2,8″</span><i>◆</i><span>Audio I2S</span><i>◆</i><span>Joystick + pulsanti</span><i>◆</i><span>Zero fili</span><i>◆</i><span>Gaming</span><i>◆</i><span>Telecomando per robot e droni</span><i>◆</i><span>Compatibile PRG32</span><i>◆</i><span>Made in Naples</span><i>◆</i>
+        </div>
       </div>
     </header>
 
     <main>
-      <!-- 2. SHOWREEL: il pannello si apre a tutto schermo, il video segue lo scroll -->
-      <section class="mit-reel" id="reel" aria-label="Showreel">
-        <div class="mit-reel-pin">
-          <div class="mit-reel-card">
-            <video class="mit-reel-video" src="media/reel.mp4" poster="media/reel-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
-            <img class="mit-reel-still" src="media/official/pcb-prg32.webp" alt="La scheda PRG32 blu con display, joystick e pulsanti A, B, C, D" width="1600" height="682">
-            <div class="mit-reel-cap">
-              <small>Made for PRG32</small>
-              <b>Retro gaming<br>&amp; coding.</b>
-            </div>
-          </div>
+      <!-- 2. CUTSCENE: video scrubbato in letterbox con i sottotitoli -->
+      <section class="cut" id="cutscene" data-world="0-1 Cutscene" aria-label="Cutscene">
+        <div class="cut-pin">
+          <video class="cut-video" src="media/cutscene.mp4" poster="media/cutscene-poster.jpg" muted playsinline preload="auto" aria-hidden="true"></video>
+          <div class="cut-bars" aria-hidden="true"><i></i><i></i></div>
+          <ol class="cut-subs">
+            <li>Fatta a Napoli da MAY · Mad About You.</li>
+            <li>Display, audio, joystick e pulsanti: già collegati sulla scheda.</li>
+            <li>Nessun filo. Accendi e giochi.</li>
+            <li>Oppure la riscrivi da capo, in C o in assembly RISC-V.</li>
+          </ol>
+          <p class="cut-tag" aria-hidden="true"><span>REC</span> cutscene 01</p>
+          <a class="cut-skip" href="#assembla">Skip ▸▸</a>
         </div>
       </section>
 
-      <!-- 3. MANIFESTO: il bordo blu si gonfia con lo scroll, le righe salgono -->
-      <section class="mit-about" id="manifesto" aria-label="Manifesto">
-        <svg class="mit-about-edge" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0,100 C25,15 75,15 100,100 L100,101 L0,101 Z"/></svg>
-        <div class="mit-about-body">
-          <p class="mit-kicker">Unlock a new era of possibilities</p>
-          <p class="mit-manifesto">
-            <span><i data-line>Da tenere in mano,</i></span>
-            <span><i data-line>da riscrivere.</i></span>
-            <span><i data-line>ESP32 e RISC-V dentro</i></span>
-            <span><i data-line>un design LCD tutto suo.</i></span>
-          </p>
+      <!-- 3. MONDO 1: la console si assembla livello per livello -->
+      <section class="lvl" id="assembla" data-world="1-1 Assembla" aria-labelledby="lvl-h">
+        <div class="lvl-pin">
+          <header class="lvl-head">
+            <p class="kicker">Mondo 1 · tre livelli</p>
+            <h2 id="lvl-h">Assembla la console</h2>
+            <p class="lvl-count"><span>Pezzi</span> <b>0</b>/3</p>
+          </header>
+          <div class="lvl-stage-anchor" aria-hidden="true"></div>
+          <ol class="items">
+            <li class="item" data-item="0">
+              <p class="item-get">Item get!</p>
+              <h3>Livello 1 · Scheda e tasti</h3>
+              <p>Il cervello è un <b>Espressif ESP32-C6</b>: microcontrollore RISC-V a 32 bit con Wi-Fi e Bluetooth LE. Joystick digitale e pulsanti A, B, C, D sono già sui GPIO, con i dorsali L e R.</p>
+            </li>
+            <li class="item" data-item="1">
+              <p class="item-get">Item get!</p>
+              <h3>Livello 2 · Audio</h3>
+              <p>Uno o due amplificatori I2S <b>MAX98357A</b> per suonare in mono o in stereo, con gli altoparlanti da 28 mm.</p>
+            </li>
+            <li class="item" data-item="2">
+              <p class="item-get">Item get!</p>
+              <h3>Livello 3 · Schermo</h3>
+              <p>Display TFT SPI <b>ILI9341 da 2,8″</b>. Si incastra sopra e la console è completa.</p>
+            </li>
+            <li class="item item--on" data-item="3">
+              <p class="item-get">Power on</p>
+              <h3>Console completa</h3>
+              <p>Tutti i collegamenti elettrici sono già sulla scheda. Zero fili, zero saldature per cominciare.</p>
+            </li>
+          </ol>
+          <img class="lvl-fallback" src="media/official/maypad-render.webp" alt="Rendering della scheda MAYpad32 a tre livelli" width="1400" height="596" loading="lazy" decoding="async">
+          <div class="lvl-bar" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
       </section>
 
-      <!-- 4. VISTE: sezione pinnata, la console ruota nelle viste della tavola tecnica -->
-      <section class="views" id="viste" aria-label="Le viste della console">
-        <div class="views-pin">
-          <div class="views-grid-bg" aria-hidden="true"></div>
-          <div class="views-copy">
-            <p class="views-count"><b>01</b> / 05</p>
-            <ol class="views-steps">
-              <li class="is-on"><h2>Fronte</h2><p>Schermo 2,4″ ILI9341 al centro, joystick digitale a sinistra, A e B a destra, due speaker in basso.</p></li>
-              <li><h2>Lato</h2><p>Circa 20 mm di spessore: sta in tasca e in mano come le portatili degli anni Novanta.</p></li>
-              <li><h2>Retro</h2><p>Quattro viti agli angoli e un pannello liscio al centro.</p></li>
-              <li><h2>Alto</h2><p>Tasti dorsali L e R, e al centro la USB-C per alimentazione e ricarica.</p></li>
-              <li><h2>Dentro</h2><p>Il guscio si fa trasparente: sotto c'è la scheda PRG32, retro gaming &amp; coding.</p></li>
-            </ol>
-          </div>
-          <div class="views-stage" aria-hidden="true">
-            <div class="views-box">
-              <span class="dim dim--w"><i></i><em>145 mm</em><i></i></span>
-              <span class="dim dim--h"><i></i><em>70 mm</em><i></i></span>
-              <span class="dim dim--d"><em>~20 mm</em></span>
-            </div>
-          </div>
-          <div class="views-bar" aria-hidden="true"><i></i></div>
-        </div>
-      </section>
-
-      <!-- 5. ANATOMIA: il blob liquido scopre le tessere colorate -->
-      <section class="mit-works" id="anatomia" aria-label="Anatomia della console">
-        <canvas class="mit-works-c" aria-hidden="true"></canvas>
-        <header class="mit-works-head">
-          <p class="mit-kicker">Anatomia</p>
-          <h2 data-split="words">Nove pezzi, una console.</h2>
+      <!-- 4. MONDO 2: boss, il groviglio di fili. Prima/dopo trascinabile -->
+      <section class="boss" id="boss" data-world="2-1 Boss" aria-labelledby="boss-h">
+        <header class="boss-head">
+          <p class="kicker">Mondo 2 · boss</p>
+          <h2 id="boss-h" data-split="words">Sconfiggi il groviglio</h2>
+          <p class="boss-lead">A sinistra un prototipo su breadboard cablato a mano. A destra lo stesso hardware su MAYpad32. Trascina la barra verso sinistra, fino in fondo, e i fili spariscono.</p>
         </header>
-        <ul class="mit-grid">
-          <li class="mit-card" data-card data-tile="#e8321e" data-ink="#f5b700" data-label="Display">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="26" width="92" height="68" rx="6"/><rect x="24" y="35" width="72" height="50" rx="1"/><path d="M30 77h6M40 77h6M50 77h6M30 71h6M40 71h6M30 65h6" class="px"/></svg>
-            <div class="mit-meta"><span>Display</span><span>2,4″ ILI9341</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#6a00ff" data-ink="#ff3df2" data-label="Joystick">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="26"/><circle cx="60" cy="60" r="18"/><circle cx="60" cy="60" r="9"/><path d="M60 14l7 10H53zM60 106l7-10H53zM14 60l10-7v14zM106 60l-10-7v14z" class="fill"/></svg>
-            <div class="mit-meta"><span>Joystick</span><span>5D Rocket digitale</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#0b0b10" data-ink="#1747c4" data-label="A · B">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="78" cy="44" r="18"/><circle cx="44" cy="74" r="18"/><text x="78" y="51" text-anchor="middle">A</text><text x="44" y="81" text-anchor="middle">B</text></svg>
-            <div class="mit-meta"><span>Pulsanti</span><span>A · B azione</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#d1009e" data-ink="#23d3ff" data-label="L · R">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="50" width="100" height="40" rx="14"/><rect x="18" y="38" width="22" height="12" rx="3"/><rect x="80" y="38" width="22" height="12" rx="3"/><text x="29" y="33" text-anchor="middle">L</text><text x="91" y="33" text-anchor="middle">R</text></svg>
-            <div class="mit-meta"><span>Dorsali</span><span>L · R</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#0a1a5c" data-ink="#ff3df2" data-label="Speaker">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><g class="fill"><circle cx="36" cy="46" r="4"/><circle cx="50" cy="46" r="4"/><circle cx="64" cy="46" r="4"/><circle cx="78" cy="46" r="4"/><circle cx="29" cy="60" r="4"/><circle cx="43" cy="60" r="4"/><circle cx="57" cy="60" r="4"/><circle cx="71" cy="60" r="4"/><circle cx="85" cy="60" r="4"/><circle cx="36" cy="74" r="4"/><circle cx="50" cy="74" r="4"/><circle cx="64" cy="74" r="4"/><circle cx="78" cy="74" r="4"/></g></svg>
-            <div class="mit-meta"><span>Speaker</span><span>2 × in basso</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#e85d00" data-ink="#0b0b10" data-label="USB-C">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="34" y="50" width="52" height="20" rx="10"/><rect x="44" y="57" width="32" height="6" rx="3" class="fill"/><path d="M60 50V24M52 30l8-8 8 8"/></svg>
-            <div class="mit-meta"><span>USB-C</span><span>Alimentazione · ricarica</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#1747c4" data-ink="#e4e4e4" data-label="145×70">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="16" y="42" width="88" height="44" rx="14"/><path d="M16 30h88M16 26v8M104 26v8M112 42v44M108 42h8M108 86h8"/></svg>
-            <div class="mit-meta"><span>Formato</span><span>145 × 70 mm</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#7a7a86" data-ink="#0b0b10" data-label="20 mm">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="48" y="20" width="24" height="80" rx="9"/><path d="M72 52h8v16h-8" class="fill"/><path d="M48 108h24M48 104v8M72 104v8"/></svg>
-            <div class="mit-meta"><span>Spessore</span><span>~20 mm</span></div>
-          </li>
-          <li class="mit-card" data-card data-tile="#00806f" data-ink="#f5b700" data-label="RISC-V">
-            <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="36" y="36" width="48" height="48" rx="4"/><path d="M46 36v-10M56 36v-10M66 36v-10M76 36v-10M46 84v10M56 84v10M66 84v10M76 84v10M36 46h-10M36 56h-10M36 66h-10M36 76h-10M84 46h10M84 56h10M84 66h10M84 76h10"/><text x="60" y="67" text-anchor="middle">R</text></svg>
-            <div class="mit-meta"><span>Cuore</span><span>ESP32 · RISC-V</span></div>
-          </li>
+        <div class="boss-hp" aria-hidden="true">
+          <span>Groviglio</span>
+          <div class="boss-hp-bar"><i></i></div>
+          <b class="boss-hp-n">100</b>
+        </div>
+        <div class="vs" data-hover>
+          <figure class="vs-after"><img src="media/official/foto-3.webp" alt="MAYpad32: lo stesso hardware già montato sulla scheda, senza fili" width="1200" height="903" loading="lazy" decoding="async"></figure>
+          <figure class="vs-before"><img src="media/official/prg32-wired.webp" alt="Prototipo PRG32 su breadboard: ESP32, display, joystick e altoparlante collegati con fili colorati" width="1200" height="900" loading="lazy" decoding="async"></figure>
+          <span class="vs-tag vs-tag--b">Prima</span><span class="vs-tag vs-tag--a">Dopo</span>
+          <div class="vs-handle" role="slider" tabindex="0" aria-label="Prima e dopo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="88" aria-valuetext="Groviglio all'88%"><i aria-hidden="true">⇆</i></div>
+          <p class="vs-ko" aria-hidden="true">K.O.<small>0 fili</small></p>
+        </div>
+        <ul class="perks">
+          <li><b>Abilità 01</b><h3>Niente cablaggi</h3><p>Tutti i collegamenti elettrici tra i componenti sono già sulla scheda.</p></li>
+          <li><b>Abilità 02</b><h3>Nessun problema di compatibilità</h3><p>Funziona con l'hardware open comprato nei negozi online ed è compatibile con il framework open source PRG32.</p></li>
+          <li><b>Abilità 03</b><h3>Tanti bundle</h3><p>Solo la scheda, con i moduli inclusi o il builder pack completo: scegli tu.</p></li>
         </ul>
+        <button class="bit" type="button" style="--x:88%;--y:14%" aria-label="Bit nascosto"></button>
+      </section>
+
+      <!-- 5. MONDO 3: le missioni (applicazioni) -->
+      <section class="map" id="missioni" data-world="3-1 Missioni" aria-labelledby="map-h">
+        <header class="map-head">
+          <p class="kicker">Mondo 3 · scegli la missione</p>
+          <h2 id="map-h" data-split="words">Una scheda, tante missioni</h2>
+          <p>MAYpad32 è hardware generico: cosa diventa lo decidi tu.</p>
+        </header>
+        <svg class="map-path" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 C 10 40, 90 80, 50 120 S 10 200, 50 240 S 90 280, 50 300"/></svg>
+        <article class="quest quest--code">
+          <div class="quest-copy">
+            <p class="quest-n">Missione 01</p>
+            <h3>Retro gaming &amp; coding con PRG32</h3>
+            <img class="quest-logo" src="media/brand/logo-prg32.webp" alt="PRG32 retro gaming &amp; coding" width="600" height="359" loading="lazy" decoding="async">
+            <p><b>PRG32</b> è un framework open source per insegnare l'assembly RISC-V e il C con i giochi retro, costruito attorno al ciclo <code>init / update / draw</code>. MAYpad32 è compatibile con PRG32: il codice gira nativo sull'ESP32-C6.</p>
+            <ul class="links">
+              <li><a href="https://github.com/riscv-prg32" target="_blank" rel="noopener">PRG32 su GitHub ↗</a></li>
+              <li><a href="https://github.com/riscv-prg32/PRG32/blob/main/docs/hardware/images/prg32-electrical-schematic.svg" target="_blank" rel="noopener">Schema elettrico ↗</a></li>
+              <li><a href="https://github.com/riscv-prg32/PRG32/blob/main/docs/hardware/images/prg32-breadboard-prototype.svg" target="_blank" rel="noopener">Schema su breadboard ↗</a></li>
+            </ul>
+          </div>
+          <div class="quest-play">
+            <div class="term">
+              <p class="term-bar"><i></i><i></i><i></i> pong/c/game.c · dal repo PRG32</p>
+              <pre class="term-code" aria-label="Estratto di examples/games/pong/c/game.c dal repo PRG32"></pre>
+            </div>
+            <div class="pong">
+              <canvas width="320" height="200" aria-label="Pong giocabile: muovi la racchetta con le frecce, il mouse o il dito"></canvas>
+              <p class="pong-hint"><kbd>←</kbd><kbd>→</kbd> o trascina · 3 punti = missione compiuta</p>
+            </div>
+          </div>
+          <button class="bit" type="button" style="--x:calc(100% - 60px);--y:12px" aria-label="Bit nascosto"></button>
+        </article>
+        <article class="quest quest--drone">
+          <div class="quest-copy">
+            <p class="quest-n">Missione 02</p>
+            <h3>Telecomando per robot e droni</h3>
+            <p>Joystick, pulsanti e display in mano, Wi-Fi e Bluetooth LE sull'ESP32-C6: MAYpad32 diventa il controller portatile del tuo robot o del tuo drone.</p>
+          </div>
+          <div class="radar" aria-hidden="true"><i></i><b></b><b></b><b></b></div>
+        </article>
+        <article class="quest quest--next">
+          <div class="quest-copy">
+            <p class="quest-n">Missione 03</p>
+            <h3>Il tuo prossimo progetto</h3>
+            <p>Prototipi, laboratori in classe, controller IoT: se la tua idea ha bisogno di uno schermo, di un suono e di qualche pulsante, MAYpad32 è pronta.</p>
+          </div>
+          <p class="quest-q" aria-hidden="true">?</p>
+          <button class="bit" type="button" style="--x:92%;--y:70%" aria-label="Bit nascosto"></button>
+        </article>
+      </section>
+
+      <!-- 6. LOADOUT: i tre bundle come selezione del personaggio -->
+      <section class="shop" id="loadout" data-world="4-1 Loadout" aria-labelledby="shop-h">
+        <header class="shop-head">
+          <p class="kicker">Mondo 4 · player select</p>
+          <h2 id="shop-h">Scegli il tuo loadout</h2>
+          <p class="shop-help"><kbd>←</kbd><kbd>→</kbd> per cambiare · <kbd>A</kbd> o <kbd>Invio</kbd> per scegliere</p>
+        </header>
+        <div class="sel" role="radiogroup" aria-label="Bundle">
+          <button class="sel-tile" type="button" role="radio" aria-checked="false" data-pick="0"><img src="media/official/bundle-maypad.webp" alt="" width="1000" height="488" loading="lazy" decoding="async"><span>LV.1</span><b>MAYPAD</b></button>
+          <button class="sel-tile" type="button" role="radio" aria-checked="true" data-pick="1"><img src="media/official/bundle-maypad-lcd.webp" alt="" width="1000" height="425" loading="lazy" decoding="async"><span>LV.2</span><b>MAYPAD + LCD</b></button>
+          <button class="sel-tile" type="button" role="radio" aria-checked="false" data-pick="2"><img src="media/official/bundle-maypad-full.webp" alt="" width="1000" height="478" loading="lazy" decoding="async"><span>LV.3</span><b>MAYPAD FULL</b></button>
+        </div>
+        <div class="arena">
+          <button class="arena-nav arena-nav--prev" type="button" aria-label="Bundle precedente">◀</button>
+          <div class="card" data-tier="1" data-hover>
+            <div class="card-foil" aria-hidden="true"></div>
+            <p class="card-badge">★ Popular</p>
+            <div class="card-art">
+              <div class="card-rays" aria-hidden="true"></div>
+              <img class="card-img" src="media/official/bundle-maypad-lcd.webp" alt="MAYPAD + LCD: la scheda con il display LCD montato" width="1000" height="425" loading="lazy" decoding="async">
+              <div class="card-floor" aria-hidden="true"></div>
+            </div>
+            <div class="card-info">
+              <p class="card-lv">LV.2</p>
+              <h3 class="card-name">MAYPAD + LCD</h3>
+              <ul class="card-lines"><li>Scheda MAYPAD</li><li>Display LCD incluso</li></ul>
+            </div>
+          </div>
+          <div class="loot">
+            <p class="loot-h">Inventario</p>
+            <ul class="slots">
+              <li class="slot" data-slot="0"><i aria-hidden="true"></i><span>Scheda joypad</span></li>
+              <li class="slot" data-slot="1"><i aria-hidden="true"></i><span>Display LCD</span></li>
+              <li class="slot" data-slot="2"><i aria-hidden="true"></i><span>Tutti i moduli</span></li>
+            </ul>
+            <p class="coins"><span class="coins-i" aria-hidden="true"></span><b class="coins-n">€ 40</b><small>+ IVA</small></p>
+            <button class="go" type="button"><span class="go-a" aria-hidden="true">A</span><span class="go-t">Scegli questo loadout</span></button>
+          </div>
+          <button class="arena-nav arena-nav--next" type="button" aria-label="Bundle successivo">▶</button>
+        </div>
+        <button class="bit" type="button" style="--x:6%;--y:88%" aria-label="Bit nascosto"></button>
+      </section>
+
+      <!-- 7. CREDITI: titoli di coda -->
+      <section class="credits" id="crediti" data-world="5-1 Crediti" aria-labelledby="cred-h">
+        <div class="credits-pin">
+          <div class="roll">
+            <h2 id="cred-h" class="roll-h">Titoli di coda</h2>
+            <div class="roll-block">
+              <p class="roll-role">Un'idea di</p>
+              <img class="roll-logo" src="media/brand/logo-may.webp" alt="MAY — Mad About You" width="300" height="206" loading="lazy" decoding="async">
+              <p class="roll-name">MAY · Mad About You</p>
+              <p class="roll-sub">Napoli</p>
+            </div>
+            <div class="roll-block">
+              <p class="roll-role">Contributor PRG32</p>
+              <ul class="crew">
+                <li><canvas class="px-face" data-src="media/team/raffaele.webp" width="160" height="160" aria-hidden="true"></canvas><p>Raffaele Montella</p></li>
+                <li><canvas class="px-face" data-src="media/team/simone.webp" width="160" height="160" aria-hidden="true"></canvas><p>Simone Boscaglia</p></li>
+              </ul>
+            </div>
+            <div class="roll-block">
+              <p class="roll-role">Contributor MAY</p>
+              <ul class="crew">
+                <li><canvas class="px-face" data-src="media/team/roberto.webp" width="160" height="160" aria-hidden="true"></canvas><p>Roberto Marseglia</p></li>
+                <li><canvas class="px-face" data-src="media/team/tharindu.webp" width="160" height="160" aria-hidden="true"></canvas><p>Tharindu Gurusinge</p></li>
+              </ul>
+            </div>
+            <div class="roll-block">
+              <p class="roll-role">Framework</p>
+              <img class="roll-logo roll-logo--prg" src="media/brand/logo-prg32.webp" alt="PRG32" width="600" height="359" loading="lazy" decoding="async">
+              <p class="roll-sub">open source · github.com/riscv-prg32</p>
+            </div>
+            <div class="roll-block">
+              <p class="roll-role">Prodotto</p>
+              <p class="roll-name">Proudly made in Naples (Italy)</p>
+              <p class="roll-sub">Mad About You — MAY SRL</p>
+            </div>
+          </div>
+        </div>
+        <button class="bit" type="button" style="--x:90%;--y:40%" aria-label="Bit nascosto"></button>
       </section>
     </main>
 
-    <!-- 6. FINALE: firma gigante, inchiostro magenta che segue il puntatore -->
-    <footer class="mit-foot" id="start">
-      <canvas class="mit-foot-c" aria-hidden="true"></canvas>
-      <p class="mit-foot-kicker">Unlock a new era of possibilities</p>
-      <h2 class="mit-sign"><a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener"><b>Start now</b><span class="sr-only"> sul sito ufficiale MAYPAD32</span></a></h2>
-      <div class="mit-foot-row">
-        <a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">madaboutyou.it/maypad32 ↗</a>
-        <span>Retro gaming · Coding · RISC-V</span>
-        <span>MAY Srl · Napoli</span>
+    <!-- 8. CONTINUE? -->
+    <footer class="cont" id="continue" data-world="5-2 Continue" aria-labelledby="cont-h">
+      <p class="kicker">Final score <b class="cont-score">000000</b></p>
+      <h2 id="cont-h" class="cont-h">Continue?</h2>
+      <p class="cont-n" aria-hidden="true">9</p>
+      <a class="coin" href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener" data-hover>
+        <span class="coin-slot" aria-hidden="true"></span>
+        <span class="coin-t">Insert coin</span>
+        <small>Vai al sito ufficiale ↗</small>
+      </a>
+      <p class="cont-over" aria-live="polite"></p>
+      <div class="cont-row">
+        <a href="#top" class="cont-again">Rigioca dal titolo ↺</a>
+        <a href="https://github.com/riscv-prg32" target="_blank" rel="noopener">PRG32 su GitHub ↗</a>
+        <span class="cont-konami" title="Prova a digitarlo">↑↑↓↓←→←→BA</span>
       </div>
+      <button class="bit" type="button" style="--x:12%;--y:30%" aria-label="Bit nascosto"></button>
+      <button class="bit" type="button" style="--x:86%;--y:76%" aria-label="Bit nascosto"></button>
     </footer>
   </div>
 
+  <!-- overlay di conferma del loadout -->
+  <div class="ready" role="dialog" aria-modal="true" aria-labelledby="ready-h" hidden>
+    <canvas class="ready-fx" aria-hidden="true"></canvas>
+    <div class="ready-box">
+      <p class="ready-k">Player 1</p>
+      <h2 id="ready-h" class="ready-h">Ready!</h2>
+      <img class="ready-img" src="media/official/bundle-maypad-lcd.webp" alt="" width="1000" height="425">
+      <p class="ready-sum"><b class="ready-name">MAYPAD + LCD</b> · <span class="ready-price">€ 40 + IVA</span></p>
+      <a class="ready-go" href="https://madaboutyou.it/maypad32/#shop" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> Vai allo shop ufficiale ↗</a>
+      <button class="ready-back" type="button">Cambia loadout</button>
+    </div>
+  </div>
+
   <footer class="concept-note">
-    Concept dimostrativo indipendente, non affiliato né approvato da MAY Srl / MAYPAD32. Marchi e nomi appartengono ai rispettivi titolari.
-    Effetti liquidi derivati dal template Molten Ink di Kedhareswer Naidu (licenza MIT). · <a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">Sito ufficiale</a>
+    Concept dimostrativo indipendente, non affiliato né approvato da MAY SRL / MAYpad32. Marchi e nomi appartengono ai rispettivi titolari.
+    · <a href="https://madaboutyou.it/maypad32/" target="_blank" rel="noopener">Sito ufficiale</a>
   </footer>
 </body>
 </html>
