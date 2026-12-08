@@ -232,12 +232,12 @@ export function buildPark({ scene, root, M, quality, outline }) {
   const hedges = [];
   const hedgeAt = (x, z, w, ry) => hedges.push(at(rbox(w, 0.85, 0.75, 0.12, 3), [x, G + 0.42, z], [0, ry, 0]));
   // siepi continue su retro e fianchi (il fronte resta aperto verso il prato); un varco sui vialetti
-  hedgeAt(-6.9, -9.1, 9.2, 0); hedgeAt(6.9, -9.1, 9.2, 0);
-  for (const x of [-11.4, 11.4]) { hedgeAt(x, -5.2, 7.4, Math.PI / 2); hedgeAt(x, 3.4, 5.8, Math.PI / 2); }
+  hedgeAt(-8.6, -9.4, 12.6, 0); hedgeAt(7.6, -9.4, 10.6, 0);
+  for (const x of [-14.95, 12.95]) { hedgeAt(x, -5.5, 7.6, Math.PI / 2); hedgeAt(x, 3.6, 5.8, Math.PI / 2); }
   mk(merge(hedges), hedgeMat, { parent: park });
   // fiori: rossi, blu, bianchi e gialli in aiuole tonde
   const flowerColors = ['#ff3b47', '#3461ff', '#ffffff', '#f2c230', '#ff9db8'];
-  const beds = [[-12.5, 8.5], [12.5, 8.5], [-14, -9.5], [14, -9.5], [-6.5, 11.5], [6.5, 11.5]];
+  const beds = [[-13.2, 9.2], [12.2, 9.2], [-16.4, -11.2], [15.2, -10.8], [-6.5, 11.8], [6.5, 11.8]];
   const bedGeo = new THREE.CircleGeometry(1.5, 32).rotateX(-Math.PI / 2);
   const soil = new THREE.MeshStandardMaterial({ color: '#5b4231', roughness: 0.95 });
   const fl = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.08, 1), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6 }), beds.length * 70);

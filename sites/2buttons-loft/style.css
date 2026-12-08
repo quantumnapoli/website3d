@@ -603,6 +603,19 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 @media (hover: none) { .pinhud__k--keys { display: none; } .pinhud__k--touch { display: block; white-space: normal; font-size: 13px; } }
 .is-pin .panel__card, .is-pin .foot { opacity: 0; pointer-events: none !important; }
 .is-pin .stop::before, .is-playing .stop::before { opacity: 0; }
+/* bagno segreto: via i pannelli dell'area, resta il pannellino in basso */
+.is-bath .panel__card, .is-bath .foot, .is-bath .pins { opacity: 0; pointer-events: none !important; }
+.is-bath .stop::before { opacity: 0; }
+.bathhud { position: fixed; left: 50%; bottom: 14px; z-index: 41; translate: -50% 0; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 22px; max-width: calc(100vw - 24px);
+  border-radius: 999px; background: rgb(14 14 18 / .78); backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgb(0 0 0 / .35); color: #f3f2ee; animation: bathIn .6s var(--ease) both; }
+.bathhud[hidden] { display: none; }
+.bathhud__t { margin: 0; font: 400 14px/1.35 var(--font); }
+.bathhud__t b { font-weight: 600; margin-right: 6px; }
+.bathhud__t span { opacity: .78; }
+@keyframes bathIn { from { opacity: 0; translate: -50% 12px; } }
+@media (min-width: 900px) { .bathhud { left: 24px; translate: none; } @keyframes bathIn { from { opacity: 0; translate: 0 12px; } } }
+@media (max-width: 899px) { .bathhud { border-radius: 24px; padding: 10px 8px 10px 18px; } .bathhud__t span { display: block; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .bathhud { animation: none; } }
 .stop::before { transition: opacity .5s var(--ease); }
 @media (max-width: 899px) { .pinhud:has(.js-claim:not([hidden])) .pinhud__k { display: none; } .pinhud:has(.js-claim:not([hidden])) { padding-left: 8px; } }
 @media (min-width: 900px) { .pinhud { left: 24px; translate: none; } }

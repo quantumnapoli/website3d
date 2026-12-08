@@ -121,10 +121,10 @@ export function createRig({ bounds, minR = 0.04, maxR = 40, eye = 1.6 }) {
       const y = t0.y + d.y * k, x = t0.x + d.x * k, z = t0.z + d.z * k;
       if (y > b.wallTop) return;
       if (axis === 'x' && z > b.sideEndZ) return; // davanti la stanza è aperta
-      if (axis === 'z' && Math.abs(x) > b.wallX + 0.3) return;
+      if (axis === 'z' && (x < b.wallXL - 0.3 || x > b.wallXR + 0.3)) return;
       best = k;
     };
-    test('x', -b.wallX, -1); test('x', b.wallX, 1); test('z', -b.wallZ, -1);
+    test('x', b.wallXL, -1); test('x', b.wallXR, 1); test('z', -b.wallZ, -1);
     return best;
   }
   function apply(outPos, outLook, dt = 1 / 60) {

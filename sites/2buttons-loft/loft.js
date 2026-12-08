@@ -16,11 +16,16 @@ import { poolTable, cue, ballMaterial, BALL_R } from './models/pool.js';
 import { buildBar, djConsole, barMaterials } from './models/bar.js';
 import { createReflector } from './reflect.js';
 import { buildPark, PARK } from './park.js';
+import { buildBath } from './bath.js';
 
 export const COLORS = { red: '#ff3b47', blue: '#3461ff', paper: '#f3f2ee', ink: '#060607', bg: '#dcdbe4' };
 
 // pianta della pedana (x, z): fronte smussato come nel riferimento
-const OUTLINE = [[-8, -5.5], [8, -5.5], [8, 3.5], [6, 5.5], [-6, 5.5], [-8, 3.5]];
+// lo studio è largo 21 m: da x = -11,5 (parete di Massimo, con il bagno nell'angolo in fondo) a x = 9,5
+export const XL = -11.5, XR = 9.5;
+const OUTLINE = [[XL, -5.5], [XR, -5.5], [XR, 3.5], [XR - 2, 5.5], [XL + 2, 5.5], [XL, 3.5]];
+// di quanto si è spostata ogni area rispetto alla pianta di 16 m (le aree lungo i muri seguono il loro muro)
+export const ZONE_DX = { mind: -3.5, make: -1.0, work: 1.5, lab: 1.5, bar: 1.5 };
 const WALL_H = 4.2, WALL_T = 0.32;
 
 /* ---------------- materiali ---------------- */
@@ -69,12 +74,12 @@ function floorTextures() {
       ctx.fillRect(i * px + 2, j * px + 2, px - 4, px - 4);
       for (let k = 0; k < 120; k++) { ctx.fillStyle = `rgba(255,255,255,${R() * 0.035})`; ctx.fillRect(i * px + R() * px, j * px + R() * px, 2, 2); }
     }
-  }, { repeat: [16 / N, 11 / N] });
+  }, { repeat: [(XR - XL) / N, 11 / N] });
   const bump = canvasTex(N * px, N * px, (ctx, w) => {
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, w);
     ctx.fillStyle = '#fff';
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) ctx.fillRect(i * px + 3, j * px + 3, px - 6, px - 6);
-  }, { repeat: [16 / N, 11 / N], srgb: false });
+  }, { repeat: [(XR - XL) / N, 11 / N], srgb: false });
   return { map, bump };
 }
 
@@ -195,7 +200,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     sun.castShadow = true;
     const s = quality.tier === 'high' ? 4096 : 2048;
     sun.shadow.mapSize.set(s, s);
-    const c = sun.shadow.camera; c.left = -12; c.right = 12; c.top = 11; c.bottom = -11; c.near = 2; c.far = 40;
+    const c = sun.shadow.camera; c.left = -15; c.right = 15; c.top = 12; c.bottom = -12; c.near = 2; c.far = 40;
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.025; sun.shadow.radius = 5; sun.shadow.blurSamples = 16;
   }
   const fill = new THREE.DirectionalLight('#e6ebff', 0.6);
@@ -215,7 +220,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   const floorMat = new THREE.MeshStandardMaterial({ map: ft.map, bumpMap: ft.bump, bumpScale: 1.2, roughness: 0.3, metalness: 0, color: '#ffffff' });
   const floorGeo = new THREE.ShapeGeometry(outline, 4);
   floorGeo.rotateX(-Math.PI / 2);
-  { const p = floorGeo.attributes.position, uv = floorGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + 8) / 16, (p.getZ(i) + 5.5) / 11); }
+  { const p = floorGeo.attributes.position, uv = floorGeo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - XL) / (XR - XL), (p.getZ(i) + 5.5) / 11); }
   const floor = mk(floorGeo, floorMat, { parent: root, pos: [0, -0.049, 0], cast: false });
   floor.userData.dynamic = true;
   let reflector = null;
@@ -229,7 +234,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   mk(new THREE.TubeGeometry(ledCurve, 240, 0.035, 10, true), ledMat, { parent: root, cast: false, receive: false, dynamic: true });
   // bagliore sul fondale e ombra della pedana
   const glowMat = new THREE.MeshBasicMaterial({ map: glowTexture(), color: COLORS.red, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
-  const glow = mk(new THREE.PlaneGeometry(22, 16), glowMat, { parent: root, pos: [0, PARK.plaza + 0.006, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false, dynamic: true });
+  const glow = mk(new THREE.PlaneGeometry(28, 16), glowMat, { parent: root, pos: [(XL + XR) / 2, PARK.plaza + 0.006, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false, dynamic: true });
   glow.userData.noAO = true;
   glowMat.opacity = 0.55;
   // intorno: il parco (piazza, prato, alberi, panchine, lampioni, cielo, insegna)
@@ -237,16 +242,17 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   progress(0.12);
 
   /* ---------- pareti: guscio bianco spesso, doghe, pannelli rossi, finestra ---------- */
-  const wallZ = -5.5, wallLX = -8, wallRX = 8;
+  const wallZ = -5.5, wallLX = XL, wallRX = XR;
+  const WIN = { z: -0.75, w: 2.4 }; // finestra sulla parete di Massimo
   // guscio esterno bianco (con il bordo arrotondato in cima)
-  mk(rbox(16 + WALL_T * 2, WALL_H, WALL_T, 0.12, 6), M.shell, { parent: root, pos: [0, WALL_H / 2 - 0.05, wallZ - WALL_T / 2] });
-  // parete sinistra con il vano della finestra (z -4.9 … -0.9, y 0.55 … 3.75)
+  mk(rbox(XR - XL + WALL_T * 2, WALL_H, WALL_T, 0.12, 6), M.shell, { parent: root, pos: [(XL + XR) / 2, WALL_H / 2 - 0.05, wallZ - WALL_T / 2] });
+  // parete sinistra con il vano della finestra (z -1.95 … 0.45, y 0.55 … 3.75): più indietro c'è il bagno
   {
     // la forma è in (z, y) con z che va da -5.5-T a 3.5: centro in z = -1.0 - T/2
     const s = new THREE.Shape();
     const z0 = wallZ - WALL_T, z1 = 3.5;
     rrect(z1 - z0, WALL_H, 0.12, s, (z0 + z1) / 2, WALL_H / 2);
-    s.holes.push(rrect(4.0, 3.2, 0.06, new THREE.Path(), -2.9, 2.15));
+    s.holes.push(rrect(WIN.w, 3.2, 0.06, new THREE.Path(), WIN.z, 2.15));
     const geo = extrude(s, WALL_T, { bevel: 0.1, bevelSeg: 6, curveSeg: 12 });
     geo.rotateY(-Math.PI / 2);
     mk(geo, M.shell, { parent: root, pos: [wallLX - WALL_T / 2, -0.05, 0] });
@@ -259,10 +265,10 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   // doghe scure (istanziate) dove non ci sono pannelli
   const slatGeo = rbox(0.075, WALL_H - 0.3, 0.05, 0.022, 3);
   const slatSpots = [];
-  const backRuns = [[-7.95, -3.3], [-2.45, 2.55], [3.45, 7.95]];
+  const backRuns = [[-8.45, -3.3], [-2.45, 2.55], [3.45, XR - 0.05]];
   for (const [a, b] of backRuns) for (let x = a + 0.05; x < b; x += 0.1) slatSpots.push([x, wallZ + 0.035, 0]);
   for (let z = -5.4; z < -2.6; z += 0.1) slatSpots.push([wallRX - 0.035, z, Math.PI / 2]);
-  for (let z = -0.75; z < 3.45; z += 0.1) slatSpots.push([wallLX + 0.035, z, Math.PI / 2]);
+  for (let z = 0.55; z < 3.45; z += 0.1) slatSpots.push([wallLX + 0.035, z, Math.PI / 2]);
   const slats = new THREE.InstancedMesh(slatGeo, M.slat, slatSpots.length);
   const mtx = new THREE.Matrix4(), qq = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
   slatSpots.forEach(([x, z, ry], i) => { mtx.compose(new THREE.Vector3(x, (WALL_H - 0.3) / 2 + 0.02, z), qq.setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), one); slats.setMatrixAt(i, mtx); });
@@ -271,27 +277,27 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   // fondo scuro dietro le doghe
   for (const [a, b] of backRuns) mk(new THREE.PlaneGeometry(b - a, WALL_H - 0.2), M.wallDark, { parent: root, pos: [(a + b) / 2, WALL_H / 2 - 0.05, wallZ + 0.002], cast: false });
   mk(new THREE.PlaneGeometry(2.9, WALL_H - 0.2), M.wallDark, { parent: root, pos: [wallRX - 0.002, WALL_H / 2 - 0.05, -4.0], rot: [0, -Math.PI / 2, 0], cast: false });
-  mk(new THREE.PlaneGeometry(4.3, WALL_H - 0.2), M.wallDark, { parent: root, pos: [wallLX + 0.002, WALL_H / 2 - 0.05, 1.35], rot: [0, Math.PI / 2, 0], cast: false });
+  mk(new THREE.PlaneGeometry(3.0, WALL_H - 0.2), M.wallDark, { parent: root, pos: [wallLX + 0.002, WALL_H / 2 - 0.05, 2.0], rot: [0, Math.PI / 2, 0], cast: false });
   // pannelli rossi (cambiano colore con il mood)
   const panelMat = M.redPanel;
   const redPanels = [[-2.88, wallZ + 0.05, 0, 0.86], [3.0, wallZ + 0.05, 0, 0.86]];
   for (const [x, z, ry, w] of redPanels) mk(rbox(w, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [x, WALL_H / 2 - 0.05, z], rot: [0, ry, 0] });
   mk(rbox(6.0, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [wallRX - 0.05, WALL_H / 2 - 0.05, 0.45], rot: [0, Math.PI / 2, 0] });
-  // parete sinistra fra finestra e fondo
-  mk(rbox(0.6, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [wallLX + 0.05, WALL_H / 2 - 0.05, -5.15], rot: [0, Math.PI / 2, 0] });
+  // parete sinistra fra il bagno e la finestra
+  mk(rbox(0.5, WALL_H - 0.2, 0.1, 0.03, 4), panelMat, { parent: root, pos: [wallLX + 0.05, WALL_H / 2 - 0.05, -2.08], rot: [0, Math.PI / 2, 0] });
   // finestra industriale: telaio in acciaio scuro a griglia, cielo chiaro
-  const win = group(root, [wallLX - 0.02, 2.15, -2.9], [0, Math.PI / 2, 0]);
-  const winW = 4.0, winH = 3.2;
+  const win = group(root, [wallLX - 0.02, 2.15, WIN.z], [0, Math.PI / 2, 0]);
+  const winW = WIN.w, winH = 3.2;
   // dalla finestra si vede il parco vero (niente più fondale dipinto)
   void skylineTexture;
   const fr = new THREE.Shape(); rrect(winW + 0.06, winH + 0.06, 0.04, fr);
   fr.holes.push(rrect(winW - 0.12, winH - 0.12, 0.02, new THREE.Path()));
   mk(extrude(fr, 0.1, { bevel: 0.015, bevelSeg: 3, curveSeg: 6 }), M.black, { parent: win, pos: [0, 0, 0.02] });
-  for (let i = 1; i < 6; i++) mk(rbox(0.045, winH - 0.1, 0.06, 0.012, 2), M.black, { parent: win, pos: [-winW / 2 + (i / 6) * winW, 0, 0.01] });
+  for (let i = 1; i < 4; i++) mk(rbox(0.045, winH - 0.1, 0.06, 0.012, 2), M.black, { parent: win, pos: [-winW / 2 + (i / 4) * winW, 0, 0.01] });
   for (let i = 1; i < 5; i++) mk(rbox(winW - 0.1, 0.045, 0.06, 0.012, 2), M.black, { parent: win, pos: [0, -winH / 2 + (i / 5) * winH, 0.01] });
   mk(rbox(winW + 0.3, 0.06, 0.24, 0.025, 4), M.white, { parent: win, pos: [0, -winH / 2 - 0.06, 0.1] });
   const winLight = new THREE.RectAreaLight('#cfdcff', 3.2, winW, winH);
-  winLight.position.set(wallLX + 0.05, 2.15, -2.9); winLight.lookAt(0, 2.0, -2.9);
+  winLight.position.set(wallLX + 0.05, 2.15, WIN.z); winLight.lookAt(0, 2.0, WIN.z);
   scene.add(winLight);
   lights.window = winLight;
   progress(0.2);
@@ -370,15 +376,16 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     };
     const massimoPick = proxyBox(0.52, 1.1, 0.6, [0, 0.32, 0.06]); massimoPick.userData.person = 'massimo'; massimo.add(massimoPick);
     // stampa incorniciata sopra la scrivania
-    const pr = group(g, [wallLX + 0.08, 2.3, 1.55], [0, Math.PI / 2, 0]);
+    const pr = group(g, [-8 + 0.08, 2.3, 1.55], [0, Math.PI / 2, 0]);
     mk(rbox(0.9, 1.1, 0.04, 0.015, 3), M.white, { parent: pr });
     mk(new THREE.PlaneGeometry(0.78, 0.98), new THREE.MeshStandardMaterial({ map: printTexture(), roughness: 0.8 }), { parent: pr, pos: [0, 0, 0.021], cast: false });
     const plantD = F.plant(M, { h: 0.55, potR: 0.1, potH: 0.18, leaves: 16, seed: 4 }); plantD.position.set(-7.62, 0.76, 2.25); g.add(plantD);
-    const deskLight = new THREE.PointLight('#ffd9a8', 1.1, 2.2, 1.8); deskLight.position.set(-7.2, 1.25, 0.85); scene.add(deskLight);
+    const deskLight = new THREE.PointLight('#ffd9a8', 1.1, 2.2, 1.8); deskLight.position.set(-7.2 + ZONE_DX.mind, 1.25, 0.85); scene.add(deskLight);
     lights.desk = deskLight;
     const proxy = proxyBox(1.9, 2.1, 3.0, [-7.0, 1.05, 1.6]);
     g.add(proxy);
-    zones.mind = { group: g, anchor: new THREE.Vector3(-6.9, 2.1, 1.6), proxy, monitors, keyboard: kb, person: massimo, personPick: massimoPick, typeHands, typing: 1, lamp, picks: [monitors[0], monitors[1], kb, massimoPick] };
+    g.position.x = ZONE_DX.mind;
+    zones.mind = { group: g, anchor: new THREE.Vector3(-6.9 + ZONE_DX.mind, 2.1, 1.6), proxy, monitors, keyboard: kb, person: massimo, personPick: massimoPick, typeHands, typing: 1, lamp, picks: [monitors[0], monitors[1], kb, massimoPick] };
   }
   progress(0.4);
 
@@ -400,7 +407,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const cam1 = F.photoCamera(M); cam1.position.set(-6.2, 2.425, z + 0.02); cam1.rotation.y = 0.3; g.add(cam1);
     const cam2 = F.photoCamera(M, { big: true }); cam2.position.set(-6.75, 0.71, wallZ + 0.3); cam2.rotation.y = 0.5; g.add(cam2);
     const gl = F.globeLamp(M, 0.12); gl.position.set(-5.05, 2.425, z); g.add(gl);
-    const shelfLight = new THREE.PointLight('#ffe2b8', 1.4, 2.2, 1.6); shelfLight.position.set(-5.05, 2.6, -4.9); scene.add(shelfLight);
+    const shelfLight = new THREE.PointLight('#ffe2b8', 1.4, 2.2, 1.6); shelfLight.position.set(-5.05 + ZONE_DX.make, 2.6, -4.9); scene.add(shelfLight);
     const p1 = F.plant(M, { h: 0.6, potR: 0.11, potH: 0.2, leaves: 18, seed: 6 }); p1.position.set(-4.0, 1.325, z); g.add(p1);
     const vine = F.plant(M, { h: 1.1, leaves: 46, seed: 7, hanging: true }); vine.position.set(-4.5, 2.95, z + 0.06); g.add(vine);
     const pot2 = F.plant(M, { h: 0.01, potR: 0.1, potH: 0.16, leaves: 0, seed: 7 }); pot2.position.set(-4.5, 2.975, z); g.add(pot2);
@@ -435,7 +442,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     mk(cyl(0.2, 0.2, 0.01, 48), M.black, { parent: ped, pos: [0, 1.042, 0], cast: false });
     const proxy = proxyBox(3.4, 3.1, 2.2, [-5.25, 1.55, -4.5]);
     g.add(proxy);
-    zones.make = { group: g, anchor: new THREE.Vector3(-5.3, 3.5, -4.8), proxy, items, picks: items.map((it) => it.userData.proxy), ringMat, holoAt: new THREE.Vector3(-4.75, 1.5, -3.65) };
+    g.position.x = ZONE_DX.make;
+    zones.make = { group: g, anchor: new THREE.Vector3(-5.3 + ZONE_DX.make, 3.5, -4.8), proxy, items, picks: items.map((it) => it.userData.proxy), ringMat, holoAt: new THREE.Vector3(-4.75 + ZONE_DX.make, 1.5, -3.65) };
   }
   progress(0.5);
 
@@ -537,7 +545,7 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const nfShape = rrect(hw * 2, hh * 2, rr, new THREE.Shape(), 5.65, 2.05);
     const nfPts = nfShape.getSpacedPoints(160).map((p) => new THREE.Vector3(p.x, p.y, wallZ + 0.1));
     mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(nfPts, true, 'catmullrom', 0.1), 320, 0.022, 10, true), neonBlueMat, { parent: g, cast: false, receive: false });
-    const neonBlueLight = new THREE.PointLight('#4a76ff', 3, 4.5, 1.5); neonBlueLight.position.set(5.65, 2.1, -4.6); scene.add(neonBlueLight);
+    const neonBlueLight = new THREE.PointLight('#4a76ff', 3, 4.5, 1.5); neonBlueLight.position.set(5.65 + ZONE_DX.work, 2.1, -4.6); scene.add(neonBlueLight);
     // telecamera, softbox, scrivania di montaggio
     const vc = F.videoCamera(M); vc.position.set(4.35, 0.18, -3.05); vc.rotation.y = Math.PI + 0.55; g.add(vc);
     const sb = F.softbox(M); sb.position.set(7.35, 0.18, -2.9); sb.rotation.y = -2.5; g.add(sb);
@@ -553,7 +561,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     for (const x of [-0.8, 0.8]) { const sp = F.trackSpot(M); sp.position.set(x, -0.03, 0); sp.rotation.y = Math.PI; rail2.add(sp); }
     const proxy = proxyBox(4.4, 3.3, 3.0, [5.7, 1.65, -4.0]);
     g.add(proxy);
-    zones.work = { group: g, anchor: new THREE.Vector3(5.65, 3.4, -4.6), proxy, screen, screenFrame, editMonitor: mo.userData.screen, picks: [screen] };
+    g.position.x = ZONE_DX.work;
+    zones.work = { group: g, anchor: new THREE.Vector3(5.65 + ZONE_DX.work, 3.4, -4.6), proxy, screen, screenFrame, editMonitor: mo.userData.screen, picks: [screen] };
   }
   progress(0.8);
 
@@ -568,21 +577,22 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     pb.position.set(7.05, 0, 1.25); pb.rotation.y = -Math.PI / 2;
     g.add(pb);
     // insegna al neon su pannello scuro
-    const board = group(g, [wallRX - 0.12, 3.0, 0.4], [0, -Math.PI / 2, 0]);
+    const board = group(g, [8 - 0.12, 3.0, 0.4], [0, -Math.PI / 2, 0]);
     mk(rbox(3.3, 1.2, 0.04, 0.05, 4), M.black, { parent: board });
     for (const [x, y] of [[-1.5, 0.5], [1.5, 0.5], [-1.5, -0.5], [1.5, -0.5]]) mk(cyl(0.02, 0.02, 0.06, 12), M.chrome, { parent: board, pos: [x, y, 0.02], rot: [Math.PI / 2, 0, 0] });
     const neonMat = M.neonText;
     const neon = neonText(fontLight, ['Create something', 'they’ll talk about.'], 0.3, neonMat, { r: 0.009 });
     neon.position.set(0, 0.2, 0.06);
     board.add(neon);
-    const moodLight = new THREE.PointLight(COLORS.red, 2.2, 4, 1.6); moodLight.position.set(6.9, 2.6, 0.4); scene.add(moodLight);
+    const moodLight = new THREE.PointLight(COLORS.red, 2.2, 4, 1.6); moodLight.position.set(6.9 + ZONE_DX.lab, 2.6, 0.4); scene.add(moodLight);
     lights.moodLight = moodLight;
     const ud = ar.userData;
     const fwd = new THREE.Vector3(-1, 0, 0);
     const proxy = proxyBox(1.6, 2.4, 3.4, [7.1, 1.2, 0.35]);
     g.add(proxy);
     const pinPick = proxyBox(0.75, 0.6, 1.4, [0, 0.95, 0]); pb.add(pinPick);
-    zones.lab = { group: g, anchor: new THREE.Vector3(7.0, 2.25, 0.35), proxy, crt: ud.crt, crtGlass: ud.glass, bezel: ud.bezel, arcade: ar, fwd, buttons: [ud.prev, ud.next], caps: [ud.prevCap, ud.nextCap], stick: ud.stick, marquee: ud.marquee, neon, neonMat, pinball: pb, pinPick, picks: [ud.prev, ud.next, ud.crt, pinPick] };
+    g.position.x = ZONE_DX.lab;
+    zones.lab = { group: g, anchor: new THREE.Vector3(7.0 + ZONE_DX.lab, 2.25, 0.35), proxy, crt: ud.crt, crtGlass: ud.glass, bezel: ud.bezel, arcade: ar, fwd, buttons: [ud.prev, ud.next], caps: [ud.prevCap, ud.nextCap], stick: ud.stick, marquee: ud.marquee, neon, neonMat, pinball: pb, pinPick, picks: [ud.prev, ud.next, ud.crt, pinPick] };
   }
   progress(0.85);
 
@@ -600,9 +610,9 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     bar.add(sign);
     // luce dell'onice sulle bottiglie e sul bancone, più una calda dall'alto
     const onyxLight = new THREE.RectAreaLight('#ffc27a', quality.tier === 'low' ? 1.5 : 3.2, 2.9, 1.5);
-    onyxLight.position.set(4.4, 1.72, 2.52); onyxLight.lookAt(4.4, 1.5, 6);
+    onyxLight.position.set(4.4 + ZONE_DX.bar, 1.72, 2.52); onyxLight.lookAt(4.4 + ZONE_DX.bar, 1.5, 6);
     scene.add(onyxLight);
-    const barLight = new THREE.PointLight('#ffd2a0', 2.4, 4.2, 1.6); barLight.position.set(4.4, 2.5, 4.1); scene.add(barLight);
+    const barLight = new THREE.PointLight('#ffd2a0', 2.4, 4.2, 1.6); barLight.position.set(4.4 + ZONE_DX.bar, 2.5, 4.1); scene.add(barLight);
     lights.bar = barLight;
     // console DJ accanto, con la cassa verso la parete
     const dj = djConsole(M, B);
@@ -613,15 +623,19 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const heroPicks = Object.values(bu.heroes).map((h) => { const p = proxyBox(0.1, 0.36, 0.1, [0, 0.18, 0]); h.add(p); p.userData.bottle = h; return p; });
     const proxy = proxyBox(4.6, 2.8, 2.6, [5.0, 1.4, 3.4]);
     g.add(proxy);
-    zones.bar = { group: g, anchor: new THREE.Vector3(4.6, 2.9, 3.0), proxy, bar, dj, djPick, glassPick, heroPicks, B, ledMood: B.ledMood, picks: [djPick, glassPick, ...heroPicks] };
+    g.position.x = ZONE_DX.bar;
+    zones.bar = { group: g, anchor: new THREE.Vector3(4.6 + ZONE_DX.bar, 2.9, 3.0), proxy, bar, dj, djPick, glassPick, heroPicks, B, ledMood: B.ledMood, picks: [djPick, glassPick, ...heroPicks] };
   }
   progress(0.88);
+
+  /* ---- il bagno segreto, dietro la libreria in fondo a sinistra (bath.js) ---- */
+  const bath = buildBath({ root, scene, M, xl: XL, quality });
 
   /* ---------- polvere nella luce della finestra ---------- */
   const dustN = Math.round(420 * (quality.particles ?? 1));
   const dg = new THREE.BufferGeometry();
   const dp = new Float32Array(dustN * 3), ds = new Float32Array(dustN);
-  for (let i = 0; i < dustN; i++) { dp[i * 3] = -7.6 + Math.random() * 6; dp[i * 3 + 1] = 0.3 + Math.random() * 3.4; dp[i * 3 + 2] = -5.0 + Math.random() * 4.5; ds[i] = Math.random(); }
+  for (let i = 0; i < dustN; i++) { dp[i * 3] = XL + 0.4 + Math.random() * 6; dp[i * 3 + 1] = 0.3 + Math.random() * 3.4; dp[i * 3 + 2] = WIN.z - 1.6 + Math.random() * 3.2; ds[i] = Math.random(); }
   dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
   dg.setAttribute('seed', new THREE.BufferAttribute(ds, 1));
   const dustMat = new THREE.ShaderMaterial({
@@ -655,7 +669,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   });
   const markers = {};
   const markAt = { mind: [-6.4, 1.6, 2.2, 0.03], make: [-4.75, -3.65, 1.3, 0.03], strategy: [0.25, -3.0, 3.6, 0.04], method: [0.2, 1.75, 3.4, 0.04], work: [5.65, -3.6, 2.6, 0.2], lab: [6.4, 0.35, 2.0, 0.03], bar: [4.9, 4.3, 2.4, 0.03] };
-  Object.entries(markAt).forEach(([k, [x, z, s, y]]) => {
+  Object.entries(markAt).forEach(([k, [x0, z, s, y]]) => {
+    const x = x0 + (ZONE_DX[k] || 0);
     const m = mk(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: markTex, color: COLORS.paper, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), { pos: [x, y, z], rot: [-Math.PI / 2, 0, 0], parent: root, cast: false, receive: false, dynamic: true });
     m.userData.noAO = true;
     markers[k] = m;
@@ -695,5 +710,5 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   };
 
   progress(1);
-  return { root, zones, markers, update, setMood, moodColor, lights, M, envMap, reflector, floor, stats, park };
+  return { root, zones, markers, update, setMood, moodColor, lights, M, envMap, reflector, floor, stats, park, bath };
 }

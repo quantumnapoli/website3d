@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { gsap, ScrollTrigger, createStage, smoothScroll, webglAvailable, noWebGLFallback, reducedMotion, isMobile } from './_shared/engine/core.js';
 import { quality, adaptiveDPR } from './_shared/engine/immersive/perf.js';
 import { fontsReady } from './_shared/engine/immersive/typography.js';
-import { buildLoft, COLORS } from './loft.js';
+import { buildLoft, COLORS, XL, XR, ZONE_DX } from './loft.js';
 import { createHolo } from './holo.js';
 import { codeScreen, previewScreen, workScreen, crtScreen, identScreen } from './screens.js';
 import { createPipeline } from './post.js';
@@ -38,6 +38,15 @@ const STOPS = [
   { id: 'bar', label: 'The bar', pos: [2.45, 4.05, 7.75], look: [4.75, 1.2, 3.25], fov: 40, panel: 1 },
   { id: 'end', label: 'Talk about', pos: [-10.2, 12.6, 14.2], look: [0.6, 0.2, -0.9], fov: 30, panel: 0 },
 ];
+// le aree lungo i muri si sono spostate con il loro muro (loft.js ZONE_DX): le pose della camera le seguono
+for (const s of STOPS) {
+  const d = ZONE_DX[s.id];
+  if (!d) continue;
+  for (const v of [s.pos, s.look, s.m?.pos, s.m?.look]) if (v) v[0] += d;
+}
+// la vista d'insieme guarda il centro della pianta nuova
+STOPS[0].look[0] = (XL + XR) / 2 + 0.2; STOPS[0].pos[0] += (XL + XR) / 2;
+STOPS[STOPS.length - 1].look[0] = (XL + XR) / 2 + 0.6;
 const N = STOPS.length;
 const IDX = Object.fromEntries(STOPS.map((s, i) => [s.id, i]));
 
@@ -208,14 +217,15 @@ async function start() {
 
   // posa della camera per il cabinato, ricavata dalla sua posizione (il flipper resta a destra)
   {
-    const a = Z.lab.arcade.position, f = Z.lab.fwd;
+    const a = Z.lab.arcade.getWorldPosition(new THREE.Vector3()), f = Z.lab.fwd;
     STOPS[IDX.lab].pos = [a.x + f.x * 3.7, 2.15, a.z + 1.45];
     STOPS[IDX.lab].look = [a.x + f.x * 0.15, 1.45, a.z + 0.5];
   }
 
   /* ---------------- pose della camera, adattate allo schermo ---------------- */
   const poses = STOPS.map(() => ({ pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 30 }));
-  const fitPts = [[-8.3, 0, -5.8], [8.3, 0, -5.8], [-8.3, 4.2, -5.8], [8.3, 4.2, -5.8], [-8.3, -0.6, 3.5], [8.3, -0.6, 3.5], [-6, -0.6, 5.6], [6, -0.6, 5.6], [-8.3, 4.2, 3.5], [8.3, 4.2, 3.5]].map((p) => new THREE.Vector3(...p));
+  const L = XL - 0.3, R = XR + 0.3;
+  const fitPts = [[L, 0, -5.8], [R, 0, -5.8], [L, 4.2, -5.8], [R, 4.2, -5.8], [L, -0.6, 3.5], [R, -0.6, 3.5], [XL + 2, -0.6, 5.6], [XR - 2, -0.6, 5.6], [L, 4.2, 3.5], [R, 4.2, 3.5]].map((p) => new THREE.Vector3(...p));
   const probe = new THREE.PerspectiveCamera();
   function computePoses() {
     const W = innerWidth, H = innerHeight, aspect = W / H;
@@ -265,7 +275,7 @@ async function start() {
 
   /* ---------------- navigazione: controlli liberi + voli verso le aree ---------------- */
   // il loft: pareti a x = ±8 e z = -5.5, alte 4.2; davanti (z > 3.5) la stanza è aperta come in un plastico
-  const rig = createRig({ bounds: { minX: -7.9, maxX: 7.9, minZ: -5.45, maxZ: 5.4, maxY: 3.6, wallTop: 4.35, wallX: 7.85, wallZ: 5.35, sideEndZ: 3.6, thetaMax: 1.05 }, maxR: 46 });
+  const rig = createRig({ bounds: { minX: XL + 0.1, maxX: XR - 0.1, minZ: -5.45, maxZ: 5.4, maxY: 3.6, wallTop: 4.35, wallXL: XL + 0.15, wallXR: XR - 0.15, wallZ: 5.35, sideEndZ: 3.6, thetaMax: 1.05 }, maxR: 46 });
   const nav = { s: 0, active: -1, flight: null };
   rig.st.maxR = Math.max(46, poses[0].pos.distanceTo(poses[0].look) * 1.25, poses[N - 1].pos.distanceTo(poses[N - 1].look) * 1.25);
 
@@ -495,6 +505,9 @@ async function start() {
   const zoneOf = new Map();
   for (const [k, z] of Object.entries(Z)) for (const o of z.picks || []) zoneOf.set(o, k);
   const allPicks = [...zoneOf.keys()];
+  const bath = loft.bath;
+  zoneOf.set(bath.bookPick, 'make'); allPicks.push(bath.bookPick);
+  const bathM = { on: false, t: 0 };
   const updateTargets = () => setHover(null);
   function rayAt(cx, cy) {
     const [u, v] = lensUV(cx / innerWidth, 1 - cy / innerHeight, lensK(), innerWidth / innerHeight);
@@ -513,6 +526,7 @@ async function start() {
   // le aree intere si cliccano solo da lontano (vista d'insieme), da vicino si cliccano gli oggetti
   const overview = () => !rig.st.walk && rig.cur.r > 7.5;
   function hit(cx, cy) {
+    if (bathM.on) { const b = hitIn(bath.picks, cx, cy); return b ? b.o : null; }
     const h = hitIn(allPicks, cx, cy);
     if (h) return h.o;
     if (overview() && (nav.active < 0 || !STOPS[nav.active].panel)) { const z = hitIn(proxies, cx, cy); if (z) return z.o; }
@@ -523,13 +537,16 @@ async function start() {
   // hover: cursore, etichetta e un piccolo rimbalzo dell'oggetto (come il cubo dell'esempio)
   const tip = $('.tip');
   const visualOf = (o) => o.userData.person || o.userData.barman ? null : o.userData.item || o.userData.bottle || (o === Z.lab.pinPick ? Z.lab.pinball : null) || (proxyOf.has(o) || o === Z.bar.djPick || o === Z.bar.glassPick ? null : o);
+  const BATH_TIPS = { tub: 'Tuffa le mani nelle palline', duck: 'Strizza la paperella', wc: 'Tira lo sciacquone', mirror: 'Appanna lo specchio' };
   function tipText(o) {
+    if (o.userData.bath) return BATH_TIPS[o.userData.bath];
     const zid = proxyOf.get(o);
     if (zid) return `Go to ${STOPS[IDX[zid]].label}`;
     const z = zoneOf.get(o);
     if (z !== STOPS[nav.active]?.id && !near(o)) return `Go to ${STOPS[IDX[z]].label}`;
     if (o.userData.person) return pcards.st.open === o.userData.person ? 'Put the photos away' : `Meet ${o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo'}`;
     if (o.userData.barman) return 'Order a drink';
+    if (o.userData.bathDoor) return 'Tira il libro rosso';
     if (holdOf.has(o)) return '';
     if (z === 'mind') return 'Run the code';
     if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || 'What we make';
@@ -691,6 +708,7 @@ async function start() {
   const state = { cat: 0, catAuto: 0, work: 0, lab: 0, lampOn: true, mood: 'red', potted: [false, false, false, false], playing: false };
 
   function pick(o) {
+    if (o.userData.bath) { lsfx.pick3D(); bath.poke(o.userData.bath, gsap, { sfx: lsfx, reducedMotion, t: bathM.t }); return; }
     const zid = proxyOf.get(o);
     if (zid) { lsfx.pick3D(); go(IDX[zid]); return; }
     const id = zoneOf.get(o);
@@ -701,6 +719,7 @@ async function start() {
     // le persone: da vicino si incontrano (le foto vere, il saluto del barman)
     if (o.userData.person) { meet(o.userData.person); return; }
     if (o.userData.barman) { greet(); return; }
+    if (o.userData.bathDoor) { enterBath(); return; }
     bump(visualOf(o), 0.94); setTimeout(() => bump(visualOf(o), hovered === o ? 1.05 : 1), 120);
     loadZone(id);
     if (holdOf.has(o)) focusScreen(o);
@@ -1019,6 +1038,44 @@ async function start() {
     gsap.to(pinCam, { k: 0, duration: reducedMotion ? 0.01 : 1.0, ease: 'power3.inOut', overwrite: true, onComplete: () => land(IDX.lab) });
   }
   $('.js-pin-exit')?.addEventListener('click', exitPin);
+
+  /* ---------------- il bagno segreto: la libreria gira, il tetto si apre, la camera entra ---------------- */
+  const bathCam = { k: 0, pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 46 };
+  const bathHud = $('.js-bathhud');
+  function bathPose() {
+    const v = innerWidth < innerHeight ? bath.view.tall : bath.view.wide;
+    bathCam.pos.set(...v.pos); bathCam.look.set(...v.look); bathCam.fov = v.fov;
+  }
+  function enterBath() {
+    if (bathM.on || bath.st.busy) return;
+    stopTour();
+    if (rig.st.walk) setWalk(false);
+    if (nav.active !== IDX.make || nav.flight) { fly(IDX.make, enterBath); return; }
+    bathM.on = true;
+    bathPose();
+    root.classList.add('is-bath');
+    if (bathHud) bathHud.hidden = false;
+    bath.open(gsap, { sfx: lsfx, reducedMotion });
+    gsap.to(bathCam, { k: 1, duration: reducedMotion ? 0.01 : 2.1, delay: reducedMotion ? 0 : 0.6, ease: 'power3.inOut', overwrite: true });
+    live.textContent = 'Il bagno segreto';
+  }
+  function exitBath() {
+    if (!bathM.on) return;
+    bathM.on = false;
+    root.classList.remove('is-bath');
+    if (bathHud) bathHud.hidden = true;
+    const back = !nav.flight;
+    gsap.to(bathCam, { k: 0, duration: reducedMotion ? 0.01 : 1.4, ease: 'power3.inOut', overwrite: true, onComplete: () => { if (back && !nav.flight) land(IDX.make); bath.close(gsap, { sfx: lsfx, reducedMotion }); } });
+  }
+  $('.js-bath-exit')?.addEventListener('click', exitBath);
+  window.addEventListener('resize', () => { if (bathM.on) bathPose(); });
+  // dentro il bagno la tastiera serve solo per uscire
+  window.addEventListener('keydown', (e) => {
+    if (!bathM.on) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); exitBath(); return; }
+    if (e.target.closest && e.target.closest('button, a, input')) return;
+    if (/^(Arrow|Page|Digit|Key[WASDQE])/.test(e.code) || e.key === ' ' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   window.addEventListener('resize', () => { if (!pin.st.active) return; const P = pin.playerPose(); pinCam.pos.copy(P.pos); pinCam.look.copy(P.look); pinCam.fov = P.fov; });
   // tastiera: alette con frecce, Z/M o Shift; lanciapalla con Spazio, Invio o freccia giù
   const PIN_L = { ArrowLeft: 1, KeyZ: 1, ShiftLeft: 1, KeyA: 1 }, PIN_R = { ArrowRight: 1, KeyM: 1, ShiftRight: 1, Slash: 1, KeyL: 1 }, PIN_P = { Space: 1, Enter: 1, ArrowDown: 1 };
@@ -1713,6 +1770,9 @@ async function start() {
     if (hk > 0.0001) { const e = hk; cur.pos.lerp(hold.cam.pos, e); cur.look.lerp(hold.cam.look, e); cur.fov += (hold.cam.fov - cur.fov) * e; }
     // al flipper, dal posto del giocatore
     if (pinCam.k > 0.0001) { const e = pinCam.k; cur.pos.lerp(pinCam.pos, e); cur.look.lerp(pinCam.look, e); cur.fov += (pinCam.fov - cur.fov) * e; }
+    // nel bagno segreto (se intanto si va altrove, si esce)
+    if (bathM.on && (nav.flight || nav.active !== IDX.make)) exitBath();
+    if (bathCam.k > 0.0001) { const e = bathCam.k; cur.pos.lerp(bathCam.pos, e); cur.look.lerp(bathCam.look, e); cur.fov += (bathCam.fov - cur.fov) * e; }
     // davanti al cabinato mentre si gioca
     if (arcCam.k > 0.0001) { const e = arcCam.k; cur.pos.lerp(arcCam.pos, e); cur.look.lerp(arcCam.look, e); cur.fov += (arcCam.fov - cur.fov) * e; }
     // al bar, durante la preparazione del drink
@@ -1732,7 +1792,7 @@ async function start() {
     camera.fov = cur.fov;
     // spazio per il pannello: a destra su desktop, in basso su telefono
     const W = innerWidth, H = innerHeight;
-    const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1) * (1 - hk) * (1 - arcCam.k) * (1 - pinCam.k);
+    const po = cur.panel * (dive.on ? 1 - smooth(dive.st.e) : 1) * (1 - hk) * (1 - arcCam.k) * (1 - pinCam.k) * (1 - bathCam.k);
     // col mixer aperto la console resta visibile a sinistra del banco
     cur.mx += ((mixer && mixer.isOpen() ? 1 : 0) - cur.mx) * Math.min(1, dt * 4);
     if (W >= 900) camera.setViewOffset(W, H, cur.mx * W * 0.3, po * H * 0.06, W, H);
@@ -1748,6 +1808,7 @@ async function start() {
 
     // scena
     loft.update(t, dt);
+    bathM.t = t; bath.update(t, dt, renderer);
     const atMake = 1 - clamp((camera.position.distanceTo(Z.make.holoAt) - 3) / 4, 0, 1);
     holo.update(t, renderer.getPixelRatio(), loft.moodColor, atMake * 0.6);
     // nella vista d'insieme l'ologramma cambia forma da solo
@@ -1894,7 +1955,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { bath, bathM, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

@@ -313,3 +313,56 @@ export function paper() {
   for (let i = 0; i < 9; i++) burst(k, k.t + i * 0.045, 2200 + Math.random() * 900, 2.2, 0.028, 0.035, 0.3, 0.15);
   k.hiss(k.t + 0.44, 1500, 6000, 0.16, 0.05 * G, 0.3, 1, 0.25);
 }
+
+/* ---------------- il bagno segreto ---------------- */
+// scatto del meccanismo dietro il libro rosso
+export function latch() { const k = K(); if (!k) return; clank(k, k.t, 1900, 0.06, 0.05); thud(k, k.t + 0.01, 180, 70, 0.08, 0.1); burst(k, k.t + 0.05, 900, 3, 0.03, 0.04); }
+// la libreria che gira sul cardine: cigolio a scatti, sempre più lento, sopra un legno che sfrega
+export function creak() {
+  const k = K(); if (!k) return;
+  let t = k.t;
+  for (let i = 0; i < 16; i++) { t += 0.05 + i * 0.006; burst(k, t, 520 + Math.sin(i * 1.7) * 160, 9, 0.028, 0.045 * (1 - i / 22), -0.2, 0.35); }
+  zap(k, k.t, 210, 150, 1.3, 0.012, 'sawtooth', -0.2, 0.4);
+  const n = loop(k, { f: 380, q: 1.2, type: 'bandpass', wet: 0.3 }); n.set(0.05); setTimeout(() => n.stop(0.4), 1300);
+}
+// il tetto che si alza e la parete che scende: un motore sordo
+export function rumble() {
+  const k = K(); if (!k) return;
+  const n = loop(k, { f: 140, q: 0.9, type: 'lowpass', wet: 0.25 }); n.set(0.09, 220);
+  thud(k, k.t, 70, 45, 1.1, 0.06, 0.2);
+  setTimeout(() => n.stop(0.5), 1000);
+  ping(k, k.t + 1.15, 1318.5, 0.8, 0.018, 0, 0.8); ping(k, k.t + 1.25, 1975.5, 0.9, 0.014, 0, 0.85);
+}
+// le palline di plastica che saltano: tanti piccoli toc
+export function balls() {
+  const k = K(); if (!k) return;
+  burst(k, k.t, 1800, 0.7, 0.18, 0.06, 0, 0.2);
+  for (let i = 0; i < 34; i++) {
+    const t = k.t + 0.05 + Math.random() * 1.1, p = (Math.random() - 0.5) * 0.8;
+    ping(k, t, 900 + Math.random() * 1400, 0.05, 0.012 + Math.random() * 0.01, p, 0.2, 'triangle');
+    burst(k, t, 2600 + Math.random() * 2400, 3, 0.015, 0.025, p, 0.15);
+  }
+}
+// la paperella di gomma
+export function squeak() {
+  const k = K(); if (!k) return;
+  zap(k, k.t, 1150, 1900, 0.09, 0.05, 'triangle', 0.1, 0.25);
+  zap(k, k.t + 0.09, 1900, 1250, 0.16, 0.045, 'triangle', 0.1, 0.3);
+  burst(k, k.t, 2500, 2, 0.2, 0.012, 0.1, 0.2);
+}
+// lo sciacquone: la leva, l'acqua che scende in un vortice, il gorgoglio, la vaschetta che si riempie
+export function flush() {
+  const k = K(); if (!k) return;
+  clank(k, k.t, 700, 0.08, 0.05); thud(k, k.t, 160, 80, 0.08, 0.08);
+  const w = loop(k, { f: 900, q: 0.6, type: 'bandpass', wet: 0.35 });
+  w.set(0.0); setTimeout(() => w.set(0.16, 2400), 150); setTimeout(() => w.set(0.1, 700), 1100); setTimeout(() => w.set(0.05, 1600), 1900); setTimeout(() => w.stop(1.2), 3200);
+  for (let i = 0; i < 14; i++) { const t = k.t + 0.9 + Math.random() * 1.2; zap(k, t, 420 + Math.random() * 300, 160 + Math.random() * 80, 0.09, 0.03, 'sine', (Math.random() - 0.5) * 0.4, 0.4); }
+  thud(k, k.t + 1.4, 120, 50, 0.4, 0.08, 0.3);
+}
+// il vapore che appanna lo specchio
+export function steam() { const k = K(); if (!k) return; k.hiss(k.t, 4200, 1800, 1.0, 0.03, 0, 0.8, 0.5); }
+// il dito sul vetro: brevi stridii
+export function squeakGlass() {
+  const k = K(); if (!k) return;
+  [0, 0.3, 0.62, 0.95].forEach((d, i) => zap(k, k.t + d, 1700 + i * 140, 2300 + i * 120, 0.18, 0.018, 'sine', 0, 0.3));
+}
