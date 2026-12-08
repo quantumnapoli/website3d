@@ -93,10 +93,26 @@
 
   /* ---------- Pulsanti fissi: spariscono quando si è già nella sezione contatti ---------- */
   const fab = $('.fab');
-  const contactSec = $('#contatti');
-  if (fab && contactSec && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([en]) => { fab.classList.toggle('is-away', en.isIntersecting); }, { rootMargin: '0px 0px -25% 0px' }).observe(contactSec);
+  if (fab && 'IntersectionObserver' in window) {
+    const inView = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => { if (en.isIntersecting) inView.add(en.target); else inView.delete(en.target); });
+      fab.classList.toggle('is-away', inView.size > 0);
+    }, { rootMargin: '0px 0px -25% 0px' });
+    ['#faq', '#contatti'].forEach((sel) => { const el = $(sel); if (el) io.observe(el); });
   }
+
+  /* ---------- Domande frequenti: fisarmonica (una sola aperta) ---------- */
+  $$('.faq__item').forEach((item) => {
+    const btn = $('button', item);
+    btn.addEventListener('click', () => {
+      const willOpen = !item.classList.contains('is-open');
+      $$('.faq__item').forEach((o) => { o.classList.toggle('is-open', false); $('button', o).setAttribute('aria-expanded', 'false'); });
+      if (willOpen) { item.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
+      // l'altezza cambia: ricalcola i punti degli effetti più in basso
+      if (window.ScrollTrigger) setTimeout(() => ScrollTrigger.refresh(), 700);
+    });
+  });
 
   /* ---------- Menu ---------- */
   const menuBtn = $('.nav__menu');
@@ -708,6 +724,7 @@
       });
     });
   }
+  gsap.from('.faq__item', { y: 40, opacity: 0, duration: 1, stagger: .08, ease: 'expo.out', scrollTrigger: { trigger: '.faq__list', start: 'top 85%', once: true } });
   gsap.from('.svc__row', { y: 50, opacity: 0, duration: 1, stagger: .1, ease: 'expo.out', scrollTrigger: { trigger: '.svc', start: 'top 85%', once: true } });
 
   /* ========== 5. Titoli parola per parola e Chi sono ========== */
