@@ -1070,7 +1070,9 @@ async function start() {
     root.classList.remove('is-bath');
     if (bathHud) bathHud.hidden = true;
     const back = !nav.flight;
-    gsap.to(bathCam, { k: 0, duration: reducedMotion ? 0.01 : 1.4, ease: 'power3.inOut', overwrite: true, onComplete: () => { if (back && !nav.flight) land(IDX.make); bath.close(gsap, { sfx: lsfx, reducedMotion }); } });
+    // la stanza si richiude mentre la camera arretra
+    bath.close(gsap, { sfx: lsfx, reducedMotion });
+    gsap.to(bathCam, { k: 0, duration: reducedMotion ? 0.01 : 1.4, ease: 'power3.inOut', overwrite: true, onComplete: () => { if (back && !nav.flight) land(IDX.make); } });
   }
   $('.js-bath-exit')?.addEventListener('click', exitBath);
   window.addEventListener('resize', () => { if (bathM.on) bathPose(); });

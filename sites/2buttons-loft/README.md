@@ -354,8 +354,13 @@ Cosa è cambiato:
 
 ## Verifiche
 
-- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 53 controlli. Ultimo giro
-  completo (sesto giro): 49 verdi e 4 rossi. Uno è il noto "demo play avanza" (nota sotto). Gli altri tre erano del
+- Settimo giro: 57 controlli (nuovi: bagno segreto, Esc dal bagno, sito in italiano, versione inglese; i test che
+  leggevano testi inglesi ora leggono quelli italiani). Giro completo: 55 verdi e 2 rossi. Uno è il noto "demo play
+  avanza". L'altro era vero: con Esc la libreria si richiudeva solo dopo che la camera era tornata indietro, quindi per
+  più di un secondo il bagno risultava chiuso ma era ancora aperto. Ora si richiude mentre la camera arretra; il
+  controllo rifatto da solo passa (porta a 0, nessun errore). Il giro completo non è stato rilanciato dopo la correzione.
+- `scripts/check-immersive.mjs --site=2buttons-loft --actions=scripts/actions/2buttons-loft.mjs`: 53 controlli. Giro
+  completo del sesto giro: 49 verdi e 4 rossi. Uno è il noto "demo play avanza" (nota sotto). Gli altri tre erano del
   test, non del sito: il cerchio "Click and hold" e i ricordi di Massimo (il test premeva al centro del monitor del
   codice, che da quella inquadratura sta dietro la testa di Massimo, ora cliccabile) e il clic sul barman (il test
   cliccava mentre la camera era ancora sul primo piano del bicchiere). Corretto il test, i tre controlli sono stati
