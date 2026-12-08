@@ -58,6 +58,12 @@ videoclip ufficiali, podcast).
 > Questi video che sono stati messi qua hanno un bitrate sbagliato, quindi alcuni si vedono più chiari e poi vanno a scatto.
 > È il primo riedibile e bisogna cambiarlo e vedere di fare qualcosa, che non vanno bene così.
 
+### Revisione 10 del committente (testuale, due messaggi)
+
+> la musica di fondo è di emanuele?
+
+> mettiamo qualcosa di suo+
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -92,9 +98,15 @@ al sito esterno.** In pratica:
 - Gli ingredienti del PROMPT-BASE si traducono in flat: profondità = piani tipografici e scontorni a velocità diverse;
   morphing = la pagina che si spezza in due e rivela il colore della sezione dopo; particelle = solchi e ritratto
   in Canvas 2D più lo spettro di barre; luce dinamica = cambio di blocco cromatico (carta → nero → rosso → nero).
-- **Suono sintetizzato, non un brano dell'artista** (revisione 3): nel materiale non c'è un master pulito da usare in loop
-  e i brani di Emanuele suonano solo nel player Spotify integrato. Il sottofondo è quindi un groove house **originale**
-  generato dal vivo con Web Audio (`sound.js`, nessun file audio), dichiarato come sound design del sito.
+- **Sottofondo = audio del video "Typical Day" di Emanuele** (revisione 10; nelle revisioni 3-9 era un groove sintetizzato,
+  perché nel materiale non c'era un master pulito). Da `007 - Emanuele Esposito (Typical Day).mp4` (122 bpm, musica pulita
+  nei primi ~27 s) è ricavato `media/loop.mp3`: 32 battiti = 15,74 s, inizio su una cassa, coda raccordata alla testa con
+  una dissolvenza di 120 ms, MP3 160 kb/s (316 KB). In `sound.js` entra nello stesso percorso del vecchio groove (filtro DJ
+  Lato A ovattato / Lato B aperto, salite di tensione, abbassamento col player, mano sul disco) e le animazioni battono sulle
+  sue casse. Il groove sintetizzato resta come ripiego se il file non si carica. **Da verificare con il committente:**
+  che quella musica sia sua (o con diritti liberi per il web) e non un brano di terzi usato nel video; se non lo è,
+  si sostituisce `media/loop.mp3` con un suo master (stessa lunghezza multipla di 32 battiti a 122 bpm).
+  I brani veri e propri suonano solo nel player Spotify integrato.
   Non si usano librerie di effetti con licenza "per video" (es. Epidemic Sound tramite Higgsfield): non coprono un sito web.
 
 ## Dati del progetto
@@ -254,5 +266,6 @@ al sito esterno.** In pratica:
   nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
   `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
-- Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
+- Revisione 10: sottofondo = loop dell'audio del suo video "Typical Day" (vedi sopra). Da fare: confermare titolo e diritti
+  della musica, o sostituirla con un master pulito;
   rimozione della `concept-note` se il sito diventa quello ufficiale.

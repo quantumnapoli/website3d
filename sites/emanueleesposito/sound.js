@@ -1,9 +1,11 @@
 // Emanuele Esposito — il suono del sito
-// Tutto sintetizzato dal vivo con Web Audio: nessun file audio e nessun brano dell'artista
-// (la sua musica suona solo nel player Spotify integrato, e quando il player è aperto questo strato tace).
+// Sottofondo: un loop di 32 battiti (122 bpm) preso dall'audio del video ufficiale "Typical Day" di Emanuele
+// (media/loop.mp3). Se il file non si carica, al suo posto suona un groove house sintetizzato dal vivo con Web Audio.
+// Gli effetti restano tutti sintetizzati. Il resto della sua musica suona solo nel player Spotify integrato,
+// e quando il player è aperto questo strato tace.
 // Strati:
 //  - fruscio del vinile, sempre sotto;
-//  - groove house originale a 122 bpm (cassa, clap, charleston, basso, accordi con eco), filtrato come da un DJ:
+//  - il loop (o, in mancanza, il groove sintetizzato: cassa, clap, charleston, basso, accordi con eco), filtrato come da un DJ:
 //    sul Lato A (studio) arriva ovattato, "il club sentito dal muro", sul Lato B (club) si apre del tutto;
 //    la velocità dello scroll apre il filtro;
 //  - effetti legati alle animazioni: salita di tensione e strappo nei tagli, scratch al cambio di lato,
@@ -37,6 +39,9 @@
   let scene = 'A', spd = 0, ducked = false, grainT = 0, held = false;
   let scrGain, scrBp, scrOsc, scrPan;
   const kicks = [];
+  // loop del video "Typical Day": 32 battiti, riparte da capo senza stacco (raccordo già nel file)
+  const LOOP_URL = 'media/loop.mp3', LOOP_BEATS = 32;
+  let loopOn = false, loopT0 = 0, loopDur = 0;
 
   // ---------- tempo e armonia ----------
   const BPM = 122;
@@ -98,6 +103,7 @@
     lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 1.1;
     grooveOut = ctx.createGain(); grooveOut.gain.value = 0;
     grooveIn.connect(hp); hp.connect(lp); lp.connect(grooveOut); grooveOut.connect(master);
+    loadLoop();
 
     // eco a un ottavo puntato: una per gli accordi (passa dal filtro), una per gli effetti
     const mkDelay = (dest, fb, wet) => {
@@ -145,6 +151,23 @@
       if (document.hidden) ctx.suspend().catch(noop);
       else if (api.on) ctx.resume().catch(noop);
     });
+  }
+
+  // il loop entra nello stesso percorso del groove: filtro DJ, salite dei tagli, abbassamenti e scratch valgono anche per lui
+  function loadLoop() {
+    fetch(LOOP_URL)
+      .then((r) => { if (!r.ok) throw new Error('loop non trovato'); return r.arrayBuffer(); })
+      .then((ab) => new Promise((ok, ko) => ctx.decodeAudioData(ab, ok, ko)))
+      .then((buf) => {
+        if (!ctx || loopOn) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        src.connect(grooveIn);
+        loopT0 = ctx.currentTime + 0.05; loopDur = buf.duration;
+        src.start(loopT0);
+        loopOn = true; // da qui il groove sintetizzato non suona più
+      })
+      .catch(noop); // senza loop resta il groove sintetizzato
   }
 
   // ---------- strumenti ----------
@@ -216,7 +239,7 @@
     const now = ctx.currentTime;
     if (mode !== 'all') nextTime = now + 0.08; // senza musica il sequencer resta fermo e riparte pulito
     while (nextTime < now + 0.14) {
-      play(step, nextTime + (step % 2 ? SWING : 0));
+      if (!loopOn) play(step, nextTime + (step % 2 ? SWING : 0));
       nextTime += S16; step++;
     }
     // filtro DJ: Lato A ovattato, Lato B aperto, la velocità di scroll lo apre
@@ -429,6 +452,10 @@
   api.beat = () => {
     if (!ctx || mode !== 'all' || ducked) return 0;
     const now = ctx.currentTime;
+    if (loopOn) { // cassa a ogni battuto del loop, che parte da una cassa
+      const beat = loopDur / LOOP_BEATS, ph = (((now - loopT0) % beat) + beat) % beat;
+      return now < loopT0 ? 0 : Math.exp(-ph * 9);
+    }
     for (let i = kicks.length - 1; i >= 0; i--) if (kicks[i] <= now) return Math.exp(-(now - kicks[i]) * 9);
     return 0;
   };
