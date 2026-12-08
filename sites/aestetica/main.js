@@ -290,7 +290,8 @@
 
   // ---------- titoli: parole che salgono ----------
   document.querySelectorAll('.split').forEach((h) => {
-    gsap.from(splitWords(h), { yPercent: 110, duration: 1, stagger: 0.05, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 85%' } });
+    // parole che salgono e passano dal fuori fuoco al nitido
+    gsap.from(splitWords(h), { yPercent: 110, opacity: 0, filter: 'blur(10px)', duration: 1.1, stagger: 0.06, ease: 'power4.out', clearProps: 'filter', scrollTrigger: { trigger: h, start: 'top 85%' } });
   });
 
   // ---------- espositori: la nuvola si compone in griglia con lo scroll ----------
@@ -321,11 +322,16 @@
   document.querySelectorAll('[data-letters]').forEach((t) => {
     const text = t.textContent; t.textContent = ''; t.setAttribute('aria-label', text);
     const tops = [], bots = [];
-    [...text].forEach((ch) => {
-      const c = ch === ' ' ? '\u00a0' : ch;
-      const l = el('span', 'l'); l.setAttribute('aria-hidden', 'true');
-      const a1 = el('span', 'l__a', c), b1 = el('span', 'l__b', c);
-      l.append(a1, b1); t.append(l); tops.push(a1); bots.push(b1);
+    // lettere raggruppate per parola: il titolo va a capo solo tra una parola e l'altra
+    text.split(' ').forEach((word, wi) => {
+      if (wi) t.append(' ');
+      const wd = el('span', 'lw'); wd.setAttribute('aria-hidden', 'true');
+      [...word].forEach((ch) => {
+        const l = el('span', 'l');
+        const a1 = el('span', 'l__a', ch), b1 = el('span', 'l__b', ch);
+        l.append(a1, b1); wd.append(l); tops.push(a1); bots.push(b1);
+      });
+      t.append(wd);
     });
     const tl = gsap.timeline({ paused: true })
       .to(tops, { yPercent: -100, duration: 0.5, stagger: 0.018, ease: 'power3.inOut' }, 0)

@@ -31,6 +31,8 @@ Richieste successive:
 
 > Allora, sì, molto meglio, ma praticamente mi devi mettere un loading all'inizio. Deve spaccare, riapri il sito in due e il logo si deve formare: fai un'animazione su questa roba qui. Dopodiché miglioriamo ulteriormente l'estetica e poi dobbiamo sfoltirlo. Come ti dicevo, ci deve essere un'unica azienda che si apre sempre, devono essere tutte finte, perché altrimenti non si capisce. Non mi piace l'area padiglione per padiglione Mi invento qualcos'altro, così non fa un po' cagare.
 
+> No, vabbè, continua. Fai tutte le modifiche che bisogna fare. Questa homepage va bene, però non fa la differenza: mi servono FTG, ISAP, transazioni, qualcosa di figo, ma che va bene per una piattaforma del beauty.
+
 ## Dati del progetto
 
 - **Brand**: Aestetica
@@ -100,6 +102,13 @@ Richieste successive:
 | Apertura scheda | FLIP + cerchio viola (`scheda.js`) | il logo vola dalla tessera alla scheda con scala uniforme, ritaglio (`clip-path`) e arco; un cerchio viola esce dal punto del click (scala); nessuna animazione di left/top/width/height |
 | Ritorno alla homepage | stesso percorso inverso | il cerchio si richiude nella tessera, il logo torna al suo posto e la homepage non si muove; se la tessera non è più in vista atterra sulla riga del catalogo, che si illumina |
 | Scheda: contenuto | 024 lettere del nome, 006 storia, 037 marchi, 013 marquee del padiglione | righello degli stand, edizioni 2021-2026, contatti, vCard, condividi, precedente/successivo con scambio animato |
+| Cursore | su misura (`fx.js`) | punto + anello viola; sui loghi diventa "Apri", sui link esterni "Vai ↗"; solo con mouse |
+| Transizioni tra sezioni | clip-path in scrub (`fx.js`) | nuvola, eventi, sponsor, ticket e chiusura entrano come card arrotondate che si allargano a tutto schermo |
+| Hero e chiusura | brillantini + badge circolare (032) | stelline che si accendono; il badge "Napoli · Mostra d'Oltremare" gira più veloce con lo scroll e porta al ticket |
+| Numeri | nastro di seta | due tracciati SVG disegnati dallo scroll (`stroke-dashoffset`) |
+| Servizi | 039 3d_card_mouse_follow + riflesso | su touch il riflesso passa all'ingresso |
+| Eventi | fascia viola al passaggio | si aggiunge alle lettere che girano (041) |
+| Titoli | parole che salgono dal fuori fuoco | `blur` solo durante l'ingresso |
 | Chiusura | 013 infinite_marquee | marchi a tutta larghezza dietro la CTA |
 
 Tutti gli effetti funzionano col touch. Con `prefers-reduced-motion` la pagina è statica e completa.
