@@ -400,80 +400,185 @@ const BUNDLES = [
   { name: 'MAYPAD + LCD', lv: 'LV.2', tier: 1, badge: '★ Popular', price: 40, img: 'media/official/bundle-maypad-lcd.webp', alt: 'MAYPAD + LCD: la scheda con il display LCD montato', lines: ['Scheda MAYPAD', 'Display LCD incluso'], slots: [1, 1, 0] },
   { name: 'MAYPAD FULL', lv: 'LV.3', tier: 2, badge: '★ Popular', price: 60, img: 'media/official/bundle-maypad-full.webp', alt: 'MAYPAD FULL: builder pack completo con scheda, display, moduli e scocca', lines: ['Builder pack completo', 'Tutti i moduli inclusi'], slots: [1, 1, 1] },
 ];
-const card = $('.card');
-const cardImg = $('.card-img');
+// il mazzo: tre carte in un carosello 3D. Posizioni, passaggi, arrivo della carta e loop: tutto GSAP.
+const deck = $('.deck');
+const cards = $$('.card', deck).map((c) => Object.assign(c, {
+  _in: $('.card-in', c), _art: $('.card-art', c), _img: $('.card-img', c), _rays: $('.card-rays', c), _sweep: $('.card-sweep', c),
+  _shade: $('.card-shade', c), _badge: $('.card-badge', c), _name: $('.card-name', c), _lines: $('.card-lines', c),
+}));
 const tiles = $$('.sel-tile');
 const slots = $$('.slot');
 const coinsN = $('.coins-n');
-let pick = 1, coinV = { v: 40 }, prevSlots = BUNDLES[1].slots;
-function setPick(i, silent) {
-  pick = (i + BUNDLES.length) % BUNDLES.length;
-  const b = BUNDLES[pick];
+const coinsI = $('.coins-i');
+const flash = $('.deck-flash');
+const NB = BUNDLES.length;
+const TIER_C = ['#22e4ff', '#ff2bd6', '#ffd23f'];
+const deckSt = { p: 1 };
+const coinV = { v: 40 };
+let pick = 1, prevSlots = BUNDLES[1].slots;
+const wrapO = (o) => { o = ((o % NB) + NB) % NB; return o > NB / 2 ? o - NB : o; };   // distanza dalla carta al centro, in [-1.5, 1.5]
+const spread = () => (isMobile ? deck.clientWidth * 0.5 : cards[0].offsetWidth * 0.62);   // sul desktop le laterali spuntano senza finire sotto l'inventario
+
+// dispone il mazzo per una posizione continua p (anche frazionaria, durante il trascinamento)
+function place(p) {
+  const sp = spread();
+  cards.forEach((c, i) => {
+    const o = wrapO(i - p), a = Math.abs(o);
+    gsap.set(c, {
+      xPercent: -50, x: o * sp, z: -a * 230, rotationY: -o * 38, scale: 1 - Math.min(1, a) * 0.16,
+      autoAlpha: a <= 1 ? 1 : Math.max(0, (1.45 - a) / 0.45), zIndex: 10 - Math.round(a * 4),
+    });
+    gsap.set(c._shade, { opacity: Math.min(1, a) * 0.6 });
+    const on = a < 0.5;
+    if (c._on !== on) { c._on = on; c.setAttribute('aria-hidden', String(!on)); }
+  });
+}
+
+// scritta che si decodifica (glifi a caso → nome), guidata da un tween GSAP
+const GL = '01<>/#$%&*+=?';
+function scramble(el, text, dur) {
+  const o = { k: 0 };
+  return gsap.to(o, {
+    k: 1, duration: dur, ease: 'none',
+    onUpdate: () => {
+      const n = Math.floor(o.k * text.length);
+      el.textContent = text.slice(0, n) + Array.from(text.slice(n), (ch) => (ch === ' ' ? ' ' : GL[(Math.random() * GL.length) | 0])).join('');
+    },
+    onComplete: () => { el.textContent = text; },
+  });
+}
+
+// la carta che arriva al centro: flash del colore del livello, lama di luce, prodotto che atterra, badge, nome, righe
+function land(silent, dir = 1) {
+  const b = BUNDLES[pick], c = cards[pick];
   tiles.forEach((t, j) => t.setAttribute('aria-checked', String(j === pick)));
-  card.dataset.tier = String(b.tier);
-  $('.card-badge').textContent = b.badge;
-  $('.card-lv').textContent = b.lv;
-  $('.card-name').textContent = b.name;
-  $('.card-lines').innerHTML = b.lines.map((l) => `<li>${l}</li>`).join('');
-  if (!silent && !reducedMotion) {
-    gsap.fromTo(cardImg, { x: 80, opacity: 0, scale: 0.9 }, { x: 0, opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(1.6)' });
-    gsap.fromTo(card, { '--ry': '-14deg' }, { '--ry': '0deg', duration: 0.6, ease: 'elastic.out(1, .5)' });
-  }
-  cardImg.src = b.img; cardImg.alt = b.alt;
-  slots.forEach((s, j) => {
-    s.classList.toggle('is-on', !!b.slots[j]);
-    s.classList.remove('is-new');
-    if (b.slots[j] && !prevSlots[j] && !silent) { void s.offsetWidth; s.classList.add('is-new'); }
+  gsap.to(tiles, { y: (j) => (j === pick ? -6 : 0), scale: (j) => (j === pick ? 1.04 : 1), duration: silent ? 0 : 0.45, ease: 'back.out(2.5)', overwrite: 'auto' });
+  slots.forEach((sl, j) => {
+    sl.classList.toggle('is-on', !!b.slots[j]);
+    if (!silent && !reducedMotion && b.slots[j] && !prevSlots[j]) {
+      gsap.fromTo(sl, { scale: 1.12, backgroundColor: 'rgba(93, 255, 155, .55)' }, { scale: 1, backgroundColor: 'rgba(20, 60, 40, .5)', duration: 0.6, delay: 0.25 + j * 0.08, ease: 'back.out(3)', clearProps: 'backgroundColor,scale' });
+    }
   });
   prevSlots = b.slots;
-  gsap.to(coinV, { v: b.price, duration: silent ? 0 : 0.6, ease: 'steps(12)', onUpdate: () => { coinsN.textContent = `€ ${Math.round(coinV.v)}`; } });
+  gsap.to(coinV, { v: b.price, duration: silent ? 0 : 0.7, ease: 'steps(14)', overwrite: true, onUpdate: () => { coinsN.textContent = `€ ${Math.round(coinV.v)}`; } });
   $('.ready-name').textContent = b.name;
   $('.ready-price').textContent = `€ ${b.price} + IVA`;
   $('.ready-img').src = b.img;
-  if (!silent) sfx.select();
+  if (silent || reducedMotion) return;
+  sfx.select();
+  deck.style.setProperty('--fc', TIER_C[b.tier]);
+  gsap.timeline({ defaults: { overwrite: 'auto' } })
+    .fromTo(flash, { scale: 0.35, autoAlpha: 0.95 }, { scale: 1.6, autoAlpha: 0, duration: 1, ease: 'expo.out' }, 0)
+    .fromTo(c._img, { scale: 0.5, y: 60, rotation: dir * -12, autoAlpha: 0 }, { scale: 1, y: 0, rotation: 0, autoAlpha: 1, duration: 1.1, ease: 'elastic.out(1, .55)' }, 0.12)
+    .fromTo(c._rays, { scale: 0.25, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.9, ease: 'expo.out' }, 0.08)
+    .fromTo(c._sweep, { xPercent: -170, autoAlpha: 1 }, { xPercent: 280, duration: 0.8, ease: 'power2.inOut' }, 0.22)
+    .set(c._sweep, { autoAlpha: 0 })
+    .fromTo(c._badge, { y: -26, rotation: -8, autoAlpha: 0 }, { y: 0, rotation: 0, autoAlpha: 1, duration: 0.55, ease: 'back.out(3)' }, 0.3)
+    .add(scramble(c._name, b.name, 0.5), 0.3)
+    .fromTo(c._lines.children, { x: -18, autoAlpha: 0 }, { x: 0, autoAlpha: 1, stagger: 0.08, duration: 0.4, ease: 'power3.out' }, 0.5)
+    .fromTo(coinsN, { scale: 1.3, y: -6 }, { scale: 1, y: 0, duration: 0.6, ease: 'back.out(3)' }, 0.1)
+    .fromTo(coinsI, { rotationY: 0 }, { rotationY: 720, duration: 0.8, ease: 'power3.out' }, 0.1);
 }
-setPick(1, true);
-tiles.forEach((t, j) => t.addEventListener('click', () => setPick(j)));
-$('.arena-nav--prev').addEventListener('click', () => setPick(pick - 1));
-$('.arena-nav--next').addEventListener('click', () => setPick(pick + 1));
 
-// tilt olografico della carta (mouse) e swipe (dito)
-card.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  const r = card.getBoundingClientRect();
-  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-  card.style.setProperty('--mx', `${x * 100}%`); card.style.setProperty('--my', `${y * 100}%`);
-  card.style.setProperty('--ry', `${(x - 0.5) * 16}deg`); card.style.setProperty('--rx', `${(0.5 - y) * 12}deg`);
-  card.style.setProperty('--px', (x - 0.5).toFixed(3)); card.style.setProperty('--py', (y - 0.5).toFixed(3));
-});
-card.addEventListener('pointerleave', () => {
-  card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg');
-  card.style.setProperty('--px', '0'); card.style.setProperty('--py', '0');
-});
-let sx = null;
-card.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') sx = e.clientX; });
-card.addEventListener('pointerup', (e) => {
-  if (sx == null) return;
-  const d = e.clientX - sx; sx = null;
-  if (Math.abs(d) > 40) setPick(pick + (d < 0 ? 1 : -1));
-});
-// sul telefono la carta segue l'inclinazione del telefono (giroscopio), o lo scroll se il giroscopio non c'è
-if (!matchMedia('(pointer: fine)').matches && !reducedMotion) {
-  let gyro = false;
-  window.addEventListener('deviceorientation', (e) => {
-    if (e.gamma == null || !shopIn) return;
-    gyro = true;
-    const gx = Math.max(-1, Math.min(1, e.gamma / 30)), gy = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 30));
-    card.style.setProperty('--ry', `${gx * 14}deg`); card.style.setProperty('--rx', `${-gy * 10}deg`);
-    card.style.setProperty('--mx', `${50 + gx * 40}%`); card.style.setProperty('--my', `${50 + gy * 40}%`);
-    card.style.setProperty('--px', (gx / 2).toFixed(3)); card.style.setProperty('--py', (gy / 2).toFixed(3));
-  });
-  gsap.fromTo(card, { '--rx': '10deg' }, { '--rx': '-6deg', ease: 'none', scrollTrigger: { trigger: '.arena', start: 'top bottom', end: 'bottom top', scrub: true, onUpdate: (st) => { if (gyro) st.animation?.pause(); } } });
+// va alla carta "target" (posizione non avvolta, così il mazzo gira sempre dalla parte giusta)
+function goTo(target, { silent = false, dir = 1 } = {}) {
+  target = Math.round(target);
+  const np = ((target % NB) + NB) % NB;
+  const changed = np !== pick;
+  pick = np;
+  gsap.to(deckSt, { p: target, duration: silent || reducedMotion ? 0 : 0.95, ease: 'expo.out', overwrite: true, onUpdate: () => place(deckSt.p) });
+  if (silent) place(target);
+  if (changed || silent) land(silent, dir);
 }
+const step = (d) => goTo(Math.round(deckSt.p) + d, { dir: d });
+const setPick = (i) => { const d = wrapO(i - deckSt.p); goTo(deckSt.p + d, { dir: Math.sign(d) || 1 }); };
+goTo(1, { silent: true });
+window.addEventListener('resize', () => place(deckSt.p));
+tiles.forEach((t, j) => {
+  t.addEventListener('click', () => setPick(j));
+  t.addEventListener('mouseenter', () => { if (j !== pick) gsap.to(t, { y: -4, duration: 0.2, ease: 'power2.out', overwrite: 'auto' }); });
+  t.addEventListener('mouseleave', () => { if (j !== pick) gsap.to(t, { y: 0, duration: 0.3, ease: 'power2.out', overwrite: 'auto' }); });
+});
+$('.arena-nav--prev').addEventListener('click', () => step(-1));
+$('.arena-nav--next').addEventListener('click', () => step(1));
+
+// trascina il mazzo col dito o col mouse; un tocco su una carta laterale la porta al centro
+let dragD = null;
+deck.addEventListener('pointerdown', (e) => {
+  if (e.button > 0) return;
+  gsap.killTweensOf(deckSt);
+  dragD = { x0: e.clientX, p0: deckSt.p, t: performance.now(), x: e.clientX, v: 0, moved: 0, card: e.target.closest('.card'), id: e.pointerId };
+});
+deck.addEventListener('pointermove', (e) => {
+  if (dragD) {
+    const dx = e.clientX - dragD.x0;
+    dragD.moved = Math.max(dragD.moved, Math.abs(dx));
+    if (dragD.moved > 6 && !deck.classList.contains('is-drag')) { deck.classList.add('is-drag'); deck.setPointerCapture(dragD.id); }
+    const now = performance.now();
+    dragD.v = (e.clientX - dragD.x) / Math.max(1, now - dragD.t);
+    dragD.x = e.clientX; dragD.t = now;
+    deckSt.p = dragD.p0 - dx / spread();
+    place(deckSt.p);
+    return;
+  }
+  if (e.pointerType === 'mouse') tilt(e);
+});
+const dropDeck = () => {
+  if (!dragD) return;
+  const d = dragD; dragD = null;
+  deck.classList.remove('is-drag');
+  if (d.moved <= 6) {
+    const i = d.card ? cards.indexOf(d.card) : -1;
+    if (i >= 0 && i !== pick) setPick(i); else goTo(Math.round(d.p0), { silent: false });
+    return;
+  }
+  const base = Math.round(d.p0);
+  const proj = deckSt.p - (d.v * 160) / spread();
+  const target = Math.max(base - 1, Math.min(base + 1, Math.round(proj)));
+  goTo(target, { dir: Math.sign(target - base) || 1 });
+};
+deck.addEventListener('pointerup', dropDeck);
+deck.addEventListener('pointercancel', dropDeck);
+
+// tilt olografico della carta al centro: mouse sul desktop, giroscopio sul telefono
+const tilters = cards.map((c) => ({
+  rx: gsap.quickTo(c._in, 'rotationX', { duration: 0.5, ease: 'power3' }),
+  ry: gsap.quickTo(c._in, 'rotationY', { duration: 0.5, ease: 'power3' }),
+  ax: gsap.quickTo(c._art, 'x', { duration: 0.6, ease: 'power3' }),
+  rays: gsap.quickTo(c._rays, 'x', { duration: 0.6, ease: 'power3' }),
+}));
+cards.forEach((c) => gsap.set(c._in, { transformPerspective: 900 }));
+function tiltTo(x, y) {   // x, y in [0, 1]
+  const c = cards[pick], t = tilters[pick];
+  t.ry((x - 0.5) * 18); t.rx((0.5 - y) * 14); t.ax((x - 0.5) * -22); t.rays((x - 0.5) * 14);
+  gsap.to(c, { '--mx': `${x * 100}%`, '--my': `${y * 100}%`, duration: 0.3, overwrite: 'auto' });
+}
+function tilt(e) {
+  const r = cards[pick]._in.getBoundingClientRect();
+  tiltTo(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)));
+}
+deck.addEventListener('pointerleave', () => { if (!dragD) tilters.forEach((t) => { t.rx(0); t.ry(0); t.ax(0); t.rays(0); }); });
+if (!matchMedia('(pointer: fine)').matches && !reducedMotion) {
+  window.addEventListener('deviceorientation', (e) => {
+    if (e.gamma == null || !shopIn || dragD) return;
+    tiltTo(0.5 + Math.max(-0.5, Math.min(0.5, e.gamma / 60)), 0.5 + Math.max(-0.5, Math.min(0.5, ((e.beta || 45) - 45) / 60)));
+  });
+}
+
+// loop sempre in GSAP (raggi, prodotto che fluttua, moneta che gira), in pausa fuori dal loadout
+const idle = reducedMotion ? [] : [
+  gsap.to(cards.map((c) => c._rays), { rotation: 360, duration: 24, ease: 'none', repeat: -1 }),
+  gsap.to(cards.map((c) => c._art), { y: -10, duration: 1.7, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.35 }),
+  gsap.to(coinsI, { scaleX: 0.15, duration: 0.8, ease: 'steps(3)', yoyo: true, repeat: -1 }),
+];
 
 const shop = $('#loadout');
 let shopIn = false;
-new IntersectionObserver(([e]) => { shopIn = e.intersectionRatio > 0.35; }, { threshold: [0, 0.35, 0.6] }).observe(shop);
+new IntersectionObserver(([e]) => {
+  shopIn = e.intersectionRatio > 0.35;
+  idle.forEach((t) => (e.isIntersecting ? t.play() : t.pause()));
+  if (e.isIntersecting) tokenBob?.play(); else tokenBob?.pause();
+}, { threshold: [0, 0.01, 0.35, 0.6] }).observe(shop);
 
 // Player 1 ready
 const ready = $('.ready');
@@ -521,16 +626,23 @@ const token = $('.token');
 const goBtn = $('.go');
 const slot = $('.go-slot');
 let inserting = false;
+const tokenBob = reducedMotion ? null : gsap.to(token, { y: -5, duration: 0.7, ease: 'sine.inOut', yoyo: true, repeat: -1, paused: true });
+const goY = gsap.quickTo(goBtn, 'y', { duration: 0.15, ease: 'power2.out' });
+goBtn.addEventListener('mouseenter', () => goY(-2));
+goBtn.addEventListener('mouseleave', () => goY(0));
+goBtn.addEventListener('pointerdown', () => goY(5));
+goBtn.addEventListener('pointerup', () => goY(-2));
 function insertCoin() {
   if (inserting || !ready.hidden) return;
   inserting = true;
+  tokenBob?.pause();
   const a = token.getBoundingClientRect(), b = slot.getBoundingClientRect();
   const cur = { x: Number(gsap.getProperty(token, 'x')) || 0, y: Number(gsap.getProperty(token, 'y')) || 0 };
   const tx = cur.x + (b.left + b.width / 2) - (a.left + a.width / 2);
   const ty = cur.y + (b.top + b.height / 2) - (a.top + a.height / 2);
   const done = () => {
     sfx.coinIn();
-    goBtn.classList.add('is-paid');
+    gsap.fromTo(goBtn, { filter: 'brightness(1.7) saturate(1.5)' }, { filter: 'brightness(1) saturate(1)', duration: 0.5, ease: 'steps(4)', clearProps: 'filter' });
     setTimeout(() => { openReady(); inserting = false; }, reducedMotion ? 0 : 380);
   };
   if (reducedMotion) { gsap.set(token, { autoAlpha: 0 }); done(); return; }
@@ -540,13 +652,15 @@ function insertCoin() {
     .to(token, { y: ty + 18, autoAlpha: 0, duration: 0.18, ease: 'power2.in' });
 }
 function resetCoin() {
-  goBtn.classList.remove('is-paid');
-  gsap.set(token, { x: 0, y: 0, scaleX: 1, autoAlpha: 1 });
+  gsap.set(token, { x: 0, y: 0, scaleX: 1, rotation: 0, autoAlpha: 1 });
+  tokenBob?.restart();
 }
 goBtn.addEventListener('click', insertCoin);
 let drag = null;
 token.addEventListener('pointerdown', (e) => {
   if (inserting) return;
+  tokenBob?.pause();
+  gsap.set(token, { y: 0 });
   drag = { x0: e.clientX, y0: e.clientY, moved: 0 };
   token.setPointerCapture(e.pointerId);
   token.classList.add('is-drag');
@@ -557,7 +671,8 @@ token.addEventListener('pointermove', (e) => {
   drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
   gsap.set(token, { x: dx, y: dy, rotation: dx * 0.2 });
   const b = slot.getBoundingClientRect();
-  goBtn.classList.toggle('is-near', Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2)) < 90);
+  const nearNow = Math.hypot(e.clientX - (b.left + b.width / 2), e.clientY - (b.top + b.height / 2)) < 90;
+  if (nearNow !== goBtn.classList.contains('is-near')) { goBtn.classList.toggle('is-near', nearNow); goY(nearNow ? -3 : 0); }
 });
 const dropCoin = (e) => {
   if (!drag) return;
@@ -568,7 +683,7 @@ const dropCoin = (e) => {
   const near = goBtn.classList.contains('is-near');
   goBtn.classList.remove('is-near');
   if (near || moved < 8) insertCoin();
-  else { sfx.move(); gsap.to(token, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, .45)' }); }
+  else { sfx.move(); goY(0); gsap.to(token, { x: 0, y: 0, duration: 0.6, ease: 'elastic.out(1, .45)', onComplete: () => tokenBob?.restart() }); }
 };
 token.addEventListener('pointerup', dropCoin);
 token.addEventListener('pointercancel', dropCoin);
@@ -591,8 +706,8 @@ window.addEventListener('keydown', (e) => {
   const tag = document.activeElement?.tagName;
   if (e.target.closest?.('[role="slider"], .board')) return;
   if (e.key.toLowerCase() === 'a' && prev === 'b') return;   // fine del Konami code, non una scelta
-  if (e.key === 'ArrowLeft') { e.preventDefault(); setPick(pick - 1); }
-  else if (e.key === 'ArrowRight') { e.preventDefault(); setPick(pick + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
   else if ((e.key === 'Enter' && tag !== 'A' && tag !== 'BUTTON') || e.key.toLowerCase() === 'a') { e.preventDefault(); insertCoin(); }
 });
 

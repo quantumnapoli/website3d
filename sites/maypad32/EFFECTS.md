@@ -69,7 +69,10 @@ Legenda stato: ✅ fatto in v2 · 🆕 fatto in v3 · ⏳ idea per dopo (non imp
 | 6.1 | Selezione del personaggio, inventario a slot, prezzo a monete | frecce, swipe, click | | ✅ |
 | 6.2 | **Carta olografica vera**: strati in parallasse (raggi, prodotto, cornice), riflesso che segue il puntatore, foil arcobaleno con scintille, inclinazione col giroscopio | mouse, dito, giroscopio | CSS 3D + blend sugli strati piccoli | 🆕 |
 | 6.3 | **Inserisci il gettone**: per confermare trascini la moneta nella fessura; la macchina vibra, si accende e parte "Player 1 ready" | drag della moneta; click o Invio = inserimento automatico | pointer events + molla di ritorno | 🆕 |
-| 6.4 | Cambio carta con mescolata 3D e suono | | GSAP | ⏳ (resta il cambio della v2) |
+| 6.4 | **Mazzo 3D**: le tre carte sono un carosello (le laterali ruotate e in ombra); si trascina col dito o col mouse con inerzia e aggancio, un tocco su una carta laterale la porta al centro | dito, mouse, frecce, tessere, ← → | solo GSAP (`gsap.set` sulla posizione continua, `expo.out` all'aggancio) | 🆕 v3.1 |
+| 6.5 | **Arrivo della carta**: lampo radiale del colore del livello, prodotto che atterra con rimbalzo elastico, raggi che esplodono, lama di luce che attraversa la carta, badge che cade, nome che si decodifica, righe in sequenza, prezzo che conta a scatti con la moneta che gira, slot nuovi che si accendono | | timeline GSAP | 🆕 v3.1 |
+| 6.6 | **Una schermata sul telefono**: tessere compatte, mazzo, inventario a 3 colonne, prezzo e pulsante sempre visibili (verificato a 390×844 e 375×667) | | CSS flex + `100svh` | 🆕 v3.1 |
+| 6.7 | Regola: nel loadout nessuna `transition` né `@keyframes` CSS. Raggi che girano, prodotto che fluttua, moneta, gettone che oscilla, pressione del pulsante: tutto GSAP, in pausa fuori dalla sezione | | GSAP | 🆕 v3.1 |
 
 ## 7. Crediti e finale
 

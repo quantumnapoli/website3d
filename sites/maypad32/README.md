@@ -102,6 +102,12 @@ L'elenco completo degli effetti, con stato e tecnica di ognuno, è in [`EFFECTS.
 - **v3 · missioni**: i numeri di `game.c` si trascinano e il Pong accanto cambia subito (racchetta, velocità, colore della palla).
 - **v3 · loadout**: carta olografica con riflesso, scintille e parallasse (giroscopio sul telefono); per confermare si
   trascina il gettone nella fessura (o si preme, oppure A / Invio).
+- **v3.1 · loadout** (richiesta del committente: "Migliora le schede da mobile, perché non si vede il prezzo; devi ridurle e
+  metterle in un'unica schermata. Inoltre, la transizione tra una scheda e l'altra deve essere più bella. Le schede attuali
+  sono molto basic: questa roba deve funzionare sempre e solo con gsap"): le tre carte diventano un mazzo 3D da trascinare
+  (carosello con inerzia e aggancio), l'arrivo di ogni carta è una timeline GSAP (lampo, prodotto elastico, raggi, lama di
+  luce, nome che si decodifica, prezzo a scatti); sul telefono tutto il loadout sta in una schermata con prezzo e pulsante
+  visibili; nella sezione nessuna transizione o keyframe CSS, solo GSAP.
 - **v3 · finale**: Hall of fame con tre iniziali, i cinque migliori salvati solo nel browser.
 - **v3 · su tutto**: colonna sonora chiptune generata dal vivo (pulsante ♪), bloom e CRT sul 3D (desktop, con qualità
   adattiva), titoli che si decodificano, scia di pixel dietro al mirino.

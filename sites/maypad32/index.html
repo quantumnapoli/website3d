@@ -273,21 +273,68 @@
         </div>
         <div class="arena">
           <button class="arena-nav arena-nav--prev" type="button" aria-label="Bundle precedente">◀</button>
-          <div class="card" data-tier="1" data-hover>
-            <div class="card-foil" aria-hidden="true"></div>
-            <div class="card-glare" aria-hidden="true"></div>
-            <div class="card-sparkle" aria-hidden="true"></div>
-            <p class="card-badge">★ Popular</p>
-            <div class="card-art">
-              <div class="card-rays" aria-hidden="true"></div>
-              <img class="card-img" src="media/official/bundle-maypad-lcd.webp" alt="MAYPAD + LCD: la scheda con il display LCD montato" width="1000" height="425" loading="lazy" decoding="async">
-              <div class="card-floor" aria-hidden="true"></div>
-            </div>
-            <div class="card-info">
-              <p class="card-lv">LV.2</p>
-              <h3 class="card-name">MAYPAD + LCD</h3>
-              <ul class="card-lines"><li>Scheda MAYPAD</li><li>Display LCD incluso</li></ul>
-            </div>
+          <div class="deck" data-hover>
+            <i class="deck-flash" aria-hidden="true"></i>
+            <article class="card" data-tier="0" data-i="0" aria-label="MAYPAD, LV.1, € 20 più IVA">
+              <div class="card-in">
+                <div class="card-foil" aria-hidden="true"></div>
+                <div class="card-sparkle" aria-hidden="true"></div>
+                <p class="card-badge">Promo Maker Faire</p>
+                <div class="card-art">
+                  <div class="card-rays" aria-hidden="true"></div>
+                  <img class="card-img" src="media/official/bundle-maypad.webp" alt="MAYPAD: la breadboard a forma di joypad, con joystick e quattro pulsanti" width="1000" height="488" loading="lazy" decoding="async">
+                  <div class="card-floor" aria-hidden="true"></div>
+                </div>
+                <div class="card-info">
+                  <p class="card-lv">LV.1</p>
+                  <h3 class="card-name">MAYPAD</h3>
+                  <ul class="card-lines"><li>Solo la breadboard joypad</li><li>Collegamenti già sulla scheda</li></ul>
+                </div>
+                <div class="card-glare" aria-hidden="true"></div>
+                <i class="card-sweep" aria-hidden="true"></i>
+                <i class="card-shade" aria-hidden="true"></i>
+              </div>
+            </article>
+            <article class="card" data-tier="1" data-i="1" aria-label="MAYPAD + LCD, LV.2, € 40 più IVA">
+              <div class="card-in">
+                <div class="card-foil" aria-hidden="true"></div>
+                <div class="card-sparkle" aria-hidden="true"></div>
+                <p class="card-badge"><span class="card-star" aria-hidden="true">★</span> Popular</p>
+                <div class="card-art">
+                  <div class="card-rays" aria-hidden="true"></div>
+                  <img class="card-img" src="media/official/bundle-maypad-lcd.webp" alt="MAYPAD + LCD: la scheda con il display LCD montato" width="1000" height="425" loading="lazy" decoding="async">
+                  <div class="card-floor" aria-hidden="true"></div>
+                </div>
+                <div class="card-info">
+                  <p class="card-lv">LV.2</p>
+                  <h3 class="card-name">MAYPAD + LCD</h3>
+                  <ul class="card-lines"><li>Scheda MAYPAD</li><li>Display LCD incluso</li></ul>
+                </div>
+                <div class="card-glare" aria-hidden="true"></div>
+                <i class="card-sweep" aria-hidden="true"></i>
+                <i class="card-shade" aria-hidden="true"></i>
+              </div>
+            </article>
+            <article class="card" data-tier="2" data-i="2" aria-label="MAYPAD FULL, LV.3, € 60 più IVA">
+              <div class="card-in">
+                <div class="card-foil" aria-hidden="true"></div>
+                <div class="card-sparkle" aria-hidden="true"></div>
+                <p class="card-badge"><span class="card-star" aria-hidden="true">★</span> Popular</p>
+                <div class="card-art">
+                  <div class="card-rays" aria-hidden="true"></div>
+                  <img class="card-img" src="media/official/bundle-maypad-full.webp" alt="MAYPAD FULL: builder pack completo con scheda, display, moduli e scocca" width="1000" height="478" loading="lazy" decoding="async">
+                  <div class="card-floor" aria-hidden="true"></div>
+                </div>
+                <div class="card-info">
+                  <p class="card-lv">LV.3</p>
+                  <h3 class="card-name">MAYPAD FULL</h3>
+                  <ul class="card-lines"><li>Builder pack completo</li><li>Tutti i moduli inclusi</li></ul>
+                </div>
+                <div class="card-glare" aria-hidden="true"></div>
+                <i class="card-sweep" aria-hidden="true"></i>
+                <i class="card-shade" aria-hidden="true"></i>
+              </div>
+            </article>
           </div>
           <div class="loot">
             <p class="loot-h">Inventario</p>
@@ -299,13 +346,13 @@
             <p class="coins"><span class="coins-i" aria-hidden="true"></span><b class="coins-n">€ 40</b><small>+ IVA</small></p>
             <div class="insert">
               <button class="token" type="button" aria-label="Gettone: trascinalo nella fessura, o premi per inserirlo e scegliere questo loadout" data-hover><span aria-hidden="true">€</span></button>
-              <button class="go" type="button"><span class="go-slot" aria-hidden="true"></span><span class="go-t">Scegli questo loadout</span></button>
+              <button class="go" type="button"><span class="go-slot" aria-hidden="true"></span><span class="go-t">Scegli<span class="go-x"> questo loadout</span></span></button>
             </div>
             <p class="insert-hint">Trascina il gettone nella fessura · oppure <kbd>A</kbd></p>
           </div>
           <button class="arena-nav arena-nav--next" type="button" aria-label="Bundle successivo">▶</button>
         </div>
-        <button class="bit" type="button" style="--x:6%;--y:88%" aria-label="Bit nascosto"></button>
+        <button class="bit bit--shop" type="button" style="--x:6%;--y:88%" aria-label="Bit nascosto"></button>
       </section>
 
       <!-- 7. CREDITI: titoli di coda -->
