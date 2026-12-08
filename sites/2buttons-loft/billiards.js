@@ -8,6 +8,7 @@
 // - Suoni sintetizzati (Web Audio, dal bus di sound.js): schiocco fra palle, colpo sordo in sponda, buca.
 import * as THREE from 'three';
 import { BALL_R, TABLE } from './models/pool.js';
+import { playSample } from './samples.js';
 
 const R = BALL_R;
 const HZ = 240, H = 1 / HZ;
@@ -258,6 +259,7 @@ export function createBilliards({ gsap, zone, reducedMotion = false, audio = () 
     if (!a || sndBudget > 6 || v < 0.03) return;
     sndBudget++;
     const { ctx, out } = a, t = ctx.currentTime + 0.005;
+    if (kind === 'pocket' && playSample('pocket', out, { t, gain: 0.55 })) return;
     const g = ctx.createGain(); g.connect(out);
     if (kind === 'ball') {
       const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(3300 + Math.random() * 500, t); o.frequency.exponentialRampToValueAtTime(2200, t + 0.03);

@@ -228,7 +228,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
   const floor = mk(floorGeo, floorMat, { parent: root, pos: [0, -0.049, 0], cast: false });
   floor.userData.dynamic = true;
   let reflector = null;
-  if (quality.tier !== 'low') { reflector = createReflector(renderer, { planeY: -0.049, scale: quality.tier === 'high' ? 0.5 : 0.35 }); reflector.patch(floorMat, { strength: 0.6, blur: 2.4 }); }
+  // il riflesso del pavimento ridisegna la scena una seconda volta: sul telefono si rinuncia, a favore della fluidità
+  if (quality.tier !== 'low' && !isMobile) { reflector = createReflector(renderer, { planeY: -0.049, scale: quality.tier === 'high' ? 0.5 : 0.35 }); reflector.patch(floorMat, { strength: 0.6, blur: 2.4 }); }
   // striscia LED lungo il bordo inferiore della pedana
   const ledPts = OUTLINE.map(([x, z]) => {
     const l = Math.hypot(x, z); const k = (l + 0.06) / l; return new THREE.Vector3(x * k, PARK.plaza + 0.05, z * k);

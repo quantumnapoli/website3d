@@ -18,6 +18,7 @@ import { createBar, DRINKS } from './cocktail.js';
 import { createBarman } from './barman.js';
 import { INGREDIENTS } from './models/bar.js';
 import * as sfx from './sound.js';
+import { loadSamples } from './samples.js';
 import * as lsfx from './loftsfx.js';
 import { createMusic } from './music.js';
 import { createWorlds } from './world.js';
@@ -102,6 +103,8 @@ window.__exp = exp;
 
 // la musica sintetizzata (la stessa del sito 2Buttons): il bottone Suono la accende e spegne, il mixer è la console DJ nel loft
 const bgm = createMusic({ sfx, isMobile });
+// dispositivo leggero: telefono o tablet a tocco (anche dentro i browser delle app, come Instagram): profilo di render più snello
+const lite = isMobile || window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 async function start() {
   fillLists();
@@ -171,7 +174,7 @@ async function start() {
     const forced = new URLSearchParams(location.search).get('q');
     if (['high', 'mid', 'low'].includes(forced)) quality.tier = forced;
     else if (/swiftshader|llvmpipe|software|basic render/i.test(name)) quality.tier = 'low';
-    else quality.tier = isMobile ? 'mid' : 'high'; // con una GPU vera si parte dalla qualità piena: prima la definizione
+    else quality.tier = lite ? 'mid' : 'high'; // con una GPU vera si parte dalla qualità piena: prima la definizione
     quality.shadows = quality.tier !== 'low';
   }
   renderer.shadowMap.enabled = quality.shadows !== false;
@@ -179,15 +182,18 @@ async function start() {
   // densità di pixel: nativa (fino a 2× sui Retina). Scende solo sotto i 30 fps e mai sotto 1.5× su Retina:
   // il loft deve restare nitido, anche a costo di qualche fotogramma
   const nativeDpr = Math.min(window.devicePixelRatio || 1, 2);
+  // sul telefono la fluidità viene prima: densità fino a 1.6×, scende appena un frame supera i ~22 ms
   const dpr = quality.tier === 'low'
     ? adaptiveDPR(stage, { min: 0.5, max: 1 })
-    : adaptiveDPR(stage, { min: Math.min(nativeDpr, nativeDpr >= 2 ? 1.5 : 1), max: nativeDpr, targetMs: 33 });
+    : lite
+      ? adaptiveDPR(stage, { min: 1, max: Math.min(nativeDpr, 1.6), targetMs: 18 })
+      : adaptiveDPR(stage, { min: Math.min(nativeDpr, nativeDpr >= 2 ? 1.5 : 1), max: nativeDpr, targetMs: 33 });
   void dpr;
   progress(0.2);
 
-  const loft = await buildLoft({ stage, quality, isMobile, progress: (v) => progress(0.2 + v * 0.65) });
+  const loft = await buildLoft({ stage, quality, isMobile: lite, progress: (v) => progress(0.2 + v * 0.65) });
   const Z = loft.zones;
-  const lens = createPipeline(renderer, scene, camera, { tier: quality.tier });
+  const lens = createPipeline(renderer, scene, camera, { tier: quality.tier, mobile: lite });
   // filtro anisotropico al massimo su tutte le texture: pavimento e pareti restano definiti anche di sbieco
   {
     const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -240,11 +246,19 @@ async function start() {
         const dir = P.pos.clone().sub(P.look);
         const base = dir.length();
         dir.normalize();
+        // telefono in verticale: il plastico si guarda più dall'alto e con un obiettivo più ampio, così riempie lo
+        // schermo invece di restare una striscia lontana (e annebbiata) in mezzo al cielo; i muri laterali possono uscire un po'
+        const tall = aspect < 1;
+        if (tall) {
+          const h = Math.hypot(dir.x, dir.z), el = 0.74;
+          dir.set((dir.x / h) * Math.cos(el), Math.sin(el), (dir.z / h) * Math.cos(el));
+          P.fov = s.fov + 16;
+        }
         let k = 1;
         probe.aspect = aspect; probe.fov = P.fov; probe.updateProjectionMatrix();
         for (let it = 0; it < 40; it++) {
           probe.position.copy(P.look).addScaledVector(dir, base * k); probe.lookAt(P.look); probe.updateMatrixWorld();
-          const ok = fitPts.every((p) => { const v = p.clone().project(probe); return Math.abs(v.x) < (aspect < 1 ? 0.84 : 0.8) && Math.abs(v.y) < (aspect < 1 ? 0.62 : 0.74); });
+          const ok = fitPts.every((p) => { const v = p.clone().project(probe); return Math.abs(v.x) < (tall ? 1.06 : 0.8) && Math.abs(v.y) < (tall ? 0.6 : 0.74); });
           if (ok) break;
           k *= 1.06;
         }
@@ -345,6 +359,20 @@ async function start() {
   }
   walkBtn?.addEventListener('click', () => { stopTour(); setWalk(!rig.st.walk); });
   // suggerimento dei comandi: cambia tra mouse, touch e Walk; sparisce quando li hai provati
+  // telefono: nella scheda di un'area restano titolo e frase d'apertura; il resto si apre con «Leggi»
+  $$('.hud .cap').forEach((cap) => {
+    if (!cap.querySelector('.panel__p, .panel__note')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'cap__more'; b.setAttribute('aria-expanded', 'false');
+    b.textContent = tx('Leggi');
+    b.addEventListener('click', () => {
+      const open = cap.classList.toggle('is-open');
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? tx('Chiudi') : tx('Leggi');
+    });
+    const t = cap.querySelector('.panel__t');
+    if (t) t.after(b); else cap.append(b);
+  });
   const hintEl = $('.js-hint');
   const touchUI = matchMedia('(hover: none)').matches;
   function hint() {
@@ -586,6 +614,7 @@ async function start() {
   // gesti: trascina = ruota, destro / Maiusc / due dita = sposta, rotella / pinch = avvicina, doppio clic = vai lì
   const ptrs = new Map();
   let drag = null, lastMove = null, lastTap = 0;
+  const fling = { on: false, vx: 0, vy: 0, ts: 0 };
   const learnedSet = new Set();
   function learned(k) {
     learnedSet.add(k);
@@ -633,6 +662,9 @@ async function start() {
     else {
       const sp = rig.st.walk ? 1.6 : 2.6; // in Walk si guarda attorno più lentamente
       rig.orbit((dx / H) * sp, (dy / H) * sp); learned('orbit');
+      // velocità del dito: al rilascio la vista continua a girare e rallenta (inerzia, come su una mappa)
+      const ms = Math.max(4, e.timeStamp - (fling.ts || e.timeStamp - 16)); fling.ts = e.timeStamp;
+      fling.vx += ((dx / H) * sp / ms * 1000 - fling.vx) * 0.5; fling.vy += ((dy / H) * sp / ms * 1000 - fling.vy) * 0.5;
     }
   }, { passive: true });
   window.addEventListener('pointerdown', (e) => {
@@ -650,6 +682,7 @@ async function start() {
       }
     }
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    fling.on = false; fling.vx = fling.vy = 0; fling.ts = 0;
     if (ptrs.size === 1) {
       drag = { x: e.clientX, y: e.clientY, t: e.timeStamp, moved: 0, live: false, mode: e.button === 2 || e.button === 1 || e.shiftKey ? 'pan' : 'orbit', two: null };
     } else if (drag) { drag.two = twoInfo(); drag.moved = 99; }
@@ -663,6 +696,10 @@ async function start() {
     if (ptrs.size) return;
     const d = drag; drag = null;
     root.classList.remove('is-dragging');
+    if (d && d.live && d.mode === 'orbit' && e.pointerType !== 'mouse' && !rig.st.walk && !reducedMotion && e.timeStamp - fling.ts < 80) {
+      const v = Math.hypot(fling.vx, fling.vy);
+      if (v > 0.35) { const c = Math.min(1, 4 / v); fling.vx *= c; fling.vy *= c; fling.on = true; }
+    }
     if (!d || e.type === 'pointercancel' || isUI(e.target)) return;
     if (d.live || d.moved > 6 || e.timeStamp - d.t > 600 || nav.flight) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -2142,7 +2179,7 @@ async function start() {
     const now = performance.now(), ms = now - fx.last;
     fx.last = now;
     if (!document.hidden && ms < 5000) fx.ema += (ms - fx.ema) * 0.2;
-    if (now > fx.since && fx.ema > 48 && fx.level < DEGRADE.length) {
+    if (now > fx.since && fx.ema > (lite ? 26 : 48) && fx.level < DEGRADE.length) {
       DEGRADE[fx.level++]();
       fx.since = now + 1200; fx.ema = 30;
       document.documentElement.dataset.fx = String(fx.level);
@@ -2172,6 +2209,11 @@ async function start() {
       if (nav.active !== -1) setActive(-1);
     } else {
       steer(dt);
+      if (fling.on) {
+        rig.orbit(fling.vx * dt, fling.vy * dt);
+        const f = Math.exp(-dt * 4.2); fling.vx *= f; fling.vy *= f;
+        if (Math.hypot(fling.vx, fling.vy) < 0.05) fling.on = false;
+      }
       rig.update(reducedMotion ? 1 : dt);
       rig.apply(cur.pos, cur.look, dt);
       cur.fov = rig.cur.fov;
@@ -2340,7 +2382,9 @@ async function start() {
     }
 
     // ombre: la stanza è quasi ferma, si ricalcolano un frame su tre (su uno di dieci se la qualità è scesa)
-    if (shadowsOn && !fx.frozenShadows && ++shadowTick >= (fx.level >= 2 ? 10 : 3)) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
+    if (shadowsOn && !fx.frozenShadows && ++shadowTick >= (fx.level >= 2 ? 10 : lite ? 6 : 3)) { shadowTick = 0; renderer.shadowMap.needsUpdate = true; }
+    // la nebbia del parco comincia sempre oltre il loft: da lontano (telefono, vista d'insieme) il plastico resta nitido
+    if (scene.fog) { const d = camera.position.distanceTo(cur.look); scene.fog.near = Math.max(34, d + 14); scene.fog.far = scene.fog.near + 70; }
     if (loft.reflector && fx.level < 2) loft.reflector.update(scene, camera, [loft.floor]);
     lens.render(dt);
   });
@@ -2357,6 +2401,19 @@ async function start() {
   renderer.compile(scene, camera);
   if (!startI && !reducedMotion) { setActive(-1); nav.s = 0; }
   await enterGate();
+  loadSamples(); // i suoni registrati arrivano in sottofondo: fino ad allora suonano quelli sintetizzati
+  // telefono: il 3D resta pieno. Il cartello di benvenuto e i suggerimenti dei gesti si ritirano al primo gesto
+  // sulla scena o dopo qualche secondo; il logo in alto riporta comunque alla vista d'insieme
+  if (touchUI) {
+    const clean = () => root.classList.add('is-clean', 'is-learned');
+    let tClean = setTimeout(clean, 6500);
+    const onDown = (e) => {
+      if (e.target.closest('.bar, .menu, .stop .panel__card')) return;
+      clearTimeout(tClean); tClean = setTimeout(clean, 700);
+      window.removeEventListener('pointerdown', onDown);
+    };
+    window.addEventListener('pointerdown', onDown, { passive: true });
+  }
   // l'intro: dall'alto la camera scende sul plastico
   if (!startI && !reducedMotion) {
     setActive(-1);

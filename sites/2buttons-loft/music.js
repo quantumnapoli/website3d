@@ -1,4 +1,5 @@
 import { t as tx } from './i18n.js';
+import { playSample } from './samples.js';
 // 2Buttons — musica sintetizzata con Web Audio: nessun file da scaricare, sette basi originali e un mixer vero.
 //
 // Ogni base è descritta da pochi dati (tempo, accordi, pattern a 16 passi per battuta, strumenti, arrangiamento)
@@ -795,6 +796,9 @@ export function createMusic({ sfx, isMobile = false }) {
     sample(name) {
       if (!init()) return false;
       const t = ctx.currentTime + 0.005, dst = E.samp;
+      // prima il campione registrato (horn, scratch, laser, clap, riser, siren, rewind, crash), poi il sintetizzato
+      const PAD = { horn: 0.55, scratch: 0.6, laser: 0.45, clap: 0.7, riser: 0.5, siren: 0.4, rewind: 0.55, crash: 0.5 };
+      if (PAD[name] && playSample(name, dst, { t, gain: PAD[name], jitter: 0.02 })) return true;
       const env = (a, pk, hold, rel) => envGain(t, a, pk, hold, rel);
       const osc = (type, f) => { const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); return o; };
       if (name === 'horn') {

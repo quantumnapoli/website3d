@@ -483,6 +483,38 @@ Cosa è cambiato:
   cambia esperimento preme davvero ◀ o ▶. Se poi si va al biliardo torna indietro, prende la stecca e va al tavolo.
 
 
+## Dodicesima richiesta (testuale)
+
+> Vai con elevenlbs, Instagram Mobile è pessima. Quando arrivi, si vede tutto bianco, tipo la nebbia. Quando entri, non mi piace che si vedano le scritte sotto. Deve essere pieno, i movimenti non sono fluidi. Devi fare un mega aggiornamento sulla parte mobile, assolutamente.
+
+(con lo screenshot dal browser di Instagram su Android: loft quasi invisibile, solo i numeri delle aree)
+
+Cosa è cambiato:
+
+- **Niente nebbia all'arrivo.** Causa: in verticale la vista d'insieme indietreggiava finché tutto il plastico entrava
+  in larghezza (circa 70 m), ben oltre l'inizio della nebbia del parco (34 m). Ora sul telefono in verticale la camera
+  guarda il plastico più dall'alto (circa 42°) con un obiettivo più ampio e lascia uscire di poco i muri laterali:
+  il loft riempie lo schermo. In più la nebbia comincia sempre oltre il loft (si sposta con la distanza della camera),
+  su qualsiasi schermo.
+- **3D pieno, niente scritte sotto.** Sul telefono:
+  - via il velo chiaro che copriva metà schermo;
+  - il cartello di benvenuto è una fascia leggera che si ritira al primo gesto sulla scena (o dopo pochi secondi),
+    insieme ai suggerimenti dei gesti;
+  - la scheda di ogni area è un foglio compatto in basso: titolo, frase d'apertura e il tasto **Leggi** per il resto
+    del testo; i richiami restano in una fila che scorre; al bar i drink sono una fila che scorre;
+  - lo stesso in orizzontale, con la scheda a lato.
+- **Movimenti più fluidi.** Profilo di render per telefoni e tablet a tocco (anche dentro i browser delle app):
+  densità di pixel fino a 1.6× che scende appena un frame supera i ~22 ms, niente sovracampionamento, MSAA 2×,
+  occlusione ambientale a metà risoluzione con meno campioni, niente riflesso del pavimento (ridisegnava la scena due
+  volte), ombre ricalcolate più di rado; la qualità adattiva interviene sotto i ~38 fps invece che sotto i 20.
+  Il trascinamento col dito ha l'inerzia: lasciando andare la vista continua a girare e rallenta.
+- **Suoni ElevenLabs.** 24 effetti generati con ElevenLabs (Sound Effects v3, 4 varianti ciascuno), scelta la variante
+  con l'attacco più pulito, tagliati, normalizzati e salvati in `media/sfx/` (meno di mezzo megabyte in tutto):
+  pad della console (horn, scratch, laser, clap, riser, siren, rewind, crash), biliardo (stecca, buca), flipper
+  (flipper, bumper, lancio), bar (versata, ghiaccio, shaker, cucchiaino, brindisi, campanello), gettone del cabinato,
+  libreria segreta, sciacquone, paperella, accensione dell'ologramma. `samples.js` li carica dopo l'ingresso; finché un
+  file non è pronto, o se manca, suona il sintetizzato di prima.
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.

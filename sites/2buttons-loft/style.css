@@ -851,3 +851,55 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .no-webgl [data-anchor]::before, .no-webgl [data-anchor]::after { display: none; }
 .no-webgl .cap, .no-webgl .dock, .no-webgl .slip { position: static; translate: none; rotate: 0deg; opacity: 1; visibility: visible; width: auto; }
 .no-webgl .stop::before { display: none; }
+
+/* =====================================================================
+   TELEFONO (dodicesima richiesta): il 3D a schermo pieno.
+   - niente velo chiaro su metà schermo: la scheda dell'area è un foglio compatto in basso, con il suo fondo
+   - nella scheda restano titolo e frase d'apertura; il resto si apre con «Leggi»
+   - il cartello di benvenuto e i suggerimenti dei gesti si ritirano al primo gesto (classe is-clean, da main.js)
+   ===================================================================== */
+.cap__more { display: none; }
+@media (max-width: 899px) and (orientation: portrait) {
+  .stop:not(.stop--end)::before { display: none; }
+  .panel__card.hud { max-height: 44svh; gap: 8px; padding: 14px 12px calc(70px + env(safe-area-inset-bottom)); background: linear-gradient(to top, rgb(247 246 242 / .94) 0, rgb(247 246 242 / .86) calc(100% - 26px), rgb(247 246 242 / 0)); }
+  .hud .kicker { margin-bottom: 4px; font-size: 12px; }
+  .hud .cap .panel__t { display: inline; margin: 0 8px 0 0; font-size: clamp(28px, 8.4vw, 36px); line-height: 1; }
+  .hud .cap .panel__t--cat { font-size: clamp(24px, 7vw, 30px); }
+  .hud .panel__lead { margin: 6px 0 0; font-size: 15px; line-height: 1.35; }
+  .hud .cap .panel__p, .hud .cap .panel__note { display: none; }
+  .hud .cap.is-open .panel__p, .hud .cap.is-open .panel__note { display: block; }
+  .cap__more { display: inline-flex; align-items: center; vertical-align: 4px; min-height: 30px; padding: 0 12px; border-radius: 999px; font: 600 12px/1 var(--font); letter-spacing: .04em; color: var(--fg); background: rgb(19 19 23 / .07); }
+  .cap__more[aria-expanded='true'] { background: var(--fg); color: #fff; }
+  .co { padding: 10px 12px; font-size: 13px; }
+  /* bar: i drink in una fila che scorre, non in un muro di bottoni */
+  .baro { margin-top: 8px; padding-top: 8px; }
+  .baro__t { margin-bottom: 8px; font-size: 18px; }
+  .baro .drinks { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 2px 12px; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .baro .drinks::-webkit-scrollbar { display: none; }
+  .baro .drinks__b { flex: 0 0 auto; }
+  .co__t { margin-bottom: 8px; }
+  /* l'arrivo: titolo e invito in una fascia bassa e leggera, che poi sparisce */
+  .intro { left: 12px; right: 12px; bottom: 52px; max-width: none; padding: 14px 16px 12px; background: rgb(247 246 242 / .84); border-radius: 18px; backdrop-filter: blur(14px) saturate(1.1); box-shadow: 0 10px 30px rgb(20 20 40 / .12); transition: opacity .6s var(--ease), translate .6s var(--ease); }
+  .intro .kicker { display: none; }
+  .intro__t { margin-bottom: 6px; font-size: clamp(28px, 8.6vw, 36px); }
+  .intro__p { margin-bottom: 8px; font-size: 14px; line-height: 1.4; }
+  .intro__hint { font-size: 13px; }
+  .is-clean .stop--intro .intro { opacity: 0; translate: 0 16px; pointer-events: none; }
+  .hint { top: 60px; }
+  .hint li { padding: 4px 9px 4px 4px; font-size: 11px; }
+}
+.is-clean .hint { opacity: 0; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) { .intro { transition: none; } }
+/* telefono in orizzontale: stessa scheda compatta, a lato */
+@media (max-width: 899px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) and (hover: none) {
+  .hud .cap .panel__t { display: inline; margin: 0 8px 0 0; font-size: 34px; line-height: 1; }
+  .hud .panel__lead { margin: 6px 0 0; font-size: 15px; }
+  .hud .cap .panel__p, .hud .cap .panel__note { display: none; }
+  .hud .cap.is-open .panel__p, .hud .cap.is-open .panel__note { display: block; }
+  .cap__more { display: inline-flex; align-items: center; vertical-align: 4px; min-height: 30px; padding: 0 12px; border-radius: 999px; font: 600 12px/1 var(--font); color: var(--fg); background: rgb(19 19 23 / .07); }
+  .cap__more[aria-expanded='true'] { background: var(--fg); color: #fff; }
+  .intro__t { font-size: 34px; }
+  .intro__p { font-size: 14px; }
+  .intro { transition: opacity .6s var(--ease), translate .6s var(--ease); }
+  .is-clean .stop--intro .intro { opacity: 0; translate: 0 16px; pointer-events: none; }
+}

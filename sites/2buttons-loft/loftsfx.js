@@ -2,6 +2,7 @@
 // Interfaccia (passaggi, clic, menu), oggetti 3D, voli della camera, tastiera di Massimo, CRT, arcade, flipper,
 // biliardo, bar (bottiglie, versate, ghiaccio, shaker, cucchiaino, brindisi). Niente file audio da scaricare.
 import { kit } from './sound.js';
+import { hasSample, playSample } from './samples.js';
 
 const K = () => kit();
 // livello generale dei suoni del loft (il compressore del bus di sound.js tiene a bada i picchi)
@@ -54,6 +55,12 @@ function loop(k, { f = 300, q = 0.7, type = 'lowpass', wet = 0.2, gain = 0 } = {
   };
 }
 const NOOP = { set() {}, stop() {} };
+// campione registrato (samples.js) sul bus degli effetti, con panoramica e riverbero; false se non è ancora pronto
+function sm(k, n, { gain = 0.2, p = 0, wet = 0.2, ...o } = {}) {
+  if (!hasSample(n)) return false;
+  const pn = k.panner(p); k.send(pn, wet);
+  return !!playSample(n, pn, { t: k.t, gain: gain * G, ...o });
+}
 
 /* ---------------- interfaccia ---------------- */
 let lastHover = 0, last3D = 0;
@@ -157,7 +164,7 @@ export function screenOff() {
 
 /* ---------------- arcade ---------------- */
 export function coin() {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'coin', { gain: 0.2 })) return;
   glass(k, k.t, 2600, 0.05, 0.3);
   ping(k, k.t + 0.11, 3100, 0.25, 0.03, 0.3);
   for (let i = 0; i < 5; i++) burst(k, k.t + 0.18 + i * 0.035 + Math.random() * 0.02, 4000, 3, 0.015, 0.02 / (1 + i * 0.4), 0.3);
@@ -196,7 +203,7 @@ export function arcadeAmbience() {
 /* ---------------- flipper ---------------- */
 // alette: lo schiocco della bobina (colpo basso, scatto, ronzio breve)
 export function flipperUp(p = 0) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'flipper', { gain: 0.26, p })) return;
   thud(k, k.t, 150, 46, 0.09, 0.2);
   burst(k, k.t, 2800, 1.6, 0.018, 0.12, p); burst(k, k.t + 0.008, 950, 3, 0.035, 0.08, p);
   zap(k, k.t, 64, 58, 0.07, 0.03, 'square', p, 0.1);
@@ -204,7 +211,7 @@ export function flipperUp(p = 0) {
 export function flipperDown(p = 0) { const k = K(); if (!k) return; burst(k, k.t, 1500, 2, 0.022, 0.05, p); thud(k, k.t, 95, 58, 0.05, 0.07); }
 // respingenti: botto, scatto e la sua campana (tre note che girano)
 export function bumper(p = 0, n = 0) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'bumper', { gain: 0.22, p, rate: 1 + (n % 3) * 0.06 })) return;
   thud(k, k.t, 210, 68, 0.1, 0.22);
   burst(k, k.t, 2000, 1.2, 0.035, 0.12, p);
   bell(k, k.t + 0.006, [987.77, 1174.66, 1318.51][n % 3], 0.7, 0.07, p, 0.5);
@@ -222,7 +229,7 @@ export function plunger() {
   return { set(v) { l.set(0.03 + v * 0.06, 400 + v * 1700); }, stop: () => l.stop(0.05) };
 }
 export function launch(v = 1) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'launch', { gain: 0.24 * (0.5 + v * 0.5) })) return;
   thud(k, k.t, 175, 45, 0.14, 0.24 * (0.5 + v * 0.5));
   burst(k, k.t, 2200, 1, 0.05, 0.1);
   // la molla che vibra
@@ -261,7 +268,7 @@ export function roll() { const k = K(); if (!k) return NOOP; const l = loop(k, {
 
 /* ---------------- biliardo ---------------- */
 export function cue(v = 0.5) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'cue', { gain: 0.2 * (0.4 + v), wet: 0.12 })) return;
   ping(k, k.t, 1250, 0.05, 0.06 * (0.4 + v), 0, 0.15, 'triangle');
   burst(k, k.t, 2400, 2, 0.025, 0.07 * (0.4 + v));
   thud(k, k.t, 240, 110, 0.06, 0.08 * (0.4 + v));
@@ -275,7 +282,7 @@ export function clink(p = 0) { const k = K(); if (!k) return; glass(k, k.t, 2900
 export function bottleUp() { const k = K(); if (!k) return; glass(k, k.t, 1500, 0.045); thud(k, k.t, 170, 90, 0.05, 0.05); burst(k, k.t, 700, 1, 0.06, 0.03); }
 // versata: lo scroscio, il gorgoglio della bottiglia (glu-glu che sale di tono mentre si svuota) e le bolle
 export function pour(dur = 1) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'pour', { gain: 0.2, dur: Math.max(0.6, dur), loop: dur > 1.4 })) return;
   const t = k.t;
   const n = k.noise(dur + 0.2); const bp = k.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2.5;
   bp.frequency.setValueAtTime(520, t); bp.frequency.linearRampToValueAtTime(950, t + dur);
@@ -287,26 +294,26 @@ export function pour(dur = 1) {
 }
 // ghiaccio nel bicchiere: il cubetto batte sul fondo e il vetro risponde
 export function ice(n = 1) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'ice', { gain: 0.18, dur: n <= 1 ? 0.45 : 0 })) return;
   for (let i = 0; i < n; i++) { const t = k.t + i * 0.12 + Math.random() * 0.04, p = (Math.random() - 0.5) * 0.5; glass(k, t, 3600 + Math.random() * 1400, 0.05, p); burst(k, t, 1800, 2, 0.02, 0.04, p); }
 }
 export function shake(dur = 1.3) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'shake', { gain: 0.22, dur, loop: dur > 1.4 })) return;
   for (let t = 0; t < dur; t += 0.09) { burst(k, k.t + t, 3200 + Math.random() * 1500, 1.4, 0.05, 0.07, Math.sin(t * 20) * 0.3, 0.15); burst(k, k.t + t + 0.03, 900, 1, 0.04, 0.035, 0, 0.1); }
 }
 // si gira il cocktail: il cucchiaio tintinna sul vetro a ogni giro, il ghiaccio fruscia in tondo
 export function stir(dur = 1.5) {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'stir', { gain: 0.2, dur, loop: dur > 1.2 })) return;
   for (let t = 0; t < dur; t += 0.16 + Math.random() * 0.07) { const p = Math.sin(t * 9) * 0.35; glass(k, k.t + t, 4000 + Math.random() * 900, 0.03, p); if (Math.random() < 0.45) burst(k, k.t + t + 0.05, 2600, 3, 0.02, 0.02, -p); }
   k.hiss(k.t, 1300, 1900, dur, 0.016 * G, 0, 1.6, 0.3, 0.15);
 }
 export function glassDown() { const k = K(); if (!k) return; thud(k, k.t, 190, 85, 0.07, 0.12); glass(k, k.t, 2400, 0.04); }
 export function slide(dur = 0.8) { const k = K(); if (!k) return; k.hiss(k.t, 900, 2400, dur, 0.035 * G, 0, 0.8, 0.2, 0.1); }
-export function cheers() { const k = K(); if (!k) return; glass(k, k.t, 3100, 0.09, -0.3); glass(k, k.t + 0.03, 3550, 0.075, 0.3); ping(k, k.t + 0.05, 6200, 0.9, 0.008, 0, 0.9); }
+export function cheers() { const k = K(); if (!k) return; if (sm(k, 'cheers', { gain: 0.24, wet: 0.35 })) return; glass(k, k.t, 3100, 0.09, -0.3); glass(k, k.t + 0.03, 3550, 0.075, 0.3); ping(k, k.t + 0.05, 6200, 0.9, 0.008, 0, 0.9); }
 export function garnish() { const k = K(); if (!k) return; thud(k, k.t, 400, 200, 0.05, 0.05); burst(k, k.t, 5200, 1, 0.03, 0.02, 0, 0.2, 'highpass'); }
 // il campanello del bancone: il barman accoglie
 export { counterBell as bell };
-function counterBell() { const k = K(); if (!k) return; burst(k, k.t, 1500, 2, 0.015, 0.05); bell(k, k.t + 0.005, 2093, 1.6, 0.09, 0.1, 0.7); }
+function counterBell() { const k = K(); if (!k) return; if (sm(k, 'bell', { gain: 0.2, wet: 0.45, jitter: 0.01 })) return; burst(k, k.t, 1500, 2, 0.015, 0.05); bell(k, k.t + 0.005, 2093, 1.6, 0.09, 0.1, 0.7); }
 // il conto esce: la stampantina che batte le righe e lo strappo della carta
 export function paper() {
   const k = K(); if (!k) return;
@@ -319,7 +326,7 @@ export function paper() {
 export function latch() { const k = K(); if (!k) return; clank(k, k.t, 1900, 0.06, 0.05); thud(k, k.t + 0.01, 180, 70, 0.08, 0.1); burst(k, k.t + 0.05, 900, 3, 0.03, 0.04); }
 // la libreria che gira sul cardine: cigolio a scatti, sempre più lento, sopra un legno che sfrega
 export function creak() {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'creak', { gain: 0.22 })) return;
   let t = k.t;
   for (let i = 0; i < 16; i++) { t += 0.05 + i * 0.006; burst(k, t, 520 + Math.sin(i * 1.7) * 160, 9, 0.028, 0.045 * (1 - i / 22), -0.2, 0.35); }
   zap(k, k.t, 210, 150, 1.3, 0.012, 'sawtooth', -0.2, 0.4);
@@ -356,14 +363,14 @@ export function codeNo() {
 }
 // la paperella di gomma
 export function squeak() {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'squeak', { gain: 0.24, p: 0.1 })) return;
   zap(k, k.t, 1150, 1900, 0.09, 0.05, 'triangle', 0.1, 0.25);
   zap(k, k.t + 0.09, 1900, 1250, 0.16, 0.045, 'triangle', 0.1, 0.3);
   burst(k, k.t, 2500, 2, 0.2, 0.012, 0.1, 0.2);
 }
 // lo sciacquone: la leva, l'acqua che scende in un vortice, il gorgoglio, la vaschetta che si riempie
 export function flush() {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'flush', { gain: 0.2, wet: 0.3 })) return;
   clank(k, k.t, 700, 0.08, 0.05); thud(k, k.t, 160, 80, 0.08, 0.08);
   const w = loop(k, { f: 900, q: 0.6, type: 'bandpass', wet: 0.35 });
   w.set(0.0); setTimeout(() => w.set(0.16, 2400), 150); setTimeout(() => w.set(0.1, 700), 1100); setTimeout(() => w.set(0.05, 1600), 1900); setTimeout(() => w.stop(1.2), 3200);
@@ -381,7 +388,7 @@ export function squeakGlass() {
 /* ---------------- ologramma delle persone ---------------- */
 // si accende: un ronzio che sale, un brillio e un colpo basso
 export function holoIn() {
-  const k = K(); if (!k) return;
+  const k = K(); if (!k) return; if (sm(k, 'holoIn', { gain: 0.18, wet: 0.4 })) return;
   zap(k, k.t, 90, 520, 1.1, 0.035, 'sawtooth', 0, 0.4);
   k.hiss(k.t + 0.05, 600, 7000, 1.2, 0.03 * G, 0, 0.9, 0.6);
   thud(k, k.t, 120, 45, 0.3, 0.1);

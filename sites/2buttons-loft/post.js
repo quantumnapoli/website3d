@@ -79,12 +79,13 @@ const SanitizeShader = {
     }`,
 };
 
-export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) {
+export function createPipeline(renderer, scene, camera, { tier = 'high', mobile = false } = {}) {
   const size = new THREE.Vector2();
   renderer.getDrawingBufferSize(size);
-  const samples = tier === 'low' ? 0 : 4;
+  // telefono: MSAA 2× e niente sovracampionamento; l'occlusione a metà risoluzione con meno campioni
+  const samples = tier === 'low' ? 0 : mobile ? 2 : 4;
   // la lente ingrandisce il centro di circa il 10%: si disegna un po' più grande perché il centro resti nitido
-  const SS = tier === 'low' ? 1 : 1.15;
+  const SS = tier === 'low' || mobile ? 1 : 1.15;
   const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples });
   const composer = new EffectComposer(renderer, rt);
   composer.setPixelRatio(renderer.getPixelRatio() * SS);
@@ -95,11 +96,11 @@ export function createPipeline(renderer, scene, camera, { tier = 'high' } = {}) 
   // occlusione ambientale: risoluzione ridotta (più morbida e più leggera), sfumata dal denoise
   let gtao = null;
   if (tier !== 'low') {
-    const scaleAO = tier === 'high' ? 1 : 0.6;
+    const scaleAO = tier === 'high' ? 1 : mobile ? 0.5 : 0.6;
     gtao = new GTAOPass(scene, camera, Math.round(size.x * scaleAO), Math.round(size.y * scaleAO));
     const setSize0 = gtao.setSize.bind(gtao);
     gtao.setSize = (w, h) => setSize0(Math.round(w * scaleAO), Math.round(h * scaleAO));
-    gtao.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 1.2, scale: 1.15, samples: tier === 'high' ? 16 : 10, distanceFallOff: 1, screenSpaceRadius: false });
+    gtao.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 1.2, scale: 1.15, samples: tier === 'high' ? 16 : mobile ? 8 : 10, distanceFallOff: 1, screenSpaceRadius: false });
     gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 7, radiusExponent: 1, rings: 2, samples: tier === 'high' ? 16 : 8 });
     gtao.blendIntensity = 1.0;
     composer.addPass(gtao);
