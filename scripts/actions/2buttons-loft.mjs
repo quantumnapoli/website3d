@@ -237,7 +237,7 @@ export default async function (page, shot, ok) {
   ok('il drink viene servito', await page.evaluate(() => !window.__loft.bar.state.busy && document.querySelector('.js-order-t').textContent.includes('ready')));
   await shot('bar-servito');
   // clic sul barman: saluta e chiede cosa servire
-  const bm = await page.evaluate(() => window.__loft.screenOf(window.__loft.barman.root, 0.45));
+  const bm = await page.evaluate(() => window.__loft.screenOf(window.__loft.barman.root, 1.38)); // al petto: più in basso c'è il bancone
   await page.mouse.click(bm[0], bm[1]);
   await wait(1200);
   const hi = await page.evaluate(() => ({ t: document.querySelector('.js-order-t').textContent, greet: window.__loft.barman.st.greet }));
