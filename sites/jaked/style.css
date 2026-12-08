@@ -625,7 +625,7 @@ html.is-loading, html.is-loading body { overflow: hidden; }
 .ldr__lane { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 14px; color: var(--ti); }
 .ldr__lane i { position: relative; height: 1px; background: repeating-linear-gradient(90deg, rgba(244, 247, 250, .16) 0 14px, transparent 14px 22px); }
 .ldr__lane i::after { content: ''; position: absolute; left: 0; top: -1px; height: 3px; width: 100%; background: linear-gradient(90deg, transparent, var(--orange)); transform: scaleX(var(--lp, 0)); transform-origin: left; }
-.ldr__lane i::before { content: ''; position: absolute; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--ice); left: calc(var(--lp, 0) * 100%); translate: -50% 0; box-shadow: 0 0 18px var(--cyan); }
+.ldr__lane i::before { content: ''; position: absolute; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--ice); left: calc(var(--lp, 0) * 100%); translate: -50% 0; box-shadow: 0 0 0 3px var(--navy); }
 
 /* logo che si riempie d'acqua */
 .ldr__core { position: absolute; left: 0; right: 0; top: 0; height: 74vh; display: grid; place-items: center; align-content: center; gap: 22px; }
