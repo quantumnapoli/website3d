@@ -157,6 +157,9 @@ export function armchair(M, { cushion = false } = {}) {
   s.quadraticCurveTo(-W / 2, D / 2, -W / 2, D / 2 - 0.08);
   const shell = extrude(s, 0.5, { bevel: 0.06, bevelSeg: 8, curveSeg: 20 });
   shell.rotateX(-Math.PI / 2);
+  // la U va aperta in avanti: girata di mezzo giro, la parte piena fa da schienale e i braccioli finiscono sul
+  // davanti. Prima era al contrario e la parete davanti, alta come i braccioli, tagliava le cosce di chi si siede
+  shell.rotateY(Math.PI);
   // lo schienale è più alto dei braccioli: si allungano i vertici posteriori
   const p = shell.attributes.position;
   for (let i = 0; i < p.count; i++) {
