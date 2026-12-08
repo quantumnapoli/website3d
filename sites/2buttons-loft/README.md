@@ -568,6 +568,14 @@ Cosa è cambiato:
   pulizia lo schermo diventa nero, con la pulizia resta pulito.
 - GTAOPass (copia locale in `vendor/addons/`) è modificato: esclude sfondo, bagliori e vetri dal G-buffer.
 
+- **Dodicesima richiesta (mobile):** riprodotta la nebbia a 412×780 in modalità telefono (loft quasi invisibile), poi
+  verificato dopo le modifiche: arrivo nitido con il loft a tutta larghezza, schede compatte con «Leggi» (mente, bar,
+  metodo), telefono in orizzontale, desktop invariato. I 24 campioni si caricano e si decodificano tutti nel browser.
+  `test-sites`: PASS. `check-immersive`: 67 OK, 1 FAIL (il noto "demo play avanza", vedi sopra).
+  Sul telefono vale ora la fluidità prima della definizione (profilo descritto nella dodicesima richiesta); il desktop
+  resta in qualità piena. La fluidità reale su Instagram per Android va confermata su un telefono vero: in headless il
+  rendering è software.
+
 ## Stato e note
 
 - Stato: wip, pubblicato in anteprima su https://2buttons-loft.netlify.app (progetto Netlify `2buttons-loft`).
