@@ -91,6 +91,13 @@
       .catch(() => {});
   }
 
+  /* ---------- Pulsanti fissi: spariscono quando si è già nella sezione contatti ---------- */
+  const fab = $('.fab');
+  const contactSec = $('#contatti');
+  if (fab && contactSec && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([en]) => { fab.classList.toggle('is-away', en.isIntersecting); }, { rootMargin: '0px 0px -25% 0px' }).observe(contactSec);
+  }
+
   /* ---------- Menu ---------- */
   const menuBtn = $('.nav__menu');
   const menu = $('#menu');
