@@ -840,15 +840,16 @@ async function start() {
   const pcards = createPeopleCards({
     scene, gsap, reducedMotion,
     people: {
-      massimo: { root: Z.mind.person, name: 'Massimo', line: 'The mind. The code. Everything else.', color: COLORS.red, photos: ['media/people/massimo.webp', 'media/people/massimo-bw.webp'], view: [0.55, 0, 1], dist: 3.0 },
-      guglielmo: { root: Z.strategy.person, name: 'Guglielmo', line: 'The strategy.', color: COLORS.blue, photos: ['media/people/guglielmo.webp', 'media/people/guglielmo-bw.webp'], dist: 3.2 },
+      massimo: { root: Z.mind.person, name: 'Massimo', line: 'The mind. The code. Everything else.', color: COLORS.red, photos: ['media/people/massimo.webp', 'media/people/massimo-bw.webp'], view: [0.55, 0, 1], dist: 4.4, side: 1.0, ahead: 0.9 },
+      guglielmo: { root: Z.strategy.person, name: 'Guglielmo', line: 'The strategy.', color: COLORS.blue, photos: ['media/people/guglielmo.webp', 'media/people/guglielmo-bw.webp'], dist: 4.6 },
     },
-    onOpen: () => lsfx.photo?.(),
-    onClose: () => lsfx.close3D?.(),
+    onOpen: () => lsfx.holoIn?.(),
+    onClose: () => lsfx.holoOut?.(),
+    onGlitch: () => lsfx.holoGlitch?.(),
   });
   function meet(id) {
     if (pcards.st.open === id) { pcards.hide(); return; }
-    pcards.show(id);
+    pcards.show(id, camera);
     flyTo(pcards.frame(id, camera));
   }
   function rerack() {
@@ -1839,7 +1840,7 @@ async function start() {
     // biliardo, bar e console
     aimCharge();
     pool.update(dt);
-    pcards.update(t, camera);
+    pcards.update(t, camera, renderer);
     updateHud();
     {
       // Guglielmo va al tavolo quando si entra nel metodo (o si mira) e ci resta finché non si passa a un'altra area:

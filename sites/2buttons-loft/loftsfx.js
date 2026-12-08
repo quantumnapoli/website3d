@@ -366,3 +366,24 @@ export function squeakGlass() {
   const k = K(); if (!k) return;
   [0, 0.3, 0.62, 0.95].forEach((d, i) => zap(k, k.t + d, 1700 + i * 140, 2300 + i * 120, 0.18, 0.018, 'sine', 0, 0.3));
 }
+
+/* ---------------- ologramma delle persone ---------------- */
+// si accende: un ronzio che sale, un brillio e un colpo basso
+export function holoIn() {
+  const k = K(); if (!k) return;
+  zap(k, k.t, 90, 520, 1.1, 0.035, 'sawtooth', 0, 0.4);
+  k.hiss(k.t + 0.05, 600, 7000, 1.2, 0.03 * G, 0, 0.9, 0.6);
+  thud(k, k.t, 120, 45, 0.3, 0.1);
+  [1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => bell(k, k.t + 0.9 + i * 0.07, f, 0.9, 0.018, (i - 1.5) * 0.4, 0.7));
+}
+export function holoOut() {
+  const k = K(); if (!k) return;
+  zap(k, k.t, 600, 70, 0.45, 0.03, 'sawtooth', 0, 0.3);
+  k.hiss(k.t, 5000, 500, 0.35, 0.025 * G, 0, 1, 0.3);
+}
+// il segnale salta: due scatti digitali
+export function holoGlitch() {
+  const k = K(); if (!k) return;
+  for (let i = 0; i < 3; i++) zap(k, k.t + i * 0.045, 1800 - i * 400, 300, 0.035, 0.012, 'square', (Math.random() - 0.5) * 0.6, 0.2);
+  burst(k, k.t, 6000, 1, 0.06, 0.02, 0, 0.2, 'highpass');
+}
