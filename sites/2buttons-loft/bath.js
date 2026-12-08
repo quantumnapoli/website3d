@@ -8,6 +8,7 @@
 // e una rivista sopra con il portfolio vero, uno specchio tondo al neon che si appanna e su cui un dito scrive "ciao",
 // due anelli al neon come i due bottoni, asciugamani, una pianta, e un rotolo di carta igienica che si srotola sul
 // pavimento con i crediti: Massimo Morgante e Guglielmo Bottone. Ogni oggetto si clicca.
+import { t as tx } from './i18n.js';
 import * as THREE from 'three';
 import { rbox, lathe, rcyl, sph, cyl, torus, mk, group, canvasTex, rng } from './clay.js';
 import * as F from './models/furniture.js';
@@ -474,8 +475,8 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     ctx.fillText('WC', w / 2, w / 2 + 3);
   }, { aniso: 4 });
   const wcButtons = {};
-  function callButton(who, pos, color, ry = 0) {
-    const b = group(g, pos, [0, ry, 0]); b.userData.dynamic = true;
+  function callButton(key, who, pos, color, rot = [0, 0, 0], parent = g) {
+    const b = group(parent, pos, rot); b.userData.dynamic = true;
     mk(rcyl(0.055, 0.022, 0.008, 32), M.black, { parent: b });
     const capG = group(b, [0, 0.022, 0]); capG.userData.dynamic = true;
     const mat = new THREE.MeshPhysicalMaterial({ color, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 });
@@ -483,14 +484,34 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     mk(new THREE.CircleGeometry(0.022, 32), new THREE.MeshBasicMaterial({ map: btnTex, transparent: true, depthWrite: false }), { parent: capG, pos: [0, 0.0356, 0], rot: [-Math.PI / 2, 0, 0], cast: false, receive: false, dynamic: true });
     const pick = mk(new THREE.BoxGeometry(0.16, 0.12, 0.16), M.proxy, { parent: b, pos: [0, 0.04, 0], cast: false, receive: false, dynamic: true });
     pick.userData.noAO = true; pick.userData.wcBtn = who;
-    wcButtons[who] = { group: b, cap: capG, pick, mat };
+    wcButtons[key] = { who, group: b, cap: capG, pick, mat };
   }
-  callButton('massimo', [-10.66, 0.76, 0.86], '#e8202e', -Math.PI / 2);
-  callButton('guglielmo', [0.5, 0.405, -3.22], '#2a55ff', 0.4);
+  callButton('massimo', 'massimo', [-10.66, 0.76, 0.86], '#e8202e', [0, -Math.PI / 2, 0]);
+  callButton('guglielmo', 'guglielmo', [0.5, 0.405, -3.22], '#2a55ff', [0, 0.4, 0]);
+  // la pulsantiera "chi va in bagno?" sul muro fuori, accanto al tastierino: un tasto per Massimo, uno per Guglielmo
+  {
+    const PZ = B.z1 - 1.15, PY = 1.32;
+    const wall = group(g, [B.x1 + B.T / 2, PY, PZ]); wall.userData.dynamic = true;
+    mk(rbox(0.03, 0.5, 0.6, 0.014, 2), M.black, { parent: wall, pos: [0.015, 0, 0] });
+    const lab = canvasTex(600, 500, (ctx, w, h) => {
+      ctx.fillStyle = '#16161c'; ctx.fillRect(0, 0, w, h);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#e7b85c'; ctx.font = '700 44px Fustat, system-ui, sans-serif'; ctx.fillText(tx('CHI VA IN BAGNO?'), w / 2, 62);
+      ctx.fillStyle = '#f3f2ee'; ctx.font = '700 36px Fustat, system-ui, sans-serif';
+      ctx.fillText('MASSIMO', w * 0.28, 430); ctx.fillText('GUGLIELMO', w * 0.72, 430);
+    }, { aniso: 8 });
+    mk(new THREE.PlaneGeometry(0.58, 0.483), new THREE.MeshBasicMaterial({ map: lab, toneMapped: false }), { parent: wall, pos: [0.031, 0, 0], rot: [0, Math.PI / 2, 0], cast: false });
+    // i tasti escono dal muro (il loro asse y diventa la x del muro), più grandi di quelli da scrivania
+    callButton('massimoW', 'massimo', [0.031, -0.005, 0.128], '#e8202e', [0, 0, -Math.PI / 2], wall);
+    callButton('guglielmoW', 'guglielmo', [0.031, -0.005, -0.128], '#2a55ff', [0, 0, -Math.PI / 2], wall);
+    wcButtons.massimoW.group.scale.setScalar(1.6); wcButtons.guglielmoW.group.scale.setScalar(1.6);
+  }
   function pressButton(who, gsap) {
-    const b = wcButtons[who]; if (!b) return;
-    gsap.killTweensOf(b.cap.position);
-    gsap.timeline().to(b.cap.position, { y: 0.012, duration: 0.08, ease: 'power2.in' }).to(b.cap.position, { y: 0.022, duration: 0.35, ease: 'back.out(3)' });
+    for (const b of Object.values(wcButtons)) {
+      if (b.who !== who) continue;
+      gsap.killTweensOf(b.cap.position);
+      gsap.timeline().to(b.cap.position, { y: 0.012, duration: 0.08, ease: 'power2.in' }).to(b.cap.position, { y: 0.022, duration: 0.35, ease: 'back.out(3)' });
+    }
   }
 
   /* ---------------- comportamento ---------------- */

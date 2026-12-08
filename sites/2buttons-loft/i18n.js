@@ -9,6 +9,7 @@ export const lang = q === 'en' || q === 'it' ? q : saved === 'en' ? 'en' : 'it';
 if (q === 'en' || q === 'it') { try { localStorage.setItem(KEY, q); } catch { /* niente */ } }
 
 const EN = {
+ "CHI VA IN BAGNO?": "WHO NEEDS THE BATHROOM?",
  "Il": "The",
  "Il loft è pronto": "The loft is ready",
  "presenta": "presents",

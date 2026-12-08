@@ -622,6 +622,26 @@ Cosa è cambiato:
 - Nei test automatici l'intro da film parte solo con `?intro`; con il movimento ridotto e con un link diretto a
   un'area si entra senza.
 
+## Sedicesima richiesta (testuale)
+
+> Bellissime, ma dobbiamo migliorare le bottiglie. Le bottiglie devono essere uguali a come sono nella realtà. Quindi dimmi cosa ti serve per farle uguali.
+
+(risposta: foto dritte di fronte, lato e retro con le misure, etichette in piano o file ufficiali, formato di ogni
+bottiglia; in attesa dei materiali)
+
+> Il bagno va bene, ma praticamente quando qualcuno lo usa deve chiudere la porta. Dopodiché devi mettere da qualche parte un pulsante; fai andare anche Guglielmo, o comunque l'altro.
+
+> Poi deve rimanere un po' di più, così c'è la possibilità di avere questo sketch divertente
+
+Cosa è cambiato:
+- Chi entra in bagno **si chiude la porta alle spalle**; prima di uscire la riapre, esce, e la porta si richiude.
+- **Resta dentro di più** (circa 19 s, sciacquone verso la fine): c'è tempo perché l'altro arrivi, trovi OCCUPATO,
+  bussi e senta «occupato».
+- Chi aspetta, dopo qualche secondo **torna a bussare** (fino a due volte), e da dentro risponde l'altra voce registrata.
+- **Pulsantiera «Chi va in bagno?»** sul muro fuori dal bagno, accanto al tastierino: tasto rosso per Massimo, blu per
+  Guglielmo. I tasti sulla scrivania di Massimo e sul tavolino di Guglielmo restano; ogni tasto si abbassa quando si
+  preme quello gemello.
+
 ## Verifiche
 
 - Undicesimo giro: giro completo di `check-immersive`: 67 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: alti e pitch del deck A, pad ECHO agganciato, cambio disco animato, nuovo disco in play, Massimo che va alla console. `test-sites` passa. Guglielmo al cabinato e di ritorno al biliardo (si alza, va ai comandi, preme il tasto, poi riprende la stecca) verificato con screenshot.

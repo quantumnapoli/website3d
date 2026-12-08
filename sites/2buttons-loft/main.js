@@ -545,14 +545,14 @@ async function start() {
   zoneOf.set(bath.bookPick, 'make'); allPicks.push(bath.bookPick);
   zoneOf.set(bath.keyPick, 'make'); allPicks.push(bath.keyPick);
   zoneOf.set(bath.signPick, 'make'); allPicks.push(bath.signPick);
-  // i tasti "vado in bagno": uno sulla scrivania di Massimo, uno sul tavolino di Guglielmo
-  for (const [who, zone] of [['massimo', 'mind'], ['guglielmo', 'strategy']]) {
-    const b = bath.wcButtons[who]; b.pick.userData.item = b.group;
+  // i tasti "vado in bagno": sulla scrivania di Massimo, sul tavolino di Guglielmo e la pulsantiera fuori dal bagno
+  for (const [key, zone] of [['massimo', 'mind'], ['guglielmo', 'strategy'], ['massimoW', 'make'], ['guglielmoW', 'make']]) {
+    const b = bath.wcButtons[key]; b.pick.userData.item = b.group;
     zoneOf.set(b.pick, zone); allPicks.push(b.pick);
   }
   const bathM = { on: false, ready: false, t: 0 };
   // chi occupa il bagno (claim: 'massimo' | 'guglielmo' | 'user' | null) e lo stato della gita di ognuno
-  const mkTrip = () => ({ want: false, tIn: 0, kT: -1, lastMode: '', wasIn: false, flushed: false, opening: false, g: { gate: false, wait: false, out: false, knock: -1 } });
+  const mkTrip = () => ({ want: false, tIn: 0, kT: -1, lastMode: '', wasIn: false, flushed: false, opening: false, shut: false, reopen: false, waitT: 0, reknock: 0, g: { gate: false, wait: false, out: false, knock: -1 } });
   const wcTrip = { claim: null, massimo: mkTrip(), guglielmo: mkTrip() };
   const updateTargets = () => setHover(null);
   function rayAt(cx, cy) {
@@ -1257,7 +1257,10 @@ async function start() {
         if (other) {
           g.wait = true;
           if (m === 'door' && T.lastMode !== 'door') { T.kT = 0; T.knocked = false; }
+          // dopo un po' d'attesa si torna alla porta a bussare di nuovo (e da dentro rispondono un'altra volta)
+          if (m === 'wait') { T.waitT += dt; if (T.waitT > 5.5 && T.reknock < 2) { T.waitT = 0; T.reknock++; g.wait = false; } }
         } else {
+          T.waitT = 0; T.reknock = 0;
           if (!wcTrip.claim) { wcTrip.claim = who; bath.setOcc(who); }
           if (!T.opening) { T.opening = true; bath.setDoor(true, gsap, { sfx: lsfx, reducedMotion }); bath.lightOn(true, gsap); }
           g.gate = bath.st.doorK > 0.96 && !bath.st.busy;
@@ -1270,14 +1273,17 @@ async function start() {
         if (T.kT > 1.4) T.kT = -1;
       }
       g.knock = T.kT;
+      // dentro: si chiude la porta alle spalle, sciacquone, si riapre la porta e si esce
       if (m === 'in') {
         T.wasIn = true; T.tIn += dt;
-        if (T.tIn > 6 && !T.flushed) { T.flushed = true; bath.poke('wc', gsap, { sfx: lsfx, reducedMotion }); }
-        if (T.tIn > 9.5) g.out = true;
+        if (T.tIn > 0.7 && !T.shut) { T.shut = true; bath.setDoor(false, gsap, { sfx: lsfx, reducedMotion }); }
+        if (T.tIn > 16 && !T.flushed) { T.flushed = true; bath.poke('wc', gsap, { sfx: lsfx, reducedMotion }); }
+        if (T.tIn > 19 && !T.reopen) { T.reopen = true; bath.setDoor(true, gsap, { sfx: lsfx, reducedMotion }); }
+        if (T.reopen && bath.st.doorK > 0.96 && !bath.st.busy) g.out = true;
       }
       if (m === 'exit') T.want = false;
       if (m === 'fromWc' || !P.onWc()) {
-        if (T.wasIn) { T.wasIn = false; T.tIn = 0; T.flushed = false; wcRelease(who); }
+        if (T.wasIn) { T.wasIn = false; T.tIn = 0; T.flushed = false; T.shut = false; T.reopen = false; wcRelease(who); }
         else if (wcTrip.claim === who) wcRelease(who);   // ci ha rinunciato prima di entrare
       }
       T.lastMode = m;
