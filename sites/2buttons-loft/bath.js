@@ -123,6 +123,44 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   const bookPick = mk(new THREE.BoxGeometry(0.34, 2.3, DW + 0.04), M.proxy, { parent: door, pos: [bodyX + 0.12, B.doorH / 2, -DW / 2], cast: false, receive: false, dynamic: true });
   bookPick.userData.noAO = true; bookPick.userData.bathDoor = true;
 
+  /* ---- il tastierino a codice, sul muro accanto alla libreria (scende con il tratto di parete) ---- */
+  const KZ = zB + 0.3, KY = 1.22, KX = B.x1 + B.T / 2;
+  const keysG = group(south, [KX, KY, KZ]);
+  mk(rbox(0.035, 0.38, 0.26, 0.012, 2), M.black, { parent: keysG, pos: [0.0175, 0, 0] });
+  const ledMat = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff3030'), toneMapped: false });
+  const keyTex = canvasTex(256, 380, (ctx, w, h) => {
+    ctx.fillStyle = '#16161c'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#e7b85c'; ctx.font = '600 22px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('CODICE', w / 2, 62);
+    ctx.fillStyle = '#0a0a0e'; ctx.beginPath(); ctx.roundRect(36, 84, w - 72, 44, 8); ctx.fill();
+    ctx.fillStyle = '#4d4d58'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(70 + i * 38, 106, 5, 0, 7); ctx.fill(); }
+    const lab = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+    lab.forEach((c, i) => {
+      const x = 44 + (i % 3) * 70, y = 156 + Math.floor(i / 3) * 52;
+      ctx.fillStyle = '#2c2c36'; ctx.beginPath(); ctx.roundRect(x, y, 56, 40, 9); ctx.fill();
+      ctx.fillStyle = '#f3f2ee'; ctx.font = '600 24px Fustat, system-ui, sans-serif'; ctx.fillText(c, x + 28, y + 21);
+    });
+  }, { aniso: 4 });
+  mk(new THREE.PlaneGeometry(0.22, 0.327), new THREE.MeshBasicMaterial({ map: keyTex, toneMapped: false }), { parent: keysG, pos: [0.0362, -0.012, 0], rot: [0, Math.PI / 2, 0], cast: false });
+  const led = mk(sph(0.014, 14, 10), ledMat, { parent: keysG, pos: [0.04, 0.155, 0.085], cast: false, receive: false });
+  const keyPick = mk(new THREE.BoxGeometry(0.2, 0.55, 0.42), M.proxy, { parent: keysG, pos: [0.1, 0, 0], cast: false, receive: false, dynamic: true });
+  keyPick.userData.noAO = true; keyPick.userData.bathDoor = true;
+
+  /* ---- la porta del bagno vera, bianca, nel vano dietro la libreria: si apre verso l'interno ---- */
+  const LW = B.doorW - 0.06;
+  const leaf = group(g, [B.x1 - 0.13, 0, zA + 0.03]); leaf.userData.dynamic = true;
+  mk(rbox(0.05, B.doorH - 0.05, LW, 0.012, 2), M.white, { parent: leaf, pos: [0, (B.doorH - 0.05) / 2, LW / 2] });
+  for (const [py, ph] of [[0.62, 0.78], [1.62, 0.78]]) mk(rbox(0.012, ph, LW - 0.24, 0.006, 2), M.paper || M.white, { parent: leaf, pos: [0.028, py, LW / 2] });
+  mk(sph(0.032, 16, 12), gold, { parent: leaf, pos: [0.07, 1.05, LW - 0.1], scale: [1.1, 1, 1] });
+  mk(cyl(0.012, 0.012, 0.07, 10), gold, { parent: leaf, pos: [0.035, 1.05, LW - 0.1], rot: [0, 0, Math.PI / 2] });
+  const wcTex = canvasTex(256, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#1a2a6e'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#e7b85c'; ctx.lineWidth = 6; ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = '#e7b85c'; ctx.font = '700 70px Fustat, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('WC', w / 2, h / 2 + 4);
+  }, { aniso: 4 });
+  mk(new THREE.PlaneGeometry(0.26, 0.13), new THREE.MeshBasicMaterial({ map: wcTex, toneMapped: false }), { parent: leaf, pos: [0.0266, 1.85, LW / 2], rot: [0, Math.PI / 2, 0], cast: false });
+
   /* ---- la vasca piena di palline ---- */
   const tub = group(g, [B.x0 + 0.5, 0, -4.35]);
   const tubGeo = lathe([[0, 0.1], [0.36, 0.1], [0.45, 0.17], [0.49, 0.38], [0.51, 0.56], [0.52, 0.6], [0.5, 0.625], [0.47, 0.6], [0.455, 0.4], [0.38, 0.22], [0, 0.2]], 64);
@@ -238,7 +276,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
   scene.add(light);
 
   /* ---------------- comportamento ---------------- */
-  const st = { open: false, busy: false, flush: 0, fogT: -1, wcOpen: true };
+  const st = { open: false, busy: false, flush: 0, fogT: -1, wcOpen: true, unlocked: false };
   function fogDraw(a, write) {
     const w = 512;
     fctx.clearRect(0, 0, w, w);
@@ -278,6 +316,15 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     snapDone = true;
   }
 
+  // codice giusto: il led diventa verde; sbagliato: il tastierino trema e il led lampeggia
+  function unlock() { st.unlocked = true; ledMat.color.set('#2cf06a'); }
+  function wrong(gsap, reducedMotion = false) {
+    gsap.killTweensOf([ledMat.color, keysG.position]);
+    ledMat.color.set('#ff3030');
+    if (reducedMotion) return;
+    gsap.fromTo(ledMat.color, { r: 1, g: 0.05, b: 0.05 }, { r: 0.25, g: 0, b: 0, duration: 0.16, repeat: 5, yoyo: true, ease: 'none', onComplete: () => ledMat.color.set('#ff3030') });
+    gsap.fromTo(keysG.position, { z: KZ - 0.014 }, { z: KZ, duration: 0.5, ease: 'elastic.out(1, 0.25)' });
+  }
   function open(gsap, { sfx, reducedMotion = false, onOpen } = {}) {
     if (st.open || st.busy) return;
     st.busy = true;
@@ -286,6 +333,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     tl.to(red.rotation, { z: -0.42, duration: 0.35 * q, ease: 'back.out(2)', onStart: () => sfx?.latch?.() })
       .add(() => sfx?.creak?.(), '+=0.05')
       .to(door.rotation, { y: -1.32, duration: 1.6 * q, ease: 'power2.inOut' }, '<')
+      .to(leaf.rotation, { y: -1.5, duration: 1.1 * q, ease: 'power2.inOut', onStart: () => sfx?.latch?.() }, '<0.9')
       .to(light, { intensity: 2.6, duration: 0.8 * q }, '<0.3')
       .to(lid.rotation, { x: -1.5, duration: 1.3 * q, ease: 'power3.inOut', onStart: () => sfx?.rumble?.() }, '<0.2')
       .to(south.position, { y: -B.h * 0.76, duration: 1.2 * q, ease: 'power3.inOut' }, '<');
@@ -295,9 +343,10 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
     if (!st.open && !st.busy) return;
     const q = reducedMotion ? 0.01 : 1;
     st.busy = true; st.open = false;
-    gsap.killTweensOf([red.rotation, door.rotation, lid.rotation, south.position, light]);
+    gsap.killTweensOf([red.rotation, door.rotation, leaf.rotation, lid.rotation, south.position, light]);
     const tl = gsap.timeline({ onComplete: () => { st.busy = false; } });
-    tl.to(south.position, { y: 0, duration: 1.0 * q, ease: 'power3.inOut', onStart: () => sfx?.rumble?.() })
+    tl.to(leaf.rotation, { y: 0, duration: 0.7 * q, ease: 'power2.inOut' })
+      .to(south.position, { y: 0, duration: 1.0 * q, ease: 'power3.inOut', onStart: () => sfx?.rumble?.() }, '<0.2')
       .to(lid.rotation, { x: 0, duration: 1.0 * q, ease: 'power3.inOut' }, '<')
       .to(door.rotation, { y: 0, duration: 1.2 * q, ease: 'power2.inOut', onStart: () => sfx?.creak?.() }, '<0.2')
       .to(red.rotation, { z: 0, duration: 0.3 * q }, '>-0.2')
@@ -374,7 +423,7 @@ export function buildBath({ root, scene, M, xl, quality = {} }) {
 
   const picks = [tubPick, duckPick, wcPick, mirrorPick];
   return {
-    group: g, B, door, lid, south, light, bookPick, picks, st, open, close, poke, update, snapMirror,
+    group: g, B, door, leaf, lid, south, light, bookPick, keyPick, picks, st, open, close, poke, update, snapMirror, unlock, wrong,
     // dove guarda la camera dentro il bagno
     view: {
       wide: { pos: [-7.25, 3.15, 0.35], look: [-10.05, 0.95, -3.95], fov: 46 },

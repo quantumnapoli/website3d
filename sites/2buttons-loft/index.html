@@ -132,7 +132,7 @@
             <p class="panel__t panel__t--cat js-cat-name">Esperienze di prodotto</p>
             <p class="panel__p js-cat-text" data-copy>Trasformiamo i prodotti nei protagonisti di esperienze da esplorare, capire e desiderare.</p>
           </div>
-          <p class="panel__note" data-in>Scegli un oggetto sugli scaffali: l’ologramma prende la sua forma. E la libreria in fondo nasconde un segreto.</p>
+          <p class="panel__note" data-in>Scegli un oggetto sugli scaffali: l’ologramma prende la sua forma. E la libreria in fondo nasconde un segreto: serve un codice.</p>
         </div>
         <div class="tray">
           <div class="tabs" role="tablist" aria-label="Categorie">
@@ -343,6 +343,20 @@
   <div class="bathhud js-bathhud" role="region" aria-label="Il bagno segreto" hidden data-ui>
     <p class="bathhud__t"><b>Il bagno segreto</b> <span>Tocca la vasca, la paperella, il water e lo specchio.</span></p>
     <button type="button" class="play__b play__b--exit js-bath-exit">Esci <kbd>Esc</kbd></button>
+  </div>
+
+  <!-- LIBRERIA SEGRETA: il tastierino a codice accanto alla libreria -->
+  <div class="codehud js-codehud" role="dialog" aria-label="Tastierino della libreria segreta" hidden data-ui>
+    <p class="codehud__t"><b>Libreria segreta</b> <span>Serve un codice di 4 cifre.</span></p>
+    <output class="codehud__d js-code-d" aria-live="polite"><i></i><i></i><i></i><i></i></output>
+    <div class="codehud__k js-code-keys">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="del" aria-label="Cancella">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="ok" class="is-ok">OK</button>
+    </div>
+    <p class="codehud__h">Indizio: due bottoni, due fondatori. Il numero è sempre lo stesso.</p>
+    <button type="button" class="play__b play__b--exit js-code-exit">Esci <kbd>Esc</kbd></button>
   </div>
 
   <!-- FLIPPER, il premio: superati i punti, dal flipper esce il biglietto. Email e telefono per essere richiamati (Netlify Forms) -->

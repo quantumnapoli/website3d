@@ -299,9 +299,16 @@ export default async function (page, shot, ok) {
   await arrive('make', 1500);
   const book = await page.evaluate(() => window.__loft.screenOf(window.__loft.bath.bookPick, 0));
   await page.mouse.click(book[0], book[1]);
+  await page.waitForFunction(() => window.__loft.codeM.on, null, { timeout: 30000 }).catch(() => {});
+  ok('clic sul libro rosso: si apre il tastierino a codice (la libreria resta chiusa)', await page.evaluate(() => window.__loft.codeM.on && !document.querySelector('.js-codehud').hidden && !window.__loft.bath.st.open && !window.__loft.bath.st.unlocked));
+  await shot('codice');
+  for (const k of '1234') await page.keyboard.press(k);
+  await wait(900);
+  ok('codice sbagliato: respinto, il tastierino si svuota e la libreria resta chiusa', await page.evaluate(() => window.__loft.codeM.on && window.__loft.codeM.v === '' && !window.__loft.bath.st.unlocked && Math.abs(window.__loft.bath.door.rotation.y) < 0.05));
+  for (const k of '2222') await page.keyboard.press(k);
   await page.waitForFunction(() => window.__loft.bath.st.open, null, { timeout: 60000 }).catch(() => {});
-  const bath = await page.evaluate(() => ({ open: window.__loft.bath.st.open, cls: document.documentElement.classList.contains('is-bath'), hud: !document.querySelector('.js-bathhud').hidden, door: window.__loft.bath.door.rotation.y }));
-  ok('clic sul libro rosso: la libreria si apre ed entri nel bagno segreto', bath.open && bath.cls && bath.hud && Math.abs(bath.door) > 1, JSON.stringify(bath));
+  const bath = await page.evaluate(() => ({ open: window.__loft.bath.st.open, cls: document.documentElement.classList.contains('is-bath'), hud: !document.querySelector('.js-bathhud').hidden, door: window.__loft.bath.door.rotation.y, leaf: window.__loft.bath.leaf.rotation.y }));
+  ok('codice 2222: la libreria si apre, la porta WC si spalanca ed entri nel bagno segreto', bath.open && bath.cls && bath.hud && Math.abs(bath.door) > 1 && Math.abs(bath.leaf) > 1, JSON.stringify(bath));
   await page.evaluate(() => { const L = window.__loft; L.bath.poke('duck', window.gsap, { t: L.bathM.t }); L.bath.poke('wc', window.gsap, { t: L.bathM.t }); });
   await wait(2500);
   await shot('bagno');

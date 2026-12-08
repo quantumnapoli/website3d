@@ -380,7 +380,8 @@ export async function buildLoft({ stage, quality, isMobile, progress = () => {} 
     const pr = group(g, [-8 + 0.08, 2.3, 1.55], [0, Math.PI / 2, 0]);
     mk(rbox(0.9, 1.1, 0.04, 0.015, 3), M.white, { parent: pr });
     mk(new THREE.PlaneGeometry(0.78, 0.98), new THREE.MeshStandardMaterial({ map: printTexture(), roughness: 0.8 }), { parent: pr, pos: [0, 0, 0.021], cast: false });
-    const plantD = F.plant(M, { h: 0.55, potR: 0.1, potH: 0.18, leaves: 16, seed: 4 }); plantD.position.set(-7.62, 0.76, 2.25); g.add(plantD);
+    // la pianta sta per terra accanto alla scrivania: sul piano toccava il secondo monitor con le foglie
+    const plantD = F.plant(M, { h: 0.95, potR: 0.15, potH: 0.3, leaves: 22, seed: 4 }); plantD.position.set(-7.55, 0, 2.95); g.add(plantD);
     const deskLight = new THREE.PointLight('#ffd9a8', 1.1, 2.2, 1.8); deskLight.position.set(-7.2 + ZONE_DX.mind, 1.25, 0.85); scene.add(deskLight);
     lights.desk = deskLight;
     const proxy = proxyBox(1.9, 2.1, 3.0, [-7.0, 1.05, 1.6]);

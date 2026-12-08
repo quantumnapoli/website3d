@@ -15,6 +15,9 @@ function taper(len, r0, r1, seg = 28) {
   return lathe(p, seg);
 }
 
+// punto d'appoggio del colletto, in cima al busto (il collo si crea dopo, quindi un gruppo a parte)
+function neck0(torso) { return group(torso, [0, 0.505, 0]); }
+
 function limb(parent, len, r0, r1, mat, pos = [0, 0, 0]) {
   const joint = group(parent, pos);
   mk(taper(len, r0, r1), mat, { parent: joint });
@@ -50,10 +53,10 @@ function buildHead(head, M, hair, look, beard) {
   put(sph(0.072, 28, 20), M.skin, { scale: [1.02, 0.86, 0.94], pos: [0, 0.03, 0.02] }); // mento
   for (const s of [-1, 1]) put(sph(0.024, 16, 12), M.skin, { scale: [0.5, 1, 0.75], pos: [s * 0.099, 0.095, -0.004] });
   put(capsule(0.0115, 0.03), M.skin, { pos: [0, 0.1, 0.1], rot: [-0.24, 0, 0] });       // dorso del naso
-  put(sph(0.0185, 16, 12), M.skinDeep, { scale: [0.92, 0.85, 1], pos: [0, 0.08, 0.106] }); // punta
+  put(sph(0.0165, 16, 12), M.skinDeep, { scale: [0.92, 0.82, 1], pos: [0, 0.082, 0.105] }); // punta
   const cfg = {
     massimo: { brow: [0.0052, 0.024, 0.1], smile: 0.66 },
-    guglielmo: { brow: [0.0075, 0.027, 0.2], smile: 0.5 },
+    guglielmo: { brow: [0.0085, 0.029, 0.035], smile: 0.46 },
     barman: { brow: [0.0065, 0.026, 0.1], smile: 0.5 },
   }[look] || { brow: [0.006, 0.026, 0.12], smile: 0.55 };
   for (const s of [-1, 1]) {
@@ -79,12 +82,16 @@ function buildHead(head, M, hair, look, beard) {
     put(sph(0.09, 26, 16), hair, { scale: [0.97, 0.5, 1.1], pos: [0, 0.2, -0.03], rot: [-0.25, 0, 0] });
     put(sph(0.07, 22, 14), hair, { scale: [1.12, 1.0, 0.7], pos: [0, 0.085, -0.072] });
     if (look === 'guglielmo') {
-      // barba piena e curata, mento allungato
-      chin(0.1185, [0.91, 1.08, 0.99], 0.38, Math.PI * 0.5, hair);
-      put(sph(0.079, 28, 20), hair, { scale: [1.02, 0.9, 0.95], pos: [0, 0.026, 0.022] });
-      mouthZ = 0.109;
+      // barba piena e curata: la linea delle guance sta sotto gli zigomi, il mento è tondo e pieno
+      chin(0.1185, [0.915, 1.1, 0.995], 0.5, Math.PI * 0.43, hair);
+      put(sph(0.082, 28, 20), hair, { scale: [1.02, 0.95, 0.97], pos: [0, 0.018, 0.024] });
+      // basette: legano i capelli alla barba davanti all'orecchio
+      for (const s of [-1, 1]) put(sph(0.03, 14, 10), hair, { scale: [0.24, 1.9, 0.85], pos: [s * 0.1, 0.11, 0.012], rot: [0, 0, s * 0.08] });
+      // ciuffo sollevato sulla fronte, pettinato all'indietro
+      put(sph(0.078, 24, 14), hair, { scale: [1.05, 0.4, 1.0], pos: [0, 0.213, 0.026], rot: [-0.3, 0, 0] });
+      mouthZ = 0.111;
     } else for (const s of [-1, 1]) put(sph(0.03, 14, 10), hair, { scale: [0.22, 1.25, 0.8], pos: [s * 0.0965, 0.125, 0.018] });
-    const m = arcUp(0.03, look === 'guglielmo' ? 0.0085 : 0.0095, Math.PI * 0.62); // baffi
+    const m = arcUp(look === 'guglielmo' ? 0.026 : 0.03, look === 'guglielmo' ? 0.0105 : 0.0095, Math.PI * (look === 'guglielmo' ? 0.66 : 0.62)); // baffi
     put(m.g, hair, { pos: [0, 0.039, mouthZ - 0.003], rot: [0.12, 0, m.rz] });
   } else {
     // calotta + ciuffo
@@ -92,7 +99,7 @@ function buildHead(head, M, hair, look, beard) {
     put(sph(0.06, 22, 14), hair, { scale: [1.35, 0.45, 0.75], pos: [0.01, 0.2, 0.05], rot: [0.35, 0.1, -0.08] });
     if (beard) { chin(0.1175, [0.91, 1.08, 0.99], 0.38, Math.PI * 0.5, hair); put(sph(0.077, 28, 20), hair, { scale: [1.02, 0.88, 0.95], pos: [0, 0.028, 0.022] }); mouthZ = 0.108; }
   }
-  const sm = arcDown(0.024, 0.0042, Math.PI * cfg.smile); // sorriso
+  const sm = arcDown(0.022, look === 'guglielmo' ? 0.0028 : 0.0042, Math.PI * cfg.smile); // sorriso
   put(sm.g, M.lips, { pos: [0, 0.047 + 0.024, mouthZ], rot: [0.1, 0, sm.rz] });
 }
 
@@ -114,9 +121,52 @@ export function person(M, { outfit = 'jacket', hair = M.hairDark, beard = false,
   const torsoProfile = [[0, 0], [0.15, 0.0], [0.165, 0.08], [0.175, 0.2], [0.19, 0.32], [0.18, 0.42], [0.14, 0.49], [0.07, 0.52], [0, 0.525]];
   mk(lathe(torsoProfile, 40), top, { parent: torso, scale: [1, 1, 0.68] });
   if (outfit === 'vest') {
-    // camicia: colletto e scollo a V, bottoni del gilet
-    mk(lathe([[0, 0.3], [0.05, 0.31], [0.075, 0.42], [0.09, 0.5], [0.06, 0.53], [0, 0.535]], 28), M.shirt, { parent: torso, scale: [1, 1, 0.75], pos: [0, 0, 0.035] });
-    for (let i = 0; i < 4; i++) mk(sph(0.008, 10, 8), M.black, { parent: torso, pos: [0, 0.13 + i * 0.055, 0.118] });
+    // il busto è il panciotto. La camicia si vede nello scollo a V (una fascia che segue la superficie del busto,
+    // larga zero alla punta e sempre più larga verso il collo), con i bordi del gilet in rilievo e i bottoni sotto la V
+    const front = (y) => { // raggio e profondità del busto all'altezza y (profilo interpolato, schiacciato in z)
+      for (let i = 1; i < torsoProfile.length; i++) {
+        const [r1, y1] = torsoProfile[i - 1], [r2, y2] = torsoProfile[i];
+        if (y <= y2) return r1 + (r2 - r1) * ((y - y1) / (y2 - y1));
+      }
+      return torsoProfile[torsoProfile.length - 1][0];
+    };
+    const V0 = 0.255, V1 = 0.5, HW = 0.092;
+    const surface = (hwOf, lift, rows = 22, cols = 10) => {
+      const pos = [], idx = [];
+      for (let i = 0; i <= rows; i++) {
+        const y = V0 + (V1 - V0) * (i / rows), r = front(y), hw = hwOf(i / rows);
+        for (let j = 0; j <= cols; j++) {
+          const x = (j / cols * 2 - 1) * hw;
+          pos.push(x, y, Math.sqrt(Math.max(0.0004, r * r - x * x)) * 0.68 + lift);
+        }
+      }
+      for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const a = i * (cols + 1) + j; idx.push(a, a + 1, a + cols + 1, a + 1, a + cols + 2, a + cols + 1); }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      return g;
+    };
+    const vw = (k) => HW * Math.pow(k, 0.85);
+    const dbl = (m) => { const c = m.clone(); c.side = THREE.DoubleSide; return c; };
+    const shirtD = dbl(M.shirt), vestD = dbl(M.vest);
+    mk(surface(vw, 0.004), shirtD, { parent: torso, cast: false });
+    // bordi del gilet: due fasce sottili lungo la V, in rilievo
+    for (const sd of [-1, 1]) {
+      const pos = [], idx = [], rows = 22;
+      for (let i = 0; i <= rows; i++) {
+        const k = i / rows, y = V0 + (V1 - V0) * k, r = front(y), x0 = vw(k) * sd, x1 = (vw(k) + 0.013) * sd;
+        for (const x of [x0, x1]) pos.push(x, y, Math.sqrt(Math.max(0.0004, r * r - x * x)) * 0.68 + 0.007);
+      }
+      for (let i = 0; i < rows; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      mk(g, vestD, { parent: torso, cast: false });
+    }
+    // colletto aperto: due punte della camicia che escono dal gilet
+    for (const sd of [-1, 1]) mk(rbox(0.07, 0.016, 0.07, 0.006, 3), M.shirt, { parent: neck0(torso), pos: [sd * 0.058, 0.0, 0.062], rot: [0.55, sd * -0.5, sd * -0.45] });
+    // bottoni sotto la V
+    for (let i = 0; i < 3; i++) { const y = 0.075 + i * 0.058; mk(sph(0.0085, 10, 8), M.black, { parent: torso, pos: [0, y, front(y) * 0.68 + 0.006] }); }
+    // orlo del gilet in vita
+    mk(torus(front(0.02) * 0.99, 0.006, 8, 40), M.vest, { parent: torso, scale: [1, 0.68, 1], rot: [Math.PI / 2, 0, 0], pos: [0, 0.012, 0] });
   } else {
     // giacca aperta sulla maglia scura: due revers
     mk(lathe([[0, 0.22], [0.06, 0.24], [0.08, 0.42], [0.075, 0.5], [0, 0.52]], 24), look === 'massimo' ? M.teeWhite : M.tee, { parent: torso, scale: [1, 1, 0.8], pos: [0, 0, 0.04] });

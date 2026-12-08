@@ -511,6 +511,7 @@ async function start() {
   const allPicks = [...zoneOf.keys()];
   const bath = loft.bath;
   zoneOf.set(bath.bookPick, 'make'); allPicks.push(bath.bookPick);
+  zoneOf.set(bath.keyPick, 'make'); allPicks.push(bath.keyPick);
   const bathM = { on: false, t: 0 };
   const updateTargets = () => setHover(null);
   function rayAt(cx, cy) {
@@ -550,7 +551,7 @@ async function start() {
     if (z !== STOPS[nav.active]?.id && !near(o)) return tx('Vai a: {x}', { x: STOPS[IDX[z]].label });
     if (o.userData.person) return pcards.st.open === o.userData.person ? tx('Spegni l’ologramma') : tx('Conosci {x}', { x: o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo' });
     if (o.userData.barman) return 'Order a drink';
-    if (o.userData.bathDoor) return tx('Tira il libro rosso');
+    if (o.userData.bathDoor) return bath.st.unlocked ? tx('Tira il libro rosso') : tx('Digita il codice');
     if (holdOf.has(o)) return '';
     if (z === 'mind') return tx('Esegui il codice');
     if (z === 'make') return CATS[Z.make.items.indexOf(o.userData.item)]?.name || tx('Cosa facciamo');
@@ -723,7 +724,7 @@ async function start() {
     // le persone: da vicino si incontrano (le foto vere, il saluto del barman)
     if (o.userData.person) { meet(o.userData.person); return; }
     if (o.userData.barman) { greet(); return; }
-    if (o.userData.bathDoor) { enterBath(); return; }
+    if (o.userData.bathDoor) { askCode(); return; }
     bump(visualOf(o), 0.94); setTimeout(() => bump(visualOf(o), hovered === o ? 1.05 : 1), 120);
     loadZone(id);
     if (holdOf.has(o)) focusScreen(o);
@@ -1075,6 +1076,63 @@ async function start() {
     gsap.to(bathCam, { k: 0, duration: reducedMotion ? 0.01 : 1.4, ease: 'power3.inOut', overwrite: true, onComplete: () => { if (back && !nav.flight) land(IDX.make); } });
   }
   $('.js-bath-exit')?.addEventListener('click', exitBath);
+
+  /* ---------------- la libreria segreta si apre con un codice di 4 cifre ---------------- */
+  const SECRET = '2222';
+  const codeHud = $('.js-codehud'), codeD = $('.js-code-d');
+  const codeM = { on: false, v: '', lock: false };
+  const drawCode = (cls) => {
+    if (!codeD) return;
+    [...codeD.children].forEach((d, i) => d.classList.toggle('on', i < codeM.v.length));
+    codeD.classList.remove('is-no', 'is-ok');
+    if (cls) { void codeD.offsetWidth; codeD.classList.add(cls); }
+  };
+  function askCode() {
+    if (bathM.on || bath.st.busy || codeM.on) return;
+    if (bath.st.unlocked) { enterBath(); return; }
+    stopTour();
+    if (rig.st.walk) setWalk(false);
+    if (nav.active !== IDX.make || nav.flight) { fly(IDX.make, askCode); return; }
+    codeM.on = true; codeM.v = ''; codeM.lock = false;
+    drawCode();
+    root.classList.add('is-code');
+    if (codeHud) { codeHud.hidden = false; $('.js-code-keys button[data-k="1"]')?.focus({ preventScroll: true }); }
+    live.textContent = tx('Libreria segreta');
+  }
+  function closeCode() {
+    if (!codeM.on) return;
+    codeM.on = false; codeM.v = '';
+    root.classList.remove('is-code');
+    if (codeHud) codeHud.hidden = true;
+  }
+  function pressCode(k) {
+    if (!codeM.on || codeM.lock) return;
+    if (k === 'del') { codeM.v = codeM.v.slice(0, -1); lsfx.keyBeep(0); drawCode(); return; }
+    if (/^\d$/.test(k)) { if (codeM.v.length < 4) { codeM.v += k; lsfx.keyBeep(Number(k)); drawCode(); } if (codeM.v.length < 4) return; }
+    else if (k !== 'ok') return;
+    if (codeM.v.length < 4) { lsfx.codeNo(); bath.wrong(gsap, reducedMotion); drawCode('is-no'); return; }
+    codeM.lock = true;
+    if (codeM.v === SECRET) {
+      drawCode('is-ok'); bath.unlock(); lsfx.codeOk(); live.textContent = tx('Codice giusto');
+      setTimeout(() => { closeCode(); enterBath(); }, reducedMotion ? 60 : 650);
+    } else {
+      lsfx.codeNo(); bath.wrong(gsap, reducedMotion); drawCode('is-no'); live.textContent = tx('Codice sbagliato');
+      setTimeout(() => { codeM.v = ''; codeM.lock = false; drawCode(); }, reducedMotion ? 60 : 520);
+    }
+  }
+  $$('.js-code-keys button').forEach((b) => b.addEventListener('click', () => pressCode(b.dataset.k)));
+  $('.js-code-exit')?.addEventListener('click', closeCode);
+  // con il tastierino aperto la tastiera serve a digitare (cifre, Backspace, Invio) e a uscire (Esc)
+  window.addEventListener('keydown', (e) => {
+    if (!codeM.on) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeCode(); return; }
+    if (/^\d$/.test(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); pressCode(e.key); return; }
+    if (e.key === 'Backspace') { e.preventDefault(); e.stopImmediatePropagation(); pressCode('del'); return; }
+    if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); e.stopImmediatePropagation(); pressCode('ok'); return; }
+    if (e.target.closest && e.target.closest('button, a, input')) return;
+    if (/^(Arrow|Page|Key[WASDQE])/.test(e.code) || e.key === ' ' || e.key === 'Home' || e.key === 'End') { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   window.addEventListener('resize', () => { if (bathM.on) bathPose(); });
   // dentro il bagno la tastiera serve solo per uscire
   window.addEventListener('keydown', (e) => {
@@ -1429,9 +1487,12 @@ async function start() {
       if (memScr.obj) { const m = memScr.obj.material; m.map = memScr.map; m.needsUpdate = true; memScr.obj = null; }
     },
   });
+  // le immagini dei ricordi (1,2 MB in tutto) si scaricano a scena pronta, non alla pressione: così non partono a vuoto
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { worlds.preload(1); worlds.preload(0); }), 5000);
   const holdOf = new Map([[Z.mind.monitors[0], 0], [Z.mind.monitors[1], 0], [Z.strategy.board, 1]]);
   const holdZone = ['mind', 'strategy'];
-  const canHold = (o) => !rig.st.walk && !nav.flight && (STOPS[nav.active]?.id === holdZone[holdOf.get(o)] || (camera.position.distanceTo(o.getWorldPosition(tmpN)) < 7.2 && rig.cur.r < 7.5));
+  // anche in Cammina: basta essere vicini allo schermo (in Cammina la camera è a un metro e mezzo da terra, r è quasi zero)
+  const canHold = (o) => !nav.flight && (STOPS[nav.active]?.id === holdZone[holdOf.get(o)] || (camera.position.distanceTo(o.getWorldPosition(tmpN)) < 7.2 && (rig.st.walk || rig.cur.r < 7.5)));
   // davanti allo schermo, alla distanza giusta perché occupi circa l'80% della vista (non tutto: il loft resta intorno)
   const scrSize = (o) => { const p = o.geometry.parameters, s = o.getWorldScale(new THREE.Vector3()); return [p.width * s.x, p.height * s.y]; };
   function screenPose(o, fill = 0.8) {
@@ -1779,6 +1840,7 @@ async function start() {
     if (pinCam.k > 0.0001) { const e = pinCam.k; cur.pos.lerp(pinCam.pos, e); cur.look.lerp(pinCam.look, e); cur.fov += (pinCam.fov - cur.fov) * e; }
     // nel bagno segreto (se intanto si va altrove, si esce)
     if (bathM.on && (nav.flight || nav.active !== IDX.make)) exitBath();
+    if (codeM.on && (nav.flight || nav.active !== IDX.make)) closeCode();
     if (bathCam.k > 0.0001) { const e = bathCam.k; cur.pos.lerp(bathCam.pos, e); cur.look.lerp(bathCam.look, e); cur.fov += (bathCam.fov - cur.fov) * e; }
     // davanti al cabinato mentre si gioca
     if (arcCam.k > 0.0001) { const e = arcCam.k; cur.pos.lerp(arcCam.pos, e); cur.look.lerp(arcCam.look, e); cur.fov += (arcCam.fov - cur.fov) * e; }
@@ -1962,7 +2024,7 @@ async function start() {
     const [x, y] = sceneToScreen((v.x + 1) / 2, (v.y + 1) / 2);
     return [x * innerWidth, (1 - y) * innerHeight];
   };
-  window.__loft = { bath, bathM, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
+  window.__loft = { bath, bathM, codeM, askCode, pressCode, closeCode, bathCam, enterBath, exitBath, go, pcards, meet, greet, openSlip, openTicket, closeTicket, tk, jump, nav, rig, setWalk, goThere, STOPS, state, selectCat, pool, rerack, openPlay, closePlay, pinballPlay, pin, pinCam, arcCam, exitPin, gu, setMood, showWork, showLab, runCode, zones: Z, screenOf, dive, loft, lens, bar: barCtl, barCam, barman, pickDrink, openConsole, mixer, bgm, hold, holdPress, holdRelease, worlds, focusScreen, flyTo };
   readyResolve();
 }
 

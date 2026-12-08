@@ -1,7 +1,6 @@
 // Clic su Massimo o su Guglielmo: accanto alla figura clay si accende un ologramma a grandezza naturale.
 // Una pedana di luce nel suo colore, un cono che sale, particelle, e la foto vera (scontornata) che si
-// materializza dal basso con una linea di scansione. Ogni tanto il segnale ha un glitch e per un attimo
-// passa al ritratto in bianco e nero. Attorno gira una fascia con nome e ruolo.
+// materializza dal basso con una linea di scansione. Ogni tanto il segnale ha un glitch. Attorno gira una fascia con nome e ruolo.
 // Restano oggetti della scena, non finestre: un altro clic o Esc li spengono.
 import * as THREE from 'three';
 
@@ -202,7 +201,8 @@ export function createPeopleCards({ scene, people, gsap, reducedMotion = false, 
     scene.add(g);
 
     const S = { g, face, holo, mats: [padM, coneM, sparkM, holoM, bandM], holoM, ready: false, k: 0, r: 0, t0: 0, off: new THREE.Vector3() };
-    Promise.all([loadImg(P.photos[0]), loadImg(P.photos[1]), document.fonts?.load('600 52px Gatega').catch(() => 0)]).then(([a, b]) => {
+    Promise.all([loadImg(P.photos[0]), document.fonts?.load('600 52px Gatega').catch(() => 0)]).then(([a]) => {
+      const b = a;
       const asp = a.width / a.height;
       holo.scale.x = HOLO_H * asp;
       holoM.uniforms.uA.value = texOf(a);
@@ -284,16 +284,14 @@ export function createPeopleCards({ scene, people, gsap, reducedMotion = false, 
       S.g.position.set(head.x + S.off.x, 0, head.z + S.off.z);
       tmp.copy(camera.position).sub(S.g.position);
       S.face.rotation.y = Math.atan2(tmp.x, tmp.z);
-      // il segnale: 4 s a colori, 2,2 s in bianco e nero, con un glitch a ogni cambio
-      if (S.t0 === null) S.t0 = t;
-      const c = (t - S.t0) % 6.2, on = st.open === id && S.r > 0.98 && !reducedMotion;
-      const swap = on && c > 4.0 ? 1 : 0;
+      // il segnale: sempre la foto a colori, con un glitch a metà e uno al ritorno del ciclo (ogni 3,1 s)
+      const P = 3.1, c = (t - S.t0) % (P * 2), on = st.open === id && S.r > 0.98 && !reducedMotion;
       const u = S.holoM.uniforms;
-      // cambio legato al tempo, non ai frame: anche a pochi fps non resta mai a metà
-      u.uMix.value = on ? Math.min(1, Math.max(0, (c - 4.0) / 0.12)) * Math.min(1, Math.max(0, (6.2 - c) / 0.12)) : 0;
-      const gl = Math.max(Math.exp(-Math.abs(c - 4.0) * 9), Math.exp(-Math.abs(c - 6.2) * 9), Math.exp(-c * 9));
+      u.uMix.value = 0;
+      const gl = Math.max(Math.exp(-Math.abs(c - P) * 9), Math.exp(-c * 9), Math.exp(-Math.abs(c - P * 2) * 9));
       u.uGl.value = on ? gl : (1 - S.r) * 0.6;
-      if (on && swap !== lastSwap) { if (lastSwap !== -1 && onGlitch) onGlitch(swap); lastSwap = swap; }
+      const beat = on ? Math.floor((t - S.t0) / P) : -1;
+      if (on && beat !== lastSwap) { if (lastSwap !== -1 && onGlitch) onGlitch(beat); lastSwap = beat; }
       u.uR.value = S.r;
       u.uOp.value = S.k;
       for (const m of S.mats) { m.uniforms.uT.value = t; if (m !== S.holoM) m.uniforms.uOp.value = S.k; }

@@ -352,6 +352,42 @@ Cosa è cambiato:
 - [x] Zero errori in console (`scripts/check-immersive.mjs`, `scripts/shots-p.mjs`)
 - [x] Screenshot desktop e mobile controllati
 
+## Ottava richiesta (testuale)
+
+> va bene sempre la prima immagine, la second ano
+> poi devi fare il panciotto anche al 3d e devi farlo diventare più simile
+
+Con quattro schermate: l'ologramma di Massimo a colori (va bene), il suo ritratto in bianco e nero (no), quello di
+Guglielmo in bianco e nero e la figura 3D di Guglielmo.
+
+> il video di guglilemo non parte bene, quello di massimo si , ma c'è la pianta nello schermo
+> inoltre se metti la modalità cammina, l'attivazione del video non funziona più
+> metti anche una porta del bagno, anche se il bagno l'avevo considerato esterno dietro con una porta segreta che si
+> accede con un codice
+
+> non si legge nulla
+
+Con la schermata della didascalia "Esperienze di brand" che finiva sulla libreria scura.
+
+Cosa è cambiato:
+
+- **Ologramma sempre a colori** (`peoplecards.js`): tolto il passaggio al ritratto in bianco e nero. Il glitch resta
+  (fette spostate, colori separati) ma la foto è sempre quella a colori.
+- **Guglielmo in 3D** (`models/people.js`): panciotto vero (camicia con scollo a V, bordi, bottoni, orlo, colletto) e
+  viso più simile: barba piena con basette, ciuffo, baffi, naso e sorriso ridisegnati.
+- **Ricordi in modalità Cammina** (`main.js`, `canHold`): il tieni-premuto sui monitor di Massimo e Guglielmo ora
+  funziona anche camminando; le immagini dei ricordi si precaricano quando il browser è inattivo, così il video di
+  Guglielmo parte subito.
+- **Pianta**: non attraversa più lo schermo di Massimo, ora sta a terra (`loft.js`).
+- **Didascalie leggibili** (`style.css`): sul desktop `.hud .cap` ha un fondo smerigliato, il titolo non finisce più
+  sul nero della libreria.
+- **Libreria segreta con codice** (`bath.js`, `main.js`): accanto alla libreria c'è un tastierino a muro con un led
+  rosso. Il clic sul libro rosso o sul tastierino apre il tastierino a schermo (4 cifre, anche da tastiera; Esc
+  esce). Il codice è `2222`, con un indizio sullo schermo ("due bottoni, due fondatori"). Se è sbagliato il led
+  lampeggia e il tastierino trema; se è giusto il led diventa verde, la libreria gira e dietro compare la **porta del
+  bagno**, bianca con la targa "WC", che si apre verso l'interno. Una volta sbloccata, per tutta la visita il clic sul
+  libro apre direttamente. Suoni nuovi: tasti, codice giusto, codice sbagliato.
+
 ## Verifiche
 
 - Settimo giro: 57 controlli (nuovi: bagno segreto, Esc dal bagno, sito in italiano, versione inglese; i test che

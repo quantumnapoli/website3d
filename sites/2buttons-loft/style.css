@@ -623,6 +623,32 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 @media (min-width: 900px) { .bathhud { left: 24px; translate: none; } @keyframes bathIn { from { opacity: 0; translate: 0 12px; } } }
 @media (max-width: 899px) { .bathhud { border-radius: 24px; padding: 10px 8px 10px 18px; } .bathhud__t span { display: block; font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { .bathhud { animation: none; } }
+/* libreria segreta: tastierino a codice */
+.is-code .panel__card, .is-code .foot, .is-code .pins { opacity: 0; pointer-events: none !important; }
+.is-code .stop::before { opacity: 0; }
+.codehud { position: fixed; left: 50%; bottom: 14px; z-index: 41; translate: -50% 0; display: grid; gap: 10px; justify-items: center; padding: 16px 18px 14px; width: min(300px, calc(100vw - 24px));
+  border-radius: 26px; background: rgb(14 14 18 / .86); backdrop-filter: blur(16px); box-shadow: 0 10px 40px rgb(0 0 0 / .35); color: #f3f2ee; animation: bathIn .5s var(--ease) both; }
+.codehud[hidden] { display: none; }
+.codehud__t { margin: 0; font: 400 14px/1.35 var(--font); text-align: center; }
+.codehud__t b { font-weight: 600; display: block; }
+.codehud__t span { opacity: .78; font-size: 13px; }
+.codehud__d { display: flex; gap: 14px; padding: 10px 18px; border-radius: 14px; background: rgb(0 0 0 / .5); min-width: 150px; justify-content: center; font: 600 24px/1 var(--font); letter-spacing: .02em; }
+.codehud__d i { width: 14px; height: 14px; border-radius: 50%; background: #54545f; display: block; font-style: normal; }
+.codehud__d i.on { background: #e7b85c; box-shadow: 0 0 10px #e7b85c; }
+.codehud__d.is-no { animation: codeNo .45s; }
+.codehud__d.is-no i { background: #ff4040; box-shadow: 0 0 10px #ff4040; }
+.codehud__d.is-ok i { background: #2cf06a; box-shadow: 0 0 10px #2cf06a; }
+@keyframes codeNo { 20% { translate: -7px 0; } 40% { translate: 7px 0; } 60% { translate: -5px 0; } 80% { translate: 5px 0; } }
+.codehud__k { display: grid; grid-template-columns: repeat(3, 62px); gap: 8px; }
+.codehud__k button { height: 44px; border: 0; border-radius: 12px; background: #2c2c36; color: #f3f2ee; font: 600 19px/1 var(--font); cursor: pointer; transition: background .15s, transform .15s; }
+.codehud__k button:hover { background: #3a3a47; }
+.codehud__k button:active { transform: scale(.93); }
+.codehud__k button.is-ok { background: #e7b85c; color: #16161c; }
+.codehud__k button:focus-visible { outline: 2px solid #e7b85c; outline-offset: 2px; }
+.codehud__h { margin: 0; font: 400 12px/1.4 var(--font); opacity: .66; text-align: center; }
+@media (min-width: 900px) { .codehud { left: auto; right: 24px; translate: none; bottom: 24px; } @keyframes codeIn { from { opacity: 0; translate: 0 12px; } } .codehud { animation-name: codeIn; } }
+.codehud kbd { color: #55555f; }
+@media (prefers-reduced-motion: reduce) { .codehud, .codehud__d.is-no { animation: none; } }
 .stop::before { transition: opacity .5s var(--ease); }
 @media (max-width: 899px) { .pinhud:has(.js-claim:not([hidden])) .pinhud__k { display: none; } .pinhud:has(.js-claim:not([hidden])) { padding-left: 8px; } }
 @media (min-width: 900px) { .pinhud { left: 24px; translate: none; } }
@@ -641,6 +667,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 .stop:not(.stop--end)::before { content: ''; position: absolute; inset: 0; background: radial-gradient(62% 76% at 0% 100%, rgb(246 245 241 / .96) 0, rgb(246 245 241 / .82) 30%, rgb(246 245 241 / 0) 64%); pointer-events: none; }
 
 .cap { position: absolute; left: var(--pad); bottom: 92px; width: min(30rem, 38vw); }
+/* la didascalia ha un fondo suo: si legge su qualsiasi cosa ci sia dietro (libreria nera, pareti scure), non solo sul velo chiaro */
+.hud .cap { box-sizing: content-box; padding: 18px 24px 20px; margin-left: -24px; border-radius: 22px; background: linear-gradient(100deg, rgb(247 246 242 / .9), rgb(247 246 242 / .78)); backdrop-filter: blur(14px) saturate(1.1); box-shadow: 0 10px 40px rgb(20 20 40 / .12); overflow-wrap: break-word; }
 .hud .kicker { margin-bottom: 10px; }
 .hud .cap .panel__t { margin-bottom: 14px; font-size: clamp(54px, 6vw, 100px); line-height: .9; }
 .hud .cap .panel__t--cat { font-size: clamp(38px, 4vw, 64px); line-height: .95; }
@@ -756,6 +784,7 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   .panel__card.hud { inset: auto 0 0 0; max-height: 52svh; overflow: auto; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 34px 14px calc(76px + env(safe-area-inset-bottom)); scrollbar-width: none; }
   .stop.is-on .panel__card.hud { pointer-events: auto; }
   .cap { position: static; width: auto; }
+  .hud .cap { padding: 0; margin-left: 0; background: none; box-shadow: none; backdrop-filter: none; border-radius: 0; }
   .hud .cap .panel__t { font-size: clamp(40px, 12vw, 58px); margin-bottom: 8px; }
   .hud .cap .panel__t--cat { font-size: clamp(30px, 8.4vw, 42px); }
   .hud .panel__lead { font-size: 17px; margin-bottom: 6px; }

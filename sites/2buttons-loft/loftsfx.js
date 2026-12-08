@@ -343,6 +343,17 @@ export function balls() {
     burst(k, t, 2600 + Math.random() * 2400, 3, 0.015, 0.025, p, 0.15);
   }
 }
+// tastierino a codice: un tono per cifra (sale con il numero), codice giusto = due note e lo scatto, sbagliato = ronzio basso
+export function keyBeep(n = 0) { const k = K(); if (!k) return; ping(k, k.t, 880 + (n % 10) * 55, 0.09, 0.05, 0, 0.12, 'square'); burst(k, k.t, 3200, 2, 0.02, 0.012, 0, 0.1); }
+export function codeOk() {
+  const k = K(); if (!k) return;
+  ping(k, k.t, 1318, 0.16, 0.06, 0, 0.3); ping(k, k.t + 0.13, 1760, 0.4, 0.06, 0, 0.45);
+  clank(k, k.t + 0.5, 1700, 0.08, 0.05, 0, 0.1); thud(k, k.t + 0.52, 160, 60, 0.12, 0.1);
+}
+export function codeNo() {
+  const k = K(); if (!k) return;
+  [0, 0.17].forEach((d) => ping(k, k.t + d, 165, 0.14, 0.06, 0, 0.1, 'sawtooth'));
+}
 // la paperella di gomma
 export function squeak() {
   const k = K(); if (!k) return;
