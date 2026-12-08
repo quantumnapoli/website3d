@@ -550,7 +550,7 @@ async function start() {
     const z = zoneOf.get(o);
     if (z !== STOPS[nav.active]?.id && !near(o)) return tx('Vai a: {x}', { x: STOPS[IDX[z]].label });
     if (o.userData.person) return pcards.st.open === o.userData.person ? tx('Spegni l’ologramma') : tx('Conosci {x}', { x: o.userData.person === 'massimo' ? 'Massimo' : 'Guglielmo' });
-    if (o.userData.barman) return 'Order a drink';
+    if (o.userData.barman) return tx('Ordina un drink');
     if (o.userData.bathDoor) return bath.st.unlocked ? tx('Tira il libro rosso') : tx('Digita il codice');
     if (holdOf.has(o)) return '';
     if (z === 'mind') return tx('Esegui il codice');
@@ -1344,7 +1344,7 @@ async function start() {
   ['wheel', 'pointerdown'].forEach((ev) => window.addEventListener(ev, barCamOff, { passive: true, capture: true }));
   const drinkBtns = $$('.js-drink');
   const recipeEl = $('.js-recipe'), drinkField = $('.js-drink-field'), orderEl = $('.js-order'), orderT = $('.js-order-t'), orderMsg = $('.js-order-msg');
-  const slipBtn = $('.js-slip'), slipDrink = $('.js-slip-drink'), bubble = $('.co--bubble');
+  const slipBtn = $('.js-slip'), slipDrink = $('.js-slip-drink');
   const WELCOME = orderT ? orderT.textContent : '';
   // il conto (il modulo di contatto) esce solo quando lo si chiede
   function openSlip(v) {
@@ -1358,13 +1358,12 @@ async function start() {
   slipBtn?.addEventListener('click', () => openSlip(!orderEl.classList.contains('is-open')));
   $('.js-slip-x')?.addEventListener('click', () => openSlip(false));
   orderEl?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); openSlip(false); } });
-  // "Benvenuti in 2Buttons": il barman alza la mano, il fumetto salta, suona il campanello del bancone
+  // "Benvenuti in 2Buttons": il barman alza la mano e suona il campanello del bancone
   function greet() {
     if (nav.active !== IDX.bar) { go(IDX.bar); return; }
     barman.greet();
     lsfx.bell?.();
     if (orderT && !barCtl.state.busy) orderT.textContent = WELCOME;
-    if (bubble) { bubble.classList.remove('is-pop'); void bubble.offsetWidth; bubble.classList.add('is-pop'); }
     live.textContent = WELCOME;
   }
   state.drink = 0;

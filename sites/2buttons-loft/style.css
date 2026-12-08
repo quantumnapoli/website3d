@@ -714,19 +714,18 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 /* vassoio dei richiami: su schermi larghi non c'è (stanno sugli oggetti), su quelli stretti è una fila che scorre */
 .tray { display: contents; }
 
-/* il fumetto del barman */
-.co--bubble { max-width: 372px; padding: 16px 16px 14px; border-radius: 22px 22px 6px 22px; background: #fff; }
-.co--bubble.is-pop { animation: pop .6s var(--ease); }
-@keyframes pop { 30% { scale: 1.07; } 60% { scale: .98; } }
-.bubble__t { margin: 0 0 12px; font: 400 21px/1.2 var(--display); word-spacing: .1em; text-wrap: balance; }
-.co--bubble .drinks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.co--bubble .drinks__b { padding: 0 10px; gap: 7px; font-size: 14px; white-space: nowrap; }
-.co--bubble .drinks__recipe { min-height: 0; margin-top: 10px; font-size: 13px; }
+/* la scelta del drink: un blocco dentro la scheda in basso a sinistra, niente fumetto che segue il barman */
+.baro { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.baro__t { margin: 0 0 10px; font: 400 21px/1.2 var(--display); word-spacing: .1em; text-wrap: balance; }
+.baro .drinks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.baro .drinks__b { padding: 0 10px; gap: 7px; font-size: 14px; white-space: nowrap; }
+.baro .drinks__recipe { min-height: 0; margin-top: 10px; font-size: 13px; }
 
 /* il conto del bar: il modulo di contatto, come uno scontrino che esce quando lo si chiede */
-.slip { position: absolute; right: var(--pad); top: 50%; z-index: 4; width: min(380px, calc(100vw - 20px)); margin: 0; padding: 26px 22px 18px; border: 0; background: #fbfaf6; filter: drop-shadow(0 14px 30px rgb(30 28 50 / .22)); translate: calc(100% + 80px) -50%; rotate: 3deg; visibility: hidden; transition: translate .7s var(--ease), rotate .7s var(--ease), visibility 0s .7s; }
-.slip::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 9px; background: conic-gradient(from 135deg at 50% 0, #fbfaf6 90deg, #0000 0) 0 0 / 18px 100%; }
-.slip.is-open { translate: 0 -50%; rotate: -1.2deg; visibility: visible; transition-delay: 0s; }
+.slip { position: absolute; right: var(--pad); bottom: 92px; top: auto; z-index: 4; width: min(350px, calc(100vw - 20px)); max-height: calc(100svh - 92px - 84px); overflow: auto; margin: 0; padding: 18px 20px 16px; border: 0; border-radius: 22px;
+  background: linear-gradient(100deg, rgb(247 246 242 / .92), rgb(247 246 242 / .82)); backdrop-filter: blur(14px) saturate(1.1); box-shadow: 0 10px 40px rgb(20 20 40 / .16);
+  translate: 36px 0; opacity: 0; visibility: hidden; transition: translate .5s var(--ease), opacity .4s, visibility 0s .5s; }
+.slip.is-open { translate: 0 0; opacity: 1; visibility: visible; transition-delay: 0s; }
 .slip__k { margin: 0 0 6px; font: 600 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .slip__t { margin: 0 0 4px; padding-bottom: 14px; border-bottom: 1px dashed rgb(19 19 23 / .32); font: 400 26px/1.1 var(--display); word-spacing: .1em; }
 .slip__t b { font-weight: 400; color: var(--accent-ink); }
@@ -805,10 +804,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   .co { width: auto; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; box-shadow: none; border: 1px solid var(--line); background: rgb(255 255 255 / .6); backdrop-filter: none; }
   .co__t { flex: 1 1 180px; margin: 0; font-size: 13px; }
   .co--item { display: block; }
-  .co--bubble { display: block; border-radius: 18px; background: #fff; }
-  .bubble__t { font-size: 19px; margin-bottom: 10px; }
-  .co--bubble .drinks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .co--bubble .drinks__b { padding: 0 8px; gap: 6px; font-size: 13px; }
+  .baro__t { font-size: 19px; margin-bottom: 10px; }
+  .baro .drinks__b { padding: 0 8px; gap: 6px; font-size: 13px; }
   .tag { align-self: flex-start; box-shadow: none; border: 1px solid var(--line); }
   .hud .tabs__b { flex: none; }
   .hud .duo { margin: 0; }
@@ -828,9 +825,8 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
   .dock--pool { flex-wrap: wrap; border-radius: 24px; }
   .dock--pool .pool__shot { order: -1; flex: 1 1 100%; padding: 2px 6px; }
   .dock--pool .pool__power { flex: 1 1 auto; width: auto; }
-  .slip { position: fixed; left: 10px; right: 10px; top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; max-height: 88svh; overflow: auto; translate: 0 calc(100% + 60px); rotate: 0deg; }
-  .slip.is-open { translate: 0 0; rotate: 0deg; }
-  .slip::after { display: none; }
+  .slip { position: fixed; left: 10px; right: 10px; top: auto; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; max-height: 88svh; overflow: auto; translate: 0 calc(100% + 60px); background: #fbfaf6; }
+  .slip.is-open { translate: 0 0; }
   .intro { bottom: 70px; }
 }
 @media (max-width: 899px) and (orientation: landscape) {
@@ -840,9 +836,9 @@ input[type='range']::-moz-range-thumb { width: 20px; height: 20px; border: 0; bo
 }
 @media (prefers-reduced-motion: reduce) {
   .stop [data-anchor], .slip { transition: none; }
-  .ticket, .co--bubble.is-pop, .dock .btn.is-ready, .play__b--prize, [data-anchor]::after { animation: none; }
+  .ticket, .dock .btn.is-ready, .play__b--prize, [data-anchor]::after { animation: none; }
 }
 .no-webgl [data-anchor] { position: static; translate: none; opacity: 1; scale: 1; }
 .no-webgl [data-anchor]::before, .no-webgl [data-anchor]::after { display: none; }
-.no-webgl .cap, .no-webgl .dock, .no-webgl .slip { position: static; translate: none; rotate: 0deg; visibility: visible; width: auto; }
+.no-webgl .cap, .no-webgl .dock, .no-webgl .slip { position: static; translate: none; rotate: 0deg; opacity: 1; visibility: visible; width: auto; }
 .no-webgl .stop::before { display: none; }

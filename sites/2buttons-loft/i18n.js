@@ -259,6 +259,7 @@ const EN = {
  "Tira": "Shoot",
  "Tira il libro rosso": "Pull the red book",
  "Digita il codice": "Enter the code",
+ "Ordina un drink": "Order a drink",
  "Libreria segreta": "Secret bookcase",
  "Serve un codice di 4 cifre.": "It takes a 4-digit code.",
  "Indizio: due bottoni, due fondatori. Il numero è sempre lo stesso.": "Hint: two buttons, two founders. It is always the same number.",

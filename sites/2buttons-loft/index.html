@@ -258,13 +258,12 @@
       <div class="panel__card hud" data-ui>
         <div class="cap">
           <p class="kicker" data-in>07 · Il bar</p>
-          <h2 class="panel__t" id="t-bar" data-in>Beviamoci un cocktail.</h2>
+          <h2 class="panel__t panel__t--cat" id="t-bar" data-in>Beviamoci un cocktail.</h2>
           <p class="panel__lead" data-in data-copy>E parliamo del tuo progetto.</p>
           <p class="panel__note" data-in>Clicca il barman, le bottiglie o il bancone. La console DJ lì accanto apre il mixer.</p>
-        </div>
-        <div class="tray">
-          <div class="co co--bubble" data-anchor="bar.barman" data-side="l">
-            <p class="bubble__t js-order-t" aria-live="polite">Benvenuto da 2Buttons. Cosa ti preparo?</p>
+          <!-- la scelta del drink sta nella scheda, non in un fumetto sul barman: la scena resta libera -->
+          <div class="baro" data-in>
+            <p class="baro__t js-order-t" aria-live="polite">Benvenuto da 2Buttons. Cosa ti preparo?</p>
             <p class="sr-only" id="drinks-l">Scegli un drink, il barman lo prepara sul bancone</p>
             <div class="drinks" role="radiogroup" aria-labelledby="drinks-l">
               <button type="button" role="radio" class="drinks__b js-drink" aria-checked="true"><i style="--c:#b3141d" aria-hidden="true"></i>Negroni</button>
