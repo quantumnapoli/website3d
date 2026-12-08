@@ -610,6 +610,11 @@ Cosa è cambiato:
   Sul telefono vale ora la fluidità prima della definizione (profilo descritto nella dodicesima richiesta); il desktop
   resta in qualità piena. La fluidità reale su Instagram per Android va confermata su un telefono vero: in headless il
   rendering è software.
+- **Tredicesima richiesta:** schede viste a 1280×720 (mente, metodo, esperimenti): scheda 384×114 px con «Leggi»,
+  richiami da 220–236 px. Massimo verificato a fotogrammi con un orologio virtuale (1/30 s per frame): cambio disco
+  con presa sul bordo, corpo verso la cassetta, mano libera accanto al corpo, play finale; vista dall'alto di alzata e
+  rientro con la sedia che scivola indietro, nessun attraversamento. `test-sites`: PASS. `check-immersive`: 67 OK,
+  1 FAIL (il noto "demo play avanza").
 
 ## Stato e note
 
