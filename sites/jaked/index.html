@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jaked — More Than Skin</title>
+  <meta name="description" content="Jaked, piattaforma tecnologica per gli sport acquatici e la performance: dalla superficie dell'acqua alla struttura del tessuto, fino agli atleti ICON.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#030609">
+  <meta property="og:title" content="Jaked — More Than Skin">
+  <meta property="og:description" content="Technology engineered to become part of the athlete.">
+  <meta property="og:image" content="media/thumb.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='10' fill='%230B1120'/><rect x='14' y='44' width='36' height='5' fill='%23F36B10'/><text x='32' y='38' font-family='Arial Black,Arial' font-weight='900' font-size='30' fill='%23F4F7FA' text-anchor='middle'>J</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="image" href="media/hero-a-poster.jpg">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{ "imports": { "three": "./_shared/vendor/three.module.min.js" } }</script>
+  <script src="_shared/vendor/gsap.min.js" defer></script>
+  <script src="_shared/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="_shared/vendor/lenis.min.js" defer></script>
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Salta al contenuto</a>
+  <!-- fondale fisso dietro al canvas: colori d'ambiente e tipografia che passa dietro gli oggetti 3D -->
+  <div class="backdrop" aria-hidden="true">
+    <p class="show__giant mono-title"><span class="show__giant-in">KNEESKIN</span></p>
+  </div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- HEADER: logo, macroaree, azioni commerciali sempre disponibili -->
+  <header class="hdr" data-tone="dark">
+    <a class="hdr__logo" href="#skin" aria-label="Jaked, torna all'inizio"><span class="logo" role="img" aria-label="Jaked"></span></a>
+    <nav class="hdr__nav" aria-label="Macroaree">
+      <a href="#showroom" data-universe="racing" data-i18n="nav.racing">Racing</a>
+      <a href="#showroom" data-universe="swimming" data-i18n="nav.swimming">Swimming</a>
+      <a href="#jlab">J-LAB</a>
+      <a href="#endurance" data-i18n="nav.endurance">Endurance</a>
+      <a href="#icon">ICON</a>
+    </nav>
+    <div class="hdr__actions">
+      <button class="sound icon-btn" aria-pressed="false" aria-label="Attiva il suono ambientale">
+        <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sound__txt sr-only" data-i18n="sound.off">Suono off</span>
+      </button>
+      <button class="icon-btn" data-open="search" aria-label="Cerca" data-i18n-aria="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      </button>
+      <button class="icon-btn hide-sm" data-open="account" aria-label="Account" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 21c1.2-4.2 4.3-6.3 8-6.3s6.8 2.1 8 6.3"/></svg>
+      </button>
+      <button class="icon-btn bag-btn" data-open="bag" aria-label="Borsa, 0 articoli">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12.2H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <span class="bag-btn__count" aria-hidden="true">0</span>
+      </button>
+      <div class="lang" role="group" aria-label="Lingua">
+        <button class="lang__opt is-on" data-lang="it" aria-pressed="true">IT</button>
+        <button class="lang__opt" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="hdr__shop hide-sm" href="#shop" data-i18n="nav.shop">Shop</a>
+      <button class="burger" data-open="menu" aria-label="Apri il menu" aria-expanded="false" data-i18n-aria="menu.open">
+        <i></i><i></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVIGAZIONE LATERALE: cinque corsie numerate -->
+  <nav class="lanes" aria-label="Indice delle aree">
+    <a class="lane" href="#skin" data-lane="1"><span class="lane__n">01</span><span class="lane__rope"><i></i></span><span class="lane__label">More Than Skin</span></a>
+    <a class="lane" href="#jlab" data-lane="2"><span class="lane__n">02</span><span class="lane__rope"><i></i></span><span class="lane__label">J-LAB</span></a>
+    <a class="lane" href="#showroom" data-lane="3"><span class="lane__n">03</span><span class="lane__rope"><i></i></span><span class="lane__label">Racing &amp; Swimming</span></a>
+    <a class="lane" href="#endurance" data-lane="4"><span class="lane__n">04</span><span class="lane__rope"><i></i></span><span class="lane__label">Beyond The Pool</span></a>
+    <a class="lane" href="#icon" data-lane="5"><span class="lane__n">05</span><span class="lane__rope"><i></i></span><span class="lane__label">ICON</span></a>
+  </nav>
+
+
+  <main id="main">
+
+    <!-- ============ 01 — MORE THAN SKIN · BREAK THE SURFACE ============ -->
+    <section class="skin" id="skin" data-tone="dark" data-area="1" aria-labelledby="skin-title">
+      <div class="skin__pin">
+        <div class="skin__media" aria-hidden="true">
+          <video class="skin__video is-on" data-clip="0" src="media/hero-a.mp4" data-mobile="media/hero-a-mobile.mp4" poster="media/hero-a-poster.jpg" muted playsinline preload="auto"></video>
+          <video class="skin__video" data-clip="1" src="media/hero-b.mp4" data-mobile="media/hero-b-mobile.mp4" poster="media/hero-b-poster.jpg" muted playsinline preload="metadata"></video>
+          <video class="skin__video" data-clip="2" src="media/hero-c.mp4" data-mobile="media/hero-c-mobile.mp4" poster="media/hero-c-poster.jpg" muted playsinline preload="metadata"></video>
+          <div class="skin__shade"></div>
+        </div>
+
+        <div class="skin__title">
+          <h1 id="skin-title" class="mono-title" aria-label="More than skin.">
+            <span class="skin__line" data-depth="0.6"><span>MORE</span></span>
+            <span class="skin__line" data-depth="1"><span>THAN</span></span>
+            <span class="skin__line skin__line--accent" data-depth="1.5"><span>SKIN.</span></span>
+          </h1>
+          <p class="skin__tag">Technology engineered to become part of the athlete.</p>
+          <div class="skin__cta">
+            <a class="btn btn--primary" href="#jlab" data-magnetic><span data-i18n="cta.explore">Explore Jaked</span></a>
+            <a class="btn btn--ghost" href="#showroom" data-magnetic><span data-i18n="cta.shopPerf">Shop Performance</span></a>
+          </div>
+        </div>
+
+        <p class="skin__phase skin__phase--4" aria-hidden="true">
+          <span class="skin__phase-l"><span>DESIGNED FOR THE WATER.</span></span>
+          <span class="skin__phase-l"><span>ENGINEERED FOR PERFORMANCE.</span></span>
+        </p>
+        <p class="sr-only">Designed for the water. Engineered for performance.</p>
+
+        <div class="skin__cue" aria-hidden="true">
+          <span class="skin__cue-rope"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="skin__cue-txt" data-i18n="scroll">Scorri per immergerti</span>
+        </div>
+
+        <div class="seq" aria-hidden="true">
+          <span class="seq__lbl">SEQ</span>
+          <span class="seq__track"><i class="seq__fill"></i>
+            <b style="left:0%"></b><b style="left:20%"></b><b style="left:40%"></b><b style="left:65%"></b><b style="left:85%"></b></span>
+          <span class="seq__t">00.0</span>
+        </div>
+        <a class="skip-shop" href="#shop" data-i18n="skipShop">Salta allo shop →</a>
+      </div>
+    </section>
+
+    <!-- ============ 02 — J-LAB · INSIDE THE SECOND SKIN ============ -->
+    <section class="jlab" id="jlab" data-tone="dark" data-area="2" aria-labelledby="jlab-title">
+      <div class="jlab__pin">
+        <div class="jlab__head">
+          <p class="eyebrow mono"><span class="dot"></span> 02 — J-LAB</p>
+          <h2 id="jlab-title" class="mono-title jlab__title"><span>J-LAB</span></h2>
+          <p class="jlab__sub mono-title">ENGINEERING<br>THE SECOND SKIN.</p>
+          <p class="jlab__intro" data-i18n="jlab.intro">J-LAB è la piattaforma interna a Jaked dedicata alla ricerca, sviluppo e validazione dei materiali.</p>
+        </div>
+
+        <ol class="jlab__phases mono" aria-label="Fasi J-LAB">
+          <li data-phase="0"><b>A</b> Product Anatomy</li>
+          <li data-phase="1"><b>B</b> Material Exploration</li>
+          <li data-phase="2"><b>C</b> Textile Architecture</li>
+          <li data-phase="3"><b>D</b> Water Interaction</li>
+          <li data-phase="4"><b>E</b> Elasticity</li>
+        </ol>
+
+        <aside class="jlab__notes mono" aria-live="polite">
+          <div class="note is-on" data-phase="0">
+            <span class="note__k">// PRODUCT ANATOMY</span>
+            <p data-i18n="jlab.n0">Costume tecnico kneeskin, sostenuto da un corpo invisibile. Ruota per osservarne superfici, cuciture e struttura.</p>
+            <span class="note__s" data-i18n="jlab.drag">Trascina per ruotare</span>
+          </div>
+          <div class="note" data-phase="1">
+            <span class="note__k">// MATERIAL EXPLORATION</span>
+            <p data-i18n="jlab.n1">Ingegneria tessile avanzata. La trama diventa visibile: entriamo nella geometria del materiale.</p>
+          </div>
+          <div class="note" data-phase="2">
+            <span class="note__k">// TEXTILE ARCHITECTURE</span>
+            <p data-i18n="jlab.n2">Tecno tessuti bi-elastici: fibre intrecciate in ordito e trama, scomposte e ricomposte.</p>
+          </div>
+          <div class="note" data-phase="3">
+            <span class="note__k">// WATER INTERACTION</span>
+            <p data-i18n="jlab.n3">Test idrodinamici e meccanici. Tocca o passa sulle gocce per interagire.</p>
+            <span class="note__s note__s--warn" data-i18n="illustrative">Visualizzazione illustrativa, non un dato scientifico.</span>
+          </div>
+          <div class="note" data-phase="4">
+            <span class="note__k">// ELASTICITY</span>
+            <p data-i18n="jlab.n4">Massima vestibilità e durata nel tempo. La trama si allunga e ritorna alla sua forma.</p>
+            <span class="note__s note__s--warn" data-i18n="illustrative">Visualizzazione illustrativa, non un dato scientifico.</span>
+          </div>
+        </aside>
+
+        <div class="hotspots" data-scene="jlab"></div>
+        <figure class="fallback jlab__fb"><img src="media/official/jlab-textile.webp" alt="Tessuto tecnico J-LAB in macro" loading="lazy"><img src="media/official/jlab-drops.webp" alt="Gocce d'acqua su un tessuto tecnico" loading="lazy"></figure>
+
+        <div class="jlab__bar">
+          <button class="btn btn--lab" data-lab="enter" data-magnetic><span>ENTER THE LAB</span></button>
+          <p class="jlab__disc mono" data-i18n="demoModel">Modello 3D dimostrativo procedurale · in attesa dei file ufficiali</p>
+        </div>
+
+        <!-- modalità esplorazione libera -->
+        <div class="lab-ui" hidden>
+          <div class="lab-ui__modes" role="radiogroup" aria-label="Modalità di visualizzazione">
+            <button role="radio" aria-checked="true" data-mode="product" data-i18n="mode.product">Prodotto</button>
+            <button role="radio" aria-checked="false" data-mode="fabric" data-i18n="mode.fabric">Tessuto</button>
+            <button role="radio" aria-checked="false" data-mode="wire">Wireframe</button>
+            <button role="radio" aria-checked="false" data-mode="water" data-i18n="mode.water">Acqua</button>
+          </div>
+          <div class="lab-ui__zoom">
+            <button data-zoom="in" aria-label="Avvicina">+</button>
+            <button data-zoom="out" aria-label="Allontana">−</button>
+          </div>
+          <p class="lab-ui__hint mono" data-i18n="lab.hint">Trascina per ruotare · rotella o pizzico per lo zoom · tocca i punti per i dettagli</p>
+          <button class="btn btn--ghost lab-ui__exit" data-lab="exit"><span data-i18n="lab.exit">Torna al racconto</span></button>
+        </div>
+        <div class="hotspot-card mono" role="dialog" aria-modal="false" aria-labelledby="hc-title" hidden>
+          <span class="hotspot-card__k" id="hc-title"></span>
+          <p class="hotspot-card__t"></p>
+          <button class="hotspot-card__x" aria-label="Chiudi">×</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 03 — RACING & SWIMMING · PERFORMANCE OBJECTS ============ -->
+    <section class="show" id="showroom" data-tone="dark" data-area="3" aria-labelledby="show-title">
+      <div class="show__pin">
+
+        <div class="show__top">
+          <h2 id="show-title" class="eyebrow mono"><span class="dot"></span> 03 — <span data-i18n="show.kicker">Performance Objects</span></h2>
+          <div class="universe" role="tablist" aria-label="Universo prodotto">
+            <button role="tab" aria-selected="true" data-universe="racing" id="tab-racing">Jaked Racing</button>
+            <button role="tab" aria-selected="false" data-universe="swimming" id="tab-swimming">Jaked Swimming</button>
+          </div>
+          <p class="universe__claim" data-i18n="show.racingClaim">Cuore competitivo del brand.</p>
+        </div>
+
+        <ul class="rail" aria-label="Prodotti"></ul>
+
+        <div class="show__stagectl">
+          <button class="chip" data-act="explode" hidden data-i18n="show.explode">Exploded view</button>
+          <button class="chip" data-act="zoom" aria-pressed="false" data-i18n="show.zoom">Zoom dettagli</button>
+          <span class="show__hint mono" data-i18n="show.drag">Trascina per ruotare a 360°</span>
+        </div>
+        <div class="hotspots" data-scene="show"></div>
+        <figure class="fallback show__fb"><img src="media/official/racing-kneeskin.webp" alt="Atleta con costume agonistico Jaked" loading="lazy"></figure>
+
+        <article class="panel" aria-live="polite">
+          <p class="panel__cat mono"></p>
+          <h3 class="panel__name"></h3>
+          <p class="panel__desc"></p>
+          <div class="panel__row">
+            <span class="panel__lbl mono" data-i18n="show.color">Colore</span>
+            <div class="swatches" role="radiogroup" aria-label="Colore"></div>
+          </div>
+          <div class="panel__row panel__row--tex">
+            <span class="panel__lbl mono" data-i18n="show.texture">Texture</span>
+            <div class="textures" role="radiogroup" aria-label="Texture"></div>
+          </div>
+          <div class="panel__row">
+            <span class="panel__lbl mono" data-i18n="show.size">Taglia</span>
+            <div class="sizes" role="radiogroup" aria-label="Taglia"></div>
+          </div>
+          <div class="panel__buy">
+            <p class="panel__price"><span class="panel__price-v" data-i18n="show.priceOn">Prezzo su jaked.com</span><small class="mono" data-i18n="show.priceNote">dato provvisorio</small></p>
+            <button class="btn btn--primary panel__add" data-magnetic><span data-i18n="show.add">Aggiungi alla borsa</span></button>
+            <a class="panel__link" href="https://www.jaked.com/" target="_blank" rel="noopener" data-i18n="show.buy">Acquista su jaked.com ↗</a>
+          </div>
+          <p class="panel__note mono" data-i18n="show.demo">Prodotto e modello 3D dimostrativi: nomi, varianti e prezzi da confermare con Jaked.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 04 — BEYOND THE POOL · NO LANES. NO LIMITS. ============ -->
+    <section class="endu" id="endurance" data-tone="dark" data-area="4" aria-labelledby="endu-title">
+      <div class="endu__pin">
+        <div class="endu__media" aria-hidden="true">
+          <video class="endu__video is-on" data-clip="0" src="media/end-water.mp4" data-mobile="media/end-water-mobile.mp4" poster="media/end-water-poster.jpg" muted playsinline preload="metadata"></video>
+          <video class="endu__video" data-clip="1" src="media/end-bike.mp4" data-mobile="media/end-bike-mobile.mp4" poster="media/end-bike-poster.jpg" muted playsinline preload="metadata"></video>
+          <video class="endu__video" data-clip="2" src="media/end-run.mp4" data-mobile="media/end-run-mobile.mp4" poster="media/end-run-poster.jpg" muted playsinline preload="metadata"></video>
+          <div class="endu__shade"></div>
+        </div>
+        <h2 id="endu-title" class="sr-only">Beyond the pool: no lanes, no boundaries, no limits.</h2>
+        <p class="eyebrow mono endu__eye"><span class="dot"></span> 04 — BEYOND THE POOL</p>
+        <p class="endu__t endu__t--1 mono-title" aria-hidden="true"><span class="ln"><span>NO</span></span><span class="ln"><span>LANES.</span></span></p>
+        <p class="endu__t endu__t--2 mono-title" aria-hidden="true"><span class="endu__track">NO BOUNDARIES. NO BOUNDARIES. NO BOUNDARIES.</span></p>
+        <p class="endu__t endu__t--3 mono-title" aria-hidden="true"><span class="ln"><span>NO</span></span><span class="ln"><span>LIMITS.</span></span></p>
+        <p class="endu__lede" data-i18n="endu.lede">Triathlon e open water: estensione naturale del DNA Performance.</p>
+        <div class="endu__chapters mono" aria-hidden="true"><span>WATER</span><span>BIKE</span><span>RUN</span></div>
+      <!-- convergenza: i tre mondi in una composizione editoriale -->
+        <div class="worlds" aria-labelledby="worlds-title">
+          <h3 id="worlds-title" class="worlds__title mono-title">Choose your<br><em>water.</em></h3>
+          <div class="worlds__grid">
+            <button class="world" data-world="openwater" aria-expanded="false" aria-controls="world-panel">
+              <span class="world__img"><img src="media/official/openwater-athlete.webp" alt="Atleta in muta Jaked esce dall'acqua aggrappato a una scaletta" loading="lazy" decoding="async"></span>
+              <span class="world__n mono">01</span><span class="world__name">Open Water</span>
+            </button>
+            <button class="world" data-world="triathlon" aria-expanded="false" aria-controls="world-panel">
+              <span class="world__img"><img src="media/official/endurance-collage.webp" alt="Atleti in muta Jaked alla partenza di una gara di triathlon" loading="lazy" decoding="async"></span>
+              <span class="world__n mono">02</span><span class="world__name">Triathlon</span>
+            </button>
+            <button class="world" data-world="endurance" aria-expanded="false" aria-controls="world-panel">
+              <span class="world__img"><img src="media/end-run-poster.jpg" alt="Corsa in un paesaggio naturale" loading="lazy" decoding="async"></span>
+              <span class="world__n mono">03</span><span class="world__name">Endurance</span>
+            </button>
+          </div>
+          <div class="world-panel" id="world-panel" role="region" aria-live="polite" hidden>
+            <p class="world-panel__k mono"></p>
+            <p class="world-panel__t"></p>
+            <div class="world-panel__cta">
+              <a class="btn btn--primary" href="https://www.jaked.com/" target="_blank" rel="noopener"><span data-i18n="endu.shop">Scopri la collezione su jaked.com ↗</span></a>
+              <a class="btn btn--ghost" href="#showroom" data-universe="racing"><span data-i18n="endu.show">Apri lo showroom Racing</span></a>
+            </div>
+          </div>
+          <p class="worlds__quote">“Jaked presidia il mondo endurance con tecnologie, ambassador e prodotti specialistici.”</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ 05 — ICON · THE HUMAN SIDE OF PERFORMANCE ============ -->
+    <section class="icon" id="icon" data-tone="dark" data-area="5" aria-labelledby="icon-title">
+      <div class="icon__pin">
+        <div class="icon__bg" data-depth="0.2" aria-hidden="true"><img src="media/official/pool-lanes.webp" alt="" loading="lazy" decoding="async"></div>
+        <div class="icon__names" data-depth="0.5" aria-hidden="true">
+          <p class="icon__name mono-title" data-i="0"><span>CAROLINA</span><span>MARCIALIS</span></p>
+          <p class="icon__name mono-title" data-i="1"><span>DOMENICO</span><span>ACERENZA</span></p>
+          <p class="icon__name mono-title" data-i="2"><span>GIULIO</span><span>MOLINARI</span></p>
+          <p class="icon__name mono-title" data-i="3"><span>FABIO</span><span>SCOZZOLI</span></p>
+        </div>
+        <figure class="icon__team" data-depth="1">
+          <img src="media/official/icon-team-cutout.webp" alt="Il team ICON Jaked: Carolina Marcialis, Domenico Acerenza, Giulio Molinari e Fabio Scozzoli" loading="lazy" decoding="async">
+        </figure>
+        <div class="icon__head">
+          <p class="eyebrow mono"><span class="dot"></span> 05 — ICON TEAM</p>
+          <h2 id="icon-title" class="icon__h">The human side<br>of performance.</h2>
+        </div>
+        <div class="icon__cards">
+          <article class="athlete" data-i="0">
+            <p class="athlete__n mono">01 / 04</p>
+            <h3 class="athlete__name">Carolina Marcialis</h3>
+            <dl class="athlete__dl mono">
+              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+            </dl>
+            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
+          </article>
+          <article class="athlete" data-i="1">
+            <p class="athlete__n mono">02 / 04</p>
+            <h3 class="athlete__name">Domenico Acerenza</h3>
+            <dl class="athlete__dl mono">
+              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+            </dl>
+            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
+          </article>
+          <article class="athlete" data-i="2">
+            <p class="athlete__n mono">03 / 04</p>
+            <h3 class="athlete__name">Giulio Molinari</h3>
+            <dl class="athlete__dl mono">
+              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+            </dl>
+            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
+          </article>
+          <article class="athlete" data-i="3">
+            <p class="athlete__n mono">04 / 04</p>
+            <h3 class="athlete__name">Fabio Scozzoli</h3>
+            <dl class="athlete__dl mono">
+              <div><dt data-i18n="ath.disc">Disciplina</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.res">Risultati verificati</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+              <div><dt data-i18n="ath.quote">Citazione</dt><dd class="pending" data-i18n="pending">In approvazione Jaked</dd></div>
+            </dl>
+            <a class="athlete__prod" href="#showroom" data-universe="racing" data-i18n="ath.prod">Prodotti Racing associati →</a>
+          </article>
+        </div>
+        <p class="icon__credit mono" data-i18n="icon.credit">Foto ufficiale ICON Team, dalla presentazione Jaked. Ritratti individuali in arrivo.</p>
+      </div>
+    </section>
+
+    <!-- JAKED EXPERIENCE: layout fotografico editoriale -->
+    <section class="exp" id="experience" data-tone="dark" aria-labelledby="exp-title">
+      <div class="exp__intro">
+        <p class="eyebrow mono"><span class="dot"></span> JAKED EXPERIENCE × NUOTOPIÙ</p>
+        <h2 id="exp-title" class="exp__h">Per Jaked, lo sport è <em>cultura</em>, <em>crescita</em> e <em>condivisione</em>.</h2>
+        <p class="exp__p" data-i18n="exp.p">Con Jaked Experience l'atleta non si forma solo in acqua, ma anche come persona: impara a unire disciplina, consapevolezza e valori per diventare esempio dentro e fuori la vasca.</p>
+      </div>
+      <ol class="exp__list">
+        <li class="exp__item" data-img="0"><span class="mono">01</span><span class="exp__w">Community</span></li>
+        <li class="exp__item" data-img="1"><span class="mono">02</span><span class="exp__w" data-i18n="exp.l2">Formazione</span></li>
+        <li class="exp__item" data-img="2"><span class="mono">03</span><span class="exp__w" data-i18n="exp.l3">Eventi</span></li>
+        <li class="exp__item" data-img="3"><span class="mono">04</span><span class="exp__w" data-i18n="exp.l4">Giovani talenti</span></li>
+        <li class="exp__item" data-img="1"><span class="mono">05</span><span class="exp__w" data-i18n="exp.l5">Cultura sportiva</span></li>
+        <li class="exp__item" data-img="0"><span class="mono">06</span><span class="exp__w" data-i18n="exp.l6">Dentro e fuori dall'acqua</span></li>
+      </ol>
+      <div class="exp__photos" aria-hidden="false">
+        <figure class="exp__ph exp__ph--a"><img src="media/official/exp-team.webp" alt="Giovani atleti del camp Jaked Experience in foto di gruppo" loading="lazy" decoding="async"></figure>
+        <figure class="exp__ph exp__ph--b"><img src="media/official/exp-cap.webp" alt="Nuotatore di spalle che indossa la cuffia Jaked" loading="lazy" decoding="async"></figure>
+        <figure class="exp__ph exp__ph--c"><img src="media/official/exp-coaches.webp" alt="Allenatori del camp Jaked Experience a bordo vasca" loading="lazy" decoding="async"></figure>
+        <figure class="exp__ph exp__ph--d"><img src="media/official/exp-swimcamp.webp" alt="Jaked per Nuotopiù Swim Camp" loading="lazy" decoding="async"></figure>
+      </div>
+    </section>
+
+    <!-- ICON → SHOP: la tipografia monumentale si ricompone in un layout commerciale -->
+    <section class="shop" id="shop" data-tone="light" aria-labelledby="shop-title">
+      <div class="shop__recompose" aria-hidden="true">
+        <span class="rc rc--1">MORE</span><span class="rc rc--2">THAN</span><span class="rc rc--3">SKIN.</span>
+      </div>
+      <div class="shop__head">
+        <h2 id="shop-title" class="shop__title">Shop</h2>
+        <p class="shop__sub" data-i18n="shop.sub">Navigazione commerciale diretta. Ogni categoria apre lo showroom 3D o il negozio ufficiale.</p>
+      </div>
+      <ul class="cats">
+        <li><a class="cat" href="#showroom" data-universe="racing"><span class="cat__n mono">01</span><span class="cat__t" data-i18n="cat.racing">Costumi agonistici</span><span class="cat__s mono">Racing · 3D</span></a></li>
+        <li><a class="cat" href="#showroom" data-universe="swimming"><span class="cat__n mono">02</span><span class="cat__t" data-i18n="cat.training">Costumi da allenamento</span><span class="cat__s mono">Swimming · 3D</span></a></li>
+        <li><a class="cat" href="#showroom" data-product="goggles-racing"><span class="cat__n mono">03</span><span class="cat__t" data-i18n="cat.goggles">Occhialini</span><span class="cat__s mono">Exploded view</span></a></li>
+        <li><a class="cat" href="#showroom" data-product="cap-silicone"><span class="cat__n mono">04</span><span class="cat__t" data-i18n="cat.caps">Cuffie</span><span class="cat__s mono">3D</span></a></li>
+        <li><a class="cat" href="#showroom" data-product="pullbuoy"><span class="cat__n mono">05</span><span class="cat__t" data-i18n="cat.acc">Accessori</span><span class="cat__s mono">3D</span></a></li>
+        <li><a class="cat" href="https://www.jaked.com/" target="_blank" rel="noopener"><span class="cat__n mono">06</span><span class="cat__t">Triathlon &amp; Open Water</span><span class="cat__s mono">jaked.com ↗</span></a></li>
+      </ul>
+    </section>
+
+    <!-- STORE LOCATOR (dati dalla presentazione Jaked) -->
+    <section class="stores" id="stores" data-tone="light" aria-labelledby="stores-title">
+      <div class="stores__head">
+        <h2 id="stores-title" class="stores__title">Store Locator</h2>
+        <p class="stores__sub mono">ITALIA — 13 PUNTI VENDITA + CORNER</p>
+        <label class="stores__search"><span class="sr-only">Cerca una città</span>
+          <input type="search" placeholder="Cerca una città" data-i18n-ph="stores.ph" autocomplete="off">
+        </label>
+        <div class="stores__filters" role="group" aria-label="Tipo di negozio">
+          <button class="chip is-on" data-f="all" aria-pressed="true" data-i18n="stores.all">Tutti</button>
+          <button class="chip" data-f="diretto" aria-pressed="false" data-i18n="stores.dir">Diretti</button>
+          <button class="chip" data-f="affiliato" aria-pressed="false" data-i18n="stores.aff">Affiliati</button>
+          <button class="chip" data-f="outlet" aria-pressed="false">Outlet</button>
+          <button class="chip" data-f="corner" aria-pressed="false">Corner</button>
+        </div>
+      </div>
+      <ul class="stores__list" aria-live="polite"></ul>
+      <p class="stores__note mono" data-i18n="stores.note">Elenco dalla presentazione aziendale. Indirizzi completi e orari: verifica su Google Maps o su jaked.com.</p>
+    </section>
+
+    <!-- CONTATTI -->
+    <section class="contacts" id="contacts" data-tone="light" aria-labelledby="contacts-title">
+      <h2 id="contacts-title" class="contacts__title">MORE THAN A WEBSITE.<br>MORE THAN A PRODUCT.<br><em>MORE THAN SKIN.</em></h2>
+      <div class="contacts__grid">
+        <div>
+          <p class="mono contacts__k" data-i18n="contacts.k">Contatti</p>
+          <p data-i18n="contacts.p">Assistenza clienti, ordini online, wholesale e collaborazioni: tutti i canali ufficiali sono su jaked.com.</p>
+          <a class="btn btn--primary" href="https://www.jaked.com/" target="_blank" rel="noopener"><span data-i18n="contacts.cta">Contatta Jaked ↗</span></a>
+        </div>
+        <div>
+          <p class="mono contacts__k">Wholesale</p>
+          <p data-i18n="contacts.w">Jaked lavora con tre tipologie di wholesaler: general, sport &amp; swim focused, specialist.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot" data-tone="light">
+    <div class="foot__row">
+      <span class="logo logo--dark" role="img" aria-label="Jaked"></span>
+      <nav class="foot__nav" aria-label="Piè di pagina">
+        <a href="#skin">More Than Skin</a><a href="#jlab">J-LAB</a><a href="#showroom">Racing &amp; Swimming</a><a href="#endurance">Beyond The Pool</a><a href="#icon">ICON</a><a href="#stores">Store Locator</a>
+      </nav>
+    </div>
+    <p class="concept-note">Concept dimostrativo indipendente, non affiliato né approvato da Jaked. Marchi e nomi appartengono ai rispettivi titolari. Modelli 3D, prodotti e prezzi sono provvisori; i video sono generati e non ritraggono atleti reali. · <a href="https://www.jaked.com/" target="_blank" rel="noopener">Sito ufficiale</a></p>
+  </footer>
+
+  <!-- MENU FULLSCREEN -->
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+    <div class="menu__media" aria-hidden="true">
+      <img data-k="1" src="media/hero-a-poster.jpg" alt="" loading="lazy">
+      <img data-k="2" src="media/official/jlab-textile.webp" alt="" loading="lazy">
+      <img data-k="3" src="media/official/racing-kneeskin.webp" alt="" loading="lazy">
+      <img data-k="4" src="media/official/openwater-athlete.webp" alt="" loading="lazy">
+      <img data-k="5" src="media/official/icon-team.webp" alt="" loading="lazy">
+    </div>
+    <ol class="menu__list">
+      <li><a href="#skin" data-k="1"><span class="mono">01</span><span class="menu__w">More Than Skin</span></a></li>
+      <li><a href="#jlab" data-k="2"><span class="mono">02</span><span class="menu__w">J-LAB</span></a></li>
+      <li><a href="#showroom" data-k="3"><span class="mono">03</span><span class="menu__w">Racing &amp; Swimming</span></a></li>
+      <li><a href="#endurance" data-k="4"><span class="mono">04</span><span class="menu__w">Beyond The Pool</span></a></li>
+      <li><a href="#icon" data-k="5"><span class="mono">05</span><span class="menu__w">ICON</span></a></li>
+    </ol>
+    <div class="menu__side">
+      <a href="#shop">Shop</a><a href="#stores">Store Locator</a><a href="#experience">Jaked Experience</a><a href="#contacts" data-i18n="contacts.k">Contatti</a>
+    </div>
+    <button class="menu__x" data-close aria-label="Chiudi il menu">×</button>
+  </div>
+
+  <!-- RICERCA -->
+  <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Ricerca" hidden>
+    <div class="search__box">
+      <label class="sr-only" for="search-in">Cerca</label>
+      <input id="search-in" type="search" placeholder="Cerca prodotti, tecnologia, atleti, negozi" data-i18n-ph="search.ph" autocomplete="off">
+      <ul class="search__res" aria-live="polite"></ul>
+    </div>
+    <button class="menu__x" data-close aria-label="Chiudi la ricerca">×</button>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div class="account" id="account" role="dialog" aria-label="Account" hidden>
+    <p class="mono">ACCOUNT</p>
+    <p data-i18n="account.p">Ordini, resi e dati personali si gestiscono nell'area clienti del negozio ufficiale.</p>
+    <a class="btn btn--primary" href="https://www.jaked.com/" target="_blank" rel="noopener"><span data-i18n="account.cta">Accedi su jaked.com ↗</span></a>
+  </div>
+
+  <!-- BORSA (carrello dimostrativo) -->
+  <aside class="bag" id="bag" role="dialog" aria-modal="true" aria-labelledby="bag-title" hidden>
+    <div class="bag__head">
+      <h2 id="bag-title" class="bag__title" data-i18n="bag.title">Borsa</h2>
+      <button class="menu__x" data-close aria-label="Chiudi la borsa">×</button>
+    </div>
+    <ul class="bag__list"></ul>
+    <p class="bag__empty" data-i18n="bag.empty">La borsa è vuota. Configura un prodotto nello showroom.</p>
+    <div class="bag__foot">
+      <p class="mono bag__demo" data-i18n="bag.demo">Borsa dimostrativa: nessun pagamento qui. Il checkout avviene sul negozio ufficiale.</p>
+      <a class="btn btn--primary" href="https://www.jaked.com/" target="_blank" rel="noopener"><span data-i18n="bag.checkout">Completa su jaked.com ↗</span></a>
+    </div>
+  </aside>
+  <div class="scrim" hidden></div>
+  <div class="toast mono" role="status" aria-live="polite"></div>
+</body>
+</html>

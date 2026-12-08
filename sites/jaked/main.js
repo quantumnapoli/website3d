@@ -1,0 +1,383 @@
+// Jaked — MORE THAN SKIN
+// Regia del sito: un solo renderer WebGL, cinque mondi collegati da match cut, scene 3D caricate con import()
+// quando ci si avvicina, navigazione commerciale sempre disponibile.
+import { smoothScroll, customCursor } from './_shared/engine/core.js';
+import { createGL, webglOK, isMobile, isTouch, reducedMotion } from './lib/gl.js';
+import { videoChain } from './lib/video.js';
+import { lang, onLang, initLang, initOverlays, initSearch, initStores, initSound, cart, toast, setLenis } from './components/ui.js';
+import { worlds } from './data/content.js';
+
+const gsap = window.gsap;
+const ScrollTrigger = window.ScrollTrigger;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ph = (p, a, b) => clamp((p - a) / (b - a));
+
+const GL = webglOK();
+if (!GL) document.documentElement.classList.add('no-webgl');
+if (reducedMotion) document.documentElement.classList.add('reduced');
+if (isTouch) document.documentElement.classList.add('touch');
+
+const lenis = smoothScroll();
+setLenis(lenis);
+customCursor();
+initLang();
+initOverlays();
+cart.load();
+initStores();
+initSound();
+
+// ---------------------------------------------------------------------------
+// motore WebGL condiviso
+const gl = GL ? createGL($('#gl')) : null;
+const scenes = { hero: null, jlab: null, show: null, endu: null };
+const pending = { product: null, universe: null };
+
+// ---------------------------------------------------------------------------
+// 01 — MORE THAN SKIN
+const skin = $('#skin');
+const heroChain = videoChain($$('.skin__video'), { weights: [0.38, 0.44, 0.18] });
+heroChain.preloadFirst();
+if (GL) {
+  import('./scenes/hero.js').then(({ mountHero }) => {
+    scenes.hero = mountHero(gl, { section: skin, chain: heroChain });
+    // quando il primo fotogramma è pronto il video lo disegna il WebGL (match cut, maschere, rifrazione)
+    const v0 = heroChain.videos[0];
+    const glOn = () => document.documentElement.classList.add('gl-video');
+    if (v0.readyState >= 2) glOn(); else v0.addEventListener('loadeddata', glOn, { once: true });
+    scenes.hero.setProgress(heroST ? heroST.progress : 0);
+    introDone.then(() => document.fonts.ready).then(() => scenes.hero.enableTitle());
+  });
+}
+
+const heroLen = isMobile ? 360 : 520;
+const heroTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+heroTl
+  .to('.skin__tag, .skin__cta', { autoAlpha: 0, y: -30, duration: 0.1 }, 0.02)
+  .to('.skin__cue', { autoAlpha: 0, duration: 0.05 }, 0)
+  .fromTo('.skin__phase-l > span', { yPercent: 110 }, { yPercent: 0, duration: 0.05, stagger: 0.02 }, 0.66)
+  .to('.skin__phase-l > span', { yPercent: -110, duration: 0.05, stagger: 0.02 }, 0.84)
+  .to('.skip-shop', { autoAlpha: 0, duration: 0.05 }, 0.9);
+// senza WebGL il titolo HTML fa da solo la separazione in piani
+if (!GL) {
+  heroTl.to('.skin__line[data-depth="0.6"]', { xPercent: 20, autoAlpha: 0, duration: 0.3 }, 0)
+    .to('.skin__line[data-depth="1"]', { xPercent: 35, autoAlpha: 0, duration: 0.3 }, 0)
+    .to('.skin__line[data-depth="1.5"]', { xPercent: 55, autoAlpha: 0, duration: 0.3 }, 0);
+}
+const seqFill = $('.seq__fill'), seqT = $('.seq__t');
+const heroST = ScrollTrigger.create({
+  trigger: skin, pin: true, start: 'top top', end: `+=${heroLen}%`, scrub: true, anticipatePin: 1,
+  onUpdate(self) {
+    const p = self.progress;
+    heroChain.set(p);
+    heroTl.progress(p);
+    scenes.hero && scenes.hero.setProgress(p);
+    seqFill.style.transform = `scaleX(${p})`;
+    seqT.textContent = (p * heroChain.total()).toFixed(1).padStart(4, '0');
+  },
+});
+
+// ---------------------------------------------------------------------------
+// 02 — J-LAB
+const jlabSec = $('#jlab');
+const jlabST = ScrollTrigger.create({
+  trigger: jlabSec, pin: true, start: 'top top', end: `+=${isMobile ? 420 : 620}%`, scrub: true,
+  onUpdate(self) {
+    scenes.jlab && scenes.jlab.setProgress(self.progress);
+    // il titolo introduce la sezione, poi lascia la scena al prodotto e al tessuto (resta solo l'occhiello)
+    jlabSec.style.setProperty('--hf', (1 - ph(self.progress, 0.09, 0.13)).toFixed(3));
+  },
+});
+gsap.fromTo('.jlab__head > *', { yPercent: 60, autoAlpha: 0 }, {
+  yPercent: 0, autoAlpha: 1, stagger: 0.08, ease: 'power3.out',
+  scrollTrigger: { trigger: jlabSec, start: 'top 70%', end: 'top 10%', scrub: true },
+});
+$('[data-lab="enter"]').addEventListener('click', () => scenes.jlab && scenes.jlab.enter(lenis));
+$('[data-lab="exit"]').addEventListener('click', () => scenes.jlab && scenes.jlab.exit(lenis));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.documentElement.classList.contains('is-lab')) scenes.jlab.exit(lenis); });
+
+// ---------------------------------------------------------------------------
+// 03 — SHOWROOM
+const showSec = $('#showroom');
+const showST = ScrollTrigger.create({
+  trigger: showSec, pin: true, start: 'top top', end: `+=${isMobile ? 60 : 90}%`, scrub: true,
+  onUpdate(self) { scenes.show && scenes.show.setExit(ph(self.progress, 0.35, 1)); },
+});
+const showEntryST = ScrollTrigger.create({
+  trigger: showSec, start: 'top bottom', end: 'top top', scrub: true,
+  onUpdate(self) { scenes.show && scenes.show.setEntry(1 - self.progress); },
+});
+
+// ---------------------------------------------------------------------------
+// 04 — BEYOND THE POOL
+const enduSec = $('#endurance');
+const enduChain = videoChain($$('.endu__video'), { weights: [1, 1, 1] });
+const enduTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+enduTl
+  .fromTo('.endu__t--1 .ln > span', { yPercent: 110 }, { yPercent: 0, stagger: 0.02, duration: 0.06 }, 0.06)
+  .to('.endu__t--1 .ln > span', { yPercent: -110, stagger: 0.02, duration: 0.05 }, 0.27)
+  .fromTo('.endu__t--2', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.03 }, 0.36)
+  .fromTo('.endu__track', { xPercent: 10 }, { xPercent: -45, duration: 0.3 }, 0.34)
+  .to('.endu__t--2', { autoAlpha: 0, duration: 0.03 }, 0.62)
+  .fromTo('.endu__t--3 .ln > span', { yPercent: 110 }, { yPercent: 0, stagger: 0.02, duration: 0.06 }, 0.7)
+  .to('.endu__t--3 .ln > span', { yPercent: -110, stagger: 0.02, duration: 0.05 }, 0.86)
+  .fromTo('.endu__lede', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.05 }, 0.08)
+  .to('.endu__lede', { autoAlpha: 0, duration: 0.04 }, 0.3)
+  .fromTo('.worlds', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.9)
+  .fromTo('.worlds__title', { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.05 }, 0.9)
+  .fromTo('.world', { yPercent: 30, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.015, duration: 0.05 }, 0.92)
+  .fromTo('.worlds__quote', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.96);
+const chapters = $$('.endu__chapters span');
+const slot = () => $('.world[data-world="endurance"] .world__img');
+let enduP = 0;
+const enduST = ScrollTrigger.create({
+  trigger: enduSec, pin: true, start: 'top top', end: `+=${isMobile ? 380 : 560}%`, scrub: true,
+  onUpdate(self) {
+    enduP = self.progress;
+    enduTl.progress(enduP);
+    const r = scenes.endu ? scenes.endu.setProgress(Math.min(1, enduP / 0.9)) : null;
+    if (!scenes.endu) enduChain.set(Math.min(1, enduP / 0.9));
+    const seg = r ? r.seg : Math.floor(Math.min(0.99, enduP / 0.9) * 3) * 2;
+    chapters.forEach((c, i) => c.classList.toggle('is-on', Math.round(seg / 2) === i));
+    enduSec.classList.toggle('is-worlds', enduP > 0.9);
+  },
+});
+// convergenza: selezione di un mondo
+$$('.world').forEach((b) => b.addEventListener('click', () => {
+  const k = b.dataset.world, panel = $('#world-panel');
+  const was = b.getAttribute('aria-expanded') === 'true';
+  $$('.world').forEach((x) => x.setAttribute('aria-expanded', 'false'));
+  if (was) { panel.hidden = true; return; }
+  b.setAttribute('aria-expanded', 'true');
+  panel.querySelector('.world-panel__k').textContent = worlds[k].k;
+  panel.querySelector('.world-panel__t').textContent = worlds[k].t[lang()];
+  panel.hidden = false;
+  gsap.fromTo(panel, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.7, ease: 'expo.out' });
+}));
+
+// ---------------------------------------------------------------------------
+// 05 — ICON
+const iconSec = $('#icon');
+const names = $$('.icon__name'), cards = $$('.athlete');
+// ogni riga del nome scorre dentro una maschera
+names.forEach((n) => [...n.children].forEach((sp) => { const w = document.createElement('span'); w.className = 'ln'; sp.replaceWith(w); w.appendChild(sp); }));
+const nameRows = (n) => n.querySelectorAll('.ln > span');
+const iconTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+const teamX = isMobile ? [0, -14, 10, -6] : [-14, 8, -6, 14];
+names.forEach((n, i) => {
+  const at = i;
+  if (i > 0) {
+    iconTl.fromTo(nameRows(n), { yPercent: 105 }, { yPercent: 0, duration: 0.4, stagger: 0.08, ease: 'power2.out' }, at - 0.35);
+    iconTl.fromTo(cards[i], { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 0.4 }, at - 0.3);
+    iconTl.to('.icon__team', { xPercent: teamX[i], duration: 0.6, ease: 'power1.inOut' }, at - 0.45);
+  }
+  if (i < names.length - 1) {
+    iconTl.to(nameRows(n), { yPercent: -105, duration: 0.35, stagger: 0.06, ease: 'power2.in' }, at + 0.55);
+    iconTl.to(cards[i], { clipPath: 'inset(0 0 100% 0)', duration: 0.35 }, at + 0.6);
+  }
+});
+iconTl.set({}, {}, names.length - 0.4);
+gsap.set('.icon__team', { xPercent: teamX[0] });
+ScrollTrigger.create({
+  trigger: iconSec, pin: true, start: 'top top', end: `+=${isMobile ? 260 : 340}%`, scrub: true,
+  onUpdate(self) { iconTl.progress(self.progress); },
+});
+// ingresso ICON: la composizione fotografica si apre dal riquadro editoriale
+gsap.fromTo('.icon__team img', { clipPath: 'inset(18% 30% 18% 30%)', scale: 1.15 }, {
+  clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ease: 'none',
+  scrollTrigger: { trigger: iconSec, start: 'top bottom', end: 'top top', scrub: true },
+});
+gsap.fromTo('.icon__bg img', { yPercent: -8, scale: 1.2 }, { yPercent: 8, scale: 1.1, ease: 'none', scrollTrigger: { trigger: iconSec, start: 'top bottom', end: 'bottom top', scrub: true } });
+// parallasse controllata col puntatore su tre piani (proprietà CSS translate, separata dal transform di GSAP)
+if (!isTouch && !reducedMotion) {
+  const layers = $$('#icon [data-depth]').map((el) => ({ el, d: parseFloat(el.dataset.depth) }));
+  const st = { x: 0, y: 0 };
+  window.addEventListener('pointermove', (e) => { st.tx = (e.clientX / innerWidth - 0.5); st.ty = (e.clientY / innerHeight - 0.5); }, { passive: true });
+  gsap.ticker.add(() => {
+    if (st.tx === undefined) return;
+    st.x += (st.tx - st.x) * 0.06; st.y += (st.ty - st.y) * 0.06;
+    layers.forEach(({ el, d }) => { el.style.translate = `${(-st.x * 34 * d).toFixed(2)}px ${(-st.y * 20 * d).toFixed(2)}px`; });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// JAKED EXPERIENCE
+const expImgs = $$('.exp__ph');
+$$('.exp__item').forEach((li) => {
+  const on = () => { $$('.exp__item').forEach((x) => x.classList.toggle('is-on', x === li)); expImgs.forEach((f, i) => f.classList.toggle('is-lit', i === +li.dataset.img)); };
+  li.addEventListener('mouseenter', on);
+  li.tabIndex = 0; li.addEventListener('focus', on);
+});
+gsap.from('.exp__item', { xPercent: -12, autoAlpha: 0, stagger: 0.06, ease: 'power3.out', duration: 0.9, scrollTrigger: { trigger: '.exp__list', start: 'top 80%' } });
+expImgs.forEach((f, i) => {
+  gsap.fromTo(f, { clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', duration: 1.2, ease: 'expo.inOut', delay: i * 0.08, scrollTrigger: { trigger: '.exp__photos', start: 'top 85%' } });
+  gsap.fromTo(f.querySelector('img'), { yPercent: -10 }, { yPercent: 10, ease: 'none', scrollTrigger: { trigger: f, start: 'top bottom', end: 'bottom top', scrub: true } });
+});
+gsap.from('.exp__h em', { backgroundSize: '0% 2px', stagger: 0.15, duration: 1, ease: 'power2.out', scrollTrigger: { trigger: '.exp__h', start: 'top 80%' } });
+
+// ---------------------------------------------------------------------------
+// ICON → SHOP: la tipografia monumentale si ricompone nel titolo commerciale
+const rc = $$('.rc');
+gsap.timeline({ scrollTrigger: { trigger: '.shop', start: 'top bottom', end: 'top 15%', scrub: true } })
+  .fromTo(rc, { xPercent: (i) => [-30, 20, -10][i], scale: 1.25 }, { xPercent: 0, scale: 1, ease: 'none' }, 0)
+  .fromTo('.shop__head, .cats', { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, ease: 'none' }, 0.55);
+gsap.from('.cat', { yPercent: 40, autoAlpha: 0, stagger: 0.05, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.cats', start: 'top 85%' } });
+gsap.from('.contacts__title', { yPercent: 20, autoAlpha: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: '.contacts', start: 'top 80%' } });
+
+// ---------------------------------------------------------------------------
+// attivazione delle scene e caricamento dinamico (un solo renderer, mai scene nascoste che girano)
+const loading = {};
+function load(name) {
+  if (!GL || loading[name]) return;
+  loading[name] = true;
+  if (name === 'jlab') import('./scenes/jlab.js').then(({ mountJLab }) => { scenes.jlab = mountJLab(gl, { section: jlabSec, lang }); scenes.jlab.setProgress(jlabST.progress); });
+  if (name === 'show') import('./scenes/showroom.js').then(({ mountShowroom }) => {
+    scenes.show = mountShowroom(gl, { section: showSec, lang, cart, toast, setTone: tone });
+    scenes.show.init();
+    // la scena può arrivare dopo che lo scroll ha già superato l'ingresso (link diretti, salti): allinea lo stato
+    scenes.show.setEntry(1 - showEntryST.progress);
+    scenes.show.setExit(ph(showST.progress, 0.35, 1));
+    if (pending.universe) scenes.show.setUniverse(pending.universe);
+    if (pending.product) scenes.show.select(pending.product);
+  });
+  if (name === 'endu') import('./scenes/endurance.js').then(({ mountEndurance }) => { scenes.endu = mountEndurance(gl, { section: enduSec, chain: enduChain }); document.documentElement.classList.add('gl-endu'); scenes.endu.setProgress(Math.min(1, enduP / 0.9)); });
+}
+if (!GL) {
+  // senza WebGL lo showroom resta un configuratore completo, con le fotografie ufficiali
+  import('./components/showroom-static.js').then(({ mountStaticShowroom }) => {
+    scenes.show = mountStaticShowroom({ section: showSec, lang, cart, toast });
+    if (pending.universe) scenes.show.setUniverse(pending.universe);
+    if (pending.product) scenes.show.select(pending.product);
+  });
+}
+if (GL) {
+  // le scene si caricano mentre l'utente è ancora nella sezione precedente
+  ScrollTrigger.create({ trigger: skin, start: 'top top', end: '+=40%', onLeave: () => load('jlab') });
+  setTimeout(() => load('jlab'), 2500);
+  ScrollTrigger.create({ trigger: jlabSec, start: 'top top', onEnter: () => { load('show'); }, });
+  ScrollTrigger.create({ trigger: showSec, start: 'top 150%', onEnter: () => { load('show'); load('endu'); enduChain.videos[0].preload = 'auto'; } });
+}
+
+const rectFrom = (el) => {
+  const r = el.getBoundingClientRect();
+  return { x0: r.left / innerWidth, x1: r.right / innerWidth, y0: 1 - r.bottom / innerHeight, y1: 1 - r.top / innerHeight };
+};
+gsap.ticker.add(() => {
+  if (!GL) return;
+  const y = window.scrollY, H = innerHeight;
+  const heroEnd = heroST.end;
+  if (scenes.hero) scenes.hero.layer.active = y < heroEnd + 2;
+  if (scenes.jlab) scenes.jlab.setActive((y > heroST.start + (heroEnd - heroST.start) * 0.9) && y < jlabST.end + H * 0.95);
+  if (scenes.show) scenes.show.setActive(y > jlabST.end - H * 0.1 && y < showST.end + H * 0.95);
+  // fondale fisso dietro il canvas: colore dell'ambiente e nome monumentale del prodotto
+  const sc = y >= heroEnd - H * 0.05 && y < jlabST.end - H * 0.2 ? 'jlab' : (y >= jlabST.end - H * 0.2 && y < showST.end + H * 0.5 ? 'show' : '');
+  if (document.documentElement.dataset.scene !== sc) document.documentElement.dataset.scene = sc;
+  if (scenes.endu) {
+    const on = y > showST.end + 1 - H && y < enduST.end + H;
+    scenes.endu.setActive(on);
+    if (on) {
+      const top = enduSec.getBoundingClientRect().top;
+      const u = scenes.endu.uniforms.uRect.value;
+      // ingresso: il mare sale dal basso seguendo il bordo della sezione, con l'increspatura dello specchio
+      const enter = clamp(1 - top / H);
+      scenes.endu.setRipple(Math.pow(1 - clamp(enduP / 0.08), 1.5) * (enduP < 0.08 ? 1 : 0) + (1 - enter) * 0.8, scenes.show ? scenes.show.state.variant?.env.accent : null);
+      // uscita: rallenta, bicromia e chiusura nel riquadro editoriale della card "Endurance"
+      const o = ph(enduP, 0.86, 0.95);
+      const s = rectFrom(slot());
+      const ease = o * o * (3 - 2 * o);
+      if (top > 0) u.set(0, 0, 1, 1 - top / H);
+      else u.set(s.x0 * ease, s.y0 * ease, 1 + (s.x1 - 1) * ease, 1 + (s.y1 - 1) * ease);
+      scenes.endu.uniforms.uDuo.value = ease * 0.85;
+    }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// header che cambia tono, corsie laterali, collegamenti commerciali
+const hdr = $('.hdr');
+const areas = [
+  { el: skin, st: heroST, lane: 1 }, { el: jlabSec, st: jlabST, lane: 2 }, { el: showSec, st: showST, lane: 3 },
+  { el: enduSec, st: enduST, lane: 4 }, { el: iconSec, st: null, lane: 5 },
+];
+const lanes = $$('.lane');
+const toneSecs = $$('main > section, .foot');
+function tone() {
+  const probe = 36;
+  const s = toneSecs.find((el) => { const r = el.getBoundingClientRect(); return r.top <= probe && r.bottom > probe; });
+  const tn = s ? s.dataset.tone : 'dark';
+  if (hdr.dataset.tone !== tn) hdr.dataset.tone = tn;
+  document.documentElement.dataset.tone = tn;
+}
+gsap.ticker.add(() => {
+  tone();
+  const mid = innerHeight * 0.5;
+  let active = 0;
+  areas.forEach((a, i) => { const r = a.el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) active = i + 1; });
+  if (window.scrollY > iconSec.offsetTop + iconSec.offsetHeight * 0.9 && active === 0) active = 6;
+  lanes.forEach((l, i) => {
+    const on = i + 1 === active;
+    l.classList.toggle('is-on', on);
+    if (on) { l.setAttribute('aria-current', 'true'); } else l.removeAttribute('aria-current');
+    const a = areas[i];
+    const pr = a.st ? a.st.progress : clamp(1 - (a.el.getBoundingClientRect().bottom) / (a.el.offsetHeight + innerHeight));
+    l.style.setProperty('--fill', i + 1 < active ? 1 : on ? pr : 0);
+  });
+  $('.lanes').classList.toggle('is-hidden', active === 0 || active === 6);
+});
+
+// link che portano allo showroom con un universo o un prodotto preciso
+function goShowroom(u, p) {
+  if (scenes.show) { if (u) scenes.show.setUniverse(u); if (p) scenes.show.select(p); }
+  else { pending.universe = u || pending.universe; pending.product = p || pending.product; load('show'); }
+}
+$$('[data-universe]').forEach((a) => {
+  if (a.closest('.universe')) return;
+  a.addEventListener('click', () => goShowroom(a.dataset.universe, null));
+});
+$$('[data-product]').forEach((a) => a.addEventListener('click', () => goShowroom(null, a.dataset.product)));
+initSearch((id) => goShowroom(null, id), (u) => goShowroom(u, null));
+
+// navigazione: le ancore usano la posizione di inizio dei pin (dove la sezione è davvero leggibile)
+const anchorY = { '#skin': () => 0, '#jlab': () => jlabST.start + (jlabST.end - jlabST.start) * 0.13, '#showroom': () => showST.start, '#endurance': () => enduST.start, '#icon': () => iconSec.getBoundingClientRect().top + window.scrollY };
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a) return;
+  const h = a.getAttribute('href');
+  if (h === '#main' || h === '#') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const y = anchorY[h] ? anchorY[h]() : (document.querySelector(h)?.getBoundingClientRect().top || 0) + window.scrollY;
+  if (lenis) lenis.scrollTo(y, { duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 4) });
+  else window.scrollTo({ top: y, behavior: reducedMotion ? 'auto' : 'smooth' });
+  const target = document.querySelector(h);
+  if (target) setTimeout(() => { target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); }, reducedMotion ? 50 : 1300);
+}, true);
+
+// pulsanti magnetici
+if (!isTouch && !reducedMotion) {
+  $$('[data-magnetic]').forEach((b) => {
+    const xTo = gsap.quickTo(b, 'x', { duration: 0.5, ease: 'power3' }), yTo = gsap.quickTo(b, 'y', { duration: 0.5, ease: 'power3' });
+    b.addEventListener('pointermove', (e) => { const r = b.getBoundingClientRect(); xTo((e.clientX - r.left - r.width / 2) * 0.25); yTo((e.clientY - r.top - r.height / 2) * 0.3); });
+    b.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+  });
+}
+
+// lingua: i testi generati da JS si aggiornano
+onLang(() => { scenes.show && scenes.show.relabel(); scenes.jlab && scenes.jlab.labelHotspots(); cart.render(); });
+
+// ---------------------------------------------------------------------------
+// ingresso: nessun preloader, la prima schermata è subito leggibile
+let introResolve;
+const introDone = new Promise((r) => { introResolve = r; });
+document.documentElement.classList.add('is-ready');
+const intro = gsap.timeline({ delay: 0.1, onComplete: () => introResolve() });
+if (reducedMotion) { intro.set({}, {}); }
+else {
+  intro.from('.skin__line > span', { yPercent: 105, duration: 1.2, stagger: 0.09, ease: 'expo.out' })
+    .from('.skin__tag', { autoAlpha: 0, y: 16, duration: 0.8, ease: 'power3.out' }, 0.5)
+    .from('.skin__cta .btn', { autoAlpha: 0, y: 16, duration: 0.8, stagger: 0.08, ease: 'power3.out' }, 0.6)
+    .from('.hdr > *', { autoAlpha: 0, y: -12, duration: 0.8, stagger: 0.06, ease: 'power3.out' }, 0.2)
+    .from('.skin__cue, .seq, .skip-shop', { autoAlpha: 0, duration: 0.8 }, 0.9)
+    .from('.skin__media', { scale: 1.08, duration: 2.2, ease: 'expo.out' }, 0);
+}
+window.addEventListener('load', () => ScrollTrigger.refresh());

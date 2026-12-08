@@ -333,6 +333,20 @@
       "netlify": "duebuttons",
       "siteId": "b5dc95b7-8de3-4063-a598-fd1b91bd6e15",
       "url": "https://duebuttons.netlify.app"
+    },
+    {
+      "slug": "jaked",
+      "name": "Jaked",
+      "sector": "sport",
+      "status": "wip",
+      "official": "https://www.jaked.com/",
+      "category": "Nuoto, triathlon, acque libere · Italia",
+      "concept": "More than skin: dall'atleta al tessuto, dal tessuto al prodotto, dalla piscina al mare aperto. Hero video scroll-driven in cinque fasi con match cut nella trama 3D, J-LAB navigabile, showroom 3D che cambia ambiente con la variante, Beyond the Pool in un piano sequenza acqua-bici-corsa, ICON in parallasse a tre piani.",
+      "colors": {
+        "bg": "#0B1120",
+        "fg": "#F4F7FA",
+        "accent": "#F36B10"
+      }
     }
   ]
 }

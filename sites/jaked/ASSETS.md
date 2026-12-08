@@ -1,0 +1,86 @@
+# Jaked — Asset manifest
+
+Stato di ogni asset della demo. La stessa tabella, in forma di dati, è in `data/manifest.js`.
+
+- **Ufficiale**: materiale fornito da Jaked (presentazione `PRESENTAZIONE__JAKED-_22-06.pdf`), solo ritagliato o
+  scontornato.
+- **Generato**: prodotto con Higgsfield (MAGI-2 per i video, keyframe immagine per i primi fotogrammi). Nessuna
+  persona reale, nessun volto degli atleti ICON, nessun marchio o scritta nei frame.
+- **Procedurale**: modello 3D scritto in codice (Three.js), prototipo dichiarato, da sostituire con i file ufficiali.
+- **Provvisorio**: dato o testo in attesa di conferma da Jaked.
+
+## Brand
+
+| Asset | File | Stato | Note |
+|---|---|---|---|
+| Wordmark Jaked | `media/brand/logo-white.png`, `.webp` | Ufficiale | estratto dalla pagina 1 del PDF, usato come maschera CSS (prende il colore dell'header) |
+| Palette | `style.css` (`:root`) | Dal brief | Navy #0B1120, Abyss #030609, Blue #008CFF, Cyan #35D9FF, Orange #F36B10, Ice #F4F7FA, Titanium #87939F |
+| Font | Big Shoulders Display, Manrope, JetBrains Mono (Google Fonts) | Scelta di progetto | da sostituire con il font istituzionale se Jaked lo fornisce |
+
+## Video (scrub allo scroll, all-intra 24 fps)
+
+| Clip | Desktop | Mobile | Durata | Stato |
+|---|---|---|---|---|
+| hero-a · atleta sul blocco | `media/hero-a.mp4` 1280×720 | `media/hero-a-mobile.mp4` 960×540 | 8,1 s | Generato |
+| hero-b · tuffo e sott'acqua | `media/hero-b.mp4` | `media/hero-b-mobile.mp4` | 6,0 s | Generato |
+| hero-c · push-in sul tessuto | `media/hero-c.mp4` | `media/hero-c-mobile.mp4` | 6,2 s | Generato |
+| end-water · mare aperto | `media/end-water.mp4` | `media/end-water-mobile.mp4` | 8,1 s | Generato |
+| end-bike · strada costiera | `media/end-bike.mp4` | `media/end-bike-mobile.mp4` | 7,1 s | Generato |
+| end-run · sentiero | `media/end-run.mp4` | `media/end-run-mobile.mp4` | 6,2 s | Generato |
+
+Ogni clip ha il suo `-poster.jpg`. Le tre clip di ogni sequenza sono un piano sequenza unico (start frame = ultimo
+fotogramma della clip precedente); i passaggi tra sequenze diverse sono match cut in WebGL. Dettagli, scarti e crediti
+nel README del sito, sezione Video. Pesi: desktop 13,5 MB in totale, mobile 8,3 MB; si caricano solo le clip della
+sequenza in corso e quella successiva.
+
+## Fotografie
+
+| Asset | File | Stato | Dove |
+|---|---|---|---|
+| Team ICON (scontornato) | `media/official/icon-team-cutout.webp` | Ufficiale | ICON, piano frontale della parallasse; scontorno con Higgsfield |
+| Team ICON (originale) | `media/official/icon-team.webp` | Ufficiale | menu (voce ICON) |
+| Corsie della piscina | `media/official/pool-lanes.webp` | Ufficiale | ICON, piano di fondo |
+| Racing kneeskin | `media/official/racing-kneeskin.webp` | Ufficiale | menu (voce Racing & Swimming), fallback showroom |
+| Racing cap, Swimming | `media/official/racing-cap.webp`, `swimming-orange.webp`, `swimming-geometric.webp` | Ufficiale | non usate nella demo: riferimento per colori e pattern delle varianti |
+| Tessuto J-LAB | `media/official/jlab-textile.webp` | Ufficiale | menu (voce J-LAB), fallback J-LAB |
+| Gocce J-LAB | `media/official/jlab-drops.webp` | Ufficiale | fallback J-LAB |
+| Open water | `media/official/openwater-athlete.webp` | Ufficiale | card Open Water, menu (voce Beyond the Pool) |
+| Triathlon | `media/official/endurance-collage.webp` | Ufficiale | card Triathlon (inquadrata sulla partenza) |
+| Jaked Experience | `media/official/exp-swimcamp.webp`, `exp-cap.webp`, `exp-coaches.webp`, `exp-team.webp` | Ufficiale | Experience |
+| Ritratti individuali ICON | — | **Mancante** | servono foto autorizzate di Marcialis, Acerenza, Molinari, Scozzoli |
+
+## Modelli 3D
+
+| Modello | Codice | Stato | Sostituzione |
+|---|---|---|---|
+| Kneeskin da gara | `models/suit.js` (`kind: 'kneeskin'`) | Procedurale | GLB ufficiale → `manifest.models.kneeskin.glb` |
+| Jammer da gara | `models/suit.js` (`'jammer'`) | Procedurale | idem |
+| Costume da allenamento | `models/suit.js` (`'training'`) | Procedurale | idem |
+| Occhialini (vista esplosa) | `models/gear.js` `buildGoggles` | Procedurale | GLB con parti separate (lenti, guarnizioni, ponte, cinturino) |
+| Cuffia | `models/gear.js` `buildCap` | Procedurale | GLB |
+| Pull buoy | `models/gear.js` `buildPullBuoy` | Procedurale | GLB |
+| Trama tessile | `models/weave.js` | Procedurale | resta procedurale; se J-LAB fornisce scansioni o micrografie si usano come riferimento |
+| Gocce | `scenes/jlab.js` | Procedurale | — |
+| Texture di stampa (tinta unita, geometrico, flow lines) | `models/textures.js` | Procedurale | pattern ufficiali delle collezioni |
+
+## Dati e testi
+
+| Dato | Dove | Stato |
+|---|---|---|
+| Nomi prodotto, descrizioni, varianti | `data/products.js` | **Provvisorio**: categorie dalla presentazione, nomi e varianti dimostrativi |
+| Prezzi | scheda showroom | **Provvisorio**: "Prezzo su jaked.com", nessun prezzo inventato |
+| Taglie | `data/products.js` | **Provvisorio** |
+| Testi hotspot e J-LAB | `data/products.js`, `index.html` | Solo affermazioni della presentazione; nessun dato scientifico |
+| Bio, risultati, citazioni degli atleti | ICON | **Provvisorio**: "In approvazione Jaked" |
+| Negozi (diretti, affiliati, outlet, corner) | `data/content.js` | Dalla presentazione; indirizzi completi solo dove presenti |
+| Jaked Experience × Nuotopiù | `index.html` | Dalla presentazione |
+| Contatti e wholesale | `index.html` | Dalla presentazione; il link porta a jaked.com |
+| Fatturato e dati economici della presentazione | — | Esclusi: riservati |
+
+## Da ricevere da Jaked
+
+1. GLB ufficiali dei prodotti (almeno kneeskin, jammer, occhialini), con materiali e parti separate per l'esploso.
+2. Catalogo con nomi, varianti, taglie e prezzi (o accesso al feed di jaked.com).
+3. Ritratti individuali autorizzati e testi approvati degli atleti ICON.
+4. Font istituzionale e versione vettoriale del logo.
+5. Eventuali dati J-LAB pubblicabili (test, materiali) da usare al posto delle visualizzazioni illustrative.
