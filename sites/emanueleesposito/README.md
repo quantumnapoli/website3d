@@ -53,6 +53,11 @@ videoclip ufficiali, podcast).
 >
 > Mentre invece, quando premi e si apre la canzone, non si possono scrollare le canzoni direttamente dalla modale.
 
+### Revisione 9 del committente (testuale, con uno screenshot della sezione Mondo)
+
+> Questi video che sono stati messi qua hanno un bitrate sbagliato, quindi alcuni si vedono più chiari e poi vanno a scatto.
+> È il primo riedibile e bisogna cambiarlo e vedere di fare qualcosa, che non vanno bene così.
+
 ## Regola fissa: musica e Spotify sempre dentro il sito
 
 **Tutta la parte musicale dell'artista (brani, discografia, Spotify) va sempre integrata nel sito e mai rimandata
@@ -241,6 +246,13 @@ al sito esterno.** In pratica:
 - Revisione 8: nella tracklist il nome si allarga all'hover solo fin dove resta sullo stesso numero di righe
   (larghezza misurata riga per riga in `fitTrackNames`, ricalcolata al resize; sul tocco l'hover non allarga più nulla);
   dal player si cambia brano con rotella, gesto di lato e frecce.
+- Revisione 9: i 16 clip della sezione Mondo sono stati rifatti dagli originali con `scripts/encode-clip.sh`
+  (stessi punti di taglio di prima). Cause dei difetti: (1) alcuni originali sono HDR HLG (Beirut, Casablanca hotel)
+  e senza tone mapping apparivano slavati e più chiari; altri sono "full range" (Paris) e uscivano schiacciati;
+  (2) il vecchio encode era a 24 fps, che sul monitor a 60 Hz va a scatti (cadenza 3:2), e il bitrate variava da
+  360 kb/s a 1,7 Mb/s. Ora: 540×960, 30 fps (29,97 per le sorgenti NTSC), BT.709 range video, CRF 21 con tetto 2,8 Mb/s,
+  nessun audio, faststart. Il nome dei file non cambia. Gli originali 4K non sono nella repo: per rifarli si lancia
+  `scripts/encode-clip.sh <originale> <uscita.mp4> <inizio frazione|Ns>`.
 - Revisione 7: hero con scratch del disco, luce sui solchi e onda del basso (shader WebGL piatto in `hero-fx.js`).
 - Da fare se il committente lo vuole: sostituire il groove sintetizzato con un loop di un suo brano (servono il master e i diritti),
   rimozione della `concept-note` se il sito diventa quello ufficiale.
