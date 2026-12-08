@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-04T10:27:29.052Z",
         "reason": "concept: the brief asks for glowing blue/red buttons 'con effetti super fighi'; the glow is the brand device"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "sites/maypad32/index.html"
+        ],
+        "createdAt": "2026-12-08T17:33:00.121Z",
+        "reason": "Claude decision: neon arcade glow is the genre language of the requested videogame site (bits, CRT, HUD); not a generic AI accent"
       }
     ]
   }
