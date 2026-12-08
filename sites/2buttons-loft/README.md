@@ -390,6 +390,7 @@ Cosa è cambiato:
 
 ## Verifiche
 
+- Ottavo giro: giro completo di `check-immersive` dopo il deploy: 58 verdi e 1 rosso, il noto "demo play avanza". Nuovi controlli verdi: il clic sul libro apre il tastierino, il codice sbagliato è respinto, 2222 apre libreria e porta WC, Esc richiude. `test-sites` passa.
 - Settimo giro: 57 controlli (nuovi: bagno segreto, Esc dal bagno, sito in italiano, versione inglese; i test che
   leggevano testi inglesi ora leggono quelli italiani). Giro completo: 55 verdi e 2 rossi. Uno è il noto "demo play
   avanza". L'altro era vero: con Esc la libreria si richiudeva solo dopo che la camera era tornata indietro, quindi per
